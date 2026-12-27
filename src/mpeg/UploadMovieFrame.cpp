@@ -3,6 +3,7 @@
 #include "ee.h"
 #include "cmpeg.h"
 #include "gifs.h"
+#include "gifs_api.h"
 
 extern "C" {
 void AllocStatic__4DMASiP2QW(GIFS *, int, QW *);
@@ -12,7 +13,6 @@ void AddDmaRefs__4DMASiP2QW(GIFS *, int, int);
 void DetachPacketBuffer(GIFS *, int *, QW **);
 void AddPrimPack__4GIFSiiUl(GIFS *, int, int, u64);
 void EndGifPacket(GIFS *);
-void AddGifImageTag(GIFS *, int);
 void PackAD__4GIFSll(GIFS *, s64, s64);
 
 /* the GS registers, by the number an A+D write names them with */
@@ -43,11 +43,9 @@ enum {
 /* Builds the packet that uploads the decoded picture to GS memory, a macroblock at a time. */
 void UploadMovieFrame(CMpeg *mpeg)
 {
-    int columnCount;
-    int rowCount;
     sptr macroblock = (sptr)mpeg->pbBuffer + MOVIE_BUFFER_PICTURE;
-    columnCount = mpeg->uFrame / MACROBLOCK_SIZE;
-    rowCount = mpeg->vFrame / MACROBLOCK_SIZE;
+    int columnCount = mpeg->uFrame / MACROBLOCK_SIZE;
+    int rowCount = mpeg->vFrame / MACROBLOCK_SIZE;
     GIFS gifs;
     AllocStatic__4DMASiP2QW(&gifs, UPLOAD_PACKET_QUADWORDS, (QW *)(mpeg->pbBuffer + MOVIE_BUFFER_UPLOAD_PACKET));
     AddDmaCnt__4DMAS(&gifs);

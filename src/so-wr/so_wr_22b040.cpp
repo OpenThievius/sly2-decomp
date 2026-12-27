@@ -8,7 +8,7 @@
 #include "sw.h"
 #include "blot.h"
 
-#define STATIC_INIT_PRIORITY 0xFFFF // the priority g++ gives static constructors without one
+#define STATIC_INIT_PRIORITY 0xFFFF // the priority of a static constructor that names none
 #define BLOT_LABEL_APPEAR 0x30F
 #define BLOT_LABEL_DISAPPEAR 0x311
 #define BLOT_LABEL_ANY 0x314
@@ -62,20 +62,15 @@ extern "C" void SetWipeWipes(SCREENWIPE *wipe, int newState)
             wipe->hasRequest = 0;
             memset(&wipe->request, 0, sizeof(wipe->request));
             if (wipe->blot) {
-                BLOT *blot = wipe->blot;
-                blot->Hide();
+                wipe->blot->Hide();
             }
             break;
-        case WIPE_STATE_COVERING: {
-            BLOT *blot = wipe->blot;
-            blot->Select(BLOT_LABEL_DISAPPEAR);
+        case WIPE_STATE_COVERING:
+            wipe->blot->Select(BLOT_LABEL_DISAPPEAR);
             break;
-        }
-        case WIPE_STATE_UNCOVERING: {
-            BLOT *blot = wipe->blot;
-            blot->Select(BLOT_LABEL_APPEAR);
+        case WIPE_STATE_UNCOVERING:
+            wipe->blot->Select(BLOT_LABEL_APPEAR);
             break;
-        }
         case WIPE_STATE_COVERED:
             SetSwLoadRequest(B_003DD490, &wipe->request);
             wipe->hasRequest = 0;
@@ -137,8 +132,7 @@ extern "C" void ActivateWipe(SCREENWIPE *wipe, LOADREQ *request, int blotId, int
     case WIPE_STATE_IDLE:
     default: {
         LEVELID *level = &request->level;
-        int same = IsSameLevel(level, &B_003E10D0);
-        if (same)
+        if (IsSameLevel(level, &B_003E10D0))
             request->grf |= LOAD_FLAG_SAME_LEVEL;
         else
             request->grf &= ~LOAD_FLAG_SAME_LEVEL;
@@ -168,9 +162,7 @@ extern s32 B_003DD490_22B420;
 
 // After a level load: finds the blot again in the new level and uncovers the screen.
 void PostLoadWipe(SCREENWIPE *wipe) {
-    void *found;
-
-    found = PloFindSwObject_thunk(&B_003DD490_22B420, 0x405, wipe->blotId, 0);
+    void *found = PloFindSwObject_thunk(&B_003DD490_22B420, 0x405, wipe->blotId, 0);
     wipe->blot = (BLOT *)found;
     if ((found == 0) || (wipe->state != WIPE_STATE_COVERED)) {
         SetWipeWipes_22B420(wipe, WIPE_STATE_IDLE);
@@ -199,17 +191,7 @@ void RequestTransition(SW *sw, void *level, int spawnId, int spawnParentId, unsi
     request.spawnId = spawnId;
     request.spawnParentId = spawnParentId;
     request.flags = flags;
-    int same;
-    if (requested == current)
-        same = 1;
-    else if (current == 0)
-        same = 0;
-    else {
-        unsigned requestedKey = requested->field_0x8 ^ requested->field_0x38;
-        unsigned currentKey = current->field_0x8 ^ current->field_0x38;
-        same = requestedKey == currentKey;
-    }
-    if (same) request.flags |= LOAD_FLAG_SAME_LEVEL;
+    if (FSameLevel(requested, current)) request.flags |= LOAD_FLAG_SAME_LEVEL;
     if (blotId != -1)
         ActivateWipe(B_00443740, &request, blotId, WIPE_STATE_COVERING);
     else

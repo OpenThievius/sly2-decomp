@@ -7,6 +7,7 @@
 #include "matrix3q.h"
 #include "vu0inline.h"
 #include "ps2inline.h"
+
 extern "C" {
 int FIsZeroW__FP6VECTOR(QW);
 int FIsZeroV__FP6VECTOR(QW);
@@ -14,6 +15,7 @@ int FIsZeroDv__FP6VECTOR(QW);
 MATRIX3Q LoadRotateMatrixRad(QW, float);
 MATRIX4 BuildVelocityStepMatrix(EMITDV *);
 }
+
 /* v as a point transformed by mat (rotation rows, then the translation row) */
 static inline QW TransformPointByMatrix(QW v, const MATRIX4 &mat)
 {
@@ -33,30 +35,26 @@ static inline void RotateMatrix3(MATRIX3Q *out, const MATRIX3Q &rotation, const 
 }
 
 /* Moves the effect one step: turns it by its spin, which its damping slows, then moves it by its velocity after the acceleration, curl and
-   damping at field_0xA0 changed it. */
+   damping of its EMITDV changed it. */
 extern "C" void MoveEffect(RIP *effect, float)
 {
-    QW *spin = &effect->field_0xD0;
-    if (!FIsZeroW__FP6VECTOR(*spin)) {
-        float spinDamping = *(float *)((char *)effect + 0xE4);
-        QW spinDamped = VectorScaleX(*spin, VectorHolderFromFloat(1.0f + spinDamping * g_2dded0.dt).m_q);
-        *spin = spinDamped;
+    if (!FIsZeroW__FP6VECTOR(effect->angularVelocity)) {
+        QW spinDamped = VectorScaleX(effect->angularVelocity, VectorHolderFromFloat(1.0f + effect->angularDamping * g_2dded0.dt).m_q);
+        effect->angularVelocity = spinDamped;
         float spinRate = LaneX(SqrtX(SquaredLength(spinDamped)));
         if (spinRate > 0.0001f) {
             VECTORQW axis;
             axis.q = ScaleByReciprocalX(spinDamped, VectorHolderFromFloat(spinRate).m_q);
             MATRIX3Q turned;
             MATRIX3Q rotation = LoadRotateMatrixRad(axis.q, spinRate * g_2dded0.dt);
-            RotateMatrix3(&turned, rotation, *(MATRIX3Q *)&effect->field_0x40);
-            *(MATRIX3Q *)&effect->field_0x40 = turned;
+            RotateMatrix3(&turned, rotation, effect->rotation);
+            effect->rotation = turned;
         }
     }
     effect->posPrev = effect->pos;
-    int moving = 0;
-    if (!FIsZeroV__FP6VECTOR(effect->field_0x90) || !FIsZeroDv__FP6VECTOR(effect->field_0xA0))
-        moving = 1;
+    int moving = !FIsZeroV__FP6VECTOR(effect->velocity) || !FIsZeroDv__FP6VECTOR(effect->acceleration);
     if (moving) {
-        effect->field_0x90 = TransformPointByMatrix(effect->field_0x90, BuildVelocityStepMatrix((EMITDV *)&effect->field_0xA0));
-        effect->pos = ScaleAddX(effect->pos, effect->field_0x90, VectorHolderFromMemory(g_2dded0.dt).m_q);
+        effect->velocity = TransformPointByMatrix(effect->velocity, BuildVelocityStepMatrix((EMITDV *)&effect->acceleration));
+        effect->pos = ScaleAddX(effect->pos, effect->velocity, VectorHolderFromMemory(g_2dded0.dt).m_q);
     }
 }

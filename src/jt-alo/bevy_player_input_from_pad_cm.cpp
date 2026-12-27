@@ -7,7 +7,6 @@
 #include "vectorquad.h"
 #include "joy.h"
 
-
 extern "C" {
 extern char D_3DD490[];
 extern QW g_2a2dd0;
@@ -54,6 +53,12 @@ static inline float GMax(float a, float b) { return a > b ? a : b; } /* host: GC
 #endif
 float GLimitAbs(float, float);
 
+static inline QW Negate(QW v)
+{
+    VectorHolder scale = VectorHolderFromFloat(-1.0f);
+    return VectorScaleX(v, scale.m_q);
+}
+
 extern "C" void bevy_player_input_from_pad_cm(SLY *psly)
 {
     RadNormalize(psly->pjoy->radStick - RadYawSo(psly));
@@ -74,8 +79,7 @@ extern "C" void bevy_player_input_from_pad_cm(SLY *psly)
             if (pchn) {
                 VECTORQUAD vel;
                 pchn->panim->GetValues(pasega->tLocal, pasega->svtLocal, 0, &vel.v.x);
-                VectorHolder scale = VectorHolderFromFloat(-1.0f);
-                psly->velGoal = VectorScaleX(vel.q, scale.m_q);
+                psly->velGoal = Negate(vel.q);
             }
         }
         break;
@@ -90,16 +94,16 @@ extern "C" void bevy_player_input_from_pad_cm(SLY *psly)
         UpdateAttachMotion(psly->PvAttach());
         break;
     case 6:
-        bevy_player_p25_137218((char *)psly + 0x1FF0);
+        bevy_player_p25_137218(psly->PvPart1FF0());
         break;
     case 10:
-        SetJtGoalVelocityFromStick(psly, (char *)psly + 0x1AC0, psly->field_0x1BC0, psly->pjoy->radStick, psly->pjoy->uStick);
+        SetJtGoalVelocityFromStick(psly, psly->blendB, psly->field_0x1BC0, psly->pjoy->radStick, psly->pjoy->uStick);
         break;
     case 11:
         func_0018B460(psly);
         break;
     case 12:
-        SetRunBlendU((char *)psly + 0x1C30, psly->pjoy->uStick);
+        SetRunBlendU(psly->PvPart1C30(), psly->pjoy->uStick);
         SetStepRadTarget(psly, psly->pjoy->radStick);
         break;
     case 5:
@@ -109,7 +113,7 @@ extern "C" void bevy_player_input_from_pad_cm(SLY *psly)
                 func_002046F0(psly, psly->field_0x10DC);
             break;
         case 5:
-            SetJtGoalVelocityFromStick(psly, (char *)psly + 0x13D0, psly->field_0x14D0, psly->pjoy->radStick, psly->pjoy->uStick);
+            SetJtGoalVelocityFromStick(psly, psly->blendA, psly->field_0x14D0, psly->pjoy->radStick, psly->pjoy->uStick);
             break;
         case 8:
         case 9: {
@@ -129,23 +133,20 @@ extern "C" void bevy_player_input_from_pad_cm(SLY *psly)
                 VECTORQUAD vel;
                 ASEGA *pasega = (ASEGA *)psly->field_0x1030;
                 pchn->panim->GetValues(pasega->tLocal, pasega->svtLocal, 0, &vel.v.x);
-                VectorHolder scale = VectorHolderFromFloat(-1.0f);
-                psly->velGoal = VectorScaleX(vel.q, scale.m_q);
+                psly->velGoal = Negate(vel.q);
             }
         }
         break;
     case 19: {
         ASEGA *pasega = (ASEGA *)psly->field_0x1030;
         QW vel = func_00204E38(pasega->tLocal, psly, pasega);
-        VectorHolder scale = VectorHolderFromFloat(-1.0f);
-        psly->velGoal = VectorScaleX(vel, scale.m_q);
+        psly->velGoal = Negate(vel);
         break;
     }
     case 20: {
         ASEGA *pasega = (ASEGA *)psly->field_0x1030;
         QW vel = func_00204E38(pasega->tLocal, psly, pasega);
-        VectorHolder scale = VectorHolderFromFloat(-1.0f);
-        psly->velGoal = VectorScaleX(vel, scale.m_q);
+        psly->velGoal = Negate(vel);
         SetAsegaSpeed((ASEGA *)psly->field_0x1030, psly->pjoy->uStick);
         SetStepRadTarget(psly, psly->pjoy->radStick);
         break;
@@ -153,8 +154,7 @@ extern "C" void bevy_player_input_from_pad_cm(SLY *psly)
     case 17: {
         ASEGA *pasega = (ASEGA *)psly->field_0x1030;
         QW vel = func_00204E38(pasega->tLocal, psly, pasega);
-        VectorHolder scale = VectorHolderFromFloat(-1.0f);
-        psly->velGoal = VectorScaleX(vel, scale.m_q);
+        psly->velGoal = Negate(vel);
         if (psly->pjoy->uStick > 0.0f)
             SetStepRadTarget(psly, psly->pjoy->radStick);
         break;
@@ -168,20 +168,20 @@ extern "C" void bevy_player_input_from_pad_cm(SLY *psly)
         } else {
             SetStepRadTarget(psly, psly->pjoy->radStick);
         }
-        QW vel = psly->Slot34();
-        float u = GLimitAbs(LaneZInGeneralRegister(vel) / (psly->smpSpin[0] * D_002BF35C), 1.0f);
-        float g = D_002BF3CC * u;
-        psly->field_0x2014 = GMax(0.0f, g);
-        psly->field_0x202C = GMax(0.0f, -g);
-        psly->field_0x2020 = 1.0f - __builtin_fabsf(g);
+        QW angular = psly->Slot34();
+        float uSpin = GLimitAbs(LaneZInGeneralRegister(angular) / (psly->smpSpin[0] * D_002BF35C), 1.0f);
+        float gBlend = D_002BF3CC * uSpin;
+        psly->field_0x2014 = GMax(0.0f, gBlend);
+        psly->field_0x202C = GMax(0.0f, -gBlend);
+        psly->field_0x2020 = 1.0f - __builtin_fabsf(gBlend);
         ReblendAsegbl(psly->field_0x2038);
         break;
     }
     }
-    UpdateZapPost((char *)psly + 0xDF0);
+    UpdateZapPost(psly->PvZap());
     UpdateJtSafePoints(psly);
     if (psly->field_0x1310 && FAsegaGone(psly->field_0x1310)) {
-        ReleaseAsegaHandle((char *)psly + 0x1310);
+        ReleaseAsegaHandle(&psly->field_0x1310);
         psly->field_0x1314 = -1;
     }
 }

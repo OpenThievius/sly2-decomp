@@ -1,9 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* ROGWINDOW: one 0x28-byte window record of the array at 0x3E1A78 (B_003E1A78): func_001BE6F0 reads its size, origin and camera,
+/* ROGWINDOW: one 0x28-byte window record of the array at 0x3E1A78 (B_003E1A78): func_001BE6F0 reads its size, clear packet and camera,
    func_001BEE10 divides by its size to index a table. C and C++. */
 #ifndef SLY2_ROGWINDOW_H
 #define SLY2_ROGWINDOW_H
 #include "types.h"
+
+struct RTALO;
 
 struct ROGWINDOW {
     /* 0x00 */ s32 width;
@@ -13,7 +15,7 @@ struct ROGWINDOW {
     /* 0x14 */ QW *aqwTarget;
     /* 0x18 */ s32 cqwTexture;  /* the packet that selects the target as the texture */
     /* 0x1C */ QW *aqwTexture;
-    /* 0x20 */ void *pcamobj;
+    /* 0x20 */ struct RTALO *pcamobj; /* the RTALO shown in the window, 0 while it is free */
     u8 unknown_0x24[0x4];
 };
 #endif

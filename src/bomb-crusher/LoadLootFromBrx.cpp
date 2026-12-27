@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "loot.h"
 #include "alloc.h"
 #include "stackframe.h"
@@ -5,20 +6,20 @@ extern "C" void *AllocateZeroedBackMemory(ALLOCREQ *);
 extern "C" void CSo_LoadFromBrx(LOOT *, void *);
 extern "C" void func_0013C440(LOOT *);
 extern "C" void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
-void LoadLootFromBrx(LOOT *loot, void *bis)
+/* The definitions are read into a scratch table with room for LOOTDEF_MAX of them, then copied to the world at their count. */
+void LoadLootFromBrx(LOOT *ploot, void *pbis)
 {
-    char frame[0x10];
-    int align = 0x10;
-    CStackFrame_Construct(frame);
+    CSTACKFRAME frame;
+    CStackFrame_Construct(&frame);
     ALLOCREQ req;
     ALLOCREQ *preq = &req;
-    req.cb = 0x580;
-    preq->cbAlign = align;
-    loot->alootdef = (LOOTDEF *)AllocateZeroedBackMemory(preq);
-    CSo_LoadFromBrx(loot, bis);
-    func_0013C440(loot);
-    req.cb = loot->clootdef * 0x2C;
-    preq->cbAlign = align;
-    loot->alootdef = (LOOTDEF *)PvAllocSwCopyImpl__FiPv(preq, loot->alootdef);
-    CStackFrame_Destructor(frame, 2);
+    req.cb = LOOTDEF_MAX * sizeof(LOOTDEF);
+    preq->cbAlign = 0x10;
+    ploot->alootdef = (LOOTDEF *)AllocateZeroedBackMemory(preq);
+    CSo_LoadFromBrx(ploot, pbis);
+    func_0013C440(ploot);
+    req.cb = ploot->clootdef * sizeof(LOOTDEF);
+    preq->cbAlign = 0x10;
+    ploot->alootdef = (LOOTDEF *)PvAllocSwCopyImpl__FiPv(preq, ploot->alootdef);
+    CStackFrame_Destructor(&frame, 2);
 }

@@ -4,7 +4,5 @@ extern "C" void bevy_camera_policy_activate(CPPOLICY *self, int unused, CPHOLDER
 {
     ActivateCplcy(self, unused, holder);
     self->holder = holder;
-    CPOBJECT *object = holder->object;
-    CPVTABLE *vtable = object->vtable;
-    vtable->fn_0xC((char *)object + vtable->delta_0x8);
+    holder->object->Activate();
 }

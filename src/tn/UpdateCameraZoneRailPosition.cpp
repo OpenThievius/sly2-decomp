@@ -23,9 +23,7 @@ extern "C" void UpdateCameraZoneRailPosition(CPTN *pcptn, CPDEFI *pcpdefi)
             VECTOR posNose;
             GetTnfnNose__FP4TNFNP6CPDEFIP6VECTORP2TN(pcptn->ptnfn, pcpdefi, &posNose, 0);
             if (ptn->pcrv) {
-                float *psClosest = &ptn->sClosest;
-                float sClosest = ptn->sClosest;
-                FindCrvClosestPointFromS(ptn->pcrv, *(QW *)&posNose, sClosest, 0, 0, 0, 0, psClosest);
+                FindCrvClosestPointFromS(ptn->pcrv, *(QW *)&posNose, ptn->sClosest, 0, 0, 0, 0, &ptn->sClosest);
             } else {
                 QW local = ConvertAloPos(0, ptn, *(QW *)&posNose);
                 QW delta = VectorSub(local, ptn->posFake);

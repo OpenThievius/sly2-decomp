@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "clock.h"
 #include "sw.h"
@@ -8,17 +9,18 @@
 extern "C" void func_001F4F10(void *);
 extern "C" void FreeSwMqList__FP2SWP2MQ(SW *, XP *);
 extern "C" SW B_003DD490;
+#define UNBOUNDED 3.4028235e38f /* the largest float */
 extern "C" void AdjustStepXps(STEP *step)
 {
     func_001F4F10(step);
-    float bestValue = 3.4028235e38f;
+    float lowestScale = UNBOUNDED;
     XP *best = 0;
     OX *link = step->poxa->first;
     for (;;) {
         XP *node = link ? link->pxp : step->poxa->own;
         for (; node; node = node->pxpNext) {
-            if (node->kind == 0xE && node->gScale < bestValue) {
-                bestValue = node->gScale;
+            if (node->kind == 0xE && node->gScale < lowestScale) {
+                lowestScale = node->gScale;
                 best = node;
             }
         }

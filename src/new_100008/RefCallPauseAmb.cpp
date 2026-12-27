@@ -5,11 +5,11 @@
 struct AMB;
 extern "C" void PauseAmb(AMB *);
 
-extern "C" CRef RefCallPauseAmb(AMB *object, int count, CRef *args)
+extern "C" CRef RefCallPauseAmb(AMB *amb, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
-    PauseAmb(object);
-    return refResult;
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    PauseAmb(amb);
+    return ref;
 }

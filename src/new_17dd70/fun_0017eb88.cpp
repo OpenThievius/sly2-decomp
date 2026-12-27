@@ -13,16 +13,16 @@ void func_0017EB88(GOALFOLLOWCURVE *pgoal)
     func_001EEF70();
     QW posGuard;
     if (pgoal->s >= 0.0f) {
-        posGuard = PosLoWorld(((void *)pgoal->pstep));
-        FindCrvClosestPointFromS((void *)pgoal->pcrv, posGuard, pgoal->s, &B_003DD020, &pgoal->pos, 0, 0, &pgoal->s);
+        posGuard = PosLoWorld(pgoal->pstep);
+        FindCrvClosestPointFromS(pgoal->pcrv, posGuard, pgoal->s, &B_003DD020, &pgoal->pos, 0, 0, &pgoal->s);
     } else {
-        posGuard = PosLoWorld(((void *)pgoal->pstep));
-        FindCrvClosestPointAll((void *)pgoal->pcrv, posGuard, &B_003DD020, &pgoal->pos, 0, 0, &pgoal->s);
+        posGuard = PosLoWorld(pgoal->pstep);
+        FindCrvClosestPointAll(pgoal->pcrv, posGuard, &B_003DD020, &pgoal->pos, 0, 0, &pgoal->s);
     }
-    GOALGOTO *pobj = func_00205438(((void *)pgoal->pstep), 0xBA);
-    pobj->ptarget = (LO *)pgoal->poidOther;
-    pobj->field_0xAC = pgoal->field_0x54;
-    pobj->fStraight = pgoal->field_0x58;
+    GOALGOTO *pgoto = func_00205438(pgoal->pstep, GOALCID_Goto);
+    pgoto->ptarget = pgoal->poidOther;
+    pgoto->field_0xAC = pgoal->field_0x54;
+    pgoto->fStraight = pgoal->field_0x58;
     func_0017ECF0(pgoal, 1);
-    pobj->Activate();
+    pgoto->Activate();
 }

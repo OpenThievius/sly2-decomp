@@ -5,7 +5,7 @@
 CRef *SetScriptValueSymbol(CRef *self, int symbolId)
 {
     self->Decref();
-    self->m_tag.m_n = symbolId;
+    self->m_tag.m_symid = symbolId;
     self->m_tagk = TAGK_Symid;
     return self;
 }

@@ -6,7 +6,6 @@
 #include "sw.h"
 extern "C" {
 void RemoveLoHierarchy(SO *);
-void RemoveSoGeomsFromOxa(SO *);
 void CancelSwCallbacks(SW *, unsigned, SO *, PMFARG, int);
 void func_001F37C8(SO *, int);
 extern SW B_003DD490;
@@ -20,11 +19,8 @@ extern "C" void RemoveSoLoHierarchy(SO *pso)
     pso->duFade = 0.0f;
     pso->uFade = 1.0f;
     PHYS *pphys = pso->pphys;
-    LINK *hasXr = 0;
-    if (pphys != 0) {
-        hasXr = pphys->plink;
-    }
-    if (hasXr != 0) {
+    LINK *plink = pphys != 0 ? pphys->plink : 0;
+    if (plink != 0) {
         CancelSwCallbacks(&B_003DD490, 3, pso, PMF_ARG(D_002A8270, D_002A8270.value), 0);
         func_001F37C8(pso, 0);
     }

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-/* 0x1B3388: FMpegAcceptVideo: accept when the video queue has room for the chunk size; fill it from the chunk's data */
+/* The decoder's video stream callback: takes the chunk into the video ring, or gives 0 while there is no room for it. */
 #include "cmpeg.h"
 extern "C" s32 AcceptMovieDataIntoRing(sceMpeg *, sceMpegCbDataStr *chunk, CMpeg *mpeg) {
     u32 size = chunk->size;

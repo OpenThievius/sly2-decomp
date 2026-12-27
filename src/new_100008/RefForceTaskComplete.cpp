@@ -2,14 +2,15 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
+
 struct TASK;
 extern "C" void func_00164BC8(TASK *);
 
 extern "C" CRef RefForceTaskComplete(TASK *object, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     func_00164BC8(object);
-    return refResult;
+    return ref;
 }

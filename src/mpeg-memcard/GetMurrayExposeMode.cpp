@@ -1,12 +1,13 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "murray.h"
-extern "C" int func_001409B8();
+extern "C" int func_001409B8(MURRAY *);
 extern "C" int GetMurrayExposeMode(MURRAY *pmurray)
 {
-    int mode = func_001409B8();
+    int mode = func_001409B8(pmurray);
     if (mode == -1) {
         switch (pmurray->state) {
-        case 1:
+        case MURRAYS_Run:
         case 12:
             return 1;
         case 9:

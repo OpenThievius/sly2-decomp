@@ -26,6 +26,17 @@ extern "C" char B_004520D0[];
 
 extern "C" VARBHANDLE *VarbClone(VARBHANDLE *result, VARB *src, CFrame *frame, u64 arg);
 
+/* drops one reference to a variable binding, freeing it with the rest of its chain at zero */
+static inline void ReleaseVarb(VARB *pvarb)
+{
+    if (pvarb && --pvarb->node.cref == 0) {
+        VarbPtr_Destructor(&pvarb->pvarbNext, 2);
+        CRef_Destruct(&pvarb->ref);
+        UnlinkVarbNode(pvarb);
+        FreeSlotheapPv(B_004520D0, pvarb);
+    }
+}
+
 extern "C" VARBHANDLE *func_0012B0E8(VARBHANDLE *result, VARB *src, CFrame *frame, u64 arg)
 {
     VARBHANDLE h;
@@ -42,22 +53,10 @@ extern "C" VARBHANDLE *func_0012B0E8(VARBHANDLE *result, VARB *src, CFrame *fram
         VARB *cur = h.p;
         VarbClone(&next, src->pvarbNext, frame, arg);
         VarbPtr_Assign(&cur->pvarbNext, next.p);
-        VARB *t = next.p;
-        if (t && --t->node.cref == 0) {
-            VarbPtr_Destructor(&t->pvarbNext, 2);
-            CRef_Destruct(&t->ref);
-            UnlinkVarbNode(t);
-            FreeSlotheapPv(B_004520D0, t);
-        }
+        ReleaseVarb(next.p);
     }
     func_00257430(result, h.p);
-    VARB *t = h.p;
-    if (t && --t->node.cref == 0) {
-        VarbPtr_Destructor(&t->pvarbNext, 2);
-        CRef_Destruct(&t->ref);
-        UnlinkVarbNode(t);
-        FreeSlotheapPv(B_004520D0, t);
-    }
+    ReleaseVarb(h.p);
     return result;
 }
 

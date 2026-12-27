@@ -16,7 +16,7 @@ struct GEOMEDGE;
 struct GEOMSURF {
     /* 0x00 */ QW normal;
     /* 0x10 */ struct GEOMEDGE *apedgeFirst[2];
-    /* 0x18 */ u32 grf; /* marks set while a search walks the faces: bevy_physics_point_118d08 (0x4000), func_001D3450 (0x400, 0x800) */
+    /* 0x18 */ s32 grf; /* marks set while a search walks the faces: bevy_physics_point_118d08 (0x4000), func_001D3450 (0x400, 0x800) */
     /* 0x1C */ s32 ipos; /* one of its vertices: CloneGeom and TransformGeom put the moved plane through it */
 #ifdef __cplusplus
     VEC Plane() const { return normal; } /* the plane: the normal, its distance in w (MarkSoContactsBspBsp) */
@@ -49,7 +49,7 @@ struct GEOMTRI {
 /* what EnsureSogeomLvo allocates once per shape: two vectors for each vertex and a triangle for each face */
 struct GEOMLVO {
     /* 0x0 */ struct VECTOR *avel;    /* the velocity of each vertex: UpdateStepPhys; func_00203D00 clears it */
-    /* 0x4 */ struct VECTOR *field_0x4;      /* one per vertex too; no reader known */
+    /* 0x4 */ struct VECTOR *field_0x4;      /* one per vertex too: IntegrateCloth adds it to the velocity as an acceleration */
     /* 0x8 */ struct GEOMTRI *atri;
 };
 
@@ -61,6 +61,11 @@ struct GEOMBSP {
     /* 0xC */ struct BSP *absp;
 };
 
+/* GEOM::grf: the shape is the sphere of its radius about its transform, not a BSP */
+#define GEOM_SPHERE (1ULL << 49)
+/* GEOM::grf: hidden with its glob (ShowHideLoGlob) */
+#define GEOM_HIDDEN (1ULL << 50)
+
 struct GEOM {
     /* 0x00 */ struct XF *pxf;          /* the transform the shape follows: func_001F3900, func_001F38A8 */
     /* 0x04 */ struct SO *pso;          /* its owner: func_001F38A8 passes it to func_001F4BF8; GetBombVictims reads it too */
@@ -71,6 +76,13 @@ struct GEOM {
         /* 0x10 */ u64 grf;             /* func_001F3900 tests bit 50; FFilterOxa and ProjectSoTransform read the same word */
         /* 0x10 */ s16 ashGrf[4];       /* the same word in halves: func_001F7A68 and func_001F7410 read the damage dealt at 0x14 (ashGrf[2], a short) */
         /* 0x10 */ struct GEOMLVO *plvo; /* the low word: EnsureSogeomLvo allocates it, UpdateStepPhys and func_00203D00 write through it */
+        struct {
+            u8 unknown_0x10[0x4];
+            /* 0x14 */ s16 damage;      /* ashGrf[2] by name */
+            u64 fBit48 : 1;             /* CSo_LoadFromBrx reads them one byte each */
+            u64 fSphere : 1;            /* bit 49, GEOM_SPHERE */
+            u64 fHidden : 1;            /* bit 50 */
+        } loadBits;
     };
 #else
     /* 0x10 */ u64 grf;

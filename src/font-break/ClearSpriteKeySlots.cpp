@@ -1,7 +1,6 @@
 #include "sly2.h"
 #include "fbsprite.h"
 extern "C" {
-void RemoveMovieCharacter(MOVIECHAR *, SLOT *);
 void ClearMovieSlot(SLOT *);
 void ClearSpriteKeySlots(SPRITELABEL *plabel, int ikey, int iinst)
 {

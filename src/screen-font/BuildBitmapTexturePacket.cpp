@@ -3,10 +3,7 @@
 #include "shdframes.h"
 #include "stackframe.h"
 #include "blot.h"
-/* The Splice stack frame: its constructor writes nothing (it calls InitStackImpl); the declared copy constructor makes it a
-   BLKmode aggregate in g++ 2.95, which takes the 16-byte stack slot retail gives it (docs/contributing/exceptions.md "Frames"). */
-struct SFRAME { int a; QW *pqw; SFRAME() {} SFRAME(const SFRAME &); };
-
+#include "fbsprite.h"
 struct BITMAPCHARACTER {
     u8 unknown_0x0[0x4];
     /* 0x04 */ int kind;
@@ -17,7 +14,6 @@ struct BITMAPCHARACTER {
     /* 0x20 */ int packet;
 };
 
-#define MOVIE_CHARACTER_BITMAP 7
 #define TEXTURE_PACKET_QUADWORDS 0x10
 #define GIF_REG_AD 0xE // the GIF tag's descriptor of a register write
 #define TEX1_LINEAR 0x60
@@ -39,7 +35,7 @@ extern "C" void DMAS_DetachCopy(GIFS *, void *, int *, int, int *);
 // Builds the packet that sets a bitmap character's texture, the first frame of its shader.
 void BuildBitmapTexturePacket(BLOT *blot, BITMAPCHARACTER *character)
 {
-    SFRAME stackFrame;
+    CSTACKFRAME stackFrame;
     CStackFrame_Construct(&stackFrame);
     if (character->kind == MOVIE_CHARACTER_BITMAP) {
         character->packetSize = 0;

@@ -1,6 +1,7 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
+
 struct BASIC;
 extern "C" void func_00207C48(BASIC *, CRef *, int, int, int, int);
 extern const ARGTYPES<5> RO_002A3B30;
@@ -8,12 +9,12 @@ extern const ARGTYPES<5> RO_002A3B30;
 CRef func_00102C38(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<5> aotyp = RO_002A3B30;
-    CRef crefArg;
-    crefArg.m_tagk = TAGK_Nil;
+    CRef list;
+    list.m_tagk = TAGK_Nil;
     int oid0, oid1, oid2, oid3;
-    RefSetArgsFromSplice(5, args, &aotyp, &crefArg, &oid0, &oid1, &oid2, &oid3);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
-    func_00207C48(object, &crefArg, oid0, oid1, oid2, oid3);
-    return refResult;
+    RefSetArgsFromSplice(5, args, &aotyp, &list, &oid0, &oid1, &oid2, &oid3);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    func_00207C48(object, &list, oid0, oid1, oid2, oid3);
+    return ref;
 }

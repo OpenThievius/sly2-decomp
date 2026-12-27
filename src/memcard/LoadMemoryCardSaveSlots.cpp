@@ -31,7 +31,7 @@ enum {
 /* with less free space than this a card without the save directory counts as full */
 #define SAVE_MIN_FREE_BYTES 0x19000
 
-/* The job that finds the save directory and reads its three slots. */
+/* The job that finds the save directory and reads its slots. */
 extern "C" int LoadMemoryCardSaveSlots(SAVE *save)
 {
     int counts[2]; /* the entries found, then the free bytes */
@@ -51,7 +51,7 @@ extern "C" int LoadMemoryCardSaveSlots(SAVE *save)
             ReadSaveSlot(save, slot);
             slot++;
             slotIndex++;
-        } while (error == MEMORY_CARD_OK && slotIndex < 3);
+        } while (error == MEMORY_CARD_OK && slotIndex < SAVE_SLOT_COUNT);
         if (error == MEMORY_CARD_OK) {
             if (save->cardState < MEMORY_CARD_STATE_SLOTS_READ)
                 save->cardState = MEMORY_CARD_STATE_SLOTS_READ;

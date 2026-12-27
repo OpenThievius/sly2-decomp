@@ -74,28 +74,15 @@ enum {
     PROMPT_KIND_QUESTION = 2
 };
 
-/* the kind of slot page the pause menu shows (func_001B0078), by the id of its title */
-enum {
-    SLOT_PAGE_SAVE = 0x19,
-    SLOT_PAGE_NEW_GAME = 0x1E,
-    SLOT_PAGE_LOAD = 0x1F
-};
-
-#define BUTTON_CONFIRM 0x80
-#define BUTTON_CANCEL 0x10
+#define BUTTON_CONFIRM JOYBTN_Square
+#define BUTTON_CANCEL JOYBTN_Triangle
 #define SLOT_COUNT 3
-#define BLOTS_SHOWN 2
-
-/* a pointer to member function: the job of the card's thread */
-struct CallbackConstant { s64 v; } __attribute__((packed));
-
-struct MEMCARD;
 
 extern "C" void StartBackgroundJob_1ACCC8(MEMCARD *, MCPMFARG);
 
 extern "C" int FJoyButtonPressed(JOY *, int);
 
-extern "C" int FMemcardThreadValid__FP7MEMCARD_1ACCC8(void *);
+extern "C" int FMemcardThreadValid__FP7MEMCARD_1ACCC8(MEMCARD *);
 
 extern "C" int FSwLoadBusy(void *);
 
@@ -115,13 +102,13 @@ extern "C" void func_001AD168_1ACCC8(MEMCARDMENU *);
 
 extern "C" SAVE B_002E65E0;
 
-extern "C" char B_002F633C[];
+extern "C" MEMCARD B_002F633C; /* the card manager, B_002E65E0.mc */
 
 extern "C" PAUSEMENU B_003D9ED0;
 
 extern "C" SW B_003DD490;
 
-extern "C" const CallbackConstant D_002A6D88;
+extern "C" const MCPMFCONSTANT D_002A6D88;
 
 #ifdef VERSION_EU
 extern "C" TITLEMENU B_003DA530;
@@ -135,7 +122,7 @@ extern "C" void StartGameFromSave(void *);
 extern "C" void MemcardMenu_Update(MEMCARDMENU *menu)
 {
     BLOT *blot = menu->pblot;
-    if (blot == 0 || blot->blots != BLOTS_SHOWN || blot->field_0x64 != BLOTS_SHOWN || FSwLoadBusy(&B_003DD490) != 0)
+    if (blot == 0 || blot->blots != BLOT_STATE_VISIBLE || blot->field_0x64 != WANTED_BLOT_VISIBLE || FSwLoadBusy(&B_003DD490) != 0)
         return;
     if (g_2dded0.tReal - menu->pblot->time <= 0.1f)
         return;
@@ -171,9 +158,9 @@ extern "C" void MemcardMenu_Update(MEMCARDMENU *menu)
                 MemcardMenu_ClearState(menu);
             break;
         case CARD_PROMPT_FORMATTING:
-            if (FMemcardThreadValid__FP7MEMCARD_1ACCC8(B_002F633C) == 0) {
+            if (FMemcardThreadValid__FP7MEMCARD_1ACCC8(&B_002F633C) == 0) {
                 if (B_002E65E0.mc.busy == 0) {
-                    StartBackgroundJob_1ACCC8((MEMCARD *)B_002F633C, MCPMF_ARG(D_002A6D88));
+                    StartBackgroundJob_1ACCC8(&B_002F633C, MCPMF_ARG(D_002A6D88));
                     MemcardMenu_SetState(menu, CARD_PROMPT_CREATING_FILES);
                 } else {
                     MemcardMenu_SetState(menu, CARD_PROMPT_FORMAT_FAILED);
@@ -181,7 +168,7 @@ extern "C" void MemcardMenu_Update(MEMCARDMENU *menu)
             }
             break;
         case CARD_PROMPT_CREATING_FILES:
-            if (FMemcardThreadValid__FP7MEMCARD_1ACCC8(B_002F633C) == 0) {
+            if (FMemcardThreadValid__FP7MEMCARD_1ACCC8(&B_002F633C) == 0) {
 #ifdef VERSION_EU
                 if (B_002E65E0.mc.busy == 0) {
                     if (B_003DA530.fNewGamePending != 0) {
@@ -206,11 +193,10 @@ extern "C" void MemcardMenu_Update(MEMCARDMENU *menu)
             }
             break;
         case CARD_PROMPT_SAVING:
-            if (FMemcardThreadValid__FP7MEMCARD_1ACCC8(B_002F633C) == 0) {
+            if (FMemcardThreadValid__FP7MEMCARD_1ACCC8(&B_002F633C) == 0) {
                 if (B_002E65E0.mc.busy == 0) {
                     MemcardMenu_ClearState(menu);
-                    int afterSave = menu->mode;
-                    switch (afterSave) {
+                    switch (menu->mode) {
                     case AFTER_SAVE_RESTART_BOOT_QUEUE:
                         RestartBootQueue();
                         break;
@@ -226,7 +212,7 @@ extern "C" void MemcardMenu_Update(MEMCARDMENU *menu)
             }
             break;
         case CARD_PROMPT_ERASING:
-            if (FMemcardThreadValid__FP7MEMCARD_1ACCC8(B_002F633C) == 0) {
+            if (FMemcardThreadValid__FP7MEMCARD_1ACCC8(&B_002F633C) == 0) {
                 B_002E65E0.pslotInit = 0;
                 if (B_002E65E0.mc.busy == 0)
                     MemcardMenu_ClearState(menu);
@@ -246,11 +232,7 @@ extern "C" int CGc_FFindScreen(void *);
 
 extern "C" int func_001B0160(PAUSEMENU *);
 
-extern "C" int func_001B0108(PAUSEMENU *);
-
 extern "C" void SetMemoryCardDisplayMode(MEMCARDMENU *, int);
-
-extern "C" void PauseMenu_Pop(PAUSEMENU *);
 
 extern "C" void StartNewGame(void *);
 
@@ -265,14 +247,12 @@ extern "C" void func_001ACFE0(MEMCARDMENU *menu)
     case CARD_PROMPT_UNFORMATTED:
     case CARD_PROMPT_NO_SAVE_FILES:
     case CARD_PROMPT_CARD_FULL:
-        if (CGc_FFindScreen(&B_003DA530) != 0) {
-            if (func_001B0160(&B_003D9ED0) != 0) {
-                MemcardMenu_ClearState(menu);
-                SetMemoryCardDisplayMode(menu, CARD_MENU_PHASE_DISMISSED);
-                PauseMenu_Close(&B_003D9ED0);
-                StartNewGame(&B_003DA530);
-                return;
-            }
+        if (CGc_FFindScreen(&B_003DA530) != 0 && func_001B0160(&B_003D9ED0) != 0) {
+            MemcardMenu_ClearState(menu);
+            SetMemoryCardDisplayMode(menu, CARD_MENU_PHASE_DISMISSED);
+            PauseMenu_Close(&B_003D9ED0);
+            StartNewGame(&B_003DA530);
+            return;
         }
 #ifdef VERSION_EU
         if (B_003DA530.fNewGamePending != 0) {
@@ -315,15 +295,13 @@ extern "C" void func_001ACFE0(MEMCARDMENU *menu)
     }
 }
 
-extern "C" void StartBackgroundJob(MEMCARD *, MCPMFARG);
-
 extern "C" void func_001AD3E0();
 
-extern "C" const CallbackConstant D_002A6E88;
+extern "C" const MCPMFCONSTANT D_002A6E88;
 
-extern "C" const CallbackConstant D_002A6E90;
+extern "C" const MCPMFCONSTANT D_002A6E90;
 
-extern char B_002F633C[];
+extern "C" MEMCARD B_002F633C;
 
 /* The answer yes to a question, by state: save over the slot, format the card, create the save files or erase them. */
 extern "C" void func_001AD168(MEMCARDMENU *menu)
@@ -333,15 +311,15 @@ extern "C" void func_001AD168(MEMCARDMENU *menu)
         func_001AD3E0();
         break;
     case CARD_PROMPT_UNFORMATTED:
-        StartBackgroundJob((MEMCARD *)B_002F633C, MCPMF_ARG(D_002A6E88));
+        StartBackgroundJob(&B_002F633C, MCPMF_ARG(D_002A6E88));
         MemcardMenu_SetState(menu, CARD_PROMPT_FORMATTING);
         break;
     case CARD_PROMPT_NO_SAVE_FILES:
-        StartBackgroundJob((MEMCARD *)B_002F633C, MCPMF_ARG(D_002A6D88));
+        StartBackgroundJob(&B_002F633C, MCPMF_ARG(D_002A6D88));
         MemcardMenu_SetState(menu, CARD_PROMPT_CREATING_FILES);
         break;
     case CARD_PROMPT_CONFIRM_ERASE:
-        StartBackgroundJob((MEMCARD *)B_002F633C, MCPMF_ARG(D_002A6E90));
+        StartBackgroundJob(&B_002F633C, MCPMF_ARG(D_002A6E90));
         MemcardMenu_SetState(menu, CARD_PROMPT_ERASING);
         break;
     }
@@ -353,8 +331,8 @@ extern "C" void *B_003E0FAC;
 #define B_003E0FAC (*(void * *)&(*(SW *)&B_003DD490).psavepathDt)
 #endif
 
-// The menu item of a save slot: the slot index and the flags word func_001AD250, SlotItem_Load and func_001AD480 read.
-struct SLOTITEM { u8 unknown_0x0[8]; int slot; u8 unknown_0xC[0x10]; unsigned flags; };
+/* a save slot's item of the pause menu: a PAUSEITEM that keeps the slot's index where a sub-page's item count would be */
+struct SLOTITEM { u8 unknown_0x0[8]; int slot; u8 unknown_0xC[0x10]; unsigned grf; };
 
 extern "C" CRef RefGetGameSaveValue(void *, void *);
 
@@ -366,7 +344,7 @@ extern "C" void *NewEmitter(int);
 
 extern "C" void SetEmitterUnpositioned(void *, void *);
 
-/* A slot of the new game page: starts a game in an empty one; a slot in use only makes emitter 0x36. */
+/* A slot of the new game page: starts a game in an empty one; a slot in use only sounds the refusal. */
 extern "C" void func_001AD250(SLOTITEM *item)
 {
     SLOT *slot = &B_002E65E0.aslot[item->slot];
@@ -376,10 +354,10 @@ extern "C" void func_001AD250(SLOTITEM *item)
         ResetSaveKeepingOptions(slot, 1);
         StartGameFromSave(B_002E65E0.pslotCur);
     } else {
-        void *emitter = NewEmitter(0x36);
+        void *emitter = NewEmitter(MENUSFX_Refuse);
         SetEmitterUnpositioned(emitter, 0);
         if (item != 0)
-            item->flags |= 2;
+            item->grf |= PAUSEITEMF_KeepOpen;
     }
 }
 
@@ -395,7 +373,7 @@ void SlotItem_Load(SLOTITEM *item)
     } else {
         StartGameFromSave(slot);
         if (item != 0)
-            item->flags |= 2;
+            item->grf |= PAUSEITEMF_KeepOpen;
     }
 }
 
@@ -434,7 +412,7 @@ extern "C" void func_001AD480(SLOTITEM *item)
     else
         MemcardMenu_SetState(&B_002E6550, CARD_PROMPT_CONFIRM_OVERWRITE);
     if (item != 0)
-        item->flags |= 2;
+        item->grf |= PAUSEITEMF_KeepOpen;
 }
 
 extern "C" SW B_003DD490_1AD538;
@@ -452,7 +430,7 @@ extern "C" CRef RefGetGameSaveValue_1AD538(void *, void *);
 extern "C" int func_001B0078_1AD538(PAUSEMENU *);
 
 /* the save variable "dt" of one slot: zero for an empty one */
-static inline float SaveValue(int index)
+static inline float SlotPlayTime(int index)
 {
     SLOT *slot = &B_002E65E0_1AD538.aslot[index];
     return RefGetGameSaveValue_1AD538(B_003DD490_1AD538.psavepathDt, slot).m_tag.m_g;
@@ -466,10 +444,10 @@ extern "C" void func_001AD538(void)
     if (B_003D9ED0_1AD538.depth > 0) {
         PAUSEPAGE *page = &B_003D9ED0_1AD538.apage[B_003D9ED0_1AD538.depth - 1];
         for (int index = 0; index < SLOT_COUNT; index++) {
-            playTimes[index] = SaveValue(index);
+            playTimes[index] = SlotPlayTime(index);
         }
         switch (func_001B0078_1AD538(&B_003D9ED0_1AD538)) {
-        case SLOT_PAGE_NEW_GAME:
+        case SLOTPAGE_NewGame:
             for (int index = 0; index < SLOT_COUNT; index++) {
                 if (playTimes[index] == 0.0f) {
                     page->iitemCur = index;
@@ -477,7 +455,7 @@ extern "C" void func_001AD538(void)
                 }
             }
             break;
-        case SLOT_PAGE_LOAD:
+        case SLOTPAGE_Load:
             for (int index = 0; index < SLOT_COUNT; index++) {
                 if (playTimes[index] != 0.0f) {
                     page->iitemCur = index;
@@ -485,7 +463,7 @@ extern "C" void func_001AD538(void)
                 }
             }
             break;
-        case SLOT_PAGE_SAVE:
+        case SLOTPAGE_Save:
             if (B_002E65E0_1AD538.pslotCur != 0)
                 page->iitemCur = (int)(B_002E65E0_1AD538.pslotCur - B_002E65E0_1AD538.aslot);
             break;
@@ -493,7 +471,7 @@ extern "C" void func_001AD538(void)
     }
 }
 
-/* a slot page's item, as far as func_001AD740 reads it (its name is part of the function's symbol) */
+/* a slot page's item, as far as func_001AD740 reads it */
 struct ITEM_1AD740 { u8 unknown_0x0[8]; int slotIndex; };
 
 /* the labels of the page's blot, one per slot */
@@ -535,13 +513,13 @@ struct Text8 { char b[8]; };
 
 struct Text9 { char b[9]; };
 
-extern "C" const char *PchzStringFromId_1AD820(void *, int);
+extern "C" const char *PchzStringFromId_1AD820(SW *, int);
 
 extern "C" char *strcat(char *, const char *);
 
 extern "C" MEMCARDMENU B_002E6550_1AD820;
 
-extern "C" char B_003DD490_1AD820[];
+extern "C" SW B_003DD490_1AD820;
 
 extern "C" const Text8 RO_STR_002A6E98;
 
@@ -558,13 +536,13 @@ extern "C" void FormatDialogButtons(char *text)
     switch (promptKind) {
     case PROMPT_KIND_MESSAGE:
         *(Text8 *)text = RO_STR_002A6E98;
-        strcat(text, PchzStringFromId_1AD820(B_003DD490_1AD820, 0x38));
+        strcat(text, PchzStringFromId_1AD820(&B_003DD490_1AD820, 0x38));
         break;
     case PROMPT_KIND_QUESTION:
         *(Text9 *)text = RO_STR_002A6EA0;
-        strcat(text, PchzStringFromId_1AD820(B_003DD490_1AD820, 0x36));
+        strcat(text, PchzStringFromId_1AD820(&B_003DD490_1AD820, 0x36));
         strcat(text, RO_STR_002A6EB0);
-        strcat(text, PchzStringFromId_1AD820(B_003DD490_1AD820, 0x37));
+        strcat(text, PchzStringFromId_1AD820(&B_003DD490_1AD820, 0x37));
         strcat(text, RO_002A6EB8);
         break;
     }
@@ -579,7 +557,7 @@ void func_001AD928(char *text) {
 }
 }
 
-extern "C" char B_003DD490_1AD980[];
+extern "C" SW B_003DD490_1AD980;
 
 extern "C" char RO_002A6EC8[];
 
@@ -587,7 +565,7 @@ extern "C" int NEpisodeBest();
 
 extern "C" int SidEpisodeName(int);
 
-extern "C" char *PchzStringFromId_1AD980(char *, int);
+extern "C" char *PchzStringFromId_1AD980(SW *, int);
 
 extern "C" int NPercentCompleteSaveData(char *, SAVEDATA *);
 
@@ -597,8 +575,8 @@ extern "C" int sprintf(char *, const char *, ...);
 void FormatCompletion(char *text)
 {
     if (CGc_FFindScreen(&B_003DA530) == 0)
-        sprintf(text, RO_002A6EC8, PchzStringFromId_1AD980(B_003DD490_1AD980, SidEpisodeName(NEpisodeBest())),
-                NPercentCompleteSaveData(B_003DD490_1AD980 + 0x3A18, &B_003D4A60));
+        sprintf(text, RO_002A6EC8, PchzStringFromId_1AD980(&B_003DD490_1AD980, SidEpisodeName(NEpisodeBest())),
+                NPercentCompleteSaveData((char *)&B_003DD490_1AD980.savevars, &B_003D4A60));
 }
 
 extern "C" char RO_STR_002A6ED8[];
@@ -610,7 +588,7 @@ extern "C" char *strcpy(char *, const char *);
 const char *PchzStringFromId(SW *, int);
 
 /* the save variable "dt" of one slot: zero for an empty one */
-static inline float SaveValue_1ADA20(int index)
+static inline float SlotPlayTime_1ADA20(int index)
 {
     SLOT *slot = &B_002E65E0.aslot[index];
     return RefGetGameSaveValue(B_003DD490.psavepathDt, slot).m_tag.m_g;
@@ -622,21 +600,21 @@ void func_001ADA20(char *text)
     if (func_001B0108(&B_003D9ED0) == 0)
         return;
     PAUSEPAGE *page = &B_003D9ED0.apage[B_003D9ED0.depth - 1];
-    float playTime = SaveValue_1ADA20(page->iitemCur);
+    float playTime = SlotPlayTime_1ADA20(page->iitemCur);
     switch (func_001B0078(&B_003D9ED0)) {
-    case SLOT_PAGE_NEW_GAME:
+    case SLOTPAGE_NewGame:
         if (playTime != 0.0f)
             strcpy(text, PchzStringFromId(&B_003DD490, 0x25));
         else
             strcpy(text, PchzStringFromId(&B_003DD490, 0x26));
         break;
-    case SLOT_PAGE_LOAD:
+    case SLOTPAGE_Load:
         if (playTime != 0.0f)
             strcpy(text, PchzStringFromId(&B_003DD490, 0x27));
         else
             strcpy(text, PchzStringFromId(&B_003DD490, 0x26));
         break;
-    case SLOT_PAGE_SAVE:
+    case SLOTPAGE_Save:
         strcpy(text, PchzStringFromId(&B_003DD490, 0x29));
         if (playTime != 0.0f) {
             strcat(text, RO_STR_002A6ED8);
@@ -664,25 +642,26 @@ extern "C" char *strcpy_1ADBB8(char *, const char *);
 void func_001ADBB8(char *text)
 {
     int pageKind = func_001B0078_1ADBB8(&B_003D9ED0_1ADBB8);
-    if (pageKind != SLOT_PAGE_SAVE) {
-        if (pageKind < SLOT_PAGE_SAVE) return;
-        if (pageKind > SLOT_PAGE_LOAD) return;
-        if (pageKind < SLOT_PAGE_NEW_GAME) return;
+    switch (pageKind) {
+    case SLOTPAGE_Save:
+    case SLOTPAGE_NewGame:
+    case SLOTPAGE_Load:
+        strcpy_1ADBB8(text, PchzStringFromId_1ADBB8(&B_003DD490_1ADBB8, 0x40));
+        strcat(text, &RO_002A6EB8_1ADBB8);
+        break;
     }
-    strcpy_1ADBB8(text, PchzStringFromId_1ADBB8(&B_003DD490_1ADBB8, 0x40));
-    strcat(text, &RO_002A6EB8_1ADBB8);
 }
 
 SAVEPATH *PsavepathNewStack(const char *first, ...);
 
 /* a number save variable of a slot */
-static inline float GSaveValue(SAVEPATH *path, SLOT *slot)
+static inline float GetSaveFloat(SAVEPATH *path, SLOT *slot)
 {
     return RefGetGameSaveValue(path, slot).m_tag.m_g;
 }
 
 /* a whole-number save variable of a slot */
-static inline int NSaveValue(SAVEPATH *path, SLOT *slot)
+static inline int GetSaveInt(SAVEPATH *path, SLOT *slot)
 {
     return RefGetGameSaveValue(path, slot).m_tag.m_n;
 }
@@ -691,24 +670,24 @@ static inline int NSaveValue(SAVEPATH *path, SLOT *slot)
 extern "C" void func_001ADC40(char *text, int slotIndex)
 {
     SLOT *slot = &B_002E65E0.aslot[slotIndex];
-    float playTime = GSaveValue(B_003DD490.psavepathDt, slot);
+    float playTime = GetSaveFloat(B_003DD490.psavepathDt, slot);
     if (playTime != 0.0f) {
         CStackFrame frame;
         SAVEPATH *path = PsavepathNewStack("episodeBest", 0);
         int episode;
         if (path)
-            episode = NSaveValue(path, slot);
+            episode = GetSaveInt(path, slot);
         else
-            episode = NSaveValue(B_003DD490.psavepathEpisodeCurrent, slot);
+            episode = GetSaveInt(B_003DD490.psavepathEpisodeCurrent, slot);
         sprintf(text, RO_002A6EC8, PchzStringFromId(&B_003DD490, SidEpisodeName(episode)),
                 NPercentCompleteSaveData((char *)&B_003DD490.savevars, &slot->data));
     } else {
         switch (func_001B0078(&B_003D9ED0)) {
-        case SLOT_PAGE_NEW_GAME:
-        case SLOT_PAGE_LOAD:
+        case SLOTPAGE_NewGame:
+        case SLOTPAGE_Load:
             strcpy(text, PchzStringFromId(&B_003DD490, 0x44));
             break;
-        case SLOT_PAGE_SAVE:
+        case SLOTPAGE_Save:
             strcpy(text, PchzStringFromId(&B_003DD490, 0x45));
             break;
         }
@@ -775,12 +754,8 @@ void BusyMenu_Hide(MENU *menu)
 extern "C" int BusyMenu_FShowing(MENU *menu) {
     BLOT *blot = menu->pblot;
     if (blot == 0) return 0;
-    int result = 1;
-    if (blot->blots < 2) {
-        result = 1;
-        if (blot->field_0x64 < 2) return 0;
-    }
-    return result;
+    if (blot->blots < BLOT_STATE_VISIBLE && blot->field_0x64 < WANTED_BLOT_VISIBLE) return 0;
+    return 1;
 }
 
 extern "C" MEMCARD B_002F633C_1ADEE8;
@@ -796,7 +771,7 @@ void BusyMenu_Update(MENU *menu)
 {
     Menu_Update(menu);
     BLOT *blot = menu->pblot;
-    if (blot != 0 && blot->blots == BLOTS_SHOWN && blot->field_0x64 == BLOTS_SHOWN && 1.0f < g_2dded0.tReal - blot->time
+    if (blot != 0 && blot->blots == BLOT_STATE_VISIBLE && blot->field_0x64 == WANTED_BLOT_VISIBLE && g_2dded0.tReal - blot->time > 1.0f
         && FMemcardThreadValid(&B_002F633C_1ADEE8) == 0)
         BusyMenu_Hide_1ADEE8(menu);
 }
@@ -806,7 +781,7 @@ extern "C" {
 void BusyMenu_SetDir(MENU *menu, s32 dir) {
     if (dir != menu->direction) {
         menu->direction = dir;
-        menu->tDirection = (f32) g_2dded0.tReal;
+        menu->tDirection = g_2dded0.tReal;
     }
 }
 }

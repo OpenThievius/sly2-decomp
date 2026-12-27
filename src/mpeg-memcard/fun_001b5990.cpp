@@ -12,19 +12,15 @@ int FAttachGroundTarget(void *, int, int);
 int FButtonPressedWithin(JOY *, int, float);
 int FJtInFocusRange(MURRAY *, int);
 int FMurrayAttackCanChain(MURRAY *);
-int FMurrayTryGrabGuard(MURRAY *);
 int GrfbtnVjoyPressedWithin(JOY *, int, float);
 void SetJmpState(void *, int, int, int);
 void SetMurrayState(MURRAY *, int);
 void SetRunBlendU(void *, float);
 void SetStepRadTarget(MURRAY *, float);
 QW ComputePolarOffset(float, float, float);
-void SolvePlainBlendWeights(MURRAY *, void *, int);
+void SolvePlainBlendWeights(MURRAY *, void *, ASEG *);
 void StartBinoc(void *, int, int, int);
-void StartMurrayAttackA(MURRAY *);
-void StartMurrayAttackB(MURRAY *);
 void UpdateRunBlendFootsteps(void *);
-void func_001B5D30(MURRAY *, int);
 void func_002046F0(MURRAY *, STEPGUARD *);
 
 void func_001B5990(MURRAY *pmurray)
@@ -35,31 +31,29 @@ void func_001B5990(MURRAY *pmurray)
         stateStart = pmurray->field_0x17F4;
         if (stateStart < 3) {
           if (stateStart >= 0) {
-            if ((pmurray->pjoy->grfbtn & 8) != 0 || FJtInFocusRange(pmurray, 1) == 0) {
-                SetMurrayState(pmurray, 0);
-            } else {
-                if (FButtonPressedWithin(pmurray->pjoy, 0x40, 0.1f)) {
-                    SetJmpState((char *)pmurray + 0x2C0, 1, 0, 0);
-                } else if (!FMurrayTryGrabGuard(pmurray)) {
-                    if (FButtonPressedWithin(pmurray->pjoy, 0x20, 0.2f)) {
-                        if (!FAttachGroundTarget((char *)pmurray + 0x4C0, 0x80, 0) && pmurray->field_0x13EC) {
-                            pmurray->field_0x144C = 0;
-                            SetMurrayState(pmurray, 4);
-                        }
-                    } else if (FMurrayAttackCanChain(pmurray) && FButtonPressedWithin(pmurray->pjoy, 0x80, D_002C08DC)) {
-                        StartMurrayAttackA(pmurray);
-                    } else if (GrfbtnVjoyPressedWithin(pmurray->pjoy, 0x400, 0.15f) && pmurray->FCanUseGadget(3)) {
-                        ClearVjoyPresses(pmurray->pjoy, 0x400);
-                        StartBinoc((char *)pmurray + 0xF00, 0, 0, 0);
-                    } else if (FMurrayAttackCanChain(pmurray) && FButtonPressedWithin(pmurray->pjoy, 0x10, D_002C08DC)) {
-                        StartMurrayAttackB(pmurray);
-                    } else {
-                        float uStick = pmurray->pjoy->uStick;
-                        if (pmurray->state == 0 ? uStick > 0.1f : uStick > 0.0f)
-                            func_001B5D30(pmurray, 2);
-                        else
-                            func_001B5D30(pmurray, 0);
+            if ((pmurray->pjoy->grfbtn & JOYBTN_R1) != 0 || FJtInFocusRange(pmurray, 1) == 0) {
+                SetMurrayState(pmurray, MURRAYS_Stand);
+            } else if (FButtonPressedWithin(pmurray->pjoy, 0x40, 0.1f)) {
+                SetJmpState(pmurray->PvJmp(), 1, 0, 0);
+            } else if (!FMurrayTryGrabGuard(pmurray)) {
+                if (FButtonPressedWithin(pmurray->pjoy, 0x20, 0.2f)) {
+                    if (!FAttachGroundTarget(pmurray->PvAttach(), 0x80, 0) && pmurray->field_0x13EC) {
+                        pmurray->field_0x144C = 0;
+                        SetMurrayState(pmurray, MURRAYS_Lift);
                     }
+                } else if (FMurrayAttackCanChain(pmurray) && FButtonPressedWithin(pmurray->pjoy, 0x80, D_002C08DC)) {
+                    StartMurrayAttackA(pmurray);
+                } else if (GrfbtnVjoyPressedWithin(pmurray->pjoy, 0x400, 0.15f) && pmurray->FCanUseGadget(3)) {
+                    ClearVjoyPresses(pmurray->pjoy, 0x400);
+                    StartBinoc(pmurray->PvBinoc(), 0, 0, 0);
+                } else if (FMurrayAttackCanChain(pmurray) && FButtonPressedWithin(pmurray->pjoy, 0x10, D_002C08DC)) {
+                    StartMurrayAttackB(pmurray);
+                } else {
+                    float uStick = pmurray->pjoy->uStick;
+                    if (pmurray->state == MURRAYS_Stand ? uStick > 0.1f : uStick > 0.0f)
+                        func_001B5D30(pmurray, 2);
+                    else
+                        func_001B5D30(pmurray, 0);
                 }
             }
           }
@@ -76,27 +70,25 @@ void func_001B5990(MURRAY *pmurray)
     case 2: {
         func_002046F0(pmurray, pmurray->field_0x10DC);
         JOY *pjoy = pmurray->pjoy;
-        float distance = LaneX(SqrtX(SquaredLengthXy(*(QW *)((char *)pmurray + 0x1720))));
-        QW goal = ComputePolarOffset(pjoy->radStick + 3.1415927f,
-                                                pjoy->uStick * distance * ((ASEGA *)pmurray->field_0x1030)->svtLocal, 0.0f);
-        pmurray->velGoal = goal;
-        QW *rows = (QW *)&pmurray->matHeading;
-        QW row0 = rows[0];
-        QW row1 = rows[1];
-        QW row2 = rows[2];
-        QW local = RowDots(row0, row1, row2, goal);
+        float distance = LaneX(SqrtX(SquaredLengthXy(*(QW *)(pmurray->blendFocus + 0x30))));
+        QW velocity = ComputePolarOffset(pjoy->radStick + 3.1415927f,
+                                         pjoy->uStick * distance * ((ASEGA *)pmurray->field_0x1030)->svtLocal, 0.0f);
+        pmurray->velGoal = velocity;
+        QW *prow = pmurray->matHeading.row;
+        QW row0 = prow[0];
+        QW row1 = prow[1];
+        QW row2 = prow[2];
+        QW velocityLocal = RowDots(row0, row1, row2, velocity);
         pmurray->field_0x1038 = -1;
-        pmurray->velGoal = local;
-        SolvePlainBlendWeights(pmurray, (char *)pmurray + 0x16F0, *(int *)((char *)pmurray + 0x17F0));
+        pmurray->velGoal = velocityLocal;
+        SolvePlainBlendWeights(pmurray, pmurray->blendFocus, pmurray->pasegFocusState2);
         break;
     }
-    case 1: {
-        char *prun = (char *)pmurray + 0x1630;
+    case 1:
         SetStepRadTarget(pmurray, pmurray->pjoy->radStick);
-        SetRunBlendU(prun, pmurray->pjoy->uStick);
-        UpdateRunBlendFootsteps(prun);
+        SetRunBlendU(pmurray->runBlendD, pmurray->pjoy->uStick);
+        UpdateRunBlendFootsteps(pmurray->runBlendD);
         break;
-    }
     }
 }
 }

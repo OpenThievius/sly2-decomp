@@ -24,30 +24,19 @@ void func_00227940(SUBTITLE *sub, char *dst)
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
-
 extern s32 B_002DD2E4;
-
 extern s32 B_002DD2E8;
-
 extern s32 B_002DD2EC;
-
 extern s32 B_002DD2F0;
-
 extern s32 B_002DD2F4;
-
 extern s32 B_004520A8;
-
 extern s32 B_004520D0;
-
 extern s32 B_004520F8;
-
 extern s32 B_00452120;
-
 extern s32 B_00452148;
-
 extern s32 B_00452170;
 
 void StaticInitSlotheaps_227a60(s32 initialize, s32 priority) {

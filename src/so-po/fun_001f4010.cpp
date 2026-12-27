@@ -9,10 +9,11 @@ MATRIX4 __ml__FRC7MATRIX4T0(const MATRIX4 &, const MATRIX4 &);
 void RefreshAloIkLimbLengths(SO *);
 }
 
-void func_001F4010(SO *pso, const MATRIX4 &other)
+/* transforms the object's first XF by `matrix` and updates what hangs from it */
+void func_001F4010(SO *pso, const MATRIX4 &matrix)
 {
     XF *pxf = pso->axf;
-    pxf->mat = __ml__FRC7MATRIX4T0(other, pxf->mat);
+    pxf->mat = __ml__FRC7MATRIX4T0(matrix, pxf->mat);
     int generation = ++B_003DD490.generation;
     pso->axf->generation = generation;
     pso->UpdateXfWorldHierarchy();

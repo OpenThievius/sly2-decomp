@@ -20,6 +20,6 @@ extern "C" void UpdateLookRig(LOOKRIG *prig, int mode)
             SetLookRigState(prig, mode);
         }
     }
-    if ((prig->pjt->pjoy->grfbtn & 0x80) == 0)
+    if ((prig->pjt->pjoy->grfbtn & JOYBTN_Square) == 0)
         prig->fReleased = 1;
 }

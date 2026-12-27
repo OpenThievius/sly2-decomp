@@ -1,9 +1,5 @@
 #include "sly2.h"
 #include "job.h"
-#ifndef __mips__
-#include "sw.h"
-extern SW B_003DD490;
-#endif
 #include "sw.h"
 extern SW B_003DD490;
 extern char B_002DE578[];

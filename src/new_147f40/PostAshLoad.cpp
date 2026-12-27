@@ -1,18 +1,19 @@
 #include "sw.h"
+#include "swfind.h"
 #include "button.h"
 extern "C" SW B_003DD490;
-extern "C" LO *PloFindSwObject_thunk(SW *, int, int, void *);
 /* ASHLIST under its own name, so PostAshLoad keeps its symbol */
 struct ASHLISTLOADED : ASHLIST {};
 
-void PostAshLoad(ASHLISTLOADED *list, void *owner)
+/* replaces each entry's object id with the object, taken out of the world */
+void PostAshLoad(ASHLISTLOADED *pashlist, void *pvContext)
 {
-    for (int index = 0; index < (s32)list->count; index++) {
-        ASHENTRY *pentry = &list->aentry[index];
-        LO *obj = PloFindSwObject_thunk(&B_003DD490, 4, pentry->oid, owner);
-        if (obj != 0) {
-            pentry->plo = obj;
-            obj->Remove();
+    for (int ientry = 0; ientry < (s32)pashlist->count; ientry++) {
+        ASHENTRY *pentry = &pashlist->aentry[ientry];
+        LO *plo = PloFindSwObject_thunk(&B_003DD490, 4, pentry->oid, (LO *)pvContext);
+        if (plo != 0) {
+            pentry->plo = plo;
+            plo->Remove();
         } else {
             pentry->plo = 0;
         }

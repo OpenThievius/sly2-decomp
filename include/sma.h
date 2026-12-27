@@ -83,4 +83,14 @@ struct SMA {
     /* 0x30 */ struct ASEGA *pasega; /* SetSmaGoalIfReachable tests it; RenderDprizeAll asks PchnFindAseg for it */
 };
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+int IsmsFindSmOptional__FP2SM3OID(SM *psm, int oid);
+}
+
+SMA *PsmaFindSm__FP2SMP3ALO(SM *psm, ALO *palo);
+#endif
+
 #endif

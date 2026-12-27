@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-#include "vifunpacktable.h"
+#include "shd.h"
+#include "types.h"
+#include "vifs.h"
 extern "C" {
-void AddVifUnpack__4VIFS3UPKiPvi(void *, int, int, void *, int);
-
-s32 func_001EC6D0(VIFUNPACKTABLE *table, s32 index, s32 iqw, void *pvifs) {
-    s8 sp[0x10] __attribute__((aligned(16)));
-    VIFUNPACKENTRY *entry = &table->aentry[index];
-    *(s128 *)sp = entry->pdata->qw;
-    AddVifUnpack__4VIFS3UPKiPvi(pvifs, 0xC, 1, sp, iqw);
+/* unpacks the fourth quadword of one of the shader's parts */
+s32 func_001EC6D0(SHD *pshd, s32 ipart, s32 iqw, VIFS *pvifs) {
+    QW qwPart __attribute__((aligned(16)));
+    SHDPART *ppart = &pshd->apart[ipart];
+    qwPart = ((QW *)ppart->memory)[3];
+    pvifs->AddVifUnpack(UPK_V4_32, 1, &qwPart, iqw);
     return 1;
 }
 

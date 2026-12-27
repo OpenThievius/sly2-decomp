@@ -3,6 +3,7 @@
 #include "cref.h"
 #include "pairhandle.h"
 #include "sw.h"
+#include "splicebuiltins.h"
 struct CFrame;
 extern SW B_003DD490;
 extern "C" {
@@ -18,38 +19,30 @@ extern "C" CRef func_001242B8(int carg, CRef *aref, CFrame *pframe)
 {
     CRef refResult;
     refResult.m_tagk = TAGK_Nil;
-    if (aref[0].m_tagk == 0)
+    if (aref[0].m_tagk == SCRIPT_TAG_EMPTY_LIST)
         return aref[0];
-    LO *basis = (LO *)aref[1].m_tag.m_pbasic;
-    LO *scopeObject;
-    if (aref[2].m_tagk != 0)
-        scopeObject = (LO *)aref[2].m_tag.m_ppair->ref.m_tag.m_pbasic;
-    else
-        scopeObject = basis;
+    LO *ploContext = (LO *)aref[1].m_tag.m_pbasic;
+    LO *ploScope = aref[2].m_tagk != SCRIPT_TAG_EMPTY_LIST ? (LO *)aref[2].m_tag.m_ppair->ref.m_tag.m_pbasic : ploContext;
     PairHandle list(PpairNew());
-    CPair *element = aref[0].m_tag.m_ppair;
-    CPair *tail;
-    while (element != 0) {
+    CPair *ppairId = aref[0].m_tag.m_ppair;
+    CPair *ppairTail;
+    while (ppairId != 0) {
         PairHandle item(PpairNew());
         CRef *prefItem = &item.p->ref;
         SW *psw = &B_003DD490;
         int grffso = 5;
-        if (basis != 0)
+        if (ploContext != 0)
             grffso = 1;
-        int id = element->ref.m_tag.m_n;
-        SCOPE *pscope;
-        if (scopeObject != 0)
-            pscope = scopeObject->pscope;
-        else
-            pscope = psw->pscopeDefault;
-        prefItem->SetBasic(PloFindSwObject(psw, grffso, id, basis, pscope));
+        int oid = ppairId->ref.m_tag.m_n;
+        SCOPE *pscope = ploScope != 0 ? ploScope->pscope : psw->pscopeDefault;
+        prefItem->SetBasic(PloFindSwObject(psw, grffso, oid, ploContext, pscope));
         if (list.p->ref.m_tagk != TAGK_Pair)
             SetScriptValueChain(&list.p->ref, item.p);
         else
-            PairHandle_Assign(&tail->next, item.p);
+            PairHandle_Assign(&ppairTail->next, item.p);
         CPair *ppairItem = item.p;
-        element = element->next;
-        tail = ppairItem;
+        ppairId = ppairId->next;
+        ppairTail = ppairItem;
     }
     {
         CRef refList;

@@ -6,11 +6,11 @@
 #include "phys.h"
 #include "wkr.h"
 #include "clq.h"
+#include "util_splice_bif_api.h"
 
 extern "C" {
 QW PosLoWorld(void *);
 QW ApplyConstrLocal(void *, void *, QW);
-QW ClampVectorLength(QW, float);
 extern QW g_2a2da0;
 extern QW g_2a2dc0;
 }
@@ -52,10 +52,10 @@ extern "C" int func_0017F1D0(SOHIT *psohit, WKR *pwkr)
         QW offset = VectorSub(PosLoWorld(psohit), pwkr->pos);
         QW flat = VectorSub(offset, VectorScaleX(g_2a2dc0, DotProduct(offset, g_2a2dc0)));
         QW direction = NormalizeOrFallback(flat, g_2a2da0).m_q;
-        float speed = GLimit(GEvaluateClq((CLQ *)&psohit->vecKnock, (float)-pwkr->damage), ((LM *)&psohit->field_0x1B0)->gMin, ((LM *)&psohit->field_0x1B0)->gMax);
+        float speed = GLimit(GEvaluateClq((CLQ *)&psohit->vecKnock, (float)-pwkr->damage), psohit->lmKnock.gMin, psohit->lmKnock.gMax);
         QW velocity = psohit->GetVelocityVec();
         velocity = ScaleAddX(velocity, direction, VectorHolderFromFloat(speed).m_q);
-        velocity = ClampVectorLength(velocity, ((LM *)&psohit->field_0x1B0)->gMax);
+        velocity = ClampVectorLength(velocity, psohit->lmKnock.gMax);
         velocity = ApplyConstrLocal(&psohit->pphys->cnstrForce, psohit->pxfLinear, velocity);
         psohit->Slot35(velocity);
     }

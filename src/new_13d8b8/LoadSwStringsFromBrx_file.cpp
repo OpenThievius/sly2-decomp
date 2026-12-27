@@ -12,25 +12,22 @@
 #include "ploarray.h"
 #include "zpr.h"
 #include "cstackframe.h"
+#include "cfilelocation.h"
 
 extern "C" void LoadSwStringsFromBrx(SW *, BufferedStream *);
 
 struct Bis;
 extern "C" void LoadSwBspFromBrx(SW *, struct Bis *);
 
+/* a CFileLocation that starts cleared, as a kind 2 location */
+struct CClearedFileLocation : CFileLocation {
+    CClearedFileLocation() { kind = 2; Clear(); }
+};
+
+/* not rgba.h's: passed by value through this copy constructor */
 struct RGBA {
     unsigned char r, g, b, a;
     RGBA(const RGBA &rgba) { *this = rgba; }
-};
-
-class CFileLocation {
-public:
-    int n0;
-    int n4;
-    int kind;
-    char pad[0x110 - 0xC];
-    CFileLocation() { kind = 2; Clear(); }
-    void Clear();
 };
 
 #ifndef __mips__
@@ -49,7 +46,7 @@ public:
 
 #endif
 
-struct LOGO_13DA18 { int n0; };
+struct LOADINGLOGO { int field_0x0; };
 
 extern "C" void StartupCatalog__Fv();
 
@@ -59,11 +56,11 @@ extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 
 extern "C" void *AllocateBackMemory(ALLOCREQ *);
 
-extern "C" void StartLoadingLogo(LOGO_13DA18 *);
+extern "C" void StartLoadingLogo(LOADINGLOGO *);
 
-extern "C" void StopLoadingLogo(LOGO_13DA18 *);
+extern "C" void StopLoadingLogo(LOADINGLOGO *);
 
-extern "C" void func_001C9090(LOGO_13DA18 *, char *);
+extern "C" void func_001C9090(LOADINGLOGO *, char *);
 
 extern "C" void LoadSndFromBrx(void *, BufferedStream *);
 
@@ -156,25 +153,25 @@ extern "C" void StoreSwSaveValues(SW *);
 
 extern "C" void LoadSwFromBrx(SW *psw, BufferedStream *pbis)
 {
-    int iwl;
+    int icloneset;
     int fProbe = 0;
     StartupCatalog__Fv();
-    int cwl = pbis->ReadS16();
-    psw->ccloneset = cwl;
-    psw->acloneset = (CLONESET *)PvAllocSwClear(cwl * sizeof(CLONESET));
-    LOGO_13DA18 logo;
+    int ccloneset = pbis->ReadS16();
+    psw->ccloneset = ccloneset;
+    psw->acloneset = (CLONESET *)PvAllocSwClear(ccloneset * sizeof(CLONESET));
+    LOADINGLOGO logo;
     StartLoadingLogo(&logo);
     func_001C9090(&logo, RO_002A4BD0);
-    for (iwl = 0; iwl < psw->ccloneset; iwl++) {
-        CLONESET *pwl = &psw->acloneset[iwl];
-        ReadBufferedStreamBytes(pbis, 0x40, pwl->achName);
-        pwl->fNoClone = pbis->ReadS32();
-        pwl->field_0x60 = pbis->ReadS32();
-        pwl->field_0x10 = pbis->ReadS32();
-        pwl->value = pbis->ReadS32();
-        pwl->cclone = pbis->ReadS32();
-        pwl->aoidClone = (s32 *)PvAllocSw(pwl->cclone * sizeof(s32));
-        memset(pwl->aoidClone, -1, pwl->cclone * sizeof(s32));
+    for (icloneset = 0; icloneset < psw->ccloneset; icloneset++) {
+        CLONESET *pcloneset = &psw->acloneset[icloneset];
+        ReadBufferedStreamBytes(pbis, 0x40, pcloneset->achName);
+        pcloneset->fNoClone = pbis->ReadS32();
+        pcloneset->field_0x60 = pbis->ReadS32();
+        pcloneset->field_0x10 = pbis->ReadS32();
+        pcloneset->value = pbis->ReadS32();
+        pcloneset->cclone = pbis->ReadS32();
+        pcloneset->aoidClone = (s32 *)PvAllocSw(pcloneset->cclone * sizeof(s32));
+        memset(pcloneset->aoidClone, -1, pcloneset->cclone * sizeof(s32));
     }
 #ifdef VERSION_EU
     /* PAL reads the save variables first: the card's save brings the language the sound and the strings are loaded in */
@@ -204,27 +201,27 @@ extern "C" void LoadSwFromBrx(SW *psw, BufferedStream *pbis)
         *(unsigned *)&psw->field_0x3E00 = 0x80000000;
     BuildClearGifs__FP2QWG4RGBAi(B_002DEDC0, *(RGBA *)&psw->field_0x3E00, 3);
     psw->pploPostLoadEnd = psw->pploPostLoadBegin = (LO **)PvAllocStack(0x10000);
-    psw->adcb = (DCB *)PvAllocStack(0x6000);
+    psw->adcb = (DCB *)PvAllocStack(0x800 * sizeof(DCB));
     psw->cdcb = 0;
-    psw->aoptset = (OPTSET *)PvAllocStack(0x3000);
+    psw->aoptset = (OPTSET *)PvAllocStack(0x400 * OPTSET_SIZE);
     psw->coptset = 0;
     CStackFrame frame;
-    ZPR zpr1;
-    InitZpr__FP3ZPR3ZPKP2LO(&zpr1, 0x1800, 0x4000);
+    ZPR zprFirst;
+    InitZpr__FP3ZPR3ZPKP2LO(&zprFirst, 0x1800, 0x4000);
     InitIdHashTables_1ed3a8();
-    ZPR zpr2;
-    InitZpr__FP3ZPR3ZPKP2LO(&zpr2, 0x1000, 0x1800);
-    func_001EA9F0(psw, &zpr1);
-    for (iwl = 0; iwl < psw->ccloneset; iwl++) {
-        CLONESET *pwl = &psw->acloneset[iwl];
-        CFileLocation floc;
-        func_001C9090(&logo, PchzFidName_14b690(pwl->achName));
-        psw->field_0x3F10 = pwl->fNoClone == 0 ? iwl : -1;
-        char ab[0x4040];
+    ZPR zprSecond;
+    InitZpr__FP3ZPR3ZPKP2LO(&zprSecond, 0x1000, 0x1800);
+    func_001EA9F0(psw, &zprFirst);
+    for (icloneset = 0; icloneset < psw->ccloneset; icloneset++) {
+        CLONESET *pcloneset = &psw->acloneset[icloneset];
+        CClearedFileLocation fileLocation;
+        func_001C9090(&logo, PchzFidName_14b690(pcloneset->achName));
+        psw->field_0x3F10 = pcloneset->fNoClone == 0 ? icloneset : -1;
+        char abStream[0x4040];
 #ifdef __mips__
-        BufferedFileStream bis(0x403F, ab, 0);
+        BufferedFileStream bis(0x403F, abStream, 0);
 #else
-        CStreamOverBuffer bis(0x403F, ab, 0);
+        CStreamOverBuffer bis(0x403F, abStream, 0);
 #endif
         if (fProbe) { // steered: code cse drops, sizing the GCSE table so the frame addresses take retail's spill slots; honest best 7
             pbis->ReadS32();
@@ -258,30 +255,30 @@ extern "C" void LoadSwFromBrx(SW *psw, BufferedStream *pbis)
         }
         func_0020F5D0(1, pbis);
         B_003E1C34 = pbis->ReadS32();
-        ReadSpliceBlock(psw, pwl->field_0x10, pbis);
-        LoadShadersFromBrx(&zpr1, &zpr2, pbis);
+        ReadSpliceBlock(psw, pcloneset->field_0x10, pbis);
+        LoadShadersFromBrx(&zprFirst, &zprSecond, pbis);
         LoadSwPzgraphFromBrx(psw, pbis);
         CStackFrame frameLoad;
         PLOARRAY ploarray;
         InitPloarray(&ploarray);
         LoadSwObjectsFromBrx(0, pbis, &ploarray);
         pbis->AlignPosition(0x10);
-        PchzFidName_14b690(pwl->achName);
+        PchzFidName_14b690(pcloneset->achName);
         func_001EC7A0();
         psw->pblockCur = 0;
         int cplo = ploarray.cplo;
-        pwl->cpalo = cplo;
-        pwl->apalo = (LO **)PvAllocSwClear(cplo * pwl->cclone * sizeof(LO *));
-        CopyAb__FPvT0Ui(pwl->apalo, ploarray.aplo, pwl->cpalo * sizeof(LO *));
-        LO **pplo = &pwl->apalo[pwl->cpalo];
-        for (int iset = 1; iset < pwl->cclone; iset++)
-            for (int iplo = 0; iplo < pwl->cpalo; iplo++)
-                *pplo++ = PloCloneLo(pwl->apalo[iplo], 0);
-        if (pwl->fNoClone)
-            pwl->icloneFree++;
+        pcloneset->cpalo = cplo;
+        pcloneset->apalo = (LO **)PvAllocSwClear(cplo * pcloneset->cclone * sizeof(LO *));
+        CopyAb__FPvT0Ui(pcloneset->apalo, ploarray.aplo, pcloneset->cpalo * sizeof(LO *));
+        LO **pplo = &pcloneset->apalo[pcloneset->cpalo];
+        for (int iclone = 1; iclone < pcloneset->cclone; iclone++)
+            for (int iplo = 0; iplo < pcloneset->cpalo; iplo++)
+                *pplo++ = PloCloneLo(pcloneset->apalo[iplo], 0);
+        if (pcloneset->fNoClone)
+            pcloneset->icloneFree++;
         else {
-            for (int iplo = 0; iplo < pwl->cclone * pwl->cpalo; iplo++) {
-                pwl->apalo[iplo]->Remove();
+            for (int iplo = 0; iplo < pcloneset->cclone * pcloneset->cpalo; iplo++) {
+                pcloneset->apalo[iplo]->Remove();
             }
         }
     }
@@ -292,10 +289,6 @@ extern "C" void LoadSwFromBrx(SW *psw, BufferedStream *pbis)
     StopLoadingLogo(&logo);
 }
 
-#include "alloc.h"
-
-struct SWSTRING { int id; char text[4]; };
-
 extern "C" {
 extern int B_002E1E54;
 extern char B_003E1C20[];
@@ -303,56 +296,52 @@ extern char g_2dd590[];
 int ReadBufferedU8(void *);
 int ReadBufferedS16(void *);
 void SkipBufferedBlock(void *);
-void ReadBufferedString(void *, void *, char *, int);
+void ReadBufferedString(void *, char **, char *, int);
 void *PvAllocSwImpl__Fi(ALLOCREQ *);
-extern "C" void ResolveStringTable(char *);
-void LoadSwStringsFromBrx(SW *sw, BufferedStream *stream)
+void ResolveStringTable(char *);
+void LoadSwStringsFromBrx(SW *psw, BufferedStream *pbis)
 {
     int ilanguage = 0;
-    int clanguage = ReadBufferedU8(stream);
-    for (int index = 0; index < clanguage; index++) {
-        if (ReadBufferedU8(stream) == B_002E1E54)
-            ilanguage = index;
+    int clanguage = ReadBufferedU8(pbis);
+    for (int ilanguageRead = 0; ilanguageRead < clanguage; ilanguageRead++) {
+        if (ReadBufferedU8(pbis) == B_002E1E54)
+            ilanguage = ilanguageRead;
     }
-    sw->field_0x4640 = ReadBufferedS16(stream);
+    psw->field_0x4640 = ReadBufferedS16(pbis);
     ALLOCREQ req;
-    req.cb = sw->field_0x4640 * 8;
+    req.cb = psw->field_0x4640 * sizeof(SWSTRING);
     req.cbAlign = 0x10;
-    sw->astring = (SWSTRING *)PvAllocSwImpl__Fi(&req);
-    for (int istring = 0; istring < sw->field_0x4640; istring++) {
-        SWSTRING *pstring = &sw->astring[istring];
-        pstring->id = ReadBufferedS16(stream);
-        for (int index = 0; index < clanguage; index++) {
-            if (index == ilanguage)
-                ReadBufferedString(stream, pstring->text, g_2dd590, 0x2E);
+    psw->astring = (SWSTRING *)PvAllocSwImpl__Fi(&req);
+    for (int istring = 0; istring < psw->field_0x4640; istring++) {
+        SWSTRING *pstring = &psw->astring[istring];
+        pstring->id = ReadBufferedS16(pbis);
+        for (int ilanguageRead = 0; ilanguageRead < clanguage; ilanguageRead++) {
+            if (ilanguageRead == ilanguage)
+                ReadBufferedString(pbis, &pstring->pch, g_2dd590, 0x2E);
             else
-                SkipBufferedBlock(stream);
+                SkipBufferedBlock(pbis);
         }
     }
     ResolveStringTable(B_003E1C20);
 }
 }
 
-struct BSPNODE { char vec[16]; BSPNODE *pnodeFront; BSPNODE *pnodeBack; int iregionFront; int iregionBack; };
-
-struct Bis;
+struct BSPNODE { VECTOR vec; BSPNODE *pnodeFront; BSPNODE *pnodeBack; int iregionFront; int iregionBack; };
 
 extern "C" unsigned ReadBufferedU16(Bis *);
-
-extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 
 extern "C" void LoadSwBspFromBrx(SW *psw, Bis *pbis)
 {
     int cnode = ReadBufferedU16(pbis);
     ALLOCREQ allocreq;
-    allocreq.cb = cnode << 5;
+    allocreq.cb = cnode * sizeof(BSPNODE);
     allocreq.cbAlign = 0x10;
     psw->cbspnode = cnode;
     psw->abspnode = (BSPNODE *)AllocateZeroedFrontMemory(&allocreq);
     psw->cregion = 0;
     for (int inode = 0; inode < psw->cbspnode; inode++) {
         BSPNODE *pnode = &psw->abspnode[inode];
-        ReadBufferedVector4((BufferedStream *)pbis, (VECTOR *)pnode);
+        ReadBufferedVector4((BufferedStream *)pbis, &pnode->vec);
         int inodeFront = ReadBufferedS16(pbis);
         if (inodeFront >= 0) {
             pnode->pnodeFront = &psw->abspnode[inodeFront];
@@ -367,12 +356,12 @@ extern "C" void LoadSwBspFromBrx(SW *psw, Bis *pbis)
         }
     }
     allocreq.cbAlign = 0x10;
-    allocreq.cb = psw->cregion << 5;
+    allocreq.cb = psw->cregion * 0x20;
     psw->aregion = AllocateZeroedFrontMemory(&allocreq);
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *, s32 cb, s32 c, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 
@@ -386,17 +375,17 @@ extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
 
-extern s32 B_004520A8;
+extern SLOTHEAP B_004520A8;
 
-extern s32 B_004520D0;
+extern SLOTHEAP B_004520D0;
 
-extern s32 B_004520F8;
+extern SLOTHEAP B_004520F8;
 
-extern s32 B_00452120;
+extern SLOTHEAP B_00452120;
 
-extern s32 B_00452148;
+extern SLOTHEAP B_00452148;
 
-extern s32 B_00452170;
+extern SLOTHEAP B_00452170;
 
 void func_0013E210(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {
@@ -423,7 +412,6 @@ void func_0013E210(s32 initialize, s32 priority) {
 }
 
 extern "C" {
-
 void func_0013E348(void) {
     func_0013E210(1, 0xFFFF);
 }

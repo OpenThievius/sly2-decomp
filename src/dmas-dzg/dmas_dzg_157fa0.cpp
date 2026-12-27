@@ -10,30 +10,19 @@
 #include "frm.h"
 #include "drawentry.h"
 #include "acr.h"
+#include "vifpacket.h"
 
-struct V4_157FA0 { VECTOR3 v; float w; };
+struct CLIPPARAM { VECTOR3 v; float w; };
 
-typedef VIFS Vifs_157FA0;
+typedef void (*PFNPASS)(VIFS *, int, int);
 
-typedef FRM Dmas_157FA0;
-
-typedef void (*PFNPASS_157FA0)(Vifs_157FA0 *, int, int);
-
-extern "C" int SortRenderRecords(int, QW *, DRAWENTRY **, int *, int *);
+extern "C" int SortRenderRecords(int, DRAWENTRY *, DRAWENTRY **, int *, int *);
 
 extern "C" void AddDmaCallTag(void *, void *);
-
-extern "C" void AddDmaCnt__4DMAS(void *);
-
-extern "C" void EndDmaCnt__4DMAS(void *);
 
 extern "C" void AddVifDirect__4VIFSiP2QWi(void *, int, void *, int);
 
 extern "C" void WriteVifFlush(void *);
-
-extern "C" void AddVifBaseOffset__4VIFSii(void *, int, int);
-
-extern "C" void AddVifUnpack__4VIFS3UPKiPvi(void *, int, int, void *, int);
 
 extern "C" void bevy_camera_cm_14f768(void *, int, int, void *, void *);
 
@@ -41,19 +30,19 @@ extern "C" void func_001574A0(void *);
 
 extern "C" void func_001EA9F0(void *, int);
 
-extern "C" Vifs_157FA0 g_2dea28;
+extern "C" VIFS g_2dea28;
 
-extern "C" Dmas_157FA0 *g_2dea4c;
+extern "C" FRM *g_2dea4c;
 
 extern "C" SW B_003DD490;
 
-extern "C" QW B_003B3980[];
+extern "C" DRAWENTRY B_003B3980[];
 
-extern "C" QW *B_003D4A50;
+extern "C" DRAWENTRY *B_003D4A50;
 
 extern "C" char B_002DEA00[];
 
-extern "C" Dmas_157FA0 B_002DEA50;
+extern "C" FRM B_002DEA50;
 
 extern "C" char B_002DEDC0[];
 
@@ -71,7 +60,14 @@ extern "C" char D_002C1F10[];
 
 extern "C" int D_002BDD20[];
 
-extern "C" PFNPASS_157FA0 D_002BDD88[][2];
+extern "C" PFNPASS D_002BDD88[][2];
+
+/* appends a DMA call tag: the chain at address is sent, then the stream goes on */
+static inline void AddCallTag(VIFS *pvifs, u32 address)
+{
+    *pvifs->pdwCur = ((u64)address << 32) | VIF_CODE_DIRECT;
+    pvifs->pbCur += 16;
+}
 
 extern "C" void FlushRenderRecords(SW *psw)
 {
@@ -79,13 +75,13 @@ extern "C" void FlushRenderRecords(SW *psw)
     DRAWENTRY *aprec[8192];
     int aiStart[28];
     int aiEnd[28];
-    V4_157FA0 params[2];
+    CLIPPARAM params[2];
     int crec = SortRenderRecords((int)(B_003D4A50 - B_003B3980), B_003B3980, aprec, aiStart, aiEnd);
     QW *pqwCur = (QW *)g_2dea28.pbCur;
     g_2dea4c->pqwVifSend = pqwCur;
     AddDmaCallTag(&g_2dea28, B_002DF800);
     g_2dea28.field_0x20 = 1;
-    AddDmaCnt__4DMAS(&g_2dea28);
+    g_2dea28.AddDmaCnt();
     if (psw->fDirectPacket != 0 || aiStart[1] == aiEnd[1]) {
         AddVifDirect__4VIFSiP2QWi(&g_2dea28, 0x25, B_002DEDC0, 0);
     }
@@ -97,15 +93,15 @@ extern "C" void FlushRenderRecords(SW *psw)
             AddDmaCallTag(&g_2dea28, B_002DFA80);
         }
     }
-    AddVifBaseOffset__4VIFSii(&g_2dea28, 0, 0);
+    g_2dea28.AddVifBaseOffset(0, 0);
     params[0].v = *(VECTOR3 *)D_002C1F00;
     float ratio = (B_002DDF40.sNearClip + B_002DDF40.sFarClip) / (B_002DDF40.sNearClip - B_002DDF40.sFarClip);
     float scale = B_002DDF40.sNearClip * (1.0f - ratio);
     params[0].w = 1.0f / scale;
     params[1].v = *(VECTOR3 *)D_002C1F10;
     params[1].w = -ratio / scale;
-    AddVifUnpack__4VIFS3UPKiPvi(&g_2dea28, 0xC, 2, params, 0);
-    AddVifUnpack__4VIFS3UPKiPvi(&g_2dea28, 0, 1, &B_002DE5A4, 0xD);
+    g_2dea28.AddVifUnpack(UPK_V4_32, 2, params, 0);
+    g_2dea28.AddVifUnpack(UPK_S_32, 1, &B_002DE5A4, 0xD);
     B_002DE5A4 = 0;
     if (B_003DD490.field_0x3E38 != 0) {
         if (g_2dea4c == &B_002DEA50) {
@@ -125,11 +121,11 @@ extern "C" void FlushRenderRecords(SW *psw)
         mat[6] = view->row[2];
         mat[7] = view->row[3];
     }
-    AddVifUnpack__4VIFS3UPKiPvi(&g_2dea28, 0xC, 4, mat, 2);
-    AddVifUnpack__4VIFS3UPKiPvi(&g_2dea28, 0xC, 4, mat + 4, 6);
-    AddVifUnpack__4VIFS3UPKiPvi(&g_2dea28, 0xC, 1, &psw->vifParams, 10);
-    AddVifBaseOffset__4VIFSii(&g_2dea28, 0x32, 0x1E7);
-    EndDmaCnt__4DMAS(&g_2dea28);
+    g_2dea28.AddVifUnpack(UPK_V4_32, 4, mat, 2);
+    g_2dea28.AddVifUnpack(UPK_V4_32, 4, mat + 4, 6);
+    g_2dea28.AddVifUnpack(UPK_V4_32, 1, &psw->vifParams, 10);
+    g_2dea28.AddVifBaseOffset(0x32, 0x1E7);
+    g_2dea28.EndDmaCnt();
     int ipassCurrent = -1;
     int typeStart = -1;
     for (int irec = 0; irec < crec; irec++) {
@@ -144,14 +140,10 @@ extern "C" void FlushRenderRecords(SW *psw)
             typeStart = type;
             ipassCurrent = ipass;
         }
-        if (prec->pqwPacket != 0) {
-            *g_2dea28.pdwCur = ((u64)(u32)(uptr)prec->pqwPacket << 32) | 0x50000000;
-            g_2dea28.pbCur += 16;
-        }
-        if (prec->nExtra != 0) {
-            *g_2dea28.pdwCur = ((u64)(u32)prec->nExtra << 32) | 0x50000000;
-            g_2dea28.pbCur += 16;
-        }
+        if (prec->pqwPacket != 0)
+            AddCallTag(&g_2dea28, (u32)(uptr)prec->pqwPacket);
+        if (prec->nExtra != 0)
+            AddCallTag(&g_2dea28, prec->nExtra);
     }
     if (ipassCurrent != -1) {
         D_002BDD88[ipassCurrent][1](&g_2dea28, typeStart, -1);
@@ -165,7 +157,7 @@ extern "C" void FlushRenderRecords(SW *psw)
     }
 }
 
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 

@@ -3,6 +3,7 @@
 #include "act.h"
 #include "xf.h"
 #include "matrix3q.h"
+#include "vectorquad.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
 
@@ -17,7 +18,7 @@ extern QW g_2a2dd0;
 }
 
 /* sets the goal rotation of the act's transform: forward along the velocity of the first ancestor that turns freely, up leaning into the
-   change of velocity that ancestor's act predicts. Each arm sets the goal itself: retail shares the tail only from the call on */
+   change of velocity that ancestor's act predicts */
 extern "C" void GetActbankRotationGoal(struct ACT4 *pact)
 {
     if (pact->pxfBank == 0) {
@@ -38,7 +39,7 @@ extern "C" void GetActbankRotationGoal(struct ACT4 *pact)
         }
         pact->pxfBank = pxfUp;
     }
-    VECTOR velOut;
+    VECTORQUAD velOut;
     XF *pxfBank = pact->pxfBank;
     if (pxfBank->pactFirst != 0)
         RefreshXfActSegment(pxfBank->pactFirst->palo, pxfBank);
@@ -49,11 +50,11 @@ extern "C" void GetActbankRotationGoal(struct ACT4 *pact)
     case 7:
     case 8:
     case 9:
-    case 11:
-    case 17:
-    case 18:
-    case 20:
-    case 21:
+    case 0xB:
+    case 0x11:
+    case 0x12:
+    case 0x14:
+    case 0x15:
         vel = pxfBank->vel;
         break;
     case 5:
@@ -67,8 +68,8 @@ extern "C" void GetActbankRotationGoal(struct ACT4 *pact)
         case 1: {
             float start = pxfBank->tMin;
             EvaluateBezierPos__FfffP6VECTORN63(pxfBank->tMax - start, *pxfBank->ptMin - start, *pxfBank->ptMax,
-                pxfBank->posGoal, pxfBank->velGoal, pxfBank->field_0xE0, pxfBank->accelQ, 0, (QW *)&velOut, 0);
-            velKind = *(QW *)&velOut;
+                pxfBank->posGoal, pxfBank->velGoal, pxfBank->field_0xE0, pxfBank->accelQ, 0, &velOut.q, 0);
+            velKind = velOut.q;
             break;
         }
         case 0:
@@ -102,13 +103,13 @@ extern "C" void GetActbankRotationGoal(struct ACT4 *pact)
         if (pact->dtPredict > 0.0f && pact->uBank > 0.0f) {
             struct ACT *pactBank = pxfBank->pactFirst;
             if (pactBank != 0) {
-                GetActPositionGoalVirtual(pactBank, pact->dtPredict, 0, (QW *)&velOut);
+                GetActPositionGoalVirtual(pactBank, pact->dtPredict, 0, &velOut.q);
                 XF *pxfAbove = pxfBank->pxfParent;
                 if (pxfAbove != 0) {
                     MATRIX3Q *prowsAbove = (MATRIX3Q *)&pxfAbove->matWorld;
-                    *(QW *)&velOut = TransformVector(*(QW *)&velOut, prowsAbove->row[0], prowsAbove->row[1], prowsAbove->row[2]);
+                    velOut.q = TransformVector(velOut.q, prowsAbove->row[0], prowsAbove->row[1], prowsAbove->row[2]);
                 }
-                QW change = VectorSub(*(QW *)&velOut, vel);
+                QW change = VectorSub(velOut.q, vel);
                 VectorHolder ratio = VectorHolderFromFloat(pact->uBank / pact->dtPredict);
                 up = ScaleAddX(up, change, ratio.m_q);
             }

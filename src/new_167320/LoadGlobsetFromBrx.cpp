@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
 #include "globset.h"
 #include "so.h"
@@ -65,12 +66,12 @@ extern "C" void LoadGlobsetFromBrx(GLOBSET *pglobset, ALO *palo, BIS_167320 *pbi
         SUBGLOB *psubglob = pglobset->asubglob ? &pglobset->asubglob[iglob] : 0;
         INFO_167320 info;
         memset(&info, 0, sizeof(info));
-        short ashort[0x80];
-        int cshort = ReadBufferedS8(pbis);
-        if (cshort != 0) {
-            ReadBufferedStreamBytes(pbis, cshort * 2, ashort);
+        short alevel[0x80];
+        int clevel = ReadBufferedS8(pbis);
+        if (clevel != 0) {
+            ReadBufferedStreamBytes(pbis, clevel * 2, alevel);
             int cbSkip = ReadBufferedS32(pbis);
-            if (!IsCurrentLevelListed(cshort, ashort)) {
+            if (!IsCurrentLevelListed(clevel, alevel)) {
                 SkipBufferedStreamBytes(pbis, cbSkip);
                 iglob--;
                 pglobset->cglob--;

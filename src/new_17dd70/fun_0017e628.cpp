@@ -3,11 +3,11 @@
 extern "C" void* func_00205438(void*, int);
 extern "C" QW PosLoWorld(void*);
 extern "C" QW func_001C1EC0(void*, QW);
-extern "C" void func_0017E628(GOALFOLLOWROUTE* route)
+extern "C" void func_0017E628(GOALFOLLOWROUTE *pgoal)
 {
-    GOALJUMP* move = (GOALJUMP*)func_00205438(route->pstep, 0xAC);
-    move->fTrackTarget = 1;
-    char* waypoint = (char *)route->proute + (route->index * 0x20 + 0x60);
-    move->posTarget = func_001C1EC0(waypoint, PosLoWorld(route->pstep));
-    move->Activate();
+    GOALJUMP *pjump = (GOALJUMP *)func_00205438(pgoal->pstep, GOALCID_Jump);
+    pjump->fTrackTarget = 1;
+    GOALTARGET *pwaypoint = &pgoal->proute->awaypoint[pgoal->index];
+    pjump->posTarget = func_001C1EC0(pwaypoint, PosLoWorld(pgoal->pstep));
+    pjump->Activate();
 }

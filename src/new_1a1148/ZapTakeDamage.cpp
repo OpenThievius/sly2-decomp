@@ -9,10 +9,12 @@
 #include "clock.h"
 #include "ps2inline.h"
 #include "pmfarg.h"
+#include "sly.h"
+#include "murray.h"
+#include "bentley.h"
 
 struct DIFFICULTY;
 struct AMB;
-/* a pointer to member function read as the eight bytes that travel in one register */
 
 extern "C" {
 int func_001A2358(JTZAP *pzap, ZPD *pzpd);
@@ -82,7 +84,7 @@ extern "C" int ZapTakeDamage(JTZAP *pzap, ZPD *pzpd)
             pzpd->grftak = 0x200;
             ClearVector(&pzpd->vecKnock);
         }
-        if (pzpd->ptarget && FIsBasicDerivedFrom(pzpd->ptarget, 0x38)) {
+        if (pzpd->ptarget && FIsBasicDerivedFrom(pzpd->ptarget, CID_STEPGUARD)) {
             int mode = ((STEPGUARD *)pzpd->ptarget)->mode;
             if (mode == 8 || mode == 0xD)
                 dhealth /= 2;
@@ -110,13 +112,13 @@ extern "C" int ZapTakeDamage(JTZAP *pzap, ZPD *pzpd)
         if (LaneZInGeneralRegister(pzap->pjt->GetVelocityVec()) > 400.0f) {
             int sfx = -1;
             switch (CidGetBasic(pzap->pjt)) {
-            case 0x35:
+            case CID_SLY:
                 sfx = 0x69;
                 break;
-            case 0x37:
+            case CID_BENTLEY:
                 sfx = 0x83;
                 break;
-            case 0x36:
+            case CID_MURRAY:
                 sfx = 0x84;
                 break;
             }

@@ -33,7 +33,8 @@ extern "C" void func_001801B8(SOHITTURNER *psohit, float dt)
         MATRIX3Q mat;
         matApply = LoadRotateMatrixRad(g_2a2dc0, radTurn);
         psohit->Slot35(TransformVector(vel, matApply.row[0], matApply.row[1], matApply.row[2]));
-        mat = TransformRows3(mat, matApply); /* retail: mat is read before anything writes it, as here (the original never set it) */
+        // Bug: mat is read before anything sets it, so the matrix passed to Slot30 is built from whatever the stack holds.
+        mat = TransformRows3(mat, matApply);
         psohit->Slot30(&mat);
     }
 }

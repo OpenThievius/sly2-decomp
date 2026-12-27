@@ -32,7 +32,7 @@ static inline float GLimit(float g, float gMin, float gMax)
     return g;
 }
 
-static inline float SBetween(QW posA, QW posB)
+static inline float DistanceBetween(QW posA, QW posB)
 {
     return LaneXInGeneralRegister(SqrtX(SquaredLength(VectorSub(posA, posB))));
 }
@@ -47,45 +47,45 @@ extern "C" void func_0017B9C0(GOALB2 *pgoal)
     LO *ploCandidate = 0;
     pgoal->tPickNext = tNow + GRandInRange(D_002BE710.gMin, D_002BE710.gMax);
     posGuard = PosLoWorld(pgoal->pstep);
-    float sBest = 3.402823466e+38f;
+    float scoreBest = 3.4028235e38f;
     for (int i = 0; i < GOAL_GUARD(pgoal)->cploCandidate; i++) {
         LO *plo = GOAL_GUARD(pgoal)->aploCandidate[i];
         if ((int)(plo->grfo >> 60) & 1) {
             QW pos = PosLoWorld(plo);
-            float s = SBetween(posGuard, pos);
+            float score = DistanceBetween(posGuard, pos);
             if (plo == pgoal->ploCandidate)
-                s = GEvaluateClq(&D_002BE720, s);
+                score = GEvaluateClq(&D_002BE720, score);
             for (int j = 0; j < GOAL_GUARD(pgoal)->cploBlocker; j++) {
-                float u, sBlocker;
-                FindClosestPointOnLine(PosLoWorld(GOAL_GUARD(pgoal)->aploBlocker[j]), posGuard, pos, 0, &u, &sBlocker);
-                if (u < 0.0f || 1.0f < u)
+                float u, distLine;
+                FindClosestPointOnLine(PosLoWorld(GOAL_GUARD(pgoal)->aploBlocker[j]), posGuard, pos, 0, &u, &distLine);
+                if (u < 0.0f || u > 1.0f)
                     continue;
-                s += GLimit(GEvaluateClq(&D_002BE730, sBlocker), D_002BE740.gMin, D_002BE740.gMax);
+                score += GLimit(GEvaluateClq(&D_002BE730, distLine), D_002BE740.gMin, D_002BE740.gMax);
             }
-            if (s < sBest) {
+            if (score < scoreBest) {
                 posCandidate = pos;
-                sBest = s;
+                scoreBest = score;
                 ploCandidate = plo;
             }
         }
     }
     pgoal->ploCandidate = ploCandidate;
-    float sBlockerBest = 800.0f;
+    float distanceBest = 800.0f;
     LO *ploBlocker = 0;
-    for (int k = 0; k < GOAL_GUARD(pgoal)->cploBlocker; k++) {
-        LO *plo = GOAL_GUARD(pgoal)->aploBlocker[k];
+    for (int i = 0; i < GOAL_GUARD(pgoal)->cploBlocker; i++) {
+        LO *plo = GOAL_GUARD(pgoal)->aploBlocker[i];
         QW pos = PosLoWorld(plo);
-        float s = SBetween(pos, posGuard);
-        if (sBlockerBest < s)
+        float distance = DistanceBetween(pos, posGuard);
+        if (distanceBest < distance)
             continue;
         if (ploCandidate) {
-            float u, sLine;
-            FindClosestPointOnLine(pos, posGuard, posCandidate, 0, &u, &sLine);
-            if (u < 0.0f || 1.0f < u || 500.0f < sLine)
+            float u, distLine;
+            FindClosestPointOnLine(pos, posGuard, posCandidate, 0, &u, &distLine);
+            if (u < 0.0f || u > 1.0f || distLine > 500.0f)
                 continue;
         }
         ploBlocker = plo;
-        sBlockerBest = s;
+        distanceBest = distance;
     }
     pgoal->ploBlocker = ploBlocker;
     pgoal->ppick = ploBlocker ? ploBlocker : pgoal->ploCandidate;

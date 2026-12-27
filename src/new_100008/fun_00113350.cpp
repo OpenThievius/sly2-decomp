@@ -1,11 +1,13 @@
-#include "sly2.h"
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "factory.h"
-extern char D_002CF7F8[];
-void *func_00113350()
+
+extern "C" char D_002CF7F8[];
+
+void *func_00113350(void)
 {
-    NEWBASIC *obj = (NEWBASIC *)__builtin_new(0x60);
-    obj->pvtbl = D_002CF7F8;
-    obj->field_0x0 = 0;
-    obj->psidebag = 0;
-    return obj;
+    NEWBASIC *pobject = (NEWBASIC *)__builtin_new(0x60);
+    pobject->pvtbl = D_002CF7F8;
+    pobject->field_0x0 = 0;
+    pobject->psidebag = 0;
+    return pobject;
 }

@@ -4,14 +4,13 @@
 #include "stepguard.h"
 #include "refsplice.h"
 
-/* STEPGUARD61, class 61: stepguard.h */
 CRef RefCallSlot2D0(STEPGUARD61 *object, int count, CRef *args)
 {
-    int aotyp = 0;
-    int arg;
-    RefSetArgsFromSplice(1, args, &aotyp, &arg);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
-    object->Slot90(arg);
-    return refResult;
+    int aotyp[1] = {0};
+    int fEnable;
+    RefSetArgsFromSplice(1, args, aotyp, &fEnable);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    object->Slot90(fEnable);
+    return ref;
 }

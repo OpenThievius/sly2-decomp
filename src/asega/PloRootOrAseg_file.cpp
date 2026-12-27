@@ -8,14 +8,18 @@
 #include "alo.h"
 #include "sly2.h"
 #include "types.h"
+#include "sw.h"
+#include "cm.h"
+#include "joy.h"
 #include "lo.h"
 #include "xf.h"
+#include "emitter_lookat_api.h"
+#include "sdk_api.h"
+#include "jt.h"
 #ifndef __mips__
-#include "sw.h"
-extern "C" int B_003DD490;
 #endif
 
-// 0x131270 PloRootOrAseg
+/* the object an animation plays on, or the animation itself when it has none */
 extern "C" LO *PloRootOrAseg(ASEGA *pasega)
 {
     LO *paloRoot = pasega->paloRoot;
@@ -24,9 +28,12 @@ extern "C" LO *PloRootOrAseg(ASEGA *pasega)
     return pasega->paseg;
 }
 
-struct MSG { ASEGA *self; float t; void *pv; };
+/* what a label event posts */
+struct MSG { ASEGA *pasega; float tLocal; void *pv; };
 
-extern "C" int B_003DD490, B_002DDF40, B_002DFC00;
+extern "C" SW B_003DD490;
+extern "C" CM B_002DDF40;
+extern "C" JOY B_002DFC00;
 
 extern "C" LO *PloRootOrAseg_131290(ASEGA *);
 
@@ -74,18 +81,18 @@ extern "C" int FIsBasicDerivedFrom(LO *, int);
 
 extern "C" void SetJtLookLimits(LO *, void *, void *, void *);
 
+/* an event's on or off, turned over when fFlip is set: the event is being undone */
 static inline int FlipIf(int f, int fFlip) { return fFlip ^ f; }
 
 extern "C" void HandleAsegaEvent(ASEGA *pasega, ASEGEVENT *pevt)
 {
     BASICHOLD hold(pasega);
-    int fInside = 0;
+    int fReverse = 0;
     ASEG *paseg = pasega->paseg;
     pasega->tLocal = pevt->tLocal;
     if (pasega->svtLocal < 0.0f) {
-        unsigned char *base = (unsigned char *)paseg->paea;
-        if ((unsigned char *)pevt >= base)
-            fInside = (unsigned char *)pevt < base + paseg->iea * 16;
+        if (pevt >= paseg->aea)
+            fReverse = pevt < paseg->aea + paseg->cea;
     }
     switch (pevt->eatyp) {
     case 0:
@@ -115,23 +122,23 @@ extern "C" void HandleAsegaEvent(ASEGA *pasega, ASEGEVENT *pevt)
         break;
     }
     case 5:
-        SeekAsega(pasega, 0, ((float *)pevt)[2], ((float *)pevt)[3]);
+        SeekAsega(pasega, 0, *(float *)&pevt->pv, pevt->g);
         break;
     case 6:
         RetractAsega(pasega);
         break;
     case 9:
     case 10:
-        SetAsegaHandsOff_131290(pasega, FlipIf(fInside, pevt->eatyp == 9));
+        SetAsegaHandsOff_131290(pasega, FlipIf(fReverse, pevt->eatyp == 9));
         break;
     case 7:
     case 8:
-        ShowHideLo(&B_003DD490, FlipIf(fInside, pevt->eatyp == 7), pevt->pv, PloRootOrAseg_131290(pasega), paseg, pevt->g);
+        ShowHideLo(&B_003DD490, FlipIf(fReverse, pevt->eatyp == 7), pevt->pv, PloRootOrAseg_131290(pasega), paseg, pevt->g);
         break;
     case 11: {
         MSG msg;
-        msg.t = pevt->tLocal;
-        msg.self = pasega;
+        msg.tLocal = pevt->tLocal;
+        msg.pasega = pasega;
         msg.pv = pevt->pv;
         pasega->PostMessage(9, &msg);
         break;
@@ -144,17 +151,17 @@ extern "C" void HandleAsegaEvent(ASEGA *pasega, ASEGEVENT *pevt)
     }
     case 17:
     {
-        int *m = (int *)pevt->pv; float *mf = (float *)pevt->pv;
-        func_00210538(&B_003DD490, m[0], m[1], m[2], PloRootOrAseg_131290(pasega), paseg, mf[3]);
+        int *an = (int *)pevt->pv; float *ag = (float *)pevt->pv;
+        func_00210538(&B_003DD490, an[0], an[1], an[2], PloRootOrAseg_131290(pasega), paseg, ag[3]);
         break;
     }
     case 13:
     case 14:
-        ShowHideLoGlob(&B_003DD490, FlipIf(fInside, pevt->eatyp == 13), pevt->pv, pevt->n, pasega->paloRoot, PloRootOrAseg_131290(pasega), paseg);
+        ShowHideLoGlob(&B_003DD490, FlipIf(fReverse, pevt->eatyp == 13), pevt->pv, pevt->n, pasega->paloRoot, PloRootOrAseg_131290(pasega), paseg);
         break;
     case 15:
     case 16:
-        EnableDisableLoPart(&B_003DD490, FlipIf(fInside, pevt->eatyp == 15), pevt->pv, pevt->n, pasega->paloRoot, PloRootOrAseg_131290(pasega), paseg);
+        EnableDisableLoPart(&B_003DD490, FlipIf(fReverse, pevt->eatyp == 15), pevt->pv, pevt->n, pasega->paloRoot, PloRootOrAseg_131290(pasega), paseg);
         break;
     case 18:
         ShowCountdownBlot(&B_003DD490, pasega->tLocal);
@@ -164,8 +171,8 @@ extern "C" void HandleAsegaEvent(ASEGA *pasega, ASEGEVENT *pevt)
         break;
     case 20:
     {
-        int *m = (int *)pevt->pv; float *mf = (float *)pevt->pv;
-        SetEyesClosedByOid(&B_003DD490, m[0], m[1], PloRootOrAseg_131290(pasega), paseg, mf[2]);
+        int *an = (int *)pevt->pv; float *ag = (float *)pevt->pv;
+        SetEyesClosedByOid(&B_003DD490, an[0], an[1], PloRootOrAseg_131290(pasega), paseg, ag[2]);
         break;
     }
     case 21:
@@ -178,8 +185,8 @@ extern "C" void HandleAsegaEvent(ASEGA *pasega, ASEGEVENT *pevt)
         SetAloSelectedOid(pasega->paloRoot, -1);
         break;
     case 24:
-        if (pasega->paloRoot != 0 && FIsBasicDerivedFrom(pasega->paloRoot, 0x34) != 0)
-            SetJtLookLimits(pasega->paloRoot, pevt->pv, (char *)pevt->pv + 8, (char *)pevt->pv + 0x10);
+        if (pasega->paloRoot != 0 && FIsBasicDerivedFrom(pasega->paloRoot, CID_JT) != 0)
+            SetJtLookLimits(pasega->paloRoot, (LM *)pevt->pv, (LM *)pevt->pv + 1, (LM *)pevt->pv + 2);
         break;
     }
 }
@@ -195,10 +202,12 @@ void SendAsegaMessage(ASEGA *pasega, int msgid, void *pv)
     PostLoMessage(pasega, msgid, pv);
 }
 
-extern "C" float fmodf(float, float);
-
 extern "C" float GModPositive__Fff_1317D8(float, float);
 
+#define APL_LOOP 0x8      /* ASEGA::grfapl: the time wraps at the ends */
+#define APL_PINGPONG 0x10 /* ASEGA::grfapl: the time turns back at the ends */
+
+/* macro: folds *ptLocal into the animation's length, turning both rates over on the way back */
 #define PINGPONG(fold) { \
     float tPeriod = tMax + tMax; \
     *ptLocal = fmodf(fold, tPeriod); \
@@ -210,6 +219,8 @@ extern "C" float GModPositive__Fff_1317D8(float, float);
         pasega->svt = -pasega->svt; \
     } }
 
+/* brings a time past either end of the animation back into it, as the handle's flags say; returns whether it ran over an end it was moving
+   towards */
 extern "C" int FWrapAsegaTime(ASEGA *pasega, float *ptLocal, float *psvtLocal)
 {
     float tMax = pasega->paseg->tLength;
@@ -219,9 +230,9 @@ extern "C" int FWrapAsegaTime(ASEGA *pasega, float *ptLocal, float *psvtLocal)
         if (*psvtLocal > 0.0f)
             fWrapped = 1;
         grf = pasega->grfapl;
-        if (grf & 8) {
+        if (grf & APL_LOOP) {
             *ptLocal = fmodf(*ptLocal, tMax);
-        } else if (grf & 0x10) {
+        } else if (grf & APL_PINGPONG) {
             PINGPONG(*ptLocal)
         } else {
             *ptLocal = tMax;
@@ -232,9 +243,9 @@ extern "C" int FWrapAsegaTime(ASEGA *pasega, float *ptLocal, float *psvtLocal)
         if (*psvtLocal < 0.0f)
             fWrapped = 1;
         grf = pasega->grfapl;
-        if (grf & 8) {
+        if (grf & APL_LOOP) {
             *ptLocal = GModPositive__Fff_1317D8(*ptLocal, tMax);
-        } else if (grf & 0x10) {
+        } else if (grf & APL_PINGPONG) {
             PINGPONG(-*ptLocal)
         } else {
             *ptLocal = 0.0f;
@@ -268,7 +279,7 @@ extern "C" void SetHandsOff(void *, s32);
 extern "C" s32 B_003DD490_131990;
 
 extern "C" void SetAsegaHandsOff(ASEGA *asega, s32 handsOff) {
-    if ((FAsegaGone_131990(asega) == 0) && (handsOff != asega->handsOff)) {
+    if (!FAsegaGone_131990(asega) && handsOff != asega->handsOff) {
         if (handsOff != 0) {
             SetHandsOff(&B_003DD490_131990, 3);
         } else {
@@ -307,51 +318,46 @@ extern "C" void SetXfKind(ALO *, XF *, s32);
 
 extern "C" void func_00131A90(ASEGA *asega, f32 tArrive) {
     XF *xf;
-    ACTASEG *actaseg;
-
-    actaseg = asega->pactFirst;
-    if (actaseg != 0) {
-        do {
-            if (FActDrivesXf(&actaseg->act) != 0) {
-                xf = actaseg->act.pxf;
-                if (xf->kind == 7) {
-                    SetXfKind(actaseg->act.palo, xf, 9);
-                    actaseg->act.pxf->tArrive = tArrive;
-                }
+    for (ACTASEG *actaseg = asega->pactFirst; actaseg != 0; actaseg = actaseg->pactNext) {
+        if (FActDrivesXf(&actaseg->act) != 0) {
+            xf = actaseg->act.pxf;
+            if (xf->kind == 7) {
+                SetXfKind(actaseg->act.palo, xf, 9);
+                actaseg->act.pxf->tArrive = tArrive;
             }
-            actaseg = actaseg->pactNext;
-        } while (actaseg != 0);
+        }
     }
 }
 
 extern "C" void ResortXfActList_131B10(ALO *, XF *);
 
-extern "C" void func_00131B10(ASEGA *key, ALO *palo, XF *owner)
+extern "C" void func_00131B10(ASEGA *pasega, ALO *palo, XF *pxf)
 {
-    ACT *act = owner->pactFirst;
+    ACT *act = pxf->pactFirst;
     while (act != 0) {
-        if (act->kind == 0 && ((ACTASEG *)act)->pasega == key) {
+        if (act->kind == 0 && ((ACTASEG *)act)->pasega == pasega) {
             act->priority = -1;
-            ResortXfActList_131B10(palo, owner);
+            ResortXfActList_131B10(palo, pxf);
             break;
         }
         act = act->pactNext;
     }
 }
 
-struct PAIR { int idFilter; int dofFilter; };
+/* which transforms of an object: an id and a dof, -1 for any */
+struct XFFILTER { int id; int dof; };
 
 extern "C" void func_00131B10_131B60(ASEGA *, ALO *, XF *);
 
-extern "C" void func_00131B60(ASEGA *pasega, ALO *palo, int cpair, PAIR *apair)
+extern "C" void func_00131B60(ASEGA *pasega, ALO *palo, int cfilter, XFFILTER *afilter)
 {
     for (int ixf = 0; ixf < palo->cxf; ixf++) {
         XF *pxf = &palo->axf[ixf];
-        for (int ipair = 0; ipair < cpair; ipair++) {
-            PAIR *ppair = &apair[ipair];
-            if (pxf->id != ppair->idFilter && ppair->idFilter != -1)
+        for (int ifilter = 0; ifilter < cfilter; ifilter++) {
+            XFFILTER *pfilter = &afilter[ifilter];
+            if (pxf->id != pfilter->id && pfilter->id != -1)
                 continue;
-            if (pxf->dof == ppair->dofFilter || ppair->dofFilter == -1) {
+            if (pxf->dof == pfilter->dof || pfilter->dof == -1) {
                 func_00131B10_131B60(pasega, palo, pxf);
                 break;
             }
@@ -362,10 +368,9 @@ extern "C" void func_00131B60(ASEGA *pasega, ALO *palo, int cpair, PAIR *apair)
 extern "C" {
 void ActivateAct(ACTASEG *, ACTASEG *);
 
+/* an act with a second curve drives an IK limb: the curve is the limb's twist, sampled at the handle's time */
 void ActivateActseg(ACTASEG *actaseg) {
-    ASEGANIM *panimAlt;
-
-    panimAlt = actaseg->panimAlt;
+    ASEGANIM *panimAlt = actaseg->panimAlt;
     if (panimAlt != 0) {
         ((IKLIMB *)actaseg->act.pxf->pxfSource)->pcurveTwist = (SCALARCURVE *)panimAlt;
         ((IKLIMB *)actaseg->act.pxf->pxfSource)->ptTwist = &actaseg->pasega->tLocal;
@@ -376,8 +381,6 @@ void ActivateActseg(ACTASEG *actaseg) {
 }
 
 extern "C" {
-void func_0012CED8();
-
 void DeactivateActseg(ACTASEG *actaseg) {
     if (actaseg->panimAlt != 0) {
         ((IKLIMB *)actaseg->act.pxf->pxfSource)->pcurveTwist = 0;
@@ -412,15 +415,14 @@ extern "C" void func_0012CF30(ACTASEG *, void *, void *);
 void GetActsegPositionGoal(ACTASEG *pact, void *ppos, void *pvel, float dt)
 {
     if (pact->panim) {
-        float tLocal[2];
+        float tLocal, svtThere;
         ASEGA *pasega = pact->pasega;
         float svt = pasega->svtLocal;
-        tLocal[0] = pasega->tLocal + dt * svt;
-        tLocal[1] = svt;
-        FWrapAsegaTime_131D68(pasega, &tLocal[0], &tLocal[1]);
+        tLocal = pasega->tLocal + dt * svt;
+        svtThere = svt;
+        FWrapAsegaTime_131D68(pasega, &tLocal, &svtThere);
         ASEGANIM *pacp = pact->panim;
-        float t0 = tLocal[0], t1 = tLocal[1];
-        pacp->GetValues(t0, t1, (float *)ppos, (float *)pvel);
+        pacp->GetValues(tLocal, svtThere, (float *)ppos, (float *)pvel);
     } else {
         func_0012CF30(pact, ppos, pvel);
     }

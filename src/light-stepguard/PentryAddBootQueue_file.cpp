@@ -11,52 +11,52 @@
 
 extern "C" void *memset(void *, int, unsigned);
 
-extern "C" s32 B_002E1E68;
+extern "C" BOOTENTRY B_002E1E68; /* what a full queue hands out */
 
-extern "C" s32 *PentryAddBootQueue(BOOTQ *queue, s32 kind) {
-    u32 index = queue->cEntry;
-    s32 *result;
-    if (index < 0x10U) {
-        queue->cEntry = index + 1;
-        BOOTENTRY *entry = &queue->aentry[index];
-        memset(entry, 0, 0x1C);
-        entry->kind = kind;
-        result = (s32 *)entry;
+extern "C" BOOTENTRY *PentryAddBootQueue(BOOTQ *pbq, s32 kind) {
+    u32 ientry = pbq->cEntry;
+    BOOTENTRY *presult;
+    if (ientry < 16U) {
+        pbq->cEntry = ientry + 1;
+        BOOTENTRY *pentry = &pbq->aentry[ientry];
+        memset(pentry, 0, sizeof(BOOTENTRY));
+        pentry->kind = kind;
+        presult = pentry;
     } else {
-        result = &B_002E1E68;
+        presult = &B_002E1E68;
     }
-    return result;
+    return presult;
 }
 
-extern "C" BOOTENTRY *PentryAddBootQueue_1A5020(BOOTQ *pbq, int type);
+extern "C" BOOTENTRY *PentryAddBootQueue_1A5020(BOOTQ *, s32);
 
 extern "C" void AddBootQueueMovie(BOOTQ *pbq, MOVIE *pmovie)
 {
-    int f; if (pmovie == 0) f = 0; else f = pmovie->field_0x4 != pmovie->field_0x3C;
-    if (f)
-        PentryAddBootQueue_1A5020(pbq, 0)->pmovie = pmovie;
+    int fQueue; if (pmovie == 0) fQueue = 0; else fQueue = pmovie->field_0x4 != pmovie->field_0x3C;
+    if (fQueue)
+        PentryAddBootQueue_1A5020(pbq, BOOTK_Movie)->pmovie = pmovie;
 }
 
 INCLUDE_ASM(0X1A5070);
 
 extern "C" BOOTENTRY *PentryAddBootQueue_1A5078(BOOTQ *, s32);
 
-extern "C" void AddBootQueueLevel(BOOTQ *queue, EPISODEDESC *level, s32 spawnId, s32 grfLoad) {
-    s32 changed;
-    if (level == 0) { changed = 0; } else {
-        changed = level->field_0x4 != level->field_0x3C;
+extern "C" void AddBootQueueLevel(BOOTQ *pbq, EPISODEDESC *plevel, s32 spawnId, s32 grfTransition) {
+    s32 fLevel;
+    if (plevel == 0) { fLevel = 0; } else {
+        fLevel = plevel->field_0x4 != plevel->field_0x3C;
     }
-    if (changed != 0) {
-        BOOTENTRY *entry = PentryAddBootQueue_1A5078(queue, 2);
-        entry->plevel = level;
-        entry->field_0xC = spawnId;
-        entry->field_0x10 = grfLoad;
+    if (fLevel != 0) {
+        BOOTENTRY *pentry = PentryAddBootQueue_1A5078(pbq, BOOTK_Transition);
+        pentry->plevel = plevel;
+        pentry->spawnId = spawnId;
+        pentry->grfTransition = grfTransition;
     }
 }
 
 INCLUDE_ASM(0X1A50E8);
 
-extern "C" s32 *PentryAddBootQueue_1A50F8(void* p, int type);
+extern "C" BOOTENTRY *PentryAddBootQueue_1A50F8(BOOTQ *, s32);
 
 #ifdef VERSION_EU
 extern "C" int func_001A2C98();
@@ -67,11 +67,11 @@ void AddBootQueueCardCheck(void* pbootq)
 #ifdef VERSION_EU
     if (func_001A2C98() < 2) /* with several languages TitleMenu_Update opens the card menu itself */
 #endif
-    PentryAddBootQueue_1A50F8(pbootq, 5);
+    PentryAddBootQueue_1A50F8((BOOTQ *)pbootq, BOOTK_CardMenu);
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 
@@ -122,7 +122,7 @@ void func_001A5118(s32 initialize, s32 priority) {
 }
 
 extern "C" {
-s32 func_001A5118_1A5250(s32, s32);            /* extern */
+s32 func_001A5118_1A5250(s32, s32);
 
 void func_001A5250(void) {
     func_001A5118_1A5250(1, 0xFFFF);

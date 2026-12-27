@@ -10,13 +10,13 @@ void func_001B0D90(SLOTSO *pso)
 {
     SetSlotSoSmp(pso, 1.0f);
     if (pso->pcrvWander != 0) {
-        SetSlotSoState(pso, 1);
+        SetSlotSoState(pso, SLOTSOS_Wander);
         pso->uWander = UMinCrv(pso->pcrvWander);
         pso->duWander = bevy_player_p5_target_1e77e8(pso->pcrvWander);
         QW pos;
         EvaluateCrvFromU(pso->pcrvWander, pso->uWander, &pos, 0);
         pso->TranslateToPos(pos);
     } else {
-        SetSlotSoState(pso, 0);
+        SetSlotSoState(pso, SLOTSOS_Idle);
     }
 }

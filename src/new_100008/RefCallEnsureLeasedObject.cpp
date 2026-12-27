@@ -2,12 +2,13 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-extern "C" BASIC *EnsureLeasedObject(BASIC *);
+struct CLONEPOOL;
+extern "C" BASIC *EnsureLeasedObject(CLONEPOOL *);
 
-extern "C" CRef RefCallEnsureLeasedObject(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallEnsureLeasedObject(CLONEPOOL *ppool, int count, CRef *args)
 {
-    CRef refResult = RefSetArgsFromSplice(0, args, 0);
-    refResult.SetBasic(EnsureLeasedObject(object));
-    return refResult;
+    CRef ref = RefSetArgsFromSplice(0, args, 0);
+    ref.SetBasic(EnsureLeasedObject(ppool));
+    return ref;
 }
 

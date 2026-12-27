@@ -16,7 +16,6 @@ extern SW B_003DD490;
 extern f32 RO_002C0990[];
 extern f32 RO_002C099C;
 void HandleMurrayMessage(MURRAY *pmurray, s32 msgid, ASEGMSG *pmsg) {
-    f32 timeLeft;
     HandleJtMessage(pmurray, msgid, pmsg);
     switch (msgid) {
     case 9:
@@ -30,13 +29,13 @@ void HandleMurrayMessage(MURRAY *pmurray, s32 msgid, ASEGMSG *pmsg) {
                 break;
             case 0x1EB:
                 switch (pmurray->state) {
-                case 7:
+                case MURRAYS_ThrowAim:
                     ThrowMurrayObject(pmurray);
                     break;
-                case 8:
+                case MURRAYS_Throw:
                     func_001B7AE8(pmurray);
                     break;
-                case 15:
+                case MURRAYS_CarryThrow:
                     CarryThrow_Launch(pmurray->PvCarry());
                     break;
                 }
@@ -65,26 +64,24 @@ void HandleMurrayMessage(MURRAY *pmurray, s32 msgid, ASEGMSG *pmsg) {
                 pmurray->fCanChain = 1;
                 break;
             }
-        } else {
-            return;
         }
         break;
     case 10:
-        if ((pmsg->pasega == pmurray->field_0x1034) && (pmurray->state == 6)) {
+        if ((pmsg->pasega == pmurray->field_0x1034) && (pmurray->state == MURRAYS_Mash)) {
             if (pmsg->event != pmsg->eventPrevious) {
                 switch (pmsg->event) {
                 case 0x1D0:
                 case 0x1CA:
-                    SetMurrayState(pmurray, 0);
+                    SetMurrayState(pmurray, MURRAYS_Stand);
                     break;
-                case 0x1CB: case 0x1CC: case 0x1CD: case 0x1CE: case 0x1CF:
-                    f32 scale = RO_002C099C;
-                    timeLeft = RO_002C0990[pmurray->iMashLevel];
+                case 0x1CB: case 0x1CC: case 0x1CD: case 0x1CE: case 0x1CF: {
+                    f32 timeLeft = RO_002C0990[pmurray->iMashLevel];
                     pmurray->field_0x1528 = timeLeft;
                     pmurray->tMashLeft = timeLeft;
-                    pmurray->cMashLeft = (s32) (scale * timeLeft);
+                    pmurray->cMashLeft = (s32) (RO_002C099C * timeLeft);
                     break;
                 }
+            }
             }
         }
         break;

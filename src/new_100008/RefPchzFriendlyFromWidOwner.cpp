@@ -3,13 +3,14 @@
 #include "cref.h"
 #include "stepguard.h"
 #include "refsplice.h"
+
 extern "C" int NGetSensorLoState(SENSOR *, int);
 
 extern "C" CRef RefPchzFriendlyFromWidOwner(STEPGUARD *object, int count, CRef *args)
 {
-    int aotyp = 0x2002;
+    int aotyp[1] = {0x2002};
     int wid;
-    CRef refResult = RefSetArgsFromSplice(1, args, &aotyp, &wid);
-    refResult.SetS32(NGetSensorLoState(object->psensor, wid));
-    return refResult;
+    CRef ref = RefSetArgsFromSplice(1, args, aotyp, &wid);
+    ref.SetS32(NGetSensorLoState(object->psensor, wid));
+    return ref;
 }

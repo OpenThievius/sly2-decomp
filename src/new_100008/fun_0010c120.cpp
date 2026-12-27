@@ -3,19 +3,18 @@
 #include "refsplice.h"
 struct BASIC;
 
-extern "C" void func_001FF108(BASIC *, int, float, int);
+extern "C" void func_001FF108(BASIC *, int, float volume, int pan);
 extern const ARGTYPES<3> RO_002A3F30;
 
 CRef func_0010C120(BASIC *object, int count, CRef *args)
 {
-    ARGTYPES<3> aotyp;
-    int a;
-    float b;
-    int c;
-    aotyp = RO_002A3F30;
-    RefSetArgsFromSplice(3, args, &aotyp, &a, &b, &c);
+    ARGTYPES<3> aotyp = RO_002A3F30;
+    int id;
+    float volume;
+    int pan;
+    RefSetArgsFromSplice(3, args, &aotyp, &id, &volume, &pan);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_001FF108(object, a, b, c);
+    func_001FF108(object, id, volume, pan);
     return ref;
 }

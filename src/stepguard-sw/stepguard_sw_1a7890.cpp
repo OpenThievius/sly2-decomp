@@ -5,56 +5,53 @@
 #include "m2c_macros.h"
 #include "rgba.h"
 #include "dmachans.h"
+#include "new_1c0920_api.h"
+#include "clock.h"
+#include "cprog.h"
+
+#define DMA_CHCR_TTE 0x40 /* D_CHCR bit 6: the channel sends each source-chain tag too */
 
 extern "C" {
-s32 FlushCache(s32);                        /* extern */
+s32 FlushCache(s32);
 
-void func_00241728(DMACHANNEL *, void *);            /* extern */
+void func_00241728(DMACHANNEL *, void *);
 
-s32 func_002417F0(DMACHANNEL *, s32, s32);     /* extern */
-
+s32 func_002417F0(DMACHANNEL *, s32, s32);
 
 extern s32 RO_00259DF0;
 
 void func_001A7890(void) {
-    B_002DE590->control |= 0x40;
+    B_002DE590->control |= DMA_CHCR_TTE;
     FlushCache(0);
     func_00241728(B_002DE590, &RO_00259DF0);
     func_002417F0(B_002DE590, 0, 0);
-    B_002DE590->control &= ~0x40;
+    B_002DE590->control &= ~DMA_CHCR_TTE;
 }
 }
 
 extern "C" {
 extern s32 RO_0025E050;
 
-
 void func_001A7900(void) {
-    g_2de594->control |= 0x40;
+    g_2de594->control |= DMA_CHCR_TTE;
     FlushCache(0);
     func_00241728(g_2de594, &RO_0025E050);
     func_002417F0(g_2de594, 0, 0);
-    g_2de594->control &= ~0x40;
+    g_2de594->control &= ~DMA_CHCR_TTE;
 }
 }
-
-struct CProg { char b[0x70]; };
-
 
 extern "C" {
-CProg *__5CProgP4RGBAN31(CProg *, RGBA *, RGBA *, RGBA *, RGBA *);
-void Begin__5CProg(CProg *);
-void End__5CProg(CProg *);
-void SetRemain__5CProgi(CProg *, int);
-void SetFrameBufferMode(int);
-void LeaveFrameBufferMode(int);
-void MarkClockTick__FP5CLOCK(void *, int);
+CPROG *__5CProgP4RGBAN31(CPROG *, const RGBA *, const RGBA *, const RGBA *, const RGBA *);
+void Begin__5CProg(CPROG *);
+void End__5CProg(CPROG *);
+void SetRemain__5CProgi(CPROG *, int);
+void MarkClockTick__FP5CLOCK(CLOCK *, int);
 void StartupGs__Fv(void);
 int printf(const char *, ...);
 extern char RO_002A6A58[];
 extern char D_STR_002C46D8[];
 extern char D_STR_002C46C0[];
-extern char g_2dded0[];
 extern void (*D_002BFCE0[])(void);
 }
 
@@ -67,18 +64,22 @@ extern void (*D_002BFCE0[])(void);
 
 void StartupAll(void)
 {
-    CProg prog; RGBA argba0; RGBA argba1; RGBA argba2; RGBA argba3;
-    *(u32 *)&argba0 = 0x807F0000;
-    *(u32 *)&argba1 = 0x803F3F3F;
-    *(u32 *)&argba2 = 0x80003F3F;
-    *(u32 *)&argba3 = 0x8000003F;
-    __5CProgP4RGBAN31(&prog, &argba0, &argba1, &argba2, &argba3);
+    CPROG prog;
+    RGBA rgbaDone;
+    RGBA rgbaMode0;
+    RGBA rgbaMode1;
+    RGBA rgbaMode2;
+    *(u32 *)&rgbaDone = 0x807F0000;
+    *(u32 *)&rgbaMode0 = 0x803F3F3F;
+    *(u32 *)&rgbaMode1 = 0x80003F3F;
+    *(u32 *)&rgbaMode2 = 0x8000003F;
+    __5CProgP4RGBAN31(&prog, &rgbaDone, &rgbaMode0, &rgbaMode1, &rgbaMode2);
     printf(RO_002A6A58, D_STR_002C46D8, D_STR_002C46C0, STARTUP_CPROPS);
     SetFrameBufferMode(1);
     Begin__5CProg(&prog);
     s64 fAfterGs = 0;
     for (unsigned istep = 0; istep < 0x13; istep++) {
-        MarkClockTick__FP5CLOCK(g_2dded0, 1);
+        MarkClockTick__FP5CLOCK(&g_2dded0, 1);
         if (fAfterGs)
             SetRemain__5CProgi(&prog, 0x13 - istep);
         else if (D_002BFCE0[istep] == StartupGs__Fv)
@@ -90,8 +91,10 @@ void StartupAll(void)
     LeaveFrameBufferMode(1);
 }
 
+struct SLOTHEAP;
+
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 
@@ -105,17 +108,17 @@ extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
 
-extern s32 B_004520A8;
+extern SLOTHEAP B_004520A8;
 
-extern s32 B_004520D0;
+extern SLOTHEAP B_004520D0;
 
-extern s32 B_004520F8;
+extern SLOTHEAP B_004520F8;
 
-extern s32 B_00452120;
+extern SLOTHEAP B_00452120;
 
-extern s32 B_00452148;
+extern SLOTHEAP B_00452148;
 
-extern s32 B_00452170;
+extern SLOTHEAP B_00452170;
 
 void StaticInitSlotheaps_1a7ac0(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {

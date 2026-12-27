@@ -15,24 +15,23 @@ extern QW g_2a2dd0;
 
 static inline int Near(float a, float b) { return FFloatsNear__Ffff(a, b, 0.0001f); }
 
+static inline int FNearPos(QW pos, QW posOther)
+{
+    int fNear = 0;
+    if (Near(LaneX(posOther), LaneX(pos))) {
+        float yOther = LaneYInGeneralRegister(posOther);
+        float y = LaneYInGeneralRegister(pos);
+        if (Near(yOther, y))
+            fNear = Near(LaneZInGeneralRegister(posOther), LaneZInGeneralRegister(pos)) != 0;
+    }
+    return fNear;
+}
+
 void UpdateStreamAmbPositional(STREAMAMB *pamb)
 {
-    if (pamb->palo == 0) {
-        QW pos = pamb->pos;
-        QW origin = g_2a2dd0;
-        int atOrigin = 0;
-        if (Near(LaneX(origin), LaneX(pos))) {
-            float first = LaneYInGeneralRegister((origin));
-            float second = LaneYInGeneralRegister((pos));
-            if (Near(first, second)) {
-                atOrigin = Near(LaneZInGeneralRegister((origin)), LaneZInGeneralRegister((pos))) != 0;
-            }
-        }
-        if (atOrigin != 0)
-            goto slots;
-    }
-    UpdateAmbPositional(pamb);
-slots:
+    /* without an object, a position equal to g_2a2dd0 is not converted or updated */
+    if (pamb->palo != 0 || !FNearPos(pamb->pos, g_2a2dd0))
+        UpdateAmbPositional(pamb);
     for (int islot = 0; islot < 6; islot++) {
         int cent = pamb->count[islot];
         if (cent == 0)
@@ -50,8 +49,8 @@ slots:
             float falloff;
             CalculateVolPan(pamb, PosLoWorld(palo), &pent->lmMin, &falloff, pdeg);
             pdeg = 0;
-            float v = falloff * pent->vol;
-            vol = vol > v ? vol : v;
+            float volSource = falloff * pent->vol;
+            vol = vol > volSource ? vol : volSource;
         }
         SetAmbSlotPan(pamb, islot, cactive != 1 ? 0 : deg);
         SetAmbSlotVolume(pamb, islot, vol);

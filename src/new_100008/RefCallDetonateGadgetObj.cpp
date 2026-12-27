@@ -1,16 +1,15 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-struct BASIC;
-extern "C" void DetonateGadgetObj(BASIC *, float);
+extern "C" void DetonateGadgetObj(BASIC *, float radius);
 
 CRef RefCallDetonateGadgetObj(BASIC *object, int count, CRef *args)
 {
-    int aotyp[1] = {0x1};
-    float value;
-    RefSetArgsFromSplice(1, args, aotyp, &value);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
-    DetonateGadgetObj(object, value);
-    return refResult;
+    int aotyp[1] = {1};
+    float radius;
+    RefSetArgsFromSplice(1, args, aotyp, &radius);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    DetonateGadgetObj(object, radius);
+    return ref;
 }

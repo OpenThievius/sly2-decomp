@@ -21,14 +21,14 @@ void UpdateAmbPositional(AMB *pamb)
     int degrees;
     CalculateVolPan(pamb, world, &pamb->lmMin, &falloff, &degrees);
     float audible = pamb->volume * falloff;
-    if ((int)(audible * 1024.0f) != (int)(pamb->volAudible * 1024.0f)) {
+    if ((int)(audible * AMB_VOLUME_STEPS) != (int)(pamb->volAudible * AMB_VOLUME_STEPS)) {
         if (pamb->volAudible == 0.0f) {
             pamb->Slot15(0);
         } else if (audible == 0.0f) {
             pamb->Slot15(1);
         }
         pamb->volAudible = audible;
-        SetAmbGrf(pamb, 0x10, 0x10);
+        SetAmbGrf(pamb, AMB_GRF_VOLUME, AMB_GRF_VOLUME);
     }
     SetAmbPan(pamb, degrees);
 }

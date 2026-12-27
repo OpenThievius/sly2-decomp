@@ -16,7 +16,7 @@ MATRIX3Q MatMulMatTransMat(QW *, MATRIX3Q *);
 void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(MATRIX3Q *, float *, QW *);
 }
 
-/* Takes the pose of the source object, works out the field_0x90 and the turn (with a whole extra one) that bring the effect to where its
+/* Takes the pose of the source object, works out the velocity and the turn (with a whole extra one) that bring the effect to where its
    target will be at the end of its life, and removes the source from the world. */
 void LaunchMatch__FP5MATCH(MATCH *effect)
 {
@@ -34,14 +34,14 @@ void LaunchMatch__FP5MATCH(MATCH *effect)
     scale.q = VectorFromFloat(perSecond);
     QW deltaScale = scale.q;
     scale.q = VectorFromFloat(negativeHalfLife);
-    effect->field_0x90 = BlendX(deltaScale, delta, scale.q, effect->field_0xA0);
+    effect->velocity = BlendX(deltaScale, delta, scale.q, effect->acceleration);
 
     MATRIX3Q turnProduct = MatMulMatTransMat(targetFrame, &effect->rotation);
     turn = turnProduct;
     DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(&turn, &effect->turnAngle, &effect->turnAxis);
 
     float angle = effect->turnAngle;
-    if (0.0f < angle)
+    if (angle > 0.0f)
         effect->turnAngle = angle + 6.2831855f;
     else
         effect->turnAngle = angle - 6.2831855f;

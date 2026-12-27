@@ -3,14 +3,15 @@
 #include "cref.h"
 #include "stepguard.h"
 #include "refsplice.h"
+struct STEPGUARD;
 extern "C" void ClearGuardAimObjects(STEPGUARD *);
 
-extern "C" CRef RefCallClearGuardAimObjects(STEPGUARD *object, int count, CRef *args)
+extern "C" CRef RefCallClearGuardAimObjects(STEPGUARD *pguard, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
-    ClearGuardAimObjects(object);
-    return refResult;
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    ClearGuardAimObjects(pguard);
+    return ref;
 }
 

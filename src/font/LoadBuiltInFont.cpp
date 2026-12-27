@@ -3,14 +3,12 @@
 #include "bmp.h"
 #include "fontf.h"
 #include "gifs.h"
+#include "shd_api.h"
 extern "C" void RegisterFont(CFONT *);
 extern "C" int AllocZpr(void *, int);
-extern "C" void BuildBmpTex0__FP3BMPi(BMP *, int);
 extern "C" void AllocStatic__4DMASiP2QW(GIFS *, int, void *);
-extern "C" void BuildBmpGifs__FP3BMPiP4GIFS(BMP *, int, GIFS *);
 extern "C" void DetachPacketBuffer(GIFS *, int *, void **);
 extern "C" void BuildClutTex2__FP4CLUTi(CLUT *, int);
-extern "C" void BuildClutGifs__FP4CLUTiP4GIFS(CLUT *, int, GIFS *);
 
 #define UPLOAD_PACKET_QUADWORDS 6 // what CFONT::packetBmp and packetClut hold
 

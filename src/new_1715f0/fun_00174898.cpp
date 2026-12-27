@@ -1,13 +1,19 @@
 #include "types.h"
-struct Root { void* top; };
-struct Lo { u8 unknown_0x0[0x14]; Root* root; u8 unknown_0x18[0x200 - 0x18]; Lo* owner; };
-extern "C" int FIsBasicDerivedFrom(void*, int);
-extern "C" void* func_00174898(Lo* obj)
+#include "lo.h"
+#include "stepguard.h"
+/* the object a class 0x4F object belongs to */
+struct OWNED { u8 unknown_0x0[0x200]; LO *powner; };
+extern "C" int FIsBasicDerivedFrom(void *, int);
+/* the guard (class 0x38) at the root of the object, or of its owner; 0 when there is none */
+extern "C" void *func_00174898(LO *plo)
 {
-    if (!obj) return 0;
-    if (FIsBasicDerivedFrom(obj->root->top, 0x38)) return obj->root->top;
-    if (FIsBasicDerivedFrom(obj, 0x4F)) {
-        if (FIsBasicDerivedFrom(obj->owner->root->top, 0x38)) return obj->owner->root->top;
+    if (!plo)
+        return 0;
+    if (FIsBasicDerivedFrom(*(LO **)plo->prootEntry, CID_STEPGUARD))
+        return *(LO **)plo->prootEntry;
+    if (FIsBasicDerivedFrom(plo, 0x4F)) {
+        if (FIsBasicDerivedFrom(*(LO **)((OWNED *)plo)->powner->prootEntry, CID_STEPGUARD))
+            return *(LO **)((OWNED *)plo)->powner->prootEntry;
         return 0;
     }
     return 0;

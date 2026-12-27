@@ -14,13 +14,9 @@
 #include "vu0inline.h"
 #include "ps2inline.h"
 #include "lsg.h"
-
-struct ALO;
-struct SO;
-struct RIP;
+#include "hitmark.h"
 
 #define CLASS_ID_STEP 0x33
-#define RIPKIND_IMPACT 7
 #define FIND_NEAREST 4          /* PloFindSwObject: the match nearest the context object */
 #define SPAWN_MESSAGE_POINT 4    /* EXPLSO::grfexpl: a point is given */
 
@@ -29,38 +25,26 @@ extern QW g_2a2da0; /* the world's first axis */
 extern QW g_2a2dc0; /* the world's up */
 extern QW g_2a2dd0; /* zero */
 
-/* the shape an effect ran into: its body and the object that owns it (geom.h's GEOM) */
-struct BOUNCEHIT { char *pso; char *basic; };
-
-struct ROTATION { float rows[3][4]; } __attribute__((aligned(16)));
-
-/* a hit mark: rip.h's RIP, its rotation read here */
-struct STUCK { u8 unknown_0x0[0x40]; ROTATION rotation; };
-
 extern "C" {
 int FIsBasicDerivedFrom(void *basic, int classId);
-void RemoveRip(RIP *effect);
-STUCK *AttachHitMarkEffect(RIP *, ALO *, SO *, QW, QW);
-ROTATION ConvertLoMat(int, char *, ROTATION *);
+STUCK *AttachHitMarkEffect(RIP *, ALO *, XF *, QW, QW);
+MATRIX3Q ConvertLoMat(LO *, LO *, MATRIX3Q *);
 }
+
+/* the shape an effect ran into */
+struct BOUNCEHIT : GEOM {};
 
 /* A tumbling effect that hits anything but a character ends there as a hit mark. */
-int HandleTumblingEffectImpact(LEAF *effect, BOUNCEHIT *hit, QW pos, QW normal)
+int HandleTumblingEffectImpact(LEAF *effect, BOUNCEHIT *shape, QW pos, QW normal)
 {
-    if (FIsBasicDerivedFrom(hit->basic, CLASS_ID_STEP))
+    if (FIsBasicDerivedFrom(shape->pso, CLASS_ID_STEP))
         return 0;
-    STUCK *mark = AttachHitMarkEffect((RIP *)effect, effect->palo, (SO *)hit->pso, pos, normal);
+    STUCK *mark = AttachHitMarkEffect(effect, effect->palo, shape->pxf, pos, normal);
     if (mark != 0)
-        mark->rotation = ConvertLoMat(0, hit->basic, &mark->rotation);
-    RemoveRip((RIP *)effect);
+        mark->rotation = ConvertLoMat(0, shape->pso, &mark->rotation);
+    RemoveRip(effect);
     return 1;
 }
-
-/* a falling effect (a RIP) keeps the shape it leaves where it lands from 0xF4 */
-struct DROPLET : RIP {
-    u8 unknown_0xF0[0x4];
-    s32 impactShape; /* readers: CopyFallingEffectImpactShape (sets it), TouchDroplet */
-};
 
 extern "C" {
 extern QW D_002C1F40; /* the fall's acceleration */
@@ -68,7 +52,7 @@ extern QW D_002C1F40; /* the fall's acceleration */
 void InitFallingEffect(DROPLET *effect, QW pos, float radius, SO *target) {
     InitEffect(effect, pos, radius, target);
     effect->dtLifetime = 5.0f;
-    effect->field_0xA0 = D_002C1F40;
+    effect->acceleration = D_002C1F40;
 }
 }
 
@@ -78,7 +62,7 @@ extern "C" void func_001CE9B8(RIP *effect, EMITB *record);
 extern "C" void CopyFallingEffectImpactShape(DROPLET *effect, EMITB *record)
 {
     func_001CE9B8(effect, record);
-    effect->impactShape = record->pinfo->field_0xC;
+    effect->oidImpact = record->pinfo->field_0xC;
 }
 
 extern "C" int ClsgClipEdgeToObject(GEOM *, QW, QW, int, LSG *);
@@ -90,7 +74,7 @@ extern "C" void EndEffect(RIP *, int);
 /* Once a falling effect is inside its target, leaves a growing impact where its last step entered it, and ends the effect. */
 extern "C" void EndEffectWithImpact(DROPLET *effect, int insideTarget)
 {
-    if (insideTarget != 0 && effect->impactShape != 0) {
+    if (insideTarget != 0 && effect->impactObject != 0) {
         LSG hit;
         hit.apos[0] = effect->pos;
         for (int index = 0; index < effect->psoTouch->cgeom; index++) {
@@ -103,9 +87,9 @@ extern "C" void EndEffectWithImpact(DROPLET *effect, int insideTarget)
             float radius = 40.0f;
             impact->Slot1(hit.apos[0], radius, 0);
             impact->dtLifetime = 0.75f;
-            impact->field_0x20 = radius;
+            impact->radius.c0 = radius;
             impact->radius.c1 = 30.0f;
-            impact->palo = (ALO *)effect->impactShape;
+            impact->palo = effect->impactObject;
         }
     }
     EndEffect(effect, insideTarget);
@@ -115,10 +99,10 @@ extern "C" void EndEffectWithImpact(DROPLET *effect, int insideTarget)
 void InitRisingEffect(RIP *effect, QW pos, float radius, SO *target)
 {
     InitEffect(effect, pos, radius, target);
-    effect->field_0x20 = 0.33f;
+    effect->radius.c0 = 0.33f;
     VectorHolder scale = VectorHolderFromFloat(-0.2f);
-    effect->field_0xA0 = VectorScaleX(D_002C1F40, scale.m_q);
-    effect->field_0xC4 = -8.0f;
+    effect->acceleration = VectorScaleX(D_002C1F40, scale.m_q);
+    effect->damping = -8.0f;
 }
 
 union BUBLET_VECTOR {
@@ -149,20 +133,20 @@ extern "C" void MoveDriftingEffect(RIP *effect, float dt)
     int drifts = 0;
     MoveEffect(effect, dt);
     float random = GRandInRange(0.0f, 1.0f);
-    if (!FVectorsNear(g_2a2dd0, effect->field_0x90, 0.0001f) && random < 0.3f)
+    if (!FVectorsNear(g_2a2dd0, effect->velocity, 0.0001f) && random < 0.3f)
         drifts = 1;
     if (drifts) {
         BUBLET_VECTOR axis;
         BUBLET_VECTOR basis[2];
         BUBLET_VECTOR offset;
-        QW length = SqrtX(DotProduct(effect->field_0x90, effect->field_0x90));
-        axis.q = ScaleByReciprocalX(effect->field_0x90, length);
+        QW length = SqrtX(DotProduct(effect->velocity, effect->velocity));
+        axis.q = ScaleByReciprocalX(effect->velocity, length);
         BuildPerpendicularPair(axis.q, g_2a2da0, g_2a2dc0, basis);
         float speed = GRandInRange(100.0f, (1.0f - random * 3.3333333f) * 300.0f + 100.0f);
         float sine, cosine;
         ComputeSinCos(GRandInRange(0.0f, 6.2831855f), &sine, &cosine);
         offset.q = BlendX(VectorHolderFromFloat(sine * speed).m_q, basis[0].q, VectorHolderFromFloat(cosine * speed).m_q, basis[1].q);
-        effect->pos = ScaleAddX(effect->pos, offset.q, VectorHolderFromMemory(g_2dded0.dt).m_q); // retail: lw rX,off(rX); qmtc2.ni rX
+        effect->pos = ScaleAddX(effect->pos, offset.q, VectorHolderFromMemory(g_2dded0.dt).m_q);
     }
 }
 
@@ -173,13 +157,6 @@ void EndEffectWithImpactOnExit(RIP *effect, int insideTarget)
 {
     EndEffect_1D10E8(effect, insideTarget == 0);
 }
-
-/* a message effect (a RIP) sends its target a message at a rate: the target, the rate and what has accumulated */
-struct REMIT : RIP {
-    EXPL *target;  /* PostRemitEmit finds it by oid, UpdateRemit sends it the message */
-    float rate;    /* PostRemitEmit sets it: messages per second */
-    float pending; /* UpdateRemit: the messages due, with the fraction left over */
-};
 
 extern "C" LO *PloFindSwObject_thunk(SW *world, int findFlags, int oid, LO *context);
 

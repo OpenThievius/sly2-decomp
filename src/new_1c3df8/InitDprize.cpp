@@ -10,8 +10,8 @@ extern "C" void InitDprize(DPRIZE *dprize)
     SetAloInteract(dprize, 0x17E, 8);
     dprize->collectable = 1;
     dprize->field_0x21C = 30.0f;
-    dprize->dprizes = -1;
-    dprize->dprizesInitial = 0;
+    dprize->dprizes = DPRIZES_NONE;
+    dprize->dprizesInitial = DPRIZES_IDLE;
     dprize->smaGoal = -1;
     dprize->aoidploGlint[0].oid = -1;
     dprize->aoidploGlint[1].oid = -1;
@@ -21,8 +21,7 @@ extern "C" void InitDprize(DPRIZE *dprize)
     dprize->aoidploB[2].oid = -1;
     dprize->tExpire = D_002A7710;
     dprize->field_0x224 = -1;
-    int heap = (dprize->grfSw & 1) == 0;
-    if (heap)
+    if (!(dprize->grfSw & 1))
         dprize->pgrfentry->grf |= 2;
     else
         dprize->grfSw |= 2;

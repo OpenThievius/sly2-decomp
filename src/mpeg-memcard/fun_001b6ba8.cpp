@@ -18,7 +18,7 @@ extern "C" void func_001B6BA8(MURRAY *pmurray)
     for (;;) {
         int flopsStart = pmurray->field_0x13D8;
         if (pmurray->field_0x1030 == 0 || FAsegaGone((ASEGA *)pmurray->field_0x1030)) {
-            SetMurrayState(pmurray, 0);
+            SetMurrayState(pmurray, MURRAYS_Stand);
         } else if (pmurray->field_0x13D8 == 1) {
             if (pmurray->field_0x13E4 != 0) {
                 func_001B6DA8(pmurray, 2);

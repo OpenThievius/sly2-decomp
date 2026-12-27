@@ -23,7 +23,11 @@ struct WATER : SO {
     /* 0x188 */ s32 grftak;        /* the same: WKR::grftak */
 };
 
-/* what messages 4 (an object enters) and 5 (it leaves) carry to the object: UpdateWater, HandleWaterMessage */
+/* the messages an object gets when it enters and leaves a water */
+#define MSGID_WATER_ENTER 4
+#define MSGID_WATER_LEAVE 5
+
+/* what those messages carry to the object: UpdateWater, HandleWaterMessage */
 struct WATERMSG {
     WATER *pwater;
     SO *pso;

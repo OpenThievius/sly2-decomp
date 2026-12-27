@@ -6,7 +6,18 @@
 #define SLY2_VIFS_H
 #include "dmas.h"
 
-enum UPK { UPK_DUMMY };
+/* the VIF unpack formats (the command's vn and vl bits) */
+enum UPK {
+    UPK_S_32 = 0x0,
+    UPK_V2_32 = 0x4,
+    UPK_V3_32 = 0x8,
+    UPK_V3_16 = 0x9,
+    UPK_V3_8 = 0xA,
+    UPK_V4_32 = 0xC,
+    UPK_V4_8 = 0xE,
+    UPK_S_8_MASKED = 0x12,   /* bit 4 is the command's m bit: unpack through the mask */
+    UPK_V2_16_MASKED = 0x15
+};
 struct GIFS;
 
 struct VIFS : DMAS {
@@ -22,6 +33,7 @@ struct VIFS : DMAS {
     void AddVifStmask(unsigned maskValue);
     void UnpackHelper(UPK upk, int c, int uAddr, int *pcb, unsigned **ppb);
     void AddVifUnpack(UPK upk, int c, void *pvSrc, int uAddr);
+    void AddVifUnpackRefs(UPK upk, int c, void *pvSrc, int uAddr, void ***pprefs);
     void AddVifDirect(int, QW *, int);
     void AddVifGifs(struct GIFS *gifs);
 };

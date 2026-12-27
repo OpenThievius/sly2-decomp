@@ -1,11 +1,7 @@
 #include "sly2.h"
 #include "cref.h"
 struct CFrame;
-extern "C" {
-CRef *SetScriptValueInt(CRef *, int);
-CRef *SetF32__4CReff(CRef *, float);
-}
-
+extern "C" CRef *SetScriptValueInt(CRef *, int);
 // Script built-in: the absolute value of an int or a float, in the same type.
 extern "C" CRef GetScriptAbsolute(int count, CRef *arguments, CFrame *frame)
 {
@@ -18,7 +14,7 @@ extern "C" CRef GetScriptAbsolute(int count, CRef *arguments, CFrame *frame)
         if (absolute < 0.0f) {
             absolute = -absolute;
         }
-        SetF32__4CReff(&result, absolute);
+        result.SetF32(absolute);
     }
     return result;
 }

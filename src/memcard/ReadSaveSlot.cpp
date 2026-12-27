@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "memcard.h"
-extern "C" void BuildSlotFilePath(SAVE *, SLOT *, char *);
 extern "C" int CheckMemoryCardFileExists(SAVE *, const char *, MCFILEINFO *);
 int ReadMemcardFile(SAVE *, char *, void *, int);
 
@@ -23,11 +22,10 @@ enum {
 /* Reads a slot's file when it is an ordinary file of a save's size. */
 int ReadSaveSlot(SAVE *save, SLOT *slot)
 {
-    char path[0x50];
-    int error;
+    char path[SAVE_PATH_SIZE];
     memset(slot, 0, sizeof(SLOT));
     BuildSlotFilePath(save, slot, path);
-    error = CheckMemoryCardFileExists(save, path, &slot->info);
+    int error = CheckMemoryCardFileExists(save, path, &slot->info);
     if (error != MEMORY_CARD_OK)
         return error;
     if ((slot->info.flags & (CARD_FILE_EXECUTE | CARD_FILE_DIRECTORY | CARD_FILE_PS1 | CARD_FILE_HIDDEN)) != CARD_FILE_EXECUTE)

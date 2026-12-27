@@ -1,8 +1,9 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "emitter.h"
 extern "C" void SetEmitterEmitok(EMITTER *, int);
-int * func_00258B38(EMITTER *pemitter, int ensk)
+int *func_00258B38(EMITTER *emitter, int ensk)
 {
     if (ensk == 1)
-        SetEmitterEmitok(pemitter, 2);
-    return &pemitter->pemitb->emitok;
+        SetEmitterEmitok(emitter, EMITOK_CURVE);
+    return &emitter->pemitb->emitok;
 }

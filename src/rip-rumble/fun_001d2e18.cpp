@@ -12,6 +12,8 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "vectorquad.h"
+#include "so_api.h"
+#include "util_splice_bif_api.h"
 
 extern "C" {
 void AddSoGravityAcceleration(SO *);
@@ -23,9 +25,7 @@ QW VelocityXfAtPos(XF *, XF *, QW);
 void AddSoImpulseAtPos(SO *, QW, QW);
 QW ConvertXfVec(XF *, XF *, QW);
 float GLimitAbs__Fff(float, float);
-void AddSoAngularAcceleration(SO *, QW);
 MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
-QW ClampVectorLength(QW, float);
 void AddSoAcceleration(SO *, QW);
 extern QW g_2a2dd0, g_2a2dc0;
 extern CLQ D_002C2100, g_2c2120, g_2c2130;
@@ -62,7 +62,7 @@ static inline float GEvaluateClq(CLQ *pclq, float g)
 // steer-ok: retail loads dt through the clock's address in a register, which the parameter gives; VectorHolderFromMemory(g_2dded0.dt) in place scores 15
 static inline VectorHolder FrameTime(CLOCK *pclock)
 {
-    return VectorHolderFromMemory(pclock->dt); // retail: lw rX,off(rY); qmtc2.ni rX
+    return VectorHolderFromMemory(pclock->dt);
 }
 
 /* the frame's length in lane x, no holder */
@@ -123,7 +123,7 @@ void AddVehicleGravityAcceleration(VEHICLE *vehicle)
     float gripMass;
     VECTORQUAD velNext;
     {
-        VECTORQUAD frameTime; // retail stores it (0x10($sp)) and does not read it back
+        VECTORQUAD frameTime; // Only written.
         QW dt = FrameTimeQuad(&g_2dded0);
         QW vel = vehicle->pxfLinear->vel;
         gripMass = gripTotal / vehicle->pphys->field_0xD0;
@@ -134,7 +134,7 @@ void AddVehicleGravityAcceleration(VEHICLE *vehicle)
     velLocal.q = ConvertXfVec(vehicle->pxfLinear->pxfParent, vehicle->pxfAngular, velNext.q);
     VECTORQUAD omegaLocal;
     omegaLocal.q = UnrotateVector(&vehicle->pxfAngular->mat, vehicle->pxfAngular->vel);
-    float yawLimit = g_2c2144 * vehicle->pphys->field_0xD0 * vehicle->sWheelbase / ((MATRIX4 *)vehicle->pphys)->mat[2][2];
+    float yawLimit = g_2c2144 * vehicle->pphys->field_0xD0 * vehicle->sWheelbase / ((VECTOR *)&vehicle->pphys->momint.row[2])->z;
     VECTORQUAD accAngular;
     accAngular.v.x = accAngular.v.y = 0.0f;
     accAngular.v.z = GLimitAbs__Fff((vehicle->dradYawGoal - omegaLocal.v.z) / g_2dded0.dt, yawLimit * grip);

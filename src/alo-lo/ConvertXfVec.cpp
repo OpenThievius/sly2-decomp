@@ -3,14 +3,16 @@
 #include "xf.h"
 #include "matrix3q.h"
 #include "vu0inline.h"
-extern "C" QW ConvertXfVec(XF *from, XF *to, QW vec)
+extern "C" QW ConvertXfVec(XF *pxfFrom, XF *pxfTo, QW vec)
 {
-    if (from)
-        { const MATRIX3Q *rotation = (const MATRIX3Q *)&from->matWorld; vec = TransformVector(vec, rotation->row[0], rotation->row[1], rotation->row[2]); }
-    if (to) {
-        MATRIX3Q inverse;
-        InvertMatrix3(&inverse, (const MATRIX3Q *)&to->matWorld);
-        vec = TransformVector(vec, inverse.row[0], inverse.row[1], inverse.row[2]);
+    if (pxfFrom) {
+        const MATRIX3Q *pmatRotation = (const MATRIX3Q *)&pxfFrom->matWorld;
+        vec = TransformVector(vec, pmatRotation->row[0], pmatRotation->row[1], pmatRotation->row[2]);
+    }
+    if (pxfTo) {
+        MATRIX3Q matInverse;
+        InvertMatrix3(&matInverse, (const MATRIX3Q *)&pxfTo->matWorld);
+        vec = TransformVector(vec, matInverse.row[0], matInverse.row[1], matInverse.row[2]);
     }
     return vec;
 }

@@ -9,13 +9,11 @@ extern "C" void *PaloFindDancerAnim(DANCER *, int);
 void ResolveDancerMoves(DANCER *dancer)
 {
     for (int moveIndex = 0; moveIndex < dancer->cmove; moveIndex++) {
-        // retail walks a bare pointer to each step's paseg; its oid is the word before
-        void **animation = &dancer->amove[moveIndex].astep[0].paseg;
+        DANCERMOVE *move = &dancer->amove[moveIndex];
         for (int stepIndex = 0; stepIndex < MOVE_STEPS; stepIndex++) {
-            int oid = ((int *)animation)[-1];
+            int oid = move->astep[stepIndex].oid;
             if (oid != -1)
-                *animation = PaloFindDancerAnim(dancer, oid);
-            animation += sizeof(DANCERSTEP) / sizeof(void *);
+                move->astep[stepIndex].paseg = PaloFindDancerAnim(dancer, oid);
         }
     }
 }

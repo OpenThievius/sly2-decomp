@@ -3,14 +3,8 @@
 
 extern "C" {
 void SetBlotLabelList(BLOT *blot, s32 count, s32 *labels) {
-    s32 index = 0;
-    if (index < count) {
-        s32 *dest = blot->alabel;
-        do {
-            *dest = *labels;
-            index++; labels++; dest++;
-        } while (index < count && (unsigned)index < 10);
-    }
+    for (s32 ilabel = 0; ilabel < count && (unsigned)ilabel < 10; ilabel++)
+        blot->alabel[ilabel] = labels[ilabel];
     blot->Select(-1);
 }
 }

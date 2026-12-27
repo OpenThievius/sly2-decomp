@@ -11,8 +11,8 @@ void GoalBrain_Activate(GOALBRAIN *goal) {
     GOALCMD cmd;
 
     func_001EEF70();
-    memset(&cmd, 0, 0x70);
-    cmd.type = 0;
+    memset(&cmd, 0, sizeof(cmd));
+    cmd.type = GOALCMDK_Start;
     GoalBrain_SetCommand(goal, &cmd);
 }
 

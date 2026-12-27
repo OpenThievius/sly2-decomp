@@ -5,9 +5,7 @@ extern "C" {
 void CloneCrv(CRV *);
 
 void ClonePipe(PIPE *pipe) {
-    BYTES8 saved;
-
-    saved = pipe->kept;
+    BYTES8 saved = pipe->kept;
     CloneCrv(pipe);
     pipe->kept = saved;
 }

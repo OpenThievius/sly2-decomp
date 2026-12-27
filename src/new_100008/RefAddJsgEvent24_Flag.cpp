@@ -1,23 +1,21 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-struct BASIC;
 extern "C" const ARGTYPES<6> RO_002A3D00;
-extern "C" void func_001E0B90(BASIC *, int, float, float, int, int, int);
+extern "C" void func_001E0B90(BASIC *, int, int fAsync, int, int, float, float);
 
 CRef RefAddJsgEvent24_Flag(BASIC *object, int count, CRef *args)
 {
-    ARGTYPES<6> aotyp;
-    int v0;
-    float v1;
-    float v2;
-    int v3;
-    int v4;
-    int v5;
-    aotyp = RO_002A3D00;
-    RefSetArgsFromSplice(6, args, &aotyp, &v0, &v1, &v2, &v3, &v4, &v5);
+    ARGTYPES<6> aotyp = RO_002A3D00;
+    int arg0;
+    float arg1;
+    float arg2;
+    int fAsync;
+    int arg3;
+    int arg4;
+    RefSetArgsFromSplice(6, args, &aotyp, &arg0, &arg1, &arg2, &fAsync, &arg3, &arg4);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_001E0B90(object, v0, v1, v2, v3, v4, v5);
+    func_001E0B90(object, arg0, fAsync, arg3, arg4, arg1, arg2);
     return ref;
 }

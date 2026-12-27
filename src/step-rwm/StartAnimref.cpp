@@ -11,29 +11,26 @@ void StartJumpAnim(JUMPANIM *pjumpanim, STEP *pso, int field_0x3C, JUMPER *pjump
 void StartDirAnim(DIRANIMS *pdiranims, void *palo, int grfapl, DIRANIM *pdiranim);
 }
 
-/* slot 1 of the playing instance (BASIC's, called through its delta) */
-static inline void Go(void *pinst) { ((BASIC *)pinst)->OnAdd(); }
-
 void StartAnimref(float gStart, ANIMREF *ref, STEPGUARD *owner, int grf)
 {
     switch (ref->kind) {
     case 0:
         ApplyAseg(ref->pdata, owner, gStart, 1.0f, grf, &ref->pinst);
-        Go(ref->pinst);
+        ((BASIC *)ref->pinst)->OnAdd();
         break;
     case 1:
         PsmaApplySmInternal_thunk(ref->pdata, owner, -1, grf, &ref->pinst);
-        Go(ref->pinst);
+        ((BASIC *)ref->pinst)->OnAdd();
         break;
     case 2:
         ref->pinst = &owner->jumper;
         StartJumpAnim((JUMPANIM *)ref->pdata, owner, grf, &owner->jumper);
-        Go(ref->pinst);
+        ((BASIC *)ref->pinst)->OnAdd();
         break;
     case 3:
         ref->pinst = owner->diranim;
         StartDirAnim((DIRANIMS *)ref->pdata, owner, grf, (DIRANIM *)owner->diranim);
-        Go(ref->pinst);
+        ((BASIC *)ref->pinst)->OnAdd();
         break;
     case -1:
         return;

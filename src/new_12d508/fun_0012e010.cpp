@@ -3,7 +3,7 @@
 #include "xf.h"
 
 extern "C" {
-void func_0022C818(ALO *palo, XF *pxf);        /* extern */
+void func_0022C818(ALO *palo, XF *pxf);
 
 void func_0012E010(ACTVAL *pact) {
     pact->act.pxf->tArrive = pact->tGoal;
@@ -12,5 +12,4 @@ void func_0012E010(ACTVAL *pact) {
     pact->act.pxf->sub = 2;
     func_0022C818(pact->act.palo, pact->act.pxf);
 }
-
 }

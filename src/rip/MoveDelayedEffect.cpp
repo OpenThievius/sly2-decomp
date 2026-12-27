@@ -6,8 +6,6 @@
 #include "ripkinds.h"
 #include "alo.h"
 
-
-
 extern "C" {
 void PredictXfTransform(void *, void *, float, QW *, void *);
 void EvaluateBezierPos__FfffP6VECTORN63(float, float, float, QW, QW, QW, QW, QW *, QW *, void *);
@@ -37,11 +35,11 @@ extern "C" void MoveDelayedEffect(MATCH *effect)
     effect->posPrev = effect->pos;
     float lifeLeft = g_2dded0.dt >? (effect->tStart + effect->dtLifetime - g_2dded0.t);
     PredictXfTransform(effect->palo->pxfRoot, 0, lifeLeft, targetFrame, 0);
-    QW velocity = effect->field_0x90;
+    QW velocity = effect->velocity;
     QW velocityEnd = BlendThreeX(VectorHolderFromFloat(1.5f / lifeLeft).m_q, VectorSub(targetFrame[3], effect->pos),
                             VectorHolderFromFloat(-0.5f).m_q, velocity,
-                            VectorHolderFromFloat(0.25f).m_q, VectorScaleX(effect->field_0xA0, VectorHolderFromFloat(lifeLeft).m_q));
-    EvaluateBezierPos__FfffP6VECTORN63(lifeLeft, g_2dded0.dt, 1.0f, effect->pos, velocity, targetFrame[3], velocityEnd, &effect->pos, &effect->field_0x90, 0);
+                            VectorHolderFromFloat(0.25f).m_q, VectorScaleX(effect->acceleration, VectorHolderFromFloat(lifeLeft).m_q));
+    EvaluateBezierPos__FfffP6VECTORN63(lifeLeft, g_2dded0.dt, 1.0f, effect->pos, velocity, targetFrame[3], velocityEnd, &effect->pos, &effect->velocity, 0);
     rotation = LoadRotateMatrixRad(effect->turnAxis, effect->turnAngle * lifeLeft / effect->dtLifetime);
     MATRIX3Q turned;
     RotateMatrix3(&turned, rotation, *(MATRIX3Q *)targetFrame);

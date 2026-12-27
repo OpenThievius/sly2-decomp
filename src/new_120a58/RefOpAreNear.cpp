@@ -3,6 +3,7 @@
 struct CFrame;
 extern "C" int FFloatsNear__Ffff(float, float, float);
 
+// Whether the first two numbers are within the third of each other.
 extern "C" CRef *RefOpAreNear(CRef *result, int count, CRef *args, CFrame *frame)
 {
     float values[3];
@@ -10,7 +11,7 @@ extern "C" CRef *RefOpAreNear(CRef *result, int count, CRef *args, CFrame *frame
         if (args[index].m_tagk == TAGK_S32) {
             values[index] = (float)args[index].m_tag.m_n;
         } else {
-            values[index] = *(float *)&args[index].m_tag.m_n;
+            values[index] = args[index].m_tag.m_g;
         }
     }
     int near = FFloatsNear__Ffff(values[0], values[1], values[2]);

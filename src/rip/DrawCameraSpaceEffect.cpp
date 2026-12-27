@@ -8,9 +8,6 @@
 #include "vectorquad.h"
 #include "ripkinds.h"
 
-/* the flight an effect in camera space is given; only the word read here */
-
-/* an effect in camera space */
 extern "C" {
 QW ConvertCmScreenToWorld(CM *, QW);
 MATRIX3Q MatMulMatTransMat(MATRIX3Q *, MATRIX3Q *);
@@ -43,12 +40,11 @@ extern "C" void DrawCameraSpaceEffect(SMACK *effect)
     VECTORQUAD axis;
     float angle;
     QW pos = ConvertCmScreenToWorld(&B_002DDF40, effect->posCamera);
-    MATRIX3Q *rotation = (MATRIX3Q *)&effect->field_0x40;
-    toCamera = MatMulMatTransMat(rotation, (MATRIX3Q *)&B_002DDF40.mat);
+    toCamera = MatMulMatTransMat(&effect->rotation, (MATRIX3Q *)&B_002DDF40.mat);
     DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(&toCamera, &angle, &axis.v);
     float lifeFraction = (g_2dded0.t - effect->tStart) / effect->dtLifetime;
     turn = LoadRotateMatrixRad(axis.q, angle * lifeFraction);
     spin = LoadRotateMatrixRad(effect->flight->spinAxis, 2.0f * lifeFraction * 3.1415927f);
-    drawn = MulBasis(*rotation, MulBasis(spin, turn));
+    drawn = MulBasis(effect->rotation, MulBasis(spin, turn));
     DrawEffectAt(effect, pos, &drawn);
 }

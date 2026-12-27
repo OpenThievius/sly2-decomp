@@ -1,40 +1,30 @@
 #include "asega.h"
-#include "asegeventtable.h"
 extern "C" int FAsegaGone(ASEGA *);
-extern "C" void HandleAsegaEvent(ASEGA *, ASEGEVENT *);
 
-struct REF {
-    ASEGA *p;
-    REF(ASEGA *q) { p = q; p->OnAdd(); }
-    ~REF() { p->Slot2(); }
-};
-// Fast-forward twin of HandleAsegaEvents (src/asega/HandleAsegaEvents.cpp). Retail reads iea and paseg
-// through pasega in the forward test, then copies them ($a2, $a3) for the backward test: the source reads
-// them once more into scoped locals (scoped so the goto to the shared switch does not cross their
-// initialisation). HandleAsegaEvent takes (pasega, pea) only: its disassembly writes $a2/$a3 before reading.
+/* HandleAsegaEvents for a fast forward: only the kinds of event listed in the switch are handled */
 extern "C" void HandleAsegaEventsFF(ASEGA *pasega)
 {
-    if (PtableOf(pasega)->cea == 0)
+    if (pasega->paseg->cea == 0)
         return;
-    REF ref(pasega);
+    ASEGAHOLD hold(pasega);
     pasega->tTarget = pasega->tLocal;
     while (!FAsegaGone(pasega)) {
         float tTarget = pasega->tTarget;
         ASEGEVENT *pea;
-        if (pasega->iea < PtableOf(pasega)->cea) {
-            pea = (ASEGEVENT *)(pasega->iea * sizeof(ASEGEVENT) + (uptr)PtableOf(pasega)->aea);
-            if (pea->tLocal <= tTarget && 0.0f <= pasega->svtLocal) {
+        if (pasega->iea < pasega->paseg->cea) {
+            pea = (ASEGEVENT *)(pasega->iea * sizeof(ASEGEVENT) + (uptr)pasega->paseg->aea);
+            if (pea->tLocal <= tTarget && pasega->svtLocal >= 0.0f) {
                 pasega->iea += 1;
                 goto dispatch;
             }
         }
         {
-            ASEGEVENTTABLE *ptable = PtableOf(pasega);
+            ASEG *paseg = pasega->paseg;
             int iea = pasega->iea;
             if (iea > 0) {
-                if (tTarget <= ((ASEGEVENT *)(iea * sizeof(ASEGEVENT) + (uptr)ptable->aea))[-1].tLocal && pasega->svtLocal < 0.0f) {
+                if (tTarget <= paseg->aea[iea - 1].tLocal && pasega->svtLocal < 0.0f) {
                     pasega->iea = iea - 1;
-                    pea = (ASEGEVENT *)((uptr)ptable->aea + (iea - 1) * sizeof(ASEGEVENT));
+                    pea = (ASEGEVENT *)((uptr)paseg->aea + (iea - 1) * sizeof(ASEGEVENT));
                     goto dispatch;
                 }
             }

@@ -17,7 +17,6 @@
 extern "C" {
 void TranslateStepToPos(JT *pjt);
 
-/* STEP slot 29 (TranslateToPos) */
 void JT_TranslateToPos(JT *pjt) {
     TranslateStepToPos(pjt);
     pjt->field_0x9E4 = 0;
@@ -28,16 +27,16 @@ extern "C" int FFindSurfaceAlongUp(QW *, int, int, float, float);
 
 QW PosLoWorld(void *);
 
-extern "C" int FJtLandsWithin(JT *pjt, float t)
+extern "C" int FJtLandsWithin(JT *pjt, float dt)
 {
     float z = pjt->vecLocal.z;
     float vz = LaneZInGeneralRegister((pjt->GetVelocityVec()));
-    float half = t * 0.5f;
-    float dz = t * vz;
-    float acc = t * half * pjt->pphys->gravity[2];
-    z += dz;
-    z += acc;
-    if (0.0f < z)
+    float halfDt = dt * 0.5f;
+    float dzVelocity = dt * vz;
+    float dzGravity = dt * halfDt * pjt->pphys->gravity[2];
+    z += dzVelocity;
+    z += dzGravity;
+    if (z > 0.0f)
         return 0;
     QW pos = PosLoWorld(pjt);
     return FFindSurfaceAlongUp(&pos, 0, 0, 0.0f, z);
@@ -67,7 +66,7 @@ void func_00143DE8(JT *pjt, SEQNODE *pseqnodeNew)
     pseqnodeNew->OnAdd();
     GoalStack_Clear(pjt->pgoalstack());
     if (bevy_player_p15_binoc_active(pjt))
-        SetBinocState(pjt->PvBinoc(), -1);
+        SetBinocState(pjt->PvBinoc(), BINOCS_Nil);
     if (pjt->field_0x11B4 != -1 && *pjt->pseqnode->precDrive != 0x1E)
         pjt->SetMode(0);
 }
@@ -87,8 +86,6 @@ extern "C" void RetractAsegaHandle(void *);
 extern "C" void ApplyAsegToHandle(void *, JT *, int, void *, float, float);
 
 extern "C" void func_001F1448(void *, JT *, int, int, void *);
-
-extern "C" void JT_EndPose(JT *pjt);
 
 extern "C" void JT_StartPose(JT *pjt, int oid, int grfapl, int iPose)
 {
@@ -118,17 +115,12 @@ extern "C" void JT_EndPose(JT *pjt) {
 }
 
 extern "C" int JT_FPosing(JT *pjt) {
-    return (u32) (pjt->Slot89() - 5) < 2U;
+    int mode = pjt->Slot89();
+    return mode == 5 || mode == 6;
 }
 
 extern "C" s32 bevy_player_p4_144068(JT *pjt) {
-    s32 result;
-
-    result = 0;
-    if ((pjt->pgoalstack()->count > 0) || (pjt->pseqnode != 0)) {
-        result = 1;
-    }
-    return result;
+    return pjt->pgoalstack()->count > 0 || pjt->pseqnode != 0;
 }
 
 extern "C" {
@@ -163,13 +155,10 @@ extern "C" void bevy_player_p18_gadget_refill(JT *pjt, int fForce)
 }
 
 extern "C" void SetJtHealth(JT *pjt, s32 health) {
-    s32 healthMax;
-
-    healthMax = pjt->field_0xDFC;
-    *pjt->pnHealth = (health >= healthMax) ? healthMax : health;
+    s32 healthMax = pjt->field_0xDFC;
+    *pjt->pnHealth = health >= healthMax ? healthMax : health;
 }
 
-// 0x1441A0 GetJtPower
 extern "C" int GetJtPower(JT *pjt) {
     int *pnPower = pjt->pnPower;
     if (pnPower == 0) {
@@ -180,30 +169,29 @@ extern "C" int GetJtPower(JT *pjt) {
 
 void SetJtPower(JT *pjt, int nPower)
 {
-    int *pn = pjt->pnPower;
-    if (pn) {
+    int *pnPower = pjt->pnPower;
+    if (pnPower) {
         int nMax = pjt->nPowerMax;
-        *pn = nPower < nMax ? nPower : nMax;
+        *pnPower = nPower < nMax ? nPower : nMax;
     }
 }
 
-
 extern "C" void DrainJtPower(JT *pjt, f32 amount) {
-    f32 scaled = amount * g_2dded0.dt;
-    f32 total = pjt->powerFraction + scaled;
+    f32 drain = amount * g_2dded0.dt;
+    f32 total = pjt->powerFraction + drain;
     s32 whole = (s32)total;
     pjt->powerFraction = total;
     if (whole != 0) {
         pjt->powerFraction = total - (f32)whole;
         s32 remaining = GetJtPower(pjt) - whole;
-        SetJtPower(pjt, (remaining > -1) ? remaining : 0);
+        SetJtPower(pjt, remaining < 0 ? 0 : remaining);
     }
 }
 
-extern "C" void func_001C4228();
+extern "C" void func_001C4228(PO *ppo, int first, int second);
 
 extern "C" void bevy_player_p18_gadget_144268(JT *pjt, s32 healthDelta, s32 powerDelta) {
-    func_001C4228();
+    func_001C4228(pjt, healthDelta, powerDelta);
     SetJtHealth(pjt, *pjt->pnHealth + healthDelta);
     SetJtPower(pjt, GetJtPower(pjt) + powerDelta);
 }
@@ -212,15 +200,13 @@ extern "C" {
 void RetainAloSmKinds(JT *pjt, s32 grf, s32 fPose);
 
 void JT_RetainSmKinds(JT *pjt, s32 grf, s32 fPose) {
-    s32 count;
-
     RetainAloSmKinds(pjt, grf, fPose);
     if (fPose != 0) {
-        count = pjt->field_0x12F4 + 1;
+        s32 count = pjt->field_0x12F4 + 1;
         pjt->field_0x12F4 = count;
         if (count == 1) {
             JT_StartPose(pjt, 0x60B, 9, 5);
-            SetBinocState(pjt->PvBinoc(), -1);
+            SetBinocState(pjt->PvBinoc(), BINOCS_Nil);
         }
     }
 }
@@ -229,11 +215,9 @@ void JT_RetainSmKinds(JT *pjt, s32 grf, s32 fPose) {
 extern "C" void ReleaseAloSmKinds(JT *pjt, s32 grf, s32 fPose);
 
 extern "C" void JT_ReleaseSmKinds(JT *pjt, s32 grf, s32 fPose) {
-    s32 count;
-
     ReleaseAloSmKinds(pjt, grf, fPose);
     if (fPose != 0) {
-        count = pjt->field_0x12F4 - 1;
+        s32 count = pjt->field_0x12F4 - 1;
         pjt->field_0x12F4 = count;
         if (count == 0) {
             JT_EndPose(pjt);
@@ -249,8 +233,8 @@ extern "C" s32 func_001CC9A8(void *pvAttachCarry, int target, int value);
 
 extern "C" int func_00144388(JT *pjt, int target)
 {
-    int ignore = FIgnoreSoIntersection(pjt);
-    int result = func_00220498(pjt->PvCarry(), target, ignore);
+    int fIgnore = FIgnoreSoIntersection(pjt);
+    int result = func_00220498(pjt->PvCarry(), target, fIgnore);
     return func_001CC9A8(pjt->PvAttachCarry(), target, result);
 }
 

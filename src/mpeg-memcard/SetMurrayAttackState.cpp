@@ -7,9 +7,7 @@
 #include "matrix3q.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
-
 #include "murray.h"
-
 
 extern "C" {
 QW PosLoWorld(LO *);
@@ -44,7 +42,7 @@ extern "C" void SetMurrayAttackState(MURRAY *murray, int attack)
     ASEG *paseg = murray->apasegAttack[attack];
     LO *ptarget = (LO *)murray->field_0x10DC;
     murray->velGoal = g_2a2dd0;
-    if (ptarget != 0 && murray->focusKind >= 2 && !(murray->pjoy->grfbtn & 8)) {
+    if (ptarget != 0 && murray->focusKind >= 2 && !(murray->pjoy->grfbtn & JOYBTN_R1)) {
         QW posTarget = PosLoWorld(ptarget);
         QW offset = VectorSub(posTarget, PosLoWorld(murray));
         float rad = atan2f(LaneYInGeneralRegister(offset), LaneX(offset));
@@ -53,17 +51,17 @@ extern "C" void SetMurrayAttackState(MURRAY *murray, int attack)
             FixStepAngularVelocity__FP4STEP(murray);
         }
     }
-    float tStart = 0.0f;
+    float tLabel = 0.0f;
     RetractSmaRef(&murray->field_0x1034);
-    ApplyAsegToHandle(paseg, murray, tStart, 1.0f, 1, &murray->field_0x1030);
+    ApplyAsegToHandle(paseg, murray, 0.0f, 1.0f, 1, &murray->field_0x1030);
     if (paseg != 0) {
         float *plabel = PeaFindAsegLabel(paseg, 0x1AC);
         if (plabel != 0)
-            tStart = *plabel;
+            tLabel = *plabel;
     }
-    if (tStart != 0.0f) {
+    if (tLabel != 0.0f) {
         ASEGA *pasega = (ASEGA *)murray->field_0x1030;
-        func_00131A90(pasega, g_2dded0.t + tStart / pasega->svtLocal);
+        func_00131A90(pasega, g_2dded0.t + tLabel / pasega->svtLocal);
     }
     ASEGA *pasegaRun = (ASEGA *)murray->field_0x1030;
     if (pasegaRun != 0) {

@@ -2,20 +2,14 @@
 #include "sly2.h"
 #include "clock.h"
 #include "stepguard.h"
+#include "guard.h"
 
 extern "C" {
 int FGuardOffGround(FALLCHECK *pfallcheck);
-void SetFallCheckState(FALLCHECK *pfallcheck, int state);
 extern float RO_002C3DF0; // 0.1f, the delay before a fall counts
 }
 
-// Retail: the state is re-read at the loop's foot (`bnel` with the load in its delay slot), so the
-// body is a do/while that repeats while a state handler changed the state; the state dispatch is
-// gcc's decision tree for a three-case switch (`beq 1`, `slti 2`, `beqz`, `beq 2`). The owner call
-// is PO::FInvulnerable (slot 76, vtable offset 0x260).
-// Written as `elapsed > delay` (not `delay < elapsed`): that order gives the time global the first
-// hoisted %hi register ($s4) and the constant $s3, as retail has. The 0.1f at 0x2C3DF0 is read as a
-// plain extern: declared `const`, gcc moves its load and the function no longer matches.
+// runs until no state handler changes the state
 extern "C" void UpdateFallCheck(FALLCHECK *pfallcheck)
 {
     if (pfallcheck->fEnabled == 0) {

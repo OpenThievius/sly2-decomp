@@ -18,10 +18,11 @@ const char *PchzStringFromId(void *, int);
 #include "titlemenu.h"
 extern "C" void func_001A2C48(int *, int **);
 extern "C" int B_002E1E54;
-extern "C" const char *g_apchzLanguagePrompt[15]; /* 0x2CAA08: "- Language" in each language, null for one without */
+extern "C" const char *g_apchzLanguagePrompt[15]; /* "- Language" in each language, null for one without */
 float GModPositive(float value, float modulus);
 
-#define LANGUAGE_PROMPT_SECONDS 1.75f /* each language's turn; the last quarter second is blank */
+#define LANGUAGE_PROMPT_SECONDS 1.75f /* each language's turn */
+#define LANGUAGE_PROMPT_BLANK_SECONDS 0.25f /* the blank end of a turn */
 
 /* The title's prompt: the start line once the language is settled, then the language button's name in each offered language in turn. */
 extern "C" void GetTitlePromptText(char *pchz, int, BLOT *pblot)
@@ -61,7 +62,7 @@ extern "C" void GetTitlePromptText(char *pchz, int, BLOT *pblot)
     }
     if (cprompt > 0) {
         float tCycle = GModPositive(g_2dded0.tReal - pblot->time, cprompt * LANGUAGE_PROMPT_SECONDS);
-        if (GModPositive(tCycle, LANGUAGE_PROMPT_SECONDS) >= 1.5f)
+        if (GModPositive(tCycle, LANGUAGE_PROMPT_SECONDS) >= LANGUAGE_PROMPT_SECONDS - LANGUAGE_PROMPT_BLANK_SECONDS)
             return;
         int iprompt = (int)(tCycle * (1.0f / LANGUAGE_PROMPT_SECONDS)) % cprompt;
         if (iprompt >= 0 && iprompt < cprompt) {

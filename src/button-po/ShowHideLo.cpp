@@ -1,19 +1,20 @@
 #include "lo.h"
+#include "so.h"
 extern "C" void *PloFindSwObject_thunk(void *, int, int, void *);
 extern "C" int FIsBasicDerivedFrom(void *, int);
 extern "C" void FadeAloIn(void *, float);
 extern "C" void FadeAloOut(void *, float);
-LO *ShowHideLo(void *sw, int show, int oid, void *ctx, void *ctxUnused, float dt)
+LO *ShowHideLo(void *psw, int fShow, int oid, void *ploContext, void *ploUnused, float dt)
 {
-    LO *lo = (LO *)PloFindSwObject_thunk(sw, 4, oid, ctx);
-    if (lo) {
-        if (dt != 0.0f && FIsBasicDerivedFrom(lo, 0x30)) {
-            if (show) FadeAloIn(lo, dt);
-            else FadeAloOut(lo, dt);
+    LO *plo = (LO *)PloFindSwObject_thunk(psw, 4, oid, ploContext);
+    if (plo) {
+        if (dt != 0.0f && FIsBasicDerivedFrom(plo, CID_SO)) {
+            if (fShow) FadeAloIn(plo, dt);
+            else FadeAloOut(plo, dt);
         } else {
-            if (show) lo->Add();
-            else lo->Remove();
+            if (fShow) plo->Add();
+            else plo->Remove();
         }
     }
-    return lo;
+    return plo;
 }

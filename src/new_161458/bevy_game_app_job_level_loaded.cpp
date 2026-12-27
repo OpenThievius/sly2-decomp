@@ -15,17 +15,14 @@ extern const LEVELID RO_002A37E8;
 void ApplyOptionsFromSave(void *);
 void ApplyPendingSave();
 int CploFindSwObjectsByClass(SW *, int, int, int, int, JT **);
-void EnterTask(TASK *);
 int IEpisodeCurrent();
 void JobMgr_Construct(JOBMGR *);
 int LootId(LOOT *);
-extern "C" void OrderTasks(int *, TASK ***);
+void OrderTasks(int *, TASK ***);
 void *PloFindSwObject_thunk(SW *, int, int, void *);
 void PostTaskJobEvent(TASK *);
 CRef RefGetGameSaveValue(void *, void *);
 void RequestTransition(SW *, int, int, int, int, int);
-void RestoreTaskStateFromSave(TASK *);
-void SaveTaskVariables(TASK *);
 void SetSwCurrentJob(SW *, void *);
 void SetSwCurrentTask(SW *, void *);
 void SetSwRestartTask(SW *, void *);
@@ -34,29 +31,21 @@ struct SAVEPATH *func_00143AF0(JT *, int);
 void func_00165280(JOBMGR *);
 void func_001AB630(SAVE *);
 }
-static inline float GetSaveFloat_161A58(void *root, void *path)
+static inline float GetSaveFloat(void *root, void *path)
 {
     return RefGetGameSaveValue(root, path).m_tag.m_g;
-}
-static inline int FCidEqual_161A58(const LEVELID *a, const LEVELID *b)
-{
-    if (a == b)
-        return 1;
-    if (a == 0 || b == 0)
-        return 0;
-    return (a->field_0x8 ^ a->field_0x38) == (b->field_0x8 ^ b->field_0x38);
 }
 extern "C" void bevy_game_app_job_level_loaded(JOBMGR *pjobmgr, int msg)
 {
     switch (msg) {
     case 1:
-        if (FCidEqual_161A58(&B_003DD490.loadreq.level, &RO_002A37E8)) {
-            JT *apobj[3];
-            int cobj = CploFindSwObjectsByClass(&B_003DD490, 5, 0x34, 0, 3, apobj);
-            for (int index = 0; index < cobj; index++) {
-                JT *pobj = apobj[index];
-                if (pobj->plootHeld != 0)
-                    func_00143AF0(pobj, LootId(pobj->plootHeld));
+        if (FSameLevel(&B_003DD490.loadreq.level, &RO_002A37E8)) {
+            JT *apjt[3];
+            int cjt = CploFindSwObjectsByClass(&B_003DD490, 5, CID_JT, 0, 3, apjt);
+            for (int index = 0; index < cjt; index++) {
+                JT *pjt = apjt[index];
+                if (pjt->plootHeld != 0)
+                    func_00143AF0(pjt, LootId(pjt->plootHeld));
             }
         }
         break;
@@ -70,8 +59,8 @@ extern "C" void bevy_game_app_job_level_loaded(JOBMGR *pjobmgr, int msg)
 #ifndef VERSION_EU /* PAL does this from LoadSwFromBrx */
         func_001AB630(&B_002E65E0);
         if (IEpisodeCurrent() == 0 && B_002E65E0.state == 6 && B_002E65E0.pslotCur == 0 && B_002E65E0.pslotNewest != 0) {
-            if (GetSaveFloat_161A58(B_003DD490.psavepathDt, &B_003D4A60) == 0.0f) {
-                if (GetSaveFloat_161A58(B_003DD490.psavepathDt, B_002E65E0.pslotNewest) != 0.0f)
+            if (GetSaveFloat(B_003DD490.psavepathDt, &B_003D4A60) == 0.0f) {
+                if (GetSaveFloat(B_003DD490.psavepathDt, B_002E65E0.pslotNewest) != 0.0f)
                     ApplyOptionsFromSave(B_002E65E0.pslotNewest);
             }
         }

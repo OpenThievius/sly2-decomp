@@ -18,12 +18,7 @@ static inline int isinf(UNPACKEDDOUBLE *number) { return number->kind == 4; }
 
 UNPACKEDDOUBLE *func_0023D508(UNPACKEDDOUBLE *first, UNPACKEDDOUBLE *second, UNPACKEDDOUBLE *result)
 {
-    int firstExponent;
-    int secondExponent;
-    int difference;
     s64 signedFraction;
-    u64 firstFraction;
-    u64 secondFraction;
 
     if (isnan(first))
         return first;
@@ -46,11 +41,11 @@ UNPACKEDDOUBLE *func_0023D508(UNPACKEDDOUBLE *first, UNPACKEDDOUBLE *second, UNP
     }
     if (iszero(first))
         return second;
-    firstExponent = first->exponent;
-    secondExponent = second->exponent;
-    firstFraction = first->fraction.ll;
-    difference = firstExponent - secondExponent;
-    secondFraction = second->fraction.ll;
+    int firstExponent = first->exponent;
+    int secondExponent = second->exponent;
+    u64 firstFraction = first->fraction.ll;
+    int difference = firstExponent - secondExponent;
+    u64 secondFraction = second->fraction.ll;
     if (difference < 0)
         difference = -difference;
     if (difference < 0x40) {

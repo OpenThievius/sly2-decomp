@@ -5,8 +5,6 @@
 extern "C" void ClearSle(void *);
 extern "C" void CombineColorTransforms(RGBA *, RGBA *, RGBA *, RGBA *, RGBA *, RGBA *);
 extern "C" void PlaceMovieCharacter(MOVIECHAR *, SLOT *, void *, RGBA *, RGBA *);
-extern "C" void UpdateMovieCharacter(MOVIECHAR *, SLOT *, float, AFFINE2D *, RGBA *, RGBA *);
-extern "C" void RemoveMovieCharacter(MOVIECHAR *, SLOT *);
 float GLimitLm(LM *, float);
 
 static inline float ItoF(int v) { return (float)v; }
@@ -38,8 +36,8 @@ extern "C" void PlaceSpriteKeyCharacters(float tKey, float dt, SPRITELABEL *labe
         AFFINE2D xf;
         RGBA outAdd, outMul;
         RGBA addSlot, mulSlot;
-        SetRgbaWord(&slot->rgbaAddFrom, 0x7F7F7F7F);
-        SetRgbaWord(&addSlot, 0x7F7F7F7F);
+        SetRgbaWord(&slot->rgbaAddFrom, NEUTRAL_ADD);
+        SetRgbaWord(&addSlot, NEUTRAL_ADD);
         SetRgbaWord(&slot->rgbaMulFrom, 0xFFFFFFFF);
         SetRgbaWord(&mulSlot, 0xFFFFFFFF);
         if (pair) {
@@ -72,7 +70,6 @@ extern "C" void PlaceSpriteKeyCharacters(float tKey, float dt, SPRITELABEL *labe
         }
         if (place->fTween != 0 && slot->pxfTo != 0 && slot->tFrom < slot->tTo) {
             LM limits;
-            float u;
             {
                 LM range;
                 memset(&range, 0, sizeof(LM));
@@ -80,9 +77,9 @@ extern "C" void PlaceSpriteKeyCharacters(float tKey, float dt, SPRITELABEL *labe
                 range.gMax = slot->tTo;
                 limits = range;
             }
-            u = (GLimitLm(&limits, dt) - slot->tFrom) / (slot->tTo - slot->tFrom);
+            float u = (GLimitLm(&limits, dt) - slot->tFrom) / (slot->tTo - slot->tFrom);
             {
-                AFFINE2D xfLerped; /* written, never read, as in retail */
+                AFFINE2D xfLerped; /* a copy that is not read */
                 AFFINE2D lerped;
                 const float *from = &slot->pxfFrom->a;
                 const float *to = &slot->pxfTo->a;
@@ -122,7 +119,7 @@ extern "C" void PlaceSpriteKeyCharacters(float tKey, float dt, SPRITELABEL *labe
             mulSlot = slot->rgbaMulFrom;
         }
         {
-            AFFINE2D xfPlaced; /* written, never read, as in retail */
+            AFFINE2D xfPlaced; /* a copy that is not read */
             AFFINE2D child;
             child.a = xf.a * pxf->a + xf.b * pxf->c;
             child.b = xf.a * pxf->b + xf.b * pxf->d;

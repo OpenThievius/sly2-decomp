@@ -10,32 +10,6 @@ struct FX {
     VECTORMEM dw;
 };
 
-/* SO seen by its slot 69: the header declares the slot without its arguments, and this function's call shows them (an effect, a position, the
-   velocity it gives there, written through the pointer) */
-struct SOVELOCITYVIEW : LO {
-    virtual void Slot49();
-    virtual void Slot50();
-    virtual void Slot51();
-    virtual void Slot52();
-    virtual void Slot53();
-    virtual void Slot54();
-    virtual void Slot55();
-    virtual void Slot56();
-    virtual void Slot57();
-    virtual void Slot58();
-    virtual void Slot59();
-    virtual void Slot60();
-    virtual void Slot61();
-    virtual void Slot62();
-    virtual void Slot63();
-    virtual void Slot64();
-    virtual void Slot65();
-    virtual void Slot66();
-    virtual void Slot67();
-    virtual void Slot68();
-    virtual void GetFxVelocity(FX *pfx, QW pos, QW *pvel); /* 69: func_001FADD0 */
-};
-
 static inline float SignObject(int j)
 {
     return j == 1 ? -1.0f : 1.0f;
@@ -80,7 +54,7 @@ extern "C" void AnticipateJtForce__FP2JTP2SOP6VECTORT2P2FX(JT *pjt, SO *psoOther
             }
             aafx[j][i].dv = DvFromImpulse(pso, HolderOf(*(QW *)&impulse).m_q);
             aafx[j][i].dw = DwFromImpulseAtPos(pso, HolderOf(*(QW *)&apos[j]).m_q, HolderOf(*(QW *)&impulse).m_q);
-            ((SOVELOCITYVIEW *)pjt)->GetFxVelocity(&aafx[j][i], HolderOf(*(QW *)ppos).m_q, (QW *)&avel[j]);
+            pjt->Slot69(&aafx[j][i], HolderOf(*(QW *)ppos).m_q, (QW *)&avel[j]);
         }
         adv[i] = VectorSub(*(QW *)&avel[0], *(QW *)&avel[1]);
     }
@@ -95,30 +69,30 @@ extern "C" void AnticipateJtForce__FP2JTP2SOP6VECTORT2P2FX(JT *pjt, SO *psoOther
     for (j = 0; j < 2; j++) {
         {
             VectorHolder scale0;
-            scale0 = VectorHolderFromMemory(ax[0]); // retail: lw rX,off(rY); qmtc2.ni rX
+            scale0 = VectorHolderFromMemory(ax[0]);
             VectorHolder dv0;
             dv0 = HolderOf(aafx[j][0].dv);
             VectorHolder scale1;
-            scale1 = VectorHolderFromMemory(ax[1]); // retail: lw rX,off(rY); qmtc2.ni rX
+            scale1 = VectorHolderFromMemory(ax[1]);
             VectorHolder dv1;
             dv1 = HolderOf(aafx[j][1].dv);
             VectorHolder scale2;
-            scale2 = VectorHolderFromMemory(ax[2]); // retail: lw rX,off(rY); qmtc2.ni rX
+            scale2 = VectorHolderFromMemory(ax[2]);
             VectorHolder dv2;
             dv2 = HolderOf(aafx[j][2].dv);
             afx[j].dv = BlendThreeX(scale0.m_q, dv0.m_q, scale1.m_q, dv1.m_q, scale2.m_q, dv2.m_q);
         }
         {
             VectorHolder scale0;
-            scale0 = VectorHolderFromMemory(ax[0]); // retail: lw rX,off(rY); qmtc2.ni rX
+            scale0 = VectorHolderFromMemory(ax[0]);
             VectorHolder dw0;
             dw0 = HolderOf(aafx[j][0].dw);
             VectorHolder scale1;
-            scale1 = VectorHolderFromMemory(ax[1]); // retail: lw rX,off(rY); qmtc2.ni rX
+            scale1 = VectorHolderFromMemory(ax[1]);
             VectorHolder dw1;
             dw1 = HolderOf(aafx[j][1].dw);
             VectorHolder scale2;
-            scale2 = VectorHolderFromMemory(ax[2]); // retail: lw rX,off(rY); qmtc2.ni rX
+            scale2 = VectorHolderFromMemory(ax[2]);
             VectorHolder dw2;
             dw2 = HolderOf(aafx[j][2].dw);
             afx[j].dw = BlendThreeX(scale0.m_q, dw0.m_q, scale1.m_q, dw1.m_q, scale2.m_q, dw2.m_q);

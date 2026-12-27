@@ -4,14 +4,11 @@
 #include "blot.h"
 #include "alloc.h"
 #include "cstackframe.h"
+#include "fbsprite.h"
+#include "gifs.h"
+#include "vifs.h"
+#include "cmovietext.h"
 struct SLOTHEAP;
-struct COLOR4 {
-    char component[4];
-};
-struct ROTATION {
-    float mat[3][4];
-} __attribute__((aligned(16)));
-
 // One primitive of a shape, as read.
 struct SHAPEPRIMITIVE {
     int kind;
@@ -37,15 +34,6 @@ struct SHAPEBATCH {
     SHAPEPRIMITIVE *end;
 };
 
-enum MovieCharacterKind {
-    MOVIE_CHARACTER_SHAPE = 1,
-    MOVIE_CHARACTER_TEXT = 3,
-    MOVIE_CHARACTER_SPRITE = 4,
-    MOVIE_CHARACTER_WINDOW = 6, // what a window's camera sees
-    MOVIE_CHARACTER_BITMAP = 7,
-    MOVIE_CHARACTER_FONT = 8
-};
-
 // TEXT's source
 enum TextSource {
     TEXT_SOURCE_STRING,         // a string of the game's table
@@ -53,6 +41,7 @@ enum TextSource {
 };
 #define TEXT_FUNCTION_CENTERED 0x2F2 // the one function whose text is centered vertically
 
+// A MOVIECHAR (fbsprite.h) with what each kind of character reads.
 struct MOVIECHARACTER {
     /* 0x00 */ int number;
     /* 0x04 */ int kind;
@@ -115,21 +104,6 @@ struct CALLBACKBYTES {
 struct PACKEDCALLBACK {
     s64 value;
 } __attribute__((packed));
-struct GIFSBUFFER {
-    u8 unknown_0x0[4];
-    char *start;
-    u8 unknown_0x8[4];
-    char *cursor;
-    u8 unknown_0x10[0x20];
-};
-#ifdef __mips__
-struct VIFSBUFFER { u8 unknown_0x0[0x30]; } __attribute__((aligned(16)));
-#else
-/* a host's VIFS is 0x38 bytes: the constructor writes all of it */
-struct VIFSBUFFER { u8 unknown_0x0[0x40]; } __attribute__((aligned(16)));
-#endif
-
-#define MOVIE_CHARACTER_BYTES 0x40
 #define KIND2_RECORD_BYTES 0x18
 #define SLOTHEAP_TAG_FONT 0x13
 #define SLOTHEAP_TAG_KIND2 0x14
@@ -151,16 +125,6 @@ enum GsRegister {
     GS_TEST_1 = 0x47
 };
 
-// The VIF's unpack formats.
-enum VifUnpack {
-    UNPACK_V2_32 = 0x4,
-    UNPACK_V3_8 = 0xA,
-    UNPACK_V4_32 = 0xC,
-    UNPACK_V4_8 = 0xE,
-    UNPACK_S_8_MASKED = 0x12,
-    UNPACK_V2_16_MASKED = 0x15
-};
-
 // Where VU1 takes a batch: the counts, then a header and a color for each primitive in turn, then the vertices.
 #define BATCH_COUNTS_ADDRESS 7
 #define BATCH_HEADERS_ADDRESS 8
@@ -174,25 +138,12 @@ void ReadBufferedStreamBytes(BufferedStream *, int, void *);
 void *PvAllocSlotheapClearImpl__FP8SLOTHEAP(SLOTHEAP *, int, int);
 void *AllocateZeroedBackMemory(ALLOCREQ *);
 void LoadMovieDictionary(BLOT *, BufferedStream *, void *, void *, void *);
-void *__4GIFS(void *);
-void AllocateTempPacketBuffer(void *, int);
-void AddPrimPack__4GIFSiiUl(void *, int, int, u64);
-void PackAD__4GIFSll(void *, s64, s64);
-void PackRGBA__4GIFSUi(void *, unsigned);
-void PackSTQ__4GIFSfff(void *, float, float, float);
-void AddGifXyzEntry(void *, int, int, int);
-void EndPrim__4GIFSi(void *, int);
-void *__4VIFS(void *);
-void AddDmaCnt__4DMAS(void *);
-void AddDmaRet__4DMAS(void *);
-void EndDmaCnt__4DMAS(void *);
-void AddVifUnpack__4VIFS3UPKiPvi(void *, int, int, void *, int);
-void AddVifMscal__4VIFSPv(void *, void *);
-void WriteVifStrow(void *, void *);
-void AddVifStcycl__4VIFSii(void *, int, int);
-void UnpackHelper__4VIFS3UPKiiPiPPUi(void *, int, int, int, int *, unsigned **);
-void AddVifStmask__4VIFSUi(void *, unsigned);
-void DMAS_DetachCopy(void *, SLOTHEAP *, void *, int, void *);
+void AllocateTempPacketBuffer(DMAS *, int);
+void PackSTQ__4GIFSfff(GIFS *, float, float, float);
+void AddGifXyzEntry(GIFS *, int, int, int);
+void AddDmaRet__4DMAS(DMAS *);
+void WriteVifStrow(VIFS *, void *);
+void DMAS_DetachCopy(DMAS *, SLOTHEAP *, void *, int, void *);
 void QueueSwCallback(void *, BLOT *, PMFARG, void *);
 extern int D_002C40A4;      // a font's own dictionary is being read
 extern char B_003DD490[];
@@ -209,21 +160,12 @@ static inline void *PvAllocStackClear(int byteCount)
     request.cbAlign = 0x10;
     return AllocateZeroedBackMemory(&request);
 }
-static inline void StoreTransform(float *transform, ROTATION rotation)
-{
-    transform[0] = rotation.mat[0][0];
-    transform[1] = rotation.mat[0][1];
-    transform[2] = rotation.mat[1][0];
-    transform[3] = rotation.mat[1][1];
-    transform[4] = rotation.mat[2][0];
-    transform[5] = rotation.mat[2][1];
-}
 
 // Reads one character of a movie's dictionary. A bitmap or a shape ends as the VIF packet that draws it.
 void LoadMovieCharacter(BLOT *const blot, BufferedStream *stream, void *owner, int characterCount, char *characters)
 {
     CStackFrame stackFrame;
-    ROTATION rotation;
+    SPRITEROTATION rotation;
     int number = stream->ReadU16();
     MOVIECHARACTER *character = (MOVIECHARACTER *)(characters + number * MOVIE_CHARACTER_BYTES);
     character->number = number;
@@ -246,9 +188,9 @@ void LoadMovieCharacter(BLOT *const blot, BufferedStream *stream, void *owner, i
             character->data.font.codes[codeIndex] = stream->ReadU32();
         character->data.font.advanceCount = stream->ReadU32();
         character->data.font.advances = (float *)PvAllocSlotheapClearImpl__FP8SLOTHEAP((SLOTHEAP *)blot->palloc, character->data.font.advanceCount << 2, SLOTHEAP_TAG_FONT);
-        int i;
-        for (i = 0; i < character->data.font.advanceCount; i++)
-            character->data.font.advances[i] = stream->ReadFloat();
+        int index;
+        for (index = 0; index < character->data.font.advanceCount; index++)
+            character->data.font.advances[index] = stream->ReadFloat();
         D_002C40A4 = 0;
         break;
     case MOVIE_CHARACTER_TEXT: {
@@ -260,20 +202,20 @@ void LoadMovieCharacter(BLOT *const blot, BufferedStream *stream, void *owner, i
         character->data.text.horizontalJustify = stream->ReadS8();
         int source = stream->ReadS8();
         character->data.text.source = source;
-        if (source == TEXT_SOURCE_FUNCTION) goto readId;
-        if (source != TEXT_SOURCE_STRING) goto noId;
-    readId:
-        character->data.text.id = stream->ReadS32();
-    noId:
+        // both sources have an id
+        if (source == TEXT_SOURCE_FUNCTION)
+            character->data.text.id = stream->ReadS32();
+        else if (source == TEXT_SOURCE_STRING)
+            character->data.text.id = stream->ReadS32();
         if (character->data.text.source == TEXT_SOURCE_FUNCTION && character->data.text.id == TEXT_FUNCTION_CENTERED)
-            character->data.text.verticalJustify = 1;
+            character->data.text.verticalJustify = TEXT_JUSTIFY_CENTER;
         else
             character->data.text.verticalJustify = 0;
         break;
     }
     case 2: {
         ReadBufferedRotation3(stream, (MATRIX3 *)&rotation);
-        StoreTransform(character->data.kind2.transform, rotation);
+        StoreAffine(character->data.kind2.transform, rotation);
         character->data.kind2.recordCount = stream->ReadU16();
         void *records = PvAllocSlotheapClearImpl__FP8SLOTHEAP((SLOTHEAP *)blot->palloc, character->data.kind2.recordCount * KIND2_RECORD_BYTES, SLOTHEAP_TAG_KIND2);
         character->data.kind2.records = records;
@@ -290,22 +232,21 @@ void LoadMovieCharacter(BLOT *const blot, BufferedStream *stream, void *owner, i
         rightBottom.y = stream->ReadS16();
         int id = stream->ReadS32();
         CStackFrame packetStackFrame;
-        GIFSBUFFER gifs;
-        __4GIFS(&gifs);
+        GIFS gifs;
         AllocateTempPacketBuffer(&gifs, BITMAP_GIF_QUADWORDS);
-        AddPrimPack__4GIFSiiUl(&gifs, 0, 1, GIF_REG_AD);
+        gifs.AddPrimPack(0, 1, GIF_REG_AD);
         if (character->kind == MOVIE_CHARACTER_WINDOW) {
             character->data.window.objectId = id;
             character->data.window.window = 0;
-            PackAD__4GIFSll(&gifs, GS_TEST_1, TEST_WINDOW);
-            PackAD__4GIFSll(&gifs, GS_ALPHA_1, ALPHA_WINDOW);
+            gifs.PackAD(GS_TEST_1, TEST_WINDOW);
+            gifs.PackAD(GS_ALPHA_1, ALPHA_WINDOW);
         } else {
             character->data.bitmap.shaderId = id;
-            PackAD__4GIFSll(&gifs, GS_ALPHA_1, ALPHA_NORMAL);
-            PackAD__4GIFSll(&gifs, GS_TEST_1, TEST_BITMAP);
+            gifs.PackAD(GS_ALPHA_1, ALPHA_NORMAL);
+            gifs.PackAD(GS_TEST_1, TEST_BITMAP);
         }
-        AddPrimPack__4GIFSiiUl(&gifs, BITMAP_PRIM, BITMAP_REGISTER_COUNT, BITMAP_REGISTERS);
-        PackRGBA__4GIFSUi(&gifs, BITMAP_COLOR);
+        gifs.AddPrimPack(BITMAP_PRIM, BITMAP_REGISTER_COUNT, BITMAP_REGISTERS);
+        gifs.PackRGBA(BITMAP_COLOR);
         if (character->kind == MOVIE_CHARACTER_WINDOW) {
             PackSTQ__4GIFSfff(&gifs, 0.0f, 0.0f, 0.0f);
             AddGifXyzEntry(&gifs, leftTop.x, leftTop.y, 0);
@@ -315,9 +256,9 @@ void LoadMovieCharacter(BLOT *const blot, BufferedStream *stream, void *owner, i
             AddGifXyzEntry(&gifs, leftTop.x, rightBottom.y, 0);
             PackSTQ__4GIFSfff(&gifs, 1.0f, 1.0f, 0.0f);
             AddGifXyzEntry(&gifs, rightBottom.x, rightBottom.y, 0);
-            AddPrimPack__4GIFSiiUl(&gifs, 0, 1, GIF_REG_AD);
-            PackAD__4GIFSll(&gifs, GS_ALPHA_1, ALPHA_NORMAL);
-            PackAD__4GIFSll(&gifs, GS_TEST_1, TEST_BITMAP);
+            gifs.AddPrimPack(0, 1, GIF_REG_AD);
+            gifs.PackAD(GS_ALPHA_1, ALPHA_NORMAL);
+            gifs.PackAD(GS_TEST_1, TEST_BITMAP);
         } else {
             PackSTQ__4GIFSfff(&gifs, 0.0f, 1.0f, 0.0f);
             AddGifXyzEntry(&gifs, leftTop.x, leftTop.y, 0);
@@ -328,16 +269,15 @@ void LoadMovieCharacter(BLOT *const blot, BufferedStream *stream, void *owner, i
             PackSTQ__4GIFSfff(&gifs, 1.0f, 0.0f, 0.0f);
             AddGifXyzEntry(&gifs, rightBottom.x, rightBottom.y, 0);
         }
-        EndPrim__4GIFSi(&gifs, 1);
-        VIFSBUFFER bitmapVifs;
-        __4VIFS(&bitmapVifs);
+        gifs.EndPrim(1);
+        VIFS bitmapVifs;
         AllocateTempPacketBuffer(&bitmapVifs, BITMAP_VIF_QUADWORDS);
-        AddDmaCnt__4DMAS(&bitmapVifs);
-        char *start = gifs.start;
-        char *cursor = gifs.cursor;
-        AddVifUnpack__4VIFS3UPKiPvi(&bitmapVifs, UNPACK_V4_32, (unsigned)(cursor - start) >> 4, start, 7);
-        AddVifMscal__4VIFSPv(&bitmapVifs, VU1_ENTRY_650);
-        EndDmaCnt__4DMAS(&bitmapVifs);
+        bitmapVifs.AddDmaCnt();
+        u8 *start = gifs.pbBase;
+        u8 *cursor = gifs.pbCur;
+        bitmapVifs.AddVifUnpack(UPK_V4_32, (unsigned)(cursor - start) >> 4, start, 7);
+        bitmapVifs.AddVifMscal(VU1_ENTRY_650);
+        bitmapVifs.EndDmaCnt();
         AddDmaRet__4DMAS(&bitmapVifs);
         if (character->kind == MOVIE_CHARACTER_WINDOW) {
             DMAS_DetachCopy(&bitmapVifs, (SLOTHEAP *)blot->palloc, &character->data.window.packetQuadwords, 0, &character->data.window.packet);
@@ -363,7 +303,7 @@ void LoadMovieCharacter(BLOT *const blot, BufferedStream *stream, void *owner, i
             primitive->positions = (short *)PvAllocStackClear(primitive->vertexCount << 2);
             primitive->vertexBytes = (unsigned char *)PvAllocStackClear(primitive->vertexCount);
             for (int vertexIndex = 0; vertexIndex < primitive->vertexCount; vertexIndex++) {
-                short *position = (short *)((char *)primitive->positions + vertexIndex * 4);
+                short *position = &primitive->positions[vertexIndex * 2];
                 primitive->color = stream->ReadU32();
                 primitive->vertexBytes[vertexIndex] = stream->ReadU8();
                 position[0] = stream->ReadS16();
@@ -394,46 +334,45 @@ void LoadMovieCharacter(BLOT *const blot, BufferedStream *stream, void *owner, i
             character->data.shape.vertexCount += batch->vertexCount;
             character->data.shape.batchCount += 1;
         }
-        VIFSBUFFER vifs;
-        __4VIFS(&vifs);
+        VIFS vifs;
         AllocateTempPacketBuffer(&vifs, character->data.shape.packetQuadwords << 1);
-        AddDmaCnt__4DMAS(&vifs);
+        vifs.AddDmaCnt();
         WriteVifStrow(&vifs, g_2a2e10);
-        for (i = 0; i < character->data.shape.batchCount; i++) {
-            SHAPEBATCH *batch = batches + i;
+        for (index = 0; index < character->data.shape.batchCount; index++) {
+            SHAPEBATCH *batch = batches + index;
             int counts[2];
             counts[0] = batch->primitiveCount;
-            AddVifUnpack__4VIFS3UPKiPvi(&vifs, UNPACK_V2_32, 1, counts, BATCH_COUNTS_ADDRESS);
-            AddVifStcycl__4VIFSii(&vifs, 1, 2);
+            vifs.AddVifUnpack(UPK_V2_32, 1, counts, BATCH_COUNTS_ADDRESS);
+            vifs.AddVifStcycl(1, 2);
             unsigned *headers;
             unsigned *colors;
-            UnpackHelper__4VIFS3UPKiiPiPPUi(&vifs, UNPACK_V3_8, batch->primitiveCount, BATCH_HEADERS_ADDRESS, 0, &headers);
-            UnpackHelper__4VIFS3UPKiiPiPPUi(&vifs, UNPACK_V4_8, batch->primitiveCount, BATCH_COLORS_ADDRESS, 0, &colors);
+            vifs.UnpackHelper(UPK_V3_8, batch->primitiveCount, BATCH_HEADERS_ADDRESS, 0, &headers);
+            vifs.UnpackHelper(UPK_V4_8, batch->primitiveCount, BATCH_COLORS_ADDRESS, 0, &colors);
             int address = batch->primitiveCount * 2 + BATCH_HEADERS_ADDRESS;
-            AddVifStcycl__4VIFSii(&vifs, 1, 1);
+            vifs.AddVifStcycl(1, 1);
             int firstVertexAddress = address;
-            AddVifStmask__4VIFSUi(&vifs, MASK_POSITIONS);
+            vifs.AddVifStmask(MASK_POSITIONS);
             int batchPrimitiveIndex = 0;
             for (SHAPEPRIMITIVE *primitive = batch->first; primitive != batch->end; primitive++) {
                 ((unsigned char *)headers)[batchPrimitiveIndex * 3] = primitive->kind;
                 ((unsigned char *)headers)[batchPrimitiveIndex * 3 + 1] = primitive->vertexCount;
                 ((unsigned char *)headers)[batchPrimitiveIndex * 3 + 2] = primitive->unknown_0x14;
-                *(COLOR4 *)&colors[batchPrimitiveIndex] = *(COLOR4 *)&primitive->color;
+                *(RGBA *)&colors[batchPrimitiveIndex] = *(RGBA *)&primitive->color;
                 batchPrimitiveIndex++;
-                AddVifUnpack__4VIFS3UPKiPvi(&vifs, UNPACK_V2_16_MASKED, primitive->vertexCount, primitive->positions, address);
+                vifs.AddVifUnpack(UPK_V2_16_MASKED, primitive->vertexCount, primitive->positions, address);
                 address += primitive->vertexCount;
             }
-            AddVifStmask__4VIFSUi(&vifs, MASK_VERTEX_BYTES);
+            vifs.AddVifStmask(MASK_VERTEX_BYTES);
             address = firstVertexAddress;
             for (SHAPEPRIMITIVE *primitive = batch->first; primitive != batch->end; primitive++) {
                 if (primitive->hasVertexBytes)
-                    AddVifUnpack__4VIFS3UPKiPvi(&vifs, UNPACK_S_8_MASKED, primitive->vertexCount, primitive->vertexBytes, address);
+                    vifs.AddVifUnpack(UPK_S_8_MASKED, primitive->vertexCount, primitive->vertexBytes, address);
                 address += primitive->vertexCount;
             }
-            AddVifStmask__4VIFSUi(&vifs, 0);
-            AddVifMscal__4VIFSPv(&vifs, VU1_ENTRY_140);
+            vifs.AddVifStmask(0);
+            vifs.AddVifMscal(VU1_ENTRY_140);
         }
-        EndDmaCnt__4DMAS(&vifs);
+        vifs.EndDmaCnt();
         AddDmaRet__4DMAS(&vifs);
         DMAS_DetachCopy(&vifs, (SLOTHEAP *)blot->palloc, &character->data.shape.packetQuadwords, 0, &character->data.shape.packet);
         break;

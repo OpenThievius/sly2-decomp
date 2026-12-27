@@ -3,17 +3,18 @@
 #include "cref.h"
 #include "stepguard.h"
 #include "refsplice.h"
+struct LO;
 extern "C" const ARGTYPES<2> RO_002A3B80;
-extern "C" void func_00154038(SENSOR *, int, int);
+extern "C" void func_00154038(SENSOR *, LO *plo, int state);
 
-CRef func_00104060(STEPGUARD *object, int count, CRef *args)
+CRef func_00104060(STEPGUARD *guard, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3B80;
-    int oid;
+    LO *plo;
     int state;
-    RefSetArgsFromSplice(2, args, &aotyp, &oid, &state);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
-    func_00154038(object->psensor, oid, state);
-    return refResult;
+    RefSetArgsFromSplice(2, args, &aotyp, &plo, &state);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    func_00154038(guard->psensor, plo, state);
+    return ref;
 }

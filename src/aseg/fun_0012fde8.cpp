@@ -1,15 +1,18 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "alloc.h"
-struct NODE { float x; float y; int value; };
-struct OWNER { u8 unknown_0x0[0xB0]; NODE *node; };
+#include "asega.h"
+
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
-extern "C" void func_0012FDE8(OWNER *self, int value, float x, float y)
+
+/* sets the apply the ASEG makes of itself once loaded */
+extern "C" void func_0012FDE8(ASEG *paseg, int grfapl, float tLocal, float svtLocal)
 {
     ALLOCREQ req;
-    req.cb = 0xC;
+    req.cb = sizeof(ASEGDEFAULT);
     req.cbAlign = 0x10;
-    NODE *node = (NODE *)PvAllocSwImpl__Fi(&req);
-    self->node = node;
-    node->x = x;
-    node->y = y;
-    node->value = value;
+    ASEGDEFAULT *pdefault = (ASEGDEFAULT *)PvAllocSwImpl__Fi(&req);
+    paseg->pdefault = pdefault;
+    pdefault->tLocal = tLocal;
+    pdefault->svtLocal = svtLocal;
+    pdefault->grfapl = grfapl;
 }

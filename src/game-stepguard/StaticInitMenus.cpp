@@ -54,7 +54,7 @@ void PauseMenu_Show(PAUSEMENU *);
 void PauseMenu_Hide(PAUSEMENU *);
 }
 
-/* A host's pause menu: a real class, its vtable emitted by the compiler (src/data holds retail's, D_002D37D0). */
+/* A host's pause menu: a real class, its vtable emitted by the compiler (src/data holds retail's). */
 struct PAUSEMENUHOST : PAUSEMENU {
     HOST_BASIC_SLOTS
     virtual void Update() { PauseMenu_Update(this); }
@@ -85,8 +85,8 @@ void StaticInitMenus(int init, int priority)
 #ifdef __mips__
         B_003D9ED0.psidebag = 0;
 #else
-        /* A host builds the pause menu as a real class (retail's table is D_002D37D0). The other two objects are not typed yet: B_003D9E80 is a meter with
-           two vtable halves (multiple inheritance) and B_003DA0C0 a plain BASIC; they stay unconstructed (a null vptr) rather than hold retail's table. */
+        /* A host builds the pause menu as a real class. The other two objects are not typed yet: B_003D9E80 is a meter with two vtable halves
+           (multiple inheritance) and B_003DA0C0 a plain BASIC; they stay unconstructed (a null vptr) rather than hold retail's table. */
         new (&B_003D9ED0) PAUSEMENUHOST;
 #endif
         B_003DA0C0.psidebag = 0;

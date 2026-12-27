@@ -7,8 +7,9 @@
 #include "joy.h"
 #include "clock.h"
 #include "cm.h"
-
-extern "C" void UpdateSwCallbacks(SW *);
+#include "new_127e90_api.h"
+#include "asega.h"
+#include "grfentry.h"
 
 extern "C" void func_00147F40(SW *);
 
@@ -34,11 +35,7 @@ extern "C" void UpdateSave__FP4SAVE(void *);
 
 extern "C" void UpdateSnd(void *);
 
-extern "C" void UpdateCmLast(CM *);
-
 extern "C" void UpdateSwHudBlots(SW *);
-
-extern "C" void func_00128148(void *);
 
 extern char B_002E65E0[];
 
@@ -46,6 +43,7 @@ extern char B_003DD040[];
 
 extern char g_2dd598[];
 
+/* one frame of the world */
 void UpdateSw(SW *psw)
 {
     DLI iteratorAsega;
@@ -68,16 +66,12 @@ void UpdateSw(SW *psw)
         }
         psw->pigrfentryRunning = 0;
         UpdateSwGuardsFrozen(psw);
-        {
-            PushDli(&iteratorAsega, &psw->dlAsega);
-            for (void *pv = PvStep(&iteratorAsega); pv != 0; pv = PvStep(&iteratorAsega))
-                UpdateAsega(pv);
-        }
-        {
-            PushDli(&iteratorHitfx, &psw->dlHitfx);
-            for (void *pv = PvStep(&iteratorHitfx); pv != 0; pv = PvStep(&iteratorHitfx))
-                HitFx_CheckExpiry(pv);
-        }
+        PushDli(&iteratorAsega, &psw->dlAsega);
+        for (void *pv = PvStep(&iteratorAsega); pv != 0; pv = PvStep(&iteratorAsega))
+            UpdateAsega(pv);
+        PushDli(&iteratorHitfx, &psw->dlHitfx);
+        for (void *pv = PvStep(&iteratorHitfx); pv != 0; pv = PvStep(&iteratorHitfx))
+            HitFx_CheckExpiry(pv);
         UpdateSwCallbacks(psw);
         SolveSw(psw);
         AssignObstaclesToPathzones();
@@ -93,11 +87,11 @@ void UpdateSw(SW *psw)
     func_00128148(g_2dd598);
 }
 
+/* the frame while the clock stands still: only the objects and animations flagged to go on */
 void UpdateSwPaused(SW *psw)
 {
     DLI iterator;
-    int index;
-    index = 0;
+    int index = 0;
     psw->pigrfentryRunning = &index;
     for (index = 0; index < psw->cgrfentry; index++) {
         GRFENTRY *pgrfentry = &psw->agrfentry[index];
@@ -106,14 +100,15 @@ void UpdateSwPaused(SW *psw)
     }
     psw->pigrfentryRunning = 0;
     PushDli(&iterator, &psw->dlAsega);
-    LO *plo = (LO *)PvStep(&iterator);
-    while (plo != 0) {
-        LO *proot = (LO *)plo->proot;
-        u32 grf = proot->grfSw;
-        u32 grfFinal = (((grf ^ 1) & 1) != 0) ? *(u32 *)grf : grf;
+    ASEGA *pasega = (ASEGA *)PvStep(&iterator);
+    while (pasega != 0) {
+        LO *paseg = pasega->paseg;
+        /* grfSw holds the flags while its bit 0 is set, else the world table entry that has them */
+        u32 grf = paseg->grfSw;
+        u32 grfFinal = (((grf ^ 1) & 1) != 0) ? ((GRFENTRY *)grf)->grf : grf;
         if (grfFinal & 0x100)
-            UpdateAsega(plo);
-        plo = (LO *)PvStep(&iterator);
+            UpdateAsega(pasega);
+        pasega = (ASEGA *)PvStep(&iterator);
     }
     psw->pigrfentryRunning = &index;
     for (index = 0; index < psw->cgrfentry; index++) {
@@ -154,35 +149,22 @@ extern SLOTHEAP B_00452170;
 
 void StaticInitSlotheaps_226960(s32 initializeP, s32 priority) {
     if ((priority == 0xFFFF) && (initializeP != 0)) {
-        s32 count;
-        count = B_002DD2E0 + 1;
-        B_002DD2E0 = count;
-        if (count == 1) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        count = B_002DD2E4 + 1;
-        B_002DD2E4 = count;
-        if (count == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        count = B_002DD2E8 + 1;
-        B_002DD2E8 = count;
-        if (count == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        count = B_002DD2EC + 1;
-        B_002DD2EC = count;
-        if (count == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        count = B_002DD2F0 + 1;
-        B_002DD2F0 = count;
-        if (count == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        count = B_002DD2F4 + 1;
-        B_002DD2F4 = count;
-        if (count == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }

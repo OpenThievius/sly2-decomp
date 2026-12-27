@@ -17,4 +17,12 @@ struct GOALSTACK {
 #if defined(__mips__)
 typedef char check_GOALSTACK_size[(sizeof(struct GOALSTACK) == 0x28) ? 1 : -1];
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void GoalStack_Update(GOALSTACK *stack);
+}
+#endif
+
 #endif

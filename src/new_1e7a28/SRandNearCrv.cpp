@@ -20,18 +20,19 @@ static inline float GLimit(float g, float gMin, float gMax)
     return g;
 }
 
-/* a random arc length within `ds` of `s` on the curve: the middle is likelier, by the shape g_2c3650 picks */
+/* a random arc length within `ds` of `s` on the curve. g_2c3650 picks the spread: uniform (0), towards the middle (1),
+   towards the middle and both ends (2) or towards the ends (3) */
 float SRandNearCrv(CRV *pcrv, float s, float ds)
 {
-    LM lm;
+    LM range;
     if (pcrv->closed) {
-        lm.gMin = s - ds;
-        lm.gMax = s + ds;
+        range.gMin = s - ds;
+        range.gMax = s + ds;
     } else {
         float sMax = SMaxCrv(pcrv);
         float sMid = GLimit(s, ds, sMax - ds);
-        lm.gMin = sMid - ds >? 0.0f;
-        lm.gMax = sMid + ds <? sMax;
+        range.gMin = sMid - ds >? 0.0f;
+        range.gMax = sMid + ds <? sMax;
     }
     float g = GRandInRange(-1.0f, 1.0f);
     switch (g_2c3650) {
@@ -48,7 +49,7 @@ float SRandNearCrv(CRV *pcrv, float s, float ds)
         break;
     }
     g = g * 0.5f + 0.5f;
-    float sRand = (1.0f - g) * lm.gMin + g * lm.gMax;
+    float sRand = (1.0f - g) * range.gMin + g * range.gMax;
     if (pcrv->closed)
         sRand = SWrapCrv(sRand, pcrv);
     return sRand;

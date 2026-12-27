@@ -8,6 +8,9 @@
 
 struct VECTOR3 { f32 x, y, z; };
 
+/* the streams store a key time as a count of these */
+#define ACR_FRAME_SECONDS (1.0f / 60.0f)
+
 /* a Bezier key, 0x30 bytes: the position, its time, the incoming and outgoing tangent */
 struct KEYB {
     /* 0x00 */ VECTOR3 pos;
@@ -44,4 +47,14 @@ struct ACRAXIS {
     u8 unknown_0x18[8];
     /* 0x20 */ f32 adefault[3]; /* func_0012C768 */
 };
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+int IkeyFindAcrb(ACRB *pacrb, float time);
+int func_0012BB70(ACRBL *pacrb, float time);
+int func_0012C708(ACRAXIS *self, float value);
+}
+#endif
+
 #endif

@@ -27,7 +27,7 @@ extern QW g_2be8f0;
 
 void SetHbskHbsks(HBSK *phbsk, int hbsks)
 {
-    ROWS3 matrix;
+    ROWS3 mat;
     int hbsksOld = phbsk->hbsks;
     if (hbsksOld != hbsks) {
         if (hbsksOld == 2) {
@@ -50,21 +50,21 @@ void SetHbskHbsks(HBSK *phbsk, int hbsks)
             if (phbsk->fLocked != 0) {
                 SetSoCnstrForce(phbsk, 1);
                 SetSoCnstrTorque(phbsk, 1);
-                JT *ptarget = (JT *)phbsk->pjt;
-                XF *pnode = ptarget->pxfHbsk;
-                if (pnode == 0)
-                    pnode = ptarget->pxfRoot;
-                phbsk->SetParent(ptarget, pnode, 3);
-                TiltMatUpright__FP7MATRIX3N20(PmatLoWorld(phbsk), 0, &matrix);
-                matrix = ConvertXfMat(0, phbsk->pxfAngular->pxfParent, &matrix);
-                QW euler = DecomposeRotateMatrixEuler(&matrix);
+                JT *pjt = phbsk->pjt;
+                XF *pxf = pjt->pxfHbsk;
+                if (pxf == 0)
+                    pxf = pjt->pxfRoot;
+                phbsk->SetParent(pjt, pxf, 3);
+                TiltMatUpright__FP7MATRIX3N20(PmatLoWorld(phbsk), 0, &mat);
+                mat = ConvertXfMat(0, phbsk->pxfAngular->pxfParent, &mat);
+                QW euler = DecomposeRotateMatrixEuler(&mat);
                 SetXfKind(phbsk, phbsk->pxfAngular, 7);
-                VECTOR *pvec = (VECTOR *)&phbsk->pxfAngular->posGoal;
-                pvec->x = 0.0f;
-                pvec->z = LaneZInGeneralRegister(euler);
-                pvec->y = 0.0f;
+                VECTOR *peuler = (VECTOR *)&phbsk->pxfAngular->posGoal;
+                peuler->x = 0.0f;
+                peuler->z = LaneZInGeneralRegister(euler);
+                peuler->y = 0.0f;
                 phbsk->pxfAngular->sub = hbsks;
-                QW position = ConvertXfPos(0, phbsk->pxfLinear->pxfParent, VectorAdd(pnode->matWorld.row[3], g_2be8f0));
+                QW position = ConvertXfPos(0, phbsk->pxfLinear->pxfParent, VectorAdd(pxf->matWorld.row[3], g_2be8f0));
                 SetXfKind(phbsk, phbsk->pxfLinear, 7);
                 phbsk->pxfLinear->posGoal = position;
                 phbsk->pxfLinear->sub = hbsks;

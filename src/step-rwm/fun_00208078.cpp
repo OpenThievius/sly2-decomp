@@ -1,6 +1,6 @@
 extern "C" void func_00207EB8(int, int, int, int, int);
 
-void func_00208078(int a0, int a1, int a2, int a3)
+void func_00208078(int guard, int grfAref, int oid, int grf)
 {
-    func_00207EB8(a0, a1, a2, a3, a0 + 0x8D0);
+    func_00207EB8(guard, grfAref, oid, grf, guard + 0x8D0);
 }

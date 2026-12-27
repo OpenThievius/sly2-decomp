@@ -9,73 +9,63 @@
 #include "include_asm.h"
 #include "clq.h"
 #include "sw.h"
+#include "stepguard.h"
 #ifndef __mips__
 #include "sw.h"
 extern SW B_003DD490;
 #endif
 
-/* the parameters a DIFFICULTY points at: OnDifficultyBreak reads its ranges, ChangeSuck passes its first 8 bytes (an LM) to GLimitLm */
+/* The difficulty adapts to "suck", how badly the player is doing, from 0 to 1. A DIFFICULTY's parameters: */
 struct DIFFPARAMS {
-    LM lm;
-    float gSuckKill;
-    float gSuckTick;
-    s32 cBreakMin;
+    LM lm;                  /* the limits of suck */
+    float gSuckKill;        /* added to suck by events 16 and 29 */
+    float gSuckTaskComplete; /* added to suck when a task of the current job is first completed */
+    s32 cBreakMin;          /* OnDifficultyBreak: the prizes of a break when the break counter has run out */
     s32 cBreakMax;
-    s32 cBreakMinLow;
+    s32 cBreakMinLow;       /* the same, while it has not */
     s32 cBreakMaxLow;
     u8 unknown_0x20[8];
-    struct { s32 nMin[2]; s32 nMax[2]; } arange[2];
+    /* the ranges the break counter [0] and the prize counter [1] restart in: [low, high] at suck 0 and at suck 1 */
+    struct { s32 nAtSuck0[2]; s32 nAtSuck1[2]; } arange[2];
 };
 
-/* the difficulty state (0x18 bytes: OnDifficultyGameLoad clears it): the break and prize counters OnDifficultyBreak runs down, the
-   three save-value paths of the "suck" mean (GetSuck; func_00154A80 clears them) and the parameters */
+/* the difficulty state: the counters OnDifficultyBreak runs down, the save-value paths of the last three jobs' suck (GetSuck takes
+   their mean between jobs) and the parameters */
 struct DIFFICULTY {
     s32 nBreak;
     s32 nPrize;
-    void *path0;
-    void *path1;
-    void *path2;
+    struct SAVEPATH *pathSuckOld;
+    struct SAVEPATH *pathSuckMiddle;
+    struct SAVEPATH *pathSuckNew;
     DIFFPARAMS *pparams;
 };
 
 void OnDifficultyGameLoad(DIFFICULTY *difficulty)
 {
-    memset(difficulty, 0, 0x18);
+    memset(difficulty, 0, sizeof(DIFFICULTY));
 }
 
-// 0x154A80 ClearDifficultySuckPaths
 void func_00154A80(DIFFICULTY *difficulty)
 {
-    difficulty->path0 = 0;
-    difficulty->path1 = 0;
-    difficulty->path2 = 0;
+    difficulty->pathSuckOld = 0;
+    difficulty->pathSuckMiddle = 0;
+    difficulty->pathSuckNew = 0;
 }
 
 #include "cref.h"
 #include "memcard.h"
+#include "savevars.h"
+#include "util_api.h"
 
-/* the object whose word at 0xA8 points at the "suck" value: B_003E0F9C, and SW::pjobCurrent in ChangeSuck; OnDifficultyEvent's sender
-   (a sucker job) reads its state, substate and current-job words */
-struct SUCKER {
-    u8 unknown_0x0[0x54];
-    s32 state;
-    u8 unknown_0x58[0x10];
-    s32 substate;
-    u8 unknown_0x6C[0x10];
-    void *pcurrent;
-    u8 unknown_0x80[0x28];
-    float *psuck;
-};
+#include "job.h"
 
 #ifdef __mips__
-extern SUCKER *B_003E0F9C;
+extern JOB *B_003E0F9C; // B_003DD490.pjobCurrent
 #else
-#define B_003E0F9C (*(SUCKER * *)&B_003DD490.pjobCurrent)
+#define B_003E0F9C (*(JOB * *)&B_003DD490.pjobCurrent)
 #endif
 
-struct SAVEPATH;
 extern "C" {
-SAVEPATH *PsavepathNew(const char *first, ...);
 CRef RefGetSaveValue(SAVEVARS *, SAVEPATH *, SAVEDATA *);
 extern const char D_002A5060[];
 extern const char D_002A5070[];
@@ -100,31 +90,41 @@ static inline void StoreSaveValue(SAVEPATH *path, const CRef &value)
     RefSetGameSaveValue(path, value, &B_003D4A60);
 }
 
-extern "C" void OnDifficultyEvent(DIFFICULTY *difficulty, int event, SUCKER *sender)
+/* the events OnDifficultyEvent handles (bevy_camera_follow_activity passes on every event it gets) */
+#define DIFFICULTY_EVENT_LOAD 3
+#define DIFFICULTY_EVENT_JOB_STOPPED 0x22        /* the sender is the job (StopJob) */
+#define DIFFICULTY_EVENT_TASK_STATE_CHANGED 0x25 /* the sender is the task (ApplyTaskState) */
+
+#define TASK_STATE_COMPLETE 2
+
+// JOB::saveVar points at the job's suck value in the save data.
+extern "C" void OnDifficultyEvent(DIFFICULTY *difficulty, int event, void *sender)
 {
     switch (event) {
-    case 3:
+    case DIFFICULTY_EVENT_LOAD:
         difficulty->pparams = (DIFFPARAMS *)D_002BDC00;
-        difficulty->path0 = PsavepathNew(D_002A5060, D_002A5070, 0);
-        difficulty->path1 = PsavepathNew(D_002A5060, D_002A5080, 0);
-        difficulty->path2 = PsavepathNew(D_002A5060, D_002A5090, 0);
+        difficulty->pathSuckOld = PsavepathNew(D_002A5060, D_002A5070, 0);
+        difficulty->pathSuckMiddle = PsavepathNew(D_002A5060, D_002A5080, 0);
+        difficulty->pathSuckNew = PsavepathNew(D_002A5060, D_002A5090, 0);
         break;
-    case 34: {
+    case DIFFICULTY_EVENT_JOB_STOPPED: {
         {
-            CRef first = GetGameSaveValueAt((SAVEPATH *)difficulty->path1, &B_003D4A60);
-            StoreSaveValue((SAVEPATH *)difficulty->path0, first);
+            CRef middle = GetGameSaveValueAt(difficulty->pathSuckMiddle, &B_003D4A60);
+            StoreSaveValue(difficulty->pathSuckOld, middle);
         }
         {
-            CRef second = GetGameSaveValueAt((SAVEPATH *)difficulty->path2, &B_003D4A60);
-            StoreSaveValue((SAVEPATH *)difficulty->path1, second);
+            CRef newest = GetGameSaveValueAt(difficulty->pathSuckNew, &B_003D4A60);
+            StoreSaveValue(difficulty->pathSuckMiddle, newest);
         }
-        B_003D4A60.SetFloat((SAVEPATH *)difficulty->path2, *sender->psuck);
+        B_003D4A60.SetFloat(difficulty->pathSuckNew, *(float *)((JOB *)sender)->saveVar);
         break;
     }
-    case 37:
-        if (B_003E0F9C == sender->pcurrent && sender->state == 2 && sender->substate == 1)
-            AddSuck(difficulty, difficulty->pparams->gSuckTick);
+    case DIFFICULTY_EVENT_TASK_STATE_CHANGED: {
+        TASK *task = (TASK *)sender;
+        if (B_003E0F9C == task->job && task->state == TASK_STATE_COMPLETE && task->cComplete == 1)
+            AddSuck(difficulty, difficulty->pparams->gSuckTaskComplete);
         break;
+    }
     case 16:
     case 29:
         AddSuck(difficulty, difficulty->pparams->gSuckKill);
@@ -134,24 +134,23 @@ extern "C" void OnDifficultyEvent(DIFFICULTY *difficulty, int event, SUCKER *sen
 
 extern "C" CRef RefGetGameSaveValue(void *, SAVEDATA *);
 
-static inline float Load(void *path)
+static inline float SuckFromSave(SAVEPATH *path)
 {
     CRef ref = RefGetGameSaveValue(path, &B_003D4A60);
     return ref.m_tag.m_g;
 }
 
-// The mean is two statements, `suck = first + second + third; suck *= 0.33333334f;`. With `suck` set before the 1/3 constant is loaded,
-// both are live at once, so `suck` takes $f20 and the ending is retail's `mtc1 $zero,$f20; mov.s $f0,$f20`.
+// The current job's suck; between jobs, the mean of the last three.
 extern "C" float GetSuck(DIFFICULTY *pdiff)
 {
     float suck;
     if (B_003E0F9C != 0) {
-        suck = *B_003E0F9C->psuck;
-    } else if (pdiff->path0 != 0 && pdiff->path1 != 0 && pdiff->path2 != 0) {
-        float first = Load(pdiff->path0);
-        float second = Load(pdiff->path1);
-        float third = Load(pdiff->path2);
-        suck = first + second + third;
+        suck = *(float *)B_003E0F9C->saveVar;
+    } else if (pdiff->pathSuckOld != 0 && pdiff->pathSuckMiddle != 0 && pdiff->pathSuckNew != 0) {
+        float oldest = SuckFromSave(pdiff->pathSuckOld);
+        float middle = SuckFromSave(pdiff->pathSuckMiddle);
+        float newest = SuckFromSave(pdiff->pathSuckNew);
+        suck = oldest + middle + newest;
         suck *= 0.33333334f;
     } else {
         suck = 0.0f;
@@ -176,7 +175,7 @@ extern SW B_003DD490;
 extern "C" void ChangeSuck__FfP10DIFFICULTY(float suck, DIFFICULTY *pdifficulty) {
     SW *pgame = &B_003DD490;
     if (pgame->pjobCurrent != 0) {
-        *((SUCKER *)pgame->pjobCurrent)->psuck = GLimitLm__FP2LMf(&pdifficulty->pparams->lm, suck);
+        *(float *)pgame->pjobCurrent->saveVar = GLimitLm__FP2LMf(&pdifficulty->pparams->lm, suck);
     }
 }
 
@@ -186,24 +185,24 @@ extern "C" char B_003DD490_154E10;
 
 extern "C" float GetSuck_154E10(void *);
 
-extern "C" int NRandInRange(int, int);
-
 extern "C" int FIsBasicDerivedFrom(void *, int);
 
 extern "C" void CpdprizeAttractSwDprizes(void *, int, QW, void *, int);
 
-static inline int NSuckLerp(DIFFICULTY *pdiff, int irange, int i)
+// One end of a counter's restart range, interpolated by suck.
+static inline int NSuckLerp(DIFFICULTY *pdiff, int irange, int iend)
 {
-    float g = GetSuck_154E10(&B_002DE578);
-    int nMin = pdiff->pparams->arange[irange].nMin[i];
-    int nMax = pdiff->pparams->arange[irange].nMax[i];
-    if (nMin == nMax)
-        return nMax;
-    if (nMin < nMax)
-        return nMin + (int)(g * (((float)nMax + 0.999f) - (float)nMin));
-    return nMax + (int)((1.0f - g) * (((float)nMin + 0.999f) - (float)nMax));
+    float suck = GetSuck_154E10(&B_002DE578);
+    int nAtSuck0 = pdiff->pparams->arange[irange].nAtSuck0[iend];
+    int nAtSuck1 = pdiff->pparams->arange[irange].nAtSuck1[iend];
+    if (nAtSuck0 == nAtSuck1)
+        return nAtSuck1;
+    if (nAtSuck0 < nAtSuck1)
+        return nAtSuck0 + (int)(suck * (((float)nAtSuck1 + 0.999f) - (float)nAtSuck0));
+    return nAtSuck1 + (int)((1.0f - suck) * (((float)nAtSuck0 + 0.999f) - (float)nAtSuck1));
 }
 
+// Counts a break, restarting the counters that ran out, and spawns its prizes at pos; a negative cprize means the usual number.
 extern "C" void OnDifficultyBreak(DIFFICULTY *pdiff, QW pos, int cprize, int dPrize, void *pso)
 {
     if (pdiff->nBreak <= 0) {
@@ -216,7 +215,7 @@ extern "C" void OnDifficultyBreak(DIFFICULTY *pdiff, QW pos, int cprize, int dPr
         int nHigh = NSuckLerp(pdiff, 1, 1);
         pdiff->nPrize = NRandInRange(nLow, nHigh);
     }
-    int dBreak = FIsBasicDerivedFrom(pso, 0x38) ? -2 : -1;
+    int dBreak = FIsBasicDerivedFrom(pso, CID_STEPGUARD) ? -2 : -1;
     pdiff->nBreak += dBreak;
     pdiff->nPrize += dPrize;
     if (cprize < 0) {
@@ -233,8 +232,8 @@ extern "C" void OnDifficultyBreak(DIFFICULTY *pdiff, QW pos, int cprize, int dPr
 
 struct CurveData {
     u8 unknown_0x0[0x20];
-    f32 startValue;
-    f32 endValue;
+    f32 atSuck0;
+    f32 atSuck1;
 };
 
 struct Crvl {
@@ -245,13 +244,18 @@ struct Crvl {
 extern "C" f32 GetSuck_155228();
 
 extern "C" s32 SFromCrvlU__FP4CRVLf(Crvl *crvl, s32 length) {
-    f32 blend = GetSuck_155228();
+    f32 suck = GetSuck_155228();
     CurveData *curve = crvl->curve;
-    return (s32) ((((1.0f - blend) * curve->startValue) + (blend * curve->endValue)) * (f32) length);
+    return (s32) ((((1.0f - suck) * curve->atSuck0) + (suck * curve->atSuck1)) * (f32) length);
 }
 
+#define DEFAULT_INIT_PRIORITY 0xFFFF // the priority g++ gives static constructors without one
+#define NODE_HEAP_ALIGNMENT 0x10
+
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+struct SLOTHEAP;
+
+struct SLOTHEAP *CreateSlotheapSwAlign(struct SLOTHEAP *heap, s32 slotSize, s32 slotCount, s32 alignment);
 
 extern s32 B_002DD2E0;
 
@@ -265,37 +269,38 @@ extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
 
-extern s32 B_004520A8;
+extern struct SLOTHEAP B_004520A8;
 
-extern s32 B_004520D0;
+extern struct SLOTHEAP B_004520D0;
 
-extern s32 B_004520F8;
+extern struct SLOTHEAP B_004520F8;
 
-extern s32 B_00452120;
+extern struct SLOTHEAP B_00452120;
 
-extern s32 B_00452148;
+extern struct SLOTHEAP B_00452148;
 
-extern s32 B_00452170;
+extern struct SLOTHEAP B_00452170;
 
+// The static initializer: counts this module in as a user of each script node heap; the first user creates the heap.
 void difficulty__static_initialization_and_destruction_0(s32 initialize, s32 priority) {
-    if ((priority == 0xFFFF) && (initialize != 0)) {
+    if ((priority == DEFAULT_INIT_PRIORITY) && (initialize != 0)) {
         if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, NODE_HEAP_ALIGNMENT);
         }
     }
 }
@@ -305,6 +310,6 @@ extern "C" {
 s32 difficulty__static_initialization_and_destruction_0_1553D0(s32, s32); /* extern */
 
 void difficulty__static_initialization_and_destruction_0_thunk(void) {
-    difficulty__static_initialization_and_destruction_0_1553D0(1, 0xFFFF);
+    difficulty__static_initialization_and_destruction_0_1553D0(1, DEFAULT_INIT_PRIORITY);
 }
 }

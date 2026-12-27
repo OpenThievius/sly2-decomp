@@ -9,7 +9,7 @@ struct CONSTR;
 struct XMG;
 struct BLENDENT;
 
-/* a class 0x13 object: its state word (GoalJump_Activate reads the same word) */
+/* a class 0x13 object, a hang target */
 struct LOCLASS13VIEW {
     u8 unknown_0x0[0x124];
     /* 0x124 */ s32 state;
@@ -40,11 +40,10 @@ void UpdateJt(JT *, float);
 void UpdateJtStand(JT *);
 void RebuildJtXmg(JT *, ALO *, float, ALO *, ACTADJ *, XMG *);
 
-/* Sly's slot 16 (Update): the player's update, the pose of the state he is in, then the test that attaches him to a pipe (class 0xB)
-   or a hang target (class 0x13) his bounds touch */
+/* Sly's update: the player's update, the pose of the state he is in, then the test that attaches him to a pipe (class 0xB) or a hang
+   target (class 0x13) his bounds touch */
 extern "C" void bevy_player_p5_states_18bce0(SLY *self, float dt)
 {
-
     UpdateJt(self, dt);
     if ((int)(self->grfo >> 60) & 1) {
         if (self->pjoy)
@@ -54,14 +53,14 @@ extern "C" void bevy_player_p5_states_18bce0(SLY *self, float dt)
             SetStepRadTarget(self, self->pjoy->radStick);
             SetRunBlendU(self->PvPart1320(), 1.0f);
             UpdateRunBlendFootsteps(self->PvPart1320());
-            VectorHolder scale = VectorHolderFromMemory(D_002BF3D4); // retail: lw rX,off(rX); qmtc2.ni rX
+            VectorHolder scale = VectorHolderFromMemory(D_002BF3D4);
             self->velGoal = VectorScaleX(self->velGoal, scale.m_q);
             break;
         }
         case 5:
             if (self->field_0x18D0 == 5) {
                 SolvePlainBlendWeights(self, (BLENDENT *)self->blendA, self->field_0x14D0);
-                VectorHolder scale = VectorHolderFromMemory(D_002BF3D8); // retail: lw rX,off(rX); qmtc2.ni rX
+                VectorHolder scale = VectorHolderFromMemory(D_002BF3D8);
                 self->velGoal = VectorScaleX(self->velGoal, scale.m_q);
                 self->uTarget = 1.0f;
             }
@@ -114,8 +113,8 @@ extern "C" void bevy_player_p5_states_18bce0(SLY *self, float dt)
                 float au[2];
                 VECTOR normal;
                 float distance;
-                FindClosestPointsOnSegments(self->abounds[ibound - 1], self->abounds[ibound], apos[ibound - 1],
-                                                                      apos[ibound], au, &distance, &normal);
+                FindClosestPointsOnSegments(self->abounds[ibound - 1], self->abounds[ibound], apos[ibound - 1], apos[ibound], au,
+                                            &distance, &normal);
                 if (distance < self->rBounds) {
                     if (FIsBasicDerivedFrom(self->field_0x1854, 0x13)) {
                         LO *plo = self->field_0x1854;

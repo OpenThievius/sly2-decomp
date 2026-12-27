@@ -5,8 +5,8 @@ extern "C" void *PvAllocSlotheapImpl(SLOTHEAP *); /* before crefboxes.h, which d
 
 extern SLOTHEAP B_004521E8;
 
-// Makes the value a copy of a smoothing block, in a counted box, and drops what it held.
-extern "C" CRef *SetScriptValueTriple(CRef *self, SMP *block)
+// Makes the value a copy of a smoothing block (SMP), in a counted box, and drops what it held.
+extern "C" CRef *SetScriptValueTriple(CRef *self, SMP *smoothing)
 {
     self->Decref();
     self->m_tagk = TAGK_Smp;
@@ -14,6 +14,6 @@ extern "C" CRef *SetScriptValueTriple(CRef *self, SMP *block)
     box->cref = 0;
     self->m_tag.m_psmp = &box->smp;
     box->cref++;
-    *self->m_tag.m_psmp = *block;
+    *self->m_tag.m_psmp = *smoothing;
     return self;
 }

@@ -5,10 +5,11 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "vectorquad.h"
+#include "util_splice_bif_api.h"
+#include "murray.h"
 
 extern "C" {
 int FIsBasicDerivedFrom(void *, int);
-QW ClampVectorLength(QW, float);
 QW PosLoWorld(void *);
 MATRIX4 *PmatLoWorld(void *);
 void SetJtZapState(JTZAP *, int);
@@ -48,7 +49,7 @@ extern "C" void ZapKnockback(JTZAP *pzap)
         }
         break;
     case 0x40:
-        if (FIsBasicDerivedFrom(pzap->ptarget, 0x36)) {
+        if (FIsBasicDerivedFrom(pzap->ptarget, CID_MURRAY)) {
             SO *ptarget = pzap->ptarget;
             QW posJt = PosLoWorld(pzap->pjt);
             QW posTarget = PosLoWorld(ptarget);
@@ -73,8 +74,8 @@ extern "C" void ZapKnockback(JTZAP *pzap)
             }
             dir.v.z = 0.0f;
             dir.q = NormalizeOr(dir.q, g_2a2da0);
-            VectorHolder scaleOut = VectorHolderFromMemory(D_002BFB00); // retail: lw rX,off(rX); qmtc2.ni rX
-            VectorHolder scaleUp = VectorHolderFromMemory(D_002BFB04); // retail: lw rX,off(rX); qmtc2.ni rX
+            VectorHolder scaleOut = VectorHolderFromMemory(D_002BFB00);
+            VectorHolder scaleUp = VectorHolderFromMemory(D_002BFB04);
             knock.q = BlendX(scaleOut.m_q, dir.q, scaleUp.m_q, g_2a2dc0);
         }
         break;

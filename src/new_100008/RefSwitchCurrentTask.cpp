@@ -2,14 +2,13 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-struct TASK;
-extern "C" void SwitchCurrentTask(TASK *);
+#include "job.h"
 
 extern "C" CRef RefSwitchCurrentTask(TASK *object, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     SwitchCurrentTask(object);
-    return refResult;
+    return ref;
 }

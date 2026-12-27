@@ -18,6 +18,25 @@
 struct BLOTSTREAM;
 struct MOVIECHAR;
 
+/* BLOT::blots */
+enum BlotState {
+    BLOT_STATE_RELEASED,
+    BLOT_STATE_HIDDEN,
+    BLOT_STATE_VISIBLE,
+    BLOT_STATE_APPEARING,
+    BLOT_STATE_DISAPPEARING
+};
+
+/* BLOT::field_0x64, the state asked for */
+enum WantedBlotState {
+    WANTED_BLOT_HIDDEN = 1,
+    WANTED_BLOT_VISIBLE = 2
+};
+
+/* BLOT::field_0xA8: the modal list holds the blots in the listed state */
+#define BLOT_MODAL_LISTED 0
+#define BLOT_MODAL_NONE (-1)
+
 struct BLOT : LO {
     virtual void Select(s32 selector);  /* 49: called with -1 by SetBlotLabelList, SetBlotLabelListFromRef, PostBlotLoad, JobBlot_Update; PauseMenu_SetState
                                            passes a page's selector words (pausemenu.h) */
@@ -81,13 +100,13 @@ struct TASKSLOT {
     TASK *ptask;
 };
 struct JOBBLOT : BLOT {
-    /* 0x110 */ s32 ctaskB;             /* JobBlot_AddOptionalJob, JobBlot_PostLoad, JobBlot_Update */
-    /* 0x114 */ TASKSLOT ataskB[16];
-    /* 0x194 */ s32 ctaskA;             /* JobBlot_AddRequiredJob, JobBlot_PostLoad, JobBlot_Update */
-    /* 0x198 */ TASKSLOT ataskA[16];
+    /* 0x110 */ s32 ctaskOptional;      /* JobBlot_AddOptionalJob, JobBlot_PostLoad, JobBlot_Update */
+    /* 0x114 */ TASKSLOT ataskOptional[16];
+    /* 0x194 */ s32 ctaskRequired;      /* JobBlot_AddRequiredJob, JobBlot_PostLoad, JobBlot_Update */
+    /* 0x198 */ TASKSLOT ataskRequired[16];
 };
 SLY2_SIZE_CHECK(JOBBLOT, 0x218); /* func_00112C90 allocates 0x220, the size rounded up to 16 */
-SLY2_OFFSET_CHECK(JOBBLOT, ctaskA, 0x194);
+SLY2_OFFSET_CHECK(JOBBLOT, ctaskRequired, 0x194);
 
 /* the restart prompt's blot */
 struct RESTARTBLOT : BLOT {
@@ -108,4 +127,13 @@ struct BLOTVIEW {
     u8 unknown_0xF4[0x8];
     SL sl;
 };
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void PlayBlotLabel(BLOT *blot, int label);
+void func_00212A30(BLOT *);
+}
+#endif
+
 #endif

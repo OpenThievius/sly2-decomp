@@ -9,7 +9,7 @@ void StartMurrayLift(MURRAY *pmurray, LO *plo) {
     if (pmurray->field_0x13EC != 0) {
         pmurray->ploCarried = plo;
         pmurray->field_0x144C = 0;
-        SetMurrayState(pmurray, 4);
+        SetMurrayState(pmurray, MURRAYS_Lift);
         func_002046F0(pmurray, ((CARRY *)pmurray->ploCarried)->pso);
     }
 }

@@ -6,51 +6,53 @@
 #include "cref.h"
 #include "types.h"
 
+/* before crefboxes.h, so that its declaration of the same function takes this C linkage */
 struct SLOTHEAP;
-
 extern "C" void *PvAllocSlotheapImpl(SLOTHEAP *);
+
+#include "crefboxes.h"
 
 extern "C" SLOTHEAP B_00452188, B_004521A0, B_004521B8, B_004521D0, B_004521E8;
 
-// Sets the tag and gives a boxed kind a fresh block from its slot heap with a count of one after the value (a vector 16 bytes, a
-// matrix 64, a CLQ 16, an LM 8, an SMP 12); the other kinds get an empty payload.
+// Sets the tag and gives a boxed kind a fresh box (crefboxes.h) from its slot heap, with a count of one; the other kinds get an empty
+// payload.
 void CRef::SetTag(TAGK tagk)
 {
     m_tagk = tagk;
     switch (tagk) {
     case TAGK_Vector: {
-        int *block = (int *)PvAllocSlotheapImpl(&B_00452188);
-        block[4] = 0;
-        m_tag.m_pvector = (VECTOR *)block;
-        block[4] += 1;
+        VECTORBOX *pbox = (VECTORBOX *)PvAllocSlotheapImpl(&B_00452188);
+        pbox->cref = 0;
+        m_tag.m_pvector = &pbox->vector;
+        pbox->cref += 1;
         break;
     }
     case TAGK_Matrix: {
-        int *block = (int *)PvAllocSlotheapImpl(&B_004521A0);
-        block[16] = 0;
-        m_tag.m_pmatrix = (MATRIX4 *)block;
-        block[16] += 1;
+        MATRIXBOX *pbox = (MATRIXBOX *)PvAllocSlotheapImpl(&B_004521A0);
+        pbox->cref = 0;
+        m_tag.m_pmatrix = &pbox->matrix;
+        pbox->cref += 1;
         break;
     }
     case TAGK_Clq: {
-        int *block = (int *)PvAllocSlotheapImpl(&B_004521B8);
-        block[4] = 0;
-        m_tag.m_pclq = (CLQ *)block;
-        block[4] += 1;
+        CLQBOX *pbox = (CLQBOX *)PvAllocSlotheapImpl(&B_004521B8);
+        pbox->cref = 0;
+        m_tag.m_pclq = &pbox->clq;
+        pbox->cref += 1;
         break;
     }
     case TAGK_Lm: {
-        int *block = (int *)PvAllocSlotheapImpl(&B_004521D0);
-        block[2] = 0;
-        m_tag.m_plm = (LM *)block;
-        block[2] += 1;
+        LMBOX *pbox = (LMBOX *)PvAllocSlotheapImpl(&B_004521D0);
+        pbox->cref = 0;
+        m_tag.m_plm = &pbox->lm;
+        pbox->cref += 1;
         break;
     }
     case TAGK_Smp: {
-        int *block = (int *)PvAllocSlotheapImpl(&B_004521E8);
-        block[3] = 0;
-        m_tag.m_psmp = (SMP *)block;
-        block[3] += 1;
+        SMPBOX *pbox = (SMPBOX *)PvAllocSlotheapImpl(&B_004521E8);
+        pbox->cref = 0;
+        m_tag.m_psmp = &pbox->smp;
+        pbox->cref += 1;
         break;
     }
     case TAGK_Pair: case TAGK_Proc: case TAGK_Basic: case TAGK_Method: case 0x23:
@@ -128,19 +130,19 @@ void StaticInitializeRefSlotheaps(s32 fInit, s32 nEvent) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
         if (++B_002DD300 == 1) {
-            CreateSlotheapSwAlign(&B_00452188, 0x20, 0x100, 0x10);
+            CreateSlotheapSwAlign(&B_00452188, sizeof(VECTORBOX), 0x100, 0x10);
         }
         if (++B_002DD304 == 1) {
-            CreateSlotheapSwAlign(&B_004521A0, 0x50, 0x100, 0x10);
+            CreateSlotheapSwAlign(&B_004521A0, sizeof(MATRIXBOX), 0x100, 0x10);
         }
         if (++B_002DD308 == 1) {
-            CreateSlotheapSwAlign(&B_004521B8, 0x20, 0x40, 0x10);
+            CreateSlotheapSwAlign(&B_004521B8, sizeof(CLQBOX), 0x40, 0x10);
         }
         if (++B_002DD30C == 1) {
-            CreateSlotheapSwAlign(&B_004521D0, 0xC, 0x40, 0x10);
+            CreateSlotheapSwAlign(&B_004521D0, sizeof(LMBOX), 0x40, 0x10);
         }
         if (++B_002DD310 == 1) {
-            CreateSlotheapSwAlign(&B_004521E8, 0x10, 0x20, 0x10);
+            CreateSlotheapSwAlign(&B_004521E8, sizeof(SMPBOX), 0x20, 0x10);
         }
     }
 }

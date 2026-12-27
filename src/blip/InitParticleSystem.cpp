@@ -16,7 +16,7 @@ void InitParticleSystem(BLIPG *blipg)
     blipg->LO::radius = 1.0e10f;
     func_001A6CA8(blipg, 1);
     u32 flags = blipg->grfSw;
-    if (((flags ^ LO_FLAGS_IN_PLACE) & LO_FLAGS_IN_PLACE) != 0) {
+    if (!(flags & LO_FLAGS_IN_PLACE)) {
         GRFENTRY *entry = blipg->pgrfentry;
         entry->grf = (entry->grf & LO_FLAGS_IN_PLACE) | LO_FLAGS_BLIPG;
     } else {

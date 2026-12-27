@@ -1,11 +1,12 @@
-#include "types.h"
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "sw.h"
 extern "C" {
-extern "C" void ResetSlotheap(void *);
+void ResetSlotheap(SLOTHEAP *);
 extern void *B_002DD290;
 extern s32 B_002DD294;
 extern void *B_002DD298;
 extern void *B_002DD29C;
-extern char B_004520D0;
+extern SLOTHEAP B_004520D0;
 
 void ResetVarbHeap(void)
 {

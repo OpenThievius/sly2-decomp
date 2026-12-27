@@ -1,9 +1,10 @@
 #include "sly2.h"
 #include "rsmg.h"
+/* Sets the trigger or untrigger goal of the record of a root object's state machine, adding a record when there is none; returns 0 when
+   there is no room for one. */
 extern "C" int FAddRsmg__FP4RSMGiPii3OIDN24(void *unused, RSMG *arsmg, int crsmgMax, int *pcrsmg, int fOnTrigger, int oidRoot, int oidSM, int oidGoal)
 {
-    int irsmg;
-    for (irsmg = 0; irsmg < *pcrsmg; irsmg++) {
+    for (int irsmg = 0; irsmg < *pcrsmg; irsmg++) {
         RSMG *prsmg = &arsmg[irsmg];
         if (prsmg->oidRoot == oidRoot && (prsmg->oidSM == -1 || prsmg->oidSM == oidSM)) {
             if (fOnTrigger != 0)
@@ -17,7 +18,7 @@ extern "C" int FAddRsmg__FP4RSMGiPii3OIDN24(void *unused, RSMG *arsmg, int crsmg
     if (irsmgNew + 1 >= crsmgMax)
         return 0;
     *pcrsmg = irsmgNew + 1;
-    RSMG *prsmgNew = (RSMG *)(irsmgNew * 16 + (sptr)arsmg);
+    RSMG *prsmgNew = (RSMG *)(irsmgNew * sizeof(RSMG) + (sptr)arsmg);
     prsmgNew->oidRoot = oidRoot;
     prsmgNew->oidSM = oidSM;
     if (fOnTrigger != 0) {

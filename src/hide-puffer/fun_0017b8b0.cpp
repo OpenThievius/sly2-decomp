@@ -6,31 +6,31 @@
 extern "C" void Goal_Pop(GOAL **);
 extern "C" GOAL *func_00205438(STEPGUARD *, int);
 extern "C" void func_00208540(STEPGUARD *, int);
-void func_0017B8B0(GOALB2 *pgoal, int newState)
+void func_0017B8B0(GOALB2 *pgoal, int state)
 {
-    if (newState == pgoal->state)
+    if (state == pgoal->state)
         return;
     Goal_Pop(&pgoal->pgoalChild);
-    pgoal->state = newState;
+    pgoal->state = state;
     pgoal->tState = g_2dded0.t;
-    switch (newState) {
+    switch (state) {
     case 0: {
-        GOAL *pwatch = func_00205438((STEPGUARD *)pgoal->pstep, 0x9e);
-        pwatch->Activate();
+        GOAL *panim = func_00205438((STEPGUARD *)pgoal->pstep, GOALCID_Anim9E);
+        panim->Activate();
         func_00208540((STEPGUARD *)pgoal->pstep, 0);
         break;
     }
     case 1: {
-        GOALNOTICE *pturn = (GOALNOTICE *)func_00205438((STEPGUARD *)pgoal->pstep, 0xa5);
+        GOALNOTICE *pturn = (GOALNOTICE *)func_00205438((STEPGUARD *)pgoal->pstep, GOALCID_Notice);
         pturn->ptarget = pgoal->ppick;
         pturn->field_0x40 = 1;
         pturn->Activate();
         break;
     }
     case 2: {
-        GOALANIM *pwatch = (GOALANIM *)func_00205438((STEPGUARD *)pgoal->pstep, 0x9e);
-        pwatch->sgs = 1;
-        pwatch->Activate();
+        GOALANIM *panim = (GOALANIM *)func_00205438((STEPGUARD *)pgoal->pstep, GOALCID_Anim9E);
+        panim->sgs = 1;
+        panim->Activate();
         break;
     }
     }

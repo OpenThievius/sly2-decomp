@@ -13,7 +13,7 @@ void func_001C4848(SW *psw, EMITTER *pemitter) {
         EMITB *pemitb = PemitbEnsureEmitter(pemitter, 1);
         if (pemitb->pinfo == 0) {
             ALLOCREQ request;
-            request.cb = 0x14;
+            request.cb = sizeof(EMITBINFO);
             request.cbAlign = 0x10;
             pemitb->pinfo = (EMITBINFO *)AllocateZeroedFrontMemory(&request);
         }

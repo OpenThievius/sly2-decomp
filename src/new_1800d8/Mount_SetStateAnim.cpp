@@ -1,9 +1,9 @@
 #include "mount.h"
-void Mount_SetStateAnim(MOUNT *pmount, unsigned index, int first, int second)
+void Mount_SetStateAnim(MOUNT *pmount, unsigned state, int oid, int flags)
 {
-    if (index < 5)
+    if (state < sizeof(pmount->aentry) / sizeof(pmount->aentry[0]))
     {
-        pmount->aentry[index].oid = first;
-        pmount->aentry[index].flags = second;
+        pmount->aentry[state].oid = oid;
+        pmount->aentry[state].flags = flags;
     }
 }

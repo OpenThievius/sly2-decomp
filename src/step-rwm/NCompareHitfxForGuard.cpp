@@ -9,19 +9,19 @@ struct Hitfx : HITFX {};
 
 int NCompareHitfxForGuard(void *guard, Hitfx *a, Hitfx *b)
 {
-    int d = a->pdef->fSense - b->pdef->fSense;
-    if (d != 0) return d;
-    d = b->level - a->level;
-    if (d != 0) return d;
-    float ta = a->tStart;
-    float tb = b->tStart;
-    if (tb < ta) return -1;
-    if (ta < tb) return 1;
+    int difference = a->pdef->fSense - b->pdef->fSense;
+    if (difference != 0) return difference;
+    difference = b->level - a->level;
+    if (difference != 0) return difference;
+    float tStartA = a->tStart;
+    float tStartB = b->tStart;
+    if (tStartB < tStartA) return -1;
+    if (tStartA < tStartB) return 1;
     QW guardPosA = PosLoWorld(guard);
-    float da = LaneX(SquaredLength(VectorSub(guardPosA, a->pos)));
+    float sqDistanceA = LaneX(SquaredLength(VectorSub(guardPosA, a->pos)));
     QW guardPosB = PosLoWorld(guard);
-    float db = LaneX(SquaredLength(VectorSub(guardPosB, b->pos)));
-    if (da < db) return -1;
-    if (db > da) return 1;
-    return (int)(((unsigned)a - (unsigned)b) * 0xAAAAAAABu) >> 5;
+    float sqDistanceB = LaneX(SquaredLength(VectorSub(guardPosB, b->pos)));
+    if (sqDistanceA < sqDistanceB) return -1;
+    if (sqDistanceB > sqDistanceA) return 1;
+    return a - b;
 }

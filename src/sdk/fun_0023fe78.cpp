@@ -28,7 +28,6 @@ void *memset(void *, int, unsigned);
 
 ParseResult *func_0023FE78(unsigned limit, ParseResult *output)
 {
-    unsigned deadline;
     int skipped;
     ParseState state;
     ParseWorkspace workspace;
@@ -52,7 +51,7 @@ ParseResult *func_0023FE78(unsigned limit, ParseResult *output)
     if (*state.cursor == 0x7A)
         cursor = func_0023F240(cursor, &skipped) + skipped;
     end = (uptr)((char *)chunk + chunk->length + 4);
-    deadline = chunk->pcBegin;
+    unsigned deadline = chunk->pcBegin;
     if (cursor < end) {
         if (limit >= deadline) {
             do {

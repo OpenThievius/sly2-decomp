@@ -17,29 +17,29 @@ void UpdateDprize(DPRIZE *pdprize, float dt)
     UpdateSo(pdprize, dt);
     func_001C6308(pdprize);
     switch (pdprize->dprizes) {
-    case 0:
+    case DPRIZES_IDLE:
         if (LaneX(SquaredLength(*(QW *)&pdprize->velocity)) > 10000.0f)
             CheckDprizeBounce(pdprize);
-    case 5:
+    case DPRIZES_EXPIRING:
         CheckDprizeCollect(pdprize);
         return;
-    case 3:
+    case DPRIZES_LAUNCHED:
         if (pdprize->velocity.z < 0.0f)
-            pdprize->SetDprizes(4);
+            pdprize->SetDprizes(DPRIZES_FALLING);
         return;
-    case 4:
+    case DPRIZES_FALLING:
         if (pdprize->landing != 0 && pdprize->velocity.z < 25.0f) {
             pdprize->landing = 0;
-            pdprize->SetDprizes(0);
+            pdprize->SetDprizes(DPRIZES_IDLE);
         } else if (D_002C0D50 < g_2dded0.t - pdprize->tDprizes) {
-            pdprize->SetDprizes(2);
+            pdprize->SetDprizes(DPRIZES_HIDDEN);
         } else {
             CheckDprizeBounce(pdprize);
             CheckDprizeCollect(pdprize);
         }
         return;
-    case 1:
-    case 2:
+    case DPRIZES_COLLECTED:
+    case DPRIZES_HIDDEN:
     case 6:
     default:
         return;

@@ -3,16 +3,15 @@ extern "C" {
 s32 FindFontCharacter(MOVIEFONT *, s32);
 
 MOVIEGLYPH *PglyphFromFontCh(MOVIEFONT *font, s32 ch) {
-    MOVIEGLYPH *result;
-    s32 iglyph;
+    MOVIEGLYPH *pglyph;
 
-    iglyph = FindFontCharacter(font, ch & 0xFF);
+    s32 iglyph = FindFontCharacter(font, ch & 0xFF);
     if (iglyph != 0) {
-        result = font->aglyph + iglyph;
+        pglyph = font->aglyph + iglyph;
     } else {
-        result = 0;
+        pglyph = 0;
     }
-    return result;
+    return pglyph;
 }
 
 }

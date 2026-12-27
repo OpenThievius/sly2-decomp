@@ -4,6 +4,7 @@
 #include "crv.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "goals.h"
 extern "C" {
 float GRandInRange(float, float);
 void Goal_Pop(GOAL **);
@@ -28,8 +29,8 @@ extern "C" void func_00155AE0(GOALPOSTWATCH *pgoal, int state)
         func_0020AC28(GOAL_GUARD(pgoal), 0, 0, g_2a2dd0);
         break;
     case 3:
-        float base = g_2dded0.t;
-        GOAL_GUARD(pgoal)->tCooldown = base + GRandInRange(pgoal->pnotice->low, pgoal->pnotice->high);
+        float tNow = g_2dded0.t;
+        GOAL_GUARD(pgoal)->tCooldown = tNow + GRandInRange(pgoal->pnotice->low, pgoal->pnotice->high);
         pgoal->pnotice = 0;
         break;
     }
@@ -39,29 +40,29 @@ extern "C" void func_00155AE0(GOALPOSTWATCH *pgoal, int state)
     switch (state) {
     case 0: {
         pgoal->ploPost = func_00155A68(pgoal);
-        GOALANIM *pturn = (GOALANIM *)func_00205438(GOAL_GUARD(pgoal), 0x9D);
+        GOALANIM *pturn = (GOALANIM *)func_00205438(GOAL_GUARD(pgoal), GOALCID_Anim);
         pturn->sgs = 0xB;
-        QW first = PosLoWorld(pgoal->ploPost);
-        QW second = PosLoWorld(GOAL_GUARD(pgoal));
-        QW delta = VectorSub(first, second);
-        float angle = atan2f(LaneX(RotateWords3(delta)), LaneX(delta)) + 3.1415927f;
-        func_00209818(&GOAL_GUARD(pgoal)->heading, angle);
+        QW posPost = PosLoWorld(pgoal->ploPost);
+        QW posGuard = PosLoWorld(GOAL_GUARD(pgoal));
+        QW dpos = VectorSub(posPost, posGuard);
+        float rad = atan2f(LaneX(RotateWords3(dpos)), LaneX(dpos)) + 3.1415927f;
+        func_00209818(&GOAL_GUARD(pgoal)->heading, rad);
         pturn->Activate();
         pgoal->tLimit = 3.4028235e38f;
         break; }
     case 1: {
-        GOALANIM *pwatch = (GOALANIM *)func_00205438(GOAL_GUARD(pgoal), 0x9E);
+        GOALANIM *pwatch = (GOALANIM *)func_00205438(GOAL_GUARD(pgoal), GOALCID_Anim9E);
         pwatch->ptarget = pgoal->ploTarget;
         pwatch->Activate();
         break; }
     case 2: {
-        GOALFOLLOWCRVANIM *pfollow = (GOALFOLLOWCRVANIM *)func_00205438(GOAL_GUARD(pgoal), 0xA7);
+        GOALFOLLOWCRVANIM *pfollow = (GOALFOLLOWCRVANIM *)func_00205438(GOAL_GUARD(pgoal), GOALCID_FollowCrvAnim);
         CRV *pcrv = (CRV *)GOAL_GUARD(pgoal)->pcrv;
         pcrv->ccv = state;
-        QW *first = pcrv->apos;
-        *first = PosLoWorld(GOAL_GUARD(pgoal));
-        QW *second = pcrv->apos;
-        second[1] = PosLoWorld(pgoal->ploPost);
+        QW *pposFirst = pcrv->apos;
+        *pposFirst = PosLoWorld(GOAL_GUARD(pgoal));
+        QW *ppos = pcrv->apos;
+        ppos[1] = PosLoWorld(pgoal->ploPost);
         MeasureCrv(pcrv);
         GoalFollowCrv_SetCrv(pfollow, pcrv, 0);
         pfollow->kind = 8;
@@ -70,8 +71,8 @@ extern "C" void func_00155AE0(GOALPOSTWATCH *pgoal, int state)
         pfollow->Activate();
         break; }
     case 3: {
-        GOALREACT *preact = (GOALREACT *)func_00205438(GOAL_GUARD(pgoal), 0xA4);
-        preact->pxf = (XF *)pgoal->pnotice;
+        GOALREACT *preact = (GOALREACT *)func_00205438(GOAL_GUARD(pgoal), GOALCID_React);
+        preact->pxf = (XF *)pgoal->pnotice; // the notice goes in the field typed as the reaction's aim transform
         preact->ptarget = pgoal->ploTarget;
         preact->Activate();
         GOAL_GUARD(pgoal)->tCooldown = 3.4028235e38f;

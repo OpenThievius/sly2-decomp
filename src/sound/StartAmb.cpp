@@ -2,12 +2,10 @@
 #include "amb.h"
 #include "sndsystem.h"
 #include "sndplay.h"
-/* a sound record: kind 2 is a looping voice that reports back through OnAmbVoiceStarted */
-struct SFXREC { s32 kind; };
+/* a sound of kind 2 is a looping voice that reports back through OnAmbVoiceStarted */
 extern "C" {
-SFXREC *func_001FD028(SNDSYSTEM *, s32 sfxid);
-s16 func_001FD070(SNDSYSTEM *, SFXREC *);
-void DeactivateAmb(AMB *);
+s32 *func_001FD028(SNDSYSTEM *, s32 sfxid);
+s16 func_001FD070(SNDSYSTEM *, s32 *);
 void *memset(void *, int, unsigned);
 void func_00232320(SNDPLAY *, void (*)(int, AMB *), AMB *);
 void func_002322F0(SNDPLAY *);
@@ -24,40 +22,40 @@ extern void *g_2e1e40;
 
 void StartAmb(AMB *pamb)
 {
-    SFXREC *prec = func_001FD028(&B_003DD040, pamb->sfxid);
-    if (prec == 0 || B_003DD040.bank == 0) {
-        SetAmbGrf(pamb, 0x1FFF, 0);
+    s32 *pkind = func_001FD028(&B_003DD040, pamb->sfxid);
+    if (pkind == 0 || B_003DD040.bank == 0) {
+        SetAmbGrf(pamb, AMB_GRF_ALL, 0);
         return;
     }
-    if (pamb->grf & 2) {
+    if (pamb->grf & AMB_GRF_PAUSE) {
         DeactivateAmb(pamb);
         return;
     }
     SNDPLAY play;
-    memset(&play, 0, 0x30);
+    memset(&play, 0, sizeof(play));
     play.grf = 3;
     play.hBank = B_003DD040.bank;
-    play.isndrec = func_001FD070(&B_003DD040, prec);
-    if (pamb->grf & 0x10) {
+    play.isndrec = func_001FD070(&B_003DD040, pkind);
+    if (pamb->grf & AMB_GRF_VOLUME) {
         play.grf |= 4;
-        play.vol = (int)(pamb->volAudible * 1024.0f);
+        play.vol = (int)(pamb->volAudible * AMB_VOLUME_STEPS);
     }
-    if (pamb->grf & 0x20) {
+    if (pamb->grf & AMB_GRF_PAN) {
         play.grf |= 8;
         play.pan = pamb->pan;
     }
-    if (pamb->grf & 0x40) {
+    if (pamb->grf & AMB_GRF_PITCH) {
         play.grf |= 0x10;
         play.pitch = (short)(int)(pamb->pitch * 1524.0f);
     }
-    if (prec->kind == 2) {
+    if (*pkind == 2) {
         pamb->fPending = 1;
         pamb->AddRef();
         func_00232320(&play, OnAmbVoiceStarted, pamb);
-        SetAmbGrf(pamb, 0x7F, 0);
+        SetAmbGrf(pamb, AMB_GRF_REQUESTS, 0);
     } else {
         func_002322F0(&play);
-        SetAmbGrf(pamb, 0x1FFF, 0);
+        SetAmbGrf(pamb, AMB_GRF_ALL, 0);
         void *speaker = 0;
         switch (pamb->sfxid) {
         case 0x6F: speaker = g_2e1e40; break;

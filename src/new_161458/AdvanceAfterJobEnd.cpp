@@ -15,17 +15,16 @@ void AdvanceAfterJobEnd(JOB *job)
         RunNextBootQueueEntry(&B_002E1E88);
         return;
     }
-    if (job->field_0xC0) {
-        RequestTaskState(job->field_0xC0, 4, job);
+    if (job->ptaskFollow) {
+        RequestTaskState(job->ptaskFollow, 4, job);
         return;
     }
-    LO *warp = job->field_0xCC;
+    LO *warp = job->ploWarpEnd;
     if (warp) {
-        unsigned flags = warp->grfSw;
-        if (!(flags & 1))
+        if (!(warp->grfSw & 1))
             warp->pgrfentry->grf |= 0x100;
         else
-            warp->grfSw = flags | 0x100;
-        Warp_Start(job->field_0xCC);
+            warp->grfSw |= 0x100;
+        Warp_Start(job->ploWarpEnd);
     }
 }

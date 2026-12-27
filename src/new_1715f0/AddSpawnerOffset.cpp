@@ -4,10 +4,10 @@
 
 void AddSpawnerOffset(GUARDSPAWNER *spawner, QW offset)
 {
-    int index = spawner->offsetCount;
-    if (index < 0x10) {
-        QW *slot = (QW *)(index * sizeof(QW) + (uptr)spawner->offsets);
-        spawner->offsetCount = index + 1;
-        *slot = offset;
+    int ioffset = spawner->offsetCount;
+    if (ioffset < 16) {
+        QW *pposOffset = (QW *)(ioffset * sizeof(QW) + (uptr)spawner->offsets);
+        spawner->offsetCount = ioffset + 1;
+        *pposOffset = offset;
     }
 }

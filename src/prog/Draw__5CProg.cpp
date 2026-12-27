@@ -11,6 +11,11 @@
 #else
 #define BAR_TOP_LINE 412.90909f
 #endif
+/* the bar's left edge, the width that stands for CPROG::max and the bar's height in lines of the full frame */
+#define BAR_LEFT 10
+#define BAR_WIDTH 620.0f
+#define BAR_HEIGHT_LINES 6.0f
+#define PACKET_QUADWORDS 0x400
 extern "C" {
 void AllocStatic__4DMASiP2QW(GIFS *, int, QW *);
 void AddDmaCnt__4DMAS(GIFS *);
@@ -21,23 +26,23 @@ void AddDmaEndTag(GIFS *);
 void EndDmaCnt__4DMAS(GIFS *);
 void DetachPacketBuffer(GIFS *, int *, QW **);
 void SendPacketToBothBuffers(QW *);
-void Draw__5CProg(CPROG *self) {
-    QW aqw[0x400];
+void Draw__5CProg(CPROG *prog) {
+    QW aqw[PACKET_QUADWORDS];
     GIFS gifs;
-    AllocStatic__4DMASiP2QW(&gifs, 0x400, aqw);
+    AllocStatic__4DMASiP2QW(&gifs, PACKET_QUADWORDS, aqw);
     AddDmaCnt__4DMAS(&gifs);
-    int fullWidth = (int)((float)self->total * 620.0f / (float)self->max);
-    int width = (int)((float)fullWidth * ((float)(self->total - self->remaining) / (float)self->total));
+    int fullWidth = (int)((float)prog->total * BAR_WIDTH / (float)prog->max);
+    int width = (int)((float)fullWidth * ((float)(prog->total - prog->remaining) / (float)prog->total));
     {
-        RGBA back = self->rgbaDone;
-        FillScreenRect__FP4RGBAP4GIFSffff(&back, &gifs, 10.0f, GTrunc__Ff(BAR_TOP_LINE) * UNITS_PER_FRAME_LINE, (float)(width + 10), GTrunc__Ff(BAR_TOP_LINE) * UNITS_PER_FRAME_LINE + 6.0f * UNITS_PER_FRAME_LINE);
+        RGBA back = prog->rgbaDone;
+        FillScreenRect__FP4RGBAP4GIFSffff(&back, &gifs, (float)BAR_LEFT, GTrunc__Ff(BAR_TOP_LINE) * UNITS_PER_FRAME_LINE, (float)(width + BAR_LEFT), GTrunc__Ff(BAR_TOP_LINE) * UNITS_PER_FRAME_LINE + BAR_HEIGHT_LINES * UNITS_PER_FRAME_LINE);
     }
     RGBA fill;
-    if (self->mode <= 0) fill = self->rgbaMode0;
-    else if (self->mode == 1) fill = self->rgbaMode1;
-    else fill = self->rgbaMode2;
+    if (prog->mode <= 0) fill = prog->rgbaMode0;
+    else if (prog->mode == 1) fill = prog->rgbaMode1;
+    else fill = prog->rgbaMode2;
     RGBA copy = fill;
-    FillScreenRect__FP4RGBAP4GIFSffff(&copy, &gifs, (float)(width + 10), GTrunc__Ff(BAR_TOP_LINE) * UNITS_PER_FRAME_LINE, (float)(fullWidth + 10), GTrunc__Ff(BAR_TOP_LINE) * UNITS_PER_FRAME_LINE + 6.0f * UNITS_PER_FRAME_LINE);
+    FillScreenRect__FP4RGBAP4GIFSffff(&copy, &gifs, (float)(width + BAR_LEFT), GTrunc__Ff(BAR_TOP_LINE) * UNITS_PER_FRAME_LINE, (float)(fullWidth + BAR_LEFT), GTrunc__Ff(BAR_TOP_LINE) * UNITS_PER_FRAME_LINE + BAR_HEIGHT_LINES * UNITS_PER_FRAME_LINE);
     EndGifPacket(&gifs);
     AddDmaEndTag(&gifs);
     EndDmaCnt__4DMAS(&gifs);

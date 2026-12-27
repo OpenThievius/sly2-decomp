@@ -12,9 +12,9 @@ extern "C" void bevy_player_p5_target_1e7410(CRV *pcrv, float (*pfnMeasure)(void
     float gBest = RO_FLT_002A813C;
     for (int icv = 0; icv < pcrv->ccv; icv++) {
         float u = pcrv->au[icv];
-        float g = pfnMeasure(pvContext, u);
-        if (g < gBest) {
-            gBest = g;
+        float gMeasure = pfnMeasure(pvContext, u);
+        if (gMeasure < gBest) {
+            gBest = gMeasure;
             uBest = u;
         }
     }

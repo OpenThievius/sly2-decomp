@@ -6,10 +6,10 @@
 extern "C" LO *PloFindSwObject_thunk(SW *, int, int, int);
 extern "C" LO *PloLeaseCloneObject(LO *, int);
 extern "C" void LockLeaseOfPlo(LO *, LO *);
-int func_001C6CE8(SW *sw, int cid, int count, LO **out)
+int func_001C6CE8(SW *psw, int cid, int cprize, LO **applo)
 {
-    int made;
-    if (count == 0)
+    int cplo;
+    if (cprize == 0)
         return 0;
     int oid;
     switch (cid) {
@@ -22,20 +22,18 @@ int func_001C6CE8(SW *sw, int cid, int count, LO **out)
     default:
         return 0;
     }
-    LO *templ = PloFindSwObject_thunk(sw, 5, oid, 0);
-    if (templ == 0)
+    LO *ploTemplate = PloFindSwObject_thunk(psw, 5, oid, 0);
+    if (ploTemplate == 0)
         return 0;
-    made = 0;
-    LO **slot = out;
-    for (int index = 0; index < count; index++) {
-        LO *lo = PloLeaseCloneObject(templ, 0);
-        if (lo == 0)
+    cplo = 0;
+    for (int iprize = 0; iprize < cprize; iprize++) {
+        LO *plo = PloLeaseCloneObject(ploTemplate, 0);
+        if (plo == 0)
             break;
-        made++;
-        static_cast<DPRIZE *>(lo)->SetDprizes(2);
-        LockLeaseOfPlo(templ, lo);
-        *slot = lo;
-        slot++;
+        cplo++;
+        static_cast<DPRIZE *>(plo)->SetDprizes(DPRIZES_HIDDEN);
+        LockLeaseOfPlo(ploTemplate, plo);
+        applo[iprize] = plo;
     }
-    return made;
+    return cplo;
 }

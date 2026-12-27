@@ -17,12 +17,7 @@ void MemcardMenu_Reset(void *);
 void Menu_Reset(void *);
 }
 
-
-
-// Retail stores the iterator into g_2dd2fc before it loads list->first, then
-// stores list, current and offset: the push sets current to the list head and
-// the first step reads the first item through it (the store to g_2dd2fc may
-// alias that load, so it stays after it). Same push/step pair as UpdateEffectOwner.
+/* closes every menu on the list, then resets the HUD and menu objects */
 void CGc_Shutdown(DL *list)
 {
     DLI iterator;

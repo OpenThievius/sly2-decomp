@@ -11,6 +11,8 @@ float SFromCrvU(CRV *pcrv, float u);
 void FindCrvClosestPointFromU(CRV *pcrv, QW pos, float u, CONSTR *pconstr, QW *pposClosest, QW *pnormTangentClosest, float *pu, float *ps);
 }
 
+#define FLT_MAX 3.4028235e38f
+
 static inline QW TransformPosition(const MATRIX4 *pmat, QW pos)
 {
     return TransformPoint(pos, pmat->row[0], pmat->row[1], pmat->row[2], pmat->row[3]);
@@ -36,7 +38,7 @@ extern "C" void FindCrvClosestPointAll(CRV *pcrv, QW pos, CONSTR *pconstr, QW *p
     mat.row[3] = pmatWorld->row[3];
     switch (pcrv->crvk) {
     case 0: {
-        float distanceBest = 3.4028235e38f;
+        float distanceBest = FLT_MAX;
         float uBest = -1.0f;
         QW posPrevious = TransformPosition(&mat, pcrv->apos[0]);
         for (int icv = 1; icv < pcrv->ccv; icv++) {
@@ -75,7 +77,7 @@ extern "C" void FindCrvClosestPointAll(CRV *pcrv, QW pos, CONSTR *pconstr, QW *p
         break;
     }
     case 1: {
-        float distanceBest = 3.4028235e38f;
+        float distanceBest = FLT_MAX;
         int icvBest = -1;
         for (int icv = 0; icv < pcrv->ccv; icv++) {
             QW offset = VectorSub(pos, TransformPosition(&mat, pcrv->apos[icv]));

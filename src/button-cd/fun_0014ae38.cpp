@@ -22,15 +22,15 @@ void func_0014AE38(GOALPATROL *pgoal, int stateNew) {
     int stateOld = pgoal->state;
     if (stateNew != stateOld) {
         switch (stateOld) {
-        case 0:
+        case GOALPATROLSTATE_Watch:
             func_0020AC28(GOAL_GUARD(pgoal), 0, 0, g_2a2dd0);
             break;
-        case 1:
-        case -1:
+        case GOALPATROLSTATE_Walk:
+        case GOALPATROLSTATE_Nil:
             SetSoCnstrForce(GOAL_GUARD(pgoal), 1);
             SetSoCnstrTorque(GOAL_GUARD(pgoal), 1);
             break;
-        case 3: {
+        case GOALPATROLSTATE_React: {
             NOTICE *pnotice = pgoal->pnotice;
             float now = g_2dded0.t;
             GOAL_GUARD(pgoal)->tCooldown = now + GRandInRange(pnotice->low, pnotice->high);
@@ -41,8 +41,8 @@ void func_0014AE38(GOALPATROL *pgoal, int stateNew) {
         pgoal->state = stateNew;
         pgoal->tState = g_2dded0.t;
         switch (stateNew) {
-        case 0: {
-            GOALANIM *pwatch = (GOALANIM *)func_00205438(GOAL_GUARD(pgoal), 0x9E);
+        case GOALPATROLSTATE_Watch: {
+            GOALANIM *pwatch = (GOALANIM *)func_00205438(GOAL_GUARD(pgoal), GOALCID_Anim9E);
             pwatch->ptarget = PpoSwFocusBase(&B_003DD490);
             pwatch->Activate();
             {
@@ -56,15 +56,15 @@ void func_0014AE38(GOALPATROL *pgoal, int stateNew) {
                 pvelGoal->x = 0.0f;
             }
             return; }
-        case 1: {
+        case GOALPATROLSTATE_Walk: {
             CRV *pcrv = (CRV *)GOAL_GUARD(pgoal)->pcrv;
             pcrv->ccv = 2;
-            QW *first = pcrv->apos;
-            *first = PosLoWorld(GOAL_GUARD(pgoal));
-            QW *second = pcrv->apos;
-            second[1] = PosLoWorld(func_0014AE18(pgoal));
+            QW *pposStart = &pcrv->apos[0];
+            *pposStart = PosLoWorld(GOAL_GUARD(pgoal));
+            QW *apos = pcrv->apos;
+            apos[1] = PosLoWorld(func_0014AE18(pgoal));
             MeasureCrv(pcrv);
-            GOALFOLLOWCRVANIM *pfollow = (GOALFOLLOWCRVANIM *)func_00205438(GOAL_GUARD(pgoal), 0xA7);
+            GOALFOLLOWCRVANIM *pfollow = (GOALFOLLOWCRVANIM *)func_00205438(GOAL_GUARD(pgoal), GOALCID_FollowCrvAnim);
             GoalFollowCrv_SetCrv(pfollow, pcrv, 0);
             pfollow->field_0x64 = 25.0f;
             pfollow->kind = 8;
@@ -75,26 +75,26 @@ void func_0014AE38(GOALPATROL *pgoal, int stateNew) {
             SetSoCnstrForce(GOAL_GUARD(pgoal), 0);
             SetSoCnstrTorque(GOAL_GUARD(pgoal), 0);
             return; }
-        case 2: {
-            GOALJUMP *pjump = (GOALJUMP *)func_00205438(GOAL_GUARD(pgoal), 0xAC);
+        case GOALPATROLSTATE_Jump: {
+            GOALJUMP *pjump = (GOALJUMP *)func_00205438(GOAL_GUARD(pgoal), GOALCID_Jump);
             pjump->posTarget = PosLoWorld(func_0014AE18(pgoal));
             pjump->fTrackTarget = 1;
             pjump->Activate();
             return; }
-        case 3: {
-            GOALREACT *preact = (GOALREACT *)func_00205438(GOAL_GUARD(pgoal), 0xA4);
+        case GOALPATROLSTATE_React: {
+            GOALREACT *preact = (GOALREACT *)func_00205438(GOAL_GUARD(pgoal), GOALCID_React);
             preact->ptarget = (LO *)GOAL_GUARD(pgoal)->pbasicAlert;
             preact->pxf = (XF *)pgoal->pnotice;
             preact->Activate();
             GOAL_GUARD(pgoal)->tCooldown = 3.4028235e38f;
             return; }
-        case 4: {
-            GOALANIM *pwatch = (GOALANIM *)func_00205438(GOAL_GUARD(pgoal), 0x9E);
+        case GOALPATROLSTATE_Hold: {
+            GOALANIM *pwatch = (GOALANIM *)func_00205438(GOAL_GUARD(pgoal), GOALCID_Anim9E);
             pwatch->ptarget = PpoSwFocusBase(&B_003DD490);
             pwatch->sgs = 1;
             pwatch->Activate();
             return; }
-        case -1:
+        case GOALPATROLSTATE_Nil:
             SetSoCnstrForce(GOAL_GUARD(pgoal), 0);
             SetSoCnstrTorque(GOAL_GUARD(pgoal), 0);
             break;

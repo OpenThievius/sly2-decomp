@@ -1,15 +1,16 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-extern "C" void RemoveGuardClassFilter(void *, int);
+struct STEPGUARD;
+extern "C" void RemoveGuardClassFilter(STEPGUARD *, int cid);
 
-extern "C" CRef func_001039B8(void *self, int count, CRef *args)
+extern "C" CRef func_001039B8(STEPGUARD *guard, int count, CRef *args)
 {
     int aotyp[1] = {0x7};
-    int value;
-    RefSetArgsFromSplice(1, args, aotyp, &value);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
-    RemoveGuardClassFilter(self, value);
-    return refResult;
+    int cid;
+    RefSetArgsFromSplice(1, args, aotyp, &cid);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    RemoveGuardClassFilter(guard, cid);
+    return ref;
 }

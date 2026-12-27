@@ -1,19 +1,19 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
+
 struct BASIC;
 extern "C" void SeekBlotLabel(BASIC *, float, int);
 extern const ARGTYPES<2> RO_002A3F70;
 
 CRef RefCallSeekBlotLabel(BASIC *object, int count, CRef *args)
 {
-    ARGTYPES<2> aotyp;
-    float first;
-    int second;
-    aotyp = RO_002A3F70;
-    RefSetArgsFromSplice(2, args, &aotyp, &first, &second);
+    ARGTYPES<2> aotyp = RO_002A3F70;
+    float fraction;
+    int label;
+    RefSetArgsFromSplice(2, args, &aotyp, &fraction, &label);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    SeekBlotLabel(object, first, second);
+    SeekBlotLabel(object, fraction, label);
     return ref;
 }

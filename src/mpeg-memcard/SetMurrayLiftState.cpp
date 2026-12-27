@@ -8,8 +8,8 @@
 #include "carry.h"
 #include "asega.h"
 #include "iklimb.h"
+#include "stepguard.h"
 struct GADGETSTATE { u8 unknown_0x0[0x1C]; int flag; };
-static inline float Now(const float *pclock) { return *pclock; }
 extern "C" {
 void func_0012E460(void *);
 int func_001A58D0(void *, void *, int);
@@ -40,9 +40,9 @@ void SetMurrayLiftState(MURRAY *self, int state)
         func_0012E460(&self->field_0x1400);
     }
     self->field_0x1450 = state;
-    self->field_0x1454 = Now(&g_2dded0.t);
-    QW sp[8];
-    float t;
+    self->field_0x1454 = g_2dded0.t;
+    QW aq[8];
+    float dt;
     switch (state) {
     case 0:
         self->field_0x1448 = 0;
@@ -55,17 +55,17 @@ void SetMurrayLiftState(MURRAY *self, int state)
             self->field_0x1408 = so->pxfAngular->kind;
             func_001A58D0(so, 0, 0xF);
             SetSoNoXpsAll(so, 1);
-            float *label = PeaFindAsegLabel(((ASEGA *)self->field_0x1030)->paseg, 0x1C7);
-            t = (*label - ((ASEGA *)self->field_0x1030)->tLocal) / ((ASEGA *)self->field_0x1030)->svtLocal;
-            PredictXfTransform(self->field_0x13EC->pxfRoot, self->pxfRoot, sp, 0, t);
-            ConvertAloMat(&sp[4], self, 0, sp);
-            sp[0] = sp[4]; sp[1] = sp[5]; sp[2] = sp[6]; sp[3] = sp[7];
-            func_001B72B0(self, 0, sp, &sp[4], &sp[5]);
-            if (FIsBasicDerivedFrom(so, 0x38)) PostGuardStunCommand(so, self);
-            CalcMurrayThrow(self, sp[5], label, &t, &sp[6], &sp[7]);
-            self->field_0x13FC = func_0012DE58(so, so->pxfLinear, 5, sp[5], sp[7], Now(&g_2dded0.t) + t);
-            so->Slot35(ConvertXfVec(so->pxfLinear->pxfParent, 0, sp[6]));
-            self->field_0x1400 = func_0012DC18(so, so->pxfAngular, 5, 7, 2, sp[4]);
+            float *ptRelease = PeaFindAsegLabel(((ASEGA *)self->field_0x1030)->paseg, 0x1C7);
+            dt = (*ptRelease - ((ASEGA *)self->field_0x1030)->tLocal) / ((ASEGA *)self->field_0x1030)->svtLocal;
+            PredictXfTransform(self->field_0x13EC->pxfRoot, self->pxfRoot, aq, 0, dt);
+            ConvertAloMat(&aq[4], self, 0, aq);
+            aq[0] = aq[4]; aq[1] = aq[5]; aq[2] = aq[6]; aq[3] = aq[7];
+            func_001B72B0(self, 0, aq, &aq[4], &aq[5]);
+            if (FIsBasicDerivedFrom(so, CID_STEPGUARD)) PostGuardStunCommand(so, self);
+            CalcMurrayThrow(self, aq[5], ptRelease, &dt, &aq[6], &aq[7]);
+            self->field_0x13FC = func_0012DE58(so, so->pxfLinear, 5, aq[5], aq[7], g_2dded0.t + dt);
+            so->Slot35(ConvertXfVec(so->pxfLinear->pxfParent, 0, aq[6]));
+            self->field_0x1400 = func_0012DC18(so, so->pxfAngular, 5, 7, 2, aq[4]);
         } else {
             goto detach;
         }
@@ -77,49 +77,51 @@ void SetMurrayLiftState(MURRAY *self, int state)
 detach:
             DetachMurrayObject(self);
             self->ploCarried = 0;
-            SetMurrayState(self, 0);
+            SetMurrayState(self, MURRAYS_Stand);
         } else {
             SO *held = self->field_0x13EC;
             func_001A58D0(so, held, 0xF);
             SetSoNoXpsAll(so, 1);
-            func_001B72B0(self, held->pxfRoot, &RO_002A2D30, &sp[1], &sp[0]);
-            self->field_0x13F8 = func_0012DC18(so, so->pxfAngular, 5, 7, 2, sp[1]);
-            self->field_0x13F4 = func_0012DC18(so, so->pxfLinear, 5, 7, 2, sp[0]);
-            LO *a190 = ((CARRY *)self->ploCarried)->ploLimbA;
-            if (a190) {
-                IKLIMB *ref = self->pikLimbA;
-                ref->xf0 = (XF *)a190->Slot32(&sp[2]);
-                ref->posTarget = sp[5];
-                ref->radTwist = RO_002C0A3C;
-                self->field_0x1618 = func_0012DD28(self, ref->pxfUpper, 5, ref);
-                self->field_0x161C = func_0012DD28(self, ref->pxfLower, 5, ref);
-                self->field_0x1604 = func_0012DDB0(self, self->field_0x15F4, 5, 5, ref->xf0, &sp[2]);
+            func_001B72B0(self, held->pxfRoot, &RO_002A2D30, &aq[1], &aq[0]);
+            self->field_0x13F8 = func_0012DC18(so, so->pxfAngular, 5, 7, 2, aq[1]);
+            self->field_0x13F4 = func_0012DC18(so, so->pxfLinear, 5, 7, 2, aq[0]);
+            LO *ploReachA = ((CARRY *)self->ploCarried)->ploLimbA;
+            if (ploReachA) {
+                IKLIMB *pik = self->pikLimbA;
+                pik->xf0 = (XF *)ploReachA->Slot32(&aq[2]);
+                pik->posTarget = aq[5];
+                pik->radTwist = RO_002C0A3C;
+                self->field_0x1618 = func_0012DD28(self, pik->pxfUpper, 5, pik);
+                self->field_0x161C = func_0012DD28(self, pik->pxfLower, 5, pik);
+                self->field_0x1604 = func_0012DDB0(self, self->field_0x15F4, 5, 5, pik->xf0, &aq[2]);
             }
-            LO *a198 = ((CARRY *)self->ploCarried)->ploLimbB;
-            if (a198) {
-                IKLIMB *ref = self->pikLimbB;
-                ref->xf0 = (XF *)a198->Slot32(&sp[2]);
-                ref->posTarget = sp[5];
-                ref->radTwist = RO_002C0A40;
-                self->field_0x1620 = func_0012DD28(self, ref->pxfUpper, 5, ref);
-                self->field_0x1624 = func_0012DD28(self, ref->pxfLower, 5, ref);
-                self->field_0x160C = func_0012DDB0(self, self->field_0x15FC, 5, 5, ref->xf0, &sp[2]);
+            LO *ploReachB = ((CARRY *)self->ploCarried)->ploLimbB;
+            if (ploReachB) {
+                IKLIMB *pik = self->pikLimbB;
+                pik->xf0 = (XF *)ploReachB->Slot32(&aq[2]);
+                pik->posTarget = aq[5];
+                pik->radTwist = RO_002C0A40;
+                self->field_0x1620 = func_0012DD28(self, pik->pxfUpper, 5, pik);
+                self->field_0x1624 = func_0012DD28(self, pik->pxfLower, 5, pik);
+                self->field_0x160C = func_0012DDB0(self, self->field_0x15FC, 5, 5, pik->xf0, &aq[2]);
             }
-            if (FIsBasicDerivedFrom(so, 0x38)) func_00209E88(so);
-            int *clear = (int *)&self->velGoal;
-            clear[2] = 0;
-            clear[1] = 0;
-            clear[0] = 0;
+            if (FIsBasicDerivedFrom(so, CID_STEPGUARD)) func_00209E88(so);
+            VECTOR *pvel = (VECTOR *)&self->velGoal;
+            pvel->z = 0.0f;
+            pvel->y = 0.0f;
+            pvel->x = 0.0f;
         }
         break;
     }
     }
-    if (self->field_0x1450 < 2) {
-        if (self->field_0x1450 >= 0) {
-            ((GADGETSTATE *)self->field_0x1088)->flag = 1;
-            return;
-        }
+    switch (self->field_0x1450) {
+    case 0:
+    case 1:
+        ((GADGETSTATE *)self->field_0x1088)->flag = 1;
+        break;
+    default:
+        ((GADGETSTATE *)self->field_0x1088)->flag = 0;
+        break;
     }
-    ((GADGETSTATE *)self->field_0x1088)->flag = 0;
 }
 }

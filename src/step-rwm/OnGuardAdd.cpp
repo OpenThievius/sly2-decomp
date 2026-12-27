@@ -17,7 +17,6 @@ int GrfsgsFromSgs(int);
 GUARDANIM *PguardanimBestMatch(STEPGUARD *, int);
 void func_00153EF8(SENSOR *, STEPGUARD *, LO *);
 void func_001F1A40(STEPGUARD *);
-void func_001F1CF8(STEPGUARD *);
 GOAL *func_00205438(STEPGUARD *, int);
 void func_001A58D0(SENSOR *, STEPGUARD *, int);
 extern LO *g_2e1e40, *g_2f7900, *g_2dd5bc;
@@ -62,8 +61,7 @@ void OnGuardAdd(STEPGUARD *pguard, void *ppool)
     }
     if (pguard->field_0xFEC)
         pguard->field_0xFEC->Remove();
-    GOAL *pgoalBrain = func_00205438(pguard, 0x9C);
-    pgoalBrain->Activate();
+    func_00205438(pguard, GOALCID_Brain)->Activate();
     func_001A58D0(pguard->psensor, pguard, 0xF);
     pguard->psensor->powner = pguard;
     pguard->psensor->poxa = pguard->poxa;

@@ -3,11 +3,12 @@
 #include "pmfarg.h"
 #include "laser.h"
 #include "xp.h"
+#include "sw.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "vectorquad.h"
 
-extern "C" char B_003DD490[];
+extern SW B_003DD490;
 extern "C" const PMFCONSTANT RO_002A7840;
 void func_001F4FB0(SO *, XP *, int);
 int FIsBasicDerivedFrom(void *, int);
@@ -33,6 +34,6 @@ void AdjustVehicleNewXp(SO *pvehicle, XP *pcontact, int side)
         pcontact->bounce = 0.1f;
     }
     if (FIsBasicDerivedFrom(plo, 0x6C)) {
-        QueueSwCallbackOnce(B_003DD490, pvehicle, PMF_ARG(RO_002A7840, RO_002A7840.value), (sptr)plo);
+        QueueSwCallbackOnce(&B_003DD490, pvehicle, PMF_ARG(RO_002A7840, RO_002A7840.value), (sptr)plo);
     }
 }

@@ -24,85 +24,85 @@ QW PosLoWorld(STEP *);
 float atan2f(float, float);
 }
 
-extern "C" void UpdateSearchBeh(GOALSEARCH *pbeh)
+extern "C" void UpdateSearchBeh(GOALSEARCH *search)
 {
-    func_001EEF98(pbeh);
-    while (!func_001EF0A8(pbeh)) {
-        int state = pbeh->state;
+    func_001EEF98(search);
+    while (!func_001EF0A8(search)) {
+        int state = search->state;
         switch (state) {
         case 0:
-            if (FGoalAnimDone(pbeh->pgoalChild))
-                SetSearchState(pbeh, 1);
+            if (FGoalAnimDone(search->pgoalChild))
+                SetSearchState(search, 1);
             break;
         case 1:
-            if (func_00209098(pbeh->pstep)) {
-                SetSearchState(pbeh, 5);
-            } else if (pbeh->fChanged) {
-                if (func_00172658(pbeh)) {
-                    SetSearchState(pbeh, 2);
+            if (func_00209098(search->pstep)) {
+                SetSearchState(search, 5);
+            } else if (search->fChanged) {
+                if (func_00172658(search)) {
+                    SetSearchState(search, 2);
                 } else {
-                    QW target = func_00172760(pbeh);
-                    GOALTARGET goal;
-                    func_002562A8(&goal);
-                    goal.pos = target;
-                    SetGoalTarget(pbeh->pgoalChild, &goal);
+                    QW pos = func_00172760(search);
+                    GOALTARGET target;
+                    func_002562A8(&target);
+                    target.pos = pos;
+                    SetGoalTarget(search->pgoalChild, &target);
                 }
-                pbeh->fChanged = 0;
-            } else if (func_00172658(pbeh) || GoalGoto_FArrived(pbeh->pgoalChild) || GoalGoto_FBlocked(pbeh->pgoalChild)) {
-                SetSearchState(pbeh, 2);
+                search->fChanged = 0;
+            } else if (func_00172658(search) || GoalGoto_FArrived(search->pgoalChild) || GoalGoto_FBlocked(search->pgoalChild)) {
+                SetSearchState(search, 2);
             }
             break;
         case 2:
-            if (func_00209098(pbeh->pstep)) {
-                SetSearchState(pbeh, 5);
-            } else if (pbeh->fChanged) {
-                if (func_00172658(pbeh))
-                    func_00172560(pbeh);
+            if (func_00209098(search->pstep)) {
+                SetSearchState(search, 5);
+            } else if (search->fChanged) {
+                if (func_00172658(search))
+                    func_00172560(search);
                 else
-                    SetSearchState(pbeh, 1);
-                pbeh->fChanged = 0;
-            } else if (pbeh->field_0x38 < g_2dded0.t || FGoalAnimDone(pbeh->pgoalChild)) {
-                SetSearchState(pbeh, 4);
-            } else if (pbeh->field_0x3C < g_2dded0.t) {
-                SetSearchState(pbeh, 3);
+                    SetSearchState(search, 1);
+                search->fChanged = 0;
+            } else if (search->field_0x38 < g_2dded0.t || FGoalAnimDone(search->pgoalChild)) {
+                SetSearchState(search, 4);
+            } else if (search->field_0x3C < g_2dded0.t) {
+                SetSearchState(search, 3);
             } else {
-                QW offset = VectorSub(func_00172760(pbeh), PosLoWorld(pbeh->pstep));
-                void *pxps = &((STEPGUARD *)pbeh->pstep)->heading;
-                func_00209818(pxps, atan2f(LaneYInGeneralRegister(offset), LaneX(offset)));
+                QW offset = VectorSub(func_00172760(search), PosLoWorld(search->pstep));
+                void *pheading = &((STEPGUARD *)search->pstep)->heading;
+                func_00209818(pheading, atan2f(LaneYInGeneralRegister(offset), LaneX(offset)));
             }
             break;
         case 3:
-            if (func_00209098(pbeh->pstep)) {
-                SetSearchState(pbeh, 5);
-            } else if (pbeh->fChanged) {
-                if (func_00172658(pbeh))
-                    SetSearchState(pbeh, 2);
+            if (func_00209098(search->pstep)) {
+                SetSearchState(search, 5);
+            } else if (search->fChanged) {
+                if (func_00172658(search))
+                    SetSearchState(search, 2);
                 else
-                    SetSearchState(pbeh, 1);
-                pbeh->fChanged = 0;
-            } else if (pbeh->field_0x38 < g_2dded0.t) {
-                SetSearchState(pbeh, 4);
+                    SetSearchState(search, 1);
+                search->fChanged = 0;
+            } else if (search->field_0x38 < g_2dded0.t) {
+                SetSearchState(search, 4);
             } else {
-                func_00172F10(pbeh);
+                func_00172F10(search);
             }
             break;
         case 5:
-            if (!func_00209098(pbeh->pstep))
-                SetSearchState(pbeh, 1);
+            if (!func_00209098(search->pstep))
+                SetSearchState(search, 1);
             break;
         case 4:
-            if (pbeh->fChanged) {
-                if (func_00172658(pbeh))
-                    SetSearchState(pbeh, 2);
+            if (search->fChanged) {
+                if (func_00172658(search))
+                    SetSearchState(search, 2);
                 else
-                    SetSearchState(pbeh, 1);
-                pbeh->fChanged = 0;
-            } else if (FGoalAnimDone(pbeh->pgoalChild)) {
-                SetSearchState(pbeh, -1);
+                    SetSearchState(search, 1);
+                search->fChanged = 0;
+            } else if (FGoalAnimDone(search->pgoalChild)) {
+                SetSearchState(search, -1);
             }
             break;
         }
-        if (pbeh->state == state)
+        if (search->state == state)
             break;
     }
 }

@@ -6,23 +6,26 @@ extern float g_2ddf10;
 extern "C" {
 void HandleAsegaEvents(ASEGA *);
 int FAsegaGone(ASEGA *);
-int FWrapAsegaTime(ASEGA *, float *, float *);
 void RetractAsega(ASEGA *);
 }
+#define MIN_PLAY_RATE 0.0001f
+#define ASEG_REAL_TIME 0x100 // the animation plays on the real frame length
+
+// Bit 0 of the word is set when it holds the flags themselves, else it points to them.
 static inline unsigned GrfValue(ASEG *aseg)
 {
     unsigned value = aseg->grfSw;
-    if ((value ^ 1) & 1)
+    if (!(value & 1))
         return aseg->pgrfentry->grf;
     return value;
 }
 extern "C" void UpdateAsega(ASEGA *asega)
 {
-    if (__builtin_fabsf(asega->svtLocal) < 0.0001f)
+    if (__builtin_fabsf(asega->svtLocal) < MIN_PLAY_RATE)
         return;
     ASEGAHOLD hold(asega);
     unsigned grf = GrfValue(asega->paseg);
-    if (grf & 0x100)
+    if (grf & ASEG_REAL_TIME)
         asega->tLocal = asega->tLocal + asega->svtLocal * g_2ddf10;
     else
         asega->tLocal = asega->tLocal + asega->svtLocal * g_2dded0.dt;

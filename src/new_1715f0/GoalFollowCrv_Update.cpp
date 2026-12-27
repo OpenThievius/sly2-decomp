@@ -8,10 +8,10 @@
 #include "link.h"
 
 
-/* The curve family object GoalFollowCrv_Update follows (a CRV subclass, 0x1D8 and up: the class table has CRV children of 0x1C0 to 0x1F0). */
+/* the kind of curve the goal can turn off to (a CRV subclass) */
 struct CRVBUSY : CRV {
     u8 unknown_0x180[0x58];
-    /* 0x1D8 */ s32 busy;      /* GoalFollowCrv_Update: while set the goal does not follow it */
+    /* 0x1D8 */ s32 busy;      /* while set the goal does not follow it */
 };
 
 
@@ -23,86 +23,86 @@ float SDiffCrv(CRV *, float, float);
 unsigned func_001BD718(QW, PATHZONE *, void *, CRV *, float, int, CRV **, float *);
 void func_001EEF98();
 extern char B_003DD020[];
-void GoalFollowCrv_Update(GOALFOLLOWCRV *self) {
+void GoalFollowCrv_Update(GOALFOLLOWCRV *goal) {
     float closest;
     QW pos;
     func_001EEF98();
-    GoalFollowCrv_Steer(self);
-    pos = PosLoWorld(self->pstep);
-    unsigned old;
+    GoalFollowCrv_Steer(goal);
+    pos = PosLoWorld(goal->pstep);
+    unsigned statePrevious;
     do {
-        old = self->state;
-        switch (old) {
+        statePrevious = goal->state;
+        switch (statePrevious) {
         case 0:
         case 2:
         case 3: {
-            if (self->field_0x40 == 0) {
-                PHYS *pphys = GOAL_GUARD(self)->pphys;
+            if (goal->field_0x40 == 0) {
+                PHYS *pphys = GOAL_GUARD(goal)->pphys;
                 LINK *plink = 0;
-                if (pphys != 0) plink = pphys->plink;
+                if (pphys) plink = pphys->plink;
                 PATHZONE *pzone = 0;
-                if (plink != 0) pzone = plink->zone;
-                unsigned result = func_001BD718(pos, pzone, GOAL_GUARD(self)->pphys->plink->region, self->pcrv, self->s, self->reverse == 0, &self->pcrvLast, &self->diff);
-                self->result = result;
+                if (plink) pzone = plink->zone;
+                unsigned result = func_001BD718(pos, pzone, GOAL_GUARD(goal)->pphys->plink->region, goal->pcrv, goal->s, goal->reverse == 0, &goal->pcrvLast, &goal->diff);
+                goal->result = result;
                 switch (result) {
                 case 0:
                     break;
                 case 3:
                 case 4:
-                    self->SetState(3);
+                    goal->SetState(3);
                     break;
                 case 1:
                 case 2:
-                    FindCrvClosestPointAll(self->pcrvLast, pos, B_003DD020, 0, 0, 0, &closest);
-                    if (__builtin_fabsf(SDiffCrv(self->pcrvLast, closest, self->diff)) > 80.0f) {
-                        self->hint = closest;
-                        self->SetState(1);
+                    FindCrvClosestPointAll(goal->pcrvLast, pos, B_003DD020, 0, 0, 0, &closest);
+                    if (__builtin_fabsf(SDiffCrv(goal->pcrvLast, closest, goal->diff)) > 80.0f) {
+                        goal->hint = closest;
+                        goal->SetState(1);
                         break;
                     }
-                    self->result = 0;
+                    goal->result = 0;
                     break;
                 }
             }
-            if (self->result == 0) {
+            if (goal->result == 0) {
                 float limit;
-                if (self->state == 0)
-                    limit = self->nearDist;
+                if (goal->state == 0)
+                    limit = goal->nearDist;
                 else
-                    limit = self->farDist;
-                float dist = LaneX(SqrtX(SquaredLengthXy(VectorSub(pos, self->posGoal))));
-                int farther = limit < dist;
-                if (farther != 0)
-                    self->SetState(0);
+                    limit = goal->farDist;
+                float dist = LaneX(SqrtX(SquaredLengthXy(VectorSub(pos, goal->posGoal))));
+                int fFar = dist > limit;
+                if (fFar)
+                    goal->SetState(0);
                 else
-                    self->SetState(2);
+                    goal->SetState(2);
             }
             break;
         }
         case 1:
         case 4: {
-            CRVBUSY *crv = (CRVBUSY *)self->pcrvLast;
+            CRVBUSY *crv = (CRVBUSY *)goal->pcrvLast;
             if (((int)(crv->grfo >> 60) & 1) == 0 || crv->busy != 0) {
-                self->SetState(0);
+                goal->SetState(0);
             } else {
-                if (__builtin_fabsf(SDiffCrv(crv, self->hint, self->diff)) < 80.0f) {
-                    self->SetState(0);
+                if (__builtin_fabsf(SDiffCrv(crv, goal->hint, goal->diff)) < 80.0f) {
+                    goal->SetState(0);
                 } else {
                     float limit;
-                    if (self->state == 1)
-                        limit = self->nearDist;
+                    if (goal->state == 1)
+                        limit = goal->nearDist;
                     else
-                        limit = self->farDist;
-                    float dist = LaneX(SqrtX(SquaredLengthXy(VectorSub(pos, self->posGoal))));
-                    int farther = limit < dist;
-                    if (farther != 0)
-                        self->SetState(1);
+                        limit = goal->farDist;
+                    float dist = LaneX(SqrtX(SquaredLengthXy(VectorSub(pos, goal->posGoal))));
+                    int fFar = dist > limit;
+                    if (fFar)
+                        goal->SetState(1);
                     else
-                        self->SetState(4);
+                        goal->SetState(4);
                 }
             }
             break;
         }
         }
-    } while (self->state != old);
+    } while (goal->state != statePrevious);
 }
 }

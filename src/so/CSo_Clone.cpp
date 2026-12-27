@@ -51,6 +51,8 @@ void func_001F2500(SO *pso);
 extern XF D_002C44F0;
 }
 
+#define XFCHAIN_BYTES 0xE0 // what is copied for one XFCHAIN
+
 /* copy cb bytes of pvSource into the world's heap, 16-byte aligned, through the caller's request */
 static inline void *PvAllocSwCopy(int cb, void *pvSource, ALLOCREQ *preq)
 {
@@ -72,7 +74,6 @@ extern "C" void CSo_Clone(SO *pso, SO *psoBase)
     OXA *poxa = pso->poxa;
     LO *ploChildEnd = pso->ploChildEnd;
     DL dlChild = pso->dlChild;
-    int ixf = 0;
     CLo_Clone(pso, psoBase);
     pso->poxa = poxa;
     pso->dlChild = dlChild;
@@ -81,7 +82,7 @@ extern "C" void CSo_Clone(SO *pso, SO *psoBase)
 
     ALLOCREQ req;
     pso->axf = (XF *)PvAllocSwCopy(pso->cxf * sizeof(XF), pso->axf, &req);
-    for (; ixf < pso->cxf; ixf++) {
+    for (int ixf = 0; ixf < pso->cxf; ixf++) {
         XF *pxf = &pso->axf[ixf];
         pso->Slot52(psoBase, &pxf->pxfParent);
         switch (pxf->kind) {
@@ -90,7 +91,7 @@ extern "C" void CSo_Clone(SO *pso, SO *psoBase)
             break;
         case 0xD: {
             XFMIRROR *pmirrorSource = pxf->pxfmirror;
-            XFCHAIN *pchain = (XFCHAIN *)PvAllocSwCopy(0xE0, pmirrorSource, &req);
+            XFCHAIN *pchain = (XFCHAIN *)PvAllocSwCopy(XFCHAIN_BYTES, pmirrorSource, &req);
             pso->Slot52(psoBase, &pchain->pv0);
             pso->Slot52(psoBase, &pchain->pxf4);
             pso->Slot52(psoBase, &pchain->pxf8);
@@ -136,7 +137,7 @@ extern "C" void CSo_Clone(SO *pso, SO *psoBase)
             } while (pact != 0);
             u8 frame[16];
             CStackFrame_Construct(frame);
-            ACT **apact = (ACT **)PvAllocStack(&req, cact * 4);
+            ACT **apact = (ACT **)PvAllocStack(&req, cact * sizeof(ACT *));
             int iactFill = 0;
             for (pact = pxf->pactFirst; pact != 0; pact = pact->pactNext)
                 apact[iactFill++] = pact;

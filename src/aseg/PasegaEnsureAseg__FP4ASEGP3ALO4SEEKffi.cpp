@@ -1,8 +1,14 @@
-struct ASEG; struct ALO; enum SEEK { SEEK_dummy }; struct ASEGA;
+// SPDX-License-Identifier: GPL-3.0-or-later
+struct ASEG;
+struct ALO;
+enum SEEK { SEEK_dummy };
+struct ASEGA;
+
 void EnsureAseg(ASEG *, ALO *, SEEK, float, float, int, ASEGA **);
-ASEGA *PasegaEnsureAseg(ASEG *a, ALO *b, SEEK c, float d, float e, int f)
+
+ASEGA *PasegaEnsureAseg(ASEG *paseg, ALO *paloRoot, SEEK seek, float t, float svt, int grfapl)
 {
-    ASEGA *result;
-    EnsureAseg(a, b, c, d, e, f, &result);
-    return result;
+    ASEGA *pasega;
+    EnsureAseg(paseg, paloRoot, seek, t, svt, grfapl, &pasega);
+    return pasega;
 }

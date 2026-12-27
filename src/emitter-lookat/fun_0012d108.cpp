@@ -21,14 +21,14 @@ static inline int VectorsNear(QW first, QW second)
 }
 
 /* sets the target position of a look-at; when it is the first act on its transform and the target moved, the transform's goal follows and wakes */
-extern "C" void func_0012D108(LOOKATGOAL *self, QW pos)
+extern "C" void func_0012D108(LOOKATGOAL *plookat, QW pos)
 {
-    QW difference = VectorSub(pos, self->posTarget);
-    self->posTarget = pos;
-    if ((void *)self->pxf->pactFirst != self)
+    QW difference = VectorSub(pos, plookat->posTarget);
+    plookat->posTarget = pos;
+    if ((void *)plookat->pxf->pactFirst != plookat)
         return;
     if (!VectorsNear(g_2a2dd0, difference)) {
-        self->pxf->posGoal = pos;
-        WakeXf(self->palo, self->pxf);
+        plookat->pxf->posGoal = pos;
+        WakeXf(plookat->palo, plookat->pxf);
     }
 }

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly.h"
+#include "so_api.h"
 extern "C" {
 void AddSoAcceleration(SO *, QW);
-void AddSoAngularAcceleration(SO *, QW);
 
 void AddJtHangBodyReaction(SLY *sly) {
     AddSoAcceleration(sly->phangbody->pso, sly->accelHang);

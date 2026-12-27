@@ -12,16 +12,17 @@
 #include "goalstack.h"
 #include "alloc.h"
 #include "basicvptr.h"
+#include "stepguard.h"
 
 extern "C" {
-void GoalStack_Init(s32 *arg0, s32 arg1) {
-    *arg0 = arg1;
+void GoalStack_Init(GOALSTACK *stack, STEP *pstep) {
+    stack->pstep = pstep;
 }
 }
 
 extern "C" {
-void func_001EEC68(s32 *arg0, s32 arg1) {
-    *arg0 = arg1;
+void func_001EEC68(GOALSTACK *stack, STEP *pstep) {
+    stack->pstep = pstep;
 }
 }
 
@@ -31,39 +32,37 @@ extern "C" void *PvAllocSwImpl__Fi_1EEC70(ALLOCREQ *);
 
 extern "C" void GoalStack_AllocGoals(GOALSTACK *stack)
 {
-    void **slot = (void **)&stack->apgoal[0];
-    for (unsigned int index = 0; index < 8; index++) {
+    GOAL **ppgoal = stack->apgoal;
+    for (unsigned int igoal = 0; igoal < 8; igoal++) {
         ALLOCREQ request;
         request.cb = CbGoalMax_1EEC70();
         request.cbAlign = 0x10;
-        *slot++ = PvAllocSwImpl__Fi_1EEC70(&request);
+        *ppgoal++ = (GOAL *)PvAllocSwImpl__Fi_1EEC70(&request);
     }
 }
 
-extern "C" void Goal_Pop_1EECD0(GOAL **popped, void *stack);
+extern "C" void Goal_Pop_1EECD0(GOAL **ppgoal);
 
-extern "C" void GoalStack_Clear(GOALSTACK *self, void *stack) {
-    if (self->count > 0) {
-        GOAL *popped = self->apgoal[0];
-        Goal_Pop_1EECD0(&popped, stack);
+extern "C" void GoalStack_Clear(GOALSTACK *stack) {
+    if (stack->count > 0) {
+        GOAL *pgoal = stack->apgoal[0];
+        Goal_Pop_1EECD0(&pgoal);
     }
-    self->count = 0;
+    stack->count = 0;
 }
 
 extern "C" void GoalStack_Update(GOALSTACK *stack)
 {
     int igoal = stack->count;
-    igoal--;
-    for (; igoal >= 0; igoal--) {
-        GOAL *goal = stack->apgoal[igoal];
-        goal->Update();
+    while (--igoal >= 0) {
+        stack->apgoal[igoal]->Update();
     }
 }
 
-extern "C" void GoalStack_HandleMessage(GOALSTACK *stack, int a, int b) {
-    int index = stack->count;
-    while (--index >= 0) {
-        if (stack->apgoal[index]->FHandleMessage(a, b)) break;
+extern "C" void GoalStack_HandleMessage(GOALSTACK *stack, int msgid, int arg1) {
+    int igoal = stack->count;
+    while (--igoal >= 0) {
+        if (stack->apgoal[igoal]->FHandleMessage(msgid, arg1)) break;
     }
 }
 
@@ -91,15 +90,15 @@ extern "C" GOAL *GoalStack_Push(GOALSTACK *stack, int goalk)
 }
 
 extern "C" void GoalStack_Pop(GOALSTACK *stack) {
-    stack->count = (s32) (stack->count - 1);
+    stack->count--;
 }
 
 extern "C" int FIsBasicDerivedFrom(void *, int);
 
-extern "C" GOAL *GoalStack_PgoalFind(GOALSTACK *stack, int type) {
-    for (int index = 0; index < stack->count; index++) {
-        GOAL *item = stack->apgoal[index];
-        if (FIsBasicDerivedFrom(item, type)) return item;
+extern "C" GOAL *GoalStack_PgoalFind(GOALSTACK *stack, int cid) {
+    for (int igoal = 0; igoal < stack->count; igoal++) {
+        GOAL *pgoal = stack->apgoal[igoal];
+        if (FIsBasicDerivedFrom(pgoal, cid)) return pgoal;
     }
     return 0;
 }
@@ -140,36 +139,28 @@ void func_001EEFB8(void) {
 
 extern "C" void AddGuardBusyGoal(void *);
 
-extern "C" void func_001EEFC0(GOAL *self) {
-    if (self->fActive == 0) {
-        self->fActive = 1;
-        if (FIsBasicDerivedFrom(self->pstep, 0x38) != 0) {
-            AddGuardBusyGoal(self->pstep);
+extern "C" void func_001EEFC0(GOAL *goal) {
+    if (goal->fActive == 0) {
+        goal->fActive = 1;
+        if (FIsBasicDerivedFrom(goal->pstep, CID_STEPGUARD) != 0) {
+            AddGuardBusyGoal(goal->pstep);
         }
-        GOAL *node = self->plink;
-        if (node != 0) {
-            do {
-                node->cActiveLinked += 1;
-                node = node->plink;
-            } while (node != 0);
+        for (GOAL *plink = goal->plink; plink != 0; plink = plink->plink) {
+            plink->cActiveLinked++;
         }
     }
 }
 
 extern "C" void RemoveGuardBusyGoal(void *);
 
-extern "C" void func_001EF038(GOAL *owner) {
-    if (owner->fActive != 0) {
-        owner->fActive = 0;
-        if (FIsBasicDerivedFrom(owner->pstep, 0x38) != 0) {
-            RemoveGuardBusyGoal(owner->pstep);
+extern "C" void func_001EF038(GOAL *goal) {
+    if (goal->fActive != 0) {
+        goal->fActive = 0;
+        if (FIsBasicDerivedFrom(goal->pstep, CID_STEPGUARD) != 0) {
+            RemoveGuardBusyGoal(goal->pstep);
         }
-        GOAL *link = owner->plink;
-        if (link != 0) {
-            do {
-                link->cActiveLinked -= 1;
-                link = link->plink;
-            } while (link != 0);
+        for (GOAL *plink = goal->plink; plink != 0; plink = plink->plink) {
+            plink->cActiveLinked--;
         }
     }
 }
@@ -186,19 +177,19 @@ s32 Goal_FHandleMessage(void *pgoal, int msgid, void *pv) {
 
 extern "C" void Goal_FillVjoy(GOAL *goal, JOY *vjoy) {
     vjoy->uStick = 0;
-    vjoy->radStick = (f32) goal->pstep->radHeading;
+    vjoy->radStick = goal->pstep->radHeading;
 }
 
 extern "C" void GoalStack_Pop_1EF0D8(GOALSTACK *);
 
-extern "C" void Goal_Pop(GOAL **slot)
+extern "C" void Goal_Pop(GOAL **ppgoal)
 {
-    GOAL *goal = *slot;
+    GOAL *goal = *ppgoal;
     if (goal != 0) {
         GOALSTACK *stack = goal->pstep->pgoalstack();
         goal->Deactivate();
         GoalStack_Pop_1EF0D8(stack);
-        *slot = 0;
+        *ppgoal = 0;
     }
 }
 
@@ -287,292 +278,179 @@ extern "C" char D_002D0AB0[];
 
 extern "C" char D_002D4AF8[];
 
-void *PgoalConstruct(int type, OBJ *obj, void *result)
+// Clears the memory of a new goal and gives it its class's table.
+#define INIT_GOAL_MEMORY(obj, cb, table) \
+    memset(obj, 0, cb);                  \
+    (obj)->pframe = 0;                   \
+    (obj)->vtable = table;               \
+    (obj)->psidebag = 0
+
+void *PgoalConstruct(int goalk, OBJ *obj, void *result)
 {
-    switch (type) {
-    case 0x9C:
-        memset(obj, 0, 0xB0);
-        obj->pframe = 0;
-        obj->vtable = D_002D04A0;
-        obj->psidebag = 0;
+    switch (goalk) {
+    case GOALCID_Brain:
+        INIT_GOAL_MEMORY(obj, 0xB0, D_002D04A0);
         memset(&((GOALBRAIN *)obj)->cmd, 0, 0x70);
         result = obj;
         break;
-    case 0x9D:
-        memset(obj, 0, 0x50);
-        obj->pframe = 0;
-        obj->vtable = D_002D0AB0;
-        obj->psidebag = 0;
+    case GOALCID_Anim:
+        INIT_GOAL_MEMORY(obj, 0x50, D_002D0AB0);
         result = obj;
         break;
-    case 0x9E:
-        memset(obj, 0, 0x50);
-        obj->pframe = 0;
-        obj->vtable = D_002D0A30;
-        obj->psidebag = 0;
+    case GOALCID_Anim9E:
+        INIT_GOAL_MEMORY(obj, 0x50, D_002D0A30);
         result = obj;
         break;
-    case 0x9F:
-        memset(obj, 0, 0x60);
-        obj->pframe = 0;
-        obj->vtable = D_002D07B0;
-        obj->psidebag = 0;
+    case GOALCID_Track:
+        INIT_GOAL_MEMORY(obj, 0x60, D_002D07B0);
         result = obj;
         break;
-    case 0xA1:
-        memset(obj, 0, 0xC0);
-        obj->pframe = 0;
-        obj->vtable = D_002D0930;
-        obj->psidebag = 0;
+    case GOALCID_HitA1:
+        INIT_GOAL_MEMORY(obj, 0xC0, D_002D0930);
         result = obj;
         break;
-    case 0xA2:
-        memset(obj, 0, 0xC0);
-        obj->pframe = 0;
-        obj->vtable = D_002D0830;
-        obj->psidebag = 0;
+    case GOALCID_HitA2:
+        INIT_GOAL_MEMORY(obj, 0xC0, D_002D0830);
         result = obj;
         break;
-    case 0xA3:
-        memset(obj, 0, 0xC0);
-        obj->pframe = 0;
-        obj->vtable = D_002D08B0;
-        obj->psidebag = 0;
+    case GOALCID_HitA3:
+        INIT_GOAL_MEMORY(obj, 0xC0, D_002D08B0);
         result = obj;
         break;
-    case 0xA4:
-        memset(obj, 0, 0x50);
-        obj->pframe = 0;
-        obj->vtable = D_002D0620;
-        obj->psidebag = 0;
+    case GOALCID_React:
+        INIT_GOAL_MEMORY(obj, 0x50, D_002D0620);
         result = obj;
         break;
-    case 0xA5:
-        memset(obj, 0, 0x60);
-        obj->pframe = 0;
-        obj->vtable = D_002D05A0;
-        obj->psidebag = 0;
+    case GOALCID_Notice:
+        INIT_GOAL_MEMORY(obj, 0x60, D_002D05A0);
         result = obj;
         break;
-    case 0xA7:
-        memset(obj, 0, 0xF0);
-        obj->pframe = 0;
-        obj->vtable = D_002D06A0;
-        obj->psidebag = 0;
+    case GOALCID_FollowCrvAnim:
+        INIT_GOAL_MEMORY(obj, 0xF0, D_002D06A0);
         result = obj;
         break;
-    case 0xA9:
-        memset(obj, 0, 0x60);
-        obj->pframe = 0;
-        obj->vtable = D_002CF7F8;
-        obj->psidebag = 0;
+    case GOALCID_Script:
+        INIT_GOAL_MEMORY(obj, 0x60, D_002CF7F8);
         result = obj;
         break;
-    case 0xAA:
-        memset(obj, 0, 0x50);
-        obj->pframe = 0;
-        obj->vtable = D_002D0520;
-        obj->psidebag = 0;
+    case GOALCID_Idle:
+        INIT_GOAL_MEMORY(obj, 0x50, D_002D0520);
         result = obj;
         break;
-    case 0xAB:
-        memset(obj, 0, 0xE0);
-        obj->pframe = 0;
-        obj->vtable = D_002CFA10;
-        obj->psidebag = 0;
+    case GOALCID_Search:
+        INIT_GOAL_MEMORY(obj, 0xE0, D_002CFA10);
         result = obj;
         break;
-    case 0xAE:
-        memset(obj, 0, 0x40);
-        obj->pframe = 0;
-        obj->vtable = D_002D4AF8;
-        obj->psidebag = 0;
+    case GOALCID_AnimAE:
+        INIT_GOAL_MEMORY(obj, 0x40, D_002D4AF8);
         result = obj;
         break;
-    case 0xAC:
-        memset(obj, 0, 0xA0);
-        obj->pframe = 0;
-        obj->vtable = D_002D0320;
-        obj->psidebag = 0;
+    case GOALCID_Jump:
+        INIT_GOAL_MEMORY(obj, 0xA0, D_002D0320);
         result = obj;
         break;
-    case 0xAF:
-        memset(obj, 0, 0x60);
-        obj->pframe = 0;
-        obj->vtable = D_002D02A0;
-        obj->psidebag = 0;
+    case GOALCID_Flinch:
+        INIT_GOAL_MEMORY(obj, 0x60, D_002D02A0);
         result = obj;
         break;
-    case 0xB0:
-        memset(obj, 0, 0x40);
-        obj->pframe = 0;
-        obj->vtable = D_002D0420;
-        obj->psidebag = 0;
+    case GOALCID_B0:
+        INIT_GOAL_MEMORY(obj, 0x40, D_002D0420);
         result = obj;
         break;
-    case 0xB1:
-        memset(obj, 0, 0x70);
-        obj->pframe = 0;
-        obj->vtable = D_002D03A0;
-        obj->psidebag = 0;
+    case GOALCID_Grab:
+        INIT_GOAL_MEMORY(obj, 0x70, D_002D03A0);
         result = obj;
         break;
-    case 0xAD:
-        memset(obj, 0, 0x40);
-        obj->pframe = 0;
-        obj->vtable = D_002D0220;
-        obj->psidebag = 0;
+    case GOALCID_Stand:
+        INIT_GOAL_MEMORY(obj, 0x40, D_002D0220);
         result = obj;
         break;
-    case 0xB2:
-        memset(obj, 0, 0x50);
-        obj->pframe = 0;
-        obj->vtable = D_002D01A0;
-        obj->psidebag = 0;
+    case GOALCID_B2:
+        INIT_GOAL_MEMORY(obj, 0x50, D_002D01A0);
         result = obj;
         break;
-    case 0xB3:
-        memset(obj, 0, 0x40);
-        obj->pframe = 0;
-        obj->vtable = D_002D0120;
-        obj->psidebag = 0;
+    case GOALCID_B3:
+        INIT_GOAL_MEMORY(obj, 0x40, D_002D0120);
         result = obj;
         break;
-    case 0xB4:
-        memset(obj, 0, 0x40);
-        obj->pframe = 0;
-        obj->vtable = D_002CDDC0;
-        obj->psidebag = 0;
+    case GOALCID_AnimB4:
+        INIT_GOAL_MEMORY(obj, 0x40, D_002CDDC0);
         result = obj;
         break;
     case 0xB5:
-        memset(obj, 0, 0x60);
-        obj->pframe = 0;
-        obj->vtable = D_002CDD40;
-        obj->psidebag = 0;
+        INIT_GOAL_MEMORY(obj, 0x60, D_002CDD40);
         result = obj;
         break;
-    case 0xA8:
-        memset(obj, 0, 0xE0);
-        obj->pframe = 0;
-        obj->vtable = D_002CC4C0;
-        obj->psidebag = 0;
+    case GOALCID_FollowCrvVjoy:
+        INIT_GOAL_MEMORY(obj, 0xE0, D_002CC4C0);
         result = obj;
         break;
     case 0xC1:
-        memset(obj, 0, 0x50);
-        obj->pframe = 0;
-        obj->vtable = D_002CC440;
-        obj->psidebag = 0;
+        INIT_GOAL_MEMORY(obj, 0x50, D_002CC440);
         result = obj;
         break;
-    case 0xC2:
-        memset(obj, 0, 0xA0);
-        obj->pframe = 0;
-        obj->vtable = D_002CC3C0;
-        obj->psidebag = 0;
+    case GOALCID_PartnerFollow:
+        INIT_GOAL_MEMORY(obj, 0xA0, D_002CC3C0);
         result = obj;
         break;
-    case 0xC3:
-        memset(obj, 0, 0x40);
-        obj->pframe = 0;
-        obj->vtable = D_002CC340;
-        obj->psidebag = 0;
+    case GOALCID_PartnerAttackMurray:
+        INIT_GOAL_MEMORY(obj, 0x40, D_002CC340);
         result = obj;
         break;
-    case 0xC4:
-        memset(obj, 0, 0x40);
-        obj->pframe = 0;
-        obj->vtable = D_002CC2C0;
-        obj->psidebag = 0;
+    case GOALCID_PartnerAttackBentley:
+        INIT_GOAL_MEMORY(obj, 0x40, D_002CC2C0);
         result = obj;
         break;
-    case 0xC5:
-        memset(obj, 0, 0x40);
-        obj->pframe = 0;
-        obj->vtable = D_002CC240;
-        obj->psidebag = 0;
+    case GOALCID_PartnerAttackSly:
+        INIT_GOAL_MEMORY(obj, 0x40, D_002CC240);
         result = obj;
         break;
-    case 0xB6:
-        memset(obj, 0, 0x50);
-        obj->pframe = 0;
-        obj->vtable = D_002CCE90;
-        obj->psidebag = 0;
+    case GOALCID_AnimB6:
+        INIT_GOAL_MEMORY(obj, 0x50, D_002CCE90);
         result = obj;
         break;
     case 0xC6:
-        memset(obj, 0, 0x40);
-        obj->pframe = 0;
-        obj->vtable = D_002CC1C0;
-        obj->psidebag = 0;
+        INIT_GOAL_MEMORY(obj, 0x40, D_002CC1C0);
         result = obj;
         break;
-    case 0xB7:
-        memset(obj, 0, 0x70);
-        obj->pframe = 0;
-        obj->vtable = D_002D00A0;
-        obj->psidebag = 0;
+    case GOALCID_GotoTarget:
+        INIT_GOAL_MEMORY(obj, 0x70, D_002D00A0);
         result = obj;
         break;
     case 0xB8:
-        memset(obj, 0, 0x40);
-        obj->pframe = 0;
-        obj->vtable = D_002D0020;
-        obj->psidebag = 0;
+        INIT_GOAL_MEMORY(obj, 0x40, D_002D0020);
         result = obj;
         break;
     case 0xB9:
-        memset(obj, 0, 0x40);
-        obj->pframe = 0;
-        obj->vtable = D_002CFFA0;
-        obj->psidebag = 0;
+        INIT_GOAL_MEMORY(obj, 0x40, D_002CFFA0);
         result = obj;
         break;
     case 0xBB:
-        memset(obj, 0, 0x30);
-        obj->pframe = 0;
-        obj->vtable = D_002CFF20;
-        obj->psidebag = 0;
+        INIT_GOAL_MEMORY(obj, 0x30, D_002CFF20);
         result = obj;
         break;
-    case 0xBA:
-        memset(obj, 0, 0xD0);
-        obj->pframe = 0;
-        obj->vtable = D_002CFE20;
-        obj->psidebag = 0;
+    case GOALCID_Goto:
+        INIT_GOAL_MEMORY(obj, 0xD0, D_002CFE20);
         func_002562A8(&((GOALGOTO *)obj)->target);
         func_002562A8(&((GOALGOTO *)obj)->targetResolved);
         func_002562A8(&((GOALGOTO *)obj)->targetSnap);
         result = obj;
         break;
-    case 0xBD:
-        memset(obj, 0, 0x50);
-        obj->pframe = 0;
-        obj->vtable = D_002CFD20;
-        obj->psidebag = 0;
+    case GOALCID_Flee:
+        INIT_GOAL_MEMORY(obj, 0x50, D_002CFD20);
         result = obj;
         break;
     case 0xBE:
-        memset(obj, 0, 0x50);
-        obj->pframe = 0;
-        obj->vtable = D_002CFCA0;
-        obj->psidebag = 0;
+        INIT_GOAL_MEMORY(obj, 0x50, D_002CFCA0);
         result = obj;
         break;
-    case 0xBF:
-        memset(obj, 0, 0x50);
-        obj->pframe = 0;
-        obj->vtable = D_002CFC20;
-        obj->psidebag = 0;
+    case GOALCID_SnapToPoint:
+        INIT_GOAL_MEMORY(obj, 0x50, D_002CFC20);
         func_002562A8(&((GOALSNAPTOPOINT *)obj)->target);
         result = obj;
         break;
     case 0xC0:
-        memset(obj, 0, 0x60);
-        obj->pframe = 0;
-        obj->vtable = D_002CFDA0;
-        obj->psidebag = 0;
+        INIT_GOAL_MEMORY(obj, 0x60, D_002CFDA0);
         result = obj;
         break;
     }
@@ -586,72 +464,48 @@ s32 CbGoalMax(void) {
 }
 
 extern "C" {
-typedef struct SLOTHEAP SLOTHEAP;
+struct SLOTHEAP;
 
-s32 CreateSlotheapSwAlign(SLOTHEAP *, s32, s32, s32);
+struct SLOTHEAP *CreateSlotheapSwAlign(struct SLOTHEAP *heap, s32 slotSize, s32 slotCount, s32 alignment);
 
-extern s32 B_002DD2E0;
+// The node heaps every module shares, and how many modules have asked for each.
+extern s32 B_002DD2E0; // pairs
+extern s32 B_002DD2E4; // varbs
+extern s32 B_002DD2E8; // frames
+extern s32 B_002DD2EC; // procedures
+extern s32 B_002DD2F0; // sidebags
+extern s32 B_002DD2F4; // methods
 
-extern s32 B_002DD2E4;
+extern struct SLOTHEAP B_004520A8;
+extern struct SLOTHEAP B_004520D0;
+extern struct SLOTHEAP B_004520F8;
+extern struct SLOTHEAP B_00452120;
+extern struct SLOTHEAP B_00452148;
+extern struct SLOTHEAP B_00452170;
 
-extern s32 B_002DD2E8;
+#define DEFAULT_INIT_PRIORITY 0xFFFF
+#define NODE_HEAP_ALIGNMENT 0x10
 
-extern s32 B_002DD2EC;
-
-extern s32 B_002DD2F0;
-
-extern s32 B_002DD2F4;
-
-extern SLOTHEAP B_004520A8;
-
-extern SLOTHEAP B_004520D0;
-
-extern SLOTHEAP B_004520F8;
-
-extern SLOTHEAP B_00452120;
-
-extern SLOTHEAP B_00452148;
-
-extern SLOTHEAP B_00452170;
-
-void StaticInitSkySlotheaps(s32 arg0, s32 arg1) {
-    s32 count0;
-    s32 count1;
-    s32 count2;
-    s32 count3;
-    s32 count4;
-    s32 count5;
-
-    if ((arg1 == 0xFFFF) && (arg0 != 0)) {
-        count0 = B_002DD2E0 + 1;
-        B_002DD2E0 = count0;
-        if (count0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+// The module's static initializer: the first module to run creates the shared node heaps.
+void StaticInitSkySlotheaps(s32 initialize, s32 priority) {
+    if ((priority == DEFAULT_INIT_PRIORITY) && (initialize != 0)) {
+        if (++B_002DD2E0 == 1) {
+            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, NODE_HEAP_ALIGNMENT);
         }
-        count1 = B_002DD2E4 + 1;
-        B_002DD2E4 = count1;
-        if (count1 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+        if (++B_002DD2E4 == 1) {
+            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
-        count2 = B_002DD2E8 + 1;
-        B_002DD2E8 = count2;
-        if (count2 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+        if (++B_002DD2E8 == 1) {
+            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, NODE_HEAP_ALIGNMENT);
         }
-        count3 = B_002DD2EC + 1;
-        B_002DD2EC = count3;
-        if (count3 == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+        if (++B_002DD2EC == 1) {
+            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
-        count4 = B_002DD2F0 + 1;
-        B_002DD2F0 = count4;
-        if (count4 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+        if (++B_002DD2F0 == 1) {
+            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, NODE_HEAP_ALIGNMENT);
         }
-        count5 = B_002DD2F4 + 1;
-        B_002DD2F4 = count5;
-        if (count5 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+        if (++B_002DD2F4 == 1) {
+            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, NODE_HEAP_ALIGNMENT);
         }
     }
 }
@@ -661,6 +515,6 @@ extern "C" {
 void StaticInitSkySlotheaps_1EF830(s32, s32);
 
 void func_001EF830(void) {
-    StaticInitSkySlotheaps_1EF830(1, 0xFFFF);
+    StaticInitSkySlotheaps_1EF830(1, DEFAULT_INIT_PRIORITY);
 }
 }

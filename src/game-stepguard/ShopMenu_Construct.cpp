@@ -30,7 +30,7 @@ void ShopMenu_SetDirection(SHOPMENU *, int);
 void ShopMenu_InitPage(SHOPMENU *);
 }
 
-/* A host's ShopMenu: a real class, its vtable emitted by the compiler (src/data holds retail's, D_002D84E8). */
+/* A host's ShopMenu: a real class, its vtable emitted by the compiler (src/data holds retail's). */
 struct ShopMenuHOST : SHOPMENU {
     HOST_MENU_SHARED_SLOTS
     virtual void Slot7() { ShopMenu_Update(this); }

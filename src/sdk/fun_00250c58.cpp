@@ -2,21 +2,18 @@
 #include "types.h"
 #include "mpeg.h"
 #include "ee.h"
+#include "sdk_api.h"
 extern "C" {
 int func_0024B6E8(MPEGHANDLE *); /* returns 1, which nobody here reads */
 void func_0024F8D0(void);
 void func_0024F970(MPEGDEC *, int);
 void func_0024FA38(MPEGDEC *, const char *);
-void func_00250A38(MPEGDEC *, int);
 int func_00250E98(MPEGDEC *, int);
 void func_00252358(MPEGDEC *);
 
 static inline int SyncDisplay(MPEGDEC *decoder)
 {
-    int ok;
-    int value;
-    s64 wide;
-    ok = 1;
+    int ok = 1;
     func_00252358(decoder);
     func_00252358(decoder);
     if (EE_REGISTER(volatile int, 0x1000B020) != 0 && (EE_REGISTER(volatile int, 0x10002010) & 0x4000) == 0) {
@@ -36,8 +33,8 @@ static inline int SyncDisplay(MPEGDEC *decoder)
             }
         }
     }
-    value = EE_REGISTER(volatile int, 0x10002020);
-    wide = EE_REGISTER(volatile s64, 0x10002030);
+    int value = EE_REGISTER(volatile int, 0x10002020);
+    s64 wide = EE_REGISTER(volatile s64, 0x10002030);
     decoder->topBits = (int)wide;
     if (wide < 0) {
         int low = value & 0x1F;

@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+struct ALO;
+struct ASEGBL;
 extern "C" {
-void EnsureAsegBlendDynamic(void *, int, int, void *, int, const int *, const int *, void *);
+void EnsureAsegBlendDynamic(ALO *, int, int, void *, int, const int *, const int *, ASEGBL **);
 }
 
-extern "C" void PostJtLoadSwing(void *pOwner, void *pArg1, void **ppOut)
+/* builds the blend of the swing's three entries at agSwing, 12 bytes each: a weight, then the segment */
+extern "C" void PostJtLoadSwing(ALO *palo, float *agSwing, ASEGBL **ppasegbl)
 {
-    void *pAseg;
-    EnsureAsegBlendDynamic(pOwner, 0xC, 3, pArg1, 0, 0, 0, &pAseg);
-    if (ppOut != 0) *ppOut = pAseg;
+    ASEGBL *pasegbl;
+    EnsureAsegBlendDynamic(palo, 3 * sizeof(float), 3, agSwing, 0, 0, 0, &pasegbl);
+    if (ppasegbl != 0) *ppasegbl = pasegbl;
 }

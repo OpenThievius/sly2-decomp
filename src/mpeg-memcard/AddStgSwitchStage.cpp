@@ -1,22 +1,22 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "stgswitch.h"
+#include "alloc.h"
+
 extern "C" {
-void *AllocateBackMemory(void *);
+void *AllocateBackMemory(ALLOCREQ *);
 
 void AddStgSwitchStage(STGSWITCH *pstgswitch, s32 id) {
-    struct StkParams_1BB950 { s32 size; s32 align; } sp;
-    s32 istage;
-    STGNODE *pnode;
-    istage = pstgswitch->cstage;
-    if (istage < 0x20) {
+    ALLOCREQ req;
+    s32 istage = pstgswitch->cstage;
+    if (istage < CSTGNODE_MAX) {
         pstgswitch->istage = istage;
         pstgswitch->cstage = istage + 1;
-        pnode = pstgswitch->anode + istage;
+        STGNODE *pnode = pstgswitch->anode + istage;
         pnode->id = id;
         pnode->fForward = 1;
-        sp.size = 0x200;
-        sp.align = 0x10;
-        pnode->ents = AllocateBackMemory(&sp);
+        req.cb = 0x200;
+        req.cbAlign = 0x10;
+        pnode->ents = AllocateBackMemory(&req);
     }
 }
 }

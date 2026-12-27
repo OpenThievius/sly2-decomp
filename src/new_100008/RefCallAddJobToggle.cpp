@@ -3,19 +3,18 @@
 #include "refsplice.h"
 struct OBJ;
 extern "C" const ARGTYPES<4> RO_002A3FD8;
-extern "C" void AddJobToggle(OBJ *, int, int, int, int);
+extern "C" void AddJobToggle(OBJ *, int oid, int state, int oidParent, int levelRow);
 
 CRef RefCallAddJobToggle(OBJ *object, int count, CRef *args)
 {
-    ARGTYPES<4> types;
-    int a;
-    int b;
-    int c;
-    int d;
-    types = RO_002A3FD8;
-    RefSetArgsFromSplice(4, args, &types, &a, &b, &c, &d);
+    ARGTYPES<4> aotyp = RO_002A3FD8;
+    int oid;
+    int state;
+    int oidParent;
+    int levelRow;
+    RefSetArgsFromSplice(4, args, &aotyp, &oid, &state, &oidParent, &levelRow);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddJobToggle(object, a,b,c,d);
+    AddJobToggle(object, oid, state, oidParent, levelRow);
     return ref;
 }

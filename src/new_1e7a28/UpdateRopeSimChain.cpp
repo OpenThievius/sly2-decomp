@@ -32,7 +32,7 @@ static inline QW AddScaled(QW start, const QW &direction, float scale)
 static inline QW AddTwoScaled(QW start, const QW &first, float scaleFirst, const QW &second, float scaleSecond)
 {
     QW holderFirst = VectorHolderFromFloat(scaleFirst).m_q;
-    QW valueFirst = first; /* retail loads it before it builds the second scale */
+    QW valueFirst = first; /* first is read before the second scale is made */
     return ScaleAddTwoX(start, valueFirst, holderFirst, second, VectorHolderFromFloat(scaleSecond).m_q);
 }
 
@@ -47,40 +47,40 @@ static inline QW NormalizeOrDefault(QW vector, QW fallback)
 
 /* one frame of the rope: the first node follows what it hangs on, every other one falls, then is pulled back to its distance from the node
    before it and loses the speed along the rope; the result goes into the curve's control points */
-extern "C" void UpdateRopeSimChain(ROPESIM *psim)
+extern "C" void UpdateRopeSimChain(ROPESIM *prope)
 {
     float dt = g_2dded0.dt;
-    QW posPrior = TransformPointByMatrix(psim->posStart, psim->pxfStart->matWorld);
-    int ccv = psim->pcrv->ccv;
-    psim->apos[0] = posPrior;
-    QW &velFirst = psim->avel[0]; /* retail loads avel before the call and keeps it in a saved register across it */
-    QW velPrior = VelocityXfAtPos(psim->pxfStart, 0, posPrior);
+    QW posPrior = TransformPointByMatrix(prope->posStart, prope->pxfStart->matWorld);
+    int ccv = prope->pcrv->ccv;
+    prope->apos[0] = posPrior;
+    QW &velFirst = prope->avel[0];
+    QW velPrior = VelocityXfAtPos(prope->pxfStart, 0, posPrior);
     velFirst = velPrior;
-    int i;
-    for (i = 1; i < ccv; i++) {
+    int icv;
+    for (icv = 1; icv < ccv; icv++) {
         /* the loop's work vector: the acceleration, the step from the node before, then the difference of the two velocities */
-        QW vec = AddScaled(psim->accGravity, psim->avel[i], -psim->rDamping);
-        QW vel = AddScaled(psim->avel[i], vec, dt);
-        QW pos = AddTwoScaled(psim->apos[i], psim->avel[i], dt * 0.5f, vel, dt * 0.5f);
+        QW vec = AddScaled(prope->accGravity, prope->avel[icv], -prope->rDamping);
+        QW vel = AddScaled(prope->avel[icv], vec, dt);
+        QW pos = AddTwoScaled(prope->apos[icv], prope->avel[icv], dt * 0.5f, vel, dt * 0.5f);
         vec = VectorSub(pos, posPrior);
         QW direction = NormalizeOrDefault(vec, g_2a2da0);
         vec = VectorSub(vel, velPrior);
         float sAlong = LaneXMoved(DotProduct(vec, direction));
-        posPrior = AddScaled(posPrior, direction, __builtin_fabsf(psim->as[i] - psim->as[i - 1]));
+        posPrior = AddScaled(posPrior, direction, __builtin_fabsf(prope->as[icv] - prope->as[icv - 1]));
         velPrior = AddScaled(vel, direction, -sAlong);
-        psim->apos[i] = posPrior;
-        psim->avel[i] = velPrior;
+        prope->apos[icv] = posPrior;
+        prope->avel[icv] = velPrior;
     }
-    if (psim->mode == 2) {
-        psim->apos[ccv - 1] = TransformPointByMatrix(psim->posEnd, psim->pxfEnd->matWorld);
-        float sLast = LaneXInGeneralRegister(SqrtX(SquaredLength(VectorSubByReference(psim->apos[ccv - 2], psim->apos[ccv - 1]))));
-        SetRopeSimLength(psim, psim->as[ccv - 2] + sLast);
-        ccv = psim->pcrv->ccv;
+    if (prope->mode == 2) {
+        prope->apos[ccv - 1] = TransformPointByMatrix(prope->posEnd, prope->pxfEnd->matWorld);
+        float sLast = LaneXInGeneralRegister(SqrtX(SquaredLength(VectorSubByReference(prope->apos[ccv - 2], prope->apos[ccv - 1]))));
+        SetRopeSimLength(prope, prope->as[ccv - 2] + sLast);
+        ccv = prope->pcrv->ccv;
     }
-    MATRIX4 matInverse = InvertMatrix4Affine(psim->pcrv->PmatWorld());
-    for (i = 0; i < ccv; i++) {
-        CRV *pcrv = psim->pcrv;
-        pcrv->apos[i] = TransformPointByMatrix(psim->apos[i], matInverse);
+    MATRIX4 matInverse = InvertMatrix4Affine(prope->pcrv->PmatWorld());
+    for (icv = 0; icv < ccv; icv++) {
+        CRV *pcrv = prope->pcrv;
+        pcrv->apos[icv] = TransformPointByMatrix(prope->apos[icv], matInverse);
     }
-    InvalidateCrvCache(psim->pcrv);
+    InvalidateCrvCache(prope->pcrv);
 }

@@ -1,8 +1,11 @@
-extern "C" int *PentryFindSensorLo();
-extern "C" int NGetSensorLoState()
+#include "guard.h"
+extern "C" SENSORENTRY *PentryFindSensorLo(SENSOR *, LO *);
+
+// The state the sensor keeps for the object, -1 when it does not watch it.
+extern "C" int NGetSensorLoState(SENSOR *sensor, LO *object)
 {
-    int *entry = PentryFindSensorLo();
+    SENSORENTRY *entry = PentryFindSensorLo(sensor, object);
     if (entry)
-        return entry[1];
+        return entry->state;
     return -1;
 }

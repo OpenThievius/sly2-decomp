@@ -13,6 +13,8 @@
 #include "lo.h"
 #include "sw.h"
 #include "swfind.h"
+#include "emitter_font_api.h"
+#include "new_1c90d0_api.h"
 
 extern "C" void *AllocateBackMemory(ALLOCREQ *);
 
@@ -45,13 +47,14 @@ extern "C" void func_0013F990(LO *plo, int nLayer)
 {
     u64 bits = (u64)(nLayer & 0xf) << 0x30;
     plo->grfo = (plo->grfo & 0xfff0ffffffffffffUL) | bits;
-    if (FIsBasicDerivedFrom(plo, 0x30)) {
+    if (FIsBasicDerivedFrom(plo, CID_SO)) {
         for (LO *ploChild = (LO *)((SO *)plo)->dlChild.head; ploChild != 0; ploChild = ploChild->ploNext)
             func_0013F990(ploChild, nLayer);
     }
 }
 
-struct PLOSINK { int unk0; int nLayer; int nParam; };
+/* CCloneSink (below) as its Append sees it */
+struct PLOSINK { void *vtable; int nLayer; int cloneid; };
 
 extern "C" void func_001A58D0(LO *, int, int);
 
@@ -59,18 +62,13 @@ extern "C" void func_0013F990_13FA30(LO *, int);
 
 void AddPlosToSink(PLOSINK *psink, int cplo, LO **aplo)
 {
-    if (cplo > 0) {
-        LO **pp = aplo;
-        int n = cplo;
-        do {
-            LO *plo = *pp;
-            func_001A58D0(plo, 0, 0);
-            func_0013F990_13FA30(plo, psink->nLayer);
-            if (psink->nParam != -1) {
-                plo->SetCloneId(psink->nParam, 1);
-            }
-            pp++;
-        } while (--n != 0);
+    for (int i = 0; i < cplo; i++) {
+        LO *plo = aplo[i];
+        func_001A58D0(plo, 0, 0);
+        func_0013F990_13FA30(plo, psink->nLayer);
+        if (psink->cloneid != -1) {
+            plo->SetCloneId(psink->cloneid, 1);
+        }
     }
 }
 
@@ -82,29 +80,23 @@ extern "C" int IsCurrentLevelListed(int count, short *ids)
     if (id == -1)
         return 1;
     short *pid = ids;
-    int index = 0;
-    goto test;
-    do {
-        index++;
-    test:
-        if (index >= count)
+    for (int i = 0; ; i++) {
+        if (i >= count)
             return 0;
-    } while (*pid++ != id);
+        if (*pid++ == id)
+            break;
+    }
     return 1;
 }
 
-/* The sink for the objects of a clone (vtable 0x2CBE38, slot 1 0x13FA30): a flag and the clone id. */
+/* The sink for the objects of a clone: the layer number they are given and their clone id. */
 class CCloneSink : public CPloSink {
 public:
-    int grf;
+    int nLayer;
     int cloneid;
-    CCloneSink() { grf = -1; cloneid = -1; }
+    CCloneSink() { nLayer = -1; cloneid = -1; }
     virtual void Append(int cplo, LO **aplo);
 };
-
-extern "C" int FIsCidDerivedFrom(int cid, int cidBase);
-
-extern "C" int MakeCloneId(int iwl, int n);
 
 extern "C" SCOPE *PcnodeFindOrAddClonePath(SCOPE *pscope, int c, int *acloneid);
 
@@ -119,17 +111,17 @@ extern "C" SW B_003DD490;
 extern "C" void LoadSwObjectsFromBrx(LO *ploParent, BufferedStream *pbis, CPloSink *psinkParent)
 {
     CCloneSink sinkClone;
-    short aid[0x80];
-    int c = pbis->ReadS16();
-    for (int i = 0; i < c; i++) {
-        int kind = pbis->ReadS8();
-        switch (kind) {
+    short aidLevel[0x80];
+    int cobj = pbis->ReadS16();
+    for (int i = 0; i < cobj; i++) {
+        int clevel = pbis->ReadS8();
+        switch (clevel) {
         case -2:
         case -1:
         case 0:
             break;
         default:
-            ReadBufferedStreamBytes(pbis, kind * 2, aid);
+            ReadBufferedStreamBytes(pbis, clevel * 2, aidLevel);
             break;
         }
         CPloSink *psink = psinkParent;
@@ -137,32 +129,32 @@ extern "C" void LoadSwObjectsFromBrx(LO *ploParent, BufferedStream *pbis, CPloSi
         int oid = pbis->ReadS32();
         int isplice = pbis->ReadS16();
         int cb = pbis->ReadS32();
-        switch (kind) {
+        switch (clevel) {
         case 0:
             break;
         case -2:
         case -1: {
             int cloneid = MakeCloneId(B_003DD490.field_0x3F10, -1);
             SCOPE *pscope = PcnodeFindOrAddClonePath(B_003DD490.pscopeDefault, 1, &cloneid);
-            if (kind == -2) {
+            if (clevel == -2) {
                 if (PloFindSwObject_thunk(&B_003DD490, 0x405, oid, 0))
                     goto skip;
-                sinkClone.grf = 1;
+                sinkClone.nLayer = 1;
             } else {
                 if (PloFindSwObject(&B_003DD490, 0x805, oid, 0, pscope))
                     goto skip;
-                sinkClone.grf = 0;
+                sinkClone.nLayer = 0;
             }
             sinkClone.cloneid = cloneid;
             psink = &sinkClone;
             break;
         }
         default:
-            if (IsCurrentLevelListed(kind, aid))
+            if (IsCurrentLevelListed(clevel, aidLevel))
                 break;
-            if (cid == 0x84 || cid == 0x85) {
+            if (cid == CID_JOB || cid == CID_TASK) {
                 LO *plo = PloNew(cid, ploParent, oid, -1);
-                if (cid == 0x84)
+                if (cid == CID_JOB)
                     ((JOB *)plo)->disabled = 1;
                 else
                     ((TASK *)plo)->field_0x50 = 1;

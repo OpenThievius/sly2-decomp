@@ -34,8 +34,8 @@ void ComputeCameraZoneRailCoordinates(TN *tunnel, QW position, QW *localPosition
         *localPosition = RowDots(frame.matrixFake.row[0], frame.matrixFake.row[1], frame.matrixFake.row[2], delta);
         frame.matrixOut = frame.matrixFake;
     } else {
-        QW *rows = (QW *)PmatLoWorld(tunnel);
-        QW axis = rows[0];
+        MATRIX3Q *pmat = PmatLoWorld(tunnel);
+        QW axis = pmat->row[0];
         *direction = ScaleByReciprocalX(axis, SqrtX(DotProduct(axis, axis)));
         *localPosition = ConvertAloPos(0, tunnel, position);
     }

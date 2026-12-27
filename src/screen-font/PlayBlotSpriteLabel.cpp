@@ -12,10 +12,7 @@ void PlayBlotSpriteLabel(BLOT *blot, int label)
             SPRITELABEL *spriteLabel = &sprite->labels[labelIndex];
             if (label != spriteLabel->id)
                 continue;
-            int playing = 0;
-            for (int instanceIndex = 0; instanceIndex < sprite->cinstance; instanceIndex++)
-                if (sprite->insts[instanceIndex].ilabel != -1) playing = 1;
-            if (playing) {
+            if (IsSpritePlaying(sprite)) {
                 RestartSpriteOnLabel(blot, spriteIndex, labelIndex, 0, 0);
                 return;
             }

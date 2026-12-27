@@ -1,24 +1,24 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sw.h"
 #include "titlemenu.h"
+#include "pausemenu.h"
+#include "ub_light_api.h"
+#include "job.h"
 
-extern "C" void func_001A2BD0(int);
 extern "C" void RequestTransition(SW *, int, int, int, int, int);
 extern "C" SW B_003DD490;
 
-/* the language menu: SelectLanguage reads the chosen language from it */
-struct LANGUAGEMENU {
-    u8 unknown_0x0[8];
-    s32 ilanguage;
-};
+struct LANGUAGEMENU;
 
+/* The argument is the PAUSEITEM chosen on the language page; its citemSub is the language. */
 void SelectLanguage(LANGUAGEMENU *menu)
 {
+    PAUSEITEM *item = (PAUSEITEM *)menu;
 #ifdef VERSION_EU
-    func_001A2BD0(g_languageChosen = menu->ilanguage);
-    RequestTransition(&B_003DD490, 0, 0x189, -1, 0, -1);
+    func_001A2BD0(g_languageChosen = item->citemSub);
+    RequestTransition(&B_003DD490, 0, OID_SPAWN_DEFAULT, -1, 0, -1);
 #else
-    func_001A2BD0(menu->ilanguage);
-    RequestTransition(&B_003DD490, 0, 0x189, -1, 1, -1);
+    func_001A2BD0(item->citemSub);
+    RequestTransition(&B_003DD490, 0, OID_SPAWN_DEFAULT, -1, 1, -1);
 #endif
 }

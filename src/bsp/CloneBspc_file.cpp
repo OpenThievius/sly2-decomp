@@ -32,6 +32,14 @@ static inline QW PosOnEdge(QW pos0, QW pos1, float s)
     return BlendX(scale0.m_q, pos0, scale1.m_q, pos1);
 }
 
+/* a child at or past the end of the node array counts as none */
+static inline BSP *PbspClip(BSP *pbsp, BSP *pbspMax)
+{
+    return pbsp < pbspMax ? pbsp : 0;
+}
+
+/* Clips the edge pos0..pos1 against the tree: every stretch of it behind a node with no negative child goes into alsg, joined to the one
+   before when it goes on from it. Returns the number of stretches, clsgMax when there are more. */
 extern "C" int ClsgClipEdgeToBsp(BSP *pbsp, BSP *pbspMax, QW pos0, QW pos1, int clsgMax, LSG *alsg)
 {
     BSPSPAN span;
@@ -41,7 +49,7 @@ extern "C" int ClsgClipEdgeToBsp(BSP *pbsp, BSP *pbspMax, QW pos0, QW pos1, int 
     LSG *plsgCursor = alsg;
     memset(&span, 0, sizeof(span));
     memset(pspan, 0, sizeof(*pspan));
-    span.pbsp = pbsp < pbspMax ? pbsp : 0;
+    span.pbsp = PbspClip(pbsp, pbspMax);
     pspan->s = 1.0f;
     for (;;)
     {
@@ -56,7 +64,7 @@ extern "C" int ClsgClipEdgeToBsp(BSP *pbsp, BSP *pbspMax, QW pos0, QW pos1, int 
                         plsg->apos[1] = PosOnEdge(pos0, pos1, pspan->s);
                         plsg->anormal[1] = pspan->pln;
                         plsg->as[1] = pspan->s;
-                        plsg->aiface[1] = (s32)pspan->psurf;
+                        plsg->apsurf[1] = pspan->psurf;
                     }
                     else
                     {
@@ -72,8 +80,8 @@ extern "C" int ClsgClipEdgeToBsp(BSP *pbsp, BSP *pbspMax, QW pos0, QW pos1, int 
                         plsg->anormal[1] = pspan->pln;
                         plsg->as[0] = sStart;
                         plsg->as[1] = sEnd;
-                        plsg->aiface[0] = (s32)span.psurf;
-                        plsg->aiface[1] = (s32)pspan->psurf;
+                        plsg->apsurf[0] = span.psurf;
+                        plsg->apsurf[1] = pspan->psurf;
                     }
                 }
                 if (pspan <= aspan)
@@ -82,50 +90,50 @@ extern "C" int ClsgClipEdgeToBsp(BSP *pbsp, BSP *pbspMax, QW pos0, QW pos1, int 
             } while (!span.pbsp);
         }
         QW pln = span.pbsp->psurf->normal;
-        float d0 = LaneXMoved(PlaneDistance(pln, pos0));
-        float d1 = LaneXMoved(PlaneDistance(pln, pos1));
-        if (d0 <= 0.0f && d1 <= 0.0f)
+        float dist0 = LaneXMoved(PlaneDistance(pln, pos0));
+        float dist1 = LaneXMoved(PlaneDistance(pln, pos1));
+        if (dist0 <= 0.0f && dist1 <= 0.0f)
         {
             span.pbspEnter = span.pbsp;
-            span.pbsp = span.pbsp->pbspNeg < pbspMax ? span.pbsp->pbspNeg : 0;
+            span.pbsp = PbspClip(span.pbsp->pbspNeg, pbspMax);
         }
-        else if (d0 > 0.0f && d1 > 0.0f)
+        else if (dist0 > 0.0f && dist1 > 0.0f)
         {
             span.pbspEnter = 0;
-            span.pbsp = span.pbsp->pbspPos < pbspMax ? span.pbsp->pbspPos : 0;
+            span.pbsp = PbspClip(span.pbsp->pbspPos, pbspMax);
         }
         else
         {
             float sEnd = pspan->s;
-            float u = d0 / (d0 - d1);
-            float dStart = d1 * span.s + (1.0f - span.s) * d0;
-            float dEnd = d1 * sEnd + (1.0f - sEnd) * d0;
-            if (span.s < u && u < sEnd)
+            float s = dist0 / (dist0 - dist1);
+            float distStart = dist1 * span.s + (1.0f - span.s) * dist0;
+            float distEnd = dist1 * sEnd + (1.0f - sEnd) * dist0;
+            if (span.s < s && s < sEnd)
             {
                 pspan++;
-                pspan->s = u;
+                pspan->s = s;
                 pspan->pln = pln;
                 pspan->psurf = span.pbsp->psurf;
-                if (dStart <= 0.0f)
+                if (distStart <= 0.0f)
                 {
                     pspan->pbspEnter = 0;
-                    pspan->pbsp = span.pbsp->pbspPos < pbspMax ? span.pbsp->pbspPos : 0;
+                    pspan->pbsp = PbspClip(span.pbsp->pbspPos, pbspMax);
                 }
                 else
                 {
                     pspan->pbspEnter = span.pbsp;
-                    pspan->pbsp = span.pbsp->pbspNeg < pbspMax ? span.pbsp->pbspNeg : 0;
+                    pspan->pbsp = PbspClip(span.pbsp->pbspNeg, pbspMax);
                 }
             }
-            if (dStart < 0.0f || (dStart == 0.0f && dEnd <= 0.0f))
+            if (distStart < 0.0f || (distStart == 0.0f && distEnd <= 0.0f))
             {
                 span.pbspEnter = span.pbsp;
-                span.pbsp = span.pbsp->pbspNeg < pbspMax ? span.pbsp->pbspNeg : 0;
+                span.pbsp = PbspClip(span.pbsp->pbspNeg, pbspMax);
             }
             else
             {
                 span.pbspEnter = 0;
-                span.pbsp = span.pbsp->pbspPos < pbspMax ? span.pbsp->pbspPos : 0;
+                span.pbsp = PbspClip(span.pbsp->pbspPos, pbspMax);
             }
         }
     }
@@ -143,83 +151,87 @@ extern "C" s32 PruneBsp__FP3BSPP6VECTORfPP3BSP(BSP *pbsp, BSP *pbspMax, QW pos, 
         distance = LaneX(PlaneDistance(pbsp->psurf->normal, pos));
         if (distance > radius)
         {
-            pbsp = pbsp->pbspPos < pbspMax ? pbsp->pbspPos : 0;
+            pbsp = PbspClip(pbsp->pbspPos, pbspMax);
         }
         else if (distance < -radius)
         {
-            pbsp = pbsp->pbspNeg < pbspMax ? pbsp->pbspNeg : 0;
+            pbsp = PbspClip(pbsp->pbspNeg, pbspMax);
         }
         else
         {
-            BSP *pbspNeg = pbsp->pbspNeg < pbspMax ? pbsp->pbspNeg : 0;
-            s32 resultNeg;
+            BSP *pbspNeg = PbspClip(pbsp->pbspNeg, pbspMax);
+            s32 sideNeg;
             if (pbspNeg)
             {
-                resultNeg = PruneBsp__FP3BSPP6VECTORfPP3BSP(pbspNeg, pbspMax, pos, radius, pcbspLeft, ppbspNext);
+                sideNeg = PruneBsp__FP3BSPP6VECTORfPP3BSP(pbspNeg, pbspMax, pos, radius, pcbspLeft, ppbspNext);
                 pbspNeg = *ppbspNext - 1;
             }
             else
             {
-                resultNeg = 0;
+                sideNeg = BSPSIDE_Back;
             }
-            BSP *pbspPos = pbsp->pbspPos < pbspMax ? pbsp->pbspPos : 0;
-            s32 resultPos;
+            BSP *pbspPos = PbspClip(pbsp->pbspPos, pbspMax);
+            s32 sidePos;
             if (pbspPos)
             {
-                resultPos = PruneBsp__FP3BSPP6VECTORfPP3BSP(pbspPos, pbspMax, pos, radius, pcbspLeft, ppbspNext);
+                sidePos = PruneBsp__FP3BSPP6VECTORfPP3BSP(pbspPos, pbspMax, pos, radius, pcbspLeft, ppbspNext);
                 pbspPos = *ppbspNext - 1;
             }
             else
             {
-                resultPos = 1;
+                sidePos = BSPSIDE_Front;
             }
-            if (resultNeg == resultPos && resultPos != 2)
+            if (sideNeg == sidePos && sidePos != BSPSIDE_Split)
             {
-                return resultPos;
+                return sidePos;
             }
             if (*pcbspLeft <= 0)
             {
-                return 1;
+                return BSPSIDE_Front;
             }
             BSP *pbspNew = *ppbspNext;
             *ppbspNext = pbspNew + 1;
             (*pcbspLeft)--;
             pbspNew->psurf = pbsp->psurf;
-            switch (resultNeg)
+            switch (sideNeg)
             {
-            case 0:
+            case BSPSIDE_Back:
                 pbspNew->pbspNeg = 0;
                 break;
-            case 1:
+            case BSPSIDE_Front:
                 pbspNew->pbspNeg = &D_002BBB10;
                 break;
-            case 2:
+            case BSPSIDE_Split:
                 pbspNew->pbspNeg = pbspNeg;
                 break;
             }
-            switch (resultPos)
+            switch (sidePos)
             {
-            case 0:
+            case BSPSIDE_Back:
                 pbspNew->pbspPos = &D_002BBB20;
                 break;
-            case 1:
+            case BSPSIDE_Front:
                 pbspNew->pbspPos = 0;
                 break;
-            case 2:
+            case BSPSIDE_Split:
                 pbspNew->pbspPos = pbspPos;
                 break;
             }
-            return 2;
+            return BSPSIDE_Split;
         }
     }
     return distance > 0.0f;
 }
 
+/* GEOMSURF::grf: already in the list */
+#define GEOMSURF_COLLECTED 0x4000
+
+/* adds to *pppsurf the faces of the nodes that split the points */
 extern "C" s32 bevy_physics_point_118d08(BSP *pbsp, BSP *pbspMax, s32 cpos, QW *apos, s32 *pcLeft, GEOMSURF ***pppsurf)
 {
     if (cpos == 0)
     {
-        return 1;
+        return BSPSIDE_Front;
     }
     while (pbsp)
     {
@@ -231,45 +243,45 @@ extern "C" s32 bevy_physics_point_118d08(BSP *pbsp, BSP *pbspMax, s32 cpos, QW *
             distanceMin = distance < distanceMin ? distance : distanceMin;
             distanceMax = distance > distanceMax ? distance : distanceMax;
         }
-        if (distanceMin > 0.0001f)
+        if (distanceMin > BSP_PLANE_EPSILON)
         {
-            pbsp = pbsp->pbspPos < pbspMax ? pbsp->pbspPos : 0;
+            pbsp = PbspClip(pbsp->pbspPos, pbspMax);
             if (!pbsp)
             {
-                return 1;
+                return BSPSIDE_Front;
             }
         }
-        else if (distanceMax < -0.0001f)
+        else if (distanceMax < -BSP_PLANE_EPSILON)
         {
-            pbsp = pbsp->pbspNeg < pbspMax ? pbsp->pbspNeg : 0;
+            pbsp = PbspClip(pbsp->pbspNeg, pbspMax);
             if (!pbsp)
             {
-                return 0;
+                return BSPSIDE_Back;
             }
         }
         else
         {
-            BSP *pbspNeg = pbsp->pbspNeg < pbspMax ? pbsp->pbspNeg : 0;
-            s32 resultNeg = pbspNeg ? bevy_physics_point_118d08(pbspNeg, pbspMax, cpos, apos, pcLeft, pppsurf) : 0;
-            BSP *pbspPos = pbsp->pbspPos < pbspMax ? pbsp->pbspPos : 0;
-            s32 resultPos = pbspPos ? bevy_physics_point_118d08(pbspPos, pbspMax, cpos, apos, pcLeft, pppsurf) : 1;
-            if (resultNeg == resultPos && resultNeg != 2)
+            BSP *pbspNeg = PbspClip(pbsp->pbspNeg, pbspMax);
+            s32 sideNeg = pbspNeg ? bevy_physics_point_118d08(pbspNeg, pbspMax, cpos, apos, pcLeft, pppsurf) : BSPSIDE_Back;
+            BSP *pbspPos = PbspClip(pbsp->pbspPos, pbspMax);
+            s32 sidePos = pbspPos ? bevy_physics_point_118d08(pbspPos, pbspMax, cpos, apos, pcLeft, pppsurf) : BSPSIDE_Front;
+            if (sideNeg == sidePos && sideNeg != BSPSIDE_Split)
             {
-                return resultNeg;
+                return sideNeg;
             }
             if (*pcLeft <= 0)
             {
-                return 1;
+                return BSPSIDE_Front;
             }
             GEOMSURF *psurf = pbsp->psurf;
-            if (!(psurf->grf & 0x4000))
+            if (!(psurf->grf & GEOMSURF_COLLECTED))
             {
                 GEOMSURF **ppsurfOut = (*pppsurf)++;
                 *ppsurfOut = psurf;
-                psurf->grf |= 0x4000;
+                psurf->grf |= GEOMSURF_COLLECTED;
             }
-            return 2;
+            return BSPSIDE_Split;
         }
     }
-    return 1;
+    return BSPSIDE_Front;
 }

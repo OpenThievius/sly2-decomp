@@ -1,11 +1,11 @@
 #include "streamamb.h"
 extern "C" void SetAmbGrf(STREAMAMB *, int, int);
 extern "C" void ContinueAmb(STREAMAMB *);
-extern "C" void OnStreamAmbStarted(int started, s64 handle)
+extern "C" void OnStreamAmbStarted(int voice, s64 handle)
 {
     STREAMAMB *amb = (STREAMAMB *)handle;
-    amb->voice = started;
-    if (started) {
+    amb->voice = voice;
+    if (voice) {
         SetAmbGrf(amb, 0x1000, 0x1000);
     } else {
         ContinueAmb(amb);

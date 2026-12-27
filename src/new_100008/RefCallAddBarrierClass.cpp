@@ -1,16 +1,16 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-struct BASIC;
-extern "C" void AddBarrierClass(BASIC *, int);
+struct BARRIER;
+extern "C" void AddBarrierClass(BARRIER *, int cid);
 
-extern "C" CRef RefCallAddBarrierClass(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallAddBarrierClass(BARRIER *barrier, int count, CRef *args)
 {
     int aotyp[1] = {7};
-    int value;
-    RefSetArgsFromSplice(1, args, aotyp, &value);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
-    AddBarrierClass(object, value);
-    return refResult;
+    int cid;
+    RefSetArgsFromSplice(1, args, aotyp, &cid);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    AddBarrierClass(barrier, cid);
+    return ref;
 }

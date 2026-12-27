@@ -19,13 +19,12 @@ extern "C" int func_00252148(Unit *unit, int bitCount);
 #define HW_REGISTER (EE_REGISTER(u32, 0x10002010))
 #define HW_VOLATILE (EE_REGISTER(volatile u32, 0x10002010))
 extern "C" void func_002540B0(Unit *unit) {
-    int value;
     unit->field174 = func_00252148(unit, 4);
     unit->field178 = func_00252148(unit, 4);
     unit->field17C = func_00252148(unit, 4);
     unit->field180 = func_00252148(unit, 4);
     HW_REGISTER = (HW_REGISTER & 0xFFFCFFFF) | (func_00252148(unit, 2) << 16);
-    value = func_00252148(unit, 2);
+    int value = func_00252148(unit, 2);
     unit->field184 = value;
     if (unit->fieldE8 == 0)
         unit->fieldE8 = value;

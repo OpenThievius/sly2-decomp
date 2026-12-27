@@ -7,7 +7,7 @@ extern SW B_003DD490;
 extern "C" {
 CRef RefGetSaveValue(SAVEVARS *, SAVEPATH *, SAVEDATA *);
 
-/* 0x2581C0: reads a save value with the world's save variables; the CRef is returned through the caller's slot */
+/* reads a save value with the world's save variables */
 CRef RefGetGameSaveValue(SAVEPATH *path, SAVEDATA *data) {
     return RefGetSaveValue(&B_003DD490.savevars, path, data);
 }

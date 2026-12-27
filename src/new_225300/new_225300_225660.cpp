@@ -10,6 +10,7 @@
 #include "stepguard.h"
 #include "dysh.h"
 #include "goal.h"
+#include "goals.h"
 
 extern SW B_003DD490;
 
@@ -33,8 +34,6 @@ extern "C" void SetGadgetObjState(GADGETOBJ *, int);
 
 extern "C" QW PosLoWorld(LO *);
 
-extern "C" int FCanSetGuardMode(STEPGUARD *, int);
-
 extern "C" void PostGuardStunCommand(STEPGUARD *, void *);
 
 extern "C" void SetDyshState(DYSH *pdysh, int state)
@@ -43,7 +42,7 @@ extern "C" void SetDyshState(DYSH *pdysh, int state)
         return;
     if (pdysh->state == 5 && pdysh->pguard != 0) {
         RemoveSoXa__FP2SOP2XA(pdysh->pguard, &pdysh->xa);
-        GOAL *pgoal = func_00205458(pdysh->pguard, 0xB0);
+        GOAL *pgoal = func_00205458(pdysh->pguard, GOALCID_B0);
         if (pgoal != 0)
             func_0017A8C8(pgoal, 2);
         if (pdysh->pguard->field_0xFC4 != 0)
@@ -59,16 +58,16 @@ extern "C" void SetDyshState(DYSH *pdysh, int state)
             pos = PosLoWorld(pdysh);
         QW posSearch = pos;
         STEPGUARD *apguard[0x20];
-        int cguard = CploFindSwObjectsByClass(&B_003DD490, 0x105, 0x38, 0, 0x20, (LO **)apguard);
+        int cguard = CploFindSwObjectsByClass(&B_003DD490, 0x105, CID_STEPGUARD, 0, 0x20, (LO **)apguard);
         STEPGUARD *pguardClosest = 0;
         float sClosest = 400.0f;
         for (int iguard = 0; iguard < cguard; iguard++) {
             STEPGUARD *pguard = apguard[iguard];
             if (FCanSetGuardMode(pguard, 0xB)) {
                 pos = PosLoWorld(pguard);
-                float s = LaneX(SqrtX(SquaredLength(VectorSub(pos, posSearch))));
-                if (s < sClosest) {
-                    sClosest = s;
+                float sGuard = LaneX(SqrtX(SquaredLength(VectorSub(pos, posSearch))));
+                if (sGuard < sClosest) {
+                    sClosest = sGuard;
                     pguardClosest = pguard;
                 }
             }
@@ -78,12 +77,12 @@ extern "C" void SetDyshState(DYSH *pdysh, int state)
             pdysh->xa.pwater = (WATER *)pdysh;
             pdysh->xa.pso = pguardClosest;
             AddSoXa__FP2SOP2XA(pguardClosest, &pdysh->xa);
-            VECTOR vec;
-            *(QW *)&vec = pguardClosest->GetVelocityVec();
-            VectorHolder scale = VectorHolderFromMemory(D_002C43F0); // retail: lw rX,off(rY); qmtc2.ni rX
-            *(QW *)&vec = VectorScaleX(*(QW *)&vec, scale.m_q);
-            vec.z = D_FLT_002C43F4;
-            pguardClosest->Slot35(*(QW *)&vec);
+            VECTOR vel;
+            *(QW *)&vel = pguardClosest->GetVelocityVec();
+            VectorHolder scale = VectorHolderFromMemory(D_002C43F0);
+            *(QW *)&vel = VectorScaleX(*(QW *)&vel, scale.m_q);
+            vel.z = D_FLT_002C43F4;
+            pguardClosest->Slot35(*(QW *)&vel);
             PostGuardStunCommand(pguardClosest, 0);
         }
     }

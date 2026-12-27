@@ -9,47 +9,47 @@ extern "C" float D_002C0C00; /* the tolerance: a point this near to a line is tr
 /* the face of the graph that holds the point in the xy plane, or 0 */
 extern "C" CGF *PcgtPointInCgSafe(CG *pcg, CGE *pcge, QW pos, int grf)
 {
-    CGE *pnode = pcge;
-    CGE *anode = pcg->acge;
-    CGE *pnodeMax = anode + pcg->ccge;
-    QW posPlane = VectorFromFloats3(LaneX(pos), LaneYInGeneralRegister(pos), -1.0f);
-    VECTOR vecPlane;
-    *(QW *)&vecPlane = posPlane; /* retail stores it and never reads it back */
-    int grfLeaf = 0x4000;
-    if (grf & 1)
-        grfLeaf = 0x8000;
-    while (pnode != pnodeMax) {
-        float dist = LaneX(DotProduct(*(QW *)pnode, posPlane));
-        int ichild;
+    CGE *pcgeNode = pcge;
+    CGE *acge = pcg->acge;
+    CGE *pcgeMax = acge + pcg->ccge;
+    QW probe = VectorFromFloats3(LaneX(pos), LaneYInGeneralRegister(pos), -1.0f);
+    VECTOR vecProbe;
+    *(QW *)&vecProbe = probe; /* stored and not read */
+    int grfLeaf = CGE_LEAF_INSIDE;
+    if (grf & CG_ALL_LEAVES)
+        grfLeaf = CGE_LEAF;
+    while (pcgeNode != pcgeMax) {
+        float dist = LaneX(DotProduct(*(QW *)pcgeNode, probe));
+        int icge;
         if (dist < -D_002C0C00) {
-            ichild = pnode->aicge[0];
+            icge = pcgeNode->aicge[0];
         } else if (D_002C0C00 < dist) {
-            ichild = pnode->aicge[1];
+            icge = pcgeNode->aicge[1];
         } else {
-            ichild = pnode->aicge[1];
-            if (ichild & 0x8000) {
-                if (ichild & grfLeaf) {
-                    ichild &= 0x3FFF;
-                    return pcg->acgf + ichild;
+            icge = pcgeNode->aicge[1];
+            if (icge & CGE_LEAF) {
+                if (icge & grfLeaf) {
+                    icge &= CGE_LEAF_FACE;
+                    return pcg->acgf + icge;
                 }
             } else {
-                CGE *pnodeFront = anode + ichild;
-                if (pnodeFront != pnodeMax) {
-                    CGF *pcgt = PcgtPointInCgSafe(pcg, pnodeFront, pos, grf);
+                CGE *pcgeFront = acge + icge;
+                if (pcgeFront != pcgeMax) {
+                    CGF *pcgt = PcgtPointInCgSafe(pcg, pcgeFront, pos, grf);
                     if (pcgt != 0)
                         return pcgt;
                 }
             }
-            ichild = pnode->aicge[0];
+            icge = pcgeNode->aicge[0];
         }
-        if (ichild & 0x8000) {
-            if (ichild & grfLeaf) {
-                ichild &= 0x3FFF;
-                return pcg->acgf + ichild;
+        if (icge & CGE_LEAF) {
+            if (icge & grfLeaf) {
+                icge &= CGE_LEAF_FACE;
+                return pcg->acgf + icge;
             }
             break;
         }
-        pnode = anode + ichild;
+        pcgeNode = acge + icge;
     }
     return 0;
 }

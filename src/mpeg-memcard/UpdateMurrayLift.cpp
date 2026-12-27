@@ -1,33 +1,35 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "murray.h"
 #include "carry.h"
 extern "C" void SetMurrayState(MURRAY *, int);
 extern "C" int FAsegaGone(void *);
-void UpdateMurrayLift(MURRAY *m)
+void UpdateMurrayLift(MURRAY *pmurray)
 {
+    int liftState;
     for (;;) {
-        int a = m->field_0x1450;
-        switch (a) {
+        liftState = pmurray->field_0x1450;
+        switch (liftState) {
         case -1: break;
         case 1:
-            if (m->field_0x1448) {
-                if (!m->ploCarried) {
-                    SetMurrayState(m, 0);
+            if (pmurray->field_0x1448) {
+                if (!pmurray->ploCarried) {
+                    SetMurrayState(pmurray, MURRAYS_Stand);
                 } else {
-                    u64 bit = (((CARRY *)m->ploCarried)->pso->grfo >> 60) & 1;
-                    if (!bit) {
-                        SetMurrayState(m, 0);
-                        m->ploCarried = 0;
+                    u64 fInWorld = (((CARRY *)pmurray->ploCarried)->pso->grfo >> 60) & 1;
+                    if (!fInWorld) {
+                        SetMurrayState(pmurray, MURRAYS_Stand);
+                        pmurray->ploCarried = 0;
                     }
                 }
             }
             break;
         case 2:
-            if (FAsegaGone(m->field_0x1030))
-                SetMurrayState(m, 5);
+            if (FAsegaGone(pmurray->field_0x1030))
+                SetMurrayState(pmurray, MURRAYS_Carry);
             break;
         }
-        if (m->field_0x1450 == a || m->field_0x1450 == -1)
+        if (pmurray->field_0x1450 == liftState || pmurray->field_0x1450 == -1)
             return;
     }
 }

@@ -1,16 +1,16 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
+
 extern "C" void SetSndbankMasterVolume(void *, float);
 
-CRef RefCallSetSndbankMasterVolume(void *self, int count, CRef *args)
+CRef RefCallSetSndbankMasterVolume(void *object, int count, CRef *args)
 {
-    int aotyp[1];
-    float value;
-    aotyp[0] = 0x1;
-    RefSetArgsFromSplice(1, args, aotyp, &value);
+    int aotyp[1] = {1};
+    float volume;
+    RefSetArgsFromSplice(1, args, aotyp, &volume);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    SetSndbankMasterVolume(self, value);
+    SetSndbankMasterVolume(object, volume);
     return ref;
 }

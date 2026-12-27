@@ -13,6 +13,9 @@ struct OXA;
 struct GEOM;
 struct RO;
 
+#define CID_SO 0x30 /* SO's class in the class table (FIsBasicDerivedFrom) */
+#define SO_CINTERACT 0x1A /* how many take bits SO::ainteract has a byte for */
+
 struct SO : LO {
     virtual void Slot49(int value);     /* 49: func_0010DAF0 passes -1 */
     virtual void GetCpdefi(struct CPDEFI *pcpdefi); /* 50: GetSoCpdefi; GetCmCpdefi, GetJtCpdefi pass the CPDEFI to fill (no override reads $f12) */
@@ -35,8 +38,8 @@ struct SO : LO {
     virtual void Slot65();
     virtual void Slot66();
     virtual void Slot67();
-    virtual void Slot68();
-    virtual void Slot69();
+    virtual void Slot68(struct DZ *pdz, struct DZCONTACT *pcontact, s32 grf, int ixpd); /* 68: FillDzgDz calls it on each side of the new row's contact */
+    virtual void Slot69(void *paside, QW pos, QW *pvelocity); /* 69: FillDzgDz passes a contact's side and point, and reads the result back */
     virtual void Slot70();              /* 70: called without arguments (ProjectSoTransform) */
     virtual void Slot71(struct XA *pxa); /* 71: UpdateSoDriven calls it on each XA's water, with the XA */
     virtual void Slot72(void *pwater, float dt); /* 72: AddWaterExternalAccelerations */
@@ -65,7 +68,7 @@ struct SO : LO {
                                        func_001F7950 read the same object (+0x6C) as PHYS */
     /* 0xF0 */ QW dposPending;     /* func_001FA528 (slot 67 of the classes that have it): added to pxfLinear's position, then cleared */
     /* 0x100 */ QW drotPending;    /* the same: a rotation vector (axis times radians), applied to pxfAngular's matrix, then cleared */
-    /* 0x110 */ u8 ainteract[0x1A];    /* GrficFromAlo (reads one byte per take bit), SetAloInteract (writes it): two readers agree */
+    /* 0x110 */ u8 ainteract[SO_CINTERACT]; /* GrficFromAlo (reads one byte per take bit), SetAloInteract (writes it): two readers agree */
     u8 unknown_0x12A[0x2];
     /* 0x12C */ f32 uFade;             /* UpdateSo, InitFragile */
     /* 0x130 */ f32 duFade;            /* the same functions */
@@ -101,4 +104,18 @@ SLY2_OFFSET_CHECK(SO, uFade, 0x12C);
 SLY2_OFFSET_CHECK(SO, duFade, 0x130);
 SLY2_OFFSET_CHECK(SO, grfso, 0x148);
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void AddSoGeomToOxa(SO *pso, GEOM *pgeom);
+void RecalcSoLocked(SO *pso);
+void RemoveSoGeomFromOxa(SO *pso, GEOM *pgeom);
+void RemoveSoGeomsFromOxa(SO *pso);
+void func_001F2468(SO *pso);
+void func_001F3900(SO *pso);
+void func_001F4B58(SO *pso);
+}
+#endif
+
 #endif

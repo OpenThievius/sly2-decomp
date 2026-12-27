@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "sw.h"
+#include "new_14d1d0_api.h"
 extern "C" void PrimeSlotheap(SLOTHEAP *);
 extern "C" void func_0020E338(SW *);
 extern "C" void func_0020E2B0(SW *);
@@ -13,9 +14,7 @@ extern "C" void func_001C10C8(SW *);
 extern "C" void func_00210940(SW *);
 extern "C" void FindTargetIndicatorTemplate(SW *);
 extern "C" void ShutdownSplice__Fv(void *);
-extern "C" void UpdateSwCallbacks(SW *);
 extern "C" void BuildPzgraphAdjacency(PZGRAPH *);
-extern "C" void func_0014D470(void *);
 extern "C" void bevy_camera_follow_activity(void *, int, int);
 extern "C" char B_003D9E70[], B_002DDF40[], B_002DEB30[];
 void func_0020E740(SW *sw)
@@ -37,16 +36,11 @@ void func_0020E740(SW *sw)
     ShutdownSplice__Fv(B_003D9E70);
     for (;;) {
         UpdateSwCallbacks(sw);
-        LO **end = sw->pploPostLoadEnd;
-        LO **begin = sw->pploPostLoadBegin;
-        if (end == begin)
+        if (sw->pploPostLoadEnd == sw->pploPostLoadBegin)
             break;
-        LO **current = begin;
-        if (current < end) {
-            do {
-                LO *plo = *current++;
-                plo->PostLoad();
-            } while (current < sw->pploPostLoadEnd);
+        for (LO **pplo = sw->pploPostLoadBegin; pplo < sw->pploPostLoadEnd;) {
+            LO *plo = *pplo++;
+            plo->PostLoad();
         }
         sw->pploPostLoadEnd = sw->pploPostLoadBegin;
     }

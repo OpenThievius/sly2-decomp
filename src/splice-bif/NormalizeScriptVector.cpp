@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "cref.h"
+#include "splicebuiltins.h"
 #include "timedcall.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
@@ -16,7 +17,7 @@ extern "C" CRef NormalizeScriptVector(int count, CRef *arguments)
 {
     CRef result;
     ConstructScriptValueVector(&result, arguments[0].m_tag.m_pvector);
-    if (arguments[1].m_tagk == 0) {
+    if (arguments[1].m_tagk == SCRIPT_TAG_EMPTY_LIST) {
         QW *fallback = &g_2a2dd0;
         QW vector = VectorFromQuad(*(QW *)result.m_tag.m_pvector);
         QW length = SqrtX(SquaredLength(vector));

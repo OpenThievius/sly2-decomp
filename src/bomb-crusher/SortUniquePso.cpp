@@ -1,13 +1,20 @@
 #include "sly2.h"
 extern "C" s32 func_0013B7A0();
 extern "C" void qsort(void *, int, int, int (*)(const void *, const void *));
-void SortUniquePso(void *unused, int *pcount, int *apso)
+/* sorts the objects with func_0013B7A0 and drops the repeats */
+void SortUniquePso(void *unused, int *pcpso, int *apso)
 {
-    int count = *pcount;
-    if (count >= 2) {
-        qsort(apso, count, 4, (int (*)(const void *, const void *))func_0013B7A0);
-        int *last = apso; int *end = apso + count;
-        for (int *next = apso; next < end; next++) { if (*last != *next) { last++; *last = *next; } }
-        *pcount = (int)(last - apso) + 1;
+    int cpso = *pcpso;
+    if (cpso >= 2) {
+        qsort(apso, cpso, 4, (int (*)(const void *, const void *))func_0013B7A0);
+        int *ppsoLast = apso;
+        int *ppsoEnd = apso + cpso;
+        for (int *ppsoNext = apso; ppsoNext < ppsoEnd; ppsoNext++) {
+            if (*ppsoLast != *ppsoNext) {
+                ppsoLast++;
+                *ppsoLast = *ppsoNext;
+            }
+        }
+        *pcpso = (int)(ppsoLast - apso) + 1;
     }
 }

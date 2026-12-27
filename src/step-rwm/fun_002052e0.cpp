@@ -12,7 +12,7 @@ extern "C" void func_002052E0(STEP *self, LO *other)
             MATRIX4 matrix = *other->PmatWorld();
             self->TranslateToPos(TransformPoint(VectorScaleX(self->posLocal, VectorHolderFromFloat(-1.0f).m_q), matrix.row[0], matrix.row[1], matrix.row[2], matrix.row[3]));
             self->Slot30(&matrix);
-            if (FIsBasicDerivedFrom(self, 0x34)) {
+            if (FIsBasicDerivedFrom(self, CID_JT)) {
                 JT *jt = (JT *)self;
                 jt->look = ScaleAddX(matrix.row[3], g_2a2dc0, VectorHolderFromWord(*(u32 *)&jt->field_0x1048).m_q);
             }

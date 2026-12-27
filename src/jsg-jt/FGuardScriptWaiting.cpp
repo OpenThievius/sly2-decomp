@@ -12,16 +12,13 @@ int FGoalAnimDone(void *, PCMD *);
 void func_00209818(void *, float);
 void Goal_Pop(void *);
 }
-// Retail loads pbeh->pcmd into $v0 for the switch, then copies it to $a1 (daddu $a1,$v0) before the jump table, and every
-// case passes that copy as the second argument without reloading it. That copy is what gcse inserts when each case reads
-// pbeh->pcmd again into its own pseudo: a scoped local per case (bound to the value the case passes on) reproduces it, while one
-// local before the switch is loaded straight into $a1 (score 9) and passing pbeh->pcmd directly reloads it per call (score 27).
+/* whether the guard is still busy with its current command; when it is done, its goal is popped */
 extern "C" int FGuardScriptWaiting(GUARDSCRIPTBEH *pbeh)
 {
     if (pbeh->fWaiting == 0)
         return 0;
     switch (pbeh->pcmd->type) {
-    case 6: {
+    case PCMDK_Run: {
         PCMD *pcmd = pbeh->pcmd;
         switch (((STEPGUARD *)pbeh->pstep)->modePath) {
         case -1:
@@ -39,7 +36,7 @@ extern "C" int FGuardScriptWaiting(GUARDSCRIPTBEH *pbeh)
         }
         break;
     }
-    case 7: {
+    case PCMDK_Goto: {
         PCMD *pcmd = pbeh->pcmd;
         if (GoalGoto_FArrived(pbeh->pgoalChild, pcmd)) {
             pbeh->fWaiting = 0;
@@ -47,12 +44,12 @@ extern "C" int FGuardScriptWaiting(GUARDSCRIPTBEH *pbeh)
         }
         break;
     }
-    case 5:
+    case PCMDK_Pause:
         if (((PCMDPAUSE *)pbeh->pcmd)->dtPause < g_2dded0.t - pbeh->tPause)
             pbeh->fWaiting = 0;
         break;
-    case 13:
-    case 14: {
+    case PCMDK_Leap:
+    case PCMDK_Anim: {
         PCMD *pcmd = pbeh->pcmd;
         if (FGoalAnimDone(pbeh->pgoalChild, pcmd))
             pbeh->fWaiting = 0;

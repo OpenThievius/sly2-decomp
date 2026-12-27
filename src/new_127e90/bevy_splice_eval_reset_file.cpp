@@ -24,29 +24,39 @@ struct Gc {
 
 extern Gc g_2dd598;
 
+/* marks a pair or a frame not yet reached and stacks it */
+static inline void MarkPair(Gc *gc, CPair *ppair)
+{
+    if (((GNODE *)ppair)->gen != g_2dd598.gen) {
+        ((GNODE *)ppair)->gen = g_2dd598.gen;
+        gc->apair[gc->cpair++] = ppair;
+    }
+}
+
+static inline void MarkFrame(Gc *gc, CFrame *pframe)
+{
+    if (pframe->node.gen != g_2dd598.gen) {
+        pframe->node.gen = g_2dd598.gen;
+        gc->aframe[gc->cframe++] = pframe;
+    }
+}
+
+/* marks what the stacked nodes refer to, stacking each node reached for the first time, until the three stacks are empty */
 extern "C" void bevy_splice_eval_reset(Gc *gc)
 {
     GNODE *node;
     CFrame *frame;
     CPair *pair;
     for (;;) {
-        if (gc->cframe > 0)
-            frame = gc->aframe[--gc->cframe];
-        else
-            frame = 0;
+        frame = gc->cframe > 0 ? gc->aframe[--gc->cframe] : 0;
         if (frame) {
             for (VARB *binding = frame->pvarb; binding; binding = binding->pvarbNext) {
                 CRef *ref = &binding->ref;
                 binding->node.gen = g_2dd598.gen;
                 switch (ref->m_tagk) {
-                case TAGK_Pair: {
-                    CPair *target = ref->m_tag.m_ppair;
-                    if (((GNODE *)target)->gen != g_2dd598.gen) {
-                        ((GNODE *)target)->gen = g_2dd598.gen;
-                        gc->apair[gc->cpair++] = target;
-                    }
+                case TAGK_Pair:
+                    MarkPair(gc, ref->m_tag.m_ppair);
                     break;
-                }
                 case TAGK_Proc:
                     node = &ref->m_tag.m_pproc->node;
                     if (node->gen != g_2dd598.gen) {
@@ -55,17 +65,13 @@ extern "C" void bevy_splice_eval_reset(Gc *gc)
                     }
                     break;
                 case TAGK_Method:
-                    /* retail marks the node of the last TAGK_Proc binding, not the method (stale pointer in the original) */
+                    // Bug: node still holds what an earlier step left in it, if anything, so the method's own node is not marked.
                     node->gen = g_2dd598.gen;
                     break;
                 }
             }
             for (int index = 0; index < frame->cpframeParent; index++) {
-                CFrame *parent = frame->apframeParent[index];
-                if (parent->node.gen != g_2dd598.gen) {
-                    parent->node.gen = g_2dd598.gen;
-                    gc->aframe[gc->cframe++] = parent;
-                }
+                MarkFrame(gc, frame->apframeParent[index]);
             }
             continue;
         }
@@ -79,33 +85,18 @@ extern "C" void bevy_splice_eval_reset(Gc *gc)
                 if (((GNODE *)pair)->gen != g_2dd598.gen)
                     ((GNODE *)pair)->gen = g_2dd598.gen;
             }
-            pair = proc->ppairCode;
-            if (((GNODE *)pair)->gen != g_2dd598.gen) {
-                ((GNODE *)pair)->gen = g_2dd598.gen;
-                gc->apair[gc->cpair++] = pair;
-            }
+            MarkPair(gc, proc->ppairCode);
             frame = proc->pframe;
-            if (frame->node.gen != g_2dd598.gen) {
-                frame->node.gen = g_2dd598.gen;
-                gc->aframe[gc->cframe++] = frame;
-            }
+            MarkFrame(gc, frame);
             continue;
         }
-        if (gc->cpair > 0)
-            pair = gc->apair[--gc->cpair];
-        else
-            pair = 0;
+        pair = gc->cpair > 0 ? gc->apair[--gc->cpair] : 0;
         if (!pair)
             return;
         switch (pair->ref.m_tagk) {
-        case TAGK_Pair: {
-            CPair *target = pair->ref.m_tag.m_ppair;
-            if (((GNODE *)target)->gen != g_2dd598.gen) {
-                ((GNODE *)target)->gen = g_2dd598.gen;
-                gc->apair[gc->cpair++] = target;
-            }
+        case TAGK_Pair:
+            MarkPair(gc, pair->ref.m_tag.m_ppair);
             break;
-        }
         case TAGK_Proc:
             node = &pair->ref.m_tag.m_pproc->node;
             if (node->gen != g_2dd598.gen) {
@@ -118,14 +109,12 @@ extern "C" void bevy_splice_eval_reset(Gc *gc)
             break;
         }
         pair = pair->next;
-        if (pair && ((GNODE *)pair)->gen != g_2dd598.gen) {
-            ((GNODE *)pair)->gen = g_2dd598.gen;
-            gc->apair[gc->cpair++] = pair;
-        }
+        if (pair)
+            MarkPair(gc, pair);
     }
 }
 
-/* cref.h's CRef under the name the symbol of CGc_MarkRef carries */
+/* cref.h's CRef under the name CGc_MarkRef's symbol carries, with the payload as the node */
 struct Ref { int tagk; GNODE *pv; };
 
 extern int g_2dd598_1285D8;
@@ -137,10 +126,7 @@ void CGc_MarkRef(Gc *gc, Ref *ref)
         GNODE *node = ref->pv;
         if (node->gen != g_2dd598_1285D8) {
             node->gen = g_2dd598_1285D8;
-            int count = gc->cpair;
-            CPair **array = gc->apair;
-            array[count] = (CPair *)node;
-            gc->cpair = count + 1;
+            gc->apair[gc->cpair++] = (CPair *)node;
         }
         break;
     }
@@ -148,10 +134,7 @@ void CGc_MarkRef(Gc *gc, Ref *ref)
         GNODE *node = ref->pv;
         if (node->gen != g_2dd598_1285D8) {
             node->gen = g_2dd598_1285D8;
-            int count = gc->cproc;
-            CProc **array = gc->aproc;
-            array[count] = (CProc *)node;
-            gc->cproc = count + 1;
+            gc->aproc[gc->cproc++] = (CProc *)node;
         }
         break;
     }
@@ -192,33 +175,35 @@ extern SIDEBAG *B_00452138[];
 extern Gc g_2dd598_1286E0;
 }
 
-// Allocates cb bytes, 16-byte aligned, on the stack frame's heap.
+// Allocates cb bytes, 16-byte aligned, on the allocator stack.
 static inline void *PvAllocStack(int cb)
 {
     ALLOCREQ req;
-    VECTOR vecUnused; // frame: retail has an untouched 16-byte slot at sp+0x20
+    VECTOR vecUnused; // never used: it takes a 16-byte slot of the stack frame
     req.cb = cb;
     req.cbAlign = 0x10;
     return AllocateBackMemory(&req);
 }
 
-static inline CFrame *FrameNodeFromLink(unsigned index, unsigned pool)
+/* the node a GNODE link names, 0 for the null link */
+static inline CFrame *FrameNodeFromLink(unsigned index, unsigned chunk)
 {
-    if (index == 0 && pool == 0)
+    if (index == 0 && chunk == 0)
         return 0;
-    return B_004520E8[pool] + index;
+    return B_004520E8[chunk] + index;
 }
 
-static inline SIDEBAG *SidebagNodeFromLink(unsigned index, unsigned pool)
+static inline SIDEBAG *SidebagNodeFromLink(unsigned index, unsigned chunk)
 {
-    if (index == 0 && pool == 0)
+    if (index == 0 && chunk == 0)
         return 0;
-    return B_00452138[pool] + index;
+    return B_00452138[chunk] + index;
 }
 
+/* one garbage collection: flips the generation, marks everything the roots reach, then sweeps what was not marked */
 extern "C" void CGc_Collect(Gc *gc)
 {
-    char frame[0x10];
+    CSTACKFRAME frame;
     gc->gen = gc->gen == 0;
     func_002574E0();
     func_002574E8();
@@ -226,7 +211,7 @@ extern "C" void CGc_Collect(Gc *gc)
     func_002574F8();
     func_00257500();
     func_00257508();
-    CStackFrame_Construct(frame);
+    CStackFrame_Construct(&frame);
     gc->aframe = (CFrame **)PvAllocStack(B_004520F8_1286E0.cslotUsed * (int)sizeof(CFrame *));
     gc->cframe = 0;
     gc->apair = (CPair **)PvAllocStack(B_004520A8_1286E0.cslotUsed * (int)sizeof(CPair *));
@@ -238,8 +223,7 @@ extern "C" void CGc_Collect(Gc *gc)
             node->node.gen = g_2dd598_1286E0.gen;
             gc->aframe[gc->cframe++] = node;
         }
-        CFrame *next;
-        next = FrameNodeFromLink(node->node.nextIndex, node->node.nextChunk);
+        CFrame *next = FrameNodeFromLink(node->node.nextIndex, node->node.nextChunk);
         node = next;
     }
     for (SIDEBAG *bag = B_002DD2CC; bag;) {
@@ -249,8 +233,7 @@ extern "C" void CGc_Collect(Gc *gc)
             binding->node.gen = g_2dd598_1286E0.gen;
             CGc_MarkRef(gc, &binding->ref);
         }
-        SIDEBAG *next;
-        next = SidebagNodeFromLink(bag->node.nextIndex, bag->node.nextChunk);
+        SIDEBAG *next = SidebagNodeFromLink(bag->node.nextIndex, bag->node.nextChunk);
         bag = next;
     }
     for (TIMEDCALL *call = B_003E0E80; call; call = call->pnext) {
@@ -267,13 +250,13 @@ extern "C" void CGc_Collect(Gc *gc)
     SweepProcs();
     SweepSidebags();
     func_00257C18();
-    CStackFrame_Destructor(frame, 2);
+    CStackFrame_Destructor(&frame, 2);
 }
 
 extern "C" {
-s32 CGc_Construct(s32 *);                   /* extern */
+s32 CGc_Construct(s32 *);
 
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 
@@ -327,7 +310,7 @@ void gc__static_initialization_and_destruction_0(s32 initialize, s32 priority) {
 }
 
 extern "C" {
-s32 gc__static_initialization_and_destruction_0_128B40(s32, s32); /* extern */
+s32 gc__static_initialization_and_destruction_0_128B40(s32, s32);
 
 void gc__static_initialization_and_destruction_0_thunk(void) {
     gc__static_initialization_and_destruction_0_128B40(1, 0xFFFF);

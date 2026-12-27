@@ -2,6 +2,7 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
+
 struct BASIC;
 extern "C" void func_001F82B8(BASIC *, int, void *);
 extern const ARGTYPES<2> RO_002A3A90;

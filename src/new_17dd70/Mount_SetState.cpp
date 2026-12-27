@@ -28,66 +28,54 @@ void func_001F68A8(MOUNT *, int);
 void PlayBlotSpriteLabel(BLOT *, int);
 }
 
-// Retail reads the state at 0x1C0 and stores the new one there, then the clock time at
-// 0x1C4 and the per-state slots from 0x1C8 (sll 4 + 0x1C8), so state/timer sit together
-// before the slots. The clock global 0x2DDED0 is read as the first float of a struct
-// (time, dt) as in SetBentleyState: as a plain float, gcc hoists its lwc1 above the state
-// store into every branch delay slot; a struct member load keeps retail's order
-// (sw state, then lwc1 time).
-extern "C" void Mount_SetState(MOUNT *self, int newState)
+extern "C" void Mount_SetState(MOUNT *pmount, int newState)
 {
-    int stateOld = self->state;
+    int stateOld = pmount->state;
     if (newState == stateOld)
         return;
     switch (stateOld) {
     case -1: {
-        BLOT *pblot = (BLOT *)self->pblot;
+        BLOT *pblot = (BLOT *)pmount->pblot;
         if (pblot != 0) {
             pblot->Select(-1);
-            PlayBlotSpriteLabel((BLOT *)self->pblot, 0x34F);
-            Mount_UpdateHealthBlot(self);
-            if (self->field_0x2A8 != -1) {
-                AMB *pamb = NewEmitter(self->field_0x2A8);
+            PlayBlotSpriteLabel((BLOT *)pmount->pblot, 0x34F);
+            Mount_UpdateHealthBlot(pmount);
+            if (pmount->field_0x2A8 != -1) {
+                AMB *pamb = NewEmitter(pmount->field_0x2A8);
                 SetEmitterUnpositioned(pamb, 0);
-                VirtualRefPtr_Assign(&self->pamb, pamb);
-                PauseAmb(self->pamb);
+                VirtualRefPtr_Assign(&pmount->pamb, pamb);
+                PauseAmb(pmount->pamb);
             }
         }
         break;
     }
     case 3:
-        func_0012E460(&self->hActA);
-        func_0012E460(&self->hActB);
-        SetXfKind(self, self->pxfLinear, 2);
-        SetXfKind(self, self->pxfAngular, 2);
-        func_001A58D0(self, 0, 0xF);
-        SetSoCnstrForce(self, 5);
-        SetSoCnstrTorque(self, 4);
-        func_001F68A8(self, 0);
-        self->ploAttach = 0;
+        func_0012E460(&pmount->hActA);
+        func_0012E460(&pmount->hActB);
+        SetXfKind(pmount, pmount->pxfLinear, 2);
+        SetXfKind(pmount, pmount->pxfAngular, 2);
+        func_001A58D0(pmount, 0, 0xF);
+        SetSoCnstrForce(pmount, 5);
+        SetSoCnstrTorque(pmount, 4);
+        func_001F68A8(pmount, 0);
+        pmount->ploAttach = 0;
         break;
     case 1: {
-        int index = 0;
-        if (self->crec > 0) {
-            void **ppsma = &self->arec[0].psma;
-            do {
-                if (*ppsma != 0)
-                    SetSmaGoal__FP3SMA3OID(*ppsma, 0x66);
-                index += 1;
-                ppsma += 6;
-            } while (index < self->crec);
+        for (int irec = 0; irec < pmount->crec; irec++) {
+            if (pmount->arec[irec].psma != 0)
+                SetSmaGoal__FP3SMA3OID(pmount->arec[irec].psma, 0x66);
         }
         break;
     }
     }
-    self->state = newState;
-    self->tState = g_2dded0.t;
+    pmount->state = newState;
+    pmount->tState = g_2dded0.t;
     switch (newState) {
     case -1: {
-        BLOT *pblot = (BLOT *)self->pblot;
+        BLOT *pblot = (BLOT *)pmount->pblot;
         if (pblot != 0)
             pblot->Hide();
-        AMB **ppamb = &self->pamb;
+        AMB **ppamb = &pmount->pamb;
         if (*ppamb != 0) {
             StopAmb(*ppamb, 0.0f);
             VirtualRefPtr_Assign(ppamb, 0);
@@ -96,23 +84,23 @@ extern "C" void Mount_SetState(MOUNT *self, int newState)
     }
     case 3: {
         MATRIX4 world;
-        void *handle = self->ploAttach->Slot32(&world);
-        MATRIX4 matrix = ConvertXfMatrix4(self->axf->pxfParent, self->pxfLinear->pxfParent, &world);
+        void *handle = pmount->ploAttach->Slot32(&world);
+        MATRIX4 matrix = ConvertXfMatrix4(pmount->axf->pxfParent, pmount->pxfLinear->pxfParent, &world);
         world = matrix;
-        self->SetParent(self->ploAttach->psoParent, handle, 3);
-        self->Slot35(g_2a2dd0);
-        self->Slot36(g_2a2dd0);
-        self->hActA = func_0012DC18(self, self->pxfLinear, 1, 7, 2, *(QW *)&world.mat[3][0]);
+        pmount->SetParent(pmount->ploAttach->psoParent, handle, 3);
+        pmount->Slot35(g_2a2dd0);
+        pmount->Slot36(g_2a2dd0);
+        pmount->hActA = func_0012DC18(pmount, pmount->pxfLinear, 1, 7, 2, *(QW *)&world.mat[3][0]);
         QW euler = DecomposeRotateMatrixEuler(&world);
-        self->hActB = func_0012DC18(self, self->pxfAngular, 1, 7, 2, euler);
-        SetSoCnstrForce(self, 1);
-        SetSoCnstrTorque(self, 1);
-        func_001F68A8(self, 1);
+        pmount->hActB = func_0012DC18(pmount, pmount->pxfAngular, 1, 7, 2, euler);
+        SetSoCnstrForce(pmount, 1);
+        SetSoCnstrTorque(pmount, 1);
+        func_001F68A8(pmount, 1);
         break;
     }
     case 4:
-        bevy_camera_follow_activity(&B_002DEB30, 0x10, self);
+        bevy_camera_follow_activity(&B_002DEB30, 0x10, pmount);
         break;
     }
-    func_0017F4C0(self, newState != -1 ? &self->aentry[newState] : 0);
+    func_0017F4C0(pmount, newState != -1 ? &pmount->aentry[newState] : 0);
 }

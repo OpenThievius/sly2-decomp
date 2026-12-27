@@ -1,14 +1,14 @@
 #include "sly2.h"
 #include "act.h"
-extern "C" ACTVAL *PactNewForXf(int, int, int, int, int);
-extern "C" void InsertXfAct(int, int, ACTVAL *);
+extern "C" ACT *PactNewForXf(int, ALO *, XF *, int, int);
+extern "C" void InsertXfAct(ALO *, XF *, ACT *);
 
-extern "C" ACTVAL *func_0012DE58(float parameter, int palo, int pxf, int priority, QW pos, QW vel)
+extern "C" ACTVAL *func_0012DE58(float tGoal, ALO *palo, XF *pxf, int priority, QW posGoal, QW velGoal)
 {
-    ACTVAL *pact = PactNewForXf(8, palo, pxf, priority, 0x11);
-    pact->tGoal = parameter;
-    pact->posGoal = pos;
-    pact->velGoal = vel;
-    InsertXfAct(palo, pxf, pact);
+    ACTVAL *pact = (ACTVAL *)PactNewForXf(8, palo, pxf, priority, 0x11);
+    pact->tGoal = tGoal;
+    pact->posGoal = posGoal;
+    pact->velGoal = velGoal;
+    InsertXfAct(palo, pxf, &pact->act);
     return pact;
 }

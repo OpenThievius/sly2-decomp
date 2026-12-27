@@ -8,20 +8,20 @@ void func_001A6CA8(SO *, int);
 void EnsureSoOxa(SO *);
 void SetSoNoXpsAll(SO *, int);
 }
-extern "C" void Pripg_InitSo(RIPG *so)
+extern "C" void Pripg_InitSo(RIPG *pripg)
 {
-    InitSo(so);
-    InitDl(&so->rips, 0xC);
-    func_001A6CA8(so, 1);
-    unsigned bits = so->grfSw;
-    if (!(bits & 1)) {
-        so->pgrfentry->grf = (so->pgrfentry->grf & 1) | 0xE;
+    InitSo(pripg);
+    InitDl(&pripg->rips, 0xC);
+    func_001A6CA8(pripg, 1);
+    unsigned grf = pripg->grfSw;
+    if (!(grf & 1)) {
+        pripg->pgrfentry->grf = (pripg->pgrfentry->grf & 1) | 0xE;
     } else {
-        so->grfSw = (bits & 1) | 0xE;
+        pripg->grfSw = (grf & 1) | 0xE;
     }
-    so->grfso &= ~0x800000000UL;
-    if (so->kind == 1) {
-        EnsureSoOxa(so);
-        SetSoNoXpsAll(so, 1);
+    pripg->grfso &= ~0x800000000UL;
+    if (pripg->kind == 1) {
+        EnsureSoOxa(pripg);
+        SetSoNoXpsAll(pripg, 1);
     }
 }

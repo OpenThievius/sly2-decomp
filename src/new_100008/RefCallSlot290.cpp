@@ -3,15 +3,13 @@
 #include "sohit.h"
 #include "refsplice.h"
 
-/* the Splice binding of SOHIT's slot 82 (option table of classes 71 to 76: SOHIT and its subclasses) */
 CRef RefCallSlot290(SOHIT *object, int count, CRef *args)
 {
-    int aotyp[1];
-    int arg;
-    aotyp[0] = 0x2030;
-    RefSetArgsFromSplice(1, args, aotyp, &arg);
+    int aotyp[1] = {0x2030};
+    int arg0;
+    RefSetArgsFromSplice(1, args, aotyp, &arg0);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    object->Slot82(arg);
+    object->Slot82(arg0);
     return ref;
 }

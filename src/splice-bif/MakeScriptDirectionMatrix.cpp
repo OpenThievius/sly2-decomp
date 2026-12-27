@@ -1,5 +1,6 @@
 #include "sly2.h"
 #include "crefhelpers.h"
+#include "splicebuiltins.h"
 #include "timedcall.h"
 #include "matrix3q.h"
 #include "vu0inline.h"
@@ -15,7 +16,7 @@ extern "C" CRef *MakeScriptDirectionMatrix(CRef *result, int count, CRef *argume
 {
     QW direction[1];
     QW *up;
-    if (arguments[2].m_tagk == 0)
+    if (arguments[2].m_tagk == SCRIPT_TAG_EMPTY_LIST)
         up = &g_2a2dc0;
     else
         up = (QW *)arguments[2].m_tag.m_ppair->ref.m_tag.m_pvector;

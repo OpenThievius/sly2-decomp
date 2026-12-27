@@ -27,8 +27,8 @@ struct BOMB : SO {
     /* 0x15C */ f32 radius;        /* the blast radius: GetBombVictims (the bound for most victims), DetonateBomb (sends it in the message to its other bomb as EXPLSO::uPercent), InitBomb sets it */
     /* 0x160 */ f32 radiusJt;      /* the blast radius against a JT (class 0x34): GetBombVictims; InitBomb sets it */
     /* 0x164 */ s32 field_0x164;   /* DetonateBomb: tested against 0 before the victims are collected */
-    /* 0x168 */ struct BOMB *pbombOther; /* DetonateBomb sends it message 9 through its slot 51 */
-    /* 0x16C */ f32 field_0x16C;   /* DetonateBomb: sent in that message */
+    /* 0x168 */ struct EXPL *pexpl; /* the explosion DetonateBomb sets off */
+    /* 0x16C */ f32 gExpl;         /* DetonateBomb: EXPLSO::g of that explosion */
     /* 0x170 */ s32 field_0x170;   /* PrepareBombDetonation: 0 to 3, how matDetonate is made */
     /* 0x174 */ s32 field_0x174;   /* Bomb_OnPoolClaim, DetonateBomb clear it */
     u8 unknown_0x178[0x8];
@@ -67,4 +67,12 @@ SLY2_OFFSET_CHECK(BOMB, target, 0x210);
 SLY2_OFFSET_CHECK(BOMB, acid, 0x250);
 SLY2_SIZE_CHECK(BOMB, 0x260);
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void DetonateBomb(BOMB *self);
+}
+#endif
+
 #endif

@@ -6,10 +6,8 @@
 #include "pipe.h"
 #include "jtpipe.h"
 #include "clock.h"
+#include "asega.h"
 #include "matrix3q.h"
-
-struct WORLDCLOCK { u8 unknown_0x0[0x74]; float t; };
-struct JTWORLD { u8 unknown_0x0[0x14]; WORLDCLOCK *pclock; u8 unknown_0x18[0x4]; float tDelta; };
 
 extern "C" {
 MATRIX3Q *PmatLoWorld(void *);
@@ -29,21 +27,19 @@ void PresetJtAccelPipe(JT *pipeJt)
     VECTOR axis;
     float rad;
     GetJtPipeGoalMat__FP2JTP4PIPEfP7MATRIX3(ppipe->ppath, ppipe->s, ppipe->fReverse == 0, &matGoal);
-    if (ppipe->state == 0 || ppipe->state == 4) {
-        float tNow = g_2dded0.dt;
-        JTWORLD *pworld = (JTWORLD *)ppipe->pjt->field_0x1030;
-        float tRemain = pworld->pclock->t - pworld->tDelta;
-        float dt = tRemain > tNow ? tRemain : tNow;
+    if (ppipe->state == JTPIPES_Mount || ppipe->state == JTPIPES_Turn) {
+        /* reach the goal by the end of the animation, in no less than one frame */
+        float dtFrame = g_2dded0.dt;
+        ASEGA *pasega = (ASEGA *)ppipe->pjt->field_0x1030;
+        float tRemain = pasega->paseg->tLength - pasega->tLocal;
+        float dt = tRemain > dtFrame ? tRemain : dtFrame;
         MATRIX3Q *pmatJt = PmatLoWorld(ppipe->pjt);
         QW w = ppipe->pjt->Slot34();
-        EvaluateBezierMat(dt, tNow, 1.0f, pmatJt, w, &matGoal, g_2a2dd0, &matTarget, 0);
+        EvaluateBezierMat(dt, dtFrame, 1.0f, pmatJt, w, &matGoal, g_2a2dd0, &matTarget, 0);
     } else {
         matTarget = matGoal;
     }
-    {
-        MATRIX3Q matDelta = MatMulMatTransMat(PmatLoWorld(ppipe->pjt), &matTarget);
-        matRot = matDelta;
-    }
+    matRot = MatMulMatTransMat(PmatLoWorld(ppipe->pjt), &matTarget);
     DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(&matRot, &rad, &axis);
     VectorHolder scale = VectorHolderFromFloat(rad / g_2dded0.dt);
     ppipe->pjt->Slot36(VectorScaleX(*(QW *)&axis, scale.m_q));

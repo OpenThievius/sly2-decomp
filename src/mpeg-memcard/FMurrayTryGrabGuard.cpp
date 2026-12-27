@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: GPL-3.0-or-later */
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "murray.h"
 #include "stepguard.h"
 #include "goals.h"
@@ -15,7 +15,6 @@ extern "C" int FCheckLm__FP2LMf(LM *, float);
 extern "C" void GoalAnimLeap_SetState(GOALGRAB *, int);
 extern "C" void StartMurrayLiftGuard(MURRAY *, LO *);
 extern "C" void SetMurrayState(MURRAY *, int);
-extern "C" void SetMurrayAttackState(MURRAY *, int);
 extern LM D_002C09B0;
 extern LM D_002C09C0;
 extern float D_FLT_002C09AC;
@@ -28,7 +27,7 @@ extern "C" int FMurrayTryGrabGuard(MURRAY *pmurray)
         return 0;
     if (!FIsGuardInSgs(pguard, 0x17) || !GrfbtnVjoyPressedWithin(pmurray->pjoy, 0xA0, 0.15f))
         return 0;
-    GOALGRAB *pgoal = GoalStack_PgoalFind(&pmurray->field_0x10DC->goalstack, 0xB1);
+    GOALGRAB *pgoal = GoalStack_PgoalFind(&pmurray->field_0x10DC->goalstack, GOALCID_Grab);
     if (pgoal->phase >= 3)
         return 0;
     if (pgoal->psoHeld != (SO *)pmurray)
@@ -53,7 +52,7 @@ extern "C" int FMurrayTryGrabGuard(MURRAY *pmurray)
         fAttack = FButtonPressedWithin(pmurray->pjoy, 0x80, 0.15f) != 0;
     }
     if (fAttack) {
-        SetMurrayState(pmurray, 0xB);
+        SetMurrayState(pmurray, MURRAYS_Attack);
         SetMurrayAttackState(pmurray, 4);
         return 1;
     }

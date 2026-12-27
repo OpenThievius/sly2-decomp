@@ -5,6 +5,8 @@
 #include "types.h"
 #include "sly2.h"
 #include "include_asm.h"
+#include "sdk_api.h"
+#include "unsorted_api.h"
 
 #define STATIC_INIT_PRIORITY 0xFFFF // the priority g++ gives static constructors without one
 #define DISC_SECTOR_BYTES 0x800
@@ -19,10 +21,7 @@ enum StreamMode {
     STREAM_MODE_SECTORS = 1  /* sectors straight off the disc (sector) */
 };
 
-/* the buffered stream of the movie and sound files, one layout for every function of this file (each used to keep its own view).
-   Readers of the fields: the constructor (bufferSize, buffer, zeroes the rest), FOpenSector, StartSpooling, FSpoolingComplete,
-   FinishSpooling, Skip, Close; FeedMovieDecoder (src/mpeg/Finish_file.cpp) reads availableBytes, availableData, consumedBytes and
-   remainingBytes under other names, func_001449C8 (src/new_13f888) reads remainingBytes. */
+/* the buffered stream of the movie and sound files */
 struct CBinaryAsyncStream {
     /* 0x00 */ int mode;                /* StreamMode */
     /* 0x04 */ int fd;                  /* -1 when closed */
@@ -35,7 +34,7 @@ struct CBinaryAsyncStream {
     /* 0x20 */ char *availableData;     /* the start of them */
     /* 0x24 */ int consumedBytes;       /* how many the reader took */
     /* 0x28 */ int remainingBytes;      /* what the file still holds */
-    /* 0x2C */ unsigned int totalBytes; /* the bytes the stream was opened with: the constructor zeroes it, FOpenSector sets it */
+    /* 0x2C */ unsigned int totalBytes; /* the bytes the stream was opened with */
     int FOpenSector(unsigned int, unsigned int);
     int FSpooling();
     int FSpoolingComplete();
@@ -84,8 +83,6 @@ extern "C" int OpenSectorStreamRange(CBinaryAsyncStream *stream, LOCATION *locat
 
 INCLUDE_ASM(0X132638);
 
-extern "C" void StartSpooling__18CBinaryAsyncStream(CBinaryAsyncStream *);
-
 // Opens byteCount bytes of the disc from sector on and starts the first read.
 extern "C" int FOpenSector__18CBinaryAsyncStreamUiUi(CBinaryAsyncStream *self, unsigned int sector, unsigned int byteCount) {
     self->sector = sector;
@@ -95,7 +92,7 @@ extern "C" int FOpenSector__18CBinaryAsyncStreamUiUi(CBinaryAsyncStream *self, u
     self->availableData = self->buffer;
     self->availableBytes = 0;
     self->consumedBytes = 0;
-    StartSpooling__18CBinaryAsyncStream(self);
+    self->StartSpooling();
     return 1;
 }
 
@@ -131,8 +128,6 @@ void Close__18CBinaryAsyncStream(CBinaryAsyncStream *stream) {
 
 extern "C" int sceRead(int, void *, int);
 
-extern "C" void ReadCdDirect__FUiUiPv(unsigned, unsigned, void *, int);
-
 // Starts reading the next half buffer, into the half the consumer is not on; does nothing while a read is under way.
 void CBinaryAsyncStream::StartSpooling()
 {
@@ -165,8 +160,6 @@ s32 FSpooling__18CBinaryAsyncStream(CBinaryAsyncStream *stream) {
 extern "C" int sceIoctl(int, int, int *);
 
 extern "C" int sceCdSync_1327E0(int);
-
-extern "C" int sceCdGetError();
 
 // Whether the read under way has finished and the consumer has taken all of the last one. An error drops the read.
 int CBinaryAsyncStream::FSpoolingComplete()
@@ -252,26 +245,28 @@ extern s32 B_00452120;
 extern s32 B_00452148;
 extern s32 B_00452170;
 
-// The static initializer: counts this module in as a user of each script node heap; the first user creates the heap.
+#define NODE_HEAP_ALIGNMENT 0x10
+
+// The static initializer: counts this file in as a user of each script node heap; the first user creates the heap.
 void StaticInitSlotheaps_1329a8(s32 initialize, s32 priority) {
     if ((priority == STATIC_INIT_PRIORITY) && (initialize != 0)) {
         if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, NODE_HEAP_ALIGNMENT);
         }
     }
 }

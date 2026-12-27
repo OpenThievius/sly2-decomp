@@ -8,6 +8,9 @@
 #define SLY2_JSG_H
 #include "types.h"
 
+#define CB_JSGE 0x50          /* the size of one record of JSG::ajsge */
+#define CJSGE_LOAD_MAX 0x200  /* the records CSeq_LoadFromBrx makes room for while it loads */
+
 #ifdef __cplusplus
 #include "sw.h"
 
@@ -22,7 +25,7 @@ struct JSG : LO {
     /* 0x58 */ s32 cjsgeMax;    /* the capacity of ajsge: CSeq_LoadFromBrx, CSeq_Clone (cb = cjsgeMax * 0x50), PjsgeAllocJsg; InitJsg sets -1;
                                    fun_001e01c8 stores its argument (1 to 0x1FF) while phase < 2 */
     /* 0x5C */ DL dlSeqnode;    /* StartJsg asks FIsDlEmpty; StopJsg stops each node */
-    u8 unknown_0x68[4];
+    /* 0x68 */ struct SEQNODE *pseqnodeSplice; /* StartNextSeqnodeRecord: the node calling the splice event, for the length of the call */
     /* 0x6C */ sptr psoSubject;  /* StartJsg stores its argument, StopJsg clears it */
     /* 0x70 */ f32 tRun;        /* StopJsg zeroes it */
     /* 0x74 */ s32 fRunning;    /* FIsJsgActive, StartJsg, StopJsg */

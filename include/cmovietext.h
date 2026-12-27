@@ -11,6 +11,8 @@
 
 struct BLOT;
 
+#define TEXT_JUSTIFY_CENTER 1   /* horizontalJustify and verticalJustify */
+
 struct CMOVIETEXT {
     /* 0x00 */ u8 *text;
     /* 0x04 */ u8 *cursor;       /* the next character: ReadMovieTextChar */
@@ -70,4 +72,12 @@ struct TEXTCHARACTER {
 #if defined(__mips__)
 typedef char check_CMOVIETEXT_size[(sizeof(struct CMOVIETEXT) == 0xA0) ? 1 : -1];
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+float CMovieText_Dx(CMOVIETEXT *ptext);
+}
+#endif
+
 #endif

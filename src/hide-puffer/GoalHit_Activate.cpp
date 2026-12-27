@@ -30,7 +30,7 @@ void GoalHit_Activate(GOALHIT *pgoal) {
     QW squares = SquaredLength(pgoal->args.vecVelocity.q);
     int moving = 0;
     float length = LaneX(SqrtX(squares));
-    if (0.0001f < length)
+    if (length > 0.0001f)
         moving = pgoal->args.grfHit != 0x40000;
     float heading;
     if (moving) {

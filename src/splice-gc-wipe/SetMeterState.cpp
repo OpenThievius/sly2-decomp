@@ -1,65 +1,77 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "gadgetmenu.h"
+#include "shopmenu.h"
 #include "blot.h"
-struct ITEMDEF { int a; int b; int price; int shown; u8 unknown_0x10[16]; };
-struct Meter { u8 unknown_0x0[0x20]; float low; u8 unknown_0x24[4]; float high; u8 unknown_0x2C[4]; unsigned state; int actor; BLOT *blot; int arg3C; int arg40; int arg44; int arg48; int arg4C; };
-extern ITEMDEF D_002BCD00[];
+#include "sly.h"
+#include "murray.h"
+#include "bentley.h"
+#include "meter.h"
+
+// the rows of each character's page of the gadget menu
+#define SLY_GADGET_ROWS 18
+#define BENTLEY_GADGET_ROWS 9
+#define MURRAY_GADGET_ROWS 8
+
+extern GADGETDEF D_002BCD00[];
 extern GADGETMENUENTRY D_002C2DE8[];
 extern GADGETMENUENTRY D_002C3028[];
 extern GADGETMENUENTRY D_002C3148[];
 extern "C" {
 int FGadgetAcquired(int);
-int FIsBasicDerivedFrom(int, int);
+int FIsBasicDerivedFrom(void *, int);
 void SeekBlotLabel(float, BLOT *, int);
 void StopBlotSpriteLabel(BLOT *, int);
 void PlayBlotSpriteLabel(BLOT *, int);
 }
-extern "C" void SetMeterState(Meter *self, unsigned state)
+
+// Enters a state, selecting the blot label the state has, if any. Entering METERSTATE_Shown shows the power bar only when the
+// character owns a gadget that uses power.
+extern "C" void SetMeterState(METER *meter, unsigned state)
 {
-    if (self->state == state) return;
-    if (self->blot == 0) return;
-    if (self->state == 2 || self->state == 6) self->blot->Select(self->arg3C);
-    self->state = state;
-    if (state >= 8) return;
+    if (meter->state == state) return;
+    if (meter->pblot == 0) return;
+    if (meter->state == METERSTATE_Damage || meter->state == METERSTATE_Field10C8) meter->pblot->Select(meter->alabel[0]);
+    meter->state = state;
+    if (state >= METERSTATE_Count) return;
     switch (state) {
-    case 0:
-    case 5:
-        self->blot->Select(self->arg44);
+    case METERSTATE_Hidden:
+    case METERSTATE_Switch:
+        meter->pblot->Select(meter->alabel[2]);
         break;
-    case 1: {
+    case METERSTATE_Shown: {
         int count = 0;
         GADGETMENUENTRY *entries = 0;
-        self->blot->Select(self->arg3C);
-        PlayBlotSpriteLabel(self->blot, 0x34F);
-        SeekBlotLabel(1.0f - self->low, self->blot, 0x34F);
-        if (FIsBasicDerivedFrom(self->actor, 0x35)) { count = 0x12; entries = D_002C2DE8; }
-        else if (FIsBasicDerivedFrom(self->actor, 0x37)) { count = 9; entries = D_002C3028; }
-        else if (FIsBasicDerivedFrom(self->actor, 0x36)) { count = 8; entries = D_002C3148; }
+        meter->pblot->Select(meter->alabel[0]);
+        PlayBlotSpriteLabel(meter->pblot, METER_SPRITE_HEALTH);
+        SeekBlotLabel(1.0f - meter->health, meter->pblot, METER_SPRITE_HEALTH);
+        if (FIsBasicDerivedFrom(meter->pjt, CID_SLY)) { count = SLY_GADGET_ROWS; entries = D_002C2DE8; }
+        else if (FIsBasicDerivedFrom(meter->pjt, CID_BENTLEY)) { count = BENTLEY_GADGET_ROWS; entries = D_002C3028; }
+        else if (FIsBasicDerivedFrom(meter->pjt, CID_MURRAY)) { count = MURRAY_GADGET_ROWS; entries = D_002C3148; }
         GADGETMENUENTRY *entry = entries;
         int found = 0;
         for (int index = 0; index < count; entry++, index++) {
-            int id = entry->id;
-            if (FGadgetAcquired(id)) {
-                ITEMDEF item = D_002BCD00[id];
-                if (item.shown > 0) { found = 1; break; }
+            int gadget = entry->id;
+            if (FGadgetAcquired(gadget)) {
+                GADGETDEF definition = D_002BCD00[gadget];
+                if (definition.power > 0) { found = 1; break; }
             }
         }
         if (found) {
-            PlayBlotSpriteLabel(self->blot, 0x350);
-            SeekBlotLabel(1.0f - self->high, self->blot, 0x350);
+            PlayBlotSpriteLabel(meter->pblot, METER_SPRITE_POWER);
+            SeekBlotLabel(1.0f - meter->power, meter->pblot, METER_SPRITE_POWER);
         } else {
-            StopBlotSpriteLabel(self->blot, 0x350);
+            StopBlotSpriteLabel(meter->pblot, METER_SPRITE_POWER);
         }
         break;
     }
-    case 2:
-        self->blot->Select(self->arg40);
+    case METERSTATE_Damage:
+        meter->pblot->Select(meter->alabel[1]);
         break;
-    case 6:
-        self->blot->Select(self->arg48);
+    case METERSTATE_Field10C8:
+        meter->pblot->Select(meter->alabel[3]);
         break;
-    case 7:
-        self->blot->Select(self->arg4C);
+    case METERSTATE_FocusMode4:
+        meter->pblot->Select(meter->alabel[4]);
         break;
     }
 }

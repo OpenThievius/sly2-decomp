@@ -4,14 +4,14 @@
 #include "so.h"
 #include "guard.h"
 extern "C" int FIsBasicDerivedFrom(void *, int);
-int FFilterSensorSight(SENSOR *sensor, GEOM *geom)
+int FFilterSensorSight(SENSOR *psensor, GEOM *pgeom)
 {
-    if ((geom->grf & (1UL << 48)) != 0)
+    if ((pgeom->grf & (1UL << 48)) != 0)
         return 0;
-    SO *pso = geom->pso;
+    SO *pso = pgeom->pso;
     if ((pso->poxa->grf & 4) != 0)
         return 0;
-    if (pso->proot == sensor->proot)
+    if (pso->proot == psensor->proot)
         return 0;
     SO *pobject = pso;
     while (pobject != 0 && !FIsBasicDerivedFrom(pobject, 0x33))

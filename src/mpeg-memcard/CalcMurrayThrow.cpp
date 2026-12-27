@@ -26,8 +26,8 @@ static inline float GLimit(float g, float gMin, float gMax)
     return g;
 }
 
-/* How the lifted object leaves Murray's hands. First lift (0): straight up at 2500, then at -2000. Second lift (1): the time the object
-   takes to fall from its place to the height of `posTarget` (within [D_002C09C8, *pdt]), the animation moved so its release falls at that
+/* How the lifted object leaves Murray's hands. First lift (0): straight up at 2500, with an end velocity of -2000. Second lift (1): the time
+   the object takes to fall from its place to the height of `posTarget` (within [D_002C09C8, *pdt]), the animation moved so its release falls at that
    time, and the velocities at the start and at the end of the flight corrected so that it lands on `posTarget` */
 extern "C" void CalcMurrayThrow(MURRAY *pmurray, QW posTarget, float *ptRelease, float *pdt, QW *pvelStart, QW *pvelEnd)
 {

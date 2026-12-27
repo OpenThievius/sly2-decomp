@@ -5,29 +5,30 @@
 #include "sw.h"
 #include "clock.h"
 #include "fade.h"
-#include "dmas.h"
+#include "vifs.h"
+#include "drawentry.h"
 
 #ifdef __mips__
 extern "C" void InitLo();
 #else
-extern "C" void InitLo(FADE *); /* host: the object goes in explicitly, retail leaves it in $a0 */
+extern "C" void InitLo(FADE *); /* host: the object goes in explicitly */
 #endif
 
 extern "C" void func_001A6CA8(FADE *, s32);
 
-extern "C" void InitFade(FADE *fade) {
+extern "C" void InitFade(FADE *pfade) {
 #ifdef __mips__
     InitLo();
 #else
-    InitLo(fade);
+    InitLo(pfade);
 #endif
-    func_001A6CA8(fade, 1);
-    u32 flags = fade->grfSw;
-    if ((flags ^ 1) & 1) {
-        fade->pgrfentry->grf |= 0xA;
+    func_001A6CA8(pfade, 1);
+    u32 grfSw = pfade->grfSw;
+    if ((grfSw ^ 1) & 1) {
+        pfade->pgrfentry->grf |= 0xA;
         return;
     }
-    fade->grfSw = flags | 0xA;
+    pfade->grfSw = grfSw | 0xA;
 }
 
 #ifdef __mips__
@@ -36,33 +37,27 @@ extern "C" void UpdateLo();
 extern "C" void UpdateLo(FADE *);
 #endif
 
-extern "C" void UpdateFade(FADE *self) {
+extern "C" void UpdateFade(FADE *pfade) {
 #ifdef __mips__
     UpdateLo();
 #else
-    UpdateLo(self);
+    UpdateLo(pfade);
 #endif
-    float limit = g_2dded0.t - self->start;
-    if (self->d1 + self->d2 + self->d3 < limit) {
-        self->Remove();
+    float elapsed = g_2dded0.t - pfade->start;
+    if (pfade->d1 + pfade->d2 + pfade->d3 < elapsed) {
+        pfade->Remove();
     }
 }
 
-struct Dli { s32 word0; f32 value; s32 mark; };
-
-extern "C" void AddDmaCnt__4DMAS(void *);
-
 extern "C" void AddDmaRet__4DMAS(void *);
-
-extern "C" void AddVifDirect__4VIFSiP2QWi(void *, s32, void *, s32);
 
 extern "C" void BuildClearGifs__FP2QWG4RGBAi(void *, FADERGBA *, s32);
 
-extern "C" void EndDmaCnt__4DMAS(void *);
+extern "C" void AddVifDirect__4VIFSiP2QWi(VIFS *, s32, QW *, s32);
 
-extern "C" Dli *AddDrawEntry();
+extern "C" DRAWENTRY *AddDrawEntry();
 
-extern "C" DMAS g_2dea28;
+extern "C" VIFS g_2dea28;
 
 static inline u8 Lerp(s32 from, s32 to, f32 t) {
     if (from == to) return to;
@@ -70,20 +65,20 @@ static inline u8 Lerp(s32 from, s32 to, f32 t) {
     return to + (s32)((1.0f - t) * (((f32)from + 0.999f) - (f32)to));
 }
 
-extern "C" void DrawFade(FADE *self) {
+extern "C" void DrawFade(FADE *pfade) {
     FADERGBA copy, from, to, pass, x, y, out;
-    f32 elapsed = g_2dded0.t - self->start;
+    f32 elapsed = g_2dded0.t - pfade->start;
     f32 denom;
-    if (elapsed < self->d1) {
-        from = self->c0; to = self->c1; denom = self->d1;
+    if (elapsed < pfade->d1) {
+        from = pfade->c0; to = pfade->c1; denom = pfade->d1;
     } else {
-        elapsed -= self->d1;
-        if (elapsed < self->d2) {
-            from = self->c1; to = self->c1; denom = self->d2;
+        elapsed -= pfade->d1;
+        if (elapsed < pfade->d2) {
+            from = pfade->c1; to = pfade->c1; denom = pfade->d2;
         } else {
-            elapsed -= self->d2;
-            if (elapsed < self->d3) {
-                from = self->c1; to = self->c2; denom = self->d3;
+            elapsed -= pfade->d2;
+            if (elapsed < pfade->d3) {
+                from = pfade->c1; to = pfade->c2; denom = pfade->d3;
             }
         }
     }
@@ -97,30 +92,31 @@ extern "C" void DrawFade(FADE *self) {
     pass = out;
     copy = pass;
     pass = copy;
-    char buffer[0x250];
-    BuildClearGifs__FP2QWG4RGBAi(buffer, &pass, 3);
-    s32 mark = (s32)(sptr)g_2dea28.pbCur;
-    AddDmaCnt__4DMAS(&g_2dea28);
-    AddVifDirect__4VIFSiP2QWi(&g_2dea28, 0x25, buffer, 0);
-    EndDmaCnt__4DMAS(&g_2dea28);
+    QW aqwGifs[0x25];
+    BuildClearGifs__FP2QWG4RGBAi(aqwGifs, &pass, 3);
+    u32 *pqwPacket = g_2dea28.pwCur;
+    g_2dea28.AddDmaCnt();
+    AddVifDirect__4VIFSiP2QWi(&g_2dea28, sizeof(aqwGifs) / sizeof(aqwGifs[0]), aqwGifs, 0);
+    g_2dea28.EndDmaCnt();
     AddDmaRet__4DMAS(&g_2dea28);
-    Dli *dli = AddDrawEntry();
-    dli->mark = mark;
-    dli->value = -1.0f;
-    switch (self->kind) {
+    DRAWENTRY *pdrawentry = AddDrawEntry();
+    pdrawentry->pqwPacket = pqwPacket;
+    pdrawentry->zSort = -1.0f;
+    switch (pfade->kind) {
     case 0:
-        dli->word0 = 1;
+        pdrawentry->kind = 1;
         break;
     case 1:
-        dli->word0 = 0xE;
+        pdrawentry->kind = 0xE;
         break;
     }
 }
 
-extern "C" void StartFade(FADE *fade) {
-    if ((int)(fade->grfo >> 0x3C) & 1) return;
-    fade->start = g_2dded0.t;
-    fade->Add();
+extern "C" void StartFade(FADE *pfade) {
+    if ((int)(pfade->grfo >> 60) & 1)
+        return;
+    pfade->start = g_2dded0.t;
+    pfade->Add();
 }
 
 extern "C" {
@@ -142,37 +138,23 @@ extern SLOTHEAP B_00452148;
 extern SLOTHEAP B_00452170;
 
 void fade__static_initialization_and_destruction_0(s32 fInitialize, s32 priority) {
-    s32 count;
-
     if ((priority == 0xFFFF) && (fInitialize != 0)) {
-        count = B_002DD2E0 + 1;
-        B_002DD2E0 = count;
-        if (count == 1) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        count = B_002DD2E4 + 1;
-        B_002DD2E4 = count;
-        if (count == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        count = B_002DD2E8 + 1;
-        B_002DD2E8 = count;
-        if (count == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        count = B_002DD2EC + 1;
-        B_002DD2EC = count;
-        if (count == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        count = B_002DD2F0 + 1;
-        B_002DD2F0 = count;
-        if (count == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        count = B_002DD2F4 + 1;
-        B_002DD2F4 = count;
-        if (count == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }

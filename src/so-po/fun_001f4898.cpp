@@ -9,14 +9,14 @@ extern "C" void func_001F4BF8(SO *);
 extern "C" void func_001F5078(SO *);
 extern "C" void func_001F8668(SO *, int);
 
-void func_001F4898(SO *so, QW v)
+void func_001F4898(SO *pso, QW velocity)
 {
-    if (!FXfKindHasVelocity(so->pxfLinear->kind))
-        SetXfKind(so, so->pxfLinear, 1);
-    XF *xf = so->pxfLinear;
-    xf->vel = ConvertXfVec(so->pxfRoot, xf->pxfParent, v);
-    WakeXf(so, so->pxfLinear);
-    func_001F4BF8(so);
-    func_001F5078(so);
-    func_001F8668(so, 0);
+    if (!FXfKindHasVelocity(pso->pxfLinear->kind))
+        SetXfKind(pso, pso->pxfLinear, 1);
+    XF *pxf = pso->pxfLinear;
+    pxf->vel = ConvertXfVec(pso->pxfRoot, pxf->pxfParent, velocity);
+    WakeXf(pso, pso->pxfLinear);
+    func_001F4BF8(pso);
+    func_001F5078(pso);
+    func_001F8668(pso, 0);
 }

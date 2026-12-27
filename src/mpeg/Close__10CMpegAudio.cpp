@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "cmpeg.h"
+#include "sdk_api.h"
 extern "C" void snd_CloseMovieSound();
 extern "C" void snd_ContinueAllSoundsInGroup(u32);
-extern "C" void snd_SetMasterVolume(int, int);
 
 /* CMpegAudio::state */
 enum {

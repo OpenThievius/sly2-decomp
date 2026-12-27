@@ -1,16 +1,21 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
 #include "oxa.h"
 #include "geom.h"
 #include "so.h"
+#include "stgswitch.h"
 /* the filter's first argument, read only here: a local view */
-struct Arg0_175820 { u8 unknown_0x0[0x74]; int field; };
+struct Arg0_175820 { u8 unknown_0x0[0x74]; int field_0x74; };
 extern "C" {
 int FIsBasicDerivedFrom(void *, int);
-int func_00175820(Arg0_175820 *self, GEOM *other) {
-    if ((other->grf & (0x8000L << 33)) != 0) return 0;
-    SO *obj = other->pso;
-    if ((obj->poxa->grf & 4) != 0) return 0;
-    if (self->field != 0 && FIsBasicDerivedFrom(obj, 0x62) != 0) return 0;
-    return FIsBasicDerivedFrom(other->pso, 0x33) == 0;
+int func_00175820(Arg0_175820 *pfilter, GEOM *pgeom) {
+    if ((pgeom->grf & (1L << 48)) != 0)
+        return 0;
+    SO *pso = pgeom->pso;
+    if ((pso->poxa->grf & 4) != 0)
+        return 0;
+    if (pfilter->field_0x74 != 0 && FIsBasicDerivedFrom(pso, CID_STGSWITCH) != 0)
+        return 0;
+    return FIsBasicDerivedFrom(pgeom->pso, 0x33) == 0;
 }
 }

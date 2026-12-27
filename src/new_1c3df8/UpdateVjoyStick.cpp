@@ -1,11 +1,11 @@
-#include "ps2inline.h"
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-struct VJOY;
+#include "ps2inline.h"
+#include "joy.h"
 extern "C" float atan2f(float, float);
 extern "C" float RadNormalize__Ff(float);
 extern "C" void ComputeSinCos(float, float *, float *);
 static inline float GMax(float a, float b) { return a < b ? b : a; }
-extern "C" void UpdateVjoyStick(float radPan, VJOY *pvjoy, float *px, float *py, float *prad, float *ps, float *psHold)
+extern "C" void UpdateVjoyStick(float radPan, JOY *pvjoy, float *px, float *py, float *prad, float *ps, float *psHold)
 {
     float gSin, gCos;
     float x = *px;

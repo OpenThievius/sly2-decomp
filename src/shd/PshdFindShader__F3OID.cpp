@@ -6,8 +6,8 @@ extern SHD *B_003DCFEC;
 SHD *PshdFindShader__F3OID(int oid)
 {
     if (oid == -1) return 0;
-    for (int i = 0; i < B_003DCFE8; i++) {
-        if (B_003DCFEC[i].oid == oid) return &B_003DCFEC[i];
+    for (int ishd = 0; ishd < B_003DCFE8; ishd++) {
+        if (B_003DCFEC[ishd].oid == oid) return &B_003DCFEC[ishd];
     }
     return 0;
 }

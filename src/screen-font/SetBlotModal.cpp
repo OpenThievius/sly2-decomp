@@ -7,16 +7,16 @@ void AppendDlEntry(DL *, BLOT *);
 s32 FFindDlEntry(DL *, BLOT *);
 void RemoveDlEntry(DL *, BLOT *);
 
-// Changes the blot's modal state; the modal list holds the blots in state 0, -1 is none.
+// Changes the blot's modal state and keeps the modal list in step.
 void SetBlotModal(BLOT *blot, s32 state) {
     s32 previous = blot->field_0xA8;
 
     if (previous != state) {
-        if ((previous == 0) && (FFindDlEntry(&B_003DD490.dlBlotModal, blot) != 0)) {
+        if ((previous == BLOT_MODAL_LISTED) && (FFindDlEntry(&B_003DD490.dlBlotModal, blot) != 0)) {
             RemoveDlEntry(&B_003DD490.dlBlotModal, blot);
         }
         blot->field_0xA8 = state;
-        if ((state == 0) && (FFindDlEntry(&B_003DD490.dlBlotModal, blot) == 0)) {
+        if ((state == BLOT_MODAL_LISTED) && (FFindDlEntry(&B_003DD490.dlBlotModal, blot) == 0)) {
             AppendDlEntry(&B_003DD490.dlBlotModal, blot);
         }
     }

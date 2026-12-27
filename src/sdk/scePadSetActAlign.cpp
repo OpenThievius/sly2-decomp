@@ -7,11 +7,10 @@ extern PADCLIENT B_00450580[];
 extern PADREQUEST B_004507C0;
 s32 scePadSetActAlign(s32 port, s32 slot, u8 *data) {
     PADREQUEST *request = &B_004507C0;
-    s32 index;
     request->command = 8;
     request->port = port;
     request->slot = slot;
-    for (index = 0; index < 6; index++) {
+    for (s32 index = 0; index < 6; index++) {
         request->arguments.bytes[index] = data[index];
     }
     if (sceSifCallRpc(B_00450580, 1, 0, request, 0x80, request, 0x80, 0, 0) < 0) {

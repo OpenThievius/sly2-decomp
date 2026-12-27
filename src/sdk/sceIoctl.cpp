@@ -2,6 +2,7 @@
 #include "types.h"
 #include "sema.h"
 #include "fileslot.h"
+#include "sdk_api.h"
 extern "C" {
 struct IoctlData {
     u8 bytes[0x400];
@@ -25,9 +26,6 @@ int func_002375E0(void *client, int rpcNumber, int mode, void *sendBuffer, int s
                   void *endFunction, void *endParameter, int noRetry);
 void func_0023B170(void *address, int size);
 FILESLOT *func_002376D0(unsigned int index);
-int func_00237B50(int request);
-void func_00237B80(void);
-int func_00237BD8(void);
 extern IoctlRequest B_0044A680;
 extern int *B_0044A648;
 extern u8 B_0044B310[][0x440];

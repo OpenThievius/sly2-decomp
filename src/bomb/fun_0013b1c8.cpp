@@ -4,11 +4,12 @@
 extern "C" int FIsBasicDerivedFrom(BASIC *, void *);
 extern "C" void *D_002BC9D0[4];
 
-int func_0013B1C8(int unused, LO *plo)
+/* Whether neither the object nor any of its parents is of one of the four classes of D_002BC9D0. */
+int func_0013B1C8(int arg0, LO *plo)
 {
     while (plo) {
-        for (unsigned i = 0; i < 4; i++) {
-            if (FIsBasicDerivedFrom(plo, D_002BC9D0[i]))
+        for (unsigned icid = 0; icid < 4; icid++) {
+            if (FIsBasicDerivedFrom(plo, D_002BC9D0[icid]))
                 return 0;
         }
         plo = plo->psoParent;

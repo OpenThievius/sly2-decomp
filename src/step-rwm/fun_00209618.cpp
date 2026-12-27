@@ -3,12 +3,10 @@
 #include "asega.h"
 #include "stepguard.h"
 #include "vu0inline.h"
-/* what STEPGUARD::field_0xFC4 points at, as this function reads it: a pointer to the scale factor at +8 */
+#include "sma.h"
+#include "diranim.h"
+/* what STEPGUARD::field_0xFC4 points at: a pointer to the velocity scale */
 struct GuardMotionScale { u8 unknown_0x0[0x8]; f32 *pvalue; };
-/* the instance of a kind-1 ANIMREF: the ASEGA it plays at +0x30 */
-struct AnimrefObjectInstance { u8 unknown_0x0[0x30]; ASEGA *pasega; };
-/* the instance of a kind-3 ANIMREF: a fixed velocity at +0x10 */
-struct AnimrefDirectionInstance { u8 unknown_0x0[0x10]; QW vel; };
 extern "C" QW g_2a2dd0;
 void UpdateJumper(JUMPER *pjumper);
 extern "C" QW func_00204E38(void *plo, ASEGA *pasega, float t);
@@ -25,7 +23,7 @@ void func_00209618(ANIMREF *ref, STEPGUARD *guard)
     case 0:
     case 1:
         if (kind == 0) pasega = (ASEGA *)ref->pinst;
-        else pasega = ((AnimrefObjectInstance *)ref->pinst)->pasega;
+        else pasega = ((SMA *)ref->pinst)->pasega;
         if (pasega != 0) {
             vel = func_00204E38(guard, pasega, pasega->tLocal);
             ang = func_00204ED8(guard, pasega, pasega->tLocal);
@@ -39,12 +37,12 @@ void func_00209618(ANIMREF *ref, STEPGUARD *guard)
             if (state < 3) break;
             if (state == 4) break;
         }
-        ASEGA *pasegaJump = (ASEGA *)jumper->pasega;
+        ASEGA *pasegaJump = jumper->pasega;
         vel = func_00204E38(guard, pasegaJump, pasegaJump->tLocal);
         break;
     }
     case 3:
-        vel = ((AnimrefDirectionInstance *)ref->pinst)->vel;
+        vel = ((DIRANIM *)ref->pinst)->direction;
         break;
     }
     GuardMotionScale *pscale = (GuardMotionScale *)guard->field_0xFC4;

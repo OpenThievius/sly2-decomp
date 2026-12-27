@@ -17,21 +17,21 @@ void func_00227820(SUBTITLE *sub, CMOVIETEXT *text);
 void func_00227820(SUBTITLE *sub, CMOVIETEXT *text)
 {
     if (sub->sid == -1) return;
-    float dt = FFindLevel(B_003DD040, sub->sid) - 0.5f;
+    float dtText = FFindLevel(B_003DD040, sub->sid) - 0.5f;
     int cch = CountMovieTextCharacters(text);
-    int show;
-    if (dt <= 0.0f || FStreamPlaying(B_003DD040, sub->sid) == 0) {
-        show = cch;
+    int cchShown;
+    if (dtText <= 0.0f || FStreamPlaying(B_003DD040, sub->sid) == 0) {
+        cchShown = cch;
     } else {
-        float t = TStream(B_003DD040);
-        show = (int)((t / dt) * (float)cch);
+        float tStream = TStream(B_003DD040);
+        cchShown = (int)((tStream / dtText) * (float)cch);
     }
-    int append;
-    if (show < cch) {
-        TruncateMovieText(text, show);
-        append = 1;
+    int fCursor;
+    if (cchShown < cch) {
+        TruncateMovieText(text, cchShown);
+        fCursor = 1;
     } else {
-        append = (int)(g_2dded0.t * 4.0f) & 1;
+        fCursor = (int)(g_2dded0.t * 4.0f) & 1;
     }
-    if (append != 0) strcat((char *)text->text, RO_STR_002A97F0);
+    if (fCursor != 0) strcat((char *)text->text, RO_STR_002A97F0);
 }

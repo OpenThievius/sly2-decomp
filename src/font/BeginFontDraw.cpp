@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "cfont.h"
 #include "screen.h"
+#include "gifs_api.h"
 
 #define GIF_REG_AD 0xE // the GIF tag's descriptor of a register write
 #define GLYPH_REGISTERS 0x43431 // a glyph's five registers: RGBAQ, then UV and XYZF2 for each of two corners
@@ -28,39 +29,29 @@ enum GsRegister {
 #define CLAMP_BOTH 5
 
 extern "C" {
-void BeginGifRegListTag(GIFS *, int, u64);
 void AddPrimPack__4GIFSiiUl(GIFS *, int, int, u64);
-int AddFontImagesToFrame(CFONT *, GIFS *);
 void PackAD__4GIFSll(GIFS *, int, s64);
 
 // Starts drawing with the font: the scissor of the text box (if any), the font's images, the drawing registers and the
-// glyph list DxDrawCh adds to.
+// glyph list DrawFontGlyph adds to.
 void BeginFontDraw(CFONT *font, CTextBox *textBox, GIFS *gifs) {
-    f32 left;
-    f32 top;
-    s32 x0;
-    s32 x1;
-    s32 y0;
-    s64 y1;
-    s32 loaded;
-    s64 test;
-
     if (textBox != 0) {
-        left = textBox->x;
-        top = textBox->y;
-        x0 = (s32) (left * SCREEN_TO_FRAME_X);
-        x1 = (s32) ((left + (textBox->dx * FRAME_WIDTH)) * ONE_OVER_SCREEN_WIDTH) - 1; // retail scales only dx by the frame's width
-        y0 = (s32) (top * GS_LINES_PER_UNIT);
-        y1 = (s32) ((top + textBox->dy) * GS_LINES_PER_UNIT) - 1;
+        f32 left = textBox->x;
+        f32 top = textBox->y;
+        s32 x0 = (s32) (left * SCREEN_TO_FRAME_X);
+        // the frame's width scales dx alone, not left
+        s32 x1 = (s32) ((left + (textBox->dx * FRAME_WIDTH)) * ONE_OVER_SCREEN_WIDTH) - 1;
+        s32 y0 = (s32) (top * GS_LINES_PER_UNIT);
+        s64 y1 = (s32) ((top + textBox->dy) * GS_LINES_PER_UNIT) - 1;
         AddPrimPack__4GIFSiiUl(gifs, 0, 1, GIF_REG_AD);
         PackAD__4GIFSll(gifs, GS_SCISSOR_1, x0 | ((s64) x1 << 16) | ((s64) y0 << 32) | (y1 << 48));
     }
-    loaded = AddFontImagesToFrame(font, gifs);
+    s32 loaded = AddFontImagesToFrame(font, gifs);
     AddPrimPack__4GIFSiiUl(gifs, 6, 1, GIF_REG_AD);
     if (loaded != 0) {
         PackAD__4GIFSll(gifs, GS_TEXFLUSH, 0);
     }
-    test = TEST_COLOR_ONLY;
+    s64 test = TEST_COLOR_ONLY;
     if (font->fTest != 0) {
         test = font->test;
     }

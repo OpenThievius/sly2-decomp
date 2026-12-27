@@ -11,11 +11,11 @@ extern "C" void SetAmbVolume(void *, float);
 extern "C" void UpdateRunBlendFootsteps(RUNBLEND *prunblend)
 {
     ASEGA *pasega = (ASEGA *)prunblend->pasegbl->dlAsega.head;
-    float u = pasega->tLocal;
+    float tLocal = pasega->tLocal;
     for (int index = 0; index < 2; index++) {
         ASEGBL *pasegbl = prunblend->pasegbl;
         MRSG *pmrsg = pasegbl->pamrsgc[index].amrsg;
-        int fOn = pmrsg->gLength <= GModPositive__Fff(u - pmrsg->gStart, pasegbl->tLength);
+        int fOn = pmrsg->gLength <= GModPositive__Fff(tLocal - pmrsg->gStart, pasegbl->tLength);
         if (fOn != prunblend->afDown[index]) {
             if (fOn == 0) {
                 float uBlend = prunblend->abl[1].w;

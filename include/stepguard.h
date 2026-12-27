@@ -15,6 +15,8 @@
 #include "guard.h"
 #include "clq.h"
 
+#define CID_STEPGUARD 0x38 /* STEPGUARD's class in the class table (FIsBasicDerivedFrom) */
+
 struct RIGOBJ;
 struct ASEG;
 struct ASEGA;
@@ -30,8 +32,8 @@ struct SRC_DAMAGE : SO {
     /* 0x188 */ s32 grftak;  /* SetGuardDamageState, UpdateGuardDamage (FInvulnerable's argument) */
 };
 
-/* one queued guard action, 16 bytes: func_001F1900, func_001F1CF8 */
-struct GUARDACT { s32 oid; s32 unk4; s32 nArg; s32 unkC; };
+/* one queued guard action, 16 bytes: the object it looks for, the loot it gives the prize spewer and the number of prizes to spew */
+struct GUARDACT { s32 oid; s32 unk4; s32 idLoot; s32 cprize; };
 
 struct STEPGUARD : STEP {
     virtual void *Slot88();             /* 88: func_002082D0; GoalBrain_ChooseNextCommand uses its result */
@@ -369,4 +371,15 @@ SLY2_OFFSET_CHECK(ZONEGUARD, stateScript, 0x1090);
 SLY2_SIZE_CHECK(STEPGUARD61, 0x1020);
 SLY2_OFFSET_CHECK(STEPGUARD61, fPolicyOn, 0x1010);
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+int FCanSetGuardMode(STEPGUARD *guard, int mode);
+void func_001F17F8(STEPGUARD *pguard, int state);
+void func_001F1CF8(STEPGUARD *pguard);
+int func_00208D70(STEPGUARD *pguard);
+}
+#endif
+
 #endif

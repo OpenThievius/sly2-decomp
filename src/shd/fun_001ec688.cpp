@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-#include "vifunpacktable.h"
+#include "shd.h"
+#include "types.h"
+#include "vifs.h"
 
 extern "C" {
-void AddVifUnpack__4VIFS3UPKiPvi(void *pvifs, s32 cqw, s32 count, void *pdata, s32 iqw);
-
-s32 func_001EC688(VIFUNPACKTABLE *table, s32 index, s32 iqw, void *pvifs) {
-    VIFUNPACKENTRY *entry = &table->aentry[index];
-    AddVifUnpack__4VIFS3UPKiPvi(pvifs, 0xC, entry->count, entry->pdata, iqw);
-    return entry->count;
+/* unpacks one of the shader's parts to VU memory and returns its quadword count */
+s32 func_001EC688(SHD *pshd, s32 ipart, s32 iqw, VIFS *pvifs) {
+    SHDPART *ppart = &pshd->apart[ipart];
+    pvifs->AddVifUnpack(UPK_V4_32, ppart->count, ppart->memory, iqw);
+    return ppart->count;
 }
 
 }

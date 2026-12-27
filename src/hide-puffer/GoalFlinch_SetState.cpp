@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "clock.h"
 #include "goals.h"
@@ -5,24 +6,24 @@
 #include "sma.h"
 extern "C" float GRandInRange(float, float);
 extern "C" void SetSmaGoal__FP3SMA3OID(SMA *, int);
-extern "C" void GoalFlinch_SetState(GOALFLINCH *goal, int state)
+extern "C" void GoalFlinch_SetState(GOALFLINCH *pgoal, int state)
 {
-    if (state == goal->stateFlinch)
+    if (state == pgoal->stateFlinch)
         return;
-    goal->stateFlinch = state;
-    goal->stateF = (float)state;
+    pgoal->stateFlinch = state;
+    pgoal->stateF = (float)state;
     switch (state) {
     case 0: {
-        if (goal->panimref->kind == 1)
-            SetSmaGoal__FP3SMA3OID((SMA *)goal->panimref->pinst, 0x44);
-        float base = g_2dded0.t;
-        STEPGUARD *guard = (STEPGUARD *)goal->pstep;
-        goal->tNext = base + GRandInRange(guard->field_0xE7C, guard->field_0xE80);
+        if (pgoal->panimref->kind == 1)
+            SetSmaGoal__FP3SMA3OID((SMA *)pgoal->panimref->pinst, 0x44);
+        float tNow = g_2dded0.t;
+        STEPGUARD *pguard = (STEPGUARD *)pgoal->pstep;
+        pgoal->tNext = tNow + GRandInRange(pguard->field_0xE7C, pguard->field_0xE80);
         break;
     }
     case 1:
-        if (goal->panimref->kind == state)
-            SetSmaGoal__FP3SMA3OID((SMA *)goal->panimref->pinst, 0x43);
+        if (pgoal->panimref->kind == state)
+            SetSmaGoal__FP3SMA3OID((SMA *)pgoal->panimref->pinst, 0x43);
         break;
     }
 }

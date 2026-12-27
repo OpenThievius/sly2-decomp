@@ -4,7 +4,7 @@
 /* is the screen position in front of the camera and within the square of half-width `half`? */
 extern "C" int FInScreenBox(QW position, float half)
 {
-    int inside = 0;
+    int fInside = 0;
     if (LaneZInGeneralRegister(position) > 0.0001f)
     {
         float x = LaneX(position);
@@ -12,8 +12,8 @@ extern "C" int FInScreenBox(QW position, float half)
         {
             float y = LaneYInGeneralRegister(position);
             if (-half < y && y < half)
-                inside = 1;
+                fInside = 1;
         }
     }
-    return inside;
+    return fInside;
 }

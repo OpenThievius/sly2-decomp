@@ -5,34 +5,28 @@
 #include "basicvptr.h"
 extern "C" SW B_003DD490;
 extern "C" char D_002CE2B8;
+#include "basichold.h"
 extern "C" void *PvAllocSlotheapImpl(void *);
 extern "C" void AppendDlEntry(void *, void *);
 extern "C" void CFramePtr_Assign(void *, CFrame *);
-struct HOLD {
-    HITFX *fx;
-    HOLD(HITFX *target) { fx = target; fx->OnAdd(); }
-    ~HOLD() { fx->Slot2(); }
-};
-extern "C" void PhitfxSpawn_156548(HITFXDEF *pdef, QW pos, LO *ploTarget, HITFX **out)
+extern "C" void PhitfxSpawn_156548(HITFXDEF *pdef, QW pos, LO *ploTarget, HITFX **pphitfx)
 {
-    HITFX *fx = (HITFX *)PvAllocSlotheapImpl(&B_003DD490.slotheapHitfx);
-    memset(fx, 0, 0x60);
-    ((BASICVPTR *)fx)->vtable = &D_002CE2B8;
-    fx->pframe = 0;
-    fx->psidebag = 0;
-    fx->pdef = pdef;
-    fx->pos = pos;
-    fx->targetPos = pos;
-    fx->ploTarget = ploTarget;
-    int id = B_003DD490.idHitfxLast + 1;
-    B_003DD490.idHitfxLast = id;
-    fx->id = id;
-    fx->tStart = g_2dded0.t;
-    fx->level = pdef->field_0x64;
-    AppendDlEntry(&B_003DD490.dlHitfx, fx);
-    fx->OnAdd();
-    HOLD hold(fx);
-    CFramePtr_Assign(fx, pdef->pframe);
-    if (out) *out = fx;
-    fx->HandleSpliceEvent(2, 0, 0, 0, 0);
+    HITFX *phitfx = (HITFX *)PvAllocSlotheapImpl(&B_003DD490.slotheapHitfx);
+    memset(phitfx, 0, sizeof(HITFX));
+    ((BASICVPTR *)phitfx)->vtable = &D_002CE2B8;
+    phitfx->pframe = 0;
+    phitfx->psidebag = 0;
+    phitfx->pdef = pdef;
+    phitfx->pos = pos;
+    phitfx->targetPos = pos;
+    phitfx->ploTarget = ploTarget;
+    phitfx->id = ++B_003DD490.idHitfxLast;
+    phitfx->tStart = g_2dded0.t;
+    phitfx->level = pdef->field_0x64;
+    AppendDlEntry(&B_003DD490.dlHitfx, phitfx);
+    phitfx->OnAdd();
+    BASICHOLD hold(phitfx);
+    CFramePtr_Assign(&phitfx->pframe, pdef->pframe);
+    if (pphitfx) *pphitfx = phitfx;
+    phitfx->HandleSpliceEvent(2, 0, 0, 0, 0);
 }

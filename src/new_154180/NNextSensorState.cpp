@@ -15,7 +15,6 @@ int FSwBinocActive(void *);
 int FIsLoInWorld(STEP *);
 int FIsBasicDerivedFrom(void *, int);
 QW PosLoWorld(STEP *);
-QW func_00153E60(SENSOR *);
 QW ConvertAloPos(void *, BSP *, QW);
 int ClsgClipEdgeToBsp(void *, int, QW, QW, int, CLIPEDGE *);
 int func_00227C90(void *, QW);
@@ -35,15 +34,15 @@ extern "C" int NNextSensorState(SENSOR *psensor, STEP *pobj, int state)
     void *pfocus = PpoSwFocusBase(&B_003DD490);
     if (pobj == 0 || !FIsLoInWorld(pobj)) {
         state = 0;
-    } else if (FIsBasicDerivedFrom(pobj, 0x32) && pobj->NAlertLevel() == 2) {
+    } else if (FIsBasicDerivedFrom(pobj, CID_PO) && pobj->NAlertLevel() == 2) {
         state = 0;
-    } else if (FIsBasicDerivedFrom(pobj, 0x34) && pfocus && FIsBasicDerivedFrom(pfocus, 0x46)) {
+    } else if (FIsBasicDerivedFrom(pobj, CID_JT) && pfocus && FIsBasicDerivedFrom(pfocus, 0x46)) {
         state = 0;
     } else if (FSwBinocActive(&B_003DD490)) {
         state = 0;
     } else if (psensor->fSuppress) {
         state = 0;
-    } else if (FIsBasicDerivedFrom(pobj, 0x34) && ((JT *)pobj)->field_0x11AC) {
+    } else if (FIsBasicDerivedFrom(pobj, CID_JT) && ((JT *)pobj)->field_0x11AC) {
         state = 0;
     } else if (psensor->fForce) {
         state = 1;
@@ -77,7 +76,7 @@ extern "C" int NNextSensorState(SENSOR *psensor, STEP *pobj, int state)
             }
             if (!func_00227C90(psensor->pvolume, pos)) {
                 state = 0;
-            } else if ((void *)psensor->field_0xEC && !func_00227C90((void *)psensor->field_0xEC, pos)) {
+            } else if (psensor->field_0xEC && !func_00227C90((void *)psensor->field_0xEC, pos)) {
                 state = 0;
             } else if ((psensor->grfSensing & 1) || !func_00154770(psensor, pobj)) {
                 state = 1;

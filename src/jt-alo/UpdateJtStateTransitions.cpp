@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// UpdateJtStateTransitions: Sly's state machine. Each pass leaves the current state when its input or timer says so, until the state settles.
+// Sly's state machine: each pass leaves the current state when its input or timer says so, until the state settles.
 #include "sly2.h"
 #include "sly.h"
 #include "joy.h"
@@ -13,7 +13,7 @@
 #include "vu0inline.h"
 #include "vectorquad.h"
 
-/* the object of the jtcs state (SLY::ploJtcs), an LO; UpdateJtStateTransitions reads what it is attached to: a CRV or an ALO */
+/* the object of the jtcs state (SLY::ploJtcs); what it is attached to is a CRV or another LO */
 struct JTCSOBJ : LO {
     u8 unknown_0x50[0xE8];
     /* 0x138 */ LO *ploAnchor;
@@ -122,7 +122,7 @@ extern "C" void UpdateJtStateTransitions(SLY *psly)
             } else if ((psly->jtcs != 8 && psly->jtcs != 9) || psly->field_0x18E4) {
                 if (FButtonPressedWithin(psly->pjoy, 0x40, 0.1f)) {
                     SetJmpState(psly->PvJmp(), 1, 0, 0);
-                } else if (!(psly->pjoy->grfbtn & 8) && FJtInFocusRange(psly, 0)) {
+                } else if (!(psly->pjoy->grfbtn & JOYBTN_R1) && FJtInFocusRange(psly, 0)) {
                     SetJtState(psly, 5, 4);
                 } else if (GrfbtnVjoyPressedWithin(psly->pjoy, 0x400, 0.15f) && psly->FCanUseGadget(3)) {
                     ClearVjoyPresses(psly->pjoy, 0x400);
@@ -134,7 +134,7 @@ extern "C" void UpdateJtStateTransitions(SLY *psly)
                 } else {
                     float uStick = psly->pjoy->uStick;
                     if (psly->jts == 0 ? uStick > 0.1f : uStick > 0.0f) {
-                        if (psly->pjoy->grfbtn & 8)
+                        if (psly->pjoy->grfbtn & JOYBTN_R1)
                             SetJtState(psly, 1, -1);
                         else if (psly->focusKind == 3)
                             SetJtState(psly, 0xA, -1);
@@ -167,7 +167,7 @@ extern "C" void UpdateJtStateTransitions(SLY *psly)
             if (psly->field_0x1D30) {
                 SetJtState(psly, 0x11, -1);
             } else if (psly->field_0x18D0 < 6 || psly->field_0x18D0 > 9) {
-                if ((psly->pjoy->grfbtn & 8) || !FJtInFocusRange(psly, 1)) {
+                if ((psly->pjoy->grfbtn & JOYBTN_R1) || !FJtInFocusRange(psly, 1)) {
                     SetJtState(psly, 0, -1);
                 } else if (FButtonPressedWithin(psly->pjoy, 0x40, 0.1f)) {
                     SetJmpState(psly->PvJmp(), 1, 0, 0);
@@ -241,7 +241,7 @@ extern "C" void UpdateJtStateTransitions(SLY *psly)
                 }
                 QW velocity = FCalculateMuzzleVelocity__FP6VECTORT0fT0P2SO(PosLoWorld(psly), VectorSub(posTarget.q, psly->posLocal), 0.5f,
                                                                            psly->pphys->dvGravity);
-                VectorHolder scale = VectorHolderFromMemory(psly->uLaunch); // retail: lw rX,off(rY); qmtc2.ni rX
+                VectorHolder scale = VectorHolderFromMemory(psly->uLaunch);
                 psly->Slot35(VectorScaleX(velocity, scale.m_q));
                 SetJmpState(psly->PvJmp(), 0xC, 0, 0);
                 psly->velocityJump =

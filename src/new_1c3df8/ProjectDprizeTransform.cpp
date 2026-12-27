@@ -44,44 +44,44 @@ static inline void SetXfMat(XF *pxf, const MATRIX3Q &mat)
     pxf->mat.mat[0][3] = 0.0f;
 }
 
-/* v in the frame of mat, out into the frame mat is given in */
+/* v taken out of the frame of mat into the frame mat is given in */
 static inline QW RotateByMatrix(QW v, const MATRIX3Q &mat)
 {
     return TransformVector(v, mat.row[0], mat.row[1], mat.row[2]);
 }
 
-/* A dropped prize's transform (slot 17): its spawn point moves by its own velocity, and its animation's two curves (position and angles) are
+/* A dropped prize's transform: its spawn point moves by its own velocity, and its animation's two curves (position and angles) are
    applied in a frame that faces the camera */
-extern "C" void ProjectDprizeTransform(DPRIZE *self)
+extern "C" void ProjectDprizeTransform(DPRIZE *pdprize)
 {
-    if (self->dprizes == 6) {
-        ProjectSoTransform(self);
+    if (pdprize->dprizes == 6) {
+        ProjectSoTransform(pdprize);
         return;
     }
     float damping;
-    if (self->dprizes == 0 || self->dprizes == 5)
+    if (pdprize->dprizes == DPRIZES_IDLE || pdprize->dprizes == DPRIZES_EXPIRING)
         damping = D_002C0D4C * StepSeconds(&g_2dded0) + 1.0f;
     else
         damping = 1.0f;
-    *(QW *)&self->velocity = BlendX(VectorHolderFromFloat(damping).m_q, *(QW *)&self->velocity,
-                                    VectorHolderFromMemory(StepSeconds(&g_2dded0)).m_q, self->field_0x190); // retail: lw rX,off(rY); qmtc2.ni rX
-    self->posSpawn = ScaleAddX(self->posSpawn, *(QW *)&self->velocity, VectorHolderFromMemory(StepSeconds(&g_2dded0)).m_q); // retail: lw rX,off(rY); qmtc2.ni rX
-    SetXfPos(self->pxfLinear, self->posSpawn);
-    self->pxfLinear->vel = *(QW *)&self->velocity;
+    *(QW *)&pdprize->velocity = BlendX(VectorHolderFromFloat(damping).m_q, *(QW *)&pdprize->velocity,
+                                    VectorHolderFromMemory(StepSeconds(&g_2dded0)).m_q, pdprize->field_0x190);
+    pdprize->posSpawn = ScaleAddX(pdprize->posSpawn, *(QW *)&pdprize->velocity, VectorHolderFromMemory(StepSeconds(&g_2dded0)).m_q);
+    SetXfPos(pdprize->pxfLinear, pdprize->posSpawn);
+    pdprize->pxfLinear->vel = *(QW *)&pdprize->velocity;
     int generation = ++B_003DD490.generation;
-    self->pxfLinear->generation = generation;
-    if (self->psma && self->psma->pasega) {
-        ASEGA *pasega = self->psma->pasega;
+    pdprize->pxfLinear->generation = generation;
+    if (pdprize->psma && pdprize->psma->pasega) {
+        ASEGA *pasega = pdprize->psma->pasega;
         ASEG *paseg = pasega->paseg;
         ASEGANIM *panimPos = 0;
         ASEGANIM *panimRad = 0;
         for (int ichn = 0; ichn < paseg->cchn; ichn++) {
             ASEGCHN *pchn = &paseg->achn[ichn];
-            if ((pchn->grf & 0x40000000) && pchn->oid == self->oid) {
-                XF *pxf = (XF *)self->PxfFromRef(pchn->ixf);
-                if (pxf == self->pxfLinear)
+            if ((pchn->grf & 0x40000000) && pchn->oid == pdprize->oid) {
+                XF *pxf = (XF *)pdprize->PxfFromRef(pchn->ixf);
+                if (pxf == pdprize->pxfLinear)
                     panimPos = pchn->panim;
-                else if (pxf == self->pxfAngular)
+                else if (pxf == pdprize->pxfAngular)
                     panimRad = pchn->panim;
                 if (panimPos && panimRad)
                     break;
@@ -95,27 +95,27 @@ extern "C" void ProjectDprizeTransform(DPRIZE *self)
             VECTORQW drad;
             MATRIX3Q mat;
             MATRIX3Q matRad;
-            direction.q = VectorSub(B_002DDF40.mat.row[3], self->pxfLinear->mat.row[3]);
+            direction.q = VectorSub(B_002DDF40.mat.row[3], pdprize->pxfLinear->mat.row[3]);
             direction.f[2] = 0.0f;
             mat = BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(direction.q, g_2a2dc0);
             if (panimPos) {
                 panimPos->GetValues(pasega->tLocal, pasega->svtLocal, pos.f, vel.f);
-                XF *pxf = self->pxfLinear;
+                XF *pxf = pdprize->pxfLinear;
                 SetXfPos(pxf, VectorAdd(pxf->mat.row[3], RotateByMatrix(pos.q, mat)));
-                self->pxfLinear->vel = VectorAdd(self->pxfLinear->vel, RotateByMatrix(vel.q, mat));
+                pdprize->pxfLinear->vel = VectorAdd(pdprize->pxfLinear->vel, RotateByMatrix(vel.q, mat));
                 int generation = ++B_003DD490.generation;
-                self->pxfLinear->generation = generation;
+                pdprize->pxfLinear->generation = generation;
             }
             if (panimRad) {
                 panimRad->GetValues(pasega->tLocal, pasega->svtLocal, rad.f, drad.f);
                 matRad = LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(rad.q);
-                SetXfMat(self->pxfAngular, TransformRows3(matRad, mat));
-                XF *pxf = self->pxfAngular;
+                SetXfMat(pdprize->pxfAngular, TransformRows3(matRad, mat));
+                XF *pxf = pdprize->pxfAngular;
                 pxf->vel = RotateByMatrix(drad.q, mat);
                 int generation = ++B_003DD490.generation;
-                self->pxfAngular->generation = generation;
+                pdprize->pxfAngular->generation = generation;
             }
         }
     }
-    ProjectSoTransform(self);
+    ProjectSoTransform(pdprize);
 }

@@ -2,10 +2,9 @@
 #include "timedcall.h"
 
 CRef *RefOpLength(CRef *arg0, int unused_a1, CRef *arg2) {
-    int count;
     CPair *node;
 
-    count = 0;
+    int count = 0;
     if (arg2->m_tagk == TAGK_Pair) {
         node = arg2->m_tag.m_ppair;
         if (node != 0) {

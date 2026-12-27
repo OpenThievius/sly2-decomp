@@ -3,15 +3,14 @@
 #include "button.h"
 extern "C" void *NewEmitter(int);
 extern "C" void SetEmitterUnpositioned(void *, BUTTON *);
-extern "C" void RunBtnAsegs(BTN *, int);
 void SetBtnButtons__FP3BTN7BUTTONS(BTN *, int);
 void TriggerBtn(BTN *pbtn)
 {
     pbtn->pbutton->HandleSpliceEvent(5, 0, 0, 0, 0);
     if (pbtn->field_0x9C == 0) {
-        BUTTON *pbuttonEmit = pbtn->pbutton;
-        void *pemitter = NewEmitter(2);
-        SetEmitterUnpositioned(pemitter, pbuttonEmit);
+        BUTTON *pbutton = pbtn->pbutton;
+        void *pamb = NewEmitter(2);
+        SetEmitterUnpositioned(pamb, pbutton);
     }
     RunBtnAsegs(pbtn, 0);
     if (pbtn->field_0xA4 == 0)

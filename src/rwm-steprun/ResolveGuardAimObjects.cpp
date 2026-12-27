@@ -9,11 +9,11 @@ void ResolveGuardAimObjects(STEPGUARD *pguard)
 {
     pguard->cfound = 0;
     for (int index = 0; index < pguard->caoid; index++) {
-        int pobject = PloFindSwObject_thunk(&B_003DD490, 4, pguard->aoid[index], pguard);
-        if (pobject != 0) {
-            int n = pguard->cfound;
-            pguard->afound[n] = pobject;
-            pguard->cfound = n + 1;
+        int plo = PloFindSwObject_thunk(&B_003DD490, 4, pguard->aoid[index], pguard);
+        if (plo != 0) {
+            int count = pguard->cfound;
+            pguard->afound[count] = plo;
+            pguard->cfound = count + 1;
         }
     }
 }

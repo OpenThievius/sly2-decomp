@@ -5,13 +5,13 @@ extern "C" {
 void PostLoLoad();
 extern f32 RO_002BE900;
 
-void func_00183F50(ATTACHPT* attach) {
+void func_00183F50(ATTACHPT* pattach) {
     PostLoLoad();
-    if (attach->member.field_0x1C == 0) {
-        attach->member.field_0x1C = 7;
+    if (pattach->member.field_0x1C == 0) {
+        pattach->member.field_0x1C = 7;
     }
-    if (attach->radius == 1e10f) {
-        attach->radius = RO_002BE900;
+    if (pattach->radius == 1e10f) {
+        pattach->radius = RO_002BE900;
     }
 }
 }

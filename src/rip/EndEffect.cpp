@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-struct RIP;
-extern "C" void RemoveRip();
+#include "rip.h"
 
 /* Ends an effect that is inside its target. */
-void EndEffect(RIP *, int insideTarget) {
-    if (insideTarget) RemoveRip();
+void EndEffect(RIP *effect, int insideTarget) {
+    if (insideTarget) RemoveRip(effect);
 }

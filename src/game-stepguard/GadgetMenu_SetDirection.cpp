@@ -8,21 +8,23 @@
 #include "ps2inline.h"
 #include "vectorquad.h"
 
+struct AMB;
+struct LO;
+
 extern "C" {
-GADGETMENUENTRY *GadgetMenu_PgmeFind(GADGETMENU *, int);
 int ClsgClipEdgeToSphere__FP6VECTORfT0T0iP3LSG(QW, float, QW, QW, int, LSG *);
 void FindClosestPointOnSegment(QW, QW, QW, QW *, float *, float *);
 void GadgetMenu_SelectGadget(GADGETMENU *, int);
 void Menu_ClearDialog(GADGETMENU *);
-void *NewEmitter(int);
-void SetEmitterUnpositioned(void *, int);
+AMB *NewEmitter(int);
+void SetEmitterUnpositioned(AMB *, LO *);
 extern float g_2c3274, g_2c3278, g_2c327c, g_2c3280;
 }
 
 static inline VectorHolder GadgetSlotPos(GADGETMENUENTRY *pgme)
 {
     VectorHolder holder;
-    holder.m_q = VectorFromFloats3(pgme->low, pgme->high * g_2c3280, 0.0f);
+    holder.m_q = VectorFromFloats3(pgme->x, pgme->y * g_2c3280, 0.0f);
     VECTORQUAD position;
     position.q = holder.m_q;
     return holder;
@@ -54,9 +56,9 @@ extern "C" void GadgetMenu_SetDirection(GADGETMENU *menu, int direction)
 
     int gadgetBest = -1;
     float gBest = 3.402823466e+38f;
-    for (int i = 0; i < menu->cgme; i++) {
-        GADGETMENUENTRY *pgme = &menu->agme[i];
-        if (pgme != pgmeCur && (pgme->flags & 4)) {
+    for (int ientry = 0; ientry < menu->cgme; ientry++) {
+        GADGETMENUENTRY *pgme = &menu->agme[ientry];
+        if (pgme != pgmeCur && (pgme->flags & GADGETMENUFLAG_Acquired)) {
             QW pos = GadgetSlotPos(pgme).m_q;
             LSG lsg;
             float g;
@@ -66,7 +68,7 @@ extern "C" void GadgetMenu_SetDirection(GADGETMENU *menu, int direction)
                 float u;
                 float dist;
                 FindClosestPointOnSegment(pos, posCur.m_q, VectorAdd(posCur.m_q, vReach), 0, &u, &dist);
-                if (dist < g_2c327c && 0.0f < u)
+                if (dist < g_2c327c && u > 0.0f)
                     g = g_2c3274 + dist;
                 else
                     continue;
@@ -80,6 +82,6 @@ extern "C" void GadgetMenu_SetDirection(GADGETMENU *menu, int direction)
     if (gadgetBest != -1) {
         GadgetMenu_SelectGadget(menu, gadgetBest);
         Menu_ClearDialog(menu);
-        SetEmitterUnpositioned(NewEmitter(0x35), 0);
+        SetEmitterUnpositioned(NewEmitter(MENUSFX_Move), 0);
     }
 }

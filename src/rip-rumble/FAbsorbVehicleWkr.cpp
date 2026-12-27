@@ -53,7 +53,7 @@ extern "C" int FAbsorbVehicleWkr(VEHICLE *pvehicle, WKR *pwkr)
     pvehicle->hp = hp;
     UpdateVehicleHpBlot(pvehicle);
     if (pvehicle->hp == 0)
-        SetVehicleState(pvehicle, 3);
+        SetVehicleState(pvehicle, VEHICLESTATE_Destroyed);
 
     VectorHolder dvelLinear, dvelAngular;
     dvelLinear.m_q = VectorZero();

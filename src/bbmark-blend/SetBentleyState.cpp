@@ -5,6 +5,10 @@
 #include "asega.h"
 #include "xf.h"
 #include "clock.h"
+#include "sma.h"
+#include "carrythrow.h"
+#include "jtpipe.h"
+#include "binoc.h"
 extern "C" {
 extern QW g_2a2dd0;
 void SetXfKind(void *, XF *, int);
@@ -18,7 +22,6 @@ void ReleaseBentleyGadget(void *);
 void SetBentleyGadgetAnim(void *, int);
 void func_00136530(void *, int);
 void CarryThrow_SetState(void *, int);
-int IsmsFindSmOptional__FP2SM3OID(SM *, int);
 int func_001430C8(void *);
 void func_00142868(void *, int);
 void ResetRunBlendFootsteps(void *);
@@ -78,7 +81,7 @@ extern "C" void SetBentleyState(BENTLEY *pbentley, int state)
         SetJtZapState(pbentley->PvZap(), -1);
         break;
     case 13:
-        SetJtPipeState(pbentley->PvPipe(), -1);
+        SetJtPipeState(pbentley->PvPipe(), JTPIPES_Nil);
         break;
     case 6: {
         GADGETOBJ *pgadget = (GADGETOBJ *)pbentley->ploGadget;
@@ -89,18 +92,17 @@ extern "C" void SetBentleyState(BENTLEY *pbentley, int state)
         SetBentleyGadgetAnim(pbentley, -1);
         break;
     }
-    case 8: {
+    case 8:
         func_00136530(pbentley, -1);
         pbentley->SetPlayable(1);
         break;
-    }
     case 1: case 7: {
         ASEGA *pasega = (ASEGA *)pbentley->field_0x1030;
         pbentley->uPhase = pasega->tLocal / pasega->paseg->tLength;
         break;
     }
     case 12:
-        CarryThrow_SetState(pbentley->PvCarry(), -1);
+        CarryThrow_SetState(pbentley->PvCarry(), CARRYTHROWS_Nil);
         break;
     }
     int stateOld = pbentley->state;
@@ -109,7 +111,7 @@ extern "C" void SetBentleyState(BENTLEY *pbentley, int state)
     SM *psm = 0;
     int cAseg = 1;
     int oid = -1;
-    int fSm = 4;
+    int mask = 4;
     float tLocal = 0.0f;
     float svt = 1.0f;
     void *pfootsteps;
@@ -128,7 +130,7 @@ extern "C" void SetBentleyState(BENTLEY *pbentley, int state)
                 oid = -1;
         }
         pbentley->velGoal = g_2a2dd0;
-        fSm = func_001430C8(pbentley);
+        mask = func_001430C8(pbentley);
         func_00142868(pbentley, 1);
         break;
     case 1:
@@ -144,14 +146,14 @@ extern "C" void SetBentleyState(BENTLEY *pbentley, int state)
         ResetRunBlendFootsteps(pfootsteps);
         break;
     case 4:
-        SetBinocState(pbentley->PvBinoc(), -1);
+        SetBinocState(pbentley->PvBinoc(), BINOCS_Nil);
         break;
     case 5:
         pasegNew = pbentley->pasegBlendA;
         cAseg = 9;
         break;
     case 13:
-        SetJtPipeState(pbentley->PvPipe(), 0);
+        SetJtPipeState(pbentley->PvPipe(), JTPIPES_Mount);
         return;
     case 6:
         SetBentleyGadgetAnim(pbentley, 0);
@@ -180,6 +182,6 @@ extern "C" void SetBentleyState(BENTLEY *pbentley, int state)
     RetractAsegaHandle(&pbentley->field_0x1030);
     RetractSmaRef(&pbentley->field_0x1034);
     ApplyAsegToHandle(pasegNew, pbentley, cAseg, &pbentley->field_0x1030, tLocal, svt);
-    func_001F14F8(psm, pbentley, oid, cAseg, fSm, &pbentley->field_0x1034);
+    func_001F14F8(psm, pbentley, oid, cAseg, mask, &pbentley->field_0x1034);
     pbentley->Slot90();
 }

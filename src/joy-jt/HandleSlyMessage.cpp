@@ -1,13 +1,15 @@
 #include "sly.h"
 #include "asegmsg.h"
 #include "wkr.h"
-struct VEC_188F20 {
+#include "sma.h"
+#include "goals.h"
+/* a vector as this handler clears it: the fourth word is left alone */
+struct VECTORCLEAR {
     float x, y, z, w;
     void Clear() { x = y = z = 0; }
 } __attribute__((aligned(16)));
-/* the object at SLY::field_0x1034: only its id at 0x30 is read here (one reader, so a view) */
-struct OBJ_188F20 { u8 unknown_0x0[0x30]; int id; };
-struct MSG11_188F20 { u8 unknown_0x0[4]; SLY *psly; WKR *pwkr; };
+/* the data of message 11 */
+struct WKRMSG { u8 unknown_0x0[4]; SLY *psly; WKR *pwkr; };
 extern "C" {
 void HandleJtMessage(SLY *, int, void *);
 void SetJtJtcs(SLY *, int);
@@ -60,7 +62,7 @@ extern "C" void HandleSlyMessage(SLY *psly, int msg, void *pv)
         break;
     case 9: {
         ASEGMSG *pmsg = (ASEGMSG *)pv;
-        if (pmsg->pasega == psly->field_0x1030 || pmsg->pasega == psly->pasegaJtcs || (psly->field_0x1034 && (int)pmsg->pasega == ((OBJ_188F20 *)psly->field_0x1034)->id)) {
+        if (pmsg->pasega == psly->field_0x1030 || pmsg->pasega == psly->pasegaJtcs || (psly->field_0x1034 && pmsg->pasega == ((SMA *)psly->field_0x1034)->pasega)) {
             switch (pmsg->event) {
             case 0x16E:
                 func_00131B10(psly->pasegaJtcs, psly, psly->field_0x10B8);
@@ -99,25 +101,25 @@ extern "C" void HandleSlyMessage(SLY *psly, int msg, void *pv)
                 break;
             case 0x167:
                 if (psly->field_0x10DC && psly->field_0x1BD4) {
-                    int obj = func_001F1E20(psly->field_0x10DC, PosLoWorld(psly));
-                    if (obj && !FIsBasicDerivedFrom(obj, 0x5B) && !FIsBasicDerivedFrom(obj, 0x5D)) {
-                        int found = PloFindSwObject_thunk(B_003DD490, 1, 0x282, psly);
-                        psly->field_0x1BCC = obj;
-                        func_001424E0(psly, found, obj, -1);
+                    int ptarget = func_001F1E20(psly->field_0x10DC, PosLoWorld(psly));
+                    if (ptarget && !FIsBasicDerivedFrom(ptarget, 0x5B) && !FIsBasicDerivedFrom(ptarget, 0x5D)) {
+                        int request = PloFindSwObject_thunk(B_003DD490, 1, 0x282, psly);
+                        psly->field_0x1BCC = ptarget;
+                        func_001424E0(psly, request, ptarget, -1);
                     }
                 }
                 break;
             case 0x173: {
                 psly->field_0x1D2C = 1;
-                ((VEC_188F20 *)&psly->velGoal)->Clear();
+                ((VECTORCLEAR *)&psly->velGoal)->Clear();
                 psly->Slot35(psly->velGoal);
-                int leap = func_00205458(psly->field_0x10DC, 0xB1);
+                int leap = func_00205458(psly->field_0x10DC, GOALCID_Grab);
                 if (leap)
                     GoalAnimLeap_SetState(leap, 4);
                 break;
             }
             case 0x174: {
-                int leap = func_00205458(psly->field_0x10DC, 0xB1);
+                int leap = func_00205458(psly->field_0x10DC, GOALCID_Grab);
                 if (leap)
                     GoalAnimLeap_SetState(leap, 6);
                 break;
@@ -144,15 +146,15 @@ extern "C" void HandleSlyMessage(SLY *psly, int msg, void *pv)
             break;
         }
         {
-            GADGETSLOT *pwatch = psly->aslotSly;
-            for (int i = 3; i >= 0; i--, pwatch++) {
-                if (pwatch->plo == pv)
-                    func_0018D698(psly, pwatch, 0);
+            GADGETSLOT *pslot = psly->aslotSly;
+            for (int i = 3; i >= 0; i--, pslot++) {
+                if (pslot->plo == pv)
+                    func_0018D698(psly, pslot, 0);
             }
         }
         break;
     case 11: {
-        MSG11_188F20 *pmsg = (MSG11_188F20 *)pv;
+        WKRMSG *pmsg = (WKRMSG *)pv;
         if (pmsg->psly == psly && (pmsg->pwkr->flags & 2)) {
             int grf = pmsg->pwkr->grftak;
             if (grf & 2) {

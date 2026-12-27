@@ -5,6 +5,7 @@
 #ifndef SLY2_JOB_H
 #define SLY2_JOB_H
 #include "types.h"
+#include "savevars.h"
 #ifdef __cplusplus
 #include "lo.h"
 #endif
@@ -12,11 +13,42 @@
 struct JOB;
 
 struct ANIMREC;
+struct BLOT;
 struct LO;
+struct TASKTOGGLE;
+
+/* the most entries a job's tables hold (its events of each kind, its toggles and its animations), and a task's toggles and animations */
+#define JOB_ENTRY_MAX 32
+
+/* the classes of JOB and TASK in the class table (CploFindSwObjectsByClass) */
+#define CID_JOB 0x84
+#define CID_TASK 0x85
+
+/* the spawn point a level transition asks for when none is named */
+#define OID_SPAWN_DEFAULT 0x189
+
+/* the script events a task handles (HandleSpliceEvent); RefuseTaskState sends TASKSE_Refused to the task's job too */
+enum {
+    TASKSE_Event = 0x11,         /* SendTaskEvent: an event of the job manager and its argument */
+    TASKSE_Refused = 0x12,
+    TASKSE_Enter = 0x13,
+    TASKSE_Leave = 0x14,
+    TASKSE_StateChanged = 0x15,  /* ApplyTaskState, after the new state is stored */
+    TASKSE_StateChanging = 0x16, /* ApplyTaskState, before */
+    TASKSE_TimeLimit = 0x17
+};
+
+/* JOB::stateEnd, the steps of the sequence that ends a job */
+enum {
+    JOBEND_None = 0,
+    JOBEND_Complete = 1, /* pblotComplete shows labelComplete */
+    JOBEND_Close = 2,    /* pblotComplete shows labelClose */
+    JOBEND_EndBlot = 3   /* pblotEnd shows */
+};
 
 /* A task: an LO (retail's vtable at 0xC, 0x50 bytes of LO) that a job runs (job at 0x7C). Fields from the functions of the
    0x1637E8 module (FTaskRunning, AddTaskAnim, EnterTask, LeaveTask, FTaskComplete, SendTask*), which are methods of the task or
-   agree with each other; the path blocks (0xC8, 0xD0, 0xD8) are the 8-byte values RefGetGameSaveValue takes. */
+   agree with each other; the paths from 0xC8 on are save paths, as RefGetGameSaveValue takes. */
 #ifdef __cplusplus
 struct TASK : LO {
 #else
@@ -46,18 +78,18 @@ struct TASK {
     /* 0xA0 */ s32 cdep;            /* readers: LoadTaskFromBrx, PostLoadTask, SetTaskStateCascade, VisitTaskInOrder */
     /* 0xA4 */ struct TASK **adep;  /* the same */
     /* 0xA8 */ s32 ctoggle;         /* EnterTask, LeaveTask pass ctoggle and atoggle to ApplyTaskToggles */
-    /* 0xAC */ void *atoggle;
+    /* 0xAC */ struct TASKTOGGLE *atoggle;
     /* 0xB0 */ s32 canim;           /* AddTaskAnim (limit 0x20), EnterTask, LeaveTask pass canim and aanim to ApplyTaskAnims */
     /* 0xB4 */ struct ANIMREC *aanim;
     /* 0xB8 */ s32 oidSpawn;        /* EnterTask: when not -1 the task is the world's restart task (NotifyJobTaskState reads it) */
     /* 0xBC */ s32 levelRow;        /* readers: RestartAtTask (level row of the restart), InitTask (-1) */
-    /* 0xC0 */ s32 field_0xC0;      /* readers: RestartAtTask, func_00165280 (a value other than -1 goes through func_001D8B20), InitTask (-1) */
+    /* 0xC0 */ s32 field_0xC0;      /* readers: RestartAtTask, func_00165280 (a value other than -1 is stored in the save variable "oidPoCurrent"), InitTask (-1) */
     /* 0xC4 */ struct LO *plo;      /* EnterTask: the warp it starts (Warp_Start) after marking its entry */
-    /* 0xC8 */ s32 pathEnter[2];    /* readers: PostLoadTask (its first word non-zero: cEnter comes from the save) */
-    /* 0xD0 */ s32 pathComplete[2]; /* readers: PostLoadTask (the same for cComplete) */
-    /* 0xD8 */ s32 pathSave[2];    /* FTaskComplete: its first word non-zero means a path into the game save */
-    /* 0xE0 */ s32 pathState[2];    /* reader: RestoreTaskStateFromSave (the saved state) */
-    /* 0xE8 */ s32 pathForced[2];   /* reader: RestoreTaskStateFromSave (the forced flag) */
+    /* 0xC8 */ struct SAVEPATH pathEnter;    /* readers: PostLoadTask (with ids in it, cEnter comes from the save) */
+    /* 0xD0 */ struct SAVEPATH pathComplete; /* readers: PostLoadTask (the same for cComplete) */
+    /* 0xD8 */ struct SAVEPATH pathSave;     /* FTaskComplete: with ids in it, a path into the game save */
+    /* 0xE0 */ struct SAVEPATH pathState;    /* reader: RestoreTaskStateFromSave (the saved state) */
+    /* 0xE8 */ struct SAVEPATH pathForced;   /* reader: RestoreTaskStateFromSave (the forced flag) */
     /* 0xF0 */ s32 pending;         /* readers: CollectTaskPrerequisites (-1 = not queued, else the state it is queued for), UpdateDependentTaskState, InitTask (-1) */
     /* 0xF4 */ s32 cause;           /* FTaskRunning: 2 and 3 are not running; EnterTask and LeaveTask pass it to ApplyTaskAnims; the CAUSESCOPE of
                                        ForceTaskState, RequestTaskState, VisitTaskInOrder saves and sets it (the JOB has the pair at 0xF0) */
@@ -104,22 +136,22 @@ struct JOB {
     /* 0x7C */ s32 count;               /* reader: StartJob adds 1 (JOB's own function) */
     /* 0x80 */ struct SLLIST sllist;    /* InitJob */
     /* 0x8C */ s32 ctoggle;             /* readers: StartJob, StopJob pass ctoggle and atoggle to ApplyTaskToggles (two agree) */
-    /* 0x90 */ void *atoggle;
+    /* 0x90 */ struct TASKTOGGLE *atoggle;
     /* 0x94 */ s32 canim;               /* readers: StartJob, StopJob pass canim, aanim and cause to ApplyTaskAnims (two agree) */
-    /* 0x98 */ void *aanim;
+    /* 0x98 */ struct ANIMREC *aanim;
     /* 0x9C */ f32 tRampStart;          /* InitJob sets 480.0f; UpdatePlayTime: the job time after which AddSuck starts */
     /* 0xA0 */ f32 tRampEnd;            /* InitJob sets 720.0f; UpdatePlayTime divides by tRampEnd - tRampStart */
     /* 0xA4 */ f32 tJob;                /* UpdatePlayTime: the time the job has run, advanced by the frame's dt */
     /* 0xA8 */ s32 saveVar;             /* reader: PostJobLoad: the save variable it finds with pathVar */
-    /* 0xAC */ s32 field_0xAC;          /* InitJob sets -1; SetJobCompleteAseg */
-    /* 0xB0 */ s32 field_0xB0;          /* same */
-    /* 0xB4 */ s32 field_0xB4;          /* same */
-    /* 0xB8 */ void *field_0xB8;        /* BeginJobComplete: non-null starts the end sequence */
-    /* 0xBC */ void *field_0xBC;   /* UpdateJob: label bank of the case-3 label */
-    /* 0xC0 */ void *field_0xC0;   /* AdvanceAfterJobEnd: task sent state 4; UpdateJob tests it against 0 */
-    /* 0xC4 */ s32 field_0xC4;     /* UpdateJob: end-sequence state, switch on 1, 2, 3 */
-    /* 0xC8 */ f32 tEndState;       /* SetJobEndSequence: the clock when the end-sequence state changed */
-    /* 0xCC */ struct LO *field_0xCC; /* AdvanceAfterJobEnd: warp it starts; UpdateJob tests it against 0 */
+    /* 0xAC */ s32 oidBlotComplete;     /* InitJob sets -1; SetJobCompleteAseg; PostJobLoad looks the blot up by it */
+    /* 0xB0 */ s32 labelComplete;       /* InitJob sets -1; SetJobCompleteAseg; the label of JOBEND_Complete */
+    /* 0xB4 */ s32 labelClose;          /* the same, of JOBEND_Close */
+    /* 0xB8 */ struct BLOT *pblotComplete; /* BeginJobComplete: non-null starts the end sequence */
+    /* 0xBC */ struct BLOT *pblotEnd;      /* the blot of JOBEND_EndBlot */
+    /* 0xC0 */ struct TASK *ptaskFollow;   /* SetJobEndSequence picks it; AdvanceAfterJobEnd sends it state 4 */
+    /* 0xC4 */ s32 stateEnd;            /* JOBEND_* */
+    /* 0xC8 */ f32 tEndState;       /* SetJobEndSequence: the clock when stateEnd changed */
+    /* 0xCC */ struct LO *ploWarpEnd; /* AdvanceAfterJobEnd: the warp it starts */
     /* 0xD0 */ s32 pathStart[2];        /* the 8-byte save paths, as TASK's: PostJobLoad reads count through it, SaveJobVariables stores it */
     /* 0xD8 */ s32 pathComplete[2];     /* SaveJobVariables stores FEndTaskComplete's result */
     /* 0xE0 */ s32 pathTime[2];         /* PostJobLoad reads tJob through it, SaveJobVariables stores it */
@@ -127,4 +159,25 @@ struct JOB {
     /* 0xF0 */ s32 cause;               /* readers: StartJob, StopJob (the last argument of ApplyTaskAnims) */
     /* 0xF4 */ s32 causeArg;            /* readers: ForceTaskState, RequestTaskState (the CAUSESCOPE's job half saves and sets the pair) */
 };
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void AdvanceAfterJobEnd(JOB *job);
+void ApplyTaskState(TASK *task, int newState);
+void EndJob(JOB *pjob);
+void EnterTask(TASK *task);
+int FTaskPrerequisitesDone(TASK *ptask);
+void PublishJobEnd(JOB *pjob);
+void ResetJob(JOB *pjob);
+void RestoreTaskStateFromSave(TASK *task);
+void SaveJobVariables(JOB *job);
+void SaveTaskVariables(TASK *task);
+void SendTaskTimeLimit(TASK *task, s32 timeLimit);
+void SetTaskStateCascade(TASK *task, int state);
+void SwitchCurrentTask(TASK *task);
+void UpdateCurrentJob();
+}
+#endif
+
 #endif

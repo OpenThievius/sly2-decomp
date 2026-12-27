@@ -6,33 +6,32 @@
 #include "sly2.h"
 #include "murray.h"
 #include "goal.h"
+#include "goals.h"
 #include "clock.h"
 #include "m2c_macros.h"
 #include "vu0inline.h"
 #include "ps2inline.h"
 
-/* The goal that holds Murray in a state (a GOAL of the Murray actor: state at 0x30, the clock at 0x34). */
+/* a goal of Murray's that sets MURRAY::field_0x1AC0 while it is active */
 struct GOALMURRAYHOLD : GOAL {
-    /* 0x30 */ s32 state;   /* func_00146E18: a state from 2 to 4 is the one func_001EEFC0 and func_001EF038 enter and leave */
-    /* 0x34 */ f32 tState;  /* func_00146E18: the clock at the last change */
 };
 
 extern "C" {
-int func_001EEFC0(GOALMURRAYHOLD *);
-int func_001EF038(GOALMURRAYHOLD *);
-void func_00146E18(GOALMURRAYHOLD *self, int state) {
-    int old = self->state;
-    if (state != old) {
-        if (old < 5) {
-            if (old >= 2) {
-                func_001EF038(self);
+int func_001EEFC0(GOAL *);
+int func_001EF038(GOAL *);
+void func_00146E18(GOALPARTNERATTACK *pgoal, int state) {
+    int stateOld = pgoal->state;
+    if (state != stateOld) {
+        if (stateOld <= GOALPARTNERATTACKSTATE_JumpAttack) {
+            if (stateOld >= GOALPARTNERATTACKSTATE_Attack) {
+                func_001EF038(pgoal);
             }
         }
-        self->state = state;
-        self->tState = g_2dded0.t;
-        if (state < 5) {
-            if (state >= 2) {
-                func_001EEFC0(self);
+        pgoal->state = state;
+        pgoal->tState = g_2dded0.t;
+        if (state <= GOALPARTNERATTACKSTATE_JumpAttack) {
+            if (state >= GOALPARTNERATTACKSTATE_Attack) {
+                func_001EEFC0(pgoal);
             }
         }
     }
@@ -44,10 +43,10 @@ s32 SetMurrayState(MURRAY *, s32);
 
 s32 func_001B8D30(MURRAY *, s32);
 
-void func_001EEF70();
+void func_001EEF70(GOAL *);
 
 void func_00146E98(GOALMURRAYHOLD *self) {
-    func_001EEF70();
+    func_001EEF70(self);
     ((MURRAY *)self->pstep)->field_0x1AC0 = 1;
     SetMurrayState((MURRAY *)self->pstep, 0xC);
     func_001B8D30((MURRAY *)self->pstep, 0);
@@ -60,7 +59,7 @@ void func_00146EE0(GOALMURRAYHOLD *self)
 {
     Goal_Deactivate(self);
     ((MURRAY *)self->pstep)->field_0x1AC0 = 0;
-    SetMurrayState(((MURRAY *)self->pstep), 0);
+    SetMurrayState(((MURRAY *)self->pstep), MURRAYS_Stand);
 }
 
 extern "C" void func_001EEF98(GOAL *);

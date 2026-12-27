@@ -2,10 +2,11 @@
 extern "C" {
 int FReleaseGadgetObj(GADGETOBJ *gadget) {
     int state = gadget->state;
-    if (state < 3) {
-        if (state > 0) {
-            gadget->SetState(3);
-        }
+    switch (state) {
+    case 1:
+    case 2:
+        gadget->SetState(3);
+        break;
     }
     return 1;
 }

@@ -6,6 +6,6 @@ void func_001CB5D0(DPRIZE *pdprize, void *pv);
 
 void func_001C7EA8(DPRIZE *pdprize, void *pv) {
     func_001CB5D0(pdprize, pv);
-    pdprize->SetDprizes(-1);
+    pdprize->SetDprizes(DPRIZES_NONE);
 }
 }

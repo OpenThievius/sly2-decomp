@@ -23,6 +23,24 @@ struct VEHICLEGUN;
 struct PATHZONE;
 struct AMB;
 
+/* VEHICLE::state */
+enum VEHICLESTATE {
+    VEHICLESTATE_None = -1,
+    VEHICLESTATE_Parked = 0,
+    VEHICLESTATE_Ai = 1,
+    VEHICLESTATE_Driven = 2,
+    VEHICLESTATE_Destroyed = 3
+};
+
+/* VEHICLE::aiState */
+enum VEHICLEAI {
+    VEHICLEAI_Off = -1,
+    VEHICLEAI_Decide = 0,
+    VEHICLEAI_Attack = 1,
+    VEHICLEAI_Collect = 2, /* drives to an ammunition pickup */
+    VEHICLEAI_Flee = 3
+};
+
 /* one of the vehicle's wheels, 0x60 bytes (AddVehicleWheel fills the next one from a script's arguments) */
 struct VEHICLEWHEEL {
     /* 0x00 */ s32 oid;          /* AddVehicleWheel (the script's object id) */

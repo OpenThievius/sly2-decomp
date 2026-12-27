@@ -1,16 +1,16 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
+
 extern "C" void AddGuardClassFilter(void *, int);
 
-CRef func_00103930(void *self, int count, CRef *args)
+CRef func_00103930(void *object, int count, CRef *args)
 {
-    int aotyp[1];
-    int value;
-    aotyp[0] = 0x7;
-    RefSetArgsFromSplice(1, args, aotyp, &value);
+    int aotyp[1] = {7};
+    int cid;
+    RefSetArgsFromSplice(1, args, aotyp, &cid);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddGuardClassFilter(self, value);
+    AddGuardClassFilter(object, cid);
     return ref;
 }

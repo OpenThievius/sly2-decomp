@@ -7,10 +7,11 @@
 extern "C" QW g_2a2dc0;
 extern "C" int DrawEffectAt(RIP *, QW, MATRIX3Q *);
 
+/* Draws the spinning effect lifted by its bounce radius. */
 void DrawSpinningEffect(SHRAPNEL *effect)
 {
     VECTORQW posRender;
-    VectorHolder scale = VectorHolderFromMemory(effect->radiusBounce); // retail: lw rX,off(rY); qmtc2.ni rX
+    VectorHolder scale = VectorHolderFromMemory(effect->radiusBounce);
     posRender.q = ScaleAddX(effect->pos, g_2a2dc0, scale.m_q);
-    DrawEffectAt(effect, posRender.q, (MATRIX3Q *)&effect->field_0x40);
+    DrawEffectAt(effect, posRender.q, &effect->rotation);
 }

@@ -14,6 +14,12 @@
 struct JOY;
 struct BLOT;
 
+/* MENU::dialogKind, Menu_SetDialog's second argument: a question stays until it is answered, a notice times out */
+enum MENUDIALOG { MENUDIALOG_None = -1, MENUDIALOG_Question = 0, MENUDIALOG_Notice = 1 };
+
+/* sound effect ids the menus pass to NewEmitter */
+enum MENUSFX { MENUSFX_Buy = 0x29, MENUSFX_Equip = 0x34, MENUSFX_Move = 0x35, MENUSFX_Refuse = 0x36 };
+
 typedef struct MENUVIEW {
     /* 0x00 */ void *pframe;      /* BASIC::pframe: Menu_Construct clears it */
     /* 0x04 */ void *psidebag;    /* BASIC::psidebag: Menu_Construct clears it */
@@ -32,6 +38,16 @@ typedef struct MENUVIEW {
 } MENUVIEW;
 
 #ifdef __cplusplus
+/* keeps a list's row index between two bounds */
+static inline int ClampRow(int irow, int irowMin, int irowMax)
+{
+    if (irow < irowMin)
+        return irowMin;
+    if (irow > irowMax)
+        return irowMax;
+    return irow;
+}
+
 struct MENU : BASIC {
     virtual void Slot7() SLY2_HOST_TRAP
     virtual void Slot8() SLY2_HOST_TRAP

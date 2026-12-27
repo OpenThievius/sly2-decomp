@@ -4,11 +4,8 @@
 #define INTEGER_TEXT_SIZE 0x50
 #define INTEGER_DIGITS_SIZE 0x40
 
-struct UL {
-    u64 ul;
-};
 extern "C" {
-int ExtractIntegerSign(TFT *format, UL *argument);
+int ExtractIntegerSign(TFT *format, u64 *argument);
 int GetConversionRadix(unsigned char conversion);
 int CchAchFromUl__FPciUlUi(char *buffer, int size, u64 value, unsigned radix);
 void UpperizePchz__FPc(char *text);
@@ -27,7 +24,7 @@ void FormatIntegerArg(TFT *format, OSTRM *stream, u64 value)
     char digits[INTEGER_TEXT_SIZE];
     char prefix[0x10];
     char padText[0x10];
-    UL argument;
+    u64 argument;
     int length;
     int leftPadding;
     int rightPadding;
@@ -36,10 +33,10 @@ void FormatIntegerArg(TFT *format, OSTRM *stream, u64 value)
     int digitCount;
     int repeat;
 
-    argument.ul = value;
+    argument = value;
     if (format->fPrec != 0 || format->cchPrec != 0)
         format->fZero = 0;
-    if (format->fPrec != 0 && argument.ul == 0) {
+    if (format->fPrec != 0 && argument == 0) {
         prefixLength = 0;
         zeroPadding = 0;
         digitCount = 0;
@@ -76,7 +73,7 @@ void FormatIntegerArg(TFT *format, OSTRM *stream, u64 value)
             break;
         }
         prefixLength = strlen(prefix);
-        digitCount = CchAchFromUl__FPciUlUi(digits, INTEGER_DIGITS_SIZE, argument.ul, GetConversionRadix(format->chType));
+        digitCount = CchAchFromUl__FPciUlUi(digits, INTEGER_DIGITS_SIZE, argument, GetConversionRadix(format->chType));
         zeroPadding -= digitCount;
         zeroPadding = zeroPadding >= 0 ? zeroPadding : 0;
     }

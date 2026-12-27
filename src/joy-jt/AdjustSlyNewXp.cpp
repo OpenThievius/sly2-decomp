@@ -50,7 +50,7 @@ void AdjustSlyNewXp(SLY *sly, XP *pxp, int iside)
         pxp->bounce = 0.0f;
         break;
     case 5:
-        if ((unsigned)(sly->field_0x18D0 - 8) < 2U && g_2dded0.t - sly->field_0x18D4 < D_002BF298)
+        if (sly->field_0x18D0 >= 8 && sly->field_0x18D0 < 10 && g_2dded0.t - sly->field_0x18D4 < D_002BF298)
             pxp->friction = D_002BF29C;
         break;
     }

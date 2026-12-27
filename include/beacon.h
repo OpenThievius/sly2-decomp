@@ -2,10 +2,17 @@
 /* BEACON, the marker over an object of the level: InitBeacon, UpdateBeacon and DrawBeacon (src/so-wr) agree on the layout. C++ only. */
 #ifndef SLY2_BEACON_H
 #define SLY2_BEACON_H
+#include "alo.h"
 #include "so.h"
 
-struct ALO;
 struct JOB;
+
+/* BEACON::kind: when it shows */
+enum BeaconKind {
+    BEACON_KIND_NO_JOB = 0,   // shown while no job runs
+    BEACON_KIND_JOB = 1,      // shown while one does
+    BEACON_KIND_ALL_CLUES = 2 // drawn while no job runs, every clue is found, its gadget is not acquired and its job's end task is done
+};
 
 struct BEACONTEXT {
     u8 unknown_0x0[0x6C];
@@ -29,7 +36,7 @@ struct BEACON : SO {
     /* 0x170 */ ALO *beam;
     /* 0x174 */ ALO *base;
     /* 0x178 */ s32 heightCameraSerial; /* the camera activation the height was computed for, -1 for none */
-    u8 unknown_0x17C[0x4];
+    /* 0x17C */ s32 heightValid;        /* UpdateBeaconHeight sets it once the height is worked out */
     /* 0x180 */ f32 height;
     /* 0x184 */ s32 gadget;             /* the gadget that puts the beacon out once it is acquired, -1 for none */
     /* 0x188 */ JOB *job;

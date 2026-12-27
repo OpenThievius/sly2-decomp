@@ -7,7 +7,6 @@
 
 extern "C" QW PosLoWorld(LO *);
 extern "C" void FindCrvClosestPointFromU(CRV *, QW, float, void *, QW *, QW *, float *, float *);
-extern "C" float UWrapCrv(CRV *, float);
 extern "C" float UMinCrv(CRV *);
 extern "C" float UMaxCrv(CRV *);
 extern "C" void EvaluateCrvFromU(CRV *, float, QW *, void *);
@@ -40,11 +39,11 @@ extern "C" void SteerSlotSoAlongCrv(SLOTSO *pso)
     float speed;
 
     switch (pso->state) {
-    case 1:
+    case SLOTSOS_Wander:
         pcrv = pso->pcrvWander;
         speed = pso->field_0x1CC;
         break;
-    case 4:
+    case SLOTSOS_Flee:
         pcrv = pso->pcrvFlee;
         speed = pso->field_0x1D0;
         break;
@@ -58,8 +57,8 @@ extern "C" void SteerSlotSoAlongCrv(SLOTSO *pso)
         FindCrvClosestPointFromU(pcrv, pos.q, pso->uWander, 0, 0, 0, &pso->uWander, 0);
         float u = UWrapCrv(pcrv, pso->uWander + pso->duWander);
         if (u < UMinCrv(pcrv) || UMaxCrv(pcrv) < u) {
-            if (pso->state == 1) {
-                SetSlotSoState(pso, 2);
+            if (pso->state == SLOTSOS_Wander) {
+                SetSlotSoState(pso, SLOTSOS_TurnBack);
             }
         } else {
             VECTORQW ahead;

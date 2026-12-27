@@ -15,39 +15,39 @@ void PrependMqList(void *, void *, void *);
 QW ComputeCosineBetweenVectors(QW, QW);
 }
 
-extern "C" void AdjustMurrayNewXp(MURRAY *m, XP *pxp, int iside)
+extern "C" void AdjustMurrayNewXp(MURRAY *pmurray, XP *pxp, int iside)
 {
-    AdjustStepNewXp(m, pxp, iside);
-    switch (m->state) {
-    case 0xE:
-        AdjustJtZapNewXp(m->PvZap(), pxp, iside);
+    AdjustStepNewXp(pmurray, pxp, iside);
+    switch (pmurray->state) {
+    case MURRAYS_Zap:
+        AdjustJtZapNewXp(pmurray->PvZap(), pxp, iside);
         break;
     case 0xC: {
-        int charges = m->field_0x1840;
+        int charges = pmurray->field_0x1840;
         if (charges != 1) break;
         SO *pother = pxp->axpd[1 - iside].pso;
         if (pother->FIsLocked() != 0) {
-            float v = pxp->vecNormal.z;
-            if (v < 0.7f) {
-                QW velocity = m->GetVelocityVec();
+            float zNormal = pxp->vecNormal.z;
+            if (zNormal < 0.7f) {
+                QW velocity = pmurray->GetVelocityVec();
                 QW cosine = ComputeCosineBetweenVectors(velocity, pxp->normal);
-                int hit = LaneX(cosine) < D_002C0A38;
-                if (hit)
-                    m->field_0x1908 = charges;
+                int fHit = LaneX(cosine) < D_002C0A38;
+                if (fHit)
+                    pmurray->field_0x1908 = charges;
             }
         }
         break;
     }
-    case 3:
-        if (m->field_0x13D8 == 1) {
+    case MURRAYS_Flop:
+        if (pmurray->field_0x13D8 == 1) {
             if (0.7f < D_002C3C60[iside] * pxp->vecNormal.z) {
                 void *pmq = CloneMqList(B_003DD490, pxp);
-                PrependMqList(B_003DD490, pmq, &m->field_0x13E4);
+                PrependMqList(B_003DD490, pmq, &pmurray->field_0x13E4);
             }
         }
         break;
-    case 0x14:
-        func_0019E9C8(m->PvPipe(), pxp, iside);
+    case MURRAYS_Pipe:
+        func_0019E9C8(pmurray->PvPipe(), pxp, iside);
         break;
     }
 }

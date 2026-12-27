@@ -12,12 +12,9 @@ static inline void SendVlcCommand(MPEGDEC *decoder) {
 }
 
 static inline short ReadVlcResult(MPEGDEC *decoder) {
-    s64 result;
-    u32 bitPosition;
-    s64 top;
-    result = func_00251FC8(decoder);
-    bitPosition = EE_REGISTER(volatile u32, 0x10002020);
-    top = EE_REGISTER(volatile s64, 0x10002030);
+    s64 result = func_00251FC8(decoder);
+    u32 bitPosition = EE_REGISTER(volatile u32, 0x10002020);
+    s64 top = EE_REGISTER(volatile s64, 0x10002030);
     decoder->topBits = (int)top;
     if (top < 0) {
         decoder->bitsAvailable = (32 - (bitPosition & 0x1F)) & 0x1F;
@@ -61,11 +58,8 @@ static inline void DecodeMotionVector(int *prediction, int rangeSize, int motion
 
 void func_002511C8(MPEGDEC *decoder, int *prediction, int *dualPrime, int horizontalRange, int verticalRange,
                    int dualPrimeFlag, int scaleVertical, int fullPel) {
-    int motionCode;
-    int residual;
-
-    motionCode = GetMotionCode(decoder);
-    residual = (horizontalRange != 0 && motionCode != 0) ? func_00252148(decoder, horizontalRange) : 0;
+    int motionCode = GetMotionCode(decoder);
+    int residual = (horizontalRange != 0 && motionCode != 0) ? func_00252148(decoder, horizontalRange) : 0;
     DecodeMotionVector(&prediction[0], horizontalRange, motionCode, residual, fullPel);
     if (dualPrimeFlag) {
         dualPrime[0] = GetDualPrime(decoder);

@@ -17,11 +17,11 @@ struct ASEGA;
 struct OXA;
 struct XP;
 
-/* the target of a kind 7 attach: its class adds slot 51 after LO's, called with the player when he lets go of it */
+/* the target of a kind 7 attach: OnReleased is called with the player when he lets go of it */
 struct ATTACHVAULT : LO {
     virtual void Slot49();
     virtual void Slot50();
-    virtual void OnReleased(JT *pjt); /* 51 */
+    virtual void OnReleased(JT *pjt);
 };
 
 extern "C" {
@@ -164,7 +164,7 @@ extern "C" void UpdateAttachInput(ATTACH *pattach)
                     for (igeom = 0; igeom < cgeom; igeom++) {
                         GEOM *pgeomOther = apgeom[igeom];
                         XP *pxp = 0;
-                        if (pgeomOther->grf & (1UL << 49)) {
+                        if (pgeomOther->grf & GEOM_SPHERE) {
                             MarkSoContactsSphereBsp(&B_003DD490, pgeomOther, pgeom, 0, 0, &pxp);
                         } else {
                             int cbspLeft = cbspMax;
@@ -197,7 +197,7 @@ extern "C" void UpdateAttachInput(ATTACH *pattach)
         case 10:
             if (pattach->pjt->field_0x1030 == 0 || FAsegaGone(pattach->pjt->field_0x1030)) {
                 pattach->pjt->SetMode(0);
-            } else if (g_2dded0.t - pattach->t > D_FLT_002BF5B8 && (pattach->pjt->pjoy->uStick > 0.0f || (pattach->pjt->pjoy->grfbtn & 0xD0))) {
+            } else if (g_2dded0.t - pattach->t > D_FLT_002BF5B8 && (pattach->pjt->pjoy->uStick > 0.0f || (pattach->pjt->pjoy->grfbtn & (JOYBTN_Triangle | JOYBTN_Cross | JOYBTN_Square)))) {
                 pattach->pjt->SetMode(0);
                 return;
             }
@@ -229,7 +229,7 @@ extern "C" void UpdateAttachInput(ATTACH *pattach)
             } else if (GrfbtnVjoyPressedWithin(pjoy, 0x400, 0.15f) && pattach->pjt->FCanUseGadget(3) && (pattach->kind == 0 || pattach->kind == 13)) {
                 ClearVjoyPresses(pjoy, 0x400);
                 StartBinoc(pattach->pjt->PvBinoc(), 0, 0, 0);
-            } else if (pattach->noHold == 0 && (B_002DFBC4 & 1) == 0 && !(pjoy->grfbtn & 0x20)) {
+            } else if (pattach->noHold == 0 && (B_002DFBC4 & 1) == 0 && !(pjoy->grfbtn & JOYBTN_Circle)) {
                 pattach->pjt->SetMode(0);
             }
             break;

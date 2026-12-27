@@ -4,7 +4,6 @@
 #include "splicesizes.h"
 #include "m2c_macros.h"
 #include "sly2.h"
-#include "lookrig.h"
 #include "joy.h"
 #include "vu0inline.h"
 #include "jt.h"
@@ -12,23 +11,32 @@
 #include "clock.h"
 #include "matrix3q.h"
 #include "goals.h"
+#include "asega.h"
 
 extern "C" QW ComputePolarOffset(float, float, float);
 
 extern "C" QW PosLoWorld(void *);
 
-// Hypothesis: the argument is a LOOKRIG (lookrig.h): it reads pjt (+0x0) and field_0xC (+0xC) like UpdateLookRig; unproved beyond the bytes.
-extern "C" int bevy_player_p25_1374f0(LOOKRIG *prig)
+struct ORBIT {
+    /* 0x0 */ JT *pjt;
+    /* 0x4 */ int side;
+    /* 0x8 */ float t;
+    /* 0xC */ int sideActive;
+    /* 0x10 */ void *apaseg[2];
+};
+
+/* With the stick held and a guard focused: 0 or 1, by the side of the line to the guard that the stick points to. Otherwise the active side. */
+extern "C" int bevy_player_p25_1374f0(ORBIT *porbit)
 {
-    if (prig->pjt->pjoy->uStick > 0.0f && prig->pjt->field_0x10DC != 0) {
-        QW cylinder = ComputePolarOffset(prig->pjt->pjoy->radStick - 1.5707964f, 1.0f, 0.0f);
-        QW posFocus = PosLoWorld((void *)prig->pjt->field_0x10DC);
-        QW posSelf = PosLoWorld(prig->pjt);
+    if (porbit->pjt->pjoy->uStick > 0.0f && porbit->pjt->field_0x10DC != 0) {
+        QW cylinder = ComputePolarOffset(porbit->pjt->pjoy->radStick - 1.5707964f, 1.0f, 0.0f);
+        QW posFocus = PosLoWorld(porbit->pjt->field_0x10DC);
+        QW posSelf = PosLoWorld(porbit->pjt);
         if (LaneXMoved(DotProduct(cylinder, VectorSub(posFocus, posSelf))) > 0.0f)
             return 0;
         return 1;
     }
-    return prig->field_0xC;
+    return porbit->sideActive;
 }
 
 extern "C" unsigned int D_002BC9B8[2];
@@ -41,14 +49,6 @@ extern "C" void RetractSmaRef(void *);
 
 extern "C" void ApplyAsegToHandle(void *, void *, int, void *, float, float);
 
-struct ORBIT {
-    /* 0x0 */ JT *pjt;
-    /* 0x4 */ int side;
-    /* 0x8 */ float t;
-    /* 0xC */ int sideActive;
-    /* 0x10 */ void *apaseg[2];
-};
-
 extern "C" void bevy_player_p25_1375d0(ORBIT *porbit, int side)
 {
     if (side == porbit->side)
@@ -56,33 +56,35 @@ extern "C" void bevy_player_p25_1375d0(ORBIT *porbit, int side)
     porbit->side = side;
     void *paseg = 0;
     porbit->t = g_2dded0.t;
-    if (side == -1) {
+    switch (side) {
+    case -1: {
         VectorHolder scale = VectorHolderLoadWord(&D_002BC9B8[0]);
         QW velocity = porbit->pjt->GetVelocityVec();
         porbit->pjt->Slot35(VectorScaleX(velocity, scale.m_q));
         return;
     }
-    if (side >= -1) {
-        if (side < 2) {
-            if (side == 0)
-                paseg = porbit->apaseg[0];
-            else
-                paseg = porbit->apaseg[1];
-            func_002046F0(porbit->pjt, (void *)porbit->pjt->field_0x10DC);
-            CHN *pchn = PchnFindAseg(paseg, porbit->pjt, 1, 1);
-            VECTORQW vecRoot;
-            pchn->curve->Eval(0.0f, *(float *)((char *)paseg + 0x78), 0, &vecRoot.q);
-            const MATRIX3Q *pmat = &porbit->pjt->matHeading;
-            porbit->pjt->Slot35(TransformVector(vecRoot.q, pmat->row[0], pmat->row[1], pmat->row[2]));
-            porbit->pjt->velGoal = VectorScaleX(vecRoot.q, VectorHolderFromFloat(-1.0f).m_q);
-            porbit->sideActive = side;
-        }
+    case 0:
+    case 1: {
+        if (side == 0)
+            paseg = porbit->apaseg[0];
+        else
+            paseg = porbit->apaseg[1];
+        func_002046F0(porbit->pjt, porbit->pjt->field_0x10DC);
+        CHN *pchn = PchnFindAseg(paseg, porbit->pjt, 1, 1);
+        VECTORQW vecRoot;
+        pchn->curve->Eval(0.0f, ((ASEG *)paseg)->svtMaster, 0, &vecRoot.q);
+        const MATRIX3Q *pmat = &porbit->pjt->matHeading;
+        porbit->pjt->Slot35(TransformVector(vecRoot.q, pmat->row[0], pmat->row[1], pmat->row[2]));
+        porbit->pjt->velGoal = VectorScaleX(vecRoot.q, VectorHolderFromFloat(-1.0f).m_q);
+        porbit->sideActive = side;
+        break;
+    }
     }
     RetractSmaRef(&porbit->pjt->field_0x1034);
     ApplyAsegToHandle(paseg, porbit->pjt, 1, &porbit->pjt->field_0x1030, 0.0f, 1.0f);
 }
 
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 

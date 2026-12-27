@@ -17,4 +17,12 @@ struct WIPE : SO {
     /* 0x16C */ s32 field_0x16C; /* HandleWipeMessage (0x5FF clears it, 0x600 sets it), StartWipe sets 1 */
     /* 0x170 */ s32 hstream;    /* the stream UpdateWipeState waits for in state 3 (FStreamPlaying); HandleWipeMessage tests it against -1 */
 };
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void SetWipeState(WIPE *wipe, int wipes);
+}
+#endif
+
 #endif

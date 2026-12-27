@@ -1,7 +1,5 @@
 #include "fbsprite.h"
 
-#define MOVIE_CHARACTER_SPRITE 4 // MOVIECHAR::type
-
 extern "C" void UpdateSpriteInstance(float, SPRITE *, int, AFFINE2D *, RGBA *, RGBA *);
 
 // Advances the character in a slot; only a sprite moves.

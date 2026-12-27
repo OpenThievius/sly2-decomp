@@ -3,31 +3,31 @@
 extern SPRITESTAMP g_2ddf18;
 void StartSpriteInstance(float, SPRITE *, int, int, AFFINE2D *, RGBA *, RGBA *);
 
-void PlaceSpriteInstance(SPRITE *s, int id, int iinst, AFFINE2D *xf, RGBA *add, RGBA *mul)
+void PlaceSpriteInstance(SPRITE *sprite, int id, int iinst, AFFINE2D *xf, RGBA *add, RGBA *mul)
 {
     float start = 0.0f;
     int ilabel;
-    if (id == 0x314) {
-        ilabel = s->ilabelPending;
+    if (id == ROOT_SPRITE_LABEL) {
+        ilabel = sprite->ilabelPending;
         if (ilabel != -1) {
-            s->ilabelPending = -1;
+            sprite->ilabelPending = -1;
         } else {
-            if (s->stamp.value == g_2ddf18.value) {
-                start = s->tStopped;
-                ilabel = s->ilabelStopped;
+            if (sprite->stamp.value == g_2ddf18.value) {
+                start = sprite->tStopped;
+                ilabel = sprite->ilabelStopped;
             } else {
-                s->tStopped = 0.0f;
+                sprite->tStopped = 0.0f;
                 ilabel = 0;
-                s->ilabelStopped = 0;
+                sprite->ilabelStopped = 0;
             }
         }
     } else {
-        for (ilabel = 0; ilabel < s->clabel; ilabel++) {
-            if (s->labels[ilabel].id == id) break;
+        for (ilabel = 0; ilabel < sprite->clabel; ilabel++) {
+            if (sprite->labels[ilabel].id == id) break;
         }
-        if (ilabel >= s->clabel) return;
+        if (ilabel >= sprite->clabel) return;
     }
-    RGBA a = *add;
-    RGBA m = *mul;
-    StartSpriteInstance(start, s, ilabel, iinst, xf, &a, &m);
+    RGBA addCopy = *add;
+    RGBA mulCopy = *mul;
+    StartSpriteInstance(start, sprite, ilabel, iinst, xf, &addCopy, &mulCopy);
 }

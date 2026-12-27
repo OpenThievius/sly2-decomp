@@ -29,32 +29,32 @@ extern "C" void SetRopeSimLength(ROPESIM *prope, float length)
         prope->pcrv->ccv = icv + 1;
         prope->as[icv] = length;
     } else {
-        int next = ccv;
+        int ccvNew = ccv;
         for (;;) {
-            if (length < prope->as[next - 2] + g_2c3678 * prope->dsNode) {
-                prope->as[next - 1] = length;
+            if (length < prope->as[ccvNew - 2] + g_2c3678 * prope->dsNode) {
+                prope->as[ccvNew - 1] = length;
                 break;
             }
-            if (next < prope->capacity) {
-                next++;
-                prope->apos[next - 1] = prope->apos[next - 2];
-                prope->avel[next - 1] = prope->avel[next - 2];
-                prope->as[next - 1] = length;
-                prope->pcrv->apos[next - 1] = prope->pcrv->apos[next - 2];
-                prope->pcrv->as[next - 1] = prope->pcrv->as[next - 2];
-                prope->as[next - 2] = prope->as[next - 3] + prope->dsNode;
-                float t = (prope->as[next - 2] - prope->as[next - 3]) / (prope->as[next - 1] - prope->as[next - 3]);
-                float inverse = 1.0f - t;
-                StoreBlend(&prope->apos[next - 2], inverse, prope->apos[next - 3], t, prope->apos[next - 1]);
-                StoreBlend(&prope->avel[next - 2], inverse, prope->avel[next - 3], t, prope->avel[next - 1]);
-                StoreBlend(&prope->pcrv->apos[next - 2], inverse, prope->pcrv->apos[next - 3], t, prope->pcrv->apos[next - 1]);
-                prope->pcrv->as[next - 2] = inverse * prope->pcrv->as[next - 3] + t * prope->pcrv->as[next - 1];
+            if (ccvNew < prope->capacity) {
+                ccvNew++;
+                prope->apos[ccvNew - 1] = prope->apos[ccvNew - 2];
+                prope->avel[ccvNew - 1] = prope->avel[ccvNew - 2];
+                prope->as[ccvNew - 1] = length;
+                prope->pcrv->apos[ccvNew - 1] = prope->pcrv->apos[ccvNew - 2];
+                prope->pcrv->as[ccvNew - 1] = prope->pcrv->as[ccvNew - 2];
+                prope->as[ccvNew - 2] = prope->as[ccvNew - 3] + prope->dsNode;
+                float uBetween = (prope->as[ccvNew - 2] - prope->as[ccvNew - 3]) / (prope->as[ccvNew - 1] - prope->as[ccvNew - 3]);
+                float inverse = 1.0f - uBetween;
+                StoreBlend(&prope->apos[ccvNew - 2], inverse, prope->apos[ccvNew - 3], uBetween, prope->apos[ccvNew - 1]);
+                StoreBlend(&prope->avel[ccvNew - 2], inverse, prope->avel[ccvNew - 3], uBetween, prope->avel[ccvNew - 1]);
+                StoreBlend(&prope->pcrv->apos[ccvNew - 2], inverse, prope->pcrv->apos[ccvNew - 3], uBetween, prope->pcrv->apos[ccvNew - 1]);
+                prope->pcrv->as[ccvNew - 2] = inverse * prope->pcrv->as[ccvNew - 3] + uBetween * prope->pcrv->as[ccvNew - 1];
             } else {
                 prope->mode = 0;
                 break;
             }
         }
-        prope->pcrv->ccv = next;
+        prope->pcrv->ccv = ccvNew;
     }
     InvalidateCrvCache(prope->pcrv);
 }

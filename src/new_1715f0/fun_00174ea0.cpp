@@ -2,36 +2,20 @@
 #include "stepguard.h"
 #include "goals.h"
 extern "C" {
-s32 func_001EEFA0(GOALANIM *goal);
+s32 func_001EEFA0(GOALANIM *pgoal);
 
-s32 func_00174EA0(GOALANIM *goal) {
-    s32 result;
-    s32 phase;
-    s32 answer;
-    ANIMREF *panimref;
-
-    panimref = goal->panimref;
+s32 func_00174EA0(GOALANIM *pgoal) {
+    ANIMREF *panimref = pgoal->panimref;
     if (panimref->kind == 2) {
-        phase = ((JUMPER *)panimref->pinst)->state;
-        answer = 7;
-        if (phase != 0) {
-            if ((phase >= 0)) {
-                if ((phase < 5)) {
-                    answer = 1;
-                    if (phase >= 3) {
-                        return 7;
-                    }
-                    { result = answer; goto done; }
-                }
-            }
-            { result = 1; goto done; }
+        switch (((JUMPER *)panimref->pinst)->state) {
+        case 0:
+        case 3:
+        case 4:
+            return 7;
         }
-        return answer;
+        return 1;
     }
-    answer = func_001EEFA0(goal);
-    { result = answer; goto done; }
-done:
-    return result;
+    return func_001EEFA0(pgoal);
 }
 
 }

@@ -1,22 +1,21 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "job.h"
+#include "jobmgr.h"
 #include "sw.h"
+#include "tasktoggle.h"
 
-struct SW;
-struct CAMERAFOLLOW;
 struct HUD;
 extern "C" {
 extern SW B_003DD490;
-extern CAMERAFOLLOW B_002DEB30;
+extern JOBMGR B_002DEB30;
 extern HUD B_003DA0C0;
 void SetSwCurrentTask(SW *, TASK *);
 void SetSwRestartTask(SW *, TASK *);
 s32 FIsCurrentJob(JOB *);
 void ActivateJobOfTask(JOB *);
 s32 FTaskRunning(TASK *);
-void SaveTaskVariables(TASK *);
-extern "C" void bevy_camera_follow_activity(CAMERAFOLLOW *, s32, LO *);
-extern "C" void ApplyTaskToggles(TASK *, s32, s32, void *);
+extern "C" void bevy_camera_follow_activity(JOBMGR *, s32, LO *);
+extern "C" void ApplyTaskToggles(TASK *, s32, s32, TASKTOGGLE *);
 void ApplyTaskAnims(TASK *, s32, s32, ANIMREC *, s32);
 void ShowHudLabel(f32, HUD *, s32);
 void Warp_Start(LO *);
@@ -37,7 +36,7 @@ void EnterTask(TASK *task) {
     ApplyTaskAnims(task, 4, task->canim, task->aanim, task->cause);
     if (task->labelId != -1 && task->labelFlag != 0)
         ShowHudLabel(-1.0f, &B_003DA0C0, task->labelId);
-    task->HandleSpliceEvent(0x13, 0, 0, 0, 0);
+    task->HandleSpliceEvent(TASKSE_Enter, 0, 0, 0, 0);
     if (task->plo != 0) {
         if (!(task->plo->grfSw & 1))
             task->plo->pgrfentry->grf |= 0x100;

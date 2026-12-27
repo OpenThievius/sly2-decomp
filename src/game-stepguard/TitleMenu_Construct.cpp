@@ -29,7 +29,7 @@ void Menu_ResetState(MENU *);
 }
 void TitleMenu_Update(MENU *);
 
-/* A host's TitleMenu: a real class, its vtable emitted by the compiler (src/data holds retail's, D_002D8368). TitleMenu_Update still reads the memory card and
+/* A host's TitleMenu: a real class, its vtable emitted by the compiler (src/data holds retail's). TitleMenu_Update still reads the memory card and
    pause menus through the flat PAUSEMENU, which a host cannot use until that class is typed. */
 struct TitleMenuHOST : MENU {
     HOST_MENU_SHARED_SLOTS

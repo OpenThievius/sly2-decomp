@@ -17,5 +17,4 @@ void PauseMenu_Hide(PAUSEMENU *pmenu) {
     ClearHandsOff(&B_003DD490, 0);
     bevy_camera_follow_activity(&B_002DEB30, 0x2C, 0);
 }
-
 }

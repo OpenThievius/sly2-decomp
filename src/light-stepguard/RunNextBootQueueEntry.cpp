@@ -3,6 +3,7 @@
 #include "bootq.h"
 #include "cmpeg.h"
 #include "memcardmenu.h"
+#include "job.h"
 struct SW;
 extern SW B_003DD490;
 extern CMpeg B_002F66B0;
@@ -16,31 +17,31 @@ void RequestTransition(SW *, void *, int, int, int, int);
 void RestartAtTaskOid(void *, int, int);
 void SetMemoryCardDisplayMode(MEMCARDMENU *, int);
 }
-extern "C" void RunNextBootQueueEntry(BOOTQ *pq)
+extern "C" void RunNextBootQueueEntry(BOOTQ *pbq)
 {
-    if (!FBootQueueHasEntries(pq))
+    if (!FBootQueueHasEntries(pbq))
         return;
-    BOOTENTRY *pentry = &pq->aentry[pq->iEntryNext++];
+    BOOTENTRY *pentry = &pbq->aentry[pbq->iEntryNext++];
     switch (pentry->kind) {
-    case 0:
-    case 1: {
-        CMpeg *pmq = &B_002F66B0;
-        QueueMovie(pmq, pentry->pmovie);
-        if (pentry->kind == 1)
-            pmq->fSkippable = pentry->kind;
-        RequestTransition(&B_003DD490, &D_002BFCA0, 0x189, -1, 0, -1);
+    case BOOTK_Movie:
+    case BOOTK_SkippableMovie: {
+        CMpeg *pmpeg = &B_002F66B0;
+        QueueMovie(pmpeg, pentry->pmovie);
+        if (pentry->kind == BOOTK_SkippableMovie)
+            pmpeg->fSkippable = pentry->kind;
+        RequestTransition(&B_003DD490, &D_002BFCA0, OID_SPAWN_DEFAULT, -1, 0, -1);
         break;
     }
-    case 2:
-        RequestTransition(&B_003DD490, pentry->plevel, pentry->field_0xC, -1, pentry->field_0x10, 0x30A);
+    case BOOTK_Transition:
+        RequestTransition(&B_003DD490, pentry->plevel, pentry->spawnId, -1, pentry->grfTransition, 0x30A);
         break;
-    case 3:
-        RestartAtTaskOid(&B_002DEB30, pentry->field_0x14, pentry->field_0x18);
+    case BOOTK_RestartAtTask:
+        RestartAtTaskOid(&B_002DEB30, pentry->levelRestart, pentry->oidRestart);
         break;
-    case 5:
+    case BOOTK_CardMenu:
         if (B_002E6550.phase == 0)
             SetMemoryCardDisplayMode(&B_002E6550, 1);
-        RunNextBootQueueEntry(pq);
+        RunNextBootQueueEntry(pbq);
         break;
     }
 }

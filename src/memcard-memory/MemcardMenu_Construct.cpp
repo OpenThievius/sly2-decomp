@@ -14,7 +14,7 @@ extern int D_002D3750;
 
 MEMCARDMENU *MemcardMenu_Construct(MEMCARDMENU *menu) {
     Menu_Construct(menu);
-    ((MENUVIEW *)menu)->vtable = &D_002D3750; /* retail stores the class' table over the base class' by hand */
+    ((MENUVIEW *)menu)->vtable = &D_002D3750; /* the class's vtable replaces the base class's */
     menu->oid = 0x52C;
     menu->state = CARD_PROMPT_NONE;
     Menu_ResetState(menu);

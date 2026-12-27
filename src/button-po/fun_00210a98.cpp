@@ -2,9 +2,9 @@
 #include "types.h"
 extern "C" {
 s32 IdCurrentLevel(void);
-extern s32 *B_003E1C48; /* per level, read as a byte by LoadLevelTableFromBrx; func_00210A98 returns the current level's */
+extern s32 *B_003E1C48; /* one per level row, each read from a byte (LoadLevelTableFromBrx) */
 s32 func_00210A98(void) {
-    s32 idLevel = IdCurrentLevel();
-    return idLevel == -1 ? -1 : B_003E1C48[idLevel];
+    s32 irow = IdCurrentLevel();
+    return irow == -1 ? -1 : B_003E1C48[irow];
 }
 }

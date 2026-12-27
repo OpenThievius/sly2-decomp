@@ -11,7 +11,7 @@ void DcbCallOptionPlo(OWNER *owner, ARGS *args)
     (owner->*(args->pmf))(plo);
 }
 #else
-/* The host form: the deferred call LoadOptionFromBrx (0x13E818) queues for an object option (otyp 0x2000 kind): the oid and the record's
+/* The host form: the deferred call LoadOptionFromBrx queues for an object option (otyp 0x2000 kind): the oid and the record's
    setter as the shared PMF (include/pmf.h), called as a plain function with the owner plus delta and the object found (a virtual PMF traps). */
 #include "eopid.h"
 struct ARGS { int oid; PMF pmf; };

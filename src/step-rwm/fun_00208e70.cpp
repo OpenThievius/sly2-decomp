@@ -18,21 +18,22 @@ struct LM;
 int FCheckLm(LM *, float);
 int func_00208E70(STEPGUARD *pguard, JT *pjt, float *pscore)
 {
-    float sg[2];
-    GetJtFocusScore(pjt, pguard, &pjt->field_0x10DC, &sg[0], &sg[1]);
+    float distance;
+    float dz;
+    GetJtFocusScore(pjt, pguard, &pjt->field_0x10DC, &distance, &dz);
     if (pscore != 0)
-        *pscore = sg[0];
+        *pscore = distance;
     if ((pguard->grfsgs & GrfsgsFromSgs(1)) == 0) {
         if (pguard->field_0x364 != 0 && pjt->field_0x10F0 != 0) {
             BASIC *pheld;
             if (FIsGuardInSgs(pguard, 0x1D)) {
                 pheld = pguard->pbasicAlert;
             } else if (FIsGuardInSgs(pguard, 5)) {
-                pheld = (BASIC *)((GOALHIT *)func_00205458(pguard, 0xA1))->args.arg;
+                pheld = (BASIC *)((GOALHIT *)func_00205458(pguard, GOALCID_HitA1))->args.arg;
             } else if (FIsGuardInSgs(pguard, 6)) {
-                pheld = (BASIC *)((GOALHIT *)func_00205458(pguard, 0xA2))->args.arg;
+                pheld = (BASIC *)((GOALHIT *)func_00205458(pguard, GOALCID_HitA2))->args.arg;
             } else if (FIsGuardInSgs(pguard, 0x17)) {
-                pheld = ((GOALGRAB *)func_00205458(pguard, 0xB1))->psoHeld;
+                pheld = ((GOALGRAB *)func_00205458(pguard, GOALCID_Grab))->psoHeld;
                 if (pheld == pjt)
                     *pscore = *pscore + D_FLT_002C3D90;
             } else {
@@ -41,7 +42,7 @@ int func_00208E70(STEPGUARD *pguard, JT *pjt, float *pscore)
             if (pheld != 0) {
                 if (pheld == pjt)
                     return 4;
-                if (FIsBasicDerivedFrom(pheld, 0x34))
+                if (FIsBasicDerivedFrom(pheld, CID_JT))
                     return 4;
             }
         }
@@ -56,10 +57,10 @@ int func_00208E70(STEPGUARD *pguard, JT *pjt, float *pscore)
         }
     }
     LM *plm = FIsGuardInSgs(pguard, 0x17) ? &pguard->field_0x368 : &pguard->field_0x370;
-    if (sg[0] <= pguard->field_0x378 * D_FLT_002C3D94 && FCheckLm(plm, sg[1]) && pguard->field_0x364 != 0)
+    if (distance <= pguard->field_0x378 * D_FLT_002C3D94 && FCheckLm(plm, dz) && pguard->field_0x364 != 0)
         return 2;
-    if (sg[0] <= pguard->field_0x388) {
-        if (!FCheckLm(&pguard->field_0x380, sg[1]))
+    if (distance <= pguard->field_0x388) {
+        if (!FCheckLm(&pguard->field_0x380, dz))
             return 0;
         if (pguard->field_0x37C != 0)
             return 1;

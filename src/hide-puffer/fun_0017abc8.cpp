@@ -14,18 +14,18 @@ extern "C" QW ConvertXfVec(int, XF *, QW);
 extern "C" void SetActvalGoal(ACTVAL *, QW, QW);
 void func_0017ABC8(GOALGRAB *pgoal)
 {
-    LEAD query;
+    LEAD lead;
     QW posAim, vecAim;
     if (pgoal->field_0x60 == 0)
         return;
-    ((JT *)pgoal->psoHeld)->PredictLead(&query, pgoal->pact->tGoal - g_2dded0.t);
-    if (query.kind == 0) {
+    ((JT *)pgoal->psoHeld)->PredictLead(&lead, pgoal->pact->tGoal - g_2dded0.t);
+    if (lead.kind == 0) {
         pgoal->field_0x60 = 0;
         return;
     }
-    XF *xf = ((SO *)pgoal->pstep)->pxfLinear;
-    func_0017AA78(pgoal, &query, &posAim, &vecAim);
-    QW pos = ConvertXfPos(0, xf->pxfParent, posAim);
-    QW vec = ConvertXfVec(0, xf->pxfParent, vecAim);
+    XF *pxf = ((SO *)pgoal->pstep)->pxfLinear;
+    func_0017AA78(pgoal, &lead, &posAim, &vecAim);
+    QW pos = ConvertXfPos(0, pxf->pxfParent, posAim);
+    QW vec = ConvertXfVec(0, pxf->pxfParent, vecAim);
     SetActvalGoal(pgoal->pact, pos, vec);
 }

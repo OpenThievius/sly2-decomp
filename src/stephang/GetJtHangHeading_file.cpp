@@ -11,12 +11,13 @@
 #include "sw.h"
 #include "matrix3q.h"
 #include "clock.h"
+#include "vectorops.h"
 
 extern "C" float atan2f(float, float);
 
 extern "C" void GetJtHangHeading__FP2JTPf(SLY *sly, float *out) {
-    MATRIX4 *first = sly->ploJtcs->PmatWorld();
-    *out = atan2f(first->mat[0][1], sly->ploJtcs->PmatWorld()->mat[0][0]);
+    MATRIX4 *pmat = sly->ploJtcs->PmatWorld();
+    *out = atan2f(pmat->mat[0][1], sly->ploJtcs->PmatWorld()->mat[0][0]);
 }
 
 extern "C" QW PosLoWorld(void *);
@@ -26,24 +27,12 @@ extern "C" QW g_2a2dc0;
 /* what SLY::ploJtcs points at, as this function reads it: a bounding radius at +0x134 */
 struct JtcsRadius { u8 unknown_0x0[0x134]; f32 radius; };
 
-/* a normalized direction, or `fallback` when the vector is shorter than 0.0001 */
-static inline void NormalizeOrFallback(QW *presult, QW *pvector, QW fallback)
-{
-    QW vector = *pvector;
-    QW length = SqrtX(SquaredLength(vector));
-    if (LaneX(length) < 0.0001f)
-        *presult = fallback;
-    else
-        *presult = ScaleByReciprocalX(vector, length);
-}
-
 QW PosJtHangGrip(JT *pjt)
 {
     SLY *psly = (SLY *)pjt;
     QW position = PosLoWorld(psly->ploJtcs);
     QW difference = VectorSub(position, psly->field_0x19CC->matWorld.row[3]);
-    QW direction;
-    NormalizeOrFallback(&direction, &difference, g_2a2dc0);
+    QW direction = UnitVectorOr(difference, g_2a2dc0);
     QW radiusVector = VectorHolderFromMemory(((JtcsRadius *)psly->ploJtcs)->radius).m_q;
     return ScaleAddX(position, direction, radiusVector);
 }
@@ -64,21 +53,21 @@ extern "C" void func_00190D10(SLY *self)
 {
     QW grip = PosJtHangGrip(self);
     QW sum = VectorAdd(grip, self->posHangOffset);
-    void *part = self->apartHide[1];
-    QW world = PosLoWorld(part);
-    XF *pinA = self->field_0x19C4;
+    void *ppart = self->apartHide[1];
+    QW world = PosLoWorld(ppart);
+    XF *pxfParented = self->field_0x19C4;
     QW diff = VectorSub(sum, world);
-    QW off = ConvertXfVec(0, pinA->pxfParent, diff);
-    XF *pin = self->field_0x19C4;
-    QW newpos = VectorAdd(pin->mat.row[3], off);
-    __as__6VECTORG9VU_VECTOR(&pin->mat.row[3], newpos);
-    ((float *)&pin->mat)[15] = 1.0f;
-    int gen = B_003DD490.generation + 1;
-    B_003DD490.generation = gen;
-    self->field_0x19C4->generation = gen;
-    XF *pinB = self->field_0x19C4;
-    MATRIX4 result = pinB->pxfParent->matWorld * pinB->mat;
-    pinB->matWorld = result;
+    QW off = ConvertXfVec(0, pxfParented->pxfParent, diff);
+    XF *pxf = self->field_0x19C4;
+    QW posNew = VectorAdd(pxf->mat.row[3], off);
+    __as__6VECTORG9VU_VECTOR(&pxf->mat.row[3], posNew);
+    pxf->mat.mat[3][3] = 1.0f;
+    int generation = B_003DD490.generation + 1;
+    B_003DD490.generation = generation;
+    self->field_0x19C4->generation = generation;
+    XF *pxfWorld = self->field_0x19C4;
+    MATRIX4 matWorld = pxfWorld->pxfParent->matWorld * pxfWorld->mat;
+    pxfWorld->matWorld = matWorld;
     SolveIkLimb(self, self->field_0x19CC->pxfSource);
     self->UpdateXfWorldHierarchy();
 }
@@ -128,7 +117,7 @@ extern "C" void UpdateJtHangPose(SLY *sly)
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *, s32 cb, s32 c, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 
@@ -142,55 +131,36 @@ extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
 
-extern s32 B_004520A8;
+extern SLOTHEAP B_004520A8;
 
-extern s32 B_004520D0;
+extern SLOTHEAP B_004520D0;
 
-extern s32 B_004520F8;
+extern SLOTHEAP B_004520F8;
 
-extern s32 B_00452120;
+extern SLOTHEAP B_00452120;
 
-extern s32 B_00452148;
+extern SLOTHEAP B_00452148;
 
-extern s32 B_00452170;
+extern SLOTHEAP B_00452170;
 
 void StaticInitSlotheaps_190f38(s32 fInitialize, s32 priority) {
-    s32 cinit0;
-    s32 cinit1;
-    s32 cinit2;
-    s32 cinit3;
-    s32 cinit4;
-    s32 cinit5;
-
     if ((priority == 0xFFFF) && (fInitialize != 0)) {
-        cinit0 = B_002DD2E0 + 1;
-        B_002DD2E0 = cinit0;
-        if (cinit0 == 1) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        cinit1 = B_002DD2E4 + 1;
-        B_002DD2E4 = cinit1;
-        if (cinit1 == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        cinit2 = B_002DD2E8 + 1;
-        B_002DD2E8 = cinit2;
-        if (cinit2 == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        cinit3 = B_002DD2EC + 1;
-        B_002DD2EC = cinit3;
-        if (cinit3 == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        cinit4 = B_002DD2F0 + 1;
-        B_002DD2F0 = cinit4;
-        if (cinit4 == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        cinit5 = B_002DD2F4 + 1;
-        B_002DD2F4 = cinit5;
-        if (cinit5 == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }

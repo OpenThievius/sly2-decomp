@@ -6,8 +6,12 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "goals.h"
+#include "util_splice_bif_api.h"
 struct DIFFICULTY;
 struct CONSTR;
+#define CID_CHASER 0x49
+#define CHASERS_MAX 64
+
 extern "C" {
 void UpdateSo(CHASER *);
 int func_0017F550(CHASER *);
@@ -21,7 +25,6 @@ void FindCrvClosestPointFromS(CRV *, QW, float, CONSTR *, QW *, QW *, float *, f
 float SMaxCrv(CRV *);
 float GetSuck(DIFFICULTY *);
 int CploFindSwObjectsByClass(SW *, int, int, int, int, SO **);
-QW ClampVectorLength(QW, float);
 float atan2f(float, float);
 float RadNormalize__Ff(float);
 extern DIFFICULTY B_002DE578;
@@ -132,7 +135,7 @@ extern "C" void Chaser_Update(CHASER *pchaser)
         VECTORQW direction;
         QW posTarget = PosLoWorld(pchaser->psoTarget);
         QW pos = PosLoWorld(pchaser);
-        pchaser->GetVelocityVec(); /* retail calls it and drops the result */
+        pchaser->GetVelocityVec(); /* the result is not used */
         int fFind = D_FLT_002BE820 < LaneX(SqrtX(SquaredLength(VectorSub(posTarget, pchaser->posPathTarget))))
             || D_FLT_002BE820 < LaneX(SqrtX(SquaredLength(VectorSub(pos, pchaser->posPath))))
             || D_FLT_002BE824 < g_2dded0.t - pchaser->tPath;
@@ -152,8 +155,8 @@ extern "C" void Chaser_Update(CHASER *pchaser)
             * GLimitLm(&g_2bbb60, GEvaluateClq(&pchaser->clqTurn, angle))
             * GLimitLm(&g_2bbb60, GEvaluateClq(&D_FLT_002BE830, suck)) * pchaser->field_0x338;
         QW velocity = VectorScaleX(direction.q, VectorHolderFromFloat(speed).m_q);
-        SO *apso[64];
-        int cpso = CploFindSwObjectsByClass(&B_003DD490, 0x105, 0x49, 0, 64, apso);
+        SO *apso[CHASERS_MAX];
+        int cpso = CploFindSwObjectsByClass(&B_003DD490, 0x105, CID_CHASER, 0, CHASERS_MAX, apso);
         for (int ipso = 0; ipso < cpso; ipso++) {
             SO *pso = apso[ipso];
             if (pso != pchaser && pso->poxa != pchaser->poxa) {

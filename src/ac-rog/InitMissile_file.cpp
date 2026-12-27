@@ -16,9 +16,9 @@
 #include "smp.h"
 #include "ps2inline.h"
 #include "lsg.h"
+#include "util_splice_bif_api.h"
 
-/* The bomb family (classes our names): BOMB is bomb.h's; MISSILE, ROV and TARMISS follow the chain InitMissile -> InitBomb, InitRov
-   and InitTarmiss -> InitMissile. */
+/* The bomb family (classes our names): BOMB is bomb.h's; MISSILE is a BOMB, ROV and TARMISS are MISSILEs, as their Init functions chain. */
 
 struct MISSILE : BOMB {
     /* 0x260 */ f32 field_0x260; /* InitMissile sets it to 800 */
@@ -40,7 +40,7 @@ struct TARMISS : MISSILE {
     /* 0x280 */ QW velArrive;    /* PresetTarmissAccel: the velocity it should arrive with */
 };
 
-void InitBomb();                                     /* extern */
+void InitBomb();
 
 void InitMissile(MISSILE *missile) {
     InitBomb();
@@ -49,9 +49,9 @@ void InitMissile(MISSILE *missile) {
     missile->gain = 1.0f;
 }
 
-s32 CSo_LoadFromBrx();                            /* extern */
+s32 CSo_LoadFromBrx();
 
-void SetSoProperties(s32, s32, s32 *);   /* extern */
+void SetSoProperties(s32, s32, s32 *);
 
 extern s32 D_002C0258;
 
@@ -85,9 +85,9 @@ void FireMissile(MISSILE *pmissile, LO *target, VECTOR *pposTarget)
         pmissile->actbank = CreateXfActbank((ALO *)pmissile, pmissile->pxfAngular, 0, 5, pmissile->gain, 0.0f);
 }
 
-void func_0012E460(s32 *);                       /* extern */
+void func_0012E460(s32 *);
 
-s32 func_0013B250();                            /* extern */
+s32 func_0013B250();
 
 void StickTrigBomb(MISSILE *pmissile) {
     func_0013B250();
@@ -100,34 +100,34 @@ extern "C" int FIsBasicDerivedFrom(LO *, int);
 
 extern "C" int IMax(int, int);
 
-int func_001B1F40(BOMB *self, LO *plo)
+int func_001B1F40(BOMB *pbomb, LO *plo)
 {
-    int answer = FIgnoreBombIntersection(self, plo);
-    for (int index = 0; index < self->coid; index++) {
-        if (self->aoid[index] == plo->oid)
-            answer = IMax(answer, 1);
+    int fIgnore = FIgnoreBombIntersection(pbomb, plo);
+    for (int ioid = 0; ioid < pbomb->coid; ioid++) {
+        if (pbomb->aoid[ioid] == plo->oid)
+            fIgnore = IMax(fIgnore, 1);
     }
-    for (int index = 0; index < self->ccid; index++) {
-        if (FIsBasicDerivedFrom(plo, self->acid[index]))
-            answer = IMax(answer, 1);
+    for (int icid = 0; icid < pbomb->ccid; icid++) {
+        if (FIsBasicDerivedFrom(plo, pbomb->acid[icid]))
+            fIgnore = IMax(fIgnore, 1);
     }
-    return answer;
+    return fIgnore;
 }
 
-void AddTrigBombOid(BOMB *self, int oid)
+void AddTrigBombOid(BOMB *pbomb, int oid)
 {
-    unsigned count = self->coid;
-    if (count < 4) {
-        self->aoid[count] = oid;
-        self->coid = count + 1;
+    unsigned coid = pbomb->coid;
+    if (coid < 4) {
+        pbomb->aoid[coid] = oid;
+        pbomb->coid = coid + 1;
     }
 }
 
-void AddTrigBombCid(BOMB *self, int cid) {
-    unsigned count = self->ccid;
-    if (count < 4) {
-        self->acid[count] = cid;
-        self->ccid = count + 1;
+void AddTrigBombCid(BOMB *pbomb, int cid) {
+    unsigned ccid = pbomb->ccid;
+    if (ccid < 4) {
+        pbomb->acid[ccid] = cid;
+        pbomb->ccid = ccid + 1;
     }
 }
 
@@ -169,7 +169,7 @@ extern "C" void PresetGroundmissAccel(GROUNDMISS *pgm)
     }
 }
 
-void InitMissile();                                  /* extern */
+void InitMissile();
 
 void InitTarmiss(TARMISS *tarmiss) {
     InitMissile();
@@ -187,8 +187,6 @@ extern "C" QW g_2a2dd0;
 
 extern "C" VECTOR PosPredictMissileTarget(BOMB *, float);
 
-extern "C" QW ClampVectorLength(QW, float);
-
 extern "C" QW PosLoWorld(void *);
 
 extern "C" int ClsgClipEdgeToSphere__FP6VECTORfT0T0iP3LSG(QW, float, QW, QW, int, LSG *);
@@ -204,21 +202,21 @@ void FireSplmiss__FP7SPLMISSP3ALOP6VECTOR(SPLMISS *psplmiss, LO *ploTarget, VECT
     } else {
         VECTOR posPredict;
         posPredict = PosPredictMissileTarget(psplmiss, 0.5f);
-        VECTOR posStart;
+        VECTOR dposStart;
         {
             VectorHolder scaleBack = VectorHolderFromFloat(-0.5f);
-            *(QW *)&posStart = VectorScaleX(psplmiss->GetVelocityVec(), scaleBack.m_q);
+            *(QW *)&dposStart = VectorScaleX(psplmiss->GetVelocityVec(), scaleBack.m_q);
         }
-        VECTOR posEnd;
-        QW step = ClampVectorLength(*(QW *)&posStart, psplmiss->sSplash * 0.75f);
-        *(QW *)&posStart = step;
+        VECTOR dposEnd;
+        QW step = ClampVectorLength(*(QW *)&dposStart, psplmiss->sSplash * 0.75f);
+        *(QW *)&dposStart = step;
         {
             VectorHolder scale = VectorHolderMoveFloat(1.5f);
             QW pos = *(QW *)&posPredict;
-            *(QW *)&posEnd = ScaleAddX(step, VectorSub(pos, PosLoWorld(psplmiss)), scale.m_q);
+            *(QW *)&dposEnd = ScaleAddX(step, VectorSub(pos, PosLoWorld(psplmiss)), scale.m_q);
         }
         LSG lsg;
-        ClsgClipEdgeToSphere__FP6VECTORfT0T0iP3LSG(g_2a2dd0, psplmiss->sSplash, *(QW *)&posStart, *(QW *)&posEnd, 1, &lsg);
+        ClsgClipEdgeToSphere__FP6VECTORfT0T0iP3LSG(g_2a2dd0, psplmiss->sSplash, *(QW *)&dposStart, *(QW *)&dposEnd, 1, &lsg);
         float uExit = lsg.as[1];
         uExit = GMax(0.25f, uExit);
         psplmiss->tSplash = g_2dded0.t + 1.0f / uExit;
@@ -232,13 +230,13 @@ extern "C" VECTOR PosPredictMissileTarget(BOMB *pbomb, float dt)
     VECTOR result;
     LO *plo = pbomb->target;
     if (plo != 0) {
-        MATRIX4 matFirst;
-        MATRIX4 matSecond;
-        void *pxf = plo->Slot32(&matFirst);
-        PredictXfTransform(pxf, 0, dt, (float *)&matSecond, 0);
-        QW moved = TransformPoint(*(QW *)&pbomb->posTarget, matFirst.row[0], matFirst.row[1], matFirst.row[2], matFirst.row[3]);
-        QW rotated = TransformPoint(moved, matSecond.row[0], matSecond.row[1], matSecond.row[2], matSecond.row[3]);
-        result = *(VECTOR *)&rotated;
+        MATRIX4 matTarget;
+        MATRIX4 matPredict;
+        void *pxf = plo->Slot32(&matTarget);
+        PredictXfTransform(pxf, 0, dt, (float *)&matPredict, 0);
+        QW moved = TransformPoint(*(QW *)&pbomb->posTarget, matTarget.row[0], matTarget.row[1], matTarget.row[2], matTarget.row[3]);
+        QW predicted = TransformPoint(moved, matPredict.row[0], matPredict.row[1], matPredict.row[2], matPredict.row[3]);
+        result = *(VECTOR *)&predicted;
     } else {
         result = pbomb->posTarget;
     }
@@ -253,7 +251,7 @@ static inline float GMin(float a, float b) { return a <? b; }
 
 static inline int Near(float a, float b) { return FFloatsNear__Ffff(a, b, 0.0001f); }
 
-static inline int Near3(QW p, QW q)
+static inline int NearVector(QW p, QW q)
 {
     int result = 0;
     if (Near(LaneX(p), LaneX(q))) {
@@ -274,7 +272,7 @@ void PresetTarmissAccel(TARMISS *ptarmiss)
         posArrive = *(QW *)&posPredicted;
     }
     VECTOR velArrive;
-    if (Near3(g_2a2dd0, ptarmiss->velArrive)) {
+    if (NearVector(g_2a2dd0, ptarmiss->velArrive)) {
         VectorHolder scalePos = VectorHolderMoveFloat(1.5f / dtArrive);
         QW delta = VectorSub(posArrive, PosLoWorld(ptarmiss));
         VectorHolder scaleVel = VectorHolderMoveFloat(-0.5f);
@@ -287,10 +285,10 @@ void PresetTarmissAccel(TARMISS *ptarmiss)
     QW pos = PosLoWorld(ptarmiss);
     EvaluateBezierPos__FfffP6VECTORN63(dtArrive, dt, 1.0f, pos, ptarmiss->GetVelocityVec(), posArrive, *(QW *)&velArrive, 0, (QW *)&velNew, 0);
     QW velNext = *(QW *)&velNew;
-    AddSoAcceleration(ptarmiss, ScaleByReciprocalX(VectorSub(velNext, ptarmiss->GetVelocityVec()), VectorHolderFromMemory(g_2dded0.dt).m_q)); // retail: lw $s1,4($s1); qmtc2.ni $s1,$vf1
+    AddSoAcceleration(ptarmiss, ScaleByReciprocalX(VectorSub(velNext, ptarmiss->GetVelocityVec()), VectorHolderFromMemory(g_2dded0.dt).m_q));
 }
 
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 

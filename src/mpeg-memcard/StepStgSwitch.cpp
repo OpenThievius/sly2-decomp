@@ -9,71 +9,71 @@ void func_001F69F8(STGSWITCH *, int);
 void func_001F6AC8(STGSWITCH *, int);
 void func_001F6B48(STGSWITCH *, int);
 extern SW B_003DD490;
-void StepStgSwitch(STGSWITCH *sw, int id)
+void StepStgSwitch(STGSWITCH *pstg, int oidStage)
 {
-    int target = sw->istage;
-    if (id == 0x609) {
-        target = 0;
-    } else if (id == 0x60A) {
-        target = sw->cstage;
-    } else if (id != -1) {
-        for (int index = 0; index < sw->cstage; index++) {
-            if (sw->anode[index].id == id) {
-                target = index;
+    int istageTarget = pstg->istage;
+    if (oidStage == OID_STGSWITCH_RESET) {
+        istageTarget = 0;
+    } else if (oidStage == OID_STGSWITCH_FINISH) {
+        istageTarget = pstg->cstage;
+    } else if (oidStage != -1) {
+        for (int istage = 0; istage < pstg->cstage; istage++) {
+            if (pstg->anode[istage].id == oidStage) {
+                istageTarget = istage;
                 break;
             }
         }
     }
-    int forward = sw->istage;
-    if (forward != target) {
-        if (forward < target) {
+    int istage = pstg->istage;
+    if (istage != istageTarget) {
+        if (istage < istageTarget) {
             do {
-                sw->istage = forward + 1;
-                STGNODE *node = &sw->anode[forward];
-                for (int index = 0; index < node->count; index++) {
-                    STGENT *ent = &node->aent[index];
-                    LO *obj = 0;
-                    if ((0xC3 >> ent->kind) & 1) {
-                        obj = PloFindSwObject_thunk(&B_003DD490, 1, ent->arg, sw);
-                        if (obj == 0)
+                pstg->istage = istage + 1;
+                STGNODE *pnode = &pstg->anode[istage];
+                for (int ient = 0; ient < pnode->count; ient++) {
+                    STGENT *pent = &pnode->aent[ient];
+                    LO *plo = 0;
+                    if ((GRFSTGENTK_OBJECT >> pent->kind) & 1) {
+                        plo = PloFindSwObject_thunk(&B_003DD490, 1, pent->arg, pstg);
+                        if (plo == 0)
                             continue;
                     }
-                    switch (ent->kind) {
-                    case 0: obj->Add(); break;
-                    case 1: obj->Remove(); break;
-                    case 2: func_001F6978(sw, ent->arg); break;
-                    case 3: func_001F69F8(sw, ent->arg); break;
-                    case 4: func_001F6AC8(sw, ent->arg); break;
-                    case 5: func_001F6B48(sw, ent->arg); break;
+                    switch (pent->kind) {
+                    case STGENTK_AddObject: plo->Add(); break;
+                    case STGENTK_RemoveObject: plo->Remove(); break;
+                    case STGENTK_ShowGlob: func_001F6978(pstg, pent->arg); break;
+                    case STGENTK_HideGlob: func_001F69F8(pstg, pent->arg); break;
+                    case STGENTK_EnablePart: func_001F6AC8(pstg, pent->arg); break;
+                    case STGENTK_DisablePart: func_001F6B48(pstg, pent->arg); break;
                     }
                 }
-                forward = sw->istage;
-            } while (forward < target);
-        } else if (target < forward) {
+                istage = pstg->istage;
+            } while (istage < istageTarget);
+        } else if (istageTarget < istage) {
             do {
-                sw->istage -= 1;
-                STGNODE *node = &sw->anode[sw->istage];
-                int index = node->count;
-                while (index-- > 0) {
-                    STGENT *ent = &node->aent[index];
-                    LO *obj = 0;
-                    if ((0xC3 >> ent->kind) & 1) {
-                        obj = PloFindSwObject_thunk(&B_003DD490, 1, ent->arg, sw);
-                        if (obj == 0)
+                pstg->istage -= 1;
+                STGNODE *pnode = &pstg->anode[pstg->istage];
+                int ient = pnode->count;
+                while (ient-- > 0) {
+                    STGENT *pent = &pnode->aent[ient];
+                    LO *plo = 0;
+                    if ((GRFSTGENTK_OBJECT >> pent->kind) & 1) {
+                        plo = PloFindSwObject_thunk(&B_003DD490, 1, pent->arg, pstg);
+                        if (plo == 0)
                             continue;
                     }
-                    switch (ent->kind) {
-                    case 0: obj->Remove(); break;
-                    case 1: obj->Add(); break;
-                    case 2: func_001F69F8(sw, ent->arg); break;
-                    case 3: func_001F6978(sw, ent->arg); break;
-                    case 4: func_001F6B48(sw, ent->arg); break;
-                    case 5: func_001F6AC8(sw, ent->arg); break;
+                    switch (pent->kind) {
+                    case STGENTK_AddObject: plo->Remove(); break;
+                    case STGENTK_RemoveObject: plo->Add(); break;
+                    case STGENTK_ShowGlob: func_001F69F8(pstg, pent->arg); break;
+                    case STGENTK_HideGlob: func_001F6978(pstg, pent->arg); break;
+                    case STGENTK_EnablePart: func_001F6B48(pstg, pent->arg); break;
+                    case STGENTK_DisablePart: func_001F6AC8(pstg, pent->arg); break;
                     }
                 }
-            } while (target < sw->istage);
+            } while (istageTarget < pstg->istage);
         }
-        sw->fPending = 0;
+        pstg->fPending = 0;
     }
 }
 }

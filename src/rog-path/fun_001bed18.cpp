@@ -2,16 +2,16 @@
 #include "sly2.h"
 void func_001BED18(RTALO *alo)
 {
-    ROGWINDOW *slot = alo->pwindow;
-    if (slot) {
-        slot->pcamobj = 0;
+    ROGWINDOW *pwindow = alo->pwindow;
+    if (pwindow) {
+        pwindow->pcamobj = 0;
         alo->pwindow = 0;
-        for (int index = 0; index < alo->count; index++) {
-            SO *child = alo->apso[index];
-            if (alo->aflag[index] & 1)
-                child->Remove();
-            if (alo->aflag[index] & 2)
-                child->Slot21(1);
+        for (int ipso = 0; ipso < alo->count; ipso++) {
+            SO *pso = alo->apso[ipso];
+            if (alo->aflag[ipso] & 1)
+                pso->Remove();
+            if (alo->aflag[ipso] & 2)
+                pso->Slot21(1);
         }
         alo->Slot21(0);
         alo->HandleSpliceEvent(3, 0, 0, 0, 0);

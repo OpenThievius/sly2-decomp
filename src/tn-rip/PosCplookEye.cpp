@@ -5,7 +5,6 @@
 #include "vu0inline.h"
 extern "C" {
 MATRIX3Q LoadRotateMatrixPanTilt(float, float);
-QW PosCplookAnchor(CPLOOK *);
 extern const QW RO_002A5000;
 QW PosCplookEye(CPLOOK *pcplook)
 {

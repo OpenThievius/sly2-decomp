@@ -1,8 +1,8 @@
 #include "cref.h"
+#include "splicebuiltins.h"
 struct CFrame;
-extern "C" CRef *DispatchScriptObjectProperty(CRef *, int, CRef *, CFrame *, int);
-extern "C" CRef *RefOpGetO(CRef *pref, int carg, CRef *aref, CFrame *pframe)
+extern "C" CRef DispatchScriptObjectProperty(int, CRef *, CFrame *, int);
+extern "C" CRef RefOpGetO(int carg, CRef *aref, CFrame *pframe)
 {
-    DispatchScriptObjectProperty(pref, carg, aref, pframe, 0x6F);
-    return pref;
+    return DispatchScriptObjectProperty(carg, aref, pframe, BUILTIN_GET_OBJECT_OPTION);
 }

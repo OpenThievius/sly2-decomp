@@ -1,6 +1,7 @@
 #include "sly2.h"
 #include "blot.h"
 #include "blotsprite.h"
+#include "fbsprite.h"
 extern "C" {
 int func_00218738(void *);
 int func_00218710(void *);
@@ -10,13 +11,11 @@ int FBlotLabelPlaying(BLOT *pblot, int label)
         return 0;
     if (pblot->cur == -1)
         return 0;
-    if (label == 0x314)
+    if (label == ROOT_SPRITE_LABEL)
         return func_00218738((void *)pblot->asprite) == 0;
-    int isprite;
-    for (isprite = 0; isprite < (int)pblot->csprite; isprite++) {
+    for (int isprite = 0; isprite < pblot->csprite; isprite++) {
         BLOTSPRITE *psprite = &((BLOTSPRITE *)pblot->asprite)[isprite];
-        int ilabel;
-        for (ilabel = 0; ilabel < (int)psprite->clabel; ilabel++) {
+        for (int ilabel = 0; ilabel < psprite->clabel; ilabel++) {
             if (label == psprite->alabel[ilabel].id)
                 return func_00218710(psprite);
         }

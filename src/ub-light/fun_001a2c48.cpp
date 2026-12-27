@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
 extern "C" {
-struct INTPAIR { s32 first; s32 second; };
+struct LANGUAGESET { s32 clanguage; s32 *ailanguage; };
 
 /* the entries of D_002BFBD0: PAL has one more */
 #ifdef VERSION_EU
@@ -11,20 +11,18 @@ struct INTPAIR { s32 first; s32 second; };
 #endif
 
 extern u32 B_002E1E58;
-extern INTPAIR D_002BFBD0[];
+extern LANGUAGESET D_002BFBD0[];
 
-void func_001A2C48(s32 *pfirst, s32 *psecond) {
-    INTPAIR *pentry;
-
+void func_001A2C48(s32 *pclanguage, s32 **pailanguage) {
     if (B_002E1E58 >= C_PAIR) {
         B_002E1E58 = 0;
     }
-    pentry = &D_002BFBD0[B_002E1E58];
-    if (pfirst != 0) {
-        *pfirst = pentry->first;
+    LANGUAGESET *pset = &D_002BFBD0[B_002E1E58];
+    if (pclanguage != 0) {
+        *pclanguage = pset->clanguage;
     }
-    if (psecond != 0) {
-        *psecond = pentry->second;
+    if (pailanguage != 0) {
+        *pailanguage = pset->ailanguage;
     }
 }
 

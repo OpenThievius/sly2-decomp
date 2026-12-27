@@ -41,4 +41,15 @@ struct CLUT {
         struct GSTEX0 tex2Fields; /* BuildClutTex2 sets the register by its fields */
     };
 };
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+struct GIFS;
+
+extern "C" {
+void BuildBmpGifs__FP3BMPiP4GIFS(BMP *bitmap, int block, GIFS *gifs);
+void BuildBmpTex0__FP3BMPi(BMP *bitmap, int block);
+}
+#endif
+
 #endif

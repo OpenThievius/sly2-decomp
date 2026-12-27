@@ -4,8 +4,8 @@
 extern SW B_003DD490;
 extern "C" {
 
-void RemoveDlEntry(struct DL *pdl, struct HBSK *phbsk); /* extern */
-void func_001F3E00(struct HBSK *phbsk);                 /* extern */
+void RemoveDlEntry(struct DL *pdl, struct HBSK *phbsk);
+void func_001F3E00(struct HBSK *phbsk);
 
 void OnHbskRemove(struct HBSK *phbsk) {
     func_001F3E00(phbsk);

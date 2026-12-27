@@ -12,7 +12,7 @@ void LoadSlyFromBrx(SLY *sly) {
     vec->x = 0.0f;
     vec->y = 0.0f;
     vec->z = -75.0f;
-    SetSoProperties(sly, 0xAD, D_002BE990);
+    SetSoProperties(sly, sizeof(D_002BE990) / sizeof(D_002BE990[0]), D_002BE990);
 }
 
 }

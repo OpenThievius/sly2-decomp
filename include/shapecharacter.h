@@ -18,6 +18,10 @@ struct SHAPECHARACTER {
     /* 0x1C */ s32 call;           /* the shape's packet */
 };
 
+/* what EmitGlyphDma sends with a glyph besides its packet call */
+#define GLYPH_SEND_MATRIX 1     /* the whole matrix, not only its translation row */
+#define GLYPH_SEND_PARAM 2      /* SHAPEPARAM, sent anyway for a shape that needs it */
+
 struct SHAPEPARAM {
     /* 0x00 */ s32 field_0x0;
     /* 0x04 */ s32 kind;

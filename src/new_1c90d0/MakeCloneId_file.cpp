@@ -18,9 +18,10 @@
 #include "ploarray.h"
 #include "bislayout.h"
 #include "cstackframe.h"
+#include "new_1c90d0_api.h"
 #ifndef __mips__
 #include "sw.h"
-extern "C" char B_003DD490[];
+extern "C" SW B_003DD490;
 #endif
 
 extern "C" {
@@ -48,7 +49,7 @@ extern "C" s32 IsetFromCloneId_1C9968(s32 cloneid);
 #ifdef __mips__
 extern "C" CLONESET *B_003E1398;
 #else
-#define B_003E1398 ((*(SW *)&B_003DD490).acloneset)
+#define B_003E1398 (B_003DD490.acloneset)
 #endif
 
 extern "C" s32 OidFromCloneId(s32 cloneid) {
@@ -59,15 +60,16 @@ extern "C" s32 OidFromCloneId(s32 cloneid) {
     return set->aoidClone[IcloneFromCloneId_1C9968(cloneid)];
 }
 
+/* a node of the clone path tree: the same record as SCOPE (lo.h) */
 struct CNODE {
     int cloneid;
     CNODE *pcnodeParent;
     int oid;
-    int field0C;
-    CNODE *field10;
+    CNODE *pcnodeNextOid;
+    LO *plo;
     CNODE *pcnodeNext;
     SL slChild;
-    int field24;
+    int field_0x24;
 };
 #ifdef __mips__
 #define CNODE_NEXT_OFFSET 0x14
@@ -81,22 +83,17 @@ extern "C" void InitSl(SL *psl, int ibSle);
 
 extern "C" int OidFromCloneId_1C99D8(int cloneid);
 
-extern "C" SL *func_0015E3C0(void *ptable, int oid);
+extern "C" SL *func_0015E3C0(SW *psw, int oid);
 
 extern "C" void AppendSlEntry(SL *psl, void *pv);
 
-extern "C" char B_003DD490[];
+extern "C" SW B_003DD490;
 
-// Retail walks the child list with acloneid and count in their incoming
-// registers, then in the allocation loop keeps a fresh down-counter and a
-// fresh pointer for the clone ids ($s2, $s3). That second pointer is the
-// strength-reduced giv of acloneid[index]: reading the id as *acloneid++
-// reuses $s2 and drops the copy. The allocator takes only the request
-// (AllocateZeroedFrontMemory, one argument in its own callers in src/).
+/* Follows the path of clone ids down from pcnodeParent as far as it exists, adds the missing nodes and returns the last one */
 CNODE *PcnodeFindOrAddClonePath(CNODE *pcnodeParent, int count, const int *acloneid)
 {
     CNODE *pcnode;
-again:
+nextLevel:
     pcnode = (CNODE *)pcnodeParent->slChild.pvFirst;
     while (pcnode != 0) {
         if (pcnode->cloneid == acloneid[0]) {
@@ -105,7 +102,7 @@ again:
                 return pcnode;
             count -= 1;
             acloneid += 1;
-            goto again;
+            goto nextLevel;
         }
         pcnode = pcnode->pcnodeNext;
     }
@@ -120,7 +117,7 @@ again:
         int cloneid = acloneid[index];
         pcnode->cloneid = cloneid;
         pcnode->oid = OidFromCloneId_1C99D8(cloneid);
-        AppendSlEntry(func_0015E3C0(B_003DD490, pcnode->oid), pcnode);
+        AppendSlEntry(func_0015E3C0(&B_003DD490, pcnode->oid), pcnode);
         pcnode->pcnodeParent = pcnodeLast;
         AppendSlEntry(&pcnodeLast->slChild, pcnode);
         pcnodeLast = pcnode;
@@ -149,8 +146,6 @@ extern "C" void SkipBufferedStreamBytes(void *, int);
 extern "C" void ReadBufferedStreamBytes(void *, int, void *);
 
 extern "C" int func_001CB770(SW *, int);
-
-extern "C" int MakeCloneId(int, int);
 
 extern "C" CLONEPOOL *PloNew(int, void *, int, int);
 
@@ -190,7 +185,7 @@ extern "C" void func_0022D698(XF *);
 
 extern "C" void LoadSwObjectsFromBrx(void *, void *, PLOARRAY *);
 
-static inline void *PvAllocSwClear_1C9B08(int cb)
+static inline void *PvAllocSwClear(int cb)
 {
     ALLOCREQ req;
     req.cb = cb;
@@ -198,7 +193,7 @@ static inline void *PvAllocSwClear_1C9B08(int cb)
     return AllocateZeroedFrontMemory(&req);
 }
 
-static inline void *PvAllocSw_1C9B08(int cb)
+static inline void *PvAllocSw(int cb)
 {
     ALLOCREQ req;
     req.cb = cb;
@@ -210,15 +205,13 @@ extern "C" void func_001C9B08(SW *psw, void *paloParent, int cid, int oid, int i
 {
     MATRIX4 mat;
     int idSet = ReadBufferedS32(pbis);
-    int kind = ReadBufferedS8(pbis);
+    int poolMode = ReadBufferedS8(pbis);
     XF *pxf = PxfFromRef(ReadBufferedS16(pbis), paloParent, 0);
     ReadBufferedMatrix4(pbis, &mat);
     unsigned grfzon = ReadBufferedU32(pbis);
     int iset = func_001CB770(psw, idSet);
     int cloneid = MakeCloneId(iset, psw->acloneset[iset].icloneFree);
-    int fNew = 0;
-    if (kind == 1 || (kind == -1 && psw->acloneset[iset].field_0x60 != 0))
-        fNew = 1;
+    int fNew = poolMode == 1 || (poolMode == -1 && psw->acloneset[iset].field_0x60 != 0);
     if (fNew) {
         CLONEPOOL *ploNew = PloNew(cid, paloParent, oid, -1);
         CLONEPOOL *plo = ploNew;
@@ -232,7 +225,7 @@ extern "C" void func_001C9B08(SW *psw, void *paloParent, int cid, int oid, int i
         if (cpalo > 0)
             plo->radius = set->apalo[cpalo * set->cclone - 1]->radius;
         plo->coption = ReadBufferedU8(pbis);
-        plo->aoption = (CLONEOPTION *)PvAllocSwClear_1C9B08(plo->coption * 0x18);
+        plo->aoption = (CLONEOPTION *)PvAllocSwClear(plo->coption * sizeof(CLONEOPTION));
         for (int ioption = 0; ioption < plo->coption; ioption++) {
             CLONEOPTION *poption = &plo->aoption[ioption];
             poption->kind = ReadBufferedS32(pbis);
@@ -240,7 +233,7 @@ extern "C" void func_001C9B08(SW *psw, void *paloParent, int cid, int oid, int i
             int iblock = ReadBufferedS16(pbis);
             if (iblock != -1)
                 poption->pframe = PframeFromSpliceBlock(psw, iblock, 0);
-            if (poption->kind == 5) {
+            if (poption->kind == CLONEOPTION_POOL) {
                 CFramePtr_Assign(plo, poption->pframe);
                 int cb = ReadBufferedU16(pbis);
                 if (!FIsBasicDerivedFrom(plo, poption->cid))
@@ -249,7 +242,7 @@ extern "C" void func_001C9B08(SW *psw, void *paloParent, int cid, int oid, int i
                     LoadOptionsFromBrx__FPvP14BufferedStream(plo, pbis);
             } else {
                 poption->cb = ReadBufferedU16(pbis);
-                poption->pv = PvAllocSw_1C9B08(poption->cb);
+                poption->pv = PvAllocSw(poption->cb);
                 ReadBufferedStreamBytes(pbis, poption->cb, poption->pv);
             }
         }
@@ -259,25 +252,24 @@ extern "C" void func_001C9B08(SW *psw, void *paloParent, int cid, int oid, int i
         if (psink)
             psink->Append(1, (LO **)&plo);
     } else {
-    if (!psink)
-        PushBackMemoryMark();
-    PLOARRAY ploarrayClone;
-    PLOARRAY ploarrayLoaded;
-    InitPloarray(&ploarrayClone);
-    InstantiateClone(psw, iset, paloParent, pxf, oid, &mat, &ploarrayClone);
-    for (int iplo = 0; iplo < ploarrayClone.cplo; iplo++) {
-        LO *plo = ploarrayClone.aplo[iplo];
-        if (!(plo->grfo & ((unsigned long)0x8000 << 43)))
-            SetLoGrfzon(plo, grfzon);
-    }
-    SCOPE *pcnode = PcnodeFindOrAddClonePath(psw->pscopeDefault, 1, &cloneid);
-    int cpatch = ReadBufferedU8(pbis);
-    {
+        if (!psink)
+            PushBackMemoryMark();
+        PLOARRAY ploarrayClone;
+        PLOARRAY ploarrayLoaded;
+        InitPloarray(&ploarrayClone);
+        InstantiateClone(psw, iset, paloParent, pxf, oid, &mat, &ploarrayClone);
+        for (int iplo = 0; iplo < ploarrayClone.cplo; iplo++) {
+            LO *plo = ploarrayClone.aplo[iplo];
+            if (!(plo->grfo & (1UL << 58)))
+                SetLoGrfzon(plo, grfzon);
+        }
+        SCOPE *pcnode = PcnodeFindOrAddClonePath(psw->pscopeDefault, 1, &cloneid);
+        int cpatch = ReadBufferedU8(pbis);
         for (int ipatch = 0; ipatch < cpatch; ipatch++) {
             LO *ploTarget = 0;
             int oidTarget = ReadBufferedS32(pbis);
             int cidTarget = ReadBufferedS16(pbis);
-            if ((unsigned)(oidTarget - 5) < 2) {
+            if (oidTarget == 5 || oidTarget == 6) {
                 if (ploarrayClone.cplo > 0)
                     ploTarget = ploarrayClone.aplo[0];
             } else {
@@ -298,29 +290,26 @@ extern "C" void func_001C9B08(SW *psw, void *paloParent, int cid, int oid, int i
             else
                 SkipBufferedStreamBytes(pbis, cb);
         }
-    }
-    InitPloarray(&ploarrayLoaded);
-    ReadBufferedS32(pbis);
-    func_0022D670(pxf);
-    LoadSwObjectsFromBrx(paloParent, pbis, &ploarrayLoaded);
-    func_0022D698(pxf);
-    for (int iplo = 0; iplo < ploarrayLoaded.cplo; iplo++) {
-        LO *plo = ploarrayLoaded.aplo[iplo];
-        plo->SetCloneId(cloneid, 1);
-        plo->Slot37(&mat);
-        if (!(plo->grfo & ((unsigned long)0x8000 << 43)))
-            SetLoGrfzon(plo, grfzon);
-    }
-    if (!psink) {
-        PopBackMemoryMark();
-    } else {
-        psink->Append(ploarrayClone.cplo, ploarrayClone.aplo);
-        psink->Append(ploarrayLoaded.cplo, ploarrayLoaded.aplo);
+        InitPloarray(&ploarrayLoaded);
+        ReadBufferedS32(pbis);
+        func_0022D670(pxf);
+        LoadSwObjectsFromBrx(paloParent, pbis, &ploarrayLoaded);
+        func_0022D698(pxf);
+        for (int iplo = 0; iplo < ploarrayLoaded.cplo; iplo++) {
+            LO *plo = ploarrayLoaded.aplo[iplo];
+            plo->SetCloneId(cloneid, 1);
+            plo->Slot37(&mat);
+            if (!(plo->grfo & (1UL << 58)))
+                SetLoGrfzon(plo, grfzon);
+        }
+        if (!psink) {
+            PopBackMemoryMark();
+        } else {
+            psink->Append(ploarrayClone.cplo, ploarrayClone.aplo);
+            psink->Append(ploarrayLoaded.cplo, ploarrayLoaded.aplo);
+        }
     }
 }
-}
-
-extern "C" int IsetFromCloneId(int cloneid);
 
 extern "C" SCOPE *PcnodeFindOrAddClonePath(SCOPE *pcnodeParent, int count, int *acloneid);
 
@@ -334,7 +323,7 @@ extern "C" void LO_SetCloneId(LO *plo, int cloneid, int grf)
         pcnode = pcnode->pscopeParent;
     }
     acloneid[--icloneid] = cloneid;
-    SCOPE *pcnodeNew = PcnodeFindOrAddClonePath(((SW *)B_003DD490)->pscopeDefault, 16 - icloneid, &acloneid[icloneid]);
+    SCOPE *pcnodeNew = PcnodeFindOrAddClonePath(B_003DD490.pscopeDefault, 16 - icloneid, &acloneid[icloneid]);
     for (pcnode = plo->pscope; pcnode->field_0x0 != -1; pcnode = pcnode->pscopeParent) {
         if (pcnode->plo == plo) {
             pcnode->plo = 0;
@@ -343,7 +332,7 @@ extern "C" void LO_SetCloneId(LO *plo, int cloneid, int grf)
         break;
     }
     for (pcnode = pcnodeNew; pcnode->field_0x0 != -1; pcnode = pcnode->pscopeParent) {
-        CLONESET *pcloneset = &((SW *)B_003DD490)->acloneset[IsetFromCloneId(pcnode->field_0x0)];
+        CLONESET *pcloneset = &B_003DD490.acloneset[IsetFromCloneId(pcnode->field_0x0)];
         if (pcloneset->cpalo == 1 && pcnode->plo == 0)
             pcnode->plo = plo;
         else
@@ -367,22 +356,20 @@ extern "C" void ALO_SetCloneId(SO *pso, int cloneid, int grf)
         child->SetCloneId(cloneid, 0);
 }
 
-/* the object that receives a freshly instantiated clone set: its first virtual takes the count and the array of the set's objects */
+/* what InstantiateClone hands a new clone's objects to */
 struct SINK {
-    virtual void ReceiveClones(int count, void *apalo); /* 1: InstantiateClone */
+    virtual void ReceiveClones(int count, void *apalo);
 };
 
 extern "C" unsigned MakeCloneId_1CA370(int, int);
 
 void InstantiateClone(SW *sw, int iset, LO *parent, void *pxf, int oid, void *pmat, SINK *sink)
 {
-    CLONESET *set = sw->acloneset + iset;
+    CLONESET *set = &sw->acloneset[iset];
     unsigned cloneid = MakeCloneId_1CA370(iset, set->icloneFree);
     set->aoidClone[set->icloneFree] = oid;
-    int index = 0;
-    while (index < set->cpalo) {
-        LO *lo = set->apalo[set->icloneFree * set->cpalo + index];
-        index++;
+    for (int ipalo = 0; ipalo < set->cpalo; ipalo++) {
+        LO *lo = set->apalo[set->icloneFree * set->cpalo + ipalo];
         lo->SetCloneId(cloneid, 1);
         lo->Add();
         lo->SetParent(parent, pxf, 0);
@@ -391,7 +378,7 @@ void InstantiateClone(SW *sw, int iset, LO *parent, void *pxf, int oid, void *pm
     if (sink) {
         sink->ReceiveClones(set->cpalo, set->apalo + set->icloneFree * set->cpalo);
     }
-    set->icloneFree += 1;
+    set->icloneFree++;
 }
 
 extern "C" unsigned MakeCloneId_1CA500(int, int);
@@ -404,45 +391,37 @@ extern "C" ROWS3 *PmatLoWorld(LO *);
 
 extern "C" void NormalizeRotateMatrix3__FP7MATRIX3_1CA500(MATRIX3 *);
 
-static inline void SetIdentity_1CA500(float *mat)
+static inline void SetIdentity(float *mat)
 {
-    memset(mat, 0, 0x40);
-    mat[0xF] = 1.0f;
+    memset(mat, 0, sizeof(float[16]));
+    mat[15] = 1.0f;
     mat[10] = 1.0f;
     mat[5] = 1.0f;
     mat[0] = 1.0f;
 }
 
 extern "C" void InitCloneSets(SW *sw) {
-    int iset = 0;
     int iclone, index;
     LO *lo;
-    while (iset < sw->ccloneset) {
-        CLONESET *set = sw->acloneset + iset;
-        int next = iset + 1;
+    for (int iset = 0; iset < sw->ccloneset; iset++) {
+        CLONESET *set = &sw->acloneset[iset];
         if (set->icloneFree < set->cclone) {
-            iclone = set->icloneFree;
-            do {
+            for (iclone = set->icloneFree; iclone < set->cclone; iclone++) {
                 unsigned cloneid = MakeCloneId_1CA500(iset, iclone);
                 set->aoidClone[iclone] = set->value;
-                index = 0;
-                while (index < set->cpalo) {
+                for (index = 0; index < set->cpalo; index++) {
                     lo = set->apalo[iclone * set->cpalo + index];
-                    index++;
                     lo->SetCloneId(cloneid, 1);
                     lo->pscope->field_0x24 = 1;
                 }
-                iclone++;
-            } while (iclone < set->cclone);
+            }
             ALLOCREQ request;
-            request.cb = set->cpalo << 6;
+            request.cb = set->cpalo * sizeof(CLONEMAT);
             request.cbAlign = 0x10;
             set->amat = (CLONEMAT *)AllocateZeroedFrontMemory_1CA500(&request);
-            index = 0;
-            while (index < set->cpalo) {
+            for (index = 0; index < set->cpalo; index++) {
                 CLONEMAT *mat = &set->amat[index];
                 lo = set->apalo[set->icloneFree * set->cpalo + index];
-                index++;
                 *(QW *)&mat->pos = PosLoWorld(lo);
                 ROWS3 *rows = PmatLoWorld(lo);
                 mat->row[0] = rows->row[0];
@@ -450,13 +429,12 @@ extern "C" void InitCloneSets(SW *sw) {
                 mat->row[2] = rows->row[2];
                 NormalizeRotateMatrix3__FP7MATRIX3_1CA500((MATRIX3 *)mat->row);
             }
-            request.cb = (set->cclone - set->icloneFree) * 0x50;
+            request.cb = (set->cclone - set->icloneFree) * sizeof(CLONELEASE);
             request.cbAlign = 0x10;
             set->axf = (CLONELEASE *)AllocateZeroedFrontMemory_1CA500(&request);
             for (iclone = set->icloneFree; iclone < set->cclone; iclone++)
-                SetIdentity_1CA500(set->axf[iclone - set->icloneFree].mat);
+                SetIdentity(set->axf[iclone - set->icloneFree].mat);
         }
-        iset = next;
     }
 }
 
@@ -465,24 +443,15 @@ void InitXfm(LO *plo);
 
 void func_001A6CA8(LO *plo, s32 arg);
 
-// the pool's Init (slot 7): an XFM start, then func_001A6CA8
+// the pool's Init
 void func_001CA788(CLONEPOOL *ppool) {
     InitXfm(ppool);
     func_001A6CA8(ppool, 0);
 }
 }
 
-struct OPT { int a; int b; CFrame *pframe; int d; int e; int f; };
-
-union U { ALLOCREQ req; CFrame *clone; };
-
-/* an XFM subclass with an array of frame options from 0xEC (func_001CA7B8, the clone method of the pool class by its position: CLONEPOOL's
-   own fields end at 0xEC, clonepool.h) */
-struct XFMOPTIONS : XFM {
-    u8 unknown_0xE0[0xC];
-    int count;
-    OPT *options;
-};
+/* CLONEPOOL under the name its clone method's symbol carries */
+struct XFMOPTIONS : CLONEPOOL {};
 
 extern "C" void CloneXfm(XFMOPTIONS *, XFMOPTIONS *);
 
@@ -494,27 +463,25 @@ extern "C" void CFrame_DeletingDestructor(CFrame *, int);
 
 extern "C" void func_00259A88(CFrame *);
 
-void func_001CA7B8(XFMOPTIONS *pool, XFMOPTIONS *base)
+void func_001CA7B8(XFMOPTIONS *pool, XFMOPTIONS *poolBase)
 {
-    U u;
-    CloneXfm(pool, base);
-    for (int index = 0; index < pool->count; index++) {
-        OPT *option = &pool->options[index];
+    union { ALLOCREQ req; CFrame *clone; } scratch;
+    CloneXfm(pool, poolBase);
+    for (int index = 0; index < pool->coption; index++) {
+        CLONEOPTION *option = &pool->aoption[index];
         if (option->pframe == 0)
             continue;
-        if (pool->options == base->options) {
-            u.req.cb = pool->count * 0x18;
-            u.req.cbAlign = 0x10;
-            pool->options = (OPT *)PvAllocSwCopyImpl__FiPv_1CA7B8(&u.req, pool->options);
-            option = &pool->options[index];
+        if (pool->aoption == poolBase->aoption) {
+            scratch.req.cb = pool->coption * sizeof(CLONEOPTION);
+            scratch.req.cbAlign = 0x10;
+            pool->aoption = (CLONEOPTION *)PvAllocSwCopyImpl__FiPv_1CA7B8(&scratch.req, pool->aoption);
+            option = &pool->aoption[index];
         }
-        PframeClone(&u.clone, option->pframe, pool);
-        option->pframe = u.clone;
-        CFrame *held = u.clone;
+        PframeClone(&scratch.clone, option->pframe, pool);
+        option->pframe = scratch.clone;
+        CFrame *held = scratch.clone;
         if (held != 0) {
-            int c = held->node.cref - 1;
-            held->node.cref = c;
-            if (c == 0)
+            if (--held->node.cref == 0)
                 CFrame_DeletingDestructor(held, 3);
         }
         func_00259A88(option->pframe);
@@ -522,42 +489,36 @@ void func_001CA7B8(XFMOPTIONS *pool, XFMOPTIONS *base)
 }
 
 extern "C" {
-CLONELEASE *PleaseAcquire(CLONEPOOL *ppool, s32 grade);
+CLONELEASE *PleaseAcquire(CLONEPOOL *ppool, s32 gradeMin);
 
 void ClonePool_AcquireLeaseCallback(CLONEPOOL *ppool) {
     PleaseAcquire(ppool, 2);
 }
 }
 
-struct UL { u64 v; } __attribute__((packed));
-
-extern "C" void QueueSwCallbackOnce(char *, CLONEPOOL *, PMFARG, int);
+extern "C" void QueueSwCallbackOnce(SW *, CLONEPOOL *, PMFARG, int);
 
 extern "C" void func_001A6178(LO *plo);
 
-extern "C" const UL D_002A77C0;
+extern "C" const PMFCONSTANT D_002A77C0; /* a pointer to ClonePool_AcquireLeaseCallback */
 
 extern "C" void ClonePool_AddLoGrfEntry(CLONEPOOL *ppool) {
     func_001A6178(ppool);
     if (ppool->fixed == 0) {
-        QueueSwCallbackOnce(B_003DD490, ppool, PMF_ARG(D_002A77C0, D_002A77C0.v), 0);
+        QueueSwCallbackOnce(&B_003DD490, ppool, PMF_ARG(D_002A77C0, D_002A77C0.value), 0);
     }
 }
 
 extern "C" {
 s32 IcloneFromLease(CLONEPOOL *ppool, CLONELEASE *please) {
-    CLONESET *set;
-
-    set = ppool->set;
+    CLONESET *set = ppool->set;
     return (s32)(please - set->axf) + set->icloneFree;
 }
 }
 
 extern "C" {
 CLONELEASE *PleaseFromIclone(CLONEPOOL *ppool, s32 iclone) {
-    CLONESET *set;
-
-    set = ppool->set;
+    CLONESET *set = ppool->set;
     return &set->axf[iclone - set->icloneFree];
 }
 }
@@ -566,6 +527,7 @@ extern "C" int IcloneFromLease_1CA978(CLONEPOOL *, CLONELEASE *);
 
 extern "C" int FIsLoInWorld(LO *);
 
+/* How readily a lease can be taken over, the higher the better: 0 while it is pinned */
 int NGradeLease(CLONEPOOL *pool, CLONELEASE *lease)
 {
     if (lease->pinned != 0)
@@ -574,19 +536,19 @@ int NGradeLease(CLONEPOOL *pool, CLONELEASE *lease)
         return 4;
     int grade = 5;
     int iclone = IcloneFromLease_1CA978(pool, lease);
-    for (int index = 0; index < pool->set->cpalo; index++) {
-        LO *lo = pool->set->apalo[iclone * pool->set->cpalo + index];
-        int objectGrade;
-        if (((int)(lo->grfo >> 60) & 1) != 0) {
+    for (int ipalo = 0; ipalo < pool->set->cpalo; ipalo++) {
+        LO *lo = pool->set->apalo[iclone * pool->set->cpalo + ipalo];
+        int gradeObject;
+        if ((int)(lo->grfo >> 60) & 1) {
             if (FIsLoInWorld(lo) != 0) {
                 grade = 1;
                 goto done;
             }
-            objectGrade = 2;
+            gradeObject = 2;
         } else
-            objectGrade = 3;
-        if (objectGrade < grade)
-            grade = objectGrade;
+            gradeObject = 3;
+        if (gradeObject < grade)
+            grade = gradeObject;
     }
 done:
     return grade;
@@ -606,21 +568,10 @@ extern "C" void func_001A58D0(LO *plo, LO *ploParent, int grf);
 
 extern "C" QW g_2a2dd0;
 
-static inline void SetIdentity(float *mat)
-{
-    memset(mat, 0, 0x40);
-    mat[15] = 1.0f;
-    mat[10] = 1.0f;
-    mat[5] = 1.0f;
-    mat[0] = 1.0f;
-}
-
-// The word an option was applied to is cleared in both arms (one store after the join
-// gives the same code with the pool and the option's offset in each other's register).
+/* Takes a lease back from its pool: undoes the options applied to the clone, removes its objects and puts them back where InitCloneSets found them */
 extern "C" void ReleaseLease(CLONEPOOL *ppool, CLONELEASE *please)
 {
     MATRIX4 mat;
-    LO *ploPool;
     int iplo;
     CLONELEASE *pleaseWalk = ppool->head;
     if (pleaseWalk != 0) {
@@ -629,10 +580,7 @@ extern "C" void ReleaseLease(CLONEPOOL *ppool, CLONELEASE *please)
             ppool->head = please->next;
             please->next = 0;
         } else {
-            for (;;) {
-                pleaseWalk = pleaseWalk->next;
-                if (pleaseWalk == 0)
-                    break;
+            while ((pleaseWalk = pleaseWalk->next) != 0) {
                 if (pleaseWalk == please) {
                     *pplease = please->next;
                     please->next = 0;
@@ -643,16 +591,15 @@ extern "C" void ReleaseLease(CLONEPOOL *ppool, CLONELEASE *please)
         }
     }
     please->ppool = 0;
-    ploPool = ppool;
-    MATRIX4 matInverse = InvertMatrix4Affine(please->mat);
-    mat = matInverse;
+    LO *ploPool = ppool;
+    mat = InvertMatrix4Affine(please->mat);
     SetIdentity(please->mat);
     int iclone = IcloneFromLease(ppool, please);
     for (iplo = 0; iplo < ppool->set->cpalo; iplo++) {
         LO *plo = ppool->set->apalo[iclone * ppool->set->cpalo + iplo];
         for (int ioption = 0; ioption < ppool->coption; ioption++) {
             CLONEOPTION *poption = &ppool->aoption[ioption];
-            if (poption->kind != 5) {
+            if (poption->kind != CLONEOPTION_POOL) {
                 CFrame *pframe = poption->pframe;
                 if (pframe != 0 && ppool->fixed == 0) {
                     LO *ploFound = poption->plo;
@@ -675,7 +622,7 @@ extern "C" void ReleaseLease(CLONEPOOL *ppool, CLONELEASE *please)
         plo->Remove();
         plo->Slot37(&mat);
         func_001A58D0(plo, 0, 0);
-        if (FIsBasicDerivedFrom(plo, 0x30)) {
+        if (FIsBasicDerivedFrom(plo, CID_SO)) {
             CLONEMAT *pclonemat = &ppool->set->amat[iplo];
             SO *pso = (SO *)plo;
             if (pso->pxfLinear != 0) {
@@ -727,8 +674,7 @@ extern "C" STREAMVPTR *ConstructBufferedMemoryStream(STREAMVPTR *);
 
 void DestroyBufferedMemoryStream(STREAMVPTR *, int);
 
-/* the stream over a memory block (BufferedMemoryStream), built and destroyed on the stack around one option's bytes: retail's constructor and
-   destructor store the vtable pointer themselves */
+/* the stream over a memory block (BufferedMemoryStream), built and destroyed on the stack around one option's bytes */
 struct OPTIONSTREAM : STREAMVPTR {
     /* 0x34 */ s32 cbSource;
     /* 0x38 */ u8 *pbSource;
@@ -746,14 +692,13 @@ extern "C" void LoadOptionFromBrx(void *, OPTIONRECORD *, unsigned, void *);
 
 extern "C" void ReleaseLease(CLONEPOOL *, CLONELEASE *);
 
-extern "C" CLONELEASE *PleaseAcquire(CLONEPOOL *ppool, s32 grade);
+extern "C" CLONELEASE *PleaseAcquire(CLONEPOOL *ppool, s32 gradeMin);
 
 CLONELEASE *PleaseFindBest(CLONEPOOL *, int);
 
-CLONELEASE *PleaseAcquire(CLONEPOOL *ppool, s32 grade)
+CLONELEASE *PleaseAcquire(CLONEPOOL *ppool, s32 gradeMin)
 {
-    LO *ploPool;
-    CLONELEASE *please = PleaseFindBest(ppool, grade);
+    CLONELEASE *please = PleaseFindBest(ppool, gradeMin);
     if (please == 0)
         return 0;
     if (please->ppool != 0)
@@ -761,28 +706,28 @@ CLONELEASE *PleaseAcquire(CLONEPOOL *ppool, s32 grade)
     please->ppool = ppool;
     please->next = ppool->head;
     ppool->head = please;
-    ploPool = ppool;
+    LO *ploPool = ppool;
     *(MATRIX4 *)please->mat = ppool->matLocal;
     int iclone = IcloneFromLease(ppool, please);
-    int cloneid = MakeCloneId(ppool->set - ((SW *)B_003DD490)->acloneset, iclone);
-    SCOPE *pscope = PcnodeFindOrAddClonePath(((SW *)B_003DD490)->pscopeDefault, 1, &cloneid);
+    int cloneid = MakeCloneId(ppool->set - B_003DD490.acloneset, iclone);
+    SCOPE *pscope = PcnodeFindOrAddClonePath(B_003DD490.pscopeDefault, 1, &cloneid);
     for (int ioption = 0; ioption < ppool->coption; ioption++) {
         CLONEOPTION *poption = &ppool->aoption[ioption];
         LO *plo;
-        if (poption->kind == 5)
+        if (poption->kind == CLONEOPTION_POOL)
             continue;
-        if (poption->kind == 6) {
+        if (poption->kind == CLONEOPTION_SCOPE) {
             plo = pscope->plo;
             if (plo == 0)
                 continue;
-        } else if (CploFindSwObjects((SW *)B_003DD490, 0xA05, poption->kind, 0, pscope, 1, &plo) != 1)
+        } else if (CploFindSwObjects(&B_003DD490, 0xA05, poption->kind, 0, pscope, 1, &plo) != 1)
             continue;
         poption->plo = plo;
         OPTIONSTREAM stream;
         OpenBufferedMemoryStream(&stream, poption->cb, poption->pv, 0);
-        int index;
-        while ((index = ReadBufferedS16(&stream)) >= 0) {
-            OPTIONRECORD *poptionRecord = &D_002AC880[index];
+        int irecord;
+        while ((irecord = ReadBufferedS16(&stream)) >= 0) {
+            OPTIONRECORD *poptionRecord = &D_002AC880[irecord];
             LoadOptionFromBrx(plo, poptionRecord, poptionRecord->grfeopid & 0x2031, &stream);
         }
         if (poption->pframe != 0 && ppool->fixed == 0) {
@@ -811,15 +756,12 @@ extern "C" int IcloneFromLease_1CB250(CLONEPOOL *, CLONELEASE *);
 
 extern "C" CLONELEASE *PleaseAcquire_1CB250(CLONEPOOL *, int);
 
-// Retail tests the set's cpalo against 1 with one branch to the shared `return 0`, picks the
-// grade with `movn a1,v0,a2` (1 when flag is set, else 2) and re-copies self into a0
-// before PleaseAcquire. Guard clauses with early returns and a literal `flag ? 1 : 2`
-// give that shape; the nested-if form reusing the count as the grade drops the a0 copy.
-extern "C" LO *PloLeaseCloneObject(CLONEPOOL *self, int flag) {
-    if (self->set->cpalo != 1) return 0;
-    CLONELEASE *lease = PleaseAcquire_1CB250(self, flag ? 1 : 2);
-    if (lease == 0) return 0;
-    return self->set->apalo[IcloneFromLease_1CB250(self, lease)];
+/* Leases a clone of a one-object set and returns its object; fTakeInWorld lets it take over a clone that is still in the world */
+extern "C" LO *PloLeaseCloneObject(CLONEPOOL *ppool, int fTakeInWorld) {
+    if (ppool->set->cpalo != 1) return 0;
+    CLONELEASE *please = PleaseAcquire_1CB250(ppool, fTakeInWorld ? 1 : 2);
+    if (please == 0) return 0;
+    return ppool->set->apalo[IcloneFromLease_1CB250(ppool, please)];
 }
 
 extern "C" CLONELEASE *PleaseFindBest_1CB2C0(CLONEPOOL *, int);
@@ -830,12 +772,12 @@ int FCanLease(CLONEPOOL *ppool) {
 
 extern "C" int IcloneFromLease_1CB2E0(CLONEPOOL *, CLONELEASE *);
 
-extern "C" LO *PloLeased(CLONEPOOL *self) {
-    CLONELEASE *lease = self->head;
-    if (lease == 0) {
+extern "C" LO *PloLeased(CLONEPOOL *ppool) {
+    CLONELEASE *please = ppool->head;
+    if (please == 0) {
         return 0;
     }
-    return self->set->apalo[IcloneFromLease_1CB2E0(self, lease)];
+    return ppool->set->apalo[IcloneFromLease_1CB2E0(ppool, please)];
 }
 
 extern "C" {
@@ -853,26 +795,14 @@ LO *EnsureLeasedObject(CLONEPOOL *ppool) {
 extern "C" int IcloneFromLease_1CB360(CLONEPOOL *, CLONELEASE *);
 extern "C" void func_00200F58(void *, int, int, LO **);
 
-void *func_001CB360(void *result, CLONEPOOL *pool)
+void *func_001CB360(void *pref, CLONEPOOL *pool)
 {
-    LO *items[32];
-    unsigned count = 0;
-    CLONELEASE *lease = pool->head;
-    LO **out;
-    if (lease) {
-        out = items;
-        do {
-            int index = IcloneFromLease_1CB360(pool, lease);
-            count += 1;
-            *out = pool->set->apalo[index];
-            lease = lease->next;
-            out += 1;
-            if (!lease)
-                break;
-        } while (count < 0x20);
-    }
-    func_00200F58(result, count, 0x2002, items);
-    return result;
+    LO *aplo[32];
+    unsigned cplo = 0;
+    for (CLONELEASE *please = pool->head; please && cplo < 32; please = please->next)
+        aplo[cplo++] = pool->set->apalo[IcloneFromLease_1CB360(pool, please)];
+    func_00200F58(pref, cplo, 0x2002, aplo);
+    return pref;
 }
 
 extern "C" CLONELEASE *PleaseFromIclone_1CB410(CLONEPOOL *, int);
@@ -880,37 +810,35 @@ extern "C" CLONELEASE *PleaseFromIclone_1CB410(CLONEPOOL *, int);
 extern "C" CLONELEASE *PleaseFromPlo(CLONEPOOL *pool, LO *plo)
 {
     if (pool->set->cpalo != 1) return 0;
-    CLONELEASE *result = 0;
-    int iclone = pool->set->icloneFree;
-    for (; iclone < pool->set->cclone; iclone++) {
+    CLONELEASE *please = 0;
+    for (int iclone = pool->set->icloneFree; iclone < pool->set->cclone; iclone++) {
         if (plo == pool->set->apalo[iclone]) {
-            result = PleaseFromIclone_1CB410(pool, iclone);
+            please = PleaseFromIclone_1CB410(pool, iclone);
             break;
         }
     }
-    return result;
+    return please;
 }
 
 extern "C" CLONELEASE *PleaseFromPlo_1CB488(CLONEPOOL *, LO *);
 extern "C" void LockLeaseOfPlo(CLONEPOOL *pool, LO *plo)
 {
-    CLONELEASE *lease = PleaseFromPlo_1CB488(pool, plo);
-    if (lease)
-        lease->pinned = 1;
+    CLONELEASE *please = PleaseFromPlo_1CB488(pool, plo);
+    if (please)
+        please->pinned = 1;
 }
 
 extern "C" CLONELEASE *PleaseFromPlo_1CB4B8(CLONEPOOL *, LO *);
 void UnlockLeaseOfPlo(CLONEPOOL *pool, LO *plo) {
-    CLONELEASE *lease = PleaseFromPlo_1CB4B8(pool, plo);
-    if (lease) lease->pinned = 0;
+    CLONELEASE *please = PleaseFromPlo_1CB4B8(pool, plo);
+    if (please) please->pinned = 0;
 }
 
-// the byte at 0x2D of the other object is byte 5 of its grfo
 extern "C" void func_001CB4E0(LO *self, LO *other)
 {
     if (other) {
-        if (!(self->grfo & (0x8000UL << 43)))
-            SetLoGrfzon(self, ((unsigned char *)&other->grfo)[5]);
+        if (!(self->grfo & (1UL << 58)))
+            SetLoGrfzon(self, other->grfoBytes.grfzon);
     }
 }
 
@@ -963,15 +891,14 @@ extern "C" int IsetFromCloneId_1CB658(int);
 extern CLONESET *B_003E1398_1CB658;
 extern "C" CLONEPOOL *PpoolFromLoClone(LO *self) {
     if (self->pscope == 0 || self->pscope->field_0x24 == 0) return 0;
-        int set_index = IsetFromCloneId_1CB658(self->pscope->field_0x0);
-        int clone_index = IcloneFromCloneId_1CB658(self->pscope->field_0x0);
-        CLONESET *set = &B_003E1398_1CB658[set_index];
-        CLONELEASE *lease = set->axf;
-        lease += clone_index - set->icloneFree;
-    return lease->ppool;
+    int iset = IsetFromCloneId_1CB658(self->pscope->field_0x0);
+    int iclone = IcloneFromCloneId_1CB658(self->pscope->field_0x0);
+    CLONESET *set = &B_003E1398_1CB658[iset];
+    CLONELEASE *please = set->axf;
+    please += iclone - set->icloneFree;
+    return please->ppool;
 }
 
-struct ROOT_1CB6D8 { LO *plo; };
 extern "C" void ReleaseLease(CLONEPOOL *, CLONELEASE *);
 extern "C" int FFindDlEntry(void *, void *);
 extern "C" void RemoveDlEntry(void *, void *);
@@ -985,25 +912,17 @@ void ClonePool_RemoveLoGrfEntry(CLONEPOOL *ppool)
     while (ppool->head != 0)
         ReleaseLease(ppool, ppool->head);
     if (FFindDlEntry(B_003DD4BC, ppool->prootEntry) != 0) {
-        LO *plo = ((ROOT_1CB6D8 *)ppool->prootEntry)->plo;
+        LO *plo = ((ROOT *)ppool->prootEntry)->plo;
         plo->RemoveAloHierarchy();
         RemoveDlEntry(B_003DD4BC, ppool->prootEntry);
     }
 }
 
-// Retail walks the sets with a pointer to each one's field_0x10, stepping by a CLONESET's size (0x6C bytes: 27 words).
-extern "C" int func_001CB770(SW *sw, int value) {
-    int count = sw->ccloneset;
-    int index = 0;
-    if (count > 0) {
-        s32 *pkey = &sw->acloneset->field_0x10;
-        do {
-            if (*pkey == value) {
-                return index;
-            }
-            index += 1;
-            pkey += sizeof(CLONESET) / sizeof(s32);
-        } while (index < count);
+/* The index of the clone set with this id, or -1 */
+extern "C" int func_001CB770(SW *sw, int idSet) {
+    for (int iset = 0; iset < sw->ccloneset; iset++) {
+        if (sw->acloneset[iset].field_0x10 == idSet)
+            return iset;
     }
     return -1;
 }
@@ -1035,38 +954,24 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
-void func_001CB7B0(s32 initialize_p, s32 priority) {
-    s32 count;
-
-    if ((priority == 0xFFFF) && (initialize_p != 0)) {
-        count = B_002DD2E0 + 1;
-        B_002DD2E0 = count;
-        if (count == 1) {
+void func_001CB7B0(s32 fInitialize, s32 priority) {
+    if ((priority == 0xFFFF) && (fInitialize != 0)) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        count = B_002DD2E4 + 1;
-        B_002DD2E4 = count;
-        if (count == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        count = B_002DD2E8 + 1;
-        B_002DD2E8 = count;
-        if (count == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        count = B_002DD2EC + 1;
-        B_002DD2EC = count;
-        if (count == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        count = B_002DD2F0 + 1;
-        B_002DD2F0 = count;
-        if (count == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        count = B_002DD2F4 + 1;
-        B_002DD2F4 = count;
-        if (count == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }

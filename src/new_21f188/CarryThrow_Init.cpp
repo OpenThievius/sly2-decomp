@@ -7,12 +7,12 @@ void CarryThrow_Init(CARRYTHROW *pcarry, JT *pjtOwner)
     CARRYVECTOR *pvecAim = &pcarry->vecAim;
     CARRYVECTOR *pvecLaunch = &pcarry->vecLaunch;
     pcarry->pjtOwner = pjtOwner;
-    pcarry->state = -1;
-    pcarry->field_0x1C = 500.0f;
-    pcarry->field_0x20 = 1500.0f;
-    pcarry->field_0x24 = 1.5f;
-    pcarry->field_0x18 = pcarry->field_0x14 = 1.0f;
-    pcarry->field_0x28 = 1000.0f;
+    pcarry->state = CARRYTHROWS_Nil;
+    pcarry->lmReach.gMin = 500.0f;
+    pcarry->lmReach.gMax = 1500.0f;
+    pcarry->dtArcMax = 1.5f;
+    pcarry->radAimMax = pcarry->radTurnHold = 1.0f;
+    pcarry->svAim = 1000.0f;
     pomega->f[0] = 0.0f;
     pomega->f[1] = 0.0f;
     pomega->f[2] = 25.0f;

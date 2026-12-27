@@ -3,18 +3,18 @@
 #include "loot.h"
 #include "sw.h"
 extern "C" {
-void InitSo();
+void InitSo(LOOT *);
 extern const QW RO_002A2DE0;
-void InitPickLoot(LOOT *loot) {
-    InitSo();
-    u32 flags = loot->grfSw;
-    QW pos = RO_002A2DE0;
-    loot->state = -1;
-    loot->vHeld = pos;
+void InitPickLoot(LOOT *ploot) {
+    InitSo(ploot);
+    u32 flags = ploot->grfSw;
+    QW scale = RO_002A2DE0;
+    ploot->state = LOOTS_NIL;
+    ploot->scaleHeld = scale;
     if ((flags ^ 1) & 1) {
-        loot->pgrfentry->grf |= 2;
-        return;
+        ploot->pgrfentry->grf |= 2;
+    } else {
+        ploot->grfSw = flags | 2;
     }
-    loot->grfSw = flags | 2;
 }
 }

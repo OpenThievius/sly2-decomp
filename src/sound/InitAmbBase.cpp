@@ -11,8 +11,8 @@ AMB *InitAmbBase(AMB *pamb)
     ((BASICVPTR *)pamb)->vtable = D_002D9D00;
     pamb->volume = 1.0f;
     pamb->volAudible = 1.0f;
-    pamb->lmMin = 300.0f;
-    pamb->lmMax = 3000.0f;
+    pamb->lmMin = AMB_DEFAULT_LM_MIN;
+    pamb->lmMax = AMB_DEFAULT_LM_MAX;
     return pamb;
 }
 }

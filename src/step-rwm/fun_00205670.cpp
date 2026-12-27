@@ -8,7 +8,7 @@ void func_002057E8(STEP *step, QW (*out)[3]);
 extern "C" int IntersectRayTriangle(QW direction, QW origin, QW corner0, QW corner1, QW corner2, float *pdistance, int fBackface);
 
 // steer-ok: retail walks the corners with one pointer; plain QW (or VECTORQW) corners score 34
-/* a vector in memory that converts to its quadword (as VEC in src/sw/FreeSwMqList_file.cpp, without its constructor) */
+/* a vector in memory that converts to its quadword */
 struct VEC
 {
     QW m_q;

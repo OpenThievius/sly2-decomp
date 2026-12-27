@@ -1,9 +1,10 @@
-void Chaser_SetStateAnim(char *self, unsigned index, int first, int second)
+#include "pzo_hide.h"
+
+void Chaser_SetStateAnim(char *self, unsigned state, int oid, int flags)
 {
-    if (index < 5) {
-        char *firstBase = self + 0x220;
-        char *secondBase = self + 0x22C;
-        *(int *)(firstBase + index * 16) = first;
-        *(int *)(secondBase + index * 16) = second;
+    if (state < 5) {
+        CHASER *chaser = (CHASER *)self;
+        chaser->aentry[state].oid = oid;
+        chaser->aentry[state].flags = flags;
     }
 }

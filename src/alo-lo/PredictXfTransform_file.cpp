@@ -79,19 +79,19 @@ extern "C" void PredictXfLocal(XF *pxf, MATRIX4 *pmat, MATRIX4 *pmatRate, float 
 
 extern "C" void PredictXfTransformAdjust(void *, void *, float, float *, float *);
 
-extern "C" void PredictXfTransform(void *pa0, void *pa1, float t, float *pm0, float *pm1)
+extern "C" void PredictXfTransform(void *pxfFirst, void *pxfLast, float dt, float *pmat, float *pmatRate)
 {
-    if (pm0 != 0) {
-        memset(pm0, 0, 0x40);
-        pm0[15] = 1.0f;
-        pm0[10] = 1.0f;
-        pm0[5] = 1.0f;
-        pm0[0] = 1.0f;
+    if (pmat != 0) {
+        memset(pmat, 0, sizeof(MATRIX4));
+        pmat[15] = 1.0f;
+        pmat[10] = 1.0f;
+        pmat[5] = 1.0f;
+        pmat[0] = 1.0f;
     }
-    if (pm1 != 0) {
-        memset(pm1, 0, 0x40);
+    if (pmatRate != 0) {
+        memset(pmatRate, 0, sizeof(MATRIX4));
     }
-    PredictXfTransformAdjust(pa0, pa1, t, pm0, pm1);
+    PredictXfTransformAdjust(pxfFirst, pxfLast, dt, pmat, pmatRate);
 }
 
 MATRIX4 operator*(const MATRIX4 &, const MATRIX4 &);
@@ -102,49 +102,49 @@ static inline void AddMatrix(MATRIX4 *sum, const MATRIX4 &first, const MATRIX4 &
         sum->row[row] = VectorAdd(first.row[row], second.row[row]);
 }
 
-void PredictXfTransformAdjust(XF *pfirst, XF *plast, MATRIX4 *pmatA, MATRIX4 *pmatB, float dt)
+void PredictXfTransformAdjust(XF *pxfFirst, XF *pxfLast, MATRIX4 *pmat, MATRIX4 *pmatRate, float dt)
 {
-    MATRIX4 local;
-    MATRIX4 delta;
-    MATRIX4 matA;
-    MATRIX4 matB;
-    if (pmatB != 0)
-        matB = *pmatB;
+    MATRIX4 matLocal;
+    MATRIX4 matLocalRate;
+    MATRIX4 mat;
+    MATRIX4 matRate;
+    if (pmatRate != 0)
+        matRate = *pmatRate;
     else
-        memset(&matB, 0, sizeof(MATRIX4));
-    if (pmatA != 0) {
-        matA = *pmatA;
+        memset(&matRate, 0, sizeof(MATRIX4));
+    if (pmat != 0) {
+        mat = *pmat;
     } else {
-        float *pelement = &matA.mat[0][0];
+        float *pelement = &mat.mat[0][0];
         memset(pelement, 0, sizeof(MATRIX4));
         pelement[15] = 1.0f;
         pelement[10] = 1.0f;
         pelement[5] = 1.0f;
-        matA.mat[0][0] = 1.0f;
+        mat.mat[0][0] = 1.0f;
     }
-    for (XF *pnode = pfirst; pnode != plast; pnode = pnode->pxfParent) {
-        PredictXfLocal(pnode, &local, &delta, dt);
+    for (XF *pxf = pxfFirst; pxf != pxfLast; pxf = pxf->pxfParent) {
+        PredictXfLocal(pxf, &matLocal, &matLocalRate, dt);
         {
             MATRIX4 sum;
-            AddMatrix(&sum, local * matB, delta * matA);
-            matB = sum;
+            AddMatrix(&sum, matLocal * matRate, matLocalRate * mat);
+            matRate = sum;
         }
         {
-            MATRIX4 product = local * matA;
-            matA = product;
+            MATRIX4 product = matLocal * mat;
+            mat = product;
         }
     }
-    if (pmatA != 0)
-        *pmatA = matA;
-    if (pmatB != 0)
-        *pmatB = matB;
+    if (pmat != 0)
+        *pmat = mat;
+    if (pmatRate != 0)
+        *pmatRate = matRate;
 }
 
 extern "C" void PredictXfTransformAdjust_230CD0(void *, void *, float, void *, void *);
 
-extern "C" void func_00230CD0(void *a, void *b, void *c, void *d)
+extern "C" void func_00230CD0(void *pxfFirst, void *pxfLast, void *pmat, void *pmatRate)
 {
-    PredictXfTransformAdjust_230CD0(a, b, 0.0f, c, d);
+    PredictXfTransformAdjust_230CD0(pxfFirst, pxfLast, 0.0f, pmat, pmatRate);
 }
 
 extern "C" QW DecomposeRotateMatrixEuler(QW *);
@@ -161,29 +161,21 @@ extern "C" SW B_003DD490;
 
 extern "C" QW g_2a2dd0;
 
-/* the bezier's last control point: XF 0xF0, after posGoal, velGoal and field_0xE0 (its accel words in other kinds) */
-struct XFBEZIER {
-    u8 unknown_0x0[0xF0];
-    QW p3;
-};
-
 static inline int Bump(SW *psw) { int next = psw->generation + 1; psw->generation = next; return next; }
 
-// Retail's first jump table (0x2AA0A0) sends kinds 0 and 13 straight to the next node, kinds 7, 8, 9 and 11 through the
-// `snap` test and every other kind to the update, so 0 and 13 are their own empty case. The link loop's virtual call
-// passes a0 (adjusted object), a1, a2 = 0, f12 and f13 only: retail's $a3 merely holds the object pseudo (a free
-// argument register), so the method takes (int, int, float, float) and no fourth integer argument.
-extern "C" void SnapAsega(ASEGA *self, int snap) {
-    struct L { ALO *acts[16]; QW bezier; } l;
-    int count;
-    int index;
-    if (FAsegaGone(self) == 0) {
-        count = 0;
-        for (ACTASEG *node = self->pactFirst; node != 0; node = node->pactNext) {
-            if (FActDrivesXf(node) != 0) {
-                XF *pxf = node->act.pxf;
-                ALO *act = node->act.palo;
-                RefreshXfActSegment(act, pxf);
+// Sets each transform an ASEGA's acts drive to its current goal. Kinds 0 and 13 are left alone; kinds 7, 8, 9 and 11
+// change only when snap is set. The objects touched then have their world matrices updated, and the part links are run.
+extern "C" void SnapAsega(ASEGA *pasega, int snap) {
+    struct L { ALO *apalo[16]; QW bezier; } locals;
+    int cpalo;
+    int ipalo;
+    if (FAsegaGone(pasega) == 0) {
+        cpalo = 0;
+        for (ACTASEG *pactaseg = pasega->pactFirst; pactaseg != 0; pactaseg = pactaseg->pactNext) {
+            if (FActDrivesXf(pactaseg) != 0) {
+                XF *pxf = pactaseg->act.pxf;
+                ALO *palo = pactaseg->act.palo;
+                RefreshXfActSegment(palo, pxf);
                 switch (pxf->kind) {
                 case 0:
                 case 13:
@@ -194,12 +186,12 @@ extern "C" void SnapAsega(ASEGA *self, int snap) {
                 case 11:
                     if (snap == 0) break;
                 default: {
-                    for (index = 0; index < count; index++) {
-                        if (act == l.acts[index]) break;
+                    for (ipalo = 0; ipalo < cpalo; ipalo++) {
+                        if (palo == locals.apalo[ipalo]) break;
                     }
-                    if (index >= count) {
-                        if ((unsigned)count < 16U) {
-                            l.acts[count++] = act;
+                    if (ipalo >= cpalo) {
+                        if ((unsigned)cpalo < 16U) {
+                            locals.apalo[cpalo++] = palo;
                         }
                     }
                     QW value;
@@ -210,8 +202,8 @@ extern "C" void SnapAsega(ASEGA *self, int snap) {
                     case 1: {
                         float start = pxf->tMin;
                         EvaluateBezierPos__FfffP6VECTORN63_230CF0(pxf->tMax - start, *pxf->ptMin - start, *pxf->ptMax,
-                            pxf->posGoal, pxf->velGoal, pxf->field_0xE0, ((XFBEZIER *)pxf)->p3, &l.bezier, 0, 0);
-                        value = l.bezier;
+                            pxf->posGoal, pxf->velGoal, pxf->field_0xE0, pxf->accelQ, &locals.bezier, 0, 0);
+                        value = locals.bezier;
                         break;
                     }
                     case 2:
@@ -234,12 +226,12 @@ extern "C" void SnapAsega(ASEGA *self, int snap) {
                 }
             }
         }
-        for (index = 0; index < count; index++) {
-            ALO *act = l.acts[index];
-            act->UpdateXfWorldHierarchy();
+        for (ipalo = 0; ipalo < cpalo; ipalo++) {
+            ALO *palo = locals.apalo[ipalo];
+            palo->UpdateXfWorldHierarchy();
         }
-        for (PARTLINK *link = self->plink; link != 0; link = link->pnext) {
-            link->psink->Slot2(link->nTarget, 0, self->tLocal, self->svtLocal);
+        for (PARTLINK *plink = pasega->plink; plink != 0; plink = plink->pnext) {
+            plink->psink->Slot2(plink->nTarget, 0, pasega->tLocal, pasega->svtLocal);
         }
     }
 }

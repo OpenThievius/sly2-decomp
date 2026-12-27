@@ -4,7 +4,6 @@
 #include "splicesizes.h"
 #include "sly2.h"
 #include "dl.h"
-#include "m2c_macros.h"
 #include "stackframe.h"
 #include "alloc.h"
 
@@ -16,17 +15,16 @@ extern "C" void *AllocateZeroedBackMemory_11A550(void *);
 
 extern "C" void InitDl__FP2DLi_11A550(DL *, int);
 
-/* one inequality (0x28 bytes) of the solver: its kind, bounds, running value, slack and its row of the matrix; dle links it into one of
-   the DZG's lists. Named from the mangled EnforceDzgDz__FP3DZGP2DZ; the fields are what ClearDzgSolution, EnforceDzgDz, SolveDzgPrefilled
-   and SolveInequalities read. */
+/* one inequality of the solver: its kind, bounds, running value, slack and its row of the matrix; dle links it into one of the DZG's lists.
+   DZ and DZG are the names in the mangled EnforceDzgDz__FP3DZGP2DZ. */
 struct DZ {
-    s32 dzk;        /* SolveDzgPrefilled: 1 moves it from the uncategorised list to the positive one */
-    f32 lo;         /* EnforceDzgDz: the lower bound of sdv */
-    f32 hi;         /* the upper bound (SolveInequalities stores sfMax) */
-    f32 sdv;        /* the value: SolveInequalities hands it back, ClearDzgSolution clears it */
-    f32 sf;         /* SolveDzgPrefilled picks the uncategorised one with the most negative; ClearDzgSolution clears it; EnforceDzgDz moves it by step * db (SolveInequalities stores ag[idz]) */
-    f32 db;         /* EnforceDzgDz: the change of sf per unit step */
-    f32 *row;       /* its row of the matrix (SolveInequalities fills it) */
+    s32 dzk;        /* 1: it starts in the active set */
+    f32 lo;         /* the lower bound of sdv */
+    f32 hi;         /* the upper bound */
+    f32 sdv;        /* the value, which the solver hands back */
+    f32 sf;         /* the solver takes up the uncategorised one with the most negative; each step moves it by step * db */
+    f32 db;         /* the change of sf per unit step */
+    f32 *row;       /* its row of the matrix */
     u8 unknown_0x1C[4];
     union {
         DLE dle;    /* the entry in one of the DZG's lists */
@@ -34,13 +32,13 @@ struct DZ {
     };
 };
 
-/* the solver (0x50 bytes; DZG, from EnforceDzgDz__FP3DZGP2DZ): four lists of DZ (the positive ones, those at their lower bound, at their
-   upper bound, and the uncategorised ones), the matrix and its Crout decomposition */
+/* the solver: four lists of DZ (the positive ones, those at their lower bound, at their upper bound, and the uncategorised ones), the
+   matrix and its Crout decomposition */
 struct DZG {
     s32 cdzMax;
     s32 cdz;        /* the number of inequalities */
     DZ *adz;
-    DL dlPos;       /* EnforceDzgDz's active set */
+    DL dlPos;       /* the active set */
     DL dlZero;      /* at the lower bound */
     DL dlMax;       /* at the upper bound */
     DL dlUncat;     /* not yet put in a list */
@@ -51,37 +49,51 @@ struct DZG {
     f32 *adsfPos;   /* the solution */
 };
 
+#define FLT_MAX 3.4028235e38f
+#define DZ_EPSILON 0.0001f
+#define DZ_SLACK_TOLERANCE 0.01f
+#define DZ_ITERATIONS_MAX 10
+
+/* what stops a step: an inequality that changes lists */
+enum DZCHANGE {
+    DZCHANGE_None = 0,
+    DZCHANGE_ZeroToPos = 1,
+    DZCHANGE_PosToZero = 2,
+    DZCHANGE_MaxToPos = 3,
+    DZCHANGE_PosToMax = 4
+};
+
 extern "C" DZG *func_0011A550(DZG *pdzg, int cdzMax)
 {
-    int req[2];
+    ALLOCREQ req;
     pdzg->cdzMax = cdzMax;
     pdzg->cdzPos = 0;
     pdzg->cdz = 0;
-    req[0] = cdzMax * 0x28;
-    req[1] = 0x10;
-    pdzg->adz = (DZ *)AllocateZeroedBackMemory_11A550(req);
-    memset(&pdzg->dlPos, 0, 0xC);
-    memset(&pdzg->dlZero, 0, 0xC);
-    memset(&pdzg->dlMax, 0, 0xC);
-    memset(&pdzg->dlUncat, 0, 0xC);
+    req.cb = cdzMax * sizeof(DZ);
+    req.cbAlign = 0x10;
+    pdzg->adz = (DZ *)AllocateZeroedBackMemory_11A550(&req);
+    memset(&pdzg->dlPos, 0, sizeof(DL));
+    memset(&pdzg->dlZero, 0, sizeof(DL));
+    memset(&pdzg->dlMax, 0, sizeof(DL));
+    memset(&pdzg->dlUncat, 0, sizeof(DL));
     InitDl__FP2DLi_11A550(&pdzg->dlPos, 0x20);
     InitDl__FP2DLi_11A550(&pdzg->dlZero, 0x20);
     InitDl__FP2DLi_11A550(&pdzg->dlMax, 0x20);
     InitDl__FP2DLi_11A550(&pdzg->dlUncat, 0x20);
-    int cbMatrix = cdzMax * cdzMax * 4;
-    req[0] = cbMatrix;
-    req[1] = 0x10;
-    pdzg->aagPos = (f32 *)AllocateBackMemory_11A550(req);
-    req[0] = cbMatrix;
-    req[1] = 0x10;
-    pdzg->aagPosCrout = (f32 *)AllocateBackMemory_11A550(req);
-    int cbVector = cdzMax << 2;
-    req[0] = cbVector;
-    req[1] = 0x10;
-    pdzg->asdv = (f32 *)AllocateBackMemory_11A550(req);
-    req[0] = cbVector;
-    req[1] = 0x10;
-    pdzg->adsfPos = (f32 *)AllocateBackMemory_11A550(req);
+    int cbMatrix = cdzMax * cdzMax * sizeof(f32);
+    req.cb = cbMatrix;
+    req.cbAlign = 0x10;
+    pdzg->aagPos = (f32 *)AllocateBackMemory_11A550(&req);
+    req.cb = cbMatrix;
+    req.cbAlign = 0x10;
+    pdzg->aagPosCrout = (f32 *)AllocateBackMemory_11A550(&req);
+    int cbVector = cdzMax * sizeof(f32);
+    req.cb = cbVector;
+    req.cbAlign = 0x10;
+    pdzg->asdv = (f32 *)AllocateBackMemory_11A550(&req);
+    req.cb = cbVector;
+    req.cbAlign = 0x10;
+    pdzg->adsfPos = (f32 *)AllocateBackMemory_11A550(&req);
     return pdzg;
 }
 
@@ -122,7 +134,7 @@ extern "C" void EnforceDzgDz__FP3DZGP2DZ(DZG *dzg, DZ *pdz) {
     int iterations;
     DZ *outer;
     DZ *inner;
-    float *cursor;
+    float *pdsf;
     int index;
     if (pdz != 0) {
         RemoveDlEntry(&dzg->dlUncat, pdz);
@@ -151,62 +163,62 @@ extern "C" void EnforceDzgDz__FP3DZGP2DZ(DZG *dzg, DZ *pdz) {
         CroutSolve__FiPfN21_11A770(dzg->cdzPos, dzg->aagPosCrout, dzg->asdv, dzg->adsfPos);
         for (index = 0; index < dzg->cdz; index++) {
             float sum = 0.0f;
-            float *w = dzg->adsfPos;
+            float *psf = dzg->adsfPos;
             for (outer = (DZ *)dzg->dlPos.head; outer; outer = outer->next) {
-                sum += *w * outer->row[index];
-                w++;
+                sum += *psf * outer->row[index];
+                psf++;
             }
             dzg->adz[index].db = sum;
         }
 
         DZ *hit = 0;
         float step = 1.0f;
-        int code = 0;
-        cursor = dzg->adsfPos;
+        DZCHANGE change = DZCHANGE_None;
+        pdsf = dzg->adsfPos;
         for (outer = (DZ *)dzg->dlPos.head; outer; outer = outer->next) {
-            float delta = *cursor;
-            cursor++;
-            if (0.0001f < delta) {
-                if (outer->hi != 3.4028235e38f) {
+            float delta = *pdsf;
+            pdsf++;
+            if (delta > DZ_EPSILON) {
+                if (outer->hi != FLT_MAX) {
                     float candidate = (outer->hi - outer->sdv) / delta;
                     if (candidate < step) {
                         step = candidate;
                         hit = outer;
-                        code = 4;
+                        change = DZCHANGE_PosToMax;
                     }
                 }
-            } else if (delta < -0.0001f) {
-                if (outer->lo != -3.4028235e38f) {
+            } else if (delta < -DZ_EPSILON) {
+                if (outer->lo != -FLT_MAX) {
                     float candidate = (outer->lo - outer->sdv) / delta;
                     if (candidate < step) {
                         step = candidate;
                         hit = outer;
-                        code = 2;
+                        change = DZCHANGE_PosToZero;
                     }
                 }
             }
         }
         for (DZ *dz = (DZ *)dzg->dlZero.head; dz; dz = dz->next) {
             float db = dz->db;
-            if (-0.0001f < db) {
+            if (db > -DZ_EPSILON) {
             } else {
                 float candidate = -dz->sf / db;
                 if (candidate < step) {
                     step = candidate;
                     hit = dz;
-                    code = 1;
+                    change = DZCHANGE_ZeroToPos;
                 }
             }
         }
         for (DZ *dz = (DZ *)dzg->dlMax.head; dz; dz = dz->next) {
             float db = dz->db;
-            if (db < 0.0001f) {
+            if (db < DZ_EPSILON) {
             } else {
                 float candidate = -dz->sf / db;
                 if (candidate < step) {
                     step = candidate;
                     hit = dz;
-                    code = 3;
+                    change = DZCHANGE_MaxToPos;
                 }
             }
         }
@@ -215,40 +227,40 @@ extern "C" void EnforceDzgDz__FP3DZGP2DZ(DZG *dzg, DZ *pdz) {
             dz->sf += step * dz->db;
         }
         {
-            cursor = dzg->adsfPos;
+            pdsf = dzg->adsfPos;
             for (outer = (DZ *)dzg->dlPos.head; outer; outer = outer->next) {
-                outer->sdv += step * *cursor;
-                cursor++;
+                outer->sdv += step * *pdsf;
+                pdsf++;
             }
         }
-        switch (code) {
-        case 0:
+        switch (change) {
+        case DZCHANGE_None:
             return;
-        case 2:
+        case DZCHANGE_PosToZero:
             dzg->cdzPos--;
             RemoveDlEntry(&dzg->dlPos, hit);
             AppendDlEntry_11A770(&dzg->dlZero, hit);
             if (hit == pdz) return;
             break;
-        case 1:
+        case DZCHANGE_ZeroToPos:
             dzg->cdzPos++;
             RemoveDlEntry(&dzg->dlZero, hit);
             AppendDlEntry_11A770(&dzg->dlPos, hit);
             break;
-        case 4:
+        case DZCHANGE_PosToMax:
             dzg->cdzPos--;
             RemoveDlEntry(&dzg->dlPos, hit);
             AppendDlEntry_11A770(&dzg->dlMax, hit);
             if (hit == pdz) return;
             break;
-        case 3:
+        case DZCHANGE_MaxToPos:
             dzg->cdzPos++;
             RemoveDlEntry(&dzg->dlMax, hit);
             AppendDlEntry_11A770(&dzg->dlPos, hit);
             break;
         }
         iterations++;
-    } while (iterations < 10);
+    } while (iterations < DZ_ITERATIONS_MAX);
 }
 
 void RemoveDlEntry(DL *, void *);
@@ -260,12 +272,12 @@ extern "C" void EnforceDzgDz__FP3DZGP2DZ(DZG *, DZ *);
 void SolveDzgPrefilled(DZG *dzg)
 {
     DLI iterator;
-    DLI dliUnused; // frame: retail has an untouched 16-byte slot at sp+0x10 (a second DLI nothing reads or writes)
+    DLI dliUnused; // a second iterator, which nothing uses
     PushDli(&iterator, &dzg->dlUncat);
-    for (DZ *row = (DZ *)PvStep(&iterator); row != 0; row = (DZ *)PvStep(&iterator)) {
-        if (row->dzk == 1) {
-            RemoveDlEntry(&dzg->dlUncat, row);
-            AppendDlEntry(&dzg->dlPos, row);
+    for (DZ *pdz = (DZ *)PvStep(&iterator); pdz != 0; pdz = (DZ *)PvStep(&iterator)) {
+        if (pdz->dzk == 1) {
+            RemoveDlEntry(&dzg->dlUncat, pdz);
+            AppendDlEntry(&dzg->dlPos, pdz);
             dzg->cdzPos += 1;
         }
     }
@@ -273,7 +285,7 @@ void SolveDzgPrefilled(DZG *dzg)
     PopDli(&iterator);
     while (true) {
         DZ *worst = 0;
-        float worstSf = -0.01f;
+        float worstSf = -DZ_SLACK_TOLERANCE;
         for (DZ *scan = (DZ *)dzg->dlUncat.head; scan != 0; scan = scan->next) {
             if (scan->sf < worstSf) {
                 worst = scan;
@@ -304,32 +316,33 @@ static inline void *PvAllocStack(int cb)
     return AllocateBackMemory_11AD30(&req);
 }
 
-void SolveInequalities(int c, const float *aag, const float *ag, float *agSoln, float sfMax)
+void SolveInequalities(int cdz, const float *aag, const float *ag, float *agSoln, float sfMax)
 {
-    char frame[0x10];
-    CStackFrame_Construct(frame);
+    CSTACKFRAME frame;
+    CStackFrame_Construct(&frame);
     DZG dzg;
-    func_0011A550_11AD30(&dzg, c);
+    func_0011A550_11AD30(&dzg, cdz);
     int idz;
-    for (idz = 0; idz < c; idz++) {
+    for (idz = 0; idz < cdz; idz++) {
         DZ *pdz = &dzg.adz[idz];
         pdz->hi = sfMax;
-        void *mpidzg = PvAllocStack(c * 4);
-        pdz->row = (f32 *)mpidzg;
-        CopyAb__FPvT0Ui_11AD30(mpidzg, aag + idz * c, (c * 4));
+        void *row = PvAllocStack(cdz * sizeof(f32));
+        pdz->row = (f32 *)row;
+        CopyAb__FPvT0Ui_11AD30(row, aag + idz * cdz, cdz * sizeof(f32));
         pdz->sf = ag[idz];
         AppendDlEntry_11AD30(&dzg.dlUncat, pdz);
     }
-    dzg.cdz = c;
+    dzg.cdz = cdz;
     SolveDzgPrefilled(&dzg);
-    for (idz = 0; idz < c; idz++)
+    for (idz = 0; idz < cdz; idz++)
         agSoln[idz] = dzg.adz[idz].sdv;
-    CStackFrame_Destructor(frame, 2);
+    CStackFrame_Destructor(&frame, 2);
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
+/* the reference counts of the slot heaps: the first user of each creates it */
 extern s32 B_002DD2E0;
 
 extern s32 B_002DD2E4;

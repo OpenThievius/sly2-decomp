@@ -13,7 +13,7 @@ PATHZONE *PpathzoneFindPos(QW pos, int flag);
 
 PATHZONE *GoalPartnerFollow_PpathzoneTarget(GOALPARTNERFOLLOW *pgoal)
 {
-    if (FIsBasicDerivedFrom(pgoal->ploLeader, 0x30) != 0) {
+    if (FIsBasicDerivedFrom(pgoal->ploLeader, CID_SO) != 0) {
         PHYS *pphys = ((SO *)pgoal->ploLeader)->pphys;
         LINK *plink = 0;
         if (pphys != 0) {

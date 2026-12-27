@@ -2,18 +2,19 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
+struct LO;
 struct BASIC;
 extern "C" const ARGTYPES<2> RO_002A3B78;
-extern "C" void SetGuardGotoTarget(BASIC *, int, QW);
+extern "C" void SetGuardGotoTarget(BASIC *, LO *ptarget, QW posTarget);
 
 CRef func_00103F40(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3B78;
-    int first;
-    VECTOR second;
-    RefSetArgsFromSplice(2, args, &aotyp, &first, &second);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
-    SetGuardGotoTarget(object, first, *(QW *)&second);
-    return refResult;
+    LO *ptarget;
+    VECTOR posTarget;
+    RefSetArgsFromSplice(2, args, &aotyp, &ptarget, &posTarget);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    SetGuardGotoTarget(object, ptarget, *(QW *)&posTarget);
+    return ref;
 }

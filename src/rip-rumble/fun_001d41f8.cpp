@@ -46,7 +46,7 @@ extern "C" void func_001D41F8(VEHICLE *vehicle)
     velocity.q = bevy_camera_follow_track_heading_weight(0, vehicle, vehicle->GetVelocityVec());
     for (int iwheel = 0; iwheel < vehicle->cwheel; iwheel++) {
         VECTORQUAD pos;
-        VEHICLEWHEEL *wheel = (VEHICLEWHEEL *)&vehicle->awheel[iwheel];
+        VEHICLEWHEEL *wheel = &vehicle->awheel[iwheel];
         pos.q = ConvertXfPos(0, vehicle->pxfRoot, wheel->pxf->matWorld.row[3]);
         pos.v.x = wheel->posRest.x;
         pos.v.y = wheel->posRest.y;
@@ -73,7 +73,7 @@ extern "C" void func_001D41F8(VEHICLE *vehicle)
             dradGoal = vehicle->speedGoal / wheel->radius;
         if (contact != 0) {
             float dradRoll = velocity.v.x / wheel->radius;
-            if ((0.0f < dradGoal && dradRoll < D_002C21CC * dradGoal) || (dradGoal < 0.0f && D_002C21CC * dradGoal < dradRoll))
+            if ((dradGoal > 0.0f && dradRoll < D_002C21CC * dradGoal) || (dradGoal < 0.0f && D_002C21CC * dradGoal < dradRoll))
                 wheel->dradSpin = GSmooth__FfffP3SMPPf(wheel->dradSpin, D_002C21CC * dradGoal, g_2dded0.dt, &D_002C21B0, 0);
             else
                 wheel->dradSpin = dradRoll;

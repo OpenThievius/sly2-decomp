@@ -17,7 +17,7 @@ struct Bis;
 #include "vu0inline.h"
 #include "ps2inline.h"
 
-extern char D_002C44F0;
+extern XF D_002C44F0; // the identity transform
 
 extern "C" int ReadBufferedS8(Bis *);
 
@@ -32,6 +32,7 @@ static inline XF *ReadXf(SO *palo, Bis *pbis)
     return (XF *)palo->PxfFromRef(ReadBufferedS16(pbis));
 }
 
+// Reads the mirrors of an object's transforms from the stream.
 extern "C" void LoadXfMirrors(SO *palo, Bis *pbis)
 {
     int count = ReadBufferedS8(pbis);
@@ -42,7 +43,7 @@ extern "C" void LoadXfMirrors(SO *palo, Bis *pbis)
         XFMIRROR *pmirror = (XFMIRROR *)AllocateZeroedFrontMemory(&req);
         pmirror->pxfSource = ReadXf(palo, pbis);
         if (pmirror->pxfSource == 0)
-            pmirror->pxfSource = (XF *)&D_002C44F0;
+            pmirror->pxfSource = &D_002C44F0;
         pmirror->pxfTarget = ReadXf(palo, pbis);
         pmirror->fPosition = ReadBufferedS8(pbis);
         pmirror->fRotation = ReadBufferedS8(pbis);
@@ -59,6 +60,7 @@ extern "C" void NormalizeRotateMatrix3__FP7MATRIX3(MATRIX3Q *);
 
 extern "C" SW B_003DD490;
 
+// Gives the target transform the source transform's world position and rotation, each when its flag is set.
 extern "C" void UpdateXfMirror(void *unused, XFMIRROR *pmirror)
 {
     MATRIX3Q rotation;
@@ -122,25 +124,29 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
+#define STATIC_INIT_PRIORITY 0xFFFF
+#define NODE_HEAP_ALIGNMENT 0x10
+
+// The static initializer: counts this file in as a user of each script node heap; the first user creates the heap.
 void InitStaticSlotheaps_frm2(s32 initialize, s32 priority) {
-    if ((priority == 0xFFFF) && (initialize != 0)) {
+    if ((priority == STATIC_INIT_PRIORITY) && (initialize != 0)) {
         if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, NODE_HEAP_ALIGNMENT);
         }
     }
 }
@@ -149,6 +155,6 @@ void InitStaticSlotheaps_frm2(s32 initialize, s32 priority) {
 extern "C" {
 
 void InitStaticSlotheaps_frm2_thunk(void) {
-    InitStaticSlotheaps_frm2(1, 0xFFFF);
+    InitStaticSlotheaps_frm2(1, STATIC_INIT_PRIORITY);
 }
 }

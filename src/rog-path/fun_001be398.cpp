@@ -4,6 +4,11 @@
 #include "zpr.h"
 #include "rogwindow.h"
 #include "gstex0.h"
+#include "gsreg.h"
+
+/* the middle of the GS's primitive coordinates, in pixels */
+#define GS_CENTRE 0x800
+#define CQW_PACKET 0x40
 extern "C" {
 void AllocStatic__4DMASiP2QW(DMAS *, s32, QW *);
 void AddPrimPack__4GIFSiiUl(GIFS *, int, int, u64);
@@ -47,17 +52,17 @@ extern "C" void func_001BE398(ROGWINDOW *window, ZPR *zpr)
     int framePage = block >> 5;
     int depthPage = ((s32)(sptr)zpr->field_0x8 - 0x100) >> 5;
     GIFS gifs;
-    QW packet[0x40];
-    int left = 0x800 - window->width / 2;
-    int top = 0x800 - window->height / 2;
-    AllocStatic__4DMASiP2QW(&gifs, 0x40, packet);
-    AddPrimPack__4GIFSiiUl(&gifs, 0, 1, 0xE);
-    PackAD__4GIFSll(&gifs, 0x4C, framePage | ((s64)BufferWidthFromPixels(window->width) << 16));
-    PackAD__4GIFSll(&gifs, 0x4E, depthPage | 0x30000000);
-    PackAD__4GIFSll(&gifs, 0x18, (left << 4) | ((s64)(top << 4) << 32));
-    PackAD__4GIFSll(&gifs, 0x40, ((s64)(window->width - 1) << 16) | ((s64)(window->height - 1) << 48));
-    PackAD__4GIFSll(&gifs, 0x47, 0x30000);
-    PackAD__4GIFSll(&gifs, 1, 0);
+    QW packet[CQW_PACKET];
+    int left = GS_CENTRE - window->width / 2;
+    int top = GS_CENTRE - window->height / 2;
+    AllocStatic__4DMASiP2QW(&gifs, CQW_PACKET, packet);
+    AddPrimPack__4GIFSiiUl(&gifs, 0, 1, GIF_REG_AD);
+    PackAD__4GIFSll(&gifs, GSREG_FRAME_1, framePage | ((s64)BufferWidthFromPixels(window->width) << 16));
+    PackAD__4GIFSll(&gifs, GSREG_ZBUF_1, depthPage | 0x30000000);
+    PackAD__4GIFSll(&gifs, GSREG_XYOFFSET_1, (left << 4) | ((s64)(top << 4) << 32));
+    PackAD__4GIFSll(&gifs, GSREG_SCISSOR_1, ((s64)(window->width - 1) << 16) | ((s64)(window->height - 1) << 48));
+    PackAD__4GIFSll(&gifs, GSREG_TEST_1, GS_TEST(0, 0, 0, 0, 0, 0, 1, 1));
+    PackAD__4GIFSll(&gifs, GSREG_RGBAQ, 0);
     AddPrimPack__4GIFSiiUl(&gifs, 6, 1, 5);
     for (int x = left; x < left + window->width; x += 0x20) {
         AddGifXyzEntry(&gifs, x << 4, top << 4, 0);
@@ -65,11 +70,11 @@ extern "C" void func_001BE398(ROGWINDOW *window, ZPR *zpr)
     }
     EndGifPacket(&gifs);
     DMAS_DetachCopyPermanent(&gifs, &window->cqwTarget, 0, (void **)&window->aqwTarget);
-    AllocStatic__4DMASiP2QW(&gifs, 0x40, packet);
-    AddPrimPack__4GIFSiiUl(&gifs, 0, 1, 0xE);
-    PackAD__4GIFSll(&gifs, 6, window->tex0);
-    PackAD__4GIFSll(&gifs, 0x14, 0x60);
-    PackAD__4GIFSll(&gifs, 8, 5);
+    AllocStatic__4DMASiP2QW(&gifs, CQW_PACKET, packet);
+    AddPrimPack__4GIFSiiUl(&gifs, 0, 1, GIF_REG_AD);
+    PackAD__4GIFSll(&gifs, GSREG_TEX0_1, window->tex0);
+    PackAD__4GIFSll(&gifs, GSREG_TEX1_1, 0x60);
+    PackAD__4GIFSll(&gifs, GSREG_CLAMP_1, 5);
     EndGifPacket(&gifs);
     DMAS_DetachCopyPermanent(&gifs, &window->cqwTexture, 0, (void **)&window->aqwTexture);
 }

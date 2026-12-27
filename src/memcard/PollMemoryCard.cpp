@@ -32,16 +32,8 @@ enum {
 #define CARD_TYPE_PS2 2
 #define CARD_POLL_INTERVAL 0.3f
 
-// The card's poll job: asks for the card's type, free blocks and format, sets cardState from the answer and the time of the
-// next poll.
-// Retail lays out one block per case (0xB, 9, 10/12, 0) and every case ends in
-// one shared `sw v0, 0xC(s1)`. Case 9's `li v0, 3; b` stays its own block: with
-// the stores written per case, the jump pass merges only the stores, not the
-// constant 3 of case 9 with the one at the end of case 0 (a shared local for the
-// new state merged them, score 9). Case 0 leaves the state alone when the card is
-// formatted and the state is already past 2 (the branch over the store).
-// Retail computes the memcard address (s0 = save + 0xFD5C) before the
-// sceMcGetInfo call: the source takes it into card first, as the original did.
+/* The card's poll job: asks for the card's type, free blocks and format, sets cardState from the answer and the time of the next poll.
+   A formatted card whose state is already past unformatted keeps that state. */
 int PollMemoryCard(SAVE *save)
 {
     MEMCARD *card = &save->mc;

@@ -10,5 +10,4 @@ void NotifyVehicleXpEnded(VEHICLE *vehicle, SO *pso) {
         func_001F4DA8(vehicle, pso, &vehicle->awheel[index].pxps);
     }
 }
-
 }

@@ -10,12 +10,14 @@
 #include "vu0inline.h"
 #include "vectorops.h"
 #include "smp.h"
+#include "attachpole.h"
+#include "hbsk.h"
+#include "xmg.h"
 
 /* fields of the attachment and of the player that the shared headers do not name yet */
 #define FIELD(type, object, offset) (*(type *)((char *)(object) + (offset)))
 
 struct ACTADJ;
-struct XMG;
 
 extern "C" {
 QW PosLoWorld(LO *plo);
@@ -105,7 +107,7 @@ extern "C" void UpdateAttachMotion(ATTACH *pattach)
     VECTORMEM velWorld;
     posWorld = PosLoWorld(pattach->pjt);
     velWorld = pattach->pjt->GetVelocityVec();
-    JOY *pjoy = FIELD(JOY *, pattach->pjt, 0x150);
+    JOY *pjoy = pattach->pjt->pjoy;
 
     switch (pattach->kind) {
     case 0:
@@ -115,9 +117,9 @@ extern "C" void UpdateAttachMotion(ATTACH *pattach)
         Member_GetPosNearJt(pattach->imember, pattach->pjt, &pattach->value, &posGoal, &radGoal);
         float svMax;
         if (pattach->pjt->field_0x1040 == 1)
-            svMax = FIELD(float, pattach->pjt->field_0x1030, 0x40) * Length(FIELD(VECTORMEM, pattach, 0xC0));
+            svMax = ((ASEGA *)pattach->pjt->field_0x1030)->svtLocal * Length(FIELD(VECTORMEM, pattach, 0xC0));
         else
-            svMax = Length(FIELD(VECTORMEM, pattach, 0x100)) * FIELD(float, pattach->pjt->field_0x1030, 0x40);
+            svMax = Length(FIELD(VECTORMEM, pattach, 0x100)) * ((ASEGA *)pattach->pjt->field_0x1030)->svtLocal;
         posGoal.ag[2] = posWorld.ag[2];
         SMP smp;
         smp.dtFast = 0.3f;
@@ -163,12 +165,12 @@ extern "C" void UpdateAttachMotion(ATTACH *pattach)
                     SetJtHfdk__FP2JT4HFDK(pattach, 0);
                 else {
                     JT *pjt = pattach->pjt;
-                    if (FIELD(float, pjt, 0x194) > 20.0f) {
+                    if (((VECTOR *)&pjt->velGoal)->y > 20.0f) {
                         if (pjt->field_0x1040 == 1)
                             SetJtHfdk__FP2JT4HFDK(pattach, 1);
                         else
                             SetJtHfdk__FP2JT4HFDK(pattach, 2);
-                    } else if (FIELD(float, pjt, 0x194) < -20.0f) {
+                    } else if (((VECTOR *)&pjt->velGoal)->y < -20.0f) {
                         if (pjt->field_0x1040 == 1)
                             SetJtHfdk__FP2JT4HFDK(pattach, 2);
                         else
@@ -198,11 +200,11 @@ extern "C" void UpdateAttachMotion(ATTACH *pattach)
         break;
     }
     case 1:
-        if (FIELD(int, pattach->ptarget, 0x18C) && pjoy->uStick > 0.0f && FIELD(int, pattach, 0x184)) {
+        if (((HBSK *)pattach->ptarget)->fLocked && pjoy->uStick > 0.0f && pattach->pasegRunA) {
             SetAttachSubstate(pattach, 4);
             void *prunbl = pattach->runA;
             SetRunBlendU(prunbl, pjoy->uStick);
-            SetStepRadTarget(pattach->pjt, FIELD(JOY *, pattach->pjt, 0x150)->radStick);
+            SetStepRadTarget(pattach->pjt, pattach->pjt->pjoy->radStick);
             UpdateRunBlendFootsteps(prunbl);
         } else {
             SetAttachSubstate(pattach, 0);
@@ -212,7 +214,7 @@ extern "C" void UpdateAttachMotion(ATTACH *pattach)
         DrainJtPower(pattach->pjt, D_002BF5C0);
         if (pattach->field_0x0C == 0 ? pjoy->uStick > 0.1f : pjoy->uStick > 0.0f) {
             SetAttachSubstate(pattach, 4);
-            SetRunBlendU((char *)pattach->pjt + 0x1C30, pjoy->uStick * D_002BF5C4);
+            SetRunBlendU(pattach->pjt->runC, pjoy->uStick * D_002BF5C4);
             SetStepRadTarget(pattach->pjt, pjoy->radStick);
         } else {
             SetAttachSubstate(pattach, 0);
@@ -222,13 +224,12 @@ extern "C" void UpdateAttachMotion(ATTACH *pattach)
         SetStepRadTarget(pattach->pjt, pjoy->radStick);
         break;
     case 3: {
-        CRV *pcrv = (CRV *)pattach->ptarget;
+        ATTACHPOLE *pcrv = (ATTACHPOLE *)pattach->ptarget;
         VECTORMEM posCrv;
         VECTORMEM dirCrv;
-        FindCrvClosestPointFromU(pcrv, *pattach->pjt->ppos, FIELD(float, pattach, 0x1C), 0, &posCrv, &dirCrv, &FIELD(float, pattach, 0x1C),
-                                 &pattach->value);
-        if (FIELD(int, pcrv, 0x1BC) && !pcrv->closed) {
-            if (FIELD(float, pattach, 0x1C) < UMinCrv(pcrv) + 0.01f || FIELD(float, pattach, 0x1C) > UMaxCrv(pcrv) - 0.01f) {
+        FindCrvClosestPointFromU(pcrv, *pattach->pjt->ppos, pattach->u, 0, &posCrv, &dirCrv, &pattach->u, &pattach->value);
+        if (pcrv->fSwing && !pcrv->closed) {
+            if (pattach->u < UMinCrv(pcrv) + 0.01f || pattach->u > UMaxCrv(pcrv) - 0.01f) {
                 SetJmpState(pattach->pjt->PvJmp(), 0, 0, 0);
                 break;
             }
@@ -239,45 +240,46 @@ extern "C" void UpdateAttachMotion(ATTACH *pattach)
         VECTORMEM dirSide;
         VECTORMEM dirStick;
         dirStick = ComputePolarOffset(pjoy->radStick, 1.0f, 0.0f);
-        CRV *pcrvSide = FIELD(CRV *, pcrv, 0x1C8);
+        CRV *pcrvSide = pcrv->pcrvSide;
         if (pcrvSide == 0)
             dirSide = dirCrv;
         else
             FindCrvClosestPointAll(pcrvSide, *pattach->pjt->ppos, 0, 0, &dirSide, 0, 0);
         dirSide.ag[2] = 0.0f;
         dirSide = UnitHolderOr(dirSide, g_2a2da0).m_q;
+        // u is how the stick lines up with the curve here, and the run's speed fraction further down
         float u = LaneXMoved(DotProduct(dirStick, dirSide));
-        switch (FIELD(int, pattach, 0x28)) {
+        switch (pattach->dirStick) {
         case 0:
             if (pjoy->uStick < 0.25f)
-                FIELD(int, pattach, 0x28) = -1;
+                pattach->dirStick = -1;
             else if (u < -0.7f)
-                FIELD(int, pattach, 0x28) = 1;
+                pattach->dirStick = 1;
             break;
         case 1:
             if (pjoy->uStick < 0.25f)
-                FIELD(int, pattach, 0x28) = -1;
+                pattach->dirStick = -1;
             else if (u > 0.7f)
-                FIELD(int, pattach, 0x28) = 0;
+                pattach->dirStick = 0;
             break;
         case -1:
             if (pjoy->uStick > 0.35f) {
                 if (u >= 0.0f)
-                    FIELD(int, pattach, 0x28) = 0;
+                    pattach->dirStick = 0;
                 else
-                    FIELD(int, pattach, 0x28) = 1;
+                    pattach->dirStick = 1;
             }
             break;
         }
-        switch (FIELD(int, pattach, 0x28)) {
+        switch (pattach->dirStick) {
         case 0:
-            FIELD(int, pattach, 0x24) = 0;
+            pattach->fReverse = 0;
             break;
         case 1:
-            FIELD(int, pattach, 0x24) = 1;
+            pattach->fReverse = 1;
             break;
         }
-        if (FIELD(int, pcrv, 0x1BC)) {
+        if (pcrv->fSwing) {
             u = 0.0f;
         } else {
             SMP smp;
@@ -287,7 +289,7 @@ extern "C" void UpdateAttachMotion(ATTACH *pattach)
             float sv;
             if (pcrv->closed) {
                 sv = smp.svFast;
-            } else if (FIELD(int, pattach, 0x24)) {
+            } else if (pattach->fReverse) {
                 GSmooth__FfffP3SMPPf(pattach->value, 50.0f, g_2dded0.dt, &smp, &sv);
                 sv = -sv;
             } else {
@@ -295,7 +297,7 @@ extern "C" void UpdateAttachMotion(ATTACH *pattach)
             }
             u = GLimit(pjoy->uStick, 0.0f, (sv - smp.svSlow) / (smp.svFast - smp.svSlow));
         }
-        if (FIELD(int, pattach, 0x24))
+        if (pattach->fReverse)
             radCrv = RadNormalize__Ff(radCrv + 3.1415927f);
         if (u > 0.0f) {
             SetAttachSubstate(pattach, 4);
@@ -328,13 +330,13 @@ extern "C" void UpdateAttachMotion(ATTACH *pattach)
                 float svX = LengthXy(FIELD(VECTORMEM, pattach, 0x360));
                 float x = -pjoy->yLeft * svY;
                 float y = pjoy->xLeft * svX;
-                float *pvelGoal = (float *)&pattach->pjt->velGoal;
-                pvelGoal[0] = x;
-                pvelGoal[1] = y;
-                pvelGoal[2] = 0.0f;
-                SolvePlainBlendWeights(pattach->pjt, pattach->blendB, FIELD(void *, pattach, 0x430));
-                float dradHeading = -FIELD(float, pattach->pjt, 0x194) / D_002BF5CC;
-                FIELD(VECTORMEM, pattach->pjt, 0x190) = VectorScaleX(g_2a2da0, DotProduct(FIELD(VECTORMEM, pattach->pjt, 0x190), g_2a2da0));
+                VECTOR *pvelGoal = (VECTOR *)&pattach->pjt->velGoal;
+                pvelGoal->x = x;
+                pvelGoal->y = y;
+                pvelGoal->z = 0.0f;
+                SolvePlainBlendWeights(pattach->pjt, pattach->blendB, pattach->apasegBlendB[0]);
+                float dradHeading = -((VECTOR *)&pattach->pjt->velGoal)->y / D_002BF5CC;
+                pattach->pjt->velGoal = VectorScaleX(g_2a2da0, DotProduct(pattach->pjt->velGoal, g_2a2da0));
                 SetStepRadTarget(pattach->pjt, pattach->pjt->radHeading + dradHeading * g_2dded0.dt);
             } else {
                 SetAttachSubstate(pattach, 9);
@@ -359,7 +361,7 @@ extern "C" void UpdateAttachMotion(ATTACH *pattach)
                 velGoal = VectorScaleX(velGoal, ScaleFromFloat(-1.0f));
             }
         }
-        FIELD(VECTORMEM, pattach->pjt, 0x190) = velGoal;
+        pattach->pjt->velGoal = *(QW *)&velGoal;
         break;
     }
     case 11:
@@ -372,15 +374,15 @@ extern "C" void UpdateAttachMotion(ATTACH *pattach)
 
     switch (pattach->field_0x0C) {
     case 1:
-        SolvePlainBlendWeights(pattach->pjt, pattach->blendA, FIELD(void *, pattach, 0x170));
-        if (FIELD(void *, pattach->pjt, 0x1024) == FIELD(void *, pattach, 0x68)) {
-            switch (FIELD(int, pattach, 0x2C)) {
+        SolvePlainBlendWeights(pattach->pjt, pattach->blendA, pattach->apasegBlendA[0]);
+        if (pattach->pjt->ptn == pattach->ptn) {
+            switch (pattach->field_0x2C) {
             case 1:
             case 2:
-                if (FIELD(int, pattach, 0x2C) == 1)
-                    FIELD(float, pattach, 0x50) = GMax(FIELD(float, pattach, 0x50), FIELD(float, pattach, 0x90));
+                if (pattach->field_0x2C == 1)
+                    pattach->speed = GMax(pattach->speed, FIELD(float, pattach, 0x90));
                 else
-                    FIELD(float, pattach, 0x50) = GMax(FIELD(float, pattach, 0x50), FIELD(float, pattach, 0x70));
+                    pattach->speed = GMax(pattach->speed, FIELD(float, pattach, 0x70));
                 break;
             }
         }
@@ -389,11 +391,11 @@ extern "C" void UpdateAttachMotion(ATTACH *pattach)
         if (pattach->kind != 3)
             break;
         SLY *psly = pattach->pjt;
-        XMG *pxmgA = (XMG *)((char *)psly + 0x1520);
-        XMG *pxmgB = (XMG *)((char *)psly + 0x1620);
-        RebuildJtXmg__FP2JTP3ALOfT1P6ACTADJP3XMG(psly, FIELD(LO *, psly, 0x19D8), 5.0f, FIELD(LO *, psly, 0x19E0), FIELD(ACTADJ *, psly, 0x19F0), pxmgA);
-        RebuildJtXmg__FP2JTP3ALOfT1P6ACTADJP3XMG(psly, FIELD(LO *, psly, 0x19D4), 5.0f, FIELD(LO *, psly, 0x19DC), FIELD(ACTADJ *, psly, 0x19F4), pxmgB);
-        MatchJtXmgRail__FP2JTP3XMGP6ACTADJ(psly, pxmgA, FIELD(ACTADJ *, psly, 0x19F0));
-        MatchJtXmgRail__FP2JTP3XMGP6ACTADJ(psly, pxmgB, FIELD(ACTADJ *, psly, 0x19F4));
+        XMG *pxmgLeft = (XMG *)psly->xmgLeft;
+        XMG *pxmgRight = (XMG *)psly->xmgRight;
+        RebuildJtXmg__FP2JTP3ALOfT1P6ACTADJP3XMG(psly, (LO *)psly->field_0x19D8, 5.0f, (LO *)psly->field_0x19E0, psly->alookat[3], pxmgLeft);
+        RebuildJtXmg__FP2JTP3ALOfT1P6ACTADJP3XMG(psly, (LO *)psly->field_0x19D4, 5.0f, (LO *)psly->field_0x19DC, psly->alookat[4], pxmgRight);
+        MatchJtXmgRail__FP2JTP3XMGP6ACTADJ(psly, pxmgLeft, psly->alookat[3]);
+        MatchJtXmgRail__FP2JTP3XMGP6ACTADJ(psly, pxmgRight, psly->alookat[4]);
     }
 }

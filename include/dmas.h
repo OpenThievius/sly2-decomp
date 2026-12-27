@@ -25,6 +25,8 @@ struct DMAS {
     /* 0x14 */ s32 fEndPrim;    /* EndDmaCnt: call the virtual instead */
     /* 0x18 vptr */
     DMAS();
+    void AddDmaCnt();
+    void EndDmaCnt();
     virtual void EndPrim(int eop);
 };
 

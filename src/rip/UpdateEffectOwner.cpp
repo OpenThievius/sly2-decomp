@@ -23,7 +23,7 @@ extern "C" void UpdateRipg__FP4RIPG(RIPG *owner)
             ReleaseEffect(effect);
         }
     }
-    if (FIsLoInWorld(owner) == 0 || FIsDlEmpty__FP2DL(&owner->rips) != 0)
+    if (!FIsLoInWorld(owner) || FIsDlEmpty__FP2DL(&owner->rips))
         owner->Remove();
     else
         CollideEffects(owner);

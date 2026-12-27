@@ -8,13 +8,14 @@
 #include "sw.h"
 #include "matrix3q.h"
 #include "tn.h"
+#include "clock.h"
+#include "vectorquad.h"
 
 #define PAD_SELECT_SCENE 2        // a bit of B_002DFBC4: a scene has the controller
 #define SIGHT_POINTS 5
 #define SHORTEST_LENGTH 0.0001f
 #define DESTROY_STACK_FRAME 2     // CStackFrame_Destructor's flag for an object on the stack
 
-union QUADVECTOR { QW q; float f[4]; };
 struct CSTACKFRAME { int unknown_0x0; };
 
 extern "C" {
@@ -22,13 +23,11 @@ QW PosLoWorld(SO *);
 void *CStackFrame_Construct(CSTACKFRAME *);
 void CStackFrame_Destructor(CSTACKFRAME *, int);
 void bevy_camera_follow_push_out(SW *, QW, QW, void *, void *, int *, SO ***);
-QW ConvertCmWorldToScreen(CM *, QW);
 QW ConvertCmScreenToWorld(CM *, QW);
 int FFindCmClearInterval(int, SO **, QW, QW, float *, float *, float);
 void SetResetFlag__FP2CM(CM *);
 int func_0014F030(void);
 extern int B_002DFBC4;     // the pad select flags
-extern float g_2dded0;
 extern int D_002C4118;     // set: no cuts at all
 extern float D_FLT_002C4110; // how long after the last clear sight the next look is taken
 extern float D_FLT_002C4114; // how long without sight before the camera cuts
@@ -52,16 +51,16 @@ extern "C" void CheckFollowCameraTargetInSight(CPTN *pcptn)
 {
     SO *pso = (SO *)pcptn->active;
     if (B_002DFBC4 & PAD_SELECT_SCENE) {
-        pcptn->tClear = g_2dded0;
+        pcptn->tClear = g_2dded0.t;
     } else if ((pcptn->ptn == 0 || pcptn->ptn->fNoSightCut == 0) && D_002C4118 == 0) {
-        if (g_2dded0 - pcptn->tClear < D_FLT_002C4110)
+        if (g_2dded0.t - pcptn->tClear < D_FLT_002C4110)
             return;
         QW *ppos = (QW *)&B_002DDF40; // steered: one pointer local holds the camera address, later the points; keeps both in $s0; honest best 3
         if (((CM *)ppos)->fCut)
             return;
-        QUADVECTOR boxMin;
-        QUADVECTOR boxMax;
-        QUADVECTOR screen;
+        VECTORQUAD boxMin;
+        VECTORQUAD boxMax;
+        VECTORQUAD screen;
         VECTOR apos[SIGHT_POINTS];
         MATRIX3Q basis;
         CSTACKFRAME frame;
@@ -93,14 +92,14 @@ extern "C" void CheckFollowCameraTargetInSight(CPTN *pcptn)
         for (i = 0, pposCur = ppos; i < SIGHT_POINTS; i++, pposCur++) {
             QW pos = *pposCur;
             screen.q = ConvertCmWorldToScreen(&B_002DDF40, pos);
-            screen.f[2] = B_002DDF40.sNearClip;
+            screen.v.z = B_002DDF40.sNearClip;
             screen.q = ConvertCmScreenToWorld(&B_002DDF40, screen.q);
-            if (FFindCmClearInterval(cpso, apso, *pposCur, screen.q, 0, &uTo, 0.0f) && 1.0f <= uTo) {
-                pcptn->tClear = g_2dded0;
+            if (FFindCmClearInterval(cpso, apso, *pposCur, screen.q, 0, &uTo, 0.0f) && uTo >= 1.0f) {
+                pcptn->tClear = g_2dded0.t;
                 break;
             }
         }
-        if (D_FLT_002C4114 < g_2dded0 - pcptn->tClear)
+        if (D_FLT_002C4114 < g_2dded0.t - pcptn->tClear)
             SetResetFlag__FP2CM(&B_002DDF40);
         CStackFrame_Destructor(&frame, DESTROY_STACK_FRAME);
     }

@@ -32,10 +32,10 @@ static inline float NormalizeOrFallback(QW *presult, const QW *pvector, const QW
 extern "C" void func_00145DB0(GOALPARTNERATTACK *pgoal)
 {
     func_001EEF98(pgoal);
-    if (pgoal->state == -1)
+    if (pgoal->state == GOALPARTNERATTACKSTATE_Nil)
         return;
     if (((JT *)pgoal->pstep)->zapState != -1 || !FIsLoInWorld(pgoal->ploTarget) || ((JT *)pgoal->ploTarget)->field_0x330 != 0) {
-        func_00146158(pgoal, -1);
+        func_00146158(pgoal, GOALPARTNERATTACKSTATE_Nil);
         return;
     }
     QW target = PosLoWorld(pgoal->ploTarget);
@@ -48,21 +48,21 @@ extern "C" void func_00145DB0(GOALPARTNERATTACK *pgoal)
     do {
         state = pgoal->state;
         switch (state) {
-        case 0:
+        case GOALPARTNERATTACKSTATE_Face:
             if (distance < D_002BD344) {
                 if (0.8f < LaneX(DotProduct(*PmatLoWorld((LO *)pgoal->pstep), dir.q)))
-                    func_00146158(pgoal, 2);
+                    func_00146158(pgoal, GOALPARTNERATTACKSTATE_Attack);
             } else if (D_002BD348.gMax < distance) {
-                func_00146158(pgoal, 1);
+                func_00146158(pgoal, GOALPARTNERATTACKSTATE_Approach);
             }
             break;
-        case 1:
+        case GOALPARTNERATTACKSTATE_Approach:
             if (distance < D_002BD348.gMin)
-                func_00146158(pgoal, 0);
+                func_00146158(pgoal, GOALPARTNERATTACKSTATE_Face);
             break;
-        case 2:
+        case GOALPARTNERATTACKSTATE_Attack:
             if (((MURRAY *)pgoal->pstep)->field_0x1810 == -1 && g_2dded0.t - pgoal->tState > 0.1f)
-                func_00146158(pgoal, -1);
+                func_00146158(pgoal, GOALPARTNERATTACKSTATE_Nil);
             break;
         }
     } while (pgoal->state != state);

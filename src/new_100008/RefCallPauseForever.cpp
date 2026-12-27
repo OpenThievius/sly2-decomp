@@ -8,8 +8,8 @@ void PauseEmitterIndefinite(EMITTER *);
 extern "C" CRef RefCallPauseForever(EMITTER *object, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     PauseEmitterIndefinite(object);
-    return refResult;
+    return ref;
 }

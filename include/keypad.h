@@ -9,22 +9,41 @@
 
 #ifdef __cplusplus
 #include "po.h"
+
+/* KEYPAD::state */
+enum {
+    KEYPAD_Nil = -1,
+    KEYPAD_Idle = 0,
+    KEYPAD_Approach = 1,
+    KEYPAD_Entry = 2,
+    KEYPAD_Correct = 3,
+    KEYPAD_Wrong = 4,
+    KEYPAD_Open = 5
+};
+
+/* KEYPAD::stateCell */
+enum {
+    KEYCELL_Nil = -1,
+    KEYCELL_Select = 0,
+    KEYCELL_Move = 1,
+    KEYCELL_Press = 2,
+    KEYCELL_Done = 3
+};
+
 struct KEYPAD : PO {
-    /* 0x180 */ s32 state;        /* func_001C8730 (-1 to 5); func_001C8350 */
+    /* 0x180 */ s32 state;        /* KEYPAD_* */
     /* 0x184 */ f32 tState;       /* func_001C8730: the clock when the state last changed */
-    /* 0x188 */ s32 stateCell;   /* func_001C8918 (the cell/camera state setter func_001C8730 calls): -1 to 2; one reader */
+    /* 0x188 */ s32 stateCell;   /* KEYCELL_*, set by func_001C8918 */
     /* 0x18C */ f32 tStateCell;  /* func_001C8918: the clock when stateCell last changed */
     /* 0x190 */ PO *ppoUser;      /* func_001C8730: the object using it (a PO); func_001C8730 calls its SetPlayable(1) and clears it in states 0 and 5 */
-    /* 0x194 */ s32 cnt;          /* func_001C8730 sets 5 in state 2 */
-    /* 0x198 */ s32 target;      /* func_001C8350 (the keypad's update) compares it with field_0x1F0 (the code) in state 2 */
+    /* 0x194 */ s32 icell;        /* the cell pointed at; KEYPAD_Entry starts on 5 */
+    /* 0x198 */ s32 codeEntered;  /* the last three digits pressed, as one decimal number: cell n is the digit n + 1 */
     /* 0x19C */ s32 jsg;          /* func_001C8730 starts and stops it; func_001C8350 */
     /* 0x1A0 */ void *hAsega;    /* func_001C8918: the asega handle it releases and ApplyAsegToHandle fills (one reader) */
     /* 0x1A4 */ s32 stream;       /* func_001C8730: the playing stream, stopped on every state change */
-    /* 0x1A8 */ void *acell[8];  /* func_001C8918: the objects the player is attached to, indexed by cnt (one reader) */
-    u8 unknown_0x1C8[0x4];
-    /* 0x1CC */ void *aaseg[8];  /* func_001C8918: the animation played for the cell cnt (one reader) */
-    u8 unknown_0x1EC[0x4];
-    /* 0x1F0 */ s32 field_0x1F0;  /* func_001C8280 sets 0x7B; func_001C8350 */
+    /* 0x1A8 */ void *acell[9];  /* func_001C8918: the objects the player is attached to, indexed by icell (one reader) */
+    /* 0x1CC */ void *aaseg[9];  /* func_001C8918: the animation played for the cell icell (one reader) */
+    /* 0x1F0 */ s32 code;         /* what codeEntered must equal to open: func_001C8280 sets 123 */
     /* 0x1F4 */ s32 streamB;      /* func_001C8730 starts it in state 2 */
     /* 0x1F8 */ s32 streamClue;  /* func_001C8280 sets -1 like streamA and B; func_001C8AF0 starts it when set */
     /* 0x1FC */ s32 streamA;      /* func_001C8730 starts it when leaving state 3 */

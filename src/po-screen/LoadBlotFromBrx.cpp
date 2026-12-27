@@ -19,15 +19,15 @@ void LoadBlotFromBrx(BLOT *blot, BIS *stream) {
     blot->labelAppear = 0x30F;
     blot->labelDisappear = 0x311;
     LoadLoFromBrx(blot, stream);
-    int streamed = ReadBufferedS8(stream);
+    int fStreamed = ReadBufferedS8(stream);
     blot->dwell = ReadBufferedFloat(stream);
     blot->height = ReadBufferedU32(stream);
     blot->width = ReadBufferedU32(stream);
     blot->field_0xBC = ReadBufferedU32(stream);
-    if (streamed) {
-        blot->blots = 0;
+    if (fStreamed) {
+        blot->blots = BLOT_STATE_RELEASED;
         ALLOCREQ request;
-        request.cb = 0x50;
+        request.cb = sizeof(BLOTSTREAM);
         request.cbAlign = 0x10;
         blot->palloc = B_003E1C70;
         BLOTSTREAM *pstream = (BLOTSTREAM *)AllocateZeroedFrontMemory(&request);
@@ -36,7 +36,7 @@ void LoadBlotFromBrx(BLOT *blot, BIS *stream) {
         ReadBufferedBlock64(stream, blot->pstream);
         AppendSlEntry(B_003E106C, blot->pstream);
     } else {
-        blot->blots = 1;
+        blot->blots = BLOT_STATE_HIDDEN;
         blot->palloc = B_003E1C80;
         LoadMovieDictionary(blot, stream, blot, &blot->field_0x50, &blot->achar);
         LoadMovieSprites(blot, stream, blot);

@@ -11,14 +11,14 @@ extern "C" int GoalGoto_FArrived(GOAL *goal);
 
 extern "C" int func_0017EEB8_17EE78(void *self);
 
-extern "C" int func_0017EE78(GOAL *self) {
-    if (!func_0017EEB8_17EE78(self)) {
+extern "C" int func_0017EE78(GOAL *pgoal) {
+    if (!func_0017EEB8_17EE78(pgoal)) {
         return 0;
     }
-    return GoalGoto_FArrived(self->pgoalChild);
+    return GoalGoto_FArrived(pgoal->pgoalChild);
 }
 
-struct GOALCRVEND : GOAL { CRV *crv; int useMax; float target; };
+struct GOALCRVEND : GOAL { CRV *pcrv; int useMax; float sTarget; };
 
 extern "C" float SMaxCrv(CRV *);
 
@@ -26,16 +26,16 @@ extern "C" float SMinCrv(CRV *);
 
 extern "C" const float RO_002BE7B8;
 
-extern "C" int func_0017EEB8(GOALCRVEND *self) {
-    CRV *crv = self->crv;
-    if (crv->closed == 0) {
-        float value;
-        if (self->useMax != 0) {
-            value = SMaxCrv(crv);
+extern "C" int func_0017EEB8(GOALCRVEND *pgoal) {
+    CRV *pcrv = pgoal->pcrv;
+    if (pcrv->closed == 0) {
+        float sEnd;
+        if (pgoal->useMax != 0) {
+            sEnd = SMaxCrv(pcrv);
         } else {
-            value = SMinCrv(crv);
+            sEnd = SMinCrv(pcrv);
         }
-        if (RO_002BE7B8 < __builtin_fabsf(self->target - value)) {
+        if (__builtin_fabsf(pgoal->sTarget - sEnd) > RO_002BE7B8) {
             return 0;
         }
         return 1;
@@ -44,7 +44,7 @@ extern "C" int func_0017EEB8(GOALCRVEND *self) {
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 
@@ -95,7 +95,7 @@ void func_0017EF38(s32 initialize, s32 priority) {
 }
 
 extern "C" {
-s32 func_0017EF38_17F070(s32, s32);            /* extern */
+s32 func_0017EF38_17F070(s32, s32);
 
 void StaticInitSlotheapsAlo_thunk(void) {
     func_0017EF38_17F070(1, 0xFFFF);

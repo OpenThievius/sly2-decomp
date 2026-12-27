@@ -4,14 +4,14 @@
 #include "step.h"
 extern "C" {
 void SetXfKind(SO *pso, XF *pxf, s32 kind);
-void func_00174B28(GOALANIM *goal);
+void func_00174B28(GOALANIM *pgoal);
 
-void func_00175090(GOALANIM *goal) {
-    func_00174B28(goal);
-    STEP *pstep = goal->pstep;
+void func_00175090(GOALANIM *pgoal) {
+    func_00174B28(pgoal);
+    STEP *pstep = pgoal->pstep;
     SetXfKind(pstep, pstep->pxfLinear, 2);
-    if (goal->ptarget == 0) {
-        pstep = goal->pstep;
+    if (pgoal->ptarget == 0) {
+        pstep = pgoal->pstep;
         SetXfKind(pstep, pstep->pxfAngular, 2);
     }
 }

@@ -11,28 +11,27 @@ extern "C" int FFindPathzoneCrv(void *, QW, QW, CRV *);
 extern "C" void MeasureCrv(CRV *);
 extern "C" void GoalFollowCrv_SetCrv(GOALFOLLOWCRV *, CRV *, int);
 
-void GoalGotoPos_SetPos(GOALGOTOPOS *goal, QW posGoal)
+void GoalGotoPos_SetPos(GOALGOTOPOS *pgoal, QW posGoal)
 {
-    goal->posGoal = posGoal;
-    if (goal->pgoalChild == 0)
+    pgoal->posGoal = posGoal;
+    if (pgoal->pgoalChild == 0)
         return;
-    STEP *step = goal->pstep;
-    CRV *crv = (CRV *)step->pcrv;
-    LINK *pz = 0;
-    if (step->pphys)
-        pz = step->pphys->plink;
+    STEP *pstep = pgoal->pstep;
+    CRV *pcrv = (CRV *)pstep->pcrv;
+    LINK *plink = 0;
+    if (pstep->pphys)
+        plink = pstep->pphys->plink;
     void *zone = 0;
-    if (pz)
-        zone = pz->zone;
-    QW posOwner = PosLoWorld(step);
-    if (zone == 0 || goal->fSimple != 0) {
-        crv->ccv = 2;
-        QW *nodes = crv->apos;
-        nodes[0] = posOwner;
-        crv->apos[1] = goal->posGoal;
-        MeasureCrv(crv);
+    if (plink)
+        zone = plink->zone;
+    QW posSelf = PosLoWorld(pstep);
+    if (zone == 0 || pgoal->fSimple != 0) {
+        pcrv->ccv = 2;
+        pcrv->apos[0] = posSelf;
+        pcrv->apos[1] = pgoal->posGoal;
+        MeasureCrv(pcrv);
     } else {
-        FFindPathzoneCrv(zone, posOwner, goal->posGoal, crv);
+        FFindPathzoneCrv(zone, posSelf, pgoal->posGoal, pcrv);
     }
-    GoalFollowCrv_SetCrv((GOALFOLLOWCRV *)goal->pgoalChild, crv, 0);
+    GoalFollowCrv_SetCrv((GOALFOLLOWCRV *)pgoal->pgoalChild, pcrv, 0);
 }

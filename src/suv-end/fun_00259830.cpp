@@ -7,14 +7,14 @@ extern float g_2bde00;
 extern B16 D_002BDDF0;
 extern "C" void func_00259830(EMITTER *emitter, int blipmk)
 {
-    EMITPARAMS *blk = func_00259330(emitter, 1);
-    if (blk->kind == blipmk || emitter->pemitb->params.kind != 0)
+    EMITPARAMS *pparams = func_00259330(emitter, 1);
+    if (pparams->kind == blipmk || emitter->pemitb->params.kind != 0)
         return;
-    blk->kind = blipmk;
+    pparams->kind = blipmk;
     if (blipmk != 1) {
         if (blipmk == 2)
-            *(B16 *)&blk->payload = D_002BDDF0;
+            *(B16 *)&pparams->payload = D_002BDDF0;
     } else {
-        *(float *)&blk->payload = g_2bde00;
+        pparams->payloadFloat = g_2bde00;
     }
 }

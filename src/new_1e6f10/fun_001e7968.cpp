@@ -1,6 +1,8 @@
-extern "C" void *PattachCrv(void *, int);
-extern "C" void SetRopeSimEnd(void *, int, void *);
-extern "C" void func_001E7968(void *curve, void *value)
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "ropesim.h"
+extern "C" ROPESIM *PattachCrv(CRV *, int);
+extern "C" void SetRopeSimEnd(ROPESIM *, int, LO *);
+extern "C" void func_001E7968(CRV *pcrv, LO *plo)
 {
-    SetRopeSimEnd(PattachCrv(curve, 1), 1, value);
+    SetRopeSimEnd(PattachCrv(pcrv, 1), 1, plo);
 }

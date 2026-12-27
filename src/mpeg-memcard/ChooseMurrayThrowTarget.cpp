@@ -7,7 +7,7 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 
-/* the Target class of break-text/InitTarget_file.cpp: an XFM whose own fields start at 0xE0 (BuildJtTargetList's TGTLOBASE) */
+/* a target: it is in the world's target list (SW::dlTarget) */
 struct TGTLOBASE : XFM {
     /* 0xE0 */ DLE dleList;
     /* 0xE8 */ u32 grf;
@@ -21,6 +21,9 @@ extern SW B_003DD490;
 #endif
 extern float D_002C0984;
 extern float D_002C0988;
+
+static const float THROW_DISTANCE_MIN = 150.0f;
+static const float THROW_HEIGHT_MAX = 500.0f;
 
 extern "C" {
 s32 func_00184380(LO *, LO *);
@@ -46,9 +49,9 @@ extern "C" void ChooseMurrayThrowTarget(MURRAY *pmurray)
         float distance = LaneX(SqrtX(SquaredLengthXy(offset)));
         if (distanceBest < distance)
             continue;
-        if (distance < 150.0f)
+        if (distance < THROW_DISTANCE_MIN)
             continue;
-        if (500.0f < LaneZInGeneralRegister(offset))
+        if (THROW_HEIGHT_MAX < LaneZInGeneralRegister(offset))
             continue;
         float radTarget = atan2f(LaneYInGeneralRegister(offset), LaneXMoved(offset));
         float radOff = RadNormalize(radTarget - RadYawSo(pmurray));

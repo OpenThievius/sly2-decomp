@@ -5,9 +5,22 @@
 #ifndef SLY2_HUDLABEL_H
 #define SLY2_HUDLABEL_H
 #include "blot.h"
+
+/* HUDLABEL::state */
+enum HUDLABELSTATE {
+    HUDLABEL_STATE_Idle = 0,
+    HUDLABEL_STATE_Appearing = 1,
+    HUDLABEL_STATE_Shown = 2,
+    HUDLABEL_STATE_Leaving = 3,
+    HUDLABEL_STATE_Switching = 4
+};
+
+#define HUDLABEL_BLOT_LABEL_SHOWN 0x310  /* the blot label played when the next label replaces the shown one */
+#define HUDLABEL_BLOT_LABEL_SWITCH 0x312 /* the blot label played while switching */
+
 struct HUDLABEL {
     u8 unknown_0x0[0x10];
-    /* 0x10 */ s32 state;        /* 0 idle, 1 appearing, 2 shown, 3 leaving, 4 switching: ShowHudLabel, UpdateHudLabel, SetHudLabelState */
+    /* 0x10 */ s32 state;        /* HUDLABELSTATE: ShowHudLabel, UpdateHudLabel, SetHudLabelState */
     /* 0x14 */ f32 tState;       /* UpdateHudLabel advances it while shown */
     /* 0x18 */ s32 label;        /* ShowHudLabel sets the label id shown; SetHudLabelState */
     /* 0x1C */ f32 tHold;        /* ShowHudLabel: the value (how long it is held); UpdateHudLabel */

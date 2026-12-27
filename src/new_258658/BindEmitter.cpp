@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 int memcmp(const void *, const void *, unsigned int);
 #include "alloc.h"
@@ -12,46 +13,46 @@ extern EMITBINFO D_002CE4A0;
 }
 void BindEmitter(EMITTER *emitter)
 {
-    void *apv[5];
+    void *apobj[5]; /* the objects an EMITBINFO holds */
     PostLoLoad(emitter);
     int oidReference = emitter->pemitb->oidReference;
     int oidCurve = -1;
-    if (emitter->pemitb->emitok == 2)
+    if (emitter->pemitb->emitok == EMITOK_CURVE)
         oidCurve = emitter->pemitb->oidCurve;
-    memset(apv, 0, 0x14);
+    memset(apobj, 0, sizeof(apobj));
     if (oidReference != -1)
-        apv[0] = PloFindSwObject_thunk(B_003DD490, 4, oidReference, emitter);
+        apobj[0] = PloFindSwObject_thunk(B_003DD490, 4, oidReference, emitter);
     if (oidCurve != -1) {
-        apv[1] = PloFindSwObject_thunk(B_003DD490, 4, oidCurve, emitter);
-        apv[0] = 0;
+        apobj[1] = PloFindSwObject_thunk(B_003DD490, 4, oidCurve, emitter);
+        apobj[0] = 0;
     }
     EMITB *emitb = emitter->pemitb;
     int emitpk = emitb->emitpk;
-    if (emitpk != 0) {
-        if (emitpk == 1) {
+    if (emitpk != EMITPK_BLIP) {
+        if (emitpk == EMITPK_RIP) {
             int oidA = emitb->params.oidA;
             int oidB = emitb->params.oidB;
             int oidC = emitb->params.oidC;
             if (oidA != -1)
-                apv[2] = PloFindSwObject_thunk(B_003DD490, 4, oidA, emitter);
+                apobj[2] = PloFindSwObject_thunk(B_003DD490, 4, oidA, emitter);
             if (oidB != -1)
-                apv[3] = PloFindSwObject_thunk(B_003DD490, 4, oidB, emitter);
+                apobj[3] = PloFindSwObject_thunk(B_003DD490, 4, oidB, emitter);
             if (oidC != -1)
-                apv[4] = PloFindSwObject_thunk(B_003DD490, 4, oidC, emitter);
+                apobj[4] = PloFindSwObject_thunk(B_003DD490, 4, oidC, emitter);
         }
     } else {
         int oid = emitb->params.oidSpline;
         if (oid != -1)
-            apv[2] = PloFindSwObject_thunk(B_003DD490, 4, oid, emitter);
+            apobj[2] = PloFindSwObject_thunk(B_003DD490, 4, oid, emitter);
     }
     if (emitter->pemitb->pinfo == 0)
         emitter->pemitb->pinfo = &D_002CE4A0;
-    if (memcmp(emitter->pemitb->pinfo, apv, 0x14) != 0) {
+    if (memcmp(emitter->pemitb->pinfo, apobj, sizeof(apobj)) != 0) {
         PemitbEnsureEmitter(emitter, 1);
         ALLOCREQ req;
         ALLOCREQ *preq = &req;
-        preq->cb = 0x14;
+        preq->cb = sizeof(apobj);
         preq->cbAlign = 0x10;
-        emitter->pemitb->pinfo = (EMITBINFO *)PvAllocSwCopyImpl__FiPv(preq, apv);
+        emitter->pemitb->pinfo = (EMITBINFO *)PvAllocSwCopyImpl__FiPv(preq, apobj);
     }
 }

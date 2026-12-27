@@ -3,15 +3,15 @@
 #include "sly2.h"
 #include "memcard.h"
 #include "memcardmenu.h"
+#include "sw.h"
 extern "C" {
 int FSwLoadBusy(void *);
-extern char B_003DD490[];
+extern SW B_003DD490;
 extern void *g_2deb4c;
 extern MEMCARDMENU B_002E6550;
 extern const MCPMFCONSTANT g_2a6ba0; /* PollMemoryCard */
 void StartBackgroundJob(MEMCARD *, MCPMFARG);
 void func_001AB630(SAVE *, int);
-void SetSaveState(SAVE *, int);
 int IsMoviePlaying(void *);
 int func_001B01E8(void *);
 void MemcardMenu_SetState(MEMCARDMENU *, int);
@@ -50,7 +50,7 @@ enum {
    card menu reports, shows the prompt of a state a moment after it was entered. */
 void UpdateSave(SAVE *save)
 {
-    if (FSwLoadBusy(B_003DD490) != 0) return;
+    if (FSwLoadBusy(&B_003DD490) != 0) return;
     if (g_2deb4c != 0) return;
     if (B_002E6550.phase == CARD_MENU_PHASE_FAILED) return;
     MEMCARD *card = &save->mc;
@@ -69,8 +69,7 @@ void UpdateSave(SAVE *save)
     }
     if (FMemcardThreadValid(&save->mc) != 0) return;
     if (IsMoviePlaying(B_002F66B0) != 0) return;
-    int phase = B_002E6550.phase;
-    if (phase != CARD_MENU_PHASE_REPORT) return;
+    if (B_002E6550.phase != CARD_MENU_PHASE_REPORT) return;
     if (CARD_PROMPT_DELAY <= g_2dded0.tReal - save->tStamp) {
         if (func_001B01E8(B_003D9ED0) != 0) {
             if (save->state != MEMORY_CARD_STATE_READY)

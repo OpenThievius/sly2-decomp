@@ -83,19 +83,14 @@ typedef struct {
 } MPWORK;
 
 s32 sceMpegCreate(MPEGHANDLE *mpeg, s8 *workArea, s32 workSize) {
-    s32 alignedSize;
-    s32 misalignment;
-    s32 areaAddress;
-    s32 workAddress;
-    s32 allocation;
     memset(workArea, 0, workSize);
-    workAddress = ((u32) ((sptr)workArea + 3) >> 2) * 4;
-    alignedSize = workSize - (workAddress - (sptr)workArea);
+    s32 workAddress = ((u32) ((sptr)workArea + 3) >> 2) * 4;
+    s32 alignedSize = workSize - (workAddress - (sptr)workArea);
     if (alignedSize < 0x19A0) {
         func_0024FA38(workAddress, (const char *)("The size of work area is too small"), alignedSize);
         return 0;
     }
-    areaAddress = workAddress + 0x118;
+    s32 areaAddress = workAddress + 0x118;
     MPWORK *work = (MPWORK *)workAddress;
     mpeg->state = (MPEGDEC *)workAddress;
     func_0024B8F8(areaAddress, workAddress + 0x19A0, alignedSize - 0x19A0);
@@ -131,7 +126,7 @@ s32 sceMpegCreate(MPEGHANDLE *mpeg, s8 *workArea, s32 workSize) {
     work->field100 = -1;
     work->field24 = &func_0024B9A0;
     work->field30 = &func_0024B9C8;
-    allocation = func_0024B930(workAddress, areaAddress, 0x800, 8);
+    s32 allocation = func_0024B930(workAddress, areaAddress, 0x800, 8);
     work->field64 = 0;
     work->field10C = 0;
     work->field110 = 0;
@@ -162,7 +157,7 @@ s32 sceMpegCreate(MPEGHANDLE *mpeg, s8 *workArea, s32 workSize) {
     work->field1F4 = (workAddress + 0x538);
     func_0024B910(areaAddress);
     work->field860 = -1;
-    misalignment = workAddress & 0x3C;
+    s32 misalignment = workAddress & 0x3C;
     work->field85C = 0;
     work->field864 = 0;
     if (misalignment != 0) {

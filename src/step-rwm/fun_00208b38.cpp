@@ -3,10 +3,9 @@
 #include "stepguard.h"
 extern "C" {
 int FIsBasicDerivedFrom(int, int);
-int func_00208B38(STEPGUARD *self, int cls) {
-    int index;
-    for (index = 0; index < self->cclassFilter; index++) {
-        if (FIsBasicDerivedFrom(cls, self->aclassFilter[index]) != 0) return 1;
+int func_00208B38(STEPGUARD *self, int pbasic) {
+    for (int index = 0; index < self->cclassFilter; index++) {
+        if (FIsBasicDerivedFrom(pbasic, self->aclassFilter[index]) != 0) return 1;
     }
     return 0;
 }

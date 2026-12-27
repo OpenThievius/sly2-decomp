@@ -1,22 +1,21 @@
+#include "bytes8.h"
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-struct BASIC;
 
-struct Raw12 { ARGTYPES<2> x; int z; };
-extern "C" void Chaser_SetStateDistanceRanges(BASIC *, int, void *, void *);
-extern "C" const Raw12 RO_002A4098;
+struct BASIC;
+extern "C" void Chaser_SetStateDistanceRanges(BASIC *, int state, BYTES8 *distanceMin, BYTES8 *distanceMax);
+extern "C" const ARGTYPES<3> RO_002A4098;
 
 CRef RefChaser_SetStateDistanceRanges(BASIC *object, int count, CRef *args)
 {
-    Raw12 types;
-    char v1[16];
-    char v2[16];
-    int a;
-    types = RO_002A4098;
-    RefSetArgsFromSplice(3, args, &types, &a, v1, v2);
+    ARGTYPES<3> aotyp = RO_002A4098;
+    BYTES8 distanceMin;
+    BYTES8 distanceMax;
+    int state;
+    RefSetArgsFromSplice(3, args, &aotyp, &state, &distanceMin, &distanceMax);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    Chaser_SetStateDistanceRanges(object, a, v1, v2);
+    Chaser_SetStateDistanceRanges(object, state, &distanceMin, &distanceMax);
     return ref;
 }

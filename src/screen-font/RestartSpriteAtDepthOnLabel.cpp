@@ -3,21 +3,10 @@
 #include "blot.h"
 #include "fbsprite.h"
 
-/* Retail loads slot->iinst (lw 0x58($s0)) in the delay slot of the spriteIndex test, before either branch,
- * so the source reads it into a local after the character checks; the else branch indexes the child sprite's
- * INST array with it and passes slotCount/slots straight from the instance. The add/mul colours are literal
- * stores that loop.c hoists and reload spills to 0x24/0x28, as in PlayRootSpriteLabelIndex.
- * StopSpriteInstance takes (SPRITE *, int instanceIndex) as its matched source does: retail passes instanceIndex in $a1. */
-
-#define NEUTRAL_ADD 0x7F7F7F7F // adds nothing: 0x7F is the zero of each byte
-#define NEUTRAL_MUL 0xFFFFFFFF // leaves the color as it is
-#define MOVIE_CHARACTER_SPRITE 4 // MOVIECHAR::type
-
 extern "C" {
-void StopSpriteInstance(SPRITE *, int);
 void ClearSle(void *);
 int IinstFindFreeSprite(SPRITE *);
-void StartSpriteInstance(float, SPRITE *, int, int, void *, unsigned *, unsigned *);
+void StartSpriteInstance(float, SPRITE *, int, int, AFFINE2D *, RGBA *, RGBA *);
 
 // Restarts the instance of a sprite placed at a depth id on a label, looking through the slots (the root sprite's when none
 // are given) and those of the sprites in them, and tells whether it found one.
@@ -39,10 +28,10 @@ int RestartSpriteAtDepthOnLabel(BLOT *blot, int spriteIndex, int labelIndex, int
                 StopSpriteInstance(&((SPRITE *)blot->asprite)[spriteIndex], instanceIndex);
                 ClearSle(&slot->pslNext);
                 slot->iinst = IinstFindFreeSprite(&((SPRITE *)blot->asprite)[spriteIndex]);
-                unsigned addColor[4];
-                unsigned mulColor[4];
-                addColor[0] = NEUTRAL_ADD;
-                mulColor[0] = NEUTRAL_MUL;
+                RGBA addColor[4];
+                RGBA mulColor[4];
+                *(u32 *)&addColor[0] = NEUTRAL_ADD;
+                *(u32 *)&mulColor[0] = NEUTRAL_MUL;
                 StartSpriteInstance(0.0f, &((SPRITE *)blot->asprite)[spriteIndex], labelIndex, slot->iinst, &slot->xf, addColor, mulColor);
                 return 1;
             }

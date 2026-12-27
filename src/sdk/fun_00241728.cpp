@@ -6,8 +6,7 @@ extern "C" {
 void func_00241368(DMACHANNEL *);
 u32 func_002413E0(uptr);
 void func_00241728(DMACHANNEL *channel, void *tagAddress) {
-    u32 translated;
-    translated = func_002413E0(DMA_ADDRESS(tagAddress));
+    u32 translated = func_002413E0(DMA_ADDRESS(tagAddress));
     func_00241368(channel);
     if (channel->tagAddress != 0xFFFFFFFF) {
         channel->tagAddress = translated;

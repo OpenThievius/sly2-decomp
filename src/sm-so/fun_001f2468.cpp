@@ -12,18 +12,17 @@ extern char B_003E12D4[];
 #endif
 extern "C" void FreeSlotheapPv(char *, RO *);
 extern "C" int FIsBasicDerivedFrom(LO *, int);
-extern "C" void func_001F2468(SO *);
 
 extern "C" void func_001F2468(SO *pso)
 {
-    RO *ref = pso->field_0x134;
-    if (ref) {
-        if (--ref->count == 0)
-            FreeSlotheapPv(B_003E12D4, ref);
+    RO *pro = pso->field_0x134;
+    if (pro) {
+        if (--pro->count == 0)
+            FreeSlotheapPv(B_003E12D4, pro);
         pso->field_0x134 = 0;
     }
     for (LO *plo = (LO *)pso->dlChild.head; plo != pso->ploChildEnd; plo = plo->ploNext) {
-        if (FIsBasicDerivedFrom(plo, 0x30))
+        if (FIsBasicDerivedFrom(plo, CID_SO))
             func_001F2468((SO *)plo);
     }
 }

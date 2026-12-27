@@ -7,6 +7,6 @@ AMB *PvAllocAmb(s32 cb);
 
 AMB *NewEmitter(s32 sfxid)
 {
-    return InitAmb(PvAllocAmb(0x70), sfxid);
+    return InitAmb(PvAllocAmb(sizeof(AMB)), sfxid);
 }
 }

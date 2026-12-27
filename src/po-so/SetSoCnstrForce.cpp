@@ -6,7 +6,6 @@
 extern "C" {
 void SetXfKind(SO *, XF *, int);
 void ConstrFromCnstr(SO *, XF *, int, void *);
-void RecalcSoLocked(SO *);
 void func_001F8668(SO *, int);
 
 void SetSoCnstrForce(SO *pso, int cnstr) {

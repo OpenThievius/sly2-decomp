@@ -2,7 +2,6 @@
 #include "dl.h"
 #include "so.h"
 #include "sly2.h"
-extern "C" void RemoveSoGeomsFromOxa(SO *);
 extern "C" void AddSoGeomsToOxa(SO *);
 extern "C" void func_001A5B80(SO *, SO *, SO *);
 #define FLAG (0x8000UL << 41)

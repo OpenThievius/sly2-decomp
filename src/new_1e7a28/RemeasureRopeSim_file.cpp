@@ -20,8 +20,9 @@
 #include "lm.h"
 #include "pathzone.h"
 #include "sw.h"
+#include "globset.h"
 
-/* the excluded ranges of a curve (0x9C bytes: EnsureCrvExcludedRanges allocates it): BuildCrvExcludedRanges finds the fixed ones and the
+/* the excluded ranges of a curve (EnsureCrvExcludedRanges allocates it): BuildCrvExcludedRanges finds the fixed ones and the
    pathzones the curve crosses, UpdateCrvExcludedRanges adds the ones the obstacles in those pathzones cover, PgFindCrvExcludedRange
    searches them */
 struct CRVEX {
@@ -53,11 +54,9 @@ extern "C" int ClsgMergeAlsg(int, LSG *, int, LSG *, int, LSG *, int);
 extern "C" {
 void CopyAb__FPvT0Ui(void *, void *, unsigned);
 
-void RemeasureRopeSim(struct ROPESIM *sim) {
-    struct CRV *pcrv;
-
-    pcrv = sim->pcrv;
-    CopyAb__FPvT0Ui(sim->as, pcrv->as, pcrv->ccv * 4);
+void RemeasureRopeSim(struct ROPESIM *prope) {
+    struct CRV *pcrv = prope->pcrv;
+    CopyAb__FPvT0Ui(prope->as, pcrv->as, pcrv->ccv * sizeof(f32));
 }
 }
 
@@ -74,7 +73,7 @@ struct FRAGMENTGEOM {
 struct FRAGMENTNODE { GLOBREC *pglob; int cgeom; FRAGMENTGEOM *ageom; FRAGMENTNODE *next; };
 
 /* an object drawn along a curve: only what this function reads */
-struct CRVSO_1E9AC0 : SO {
+struct CRVSO : SO {
     /* 0x150 */ CRV *pcrv;
 };
 
@@ -83,8 +82,6 @@ extern XF D_002C44F0; /* the identity transform */
 extern "C" void PostSoLoad(SO *);
 
 extern "C" MATRIX3Q *PmatLoWorld(LO *);
-
-extern "C" void func_0016EF00(GLOBSET *, int);
 
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 
@@ -111,7 +108,7 @@ static inline void TransposeMatrix3(MATRIX3Q *out, const MATRIX3Q &mat)
 
 /* takes every vertex out of its glob and hangs it on the curve: its offset from the closest point, in the frame whose y axis is the curve's
    tangent, and the curve parameter of that point */
-extern "C" void func_001E9858(CRVSO_1E9AC0 *pso)
+extern "C" void func_001E9858(CRVSO *pso)
 {
     PostSoLoad(pso);
     if (pso->pcrv == 0 || pso->pfragmentFirst == 0)
@@ -156,7 +153,7 @@ extern "C" float UMaxCrv(CRV *);
 extern "C" void EvaluateCrvFromU(CRV *, float, VECTOR *, VECTOR *);
 
 /* places every vertex at its offset from the curve, in the frame whose y axis is the curve's tangent */
-extern "C" void func_001E9AC0(CRVSO_1E9AC0 *pso)
+extern "C" void func_001E9AC0(CRVSO *pso)
 {
     func_001F3C70(pso);
     float uMax = UMaxCrv(pso->pcrv);
@@ -184,26 +181,20 @@ extern "C" void func_001E9AC0(CRVSO_1E9AC0 *pso)
     func_001F3C70(pso);
 }
 
-#define NULL 0
-
 extern "C" {
 
-void *AllocateZeroedFrontMemory(s32 *info);
-/* the curve as the excluded-ranges code reads it: the pointer at 0x180 (CRV's declared bytes end there; func_0017ECF0 reads it the same way,
-   but PIPE, CRV13 and the other subclasses start their own fields at 0x180, so it is not moved into crv.h) */
+void *AllocateZeroedFrontMemory(ALLOCREQ *);
 void BuildCrvExcludedRanges(CRVEX *pranges, CRV *pcrv);
 
-void EnsureCrvExcludedRanges(CRVRANGES *curve) {
-    /* Two-word argument block; the frame keeps the full 16 bytes. */
-    s32 info[4];
-    CRVEX *allocated;
+void EnsureCrvExcludedRanges(CRVRANGES *pcrv) {
+    ALLOCREQ request;
 
-    if (curve->ranges == 0) {
-        info[0] = 0x9C;
-        info[1] = 0x10;
-        allocated = (CRVEX *)AllocateZeroedFrontMemory(info);
-        curve->ranges = allocated;
-        BuildCrvExcludedRanges(allocated, curve);
+    if (pcrv->ranges == 0) {
+        request.cb = sizeof(CRVEX);
+        request.cbAlign = 0x10;
+        CRVEX *pranges = (CRVEX *)AllocateZeroedFrontMemory(&request);
+        pcrv->ranges = pranges;
+        BuildCrvExcludedRanges(pranges, pcrv);
     }
 }
 
@@ -285,17 +276,18 @@ extern "C" int FObstacleContainsPos(void *, QW);
 extern "C" void *PobstacleFindAtPos(QW pos)
 {
     void *apobstacle[0x40];
-    PATHZONE *zone = PpathzoneFindPos(pos, 0);
-    if (zone == 0) return 0;
-    int count = CobstacleFindPathzoneBox(zone, 0, pos, pos, 0x40, apobstacle);
-    for (int index = 0; index < count; index++) {
-        void *obstacle = apobstacle[index];
-        if (FObstacleContainsPos(obstacle, pos)) return obstacle;
+    PATHZONE *ppathzone = PpathzoneFindPos(pos, 0);
+    if (ppathzone == 0) return 0;
+    int cpobstacle = CobstacleFindPathzoneBox(ppathzone, 0, pos, pos, 0x40, apobstacle);
+    for (int ipobstacle = 0; ipobstacle < cpobstacle; ipobstacle++) {
+        void *pobstacle = apobstacle[ipobstacle];
+        if (FObstacleContainsPos(pobstacle, pos))
+            return pobstacle;
     }
     return 0;
 }
 
-extern "C" void UpdateCrvExcludedRanges(CRVEX *pex)
+extern "C" void UpdateCrvExcludedRanges(CRVEX *pranges)
 {
     VECTORQUAD pos;
     LSG alsgFixed[16];
@@ -304,31 +296,31 @@ extern "C" void UpdateCrvExcludedRanges(CRVEX *pex)
     float sHi;
     int ipathzone;
 
-    for (ipathzone = 0; ipathzone < pex->cpathzone; ipathzone++) {
-        if (pex->stamp < pex->appathzone[ipathzone]->stamp)
+    for (ipathzone = 0; ipathzone < pranges->cpathzone; ipathzone++) {
+        if (pranges->stamp < pranges->appathzone[ipathzone]->stamp)
             break;
     }
-    if (ipathzone >= pex->cpathzone)
+    if (ipathzone >= pranges->cpathzone)
         return;
 
-    LM *arange = pex->arange;
+    LM *arange = pranges->arange;
     int crange = 0;
-    float sMin = SMinCrv(pex->pcrv);
-    float sMax = SMaxCrv(pex->pcrv);
-    LM *arangeFixed = pex->arangeFixed;
-    int crangeFixed = pex->crangeFixed;
+    float sMin = SMinCrv(pranges->pcrv);
+    float sMax = SMaxCrv(pranges->pcrv);
+    LM *arangeFixed = pranges->arangeFixed;
+    int crangeFixed = pranges->crangeFixed;
 
     for (float s = sMin; s < sMax; s += g_2c367c) {
-        GetPathPosFromS(pex->pcrv, s, &pos.v, 0);
+        GetPathPosFromS(pranges->pcrv, s, &pos.v, 0);
         OBSTACLE *pobstacle = (OBSTACLE *)PobstacleFindAtPos(pos.q);
         if (pobstacle) {
-            int fClosed = pex->pcrv->closed;
-            pex->pcrv->closed = 0;
-            if (func_001BD560(pobstacle, pex->pcrv, s, 0, 0, &sLo) == 3)
+            int fClosed = pranges->pcrv->closed;
+            pranges->pcrv->closed = 0;
+            if (func_001BD560(pobstacle, pranges->pcrv, s, 0, 0, &sLo) == 3)
                 sLo = sMin;
-            if (func_001BD560(pobstacle, pex->pcrv, s, 1, 0, &sHi) == 3)
+            if (func_001BD560(pobstacle, pranges->pcrv, s, 1, 0, &sHi) == 3)
                 sHi = sMax;
-            pex->pcrv->closed = fClosed;
+            pranges->pcrv->closed = fClosed;
 
             LM *prange = arange + crange;
             int fNew = 1;
@@ -344,7 +336,6 @@ extern "C" void UpdateCrvExcludedRanges(CRVEX *pex)
             }
             int irange = prange - arange;
             crange = irange + 1;
-            // retail keeps arange and prangeFirst in separate slots (0xC20 and 0xC1C); the test written in the if swaps them (8 words)
             int fFull = (unsigned int)crange > 16;
             if (fFull)
                 crange = irange;
@@ -369,25 +360,25 @@ extern "C" void UpdateCrvExcludedRanges(CRVEX *pex)
     }
 
     int crangeMerged = ClsgMergeAlsg(crange, alsg, crangeFixed, alsgFixed, 16, alsg, 0);
-    LM *prangeFirst = pex->arange;
+    LM *prangeFirst = pranges->arange;
     for (int irange = 0; irange < crangeMerged; irange++) {
         LSG *plsg = &alsg[irange];
         arange[irange].gMin = plsg->as[0];
         arange[irange].gMax = plsg->as[1];
     }
 
-    if (crangeMerged >= 2 && pex->pcrv->closed && prangeFirst->gMin == sMin && prangeFirst[crangeMerged - 1].gMax == sMax) {
+    if (crangeMerged >= 2 && pranges->pcrv->closed && prangeFirst->gMin == sMin && prangeFirst[crangeMerged - 1].gMax == sMax) {
         prangeFirst->gMin = prangeFirst[crangeMerged - 1].gMin - sMax;
         prangeFirst[crangeMerged - 1].gMax = prangeFirst->gMax + sMax;
     }
-    pex->crange = crangeMerged;
-    pex->stamp = ++B_003DD490.stamp;
+    pranges->crange = crangeMerged;
+    pranges->stamp = ++B_003DD490.stamp;
 }
 
-extern "C" LM *PgFindCrvExcludedRange(CRVEX *crv, float s)
+extern "C" LM *PgFindCrvExcludedRange(CRVEX *pranges, float s)
 {
-    LM *arange = crv->arange;
-    for (int irange = 0; irange < crv->crange; irange++) {
+    LM *arange = pranges->arange;
+    for (int irange = 0; irange < pranges->crange; irange++) {
         LM *prange = &arange[irange];
         if (prange->gMin <= s) {
             if (s <= prange->gMax)
@@ -398,7 +389,7 @@ extern "C" LM *PgFindCrvExcludedRange(CRVEX *crv, float s)
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 

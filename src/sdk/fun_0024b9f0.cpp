@@ -6,9 +6,8 @@ extern "C" {
 
 void func_0024B9F0(MPEGDEC *decoder, MPEGPICTURE *picture) {
     int passCount;
-    unsigned int baseAddress;
     unsigned int sourceAddress = EE_PHYSICAL(picture->address);
-    baseAddress = EE_PHYSICAL(decoder->imageBuffer);
+    unsigned int baseAddress = EE_PHYSICAL(decoder->imageBuffer);
     int blockBytes;
     int quadwordCount;
     int destinationStep;
@@ -27,11 +26,9 @@ void func_0024B9F0(MPEGDEC *decoder, MPEGPICTURE *picture) {
         passCount = 2;
         quadwordCount = blockBytes >> 4;
     }
-    int pass;
-    for (pass = 0; pass < passCount; pass++) {
+    for (int pass = 0; pass < passCount; pass++) {
         unsigned int destination = baseAddress;
-        int index;
-        for (index = 0; index < picture->macroblockWidth; index++) {
+        for (int index = 0; index < picture->macroblockWidth; index++) {
             int busy = func_00239450();
             EE_REGISTER(volatile unsigned int, 0x1000D480) = 0;
             EE_REGISTER(volatile unsigned int, 0x1000D410) = sourceAddress;

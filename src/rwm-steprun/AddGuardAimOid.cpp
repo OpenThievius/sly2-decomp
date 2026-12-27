@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "stepguard.h"
-void AddGuardAimOid(STEPGUARD *owner, int oid)
+void AddGuardAimOid(STEPGUARD *pguard, int oid)
 {
     if (oid != -1) {
-        unsigned count = owner->caoid;
+        unsigned count = pguard->caoid;
         if (count < 8) {
-            owner->aoid[count] = oid;
-            owner->caoid = count + 1;
+            pguard->aoid[count] = oid;
+            pguard->caoid = count + 1;
         }
     }
 }

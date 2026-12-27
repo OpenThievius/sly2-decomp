@@ -8,21 +8,9 @@ extern "C" const AFFINE2D RO_002A3A10;
 extern CM B_002DDF40;
 extern "C" QW PosLoWorld(void *);
 extern "C" QW ConvertCmWorldToScreen(CM *, QW);
-extern "C" void UpdateSpriteInstance(SPRITE *, float, int, AFFINE2D *, unsigned *, unsigned *);
+extern "C" void UpdateSpriteInstance(SPRITE *, float, int, AFFINE2D *, RGBA *, RGBA *);
 #include "ps2inline.h"
 
-static inline AFFINE2D Mult(const AFFINE2D &child, const AFFINE2D &parent)
-{
-    AFFINE2D product;
-    float ca = child.a, cb = child.b, cc = child.c, cd = child.d, ce = child.e, cf = child.f;
-    product.a = ca * parent.a + cb * parent.c;
-    product.b = ca * parent.b + cb * parent.d;
-    product.c = cc * parent.a + cd * parent.c;
-    product.d = cc * parent.b + cd * parent.d;
-    product.e = ce * parent.a + cf * parent.c + parent.e;
-    product.f = ce * parent.b + cf * parent.d + parent.f;
-    return product;
-}
 extern "C" void UpdateRootSprite(float dt, SPRITE *sprite)
 {
     if (sprite->fRoot == 0) return;
@@ -38,9 +26,9 @@ extern "C" void UpdateRootSprite(float dt, SPRITE *sprite)
     if (sprite->pmovie->pxf != 0) {
         xf = Mult(xf, *sprite->pmovie->pxf);
     }
-    unsigned add[4];
-    unsigned mul[4];
-    add[0] = 0x7F7F7F7F;
-    mul[0] = 0xFFFFFFFF;
+    RGBA add[4];
+    RGBA mul[4];
+    *(u32 *)&add[0] = NEUTRAL_ADD;
+    *(u32 *)&mul[0] = NEUTRAL_MUL;
     UpdateSpriteInstance(sprite, dt, 0, &xf, add, mul);
 }

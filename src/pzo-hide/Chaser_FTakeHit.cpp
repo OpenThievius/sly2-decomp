@@ -1,17 +1,12 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
 #include "pzo_hide.h"
-// SPDX-License-Identifier: GPL-3.0-or-later
 extern "C" {
 void Chaser_SetState(CHASER *, int);
-extern "C" void bevy_camera_follow_activity(void *, int, CHASER *);
+void bevy_camera_follow_activity(void *, int, CHASER *);
 int func_0017F1D0(CHASER *, int *);
 extern char B_002DEB30;
 
-// Retail never touches $a1 before `jal func_0017F1D0`, and func_0017F1D0 reads
-// its second argument (`daddu $s1,$a1`, `lw 0x44($s1)`), as Mount_FTakeHit
-// passes its message through: this vtable slot takes (this, pmsg) and forwards
-// pmsg. With the one-argument form the extra live pseudo was missing and the
-// state load and the constant 4 swapped $v0/$v1.
 int Chaser_FTakeHit(CHASER *pchaser, int *pmsg) {
     if (pchaser->state == 4) {
         return 0;

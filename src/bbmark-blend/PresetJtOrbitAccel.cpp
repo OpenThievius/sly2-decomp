@@ -6,8 +6,9 @@
 #include "stepguard.h"
 #include "matrix3q.h"
 #include "clock.h"
+#include "util_splice_bif_api.h"
 
-/* the part at SLY + 0x1FF0 (PresetSlyAccel): the player it moves around the focused guard */
+/* Sly's orbit part: the player it moves around the focused guard */
 struct ORBIT { JT *pjt; };
 
 struct SMP;
@@ -15,7 +16,6 @@ struct SMP;
 extern "C" {
 QW PosLoWorld(LO *);
 MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
-QW ClampVectorLength(QW vector, float maximum);
 void AddSoAcceleration(SO *, QW);
 extern float D_FLT_002BC998;
 extern float D_FLT_002BC99C;
@@ -44,8 +44,8 @@ static inline QW NormalizeVectorOr(VECTOR *vector, const VECTOR &fallback)
     return length;
 }
 
-/* moves the player around the focused guard: the velocity relative to the guard gets the radial speed GSmooth gives for the distance
-   D_FLT_002BC998 and turns with the orbit; the acceleration that needs is limited to D_FLT_002BC99C squared over that distance plus
+/* moves the player around the focused guard: the velocity relative to the guard gets the radial speed GSmooth gives for the goal
+   distance and turns with the orbit; the acceleration that needs is limited to D_FLT_002BC99C squared over that distance plus
    D_FLT_002BC9A0 */
 extern "C" void PresetJtOrbitAccel(ORBIT *porbit)
 {
@@ -66,7 +66,7 @@ extern "C" void PresetJtOrbitAccel(ORBIT *porbit)
         MATRIX3Q turn;
         turn = LoadRotateMatrixRad(g_2a2dc0, angularRate * g_2dded0.dt);
         velocityGoal = TransformVector(velocityGoal, turn.row[0], turn.row[1], turn.row[2]);
-        QW accel = ScaleByReciprocalX(VectorSub(velocityGoal, velocity), VectorHolderFromMemory(g_2dded0.dt).m_q); // retail: lw rX,off(rY); qmtc2.ni rX
+        QW accel = ScaleByReciprocalX(VectorSub(velocityGoal, velocity), VectorHolderFromMemory(g_2dded0.dt).m_q);
         AddSoAcceleration(porbit->pjt, ClampVectorLength(accel, accelMax));
     }
 }

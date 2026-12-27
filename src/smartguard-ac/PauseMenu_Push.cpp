@@ -2,7 +2,7 @@
 #include "pausemenu.h"
 extern "C" void *memset(void *, int, unsigned int);
 extern "C" void PauseMenu_SetState(PAUSEMENU *, int);
-extern "C" int func_001B0108(PAUSEMENU *);
+/* Pushes a page; with no blot it shares the top page's. */
 extern "C" void PauseMenu_Push(PAUSEMENU *pmenu, int citem, PAUSEITEM *aitem, BLOT *pblot, PAUSELABELS *plabels)
 {
     if (pblot == 0 && pmenu->depth > 0)
@@ -14,7 +14,7 @@ extern "C" void PauseMenu_Push(PAUSEMENU *pmenu, int citem, PAUSEITEM *aitem, BL
     ppage->pblot = pblot;
     ppage->plabels = plabels;
     ppage->fSub = 0;
-    PauseMenu_SetState(pmenu, 1);
+    PauseMenu_SetState(pmenu, PAUSESTATE_Enter);
     for (int iitem = 0; iitem < ppage->citem; iitem++) {
         PAUSEITEM *pitem = &ppage->aitem[iitem];
         if (pitem->pfnEnter) pitem->pfnEnter(pitem);

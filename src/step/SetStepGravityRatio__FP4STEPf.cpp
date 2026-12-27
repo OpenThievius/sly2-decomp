@@ -11,12 +11,12 @@ static inline float GMax(float a, float b) { return a > b ? a : b; } /* host: GC
 extern "C" void SetSoMass__FP2SOf(SO *, float);
 extern "C" void SetStepGravityRatio__FP4STEPf(STEP *step, float ratio)
 {
-    float next = GMax(0.1f, ratio);
-    SetSoMass__FP2SOf(step, step->pphys->field_0xD0 * step->field_0x260 / next);
+    float ratioNew = GMax(0.1f, ratio);
+    SetSoMass__FP2SOf(step, step->pphys->field_0xD0 * step->field_0x260 / ratioNew);
     QW gravity = step->pphys->dvGravity;
-    VectorHolder scale = VectorHolderFromFloat(next);
+    VectorHolder scale = VectorHolderFromFloat(ratioNew);
     gravity = VectorScaleX(gravity, scale.m_q);
-    VectorHolder previous = VectorHolderFromMemory(step->field_0x260); // retail: lw $v1,0x260($s0); qmtc2.ni $v1,$vf3 ($s0 live)
-    step->pphys->dvGravity = ScaleByReciprocalX(gravity, previous.m_q);
-    step->field_0x260 = next;
+    VectorHolder ratioOld = VectorHolderFromMemory(step->field_0x260);
+    step->pphys->dvGravity = ScaleByReciprocalX(gravity, ratioOld.m_q);
+    step->field_0x260 = ratioNew;
 }

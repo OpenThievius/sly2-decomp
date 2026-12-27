@@ -1,6 +1,6 @@
 #include "types.h"
+#include "sdk_api.h"
 extern "C" {
-double __floatsidf(int);
 double __muldf3(double, double);
 double __adddf3(double, double);
 double __floatdidf(s64 value) {

@@ -11,6 +11,8 @@
 #include "matrix3q.h"
 #include "vu0inline.h"
 #include "vu0class.h"
+#include "sdk_api.h"
+#include "util_splice_bif_api.h"
 
 extern "C" {
 void ScheduleJtGlance(JT *);
@@ -21,7 +23,6 @@ void AddLookat(void *);
 void RemoveLookat(void *);
 QW PosLoWorld(void *);
 QW ConvertAloPos(void *, JT *, QW);
-void GetVectorAngles(QW, float *, float *);
 float ClampAngleToRange(LM *, float);
 MATRIX3Q LoadRotateMatrixPanTilt(float, float);
 MATRIX3Q LoadRotateMatrixRad(QW, float);
@@ -29,11 +30,10 @@ MATRIX3Q ConvertXfMat(XF *, XF *, const MATRIX3Q *);
 MATRIX3Q InverseOf(const MATRIX3Q &mat) asm("InvertMatrix3"); /* returned by value, as ConvertXfMat.cpp declares it */
 QW DecomposeRotateMatrixEuler(MATRIX3Q *);
 void func_0012D108(void *, QW);
-float fabsf(float);
 extern int g_2dd640;
 extern SW B_003DD490;
 #ifdef __mips__
-extern LOOKSPOT *B_003E1474; /* the head of SW::field_0x3FE4, which retail addresses on its own */
+extern LOOKSPOT *B_003E1474; /* the head of SW::field_0x3FE4 */
 #else
 #define B_003E1474 (*(LOOKSPOT **)&B_003DD490.field_0x3FE4.head)
 #endif
@@ -53,13 +53,13 @@ extern "C" void UpdateJtLookRig(JT *pjt)
     MATRIX3Q relative;
     if (pjt->plookat == 0)
         return;
-    int fLimits = 0;
+    int fHasRange = 0;
     if (pjt->lmPan.gMin < pjt->lmPan.gMax || pjt->lmTilt.gMin < pjt->lmTilt.gMax)
-        fLimits = 1;
+        fHasRange = 1;
     if (pjt->binocState != -1)
-        fLimits = 0;
+        fHasRange = 0;
     if (pjt->tGlance < g_2dded0.t) {
-        if (pjt->fGlance || fLimits) {
+        if (pjt->fGlance || fHasRange) {
             pjt->fGlance = !pjt->fGlance;
             ScheduleJtGlance(pjt);
         }
@@ -116,7 +116,7 @@ extern "C" void UpdateJtLookRig(JT *pjt)
         radTilt = pjt->radTiltFixed;
         radRoll = pjt->radRollFixed;
     } else {
-        if (!pjt->ploLook || !pjt->fGlance || !fLimits) {
+        if (!pjt->ploLook || !pjt->fGlance || !fHasRange) {
             RemoveLookat(pjt->plookat);
             return;
         }
@@ -127,13 +127,13 @@ extern "C" void UpdateJtLookRig(JT *pjt)
         radTilt = ClampAngleToRange(&pjt->lmTilt, radTilt);
         float panMax = pjt->lmPan.gMax;
         float panMin = pjt->lmPan.gMin;
-        float u;
+        float uPan;
         if (panMax == panMin)
-            u = 0.5f;
+            uPan = 0.5f;
         else
-            u = (radPan - panMin) / (panMax - panMin);
-        float w = u * fabsf(u);
-        radRoll = (1.0f - w) * pjt->lmRoll.gMin + w * pjt->lmRoll.gMax;
+            uPan = (radPan - panMin) / (panMax - panMin);
+        float uRoll = uPan * fabsf(uPan);
+        radRoll = (1.0f - uRoll) * pjt->lmRoll.gMin + uRoll * pjt->lmRoll.gMax;
     }
     look = RollFirst(LoadRotateMatrixPanTilt(radPan, radTilt), radRoll);
     relative = ConvertXfMat(0, pjt->pxfRoot, (const MATRIX3Q *)&pjt->plookat->pxf->matWorld);

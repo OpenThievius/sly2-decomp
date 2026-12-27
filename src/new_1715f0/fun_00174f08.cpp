@@ -6,7 +6,6 @@
 #include "goals.h"
 #include "goal.h"
 
-
 extern "C" {
 void func_001EEFB8(GOALANIM *pgoal);
 void func_00209618(ANIMREF *panimref, STEP *pstep);
@@ -15,7 +14,7 @@ QW PosLoWorld(LO *plo);
 float atan2f(float y, float x);
 extern QW g_2a2dd0;
 
-/* GoalAnim's slot 11: the guard moves with the animation while it plays, then stands still; it faces its target */
+/* In state 0 the guard moves with the animation, otherwise it stands still; it faces its target. */
 void func_00174F08(GOALANIM *pgoal)
 {
     func_001EEFB8(pgoal);

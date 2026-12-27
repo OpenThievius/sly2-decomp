@@ -17,7 +17,7 @@ struct VEHICLEGUN {
     /* 0x10 */ VEHICLE *pvehicle; /* readers: FVehicleGunHasAmmo, SpendVehicleGunAmmo (its ammunition slot) */
     union {
         /* 0x14 */ u8 field_0x14[0x4]; /* CopyVehicleGun copies from here on (0x9C bytes in all) */
-        /* 0x14 */ s32 word_0x14;      /* the same word: AddVehicleGun (the script's first argument) */
+        /* 0x14 */ s32 oid;            /* the same word: the id AddVehicleGun is given and func_001D3FA8 finds the gun by */
     };
     /* 0x18 */ s32 oidSm;         /* PostVehicleLoad */
     /* 0x1C */ struct SM *psm;    /* PostVehicleLoad: the object oidSm names */
@@ -46,7 +46,7 @@ struct VEHICLEGUN {
         /* 0x60 */ struct LM lmFlight;  /* and its limits */
         /* 0x60 */ struct BYTES8 field_0x60;
     };
-    /* 0x68 */ f32 field_0x68;    /* UpdateVehicle: the shot's gravity */
+    /* 0x68 */ f32 gravity;       /* UpdateVehicle: the shot's gravity */
     /* 0x6C */ s32 iammo;         /* the ammunition slot: FVehicleGunHasAmmo, SpendVehicleGunAmmo */
     /* 0x70 */ s32 cost;          /* what a shot takes: FVehicleGunHasAmmo (needs it), SpendVehicleGunAmmo (spends it) */
     /* 0x74 */ f32 rad;          /* UpdateVehicle: the elevation it aims at */
@@ -54,22 +54,21 @@ struct VEHICLEGUN {
     /* 0x7C */ f32 sStandoff;   /* UpdateVehicleAi: how far from its target it circles */
     /* 0x80 */ s32 mode;        /* func_001D2240 passes over a gun whose mode is 4; UpdateVehicleAi: how to approach the target with it */
     /* 0x84 */ struct LO *ploZone; /* UpdateVehicleAi: it fires only at a target in this volume, when set */
-    union {
-        struct {
-            /* 0x88 */ f32 field_0x88;
-            /* 0x8C */ f32 field_0x8C;
-            /* 0x90 */ s32 field_0x90;
-            /* 0x94 */ f32 field_0x94;
-            /* 0x98 */ f32 field_0x98;
-            /* 0x9C */ f32 field_0x9C;
-        };
-        struct {                   /* the same words as ranges: UpdateVehicleAi */
-            /* 0x88 */ struct LM lmEngage; /* the distances it starts to fight at */
-            /* 0x90 */ struct LM lmKeep;   /* and stays in the fight at */
-            /* 0x98 */ struct LM lmReload; /* seconds from one shot to the next */
-        };
-    };
+    /* 0x88 */ struct LM lmEngage; /* UpdateVehicleAi: the distances it starts to fight at */
+    /* 0x90 */ struct LM lmKeep;   /* and stays in the fight at */
+    /* 0x98 */ struct LM lmReload; /* seconds from one shot to the next */
     /* 0xA0 */ s32 fOnTarget;    /* UpdateVehicle: a shot within the limits reaches the target */
     u8 unknown_0xA4[0xC];
 };
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+struct VEHICLE;
+
+extern "C" {
+int FVehicleGunHasAmmo(VEHICLEGUN *gun);
+void InitVehicleGun(VEHICLEGUN *gun, VEHICLE *pvehicle);
+}
+#endif
+
 #endif

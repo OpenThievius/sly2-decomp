@@ -1,7 +1,6 @@
 #include "joy.h"
 #include "clock.h"
-extern "C" {
-}
+
 extern "C" void UpdateVjoyPressTimes(JOY *vjoy)
 {
     s32 buttonsOld = vjoy->field_0x78;
@@ -10,25 +9,14 @@ extern "C" void UpdateVjoyPressTimes(JOY *vjoy)
     s32 buttonsPressed = buttonsNew & ~buttonsOld;
     vjoy->field_0x78 = buttonsNew;
     if (buttonsPressed != 0) {
-        float *pressTime = vjoy->tButton;
+        float *ptButton = vjoy->tButton;
         do {
-            if (buttonsPressed & 1) {
-                *pressTime = timeNow;
-            }
+            if (buttonsPressed & 1)
+                *ptButton = timeNow;
             buttonsPressed >>= 1;
-            pressTime++;
+            ptButton++;
         } while (buttonsPressed != 0);
     }
-    s32 leftIndex = 0;
-    if (0.0f < vjoy->uStick) {
-        leftIndex = 4;
-    }
-    char *leftSlot = (char *)vjoy->tStickLeft;
-    *(float *)(leftSlot + leftIndex) = timeNow;
-    s32 rightIndex = 0;
-    if (0.0f < vjoy->field_0x2C) {
-        rightIndex = 4;
-    }
-    char *rightSlot = (char *)vjoy->tStickRight;
-    *(float *)(rightSlot + rightIndex) = timeNow;
+    vjoy->tStickLeft[vjoy->uStick > 0.0f] = timeNow;
+    vjoy->tStickRight[vjoy->field_0x2C > 0.0f] = timeNow;
 }

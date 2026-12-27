@@ -14,7 +14,7 @@ static inline QW TransformPosition(const MATRIX4 *pmat, QW pos)
 /* the centre of the camera's near clip plane, in world space */
 extern "C" CRef *RefOpNearClipCenter(CRef *prefReturn)
 {
-    VECTOR posLocal; /* retail stores the camera-space point and never reads it back */
+    VECTOR posLocal; /* in camera space */
     *(QW *)&posLocal = VectorFromFloats3(B_002DDF40.sNearClip, 0.0f, 0.0f);
     ConstructScriptValueVectorByValue(prefReturn, TransformPosition(&B_002DDF40.mat, *(QW *)&posLocal));
     return prefReturn;

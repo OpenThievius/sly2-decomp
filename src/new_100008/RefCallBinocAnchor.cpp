@@ -1,18 +1,16 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-struct BASIC;
 extern "C" const ARGTYPES<2> RO_002A3B18;
-extern "C" void AddSeqRecordBinocAnchor(BASIC *, int, int);
+extern "C" void AddSeqRecordBinocAnchor(BASIC *, int, int fAsync);
 CRef RefCallBinocAnchor(BASIC *object, int count, CRef *args)
 {
-    ARGTYPES<2> types;
-    int a;
-    int b;
-    types = RO_002A3B18;
-    RefSetArgsFromSplice(2, args, &types, &a, &b);
+    ARGTYPES<2> aotyp = RO_002A3B18;
+    int arg0;
+    int fAsync;
+    RefSetArgsFromSplice(2, args, &aotyp, &arg0, &fAsync);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddSeqRecordBinocAnchor(object, a, b);
+    AddSeqRecordBinocAnchor(object, arg0, fAsync);
     return ref;
 }

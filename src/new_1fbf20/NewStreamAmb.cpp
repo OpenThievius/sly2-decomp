@@ -5,13 +5,12 @@ STREAMAMB *InitStreamAmb(STREAMAMB *pamb, s32 record, s32 start);
 void *PvAllocStreamAmb(s32 cb);
 
 STREAMAMB *NewStreamAmb(s32 record, s32 start) {
-    STREAMAMB *result;
-    if (record != 0) {
-        { result = InitStreamAmb((STREAMAMB *)PvAllocStreamAmb(0x3C0), record, start); goto done; }
-    }
-    { result = 0; goto done; }
-done:
-    return result;
+    STREAMAMB *pamb;
+    if (record != 0)
+        pamb = InitStreamAmb((STREAMAMB *)PvAllocStreamAmb(sizeof(STREAMAMB)), record, start);
+    else
+        pamb = 0;
+    return pamb;
 }
 
 }

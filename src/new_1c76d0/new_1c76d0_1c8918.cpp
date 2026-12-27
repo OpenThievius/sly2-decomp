@@ -7,6 +7,7 @@
 
 #include "keypad.h"
 #include "xf.h"
+#include "clock.h"
 
 extern "C" {
 void ReleaseAsegaHandle(void *);
@@ -17,44 +18,40 @@ QW ConvertXfPos(void *, void *, QW);
 QW PosLoWorld(void *);
 void SetXfKind(KEYPAD *, XF *, int);
 void ApplyAsegToHandle(void *, void *, int, void *, float, float);
-extern float g_2dded0[];
 extern QW D_002C1080;
 extern QW D_002C1090;
 }
 
-// Retail reloads kp->pxf after every call (lw 0x204 once per convert) and keeps it in $s0 across the
-// convert, with that load scheduled after the cell-index load and in the jal delay slot. One local
-// reassigned three times is one pseudo whose reload sched1 hoists to the top of each block; a separate
-// XF* local per field write (three pseudos) gives retail's order.
-void func_001C8918(KEYPAD *kp, int state)
+/* Changes the keypad's cell state: attaches the player for it, and on a move sends the keypad's transform toward the cell. */
+void func_001C8918(KEYPAD *pkeypad, int state)
 {
-    if (state == kp->stateCell) return;
-    ReleaseAsegaHandle(&kp->hAsega);
-    kp->stateCell = state;
-    kp->tStateCell = g_2dded0[0];
+    if (state == pkeypad->stateCell) return;
+    ReleaseAsegaHandle(&pkeypad->hAsega);
+    pkeypad->stateCell = state;
+    pkeypad->tStateCell = g_2dded0.t;
     switch (state) {
-    case -1:
-        kp->cnt = state;
-        SetJtAttach5(kp->ppoUser, 0);
+    case KEYCELL_Nil:
+        pkeypad->icell = state;
+        SetJtAttach5(pkeypad->ppoUser, 0);
         break;
-    case 0:
-        SetJtAttach5(kp->ppoUser, kp->acell[kp->cnt]);
+    case KEYCELL_Select:
+        SetJtAttach5(pkeypad->ppoUser, pkeypad->acell[pkeypad->icell]);
         break;
-    case 1: {
-        SetJtAttach5(kp->ppoUser, kp->pcamera);
-        kp->pxf->tArrive = g_2dded0[0] + 0.25f;
-        XF *xfVel = kp->pxf;
-        xfVel->vel = ConvertXfVec(0, xfVel->pxfParent, bevy_camera_follow_track_heading_weight(kp->ppoUser, 0, D_002C1080));
-        XF *xfPos = kp->pxf;
-        xfPos->posGoal = ConvertXfPos(0, xfPos->pxfParent, PosLoWorld(kp->acell[kp->cnt]));
-        XF *xfTan = kp->pxf;
-        xfTan->velGoal = ConvertXfVec(0, xfTan->pxfParent, bevy_camera_follow_track_heading_weight(kp->ppoUser, 0, D_002C1090));
-        SetXfKind(kp, kp->pxf, 0x11);
+    case KEYCELL_Move: {
+        SetJtAttach5(pkeypad->ppoUser, pkeypad->pcamera);
+        pkeypad->pxf->tArrive = g_2dded0.t + 0.25f;
+        XF *xfVel = pkeypad->pxf;
+        xfVel->vel = ConvertXfVec(0, xfVel->pxfParent, bevy_camera_follow_track_heading_weight(pkeypad->ppoUser, 0, D_002C1080));
+        XF *xfPos = pkeypad->pxf;
+        xfPos->posGoal = ConvertXfPos(0, xfPos->pxfParent, PosLoWorld(pkeypad->acell[pkeypad->icell]));
+        XF *xfTan = pkeypad->pxf;
+        xfTan->velGoal = ConvertXfVec(0, xfTan->pxfParent, bevy_camera_follow_track_heading_weight(pkeypad->ppoUser, 0, D_002C1090));
+        SetXfKind(pkeypad, pkeypad->pxf, 0x11);
         break;
     }
-    case 2:
-        SetJtAttach5(kp->ppoUser, kp->acell[kp->cnt]);
-        ApplyAsegToHandle(kp->aaseg[kp->cnt], kp, 0, &kp->hAsega, 0.0f, 1.0f);
+    case KEYCELL_Press:
+        SetJtAttach5(pkeypad->ppoUser, pkeypad->acell[pkeypad->icell]);
+        ApplyAsegToHandle(pkeypad->aaseg[pkeypad->icell], pkeypad, 0, &pkeypad->hAsega, 0.0f, 1.0f);
         break;
     }
 }
@@ -71,20 +68,20 @@ extern "C" void *StartStream(int *, int, int);
 
 extern "C" void func_001C8730(KEYPAD *, int);
 
-extern "C" void func_001C8AF0(KEYPAD *pclue, PO *ppoThief)
+extern "C" void func_001C8AF0(KEYPAD *pkeypad, PO *ppoThief)
 {
     if (B_003DD490.cclueFound >= B_003DD490.cclueMax) {
-        pclue->ppoUser = ppoThief;
-        func_001C8730(pclue, 1);
+        pkeypad->ppoUser = ppoThief;
+        func_001C8730(pkeypad, KEYPAD_Approach);
         return;
     }
     ShowClueBlot(&B_003DD490);
-    if (pclue->streamClue != -1)
-        StartStream(&B_003DD040, pclue->streamClue, 1);
+    if (pkeypad->streamClue != -1)
+        StartStream(&B_003DD040, pkeypad->streamClue, 1);
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 

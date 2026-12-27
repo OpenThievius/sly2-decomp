@@ -15,15 +15,11 @@ extern MATRIX3Q g_2ddfa0;
 #else
 #define g_2ddfa0 (*(MATRIX3Q *)&B_002DDF40.mat)
 #endif
-void ResetVjoy(JOY *pvjoy);
 MATRIX3Q LoadRotateMatrixPanTilt(float pan, float tilt);
 void DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1(MATRIX3Q *pmat, float *ppan, float *ptilt);
-void UpdateVjoyStick(float pan, JOY *pvjoy, float *px, float *py, float *pdx, float *pdy, float *pout);
-void UpdateVjoyPressTimes(JOY *pvjoy);
+void UpdateVjoyStick(float radPan, JOY *pvjoy, float *px, float *py, float *prad, float *ps, float *psHold);
 }
 
-// Choices: LoadRotateMatrixPanTilt returns the matrix by value (retail copies into the hidden pointer in $a0 and returns it), as MATRIX3Q,
-// whose copy is lq/sq where MATRIX3's is a memcpy; `pan = tilt = 0.0f` gives retail's store order.
 extern "C" void UpdateVjoy(JOY *pvjoy)
 {
     float pan;

@@ -1,8 +1,8 @@
 #include "cref.h"
 #include "gamesave.h"
 #include "stackframe.h"
+#include "savevars.h"
 extern int B_002E65E0;
-extern "C" SAVEPATH *PpathVaultFlag(void);
 extern "C" CRef RefGetGameSaveValue(SAVEPATH *, SAVEDATA *);
 extern "C" void TryAutosave(int *, int);
 
@@ -21,8 +21,7 @@ void SetVaultOpen(int open)
         return;
     }
     if (open != 0) {
-        int saved = GetSaveInt(path);
-        if (saved == 0)
+        if (GetSaveInt(path) == 0)
             TryAutosave(&B_002E65E0, 0);
     }
     B_003D4A60.SetBool(path, open != 0);

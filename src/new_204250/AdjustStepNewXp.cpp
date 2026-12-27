@@ -18,15 +18,20 @@ extern QW g_2a2da0;
 extern SW B_003DD490;
 }
 
+#define STEP_WALKABLE_Z 0.7f /* the least normal z of a face that can be walked on */
+/* the accelerations that bound what a ground contact does to the step; times its mass, the bounds of the contact's force */
+#define STEP_GROUND_PUSH_ACCELERATION 9000.0f
+#define STEP_GROUND_PULL_ACCELERATION -4500.0f
+
 static inline void NormalizeOrFallback(QW *presult, QW *pvector, QW fallback)
 {
     QW vector = *pvector;
-    QW length = SqrtX(SquaredLength(vector));
-    if (LaneX(length) < 0.0001f)
-        length = fallback;
+    QW unit = SqrtX(SquaredLength(vector));
+    if (LaneX(unit) < 0.0001f)
+        unit = fallback;
     else
-        length = ScaleByReciprocalX(vector, length);
-    *presult = length;
+        unit = ScaleByReciprocalX(vector, unit);
+    *presult = unit;
 }
 
 /* the point at a distance from origin along a direction */
@@ -42,12 +47,12 @@ extern "C" void AdjustStepNewXp(STEP *pstep, XP *pxp, int iside)
     pxp->friction = 0.0f;
     pxp->bounce = 0.0f;
     if (pxp->kind == 0xE) {
-        if (0.7f < pxp->vecNormal.z) {
+        if (pxp->vecNormal.z > STEP_WALKABLE_Z) {
             pxp->friction = D_002C3C90;
-            pxp->s = pstep->pphys->field_0xD0 * -4500.0f;
-            *(f32 *)&pxp->field_0xA4 = pstep->pphys->field_0xD0 * 9000.0f;
+            pxp->s = pstep->pphys->field_0xD0 * STEP_GROUND_PULL_ACCELERATION;
+            *(f32 *)&pxp->field_0xA4 = pstep->pphys->field_0xD0 * STEP_GROUND_PUSH_ACCELERATION;
         } else {
-            *(f32 *)&pxp->field_0xA4 = pstep->pphys->field_0xD0 * 9000.0f;
+            *(f32 *)&pxp->field_0xA4 = pstep->pphys->field_0xD0 * STEP_GROUND_PUSH_ACCELERATION;
         }
         return;
     }

@@ -61,16 +61,16 @@ void func_0017DE50(GOALFLEE *pgoal)
         return;
     GOALGOTO *pgoto = (GOALGOTO *)pgoal->pgoalChild;
     if (g_2dded0.t - pgoal->tTarget > RO_002BE760) {
-        int fSelect = 0;
+        int fPick = 0;
         QW posTarget = func_001C1EC0(&pgoto->target, PosLoWorld(pgoal->pstep));
         if (LaneX(SqrtX(SquaredLengthXy(VectorSub(PosLoWorld(pgoal->pstep), posTarget)))) < RO_002BE764) {
-            fSelect = 1;
+            fPick = 1;
         } else {
             QW posSelf = PosLoWorld(pgoal->pstep);
             if (LaneX(SqrtX(SquaredLengthXy(VectorSub(posSelf, PosLoWorld(pgoal->ptarget))))) < RO_002BE768)
-                fSelect = 1;
+                fPick = 1;
         }
-        if (fSelect)
+        if (fPick)
             func_0017E0E0(pgoal);
     }
 }

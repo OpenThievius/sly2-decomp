@@ -5,7 +5,7 @@
 extern "C" {
 void PostSoLoad(SO *pso);
 void SetSoProperties(SO *pso, int count, const SOPROPERTY *aproperty);
-/* the wipe's two property entries (flags, key, offset: 0x158 and 0x15C), defined in src/data as words */
+/* the wipe's two property entries (flags, key, offset), one for each of apxfCamera */
 extern unsigned int D_002BD380[6];
 
 void PostWipeLoad(WIPE *pwipe) {

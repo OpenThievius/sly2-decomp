@@ -6,7 +6,10 @@
 #include "types.h"
 
 struct RO {
-    s32 field_0x0;
+    union {
+        s32 field_0x0;
+        struct SO *psoOwner;       /* the object func_001F2500 made it for */
+    };
     /* 0x04 */ QW *ppos;           /* where the object is, in the space of the matrix given */
     /* 0x08 */ s32 count;          /* the objects that share it: func_001F2468 frees it on the last */
     /* 0x0C */ s32 field_0xC;      /* func_001F3C10: brought up to the world's field_0x3D60 after func_001A4478 */

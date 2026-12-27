@@ -21,9 +21,8 @@ void *PmethodNew(void)
             B_00452160[g_2dd2d4++] = chunk;
         }
     }
-    char *p = (char *)PvAllocSlotheapImpl(&B_00452170);
-    func_002560C8(p);
-
-    return p;
+    void *pmethod = PvAllocSlotheapImpl(&B_00452170);
+    func_002560C8(pmethod);
+    return pmethod;
 }
 }

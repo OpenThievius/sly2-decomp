@@ -6,13 +6,13 @@
 #include "clq.h"
 #include "vectorquad.h"
 #include "vu.h"
+#include "cref.h"
+#include "splicebuiltins.h"
 struct CFrame;
 struct MATRIX { QW row[4]; };
-CRef *SetScriptValueMatrix(CRef *, MATRIX *);
 VU_VECTOR operator*(VU_FLOAT scale, VU_VECTOR vector);
 MATRIX4 operator*(const MATRIX4 &left, const MATRIX4 &right);
 extern "C" {
-CRef *SetF32__4CReff(CRef *self, float value);
 CRef *SetScriptValueVectorByValue(CRef *self, QW vector);
 CRef *CRef_RefClone(CRef *clone, CRef *source, CFrame *frame, unsigned long flags);
 VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *self, VU_VECTOR value);
@@ -45,7 +45,7 @@ static inline void MultiplyMatrix(MATRIX4 *matrix, float number)
     *matrix = product;
 }
 
-/* MultiplyMatrix by a float in memory, loaded as its raw word */
+/* MultiplyMatrix with the factor read from memory */
 static inline void MultiplyMatrixByWord(MATRIX4 *matrix, const u32 *word)
 {
     MATRIX4 product;
@@ -72,7 +72,7 @@ CRef MultiplyScriptValues(int count, CRef *arguments)
     int isInteger = 0;
     switch (arguments->m_tagk) {
     case TAGK_S32:
-        SetF32__4CReff(&result, (float)arguments->m_tag.m_n);
+        result.SetF32((float)arguments->m_tag.m_n);
         isInteger = 1;
         break;
     case TAGK_F32:
@@ -87,7 +87,7 @@ CRef MultiplyScriptValues(int count, CRef *arguments)
     }
     }
     CPair *pair = 0;
-    if (arguments[1].m_tagk != 0)
+    if (arguments[1].m_tagk != SCRIPT_TAG_EMPTY_LIST)
         pair = arguments[1].m_tag.m_ppair;
     for (; pair != 0; pair = pair->next) {
         CRef *factor = &pair->ref;
@@ -146,7 +146,7 @@ CRef MultiplyScriptValues(int count, CRef *arguments)
                 MultiplyVector(result.m_tag.m_pvector, VectorFromFloat((float)factor->m_tag.m_n));
                 break;
             case TAGK_F32:
-                MultiplyVector(result.m_tag.m_pvector, VectorHolderFromMemory(factor->m_tag.m_g).m_q); // retail: lw rX,off(rY); qmtc2.ni rX
+                MultiplyVector(result.m_tag.m_pvector, VectorHolderFromMemory(factor->m_tag.m_g).m_q);
                 break;
             }
             break;

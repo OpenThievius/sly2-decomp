@@ -1,22 +1,20 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-struct BASIC;
 extern "C" const ARGTYPES<5> RO_002A3D48;
-extern "C" void AddSeqRecordCrawl(BASIC *, int, float, float, int, int);
+extern "C" void AddSeqRecordCrawl(BASIC *, int, int fAsync, int, float, float);
 
 CRef RefCallCrawl(BASIC *object, int count, CRef *args)
 {
-    ARGTYPES<5> aotyp;
-    int v0;
-    float v1;
-    float v2;
-    int v3;
-    int v4;
-    aotyp = RO_002A3D48;
-    RefSetArgsFromSplice(5, args, &aotyp, &v0, &v1, &v2, &v3, &v4);
+    ARGTYPES<5> aotyp = RO_002A3D48;
+    int arg0;
+    float arg1;
+    float arg2;
+    int fAsync;
+    int arg3;
+    RefSetArgsFromSplice(5, args, &aotyp, &arg0, &arg1, &arg2, &fAsync, &arg3);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddSeqRecordCrawl(object, v0, v1, v2, v3, v4);
+    AddSeqRecordCrawl(object, arg0, fAsync, arg3, arg1, arg2);
     return ref;
 }

@@ -23,6 +23,9 @@ struct ALO;
 /* a quadratic c0 + u * (c1 + u * c2) in the ripple's age fraction u (FRenderRipPosMat) */
 struct RIPQUADRATIC {
     f32 c0, c1, c2;
+#ifdef __cplusplus
+    f32 At(f32 u) const { return c0 + u * (c1 + u * c2); }
+#endif
 };
 
 /* a subscriber of a RIP: a 0xC-byte slot of the heap at 0x3E1144; ReleaseEffect sends each one's object message 8 */
@@ -67,14 +70,15 @@ struct RIP {
     };
     /* 0x70 */ QW pos;              /* readers: UpdateRip (passed to SO slot 73), MoveFacingEffect (kept in posPrev); InitRip sets it */
     /* 0x80 */ QW posPrev;          /* InitRip sets it to the position it gets; TouchDroplet reads it */
-    /* 0x90 */ QW field_0x90;       /* reader: RenderFlying (the axis it builds its matrix on) */
-    /* 0xA0 */ QW field_0xA0;       /* readers: InitDroplet (sets it from a constant), InitBublet (that constant scaled by -0.2) */
+    /* 0x90 */ QW velocity;         /* MoveEffect moves pos by it; DrawProjectileEffect faces the effect along it */
+    /* 0xA0 */ QW acceleration;     /* InitFallingEffect sets a constant, InitRisingEffect that constant scaled by -0.2;
+                                      MoveEffect reads an EMITDV (emitter.h) from here */
     u8 unknown_0xB0[0x14];
-    /* 0xC4 */ f32 field_0xC4;      /* reader: InitBublet (sets it to -8.0) */
+    /* 0xC4 */ f32 damping;         /* EMITDV::damp: InitRisingEffect sets -8.0, MoveTumblingEffect takes it out for its glide */
     u8 unknown_0xC8[0x8];
-    /* 0xD0 */ QW field_0xD0;       /* FBounceRip: the angular velocity (crossed with the contact arm, updated by the impulses) */
+    /* 0xD0 */ QW angularVelocity;  /* MoveEffect turns the effect by it; HandleEffectContact updates it */
     /* 0xE0 */ struct SO *psoTouch; /* readers: UpdateRip (pphys, grfo, slot 73); InitRip sets it to its SO argument */
-    u8 unknown_0xE4[0x4];
+    /* 0xE4 */ f32 angularDamping;  /* MoveEffect slows angularVelocity by it */
     /* 0xE8 */ struct RIPSUB *psub; /* readers: ReleaseEffect (frees each), AddEffectListener (pushes one) */
 #ifdef __cplusplus
     virtual void Slot1(QW pos, float scale, int field); /*  1: a RIPPLE's start: TouchDroplet passes a position, a scale and 0 */
@@ -91,9 +95,9 @@ struct RIP {
 
 #if defined(__cplusplus) && defined(__mips__)
 typedef char check_RIP_size[(sizeof(RIP) == 0xF0) ? 1 : -1];
-SLY2_OFFSET_CHECK(RIP, field_0x90, 0x90);
-SLY2_OFFSET_CHECK(RIP, field_0xA0, 0xA0);
-SLY2_OFFSET_CHECK(RIP, field_0xC4, 0xC4);
+SLY2_OFFSET_CHECK(RIP, velocity, 0x90);
+SLY2_OFFSET_CHECK(RIP, acceleration, 0xA0);
+SLY2_OFFSET_CHECK(RIP, damping, 0xC4);
 SLY2_OFFSET_CHECK(RIP, psoTouch, 0xE0);
 #endif
 
@@ -103,6 +107,12 @@ SLY2_OFFSET_CHECK(RIP, psoTouch, 0xE0);
 extern "C"
 #endif
 void InitEffect(struct RIP *rip, QW pos, float field_0x20, struct SO *psoTouch);
+
+#ifdef __cplusplus
+extern "C" void RemoveRip(struct RIP *effect);
+#endif
+
+#define RIPG_KIND_COLLIDING 1 /* RIPG::kind of an owner whose effects collide (CollideEffects) */
 
 /* the group of RIPs: a SO that keeps its RIPs in a DL */
 #ifdef __cplusplus
@@ -119,7 +129,7 @@ struct RIPG {
     /* 0x170 */ QW boundsMin;
     /* 0x180 */ QW boundsMax;
     /* 0x190 */ QW boundsCenter;
-    /* 0x1A0 */ u32 boundsRadius;
+    /* 0x1A0 */ f32 boundsRadius;
     u8 unknown_0x1A4[0xC];
 };
 

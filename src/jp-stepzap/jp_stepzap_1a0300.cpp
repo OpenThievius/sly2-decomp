@@ -14,7 +14,7 @@
 #include "chn.h"
 #include "blendentry.h"
 
-/* BLENDENTRY (blendentry.h) under the name BuildPlainBlend's symbol carries */
+/* BLENDENTRY (blendentry.h) as BuildPlainBlend takes it */
 struct ENT { int u0; ASEG *paseg; int u8; int uc; QW vel; };
 
 extern "C" CHN *PchnFindAseg(ASEG *, void *, int, int);
@@ -23,23 +23,22 @@ extern "C" void EnsureAsegBlendDynamic(void *, int, int, void *, int, void *, vo
 
 void BuildPlainBlend(void *palo, ENT *aent, int *ppasegbl)
 {
-    struct { QW start; QW end; } l;
-    int i = 7;
+    struct { QW start; QW end; } ends;
     ENT *pent = aent;
-    do {
+    for (int i = 7; i >= 0; i--) {
         ASEG *paseg = pent->paseg;
         if (paseg != 0) {
             CHN *pchn = PchnFindAseg(paseg, palo, 1, 1);
             if (pchn != 0) {
-                pchn->curve->Eval(0.0f, 1.0f, &l.start, 0);
-                pchn->curve->Eval(pent->paseg->tLength, 1.0f, &l.end, 0);
-                QW delta = VectorSub(l.start, l.end);
+                pchn->curve->Eval(0.0f, 1.0f, &ends.start, 0);
+                pchn->curve->Eval(pent->paseg->tLength, 1.0f, &ends.end, 0);
+                QW delta = VectorSub(ends.start, ends.end);
                 VectorHolder scale = VectorHolderFromMemory(pent->paseg->tLength);
                 pent->vel = ScaleByReciprocalX(delta, scale.m_q);
             }
         }
         pent++;
-    } while (--i >= 0);
+    }
     int pasegbl;
     EnsureAsegBlendDynamic(palo, 0x20, 8, aent, 0, 0, 0, &pasegbl);
     *ppasegbl = pasegbl;

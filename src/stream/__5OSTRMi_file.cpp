@@ -44,16 +44,11 @@ void CopyAb(void *, void *, unsigned int);
 
 static inline int MinInt(int first, int second) { return (first < second) ? first : second; }
 
-/* OSTRM under its own name, so CbWrite keeps its symbol */
+/* the subclass names are part of CbWrite's and Flush__5OSTRM's symbols */
 struct OSTRM_20D660 : OSTRM {
     void Flush();
     int CbWrite(void *, int);
 };
-// Retail tests buf, size and cb in a row and sends cb == 0 into the one inline `return 0` block that follows the
-// second cb test (bnel over `b epilogue; v0 = 0`), so the first test is part of the && chain, not a return of its own
-// (two `return 0`s get hoisted apart and the block disappears). The clamp is `movn cb, left, left < cb`: written as a
-// plain `if` after the && chain, jump.c takes cb's earlier value from $a2 and emits `daddu; movz`; the inline min
-// helper gives the clamp its own block and retail's movn.
 int OSTRM_20D660::CbWrite(void *src, int cb)
 {
     int done = 0;
@@ -68,21 +63,20 @@ int OSTRM_20D660::CbWrite(void *src, int cb)
     } else {
         while (done < cb) {
             int left = cb - done;
-            int space = 0x400 - count;
+            int space = sizeof(data) - count;
             int chunk = (space < left) ? space : left;
             if (chunk != 0) {
                 CopyAb(data + count, (char *)src + done, chunk);
                 done += chunk;
                 count += chunk;
             }
-            if (count == 0x400) Flush();
+            if (count == sizeof(data)) Flush();
         }
     }
     bytesWritten += done;
     return cb;
 }
 
-/* and Flush__5OSTRM keeps its */
 struct OSTRM_20D798 : OSTRM {};
 extern "C" void func_00236960(const char *, char *);
 
@@ -93,7 +87,6 @@ extern char RO_STR_002A8910[];
 void Flush__5OSTRM(OSTRM_20D798 *self)
 {
     char buf[0x90];
-    int done;
     char *src;
     int chunk;
     int remaining;
@@ -104,11 +97,9 @@ void Flush__5OSTRM(OSTRM_20D798 *self)
         return;
     if (self->fd < 0) {
         src = self->data;
-        for (done = 0; done < self->count; done += chunk) {
+        for (int done = 0; done < self->count; done += chunk) {
             remaining = self->count - done;
-            chunk = 0x80;
-            if (!(remaining > 0x7F))
-                chunk = remaining;
+            chunk = MinInt(remaining, 0x80);
             CopyAb(buf, src, chunk);
             src += chunk;
             buf[chunk] = 0;
@@ -121,7 +112,7 @@ void Flush__5OSTRM(OSTRM_20D798 *self)
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 

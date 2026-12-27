@@ -12,21 +12,21 @@ void UpdateHudLabel(HUDLABEL *phudlabel)
     if (pblot == 0)
         return;
     switch (phudlabel->state) {
-    case 0:
+    case HUDLABEL_STATE_Idle:
     default:
         return;
-    case 1:
-        if (phudlabel->pblot->blots != 2)
+    case HUDLABEL_STATE_Appearing:
+        if (phudlabel->pblot->blots != BLOT_STATE_VISIBLE)
             return;
-        SetHudLabelState(phudlabel, 2);
+        SetHudLabelState(phudlabel, HUDLABEL_STATE_Shown);
         return;
-    case 2:
+    case HUDLABEL_STATE_Shown:
         if (phudlabel->labelNext != -1) {
-            SetHudLabelState(phudlabel, 4);
+            SetHudLabelState(phudlabel, HUDLABEL_STATE_Switching);
             return;
         }
         if (phudlabel->tHold == 0.0f) {
-            SetHudLabelState(phudlabel, 3);
+            SetHudLabelState(phudlabel, HUDLABEL_STATE_Leaving);
             return;
         }
         if (phudlabel->tHold > 0.0f) {
@@ -37,18 +37,18 @@ void UpdateHudLabel(HUDLABEL *phudlabel)
             phudlabel->tState += g_2dded0.dt;
         }
         return;
-    case 3:
-        if (phudlabel->pblot->blots >= 2)
+    case HUDLABEL_STATE_Leaving:
+        if (phudlabel->pblot->blots >= BLOT_STATE_VISIBLE)
             return;
-        SetHudLabelState(phudlabel, 0);
+        SetHudLabelState(phudlabel, HUDLABEL_STATE_Idle);
         return;
-    case 4:
-        if (FBlotLabelPlaying(phudlabel->pblot, 0x312) != 0)
+    case HUDLABEL_STATE_Switching:
+        if (FBlotLabelPlaying(phudlabel->pblot, HUDLABEL_BLOT_LABEL_SWITCH) != 0)
             return;
         if (phudlabel->labelNext == -1)
-            SetHudLabelState(phudlabel, 0);
+            SetHudLabelState(phudlabel, HUDLABEL_STATE_Idle);
         else
-            SetHudLabelState(phudlabel, 2);
+            SetHudLabelState(phudlabel, HUDLABEL_STATE_Shown);
         return;
     }
 }

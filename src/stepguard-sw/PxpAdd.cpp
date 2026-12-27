@@ -11,22 +11,19 @@ union VU_SCALE { QW q; float g[4]; };
 extern "C" {
 void *PvAllocSlotheapImpl(SLOTHEAP *);
 QW ConvertXfPos(int, XF *, QW);
-void RecalcSwXpMovement(SW *, int, XP **);
 extern float D_FLT_002BFD30;
 extern float D_FLT_002BFD34;
-void PxpAdd(SW *psw, GEOM *pgeomA, GEOM *pgeomB, QW pos, QW vel, float gScale, int arg5, int arg6, int arg7, XP **ppxpHead)
+void PxpAdd(SW *psw, GEOM *pgeomA, GEOM *pgeomB, QW pos, QW normal, float gScale, int kind, int nUser, int arg8, XP **ppxpHead)
 {
     VU_SCALE scale;
-    XP *pxp;
     XPD *pxpd;
     XP *pxpNew = (XP *)PvAllocSlotheapImpl(&psw->slotheapMq);
-    pxp = pxpNew;
+    XP *pxp = pxpNew;
     pxpNew->axpd[0].pos = pos;
     scale.q = VectorFromFloat(-gScale);
-    pxpNew->axpd[1].pos = ScaleAddX(pos, vel, scale.q);
-    pxpNew->normal = vel;
-    int ixpd = 0;
-    do {
+    pxpNew->axpd[1].pos = ScaleAddX(pos, normal, scale.q);
+    pxpNew->normal = normal;
+    for (int ixpd = 0; ixpd < 2; ixpd++) {
         pxpd = &pxp->axpd[ixpd];
         if (ixpd == 0)
             pxpd->pgeom = pgeomA;
@@ -39,23 +36,20 @@ void PxpAdd(SW *psw, GEOM *pgeomA, GEOM *pgeomB, QW pos, QW vel, float gScale, i
             pxpd->pso = pso;
             pxpd->psoRoot = pso->poxa->owner;
         }
-        ixpd++;
         pxpd->posConv = ConvertXfPos(0, pxpd->pxf, pxpd->pos);
-    } while (ixpd < 2);
+    }
     pxp->gScale = gScale;
-    pxp->kind = arg5;
+    pxp->kind = kind;
     pxp->friction = D_FLT_002BFD30;
     pxp->bounce = D_FLT_002BFD34;
-    pxp->nUser = arg6;
-    pxp->field_0xA4 = arg7;
-    ixpd = 0;
-    do {
+    pxp->nUser = nUser;
+    pxp->field_0xA4 = arg8;
+    for (int ixpd = 0; ixpd < 2; ixpd++) {
         pxpd = &pxp->axpd[ixpd];
         SO *pso = pxpd->pso;
         if (pso)
             pso->Slot55(pxp, ixpd);
-        ixpd++;
-    } while (ixpd < 2);
+    }
     RecalcSwXpMovement(psw, 1, &pxp);
     XP *pxpLast = pxp;
     while (pxpLast->pxpNext)

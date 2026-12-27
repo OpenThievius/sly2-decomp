@@ -7,6 +7,7 @@
 #include "pipe.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "util_splice_bif_api.h"
 
 extern "C" {
 float SMinCrv(CRV *);
@@ -18,7 +19,6 @@ float func_001E6728(CRV *, float);
 void GetPathPosFromS(CRV *, float, QW *, QW *);
 MATRIX3Q BuildRotateVectorsMatrix(QW, QW);
 QW bevy_camera_follow_track_heading_weight(void *, void *, QW);
-QW GetPerpendicularVector(QW);
 extern QW g_2a2da0;
 extern QW g_2a2dc0;
 }
@@ -42,8 +42,7 @@ static inline float Normalize(VECTOR *pvec)
 }
 
 /* the frame of a rider at s along a pipe: z along the pipe (against it unless fReverse), y toward the pipe's up vector turned with the pipe from
-   its start. Where the pipe runs nearly against its start direction (cosine under -0.9), a place 20, 40, ... to either side along it is used to turn it.
-   The second range test reads s, not sTry, as retail does */
+   its start. Where the pipe runs nearly against its start direction (cosine under -0.9), a place 20, 40, ... to either side along it is used to turn it. */
 extern "C" void GetJtPipeGoalMat__FP2JTP4PIPEfP7MATRIX3(PIPE *ppipe, float s, int fReverse, MATRIX3Q *pmat)
 {
     MATRIX3Q mat;
@@ -64,6 +63,7 @@ extern "C" void GetJtPipeGoalMat__FP2JTP4PIPEfP7MATRIX3(PIPE *ppipe, float s, in
         if (ppipe->closed == 0) {
             if (sTry < sMin)
                 continue;
+            // Bug: tests s, not sTry, so a place past the far end is not skipped; the points sampled there are clamped to the end.
             if (sMax < s)
                 continue;
         } else {

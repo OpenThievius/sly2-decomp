@@ -1,5 +1,6 @@
 struct DL;
 #include "joy.h"
+#include "clock.h"
 extern "C" void ClearPadSelectFlags(int);
 int FIsDlEmpty__FP2DL(DL *);
 extern "C" int FJoyButtonPressed(void *, int);
@@ -33,26 +34,27 @@ extern char B_003DA530[];
 extern char B_00443740[];
 extern char B_002DDEC0[];
 extern int g_2dfbc0;
-extern "C" float g_2dded0[];
 
+/* Opens the pause menu on Start, or by itself (bit 1 of g_2dfbc0, clock past 5 seconds, dl empty, controller in state 1), then
+   updates the menus and the HUD. */
 void CGc_Update(DL *dl)
 {
     JOY *joy;
     if (B_002DFBC4 & 8) {
-        if (g_2dded0[2] == 0.0f || g_2dded0[0] / g_2dded0[2] > 0.1f)
+        if (g_2dded0.rate == 0.0f || g_2dded0.t / g_2dded0.rate > 0.1f)
             ClearPadSelectFlags(8);
     }
     if (g_2dfbc0 & 2)
         joy = &B_002DFC00;
     else
         joy = &B_002E0D00;
-    if (FJoyButtonPressed(joy, 0x800)) {
+    if (FJoyButtonPressed(joy, JOYBTN_Start)) {
         if (!OpenPauseMenu(0))
-            ForgetPadButtons(joy, 0x800);
+            ForgetPadButtons(joy, JOYBTN_Start);
     } else if (g_2dfbc0 & 2) {
         int empty = FIsDlEmpty__FP2DL(dl);
         int idle = 0;
-        if (joy->joys == 1 && g_2dded0[0] >= 5.0f)
+        if (joy->joys == 1 && g_2dded0.t >= 5.0f)
             idle = 1;
         if (empty && idle)
             OpenPauseMenu(0);

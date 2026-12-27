@@ -3,9 +3,10 @@
 #include "gadgetobj.h"
 #include "jobmgr.h"
 #include "sly2.h"
+#include "carrythrow.h"
 extern "C" {
 extern JOBMGR B_002DEB30;
-extern "C" void bevy_camera_follow_activity(JOBMGR *, int, void *);
+void bevy_camera_follow_activity(JOBMGR *, int, void *);
 BENTLEYSLOT *PslotBentleyGadget(void *, int);
 void CarryThrow_SetState(void *, int);
 void *PloLeaseCloneObject(void *, int);
@@ -30,8 +31,8 @@ extern "C" void UseBentleyGadget(BENTLEY *pbentley, int gadget)
     case 0xB:
     case 0xD: {
         BENTLEYSLOT *pslot = PslotBentleyGadget(pbentley, gadget);
-        if ((unsigned)(pbentley->field_0x11B4 - 4) < 3) {
-            CarryThrow_SetState(pbentley->PvCarry(), 7);
+        if (pbentley->field_0x11B4 >= 4 && pbentley->field_0x11B4 <= 6) {
+            CarryThrow_SetState(pbentley->PvCarry(), CARRYTHROWS_Throw);
             return;
         }
         plo = pslot->plo;
@@ -39,7 +40,6 @@ extern "C" void UseBentleyGadget(BENTLEY *pbentley, int gadget)
             StartAttach(pbentley->PvAttach(), 0xB, plo, 0);
             return;
         }
-        {
         pbentley->pslotActive = pslot;
         if (gadget == 7 || gadget == 0xB) {
             GADGETOBJ *pnew = (GADGETOBJ *)PloLeaseCloneObject(pslot->ppool, 0);
@@ -53,13 +53,12 @@ extern "C" void UseBentleyGadget(BENTLEY *pbentley, int gadget)
             pbentley->pgadgetLeased = pnew;
             GrfbtnJtGadget(pbentley, gadget);
             SetBentleyState(pbentley, 0xC);
-            CarryThrow_SetState(pbentley->PvCarry(), 4);
+            CarryThrow_SetState(pbentley->PvCarry(), CARRYTHROWS_Aim);
             return;
         }
         SpendJtGadgetPower(pbentley, gadget);
         SetBentleyState(pbentley, 6);
         return;
-        }
     }
     case 10:
         SpendJtGadgetPower(pbentley, gadget);

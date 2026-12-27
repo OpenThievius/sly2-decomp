@@ -11,7 +11,7 @@ extern "C" {
 void AddSoGravityAcceleration(SO *);
 void AccelSoTowardMatSmooth__FP2SOfP7MATRIX3P3SMP(SO *, MATRIX3Q *, SMP *);
 
-/* PresetStepAccel (slot 70): gravity, then the turn toward the heading (fLock 0) or the push toward the locked velocity (fLock 1) */
+/* Gravity, then the turn toward the heading (fLock 0) or the push toward the locked velocity (fLock 1) */
 void PresetStepAccel(STEP *pstep)
 {
     AddSoGravityAcceleration(pstep);

@@ -12,39 +12,39 @@ struct AMBREF {
 extern "C" void UpdateAmb(AMB *pamb)
 {
     AMBREF ref(pamb);
-    if (pamb->grf & 0x200)
+    if (pamb->grf & AMB_GRF_POSITIONAL)
         pamb->Slot16();
     else
         pamb->volAudible = pamb->volume;
-    unsigned short grf = pamb->grf;
-    if (grf & 1) {
+    u16 grf = pamb->grf;
+    if (grf & AMB_GRF_START) {
         pamb->Slot9();
         if (pamb->Slot8() == 1)
             SetAmbGrf(pamb, 0x400, 0x400);
     } else if (pamb->voice != 0) {
-        if (grf & 8) {
+        if (grf & AMB_GRF_STOP) {
             pamb->Slot10();
             pamb->voice = 0;
-            SetAmbGrf(pamb, 0x1DFF, 0);
+            SetAmbGrf(pamb, AMB_GRF_ALL & ~AMB_GRF_POSITIONAL, 0);
         } else {
             if (grf & 0x1C00)
                 pamb->Slot14();
             if (pamb->fPending != 0)
                 return;
-            if (pamb->grf & 0x1F0) {
+            if (pamb->grf & AMB_GRF_PARAMS) {
                 pamb->Slot13();
-                SetAmbGrf(pamb, 0x1F0, 0);
+                SetAmbGrf(pamb, AMB_GRF_PARAMS, 0);
             }
             grf = pamb->grf;
-            if (grf & 2) {
+            if (grf & AMB_GRF_PAUSE) {
                 pamb->Slot11();
-                SetAmbGrf(pamb, 2, 0);
-            } else if (grf & 4) {
+                SetAmbGrf(pamb, AMB_GRF_PAUSE, 0);
+            } else if (grf & AMB_GRF_CONTINUE) {
                 pamb->Slot12();
-                SetAmbGrf(pamb, 4, 0);
+                SetAmbGrf(pamb, AMB_GRF_CONTINUE, 0);
             }
         }
-    } else if (pamb->fPending == 0 && !(grf & 0x200)) {
-        SetAmbGrf(pamb, 0x1FFF, 0);
+    } else if (pamb->fPending == 0 && !(grf & AMB_GRF_POSITIONAL)) {
+        SetAmbGrf(pamb, AMB_GRF_ALL, 0);
     }
 }

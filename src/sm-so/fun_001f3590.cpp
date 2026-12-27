@@ -1,11 +1,11 @@
 #include "phys.h"
 #include "so.h"
-extern "C" void func_001F3590(SO *so)
+extern "C" void func_001F3590(SO *pso)
 {
-    float *gravity = so->pphys->gravity;
+    float *gravity = pso->pphys->gravity;
     gravity[0] = 0.0f;
     gravity[2] = -1750.0f;
     gravity[1] = 0.0f;
-    so->pphys->ctForce = 3;
-    so->pphys->ctTorque = 3;
+    pso->pphys->ctForce = 3;
+    pso->pphys->ctTorque = 3;
 }

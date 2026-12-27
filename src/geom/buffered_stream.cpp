@@ -29,6 +29,7 @@
 #define FACE_TREE_NO_FACE 0xFFFF
 
 #define BUFFERED_STREAM_DESTROY_FREE 1
+#define STATIC_INIT_PRIORITY 0xFFFF // the priority g++ gives static constructors without one
 
 void CloseBufferedStream(void *object) {
     BufferedStream *stream = (BufferedStream *)object;
@@ -63,11 +64,11 @@ extern "C" void CopyAb__FPvT0Ui(void *, void *, unsigned int);
 // Copies (or, with no destination, skips) up to byteCount bytes, and gives how many were read.
 int ReadBufferedStreamData(BufferedStream *stream, int byteCount, void *destination)
 {
-    int left = byteCount;
+    int bytesLeft = byteCount;
     if (stream->remaining < 0) {
         return 0;
     }
-    while (left > 0) {
+    while (bytesLeft > 0) {
         FillBufferedStream_117898(stream);
         int available = stream->remaining;
         if (available == 0) {
@@ -75,23 +76,24 @@ int ReadBufferedStreamData(BufferedStream *stream, int byteCount, void *destinat
             break;
         }
         int chunk = available;
-        if (left < available) chunk = left;
+        if (bytesLeft < available)
+            chunk = bytesLeft;
         if (destination) {
             CopyAb__FPvT0Ui(destination, stream->cursor, chunk);
             destination = (char *)destination + chunk;
         }
         stream->cursor += chunk;
         stream->remaining -= chunk;
-        left -= chunk;
+        bytesLeft -= chunk;
     }
-    return byteCount - left;
+    return byteCount - bytesLeft;
 }
 
 extern "C" {
-s32 ReadBufferedStreamData_117968();                  /* extern */
+s32 ReadBufferedStreamData_117968(BufferedStream *, int, void *);
 
-void ReadBufferedStreamBytes(void) {
-    ReadBufferedStreamData_117968();
+void ReadBufferedStreamBytes(BufferedStream *stream, int byteCount, void *destination) {
+    ReadBufferedStreamData_117968(stream, byteCount, destination);
 }
 }
 
@@ -136,7 +138,6 @@ void BufferedStream::Unpack()
     int flagByteMark = UNPACK_FLAG_BYTE_MARK;
     while ((windowOpen = windowPosition < UNPACK_WINDOW_BYTES) != 0) {
         u8 flagByte;
-        u8 low;
         flagBits >>= 1;
         if ((flagBits & UNPACK_FLAG_BYTE_LIVE) == 0) {
             if (--inputLeft < 0) {
@@ -157,16 +158,12 @@ void BufferedStream::Unpack()
             input = next;
             inputLeft = nextCount - 1;
         }
-        low = *input;
+        u8 low = *input;
         input++;
         if (flagBits & UNPACK_FLAG_LITERAL) {
             window[windowPosition] = low;
             windowPosition++;
         } else {
-            u8 high;
-            int reference;
-            int copiesLeft;
-            int copyFrom;
             // The second byte is taken without checking for the end of the stream.
             inputLeft--;
             if (inputLeft < 0) {
@@ -174,11 +171,11 @@ void BufferedStream::Unpack()
                 input = next;
                 inputLeft = nextCount - 1;
             }
-            high = *input;
+            u8 high = *input;
             input++;
-            reference = low + (high << 8);
-            copiesLeft = (reference >> UNPACK_COPY_OFFSET_BITS) + UNPACK_COPY_MIN_LENGTH - 1;
-            copyFrom = reference & UNPACK_WINDOW_MASK;
+            int reference = low + (high << 8);
+            int copiesLeft = (reference >> UNPACK_COPY_OFFSET_BITS) + UNPACK_COPY_MIN_LENGTH - 1;
+            int copyFrom = reference & UNPACK_WINDOW_MASK;
             while (copiesLeft >= 0) {
                 window[windowPosition] = window[copyFrom & UNPACK_WINDOW_MASK];
                 copyFrom++;
@@ -311,7 +308,7 @@ extern "C" int ReadBufferedS32(BufferedStream *stream)
 
 INCLUDE_ASM(0X117E30);
 
-extern "C" void ReadBufferedStreamBytes_117E38(BufferedStream *, int, void *, int);
+extern "C" void ReadBufferedStreamBytes_117E38(BufferedStream *, int, void *);
 
 extern "C" float ReadBufferedFloat(BufferedStream *stream)
 {
@@ -324,7 +321,7 @@ extern "C" float ReadBufferedFloat(BufferedStream *stream)
         stream->remaining = remaining - 4;
         return *(float *)&bits;
     }
-    ReadBufferedStreamBytes_117E38(stream, 4, value, remaining);
+    ReadBufferedStreamBytes_117E38(stream, 4, value);
     return value[0];
 }
 
@@ -332,31 +329,27 @@ extern "C" int ReadBufferedStreamBytes_117EB0(void *, int, void *);
 
 extern "C" int ReadBufferedVector3(void *stream, void *destination)
 {
-    return ReadBufferedStreamBytes_117EB0(stream, 12, destination);
+    return ReadBufferedStreamBytes_117EB0(stream, 3 * sizeof(float), destination);
 }
 
 extern "C" {
-s32 ReadBufferedVector3_117ED0(s32, s32); /* extern */
+s32 ReadBufferedVector3_117ED0(BufferedStream *, f32 *);
 
 // Three rows of three floats, each on a 16-byte boundary.
-void ReadBufferedRotation3(s32 stream, s32 rows) {
-    ReadBufferedVector3_117ED0(stream, rows);
-    ReadBufferedVector3_117ED0(stream, rows + 0x10);
-    ReadBufferedVector3_117ED0(stream, rows + 0x20);
+void ReadBufferedRotation3(BufferedStream *stream, MATRIX3 *matrix) {
+    ReadBufferedVector3_117ED0(stream, matrix->mat[0]);
+    ReadBufferedVector3_117ED0(stream, matrix->mat[1]);
+    ReadBufferedVector3_117ED0(stream, matrix->mat[2]);
 }
 }
 
-extern "C" {
-struct VECTOR;
-}
+extern "C" void ReadBufferedRotation3_117F18(BufferedStream *, MATRIX4 *);
 
-extern "C" void ReadBufferedRotation3_117F18(); /* extern */
-
-extern "C" void ReadBufferedVector3_117F18(BufferedStream *, VECTOR *); /* extern */
+extern "C" void ReadBufferedVector3_117F18(BufferedStream *, VECTOR *);
 
 // A rotation and a position; the fourth column is filled in.
 extern "C" void ReadBufferedMatrix4(BufferedStream *stream, MATRIX4 *matrix) {
-    ReadBufferedRotation3_117F18();
+    ReadBufferedRotation3_117F18(stream, matrix);
     ReadBufferedVector3_117F18(stream, (VECTOR *)matrix->mat[3]);
     matrix->mat[0][3] = 0.0f;
     matrix->mat[1][3] = 0.0f;
@@ -368,7 +361,7 @@ extern "C" int ReadBufferedStreamBytes_117F70(void *, int, void *);
 
 extern "C" int ReadBufferedVector4(void *stream, void *destination)
 {
-    return ReadBufferedStreamBytes_117F70(stream, 16, destination);
+    return ReadBufferedStreamBytes_117F70(stream, sizeof(QW), destination);
 }
 
 extern "C" int ReadBufferedStreamBytes_117F90(void *, int, void *);
@@ -376,7 +369,7 @@ extern "C" int ReadBufferedStreamBytes_117F90(void *, int, void *);
 // A CLQ: the three coefficients of a quadratic.
 extern "C" int ReadBufferedQuadratic(void *stream, void *destination)
 {
-    return ReadBufferedStreamBytes_117F90(stream, 12, destination);
+    return ReadBufferedStreamBytes_117F90(stream, 3 * sizeof(float), destination);
 }
 
 extern "C" int ReadBufferedStreamBytes_117FB0(void *, int, void *);
@@ -384,7 +377,7 @@ extern "C" int ReadBufferedStreamBytes_117FB0(void *, int, void *);
 // An LM: the two ends of a range.
 extern "C" int ReadBufferedRange(void *stream, void *destination)
 {
-    return ReadBufferedStreamBytes_117FB0(stream, 8, destination);
+    return ReadBufferedStreamBytes_117FB0(stream, 2 * sizeof(float), destination);
 }
 
 extern "C" {
@@ -406,54 +399,46 @@ extern "C" void ReadMeshFromStream(BufferedStream *stream, GEOMSHAPE *mesh)
     scratch.allocreq.cbAlign = 0x10;
     mesh->cpos = vertexCount;
     mesh->apos = (QW *)PvAllocSwImpl__Fi(&scratch.allocreq);
-    if (mesh->cpos > 0) {
-        do {
-            ReadBufferedVector3_117FD0(stream, mesh->apos + vertex);
-            vertex++;
-        } while (vertex < mesh->cpos);
-    }
+    for (; vertex < mesh->cpos; vertex++)
+        ReadBufferedVector3_117FD0(stream, mesh->apos + vertex);
     mesh->csurf = ReadBufferedU16(stream);
-    scratch.allocreq.cb = mesh->csurf << 5;
+    scratch.allocreq.cb = mesh->csurf * sizeof(GEOMSURF);
     scratch.allocreq.cbAlign = 0x10;
     mesh->asurf = (GEOMSURF *)AllocateZeroedFrontMemory(&scratch.allocreq);
     int edgeCount = ReadBufferedU16(stream);
     scratch.allocreq.cbAlign = 0x10;
     mesh->cedge = edgeCount;
     scratch.allocreq.cb = edgeCount * sizeof(GEOMEDGE);
-    GEOMEDGE *freeEdge;
-    freeEdge = mesh->aedge = (GEOMEDGE *)AllocateZeroedFrontMemory(&scratch.allocreq);
-    int faceIndex;
-    faceIndex = 0;
+    GEOMEDGE *freeEdge = mesh->aedge = (GEOMEDGE *)AllocateZeroedFrontMemory(&scratch.allocreq);
+    int faceIndex = 0;
     while (faceIndex < mesh->csurf) {
         int nextFaceIndex = faceIndex + 1;
-        {
-            GEOMSURF *face = mesh->asurf + faceIndex;
-            scratch.vertexIndices[0] = ReadBufferedU16(stream);
-            scratch.vertexIndices[1] = ReadBufferedU16(stream);
-            scratch.vertexIndices[2] = ReadBufferedU16(stream);
-            QW *vertices = mesh->apos;
-            BuildPlane(face, vertices[scratch.vertexIndices[0]], vertices[scratch.vertexIndices[1]],
-                       vertices[scratch.vertexIndices[2]]);
-            face->ipos = scratch.vertexIndices[0];
-            for (int word = MESH_PLANE_WORDS - 1; word >= 0; word--)
-                ReadBufferedFloat(stream);
-            int faceEdgeCount = ReadBufferedU8(stream);
-            for (int edgeIndex = 0; edgeIndex < faceEdgeCount; edgeIndex++) {
-                GEOMEDGE *edge = freeEdge;
-                freeEdge++;
-                edge->aipos[0] = ReadBufferedU16(stream);
-                int secondVertex = ReadBufferedU16(stream);
-                edge->aisurf[0] = faceIndex;
-                edge->aipos[1] = secondVertex;
-                edge->aisurf[1] = ReadBufferedU16(stream);
-                if (edgeIndex == 0)
-                    face->apedgeFirst[0] = edge;
-                else
-                    edge[-1].apedgeNext[0] = edge;
-                GEOMSURF *otherFace = mesh->asurf + edge->aisurf[1];
-                edge->apedgeNext[1] = otherFace->apedgeFirst[1];
-                otherFace->apedgeFirst[1] = edge;
-            }
+        GEOMSURF *face = mesh->asurf + faceIndex;
+        scratch.vertexIndices[0] = ReadBufferedU16(stream);
+        scratch.vertexIndices[1] = ReadBufferedU16(stream);
+        scratch.vertexIndices[2] = ReadBufferedU16(stream);
+        QW *vertices = mesh->apos;
+        BuildPlane(face, vertices[scratch.vertexIndices[0]], vertices[scratch.vertexIndices[1]],
+                   vertices[scratch.vertexIndices[2]]);
+        face->ipos = scratch.vertexIndices[0];
+        for (int word = MESH_PLANE_WORDS - 1; word >= 0; word--)
+            ReadBufferedFloat(stream);
+        int faceEdgeCount = ReadBufferedU8(stream);
+        for (int edgeIndex = 0; edgeIndex < faceEdgeCount; edgeIndex++) {
+            GEOMEDGE *edge = freeEdge;
+            freeEdge++;
+            edge->aipos[0] = ReadBufferedU16(stream);
+            int secondVertex = ReadBufferedU16(stream);
+            edge->aisurf[0] = faceIndex;
+            edge->aipos[1] = secondVertex;
+            edge->aisurf[1] = ReadBufferedU16(stream);
+            if (edgeIndex == 0)
+                face->apedgeFirst[0] = edge;
+            else
+                edge[-1].apedgeNext[0] = edge;
+            GEOMSURF *otherFace = mesh->asurf + edge->aisurf[1];
+            edge->apedgeNext[1] = otherFace->apedgeFirst[1];
+            otherFace->apedgeFirst[1] = edge;
         }
         faceIndex = nextFaceIndex;
     }
@@ -465,7 +450,7 @@ extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 
 extern "C" char D_002BBAF0; // the face of a node that names none
 
-/* GEOMSHAPE and GEOMBSP under their own names, so ReadFaceTree keeps its symbol */
+/* GEOMSHAPE and GEOMBSP under the type names that are part of ReadFaceTree's symbol */
 struct Mesh : GEOMSHAPE {};
 struct FaceTree : GEOMBSP {};
 
@@ -485,19 +470,19 @@ void ReadFaceTree(BufferedStream *stream, Mesh *mesh, FaceTree *tree)
             node->psurf = (GEOMSURF *)&D_002BBAF0;
             continue;
         }
-        node->psurf = (mesh->asurf + faceIndex);
-        unsigned backIndex = stream->ReadU32();
-        if (backIndex != FACE_TREE_NO_CHILD_INDEX)
-            node->pbspNeg = (tree->absp + backIndex);
-        unsigned frontIndex = stream->ReadU32();
-        if (frontIndex != FACE_TREE_NO_CHILD_INDEX)
-            node->pbspPos = (tree->absp + frontIndex);
+        node->psurf = mesh->asurf + faceIndex;
+        unsigned negativeIndex = stream->ReadU32();
+        if (negativeIndex != FACE_TREE_NO_CHILD_INDEX)
+            node->pbspNeg = tree->absp + negativeIndex;
+        unsigned positiveIndex = stream->ReadU32();
+        if (positiveIndex != FACE_TREE_NO_CHILD_INDEX)
+            node->pbspPos = tree->absp + positiveIndex;
     }
 }
 
 INCLUDE_ASM(0X118378);
 
-/* an allocator object (vtable pointer at 0): slot 1 allocates a block of the given size */
+/* an allocator object: its first virtual function allocates a block of the given size */
 struct ALLOC { virtual char *Alloc(int byteCount, int argument); };
 
 extern "C" void ReadBufferedStreamBytes_118380(BufferedStream *, int, char *);
@@ -517,12 +502,12 @@ void ReadBufferedString(BufferedStream *stream, char **result, ALLOC *allocator,
 }
 
 extern "C" {
-s32 ReadBufferedStreamBytes_118420(void *, s32, s32); /* extern */
+s32 ReadBufferedStreamBytes_118420(void *, s32, s32);
 
-s32 ReadBufferedU16_118420();                         /* extern */
+s32 ReadBufferedU16_118420(void *);
 
 void SkipBufferedBlock(void *stream) {
-    ReadBufferedStreamBytes_118420(stream, ReadBufferedU16_118420(), 0);
+    ReadBufferedStreamBytes_118420(stream, ReadBufferedU16_118420(stream), 0);
 }
 }
 
@@ -536,16 +521,16 @@ extern "C" int ReadBufferedBlock64(void *stream, void *destination)
 INCLUDE_ASM(0X118478);
 
 extern "C" {
-void *ConstructBufferedStream(); /* extern */
+void *ConstructBufferedStream(STREAMVPTR *);
 
 extern char D_002CA5A0; // BufferedMemoryStream's vtable
 
 STREAMVPTR *ConstructBufferedMemoryStream(STREAMVPTR *stream) {
 #ifdef __mips__
-    ConstructBufferedStream();
+    ConstructBufferedStream(stream);
     stream->vt = &D_002CA5A0;
 #else
-    /* host: the class sets its own vptr; retail's constructor would overwrite it */
+    /* host: the class sets its own vtable pointer */
     new (stream) BufferedMemoryStream;
 #endif
     return stream;
@@ -588,9 +573,9 @@ void OpenBufferedMemoryStream(BufferedMemoryStream *stream, int size, u8 *data, 
     stream->flags = flags;
 }
 
-// The file's static initializer: the shared slot heaps, created by the first file that asks.
+// The file's static initializer: counts this file in as a user of each script node heap; the first user creates the heap.
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 
@@ -617,7 +602,7 @@ extern s32 B_00452148;
 extern s32 B_00452170;
 
 void CreateSharedSlotheaps_118510(s32 initialize, s32 priority) {
-    if ((priority == 0xFFFF) && (initialize != 0)) {
+    if ((priority == STATIC_INIT_PRIORITY) && (initialize != 0)) {
         if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
@@ -641,9 +626,9 @@ void CreateSharedSlotheaps_118510(s32 initialize, s32 priority) {
 }
 
 extern "C" {
-s32 CreateSharedSlotheaps_118510_118648(s32, s32); /* extern */
+s32 CreateSharedSlotheaps_118510_118648(s32, s32);
 
 void func_00118648(void) {
-    CreateSharedSlotheaps_118510_118648(1, 0xFFFF);
+    CreateSharedSlotheaps_118510_118648(1, STATIC_INIT_PRIORITY);
 }
 }

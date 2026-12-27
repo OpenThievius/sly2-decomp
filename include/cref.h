@@ -97,4 +97,17 @@ typedef struct CRef CRef;
 #if defined(__mips__)
 typedef char check_CRef_size[(sizeof(struct CRef) == 8) ? 1 : -1];
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+struct CFrame;
+struct MATRIX;
+
+extern "C" {
+CRef *RefOpSetCarOrCdr(CRef *pref, int carg, CRef *aref, CFrame *pframe, int tagkSet);
+}
+
+CRef *SetScriptValueMatrix(CRef *self, MATRIX *matrix);
+#endif
+
 #endif

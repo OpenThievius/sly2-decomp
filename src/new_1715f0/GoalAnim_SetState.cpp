@@ -3,23 +3,12 @@
 #include "clock.h"
 #include "stepguard.h"
 #include "goals.h"
+#include "asega.h"
 
-/* ANIMREF (guard.h) has no view of its source and times: the two words below are read only by this function */
-struct AnimSource {
-    u8 unknown_0x0[0x74];
-    f32 length;
-};
-
-struct AnimTimes {
-    u8 unknown_0x0[0x1C];
-    f32 elapsed;
-};
-
-/* the pair the animation's progress is saved in when a goal stops: STEPGUARD's animSaved, read through one pointer
-   (indexing the member directly at each use scores 10) */
-static inline f32 *SavedRate(STEPGUARD *actor)
+/* the saved animation progress and the time it was saved */
+static inline f32 *SavedProgress(STEPGUARD *pguard)
 {
-    return actor->animSaved;
+    return pguard->animSaved;
 }
 
 extern "C" {
@@ -40,13 +29,13 @@ extern "C" void GoalAnim_SetState(GOALANIM *goal, s32 state)
         case 0: {
             func_00209788(&((STEPGUARD *)goal->pstep)->heading, goal);
             ANIMREF *animref = goal->panimref;
-            f32 rate;
-            if (animref->kind == 0 && FIsGuardInSgs(((STEPGUARD *)goal->pstep), 9) != 0 && g_2dded0.t == SavedRate(((STEPGUARD *)goal->pstep))[1]) {
-                rate = ((AnimSource *)goal->panimref->pdata)->length * SavedRate(((STEPGUARD *)goal->pstep))[0];
+            f32 tStart;
+            if (animref->kind == 0 && FIsGuardInSgs(((STEPGUARD *)goal->pstep), 9) != 0 && g_2dded0.t == SavedProgress(((STEPGUARD *)goal->pstep))[1]) {
+                tStart = ((ASEG *)goal->panimref->pdata)->tLength * SavedProgress(((STEPGUARD *)goal->pstep))[0];
             } else {
-                rate = 0.0f;
+                tStart = 0.0f;
             }
-            StartAnimref(goal->panimref, ((STEPGUARD *)goal->pstep), goal->panimref->grf | 1, rate);
+            StartAnimref(goal->panimref, ((STEPGUARD *)goal->pstep), goal->panimref->grf | 1, tStart);
             return;
         }
         case 1:
@@ -54,8 +43,8 @@ extern "C" void GoalAnim_SetState(GOALANIM *goal, s32 state)
             if (goal->panimref != 0) {
                 if (goal->panimref->kind == 0 && FIsGuardInSgs(((STEPGUARD *)goal->pstep), 9) != 0) {
                     ANIMREF *animref = goal->panimref;
-                    SavedRate(((STEPGUARD *)goal->pstep))[0] = ((AnimTimes *)animref->pinst)->elapsed / ((AnimSource *)animref->pdata)->length;
-                    SavedRate(((STEPGUARD *)goal->pstep))[1] = g_2dded0.t;
+                    SavedProgress(((STEPGUARD *)goal->pstep))[0] = ((ASEGA *)animref->pinst)->tLocal / ((ASEG *)animref->pdata)->tLength;
+                    SavedProgress(((STEPGUARD *)goal->pstep))[1] = g_2dded0.t;
                 }
                 StopAnimref(goal->panimref);
                 goal->panimref = 0;

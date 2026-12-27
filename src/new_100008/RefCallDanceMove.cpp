@@ -3,19 +3,18 @@
 #include "refsplice.h"
 struct OBJ;
 extern "C" const ARGTYPES<4> RO_002A3E68;
-extern "C" void AddSeqRecordDanceMove(OBJ *, int, float, int, int);
+extern "C" void AddSeqRecordDanceMove(OBJ *, int, int, int, float);
 
 CRef RefCallDanceMove(OBJ *object, int count, CRef *args)
 {
-    ARGTYPES<4> types;
-    float a;
-    int b;
-    int c;
-    int d;
-    types = RO_002A3E68;
-    RefSetArgsFromSplice(4, args, &types, &a, &b, &c, &d);
+    ARGTYPES<4> aotyp = RO_002A3E68;
+    float arg0;
+    int arg1;
+    int arg2;
+    int arg3;
+    RefSetArgsFromSplice(4, args, &aotyp, &arg0, &arg1, &arg2, &arg3);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddSeqRecordDanceMove(object, b,a,c,d);
+    AddSeqRecordDanceMove(object, arg1, arg2, arg3, arg0);
     return ref;
 }

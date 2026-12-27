@@ -5,12 +5,12 @@
 #include "refsplice.h"
 extern "C" void ClearGuardClassFilters(STEPGUARD *);
 
-extern "C" CRef func_00103A40(STEPGUARD *object, int count, CRef *args)
+extern "C" CRef func_00103A40(STEPGUARD *guard, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
-    ClearGuardClassFilters(object);
-    return refResult;
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    ClearGuardClassFilters(guard);
+    return ref;
 }
 

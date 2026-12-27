@@ -7,16 +7,16 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 
+#define MAX_GEOMS_FOUND 0x100
+
 extern "C" {
 void *AllocateBackMemory(ALLOCREQ *preq);
-void UpdateSwAaox__FP2SW(SW *psw);
-void func_00133E30(SW *psw);
 
 void IntersectSwBoundingSphere(SW *psw, QW posCenter, int (*pfnFilter)(void *, GEOM *), void *pvContext, int *pcalo, float sRadius, GEOM ***papalo)
 {
     int calo = 0;
     ALLOCREQ req;
-    req.cb = 0x400;
+    req.cb = MAX_GEOMS_FOUND * sizeof(GEOM *);
     req.cbAlign = 0x10;
     GEOM **apgeom = (GEOM **)AllocateBackMemory(&req);
     func_00133E30(psw);
@@ -29,7 +29,7 @@ void IntersectSwBoundingSphere(SW *psw, QW posCenter, int (*pfnFilter)(void *, G
         float sReachSquared = sReach * sReach;
         if (sReachSquared < sDistanceSquared) continue;
         for (GEOM *pgeom = (GEOM *)poxa->dlGeom.head; pgeom != 0; pgeom = pgeom->pgeomNext) {
-            if ((pfnFilter == 0 || pfnFilter(pvContext, pgeom) != 0) && calo < 0x100) {
+            if ((pfnFilter == 0 || pfnFilter(pvContext, pgeom) != 0) && calo < MAX_GEOMS_FOUND) {
                 apgeom[calo] = pgeom;
                 calo++;
             }

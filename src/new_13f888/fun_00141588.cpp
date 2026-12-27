@@ -19,7 +19,7 @@ void func_00141588(JT *pjt, VECTOR *ppos)
             ppos->z += (pjt->vecLocal.z + pjt->field_0x1048);
             return;
         }
-        z = pjt->field_0x104C;
+        z = pjt->zCpdefiGoal;
     }
     ppos->z = z;
 }

@@ -1,27 +1,30 @@
 #include "sly2.h"
 #include "lsg.h"
-struct Obj;
-extern "C" int ClsgClipEdgeToObject(Obj *, QW, QW, int, LSG *);
-extern "C" float g_bestKeyInit;
-extern "C" Obj *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int flags, QW start, QW end, int count, Obj **list, LSG *out)
+#define FLT_MAX 3.4028235e38f
+struct SO;
+struct GEOM;
+extern "C" int ClsgClipEdgeToObject(GEOM *, QW, QW, int, LSG *);
+/* The object of apso that the edge from start to end enters first, its segment in *plsg; bit 0 of grf passes over a segment that
+   begins at start. The list holds shapes (GEOM) under the SO type of the symbol's name. */
+extern "C" SO *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int grf, QW start, QW end, int cpso, SO **apso, LSG *plsg)
 {
-    float bestKey = 3.4028235e38f;
-    Obj *best = 0;
-    LSG buffer[2];
-    for (int index = 0; index < count; index++) {
-        Obj *object = list[index];
-        int hits = ClsgClipEdgeToObject(object, start, end, 2, buffer);
-        int first = 0;
-        if (hits > 0 && buffer[0].as[0] == 0.0f) {
-            if (flags & 1)
-                first = 1;
+    float uBest = FLT_MAX;
+    SO *psoBest = 0;
+    LSG alsg[2];
+    for (int ipso = 0; ipso < cpso; ipso++) {
+        SO *pso = apso[ipso];
+        int clsg = ClsgClipEdgeToObject((GEOM *)pso, start, end, 2, alsg);
+        int ilsg = 0;
+        if (clsg > 0 && alsg[0].as[0] == 0.0f) {
+            if (grf & 1)
+                ilsg = 1;
         }
-        if (first < hits && buffer[first].as[0] < bestKey) {
-            bestKey = buffer[first].as[0];
-            best = object;
-            if (out != 0)
-                *out = buffer[first];
+        if (ilsg < clsg && alsg[ilsg].as[0] < uBest) {
+            uBest = alsg[ilsg].as[0];
+            psoBest = pso;
+            if (plsg != 0)
+                *plsg = alsg[ilsg];
         }
     }
-    return best;
+    return psoBest;
 }

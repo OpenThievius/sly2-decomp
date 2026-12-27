@@ -8,16 +8,16 @@ extern const ARGTYPES<7> RO_002A3ED8;
 CRef func_0010B230(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<7> aotyp = RO_002A3ED8;
-    VECTOR byPointer;
-    VECTOR vecA;
-    VECTOR vecB;
-    float g0;
-    float g1;
-    float g2;
-    float g3;
-    RefSetArgsFromSplice(7, args, &aotyp, &g0, &g1, &byPointer, &g2, &g3, &vecA, &vecB);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
-    func_00142310(object, &byPointer, *(QW *)&vecA, *(QW *)&vecB, g0, g1, g2, g3);
-    return refResult;
+    VECTOR pair11CC;
+    VECTOR vecLaunch;
+    VECTOR omega;
+    float g11C4;
+    float g11C8;
+    float g11D4;
+    float g11D8;
+    RefSetArgsFromSplice(7, args, &aotyp, &g11C4, &g11C8, &pair11CC, &g11D4, &g11D8, &vecLaunch, &omega);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    func_00142310(object, &pair11CC, *(QW *)&vecLaunch, *(QW *)&omega, g11C4, g11C8, g11D4, g11D8);
+    return ref;
 }

@@ -11,10 +11,9 @@ int func_0023AFA8(unsigned int, SifRpcPacket *, int, int, int, int);
 extern char B_0044A600[];
 int sceSifBindRpc(SifRpcClient *client, int serverId, int mode) {
     SEMAPARAM param;
-    SifRpcPacket *packet;
     client->field_0x10 = 0;
     client->field_0x24 = 0;
-    packet = func_00236C28(B_0044A600);
+    SifRpcPacket *packet = func_00236C28(B_0044A600);
     if (packet == 0) {
         return -1;
     }

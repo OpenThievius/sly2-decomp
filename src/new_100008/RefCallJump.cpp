@@ -1,22 +1,20 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-struct BASIC;
 extern "C" const ARGTYPES<5> RO_002A3D60;
-extern "C" void AddSeqRecordJump(BASIC *, int, int, int, int, int);
+extern "C" void AddSeqRecordJump(BASIC *, int, int, int, int fAsync, int);
 
 CRef RefCallJump(BASIC *object, int count, CRef *args)
 {
-    ARGTYPES<5> aotyp;
-    int v0;
-    int v1;
-    int v2;
-    int v3;
-    int v4;
-    aotyp = RO_002A3D60;
-    RefSetArgsFromSplice(5, args, &aotyp, &v0, &v1, &v2, &v3, &v4);
+    ARGTYPES<5> aotyp = RO_002A3D60;
+    int arg0;
+    int arg1;
+    int arg2;
+    int fAsync;
+    int arg3;
+    RefSetArgsFromSplice(5, args, &aotyp, &arg0, &arg1, &arg2, &fAsync, &arg3);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddSeqRecordJump(object, v0, v1, v2, v3, v4);
+    AddSeqRecordJump(object, arg0, arg1, arg2, fAsync, arg3);
     return ref;
 }

@@ -3,6 +3,7 @@
 #include "stepguard.h"
 #include "goalb9.h"
 #include "clock.h"
+#include "goals.h"
 extern "C" void Goal_Pop(GOAL **);
 extern "C" GOAL *func_00205438(STEPGUARD *, int);
 extern "C" void func_0017D058(GOALB9 *pgoal, int state)
@@ -14,13 +15,13 @@ extern "C" void func_0017D058(GOALB9 *pgoal, int state)
     pgoal->tState = g_2dded0.t;
     if (state != 0) {
         if (state == 1) {
-            GOALANIM *panim = (GOALANIM *)func_00205438(GOAL_GUARD(pgoal), 0x9D);
+            GOALANIM *panim = (GOALANIM *)func_00205438(GOAL_GUARD(pgoal), GOALCID_Anim);
             panim->sgs = 2;
             panim->Activate();
-            pgoal->field_0x3C = 0;
+            pgoal->svPath = 0.0f;
         }
     } else {
-        GOALANIM *panim = (GOALANIM *)func_00205438(GOAL_GUARD(pgoal), 0x9D);
+        GOALANIM *panim = (GOALANIM *)func_00205438(GOAL_GUARD(pgoal), GOALCID_Anim);
         panim->sgs = 9;
         panim->Activate();
     }

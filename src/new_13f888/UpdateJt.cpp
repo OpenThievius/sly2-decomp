@@ -3,6 +3,7 @@
 #include "goals.h"
 #include "jt.h"
 #include "joy.h"
+#include "goalstack.h"
 
 extern "C" {
 void UpdateStep(JT *pjt, float dt);
@@ -22,13 +23,11 @@ int FActiveCplcy(void *pcplcy);
 int GrfbtnVjoyPressedWithin(JOY *pjoy, int grfbtn, float dt);
 void ClearPadPressedBits(JOY *pjoyGlobal, int grfbtn);
 void GadgetMenu_Open(void *pgadgetmenu);
-void GoalStack_Update(GOALSTACK *pgoalstack);
 extern char B_002DE2E0;
 extern JOY B_002DFC00;
 extern char B_003DA0F0;
 }
 
-/* JT slot 16 (Update) */
 void UpdateJt(JT *pjt, float dt)
 {
     UpdateStep(pjt, dt);
@@ -60,7 +59,7 @@ void UpdateJt(JT *pjt, float dt)
     if (!FActiveCplcy(&B_002DE2E0)) {
         JOY *pjoy = pjt->pjoy;
         if (pjoy->vjoym == 1 && GrfbtnVjoyPressedWithin(pjoy, 0x100, 0.0f)
-            && (B_002DFC00.grfbtnLatest & 0x108) == 0x100) {
+            && (B_002DFC00.grfbtnLatest & (JOYBTN_Select | JOYBTN_R1)) == JOYBTN_Select) {
             ClearPadPressedBits(&B_002DFC00, 0x100);
             GadgetMenu_Open(&B_003DA0F0);
         }

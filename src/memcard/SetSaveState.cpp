@@ -37,7 +37,6 @@ void SetMemoryCardDisplayMode(MEMCARDMENU *, int);
 int BusyMenu_FShowing(void *);
 void BusyMenu_Hide(void *);
 void MemcardMenu_SetState(MEMCARDMENU *, int);
-void StartBackgroundJob(MEMCARD *, MCPMFARG);
 CRef RefGetGameSaveValue(void *, void *);
 void ResetSaveKeepingOptions(SLOT *, int);
 int CompareMemoryCardEntryTimes(MCFILEINFO *, MCFILEINFO *);
@@ -70,7 +69,7 @@ void SetSaveState(SAVE *save, int state)
         break;
     case MEMORY_CARD_STATE_READY:
         save->pslotNewest = &save->aslot[0];
-        for (int slotIndex = 0; slotIndex < 3; slotIndex++) {
+        for (int slotIndex = 0; slotIndex < SAVE_SLOT_COUNT; slotIndex++) {
             SLOT *slot = &save->aslot[slotIndex];
             float playTime = RefGetGameSaveValue(B_003DD490.psavepathDt, slot).m_tag.m_g;
             if (playTime != 0.0f) {

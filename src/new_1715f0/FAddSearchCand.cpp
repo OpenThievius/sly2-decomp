@@ -1,48 +1,38 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
 #include "vu0inline.h"
+#include "lm.h"
+#include "goalsearch.h"
 
-struct Entry_172798 { QW pos; float heading; char pad[0xC]; };
-struct Owner_172798 {
-    QW source;
-    char pad0[0x10 - 0x10];
-    float baseHeading;
-    unsigned count;
-    char pad1[0x20 - 0x18];
-    Entry_172798 entries[0x40];
-    char pad2[0x820 - 0x20 - 0x40 * 0x20];
-    QW target;
-};
+int FCheckLm(LM *, float);
+float RadNormalize(float);
 
 extern "C" {
 void ConvertOffsetToSpherical(QW, float *, float *, float *);
-int FCheckLm__FP2LMf(const void *, float);
-float RadNormalize__Ff(float);
-extern const char RO_002A53C0[];
-extern const char RO_002A53C8[];
+extern LM RO_002A53C0;
+extern LM RO_002A53C8;
 
-int FAddSearchCand(Owner_172798 *self)
+int FAddSearchCand(SEARCH *search)
 {
-    float parts[3];
-    QW target = self->target;
-    QW source = self->source;
-    QW delta = VectorSub(target, source);
-    ConvertOffsetToSpherical(delta, &parts[0], &parts[1], &parts[2]);
-    float third = parts[2];
-    if (FCheckLm__FP2LMf(RO_002A53C0, third) == 0)
+    float pan, tilt, length;
+    QW posCand = search->posCand;
+    QW posOrigin = search->posOrigin;
+    QW offset = VectorSub(posCand, posOrigin);
+    ConvertOffsetToSpherical(offset, &pan, &tilt, &length);
+    if (!FCheckLm(&RO_002A53C0, length))
         return 0;
-    if (FCheckLm__FP2LMf(RO_002A53C8, parts[1]) == 0)
+    if (!FCheckLm(&RO_002A53C8, tilt))
         return 0;
-    unsigned index = self->count;
-    if (index >= 0x40)
+    u32 icand = search->ccand;
+    if (icand >= 64)
         return 0;
-    Entry_172798 *entry = &self->entries[index];
-    self->count = index + 1;
-    entry->pos = self->target;
-    float heading = RadNormalize__Ff(parts[0] - self->baseHeading);
-    entry->heading = heading;
-    if (heading < 0.0f)
-        entry->heading = 6.2831855f - heading;
+    SEARCHCAND *pcand = &search->acand[icand];
+    search->ccand = icand + 1;
+    pcand->pos = search->posCand;
+    float rad = RadNormalize(pan - search->radOrigin);
+    pcand->rad = rad;
+    if (rad < 0.0f)
+        pcand->rad = 6.2831855f - rad;
     return 1;
 }
 }

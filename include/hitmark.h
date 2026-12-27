@@ -6,6 +6,6 @@
 #include "rip.h"
 
 struct STUCK : RIP {
-    /* 0xF0 */ s32 anchor; /* the transform its position and rotation are given in */
+    /* 0xF0 */ struct XF *anchor; /* the transform its position and rotation are given in */
 };
 #endif

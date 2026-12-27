@@ -9,7 +9,7 @@ void SetStepRadTargetDir(void *, QW);
 }
 extern "C" void StartMurrayThrow(MURRAY *pmurray, LO *plo)
 {
-    SetMurrayState(pmurray, 7);
+    SetMurrayState(pmurray, MURRAYS_ThrowAim);
     if (plo) {
         QW posTarget = PosLoWorld(plo);
         pmurray->posThrowTarget = posTarget;

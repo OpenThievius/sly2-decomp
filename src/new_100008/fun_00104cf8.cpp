@@ -2,15 +2,14 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-struct BOMB;
-extern "C" void DetonateBomb(BOMB *);
+#include "bomb.h"
 
-extern "C" CRef func_00104CF8(BOMB *object, int count, CRef *args)
+extern "C" CRef func_00104CF8(BOMB *bomb, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
-    DetonateBomb(object);
-    return refResult;
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    DetonateBomb(bomb);
+    return ref;
 }
 

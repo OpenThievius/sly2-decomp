@@ -44,7 +44,7 @@ extern "C" void Swarm_Render(SWARM *pswarm)
             }
             if (__builtin_fabsf(prider->roll) > 0.01f)
                 mat = MultiplyRotations(mat, LoadRotateMatrixRad(g_2a2dc0, prider->roll));
-            MATRIX4 *pmat = &matWorld; /* retail keeps this address in $s1 across the loop's calls and stores the rows and the last word through it */
+            MATRIX4 *pmat = &matWorld;
             __as__6VECTORG9VU_VECTOR(&pmat->row[3], pos);
             pmat->row[0] = mat.row[0];
             pmat->row[1] = mat.row[1];
@@ -53,7 +53,7 @@ extern "C" void Swarm_Render(SWARM *pswarm)
             matWorld.mat[1][3] = 0.0f;
             matWorld.mat[0][3] = 0.0f;
             pmat->mat[3][3] = 1.0f;
-            LO *plo = pswarm->ploRender; /* retail loads it before the matrix's zero words are stored */
+            LO *plo = pswarm->ploRender;
             func_001A5EE8(plo, pmat, 1.0f, 1.0f);
         }
     }

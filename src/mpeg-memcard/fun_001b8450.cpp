@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "murray.h"
 extern "C" int func_00144388(void *);
@@ -9,7 +10,7 @@ int func_001B8450(MURRAY *pmurray, void *pso)
     int level = func_00144388(pmurray);
     if (pmurray->psoDropped != 0 && func_001A6AF8(pso, pmurray->psoDropped) != 0) {
         level = IMax(level, 3);
-    } else if (pmurray->state == 0xf) {
+    } else if (pmurray->state == MURRAYS_CarryThrow) {
         level = func_00220498(pmurray->PvCarry(), pso, level);
     }
     return level;

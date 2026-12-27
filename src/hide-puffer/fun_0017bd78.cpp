@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "goal.h"
 #include "goals.h"
@@ -12,11 +13,11 @@ int FGoalNoticeDone(GOALNOTICE *);
 void func_0017BD78(GOALB2 *pgoal)
 {
     func_001EEF98(pgoal);
-    int fCan = func_00209098(((void *)pgoal->pstep));
+    int fCan = func_00209098((void *)pgoal->pstep);
     func_0017B9C0(pgoal);
     while (func_001EF0A8(pgoal) == 0) {
-        int nState = pgoal->state;
-        switch (nState) {
+        int previousState = pgoal->state;
+        switch (previousState) {
         case 0:
             if (fCan != 0)
                 func_0017B8B0(pgoal, 2);
@@ -40,7 +41,7 @@ void func_0017BD78(GOALB2 *pgoal)
                 func_0017B8B0(pgoal, 0);
             break;
         }
-        if (nState == pgoal->state)
+        if (previousState == pgoal->state)
             break;
     }
 }

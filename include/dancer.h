@@ -7,6 +7,11 @@
 #include "step.h"
 #include "asega.h"
 
+/* DANCERMOVE::astep: the dance done right, a wrong press and a missed cue */
+#define STEP_HIT 0
+#define STEP_WRONG 1
+#define STEP_MISSED 2
+
 struct DANCERSTEP {
     /* 0x0 */ s32 oid;      /* AddDancerMove sets it, ResolveDancerMoves and PlayDancerMove read it (-1 = none) */
     /* 0x4 */ void *paseg;  /* the animation ResolveDancerMoves finds for the id; PlayDancerMove plays it */

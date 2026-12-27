@@ -3,55 +3,58 @@
 #include "pairhandle.h"
 #include "geom.h"
 #include "so.h"
-struct CLIP { QW pos; QW normal; QW rest[4]; };
+#include "lsg.h"
+#include "splicebuiltins.h"
 extern "C" {
 CPair *PpairNew(void);
 CRef *SetScriptValueVector(CRef *, QW *);
 CRef *SetScriptValueChain(CRef *, CPair *);
-int ClsgClipEdgeToObject(GEOM *, QW, QW, int, CLIP *);
+int ClsgClipEdgeToObject(GEOM *, QW, QW, int, LSG *);
 }
-extern "C" CRef RefOpHitTestObjectsImpl(int op, int unused, CRef *aref, struct CFrame *pframe)
+/* Clips the edge from aref[1] to aref[2] against the geometry of the objects of the list aref[0]. For BUILTIN_HIT_TEST_OBJECTS the result
+   lists (object, both ends of the clipped segment) for every hit; otherwise it is (object, the far end) of the first hit. */
+extern "C" CRef RefOpHitTestObjectsImpl(int builtin, int carg, CRef *aref, struct CFrame *pframe)
 {
     CRef result;
     result.m_tagk = TAGK_Nil;
-    if (aref[0].m_tagk == 0) {
+    if (aref[0].m_tagk == SCRIPT_TAG_EMPTY_LIST) {
         result = aref[0];
     } else {
         PairHandle first(0);
         PairHandle last(0);
-        CLIP clip;
-        for (CPair *node = aref[0].m_tag.m_ppair; node != 0; node = node->next) {
-            CRef *pend = &aref[2];
-            SO *pobj = (SO *)node->ref.m_tag.m_pbasic;
-            if (pobj != 0) {
-                for (int index = 0; index < pobj->cgeom; index++) {
-                    GEOM *pelem = &pobj->ageom[index];
-                    CRef *pstart = &aref[1];
-                    if (!(pelem->grf & (0x8000L << 35)) &&
-                        ClsgClipEdgeToObject(pelem, *(QW *)pstart->m_tag.m_pvector, *(QW *)pend->m_tag.m_pvector, 1, &clip) > 0) {
-                        CPair *pnewA = PpairNew();
-                        PairHandle pairA(pnewA);
-                        CPair *pnewB = PpairNew();
-                        PairHandle pairB(pnewB);
-                        pairA.p->ref.SetBasic(pobj);
-                        PairHandle_Assign(&pairA.p->next, pairB.p);
-                        if (op == 0x7B) {
-                            CPair *pnewC = PpairNew();
-                        PairHandle pairC(pnewC);
-                            CPair *pnewD = PpairNew();
-                        PairHandle pairD(pnewD);
-                            SetScriptValueVector(&pairB.p->ref, &clip.pos);
-                            PairHandle_Assign(&pairB.p->next, pairC.p);
-                            SetScriptValueVector(&pairC.p->ref, &clip.normal);
-                            SetScriptValueChain(&pairD.p->ref, pairA.p);
+        LSG lsg;
+        for (CPair *ppair = aref[0].m_tag.m_ppair; ppair != 0; ppair = ppair->next) {
+            CRef *prefEnd = &aref[2];
+            SO *pso = (SO *)ppair->ref.m_tag.m_pbasic;
+            if (pso != 0) {
+                for (int igeom = 0; igeom < pso->cgeom; igeom++) {
+                    GEOM *pgeom = &pso->ageom[igeom];
+                    CRef *prefStart = &aref[1];
+                    if (!(pgeom->grf & GEOM_HIDDEN) &&
+                        ClsgClipEdgeToObject(pgeom, *(QW *)prefStart->m_tag.m_pvector, *(QW *)prefEnd->m_tag.m_pvector, 1, &lsg) > 0) {
+                        CPair *ppairNewObject = PpairNew();
+                        PairHandle object(ppairNewObject);
+                        CPair *ppairNewPos = PpairNew();
+                        PairHandle pos(ppairNewPos);
+                        object.p->ref.SetBasic(pso);
+                        PairHandle_Assign(&object.p->next, pos.p);
+                        if (builtin == BUILTIN_HIT_TEST_OBJECTS) {
+                            CPair *ppairNewPosEnd = PpairNew();
+                            PairHandle posEnd(ppairNewPosEnd);
+                            CPair *ppairNewHit = PpairNew();
+                            PairHandle hit(ppairNewHit);
+                            SetScriptValueVector(&pos.p->ref, &lsg.apos[0]);
+                            PairHandle_Assign(&pos.p->next, posEnd.p);
+                            SetScriptValueVector(&posEnd.p->ref, &lsg.apos[1]);
+                            SetScriptValueChain(&hit.p->ref, object.p);
                             if (first.p != 0)
-                                PairHandle_Assign(&last.p->next, pairD.p);
+                                PairHandle_Assign(&last.p->next, hit.p);
                             else
-                                PairHandle_Assign(&first.p, pairD.p);
-                            PairHandle_Assign(&last.p, pairD.p);
+                                PairHandle_Assign(&first.p, hit.p);
+                            PairHandle_Assign(&last.p, hit.p);
                         } else {
-                            SetScriptValueVector(&pairB.p->ref, &clip.normal);
-                            SetScriptValueChain(&result, pairA.p);
+                            SetScriptValueVector(&pos.p->ref, &lsg.apos[1]);
+                            SetScriptValueChain(&result, object.p);
                             return result;
                         }
                     }
@@ -61,7 +64,7 @@ extern "C" CRef RefOpHitTestObjectsImpl(int op, int unused, CRef *aref, struct C
         if (first.p != 0)
             SetScriptValueChain(&result, first.p);
         else
-            result.m_tagk = (TAGK)0;
+            result.m_tagk = SCRIPT_TAG_EMPTY_LIST;
     }
     return result;
 }

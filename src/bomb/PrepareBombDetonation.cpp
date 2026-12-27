@@ -11,43 +11,43 @@ QW *PmatLoWorld(void *);
 extern QW g_2a2dc0;
 }
 
-#define SELF_ROWS ((MATRIX3Q *)self->field_0x190)
+#define DETONATE_ROWS ((MATRIX3Q *)pbomb->field_0x190)
 
-extern "C" void PrepareBombDetonation(BOMB *self, QW pos, QW up)
+extern "C" void PrepareBombDetonation(BOMB *pbomb, QW pos, QW up)
 {
-    if (self->field_0x174 != 0)
+    if (pbomb->field_0x174 != 0)
         return;
-    self->pos180 = pos;
-    self->field_0x174 = 1;
-    self->field_0x1C0 = self->GetVelocityVec();
-    self->field_0x1D0 = self->Slot34();
+    pbomb->pos180 = pos;
+    pbomb->field_0x174 = 1;
+    pbomb->field_0x1C0 = pbomb->GetVelocityVec();
+    pbomb->field_0x1D0 = pbomb->Slot34();
     QW from;
-    switch (self->field_0x170) {
+    switch (pbomb->field_0x170) {
     case 0:
-        from = PmatLoWorld(self)[2];
+        from = PmatLoWorld(pbomb)[2];
         goto rotate;
     case 1: {
-        MATRIX3Q built = BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(self->field_0x1C0, g_2a2dc0);
-        *SELF_ROWS = built;
+        MATRIX3Q built = BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(pbomb->field_0x1C0, g_2a2dc0);
+        *DETONATE_ROWS = built;
         break;
     }
     case 2:
-        from = PmatLoWorld(self)[0];
+        from = PmatLoWorld(pbomb)[0];
     rotate: {
         MATRIX3Q built = BuildRotateVectorsMatrix(from, up);
-        const MATRIX3Q *pmat = (const MATRIX3Q *)PmatLoWorld(self);
+        const MATRIX3Q *pmat = (const MATRIX3Q *)PmatLoWorld(pbomb);
         MATRIX3Q product, copy;
         copy.row[0] = product.row[0] = TransformVectorRowsFirst(pmat->row[0], built.row[0], built.row[1], built.row[2]);
         copy.row[1] = product.row[1] = TransformVectorRowsFirst(pmat->row[1], built.row[0], built.row[1], built.row[2]);
         product.row[2] = copy.row[2] = TransformVectorRowsFirst(pmat->row[2], built.row[0], built.row[1], built.row[2]);
-        *SELF_ROWS = product;
+        *DETONATE_ROWS = product;
         break;
     }
     case 3: {
-        const MATRIX3Q *pmat = (const MATRIX3Q *)PmatLoWorld(self);
-        SELF_ROWS->row[0] = pmat->row[0];
-        SELF_ROWS->row[1] = pmat->row[1];
-        SELF_ROWS->row[2] = pmat->row[2];
+        const MATRIX3Q *pmat = (const MATRIX3Q *)PmatLoWorld(pbomb);
+        DETONATE_ROWS->row[0] = pmat->row[0];
+        DETONATE_ROWS->row[1] = pmat->row[1];
+        DETONATE_ROWS->row[2] = pmat->row[2];
         break;
     }
     }

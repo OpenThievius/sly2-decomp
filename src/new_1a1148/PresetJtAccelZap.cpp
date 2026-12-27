@@ -5,12 +5,12 @@
 #include "jt.h"
 #include "jtzap.h"
 #include "phys.h"
+#include "clock.h"
 
 extern "C" {
 void AddSoAcceleration(SO *, QW);
 void AccelSoTowardPosSpring(SO *, QW, int, QW, void *);
 extern QW g_2a2dd0;
-#include "clock.h"
 extern char D_002BFA90[];
 }
 
@@ -41,11 +41,11 @@ extern "C" void PresetJtAccelZap(JTZAP *pzap)
         if (((float *)&pjt->velGoal)[2] != velocity[2])
             velocity[2] = LaneZ(pjt->GetVelocityVec());
         AccelSoTowardPosSpring((SO *)pzap->pjt, g_2a2dd0, 0, *(QW *)velocity, D_002BFA90);
-        JT *pjt2 = pzap->pjt;
-        if (((float *)&pjt2->velGoal)[2] != 0.0f) {
+        JT *pjtGoal = pzap->pjt;
+        if (((float *)&pjtGoal->velGoal)[2] != 0.0f) {
             accel[2] = accel[1] = accel[0] = 0.0f;
-            accel[2] = (-((float *)&pjt2->velGoal)[2] - velocity[2]) / g_2dded0.dt;
-            AddSoAcceleration((SO *)pjt2, *(QW *)accel);
+            accel[2] = (-((float *)&pjtGoal->velGoal)[2] - velocity[2]) / g_2dded0.dt;
+            AddSoAcceleration((SO *)pjtGoal, *(QW *)accel);
         }
         break;
     }

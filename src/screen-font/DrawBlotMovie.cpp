@@ -16,7 +16,7 @@ enum MaskMode {
     MASK_END = 4
 };
 
-// func_00217298's second argument: the four state changes around a mask's two draws
+// func_00217298's kind: the four state changes around a mask's two draws
 enum MaskPass {
     MASK_PASS_BEFORE_BEGIN = 1,
     MASK_PASS_BEFORE_END,
@@ -24,12 +24,12 @@ enum MaskPass {
     MASK_PASS_AFTER_END
 };
 
-// What a character's draw function takes: DrawMovieShapeCharacter and the others send it to VU1.
+// SHAPEPARAM (shapecharacter.h) with its two colors by component.
 struct DRAWCONTEXT {
+    int field_0x0;
     int kind;
-    int unknown_0x4;
-    float depth;
-    int unknown_0xC;
+    float base;
+    int limit;
     float add[4];
     float mul[4];
 };
@@ -40,7 +40,7 @@ int IsBlotMovieDrawn(BLOT *);
 void func_002185D0(SPRITE *);
 void AddBlotSetupPacket(BLOT *);
 void func_00217298(BLOT *, int, float); // adds the draw that changes the mask state
-void DrawMovieCharacter(void *, void *, DRAWCONTEXT *, int);
+void DrawMovieCharacter(MOVIECHAR *, AFFINE2D *, DRAWCONTEXT *, int);
 void ClearSl(void *);
 extern VIFS g_2dea28;
 }
@@ -99,37 +99,36 @@ extern "C" void DrawBlotMovie(BLOT *blot)
     for (SLOT *slot = (SLOT *)blot->sl.pvFirst; slot; slot = (SLOT *)slot->pslNext, depth += DEPTH_STEP) {
         if (slot->maskMode == MASK_BEGIN) {
             ClearColors(&context[0]);
-            context[0].depth = depth;
-            context[0].kind = 1;
+            context[0].base = depth;
+            context[0].field_0x0 = 1;
             maskSlot = slot;
             func_00217298(blot, MASK_PASS_BEFORE_BEGIN, depth - 1.0f);
             DrawMovieCharacter(slot->pchar, &slot->xf, &context[0], slot->flag);
-            func_00217298(blot, MASK_PASS_AFTER_BEGIN, context[0].depth + 1.0f);
+            func_00217298(blot, MASK_PASS_AFTER_BEGIN, context[0].base + 1.0f);
         } else if (slot->maskMode == MASK_END) {
             ClearColors(&context[0]);
-            context[0].depth = depth;
-            context[0].kind = 1;
+            context[0].base = depth;
+            context[0].field_0x0 = 1;
             func_00217298(blot, MASK_PASS_BEFORE_END, depth - 1.0f);
             DrawMovieCharacter(maskSlot->pchar, &maskSlot->xf, &context[0], maskSlot->flag);
             maskSlot = 0;
-            func_00217298(blot, MASK_PASS_AFTER_END, context[0].depth + 1.0f);
+            func_00217298(blot, MASK_PASS_AFTER_END, context[0].base + 1.0f);
             if (slot->pchar) {
                 FillColors(&context[1], slot);
                 depth += DEPTH_STEP;
-                context[1].depth = depth;
-                context[1].kind = 1;
+                context[1].base = depth;
+                context[1].field_0x0 = 1;
                 DrawMovieCharacter(slot->pchar, &slot->xf, &context[1], slot->flag);
             }
         } else if (slot->pchar) {
             FillColors(&context[0], slot);
-            context[0].depth = depth;
-            context[0].kind = 1;
+            context[0].base = depth;
+            context[0].field_0x0 = 1;
             DrawMovieCharacter(slot->pchar, &slot->xf, &context[0], slot->flag);
         }
     }
     EndUncached(&g_2dea28);
-    SLOT *slot = (SLOT *)blot->sl.pvFirst;
-    while (slot) {
+    for (SLOT *slot = (SLOT *)blot->sl.pvFirst; slot;) {
         SLOT *queued = slot;
         slot = (SLOT *)slot->pslNext;
         queued->pslNext = 0;

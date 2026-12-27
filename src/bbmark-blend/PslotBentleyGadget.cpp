@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "bentley.h"
 
-/* the slot of a gadget among Bentley's six (BENTLEY::aslot, 0xC bytes each) */
+/* the slot of a gadget among Bentley's six (BENTLEY::aslot) */
 extern "C" BENTLEYSLOT *PslotBentleyGadget(BENTLEY *pbentley, s32 gadget)
 {
     switch (gadget) {

@@ -3,13 +3,13 @@
 #include "cref.h"
 #include "lo.h"
 #include "refsplice.h"
-extern "C" BASIC *func_001F8198(LO *, int);
+extern "C" BASIC *func_001F8198(LO *, int key);
 
-extern "C" CRef RefCallPsaaFindAlo(LO *object, int count, CRef *args)
+extern "C" CRef RefCallPsaaFindAlo(LO *lo, int count, CRef *args)
 {
-    int aotyp = 6;
-    int oid;
-    CRef refResult = RefSetArgsFromSplice(1, args, &aotyp, &oid);
-    refResult.SetBasic(func_001F8198(object, oid));
-    return refResult;
+    int aotyp[1] = {6};
+    int key;
+    CRef ref = RefSetArgsFromSplice(1, args, aotyp, &key);
+    ref.SetBasic(func_001F8198(lo, key));
+    return ref;
 }

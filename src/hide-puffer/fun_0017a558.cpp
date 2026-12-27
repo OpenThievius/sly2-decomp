@@ -1,12 +1,13 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "goal.h"
 #include "stepguard.h"
+#include "sw.h"
 
 extern "C" {
 void GoalFlinch_SetState(GOAL *, int);
-void ReplaceSwHitFx(void *, int, QW, int, HITFX **);
+void ReplaceSwHitFx(SW *, int, QW, STEPGUARD *, HITFX **);
 void func_00174B28();
-extern int B_003DD490;
+extern SW B_003DD490;
 extern QW g_2a2dd0;
 }
 

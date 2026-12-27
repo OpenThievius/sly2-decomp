@@ -15,16 +15,26 @@
 /* a 0x40-byte object id: eight 8-byte halves compared by two of their words (OidEqual) */
 struct OIDB { BYTES8 q[8]; };
 
+/* a cue of a stream, one of the eight-byte records at SNDENT::data */
+struct STREAMCUE {
+    /* 0x0 */ s16 delay; /* UpdateStreamCues: the time after the cue before, in sixtieths of a second */
+    /* 0x2 */ s16 kind;  /* RunStreamCue: which of SNDSYSTEM::aplo it is for, -1 for none */
+    union {
+        /* 0x4 */ s32 oid;    /* RunStreamCue hands it to SetSmaGoal */
+        /* 0x4 */ f32 closed; /* kind 3: SetAloEyesClosed */
+    };
+};
+
 /* a stream's entry: LoadSndFromBrx builds the list at SNDSYSTEM::ents, FFindLevel reads one's level */
 struct SNDENT {
     OIDB oid;                           /* LoadSndFromBrx stores the picked track's id */
     /* 0x40 */ s32 id;                  /* func_001FCFA0 matches it */
     /* 0x44 */ struct SNDENT *next;
-    /* 0x48 */ s32 ref48;               /* LoadSndFromBrx */
+    /* 0x48 */ s32 oidObject;           /* StartStream finds the object whose parts the cues drive by it; -1 for none */
     /* 0x4C */ s32 f4C;                 /* LoadSndFromBrx */
     /* 0x50 */ f32 level;               /* LoadSndFromBrx; FFindLevel returns it */
-    /* 0x54 */ s32 count;               /* LoadSndFromBrx: bytes of data / 8 */
-    /* 0x58 */ void *data;              /* LoadSndFromBrx */
+    /* 0x54 */ s32 count;               /* LoadSndFromBrx: the number of cues */
+    /* 0x58 */ struct STREAMCUE *data;  /* LoadSndFromBrx */
 };
 
 /* a record of SNDSYSTEM::recs (0x48 bytes): LoadSndFromBrx fills the id, then reads the object id into its first 0x40 bytes */
@@ -33,6 +43,8 @@ struct SNDREC {
     /* 0x40 */ s32 id;                  /* func_001FCFF8 matches it */
     /* 0x44 */ struct SNDREC *next;
 };
+
+#define SNDFACTOR_PAUSE 2 /* the row of SNDSYSTEM::grid that pauses a bank's stream emitters while it is 0 */
 
 struct SNDSYSTEM {
     /* 0x00 */ s32 field_0x0;           /* func_001FCD38 clears it */
@@ -45,7 +57,7 @@ struct SNDSYSTEM {
     /* 0x1C */ SLOTHEAP heapAmb;        /* func_001FCD38 (0x70-byte slots), ResetSnd; PvAllocAmb, FreeAmb */
     /* 0x34 */ SLOTHEAP heapStreamAmb;  /* func_001FCD38 (0x3C0-byte slots), ResetSnd; PvAllocStreamAmb, FreeStreamAmb */
     /* 0x4C */ DL dl;                   /* func_001FCD38 (InitDl, 0x38 = ibDle), ResetSnd (ClearDl) */
-    /* 0x58 */ s32 field_0x58;          /* func_001FCD38 clears it; InitStreamAmb pauses a new stream emitter while it is set */
+    /* 0x58 */ s32 fPaused;             /* UpdateSnd has paused the emitters; InitStreamAmb pauses a new stream emitter while it is set */
     /* 0x5C */ s32 field_0x5C;          /* ResetSnd clears it */
     /* 0x60 */ s32 field_0x60;          /* ResetSnd clears it */
     /* 0x64 */ s32 imix;                /* UpdateSndMix sets it (0 to 2: which of the three mixes is audible); func_001FEED0 draws only while it is 0 */
@@ -68,15 +80,15 @@ struct SNDSYSTEM {
     /* 0xF8 */ s32 nbank;               /* LoadSndFromBrx; ResetSnd clears it */
     /* 0xFC */ s32 *banks;              /* LoadSndFromBrx; func_001FD028, func_001FD070 */
     /* 0x100 */ s32 *map;               /* LoadSndFromBrx; func_001FD028 */
-    /* 0x104 */ s32 field_0x104;        /* func_001FCD38 clears it */
+    /* 0x104 */ s32 playbackMode;       /* SetSndPlaybackMode */
     /* 0x108 */ f32 aw[3];              /* UpdateSndMix: the weight of each mix; ResetSnd clears them */
     /* 0x114 */ CLQ clqA;               /* func_001FCD38 */
     /* 0x120 */ CLQ clqB;               /* func_001FCD38 */
     /* 0x12C */ CLQ clqC;               /* func_001FCD38 */
-    /* 0x138 */ s32 field_0x138;        /* ResetSnd clears it */
+    /* 0x138 */ s32 note;               /* func_001FEED0 steps it at random and pitches its sound by it; ResetSnd clears it */
     /* 0x13C */ f32 grid[8][4];         /* the volume factors, [factor][bank]: InitSndSystem sets all 1.0; SetSndbankVolumeFactor
                                            stores one (factor 2 at 0 pauses the bank's emitters); InitStreamAmb reads grid[2][kind] */
-    /* 0x1BC */ f32 field_0x1BC;        /* InitSndSystem sets 1.0 */
+    /* 0x1BC */ f32 volMaster;          /* SetSndbankMasterVolume; InitSndSystem sets 1.0 */
     /* 0x1C0 */ f32 mix[4];             /* each bank's volume, the product of its eight factors in grid: InitSndSystem sets all 1.0;
                                            SetSndbankVolumeFactor recomputes it and hands it to snd_SetMasterVolume (x 1024) */
     /* 0x1D0 */ s32 nstream;           /* LoadSndFromBrx; ResetSnd clears it */
@@ -91,15 +103,15 @@ struct SNDSYSTEM {
     };
     union {
         struct {
-            s32 field_0x204;            /* ResetSnd clears it; the number of stacked stream emitters (UpdateSnd, UpdateSndMix, QueueStream,
+            s32 cpamb;                  /* ResetSnd clears it; the number of stacked stream emitters (UpdateSnd, UpdateSndMix, QueueStream,
                                            SetSndbankVolumeFactor) */
             union {
                 s32 words[8];           /* func_001FCD38 and ResetSnd clear them */
                 STREAMAMB *queue[8];    /* the queue of stream emitters QueueStream fills, func_001FE478 takes one from;
-                                           SetSndbankVolumeFactor pauses or continues the first field_0x204 with bank 1 */
+                                           SetSndbankVolumeFactor pauses or continues the first cpamb with bank 1 */
             };
         };
-        STREAMAMB *apamb[9];            /* the stack: apamb[field_0x204] is the top one (index 0 overlaps the count) */
+        STREAMAMB *apamb[9];            /* the stack: apamb[cpamb] is the top one (index 0 overlaps the count) */
     };
     union {
         s32 field_0x228;                /* func_001FCD38 clears it; LoadSndFromBrx and ResetSnd hand its address to func_00259B48 */
@@ -115,7 +127,7 @@ struct SNDSYSTEM {
 SLY2_OFFSET_CHECK(SNDSYSTEM, grid, 0x13C);
 SLY2_OFFSET_CHECK(SNDSYSTEM, mix, 0x1C0);
 SLY2_OFFSET_CHECK(SNDSYSTEM, pambStream, 0x200);
-SLY2_OFFSET_CHECK(SNDSYSTEM, field_0x204, 0x204);
+SLY2_OFFSET_CHECK(SNDSYSTEM, cpamb, 0x204);
 SLY2_OFFSET_CHECK(SNDSYSTEM, queue, 0x208);
 SLY2_OFFSET_CHECK(SNDSYSTEM, pambC, 0x228);
 SLY2_OFFSET_CHECK(SNDSYSTEM, total, 0x24C);

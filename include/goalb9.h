@@ -10,6 +10,6 @@
     /* 0x30 */ s32 state;           /* func_0017CE68 writes -1; func_0017D058 (SetState) */ \
     /* 0x34 */ f32 tState;          /* func_0017D058: the clock at the last state change */ \
     /* 0x38 */ f32 sCrv;            /* func_0017D110 stores SMaxCrv or SMinCrv of the guard's path here */ \
-    /* 0x3C */ s32 field_0x3C;      /* func_0017D058 clears it in state 1 */
+    /* 0x3C */ f32 svPath;          /* the speed along the path, smoothed: func_0017CF10; func_0017D058 clears it in state 1 */
 GOAL_CLASS(GOALB9, GOAL, GOALB9_FIELDS)
 #endif

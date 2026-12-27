@@ -2,7 +2,9 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
+
 struct BASIC;
+
 extern "C" CRef *SetScriptValueVectorByValue(CRef *, QW);
 extern "C" QW PosAimAtPlayer(BASIC *, QW);
 extern "C" CRef RefPosAimAtPlayer(BASIC *object, int count, CRef *args)

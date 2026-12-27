@@ -4,16 +4,16 @@
 extern "C" void QueueMovieCharacter(MOVIECHAR *, SLOT *, int);
 extern "C" void PrependSlEntry(SL *, SLOT *);
 
-void QueueSpriteInstanceSlots(SPRITELABEL *label, int index, int alpha)
+void QueueSpriteInstanceSlots(SPRITELABEL *label, int iinst, int fFade)
 {
-    SPRITEINST *inst = (SPRITEINST *)(index * sizeof(SPRITEINST) + (uptr)label->psprite->insts);
-    SLOT *slots = inst->aslot;
-    for (int slot = inst->cslot - 1; slot >= 0; slot--) {
-        SLOT *entry = &slots[slot];
-        if (entry->pchar != 0) {
-            QueueMovieCharacter(entry->pchar, entry, alpha);
-        } else if (entry->maskMode == 4) {
-            PrependSlEntry(&label->pblot->sl, entry);
+    SPRITEINST *inst = (SPRITEINST *)(iinst * sizeof(SPRITEINST) + (uptr)label->psprite->insts);
+    SLOT *aslot = inst->aslot;
+    for (int islot = inst->cslot - 1; islot >= 0; islot--) {
+        SLOT *pslot = &aslot[islot];
+        if (pslot->pchar != 0) {
+            QueueMovieCharacter(pslot->pchar, pslot, fFade);
+        } else if (pslot->maskMode == 4) {
+            PrependSlEntry(&label->pblot->sl, pslot);
         }
     }
 }

@@ -37,7 +37,6 @@ extern int D_002C46B8;
 
 void snd_StartSoundSystem(unsigned int flags) {
     SndStartCommand command;
-    int delay;
     D_002C4660[0] = B_00443B80;
     D_002C4660[1] = B_00444B80;
     D_002C4678[0] = B_00447B80;
@@ -56,7 +55,7 @@ void snd_StartSoundSystem(unsigned int flags) {
             for (;;) {
             }
         }
-        for (delay = 0x270F; delay != -1; delay--) {
+        for (int delay = 0x270F; delay != -1; delay--) {
         }
         if (B_00443800.field_0x24 != 0) {
             break;
@@ -72,7 +71,7 @@ void snd_StartSoundSystem(unsigned int flags) {
             for (;;) {
             }
         }
-        for (delay = 0x270F; delay != -1; delay--) {
+        for (int delay = 0x270F; delay != -1; delay--) {
         }
         if (B_00448440.field_0x24 != 0) {
             break;

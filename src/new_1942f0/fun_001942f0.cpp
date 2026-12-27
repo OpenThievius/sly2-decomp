@@ -4,6 +4,9 @@
 #include "vu0inline.h"
 #include "ps2inline.h"
 #include "vectorquad.h"
+#include "so.h"
+#include "geom.h"
+#include "xp.h"
 /* the target of an attach as func_001942F0 reads it: by class 0xC, 0x22 or 0x26 */
 struct TARGETVIEW { u8 unknown_0x0[0xEC]; int unkEC; u8 unknown_0xF0[0x1C]; float unk10C; u8 unknown_0x110[0x74]; float unk184; u8 unknown_0x188[0x14]; int unk19C; };
 static inline TARGETVIEW *TargetOf(ATTACH *pattach) { return (TARGETVIEW *)pattach->ptarget; }
@@ -11,7 +14,7 @@ extern "C" int FIsBasicDerivedFrom(void *, int);
 extern "C" QW PosLoWorld(void *);
 extern "C" float atan2f(float, float);
 extern "C" void AddSafePointOnMember(void *, int, float);
-extern "C" void AddSafePointOnGeom(void *, int, QW);
+extern "C" void AddSafePointOnGeom(void *, GEOM *, QW);
 void func_001942F0(ATTACH *pattach)
 {
     switch (pattach->kind) {
@@ -44,25 +47,18 @@ void func_001942F0(ATTACH *pattach)
             } else {
                 scale = TargetOf(pattach)->unk184;
             }
-            QW ownerPosition = PosLoWorld(pattach->pjt);
-            QW targetPosition = PosLoWorld(pattach->ptarget);
-            VECTORQUAD difference;
-            difference.q = VectorSub(ownerPosition, targetPosition);
-            float angle = atan2f(difference.v.y, difference.v.x) * scale;
+            QW posPlayer = PosLoWorld(pattach->pjt);
+            QW posTarget = PosLoWorld(pattach->ptarget);
+            VECTORQUAD dpos;
+            dpos.q = VectorSub(posPlayer, posTarget);
+            float angle = atan2f(dpos.v.y, dpos.v.x) * scale;
             AddSafePointOnMember(pattach->pjt->PvPart9E0(), pattach->imember, angle);
         }
         break;
     default: {
-        SURFACE *psurface = (SURFACE *)pattach->pjt->psoSurface;
-        if (psurface) {
-            float level = psurface->unk88;
-            if (0.7f < level) {
-                if (!(psurface->act->flags & 0x20000000UL)) {
-                    if (pattach->pjt->field_0x108C == 0)
-                        AddSafePointOnGeom(pattach->pjt->PvPart9E0(), psurface->unk40, psurface->pos);
-                }
-            }
-        }
+        XP *pxp = (XP *)pattach->pjt->psoSurface;
+        if (pxp && pxp->vecNormal.z > 0.7f && !(pxp->axpd[1].pso->grfso & 0x20000000UL) && pattach->pjt->field_0x108C == 0)
+            AddSafePointOnGeom(pattach->pjt->PvPart9E0(), pxp->axpd[1].pgeom, pxp->axpd[1].posConv);
         break;
     }
     }

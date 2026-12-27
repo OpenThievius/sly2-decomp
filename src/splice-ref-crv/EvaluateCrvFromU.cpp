@@ -4,7 +4,6 @@
 #include "vu0inline.h"
 
 extern "C" {
-int IcvFindCrvU(CRV *pcrv, float u, float *pdu, float *pduSeg);
 void EvaluateBezierPos__FfffP6VECTORN63(float, float, float, QW, QW, QW, QW, QW *, QW *, QW *);
 }
 

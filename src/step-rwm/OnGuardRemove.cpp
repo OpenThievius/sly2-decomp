@@ -9,7 +9,6 @@ void ClearGuardPathMode(STEPGUARD *);
 void ClearGuardSensing(STEPGUARD *);
 void SetGuardMode(STEPGUARD *, int);
 extern "C" void func_00208540(STEPGUARD *, int);
-extern "C" void func_001F17F8(STEPGUARD *, int);
 
 void OnGuardRemove(STEPGUARD *guard)
 {

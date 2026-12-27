@@ -21,7 +21,7 @@ extern "C" void func_001B0B78(SLOTSO *pso)
     }
     pso->field_0x1CC = 300.0f;
     pso->field_0x1D0 = 1000.0f;
-    pso->state = -1;
+    pso->state = SLOTSOS_Nil;
     pso->field_0x230 = -1;
     unsigned grf = pso->grfSw;
     if (((grf ^ 1) & 1) != 0)

@@ -4,15 +4,11 @@
 #include "xf.h"
 #include "vectorquad.h"
 extern "C" QW DecomposeRotateMatrixEuler(float *);
-// Lanes 0..2 of the vector: pextlw packs x and y, pcpyld adds z
-static inline QW Build(float x, float y, float z) {
-    return VectorFromFloats3(x, y, z);
-}
-QW GetXfDofValue(XF *xf, float *mat, QW result) {
+/* Reads the value of the transform's degree of freedom (XF::dof) out of a matrix; `result` is returned for a dof that has none. */
+QW GetXfDofValue(XF *pxf, float *mat, QW result) {
     VECTORQUAD frame;
     float y, x, z;
-    QW built;
-    switch (xf->dof) {
+    switch (pxf->dof) {
     case 1: case 4: case 5: case 9: case 10:
         x = mat[12]; y = mat[13]; z = mat[14];
         goto build;
@@ -24,12 +20,12 @@ QW GetXfDofValue(XF *xf, float *mat, QW result) {
     case 11:
         x = mat[4]; y = mat[8]; z = mat[9];
     build:
-        frame.q = Build(x, y, z);
+        frame.q = VectorFromFloats3(x, y, z);
         result = frame.q;
         break;
     case 12:
         y = mat[5]; x = mat[0]; z = mat[10];
-        frame.q = Build(x, y, z);
+        frame.q = VectorFromFloats3(x, y, z);
         result = frame.q;
         break;
     }

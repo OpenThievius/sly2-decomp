@@ -5,6 +5,7 @@
 #include "m2c_macros.h"
 #include "types.h"
 #include "xfm.h"
+#include "pzo_hide.h"
 #include "bytes8.h"
 #include "include_asm.h"
 #include "step.h"
@@ -14,22 +15,22 @@
 extern SW B_003DD490;
 #endif
 
+/* an XFM followed by its own fields */
+struct XFMOBJECT : XFM {
+    MEMBER member;
+    BYTES8 field_0x104; /* kept across CloneXfm */
+};
+
 extern "C" {
 void InitXfm();                                  /* extern */
 
-void bevy_player_p6_182c70(s32);                 /* extern */
+void bevy_player_p6_182c70(MEMBER *);
 
-void InitXfmObject(s32 object) {
+void InitXfmObject(XFMOBJECT *object) {
     InitXfm();
-    bevy_player_p6_182c70(object + 0xE0);
+    bevy_player_p6_182c70(&object->member);
 }
 }
-
-/* an XFM followed by its own fields: the first is initialised at 0xE0 by InitXfmObject, the eight bytes at 0x104 are kept across the clone */
-struct XFMOBJECT : XFM {
-    u8 unknown_0xE0[0x24];
-    BYTES8 field_0x104; /* reader: CloneXfmObject saves and restores it around CloneXfm */
-};
 
 extern "C" void PostLoLoad();
 
@@ -87,6 +88,9 @@ extern "C" void func_001FF4F0(void *plo, STEP *pstep, QW *pdelta)
         *pdelta = VectorSub(PosLoWorld(plo), pstep->posLocal);
 }
 
+#define STATIC_INIT_PRIORITY 0xFFFF
+#define SLOT_ALIGNMENT 0x10
+
 extern "C" {
 s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
 
@@ -114,25 +118,26 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
+/* The static initializer: counts this module in as a user of each script node heap; the first user creates the heap. */
 void button__static_initialization_and_destruction_0(s32 initialize, s32 priority) {
-    if ((priority == 0xFFFF) && (initialize != 0)) {
+    if ((priority == STATIC_INIT_PRIORITY) && (initialize != 0)) {
         if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, SLOT_ALIGNMENT);
         }
         if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, SLOT_ALIGNMENT);
         }
         if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, SLOT_ALIGNMENT);
         }
         if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, SLOT_ALIGNMENT);
         }
         if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, SLOT_ALIGNMENT);
         }
         if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, SLOT_ALIGNMENT);
         }
     }
 }
@@ -141,6 +146,6 @@ void button__static_initialization_and_destruction_0(s32 initialize, s32 priorit
 extern "C" {
 
 void _GLOBAL__I_button(void) {
-    button__static_initialization_and_destruction_0(1, 0xFFFF);
+    button__static_initialization_and_destruction_0(1, STATIC_INIT_PRIORITY);
 }
 }

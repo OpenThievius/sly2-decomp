@@ -4,15 +4,15 @@
 #include "ps2inline.h"
 #include "lm.h"
 #include "goalpatrol.h"
-struct CM;
+#include "cm.h"
+#include "sw.h"
 extern "C" {
-void *PpoSwFocusBase(void *);
+PO *PpoSwFocusBase(SW *);
 QW PosLoWorld(void *);
 void FindCrvClosestPointAll(void *, QW, void *, QW *, void *, void *, float *);
-QW ConvertCmWorldToScreen(CM *, QW);
 }
 int FCheckLm(LM *, float);
-extern "C" char B_003DD490[];
+extern "C" SW B_003DD490;
 extern "C" CM B_002DDF40;
 extern "C" LM D_002BD480;
 extern "C" LM D_002BD488;
@@ -25,21 +25,21 @@ static inline float GFracLm(LM *plm, float g)
         return 0.0f;
     return (g - plm->gMin) / (plm->gMax - plm->gMin);
 }
-extern "C" int func_0014AA30(GOALPATROL *pobj)
+extern "C" int func_0014AA30(GOALPATROL *pgoal)
 {
     VECTOR posScreen;
-    float s;
+    float sPlayer;
     int iBest = -1;
     float gBest = -1.0f;
-    void *ppo = PpoSwFocusBase(B_003DD490);
-    PATH *ppath = pobj->ppath;
-    FindCrvClosestPointAll(ppath->pcrv, PosLoWorld(ppo), 0, 0, 0, 0, &s);
-    for (int i = 0; i < pobj->ppath->cnode; i++) {
-        PATHNODE *pentry = &pobj->ppath->anode[i];
-        if (pentry->plo == 0)
+    PO *ppo = PpoSwFocusBase(&B_003DD490);
+    PATH *ppath = pgoal->ppath;
+    FindCrvClosestPointAll(ppath->pcrv, PosLoWorld(ppo), 0, 0, 0, 0, &sPlayer);
+    for (int i = 0; i < pgoal->ppath->cnode; i++) {
+        PATHNODE *pnode = &pgoal->ppath->anode[i];
+        if (pnode->plo == 0)
             continue;
-        float ds = s - pobj->ppath->pcrv->as[i];
-        if (pobj->ppath->field_0x50 == 1)
+        float ds = sPlayer - pgoal->ppath->pcrv->as[i];
+        if (pgoal->ppath->field_0x50 == 1)
             ds = -ds;
         float gDist;
         if (FCheckLm(&D_002BD480, ds))
@@ -48,7 +48,7 @@ extern "C" int func_0014AA30(GOALPATROL *pobj)
             gDist = 1.0f - GFracLm(&D_002BD488, ds);
         else
             gDist = 0.0f;
-        *(QW *)&posScreen = ConvertCmWorldToScreen(&B_002DDF40, pobj->ppath->pcrv->apos[i]);
+        *(QW *)&posScreen = ConvertCmWorldToScreen(&B_002DDF40, pgoal->ppath->pcrv->apos[i]);
         float gDepth;
         if (FCheckLm(&D_002BD490, posScreen.z))
             gDepth = GFracLm(&D_002BD490, posScreen.z);
@@ -57,9 +57,9 @@ extern "C" int func_0014AA30(GOALPATROL *pobj)
         else
             gDepth = 0.0f;
         float gCenter;
-        ds = Sqrt(posScreen.x * posScreen.x + posScreen.y * posScreen.y);
-        if (FCheckLm(&D_002BD4A0, ds))
-            gCenter = 1.0f - GFracLm(&D_002BD4A0, ds);
+        float sCenter = Sqrt(posScreen.x * posScreen.x + posScreen.y * posScreen.y);
+        if (FCheckLm(&D_002BD4A0, sCenter))
+            gCenter = 1.0f - GFracLm(&D_002BD4A0, sCenter);
         else
             gCenter = 0.0f;
         float g = gDist * 0.5f + gDepth * 0.15f + gCenter * 0.35f;

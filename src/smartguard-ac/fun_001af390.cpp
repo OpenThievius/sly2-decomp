@@ -2,9 +2,10 @@
 #include "sly2.h"
 #include "pausemenu.h"
 extern "C" void PauseMenu_SetState(PAUSEMENU *, int);
+/* Opens a sub-page over the top page, on the same blot and with the same labels. */
 extern "C" void func_001AF390(PAUSEMENU *pmenu, int citem, PAUSEITEM *aitem)
 {
-    PauseMenu_SetState(pmenu, 3);
+    PauseMenu_SetState(pmenu, PAUSESTATE_SwitchOut);
     PAUSELABELS *plabels;
     BLOT *pblot;
     PAUSEPAGE *ppageNew;

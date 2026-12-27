@@ -4,10 +4,5 @@
 #include "goals.h"
 int func_0017CE30(GOALB8 *pgoal)
 {
-    float diff = ((STEPGUARD *)pgoal->pstep)->sPath - pgoal->sTarget;
-    int result = 1;
-    if (__builtin_fabsf(diff) < 50.0f) {
-    } else
-        result = 0;
-    return result;
+    return __builtin_fabsf(GOAL_GUARD(pgoal)->sPath - pgoal->sTarget) < 50.0f;
 }

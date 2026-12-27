@@ -1,17 +1,7 @@
 #include "sly2.h"
 #include "cref.h"
+#include "splicebuiltins.h"
 extern "C" CRef *SetF32__4CReff(CRef *, float);
-// The index of RefUfo's table of one-float math functions.
-enum UFOK {
-    SCRIPT_MATH_SQUARE_ROOT,
-    SCRIPT_MATH_SINE,
-    SCRIPT_MATH_COSINE,
-    SCRIPT_MATH_TANGENT,
-    SCRIPT_MATH_ARC_SINE,
-    SCRIPT_MATH_ARC_COSINE,
-    SCRIPT_MATH_ARC_TANGENT,
-    SCRIPT_MATH_WRAP_ANGLE
-};
 extern float (*D_002BBB70[])(float);
 
 // Calls a one-float math function of the table on an int or a float value and returns its result as a float.

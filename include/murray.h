@@ -12,6 +12,26 @@ struct IKLIMB;
 struct ASEGA;
 struct ASEG;
 
+/* MURRAY::state (JT + 0x13D0) */
+enum MURRAYS {
+    MURRAYS_Stand = 0,
+    MURRAYS_Run = 1,
+    MURRAYS_Jump = 2,
+    MURRAYS_Flop = 3,
+    MURRAYS_Lift = 4,
+    MURRAYS_Carry = 5,
+    MURRAYS_Mash = 6,
+    MURRAYS_ThrowAim = 7,
+    MURRAYS_Throw = 8,
+    MURRAYS_Attack = 11,
+    MURRAYS_Attach = 13,
+    MURRAYS_Zap = 14,
+    MURRAYS_CarryThrow = 15,
+    MURRAYS_Pipe = 20
+};
+
+#define CID_MURRAY 0x36 /* MURRAY's class in the class table */
+
 struct MURRAY : JT {
     void *PvCarry() { return (char *)this + 0x1910; } /* Murray's carry part, CarryThrow_Init's second one (JT::PvCarry is the first, at 0x11B0): InitMurray, PostMurrayLoad, GetMurrayCpdefi, HandleMurrayMessage, UpdateMurrayActive and func_001B8450 pass its address */
     u8 runBlendA[0xB0]; /* reader: InitMurray (7) starts a run blend part here (func_0020B840); SetMurrayCarryState passes it to ResetRunBlendFootsteps */
@@ -22,7 +42,7 @@ struct MURRAY : JT {
     /* The ASEG pointers below are filled by LoadMurrayFromBrx (14) through SetSoProperties and the list D_002C0270 (an object found by
        its oid, flags 0x300) and applied by SetMurrayState (ApplyAsegToHandle) for the state named: two readers agree */
     /* 0x13E0 */ struct ASEG *pasegState3; /* SetMurrayState, state 3 (key 0x1A1); pasegState3Gadget replaces it when field_0x13E8 is set */
-    /* 0x13E4 */ s32 field_0x13E4; /* func_001B6BA8 */
+    /* 0x13E4 */ struct XP *field_0x13E4; /* the contacts func_001B6DA8 hands on and frees; func_001B6BA8 tests it */
     /* 0x13E8 */ s32 field_0x13E8; /* UseMurrayGadget (100) sets 1 */
     /* 0x13EC */ struct SO *field_0x13EC; /* UpdateMurrayActive (from UpdateMurray, slot 16) */
     /* 0x13F0 */ struct LO *ploCarried; /* what Murray carries: SetMurrayMode (88), SetMurrayAnimBase (90), func_001B81B8 (87) */
@@ -80,7 +100,8 @@ struct MURRAY : JT {
     u8 unknown_0x1628[0x8];
     u8 runBlendD[0xB0]; /* reader: InitMurray (7) starts a run blend part here; func_001B5D30, state 1 */
     /* 0x16E0 */ struct SM *psmFocus; /* func_001B5D30, state 0 */
-    u8 unknown_0x16E4[0x10C];
+    u8 unknown_0x16E4[0xC];
+    /* 0x16F0 */ u8 blendFocus[0x100]; /* func_001B5990 (SolvePlainBlendWeights); MoveMurrayAttack reads the quadwords at 0x1700 and 0x1720 */
     /* 0x17F0 */ struct ASEG *pasegFocusState2; /* func_001B5D30, state 2 */
     /* 0x17F4 */ s32 field_0x17F4; /* InitMurray sets -1 */
     /* 0x17F8 */ f32 tFocusChange; /* func_001B5D30 stores the clock time when field_0x17F4 changes */
@@ -109,7 +130,7 @@ struct MURRAY : JT {
     union {
         struct {
             u8 unknown_0x1850[0xB0];
-            /* 0x1900 */ s32 jumper; /* func_001B8EC0 hands it to FJumperDone and UpdateJumper */
+            /* 0x1900 */ struct JUMPER *jumper; /* func_001B8EC0 hands it to FJumperDone and UpdateJumper; func_001B8D30 starts it */
         };
         u8 part1850[0xB8]; /* reader: InitMurray (7) passes its address to func_0020BD78 */
     };
@@ -144,9 +165,11 @@ struct MURRAY : JT {
     /* 0x19CC */ void *pasegblCarryThrowMurray; /* CARRYTHROW::pasegblThrow: CarryThrow_EnsureBlends */
     /* 0x19D0 */ QW vecCarryAimMurray; /* CARRYTHROW::vecAim: CarryThrow_Init sets (1000, 0, 0) */
     /* 0x19E0 */ QW vecCarryLaunchMurray; /* CARRYTHROW::vecLaunch: CarryThrow_Init sets (42, -73, -50) */
-    u8 unknown_0x19F0[0x10];
+    /* 0x19F0 */ QW vecCarryCameraAnchorMurray; /* CARRYTHROW::cameraAnchor: UpdateSeqnodeVjoy and FSeqnodeRecordDone compare it with the aim move's end */
     /* 0x1A00 */ QW velocityCarryMurray; /* CARRYTHROW::velocity: CarryThrow_Launch */
-    u8 unknown_0x1A10[0x2C];
+    u8 unknown_0x1A10[0x10];
+    /* 0x1A20 */ QW posCarryAimEndMurray; /* CARRYTHROW::posAimEnd: the same two readers */
+    u8 unknown_0x1A30[0xC];
     /* 0x1A3C */ struct LO *ploCarryDisplayMurray; /* CARRYTHROW::ploDisplay: CarryThrow_Launch removes it; property list (key 0x24A) */
     u8 unknown_0x1A40[0x10];
     /* 0x1A50 */ struct ASEG *field_0x1A50; /* property list; SetMurrayState applies it in the branch on state 2 (nonmatching draft) */
@@ -281,4 +304,17 @@ SLY2_OFFSET_CHECK(MURRAY, pasegState3Gadget, 0x1AE8);
 SLY2_OFFSET_CHECK(MURRAY, pasegState21, 0x1AEC);
 SLY2_OFFSET_CHECK(MURRAY, field_0x1AF0, 0x1AF0);
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+int FMurrayTryGrabGuard(MURRAY *pmurray);
+void SetMurrayAttackState(MURRAY *murray, int attack);
+void SetMurrayCarryState(MURRAY *m, int carrys);
+void StartMurrayAttackA(MURRAY *pmurray);
+void StartMurrayAttackB(MURRAY *pmurray);
+void func_001B5D30(MURRAY *m, int focus);
+}
+#endif
+
 #endif

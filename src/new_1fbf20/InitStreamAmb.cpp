@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "streamamb.h"
 #include "sndsystem.h"
+#include "amb.h"
 struct AMBVPTR { u8 unknown_0x0[0xC]; void *vptr; };
-extern "C" AMB *InitAmbBase(AMB *);
 extern "C" void SetAmbGrf(AMB *, int, int);
 extern "C" void PauseAmb(AMB *);
 extern "C" int func_001FD080(void *, void *);
@@ -12,7 +12,7 @@ extern char D_002D9BE0[]; /* the vtable of the stream emitter class */
 extern "C" STREAMAMB *InitStreamAmb(STREAMAMB *amb, int record, int start)
 {
     InitAmbBase(amb);
-    amb->sfxid = record;
+    amb->pstreamRecord = (void *)record;
     ((AMBVPTR *)amb)->vptr = D_002D9BE0;
     amb->grfStart = start;
     for (int slot = 5; slot >= 0; --slot) {
@@ -20,11 +20,11 @@ extern "C" STREAMAMB *InitStreamAmb(STREAMAMB *amb, int record, int start)
     }
     SetAmbGrf(amb, 0x801, 0x801);
     SNDSYSTEM *psnd = &B_003DD040;
-    int kind = func_001FD080(psnd, amb->pstreamRecord);
-    if (*(psnd->grid[2] + kind) == 0.0f) {
+    int ibank = func_001FD080(psnd, amb->pstreamRecord);
+    if (*(psnd->grid[SNDFACTOR_PAUSE] + ibank) == 0.0f) {
         PauseAmb(amb);
     }
-    if (psnd->field_0x58) {
+    if (psnd->fPaused) {
         PauseAmb(amb);
     }
     return amb;

@@ -3,7 +3,6 @@
 #include "vu0inline.h"
 #include "jt.h"
 #include "safept.h"
-struct SW;
 extern "C" char B_003DD490[];
 extern "C" const float RO_002A66A0;
 extern "C" int CploFindSwObjectsByClass(void *, int, int, int, int, void **);
@@ -26,7 +25,7 @@ extern "C" void FindBestSafePoint(SAFEPTLIST *list, SAFEPT *out)
         }
     }
     if (best == RO_002A66A0) {
-        memset(out, 0, 0x20);
+        memset(out, 0, sizeof(SAFEPT));
         QW pos = PosLoWorld(list->pjt);
         out->pos = VectorAdd(pos, list->pjt->posLocal);
     }

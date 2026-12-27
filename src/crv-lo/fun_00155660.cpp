@@ -9,30 +9,30 @@ extern "C" int func_001EF0A8(GOALPOSTRUN *);
 extern "C" void func_00155788(GOALPOSTRUN *, int);
 extern "C" QW PosLoWorld(void *);
 
-extern "C" void GoalPostRun_Update(GOALPOSTRUN *goal)
+extern "C" void GoalPostRun_Update(GOALPOSTRUN *pgoal)
 {
-    func_001EEF98(goal);
-    int previous;
-    while (!func_001EF0A8(goal)) {
-        previous = goal->state;
-        if (previous == 0) {
-            GOALB3 *child = (GOALB3 *)goal->pgoalChild;
-            QW posGuard = PosLoWorld(goal->pstep);
-            QW posTarget = PosLoWorld(goal->ptarget);
-            QW delta = VectorSub(posGuard, posTarget);
-            float length = LaneX(SqrtX(DotProductXy(delta, delta)));
-            int result = 0;
-            if (length < 850.0f) {
-                float z = LaneZInGeneralRegister(delta);
-                if (__builtin_fabsf(z) < 400.0f) {
-                    if (child->state)
-                        result = 1;
+    func_001EEF98(pgoal);
+    int stateOld;
+    while (!func_001EF0A8(pgoal)) {
+        stateOld = pgoal->state;
+        if (stateOld == 0) {
+            GOALB3 *pgoalChild = (GOALB3 *)pgoal->pgoalChild;
+            QW posGuard = PosLoWorld(pgoal->pstep);
+            QW posTarget = PosLoWorld(pgoal->ptarget);
+            QW dpos = VectorSub(posGuard, posTarget);
+            float sXy = LaneX(SqrtX(DotProductXy(dpos, dpos)));
+            int fReached = 0;
+            if (sXy < 850.0f) {
+                float dz = LaneZInGeneralRegister(dpos);
+                if (__builtin_fabsf(dz) < 400.0f) {
+                    if (pgoalChild->state)
+                        fReached = 1;
                 }
             }
-            if (result)
-                func_00155788(goal, 1);
+            if (fReached)
+                func_00155788(pgoal, 1);
         }
-        if (goal->state == previous)
+        if (pgoal->state == stateOld)
             return;
     }
 }

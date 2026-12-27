@@ -11,15 +11,14 @@ QW ConvertAloPos(void *plo, int index, QW point);
 extern float D_FLT_002BE904;
 }
 
-
 void func_001843F0(ATTACHZONE *pzone)
 {
     PostLoLoad(pzone);
     if (pzone->radius == 1e10f) {
         QW posObject = PosLoWorld(pzone);
         QW posPoint = ConvertAloPos(pzone, 0, pzone->field_0x110);
-        QW distance = VectorSub(posObject, posPoint);
-        float length = LaneX(SqrtX(SquaredLength(distance)));
+        QW toObject = VectorSub(posObject, posPoint);
+        float length = LaneX(SqrtX(SquaredLength(toObject)));
         pzone->radius = length + D_FLT_002BE904;
     }
 }

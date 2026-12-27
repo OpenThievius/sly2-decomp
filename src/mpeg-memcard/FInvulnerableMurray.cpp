@@ -6,13 +6,13 @@ extern "C" int func_00194640(void *, int);
 int FInvulnerableMurray(MURRAY *pmurray, int grftak)
 {
     switch (pmurray->state) {
-    case 20:
+    case MURRAYS_Pipe:
         if (grftak == 0x4000)
             return 1;
         break;
-    case 15:
+    case MURRAYS_CarryThrow:
         return 1;
-    case 13:
+    case MURRAYS_Attach:
         if (func_00194640(pmurray->PvAttach(), grftak) != 0)
             return 1;
         break;

@@ -2,14 +2,15 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-extern "C" void bevy_jobs_162e38(BASIC *);
+struct JOB;
+extern "C" void bevy_jobs_162e38(JOB *);
 
-extern "C" CRef RefCallCompleteJob(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallCompleteJob(JOB *job, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
-    bevy_jobs_162e38(object);
-    return refResult;
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    bevy_jobs_162e38(job);
+    return ref;
 }
 

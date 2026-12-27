@@ -1,18 +1,16 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-struct BASIC;
 extern "C" const ARGTYPES<2> RO_002A3C70;
-extern "C" void AddBrkTouchObject__FP3BRK3OID(BASIC *, int, int);
+extern "C" void AddBrkTouchObject__FP3BRK3OID(BASIC *, int oid, int data);
 CRef RefAddBrkTouchObject(BASIC *object, int count, CRef *args)
 {
-    ARGTYPES<2> types;
-    int a;
-    int b;
-    types = RO_002A3C70;
-    RefSetArgsFromSplice(2, args, &types, &a, &b);
+    ARGTYPES<2> aotyp = RO_002A3C70;
+    int oid;
+    int data;
+    RefSetArgsFromSplice(2, args, &aotyp, &oid, &data);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddBrkTouchObject__FP3BRK3OID(object, a, b);
+    AddBrkTouchObject__FP3BRK3OID(object, oid, data);
     return ref;
 }

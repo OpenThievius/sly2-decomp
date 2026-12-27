@@ -26,11 +26,11 @@ extern "C" int Swarm_FTakeHit(SWARM *pswarm, WKR *pwkr)
         float dot = LaneX(DotProduct(pwkr->vel, cross));
         prider->offsetVelocity = dot * D_FLT_002BE8A8;
         prider->rollVelocity = GRandInRange(-15.0f, 15.0f);
-        Swarm_SetRiderState(pswarm, prider, 1);
+        Swarm_SetRiderState(pswarm, prider, SWARMRIDERSTATE_Hit);
     } else {
         if (pswarm->pexpl)
             SendTwoVectorMessage(pswarm->pexpl, 4, 0, g_2a2dd0, prider->pos, 0.0f, 0.0f);
-        Swarm_SetRiderState(pswarm, prider, 2);
+        Swarm_SetRiderState(pswarm, prider, SWARMRIDERSTATE_Dead);
     }
     return 1;
 }

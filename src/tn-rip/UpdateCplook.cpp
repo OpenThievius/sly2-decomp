@@ -7,9 +7,10 @@
 #include "cplcy.h"
 #include "amb.h"
 #include "joy.h"
+#include "clq.h"
+#include "lm.h"
 #include "sw.h"
 #include "clock.h"
-struct LM;
 struct SMP;
 extern "C" {
 void UpdateCplcy(CPLOOK *, void *, JOY *);
@@ -23,11 +24,10 @@ void PauseAmb(AMB *);
 void SetCmFov(CM *, float);
 void SetCmLookAt(CM *, QW, QW, float, float);
 QW PosCplookEye(CPLOOK *);
-QW PosCplookAnchor(CPLOOK *);
 CRef RefGetGameSaveValue(void *, void *);
 void CRef_Destruct(CRef *);
 float RadNormalize__Ff(float);
-extern float D_002BD980[3];
+extern CLQ D_002BD980;
 extern float D_002BD990;
 extern float D_002BD994;
 extern float D_002BD998;
@@ -39,13 +39,13 @@ extern SMP D_002BD9A0;
 extern SW B_003DD490;
 }
 
-static inline float GClamp(float g, float gMin, float gMax)
+static inline float Clamp(float value, float low, float high)
 {
-    if (g < gMin)
-        return gMin;
-    if (gMax < g)
-        return gMax;
-    return g;
+    if (value < low)
+        return low;
+    if (high < value)
+        return high;
+    return value;
 }
 
 extern "C" void UpdateCplook(CPLOOK *pcplook, void *pv, JOY *pjoy)
@@ -53,10 +53,10 @@ extern "C" void UpdateCplook(CPLOOK *pcplook, void *pv, JOY *pjoy)
     UpdateCplcy(pcplook, pv, pjoy);
     float u = pcplook->u;
     float yZoom = pjoy->yStickRight;
-    float du = (D_002BD980[0] + u * (D_002BD980[1] + u * D_002BD980[2])) * yZoom * fabsf(yZoom);
+    float du = (D_002BD980.g0 + u * (D_002BD980.g1 + u * D_002BD980.g2)) * yZoom * fabsf(yZoom);
     pcplook->du = du;
     u = u + du * g_2dded0.dt;
-    u = GClamp(u, 0.0f, 1.0f);
+    u = Clamp(u, 0.0f, 1.0f);
     pcplook->u = u;
     if (pcplook->du != 0.0f && 0.0f < u && u < 1.0f) {
         AMB *pamb = (AMB *)pcplook->ambience;
@@ -84,16 +84,15 @@ extern "C" void UpdateCplook(CPLOOK *pcplook, void *pv, JOY *pjoy)
     float radMax;
     GSmooth__FfffP3SMPPf(pcplook->radPan, pcplook->radPanMin, dtHalf, &D_002BD9A0, &radMin);
     GSmooth__FfffP3SMPPf(pcplook->radPan, pcplook->radPanMax, dtHalf, &D_002BD9A0, &radMax);
-    pcplook->dradPan = GClamp(dradPan, radMin, radMax);
+    pcplook->dradPan = Clamp(dradPan, radMin, radMax);
     GSmooth__FfffP3SMPPf(pcplook->radTilt, pcplook->radTiltMin, dtHalf, &D_002BD9A0, &radMin);
     GSmooth__FfffP3SMPPf(pcplook->radTilt, pcplook->radTiltMax, dtHalf, &D_002BD9A0, &radMax);
-    float drad = GClamp(dradTilt, radMin, radMax);
-    pcplook->dradTilt = drad;
+    pcplook->dradTilt = Clamp(dradTilt, radMin, radMax);
     float rFov = B_002DDF40.radFov;
-    float s = (1.0f - rFov) * D_002BD9B0[0] + rFov * D_002BD9B0[1];
-    pcplook->radPan = pcplook->radPan + s * pcplook->dradPan * g_2dded0.dt;
-    pcplook->radTilt = pcplook->radTilt + s * drad * g_2dded0.dt;
-    if (pcplook->radPanMax - pcplook->radPanMin >= 6.2831855f)
+    float turnRate = (1.0f - rFov) * D_002BD9B0[0] + rFov * D_002BD9B0[1];
+    pcplook->radPan = pcplook->radPan + turnRate * pcplook->dradPan * g_2dded0.dt;
+    pcplook->radTilt = pcplook->radTilt + turnRate * pcplook->dradTilt * g_2dded0.dt;
+    if (pcplook->radPanMax - pcplook->radPanMin >= 2.0f * 3.14159274f)
         pcplook->radPan = RadNormalize__Ff(pcplook->radPan);
     QW posEye = PosCplookEye(pcplook);
     SetCmLookAt(&B_002DDF40, posEye, PosCplookAnchor(pcplook), 0.0f, 0.0f);

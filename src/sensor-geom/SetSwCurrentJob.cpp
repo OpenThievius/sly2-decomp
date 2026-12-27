@@ -1,6 +1,6 @@
 #include "job.h"
 #include "sw.h"
-extern "C" int B_002DEB40;
+extern "C" int B_002DEB40; // B_002DEB30.oidJob
 extern "C" void SetSwCurrentJob(SW *psw, JOB *pjob)
 {
     psw->pjobCurrent = pjob;

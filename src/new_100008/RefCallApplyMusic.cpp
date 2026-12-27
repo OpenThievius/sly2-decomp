@@ -1,16 +1,16 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-struct BASIC;
-extern "C" void AddSeqRecordApplyMusic(BASIC *, int);
+struct JSG;
+extern "C" void AddSeqRecordApplyMusic(JSG *, int);
 
-extern "C" CRef RefCallApplyMusic(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallApplyMusic(JSG *jsg, int count, CRef *args)
 {
     int aotyp[1] = {0x13};
-    int a;
-    RefSetArgsFromSplice(1, args, aotyp, &a);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
-    AddSeqRecordApplyMusic(object, a);
-    return refResult;
+    int arg0;
+    RefSetArgsFromSplice(1, args, aotyp, &arg0);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    AddSeqRecordApplyMusic(jsg, arg0);
+    return ref;
 }

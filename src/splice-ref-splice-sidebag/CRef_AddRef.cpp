@@ -1,20 +1,22 @@
 #include "lo.h"
 #include "cref.h"
+#include "crefboxes.h"
+#include "splicenodes.h"
 extern "C" void CRef_AddRef(CRef *pref)
 {
     switch (pref->m_tagk) {
     case TAGK_Matrix:
-        ((int *)pref->m_tag.m_pbasic)[0x10]++;
+        ((MATRIXBOX *)pref->m_tag.m_pmatrix)->cref++;
         break;
     case TAGK_Vector:
     case TAGK_Clq:
-        ((int *)pref->m_tag.m_pbasic)[4]++;
+        ((VECTORBOX *)pref->m_tag.m_pvector)->cref++;
         break;
     case TAGK_Lm:
-        ((int *)pref->m_tag.m_pbasic)[2]++;
+        ((LMBOX *)pref->m_tag.m_plm)->cref++;
         break;
     case TAGK_Smp:
-        ((int *)pref->m_tag.m_pbasic)[3]++;
+        ((SMPBOX *)pref->m_tag.m_psmp)->cref++;
         break;
     case TAGK_Basic: {
         BASIC *pbasic = pref->m_tag.m_pbasic;
@@ -23,9 +25,13 @@ extern "C" void CRef_AddRef(CRef *pref)
         break;
     }
     case TAGK_Pair:
+        pref->m_tag.m_ppair->cref++;
+        break;
     case TAGK_Proc:
+        pref->m_tag.m_pproc->node.cref++;
+        break;
     case TAGK_Method:
-        ((int *)pref->m_tag.m_pbasic)[0]++;
+        pref->m_tag.m_pmethod->node.cref++;
         break;
     }
 }

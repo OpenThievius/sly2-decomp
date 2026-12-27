@@ -96,9 +96,8 @@ int func_0024D5E8(void *context, BitReader *reader, PacketHeader *header)
             u32 packHeaderFlag = GetBits(reader, 1);
             u32 sequenceFlag = GetBits(reader, 1);
             u32 bufferFlag = GetBits(reader, 1);
-            u32 extensionFlag2;
             FlushBits(reader, 3);
-            extensionFlag2 = GetBits(reader, 1);
+            u32 extensionFlag2 = GetBits(reader, 1);
             if (privateFlag == 1) {
                 FlushBits(reader, 48);
                 FlushBits(reader, 48);

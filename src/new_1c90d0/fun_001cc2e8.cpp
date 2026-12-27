@@ -7,6 +7,7 @@
 #include "lo.h"
 #include "asega.h"
 #include "carrypart.h"
+#include "carrythrow.h"
 extern "C" {
 QW PosLoWorld(void *);
 void FindCrvClosestPointFromS(void *, QW, float, int, QW *, int, int, float *);
@@ -21,31 +22,32 @@ void func_001CC168(CARRYPART *, QW, float *, int, float);
 MATRIX4 ConvertXfMat(void *, void *, QW *);
 QW DecomposeRotateMatrixEuler(QW *);
 void func_0012D108(void *, QW);
-void SeekAsega(void *, int, float, float);
+void SeekAsega(ASEGA *, int, float, float);
 void ReblendAsegbl(void *);
 void SetStepRadTargetDir(void *, QW);
 void FixStepAngularVelocity__FP4STEP(void *);
 }
 
-extern "C" void func_001CC2E8(CARRYPART *carry)
+/* The reach's update: aims the two animations at the target, picks how far along their curves and how to weigh them, and turns the player toward it */
+extern "C" void func_001CC2E8(CARRYPART *pcarry)
 {
-    if (carry->state == -1)
+    if (pcarry->state == CARRYTHROWS_Nil)
         return;
     VECTORQUAD posTarget;
     QW rot[3];
-    switch (carry->field_0x90) {
-    case 0: {
-        LO *crv = carry->plo;
-        FindCrvClosestPointFromS(crv, PosLoWorld(carry->pjt), carry->sPath, 0, &posTarget.q, 0, 0, &carry->sPath);
+    switch (pcarry->kind) {
+    case CARRYKIND_CURVE: {
+        LO *pcrv = pcarry->plo;
+        FindCrvClosestPointFromS(pcrv, PosLoWorld(pcarry->pjt), pcarry->sPath, 0, &posTarget.q, 0, 0, &pcarry->sPath);
         break;
     }
-    case 1:
-        posTarget.q = PosLoWorld(carry->ploAnchor);
+    case CARRYKIND_OBJECT:
+        posTarget.q = PosLoWorld(pcarry->ploAnchor);
         break;
-    case 2: {
+    case CARRYKIND_ANCHOR: {
         MATRIX4 mat;
-        LO *target = carry->ploAnchor;
-        mat = __ml__FRC7MATRIX4T0(*target->PmatWorld(), InvertMatrix4Affine(&carry->matBase));
+        LO *ploTarget = pcarry->ploAnchor;
+        mat = __ml__FRC7MATRIX4T0(*ploTarget->PmatWorld(), InvertMatrix4Affine(&pcarry->matBase));
         posTarget.q = mat.row[3];
         QW *rows = mat.row;
         rot[0] = rows[0];
@@ -56,34 +58,34 @@ extern "C" void func_001CC2E8(CARRYPART *carry)
     }
     CARRYPROBE probe;
     VECTORQUAD flat;
-    probe.pcarry = carry;
-    QW posLocal = ConvertAloPos(0, carry->pjt, posTarget.q);
+    probe.pcarry = pcarry;
+    QW posLocal = ConvertAloPos(0, pcarry->pjt, posTarget.q);
     QW squared = DotProductXy(posLocal, posLocal);
     flat.q = posLocal;
     QW root = SqrtX(squared);
     flat.v.y = 0.0f;
     *(u32 *)&flat.v.x = VectorWordX(root);
-    probe.posFlat = ConvertAloPos(carry->pjt, 0, flat.q);
-    float u, sdist, gblend;
-    if (carry->field_0x90 == 2) {
-        MinimizeRange__FPFPvf_fPvffffPfT6(Carry_SDistEndCurves, &probe, &u, &sdist, 0.5f, 0.1f, 0.0f, 1.0f);
-        func_001CC1F8(carry, probe.posFlat, &gblend, 0, u);
+    probe.posFlat = ConvertAloPos(pcarry->pjt, 0, flat.q);
+    float u, sDist, gBlend;
+    if (pcarry->kind == CARRYKIND_ANCHOR) {
+        MinimizeRange__FPFPvf_fPvffffPfT6(Carry_SDistEndCurves, &probe, &u, &sDist, 0.5f, 0.1f, 0.0f, 1.0f);
+        func_001CC1F8(pcarry, probe.posFlat, &gBlend, 0, u);
         QW rot2[3];
-        MATRIX4 inParent = ConvertXfMat(0, carry->pxfSource->pxfParent, rot);
+        MATRIX4 inParent = ConvertXfMat(0, pcarry->pxfSource->pxfParent, rot);
         rot2[0] = inParent.row[0];
         rot2[1] = inParent.row[1];
         rot2[2] = inParent.row[2];
-        func_0012D108(carry->actLook, DecomposeRotateMatrixEuler(rot2));
+        func_0012D108(pcarry->actLook, DecomposeRotateMatrixEuler(rot2));
     } else {
-        MinimizeRange__FPFPvf_fPvffffPfT6(Carry_SDistStartCurves, &probe, &u, &sdist, 0.5f, 0.1f, 0.0f, 1.0f);
-        func_001CC168(carry, probe.posFlat, &gblend, 0, u);
+        MinimizeRange__FPFPvf_fPvffffPfT6(Carry_SDistStartCurves, &probe, &u, &sDist, 0.5f, 0.1f, 0.0f, 1.0f);
+        func_001CC168(pcarry, probe.posFlat, &gBlend, 0, u);
     }
-    SeekAsega(*(void **)carry->ppasega, 0, u * ((ASEG *)carry->pasegbl)->tLength, 0.0f);
-    carry->ablend[1].g = gblend;
-    carry->ablend[0].g = 1.0f - gblend;
-    ReblendAsegbl(carry->pasegbl);
+    SeekAsega(*pcarry->ppasega, 0, u * ((ASEG *)pcarry->pasegbl)->tLength, 0.0f);
+    pcarry->ablend[1].g = gBlend;
+    pcarry->ablend[0].g = 1.0f - gBlend;
+    ReblendAsegbl(pcarry->pasegbl);
     QW target = posTarget.q;
-    QW posJt = PosLoWorld(carry->pjt);
-    SetStepRadTargetDir(carry->pjt, VectorSub(target, posJt));
-    FixStepAngularVelocity__FP4STEP(carry->pjt);
+    QW posJt = PosLoWorld(pcarry->pjt);
+    SetStepRadTargetDir(pcarry->pjt, VectorSub(target, posJt));
+    FixStepAngularVelocity__FP4STEP(pcarry->pjt);
 }

@@ -13,6 +13,7 @@
 struct JMPASEGA { u8 unknown_0x0[0x28]; u64 grfo; u8 unknown_0x30[0x10C - 0x30]; s32 field_0x10C; u8 unknown_0x110[0x124 - 0x110]; s32 field_0x124; u8 unknown_0x128[0x17C - 0x128]; s32 kind; };
 
 struct GEOM;
+struct TN;
 
 struct LANDING { LO *plo; s32 field_0x4; s32 field_0x8; };
 
@@ -47,7 +48,9 @@ struct JMP {
     /* 0xB0 */ f32 field_0xB0; /* SetJmpState, kind 8: the launch velocity's heading, 1 and its height */
     /* 0xB4 */ f32 field_0xB4;
     /* 0xB8 */ f32 field_0xB8;
-    u8 unknown_0xBC[0xC8 - 0xBC];
+    /* 0xBC */ s32 field_0xBC; /* GAdjustJtLandingScore adds a bonus to the landing equal to it; SetJmpBodyState clears it in state -1 */
+    /* 0xC0 */ void *field_0xC0; /* func_0019C870 returns it, outside states 11 to 13 and 17 */
+    /* 0xC4 */ void *field_0xC4; /* the same, in state 17 */
     /* 0xC8 */ struct GEOM *pgeomEdge; /* the shape whose edge the jump holds: UpdateJmpActive hands it to FCheckJtEdgeGrab */
     u8 unknown_0xCC[4];
     /* 0xD0 */ QW posEdge;
@@ -63,16 +66,35 @@ struct JMP {
     /* 0x11C */ f32 field_0x11C; /* 75.0 */
     /* 0x120 */ void *apasegA[5]; /* StartJmpDirectionAseg: the direction animations, picked by field_0x8 (state 2 uses apasegB) */
     /* 0x134 */ void *apasegB[5]; /* StartJmpDirectionAseg; UpdateJmpBodyState applies entry 0 on its own */
-    u8 unknown_0x148[0x164 - 0x148];
+    /* 0x148 */ void *field_0x148; /* SetJmpBodyState: the animation of states 9, 10 and 18, and of kind 13 */
+    /* 0x14C */ void *field_0x14C; /* of state 16 */
+    u8 unknown_0x150[4];
+    /* 0x154 */ void *pasegEdge; /* of state 17, on an edge */
+    /* 0x158 */ void *field_0x158; /* of kind 14, outside states 2 and 3 */
+    /* 0x15C */ void *field_0x15C; /* of kind 14, in states 2 and 3 */
+    u8 unknown_0x160[0x164 - 0x160];
     /* 0x164 */ f32 field_0x164; /* InitJmp sets 1.0 */
     /* 0x168 */ f32 field_0x168; /* SetJmpState, kind 9: the character's field_0x260 before it changes the gravity ratio */
     /* 0x16C */ s32 field_0x16C;
-    u8 unknown_0x170[4];
+    /* 0x170 */ struct TN *field_0x170; /* bevy_player_p18_gadget_glide_steer moves the player from the tunnel at field_0x16C into this one while he falls */
     /* 0x174 */ s32 field_0x174; /* SetJmpState, kind 9, sets 1 */
-    u8 unknown_0x178[0x1C0 - 0x178];
+    /* 0x178 */ void *pasegGlideStart; /* SetJmpBodyState: the animation of state 19 */
+    /* 0x17C */ f32 uIdle;    /* 0x17C to 0x1AC: the weights of pasegblGlide (state 20): at rest, left, right, forward and back */
+    u8 unknown_0x180[8];
+    /* 0x188 */ f32 uLeft;
+    u8 unknown_0x18C[8];
+    /* 0x194 */ f32 uRight;
+    u8 unknown_0x198[8];
+    /* 0x1A0 */ f32 uForward;
+    u8 unknown_0x1A4[8];
+    /* 0x1AC */ f32 uBack;
+    u8 unknown_0x1B0[8];
+    /* 0x1B8 */ void *pasegblGlide; /* the blended animation of state 20 */
+    /* 0x1BC */ struct TN *ptnGlide; /* the tunnel states 19 and 20 put the player in */
     /* 0x1C0 */ f32 dxGlide;  /* bevy_player_p18_gadget_glide_force, state 20: the local x speed to smooth toward */
     /* 0x1C4 */ f32 dzGlide;  /* the same for z */
-    u8 unknown_0x1C8[0x1D0 - 0x1C8];
+    /* 0x1C8 */ void *pasegState22; /* SetJmpBodyState: the animation of state 22 */
+    u8 unknown_0x1CC[0x1D0 - 0x1CC];
     /* 0x1D0 */ LANDING landing;
     u8 unknown_0x1DC[0x1F0 - 0x1DC];
     /* 0x1F0 */ ACTVAL *pactval;

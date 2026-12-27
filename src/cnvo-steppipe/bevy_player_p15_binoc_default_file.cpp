@@ -7,6 +7,9 @@
 #include "cm.h"
 #include "sly2.h"
 #include "jt.h"
+#include "sly.h"
+#include "murray.h"
+#include "bentley.h"
 #include "asega.h"
 #include "binoc.h"
 #include "blot.h"
@@ -20,6 +23,8 @@
 #include "stackframe.h"
 #include "taskorder.h"
 
+#define PI 3.14159274f
+
 struct SNDSYSTEM;
 
 extern "C" void InitBinocHud_19CBF8(BINOCHUD *, BINOC *);
@@ -27,13 +32,13 @@ extern "C" void InitBinocHud_19CBF8(BINOCHUD *, BINOC *);
 void bevy_player_p15_binoc_default(BINOC *self, JT *pjt)
 {
     self->pjt = pjt;
-    self->state = -1;
+    self->state = BINOCS_Nil;
     self->mode = -1;
     InitBinocHud_19CBF8(&self->hud, self);
 }
 
 extern "C" {
-void PostBinocHudLoad_19CC30(BINOCHUD *);                      /* extern */
+void PostBinocHudLoad_19CC30(BINOCHUD *);
 
 void PostBinocLoad(BINOC *pbinoc) {
     PostBinocHudLoad_19CC30(&pbinoc->hud);
@@ -44,18 +49,18 @@ extern "C" void SetBinocState(BINOC *, int);
 
 extern "C" void StartBinoc(BINOC *binoc, int mode, void *so, void *blot)
 {
-    if (binoc->state != -1) {
+    if (binoc->state != BINOCS_Nil) {
         if (binoc->mode == 1)
             return;
         if (mode != 1)
             return;
-        SetBinocState(binoc, 2);
-        SetBinocState(binoc, -1);
+        SetBinocState(binoc, BINOCS_Lower);
+        SetBinocState(binoc, BINOCS_Nil);
     }
     binoc->mode = mode;
     binoc->so = (STEP *)so;
     binoc->blot = (BLOT *)blot;
-    SetBinocState(binoc, 0);
+    SetBinocState(binoc, BINOCS_Raise);
 }
 
 extern "C" void SetBinocState_19CCE8(BINOC *, int);
@@ -71,7 +76,7 @@ extern "C" void StopBinoc(BINOC *pbinoc)
             return;
         }
     }
-    SetBinocState_19CCE8(pbinoc, 2);
+    SetBinocState_19CCE8(pbinoc, BINOCS_Lower);
 }
 
 void SetBinocHudBlot(BINOCHUD *, BLOT *);
@@ -101,13 +106,13 @@ static inline void ClearVectorXyz(VECTOR *pvec)
     pvec->x = 0.0f;
 }
 
-/* Moves the binoculars to a new state (-1 away, 0 raising, 1 up, 2 lowering): leaves the old one, enters the new one and plays its animation */
+/* Moves the binoculars to a new state (BINOCS): leaves the old one, enters the new one and plays its animation */
 extern "C" void SetBinocState(BINOC *binoc, int state)
 {
     if (state == binoc->state)
         return;
     switch (binoc->state) {
-    case 1:
+    case BINOCS_Up:
         switch (binoc->mode) {
         case 0:
             RevokeCmPolicy(&B_002DDF40, 0xF, CPP_ANIMATED, &B_002DDF40.cplook, binoc->pjt, 0);
@@ -115,10 +120,10 @@ extern "C" void SetBinocState(BINOC *binoc, int state)
         case 1:
             RevokeCmPolicy(&B_002DDF40, 0xF, CPP_MANUAL_OVERRIDE, &B_002DDF40.k30cam, binoc->pjt, 0);
             {
-                STEP *so = binoc->so;
-                if (so) {
-                    so->ReleaseSmKinds(0x3F, 1);
-                    SetSoCnstrForce(so, 0);
+                STEP *pstep = binoc->so;
+                if (pstep) {
+                    pstep->ReleaseSmKinds(0x3F, 1);
+                    SetSoCnstrForce(pstep, 0);
                 }
             }
             binoc->pjt->ReleaseSmKinds(0x3F, 0);
@@ -133,7 +138,7 @@ extern "C" void SetBinocState(BINOC *binoc, int state)
         if (binoc->mode != 2)
             binoc->pjt->Slot87(0);
         break;
-    case -1:
+    case BINOCS_Nil:
         if (binoc->mode == 1) {
             IncrementSwBinocCount(&B_003DD490);
             IncrementSwHandsOff__FP2SW(&B_003DD490);
@@ -152,36 +157,36 @@ extern "C" void SetBinocState(BINOC *binoc, int state)
     binoc->tState = g_2dded0.t;
     ASEG *paseg = 0;
     switch (state) {
-    case 0:
+    case BINOCS_Raise:
         paseg = binoc->pasegRaise;
         break;
-    case 1:
+    case BINOCS_Up:
         switch (binoc->mode) {
         case 0:
             SetCmPolicy(&B_002DDF40, CPP_ANIMATED, &B_002DDF40.cplook, binoc->pjt, 0);
             SetStepRadTarget(binoc->pjt, B_002DDF40.cplook.radPan);
-            SetBinocHudState(&binoc->hud, 0);
+            SetBinocHudState(&binoc->hud, BINOCS_Raise);
             break;
         case 1:
             SetCmPolicy(&B_002DDF40, CPP_MANUAL_OVERRIDE, &B_002DDF40.k30cam, binoc->pjt, 0);
             SetStepRadTarget(binoc->pjt, B_002DDF40.k30cam.radPan);
             {
-                STEP *so = binoc->so;
-                if (so) {
-                    so->RetainSmKinds(0x3F, 1);
-                    SetSoCnstrForce(so, 1);
-                    ClearVectorXyz((VECTOR *)&so->velGoal);
-                    so->Slot35(g_2a2dd0);
-                    so->Slot36(g_2a2dd0);
+                STEP *pstep = binoc->so;
+                if (pstep) {
+                    pstep->RetainSmKinds(0x3F, 1);
+                    SetSoCnstrForce(pstep, 1);
+                    ClearVectorXyz((VECTOR *)&pstep->velGoal);
+                    pstep->Slot35(g_2a2dd0);
+                    pstep->Slot36(g_2a2dd0);
                 }
             }
             SetBinocHudBlot(&binoc->hud, binoc->blot);
-            SetBinocHudState(&binoc->hud, 0);
+            SetBinocHudState(&binoc->hud, BINOCS_Raise);
             binoc->pjt->RetainSmKinds(0x3F, 0);
             break;
         case 2:
             SetCmPolicy(&B_002DDF40, CPP_ANIMATED, &B_002DDF40.cplook, binoc->so, 0);
-            SetBinocHudState(&binoc->hud, 0);
+            SetBinocHudState(&binoc->hud, BINOCS_Raise);
             break;
         }
         ClearVectorXyz((VECTOR *)&binoc->pjt->velGoal);
@@ -193,18 +198,18 @@ extern "C" void SetBinocState(BINOC *binoc, int state)
         if (binoc->mode != 2)
             binoc->pjt->Slot87(1);
         break;
-    case 2:
-        SetBinocHudState(&binoc->hud, 2);
+    case BINOCS_Lower:
+        SetBinocHudState(&binoc->hud, BINOCS_Lower);
         paseg = binoc->pasegLower;
         break;
-    case -1:
+    case BINOCS_Nil:
         switch (binoc->mode) {
         case 0:
         case 2:
-            SetBinocHudState(&binoc->hud, -1);
+            SetBinocHudState(&binoc->hud, BINOCS_Nil);
             break;
         case 1:
-            SetBinocHudState(&binoc->hud, -1);
+            SetBinocHudState(&binoc->hud, BINOCS_Nil);
             DecrementSwBinocCount(&B_003DD490);
             DecrementSwHandsOff__FP2SW(&B_003DD490);
             break;
@@ -222,8 +227,6 @@ extern "C" void SetBinocState(BINOC *binoc, int state)
     ApplyAsegToHandle(paseg, binoc->pjt, 1, &binoc->pasega, 0.0f, 1.0f);
 }
 
-/* the camera manager's binocular settings, read by UpdateBinoc only: a local view of B_002DDF40 */
-
 extern "C" int FAsegaGone(ASEGA *);
 extern "C" void SetBinocState_19D330(BINOC *, int);
 extern "C" void SetStepRadTarget(STEP *, float);
@@ -237,12 +240,12 @@ void UpdateBinoc(BINOC *binoc)
     do {
         state = binoc->state;
         switch (state) {
-        case 0:
+        case BINOCS_Raise:
             binoc->pjt->velGoal = g_2a2dd0;
             if (binoc->pasega == 0 || FAsegaGone(binoc->pasega) != 0)
-                SetBinocState_19D330(binoc, 1);
+                SetBinocState_19D330(binoc, BINOCS_Up);
             break;
-        case 1:
+        case BINOCS_Up:
             binoc->pjt->velGoal = g_2a2dd0;
             switch (binoc->mode) {
             case 0:
@@ -257,10 +260,10 @@ void UpdateBinoc(BINOC *binoc)
                 break;
             }
             break;
-        case 2:
+        case BINOCS_Lower:
             binoc->pjt->velGoal = g_2a2dd0;
             if (binoc->pasega == 0 || FAsegaGone(binoc->pasega) != 0)
-                SetBinocState_19D330(binoc, -1);
+                SetBinocState_19D330(binoc, BINOCS_Nil);
             break;
         }
     } while (state != binoc->state);
@@ -278,14 +281,14 @@ s32 FIsBasicDerivedFrom(void *, s32);
 void func_00201D78(BINOCRECON *, BINOC *);
 
 void InitBinocHud(BINOCHUD *hud, BINOC *pbinoc) {
-    BINOCRECON *target;
+    BINOCRECON *precon;
 
     hud->pbinoc = pbinoc;
-    hud->state = -1;
-    if (FIsBasicDerivedFrom(pbinoc->pjt, 0x35) != 0) {
-        target = (BINOCRECON *)((char *)hud->pbinoc->pjt + 0x1D40);
-        hud->precon = target;
-        func_00201D78(target, pbinoc);
+    hud->state = BINOCS_Nil;
+    if (FIsBasicDerivedFrom(pbinoc->pjt, CID_SLY) != 0) {
+        precon = (BINOCRECON *)((char *)hud->pbinoc->pjt + 0x1D40);
+        hud->precon = precon;
+        func_00201D78(precon, pbinoc);
         return;
     }
     hud->precon = 0;
@@ -302,13 +305,13 @@ extern "C" void func_00201DC8(BINOCRECON *);
 
 extern "C" void PostBinocHudLoad(BINOCHUD *phud)
 {
-    if (FIsBasicDerivedFrom_19D540(phud->pbinoc->pjt, 0x35) != 0) {
+    if (FIsBasicDerivedFrom_19D540(phud->pbinoc->pjt, CID_SLY) != 0) {
         phud->pblotA = (BLOT *)PloFindSwObject_thunk(&B_003DD490, 0x405, 0x35F, 0);
         phud->pblotB = (BLOT *)PloFindSwObject_thunk(&B_003DD490, 0x405, 0x368, 0);
-    } else if (FIsBasicDerivedFrom_19D540(phud->pbinoc->pjt, 0x37) != 0) {
+    } else if (FIsBasicDerivedFrom_19D540(phud->pbinoc->pjt, CID_BENTLEY) != 0) {
         phud->pblotA = (BLOT *)PloFindSwObject_thunk(&B_003DD490, 0x405, 0x360, 0);
         phud->pblotB = (BLOT *)PloFindSwObject_thunk(&B_003DD490, 0x405, 0x369, 0);
-    } else if (FIsBasicDerivedFrom_19D540(phud->pbinoc->pjt, 0x36) != 0) {
+    } else if (FIsBasicDerivedFrom_19D540(phud->pbinoc->pjt, CID_MURRAY) != 0) {
         phud->pblotA = (BLOT *)PloFindSwObject_thunk(&B_003DD490, 0x405, 0x361, 0);
         phud->pblotB = (BLOT *)PloFindSwObject_thunk(&B_003DD490, 0x405, 0x36A, 0);
     }
@@ -325,9 +328,7 @@ extern "C" void SetWantedBlotState(BLOT *, int);
 
 extern "C" void bevy_camera_follow_activity(void *, int, int);
 
-extern "C" void bevy_ui_binoc_recon_202768(BINOCRECON *, int);
-
-extern "C" void func_0019D948();
+extern "C" void func_0019D948(BINOCHUD *);
 
 extern "C" int PlayBlotSpriteLabel(BLOT *, int);
 
@@ -339,15 +340,15 @@ extern "C" char B_004435F0[];
 
 extern "C" void SetBinocHudState(BINOCHUD *phud, int state)
 {
-    int old = phud->state;
-    if (old == state)
+    int stateOld = phud->state;
+    if (stateOld == state)
         return;
-    if (old == -1)
-        func_0019D948();
-    int previous = phud->state;
+    if (stateOld == BINOCS_Nil)
+        func_0019D948(phud);
+    int statePrevious = phud->state;
     phud->state = state;
     switch (state) {
-    case 0:
+    case BINOCS_Raise:
         if (phud->pbinoc->mode == 1)
             bevy_camera_follow_activity(B_002DEB30, 0xC, 0);
         else
@@ -356,7 +357,7 @@ extern "C" void SetBinocHudState(BINOCHUD *phud, int state)
             phud->pblotA->Select(-1);
             PlayBlotSpriteLabel(phud->pblotA, 0x352);
             PlayBlotSpriteLabel(phud->pblotA, 0x351);
-            SeekBlotLabel(phud->pblotA, 0x352, (phud->pbinoc->pjt->radHeading + 3.1415927f) * 0.15915494f);
+            SeekBlotLabel(phud->pblotA, 0x352, (phud->pbinoc->pjt->radHeading + PI) * (1.0f / (2 * PI)));
             SeekBlotLabel(phud->pblotA, 0x351, phud->pbinoc->fov);
         }
         if (phud->pbinoc->mode == 1) {
@@ -367,7 +368,7 @@ extern "C" void SetBinocHudState(BINOCHUD *phud, int state)
         if (phud->precon != 0)
             bevy_ui_binoc_recon_202768(phud->precon, 0);
         break;
-    case 2:
+    case BINOCS_Lower:
         if (phud->pbinoc->mode == 1)
             bevy_camera_follow_activity(B_002DEB30, 0xD, 0);
         else
@@ -379,20 +380,20 @@ extern "C" void SetBinocHudState(BINOCHUD *phud, int state)
         if (phud->precon != 0)
             bevy_ui_binoc_recon_202768(phud->precon, 10);
         break;
-    case -1:
-        if (previous != 2) {
+    case BINOCS_Nil:
+        if (statePrevious != BINOCS_Lower) {
             if (phud->pbinoc->mode == 1)
                 bevy_camera_follow_activity(B_002DEB30, 0xD, 0);
             else
                 bevy_camera_follow_activity(B_002DEB30, 8, 0);
         }
-        if (phud->pblotA != 0 && phud->pblotA->blots != 0) {
-            SetBlotState(phud->pblotA, 1);
-            SetWantedBlotState(phud->pblotA, 1);
+        if (phud->pblotA != 0 && phud->pblotA->blots != BLOT_STATE_RELEASED) {
+            SetBlotState(phud->pblotA, BLOT_STATE_HIDDEN);
+            SetWantedBlotState(phud->pblotA, WANTED_BLOT_HIDDEN);
         }
-        if (phud->pblotCur != 0 && phud->pblotCur->blots != 0) {
-            SetBlotState(phud->pblotCur, 1);
-            SetWantedBlotState(phud->pblotCur, 1);
+        if (phud->pblotCur != 0 && phud->pblotCur->blots != BLOT_STATE_RELEASED) {
+            SetBlotState(phud->pblotCur, BLOT_STATE_HIDDEN);
+            SetWantedBlotState(phud->pblotCur, WANTED_BLOT_HIDDEN);
         }
         if (phud->precon != 0)
             bevy_ui_binoc_recon_202768(phud->precon, -1);
@@ -406,6 +407,7 @@ extern "C" void qsort(void *, int, u64, int (*)(const void *, const void *));
 
 extern "C" int func_00165C28(const void *, const void *);
 
+/* labels the left blot with the current job and then its first task still to do */
 extern "C" void func_0019D948(BINOCHUD *phud)
 {
     if (phud->pblotA == 0)
@@ -419,7 +421,7 @@ extern "C" void func_0019D948(BINOCHUD *phud)
     TASKFRAME local;
     CStackFrame_Construct(&local);
     OrderTasks(&local.count, &local.tasks);
-    qsort(local.tasks, local.count, 4, func_00165C28);
+    qsort(local.tasks, local.count, sizeof(TASK *), func_00165C28);
     for (int itask = 0; itask < local.count; itask++) {
         TASK *ptask = local.tasks[itask];
         if (B_003DD490.pjobCurrent == ptask->job && ptask->labelId != -1 && !FTaskComplete(ptask)) {
@@ -448,54 +450,47 @@ extern "C" void UpdateBinocHud(BINOCHUD *hud)
         bevy_ui_binoc_recon_202d38(hud->precon);
     int state = hud->state;
     switch (state) {
-    case 2: {
-        int blotAGone = 0;
-        if (hud->pblotA == 0 || hud->pblotA->blots < 2)
-            blotAGone = 1;
+    case BINOCS_Lower: {
+        int blotAGone = hud->pblotA == 0 || hud->pblotA->blots < BLOT_STATE_VISIBLE;
         int blotCurGone = 1;
         if (hud->pbinoc->mode == 1) {
             blotCurGone = 0;
-            if (hud->pblotCur == 0 || hud->pblotCur->blots < 2)
+            if (hud->pblotCur == 0 || hud->pblotCur->blots < BLOT_STATE_VISIBLE)
                 blotCurGone = 1;
         }
         if (blotAGone && blotCurGone)
-            SetBinocHudState_19DA78(hud, -1);
+            SetBinocHudState_19DA78(hud, BINOCS_Nil);
         return;
     }
-    case 0: {
-        int blotAReady = 0;
-        if (hud->pblotA == 0 || hud->pblotA->blots == 2)
-            blotAReady = 1;
+    case BINOCS_Raise: {
+        int blotAReady = hud->pblotA == 0 || hud->pblotA->blots == BLOT_STATE_VISIBLE;
         int blotCurReady = 1;
         D_002BF920 = -1;
         if (hud->pbinoc->mode == 1) {
             blotCurReady = 0;
-            if (hud->pblotCur == 0 || hud->pblotCur->blots == 2)
+            if (hud->pblotCur == 0 || hud->pblotCur->blots == BLOT_STATE_VISIBLE)
                 blotCurReady = 1;
         }
         if (blotAReady && blotCurReady)
-            SetBinocHudState_19DA78(hud, 1);
+            SetBinocHudState_19DA78(hud, BINOCS_Up);
         break;
     }
-    case -1:
+    case BINOCS_Nil:
         return;
     }
     if (hud->pblotA == 0)
         return;
-    if (hud->state != 0) {
+    if (hud->state != BINOCS_Raise) {
         int mode = hud->pbinoc->pjt->focusMode;
         if (mode == 4) {
             if (D_002BF920 != mode)
                 PlayBlotSpriteLabel_19DA78(hud->pblotA, 0x353);
-            if (hud->pbinoc->pjt->focusMode == mode)
-                goto store;
         }
-        if (D_002BF920 == 4)
+        if ((mode != 4 || hud->pbinoc->pjt->focusMode != mode) && D_002BF920 == 4)
             StopBlotSpriteLabel(hud->pblotA, 0x353);
-    store:
         D_002BF920 = hud->pbinoc->pjt->focusKind;
     }
-    SeekBlotLabel_19DA78(hud->pblotA, 0x352, (hud->pbinoc->pjt->radHeading + 3.14159274f) * 0.159154937f);
+    SeekBlotLabel_19DA78(hud->pblotA, 0x352, (hud->pbinoc->pjt->radHeading + PI) * (1.0f / (2 * PI)));
     SeekBlotLabel_19DA78(hud->pblotA, 0x351, hud->pbinoc->fov);
 }
 
@@ -509,7 +504,7 @@ void SetBinocHudBlot(BINOCHUD *phud, BLOT *pblot)
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 
@@ -560,7 +555,7 @@ void StaticInitSlotheaps_Steppipe(s32 initialize, s32 priority) {
 }
 
 extern "C" {
-s32 StaticInitSlotheaps_Steppipe_19DDF0(s32, s32); /* extern */
+s32 StaticInitSlotheaps_Steppipe_19DDF0(s32, s32);
 
 void StaticInit_Steppipe(void) {
     StaticInitSlotheaps_Steppipe_19DDF0(1, 0xFFFF);

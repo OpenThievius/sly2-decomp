@@ -2,11 +2,11 @@
 
 int FFindSaveVar(SAVEVARS *psavevars, SAVEPATH *ppath, SAVEVARLOC *psavevarloc)
 {
-    SAVEVARREC *base = psavevars->arec;
-    if (base->irecChild == 0)
+    SAVEVARREC *arec = psavevars->arec;
+    if (arec->irecChild == 0)
         return 0;
     int isym = 0;
-    SAVEVARREC *prec = base + base->irecChild;
+    SAVEVARREC *prec = arec + arec->irecChild;
     psavevarloc->iElement = 0;
     for (;;) {
         if (prec->symid == ppath->asymid[isym]) {
@@ -20,7 +20,7 @@ int FFindSaveVar(SAVEVARS *psavevars, SAVEPATH *ppath, SAVEVARLOC *psavevarloc)
                 psavevarloc->iElement = ppath->asymid[isym++];
                 return isym == ppath->csym;
             }
-            if (prec->savek != -1)
+            if (prec->savek != SAVEK_Group)
                 return 0;
             if (prec->irecChild == 0)
                 return 0;

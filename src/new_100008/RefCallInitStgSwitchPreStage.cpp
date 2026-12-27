@@ -5,11 +5,11 @@
 struct STGSWITCH;
 extern "C" void InitStgSwitchPreStage(STGSWITCH *);
 
-extern "C" CRef RefCallInitStgSwitchPreStage(STGSWITCH *object, int count, CRef *args)
+extern "C" CRef RefCallInitStgSwitchPreStage(STGSWITCH *stgswitch, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
-    InitStgSwitchPreStage(object);
-    return refResult;
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    InitStgSwitchPreStage(stgswitch);
+    return ref;
 }

@@ -13,14 +13,18 @@
 #include "oxa.h"
 #include "xp.h"
 #include "seqnode.h"
+#include "goals.h"
+#include "stepguard.h"
 
 void func_00144638(s32 *destination, s32 value) {
     *destination = value;
 }
 
-struct Act_144640 { JT *jt; u8 unknown_0x4[0x10 - 4]; QW pos; float distance; float tNext; int flag; };
+/* the part JT::PvVjoy() points at */
+struct JTVJOY { JT *jt; u8 unknown_0x4[0x10 - 4]; QW posAnchor; float distanceAnchor; float tCheck; int fWarping; };
 
-struct Ent_144640 { u8 unknown_0x0[0x4C]; int f4C; };
+/* what func_00205458 returns, as far as it is read here */
+struct GOALVIEW { u8 unknown_0x0[0x4C]; int field_0x4C; };
 
 extern "C" int bevy_player_p4_144068(JT *);
 
@@ -28,7 +32,7 @@ extern "C" int FSwHandsOff(void *);
 
 extern "C" int FIsBasicDerivedFrom(void *, int);
 
-extern "C" Ent_144640 *func_00205458(void *, int);
+extern "C" GOALVIEW *func_00205458(void *, int);
 
 extern "C" void bevy_camera_follow_activity(void *, int, void *);
 
@@ -52,84 +56,83 @@ extern "C" const float D_002BD2D8;
 
 extern "C" float D_002BD2D4;
 
-
-extern "C" void func_00144640(Act_144640 *self) {
+extern "C" void func_00144640(JTVJOY *self) {
     QW surfacePoint;
-    if (self->flag != 0) {
+    if (self->fWarping != 0) {
         if (self->jt->jmpState == -1) {
-            self->flag = 0;
+            self->fWarping = 0;
         }
     } else if (bevy_player_p4_144068(self->jt) != 0) {
-        if (g_2dded0.t < self->tNext) {
+        if (g_2dded0.t < self->tCheck) {
         } else {
-            self->tNext = g_2dded0.t + D_002BD2D0;
+            self->tCheck = g_2dded0.t + D_002BD2D0;
             if (FSwHandsOff(B_003DD490) != 0) {
-                int found = 0;
-                for (OX *chain = self->jt->poxa->first; chain != 0; chain = chain->next) {
-                    for (XP *item = chain->pxp; item != 0; item = item->pxpNext) {
-                        int diff = ((void *)self->jt != item->axpd[0].psoRoot);
-                        void *other = item->axpd[1 - diff].psoRoot;
-                        if (FIsBasicDerivedFrom(other, 0x38) != 0) {
-                            Ent_144640 *ent = func_00205458(other, 0xA9);
-                            if (ent == 0 || ent->f4C == 0) {
-                                if (((SO *)other)->duFade >= 0.0f) {
-                                    bevy_camera_follow_activity(B_002DEB30, 0x17, other);
+                int fFaded = 0;
+                for (OX *pox = self->jt->poxa->first; pox != 0; pox = pox->next) {
+                    for (XP *pxp = pox->pxp; pxp != 0; pxp = pxp->pxpNext) {
+                        int ixpdSelf = ((void *)self->jt != pxp->axpd[0].psoRoot);
+                        void *psoOther = pxp->axpd[1 - ixpdSelf].psoRoot;
+                        if (FIsBasicDerivedFrom(psoOther, CID_STEPGUARD) != 0) {
+                            GOALVIEW *pgoal = func_00205458(psoOther, GOALCID_Script);
+                            if (pgoal == 0 || pgoal->field_0x4C == 0) {
+                                if (((SO *)psoOther)->duFade >= 0.0f) {
+                                    bevy_camera_follow_activity(B_002DEB30, 0x17, psoOther);
                                 }
-                                found = 1;
-                                FadeAloOut(other, 0.5f);
+                                fFaded = 1;
+                                FadeAloOut(psoOther, 0.5f);
                             }
                         }
                     }
                 }
-                if (found != 0) return;
+                if (fFaded != 0) return;
             }
-            SEQNODE *goal = self->jt->pseqnode;
-            if (goal != 0) {
-                if (*goal->precDrive != 0x24) return;
+            SEQNODE *pseqnode = self->jt->pseqnode;
+            if (pseqnode != 0) {
+                if (*pseqnode->precDrive != 0x24) return;
             } else {
-                Ent_144640 *ent = func_00205458(self->jt, 0xA8);
-                if (ent == 0) return;
-                if (ent->f4C >= 2) return;
-                if (ent->f4C < 0) return;
+                GOALVIEW *pgoal = func_00205458(self->jt, GOALCID_FollowCrvVjoy);
+                if (pgoal == 0) return;
+                if (pgoal->field_0x4C >= 2) return;
+                if (pgoal->field_0x4C < 0) return;
             }
             {
                 QW pos = PosLoWorld(self->jt);
-                float scale = D_002BD2D4;
-                float rate = D_002BD2D0;
-                float prev = self->distance;
-                QW target = self->pos;
-                float distance = LaneX(SqrtX(SquaredLength(VectorSub(pos, target))));
-                if ((prev - distance) < scale * rate) {
-                    surfacePoint = target;
+                float speedMin = D_002BD2D4;
+                float dtCheck = D_002BD2D0;
+                float distancePrevious = self->distanceAnchor;
+                QW posAnchor = self->posAnchor;
+                float distance = LaneX(SqrtX(SquaredLength(VectorSub(pos, posAnchor))));
+                if ((distancePrevious - distance) < speedMin * dtCheck) {
+                    surfacePoint = posAnchor;
                     if (FFindSurfaceAlongUp(&surfacePoint, 0, 0, 100.0f, -150.0f) != 0 || func_0017D608(&surfacePoint) != 0) {
                         WarpJtToPoint(self->jt, surfacePoint);
-                        self->flag = 1;
+                        self->fWarping = 1;
                     }
                 }
-                self->distance = distance;
+                self->distanceAnchor = distance;
             }
         }
     }
 }
 
-/* the rescue anchor update: Act_144640's anchor point at 0x10, its distance at 0x20, its flag at 0x28 */
-void func_001448F0(Act_144640 *self, QW posNew) {
-    if (self->flag == 0) {
-        QW moved = SqrtX(SquaredLength(VectorSub(self->pos, posNew)));
+/* Unless warping, or posNew is within D_002BD2D8 of the anchor, moves the anchor there and restarts the check timer. */
+void func_001448F0(JTVJOY *self, QW posNew) {
+    if (self->fWarping == 0) {
+        QW moved = SqrtX(SquaredLength(VectorSub(self->posAnchor, posNew)));
         int tooClose = LaneX(moved) < D_002BD2D8;
         if (!tooClose) {
-            self->pos = posNew;
+            self->posAnchor = posNew;
             QW posJt = PosLoWorld(self->jt);
-            QW away = SqrtX(SquaredLength(VectorSub(posJt, self->pos)));
-            *(u32 *)&self->distance = VectorWordX(away);
-            self->tNext = g_2dded0.t + D_002BD2D0;
+            QW away = SqrtX(SquaredLength(VectorSub(posJt, self->posAnchor)));
+            *(u32 *)&self->distanceAnchor = VectorWordX(away);
+            self->tCheck = g_2dded0.t + D_002BD2D0;
         }
     }
 }
 
-/* the vjoy part JT::PvVjoy() (Act_144640, the part func_00144640 updates): UpdateJt passes it to both; its flag is at 0x28 */
-s32 func_001449C8(Act_144640 *self) {
-    return self->flag;
+/* Set from the warp until the jump it leaves the player in has ended; UpdateJt leaves the vjoy alone meanwhile. */
+s32 func_001449C8(JTVJOY *self) {
+    return self->fWarping;
 }
 
 s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */

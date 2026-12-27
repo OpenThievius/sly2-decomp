@@ -12,7 +12,7 @@
 #ifndef __mips__
 #include <new> /* host: placement new */
 #endif
-/* ACCMISS, class 44 (0x140 bytes) of retail's class table, a child of class 3 (XFM, 0xE0 bytes): InitAccmiss starts with InitXfm. */
+/* ACCMISS, an XFM with two vectors of its own: InitAccmiss sets them to the x and z unit vectors */
 struct ACCMISS : XFM {
     u8 unknown_0xE0[0x20];
     s128 field_0x100;
@@ -33,16 +33,16 @@ void InitAccmiss__FP7ACCMISS(ACCMISS *accmiss) {
 }
 }
 
-/* The camera object, an LO (grfo at 0x28, vtable at 0xC); the fields past it are the ones its policy and slots read. */
+/* the camera object: the fields past LO are the ones its methods and its camera policy use */
 struct CAMOBJ : LO {
     u8 unknown_0x50[0x90];
-    /* 0xE0 */ void *target; /* reader: CplcyCamobj_Update looks at it instead of taking its own orientation */
+    /* 0xE0 */ void *target; /* when set, the camera looks at it instead of along its own orientation */
     u8 unknown_0xE4[0x3C];
-    /* 0x120 */ s32 fReset; /* reader: bevy_classes_k30_cam_deactivate */
-    /* 0x124 */ s32 fActive; /* Camobj_PostLoLoad sets it; Camobj_AddLoHierarchy and Camobj_RemoveLoHierarchy test it */
-    /* 0x128 */ f32 focal; /* Camobj_PgFocalLength returns its address; CplcyCamobj_Update */
-    /* 0x12C */ s32 cFovUsers; /* Camobj_AddFocalUser and Camobj_RemoveFocalUser count it; CplcyCamobj_Update tests it */
-    /* 0x130 */ f32 fov; /* reader: bevy_classes_k30_cam_activate, a nonzero one is passed to SetCmFov */
+    /* 0x120 */ s32 fReset; /* when set, deactivating its camera policy sets the camera's reset flag */
+    /* 0x124 */ s32 fActive; /* set once loaded: adding or removing the object then sets or revokes the camera policy */
+    /* 0x128 */ f32 focal; /* the focal length the field of view follows */
+    /* 0x12C */ s32 cFovUsers; /* the users of the focal length: the field of view follows it while there are any */
+    /* 0x130 */ f32 fov; /* the field of view set when the policy activates, unless 0 */
 };
 
 extern "C" void PostLoLoad();
@@ -116,12 +116,10 @@ extern "C" void ActivateCplcy();
 
 extern "C" void SetCmFov(CM *, f32);
 
-extern "C" void bevy_classes_k30_cam_activate(CPLCYCAMOBJ *self, s32 pso, CAMOBJ *target) {
-    f32 fov;
-
+extern "C" void bevy_classes_k30_cam_activate(CPLCYCAMOBJ *self, s32 pso, CAMOBJ *camobj) {
     ActivateCplcy();
-    self->pcamobj = target;
-    fov = target->fov;
+    self->pcamobj = camobj;
+    f32 fov = camobj->fov;
     if (fov != 0.0f) {
         SetCmFov(&B_002DDF40, fov);
     }
@@ -135,18 +133,19 @@ void SetResetFlag__FP2CM_12E7F0(s32 *);             /* extern */
 
 extern s32 B_002DDF40_12E7F0;
 
-void bevy_classes_k30_cam_deactivate(CPLCYCAMOBJ *pk30cam, s32 pso, CAMOBJ *pcm) {
-    if (pk30cam->pcamobj == pcm) {
-        if (pcm->fReset != 0) {
+void bevy_classes_k30_cam_deactivate(CPLCYCAMOBJ *self, s32 pso, CAMOBJ *camobj) {
+    if (self->pcamobj == camobj) {
+        if (camobj->fReset != 0) {
             SetResetFlag__FP2CM_12E7F0(&B_002DDF40_12E7F0);
         }
-        pk30cam->pcamobj = 0;
+        self->pcamobj = 0;
     }
-    DeactivateCplcy(pk30cam, pso, pcm);
+    DeactivateCplcy(self, pso, camobj);
 }
 }
 
-struct Locals12E858 { QW copy[3]; QW negZ; QW negX; QW rowY; MATRIX4 mat; QW negone; };
+/* the object's world matrix and the camera's rows made from it */
+struct CameraRows { QW copy[3]; QW negZ; QW negX; QW rowY; MATRIX4 mat; QW minusOne; };
 
 
 extern "C" QW PosLoWorld(void *);
@@ -162,6 +161,11 @@ extern "C" void SetCmFov(CM *, float);
 extern "C" void __as__6VECTORG9VU_VECTOR(void *, QW);
 
 extern "C" float atanf(float);
+
+/* half the width of the film, in the units of the focal length */
+#define HALF_FILM_WIDTH 17.995901f
+#define MINIMUM_FOV 0.01f
+#define MAXIMUM_FOV 3.0f
 
 static inline float GClamp(float g, float lo, float hi)
 {
@@ -180,38 +184,42 @@ extern "C" void CplcyCamobj_Update(CPLCYCAMOBJ *self)
         QW tgt = PosLoWorld(camobj->target);
         SetCmLookAt(&B_002DDF40, 0.0f, 0.0f, eye, tgt);
     } else {
-        QW *m = PmatLoWorld(camobj);
-        Locals12E858 l;
-        MATRIX4 *mat = &l.mat;
-        QW row0 = m[0];
-        QW negone = VectorFromFloat(-1.0f);
-        l.copy[0] = row0;
-        QW row1 = m[1];
-        l.copy[1] = row1;
-        QW negX = VectorScaleX(row0, negone);
-        QW row2 = m[2];
-        QW negZ = VectorScaleX(row2, negone);
-        l.rowY = row1;
-        l.negone = negone;
-        l.negZ = negZ;
-        l.negX = negX;
-        l.copy[2] = row2;
+        QW *worldMatrix = PmatLoWorld(camobj);
+        CameraRows rows;
+        MATRIX4 *mat = &rows.mat;
+        QW row0 = worldMatrix[0];
+        QW minusOne = VectorFromFloat(-1.0f);
+        rows.copy[0] = row0;
+        QW row1 = worldMatrix[1];
+        rows.copy[1] = row1;
+        QW negX = VectorScaleX(row0, minusOne);
+        QW row2 = worldMatrix[2];
+        QW negZ = VectorScaleX(row2, minusOne);
+        rows.rowY = row1;
+        rows.minusOne = minusOne;
+        rows.negZ = negZ;
+        rows.negX = negX;
+        rows.copy[2] = row2;
         QW pos = PosLoWorld(camobj);
         __as__6VECTORG9VU_VECTOR(&mat->row[3], pos);
-        mat->row[0] = l.negZ;
-        mat->row[1] = l.negX;
-        mat->row[2] = l.rowY;
-        ((int *)&l.mat.row[3])[-1] = 0;
-        ((int *)&l.mat.row[2])[-1] = 0;
-        ((int *)&l.mat.row[1])[-1] = 0;
+        mat->row[0] = rows.negZ;
+        mat->row[1] = rows.negX;
+        mat->row[2] = rows.rowY;
+        /* the w of the three rotation rows */
+        ((int *)&rows.mat.row[3])[-1] = 0;
+        ((int *)&rows.mat.row[2])[-1] = 0;
+        ((int *)&rows.mat.row[1])[-1] = 0;
         ((float *)&mat->row[3])[3] = 1.0f;
         SetCmPosMat(&B_002DDF40, mat);
     }
     if (camobj->cFovUsers > 0) {
-        float fov = GClamp(2.0f * atanf(17.995901f / camobj->focal), 0.01f, 3.0f);
+        float fov = GClamp(2.0f * atanf(HALF_FILM_WIDTH / camobj->focal), MINIMUM_FOV, MAXIMUM_FOV);
         SetCmFov(&B_002DDF40, fov);
     }
 }
+
+#define STATIC_INIT_PRIORITY 0xFFFF
+#define SLOT_ALIGNMENT 0x10
 
 extern "C" {
 s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
@@ -240,25 +248,26 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
+/* The static initializer: counts this module in as a user of each script node heap; the first user creates the heap. */
 void func_0012E9F0(s32 initialize, s32 priority) {
-    if ((priority == 0xFFFF) && (initialize != 0)) {
+    if ((priority == STATIC_INIT_PRIORITY) && (initialize != 0)) {
         if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, SLOT_ALIGNMENT);
         }
         if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, SLOT_ALIGNMENT);
         }
         if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, SLOT_ALIGNMENT);
         }
         if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, SLOT_ALIGNMENT);
         }
         if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, SLOT_ALIGNMENT);
         }
         if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, SLOT_ALIGNMENT);
         }
     }
 }
@@ -268,6 +277,6 @@ extern "C" {
 s32 func_0012E9F0_12EB28(s32, s32);            /* extern */
 
 void func_0012EB28(void) {
-    func_0012E9F0_12EB28(1, 0xFFFF);
+    func_0012E9F0_12EB28(1, STATIC_INIT_PRIORITY);
 }
 }

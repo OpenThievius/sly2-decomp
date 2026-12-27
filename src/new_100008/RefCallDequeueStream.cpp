@@ -1,16 +1,15 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-struct BASIC;
-extern "C" void DequeueStream(BASIC *, int);
+extern "C" void DequeueStream(BASIC *, int id);
 
 CRef RefCallDequeueStream(BASIC *object, int count, CRef *args)
 {
-    int aotyp[1] = {19};
-    int value;
-    RefSetArgsFromSplice(1, args, aotyp, &value);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
-    DequeueStream(object, value);
-    return refResult;
+    int aotyp[1] = {0x13};
+    int id;
+    RefSetArgsFromSplice(1, args, aotyp, &id);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    DequeueStream(object, id);
+    return ref;
 }

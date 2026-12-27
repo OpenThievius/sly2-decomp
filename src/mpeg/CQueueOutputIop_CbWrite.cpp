@@ -9,6 +9,7 @@ int CQueueOutputIop_SendToIop(CQueueOutputIop *queue, int byteCount, char *sourc
 #define AUDIO_BLOCK_BYTES 0x400
 #define AUDIO_BLOCKS_PER_BUFFER 4 /* of one channel */
 
+#define ADPCM_FRAME_BYTES 0x10
 /* the flag byte of a 16-byte ADPCM frame (its second): a loop's start, its middle and its end */
 #define ADPCM_LOOP_START 6
 #define ADPCM_LOOP 2
@@ -22,7 +23,7 @@ int CQueueOutputIop_CbWrite(CQueueOutputIop *queue, int byteCount, char *data)
     if (left <= 0 || queue->cbFree < left)
         left = queue->cbFree;
     if (queue->wfmt == AUDIO_FORMAT_CHANNEL_BLOCKS) {
-        left &= -(queue->cChannel << 10);
+        left &= -(queue->cChannel * AUDIO_BLOCK_BYTES);
         CQueueOutputIop_Deinterleave(queue, left, data);
     } else {
         left &= ~(AUDIO_BLOCK_BYTES - 1);
@@ -40,9 +41,9 @@ int CQueueOutputIop_CbWrite(CQueueOutputIop *queue, int byteCount, char *data)
             int blockInBuffer = (queue->cbTotal / AUDIO_BLOCK_BYTES / queue->cChannel) % AUDIO_BLOCKS_PER_BUFFER;
             if (blockInBuffer == 0) {
                 source[1] = ADPCM_LOOP_START;
-                source[0x11] = ADPCM_LOOP;
+                source[ADPCM_FRAME_BYTES + 1] = ADPCM_LOOP;
             } else if (blockInBuffer == AUDIO_BLOCKS_PER_BUFFER - 1) {
-                source[0x3F1] = blockInBuffer; /* 3, the flags of a loop's end */
+                source[AUDIO_BLOCK_BYTES - ADPCM_FRAME_BYTES + 1] = blockInBuffer; /* 3, the flags of a loop's end */
             }
         }
         int sent = CQueueOutputIop_SendToIop(queue, pieceBytes, source);
@@ -50,9 +51,8 @@ int CQueueOutputIop_CbWrite(CQueueOutputIop *queue, int byteCount, char *data)
         if (sent == 0)
             break;
         written += sent;
-        int writeOffset = queue->ibWrite + sent;
-        queue->ibWrite = writeOffset;
-        queue->ibWrite = writeOffset % queue->cbBuffer;
+        queue->ibWrite += sent;
+        queue->ibWrite %= queue->cbBuffer;
         queue->cbQueued += sent;
         queue->cbFree -= sent;
         queue->cbTotal += sent;

@@ -32,4 +32,12 @@ struct ALO {
     /* 0x17D0 */ struct ALOSFX sfx;
 };
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void func_0022FA20(ALO *palo);
+}
+#endif
+
 #endif

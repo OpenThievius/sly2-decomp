@@ -1,7 +1,7 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
 #include "ammopickup.h"
 #include "vehicle.h"
-// SPDX-License-Identifier: GPL-3.0-or-later
 extern "C" void SetAmmopickupState(AMMOPICKUP *, int);
 extern "C" void func_001D3FF0(VEHICLE *vehicle, AMMOPICKUP *pickup)
 {

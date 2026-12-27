@@ -11,12 +11,13 @@ int CGc_FFindScreen(void *);
 void PauseMenu_Push(PAUSEMENU *, int, PAUSEITEM *, BLOT *, PAUSELABELS *);
 void func_001AF390(PAUSEMENU *, int, PAUSEITEM *);
 }
+/* Copies the options that apply here (some only on the title screen, some only off it) and shows them: as a sub-page of the item
+   that asked, else as a new page. */
 void OpenOptionsMenu(PAUSEITEM *caller)
 {
     PAUSEITEM *source = D_002BFEC8;
     PAUSEITEM *dest = B_002F6470;
-    unsigned index = 0;
-    do {
+    for (unsigned index = 0; index < 11; index++, source++) {
         int show = 1;
         switch (source->kind) {
         case 0x3D:
@@ -32,12 +33,10 @@ void OpenOptionsMenu(PAUSEITEM *caller)
             *dest = *source;
             dest++;
         }
-        index++;
-        source++;
-    } while (index < 11);
+    }
     if (caller) {
         func_001AF390(&B_003D9ED0, (int)(dest - B_002F6470), B_002F6470);
-        caller->grf |= 2;
+        caller->grf |= PAUSEITEMF_KeepOpen;
     } else {
         PauseMenu_Push(&B_003D9ED0, (int)(dest - B_002F6470), B_002F6470, B_003D9ED0.pblot, &D_002BFD38);
     }

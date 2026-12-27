@@ -22,6 +22,8 @@ struct BENTLEYSLOT {
     /* 0x8 */ struct LO *plo;
 };
 
+#define CID_BENTLEY 0x37 /* BENTLEY's class in the class table */
+
 struct BENTLEY : JT {
     void *PvBlendState1() { return (char *)this + 0x1320; } /* the run blend InitBentley starts for state 1 (func_0020B840, 0x73): SetBentleyState resets its footsteps (ResetRunBlendFootsteps) */
     void *PvBlendState7() { return (char *)this + 0x1600; } /* the same for state 7 */

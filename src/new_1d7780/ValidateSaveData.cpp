@@ -3,23 +3,12 @@
 #include "savevars.h"
 #include "memcard.h"
 void *memset(void *, int, unsigned int);
-inline int NChecksum(unsigned char *pb, int cb)
-{
-    int nChecksum = 0;
-    for (; cb != 0; cb--)
-        nChecksum += *pb++;
-    return nChecksum;
-}
-inline int NChecksumSaveVars(SAVEVARS *psavevars)
-{
-    return NChecksum((unsigned char *)psavevars->arec, psavevars->crec * sizeof(SAVEVARREC));
-}
 extern "C" void ValidateSaveData(SAVEVARS *psavevars, SAVEDATA *psavedata)
 {
     int nChecksum = NChecksumSaveVars(psavevars);
     unsigned nLayout = psavevars->arec[psavevars->crec - 1].ib;
     if (nLayout != (unsigned)psavedata->nLayout || nChecksum != psavedata->nChecksum) {
-        memset(psavedata, 0, 0x5400);
+        memset(psavedata, 0, SAVEDATA_VALUES_SIZE);
         psavedata->nLayout = nLayout;
         psavedata->nChecksum = nChecksum;
     }

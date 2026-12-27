@@ -6,6 +6,13 @@
 #define SLY2_TFT_H
 #include "types.h"
 
+/* TFT::cbArg, the size of an integer argument */
+enum FormatLength {
+    FORMAT_LENGTH_INT,
+    FORMAT_LENGTH_SHORT, /* h */
+    FORMAT_LENGTH_LONG   /* l, ll, L, q: 64 bits */
+};
+
 struct TFT {
     /* 0x00 */ s32 fLeft;      /* '-' flag: CchParsePchzTft sets it (also for a negative `*` width); WriteTftUl, WriteTftDouble pad on the right */
     /* 0x04 */ s32 fPlus;      /* '+' flag */

@@ -8,16 +8,16 @@ void RequestTaskState(void *, int, void *);
 void SetDprizeDprizes(DPRIZE *, int);
 }
 
-// SetDprizeKeyDprizes: state 1 asks the task for state 2
+// SetDprizeKeyDprizes: collecting the key asks its task for state 2
 void func_001C6B28(DPRIZEKEY *pkey, int dprizes)
 {
     if (pkey->dprizes != dprizes) {
-        if (dprizes == 1) {
+        if (dprizes == DPRIZES_COLLECTED) {
             void *pemitter = NewEmitter(0);
             SetEmitterUnpositioned(pemitter, 0);
             if (pkey->ptask)
                 RequestTaskState(pkey->ptask, 2, pkey);
-            dprizes = 2;
+            dprizes = DPRIZES_HIDDEN;
             pkey->HandleSpliceEvent(5, 0, 0, 0, 0);
         }
         SetDprizeDprizes(pkey, dprizes);

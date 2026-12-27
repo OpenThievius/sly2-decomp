@@ -2,16 +2,15 @@
 #include "clock.h"
 #include "cref.h"
 #include "pairhandle.h"
+#include "splicebuiltins.h"
 struct CFrame;
 struct SW;
-#define SCRIPT_FORM_QUOTE 0x12 /* heads an expression that gives its operand unevaluated */
 extern "C" {
 CPair *PpairNew(void);
 CRef *SetScriptValueChain(CRef *, CPair *);
-CRef *SetScriptValueFunction(CRef *, void *);
+CRef *SetScriptValueFunction(CRef *, CProc *);
 CRef *SetScriptValueInt(CRef *, int);
 CRef CRef_RefCoerceF32(CRef *);
-void SetTag__4CRef4TAGK(CRef *, int);
 TIMEDCALL *AddSwTimedCall(SW *, void *, CPair *, float);
 extern SW B_003DD490;
 }
@@ -23,7 +22,7 @@ extern "C" CRef ScheduleScriptCall(int count, CRef *arguments, CFrame *frame)
     CRef result;
     result.m_tag.m_n = -1;
     result.m_tagk = TAGK_S32;
-    void *procedure = (void *)arguments[1].m_tag.m_n;
+    CProc *procedure = arguments[1].m_tag.m_pproc;
     PairHandle call(PpairNew());
     SetScriptValueChain(&call.p->ref, PpairNew());
     CPair *expression = call.p->ref.m_tag.m_ppair;
@@ -39,7 +38,7 @@ extern "C" CRef ScheduleScriptCall(int count, CRef *arguments, CFrame *frame)
             CPair *quote = operand->m_tag.m_ppair;
             CRef *quoteHead = &quote->ref;
             quoteHead->Decref();
-            SetTag__4CRef4TAGK(quoteHead, SCRIPT_FORM_QUOTE);
+            quoteHead->SetTag(SCRIPT_FORM_QUOTE);
             added = PpairNew();
             PairHandle_Assign(&quote->next, added);
             quote->next->ref = argument->ref;

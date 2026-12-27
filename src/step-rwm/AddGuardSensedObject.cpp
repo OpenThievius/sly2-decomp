@@ -7,12 +7,8 @@ extern "C" CLOCK g_2dded0;
 
 extern "C" SENSORENTRY *PentryFindSensorLo(SENSOR *list, LO *plo);
 
-// Retail keeps the found entry, the count, the insertion index and the entry address in one
-// callee-saved register ($s0): every step (subtract the tail, scale by 16, add the 0x100 array
-// offset, add the list) writes it in place, so the source reuses one word-sized slot variable.
-// The last step goes through an inline helper: written in place (`slot = list + slot`) GCC swaps
-// the operands (`addu s0, s0, a0`); retail has the list first. The time is read from the clock
-// struct (Clock_135248 elsewhere): as a plain float its load is hoisted above the stores.
+/* The address `offset` bytes into the sensor. `slot` is reused for each step of the address; this step is a helper so that the list
+   stays the first operand of the addition. */
 static inline unsigned int OffsetInList(SENSOR *list, unsigned int offset)
 {
     return (uptr)list + offset;
@@ -34,17 +30,15 @@ extern "C" int AddGuardSensedObject(STEPGUARD *guard, LO *plo, int append)
             if (append != 0)
                 return 0;
             int tail = guard->csensed;
-            if (tail > 0) {
-                guard->csensed = tail - 1;
-                slot = 8;
-                slot -= tail;
-                slot *= sizeof(SENSORENTRY);
-                slot += 0x100;
-                slot = OffsetInList(list, slot);
-                memmove((SENSORENTRY *)slot + 1, (SENSORENTRY *)slot, (tail - 1) * sizeof(SENSORENTRY));
-            } else {
+            if (tail <= 0)
                 return 0;
-            }
+            guard->csensed = tail - 1;
+            slot = 8;
+            slot -= tail;
+            slot *= sizeof(SENSORENTRY);
+            slot += 0x100;
+            slot = OffsetInList(list, slot);
+            memmove((SENSORENTRY *)slot + 1, (SENSORENTRY *)slot, (tail - 1) * sizeof(SENSORENTRY));
         } else if (append != 0) {
             slot = (uptr)&list->aentry[slot];
         } else {

@@ -3,14 +3,14 @@
 #include "cref.h"
 #include "lo.h"
 #include "refsplice.h"
-extern "C" int FLoHasOid(LO *, int);
+extern "C" int FLoHasOid(LO *, int oid);
 
-extern "C" CRef RefCallFLoHasOid(LO *object, int count, CRef *args)
+extern "C" CRef RefCallFLoHasOid(LO *lo, int count, CRef *args)
 {
-    int aotyp = 6;
+    int aotyp[1] = {6};
     int oid;
-    CRef refResult = RefSetArgsFromSplice(1, args, &aotyp, &oid);
-    refResult.SetBool(FLoHasOid(object, oid) != 0);
-    return refResult;
+    CRef ref = RefSetArgsFromSplice(1, args, aotyp, &oid);
+    ref.SetBool(FLoHasOid(lo, oid) != 0);
+    return ref;
 }
 

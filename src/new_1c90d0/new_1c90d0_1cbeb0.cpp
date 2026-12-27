@@ -10,48 +10,44 @@
 
 extern "C" void InitGuard(STEPGUARD *);
 
-extern "C" void func_001CBEB0(STEPGUARD *self)
+extern "C" void func_001CBEB0(STEPGUARD *pguard)
 {
-    InitGuard(self);
-    self->field_0x4A4 = 1;
+    InitGuard(pguard);
+    pguard->field_0x4A4 = 1;
 }
 
 extern "C" int func_00208BE0(STEPGUARD *, HITFX *);
 
-
-
-extern "C" int func_001CBEE0(STEPGUARD *self, HITFX *stim)
+/* Senses a hit effect; one with fSense 0, from an object of id 0x246, gets twice the reach and twice the height range */
+extern "C" int func_001CBEE0(STEPGUARD *pguard, HITFX *phitfx)
 {
-    HITFXDEF *sense = stim->pdef;
-    LM saved = sense->lmHeight;
-    float strength = sense->strength;
-    if (sense->fSense == 0 && stim->ploTarget != 0 && stim->ploTarget->oid == 0x246) {
-        float doubled = strength + strength;
-        float half = (saved.gMax - saved.gMin) * 0.5f;
-        float mid = saved.gMin + half;
-        sense->lmHeight.gMax = mid + (half + half);
-        sense->strength = doubled;
-        sense->lmHeight.gMin = mid - (half + half);
+    HITFXDEF *pdef = phitfx->pdef;
+    LM lmSaved = pdef->lmHeight;
+    float strength = pdef->strength;
+    if (pdef->fSense == 0 && phitfx->ploTarget != 0 && phitfx->ploTarget->oid == 0x246) {
+        float half = (lmSaved.gMax - lmSaved.gMin) * 0.5f;
+        float mid = lmSaved.gMin + half;
+        pdef->lmHeight.gMax = mid + (half + half);
+        pdef->strength = strength + strength;
+        pdef->lmHeight.gMin = mid - (half + half);
     }
-    int result = func_00208BE0(self, stim);
-    sense->lmHeight = saved;
-    sense->strength = strength;
+    int result = func_00208BE0(pguard, phitfx);
+    pdef->lmHeight = lmSaved;
+    pdef->strength = strength;
     return result;
 }
-
-// the guard of class 61 (STEPGUARD61, stepguard.h): func_001CBF90 is its slot 90
-
 
 void SetCmPolicy(CM *pcm, CPP cpp, CPLCY *pcplcy, SO *pso, void *pv);
 void RevokeCmPolicy(CM *pcm, int grf, CPP cpp, CPLCY *pcplcy, SO *pso, void *pv);
 
 extern "C" {
 extern SO *g_2f7900;
-void func_001CBF90(STEPGUARD61 *owner, s32 enable) {
-    if (owner->fPolicyOn != enable) {
-        owner->fPolicyOn = enable;
-        if (enable != 0) {
-            SetCmPolicy(&B_002DDF40, CPP_LOOK_AROUND, &B_002DDF40.cplookat, g_2f7900, owner);
+/* Sets or revokes the guard's look-around camera policy */
+void func_001CBF90(STEPGUARD61 *pguard, s32 fEnable) {
+    if (pguard->fPolicyOn != fEnable) {
+        pguard->fPolicyOn = fEnable;
+        if (fEnable != 0) {
+            SetCmPolicy(&B_002DDF40, CPP_LOOK_AROUND, &B_002DDF40.cplookat, g_2f7900, pguard);
         } else {
             RevokeCmPolicy(&B_002DDF40, 1, CPP_LOOK_AROUND, 0, 0, 0);
         }
@@ -60,7 +56,7 @@ void func_001CBF90(STEPGUARD61 *owner, s32 enable) {
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 
@@ -86,43 +82,24 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
-void func_001CC000(s32 initialize_p, s32 priority) {
-    s32 refcount0;
-    s32 refcount1;
-    s32 refcount2;
-    s32 refcount3;
-    s32 refcount4;
-    s32 refcount5;
-
-    if ((priority == 0xFFFF) && (initialize_p != 0)) {
-        refcount0 = B_002DD2E0 + 1;
-        B_002DD2E0 = refcount0;
-        if (refcount0 == 1) {
+void func_001CC000(s32 fInitialize, s32 priority) {
+    if ((priority == 0xFFFF) && (fInitialize != 0)) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        refcount1 = B_002DD2E4 + 1;
-        B_002DD2E4 = refcount1;
-        if (refcount1 == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        refcount2 = B_002DD2E8 + 1;
-        B_002DD2E8 = refcount2;
-        if (refcount2 == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        refcount3 = B_002DD2EC + 1;
-        B_002DD2EC = refcount3;
-        if (refcount3 == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        refcount4 = B_002DD2F0 + 1;
-        B_002DD2F0 = refcount4;
-        if (refcount4 == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        refcount5 = B_002DD2F4 + 1;
-        B_002DD2F4 = refcount5;
-        if (refcount5 == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }

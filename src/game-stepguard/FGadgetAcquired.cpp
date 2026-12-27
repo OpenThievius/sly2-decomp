@@ -11,9 +11,8 @@ int FGadgetAcquired(int gadget)
         return 0;
     CRef ref;
     ref.m_tagk = TAGK_Nil;
-    char idx[0x20];
-    sprintf(idx, RO_002A79A0, gadget);
-    ref = func_001D8A38(RO_002A79A8, RO_002A79B8, idx, 0);
-    int on = ref.m_tag.m_n;
-    return on;
+    char name[0x20];
+    sprintf(name, RO_002A79A0, gadget);
+    ref = func_001D8A38(RO_002A79A8, RO_002A79B8, name, 0);
+    return ref.m_tag.m_n;
 }

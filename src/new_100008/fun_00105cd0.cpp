@@ -6,11 +6,11 @@ extern "C" void RunGuardScriptIfActor(BASIC *, int);
 
 extern "C" CRef RefRunGuardScriptIfActor(BASIC *object, int count, CRef *args)
 {
-    int aotyp[1] = {8248};
+    int aotyp[1] = {0x2038};
     int value;
     RefSetArgsFromSplice(1, args, aotyp, &value);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     RunGuardScriptIfActor(object, value);
-    return refResult;
+    return ref;
 }

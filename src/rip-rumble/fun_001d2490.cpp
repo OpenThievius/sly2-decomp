@@ -4,6 +4,7 @@
 #include "sly2.h"
 #include "clq.h"
 #include "vehicle.h"
+#include "vectorquad.h"
 
 struct CONSTR;
 
@@ -44,13 +45,13 @@ static inline QW NormalizeOrFallback(QW vector, QW fallback)
 /* steers the vehicle at a point of its path ahead of the closest one, at three quarters of its top speed */
 extern "C" void func_001D2490(VEHICLE *pvehicle)
 {
-    VECTOR posClosest;
-    VECTOR tangent;
+    VECTORQUAD posClosest;
+    VECTORQUAD tangent;
     QW pos = PosLoWorld(pvehicle);
-    FindCrvClosestPointFromS(pvehicle->pcrv, pos, pvehicle->sPath, 0, (QW *)&posClosest, (QW *)&tangent, 0, &pvehicle->sPath);
-    float distance = LaneX(SqrtX(SquaredLengthXy(VectorSub(pos, *(QW *)&posClosest))));
+    FindCrvClosestPointFromS(pvehicle->pcrv, pos, pvehicle->sPath, 0, &posClosest.q, &tangent.q, 0, &pvehicle->sPath);
+    float distance = LaneX(SqrtX(SquaredLengthXy(VectorSub(pos, posClosest.q))));
     float dsAhead = GLimitLm(&g_2c20e0, GEvaluateClq(&g_2c20d0, distance));
-    QW direction = NormalizeOrFallback(VectorSub(ScaleAddX(*(QW *)&posClosest, *(QW *)&tangent, VectorHolderFromFloat(dsAhead).m_q), pos), *(QW *)&tangent);
+    QW direction = NormalizeOrFallback(VectorSub(ScaleAddX(posClosest.q, tangent.q, VectorHolderFromFloat(dsAhead).m_q), pos), tangent.q);
     pvehicle->headingGoal = atan2f(LaneYInGeneralRegister(direction), LaneX(direction));
     pvehicle->speedGoal = pvehicle->speedMax * 0.75f;
 }

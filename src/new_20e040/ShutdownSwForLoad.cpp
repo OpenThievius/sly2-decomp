@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "sw.h"
+#include "job.h"
+#include "rumble.h"
 extern "C" void bevy_camera_follow_activity(void *, int, int);
-extern "C" void EndJob(JOB *);
 extern "C" void CGc_Shutdown(void *);
 extern "C" void func_001FF830(void *);
 extern "C" void ClearDifficultySuckPaths_thunk(void *);
 extern "C" void bevy_camera_cm_14d650(void *);
 extern "C" void ResetSnd(void *);
 extern "C" void func_001EC7E8();
-struct RUMBLE; enum RUMS { R3 = 3 };
 void SetRumbleRums(RUMBLE *, RUMS);
 void FreeSw();
 extern "C" char B_002DEB30[], B_003D9E70[], B_002DDF40[], B_003DD040[], B_002E0CCC[];
@@ -31,7 +31,7 @@ void ShutdownSwForLoad(SW *sw)
     bevy_camera_cm_14d650(B_002DDF40);
     ResetSnd(B_003DD040);
     func_001EC7E8();
-    SetRumbleRums((RUMBLE *)B_002E0CCC, R3);
+    SetRumbleRums((RUMBLE *)B_002E0CCC, RUMS_StoppingToIdle);
     g_2e1e40 = 0;
     g_2f7900 = 0;
     g_2dd5bc = 0;

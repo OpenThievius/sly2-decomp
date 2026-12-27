@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "ps2inline.h"
+#include "vectorquad.h"
 
 extern "C" void ComputeSinCos(float rad, float *pgSin, float *pgCos);
 
@@ -16,7 +17,7 @@ QW ConvertDeulToW__FP6VECTORN20(QW deul, QW rate)
     float wx = cosY * cosZ * dx - sinZ * dy;
     float wy = cosY * sinZ * dx + cosZ * dy;
     float wz = -sinY * dx + dz;
-    VECTOR w;
-    *(QW *)&w = VectorFromFloats3(wx, wy, wz);
-    return *(QW *)&w;
+    VECTORQUAD w;
+    w.q = VectorFromFloats3(wx, wy, wz);
+    return w.q;
 }

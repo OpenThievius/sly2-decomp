@@ -12,8 +12,8 @@ int ChooseJtCaneAlternateSwing(SLY *psly);
 extern "C" void UpdateJtCaneInput(SLY *psly)
 {
     int fSwing;
-    if (psly->jtcs < 0x16) {
-        if (psly->jtcs >= 0xC && !(psly->pjoy->grfbtn & 0x80)) {
+    if (psly->jtcs < JTCS_CANE_ALTERNATE) {
+        if (psly->jtcs >= JTCS_CANE_SWING_FIRST && !(psly->pjoy->grfbtn & JOYBTN_Square)) {
             psly->field_0x18EC = 0;
         }
     }
@@ -22,7 +22,7 @@ extern "C" void UpdateJtCaneInput(SLY *psly)
     case 3:
     case 21:
     case 22:
-        if (FButtonPressedWithin(psly->pjoy, 0x80, 0.0f)) {
+        if (FButtonPressedWithin(psly->pjoy, JOYBTN_Square, 0.0f)) {
             SetJmpState(psly->PvJmp(), 0, 0, 0);
         }
         break;
@@ -40,7 +40,7 @@ extern "C" void UpdateJtCaneInput(SLY *psly)
                 }
                 return;
             } else {
-                if (!(psly->pjoy->grfbtn & 0x80)) {
+                if (!(psly->pjoy->grfbtn & JOYBTN_Square)) {
                     if (psly->field_0x18E8) {
                         SetJtState(psly, 5, 8);
                     } else {
@@ -65,8 +65,8 @@ extern "C" void UpdateJtCaneInput(SLY *psly)
     switch (psly->jtcs) {
     case -1:
         break;
-    case 12: case 13: case 14: case 15: case 16: case 17:
-    case 18: case 19: case 20: case 21: case 22: case 23:
+    case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11:
+    case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17:
         if (!psly->field_0x18E4) {
             return;
         }
@@ -74,10 +74,10 @@ extern "C" void UpdateJtCaneInput(SLY *psly)
     default:
         return;
     }
-    if (FButtonPressedWithin(psly->pjoy, 0x10, 0.35f)) {
+    if (FButtonPressedWithin(psly->pjoy, JOYBTN_Triangle, 0.35f)) {
         SetJtJtcs(psly, -1);
         SetJtJtcs(psly, ChooseJtCaneAlternateSwing(psly));
-    } else if (FButtonPressedWithin(psly->pjoy, 0x80, 0.35f)) {
+    } else if (FButtonPressedWithin(psly->pjoy, JOYBTN_Square, 0.35f)) {
         SetJtJtcs(psly, -1);
         SetJtJtcs(psly, ChooseJtCaneSwing(psly));
     }

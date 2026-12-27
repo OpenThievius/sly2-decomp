@@ -5,7 +5,6 @@
 #include "bytes8.h"
 
 #define OBJECT_FLAG_SET 2
-#define NO_OVERRIDE (-1)
 
 extern "C" {
 extern const QW D_002C41C0;
@@ -20,11 +19,11 @@ void InitCameraZone(TN *ptn)
     ptn->dtPullBack = 2.0f;
     ptn->gPushIn = 1.0f;
     ptn->gPullBack = 1.0f;
-    ptn->ifollow = -1;
-    ptn->field_0x1A0 = *initialValue;
-    *(BYTES8 *)ptn->field_0x1B0 = D_002C41D0;
-    ptn->tnsOverride = NO_OVERRIDE;
-    ptn->flags = 7;
+    ptn->ifollow = TNFOLLOW_DEFAULT;
+    ptn->clqLook = *initialValue;
+    *(BYTES8 *)&ptn->lmLook = D_002C41D0;
+    ptn->tnsOverride = TN_NO_OVERRIDE;
+    ptn->flags = FTND_FORWARD | FTND_REVERSE | FTND_FREE;
     func_001A6CA8(ptn, 1);
     if (!(ptn->grfSw & 1))
         ptn->pgrfentry->grf |= OBJECT_FLAG_SET;

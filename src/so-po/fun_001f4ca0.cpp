@@ -5,21 +5,22 @@
    re-points that XF's ptMin and ptMax at its own tMin and tMax when they pointed at the source's. */
 extern "C" void func_001F4CA0(SO *so, SO *src, XF **ref)
 {
-    XF *old = *ref;
-    if (old == 0) return;
-    XF *nw = 0;
-    int idx = (int)(old - src->axf);
-    if (idx >= 0 && idx < so->cxf) {
-        nw = so->axf + idx;
+    XF *pxfOld = *ref;
+    if (pxfOld == 0) return;
+    XF *pxfNew = 0;
+    int index = (int)(pxfOld - src->axf);
+    if (index >= 0 && index < so->cxf) {
+        pxfNew = so->axf + index;
     } else {
         SO *srcparent = src->psoParent;
-        idx = (int)(old - srcparent->axf);
-        if (idx >= 0 && idx < srcparent->cxf)
-            nw = so->psoParent->axf + idx;
+        index = (int)(pxfOld - srcparent->axf);
+        if (index >= 0 && index < srcparent->cxf)
+            pxfNew = so->psoParent->axf + index;
     }
-    if (nw->ptMin == &old->tMin)
-        nw->ptMin = &nw->tMin;
-    if (nw->ptMax == &old->tMax)
-        nw->ptMin = &nw->tMax;
-    *ref = nw;
+    if (pxfNew->ptMin == &pxfOld->tMin)
+        pxfNew->ptMin = &pxfNew->tMin;
+    // Bug: sets ptMin to the copy's tMax instead of setting ptMax, so ptMax keeps pointing into the source.
+    if (pxfNew->ptMax == &pxfOld->tMax)
+        pxfNew->ptMin = &pxfNew->tMax;
+    *ref = pxfNew;
 }

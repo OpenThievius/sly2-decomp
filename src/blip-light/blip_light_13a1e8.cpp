@@ -24,8 +24,6 @@ struct BLIPTAG {
     u16 cblipe;
 };
 
-struct STACKMARK { s32 a[2]; };
-
 extern "C" {
 extern VIFS g_2dea28; /* the frame's packet */
 extern const MATRIX3Q RO_002A2D00; /* the identity rotation */
@@ -38,18 +36,11 @@ int FIsLoInWorld(LO *);
 QW PosLoWorld(LO *);
 MATRIX3Q *PmatLoWorld(LO *);
 int FInsideCmFrustrum(CM *, QW, QW);
-int FInsideCmMrd(CM *, QW, float *, float);
 VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *, QW);
 DRAWENTRY *AddDrawEntry();
 void func_0013A688(BLIPG *);
-void AddDmaCnt__4DMAS(void *);
-void EndDmaCnt__4DMAS(void *);
 void AddDmaRet__4DMAS(void *);
-void AddVifStcycl__4VIFSii(void *, int, int);
-void AddVifMscal__4VIFSPv(void *, void *);
 sptr WriteVifFlush(void *);
-void AddVifUnpack__4VIFS3UPKiPvi(void *, int, int, void *, int);
-void AddVifUnpackRefs__4VIFS3UPKiPviPPPv(void *, int, int, void *, int, void *);
 }
 
 static inline ALLOCREQ *Aligned(ALLOCREQ *preq)
@@ -67,7 +58,7 @@ static inline void *PvAllocStack(int cb)
 
 extern "C" void DrawBlipg(BLIPG *pblipg)
 {
-    STACKMARK frame;
+    CSTACKFRAME frame;
     CStackFrame_Construct(&frame);
     int cinst;
     const MATRIX4 *ainst;
@@ -121,84 +112,76 @@ extern "C" void DrawBlipg(BLIPG *pblipg)
         CStackFrame_Destructor(&frame, 2);
         return;
     }
-    int cheader = 0;
+    int cUpload = 0;
     DRAWENTRY *pitem = AddDrawEntry();
     pitem->kind = 0xC;
     pitem->zSort = 0.0f;
     u8 *pbDma = g_2dea28.pbCur;
-    AddDmaCnt__4DMAS(&g_2dea28);
+    g_2dea28.AddDmaCnt();
     for (BLIP *pblip = (BLIP *)pblipg->dlBlips.head; pblip; pblip = (BLIP *)pblip->dle.next) {
         BLIPBUF *pbuf = &pblip->buffers[pblip->iblipfLatest];
         for (int iinst = 0; iinst < cinst; iinst++) {
-            if (cheader < 2) {
+            if (cUpload < 2) {
                 func_0013A688(pblipg);
-                cheader++;
+                cUpload++;
             }
             BLIPTAG tag;
             tag.uAddrBlips = 0x34;
             tag.uAddrEnd = pblip->cblipe * 10 + 0x34;
             tag.cblipe = pblip->cblipe;
-            AddVifUnpack__4VIFS3UPKiPvi(&g_2dea28, 9, 1, &tag, 0);
-            AddVifUnpack__4VIFS3UPKiPvi(&g_2dea28, 0xC, 4, (void *)&ainst[iinst], 7);
-            AddVifStcycl__4VIFSii(&g_2dea28, 1, 10);
+            g_2dea28.AddVifUnpack(UPK_V3_16, 1, &tag, 0);
+            g_2dea28.AddVifUnpack(UPK_V4_32, 4, (void *)&ainst[iinst], 7);
+            g_2dea28.AddVifStcycl(1, 10);
             if (pblipg->blipok == 1)
-                AddVifUnpackRefs__4VIFS3UPKiPviPPPv(&g_2dea28, 0xC, pblip->cblipe, pbuf->vel, tag.uAddrBlips + 1, 0);
-            AddVifUnpackRefs__4VIFS3UPKiPviPPPv(&g_2dea28, 0xC, pblip->cblipe, pbuf->row, tag.uAddrBlips + 2, 0);
-            AddVifUnpackRefs__4VIFS3UPKiPviPPPv(&g_2dea28, 0xC, pblip->cblipe, pbuf->pos, tag.uAddrBlips + 3, 0);
-            AddVifStcycl__4VIFSii(&g_2dea28, 1, 1);
+                g_2dea28.AddVifUnpackRefs(UPK_V4_32, pblip->cblipe, pbuf->vel, tag.uAddrBlips + 1, 0);
+            g_2dea28.AddVifUnpackRefs(UPK_V4_32, pblip->cblipe, pbuf->row, tag.uAddrBlips + 2, 0);
+            g_2dea28.AddVifUnpackRefs(UPK_V4_32, pblip->cblipe, pbuf->pos, tag.uAddrBlips + 3, 0);
+            g_2dea28.AddVifStcycl(1, 1);
             switch (pblipg->blipok) {
             case 0:
-                AddVifMscal__4VIFSPv(&g_2dea28, VU1_START_0);
+                g_2dea28.AddVifMscal(VU1_START_0);
                 break;
             case 1:
-                AddVifMscal__4VIFSPv(&g_2dea28, VU1_START_0 + 0x390);
+                g_2dea28.AddVifMscal(VU1_START_0 + 0x390);
                 break;
             case 2:
-                AddVifMscal__4VIFSPv(&g_2dea28, VU1_START_0 + 0x870);
+                g_2dea28.AddVifMscal(VU1_START_0 + 0x870);
                 break;
             }
             WriteVifFlush(&g_2dea28);
         }
     }
-    EndDmaCnt__4DMAS(&g_2dea28);
+    g_2dea28.EndDmaCnt();
     AddDmaRet__4DMAS(&g_2dea28);
     pitem->pqwPacket = (u32 *)pbDma;
     CStackFrame_Destructor(&frame, 2);
 }
 
-extern "C" void UnpackHelper__4VIFS3UPKiiPiPPUi(void *, int, int, int, int *, void *);
-
-extern "C" void AddVifUnpack__4VIFS3UPKiPvi(void *, int, int, void *, int);
-
-extern "C" void AddVifUnpackRefs__4VIFS3UPKiPviPPPv(void *, int, int, void *, int, void *);
-
+/* uploads the constants the blip microprogram reads for a group: projection, time, colours, curves, GIF packet and textures */
 void func_0013A688(BLIPG *pblipg)
 {
     float *pqwConstants;
     unsigned *pqwCounts;
-    UnpackHelper__4VIFS3UPKiiPiPPUi(&g_2dea28, 0xC, 1, 5, 0, &pqwConstants);
+    g_2dea28.UnpackHelper(UPK_V4_32, 1, 5, 0, (unsigned **)&pqwConstants);
     pqwConstants[0] = B_002DDF40.matProj.mat[0][0];
     pqwConstants[1] = B_002DDF40.matProj.mat[1][1];
     pqwConstants[2] = pblipg->field_0x440;
     pqwConstants[3] = g_2dded0.t;
-    UnpackHelper__4VIFS3UPKiiPiPPUi(&g_2dea28, 0xC, 1, 6, 0, &pqwCounts);
+    g_2dea28.UnpackHelper(UPK_V4_32, 1, 6, 0, &pqwCounts);
     pqwCounts[0] = 0;
     if (pblipg->fEven != 0)
         pqwCounts[0] |= 1;
     pqwCounts[1] = pblipg->hasColor;
     pqwCounts[2] = pblipg->cqwTexture;
     ((float *)pqwCounts)[3] = g_2dded0.dtReal;
-    int ccolor = pblipg->hasColor;
-    AddVifUnpack__4VIFS3UPKiPvi(&g_2dea28, 0xE, ccolor, pblipg->color, 0x30 - ccolor);
-    AddVifUnpack__4VIFS3UPKiPvi(&g_2dea28, 8, 1, &pblipg->clqRate, 1);
-    AddVifUnpack__4VIFS3UPKiPvi(&g_2dea28, 8, 1, &pblipg->clqSize, 2);
-    AddVifUnpack__4VIFS3UPKiPvi(&g_2dea28, 8, 1, &pblipg->clqFrame, 3);
-    AddVifUnpack__4VIFS3UPKiPvi(&g_2dea28, 8, 1, &pblipg->clqLife, 4);
-    AddVifUnpack__4VIFS3UPKiPvi(&g_2dea28, 0xC, 4, pblipg->pgifs, 0x30);
-    AddVifUnpackRefs__4VIFS3UPKiPviPPPv(&g_2dea28, 0xC, pblipg->cqwTexture, pblipg->aqw, 0xF, 0);
+    g_2dea28.AddVifUnpack(UPK_V4_8, pblipg->hasColor, pblipg->color, 0x30 - pblipg->hasColor);
+    g_2dea28.AddVifUnpack(UPK_V3_32, 1, &pblipg->clqRate, 1);
+    g_2dea28.AddVifUnpack(UPK_V3_32, 1, &pblipg->clqSize, 2);
+    g_2dea28.AddVifUnpack(UPK_V3_32, 1, &pblipg->clqFrame, 3);
+    g_2dea28.AddVifUnpack(UPK_V3_32, 1, &pblipg->clqLife, 4);
+    g_2dea28.AddVifUnpack(UPK_V4_32, 4, pblipg->pgifs, 0x30);
+    g_2dea28.AddVifUnpackRefs(UPK_V4_32, pblipg->cqwTexture, pblipg->aqw, 0xF, 0);
 }
-
-struct VIFS;
 
 extern char RO_0025A0C0[], RO_0025AF90[];
 
@@ -210,16 +193,12 @@ void EnsureBlipVu1Code(VIFS *pvifs)
 }
 
 extern "C" {
-void AddDmaCnt__4DMAS(void *);                       /* extern */
+sptr WriteVifFlushA(VIFS *);
 
-s32 WriteVifFlushA(void *);                   /* extern */
-
-void EndDmaCnt__4DMAS(void *);                    /* extern */
-
-void func_0013A858(void *pdmas) {
-    AddDmaCnt__4DMAS(pdmas);
-    WriteVifFlushA(pdmas);
-    EndDmaCnt__4DMAS(pdmas);
+void func_0013A858(VIFS *pvifs) {
+    pvifs->AddDmaCnt();
+    WriteVifFlushA(pvifs);
+    pvifs->EndDmaCnt();
 }
 }
 

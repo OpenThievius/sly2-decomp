@@ -2,14 +2,13 @@
 #include "wipe.h"
 #include "asegmsg.h"
 extern "C" void HandleLoMessage(WIPE *, int, ASEGMSG *);
-extern "C" void SetWipeState(WIPE *, int);
 
-void HandleWipeMessage(WIPE *wipe, int msgid, ASEGMSG *args)
+void HandleWipeMessage(WIPE *wipe, int msgid, ASEGMSG *pmsg)
 {
-    HandleLoMessage(wipe, msgid, args);
+    HandleLoMessage(wipe, msgid, pmsg);
     if (msgid != 9) return;
-    if (args->pasega != wipe->pasega) return;
-    switch (args->event) {
+    if (pmsg->pasega != wipe->pasega) return;
+    switch (pmsg->event) {
     case 0x5FB: wipe->field_0x164 = 1; break;
     case 0x5FC: wipe->field_0x164 = 0; break;
     case 0x5FD: wipe->field_0x168 = 1; break;

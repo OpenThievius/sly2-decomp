@@ -12,7 +12,7 @@ extern DIFFICULTY B_002DE578;
 extern s32 g_2e1e00;
 
 void JobMgr_Construct(JOBMGR *pjobmgr) {
-    memset(pjobmgr, 0, 0x1C);
+    memset(pjobmgr, 0, sizeof(JOBMGR));
     pjobmgr->oidJob = -1;
     pjobmgr->oidTask = -1;
     pjobmgr->oidRestart = -1;

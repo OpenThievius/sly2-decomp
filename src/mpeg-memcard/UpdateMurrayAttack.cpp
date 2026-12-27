@@ -6,8 +6,6 @@ extern "C" {
 int FAsegaGone(void *pasega);
 int FButtonPressedWithin(JOY *pjoy, int grfbtn, float dt);
 int FMurrayAttackCanChain(MURRAY *pmurray);
-int FMurrayTryGrabGuard(MURRAY *pmurray);
-void SetMurrayAttackState(MURRAY *pmurray, int attackState);
 void SetMurrayState(MURRAY *pmurray, int state);
 void EndMurrayAttack(MURRAY *pmurray);
 
@@ -17,7 +15,7 @@ void UpdateMurrayAttack(MURRAY *pmurray)
     for (;;) {
         attackStatePrevious = pmurray->field_0x1810;
         if (pmurray->field_0x1030 == 0 || FAsegaGone(pmurray->field_0x1030) != 0) {
-            SetMurrayState(pmurray, 0);
+            SetMurrayState(pmurray, MURRAYS_Stand);
         } else {
             switch (pmurray->field_0x1810) {
             case 0:

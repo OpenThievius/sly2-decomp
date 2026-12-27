@@ -11,22 +11,23 @@
 extern "C" const PMFCONSTANT RO_002A4E80;
 extern "C" SW B_003DD490;
 extern "C" {
-void UpdateSo(void);
+void UpdateSo(SO *pso);
 void SetButtonButtons(BUTTON *, unsigned);
 int FCheckButtonObject(BUTTON *, SO *);
 void QueueSwCallbackOnce(SW *, BUTTON *, PMFARG, int);
 }
 extern SLY *g_2e1e40; /* the player */
+/* Releases a timed button and, for one that is up or down, reads whether something is pushing it */
 extern "C" void UpdateButton(BUTTON *button)
 {
-    UpdateSo();
+    UpdateSo(button);
     switch (button->btn.buttons) {
     case 2:
         if (g_2e1e40 != 0 && g_2e1e40->jts == 3 && (sptr)g_2e1e40->ploJtcs == button->id)
             button->btn.tButtons = g_2dded0.t;
         {
-            float time = button->btn.dtRepush;
-            if (time >= 0.0f && time < g_2dded0.t - button->btn.tButtons)
+            float dtRepush = button->btn.dtRepush;
+            if (dtRepush >= 0.0f && dtRepush < g_2dded0.t - button->btn.tButtons)
                 SetButtonButtons(button, 4);
         }
         break;

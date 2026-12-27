@@ -1,9 +1,10 @@
-void func_001816C0(char *self, unsigned index, int first, int second)
+#include "pzo_hide.h"
+
+void func_001816C0(char *self, unsigned state, int oid, int flags)
 {
-    if (index < 3) {
-        char *firstBase = self + 0x1D0;
-        char *secondBase = self + 0x1DC;
-        *(int *)(firstBase + index * 16) = first;
-        *(int *)(secondBase + index * 16) = second;
+    if (state < 3) {
+        GRAB *grab = (GRAB *)self;
+        grab->aentry[state].oid = oid;
+        grab->aentry[state].flags = flags;
     }
 }

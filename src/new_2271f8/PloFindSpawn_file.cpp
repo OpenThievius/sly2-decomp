@@ -17,32 +17,24 @@
 extern "C" SPAWN *PloFindSpawn(SW *psw, int oid, int oidContext)
 {
     SPAWN *aspawn[0x20];
-    LO *ploFound = 0;
+    LO *ploContext = 0;
     int grffso = 5;
     if (oidContext != -1) {
-        ploFound = PloFindSwObject_thunk(psw, 5, oidContext, 0);
-        grffso = ploFound != 0 ? 1 : 5;
+        ploContext = PloFindSwObject_thunk(psw, 5, oidContext, 0);
+        grffso = ploContext != 0 ? 1 : 5;
     }
     SPAWN *pspawnResult = 0;
-    int cspawn = CploFindSwObjectsByClass(psw, grffso, 0x2A, ploFound, 0x20, (LO **)aspawn);
+    int cspawn = CploFindSwObjectsByClass(psw, grffso, 0x2A, ploContext, 0x20, (LO **)aspawn);
     for (int ispawn = 0; ispawn < cspawn; ispawn++) {
-        {
-            SPAWN *pspawn = aspawn[ispawn];
-            if (pspawn->oid != oid) {
-                int coid = pspawn->coid;
-                int ioid = 0;
-                if (coid > 0) {
-                    int *poid = pspawn->aoid;
-                    do {
-                        ioid++;
-                        if (*poid == oid) goto hit;
-                        poid++;
-                    } while (ioid < coid);
-                }
-            } else {
-            hit:
-                pspawnResult = pspawn;
+        SPAWN *pspawn = aspawn[ispawn];
+        if (pspawn->oid != oid) {
+            for (int ioid = 0; ioid < pspawn->coid; ioid++) {
+                if (pspawn->aoid[ioid] == oid)
+                    goto found;
             }
+        } else {
+        found:
+            pspawnResult = pspawn;
         }
     }
     return pspawnResult;
@@ -96,7 +88,7 @@ extern "C" void InitWarp(WARP *pwarp)
     else pwarp->grfSw |= 2;
 }
 
-/* The header a warp keeps a copy of when it has a descriptor (LoadWarpFromBrx reads it before the volume's descriptor list). */
+/* A 0x40-byte level or movie record as LoadWarpFromBrx reads it: equal words 0x4 and 0x3C stand for none. */
 struct WARPDESC {
     s32 field_0x0;
     s32 field_0x4;
@@ -125,8 +117,6 @@ extern "C" void func_00228250(BufferedStream *pbis, sptr *pdesc)
 }
 
 extern "C" void LoadVolumeFromBrx(LO *plo, BufferedStream *pbis);
-
-extern "C" void func_00228250(BufferedStream *pbis, sptr *pdesc);
 
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 
@@ -168,12 +158,6 @@ struct SO;
 extern "C" int func_00161F10(u8 *ptaskmgr, u8 *atask, int ctaskMax, int *pctask, int oid, int state);
 
 extern "C" void ApplyTaskStateRequests(u8 *ptaskmgr, int ctask, u8 *atask, LO *plo);
-
-extern "C" void Warp_SetState(WARP *pwarp, int state);
-
-extern "C" WARP *func_002280D0(SW *);
-
-extern "C" void SetResetFlag__FP2CM(CM *);
 
 extern "C" void Warp_Start(WARP *pwarp);
 
@@ -339,8 +323,6 @@ void AddBrkTouchClass(BRK *pbrk, int cid)
     }
 }
 
-void AddBrkTouchClass(BRK *pbrk, int cid);
-
 void func_002289B0(BRK *pbrk)
 {
     AddBrkTouchClass(pbrk, 0x189);
@@ -376,8 +358,6 @@ extern "C" SLOTHEAP B_00452120;
 extern "C" SLOTHEAP B_00452148;
 
 extern "C" SLOTHEAP B_00452170;
-
-extern "C" void CreateSharedSlotheaps_2289f0(int fInit, int idMask);
 
 extern "C" void CreateSharedSlotheaps_2289f0(int fInit, int idMask)
 {

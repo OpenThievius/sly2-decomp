@@ -13,15 +13,11 @@ extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 void HookupCg(CG *);
 
-// Retail builds the default graph: 4 vertices from D_002C0C10 (each with its edge list), 2 faces from D_002C0C90, one edge whose
-// weights are +/- sqrt(2)/2. In the edge-list loop retail computes j*8 into $a1 and loads pcgv->aedge into $a0, then adds them:
-// the element address is formed first and stored through, which is what a pointer to the CGVEDGE element (pedge) gives; indexing
-// aedge[j].pcgvTo directly swaps $a0/$a1 (score 2).
+/* builds the default graph: the vertices of D_002C0C10 with their edge lists, the two faces of D_002C0C90 and one BSP line between them */
 void SetupDefaultPathzone(PATHZONE *ppathzone)
 {
     ALLOCREQ req;
     int i;
-    int j;
     ppathzone->cg.ccgv = 4;
     req.cb = 4 * sizeof(CGV);
     req.cbAlign = 0x10;
@@ -35,17 +31,16 @@ void SetupDefaultPathzone(PATHZONE *ppathzone)
         req.cb = ccgv * sizeof(CGVEDGE) + sizeof(CGVEDGE);
         req.cbAlign = 0x10;
         pcgv->aedge = (CGVEDGE *)PvAllocSwImpl__Fi(&req);
-        for (j = 0; j < pcgv->cedge; j++) {
-            CGVEDGE *pedge = &pcgv->aedge[j];
-            pedge->pcgvTo = &ppathzone->cg.acgv[pdef->aicgv[j]];
+        for (int iedge = 0; iedge < pcgv->cedge; iedge++) {
+            CGVEDGE *pedge = &pcgv->aedge[iedge];
+            pedge->pcgvTo = &ppathzone->cg.acgv[pdef->aicgv[iedge]];
         }
     }
     ppathzone->cg.ccgf = 2;
     req.cb = 2 * sizeof(CGF);
     req.cbAlign = 0x10;
     ppathzone->cg.acgf = (CGF *)AllocateZeroedFrontMemory(&req);
-    int icgf;
-    for (icgf = 0; icgf < ppathzone->cg.ccgf; icgf++) {
+    for (int icgf = 0; icgf < ppathzone->cg.ccgf; icgf++) {
         CGV **ppcgv = ppathzone->cg.acgf[icgf].apcgv;
         int *picgv = D_002C0C90[icgf].aicgv;
         for (i = 0; i < 3; i++)
@@ -56,12 +51,12 @@ void SetupDefaultPathzone(PATHZONE *ppathzone)
     req.cbAlign = 0x10;
     CGE *pcge = (CGE *)AllocateZeroedFrontMemory(&req);
     ppathzone->cg.acge = pcge;
-    float g = Sqrt(2.0f) * 0.5f;
-    pcge->aicge[0] = 0xC001;
-    pcge->aicge[1] = 0xC000;
+    float component = Sqrt(2.0f) * 0.5f;
+    pcge->aicge[0] = CGE_LEAF | CGE_LEAF_INSIDE | 1;
+    pcge->aicge[1] = CGE_LEAF | CGE_LEAF_INSIDE | 0;
     pcge->gDist = 0;
-    pcge->xNormal = g;
-    pcge->yNormal = -g;
+    pcge->xNormal = component;
+    pcge->yNormal = -component;
     HookupCg(&ppathzone->cg);
     ppathzone->stamp = ++B_003DD490.stamp;
 }

@@ -12,9 +12,9 @@ void func_001F4BA8(SO *pso) {
     if (poxa == 0)
         return;
     u64 grf = poxa->grf;
-    if ((grf & 1) == 0)
+    if ((grf & OXA_GRF_RECALC) == 0)
         return;
-    poxa->grf = grf & ~1UL;
+    poxa->grf = grf & ~(u64)OXA_GRF_RECALC;
     RemoveDlEntry(&B_003DD490.dlOxaRecalc, pso->poxa);
 }
 }

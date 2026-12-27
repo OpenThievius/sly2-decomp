@@ -4,7 +4,6 @@
 #include "lsg.h"
 extern "C" int ClsgClipEdgeToPathzone(PATHZONE *, QW, QW, int, LSG *, int);
 extern "C" int CobstacleFindPathzoneBox(PATHZONE *, void *, QW, QW, int, OBSTACLE **);
-extern "C" int ClsgClipEdgeToObstacle(OBSTACLE *, QW, QW, int, LSG *);
 extern "C" int ClsgMergeAlsg(int, LSG *, int, LSG *, int, LSG *, int);
 int ClsgClipEdgeToPathzoneObstacles(PATHZONE *ppathzone, QW pos1, QW pos2, int clsgMax, LSG *alsg)
 {

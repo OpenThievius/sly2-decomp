@@ -13,7 +13,6 @@ struct SO;
 extern "C" {
 extern char B_003DD490;
 extern QW D_002BDBF0[1];
-QW func_00153E60(SENSOR *);
 void *AllocateBackMemory(ALLOCREQ *);
 QW ConvertAloPos(void *, void *, QW);
 int FFilterSensorSight(void *, void *);
@@ -25,12 +24,12 @@ void *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int, QW, QW, int, SO **, LS
 // Whether something stands between the sensor and every probe point of the object.
 extern "C" int FSensorSightBlocked(SENSOR *psensor, LO *plo)
 {
-    char frame[0x10];
+    CSTACKFRAME frame;
     ALLOCREQ req;
     int cpso;
     SO **apso;
-    CStackFrame_Construct(frame);
-    int iposLocal = 0;
+    CStackFrame_Construct(&frame);
+    int iposProbe = 0;
     QW *aposLocal = D_002BDBF0;
     QW posSensor = func_00153E60(psensor);
     ALLOCREQ *preq = &req;
@@ -39,9 +38,9 @@ extern "C" int FSensorSightBlocked(SENSOR *psensor, LO *plo)
     QW *aposWorld = (QW *)AllocateBackMemory(preq);
     QW posMin, posMax;
     posMin = posMax = posSensor;
-    for (; iposLocal < 1; iposLocal++) {
-        QW posWorld = ConvertAloPos(plo, 0, aposLocal[iposLocal]);
-        aposWorld[iposLocal] = posWorld;
+    for (; iposProbe < 1; iposProbe++) {
+        QW posWorld = ConvertAloPos(plo, 0, aposLocal[iposProbe]);
+        aposWorld[iposProbe] = posWorld;
         posMin = VectorMiniXyz(posMin, posWorld);
         posMax = VectorMaxXyz(posMax, posWorld);
     }
@@ -56,6 +55,6 @@ extern "C" int FSensorSightBlocked(SENSOR *psensor, LO *plo)
             break;
         ipos++;
     }
-    CStackFrame_Destructor(frame, 2);
+    CStackFrame_Destructor(&frame, 2);
     return !fMore;
 }

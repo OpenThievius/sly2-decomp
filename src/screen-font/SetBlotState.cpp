@@ -3,15 +3,6 @@
 #include "blot.h"
 #include "clock.h"
 
-// BLOT::blots
-enum BlotState {
-    BLOT_STATE_RELEASED,
-    BLOT_STATE_HIDDEN,
-    BLOT_STATE_VISIBLE,
-    BLOT_STATE_APPEARING,
-    BLOT_STATE_DISAPPEARING
-};
-
 #define ACTIVE_BLOT_MIN_ORDER 0x10 // the blots from here on are counted while they show
 #define CLOCK_RATE_BLOTS 7         // the clock's rate factor the blots that stop the game set
 
@@ -23,7 +14,6 @@ void SetClockRate(void *, int, float);
 void PrepareBlotMovie(BLOT *);
 void ReleaseBlotMovie(BLOT *);
 void StopBlotLabel(BLOT *);
-void PlayBlotLabel(BLOT *, int);
 
 // Changes the blot's state: loads or lets go of its movie, stops the game clock while it shows (when it is to) and plays
 // the state's label.

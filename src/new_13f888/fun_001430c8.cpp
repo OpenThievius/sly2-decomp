@@ -2,6 +2,7 @@
 #include "types.h"
 #include "ps2inline.h"
 #include "jt.h"
+#include "sdk_api.h"
 extern "C" {
 QW PosLoWorld(void *);
 QW ConvertAloPos(void *, JT *, QW);
@@ -14,15 +15,13 @@ extern "C" int func_001430C8(JT *pjt)
     int quadrant;
     if (pjt->ploLook) {
         QW pos = ConvertAloPos(0, pjt, PosLoWorld(pjt->ploLook));
-        float x = LaneX(pos);
-        float y = LaneX(RotateWords3(pos));
-        float angle = atan2f(y, x);
-        float magnitude = angle < 0.0f ? -angle : angle;
+        float angle = atan2f(LaneX(RotateWords3(pos)), LaneX(pos));
+        float magnitude = fabsf(angle);
         if (magnitude < D_FLT_002BD2C0)
             quadrant = 0;
         else if (D_FLT_002BD2C4 < magnitude)
             quadrant = 3;
-        else if (0.0f < angle)
+        else if (angle > 0.0f)
             quadrant = 1;
         else
             quadrant = 2;

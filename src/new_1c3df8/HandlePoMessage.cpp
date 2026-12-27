@@ -10,12 +10,9 @@ void VirtualRefPtr_Assign(void *pref, void *pvalue);
 void HandlePoMessage(PO *ppo, int msgid, void *pv) {
     HandleLoMessage(ppo, msgid, pv);
     if (msgid == 5) {
-        if (&ppo->pamb != 0) {
-            AMB *pamb = ppo->pamb;
-            if (pamb != 0) {
-                StopAmb(pamb, 0);
-                VirtualRefPtr_Assign(&ppo->pamb, 0);
-            }
+        if (&ppo->pamb != 0 && ppo->pamb != 0) {
+            StopAmb(ppo->pamb, 0);
+            VirtualRefPtr_Assign(&ppo->pamb, 0);
         }
     }
 }

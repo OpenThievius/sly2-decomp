@@ -11,7 +11,6 @@ extern "C" {
 void Goal_FillVjoy(GOALFOLLOWCRVVJOY *, JOY *);
 QW PosLoWorld(void *);
 int FIsBasicDerivedFrom(void *, int);
-void UpdateVjoyPressTimes(JOY *);
 float atan2f(float, float);
 extern QW g_2a2dc0;
 extern LM g_2bbb60;
@@ -56,23 +55,23 @@ extern "C" void GoalFollowCrvVjoy_FillVjoy(GOALFOLLOWCRVVJOY *pgoal, JOY *pjoy)
     QW up = g_2a2dc0;
     QW flat = VectorSub(delta, VectorScaleX(up, DotProduct(delta, up)));
     float speed = GLimitLm(&g_2bbb60, EvaluateClq(&D_FLT_002BD2E0, LaneX(SqrtX(SquaredLengthXy(flat)))));
-    if (0.0f < speed) {
+    if (speed > 0.0f) {
         pjoy->uStick = speed * pgoal->field_0xD0;
         pjoy->radStick = atan2f(LaneYInGeneralRegister(flat), LaneX(flat));
     }
-    if (*(int *)((char *)pgoal + 0xCC) != 0)
-        pjoy->grfbtn |= 8;
+    if (pgoal->field_0xCC != 0)
+        pjoy->grfbtn |= JOYBTN_R1;
     if (pgoal->pjoy != 0) {
         if (pgoal->tDelay < g_2dded0.t - pgoal->tState) {
             JT *pjt = (JT *)pgoal->pjoy->field_0x7C;
-            int fPress = 1;
+            int fCopy = 1;
             int fFar = D_FLT_002BD2F0 < XyDistance(PosLoWorld(pgoal->pstep), PosLoWorld(pjt));
             if (fFar)
-                pjoy->grfbtn |= 8;
-            if (FIsBasicDerivedFrom(pjt, 0x34))
-                fPress = pjt->Slot89() != 0;
-            if (fPress) {
-                pjoy->grfbtn |= pgoal->pjoy->grfbtn & pgoal->kind;
+                pjoy->grfbtn |= JOYBTN_R1;
+            if (FIsBasicDerivedFrom(pjt, CID_JT))
+                fCopy = pjt->Slot89() != 0;
+            if (fCopy) {
+                pjoy->grfbtn |= pgoal->pjoy->grfbtn & pgoal->grfbtnCopy;
                 UpdateVjoyPressTimes(pjoy);
             }
         }

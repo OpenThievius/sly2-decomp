@@ -15,32 +15,31 @@
 #include "dl.h"
 #include "stackframe.h"
 #include "clock.h"
+#include "lookat.h"
+#include "stgswitch.h"
 
-/* ZONEGUARD, the guard class these functions belong to (class 60): stepguard.h */
+/* ZONEGUARD, the guard class these functions belong to: stepguard.h */
 
 extern "C" void OnGuardAdd();
 
-extern "C" void func_001BA0B8(ZONEGUARD *guard)
+extern "C" void func_001BA0B8(ZONEGUARD *pguard)
 {
     OnGuardAdd();
-    LO *plo = guard->plo;
+    LO *plo = pguard->plo;
     if (plo != 0)
         plo->Remove();
 }
 
-struct O { int a; int cid; };
+struct O { int unknown; int cid; };
 
 int CidGetBasic(int);
 
-int func_001BA100(void *unused, O *o) {
-    return CidGetBasic(o->cid) == 0x62;
+/* the pick filter: keeps the stage switches */
+int func_001BA100(void *unused, O *ppick) {
+    return CidGetBasic(ppick->cid) == CID_STGSWITCH;
 }
 
 struct PICK { int unknown; LO *plo; };
-
-struct O;
-
-int func_001BA100(void *unused, O *o); /* the pick filter, defined before this function in the file */
 
 extern "C" void UpdateGuard(ZONEGUARD *);
 
@@ -112,7 +111,6 @@ extern "C" void func_001BA128(ZONEGUARD *self)
         }
         if (self->ploLook == 0) {
             if (!FIsGuardInSgs(self, 2)) {
-                int index;
                 char frame[0x10];
                 PICK **apick;
                 int cpick;
@@ -122,7 +120,7 @@ extern "C" void func_001BA128(ZONEGUARD *self)
                 QW posFar = VectorAdd(center, D_002C0AA0);
                 CStackFrame_Construct(frame);
                 bevy_camera_follow_push_out(&B_003DD490, posNear, posFar, (void *)func_001BA100, 0, &cpick, (int *)&apick);
-                for (index = 0; index < cpick; index++) {
+                for (int index = 0; index < cpick; index++) {
                     PICK *ppick = apick[index];
                     if (func_00227C90((sptr)volume, PosLoWorld(ppick->plo))) {
                         self->ploLook = ppick->plo;
@@ -147,8 +145,8 @@ extern "C" void func_001BA128(ZONEGUARD *self)
         QW converted = ConvertXfPos(0, pxf->pxfParent, PosLoWorld(self->ploLook));
         QW offset = VectorSub(converted, self->pxfLook->mat.row[3]);
         MATRIX3Q rotation = BuildRotateVectorsMatrix(self->vecLook, offset);
-        char *pact = (char *)self->hLook;
-        *(QW *)(pact + 0x20) = DecomposeRotateMatrixEuler(&rotation);
+        LOOKATGOAL *plookat = (LOOKATGOAL *)self->hLook;
+        plookat->posTarget = DecomposeRotateMatrixEuler(&rotation);
         break;
     }
     }
@@ -172,41 +170,39 @@ extern "C" int func_0012DC18(void *, XF *, int, int, int, QW);
 
 void SetStepSpinRatio(STEP *, float);
 
-extern "C" void func_001BA408(ZONEGUARD *guard, int mode)
+extern "C" void func_001BA408(ZONEGUARD *pguard, int mode)
 {
-    int modeOld = guard->modeLook;
+    int modeOld = pguard->modeLook;
     if (mode == modeOld)
         return;
     if (modeOld == 1) {
-        RetractAsega(guard->pasegaLook);
-        BASIC *pasega = guard->pasegaLook;
-        pasega->Slot2();
-        guard->pasegaLook = 0;
-        func_0012E460(&guard->hLook);
-        guard->hLook = 0;
-        guard->ploLook = 0;
-        if (FIsGuardInSgs(guard, 2))
-            ((GOALANIM *)func_00205458(guard, 0x9E))->ptarget = g_2e1e40;
-        SetStepSpinRatio(guard, 1.0f);
-        guard->modeLook = mode;
+        RetractAsega(pguard->pasegaLook);
+        pguard->pasegaLook->Slot2();
+        pguard->pasegaLook = 0;
+        func_0012E460(&pguard->hLook);
+        pguard->hLook = 0;
+        pguard->ploLook = 0;
+        if (FIsGuardInSgs(pguard, 2))
+            ((GOALANIM *)func_00205458(pguard, GOALCID_Anim9E))->ptarget = g_2e1e40;
+        SetStepSpinRatio(pguard, 1.0f);
+        pguard->modeLook = mode;
     } else {
-        guard->modeLook = mode;
+        pguard->modeLook = mode;
     }
-    guard->tModeLook = g_2dded0.t;
+    pguard->tModeLook = g_2dded0.t;
     if (mode == 1) {
-        ApplyAseg(guard->pasegLook, guard, 0.0f, 1.0f, 1, &guard->pasegaLook);
-        BASIC *pasega = guard->pasegaLook;
-        pasega->OnAdd();
-        guard->hLook = func_0012DC18(guard, guard->pxfLook, 5, 8, 3, g_2a2dd0);
-        if (FIsGuardInSgs(guard, 2)) {
-            ((GOALANIM *)func_00205458(guard, 0x9E))->ptarget = guard->ploLook;
-            SetStepSpinRatio(guard, 4.0f);
+        ApplyAseg(pguard->pasegLook, pguard, 0.0f, 1.0f, 1, &pguard->pasegaLook);
+        pguard->pasegaLook->OnAdd();
+        pguard->hLook = func_0012DC18(pguard, pguard->pxfLook, 5, 8, 3, g_2a2dd0);
+        if (FIsGuardInSgs(pguard, 2)) {
+            ((GOALANIM *)func_00205458(pguard, GOALCID_Anim9E))->ptarget = pguard->ploLook;
+            SetStepSpinRatio(pguard, 4.0f);
         }
     }
 }
 
 extern "C" {
-/* The zone script behaviour: a GOAL (vtable 0x2D4AF8) of a ZONEGUARD that runs a script while the player is in a volume. */
+/* The zone script behaviour: a GOAL of a ZONEGUARD that runs a script while the player is in a volume. */
 struct ZONESCRIPTBEH : GOAL {
     /* 0x30 */ s32 state;    /* InitZoneScriptBeh sets -1; SetZoneScriptState, UpdateZoneScriptBeh */
     /* 0x34 */ f32 tState;   /* SetZoneScriptState: the clock at the last change */
@@ -217,17 +213,17 @@ void AddGuardSgs(STEPGUARD *, s32);
 
 void func_001EEF68();
 
-void InitZoneScriptBeh(ZONESCRIPTBEH *beh) {
+void InitZoneScriptBeh(ZONESCRIPTBEH *pzs) {
     func_001EEF68();
-    beh->state = -1;
-    AddGuardSgs(GOAL_GUARD(beh), 0x25);
+    pzs->state = -1;
+    AddGuardSgs(GOAL_GUARD(pzs), 0x25);
 }
 }
 
 extern "C" {
-s32 SetZoneScriptState_1BA598(s32, s32);           /* extern */
+s32 SetZoneScriptState_1BA598(s32, s32);
 
-void func_001EEF70();                            /* extern */
+void func_001EEF70();
 
 void EnterZoneScriptBeh(s32 zoneScript) {
     func_001EEF70();
@@ -241,10 +237,10 @@ extern "C" void RemoveGuardSgs(STEPGUARD *, s32);
 
 extern "C" void SetZoneScriptState_1BA5C8(ZONESCRIPTBEH *, s32);
 
-extern "C" void ExitZoneScriptBeh(ZONESCRIPTBEH *beh) {
-    SetZoneScriptState_1BA5C8(beh, -1);
-    Goal_Deactivate(beh);
-    RemoveGuardSgs(GOAL_GUARD(beh), 0x25);
+extern "C" void ExitZoneScriptBeh(ZONESCRIPTBEH *pzs) {
+    SetZoneScriptState_1BA5C8(pzs, -1);
+    Goal_Deactivate(pzs);
+    RemoveGuardSgs(GOAL_GUARD(pzs), 0x25);
 }
 
 static inline float GClamp(float g, float lo, float hi)
@@ -299,7 +295,7 @@ extern "C" void UpdateZoneScriptBeh(ZONESCRIPTBEH *self)
         float *coefficients = owner->curve;
         float value = owner->curve[0] + distance * (coefficients[1] + distance * coefficients[2]);
         float result = GClamp(value, owner->lowLimit, owner->highLimit);
-        GOALFOLLOWCRVANIM *first = (GOALFOLLOWCRVANIM *)func_00205458(GOAL_GUARD(self), 0xA7);
+        GOALFOLLOWCRVANIM *first = (GOALFOLLOWCRVANIM *)func_00205458(GOAL_GUARD(self), GOALCID_FollowCrvAnim);
         GOALB8 *second = (GOALB8 *)func_00205458(GOAL_GUARD(self), 0xB8);
         if (first != 0)
             first->field_0xC4 = result;
@@ -329,24 +325,24 @@ extern "C" void SetZoneScriptState(ZONESCRIPTBEH *pzs, int state)
     if (state == pzs->state) return;
     if (pzs->state == 0) func_00171C18(pzs->pgoalChild, ((ZONEGUARD *)pzs->pstep)->stateScript);
     Goal_Pop(&pzs->pgoalChild);
-    int *statePointer = &pzs->state;
-    *statePointer = state;
+    int *pstate = &pzs->state;
+    *pstate = state;
     pzs->tState = g_2dded0_1BA828;
     switch (state) {
     case 0: {
-        GOAL *pobj = func_00205438(GOAL_GUARD(pzs), 0xA9);
+        GOAL *pobj = func_00205438(GOAL_GUARD(pzs), GOALCID_Script);
         SetGuardScript(pobj, pzs->pscript, 0, ((ZONEGUARD *)pzs->pstep)->stateScript);
         pobj->Activate();
         break;
     }
     case 1: {
-        GOALANIM *pobj = (GOALANIM *)func_00205438(GOAL_GUARD(pzs), 0x9E);
+        GOALANIM *pobj = (GOALANIM *)func_00205438(GOAL_GUARD(pzs), GOALCID_Anim9E);
         pobj->ptarget = g_2e1e40_1BA828;
         pobj->Activate();
         break;
     }
     case 2: {
-        GOALANIM *pobj = (GOALANIM *)func_00205438(GOAL_GUARD(pzs), 0x9D);
+        GOALANIM *pobj = (GOALANIM *)func_00205438(GOAL_GUARD(pzs), GOALCID_Anim);
         pobj->panimref = &((ZONEGUARD *)pzs->pstep)->animrefLook;
         pobj->Activate();
         bevy_camera_follow_activity(B_002DEB30, 0x33, pzs->pstep);
@@ -355,27 +351,26 @@ extern "C" void SetZoneScriptState(ZONESCRIPTBEH *pzs, int state)
     }
 }
 
-extern "C" void GoalBrain_SetCommand(s32, s8 *);
+extern "C" void GoalBrain_SetCommand(s32, GOALCMD *);
 
 extern "C" s32 func_00205458_1BA980(ZONEGUARD *, s32);
 
 extern "C" void *memset(void *, int, unsigned int);
 
-extern "C" void func_001BA980(ZONEGUARD *owner, LO *value) {
-    s8 command[0x70] __attribute__((aligned(16)));
-    s32 handle;
-    memset(owner->stateScript, 0, 0xC);
-    owner->ploCommand = value;
-    memset(command, 0, 0x70);
-    *(s32 *)command = 0xF;
-    handle = func_00205458_1BA980(owner, 0x9C);
-    if (handle != 0) {
-        GoalBrain_SetCommand(handle, command);
+extern "C" void func_001BA980(ZONEGUARD *pguard, LO *ploCommand) {
+    GOALCMD cmd;
+    memset(pguard->stateScript, 0, sizeof(pguard->stateScript));
+    pguard->ploCommand = ploCommand;
+    memset(&cmd, 0, sizeof(cmd));
+    cmd.type = GOALCMDK_AnimAE;
+    s32 pgoalBrain = func_00205458_1BA980(pguard, GOALCID_Brain);
+    if (pgoalBrain != 0) {
+        GoalBrain_SetCommand(pgoalBrain, &cmd);
     }
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 
@@ -426,7 +421,7 @@ void StaticInitStgSwitch(s32 initialize, s32 priority) {
 }
 
 extern "C" {
-s32 StaticInitStgSwitch_1BAB30(s32, s32);      /* extern */
+s32 StaticInitStgSwitch_1BAB30(s32, s32);
 
 void GlobalCtorStgSwitch(void) {
     StaticInitStgSwitch_1BAB30(1, 0xFFFF);

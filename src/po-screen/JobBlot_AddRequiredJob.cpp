@@ -1,9 +1,9 @@
 #include "blot.h"
 void JobBlot_AddRequiredJob(JOBBLOT *blot, int job)
 {
-    unsigned count = blot->ctaskA;
-    if (count < 16) {
-        blot->ataskA[count].oid = job;
-        blot->ctaskA = count + 1;
+    unsigned ctask = blot->ctaskRequired;
+    if (ctask < 16) {
+        blot->ataskRequired[ctask].oid = job;
+        blot->ctaskRequired = ctask + 1;
     }
 }

@@ -33,13 +33,13 @@ struct OBSTACLE : CRV {
     u8 unknown_0x194[0xC];
     /* 0x1A0 */ QW posMin;          /* AddPathzoneObstacle: the box the sweep index is searched with, and inserted by x and y */
     /* 0x1B0 */ QW posMax;
-    u8 unknown_0x1C0[0x4];
+    /* 0x1C0 */ s32 fGroup;          /* PobstacleGroupAlloc sets it, MergeObstacles dissolves an obstacle that has it */
     /* 0x1C4 */ DL members;         /* the obstacles of a group: Obstacle_Init starts it with item offset 0x1D0, Obstacle_JoinGroup, ObstacleGroup_Dissolve */
     /* 0x1D0 */ QB link;            /* the member's DLE in its group's list: Obstacle_Init (the item offset), Obstacle_Clone keeps it across CloneCrv */
     /* 0x1D8 */ OBSTACLE *group;    /* Obstacle_JoinGroup, ObstacleGroup_Dissolve, Obstacle_RemoveLoHierarchy */
     /* 0x1DC */ PATHZONE *ppathzone; /* AddPathzoneObstacle sets it; Obstacle_RemoveFromPathzone hands it to RemovePathzoneObstacle and clears it */
     /* 0x1E0 */ QB state;           /* Obstacle_Clone keeps it across CloneCrv (one reader) */
-    /* 0x1E8 */ s32 field_0x1E8;    /* Obstacle_Init sets -1 */
+    /* 0x1E8 */ s32 generationPlanes; /* the transform generation pplanes were built at (Obstacle_UpdatePlanes); Obstacle_Init sets -1 */
     /* 0x1EC */ void *pplanes;      /* Obstacle_LoadFromBrx and Obstacle_Clone allocate it, 0x10 bytes per control point less one */
 };
 
@@ -139,7 +139,8 @@ SLY2_OFFSET_CHECK(OBSTACLE, link, 0x1D0);
 SLY2_OFFSET_CHECK(OBSTACLE, group, 0x1D8);
 SLY2_OFFSET_CHECK(OBSTACLE, ppathzone, 0x1DC);
 SLY2_OFFSET_CHECK(OBSTACLE, state, 0x1E0);
-SLY2_OFFSET_CHECK(OBSTACLE, field_0x1E8, 0x1E8);
+SLY2_OFFSET_CHECK(OBSTACLE, fGroup, 0x1C0);
+SLY2_OFFSET_CHECK(OBSTACLE, generationPlanes, 0x1E8);
 SLY2_OFFSET_CHECK(OBSTACLE, pplanes, 0x1EC);
 SLY2_OFFSET_CHECK(PZLINK, atarget, 0x60);
 SLY2_OFFSET_CHECK(PZLINK, ppathzoneA, 0x124);
@@ -153,4 +154,15 @@ struct PATHZONE {
     /* 0xE0 */ struct CG cg;      /* PATHZONE::cg */
 };
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+struct LSG;
+
+extern "C" {
+int ClsgClipEdgeToObstacle(OBSTACLE *pobstacle, QW pos0, QW pos1, int clsgMax, LSG *alsg);
+int func_001C0B50(PATHZONE *ppathzone, QW pos, QW *pposOut);
+}
+#endif
+
 #endif

@@ -3,6 +3,8 @@
 #include "jt.h"
 #include "pausemenu.h"
 #include "jobmenu.h"
+#include "po_screen_api.h"
+#include "binoc.h"
 extern "C" {
 extern PAUSEITEM D_002C00E8[];
 extern PAUSEITEM B_002F65D0[];
@@ -16,11 +18,11 @@ int CGc_FFindScreen(void *);
 void *PpoSwFocusBase(SW *);
 int FIsBasicDerivedFrom(void *, int);
 void SetBinocState(void *, int);
-int func_002127C8();
 int IEpisodeCurrent();
 int CidGetBasic(void *);
 void PauseMenu_Push(PAUSEMENU *, int, PAUSEITEM *, BLOT *, PAUSELABELS *);
 }
+/* Pushes the pause menu's first page with the items that apply now; 0 when the menu cannot open. */
 int OpenPauseMenu(PAUSEITEM *pitemCaller)
 {
     if (B_003D9ED0.pblot == 0) return 0;
@@ -28,28 +30,26 @@ int OpenPauseMenu(PAUSEITEM *pitemCaller)
     if (CGc_FFindScreen(B_002E6550) != 0) return 0;
     void *ppo = PpoSwFocusBase(&B_003DD490);
     if (ppo != 0) {
-        if (FIsBasicDerivedFrom(ppo, 0x34) != 0)
-            SetBinocState(((JT *)ppo)->PvBinoc(), -1);
+        if (FIsBasicDerivedFrom(ppo, CID_JT) != 0)
+            SetBinocState(((JT *)ppo)->PvBinoc(), BINOCS_Nil);
     }
     if (func_002127C8() == 0) return 0;
-    {
     PAUSEITEM *source = D_002C00E8;
     PAUSEITEM *dest = B_002F65D0;
-    unsigned index = 0;
-    do {
+    for (unsigned index = 0; index < 7; index++, source++) {
         int show = 1;
         switch (source->kind) {
         case 0x2C:
             break;
         case 0x6A:
             show = 0;
-            if (B_003DA3C0.pblot != 0)
-                if (IEpisodeCurrent() != 0) show = 1;
+            if (B_003DA3C0.pblot != 0 && IEpisodeCurrent() != 0)
+                show = 1;
             break;
         case 0x6B:
             show = 0;
-            if (B_003DD490.pjobCurrent != 0)
-                if (IEpisodeCurrent() != 0) show = 1;
+            if (B_003DD490.pjobCurrent != 0 && IEpisodeCurrent() != 0)
+                show = 1;
             break;
         case 0x43:
             show = 0;
@@ -68,12 +68,9 @@ int OpenPauseMenu(PAUSEITEM *pitemCaller)
             *dest = *source;
             dest++;
         }
-        index++;
-        source++;
-    } while (index < 7);
+    }
     PauseMenu_Push(&B_003D9ED0, (int)(dest - B_002F65D0), B_002F65D0, B_003D9ED0.pblot, &D_002BFD38);
     if (pitemCaller != 0)
-        pitemCaller->grf |= 2;
+        pitemCaller->grf |= PAUSEITEMF_KeepOpen;
     return 1;
-    }
 }

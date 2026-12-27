@@ -3,7 +3,8 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "joy.h"
-// a 3x3 block of the joystick matrix applied to vec, then the direction normalized in xy-flipped lanes; a near-zero result gives the default quad
+// Turns vec by the rows of the joystick matrix, takes (-y, z) of the result as a direction in the xy plane and normalizes it; a near-zero
+// one gives g_2a2db0
 extern QW g_2a2db0;
 extern "C" QW bevy_player_p14_1c4768(JOY *pvjoy, QW vec)
 {
@@ -16,10 +17,10 @@ extern "C" QW bevy_player_p14_1c4768(JOY *pvjoy, QW vec)
     lanes.y = lanes.z;
     lanes.z = 0.0f;
     QW direction = *(QW *)&lanes;
-    QW length = SqrtX(SquaredLength(direction));
-    if (LaneX(length) < 0.0001f)
-        length = fallback;
+    QW result = SqrtX(SquaredLength(direction));
+    if (LaneX(result) < 0.0001f)
+        result = fallback;
     else
-        length = ScaleByReciprocalX(direction, length);
-    return length;
+        result = ScaleByReciprocalX(direction, result);
+    return result;
 }

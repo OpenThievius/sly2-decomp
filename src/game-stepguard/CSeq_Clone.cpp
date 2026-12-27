@@ -8,7 +8,7 @@ extern "C" void CSeq_Clone(JSG *seq)
     if (seq->fOwnsAjsge != 0) {
         void *src = seq->ajsge;
         ALLOCREQ req;
-        req.cb = seq->cjsgeMax * 0x50;
+        req.cb = seq->cjsgeMax * CB_JSGE;
         req.cbAlign = 0x10;
         seq->ajsge = PvAllocSwCopyImpl__FiPv(&req, src);
     }

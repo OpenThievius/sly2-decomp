@@ -11,7 +11,10 @@
 #include "m2c_macros.h"
 #include "stackframe.h"
 
-struct OBR { int obrf; OXA *poxa; void *ps; };
+/* one entry of an axis list: a record's low or high bound */
+struct OBR { int obrf; OXA *poxa; f32 *ps; };
+#define OBR_MIN 0
+#define OBR_MAX 1
 
 extern "C" void *PvAllocSlotheapImpl(void *);
 
@@ -32,12 +35,12 @@ void *PoxaAllocSw(SW *psw, SO *pso)
     for (int axis = 0; axis < 3; axis++) {
         OBR *pobr = &psw->aobr[axis][psw->cobr];
         pobr->ps = &poxa->aMin[axis];
-        pobr->obrf = 0;
+        pobr->obrf = OBR_MIN;
         pobr->poxa = poxa;
         pobr++;
         pobr->ps = &poxa->aMax[axis];
         pobr->poxa = poxa;
-        pobr->obrf = 1;
+        pobr->obrf = OBR_MAX;
     }
     psw->cobr += 2;
     return poxa;
@@ -56,63 +59,58 @@ extern "C" void RemoveDlEntry(void *, void *);
 extern "C" void *memmove(void *, const void *, unsigned int);
 
 extern "C" void FreeSwPoxa(SW *sw, OXA *poxa) {
-    OX *node;
-    OX *current;
-    OX *extracted;
+    OX *poxNext;
+    OX *poxOther;
     OBR *first;
-    OBR *entry;
     OBR *base;
     OBR *last;
-    int axis;
-    void *slotheap;
-    node = poxa->first;
-    if (node != 0) {
+    OX *pox = poxa->first;
+    if (pox != 0) {
         do {
-            poxa->owner->Slot54(node->pso);
-            node->pso->Slot54(poxa->owner);
-            extracted = PoxExtractFromPoxa(sw, node->pso->poxa, poxa);
-            if (node->pxp != 0) {
-                if (node->pso->FIsLocked() == 0) {
-                    func_001F5078(node->pso);
+            poxa->owner->Slot54(pox->pso);
+            pox->pso->Slot54(poxa->owner);
+            poxOther = PoxExtractFromPoxa(sw, pox->pso->poxa, poxa);
+            if (pox->pxp != 0) {
+                if (pox->pso->FIsLocked() == 0) {
+                    func_001F5078(pox->pso);
                 }
-                FreeSwMqList__FP2SWP2MQ(sw, node->pxp);
+                FreeSwMqList__FP2SWP2MQ(sw, pox->pxp);
             }
-            current = node->next;
-            FreeSlotheapPv(&sw->slotheapOx, node);
-            FreeSlotheapPv(&sw->slotheapOx, extracted);
-            node = current;
-        } while (node != 0);
+            poxNext = pox->next;
+            FreeSlotheapPv(&sw->slotheapOx, pox);
+            FreeSlotheapPv(&sw->slotheapOx, poxOther);
+            pox = poxNext;
+        } while (pox != 0);
     }
     FreeSwMqList__FP2SWP2MQ(sw, poxa->pcontact);
     RemoveDlEntry(&sw->dlOxa, poxa);
     if (FFindDlEntry(&sw->dlOxaWorld, (sptr)poxa) != 0) {
         RemoveDlEntry(&sw->dlOxaWorld, poxa);
     }
-    if ((poxa->grf & 1) == 1) {
+    if ((poxa->grf & OXA_GRF_RECALC) == OXA_GRF_RECALC) {
         RemoveDlEntry(&sw->dlOxaRecalc, poxa);
     }
-    if (poxa->grf & 2) {
+    if (poxa->grf & OXA_GRF_DIRTY) {
         RemoveDlEntry(&sw->dlOxaDirty, poxa);
     }
-    slotheap = &sw->slotheapOxa;
-    for (axis = 0; axis < 3; axis++) {
+    for (int axis = 0; axis < 3; axis++) {
         base = sw->aobr[axis];
-        for (entry = base; ; entry++) {
-            if (entry->poxa != poxa) {
+        for (OBR *pobr = base; ; pobr++) {
+            if (pobr->poxa != poxa) {
                 continue;
             }
-            if (entry->obrf == 0) {
-                first = entry;
+            if (pobr->obrf == OBR_MIN) {
+                first = pobr;
                 continue;
             }
-            last = entry;
+            last = pobr;
             break;
         }
         memmove(first, first + 1, (last - first) * sizeof(OBR) - sizeof(OBR));
         memmove(last - 1, last + 1, (sw->cobr - (last - base)) * sizeof(OBR) - sizeof(OBR));
     }
     sw->cobr -= 2;
-    FreeSlotheapPv(slotheap, poxa);
+    FreeSlotheapPv(&sw->slotheapOxa, poxa);
 }
 
 extern "C" {
@@ -122,53 +120,47 @@ void FreeSlotheapPv(void *, void *);
 void FreeSwMqList__FP2SWP2MQ(SW *, void *);
 OX *PoxExtractFromPoxa_133A38(SW *, OXA *, OXA *);
 void func_001F5078(SO *);
-void UpdateSwPox(SW *psw, OXA *pa, OXA *pb, s32 mode)
+void UpdateSwPox(SW *psw, OXA *poxa, OXA *poxaOther, s32 mode)
 {
-    OX *pnode = pa->first;
-    if (pnode != 0) {
-        if (pnode->pso != pb->owner) {
-            do {
-                pnode = pnode->next;
-            } while (pnode != 0 && pnode->pso != pb->owner);
-        }
-    }
+    OX *poxFound = poxa->first;
+    while (poxFound != 0 && poxFound->pso != poxaOther->owner)
+        poxFound = poxFound->next;
     int flag;
     switch (mode) {
     case 1: flag = 1; break;
     case 2: flag = 0; break;
-    case 0: flag = 0; if (pnode) flag = pnode->flag; break;
+    case 0: flag = 0; if (poxFound) flag = poxFound->flag; break;
     }
-    OX *pcur = pnode;
-    if (flag != 0 || FPoxaPairInteracts_133A38(psw, pa, pb) != 0) {
-        if (pcur == 0) {
-            OX *pox = AllocSwOx_133A38(psw, pa, pb);
-            OX *poxB = AllocSwOx_133A38(psw, pb, pa);
-            pox->pair = poxB;
-            poxB->pair = pox;
-            pcur = pox;
+    OX *pox = poxFound;
+    if (flag != 0 || FPoxaPairInteracts_133A38(psw, poxa, poxaOther) != 0) {
+        if (pox == 0) {
+            OX *poxNew = AllocSwOx_133A38(psw, poxa, poxaOther);
+            OX *poxNewOther = AllocSwOx_133A38(psw, poxaOther, poxa);
+            poxNew->pair = poxNewOther;
+            poxNewOther->pair = poxNew;
+            pox = poxNew;
         }
     } else {
-        if (pcur == 0) return;
-        pa->owner->Slot54(pb->owner);
-        pb->owner->Slot54(pa->owner);
-        OX *poxA = PoxExtractFromPoxa_133A38(psw, pa, pb);
-        OX *poxB = PoxExtractFromPoxa_133A38(psw, pb, pa);
-        void *pheap;
-        if (poxA->pxp != 0) {
-            FreeSwMqList__FP2SWP2MQ(psw, poxA->pxp);
-            if (poxA->pso->FIsLocked() == 0)
-                func_001F5078(poxA->pso);
-            if (poxB->pso->FIsLocked() == 0)
-                func_001F5078(poxB->pso);
+        if (pox == 0)
+            return;
+        poxa->owner->Slot54(poxaOther->owner);
+        poxaOther->owner->Slot54(poxa->owner);
+        OX *poxOld = PoxExtractFromPoxa_133A38(psw, poxa, poxaOther);
+        OX *poxOldOther = PoxExtractFromPoxa_133A38(psw, poxaOther, poxa);
+        if (poxOld->pxp != 0) {
+            FreeSwMqList__FP2SWP2MQ(psw, poxOld->pxp);
+            if (poxOld->pso->FIsLocked() == 0)
+                func_001F5078(poxOld->pso);
+            if (poxOldOther->pso->FIsLocked() == 0)
+                func_001F5078(poxOldOther->pso);
         }
-        pheap = &psw->slotheapOx;
-        pcur = 0;
-        FreeSlotheapPv(pheap, poxA);
-        FreeSlotheapPv(pheap, poxB);
+        pox = 0;
+        FreeSlotheapPv(&psw->slotheapOx, poxOld);
+        FreeSlotheapPv(&psw->slotheapOx, poxOldOther);
     }
-    if (pcur != 0) {
-        pcur->pair->flag = flag;
-        pcur->flag = flag;
+    if (pox != 0) {
+        pox->pair->flag = flag;
+        pox->flag = flag;
     }
 }
 }
@@ -176,33 +168,31 @@ void UpdateSwPox(SW *psw, OXA *pa, OXA *pb, s32 mode)
 extern "C" OX *PvAllocSlotheapImpl_133C68(SLOTHEAP *); /* extern */
 
 extern "C" OX *AllocSwOx(SW *psw, OXA *poxa, OXA *poxaOther) {
-    OX *node;
-
-    node = PvAllocSlotheapImpl_133C68(&psw->slotheapOx);
-    node->pso = poxaOther->owner;
-    node->next = poxa->first;
-    poxa->first = node;
-    return node;
+    OX *pox = PvAllocSlotheapImpl_133C68(&psw->slotheapOx);
+    pox->pso = poxaOther->owner;
+    pox->next = poxa->first;
+    poxa->first = pox;
+    return pox;
 }
 
-extern "C" OX *PoxExtractFromPoxa(SW *unused, OXA *pox, OXA *poxa) {
-    OX *node = pox->first;
-    SO *key = poxa->owner;
-    if (node != 0) {
-        OX **link = &node->next;
-        if (node->pso == key) {
-            pox->first = node->next;
+extern "C" OX *PoxExtractFromPoxa(SW *unused, OXA *poxa, OXA *poxaOther) {
+    OX *pox = poxa->first;
+    SO *pso = poxaOther->owner;
+    if (pox != 0) {
+        OX **link = &pox->next;
+        if (pox->pso == pso) {
+            poxa->first = pox->next;
         } else {
-            while ((node = node->next) != 0) {
-                if (node->pso == key) {
-                    *link = node->next;
+            while ((pox = pox->next) != 0) {
+                if (pox->pso == pso) {
+                    *link = pox->next;
                     break;
                 }
-                link = &node->next;
+                link = &pox->next;
             }
         }
     }
-    return node;
+    return pox;
 }
 
 extern "C" int IMax_133D08(int, int);
@@ -238,8 +228,6 @@ extern "C" void func_00133E30(SW *psw)
 
 extern "C" void *memmove(void *, const void *, unsigned int);
 
-/* the flag SW::fAaoxDirty (0x3CCC) asks for the axis lists to be sorted again */
-
 /* Insertion sort of the three axis lists by key; every pair of entries of different owners that changes
    order is passed to UpdateSwPox. */
 extern "C" void UpdateSwAaox__FP2SW(SW *psw)
@@ -249,20 +237,19 @@ extern "C" void UpdateSwAaox__FP2SW(SW *psw)
     psw->fAaoxDirty = 0;
     if (psw->cobr == 0)
         return;
-    int remaining;
     for (int axis = 0; axis < 3; axis++) {
         OBR *current = psw->aobr[axis];
-        float highest = *(float *)current->ps;
+        float highest = *current->ps;
         OBR *first = current;
         current++;
-        for (remaining = psw->cobr; --remaining > 0;) {
-            float key = *(float *)current->ps;
+        for (int remaining = psw->cobr; --remaining > 0;) {
+            float key = *current->ps;
             if (highest <= key) {
                 highest = key;
             } else {
                 OBR *scan = current - 1;
                 for (; scan >= first; scan--) {
-                    if (*(float *)scan->ps <= key)
+                    if (*scan->ps <= key)
                         break;
                     if (current->obrf != scan->obrf)
                         UpdateSwPox(psw, current->poxa, scan->poxa, 0);
@@ -291,71 +278,71 @@ extern "C" void func_001F5078(SO *);
 
 extern "C" void RecalcSwXpAll(SW *sw)
 {
-    char frame[16];
-    OXA *list[0x300];
+    CSTACKFRAME frame;
+    OXA *apoxa[0x300];
     int count = 0;
     func_00133E30_134040(sw);
     UpdateSwAaox__FP2SW_134040(sw);
-    CStackFrame_Construct(frame);
-    OXA *oxa;
-    for (oxa = (OXA *)sw->dlOxaDirty.head; oxa; oxa = (OXA *)oxa->dleDirty.next) {
-        u64 grf = oxa->grf;
-        if (!(grf & 4)) {
-            grf |= 0x10;
-            oxa->grf = grf;
-            if (!(grf & 8)) {
-                oxa->grf = grf | 8;
-                list[count++] = oxa;
+    CStackFrame_Construct(&frame);
+    OXA *poxa;
+    for (poxa = (OXA *)sw->dlOxaDirty.head; poxa; poxa = (OXA *)poxa->dleDirty.next) {
+        u64 grf = poxa->grf;
+        if (!(grf & OXA_GRF_NOXPS)) {
+            grf |= OXA_GRF_VISITED;
+            poxa->grf = grf;
+            if (!(grf & OXA_GRF_LISTED)) {
+                poxa->grf = grf | OXA_GRF_LISTED;
+                apoxa[count++] = poxa;
             }
-            OX *link = oxa->first;
-            if (link) {
-                OXA **slot = &list[count];
+            OX *pox = poxa->first;
+            if (pox) {
+                OXA **slot = &apoxa[count];
                 do {
-                    OXA *other = link->pso->poxa;
-                    u64 grfOther = other->grf;
-                    if (!(grfOther & 0x10)) {
-                      if (!(grfOther & 4)) {
-                        if (!(grfOther & 8)) {
+                    OXA *poxaOther = pox->pso->poxa;
+                    u64 grfOther = poxaOther->grf;
+                    if (!(grfOther & OXA_GRF_VISITED)) {
+                      if (!(grfOther & OXA_GRF_NOXPS)) {
+                        if (!(grfOther & OXA_GRF_LISTED)) {
                             count++;
-                            other->grf = grfOther | 8;
-                            *slot = other;
+                            poxaOther->grf = grfOther | OXA_GRF_LISTED;
+                            *slot = poxaOther;
                             slot++;
                         }
-                        oxa->owner->Slot54(other->owner);
-                        other->owner->Slot54(oxa->owner);
-                        XP *old = link->pxp;
-                        FreeSwMqList__FP2SWP2MQ_134040(sw, old);
-                        XP *mq = PxpMarkSwContactsRoot(sw, oxa, other);
-                        link->pxp = mq;
-                        link->pair->pxp = mq;
-                        if (old || link->pxp) {
-                            if (!oxa->owner->FIsLocked())
-                                func_001F5078(oxa->owner);
-                            if (!other->owner->FIsLocked())
-                                func_001F5078(other->owner);
+                        poxa->owner->Slot54(poxaOther->owner);
+                        poxaOther->owner->Slot54(poxa->owner);
+                        XP *pxpOld = pox->pxp;
+                        FreeSwMqList__FP2SWP2MQ_134040(sw, pxpOld);
+                        XP *pxp = PxpMarkSwContactsRoot(sw, poxa, poxaOther);
+                        pox->pxp = pxp;
+                        pox->pair->pxp = pxp;
+                        if (pxpOld || pox->pxp) {
+                            if (!poxa->owner->FIsLocked())
+                                func_001F5078(poxa->owner);
+                            if (!poxaOther->owner->FIsLocked())
+                                func_001F5078(poxaOther->owner);
                         }
                       }
                     }
-                    link = link->next;
-                } while (link);
+                    pox = pox->next;
+                } while (pox);
             }
         }
     }
-    while ((oxa = (OXA *)sw->dlOxaDirty.head) != 0) {
-        oxa->grf &= ~0x10UL;
-        oxa->owner->Slot54(0);
-        FreeSwMqList__FP2SWP2MQ_134040(sw, oxa->own);
-        oxa->own = 0;
-        oxa->owner->Slot59();
-        oxa->grf &= ~2UL;
-        RemoveDlEntry(&sw->dlOxaDirty, oxa);
+    while ((poxa = (OXA *)sw->dlOxaDirty.head) != 0) {
+        poxa->grf &= ~(u64)OXA_GRF_VISITED;
+        poxa->owner->Slot54(0);
+        FreeSwMqList__FP2SWP2MQ_134040(sw, poxa->own);
+        poxa->own = 0;
+        poxa->owner->Slot59();
+        poxa->grf &= ~(u64)OXA_GRF_DIRTY;
+        RemoveDlEntry(&sw->dlOxaDirty, poxa);
     }
     for (int index = 0; index < count; index++) {
-        oxa = list[index];
-        oxa->grf &= ~8UL;
-        oxa->owner->Slot58();
+        poxa = apoxa[index];
+        poxa->grf &= ~(u64)OXA_GRF_LISTED;
+        poxa->owner->Slot58();
     }
-    CStackFrame_Destructor(frame, 2);
+    CStackFrame_Destructor(&frame, 2);
 }
 
 extern "C" {

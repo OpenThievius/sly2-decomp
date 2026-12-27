@@ -2,16 +2,15 @@
 #include "cref.h"
 #include "refsplice.h"
 struct BASIC;
-extern "C" void AddBrkTouchClass(BASIC *, int);
+extern "C" void AddBrkTouchClass(BASIC *, int cid);
 
 CRef func_0010B9E8(BASIC *object, int count, CRef *args)
 {
-    ARGTYPES<1> aotyp;
-    aotyp.types[0] = 6;
-    int arg;
-    RefSetArgsFromSplice(1, args, &aotyp, &arg);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
-    AddBrkTouchClass(object, arg);
-    return refResult;
+    int aotyp[1] = {0x6};
+    int cid;
+    RefSetArgsFromSplice(1, args, aotyp, &cid);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    AddBrkTouchClass(object, cid);
+    return ref;
 }

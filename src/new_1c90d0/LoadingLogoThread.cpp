@@ -6,7 +6,7 @@
 #ifdef __mips__
 struct FRM_1C9190 { u8 unknown_0x0[0x24]; int mark; u8 unknown_0x28[8]; int grf; };
 #else
-/* host: the frame's mark is the packet cursor, a pointer; the fixed offsets are retail's 4-byte layout */
+/* host: the frame's mark is the packet cursor, a pointer */
 #include "frm.h"
 typedef FRM FRM_1C9190;
 #endif
@@ -59,15 +59,11 @@ static inline void InitXf(AFFINE2D *pxf)
     pxf->d = 1.0f;
 }
 
-// Retail: the outer loop waits on the start semaphore; the inner loop opens a frame, sends the VIF packet, then polls the stop
-// semaphore and, while it is not signalled, draws the pulsing logo. The test sits at the bottom of the rotated inner loop, which
-// a `for (;;)` with the exit `if ... break` at its head gives. The frame flag is cleared inside that exit branch: the access to
-// g_2dea4c then counts at inner-loop depth, which gives its hoisted high part the priority that puts it in $s3 (as in retail)
-// ahead of the coefficient table and the clock; written after the loop it lands in $s6 and the pointer and -2 swap $v1/$a0.
-// SetFrameMark is inline so the mark is read before g_2dea4c (retail's load order).
+/* The loading screen's thread: each time it is started, draws the pulsing logo frame by frame until the stop semaphore is signalled.
+   SetFrameMark reads its argument before g_2dea4c. */
 extern "C" void LoadingLogoThread()
 {
-    SEMAPARAM status;
+    SEMAPARAM semaStatus;
     AFFINE2D xf;
     for (;;) {
         WaitSema(B_003D3A3C);
@@ -80,8 +76,8 @@ extern "C" void LoadingLogoThread()
             AddDmaCnt__4DMAS(&g_2dea28);
             AddVifDirect__4VIFSiP2QWi(&g_2dea28, 0x25, B_002DF260, 0);
             EndDmaCnt__4DMAS(&g_2dea28);
-            ReferSemaStatus(B_003D3A40, &status);
-            if (status.count != 0) {
+            ReferSemaStatus(B_003D3A40, &semaStatus);
+            if (semaStatus.count != 0) {
                 g_2dea4c->grf &= ~1;
                 break;
             }
@@ -106,8 +102,8 @@ extern "C" void LoadingLogoThread()
         CloseFrame__Fv();
         g_2be538++;
         do {
-            ReferSemaStatus(g_2deb18, &status);
-        } while (status.count == 0);
+            ReferSemaStatus(g_2deb18, &semaStatus);
+        } while (semaStatus.count == 0);
         WaitSema(B_003D3A40);
         SignalSema(B_003D3A44);
     }

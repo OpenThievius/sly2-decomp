@@ -14,7 +14,7 @@ struct GsCrtState { s16 interlace; s16 mode; s16 ffmode; s16 revision; s32 handl
 
 #ifdef __cplusplus
 
-struct GsPmode { u32 en1 : 1; u32 rest : 31; u32 hi : 32; };
+struct GsPmode { u32 en1 : 1; u32 en2 : 1; u32 crtmd : 3; u32 mmod : 1; u32 amod : 1; u32 slbg : 1; u32 alp : 8; u32 rest : 16; u32 hi : 32; };
 
 struct GsDispFb { u32 fbp : 9; u32 fbw : 6; u32 psm : 5; u32 pad0 : 12; u32 dbx : 11; u32 dby : 11; u32 pad1 : 10; };
 

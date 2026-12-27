@@ -9,50 +9,48 @@ extern "C" int FActiveCplcy(void *);
 extern "C" int FCanLease(int lease);
 extern "C" int FGadgetObjActive(GADGETOBJ *pgadget);
 extern "C" void *PleaseFindBest(int pool, int gradeMin);
-extern "C" char *func_0018D6F8(char *base, int kind);
+extern "C" GADGETSLOT *func_0018D6F8(SLY *psly, int gadget);
 extern "C" char B_002DE2E0[];
 extern "C" float B_FLT_002DDEEC;
 extern "C" const float D_FLT_002BF3EC;
 extern "C" const float D_FLT_002BF3F0;
 extern int g_2dfbc0;
 
-
 extern "C" int FJtAllowsGadget(SLY *psly, int gadget)
 {
-    if (bevy_player_p15_binoc_active(psly) != 0)
+    if (bevy_player_p15_binoc_active(psly))
         return 0;
     if (gadget == 0x1D || gadget == 0x2A) {
         if (psly->jts == 4)
             return 0;
-        float rate = B_FLT_002DDEEC;
-        if (rate == 1.0f)
+        float clockRate = B_FLT_002DDEEC;
+        if (clockRate == 1.0f)
             return 1;
         if (gadget == 0x1D)
-            return rate == D_FLT_002BF3EC;
-        return rate == D_FLT_002BF3F0;
+            return clockRate == D_FLT_002BF3EC;
+        return clockRate == D_FLT_002BF3F0;
     }
-    int allowed;
     switch (psly->jts) {
     case 0: case 1: case 5: case 10: case 12:
-        goto second;
+        break;
     case 2:
-        allowed = FJmpAllowsGadget(psly->PvJmp(), gadget);
-        goto check;
+        if (!FJmpAllowsGadget(psly->PvJmp(), gadget))
+            return 0;
+        break;
     case 7:
-        allowed = FAttachAllowsGadget(psly->PvAttach(), gadget);
-        goto check;
+        if (!FAttachAllowsGadget(psly->PvAttach(), gadget))
+            return 0;
+        break;
     case 8:
-        allowed = func_0019EEF0(psly->PvPipe(), gadget);
-    check:
-        if (allowed != 0)
-            goto second;
-        return 0;
+        if (!func_0019EEF0(psly->PvPipe(), gadget))
+            return 0;
+        break;
     case 3:
-        if (gadget == 3)
-            goto second;
-        return 0;
+        if (gadget != 3)
+            return 0;
+        break;
     case 23:
-        if ((unsigned)(psly->field_0x11B4 - 4) < 3) {
+        if (psly->field_0x11B4 >= 4 && psly->field_0x11B4 <= 6) {
             switch (gadget) {
             case 0x1A: case 0x25: case 0x26: case 0x29:
                 if (psly->pgadgetLeased->gadget == gadget)
@@ -64,20 +62,19 @@ extern "C" int FJtAllowsGadget(SLY *psly, int gadget)
     default:
         return 0;
     }
-second:
     switch (gadget) {
     case 0x17: {
-        int lease = *(int *)((char *)psly + 0x2010);
-        return lease != 0 && FCanLease(lease) != 0;
+        int lease = (int)(sptr)psly->field_0x2010;
+        return lease && FCanLease(lease);
     }
     case 0x18:
         return psly->jts == 5;
     case 0x1B:
         return psly->jts == 2;
     case 0x1A: case 0x25: case 0x26: case 0x29: {
-        GADGETSLOT *pslot = (GADGETSLOT *)func_0018D6F8((char *)psly, gadget);
-        if ((GADGETOBJ *)pslot->plo != 0) {
-            if (FGadgetObjActive((GADGETOBJ *)pslot->plo) != 0)
+        GADGETSLOT *pslot = func_0018D6F8(psly, gadget);
+        if (pslot->plo) {
+            if (FGadgetObjActive((GADGETOBJ *)pslot->plo))
                 return 1;
             break;
         }
@@ -85,14 +82,8 @@ second:
             return 1;
         return 0;
     }
-    case 3: {
-        int result = 0;
-        if (psly->fGadgetsAllowed != 0) {
-            if ((g_2dfbc0 & 2) != 0)
-                result = FActiveCplcy(B_002DE2E0) == 0;
-        }
-        return result;
-    }
+    case 3:
+        return psly->fGadgetsAllowed && (g_2dfbc0 & 2) && !FActiveCplcy(B_002DE2E0);
     case 0x28:
         if (psly->field_0x1D30 != 0)
             return 0;

@@ -6,12 +6,9 @@ void RunSeqnode(void *);
 int FIsDlEmpty__FP2DL(DL *);
 void StopJsg(JSG *);
 }
-extern float g_2ddf10;
 
-// Retail computes &pjsg->dlSeqnode once in $v0 for the iterator stores (ppv at 4, pdl at 0, both kept) and copies it
-// to $s1 for FIsDlEmpty after the loop: the address is written out at both uses and CSE joins them. A named local for
-// the list let the ppv = list store die and changed the setup order (score 14). The tRun update is one whole-expression
-// ternary because retail reloads tRun in each branch.
+extern float g_2ddf10; /* g_2dded0.dtReal */
+
 void UpdateJsg(JSG *pjsg, float dt)
 {
     UpdateLo(pjsg);

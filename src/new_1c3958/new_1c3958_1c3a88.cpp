@@ -10,14 +10,13 @@
 #include "vu0inline.h"
 #include "matrix3q.h"
 #include "lm.h"
+#include "sw.h"
 
 extern "C" float g_2c0d10;
 
 extern "C" float g_2c0d08;
 
 extern "C" float g_2c0d0c;
-
-extern "C" float SRandNearCrv(CRV *pcrv, float s, float ds);
 
 extern "C" void GetJtPipeGoalMat__FP2JTP4PIPEfP7MATRIX3(CRV *pcrv, int, float s, MATRIX3Q *pmat);
 
@@ -45,9 +44,10 @@ extern "C" void func_001C3A88(CRV *pcrv, QW *ppos, QW *pdir, float s)
 }
 
 extern "C" {
-f32 SMaxCrv(CRV *);                               /* extern */
-f32 SMinCrv(CRV *);                               /* extern */
+f32 SMaxCrv(CRV *);
+f32 SMinCrv(CRV *);
 
+/* a closed curve's range of distances along it; returns 0 for an open one */
 s32 func_001C3BB0(CRV *curve, LM *range) {
     s32 result;
     if (curve->closed == 0) {
@@ -74,32 +74,22 @@ void func_001C3C08(Object1AC *object, s32 value) {
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
-
 extern s32 B_002DD2E4;
-
 extern s32 B_002DD2E8;
-
 extern s32 B_002DD2EC;
-
 extern s32 B_002DD2F0;
-
 extern s32 B_002DD2F4;
+extern SLOTHEAP B_004520A8;
+extern SLOTHEAP B_004520D0;
+extern SLOTHEAP B_004520F8;
+extern SLOTHEAP B_00452120;
+extern SLOTHEAP B_00452148;
+extern SLOTHEAP B_00452170;
 
-extern s32 B_004520A8;
-
-extern s32 B_004520D0;
-
-extern s32 B_004520F8;
-
-extern s32 B_00452120;
-
-extern s32 B_00452148;
-
-extern s32 B_00452170;
-
+/* The file's static initializer: the shared slot heaps, created by the first file that asks. */
 void po__static_initialization_and_destruction_0(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {
         if (++B_002DD2E0 == 1) {

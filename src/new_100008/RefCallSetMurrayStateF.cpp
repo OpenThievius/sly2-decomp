@@ -3,13 +3,14 @@
 #include "cref.h"
 #include "murray.h"
 #include "refsplice.h"
+
 extern "C" void func_001B9880(MURRAY *);
 
 extern "C" CRef RefCallSetMurrayStateF(MURRAY *object, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     func_001B9880(object);
-    return refResult;
+    return ref;
 }

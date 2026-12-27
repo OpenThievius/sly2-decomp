@@ -9,7 +9,6 @@
 #include "clock.h"
 
 #define CLASS_ID_LIQUID_VOLUME 0x59
-#define RIPG_KIND_COLLIDING 1               /* an owner whose effects collide */
 #define OXA_FLAG_IGNORED 4                  /* a body effects pass through */
 #define GEOM_FLAG_LIQUID_ONLY (0x8000L << 33) /* a shape tested only when a liquid volume owns it */
 #define GEOM_FLAG_NO_BSP (0x8000L << 34)      /* a shape without a tree to prune */
@@ -59,7 +58,7 @@ extern "C" void CollideEffects(RIPG *owner)
             char frame[16];
             CStackFrame_Construct(frame);
             BSP *prunedNodes[1];
-            long flags = shape->grf;
+            u64 flags = shape->grf;
             prunedNodes[0] = 0;
             if (!(flags & GEOM_FLAG_NO_BSP)) {
                 int shapeNodeCount = shape->bsp.field_0x4;

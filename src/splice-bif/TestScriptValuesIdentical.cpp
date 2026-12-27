@@ -10,7 +10,7 @@ extern "C" CRef TestScriptValuesIdentical(int count, CRef *arguments, CFrame *fr
 #else
 extern "C" CRef TestScriptValuesIdentical(int count, CRef *arguments, CFrame *frame)
 {
-    CRef result; /* host: g++'s named return value as a local returned at the end (NRVO builds it in the return slot, as retail's does) */
+    CRef result; /* without the named return value extension, the result is a local returned at the end */
 #endif
     CRef *second = arguments + 1;
     int isIdentical;

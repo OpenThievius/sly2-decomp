@@ -13,33 +13,33 @@ void RetractSmaRef(void *);
 void ApplyAsegToHandle(float, float, void *, void *, int, void *);
 extern QW g_2a2dd0;
 }
-/* The jump part of the player at 0x1850 (murray.h part1850): the jump animation, the jump it plays and the running one */
+/* The jump part of the player at 0x1850 (murray.h part1850): the jump animation and the jump it plays. */
 struct MURRAYJUMPVIEW {
     u8 unknown_0x0[0x1850];
     /* 0x1850 */ JUMPANIM jumpanim;
     /* 0x1890 */ JUMPER jumper;
-    /* 0x1900 */ JUMPER *pjumper;
+    u8 unknown_0x1900[0x4];
     /* 0x1904 */ ASEG *pasegState3;
 };
 
-void func_001B8D30(MURRAY *m, int state)
+void func_001B8D30(MURRAY *pmurray, int state)
 {
-    MURRAYJUMPVIEW *view = (MURRAYJUMPVIEW *)m;
-    if (state == m->field_0x1840)
+    MURRAYJUMPVIEW *pview = (MURRAYJUMPVIEW *)pmurray;
+    if (state == pmurray->field_0x1840)
         return;
-    if (m->field_0x1840 == 2) {
-        CancelJumper(view->pjumper);
-        view->pjumper->Slot2();
-        view->pjumper = 0;
+    if (pmurray->field_0x1840 == 2) {
+        CancelJumper(pmurray->jumper);
+        pmurray->jumper->Slot2();
+        pmurray->jumper = 0;
     }
-    m->field_0x1840 = state;
+    pmurray->field_0x1840 = state;
     void *paseg = 0;
     int grfapl = 0;
-    m->field_0x1844 = g_2dded0.t;
+    pmurray->field_0x1844 = g_2dded0.t;
     switch (state) {
     case 0: {
-        paseg = m->field_0x1848;
-        VECTOR *pvelGoal = (VECTOR *)&m->velGoal;
+        paseg = pmurray->field_0x1848;
+        VECTOR *pvelGoal = (VECTOR *)&pmurray->velGoal;
         grfapl = 1;
         pvelGoal->z = 0.0f;
         pvelGoal->y = 0.0f;
@@ -47,28 +47,28 @@ void func_001B8D30(MURRAY *m, int state)
         break;
     }
     case 1:
-        paseg = m->field_0x184C;
+        paseg = pmurray->field_0x184C;
         grfapl = 9;
         break;
     case 2: {
-        m->field_0x1908 = 0;
-        view->pjumper = &view->jumper;
-        StartJumpAnim(&view->jumpanim, m, 1, &view->jumper);
-        JUMPER *pjumper = view->pjumper;
-        QW pos = PosLoWorld(m);
-        VectorHolder distance = VectorHolderMoveFloat(-view->jumpanim.distance);
-        pjumper->posTarget = ScaleAddX(pos, PmatLoWorld(m)->row[0], distance.m_q);
-        m->velGoal = g_2a2dd0;
+        pmurray->field_0x1908 = 0;
+        pmurray->jumper = &pview->jumper;
+        StartJumpAnim(&pview->jumpanim, pmurray, 1, &pview->jumper);
+        JUMPER *pjumper = pmurray->jumper;
+        QW pos = PosLoWorld(pmurray);
+        VectorHolder distance = VectorHolderMoveFloat(-pview->jumpanim.distance);
+        pjumper->posTarget = ScaleAddX(pos, PmatLoWorld(pmurray)->row[0], distance.m_q);
+        pmurray->velGoal = g_2a2dd0;
         break;
     }
     case 3:
-        paseg = view->pasegState3;
+        paseg = pview->pasegState3;
         grfapl = 1;
         break;
     case -1:
-        m->field_0x1908 = 0;
+        pmurray->field_0x1908 = 0;
         return;
     }
-    RetractSmaRef(&m->field_0x1034);
-    ApplyAsegToHandle(0.0f, 1.0f, paseg, m, grfapl, &m->field_0x1030);
+    RetractSmaRef(&pmurray->field_0x1034);
+    ApplyAsegToHandle(0.0f, 1.0f, paseg, pmurray, grfapl, &pmurray->field_0x1030);
 }

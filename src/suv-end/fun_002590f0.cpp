@@ -6,16 +6,15 @@ EMITB *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, EMITB *);
 EMITB *func_002590F0(EMITTER *emitter, s32 ensk) {
     if (ensk == 1) {
         emitter->ensured = ensk;
-        s32 *refcount = &emitter->pemitb->cref;
-        s32 value = *refcount;
-        if (value >= 2) {
-            *refcount = value - 1;
+        EMITB *pemitb = emitter->pemitb;
+        if (pemitb->cref >= 2) {
+            pemitb->cref--;
             ALLOCREQ request;
             request.cb = 0x100;
             request.cbAlign = 0x10;
-            EMITB *fresh = PvAllocSwCopyImpl__FiPv(&request, emitter->pemitb);
-            emitter->pemitb = fresh;
-            fresh->cref = ensk;
+            EMITB *pemitbOwn = PvAllocSwCopyImpl__FiPv(&request, emitter->pemitb);
+            emitter->pemitb = pemitbOwn;
+            pemitbOwn->cref = ensk;
         }
     }
     return emitter->pemitb;

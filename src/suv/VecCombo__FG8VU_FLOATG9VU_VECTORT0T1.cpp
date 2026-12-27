@@ -1,6 +1,6 @@
 #include "vu.h"
 #include "vu0inline.h"
-// VU_FLOAT * VU_VECTOR + VU_FLOAT * VU_VECTOR: vmulax.xyzw through ACC, vmaddx.xyzw into the sum (BlendX)
+// gA * vecA + gB * vecB
 VU_VECTOR VecCombo(VU_FLOAT gA, VU_VECTOR vecA, VU_FLOAT gB, VU_VECTOR vecB);
 VU_VECTOR VecCombo(VU_FLOAT gA, VU_VECTOR vecA, VU_FLOAT gB, VU_VECTOR vecB)
 {

@@ -8,20 +8,32 @@
 #include "types.h"
 #include "alloc.h"
 #include "sw.h"
-#include "m2c_macros.h"
-
-typedef STEPGUARD GUARD;
+#include "goals.h"
 
 extern "C" void func_00204F78(void *, void *, int);
 
-void ClearGuardPathMode(GUARD *pguard)
+void ClearGuardPathMode(STEPGUARD *pguard)
 {
- switch (pguard->modePath) { case 0: func_00204F78(pguard, pguard->ptargetPath, 0); break; case 1: func_00204F78(pguard, pguard->ptargetPath, 0); break; case 2: func_00204F78(pguard, pguard->ptargetPath, 0); break; case 3: func_00204F78(pguard, pguard->ptargetPath, 0); break; }
- pguard->ptargetPath = 0; pguard->modePath = -1; }
+    switch (pguard->modePath) {
+    case 0:
+        func_00204F78(pguard, pguard->ptargetPath, 0);
+        break;
+    case 1:
+        func_00204F78(pguard, pguard->ptargetPath, 0);
+        break;
+    case 2:
+        func_00204F78(pguard, pguard->ptargetPath, 0);
+        break;
+    case 3:
+        func_00204F78(pguard, pguard->ptargetPath, 0);
+        break;
+    }
+    pguard->ptargetPath = 0;
+    pguard->modePath = -1;
+}
 
-typedef STEPGUARD Guard;
-
-struct Obj { u8 unknown_0x0[0x124]; int f124; };
+/* the part of a class 0x13 object SetGuardPathTarget reads */
+struct PATHOBJECT { u8 unknown_0x0[0x124]; int field_0x124; };
 
 extern "C" int FIsBasicDerivedFrom(void *, int);
 
@@ -29,13 +41,13 @@ extern "C" QW PosLoWorld(void *);
 
 extern "C" void FindCrvClosestPointAll(void *, QW, int, int, int, int, float *);
 
-extern "C" void func_00204F78_20B2A8(Guard *, void *, int);
+extern "C" void func_00204F78_20B2A8(STEPGUARD *, void *, int);
 
-void SetGuardPathTarget(Guard *guard, void *target, int n)
+void SetGuardPathTarget(STEPGUARD *guard, void *ptarget, int nPath)
 {
-    guard->ptargetPath = target;
-    guard->nPath = n;
-    if (FIsBasicDerivedFrom(target, 0xB) != 0) {
+    guard->ptargetPath = ptarget;
+    guard->nPath = nPath;
+    if (FIsBasicDerivedFrom(ptarget, 0xB) != 0) {
         guard->modePath = 1;
         FindCrvClosestPointAll(guard->ptargetPath, PosLoWorld(guard->prefPath), 0, 0, 0, 0, &guard->sPath);
         func_00204F78_20B2A8(guard, guard->ptargetPath, 1);
@@ -43,7 +55,7 @@ void SetGuardPathTarget(Guard *guard, void *target, int n)
         guard->modePath = 0;
         FindCrvClosestPointAll(guard->ptargetPath, PosLoWorld(guard), 0, 0, 0, 0, &guard->sPath);
         func_00204F78_20B2A8(guard, guard->ptargetPath, 1);
-    } else if (FIsBasicDerivedFrom(guard->ptargetPath, 0x13) != 0 && ((Obj *)guard->ptargetPath)->f124 == 3) {
+    } else if (FIsBasicDerivedFrom(guard->ptargetPath, 0x13) != 0 && ((PATHOBJECT *)guard->ptargetPath)->field_0x124 == 3) {
         guard->modePath = 2;
         func_00204F78_20B2A8(guard, guard->ptargetPath, 1);
     } else if (FIsBasicDerivedFrom(guard->ptargetPath, 0x27) != 0) {
@@ -57,11 +69,10 @@ void SetGuardPathTarget(Guard *guard, void *target, int n)
 extern "C" s64 GrfsgsFromSgs(int);
 
 extern "C" s32 NGuardAlertLevel(STEPGUARD *guard) {
-    s64 grfs;
     if (guard->grfsgs & GrfsgsFromSgs(7)) {
         return 2;
     }
-    grfs = GrfsgsFromSgs(5);
+    s64 grfs = GrfsgsFromSgs(5);
     grfs |= GrfsgsFromSgs(6);
     if (guard->grfsgs & grfs) {
         return 1;
@@ -82,36 +93,35 @@ void AddGuardBusyGoal(STEPGUARD *guard) {
 
 extern "C" void func_001A6CA8_20B478(void *, int);
 
-void RemoveGuardBusyGoal(STEPGUARD *owner)
+void RemoveGuardBusyGoal(STEPGUARD *guard)
 {
-    int busy = owner->busyGoalCount - 1;
-    owner->busyGoalCount = busy;
-    if (busy == 0) func_001A6CA8_20B478(owner, 0);
+    int count = guard->busyGoalCount - 1;
+    guard->busyGoalCount = count;
+    if (count == 0)
+        func_001A6CA8_20B478(guard, 0);
 }
-
 
 extern "C" void InitLo();
 
 extern "C" void func_001A6CA8_20B4A8(LO *, s32);
 
 extern "C" void func_0020B4A8(LO *object) {
-    s32 flags;
     InitLo();
-    flags = object->grfSw;
-    if ((flags ^ 1) & 1) {
+    s32 flags = object->grfSw;
+    if (!(flags & 1)) {
         object->pgrfentry->grf |= 2;
     } else {
-        object->grfSw = (s32) (flags | 2);
+        object->grfSw = flags | 2;
     }
     func_001A6CA8_20B4A8(object, 1);
 }
 
-/* the guard respawner (class unknown): an LO with a count and an array of guards, read by PostGuardRespawnerLoad and func_0020B590 */
+/* the guard respawner (class unknown): an LO with a count and an array of guards */
 struct PLO : LO { int count; STEPGUARD **array; };
 
- extern "C" char B_003DD490[];
+extern "C" char B_003DD490[];
 
- extern "C" void PostLoLoad(void *);
+extern "C" void PostLoLoad(void *);
 
 extern "C" int CploFindSwObjectsByClass(void *, int, int, int, int, void *);
 
@@ -120,17 +130,15 @@ extern "C" void *PvAllocSwImpl__Fi(void *);
 void PostGuardRespawnerLoad(PLO *plo)
 {
     PostLoLoad(plo);
-    int count = CploFindSwObjectsByClass(B_003DD490, 0x605, 0x38, 0, 0, 0);
+    int count = CploFindSwObjectsByClass(B_003DD490, 0x605, CID_STEPGUARD, 0, 0, 0);
     ALLOCREQ req;
     req.cb = count << 2;
     req.cbAlign = 0x10;
     plo->count = count;
     STEPGUARD **array = (STEPGUARD **)PvAllocSwImpl__Fi(&req);
     plo->array = array;
-    CploFindSwObjectsByClass(B_003DD490, 0x405, 0x38, 0, plo->count, array);
+    CploFindSwObjectsByClass(B_003DD490, 0x405, CID_STEPGUARD, 0, plo->count, array);
 }
-
-typedef PLO LIST;
 
 void *memset(void *, int, unsigned int);
 
@@ -147,11 +155,11 @@ extern "C" void GoalBrain_SetCommand(void *, void *);
 
 extern "C" void ResetSensorStates(void *);
 
-extern "C" void func_0020B590(LIST *list)
+extern "C" void func_0020B590(PLO *plo)
 {
-    UpdateLo(list);
-    int count = list->count;
-    STEPGUARD **pguards = list->array;
+    UpdateLo(plo);
+    int count = plo->count;
+    STEPGUARD **pguards = plo->array;
     for (int index = 0; index < count; index++) {
         STEPGUARD *guard = pguards[index];
         if (((int)(guard->grfo >> 60) & 1) != 0 && g_2dded0.t - guard->field_0xFF8 > g_2c3dbc) {
@@ -162,12 +170,12 @@ extern "C" void func_0020B590(LIST *list)
             case 0:
                 break;
             case 2: {
-                void *goal = func_00205458(guard, 0x9C);
+                void *goal = func_00205458(guard, GOALCID_Brain);
                 if (goal != 0) {
-                    int command[0x70 / 4];
-                    memset(command, 0, 0x70);
-                    command[0] = 1;
-                    GoalBrain_SetCommand(goal, command);
+                    GOALCMD command;
+                    memset(&command, 0, sizeof(command));
+                    command.type = GOALCMDK_Idle;
+                    GoalBrain_SetCommand(goal, &command);
                 }
                 if (guard->psensor != 0)
                     ResetSensorStates(guard->psensor);
@@ -180,7 +188,7 @@ extern "C" void func_0020B590(LIST *list)
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 
@@ -231,7 +239,7 @@ void func_0020B6E8(s32 initialize, s32 priority) {
 }
 
 extern "C" {
-s32 func_0020B6E8_20B820(s32, s32);            /* extern */
+s32 func_0020B6E8_20B820(s32, s32);
 
 void func_0020B820(void) {
     func_0020B6E8_20B820(1, 0xFFFF);

@@ -8,84 +8,85 @@
 #include "guardspawner.h"
 #include "goals.h"
 #include "goalcmd.h"
+#include "util_api.h"
 
 extern "C" {
 STEPGUARD *PloLeaseCloneObject(LO *, int);
 int FFindSurfaceAlongUp(QW *, int, int, float, float);
-int NRandInRange(int, int);
 GOAL *func_00205458(STEPGUARD *, int);
 void GoalBrain_SetCommand(GOALBRAIN *, GOALCMD *);
 extern const float D_002BE5F0[2];
 }
 
-/* the object a guard spawn point leases for the template's goal (func_001733F8 stores its data pointer): its 8 is the goal's value */
+/* the data of the script object a spawn point of kind 1 makes: the guard's goal is stored at 0x8 */
+struct SPAWNGOAL { u8 unknown_0x0[0x8]; int goal; };
 
-struct SPAWNGOAL { u8 unknown_0x0[8]; int unk8; };
-
-extern "C" STEPGUARD *func_00174490(GUARDSPAWNER *pgen, GUARDSPAWNPOINT *pspawn, QW *ppos, void *rot, int goal)
+extern "C" STEPGUARD *func_00174490(GUARDSPAWNER *pspawner, GUARDSPAWNPOINT *ppoint, QW *ppos, void *rot, int goal)
 {
-    STEPGUARD *plo = 0;
-    int k = pspawn->kind;
-    if (k == 0) {
-        plo = PloLeaseCloneObject(pspawn->plo, 0);
-    } else if (k >= 0) {
-      if (k < 3) {
+    STEPGUARD *pguard = 0;
+    switch (ppoint->kind) {
+    case 0:
+        pguard = PloLeaseCloneObject(ppoint->plo, 0);
+        break;
+    case 1:
+    case 2: {
         int aindex[8];
         FFindSurfaceAlongUp(ppos, 1, 0, D_002BE5F0[1], D_002BE5F0[0]);
-        for (int i = 0; i < pgen->clo; i++)
+        for (int i = 0; i < pspawner->clo; i++)
             aindex[i] = i;
-        for (int i = 0; i < pgen->clo; i++) {
-            int j = NRandInRange(0, pgen->clo - 1);
-            int t = aindex[i];
-            aindex[i] = *(j + aindex);
-            *(j + aindex) = t;
+        for (int i = 0; i < pspawner->clo; i++) {
+            int iswap = NRandInRange(0, pspawner->clo - 1);
+            int index = aindex[i];
+            aindex[i] = *(iswap + aindex);
+            *(iswap + aindex) = index;
         }
-        for (int i = 0; i < pgen->clo; i++) {
-            LO *ploT = pgen->aplo[aindex[i]];
-            ploT->TranslateToPos(*ppos);
-            ploT->Slot30(rot);
-            plo = PloLeaseCloneObject(ploT, 0);
-            if (plo != 0)
+        for (int i = 0; i < pspawner->clo; i++) {
+            LO *plo = pspawner->aplo[aindex[i]];
+            plo->TranslateToPos(*ppos);
+            plo->Slot30(rot);
+            pguard = PloLeaseCloneObject(plo, 0);
+            if (pguard != 0)
                 break;
         }
-        int kSpawn = pspawn->kind;
-        if (kSpawn == 1) {
-            if (plo == 0)
+        int kind = ppoint->kind;
+        if (kind == 1) {
+            if (pguard == 0)
                 goto done;
-            ((SPAWNGOAL *)pspawn->auxData)->unk8 = goal;
-            plo->field_0x2E8 = (sptr)pspawn->ploAux;
-            GOALBRAIN *pbrain = (GOALBRAIN *)func_00205458(plo, 0x9C);
+            ((SPAWNGOAL *)ppoint->auxData)->goal = goal;
+            pguard->field_0x2E8 = (sptr)ppoint->ploAux;
+            GOALBRAIN *pbrain = (GOALBRAIN *)func_00205458(pguard, GOALCID_Brain);
             NEWGOALCMD cmd;
-            cmd.type = -1;
+            cmd.type = GOALCMDK_Nil;
             GoalBrain_SetCommand(pbrain, &cmd);
-            cmd.type = kSpawn;
+            cmd.type = GOALCMDK_Idle;
             GoalBrain_SetCommand(pbrain, &cmd);
         }
-      }
+        break;
     }
-    if (plo != 0)
-        plo->field_0x1000 = 1;
+    }
+    if (pguard != 0)
+        pguard->field_0x1000 = 1;
 done:
-    return plo;
+    return pguard;
 }
 
 extern "C" void RemoveLoHierarchy(void*);
 
 extern "C" void func_00173928(GUARDSPAWNER *, GUARDSPAWNSLOT *, int, int);
 
-extern "C" void func_001746B8(GUARDSPAWNER *self)
+extern "C" void func_001746B8(GUARDSPAWNER *pspawner)
 {
-    RemoveLoHierarchy(self);
-    if (self->slots) {
-        for (int i = 0; i < self->cSlotMax; i++) {
-            GUARDSPAWNSLOT *slot = &self->slots[i];
-            if (slot->pactor) func_00173928(self, slot, 0, 0);
+    RemoveLoHierarchy(pspawner);
+    if (pspawner->slots) {
+        for (int i = 0; i < pspawner->cSlotMax; i++) {
+            GUARDSPAWNSLOT *slot = &pspawner->slots[i];
+            if (slot->pactor) func_00173928(pspawner, slot, 0, 0);
         }
     }
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 

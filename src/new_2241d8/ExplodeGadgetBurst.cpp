@@ -6,43 +6,43 @@
 #include "vu0inline.h"
 #include "stackframe.h"
 #include "wkr.h"
+#include "util_splice_bif_api.h"
+#include "hitfx.h"
 extern SW B_003DD490;
 extern int D_002C4368[];
 extern float D_002C4338[];
 extern "C" {
 void IntersectSwBoundingSphere(SW *, QW, void *, void *, float, int *, GEOM ***);
 QW ComputeDirectionFromAngles(float, float, float);
-QW ClampVectorLength(QW, float);
 void AddGadgetBurstWkr(GADGETOBJ *, int, int, QW, QW, int, GEOM **, int, int *, WKR *);
 struct SO *PaloAbsorbWkr(WKR *);
-int *PhitfxSpawn(int, QW, LO *);
+HITFX *PhitfxSpawn(int, QW, LO *);
 s32 FFilterOxaBasic();
 }
-extern "C" void ExplodeGadgetBurst(GADGETOBJ *pgadget, int word1, int word2, QW origin, float fradius)
+extern "C" void ExplodeGadgetBurst(GADGETOBJ *pgadget, int grftak, int damage, QW origin, float radius)
 {
     char frame[0x10];
     WKR awkr[32];
     int cgeom;
     GEOM **ageom;
-    int cwkr;
     CStackFrame_Construct(frame);
-    IntersectSwBoundingSphere(&B_003DD490, origin, (void *)FFilterOxaBasic, pgadget->poxa, fradius, &cgeom, &ageom);
-    cwkr = 0;
+    IntersectSwBoundingSphere(&B_003DD490, origin, (void *)FFilterOxaBasic, pgadget->poxa, radius, &cgeom, &ageom);
+    int cwkr = 0;
     for (unsigned int iring = 0; iring < 11; iring++) {
         for (int ipoint = 0; ipoint < D_002C4368[iring]; ipoint++) {
-            QW offset = ComputeDirectionFromAngles(2.0f * (float)ipoint * 3.1415927f / (float)D_002C4368[iring], D_002C4338[iring], fradius);
+            QW offset = ComputeDirectionFromAngles(2.0f * (float)ipoint * 3.1415927f / (float)D_002C4368[iring], D_002C4338[iring], radius);
             QW pos = VectorAdd(origin, offset);
-            AddGadgetBurstWkr(pgadget, word1, word2, origin, pos, cgeom, ageom, 0x20, &cwkr, awkr);
+            AddGadgetBurstWkr(pgadget, grftak, damage, origin, pos, cgeom, ageom, 0x20, &cwkr, awkr);
         }
     }
     for (int igeom = 0; igeom < cgeom; igeom++) {
         QW delta = VectorSub(ageom[igeom]->pxf->matWorld.row[3], origin);
-        QW offset = ClampVectorLength(delta, fradius);
+        QW offset = ClampVectorLength(delta, radius);
         QW pos = VectorAdd(origin, offset);
-        AddGadgetBurstWkr(pgadget, word1, word2, origin, pos, cgeom, ageom, 0x20, &cwkr, awkr);
+        AddGadgetBurstWkr(pgadget, grftak, damage, origin, pos, cgeom, ageom, 0x20, &cwkr, awkr);
     }
     for (int iwkr = 0; iwkr < cwkr; iwkr++)
         PaloAbsorbWkr(&awkr[iwkr]);
-    PhitfxSpawn(B_003DD490.field_0x402C, origin, pgadget)[0x15] = 1;
+    PhitfxSpawn(B_003DD490.field_0x402C, origin, pgadget)->level = 1;
     CStackFrame_Destructor(frame, 2);
 }

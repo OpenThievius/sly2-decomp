@@ -2,15 +2,15 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-struct MGR;
-extern "C" float FFindLevel(MGR *, int);
+struct SNDSYSTEM;
+extern "C" float FFindLevel(SNDSYSTEM *, int id);
 
-extern "C" CRef RefCallDtStream(MGR *object, int count, CRef *args)
+extern "C" CRef RefCallDtStream(SNDSYSTEM *psnd, int count, CRef *args)
 {
-    int aotyp = 0x10;
+    int aotyp[1] = {0x10};
     int id;
-    CRef refResult = RefSetArgsFromSplice(1, args, &aotyp, &id);
-    refResult.SetF32(FFindLevel(object, id));
-    return refResult;
+    CRef ref = RefSetArgsFromSplice(1, args, aotyp, &id);
+    ref.SetF32(FFindLevel(psnd, id));
+    return ref;
 }
 

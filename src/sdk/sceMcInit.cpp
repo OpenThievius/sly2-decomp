@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "sema.h"
 #include "mcclient.h"
+#include "sdk_api.h"
 struct McReadCommand_450900 { int fd; int pad4; int pad8; int size; int pad10; int pad14; void *buffer; void *table; int pad20[4]; };
 extern "C" {
 int CreateSema(SEMAPARAM *);
@@ -8,7 +9,6 @@ int DeleteSema(int);
 int SignalSema(int);
 int WaitSema(int);
 void func_00236960(const char *, ...);
-int sceMcSync(int mode, int *command, int *result);
 void sceSifInitRpc(int);
 int sceSifBindRpc(MCCLIENT *client, unsigned int rpcNumber, unsigned int mode);
 int sceSifCallRpc(void *, int, int, void *, int, void *, int, void *, void *);
@@ -21,7 +21,6 @@ int sceMcInit(void) {
     SEMAPARAM param;
     int retries = 0;
     int delay;
-    int result;
     if (D_002C8354 < 0) {
         param.initCount = 1;
         param.maxCount = 1;
@@ -61,7 +60,7 @@ int sceMcInit(void) {
             return -0x5B;
         }
     }
-    result = sceSifCallRpc(&B_00450880, 0xFE, 0, &B_00450900, 0x30, B_00451E40, 0xC, 0, 0);
+    int result = sceSifCallRpc(&B_00450880, 0xFE, 0, &B_00450900, 0x30, B_00451E40, 0xC, 0, 0);
     SignalSema(D_002C8354);
     if (result < 0) {
         B_00450880.server = 0;

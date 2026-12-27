@@ -1,22 +1,23 @@
 #include "sly2.h"
 #include "menu.h"
 #include "joy.h"
-/* the list of open menus (CGc_PushScreen), its first word the top one, and the menu that had the focus */
-struct CGC { MENU *pnew; u8 unknown_0x4[8]; MENU *ptop; };
+/* the list of open menus (CGc_PushScreen), its first word the top one, and the menu that has the focus */
+struct CGC { MENU *pmenuTop; u8 unknown_0x4[8]; MENU *pmenuFocus; };
 extern JOY B_002DFC00;
-void CGc_UpdateTop(CGC *g)
+/* Moves the focus and the controller to the menu on top of the list. */
+void CGc_UpdateTop(CGC *pgc)
 {
-    MENU *pnew = g->pnew;
-    if (pnew == g->ptop)
+    MENU *pmenuNew = pgc->pmenuTop;
+    if (pmenuNew == pgc->pmenuFocus)
         return;
-    if (g->ptop) {
-        g->ptop->pjoy = 0;
-        g->ptop->SetFocus(0, pnew);
+    if (pgc->pmenuFocus) {
+        pgc->pmenuFocus->pjoy = 0;
+        pgc->pmenuFocus->SetFocus(0, pmenuNew);
     }
-    MENU *pold = g->ptop;
-    g->ptop = pnew;
-    if (pnew) {
-        pnew->pjoy = &B_002DFC00;
-        pnew->SetFocus(1, pold);
+    MENU *pmenuOld = pgc->pmenuFocus;
+    pgc->pmenuFocus = pmenuNew;
+    if (pmenuNew) {
+        pmenuNew->pjoy = &B_002DFC00;
+        pmenuNew->SetFocus(1, pmenuOld);
     }
 }

@@ -2,7 +2,7 @@
 // Retail 0X21E718-0X21EFD0: one source file, its end from the constructor list (config/us/whole_files.tsv).
 // The formatter behind the printf family, its entry points and the string functions.
 #ifndef __mips__
-#include <stdarg.h> /* host: the printf family passes its arguments on as a va_list and WriteTft reads them with va_arg; retail walks 8-byte slots from __builtin_next_arg */
+#include <stdarg.h> /* host: the printf family passes its arguments on as a va_list and WriteTft reads them with va_arg; the console build walks 8-byte slots from __builtin_next_arg */
 #endif
 #include "splicesizes.h"
 #include "sly2.h"
@@ -12,17 +12,10 @@
 #include "include_asm.h"
 #include "ctypeflags.h"
 
-#define ARGUMENT_SLOT_SIZE 8 // retail's va_list steps over 8-byte argument slots
+#define ARGUMENT_SLOT_SIZE 8 // the console's va_list steps over 8-byte argument slots
 #define POINTER_DIGITS 8
 #define CASE_OFFSET ('a' - 'A')
 #define DESTROY_KEEP 2 // the destructor's flag for an object on the stack: bit 0 (free) is clear
-
-// TFT::cbArg, the size of an integer argument.
-enum FormatLength {
-    FORMAT_LENGTH_INT,
-    FORMAT_LENGTH_SHORT, // h
-    FORMAT_LENGTH_LONG   // l, ll, L, q: 64 bits
-};
 
 
 
@@ -60,7 +53,7 @@ void FormatConversionArg(TFT *format, OSTRM *stream, va_list *arguments, char *s
         *arguments = slot + ARGUMENT_SLOT_SIZE;
         int ch = *(unsigned char *)slot;
 #else
-        int ch = (unsigned char)va_arg(*arguments, int); /* host: a char argument arrives promoted to int; retail reads the slot's low byte */
+        int ch = (unsigned char)va_arg(*arguments, int); /* host: a char argument arrives promoted to int; the console build reads the slot's low byte */
 #endif
         characters[0] = ch;
         stream->CbWrite(characters, 1);
@@ -81,7 +74,7 @@ void FormatConversionArg(TFT *format, OSTRM *stream, va_list *arguments, char *s
         format->chType = 'x';
         format->cbArg = FORMAT_LENGTH_INT;
 #ifndef __mips__
-        /* host: a pointer is wider than retail's 32-bit slot read (cbArg 0), so %p reads a void * */
+        /* host: a pointer is wider than the console's 32-bit slot read (FORMAT_LENGTH_INT), so %p reads a void * */
         FormatIntegerArg_21E718(format, stream, (u64)va_arg(*arguments, void *));
         return;
 #endif
@@ -91,7 +84,7 @@ void FormatConversionArg(TFT *format, OSTRM *stream, va_list *arguments, char *s
         case FORMAT_LENGTH_INT: case FORMAT_LENGTH_SHORT: { char *slot = *arguments; *arguments = slot + ARGUMENT_SLOT_SIZE; value = *(unsigned *)slot; break; }
         case FORMAT_LENGTH_LONG: { char *slot = *arguments; *arguments = slot + ARGUMENT_SLOT_SIZE; value = *(u64 *)slot; break; }
 #else
-        case FORMAT_LENGTH_INT: case FORMAT_LENGTH_SHORT: value = va_arg(*arguments, unsigned); break; /* host: an int, or a short promoted to int, read as retail reads the slot */
+        case FORMAT_LENGTH_INT: case FORMAT_LENGTH_SHORT: value = va_arg(*arguments, unsigned); break; /* host: an int, or a short promoted to int, read as the console build reads the slot */
         case FORMAT_LENGTH_LONG: value = va_arg(*arguments, u64); break; /* host: a 64-bit argument (`l`, `ll`, `L`, `q`) */
 #endif
         }
@@ -118,11 +111,9 @@ void FormatConversionArg(TFT *format, OSTRM *stream, va_list *arguments, char *s
             if (format->cVecRow >= 2) {
                 stream->CbWrite((void *)matrixBreak, strlen_21E718(matrixBreak));
             }
-            for (int row = 0; row < format->cVecRow; ) {
-                int nextRow;
+            for (int row = 0; row < format->cVecRow; row++) {
                 if (row != 0)
                     stream->CbWrite((void *)rowSeparator, strlen_21E718(rowSeparator));
-                nextRow = row + 1;
                 stream->CbWrite((void *)rowOpen, strlen_21E718(rowOpen));
                 for (int column = 0; column < format->cVecElem; column++) {
                     if (column != 0)
@@ -130,7 +121,6 @@ void FormatConversionArg(TFT *format, OSTRM *stream, va_list *arguments, char *s
                     FormatFloatArg_21E718(format, stream, (double)*element++);
                 }
                 stream->CbWrite((void *)rowClose, strlen_21E718(rowClose));
-                row = nextRow;
             }
             if (format->cVecRow >= 2) {
                 stream->CbWrite((void *)matrixBreak, strlen_21E718(matrixBreak));
@@ -178,7 +168,7 @@ int CchParsePchzTft(char *, TFT *, va_list *);
 #ifdef __mips__
 int CchOstrmPrintf(OSTRM *stream, char *format, char *va)
 #else
-int CchOstrmPrintf(OSTRM *stream, char *format, va_list va) /* host: the parser and WriteTft advance a copy, as retail advances its local cursor */
+int CchOstrmPrintf(OSTRM *stream, char *format, va_list va) /* host: the parser and WriteTft advance a copy, as the console build advances its local cursor */
 #endif
 {
     TFT conversion;
@@ -197,8 +187,7 @@ int CchOstrmPrintf(OSTRM *stream, char *format, va_list va) /* host: the parser 
                 percent = format + literal;
             }
             if (literal != 0) {
-                int  written;
-                written = stream->CbWrite(format, literal);
+                int written = stream->CbWrite(format, literal);
                 if (written < literal)
                     break;
                 format = percent;
@@ -216,31 +205,30 @@ int CchOstrmPrintf(OSTRM *stream, char *format, va_list va) /* host: the parser 
     return stream->bytesWritten;
 }
 
-// The stream with its text buffer, as large as the frame keeps it.
-struct OSTRM_21EBB8 {
+// The storage of a stream with its text buffer (ostrm.h OSTRM), built and destroyed by the calls below.
+struct OSTRM_STORAGE {
     char bytes[0x420];
 };
 
 #ifdef __mips__
-extern "C" s32 CchOstrmPrintf__FP5OSTRMPcT1_21EBB8(OSTRM_21EBB8 *, char *, void *);
+extern "C" s32 CchOstrmPrintf__FP5OSTRMPcT1_21EBB8(OSTRM_STORAGE *, char *, void *);
 #else
-extern "C" s32 CchOstrmPrintf__FP5OSTRMPcT1_21EBB8(OSTRM_21EBB8 *, char *, va_list);
+extern "C" s32 CchOstrmPrintf__FP5OSTRMPcT1_21EBB8(OSTRM_STORAGE *, char *, va_list);
 #endif
 
-extern "C" void c21EBB8__5OSTRMi(OSTRM_21EBB8 *, s32);
+extern "C" void c21EBB8__5OSTRMi(OSTRM_STORAGE *, s32);
 
-extern "C" void DestroyOutputStream(OSTRM_21EBB8 *, s32);
+extern "C" void DestroyOutputStream(OSTRM_STORAGE *, s32);
 
 #ifdef __mips__
 extern "C" s32 vprintf(char *format, void *arguments) {
 #else
 extern "C" s32 vprintf(char *format, va_list arguments) { /* host: printf's va_list, passed on to CchOstrmPrintf */
 #endif
-    OSTRM_21EBB8 stream __attribute__((aligned(16)));
-    s32 length;
+    OSTRM_STORAGE stream __attribute__((aligned(16)));
 
     c21EBB8__5OSTRMi(&stream, -1);
-    length = CchOstrmPrintf__FP5OSTRMPcT1_21EBB8(&stream, format, arguments);
+    s32 length = CchOstrmPrintf__FP5OSTRMPcT1_21EBB8(&stream, format, arguments);
     DestroyOutputStream(&stream, DESTROY_KEEP);
     return length;
 }
@@ -264,31 +252,25 @@ extern "C" int printf(const char *format, ...) {
 #endif
 }
 
-// The stream with its text buffer, as large as the frame keeps it.
-struct OSTRM_21EC60 {
-    char bytes[0x420];
-};
-
 #ifdef __mips__
-extern "C" s32 CchOstrmPrintf__FP5OSTRMPcT1_21EC60(OSTRM_21EC60 *, char *, void *);
+extern "C" s32 CchOstrmPrintf__FP5OSTRMPcT1_21EC60(OSTRM_STORAGE *, char *, void *);
 #else
-extern "C" s32 CchOstrmPrintf__FP5OSTRMPcT1_21EC60(OSTRM_21EC60 *, char *, va_list);
+extern "C" s32 CchOstrmPrintf__FP5OSTRMPcT1_21EC60(OSTRM_STORAGE *, char *, va_list);
 #endif
 
-extern "C" void c21EC60__5OSTRMPvi(OSTRM_21EC60 *, char *, s32);
+extern "C" void c21EC60__5OSTRMPvi(OSTRM_STORAGE *, char *, s32);
 
-extern "C" void DestroyOutputStream_21EC60(OSTRM_21EC60 *, s32);
+extern "C" void DestroyOutputStream_21EC60(OSTRM_STORAGE *, s32);
 
 #ifdef __mips__
 extern "C" s32 vsprintf(char *buffer, char *format, void *arguments) {
 #else
 extern "C" s32 vsprintf(char *buffer, char *format, va_list arguments) { /* host: sprintf's va_list, passed on to CchOstrmPrintf */
 #endif
-    OSTRM_21EC60 stream __attribute__((aligned(16)));
-    s32 length;
+    OSTRM_STORAGE stream __attribute__((aligned(16)));
 
     c21EC60__5OSTRMPvi(&stream, buffer, 0);
-    length = CchOstrmPrintf__FP5OSTRMPcT1_21EC60(&stream, format, arguments);
+    s32 length = CchOstrmPrintf__FP5OSTRMPcT1_21EC60(&stream, format, arguments);
     buffer[length] = 0;
     DestroyOutputStream_21EC60(&stream, DESTROY_KEEP);
     return length;
@@ -314,7 +296,10 @@ INCLUDE_ASM(0X21ED20);
 extern "C" int strlen(const unsigned char *string)
 {
     int length = 0;
-    while (*string) { string++; length++; }
+    while (*string) {
+        string++;
+        length++;
+    }
     return length;
 }
 
@@ -332,11 +317,8 @@ extern "C" void CopyAb__FPvT0Ui_21EDA0(void *, void *, u32);
 extern "C" u32 strlen_21EDA0(char *);
 
 extern "C" char *strcat(char *destination, char *source) {
-    u32 lengthDestination;
-    u32 length;
-
-    lengthDestination = strlen_21EDA0(destination);
-    length = strlen_21EDA0(source);
+    u32 lengthDestination = strlen_21EDA0(destination);
+    u32 length = strlen_21EDA0(source);
     CopyAb__FPvT0Ui_21EDA0(destination + lengthDestination, source, length + 1);
     return destination;
 }
@@ -356,14 +338,13 @@ extern "C" const unsigned char RO_002AA6A1[]; // the CTYPE_* class bits of each 
 
 void UpperizePchz(char *string) {
     unsigned char *cursor = (unsigned char *)string;
-    if (*cursor != 0) {
-        do {
-            unsigned char ch = *cursor;
-            int upper = ch - CASE_OFFSET;
-            if (!(RO_002AA6A1[ch] & CTYPE_LOWER)) upper = ch;
-            *cursor = upper;
-            cursor++;
-        } while (*cursor != 0);
+    while (*cursor != 0) {
+        unsigned char ch = *cursor;
+        int upper = ch - CASE_OFFSET;
+        if (!(RO_002AA6A1[ch] & CTYPE_LOWER))
+            upper = ch;
+        *cursor = upper;
+        cursor++;
     }
 }
 

@@ -26,11 +26,12 @@ static inline void *PvAllocStack(ALLOCREQ *preq, int cb)
     return AllocateBackMemory(preq);
 }
 
-static inline int FSkip(CG *pcg, CGV *pcgvNext, CGV *pcgvGoal, int *avisited)
+/* whether the search has reached pcgvNext before; marks it. The goal is never marked */
+static inline int FVisited(CG *pcg, CGV *pcgvNext, CGV *pcgvGoal, int *avisited)
 {
     if (pcgvNext == pcgvGoal)
         return 0;
-    int *pvisited = (int *)(IcgvFromPcgv__FP2CGP3CGV(pcg, pcgvNext) * 4 + (sptr)avisited);
+    int *pvisited = (int *)(IcgvFromPcgv__FP2CGP3CGV(pcg, pcgvNext) * sizeof(int) + (sptr)avisited);
     if (*pvisited != 0)
         return 1;
     *pvisited = 1;
@@ -40,11 +41,11 @@ static inline int FSkip(CG *pcg, CGV *pcgvNext, CGV *pcgvGoal, int *avisited)
 extern "C" void FindPathAStar__FP2CGP3CGVT1iPiPP3CGV(CG *pcg, CGV *pcgvStart, CGV *pcgvGoal, int unused, int *pccgvPath, CGV **apcgvPath)
 {
     ASTARNODE nodeStart;
-    char frame[16];
+    CSTACKFRAME frame;
     ALLOCREQ req;
     ASTARNODE *pnodeOpen;
-    CStackFrame_Construct(frame);
-    int *avisited = (int *)PvAllocStackClear(&req, pcg->ccgv * 4);
+    CStackFrame_Construct(&frame);
+    int *avisited = (int *)PvAllocStackClear(&req, pcg->ccgv * sizeof(int));
     *apcgvPath = pcgvStart;
     pnodeOpen = 0;
     ASTARNODE *pnode = &nodeStart;
@@ -59,9 +60,8 @@ extern "C" void FindPathAStar__FP2CGP3CGVT1iPiPP3CGV(CG *pcg, CGV *pcgvStart, CG
             for (int iedge = 0; iedge < pcgv->cedge; iedge++) {
                 CGVEDGE *pedge = &pcgv->aedge[iedge];
                 CGV *pcgvNext = pedge->pcgvTo;
-                int skip = FSkip(pcg, pcgvNext, pcgvGoal, avisited);
-                if (!skip) {
-                    ASTARNODE *pnodeNew = (ASTARNODE *)PvAllocStack(&req, 0x18);
+                if (!FVisited(pcg, pcgvNext, pcgvGoal, avisited)) {
+                    ASTARNODE *pnodeNew = (ASTARNODE *)PvAllocStack(&req, sizeof(ASTARNODE));
                     pnodeNew->pcgv = pcgvNext;
                     float sCost = pnode->sCost + pedge->dist;
                     pnodeNew->sCost = sCost;
@@ -70,12 +70,11 @@ extern "C" void FindPathAStar__FP2CGP3CGVT1iPiPP3CGV(CG *pcg, CGV *pcgvStart, CG
                     pnodeNew->pparent = pnode;
                     pnodeNew->cStep = pnode->cStep + 1;
                     ASTARNODE **ppnodeLink = &pnodeOpen;
-                    ASTARNODE *pnodeScan = pnodeOpen;
-                    while (pnodeScan != 0) {
+                    ASTARNODE *pnodeScan;
+                    for (pnodeScan = pnodeOpen; pnodeScan != 0; pnodeScan = pnodeScan->pnext) {
                         if (pnodeNew->sPriority < pnodeScan->sPriority)
                             break;
                         ppnodeLink = &pnodeScan->pnext;
-                        pnodeScan = pnodeScan->pnext;
                     }
                     pnodeNew->pnext = pnodeScan;
                     *ppnodeLink = pnodeNew;
@@ -83,7 +82,7 @@ extern "C" void FindPathAStar__FP2CGP3CGVT1iPiPP3CGV(CG *pcg, CGV *pcgvStart, CG
             }
             pnode = pnodeOpen;
             if (pnode == 0)
-                goto notfound;
+                break;
             pnodeOpen = pnode->pnext;
         } while (pnode->pcgv != pcgvGoal);
     }
@@ -94,8 +93,7 @@ extern "C" void FindPathAStar__FP2CGP3CGVT1iPiPP3CGV(CG *pcg, CGV *pcgvStart, CG
             pnode = pnode->pparent;
         } while (pnode != 0);
     } else {
-notfound:
         *pccgvPath = 0;
     }
-    CStackFrame_Destructor(frame, 2);
+    CStackFrame_Destructor(&frame, 2);
 }

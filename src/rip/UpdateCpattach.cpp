@@ -76,7 +76,7 @@ extern "C" void UpdateCpattach(CPATTACH *policy)
     }
     SetCmPosMat(&B_002DDF40, &mat);
     if (B_002DDF40.radFovTarget != B_002DDF40.radFov)
-        B_002DDF40.radFovTarget = tank->skill;
+        B_002DDF40.radFovTarget = tank->skill; /* the field of view is read from TANK::skill */
     else
         SetCmFov(&B_002DDF40, tank->skill);
 }

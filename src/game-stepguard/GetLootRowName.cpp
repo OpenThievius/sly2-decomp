@@ -1,7 +1,8 @@
 #include "cref.h"
 #include "shopmenu.h"
 extern SHOPMENU B_003DA150;
-extern char B_003DD490;
+#include "sw.h"
+extern SW B_003DD490;
 extern LOOTROW D_002C3288[];
 extern "C" const char RO_002A79A0[];
 extern "C" const char RO_002A79D0[];
@@ -17,7 +18,7 @@ void GetLootRowName(char *pchz, int irow)
     int sid = -1;
     int cloot = 0;
     unsigned loot = B_003DA150.arow[B_003DA150.ifirst + irow].id;
-    if (loot < 0x40) {
+    if (loot < CLOOTROW) {
         CRef ref;
         ref.m_tagk = TAGK_Nil;
         char achzIndex[0x20];
@@ -28,7 +29,7 @@ void GetLootRowName(char *pchz, int irow)
     }
     if (sid != -1) {
         strcpy(pchz, PchzStringFromId(&B_003DD490, sid));
-        if (1 < cloot)
+        if (cloot > 1)
             sprintf(pchz, RO_002A7A30, pchz, cloot);
     } else {
         pchz[0] = 0;

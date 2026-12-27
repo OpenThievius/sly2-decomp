@@ -6,9 +6,13 @@
 #include "xf.h"
 #include "clock.h"
 #include "vu0inline.h"
+#include "sma.h"
+#include "carrythrow.h"
+#include "jtpipe.h"
+#include "binoc.h"
 extern "C" {
 extern QW g_2a2dd0;
-extern SO *g_2dd5bc; /* the Bentley: InitBentley stores it */
+extern SO *g_2dd5bc; /* Bentley */
 void SetXfKind(void *, XF *, int);
 void ScheduleJtGlance(void *);
 void SendEmptyMessage(void *);
@@ -18,14 +22,10 @@ void SetJtZapState(void *, int);
 void SetJtPipeState(void *, int);
 void SetBinocState(void *, int);
 void func_001B6DA8(MURRAY *, int);
-void SetMurrayAttackState(MURRAY *, int);
 void func_001B8D30(MURRAY *, int);
 void SetMurrayLiftState(MURRAY *, int);
-void SetMurrayCarryState(MURRAY *, int);
-void func_001B5D30(MURRAY *, int);
 void CarryThrow_SetState(void *, int);
 void SetSoCnstrForce(void *, int);
-int IsmsFindSmOptional__FP2SM3OID(SM *, int);
 int func_001430C8(void *);
 void func_00142868(void *, int);
 void ResetRunBlendFootsteps(void *);
@@ -41,13 +41,12 @@ void ApplyAsegToHandle(ASEG *, void *, int, void *, float, float);
 void func_001F14F8(SM *, void *, int, int, int, void *);
 }
 
-
 extern "C" void SetMurrayState(MURRAY *pmurray, int state)
 {
     if (state == pmurray->state)
         return;
     switch (pmurray->state) {
-    case 0:
+    case MURRAYS_Stand:
         SetXfKind(pmurray, pmurray->pxfLinear, 2);
         SetXfKind(pmurray, pmurray->pxfAngular, 2);
         ScheduleJtGlance(pmurray);
@@ -56,73 +55,73 @@ extern "C" void SetMurrayState(MURRAY *pmurray, int state)
         SetXfKind(pmurray, pmurray->pxfLinear, 2);
         SetXfKind(pmurray, pmurray->pxfAngular, 2);
         break;
-    case 3:
+    case MURRAYS_Flop:
         func_001B6DA8(pmurray, -1);
         break;
-    case 2:
+    case MURRAYS_Jump:
         if (pmurray->field_0x108C == 0) {
-            LO *pexpl = 0;
+            LO *ploEffect = 0;
             switch (state) {
-            case 0: case 1: case 4: case 5: case 9: case 11: case 12:
-                pexpl = (LO *)pmurray->field_0x1A50;
+            case MURRAYS_Stand: case MURRAYS_Run: case MURRAYS_Lift: case MURRAYS_Carry: case 9: case MURRAYS_Attack: case 12:
+                ploEffect = (LO *)pmurray->field_0x1A50;
                 break;
-            case 13:
+            case MURRAYS_Attach:
                 switch (pmurray->attachKind) {
                 case 1:
                     break;
                 case 3: case 4:
-                    pexpl = (LO *)pmurray->field_0x1A54;
+                    ploEffect = (LO *)pmurray->field_0x1A54;
                     break;
                 default:
-                    pexpl = (LO *)pmurray->field_0x1A50;
+                    ploEffect = (LO *)pmurray->field_0x1A50;
                     break;
                 }
                 break;
             }
-            if (pexpl != 0) {
-                pexpl->Add();
-                SendEmptyMessage(pexpl);
-                pexpl->Remove();
+            if (ploEffect != 0) {
+                ploEffect->Add();
+                SendEmptyMessage(ploEffect);
+                ploEffect->Remove();
             }
         }
         SetJmpBodyState(pmurray->PvJmp(), -1, 0);
         break;
-    case 13:
+    case MURRAYS_Attach:
         SetAttachSubstate(pmurray->PvAttach(), -1);
         break;
-    case 14:
+    case MURRAYS_Zap:
         SetJtZapState(pmurray->PvZap(), -1);
         break;
-    case 11:
+    case MURRAYS_Attack:
         SetMurrayAttackState(pmurray, -1);
         break;
     case 12:
         func_001B8D30(pmurray, -1);
         break;
-    case 4:
+    case MURRAYS_Lift:
         SetMurrayLiftState(pmurray, -1);
         break;
-    case 5:
+    case MURRAYS_Carry:
         SetMurrayCarryState(pmurray, -1);
         break;
     case 9:
         func_001B5D30(pmurray, -1);
         break;
-    case 15:
+    case MURRAYS_CarryThrow:
         pmurray->psoCarry->Remove();
-        CarryThrow_SetState(pmurray->PvCarry(), -1);
+        CarryThrow_SetState(pmurray->PvCarry(), CARRYTHROWS_Nil);
         SetSoCnstrForce(pmurray, 0);
         break;
-    case 1: case 10: {
+    case MURRAYS_Run: case 10: {
         ASEGA *pasega = (ASEGA *)pmurray->field_0x1030;
         pmurray->uPhase = pasega->tLocal / pasega->paseg->tLength;
         break;
     }
-    case 6:
+    case MURRAYS_Mash:
         pmurray->psmaPartner = 0;
         break;
-    case 20:
-        SetJtPipeState(pmurray->PvPipe(), -1);
+    case MURRAYS_Pipe:
+        SetJtPipeState(pmurray->PvPipe(), JTPIPES_Nil);
         break;
     }
     int stateOld = pmurray->state;
@@ -133,39 +132,39 @@ extern "C" void SetMurrayState(MURRAY *pmurray, int state)
     int oid = -1;
     int fSm = 4;
     float dtLabel = 0.0f;
-    void *pfootsteps;
+    void *prunblend;
     pmurray->tState = g_2dded0.t;
     switch (state) {
-    case 0:
+    case MURRAYS_Stand:
         SetXfKind(pmurray, pmurray->pxfLinear, 1);
         SetXfKind(pmurray, pmurray->pxfAngular, 1);
         psm = pmurray->psm;
         pmurray->velGoal = g_2a2dd0;
-        oid = stateOld != 2 ? (stateOld != 10 ? 0x175 : 0x176) : 0x178;
+        oid = stateOld != MURRAYS_Jump ? (stateOld != 10 ? 0x175 : 0x176) : 0x178;
         if (IsmsFindSmOptional__FP2SM3OID(psm, oid) < 0)
             oid = -1;
         fSm = func_001430C8(pmurray);
         func_00142868(pmurray, 1);
         break;
-    case 1:
+    case MURRAYS_Run:
         pasegNew = (ASEG *)((RUNBLEND *)pmurray->runBlendA)->pasegbl;
-        pfootsteps = pmurray->runBlendA;
-        goto blend;
-    case 14:
-        SetBinocState(pmurray->PvBinoc(), -1);
+        prunblend = pmurray->runBlendA;
+        goto startRunBlend;
+    case MURRAYS_Zap:
+        SetBinocState(pmurray->PvBinoc(), BINOCS_Nil);
         break;
-    case 3:
+    case MURRAYS_Flop:
         func_001B6DA8(pmurray, 0);
         pasegNew = (pmurray->pasegState3Gadget != 0 && pmurray->field_0x13E8 != 0) ? pmurray->pasegState3Gadget : pmurray->pasegState3;
         break;
-    case 5:
+    case MURRAYS_Carry:
         SetMurrayCarryState(pmurray, 0);
         pmurray->Slot90();
         return;
-    case 6:
+    case MURRAYS_Mash:
         psm = pmurray->psmState6;
         break;
-    case 4:
+    case MURRAYS_Lift:
         switch (pmurray->field_0x144C) {
         case 0:
             pasegNew = pmurray->pasegLiftFirst;
@@ -177,7 +176,7 @@ extern "C" void SetMurrayState(MURRAY *pmurray, int state)
         pmurray->velGoal = g_2a2dd0;
         SetMurrayLiftState(pmurray, 0);
         break;
-    case 7: {
+    case MURRAYS_ThrowAim: {
         pasegNew = (pmurray->pasegThrowAimGadget != 0 && FGadgetAcquired(0x11) != 0) ? pmurray->pasegThrowAimGadget : pmurray->pasegThrowAim;
         pmurray->velGoal = g_2a2dd0;
         ChooseMurrayThrowTarget(pmurray);
@@ -185,7 +184,7 @@ extern "C" void SetMurrayState(MURRAY *pmurray, int state)
         SetStepRadTargetDir(pmurray, VectorSub(posTarget, PosLoWorld(pmurray)));
         break;
     }
-    case 8:
+    case MURRAYS_Throw:
         pasegNew = (pmurray->pasegThrowGadget != 0 && pmurray->field_0x143C != 0) ? pmurray->pasegThrowGadget : pmurray->pasegThrow;
         pmurray->velGoal = g_2a2dd0;
         break;
@@ -195,15 +194,15 @@ extern "C" void SetMurrayState(MURRAY *pmurray, int state)
         return;
     case 10:
         pasegNew = (ASEG *)((RUNBLEND *)pmurray->runBlendC)->pasegbl;
-        pfootsteps = pmurray->runBlendC;
-    blend:
+        prunblend = pmurray->runBlendC;
+    startRunBlend:
         cAseg = 9;
-        ResetRunBlendFootsteps(pfootsteps);
+        ResetRunBlendFootsteps(prunblend);
         break;
-    case 15:
+    case MURRAYS_CarryThrow:
         pmurray->psoCarry->Add();
         pmurray->psoCarriedMurray = g_2dd5bc;
-        CarryThrow_SetState(pmurray->PvCarry(), 0);
+        CarryThrow_SetState(pmurray->PvCarry(), CARRYTHROWS_Hold);
         SetSoCnstrForce(pmurray, 1);
         pmurray->Slot35(g_2a2dd0);
         return;
@@ -214,8 +213,8 @@ extern "C" void SetMurrayState(MURRAY *pmurray, int state)
         SetXfKind(pmurray, pmurray->pxfAngular, 1);
         pmurray->velGoal = g_2a2dd0;
         break;
-    case 20:
-        SetJtPipeState(pmurray->PvPipe(), 0);
+    case MURRAYS_Pipe:
+        SetJtPipeState(pmurray->PvPipe(), JTPIPES_Mount);
         return;
     case 21: {
         pasegNew = pmurray->pasegState21;

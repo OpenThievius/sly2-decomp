@@ -21,7 +21,6 @@ void ClearSle(s32 *psle) {
 }
 }
 
-// ClearSl
 void ClearSl(SL *psl)
 {
     psl->pvLast = 0;
@@ -75,24 +74,24 @@ extern "C" SLI *g_2dd2f8;
 void RemoveSlEntry(SL *list, void *entry)
 {
     char **removed = (char **)((char *)entry + list->ibSle);
-    char **toRemoved = (char **)list;
+    char **ppvLink = (char **)list;
     if (entry != list->pvFirst) {
         char *current;
         do {
-            current = *toRemoved;
-            toRemoved = (char **)(current + list->ibSle);
-        } while (entry != *toRemoved);
+            current = *ppvLink;
+            ppvLink = (char **)(current + list->ibSle);
+        } while (entry != *ppvLink);
     }
     for (SLI *iterator = g_2dd2f8; iterator; iterator = iterator->psliNext) {
         if (iterator->ppvCur == (void **)removed)
-            iterator->ppvCur = (void **)toRemoved;
+            iterator->ppvCur = (void **)ppvLink;
     }
     char *following = *removed;
-    *toRemoved = following;
+    *ppvLink = following;
     if (list->pvFirst == 0)
         list->pvLast = 0;
     else if (following == 0)
-        list->pvLast = (char *)toRemoved - list->ibSle;
+        list->pvLast = (char *)ppvLink - list->ibSle;
     *removed = 0;
 }
 
@@ -190,8 +189,7 @@ extern DLI *g_2dd2fc;
 void RemoveDlEntry(DL *pdl, void *pv)
 {
     DLE *pdle = (DLE *)((char *)pv + pdl->ibDle);
-    DLI *pdli;
-    for (pdli = g_2dd2fc; pdli != 0; pdli = pdli->m_pdliNext) {
+    for (DLI *pdli = g_2dd2fc; pdli != 0; pdli = pdli->m_pdliNext) {
         if (pdli->m_ppv == (void **)pdle) {
             if (pdle->prev != 0)
                 pdli->m_ppv = (void **)((char *)pdle->prev + pdl->ibDle);
@@ -237,30 +235,19 @@ extern "C" int CPvDl__FP2DL(DL *pdl)
 INCLUDE_ASM(0X11A3F0);
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
-
 extern s32 B_002DD2E4;
-
 extern s32 B_002DD2E8;
-
 extern s32 B_002DD2EC;
-
 extern s32 B_002DD2F0;
-
 extern s32 B_002DD2F4;
-
 extern s32 B_004520A8;
-
 extern s32 B_004520D0;
-
 extern s32 B_004520F8;
-
 extern s32 B_00452120;
-
 extern s32 B_00452148;
-
 extern s32 B_00452170;
 
 void StaticInitSlotheaps_11a3f8(s32 initialize, s32 priority) {
@@ -288,7 +275,7 @@ void StaticInitSlotheaps_11a3f8(s32 initialize, s32 priority) {
 }
 
 extern "C" {
-s32 StaticInitSlotheaps_11a3f8_11A530(s32, s32); /* extern */
+s32 StaticInitSlotheaps_11a3f8_11A530(s32, s32);
 
 void func_0011A530(void) {
     StaticInitSlotheaps_11a3f8_11A530(1, 0xFFFF);

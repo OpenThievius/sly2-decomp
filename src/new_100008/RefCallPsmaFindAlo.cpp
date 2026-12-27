@@ -3,13 +3,13 @@
 #include "cref.h"
 #include "lo.h"
 #include "refsplice.h"
-extern "C" BASIC *PsmaFindAlo(LO *, int);
+extern "C" BASIC *PsmaFindAlo(LO *, int oid);
 
-extern "C" CRef RefCallPsmaFindAlo(LO *object, int count, CRef *args)
+extern "C" CRef RefCallPsmaFindAlo(LO *lo, int count, CRef *args)
 {
-    int aotyp = 6;
+    int aotyp[1] = {6};
     int oid;
-    CRef refResult = RefSetArgsFromSplice(1, args, &aotyp, &oid);
-    refResult.SetBasic(PsmaFindAlo(object, oid));
-    return refResult;
+    CRef ref = RefSetArgsFromSplice(1, args, aotyp, &oid);
+    ref.SetBasic(PsmaFindAlo(lo, oid));
+    return ref;
 }

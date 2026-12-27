@@ -15,8 +15,24 @@ struct SCRIPT {
     SL slPcmd; /* InitScript (InitSl, link 0x18), PcmdAllocScript (AppendSlEntry) */
 };
 
+/* PCMD::type: the kinds whose meaning is known, from the AddScript* function that makes one or the case of ExecuteGuardScriptCmd
+   that runs it */
+enum PCMDK {
+    PCMDK_Context = 0,  /* AddScriptContext: the object the following commands look names up from */
+    PCMDK_Teleport = 3,
+    PCMDK_Pause = 5,    /* AddScriptPause */
+    PCMDK_Run = 6,      /* AddScriptRun */
+    PCMDK_Goto = 7,     /* AddScriptGoto */
+    PCMDK_Aseg = 8,     /* AddScriptAseg */
+    PCMDK_Label = 9,    /* AddScriptLabel */
+    PCMDK_Jump = 10,    /* AddScriptJump: goes on at a label */
+    PCMDK_Leap = 13,    /* the guard jumps to the object */
+    PCMDK_Anim = 14,    /* the guard plays an animation */
+    PCMDK_Alarm = 15    /* the object's alarm */
+};
+
 struct PCMD {
-    s32 type;  /* PcmdAllocScript stores its second argument */
+    s32 type;  /* PCMDK; PcmdAllocScript stores its second argument */
     s32 oid;   /* PcmdAllocScript stores its third argument */
 };
 

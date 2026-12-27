@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// 0x1B2A80 CQueueOutputIop::Reset
 #include "cmpeg.h"
 void CQueueOutputIop::Reset()
 {

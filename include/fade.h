@@ -22,4 +22,12 @@ struct FADE : LO {
     /* 0x68 */ f32 start;     /* StartFade stores g_2dded0; DrawFade and UpdateFade measure from it */
     /* 0x6C */ s32 kind;      /* DrawFade: 0 or 1 picks the display-list word */
 };
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void StartFade(FADE *fade);
+}
+#endif
+
 #endif

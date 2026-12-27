@@ -2,12 +2,13 @@
 #include "types.h"
 #include "cref.h"
 #include "timedcall.h"
+#include "splicebuiltins.h"
 extern "C" {
 CRef *func_001255F0(CRef *arg0, s32 arg1, CRef *arg2) {
     s32 mask = -1;
     CPair *node = 0;
 
-    if (arg2->m_tagk != 0) {
+    if (arg2->m_tagk != SCRIPT_TAG_EMPTY_LIST) {
         node = arg2->m_tag.m_ppair;
     }
     if (node != 0) {

@@ -61,7 +61,7 @@ static inline QW RotateIntoMatrix(const MATRIX3Q *pmat, QW v)
     return RowDots(pmat->row[0], pmat->row[1], pmat->row[2], v);
 }
 
-/* Bentley's update (slot 16): after the shared player update and his state machine, each state sets the goal velocity and heading */
+/* Bentley's update: after the shared player update and his state machine, each state sets the goal velocity and heading */
 extern "C" void UpdateBentley(BENTLEY *self)
 {
     UpdateJt(self);

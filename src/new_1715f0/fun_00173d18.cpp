@@ -8,20 +8,19 @@
 
 extern "C" float D_FLT_002BE5DC;
 
-/* squared distance in the xy plane compared with the constant: the vector difference, then the xy square and its sqrt */
+/* farther apart in the xy plane than D_FLT_002BE5DC */
 static inline int FFar(QW from, QW to)
 {
     return D_FLT_002BE5DC < LaneX(SqrtX(SquaredLengthXy(VectorSub(from, to))));
 }
 
-extern "C" void func_00173928(GUARDSPAWNER *, GUARDSPAWNSLOT *, long, long);
+extern "C" void func_00173928(GUARDSPAWNER *, GUARDSPAWNSLOT *, int, int);
 extern "C" void func_00173D18(GUARDSPAWNER *spawner, QW posFocus)
 {
-    int index;
-    for (index = 0; index < spawner->cSlotMax; index++) {
-        GUARDSPAWNSLOT *slot = spawner->slots + index;
+    for (int islot = 0; islot < spawner->cSlotMax; islot++) {
+        GUARDSPAWNSLOT *slot = spawner->slots + islot;
         STEPGUARD *actor = slot->pactor;
-        if (actor == 0) {
+        if (!actor) {
             if (slot->kind == 1) {
                 if (FFar(slot->posRelease, posFocus)) {
                     slot->kind = 0;

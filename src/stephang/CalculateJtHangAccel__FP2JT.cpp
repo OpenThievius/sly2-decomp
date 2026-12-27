@@ -36,12 +36,8 @@ extern "C" SMPA D_002BF530;
 extern "C" float D_002BF540;
 extern "C" float D_002BF544;
 
-static inline QW ScaleFromWord(u32 word)
-{
-    VECTORMEM scale;
-    scale = VectorFromWord(word);
-    return scale;
-}
+/* what SLY::ploJtcs points at, as this function reads it: a radius at +0x134 */
+struct JtcsRadius { u8 unknown_0x0[0x134]; f32 radius; };
 
 static inline QW ScaleFromMemory(const float &value)
 {
@@ -53,18 +49,6 @@ static inline QW ScaleFromMemory(const float &value)
 static inline QW ScaleFromFrame(const CLOCK *pclock)
 {
     return ScaleFromMemory(pclock->dt);
-}
-
-/* pvector scaled to length one, or the fallback when it is too short; returns the length it had */
-static inline float NormalizeOrFallback(VECTORMEM *presult, const VECTORMEM *pvector, const VECTORMEM *pfallback)
-{
-    QW vector = *pvector;
-    QW length = SqrtX(SquaredLength(vector));
-    if (LaneXMoved(length) < 0.0001f)
-        *presult = *pfallback;
-    else
-        *presult = ScaleByReciprocalX(vector, length);
-    return LaneXMoved(length);
 }
 
 static inline float Length(QW vector)
@@ -107,7 +91,7 @@ extern "C" void CalculateJtHangAccel__FP2JT(SLY *psly)
     velPivot = VelocityXfAtPos(psly->ploJtcs->Slot32(0), 0, posPivot);
     dir = VectorSub(PosLoWorld(psly), posPivot);
     vecToJt = dir;
-    float sRope = NormalizeOrFallback(&dir, &dir, &g_2a2dc0);
+    float sRope = NormalizeHolder(HolderOf(dir), (QW *)&dir, *(const QW *)&g_2a2dc0);
     velRelative = VectorSub(psly->GetVelocityVec(), velPivot);
     float svRope = SplitVectorAlongAxis(velRelative, dir, &velAlong, &velAcross);
     axisSwing = UnitVectorOr(CrossProduct(dir, velAcross), g_2a2da0);
@@ -153,7 +137,7 @@ extern "C" void CalculateJtHangAccel__FP2JT(SLY *psly)
     }
 
     float svRopeNew;
-    float sRopeNew = ApproachValueClampingVelocity(sRope, svRope, D_002BF544 - *(float *)((char *)psly->ploJtcs + 0x134), g_2dded0.dt,
+    float sRopeNew = ApproachValueClampingVelocity(sRope, svRope, D_002BF544 - ((JtcsRadius *)psly->ploJtcs)->radius, g_2dded0.dt,
                                              &D_002BF530, &svRopeNew);
     float sRopeShort = sRope < D_002BF544 ? sRope : D_002BF544;
     float sRopeLong = sRopeNew > D_002BF540 ? sRopeNew : D_002BF540;

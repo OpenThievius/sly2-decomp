@@ -7,28 +7,27 @@ extern "C" void PresetStepAccel(MURRAY *);
 extern "C" void bevy_player_p18_gadget_glide_force(void *);
 void PresetJtAccelHide(JT *);
 extern "C" void PresetJtAccelZap(void *);
-void PresetJtAccelPipe(JT *);
 extern "C" void func_001B6CC0(MURRAY *);
 void PresetMurrayAccel(MURRAY *self) {
-    if (self->state == 20) {
+    if (self->state == MURRAYS_Pipe) {
         AddSoGravityAcceleration(self);
     } else {
         PresetStepAccel(self);
     }
     switch (self->state) {
-    case 2:
+    case MURRAYS_Jump:
         bevy_player_p18_gadget_glide_force(self->PvJmp());
         return;
-    case 13:
+    case MURRAYS_Attach:
         PresetJtAccelHide((JT *)self->PvAttach());
         return;
-    case 14:
+    case MURRAYS_Zap:
         PresetJtAccelZap(self->PvZap());
         return;
-    case 3:
+    case MURRAYS_Flop:
         func_001B6CC0(self);
         return;
-    case 20:
+    case MURRAYS_Pipe:
         PresetJtAccelPipe((JT *)self->PvPipe());
         return;
     }

@@ -15,21 +15,17 @@ extern "C" void UpdateSo(SO *pso)
     if (pso->pphys)
         link = pso->pphys->plink;
     if (link) {
-        QW pos = PosLoWorld(pso);
-        func_001F37C8(pso, PpathzoneFindPos(pos, 1));
+        func_001F37C8(pso, PpathzoneFindPos(PosLoWorld(pso), 1));
     }
     if (pso->duFade != 0.0f) {
-        float uFade = pso->uFade + g_2dded0.dt * pso->duFade;
-        pso->uFade = uFade;
-        if (uFade <= 0.0f) {
+        pso->uFade += g_2dded0.dt * pso->duFade;
+        if (pso->uFade <= 0.0f) {
             pso->uFade = 0.0f;
             pso->duFade = 0.0f;
             pso->Remove();
-        } else {
-            if (1.0f <= uFade) {
-                pso->uFade = 1.0f;
-                pso->duFade = 0.0f;
-            }
+        } else if (pso->uFade >= 1.0f) {
+            pso->uFade = 1.0f;
+            pso->duFade = 0.0f;
         }
     }
 }

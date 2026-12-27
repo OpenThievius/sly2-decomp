@@ -11,31 +11,16 @@ extern "C" void CancelSwCallbacks(SW *psw, unsigned grf, unsigned plo, PMF pmf, 
     CB **pplink = &psw->pcbFirst;
     CB *pcb = psw->pcbFirst;
     while (pcb != 0) {
-        if ((grf & 1) != 0) {
-            if (plo != pcb->plo)
-                goto next;
+        if (((grf & 1) == 0 || plo == pcb->plo)
+            && ((grf & 2) == 0
+                || (pmf.index == pcb->pmf.index
+                    && ((pmf.index != -1 && (short)pmf.pfn == (short)pcb->pmf.pfn) || pmf.pfn == pcb->pmf.pfn)))
+            && ((grf & 4) == 0 || nArg == pcb->nArg)) {
+            *pplink = pcb->pnext;
+            FreeSlotheapPv(&psw->slotheapCb, pcb);
+        } else {
+            pplink = &pcb->pnext;
         }
-        if ((grf & 2) != 0) {
-            if (pmf.index != pcb->pmf.index)
-                goto next;
-            if (pmf.index != -1) {
-                if ((short)pmf.pfn == (short)pcb->pmf.pfn)
-                    goto matchArg;
-            }
-            if (pmf.pfn != pcb->pmf.pfn)
-                goto next;
-        }
-    matchArg:
-        if ((grf & 4) != 0) {
-            if (nArg != pcb->nArg)
-                goto next;
-        }
-        *pplink = pcb->pnext;
-        FreeSlotheapPv((SLOTHEAP *)&psw->slotheapCb, pcb);
-        goto advance;
-    next:
-        pplink = &pcb->pnext;
-    advance:
         pcb = *pplink;
     }
     if (psw->pcbFirst == 0)
@@ -53,31 +38,16 @@ extern "C" void CancelSwCallbacks(SW *psw, unsigned grf, void *plo, PMFARG pmfAr
     CB **pplink = &psw->pcbFirst;
     CB *pcb = psw->pcbFirst;
     while (pcb != 0) {
-        if ((grf & 1) != 0) {
-            if (plo != pcb->plo)
-                goto next;
+        if (((grf & 1) == 0 || plo == pcb->plo)
+            && ((grf & 2) == 0
+                || (pmf->index == pcb->pmf.index
+                    && ((pmf->index != -1 && pmf->pfn_or_delta2.delta2 == pcb->pmf.pfn_or_delta2.delta2) || pmf->pfn_or_delta2.pfn == pcb->pmf.pfn_or_delta2.pfn)))
+            && ((grf & 4) == 0 || nArg == pcb->nArg)) {
+            *pplink = pcb->pnext;
+            FreeSlotheapPv(&psw->slotheapCb, pcb);
+        } else {
+            pplink = &pcb->pnext;
         }
-        if ((grf & 2) != 0) {
-            if (pmf->index != pcb->pmf.index)
-                goto next;
-            if (pmf->index != -1) {
-                if (pmf->pfn_or_delta2.delta2 == pcb->pmf.pfn_or_delta2.delta2)
-                    goto matchArg;
-            }
-            if (pmf->pfn_or_delta2.pfn != pcb->pmf.pfn_or_delta2.pfn)
-                goto next;
-        }
-    matchArg:
-        if ((grf & 4) != 0) {
-            if (nArg != pcb->nArg)
-                goto next;
-        }
-        *pplink = pcb->pnext;
-        FreeSlotheapPv(&psw->slotheapCb, pcb);
-        goto advance;
-    next:
-        pplink = &pcb->pnext;
-    advance:
         pcb = *pplink;
     }
     if (psw->pcbFirst == 0)

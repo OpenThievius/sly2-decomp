@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "dl.h"
 #include "types.h"
 #include "asega.h"
@@ -7,15 +8,9 @@ void SetAsegaMasterSpeed(ASEGA *, f32);
 
 void SetAsegsvtMaster(ASEG *aseg, f32 svtMaster) {
     CListWalk walk(&aseg->dlAsega);
-    ASEGA *asega;
 
-    asega = (ASEGA *)aseg->dlAsega.head;
-    if (asega != 0) {
-        do {
-            SetAsegaMasterSpeed(asega, svtMaster);
-            asega = asega->pasegaNext;
-        } while (asega != 0);
-    }
+    for (ASEGA *asega = (ASEGA *)aseg->dlAsega.head; asega != 0; asega = asega->pasegaNext)
+        SetAsegaMasterSpeed(asega, svtMaster);
     aseg->svtMaster = svtMaster;
 }
 

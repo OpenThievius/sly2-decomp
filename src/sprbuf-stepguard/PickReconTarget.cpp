@@ -3,6 +3,7 @@
 #include "cm.h"
 #include "jt.h"
 #include "recon.h"
+#include "binoc.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
 
@@ -10,21 +11,19 @@ extern "C" {
 QW PosLoWorld(LO *);
 int FReconTargetPickable(RECON *);
 int FInsideCmFrustrum(CM *, QW, QW);
-int FInsideCmMrd(CM *, QW, float *, float);
 void ProbeReconTargetVisibility(BINOCRECON *, RECON *);
-void bevy_ui_binoc_recon_202768(BINOCRECON *, int);
 }
 
 /* Makes the nearest target that the camera sees, and that nothing hides, the one being looked at */
-extern "C" void PickReconTarget(BINOCRECON *pbinoc)
+extern "C" void PickReconTarget(BINOCRECON *pbinocrecon)
 {
     RECON *preconBest = 0;
-    ((JT *)*pbinoc->pplo)->Slot97((float *)&pbinoc->posEye);
-    ((VECTOR *)&pbinoc->posEye)->z += 20.0f;
+    pbinocrecon->pbinoc->pjt->Slot97((float *)&pbinocrecon->posEye);
+    ((VECTOR *)&pbinocrecon->posEye)->z += 20.0f;
     float sBest = 3.4028235e38f;
     int itarget = 0;
-    if (itarget < pbinoc->ctarget) {
-        RECON **pprecon = pbinoc->aptarget;
+    if (itarget < pbinocrecon->ctarget) {
+        RECON **pprecon = pbinocrecon->aptarget;
         do {
             RECON *precon = *pprecon;
             if (FReconTargetPickable(precon)) {
@@ -34,8 +33,8 @@ extern "C" void PickReconTarget(BINOCRECON *pbinoc)
                     if (FInsideCmMrd(&B_002DDF40, PosLoWorld(precon), &t, precon->LO::radius)) {
                         float s = LaneXMoved(SqrtX(SquaredLengthXy(VectorSub(posTarget, B_002DDF40.mat.row[3]))));
                         if (s < sBest) {
-                            ProbeReconTargetVisibility(pbinoc, precon);
-                            if (precon->vis != 2) {
+                            ProbeReconTargetVisibility(pbinocrecon, precon);
+                            if (precon->vis != RECONVIS_Hidden) {
                                 preconBest = precon;
                                 sBest = s;
                             }
@@ -45,10 +44,10 @@ extern "C" void PickReconTarget(BINOCRECON *pbinoc)
             }
             itarget++;
             pprecon++;
-        } while (itarget < pbinoc->ctarget);
+        } while (itarget < pbinocrecon->ctarget);
     }
-    if (preconBest != pbinoc->precon) {
-        pbinoc->precon = preconBest;
-        bevy_ui_binoc_recon_202768(pbinoc, 2);
+    if (preconBest != pbinocrecon->precon) {
+        pbinocrecon->precon = preconBest;
+        bevy_ui_binoc_recon_202768(pbinocrecon, 2);
     }
 }

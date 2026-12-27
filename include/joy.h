@@ -12,6 +12,24 @@
 #include "clq.h"
 #include "rumble.h"
 
+/* button bits of JOY::grfbtnLatest and of FJoyButtonPressed's mask, in the pad report's order */
+enum JOYBTN {
+    JOYBTN_L2 = 0x1,
+    JOYBTN_R2 = 0x2,
+    JOYBTN_L1 = 0x4,
+    JOYBTN_R1 = 0x8,
+    JOYBTN_Triangle = 0x10,
+    JOYBTN_Circle = 0x20,
+    JOYBTN_Cross = 0x40,
+    JOYBTN_Square = 0x80,
+    JOYBTN_Select = 0x100,
+    JOYBTN_L3 = 0x200,
+    JOYBTN_R3 = 0x400,
+    JOYBTN_Start = 0x800,
+};
+#define JOYBTN_Shoulders (JOYBTN_L1 | JOYBTN_R1 | JOYBTN_L2 | JOYBTN_R2)
+#define JOYBTN_Face (JOYBTN_Triangle | JOYBTN_Circle | JOYBTN_Cross | JOYBTN_Square)
+
 struct JOY {
     /* 0x0 */ s32 field_0x0;  /* VJOY_constructor clears it */
     /* 0x4 */ s32 field_0x4;  /* VJOY_constructor clears it */
@@ -58,18 +76,18 @@ struct JOY {
     /* 0x103C */ f32 xStick;    /* FReadJoy: the left stick (or the pad), x */
     /* 0x1040 */ f32 yStick;    /* y */
     /* 0x1044 */ f32 uStickLeft; /* its magnitude: UpdateJoyNavX/Y compare it with 0.8 and 0.25 */
-    /* 0x1048 */ u8 field_0x1048; /* GetJoyXYDeflection's two byte outputs for the left stick (FReadJoy passes their addresses) */
-    /* 0x1049 */ u8 field_0x1049;
+    /* 0x1048 */ u8 rawXLeft;   /* the left stick's bytes at the last read (ReadAnalogStick keeps them) */
+    /* 0x1049 */ u8 rawYLeft;
     u8 unknown_0x104A[0x2];
-    /* 0x104C */ s32 field_0x104C; /* GetJoyXYDeflection's int output for the left stick; SetJoyJoys clears it */
+    /* 0x104C */ s32 fStickLeftActive; /* the left stick has moved or left the middle (ReadAnalogStick); SetJoyJoys clears it */
     /* 0x1050 */ struct LM lmLeft[4]; /* the left stick's limits: SetJoyJoys resets them, FReadJoy passes them on */
     /* 0x1070 */ f32 xStickRight; /* FReadJoy: the right stick, x */
     /* 0x1074 */ f32 yStickRight;
     /* 0x1078 */ f32 uStickRight;
-    /* 0x107C */ u8 field_0x107C; /* the right stick's byte outputs */
-    /* 0x107D */ u8 field_0x107D;
+    /* 0x107C */ u8 rawXRight;  /* the right stick's bytes at the last read */
+    /* 0x107D */ u8 rawYRight;
     u8 unknown_0x107E[0x2];
-    /* 0x1080 */ s32 field_0x1080; /* the right stick's int output; SetJoyJoys clears it */
+    /* 0x1080 */ s32 fStickRightActive; /* the same for the right stick; SetJoyJoys clears it */
     /* 0x1084 */ struct LM lmRight[4]; /* the right stick's limits */
     /* 0x10A4 */ f32 dxStickLeft;  /* FReadJoy: the left stick's change per second */
     /* 0x10A8 */ f32 dyStickLeft;
@@ -83,4 +101,13 @@ struct JOY {
     /* 0x10E8 */ s32 fRumble;       /* rumble enabled: InitJoy sets 1; UpdateJoy and TriggerJoyRumbleRumk test it */
     /* 0x10EC */ f32 uDpad;         /* the deflection FReadJoy gives the pad as a stick: InitJoy sets 1.0 */
 };
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void ResetVjoy(JOY *vjoy);
+void UpdateVjoyPressTimes(JOY *vjoy);
+}
+#endif
+
 #endif

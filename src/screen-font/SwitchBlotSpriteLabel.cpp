@@ -1,8 +1,8 @@
 #include "types.h"
 struct BLOT;
 extern "C" {
-s32 StopBlotSpriteLabel(BLOT *, s32);
-s32 PlayBlotSpriteLabel(BLOT *, s32);
+void StopBlotSpriteLabel(BLOT *, int);
+void PlayBlotSpriteLabel(BLOT *, int);
 
 // Changes which label a caller has playing on the blot, -1 for none: stops the current one and plays the new one.
 void SwitchBlotSpriteLabel(BLOT *blot, s32 label, s32 *currentLabel) {

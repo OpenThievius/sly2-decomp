@@ -7,9 +7,7 @@
 #define CLASS_ID_RIPG 0x57
 
 extern SW B_003DD490;
-extern "C" void RemoveRip(RIP *);
 extern "C" void RemoveSoLoHierarchy(RIPG *);
-extern "C" void FreeSwPoxa(SW *, OXA *);
 extern "C" void func_001A57A8(RIPG *);
 extern "C" void func_001A53E0(RIPG *);
 extern "C" void *PdlFromSwCid(SW *, int);
@@ -21,8 +19,7 @@ void ReleaseEffectOwner(RIPG *owner)
 {
     DLI iterator;
     PushDli(&iterator, &owner->rips);
-    RIP *effect;
-    for (effect = (RIP *)PvStep(&iterator); effect != 0; effect = (RIP *)PvStep(&iterator))
+    for (RIP *effect = (RIP *)PvStep(&iterator); effect != 0; effect = (RIP *)PvStep(&iterator))
         RemoveRip(effect);
     if ((PRIPG *)owner == B_003DD490.pripgCached)
         B_003DD490.pripgCached = 0;

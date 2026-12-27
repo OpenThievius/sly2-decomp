@@ -6,38 +6,38 @@ void SetVaultOpen(int);
 void UpdateSo(KEYPAD *);
 void func_001C84D8(KEYPAD *);
 void func_001C8730(KEYPAD *, int);
-void func_001C8350(KEYPAD *keypad)
+void func_001C8350(KEYPAD *pkeypad)
 {
-    UpdateSo(keypad);
+    UpdateSo(pkeypad);
     int state;
     do {
-        state = keypad->state;
+        state = pkeypad->state;
         switch (state) {
-        case 1:
-            if (keypad->jsg == 0 || FIsJsgActive(keypad->jsg) == 0)
-                func_001C8730(keypad, 2);
+        case KEYPAD_Approach:
+            if (pkeypad->jsg == 0 || FIsJsgActive(pkeypad->jsg) == 0)
+                func_001C8730(pkeypad, KEYPAD_Entry);
             break;
-        case 2:
-            if (keypad->jsg == 0 || FIsJsgActive(keypad->jsg) == 0) {
-                if (keypad->target == keypad->field_0x1F0)
-                    func_001C8730(keypad, 3);
+        case KEYPAD_Entry:
+            if (pkeypad->jsg == 0 || FIsJsgActive(pkeypad->jsg) == 0) {
+                if (pkeypad->codeEntered == pkeypad->code)
+                    func_001C8730(pkeypad, KEYPAD_Correct);
                 else
-                    func_001C8730(keypad, 4);
+                    func_001C8730(pkeypad, KEYPAD_Wrong);
             } else {
-                func_001C84D8(keypad);
+                func_001C84D8(pkeypad);
             }
             break;
-        case 4:
-            if (keypad->jsg == 0 || FIsJsgActive(keypad->jsg) == 0)
-                func_001C8730(keypad, 0);
+        case KEYPAD_Wrong:
+            if (pkeypad->jsg == 0 || FIsJsgActive(pkeypad->jsg) == 0)
+                func_001C8730(pkeypad, KEYPAD_Idle);
             break;
-        case 3:
-            if (keypad->jsg == 0 || FIsJsgActive(keypad->jsg) == 0) {
+        case KEYPAD_Correct:
+            if (pkeypad->jsg == 0 || FIsJsgActive(pkeypad->jsg) == 0) {
                 SetVaultOpen(1);
-                func_001C8730(keypad, 5);
+                func_001C8730(pkeypad, KEYPAD_Open);
             }
             break;
         }
-    } while (keypad->state != state);
+    } while (pkeypad->state != state);
 }
 }

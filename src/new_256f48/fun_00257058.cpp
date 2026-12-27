@@ -1,9 +1,8 @@
-void func_00257058(unsigned int** a0, unsigned int* a1)
+// SPDX-License-Identifier: GPL-3.0-or-later
+void func_00257058(unsigned int **ppDestination, unsigned int *pSource)
 {
-    if (a1 != 0) {
-        unsigned int v0 = *(unsigned int*)a1;
-        v0 += 1;
-        *(unsigned int*)a1 = v0;
+    if (pSource != 0) {
+        *pSource += 1;
     }
-    *a0 = a1;
+    *ppDestination = pSource;
 }

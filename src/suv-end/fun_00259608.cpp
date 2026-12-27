@@ -9,19 +9,19 @@ extern const BYTES12 D_002BDE60;
 }
 extern "C" void func_00259608(EMITTER *pemitter, int ript)
 {
-    EMITPARAMS *pript = func_002593B8(pemitter, 1);
-    if (pript->kind == ript || pript->kind != -1)
+    EMITPARAMS *pparams = func_002593B8(pemitter, 1);
+    if (pparams->kind == ript || pparams->kind != -1)
         return;
-    pript->kind = ript;
+    pparams->kind = ript;
     switch (ript) {
     case 2:
-        *(BYTES8 *)&pript->payload = D_002BDE50;
+        *(BYTES8 *)&pparams->payload = D_002BDE50;
         break;
     case 3:
-        pript->payload = g_2bde58;
+        pparams->payload = g_2bde58;
         break;
     case 8:
-        *(BYTES12 *)&pript->payload = D_002BDE60;
+        *(BYTES12 *)&pparams->payload = D_002BDE60;
         break;
     }
 }

@@ -5,14 +5,13 @@
 #include "lo.h"
 #include "clock.h"
 #include "classinfo.h"
-#include "m2c_macros.h"
 #include "types.h"
 #include "cref.h"
+#include "splicebuiltins.h"
 #include "sly2.h"
 #include "timedcall.h"
 #include "splicenodes.h"
 #include "sw.h"
-#include "lo.h"
 #ifndef __mips__
 #include "sw.h"
 extern SW B_003DD490;
@@ -32,14 +31,14 @@ void func_00132B08(void) {
 
 extern "C" CLASSINFO D_002BAAE8[];
 
-extern "C" int FIsBasicDerivedFrom(BASIC *self, int index)
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase)
 {
-    CLASSINFO *info = self->Slot6();
+    CLASSINFO *pclassinfo = pbasic->Slot6();
     int result = 0;
-    int value = info->cid;
-    if (value >= index) {
-        CLASSINFO *entry = &D_002BAAE8[index];
-        result = value < entry->unknown_0x8;
+    int cid = pclassinfo->cid;
+    if (cid >= cidBase) {
+        CLASSINFO *pclassinfoBase = &D_002BAAE8[cidBase];
+        result = cid < pclassinfoBase->unknown_0x8;
     }
     return result;
 }
@@ -51,9 +50,7 @@ extern "C" void SidebagPtr_Assign(CSidebag **, CSidebag *);
 extern "C" void func_00258178(CSidebag *);
 
 extern "C" void func_00132B78(BASIC *owner) {
-    CSidebag **sidebagSlot;
-
-    sidebagSlot = &owner->psidebag;
+    CSidebag **sidebagSlot = &owner->psidebag;
     if (owner->psidebag == 0) {
         SidebagPtr_Assign(sidebagSlot, PsidebagNew());
         func_00258178(owner->psidebag);
@@ -76,7 +73,7 @@ void EnsureOptionBool(int object, int oid, int value) {
     CREFWORDS option;
     char ref[0x10];
 
-    option.tagk = 0x17;
+    option.tagk = TAGK_Bool;
     option.n = value != 0;
     RefEnsureOption__FP5BASICiP4CRef_132BC8(ref, object, oid, &option);
     CRef_Destruct(ref);
@@ -91,7 +88,7 @@ extern "C" void EnsureOptionInt(void *object, s32 oid, s32 value) {
     CREFWORDS args;
     char ref[0x10];
 
-    args.tagk = 0x15;
+    args.tagk = TAGK_S32;
     args.n = value;
     RefEnsureOption__FP5BASICiP4CRef_132C20(ref, object, oid, &args);
     CRef_Destruct_132C20(ref);
@@ -104,7 +101,7 @@ void EnsureOptionFloat(char *object, int oid, float value) {
     CREFWORDS option;
     char ref[0x10];
 
-    option.tagk = 0x16;
+    option.tagk = TAGK_F32;
     option.g = value;
     RefEnsureOption__FP5BASICiP4CRef_132C78(ref, object, oid, &option);
     CRef_Destruct(ref);
@@ -119,11 +116,11 @@ extern "C" s8 *RefEnsureOption__FP5BASICiP4CRef_132CC8(s8 *, s32, s32, s8 *);
 
 extern "C" void EnsureOptionClq(s32 object, s32 oid, s32 value) {
     s8 option[0x10] __attribute__((aligned(16)));
-    s8 result[0x10] __attribute__((aligned(16)));
+    s8 ref[0x10] __attribute__((aligned(16)));
 
     ConstructScriptValueQuadratic(option, value);
-    RefEnsureOption__FP5BASICiP4CRef_132CC8(result, object, oid, option);
-    CRef_Destruct_132CC8(result);
+    RefEnsureOption__FP5BASICiP4CRef_132CC8(ref, object, oid, option);
+    CRef_Destruct_132CC8(ref);
     CRef_Destruct_132CC8(option);
 }
 
@@ -135,11 +132,11 @@ extern "C" s8 *RefEnsureOption__FP5BASICiP4CRef_132D28(s8 *, s32, s32, s8 *);
 
 extern "C" void EnsureOptionLm(s32 object, s32 oid, s32 value) {
     s8 option[0x10];
-    s8 result[0x10];
+    s8 ref[0x10];
 
     ConstructScriptValuePair(option, value);
-    RefEnsureOption__FP5BASICiP4CRef_132D28(result, object, oid, option);
-    CRef_Destruct_132D28(result);
+    RefEnsureOption__FP5BASICiP4CRef_132D28(ref, object, oid, option);
+    CRef_Destruct_132D28(ref);
     CRef_Destruct_132D28(option);
 }
 
@@ -147,11 +144,11 @@ extern "C" void *RefEnsureOption__FP5BASICiP4CRef_132D88(void *, void *, int, CR
 
 void EnsureOptionInt_132d88(void *object, int oid, int value) {
     CREFWORDS option;
-    CREFWORDS result;
-    option.tagk = 0x15;
+    CREFWORDS ref;
+    option.tagk = TAGK_S32;
     option.n = value;
-    RefEnsureOption__FP5BASICiP4CRef_132D88(&result, object, oid, &option);
-    CRef_Destruct(&result);
+    RefEnsureOption__FP5BASICiP4CRef_132D88(&ref, object, oid, &option);
+    CRef_Destruct(&ref);
     CRef_Destruct(&option);
 }
 
@@ -163,11 +160,11 @@ extern "C" s8 *RefEnsureOption__FP5BASICiP4CRef_132DE0(s8 *, s32, s32, s8 *);
 
 extern "C" void EnsureOptionVector(s32 object, s32 oid, s128 value) {
     s8 option[0x10] __attribute__((aligned(16)));
-    s8 result[0x10] __attribute__((aligned(16)));
+    s8 ref[0x10] __attribute__((aligned(16)));
 
     ConstructScriptValueVectorByValue(option, value);
-    RefEnsureOption__FP5BASICiP4CRef_132DE0(result, object, oid, option);
-    CRef_Destruct_132DE0(result);
+    RefEnsureOption__FP5BASICiP4CRef_132DE0(ref, object, oid, option);
+    CRef_Destruct_132DE0(ref);
     CRef_Destruct_132DE0(option);
 }
 
@@ -232,7 +229,7 @@ extern "C" CPair **BuildScriptCall(CPair **ppairOut, void *pbasic, unsigned oid,
     PairHandle_Assign(&list->next, created);
     CPair *object = list->next;
     SetScriptValueObject(&object->ref, pbasic);
-    if (prefArgs != 0 && prefArgs->m_tagk != 0)
+    if (prefArgs != 0 && prefArgs->m_tagk != SCRIPT_TAG_EMPTY_LIST)
         PairHandle_Assign(&object->next, (CPair *)prefArgs->m_tag.m_ppair);
     PairHandle_Init(ppairOut, handle);
     CPair *ppair = handle;
@@ -258,14 +255,15 @@ extern "C" void c133000__as__4CRefRC4CRef(s32, struct CRef *);
 extern "C" void CRef_Destruct_133000(struct CRef *);
 
 extern "C" void EvalScriptCall(s32 pobject, s32 ppair, s32 pframe, s32 prefResult) {
-    char result[0x10];
-    RefEval((struct CRef *)result);
+    char ref[0x10];
+    RefEval((struct CRef *)ref);
     if (prefResult != 0) {
-        c133000__as__4CRefRC4CRef(prefResult, (struct CRef *)result);
+        c133000__as__4CRefRC4CRef(prefResult, (struct CRef *)ref);
     }
-    CRef_Destruct_133000((struct CRef *)result);
+    CRef_Destruct_133000((struct CRef *)ref);
 }
 
+/* the world's list of timed calls, kept sorted by tFire */
 struct TCLIST { TIMEDCALL *phead; };
 
 #ifdef __mips__
@@ -280,10 +278,6 @@ extern "C" void *PvAllocSlotheapImpl(void *);
 
 extern "C" void InsertSlEntryAfter(TCLIST *, TIMEDCALL *, TIMEDCALL *);
 
-// Retail rotates one list walk: the first test (phead) compares against tFire still in $f20 (CSE of the store
-// just made), the loop body reloads pcall->tFire and branches back with bc1fl after a loop-aligned nop. That is
-// gcc's loop rotation of a plain `for` over the list with a break, so the source walks the list in one for loop
-// rather than testing the head separately (which duplicated the loop or lost the alignment nop).
 TIMEDCALL *AddSwTimedCall(SW *psw, void *powner, CPair *ppair, float tFire)
 {
     ppair->cref++;
@@ -447,13 +441,10 @@ extern "C" void FreeSlotheapPv_1334A8(void *, void *);
 
 extern "C" void Basic_FreeSubscribers(BASIC *basic) {
     SUBSCRIBER *current = basic->psubFirst;
-    if (current != 0) {
-        SUBSCRIBER *freed;
-        do {
-            freed = current;
-            current = current->pnext;
-            FreeSlotheapPv_1334A8(B_003E1144_1334A8, freed);
-        } while (current != 0);
+    while (current != 0) {
+        SUBSCRIBER *freed = current;
+        current = current->pnext;
+        FreeSlotheapPv_1334A8(B_003E1144_1334A8, freed);
     }
     basic->psubFirst = 0;
 }
@@ -480,6 +471,7 @@ struct SLOTHEAP_133598;
 
 struct SLOTHEAP_133598 *CreateSlotheapSwAlign(struct SLOTHEAP_133598 *, s32, s32, s32);
 
+/* the reference counts of the slot heaps: the first user of each creates it */
 extern s32 B_002DD2E0;
 
 extern s32 B_002DD2E4;

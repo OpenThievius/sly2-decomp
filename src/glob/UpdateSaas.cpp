@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "dl.h"
 #include "sw.h"
 #include "sly2.h"
@@ -8,10 +9,9 @@ int FUpdatableSaa__FP3SAA(SAA *);
 void UpdateSaas(void)
 {
     CListWalk walk(&B_003DD490.slSaa);
-    SAA *saa = ((SAA *)B_003DD490.slSaa.pvFirst);
-    while (saa && saa->owner == 0) {
-        if (FUpdatableSaa__FP3SAA(saa) != 0) saa->Update();
-        saa = saa->next;
+    for (SAA *saa = (SAA *)B_003DD490.slSaa.pvFirst; saa && saa->owner == 0; saa = saa->next) {
+        if (FUpdatableSaa__FP3SAA(saa) != 0)
+            saa->Update();
     }
 }
 }

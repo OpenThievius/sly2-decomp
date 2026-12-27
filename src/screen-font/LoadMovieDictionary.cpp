@@ -2,9 +2,9 @@
 #include "sly2.h"
 #include "bislayout.h"
 #include "blot.h"
+#include "fbsprite.h"
 struct SLOTHEAP;
 
-#define MOVIE_CHARACTER_BYTES 0x40
 #define SLOTHEAP_TAG_MOVIE 0x11
 #define SLOTHEAP_TAG_FONT 0x13
 

@@ -8,12 +8,12 @@
 
 struct JT;
 struct PIPE;
-/* The jump target when it derives from class 0x13: GoalJump_Activate reads its word 0x124 (3 selects the surface goal). One reader on a guessed class: a local view. */
+/* a jump target of class 0x13, only as far as its word at 0x124 (3 selects the surface goal) */
 struct LOCLASS13VIEW {
     u8 unknown_0x0[0x124];
     /* 0x124 */ s32 state;
 };
-/* the difference of a vector read through a reference (retail keeps the minuend in memory) */
+/* VectorSub with its first operand taken by reference */
 static inline QW VectorSubFrom(const QW &first, QW second)
 {
     return VectorSub(first, second);

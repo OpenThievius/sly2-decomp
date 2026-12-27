@@ -1,18 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 extern "C" {
-void func_001A2C48(void *, int **);
+void func_001A2C48(int *, int **);
 extern int B_002E1E54;
 }
 
-struct Stack_1A2BD0 { char abOut[4]; int *pValue; char abPad[8]; };
-
-extern "C" void func_001A2BD0(int iArg)
+extern "C" void func_001A2BD0(int ilanguage)
 {
-    if (iArg == -1) {
-        Stack_1A2BD0 stack;
-        func_001A2C48(&stack, &stack.pValue);
-        B_002E1E54 = *stack.pValue;
+    if (ilanguage == -1) {
+        int clanguage;
+        int *ailanguage;
+        func_001A2C48(&clanguage, &ailanguage);
+        B_002E1E54 = *ailanguage;
     } else {
-        B_002E1E54 = iArg;
+        B_002E1E54 = ilanguage;
     }
 }

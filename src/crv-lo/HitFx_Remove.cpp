@@ -4,11 +4,7 @@
 #include "sw.h"
 extern SW B_003DD490;
 #endif
-struct REFH {
-    HITFX *p;
-    REFH(HITFX *target) { p = target; }
-    ~REFH() { p->Slot2(); }
-};
+#include "basichold.h"
 extern "C" int FHitFxGone(HITFX *);
 extern "C" void RemoveDlEntry(void *, HITFX *);
 #ifdef __mips__
@@ -16,19 +12,16 @@ extern char B_003E148C;
 #else
 #define B_003E148C (*(char *)&B_003DD490.dlHitfx)
 #endif
-extern "C" void HitFx_Remove(HITFX *pfx)
+extern "C" void HitFx_Remove(HITFX *phitfx)
 {
-    if (FHitFxGone(pfx) == 0) {
-        REFH ref(pfx);
-        pfx->OnAdd();
-        pfx->PostMessage(0xF, pfx);
-        if (FHitFxGone(pfx) != 0) {
+    if (FHitFxGone(phitfx) == 0) {
+        BASICHOLD hold(phitfx);
+        phitfx->PostMessage(0xF, phitfx);
+        if (FHitFxGone(phitfx) != 0) {
             return;
         }
-        {
-            RemoveDlEntry(&B_003E148C, pfx);
-            pfx->HandleSpliceEvent(3, 0, 0, 0, 0);
-            pfx->Slot2();
-        }
+        RemoveDlEntry(&B_003E148C, phitfx);
+        phitfx->HandleSpliceEvent(3, 0, 0, 0, 0);
+        phitfx->Slot2();
     }
 }

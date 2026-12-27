@@ -5,15 +5,15 @@
 
 extern "C" {
 void PostLoLoad();
-void QueueSwCallback(SW *, ASEG *, PMFARG, int);
+void QueueSwCallback(SW *, ASEG *, PMFARG, void *);
 extern SW B_003DD490;
 extern const PMFCONSTANT D_002A46C8;
 void PostAsegLoad(ASEG *paseg)
 {
     PostLoLoad();
-    int count = paseg->field_0xB0;
-    if (count != 0) {
-        QueueSwCallback(&B_003DD490, paseg, PMF_ARG(D_002A46C8, D_002A46C8.value), count);
+    ASEGDEFAULT *pdefault = paseg->pdefault;
+    if (pdefault != 0) {
+        QueueSwCallback(&B_003DD490, paseg, PMF_ARG(D_002A46C8, D_002A46C8.value), pdefault);
     }
 }
 }

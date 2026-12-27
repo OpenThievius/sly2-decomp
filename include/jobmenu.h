@@ -16,6 +16,9 @@ struct JOBROW {
     /* 0x8 */ s32 labelDone;  /* the completion mark's slot */
 };
 
+/* JOBMENU::page */
+enum JOBPAGE { JOBPAGE_None = -1, JOBPAGE_Jobs = 0, JOBPAGE_Tasks = 1 };
+
 struct JOBMENU : MENU {
     /* 0x40 */ s32 page;      /* -1 closed, 0 jobs, 1 tasks: JobMenu_SetPage, JobMenu_Update, JobMenu_UpdateBlot */
     /* 0x44 */ f32 tPage;     /* the real time the page changed: JobMenu_SetPage */
@@ -34,4 +37,12 @@ SLY2_SIZE_CHECK(JOBMENU, 0x128);
 SLY2_OFFSET_CHECK(JOBMENU, isel, 0x118);
 SLY2_OFFSET_CHECK(JOBMENU, crowMax, 0x10C);
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void JobMenu_Select(JOBMENU *menu, int index);
+}
+#endif
+
 #endif

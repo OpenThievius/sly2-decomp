@@ -10,7 +10,6 @@
 extern "C" {
 QW PosLoWorld(void *);
 void Goal_FillVjoy(GOAL *, JOY *);
-void UpdateVjoyPressTimes(JOY *);
 float atan2f(float, float);
 extern const LM g_2a4e58;
 }
@@ -42,25 +41,25 @@ extern "C" void func_00146B18(GOALPARTNERATTACK *pgoal, JOY *pjoy)
 {
     Goal_FillVjoy(pgoal, pjoy);
     switch (pgoal->state) {
-    case 1: {
+    case GOALPARTNERATTACKSTATE_Approach: {
         QW posTarget = PosLoWorld(pgoal->ploTarget);
         QW delta = VectorSub(posTarget, PosLoWorld(pgoal->pstep));
         pjoy->uStick = 1.0f;
         pjoy->radStick = atan2f(LaneYInGeneralRegister(delta), LaneX(delta));
         break;
     }
-    case 2: {
+    case GOALPARTNERATTACKSTATE_Attack: {
         QW posTarget = PosLoWorld(pgoal->ploTarget);
         QW delta = VectorSub(posTarget, PosLoWorld(pgoal->pstep));
         pjoy->uStick = 1.0f;
         pjoy->radStick = atan2f(LaneYInGeneralRegister(delta), LaneX(delta));
         if (g_2dded0.t - pgoal->tState < 0.1f) {
-            pjoy->grfbtn |= 0x80;
+            pjoy->grfbtn |= JOYBTN_Square;
             UpdateVjoyPressTimes(pjoy);
         }
         break;
     }
-    case 3: {
+    case GOALPARTNERATTACKSTATE_Jump: {
         QW posTarget = PosLoWorld(pgoal->ploTarget);
         VectorHolder delta;
         delta.m_q = VectorSub(posTarget, PosLoWorld(pgoal->pstep));
@@ -69,18 +68,18 @@ extern "C" void func_00146B18(GOALPARTNERATTACK *pgoal, JOY *pjoy)
         pjoy->uStick = GLimitLm(&lm, GEvaluateClq(&clq.v, LaneX(SqrtX(SquaredLengthXy(delta.m_q)))));
         pjoy->radStick = atan2f(LaneYInGeneralRegister(delta.m_q), LaneX(delta.m_q));
         if (g_2dded0.t - pgoal->tState < 0.1f && ((JT *)pgoal->pstep)->jmpState == -1) {
-            pjoy->grfbtn |= 0x40;
+            pjoy->grfbtn |= JOYBTN_Cross;
             UpdateVjoyPressTimes(pjoy);
         }
         break;
     }
-    case 4: {
+    case GOALPARTNERATTACKSTATE_JumpAttack: {
         QW posTarget = PosLoWorld(pgoal->ploTarget);
         QW delta = VectorSub(posTarget, PosLoWorld(pgoal->pstep));
         pjoy->uStick = 1.0f;
         pjoy->radStick = atan2f(LaneYInGeneralRegister(delta), LaneX(delta));
         if (g_2dded0.t - pgoal->tState < 0.1f) {
-            pjoy->grfbtn |= 0x80;
+            pjoy->grfbtn |= JOYBTN_Square;
             UpdateVjoyPressTimes(pjoy);
         }
         break;

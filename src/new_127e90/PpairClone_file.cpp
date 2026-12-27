@@ -13,6 +13,7 @@ extern "C" void CRef_RefClone(void *out, void *src, CFrame *frame, u64 arg);
 
 extern "C" PairHandle *PpairClone(PairHandle *result, CPair *src, CFrame *frame, u64 arg);
 
+/* a deep copy of a list of pairs: each value is cloned, then the rest of the list */
 extern "C" PairHandle *PpairClone(PairHandle *result, CPair *src, CFrame *frame, u64 arg)
 {
     PairHandle pairClone(PpairNew());
@@ -33,7 +34,7 @@ extern "C" PairHandle *PpairClone(PairHandle *result, CPair *src, CFrame *frame,
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 
@@ -84,7 +85,7 @@ void pair__static_initialization_and_destruction_0(s32 initialize, s32 priority)
 }
 
 extern "C" {
-s32 pair__static_initialization_and_destruction_0_128F50(s32, s32); /* extern */
+s32 pair__static_initialization_and_destruction_0_128F50(s32, s32);
 
 void pair__static_initialization_and_destruction_0_thunk(void) {
     pair__static_initialization_and_destruction_0_128F50(1, 0xFFFF);

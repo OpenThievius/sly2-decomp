@@ -11,7 +11,7 @@ extern "C" CRef *SetScriptValueQuadratic(CRef *self, CLQ *quadratic)
     CLQBOX *box = (CLQBOX *)PvAllocSlotheapImpl(&B_004521B8);
     box->cref = 0;
     self->m_tag.m_pclq = &box->clq;
-    box->cref += 1;
+    box->cref++;
     *self->m_tag.m_pclq = *quadratic;
     return self;
 }

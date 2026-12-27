@@ -11,6 +11,7 @@
 #include "vectorquad.h"
 #include "cstackframe.h"
 #include "vec.h"
+#include "beacon.h"
 
 #define FACE_FLAG_MARKED 0x4000 // the BSP walk sets it on each face it lists
 #define MAX_FACES 0x4000
@@ -26,15 +27,6 @@ union PLANE { QW plane; struct { float x, y, z, w; } parts; };
 struct PLN { QW plane; GEOMEDGE *pedge; s32 reserved; s32 grf; s32 pad; };
 struct BSP { BSP *pbspNeg; BSP *pbspPos; PLN *ppln; };
 
-/* the beacon over an object of the level (so_wr_22a908.cpp draws it), as this function sees it */
-struct BEACON {
-    u8 unknown_0x0[0x168];
-    /* 0x168 */ void *target;        /* the object it is over */
-    u8 unknown_0x16C[0xC];
-    /* 0x178 */ s32 heightCameraSerial; /* the camera activation the height was computed for */
-    /* 0x17C */ s32 heightValid;
-    /* 0x180 */ float height;        /* how far its head is raised so that the camera sees it over what is between them */
-};
 extern "C" {
 QW PosLoWorld(void *);
 void *AllocateBackMemory(ALLOCREQ *);
@@ -110,7 +102,7 @@ extern "C" void UpdateBeaconHeight(BEACON *beacon)
         planeCopy.m_q = plane;
         QW normal = CrossProduct(edge, planeCopy.m_q);
         normal = ScaleByReciprocalX(normal, SqrtX(SquaredLength(normal)));
-        InitPlaneFromNormalPos(&edgePlanes[corner], normal, *(corners + corner));
+        InitPlaneFromNormalPos(&edgePlanes[corner], normal, corners[corner]);
     }
     CStackFrame frame;
     PLN **faces;
@@ -122,11 +114,9 @@ extern "C" void UpdateBeaconHeight(BEACON *beacon)
     }
     int shapeCount;
     GEOM **shapes;
-    {
-        bevy_camera_follow_push_out(&B_003DD490, VectorMiniXyz(cameraPosition.m_q, position.m_q),
-                                    ScaleAddX(VectorMaxXyz(cameraPosition.m_q, position.m_q), g_2a2dc0, VectorHolderFromMemory(D_002C4490).m_q),
-                                    (void *)func_0014F030, 0, &shapeCount, &shapes);
-    }
+    bevy_camera_follow_push_out(&B_003DD490, VectorMiniXyz(cameraPosition.m_q, position.m_q),
+                                ScaleAddX(VectorMaxXyz(cameraPosition.m_q, position.m_q), g_2a2dc0, VectorHolderFromMemory(D_002C4490).m_q),
+                                (void *)func_0014F030, 0, &shapeCount, &shapes);
     QW delta = VectorSub(position.m_q, cameraPosition.m_q);
     float length = LaneXMoved(SqrtX(SquaredLengthXy(delta)));
     float steepestSlope = LaneZInGeneralRegister(delta) / length;
@@ -155,7 +145,7 @@ extern "C" void UpdateBeaconHeight(BEACON *beacon)
                 VectorHolder posEnd = HolderOf(shape->shapeWorld.apos[edge->aipos[1]]);
                 float startDistance = LaneXMoved(PlaneDistance(plane, posStart.m_q));
                 float endDistance = LaneXMoved(PlaneDistance(plane, posEnd.m_q));
-                if (0.0f < startDistance && 0.0f < endDistance)
+                if (startDistance > 0.0f && endDistance > 0.0f)
                     continue;
                 if (startDistance < 0.0f && endDistance < 0.0f)
                     continue;

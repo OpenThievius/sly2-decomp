@@ -16,19 +16,9 @@
 #include "vu0inline.h"
 #include "beacon.h"
 
-#define STATIC_INIT_PRIORITY 0xFFFF // the priority g++ gives static constructors without one
+#define STATIC_INIT_PRIORITY 0xFFFF // the priority of a static constructor that names none
 #define TEXT_BACK_COLOR 0x80603030 // RGBA words, alpha in the top byte
 #define TEXT_COLOR 0xFFC0C0C0
-
-struct JOB;
-
-/* what a beacon points at: the string id sits two links away */
-
-enum BeaconKind {
-    BEACON_KIND_NO_JOB = 0,   // shown while no job runs
-    BEACON_KIND_JOB = 1,      // shown while one does
-    BEACON_KIND_ALL_CLUES = 2 // shown while no job runs, every clue is found, the gadget is not acquired and the job's end task is done
-};
 
 extern "C" void func_001F3C70(SO *);
 
@@ -146,7 +136,7 @@ extern "C" void DrawBeacon(BEACON *beacon)
         if (beacon->head) {
             MATRIX3Q scaledRotation;
             ScaleMatrix3(&scaledRotation, PmatLoWorld(beacon->head), VectorHolderFromFloat(scale).m_q);
-            MATRIX4 *pmat = &mat; // retail: mat's address in a register for the rows and mat[3][3], sp-relative stores for the three w lanes
+            MATRIX4 *pmat = &mat; // pmat and mat are the same matrix
             __as__6VECTORG9VU_VECTOR((VECTOR *)&pmat->row[3], headPosition);
             pmat->row[0] = scaledRotation.row[0];
             pmat->row[1] = scaledRotation.row[1];
@@ -162,7 +152,7 @@ extern "C" void DrawBeacon(BEACON *beacon)
         if (beacon->base) {
             MATRIX3Q scaledRotation;
             ScaleMatrix3(&scaledRotation, PmatLoWorld(beacon->base), VectorHolderFromFloat(scale).m_q);
-            MATRIX4 *pmat = &mat; // retail: mat's address in a register for the rows and mat[3][3], sp-relative stores for the three w lanes
+            MATRIX4 *pmat = &mat;
             __as__6VECTORG9VU_VECTOR((VECTOR *)&pmat->row[3], pos);
             pmat->row[0] = scaledRotation.row[0];
             pmat->row[1] = scaledRotation.row[1];
@@ -173,7 +163,7 @@ extern "C" void DrawBeacon(BEACON *beacon)
             pmat->mat[3][3] = 1.0f;
             func_001A5EE8(beacon->base, &mat, glow, glow);
         }
-        if (0.0f < textAlpha && beacon->source && beacon->source->text && beacon->source->text->stringId != -1) {
+        if (textAlpha > 0.0f && beacon->source && beacon->source->text && beacon->source->text->stringId != -1) {
             float textHeight = beacon->head ? scale * beacon->head->globset.radius : 0.0f;
             QW textPosition = ScaleAddXScaleFirst(headPosition, g_2a2dc0, VectorHolderFromFloat(textHeight).m_q);
             RGBA backColor;

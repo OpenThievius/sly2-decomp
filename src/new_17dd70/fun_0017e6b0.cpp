@@ -29,14 +29,14 @@ extern "C" void func_0017E6B0(GOALFOLLOWROUTE *pgoal, int newState)
     case 0:
         switch (pgoal->proute->kind) {
         case 0: {
-            GOALFOLLOWCRVANIM *pfollow = (GOALFOLLOWCRVANIM *)func_00205438(pgoal->pstep, 0xA7);
+            GOALFOLLOWCRVANIM *pfollow = (GOALFOLLOWCRVANIM *)func_00205438(pgoal->pstep, GOALCID_FollowCrvAnim);
             CRV *pcrv = (CRV *)pgoal->pstep->pcrv;
             QW pos = PosLoWorld(pgoal->pstep);
             QW goal = func_001C1EC0(&pgoal->proute->awaypoint[pgoal->index], pos);
             float distance = LaneX(SqrtX(SquaredLengthXy(VectorSub(pos, goal))));
-            float scaled = distance / g_2be7b0;
-            float clamped = scaled < g_2be7b4 ? g_2be7b4 : scaled;
-            pgoal->tEnd = g_2dded0.t + clamped;
+            float dtWalk = distance / g_2be7b0;
+            float dtClamped = dtWalk < g_2be7b4 ? g_2be7b4 : dtWalk;
+            pgoal->tEnd = g_2dded0.t + dtClamped;
             pcrv->ccv = 2;
             pcrv->apos[0] = pos;
             pcrv->apos[1] = goal;
@@ -53,10 +53,9 @@ extern "C" void func_0017E6B0(GOALFOLLOWROUTE *pgoal, int newState)
         }
         break;
     case 1: {
-        GOALSNAPTOPOINT *pgoto = (GOALSNAPTOPOINT *)func_00205438(pgoal->pstep, 0xBF);
-        ROUTE *pslot = (ROUTE *)(pgoal->index * sizeof(GOALTARGET) + (sptr)pgoal->proute); /* the index first: retail adds the scaled index to the route, then loads at +0x60 */
-        pgoto->target = pslot->awaypoint[0];
-        pgoto->Activate();
+        GOALSNAPTOPOINT *psnap = (GOALSNAPTOPOINT *)func_00205438(pgoal->pstep, GOALCID_SnapToPoint);
+        psnap->target = pgoal->proute->awaypoint[pgoal->index];
+        psnap->Activate();
         break;
     }
     }

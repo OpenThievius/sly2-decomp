@@ -8,10 +8,10 @@ extern const ARGTYPES<3> RO_002A3F08;
 CRef func_0010B618(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<3> aotyp = RO_002A3F08;
-    VECTOR q, r, s;
-    RefSetArgsFromSplice(3, args, &aotyp, &q, &r, &s);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
-    func_00185E30(object, *(QW *)&q, *(QW *)&r, *(QW *)&s);
-    return refResult;
+    VECTOR firstVector, secondVector, thirdVector;
+    RefSetArgsFromSplice(3, args, &aotyp, &firstVector, &secondVector, &thirdVector);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    func_00185E30(object, *(QW *)&firstVector, *(QW *)&secondVector, *(QW *)&thirdVector);
+    return ref;
 }

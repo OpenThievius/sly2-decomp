@@ -30,7 +30,7 @@ void Menu52D_SetDirection(MENU *, int);
 void Menu_ResetState(MENU *);
 }
 
-/* A host's Menu52D: a real class, its vtable emitted by the compiler (src/data holds retail's, D_002D83E8). */
+/* A host's Menu52D: a real class, its vtable emitted by the compiler (src/data holds retail's). */
 struct Menu52DHOST : MENU {
     HOST_MENU_SHARED_SLOTS
     virtual void Slot7() { Menu_Update(this); }

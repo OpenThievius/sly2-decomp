@@ -19,8 +19,26 @@ struct CBSP {
     /* 0x8 */ QW *ppln;             /* the plane: PcgtPointInCbspQuick, PcgtPointInCbsp */
 };
 
+/* how near a plane a point may be and count as on it */
+#define BSP_PLANE_EPSILON 0.0001f
+
+/* where a set of points or a sphere lies against a tree: PruneBsp, bevy_physics_point_118d08 */
+enum BSPSIDE {
+    BSPSIDE_Back = 0,
+    BSPSIDE_Front = 1,
+    BSPSIDE_Split = 2
+};
+
 #if defined(__mips__)
 typedef char check_BSP_size[(sizeof(struct BSP) == 0xC) ? 1 : -1];
 typedef char check_CBSP_size[(sizeof(struct CBSP) == 0xC) ? 1 : -1];
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+struct CGV;
+
+void SimplifyApcgvNeighbor(CBSP *pbsp, int *pcpcgv, CGV **apcgv);
+#endif
+
 #endif

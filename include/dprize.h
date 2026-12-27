@@ -39,9 +39,32 @@ struct SINKMSG {
     u8 unknown_0x8[0x38];
 };
 
+/* sends {1, prize} to a prize's collect or expire hook, when it has one */
+static inline void NotifyDprizeSink(LO *plo, const void *pdprize)
+{
+    MSGSINK *psink = (MSGSINK *)plo;
+    if (psink) {
+        SINKMSG msg;
+        msg.aw[0] = 1;
+        msg.aw[1] = (sptr)pdprize;
+        psink->Notify(msg.aw);
+    }
+}
+
 struct OIDPLO {
     /* 0x0 */ s32 oid;
     /* 0x4 */ struct LO *plo;
+};
+
+/* the states of a dropped prize (DPRIZE::dprizes); there is also a state 6, whose meaning is unknown */
+enum DPRIZES {
+    DPRIZES_NONE = -1,     /* as InitDprize leaves it, before the first SetDprizes */
+    DPRIZES_IDLE = 0,
+    DPRIZES_COLLECTED = 1,
+    DPRIZES_HIDDEN = 2,    /* removed from the world and not drawn */
+    DPRIZES_LAUNCHED = 3,  /* thrown and still rising */
+    DPRIZES_FALLING = 4,
+    DPRIZES_EXPIRING = 5   /* playing its last animation, after which it is hidden */
 };
 
 /* ROWS3: rows3.h */
@@ -99,7 +122,9 @@ struct DPRIZE : SO {
     /* 0x190 */ QW field_0x190;         /* SetDprizeDprizes stores a constant per state (g_2a2dd0, D_002C0D60) */
     /* 0x1A0 */ f32 field_0x1A0;         /* InitDprizeCoin 0.25, InitDprizeKey 0.75 */
     /* 0x1A4 */ struct OIDPLO aoidploGlint[3]; /* SetDprizeGlintOids stores the oids, PostDprizeLoad resolves each into plo */
-    u8 unknown_0x1BC[0x8];
+    /* 0x1BC */ s32 fGlintSide;          /* func_001C6308: which side of the camera the prize's reference direction pointed to at the last update;
+                                            a change may make it glint */
+    /* 0x1C0 */ f32 tGlint;              /* func_001C6308: the clock at the last glint */
     /* 0x1C4 */ s32 landing;             /* UpdateDprize: state 4 clears it when the fall slows */
     /* 0x1C8 */ s32 collectable;         /* CheckDprizeCollect, FAbsorbDprizeWkr: 0 means it cannot be picked up (InitDprize sets 1) */
     /* 0x1CC */ f32 tExpire;             /* CheckDprizeCollect: the clock past which it is collected by itself */

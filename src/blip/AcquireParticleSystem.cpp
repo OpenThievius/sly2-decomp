@@ -20,13 +20,12 @@ BLIPG *AcquireParticleSystem(SW *world)
     }
     BLIPG *blipg = (BLIPG *)PvAllocSlotheapImpl(&world->slotheapBlipg);
     memset(blipg, 0, sizeof(BLIPG));
-    NEWBASIC *head = (NEWBASIC *)blipg;
-    head->field_0x0 = 0;
-    head->psidebag = 0;
-    head->pvtbl = &D_002CB5D8;
-    int remaining = 31;
-    do {
-    } while (--remaining != -1);
+    NEWBASIC *basic = (NEWBASIC *)blipg;
+    basic->field_0x0 = 0;
+    basic->psidebag = 0;
+    basic->pvtbl = &D_002CB5D8;
+    for (int remaining = 31; remaining != -1; remaining--) {
+    }
     AppendSlEntry(PdlFromSwCid(world, CLASS_ID_BLIPG), blipg);
     blipg->Init();
     blipg->AddHierarchy();

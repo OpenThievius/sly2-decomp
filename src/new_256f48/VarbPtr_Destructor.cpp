@@ -9,9 +9,9 @@ void FreeSlotheapPv(void *, void *);
 void __builtin_delete(void *);
 extern char B_004520D0[];
 }
-void VarbPtr_Destructor(VARB **self, int flags)
+void VarbPtr_Destructor(VARB **ppvarb, int grf)
 {
-    VARB *varb = *self;
+    VARB *varb = *ppvarb;
     if (varb != 0) {
         if (--varb->node.cref == 0) {
             VarbPtr_Destructor(&varb->pvarbNext, 2);
@@ -20,6 +20,6 @@ void VarbPtr_Destructor(VARB **self, int flags)
             FreeSlotheapPv(B_004520D0, varb);
         }
     }
-    if (flags & 1)
-        __builtin_delete(self);
+    if (grf & 1)
+        __builtin_delete(ppvarb);
 }

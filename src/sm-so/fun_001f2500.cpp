@@ -5,41 +5,9 @@ extern SW B_003DD490;
 #endif
 #include "ps2inline.h"
 #include "vu0inline.h"
-
-struct Node1F2500;
-struct Slot1F2500 {
-    Node1F2500 *owner;
-    char *position;
-    int refs;
-    char pad0[0x10 - 0xC];
-    float maxA;
-    char pad1[0x1C - 0x14];
-    float maxB;
-    float radius;
-};
-union PACKED1F2500 {
-    s64 whole;
-    struct {
-        int word0;
-        int word1;
-    } bits;
-};
-struct Node1F2500 {
-    char pad0[0x10];
-    Node1F2500 *parent;
-    char pad1[0x60 - 0x14];
-    int anchor;
-    char pad2[0xA0 - 0x64];
-    float radiusBase;
-    char pad3[0xD0 - 0xA4];
-    s64 flags;
-    char pad4[0x134 - 0xD8];
-    Slot1F2500 *slot;
-    char pad5[0x13C - 0x138];
-    float radiusValue;
-    char pad6[0x148 - 0x140];
-    PACKED1F2500 packed;
-};
+#include "so.h"
+#include "ro.h"
+#include "xf.h"
 
 #ifdef __mips__
 extern char B_003E12D4;
@@ -51,55 +19,56 @@ QW PosLoWorld(void *);
 void *PvAllocSlotheapImpl(void *);
 }
 
-extern "C" void func_001F2500(Node1F2500 *self)
+/* Gives an object with the flag bits 32 or 33 shared render options: those an ancestor already has, or new ones made at the first
+   object up the chain, itself included, that has no parent or has 1 in bits 20 to 23 of grfso. Then grows the light radius (bit 32) and
+   the shadow radius (bit 33) to reach this object. */
+extern "C" void func_001F2500(SO *pso)
 {
-    if (self->flags & (0xC000L << 18)) {
-        Node1F2500 *walker = self;
-        Slot1F2500 *slot = self->slot;
-        while (slot == 0) {
-                Node1F2500 *parent = walker->parent;
-                PACKED1F2500 word;
-                word.whole = 0;
-                if (parent != 0) {
-                    word.whole = walker->packed.whole;
+    if (pso->field_0xD0 & (0x3UL << 32)) {
+        SO *psoWalk = pso;
+        RO *pro = pso->field_0x134;
+        while (pro == 0) {
+            SO *psoParent = psoWalk->psoParent;
+            u64 grfso = 0;
+            if (psoParent != 0) {
+                grfso = psoWalk->grfso;
+            }
+            if (psoParent == 0 || (((s32)grfso << 8) >> 28) == 1) {
+                RO *proNew = (RO *)PvAllocSlotheapImpl(&B_003E12D4);
+                psoWalk->field_0x134 = proNew;
+                pso->field_0x134 = proNew;
+                proNew->ppos = &psoWalk->pxfRoot->matWorld.row[3];
+                pso->field_0x134->count += 1;
+                pso->field_0x134->sShadow = pso->field_0x13C;
+                pso->field_0x134->psoOwner = pso;
+                if (psoWalk == pso) {
+                    goto done;
                 }
-                if (parent == 0 || ((word.bits.word0 << 8) >> 28) == 1) {
-                    Slot1F2500 *fresh = (Slot1F2500 *)PvAllocSlotheapImpl(&B_003E12D4);
-                    walker->slot = fresh;
-                    self->slot = fresh;
-                    fresh->position = (char *)(walker->anchor + 0x70);
-                    self->slot->refs += 1;
-                    self->slot->radius = self->radiusValue;
-                    self->slot->owner = self;
-                    if (walker == self) {
-                        goto done;
-                    }
-                    slot = self->slot;
-                    break;
-                }
-                walker = parent;
-                slot = walker->slot;
-                if (slot != 0) {
-                    self->slot = slot;
-                }
-        }
-        slot->refs += 1;
-done:
-        QW world = PosLoWorld(self);
-        Slot1F2500 *held = self->slot;
-        QW offset = VectorSub(world, *(QW *)held->position);
-        QW squared = SquaredLength(offset);
-        QW root = SqrtX(squared);
-        float reach = self->radiusBase + LaneX(root);
-        if (self->flags & (0x8000L << 17)) {
-            if (held->maxA < reach) {
-                held->maxA = reach;
+                pro = pso->field_0x134;
+                break;
+            }
+            psoWalk = psoParent;
+            pro = psoWalk->field_0x134;
+            if (pro != 0) {
+                pso->field_0x134 = pro;
             }
         }
-        if (self->flags & (0x8000L << 18)) {
-            Slot1F2500 *again = self->slot;
-            if (again->maxB < reach) {
-                again->maxB = reach;
+        pro->count += 1;
+done:
+        QW world = PosLoWorld(pso);
+        RO *proShared = pso->field_0x134;
+        QW offset = VectorSub(world, *proShared->ppos);
+        QW squared = SquaredLength(offset);
+        QW root = SqrtX(squared);
+        float reach = pso->globset.radius + LaneX(root);
+        if (pso->field_0xD0 & (1UL << 32)) {
+            if (proShared->uLight < reach) {
+                proShared->uLight = reach;
+            }
+        }
+        if (pso->field_0xD0 & (1UL << 33)) {
+            if (pso->field_0x134->radiusShadow < reach) {
+                pso->field_0x134->radiusShadow = reach;
             }
         }
     }

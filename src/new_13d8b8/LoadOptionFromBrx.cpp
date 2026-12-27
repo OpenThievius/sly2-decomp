@@ -9,9 +9,10 @@
 #include "matrix3q.h"
 #include "rgba.h"
 #include "cstackframe.h"
+#include "clq.h"
 
 struct SW;
-/* CRef as in include/cref.h, but its default constructor sets the tag to TAGK_Nil: retail's array loops store -1 */
+/* CRef as in include/cref.h, but its default constructor sets the tag to TAGK_Nil */
 union TAG { int m_n; float m_g; void *m_pv; };
 struct CRef {
     int m_tagk;
@@ -22,8 +23,6 @@ struct CRef {
     CRef &operator=(const CRef &ref);
     void Decref();
 };
-struct CLQ3 { float g0, g1, g2; };
-struct LM2 { float gMin, gMax; };
 struct ARYS16 { int c; void *pv; };
 
 typedef BASIC *(BASIC::*PMFGET)(int fCreate);
@@ -33,7 +32,9 @@ typedef void (BASIC::*PMFVECTOR)(QW vec);
 typedef void (BASIC::*PMFPV)(void *pv);
 typedef CRef (*PFNARGS)(BASIC *pbasic, int cref, CRef *aref);
 
-/* an option record, 0x28 bytes (LoadOptionsFromBrx indexes them from 0x2AC880) */
+/* an option record, this file's view of EOPID (include/eopid.h). grfeopid: 0x401 calls a function with the loaded arguments (the one at
+   0x8 with 0x400), 0x90 stores at an offset in the object, else the setter at 0x10 (0x18 with 0x100) is called; 0x2000 works on the
+   object pmfGet returns */
 struct EOPID {
     /* 0x00 */ u32 otyp;
     /* 0x04 */ u32 grfeopid;
@@ -84,14 +85,14 @@ void LoadOptionFromBrx(BASIC *const pbasic, EOPID *peopid, unsigned int grfopt, 
         for (int iref = 0; iref < cref; iref++) {
             int otyp = pbis->ReadU16();
             if (otyp & 0x8000) {
-                CRef arefList[16];
+                CRef arefArg[16];
                 int aotyp[16];
                 void *apv[16];
                 otyp &= ~0x8000;
                 int cpv = pbis->ReadU8();
                 for (int ipv = 0; ipv < cpv; ipv++) {
-                    arefList[ipv] = LoadRefFromBrx(otyp, pbis);
-                    apv[ipv] = &arefList[ipv].m_tag;
+                    arefArg[ipv] = LoadRefFromBrx(otyp, pbis);
+                    apv[ipv] = &arefArg[ipv].m_tag;
                     aotyp[ipv] = otyp;
                 }
                 aref[iref] = RefSetArgListFromPvs(cpv, aotyp, apv);
@@ -158,9 +159,9 @@ void LoadOptionFromBrx(BASIC *const pbasic, EOPID *peopid, unsigned int grfopt, 
         }
         case 22: {
             ARYS16 *pary = (ARYS16 *)pv;
-            int c = pbis->ReadU16();
-            pary->c = c;
-            pary->pv = PvAllocSwClear(c * 2);
+            int cElement = pbis->ReadU16();
+            pary->c = cElement;
+            pary->pv = PvAllocSwClear(cElement * 2);
             ReadBufferedStreamBytes(pbis, pary->c * 2, pary->pv);
             break;
         }
@@ -225,7 +226,7 @@ void LoadOptionFromBrx(BASIC *const pbasic, EOPID *peopid, unsigned int grfopt, 
             (pbasicSet->*(PMFFLOAT)pmf)(pbis->ReadFloat());
             break;
         case 10: {
-            LM2 lm;
+            LM lm;
             lm.gMin = pbis->ReadFloat();
             lm.gMax = pbis->ReadFloat();
             (pbasicSet->*(PMFPV)pmf)(&lm);
@@ -235,7 +236,7 @@ void LoadOptionFromBrx(BASIC *const pbasic, EOPID *peopid, unsigned int grfopt, 
             float g0 = pbis->ReadFloat();
             float g1 = pbis->ReadFloat();
             float g2 = pbis->ReadFloat();
-            CLQ3 clq;
+            CLQ clq;
             clq.g0 = g0;
             clq.g1 = g1;
             clq.g2 = g2;
@@ -291,8 +292,7 @@ void LoadOptionFromBrx(BASIC *const pbasic, EOPID *peopid, unsigned int grfopt, 
             RGBA rgbaRead;
             *(u32 *)&rgbaRead = pbis->ReadU32();
             FilterColorRgba8_1ed278(&rgbaRead);
-            RGBA rgba;
-            rgba = rgbaRead;
+            RGBA rgba = rgbaRead;
             (pbasicSet->*(PMFPV)pmf)(&rgba);
             break;
         }
@@ -309,9 +309,9 @@ void LoadOptionFromBrx(BASIC *const pbasic, EOPID *peopid, unsigned int grfopt, 
         case 22: {
             CStackFrame frame;
             ARYS16 ary;
-            int c = pbis->ReadU16();
-            ary.c = c;
-            ary.pv = PvAllocStackClear(c * 2);
+            int cElement = pbis->ReadU16();
+            ary.c = cElement;
+            ary.pv = PvAllocStackClear(cElement * 2);
             ReadBufferedStreamBytes(pbis, ary.c * 2, ary.pv);
             (pbasicSet->*(PMFPV)pmf)(&ary);
             break;

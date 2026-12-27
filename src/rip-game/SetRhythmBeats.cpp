@@ -28,13 +28,13 @@ extern "C" void SetRhythmBeats(RHYTHM *rhythm, int state, int count, void *sourc
         for (int index = 0; index < rhythm->cbeat; index++) {
             beats[index].pos = rhythm->posCursor;
             beats[index].hit = 0;
-            beats[index].pos.x = beats[index].pos.x + scale * (beats[index].time - first);
+            beats[index].pos.x += scale * (beats[index].time - first);
         }
         VECTOR *cursor = &rhythm->posCursor;
         cursor->x = CURSOR_LEFT;
         cursor->y = TRACK_HEIGHT_ON_SCREEN;
         cursor->z = 0.0f;
-        rhythm->cursorState = 0;
+        rhythm->cursorState = CURSOR_WAITING;
         rhythm->cursorBeat = 0;
     }
     SetRhythmState(rhythm, state);

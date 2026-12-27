@@ -9,6 +9,9 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 
+static const float PI = 3.1415927f;
+static const float DEG_PER_RAD = 57.295776f;
+
 QW PosLoWorld(LO *);
 extern "C" {
 PO *PpoSwFocus(SW *);
@@ -38,8 +41,8 @@ extern "C" void CalculateVolPan(AMB *pamb, QW pos, LM *plm, float *pvol, int *pd
             QW local = ConvertAloVec(0, (const MATRIX3Q *)&B_002DDF40.mat, delta);
             float rad = atan2f(-LaneYInGeneralRegister(local), LaneX(local));
             if (plm->gMax < plm->gMin)
-                rad += 3.1415927f;
-            *pdeg = (int)(rad * 57.295776f);
+                rad += PI;
+            *pdeg = (int)(rad * DEG_PER_RAD);
         } else {
             *pdeg = 0;
         }

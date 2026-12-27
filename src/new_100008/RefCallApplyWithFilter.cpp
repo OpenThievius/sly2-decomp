@@ -1,18 +1,17 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-struct BASIC;
-extern "C" BASIC *PsmaApplySmEx(BASIC *, int, int, int, int);
+struct SM;
+extern "C" BASIC *PsmaApplySmEx(SM *, int paloRoot, int oidInitial, int grfapl, int mask);
 extern const ARGTYPES<4> RO_002A3BD0;
-extern "C" CRef RefCallApplyWithFilter(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallApplyWithFilter(SM *psm, int count, CRef *args)
 {
-    ARGTYPES<4> aotyp;
-    int a;
-    int b;
-    int c;
-    int d;
-    aotyp = RO_002A3BD0;
-    CRef ref = RefSetArgsFromSplice(4, args, &aotyp, &a, &b, &c, &d);
-    ref.SetBasic(PsmaApplySmEx(object, a, b, c, d));
+    ARGTYPES<4> aotyp = RO_002A3BD0;
+    int paloRoot;
+    int oidInitial;
+    int grfapl;
+    int mask;
+    CRef ref = RefSetArgsFromSplice(4, args, &aotyp, &paloRoot, &oidInitial, &grfapl, &mask);
+    ref.SetBasic(PsmaApplySmEx(psm, paloRoot, oidInitial, grfapl, mask));
     return ref;
 }

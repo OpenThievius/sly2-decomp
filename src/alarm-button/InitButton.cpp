@@ -4,12 +4,13 @@
 
 extern "C" {
 void InitBtn(BTN *);
-void InitSo();
+void InitSo(SO *pso);
 
 void InitButton(BUTTON *pbutton)
 {
-    InitSo();
+    InitSo(pbutton);
     InitBtn(&pbutton->btn);
+    /* the object's flags, kept in its world table entry once it has one */
     if ((pbutton->grfSw ^ 1) & 1) {
         pbutton->pgrfentry->grf |= 2;
         return;

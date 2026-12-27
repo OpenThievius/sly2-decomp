@@ -9,6 +9,7 @@
 #include "types.h"
 #include "m2c_macros.h"
 #include "include_asm.h"
+#include "job.h"
 #ifndef __mips__
 #include "sw.h"
 extern "C" s8 B_003DD490[];
@@ -44,9 +45,7 @@ inline void PopSli(SLI *it) { g_2dd2f8 = it->psliNext; }
 
 static inline int FMatched(CODE *code) { return code->igrfMatched >= code->cgrfSequence; }
 
-// Retail stores the iterator into g_2dd2f8 before it loads list->first: the first item is read through
-// the pushed iterator (current starts at the list head, as in UpdateEffectOwner's PushDli/PvStep), so the load
-// follows the global store. A draft that read list->first directly let the scheduler hoist it (score 12).
+// The iterator is linked into g_2dd2f8 before the first code is read through it.
 extern "C" void UpdateCodes(CODELIST *list)
 {
     if (list->tJudge != 0.0f) {
@@ -83,9 +82,9 @@ extern "C" void SetSndbankMasterVolume(void *, float);
 
 extern "C" void RequestTransition(void *, void *, int, int, unsigned, int);
 
-extern "C" void func_0014C140(s32 grf) {
+extern "C" void func_0014C140(s32 grfTransition) {
     SetSndbankMasterVolume(B_003DD040, 0.0f);
-    RequestTransition(B_003DD490, 0, 0x189, -1, grf, -1);
+    RequestTransition(B_003DD490, 0, OID_SPAWN_DEFAULT, -1, grfTransition, -1);
 }
 
 extern "C" s32 PdescFromEpisode(...);
@@ -95,12 +94,11 @@ extern "C" s32 RequestTransition_14C190(s32 *, s32, s32, s32, s32, s32);
 extern "C" s32 B_003DD490_14C190;
 
 extern "C" void OnCodeWarpToEpisode(void) {
-    s32 pdesc;
-    pdesc = PdescFromEpisode();
+    s32 pdesc = PdescFromEpisode();
     if (pdesc == 0) {
         pdesc = PdescFromEpisode(0);
     }
-    RequestTransition_14C190(&B_003DD490_14C190, pdesc, 0x189, -1, 0, -1);
+    RequestTransition_14C190(&B_003DD490_14C190, pdesc, OID_SPAWN_DEFAULT, -1, 0, -1);
 }
 
 INCLUDE_ASM(0X14C1E0);
@@ -111,13 +109,13 @@ extern "C" void func_0014C1F0(int *flag)
 }
 
 extern "C" {
-s32 NPercentCompleteSaveData(s32 *, SAVEDATA *); /* extern */
+s32 NPercentCompleteSaveData(s32 *, SAVEDATA *);
 
-s32 NewEmitter_14C200(s32);                            /* extern */
+s32 NewEmitter_14C200(s32);
 
-s32 SetEmitterUnpositioned_14C200(s32, s32);       /* extern */
+s32 SetEmitterUnpositioned_14C200(s32, s32);
 
-s32 SetGadgetAcquired(s32, s32);        /* extern */
+s32 SetGadgetAcquired(s32, s32);
 
 #ifdef __mips__
 extern s32 B_003E0EA8;
@@ -126,7 +124,7 @@ extern s32 B_003E0EA8;
 #endif
 
 void OnCodeGrantGadgetIf100Percent(void) {
-    if (NPercentCompleteSaveData(&B_003E0EA8, &B_003D4A60) >= 0x64) {
+    if (NPercentCompleteSaveData(&B_003E0EA8, &B_003D4A60) >= 100) {
         SetGadgetAcquired(0x1F, 1);
         return;
     }
@@ -135,9 +133,9 @@ void OnCodeGrantGadgetIf100Percent(void) {
 }
 
 extern "C" {
-s32 EquipJtGadget(void *, s32, s32);           /* extern */
+s32 EquipJtGadget(void *, s32, s32);
 
-s32 IslotJtGadget(void *, s32);                    /* extern */
+s32 IslotJtGadget(void *, s32);
 
 extern void *g_2e1e40;
 
@@ -202,7 +200,7 @@ extern "C" void AddCode(void *, void *);
 
 void InitCodes(void *list)
 {
-    InitSl(list, 0x18);
+    InitSl(list, (sptr)&((CODE *)0)->next);
     AddCode(list, &D_002BD4E0);
     AddCode(list, &D_002BD518);
     AddCode(list, &D_002BD550);
@@ -221,7 +219,7 @@ void InitCodes(void *list)
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 
@@ -272,7 +270,7 @@ void StaticInitSlotheaps_14c3f0(s32 initialize, s32 priority) {
 }
 
 extern "C" {
-s32 StaticInitSlotheaps_14c3f0_14C528(s32, s32); /* extern */
+s32 StaticInitSlotheaps_14c3f0_14C528(s32, s32);
 
 void func_0014C528(void) {
     StaticInitSlotheaps_14c3f0_14C528(1, 0xFFFF);

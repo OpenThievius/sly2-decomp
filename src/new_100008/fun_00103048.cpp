@@ -1,20 +1,20 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
+
 struct BASIC;
 extern "C" void func_00208038(BASIC *, int, int, int);
-extern const struct B12 { int w[3]; } RO_002A3B60;
+extern const ARGTYPES<3> RO_002A3B60;
 
 CRef func_00103048(BASIC *object, int count, CRef *args)
 {
-    B12 aotyp;
-    int a;
-    int b;
-    int c;
-    aotyp = RO_002A3B60;
-    RefSetArgsFromSplice(3, args, (const int *)&aotyp, &a, &b, &c);
+    int grfAref;
+    int oid;
+    int grf;
+    ARGTYPES<3> aotyp = RO_002A3B60;
+    RefSetArgsFromSplice(3, args, &aotyp, &grfAref, &oid, &grf);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_00208038(object, a, b, c);
+    func_00208038(object, grfAref, oid, grf);
     return ref;
 }

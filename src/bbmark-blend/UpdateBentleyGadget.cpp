@@ -17,28 +17,30 @@ void UpdateBentleyGadget(BENTLEY *pbentley)
     int state;
     for (;;) {
         state = pbentley->field_0x16B0;
-        if (state == 0) {
+        switch (state) {
+        case 0:
             if (FAsegaGone(pbentley->field_0x1030))
                 SetBentleyGadgetAnim(pbentley, 1);
-        } else if (state >= 0) {
-            if (state < 3) {
-                GADGETOBJ *pgadget = (GADGETOBJ *)pbentley->ploGadget;
-                int kind = pgadget->field_0x158;
-                if (kind == 2) {
-                    StickGadgetObj(pgadget, pgadget->field_0x1A0);
-                    ReleaseBentleyGadget(pbentley);
-                    SetJmpState(pbentley->PvJmp(), 0xB, 0, 0);
-                } else if (kind == 4 || !FVjoyButtonHeld(pbentley->pjoy, GrfbtnJtGadget(pbentley, pbentley->pslotActive->gadget) | 0x10)) {
-                    pgadget->SetState(1);
-                    ReleaseBentleyGadget(pbentley);
-                    SetJmpState(pbentley->PvJmp(), 0xB, 0, 0);
-                } else {
-                    if (g_2dded0.t - pbentley->tJump > 0.1f)
-                        SetBentleyGadgetAnim(pbentley, 2);
-                    else
-                        SetBentleyGadgetAnim(pbentley, 1);
-                }
+            break;
+        case 1:
+        case 2: {
+            GADGETOBJ *pgadget = (GADGETOBJ *)pbentley->ploGadget;
+            int gadgetStatus = pgadget->field_0x158;
+            if (gadgetStatus == 2) {
+                StickGadgetObj(pgadget, pgadget->field_0x1A0);
+                ReleaseBentleyGadget(pbentley);
+                SetJmpState(pbentley->PvJmp(), 0xB, 0, 0);
+            } else if (gadgetStatus == 4 || !FVjoyButtonHeld(pbentley->pjoy, GrfbtnJtGadget(pbentley, pbentley->pslotActive->gadget) | 0x10)) {
+                pgadget->SetState(1);
+                ReleaseBentleyGadget(pbentley);
+                SetJmpState(pbentley->PvJmp(), 0xB, 0, 0);
+            } else if (g_2dded0.t - pbentley->tJump > 0.1f) {
+                SetBentleyGadgetAnim(pbentley, 2);
+            } else {
+                SetBentleyGadgetAnim(pbentley, 1);
             }
+            break;
+        }
         }
         if (pbentley->field_0x16B0 == state || pbentley->state != 6)
             break;

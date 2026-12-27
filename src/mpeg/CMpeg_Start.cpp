@@ -5,7 +5,6 @@
 extern "C" {
 extern int B_002E1E54; /* the language: its audio is the track of number B_002E1E54 + 1 */
 extern int g_2dedbc;
-int FeedMovieDecoder(CMpeg *, int);
 int sceMpegInit();
 s32 sceMpegCreate(void *, void *, int);
 void *sceMpegAddStrCallback(void *, int, int, void *, CMpeg *);

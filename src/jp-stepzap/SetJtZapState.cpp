@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "jt.h"
+#include "sly.h"
 #include "cm.h"
 #include "jtzap.h"
 #include "ps2inline.h"
@@ -10,6 +11,10 @@
 #include "vectorquad.h"
 #include "clq.h"
 
+#define SINGLE_MAX 3.4028235e38f
+#define PI 3.1415927f
+
+// the parts of Sly this reads: two objects whose transforms carry a glow color
 struct GLOWXF { char pad[0x20]; VECTOR rgba; };
 struct GLOWSO { char pad[0x60]; GLOWXF *pxf; };
 struct GLOWLO { char pad[0xA8]; GLOWSO *pso; };
@@ -65,7 +70,7 @@ extern "C" void SetJtZapState(JTZAP *pzap, int state)
 
     switch (stateOld) {
     case -1:
-        if (FIsBasicDerivedFrom(pzap->pjt, 0x35)) {
+        if (FIsBasicDerivedFrom(pzap->pjt, CID_SLY)) {
             SLYGLOW *psly = (SLYGLOW *)pzap->pjt;
             psly->aplo[0]->pso->pxf->rgba = D_002BFA00;
             psly->aplo[1]->pso->pxf->rgba = D_002BFA00;
@@ -78,11 +83,11 @@ extern "C" void SetJtZapState(JTZAP *pzap, int state)
             pvel->x = 0.0f;
         }
         pzap->pjt->magnet.field_0x0 = 0;
-        pzap->tFlash = 3.4028235e38f;
+        pzap->tFlash = SINGLE_MAX;
         break;
     case 3:
     case 10:
-        if (FIsBasicDerivedFrom(pzap->pjt, 0x35)) {
+        if (FIsBasicDerivedFrom(pzap->pjt, CID_SLY)) {
             VECTOR *prgba = &((SLYGLOW *)pzap->pjt)->aplo[0]->pso->pxf->rgba;
             prgba->z = 0.0f;
             prgba->y = 0.0f;
@@ -95,7 +100,7 @@ extern "C" void SetJtZapState(JTZAP *pzap, int state)
     grf = 1;
     switch (state) {
     case -1:
-        if (FIsBasicDerivedFrom(pzap->pjt, 0x35)) {
+        if (FIsBasicDerivedFrom(pzap->pjt, CID_SLY)) {
             SLYGLOW *psly = (SLYGLOW *)pzap->pjt;
             VECTOR *prgba = &psly->aplo[0]->pso->pxf->rgba;
             prgba->z = 0.0f;
@@ -118,7 +123,7 @@ extern "C" void SetJtZapState(JTZAP *pzap, int state)
             float speed = LaneXMoved(SqrtX(SquaredLengthXy(vel.q)));
             float clamped = GLimitLm(&g_2bbb60, Quadratic(&D_002BFA20, speed));
             SetStepRadTarget(pzap->pjt, pzap->pjt->radHeading +
-                                            RadNormalize(atan2f(vel.v.y, vel.v.x) + 3.1415927f - pzap->pjt->radHeading) * clamped);
+                                            RadNormalize(atan2f(vel.v.y, vel.v.x) + PI - pzap->pjt->radHeading) * clamped);
             FixStepAngularVelocity(pzap->pjt);
         }
     }
@@ -134,7 +139,7 @@ extern "C" void SetJtZapState(JTZAP *pzap, int state)
         }
     case 3:
         paseg = pzap->aaseg[state];
-        if (FIsBasicDerivedFrom(pzap->pjt, 0x35))
+        if (FIsBasicDerivedFrom(pzap->pjt, CID_SLY))
             ((SLYGLOW *)pzap->pjt)->aplo[0]->pso->pxf->rgba = D_002BFA10;
         break;
     case 5:

@@ -17,19 +17,16 @@ int IMax(int, int);
 
 extern BENTLEY *g_2dd5bc;
 
-/* what a carry part answers about a target: the carried object itself gets at least 3 once it is held or is the player in state 0x12 */
+/* what a carry part answers about a target: the carried object itself gets at least 3 once picked up, or while it is Bentley in jump state 0x12 */
 int func_00220498(CARRYTHROW *pcarry, JT *pjtTarget, int value) {
     int state;
 
     if (pjtTarget == pcarry->pso) {
         state = pcarry->state;
-        if (state != -1) {
-            if ((state >= 3) || ((pjtTarget == g_2dd5bc) && (pjtTarget->jmpState == 0x12))) {
+        if (state != CARRYTHROWS_Nil) {
+            if ((state >= CARRYTHROWS_PickUp) || ((pjtTarget == g_2dd5bc) && (pjtTarget->jmpState == 0x12)))
                 return IMax(value, 3);
-            }
-            return value;
         }
-        return value;
     }
     return value;
 }
@@ -37,10 +34,11 @@ int func_00220498(CARRYTHROW *pcarry, JT *pjtTarget, int value) {
 
 extern "C" QW PosLoWorld(void *);
 
+/* while aiming, moves the aim point to the object at the aim speed */
 extern "C" void func_00220508(CARRYTHROW *pcarry, void *plo)
 {
-    if (pcarry->state < 7) {
-        if (pcarry->state >= 4) {
+    if (pcarry->state < CARRYTHROWS_Throw) {
+        if (pcarry->state >= CARRYTHROWS_Aim) {
             QW pos = PosLoWorld(plo);
             QW delta = VectorSub(pcarry->cameraAnchor.q, pos);
             pcarry->posAimEnd = pos;
@@ -48,7 +46,7 @@ extern "C" void func_00220508(CARRYTHROW *pcarry, void *plo)
             float length = LaneX(SqrtX(DotProduct(delta, delta)));
             pcarry->tAimStart = g_2dded0.t;
             pcarry->fAimMoving = 1;
-            pcarry->dtAim = length / pcarry->field_0x28;
+            pcarry->dtAim = length / pcarry->svAim;
         }
     }
 }
@@ -65,28 +63,24 @@ extern "C" void func_00136530(BENTLEY *, int);
 
 extern "C" void func_001A58D0(LO *, LO *, int);
 
+/* Throws the carried object with the arc's velocity; Bentley only if he is in state 8 */
 extern "C" void CarryThrow_Launch(CARRYTHROW *pcarry)
 {
     SO *pso = pcarry->pso;
     if (pso == g_2dd5bc) {
         if (((BENTLEY *)pso)->state != 8)
-            goto tail;
+            goto done;
         func_00136530((BENTLEY *)pso, 1);
     } else {
         func_001A58D0(pso, 0, 3);
         SetSoCnstrForce(pcarry->pso, 0);
         SetSoCnstrTorque(pcarry->pso, 0);
     }
-    {
-        SO *psoThrown = pcarry->pso;
-        psoThrown->Slot35(pcarry->velocity);
-        SO *psoSpun = pcarry->pso;
-        psoSpun->Slot36(bevy_camera_follow_track_heading_weight(pcarry->pjtOwner, 0, pcarry->omega.q));
-        if (FIsBasicDerivedFrom(pcarry->pso, 0x64)) {
-            ((GADGETOBJ *)pcarry->pso)->SetState(1);
-        }
-    }
-tail:
+    pcarry->pso->Slot35(pcarry->velocity);
+    pcarry->pso->Slot36(bevy_camera_follow_track_heading_weight(pcarry->pjtOwner, 0, pcarry->omega.q));
+    if (FIsBasicDerivedFrom(pcarry->pso, 0x64))
+        ((GADGETOBJ *)pcarry->pso)->SetState(1);
+done:
     LO *ploDisplay = pcarry->ploDisplay;
     if (ploDisplay)
         ploDisplay->Remove();
@@ -148,19 +142,14 @@ static inline QW RemoveComponent(QW vector, QW normal)
     return VectorSub(vector, VectorScaleX(normal, DotProduct(vector, normal)));
 }
 
-/* CARRYTHROW with the word that follows the fields carrythrow.h declares */
-struct CARRYTHROWARC : CARRYTHROW {
-    /* 0x130 */ f32 tArc; /* the time the shown arc ends */
-};
-
 /* Enters a state of the carry part: leaves the old one, turns the player, then starts the state's animation; -1 lets the object go
    (Bentley is launched with a velocity of his own) */
-extern "C" void CarryThrow_SetState(CARRYTHROWARC *pcarry, int state)
+extern "C" void CarryThrow_SetState(CARRYTHROW *pcarry, int state)
 {
     if (state == pcarry->state)
         return;
     switch (pcarry->state) {
-    case -1: {
+    case CARRYTHROWS_Nil: {
         if (pcarry->pso != g_2dd5bc)
             Carry_Attach(pcarry->pjtOwner->PvAttachCarry(), pcarry->pso);
         if (FIsBasicDerivedFrom(pcarry->pso, 0x64))
@@ -171,8 +160,8 @@ extern "C" void CarryThrow_SetState(CARRYTHROWARC *pcarry, int state)
         pvelGoal->x = 0.0f;
         break;
     }
-    case 3:
-        if (state != 4)
+    case CARRYTHROWS_PickUp:
+        if (state != CARRYTHROWS_Aim)
             g_2dd5bc->SetPlayable(1);
         break;
     }
@@ -181,11 +170,11 @@ extern "C" void CarryThrow_SetState(CARRYTHROWARC *pcarry, int state)
     pcarry->tState = g_2dded0.t;
     RecalcSwOxfFilterForObject(&B_003DD490, pcarry->pjtOwner);
     switch (pcarry->state) {
-    case -1:
+    case CARRYTHROWS_Nil:
         SetStepRadTarget(RadYawSo(pcarry->pjtOwner), pcarry->pjtOwner);
         pcarry->pjtOwner->fLock = 0;
         break;
-    case 7:
+    case CARRYTHROWS_Throw:
         {
             QW posTarget = pcarry->cameraAnchor.q;
             SetStepRadTargetDir(pcarry->pjtOwner, VectorSub(posTarget, PosLoWorld(pcarry->pjtOwner)));
@@ -200,7 +189,7 @@ extern "C" void CarryThrow_SetState(CARRYTHROWARC *pcarry, int state)
     void *paseg = 0;
     int grfapl = 1;
     switch (pcarry->state) {
-    case -1: {
+    case CARRYTHROWS_Nil: {
         SO *pso = pcarry->pso;
         if (pso == g_2dd5bc && ((BENTLEY *)pso)->field_0x1800 == 0) {
             QW target = BlendX(VectorHolderMoveFloat(400.0f).m_q, NormalizeOrFallback(RemoveComponent(VectorSub(PosLoWorld(pso), PosLoWorld(pcarry->pjtOwner)), g_2a2dc0), g_2a2da0), VectorHolderFromFloat(600.0f).m_q, g_2a2dc0);
@@ -222,8 +211,8 @@ extern "C" void CarryThrow_SetState(CARRYTHROWARC *pcarry, int state)
         pcarry->pso = 0;
         return;
     }
-    case 0:
-        if (statePrev == 1 || statePrev == 2) {
+    case CARRYTHROWS_Hold:
+        if (statePrev == CARRYTHROWS_TurnRight || statePrev == CARRYTHROWS_TurnLeft) {
             paseg = pcarry->pasegblHold;
         } else {
             pcarry->agHold[3] = 0.5f;
@@ -233,24 +222,23 @@ extern "C" void CarryThrow_SetState(CARRYTHROWARC *pcarry, int state)
         }
         grfapl = 9;
         break;
-    case 1:
+    case CARRYTHROWS_TurnRight:
         paseg = pcarry->pasegTurnRight;
         break;
-    case 2:
+    case CARRYTHROWS_TurnLeft:
         paseg = pcarry->pasegTurnLeft;
         break;
-    case 3:
+    case CARRYTHROWS_PickUp:
         paseg = pcarry->pasegPickUp;
         pcarry->pjtOwner->SetPlayable(1);
         break;
-    case 4:
+    case CARRYTHROWS_Aim:
         if (pcarry->ploDisplay) {
-            *(s32 *)&((GADGETOBJ *)pcarry->ploDisplay)->field_0x154 = 1;
-            *(s32 *)((char *)pcarry->ploDisplay + 0x160) = 0;
+            ((ARCDISPLAY *)pcarry->ploDisplay)->field_0x154 = 1;
+            ((ARCDISPLAY *)pcarry->ploDisplay)->field_0x160 = 0;
             pcarry->ploDisplay->Add();
         }
-        if (statePrev == 5 || statePrev == 6) {
-        } else {
+        if (statePrev != CARRYTHROWS_AimTurnRight && statePrev != CARRYTHROWS_AimTurnLeft) {
             pcarry->tArc = 0.0f;
             pcarry->cameraAnchor.q = ConvertAloPos(pcarry->pjtOwner, 0, pcarry->vecAim.q);
             CarryThrow_UpdateArc(pcarry, 0);
@@ -259,13 +247,13 @@ extern "C" void CarryThrow_SetState(CARRYTHROWARC *pcarry, int state)
         grfapl = 9;
         pcarry->fAimMoving = 0;
         break;
-    case 5:
+    case CARRYTHROWS_AimTurnRight:
         paseg = pcarry->pasegAimTurnRight;
         break;
-    case 6:
+    case CARRYTHROWS_AimTurnLeft:
         paseg = pcarry->pasegAimTurnLeft;
         break;
-    case 7:
+    case CARRYTHROWS_Throw:
         paseg = pcarry->pasegblThrow;
         if (FIsBasicDerivedFrom(pcarry->pso, 0x64))
             SpendJtGadgetPower(pcarry->pjtOwner, ((GADGETOBJ *)pcarry->pso)->gadget);
@@ -306,8 +294,7 @@ extern SLOTHEAP B_00452170;
 
 void func_00220BE8(s32 initializeP, s32 priority) {
     if ((priority == 0xFFFF) && (initializeP != 0)) {
-        s32 count;
-        count = B_002DD2E0 + 1;
+        s32 count = B_002DD2E0 + 1;
         B_002DD2E0 = count;
         if (count == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
@@ -342,7 +329,7 @@ void func_00220BE8(s32 initializeP, s32 priority) {
 }
 
 extern "C" {
-s32 func_00220BE8_220D20(s32, s32);            /* extern */
+s32 func_00220BE8_220D20(s32, s32);
 
 void InitSharedSlotheaps_3_thunk(void) {
     func_00220BE8_220D20(1, 0xFFFF);

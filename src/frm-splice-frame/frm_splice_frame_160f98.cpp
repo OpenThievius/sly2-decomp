@@ -7,10 +7,17 @@
 #include "dmachans.h"
 #include "gsenv.h"
 #include "screen.h"
+#include "gifs_api.h"
+#include "gsreg.h"
 #ifndef __mips__
 #include "sw.h"
 extern SW B_003DD490;
 #endif
+
+#define PREV_FRAME_WIDTH 512
+#define PREV_FRAME_STRIP_WIDTH 32
+/* the GS x coordinate of the left edge: a buffer of PREV_FRAME_WIDTH centred on 2048 */
+#define PREV_FRAME_LEFT (2048 - PREV_FRAME_WIDTH / 2)
 
 #ifdef __mips__
 struct GIFS { u8 unknown_0x0[0x30]; };
@@ -18,7 +25,6 @@ struct GIFS { u8 unknown_0x0[0x30]; };
 /* a host's GIFS is 0x40 bytes (8-byte pointers and vptr): the constructor writes all of it */
 struct GIFS { u8 unknown_0x0[0x40] __attribute__((aligned(8))); };
 #endif
-
 
 extern "C" GIFS *__4GIFS(GIFS *);
 
@@ -40,12 +46,7 @@ extern "C" void EndGifPacket(GIFS *);
 
 extern "C" void PackAD__4GIFSll(GIFS *, s64, s64);
 
-extern "C" void AddGifUvEntry(GIFS *, int, int);
-
-extern "C" void PackXYZF__4GIFSiiii(GIFS *, int, int, int, int);
-
 extern "C" void SendGsPacketAndWait(DMACHANNEL *, QW *);
-
 
 extern "C" int g_2deb24;
 
@@ -61,52 +62,51 @@ extern "C" int g_2dedb8;
 
 extern "C" DBUFF B_002DEB80;
 
-
 extern "C" void BlendPrevFrame__Fv(void)
 {
     if (g_2deb24 != 0 || B_003E12C8 != 0)
         return;
 
     GIFS gifs;
-    QW aqw[100];
+    QW packet[100];
     __4GIFS(&gifs);
-    AllocStatic__4DMASiP2QW(&gifs, 100, aqw);
+    AllocStatic__4DMASiP2QW(&gifs, 100, packet);
     AddDmaCnt__4DMAS(&gifs);
-    AddPrimPack__4GIFSiiUl(&gifs, 0, 1, 0xE);
-    PackAD__4GIFSll(&gifs, 0x3F, 0);
+    AddPrimPack__4GIFSiiUl(&gifs, 0, 1, GIF_REG_AD);
+    PackAD__4GIFSll(&gifs, GSREG_TEXFLUSH, 0);
 
     u64 *frame;
     if (g_2dedb0 & 1)
         frame = &B_002DEB80.env0.frame.ul;
     else
         frame = &(&B_002DEB80.env0 + 1)->frame.ul;
-    PackAD__4GIFSll(&gifs, 6, (*frame & 0x1FF) << 5 | (*frame >> 16 & 0x3F) << 14 | (*frame >> 24 & 0x3F) << 20 | 0x2A8000000UL);
-    PackAD__4GIFSll(&gifs, 0x14, 0x61);
-    PackAD__4GIFSll(&gifs, 8, 5);
-    PackAD__4GIFSll(&gifs, 0x47, 0x33001);
-    PackAD__4GIFSll(&gifs, 0x42, 0x3000000064L);
-    PackAD__4GIFSll(&gifs, 1, 0x3F80000080808080L);
-    PackAD__4GIFSll(&gifs, 0x40, ((s64)(GS_FIELD_HEIGHT - 2) << 48) | 0x000101FF0000L);
+    PackAD__4GIFSll(&gifs, GSREG_TEX0_1, (*frame & 0x1FF) << 5 | (*frame >> 16 & 0x3F) << 14 | (*frame >> 24 & 0x3F) << 20 | 0x2A8000000UL);
+    PackAD__4GIFSll(&gifs, GSREG_TEX1_1, 0x61);
+    PackAD__4GIFSll(&gifs, GSREG_CLAMP_1, 5);
+    PackAD__4GIFSll(&gifs, GSREG_TEST_1, 0x33001);
+    PackAD__4GIFSll(&gifs, GSREG_ALPHA_1, 0x3000000064L);
+    PackAD__4GIFSll(&gifs, GSREG_RGBAQ, 0x3F80000080808080L);
+    PackAD__4GIFSll(&gifs, GSREG_SCISSOR_1, ((s64)(GS_FIELD_HEIGHT - 2) << 48) | 0x000101FF0000L);
     AddPrimPack__4GIFSiiUl(&gifs, 0x156, 2, 0x43);
 
-    int v = (g_2dedb8 & 1) ? 0 : 0x10;
-    for (int x = 0; x < 0x200; x += 0x20) {
-        AddGifUvEntry(&gifs, (x << 4) | 8, v);
-        PackXYZF__4GIFSiiii(&gifs, (x + 0x700) << 4, GS_FIELD_TOP_SUBPIXELS, 0, 0);
-        AddGifUvEntry(&gifs, ((x + 0x20) << 4) | 8, v + GS_FIELD_HEIGHT * 16);
-        PackXYZF__4GIFSiiii(&gifs, (x + 0x720) << 4, GS_FIELD_BOTTOM_SUBPIXELS, 0, 0);
+    int vTop = (g_2dedb8 & 1) ? 0 : 0x10;
+    for (int x = 0; x < PREV_FRAME_WIDTH; x += PREV_FRAME_STRIP_WIDTH) {
+        AddGifUvEntry(&gifs, (x << 4) | 8, vTop);
+        PackXYZF__4GIFSiiii(&gifs, (x + PREV_FRAME_LEFT) << 4, GS_FIELD_TOP_SUBPIXELS, 0, 0);
+        AddGifUvEntry(&gifs, ((x + PREV_FRAME_STRIP_WIDTH) << 4) | 8, vTop + GS_FIELD_HEIGHT * 16);
+        PackXYZF__4GIFSiiii(&gifs, (x + PREV_FRAME_LEFT + PREV_FRAME_STRIP_WIDTH) << 4, GS_FIELD_BOTTOM_SUBPIXELS, 0, 0);
     }
 
-    AddPrimPack__4GIFSiiUl(&gifs, 0, 1, 0xE);
-    PackAD__4GIFSll(&gifs, 0x40, ((s64)(GS_FIELD_HEIGHT - 1) << 48) | 0x01FF0000L);
-    PackAD__4GIFSll(&gifs, 0x61, 0);
+    AddPrimPack__4GIFSiiUl(&gifs, 0, 1, GIF_REG_AD);
+    PackAD__4GIFSll(&gifs, GSREG_SCISSOR_1, ((s64)(GS_FIELD_HEIGHT - 1) << 48) | 0x01FF0000L);
+    PackAD__4GIFSll(&gifs, GSREG_FINISH, 0);
     EndGifPacket(&gifs);
     AddDmaEndTag(&gifs);
     EndDmaCnt__4DMAS(&gifs);
-    SendGsPacketAndWait(g_2de598, aqw);
+    SendGsPacketAndWait(g_2de598, packet);
 }
 
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 

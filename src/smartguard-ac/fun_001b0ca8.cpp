@@ -18,5 +18,4 @@ void func_001B0CA8(SLOTSO *pso, BufferedStream *pbis) {
     pso->kindAngular = pso->pxfAngular->kind;
     ResolveSlotSoAsegs(pso);
 }
-
 }

@@ -1,12 +1,14 @@
-void ClearVjoyPresses(char *pvjoy, int grfjoy)
+#include "joy.h"
+
+void ClearVjoyPresses(char *pvjoy, int grfbtn)
 {
-    if (grfjoy != 0) {
-        float *pgValue = (float *)(pvjoy + 0x88);
+    if (grfbtn != 0) {
+        float *ptButton = ((JOY *)pvjoy)->tButton;
         do {
-            if (grfjoy & 1)
-                *pgValue = -3.402823466e+38f;
-            grfjoy >>= 1;
-            pgValue++;
-        } while (grfjoy != 0);
+            if (grfbtn & 1)
+                *ptButton = -3.402823466e+38f;
+            grfbtn >>= 1;
+            ptButton++;
+        } while (grfbtn != 0);
     }
 }

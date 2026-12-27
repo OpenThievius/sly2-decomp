@@ -5,36 +5,37 @@
 #include "sly2.h"
 #include "splicehandles.h"
 #include "m2c_macros.h"
+#include "new_256f48_api.h"
 
 extern "C" {
-CProc *PprocNew(void);
 void func_00257038(PROCHANDLE *h, CProc *p);
 void CFramePtr_Assign(CFrame **h, CFrame *f);
 void PairHandle_Assign(CPair **h, CPair *p);
 void CProc_DeletingDestructor(CProc *p, int f);
 }
 
+/* a copy of a procedure, closed over pframe when one is given */
 extern "C" PROCHANDLE *PprocClone(PROCHANDLE *result, CProc *psource, CFrame *pframe)
 {
-    PROCHANDLE h;
-    func_00257038(&h, PprocNew());
+    PROCHANDLE hproc;
+    func_00257038(&hproc, PprocNew());
     if (pframe != 0)
-        CFramePtr_Assign(&h.p->pframe, pframe);
+        CFramePtr_Assign(&hproc.p->pframe, pframe);
     else
-        CFramePtr_Assign(&h.p->pframe, psource->pframe);
-    PairHandle_Assign(&h.p->ppairFormals, psource->ppairFormals);
-    h.p->crefReq = psource->crefReq;
-    h.p->fVarArg = psource->fVarArg;
-    PairHandle_Assign(&h.p->ppairCode, psource->ppairCode);
-    func_00257038(result, h.p);
-    CProc *t = h.p;
-    if (t && --t->node.cref == 0)
-        CProc_DeletingDestructor(t, 3);
+        CFramePtr_Assign(&hproc.p->pframe, psource->pframe);
+    PairHandle_Assign(&hproc.p->ppairFormals, psource->ppairFormals);
+    hproc.p->crefReq = psource->crefReq;
+    hproc.p->fVarArg = psource->fVarArg;
+    PairHandle_Assign(&hproc.p->ppairCode, psource->ppairCode);
+    func_00257038(result, hproc.p);
+    CProc *pproc = hproc.p;
+    if (pproc && --pproc->node.cref == 0)
+        CProc_DeletingDestructor(pproc, 3);
     return result;
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 

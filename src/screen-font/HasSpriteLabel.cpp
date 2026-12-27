@@ -1,17 +1,10 @@
 #include "blotsprite.h"
 
+// Whether the sprite has the label.
 s32 HasSpriteLabel(s32 blot, BLOTSPRITE *sprite, s32 label) {
-    s32 index;
-    s32 *labelId;
     if (label == -1) return 0;
-    index = 0;
-    if (index < sprite->clabel) {
-        labelId = &sprite->alabel->id;
-        do {
-            index++;
-            if (label == *labelId) return 1;
-            labelId += sizeof(BLOTSPRITELABEL) / sizeof(s32);
-        } while (index < sprite->clabel);
+    for (s32 labelIndex = 0; labelIndex < sprite->clabel; labelIndex++) {
+        if (label == sprite->alabel[labelIndex].id) return 1;
     }
     return 0;
 }

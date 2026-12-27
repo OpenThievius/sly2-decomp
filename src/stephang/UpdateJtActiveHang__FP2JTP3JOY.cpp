@@ -8,6 +8,7 @@
 #include "matrix3q.h"
 #include "vu0inline.h"
 #include "ps2inline.h"
+#include "vectorops.h"
 
 struct SMP;
 struct ASEGBL : ASEG {};
@@ -50,18 +51,9 @@ static inline float GClamp(float g, float gMin, float gMax)
     return g;
 }
 
-/* v scaled to unit length, or fallback when it is too short */
-static inline QW NormalizeOr(QW v, QW fallback)
-{
-    QW length = SqrtX(SquaredLength(v));
-    if (LaneX(length) < 0.0001f)
-        return fallback;
-    return ScaleByReciprocalX(v, length);
-}
-
 extern "C" void UpdateJtActiveHang__FP2JTP3JOY(SLY *psly, JOY *)
 {
-    VECTOR posJtcs; /* stored and never read, as in retail */
+    VECTOR posJtcs; /* stored and never read */
     VECTOR dirHang;
     VECTOR dirLocal;
     MATRIX3Q matLocal;
@@ -74,12 +66,12 @@ extern "C" void UpdateJtActiveHang__FP2JTP3JOY(SLY *psly, JOY *)
         radHeading = RadNormalize__Ff(radHeading + 3.1415927f);
     SetStepRadTarget(psly, radHeading);
     float radStick = RadNormalize__Ff(psly->pjoy->radStick - psly->radHeading);
-    if (0.3f < psly->pjoy->uStick) {
+    if (psly->pjoy->uStick > 0.3f) {
         float radAbs = __builtin_fabsf(radStick);
         if (radAbs < 1.0471976f) {
             fForward = 1;
             psly->tHangStick = g_2dded0.t;
-        } else if (2.0943952f < radAbs) {
+        } else if (radAbs > 2.0943952f) {
             fBack = 1;
             psly->tHangStick = g_2dded0.t;
         }
@@ -89,11 +81,12 @@ extern "C" void UpdateJtActiveHang__FP2JTP3JOY(SLY *psly, JOY *)
 
     QW posHang = PosLoWorld(psly->ploJtcs);
     *(QW *)&posJtcs = posHang;
-    *(QW *)&dirHang = NormalizeOr(VectorSub(posHang, PosLoWorld(psly)), g_2a2dc0);
+    *(QW *)&dirHang = UnitVectorOr(VectorSub(posHang, PosLoWorld(psly)), g_2a2dc0);
     matLocal = LoadRotateMatrixRad(g_2a2dc0, psly->radHeading);
     *(QW *)&dirLocal = RowDots(matLocal.row[0], matLocal.row[1], matLocal.row[2], *(QW *)&dirHang);
     float radSwing = RadNormalize__Ff(atan2f(dirLocal.z, dirLocal.x) - 1.5707964f);
 
+    /* the hang states: 0 swings forward, 2 swings back, 1 swings neither way, 3 is at rest */
     int jths = psly->field_0x18D0;
     switch (jths) {
     case 0:
@@ -128,7 +121,6 @@ extern "C" void UpdateJtActiveHang__FP2JTP3JOY(SLY *psly, JOY *)
             jths = 2;
             psly->jthsStick = -1;
         } else if (__builtin_fabsf(radSwing) < D_002BF560) {
-            // retail puts the comparison in a register and tests that; the two comparisons written in their ifs score 71
             int fSlow = LaneX(SqrtX(SquaredLength(psly->GetVelocityVec()))) < D_002BF568;
             if (fSlow)
                 jths = 3;
@@ -144,7 +136,6 @@ extern "C" void UpdateJtActiveHang__FP2JTP3JOY(SLY *psly, JOY *)
         } else {
             float radAbs = __builtin_fabsf(radSwing);
             if (D_002BF564 < radAbs) {
-                // in a register in retail, as fSlow
                 int fFast = D_002BF56C < LaneX(SqrtX(SquaredLength(psly->GetVelocityVec())));
                 if (fFast)
                     jths = 1;

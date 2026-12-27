@@ -18,6 +18,7 @@ void AdjustBentleyNewXp(BENTLEY *pbentley, XP *pxp, int ixpd)
             break;
         default:
             AdjustStepNewXp(pbentley, pxp, ixpd);
+            break;
         }
     }
 }

@@ -76,14 +76,13 @@ extern "C" void SetWipeState(WIPE *wipe, int wipes)
 #include "vu0inline.h"
 #include "frm.h"
 #include "xf.h"
+#include "gifs_api.h"
 
 extern "C" void AddPrimPack__4GIFSiiUl(GIFS *, int, int, u64);
 
 extern "C" void PackAD__4GIFSll(GIFS *, s64, s64);
 
 extern "C" void PackRGBA__4GIFSUi(GIFS *, unsigned int);
-
-extern "C" void AddGifUvEntry(GIFS *, int, int);
 
 extern "C" void AddGifXyzEntry(GIFS *, int, int, int);
 
@@ -99,7 +98,7 @@ extern "C" char B_002DFB00, B_002DFB20;
 
 extern "C" DBUFF B_002DEB80;
 
-/* pwipe is not read: UpdateWipe passes it (retail sets $a0 before the call) */
+/* pwipe is not read */
 extern "C" void DrawWipeSetup(WIPE *pwipe)
 {
     GIFS *pgifs = &B_002DEA00;
@@ -146,8 +145,6 @@ struct WIPEUV { float u, v; };
 
 extern "C" void DrawWipeSetup(WIPE *);
 
-extern "C" void SetWipeState(WIPE *, int);
-
 extern "C" void PackSTQ__4GIFSfff(GIFS *, float, float, float);
 
 extern "C" MATRIX4 ConvertXfMatrix4(XF *, XF *, MATRIX4 *);
@@ -190,7 +187,7 @@ void UpdateWipe(WIPE *pwipe)
     if (pfrm->pqwVifSend == 0)
         pfrm->pqwVifSend = g_2dea34;
 
-    DRAWENV *penv = &g_2decd0; // retail keeps the address in $s2 across the six packet calls
+    DRAWENV *penv = &g_2decd0;
     EndDmaCnt__4DMAS(&B_002DEA00);
     AddDmaRefs__4DMASiP2QW(&B_002DEA00, 0x25, B_002DF4B0);
     AddDmaCnt__4DMAS(&B_002DEA00);

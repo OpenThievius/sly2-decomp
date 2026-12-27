@@ -10,15 +10,13 @@ void SetXfKind(SO *, XF *, int);
 void func_0012E460(LOOKATGOAL **pplookat);
 
 void EndJumperFlight(JUMPER *pjumper) {
-    STEP *psoXf;
-    STEP *psoFilter;
     if (pjumper->fTrackTarget != 0) {
         pjumper->fTrackTarget = 0;
         if (pjumper->plookat != 0) {
             func_0012E460(&pjumper->plookat);
-            psoXf = pjumper->pso;
+            STEP *psoXf = pjumper->pso;
             SetXfKind(psoXf, psoXf->pxfLinear, 2);
-            psoFilter = pjumper->pso;
+            STEP *psoFilter = pjumper->pso;
             psoFilter->grfso &= ~(u64)0x4000000;
             RecalcSwOxfFilterForObject(&B_003DD490, pjumper->pso);
         }

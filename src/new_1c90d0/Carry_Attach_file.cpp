@@ -7,7 +7,6 @@
 #include "types.h"
 #include "so.h"
 #include "xf.h"
-#include "m2c_macros.h"
 
 #include "carrypart.h"
 #include "rows3.h"
@@ -34,27 +33,22 @@ extern "C" void *func_0012DC18(SO *, void *, int, int, int, QW);
 
 extern "C" void FadeAloIn(SO *, float);
 
-// Retail: ConvertAloMat(NULL, so, anchor matrix) returns into a temp at sp+0xC0 that is copied to matAnchor (sp+0x80);
-// InvertMatrix4Affine returns its MATRIX4 by hidden pointer (a0 = sp+0x100, a1 = &matAnchor, as in ConvertAloMat.cpp) and
-// the product's temp reuses sp+0xC0, so the inverse is an argument expression, not an out-parameter local. The two
-// GetXfDofValue/func_0012DC18 pairs read one reused `xf` local: separate locals schedule `por $t1` before `move $a1` in the
-// first pair.
-void Carry_Attach(CARRYPART *carry, SO *so)
+/* Takes so in hand: releases the part's acts, parents so to the player at the source object's transform and fades it in */
+void Carry_Attach(CARRYPART *pcarry, SO *so)
 {
-    if (so == carry->attached) return;
-    func_0012E460(&carry->act94);
-    func_0012E460(&carry->act98);
-    func_0012E460(&carry->act9C);
+    if (so == pcarry->attached) return;
+    func_0012E460(&pcarry->act94);
+    func_0012E460(&pcarry->act98);
+    func_0012E460(&pcarry->act9C);
     MATRIX4 matSource;
-    LO *source = carry->source;
+    LO *source = pcarry->source;
     void *xfSource = source->Slot32(&matSource);
-    so->SetParent((LO *)carry->pjt, xfSource, 0);
-    LO *source2 = carry->source;
-    MATRIX4 matPlace = *(MATRIX4 *)source2->PmatWorld();
-    SO *anchor = func_001CCA40(carry->pjt, so);
+    so->SetParent((LO *)pcarry->pjt, xfSource, 0);
+    MATRIX4 matPlace = *pcarry->source->PmatWorld();
+    SO *anchor = func_001CCA40(pcarry->pjt, so);
     if (anchor) {
         MATRIX4 matAnchor;
-        matAnchor = ConvertAloMat(0, so, (MATRIX4 *)anchor->PmatWorld());
+        matAnchor = ConvertAloMat(0, so, anchor->PmatWorld());
         matPlace = c1CD098__ml__FRC7MATRIX4T0(matPlace, InvertMatrix4Affine(&matAnchor));
     }
     SetLoPosMat(so, &matPlace);
@@ -63,15 +57,15 @@ void Carry_Attach(CARRYPART *carry, SO *so)
         SetSoCnstrTorque(so, 1);
     }
     void *xf = so->pxfLinear;
-    carry->act98 = func_0012DC18(so, xf, 5, 0, 2, GetXfDofValue(xf, xf));
+    pcarry->act98 = func_0012DC18(so, xf, 5, 0, 2, GetXfDofValue(xf, xf));
     xf = so->pxfAngular;
-    carry->act9C = func_0012DC18(so, xf, 5, 0, 2, GetXfDofValue(xf, xf));
+    pcarry->act9C = func_0012DC18(so, xf, 5, 0, 2, GetXfDofValue(xf, xf));
     FadeAloIn(so, 0.25f);
-    carry->attached = so;
+    pcarry->attached = so;
 }
 
 extern "C" {
-void func_0012E460_1CD2C0(void *);                      /* extern */
+void func_0012E460_1CD2C0(void *);
 
 void Carry_Detach(CARRYPART *pcarry) {
     if (pcarry->attached != 0) {
@@ -101,42 +95,41 @@ extern "C" QW DecomposeRotateMatrixEuler(ROWS3);
 
 extern "C" void *func_0012DC18_1CD308(SO *, XF *, int, int, int, QW);
 
-
 extern "C" float g_2c1ef4;
 
 extern "C" QW g_2a2dd0;
 
-void func_001CD308(CARRYPART *carry, LO *target)
+/* Puts the carried object down: gives it target's parent, or none, and starts acts that move it to target's position and rotation */
+void func_001CD308(CARRYPART *pcarry, LO *target)
 {
-    if (!carry->attached) return;
-    Carry_SetState(carry, -1);
-    func_0012E460(&carry->act94);
-    func_0012E460(&carry->act98);
-    func_0012E460(&carry->act9C);
+    if (!pcarry->attached) return;
+    Carry_SetState(pcarry, -1);
+    func_0012E460(&pcarry->act94);
+    func_0012E460(&pcarry->act98);
+    func_0012E460(&pcarry->act9C);
     if (target->psoParent) {
-        MATRIX4 buffer;
-        void *xf = target->Slot32(&buffer);
-        SO *attached = carry->attached;
+        MATRIX4 matXf;
+        void *xf = target->Slot32(&matXf);
+        SO *attached = pcarry->attached;
         attached->SetParent(target->psoParent, xf, 0xF);
     } else {
-        func_001A58D0(carry->attached, 0, 0xF);
+        func_001A58D0(pcarry->attached, 0, 0xF);
     }
-    XF *xfNode = carry->attached->pxfLinear;
+    XF *xfNode = pcarry->attached->pxfLinear;
     QW local = ConvertXfPos(0, xfNode->pxfParent, PosLoWorld(target));
-    carry->act94 = func_0012DE58(g_2dded0.t + g_2c1ef4, carry->attached, xfNode, 5, local, g_2a2dd0);
-    xfNode = carry->attached->pxfAngular;
+    pcarry->act94 = func_0012DE58(g_2dded0.t + g_2c1ef4, pcarry->attached, xfNode, 5, local, g_2a2dd0);
+    xfNode = pcarry->attached->pxfAngular;
     ROWS3 matLocal;
     matLocal = ConvertXfMat(0, xfNode->pxfParent, PmatLoWorld(target));
     QW euler = DecomposeRotateMatrixEuler(matLocal);
-    carry->act9C = func_0012DC18_1CD308(carry->attached, xfNode, 5, 7, 2, euler);
-    SO *placed = carry->attached;
-    carry->plo = placed;
-    Carry_SetState(carry, 1);
-    carry->attached = 0;
+    pcarry->act9C = func_0012DC18_1CD308(pcarry->attached, xfNode, 5, 7, 2, euler);
+    pcarry->plo = pcarry->attached;
+    Carry_SetState(pcarry, 1);
+    pcarry->attached = 0;
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 
@@ -162,8 +155,8 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
-void StaticInitSlotheaps_1cd498(s32 initialize, s32 priority) {
-    if ((priority == 0xFFFF) && (initialize != 0)) {
+void StaticInitSlotheaps_1cd498(s32 fInitialize, s32 priority) {
+    if ((priority == 0xFFFF) && (fInitialize != 0)) {
         if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
@@ -187,7 +180,7 @@ void StaticInitSlotheaps_1cd498(s32 initialize, s32 priority) {
 }
 
 extern "C" {
-s32 StaticInitSlotheaps_1cd498_1CD5D0(s32, s32); /* extern */
+s32 StaticInitSlotheaps_1cd498_1CD5D0(s32, s32);
 
 void func_001CD5D0(void) {
     StaticInitSlotheaps_1cd498_1CD5D0(1, 0xFFFF);

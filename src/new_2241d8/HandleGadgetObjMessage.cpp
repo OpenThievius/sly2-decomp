@@ -14,7 +14,7 @@ void HandleGadgetObjMessage(GADGETOBJ *pgadget, int msgid, void *pv) {
     HandleLoMessage(pgadget, msgid, pv);
     if (msgid == 4) {
         GADGETOBJ *pgadgetTarget = ((GADGETMSG *)pv)->pgadget;
-        if (pgadgetTarget == pgadget && (u32)(pgadgetTarget->state - 1) < 2U) {
+        if (pgadgetTarget == pgadget && (pgadgetTarget->state == 1 || pgadgetTarget->state == 2)) {
             pgadgetTarget->SetState(3);
         }
     }

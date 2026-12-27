@@ -5,19 +5,13 @@ extern unsigned D_002C3258[];
 }
 
 /* the buttons of the player's gadget slots (JT::aslot) that hold gadget nKey */
-extern "C" unsigned GrfbtnJtGadget(JT *pjt, int nKey)
+extern "C" unsigned GrfbtnJtGadget(JT *pjt, int gadget)
 {
-    GADGETSLOT *pslot = pjt->aslot;
-    unsigned *pFlags = D_002C3258;
-    unsigned accumulated = 0;
-    int nRemain = 2;
-    do {
-        if (nKey == pslot->gadget) {
-            accumulated |= *pFlags;
+    unsigned grfbtn = 0;
+    for (int index = 0; index < 3; index++) {
+        if (gadget == pjt->aslot[index].gadget) {
+            grfbtn |= D_002C3258[index];
         }
-        pFlags++;
-        pslot++;
-        nRemain--;
-    } while (nRemain >= 0);
-    return accumulated;
+    }
+    return grfbtn;
 }

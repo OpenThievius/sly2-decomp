@@ -9,10 +9,10 @@ extern "C" void ScheduleJtGlance(JT *pjt)
     float t;
     if (pjt->fGlance) {
         t = g_2dded0.t;
-        t += GRandInRange(pjt->field_0x1138, pjt->field_0x113C);
+        t += GRandInRange(pjt->dtGlanceMin, pjt->dtGlanceMax);
     } else {
         t = g_2dded0.t;
-        t += GRandInRange(pjt->field_0x1140, pjt->field_0x1144);
+        t += GRandInRange(pjt->dtGlanceWaitMin, pjt->dtGlanceWaitMax);
     }
     pjt->tGlance = t;
 }

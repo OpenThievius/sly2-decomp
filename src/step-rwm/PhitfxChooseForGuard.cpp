@@ -7,7 +7,6 @@
 #include "clock.h"
 extern SW B_003DD490;
 extern "C" {
-int func_00208D70(STEPGUARD *);
 int NCompareHitfxForGuard(STEPGUARD *, HITFX *, HITFX *);
 SENSORENTRY *PentryFindSensorLo(SENSOR *, LO *);
 void SetSensorEntryState(SENSOR *, SENSORENTRY *, int);
@@ -19,13 +18,11 @@ extern "C" HITFX *PhitfxChooseForGuard(STEPGUARD *pguard, HITFX *phitfxCurrent)
     if (func_00208D70(pguard) == 0)
         return phitfxCurrent;
     HITFX *pbest = phitfxCurrent;
-    HITFX *phitfx = ((HITFX *)B_003DD490.dlHitfx.head);
-    while (phitfx != 0) {
+    for (HITFX *phitfx = (HITFX *)B_003DD490.dlHitfx.head; phitfx != 0; phitfx = phitfx->pnext) {
         if (pguard->Slot89(phitfx) != 0) {
             if (pbest == 0 || NCompareHitfxForGuard(pguard, phitfx, pbest) < 0)
                 pbest = phitfx;
         }
-        phitfx = phitfx->pnext;
     }
     if (pbest != 0 && pbest->level == 4) {
         SENSORENTRY *pentry = PentryFindSensorLo(pguard->psensor, pbest->source);

@@ -1,5 +1,6 @@
 #include "sly2.h"
 #include "cref.h"
+#include "splicebuiltins.h"
 #include "timedcall.h"
 struct CFrame;
 
@@ -15,7 +16,7 @@ extern "C" CRef GetScriptMaximum(int count, CRef *arguments, CFrame *frame)
 {
     CRef best = arguments[0];
     CPair *pair;
-    if (arguments[1].m_tagk != 0)
+    if (arguments[1].m_tagk != SCRIPT_TAG_EMPTY_LIST)
         pair = ListPairs(arguments[1]);
     else
         pair = 0;

@@ -10,13 +10,13 @@
 #include "amb.h"
 #include "vehicle.h"
 #include "vehiclegun.h"
+#include "util_api.h"
 
 struct SMP;
 
 extern "C" {
 void UpdateSo(SO *);
 float atan2f(float, float);
-int FVehicleGunHasAmmo(VEHICLEGUN *);
 void SetSmaGoal__FP3SMA3OID(SMA *, int);
 void UpdateVehicleAi(VEHICLE *);
 void func_001D2150(VEHICLE *);
@@ -25,7 +25,6 @@ QW ComputePolarOffset(float, float, float);
 QW ConvertXfVec(XF *, XF *, QW);
 float GLimitLm__FP2LMf(LM *, float);
 void func_0012D108(ACT *, QW);
-float RadSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
 float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
 QW PosLoWorld(void *);
 int FFloatsNear__Ffff(float, float, float);
@@ -68,15 +67,15 @@ extern "C" void UpdateVehicle(VEHICLE *pvehicle)
             SetSmaGoal__FP3SMA3OID(pgun->sma, 0x65);
     }
     switch (pvehicle->state) {
-    case 0:
-    case 3:
+    case VEHICLESTATE_Parked:
+    case VEHICLESTATE_Destroyed:
         pvehicle->speedGoal = pvehicle->dradYawGoal = 0.0f;
         pvehicle->headingGoal = pvehicle->heading;
         break;
-    case 2:
+    case VEHICLESTATE_Driven:
         func_001D2150(pvehicle);
         break;
-    case 1:
+    case VEHICLESTATE_Ai:
         UpdateVehicleAi(pvehicle);
         break;
     }
@@ -90,8 +89,7 @@ extern "C" void UpdateVehicle(VEHICLE *pvehicle)
     if (pvehicle->PmatWorld()->mat[2][2] > 0.5f)
         pvehicle->tUprightLast = g_2dded0.t;
 
-    int iaxle;
-    for (iaxle = 0; iaxle < pvehicle->caxle; iaxle++) {
+    for (int iaxle = 0; iaxle < pvehicle->caxle; iaxle++) {
         VEHICLEAXLE *paxle = &pvehicle->aaxle[iaxle];
         QW vec = ComputePolarOffset(pvehicle->aim, 1.0f, 0.0f);
         QW dir = ConvertXfVec(0, paxle->pxf->pxfParent, vec);
@@ -101,8 +99,7 @@ extern "C" void UpdateVehicle(VEHICLE *pvehicle)
         func_0012D108((ACT *)paxle->pact, angles.q);
     }
 
-    int iwheel;
-    for (iwheel = 0; iwheel < pvehicle->cwheel; iwheel++) {
+    for (int iwheel = 0; iwheel < pvehicle->cwheel; iwheel++) {
         VEHICLEWHEEL *pwheel = &pvehicle->awheel[iwheel];
         float radGoal;
         if (pvehicle->speedGoal != 0.0f)
@@ -137,7 +134,7 @@ extern "C" void UpdateVehicle(VEHICLE *pvehicle)
             QW delta = VectorSub(posTarget, posGun);
             VectorHolder vel = velTarget;
             QW up = g_2a2dc0;
-            float gDrop = pgun->field_0x68 * tHalf;
+            float gDrop = pgun->gravity * tHalf;
             float rcp = 1.0f / t;
             QW velFlat = VectorSub(vel.m_q, VectorScaleX(up, DotProduct(vel.m_q, up)));
             VECTORQW scale;

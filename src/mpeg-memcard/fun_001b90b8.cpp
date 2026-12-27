@@ -9,11 +9,10 @@ QW func_00204E38(MURRAY *, ASEGA *, float);
 extern "C" void func_001B90B8(MURRAY *pmurray)
 {
     if (pmurray->field_0x1840 == 1 || pmurray->field_0x1840 == 3) {
-        ASEGA *panim = (ASEGA *)pmurray->field_0x1030;
-        QW vel = func_00204E38(pmurray, panim, panim->tLocal);
-        float fNegOne = -1.0f;
-        VectorHolder neg = VectorHolderFromFloat(fNegOne);
-        pmurray->velGoal = VectorScaleX(vel, neg.m_q);
+        ASEGA *pasega = (ASEGA *)pmurray->field_0x1030;
+        QW velocity = func_00204E38(pmurray, pasega, pasega->tLocal);
+        VectorHolder scale = VectorHolderFromFloat(-1.0f);
+        pmurray->velGoal = VectorScaleX(velocity, scale.m_q);
         pmurray->uTarget = 1.0f;
     }
 }

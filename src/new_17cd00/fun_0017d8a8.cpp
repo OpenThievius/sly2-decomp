@@ -26,19 +26,19 @@ void func_0017D8A8(GOALGOTO *goal)
     LINK *plink = pphys ? pphys->plink : 0;
     PATHZONE *zoneGuard = plink ? plink->zone : 0;
     PATHZONE *zoneTarget = PpathzoneFindPos(posTarget, 0);
-    int stay = 0;
+    int fStay = 0;
     if (zoneTarget == 0) {
-        stay = 1;
+        fStay = 1;
     } else if (zoneTarget != zoneGuard) {
         int count;
         if ((goal->cpzlink = CpzlinkFindPath(B_003DD490.ppzgraph, goal->pstep, posTarget, 1, 1, goal->apzlink)) <= 0) {
             if (goal->fLink == 0) {
-                stay = 1;
+                fStay = 1;
             } else {
                 count = CpzlinkFindPath(B_003DD490.ppzgraph, goal->pstep, posTarget, 0, 1, goal->apzlink);
                 goal->cpzlink = count;
                 if (count == 0) {
-                    stay = 1;
+                    fStay = 1;
                 } else {
                     PATHZONE *zoneNear;
                     if (goal->apzlink[0] == 0) {
@@ -54,7 +54,7 @@ void func_0017D8A8(GOALGOTO *goal)
             }
         }
     }
-    if (stay) {
+    if (fStay) {
         goal->targetResolved.pos = posGuard;
         goal->targetResolved.plo = 0;
         goal->targetResolved.pcrv = 0;

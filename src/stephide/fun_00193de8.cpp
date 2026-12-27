@@ -8,6 +8,8 @@
 
 /* ATTACH under its own name, so func_00193DE8 keeps its symbol */
 struct CRVFOLLOW : ATTACH {};
+/* how near an end of a fixed pole the player is stopped */
+#define POLE_END_MARGIN 50.0f
 extern "C" {
 extern QW g_2a2db0;
 void FindCrvClosestPointFromU(CRV *, QW, float, void *, QW *, QW *, float *, float *);
@@ -18,34 +20,36 @@ float SMinCrv(CRV *);
 float SMaxCrv(CRV *);
 }
 
-void func_00193DE8(CRVFOLLOW *follow)
+/* Hands the player the place on what he is attached to (Slot82); near an end of a fixed pole, depending on his speed and goal
+   velocity along it, holds him POLE_END_MARGIN inside that end. */
+void func_00193DE8(CRVFOLLOW *pattach)
 {
-    struct { QW pos; QW tangent; VectorHolder velocity; VectorHolder flip; } l;
-    switch (follow->kind) {
+    struct { QW pos; QW tangent; VectorHolder velocity; VectorHolder negate; } l;
+    switch (pattach->kind) {
     case 4:
-        l.pos = PosLoWorld(follow->ptarget);
-        follow->pjt->Slot82(0x23, follow->ptarget, l.pos, g_2a2db0, *follow->pjt->ppos);
+        l.pos = PosLoWorld(pattach->ptarget);
+        pattach->pjt->Slot82(0x23, pattach->ptarget, l.pos, g_2a2db0, *pattach->pjt->ppos);
         break;
     case 3: {
-        ATTACHPOLE *pcrv = (ATTACHPOLE *)follow->ptarget;
+        ATTACHPOLE *ppole = (ATTACHPOLE *)pattach->ptarget;
         int event = 0x22;
-        FindCrvClosestPointFromU(pcrv, *follow->pjt->ppos, follow->u, 0, &l.pos, &l.tangent, &follow->u, &follow->value);
-        if (pcrv->fSwing == 0 && pcrv->closed == 0) {
-            l.velocity.m_q = follow->pjt->GetVelocityVec();
+        FindCrvClosestPointFromU(ppole, *pattach->pjt->ppos, pattach->u, 0, &l.pos, &l.tangent, &pattach->u, &pattach->value);
+        if (ppole->fSwing == 0 && ppole->closed == 0) {
+            l.velocity.m_q = pattach->pjt->GetVelocityVec();
             float speed = LaneX(DotProduct(l.velocity.m_q, l.tangent));
-            QW *pmat = PmatLoWorld(follow->pjt);
-            float speedGoal = -LaneX(DotProduct(TransformVector(follow->pjt->velGoal, pmat[0], pmat[1], pmat[2]), l.tangent));
-            if ((speed < -2.0f || speedGoal < 2.0f) && follow->value < SMinCrv(pcrv) + 50.0f) {
+            QW *pmat = PmatLoWorld(pattach->pjt);
+            float speedGoal = -LaneX(DotProduct(TransformVector(pattach->pjt->velGoal, pmat[0], pmat[1], pmat[2]), l.tangent));
+            if ((speed < -2.0f || speedGoal < 2.0f) && pattach->value < SMinCrv(ppole) + POLE_END_MARGIN) {
                 event = 0x2A;
-                GetPathPosFromS(pcrv, SMinCrv(pcrv) + 50.0f, &l.pos, 0);
-            } else if ((2.0f < speed || -2.0f < speedGoal) && SMaxCrv(pcrv) - 50.0f < follow->value) {
+                GetPathPosFromS(ppole, SMinCrv(ppole) + POLE_END_MARGIN, &l.pos, 0);
+            } else if ((speed > 2.0f || speedGoal > -2.0f) && SMaxCrv(ppole) - POLE_END_MARGIN < pattach->value) {
                 event = 0x2A;
-                GetPathPosFromS(pcrv, SMaxCrv(pcrv) - 50.0f, &l.pos, 0);
-                l.flip.m_q = VectorFromFloat(-1.0f);
-                l.tangent = VectorScaleX(l.tangent, l.flip.m_q);
+                GetPathPosFromS(ppole, SMaxCrv(ppole) - POLE_END_MARGIN, &l.pos, 0);
+                l.negate.m_q = VectorFromFloat(-1.0f);
+                l.tangent = VectorScaleX(l.tangent, l.negate.m_q);
             }
         }
-        follow->pjt->Slot82(event, pcrv, l.pos, l.tangent, *follow->pjt->ppos);
+        pattach->pjt->Slot82(event, ppole, l.pos, l.tangent, *pattach->pjt->ppos);
         break;
     }
     }

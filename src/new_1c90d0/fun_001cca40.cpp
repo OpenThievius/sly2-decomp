@@ -1,15 +1,18 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
-struct TARGET_1CCA40 { u8 unknown_0x0[0xE0]; u32 flags; };
-struct SEEKER_1CCA40 { u8 unknown_0x0[0x1000]; u32 mask; };
-extern char B_003DD490;
-extern "C" int CploFindSwObjectsByClass(void *, int, int, int, int, TARGET_1CCA40 **);
-extern "C" TARGET_1CCA40 *func_001CCA40(SEEKER_1CCA40 *seeker, int classId)
+#include "carrypart.h"
+#include "jt.h"
+#include "sw.h"
+extern "C" SW B_003DD490;
+extern "C" int CploFindSwObjectsByClass(SW *, int, int, LO *, int, CARRYANCHOR **);
+/* The first anchor (class 0x14) found from ploContext that this player may use, or 0 */
+extern "C" CARRYANCHOR *func_001CCA40(JT *pjt, LO *ploContext)
 {
-    TARGET_1CCA40 *found[4];
-    int count = CploFindSwObjectsByClass(&B_003DD490, 0x401, 0x14, classId, 4, found);
-    for (int index = 0; index < count; index++) {
-        if (found[index]->flags & seeker->mask)
-            return found[index];
+    CARRYANCHOR *aplo[4];
+    int cplo = CploFindSwObjectsByClass(&B_003DD490, 0x401, 0x14, ploContext, 4, aplo);
+    for (int iplo = 0; iplo < cplo; iplo++) {
+        if (aplo[iplo]->grfPlayers & pjt->field_0x1000)
+            return aplo[iplo];
     }
     return 0;
 }

@@ -1,6 +1,14 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "murray.h"
+
 extern "C" int FMurrayOnFoot(MURRAY *self)
 {
- int s = self->state;
- switch (s) { case 0: case 1: case 9: case 10: return 1; } return 0;
+    switch (self->state) {
+    case MURRAYS_Stand:
+    case MURRAYS_Run:
+    case 9:
+    case 10:
+        return 1;
+    }
+    return 0;
 }

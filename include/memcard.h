@@ -13,6 +13,10 @@
 #define SAVE_DIRECTORY_NAME "BASCUS-97316YAOTWTD!"
 #endif
 
+#define SAVE_SLOT_COUNT 3
+/* the size of a buffer for the path of a file on the card */
+#define SAVE_PATH_SIZE 0x50
+
 /* The same entry as the save code keeps it (slot + 0x5408, 0x5C bytes): name, size, our flag bits, then the stamps. */
 typedef struct MCFILEINFO {
     /* 0x00 */ char name[0x44];
@@ -68,6 +72,8 @@ typedef struct MEMCARD {
     /* 0x10 */ s32 busy; /* 0x20 after InitMemcard, 0x21 once the thread is created */
 } MEMCARD;
 
+#define SAVEDATA_VALUES_SIZE 0x5400 /* the bytes of the save variables' values, ahead of the layout and checksum */
+
 /* The game save blob; SAVEDATA of SnapshotSaveData (0x5408 bytes). */
 #ifdef __cplusplus
 struct SAVEPATH;
@@ -75,7 +81,7 @@ struct SAVEPATH;
 typedef struct SAVEDATA {
     union {
         struct {
-            /* 0x0000 */ u8 unknown_0x0[0x5400];
+            /* 0x0000 */ u8 unknown_0x0[SAVEDATA_VALUES_SIZE];
             /* 0x5400 */ s32 nLayout;   /* ValidateSaveData, FSaveDataMatchesLayout: the offset of the last save variable */
             /* 0x5404 */ s32 nChecksum; /* the same: the sum of the save variables' records */
         };
@@ -107,11 +113,21 @@ typedef struct SAVE {
     /* 0x0018 */ s32 cardType;
     /* 0x001C */ s32 cFree;
     /* 0x0020 */ s32 formatted;
-    /* 0x0024 */ SLOT aslot[3];
+    /* 0x0024 */ SLOT aslot[SAVE_SLOT_COUNT];
     /* 0xFD50 */ SLOT *pslotCur;
     /* 0xFD54 */ SLOT *pslotNewest;
     /* 0xFD58 */ SLOT *pslotInit;
     /* 0xFD5C */ MEMCARD mc;
 } SAVE;
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void BuildSlotFilePath(SAVE *save, SLOT *slot, char *path);
+void SetSaveState(SAVE *save, int state);
+void StartBackgroundJob(MEMCARD *card, MCPMFARG startCallback);
+void WaitForBackgroundJob(MEMCARD *card);
+}
+#endif
 
 #endif

@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// 0x1C4080 GetPoVjoyMode
 #include "joy.h"
 #include "po.h"
 

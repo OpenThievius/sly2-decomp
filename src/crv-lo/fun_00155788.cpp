@@ -2,6 +2,7 @@
 #include "sly2.h"
 #include "clock.h"
 #include "goalpost.h"
+#include "goals.h"
 extern "C" {
 void Goal_Pop(GOAL **);
 GOAL *func_00205438(STEPGUARD *, int);
@@ -19,14 +20,14 @@ extern "C" void func_00155788(GOALPOSTRUN *pgoal, int state)
     pgoal->tState = g_2dded0.t;
     switch (state) {
     case 0: {
-        GOALPOSTWATCH *pwatch = (GOALPOSTWATCH *)func_00205438((STEPGUARD *)pgoal->pstep, 0xB5);
+        GOALPOSTWATCH *pwatch = (GOALPOSTWATCH *)func_00205438(GOAL_GUARD(pgoal), 0xB5);
         pwatch->ppost = pgoal->ppost;
         pwatch->ploTarget = pgoal->ptarget;
         pwatch->Activate();
-        ((STEPGUARDPOSTS *)pgoal->pstep)->tickPick = ((STEPGUARD *)pgoal->pstep)->field_0x33C;
+        ((STEPGUARDPOSTS *)pgoal->pstep)->tickPick = GOAL_GUARD(pgoal)->field_0x33C;
         break; }
     case 1: {
-        GOALNOTICE *pnotice = (GOALNOTICE *)func_00205438((STEPGUARD *)pgoal->pstep, 0xA5);
+        GOALNOTICE *pnotice = (GOALNOTICE *)func_00205438(GOAL_GUARD(pgoal), GOALCID_Notice);
         LO *ptarget = pgoal->ptarget;
         pnotice->field_0x40 = state;
         pnotice->ptarget = ptarget;

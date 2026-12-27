@@ -14,12 +14,12 @@ extern "C" void func_0017CD00(GOALB8 *pgoal, int state)
     pgoal->tState = g_2dded0.t;
     if (state != 0) {
         if (state == 1) {
-            GOALANIM *panim = (GOALANIM *)func_00205438(GOAL_GUARD(pgoal), 0x9D);
+            GOALANIM *panim = (GOALANIM *)func_00205438(GOAL_GUARD(pgoal), GOALCID_Anim);
             panim->sgs = 2;
             panim->Activate();
         }
     } else {
-        GOALANIM *panim = (GOALANIM *)func_00205438(GOAL_GUARD(pgoal), 0x9D);
+        GOALANIM *panim = (GOALANIM *)func_00205438(GOAL_GUARD(pgoal), GOALCID_Anim);
         panim->sgs = 9;
         panim->Activate();
     }

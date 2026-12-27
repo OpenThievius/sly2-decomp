@@ -11,20 +11,18 @@ extern "C" void FilterColorRgba8_1ed278(unsigned *);
 extern "C" void func_001EA8A8(void *pbis, PALETTE *ppalette)
 {
     ReadBufferedStreamBytes(pbis, 0x10, ppalette);
-    unsigned cb = ppalette->cword * 4;
+    unsigned cb = ppalette->cword * sizeof(u32);
     if (ppalette->ccond > 0) {
         short aicond[0x80];
         ReadBufferedStreamBytes(pbis, ppalette->ccond << 1, aicond);
-        int fConditionsHold = IsCurrentLevelListed(ppalette->ccond, aicond);
-        if (fConditionsHold == 0) {
+        if (!IsCurrentLevelListed(ppalette->ccond, aicond)) {
             if (ppalette->kind != 1)
                 SkipBufferedStreamBytes(pbis, cb);
             ppalette->kind = 0;
             return;
         }
     }
-    int kind = ppalette->kind;
-    if (kind != 1) {
+    if (ppalette->kind != 1) {
         PALETTE *ppaletteShared = PidFindInIdTableB_1ed5d0(ppalette->id);
         if (ppaletteShared != 0) {
             ppalette->pdata = ppaletteShared->pdata;

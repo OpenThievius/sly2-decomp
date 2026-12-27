@@ -5,13 +5,10 @@
 s32 GoalFollowCrv_FBlocked(GOAL *pgoalFollow);
 s32 GoalGoto_FBlocked(GOALGOTO *pgoal)
 {
-    s32 blocked = 0;
-    s32 state = pgoal->state;
-    if (state < 3) {
-        if (state > 0) {
-            return GoalFollowCrv_FBlocked(pgoal->pgoalChild);
-        }
-        return blocked;
+    switch (pgoal->state) {
+    case GOALGOTOSTATE_FollowPath:
+    case GOALGOTOSTATE_FollowToLink:
+        return GoalFollowCrv_FBlocked(pgoal->pgoalChild);
     }
-    return blocked;
+    return 0;
 }

@@ -16,12 +16,7 @@
 #include "lsg.h"
 #include "ps2inline.h"
 #include "cstackframe.h"
-
-/* the guard's world position (a quadword at 0x240): one reader, GoalPostWatch_Update */
-struct STEPPOSVIEW {
-    u8 unknown_0x0[0x240];
-    QW pos;
-};
+#include "suv_api.h"
 
 extern "C" int FGoalAnimDone(void *);
 
@@ -54,7 +49,7 @@ void func_00155D90(GOALPOSTWATCH *self)
             if (FGoalAnimDone(self->pgoalChild) != 0) {
                 QW target = PosLoWorld(self->ploPost);
                 STEP *pstep = self->pstep;
-                pstep->TranslateToPos(VectorSub(target, ((STEPPOSVIEW *)pstep)->pos));
+                pstep->TranslateToPos(VectorSub(target, pstep->posLocal));
                 self->pstep->Slot35(g_2a2dd0);
                 self->pstep->Slot36(g_2a2dd0);
                 self->tAnim = g_2dded0.t;
@@ -93,8 +88,6 @@ void func_00155D90(GOALPOSTWATCH *self)
 }
 
 struct DIFFICULTY;
-
-VU_VECTOR VecCombo(VU_FLOAT gA, VU_VECTOR vecA, VU_FLOAT gB, VU_VECTOR vecB);
 
 void func_001B44D8(int *pcgeom, GEOM ***papgeom);
 
@@ -193,7 +186,7 @@ extern "C" QW PosAimAtPlayer(BASIC *, QW pos)
     QW posPlayer = ScaleAddX(PosLoWorld(ppo), g_2a2dc0, VectorHolderFromFloat(50.0f).m_q);
     QW velocity = ppo->GetVelocityVec();
     VECTOR offset;
-    // retail puts the comparison in a register and tests that; the comparison written in the if scores 9
+    // the comparison is held in a local and then tested
     int fMoving = D_002BDC98 < Length(velocity);
     if (fMoving)
         *(QW *)&offset = LeadOffset(velocity, sDistance, suck);
@@ -217,9 +210,9 @@ extern "C" QW PosAimAtPlayer(BASIC *, QW pos)
             radBest = rad;
             break;
         }
-        float s = Length(VectorSub(pos, posEnd));
-        if (sBest < s) {
-            sBest = s;
+        float sClear = Length(VectorSub(pos, posEnd));
+        if (sBest < sClear) {
+            sBest = sClear;
             radBest = rad;
         }
     }
@@ -252,38 +245,24 @@ extern SLOTHEAP B_00452148;
 
 extern SLOTHEAP B_00452170;
 
-void guardposts__static_initialization_and_destruction_0(s32 fConstruct, s32 priority) {
-    s32 count;
-
-    if ((priority == 0xFFFF) && (fConstruct != 0)) {
-        count = B_002DD2E0 + 1;
-        B_002DD2E0 = count;
-        if (count == 1) {
+void guardposts__static_initialization_and_destruction_0(s32 fInit, s32 priority) {
+    if ((priority == 0xFFFF) && (fInit != 0)) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        count = B_002DD2E4 + 1;
-        B_002DD2E4 = count;
-        if (count == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        count = B_002DD2E8 + 1;
-        B_002DD2E8 = count;
-        if (count == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        count = B_002DD2EC + 1;
-        B_002DD2EC = count;
-        if (count == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        count = B_002DD2F0 + 1;
-        B_002DD2F0 = count;
-        if (count == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        count = B_002DD2F4 + 1;
-        B_002DD2F4 = count;
-        if (count == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }

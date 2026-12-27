@@ -20,7 +20,6 @@ XF *func_001F4C58(SLY *, s32, s32);
 extern s32 D_002BF1B0;
 extern QW g_2a2dd0;
 void PostSlyLoad(SLY *psly) {
-    void *pact;
     PostJtLoad();
     SetSoProperties(psly, 0x12, &D_002BF1B0);
     psly->field_0x10B8 = func_001F4C58(psly, 0x138, 1);
@@ -45,7 +44,7 @@ void PostSlyLoad(SLY *psly) {
     psly->alookat[4] = CreateXfActadj(psly, psly->field_0x19D4, 7);
     psly->plookatBit5 = CreateXfActadj((SO *)psly->apartHide[0], ((SO *)psly->apartHide[0])->pxfLinear, 5);
     psly->plookatBit6 = CreateXfActadj(psly, psly->pxfCane, 5);
-    pact = func_0012DC18(psly, psly->pxfCane, 5, 5, 2, g_2a2dd0);
+    void *pact = func_0012DC18(psly, psly->pxfCane, 5, 5, 2, g_2a2dd0);
     psly->field_0x1A00 = pact;
     RemoveXfAct(psly, psly->pxfCane, pact);
     InitJtLookRig(psly, 0x17);

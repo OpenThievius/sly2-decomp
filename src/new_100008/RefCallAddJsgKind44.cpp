@@ -2,14 +2,15 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-extern "C" void *func_001E15F0(BASIC *);
+struct JSG;
+extern "C" void func_001E15F0(JSG *);
 
-extern "C" CRef RefCallAddJsgKind44(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallAddJsgKind44(JSG *jsg, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
-    func_001E15F0(object);
-    return refResult;
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    func_001E15F0(jsg);
+    return ref;
 }
 

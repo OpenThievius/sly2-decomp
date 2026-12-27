@@ -7,7 +7,9 @@
 #include "jt.h"
 #include "phys.h"
 #include "link.h"
-
+#include "sly.h"
+#include "murray.h"
+#include "bentley.h"
 
 extern "C" {
 void func_001EEF98(GOALPARTNERFOLLOW *);
@@ -22,8 +24,8 @@ int GoalPartnerAttackMurray_FIdle(void *);
 int GoalPartnerAttackBentley_FIdle(void *);
 void func_001457A8(GOALPARTNERFOLLOW *);
 void SetAsegaSpeed(ASEGA *, float);
-int FCheckLm__FP2LMf(LM *, float);
 }
+int FCheckLm(LM *, float);
 extern "C" LM D_002BD330;
 extern "C" LM D_002BD338;
 extern "C" float g_2bd340;
@@ -54,12 +56,8 @@ extern "C" void func_001453F0(GOALPARTNERFOLLOW *pgoal)
     float sEnemy;
     if (ploEnemy) {
         QW posEnemy = PosLoWorld(ploEnemy);
-        QW lengthSelf = SquaredLength(VectorSub(posEnemy, posSelf));
-        QW lengthLeader = SquaredLength(VectorSub(posEnemy, posLeader));
-        QW sSelf = SqrtX(lengthSelf);
-        QW sFromLeader = SqrtX(lengthLeader);
-        float sToSelf = LaneX(sSelf);
-        float sToLeader = LaneX(sFromLeader);
+        float sToSelf = LaneX(SqrtX(SquaredLength(VectorSub(posEnemy, posSelf))));
+        float sToLeader = LaneX(SqrtX(SquaredLength(VectorSub(posEnemy, posLeader))));
         sEnemy = sToLeader <? sToSelf;
     } else {
         sEnemy = 3.402823466e+38f;
@@ -67,36 +65,36 @@ extern "C" void func_001453F0(GOALPARTNERFOLLOW *pgoal)
     while (!func_001EF0A8(pgoal)) {
         int state = pgoal->state;
         switch (state) {
-        case 0:
+        case GOALPARTNERFOLLOWSTATE_Follow:
             if (func_001459C0(pgoal)) {
-                func_00145B18(pgoal, 1);
-            } else if (FCheckLm__FP2LMf(&D_002BD330, sEnemy)) {
+                func_00145B18(pgoal, GOALPARTNERFOLLOWSTATE_Warp);
+            } else if (FCheckLm(&D_002BD330, sEnemy)) {
                 pgoal->ploTarget = ploEnemy;
-                func_00145B18(pgoal, 2);
+                func_00145B18(pgoal, GOALPARTNERFOLLOWSTATE_Attack);
             }
             break;
-        case 1:
+        case GOALPARTNERFOLLOWSTATE_Warp:
             if (((JT *)pgoal->pstep)->jmpState == -1)
-                func_00145B18(pgoal, 0);
+                func_00145B18(pgoal, GOALPARTNERFOLLOWSTATE_Follow);
             break;
-        case 2:
+        case GOALPARTNERFOLLOWSTATE_Attack:
             if (func_001459C0(pgoal)) {
-                func_00145B18(pgoal, 1);
-            } else if (!FCheckLm__FP2LMf(&D_002BD338, sEnemy)) {
-                func_00145B18(pgoal, 0);
+                func_00145B18(pgoal, GOALPARTNERFOLLOWSTATE_Warp);
+            } else if (!FCheckLm(&D_002BD338, sEnemy)) {
+                func_00145B18(pgoal, GOALPARTNERFOLLOWSTATE_Follow);
             } else {
                 switch (CidGetBasic(pgoal->pstep)) {
-                case 0x36:
+                case CID_MURRAY:
                     if (GoalPartnerAttackMurray_FIdle(pgoal->pgoalChild))
-                        func_00145B18(pgoal, 0);
+                        func_00145B18(pgoal, GOALPARTNERFOLLOWSTATE_Follow);
                     break;
-                case 0x37:
+                case CID_BENTLEY:
                     if (GoalPartnerAttackBentley_FIdle(pgoal->pgoalChild))
-                        func_00145B18(pgoal, 0);
+                        func_00145B18(pgoal, GOALPARTNERFOLLOWSTATE_Follow);
                     break;
-                case 0x35:
+                case CID_SLY:
                     if (GoalPartnerAttackSly_FIdle(pgoal->pgoalChild))
-                        func_00145B18(pgoal, 0);
+                        func_00145B18(pgoal, GOALPARTNERFOLLOWSTATE_Follow);
                     break;
                 }
             }
@@ -105,7 +103,7 @@ extern "C" void func_001453F0(GOALPARTNERFOLLOW *pgoal)
         if (pgoal->state == state)
             break;
     }
-    if (pgoal->state != 0)
+    if (pgoal->state != GOALPARTNERFOLLOWSTATE_Follow)
         return;
     PHYS *pphys = pgoal->pstep->pphys;
     LINK *plink = pphys ? pphys->plink : 0;
@@ -116,7 +114,7 @@ extern "C" void func_001453F0(GOALPARTNERFOLLOW *pgoal)
     if (fFar)
         func_001457A8(pgoal);
     if (ploSelf->field_0x1030) {
-        float u = GLimit((sLeader - pgoal->dMin) / (pgoal->dMax - pgoal->dMin), 0.0f, 1.0f);
-        SetAsegaSpeed((ASEGA *)ploSelf->field_0x1030, (1.0f - u) * pgoal->svtNear + u * pgoal->svtFar);
+        float uSpeed = GLimit((sLeader - pgoal->dMin) / (pgoal->dMax - pgoal->dMin), 0.0f, 1.0f);
+        SetAsegaSpeed((ASEGA *)ploSelf->field_0x1030, (1.0f - uSpeed) * pgoal->svtNear + uSpeed * pgoal->svtFar);
     }
 }

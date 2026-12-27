@@ -7,9 +7,9 @@ extern "C" void DeferLoRemove(BASIC *);
 extern "C" CRef RefCallDeferLoRemove(BASIC *object, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     DeferLoRemove(object);
-    return refResult;
+    return ref;
 }
 

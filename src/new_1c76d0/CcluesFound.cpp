@@ -9,15 +9,13 @@ void CopyAb(void *destination, void *source, unsigned int count);
 extern "C" {
 int IdCurrentLevel();
 SAVEPATH *func_002109B8(int idLevel);
-int FFindSaveVar(SAVEVARS *save, SAVEPATH *path, SAVEVARLOC *psavevarloc);
 unsigned *PvFindSaveVar(SAVEVARS *save, SAVEPATH *path, void *defaultValue);
 int SymidFindSymtab(SYMTAB *symtab, const char *name);
 extern SW B_003DD490;
 extern const char RO_002A7788[];
 }
 
-// CopyAb is declared `void`: retail's CopyAb uses $v0 only as scratch and returns nothing, and a `void *` return made the call set a dead
-// $v0 (score 4). The locals are real (an array, a SAVEPATH, what FFindSaveVar finds), no padding struct.
+/* Counts the clues found in the current level: the bits set in the saved words of its clue records. */
 int CcluesFound()
 {
     int idLevel = IdCurrentLevel();

@@ -7,19 +7,18 @@
 #include "job.h"
 #include "causescope.h"
 #include "cstackframe.h"
-struct ACT;
+#include "jobmgr.h"
 extern "C" {
 extern int B_002DEB28;
-extern ACT B_002DEB30;
+extern JOBMGR B_002DEB30;
 extern SAVE B_002E65E0;
 extern SW B_003DD490;
 void CollectTaskPrerequisites(TASK *, int, int *, TASK **);
 int FTaskRunning(TASK *);
 int IEpisodeCurrent(void);
-int NPercentComplete(ACT *);
+int NPercentComplete(JOBMGR *);
 void NotifyJobTaskState(JOB *, TASK *);
 void *AllocateZeroedBackMemory(ALLOCREQ *);
-void SetTaskStateCascade(TASK *, int);
 void TryAutosave(SAVE *, int);
 }
 static inline ALLOCREQ *Aligned(ALLOCREQ *request)
@@ -33,34 +32,33 @@ static inline void *PvAllocStackClear(int cb)
     req.cb = cb;
     return AllocateZeroedBackMemory(Aligned(&req));
 }
-/* Sets a task's state: the prerequisites (state 1, 2) or dependents (3) are set first, each under the task's cause; then the episode's
-   percentage goes to the save, and a task that just became complete notifies its job or autosaves. B_002DEB28 guards against re-entry. */
+/* Sets a task's state. Going to 1, 2 or 3 first raises the prerequisites that are behind, each under this task's cause; then the task and
+   its dependents are updated, the episode's percentage goes to the save, and a task that just became complete notifies its job or may
+   autosave. B_002DEB28 guards against re-entry. */
 extern "C" void SetTaskState(TASK *self, int state)
 {
     int old = self->state;
     if (state == old) return;
     if (B_002DEB28 != 0) return;
-    int mode = -1;
+    int statePrerequisite = -1;
     B_002DEB28 = 1;
     switch (state) {
     case 0:
         break;
     case 1:
     case 2:
-        mode = 2;
+        statePrerequisite = 2;
         break;
     case 3:
-        mode = 3;
+        statePrerequisite = 3;
         break;
     }
-    if (mode != -1) {
+    if (statePrerequisite != -1) {
         CStackFrame frame;
-        int ctask;
-        TASK **aptask;
-        ctask = 0;
-        aptask = (TASK **)PvAllocStackClear(B_003DD490.ctask << 2);
+        int ctask = 0;
+        TASK **aptask = (TASK **)PvAllocStackClear(B_003DD490.ctask << 2);
         self->pending = state;
-        CollectTaskPrerequisites(self, mode, &ctask, aptask);
+        CollectTaskPrerequisites(self, statePrerequisite, &ctask, aptask);
         for (int index = 0; index < ctask; index++) {
             TASK *task = aptask[index];
             CAUSESCOPE scope(task, self->cause, self->causeArg);
@@ -85,14 +83,14 @@ extern "C" void SetTaskState(TASK *self, int state)
             if (self->job != 0) return;
         }
         if (self->cprereq != 0) {
-            int ok = 1;
+            int allHaveJob = 1;
             for (int index = 0; index < self->cdep; index++) {
                 if (self->adep[index]->job == 0) {
-                    ok = 0;
+                    allHaveJob = 0;
                     break;
                 }
             }
-            if (ok == 0) return;
+            if (allHaveJob == 0) return;
         }
         TryAutosave(&B_002E65E0, 0);
     }

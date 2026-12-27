@@ -17,9 +17,8 @@ void snd_FormatVarargs(char *format, ...) {
     va_list args;
 #endif
     int buf[4];
-    int wasFlagged;
     buf[0] = 0;
-    wasFlagged = func_00239450();
+    int wasFlagged = func_00239450();
 #ifdef __mips__
     args = (char *)__builtin_next_arg(format) - 56;
     func_00235B08((void *)func_002368A0, (char *)buf, 0xFFFFFFFF, format, args);

@@ -16,7 +16,6 @@ s32 scePadPortOpen(s32 port, s32 slot, PADFRAME *frames)
 {
     s32 index;
     PADFRAME *frame;
-    PADOPENREQUEST *request;
     if (((uptr)frames & 0x3F) != 0) {
         if (D_002C830C != 0)
             func_00236960("libpad: buffer addr is not 64 byte align. %08x\n", frames);
@@ -35,7 +34,7 @@ s32 scePadPortOpen(s32 port, s32 slot, PADFRAME *frames)
         memset(frame, 0xFF, 0x20);
         frame->length = 0;
     }
-    request = &B_004507C0;
+    PADOPENREQUEST *request = &B_004507C0;
     request->command = 1;
     request->port = port;
     request->slot = slot;

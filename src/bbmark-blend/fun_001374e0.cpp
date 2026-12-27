@@ -2,8 +2,7 @@
 #include "types.h"
 #include "xp.h"
 extern float D_FLT_002BC9B4;
-void func_001374E0(void *arg1, XP *pxp, int unused)
+void func_001374E0(void *arg0, XP *pxp, int arg2)
 {
-    float f = D_FLT_002BC9B4;
-    pxp->friction = f;
+    pxp->friction = D_FLT_002BC9B4;
 }

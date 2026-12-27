@@ -15,16 +15,15 @@ extern QW g_2a2dd0;
 }
 extern "C" void func_0017E9B0(GOALSNAPTOPOINT *pgoal)
 {
-    QW pos;
     Goal_Pop(&pgoal->pgoalChild);
-    pos = func_001C1EC0(&pgoal->target, PosLoWorld(pgoal->pstep));
+    QW pos = func_001C1EC0(&pgoal->target, PosLoWorld(pgoal->pstep));
     if (!FFindSurfaceAlongUp(&pos, 1, 0, 150.0f, -250.0f))
         func_0017D608(&pos);
     if (((STEPGUARD *)pgoal->pstep)->grf & 1) {
-        GOALJUMP *pmove = (GOALJUMP *)func_00205438(pgoal->pstep, 0xAC);
-        pmove->posTarget = pos;
-        pmove->fTrackTarget = 1;
-        pmove->Activate();
+        GOALJUMP *pjump = (GOALJUMP *)func_00205438(pgoal->pstep, GOALCID_Jump);
+        pjump->posTarget = pos;
+        pjump->fTrackTarget = 1;
+        pjump->Activate();
     } else {
         ClearGuardPathMode((STEPGUARD *)pgoal->pstep);
         pos = VectorSub(pos, pgoal->pstep->posLocal);

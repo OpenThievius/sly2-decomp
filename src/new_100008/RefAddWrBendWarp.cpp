@@ -5,12 +5,12 @@
 struct WR;
 extern "C" void AddOscillatorWobble(WR *);
 
-extern "C" CRef RefAddWrBendWarp(WR *object, int count, CRef *args)
+extern "C" CRef RefAddWrBendWarp(WR *wr, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
-    AddOscillatorWobble(object);
-    return refResult;
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    AddOscillatorWobble(wr);
+    return ref;
 }
 

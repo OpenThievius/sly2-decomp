@@ -10,7 +10,7 @@ extern "C" MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW, QW);
 void func_0017D1F0(GOAL *pgoal)
 {
     func_001EEF70(pgoal);
-    GOALANIM *panim = (GOALANIM *)func_00205438(GOAL_GUARD(pgoal), 0x9D);
+    GOALANIM *panim = (GOALANIM *)func_00205438(GOAL_GUARD(pgoal), GOALCID_Anim);
     panim->sgs = 2;
     panim->Activate();
     STEPGUARD *pguard = GOAL_GUARD(pgoal);

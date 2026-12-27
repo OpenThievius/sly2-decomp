@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "timedcall.h"
 #include "vu0inline.h"
+#include "cref.h"
+#include "splicebuiltins.h"
 
 extern "C" CRef *SetScriptValueVector(CRef *, VECTOR *);
 struct MATRIX { QW row[4]; };
 struct CFrame;
-CRef *SetScriptValueMatrix(CRef *, MATRIX *);
 
 static inline void SubtractMatrix(MATRIX4 *target, MATRIX4 *source)
 {
@@ -41,7 +42,7 @@ extern "C" CRef SubtractScriptValues(int count, CRef *arguments, CFrame *frame)
     result.m_tagk = TAGK_Nil;
     TAGK tag = arguments->m_tagk;
     CPair *operand;
-    if (arguments[1].m_tagk != 0)
+    if (arguments[1].m_tagk != SCRIPT_TAG_EMPTY_LIST)
         operand = ListPairs(arguments[1]);
     else
         operand = 0;

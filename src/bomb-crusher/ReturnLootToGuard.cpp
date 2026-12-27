@@ -4,16 +4,17 @@
 extern "C" {
 s32 FIsLoInWorld(void *);
 void SetLootState(LOOT *, s32);
-void ReturnLootToGuard(LOOT *loot, int unused) {
-    if (loot->state == 5) {
-        void *pguard = loot->pguard;
-        loot->pguard = 0;
-        LOOTDEF *plootdefSel = loot->plootdefSel;
-        SetLootState(loot, 0);
-        if ((pguard != 0) && (FIsLoInWorld(pguard) != 0)) {
-            loot->pguard = pguard;
-            loot->plootdefSel = plootdefSel;
-            SetLootState(loot, 1);
+/* A dropped loot disappears; if the guard it came from is still in the world, he carries it again. */
+void ReturnLootToGuard(LOOT *ploot, int unused) {
+    if (ploot->state == LOOTS_DROPPED) {
+        CRFODB *pguard = ploot->pguard;
+        ploot->pguard = 0;
+        LOOTDEF *plootdefSel = ploot->plootdefSel;
+        SetLootState(ploot, LOOTS_GONE);
+        if (pguard != 0 && FIsLoInWorld(pguard) != 0) {
+            ploot->pguard = pguard;
+            ploot->plootdefSel = plootdefSel;
+            SetLootState(ploot, LOOTS_CARRIED);
         }
     }
 }

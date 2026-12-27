@@ -9,7 +9,6 @@
 extern "C" {
 void *memset(void *, int, unsigned int);
 void *AllocateBackMemory(ALLOCREQ *);
-void BindAsegChn(ASEG *, ALO *, ASEGCHN *, SO **, XF **);
 MATRIX4 BuildXfLocalMatrix(XF *, QW);
 MATRIX4 BuildXfAngularRateMatrix(XF *, MATRIX4 *, QW, QW);
 MATRIX4 BuildXfLinearRateMatrix(XF *, QW);
@@ -66,7 +65,7 @@ extern "C" void PredictAsegEffect(ASEG *paseg, ALO *paloRoot, float t, float svt
     apxfChn = (XF **)PvAllocStack(paseg->cchn * sizeof(XF *));
     for (ichn = 0; ichn < paseg->cchn; ichn++) {
         pchn = &paseg->achn[ichn];
-        if (pchn->grf & 0x40000000) {
+        if (pchn->fStrip) {
             apxfChn[ichn] = 0;
         } else {
             SO *pso;
@@ -76,7 +75,7 @@ extern "C" void PredictAsegEffect(ASEG *paseg, ALO *paloRoot, float t, float svt
     for (XF *pxf = pxfLeaf; pxf != pxfBasis; pxf = pxf->pxfParent) {
         for (ichn = 0; ichn < paseg->cchn; ichn++) {
             pchn = &paseg->achn[ichn];
-            if (pxf == apxfChn[ichn] && (pchn->grf & 0x80000000) == 0) {
+            if (pxf == apxfChn[ichn] && !pchn->fAlt) {
                 pchn->panim->GetValues(t, svt, (float *)&avec[0], (float *)&avec[1]);
                 matLocal = BuildXfLocalMatrix(pxf, avec[0]);
                 switch (pxf->dof) {

@@ -16,10 +16,8 @@ void *malloc(int);
 void func_0023F710(EHREGION *region) {
     Builder_23F710 builder;
     EHFDE **cursor;
-    EHFDE **list;
-    EHFDE **list2;
     int total;
-    list = region->entries;
+    EHFDE **list = region->entries;
     if (list != 0) {
         cursor = list;
         total = 0;
@@ -37,7 +35,7 @@ void func_0023F710(EHREGION *region) {
     builder.secondCount = 0;
     builder.low = 0xFFFFFFFF;
     builder.high = 0;
-    list2 = region->entries;
+    EHFDE **list2 = region->entries;
     if (list2 != 0) {
         cursor = list2;
         while (*cursor != 0) {

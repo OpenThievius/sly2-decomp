@@ -1,22 +1,40 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
-#include "jt.h"
+#include "sly.h"
+#include "asega.h"
+#include "clock.h"
+#include "joy.h"
+#include "stepguard.h"
+#include "xa.h"
+#include "sw.h"
+#include "tn.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "carrythrow.h"
+#include "jtpipe.h"
+#include "binoc.h"
 
-/* SetJtState: leave the old state (jts), enter the new one, set the behaviour substate (jtbs), stamp the times, set the lookats,
-   start the state's sound and apply its animation (an ASEG or a state machine). Fields past JT's 0x1320 bytes are Sly's. */
+/* SetJtState: leave the old state (jts), enter the new one, set the substate, stamp the times, set the lookats, start the state's
+   sound and apply its animation (an ASEG or a state machine). */
 
-#define FIELD(type, offset) (*(type *)((char *)pjt + (offset)))
-
-struct SM;
-struct SO;
-struct XA;
-struct SW;
-struct ASEG;
 enum OID { OID_NIL = -1 };
-struct MATROWS3 { QW row[3]; };
 struct EFFECT { QW mat[3]; QW pos; };
+
+/* the object of a hang or jtcs state (SLY::ploJtcs), as SetJtState reads it */
+struct HANGTARGET : LO {
+    u8 unknown_0x50[0xB0];
+    /* 0x100 */ TN *ptn;      /* the tunnel the player is put into */
+    u8 unknown_0x104[0x20];
+    /* 0x124 */ s32 sideHang; /* which way the player hangs: 2 reversed, 1 forward, 0 the way nearer the stick */
+    u8 unknown_0x128[0x4];
+    /* 0x12C */ s32 sfx;      /* the sound of grabbing it */
+};
+
+/* the object of state 0x15 (SLY::field_0x1F18), as SetJtState reads it */
+struct SPIREOBJ : LO {
+    u8 unknown_0x50[0xC0];
+    /* 0x110 */ TN *ptn;
+};
 
 void RemoveSoXa(SO *pso, XA *pxa);
 void FreeSwXaList(SW *psw, XA *pxa);
@@ -69,7 +87,7 @@ void bevy_player_p13_18df50(JT *pjt, int arg);
 int FGadgetAcquired(int gadget);
 void func_0018E1E0(JT *pjt);
 void SetStepRadTargetDir(JT *pjt, QW dir);
-void PredictAsegEffect(ASEG *paseg, JT *pjt, int arg2, int arg3, float t, float svt, EFFECT *peffect, int arg7);
+void PredictAsegEffect(ASEG *paseg, JT *pjt, XF *arg2, XF *arg3, float t, float svt, EFFECT *peffect, int arg7);
 void Spire_FindClosestPoint(LO *pspire, QW pos, int arg2, void *presult, int arg4, int arg5);
 void ReblendAsegbl(void *pasegbl);
 void SetJtLookats(JT *pjt, int grf);
@@ -77,7 +95,6 @@ void RetractAsega(LO *pasega);
 void RetractSma(LO *psma);
 void ApplyAseg(ASEG *paseg, JT *pjt, float t, float svt, int grfapl, void *phandle);
 LO *PsmaApplySmEx(SM *psm, JT *pjt, int oid, int grfapl, int grfsmt);
-extern float g_2dded0;
 extern QW g_2a2dd0;
 extern char B_002DEB30[];
 extern SW B_003DD490;
@@ -88,14 +105,15 @@ extern float D_002BF358;
 extern float D_002BF35C;
 }
 
-static inline void ClearVectorXyz(VECTOR *pv)
+static inline void ClearVectorXyz(QW *pqw)
 {
+    VECTOR *pv = (VECTOR *)pqw;
     pv->z = 0.0f;
     pv->y = 0.0f;
     pv->x = 0.0f;
 }
 
-extern "C" void SetJtState(JT *pjt, int jtsNew, int jtbsNew)
+extern "C" void SetJtState(SLY *psly, int jtsNew, int jtbsNew)
 {
     float radHeading;
     LO *pexpl;
@@ -110,30 +128,30 @@ extern "C" void SetJtState(JT *pjt, int jtsNew, int jtbsNew)
     int grfsmt = 0xFFFC;
     int fKeepAnim = 0;
 
-    if (FIELD(int, 0x18C8) == jtsNew) {
-        if (FIELD(int, 0x18D0) == jtbsNew) {
+    if (psly->jts == jtsNew) {
+        if (psly->field_0x18D0 == jtbsNew) {
             return;
         }
     } else {
         if (jtsNew == 2) {
-            switch (FIELD(int, 0x18C8)) {
+            switch (psly->jts) {
             case 3:
             case 0x16:
-                FIELD(int, 0x37C) = FIELD(int, 0x18C4);
+                psly->field_0x37C = psly->ploJtcs;
                 break;
             case 8:
-                FIELD(int, 0x37C) = FIELD(int, 0xF5C);
+                psly->field_0x37C = psly->field_0xF5C;
                 break;
             case 0x15:
-                FIELD(int, 0x37C) = FIELD(int, 0x1F18);
+                psly->field_0x37C = psly->field_0x1F18;
                 break;
             default:
-                FIELD(int, 0x37C) = 0;
+                psly->field_0x37C = 0;
                 break;
             }
         }
 
-        switch (FIELD(int, 0x18C8)) {
+        switch (psly->jts) {
         case 2: {
             switch (jtsNew) {
             case 3:
@@ -141,33 +159,33 @@ extern "C" void SetJtState(JT *pjt, int jtsNew, int jtbsNew)
             case 0x12:
                 break;
             case 7:
-                if (FIELD(int, 0x4C8) == 1) {
+                if (psly->attachKind == 1) {
                     break;
                 }
             default: {
                 void *pemitter = NewEmitter(0x3D);
-                SetEmitterUnpositioned(pemitter, pjt);
+                SetEmitterUnpositioned(pemitter, psly);
                 SetAmbVolume(pemitter, 0.7f);
                 SetAmbRange(pemitter, 500.0f, 1000.0f);
                 break;
             }
             }
-            if (FIELD(int, 0x18D8) == 0 && jtsNew != 8 && jtsNew != 3 && jtsNew != 0x16) {
-                SetJtJtcs(pjt, -1);
+            if (psly->jtcs == 0 && jtsNew != 8 && jtsNew != 3 && jtsNew != 0x16) {
+                SetJtJtcs(psly, -1);
             }
-            if (FIELD(int, 0x108C) == 0) {
+            if (psly->field_0x108C == 0) {
                 pexpl = 0;
                 switch (jtsNew) {
                 case 7:
-                    switch (FIELD(int, 0x4C8)) {
+                    switch (psly->attachKind) {
                     case 1:
                         break;
                     case 3:
                     case 4:
-                        pexpl = FIELD(LO *, 0x1AAC);
+                        pexpl = psly->field_0x1AAC;
                         break;
                     default:
-                        pexpl = FIELD(LO *, 0x1AA8);
+                        pexpl = psly->field_0x1AA8;
                         break;
                     }
                     break;
@@ -176,7 +194,7 @@ extern "C" void SetJtState(JT *pjt, int jtsNew, int jtbsNew)
                 case 5:
                 case 9:
                 case 0x18:
-                    pexpl = FIELD(LO *, 0x1AA8);
+                    pexpl = psly->field_0x1AA8;
                     break;
                 }
                 if (pexpl != 0) {
@@ -185,145 +203,143 @@ extern "C" void SetJtState(JT *pjt, int jtsNew, int jtbsNew)
                     pexpl->Remove();
                 }
             }
-            SetJmpBodyState((char *)pjt + 0x2C0, -1, 0);
+            SetJmpBodyState(psly->PvJmp(), -1, 0);
             break;
         }
         case 3: {
-            XA *pxa;
-            FIELD(LO *, 0x18C4)->HandleSpliceEvent(6, 0, 0, 0, 0);
-            UnsubscribeLoObject(FIELD(LO *, 0x18C4), pjt);
-            SetJtJtcs(pjt, -1);
-            RemoveXfAct(pjt, FIELD(void *, 0x19C0), FIELD(void *, 0x1A00));
-            pxa = FIELD(XA *, 0x1900);
+            psly->ploJtcs->HandleSpliceEvent(6, 0, 0, 0, 0);
+            UnsubscribeLoObject(psly->ploJtcs, psly);
+            SetJtJtcs(psly, -1);
+            RemoveXfAct(psly, psly->pxfCane, psly->field_0x1A00);
+            XA *pxa = (XA *)psly->phangbody;
             if (pxa != 0) {
-                RemoveSoXa(*(SO **)((char *)pxa + 4), pxa);
-                FreeSwXaList(&B_003DD490, FIELD(XA *, 0x1900));
-                FIELD(XA *, 0x1900) = 0;
+                RemoveSoXa(psly->phangbody->pso, pxa);
+                FreeSwXaList(&B_003DD490, (XA *)psly->phangbody);
+                psly->phangbody = 0;
             }
-            func_00140C88(pjt, 0);
+            func_00140C88(psly, 0);
             break;
         }
         case 8: {
-            int jtcs;
-            SetJtPipeState((char *)pjt + 0xF50, -1);
-            jtcs = -1;
-            if (jtsNew == 2 && FIELD(int, 0x14D8) != 0) {
+            SetJtPipeState(psly->PvPipe(), JTPIPES_Nil);
+            int jtcs = -1;
+            if (jtsNew == 2 && psly->apasegHide[1] != 0) {
                 jtcs = 0xB;
             }
-            SetJtJtcs(pjt, jtcs);
+            SetJtJtcs(psly, jtcs);
             break;
         }
         case 7:
-            SetAttachSubstate((char *)pjt + 0x4C0, -1);
+            SetAttachSubstate(psly->PvAttach(), -1);
             break;
         case 4:
-            SetJtZapState((char *)pjt + 0xDF0, -1);
+            SetJtZapState(psly->PvZap(), -1);
             break;
         case 0x17:
-            CarryThrow_SetState((char *)pjt + 0x11B0, -1);
+            CarryThrow_SetState(psly->PvCarry(), CARRYTHROWS_Nil);
             break;
         case 6:
-            bevy_player_p25_1375d0((char *)pjt + 0x1FF0, -1);
+            bevy_player_p25_1375d0(psly->PvPart1FF0(), -1);
             break;
         case 9:
-            FIELD(int, 0x18C0) = 0;
-            func_001F2A60(pjt, FIELD(int, 0x1A90));
+            psly->ptarget = 0;
+            func_001F2A60(psly, psly->field_0x1A90);
             break;
         case 0:
-            SetXfKind(pjt, FIELD(void *, 0x58), 2);
-            SetXfKind(pjt, FIELD(void *, 0x5C), 2);
-            switch (FIELD(int, 0x18D8)) {
+            SetXfKind(psly, psly->pxfLinear, 2);
+            SetXfKind(psly, psly->pxfAngular, 2);
+            switch (psly->jtcs) {
             case 6:
-                SetJtJtcs(pjt, 4);
+                SetJtJtcs(psly, 4);
                 break;
             case 7:
-                SetJtJtcs(pjt, 5);
+                SetJtJtcs(psly, 5);
                 break;
             case 8:
             case 9:
-                SetJtJtcs(pjt, -1);
+                SetJtJtcs(psly, -1);
                 break;
             case 0xC:
                 if (jtbsNew != 6) {
-                    SetJtJtcs(pjt, 0xE);
+                    SetJtJtcs(psly, 0xE);
                 }
                 break;
             case 0xD:
                 if (jtbsNew != 7) {
-                    SetJtJtcs(pjt, 0xF);
+                    SetJtJtcs(psly, 0xF);
                 }
                 break;
             }
-            ScheduleJtGlance(pjt);
+            ScheduleJtGlance(psly);
             break;
         case 0xB:
-            FIELD(int, 0x10E0) &= ~2;
+            psly->fFocusBusy &= ~2;
             break;
         case 1:
         case 10:
         case 12: {
-            char *pasega = FIELD(char *, 0x1030);
-            FIELD(float, 0x1A0) = *(float *)(pasega + 0x1C) / *(float *)(*(char **)(pasega + 0x14) + 0x74);
+            ASEGA *pasega = (ASEGA *)psly->field_0x1030;
+            psly->uPhase = pasega->tLocal / pasega->paseg->tLength;
             break;
         }
         case 0x10:
-            if (FIELD(void *, 0x1030) != 0 && !FAsegaGone(FIELD(void *, 0x1030))) {
-                func_00209EE0(FIELD(void *, 0x10DC));
+            if (psly->field_0x1030 != 0 && !FAsegaGone(psly->field_0x1030)) {
+                func_00209EE0(psly->field_0x10DC);
             }
-            FIELD(int, 0x1D2C) = 0;
-            FIELD(int, 0x10E0) &= ~4;
+            psly->field_0x1D2C = 0;
+            psly->fFocusBusy &= ~4;
             break;
         case 0x12:
         case 0x13:
         case 0x14:
-            SetXfKind(pjt, FIELD(void *, 0x58), 2);
-            SetXfKind(pjt, FIELD(void *, 0x5C), 2);
+            SetXfKind(psly, psly->pxfLinear, 2);
+            SetXfKind(psly, psly->pxfAngular, 2);
             break;
         case 0x15:
-            SetSoCnstrForce(pjt, 0);
-            FIELD(LO *, 0x1F18)->HandleSpliceEvent(6, 0, 0, 0, 0);
-            if (FIELD(int, 0x1024) == *(int *)((char *)FIELD(LO *, 0x1F18) + 0x110)) {
-                func_00140C88(pjt, 0);
+            SetSoCnstrForce(psly, 0);
+            psly->field_0x1F18->HandleSpliceEvent(6, 0, 0, 0, 0);
+            if (psly->ptn == ((SPIREOBJ *)psly->field_0x1F18)->ptn) {
+                func_00140C88(psly, 0);
             }
-            FIELD(LO *, 0x1F18) = 0;
+            psly->field_0x1F18 = 0;
             break;
         case 0x16:
-            SetSoCnstrForce(pjt, 0);
-            FIELD(LO *, 0x18C4)->HandleSpliceEvent(6, 0, 0, 0, 0);
-            UnsubscribeLoObject(FIELD(LO *, 0x18C4), pjt);
-            FIELD(LO *, 0x18C4) = 0;
-            func_00140C88(pjt, 0);
+            SetSoCnstrForce(psly, 0);
+            psly->ploJtcs->HandleSpliceEvent(6, 0, 0, 0, 0);
+            UnsubscribeLoObject(psly->ploJtcs, psly);
+            psly->ploJtcs = 0;
+            func_00140C88(psly, 0);
             break;
         case 0x11:
-            FIELD(int, 0x1D30) = 0;
-            bevy_camera_follow_activity(B_002DEB30, 0x38, pjt);
+            psly->field_0x1D30 = 0;
+            bevy_camera_follow_activity(B_002DEB30, 0x38, psly);
             break;
         case 0x18:
-            FIELD(float, 0x200) = 1.0f;
-            *(float *)(FIELD(char *, 0x150) + 0x18) = FIELD(float, 0x1A8);
+            psly->field_0x200 = 1.0f;
+            psly->pjoy->radStick = psly->radHeading;
             break;
         case 0xD:
-            FIELD(int, 0x18C0) = 0;
+            psly->ptarget = 0;
             break;
         }
 
         switch (jtsNew) {
         case 0: {
             int jts;
-            psm = FIELD(SM *, 0x1028);
-            SetXfKind(pjt, FIELD(void *, 0x58), 1);
-            SetXfKind(pjt, FIELD(void *, 0x5C), 1);
-            jts = FIELD(int, 0x18C8);
-            FIELD(int, 0x1514) = 0;
+            psm = psly->psm;
+            SetXfKind(psly, psly->pxfLinear, 1);
+            SetXfKind(psly, psly->pxfAngular, 1);
+            jts = psly->jts;
+            psly->field_0x1514 = 0;
             switch (jts) {
             case 10:
                 oid = 0x177;
                 break;
             case 2: {
-                int fHigh = FIELD(int, 0x18F0);
+                int fHigh = psly->field_0x18F0;
                 if (fHigh == -1) {
-                    QW pos = PosLoWorld(pjt);
-                    fHigh = D_002BF3E0 < FIELD(float, 0x2FC) - LaneZInGeneralRegister(pos);
+                    QW pos = PosLoWorld(psly);
+                    fHigh = D_002BF3E0 < psly->field_0x2FC - LaneZInGeneralRegister(pos);
                 }
                 oid = (fHigh == 1) ? 0x179 : 0x178;
                 break;
@@ -338,96 +354,96 @@ extern "C" void SetJtState(JT *pjt, int jtsNew, int jtbsNew)
             if (IsmsFindSmOptional(psm, (OID)oid) < 0) {
                 oid = -1;
             }
-            grfsmt = func_001430C8(pjt);
-            ClearVectorXyz(&FIELD(VECTOR, 0x190));
-            if (FIELD(int, 0x1A54) != 0 && FIELD(int, 0x1A70) != 0) {
-                switch (FIELD(int, 0x18D8)) {
+            grfsmt = func_001430C8(psly);
+            ClearVectorXyz(&psly->velGoal);
+            if (psly->asweep[2].pasegbl != 0 && psly->asweep[3].pasegbl != 0) {
+                switch (psly->jtcs) {
                 case 4:
-                    SetJtJtcs(pjt, 6);
+                    SetJtJtcs(psly, 6);
                     break;
                 case 5:
-                    SetJtJtcs(pjt, 7);
+                    SetJtJtcs(psly, 7);
                     break;
                 }
             }
             grfLookats = 0x1F;
-            func_00142868(pjt, 1);
+            func_00142868(psly, 1);
             break;
         }
         case 1:
-            paseg = FIELD(ASEG *, 0x1324);
+            paseg = psly->field_0x1324;
             grfapl = 9;
-            t = FIELD(float, 0x1A0) * *(float *)((char *)paseg + 0x74);
-            ResetRunBlendFootsteps((char *)pjt + 0x1320);
+            t = psly->uPhase * paseg->tLength;
+            ResetRunBlendFootsteps(psly->PvPart1320());
             break;
         case 6: {
-            char *p = (char *)pjt + 0x1FF0;
+            void *part = psly->PvPart1FF0();
             fKeepAnim = 1;
-            bevy_player_p25_1375d0(p, bevy_player_p25_1374f0(p));
+            bevy_player_p25_1375d0(part, bevy_player_p25_1374f0(part));
             break;
         }
         case 3: {
-            int kind;
-            FIELD(int, 0x18F8) = -1;
-            FIELD(float, 0x199C) = 1.0f;
-            FIELD(float, 0x1998) = 1.0f;
-            FIELD(float, 0x18F4) = g_2dded0;
+            int sideHang;
+            psly->jthsStick = -1;
+            psly->uSwing = 1.0f;
+            psly->uSwingForward = 1.0f;
+            psly->tHangStick = g_2dded0.t;
             svt = 0.0f;
-            paseg = FIELD(ASEG *, 0x1994);
-            ClearVectorXyz((VECTOR *)(FIELD(char *, 0x1A00) + 0x20));
+            paseg = (ASEG *)psly->pasegblSwing;
+            ClearVectorXyz((QW *)((char *)psly->field_0x1A00 + 0x20));
             t = 0.5f;
-            InsertXfAct(pjt, FIELD(void *, 0x19C0), FIELD(void *, 0x1A00));
+            InsertXfAct(psly, psly->pxfCane, psly->field_0x1A00);
             {
-                QW posGrip = PosLoWorld(FIELD(void *, 0x19A4));
-                FIELD(QW, 0x1960) = VectorSub(posGrip, PosJtHangGrip(pjt));
+                QW posGrip = PosLoWorld(psly->apartHide[1]);
+                psly->posHangOffset = VectorSub(posGrip, PosJtHangGrip(psly));
             }
-            UpdateJtHangPose(pjt);
-            FIELD(LO *, 0x18C4)->HandleSpliceEvent(5, 0, 0, 0, 0);
-            SubscribeLoObject(FIELD(LO *, 0x18C4), pjt);
-            GetJtHangHeading(pjt, &radHeading);
+            UpdateJtHangPose(psly);
+            psly->ploJtcs->HandleSpliceEvent(5, 0, 0, 0, 0);
+            SubscribeLoObject(psly->ploJtcs, psly);
+            GetJtHangHeading(psly, &radHeading);
             {
                 float radReverse = RadNormalize(radHeading + 3.1415927f);
-                kind = 1;
-                if (FIELD(LO *, 0x18C4) != 0) {
-                    kind = *(int *)((char *)FIELD(LO *, 0x18C4) + 0x124);
+                sideHang = 1;
+                if (psly->ploJtcs != 0) {
+                    sideHang = ((HANGTARGET *)psly->ploJtcs)->sideHang;
                 }
-                switch (kind) {
+                switch (sideHang) {
                 case 2:
-                    SetStepRadTarget(pjt, radReverse);
-                    FIELD(int, 0x18FC) = 1;
+                    SetStepRadTarget(psly, radReverse);
+                    psly->fHangReverse = 1;
                     break;
                 case 1:
-                    SetStepRadTarget(pjt, radHeading);
-                    FIELD(int, 0x18FC) = 0;
+                    SetStepRadTarget(psly, radHeading);
+                    psly->fHangReverse = 0;
                     break;
                 case 0:
-                    if (__builtin_fabsf(RadNormalize(radHeading - *(float *)(FIELD(char *, 0x150) + 0x18))) < 1.5707964f) {
-                        SetStepRadTarget(pjt, radHeading);
-                        FIELD(int, 0x18FC) = 0;
+                    if (__builtin_fabsf(RadNormalize(radHeading - psly->pjoy->radStick)) < 1.5707964f) {
+                        SetStepRadTarget(psly, radHeading);
+                        psly->fHangReverse = 0;
                     } else {
-                        SetStepRadTarget(pjt, radReverse);
-                        FIELD(int, 0x18FC) = 1;
+                        SetStepRadTarget(psly, radReverse);
+                        psly->fHangReverse = 1;
                     }
                     break;
                 }
             }
-            sid = *(int *)((char *)FIELD(LO *, 0x18C4) + 0x12C);
-            SetJtJtcs(pjt, 1);
-            ClearVectorXyz(&FIELD(VECTOR, 0x190));
-            CalculateJtHangAccel(pjt);
-            func_00140C88(pjt, *(void **)((char *)FIELD(LO *, 0x18C4) + 0x100));
+            sid = ((HANGTARGET *)psly->ploJtcs)->sfx;
+            SetJtJtcs(psly, 1);
+            ClearVectorXyz(&psly->velGoal);
+            CalculateJtHangAccel(psly);
+            func_00140C88(psly, ((HANGTARGET *)psly->ploJtcs)->ptn);
             break;
         }
         case 8:
-            SetJtPipeState((char *)pjt + 0xF50, 0);
+            SetJtPipeState(psly->PvPipe(), JTPIPES_Mount);
             fKeepAnim = 1;
             break;
         case 4:
-            SetBinocState((char *)pjt + 0xF00, -1);
-            bevy_player_p13_18df50(pjt, 0);
+            SetBinocState(psly->PvBinoc(), BINOCS_Nil);
+            bevy_player_p13_18df50(psly, 0);
             break;
         case 7: {
-            int kind = FIELD(int, 0x4C8);
+            int kind = psly->attachKind;
             if (kind < 5) {
                 grfLookats = (kind < 3) ? 0 : 7;
             }
@@ -437,255 +453,249 @@ extern "C" void SetJtState(JT *pjt, int jtsNew, int jtbsNew)
             fKeepAnim = 1;
             break;
         case 9:
-            SetJtJtcs(pjt, -1);
-            ChooseJtRushTarget(pjt);
-            paseg = FIELD(ASEG *, 0x1A7C);
+            SetJtJtcs(psly, -1);
+            ChooseJtRushTarget(psly);
+            paseg = psly->field_0x1A7C;
             break;
         case 13:
-            SetJtJtcs(pjt, -1);
-            ClearVectorXyz(&FIELD(VECTOR, 0x190));
-            ChooseJtSmashTarget(pjt);
-            paseg = FIELD(ASEG *, 0x1A80);
-            FIELD(float, 0x19B0) = g_2dded0 + D_002BF3E4;
+            SetJtJtcs(psly, -1);
+            ClearVectorXyz(&psly->velGoal);
+            ChooseJtSmashTarget(psly);
+            paseg = psly->field_0x1A80;
+            psly->tJtcsNext = g_2dded0.t + D_002BF3E4;
             break;
         case 14:
-            SetJtJtcs(pjt, -1);
-            ClearVectorXyz(&FIELD(VECTOR, 0x190));
-            paseg = FIELD(ASEG *, 0x1A84);
+            SetJtJtcs(psly, -1);
+            ClearVectorXyz(&psly->velGoal);
+            paseg = psly->pasegThrow;
             break;
         case 10:
-            paseg = FIELD(ASEG *, 0x1BC0);
+            paseg = (ASEG *)psly->field_0x1BC0;
             grfapl = 9;
-            t = FIELD(float, 0x1A0) * *(float *)((char *)paseg + 0x74);
-            FIELD(int, 0x1038) = -1;
+            t = psly->uPhase * paseg->tLength;
+            psly->field_0x1038 = -1;
             break;
         case 11:
-            paseg = FIELD(ASEG *, 0x1BC8);
-            FIELD(QW, 0x190) = g_2a2dd0;
-            FIELD(int, 0x10E0) |= 2;
+            paseg = psly->pasegLook;
+            psly->velGoal = g_2a2dd0;
+            psly->fFocusBusy |= 2;
             grfLookats = 100;
-            FIELD(int, 0x1BD4) = 0;
+            psly->field_0x1BD4 = 0;
             break;
         case 12:
-            paseg = FIELD(ASEG *, 0x1C34);
+            paseg = psly->pasegRunC;
             grfapl = 9;
-            t = FIELD(float, 0x1A0) * *(float *)((char *)paseg + 0x74);
-            ResetRunBlendFootsteps((char *)pjt + 0x1C30);
+            t = psly->uPhase * paseg->tLength;
+            ResetRunBlendFootsteps(psly->PvPart1C30());
             break;
         case 0x10:
-            FIELD(int, 0x10E0) |= 4;
+            psly->fFocusBusy |= 4;
             if (FGadgetAcquired(0x1C)) {
-                MATROWS3 *pmat;
-                paseg = FIELD(ASEG *, 0x2050);
-                func_0018E1E0(pjt);
-                pmat = &FIELD(MATROWS3, 0x1B0);
-                pjt->Slot35(TransformVector(VectorScaleX(FIELD(QW, 0x190), VectorHolderFromFloat(-1.0f).m_q), pmat->row[0], pmat->row[1], pmat->row[2]));
-                FixStepAngularVelocity(pjt);
+                paseg = psly->field_0x2050;
+                func_0018E1E0(psly);
+                MATRIX3Q *pmat = &psly->matHeading;
+                psly->Slot35(TransformVector(VectorScaleX(psly->velGoal, VectorHolderFromFloat(-1.0f).m_q), pmat->row[0], pmat->row[1], pmat->row[2]));
+                FixStepAngularVelocity(psly);
             } else {
-                float tLabel;
                 EFFECT effect;
-                MATROWS3 *pmat;
-                paseg = FIELD(ASEG *, 0x1D1C);
+                MATRIX3Q *pmat;
+                paseg = (ASEG *)psly->field_0x1D1C;
                 {
-                    QW posTarget = PosLoWorld(FIELD(void *, 0x10DC));
+                    QW posTarget = PosLoWorld(psly->field_0x10DC);
                     {
-                        QW dir = VectorSub(posTarget, PosLoWorld(pjt));
-                        SetStepRadTargetDir(pjt, VectorScaleX(dir, VectorHolderFromFloat(-1.0f).m_q));
+                        QW dir = VectorSub(posTarget, PosLoWorld(psly));
+                        SetStepRadTargetDir(psly, VectorScaleX(dir, VectorHolderFromFloat(-1.0f).m_q));
                     }
                 }
-                FixStepAngularVelocity(pjt);
-                tLabel = TFindAsegLabel(paseg, (OID)0x173);
-                PredictAsegEffect(paseg, pjt, *(int *)(FIELD(char *, 0x19A4) + 0x60), FIELD(int, 0x60), tLabel, 0.0f, &effect, 0);
-                tLabel = tLabel / *(float *)((char *)paseg + 0x78);
+                FixStepAngularVelocity(psly);
+                float tLabel = TFindAsegLabel(paseg, (OID)0x173);
+                PredictAsegEffect(paseg, psly, ((SO *)psly->apartHide[1])->pxfRoot, psly->pxfRoot, tLabel, 0.0f, &effect, 0);
+                tLabel = tLabel / paseg->svtMaster;
                 {
-                    QW posT = PosLoWorld(FIELD(void *, 0x10DC));
+                    QW posT = PosLoWorld(psly->field_0x10DC);
                     QW posPred;
                     {
                         VectorHolder scale = VectorHolderMoveFloat(tLabel);
-                        posPred = ScaleAddXScaleFirst(posT, FIELD(LO *, 0x10DC)->GetVelocityVec(), scale.m_q);
+                        posPred = ScaleAddXScaleFirst(posT, psly->field_0x10DC->GetVelocityVec(), scale.m_q);
                     }
-                    pmat = &FIELD(MATROWS3, 0x1B0);
+                    pmat = &psly->matHeading;
                     posPred = VectorSub(posPred, TransformVector(effect.pos, pmat->row[0], pmat->row[1], pmat->row[2]));
-                    FIELD(QW, 0x190) = ScaleByReciprocalX(VectorSub(posPred, PosLoWorld(pjt)), VectorHolderMoveFloat(tLabel).m_q);
+                    psly->velGoal = ScaleByReciprocalX(VectorSub(posPred, PosLoWorld(psly)), VectorHolderMoveFloat(tLabel).m_q);
                 }
-                FIELD(float, 0x198) = 0.0f;
-                pjt->Slot35(FIELD(QW, 0x190));
+                ((VECTOR *)&psly->velGoal)->z = 0.0f;
+                psly->Slot35(psly->velGoal);
             }
             break;
         case 0x12:
-            psm = FIELD(SM *, 0x102C);
-            SetXfKind(pjt, FIELD(void *, 0x58), 1);
-            SetXfKind(pjt, FIELD(void *, 0x5C), 1);
-            ClearVectorXyz(&FIELD(VECTOR, 0x190));
-            SetJtJtcs(pjt, -1);
+            psm = psly->field_0x102C;
+            SetXfKind(psly, psly->pxfLinear, 1);
+            SetXfKind(psly, psly->pxfAngular, 1);
+            ClearVectorXyz(&psly->velGoal);
+            SetJtJtcs(psly, -1);
         case 0x13:
-            SetXfKind(pjt, FIELD(void *, 0x58), 1);
-            SetXfKind(pjt, FIELD(void *, 0x5C), 1);
-            ClearVectorXyz(&FIELD(VECTOR, 0x190));
-            SetJtJtcs(pjt, -1);
+            SetXfKind(psly, psly->pxfLinear, 1);
+            SetXfKind(psly, psly->pxfAngular, 1);
+            ClearVectorXyz(&psly->velGoal);
+            SetJtJtcs(psly, -1);
             break;
         case 0x14:
-            SetXfKind(pjt, FIELD(void *, 0x58), 2);
-            SetXfKind(pjt, FIELD(void *, 0x5C), 2);
-            ClearVectorXyz(&FIELD(VECTOR, 0x190));
-            SetJtJtcs(pjt, -1);
+            SetXfKind(psly, psly->pxfLinear, 2);
+            SetXfKind(psly, psly->pxfAngular, 2);
+            ClearVectorXyz(&psly->velGoal);
+            SetJtJtcs(psly, -1);
             break;
         case 0x11:
-            paseg = FIELD(ASEG *, 0x1D34);
+            paseg = psly->field_0x1D34;
             grfapl = 9;
-            bevy_camera_follow_activity(B_002DEB30, 0x37, pjt);
+            bevy_camera_follow_activity(B_002DEB30, 0x37, psly);
             break;
         case 0x15:
-            Spire_FindClosestPoint(FIELD(LO *, 0x1F18), PosLoWorld(pjt), 0, (char *)pjt + 0x1F1C, 0, 0);
-            SetSoCnstrForce(pjt, 1);
-            pjt->Slot35(g_2a2dd0);
-            pjt->Slot36(g_2a2dd0);
-            ClearVectorXyz(&FIELD(VECTOR, 0x190));
-            FIELD(LO *, 0x1F18)->HandleSpliceEvent(5, 0, 0, 0, 0);
-            if (*(void **)((char *)FIELD(LO *, 0x1F18) + 0x110) != 0) {
-                func_00140C88(pjt, *(void **)((char *)FIELD(LO *, 0x1F18) + 0x110));
+            Spire_FindClosestPoint(psly->field_0x1F18, PosLoWorld(psly), 0, &psly->ifaceSurface, 0, 0);
+            SetSoCnstrForce(psly, 1);
+            psly->Slot35(g_2a2dd0);
+            psly->Slot36(g_2a2dd0);
+            ClearVectorXyz(&psly->velGoal);
+            psly->field_0x1F18->HandleSpliceEvent(5, 0, 0, 0, 0);
+            if (((SPIREOBJ *)psly->field_0x1F18)->ptn != 0) {
+                func_00140C88(psly, ((SPIREOBJ *)psly->field_0x1F18)->ptn);
             }
             break;
         case 0x16:
-            paseg = FIELD(ASEG *, 0x1F90);
+            paseg = (ASEG *)psly->field_0x1F90;
             grfapl = 9;
-            SetJtJtcs(pjt, -1);
-            SetSoCnstrForce(pjt, 1);
-            pjt->Slot35(g_2a2dd0);
-            pjt->Slot36(g_2a2dd0);
-            ClearVectorXyz(&FIELD(VECTOR, 0x190));
-            FIELD(LO *, 0x18C4)->HandleSpliceEvent(5, 0, 0, 0, 0);
-            SubscribeLoObject(FIELD(LO *, 0x18C4), pjt);
-            func_00140C88(pjt, *(void **)((char *)FIELD(LO *, 0x18C4) + 0x100));
+            SetJtJtcs(psly, -1);
+            SetSoCnstrForce(psly, 1);
+            psly->Slot35(g_2a2dd0);
+            psly->Slot36(g_2a2dd0);
+            ClearVectorXyz(&psly->velGoal);
+            psly->ploJtcs->HandleSpliceEvent(5, 0, 0, 0, 0);
+            SubscribeLoObject(psly->ploJtcs, psly);
+            func_00140C88(psly, ((HANGTARGET *)psly->ploJtcs)->ptn);
             break;
         case 0x18: {
             float zero = 0.0f;
             grfapl = 9;
             grfLookats = 0x18;
-            FIELD(float, 0x202C) = zero;
-            FIELD(float, 0x2014) = zero;
-            FIELD(float, 0x2020) = 1.0f;
-            ReblendAsegbl(FIELD(void *, 0x2038));
-            paseg = FIELD(ASEG *, 0x2038);
-            SetStepRadTarget(pjt, *(float *)(FIELD(char *, 0x150) + 0x18));
+            psly->field_0x202C = zero;
+            psly->field_0x2014 = zero;
+            psly->field_0x2020 = 1.0f;
+            ReblendAsegbl(psly->field_0x2038);
+            paseg = (ASEG *)psly->field_0x2038;
+            SetStepRadTarget(psly, psly->pjoy->radStick);
             {
-                QW vel = ComputePolarOffset(FIELD(float, 0x1A8), D_002BF3E8, zero);
-                VECTOR *pv;
-                pjt->Slot35(vel);
-                pv = &FIELD(VECTOR, 0x190);
-                pv->z = zero;
-                pv->y = zero;
-                pv->x = zero;
+            QW vel = ComputePolarOffset(psly->radHeading, D_002BF3E8, zero);
+            psly->Slot35(vel);
             }
+            ClearVectorXyz(&psly->velGoal);
             break;
         }
         }
     }
 
-    if (FIELD(int, 0x18D0) != jtbsNew) {
+    if (psly->field_0x18D0 != jtbsNew) {
         switch (jtbsNew) {
         case -1:
             break;
         case 0:
         case 1:
         case 2: {
-            char *pasega = FIELD(char *, 0x1030);
-            if (pasega != 0 && *(ASEG **)(pasega + 0x14) == FIELD(ASEG *, 0x1994)) {
+            ASEGA *pasega = (ASEGA *)psly->field_0x1030;
+            if (pasega != 0 && pasega->paseg == (ASEG *)psly->pasegblSwing) {
                 fKeepAnim = 1;
             } else {
-                paseg = FIELD(ASEG *, 0x1994);
+                paseg = (ASEG *)psly->pasegblSwing;
                 svt = 0.0f;
-                t = *(float *)((char *)paseg + 0x74) * 0.5f;
+                t = paseg->tLength * 0.5f;
             }
             break;
         }
         case 3:
-            psm = FIELD(SM *, 0x1950);
+            psm = psly->field_0x1950;
             break;
         case 4:
-            psm = FIELD(SM *, 0x1BC4);
-            ClearVectorXyz(&FIELD(VECTOR, 0x190));
+            psm = psly->field_0x1BC4;
+            ClearVectorXyz(&psly->velGoal);
             break;
         case 5:
-            paseg = FIELD(ASEG *, 0x14D0);
-            FIELD(int, 0x1038) = -1;
-            ClearVectorXyz(&FIELD(VECTOR, 0x190));
+            paseg = (ASEG *)psly->field_0x14D0;
+            psly->field_0x1038 = -1;
+            ClearVectorXyz(&psly->velGoal);
             grfapl = 9;
             break;
         case 6:
-            SetJtJtcs(pjt, -1);
-            paseg = FIELD(ASEG *, 0x1D08);
-            ClearVectorXyz(&FIELD(VECTOR, 0x190));
-            FIELD(int, 0x18E8) = 0;
-            FIELD(int, 0x18E4) = 0;
+            SetJtJtcs(psly, -1);
+            paseg = psly->apasegJtcs[10];
+            ClearVectorXyz(&psly->velGoal);
+            psly->field_0x18E8 = 0;
+            psly->field_0x18E4 = 0;
             break;
         case 7:
-            SetJtJtcs(pjt, -1);
-            paseg = FIELD(ASEG *, 0x1D0C);
-            ClearVectorXyz(&FIELD(VECTOR, 0x190));
-            FIELD(int, 0x18E8) = 0;
-            FIELD(int, 0x18E4) = 0;
+            SetJtJtcs(psly, -1);
+            paseg = psly->apasegJtcs[11];
+            ClearVectorXyz(&psly->velGoal);
+            psly->field_0x18E8 = 0;
+            psly->field_0x18E4 = 0;
             break;
         case 8:
         case 9:
             if (jtbsNew == 8) {
-                paseg = FIELD(ASEG *, 0x1D10);
+                paseg = psly->apasegJtcs[12];
             } else {
-                paseg = FIELD(ASEG *, 0x1FE8);
+                paseg = psly->field_0x1FE8;
             }
-            FIELD(int, 0x18E4) = 0;
-            ClearVectorXyz(&FIELD(VECTOR, 0x190));
+            psly->field_0x18E4 = 0;
+            ClearVectorXyz(&psly->velGoal);
             break;
         case 10:
-            psm = FIELD(SM *, 0x1F14);
+            psm = psly->field_0x1F14;
             break;
         case 11:
-            paseg = FIELD(ASEG *, 0x1F10);
+            paseg = (ASEG *)psly->field_0x1F10;
             grfapl = 9;
             break;
         case 12:
             grfLookats = 0x18;
-            FIELD(float, 0x200) = D_002BF358;
+            psly->field_0x200 = D_002BF358;
             break;
         case 13:
             fKeepAnim = 1;
             grfLookats = 0x18;
-            FIELD(float, 0x200) = D_002BF35C;
+            psly->field_0x200 = D_002BF35C;
             break;
         }
     }
 
-    if (jtsNew != FIELD(int, 0x18C8)) {
-        FIELD(int, 0x18C8) = jtsNew;
-        FIELD(float, 0x18CC) = g_2dded0;
+    if (jtsNew != psly->jts) {
+        psly->jts = jtsNew;
+        psly->tJts = g_2dded0.t;
     }
-    if (jtbsNew != FIELD(int, 0x18D0)) {
-        FIELD(int, 0x18D0) = jtbsNew;
-        FIELD(float, 0x18D4) = g_2dded0;
+    if (jtbsNew != psly->field_0x18D0) {
+        psly->field_0x18D0 = jtbsNew;
+        psly->field_0x18D4 = g_2dded0.t;
     }
-    pjt->Slot90();
-    SetJtLookats(pjt, grfLookats);
+    psly->Slot90();
+    SetJtLookats(psly, grfLookats);
     if (sid != -1) {
         void *pemitter = NewEmitter(sid);
         SetEmitterUnpositioned(pemitter, 0);
-        SetAmbPos(pemitter, PosLoWorld(pjt));
+        SetAmbPos(pemitter, PosLoWorld(psly));
     }
     if (!fKeepAnim) {
-        if (FIELD(LO *, 0x1030) != 0) {
-            RetractAsega(FIELD(LO *, 0x1030));
-            FIELD(LO *, 0x1030)->Slot2();
-            FIELD(LO *, 0x1030) = 0;
-        } else if (FIELD(LO *, 0x1034) != 0) {
-            RetractSma(FIELD(LO *, 0x1034));
-            FIELD(LO *, 0x1034)->Slot2();
-            FIELD(LO *, 0x1034) = 0;
+        if (psly->field_0x1030 != 0) {
+            RetractAsega((LO *)psly->field_0x1030);
+            ((LO *)psly->field_0x1030)->Slot2();
+            psly->field_0x1030 = 0;
+        } else if (psly->field_0x1034 != 0) {
+            RetractSma((LO *)psly->field_0x1034);
+            ((LO *)psly->field_0x1034)->Slot2();
+            psly->field_0x1034 = 0;
         }
         if (paseg != 0) {
-            ApplyAseg(paseg, pjt, t, svt, grfapl, (char *)pjt + 0x1030);
-            FIELD(LO *, 0x1030)->OnAdd();
+            ApplyAseg(paseg, psly, t, svt, grfapl, &psly->field_0x1030);
+            ((LO *)psly->field_0x1030)->OnAdd();
         } else if (psm != 0) {
-            LO *psma = PsmaApplySmEx(psm, pjt, oid, grfapl, grfsmt);
-            FIELD(LO *, 0x1034) = psma;
+            LO *psma = PsmaApplySmEx(psm, psly, oid, grfapl, grfsmt);
+            psly->field_0x1034 = psma;
             psma->OnAdd();
         }
     }

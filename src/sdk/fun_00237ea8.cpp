@@ -2,6 +2,7 @@
 #include "types.h"
 #include "sema.h"
 #include "fileslot.h"
+#include "sdk_api.h"
 extern "C" {
 struct OpenRequest {
     int semaphore;
@@ -19,9 +20,6 @@ int SignalSema(int semaphore);
 int func_002375E0(void *client, int rpcNumber, int mode, void *sendBuffer, int sendSize, void *receiveBuffer, int receiveSize,
                   void *endFunction, void *endParameter, int noRetry);
 FILESLOT *func_00237558(void);
-int func_00237B50(int request);
-void func_00237B80(void);
-int func_00237BD8(void);
 int func_00237DE0(void);
 extern OpenRequest B_0044A680;
 extern FILESLOT B_0044BB80[32];
@@ -34,11 +32,6 @@ int func_00237EA8(const char *path, int flags, ...) {
     OpenRequest *request = &B_0044A680;
     SEMAPARAM param;
     int result;
-    FILESLOT *slot;
-    int semaphore;
-    int status;
-    int index;
-    int mode;
     int length;
     func_00237B50(0);
     if (D_002C4A7C == 0) {
@@ -48,12 +41,12 @@ int func_00237EA8(const char *path, int flags, ...) {
         func_00237B80();
         return -0x10004;
     }
-    slot = func_00237558();
+    FILESLOT *slot = func_00237558();
     if (slot == 0) {
         func_00237B80();
         return -0x13;
     }
-    mode = *(int *)((char *)__builtin_next_arg(flags) - 0x30);
+    int mode = *(int *)((char *)__builtin_next_arg(flags) - 0x30);
     for (length = 0; length < 0x400; length++) {
         if ((request->path[length] = path[length]) == 0) {
             break;
@@ -62,14 +55,14 @@ int func_00237EA8(const char *path, int flags, ...) {
     if (length == 0x400) {
         request->path[0x3FF] = 0;
     }
-    index = slot - B_0044BB80;
+    int index = slot - B_0044BB80;
     request->flags = flags & 0x7FFFFFFF;
     request->mode = mode;
     request->slotIndex = index;
     param.maxCount = 1;
     param.initCount = 0;
     param.option = "SceStdioOpenSema";
-    semaphore = CreateSema(&param);
+    int semaphore = CreateSema(&param);
     request->semaphore = semaphore;
     request->result = &result;
     request->resultSize = 4;
@@ -78,7 +71,7 @@ int func_00237EA8(const char *path, int flags, ...) {
         func_00237B80();
         return -0xB;
     }
-    status = *(int *)((u32)B_0044B2C0 | 0x20000000);
+    int status = *(int *)((u32)B_0044B2C0 | 0x20000000);
     func_00237B80();
     if (status == 0) {
         DeleteSema(semaphore);

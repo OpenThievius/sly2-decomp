@@ -17,8 +17,15 @@
 #include "stackframe.h"
 #include "cstackframe.h"
 
-/* PZENTRY with its two child words as the array this walk indexes: the front (0) or back (1) child of the plane; the top bit marks a leaf,
-   the rest of the word is then a pathzone's index */
+#define FLT_MAX 3.402823466e+38f
+
+/* classes of the class table */
+#define CID_CRV 0xA
+#define CID_PATHZONE 0x11
+#define CID_PZLINK 0x7C
+
+/* PZENTRY with its two child words as an array, indexed by the side of the plane a point is on; the top bit marks a leaf, and the rest
+   of the word is then a pathzone's index */
 struct PZNODE
 {
     /* 0x0 */ QW *ppos;
@@ -27,11 +34,13 @@ struct PZNODE
 
 SLY2_SIZE_CHECK(PZNODE, 0x8);
 
-extern "C" char B_003DD490[];
+extern "C" SW B_003DD490;
+
+#define PZNODE_LEAF 0x8000
 
 extern "C" PATHZONE *PpathzoneFindPos(QW pos, s32 fAllowDefault)
 {
-    PZGRAPH *graph = ((SW *)B_003DD490)->ppzgraph;
+    PZGRAPH *graph = B_003DD490.ppzgraph;
     if (graph == 0)
     {
         return 0;
@@ -45,15 +54,15 @@ extern "C" PATHZONE *PpathzoneFindPos(QW pos, s32 fAllowDefault)
         QW plane = *entry->ppos;
         s32 side = LaneX(PlaneDistance(plane, pos)) > 0.0f ? 1 : 0;
         u32 next = entry->aichild[side];
-        if (next & 0x8000)
+        if (next & PZNODE_LEAF)
         {
-            return zones[next & 0x7FFF];
+            return zones[next & ~PZNODE_LEAF];
         }
         entry = firstEntry + next;
     }
     if (fAllowDefault != 0 || graph->cpathzone == 0)
     {
-        return (PATHZONE *)((SW *)B_003DD490)->ploPathzoneDefault;
+        return (PATHZONE *)B_003DD490.ploPathzoneDefault;
     }
     return 0;
 }
@@ -68,7 +77,7 @@ extern "C" void LoadSwPzgraphFromBrx(SW *psw, int stream) {
     ALLOCREQ req;
     int count = ReadBufferedU32_1C0EC0(stream);
     if (count != 0) {
-        req.cb = 0x30;
+        req.cb = sizeof(PZGRAPH);
         req.cbAlign = 0x10;
         void *graph = AllocateZeroedFrontMemory_1C0EC0(&req);
         psw->ppzgraph = (PZGRAPH *)graph;
@@ -96,16 +105,16 @@ extern "C" void LoadPzgraphFromBrx(PZGRAPH *pzg, int cent, CBIS *pcbis)
     pzg->cent = cent;
     pzg->cvec = ReadBufferedU32_1C0F30(pcbis);
     pzg->cpathzone = ReadBufferedU32_1C0F30(pcbis);
-    req.cb = pzg->cent * 8;
+    req.cb = pzg->cent * sizeof(PZENTRY);
     req.cbAlign = 0x10;
     pzg->aent = (PZENTRY *)PvAllocSwImpl__Fi_1C0F30(&req);
-    req.cb = pzg->cvec * 16;
+    req.cb = pzg->cvec * sizeof(QW);
     req.cbAlign = 0x10;
     pzg->avec = (QW *)PvAllocSwImpl__Fi_1C0F30(&req);
-    req.cb = pzg->cpathzone * 4;
+    req.cb = pzg->cpathzone * sizeof(PATHZONE *);
     req.cbAlign = 0x10;
     pzg->appathzone = (PATHZONE **)AllocateZeroedFrontMemory_1C0F30(&req);
-    req.cb = pzg->cpathzone * 4;
+    req.cb = pzg->cpathzone * sizeof(int);
     req.cbAlign = 0x10;
     pzg->aoidPathzone = (int *)PvAllocSwImpl__Fi_1C0F30(&req);
     for (int ient = 0; ient < pzg->cent; ient++) {
@@ -116,8 +125,8 @@ extern "C" void LoadPzgraphFromBrx(PZGRAPH *pzg, int cent, CBIS *pcbis)
     }
     for (int ivec = 0; ivec < pzg->cvec; ivec++)
         ReadBufferedVector4(pcbis, &pzg->avec[ivec]);
-    for (int iint = 0; iint < pzg->cpathzone; iint++)
-        pzg->aoidPathzone[iint] = ReadBufferedS32_1C0F30(pcbis);
+    for (int ipathzone = 0; ipathzone < pzg->cpathzone; ipathzone++)
+        pzg->aoidPathzone[ipathzone] = ReadBufferedS32_1C0F30(pcbis);
 }
 
 extern "C" LO *PloNew(int, int, int, int);
@@ -131,17 +140,15 @@ extern "C" void HookupPzgraph_1C10C8(PZGRAPH *);
 extern "C" void func_001C10C8(SW *self)
 {
     if (self->ppzgraph == 0) {
-        self->ploPathzoneDefault = PloNew(0x11, 0, 0x2CA, -1);
+        self->ploPathzoneDefault = PloNew(CID_PATHZONE, 0, 0x2CA, -1);
         SetupDefaultPathzone(self->ploPathzoneDefault);
         ALLOCREQ req;
-        req.cb = 0x30;
+        req.cb = sizeof(PZGRAPH);
         req.cbAlign = 0x10;
         self->ppzgraph = AllocateZeroedFrontMemory_1C10C8(&req);
     }
     HookupPzgraph_1C10C8(self->ppzgraph);
 }
-
-extern "C" char B_003DD490[];
 
 extern "C" LO *PloFindSwObject_thunk(void *, int, int, LO *);
 
@@ -151,31 +158,26 @@ extern "C" void *PvAllocSwCopyImpl__FiPv_1C1138(ALLOCREQ *, void *);
 
 static inline int MinInt(int first, int second) { return (first < second) ? first : second; }
 
-// Retail clamps the found count with `slt v1, 0x3FF-reg, v0; movz a2(0x400), v0, v1` (a min whose
-// operand order survives only through an inline helper; plain if/ternary spellings give slti+movn),
-// stores pgraph->cplink in the delay slot of the PvAllocSwCopyImpl call and re-reads it as the loop
-// bound, so the cplink store comes right after the clamp and before the request is filled. The
-// request pointer lives in s4 across the first loop (sw via sp and via s4): the same `preq = &req`
-// form as the other PvAllocSwCopyImpl callers (src/button-cd/fun_0014a008.cpp).
+#define PZLINKS_MAX 0x400
+
+/* Finds the graph's pathzones by their oids and every link of the world, and numbers both. */
 void HookupPzgraph(PZGRAPH *pgraph)
 {
-    LO *aplo[0x400];
+    LO *aplo[PZLINKS_MAX];
     ALLOCREQ req;
-    int ipathzone;
-    for (ipathzone = 0; ipathzone < pgraph->cpathzone; ipathzone++) {
-        PATHZONE *ppathzone = (PATHZONE *)PloFindSwObject_thunk(B_003DD490, 5, pgraph->aoidPathzone[ipathzone], 0);
+    for (int ipathzone = 0; ipathzone < pgraph->cpathzone; ipathzone++) {
+        PATHZONE *ppathzone = (PATHZONE *)PloFindSwObject_thunk(&B_003DD490, 5, pgraph->aoidPathzone[ipathzone], 0);
         ppathzone->ipathzone = ipathzone;
         pgraph->appathzone[ipathzone] = ppathzone;
     }
-    int cfound = CploFindSwObjectsByClass(B_003DD490, 0x205, 0x7C, 0, 0x400, aplo);
-    int cplink = MinInt(cfound, 0x400);
+    int cfound = CploFindSwObjectsByClass(&B_003DD490, 0x205, CID_PZLINK, 0, PZLINKS_MAX, aplo);
+    int cplink = MinInt(cfound, PZLINKS_MAX);
     pgraph->cplink = cplink;
     ALLOCREQ *preq = &req;
-    preq->cb = cplink << 2;
+    preq->cb = cplink * sizeof(PZLINK *);
     preq->cbAlign = 0x10;
     pgraph->applink = (PZLINK **)PvAllocSwCopyImpl__FiPv_1C1138(preq, aplo);
-    int iplink;
-    for (iplink = 0; iplink < pgraph->cplink; iplink++)
+    for (int iplink = 0; iplink < pgraph->cplink; iplink++)
         pgraph->applink[iplink]->ipzlink = iplink;
     pgraph->fHookedUp = 1;
 }
@@ -200,50 +202,44 @@ static inline void *PvAllocSw(ALLOCREQ *preq, int cb)
 
 extern "C" void BuildPzgraphAdjacency(PZGRAPH *pzg)
 {
-    char frame[16];
-    CStackFrame_Construct(frame);
+    CSTACKFRAME frame;
+    CStackFrame_Construct(&frame);
     ALLOCREQ req;
-    int *acount = (int *)PvAllocStackClear(&req, pzg->cpathzone * 4);
-    for (int i = 0; i < pzg->cplink; i++) {
-        PZLINK *plink = pzg->applink[i];
+    int *acitem = (int *)PvAllocStackClear(&req, pzg->cpathzone * sizeof(int));
+    for (int iplink = 0; iplink < pzg->cplink; iplink++) {
+        PZLINK *plink = pzg->applink[iplink];
         if (plink->ppathzoneA != 0 && plink->ppathzoneB != 0)
-            acount[plink->ppathzoneA->ipathzone]++;
+            acitem[plink->ppathzoneA->ipathzone]++;
     }
-    pzg->aadj = (PZADJ *)PvAllocSw(&req, pzg->cpathzone * 8);
-    for (int j = 0; j < pzg->cpathzone; j++) {
-        PZADJ *adj = &pzg->aadj[j];
-        adj->count = 0;
-        adj->aitem = (int *)PvAllocSw(&req, acount[j] * 4);
+    pzg->aadj = (PZADJ *)PvAllocSw(&req, pzg->cpathzone * sizeof(PZADJ));
+    for (int ipathzone = 0; ipathzone < pzg->cpathzone; ipathzone++) {
+        PZADJ *padj = &pzg->aadj[ipathzone];
+        padj->count = 0;
+        padj->aitem = (int *)PvAllocSw(&req, acitem[ipathzone] * sizeof(int));
     }
-    for (int k = 0; k < pzg->cplink; k++) {
-        PZLINK *plink = pzg->applink[k];
+    for (int iplinkFill = 0; iplinkFill < pzg->cplink; iplinkFill++) {
+        PZLINK *plink = pzg->applink[iplinkFill];
         if (plink->ppathzoneA != 0 && plink->ppathzoneB != 0) {
-            PZADJ *adj = &pzg->aadj[plink->ppathzoneA->ipathzone];
-            int n = adj->count;
-            adj->aitem[n] = k;
-            adj->count = n + 1;
+            PZADJ *padj = &pzg->aadj[plink->ppathzoneA->ipathzone];
+            int citem = padj->count;
+            padj->aitem[citem] = iplinkFill;
+            padj->count = citem + 1;
         }
     }
-    CStackFrame_Destructor(frame, 2);
+    CStackFrame_Destructor(&frame, 2);
 }
 
 extern "C" void ResetPathzoneQuery(PATHZONE *pzone, PATHQUERY *pquery) {
-    s32 cepLast;
-    s32 cepLastY;
-
-    memset(pquery, 0, 0x40);
-    cepLast = pzone->cep - 2;
-    pquery->iepMaxX = cepLast;
-    pquery->iepMinX = cepLast;
-    cepLastY = pzone->cep - 2;
+    memset(pquery, 0, sizeof(PATHQUERY));
+    pquery->iepMinX = pquery->iepMaxX = pzone->cep - 2;
+    pquery->iepMinY = pquery->iepMaxY = pzone->cep - 2;
     pquery->stamp = -1;
-    pquery->iepMaxY = cepLastY;
-    pquery->iepMinY = cepLastY;
 }
 
-extern "C" int IepSweepPathzoneCursor(PZEP *aep, float g, int iep, unsigned *agrf, int fMinSigned)
+/* Moves an endpoint cursor of one axis to g, adding to or removing from the bit set agrf the slot of each endpoint of the kind fMin
+   that it passes. */
+extern "C" int IepSweepPathzoneCursor(PZEP *aep, float g, int iep, unsigned *agrf, int fMin)
 {
-    unsigned fMin = fMinSigned;
     if (g <= aep[iep].g) {
         for (;;) {
             PZEP *cur = &aep[iep];
@@ -253,7 +249,6 @@ extern "C" int IepSweepPathzoneCursor(PZEP *aep, float g, int iep, unsigned *agr
                 unsigned islot = cur->islot;
                 unsigned word = islot >> 5;
                 unsigned bit = islot - (word << 5);
-                // addu operand order: retail adds agrf first; agrf[word] puts the shifted index first (no typed form scores 0)
                 if (fMin == 0)
                     *(unsigned *)((char *)agrf + (word << 2)) |= (1u << bit);
                 else
@@ -262,23 +257,23 @@ extern "C" int IepSweepPathzoneCursor(PZEP *aep, float g, int iep, unsigned *agr
             iep--;
         }
     } else {
-    iep++;
-    for (;;) {
-        PZEP *cur = &aep[iep];
-        if (g < aep[iep].g)
-            break;
-        if (cur->fMin == fMin) {
-            unsigned islot = cur->islot;
-            unsigned word = islot >> 5;
-            unsigned bit = islot - (word << 5);
-            if (fMin != 0)
-                *(unsigned *)((char *)agrf + (word << 2)) |= (1u << bit);
-            else
-                *(unsigned *)((char *)agrf + (word << 2)) -= (1u << bit);
-        }
         iep++;
-    }
-    iep--;
+        for (;;) {
+            PZEP *cur = &aep[iep];
+            if (g < aep[iep].g)
+                break;
+            if (cur->fMin == fMin) {
+                unsigned islot = cur->islot;
+                unsigned word = islot >> 5;
+                unsigned bit = islot - (word << 5);
+                if (fMin != 0)
+                    *(unsigned *)((char *)agrf + (word << 2)) |= (1u << bit);
+                else
+                    *(unsigned *)((char *)agrf + (word << 2)) -= (1u << bit);
+            }
+            iep++;
+        }
+        iep--;
     }
     return iep;
 }
@@ -306,12 +301,12 @@ extern "C" void SweepPathzoneAxis(float gMin, float gMax, PZEP *aep, int *piepMi
 
 extern "C" int CobstacleFindPathzoneBox(PATHZONE *pathzone, PATHQUERY *pquery, QW posA, QW posB, int cobstacleMax, OBSTACLE **apobstacle)
 {
-    struct { PATHQUERY queryLocal; unsigned agrfBoth[4]; QW grfBoth; } l;
+    struct { PATHQUERY query; unsigned agrfBoth[4]; QW grfBoth; } stack;
     if (pathzone->cep == 0)
         return 0;
     if (pquery == 0) {
-        l.queryLocal.stamp = -1;
-        pquery = &l.queryLocal;
+        stack.query.stamp = -1;
+        pquery = &stack.query;
     }
     if (pquery->stamp != pathzone->stamp)
         ResetPathzoneQuery(pathzone, pquery);
@@ -320,20 +315,17 @@ extern "C" int CobstacleFindPathzoneBox(PATHZONE *pathzone, PATHQUERY *pquery, Q
     SweepPathzoneAxis(LaneX(mins), LaneX(maxes), pathzone->aepX, &pquery->iepMinX, &pquery->iepMaxX, pquery->agrfX);
     SweepPathzoneAxis(LaneYInGeneralRegister(mins), LaneYInGeneralRegister(maxes), pathzone->aepY, &pquery->iepMinY, &pquery->iepMaxY, pquery->agrfY);
     QW anded = QuadAnd(*(QW *)pquery->agrfX, *(QW *)pquery->agrfY);
-    l.grfBoth = anded;
-    *(QW *)l.agrfBoth = anded;
-    int islot = 0;
+    stack.grfBoth = anded;
+    *(QW *)stack.agrfBoth = anded;
     int cobstacle = 0;
-    OBSTACLE **pout = apobstacle;
-    for (; islot < pathzone->cslot; islot++) {
-        unsigned word = l.agrfBoth[islot / 32];
+    for (int islot = 0; islot < pathzone->cslot; islot++) {
+        unsigned word = stack.agrfBoth[islot / 32];
         int mask = 1 << (islot % 32);
         if ((word & mask) == 0)
             continue;
         if (cobstacleMax < cobstacle)
             break;
-        *pout++ = pathzone->aslot[islot];
-        cobstacle++;
+        apobstacle[cobstacle++] = pathzone->aslot[islot];
     }
     pquery->stamp = pathzone->stamp;
     return cobstacle;
@@ -341,8 +333,9 @@ extern "C" int CobstacleFindPathzoneBox(PATHZONE *pathzone, PATHQUERY *pquery, Q
 
 void CopyAb(void *, void *, unsigned int);
 
-extern "C" void RemovePathzoneEndpoints(int cep, PZEP *aep, unsigned int islot, int iepMin)
+extern "C" void RemovePathzoneEndpoints(int cep, PZEP *aep, unsigned int islot)
 {
+    int iepMin;
     int iepMax;
     for (int iep = 0; iep < cep; iep++) {
         if (aep[iep].islot == islot) {
@@ -354,15 +347,13 @@ extern "C" void RemovePathzoneEndpoints(int cep, PZEP *aep, unsigned int islot, 
             }
         }
     }
-    PZEP *dstA = &aep[iepMin];
-    CopyAb(dstA, dstA + 1, (iepMax - iepMin - 1) * 8);
-    PZEP *srcB = &aep[iepMax];
-    CopyAb(srcB - 1, srcB + 1, (cep - iepMax - 1) * 8);
+    PZEP *pepMin = &aep[iepMin];
+    CopyAb(pepMin, pepMin + 1, (iepMax - iepMin - 1) * sizeof(PZEP));
+    PZEP *pepMax = &aep[iepMax];
+    CopyAb(pepMax - 1, pepMax + 1, (cep - iepMax - 1) * sizeof(PZEP));
 }
 
 extern "C" void RemovePathzoneEndpoints_1C1968(int, PZEP *, int);
-
-extern SW B_003DD490_sw;
 
 static inline int NextStamp(SW *sw) { return ++sw->stamp; }
 
@@ -376,7 +367,7 @@ void RemovePathzoneObstacle(PATHZONE *pz, OBSTACLE *pobstacle)
     RemovePathzoneEndpoints_1C1968(pz->cep, pz->aepY, islot);
     pz->cobstacle--;
     pz->cep -= 2;
-    pz->stamp = NextStamp((SW *)B_003DD490);
+    pz->stamp = NextStamp(&B_003DD490);
 }
 
 extern "C" void *memmove(void *, const void *, unsigned int);
@@ -393,7 +384,6 @@ extern "C" void InsertPathzoneEndpoints(int cep, PZEP *aep, int islot, float gMi
         if (gMax < aep[iepMax].g)
             break;
     }
-    /* scaled index first: the (u32) sum only fixes the addu operand order (as in AddSpawnerOffset) */
     PZEP *pepMax = (PZEP *)(iepMax * sizeof(PZEP) + (u32)aep);
     pepMax += 2;
     memmove(pepMax, (PZEP *)(iepMax * sizeof(PZEP) + (u32)aep), (cep - iepMax) * sizeof(PZEP));
@@ -414,11 +404,14 @@ extern "C" int func_001BD8A8(OBSTACLE *, OBSTACLE *);
 extern "C" void MergeObstacles(int, OBSTACLE **);
 extern "C" void GrowPathzoneSlots_1C1BA0(PATHZONE *);
 extern "C" void InsertPathzoneEndpoints(int, PZEP *, int, float, float);
+
+#define OVERLAPS_MAX 0x20
+
 extern "C" void AddPathzoneObstacle(PATHZONE *pathzone, OBSTACLE *obstacle)
 {
-    OBSTACLE *apobstacle[32];
+    OBSTACLE *apobstacle[OVERLAPS_MAX];
     OBSTACLE *pair[2];
-    int cobstacle = CobstacleFindPathzoneBox(pathzone, 0, obstacle->posMin, obstacle->posMax, 0x20, apobstacle);
+    int cobstacle = CobstacleFindPathzoneBox(pathzone, 0, obstacle->posMin, obstacle->posMax, OVERLAPS_MAX, apobstacle);
     for (int iobstacle = 0; iobstacle < cobstacle; iobstacle++) {
         if (func_001BD8A8(obstacle, apobstacle[iobstacle])) {
             pair[0] = obstacle;
@@ -434,8 +427,8 @@ extern "C" void AddPathzoneObstacle(PATHZONE *pathzone, OBSTACLE *obstacle)
     while (islot < pathzone->cobstacle && pathzone->aslot[islot] != 0)
         islot++;
     pathzone->aslot[islot] = obstacle;
-    InsertPathzoneEndpoints(pathzone->cep, pathzone->aepX, islot, ((float *)&obstacle->posMin)[0], ((float *)&obstacle->posMax)[0]);
-    InsertPathzoneEndpoints(pathzone->cep, pathzone->aepY, islot, ((float *)&obstacle->posMin)[1], ((float *)&obstacle->posMax)[1]);
+    InsertPathzoneEndpoints(pathzone->cep, pathzone->aepX, islot, ((VECTOR *)&obstacle->posMin)->x, ((VECTOR *)&obstacle->posMax)->x);
+    InsertPathzoneEndpoints(pathzone->cep, pathzone->aepY, islot, ((VECTOR *)&obstacle->posMin)->y, ((VECTOR *)&obstacle->posMax)->y);
     obstacle->ppathzone = pathzone;
     pathzone->cep += 2;
     pathzone->stamp = ++B_003DD490_1C1BA0.stamp;
@@ -447,11 +440,10 @@ extern "C" void CopyAb__FPvT0Ui_1C1D20(void *, void *, unsigned int);
 
 extern "C" void *memset_1C1D20(void *, int, unsigned int);
 
-// Retail: the slot count goes 0 -> 0x10 -> 0x80 through a switch whose decision tree is rooted at 0x10 (beq 0x10, slti 0x11,
-// movz for 0): gcc 2.95 only balances that way with three case nodes, so the source keeps a `case 0x80` that changes nothing
-// (its test folds into the default jump). The memset loads pz->cslot into $a2, forms the address first as shift + base
-// (addu $a0,$a0,$s0) and shifts the size in the delay slot: that takes the size in its own unsigned local and the address
-// as integer arithmetic; `aslot + cslotOld` gives addu with the operands swapped.
+/* the slot of the two sentinel endpoints at the ends of an axis */
+#define PZEP_ISLOT_SENTINEL 0xFF
+
+/* Grows a pathzone's slots from 0 to 0x10, and from 0x10 to 0x80; for one that has 0x80 the new count is left unset. */
 extern "C" void GrowPathzoneSlots(PATHZONE *pz)
 {
     int cslotNew;
@@ -481,18 +473,18 @@ extern "C" void GrowPathzoneSlots(PATHZONE *pz)
     pz->cslot = cslotNew;
     pz->aepX = aepX;
     if (pz->cep == 0) {
-        aepX[0].g = -3.402823466e+38f;
+        aepX[0].g = -FLT_MAX;
         pz->aepX[0].fMin = 1;
-        pz->aepX[0].islot = 0xFF;
-        pz->aepX[1].g = 3.402823466e+38f;
+        pz->aepX[0].islot = PZEP_ISLOT_SENTINEL;
+        pz->aepX[1].g = FLT_MAX;
         pz->aepX[1].fMin = 0;
-        pz->aepX[1].islot = 0xFF;
-        pz->aepY[0].g = -3.402823466e+38f;
+        pz->aepX[1].islot = PZEP_ISLOT_SENTINEL;
+        pz->aepY[0].g = -FLT_MAX;
         pz->aepY[0].fMin = 1;
-        pz->aepY[0].islot = 0xFF;
-        pz->aepY[1].g = 3.402823466e+38f;
+        pz->aepY[0].islot = PZEP_ISLOT_SENTINEL;
+        pz->aepY[1].g = FLT_MAX;
         pz->aepY[1].fMin = 0;
-        pz->aepY[1].islot = 0xFF;
+        pz->aepY[1].islot = PZEP_ISLOT_SENTINEL;
         pz->cep = 2;
     }
 }
@@ -532,7 +524,7 @@ extern "C" QW func_001C1F28(TARGETSLOT *target)
     return pos;
 }
 
-/* the position of an LO's world transform lies behind its pointer at 0x218 (a view: LO's fields there are not named yet) */
+/* a view of an object whose pointer at 0x218 gives its position */
 struct LoPositionView {
     char pad[0x218];
     QW *ppos;
@@ -540,6 +532,7 @@ struct LoPositionView {
 
 extern "C" s32 FIsBasicDerivedFrom(void *, int);
 
+/* Whether an object is within range, in the xy plane, of the closest point of a target; an object of class 0x40 always is. */
 extern "C" int func_001C1FA0(float range, TARGETSLOT *point, LO *lo)
 {
     int result;
@@ -548,12 +541,7 @@ extern "C" int func_001C1FA0(float range, TARGETSLOT *point, LO *lo)
     } else {
         QW position = *((LoPositionView *)lo)->ppos;
         QW closest = func_001C1EC0(point, position);
-        result = 1;
-        float distance = LaneX(SqrtX(SquaredLengthXy(VectorSub(position, closest))));
-        if (distance <= range)
-            ;
-        else
-            result = 0;
+        result = LaneX(SqrtX(SquaredLengthXy(VectorSub(position, closest)))) <= range;
     }
     return result;
 }
@@ -594,13 +582,12 @@ extern "C" void RemovePzlinkHierarchy(void)
 extern "C" s32 FIsBasicDerivedFrom(void *object, s32 kind);
 
 extern "C" void func_001C20E8(PZLINK *plink, void *pobject) {
-    u32 count;
     TARGETSLOT *slot;
-    count = plink->ctarget;
+    u32 count = plink->ctarget;
     if (count < 6) {
         plink->ctarget = count + 1;
         slot = &plink->atarget[count];
-        if (FIsBasicDerivedFrom(pobject, 0xA)) {
+        if (FIsBasicDerivedFrom(pobject, CID_CRV)) {
             slot->crv = pobject;
         } else {
             slot->plo = pobject;
@@ -626,13 +613,25 @@ extern "C" void PostPzlinkLoad(PZLINK *link) {
     QW pos = func_001C1F28_1C2170(&link->atarget[0]);
     link->posA = pos;
     link->ppathzoneA = PpathzoneFindPos(pos, 0);
-    TARGETSLOT *ptargetLast = &link->atarget[link->ctarget] - 1; // retail adds the scaled count to the link first
+    TARGETSLOT *ptargetLast = &link->atarget[link->ctarget] - 1;
     pos = func_001C1F28_1C2170(ptargetLast);
     link->posB = pos;
     link->ppathzoneB = PpathzoneFindPos(pos, 0);
 }
 
-/* one pathzone in CpzlinkFindPath's search (0x20 bytes, cleared): state 0 never reached, 1 closed, 2 open */
+enum PZSEARCHS {
+    PZSEARCHS_UNREACHED = 0,
+    PZSEARCHS_CLOSED = 1,
+    PZSEARCHS_OPEN = 2
+};
+
+/* afUsable before FPzlinkUsable has been asked about the link */
+#define PZLINK_UNTESTED -1
+
+/* the offset of the list links, PZSEARCH::pnext */
+#define PZSEARCH_DLE_OFFSET 0x18
+
+/* one pathzone in CpzlinkFindPath's search (0x20 bytes, cleared) */
 struct PZSEARCH
 {
     /* 0x00 */ PATHZONE *ppathzone;
@@ -686,7 +685,7 @@ static inline float Distance(const QW &from, const QW &to)
 static inline void CloseSearch(PZSEARCH *psearch, DL *pdlOpen, DL *pdlClosed)
 {
     RemoveDlEntry(pdlOpen, psearch);
-    psearch->state = 1;
+    psearch->state = PZSEARCHS_CLOSED;
     AppendDlEntry(pdlClosed, psearch);
 }
 
@@ -694,12 +693,12 @@ static inline void CloseSearch(PZSEARCH *psearch, DL *pdlOpen, DL *pdlClosed)
 static inline void UnlistSearch(PZSEARCH *psearch, DL *pdlOpen, DL *pdlClosed)
 {
     switch (psearch->state) {
-    case 0:
+    case PZSEARCHS_UNREACHED:
         break;
-    case 1:
+    case PZSEARCHS_CLOSED:
         RemoveDlEntry(pdlClosed, psearch);
         break;
-    case 2:
+    case PZSEARCHS_OPEN:
         RemoveDlEntry(pdlOpen, psearch);
         break;
     }
@@ -721,6 +720,8 @@ static inline void *PvAllocStack(int cb)
     return AllocateBackMemory(&req);
 }
 
+/* A* over the pathzone graph from the object's position to posGoal: fills applink with the first cplinkMax links of the path, or, without
+   fExact, with one null link when no link is needed, and returns their number. */
 extern "C" int CpzlinkFindPath(PZGRAPH *graph, void *object, VU_VECTOR posGoal, int fExact, int cplinkMax, PZLINK **applink)
 {
     CStackFrame frame;
@@ -735,14 +736,14 @@ extern "C" int CpzlinkFindPath(PZGRAPH *graph, void *object, VU_VECTOR posGoal, 
     }
     DL dlOpen;
     ClearDl(&dlOpen);
-    InitDl(&dlOpen, 0x18);
+    InitDl(&dlOpen, PZSEARCH_DLE_OFFSET);
     DL dlClosed;
     ClearDl(&dlClosed);
-    InitDl(&dlClosed, 0x18);
+    InitDl(&dlClosed, PZSEARCH_DLE_OFFSET);
     PZSEARCH *psearch = &asearch[ppathzoneStart->ipathzone];
     psearch->ppathzone = ppathzoneStart;
     StoreLaneXWord(&psearch->estimate, SqrtX(SquaredLength(VectorSub(posStart.m_q, posGoal.m_q))));
-    psearch->state = 2;
+    psearch->state = PZSEARCHS_OPEN;
     AppendDlEntry(&dlOpen, psearch);
     while (!FIsDlEmpty(&dlOpen)) {
         psearch = (PZSEARCH *)dlOpen.head;
@@ -762,7 +763,7 @@ extern "C" int CpzlinkFindPath(PZGRAPH *graph, void *object, VU_VECTOR posGoal, 
         for (int iadj = 0; iadj < padj->count; iadj++) {
             int iplink = padj->aitem[iadj];
             PZLINK *plink = graph->applink[iplink];
-            if (afUsable[iplink] == -1)
+            if (afUsable[iplink] == PZLINK_UNTESTED)
                 afUsable[iplink] = FPzlinkUsable(graph, plink, object);
             if (!afUsable[iplink])
                 continue;
@@ -771,7 +772,7 @@ extern "C" int CpzlinkFindPath(PZGRAPH *graph, void *object, VU_VECTOR posGoal, 
             float distance = psearch->distance + distanceLink;
             float estimate = distance + Distance(plink->posB, posGoal.m_q);
             PZSEARCH *psearchNext = &asearch[ppathzoneNext->ipathzone];
-            if (psearchNext->state != 0 && psearchNext->estimate <= estimate)
+            if (psearchNext->state != PZSEARCHS_UNREACHED && psearchNext->estimate <= estimate)
                 continue;
             UnlistSearch(psearchNext, &dlOpen, &dlClosed);
             psearchNext->ppathzone = ppathzoneNext;
@@ -779,7 +780,7 @@ extern "C" int CpzlinkFindPath(PZGRAPH *graph, void *object, VU_VECTOR posGoal, 
             psearchNext->distance = distance;
             psearchNext->pparent = psearch;
             psearchNext->estimate = estimate;
-            psearchNext->state = 2;
+            psearchNext->state = PZSEARCHS_OPEN;
             PZSEARCH *psearchBefore = (PZSEARCH *)dlOpen.head;
             CListWalk walk(&dlOpen);
             while (psearchBefore) {
@@ -811,7 +812,7 @@ extern "C" int CpzlinkFindPath(PZGRAPH *graph, void *object, VU_VECTOR posGoal, 
 }
 
 // Whether a guard may cross a pathzone link: the link has bit 60 of its flags set, the guard's flags hold everything the
-// link's kind asks for (3 for kind 1, else 2), and a guard with a list of pathzones has both ends of the link in it.
+// link asks for (3 when its field_0x120 is 1, else 2), and a guard with a list of pathzones has both ends of the link in it.
 int FPzlinkUsable(PZGRAPH *pgraph, PZLINK *plink, STEPGUARD *pstepguard)
 {
     if (((plink->grfo >> 60) & 1) == 0)
@@ -840,70 +841,48 @@ int FPzlinkUsable(PZGRAPH *pgraph, PZLINK *plink, STEPGUARD *pstepguard)
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(void *, s32, s32, s32);
+struct SLOTHEAP;
 
-extern s32 B_002DD2E0;
+struct SLOTHEAP *CreateSlotheapSwAlign(struct SLOTHEAP *heap, s32 slotSize, s32 slotCount, s32 alignment);
 
-extern s32 B_002DD2E4;
+// The node heaps every module shares, and how many modules have asked for each.
+extern s32 B_002DD2E0; // pairs
+extern s32 B_002DD2E4; // varbs
+extern s32 B_002DD2E8; // frames
+extern s32 B_002DD2EC; // procedures
+extern s32 B_002DD2F0; // sidebags
+extern s32 B_002DD2F4; // methods
 
-extern s32 B_002DD2E8;
+extern struct SLOTHEAP B_004520A8;
+extern struct SLOTHEAP B_004520D0;
+extern struct SLOTHEAP B_004520F8;
+extern struct SLOTHEAP B_00452120;
+extern struct SLOTHEAP B_00452148;
+extern struct SLOTHEAP B_00452170;
 
-extern s32 B_002DD2EC;
+#define DEFAULT_INIT_PRIORITY 0xFFFF
+#define NODE_HEAP_ALIGNMENT 0x10
 
-extern s32 B_002DD2F0;
-
-extern s32 B_002DD2F4;
-
-extern s32 B_004520A8;
-
-extern s32 B_004520D0;
-
-extern s32 B_004520F8;
-
-extern s32 B_00452120;
-
-extern s32 B_00452148;
-
-extern s32 B_00452170;
-
-void StaticInitSlotheaps_1c27c8(s32 initialize_p, s32 priority) {
-    s32 refcount0;
-    s32 refcount1;
-    s32 refcount2;
-    s32 refcount3;
-    s32 refcount4;
-    s32 refcount5;
-
-    if ((priority == 0xFFFF) && (initialize_p != 0)) {
-        refcount0 = B_002DD2E0 + 1;
-        B_002DD2E0 = refcount0;
-        if (refcount0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+// The module's static initializer: the first module to run creates the shared node heaps.
+void StaticInitSlotheaps_1c27c8(s32 initialize, s32 priority) {
+    if ((priority == DEFAULT_INIT_PRIORITY) && (initialize != 0)) {
+        if (++B_002DD2E0 == 1) {
+            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, NODE_HEAP_ALIGNMENT);
         }
-        refcount1 = B_002DD2E4 + 1;
-        B_002DD2E4 = refcount1;
-        if (refcount1 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+        if (++B_002DD2E4 == 1) {
+            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
-        refcount2 = B_002DD2E8 + 1;
-        B_002DD2E8 = refcount2;
-        if (refcount2 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+        if (++B_002DD2E8 == 1) {
+            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, NODE_HEAP_ALIGNMENT);
         }
-        refcount3 = B_002DD2EC + 1;
-        B_002DD2EC = refcount3;
-        if (refcount3 == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+        if (++B_002DD2EC == 1) {
+            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
-        refcount4 = B_002DD2F0 + 1;
-        B_002DD2F0 = refcount4;
-        if (refcount4 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+        if (++B_002DD2F0 == 1) {
+            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, NODE_HEAP_ALIGNMENT);
         }
-        refcount5 = B_002DD2F4 + 1;
-        B_002DD2F4 = refcount5;
-        if (refcount5 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+        if (++B_002DD2F4 == 1) {
+            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, NODE_HEAP_ALIGNMENT);
         }
     }
 }
@@ -913,6 +892,6 @@ extern "C" {
 void StaticInitSlotheaps_1c27c8_1C2900(s32, s32);
 
 void func_001C2900(void) {
-    StaticInitSlotheaps_1c27c8_1C2900(1, 0xFFFF);
+    StaticInitSlotheaps_1c27c8_1C2900(1, DEFAULT_INIT_PRIORITY);
 }
 }

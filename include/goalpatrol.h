@@ -6,10 +6,19 @@
 #define SLY2_GOALPATROL_H
 #include "goalpost.h"
 
+/* PATHNODE::kind: how the guard goes on from the node (func_0014AD70) */
+enum PATHNODEK {
+    PATHNODEK_Walk = 0,
+    PATHNODEK_Jump = 1
+};
+
+/* the room of a path's node array */
+#define CPATHNODE_MAX 0x100
+
 /* one node of a path, 12 bytes: func_0014AD70 reads its kind, func_0014AE18 its object */
 struct PATHNODE {
     s32 kind;
-    s32 field_0x4; /* func_0014A178 stores its third argument */
+    s32 oid;       /* the id func_0014A0A8 finds the node's object by */
     /* 0x8 */ struct LO *plo; /* the object the guard walks to: func_0014AE18 returns it, func_0014AE38 turns to its position */
 };
 
@@ -22,6 +31,16 @@ struct PATH {
     /* 0x5C */ struct CRV *pcrv;       /* func_0014AA30: its control points are the nodes */
 };
 
+/* GOALPATROL::state */
+enum GOALPATROLSTATE {
+    GOALPATROLSTATE_Nil = -1,
+    GOALPATROLSTATE_Watch = 0,
+    GOALPATROLSTATE_Walk = 1,
+    GOALPATROLSTATE_Jump = 2,
+    GOALPATROLSTATE_React = 3,
+    GOALPATROLSTATE_Hold = 4   /* watches while func_00209098 holds for the guard */
+};
+
 #define GOALPATROL_FIELDS \
     /* 0x30 */ s32 state;       /* func_0014A1B0 writes -1; SetState, Update */ \
     /* 0x34 */ f32 tState;      /* SetState */ \
@@ -31,4 +50,12 @@ struct PATH {
     /* 0x44 */ struct NOTICE *pnotice; /* Update stores PsenseFindNotice's result; SetState (state 3) hands it to GoalReact and reads its delay range */ \
     /* 0x48 */ f32 tActivate;   /* Activate stores the clock */
 GOAL_CLASS(GOALPATROL, GOAL, GOALPATROL_FIELDS)
+
+#ifdef __cplusplus
+#include "stepguard.h"
+/* a guard with an object for it to look at (func_0014B1D8 creates the object, func_0014A4D0 moves it) */
+struct PATROLGUARD : STEPGUARD {
+    /* 0x1010 */ LO *ploLookAt;
+};
+#endif
 #endif

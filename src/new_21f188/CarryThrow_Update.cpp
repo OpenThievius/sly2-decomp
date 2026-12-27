@@ -58,9 +58,9 @@ extern "C" void CarryThrow_Update(CARRYTHROW *pcarry)
     JOY *pjoy = pcarry->pjtOwner->pjoy;
     QW posOwner = PosLoWorld(pcarry->pjtOwner);
     switch (pcarry->state) {
-    case 4:
-    case 5:
-    case 6: {
+    case CARRYTHROWS_Aim:
+    case CARRYTHROWS_AimTurnRight:
+    case CARRYTHROWS_AimTurnLeft: {
         if (pcarry->fAimMoving) {
             float tEnd = pcarry->tAimStart + pcarry->dtAim;
             if (tEnd <= g_2dded0.t) {
@@ -73,7 +73,7 @@ extern "C" void CarryThrow_Update(CARRYTHROW *pcarry)
                 pcarry->cameraAnchor.q = BlendX(scaleStart.m_q, pcarry->posAimStart, scaleEnd.m_q, pcarry->posAimEnd);
             }
         } else {
-            LM lmReach = *(LM *)&pcarry->field_0x1C;
+            LM lmReach = pcarry->lmReach;
             if (FGadgetAcquired(0x24))
                 lmReach.gMax *= D_002C40E0;
             VECTORQW offset;
@@ -83,7 +83,7 @@ extern "C" void CarryThrow_Update(CARRYTHROW *pcarry)
             float sAim;
             QW offsetFlat = offset.q;
             float dz = offset.f[2];
-            offset.q = VectorAdd(offsetFlat, ComputePolarOffset(pjoy->radStick, pjoy->uStick * g_2dded0.dt * pcarry->field_0x28, dz));
+            offset.q = VectorAdd(offsetFlat, ComputePolarOffset(pjoy->radStick, pjoy->uStick * g_2dded0.dt * pcarry->svAim, dz));
             ConvertOffsetToCylindrical(offset.q, &radAim, &sAim, 0);
             sAim = GLimitLm__FP2LMf(&lmReach, sAim);
             offset.q = ComputePolarOffset(radAim, sAim, dz);
@@ -99,51 +99,50 @@ extern "C" void CarryThrow_Update(CARRYTHROW *pcarry)
         state = pcarry->state;
         ASEGA *pasega = (ASEGA *)pcarry->pjtOwner->field_0x1030;
         switch (state) {
-        case 0: {
+        case CARRYTHROWS_Hold: {
             VECTORQW offset;
             offset.q = VectorSub(PosLoWorld(pcarry->pso), posOwner);
             float radTarget = atan2f(offset.f[1], offset.f[0]);
             float rad = RadNormalize__Ff(radTarget - RadYawSo(pcarry->pjtOwner));
-            if (rad > pcarry->field_0x14) {
-                CarryThrow_SetState(pcarry, 2);
-            } else if (rad < -pcarry->field_0x14) {
-                CarryThrow_SetState(pcarry, 1);
+            if (rad > pcarry->radTurnHold) {
+                CarryThrow_SetState(pcarry, CARRYTHROWS_TurnLeft);
+            } else if (rad < -pcarry->radTurnHold) {
+                CarryThrow_SetState(pcarry, CARRYTHROWS_TurnRight);
             } else {
-                float u = rad / pcarry->field_0x14 * 0.5f + 0.5f;
-                f32 *aweight = (f32 *)pcarry->ablHold; /* EnsureAsegBlendDynamic: 3 weights a segment */
-                aweight[3] = u;
-                aweight[0] = 1.0f - u;
+                float u = rad / pcarry->radTurnHold * 0.5f + 0.5f;
+                pcarry->agHold[3] = u;
+                pcarry->agHold[0] = 1.0f - u;
                 ReblendAsegbl(pcarry->pasegblHold);
             }
             break;
         }
-        case 1:
-        case 2:
+        case CARRYTHROWS_TurnRight:
+        case CARRYTHROWS_TurnLeft:
             if (!pasega || FAsegaGone(pasega))
-                CarryThrow_SetState(pcarry, 0);
+                CarryThrow_SetState(pcarry, CARRYTHROWS_Hold);
             break;
-        case 3:
+        case CARRYTHROWS_PickUp:
             if (!pasega || FAsegaGone(pasega)) {
                 if (g_2dd5bc->state == 8)
-                    CarryThrow_SetState(pcarry, 4);
+                    CarryThrow_SetState(pcarry, CARRYTHROWS_Aim);
                 else
-                    CarryThrow_SetState(pcarry, 0);
+                    CarryThrow_SetState(pcarry, CARRYTHROWS_Hold);
             }
             break;
-        case 4:
-        case 5:
-        case 6:
+        case CARRYTHROWS_Aim:
+        case CARRYTHROWS_AimTurnRight:
+        case CARRYTHROWS_AimTurnLeft:
             if (FIsBasicDerivedFrom(pcarry->pso, 0x64) && ((GADGETOBJ *)pcarry->pso)->field_0x158 != -1) {
                 pcarry->pjtOwner->SetMode(0);
                 break;
             }
-            if (FButtonPressedWithin(pjoy, 0xC0, 0.1f)) {
-                CarryThrow_SetState(pcarry, 7);
+            if (FButtonPressedWithin(pjoy, JOYBTN_Cross | JOYBTN_Square, 0.1f)) {
+                CarryThrow_SetState(pcarry, CARRYTHROWS_Throw);
                 break;
             }
-            if (FButtonPressedWithin(pjoy, 0x30, 0.1f)) {
+            if (FButtonPressedWithin(pjoy, JOYBTN_Triangle | JOYBTN_Circle, 0.1f)) {
                 if (pcarry->pasegblHold)
-                    CarryThrow_SetState(pcarry, 0);
+                    CarryThrow_SetState(pcarry, CARRYTHROWS_Hold);
                 else
                     pcarry->pjtOwner->SetMode(0);
                 if (pcarry->pso == g_2dd5bc && ((BENTLEY *)pcarry->pso)->state == 8) {
@@ -158,30 +157,30 @@ extern "C" void CarryThrow_Update(CARRYTHROW *pcarry)
                 return;
             }
             if (!pasega || FAsegaGone(pasega)) {
-                CarryThrow_SetState(pcarry, 4);
+                CarryThrow_SetState(pcarry, CARRYTHROWS_Aim);
                 break;
             }
-            if (pcarry->state == 4) {
+            if (pcarry->state == CARRYTHROWS_Aim) {
                 VECTORQW offset;
                 offset.q = VectorSub(pcarry->cameraAnchor.q, posOwner);
                 float radTarget = atan2f(offset.f[1], offset.f[0]);
                 float rad = RadNormalize__Ff(radTarget - RadYawSo(pcarry->pjtOwner));
-                if (rad > pcarry->field_0x18)
-                    CarryThrow_SetState(pcarry, 6);
-                else if (rad < -pcarry->field_0x18)
-                    CarryThrow_SetState(pcarry, 5);
+                if (rad > pcarry->radAimMax)
+                    CarryThrow_SetState(pcarry, CARRYTHROWS_AimTurnLeft);
+                else if (rad < -pcarry->radAimMax)
+                    CarryThrow_SetState(pcarry, CARRYTHROWS_AimTurnRight);
             }
             break;
-        case 7:
+        case CARRYTHROWS_Throw:
             if (!pasega || FAsegaGone(pasega)) {
                 if (pcarry->pasegblHold)
-                    CarryThrow_SetState(pcarry, 0);
+                    CarryThrow_SetState(pcarry, CARRYTHROWS_Hold);
                 else
                     pcarry->pjtOwner->SetMode(0);
             }
             break;
         }
-        if (pcarry->state == state || pcarry->state == -1)
+        if (pcarry->state == state || pcarry->state == CARRYTHROWS_Nil)
             break;
     }
 

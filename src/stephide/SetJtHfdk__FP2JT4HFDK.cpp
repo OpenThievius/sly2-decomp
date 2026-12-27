@@ -1,12 +1,28 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-#include "types.h"
-struct World { u8 unknown_0x0[0x1024]; int f1024; };
-struct JTPART { World *world; u8 unknown_0x4[0x28]; int hfdk; float timer; int mode; u8 unknown_0x38[0x18]; int f50; u8 unknown_0x54[0x14]; int f68; };
-enum HFDK { HFDK_NONE = 0 };
+#include "attach.h"
 extern "C" float g_2dded0;
-void SetJtHfdk(JTPART *jt, HFDK hfdk)
+
+/* SetJtHfdk is given the player's attachment */
+struct JTPART : ATTACH {};
+enum HFDK { HFDK_NONE = 0 };
+
+/* Sets the attachment's HFDK; a change stamps the time and picks field_0x34 by the new value. */
+void SetJtHfdk(JTPART *pattach, HFDK hfdk)
 {
-    if (hfdk == jt->hfdk) return;
-    jt->hfdk = hfdk; jt->f50 = 0; jt->timer = g_2dded0;
-    if (hfdk > 0) { if (hfdk >= 3) { if (hfdk == 3) jt->mode = 1; } else { if (jt->world->f1024 == jt->f68) jt->mode = 2; else jt->mode = 0; } }
+    if (hfdk == pattach->field_0x2C)
+        return;
+    pattach->field_0x2C = hfdk;
+    pattach->speed = 0;
+    pattach->tHfdk = g_2dded0;
+    if (hfdk > 0) {
+        if (hfdk >= 3) {
+            if (hfdk == 3)
+                pattach->field_0x34 = 1;
+        } else {
+            if (pattach->pjt->ptn == pattach->ptn)
+                pattach->field_0x34 = 2;
+            else
+                pattach->field_0x34 = 0;
+        }
+    }
 }

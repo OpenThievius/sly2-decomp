@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// QW is a class in retail (the symbols say P2QW): types.h's 128-bit integer would change this function's mangled name, so its
+// QW is a class here (the symbol names say P2QW): types.h's 128-bit integer would change this function's mangled name, so its
 // typedef is renamed away for this file.
 #define QW QW_TYPEDEF_UNUSED
 #include "types.h"

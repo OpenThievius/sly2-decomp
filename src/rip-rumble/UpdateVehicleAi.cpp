@@ -29,7 +29,6 @@ void MeasureCrv(CRV *);
 void func_001D2420(VEHICLE *);
 void func_001D2490(VEHICLE *);
 int FFindPathzoneCrv(PATHZONE *, QW, QW, CRV *);
-int FVehicleGunHasAmmo(VEHICLEGUN *);
 int func_00227C90(LO *, QW);
 QW GetXfDofValue(XF *, MATRIX4 *);
 float RadNormalize__Ff(float);
@@ -94,33 +93,33 @@ extern "C" void UpdateVehicleAi(VEHICLE *vehicle)
     do {
         aiState = vehicle->aiState;
         switch (aiState) {
-        case 0:
+        case VEHICLEAI_Decide:
             if (vehicle->pgunActive != 0) {
                 if (FCheckLm__FP2LMf(&vehicle->pgunActive->lmEngage, sTarget))
-                    SetVehicleAiState(vehicle, 1);
+                    SetVehicleAiState(vehicle, VEHICLEAI_Attack);
             } else if (vehicle->ploChase != 0) {
-                SetVehicleAiState(vehicle, 2);
+                SetVehicleAiState(vehicle, VEHICLEAI_Collect);
             } else {
-                SetVehicleAiState(vehicle, 3);
+                SetVehicleAiState(vehicle, VEHICLEAI_Flee);
             }
             break;
-        case 1:
+        case VEHICLEAI_Attack:
             if (vehicle->pgunActive == 0 || !FCheckLm__FP2LMf(&vehicle->pgunActive->lmKeep, sTarget))
-                SetVehicleAiState(vehicle, 0);
+                SetVehicleAiState(vehicle, VEHICLEAI_Decide);
             break;
-        case 2:
+        case VEHICLEAI_Collect:
             if (vehicle->ploChase == 0)
-                SetVehicleAiState(vehicle, 0);
+                SetVehicleAiState(vehicle, VEHICLEAI_Decide);
             break;
-        case 3:
+        case VEHICLEAI_Flee:
             if (vehicle->pgunActive != 0 || vehicle->ploChase != 0)
-                SetVehicleAiState(vehicle, 0);
+                SetVehicleAiState(vehicle, VEHICLEAI_Decide);
             break;
         }
     } while (aiState != vehicle->aiState);
 
     switch (vehicle->aiState) {
-    case 0: {
+    case VEHICLEAI_Decide: {
         float sStandoff = vehicle->pgunActive->sStandoff;
         float radOffset = acosf(sStandoff / GMax(sStandoff * g_2c20e8, sTarget));
         QW posGoal;
@@ -157,7 +156,7 @@ extern "C" void UpdateVehicleAi(VEHICLE *vehicle)
         vehicle->aim = vehicle->heading;
         break;
     }
-    case 1: {
+    case VEHICLEAI_Attack: {
         vehicle->headingGoal = vehicle->heading;
         vehicle->speedGoal = 0.0f;
         vehicle->aim = RadHeading(toTarget);
@@ -182,12 +181,12 @@ extern "C" void UpdateVehicleAi(VEHICLE *vehicle)
         }
         break;
     }
-    case 2:
+    case VEHICLEAI_Collect:
         RefreshVehiclePath(vehicle, posSelf, PosLoWorld(vehicle->ploChase));
         func_001D2490(vehicle);
         vehicle->aim = vehicle->heading;
         break;
-    case 3:
+    case VEHICLEAI_Flee:
         vehicle->headingGoal = atan2f(-LaneYInGeneralRegister(toTarget), -LaneXMoved(toTarget));
         vehicle->speedGoal = vehicle->speedMax * 0.85f;
         vehicle->aim = vehicle->heading;
@@ -201,7 +200,7 @@ extern "C" void UpdateVehicleAi(VEHICLE *vehicle)
                 continue;
             if (gun->ploZone != 0 && !func_00227C90(gun->ploZone, posTarget))
                 continue;
-            if (0.0f < gun->lmEngage.gMax && vehicle->aiState != 1)
+            if (gun->lmEngage.gMax > 0.0f && vehicle->aiState != VEHICLEAI_Attack)
                 continue;
             if (gun->pxf != 0) {
                 MATRIX3Q mat = *PmatLoWorld(gun->ploMuzzle);

@@ -4,8 +4,6 @@
 #include "xfm.h"
 #include "vu0inline.h"
 
-extern "C" void UpdateXfmMatWorld(XFM *);
-
 /* a point through a matrix */
 static inline QW TransformPointByMatrix(QW v, const MATRIX4 &matrix)
 {
@@ -13,7 +11,7 @@ static inline QW TransformPointByMatrix(QW v, const MATRIX4 &matrix)
 }
 
 /* a direction through a matrix's three rotation rows */
-static inline QW TransformByMatrix(QW v, const MATRIX4 &matrix)
+static inline QW TransformDirectionByMatrix(QW v, const MATRIX4 &matrix)
 {
     return TransformVector(v, matrix.row[0], matrix.row[1], matrix.row[2]);
 }
@@ -38,11 +36,11 @@ extern "C" void GetCrvBounds(CRV *pcrv, QW *pposMin, QW *pposMax)
             pos = TransformPointByMatrix(pcrv->apos[i + 1], *pmat);
             float du = pcrv->au[i + 1] - pcrv->au[i];
             QW scale = VectorHolderFromFloat(du * (1.0f / 3.0f)).m_q;
-            QW control = ScaleAddX(posPrev, TransformByMatrix(pcrv->field_0x144[i], *pmat), scale);
+            QW control = ScaleAddX(posPrev, TransformDirectionByMatrix(pcrv->field_0x144[i], *pmat), scale);
             posMin = VectorMiniXyz(posMin, control);
             posMax = VectorMaxXyz(posMax, control);
             scale = VectorHolderFromFloat(du * (-1.0f / 3.0f)).m_q;
-            control = ScaleAddXScaleFirst(pos, TransformByMatrix(pcrv->field_0x140[i + 1], *pmat), scale);
+            control = ScaleAddXScaleFirst(pos, TransformDirectionByMatrix(pcrv->field_0x140[i + 1], *pmat), scale);
             posMin = VectorMiniXyz(posMin, control);
             posMax = VectorMaxXyz(posMax, control);
             posMin = VectorMiniXyz(posMin, pos);

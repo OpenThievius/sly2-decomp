@@ -21,9 +21,9 @@ extern "C" int func_0017D608(QW *ppos)
     int cpso;
     GEOM **apso;
     func_001B44D8(&cpso, &apso);
-    VectorHolder scaleFrom = VectorHolderFromMemory(g_2be750); // retail: lw rX,off(rY); qmtc2.ni rX
+    VectorHolder scaleFrom = VectorHolderFromMemory(g_2be750);
     QW posFrom = ScaleAddX(*ppos, g_2a2dc0, scaleFrom.m_q);
-    VectorHolder scaleTo = VectorHolderFromMemory(g_2be754); // retail: lw rX,off(rY); qmtc2.ni rX
+    VectorHolder scaleTo = VectorHolderFromMemory(g_2be754);
     QW posTo = ScaleAddX(*ppos, g_2a2dc0, scaleTo.m_q);
     LSG lsg;
     if (PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(0, posFrom, posTo, cpso, apso, &lsg)) {

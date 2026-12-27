@@ -11,13 +11,13 @@ extern "C" void func_00173928(GUARDSPAWNER *pspawner, GUARDSPAWNSLOT *pslot, int
     case 0:
         pslot->tFree = g_2dded0.t;
         pslot->pactor->Remove();
-        if ((fKeepPoint ^ 1) & 1)
+        if (!(fKeepPoint & 1))
             pslot->ppoint->tReady = g_2dded0.t;
         break;
     case 1:
         pslot->tFree = g_2dded0.t + pspawner->dtFree;
         pslot->posRelease = PosSpawnerFocus(pspawner);
-        if ((fKeepPoint ^ 1) & 1)
+        if (!(fKeepPoint & 1))
             pslot->ppoint->tReady = g_2dded0.t + pspawner->dtReady;
         break;
     }

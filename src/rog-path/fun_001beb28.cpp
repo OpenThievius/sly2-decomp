@@ -1,6 +1,7 @@
 #include "rtalo.h"
 #include "sw.h"
 #include "sly2.h"
+#include "grfentry.h"
 #ifndef __mips__
 #include "sw.h"
 extern SW B_003DD490;
@@ -22,34 +23,33 @@ void AppendDlEntry(void *, void *);
 ROGWINDOW *func_001BEB28(RTALO *alo)
 {
     if (alo->pwindow == 0) {
-        for (unsigned slotIndex = 0; slotIndex < 2; slotIndex++) {
-            ROGWINDOW *candidate = &B_003E1A78[slotIndex];
-            if (candidate->pcamobj == 0) {
-                alo->pwindow = candidate;
+        for (unsigned iwindow = 0; iwindow < 2; iwindow++) {
+            ROGWINDOW *pwindow = &B_003E1A78[iwindow];
+            if (pwindow->pcamobj == 0) {
+                alo->pwindow = pwindow;
                 break;
             }
         }
         if (alo->pwindow != 0) {
             alo->pwindow->pcamobj = alo;
-            for (int index = 0; index < alo->count; index++) {
-                u32 *pflag = &alo->aflag[index];
-                SO *child = alo->apso[index];
+            for (int ipso = 0; ipso < alo->count; ipso++) {
+                u32 *pflag = &alo->aflag[ipso];
+                SO *pso = alo->apso[ipso];
                 *pflag = 0;
-                if (((child->grfo >> 60) & 1) == 0) {
+                if (((pso->grfo >> 60) & 1) == 0) {
                     *pflag = 1;
-                    child->Add();
-                    if (FIsLoInWorld(child) == 0) {
-                        AppendDlEntry(B_003DD4BC, (void *)child->proot);
-                        LO *inner = *(LO **)child->prootEntry;
-                        inner->Slot23();
+                    pso->Add();
+                    if (FIsLoInWorld(pso) == 0) {
+                        AppendDlEntry(B_003DD4BC, (void *)pso->proot);
+                        ((ROOT *)pso->prootEntry)->plo->Slot23();
                     }
                 }
-                u32 flags = child->grfSw;
-                if (((flags ^ 1) & 1) != 0)
-                    flags = child->pgrfentry->grf;
-                if ((flags & 8) != 0) {
+                u32 grfSw = pso->grfSw;
+                if (!(grfSw & 1))
+                    grfSw = pso->pgrfentry->grf;
+                if (grfSw & 8) {
                     *pflag |= 2;
-                    child->Slot21(0);
+                    pso->Slot21(0);
                 }
             }
             alo->Slot21(1);

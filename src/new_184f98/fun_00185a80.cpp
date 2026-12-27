@@ -5,7 +5,9 @@
 #include "vu0inline.h"
 #include "plane.h"
 
-struct FACESHAPE;
+struct SPIRE;
+
+#define FLT_MAX 3.402823466e+38f
 
 extern "C" void SolveInequalities(int, const float *, const float *, float *, float);
 
@@ -16,7 +18,7 @@ static inline float DistanceFromPlane(const PLANE &plane, const QW &v)
 }
 
 /* the vector v pushed out of the planes: one inequality per plane, the correction runs along the normals */
-extern "C" QW func_00185A80(FACESHAPE *pshape, PLANELIST *plist, QW v)
+extern "C" QW func_00185A80(SPIRE *pspire, PLANELIST *plist, QW v)
 {
     if (plist->cplane == 0)
         return v;
@@ -34,7 +36,7 @@ extern "C" QW func_00185A80(FACESHAPE *pshape, PLANELIST *plist, QW v)
     pg = ag;
     for (iplane = 0; iplane < plist->cplane; iplane++)
         *pg++ = DistanceFromPlane(plist->aplane[iplane], v);
-    SolveInequalities(plist->cplane, aag, ag, agSoln, 3.402823466e+38f);
+    SolveInequalities(plist->cplane, aag, ag, agSoln, FLT_MAX);
     for (iplane = 0; iplane < plist->cplane; iplane++) {
         VectorHolder scale = VectorHolderFromValue(agSoln[iplane]);
         v = ScaleAddX(v, plist->aplane[iplane].normal, scale.m_q);

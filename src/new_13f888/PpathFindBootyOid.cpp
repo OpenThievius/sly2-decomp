@@ -9,7 +9,6 @@
 void CopyAb(void *destination, void *source, unsigned int count);
 
 extern "C" {
-int FFindSaveVar(SAVEVARS *psavevars, SAVEPATH *ppath, SAVEVARLOC *psavevarloc);
 CRef RefGetSaveValue(SAVEVARS *psavevars, SAVEPATH *ppath, SAVEDATA *pbBase);
 int SymidFindSymtab(SYMTAB *symtab, const char *name);
 void *AllocateBackMemory(ALLOCREQ *);
@@ -26,7 +25,7 @@ static inline SYMTAB *SymtabOfSave(SAVEVARS *psavevars)
     return &psavevars->symtab;
 }
 
-// The game's save variables; an out-of-line copy is at 0x2581C0.
+// Reads one of the game's save variables.
 static inline CRef RefGetGameSaveValue(SAVEPATH *ppath, SAVEDATA *pbBase)
 {
     return RefGetSaveValue(&B_003DD490.savevars, ppath, pbBase);
@@ -70,13 +69,13 @@ extern "C" SAVEPATH *PpathFindBootyOid(int oid)
                 path.csym = 7;
                 ref = RefGetGameSaveValue(&path, &B_003D4A60);
                 if (ref.m_tag.m_n == oid) {
-                    ALLOCREQ reqSym;
-                    ALLOCREQ req;
-                    req.cb = 8;
-                    SAVEPATH *ppath = (SAVEPATH *)AllocateBackMemory(Aligned(&req));
-                    CopyAb(ppath, &path, 8);
-                    reqSym.cb = path.csym * 2;
-                    ppath->asymid = (u16 *)AllocateBackMemory(Aligned(&reqSym));
+                    ALLOCREQ reqSymid;
+                    ALLOCREQ reqPath;
+                    reqPath.cb = sizeof(SAVEPATH);
+                    SAVEPATH *ppath = (SAVEPATH *)AllocateBackMemory(Aligned(&reqPath));
+                    CopyAb(ppath, &path, sizeof(SAVEPATH));
+                    reqSymid.cb = path.csym * 2;
+                    ppath->asymid = (u16 *)AllocateBackMemory(Aligned(&reqSymid));
                     CopyAb(ppath->asymid, path.asymid, path.csym * 2);
                     return ppath;
                 }

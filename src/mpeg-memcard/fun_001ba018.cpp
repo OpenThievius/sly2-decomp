@@ -10,16 +10,16 @@ extern "C" void PredictAsegEffect(float, float, void *, ZONEGUARD *, void *, XF 
 extern "C" float SetSoMass__FP2SOf(ZONEGUARD *, float);
 extern char D_002C0A50[];
 
-void func_001BA018(ZONEGUARD *g)
+void func_001BA018(ZONEGUARD *pguard)
 {
-    QW mat[4];
-    PostGuardLoad(g);
-    SetSoProperties(g, 3, D_002C0A50);
-    float *t = PeaFindAsegLabel(g->pasegLook, 0x5DB);
-    PredictAsegEffect(*t, 1.0f, g->pasegLook, g, g->pxfPredict, (g->pxfLook)->pxfParent, mat, 0);
-    XF *xf = g->pxfLook;
-    g->vecLook = VectorSub(mat[3], xf->mat.row[3]);
-    g->animrefLook.kind = 0;
-    g->animrefLook.grf = 1;
-    SetSoMass__FP2SOf(g, 0.25f);
+    QW arow[4];
+    PostGuardLoad(pguard);
+    SetSoProperties(pguard, 3, D_002C0A50);
+    float *ptLabel = PeaFindAsegLabel(pguard->pasegLook, 0x5DB);
+    PredictAsegEffect(*ptLabel, 1.0f, pguard->pasegLook, pguard, pguard->pxfPredict, (pguard->pxfLook)->pxfParent, arow, 0);
+    XF *pxf = pguard->pxfLook;
+    pguard->vecLook = VectorSub(arow[3], pxf->mat.row[3]);
+    pguard->animrefLook.kind = 0;
+    pguard->animrefLook.grf = 1;
+    SetSoMass__FP2SOf(pguard, 0.25f);
 }

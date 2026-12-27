@@ -1,14 +1,15 @@
+#include "emitter.h"
 extern "C" {
-struct EMITPARAMS *func_00259330(int, int);
-struct EMITPARAMS *func_002593B8(int, int);
+EMITPARAMS *func_00259330(EMITTER *, int);
+EMITPARAMS *func_002593B8(EMITTER *, int);
 
-void SetSuvSuvgk(int arg0, int arg1) {
-    switch (arg1) {
-    case 0:
-        func_00259330(arg0, 1);
+void SetSuvSuvgk(EMITTER *emitter, int emitpk) {
+    switch (emitpk) {
+    case EMITPK_BLIP:
+        func_00259330(emitter, 1);
         return;
-    case 1:
-        func_002593B8(arg0, 1);
+    case EMITPK_RIP:
+        func_002593B8(emitter, 1);
         break;
     }
 }

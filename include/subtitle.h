@@ -13,6 +13,10 @@ struct Color4 {
     u8 channel[4];
 #ifdef __cplusplus
     Color4() {}
+    Color4(u8 red, u8 green, u8 blue, u8 alpha)
+    {
+        channel[0] = red; channel[1] = green; channel[2] = blue; channel[3] = alpha;
+    }
 #endif
 };
 

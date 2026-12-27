@@ -11,7 +11,7 @@ MENU *Menu_Construct(MENU *menu) {
     menu->pframe = 0;
     menu->psidebag = 0;
 #ifdef __mips__
-    ((MENUVIEW *)menu)->vtable = &D_002D85E8; /* retail stores the base class' table by hand; a host's compiler sets its own */
+    ((MENUVIEW *)menu)->vtable = &D_002D85E8; /* the base class' table, stored by hand; a host's compiler sets its own */
 #endif
     menu->oid = -1;
     Menu_ResetState(menu);

@@ -9,9 +9,9 @@
 #include "sw.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "so.h"
 
 extern "C" {
-void RemoveSoGeomsFromOxa(SO *);
 void AddSoGeomsToOxa(SO *);
 LO *PloFindSwObject_thunk(SW *, int, int, LO *);
 int FIsBasicDerivedFrom(void *, int);
@@ -82,9 +82,9 @@ extern "C" void BuildLaserBeams(LASER *plaser)
                         if (path.kind != 8 && path.kind != 0x10 && path.kind != 0)
                             path.kind = 8;
                         float sMax = SMaxCrv(pcrv);
-                        if (0.0f < path.period)
+                        if (path.period > 0.0f)
                             path.speed = sMax / path.period;
-                        else if (0.0f < path.speed)
+                        else if (path.speed > 0.0f)
                             path.period = sMax / path.speed;
                         float s = path.u * sMax;
                         if (path.speed == 0.0f || path.period == 0.0f) {
@@ -181,7 +181,7 @@ extern "C" void BuildLaserBeams(LASER *plaser)
                             else
                                 plaser->grfSw = grfSw | 2;
                         }
-                    } else if (FIsBasicDerivedFrom(plo, 3) || FIsBasicDerivedFrom(plo, 0x30)) {
+                    } else if (FIsBasicDerivedFrom(plo, 3) || FIsBasicDerivedFrom(plo, CID_SO)) {
                         pseg->nState = 0;
                         pseg->pos = PosLoWorld(plo);
                     }

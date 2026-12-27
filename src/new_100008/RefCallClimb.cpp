@@ -1,21 +1,19 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-struct BASIC;
 extern "C" const ARGTYPES<4> RO_002A3CC0;
-extern "C" void AddSeqRecordClimb(BASIC *, int, float, int, int);
+extern "C" void AddSeqRecordClimb(BASIC *, int, int fAsync, int, float);
 
 CRef RefCallClimb(BASIC *object, int count, CRef *args)
 {
-    ARGTYPES<4> aotyp;
-    int v0;
-    float v1;
-    int v2;
-    int v3;
-    aotyp = RO_002A3CC0;
-    RefSetArgsFromSplice(4, args, &aotyp, &v0, &v1, &v2, &v3);
+    ARGTYPES<4> aotyp = RO_002A3CC0;
+    int arg0;
+    float arg1;
+    int fAsync;
+    int arg2;
+    RefSetArgsFromSplice(4, args, &aotyp, &arg0, &arg1, &fAsync, &arg2);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddSeqRecordClimb(object, v0, v1, v2, v3);
+    AddSeqRecordClimb(object, arg0, fAsync, arg2, arg1);
     return ref;
 }

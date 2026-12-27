@@ -5,6 +5,25 @@
 #ifndef SLY2_TN_H
 #define SLY2_TN_H
 #include "types.h"
+#include "lm.h"
+
+#define MAX_CAMERA_STEPS 4
+#define TN_NO_OVERRIDE (-1) /* TN::tnsOverride: the focus's position decides the state */
+
+/* a view of the tunnel: CPTN::ftnd holds the one the camera takes, TN::flags the bits of the ones the tunnel allows */
+enum FTND {
+    FTND_NONE = 0,
+    FTND_FORWARD = 1,
+    FTND_REVERSE = 2,
+    FTND_FREE = 4
+};
+
+/* TN::ifollow and CPDEFI::cfk: what turns a free camera as the focus moves */
+enum TNFOLLOW {
+    TNFOLLOW_DEFAULT = -1, /* TN only: CPDEFI::cfk decides */
+    TNFOLLOW_ACROSS = 0,   /* motion across the line of sight */
+    TNFOLLOW_ALONG = 1     /* motion along it */
+};
 
 #ifdef __cplusplus
 #include "lo.h"
@@ -51,8 +70,8 @@ struct TN {
     /* 0x18C */ s32 fNoSightCut; /* CheckFollowCameraTargetInSight: the camera never cuts for want of sight in this tunnel */
     /* 0x190 */ struct LO *paloLook; /* UpdateCptn: an object the free camera turns toward */
     u8 unknown_0x194[0xC];
-    /* 0x1A0 */ QW field_0x1A0;     /* InitTn copies a quadword (D_002C41C0) here */
-    /* 0x1B0 */ u8 field_0x1B0[0x8]; /* InitTn copies eight bytes (D_002C41D0) here */
+    /* 0x1A0 */ QW clqLook;         /* a curve (CLQ) of the distance to paloLook: how fast the free camera takes the focus to move toward it (UpdateCptn) */
+    /* 0x1B0 */ struct LM lmLook;   /* that speed's limits; InitTn sets both */
 };
 
 enum TNS {

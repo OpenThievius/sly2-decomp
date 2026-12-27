@@ -6,7 +6,6 @@
 #include "sly2.h"
 #include "prizespewer.h"
 #include "xf.h"
-#include "gadgetobj.h"
 #include "lo.h"
 #include "dprize.h"
 #include "lm.h"
@@ -15,24 +14,38 @@
 #include "sw.h"
 #include "vu0inline.h"
 
+#define FLT_MAX 3.402823466e+38f
+
+/* classes of the class table */
+#define CID_DPRIZE 0x5A
+#define CID_COIN 0x5E
+
+/* what SetPrizeSpewerObject gives */
+enum {
+    PRIZE_SPEWER_FULL = 0,
+    PRIZE_SPEWER_CLONE_FAILED = 1,
+    PRIZE_SPEWER_WRONG_CLASS = 2,
+    PRIZE_SPEWER_SET = 3
+};
+
 extern "C" {
 void func_001A5EE8(void *ploPrize, MATRIX4 *pmat, f32 scale, f32 alpha);
 void func_001F3C70(PrizeSpewer *pspewer);
 
-void RenderPrizeSpewer(PrizeSpewer *spewer) {
-    func_001F3C70(spewer);
-    if (spewer->ploPrize != 0) {
-        func_001A5EE8(spewer->ploPrize, &spewer->pxf->matWorld, 1.0f, 1.0f);
+void RenderPrizeSpewer(PrizeSpewer *pspewer) {
+    func_001F3C70(pspewer);
+    if (pspewer->ploPrize != 0) {
+        func_001A5EE8(pspewer->ploPrize, &pspewer->pxf->matWorld, 1.0f, 1.0f);
     }
 }
 
 }
 
-void ClearPrizeSpewer(PrizeSpewer *pso)
+void ClearPrizeSpewer(PrizeSpewer *pspewer)
 {
-    pso->ploPrize = 0;
-    pso->ploTemplate = 0;
-    pso->pxf = 0;
+    pspewer->ploPrize = 0;
+    pspewer->ploTemplate = 0;
+    pspewer->pxf = 0;
 }
 
 extern "C" int FIsBasicDerivedFrom(void *, int);
@@ -43,34 +56,34 @@ extern "C" void SelectCoinLootDef(void *, int);
 
 extern "C" XF *func_001F4C58(PrizeSpewer *, int, int);
 
-int SetPrizeSpewerObject(PrizeSpewer *pso, void *pobject, int idLoot, int oidSpawn)
+int SetPrizeSpewerObject(PrizeSpewer *pspewer, void *pobject, int idLoot, int oidSpawn)
 {
-    if (pso->ploPrize != 0)
-        return 0;
-    pso->ploTemplate = 0;
+    if (pspewer->ploPrize != 0)
+        return PRIZE_SPEWER_FULL;
+    pspewer->ploTemplate = 0;
     if (FIsBasicDerivedFrom(pobject, 6) != 0) {
-        pso->ploTemplate = pobject;
+        pspewer->ploTemplate = pobject;
         void *ploClone = PloLeaseCloneObject(pobject, 0);
-        pso->ploPrize = ploClone;
+        pspewer->ploPrize = ploClone;
         if (ploClone == 0) {
-            pso->ploTemplate = 0;
-            return 1;
+            pspewer->ploTemplate = 0;
+            return PRIZE_SPEWER_CLONE_FAILED;
         }
     } else {
-        if (FIsBasicDerivedFrom(pobject, 0x30) == 0)
-            return 2;
-        pso->ploPrize = pobject;
+        if (FIsBasicDerivedFrom(pobject, CID_SO) == 0)
+            return PRIZE_SPEWER_WRONG_CLASS;
+        pspewer->ploPrize = pobject;
     }
-    if (FIsBasicDerivedFrom(pso->ploPrize, 0x5E) != 0)
-        SelectCoinLootDef(pso->ploPrize, idLoot);
-    if (FIsBasicDerivedFrom(pso->ploPrize, 0x5A) != 0) {
-        GADGETOBJ *pgadgetobj = (GADGETOBJ *)pso->ploPrize;
-        pgadgetobj->SetState(2);
+    if (FIsBasicDerivedFrom(pspewer->ploPrize, CID_COIN) != 0)
+        SelectCoinLootDef(pspewer->ploPrize, idLoot);
+    if (FIsBasicDerivedFrom(pspewer->ploPrize, CID_DPRIZE) != 0) {
+        DPRIZE *pdprize = (DPRIZE *)pspewer->ploPrize;
+        pdprize->SetDprizes(DPRIZES_HIDDEN);
     } else {
-        ((LO *)pso->ploPrize)->Remove();
+        ((LO *)pspewer->ploPrize)->Remove();
     }
-    pso->pxf = func_001F4C58(pso, oidSpawn, 0xD);
-    return 3;
+    pspewer->pxf = func_001F4C58(pspewer, oidSpawn, 0xD);
+    return PRIZE_SPEWER_SET;
 }
 
 extern SW B_003DD490;
@@ -140,8 +153,8 @@ extern "C" LO *SpewPrizes(PrizeSpewer *pspewer, int cprize)
             plo = (LO *)pspewer->ploPrize;
         } else {
             plo = (LO *)PloLeaseCloneObject(pspewer->ploTemplate, 0);
-            if (plo && FIsBasicDerivedFrom(plo, 0x5A))
-                ((DPRIZE *)plo)->SetDprizes(2);
+            if (plo && FIsBasicDerivedFrom(plo, CID_DPRIZE))
+                ((DPRIZE *)plo)->SetDprizes(DPRIZES_HIDDEN);
         }
         if (!plo)
             break;
@@ -156,12 +169,12 @@ extern "C" LO *SpewPrizes(PrizeSpewer *pspewer, int cprize)
                                                           g_2a2dc0);
         QW posEnd = VectorAdd(posPlayer, TransformVector(offset, mat.row[0], mat.row[1], mat.row[2]));
         QW velocity = VelBallistic(posStart, posEnd, D_002C0D60, GRandInLm(&D_FLT_002C0CE0));
-        if (FIsBasicDerivedFrom(plo, 0x5A)) {
+        if (FIsBasicDerivedFrom(plo, CID_DPRIZE)) {
             float dtLife;
             if (FIsBasicDerivedFrom(plo, 0x5B) || FIsBasicDerivedFrom(plo, 0x5D))
                 dtLife = iprize * D_FLT_002C0CEC;
             else
-                dtLife = 3.402823466e+38f;
+                dtLife = FLT_MAX;
             func_001C6BD0((DPRIZE *)plo, pspewer->pxf->matWorld.row[3], velocity, iprize * D_FLT_002C0CE8, dtLife);
         } else {
             plo->Add();
@@ -174,70 +187,48 @@ extern "C" LO *SpewPrizes(PrizeSpewer *pspewer, int cprize)
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+struct SLOTHEAP;
 
-extern s32 B_002DD2E0;
+struct SLOTHEAP *CreateSlotheapSwAlign(struct SLOTHEAP *heap, s32 slotSize, s32 slotCount, s32 alignment);
 
-extern s32 B_002DD2E4;
+// The node heaps every module shares, and how many modules have asked for each.
+extern s32 B_002DD2E0; // pairs
+extern s32 B_002DD2E4; // varbs
+extern s32 B_002DD2E8; // frames
+extern s32 B_002DD2EC; // procedures
+extern s32 B_002DD2F0; // sidebags
+extern s32 B_002DD2F4; // methods
 
-extern s32 B_002DD2E8;
+extern struct SLOTHEAP B_004520A8;
+extern struct SLOTHEAP B_004520D0;
+extern struct SLOTHEAP B_004520F8;
+extern struct SLOTHEAP B_00452120;
+extern struct SLOTHEAP B_00452148;
+extern struct SLOTHEAP B_00452170;
 
-extern s32 B_002DD2EC;
+#define DEFAULT_INIT_PRIORITY 0xFFFF
+#define NODE_HEAP_ALIGNMENT 0x10
 
-extern s32 B_002DD2F0;
-
-extern s32 B_002DD2F4;
-
-extern s32 B_004520A8;
-
-extern s32 B_004520D0;
-
-extern s32 B_004520F8;
-
-extern s32 B_00452120;
-
-extern s32 B_00452148;
-
-extern s32 B_00452170;
-
-void static_initialization_and_destruction_0_1c3238(s32 initialize_p, s32 priority) {
-    s32 refcount0;
-    s32 refcount1;
-    s32 refcount2;
-    s32 refcount3;
-    s32 refcount4;
-    s32 refcount5;
-
-    if ((priority == 0xFFFF) && (initialize_p != 0)) {
-        refcount0 = B_002DD2E0 + 1;
-        B_002DD2E0 = refcount0;
-        if (refcount0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+// The module's static initializer: the first module to run creates the shared node heaps.
+void static_initialization_and_destruction_0_1c3238(s32 initialize, s32 priority) {
+    if ((priority == DEFAULT_INIT_PRIORITY) && (initialize != 0)) {
+        if (++B_002DD2E0 == 1) {
+            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, NODE_HEAP_ALIGNMENT);
         }
-        refcount1 = B_002DD2E4 + 1;
-        B_002DD2E4 = refcount1;
-        if (refcount1 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+        if (++B_002DD2E4 == 1) {
+            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
-        refcount2 = B_002DD2E8 + 1;
-        B_002DD2E8 = refcount2;
-        if (refcount2 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+        if (++B_002DD2E8 == 1) {
+            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, NODE_HEAP_ALIGNMENT);
         }
-        refcount3 = B_002DD2EC + 1;
-        B_002DD2EC = refcount3;
-        if (refcount3 == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+        if (++B_002DD2EC == 1) {
+            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
-        refcount4 = B_002DD2F0 + 1;
-        B_002DD2F0 = refcount4;
-        if (refcount4 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+        if (++B_002DD2F0 == 1) {
+            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, NODE_HEAP_ALIGNMENT);
         }
-        refcount5 = B_002DD2F4 + 1;
-        B_002DD2F4 = refcount5;
-        if (refcount5 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+        if (++B_002DD2F4 == 1) {
+            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, NODE_HEAP_ALIGNMENT);
         }
     }
 }
@@ -246,6 +237,6 @@ void static_initialization_and_destruction_0_1c3238(s32 initialize_p, s32 priori
 extern "C" {
 
 void static_initialization_and_destruction_0_1c3238_thunk(void) {
-    static_initialization_and_destruction_0_1c3238(1, 0xFFFF);
+    static_initialization_and_destruction_0_1c3238(1, DEFAULT_INIT_PRIORITY);
 }
 }

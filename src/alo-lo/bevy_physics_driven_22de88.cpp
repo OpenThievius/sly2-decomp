@@ -13,6 +13,7 @@
 #include "vectorops.h"
 #include "vectorquad.h"
 #include "smp.h"
+#include "vec_api.h"
 
 struct XFMIRROR;
 
@@ -42,7 +43,6 @@ float RadNormalize__Ff(float);
 float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
 QW GetXfDofValue(XF *, XF *);
 MATRIX4 BuildXfLocalMatrix(XF *, QW);
-QW ConvertDeulToW__FP6VECTORN20(QW deul, QW rate);
 QW DecomposeRotateMatrixEuler(QW *);
 MATRIX3Q LoadRotateMatrix(QW);
 MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
@@ -54,7 +54,6 @@ VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *, QW);
 void SolveIkLimb(ALO *, XF *);
 void UpdateXfMirror(ALO *, XFMIRROR *);
 void UpdateXfSegNode(ALO *, XF *);
-void func_0022FA20(ALO *);
 }
 
 static inline int Bump(SW *psw) { int next = psw->generation + 1; psw->generation = next; return next; }
@@ -73,7 +72,7 @@ static inline QW Scale(float value)
     return scale.q;
 }
 
-/* base + scale * offset, the operands in that order (FBounceRip's helper of the same name) */
+/* base + scale * offset */
 static inline QW AddScaled(QW base, QW scale, QW offset) { return ScaleAddX(base, offset, scale); }
 static inline QW ScaleVector(QW scale, QW vector) { return VectorScaleX(vector, scale); }
 
@@ -170,7 +169,7 @@ static inline void SetLimits(SMP *psmp, XF *pxf, const SMP &unit, float svGoal)
 
 static inline int MaxGeneration(int first, int second) { return first >= second ? first : second; }
 
-/* product of two transforms, the generation brought up to the parent's while VU0 multiplies */
+/* the world matrix: the parent's times the local one, the generation brought up to the parent's while VU0 multiplies */
 static inline void UpdateWorld(XF *pxf)
 {
     if (pxf->pxfParent) {
@@ -260,7 +259,8 @@ extern "C" void bevy_physics_driven_22de88(ALO *palo)
             }
             }
             break;
-        case 0x14:
+        case 20:
+            // field_0xE0 holds the angle, velGoal its rate and posGoal the axis
             if (pxf->dof == 6) {
                 fRest = 0;
                 float *prad = (float *)&pxf->field_0xE0;
@@ -277,6 +277,7 @@ extern "C" void bevy_physics_driven_22de88(ALO *palo)
             break;
         case 5:
         case 6:
+            // with sub 5, posGoal and the fields after it hold the goal rotation matrix
             if (pxf->sub == 5)
                 SetRotation(pxf->mat, *(MATRIX3Q *)&pxf->posGoal);
             else {
@@ -288,7 +289,7 @@ extern "C" void bevy_physics_driven_22de88(ALO *palo)
                 SetXfKind(palo, pxf, 10);
             fRest = 0;
             break;
-        case 0x15:
+        case 21:
             fRest = 0;
             break;
         case 7:
@@ -390,7 +391,7 @@ extern "C" void bevy_physics_driven_22de88(ALO *palo)
                 QW now = GetXfDofValue(pxf, pxf);
                 QW direction = VectorSub(goal, now);
                 float distance = LaneX(SqrtX(SquaredLength(direction)));
-                if (0.0001f < distance)
+                if (distance > 0.0001f)
                     direction = ScaleByReciprocalX(direction, Scale(distance));
                 else
                     direction = g_2a2da0;
@@ -412,7 +413,7 @@ extern "C" void bevy_physics_driven_22de88(ALO *palo)
                     switch (pxf->kind) {
                     case 11: {
                         QW dv = ScaleAddX(velocityGoal.m_q, direction, VectorHolderFromFloat(sv - svGoal).m_q);
-                        // read in place, after the loads around it, as retail does (39 words differ with pxf->vel in the call)
+                        // the old velocity is read through a reference, after the new one is computed
                         const QW &velocityNow = pxf->vel;
                         dv = VectorSub(dv, velocityNow);
                         float accel = LaneX(SqrtX(SquaredLength(dv))) / g_2dded0.dt;
@@ -510,11 +511,10 @@ extern "C" void bevy_physics_driven_22de88(ALO *palo)
                 QW dv = VectorSub(velocityGoal, velocity);
                 QW accel = BlendX(VectorHolderFromFloat(uOffset).m_q, offset, VectorHolderFromFloat(uRate).m_q, dv);
                 QW velocityNew = AddScaled(velocity, VectorHolderFromFloat(dt).m_q, accel);
-                // a named condition, as in func_001EA000: retail holds its value in a register before the test
                 int fSettled = pxf->sub == 2 && LaneXMoved(DotProduct(velocityNew, velocityNew)) < 25.0f && LaneXMoved(DotProduct(offset, offset)) < 4.0f;
                 if (fSettled) {
                     velocityNew = VectorZero();
-                    SetXfKind(palo, pxf, 0x13);
+                    SetXfKind(palo, pxf, 19);
                 }
                 QW pos = pxf->mat.row[3];
                 QW half = Scale(dt * 0.5f);
@@ -534,7 +534,6 @@ extern "C" void bevy_physics_driven_22de88(ALO *palo)
                 matOld = RotationOf(pxf->mat);
                 QW velocity = pxf->vel;
                 if (pxf->sub == 5) {
-                    // retail forms the address of the goal first, then copies the three rows (35 words differ with a direct copy)
                     const MATRIX3Q &rotationGoal = *(const MATRIX3Q *)&pxf->posGoal;
                     matGoal = rotationGoal;
                     velocityGoal = g_2a2dd0;
@@ -553,11 +552,10 @@ extern "C" void bevy_physics_driven_22de88(ALO *palo)
                 QW normal = *(QW *)&axis;
                 QW accel = BlendX(VectorHolderFromFloat(uOffset).m_q, normal, VectorHolderFromFloat(uRate).m_q, dv);
                 QW velocityNew = AddScaled(velocity, VectorHolderFromFloat(dt).m_q, accel);
-                // a named condition, as in func_001EA000: retail holds its value in a register before the test
                 int fSettled = pxf->sub == 2 && LaneXMoved(DotProduct(velocityNew, velocityNew)) < 0.0025000002f && rad < 0.01f;
                 if (fSettled) {
                     velocityNew = VectorZero();
-                    SetXfKind(palo, pxf, 0x13);
+                    SetXfKind(palo, pxf, 19);
                 }
                 QW half = Scale(dt * 0.5f);
                 rotation = TransformRows3(matOld, LoadRotateMatrix(BlendX(half, velocity, half, velocityNew)));

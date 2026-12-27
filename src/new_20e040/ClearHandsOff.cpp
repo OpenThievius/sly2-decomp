@@ -10,9 +10,7 @@ void ForgetPadButtons(JOY *pjoy, int grfbtn);
 extern JOY B_002DFC00;
 
 void ClearHandsOff(SW *psw, int grf) {
-    int chandsOff = psw->chandsOff - 1;
-    psw->chandsOff = chandsOff;
-    if (chandsOff == 0) {
+    if (--psw->chandsOff == 0) {
         ClearPadSelectFlags(2);
         ForgetPadButtons(&B_002DFC00, 8);
     }

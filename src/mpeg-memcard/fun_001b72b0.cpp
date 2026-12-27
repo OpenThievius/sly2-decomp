@@ -75,7 +75,6 @@ extern "C" void func_001B72B0(MURRAY *const pmurray, XF *pxfRef, const MATRIX4 *
         MATRIX4 matAbove = RO_002A2D30;
         MATRIX4 matBelow = RO_002A2D30;
         for (int ipxf = cpxf - 1; ipxf > ipxfLinear; ipxf--) {
-            // named, as in func_001EA000: the test written inside the if swaps the spill slots (13 words)
             int fAngular = ipxf == ipxfAngular;
             if (fAngular)
                 matAbove = matAbove * matStep;
@@ -84,7 +83,6 @@ extern "C" void func_001B72B0(MURRAY *const pmurray, XF *pxfRef, const MATRIX4 *
             }
         }
         for (int ipxf = ipxfLinear - 1; ipxf >= 0; ipxf--) {
-            // named, as in func_001EA000: the test written inside the if swaps the spill slots (13 words)
             int fAngular = ipxf == ipxfAngular;
             if (fAngular)
                 matBelow = matBelow * matStep;

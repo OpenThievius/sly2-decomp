@@ -8,212 +8,188 @@
 #include "so.h"
 #include "alloc.h"
 
-extern "C" int *PactAddStgAction_1BBA60(void *, int);
+extern "C" STGENT *PactAddStgAction_1BBA60(STGSWITCH *, int);
 
-extern "C" void func_001BBA60(void *self, int value)
+extern "C" void func_001BBA60(STGSWITCH *pstg, int arg)
 {
-    int *action = PactAddStgAction_1BBA60(self, 6);
-    action[1] = value;
+    PactAddStgAction_1BBA60(pstg, STGENTK_SelectObject)->arg = arg;
 }
 
-extern "C" int *PactAddStgAction_1BBA90(void *, int);
+extern "C" STGENT *PactAddStgAction_1BBA90(STGSWITCH *, int);
 
-extern "C" void func_001BBA90(void *self, int value)
+extern "C" void func_001BBA90(STGSWITCH *pstg, int arg)
 {
-    int *action = PactAddStgAction_1BBA90(self, 7);
-    action[1] = value;
+    PactAddStgAction_1BBA90(pstg, STGENTK_ExplodeObject)->arg = arg;
 }
 
-extern "C" int *PactAddStgAction_1BBAC0(void *, int);
+extern "C" STGENT *PactAddStgAction_1BBAC0(STGSWITCH *, int);
 
-extern "C" void AddStgActionShake(void *self, int value)
+extern "C" void AddStgActionShake(STGSWITCH *pstg, int arg)
 {
-    int *action = PactAddStgAction_1BBAC0(self, 8);
-    action[1] = value;
+    PactAddStgAction_1BBAC0(pstg, STGENTK_JoltCamera)->arg = arg;
 }
 
-extern "C" int *PactAddStgAction_1BBAF0(void *, int);
+extern "C" STGENT *PactAddStgAction_1BBAF0(STGSWITCH *, int);
 
-extern "C" void AddStgActionRumble(void *self, int value)
+extern "C" void AddStgActionRumble(STGSWITCH *pstg, int arg)
 {
-    int *action = PactAddStgAction_1BBAF0(self, 9);
-    action[1] = value;
+    PactAddStgAction_1BBAF0(pstg, STGENTK_RumblePad)->arg = arg;
 }
 
-extern "C" int *PactAddStgAction_1BBB20(void *, int);
+extern "C" STGENT *PactAddStgAction_1BBB20(STGSWITCH *, int);
 
-extern "C" void AddStgActionSound(void *self, int value)
+extern "C" void AddStgActionSound(STGSWITCH *pstg, int arg)
 {
-    int *action = PactAddStgAction_1BBB20(self, 0xA);
-    action[1] = value;
+    PactAddStgAction_1BBB20(pstg, STGENTK_DifficultyBreak)->arg = arg;
 }
 
-extern "C" int *PactAddStgAction_1BBB50(void *, int);
+extern "C" STGENT *PactAddStgAction_1BBB50(STGSWITCH *, int);
 
-extern "C" void func_001BBB50(void *self, int value)
+extern "C" void func_001BBB50(STGSWITCH *pstg, int arg)
 {
-    int *action = PactAddStgAction_1BBB50(self, 0xB);
-    action[1] = value;
+    PactAddStgAction_1BBB50(pstg, STGENTK_SpliceEvent)->arg = arg;
 }
 
-extern "C" int *PactAddStgAction_1BBB80(void *, int);
+extern "C" STGENT *PactAddStgAction_1BBB80(STGSWITCH *, int);
 
-extern "C" void AddStgActionShow(void *self, int value)
+extern "C" void AddStgActionShow(STGSWITCH *pstg, int arg)
 {
-    int *action = PactAddStgAction_1BBB80(self, 0);
-    action[1] = value;
+    PactAddStgAction_1BBB80(pstg, STGENTK_AddObject)->arg = arg;
 }
 
 extern "C" {
-s32 FStgSwitchInStageRange_1BBBB0();
+s32 FStgSwitchInStageRange_1BBBB0(STGSWITCH *);
 
-STGENT *PactAddStgAction_1BBBB0(s32, s32);
+STGENT *PactAddStgAction_1BBBB0(STGSWITCH *, s32);
 
-void func_001F6978(s32, s32);
+void func_001F6978(STGSWITCH *, s32);
 
-void AddStgActionShowGlob(s32 stage, s32 argument) {
-    if (FStgSwitchInStageRange_1BBBB0() == 0) {
-        func_001F6978(stage, argument);
+void AddStgActionShowGlob(STGSWITCH *pstg, s32 arg) {
+    if (FStgSwitchInStageRange_1BBBB0(pstg) == 0) {
+        func_001F6978(pstg, arg);
         return;
     }
-    PactAddStgAction_1BBBB0(stage, 2)->arg = argument;
+    PactAddStgAction_1BBBB0(pstg, STGENTK_ShowGlob)->arg = arg;
 }
 }
 
 extern "C" {
-s32 FStgSwitchInStageRange_1BBC08();
+s32 FStgSwitchInStageRange_1BBC08(STGSWITCH *);
 
-STGENT *PactAddStgAction_1BBC08(s32, s32);
+STGENT *PactAddStgAction_1BBC08(STGSWITCH *, s32);
 
-void func_001F6AC8(s32, s32);
+void func_001F6AC8(STGSWITCH *, s32);
 
-void AddStgActionEnablePart(s32 stage, s32 argument) {
-    if (FStgSwitchInStageRange_1BBC08() == 0) {
-        func_001F6AC8(stage, argument);
+void AddStgActionEnablePart(STGSWITCH *pstg, s32 arg) {
+    if (FStgSwitchInStageRange_1BBC08(pstg) == 0) {
+        func_001F6AC8(pstg, arg);
         return;
     }
-    PactAddStgAction_1BBC08(stage, 4)->arg = argument;
+    PactAddStgAction_1BBC08(pstg, STGENTK_EnablePart)->arg = arg;
 }
 }
 
-extern "C" int *PactAddStgAction_1BBC60(void *, int);
+extern "C" STGENT *PactAddStgAction_1BBC60(STGSWITCH *, int);
 
-struct STGHIDETARGET {
-    u8 unknown_0x0[0x18];
-    s32 argumentDefault; /* reader: AddStgActionHide, the argument it uses when asked for -1 */
-};
-
-extern "C" void AddStgActionHide(STGHIDETARGET *self, int value)
+extern "C" void AddStgActionHide(STGSWITCH *pstg, int oid)
 {
-    if (value == -1)
-        value = self->argumentDefault;
-    int *action = PactAddStgAction_1BBC60(self, 1);
-    action[1] = value;
+    if (oid == -1)
+        oid = pstg->oid;
+    PactAddStgAction_1BBC60(pstg, STGENTK_RemoveObject)->arg = oid;
 }
 
 extern "C" {
-s32 FStgSwitchInStageRange_1BBC98();
+s32 FStgSwitchInStageRange_1BBC98(STGSWITCH *);
 
-STGENT *PactAddStgAction_1BBC98(s32, s32);
+STGENT *PactAddStgAction_1BBC98(STGSWITCH *, s32);
 
-void func_001F69F8(s32, s32);
+void func_001F69F8(STGSWITCH *, s32);
 
-void AddStgActionHideGlob(s32 stage, s32 argument) {
-    if (FStgSwitchInStageRange_1BBC98() == 0) {
-        func_001F69F8(stage, argument);
+void AddStgActionHideGlob(STGSWITCH *pstg, s32 arg) {
+    if (FStgSwitchInStageRange_1BBC98(pstg) == 0) {
+        func_001F69F8(pstg, arg);
         return;
     }
-    PactAddStgAction_1BBC98(stage, 3)->arg = argument;
+    PactAddStgAction_1BBC98(pstg, STGENTK_HideGlob)->arg = arg;
 }
 }
 
 extern "C" {
-s32 FStgSwitchInStageRange_1BBCF0();
+s32 FStgSwitchInStageRange_1BBCF0(STGSWITCH *);
 
-STGENT *PactAddStgAction_1BBCF0(s32, s32);
+STGENT *PactAddStgAction_1BBCF0(STGSWITCH *, s32);
 
-void func_001F6B48(s32, s32);
+void func_001F6B48(STGSWITCH *, s32);
 
-void AddStgActionDisablePart(s32 stage, s32 argument) {
-    if (FStgSwitchInStageRange_1BBCF0() == 0) {
-        func_001F6B48(stage, argument);
+void AddStgActionDisablePart(STGSWITCH *pstg, s32 arg) {
+    if (FStgSwitchInStageRange_1BBCF0(pstg) == 0) {
+        func_001F6B48(pstg, arg);
         return;
     }
-    PactAddStgAction_1BBCF0(stage, 5)->arg = argument;
+    PactAddStgAction_1BBCF0(pstg, STGENTK_DisablePart)->arg = arg;
 }
 }
 
-struct STGACTION_1BBD48 { int unk0; int *args; };
-
-extern "C" STGACTION_1BBD48 *PactAddStgAction_1BBD48(void *, int);
+extern "C" STGENT *PactAddStgAction_1BBD48(STGSWITCH *, int);
 
 extern "C" int *AllocateBackMemory(ALLOCREQ *);
 
-extern "C" void func_001BBD48(void *stg, int first, int second) {
-    STGACTION_1BBD48 *action = PactAddStgAction_1BBD48(stg, 0xC);
+extern "C" void func_001BBD48(STGSWITCH *pstg, int first, int second) {
+    STGENT *pent = PactAddStgAction_1BBD48(pstg, STGENTK_TaskStates);
     ALLOCREQ req;
     req.cb = 8;
     req.cbAlign = 0x10;
-    action->args = AllocateBackMemory(&req);
-    action->args[0] = first;
-    action->args[1] = second;
+    pent->pv = AllocateBackMemory(&req);
+    ((s32 *)pent->pv)[0] = first;
+    ((s32 *)pent->pv)[1] = second;
 }
 
-#define NULL 0
-
-extern "C" STGNODE *PstageStgSwitchCur_1BBDB0(s32, s32 *);
+extern "C" STGNODE *PstageStgSwitchCur_1BBDB0(STGSWITCH *, s32 *);
 
 extern "C" s32 RO_002A76C0;
 
-extern "C" STGENT *PactAddStgAction(s32 stage, s32 kind) {
-    STGENT *action;
-    s32 count;
-    STGNODE *stgSwitch;
-
-    stgSwitch = PstageStgSwitchCur_1BBDB0(stage, &RO_002A76C0);
-    if (stgSwitch != NULL) {
-        count = stgSwitch->count;
-        if (count < 0x40) {
-            action = stgSwitch->aent + count;
-            stgSwitch->count = count + 1;
-            action->kind = kind;
-            return action;
+extern "C" STGENT *PactAddStgAction(STGSWITCH *pstg, s32 kind) {
+    STGNODE *pnode = PstageStgSwitchCur_1BBDB0(pstg, &RO_002A76C0);
+    if (pnode != 0) {
+        s32 cent = pnode->count;
+        if (cent < 0x40) {
+            STGENT *pent = pnode->aent + cent;
+            pnode->count = cent + 1;
+            pent->kind = kind;
+            return pent;
         }
-        return NULL;
-    }
-    return NULL;
-}
-
-extern "C" {
-s32 FStgSwitchInStageRange(STGSWITCH *stage) {
-    s32 current;
-    s32 result;
-
-    current = stage->istage;
-    result = 0;
-    if (((current >= 0) && (current < stage->cstage)) || (current == -1)) {
-        result = 1;
-    }
-    return result;
-}
-}
-
-extern "C" {
-s32 FStgSwitchInStageRange_1BBE48();                       /* extern */
-
-s32 FStgSwitchDone(void) {
-    return FStgSwitchInStageRange_1BBE48() == 0;
-}
-}
-
-extern "C" {
-s32 FStgSwitchInStageRange_1BBE68();
-
-STGNODE *PstageStgSwitchCur(STGSWITCH *stage, const char *pchz) {
-    if (FStgSwitchInStageRange_1BBE68() == 0) {
         return 0;
     }
-    return stage->anode + stage->istage;
+    return 0;
+}
+
+extern "C" {
+s32 FStgSwitchInStageRange(STGSWITCH *pstg) {
+    s32 istage = pstg->istage;
+    s32 fInRange = 0;
+    if ((istage >= 0 && istage < pstg->cstage) || istage == -1) {
+        fInRange = 1;
+    }
+    return fInRange;
+}
+}
+
+extern "C" {
+s32 FStgSwitchInStageRange_1BBE48(STGSWITCH *);
+
+s32 FStgSwitchDone(STGSWITCH *pstg) {
+    return FStgSwitchInStageRange_1BBE48(pstg) == 0;
+}
+}
+
+extern "C" {
+s32 FStgSwitchInStageRange_1BBE68(STGSWITCH *);
+
+STGNODE *PstageStgSwitchCur(STGSWITCH *pstg, const char *pchz) {
+    if (FStgSwitchInStageRange_1BBE68(pstg) == 0) {
+        return 0;
+    }
+    return pstg->anode + pstg->istage;
 }
 }
 
@@ -223,19 +199,19 @@ extern "C" void SetSoCnstrTorque(SO *, s32);
 
 extern "C" void StepStgSwitch(STGSWITCH *, s32);
 
-extern "C" s32 func_001CB518();
+extern "C" s32 func_001CB518(STGSWITCH *);
 
-extern "C" void func_001BBEA8(STGSWITCH *object) {
-    func_001CB518();
-    StepStgSwitch(object, 0x609);
-    if (object->pphys != 0) {
-        SetSoCnstrForce(object, 1);
-        SetSoCnstrTorque(object, 1);
+extern "C" void func_001BBEA8(STGSWITCH *pstg) {
+    func_001CB518(pstg);
+    StepStgSwitch(pstg, OID_STGSWITCH_RESET);
+    if (pstg->pphys != 0) {
+        SetSoCnstrForce(pstg, 1);
+        SetSoCnstrTorque(pstg, 1);
     }
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 
@@ -286,7 +262,7 @@ void StaticInitObstacle(s32 initialize, s32 priority) {
 }
 
 extern "C" {
-s32 StaticInitObstacle_1BC030(s32, s32);       /* extern */
+s32 StaticInitObstacle_1BC030(s32, s32);
 
 void func_001BC030(void) {
     StaticInitObstacle_1BC030(1, 0xFFFF);

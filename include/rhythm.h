@@ -13,6 +13,14 @@
 struct DANCER;
 struct SMA;
 
+/* RHYTHM::mode */
+#define RHYTHM_IDLE 0
+#define RHYTHM_DEMONSTRATING 1
+#define RHYTHM_JUDGING 2
+/* RHYTHM::cursorState */
+#define CURSOR_WAITING 0
+#define CURSOR_FLYING 1
+
 /* a beat of the minigame's track (SetRhythmBeats copies its list in: 0x30 bytes each, the time first, the screen position at 0x10 and a hit flag at 0x20) */
 struct RHYTHMBEAT {
     /* 0x0 */ f32 time;                /* SetRhythmBeats (first and last beat give the span), JudgeRhythmPress (the cell whose time is near a cue's) */

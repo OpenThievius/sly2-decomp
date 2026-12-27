@@ -4,7 +4,6 @@
 #include "sma.h"
 extern "C" int func_001FD0C0(void *, int);
 extern "C" SM *PloFindSwObject_thunk(void *, int, int, void *);
-SMA *PsmaFindSm__FP2SMP3ALO(SM *, ALO *);
 extern "C" void PsmaApplySmInternal_thunk(SM *, ALO *, int, int, SMA **);
 extern "C" char B_003DD490;
 extern "C" char B_003DD040;

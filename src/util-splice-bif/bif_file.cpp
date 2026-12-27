@@ -27,7 +27,7 @@ extern QW g_2a2dd0; /* the zero vector */
 
 #define NEARLY_ZERO_LENGTH 0.0001f
 
-/* the vector at `angle` in the xy plane, `radius` long there, with height `height`; retail returns it and never reads its first argument */
+/* the vector at `angle` in the xy plane, `radius` long there, with height `height`; the first argument is not read */
 extern "C" QW ComputePolarOffset(void *unused, float angle, float radius, float height)
 {
     struct { QW vector; float sine; float cosine; } locals;
@@ -37,7 +37,7 @@ extern "C" QW ComputePolarOffset(void *unused, float angle, float radius, float 
     return locals.vector;
 }
 
-/* the vector `length` long at angle `pan` in the xy plane and `tilt` above it; retail returns it and never reads its first argument */
+/* the vector `length` long at angle `pan` in the xy plane and `tilt` above it; the first argument is not read */
 extern "C" QW ComputeDirectionFromAngles(void *unused, float pan, float tilt, float length)
 {
     struct { QW vector; float panSine; float panCosine; float tiltSine; float tiltCosine; } locals;
@@ -180,7 +180,7 @@ static inline QW NormalizeOrFallback(QW *vector, const QW *fallback)
     return length;
 }
 
-/* FindClosestPointBetweenLines for two segments: both parameters are clamped to 0..1, *normalOut is the unit vector from the point on the
+/* FindClosestLineParams for two segments: both parameters are clamped to 0..1, *normalOut is the unit vector from the point on the
    first segment to the point on the second (g_2a2da0 when they meet) and *distanceOut the distance between them */
 extern "C" void FindClosestPointsOnSegments(QW posA0, QW posA1, QW posB0, QW posB1, float *parameters, float *distanceOut, QW *normalOut)
 {
@@ -260,7 +260,7 @@ extern "C" s32 IntersectRayTriangle(QW direction, QW origin, QW vertex0, QW vert
     float inverseDeterminant = 1.0f / determinant;
     *(QW *)&fromVertex = VectorSub(origin, vertex0);
     float u = LaneXMoved(DotProduct(*(QW *)&fromVertex, *(QW *)&perpendicular)) * inverseDeterminant;
-    if (u < 0.0f || 1.0f < u)
+    if (u < 0.0f || u > 1.0f)
     {
         return 0;
     }
@@ -378,7 +378,7 @@ extern "C" QW ApproachPointWithRamp(float dt, QW current, QW goal, SMP *smoothin
     VectorHolder displacement;
     displacement = DisplacementBetween(current, goal);
     float distance = LaneX(SqrtX(DotProduct(displacement.m_q, displacement.m_q)));
-    if (NEARLY_ZERO_LENGTH < distance) {
+    if (distance > NEARLY_ZERO_LENGTH) {
         float speed;
         float distanceSmoothed = GSmooth__FfffP3SMPPf(0.0f, distance, dt, smoothing, &speed);
         if (velocityOut)
@@ -452,11 +452,11 @@ extern s32 B_00452120;
 extern s32 B_00452148;
 extern s32 B_00452170;
 
-#define STATIC_INITIALIZATION_PRIORITY 0xFFFF
+#define STATIC_INIT_PRIORITY 0xFFFF
 #define SLOT_ALIGNMENT 0x10
 
 void bif__static_initialization_and_destruction_0(s32 isInitializing, s32 priority) {
-    if ((priority == STATIC_INITIALIZATION_PRIORITY) && (isInitializing != 0)) {
+    if ((priority == STATIC_INIT_PRIORITY) && (isInitializing != 0)) {
         if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, SLOT_ALIGNMENT);
         }
@@ -479,5 +479,5 @@ void bif__static_initialization_and_destruction_0(s32 isInitializing, s32 priori
 }
 
 void bif__GLOBAL__I_slotheaps(void) {
-    bif__static_initialization_and_destruction_0(1, STATIC_INITIALIZATION_PRIORITY);
+    bif__static_initialization_and_destruction_0(1, STATIC_INIT_PRIORITY);
 }

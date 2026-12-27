@@ -1,18 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "acr.h"
-extern "C" {
-int FFloatsNear__Ffff(float, float, float);
-int func_0012C708(ACRAXIS *, float);
-}
 extern QW g_2a2dd0;
-#include "ps2inline.h"
-static inline int Near(float a, float b) { return FFloatsNear__Ffff(a, b, 0.0001f); }
-static inline int Near3(QW p, QW q)
-{
-    return Near(LaneX(p), LaneX(q)) && Near(LaneYInGeneralRegister(p), LaneYInGeneralRegister(q)) &&
-           Near(LaneZInGeneralRegister(p), LaneZInGeneralRegister(q));
-}
+#include "nearqw.h"
 extern "C" void func_0012C768(ACRAXIS *pacr, XF *pxf) {
     int index;
     if (pacr->ckey != 0) {
@@ -26,31 +16,31 @@ extern "C" void func_0012C768(ACRAXIS *pacr, XF *pxf) {
         pxf->tMin = 0;
     }
     unsigned int axis = 0;
-    int offset = index * 8;
-    int previousOffset = offset - 8;
-    float *outD = (float *)pxf->accel;
-    float *outC = (float *)&pxf->field_0xE0;
-    float *outB = (float *)&pxf->velGoal;
-    float *outA = (float *)&pxf->posGoal;
+    int ib = index * 8;
+    int ibPrev = ib - 8;
+    float *pslope1 = (float *)pxf->accel;
+    float *pvalue1 = (float *)&pxf->field_0xE0;
+    float *pslope0 = (float *)&pxf->velGoal;
+    float *pvalue0 = (float *)&pxf->posGoal;
     do {
-        float *base = pacr->aaxis[axis];
-        if (base != 0) {
-            float *previous = (float *)((char *)base + previousOffset);
-            float *current = (float *)((char *)base + offset);
-            *outA = previous[0];
-            *outB = previous[1];
-            *outC = current[0];
-            *outD = current[1];
+        float *apg = pacr->aaxis[axis];
+        if (apg != 0) {
+            float *prev = (float *)((char *)apg + ibPrev);
+            float *key = (float *)((char *)apg + ib);
+            *pvalue0 = prev[0];
+            *pslope0 = prev[1];
+            *pvalue1 = key[0];
+            *pslope1 = key[1];
         } else {
-            *outA = pacr->adefault[axis];
-            *(int *)outB = 0;
-            *outC = pacr->adefault[axis];
-            *(int *)outD = 0;
+            *pvalue0 = pacr->adefault[axis];
+            *(int *)pslope0 = 0;
+            *pvalue1 = pacr->adefault[axis];
+            *(int *)pslope1 = 0;
         }
-        outD++;
-        outC++;
-        outB++;
-        outA++;
+        pslope1++;
+        pvalue1++;
+        pslope0++;
+        pvalue0++;
         axis++;
     } while (axis < 3U);
     int ok = 0;

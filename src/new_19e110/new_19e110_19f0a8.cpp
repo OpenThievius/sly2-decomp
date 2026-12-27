@@ -15,9 +15,9 @@ extern "C" int CploFindSwObjectsByClass(void *, int, int, int, int, void *);
 
 extern "C" void func_0019F0A8(void *pv)
 {
-    JT *found[8];
-    int count = CploFindSwObjectsByClass(&B_003DD490, 5, 0x34, 0, 8, found);
-    for (int index = 0; index < count; index++) found[index]->Slot104();
+    JT *ajt[8];
+    int cjt = CploFindSwObjectsByClass(&B_003DD490, 5, CID_JT, 0, 8, ajt);
+    for (int ijt = 0; ijt < cjt; ijt++) ajt[ijt]->Slot104();
 }
 
 extern "C" void SetSwGuardsFrozen_19F120(SW *, s32);
@@ -45,7 +45,7 @@ void SetSwGuardsFrozen(SW *sw, int frozen)
     STEPGUARD *aguard[32];
     sw->fGuardsFrozen = frozen;
     sw->tGuardsFrozen = g_2dded0_19F170[0];
-    int count = CploFindSwObjectsByClass_19F170(sw, 0x105, 0x38, 0, 0x20, aguard);
+    int count = CploFindSwObjectsByClass_19F170(sw, 0x105, CID_STEPGUARD, 0, 0x20, aguard);
     for (int index = 0; index < count; index++) {
         STEPGUARD *guard = aguard[index];
         if (frozen) {
@@ -62,14 +62,14 @@ extern "C" void SetGuardMode_19F220(void *, s32);
 
 extern "C" void SetSwGuardsMode(s32 unusedWorld, s32 mode) {
     void *guards[0x20];
-    s32 count = CploFindSwObjectsByClass_19F220(unusedWorld, 0x105, 0x38, 0, 0x20, guards);
+    s32 count = CploFindSwObjectsByClass_19F220(unusedWorld, 0x105, CID_STEPGUARD, 0, 0x20, guards);
     for (s32 index = 0; index < count; index++) {
         SetGuardMode_19F220(guards[index], mode);
     }
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 
@@ -120,7 +120,7 @@ void func_0019F290(s32 initialize, s32 priority) {
 }
 
 extern "C" {
-s32 func_0019F290_19F3C8(s32, s32);            /* extern */
+s32 func_0019F290_19F3C8(s32, s32);
 
 void func_0019F3C8(void) {
     func_0019F290_19F3C8(1, 0xFFFF);

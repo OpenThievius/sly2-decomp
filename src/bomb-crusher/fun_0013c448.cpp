@@ -1,10 +1,11 @@
 #include "loot.h"
-void func_0013C448(LOOT *self, int value)
+/* appends a slot to the selected definition while it has room */
+void func_0013C448(LOOT *ploot, int slot)
 {
-    LOOTDEF *list = self->plootdefSel;
-    unsigned count = list->cslot;
-    if (count < 3) {
-        list->aslot[count] = value;
-        list->cslot = count + 1;
+    LOOTDEF *plootdef = ploot->plootdefSel;
+    unsigned cslot = plootdef->cslot;
+    if (cslot < 3) {
+        plootdef->aslot[cslot] = slot;
+        plootdef->cslot = cslot + 1;
     }
 }

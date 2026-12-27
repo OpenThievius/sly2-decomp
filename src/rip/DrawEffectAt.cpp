@@ -10,14 +10,8 @@
 
 extern "C" LM g_2bbb60;
 extern "C" int FInsideCmFrustrum(CM *, QW, QW);
-extern "C" int FInsideCmMrd(CM *, QW, float *, float);
 extern "C" MATRIX4 func_0011C288(QW, ROWS3 *, float);
 extern "C" void func_001A5EE8(ALO *, MATRIX4 *, float, float);
-
-static inline float Quadratic(RIPQUADRATIC *curve, float u)
-{
-    return curve->c0 + u * (curve->c1 + u * curve->c2);
-}
 
 static inline float GLimitLm(LM *range, float g)
 {
@@ -40,8 +34,8 @@ int DrawEffectAt(RIP *effect, QW pos, ROWS3 *rotation)
     if (lifetime <= 0.0f)
         return 0;
     float lifeFraction = (g_2dded0.t - effect->tStart) / lifetime;
-    float opacity = GLimitLm(&g_2bbb60, Quadratic(&effect->scale, lifeFraction));
-    float size = Quadratic(&effect->radius, lifeFraction);
+    float opacity = GLimitLm(&g_2bbb60, effect->scale.At(lifeFraction));
+    float size = effect->radius.At(lifeFraction);
     QW offset = VectorSub(pos, B_002DDF40.mat.row[3]);
     union { QW q; float f[4]; } extent;
     extent.q = QuadFromFloat(size * 100.0f);

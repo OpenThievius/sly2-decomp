@@ -12,22 +12,27 @@ extern SLOTHEAP B_004520F8;
 extern void *B_004520E8[];
 extern unsigned B_002DD2A4;
 extern char g_2dd598;
+/* A new, empty Splice frame. With no free slot it first collects garbage (in a root frame only once B_004520E8 holds 4); if there
+   is still none, it takes a slot, records it there and, unless it is the first, frees it again. */
 void *PframeNew(void)
 {
     if (!B_004520F8.pslotFree) {
-        if (!B_003DD490.fRootFrame || B_002DD2A4 >= 4) CGc_Collect(&g_2dd598);
+        if (!B_003DD490.fRootFrame || B_002DD2A4 >= 4)
+            CGc_Collect(&g_2dd598);
         if (!B_004520F8.pslotFree) {
-            void *chunk = PvAllocSlotheapImpl(&B_004520F8);
-            if (B_002DD2A4) FreeSlotheapPv(&B_004520F8, chunk);
-            B_004520E8[B_002DD2A4++] = chunk;
+            void *slot = PvAllocSlotheapImpl(&B_004520F8);
+            if (B_002DD2A4)
+                FreeSlotheapPv(&B_004520F8, slot);
+            B_004520E8[B_002DD2A4++] = slot;
         }
     }
-    CFrame *p = (CFrame *)PvAllocSlotheapImpl(&B_004520F8);
-    InitFrameNode(p);
-    CFrame **q = p->apframeParent;
-    int n = 3;
-    do { *q++ = 0; } while (--n != -1);
-    p->pvarb = 0;
-    return p;
+    CFrame *pframe = (CFrame *)PvAllocSlotheapImpl(&B_004520F8);
+    InitFrameNode(pframe);
+    CFrame **ppframeParent = pframe->apframeParent;
+    int iframe = 4;
+    while (iframe--)
+        *ppframeParent++ = 0;
+    pframe->pvarb = 0;
+    return pframe;
 }
 }

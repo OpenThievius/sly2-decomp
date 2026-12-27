@@ -7,7 +7,7 @@ void func_001C7A08(COIN *coin);
 void func_001C7988(COIN *coin, s32 id, s32 lootkc) {
     func_001C7A08(coin);
     s32 iloot = coin->cloot;
-    if (iloot < 0x20) {
+    if (iloot < COIN_LOOT_MAX) {
         coin->cloot = iloot + 1;
         COINLOOTDEF *ploot = &coin->aloot[iloot];
         coin->cur = ploot;

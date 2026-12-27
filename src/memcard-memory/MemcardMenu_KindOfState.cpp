@@ -26,10 +26,7 @@ enum {
 
 /* How the player answers the prompt of the menu's state; 0 when it takes no answer. */
 extern "C" s32 MemcardMenu_KindOfState(MEMCARDMENU *menu) {
-    s32 state;
-
-    state = menu->state;
-    switch (state) {
+    switch (menu->state) {
     case CARD_PROMPT_NO_CARD:
     case CARD_PROMPT_FORMAT_FAILED:
     case CARD_PROMPT_CREATE_FAILED:

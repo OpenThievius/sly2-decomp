@@ -50,12 +50,12 @@ extern "C" void EnsureSogeomLvo(GEOM *pgeom)
             ptri = &pgeom->plvo->atri[isurf];
             for (int iend = 0; iend < 2; iend++) {
                 int ipos = pedge->aipos[iend];
-                int i;
-                for (i = 0; i < acpos[isurf]; i++) {
-                    if (ipos == ptri->aipos[i])
+                int iipos;
+                for (iipos = 0; iipos < acpos[isurf]; iipos++) {
+                    if (ipos == ptri->aipos[iipos])
                         break;
                 }
-                if (i >= acpos[isurf] && i < 3) {
+                if (iipos >= acpos[isurf] && iipos < 3) {
                     ptri->aipos[acpos[isurf]] = ipos;
                     acpos[isurf]++;
                 }

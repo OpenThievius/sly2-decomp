@@ -15,7 +15,7 @@ extern "C" void CopyBoundsToContactRecord(RIPG *owner)
     *(QW *)owner->poxa->aMin = owner->boundsMin;
     *(QW *)owner->poxa->aMax = owner->boundsMax;
     owner->poxa->posCenter = owner->boundsCenter;
-    owner->poxa->sRadius = *(f32 *)&owner->boundsRadius;
+    owner->poxa->sRadius = owner->boundsRadius;
     B_003DD490.fAaoxDirty = 1;
     func_001F4BA8(owner);
 }

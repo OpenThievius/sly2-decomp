@@ -22,11 +22,11 @@ CProc *PprocNew(void)
             B_00452110[B_002DD2B4++] = chunk;
         }
     }
-    CProc *p = (CProc *)PvAllocSlotheapImpl(&B_00452120);
-    InitProcNode(p);
-    p->pframe = 0;
-    p->ppairFormals = 0;
-    p->ppairCode = 0;
-    return p;
+    CProc *pproc = (CProc *)PvAllocSlotheapImpl(&B_00452120);
+    InitProcNode(pproc);
+    pproc->pframe = 0;
+    pproc->ppairFormals = 0;
+    pproc->ppairCode = 0;
+    return pproc;
 }
 }

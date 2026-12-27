@@ -3,9 +3,9 @@
 #include "clock.h"
 #include "swfind.h"
 extern "C" void ClearHandsOff(void *, int);
-extern "C" void GadgetMenu_RefreshFlags(GADGETMENUOBJ *);
-extern "C" void GadgetMenu_SelectGadget(GADGETMENUOBJ *, int);
-extern "C" void Menu_SetDialog(GADGETMENUOBJ *, int, int);
+extern "C" void GadgetMenu_RefreshFlags(GADGETMENU *);
+extern "C" void GadgetMenu_SelectGadget(GADGETMENU *, int);
+extern "C" void Menu_SetDialog(GADGETMENU *, int, int);
 extern "C" void SetClockRate(void *, int, float);
 extern "C" void SetHandsOff(void *, int);
 extern SW B_003DD490;
@@ -13,7 +13,7 @@ extern GADGETMENUENTRY D_002C2DE8[];
 extern GADGETMENUENTRY D_002C3028[];
 extern GADGETMENUENTRY D_002C3148[];
 extern const float g_2a79cc;
-extern "C" void GadgetMenu_SetPage(GADGETMENUOBJ *self, int page) {
+extern "C" void GadgetMenu_SetPage(GADGETMENU *self, int page) {
     if (page == self->page) {
         return;
     }
@@ -24,22 +24,22 @@ extern "C" void GadgetMenu_SetPage(GADGETMENUOBJ *self, int page) {
     }
     GadgetMenu_SelectGadget(self, -1);
     self->page = page;
-    self->clock = g_2dded0.tReal;
+    self->tPage = g_2dded0.tReal;
     switch (page) {
     case -1: {
-        BLOT *object = self->pblot;
-        if (object != 0) {
-            object->Hide();
+        BLOT *blot = self->pblot;
+        if (blot != 0) {
+            blot->Hide();
         }
-        for (int index = 0; index < self->cgme; index++) {
-            self->agme[index].labelCur = -1;
+        for (int ientry = 0; ientry < self->cgme; ientry++) {
+            self->agme[ientry].labelCur = -1;
         }
         self->cgme = 0;
         self->agme = 0;
         SetClockRate(&g_2dded0, 0, 1.0f);
         ClearHandsOff(&B_003DD490, 0);
         self->Slot11();
-        Menu_SetDialog(self, -1, -1);
+        Menu_SetDialog(self, MENUDIALOG_None, -1);
         self->pblot = 0;
         self->oid = -1;
         break;
@@ -62,29 +62,24 @@ extern "C" void GadgetMenu_SetPage(GADGETMENUOBJ *self, int page) {
     }
     if (self->page != -1) {
         GadgetMenu_RefreshFlags(self);
-        BLOT *found = (BLOT *)PloFindSwObject_thunk(&B_003DD490, 5, self->oid, 0);
-        self->pblot = found;
-        if (found == 0) {
+        BLOT *blot = (BLOT *)PloFindSwObject_thunk(&B_003DD490, 5, self->oid, 0);
+        self->pblot = blot;
+        if (blot == 0) {
             GadgetMenu_SetPage(self, -1);
             return;
         }
-        found->Select(0x318);
+        blot->Select(0x318);
         float best = g_2a79cc;
         int bestId = -1;
-        if (self->cgme > 0) {
-            GADGETMENUENTRY *entry = self->agme;
-            int remaining = self->cgme;
-            do {
-                remaining -= 1;
-                if (entry->flags & 4) {
-                    float sum = entry->low + entry->high;
-                    if (sum < best) {
-                        bestId = entry->id;
-                        best = sum;
-                    }
+        for (int ientry = 0; ientry < self->cgme; ientry++) {
+            GADGETMENUENTRY *pgme = &self->agme[ientry];
+            if (pgme->flags & GADGETMENUFLAG_Acquired) {
+                float sum = pgme->x + pgme->y;
+                if (sum < best) {
+                    bestId = pgme->id;
+                    best = sum;
                 }
-                entry += 1;
-            } while (remaining != 0);
+            }
         }
         GadgetMenu_SelectGadget(self, bestId);
     }

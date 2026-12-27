@@ -74,7 +74,7 @@ struct ATTACHCYL {
     u8 unknown_0x3C[0xE0 - 0x3C];
     /* 0xE0 */ struct MEMBER member;
     /* 0x104 */ struct BYTES8 kept; /* AttachCyl_Clone */
-    /* 0x10C */ f32 heightOffset;   /* AttachCyl_GetRandomPos adds it to the random height; AttachCyl_PostLoad reads it as the radius */
+    /* 0x10C */ f32 heightOffset;   /* the cylinder's radius: AttachCyl_GetParam and _GetPosFromParam convert between angles and arc lengths with it */
 };
 
 /* a flat attachment: an XFM with a MEMBER at +0xE0 */
@@ -84,6 +84,7 @@ struct ATTACHFLAT {
     u8 unknown_0x3C[0xE0 - 0x3C];
     /* 0xE0 */ struct MEMBER member;
     /* 0x104 */ struct BYTES8 kept; /* AttachFlat_Clone */
+    /* 0x10C */ s32 fNoReach;       /* AttachFlat_GetPosFromParam: the player's reach is not applied */
 };
 
 /* an attach point: an XFM with a MEMBER at +0xE0 (the constructor func_00183F08 is InitXfm, the member's, then three stores; AttachPt_OnAdd and
@@ -93,8 +94,14 @@ struct ATTACHPT {
     /* 0x38 */ f32 radius;          /* func_00183F50 (its PostLoad): 1e10 until then, as in ATTACHCYL */
     u8 unknown_0x3C[0xE0 - 0x3C];
     /* 0xE0 */ struct MEMBER member;
-    u8 unknown_0x104[0xC];
+    u8 unknown_0x104[0x8];
+    /* 0x10C */ void *ploGrab;     /* func_00184130: the object that grabbed the point */
     /* 0x110 */ f32 field_0x110;   /* the constructor sets 200.0 */
+    /* 0x114 */ s32 jsg;           /* func_00184130 starts it for the grabber when nonzero */
+    /* 0x118 */ s32 crsmg;         /* AttachPt_FAddRsmg (at most 4), func_00184130 */
+    /* 0x11C */ struct RSMG arsmg[4];
+    /* 0x15C */ s32 ctaskreq;      /* AttachPt_FAddTaskStateRequest (at most 4), func_00184130 */
+    /* 0x160 */ u8 ataskreq[0x20]; /* the task state requests */
 };
 
 /* an object id and what PloFindSwObject finds for it (func_001842B0 fills three of them from their ids) */
@@ -106,7 +113,6 @@ struct OIDREF {
 /* a lift point, an ATTACHPT (its constructor func_00184268 calls the AttachPt one; LiftPt_OnGrab hands the grabber to StartMurrayLift) */
 struct LIFTPT {
     struct ATTACHPT attachpt;
-    u8 unknown_0x114[0x6C];
     /* 0x180 */ s32 field_0x180;   /* func_00184380 passes it to func_001A6AF8 */
     /* 0x184 */ struct OIDREF aref[3]; /* func_00184268 clears the ids (-1), func_001842B0 resolves them */
     /* 0x19C */ s32 oidLast;       /* func_00184268 (-1), func_00184380 compares it with the other object's member.field_0x14 */
@@ -208,17 +214,25 @@ SLY2_OFFSET_CHECK(CHASER, vecVelocity, 0x210);
 SLY2_OFFSET_CHECK(CHASER, smp, 0x378);
 SLY2_OFFSET_CHECK(CHASER, speedGain, 0x384);
 
+/* SWARMRIDER::state */
+enum SWARMRIDERSTATE {
+    SWARMRIDERSTATE_Nil = -1,
+    SWARMRIDERSTATE_Ride = 0,
+    SWARMRIDERSTATE_Hit = 1,  /* knocked but alive: back to riding after a while */
+    SWARMRIDERSTATE_Dead = 2,
+};
+
 /* a Swarm rider (0x70 bytes: Swarm_PostLoad allocates them; the swarm keeps them in its groups' lists and its dead list, linked through the DLE at 0x60) */
 struct SWARMRIDER {
     /* 0x00 */ QW pos;                   /* Swarm_AbsorbTouch: the rider nearest the touching object, its position goes to the weapon record and the explosion */
     /* 0x10 */ QW tangent;               /* Swarm_Update: GetPathPosFromS fills it beside pos; Swarm_Render builds the rider's frame on it */
     /* 0x20 */ struct SWARMGROUP *group; /* Swarm_Reset, Swarm_SetRiderState; Swarm_PostLoad sets it on each rider it allocates */
-    /* 0x24 */ s32 state;                /* Swarm_SetRiderState (2 = dead); Swarm_PostLoad sets -1, SwarmGroup_PlaceRiders sets -1 before its state call */
+    /* 0x24 */ s32 state;                /* SWARMRIDERSTATE: Swarm_SetRiderState; Swarm_PostLoad sets Nil, SwarmGroup_PlaceRiders does before its state call */
     /* 0x28 */ f32 tState;               /* the clock at the change */
-    /* 0x2C */ f32 field_0x2C;           /* reader: SwarmGroup_UpdateTargets (one end of the lerp that gives the rider's slot along the curve) */
-    /* 0x30 */ f32 field_0x30;           /* the other end */
-    /* 0x34 */ f32 field_0x34;           /* the group target at which the lerp is at field_0x2C */
-    /* 0x38 */ f32 field_0x38;           /* the group target at which the lerp is at field_0x30 */
+    /* 0x2C */ f32 sSlotMin;             /* SwarmGroup_UpdateTargets: one end of the lerp that gives the rider's slot along the curve */
+    /* 0x30 */ f32 sSlotMax;             /* the other end; SwarmGroup_LayoutBands writes the two together */
+    /* 0x34 */ f32 sTargetMin;           /* the group target at which the lerp is at sSlotMin */
+    /* 0x38 */ f32 sTargetMax;           /* the group target at which the lerp is at sSlotMax */
     /* 0x3C */ f32 s;                    /* reader: SwarmGroup_PlaceRiders (its place along the curve: the curve's length times (index + 0.5) over the alive count) */
     /* 0x40 */ f32 v;                    /* SwarmGroup_PlaceRiders clears it */
     /* 0x44 */ f32 sGoal;                /* SwarmGroup_UpdateTargets: the clamped slot */
@@ -237,7 +251,7 @@ struct SWARMRIDER {
 struct SWARMGROUP {
     /* 0x0 */ s32 oid;    /* Swarm_AddGroup's first argument; Swarm_PostLoad finds the curve object by it */
     /* 0x4 */ s32 total;  /* Swarm_Reset: alive is reset to it; Swarm_PostLoad allocates that many riders (Swarm_AddGroup's second argument) */
-    /* 0x8 */ s32 field_0x8; /* Swarm_AddGroup's third argument */
+    /* 0x8 */ s32 cBandMax; /* SwarmGroup_LayoutBands: at most this many riders make up the band; Swarm_AddGroup's third argument */
     /* 0xC */ s32 alive;  /* Swarm_Reset, Swarm_SetRiderState, SwarmGroup_PlaceRiders, SwarmGroup_UpdateTargets */
     /* 0x10 */ DL dl;     /* the group's live riders: Swarm_SetRiderState removes a dying one; Swarm_PostLoad inits it (InitDl 0x60) and appends; the head is the first rider */
     /* 0x1C */ s32 hpRider; /* SwarmGroup_PlaceRiders gives it to each rider; Swarm_AddGroup stores the constant at 0x2BE8AC */
@@ -268,4 +282,12 @@ extern struct DL B_003E13FC; /* ATTACHCYL */
 extern struct DL B_003E1408; /* ATTACHFLAT */
 extern struct DL B_003E1414; /* ATTACHPT */
 extern struct DL B_003E1438; /* ATTACHZONE */
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void SwarmGroup_LayoutBands(SWARM *, SWARMGROUP *group);
+}
+#endif
+
 #endif

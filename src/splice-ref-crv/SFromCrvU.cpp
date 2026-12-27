@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "crv.h"
-extern "C" int IcvFindCrvU(CRV *, float, float *, float *);
 extern "C" void FillCrvcCache(CRV *, int);
 
 extern "C" float SFromCrvU(CRV *pcrv, float u)
@@ -14,7 +13,7 @@ extern "C" float SFromCrvU(CRV *pcrv, float u)
         result = (1.0f - t) * pcrv->as[icv] + t * pcrv->as[icv + 1];
     } else {
         FillCrvcCache(pcrv, icv);
-        float gSample = du * 10.0f / duSeg;
+        float gSample = du * (float)CRV_SAMPLE_SPANS / duSeg;
         int isamp = (int)gSample;
         float t = gSample - (float)isamp;
         float s0 = pcrv->mpisamps[isamp];

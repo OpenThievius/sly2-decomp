@@ -11,23 +11,23 @@ extern "C" const float RO_FLT_002A4D18;
 extern "C" void UpdateJtFocus(JT *pjt)
 {
     if (pjt->fFocusBusy != 0) return;
-    float sBest = RO_FLT_002A4D18;
+    float scoreBest = RO_FLT_002A4D18;
     STEPGUARD *pguardBest = 0;
     STEPGUARD *pguardNear = 0;
     int prioBest = -1;
     int prioNear = -1;
-    float sNear = sBest;
+    float scoreNear = scoreBest;
     CListWalk walk(&B_003DD490.dlStepguard);
-    for (STEPGUARD *pguard = ((STEPGUARD *)B_003DD490.dlStepguard.head); pguard != 0; pguard = pguard->pnext) {
-        float s;
-        int prio = func_00208E70(pguard, pjt, &s);
-        if (s < sNear) {
-            sNear = s;
+    for (STEPGUARD *pguard = (STEPGUARD *)B_003DD490.dlStepguard.head; pguard != 0; pguard = pguard->pnext) {
+        float score;
+        int prio = func_00208E70(pguard, pjt, &score);
+        if (score < scoreNear) {
+            scoreNear = score;
             prioNear = prio;
             pguardNear = pguard;
         }
-        if (prioBest < prio || (prio == prioBest && s < sBest)) {
-            sBest = s;
+        if (prioBest < prio || (prio == prioBest && score < scoreBest)) {
+            scoreBest = score;
             prioBest = prio;
             pguardBest = pguard;
         }

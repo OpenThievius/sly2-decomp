@@ -2,7 +2,8 @@
 #include "shopmenu.h"
 #include "textid.h"
 extern GADGETMENU B_003DA0F0;
-extern char B_003DD490;
+#include "sw.h"
+extern SW B_003DD490;
 extern GADGETDEF D_002BCD00[];
 extern const char *D_002C3268[];
 extern "C" const char RO_002A7A10[];
@@ -10,7 +11,6 @@ extern "C" const char RO_002A7A18[];
 extern "C" const char RO_002A7A28[];
 extern "C" int sprintf(char *, const char *, ...);
 extern "C" char *strcpy(char *, const char *);
-extern "C" GADGETMENUENTRY *GadgetMenu_PgmeFind(GADGETMENU *, int);
 extern "C" void *PpoSwFocusBase(void *);
 extern "C" int IslotJtGadget(void *, int);
 const char *PchzStringFromId(void *, int);
@@ -19,7 +19,7 @@ void GetGadgetMenuText(char *pchz)
 {
     char achzHint[0x100];
     const char *pchzDesc;
-    if (B_003DA0F0.dialogKind != -1) {
+    if (B_003DA0F0.dialogKind != MENUDIALOG_None) {
         strcpy(pchz, PchzStringFromId(&B_003DD490, B_003DA0F0.dialogArg));
         return;
     }
@@ -29,7 +29,7 @@ void GetGadgetMenuText(char *pchz)
     }
     GADGETMENUENTRY *pgme = GadgetMenu_PgmeFind(&B_003DA0F0, B_003DA0F0.gadget);
     int islot = IslotJtGadget(PpoSwFocusBase(&B_003DD490), B_003DA0F0.gadget);
-    if ((pgme->flags & 1) != 0 && islot < 0) {
+    if ((pgme->flags & GADGETMENUFLAG_Equippable) != 0 && islot < 0) {
         strcpy(achzHint, PchzStringFromId(&B_003DD490, 0xE1 + TEXT_ID_SHIFT));
         pchzDesc = RO_002A7A10;
     } else {
@@ -42,5 +42,5 @@ void GetGadgetMenuText(char *pchz)
         pchzDesc = PchzStringFromId(&B_003DD490, D_002BCD00[B_003DA0F0.gadget].sidDesc);
     }
     sprintf(pchz, RO_002A7A18, PchzStringFromId(&B_003DD490, D_002BCD00[B_003DA0F0.gadget].sidName),
-            *(unsigned char *)pchzDesc ? RO_002A7A28 : RO_002A7A10, pchzDesc, achzHint);
+            *(u8 *)pchzDesc ? RO_002A7A28 : RO_002A7A10, pchzDesc, achzHint);
 }

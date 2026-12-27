@@ -33,4 +33,12 @@ struct FRMBLIP {
     u8 unknown_0x0[0x1088];
     /* 0x1088 */ void *extra;
 };
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void DrainRenderFrames(int redraw);
+}
+#endif
+
 #endif

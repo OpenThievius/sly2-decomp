@@ -44,7 +44,7 @@ extern "C" GUARDSPAWNPOINT *func_00173F18(GUARDSPAWNER *pspawner, QW posFocus, Q
         float sRadius = pspawner->aplo[ilo]->radius;
         sRadiusMin = sRadiusMin < sRadius ? sRadiusMin : sRadius;
     }
-    char aframe[0x10];
+    CSTACKFRAME frame;
     VECTOR posBest;
     MATRIX3Q matBest;
     int cgeom;
@@ -52,7 +52,7 @@ extern "C" GUARDSPAWNPOINT *func_00173F18(GUARDSPAWNER *pspawner, QW posFocus, Q
     GUARDSPAWNPOINT *ppointBest;
     int fFlipBest = 0;
     QW posPoint;
-    CStackFrame_Construct(aframe);
+    CStackFrame_Construct(&frame);
     func_001B44D8(&cgeom, &apgeom);
     ppointBest = 0;
     float sBest = D_002A53E0;
@@ -140,6 +140,6 @@ extern "C" GUARDSPAWNPOINT *func_00173F18(GUARDSPAWNER *pspawner, QW posFocus, Q
     *(VECTOR *)ppos = posBest;
     *pmat = matBest;
     *pfFlip = fFlipBest;
-    CStackFrame_Destructor(aframe, 2);
+    CStackFrame_Destructor(&frame, 2);
     return ppointBest;
 }

@@ -2,6 +2,7 @@
 #include "sly2.h"
 #include "ps2inline.h"
 #include "blip.h"
+#include "emitter.h"
 #define COLOR_CHANNELS 4
 
 /* EMITPARAMS::kind of a particle system */
@@ -21,7 +22,6 @@ extern QW g_2a2dd0; /* zero */
 int FFloatsNear__Ffff(float first, float second, float epsilon);
 void RemapQuadraticParameter(CLQ *source, float scale, float offset, CLQ *destination);
 void BuildParticleTextureFrames(BLIPG *blipg, int shaderOid);
-void FillVelocityStep(EMITDV *velocityStep, EMITB *record);
 }
 
 static inline int FVectorsNear(QW first, QW second, float epsilon)

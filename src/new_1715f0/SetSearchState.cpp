@@ -18,7 +18,7 @@ void func_002562A8(GOALTARGET *);
 void SetGoalTarget(GOAL *, GOALTARGET *);
 void SetSearchGoal(GOALSEARCH *, GOAL *);
 }
-extern "C" float g_2dded0[];
+#include "clock.h"
 extern "C" const float RO_FLT_002A5398;
 extern "C" void SetSearchState(GOALSEARCH *goal, int newState)
 {
@@ -26,40 +26,40 @@ extern "C" void SetSearchState(GOALSEARCH *goal, int newState)
         return;
     Goal_Pop(&goal->pgoalChild);
     goal->state = newState;
-    goal->tState = g_2dded0[0];
+    goal->tState = g_2dded0.t;
     switch (newState) {
     case 0: {
-        GOALANIM *idle = (GOALANIM *)func_00205438(GOAL_GUARD(goal), 0x9D);
+        GOALANIM *idle = (GOALANIM *)func_00205438(GOAL_GUARD(goal), GOALCID_Anim);
         idle->sgs = 0xC;
         idle->Activate();
         break;
     }
     case 1: {
-        GOALGOTO *go = (GOALGOTO *)func_00205438(GOAL_GUARD(goal), 0xBA);
+        GOALGOTO *go = (GOALGOTO *)func_00205438(GOAL_GUARD(goal), GOALCID_Goto);
         go->fLink = 1;
         QW pos = func_00172760(goal);
-        GOALTARGET t;
-        func_002562A8(&t);
-        t.pos = pos;
-        SetGoalTarget(go, &t);
+        GOALTARGET target;
+        func_002562A8(&target);
+        target.pos = pos;
+        SetGoalTarget(go, &target);
         go->Activate();
         goal->field_0x38 = RO_FLT_002A5398;
         break;
     }
     case 2: {
-        QW goalPos = func_00172760(goal);
+        QW posGoal = func_00172760(goal);
         QW pos = PosLoWorld(goal->pstep);
-        QW difference = VectorSub(goalPos, pos);
+        QW offset = VectorSub(posGoal, pos);
         GUARDHEADING *pheading = &GOAL_GUARD(goal)->heading;
-        float angle = atan2f(LaneYInGeneralRegister(difference), LaneX(difference));
+        float angle = atan2f(LaneYInGeneralRegister(offset), LaneX(offset));
         func_00209818(pheading, angle);
-        GOAL *alert = func_00205438(GOAL_GUARD(goal), 0x9E);
-        alert->Activate();
+        GOAL *goal9E = func_00205438(GOAL_GUARD(goal), GOALCID_Anim9E);
+        goal9E->Activate();
         func_00172560(goal);
         break;
     }
     case 3: {
-        GOALGOTO *go = (GOALGOTO *)func_00205438(GOAL_GUARD(goal), 0xBA);
+        GOALGOTO *go = (GOALGOTO *)func_00205438(GOAL_GUARD(goal), GOALCID_Goto);
         go->fLink = 1;
         func_001728B0(goal);
         func_00172F10(goal);
@@ -67,7 +67,7 @@ extern "C" void SetSearchState(GOALSEARCH *goal, int newState)
         break;
     }
     case 4: {
-        GOALANIM *idle = (GOALANIM *)func_00205438(GOAL_GUARD(goal), 0x9D);
+        GOALANIM *idle = (GOALANIM *)func_00205438(GOAL_GUARD(goal), GOALCID_Anim);
         idle->sgs = 0xE;
         idle->Activate();
         SetSearchGoal(goal, 0);
@@ -75,9 +75,9 @@ extern "C" void SetSearchState(GOALSEARCH *goal, int newState)
         break;
     }
     case 5: {
-        GOALANIM *alert = (GOALANIM *)func_00205438(GOAL_GUARD(goal), 0x9E);
-        alert->sgs = 1;
-        alert->Activate();
+        GOALANIM *goal9E = (GOALANIM *)func_00205438(GOAL_GUARD(goal), GOALCID_Anim9E);
+        goal9E->sgs = 1;
+        goal9E->Activate();
         break;
     }
     }

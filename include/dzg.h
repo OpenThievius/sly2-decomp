@@ -47,9 +47,20 @@ struct DZG {
     /* 0x48 */ f32 *asdv;      /* the right-hand side */
     /* 0x4C */ f32 *adsfPos;   /* the solution */
     /* 0x50 */ s32 cxp;        /* InitDzg */
-    /* 0x54 */ s32 axp;
+    /* 0x54 */ XP **axp;       /* cxp contacts */
     /* 0x58 */ s32 cso;
-    /* 0x5C */ s32 apso;
-    /* 0x60 */ void *axpd;
+    /* 0x5C */ struct SO **apso; /* cso objects */
+    /* 0x60 */ DZCONTACT *axpd;  /* cdzMax entries, one per inequality */
 };
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+struct XPARG;
+
+extern "C" {
+void AppendDzgDz__FP3DZGP2DZ(DZG *pdzg, DZ *pdz, XPARG *pxparg);
+void SolveDzg__FP3DZGiiPP2XPPiPPP2SO(DZG *dzg, s32 grf);
+}
+#endif
+
 #endif

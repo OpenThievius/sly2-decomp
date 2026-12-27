@@ -63,10 +63,10 @@ extern "C" void UpdateSoBounds(SO *pso)
     int ipos;
     QW pos;
     for (pgeom = (GEOM *)pso->poxa->dlGeom.head; pgeom != 0; pgeom = pgeom->pgeomNext) {
-        if (pgeom->grf & 0x4000000000000UL)
+        if (pgeom->loadBits.fHidden)
             continue;
         func_001F38A8(pgeom);
-        if (pgeom->grf & 0x2000000000000UL) {
+        if (pgeom->grf & GEOM_SPHERE) {
             float radius = pgeom->radius;
             QW *ppos = &pgeom->pxf->matWorld.row[3];
             ExtendMinimum(minimum, OffsetPos(*ppos, -radius));
@@ -89,7 +89,7 @@ extern "C" void UpdateSoBounds(SO *pso)
     VectorHolder half = VectorHolderFromFloat(0.5f);
     QW center = BlendX(half.m_q, minimum, half.m_q, maximum);
     for (pgeom = (GEOM *)pso->poxa->dlGeom.head; pgeom != 0; pgeom = pgeom->pgeomNext) {
-        if (pgeom->grf & 0x2000000000000UL) {
+        if (pgeom->grf & GEOM_SPHERE) {
             float radius = SDistance(center, pgeom->pxf->matWorld.row[3]) + pgeom->radius;
             if (radius > radiusMax)
                 radiusMax = radius;

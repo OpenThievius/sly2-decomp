@@ -2,14 +2,15 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
+
 struct VEHICLE;
 extern "C" BASIC *func_001D3FA8(VEHICLE *, int);
 
 extern "C" CRef RefPgunFindVehicleGun(VEHICLE *object, int count, CRef *args)
 {
-    int aotyp = 6;
+    int aotyp[1] = {6};
     int id;
-    CRef refResult = RefSetArgsFromSplice(1, args, &aotyp, &id);
-    refResult.SetBasic(func_001D3FA8(object, id));
-    return refResult;
+    CRef ref = RefSetArgsFromSplice(1, args, aotyp, &id);
+    ref.SetBasic(func_001D3FA8(object, id));
+    return ref;
 }

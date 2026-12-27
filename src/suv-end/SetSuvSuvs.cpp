@@ -2,6 +2,7 @@
 #include "sly2.h"
 #include "emitter.h"
 #include "alloc.h"
+#include "emitmesh.h"
 extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 extern "C" EMITB *func_002590F0(EMITTER *, int);
 static inline void *Alloc(int size)
@@ -11,22 +12,22 @@ static inline void *Alloc(int size)
     request.cbAlign = 0x10;
     return AllocateZeroedFrontMemory(&request);
 }
-extern "C" void SetSuvSuvs(EMITTER *emitter, int value)
+extern "C" void SetSuvSuvs(EMITTER *emitter, int emitok)
 {
-    int current = emitter->pemitb->emitok;
-    if (current != value) {
-        if (current == 0) {
+    int emitokOld = emitter->pemitb->emitok;
+    if (emitokOld != emitok) {
+        if (emitokOld == EMITOK_POINT) {
             EMITB *emitb = func_002590F0(emitter, 1);
-            emitb->emitok = value;
-            switch (value) {
-            case 1:
-                emitb->pbox = (EMITBBOX *)Alloc(0x20);
+            emitb->emitok = emitok;
+            switch (emitok) {
+            case EMITOK_BOX:
+                emitb->pbox = (EMITBBOX *)Alloc(sizeof(EMITBBOX));
                 break;
-            case 2:
+            case EMITOK_CURVE:
                 emitb->field_0x30 = -1;
                 break;
-            case 3:
-                emitb->pemitmesh = (EMITMESH *)Alloc(0x30);
+            case EMITOK_MESH:
+                emitb->pemitmesh = (EMITMESH *)Alloc(sizeof(EMITMESH));
                 break;
             }
         }

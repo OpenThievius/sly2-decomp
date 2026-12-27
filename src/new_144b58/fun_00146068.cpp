@@ -8,27 +8,26 @@ extern "C" {
 void Goal_FillVjoy(GOALPARTNERATTACK *, JOY *);
 QW PosLoWorld(void *);
 float atan2f(float, float);
-void UpdateVjoyPressTimes(JOY *);
 }
 void func_00146068(GOALPARTNERATTACK *pgoal, JOY *pvjoy)
 {
     Goal_FillVjoy(pgoal, pvjoy);
     int state = pgoal->state;
-    if (state < 3) {
-        if (state >= 0) {
-            QW target = PosLoWorld(pgoal->ploTarget);
-            QW owner = PosLoWorld(pgoal->pstep);
-            QW diff = VectorSub(target, owner);
+    if (state < GOALPARTNERATTACKSTATE_Jump) {
+        if (state >= GOALPARTNERATTACKSTATE_Face) {
+            QW posTarget = PosLoWorld(pgoal->ploTarget);
+            QW posSelf = PosLoWorld(pgoal->pstep);
+            QW diff = VectorSub(posTarget, posSelf);
             float speed = 1.0f;
-            if (pgoal->state == 0)
+            if (pgoal->state == GOALPARTNERATTACKSTATE_Face)
                 speed = 0.1f;
             float x = LaneX(diff);
             float y = LaneYInGeneralRegister(diff);
             pvjoy->uStick = speed;
             pvjoy->radStick = atan2f(y, x);
-            if (pgoal->state == 2) {
+            if (pgoal->state == GOALPARTNERATTACKSTATE_Attack) {
                 if (g_2dded0.t - pgoal->tState < 0.1f) {
-                    pvjoy->grfbtn |= 0x80;
+                    pvjoy->grfbtn |= JOYBTN_Square;
                     UpdateVjoyPressTimes(pvjoy);
                 }
             }

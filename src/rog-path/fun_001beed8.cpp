@@ -1,30 +1,31 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sw.h"
 #include "jt.h"
+#include "swfind.h"
 extern "C" {
 extern SW B_003DD490;
 PO *PpoSwFocusBase(SW *);
 int FIsBasicDerivedFrom(void *, int);
-void *PloFindSwObject_thunk(SW *, int, int, void *);
 }
 
-static inline void *Redirect(PO *focus)
+/* for a JT focus, its binoculars' object (BINOC::so) is taken instead */
+static inline LO *Redirect(PO *focus)
 {
     if (focus != 0) {
-        if (FIsBasicDerivedFrom(focus, 0x34) != 0)
-            return ((JT *)focus)->psoBinoc;
+        if (FIsBasicDerivedFrom(focus, CID_JT) != 0)
+            return (LO *)((JT *)focus)->psoBinoc;
     }
     return focus;
 }
 
 void *func_001BEED8(int oid)
 {
-    void *plo;
+    LO *plo;
     switch (oid) {
     case 0x2AE: {
         PO *focus = PpoSwFocusBase(&B_003DD490);
-        void *target = Redirect(focus);
-        plo = PloFindSwObject_thunk(&B_003DD490, 1, oid, target);
+        LO *ploContext = Redirect(focus);
+        plo = PloFindSwObject_thunk(&B_003DD490, 1, oid, ploContext);
         break;
     }
     case 0x2AF:

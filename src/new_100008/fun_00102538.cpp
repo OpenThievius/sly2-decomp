@@ -2,12 +2,12 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
+
 extern "C" float MarkClockTickRealOnly__FP5CLOCK(BASIC *);
 
 extern "C" CRef func_00102538(BASIC *object, int count, CRef *args)
 {
-    CRef refResult = RefSetArgsFromSplice(0, args, 0);
-    refResult.SetF32(MarkClockTickRealOnly__FP5CLOCK(object));
-    return refResult;
+    CRef ref = RefSetArgsFromSplice(0, args, 0);
+    ref.SetF32(MarkClockTickRealOnly__FP5CLOCK(object));
+    return ref;
 }
-

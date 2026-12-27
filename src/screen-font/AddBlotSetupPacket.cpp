@@ -1,18 +1,14 @@
 #include "types.h"
 #include "ee.h"
 #include "dmas.h"
+#include "vifpacket.h"
 #include "blot.h"
 #include "drawentry.h"
 
-#define DMA_TAG_CNT 0x10000000
-#define DMA_TAG_RET 0x60000000
-#define VIF_FLUSH 0x11000000
-#define VIF_DIRECT 0x50000000
 #define DITHER_PACKET_QUADWORDS 3
 #define CLEAR_PACKET_QUADWORDS 0x25
 #define BLOT_ORDER_SHIFT 18    // the depths a blot's draws have to themselves
 #define VU1_DRAW_KIND 0x15
-
 
 extern "C" {
 void CopyQuadwords(void *, void *, int);
@@ -22,7 +18,7 @@ extern char B_00442210[];             // the GIF packet that sets the dither
 extern DMAS g_2dea28;
 }
 
-static inline void AddFlush(DMAS *dmas) { *dmas->piCur = VIF_FLUSH; dmas->piCur = dmas->piCur + 1; }
+static inline void AddFlush(DMAS *dmas) { *dmas->piCur = VIF_CODE_FLUSH; dmas->piCur = dmas->piCur + 1; }
 static inline void PadTo(DMAS *dmas, int remainder) {
     while (((sptr)dmas->piCur & 0xF) != remainder) { *dmas->piCur = 0; dmas->piCur = dmas->piCur + 1; }
 }
@@ -38,19 +34,17 @@ static inline int *BeginPacket(DMAS *dmas, void *ditherPacket) {
     dmas->piCur += 4;
     AddFlush(dmas);
     PadTo(dmas, 0xC);
-    AddQuadwords(dmas, VIF_DIRECT | DITHER_PACKET_QUADWORDS, ditherPacket, DITHER_PACKET_QUADWORDS);
+    AddQuadwords(dmas, VIF_CODE_DIRECT | DITHER_PACKET_QUADWORDS, ditherPacket, DITHER_PACKET_QUADWORDS);
     return tag;
 }
 static inline void AddClear(DMAS *dmas, void *clearPacket) {
     int *cursor = dmas->piCur;
-    if (((sptr)cursor & 0xF) != 0xC) {
-        do {
-            *cursor = 0;
-            dmas->piCur += 1;
-            cursor = dmas->piCur;
-        } while (((sptr)cursor & 0xF) != 0xC);
+    while (((sptr)cursor & 0xF) != 0xC) {
+        *cursor = 0;
+        dmas->piCur += 1;
+        cursor = dmas->piCur;
     }
-    AddQuadwords(dmas, VIF_DIRECT | CLEAR_PACKET_QUADWORDS, clearPacket, CLEAR_PACKET_QUADWORDS);
+    AddQuadwords(dmas, VIF_CODE_DIRECT | CLEAR_PACKET_QUADWORDS, clearPacket, CLEAR_PACKET_QUADWORDS);
 }
 static inline void AddFlushAndPad(DMAS *dmas) {
     AddFlush(dmas);

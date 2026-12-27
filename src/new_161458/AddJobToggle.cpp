@@ -5,8 +5,8 @@ int GrfOfState(int);
 void AddJobToggle(JOB *job, int oid, int state, int oidParent, int levelRow) {
     if (job->disabled == 0) {
         int index = job->ctoggle;
-        if (index < 0x20) {
-            TASKTOGGLE *toggle = (TASKTOGGLE *)job->atoggle + index;
+        if (index < JOB_ENTRY_MAX) {
+            TASKTOGGLE *toggle = &job->atoggle[index];
             job->ctoggle = index + 1;
             toggle->oid = oid;
             toggle->oidParent = oidParent;

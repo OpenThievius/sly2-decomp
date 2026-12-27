@@ -7,12 +7,10 @@
 #include "asega.h"
 #include "xf.h"
 #include "lookat.h"
-// SetJumperState: state switch of a jumper (launch an SO along a ballistic arc).
-// Behaviour (case 1, launch): vGrav = pjmpt->vGravity * speed^2; dpos = pjmpr->posTarget - so->palo->pos;
-// t = fGuided ? DtSolveJumpLaunch(dpos, vGrav, ...) : pjmpt->dtFlight / speed; t = max(pjmpt->dtMin / speed, t);
-// so->SetVelocity(dpos / t - vGrav * t / 2); tLand = now + t; tLand - dtMin / speed stored; when guided,
-// predicts the landing point/velocity in the parent frame and registers it, then sets the SO gravity to vGrav.
-extern float g_2dded0[];
+#include "clock.h"
+// SetJumperState: enters a state of a jump, the launch of an SO along a ballistic arc. State 1 launches: the flight time comes from the guided
+// launch solver or the animation, at least the shortest one; the SO gets the velocity that lands it on the target and the gravity scaled
+// by the square of the animation's rate, and a guided jump aims a look-at at the predicted landing.
 extern char D_3DD490[];
 extern "C" {
 void ApplyAsegToHandle(void *paseg, STEP *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega);
@@ -33,17 +31,17 @@ void SetGuardPathTarget(STEP *, LO *, int);
 QW ConvertXfPos(int, void *, QW);
 QW ConvertXfVec(int, void *, QW);
 
-void SetJumperState(JUMPER *pjmpr, int js)
+void SetJumperState(JUMPER *pjumper, int js)
 {
-    if (js == pjmpr->state)
+    if (js == pjumper->state)
         return;
-    pjmpr->state = js;
-    pjmpr->tState = g_2dded0[0];
+    pjumper->state = js;
+    pjumper->tState = g_2dded0.t;
     switch (js) {
     case 0:
-        ApplyAsegToHandle(pjmpr->pjumpanim->pobject, pjmpr->pso, 0.0f, 1.0f, pjmpr->grfapl, &pjmpr->pasega);
-        SubscribeLoObject(pjmpr->pasega, pjmpr);
-        pjmpr->vGravity = GetSoDvGravity(pjmpr->pso);
+        ApplyAsegToHandle(pjumper->pjumpanim->pobject, pjumper->pso, 0.0f, 1.0f, pjumper->grfapl, &pjumper->pasega);
+        SubscribeLoObject(pjumper->pasega, pjumper);
+        pjumper->vGravity = GetSoDvGravity(pjumper->pso);
         break;
     case 1: {
         VectorHolder scale;
@@ -51,29 +49,29 @@ void SetJumperState(JUMPER *pjmpr, int js)
         VectorHolder vGrav;
         VectorHolder velocity;
         VectorHolder vLand;
-        if (FIsBasicDerivedFrom(pjmpr->pso, 0x38)) {
-            STEP *pso = pjmpr->pso;
+        if (FIsBasicDerivedFrom(pjumper->pso, CID_STEPGUARD)) {
+            STEP *pso = pjumper->pso;
             ClearGuardPathMode(pso);
             DisableFallCheck(((STEPGUARD *)pso)->pfallcheck);
         }
-        float speed = pjmpr->pasega->svtLocal;
-        QW position = pjmpr->pso->pxfLinear->matWorld.row[3];
+        float speed = pjumper->pasega->svtLocal;
+        QW position = pjumper->pso->pxfLinear->matWorld.row[3];
         scale = VectorHolderFromFloat(speed * speed);
-        QW gravity = pjmpr->pjumpanim->vGravity;
-        dpos.m_q = VectorSub(pjmpr->posTarget, position);
+        QW gravity = pjumper->pjumpanim->vGravity;
+        dpos.m_q = VectorSub(pjumper->posTarget, position);
         vGrav.m_q = VectorScaleX(gravity, scale.m_q);
         float dt;
-        if (pjmpr->fTrackTarget != 0) {
+        if (pjumper->fTrackTarget != 0) {
             float speedMax;
             float speedMin;
             float ratioMax;
             float ratioMin;
-            if (pjmpr->ploTarget != 0 && (FIsBasicDerivedFrom(pjmpr->ploTarget, 0x13) || FIsBasicDerivedFrom(pjmpr->ploTarget, 0xB))) {
+            if (pjumper->ploTarget != 0 && (FIsBasicDerivedFrom(pjumper->ploTarget, 0x13) || FIsBasicDerivedFrom(pjumper->ploTarget, 0xB))) {
                 speedMax = 1250.0f;
                 ratioMax = 1.1f;
                 speedMin = 0.0f;
                 ratioMin = 50.0f;
-            } else if (pjmpr->fFar != 0) {
+            } else if (pjumper->fFar != 0) {
                 speedMax = 1500.0f;
                 ratioMax = 1.33f;
                 speedMin = -1500.0f;
@@ -86,42 +84,42 @@ void SetJumperState(JUMPER *pjmpr, int js)
             }
             dt = DtSolveJumpLaunch(dpos.m_q, vGrav.m_q, speedMax, speedMin, ratioMax, ratioMin);
         } else {
-            dt = pjmpr->pjumpanim->dtFlight / speed;
+            dt = pjumper->pjumpanim->dtFlight / speed;
         }
-        float dtMin = pjmpr->pjumpanim->dtMin / speed;
+        float dtMin = pjumper->pjumpanim->dtMin / speed;
         dt = dt > dtMin ? dt : dtMin;
-        STEP *pso = pjmpr->pso;
+        STEP *pso = pjumper->pso;
         velocity.m_q = BlendX(VectorHolderFromFloat(1.0f / dt).m_q, dpos.m_q, VectorHolderFromFloat(dt * -0.5f).m_q, vGrav.m_q);
         pso->Slot35(velocity.m_q);
-        float tLand = g_2dded0[0] + dt;
-        pjmpr->tLand = tLand;
-        pjmpr->tLandStart = tLand - pjmpr->pjumpanim->dtMin / speed;
-        if (pjmpr->fTrackTarget != 0) {
+        float tLand = g_2dded0.t + dt;
+        pjumper->tLand = tLand;
+        pjumper->tLandStart = tLand - pjumper->pjumpanim->dtMin / speed;
+        if (pjumper->fTrackTarget != 0) {
             scale = VectorHolderFromFloat(dt);
             vLand.m_q = ScaleAddX(velocity.m_q, vGrav.m_q, scale.m_q);
-            QW pos = ConvertXfPos(0, pjmpr->pso->pxfLinear->pxfParent, pjmpr->posTarget);
-            QW vel = ConvertXfVec(0, pjmpr->pso->pxfLinear->pxfParent, vLand.m_q);
-            pjmpr->plookat = (LOOKATGOAL *) func_0012DE58(pjmpr->pso, pjmpr->pso->pxfLinear, 5, pos, vel, pjmpr->tLand);
-            pjmpr->pso->grfso |= 0x4000000;
-            RecalcSwOxfFilterForObject(D_3DD490, pjmpr->pso);
+            QW pos = ConvertXfPos(0, pjumper->pso->pxfLinear->pxfParent, pjumper->posTarget);
+            QW vel = ConvertXfVec(0, pjumper->pso->pxfLinear->pxfParent, vLand.m_q);
+            pjumper->plookat = (LOOKATGOAL *) func_0012DE58(pjumper->pso, pjumper->pso->pxfLinear, 5, pos, vel, pjumper->tLand);
+            pjumper->pso->grfso |= 0x4000000;
+            RecalcSwOxfFilterForObject(D_3DD490, pjumper->pso);
         }
-        SetSoDvGravity(pjmpr->pso, vGrav.m_q);
+        SetSoDvGravity(pjumper->pso, vGrav.m_q);
         break;
     }
     case 2:
-        SeekAsega(pjmpr->pasega, 0, pjmpr->pjumpanim->tSeek2, 1.0f);
+        SeekAsega(pjumper->pasega, 0, pjumper->pjumpanim->tSeek2, 1.0f);
         break;
     case 3:
-        SeekAsega(pjmpr->pasega, 0, pjmpr->pjumpanim->tSeek3, 1.0f);
-        if (pjmpr->ploTarget != 0)
-            SetGuardPathTarget(pjmpr->pso, pjmpr->ploTarget, pjmpr->fFacing);
+        SeekAsega(pjumper->pasega, 0, pjumper->pjumpanim->tSeek3, 1.0f);
+        if (pjumper->ploTarget != 0)
+            SetGuardPathTarget(pjumper->pso, pjumper->ploTarget, pjumper->fFacing);
         break;
     case 4:
-        if (pjmpr->fTrackTarget != 0)
-            EndJumperFlight(pjmpr);
-        SetSoDvGravity(pjmpr->pso, pjmpr->vGravity);
-        if (FIsBasicDerivedFrom(pjmpr->pso, 0x38))
-            EnableFallCheck(((STEPGUARD *)pjmpr->pso)->pfallcheck);
+        if (pjumper->fTrackTarget != 0)
+            EndJumperFlight(pjumper);
+        SetSoDvGravity(pjumper->pso, pjumper->vGravity);
+        if (FIsBasicDerivedFrom(pjumper->pso, CID_STEPGUARD))
+            EnableFallCheck(((STEPGUARD *)pjumper->pso)->pfallcheck);
         break;
     }
 }

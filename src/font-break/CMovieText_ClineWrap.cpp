@@ -26,8 +26,7 @@ extern "C" int CMovieText_ClineWrap(CMOVIETEXT *ptext)
         }
         if (ptext->width != 0.0f && ptext->width < dxLine) {
             unsigned char *pchStart = ptext->text;
-            unsigned char *pch;
-            for (pch = ptext->cursor - 1; pch >= pchStart && *pch != '\n'; pch--) {
+            for (unsigned char *pch = ptext->cursor - 1; pch >= pchStart && *pch != '\n'; pch--) {
                 if ((*pch == ' ' || *pch == '\t') && (RO_002AA6A1[pch[1]] & 0x10) == 0) {
                     cline++;
                     dxLine = 0.0f;

@@ -63,7 +63,7 @@ extern "C" void bevy_camera_policy_update(CPPOLICY *self, CPDEFI *pcpdefi, JOY *
     MATRIX3Q rotation;
     LoadRotateMatrixEuler__FP6VECTORP7MATRIX3((MATRIX3 *)&rotation, blended[1]);
     __as__6VECTORG9VU_VECTOR((VECTOR *)&placed.row[3], blended[0]);
-    MATRIX4 *pmat = &placed; // retail: placed's address in $s0 for the rows and mat[3][3], sp-relative stores for the three w lanes
+    MATRIX4 *pmat = &placed;
     *(MATRIX3Q *)pmat = rotation;
     placed.mat[2][3] = 0.0f;
     placed.mat[1][3] = 0.0f;

@@ -7,6 +7,8 @@
 #include "asega.h"
 #include "matrix3q.h"
 #include "clock.h"
+#include "jt.h"
+#include "util_splice_bif_api.h"
 
 enum OID { OID_NIL = -1 };
 
@@ -18,7 +20,6 @@ void PresetJtAccelZap(void *);
 void PresetJtOrbitAccel(void *);
 QW func_00204E38(void *plo, ASEGA *pasega, float t);
 void AddSoAcceleration(SO *, QW);
-QW ClampVectorLength(QW vector, float maximum);
 MATRIX3Q *PmatLoWorld(LO *);
 float SplitVectorAlongAxis(QW vector, QW axis, QW *palong, QW *pacross);
 MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
@@ -30,7 +31,6 @@ extern QW g_2a2dc0;
 }
 void PresetJtAccelHang(JT *);
 void PresetJtAccelHide(JT *);
-void PresetJtAccelPipe(JT *);
 float TFindAsegLabel(ASEG *paseg, OID oid);
 
 /* v without its part along the up axis */
@@ -39,7 +39,7 @@ static inline QW Flatten(QW v)
     return VectorSub(v, VectorScaleX(g_2a2dc0, DotProduct(v, g_2a2dc0)));
 }
 
-/* PresetSlyAccel (slot 70): the step's or gravity's acceleration, then the one the state adds: the part's own function, the animation's
+/* PresetSlyAccel: the step's or gravity's acceleration, then the one the state adds: the part's own function, the animation's
    velocity (state 14) or a friction that turns the velocity with the body (state 24) */
 void PresetSlyAccel(SLY *self)
 {
@@ -78,7 +78,8 @@ void PresetSlyAccel(SLY *self)
         VECTOR velocity;
         VECTOR velocityGoal;
         *(QW *)&velocity = self->GetVelocityVec();
-        *(QW *)&velocityGoal = func_00204E38(self, (ASEGA *)self->field_0x1030, ((ASEGA *)self->field_0x1030)->tLocal);
+        ASEGA *pasega = (ASEGA *)self->field_0x1030;
+        *(QW *)&velocityGoal = func_00204E38(self, pasega, pasega->tLocal);
         if (TFindAsegLabel(self->pasegThrow, (OID)0x16D) > ((ASEGA *)self->field_0x1030)->tLocal) {
             QW gravity = self->pphys->dvGravity;
             VectorHolder scale = VectorHolderFromFloat(-1.0f);
@@ -87,7 +88,7 @@ void PresetSlyAccel(SLY *self)
             velocityGoal.z = velocity.z;
         }
         QW difference = VectorSub(*(QW *)&velocityGoal, *(QW *)&velocity);
-        QW accel = ScaleByReciprocalX(difference, VectorHolderFromMemory(g_2dded0.dt).m_q); // retail: lw rX,off(rX); qmtc2.ni rX
+        QW accel = ScaleByReciprocalX(difference, VectorHolderFromMemory(g_2dded0.dt).m_q);
         AddSoAcceleration(self, ClampVectorLength(accel, D_002BF288));
         break;
     }
@@ -105,7 +106,7 @@ void PresetSlyAccel(SLY *self)
             turn = LoadRotateMatrixRad(g_2a2dc0, LaneZInGeneralRegister(spin) * g_2dded0.dt);
             QW velocityGoal = TransformVector(VectorAdd(*(QW *)&along, *(QW *)&across), turn.row[0], turn.row[1], turn.row[2]);
             QW difference = VectorSub(velocityGoal, velocity);
-            QW accel = Flatten(ScaleByReciprocalX(difference, VectorHolderFromMemory(g_2dded0.dt).m_q)); // retail: lw rX,off(rX); qmtc2.ni rX
+            QW accel = Flatten(ScaleByReciprocalX(difference, VectorHolderFromMemory(g_2dded0.dt).m_q));
             AddSoAcceleration(self, ClampVectorLength(accel, D_002BF28C));
         }
         break;

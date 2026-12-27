@@ -58,10 +58,10 @@ extern "C" f32 SMaxCrv(CRV *);
 
 extern "C" f32 SMinCrv(CRV *);
 
-extern "C" s32 func_001CBA68(CRV *pcrv, LM *range) {
+extern "C" s32 func_001CBA68(CRV *pcrv, LM *prange) {
     if (pcrv->closed != 0) {
-        range->gMin = SMinCrv(pcrv);
-        range->gMax = SMaxCrv(pcrv);
+        prange->gMin = SMinCrv(pcrv);
+        prange->gMax = SMaxCrv(pcrv);
         return 1;
     }
     return 0;
@@ -71,15 +71,18 @@ extern "C" void FindCrvClosestPointAll(CRV *, QW, void *, QW *, void *, void *, 
 
 extern "C" float SMaxCrv_1CBAC0(CRV *);
 
+/* how far from either end of an open pipe the closest point is kept */
+#define PIPE_END_MARGIN 50.0f
+
 void func_001CBAC0(CRV *pcrv, JT *pjt, float *ps)
 {
     QW posClosest;
     FindCrvClosestPointAll(pcrv, *pjt->ppos, 0, &posClosest, 0, 0, ps);
     if (pcrv->closed == 0) {
-        float sMax = SMaxCrv_1CBAC0(pcrv) - 50.0f;
+        float sMax = SMaxCrv_1CBAC0(pcrv) - PIPE_END_MARGIN;
         float s = *ps;
-        if (s < 50.0f)
-            s = 50.0f;
+        if (s < PIPE_END_MARGIN)
+            s = PIPE_END_MARGIN;
         else if (sMax < s)
             s = sMax;
         *ps = s;
@@ -88,7 +91,7 @@ void func_001CBAC0(CRV *pcrv, JT *pjt, float *ps)
 
 extern "C" void GetPathPosFromS(CRV *, QW *, QW *, float);
 
-// The fourth parameter is GetPathPosFromS's s, handed on untouched: retail never sets $f12 before the call.
+/* The way from pstep to the point of the curve at arc length s */
 extern "C" void func_001CBB58(CRV *pcrv, STEP *pstep, QW *pdelta, float s)
 {
     QW pos;
@@ -97,8 +100,6 @@ extern "C" void func_001CBB58(CRV *pcrv, STEP *pstep, QW *pdelta, float s)
         *pdelta = VectorSub(pos, pstep->posLocal);
 }
 
-extern "C" float SRandNearCrv(CRV *, float, float);
-
 extern "C" float GRandInRange(float, float);
 
 extern "C" QW ComputePolarOffset(float, float, float);
@@ -106,15 +107,6 @@ extern "C" QW ComputePolarOffset(float, float, float);
 extern "C" float g_2c1ec4, g_2c1ec8, g_2c1ecc;
 
 extern "C" QW g_2a2dc0, g_2a2da0;
-
-/* `v` at unit length, or `fallback` when it is too short to have a direction */
-static inline QW NormalizeOr(QW v, QW fallback)
-{
-    QW length = SqrtX(SquaredLength(v));
-    if (LaneX(length) < 0.0001f)
-        return fallback;
-    return ScaleByReciprocalX(v, length);
-}
 
 extern "C" void func_001CBBA8(CRV *curve, QW *position, QW *normal, float s)
 {
@@ -125,7 +117,7 @@ extern "C" void func_001CBBA8(CRV *curve, QW *position, QW *normal, float s)
     GetPathPosFromS(curve, &frame.origin, &frame.basis.row[2], s);
     QW fallback = g_2a2da0;
     QW side = CrossProduct(frame.basis.row[2], g_2a2dc0);
-    QW unit = NormalizeOr(side, fallback);
+    QW unit = UnitVectorOr(side, fallback);
     frame.basis.row[0] = CrossProduct(unit, frame.basis.row[2]);
     frame.basis.row[1] = unit;
     float random = GRandInRange(-1.0f, 1.0f);
@@ -144,7 +136,7 @@ extern "C" void func_001CBBA8(CRV *curve, QW *position, QW *normal, float s)
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 
@@ -170,43 +162,24 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
-void func_001CBD58(s32 initialize_p, s32 priority) {
-    s32 refcount0;
-    s32 refcount1;
-    s32 refcount2;
-    s32 refcount3;
-    s32 refcount4;
-    s32 refcount5;
-
-    if ((priority == 0xFFFF) && (initialize_p != 0)) {
-        refcount0 = B_002DD2E0 + 1;
-        B_002DD2E0 = refcount0;
-        if (refcount0 == 1) {
+void func_001CBD58(s32 fInitialize, s32 priority) {
+    if ((priority == 0xFFFF) && (fInitialize != 0)) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        refcount1 = B_002DD2E4 + 1;
-        B_002DD2E4 = refcount1;
-        if (refcount1 == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        refcount2 = B_002DD2E8 + 1;
-        B_002DD2E8 = refcount2;
-        if (refcount2 == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        refcount3 = B_002DD2EC + 1;
-        B_002DD2EC = refcount3;
-        if (refcount3 == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        refcount4 = B_002DD2F0 + 1;
-        B_002DD2F0 = refcount4;
-        if (refcount4 == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        refcount5 = B_002DD2F4 + 1;
-        B_002DD2F4 = refcount5;
-        if (refcount5 == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }
@@ -214,7 +187,7 @@ void func_001CBD58(s32 initialize_p, s32 priority) {
 }
 
 extern "C" {
-s32 func_001CBD58_1CBE90(s32, s32);            /* extern */
+s32 func_001CBD58_1CBE90(s32, s32);
 
 void StaticInitPipeFile_thunk(void) {
     func_001CBD58_1CBE90(1, 0xFFFF);

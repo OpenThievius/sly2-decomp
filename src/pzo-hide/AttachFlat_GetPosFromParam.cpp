@@ -2,28 +2,28 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 
-struct Alo { char pad0[0x10C]; int fNoReach; };
-struct Jt { char pad0[0x240]; QW grab; char pad250[0xDEC]; float reach; int flipped; };
+#include "pzo_hide.h"
+#include "jt.h"
 
-extern "C" QW PosLoWorld(Alo *);
-extern "C" QW *PmatLoWorld(Alo *);
+extern "C" QW PosLoWorld(void *);
+extern "C" QW *PmatLoWorld(void *);
 extern "C" float atan2f(float, float);
 
-extern "C" void AttachFlat_GetPosFromParam(Alo *alo, Jt *jt, QW *ppos, float *pheading)
+extern "C" void AttachFlat_GetPosFromParam(ATTACHFLAT *attach, JT *pjt, QW *ppos, float *pheading)
 {
     float reach = 0.0f;
-    if (alo->fNoReach == 0)
-        reach = jt->reach;
-    QW axis = *PmatLoWorld(alo);
+    if (attach->fNoReach == 0)
+        reach = pjt->field_0x103C;
+    QW axis = *PmatLoWorld(attach);
     if (ppos) {
-        QW center = PosLoWorld(alo);
-        QW offset = VectorSub(center, jt->grab);
+        QW center = PosLoWorld(attach);
+        QW offset = VectorSub(center, pjt->posLocal);
         VectorHolder reachVector = VectorHolderFromFloat(reach);
         *ppos = ScaleAddX(offset, axis, reachVector.m_q);
     }
     if (pheading) {
         float angle = atan2f(LaneYInGeneralRegister(axis), LaneX(axis));
-        if (jt->flipped == 1)
+        if (pjt->field_0x1040 == 1)
             angle += 3.1415927f;
         *pheading = angle;
     }

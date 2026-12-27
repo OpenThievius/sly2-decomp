@@ -2,11 +2,5 @@
 #include "streamamb.h"
 
 int GetStreamAmbKind(STREAMAMB *pamb) {
-    int kind = 1;
-    int result = 2;
-    int grfStart = pamb->grfStart & 4;
-    if (grfStart == 0) {
-        result = kind;
-    }
-    return result;
+    return (pamb->grfStart & 4) ? 2 : 1;
 }

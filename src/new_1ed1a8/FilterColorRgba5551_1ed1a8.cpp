@@ -13,19 +13,20 @@ static inline void SetRgba(RGBA *prgba, unsigned char r, unsigned char g, unsign
     prgba->a = a;
 }
 
+/* FilterColorRgba8 for a 16-bit colour, which it widens to 8 bits a channel and narrows again */
 void FilterColorRgba5551_1ed1a8(RGBA5551 *pcolor)
 {
     RGBA rgba;
-    RGBA copy;
-    RGBA5551 out;
+    RGBA filtered;
+    RGBA5551 color;
     if (B_003DD490.field_0x3E38) {
         SetRgba(&rgba, pcolor->r << 3, pcolor->g << 3, pcolor->b << 3, pcolor->a ? 0xFF : 0);
         FilterColorRgba8_1ed278(&rgba);
-        copy = rgba;
-        out.r = copy.r >> 3;
-        out.g = copy.g >> 3;
-        out.b = copy.b >> 3;
-        out.a = copy.a >> 7;
-        *pcolor = out;
+        filtered = rgba;
+        color.r = filtered.r >> 3;
+        color.g = filtered.g >> 3;
+        color.b = filtered.b >> 3;
+        color.a = filtered.a >> 7;
+        *pcolor = color;
     }
 }

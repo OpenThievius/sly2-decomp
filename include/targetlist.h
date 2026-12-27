@@ -19,7 +19,7 @@ struct TGTOBJA : BASE190, TARGET { };
 struct TGTOBJB : BASEE0, TARGET { };
 struct TGTOBJC : BASE130, TARGET { };
 
-/* The Target object (InitTarget, AddTarget: break-text/InitTarget_file.cpp, which calls its own view of it TARGET), an XFM on the list
+/* The Target object (InitTarget, AddTarget: break-text/InitTarget_file.cpp), an XFM on the list
    SW::dlTarget: what can be hit or aimed at */
 struct TGTXFM : XFM {
     /* 0xE0 */ DLE dleList;      /* AddTarget; CloneTarget keeps it across the clone */

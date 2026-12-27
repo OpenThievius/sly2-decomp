@@ -36,6 +36,22 @@ struct CGE {
     /* 0xC */ u16 aicge[2]; /* the child behind the line, then the one in front: PcgtPointInCgSafe; ClsgClipEdgeToCg indexes the pair */
 };
 
+/* CGE::aicge bits */
+#define CGE_LEAF 0x8000
+#define CGE_LEAF_INSIDE 0x4000
+#define CGE_LEAF_FACE 0x3FFF
+
+/* bits of the grf the graph searches take */
+#define CG_ALL_LEAVES 1  /* every leaf's face counts, not only those inside the graph */
+#define CG_MERGE_FACES 2 /* ClsgClipEdgeToCg: one segment may run on from face to face */
+
+/* which side of a line a point is on: CbskFromG, from its distance to the line */
+enum CBSK {
+    CBSK_Front = 0,
+    CBSK_Back = 1,
+    CBSK_On = 2
+};
+
 struct CG {
     /* 0x00 */ s32 ccgv;       /* SetupDefaultPathzone, CPathZone_LoadFromBrx: the vertex count */
     /* 0x04 */ struct CGV *acgv; /* the vertices: IcgvFromPcgv subtracts it from a vertex pointer */

@@ -28,30 +28,26 @@ int CompareAb16(const void *pvA, const void *pvB)
 
 INCLUDE_ASM(0x116D20); // func_00116D20: two words, not a function compiled from C
 
-// The allocator interface the arrays hold: a vtable pointer and no fields. Slot 2 resizes a block (CAry_Reserve), slot 3 takes
-// one word (func_00116D28).
+// The allocator interface the arrays hold: a vtable pointer and no fields.
 struct ALLOC {
     virtual void Slot1();
     virtual void *Resize(void *pv, int cb, int cbAlign);
-    virtual void Slot3(int);
+    virtual void Free(void *pv);
 };
-struct Holder116D28 {
-    int first;
-    int second;
-    int third;
-    int unk0xC;
-    int unk0x10;
-    ALLOC *object;
-};
-void func_00116D28(Holder116D28 *self)
-{
-    self->object->Slot3(self->first);
-    self->first = 0;
-    self->third = 0;
-    self->second = 0;
-}
 
 struct CAry { void *data; int count; int max; int elemSize; ALLOC *alloc0; ALLOC *alloc; };
+
+/* CAry under the name the symbol of func_00116D28 carries */
+struct Holder116D28 : CAry {};
+
+// releases the array's block and empties it
+void func_00116D28(Holder116D28 *ary)
+{
+    ary->alloc->Free(ary->data);
+    ary->data = 0;
+    ary->max = 0;
+    ary->count = 0;
+}
 
 void CAry_Reserve(CAry *ary, int needed)
 {
@@ -75,17 +71,16 @@ void CAry_Reserve(CAry *ary, int needed)
 
 extern "C" int memcpy(void *, int, int);
 
+// appends itemCount elements
 void func_00116E30(CAry *ary, int items, int itemCount)
 {
-    int elementSize;
-
     CAry_Reserve(ary, ary->count + itemCount);
-    elementSize = ary->elemSize;
+    int elementSize = ary->elemSize;
     memcpy((char *)ary->data + (elementSize * ary->count), items, elementSize * itemCount);
     ary->count += itemCount;
 }
 
-INCLUDE_ASM(0x116EA8); // func_00116EA8: epilogue fragments, nonmatching/ at score 11
+INCLUDE_ASM(0x116EA8); // func_00116EA8: epilogue fragments
 
 int CreateSlotheapSwAlign(int *, int, int, int);
 extern int B_002DD2E0;
@@ -102,9 +97,9 @@ extern int B_00452148;
 extern int B_00452170;
 
 // __static_initialization_and_destruction_0 of the file
-void func_00116ED8(int initialize, int priority)
+void func_00116ED8(int fInit, int priority)
 {
-    if ((priority == 0xFFFF) && (initialize != 0)) {
+    if ((priority == 0xFFFF) && (fInit != 0)) {
         if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
@@ -126,7 +121,7 @@ void func_00116ED8(int initialize, int priority)
     }
 }
 
-// _GLOBAL_$I$ of the file: constructor 5
+// the file's static constructor
 void func_00117010(void)
 {
     func_00116ED8(1, 0xFFFF);

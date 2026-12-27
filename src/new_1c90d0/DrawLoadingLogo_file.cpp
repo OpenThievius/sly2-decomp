@@ -8,29 +8,32 @@
 #include "loadinglogo.h"
 #include "fbsprite.h"
 #include "screen.h"
+#include "gifs_api.h"
 
 struct GIFS;
 extern "C" {
 void AddPrimPack__4GIFSiiUl(GIFS *, int, int, u64);
 void PackAD__4GIFSll(GIFS *, s64, s64);
 void PackRGBA__4GIFSUi(GIFS *, unsigned int);
-void BeginGifRegListTag(GIFS *, int, u64);
 void ListXYZF__4GIFSiiii(GIFS *, int, int, int, int);
 extern LOGOPART B_003D3A00[];
 extern LOGOVERTEX D_002C10D0[];
 }
 
+/* the logo is drawn in a field 512 pixels wide for the 640 units of the layout */
+#define LOGO_FIELD_LEFT 1792.0f
+#define LOGO_PIXELS_PER_UNIT 0.8f
+
 extern "C" void DrawLoadingLogo(GIFS *pgifs, AFFINE2D *pxf, float alpha)
 {
     RGBA rgba;
-    LOGOVERTEX vec;
+    LOGOVERTEX vtx;
     LOGOVERTEX pos;
-    unsigned int ipart;
 
     AddPrimPack__4GIFSiiUl(pgifs, 0, 1, 0xE);
     PackAD__4GIFSll(pgifs, 0x47, 0x31001);
     PackAD__4GIFSll(pgifs, 0x42, 0x44);
-    for (ipart = 0; ipart < 5; ipart++) {
+    for (unsigned int ipart = 0; ipart < 5; ipart++) {
         LOGOPART *ppart = &B_003D3A00[ipart];
         AddPrimPack__4GIFSiiUl(pgifs, 0, 2, 0xE1);
         rgba = ppart->rgba;
@@ -41,17 +44,16 @@ extern "C" void DrawLoadingLogo(GIFS *pgifs, AFFINE2D *pxf, float alpha)
         for (int itri = 0; itri < ppart->ctri; itri++) {
             LOGOTRI *ptri = &ppart->atri[itri];
             for (int ivtx = 0; ivtx < 3; ivtx++) {
-                vec = D_002C10D0[ptri->ipos[ivtx]];
-                pos.x = pxf->a * vec.x + pxf->c * vec.y + pxf->e;
-                pos.y = pxf->b * vec.x + pxf->d * vec.y + pxf->f;
-                ListXYZF__4GIFSiiii(pgifs, (int)((pos.x * 0.8f + 1792.0f) * 16.0f),
-                                    (int)((pos.y * GS_LINES_PER_UNIT + GS_FIELD_TOP) * 16.0f), 0, 0);
+                vtx = D_002C10D0[ptri->ipos[ivtx]];
+                pos.x = pxf->a * vtx.x + pxf->c * vtx.y + pxf->e;
+                pos.y = pxf->b * vtx.x + pxf->d * vtx.y + pxf->f;
+                ListXYZF__4GIFSiiii(pgifs, (int)((pos.x * LOGO_PIXELS_PER_UNIT + LOGO_FIELD_LEFT) * GS_SUBPIXELS),
+                                    (int)((pos.y * GS_LINES_PER_UNIT + GS_FIELD_TOP) * GS_SUBPIXELS), 0, 0);
             }
         }
     }
 }
 
-/* a part's colour, its four channels stored in offset order (retail's stores: 65 to 0 against indexing the bytes through a pointer) */
 inline void SetRgba(RGBA *rgba, u8 r, u8 g, u8 b, u8 a) { rgba->r = r; rgba->g = g; rgba->b = b; rgba->a = a; }
 
 extern "C" void *memset(void *, int, unsigned int);
@@ -66,24 +68,24 @@ extern "C" int B_002DD2E0, B_002DD2E4, B_002DD2E8, B_002DD2EC, B_002DD2F0, B_002
 
 extern "C" char B_004520A8[], B_004520D0[], B_004520F8[], B_00452120[], B_00452148[], B_00452170[];
 
-void StaticInitLoadingLogo(int arg0, int arg1)
+void StaticInitLoadingLogo(int fInitialize, int priority)
 {
-    if (arg1 == 0xFFFF && arg0 != 0) {
-        LOGOPART *p = B_003D3A00;
-        memset(p, 0, sizeof(LOGOPART));
-        p->ctri = 53; p->atri = (LOGOTRI *)RO_002C1740; SetRgba(&p->rgba, 47, 58, 127, 127);
-        p++;
-        memset(p, 0, sizeof(LOGOPART));
-        p->ctri = 22; p->atri = (LOGOTRI *)RO_002C19C0; SetRgba(&p->rgba, 47, 58, 127, 127);
-        p++;
-        memset(p, 0, sizeof(LOGOPART));
-        p->ctri = 11; p->atri = (LOGOTRI *)RO_002C1AC8; SetRgba(&p->rgba, 95, 95, 95, 127);
-        p++;
-        memset(p, 0, sizeof(LOGOPART));
-        p->ctri = 11; p->atri = (LOGOTRI *)RO_002C1B50; SetRgba(&p->rgba, 95, 95, 95, 127);
-        p++;
-        memset(p, 0, sizeof(LOGOPART));
-        p->ctri = 62; p->atri = (LOGOTRI *)RO_002C1BD8; SetRgba(&p->rgba, 95, 95, 95, 127);
+    if (priority == 0xFFFF && fInitialize != 0) {
+        LOGOPART *ppart = B_003D3A00;
+        memset(ppart, 0, sizeof(LOGOPART));
+        ppart->ctri = 53; ppart->atri = (LOGOTRI *)RO_002C1740; SetRgba(&ppart->rgba, 47, 58, 127, 127);
+        ppart++;
+        memset(ppart, 0, sizeof(LOGOPART));
+        ppart->ctri = 22; ppart->atri = (LOGOTRI *)RO_002C19C0; SetRgba(&ppart->rgba, 47, 58, 127, 127);
+        ppart++;
+        memset(ppart, 0, sizeof(LOGOPART));
+        ppart->ctri = 11; ppart->atri = (LOGOTRI *)RO_002C1AC8; SetRgba(&ppart->rgba, 95, 95, 95, 127);
+        ppart++;
+        memset(ppart, 0, sizeof(LOGOPART));
+        ppart->ctri = 11; ppart->atri = (LOGOTRI *)RO_002C1B50; SetRgba(&ppart->rgba, 95, 95, 95, 127);
+        ppart++;
+        memset(ppart, 0, sizeof(LOGOPART));
+        ppart->ctri = 62; ppart->atri = (LOGOTRI *)RO_002C1BD8; SetRgba(&ppart->rgba, 95, 95, 95, 127);
         if (++B_002DD2E0 == 1) CreateSlotheapSwAlign(B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         if (++B_002DD2E4 == 1) CreateSlotheapSwAlign(B_004520D0, VARB_SIZE, 0x800, 0x10);
         if (++B_002DD2E8 == 1) CreateSlotheapSwAlign(B_004520F8, FRAME_SIZE, 0x200, 0x10);

@@ -8,12 +8,10 @@ extern "C" int checkModelVersion()
 {
     char buffer[0x100];
     int handle = func_00237EA8("rom0:ROMVER", 1);
-    unsigned count;
-    char *cursor;
     if (handle < 0)
         return -1;
-    count = 0;
-    cursor = buffer;
+    unsigned count = 0;
+    char *cursor = buffer;
     for (; count < 0x100; count++) {
         sceRead(handle, cursor, 1);
         if (*cursor++ == 0)

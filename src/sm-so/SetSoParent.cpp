@@ -6,7 +6,6 @@ extern "C" {
 void SetLoParent(SO *, SO *, XF *, int);
 void UpdateAloXfWorld(SO *);
 MATRIX4 __ml__FRC7MATRIX4T0(void *, MATRIX4 *);
-void func_001F2468(SO *);
 void func_001F26A8(SO *);
 void func_001F8668(SO *, int);
 void SetSoParent(SO *self, SO *newParent, XF *arg2, int arg3)

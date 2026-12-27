@@ -5,18 +5,15 @@
 
 ASEGCHN *PchnFindAseg(ASEG *paseg, SO *pso, int dof, int fStripOnly)
 {
-    int ichn = 0;
-    while (ichn < paseg->cchn) {
+    for (int ichn = 0; ichn < paseg->cchn; ichn++) {
         ASEGCHN *pchn = &paseg->achn[ichn];
-        if (fStripOnly == 0 || (pchn->grf & 0x40000000) != 0) {
-            unsigned grf = pchn->grf;
-            if (((int)(grf << 12) >> 12) == pso->oid && (grf & 0x80000000) == 0) {
-                XF *pxf = (XF *)pso->PxfFromRef((int)(grf << 2) >> 22);
+        if (fStripOnly == 0 || pchn->fStrip) {
+            if (pchn->oid == pso->oid && !pchn->fAlt) {
+                XF *pxf = (XF *)pso->PxfFromRef(pchn->ixf);
                 if (pxf->dof == dof)
                     return pchn;
             }
         }
-        ichn++;
     }
     return 0;
 }

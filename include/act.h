@@ -43,6 +43,13 @@ struct ACTVTGOALENTRY {
     void (*fn)(void *, float dt, QW *ppos, QW *pvel);
 };
 
+/* the clone entry (slot 6): its function takes the new act and the act to copy (PactClone) */
+struct ACTVTCLONEENTRY {
+    s16 delta;
+    s16 index;
+    void (*fn)(void *, struct ACT *pactSource, s32 arg0, s32 arg1);
+};
+
 /* the vtable an act points at: slot 1 (entry at 0x08: ActivateActadj calls it), slot 4 (entry at 0x20: SeekAsega and
    RefreshXfActSegment call it without arguments when the clock leaves the transform's range), slot 5 (entry at 0x28: the position
    goal; readers GetActadjPositionGoal, which forwards its own ppos and pvel, and PredictXfLocal, retail 0x230710, with two stack
@@ -54,6 +61,7 @@ struct ACTVT {
     /* 0x18 */ struct ACTVTENTRY slot3; /* reader: the same three call it on a top act that stays the top one */
     /* 0x20 */ struct ACTVTENTRY slot4;
     /* 0x28 */ struct ACTVTGOALENTRY slot5;
+    /* 0x30 */ struct ACTVTCLONEENTRY slot6;
 };
 
 /* an act's virtual call, as g++ 2.95 makes one: the entry's function on the act moved by the entry's delta. Slot 1 starts the
@@ -69,6 +77,14 @@ static inline void CallActSlot1(struct ACT *pact)
 static inline void CallActSlot2(struct ACT *pact)
 {
     CallActvtEntry(pact, &((struct ACTVT *)pact->vtable)->slot2);
+}
+static inline void CallActSlot3(struct ACT *pact)
+{
+    CallActvtEntry(pact, &((struct ACTVT *)pact->vtable)->slot3);
+}
+static inline void CallActSlot4(struct ACT *pact)
+{
+    CallActvtEntry(pact, &((struct ACTVT *)pact->vtable)->slot4);
 }
 /* slot 5: the act's goal position and velocity, written through ppos and pvel (either may be null) */
 static inline void GetActPositionGoalVirtual(struct ACT *pact, float dt, QW *ppos, QW *pvel)

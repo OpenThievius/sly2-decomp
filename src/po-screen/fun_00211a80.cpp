@@ -1,3 +1,4 @@
+#include "vifs.h"
 extern "C" {
 void EnsureVu1Code__FP4VIFSPvT1(void *, void *, void *);
 void AddDmaCnt__4DMAS(void *);
@@ -18,13 +19,13 @@ void func_00211A80(void *vifs)
     WriteVifFlush(vifs);
     AddDmaCallTag(vifs, B_002DF800);
     AddVifBaseOffset__4VIFSii(vifs, 0, 0);
-    AddVifUnpack__4VIFS3UPKiPvi(vifs, 0xC, 7, B_004421A0, 0xD);
-    AddVifUnpack__4VIFS3UPKiPvi(vifs, 0xC, 2, B_004424B0, 0x15);
-    AddVifUnpack__4VIFS3UPKiPvi(vifs, 0xC, 2, B_004424D0, 0x17);
-    AddVifUnpack__4VIFS3UPKiPvi(vifs, 0xC, 3, B_004424F0, 0x19);
-    AddVifUnpack__4VIFS3UPKiPvi(vifs, 0xC, 4, B_00442520, 0x1C);
-    AddVifUnpack__4VIFS3UPKiPvi(vifs, 0xC, 3, B_004425A0, 0x20);
-    AddVifUnpack__4VIFS3UPKiPvi(vifs, 0xC, 4, B_00442560, 0x23);
+    AddVifUnpack__4VIFS3UPKiPvi(vifs, UPK_V4_32, 7, B_004421A0, 0xD);
+    AddVifUnpack__4VIFS3UPKiPvi(vifs, UPK_V4_32, 2, B_004424B0, 0x15);
+    AddVifUnpack__4VIFS3UPKiPvi(vifs, UPK_V4_32, 2, B_004424D0, 0x17);
+    AddVifUnpack__4VIFS3UPKiPvi(vifs, UPK_V4_32, 3, B_004424F0, 0x19);
+    AddVifUnpack__4VIFS3UPKiPvi(vifs, UPK_V4_32, 4, B_00442520, 0x1C);
+    AddVifUnpack__4VIFS3UPKiPvi(vifs, UPK_V4_32, 3, B_004425A0, 0x20);
+    AddVifUnpack__4VIFS3UPKiPvi(vifs, UPK_V4_32, 4, B_00442560, 0x23);
     AddVifBaseOffset__4VIFSii(vifs, 0x32, 0x1E7);
     AddVifMscal__4VIFSPv(vifs, VU1_ENTRY_C0);
     WriteVifFlushA(vifs);

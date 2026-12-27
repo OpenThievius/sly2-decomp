@@ -3,14 +3,14 @@
 extern "C" {
 extern int *D_002BE080[];
 extern int *D_002BE1B8[];
-s32 LabelFromEpselMode(EPSEL *epsel) {
-    s32 mode = epsel->mode;
+s32 LabelFromEpselMode(EPSEL *pepsel) {
+    s32 mode = pepsel->mode;
     if (mode == -1) return -1;
     if (mode == 8) {
-        s32 sub = epsel->sub;
+        s32 sub = pepsel->sub;
         if (sub != -1)
-            return D_002BE1B8[epsel->field_0x128][sub];
+            return D_002BE1B8[pepsel->irowReplay][sub];
     }
-    return D_002BE080[epsel->episode][epsel->mode];
+    return D_002BE080[pepsel->episode][pepsel->mode];
 }
 }

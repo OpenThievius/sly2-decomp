@@ -1,16 +1,17 @@
 #include "types.h"
 #ifdef __mips__
-struct Bytes8_149A50 { char b[8]; };
-struct Entry_149A50 { int id; Bytes8_149A50 data; int callback; };
+#include "bytes8.h"
+#include "sw.h"
+struct CB { int plo; BYTES8 pmf; int nArg; CB *pnext; };
 extern "C" {
-void AppendSlEntry(char *, Entry_149A50 *);
-Entry_149A50 *PvAllocSlotheapImpl(char *);
-void QueueSwCallback(char *self, int id, s64 data, int callback) {
-    Entry_149A50 *entry = PvAllocSlotheapImpl(self + 0x3C90);
-    entry->id = id;
-    entry->data = *(Bytes8_149A50 *)&data;
-    entry->callback = callback;
-    AppendSlEntry(self + 0x3CA8, entry);
+void AppendSlEntry(void *, CB *);
+CB *PvAllocSlotheapImpl(SLOTHEAP *);
+void QueueSwCallback(SW *psw, int plo, s64 pmf, int nArg) {
+    CB *pcb = PvAllocSlotheapImpl(&psw->slotheapCb);
+    pcb->plo = plo;
+    pcb->pmf = *(BYTES8 *)&pmf;
+    pcb->nArg = nArg;
+    AppendSlEntry(&psw->pcbFirst, pcb);
 }
 }
 #else

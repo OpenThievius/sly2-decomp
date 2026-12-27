@@ -12,31 +12,29 @@
 #include "stackframe.h"
 
 extern "C" {
-void InitXfm();                                  /* extern */
+void InitXfm(void *);
 
-void func_001A6CA8(s32, s32);                /* extern */
+void func_001A6CA8(void *, s32);
 
-void func_0012EB48(s32 object) {
-    InitXfm();
-    func_001A6CA8(object, 0);
+void func_0012EB48(void *pproxy) {
+    InitXfm(pproxy);
+    func_001A6CA8(pproxy, 0);
 }
 }
 
 /* One sound or slot of a proxy (SND is 0x14 bytes, SLOT is its first 0x10): the range in which it is heard, its volume and pitch. */
 struct SLOT { int sfxid; float sStart; float sFull; float uVolume; };
 struct SND { int sfxid; float sStart; float sFull; float uVolume; float uPitch; };
-struct AMB;
+#define CSND_MAX 8
+#define CSLOT_MAX 8
 
-/* the proxy object (0xF8 bytes, an XFM: InitXfm starts func_0012EB48, LoadXfmFromBrx is called on it by func_0012EB78 and its fields
-   start at 0xE0 where XFM ends), seen by the functions of this file: psndDefault is Proxy_PsndDefault's pick, asnd and aslot are the
-   arrays AddProxySnd and AddProxySlotSource fill (up to 8; func_0012EB78 loads them, 0x14 and 0x10 bytes per entry), aref the live
-   ambient sources CloneProxy allocates, one per sound. func_0012EB78 had its own view of these words (cxfm, axfm, unkEC, cvec, avec)
-   under other names: the entry sizes 0x14 and 0x10 are SND and SLOT. */
+/* The proxy object, 0xF8 bytes: an XFM that carries sounds (up to CSND_MAX) and sources for the stream emitter's slots (up to
+   CSLOT_MAX). apamb holds the live emitters, one for each sound. */
 struct PROXY : XFM {
     /* 0xE0 */ SND *psndDefault;
     /* 0xE4 */ int csnd;
     /* 0xE8 */ SND *asnd;
-    /* 0xEC */ void **aref;
+    /* 0xEC */ AMB **apamb;
     /* 0xF0 */ int cslot;
     /* 0xF4 */ SLOT *aslot;
 };
@@ -49,24 +47,24 @@ extern "C" void LoadXfmFromBrx(XFM *, void *);
 
 extern "C" void func_0012EB78(PROXY *pproxy, void *pbis)
 {
-    char frame[0x10];
+    CSTACKFRAME frame;
     ALLOCREQ allocreq;
-    CStackFrame_Construct(frame);
+    CStackFrame_Construct(&frame);
     ALLOCREQ *preq = &allocreq;
-    preq->cb = 0xA0;
+    preq->cb = CSND_MAX * sizeof(SND);
     preq->cbAlign = 0x10;
     pproxy->asnd = (SND *)AllocateZeroedBackMemory(preq);
-    preq->cb = 0x80;
+    preq->cb = CSLOT_MAX * sizeof(SLOT);
     preq->cbAlign = 0x10;
     pproxy->aslot = (SLOT *)AllocateZeroedBackMemory(preq);
     LoadXfmFromBrx(pproxy, pbis);
-    preq->cb = pproxy->csnd * 0x14;
+    preq->cb = pproxy->csnd * sizeof(SND);
     preq->cbAlign = 0x10;
     pproxy->asnd = (SND *)PvAllocSwCopyImpl__FiPv(preq, pproxy->asnd);
-    preq->cb = pproxy->cslot << 4;
+    preq->cb = pproxy->cslot * sizeof(SLOT);
     preq->cbAlign = 0x10;
     pproxy->aslot = (SLOT *)PvAllocSwCopyImpl__FiPv(preq, pproxy->aslot);
-    CStackFrame_Destructor(frame, 2);
+    CStackFrame_Destructor(&frame, 2);
 }
 
 extern "C" void PostLoLoad(PROXY *);
@@ -75,7 +73,7 @@ extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 
 extern "C" int func_001FE990(void *, int);
 
-extern "C" void AddAmbSlotSource(void *, int, float, PROXY *, float *);
+extern "C" void AddAmbSlotSource(STREAMAMB *, int, float, PROXY *, float *);
 
 extern "C" SNDSYSTEM B_003DD040;
 
@@ -83,44 +81,44 @@ extern "C" void CloneProxy__FP5PROXYT0(PROXY *pproxy, PROXY *pproxySource)
 {
     PostLoLoad(pproxy);
     ALLOCREQ allocreq;
-    allocreq.cb = pproxy->csnd << 2;
+    allocreq.cb = pproxy->csnd * sizeof(AMB *);
     allocreq.cbAlign = 0x10;
-    pproxy->aref = (void **)AllocateZeroedFrontMemory(&allocreq);
-    STREAMAMB *pmgr = B_003DD040.pambC;
-    if (pmgr != 0) {
+    pproxy->apamb = (AMB **)AllocateZeroedFrontMemory(&allocreq);
+    STREAMAMB *pamb = B_003DD040.pambC;
+    if (pamb != 0) {
         for (int islot = 0; islot < pproxy->cslot; islot++) {
             SLOT *pslot = &pproxy->aslot[islot];
-            int index = func_001FE990(&B_003DD040, pslot->sfxid);
-            AddAmbSlotSource(pmgr, index, pslot->uVolume, pproxy, &pslot->sStart);
+            int islotAmb = func_001FE990(&B_003DD040, pslot->sfxid);
+            AddAmbSlotSource(pamb, islotAmb, pslot->uVolume, pproxy, &pslot->sStart);
         }
     }
 }
 
 extern "C" void func_001A6178(PROXY *);
 
-extern "C" void *NewEmitter(int);
+extern "C" AMB *NewEmitter(int);
 
-extern "C" void SetEmitterUnpositioned(void *, PROXY *);
+extern "C" void SetEmitterUnpositioned(AMB *, PROXY *);
 
-extern "C" void SetAmbRange(void *, float, float);
+extern "C" void SetAmbRange(AMB *, float, float);
 
-extern "C" void SetAmbVolume(void *, float);
+extern "C" void SetAmbVolume(AMB *, float);
 
-extern "C" void SetAmbPitch(void *, float);
+extern "C" void SetAmbPitch(AMB *, float);
 
-extern "C" void VirtualRefPtr_Assign(void **, void *);
+extern "C" void VirtualRefPtr_Assign(AMB **, AMB *);
 
 extern "C" void Proxy_AddAloHierarchy(PROXY *pproxy)
 {
     func_001A6178(pproxy);
     for (int isnd = 0; isnd < pproxy->csnd; isnd++) {
         SND *psnd = &pproxy->asnd[isnd];
-        void *pamb = NewEmitter(psnd->sfxid);
+        AMB *pamb = NewEmitter(psnd->sfxid);
         SetEmitterUnpositioned(pamb, pproxy);
         SetAmbRange(pamb, psnd->sStart, psnd->sFull);
         SetAmbVolume(pamb, psnd->uVolume);
         SetAmbPitch(pamb, psnd->uPitch);
-        VirtualRefPtr_Assign((void **)(isnd * 4 + (sptr)pproxy->aref), pamb);
+        VirtualRefPtr_Assign((AMB **)(isnd * 4 + (sptr)pproxy->apamb), pamb);
     }
 }
 
@@ -133,105 +131,102 @@ extern "C" void VirtualRefPtr_Assign_12EDE8(AMB **, AMB *);
 extern "C" void Proxy_RemoveAloHierarchy(PROXY *pproxy)
 {
     RemoveAloHierarchy(pproxy);
-    for (int index = 0; index < pproxy->csnd; index++) {
-        AMB **pslot = (AMB **)(index * 4 + (sptr)pproxy->aref);
-        if (pslot != 0 && *pslot != 0) {
-            StopAmb(*pslot, 0.0f);
-            VirtualRefPtr_Assign_12EDE8(pslot, 0);
+    for (int isnd = 0; isnd < pproxy->csnd; isnd++) {
+        AMB **ppamb = (AMB **)(isnd * 4 + (sptr)pproxy->apamb);
+        if (ppamb != 0 && *ppamb != 0) {
+            StopAmb(*ppamb, 0.0f);
+            VirtualRefPtr_Assign_12EDE8(ppamb, 0);
         }
     }
 }
 
-extern "C" void AddProxySnd_12EE78(PROXY *, s32, s32, s32, f32, f32); /* extern */
+extern "C" void AddProxySnd_12EE78(PROXY *, s32, s32, s32, f32, f32);
 
-extern "C" SND *Proxy_PsndDefault(PROXY *proxy) {
-    if (proxy->psndDefault == 0) {
-        proxy->psndDefault = proxy->asnd + proxy->csnd;
-        AddProxySnd_12EE78(proxy, -1, 0x12C, 0xBB8, 1.0f, 0.0f);
+extern "C" SND *Proxy_PsndDefault(PROXY *pproxy) {
+    if (pproxy->psndDefault == 0) {
+        pproxy->psndDefault = pproxy->asnd + pproxy->csnd;
+        AddProxySnd_12EE78(pproxy, -1, 300, 3000, 1.0f, 0.0f);
     }
-    return proxy->psndDefault;
+    return pproxy->psndDefault;
 }
 
-extern "C" void AddProxySnd(PROXY *owner, s32 sfxid, s32 sStart, s32 sFull, f32 uVolume, f32 uPitch) {
-    s32 count = owner->csnd;
-    if (count < 8) {
-        SND *entry = owner->asnd + count;
-        owner->csnd = count + 1;
-        entry->sfxid = sfxid;
-        entry->sStart = (f32) sStart;
-        entry->sFull = (f32) sFull;
-        entry->uVolume = uVolume;
-        entry->uPitch = uPitch;
+extern "C" void AddProxySnd(PROXY *pproxy, s32 sfxid, s32 sStart, s32 sFull, f32 uVolume, f32 uPitch) {
+    s32 isnd = pproxy->csnd;
+    if (isnd < CSND_MAX) {
+        SND *psnd = pproxy->asnd + isnd;
+        pproxy->csnd = isnd + 1;
+        psnd->sfxid = sfxid;
+        psnd->sStart = sStart;
+        psnd->sFull = sFull;
+        psnd->uVolume = uVolume;
+        psnd->uPitch = uPitch;
     }
 }
 
-extern "C" void AddProxySlotSource(PROXY *self, int sfxid, int sStart, int sFull, float uVolume) {
-    int count = self->cslot;
-    if (count < 8) {
-        SLOT *slot = &self->aslot[count];
-        self->cslot = count + 1;
-        slot->sfxid = sfxid;
-        slot->sStart = (float)sStart;
-        slot->sFull = (float)sFull;
-        slot->uVolume = uVolume;
+extern "C" void AddProxySlotSource(PROXY *pproxy, int sfxid, int sStart, int sFull, float uVolume) {
+    int islot = pproxy->cslot;
+    if (islot < CSLOT_MAX) {
+        SLOT *pslot = &pproxy->aslot[islot];
+        pproxy->cslot = islot + 1;
+        pslot->sfxid = sfxid;
+        pslot->sStart = sStart;
+        pslot->sFull = sFull;
+        pslot->uVolume = uVolume;
     }
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+struct SLOTHEAP;
 
-extern s32 B_002DD2E0;
+struct SLOTHEAP *CreateSlotheapSwAlign(struct SLOTHEAP *heap, s32 slotSize, s32 slotCount, s32 alignment);
 
-extern s32 B_002DD2E4;
+// The node heaps every module shares, and how many modules have asked for each.
+extern s32 B_002DD2E0; // pairs
+extern s32 B_002DD2E4; // varbs
+extern s32 B_002DD2E8; // frames
+extern s32 B_002DD2EC; // procedures
+extern s32 B_002DD2F0; // sidebags
+extern s32 B_002DD2F4; // methods
 
-extern s32 B_002DD2E8;
+extern struct SLOTHEAP B_004520A8;
+extern struct SLOTHEAP B_004520D0;
+extern struct SLOTHEAP B_004520F8;
+extern struct SLOTHEAP B_00452120;
+extern struct SLOTHEAP B_00452148;
+extern struct SLOTHEAP B_00452170;
 
-extern s32 B_002DD2EC;
+#define DEFAULT_INIT_PRIORITY 0xFFFF
+#define NODE_HEAP_ALIGNMENT 0x10
 
-extern s32 B_002DD2F0;
-
-extern s32 B_002DD2F4;
-
-extern s32 B_004520A8;
-
-extern s32 B_004520D0;
-
-extern s32 B_004520F8;
-
-extern s32 B_00452120;
-
-extern s32 B_00452148;
-
-extern s32 B_00452170;
-
+// The module's static initializer: the first module to run creates the shared node heaps.
 void StaticInitSlotheaps_12ef98(s32 initialize, s32 priority) {
-    if ((priority == 0xFFFF) && (initialize != 0)) {
+    if ((priority == DEFAULT_INIT_PRIORITY) && (initialize != 0)) {
         if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, NODE_HEAP_ALIGNMENT);
         }
     }
 }
 }
 
 extern "C" {
-s32 StaticInitSlotheaps_12ef98_12F0D0(s32, s32); /* extern */
+s32 StaticInitSlotheaps_12ef98_12F0D0(s32, s32);
 
 void StaticInitSlotheaps_12ef98_thunk(void) {
-    StaticInitSlotheaps_12ef98_12F0D0(1, 0xFFFF);
+    StaticInitSlotheaps_12ef98_12F0D0(1, DEFAULT_INIT_PRIORITY);
 }
 }

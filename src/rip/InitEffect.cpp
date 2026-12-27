@@ -14,9 +14,9 @@ void InitEffect(RIP *effect, QW pos, float scale, SO *target) {
     effect->field_0x30 = D_002C1F50;
     effect->posPrev = pos;
     effect->pos = pos;
-    effect->field_0x40 = RO_002A2D00[0];
-    effect->field_0x50 = RO_002A2D00[1];
-    effect->field_0x60 = RO_002A2D00[2];
+    effect->rotation.row[0] = RO_002A2D00[0];
+    effect->rotation.row[1] = RO_002A2D00[1];
+    effect->rotation.row[2] = RO_002A2D00[2];
 }
 
 }

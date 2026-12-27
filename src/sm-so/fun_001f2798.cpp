@@ -8,7 +8,7 @@ extern "C" SO *func_001F2798(SO *pso) {
         PHYS *pphys = pso->pphys;
         if (pphys != 0 && !(pphys->ctForce == 3 && pphys->ctTorque == pphys->ctForce))
             break;
-        if (result->grfso & (u64)0x8000 << 19)
+        if (result->grfso & 1UL << 34)
             break;
     }
     return result;

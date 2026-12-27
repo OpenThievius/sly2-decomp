@@ -4,19 +4,11 @@
 #include "jt.h"
 #include "sw.h"
 #include "beacon.h"
+#include "po.h"
 
-#define CLASS_ID_JT 0x34
 #define ALERT_LEVEL_FULL 2
 #define SPLICE_EVENT_ACTIVATED 5
 #define SPLICE_EVENT_DEACTIVATED 6
-
-enum BeaconKind {
-    BEACON_KIND_NO_JOB = 0,     // shown while no job runs
-    BEACON_KIND_JOB = 1,        // shown while one does
-    BEACON_KIND_ALL_CLUES = 2   // shown while no job runs and every clue is found
-};
-
-/* the beacon over an object of the level (so_wr_22a908.cpp draws it), as its update sees it */
 
 extern SW B_003DD490;
 
@@ -52,7 +44,7 @@ extern "C" void UpdateBeacon(BEACON *beacon)
         active = (B_003DD490.pjobCurrent != 0) ? 0 : active;
     }
     // No change while the player is in the air or seen.
-    if (active != 0 && FIsBasicDerivedFrom(focus, CLASS_ID_JT) && (((JT *)focus)->jmpState != -1 || focus->NAlertLevel() == ALERT_LEVEL_FULL)) {
+    if (active != 0 && FIsBasicDerivedFrom(focus, CID_JT) && (((JT *)focus)->jmpState != -1 || focus->NAlertLevel() == ALERT_LEVEL_FULL)) {
         active = beacon->active;
     }
     if (active != beacon->active) {

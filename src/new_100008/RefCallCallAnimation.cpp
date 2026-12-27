@@ -1,21 +1,19 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-struct BASIC;
 extern "C" const ARGTYPES<4> RO_002A3C78;
-extern "C" void AddSeqRecordCallAnimation(BASIC *, int, int, int, int);
+extern "C" void AddSeqRecordCallAnimation(BASIC *, int, int, int fAsync, int);
 
 CRef RefCallCallAnimation(BASIC *object, int count, CRef *args)
 {
-    ARGTYPES<4> aotyp;
-    int v0;
-    int v1;
-    int v2;
-    int v3;
-    aotyp = RO_002A3C78;
-    RefSetArgsFromSplice(4, args, &aotyp, &v0, &v1, &v2, &v3);
+    ARGTYPES<4> aotyp = RO_002A3C78;
+    int arg0;
+    int arg1;
+    int fAsync;
+    int arg2;
+    RefSetArgsFromSplice(4, args, &aotyp, &arg0, &arg1, &fAsync, &arg2);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddSeqRecordCallAnimation(object, v0, v1, v2, v3);
+    AddSeqRecordCallAnimation(object, arg0, arg1, fAsync, arg2);
     return ref;
 }

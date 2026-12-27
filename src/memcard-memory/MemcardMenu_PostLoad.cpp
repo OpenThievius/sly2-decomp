@@ -16,21 +16,16 @@ void Menu_PostLoad(MENU *);
 #endif
 
 void MemcardMenu_PostLoad(MEMCARDMENU *menu) {
-    s32 state;
-    BLOT *blot;
-
 #ifdef __mips__
-    Menu_PostLoad(); /* retail leaves its argument in $a0 */
+    Menu_PostLoad(); /* takes the menu, still in place as the argument */
 #else
     Menu_PostLoad(menu);
 #endif
-    blot = menu->pblot;
+    BLOT *blot = menu->pblot;
     if (blot != 0) {
         blot->fSlowsClock = 1;
-        state = menu->state;
-        if (state != CARD_PROMPT_NONE) {
-            MemcardMenu_SetState(menu, state);
-        }
+        if (menu->state != CARD_PROMPT_NONE)
+            MemcardMenu_SetState(menu, menu->state);
     }
 }
 }

@@ -11,10 +11,8 @@ void AddAmbSlotSource(STREAMAMB *amb, unsigned slot, LO *palo, const LM *range, 
             src->palo = palo;
             src->vol = vol;
             *(LM *)&src->lmMin = *range;
-            float a = src->lmMin;
-            float b = src->lmMax;
-            if (a == b)
-                src->lmMax = b + 1.0f;
+            if (src->lmMin == src->lmMax)
+                src->lmMax += 1.0f;
         }
     }
 }

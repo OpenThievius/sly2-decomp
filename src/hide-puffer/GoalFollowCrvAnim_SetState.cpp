@@ -19,7 +19,7 @@ extern "C" void GoalFollowCrvAnim_SetState(GOALFOLLOWCRVANIM *pgoal, int state)
     case 1:
         if (stateOld > 1) {
             Goal_Pop(&pgoal->pgoalChild);
-            GOALANIM *pidle = (GOALANIM *)func_00205438((STEPGUARD *)pgoal->pstep, 0x9D);
+            GOALANIM *pidle = (GOALANIM *)func_00205438((STEPGUARD *)pgoal->pstep, GOALCID_Anim);
             pidle->sgs = pgoal->kind;
             if (pgoal->kind == 8)
                 pidle->ptarget = pgoal->ptarget;
@@ -33,7 +33,7 @@ extern "C" void GoalFollowCrvAnim_SetState(GOALFOLLOWCRVANIM *pgoal, int state)
     case 4:
         if (stateOld != 2 && stateOld != 4 && stateOld != 3) {
             Goal_Pop(&pgoal->pgoalChild);
-            GOALANIM *palert = (GOALANIM *)func_00205438((STEPGUARD *)pgoal->pstep, 0x9E);
+            GOALANIM *palert = (GOALANIM *)func_00205438((STEPGUARD *)pgoal->pstep, GOALCID_Anim9E);
             palert->ptarget = pgoal->ptarget;
             palert->Activate();
         }

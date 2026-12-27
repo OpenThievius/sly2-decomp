@@ -3,6 +3,7 @@
 #include "guard.h"
 #include "so.h"
 #include "xf.h"
+#include "stepguard.h"
 struct ASEG;
 extern "C" {
 void PostLoLoad(LO *);
@@ -16,20 +17,19 @@ void PostGuardAimLoad(AIMSTATE *paim)
 {
     PostLoLoad(paim);
     SO *pguard = paim->psoParent;
-    while (pguard != 0 && !FIsBasicDerivedFrom(pguard, 0x38))
+    while (pguard != 0 && !FIsBasicDerivedFrom(pguard, CID_STEPGUARD))
         pguard = pguard->psoParent;
     paim->pguard = (STEPGUARD *)pguard;
-    ANIMREF *panimref;
-    panimref = &paim->animref;
+    ANIMREF *panimref = &paim->animref;
     BindAnimref(panimref, paim->pguard);
     if (paim->oid != 0x2CC)
         paim->panimref = panimref;
     if (paim->oidA != -1) {
-        QW out[4];
+        MATRIX4 mat;
         paim->pxfA = func_001F4C58(paim->pguard, paim->oidA, 6);
         paim->pxfB = func_001F4C58(paim->pguard, paim->oidB, 6);
         void *paseg = paim->animref.pdata;
-        PredictAsegEffect(*PeaFindAsegLabel(paseg, paim->oidLabel), paseg, paim->pguard, paim->pxfB, paim->pxfA->pxfParent, 1.0f, out, 0);
-        paim->vecRest = out[3];
+        PredictAsegEffect(*PeaFindAsegLabel(paseg, paim->oidLabel), paseg, paim->pguard, paim->pxfB, paim->pxfA->pxfParent, 1.0f, &mat, 0);
+        paim->vecRest = mat.row[3];
     }
 }

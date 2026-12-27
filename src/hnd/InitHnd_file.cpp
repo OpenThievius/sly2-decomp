@@ -15,9 +15,9 @@ typedef struct HND {
     s32 field_0x130;
 } HND;
 
-void InitTarget();                                   /* extern */
+void InitTarget();
 
-void bevy_player_p6_182c70(void *);                     /* extern */
+void bevy_player_p6_182c70(void *);
 
 void InitHnd__FP3HND(HND *hnd) {
     InitTarget();
@@ -28,7 +28,7 @@ void InitHnd__FP3HND(HND *hnd) {
 }
 }
 
-QW PosLoWorld();                                  /* extern */
+QW PosLoWorld();
 
 extern f32 g_2be910;
 
@@ -38,7 +38,7 @@ void func_00184F98(s32 pmember, s32 joint, VECTORQUAD *position) {
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 
@@ -64,8 +64,8 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
-void func_00184FD8(s32 initialize, s32 priority) {
-    if ((priority == 0xFFFF) && (initialize != 0)) {
+void func_00184FD8(s32 fInitialize, s32 priority) {
+    if ((priority == 0xFFFF) && (fInitialize != 0)) {
         if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }

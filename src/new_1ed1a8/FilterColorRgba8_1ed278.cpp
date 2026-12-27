@@ -1,19 +1,21 @@
 #include "sw.h"
 #include "sly2.h"
+#include "rgba.h"
 extern SW B_003DD490;
-struct Rgba8 { unsigned char r, g, b, a; };
 extern "C" {
-void GreyColor_1ed2d8(void *);
-void PackColorBytes(void *, unsigned char, Rgba8 *);
-void UnpackColorBytes(Rgba8 *, void *);
-void FilterColorRgba8_1ed278(Rgba8 *color)
+void GreyColor_1ed2d8(VECTOR *);
+void PackColorBytes(VECTOR *, int, RGBA *);
+void UnpackColorBytes(RGBA *, VECTOR *);
+
+/* Recolours a colour with GreyColor_1ed2d8 while the world's field_0x3E38 is set; alpha is kept. */
+void FilterColorRgba8_1ed278(RGBA *prgba)
 {
-    struct { QW vec; QW copy; } frame;
+    VECTOR vec;
     if (B_003DD490.field_0x3E38 != 0) {
-        *(Rgba8 *)&frame.copy = *color;
-        UnpackColorBytes((Rgba8 *)&frame.copy, &frame.vec);
-        GreyColor_1ed2d8(&frame.vec);
-        PackColorBytes(&frame.vec, color->a, color);
+        RGBA copy = *prgba;
+        UnpackColorBytes(&copy, &vec);
+        GreyColor_1ed2d8(&vec);
+        PackColorBytes(&vec, prgba->a, prgba);
     }
 }
 }

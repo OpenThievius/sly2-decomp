@@ -23,7 +23,5 @@ void PostLeafEmit(LEAF *effect, EMITB *record)
     direction.y = y;
     direction.z = z;
     MATRIX3Q facing = LoadLookAtMatrix(*(QW *)&direction);
-    effect->rotation.row[0] = facing.row[0];
-    effect->rotation.row[1] = facing.row[1];
-    effect->rotation.row[2] = facing.row[2];
+    effect->rotation = facing;
 }
