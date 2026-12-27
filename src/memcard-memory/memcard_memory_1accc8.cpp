@@ -786,7 +786,6 @@ void BusyMenu_SetDir(MENU *menu, s32 dir) {
 }
 }
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 void BASIC_Destruct(s32 *, s32);
 
@@ -810,12 +809,6 @@ extern s32 B_002DD2F4;
 extern s32 B_002E6550_1ADF98;
 
 extern s32 B_002E65A0;
-
-
-
-
-
-
 
 /* The static initializer: counts this file in as a user of each script node heap; the first user creates the heap. */
 void StaticInitMenus_1adf98(s32 initialize, s32 priority) {

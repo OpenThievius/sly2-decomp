@@ -2,7 +2,6 @@
 #include "slotheaps.h"
 #include "timedcall.h"
 #include "sw.h"
-void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 extern "C" {
 extern CPair *B_002DD280;
 extern CPair *B_002DD288;

@@ -122,7 +122,6 @@ extern "C" void StartFade(FADE *pfade) {
     pfade->Add();
 }
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 
 /* the guard counters of the file's six static slot heaps */

@@ -428,7 +428,6 @@ void func_001A4AD8(void *unused, int clight, LIGHT **pplight, LIGHTLIST *plist)
     plist->cqwBlocks = (int)((char *)g_2dea28.pwCur - (char *)plist->pstart) >> 4;
 }
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 
 extern s32 B_002DD2E0;
@@ -442,12 +441,6 @@ extern s32 B_002DD2EC;
 extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
-
-
-
-
-
-
 
 void light__static_initialization_and_destruction_0(s32 fConstruct, s32 nPriority) {
     if ((nPriority == 0xFFFF) && (fConstruct != 0)) {

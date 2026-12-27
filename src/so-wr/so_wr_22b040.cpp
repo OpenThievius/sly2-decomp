@@ -199,7 +199,6 @@ void RequestTransition(SW *sw, void *level, int spawnId, int spawnParentId, unsi
         SetSwLoadRequest_22B490(sw, &request);
 }
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 extern s32 B_002DD2E0;
 extern s32 B_002DD2E4;
@@ -207,7 +206,6 @@ extern s32 B_002DD2E8;
 extern s32 B_002DD2EC;
 extern s32 B_002DD2F0;
 extern s32 B_002DD2F4;
-struct SLOTHEAP;
 
 // The static initializer: counts this module in as a user of each script node heap; the first user creates the heap.
 void func_0022B5C0(s32 initialize, s32 priority) {

@@ -435,8 +435,6 @@ extern "C" QW ComputeVertexMaximum(int count, QW *verts) {
     return maximum;
 }
 
-struct SLOTHEAP;
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 
 /* how many modules' static initializers have run for each heap below: the first one creates it */
 extern s32 B_002DD2E0;

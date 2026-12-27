@@ -108,8 +108,6 @@ extern "C" void BlendPrevFrame__Fv(void)
     SendGsPacketAndWait(g_2de598, packet);
 }
 
-struct SLOTHEAP;
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 
@@ -124,12 +122,6 @@ extern s32 B_002DD2F0;
 extern s32 B_002DD2F4;
 
 extern GIFS B_002DEA00;
-
-
-
-
-
-
 
 extern VIFS g_2dea28;
 

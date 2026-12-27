@@ -1,9 +1,9 @@
+#include "slotheaps.h"
 #include "sw.h"
 #include "swcb.h"
 #include "swheaps.h"
 #include "basicvptr.h"
 /* Sw_Construct sets SW's vtable pointer by hand, as a constructor would. */
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 struct DL;
 void InitDl__FP2DLi(DL *pdl, s32 ibDle);

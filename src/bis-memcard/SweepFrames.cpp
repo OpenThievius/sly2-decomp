@@ -5,7 +5,6 @@
 #include "gcnode.h"
 #include "sw.h"
 typedef GCNODE<FRAME_SIZE> FRAMENODE;
-void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 extern "C" {
 extern FRAMENODE *B_002DD2A0;
 extern FRAMENODE *B_002DD2A8;

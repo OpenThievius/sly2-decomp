@@ -3,7 +3,6 @@
 #include "types.h"
 #include "sidebag.h"
 #include "sw.h"
-void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 extern "C" {
 extern SIDEBAG *B_002DD2C0;
 extern SIDEBAG *B_002DD2C8;

@@ -420,11 +420,7 @@ extern "C" void RemoveVolbtn(VOLBTN *button) {
     }
 }
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
-struct SLOTHEAP;
-
-
 extern s32 B_002DD2E0;
 extern s32 B_002DD2E4;
 extern s32 B_002DD2E8;

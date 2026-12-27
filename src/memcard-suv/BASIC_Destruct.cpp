@@ -4,8 +4,6 @@
 #include "sidebag.h"
 #include "splicenodes.h"
 
-struct SLOTHEAP;
-void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 extern "C" {
 void VarbPtr_Destructor(VARB **ppvarb, int grf);
 struct CRef;

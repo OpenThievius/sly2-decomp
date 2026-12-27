@@ -3,7 +3,6 @@
 #include "sly2.h"
 #include "sw.h"
 extern SW B_003DD490;
-void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 extern "C" {
 char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
 struct Gc;

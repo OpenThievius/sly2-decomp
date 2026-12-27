@@ -3,6 +3,7 @@
    procedures, sidebags and methods. */
 #ifndef SLY2_SLOTHEAPS_H
 #define SLY2_SLOTHEAPS_H
+#include "types.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -11,5 +12,9 @@ extern struct SLOTHEAP B_004520A8, B_004520D0, B_004520F8, B_00452120, B_0045214
 #ifdef __cplusplus
 }
 #endif
+
+/* util-alo/CreateSlotheapSwAlign_file.cpp: sets up a heap of cslot slots of cb bytes per block; returns a slot to its heap */
+struct SLOTHEAP *CreateSlotheapSwAlign(struct SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
+void FreeSlotheapPv(struct SLOTHEAP *pslotheap, void *pv);
 
 #endif

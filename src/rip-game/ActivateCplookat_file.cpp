@@ -110,8 +110,6 @@ extern "C" void UpdateCplookat(CPLOOKAT *policy)
     SetCmFov(&B_002DDF40, fov);
 }
 
-struct SLOTHEAP;
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 extern s32 B_002DD2E4;

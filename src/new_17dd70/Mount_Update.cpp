@@ -22,7 +22,8 @@ void SetSmaGoal__FP3SMA3OID(void *, int);
 QW ComputePolarOffset(float, float, float);
 struct SO;
 void UpdateSo(SO *pso);
-void func_0012D108(void *, QW);
+struct LOOKATGOAL;
+void func_0012D108(LOOKATGOAL *plookat, QW pos);
 struct SOHIT;
 s32 func_0017F550(SOHIT *psohit);
 extern SMP D_002BE7F0;
@@ -63,7 +64,7 @@ void Mount_Update(MOUNT *pmount) {
         for (int irec = 0; irec < pmount->crec; irec++) {
             MOUNTREC *prec = &pmount->arec[irec];
             if (prec->pact != 0) {
-                func_0012D108(prec->pact, vector);
+                func_0012D108((LOOKATGOAL *)prec->pact, vector);
             }
             if (prec->psma != 0) {
                 if (pmount->pjoy->field_0x2C > 0.0f) {

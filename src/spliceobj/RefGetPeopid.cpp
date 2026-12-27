@@ -36,8 +36,6 @@ struct EOPID {
 #else
 #include "eopid.h"
 #endif
-struct SLOTHEAP;
-void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 extern "C" {
 CMethod *PmethodNew(void);
 void func_00259CF8(HMETHOD *, CMethod *);

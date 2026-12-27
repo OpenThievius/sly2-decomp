@@ -220,7 +220,6 @@ extern "C" QW PosAimAtPlayer(BASIC *, QW pos)
     return VectorAdd(pos, ComputeDirectionFromAngles(radBest, radTilt, sRadius));
 }
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 
@@ -233,13 +232,6 @@ extern s32 B_002DD2EC;
 extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
-
-struct SLOTHEAP;
-
-
-
-
-
 
 void guardposts__static_initialization_and_destruction_0(s32 fInit, s32 priority) {
     if ((priority == 0xFFFF) && (fInit != 0)) {

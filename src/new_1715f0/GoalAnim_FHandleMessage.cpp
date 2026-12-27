@@ -5,6 +5,7 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "vectorquad.h"
+#include "so_api.h"
 /* the guard's vtable, as far as its Slot35 entry */
 struct SLOT35VTABLE { u8 unknown_0x0[0x118]; short delta; short index; void (*fn)(char *, QW); };
 struct GUARDVTABLEVIEW { u8 unknown_0x0[0xC]; SLOT35VTABLE *pvtable; };
@@ -25,7 +26,6 @@ void func_001EEFC0(GOAL *, int);
 void func_001EF038(GOAL *, int);
 int func_001A6AF8(SO *pso, SO *psoTarget);
 QW func_00204E38(STEPGUARD *, int, float);
-void func_001F7A68(STEPGUARD *, int);
 GOAL *func_00205458(STEPGUARD *, int);
 struct SW;
 PO *PpoSwFocusBase(SW *psw);

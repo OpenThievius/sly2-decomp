@@ -1702,7 +1702,6 @@ void FireExplsExplso(EXPLS *spawner, EXPLSO *message)
 }
 
 // The brace initialisers below make this file's static initializer. g_2de5b0 is the same object as B_002DE5B0.
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 extern VECTOR g_2a2dd0;
 extern VECTOR g_2a2da0_15CAD8;

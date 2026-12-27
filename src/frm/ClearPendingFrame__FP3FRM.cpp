@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "slotheaps.h"
 #include "lo.h"
 #include "frm.h"
 // The slot heaps of FRMBLIPs and of their extra parts.
 extern char B_003E1518, B_003E1530;
-struct SLOTHEAP;
-void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 void RemoveDlEntry(DL *pdl, void *pv);
 extern "C" {
 void ClearDl__FP2DL(DL *);

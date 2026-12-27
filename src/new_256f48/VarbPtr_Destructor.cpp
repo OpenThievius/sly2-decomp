@@ -2,8 +2,6 @@
 #include "slotheaps.h"
 #include "types.h"
 #include "sidebag.h"
-struct SLOTHEAP;
-void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 extern "C" {
 void VarbPtr_Destructor(VARB **, int);
 struct CRef;

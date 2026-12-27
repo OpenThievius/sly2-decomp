@@ -8,7 +8,6 @@ extern SW B_003DD490;
 /* once a heap has this many chunks, running out of slots starts a collection before another chunk is added */
 static const unsigned CCHUNK_BEFORE_COLLECT = 4;
 
-void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 extern "C" {
 char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
 struct Gc;

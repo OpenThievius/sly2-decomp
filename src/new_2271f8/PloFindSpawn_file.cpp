@@ -343,8 +343,6 @@ void func_002289D0(BRK *pbrk)
     AddBrkTouchClass(pbrk, 0x18A);
 }
 
-struct SLOTHEAP;
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 
 extern "C" s32 B_002DD2E0;
 
@@ -357,12 +355,6 @@ extern "C" s32 B_002DD2EC;
 extern "C" s32 B_002DD2F0;
 
 extern "C" s32 B_002DD2F4;
-
-
-
-
-
-
 
 extern "C" void CreateSharedSlotheaps_2289f0(int fInit, int idMask)
 {

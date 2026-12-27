@@ -1,3 +1,4 @@
+#include "slotheaps.h"
 #include "sly2.h"
 #include "so.h"
 #include "ro.h"
@@ -10,8 +11,6 @@ extern char B_003E12D4[];
 #else
 #define B_003E12D4 ((char *)&B_003DD490.field_0x3E44)
 #endif
-struct SLOTHEAP;
-void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 struct BASIC;
 extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 

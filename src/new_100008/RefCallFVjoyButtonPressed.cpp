@@ -2,8 +2,8 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
+#include "joy.h"
 struct JOY;
-extern "C" int FVjoyButtonPressed(JOY *, int grfbtn);
 
 extern "C" CRef RefCallFVjoyButtonPressed(JOY *pjoy, int count, CRef *args)
 {

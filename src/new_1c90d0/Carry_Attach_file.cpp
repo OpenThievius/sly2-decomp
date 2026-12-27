@@ -136,11 +136,7 @@ void func_001CD308(CARRYPART *pcarry, LO *target)
     pcarry->attached = 0;
 }
 
-struct SLOTHEAP;
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
-struct SLOTHEAP;
-
 extern s32 B_002DD2E0;
 
 extern s32 B_002DD2E4;
@@ -152,12 +148,6 @@ extern s32 B_002DD2EC;
 extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
-
-
-
-
-
-
 
 void StaticInitSlotheaps_1cd498(s32 fInitialize, s32 priority) {
     if ((priority == 0xFFFF) && (fInitialize != 0)) {

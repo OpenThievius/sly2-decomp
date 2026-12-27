@@ -14,7 +14,8 @@ void RemoveGuardPriorityClass(STEPGUARD *, int);
 void AddGuardPriorityClass(STEPGUARD *, int);
 void func_00206E50(STEPGUARD *);
 void func_00206DB0(void *pguard);
-void func_0012D108(void *, QW);
+struct LOOKATGOAL;
+void func_0012D108(LOOKATGOAL *plookat, QW pos);
 void *PpoSwFocusBase(void *);
 void SetGuardMode(STEPGUARD *pguard, int mode);
 void GoalBrain_ChooseNextCommand(GOALBRAIN *);
@@ -36,7 +37,7 @@ void SetGuardMode(STEPGUARD *pguard, int mode)
     case 8:
     case 13:
         if (pguard->field_0xFC4 != 0) {
-            func_0012D108(pguard->field_0xFC4, RO_002A2DE0);
+            func_0012D108((LOOKATGOAL *)pguard->field_0xFC4, RO_002A2DE0);
         }
         break;
     case 34:
@@ -68,7 +69,7 @@ void SetGuardMode(STEPGUARD *pguard, int mode)
     case 8:
     case 13:
         if (pguard->field_0xFC4 != 0) {
-            func_0012D108(pguard->field_0xFC4, D_002C3D30);
+            func_0012D108((LOOKATGOAL *)pguard->field_0xFC4, D_002C3D30);
         }
         break;
     case 34:

@@ -11,7 +11,6 @@ s32 *PvtGetCidC6(void) {
     return &D_002BBA60;
 }
 
-struct SLOTHEAP *CreateSlotheapSwAlign(struct SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 
@@ -24,12 +23,6 @@ extern s32 B_002DD2EC;
 extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
-
-
-
-
-
-
 
 void CreateSharedSlotheaps_114680(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {

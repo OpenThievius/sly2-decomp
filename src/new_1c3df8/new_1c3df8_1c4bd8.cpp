@@ -47,7 +47,6 @@ int func_001C4BD8(SW *psw, int cpmagnetMax, void **apmagnet)
     return cpmagnet;
 }
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 
 extern s32 B_002DD2E0;

@@ -46,7 +46,6 @@ void RemoveDlEntry(DL *pdl, void *pv);
 
 extern "C" void RemoveSwRoot(SW *psw, DLE *proot);
 
-void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 
 extern "C" void func_001A53E0(LO *lo) {
     char *pdlRootNext = &B_003DD4BC; /* SW::dlRootNext */
@@ -54,7 +53,7 @@ extern "C" void func_001A53E0(LO *lo) {
         RemoveDlEntry((DL *)pdlRootNext, (void *)lo->proot);
     }
     RemoveSwRoot((SW *)(pdlRootNext - 0x2C), (DLE *)lo->proot);
-    FreeSlotheapPv((SLOTHEAP *)(pdlRootNext + 0x3960), (void **)lo->proot);
+    FreeSlotheapPv((SLOTHEAP *)(pdlRootNext + 0x3960), (void *)lo->proot);
     lo->proot = 0;
 }
 
@@ -740,7 +739,6 @@ void CRef_Destruct(CRef *pref);
 void UnlinkVarbNode(VARB *pvarb);
 void UnlinkSidebagNode(SIDEBAG *psidebag);
 void FreeSlotheapPv_1A6730(SLOTHEAP *pslotheap, void *pv);
-void func_00258178(GNODE *pnode);
 struct FRAMEHANDLE;
 FRAMEPTR PframeClone(CFrame *pframe, LO *plo);
 void CFramePtr_Assign(struct CFrame **pptr, struct CFrame *frame);
@@ -754,7 +752,6 @@ void AppendSlEntry(SL *psl, void *pv);
 SL *func_0015E3C0(SW *psw, int oid);
 void CopyAb__FPvT0Ui(void *pvDst, void *pvSrc, u32 cb);
 extern SW B_003DD490_1A6730;
-struct SLOTHEAP;
 extern SLOTHEAP B_004520D0_1A6730;
 extern SLOTHEAP B_00452148_1A6730;
 extern char g_2dd598[];
@@ -794,7 +791,7 @@ void CLo_Clone(LO *plo, LO *ploBase)
             SIDEBAGPTR sidebagptr = PsidebagClone((SIDEBAG *)ploBase->psidebag, plo);
             SidebagPtr_Assign((SIDEBAG **)&plo->psidebag, sidebagptr.psidebag);
         }
-        func_00258178((GNODE *)plo->psidebag);
+        func_00258178((SIDEBAG *)plo->psidebag);
     }
 
     if (ploBase->pframe != 0) {
@@ -1128,7 +1125,6 @@ extern "C" QW ConvertAloVec(const MATRIX3Q *from, const MATRIX3Q *to, QW vec)
 
 INCLUDE_ASM(0X1A73B0);
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 
 extern s32 B_002DD2E0;
@@ -1142,12 +1138,6 @@ extern s32 B_002DD2EC;
 extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
-
-
-
-
-
-
 
 void StaticInitSlotheaps_1a73c0(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {

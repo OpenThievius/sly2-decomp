@@ -11,7 +11,6 @@
 #include "step_rwm_api.h"
 #include "util_api.h"
 struct SW;
-struct SLOTHEAP;
 
 extern "C" u64 GrfsgsFromSgs(int);
 
@@ -226,7 +225,6 @@ extern "C" void func_001F1F38(STEPGUARD *pguard, int flag)
     }
 }
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 
 extern s32 B_002DD2E0;
@@ -240,12 +238,6 @@ extern s32 B_002DD2EC;
 extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
-
-
-
-
-
-
 
 void StaticInitSoSlotheaps(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {

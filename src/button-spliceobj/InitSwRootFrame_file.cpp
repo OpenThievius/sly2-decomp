@@ -62,7 +62,6 @@ static inline ALLOCREQ *Aligned(ALLOCREQ *request)
     return request;
 }
 
-void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 extern "C" {
 void CPairPtr_Destructor(CPair **ppair, int flags);
 void UnlinkPairNode(CPair *);
@@ -109,7 +108,7 @@ void ReadSpliceBlock(SW *psw, int id, BufferedStream *pbis)
                     CPairPtr_Destructor(&ppair->next, 2);
                     CRef_Destruct_1FF858(&ppair->ref);
                     UnlinkPairNode(ppair);
-                    FreeSlotheapPv(&B_004520A8_1FF858, (void **)ppair);
+                    FreeSlotheapPv(&B_004520A8_1FF858, ppair);
                 }
             }
         }
@@ -179,7 +178,6 @@ CRef RunSpliceBlockEntry(void *sw, Block *block, int index)
     return ref;
 }
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 
 extern s32 B_002DD2E0;
@@ -193,12 +191,6 @@ extern s32 B_002DD2EC;
 extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
-
-
-
-
-
-
 
 void func_001FFBA0(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {

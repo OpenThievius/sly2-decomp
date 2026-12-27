@@ -100,8 +100,6 @@ void func_00116B28(void) {
 }
 }
 
-struct SLOTHEAP;
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 typedef struct Slotheap Slotheap;
 
@@ -122,12 +120,6 @@ extern s32 B_002DD2EC;
 extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
-
-
-
-
-
-
 
 extern char D_002CA578;
 

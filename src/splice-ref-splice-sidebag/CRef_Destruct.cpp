@@ -6,7 +6,6 @@
 #include "sw.h"
 #include "splicenodes.h"
 
-void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 extern "C" {
 void CPairPtr_Destructor(CPair **ppair, s32 flags);
 void CProc_DeletingDestructor(CProc *pproc, s32 flags);

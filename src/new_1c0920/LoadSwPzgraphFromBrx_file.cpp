@@ -843,11 +843,7 @@ int FPzlinkUsable(PZGRAPH *pgraph, PZLINK *plink, STEPGUARD *pstepguard)
     return 1;
 }
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
-struct SLOTHEAP;
-
-
 // The node heaps every module shares, and how many modules have asked for each.
 extern s32 B_002DD2E0; // pairs
 extern s32 B_002DD2E4; // varbs

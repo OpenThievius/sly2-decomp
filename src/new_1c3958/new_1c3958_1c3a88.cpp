@@ -74,7 +74,6 @@ void func_001C3C08(Object1AC *object, s32 value) {
 }
 }
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 
 extern s32 B_002DD2E0;

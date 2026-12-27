@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "slotheaps.h"
 #include "sw.h"
 #include "sly2.h"
 #include "rip.h"
 extern SW B_003DD490;
-struct SLOTHEAP;
-void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 
 #define MESSAGE_EFFECT_ENDED 8
 

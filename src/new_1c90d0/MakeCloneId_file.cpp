@@ -21,6 +21,7 @@
 #include "bislayout.h"
 #include "cstackframe.h"
 #include "new_1c90d0_api.h"
+#include "so_api.h"
 #ifndef __mips__
 #include "sw.h"
 extern "C" SW B_003DD490;
@@ -845,7 +846,6 @@ extern "C" void func_001CB4E0(LO *self, LO *other)
 }
 
 extern "C" void func_001CB4E0_1CB518(void *, void *);
-extern "C" void func_001F7A68(void *, int);
 extern "C" QW PosLoWorld_1CB518(void *);
 struct PATHZONE;
 extern "C" PATHZONE *PpathzoneFindPos(QW pos, s32 fAllowDefault);
@@ -855,7 +855,7 @@ extern "C" void func_001F37C8(SO *so, PATHZONE *region);
 extern "C" void func_001CB518(SO *so, void *pool)
 {
     func_001CB4E0_1CB518(so, pool);
-    func_001F7A68(so, 0);
+    func_001F7A68((SO *)so, 0);
     so->globset.field_0x4C = -1;
     LINK *link = 0;
     if (so->pphys != 0)
@@ -931,7 +931,6 @@ extern "C" int func_001CB770(SW *sw, int idSet) {
     return -1;
 }
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 
 extern s32 B_002DD2E0;
@@ -945,12 +944,6 @@ extern s32 B_002DD2EC;
 extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
-
-
-
-
-
-
 
 void func_001CB7B0(s32 fInitialize, s32 priority) {
     if ((priority == 0xFFFF) && (fInitialize != 0)) {

@@ -6,11 +6,8 @@
 #ifndef SLY2_PAIRHANDLE_H
 #define SLY2_PAIRHANDLE_H
 #include "slotheaps.h"
-#include "slotheaps.h"
 #include "timedcall.h"
 
-struct SLOTHEAP;
-void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 extern "C" {
 void PairHandle_Init(struct PairHandle *, struct CPair *);
 void PairHandle_Assign(struct CPair **, struct CPair *);

@@ -171,7 +171,7 @@ void InitHitFxSensor(HITFXSENSOR *sensor) {
 }
 }
 
-s32 AddLoHierarchy();
+extern "C" void AddLoHierarchy(LO *plo);
 
 void AppendDlEntry(DL *pdl, void *pv);
 
@@ -181,19 +181,19 @@ extern s32 B_003E1468;
 #define B_003E1468 (*(s32 *)&B_003DD490.dlHitfxsensor)
 #endif
 
-void AddHitFxSensorHierarchy(s32 sensor) {
-    AddLoHierarchy();
+extern "C" void AddHitFxSensorHierarchy(HITFXSENSOR *sensor) {
+    AddLoHierarchy(sensor);
     AppendDlEntry((DL *)&B_003E1468, (void *)sensor);
 }
 
 void RemoveDlEntry(DL *pdl, void *pv);
 
-s32 RemoveLoHierarchy();
+extern "C" void RemoveLoHierarchy(LO *plo);
 
-void SweepHitFxSensor(s32, s32);
+extern "C" void SweepHitFxSensor(HITFXSENSOR *psensor, int fRemoveAll);
 
-void RemoveHitFxSensorHierarchy(s32 sensor) {
-    RemoveLoHierarchy();
+extern "C" void RemoveHitFxSensorHierarchy(HITFXSENSOR *sensor) {
+    RemoveLoHierarchy(sensor);
     SweepHitFxSensor(sensor, 1);
     RemoveDlEntry((DL *)&B_003E1468, (void *)sensor);
 }
@@ -284,7 +284,6 @@ extern "C" int FHitFxSensorReaches(HITFXSENSOR *psensor, HITFX *phitfx)
     return 0;
 }
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 
@@ -297,12 +296,6 @@ extern s32 B_002DD2EC;
 extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
-
-
-
-
-
-
 
 void hitfx__static_initialization_and_destruction_0(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {

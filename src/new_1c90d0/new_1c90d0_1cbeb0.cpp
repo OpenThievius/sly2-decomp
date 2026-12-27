@@ -56,8 +56,6 @@ void func_001CBF90(STEPGUARD61 *pguard, s32 fEnable) {
 }
 }
 
-struct SLOTHEAP;
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 
 extern s32 B_002DD2E0;
@@ -71,12 +69,6 @@ extern s32 B_002DD2EC;
 extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
-
-
-
-
-
-
 
 void func_001CC000(s32 fInitialize, s32 priority) {
     if ((priority == 0xFFFF) && (fInitialize != 0)) {

@@ -16,7 +16,6 @@ PALH *CopyPaletteHeader(PALH *dst, PALH *src);
 
 BMPH *CopyBmpHeader(BMPH *dst, BMPH *src);
 
-struct SLOTHEAP *CreateSlotheapSwAlign(struct SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 
 extern int B_002DD2E0, B_002DD2E4, B_002DD2E8, B_002DD2EC, B_002DD2F0, B_002DD2F4;
 

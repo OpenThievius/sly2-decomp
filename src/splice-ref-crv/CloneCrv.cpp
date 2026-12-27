@@ -3,7 +3,7 @@
 extern "C" {
 
 void CloneXfm(LO *);
-void *PattachCrv(CRV *, s32);
+ROPESIM *PattachCrv(CRV *, s32);
 
 void CloneCrv(CRV *crv) {
     CloneXfm(crv);

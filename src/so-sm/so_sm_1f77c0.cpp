@@ -11,6 +11,7 @@
 #include "link.h"
 #include "sly2.h"
 #include "so.h"
+#include "so_api.h"
 #include "saa.h"
 #include "types.h"
 #include "alloc.h"
@@ -29,7 +30,6 @@
 extern "C" s32 B_003DD490;
 #endif
 
-void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 
 void RemoveDlEntry(DL *pdl, void *pv);
 
@@ -41,7 +41,7 @@ void ExpireSwWkrs(SW *psw)
         if (g_2dded0.t < pwkr->tAbsorb + 0.25f)
             continue;
         RemoveDlEntry(&psw->dlWkr, pwkr);
-        FreeSlotheapPv(&psw->slotheapWkr, (void **)pwkr);
+        FreeSlotheapPv(&psw->slotheapWkr, pwkr);
     }
     PopDli(&dli);
 }
@@ -78,7 +78,7 @@ extern "C" void SetAloInteract(SO *alo, unsigned mask, unsigned value)
 
 extern "C" SO *g_2f7900;
 
-extern "C" void func_001F7A68_1F7950(SO *, int);
+extern "C" void func_001F7A68_1F7950(SO *, s64);
 
 extern "C" SO *PaloAbsorbWkr(WKR *);
 
@@ -114,7 +114,8 @@ void func_001F7950(SO *pso)
 
 // Sets the object's impact kind. For kind 2 its shapes without take flags take 0x10000 and deal the object's own damage; for the other kinds
 // the shapes with 0x10000 lose it and get damage -10
-void func_001F7A68(SO *pso, s64 kind)
+// grftakNew, grftakOld and damage stay unset when kind is outside 0..3.
+extern "C" void func_001F7A68(SO *pso, s64 kind)
 {
     int grftakNew;
     int damage;
@@ -501,7 +502,6 @@ u64 func_001F8500(SO *pso)
     return (grfso >> 33) & 1;
 }
 
-struct SLOTHEAP;
 
 /* a slot-heap handle on one transform (func_001F8510) or one part (func_001F85E0) of an object */
 struct XFREF {
@@ -622,7 +622,7 @@ extern "C" void Sm_Release(Sm *sm) {
         CFramePtr_Assign(&sm->pframe, 0);
         SidebagPtr_Assign(&sm->psidebag, 0);
         Basic_FreeSubscribers(sm);
-        FreeSlotheapPv(&B_003E15CC_1F8740, (void **)sm);
+        FreeSlotheapPv(&B_003E15CC_1F8740, sm);
     }
 }
 
@@ -805,7 +805,6 @@ extern "C" void func_001F8BF0(XFREF *ref, s32 arg0, s128 arg1, f32 arg2, f32 arg
 
 struct CONSTR { QW normal; int ct; int unknown_0x14[3]; } __attribute__((aligned(16)));
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 
 extern CONSTR B_003DD020;
 

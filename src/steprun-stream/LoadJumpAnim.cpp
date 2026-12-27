@@ -7,7 +7,7 @@
 #include "asega.h"
 
 extern "C" {
-CHN *PchnFindAseg(void *paseg, int owner, int, int);
+ASEGCHN *PchnFindAseg(ASEG *paseg, SO *pso, int dof, int fStripOnly);
 ASEGEVENT *PeaFindAsegLabel(ASEG *paseg, int id);
 void *PloFindSwObject_thunk(void *, int, int, int);
 extern char B_003DD490;
@@ -32,7 +32,7 @@ void LoadJumpAnim(JUMPANIM *pjumpanim, int owner) {
                     pjumpanim->tSeek3 = tSeek3;
                     pjumpanim->dtMin = tSeek3 - tSeek2;
                     pjumpanim->dtFlight = tSeek3 - tSeek1;
-                    CHN *pchn = PchnFindAseg(pjumpanim->pobject, owner, 1, 1);
+                    CHN *pchn = (CHN *)PchnFindAseg((ASEG *)pjumpanim->pobject, (SO *)owner, 1, 1);
                     if (pchn != 0) {
                         pchn->curve->Eval(pjumpanim->tSeek1, 1.0f, (QW *)&positions[0], 0);
                         pchn->curve->Eval(pjumpanim->tSeek3, 1.0f, (QW *)&positions[1], 0);

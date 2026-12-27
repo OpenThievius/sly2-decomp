@@ -9,8 +9,6 @@ extern "C" void *Sw_Construct(void *);
 
 extern "C" void BASIC_Destruct(void *, int);
 
-struct SLOTHEAP;
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 
 extern char B_003DD490[];
 

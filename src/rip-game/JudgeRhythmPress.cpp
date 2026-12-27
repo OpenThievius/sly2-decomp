@@ -9,7 +9,6 @@
 extern "C" {
 void AddRhythmScore(RHYTHM *, float);
 int FFloatsNear__Ffff(float, float, float);
-int FVjoyButtonPressed(JOY *, int);
 float GAccuracyRhythmCue(RHYTHM *, RHYTHMNOTE *);
 s32 GrfbtnVjoyPressedWithin(JOY *pjoy, u32 grfbtn, f32 dtWithin);
 struct SNDSYSTEM;

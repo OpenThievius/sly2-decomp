@@ -58,7 +58,6 @@ enum {
 #define BSP_NO_LAST 0x7FFFFFFF /* the last node of a search that has none */
 #define LSG_MAX 0x80           /* the most clipped edges of one mesh */
 
-void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 
 extern "C" void FreeSwMqList__FP2SWP2MQ(SW *psw, XP *pxp) {
     while (pxp != 0) {
@@ -1115,7 +1114,6 @@ extern "C" XP *PxpMarkSwContactsRoot(SW *psw, OXA *poxaA, OXA *poxaB)
     return pxpFirst;
 }
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 
 extern s32 B_002DD2E0;

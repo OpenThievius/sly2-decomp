@@ -17,7 +17,6 @@
 #include "blendentry.h"
 #include "asega.h"
 #include "plane.h"
-struct SLOTHEAP;
 
 /* sets the three points of his own frame that UpdateJtSurfaceWalk puts onto the surface */
 void func_00185E30(SLY *psly, QW pos0, QW pos1, QW pos2)
@@ -194,7 +193,6 @@ extern "C" void UpdateJtSurfaceWalk(SLY *psly)
     }
 }
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 
 extern s32 B_002DD2E0;
@@ -208,12 +206,6 @@ extern s32 B_002DD2EC;
 extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
-
-
-
-
-
-
 
 void StaticInitSlotheaps_1864b8(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {

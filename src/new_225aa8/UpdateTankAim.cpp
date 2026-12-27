@@ -21,7 +21,8 @@ float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
 void LoadLookAtMatrix(MATRIX3Q *, QW);
 struct LO;
 s128 PosLoWorld(LO *plo);
-void func_0012D108(ACT *, QW);
+struct LOOKATGOAL;
+void func_0012D108(LOOKATGOAL *plookat, QW pos);
 /* turns the barrel onto the aimed object, or from the sticks, within the pan and tilt limits */
 void UpdateTankAim(TANK *self) {
     if (self->ploAim != 0 && self->fAim != 0) {
@@ -65,7 +66,7 @@ void UpdateTankAim(TANK *self) {
     if (self->fRotAct != 0) {
         union VU_VECTOR { QW q; VECTOR v; } vector;
         vector.q = VectorFromFloats3(0.0f, -self->tilt, self->pan);
-        func_0012D108(self->pact, vector.q);
+        func_0012D108((LOOKATGOAL *)self->pact, vector.q);
     }
 }
 }

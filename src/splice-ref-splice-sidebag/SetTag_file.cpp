@@ -8,7 +8,6 @@
 #include "types.h"
 
 /* before crefboxes.h, so that its declaration of the same function takes this C linkage */
-struct SLOTHEAP;
 extern "C" void *PvAllocSlotheapImpl(SLOTHEAP *);
 
 #include "crefboxes.h"
@@ -63,7 +62,6 @@ void CRef::SetTag(TAGK tagk)
     }
 }
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 
 extern s32 B_002DD2E0;
@@ -87,12 +85,6 @@ extern s32 B_002DD308;
 extern s32 B_002DD30C;
 
 extern s32 B_002DD310;
-
-
-
-
-
-
 
 extern struct SLOTHEAP B_00452188;
 

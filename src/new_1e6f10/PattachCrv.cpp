@@ -25,7 +25,7 @@ static inline void SetGrf(CRV *pcrv, unsigned mask)
     }
 }
 
-extern "C" void *PattachCrv(CRV *pcrv, int n)
+extern "C" ROPESIM *PattachCrv(CRV *pcrv, int n)
 {
     if (pcrv->pattach == 0) {
         void *pnew = __builtin_new(0x90);

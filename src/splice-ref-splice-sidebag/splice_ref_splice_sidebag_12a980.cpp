@@ -20,10 +20,6 @@ extern "C" void CRef_Destruct(CRef *r);
 
 extern "C" void UnlinkVarbNode(VARB *v);
 
-struct SLOTHEAP;
-void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
-
-
 extern "C" CRef *CSidebag_RefAddBinding(CRef *pref, SIDEBAG *powner, int symid, CRef *pvalue)
 {
     VARBHANDLE varb;
@@ -39,7 +35,7 @@ extern "C" CRef *CSidebag_RefAddBinding(CRef *pref, SIDEBAG *powner, int symid, 
         VarbPtr_Destructor(&held->pvarbNext, 2);
         held->ref.Decref();
         UnlinkVarbNode(held);
-        FreeSlotheapPv(&B_004520D0, (void **)held);
+        FreeSlotheapPv(&B_004520D0, held);
     }
     return pref;
 }
@@ -97,7 +93,7 @@ static inline void ReleaseVarb(VARB *pvarb)
         VarbPtr_Destructor(&pvarb->pvarbNext, 2);
         pvarb->ref.Decref();
         UnlinkVarbNode_12AB78(pvarb);
-        FreeSlotheapPv(&B_004520D0, (void **)pvarb);
+        FreeSlotheapPv(&B_004520D0, pvarb);
     }
 }
 
@@ -117,12 +113,11 @@ HS *PsidebagClone(HS *result, SIDEBAG *src, u64 arg)
     if (s && --s->node.cref == 0) {
         ReleaseVarb(s->pvarb);
         UnlinkSidebagNode(s);
-        FreeSlotheapPv(&B_00452148, (void **)s);
+        FreeSlotheapPv(&B_00452148, s);
     }
     return result;
 }
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 
 extern s32 B_002DD2E0;
@@ -138,11 +133,9 @@ extern s32 B_002DD2F0;
 extern s32 B_002DD2F4;
 
 
-extern s32 B_004520D0_12ACC0;
+extern SLOTHEAP B_004520D0_12ACC0;
 
-
-
-extern s32 B_00452148_12ACC0;
+extern SLOTHEAP B_00452148_12ACC0;
 
 
 void StaticInitSlotheaps_12acc0(s32 initialize, s32 priority) {
@@ -151,7 +144,7 @@ void StaticInitSlotheaps_12acc0(s32 initialize, s32 priority) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
         if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520D0_12ACC0, VARB_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign(&B_004520D0_12ACC0, VARB_SIZE, 0x800, 0x10);
         }
         if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
@@ -160,7 +153,7 @@ void StaticInitSlotheaps_12acc0(s32 initialize, s32 priority) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
         if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452148_12ACC0, SIDEBAG_SIZE, 0xC8, 0x10);
+            CreateSlotheapSwAlign(&B_00452148_12ACC0, SIDEBAG_SIZE, 0xC8, 0x10);
         }
         if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);

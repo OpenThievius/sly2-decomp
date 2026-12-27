@@ -29,7 +29,8 @@ extern "C" GOAL *func_00205458(STEPGUARD *, int);
 
 extern "C" void func_0017A8C8(GOAL *, int);
 
-extern "C" void func_0012D108(void *, QW);
+struct LOOKATGOAL;
+extern "C" void func_0012D108(LOOKATGOAL *plookat, QW pos);
 
 extern "C" void SetGadgetObjState(GADGETOBJ *, int);
 
@@ -48,7 +49,7 @@ extern "C" void SetDyshState(DYSH *pdysh, int state)
         if (pgoal != 0)
             func_0017A8C8(pgoal, 2);
         if (pdysh->pguard->field_0xFC4 != 0)
-            func_0012D108(pdysh->pguard->field_0xFC4, RO_002A2DE0);
+            func_0012D108((LOOKATGOAL *)pdysh->pguard->field_0xFC4, RO_002A2DE0);
         pdysh->pguard = 0;
     }
     SetGadgetObjState(pdysh, state);
@@ -90,7 +91,6 @@ extern "C" void SetDyshState(DYSH *pdysh, int state)
     }
 }
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 
@@ -103,12 +103,6 @@ extern s32 B_002DD2EC;
 extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
-
-
-
-
-
-
 
 void StaticInitSlotheaps_225880(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {

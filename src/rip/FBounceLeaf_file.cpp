@@ -194,7 +194,6 @@ void SendEffectMessagesAtRate(REMIT *effect, float dt)
     }
 }
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 
 extern s32 B_002DD2E0;

@@ -255,7 +255,6 @@ extern "C" SMAHEAP B_003E126C;
 #endif
 
 extern "C" char D_002D9768[];
-struct SLOTHEAP;
 extern "C" char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
 
 void AppendDlEntry(DL *pdl, void *pv);
@@ -381,7 +380,6 @@ extern "C" void Basic_FreeSubscribers(BASIC *basic);
 
 extern "C" void CFramePtr_Assign_1F0538(CFrame **, CFrame *);
 
-void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 
 extern "C" void SidebagPtr_Assign(CSidebag **, CSidebag *);
 
@@ -396,7 +394,7 @@ extern "C" void Sma_Release(SMA *psma) {
         CFramePtr_Assign_1F0538(&psma->pframe, 0);
         SidebagPtr_Assign(&psma->psidebag, 0);
         Basic_FreeSubscribers(psma);
-        FreeSlotheapPv(&B_003E1278, (void **)psma);
+        FreeSlotheapPv(&B_003E1278, psma);
     }
 }
 
@@ -963,11 +961,7 @@ extern "C" void RetractSmaRef(SMA **ppsma)
 
 INCLUDE_ASM(0X1F1608);
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
-struct SLOTHEAP;
-
-
 // The node heaps every module shares, and how many modules have asked for each.
 extern s32 B_002DD2E0; // pairs
 extern s32 B_002DD2E4; // varbs

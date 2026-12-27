@@ -44,7 +44,7 @@ extern "C" unsigned int D_002BC9B8[2];
 
 extern "C" void func_002046F0(void *, void *);
 
-extern "C" CHN *PchnFindAseg(void *, void *, int, int);
+extern "C" ASEGCHN *PchnFindAseg(ASEG *paseg, SO *pso, int dof, int fStripOnly);
 
 struct SMA;
 extern "C" void RetractSmaRef(SMA **ppsma);
@@ -72,7 +72,7 @@ extern "C" void bevy_player_p25_1375d0(ORBIT *porbit, int side)
         else
             paseg = (ASEG *)porbit->apaseg[1];
         func_002046F0(porbit->pjt, porbit->pjt->field_0x10DC);
-        CHN *pchn = PchnFindAseg(paseg, porbit->pjt, 1, 1);
+        CHN *pchn = (CHN *)PchnFindAseg((ASEG *)paseg, porbit->pjt, 1, 1);
         VECTORQW vecRoot;
         pchn->curve->Eval(0.0f, ((ASEG *)paseg)->svtMaster, 0, &vecRoot.q);
         const MATRIX3Q *pmat = &porbit->pjt->matHeading;
@@ -86,8 +86,6 @@ extern "C" void bevy_player_p25_1375d0(ORBIT *porbit, int side)
     ApplyAsegToHandle(paseg, (ALO *)porbit->pjt, 0.0f, 1.0f, 1, (ASEGA **)&porbit->pjt->field_0x1030);
 }
 
-struct SLOTHEAP;
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 
@@ -100,12 +98,6 @@ extern s32 B_002DD2EC;
 extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
-
-
-
-
-
-
 
 void StaticInitSlotheaps_137780(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {

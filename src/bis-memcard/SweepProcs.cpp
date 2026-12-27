@@ -5,7 +5,6 @@
 #include "gcnode.h"
 #include "sw.h"
 typedef GCNODE<PROC_SIZE> PROCNODE;
-void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 extern "C" {
 extern PROCNODE *B_002DD2B0;
 extern PROCNODE *B_002DD2B8;

@@ -40,11 +40,7 @@ void func_00184F98(s32 pmember, s32 joint, VECTORQUAD *position) {
     position->v.z += g_2be910;
 }
 
-struct SLOTHEAP;
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
-struct SLOTHEAP;
-
 extern s32 B_002DD2E0;
 
 extern s32 B_002DD2E4;
@@ -56,12 +52,6 @@ extern s32 B_002DD2EC;
 extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
-
-
-
-
-
-
 
 void func_00184FD8(s32 fInitialize, s32 priority) {
     if ((priority == 0xFFFF) && (fInitialize != 0)) {

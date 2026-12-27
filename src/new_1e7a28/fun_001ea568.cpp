@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
 #include "palette.h"
+#include "rgba.h"
 extern "C" int B_003DCFF8;
 extern "C" PALETTE *B_003DCFFC;
 extern "C" int B_003DCFF0;
 extern "C" MATERIAL *B_003DCFF4;
-extern "C" void FilterColorRgba8_1ed278(unsigned *);
+extern "C" void FilterColorRgba8_1ed278(RGBA *);
 
 extern "C" void func_001EA568(int dpv)
 {
@@ -14,7 +15,7 @@ extern "C" void func_001EA568(int dpv)
         if (ppalette->kind == 1) {
             ppalette->pdata = (unsigned *)(dpv + (sptr)ppalette->pdata);
             for (unsigned *pdwColor = ppalette->pdata; pdwColor < ppalette->pdata + ppalette->cword; pdwColor++)
-                FilterColorRgba8_1ed278(pdwColor);
+                FilterColorRgba8_1ed278((RGBA *)pdwColor);
         }
     }
     if (B_003DCFF0 > 0) {

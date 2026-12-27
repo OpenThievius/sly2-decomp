@@ -264,10 +264,6 @@ extern "C" void EnforceDzgDz__FP3DZGP2DZ(DZG *dzg, DZ *pdz) {
     } while (iterations < DZ_ITERATIONS_MAX);
 }
 
-void RemoveDlEntry(DL *pdl, void *pv);
-
-void AppendDlEntry(DL *pdl, void *pv);
-
 extern "C" void EnforceDzgDz__FP3DZGP2DZ(DZG *, DZ *);
 
 void SolveDzgPrefilled(DZG *dzg)
@@ -340,8 +336,6 @@ void SolveInequalities(int cdz, const float *aag, const float *ag, float *agSoln
     CStackFrame_Destructor(&frame, 2);
 }
 
-struct SLOTHEAP;
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 
 /* the reference counts of the slot heaps: the first user of each creates it */
@@ -356,12 +350,6 @@ extern s32 B_002DD2EC;
 extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
-
-
-
-
-
-
 
 void StaticInitSlotheaps_11ae88(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {

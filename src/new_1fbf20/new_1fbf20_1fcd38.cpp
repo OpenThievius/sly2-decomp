@@ -29,7 +29,6 @@ extern "C" const float RO_FLT_002A83B8[2];
 
 extern "C" const float RO_FLT_002A83C0[2];
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 
 extern "C" void InitDl__FP2DLi(DL *, int);
 
@@ -1086,7 +1085,6 @@ extern "C" void *func_001FCD38_1FF188(void *);
 
 extern "C" int B_002DD2E0, B_002DD2E4, B_002DD2E8, B_002DD2EC, B_002DD2F0, B_002DD2F4;
 
-struct SLOTHEAP;
 
 struct Basic_1FF188 {
     u8 unknown_0x0[0x200];

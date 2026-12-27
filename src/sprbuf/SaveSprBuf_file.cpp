@@ -137,8 +137,6 @@ extern "C" void func_00201998(void)
 }
 
 // The two scratchpad double buffers: an uncached DMA tag buffer and a scratchpad half each.
-struct SLOTHEAP;
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 extern int B_002DD2E0, B_002DD2E4, B_002DD2E8, B_002DD2EC, B_002DD2F0, B_002DD2F4;
 extern char B_003DD380[], B_003DD400[];

@@ -60,13 +60,8 @@ extern "C" void VarbPtr_Destructor(VARB **, int);
 
 extern "C" void UnlinkVarbNode(VARB *v);
 
-struct SLOTHEAP;
-void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
-
-
 /* the handle that holds the new binding until the frame's list counts it */
-struct VARBPTR {
-    VARB *p;
+struct VARBPTR : VARBHANDLE {
     VARBPTR() {}
     VARBPTR(const VARBPTR &);
     ~VARBPTR()
@@ -76,7 +71,7 @@ struct VARBPTR {
             VarbPtr_Destructor(&pvarb->pvarbNext, 2);
             pvarb->ref.Decref();
             UnlinkVarbNode(pvarb);
-            FreeSlotheapPv(&B_004520D0, (void **)pvarb);
+            FreeSlotheapPv(&B_004520D0, pvarb);
         }
     }
 };
@@ -178,7 +173,7 @@ extern "C" FRAMEHANDLE *PframeClone(FRAMEHANDLE *result, CFrame *src, u64 arg0)
             VarbPtr_Destructor(&pvarb->pvarbNext, 2);
             pvarb->ref.Decref();
             UnlinkVarbNode_127E90(pvarb);
-            FreeSlotheapPv(&B_004520D0, (void **)pvarb);
+            FreeSlotheapPv(&B_004520D0, pvarb);
         }
     }
     func_00257058((unsigned int **)result, (unsigned int *)frame.p);
@@ -189,7 +184,6 @@ extern "C" FRAMEHANDLE *PframeClone(FRAMEHANDLE *result, CFrame *src, u64 arg0)
     return result;
 }
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 
 extern s32 B_002DD2E0;
@@ -206,10 +200,6 @@ extern s32 B_002DD2F4;
 
 
 extern SLOTHEAP B_004520D0_127FE0;
-
-
-
-
 
 // The module's static initializer: the first module to run creates the shared node heaps.
 void frame__static_initialization_and_destruction_0(s32 initialize, s32 priority) {

@@ -59,8 +59,6 @@ inline void SetRgba(RGBA *rgba, u8 r, u8 g, u8 b, u8 a) { rgba->r = r; rgba->g =
 
 extern "C" void *memset(void *, int, unsigned int);
 
-struct SLOTHEAP;
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 
 extern "C" LOGOPART B_003D3A00[];
 

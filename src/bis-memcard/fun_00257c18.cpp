@@ -5,7 +5,6 @@
 #include "gcnode.h"
 #include "sw.h"
 typedef GCNODE<METHOD_SIZE> METHODNODE;
-void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 extern "C" {
 extern METHODNODE *B_002DD2D0;
 extern METHODNODE *B_002DD2D8;

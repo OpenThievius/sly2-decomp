@@ -100,8 +100,6 @@ extern "C" void func_001B9DB8(MURRAY *pmurray, QW pos)
     }
 }
 
-struct SLOTHEAP;
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 typedef struct SLOTHEAP SLOTHEAP;
 
@@ -117,12 +115,6 @@ extern s32 B_002DD2EC;
 extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
-
-
-
-
-
-
 
 void StaticInitGuardLook(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {

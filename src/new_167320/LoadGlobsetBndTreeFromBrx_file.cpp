@@ -3281,7 +3281,6 @@ void func_0016EF00(GLOBSET *pglobset, int isubglob)
     psubglob->pos[0] = x; psubglob->pos[1] = y; psubglob->pos[2] = z;
 }
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 
 extern s32 B_002DD2E0;
@@ -3295,12 +3294,6 @@ extern s32 B_002DD2EC;
 extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
-
-
-
-
-
-
 
 extern s32 g_2deb50;
 

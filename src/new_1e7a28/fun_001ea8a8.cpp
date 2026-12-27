@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "palette.h"
+#include "rgba.h"
 #include "alloc.h"
 extern "C" void ReadBufferedStreamBytes(void *, int, void *);
 extern "C" void SkipBufferedStreamBytes(void *, int);
 extern "C" int IsCurrentLevelListed(int count, short *ids);
 extern "C" PALETTE *PidFindInIdTableB_1ed5d0(int);
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
-extern "C" void FilterColorRgba8_1ed278(unsigned *);
+extern "C" void FilterColorRgba8_1ed278(RGBA *);
 
 extern "C" void func_001EA8A8(void *pbis, PALETTE *ppalette)
 {
@@ -35,7 +36,7 @@ extern "C" void func_001EA8A8(void *pbis, PALETTE *ppalette)
             ppalette->pdata = (unsigned *)pvData;
             ReadBufferedStreamBytes(pbis, cb, pvData);
             for (unsigned *pdwColor = ppalette->pdata; pdwColor < ppalette->pdata + ppalette->cword; pdwColor++)
-                FilterColorRgba8_1ed278(pdwColor);
+                FilterColorRgba8_1ed278((RGBA *)pdwColor);
         }
     }
     ppalette->cqw = (cb + 0xf) >> 4;

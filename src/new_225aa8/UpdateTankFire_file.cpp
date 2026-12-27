@@ -127,7 +127,6 @@ extern "C" void UpdateTankFov(TANK *ptank)
 }
 
 extern "C" {
-int FVjoyButtonPressed(JOY *pjoy, int grfbtn);
 struct CLONEPOOL;
 LO *PloLeaseCloneObject(CLONEPOOL *ppool, int fTakeInWorld);
 void LaunchSoAtTarget(LAUNCH *plaunch, SO *pso);
@@ -189,7 +188,6 @@ void func_00226370(TANK *ptank, int fRotAct)
     }
 }
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 
 extern s32 B_002DD2E0;
@@ -203,12 +201,6 @@ extern s32 B_002DD2EC;
 extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
-
-
-
-
-
-
 
 void StaticInitSlotheaps_2263f8(s32 initializeP, s32 priority) {
     if ((priority == 0xFFFF) && (initializeP != 0)) {

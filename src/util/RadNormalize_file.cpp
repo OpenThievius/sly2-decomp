@@ -541,12 +541,7 @@ extern "C" void ConvertHsv255ToRgb255(QW *userHsv, float *userRgb) {
 
 INCLUDE_ASM(0X11E020);
 
-struct SLOTHEAP;
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
-struct SLOTHEAP;
-
-
 // The node heaps every module shares, and how many modules have asked for each.
 extern s32 B_002DD2E0; // pairs
 extern s32 B_002DD2E4; // varbs

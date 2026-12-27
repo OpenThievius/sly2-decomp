@@ -2,7 +2,7 @@
 #include "crv.h"
 #include "grfentry.h"
 #include "ropesim.h"
-extern "C" void *PattachCrv(CRV *, int);
+extern "C" ROPESIM *PattachCrv(CRV *, int);
 extern "C" void func_001A6CA8(CRV *, int);
 
 static inline void SetFlags(CRV *pcrv, unsigned mask)

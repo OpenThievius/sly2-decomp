@@ -219,8 +219,6 @@ extern "C" void CplcyCamobj_Update(CPLCYCAMOBJ *self)
 #define STATIC_INIT_PRIORITY 0xFFFF
 #define SLOT_ALIGNMENT 0x10
 
-struct SLOTHEAP;
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 
 extern s32 B_002DD2E0;
@@ -234,12 +232,6 @@ extern s32 B_002DD2EC;
 extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
-
-
-
-
-
-
 
 /* The static initializer: counts this module in as a user of each script node heap; the first user creates the heap. */
 void func_0012E9F0(s32 initialize, s32 priority) {

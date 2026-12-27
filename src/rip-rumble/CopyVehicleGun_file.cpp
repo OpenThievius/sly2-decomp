@@ -89,10 +89,6 @@ extern "C" void SetAmmopickupState(AMMOPICKUP *object, s32 state) {
     }
 }
 
-struct SLOTHEAP;
-
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
-
 extern s32 B_002DD2E0;
 
 extern s32 B_002DD2E4;
@@ -104,12 +100,6 @@ extern s32 B_002DD2EC;
 extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
-
-
-
-
-
-
 
 void StaticInitSlotheaps_1d4ff8(s32 initializeP, s32 priority) {
     if ((priority == 0xFFFF) && (initializeP != 0)) {

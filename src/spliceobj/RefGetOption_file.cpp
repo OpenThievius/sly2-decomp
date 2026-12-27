@@ -112,7 +112,6 @@ CRef *RefSetArgListFromPvs(CRef *prefResult, int cpv, const int *aotyp, void **a
 }
 
 // Builds a list of count refs, read as otyp from the 4-byte slots at the start of the object, and returns it as a ref to the head pair.
-extern "C" CRef *ConstructScriptValueChain(CRef *self, CPair *pair);
 inline CRef::CRef(CPair *ppair) { ConstructScriptValueChain(this, ppair); }
 
 extern "C" CRef func_00200F58(int count, int otyp, void *pv)
@@ -253,9 +252,7 @@ CRef *func_002013D8(CRef *prefResult, LIST *plist, int otyp, int unused, int *pc
     return prefResult;
 }
 
-struct SLOTHEAP;
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 
 extern s32 B_002DD2E0;
@@ -271,11 +268,6 @@ extern s32 B_002DD2F0;
 extern s32 B_002DD2F4;
 
 extern SLOTHEAP B_004520A8_2014C8;
-
-
-
-
-
 
 void func_002014C8(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {

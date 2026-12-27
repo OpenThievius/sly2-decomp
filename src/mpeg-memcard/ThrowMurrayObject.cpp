@@ -5,6 +5,7 @@
 #include "vu0inline.h"
 #include "ps2inline.h"
 #include "stepguard.h"
+#include "so_api.h"
 
 extern "C" {
 void DetachMurrayObject(MURRAY *pmurray);
@@ -13,7 +14,6 @@ void func_00209FB8(LO *plo);
 s128 PosLoWorld(LO *plo);
 QW GetSoDvGravity(LO *plo);
 QW VelBallistic(QW position, QW target, QW gravity, float time);
-void func_001F7A68(LO *plo, int mode);
 }
 
 extern "C" void ThrowMurrayObject(MURRAY *pmurray)
@@ -31,6 +31,6 @@ extern "C" void ThrowMurrayObject(MURRAY *pmurray)
         QW gravity = GetSoDvGravity(ploThrown);
         QW velocity = VelBallistic(position, target, gravity, time);
         ploThrown->Slot35(velocity);
-        func_001F7A68(ploThrown, 2);
+        func_001F7A68((SO *)ploThrown, 2);
     }
 }

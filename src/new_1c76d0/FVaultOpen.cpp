@@ -2,8 +2,6 @@
 #include "gamesave.h"
 #include "stackframe.h"
 #include "savevars.h"
-extern "C" {
-}
 static inline int GetSaveInt(SAVEPATH *path)
 {
     return RefGetGameSaveValue(path, &B_003D4A60).m_tag.m_n;

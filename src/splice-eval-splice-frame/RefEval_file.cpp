@@ -91,11 +91,7 @@ extern "C" CRef RefEval(CPair *ppair, CFrame *pframe)
     }
 }
 
-struct SLOTHEAP;
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
-struct SLOTHEAP;
-
 extern s32 B_002DD2E0;
 
 extern s32 B_002DD2E4;
@@ -107,12 +103,6 @@ extern s32 B_002DD2EC;
 extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
-
-
-
-
-
-
 
 // The module's static initializer: the first module to run creates the shared node heaps.
 void StaticInitSpliceFrameSlotheaps(s32 initialize, s32 priority) {

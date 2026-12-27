@@ -49,7 +49,6 @@ void *PoxaAllocSw(SW *psw, SO *pso)
     return poxa;
 }
 
-void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 
 extern "C" void FreeSwMqList__FP2SWP2MQ(SW *psw, XP *pxp);
 
@@ -116,7 +115,6 @@ extern "C" void FreeSwPoxa(SW *sw, OXA *poxa) {
     FreeSlotheapPv(&sw->slotheapOxa, poxa);
 }
 
-void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 extern "C" {
 OX *AllocSwOx_133A38(SW *, OXA *, OXA *);
 int FPoxaPairInteracts_133A38(SW *, OXA *, OXA *);
@@ -276,8 +274,6 @@ extern "C" void FreeSwMqList__FP2SWP2MQ_134040(void *, XP *);
 struct XP;
 extern "C" XP *PxpMarkSwContactsRoot(SW *psw, OXA *poxaA, OXA *poxaB);
 
-void RemoveDlEntry(DL *pdl, void *pv);
-
 extern "C" void func_001F5078(SO *);
 
 extern "C" void RecalcSwXpAll(SW *sw)
@@ -368,7 +364,6 @@ extern "C" void RecalcSwOxfFilterForObject(SW *world, SO *object) {
     }
 }
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 
 extern s32 B_002DD2E0;
@@ -382,12 +377,6 @@ extern s32 B_002DD2EC;
 extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
-
-
-
-
-
-
 
 void StaticInitBbmark(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {

@@ -107,6 +107,7 @@ struct JOY {
 extern "C" {
 void ResetVjoy(JOY *vjoy);
 void UpdateVjoyPressTimes(JOY *vjoy);
+int FVjoyButtonPressed(JOY *pjoy, int grfbtn);
 }
 #endif
 

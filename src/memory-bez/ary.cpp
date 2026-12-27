@@ -83,8 +83,6 @@ void func_00116E30(CAry *ary, int items, int itemCount)
 
 INCLUDE_ASM(0x116EA8); // func_00116EA8: epilogue fragments
 
-struct SLOTHEAP;
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, int cb, int cslot, int cbAlign);
 extern int B_002DD2E0;
 extern int B_002DD2E4;
 extern int B_002DD2E8;

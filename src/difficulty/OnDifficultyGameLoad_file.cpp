@@ -250,11 +250,7 @@ extern "C" s32 SFromCrvlU__FP4CRVLf(Crvl *crvl, s32 length) {
 #define DEFAULT_INIT_PRIORITY 0xFFFF // the priority g++ gives static constructors without one
 #define NODE_HEAP_ALIGNMENT 0x10
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
-struct SLOTHEAP;
-
-
 extern s32 B_002DD2E0;
 
 extern s32 B_002DD2E4;
@@ -266,12 +262,6 @@ extern s32 B_002DD2EC;
 extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
-
-
-
-
-
-
 
 // The static initializer: counts this module in as a user of each script node heap; the first user creates the heap.
 void difficulty__static_initialization_and_destruction_0(s32 initialize, s32 priority) {

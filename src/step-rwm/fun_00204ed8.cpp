@@ -4,14 +4,14 @@
 #include "chn.h"
 extern QW g_2a2dd0;
 extern "C" s32 FAsegaGone(ASEGA *asega);
-extern "C" CHN *PchnFindAseg(void *, void *, int, int);
+extern "C" ASEGCHN *PchnFindAseg(ASEG *paseg, SO *pso, int dof, int fStripOnly);
 extern "C" QW func_00204ED8(float t, void *plo, ASEGA *asega)
 {
     QW vel = g_2a2dd0;
     if (asega) {
         if (FAsegaGone(asega))
             return vel;
-        CHN *chn = PchnFindAseg(asega->paseg, plo, 6, 1);
+        CHN *chn = (CHN *)PchnFindAseg(asega->paseg, (SO *)plo, 6, 1);
         if (chn) {
             chn->curve->Eval(t, asega->svtLocal, 0, &vel);
         }

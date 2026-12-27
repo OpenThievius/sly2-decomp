@@ -162,8 +162,6 @@ extern "C" void Crfodb_SetLootId(CRFODB *pcrfodb, int idLoot)
     CStackFrame_Destructor(&frame, 2);
 }
 
-struct SLOTHEAP;
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 
 /* the reference counts of the slot heaps: the first user of each creates it */
@@ -178,12 +176,6 @@ extern s32 B_002DD2EC;
 extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
-
-
-
-
-
-
 
 void StaticInitSlotheaps_13d400(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {

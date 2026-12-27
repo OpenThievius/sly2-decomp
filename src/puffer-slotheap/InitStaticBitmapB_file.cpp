@@ -16,8 +16,6 @@ PALH *CopyPaletteHeader(PALH *dst, PALH *src);
 extern "C" BMPH *CopyBmpHeader(BMPH *dst, BMPH *src);
 inline PALH::PALH(const PALH &src) { CopyPaletteHeader(this, (PALH *)&src); }
 inline BMPH::BMPH(const BMPH &src) { CopyBmpHeader(this, (BMPH *)&src); }
-struct SLOTHEAP;
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, int cb, int cslot, int cbAlign);
 extern int B_002DD2E0, B_002DD2E4, B_002DD2E8, B_002DD2EC, B_002DD2F0, B_002DD2F4;
 #define NODE_HEAP_ALIGNMENT 0x10
 #define SLOTHEAP_INIT(cls, users, heap, slotSize, slotCount) struct cls { cls() { if (++users == 1) CreateSlotheapSwAlign((SLOTHEAP *)&heap, slotSize, slotCount, NODE_HEAP_ALIGNMENT); } }; static cls s_##cls;

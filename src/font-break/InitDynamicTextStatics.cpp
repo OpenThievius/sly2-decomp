@@ -6,8 +6,6 @@
 
 struct ARENA;
 extern "C" int InitArena(ARENA *, int, void *);
-struct SLOTHEAP;
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" void func_00210EB0(void);
 
 struct VTOBJ { void *pvtbl; int index; };

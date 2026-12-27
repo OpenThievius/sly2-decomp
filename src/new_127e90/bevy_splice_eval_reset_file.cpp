@@ -254,7 +254,6 @@ extern "C" void CGc_Collect(Gc *gc)
     CStackFrame_Destructor(&frame, 2);
 }
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 s32 *CGc_Construct(s32 *arg0);
 
@@ -270,12 +269,6 @@ extern s32 B_002DD2EC;
 extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
-
-
-
-
-
-
 
 extern s32 g_2dd598_128A00;
 

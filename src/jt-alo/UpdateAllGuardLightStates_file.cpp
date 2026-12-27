@@ -7,7 +7,6 @@
 #include "pmfarg.h"
 #include "m2c_macros.h"
 #include "stepguard.h"
-struct SLOTHEAP;
 
 extern "C" char B_003DD490;
 
@@ -38,7 +37,6 @@ extern "C" void func_0018E3A0(s32 plo) {
     QueueSwCallbackOnce(&B_003DD490_18E3A0, plo, PMF_ARG(D_002A5F98, ((PMFCONSTANT *)D_002A5F98)->value), 0);
 }
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 
 extern s32 B_002DD2E0;
@@ -52,12 +50,6 @@ extern s32 B_002DD2EC;
 extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
-
-
-
-
-
-
 
 void func_0018E3E8(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {

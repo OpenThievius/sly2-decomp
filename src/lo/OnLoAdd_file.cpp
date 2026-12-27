@@ -13,6 +13,7 @@
 #include "timedcall.h"
 #include "splicenodes.h"
 #include "sw.h"
+#include "sidebag.h"
 #ifndef __mips__
 #include "sw.h"
 extern SW B_003DD490;
@@ -48,13 +49,11 @@ extern "C" void *PsidebagNew(void);
 
 extern "C" void SidebagPtr_Assign(SIDEBAG **ppsidebag, SIDEBAG *psidebag);
 
-extern "C" void func_00258178(GNODE *pnode);
-
 extern "C" void func_00132B78(BASIC *owner) {
     CSidebag **sidebagSlot = &owner->psidebag;
     if (owner->psidebag == 0) {
         SidebagPtr_Assign((SIDEBAG **)sidebagSlot, (SIDEBAG *)PsidebagNew());
-        func_00258178((GNODE *)owner->psidebag);
+        func_00258178((SIDEBAG *)owner->psidebag);
     }
 }
 
@@ -195,7 +194,6 @@ s32 func_00132ED0(s32 value) {
 }
 }
 
-struct SLOTHEAP;
 
 extern "C" CPair *PpairNew(void);
 
@@ -213,11 +211,7 @@ extern "C" void CRef_Destruct_132ED8(CRef *);
 
 extern "C" void CPairPtr_Destructor(CPair **, int);
 
-struct PAIRNODE;
 extern "C" void UnlinkPairNode(CPair *ppair);
-
-void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
-
 
 extern "C" CPair **BuildScriptCall(CPair **ppairOut, void *pbasic, unsigned oid, CRef *prefArgs)
 {
@@ -239,7 +233,7 @@ extern "C" CPair **BuildScriptCall(CPair **ppairOut, void *pbasic, unsigned oid,
             CPairPtr_Destructor(&ppair->next, 2);
             CRef_Destruct_132ED8(&ppair->ref);
             UnlinkPairNode(ppair);
-            FreeSlotheapPv(&B_004520A8, (void **)ppair);
+            FreeSlotheapPv(&B_004520A8, ppair);
         }
     }
     return ppairOut;
@@ -300,10 +294,6 @@ extern "C" void CPairPtr_Destructor_133130(CPair **, int);
 
 extern "C" void UnlinkPairNode_133130(CPair *);
 
-extern "C" void FreeSlotheapPv_133130(void *, void *);
-
-extern "C" char B_004520A8_133130;
-
 extern "C" void CancelSwTimedCall(SW *psw, int idCall)
 {
     if (idCall == -1)
@@ -317,9 +307,9 @@ extern "C" void CancelSwTimedCall(SW *psw, int idCall)
             CPairPtr_Destructor_133130(&ppair->next, 2);
             CRef_Destruct_133130(&ppair->ref);
             UnlinkPairNode_133130(ppair);
-            FreeSlotheapPv_133130(&B_004520A8_133130, ppair);
+            FreeSlotheapPv(&B_004520A8, ppair);
         }
-        FreeSlotheapPv_133130(&psw->slotheapTimedcall, pcall);
+        FreeSlotheapPv(&psw->slotheapTimedcall, pcall);
         return;
     }
 }
@@ -368,7 +358,7 @@ extern "C" void PostScriptMessage(CFrame **pobject, unsigned oid, s32 fQueue, in
             CPairPtr_Destructor_1331F8(&ppair->next, 2);
             CRef_Destruct_1331F8((CREFWORDS *)&ppair->ref);
             UnlinkPairNode_1331F8(ppair);
-            FreeSlotheapPv(&B_004520A8, (void **)ppair);
+            FreeSlotheapPv(&B_004520A8, ppair);
         }
     }
     CRef_Destruct_1331F8(&refArgs);
@@ -419,7 +409,7 @@ extern "C" void UnsubscribeLoObject(BASIC *plo, BASIC *ploTarget)
         if (psub->plo == ploTarget) {
             if (--psub->csub <= 0) {
                 *ppsub = psub->pnext;
-                FreeSlotheapPv(&B_003E1144, (void **)psub);
+                FreeSlotheapPv(&B_003E1144, psub);
             }
             break;
         }
@@ -458,9 +448,7 @@ void HandleLoMessage(void) {
 }
 }
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
-struct SLOTHEAP_133598;
 
 
 /* the reference counts of the slot heaps: the first user of each creates it */
@@ -476,17 +464,10 @@ extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
 
-extern struct SLOTHEAP_133598 B_004520A8_133598;
-
-
-
-
-
-
 void StaticInitBasic(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {
         if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520A8_133598, PAIR_SIZE, 0x2000, 0x10);
+            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
         if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);

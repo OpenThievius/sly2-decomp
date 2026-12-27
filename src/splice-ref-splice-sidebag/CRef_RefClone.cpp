@@ -44,7 +44,7 @@ extern "C" CRef CRef_RefClone(CRef *prefSource, CFrame *pframe, u64 ulArg)
     }
     case TAGK_Proc: {
         PROCPTR clone;
-        PprocClone((PROCHANDLE *)&clone, prefSource->m_tag.m_pproc, pframe);
+        PprocClone(&clone, prefSource->m_tag.m_pproc, pframe);
         return CRef(clone.p);
     }
     case TAGK_Basic:

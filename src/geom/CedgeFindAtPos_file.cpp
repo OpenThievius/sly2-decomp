@@ -199,8 +199,6 @@ s32 CedgeFindAtPos(GEOMSHAPE *shape, GEOMBSP *tree, s32 ipos, s32 cedgeMax, GEOM
 }
 }
 
-struct SLOTHEAP;
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 extern s32 B_002DD2E0;
 extern s32 B_002DD2E4;

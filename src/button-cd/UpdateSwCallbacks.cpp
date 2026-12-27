@@ -15,7 +15,6 @@ struct CB { OBJ *plo; BYTES8 pmf; int nArg; CB *pnext; };
 #include "sw.h"
 struct CFrame { int refs; };
 struct OWNER { CFrame *pframe; };
-void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 extern "C" {
 int FIsSlEmpty(void *);
 struct SL;

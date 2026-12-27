@@ -494,9 +494,7 @@ extern "C" void ApplyOptionsFromSave(SAVEDATA *psave)
     }
 }
 
-struct SLOTHEAP;
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 
 // how many modules use each shared node heap
@@ -511,12 +509,6 @@ extern s32 B_002DD2EC;
 extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
-
-
-
-
-
-
 
 // The module's static initializer: the first module to run creates the shared node heaps.
 void StaticInitSlotheaps_1d9280(s32 initialize, s32 priority) {

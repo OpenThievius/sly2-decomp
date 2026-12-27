@@ -235,8 +235,6 @@ extern "C" int CPvDl__FP2DL(DL *pdl)
 
 INCLUDE_ASM(0X11A3F0);
 
-struct SLOTHEAP;
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 
 extern s32 B_002DD2E0;

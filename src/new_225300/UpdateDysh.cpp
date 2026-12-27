@@ -26,7 +26,8 @@ struct LO;
 s128 PosLoWorld(LO *plo);
 struct GUARDHEADING;
 void func_00209840(struct GUARDHEADING *pheading, struct MATRIX3Q *pmat);
-void func_0012D108(void *, QW);
+struct LOOKATGOAL;
+void func_0012D108(LOOKATGOAL *plookat, QW pos);
 struct SO;
 void CpdprizeAttractSwDprizes(SW *psw, int cid, QW pos, SO *psoSource, int cprize);
 void bevy_camera_follow_activity(void *mgr, int event, void *arg);
@@ -74,7 +75,7 @@ extern "C" void UpdateDysh(DYSH *pdysh)
                     }
                     if (pdysh->pguard->field_0xFC4 != 0) {
                         float scale = GLimitLm(&g_2bbb60, GEvaluateClq(&D_FLT_002C43C0, (g_2dded0.t - pdysh->field_0x154) / D_FLT_002C43B0));
-                        func_0012D108(pdysh->pguard->field_0xFC4, SplatLowWord(QuadFromFloat(scale)));
+                        func_0012D108((LOOKATGOAL *)pdysh->pguard->field_0xFC4, SplatLowWord(QuadFromFloat(scale)));
                     }
                     if (D_FLT_002C43B0 < g_2dded0.t - pdysh->field_0x154) {
                         CpdprizeAttractSwDprizes(&B_003DD490, 0x5D, PosLoWorld(pdysh->ploPos), pdysh, 1);

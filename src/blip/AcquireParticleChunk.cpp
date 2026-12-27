@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "slotheaps.h"
 #include "blip.h"
-struct SLOTHEAP;
 extern "C" char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
-void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 void AppendDlEntry(DL *pdl, void *pv);
 
 #define BLIP_MOTION_CURVE 2 /* BLIPG::mode: each particle flies to an end of its own */

@@ -7,8 +7,6 @@
 #include "menuhost.h"
 #include "pausemenu.h"
 #endif
-struct SLOTHEAP;
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 DL *StartupJmt__Fv(DL *);
 int GadgetMenu_Construct(void *);

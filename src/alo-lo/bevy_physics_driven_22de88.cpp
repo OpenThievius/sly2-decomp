@@ -47,7 +47,7 @@ MATRIX3Q LoadRotateMatrix(QW);
 MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
 MATRIX3Q MatMulMatTransMat(const MATRIX3Q &, const MATRIX3Q &);
 void NormalizeRotateMatrix3__FP7MATRIX3(MATRIX3Q *);
-void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(MATRIX3Q *, float *, QW *);
+void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(MATRIX3Q *, float *, VECTOR *);
 void EvaluateBezierPos__FfffP6VECTORN63(float, float, float, QW, QW, QW, QW, QW *, QW *, QW *);
 VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *, QW);
 void SolveIkLimb(ALO *, XF *);
@@ -316,7 +316,7 @@ extern "C" void bevy_physics_driven_22de88(ALO *palo)
                     velocityGoal = ConvertDeulToW__FP6VECTORN20(goal, rate);
                 }
                 matDelta = MatMulMatTransMat(matOld, RotationOf(pxf->mat));
-                DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(&matDelta, &rad, (QW *)&axis);
+                DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(&matDelta, &rad, &axis);
                 float svGoal = LaneX(DotProduct(velocityGoal, *(QW *)&axis));
                 SMP smp;
                 if (pxf->sub == 3) {
@@ -544,7 +544,7 @@ extern "C" void bevy_physics_driven_22de88(ALO *palo)
                     velocityGoal = ConvertDeulToW__FP6VECTORN20(goal, rate);
                 }
                 matDelta = MatMulMatTransMat(RotationOf(pxf->mat), matGoal);
-                DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(&matDelta, &rad, (QW *)&axis);
+                DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(&matDelta, &rad, &axis);
                 float uOffset = pxf->limitLo * D_002C462C * rad;
                 float uRate = pxf->limitHi * D_002C4630;
                 QW dv = VectorSub(velocityGoal, velocity);

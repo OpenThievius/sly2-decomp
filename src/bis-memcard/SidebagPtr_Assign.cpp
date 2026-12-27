@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "slotheaps.h"
 #include "sidebag.h"
-struct SLOTHEAP;
-void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 extern "C" {
 void UnlinkVarbNode(VARB *);
 void UnlinkSidebagNode(SIDEBAG *);

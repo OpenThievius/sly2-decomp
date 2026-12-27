@@ -910,7 +910,6 @@ void Seqnode_AddRef(SEQNODE *node) {
 
 extern "C" void CFramePtr_Assign(struct CFrame **pptr, struct CFrame *frame);
 
-void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 
 struct SIDEBAG;
 extern "C" void SidebagPtr_Assign(SIDEBAG **ppsidebag, SIDEBAG *psidebag);
@@ -928,7 +927,7 @@ extern "C" void Seqnode_Release(SEQNODE *node) {
         CFramePtr_Assign((CFrame **)node, 0);
         SidebagPtr_Assign((SIDEBAG **)&node->psidebag, 0);
         Basic_FreeSubscribers(node);
-        FreeSlotheapPv((SLOTHEAP *)&B_003E1560, (void **)node);
+        FreeSlotheapPv((SLOTHEAP *)&B_003E1560, node);
     }
 }
 
@@ -2009,7 +2008,6 @@ extern "C" int FSggHasAlarm(JSG *pjsg, int alarm);
 
 extern "C" int FStreamPlaying(SNDSYSTEM *psnd, int id);
 
-extern "C" int FVjoyButtonPressed(JOY *, int);
 extern "C" float GLimitLm__FP2LMf(QW *, float);
 
 extern "C" s32 GoalFollowCrv_FAtEnd(GOALFOLLOWCRV *pgoal);
@@ -3296,7 +3294,6 @@ done:
     return pseqnode;
 }
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 
 extern s32 B_002DD2E0;
@@ -3310,13 +3307,6 @@ extern s32 B_002DD2EC;
 extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
-
-struct SLOTHEAP;
-
-
-
-
-
 
 void StaticInitSlotheaps_1e5c28(s32 fInitialize, s32 priority) {
     s32 count;

@@ -575,11 +575,7 @@ void OpenBufferedMemoryStream(BufferedMemoryStream *stream, int size, u8 *data, 
 }
 
 // The file's static initializer: counts this file in as a user of each script node heap; the first user creates the heap.
-struct SLOTHEAP;
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
-struct SLOTHEAP;
-
 extern s32 B_002DD2E0;
 
 extern s32 B_002DD2E4;
@@ -591,12 +587,6 @@ extern s32 B_002DD2EC;
 extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
-
-
-
-
-
-
 
 void CreateSharedSlotheaps_118510(s32 initialize, s32 priority) {
     if ((priority == STATIC_INIT_PRIORITY) && (initialize != 0)) {

@@ -11,6 +11,7 @@
 #include "clock.h"
 #include "jt.h"
 #include "murray.h"
+#include "so_api.h"
 
 /* a GOALCMD whose arguments are a hit */
 struct HITCMD { int type; char pad4[0xC]; WKR hit; };
@@ -27,7 +28,6 @@ struct LO;
 HITFX *PhitfxSpawn(HITFXDEF *pdef, QW pos, LO *ploTarget);
 void SetGuardMode(STEPGUARD *pguard, int mode);
 void GoalBrain_SetCommand(GOALBRAIN *goal, GOALCMD *pcmd);
-void func_001F7A68(void *, int);
 struct SO;
 int GrficFromAlo(SO *palo, int grftak);
 struct ALERT;
@@ -98,7 +98,7 @@ int GoalBrain_FHandleMessage(char *pgoal, int nMsg, WKR *phit)
             phit->damage = 0;
         GOALCMDK kindNow = (GOALCMDK)goal->cmd.type;
         if (GOAL_GUARD(goal)->field_0x4A4 && kindNow != GOALCMDK_HitA3 && kindNow != GOALCMDK_Script && (phit->grftak == 0x4000 || phit->grftak == 0x2000)) {
-            func_001F7A68(goal->pstep, 0);
+            func_001F7A68((SO *)goal->pstep, 0);
             memset(&cmd, 0, sizeof(cmd));
             cmd.type = GOALCMDK_SnapToPoint;
             GoalBrain_SetCommand(goal, (GOALCMD *)&cmd);

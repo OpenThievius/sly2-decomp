@@ -127,7 +127,6 @@ extern s32 *PidFindInIdTableA_1ed5d0(s32 id) {
     }
 }
 
-struct SLOTHEAP *CreateSlotheapSwAlign(struct SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 
@@ -140,12 +139,6 @@ extern s32 B_002DD2EC;
 extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
-
-
-
-
-
-
 
 void StaticInitSlotheaps_1ed650(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {

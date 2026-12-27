@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "pausemenu.h"
 extern PAUSEITEM D_002BFE08[];
-int CGc_FFindScreen(void *);
+extern "C" int CGc_FFindScreen(void *);
 /* Whether the load slot page is showing, or is the one about to appear. */
 int func_001B01E8(PAUSEMENU *pmenu)
 {

@@ -790,7 +790,6 @@ extern "C" void func_00170828(GSB *gsb)
     FBuildUploadBitmapGifs(1, gsb, 0);
 }
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 
 extern int B_002DD2E0;
 
@@ -803,12 +802,6 @@ extern int B_002DD2EC;
 extern int B_002DD2F0;
 
 extern int B_002DD2F4;
-
-
-
-
-
-
 
 /* The static initializer: counts this file in as a user of each script node heap; the first user creates the heap. */
 extern "C" void StaticInitSlotheaps_170850(int initialize, int priority)

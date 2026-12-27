@@ -368,7 +368,6 @@ extern "C" void AddLaserBeam(LASER *plaser, int oid0, int kind0, int oid1, int k
     }
 }
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 
 /* the reference counts of the six static slot heaps */

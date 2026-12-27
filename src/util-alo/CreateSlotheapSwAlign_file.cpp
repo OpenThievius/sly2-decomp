@@ -58,16 +58,12 @@ void func_0011CDB8(SLOTHEAP *pslotheap)
 
 INCLUDE_ASM(0X11CDC8);
 
-void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
-
-s32 PvAllocSlotheapImpl();                          /* extern */
 
 // Takes a slot and gives it back, so the heap has its first block.
-void PrimeSlotheap(s32 pslotheap) {
-    FreeSlotheapPv((SLOTHEAP *)pslotheap, (void *)PvAllocSlotheapImpl());
+extern "C" void PrimeSlotheap(SLOTHEAP *pslotheap) {
+    FreeSlotheapPv(pslotheap, PvAllocSlotheapImpl(pslotheap));
 }
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 
@@ -80,12 +76,6 @@ extern s32 B_002DD2EC;
 extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
-
-
-
-
-
-
 
 #define STATIC_INIT_PRIORITY 0xFFFF
 #define NODE_HEAP_ALIGNMENT 0x10
