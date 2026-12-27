@@ -24,7 +24,7 @@ extern "C" void GoalGoto_SetState(GOALGOTO *goal, int newState)
     case GOALGOTOSTATE_Idle:
         break;
     case GOALGOTOSTATE_Wait: {
-        GOALANIM *hold = (GOALANIM *)func_00205438(GOAL_GUARD(goal), 0x9E);
+        GOALANIM *hold = (GOALANIM *)func_00205438(GOAL_GUARD(goal), GOALCID_Anim9E);
         hold->ptarget = goal->ptarget;
         hold->Activate();
         break;
@@ -39,7 +39,7 @@ extern "C" void GoalGoto_SetState(GOALGOTO *goal, int newState)
     case GOALGOTOSTATE_FollowToLink: {
         GOALFOLLOWCRVANIM *follow = (GOALFOLLOWCRVANIM *)goal->pgoalChild;
         if (follow == 0) {
-            follow = (GOALFOLLOWCRVANIM *)func_00205438(GOAL_GUARD(goal), 0xA7);
+            follow = (GOALFOLLOWCRVANIM *)func_00205438(GOAL_GUARD(goal), GOALCID_FollowCrvAnim);
             follow->ptarget = goal->ptarget;
             follow->field_0x40 = goal->fStraight;
             if (goal->ptarget != 0 && goal->field_0xAC == 0 && (GOAL_GUARD(goal)->grf & 4) != 0)
@@ -54,7 +54,7 @@ extern "C" void GoalGoto_SetState(GOALGOTO *goal, int newState)
         break;
     }
     case GOALGOTOSTATE_Snap: {
-        GOALSNAPTOPOINT *snap = (GOALSNAPTOPOINT *)func_00205438(GOAL_GUARD(goal), 0xBF);
+        GOALSNAPTOPOINT *snap = (GOALSNAPTOPOINT *)func_00205438(GOAL_GUARD(goal), GOALCID_SnapToPoint);
         snap->target = goal->targetSnap;
         snap->Activate();
         break;

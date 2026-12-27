@@ -3,7 +3,7 @@
 #include "rumblepattern.h"
 extern float g_2ddf10;
 extern "C" int scePadSetActDirect(int, int, unsigned char *);
-void SetRumbleRums(RUMBLE *, int);
+void SetRumbleRums(RUMBLE *, RUMS);
 
 void UpdateRumble(RUMBLE *prumble)
 {
@@ -37,7 +37,7 @@ void UpdateRumble(RUMBLE *prumble)
             StopRumbleActuators(prumble);
             prumble->dtRumins -= dt;
         } else {
-            SetRumbleRums(prumble, prumble->rums == RUMS_StoppingToIdle);
+            SetRumbleRums(prumble, (RUMS)(prumble->rums == RUMS_StoppingToIdle));
         }
         break;
     }

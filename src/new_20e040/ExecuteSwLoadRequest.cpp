@@ -179,8 +179,8 @@ void ExecuteSwLoadRequest(SW *psw)
         PO *ppoFocus = PpoSwFocusBase(psw);
         if (ppoFocus && FIsBasicDerivedFrom(ppoFocus, CID_JT)) {
             BLOT *pblot = ((JT *)ppoFocus)->pblotBinocA;
-            if (pblot && pblot->blots == 0)
-                SetBlotState(pblot, 1);
+            if (pblot && pblot->blots == BLOT_STATE_RELEASED)
+                SetBlotState(pblot, BLOT_STATE_HIDDEN);
         }
     }
     UpdateCmLast(&B_002DDF40);

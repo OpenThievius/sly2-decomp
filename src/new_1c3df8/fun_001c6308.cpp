@@ -44,7 +44,7 @@ extern "C" void func_001C6308(DPRIZE *pdprize)
                 else
                     pso = (SO *)pdprize->aoidploGlint[2].plo;
                 if (pso != 0) {
-                    GLINT *prip = (GLINT *)CreateEffect(&B_003DD490, 4, 0);
+                    GLINT *prip = (GLINT *)CreateEffect(&B_003DD490, RIPKIND_FACING, 0);
                     if (prip != 0) {
                         pdprize->tGlint = g_2dded0.t;
                         prip->Slot1(PosLoWorld(pso), 1.0f, 0);

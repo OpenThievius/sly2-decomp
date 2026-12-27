@@ -16,7 +16,7 @@ void PostSuvLoad(EMITTER *emitter)
     PostLoLoad(emitter);
     int oidReference = emitter->pemitb->oidReference;
     int oidCurve = -1;
-    if (emitter->pemitb->emitok == 2)
+    if (emitter->pemitb->emitok == EMITOK_CURVE)
         oidCurve = emitter->pemitb->field_0x30;
     memset(apinfo, 0, sizeof(apinfo));
     if (oidReference != -1)
@@ -27,8 +27,8 @@ void PostSuvLoad(EMITTER *emitter)
     }
     EMITB *emitb = emitter->pemitb;
     int emitpk = emitb->emitpk;
-    if (emitpk != 0) {
-        if (emitpk == 1) {
+    if (emitpk != EMITPK_BLIP) {
+        if (emitpk == EMITPK_RIP) {
             int oidA = emitb->params.oidA;
             int oidB = emitb->params.oidB;
             int oidC = emitb->params.oidC;

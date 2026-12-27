@@ -11,7 +11,7 @@ void func_001D2150(VEHICLE *vehicle)
     JOY *joy = vehicle->pjoy;
     float stick = joy->radStick;
     vehicle->headingGoal = stick;
-    if ((joy->grfbtn & 0x40) != 0) {
+    if ((joy->grfbtn & JOYBTN_Cross) != 0) {
         vehicle->speedGoal = vehicle->speedMax;
         vehicle->aim = vehicle->heading;
     } else {

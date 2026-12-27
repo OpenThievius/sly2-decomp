@@ -26,6 +26,9 @@
 #include "asega.h"
 #include "crv.h"
 #include "tn.h"
+#include "so.h"
+#include "po.h"
+#include "bentley.h"
 #ifndef __mips__
 #include "sw.h"
 extern "C" char B_003DD490[];
@@ -1323,7 +1326,7 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
     }
     case JSGEK_SetPlayer: {
         LO *pso = PloFindSeqnodeObject(pseqnode, prec->arg[0].n);
-        if (pso != 0 && FIsBasicDerivedFrom(pso, 0x32) != 0)
+        if (pso != 0 && FIsBasicDerivedFrom(pso, CID_PO) != 0)
             ((PO *)pso)->SetPlayable(1);
         break;
     }
@@ -1347,7 +1350,7 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
                     pseqnode->pjtPose = palo;
                 break;
             }
-            if (FIsBasicDerivedFrom(palo, 0x30) == 0)
+            if (FIsBasicDerivedFrom(palo, CID_SO) == 0)
                 palo = 0;
         }
         LO *pasegd = PloFindSeqnodeObject(pseqnode, prec->arg[0].n);
@@ -1616,7 +1619,7 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
                     if (FIsBasicDerivedFrom(pjt, CID_SLY) != 0)
                         grf = 0xFFFF;
                     else
-                        grf = FIsBasicDerivedFrom(pjt, 0x37) != 0 ? 0xF8FE : 0xF8FA;
+                        grf = FIsBasicDerivedFrom(pjt, CID_BENTLEY) != 0 ? 0xF8FE : 0xF8FA;
                     FAttachGroundTarget(pjt->PvAttach(), grf, pground);
                 }
                 if (pjt->field_0x4CC != -1 && pjt->attachKind == 3) {
@@ -1642,7 +1645,7 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
                 JT *pjt = (JT *)pseqnode->psubject;
                 if (prec->arg[5].n != -1)
                     JT_StartPose(pjt, prec->arg[5].n, 9, 6);
-                GOALFOLLOWCRVVJOY *pgoal = (GOALFOLLOWCRVVJOY *)func_00205438(pjt, 0xA8);
+                GOALFOLLOWCRVVJOY *pgoal = (GOALFOLLOWCRVVJOY *)func_00205438(pjt, GOALCID_FollowCrvVjoy);
                 pgoal->field_0x40 = pseqnode->fSimpleWalk;
                 pgoal->field_0xCC = prec->arg[2].n;
                 pgoal->field_0xD0 = prec->arg[3].f;
@@ -1718,7 +1721,7 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
     case JSGEK_ShowObject:
     case JSGEK_RemoveObject: {
         LO *pso = ShowHideLo(B_003DD490, prec->jsgek == JSGEK_ShowObject, prec->arg[0].n, prec->arg[1].f, pseqnode->ploCtx, pseqnode->psw);
-        if (pso != 0 && prec->fAsync == 0 && FIsBasicDerivedFrom(pso, 0x30) != 0)
+        if (pso != 0 && prec->fAsync == 0 && FIsBasicDerivedFrom(pso, CID_SO) != 0)
             pseqnode->ploShown = pso;
         break;
     }
@@ -1895,7 +1898,7 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
         DequeueStream(B_003DD040, prec->arg[0].n);
         break;
     case JSGEK_Lift:
-        if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, 0x36) != 0) {
+        if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, CID_MURRAY) != 0) {
             LO *pmurray = pseqnode->psubject;
             LO *pso = PloFindSeqnodeObject(pseqnode, prec->arg[1].n);
             if (pso != 0) {
@@ -1907,7 +1910,7 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
         break;
     case JSGEK_TakeOutBomb:
     case JSGEK_DropBomb:
-        if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, 0x37) != 0)
+        if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, CID_BENTLEY) != 0)
             SetSeqnodeDrive(pseqnode, prec, pseqnode->psubject);
         break;
     case JSGEK_ShowBrief:
@@ -1932,21 +1935,21 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
         break;
     }
     case JSGEK_57:
-        if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, 0x36) != 0)
+        if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, CID_MURRAY) != 0)
             func_001B9880(pseqnode->psubject);
         break;
     case JSGEK_58:
-        if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, 0x37) != 0) {
+        if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, CID_BENTLEY) != 0) {
             JT *pjt = (JT *)pseqnode->psubject;
             LO *pso = PloFindSeqnodeObject(pseqnode, prec->arg[0].n);
-            if (pso != 0 && FIsBasicDerivedFrom(pso, 0x36) != 0) {
+            if (pso != 0 && FIsBasicDerivedFrom(pso, CID_MURRAY) != 0) {
                 SetJmpState(pjt->PvJmp(), (pjt->jmpState == 0x11) ? 3 : 1, 0, 0);
                 SetSeqnodeDrive(pseqnode, prec, pjt);
             }
         }
         break;
     case JSGEK_59:
-        if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, 0x36) != 0) {
+        if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, CID_MURRAY) != 0) {
             MURRAY *pmurray = (MURRAY *)pseqnode->psubject;
             int state = pmurray->stateCarry;
             if (state < 7) if (state >= 4) {
@@ -1957,7 +1960,7 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
         }
         break;
     case JSGEK_5A:
-        if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, 0x36) != 0) {
+        if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, CID_MURRAY) != 0) {
             MURRAY *pmurray = (MURRAY *)pseqnode->psubject;
             int state = pmurray->stateCarry;
             if (state < 7) if (state >= 4) {
@@ -2241,7 +2244,7 @@ extern "C" int FSeqnodeRecordDone(SEQNODE *pseqnode, JSGE *prec) {
         }
         JT *pjt = (JT *)pseqnode->psubject;
         fDone = 0;
-        GOAL *pgoal = func_00205458(pjt, 0xA8);
+        GOAL *pgoal = func_00205458(pjt, GOALCID_FollowCrvVjoy);
         if (pgoal == 0 || GoalFollowCrv_FAtEnd(pgoal) != 0) {
             fDone = 1;
         }
@@ -2424,7 +2427,7 @@ extern "C" int FSeqnodeRecordDone(SEQNODE *pseqnode, JSGE *prec) {
         break;
     case JSGEK_Lift:
         fDone = 0;
-        if (FIsBasicDerivedFrom(pseqnode->psubject, 0x36)) {
+        if (FIsBasicDerivedFrom(pseqnode->psubject, CID_MURRAY)) {
             if (((MURRAY *)pseqnode->psubject)->state != 6) {
                 fDone = 1;
             } else if (prec->arg[3].n != -1) {
@@ -2651,7 +2654,7 @@ void UpdateSeqnodeVjoy(SEQNODE *pseqnode, JOY *pvjoy)
     idle:
         pvjoy->uStick = 0.0f;
         if (pso->field_0x4CC != -1)
-            pvjoy->grfbtn |= 0x20;
+            pvjoy->grfbtn |= JOYBTN_Circle;
         break;
     case JSGEK_Pause: {
         LO *ptarget = PloFindSeqnodeObject(pseqnode, prec->arg[1].n);
@@ -2665,7 +2668,7 @@ void UpdateSeqnodeVjoy(SEQNODE *pseqnode, JOY *pvjoy)
     case JSGEK_MoveTo: {
         pvjoy->uStick = __builtin_fabsf(prec->arg[1].f);
         if (prec->arg[5].n != 0)
-            pvjoy->grfbtn |= 8;
+            pvjoy->grfbtn |= JOYBTN_R1;
         LO *ptarget = PloFindSeqnodeObject(pseqnode, prec->arg[0].n);
         if (ptarget != 0) {
             if (pso->field_0x4CC != -1 && pso->attachKind == 3) {
@@ -2721,7 +2724,7 @@ void UpdateSeqnodeVjoy(SEQNODE *pseqnode, JOY *pvjoy)
             break;
         if (pso->attachKind != 0 && pso->attachKind != 0xD)
             break;
-        pvjoy->grfbtn |= 0x20;
+        pvjoy->grfbtn |= JOYBTN_Circle;
         break;
     }
     case JSGEK_Crawl: {
@@ -2747,7 +2750,7 @@ void UpdateSeqnodeVjoy(SEQNODE *pseqnode, JOY *pvjoy)
     }
     case JSGEK_58:
         pvjoy->uStick = 0.0f;
-        pvjoy->grfbtn |= 0x20;
+        pvjoy->grfbtn |= JOYBTN_Circle;
         UpdateVjoyPressTimes(pvjoy);
         break;
     case JSGEK_5A: {
@@ -2759,7 +2762,7 @@ void UpdateSeqnodeVjoy(SEQNODE *pseqnode, JOY *pvjoy)
             && FFloatsNear__Ffff(LaneX(RotateWords3(posEnd)), LaneX(RotateWords3(posAnchor)), eps))
             fNear = FFloatsNear__Ffff(LaneZInGeneralRegister(posEnd), LaneZInGeneralRegister(posAnchor), eps) != 0;
         if (fNear)
-            pvjoy->grfbtn |= 0x40;
+            pvjoy->grfbtn |= JOYBTN_Cross;
         pvjoy->uStick = 0.0f;
         UpdateVjoyPressTimes(pvjoy);
         break;
@@ -2777,7 +2780,7 @@ void UpdateSeqnodeVjoy(SEQNODE *pseqnode, JOY *pvjoy)
         break;
     }
     if (pseqnode->fVjoyHold != 0) {
-        pvjoy->grfbtn |= 0x10;
+        pvjoy->grfbtn |= JOYBTN_Triangle;
         if (prec->jsgek == JSGEK_TakeOutBomb)
             UpdateVjoyPressTimes(pvjoy);
     }
@@ -2865,7 +2868,7 @@ extern "C" void func_001E4F20(SEQNODE *pseqnode, LO *plo)
         if (fAdd)
             ptn->Add();
         void *pfollow;
-        if (pseqnode->psubject != 0 && FIsBasicDerivedFrom_1E4F20(pseqnode->psubject, 0x30) != 0)
+        if (pseqnode->psubject != 0 && FIsBasicDerivedFrom_1E4F20(pseqnode->psubject, CID_SO) != 0)
             pfollow = pseqnode->psubject;
         else
             pfollow = PpoSwFocus(B_003DD490_1E4F20);

@@ -15,7 +15,7 @@ int func_00206380(STEPGUARD *pguard, SO *pso)
         if (!pso->FIsLocked())
             result = IMax(result, 1);
     } else if (FIsGuardInSgs(pguard, 0x17)) {
-        GOALGRAB *pgoal = (GOALGRAB *)GoalStack_PgoalFind(pguard->pgoalstack(), 0xB1);
+        GOALGRAB *pgoal = (GOALGRAB *)GoalStack_PgoalFind(pguard->pgoalstack(), GOALCID_Grab);
         if (pso->poxa == pgoal->psoHeld->poxa) {
             switch (pgoal->phase) {
             case 0:

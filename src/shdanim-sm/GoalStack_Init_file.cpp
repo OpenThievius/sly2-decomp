@@ -288,92 +288,92 @@ extern "C" char D_002D4AF8[];
 void *PgoalConstruct(int goalk, OBJ *obj, void *result)
 {
     switch (goalk) {
-    case 0x9C:
+    case GOALCID_Brain:
         INIT_GOAL_MEMORY(obj, 0xB0, D_002D04A0);
         memset(&((GOALBRAIN *)obj)->cmd, 0, 0x70);
         result = obj;
         break;
-    case 0x9D:
+    case GOALCID_Anim:
         INIT_GOAL_MEMORY(obj, 0x50, D_002D0AB0);
         result = obj;
         break;
-    case 0x9E:
+    case GOALCID_Anim9E:
         INIT_GOAL_MEMORY(obj, 0x50, D_002D0A30);
         result = obj;
         break;
-    case 0x9F:
+    case GOALCID_Track:
         INIT_GOAL_MEMORY(obj, 0x60, D_002D07B0);
         result = obj;
         break;
-    case 0xA1:
+    case GOALCID_HitA1:
         INIT_GOAL_MEMORY(obj, 0xC0, D_002D0930);
         result = obj;
         break;
-    case 0xA2:
+    case GOALCID_HitA2:
         INIT_GOAL_MEMORY(obj, 0xC0, D_002D0830);
         result = obj;
         break;
-    case 0xA3:
+    case GOALCID_HitA3:
         INIT_GOAL_MEMORY(obj, 0xC0, D_002D08B0);
         result = obj;
         break;
-    case 0xA4:
+    case GOALCID_React:
         INIT_GOAL_MEMORY(obj, 0x50, D_002D0620);
         result = obj;
         break;
-    case 0xA5:
+    case GOALCID_Notice:
         INIT_GOAL_MEMORY(obj, 0x60, D_002D05A0);
         result = obj;
         break;
-    case 0xA7:
+    case GOALCID_FollowCrvAnim:
         INIT_GOAL_MEMORY(obj, 0xF0, D_002D06A0);
         result = obj;
         break;
-    case 0xA9:
+    case GOALCID_Script:
         INIT_GOAL_MEMORY(obj, 0x60, D_002CF7F8);
         result = obj;
         break;
-    case 0xAA:
+    case GOALCID_Idle:
         INIT_GOAL_MEMORY(obj, 0x50, D_002D0520);
         result = obj;
         break;
-    case 0xAB:
+    case GOALCID_Search:
         INIT_GOAL_MEMORY(obj, 0xE0, D_002CFA10);
         result = obj;
         break;
-    case 0xAE:
+    case GOALCID_AnimAE:
         INIT_GOAL_MEMORY(obj, 0x40, D_002D4AF8);
         result = obj;
         break;
-    case 0xAC:
+    case GOALCID_Jump:
         INIT_GOAL_MEMORY(obj, 0xA0, D_002D0320);
         result = obj;
         break;
-    case 0xAF:
+    case GOALCID_Flinch:
         INIT_GOAL_MEMORY(obj, 0x60, D_002D02A0);
         result = obj;
         break;
-    case 0xB0:
+    case GOALCID_B0:
         INIT_GOAL_MEMORY(obj, 0x40, D_002D0420);
         result = obj;
         break;
-    case 0xB1:
+    case GOALCID_Grab:
         INIT_GOAL_MEMORY(obj, 0x70, D_002D03A0);
         result = obj;
         break;
-    case 0xAD:
+    case GOALCID_Stand:
         INIT_GOAL_MEMORY(obj, 0x40, D_002D0220);
         result = obj;
         break;
-    case 0xB2:
+    case GOALCID_B2:
         INIT_GOAL_MEMORY(obj, 0x50, D_002D01A0);
         result = obj;
         break;
-    case 0xB3:
+    case GOALCID_B3:
         INIT_GOAL_MEMORY(obj, 0x40, D_002D0120);
         result = obj;
         break;
-    case 0xB4:
+    case GOALCID_AnimB4:
         INIT_GOAL_MEMORY(obj, 0x40, D_002CDDC0);
         result = obj;
         break;
@@ -381,7 +381,7 @@ void *PgoalConstruct(int goalk, OBJ *obj, void *result)
         INIT_GOAL_MEMORY(obj, 0x60, D_002CDD40);
         result = obj;
         break;
-    case 0xA8:
+    case GOALCID_FollowCrvVjoy:
         INIT_GOAL_MEMORY(obj, 0xE0, D_002CC4C0);
         result = obj;
         break;
@@ -389,23 +389,23 @@ void *PgoalConstruct(int goalk, OBJ *obj, void *result)
         INIT_GOAL_MEMORY(obj, 0x50, D_002CC440);
         result = obj;
         break;
-    case 0xC2:
+    case GOALCID_PartnerFollow:
         INIT_GOAL_MEMORY(obj, 0xA0, D_002CC3C0);
         result = obj;
         break;
-    case 0xC3:
+    case GOALCID_PartnerAttackMurray:
         INIT_GOAL_MEMORY(obj, 0x40, D_002CC340);
         result = obj;
         break;
-    case 0xC4:
+    case GOALCID_PartnerAttackBentley:
         INIT_GOAL_MEMORY(obj, 0x40, D_002CC2C0);
         result = obj;
         break;
-    case 0xC5:
+    case GOALCID_PartnerAttackSly:
         INIT_GOAL_MEMORY(obj, 0x40, D_002CC240);
         result = obj;
         break;
-    case 0xB6:
+    case GOALCID_AnimB6:
         INIT_GOAL_MEMORY(obj, 0x50, D_002CCE90);
         result = obj;
         break;
@@ -413,7 +413,7 @@ void *PgoalConstruct(int goalk, OBJ *obj, void *result)
         INIT_GOAL_MEMORY(obj, 0x40, D_002CC1C0);
         result = obj;
         break;
-    case 0xB7:
+    case GOALCID_GotoTarget:
         INIT_GOAL_MEMORY(obj, 0x70, D_002D00A0);
         result = obj;
         break;
@@ -429,14 +429,14 @@ void *PgoalConstruct(int goalk, OBJ *obj, void *result)
         INIT_GOAL_MEMORY(obj, 0x30, D_002CFF20);
         result = obj;
         break;
-    case 0xBA:
+    case GOALCID_Goto:
         INIT_GOAL_MEMORY(obj, 0xD0, D_002CFE20);
         func_002562A8(&((GOALGOTO *)obj)->target);
         func_002562A8(&((GOALGOTO *)obj)->targetResolved);
         func_002562A8(&((GOALGOTO *)obj)->targetSnap);
         result = obj;
         break;
-    case 0xBD:
+    case GOALCID_Flee:
         INIT_GOAL_MEMORY(obj, 0x50, D_002CFD20);
         result = obj;
         break;
@@ -444,7 +444,7 @@ void *PgoalConstruct(int goalk, OBJ *obj, void *result)
         INIT_GOAL_MEMORY(obj, 0x50, D_002CFCA0);
         result = obj;
         break;
-    case 0xBF:
+    case GOALCID_SnapToPoint:
         INIT_GOAL_MEMORY(obj, 0x50, D_002CFC20);
         func_002562A8(&((GOALSNAPTOPOINT *)obj)->target);
         result = obj;

@@ -247,7 +247,7 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
         pcptn->tManual = g_2dded0.t - D_002C41DC;
     }
     int ftnd = pcptn->ftnd;
-    if (!(ftnd & grftnd) && ftnd > 0 && ftnd < 3)
+    if (!(ftnd & grftnd) && ftnd > FTND_NONE && ftnd < FTND_BOTH)
         pcptn->ftnd = FTND_FREE;
 
     if (ptn && ptn->paloLook) {

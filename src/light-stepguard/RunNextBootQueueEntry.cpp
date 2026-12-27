@@ -3,6 +3,7 @@
 #include "bootq.h"
 #include "cmpeg.h"
 #include "memcardmenu.h"
+#include "job.h"
 struct SW;
 extern SW B_003DD490;
 extern CMpeg B_002F66B0;
@@ -28,7 +29,7 @@ extern "C" void RunNextBootQueueEntry(BOOTQ *pbq)
         QueueMovie(pmpeg, pentry->pmovie);
         if (pentry->kind == BOOTK_SkippableMovie)
             pmpeg->fSkippable = pentry->kind;
-        RequestTransition(&B_003DD490, &D_002BFCA0, 0x189, -1, 0, -1);
+        RequestTransition(&B_003DD490, &D_002BFCA0, OID_SPAWN_DEFAULT, -1, 0, -1);
         break;
     }
     case BOOTK_Transition:

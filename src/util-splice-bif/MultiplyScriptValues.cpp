@@ -7,6 +7,7 @@
 #include "vectorquad.h"
 #include "vu.h"
 #include "cref.h"
+#include "splicebuiltins.h"
 struct CFrame;
 struct MATRIX { QW row[4]; };
 VU_VECTOR operator*(VU_FLOAT scale, VU_VECTOR vector);
@@ -86,7 +87,7 @@ CRef MultiplyScriptValues(int count, CRef *arguments)
     }
     }
     CPair *pair = 0;
-    if (arguments[1].m_tagk != 0)
+    if (arguments[1].m_tagk != SCRIPT_TAG_EMPTY_LIST)
         pair = arguments[1].m_tag.m_ppair;
     for (; pair != 0; pair = pair->next) {
         CRef *factor = &pair->ref;

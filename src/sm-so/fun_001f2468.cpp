@@ -22,7 +22,7 @@ extern "C" void func_001F2468(SO *pso)
         pso->field_0x134 = 0;
     }
     for (LO *plo = (LO *)pso->dlChild.head; plo != pso->ploChildEnd; plo = plo->ploNext) {
-        if (FIsBasicDerivedFrom(plo, 0x30))
+        if (FIsBasicDerivedFrom(plo, CID_SO))
             func_001F2468((SO *)plo);
     }
 }

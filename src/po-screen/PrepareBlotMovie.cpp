@@ -40,14 +40,14 @@ extern "C" void PrepareBlotMovie(BLOT *pblot)
     BLOT *blot;
     for (node = B_003E106C; node != 0; node = node->pnext) {
         blot = node->pblot;
-        if (blot->blots != 0 && (blot->blots != 1 || g_2be538 - blot->tagState < 2)) {
+        if (blot->blots != BLOT_STATE_RELEASED && (blot->blots != BLOT_STATE_HIDDEN || g_2be538 - blot->tagState < 2)) {
             int end = node->end;
             markEnd = markEnd < end ? end : markEnd;
         }
     }
     for (node = B_003E106C; node != 0; node = node->pnext) {
         blot = node->pblot;
-        if (node->start >= markEnd && blot->blots != 0) SetBlotState(blot, 0);
+        if (node->start >= markEnd && blot->blots != BLOT_STATE_RELEASED) SetBlotState(blot, BLOT_STATE_RELEASED);
     }
     B_003E1C70.mark = markEnd;
     char frame[0x10];

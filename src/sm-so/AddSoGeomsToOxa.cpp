@@ -3,7 +3,7 @@
 extern "C" void AddSoGeomsToOxa(SO *pso) {
     for (int index = 0; index < pso->cgeom; index++) {
         GEOM *pgeom = &pso->ageom[index];
-        if (!(pgeom->grf & (1UL << 50)))
+        if (!(pgeom->grf & GEOM_HIDDEN))
             AddSoGeomToOxa(pso, pgeom);
     }
 }

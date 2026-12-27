@@ -6,6 +6,7 @@
 #include "clq.h"
 #include "vectorquad.h"
 #include "vu.h"
+#include "splicebuiltins.h"
 struct CFrame;
 VU_VECTOR operator*(VU_FLOAT scale, VU_VECTOR vector);
 extern "C" {
@@ -69,7 +70,7 @@ CRef DivideScriptValues(int count, CRef *arguments)
     }
     }
     CPair *pair = 0;
-    if (arguments[1].m_tagk != 0)
+    if (arguments[1].m_tagk != SCRIPT_TAG_EMPTY_LIST)
         pair = arguments[1].m_tag.m_ppair;
     for (; pair != 0; pair = pair->next) {
         CRef *divisor = &pair->ref;

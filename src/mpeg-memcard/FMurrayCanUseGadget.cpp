@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "murray.h"
 #include "carry.h"
+#include "stepguard.h"
 extern "C" int bevy_player_p15_binoc_active(MURRAY *pmurray);
 extern "C" int FJmpAllowsGadget(void *pjmp, int gadget);
 extern "C" int FAttachAllowsGadget(void *pattach, int gadget);
@@ -41,7 +42,7 @@ carrying:
     if (gadget == 3)
         goto allow;
     if (gadget == 0x13) {
-        if (FIsBasicDerivedFrom(((CARRY *)pmurray->ploCarried)->pso, 0x38))
+        if (FIsBasicDerivedFrom(((CARRY *)pmurray->ploCarried)->pso, CID_STEPGUARD))
             return 1;
     }
     return 0;

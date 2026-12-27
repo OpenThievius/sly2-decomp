@@ -55,7 +55,7 @@ extern "C" NOTICE *PsenseFindNotice(STEPGUARD *pguard, PO *ptarget, void *pknowl
         return 0;
     if (g_2dded0.t < pguard->tCooldown)
         return 0;
-    if (FIsBasicDerivedFrom(ptarget, 0x32)) {
+    if (FIsBasicDerivedFrom(ptarget, CID_PO)) {
         if (ptarget->NAlertLevel() != 0)
             return 0;
     }

@@ -21,6 +21,7 @@
 #include "act.h"
 #include "rows3.h"
 #include "jt.h"
+#include "stepguard.h"
 #ifndef __mips__
 #include "sw.h"
 extern "C" s32 B_003DD490;
@@ -97,7 +98,7 @@ void func_001F7950(SO *pso)
     wkr.ploTarget = pso;
     wkr.pos = PosLoWorld(pso);
     wkr.vel = pso->GetVelocityVec();
-    if (kind == 3 && FIsBasicDerivedFrom(pso, 0x38) != 0) {
+    if (kind == 3 && FIsBasicDerivedFrom(pso, CID_STEPGUARD) != 0) {
         wkr.grftak = 0x40000;
         wkr.damage = -50;
         wkr.psoSource = g_2f7900;

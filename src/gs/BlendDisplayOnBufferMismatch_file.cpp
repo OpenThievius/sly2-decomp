@@ -511,7 +511,7 @@ extern "C" void BuildDrawEnvGifs(int gifQuadwords, QW *gifPacket, int vifQuadwor
     AddDmaCnt__4DMAS(&vifs);
     WriteVifDirectRef(&vifs, gifQuadwords, gifPacket, 0);
     AddVifBaseOffset__4VIFSii(&vifs, 0, 0);
-    AddVifUnpack__4VIFS3UPKiPvi(&vifs, 0xC, 2, &buf, 0xB);
+    AddVifUnpack__4VIFS3UPKiPvi(&vifs, UPK_V4_32, 2, &buf, 0xB);
     EndDmaCnt__4DMAS(&vifs);
     AddDmaRet__4DMAS(&vifs);
 }

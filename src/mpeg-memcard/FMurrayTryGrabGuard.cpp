@@ -27,7 +27,7 @@ extern "C" int FMurrayTryGrabGuard(MURRAY *pmurray)
         return 0;
     if (!FIsGuardInSgs(pguard, 0x17) || !GrfbtnVjoyPressedWithin(pmurray->pjoy, 0xA0, 0.15f))
         return 0;
-    GOALGRAB *pgoal = GoalStack_PgoalFind(&pmurray->field_0x10DC->goalstack, 0xB1);
+    GOALGRAB *pgoal = GoalStack_PgoalFind(&pmurray->field_0x10DC->goalstack, GOALCID_Grab);
     if (pgoal->phase >= 3)
         return 0;
     if (pgoal->psoHeld != (SO *)pmurray)

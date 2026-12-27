@@ -387,11 +387,11 @@ extern "C" void SetBinocHudState(BINOCHUD *phud, int state)
             else
                 bevy_camera_follow_activity(B_002DEB30, 8, 0);
         }
-        if (phud->pblotA != 0 && phud->pblotA->blots != 0) {
+        if (phud->pblotA != 0 && phud->pblotA->blots != BLOT_STATE_RELEASED) {
             SetBlotState(phud->pblotA, BLOT_STATE_HIDDEN);
             SetWantedBlotState(phud->pblotA, WANTED_BLOT_HIDDEN);
         }
-        if (phud->pblotCur != 0 && phud->pblotCur->blots != 0) {
+        if (phud->pblotCur != 0 && phud->pblotCur->blots != BLOT_STATE_RELEASED) {
             SetBlotState(phud->pblotCur, BLOT_STATE_HIDDEN);
             SetWantedBlotState(phud->pblotCur, WANTED_BLOT_HIDDEN);
         }

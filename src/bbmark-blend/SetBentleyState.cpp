@@ -6,6 +6,9 @@
 #include "xf.h"
 #include "clock.h"
 #include "sma.h"
+#include "carrythrow.h"
+#include "jtpipe.h"
+#include "binoc.h"
 extern "C" {
 extern QW g_2a2dd0;
 void SetXfKind(void *, XF *, int);
@@ -78,7 +81,7 @@ extern "C" void SetBentleyState(BENTLEY *pbentley, int state)
         SetJtZapState(pbentley->PvZap(), -1);
         break;
     case 13:
-        SetJtPipeState(pbentley->PvPipe(), -1);
+        SetJtPipeState(pbentley->PvPipe(), JTPIPES_Nil);
         break;
     case 6: {
         GADGETOBJ *pgadget = (GADGETOBJ *)pbentley->ploGadget;
@@ -99,7 +102,7 @@ extern "C" void SetBentleyState(BENTLEY *pbentley, int state)
         break;
     }
     case 12:
-        CarryThrow_SetState(pbentley->PvCarry(), -1);
+        CarryThrow_SetState(pbentley->PvCarry(), CARRYTHROWS_Nil);
         break;
     }
     int stateOld = pbentley->state;
@@ -143,14 +146,14 @@ extern "C" void SetBentleyState(BENTLEY *pbentley, int state)
         ResetRunBlendFootsteps(pfootsteps);
         break;
     case 4:
-        SetBinocState(pbentley->PvBinoc(), -1);
+        SetBinocState(pbentley->PvBinoc(), BINOCS_Nil);
         break;
     case 5:
         pasegNew = pbentley->pasegBlendA;
         cAseg = 9;
         break;
     case 13:
-        SetJtPipeState(pbentley->PvPipe(), 0);
+        SetJtPipeState(pbentley->PvPipe(), JTPIPES_Mount);
         return;
     case 6:
         SetBentleyGadgetAnim(pbentley, 0);

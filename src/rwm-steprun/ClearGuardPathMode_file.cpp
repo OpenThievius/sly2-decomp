@@ -130,14 +130,14 @@ extern "C" void *PvAllocSwImpl__Fi(void *);
 void PostGuardRespawnerLoad(PLO *plo)
 {
     PostLoLoad(plo);
-    int count = CploFindSwObjectsByClass(B_003DD490, 0x605, 0x38, 0, 0, 0);
+    int count = CploFindSwObjectsByClass(B_003DD490, 0x605, CID_STEPGUARD, 0, 0, 0);
     ALLOCREQ req;
     req.cb = count << 2;
     req.cbAlign = 0x10;
     plo->count = count;
     STEPGUARD **array = (STEPGUARD **)PvAllocSwImpl__Fi(&req);
     plo->array = array;
-    CploFindSwObjectsByClass(B_003DD490, 0x405, 0x38, 0, plo->count, array);
+    CploFindSwObjectsByClass(B_003DD490, 0x405, CID_STEPGUARD, 0, plo->count, array);
 }
 
 void *memset(void *, int, unsigned int);
@@ -170,11 +170,11 @@ extern "C" void func_0020B590(PLO *plo)
             case 0:
                 break;
             case 2: {
-                void *goal = func_00205458(guard, 0x9C);
+                void *goal = func_00205458(guard, GOALCID_Brain);
                 if (goal != 0) {
                     GOALCMD command;
                     memset(&command, 0, sizeof(command));
-                    command.type = 1;
+                    command.type = GOALCMDK_Idle;
                     GoalBrain_SetCommand(goal, &command);
                 }
                 if (guard->psensor != 0)

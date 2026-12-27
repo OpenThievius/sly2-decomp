@@ -21,6 +21,7 @@
 #include "drawentry.h"
 #include "microprograms.h"
 #include "vectorops.h"
+#include "vifpacket.h"
 
 struct Stack { unsigned count; int nodes[256]; };
 
@@ -114,7 +115,7 @@ extern "C" DRAWENTRY B_003B3980[0x2000];
 // A DMA cnt tag: cqw quadwords of data follow in the stream.
 static inline void AddDmaCnt(VIFS *pvifs, int cqw)
 {
-    *pvifs->pdwCur = 0x10000000 | cqw;
+    *pvifs->pdwCur = DMA_TAG_CNT | cqw;
     pvifs->pwCur += 4;
 }
 
@@ -122,7 +123,7 @@ static inline void AddDmaCnt(VIFS *pvifs, int cqw)
 static inline u32 *BeginTag(VIFS *pvifs)
 {
     u32 *ptag = pvifs->pwCur;
-    *(s64 *)ptag = 0x10000000;
+    *(s64 *)ptag = DMA_TAG_CNT;
     pvifs->pwCur += 4;
     return ptag;
 }
@@ -131,7 +132,7 @@ static inline u32 *BeginTag(VIFS *pvifs)
 static inline void EndTag(VIFS *pvifs, u32 *ptag)
 {
     *ptag |= (((sptr)pvifs->pwCur - (sptr)ptag) >> 4) - 1;
-    *(s64 *)pvifs->pwCur = 0x60000000;
+    *(s64 *)pvifs->pwCur = DMA_TAG_RET;
     pvifs->pwCur += 4;
 }
 
@@ -145,7 +146,7 @@ static inline void AddDmaRefs(VIFS *pvifs, const void *pv, int cqw)
 // A DMA ret tag: the end of a packet.
 static inline void AddDmaRet(VIFS *pvifs)
 {
-    *pvifs->pdwCur = 0x60000000;
+    *pvifs->pdwCur = DMA_TAG_RET;
     pvifs->pwCur += 4;
 }
 
@@ -183,7 +184,7 @@ static inline void AddQuads(VIFS *pvifs, const void *pv, int cqw)
 // A V4-32 unpack command for cqw quadwords at VU address uAddr, and the quadwords.
 static inline void AddUnpack(VIFS *pvifs, u32 uAddr, const void *pv, int cqw)
 {
-    u32 command = (cqw << 16) | 0x6C00C000;
+    u32 command = VIF_UNPACK_V4_32(cqw, 0);
     *pvifs->pwCur = command | uAddr;
     AddQuads(pvifs, pv, cqw);
 }

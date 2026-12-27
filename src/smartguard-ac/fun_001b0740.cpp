@@ -1,5 +1,8 @@
 #include "pausemenu.h"
 #include "sw.h"
+#include "sly.h"
+#include "murray.h"
+#include "bentley.h"
 
 extern char B_002DEB30;
 extern SW B_003DD490;
@@ -21,13 +24,13 @@ void func_001B0740(PAUSEITEM *pitem)
     int cid = CidGetBasic(ppoFocus);
     PAUSELABELS *plabels;
     switch (cid) {
-    case 0x35:
+    case CID_SLY:
         plabels = &D_002C01D0;
         break;
-    case 0x37:
+    case CID_BENTLEY:
         plabels = &D_002C01F0;
         break;
-    case 0x36:
+    case CID_MURRAY:
         plabels = &D_002C0210;
         break;
     default:

@@ -11,6 +11,7 @@
 #include "asegmsg.h"
 #include "sma.h"
 #include "clock.h"
+#include "carrythrow.h"
 
 /* the payload of messages 4, 5 and 11: an object and the player it concerns */
 struct OBJECTMSG {
@@ -78,11 +79,11 @@ extern "C" void HandleJtMessage(JT *pjt, int msg, void *pv)
                 switch (pjt->field_0x11B4) {
                 case 5:
                 case 6:
-                    CarryThrow_SetState(pjt->PvCarry(), 4);
+                    CarryThrow_SetState(pjt->PvCarry(), CARRYTHROWS_Aim);
                     break;
                 case 1:
                 case 2:
-                    CarryThrow_SetState(pjt->PvCarry(), 0);
+                    CarryThrow_SetState(pjt->PvCarry(), CARRYTHROWS_Hold);
                     break;
                 }
             }

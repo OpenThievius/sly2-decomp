@@ -6,7 +6,7 @@ void func_001F2500(SO *);
 void func_001F26A8(SO *pso) {
     func_001F2500(pso);
     for (LO *plo = (LO *)pso->dlChild.head; plo != pso->ploChildEnd; plo = plo->ploNext) {
-        if (FIsBasicDerivedFrom(plo, 0x30) != 0) {
+        if (FIsBasicDerivedFrom(plo, CID_SO) != 0) {
             func_001F26A8((SO *)plo);
         }
     }

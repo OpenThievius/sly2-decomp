@@ -11,9 +11,9 @@ extern "C" float D_002C3DA8;
 void func_00209EE0(STEPGUARD *guard)
 {
     if (FIsGuardInSgs(guard, 0x12) || FIsGuardInSgs(guard, 0x13)) {
-        func_0017A8C8((GOALB0 *)func_00205458(guard, 0xB0), 2);
+        func_0017A8C8((GOALB0 *)func_00205458(guard, GOALCID_B0), 2);
     } else if (FIsGuardInSgs(guard, 0x17)) {
-        GOALGRAB *goal = (GOALGRAB *)func_00205458(guard, 0xB1);
+        GOALGRAB *goal = (GOALGRAB *)func_00205458(guard, GOALCID_Grab);
         int phase = goal->phase;
         if (phase != 3 && phase != 6) GoalAnimLeap_SetState(goal, 2);
     } else {

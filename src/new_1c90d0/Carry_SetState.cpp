@@ -7,6 +7,8 @@
 #include "sw.h"
 #include "xf.h"
 #include "carrypart.h"
+#include "carrythrow.h"
+#include "so.h"
 
 extern "C" {
 void func_0012E460(void *);
@@ -28,15 +30,15 @@ extern "C" void Carry_SetState(CARRYPART *pcarry, int state)
 {
     if (state == pcarry->state)
         return;
-    if (pcarry->state == 1) {
+    if (pcarry->state == CARRYTHROWS_TurnRight) {
         func_0012E460(&pcarry->act94);
         func_0012E460(&pcarry->act9C);
     }
     pcarry->state = state;
     pcarry->tState = g_2dded0.t;
     switch (state) {
-    case 0:
-    case 1:
+    case CARRYTHROWS_Hold:
+    case CARRYTHROWS_TurnRight:
         pcarry->kind = CARRYKIND_OBJECT;
         pcarry->ploAnchor = pcarry->plo;
         if (FIsBasicDerivedFrom(pcarry->plo, 0xA)) {
@@ -45,7 +47,7 @@ extern "C" void Carry_SetState(CARRYPART *pcarry, int state)
             pcarry->kind = CARRYKIND_CURVE;
         } else if (FIsBasicDerivedFrom(pcarry->plo, 0x14) && (((CARRYANCHOR *)pcarry->plo)->grfPlayers & pcarry->pjt->field_0x1000)) {
             pcarry->kind = CARRYKIND_ANCHOR;
-        } else if (FIsBasicDerivedFrom(pcarry->plo, 0x30)) {
+        } else if (FIsBasicDerivedFrom(pcarry->plo, CID_SO)) {
             LO *ploAnchor = func_001CCA40(pcarry->pjt, pcarry->plo);
             if (ploAnchor) {
                 pcarry->ploAnchor = ploAnchor;

@@ -8,8 +8,8 @@ s32 func_002127C8(void) {
     s32 age;
     for (BLOTSTREAM *pstream = (BLOTSTREAM *)B_003DD490.slStream.pvFirst; pstream != 0; pstream = pstream->pnext) {
         BLOT *pblot = pstream->pblot;
-        if (pblot->blots == 0) continue;
-        if (pblot->blots == 1) {
+        if (pblot->blots == BLOT_STATE_RELEASED) continue;
+        if (pblot->blots == BLOT_STATE_HIDDEN) {
             age = g_2be538 - pblot->tagState;
         } else {
             age = pblot->field_0x64;

@@ -11,9 +11,6 @@
 extern "C" SW B_003DD490;
 
 /* rumble's setting (g_2c2d8c) */
-#define RUMBLE_FromSave 1
-#define RUMBLE_On 2
-#define RUMBLE_Off 3
 
 void SetRumbleRums(RUMBLE *, RUMS);
 

@@ -7,6 +7,7 @@
 #include "lo.h"
 #include "asega.h"
 #include "carrypart.h"
+#include "carrythrow.h"
 extern "C" {
 QW PosLoWorld(void *);
 void FindCrvClosestPointFromS(void *, QW, float, int, QW *, int, int, float *);
@@ -30,7 +31,7 @@ void FixStepAngularVelocity__FP4STEP(void *);
 /* The reach's update: aims the two animations at the target, picks how far along their curves and how to weigh them, and turns the player toward it */
 extern "C" void func_001CC2E8(CARRYPART *pcarry)
 {
-    if (pcarry->state == -1)
+    if (pcarry->state == CARRYTHROWS_Nil)
         return;
     VECTORQUAD posTarget;
     QW rot[3];

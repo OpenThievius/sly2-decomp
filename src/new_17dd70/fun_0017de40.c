@@ -2,5 +2,5 @@
 #include "goals.h"
 
 s32 func_0017DE40(struct GOALFLEE *pgoal) {
-    return pgoal->state == -1;
+    return pgoal->state == GOALPARTNERATTACKSTATE_Nil;
 }

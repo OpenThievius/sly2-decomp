@@ -3,6 +3,7 @@
 #include "cref.h"
 #include "lo.h"
 #include "timedcall.h"
+#include "splicebuiltins.h"
 extern "C" {
 CRef *CopyScriptValue(CRef *, CRef *);
 void PairHandle_Assign(CPair **, CPair *);
@@ -12,7 +13,7 @@ CRef *SetScriptValueChain(CRef *, CPair *);
 extern "C" CRef *RefFromAplo(CRef *pret, int cplo, LO **aplo)
 {
     if (cplo == 0) {
-        pret->SetTag((TAGK)0);
+        pret->SetTag(SCRIPT_TAG_EMPTY_LIST);
         return pret;
     }
     CRef refList;

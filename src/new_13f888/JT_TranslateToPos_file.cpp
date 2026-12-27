@@ -66,7 +66,7 @@ void func_00143DE8(JT *pjt, SEQNODE *pseqnodeNew)
     pseqnodeNew->OnAdd();
     GoalStack_Clear(pjt->pgoalstack());
     if (bevy_player_p15_binoc_active(pjt))
-        SetBinocState(pjt->PvBinoc(), -1);
+        SetBinocState(pjt->PvBinoc(), BINOCS_Nil);
     if (pjt->field_0x11B4 != -1 && *pjt->pseqnode->precDrive != 0x1E)
         pjt->SetMode(0);
 }
@@ -206,7 +206,7 @@ void JT_RetainSmKinds(JT *pjt, s32 grf, s32 fPose) {
         pjt->field_0x12F4 = count;
         if (count == 1) {
             JT_StartPose(pjt, 0x60B, 9, 5);
-            SetBinocState(pjt->PvBinoc(), -1);
+            SetBinocState(pjt->PvBinoc(), BINOCS_Nil);
         }
     }
 }

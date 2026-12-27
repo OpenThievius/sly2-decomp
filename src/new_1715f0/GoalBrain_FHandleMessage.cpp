@@ -9,6 +9,8 @@
 #include "bentley.h"
 #include "sw.h"
 #include "clock.h"
+#include "jt.h"
+#include "murray.h"
 
 /* a GOALCMD whose arguments are a hit */
 struct HITCMD { int type; char pad4[0xC]; WKR hit; };
@@ -243,13 +245,13 @@ int GoalBrain_FHandleMessage(char *pgoal, int nMsg, WKR *phit)
                     phitWork = &cmd.hit;
                 }
                 if (flags & 0xE0) {
-                    if (FIsBasicDerivedFrom((sptr)phitWork->psoSource, 0x34)) {
+                    if (FIsBasicDerivedFrom((sptr)phitWork->psoSource, CID_JT)) {
                         QW posGuard = PosLoWorld(goal->pstep);
                         QW posSource = PosLoWorld((void *)(sptr)phitWork->psoSource);
                         QW offset = VectorHolderMoveFloat(-150.0f).m_q;
                         QW *pmat = PmatLoWorld((sptr)phitWork->psoSource);
                         QW away = VectorSub(posGuard, ScaleAddX(posSource, pmat[0], offset));
-                        if (FIsBasicDerivedFrom((sptr)phitWork->psoSource, 0x36)) {
+                        if (FIsBasicDerivedFrom((sptr)phitWork->psoSource, CID_MURRAY)) {
                             BENTLEY *pbentley = (BENTLEY *)phitWork->psoSource;
                             if (pbentley->state == 0xC) {
                                 VECTORQUAD heading;
@@ -260,7 +262,7 @@ int GoalBrain_FHandleMessage(char *pgoal, int nMsg, WKR *phit)
                         }
                         QW unit = ScaleByReciprocalX(away, SqrtX(SquaredLength(away)));
                         phitWork->vel = VectorScaleX(unit, VectorHolderFromFloat(500.0f).m_q);
-                    } else if (GOAL_GUARD(goal)->mode == -1 && FIsBasicDerivedFrom((sptr)phitWork->psoSource, 0x38)
+                    } else if (GOAL_GUARD(goal)->mode == -1 && FIsBasicDerivedFrom((sptr)phitWork->psoSource, CID_STEPGUARD)
                                && ((STEPGUARD *)phitWork->psoSource)->mode == 0x22) {
                         SetGuardMode(goal->pstep, 0x22);
                     }

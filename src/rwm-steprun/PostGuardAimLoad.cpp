@@ -3,6 +3,7 @@
 #include "guard.h"
 #include "so.h"
 #include "xf.h"
+#include "stepguard.h"
 struct ASEG;
 extern "C" {
 void PostLoLoad(LO *);
@@ -16,7 +17,7 @@ void PostGuardAimLoad(AIMSTATE *paim)
 {
     PostLoLoad(paim);
     SO *pguard = paim->psoParent;
-    while (pguard != 0 && !FIsBasicDerivedFrom(pguard, 0x38))
+    while (pguard != 0 && !FIsBasicDerivedFrom(pguard, CID_STEPGUARD))
         pguard = pguard->psoParent;
     paim->pguard = (STEPGUARD *)pguard;
     ANIMREF *panimref = &paim->animref;

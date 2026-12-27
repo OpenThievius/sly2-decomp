@@ -622,7 +622,7 @@ extern "C" void ReleaseLease(CLONEPOOL *ppool, CLONELEASE *please)
         plo->Remove();
         plo->Slot37(&mat);
         func_001A58D0(plo, 0, 0);
-        if (FIsBasicDerivedFrom(plo, 0x30)) {
+        if (FIsBasicDerivedFrom(plo, CID_SO)) {
             CLONEMAT *pclonemat = &ppool->set->amat[iplo];
             SO *pso = (SO *)plo;
             if (pso->pxfLinear != 0) {

@@ -27,7 +27,7 @@ void func_00146068(GOALPARTNERATTACK *pgoal, JOY *pvjoy)
             pvjoy->radStick = atan2f(y, x);
             if (pgoal->state == GOALPARTNERATTACKSTATE_Attack) {
                 if (g_2dded0.t - pgoal->tState < 0.1f) {
-                    pvjoy->grfbtn |= 0x80;
+                    pvjoy->grfbtn |= JOYBTN_Square;
                     UpdateVjoyPressTimes(pvjoy);
                 }
             }

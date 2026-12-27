@@ -2,6 +2,7 @@
 #include "sly2.h"
 #include "murray.h"
 #include "carry.h"
+#include "stepguard.h"
 extern const QW D_002C09E0;
 extern const QW g_2a2dd0;
 extern "C" {
@@ -29,7 +30,7 @@ void ReleaseMurrayObject(MURRAY *pmurray)
     }
     DetachMurrayObject(pmurray);
     SO *pso = ((CARRY *)pmurray->ploCarried)->pso;
-    if (FIsBasicDerivedFrom(pso, 0x38) != 0)
+    if (FIsBasicDerivedFrom(pso, CID_STEPGUARD) != 0)
         func_00209EE0(pso);
     else
         func_001F7A68(pso, 1);

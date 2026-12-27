@@ -7,6 +7,8 @@
 #include "lsg.h"
 #include "stackframe.h"
 #include "util_splice_bif_api.h"
+#include "po.h"
+#include "jt.h"
 /* the line hit test's result, only as far as this function reads it */
 struct HITOBJ { u8 unknown_0x0[0x14]; JT **pptarget; };
 struct HIT { u8 unknown_0x0[4]; HITOBJ *pobj; };
@@ -32,12 +34,12 @@ extern "C" int func_00175D00(GOALNOTICE *pnotice)
         return 0;
     if (((pnotice->ptarget->grfo >> 60) & 1) == 0)
         return 0;
-    if (FIsBasicDerivedFrom(pnotice->ptarget, 0x32)) {
+    if (FIsBasicDerivedFrom(pnotice->ptarget, CID_PO)) {
         if (((JT *)pnotice->ptarget)->NAlertLevel() == 2)
             return 0;
     }
     int fForce = 0;
-    if (FIsBasicDerivedFrom(pnotice->ptarget, 0x34)) {
+    if (FIsBasicDerivedFrom(pnotice->ptarget, CID_JT)) {
         JT *pjt = (JT *)pnotice->ptarget;
         if (pjt->field_0x4CC != -1) {
             if (pjt->attachKind < 5)
@@ -49,7 +51,7 @@ extern "C" int func_00175D00(GOALNOTICE *pnotice)
         }
         if (pjt->field_0xF54 != -1)
             fForce = 1;
-        if (FIsBasicDerivedFrom(pjt, 0x35)) {
+        if (FIsBasicDerivedFrom(pjt, CID_SLY)) {
             switch (((SLY *)pjt)->jts) {
             case 3:
             case 0x15:

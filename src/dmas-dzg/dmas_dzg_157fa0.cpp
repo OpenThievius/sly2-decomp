@@ -10,6 +10,7 @@
 #include "frm.h"
 #include "drawentry.h"
 #include "acr.h"
+#include "vifpacket.h"
 
 struct CLIPPARAM { VECTOR3 v; float w; };
 
@@ -64,7 +65,7 @@ extern "C" PFNPASS D_002BDD88[][2];
 /* appends a DMA call tag: the chain at address is sent, then the stream goes on */
 static inline void AddCallTag(VIFS *pvifs, u32 address)
 {
-    *pvifs->pdwCur = ((u64)address << 32) | 0x50000000;
+    *pvifs->pdwCur = ((u64)address << 32) | VIF_CODE_DIRECT;
     pvifs->pbCur += 16;
 }
 

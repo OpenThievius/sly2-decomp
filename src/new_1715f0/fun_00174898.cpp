@@ -1,5 +1,6 @@
 #include "types.h"
 #include "lo.h"
+#include "stepguard.h"
 /* the object a class 0x4F object belongs to */
 struct OWNED { u8 unknown_0x0[0x200]; LO *powner; };
 extern "C" int FIsBasicDerivedFrom(void *, int);
@@ -8,10 +9,10 @@ extern "C" void *func_00174898(LO *plo)
 {
     if (!plo)
         return 0;
-    if (FIsBasicDerivedFrom(*(LO **)plo->prootEntry, 0x38))
+    if (FIsBasicDerivedFrom(*(LO **)plo->prootEntry, CID_STEPGUARD))
         return *(LO **)plo->prootEntry;
     if (FIsBasicDerivedFrom(plo, 0x4F)) {
-        if (FIsBasicDerivedFrom(*(LO **)((OWNED *)plo)->powner->prootEntry, 0x38))
+        if (FIsBasicDerivedFrom(*(LO **)((OWNED *)plo)->powner->prootEntry, CID_STEPGUARD))
             return *(LO **)((OWNED *)plo)->powner->prootEntry;
         return 0;
     }

@@ -12,7 +12,7 @@ int FPointInAloParts(SO *pso, QW pos)
     for (int ipart = 0; ipart < pso->cgeom; ipart++) {
         GEOM *ppart = &pso->ageom[ipart];
         unsigned long grf = ppart->grf;
-        if ((grf & 0x4000000000000UL) != 0) continue;
+        if ((grf & GEOM_HIDDEN) != 0) continue;
         if ((grf & GEOM_SPHERE) != 0) {
             float radius = ppart->radius;
             float distanceSquared = LaneX(SquaredLength(VectorSub(pos, ppart->pxf->matWorld.row[3])));

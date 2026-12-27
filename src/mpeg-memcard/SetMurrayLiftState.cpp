@@ -8,6 +8,7 @@
 #include "carry.h"
 #include "asega.h"
 #include "iklimb.h"
+#include "stepguard.h"
 struct GADGETSTATE { u8 unknown_0x0[0x1C]; int flag; };
 extern "C" {
 void func_0012E460(void *);
@@ -60,7 +61,7 @@ void SetMurrayLiftState(MURRAY *self, int state)
             ConvertAloMat(&aq[4], self, 0, aq);
             aq[0] = aq[4]; aq[1] = aq[5]; aq[2] = aq[6]; aq[3] = aq[7];
             func_001B72B0(self, 0, aq, &aq[4], &aq[5]);
-            if (FIsBasicDerivedFrom(so, 0x38)) PostGuardStunCommand(so, self);
+            if (FIsBasicDerivedFrom(so, CID_STEPGUARD)) PostGuardStunCommand(so, self);
             CalcMurrayThrow(self, aq[5], ptRelease, &dt, &aq[6], &aq[7]);
             self->field_0x13FC = func_0012DE58(so, so->pxfLinear, 5, aq[5], aq[7], g_2dded0.t + dt);
             so->Slot35(ConvertXfVec(so->pxfLinear->pxfParent, 0, aq[6]));
@@ -104,7 +105,7 @@ detach:
                 self->field_0x1624 = func_0012DD28(self, pik->pxfLower, 5, pik);
                 self->field_0x160C = func_0012DDB0(self, self->field_0x15FC, 5, 5, pik->xf0, &aq[2]);
             }
-            if (FIsBasicDerivedFrom(so, 0x38)) func_00209E88(so);
+            if (FIsBasicDerivedFrom(so, CID_STEPGUARD)) func_00209E88(so);
             VECTOR *pvel = (VECTOR *)&self->velGoal;
             pvel->z = 0.0f;
             pvel->y = 0.0f;

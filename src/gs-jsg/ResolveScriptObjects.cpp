@@ -8,8 +8,8 @@ extern "C" void ResolveScriptObjects(SCRIPT *pscript)
 {
     void *ploContext = pscript;
     for (PCMDNODE *pcmd = (PCMDNODE *)pscript->slPcmd.pvFirst; pcmd != 0; pcmd = pcmd->pcmdNext) {
-        if (pcmd->pcmd.type != 0) {
-            if (pcmd->pcmd.type == 6) {
+        if (pcmd->pcmd.type != PCMDK_Context) {
+            if (pcmd->pcmd.type == PCMDK_Run) {
                 void *plo = PloFindSwObject_thunk(B_003DD490, 4, pcmd->pcmd.oid, ploContext);
                 if (plo != 0 && func_001709A8(plo) == -1)
                     EnsureCrvExcludedRanges(plo);

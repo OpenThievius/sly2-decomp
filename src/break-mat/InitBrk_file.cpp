@@ -597,7 +597,7 @@ void AddSoWaterAcceleration(SO *pso, WATER *pwater)
         OXA *poxa = pso->poxa;
         SpawnSurfaceContactEffects(pso, pwater, g_2dded0.dt, QUAD(velWater), QUAD(posSurface), 0.1f,
                                                ((poxa->aMax[0] - poxa->aMin[0]) + (poxa->aMax[1] - poxa->aMin[1])) * 0.25f);
-    } else if (FIsBasicDerivedFrom(pso, 0x32)) {
+    } else if (FIsBasicDerivedFrom(pso, CID_PO)) {
         AMB **ppamb = &((PO *)pso)->pamb;
         if (ppamb && *ppamb) {
             StopAmb(*ppamb, 0.0f);

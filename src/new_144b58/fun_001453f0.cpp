@@ -7,6 +7,9 @@
 #include "jt.h"
 #include "phys.h"
 #include "link.h"
+#include "sly.h"
+#include "murray.h"
+#include "bentley.h"
 
 extern "C" {
 void func_001EEF98(GOALPARTNERFOLLOW *);
@@ -81,15 +84,15 @@ extern "C" void func_001453F0(GOALPARTNERFOLLOW *pgoal)
                 func_00145B18(pgoal, GOALPARTNERFOLLOWSTATE_Follow);
             } else {
                 switch (CidGetBasic(pgoal->pstep)) {
-                case 0x36:
+                case CID_MURRAY:
                     if (GoalPartnerAttackMurray_FIdle(pgoal->pgoalChild))
                         func_00145B18(pgoal, GOALPARTNERFOLLOWSTATE_Follow);
                     break;
-                case 0x37:
+                case CID_BENTLEY:
                     if (GoalPartnerAttackBentley_FIdle(pgoal->pgoalChild))
                         func_00145B18(pgoal, GOALPARTNERFOLLOWSTATE_Follow);
                     break;
-                case 0x35:
+                case CID_SLY:
                     if (GoalPartnerAttackSly_FIdle(pgoal->pgoalChild))
                         func_00145B18(pgoal, GOALPARTNERFOLLOWSTATE_Follow);
                     break;

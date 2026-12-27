@@ -10,6 +10,9 @@
 #include "tn.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "carrythrow.h"
+#include "jtpipe.h"
+#include "binoc.h"
 
 /* SetJtState: leave the old state (jts), enter the new one, set the substate, stamp the times, set the lookats, start the state's
    sound and apply its animation (an ASEG or a state machine). */
@@ -218,7 +221,7 @@ extern "C" void SetJtState(SLY *psly, int jtsNew, int jtbsNew)
             break;
         }
         case 8: {
-            SetJtPipeState(psly->PvPipe(), -1);
+            SetJtPipeState(psly->PvPipe(), JTPIPES_Nil);
             int jtcs = -1;
             if (jtsNew == 2 && psly->apasegHide[1] != 0) {
                 jtcs = 0xB;
@@ -233,7 +236,7 @@ extern "C" void SetJtState(SLY *psly, int jtsNew, int jtbsNew)
             SetJtZapState(psly->PvZap(), -1);
             break;
         case 0x17:
-            CarryThrow_SetState(psly->PvCarry(), -1);
+            CarryThrow_SetState(psly->PvCarry(), CARRYTHROWS_Nil);
             break;
         case 6:
             bevy_player_p25_1375d0(psly->PvPart1FF0(), -1);
@@ -432,11 +435,11 @@ extern "C" void SetJtState(SLY *psly, int jtsNew, int jtbsNew)
             break;
         }
         case 8:
-            SetJtPipeState(psly->PvPipe(), 0);
+            SetJtPipeState(psly->PvPipe(), JTPIPES_Mount);
             fKeepAnim = 1;
             break;
         case 4:
-            SetBinocState(psly->PvBinoc(), -1);
+            SetBinocState(psly->PvBinoc(), BINOCS_Nil);
             bevy_player_p13_18df50(psly, 0);
             break;
         case 7: {

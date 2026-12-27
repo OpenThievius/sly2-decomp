@@ -52,7 +52,7 @@ extern "C" void SetButtonButtons_149010(BUTTON *, int);
 
 void func_00149010(BUTTON *button)
 {
-    if (FIsBasicDerivedFrom(button->ptarget, 0x34)) {
+    if (FIsBasicDerivedFrom(button->ptarget, CID_JT)) {
         JT *pjt = (JT *)button->ptarget;
         if (pjt->jmpState == 0x11 || (pjt->field_0x2C4 == 3 && g_2dded0.t - pjt->tJmpState < 0.15f)) {
             button->ptarget = 0;

@@ -32,6 +32,11 @@ struct RUMBLE {
 typedef char check_RUMBLE_size[(sizeof(struct RUMBLE) == 0x1C) ? 1 : -1];
 #endif
 
+/* g_2c2d8c: whether the pad rumbles */
+#define RUMBLE_FromSave 1 /* as the save says */
+#define RUMBLE_On 2
+#define RUMBLE_Off 3
+
 #ifdef __cplusplus
 /* Functions that several sources call. */
 void StopRumbleActuators(RUMBLE *rumble);

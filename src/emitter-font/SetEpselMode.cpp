@@ -2,6 +2,7 @@
 #include "clock.h"
 #include "sly2.h"
 #include "epsel.h"
+#include "blot.h"
 extern char B_002E65E0;
 extern "C" void TryAutosave(char *, int);
 extern "C" void SetWantedBlotState(EPSEL *, int);
@@ -33,8 +34,8 @@ extern "C" void SetEpselMode(EPSEL *pepsel, int mode, int sub)
     pepsel->labelAppear = -1;
     pepsel->labelVisible = -1;
     pepsel->labelDisappear = -1;
-    SetWantedBlotState(pepsel, 1);
-    SetBlotState(pepsel, 1);
+    SetWantedBlotState(pepsel, WANTED_BLOT_HIDDEN);
+    SetBlotState(pepsel, BLOT_STATE_HIDDEN);
     pepsel->mode = mode;
     pepsel->sub = sub;
     pepsel->tMode = g_2dded0.tReal;

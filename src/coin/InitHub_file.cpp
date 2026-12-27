@@ -11,6 +11,8 @@
 #include "sw.h"
 #include "job.h"
 #include "sma.h"
+#include "shopmenu.h"
+#include "jt.h"
 
 /* one door of the hub: the state machine animation it belongs to, the button that opens it and the object it starts (-1: none) */
 struct HUBENTRY { int sma; int button; int oid; };
@@ -83,7 +85,7 @@ void UpdateHub(HUB *hub)
                     HUBENTRY *entry = &hub->entry[index];
                     if (entry->sma == GetSmaCur(hub->sma) && FJoyButtonPressed(joy, entry->button) && entry->oid != -1) {
                         if (entry->oid == HUB_OID_SHOP) {
-                            ShopMenu_SetPage(B_003DA150, 0);
+                            ShopMenu_SetPage(B_003DA150, SHOPPAGE_Gadgets);
                             break;
                         }
                         LO *found = PloFindSwObject_thunk(B_003DD490_1D72A8, 4, entry->oid, hub);
@@ -169,7 +171,7 @@ void SetHubState(HUB *hub, int state)
     JOB *job = B_003DD490.pjobCurrent;
     if (job && job->field_0x74 == 0)
         bevy_jobs_162e38(job);
-    int count = CploFindSwObjectsByClass(&B_003DD490, 5, 0x34, 0, 3, players);
+    int count = CploFindSwObjectsByClass(&B_003DD490, 5, CID_JT, 0, 3, players);
     for (int index = 0; index < count; index++) {
         void *player = players[index];
         DeliverJtLoot(player);

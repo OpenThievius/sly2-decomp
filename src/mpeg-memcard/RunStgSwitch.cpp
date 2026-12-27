@@ -2,6 +2,7 @@
 #include "lo.h"
 #include "sw.h"
 #include "stgswitch.h"
+#include "stepguard.h"
 
 extern "C" {
 int FStgSwitchDone(STGSWITCH *);
@@ -38,7 +39,7 @@ void RunStgSwitch(STGSWITCH *psw)
     STGNODE *pnode = &psw->anode[psw->istage];
     RunStgSwitchStage(psw, psw->anode - 1);
     RunStgSwitchStage(psw, pnode);
-    if (psw->ploHit == 0 || !FIsBasicDerivedFrom(psw->ploHit, 0x38) || FIsBasicDerivedFrom(psw->ploHit, 0x3C) != 0)
+    if (psw->ploHit == 0 || !FIsBasicDerivedFrom(psw->ploHit, CID_STEPGUARD) || FIsBasicDerivedFrom(psw->ploHit, 0x3C) != 0)
         SpawnSwHitFx(&B_003DD490, 0, PosLoWorld(psw), psw->ploHit);
     if (pnode->fForward > 0) {
         psw->fPending++;

@@ -2,6 +2,7 @@
 #include "sly2.h"
 #include "murray.h"
 #include "carry.h"
+#include "stepguard.h"
 extern const QW D_002C09D0;
 extern const QW g_2a2dd0;
 extern "C" void DetachMurrayObject(MURRAY *);
@@ -16,7 +17,7 @@ extern "C" void func_001B7AE8(MURRAY *pmurray)
     LO *ploThrown = ((CARRY *)pmurray->ploCarried)->pso;
     pmurray->ploCarried = 0;
     if ((int)(ploThrown->grfo >> 60) & 1) {
-        if (FIsBasicDerivedFrom(ploThrown, 0x38))
+        if (FIsBasicDerivedFrom(ploThrown, CID_STEPGUARD))
             func_00209FB8(ploThrown);
         QW velocity = bevy_camera_follow_track_heading_weight(pmurray, 0, D_002C09D0);
         ploThrown->Slot35(velocity);

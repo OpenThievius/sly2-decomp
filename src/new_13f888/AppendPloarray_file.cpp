@@ -47,7 +47,7 @@ extern "C" void func_0013F990(LO *plo, int nLayer)
 {
     u64 bits = (u64)(nLayer & 0xf) << 0x30;
     plo->grfo = (plo->grfo & 0xfff0ffffffffffffUL) | bits;
-    if (FIsBasicDerivedFrom(plo, 0x30)) {
+    if (FIsBasicDerivedFrom(plo, CID_SO)) {
         for (LO *ploChild = (LO *)((SO *)plo)->dlChild.head; ploChild != 0; ploChild = ploChild->ploNext)
             func_0013F990(ploChild, nLayer);
     }
@@ -152,9 +152,9 @@ extern "C" void LoadSwObjectsFromBrx(LO *ploParent, BufferedStream *pbis, CPloSi
         default:
             if (IsCurrentLevelListed(clevel, aidLevel))
                 break;
-            if (cid == 0x84 || cid == 0x85) {
+            if (cid == CID_JOB || cid == CID_TASK) {
                 LO *plo = PloNew(cid, ploParent, oid, -1);
-                if (cid == 0x84)
+                if (cid == CID_JOB)
                     ((JOB *)plo)->disabled = 1;
                 else
                     ((TASK *)plo)->field_0x50 = 1;

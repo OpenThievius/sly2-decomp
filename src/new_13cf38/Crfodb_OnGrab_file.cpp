@@ -44,7 +44,7 @@ void func_00184130(void *, void *);
 
 extern "C" void Crfodb_OnGrab(CRFODB *pcrfodb, JT *jt)
 {
-    if (FIsBasicDerivedFrom(jt, 0x34) == 0)
+    if (FIsBasicDerivedFrom(jt, CID_JT) == 0)
         return;
     LOOT *plootCarried = pcrfodb->ploot;
     LOOT *plootHeld = jt->plootHeld;

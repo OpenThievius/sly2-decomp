@@ -59,7 +59,7 @@ void UpdateJt(JT *pjt, float dt)
     if (!FActiveCplcy(&B_002DE2E0)) {
         JOY *pjoy = pjt->pjoy;
         if (pjoy->vjoym == 1 && GrfbtnVjoyPressedWithin(pjoy, 0x100, 0.0f)
-            && (B_002DFC00.grfbtnLatest & 0x108) == 0x100) {
+            && (B_002DFC00.grfbtnLatest & (JOYBTN_Select | JOYBTN_R1)) == JOYBTN_Select) {
             ClearPadPressedBits(&B_002DFC00, 0x100);
             GadgetMenu_Open(&B_003DA0F0);
         }

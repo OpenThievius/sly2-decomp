@@ -465,7 +465,7 @@ extern "C" void SleepSo(SO *pso)
     func_001F3900(pso);
     if (pso->poxa != 0) {
         for (GEOM *pgeom = (GEOM *)pso->poxa->dlGeom.head; pgeom != 0; pgeom = pgeom->pgeomNext) {
-            if (!(pgeom->grf & (1UL << 50)))
+            if (!(pgeom->grf & GEOM_HIDDEN))
                 func_001F38A8(pgeom);
         }
     }

@@ -9,6 +9,7 @@
 #include "types.h"
 #include "m2c_macros.h"
 #include "include_asm.h"
+#include "job.h"
 #ifndef __mips__
 #include "sw.h"
 extern "C" s8 B_003DD490[];
@@ -83,7 +84,7 @@ extern "C" void RequestTransition(void *, void *, int, int, unsigned, int);
 
 extern "C" void func_0014C140(s32 grfTransition) {
     SetSndbankMasterVolume(B_003DD040, 0.0f);
-    RequestTransition(B_003DD490, 0, 0x189, -1, grfTransition, -1);
+    RequestTransition(B_003DD490, 0, OID_SPAWN_DEFAULT, -1, grfTransition, -1);
 }
 
 extern "C" s32 PdescFromEpisode(...);
@@ -97,7 +98,7 @@ extern "C" void OnCodeWarpToEpisode(void) {
     if (pdesc == 0) {
         pdesc = PdescFromEpisode(0);
     }
-    RequestTransition_14C190(&B_003DD490_14C190, pdesc, 0x189, -1, 0, -1);
+    RequestTransition_14C190(&B_003DD490_14C190, pdesc, OID_SPAWN_DEFAULT, -1, 0, -1);
 }
 
 INCLUDE_ASM(0X14C1E0);

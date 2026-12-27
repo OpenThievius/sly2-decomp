@@ -14,7 +14,7 @@ void PostBlotLoad(BLOT *blot) {
         B_003DD490.pfont = PloFindSwObject_thunk(&B_003DD490, 0x405, 0x374, blot);
     int height = blot->height;
     blot->pblotSelf = blot;
-    blot->field_0xA8 = -1;
+    blot->field_0xA8 = BLOT_MODAL_NONE;
     int heightScaled = (height << 9) / 0x280;
     float widthScaled = (float)blot->width * GS_LINES_PER_UNIT;
     blot->field_0xA0 = 2048.0f - widthScaled * 0.5f;

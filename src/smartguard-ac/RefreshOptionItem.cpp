@@ -2,6 +2,7 @@
 #include "gamesave.h"
 #include "cref.h"
 #include "pausemenu.h"
+#include "rumble.h"
 extern "C" CRef RefGetGameSaveValue(void *, SAVEDATA *);
 /* the world's save paths psavepathMixerMode, psavepathNoVibration, psavepathReverseLookAround and psavepathReverseAim (sw.h) */
 extern "C" void *B_003E0FC0, *B_003E0FD8, *B_003E0FDC, *B_003E0FE0;
@@ -14,9 +15,6 @@ static inline int ReadSave(void *path)
 }
 
 /* rumble's setting (g_2c2d8c) */
-#define RUMBLE_FromSave 1
-#define RUMBLE_On 2
-#define RUMBLE_Off 3
 
 /* Gives an option's item the kind that shows the current setting. */
 extern "C" void RefreshOptionItem(PAUSEITEM *pitem)

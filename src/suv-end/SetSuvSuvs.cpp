@@ -16,17 +16,17 @@ extern "C" void SetSuvSuvs(EMITTER *emitter, int emitok)
 {
     int emitokOld = emitter->pemitb->emitok;
     if (emitokOld != emitok) {
-        if (emitokOld == 0) {
+        if (emitokOld == EMITOK_POINT) {
             EMITB *emitb = func_002590F0(emitter, 1);
             emitb->emitok = emitok;
             switch (emitok) {
-            case 1:
+            case EMITOK_BOX:
                 emitb->pbox = (EMITBBOX *)Alloc(sizeof(EMITBBOX));
                 break;
-            case 2:
+            case EMITOK_CURVE:
                 emitb->field_0x30 = -1;
                 break;
-            case 3:
+            case EMITOK_MESH:
                 emitb->pemitmesh = (EMITMESH *)Alloc(sizeof(EMITMESH));
                 break;
             }

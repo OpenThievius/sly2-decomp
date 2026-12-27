@@ -61,7 +61,7 @@ void OnGuardAdd(STEPGUARD *pguard, void *ppool)
     }
     if (pguard->field_0xFEC)
         pguard->field_0xFEC->Remove();
-    func_00205438(pguard, 0x9C)->Activate();
+    func_00205438(pguard, GOALCID_Brain)->Activate();
     func_001A58D0(pguard->psensor, pguard, 0xF);
     pguard->psensor->powner = pguard;
     pguard->psensor->poxa = pguard->poxa;

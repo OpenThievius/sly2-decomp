@@ -144,7 +144,7 @@ extern "C" void InitSpawnRecord(EMITB *record)
 {
     memset(record, 0, sizeof(EMITB));
     record->cref = 1;
-    record->emitpk = -1;
+    record->emitpk = EMITPK_NONE;
     *(STARTDEFAULTS *)&record->emitok = g_2de5b0;
     record->emitv = *(EMITV *)&B_002DE5F0;
 }

@@ -3,6 +3,7 @@
 #include "gadgetobj.h"
 #include "jobmgr.h"
 #include "sly2.h"
+#include "carrythrow.h"
 extern "C" {
 extern JOBMGR B_002DEB30;
 void bevy_camera_follow_activity(JOBMGR *, int, void *);
@@ -31,7 +32,7 @@ extern "C" void UseBentleyGadget(BENTLEY *pbentley, int gadget)
     case 0xD: {
         BENTLEYSLOT *pslot = PslotBentleyGadget(pbentley, gadget);
         if (pbentley->field_0x11B4 >= 4 && pbentley->field_0x11B4 <= 6) {
-            CarryThrow_SetState(pbentley->PvCarry(), 7);
+            CarryThrow_SetState(pbentley->PvCarry(), CARRYTHROWS_Throw);
             return;
         }
         plo = pslot->plo;
@@ -52,7 +53,7 @@ extern "C" void UseBentleyGadget(BENTLEY *pbentley, int gadget)
             pbentley->pgadgetLeased = pnew;
             GrfbtnJtGadget(pbentley, gadget);
             SetBentleyState(pbentley, 0xC);
-            CarryThrow_SetState(pbentley->PvCarry(), 4);
+            CarryThrow_SetState(pbentley->PvCarry(), CARRYTHROWS_Aim);
             return;
         }
         SpendJtGadgetPower(pbentley, gadget);

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "blot.h"
+#include "fbsprite.h"
 
 extern "C" {
 s32 FBlotLabelPlaying(BLOT *, s32);
@@ -35,7 +36,7 @@ void JobBlot_Update(JOBBLOT *blot) {
             }
         }
     }
-    if (FBlotLabelPlaying(blot, 0x314) != 0) {
+    if (FBlotLabelPlaying(blot, ROOT_SPRITE_LABEL) != 0) {
         sprintf(D_002C3EC0, RO_002A8AA0, ctaskRequiredComplete);
         sprintf(D_002C3EC0 + 0x30, RO_002A8AA0, blot->ctaskRequired);
         sprintf(D_002C3EC0 + 0x60, RO_002A8AA0, blot->ctaskRequired - ctaskRequiredComplete);

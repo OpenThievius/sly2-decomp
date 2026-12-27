@@ -76,11 +76,11 @@ static inline void AddDirect(VIFS *pv, int cqw, void *pqw)
 void DrawMovieBitmapCharacter(BITMAPCHARACTER *pcharacter, AFFINE2D *pmatrix, SHAPEPARAM *pparam)
 {
     switch (pcharacter->kind) {
-    case 6:
+    case MOVIE_CHARACTER_WINDOW:
         if (pcharacter->pbitmap == 0)
             return;
         break;
-    case 7:
+    case MOVIE_CHARACTER_BITMAP:
         if (pcharacter->field_0x1C == 0)
             return;
         break;

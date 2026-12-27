@@ -15,6 +15,7 @@
 #include "xf.h"
 #include "emitter_lookat_api.h"
 #include "sdk_api.h"
+#include "jt.h"
 #ifndef __mips__
 #endif
 
@@ -184,7 +185,7 @@ extern "C" void HandleAsegaEvent(ASEGA *pasega, ASEGEVENT *pevt)
         SetAloSelectedOid(pasega->paloRoot, -1);
         break;
     case 24:
-        if (pasega->paloRoot != 0 && FIsBasicDerivedFrom(pasega->paloRoot, 0x34) != 0)
+        if (pasega->paloRoot != 0 && FIsBasicDerivedFrom(pasega->paloRoot, CID_JT) != 0)
             SetJtLookLimits(pasega->paloRoot, (LM *)pevt->pv, (LM *)pevt->pv + 1, (LM *)pevt->pv + 2);
         break;
     }

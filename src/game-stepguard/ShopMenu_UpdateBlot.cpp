@@ -17,7 +17,7 @@ extern float RO_002C35B0;
 }
 void ShopMenu_UpdateBlot(SHOPMENU *menu)
 {
-    if (menu->pblot->blots != 2) return;
+    if (menu->pblot->blots != BLOT_STATE_VISIBLE) return;
     AFFINE2D xf;
     memset(&xf, 0, sizeof(xf));
     xf.d = 1.0f;

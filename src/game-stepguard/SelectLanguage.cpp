@@ -3,6 +3,7 @@
 #include "titlemenu.h"
 #include "pausemenu.h"
 #include "ub_light_api.h"
+#include "job.h"
 
 extern "C" void RequestTransition(SW *, int, int, int, int, int);
 extern "C" SW B_003DD490;
@@ -15,9 +16,9 @@ void SelectLanguage(LANGUAGEMENU *menu)
     PAUSEITEM *item = (PAUSEITEM *)menu;
 #ifdef VERSION_EU
     func_001A2BD0(g_languageChosen = item->citemSub);
-    RequestTransition(&B_003DD490, 0, 0x189, -1, 0, -1);
+    RequestTransition(&B_003DD490, 0, OID_SPAWN_DEFAULT, -1, 0, -1);
 #else
     func_001A2BD0(item->citemSub);
-    RequestTransition(&B_003DD490, 0, 0x189, -1, 1, -1);
+    RequestTransition(&B_003DD490, 0, OID_SPAWN_DEFAULT, -1, 1, -1);
 #endif
 }

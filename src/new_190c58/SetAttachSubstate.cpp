@@ -4,6 +4,7 @@
 #include "vu0inline.h"
 #include "attachpole.h"
 #include "clock.h"
+#include "sly.h"
 
 #include "attach.h"
 #include "asega.h"
@@ -448,7 +449,7 @@ extern "C" void SetAttachSubstate(ATTACH *pattach, int substate)
         ApplyAsegToHandle(paseg, pattach->pjt, t, svt, grfapl, &pattach->pjt->field_0x1030);
         func_001F1448(psm, pattach->pjt, -1, grfapl, &pattach->pjt->field_0x1034);
         pattach->pjt->Slot90();
-        if (FIsBasicDerivedFrom((LO *)pattach->pjt, 0x35) != 0)
+        if (FIsBasicDerivedFrom((LO *)pattach->pjt, CID_SLY) != 0)
             SetJtLookats(pattach->pjt, grfLookats);
     }
 }

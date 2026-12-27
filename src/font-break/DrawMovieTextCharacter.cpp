@@ -98,7 +98,7 @@ extern "C" void DrawMovieTextCharacter(TEXTCHARACTER *pchar, AFFINE2D *pxf, SHAP
                     float over = span - pchar->width * scale;
                     float end = (span + GMax(over, 0.0f) + gap) * 0.01f;
                     end = GMax(end, B_003DA0C0.tHold);
-                    if (end <= elapsed) SetHudLabelState(&B_003DA0C0, 3);
+                    if (end <= elapsed) SetHudLabelState(&B_003DA0C0, HUDLABEL_STATE_Leaving);
                 }
                 pxf->e -= phase / period * span;
             }

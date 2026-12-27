@@ -4,6 +4,7 @@
 #include "murray.h"
 #include "vu0inline.h"
 #include "ps2inline.h"
+#include "stepguard.h"
 
 extern "C" {
 void DetachMurrayObject(MURRAY *pmurray);
@@ -21,7 +22,7 @@ extern "C" void ThrowMurrayObject(MURRAY *pmurray)
     LO *ploThrown = ((CARRY *)pmurray->ploCarried)->pso;
     pmurray->ploCarried = 0;
     if ((int)(ploThrown->grfo >> 60) & 1) {
-        if (FIsBasicDerivedFrom(ploThrown, 0x38))
+        if (FIsBasicDerivedFrom(ploThrown, CID_STEPGUARD))
             func_00209FB8(ploThrown);
         float distance = LaneX(SqrtX(SquaredLengthXy(VectorSub(PosLoWorld(ploThrown), pmurray->posThrowTarget))));
         float time = distance / pmurray->field_0x1414;

@@ -5,6 +5,7 @@
 #include "murray.h"
 #include "so.h"
 #include "xf.h"
+#include "carrythrow.h"
 extern "C" {
 extern QW g_2a2dd0;
 extern MURRAY *g_2f7900;
@@ -49,7 +50,7 @@ extern "C" void func_00136530(BENTLEY *pbentley, int newState)
     switch (newState) {
     case -1:
         if (g_2f7900->state == 0xF && g_2f7900->stateCarry != 7)
-            CarryThrow_SetState(g_2f7900->PvCarry(), 0);
+            CarryThrow_SetState(g_2f7900->PvCarry(), CARRYTHROWS_Hold);
         return;
     case 0: {
         MATRIX4 mat;

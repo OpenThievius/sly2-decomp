@@ -2,6 +2,7 @@
 #include "textid.h"
 #include "joy.h"
 #include "sw.h"
+#include "jt.h"
 struct AMB;
 
 extern "C" {
@@ -27,7 +28,7 @@ void GadgetMenu_Update(GADGETMENU *menu)
         return;
     }
     void *pjt = PpoSwFocusBase(&B_003DD490);
-    if (pjt == 0 || FIsBasicDerivedFrom(pjt, 0x34) == 0) {
+    if (pjt == 0 || FIsBasicDerivedFrom(pjt, CID_JT) == 0) {
         GadgetMenu_SetPage(menu, -1);
         return;
     }

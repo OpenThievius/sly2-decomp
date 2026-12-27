@@ -8,7 +8,7 @@ int FTaskComplete(TASK *);
 
 void JobMenu_UpdateBlot(JOBMENU *pjobmenu)
 {
-    if (pjobmenu->pblot->blots != 2)
+    if (pjobmenu->pblot->blots != BLOT_STATE_VISIBLE)
         return;
     for (int irow = 0; irow < pjobmenu->cent; irow++) {
         JOBROW *prow = &pjobmenu->aent[irow];

@@ -7,6 +7,9 @@
 #include "clock.h"
 #include "vu0inline.h"
 #include "sma.h"
+#include "carrythrow.h"
+#include "jtpipe.h"
+#include "binoc.h"
 extern "C" {
 extern QW g_2a2dd0;
 extern SO *g_2dd5bc; /* Bentley */
@@ -106,7 +109,7 @@ extern "C" void SetMurrayState(MURRAY *pmurray, int state)
         break;
     case MURRAYS_CarryThrow:
         pmurray->psoCarry->Remove();
-        CarryThrow_SetState(pmurray->PvCarry(), -1);
+        CarryThrow_SetState(pmurray->PvCarry(), CARRYTHROWS_Nil);
         SetSoCnstrForce(pmurray, 0);
         break;
     case MURRAYS_Run: case 10: {
@@ -118,7 +121,7 @@ extern "C" void SetMurrayState(MURRAY *pmurray, int state)
         pmurray->psmaPartner = 0;
         break;
     case MURRAYS_Pipe:
-        SetJtPipeState(pmurray->PvPipe(), -1);
+        SetJtPipeState(pmurray->PvPipe(), JTPIPES_Nil);
         break;
     }
     int stateOld = pmurray->state;
@@ -148,7 +151,7 @@ extern "C" void SetMurrayState(MURRAY *pmurray, int state)
         prunblend = pmurray->runBlendA;
         goto startRunBlend;
     case MURRAYS_Zap:
-        SetBinocState(pmurray->PvBinoc(), -1);
+        SetBinocState(pmurray->PvBinoc(), BINOCS_Nil);
         break;
     case MURRAYS_Flop:
         func_001B6DA8(pmurray, 0);
@@ -199,7 +202,7 @@ extern "C" void SetMurrayState(MURRAY *pmurray, int state)
     case MURRAYS_CarryThrow:
         pmurray->psoCarry->Add();
         pmurray->psoCarriedMurray = g_2dd5bc;
-        CarryThrow_SetState(pmurray->PvCarry(), 0);
+        CarryThrow_SetState(pmurray->PvCarry(), CARRYTHROWS_Hold);
         SetSoCnstrForce(pmurray, 1);
         pmurray->Slot35(g_2a2dd0);
         return;
@@ -211,7 +214,7 @@ extern "C" void SetMurrayState(MURRAY *pmurray, int state)
         pmurray->velGoal = g_2a2dd0;
         break;
     case MURRAYS_Pipe:
-        SetJtPipeState(pmurray->PvPipe(), 0);
+        SetJtPipeState(pmurray->PvPipe(), JTPIPES_Mount);
         return;
     case 21: {
         pasegNew = pmurray->pasegState21;

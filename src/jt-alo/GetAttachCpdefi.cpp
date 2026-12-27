@@ -115,7 +115,7 @@ void GetAttachCpdefi(ATTACH *pattach, CPDEFI *pcpdefi)
     switch (pattach->kind) {
     case 0:
     case 13:
-        pcpdefi->cfk = 1;
+        pcpdefi->cfk = TNFOLLOW_ALONG;
         break;
     case 1:
     case 3:

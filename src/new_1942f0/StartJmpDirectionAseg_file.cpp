@@ -26,6 +26,7 @@
 #include "stackframe.h"
 #include "vectorquad.h"
 #include "cstackframe.h"
+#include "carrythrow.h"
 #ifndef __mips__
 #include "sw.h"
 extern SW B_003DD490;
@@ -771,7 +772,7 @@ extern "C" void UpdateJmpBodyState(JMP *pjmp)
         switch (pjmp->state) {
         case 0:
             if (D_002BF818 < g_2dded0.t - pjmp->tState) {
-                if (!(pjoy->grfbtn & 0x40) && pjmp->field_0x40 != 3) {
+                if (!(pjoy->grfbtn & JOYBTN_Cross) && pjmp->field_0x40 != 3) {
                     pjmp->field_0x24 = 1;
                 }
                 SetJmpBodyState(pjmp, 1, pjmp->pasega);
@@ -816,7 +817,7 @@ extern "C" void UpdateJmpBodyState(JMP *pjmp)
                         TFindAsegLabel__FP4ASEG3OID(g_2f7900->pasegCarryThrow, 0x1C7) <=
                     g_2dded0.t &&
                 g_2f7900->stateCarry != 3) {
-                CarryThrow_SetState(g_2f7900->PvCarry(), 3);
+                CarryThrow_SetState(g_2f7900->PvCarry(), CARRYTHROWS_PickUp);
             } else if (pjmp->pjt->pxfLinear->tArrive < g_2dded0.t) {
                 bevy_player_p14_jts8_enter(pjmp);
             }
@@ -2543,7 +2544,7 @@ extern "C" void JtbsChooseJtLanding(JMP *pjmp, LO *ploForce)
 
     if (FIsBasicDerivedFrom(pjmp->pjt, CID_BENTLEY)) {
         MURRAY *pmurray = g_2f7900;
-        if (pmurray && pmurray->state == 15 && !pmurray->stateCarry) {
+        if (pmurray && pmurray->state == MURRAYS_CarryThrow && !pmurray->stateCarry) {
             OXA *apoxa[2];
             OXAFILTER filter;
             QW posCarry = PosLoWorld(pmurray->psoCarry);

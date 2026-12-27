@@ -45,7 +45,7 @@ void SetGuardMode(STEPGUARD *pguard, int mode)
         func_00206E50(pguard);
         break;
     case 14: {
-        GOALANIM *pgoal = (GOALANIM *)func_00205458(pguard, 0x9D);
+        GOALANIM *pgoal = (GOALANIM *)func_00205458(pguard, GOALCID_Anim);
         if (pgoal != 0) {
             ASEGA *pasega = func_00209518(pgoal->panimref);
             if (pasega != 0) {
@@ -55,8 +55,8 @@ void SetGuardMode(STEPGUARD *pguard, int mode)
         break;
     }
     case 21: {
-        GOALBRAIN *pgoal = (GOALBRAIN *)func_00205458(pguard, 0x9C);
-        if (pgoal != 0 && pgoal->cmd.type == 0x12 && (void *)pgoal->cmd.args.arg == PpoSwFocusBase(B_003DD490) &&
+        GOALBRAIN *pgoal = (GOALBRAIN *)func_00205458(pguard, GOALCID_Brain);
+        if (pgoal != 0 && pgoal->cmd.type == GOALCMDK_Flee && (void *)pgoal->cmd.args.arg == PpoSwFocusBase(B_003DD490) &&
             pgoal->cmd.args.argf == 3.4028235e38f) {
             GoalBrain_ChooseNextCommand(pgoal);
         }
@@ -77,7 +77,7 @@ void SetGuardMode(STEPGUARD *pguard, int mode)
         func_00206DB0(pguard);
         break;
     case 14: {
-        GOALANIM *pgoal = (GOALANIM *)func_00205458(pguard, 0x9D);
+        GOALANIM *pgoal = (GOALANIM *)func_00205458(pguard, GOALCID_Anim);
         if (pgoal != 0) {
             ASEGA *pasega = func_00209518(pgoal->panimref);
             if (pasega != 0) {
@@ -91,17 +91,17 @@ void SetGuardMode(STEPGUARD *pguard, int mode)
         break;
     }
     case 21: {
-        GOALBRAIN *pgoal = (GOALBRAIN *)func_00205458(pguard, 0x9C);
+        GOALBRAIN *pgoal = (GOALBRAIN *)func_00205458(pguard, GOALCID_Brain);
         if (pgoal != 0) {
             switch (pgoal->cmd.type) {
-            case 1:
-            case 2:
-            case 3:
-            case 4:
-            case 12:
-            case 16:
-            case 17:
-            case 18:
+            case GOALCMDK_Idle:
+            case GOALCMDK_Search:
+            case GOALCMDK_Anim:
+            case GOALCMDK_Notice:
+            case GOALCMDK_B2:
+            case GOALCMDK_GotoTarget:
+            case GOALCMDK_Anim9E:
+            case GOALCMDK_Flee:
                 GoalBrain_ChooseNextCommand(pgoal);
                 break;
             }

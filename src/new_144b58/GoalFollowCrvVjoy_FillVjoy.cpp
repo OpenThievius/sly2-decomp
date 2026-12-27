@@ -60,14 +60,14 @@ extern "C" void GoalFollowCrvVjoy_FillVjoy(GOALFOLLOWCRVVJOY *pgoal, JOY *pjoy)
         pjoy->radStick = atan2f(LaneYInGeneralRegister(flat), LaneX(flat));
     }
     if (pgoal->field_0xCC != 0)
-        pjoy->grfbtn |= 8;
+        pjoy->grfbtn |= JOYBTN_R1;
     if (pgoal->pjoy != 0) {
         if (pgoal->tDelay < g_2dded0.t - pgoal->tState) {
             JT *pjt = (JT *)pgoal->pjoy->field_0x7C;
             int fCopy = 1;
             int fFar = D_FLT_002BD2F0 < XyDistance(PosLoWorld(pgoal->pstep), PosLoWorld(pjt));
             if (fFar)
-                pjoy->grfbtn |= 8;
+                pjoy->grfbtn |= JOYBTN_R1;
             if (FIsBasicDerivedFrom(pjt, CID_JT))
                 fCopy = pjt->Slot89() != 0;
             if (fCopy) {

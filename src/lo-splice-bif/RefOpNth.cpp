@@ -1,13 +1,14 @@
 #include "sly2.h"
 #include "cref.h"
 #include "timedcall.h"
+#include "splicebuiltins.h"
 struct CFrame;
 
 /* The item of the list in the first argument at the index in the second, counted from 0. */
 CRef RefOpNth(int carg, CRef *aref, CFrame *pframe)
 {
     CRef refResult;
-    refResult.SetTag((TAGK)0);
+    refResult.SetTag(SCRIPT_TAG_EMPTY_LIST);
     if (aref[0].m_tagk == TAGK_Pair) {
         CRef *prefIndex = &aref[1];
         int ipair = 0;

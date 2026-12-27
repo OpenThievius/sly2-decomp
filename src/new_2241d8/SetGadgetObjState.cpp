@@ -8,6 +8,7 @@
 #include "sw.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "stepguard.h"
 
 extern "C" {
 void func_0012E460(ACTVAL **);
@@ -89,7 +90,7 @@ extern "C" void SetGadgetObjState(GADGETOBJ *pgadget, int state)
         } else {
             SetSoCnstrTorque(pgadget, 1);
             LO *aplo[32];
-            int cplo = CploFindSwObjectsByClass(&B_003DD490, 0x105, 0x38, 0, 32, aplo);
+            int cplo = CploFindSwObjectsByClass(&B_003DD490, 0x105, CID_STEPGUARD, 0, 32, aplo);
             LO *ploBest = g_2e1e40;
             float sBest = 3.4028235e38f;
             for (int iplo = 0; iplo < cplo; iplo++) {

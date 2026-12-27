@@ -6,5 +6,5 @@ void func_00145B18(struct GOALPARTNERFOLLOW *pgoal, s32 state);
 
 void func_001450B0(struct GOALPARTNERFOLLOW *pgoal) {
     Goal_Deactivate(pgoal);
-    func_00145B18(pgoal, -1);
+    func_00145B18(pgoal, GOALPARTNERFOLLOWSTATE_Nil);
 }

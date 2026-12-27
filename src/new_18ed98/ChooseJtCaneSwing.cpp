@@ -30,7 +30,7 @@ extern "C" int ChooseJtCaneSwing(SLY *psly)
         if (LaneX(SqrtX(SquaredLengthXy(difference))) < D_002BF4AC)
             fNear = FCheckLm__FP2LMf(&D_002BF4B0, LaneZInGeneralRegister(difference)) != 0;
         if (fNear) {
-            GOALGRAB *pgoal = (GOALGRAB *)GoalStack_PgoalFind(((STEPGUARD *)psly->field_0x10DC)->pgoalstack(), 0xB1);
+            GOALGRAB *pgoal = (GOALGRAB *)GoalStack_PgoalFind(((STEPGUARD *)psly->field_0x10DC)->pgoalstack(), GOALCID_Grab);
             if (pgoal != 0 && pgoal->psoHeld == psly) {
                 int phase = pgoal->phase;
                 if (phase < 2) {

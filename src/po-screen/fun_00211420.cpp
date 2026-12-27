@@ -17,7 +17,7 @@ void func_00211420(char *pchzDest)
     int sid = -1;
     JT *pjt = (JT *)PpoSwFocusBase(&B_003DD490);
     if (pjt != 0) {
-        if (FIsBasicDerivedFrom(pjt, 0x34)) {
+        if (FIsBasicDerivedFrom(pjt, CID_JT)) {
             COIN *pcarried = (COIN *)pjt->pcarried;
             if (pcarried != 0) {
                 int kind = pjt->attachKind;

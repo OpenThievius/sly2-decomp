@@ -2,6 +2,10 @@
 #include "goals.h"
 #include "clock.h"
 #include "po.h"
+#include "joy.h"
+#include "sly.h"
+#include "murray.h"
+#include "bentley.h"
 
 struct STEP;
 
@@ -27,7 +31,7 @@ extern "C" void func_00145B18(GOALPARTNERFOLLOW *pgoal, int state)
         GOALFOLLOWCRVVJOY *pgoalLook = (GOALFOLLOWCRVVJOY *)func_00205438(pgoal->pstep, GOALCID_FollowCrvVjoy);
         if (FIsBasicDerivedFrom(pgoal->ploLeader, CID_PO) != 0) {
             pgoalLook->pjoy = ((PO *)pgoal->ploLeader)->pjoy;
-            pgoalLook->grfbtnCopy = 8;
+            pgoalLook->grfbtnCopy = JOYBTN_R1;
             pgoalLook->tDelay = GRandInRange(0.1f, 0.3f);
         }
         func_001457A8(pgoal);
@@ -39,19 +43,19 @@ extern "C" void func_00145B18(GOALPARTNERFOLLOW *pgoal, int state)
         break;
     case GOALPARTNERFOLLOWSTATE_Attack: {
         switch (CidGetBasic(pgoal->pstep)) {
-        case 0x36: {
+        case CID_MURRAY: {
             GOALPARTNERATTACK *pgoalAttack = (GOALPARTNERATTACK *)func_00205438(pgoal->pstep, GOALCID_PartnerAttackMurray);
             pgoalAttack->ploTarget = pgoal->ploTarget;
             pgoalAttack->Activate();
             break;
         }
-        case 0x37: {
+        case CID_BENTLEY: {
             GOALPARTNERATTACK *pgoalAttack = (GOALPARTNERATTACK *)func_00205438(pgoal->pstep, GOALCID_PartnerAttackBentley);
             pgoalAttack->ploTarget = pgoal->ploTarget;
             pgoalAttack->Activate();
             break;
         }
-        case 0x35: {
+        case CID_SLY: {
             GOALPARTNERATTACK *pgoalAttack = (GOALPARTNERATTACK *)func_00205438(pgoal->pstep, GOALCID_PartnerAttackSly);
             pgoalAttack->ploTarget = pgoal->ploTarget;
             pgoalAttack->Activate();

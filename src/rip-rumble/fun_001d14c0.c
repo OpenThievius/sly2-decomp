@@ -22,5 +22,5 @@ void func_001D14C0(struct VEHICLE *vehicle) {
     if (psma != 0) {
         SnapSmaToGoal(psma, *psma->psm->poidGoal);
     }
-    SetVehicleState(vehicle, 0);
+    SetVehicleState(vehicle, VEHICLESTATE_Parked);
 }

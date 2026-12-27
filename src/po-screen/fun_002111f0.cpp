@@ -13,7 +13,7 @@ char *strcpy(char *, const char *);
 
 void func_002111F0(char *pchzDest, int igadget) {
     JT *pjt = (JT *)PpoSwFocusBase(&B_003DD490);
-    if (pjt == 0 || FIsBasicDerivedFrom(pjt, 0x34) == 0)
+    if (pjt == 0 || FIsBasicDerivedFrom(pjt, CID_JT) == 0)
         return;
     GADGETLIST *pgadgets = pjt->pgadgetlist;
     if (pgadgets == 0 || igadget >= pgadgets->count)

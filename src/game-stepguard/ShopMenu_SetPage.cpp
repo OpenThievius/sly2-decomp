@@ -26,7 +26,7 @@ void ShopMenu_SetPage(SHOPMENU *shop, int page)
         SetClockRate(&g_2dded0, 0, 0.0f);
         SetHandsOff(&B_003DD490, 0);
         shop->Slot10();
-        SetBlotState(shop->pblot, 1);
+        SetBlotState(shop->pblot, BLOT_STATE_HIDDEN);
     }
     int pagePrev = shop->mode;
     shop->mode = page;
@@ -37,8 +37,8 @@ void ShopMenu_SetPage(SHOPMENU *shop, int page)
         SetClockRate(&g_2dded0, 0, 1.0f);
         ClearHandsOff(&B_003DD490, 0);
         shop->Slot11();
-        if (shop->pblot->blots > 0)
-            SetWantedBlotState(shop->pblot, 1);
+        if (shop->pblot->blots > BLOT_STATE_RELEASED)
+            SetWantedBlotState(shop->pblot, WANTED_BLOT_HIDDEN);
         shop->labelDialog = -1;
         shop->labelUp = -1;
         shop->labelDown = -1;
@@ -49,10 +49,10 @@ void ShopMenu_SetPage(SHOPMENU *shop, int page)
         shop->pblot->labelVisible = 0x4D5;
         shop->pblot->labelDisappear = 0x4D6;
         if (pagePrev == SHOPPAGE_Loot) {
-            SetBlotState(shop->pblot, 1);
-            SetBlotState(shop->pblot, 2);
+            SetBlotState(shop->pblot, BLOT_STATE_HIDDEN);
+            SetBlotState(shop->pblot, BLOT_STATE_VISIBLE);
         } else {
-            SetWantedBlotState(shop->pblot, 2);
+            SetWantedBlotState(shop->pblot, WANTED_BLOT_VISIBLE);
         }
         SetEmitterUnpositioned(NewEmitter(MENUSFX_Move), 0);
         break;
@@ -62,10 +62,10 @@ void ShopMenu_SetPage(SHOPMENU *shop, int page)
         shop->pblot->labelVisible = 0x49C;
         shop->pblot->labelDisappear = 0x49D;
         if (pagePrev == SHOPPAGE_Gadgets) {
-            SetBlotState(shop->pblot, 1);
-            SetBlotState(shop->pblot, 2);
+            SetBlotState(shop->pblot, BLOT_STATE_HIDDEN);
+            SetBlotState(shop->pblot, BLOT_STATE_VISIBLE);
         } else {
-            SetWantedBlotState(shop->pblot, 2);
+            SetWantedBlotState(shop->pblot, WANTED_BLOT_VISIBLE);
         }
         SetEmitterUnpositioned(NewEmitter(MENUSFX_Move), 0);
         break;

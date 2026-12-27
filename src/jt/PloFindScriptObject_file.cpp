@@ -10,6 +10,7 @@
 #include "goal.h"
 #include "goals.h"
 #include "guardscriptbeh.h"
+#include "script.h"
 
 extern "C" SW B_003DD490;
 
@@ -65,7 +66,7 @@ extern "C" void ExecuteGuardScriptCmd(GUARDSCRIPTBEH *self, PCMD *cmd) {
     int *argument;
     int asegResult;
     switch ((unsigned)cmd->type) {
-    case 0:
+    case PCMDK_Context:
         self->context = (sptr)PloFindScriptObject_1715F0(self, cmd->oid);
     default:
         break;
@@ -75,7 +76,7 @@ extern "C" void ExecuteGuardScriptCmd(GUARDSCRIPTBEH *self, PCMD *cmd) {
     case 2:
         ((STEPGUARD *)self->pstep)->field_0x2D4 = *(LM *)&((PCMDPAYLOAD *)cmd)->payload;
         break;
-    case 3:
+    case PCMDK_Teleport:
         func_00171AF8_1715F0(self, PloFindScriptObject_1715F0(self, cmd->oid), &position, &heading);
         TeleportGuardScript_1715F0(self, *(QW *)&position, heading);
         break;
@@ -84,7 +85,7 @@ extern "C" void ExecuteGuardScriptCmd(GUARDSCRIPTBEH *self, PCMD *cmd) {
         self->HandleSpliceEvent(4, 0, 1, (sptr)&argument, 0);
         break;
     }
-    case 5: {
+    case PCMDK_Pause: {
         STEPGUARD *pguard = (STEPGUARD *)self->pstep;
         switch (pguard->modePath) {
         case 2: {
@@ -96,14 +97,14 @@ extern "C" void ExecuteGuardScriptCmd(GUARDSCRIPTBEH *self, PCMD *cmd) {
             break;
         }
         case -1: {
-            func_00205438(pguard, 0x9E)->Activate();
+            func_00205438(pguard, GOALCID_Anim9E)->Activate();
             break;
         }
         }
         self->fWaiting = 1;
         break;
     }
-    case 6: {
+    case PCMDK_Run: {
         LO *plo = PloFindScriptObject_1715F0(self, self->pcmd->oid);
         if (plo != 0) {
             STEPGUARD *pguard = (STEPGUARD *)self->pstep;
@@ -140,7 +141,7 @@ extern "C" void ExecuteGuardScriptCmd(GUARDSCRIPTBEH *self, PCMD *cmd) {
         }
         break;
     }
-    case 7: {
+    case PCMDK_Goto: {
         InitGoalTarget(&target);
         PCMD *current = self->pcmd;
         int objectId = current->oid;
@@ -160,7 +161,7 @@ extern "C" void ExecuteGuardScriptCmd(GUARDSCRIPTBEH *self, PCMD *cmd) {
         STEPGUARD *pguard = (STEPGUARD *)self->pstep;
         int mode = pguard->modePath;
         if (mode == -1) {
-            GOALGOTO *obj = (GOALGOTO *)func_00205438(pguard, 0xBA);
+            GOALGOTO *obj = (GOALGOTO *)func_00205438(pguard, GOALCID_Goto);
             SetGoalTarget(obj, &target);
             int other = ((PCMDGOTO *)cmd)->field_0x10;
             if (other != mode) obj->ptarget = PloFindScriptObject_1715F0(self, other);
@@ -171,10 +172,10 @@ extern "C" void ExecuteGuardScriptCmd(GUARDSCRIPTBEH *self, PCMD *cmd) {
         self->fWaiting = 1;
         break;
     }
-    case 8:
+    case PCMDK_Aseg:
         ApplyAseg(PloFindScriptObject_1715F0(self, cmd->oid), 0, 0.0f, 1.0f, 0, &asegResult);
         break;
-    case 10: {
+    case PCMDK_Jump: {
         PCMD *pcmdLabel = PcmdFindScriptLabel(self->pscript, cmd->oid);
         if (pcmdLabel != 0) self->pcmd = pcmdLabel;
         break;
@@ -185,9 +186,9 @@ extern "C" void ExecuteGuardScriptCmd(GUARDSCRIPTBEH *self, PCMD *cmd) {
     case 12:
         func_001EF038(self);
         break;
-    case 13: {
+    case PCMDK_Leap: {
         LO *plo = PloFindScriptObject_1715F0(self, self->pcmd->oid);
-        GOALJUMP *obj = (GOALJUMP *)func_00205438((STEPGUARD *)self->pstep, 0xAC);
+        GOALJUMP *obj = (GOALJUMP *)func_00205438((STEPGUARD *)self->pstep, GOALCID_Jump);
         obj->ploTarget = plo;
         obj->fTrackTarget = 1;
         obj->fFacing = ((PCMDVALUE *)cmd)->value;
@@ -195,7 +196,7 @@ extern "C" void ExecuteGuardScriptCmd(GUARDSCRIPTBEH *self, PCMD *cmd) {
         self->fWaiting = 1;
         break;
     }
-    case 14: {
+    case PCMDK_Anim: {
         ANIMREF *animref = &self->animref;
         ResetAnimref(animref, self->pstep);
         self->animref.oid = cmd->oid;
@@ -203,14 +204,14 @@ extern "C" void ExecuteGuardScriptCmd(GUARDSCRIPTBEH *self, PCMD *cmd) {
         BindAnimref(animref, self->pstep);
         STEPGUARD *pguard = (STEPGUARD *)self->pstep;
         if (pguard->modePath == -1) {
-            GOALANIM *obj = (GOALANIM *)func_00205438(pguard, 0x9D);
+            GOALANIM *obj = (GOALANIM *)func_00205438(pguard, GOALCID_Anim);
             obj->panimref = animref;
             obj->Activate();
             self->fWaiting = 1;
         }
         break;
     }
-    case 15:
+    case PCMDK_Alarm:
         EnsureSggAlarm__FP3SGGP5ALARM_1715F0(PloFindScriptObject_1715F0(self, cmd->oid), ((PCMDVALUE *)cmd)->value);
         break;
     }
@@ -252,7 +253,7 @@ extern "C" void func_00171C18(GUARDSCRIPTBEH *script, SCRIPTRESUME *pose) {
         pose->pcmd = command;
         pose->context = script->context;
         if (command != 0) {
-            if (command->type == 6) {
+            if (command->type == PCMDK_Run) {
                 pose->s = ((GOALFOLLOWCURVE *)script->pgoalChild)->s;
             }
         }
@@ -288,7 +289,7 @@ extern "C" void GoalBrain_SetCommand(void *behavior, int *message);
 extern "C" void func_00171CF8(void *guard, s32 commandArgument) {
     GOALCMD command;
 
-    void *behavior = func_00205458(guard, 0x9C);
+    void *behavior = func_00205458(guard, GOALCID_Brain);
     if (behavior != 0) {
         memset_171CF8(&command, 0, sizeof(command));
         command.type = GOALCMDK_Script;
@@ -305,7 +306,7 @@ extern "C" void *memset_171D58(void *, int, unsigned);
 
 extern "C" void func_00171D58(void *self, LO *plo) {
     GOALCMD command;
-    int brain = func_00205458_171D58(self, 0x9C);
+    int brain = func_00205458_171D58(self, GOALCID_Brain);
     if (brain != 0) {
         memset_171D58(&command, 0, sizeof(command));
         command.type = GOALCMDK_Idle;
@@ -316,7 +317,7 @@ extern "C" void func_00171D58(void *self, LO *plo) {
 extern "C" GOALBRAIN *func_00205458_171DA8(s32, s32);
 
 extern "C" s32 func_00171DA8(s32 guard, void *commandArgument) {
-    GOALBRAIN *brain = func_00205458_171DA8(guard, 0x9C);
+    GOALBRAIN *brain = func_00205458_171DA8(guard, GOALCID_Brain);
     s32 isMatch = 0;
     if (brain != 0) {
         if (brain->cmd.type == GOALCMDK_Script) {

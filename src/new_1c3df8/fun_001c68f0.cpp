@@ -3,6 +3,7 @@
 #include "rip.h"
 #include "sw.h"
 #include "po.h"
+#include "ripkinds.h"
 
 extern "C" {
 float GRandInRange(float, float);
@@ -30,7 +31,7 @@ void func_001C68F0(DPRIZECHARM *pcharm, int dprizes)
             dprizes = pcharm->dprizes;
             break;
         }
-        RIPHUDSPOT *prip = (RIPHUDSPOT *)CreateEffect(&B_003DD490, 9, 0);
+        RIPHUDSPOT *prip = (RIPHUDSPOT *)CreateEffect(&B_003DD490, RIPKIND_CAMERA_SPACE, 0);
         if (prip) {
             const RIPVTENTRY *pentry = &prip->pvtrip->slot1;
             prip->pdprizeTarget = pcharm;

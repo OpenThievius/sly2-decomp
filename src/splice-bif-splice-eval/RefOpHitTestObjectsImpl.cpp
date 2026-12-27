@@ -17,7 +17,7 @@ extern "C" CRef RefOpHitTestObjectsImpl(int builtin, int carg, CRef *aref, struc
 {
     CRef result;
     result.m_tagk = TAGK_Nil;
-    if (aref[0].m_tagk == 0) {
+    if (aref[0].m_tagk == SCRIPT_TAG_EMPTY_LIST) {
         result = aref[0];
     } else {
         PairHandle first(0);
@@ -30,7 +30,7 @@ extern "C" CRef RefOpHitTestObjectsImpl(int builtin, int carg, CRef *aref, struc
                 for (int igeom = 0; igeom < pso->cgeom; igeom++) {
                     GEOM *pgeom = &pso->ageom[igeom];
                     CRef *prefStart = &aref[1];
-                    if (!(pgeom->grf & (1L << 50)) &&
+                    if (!(pgeom->grf & GEOM_HIDDEN) &&
                         ClsgClipEdgeToObject(pgeom, *(QW *)prefStart->m_tag.m_pvector, *(QW *)prefEnd->m_tag.m_pvector, 1, &lsg) > 0) {
                         CPair *ppairNewObject = PpairNew();
                         PairHandle object(ppairNewObject);
@@ -64,7 +64,7 @@ extern "C" CRef RefOpHitTestObjectsImpl(int builtin, int carg, CRef *aref, struc
         if (first.p != 0)
             SetScriptValueChain(&result, first.p);
         else
-            result.m_tagk = (TAGK)0;
+            result.m_tagk = SCRIPT_TAG_EMPTY_LIST;
     }
     return result;
 }

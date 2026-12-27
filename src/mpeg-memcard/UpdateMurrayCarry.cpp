@@ -47,7 +47,7 @@ void UpdateMurrayCarry(MURRAY *pmurray)
                 } else {
                     float uStick = pmurray->pjoy->uStick;
                     if (pmurray->iapasegByIndex == 0 ? uStick > 0.1f : uStick > 0.0f) {
-                        if ((pmurray->pjoy->grfbtn & 8) && FGadgetAcquired(0x12))
+                        if ((pmurray->pjoy->grfbtn & JOYBTN_R1) && FGadgetAcquired(0x12))
                             SetMurrayCarryState(pmurray, 2);
                         else
                             SetMurrayCarryState(pmurray, 1);
@@ -57,7 +57,7 @@ void UpdateMurrayCarry(MURRAY *pmurray)
                 }
             }
         }
-        if (pmurray->iapasegByIndex == iapasegStart || pmurray->state != 5)
+        if (pmurray->iapasegByIndex == iapasegStart || pmurray->state != MURRAYS_Carry)
             break;
     }
 

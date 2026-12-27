@@ -12,6 +12,6 @@ void GoalGoto_Activate(struct GOALGOTO *pgoal) {
         AddGuardSgs(pgoal->pstep, pgoal->field_0x38);
     }
     func_001EEF70(pgoal);
-    GoalGoto_SetState(pgoal, 4);
+    GoalGoto_SetState(pgoal, GOALGOTOSTATE_Wait);
     GoalGoto_Replan(pgoal);
 }

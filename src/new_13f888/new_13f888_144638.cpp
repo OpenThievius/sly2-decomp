@@ -14,6 +14,7 @@
 #include "xp.h"
 #include "seqnode.h"
 #include "goals.h"
+#include "stepguard.h"
 
 void func_00144638(s32 *destination, s32 value) {
     *destination = value;
@@ -71,7 +72,7 @@ extern "C" void func_00144640(JTVJOY *self) {
                     for (XP *pxp = pox->pxp; pxp != 0; pxp = pxp->pxpNext) {
                         int ixpdSelf = ((void *)self->jt != pxp->axpd[0].psoRoot);
                         void *psoOther = pxp->axpd[1 - ixpdSelf].psoRoot;
-                        if (FIsBasicDerivedFrom(psoOther, 0x38) != 0) {
+                        if (FIsBasicDerivedFrom(psoOther, CID_STEPGUARD) != 0) {
                             GOALVIEW *pgoal = func_00205458(psoOther, GOALCID_Script);
                             if (pgoal == 0 || pgoal->field_0x4C == 0) {
                                 if (((SO *)psoOther)->duFade >= 0.0f) {
@@ -89,7 +90,7 @@ extern "C" void func_00144640(JTVJOY *self) {
             if (pseqnode != 0) {
                 if (*pseqnode->precDrive != 0x24) return;
             } else {
-                GOALVIEW *pgoal = func_00205458(self->jt, 0xA8);
+                GOALVIEW *pgoal = func_00205458(self->jt, GOALCID_FollowCrvVjoy);
                 if (pgoal == 0) return;
                 if (pgoal->field_0x4C >= 2) return;
                 if (pgoal->field_0x4C < 0) return;

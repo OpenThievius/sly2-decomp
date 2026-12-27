@@ -132,7 +132,7 @@ extern "C" SW B_003DD490;
 extern "C" char RO_002A3928[];
 
 extern "C" void func_001B09A8(PAUSEITEM *pitem) {
-    RequestTransition(&B_003DD490, RO_002A3928, 0x189, -1, 0x80, -1);
+    RequestTransition(&B_003DD490, RO_002A3928, OID_SPAWN_DEFAULT, -1, 0x80, -1);
     if (B_003DD490.pjobCurrent != 0) {
         bevy_jobs_162e38_1B09A8(B_003DD490.pjobCurrent);
     }

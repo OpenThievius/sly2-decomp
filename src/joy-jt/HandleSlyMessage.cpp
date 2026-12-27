@@ -2,6 +2,7 @@
 #include "asegmsg.h"
 #include "wkr.h"
 #include "sma.h"
+#include "goals.h"
 /* a vector as this handler clears it: the fourth word is left alone */
 struct VECTORCLEAR {
     float x, y, z, w;
@@ -112,13 +113,13 @@ extern "C" void HandleSlyMessage(SLY *psly, int msg, void *pv)
                 psly->field_0x1D2C = 1;
                 ((VECTORCLEAR *)&psly->velGoal)->Clear();
                 psly->Slot35(psly->velGoal);
-                int leap = func_00205458(psly->field_0x10DC, 0xB1);
+                int leap = func_00205458(psly->field_0x10DC, GOALCID_Grab);
                 if (leap)
                     GoalAnimLeap_SetState(leap, 4);
                 break;
             }
             case 0x174: {
-                int leap = func_00205458(psly->field_0x10DC, 0xB1);
+                int leap = func_00205458(psly->field_0x10DC, GOALCID_Grab);
                 if (leap)
                     GoalAnimLeap_SetState(leap, 6);
                 break;

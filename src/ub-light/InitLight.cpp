@@ -5,7 +5,7 @@ extern "C" void func_001A6CA8(LIGHT *, int);
 extern "C" void InitLight(LIGHT *light)
 {
     InitXfm(light);
-    light->mode = 0;
+    light->mode = LIGHTMODE_Directional;
     light->generation = -1;
     light->index = -1;
     light->rangeA = 200.0f;

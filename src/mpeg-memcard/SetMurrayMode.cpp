@@ -15,7 +15,7 @@ extern "C" void SetMurrayMode(MURRAY *murray, unsigned mode)
     case 1: {
         int state = murray->field_0x2C4;
         switch (state) {
-        case 0xF: case 0x10:
+        case MURRAYS_CarryThrow: case 0x10:
             break;
         default:
             ReleaseMurrayObject(murray);

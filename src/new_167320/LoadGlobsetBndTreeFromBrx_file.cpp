@@ -407,7 +407,7 @@ extern "C" void UploadRelightLights(void *vifs)
     }
     if (staticCount > MAX_STATIC_LIGHTS)
         staticCount = MAX_STATIC_LIGHTS;
-    UnpackHelper__4VIFS3UPKiiPiPPUi_167FC0(vifs, 0xC, 1, 0, 0, &header);
+    UnpackHelper__4VIFS3UPKiiPiPPUi_167FC0(vifs, UPK_V4_32, 1, 0, 0, &header);
     header[0] = 1;
     header[1] = staticCount * 3 + 1;
     int written = 0;
@@ -423,7 +423,7 @@ extern "C" void UploadRelightLights(void *vifs)
             if (remaining < 0x20)
                 chunk = remaining;
             chunkEnd = written + chunk;
-            UnpackHelper__4VIFS3UPKiiPiPPUi_167FC0(vifs, 0xC, (chunkEnd - written) * 3, written * 3 + 1, 0, &dest);
+            UnpackHelper__4VIFS3UPKiiPiPPUi_167FC0(vifs, UPK_V4_32, (chunkEnd - written) * 3, written * 3 + 1, 0, &dest);
         }
         written++;
         CopyAb__FPvT0Ui_167FC0(dest, light->block, 0x30);
@@ -1496,14 +1496,14 @@ extern "C" void LoadGlobFromBrx(GLOBSETEXT *const pglobset, GLOBRECBITS *pglob, 
             avec[2] = 0;
             avec[3] = 0;
             AddDmaCnt__4DMAS(&vifsRefs);
-            AddVifUnpack__4VIFS3UPKiPvi(&vifsRefs, 0xC, 4, &pglobi->pxf->matWorld, 0);
-            AddVifUnpack__4VIFS3UPKiPvi(&vifsRefs, 0xC, 1, avec, 8);
+            AddVifUnpack__4VIFS3UPKiPvi(&vifsRefs, UPK_V4_32, 4, &pglobi->pxf->matWorld, 0);
+            AddVifUnpack__4VIFS3UPKiPvi(&vifsRefs, UPK_V4_32, 1, avec, 8);
             EndDmaCnt__4DMAS(&vifsRefs);
         }
     }
 
     FGFN *pfgfn;
-    UnpackHelper__4VIFS3UPKiiPiPPUi(&vifs, 0xC, 1, 9, 0, &pfgfn);
+    UnpackHelper__4VIFS3UPKiiPiPPUi(&vifs, UPK_V4_32, 1, 9, 0, &pfgfn);
     BuildCmFgfn__FP2CMfP4FGFN(&B_002DDF40, pload->sFog, pfgfn);
 
     pglob->cweight = pbis->ReadU8();
@@ -1750,7 +1750,7 @@ extern "C" void LoadGlobFromBrx(GLOBSETEXT *const pglobset, GLOBRECBITS *pglob, 
         if (fog.ifog != -1) {
             pbatchDesc->adesc[0].qwFog = pbatchDesc->adesc[1].qwFog = cqw;
             qw = cqw + 3;
-            AddVifUnpack__4VIFS3UPKiPvi(&vifs, 0xC, 3, &fog, pbatchDesc->adesc[0].qwFog);
+            AddVifUnpack__4VIFS3UPKiPvi(&vifs, UPK_V4_32, 3, &fog, pbatchDesc->adesc[0].qwFog);
         }
 
         int ism;
@@ -1838,11 +1838,11 @@ extern "C" void LoadGlobFromBrx(GLOBSETEXT *const pglobset, GLOBRECBITS *pglob, 
             if ((pglob->grf & GLOBREC_OWNS_DMA) || pglob->cweight != 0 || fog.ifog != -1)
                 UnpackHelper__4VIFS3UPKiiPiPPUi(&vifs, 0x19, psm->cvtx, pdesc->base, 0, &psm->auvl);
             else
-                UnpackHelper__4VIFS3UPKiiPiPPUi(&vifs, 0x15, psm->cvtx, pdesc->base, 0, &psm->ast);
+                UnpackHelper__4VIFS3UPKiiPiPPUi(&vifs, UPK_V2_16_MASKED, psm->cvtx, pdesc->base, 0, &psm->ast);
             if (pglob->grf & GLOBREC_OWNS_DMA) {
                 if (psm->cvtxUnique < psm->cvtx) {
                     UnpackHelper__4VIFS3UPKiiPiPPUi(&vifs, 0x1E, psm->cvtx - psm->cvtxUnique, pdesc->unique + 1, 0, &psm->argbaNormal);
-                    UnpackHelper__4VIFS3UPKiiPiPPUi(&vifs, 0xE, psm->cvtx - psm->cvtxUnique, pdesc->unique + 2, 0, &psm->argbaLight);
+                    UnpackHelper__4VIFS3UPKiiPiPPUi(&vifs, UPK_V4_8, psm->cvtx - psm->cvtxUnique, pdesc->unique + 2, 0, &psm->argbaLight);
                 }
             } else {
                 Align__4VIFSi(&vifs, 0);
@@ -1862,7 +1862,7 @@ extern "C" void LoadGlobFromBrx(GLOBSETEXT *const pglobset, GLOBRECBITS *pglob, 
                 }
                 EndDmaCnt__4DMAS(&vifsRefs);
             }
-            UnpackHelper__4VIFS3UPKiiPiPPUi(&vifs, 0xC, psm->cvtx, pdesc->base + 3, 0, &psm->apos);
+            UnpackHelper__4VIFS3UPKiiPiPPUi(&vifs, UPK_V4_32, psm->cvtx, pdesc->base + 3, 0, &psm->apos);
             AddVifStcycl__4VIFSii(&vifs, 1, 1);
             if (pglob->cweight != 0 && psm->cvtxUnique < psm->cvtx) {
                 if (pglob->cweight < 4) {
@@ -1880,7 +1880,7 @@ extern "C" void LoadGlobFromBrx(GLOBSETEXT *const pglobset, GLOBRECBITS *pglob, 
                 psle->cvtx = psm->cvtx;
                 psle->apos = (u32)psm->apos;
                 for (int imat = 0; imat < pglobi->plink->cmat; imat++) {
-                    UnpackHelper__4VIFS3UPKiiPiPPUi(&vifs, 0xC, psm->cvtx, qwMat, 0, &psle->aptr[imat]);
+                    UnpackHelper__4VIFS3UPKiiPiPPUi(&vifs, UPK_V4_32, psm->cvtx, qwMat, 0, &psle->aptr[imat]);
                     memset((void *)psle->aptr[imat], 0, psm->cvtx << 4);
                     qwMat += psm->cvtx;
                 }
@@ -1912,7 +1912,7 @@ extern "C" void LoadGlobFromBrx(GLOBSETEXT *const pglobset, GLOBRECBITS *pglob, 
                             VECTOR3 *pnormalOut;
                             RGBA *prgbaOut;
                             VECTOR3 *pposOut;
-                            UnpackHelper__4VIFS3UPKiiPiPPUi(&vifsBatch, 0xC, 3, 0x307, 0, &pbatch);
+                            UnpackHelper__4VIFS3UPKiiPiPPUi(&vifsBatch, UPK_V4_32, 3, 0x307, 0, &pbatch);
                             pbatch[0] = 0x30A;
                             pbatch[1] = pbatch[0] + cvtxBatch * 3;
                             pbatch[2] = pbatch[1];
@@ -1928,9 +1928,9 @@ extern "C" void LoadGlobFromBrx(GLOBSETEXT *const pglobset, GLOBRECBITS *pglob, 
                             ((float *)pbatch)[7] = psm->pshd->field_0x14 * (1.0f / 4096.0f);
                             apbatch[cbatch++] = pbatch;
                             AddVifStcycl__4VIFSii(&vifsBatch, 1, 3);
-                            UnpackHelper__4VIFS3UPKiiPiPPUi(&vifsBatch, 8, cvtxBatch, 0x30A, 0, &pnormalOut);
-                            UnpackHelper__4VIFS3UPKiiPiPPUi(&vifsBatch, 0xE, cvtxBatch, 0x30B, 0, &prgbaOut);
-                            UnpackHelper__4VIFS3UPKiiPiPPUi(&vifsBatch, 8, cvtxBatch, 0x30C, 0, &pposOut);
+                            UnpackHelper__4VIFS3UPKiiPiPPUi(&vifsBatch, UPK_V3_32, cvtxBatch, 0x30A, 0, &pnormalOut);
+                            UnpackHelper__4VIFS3UPKiiPiPPUi(&vifsBatch, UPK_V4_8, cvtxBatch, 0x30B, 0, &prgbaOut);
+                            UnpackHelper__4VIFS3UPKiiPiPPUi(&vifsBatch, UPK_V3_32, cvtxBatch, 0x30C, 0, &pposOut);
                             AddVifStcycl__4VIFSii(&vifsBatch, 1, 1);
                             for (int ivtx = 0; ivtx < cvtxBatch; ivtx++) {
                                 int ipos = pipos[ivtxBatch + ivtx];
@@ -2334,7 +2334,7 @@ extern "C" void LoadGlobStreamedFromBrx(GLOBSETEXT *pglobset, GLOBREC *pglob, GL
         }
         int cvtx = ReadBufferedU8_16CAA0(pbis);
         AddVifStcycl__4VIFSii_16CAA0(work.vifs, 1, 2);
-        VIFS_AddVifUnpackFromStream(work.vifs, 8, cvtx, pbis, qw + 1);
+        VIFS_AddVifUnpackFromStream(work.vifs, UPK_V3_32, cvtx, pbis, qw + 1);
         punpack->w0[3] = qw;
         qw += cvtx * 2;
         punpack->w0[4] = qw;
@@ -2357,7 +2357,7 @@ extern "C" void LoadGlobStreamedFromBrx(GLOBSETEXT *pglobset, GLOBREC *pglob, GL
         ipass++;
         AddVifStcycl__4VIFSii_16CAA0(work.vifs, 1, 1);
         int ccolor = ReadBufferedU8_16CAA0(pbis);
-        VIFS_AddVifUnpackFromStream(work.vifs, 0xE, ccolor, pbis, qw);
+        VIFS_AddVifUnpackFromStream(work.vifs, UPK_V4_8, ccolor, pbis, qw);
         punpack->w0[5] = qw;
         qw += ccolor;
         punpack->w0[6] = qw;
@@ -2482,7 +2482,7 @@ extern "C" void LoadGlobIndexedFromBrx(GLOBSETEXT *pglobset, GLOBREC *pglob, GLO
             if (fShort)
                 AddVifStmask__4VIFSUi(&vifs, 0);
         }
-        UnpackHelper__4VIFS3UPKiiPiPPUi(&vifs, 0xC, cvtx, punpack->w0[7] + 1, 0, &pvtx);
+        UnpackHelper__4VIFS3UPKiiPiPPUi(&vifs, UPK_V4_32, cvtx, punpack->w0[7] + 1, 0, &pvtx);
         AddVifStcycl__4VIFSii(&vifs, 1, 1);
         for (ivtx = 0; ivtx < cvtx; ivtx++) {
             ipos = aipos[ivtx];
@@ -2704,7 +2704,7 @@ extern "C" void func_0016DA48(void *vifs, int arg1, int arg2) {
     }
     EndPrim__4GIFSi_16DA48(&gifs, 1);
     func_0016D698_16DA48(-1, &gifs, &pentry);
-    AddVifUnpack__4VIFS3UPKiPvi_16DA48(vifs, 0xC, ((uptr)gifs.pbCur - (uptr)gifs.pbBase) >> 4, gifs.pbBase, VU1_GIFS_QW);
+    AddVifUnpack__4VIFS3UPKiPvi_16DA48(vifs, UPK_V4_32, ((uptr)gifs.pbCur - (uptr)gifs.pbBase) >> 4, gifs.pbBase, VU1_GIFS_QW);
     WriteVifFlushA_16DA48(vifs);
     AddVifMscal__4VIFSPv_16DA48(vifs, D_00001AA0);
     WriteVifFlushA_16DA48(vifs);
@@ -2822,10 +2822,10 @@ extern "C" void func_0016DD58(void *vifs, int arg1, int arg2) {
     func_0016D698_16DD58(-1, &gifs, &pentry);
     int cqw = ((uptr)gifs.pbCur - (uptr)gifs.pbBase) >> 4;
     if (cqw >= 0x100) {
-        AddVifUnpack__4VIFS3UPKiPvi_16DD58(vifs, 0xC, 0xFF, gifs.pbBase, VU1_GIFS_QW);
-        AddVifUnpack__4VIFS3UPKiPvi_16DD58(vifs, 0xC, (((uptr)gifs.pbCur - (uptr)gifs.pbBase) >> 4) - 0xFF, gifs.pbBase + 0xFF0, VU1_GIFS_QW + 0xFF);
+        AddVifUnpack__4VIFS3UPKiPvi_16DD58(vifs, UPK_V4_32, 0xFF, gifs.pbBase, VU1_GIFS_QW);
+        AddVifUnpack__4VIFS3UPKiPvi_16DD58(vifs, UPK_V4_32, (((uptr)gifs.pbCur - (uptr)gifs.pbBase) >> 4) - 0xFF, gifs.pbBase + 0xFF0, VU1_GIFS_QW + 0xFF);
     } else {
-        AddVifUnpack__4VIFS3UPKiPvi_16DD58(vifs, 0xC, cqw, gifs.pbBase, VU1_GIFS_QW);
+        AddVifUnpack__4VIFS3UPKiPvi_16DD58(vifs, UPK_V4_32, cqw, gifs.pbBase, VU1_GIFS_QW);
     }
     WriteVifFlushA_16DD58(vifs);
     AddVifMscal__4VIFSPv_16DD58(vifs, D_00001C48);
@@ -3024,7 +3024,7 @@ extern "C" void LoadGlobSkinnedFromBrx(GLOBSETEXT *pglobset, GLOBREC *pglob, GLO
     int iweight = 0;
     AllocateTempPacketBuffer(&vifs, 0x2000);
     AddDmaCnt__4DMAS(&vifs);
-    UnpackHelper__4VIFS3UPKiiPiPPUi(&vifs, 0xC, 1, 9, 0, &pfgfn);
+    UnpackHelper__4VIFS3UPKiiPiPPUi(&vifs, UPK_V4_32, 1, 9, 0, &pfgfn);
     BuildCmFgfn__FP2CMfP4FGFN(&B_002DDF40, pload->sFog, pfgfn);
     pglob->cweight = pbis->ReadU8();
     pglobi->aweight = (GLOBWEIGHT *)PvAllocSwClearIn(&req, pglob->cweight * sizeof(GLOBWEIGHT));
@@ -3040,7 +3040,7 @@ extern "C" void LoadGlobSkinnedFromBrx(GLOBSETEXT *pglobset, GLOBREC *pglob, GLO
     PackAD__4GIFSll(&gifs, GS_ALPHA_1, 0x44);
     PackRGBA__4GIFSUi(&gifs, g_2deb50);
     EndPrim__4GIFSi(&gifs, 1);
-    AddVifUnpack__4VIFS3UPKiPvi(&vifs, 0xC, ((uptr)gifs.pbCur - (uptr)gifs.pbBase) >> 4, gifs.pbBase, 0xD);
+    AddVifUnpack__4VIFS3UPKiPvi(&vifs, UPK_V4_32, ((uptr)gifs.pbCur - (uptr)gifs.pbBase) >> 4, gifs.pbBase, 0xD);
     Reset__4DMAS(&gifs);
     AddPrimPack__4GIFSiiUl(&gifs, 0xC1, 3, 0x44E);
     PackAD__4GIFSll(&gifs, GS_TEST_1, 0x73001);
@@ -3052,10 +3052,10 @@ extern "C" void LoadGlobSkinnedFromBrx(GLOBSETEXT *pglobset, GLOBREC *pglob, GLO
     PackXYZF__4GIFSiiii(&gifs, 0, 0, 0, 0);
     PackXYZF__4GIFSiiii(&gifs, 0, 0, 0, 0);
     EndPrim__4GIFSi(&gifs, 1);
-    AddVifUnpack__4VIFS3UPKiPvi(&vifs, 0xC, 2, gifs.pbBase, 0x12);
-    AddVifUnpack__4VIFS3UPKiPvi(&vifs, 0xC, 2, gifs.pbBase + 0x40, 0x16);
-    AddVifUnpack__4VIFS3UPKiPvi(&vifs, 0xC, 2, gifs.pbBase, 0x1A);
-    AddVifUnpack__4VIFS3UPKiPvi(&vifs, 0xC, 2, gifs.pbBase + 0x40, 0x1E);
+    AddVifUnpack__4VIFS3UPKiPvi(&vifs, UPK_V4_32, 2, gifs.pbBase, 0x12);
+    AddVifUnpack__4VIFS3UPKiPvi(&vifs, UPK_V4_32, 2, gifs.pbBase + 0x40, 0x16);
+    AddVifUnpack__4VIFS3UPKiPvi(&vifs, UPK_V4_32, 2, gifs.pbBase, 0x1A);
+    AddVifUnpack__4VIFS3UPKiPvi(&vifs, UPK_V4_32, 2, gifs.pbBase + 0x40, 0x1E);
     if (pglob->cweight != 0) {
         pglob->base = qwBase;
         qwBase = pglob->cweight * 4 + QW_FIRST_BONE_SKINNED;
@@ -3077,7 +3077,7 @@ extern "C" void LoadGlobSkinnedFromBrx(GLOBSETEXT *pglobset, GLOBREC *pglob, GLO
         int qw = qwBase;
         pdescOut->w0[0] = qw;
         int cvtx = pbis->ReadU8();
-        VIFS_AddVifUnpackFromStream(&vifs, 8, cvtx, pbis, qw);
+        VIFS_AddVifUnpackFromStream(&vifs, UPK_V3_32, cvtx, pbis, qw);
         pdescOut->w0[3] = qw;
         qw += cvtx;
         pdescOut->w0[4] = qw;
@@ -3099,7 +3099,7 @@ extern "C" void LoadGlobSkinnedFromBrx(GLOBSETEXT *pglobset, GLOBREC *pglob, GLO
                 AddVifStmask__4VIFSUi(&vifs, 0);
         }
         int cnormal = pbis->ReadU8();
-        VIFS_AddVifUnpackFromStream(&vifs, 0xE, cnormal, pbis, qw);
+        VIFS_AddVifUnpackFromStream(&vifs, UPK_V4_8, cnormal, pbis, qw);
         pdescOut->w0[5] = qw;
         qw += cnormal;
         pdescOut->w0[6] = qw;

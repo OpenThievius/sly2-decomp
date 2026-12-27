@@ -59,7 +59,7 @@ void func_00146EE0(GOALMURRAYHOLD *self)
 {
     Goal_Deactivate(self);
     ((MURRAY *)self->pstep)->field_0x1AC0 = 0;
-    SetMurrayState(((MURRAY *)self->pstep), 0);
+    SetMurrayState(((MURRAY *)self->pstep), MURRAYS_Stand);
 }
 
 extern "C" void func_001EEF98(GOAL *);

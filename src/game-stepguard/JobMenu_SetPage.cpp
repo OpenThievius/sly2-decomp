@@ -27,8 +27,8 @@ void JobMenu_SetPage(JOBMENU *menu, int page)
     case JOBPAGE_None:
         ClearHandsOff(&B_003DD490, 0);
         menu->Slot11();
-        if (menu->pblot->blots > 0)
-            SetWantedBlotState(menu->pblot, 1);
+        if (menu->pblot->blots > BLOT_STATE_RELEASED)
+            SetWantedBlotState(menu->pblot, WANTED_BLOT_HIDDEN);
         menu->labelHolder2 = menu->labelHolder1 = menu->labelHolder0 = -1;
         break;
     case JOBPAGE_Jobs:
@@ -39,9 +39,9 @@ void JobMenu_SetPage(JOBMENU *menu, int page)
             menu->pblot->labelAppear = 0x4E8;
         else
             menu->pblot->labelAppear = 0x4E1;
-        if (menu->pblot->blots != 0) {
-            SetBlotState(menu->pblot, 1);
-            SetWantedBlotState(menu->pblot, 2);
+        if (menu->pblot->blots != BLOT_STATE_RELEASED) {
+            SetBlotState(menu->pblot, BLOT_STATE_HIDDEN);
+            SetWantedBlotState(menu->pblot, WANTED_BLOT_VISIBLE);
             menu->pblot->Update();
         }
         break;
@@ -58,9 +58,9 @@ void JobMenu_SetPage(JOBMENU *menu, int page)
             menu->pblot->labelAppear = 0x4E7;
         else
             menu->pblot->labelAppear = 0x4E4;
-        if (menu->pblot->blots != 0) {
-            SetBlotState(menu->pblot, 1);
-            SetWantedBlotState(menu->pblot, 2);
+        if (menu->pblot->blots != BLOT_STATE_RELEASED) {
+            SetBlotState(menu->pblot, BLOT_STATE_HIDDEN);
+            SetWantedBlotState(menu->pblot, WANTED_BLOT_VISIBLE);
             menu->pblot->Update();
         }
         break;

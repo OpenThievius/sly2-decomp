@@ -1,6 +1,7 @@
 #include "sly2.h"
 #include "sw.h"
 #include "job.h"
+#include "so.h"
 struct SMA;
 extern "C" SW B_003DD490;
 extern "C" int IdCurrentLevel(void);
@@ -20,7 +21,7 @@ void func_00162250(void *owner, ANIMREC *anim, int state, int play)
     void *object;
     if (CploFindSwObjects_thunk(&B_003DD490, 0x205, anim->oid, 0, 1, &object) != 1)
         return;
-    if (!FIsBasicDerivedFrom(object, 0x30))
+    if (!FIsBasicDerivedFrom(object, CID_SO))
         return;
     SMA *sma = PsmaFindAlo(object, anim->oidSel);
     if (sma == 0)

@@ -54,10 +54,10 @@ extern "C" void UpdateMurray(MURRAY *pmurray)
     UpdateMurrayBinoc(pmurray);
     UpdateMurrayActive(pmurray);
     switch (pmurray->state) {
-    case 0:
+    case MURRAYS_Stand:
         SetSmaMask((int)pmurray->field_0x1034, func_001430C8(pmurray));
         break;
-    case 1:
+    case MURRAYS_Run:
         SetStepRadTarget(pmurray, pmurray->pjoy->radStick);
         SetRunBlendU(pmurray->runBlendA, 1.0f);
         UpdateRunBlendFootsteps(pmurray->runBlendA);
@@ -67,13 +67,13 @@ extern "C" void UpdateMurray(MURRAY *pmurray)
         SetRunBlendU(pmurray->runBlendC, pmurray->pjoy->uStick);
         UpdateRunBlendFootsteps(pmurray->runBlendC);
         break;
-    case 2:
+    case MURRAYS_Jump:
         bevy_player_p18_gadget_glide_steer(pmurray->PvJmp());
         break;
-    case 13:
+    case MURRAYS_Attach:
         UpdateAttachMotion(pmurray->PvAttach());
         break;
-    case 11:
+    case MURRAYS_Attack:
         MoveMurrayAttack(pmurray);
         break;
     case 12:

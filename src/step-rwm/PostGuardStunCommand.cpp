@@ -6,9 +6,9 @@ void *func_00205458(void *, int);
 void GoalBrain_SetCommand(void *, GOALCMD *);
 void PostGuardStunCommand(void *pguard, void *ptarget) {
     GOALCMD cmd;
-    void *brain = func_00205458(pguard, 0x9C);
+    void *brain = func_00205458(pguard, GOALCID_Brain);
     memset(&cmd, 0, sizeof(cmd));
-    cmd.type = 6;
+    cmd.type = GOALCMDK_B0;
     cmd.args.arg = ptarget;
     GoalBrain_SetCommand(brain, &cmd);
 }

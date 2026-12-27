@@ -5,6 +5,7 @@
 #include "types.h"
 #include "pmfarg.h"
 #include "m2c_macros.h"
+#include "stepguard.h"
 
 extern "C" char B_003DD490;
 
@@ -14,7 +15,7 @@ extern "C" void func_001F1900(int);
 
 extern "C" void UpdateAllGuardLightStates(void) {
     int aploGuard[0x20] __attribute__((aligned(16)));
-    int cploGuard = CploFindSwObjectsByClass(&B_003DD490, 0x505, 0x38, 0, 0x20, aploGuard);
+    int cploGuard = CploFindSwObjectsByClass(&B_003DD490, 0x505, CID_STEPGUARD, 0, 0x20, aploGuard);
     for (int index = 0; index < cploGuard; index++) {
         func_001F1900(aploGuard[index]);
     }

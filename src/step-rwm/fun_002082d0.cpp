@@ -29,7 +29,7 @@ extern "C" void *func_002082D0(STEPGUARD *guard)
             if (entry->state == 0) {
                 if (guard->mode != 0x22 && guard->mode != 0x25)
                     continue;
-                if (FIsBasicDerivedFrom(object, 0x38) == 0)
+                if (FIsBasicDerivedFrom(object, CID_STEPGUARD) == 0)
                     continue;
             }
             if (func_002089F0(guard, object) != 0)
@@ -41,7 +41,7 @@ extern "C" void *func_002082D0(STEPGUARD *guard)
             if (object == guard->pbasicAlert)
                 distance = D_FLT_002C3D70.g0 + distance * (D_FLT_002C3D70.g1 + distance * D_FLT_002C3D70.g2);
             if (guard->mode == 0x22 || guard->mode == 0x25) {
-                if (FIsBasicDerivedFrom(object, 0x38) != 0)
+                if (FIsBasicDerivedFrom(object, CID_STEPGUARD) != 0)
                     distance = D_FLT_002C3D80.g0 + distance * (D_FLT_002C3D80.g1 + distance * D_FLT_002C3D80.g2);
             }
             if (FIsGuardPriorityClass(guard, object) != 0) {

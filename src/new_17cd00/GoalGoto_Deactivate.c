@@ -8,7 +8,7 @@ void RemoveGuardSgs(void *pguard, s32 sgs);
 
 void GoalGoto_Deactivate(struct GOALGOTO *pgoal) {
     Goal_Deactivate(pgoal);
-    GoalGoto_SetState(pgoal, -1);
+    GoalGoto_SetState(pgoal, GOALGOTOSTATE_None);
     if (pgoal->field_0x38 != -1) {
         RemoveGuardSgs(pgoal->pstep, pgoal->field_0x38);
     }

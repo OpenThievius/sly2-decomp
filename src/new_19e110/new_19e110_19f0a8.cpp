@@ -45,7 +45,7 @@ void SetSwGuardsFrozen(SW *sw, int frozen)
     STEPGUARD *aguard[32];
     sw->fGuardsFrozen = frozen;
     sw->tGuardsFrozen = g_2dded0_19F170[0];
-    int count = CploFindSwObjectsByClass_19F170(sw, 0x105, 0x38, 0, 0x20, aguard);
+    int count = CploFindSwObjectsByClass_19F170(sw, 0x105, CID_STEPGUARD, 0, 0x20, aguard);
     for (int index = 0; index < count; index++) {
         STEPGUARD *guard = aguard[index];
         if (frozen) {
@@ -62,7 +62,7 @@ extern "C" void SetGuardMode_19F220(void *, s32);
 
 extern "C" void SetSwGuardsMode(s32 unusedWorld, s32 mode) {
     void *guards[0x20];
-    s32 count = CploFindSwObjectsByClass_19F220(unusedWorld, 0x105, 0x38, 0, 0x20, guards);
+    s32 count = CploFindSwObjectsByClass_19F220(unusedWorld, 0x105, CID_STEPGUARD, 0, 0x20, guards);
     for (s32 index = 0; index < count; index++) {
         SetGuardMode_19F220(guards[index], mode);
     }

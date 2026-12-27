@@ -8,10 +8,10 @@ void UpdateDprize(DPRIZE *pdprize, float dt);
 void UpdateCoin(COIN *coin, float dt)
 {
     UpdateDprize(coin, dt);
-    if (coin->dprizes == 0) {
+    if (coin->dprizes == DPRIZES_IDLE) {
         coin->wait -= g_2dded0.dt;
         if (coin->wait <= 0.0f)
-            coin->SetDprizes(5);
+            coin->SetDprizes(DPRIZES_EXPIRING);
     }
 }
 }

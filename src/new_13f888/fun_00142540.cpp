@@ -8,7 +8,7 @@ extern "C" void func_00142540(STEP *self, int ploLeader, QW offset)
 {
     GoalStack_Clear(self->pgoalstack());
     if (ploLeader != 0) {
-        GOALPARTNERFOLLOW *pgoal = func_00205438(self, 0xC2);
+        GOALPARTNERFOLLOW *pgoal = func_00205438(self, GOALCID_PartnerFollow);
         pgoal->ploLeader = (LO *)ploLeader;
         pgoal->offset = offset;
         pgoal->Activate();

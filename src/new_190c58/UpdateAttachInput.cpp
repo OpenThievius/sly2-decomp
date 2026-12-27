@@ -164,7 +164,7 @@ extern "C" void UpdateAttachInput(ATTACH *pattach)
                     for (igeom = 0; igeom < cgeom; igeom++) {
                         GEOM *pgeomOther = apgeom[igeom];
                         XP *pxp = 0;
-                        if (pgeomOther->grf & (1UL << 49)) {
+                        if (pgeomOther->grf & GEOM_SPHERE) {
                             MarkSoContactsSphereBsp(&B_003DD490, pgeomOther, pgeom, 0, 0, &pxp);
                         } else {
                             int cbspLeft = cbspMax;

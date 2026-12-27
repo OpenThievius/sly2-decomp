@@ -17,10 +17,10 @@ void SetCoinState(COIN *coin, int state)
 {
     if (coin->dprizes == state) return;
     switch (state) {
-    case 0:
+    case DPRIZES_IDLE:
         coin->wait = GRandInRange(coin->waitMin, coin->waitMax);
         break;
-    case 1: {
+    case DPRIZES_COLLECTED: {
         CRef ref;
         char name[0x10];
         ref.m_tagk = TAGK_Nil;
@@ -34,7 +34,7 @@ void SetCoinState(COIN *coin, int state)
             notice.words.psource = coin;
             psink->Notify(notice.aw);
         }
-        state = 2;
+        state = DPRIZES_HIDDEN;
         coin->HandleSpliceEvent(5, 0, 0, 0, 0);
         break;
     }

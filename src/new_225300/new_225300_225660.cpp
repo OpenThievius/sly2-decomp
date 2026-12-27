@@ -10,6 +10,7 @@
 #include "stepguard.h"
 #include "dysh.h"
 #include "goal.h"
+#include "goals.h"
 
 extern SW B_003DD490;
 
@@ -41,7 +42,7 @@ extern "C" void SetDyshState(DYSH *pdysh, int state)
         return;
     if (pdysh->state == 5 && pdysh->pguard != 0) {
         RemoveSoXa__FP2SOP2XA(pdysh->pguard, &pdysh->xa);
-        GOAL *pgoal = func_00205458(pdysh->pguard, 0xB0);
+        GOAL *pgoal = func_00205458(pdysh->pguard, GOALCID_B0);
         if (pgoal != 0)
             func_0017A8C8(pgoal, 2);
         if (pdysh->pguard->field_0xFC4 != 0)
@@ -57,7 +58,7 @@ extern "C" void SetDyshState(DYSH *pdysh, int state)
             pos = PosLoWorld(pdysh);
         QW posSearch = pos;
         STEPGUARD *apguard[0x20];
-        int cguard = CploFindSwObjectsByClass(&B_003DD490, 0x105, 0x38, 0, 0x20, (LO **)apguard);
+        int cguard = CploFindSwObjectsByClass(&B_003DD490, 0x105, CID_STEPGUARD, 0, 0x20, (LO **)apguard);
         STEPGUARD *pguardClosest = 0;
         float sClosest = 400.0f;
         for (int iguard = 0; iguard < cguard; iguard++) {

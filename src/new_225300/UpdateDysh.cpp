@@ -57,7 +57,7 @@ extern "C" void UpdateDysh(DYSH *pdysh)
             if (pdysh->pguard == 0) {
                 pdysh->SetState(3);
             } else {
-                GOALB0 *pgoal = func_00205458(pdysh->pguard, 0xB0);
+                GOALB0 *pgoal = func_00205458(pdysh->pguard, GOALCID_B0);
                 if (pgoal == 0 || func_0017A9C0(pgoal)) {
                     pdysh->SetState(2);
                 } else {

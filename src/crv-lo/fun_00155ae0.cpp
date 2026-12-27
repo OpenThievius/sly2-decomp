@@ -4,6 +4,7 @@
 #include "crv.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "goals.h"
 extern "C" {
 float GRandInRange(float, float);
 void Goal_Pop(GOAL **);
@@ -39,7 +40,7 @@ extern "C" void func_00155AE0(GOALPOSTWATCH *pgoal, int state)
     switch (state) {
     case 0: {
         pgoal->ploPost = func_00155A68(pgoal);
-        GOALANIM *pturn = (GOALANIM *)func_00205438(GOAL_GUARD(pgoal), 0x9D);
+        GOALANIM *pturn = (GOALANIM *)func_00205438(GOAL_GUARD(pgoal), GOALCID_Anim);
         pturn->sgs = 0xB;
         QW posPost = PosLoWorld(pgoal->ploPost);
         QW posGuard = PosLoWorld(GOAL_GUARD(pgoal));
@@ -50,12 +51,12 @@ extern "C" void func_00155AE0(GOALPOSTWATCH *pgoal, int state)
         pgoal->tLimit = 3.4028235e38f;
         break; }
     case 1: {
-        GOALANIM *pwatch = (GOALANIM *)func_00205438(GOAL_GUARD(pgoal), 0x9E);
+        GOALANIM *pwatch = (GOALANIM *)func_00205438(GOAL_GUARD(pgoal), GOALCID_Anim9E);
         pwatch->ptarget = pgoal->ploTarget;
         pwatch->Activate();
         break; }
     case 2: {
-        GOALFOLLOWCRVANIM *pfollow = (GOALFOLLOWCRVANIM *)func_00205438(GOAL_GUARD(pgoal), 0xA7);
+        GOALFOLLOWCRVANIM *pfollow = (GOALFOLLOWCRVANIM *)func_00205438(GOAL_GUARD(pgoal), GOALCID_FollowCrvAnim);
         CRV *pcrv = (CRV *)GOAL_GUARD(pgoal)->pcrv;
         pcrv->ccv = state;
         QW *pposFirst = pcrv->apos;
@@ -70,7 +71,7 @@ extern "C" void func_00155AE0(GOALPOSTWATCH *pgoal, int state)
         pfollow->Activate();
         break; }
     case 3: {
-        GOALREACT *preact = (GOALREACT *)func_00205438(GOAL_GUARD(pgoal), 0xA4);
+        GOALREACT *preact = (GOALREACT *)func_00205438(GOAL_GUARD(pgoal), GOALCID_React);
         preact->pxf = (XF *)pgoal->pnotice; // the notice goes in the field typed as the reaction's aim transform
         preact->ptarget = pgoal->ploTarget;
         preact->Activate();

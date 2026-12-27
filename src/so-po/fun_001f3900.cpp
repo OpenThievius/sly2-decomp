@@ -6,7 +6,7 @@ extern "C" void func_001F3900(SO *pso)
 {
     for (int index = 0; index < pso->cgeom; index++) {
         GEOM *pgeom = &pso->ageom[index];
-        if (!(pgeom->grf & (1UL << 50))) {
+        if (!(pgeom->grf & GEOM_HIDDEN)) {
             XF *pxf = pgeom->pxf;
             pgeom->matWorld = pxf->matWorld;
             pgeom->generationMat = pxf->generation;

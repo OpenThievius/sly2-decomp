@@ -5,10 +5,10 @@ EMITPARAMS *func_002593B8(EMITTER *, int);
 
 void SetSuvSuvgk(EMITTER *emitter, int emitpk) {
     switch (emitpk) {
-    case 0:
+    case EMITPK_BLIP:
         func_00259330(emitter, 1);
         return;
-    case 1:
+    case EMITPK_RIP:
         func_002593B8(emitter, 1);
         break;
     }

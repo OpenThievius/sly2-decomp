@@ -604,7 +604,7 @@ extern "C" QW g_2a2dd0;
 extern "C" void AdjustCmCpdefi__FP2CMP2SOfP6CPDEFI(CM *pcm, SO *pso, float, CPDEFI *pcpdefi)
 {
     QW adjust = CalcCmAdjust__FP2CMP2SOP6CPDEFIP6VECTOR_14E768(pcm, pcpdefi);
-    if (FIsBasicDerivedFrom(pso, 0x34)) {
+    if (FIsBasicDerivedFrom(pso, CID_JT)) {
         switch (((JT *)pso)->attachMode) {
         case 0:
             SpringCm__FfffP2CMP6VECTORP6VECTORP6VECTOR_14E768(pcm, &pcm->dposAdjust, &pcm->vAdjust, adjust, 5.0f, -3.5f);

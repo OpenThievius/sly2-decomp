@@ -181,7 +181,7 @@ extern "C" void BuildLaserBeams(LASER *plaser)
                             else
                                 plaser->grfSw = grfSw | 2;
                         }
-                    } else if (FIsBasicDerivedFrom(plo, 3) || FIsBasicDerivedFrom(plo, 0x30)) {
+                    } else if (FIsBasicDerivedFrom(plo, 3) || FIsBasicDerivedFrom(plo, CID_SO)) {
                         pseg->nState = 0;
                         pseg->pos = PosLoWorld(plo);
                     }

@@ -17,11 +17,11 @@ void JobMenu_Update(JOBMENU *job)
     Menu_Update(job);
     if (job->page == JOBPAGE_None || job->pjoy == 0)
         return;
-    if (job->pblot->blots == 0) {
+    if (job->pblot->blots == BLOT_STATE_RELEASED) {
         if (func_002127C8() == 0)
             return;
-        SetBlotState(job->pblot, 1);
-        SetWantedBlotState(job->pblot, 2);
+        SetBlotState(job->pblot, BLOT_STATE_HIDDEN);
+        SetWantedBlotState(job->pblot, WANTED_BLOT_VISIBLE);
         job->pblot->Update();
     }
     if (FJoyButtonPressed(job->pjoy, JOYBTN_Start)) {

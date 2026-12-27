@@ -10,6 +10,7 @@
 #include "vu0inline.h"
 #include "vectorops.h"
 #include "bomb_api.h"
+#include "po.h"
 
 void PrimeBomb(BOMB *pbomb, float dt);
 
@@ -60,7 +61,7 @@ extern "C" void func_0013AEB0(BOMB *pbomb)
             case 2: {
                 int fNotSelf = pbomb != pxp->axpd[0].psoRoot;
                 SO *psoOther = pxp->axpd[1 - fNotSelf].psoRoot;
-                if (FIsBasicDerivedFrom(psoOther, 0x32)) {
+                if (FIsBasicDerivedFrom(psoOther, CID_PO)) {
                     if (func_001C4098(psoOther))
                         fTrigger = 1;
                 }

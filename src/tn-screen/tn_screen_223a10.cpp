@@ -10,6 +10,7 @@
 #include "sw.h"
 #include "vu0inline.h"
 #include "cstackframe.h"
+#include "tn.h"
 
 extern "C" float FtndCptnSquishConstraint(void *unused, QW normal, void *unused2, QW *plane)
 {
@@ -68,7 +69,7 @@ extern "C" void FindCptnClearEyePosition(CPTNVIEW *pcptn, QW posCenter, QW posEy
         VECTOR offset;
         VECTOR posTry;
         VECTOR posBest;
-        pcptn->ftnd = 4;
+        pcptn->ftnd = FTND_FREE;
         float radTheta;
         float radPhi;
         float sRadius;

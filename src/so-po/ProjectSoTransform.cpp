@@ -41,7 +41,7 @@ void ProjectSoTransform(SO *pso)
     bevy_physics_driven_22de88(pso);
     for (int index = 0; index < pso->cgeom; index++) {
         GEOM *pgeom = &pso->ageom[index];
-        if ((pgeom->grf & 0x4000000000000UL) == 0) func_001F38A8(pgeom);
+        if ((pgeom->grf & GEOM_HIDDEN) == 0) func_001F38A8(pgeom);
     }
 }
 }

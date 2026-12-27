@@ -6,6 +6,7 @@
 #include "vu0inline.h"
 #include "vectorquad.h"
 #include "util_splice_bif_api.h"
+#include "murray.h"
 
 extern "C" {
 int FIsBasicDerivedFrom(void *, int);
@@ -48,7 +49,7 @@ extern "C" void ZapKnockback(JTZAP *pzap)
         }
         break;
     case 0x40:
-        if (FIsBasicDerivedFrom(pzap->ptarget, 0x36)) {
+        if (FIsBasicDerivedFrom(pzap->ptarget, CID_MURRAY)) {
             SO *ptarget = pzap->ptarget;
             QW posJt = PosLoWorld(pzap->pjt);
             QW posTarget = PosLoWorld(ptarget);

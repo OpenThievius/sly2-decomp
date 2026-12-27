@@ -18,7 +18,7 @@ extern "C" int NPercentComplete(void *pgame)
     preq->cb = B_003DD490.ctask * sizeof(TASK *);
     preq->cbAlign = 0x10;
     TASK **aptask = (TASK **)AllocateZeroedBackMemory(preq);
-    int cptask = CploFindSwObjectsByClass(&B_003DD490, 5, 0x85, 0, B_003DD490.ctask, aptask);
+    int cptask = CploFindSwObjectsByClass(&B_003DD490, 5, CID_TASK, 0, B_003DD490.ctask, aptask);
     for (int i = 0; i < cptask; i++) {
         TASK *ptask = aptask[i];
         if (ptask->cdep != 0) {

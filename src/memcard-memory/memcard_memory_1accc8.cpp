@@ -77,7 +77,6 @@ enum {
 #define BUTTON_CONFIRM JOYBTN_Square
 #define BUTTON_CANCEL JOYBTN_Triangle
 #define SLOT_COUNT 3
-#define BLOTS_SHOWN 2
 
 extern "C" void StartBackgroundJob_1ACCC8(MEMCARD *, MCPMFARG);
 
@@ -123,7 +122,7 @@ extern "C" void StartGameFromSave(void *);
 extern "C" void MemcardMenu_Update(MEMCARDMENU *menu)
 {
     BLOT *blot = menu->pblot;
-    if (blot == 0 || blot->blots != BLOTS_SHOWN || blot->field_0x64 != BLOTS_SHOWN || FSwLoadBusy(&B_003DD490) != 0)
+    if (blot == 0 || blot->blots != BLOT_STATE_VISIBLE || blot->field_0x64 != WANTED_BLOT_VISIBLE || FSwLoadBusy(&B_003DD490) != 0)
         return;
     if (g_2dded0.tReal - menu->pblot->time <= 0.1f)
         return;
@@ -755,7 +754,7 @@ void BusyMenu_Hide(MENU *menu)
 extern "C" int BusyMenu_FShowing(MENU *menu) {
     BLOT *blot = menu->pblot;
     if (blot == 0) return 0;
-    if (blot->blots < BLOTS_SHOWN && blot->field_0x64 < BLOTS_SHOWN) return 0;
+    if (blot->blots < BLOT_STATE_VISIBLE && blot->field_0x64 < WANTED_BLOT_VISIBLE) return 0;
     return 1;
 }
 
@@ -772,7 +771,7 @@ void BusyMenu_Update(MENU *menu)
 {
     Menu_Update(menu);
     BLOT *blot = menu->pblot;
-    if (blot != 0 && blot->blots == BLOTS_SHOWN && blot->field_0x64 == BLOTS_SHOWN && g_2dded0.tReal - blot->time > 1.0f
+    if (blot != 0 && blot->blots == BLOT_STATE_VISIBLE && blot->field_0x64 == WANTED_BLOT_VISIBLE && g_2dded0.tReal - blot->time > 1.0f
         && FMemcardThreadValid(&B_002F633C_1ADEE8) == 0)
         BusyMenu_Hide_1ADEE8(menu);
 }

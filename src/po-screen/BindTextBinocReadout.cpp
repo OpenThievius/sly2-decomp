@@ -2,6 +2,9 @@
 #include "sly2.h"
 #include "sw.h"
 #include "jt.h"
+#include "sly.h"
+#include "murray.h"
+#include "bentley.h"
 extern "C" {
 extern SW B_003DD490;
 extern const char RO_STR_002A8AB8[];
@@ -22,7 +25,7 @@ void BindTextBinocReadout(char *pchzDest)
     JT *pjt = (JT *)PpoSwFocusBase(&B_003DD490);
     if (pjt == 0)
         return;
-    if (FIsBasicDerivedFrom(pjt, 0x34) == 0)
+    if (FIsBasicDerivedFrom(pjt, CID_JT) == 0)
         return;
     float gZoom;
     switch (pjt->binocPhase) {
@@ -33,11 +36,11 @@ void BindTextBinocReadout(char *pchzDest)
         gZoom = g_2de514 * pjt->field_0xF3C;
         break;
     }
-    if (FIsBasicDerivedFrom(pjt, 0x35) != 0) {
+    if (FIsBasicDerivedFrom(pjt, CID_SLY) != 0) {
         sprintf(pchzDest, RO_STR_002A8AB8, (int)gZoom);
-    } else if (FIsBasicDerivedFrom(pjt, 0x37) != 0) {
+    } else if (FIsBasicDerivedFrom(pjt, CID_BENTLEY) != 0) {
         sprintf(pchzDest, RO_STR_002A8AC0, fptodp(gZoom));
-    } else if (FIsBasicDerivedFrom(pjt, 0x36) != 0) {
+    } else if (FIsBasicDerivedFrom(pjt, CID_MURRAY) != 0) {
         int nZoom = (int)gZoom;
         if (nZoom < 4)
             sprintf(pchzDest, RO_STR_002A8AC8);

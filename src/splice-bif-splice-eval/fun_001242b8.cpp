@@ -3,6 +3,7 @@
 #include "cref.h"
 #include "pairhandle.h"
 #include "sw.h"
+#include "splicebuiltins.h"
 struct CFrame;
 extern SW B_003DD490;
 extern "C" {
@@ -18,10 +19,10 @@ extern "C" CRef func_001242B8(int carg, CRef *aref, CFrame *pframe)
 {
     CRef refResult;
     refResult.m_tagk = TAGK_Nil;
-    if (aref[0].m_tagk == 0)
+    if (aref[0].m_tagk == SCRIPT_TAG_EMPTY_LIST)
         return aref[0];
     LO *ploContext = (LO *)aref[1].m_tag.m_pbasic;
-    LO *ploScope = aref[2].m_tagk != 0 ? (LO *)aref[2].m_tag.m_ppair->ref.m_tag.m_pbasic : ploContext;
+    LO *ploScope = aref[2].m_tagk != SCRIPT_TAG_EMPTY_LIST ? (LO *)aref[2].m_tag.m_ppair->ref.m_tag.m_pbasic : ploContext;
     PairHandle list(PpairNew());
     CPair *ppairId = aref[0].m_tag.m_ppair;
     CPair *ppairTail;

@@ -4,6 +4,7 @@
 #include "pausemenu.h"
 #include "jobmenu.h"
 #include "po_screen_api.h"
+#include "binoc.h"
 extern "C" {
 extern PAUSEITEM D_002C00E8[];
 extern PAUSEITEM B_002F65D0[];
@@ -29,8 +30,8 @@ int OpenPauseMenu(PAUSEITEM *pitemCaller)
     if (CGc_FFindScreen(B_002E6550) != 0) return 0;
     void *ppo = PpoSwFocusBase(&B_003DD490);
     if (ppo != 0) {
-        if (FIsBasicDerivedFrom(ppo, 0x34) != 0)
-            SetBinocState(((JT *)ppo)->PvBinoc(), -1);
+        if (FIsBasicDerivedFrom(ppo, CID_JT) != 0)
+            SetBinocState(((JT *)ppo)->PvBinoc(), BINOCS_Nil);
     }
     if (func_002127C8() == 0) return 0;
     PAUSEITEM *source = D_002C00E8;

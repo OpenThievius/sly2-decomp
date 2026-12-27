@@ -25,7 +25,7 @@ void LoadBlotFromBrx(BLOT *blot, BIS *stream) {
     blot->width = ReadBufferedU32(stream);
     blot->field_0xBC = ReadBufferedU32(stream);
     if (fStreamed) {
-        blot->blots = 0;
+        blot->blots = BLOT_STATE_RELEASED;
         ALLOCREQ request;
         request.cb = sizeof(BLOTSTREAM);
         request.cbAlign = 0x10;
@@ -36,7 +36,7 @@ void LoadBlotFromBrx(BLOT *blot, BIS *stream) {
         ReadBufferedBlock64(stream, blot->pstream);
         AppendSlEntry(B_003E106C, blot->pstream);
     } else {
-        blot->blots = 1;
+        blot->blots = BLOT_STATE_HIDDEN;
         blot->palloc = B_003E1C80;
         LoadMovieDictionary(blot, stream, blot, &blot->field_0x50, &blot->achar);
         LoadMovieSprites(blot, stream, blot);

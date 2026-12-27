@@ -2,6 +2,7 @@
 #include "timedcall.h"
 #include "vu0inline.h"
 #include "cref.h"
+#include "splicebuiltins.h"
 
 extern "C" CRef *SetScriptValueVector(CRef *, VECTOR *);
 struct MATRIX { QW row[4]; };
@@ -41,7 +42,7 @@ extern "C" CRef SubtractScriptValues(int count, CRef *arguments, CFrame *frame)
     result.m_tagk = TAGK_Nil;
     TAGK tag = arguments->m_tagk;
     CPair *operand;
-    if (arguments[1].m_tagk != 0)
+    if (arguments[1].m_tagk != SCRIPT_TAG_EMPTY_LIST)
         operand = ListPairs(arguments[1]);
     else
         operand = 0;

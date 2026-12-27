@@ -29,11 +29,11 @@ int func_00208E70(STEPGUARD *pguard, JT *pjt, float *pscore)
             if (FIsGuardInSgs(pguard, 0x1D)) {
                 pheld = pguard->pbasicAlert;
             } else if (FIsGuardInSgs(pguard, 5)) {
-                pheld = (BASIC *)((GOALHIT *)func_00205458(pguard, 0xA1))->args.arg;
+                pheld = (BASIC *)((GOALHIT *)func_00205458(pguard, GOALCID_HitA1))->args.arg;
             } else if (FIsGuardInSgs(pguard, 6)) {
-                pheld = (BASIC *)((GOALHIT *)func_00205458(pguard, 0xA2))->args.arg;
+                pheld = (BASIC *)((GOALHIT *)func_00205458(pguard, GOALCID_HitA2))->args.arg;
             } else if (FIsGuardInSgs(pguard, 0x17)) {
-                pheld = ((GOALGRAB *)func_00205458(pguard, 0xB1))->psoHeld;
+                pheld = ((GOALGRAB *)func_00205458(pguard, GOALCID_Grab))->psoHeld;
                 if (pheld == pjt)
                     *pscore = *pscore + D_FLT_002C3D90;
             } else {
@@ -42,7 +42,7 @@ int func_00208E70(STEPGUARD *pguard, JT *pjt, float *pscore)
             if (pheld != 0) {
                 if (pheld == pjt)
                     return 4;
-                if (FIsBasicDerivedFrom(pheld, 0x34))
+                if (FIsBasicDerivedFrom(pheld, CID_JT))
                     return 4;
             }
         }

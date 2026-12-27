@@ -1,4 +1,5 @@
 #include "sw.h"
+#include "job.h"
 extern "C" {
 extern SW B_003DD490;
 int FSwLoadBusy(SW *);
@@ -7,7 +8,7 @@ void RequestTransition(SW *, void *, int, int, int, int);
 void bevy_jobs_162e38(JOB *pjob) {
     B_003DD490.pjobPending = pjob;
     if (FSwLoadBusy(&B_003DD490) == 0 && B_003DD490.pwarpActive == 0) {
-        RequestTransition(&B_003DD490, PdescHubOfCurrentEpisode(), 0x189, -1, 0, -1);
+        RequestTransition(&B_003DD490, PdescHubOfCurrentEpisode(), OID_SPAWN_DEFAULT, -1, 0, -1);
     }
 }
 }

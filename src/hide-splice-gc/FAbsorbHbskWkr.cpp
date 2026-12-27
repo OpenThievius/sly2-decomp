@@ -2,6 +2,7 @@
 #include "sly2.h"
 #include "hbsk.h"
 #include "jt.h"
+#include "binoc.h"
 extern "C" int FAbsorbSoWkr(SO *, WKR *);
 extern "C" char B_003DD490;
 extern "C" QW PosLoWorld(HBSK *);
@@ -17,7 +18,7 @@ int FAbsorbHbskWkr(HBSK *phbsk, WKR *pwkr)
             SpawnSwHitFx(&B_003DD490, 0, PosLoWorld(phbsk), phbsk);
             JT *pjt = phbsk->pjt;
             if (pjt != 0) {
-                SetBinocState(pjt->PvBinoc(), -1);
+                SetBinocState(pjt->PvBinoc(), BINOCS_Nil);
                 phbsk->pjt->SetMode(0);
             }
             SetHbskHbsks(phbsk, 3);

@@ -31,7 +31,7 @@ void func_001B5990(MURRAY *pmurray)
         stateStart = pmurray->field_0x17F4;
         if (stateStart < 3) {
           if (stateStart >= 0) {
-            if ((pmurray->pjoy->grfbtn & 8) != 0 || FJtInFocusRange(pmurray, 1) == 0) {
+            if ((pmurray->pjoy->grfbtn & JOYBTN_R1) != 0 || FJtInFocusRange(pmurray, 1) == 0) {
                 SetMurrayState(pmurray, MURRAYS_Stand);
             } else if (FButtonPressedWithin(pmurray->pjoy, 0x40, 0.1f)) {
                 SetJmpState(pmurray->PvJmp(), 1, 0, 0);
@@ -50,7 +50,7 @@ void func_001B5990(MURRAY *pmurray)
                     StartMurrayAttackB(pmurray);
                 } else {
                     float uStick = pmurray->pjoy->uStick;
-                    if (pmurray->state == 0 ? uStick > 0.1f : uStick > 0.0f)
+                    if (pmurray->state == MURRAYS_Stand ? uStick > 0.1f : uStick > 0.0f)
                         func_001B5D30(pmurray, 2);
                     else
                         func_001B5D30(pmurray, 0);

@@ -6,9 +6,9 @@ s32 FAbsorbSoWkr();
 void SetLootState(struct LOOT *, s32);
 
 s32 FAbsorbLootWkr(struct LOOT *loot) {
-    if ((FAbsorbSoWkr() == 0) || (loot->state != 5)) {
+    if ((FAbsorbSoWkr() == 0) || (loot->state != LOOTS_DROPPED)) {
         return 0;
     }
-    SetLootState(loot, 0);
+    SetLootState(loot, LOOTS_GONE);
     return 1;
 }

@@ -18,7 +18,7 @@ void PxpAdd(SW *, GEOM *, GEOM *, QW, QW, int, void *, int, float, XP **);
 void Swarm_AddSoCustomXps(SWARM *swarm, GEOM *other, int a2, void *a3, void *a4, XP **ppxpFirst)
 {
     func_001F5990(swarm, other, a2, a3, a4, ppxpFirst);
-    if (!(other->grf & (1UL << 49)))
+    if (!(other->grf & GEOM_SPHERE))
         return;
     QW center = other->pxf->matWorld.row[3];
     for (int igroup = 0; igroup < swarm->cgroup; igroup++)

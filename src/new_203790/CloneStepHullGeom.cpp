@@ -2,6 +2,7 @@
 #include "step.h"
 #include "geom.h"
 #include "vu0inline.h"
+#include "jt.h"
 
 extern "C" {
 extern QW g_2a2dc0; /* up */
@@ -22,7 +23,7 @@ extern "C" void CloneStepHullGeom(STEP *pstep, GEOM *pgeomSource)
         RemoveSoGeomsFromOxa(pstep);
     int fOrigin = 0;
     pstep->pgeomHull = &pstep->ageom[pstep->cgeom++];
-    if (!FIsBasicDerivedFrom(pstep, 0x34))
+    if (!FIsBasicDerivedFrom(pstep, CID_JT))
         fOrigin = pgeomSource->cfixed == pgeomSource->shapeLocal.cpos;
     CloneCloth(pgeomSource, pstep->pxfRoot, !fOrigin ? 2 : 3, pstep->pgeomHull);
     EnsureSogeomLvo(pstep->pgeomHull);

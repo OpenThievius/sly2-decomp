@@ -3,6 +3,7 @@
 #include "clock.h"
 #include "gadgetobj.h"
 #include "sly2.h"
+#include "carrythrow.h"
 #ifndef __mips__
 #include "sw.h"
 extern SW B_003DD490;
@@ -74,7 +75,7 @@ extern "C" void UseSlyGadget(SLY *psly, int gadget)
     case 41: {
         GADGETSLOT *pslot = func_0018D6F8(psly, gadget);
         if (psly->field_0x11B4 >= 4 && psly->field_0x11B4 <= 6) {
-            CarryThrow_SetState(psly->PvCarry(), 7);
+            CarryThrow_SetState(psly->PvCarry(), CARRYTHROWS_Throw);
             return;
         }
         if (pslot->plo) {
@@ -92,7 +93,7 @@ extern "C" void UseSlyGadget(SLY *psly, int gadget)
         psly->pgadgetLeased = pgadget;
         GrfbtnJtGadget(psly, gadget);
         SetJtState(psly, 0x17, -1);
-        CarryThrow_SetState(psly->PvCarry(), 4);
+        CarryThrow_SetState(psly->PvCarry(), CARRYTHROWS_Aim);
         return;
     }
     case 34:

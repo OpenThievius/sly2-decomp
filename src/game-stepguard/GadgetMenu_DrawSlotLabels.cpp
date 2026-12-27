@@ -39,7 +39,7 @@ extern "C" void GadgetMenu_DrawSlotLabels(GADGETMENU *self)
     if (self->pblot == 0 || IsBlotMovieDrawn(self->pblot) == 0)
         return;
     JT *pfocus = (JT *)PpoSwFocusBase(&B_003DD490);
-    if (pfocus == 0 || FIsBasicDerivedFrom(pfocus, 0x34) == 0)
+    if (pfocus == 0 || FIsBasicDerivedFrom(pfocus, CID_JT) == 0)
         return;
     for (int ientry = 0; ientry < self->cgme; ientry++) {
         GADGETMENUENTRY *pentry = &self->agme[ientry];

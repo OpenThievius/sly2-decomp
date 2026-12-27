@@ -4,6 +4,7 @@
 #include "cref.h"
 #include "sw.h"
 #include "pausemenu.h"
+#include "rumble.h"
 /* the display offset that centers the picture */
 #ifdef VERSION_EU
 #define DISPLAY_X_CENTER GS_DISPLAY_DX
@@ -21,8 +22,6 @@ extern float RO_002F6468, RO_002F646C;
 extern int g_2c2d8c;
 }
 /* rumble's setting (g_2c2d8c) */
-#define RUMBLE_On 2
-#define RUMBLE_Off 3
 
 /* Stores the option's value in the save, then applies the save's options. The sliders' values are already live: they are read back. */
 extern "C" void PauseMenu_ApplyOption(PAUSEMENU *pmenu, PAUSEITEM *pitem)

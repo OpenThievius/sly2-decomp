@@ -49,7 +49,7 @@ void UpdateBentleyActive(BENTLEY *self)
         }
         switch (self->state) {
         case 0: case 1: case 7:
-            if (!(self->pjoy->grfbtn & 8) && FJtInFocusRange(self, 0))
+            if (!(self->pjoy->grfbtn & JOYBTN_R1) && FJtInFocusRange(self, 0))
                 SetBentleyState(self, 5);
             else if (FButtonPressedWithin(self->pjoy, 0x40, 0.1f))
                 SetJmpState(self->PvJmp(), 1, 0, 0);
@@ -63,7 +63,7 @@ void UpdateBentleyActive(BENTLEY *self)
             else {
                 float uStick = self->pjoy->uStick;
                 if (self->state == 0 ? uStick > 0.1f : uStick > 0.0f) {
-                    if (self->pjoy->grfbtn & 8)
+                    if (self->pjoy->grfbtn & JOYBTN_R1)
                         SetBentleyState(self, 1);
                     else
                         SetBentleyState(self, 7);
@@ -84,7 +84,7 @@ void UpdateBentleyActive(BENTLEY *self)
             UpdateZap(self->PvZap());
             break;
         case 5:
-            if (!(self->pjoy->grfbtn & 8) && FJtInFocusRange(self, 1)) {
+            if (!(self->pjoy->grfbtn & JOYBTN_R1) && FJtInFocusRange(self, 1)) {
                 if (FButtonPressedWithin(self->pjoy, 0x40, 0.1f))
                     SetJmpState(self->PvJmp(), 1, 0, 0);
                 else if (GrfbtnVjoyPressedWithin(self->pjoy, 0x400, 0.15f) && self->FCanUseGadget(3)) {

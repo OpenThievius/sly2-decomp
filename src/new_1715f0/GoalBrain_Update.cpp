@@ -154,7 +154,7 @@ void GoalBrain_Update(GOALBRAIN *goal) {
                         next.type = GOALCMDK_Idle;
                         LO *pother = notice->ptarget;
                         if (pother) {
-                            if (FIsBasicDerivedFrom(pother, 0x34)) {
+                            if (FIsBasicDerivedFrom(pother, CID_JT)) {
                                 if (((PO *)pother)->NAlertLevel() == 2) {
                                     void *pvictim = func_00174898(((JTZAP *)((JT *)pother)->PvZap())->ptarget);
                                     if (pvictim) {

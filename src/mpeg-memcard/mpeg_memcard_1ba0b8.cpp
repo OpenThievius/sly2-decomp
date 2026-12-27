@@ -295,7 +295,7 @@ extern "C" void UpdateZoneScriptBeh(ZONESCRIPTBEH *self)
         float *coefficients = owner->curve;
         float value = owner->curve[0] + distance * (coefficients[1] + distance * coefficients[2]);
         float result = GClamp(value, owner->lowLimit, owner->highLimit);
-        GOALFOLLOWCRVANIM *first = (GOALFOLLOWCRVANIM *)func_00205458(GOAL_GUARD(self), 0xA7);
+        GOALFOLLOWCRVANIM *first = (GOALFOLLOWCRVANIM *)func_00205458(GOAL_GUARD(self), GOALCID_FollowCrvAnim);
         GOALB8 *second = (GOALB8 *)func_00205458(GOAL_GUARD(self), 0xB8);
         if (first != 0)
             first->field_0xC4 = result;
@@ -342,7 +342,7 @@ extern "C" void SetZoneScriptState(ZONESCRIPTBEH *pzs, int state)
         break;
     }
     case 2: {
-        GOALANIM *pobj = (GOALANIM *)func_00205438(GOAL_GUARD(pzs), 0x9D);
+        GOALANIM *pobj = (GOALANIM *)func_00205438(GOAL_GUARD(pzs), GOALCID_Anim);
         pobj->panimref = &((ZONEGUARD *)pzs->pstep)->animrefLook;
         pobj->Activate();
         bevy_camera_follow_activity(B_002DEB30, 0x33, pzs->pstep);
@@ -363,7 +363,7 @@ extern "C" void func_001BA980(ZONEGUARD *pguard, LO *ploCommand) {
     pguard->ploCommand = ploCommand;
     memset(&cmd, 0, sizeof(cmd));
     cmd.type = GOALCMDK_AnimAE;
-    s32 pgoalBrain = func_00205458_1BA980(pguard, 0x9C);
+    s32 pgoalBrain = func_00205458_1BA980(pguard, GOALCID_Brain);
     if (pgoalBrain != 0) {
         GoalBrain_SetCommand(pgoalBrain, &cmd);
     }

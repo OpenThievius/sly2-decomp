@@ -107,7 +107,7 @@ extern "C" void func_001681F8(void *);
 extern "C" void func_001CD9E0(SW *sw)
 {
     SO *apso[0x400];
-    int count = CploFindSwObjectsByClass(sw, 0x105, 0x30, 0, 0x400, apso);
+    int count = CploFindSwObjectsByClass(sw, 0x105, CID_SO, 0, 0x400, apso);
     for (int index = 0; index < count; index++) {
         SO *so = apso[index];
         unsigned bits = so->grfSw;

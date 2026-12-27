@@ -2,6 +2,7 @@
 #include "dprize.h"
 #include "rip.h"
 #include "sw.h"
+#include "ripkinds.h"
 
 extern "C" {
 float GRandInRange(float, float);
@@ -28,7 +29,7 @@ void func_001C65F8(DPRIZECOIN *pcoin, int dprizes)
         pcoin->wait = GRandInRange(pcoin->waitMin, pcoin->waitMax);
         break;
     case DPRIZES_COLLECTED: {
-        RIPHUDSPOT *prip = (RIPHUDSPOT *)CreateEffect(&B_003DD490, 9, 0);
+        RIPHUDSPOT *prip = (RIPHUDSPOT *)CreateEffect(&B_003DD490, RIPKIND_CAMERA_SPACE, 0);
         if (prip) {
             const RIPVTENTRY *pentry = &prip->pvtrip->slot1;
             prip->pdprizeTarget = pcoin;

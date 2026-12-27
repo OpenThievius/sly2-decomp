@@ -2,5 +2,5 @@
 #include "jtview.h"
 
 s32 GoalPartnerAttackSly_FIdle(struct GOALPARTNERATTACK *pgoal) {
-    return pgoal->state == -1;
+    return pgoal->state == GOALPARTNERATTACKSTATE_Nil;
 }

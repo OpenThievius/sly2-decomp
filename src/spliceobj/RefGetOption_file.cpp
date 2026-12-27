@@ -15,6 +15,7 @@
 #include "timedcall.h"
 #include "eopid.h"
 #include "pairhandle.h"
+#include "splicebuiltins.h"
 
 struct CSidebag { int FFindBinding(int, CRef *); };
 
@@ -87,7 +88,7 @@ extern "C" void ConstructScriptValueChain(void *, CPair *);
 CRef *RefSetArgListFromPvs(CRef *prefResult, int cpv, const int *aotyp, void **apv)
 {
     if (cpv == 0) {
-        prefResult->SetTag((TAGK)0);
+        prefResult->SetTag(SCRIPT_TAG_EMPTY_LIST);
         return prefResult;
     }
     EOPID eopid;
@@ -113,7 +114,7 @@ CRef *RefSetArgListFromPvs(CRef *prefResult, int cpv, const int *aotyp, void **a
 extern "C" CRef *func_00200F58(CRef *pret, int count, int otyp, BASIC *pbasic)
 {
     if (count == 0) {
-        pret->SetTag((TAGK)0);
+        pret->SetTag(SCRIPT_TAG_EMPTY_LIST);
         return pret;
     }
     EOPID eopid;

@@ -39,8 +39,8 @@ void UpdateMurrayActive(MURRAY *pmurray)
     do {
         stateStart = pmurray->state;
         switch (stateStart) {
-        case 2: case 3: case 4: case 6: case 7: case 8:
-        case 14: case 15: case 16: case 17: case 18: case 20:
+        case MURRAYS_Jump: case MURRAYS_Flop: case MURRAYS_Lift: case MURRAYS_Mash: case MURRAYS_ThrowAim: case MURRAYS_Throw:
+        case MURRAYS_Zap: case MURRAYS_CarryThrow: case 16: case 17: case 18: case MURRAYS_Pipe:
             break;
         default:
             if (g_2dded0.t - pmurray->tJump > 0.1f) {
@@ -65,8 +65,8 @@ void UpdateMurrayActive(MURRAY *pmurray)
         }
 
         switch (pmurray->state) {
-        case 0: case 1: case 10:
-            if (!(pmurray->pjoy->grfbtn & 8) && FJtInFocusRange(pmurray, 0)) {
+        case MURRAYS_Stand: case MURRAYS_Run: case 10:
+            if (!(pmurray->pjoy->grfbtn & JOYBTN_R1) && FJtInFocusRange(pmurray, 0)) {
                 SetMurrayState(pmurray, 9);
             } else if (FButtonPressedWithin(pmurray->pjoy, 0x40, 0.1f)) {
                 SetJmpState(pmurray->PvJmp(), 1, 0, 0);
@@ -88,8 +88,8 @@ void UpdateMurrayActive(MURRAY *pmurray)
                     StartMurrayAttackA(pmurray);
                 } else {
                     float uStick = pmurray->pjoy->uStick;
-                    if (pmurray->state == 0 ? uStick > 0.1f : uStick > 0.0f) {
-                        if (pmurray->pjoy->grfbtn & 8)
+                    if (pmurray->state == MURRAYS_Stand ? uStick > 0.1f : uStick > 0.0f) {
+                        if (pmurray->pjoy->grfbtn & JOYBTN_R1)
                             SetMurrayState(pmurray, MURRAYS_Run);
                         else
                             SetMurrayState(pmurray, 10);
@@ -99,7 +99,7 @@ void UpdateMurrayActive(MURRAY *pmurray)
                 }
             }
             break;
-        case 2: {
+        case MURRAYS_Jump: {
             UpdateJmpBodyState(pmurray->PvJmp());
             switch (pmurray->field_0x2C4) {
             case 0: case 11: case 15: case 16:
@@ -120,29 +120,29 @@ void UpdateMurrayActive(MURRAY *pmurray)
             }
             break;
         }
-        case 13:
+        case MURRAYS_Attach:
             UpdateAttachInput(pmurray->PvAttach());
             break;
-        case 14:
+        case MURRAYS_Zap:
             UpdateZap(pmurray->PvZap());
             break;
-        case 3:
+        case MURRAYS_Flop:
             func_001B6BA8(pmurray);
             break;
-        case 5:
+        case MURRAYS_Carry:
             UpdateMurrayCarry(pmurray);
             break;
-        case 6:
+        case MURRAYS_Mash:
             UpdateMurrayMash(pmurray);
             break;
-        case 4:
+        case MURRAYS_Lift:
             UpdateMurrayLift(pmurray);
             break;
-        case 7: case 8:
+        case MURRAYS_ThrowAim: case MURRAYS_Throw:
             if (FAsegaGone(pmurray->field_0x1030))
                 SetMurrayState(pmurray, MURRAYS_Stand);
             break;
-        case 11:
+        case MURRAYS_Attack:
             UpdateMurrayAttack(pmurray);
             break;
         case 9:
@@ -151,10 +151,10 @@ void UpdateMurrayActive(MURRAY *pmurray)
         case 12:
             func_001B8EC0(pmurray);
             break;
-        case 15:
+        case MURRAYS_CarryThrow:
             CarryThrow_Update(pmurray->PvCarry());
             break;
-        case 20:
+        case MURRAYS_Pipe:
             UpdateJtActivePipe(pmurray->PvPipe());
             break;
         case 17:

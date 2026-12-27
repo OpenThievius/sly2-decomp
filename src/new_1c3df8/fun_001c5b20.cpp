@@ -31,7 +31,7 @@ int func_001C5B20(DPRIZE *pdprize, MAGNET *pmagnet)
     }
     for (int igeom = 0; igeom < pmagnet->ppo->cgeom; igeom++) {
         GEOM *pgeom = &pmagnet->ppo->ageom[igeom];
-        if (pgeom->grf & (1ULL << 50))
+        if (pgeom->grf & GEOM_HIDDEN)
             continue;
         if (pgeom->grf & GEOM_SPHERE) {
             float reach = pdprize->field_0x1DC + pgeom->radius;

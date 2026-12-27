@@ -42,7 +42,7 @@ extern "C" void SetMurrayAttackState(MURRAY *murray, int attack)
     ASEG *paseg = murray->apasegAttack[attack];
     LO *ptarget = (LO *)murray->field_0x10DC;
     murray->velGoal = g_2a2dd0;
-    if (ptarget != 0 && murray->focusKind >= 2 && !(murray->pjoy->grfbtn & 8)) {
+    if (ptarget != 0 && murray->focusKind >= 2 && !(murray->pjoy->grfbtn & JOYBTN_R1)) {
         QW posTarget = PosLoWorld(ptarget);
         QW offset = VectorSub(posTarget, PosLoWorld(murray));
         float rad = atan2f(LaneYInGeneralRegister(offset), LaneX(offset));
