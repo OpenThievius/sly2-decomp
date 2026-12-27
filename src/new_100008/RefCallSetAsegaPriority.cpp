@@ -11,8 +11,8 @@ CRef RefCallSetAsegaPriority(BASIC *object, int count, CRef *args)
     int aotyp[1] = {5};
     int priority;
     RefSetArgsFromSplice(1, args, aotyp, &priority);
-    CRef result;
-    result.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     SetAsegaPriority((ASEGA *)object, priority);
-    return result;
+    return ref;
 }

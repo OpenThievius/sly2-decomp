@@ -85,7 +85,7 @@ enum GOALCMDK {
     GOALCMDK_Anim = 3,
     GOALCMDK_Notice = 4,
     GOALCMDK_Script = 5,
-    GOALCMDK_B0 = 6,
+    GOALCMDK_B0 = 6, /* a hex name is the class id of a goal whose role is unknown */
     GOALCMDK_Grab = 7,
     GOALCMDK_Flinch = 8,
     GOALCMDK_HitA1 = 9,

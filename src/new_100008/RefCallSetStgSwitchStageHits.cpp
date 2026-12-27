@@ -10,8 +10,8 @@ extern "C" CRef RefCallSetStgSwitchStageHits(BASIC *object, int count, CRef *arg
     int aotyp[1] = {5};
     int hits;
     RefSetArgsFromSplice(1, args, aotyp, &hits);
-    CRef result;
-    result.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     SetStgSwitchStageHits(object, hits);
-    return result;
+    return ref;
 }

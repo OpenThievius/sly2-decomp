@@ -10,8 +10,8 @@ CRef RefCallSetClockSpeed(BASIC *object, int count, CRef *args)
     int aotyp[1] = {1};
     float speed;
     RefSetArgsFromSplice(1, args, aotyp, &speed);
-    CRef result;
-    result.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     AddSeqRecordSetClockSpeed(object, speed);
-    return result;
+    return ref;
 }

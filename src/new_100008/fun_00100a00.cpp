@@ -8,8 +8,8 @@ CRef func_00100A00(LO *object, int count, CRef *args)
     int aotyp[1] = {0x2002};
     LO *lo;
     RefSetArgsFromSplice(1, args, aotyp, &lo);
-    CRef result;
-    result.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     object->SetPosMatFromLo(lo);
-    return result;
+    return ref;
 }

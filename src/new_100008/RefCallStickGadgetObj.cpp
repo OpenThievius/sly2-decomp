@@ -8,10 +8,10 @@ extern "C" void StickGadgetObj(BASIC *, int);
 CRef RefCallStickGadgetObj(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {0x2030};
-    int arg;
-    RefSetArgsFromSplice(1, args, aotyp, &arg);
-    CRef result;
-    result.SetTag(TAGK_Void);
-    StickGadgetObj(object, arg);
-    return result;
+    int plo;
+    RefSetArgsFromSplice(1, args, aotyp, &plo);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    StickGadgetObj(object, plo);
+    return ref;
 }

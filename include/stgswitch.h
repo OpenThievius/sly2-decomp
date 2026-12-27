@@ -25,10 +25,12 @@ enum STGENTK {
     STGENTK_ExplodeObject = 7,
     STGENTK_JoltCamera = 8,
     STGENTK_RumblePad = 9,
-    STGENTK_DifficultyBreak = 10,
+    STGENTK_DifficultyBreak = 10, /* added by AddStgActionSound; arg is the prize count OnDifficultyBreak takes */
     STGENTK_SpliceEvent = 11,
     STGENTK_TaskStates = 12
 };
+/* one bit per STGENTK: the kinds whose arg is the oid of an object */
+#define GRFSTGENTK_OBJECT 0xC3
 /* STGSWITCH::grfFx */
 enum GRFSTGFX {
     GRFSTGFX_Cancel = 1,
@@ -46,8 +48,7 @@ struct STGENT {
     s32 kind;
     union {
         s32 arg;  /* kinds 0 to 5: the object's oid or the helper's argument */
-        void *pv; /* kind 0xC: a payload LoadStgSwitchFromBrx copies */
-        s32 *an;  /* kind 0xC: the same payload as func_001BBD48 fills it, two words */
+        void *pv; /* kind 0xC: a payload of two words: func_001BBD48 fills it, LoadStgSwitchFromBrx copies it */
     };
 };
 /* One class a hitter may be of (8 bytes): AddStgSwitchClass appends, func_001BADF0 matches the toucher against cid. */

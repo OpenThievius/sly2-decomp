@@ -5,7 +5,7 @@
 #include "goals.h"
 #include "asega.h"
 
-/* STEPGUARD::animSaved read through a pointer */
+/* the saved animation progress and the time it was saved */
 static inline f32 *SavedProgress(STEPGUARD *pguard)
 {
     return pguard->animSaved;

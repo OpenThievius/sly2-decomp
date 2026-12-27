@@ -1,7 +1,7 @@
 #include "types.h"
 #include "guardspawner.h"
 #include "grfentry.h"
-/* the script object a kind-1 spawn point leases */
+/* the script object made for a kind-1 spawn point */
 struct SCRIPTOBJ { u8 unknown_0x0[0x54]; void *data; };
 extern "C" char B_003DD490;
 extern "C" void PostLoLoad(GUARDSPAWNER *);

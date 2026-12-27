@@ -6,10 +6,10 @@
 CRef RefCallSlot290(SOHIT *object, int count, CRef *args)
 {
     int aotyp[1] = {0x2030};
-    int arg;
-    RefSetArgsFromSplice(1, args, aotyp, &arg);
-    CRef result;
-    result.SetTag(TAGK_Void);
-    object->Slot82(arg);
-    return result;
+    int arg0;
+    RefSetArgsFromSplice(1, args, aotyp, &arg0);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    object->Slot82(arg0);
+    return ref;
 }

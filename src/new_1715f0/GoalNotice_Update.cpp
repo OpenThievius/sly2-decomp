@@ -80,6 +80,7 @@ extern "C" void GoalNotice_Update(GOALNOTICE *pgoal)
                     float distance = LaneX(SqrtX(SquaredLengthXy(VectorSub(pos, posStep))));
                     if (((STEPGUARD *)pgoal->pstep)->mode == 8 || ((STEPGUARD *)pgoal->pstep)->mode == 13) {
                         if (((STEPGUARD *)pgoal->pstep)->field_0xFC4 != 0)
+                            /* the act's value is used here as a scale on the distance */
                             distance /= ((VECTOR *)&((ACT1 *)((STEPGUARD *)pgoal->pstep)->field_0xFC4)->posTarget)->x;
                     }
                     PATHZONE *pzone = PpathzoneFindPos(pos, 1);

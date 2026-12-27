@@ -13,8 +13,8 @@ CRef RefCallXfRefSetGoalPointWorld(BASIC *object, int count, CRef *args)
     int xfk, priority;
     VECTOR position;
     RefSetArgsFromSplice(3, args, &aotyp, &xfk, &priority, &position);
-    CRef result;
-    result.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     func_001F8A78(object, xfk, priority, *(QW *)&position);
-    return result;
+    return ref;
 }

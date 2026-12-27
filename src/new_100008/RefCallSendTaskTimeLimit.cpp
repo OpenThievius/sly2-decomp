@@ -9,8 +9,8 @@ extern "C" CRef RefCallSendTaskTimeLimit(TASK *object, int count, CRef *args)
     int aotyp[1] = {0};
     int timeLimit;
     RefSetArgsFromSplice(1, args, aotyp, &timeLimit);
-    CRef result;
-    result.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     SendTaskTimeLimit(object, timeLimit);
-    return result;
+    return ref;
 }

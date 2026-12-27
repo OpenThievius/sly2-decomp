@@ -15,8 +15,8 @@ CRef func_00101768(BASIC *object, int count, CRef *args)
     float uPitch;
     ARGTYPES<5> aotyp = RO_002A3A98;
     RefSetArgsFromSplice(5, args, &aotyp, &sfxid, &sStart, &sFull, &uVolume, &uPitch);
-    CRef result;
-    result.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     AddProxySnd(object, sfxid, sStart, sFull, uVolume, uPitch);
-    return result;
+    return ref;
 }

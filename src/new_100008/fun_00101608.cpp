@@ -13,8 +13,8 @@ extern "C" CRef func_00101608(BASIC *object, int count, CRef *args)
     VECTOR vec;
     int oid;
     RefSetArgsFromSplice(2, args, &aotyp, &oid, &vec);
-    CRef result;
-    result.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     func_001F82B8(object, oid, &vec);
-    return result;
+    return ref;
 }

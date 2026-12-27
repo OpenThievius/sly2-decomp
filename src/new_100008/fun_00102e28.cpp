@@ -11,11 +11,11 @@ CRef func_00102E28(BASIC *object, int count, CRef *args)
     ARGTYPES<6> aotyp = RO_002A3B48;
     CRef list;
     list.m_tagk = TAGK_Nil;
-    int idJump;
-    float arg3, arg4, arg5, arg6;
-    RefSetArgsFromSplice(6, args, &aotyp, &list, &idJump, &arg3, &arg4, &arg5, &arg6);
-    CRef result;
-    result.SetTag(TAGK_Void);
-    func_00207D98(object, &list, idJump, arg3, arg4, arg5, arg6);
-    return result;
+    int oid;
+    float arg0, arg1, arg2, arg3;
+    RefSetArgsFromSplice(6, args, &aotyp, &list, &oid, &arg0, &arg1, &arg2, &arg3);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    func_00207D98(object, &list, oid, arg0, arg1, arg2, arg3);
+    return ref;
 }

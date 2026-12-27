@@ -13,8 +13,8 @@ CRef RefCallSetScrollerMasterSpeeds(BASIC *object, int count, CRef *args)
     float du;
     float dv;
     RefSetArgsFromSplice(2, args, &aotyp, &du, &dv);
-    CRef result;
-    result.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     SetScrollerMasterSpeeds((SCROLLER *)object, du, dv);
-    return result;
+    return ref;
 }

@@ -28,8 +28,8 @@ void GoalNotice_SetState(GOALNOTICE *goal, unsigned state) {
         goal->tState = g_2dded0.t;
         switch (state) {
         case 0: {
-            GOAL *look = func_00205438(GOAL_GUARD(goal), GOALCID_B3);
-            look->Activate();
+            GOAL *goalB3 = func_00205438(GOAL_GUARD(goal), GOALCID_B3);
+            goalB3->Activate();
             return;
         }
         case 1: {
@@ -74,9 +74,9 @@ void GoalNotice_SetState(GOALNOTICE *goal, unsigned state) {
             return;
         }
         case 5: {
-            GOALANIM *watch = (GOALANIM *)func_00205438(GOAL_GUARD(goal), GOALCID_Anim9E);
-            watch->sgs = 1;
-            watch->Activate();
+            GOALANIM *goal9E = (GOALANIM *)func_00205438(GOAL_GUARD(goal), GOALCID_Anim9E);
+            goal9E->sgs = 1;
+            goal9E->Activate();
             break;
         }
         }

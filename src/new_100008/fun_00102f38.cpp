@@ -9,13 +9,13 @@ extern const ARGTYPES<6> RO_002A3B48;
 CRef func_00102F38(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<6> aotyp = RO_002A3B48;
-    CRef value;
-    value.m_tagk = TAGK_Nil;
+    CRef list;
+    list.m_tagk = TAGK_Nil;
     int oid;
-    float arg3, arg4, arg5, arg6;
-    RefSetArgsFromSplice(6, args, &aotyp, &value, &oid, &arg3, &arg4, &arg5, &arg6);
-    CRef result;
-    result.SetTag(TAGK_Void);
-    func_00207E08(object, &value, oid, arg3, arg4, arg5, arg6);
-    return result;
+    float arg0, arg1, arg2, arg3;
+    RefSetArgsFromSplice(6, args, &aotyp, &list, &oid, &arg0, &arg1, &arg2, &arg3);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    func_00207E08(object, &list, oid, arg0, arg1, arg2, arg3);
+    return ref;
 }

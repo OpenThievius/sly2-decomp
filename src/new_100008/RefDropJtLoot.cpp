@@ -9,8 +9,8 @@ extern "C" void DropJtLoot(JT *);
 extern "C" CRef RefDropJtLoot(JT *object, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
-    CRef result;
-    result.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     DropJtLoot(object);
-    return result;
+    return ref;
 }

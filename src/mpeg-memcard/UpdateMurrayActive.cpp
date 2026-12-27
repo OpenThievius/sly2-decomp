@@ -81,7 +81,7 @@ void UpdateMurrayActive(MURRAY *pmurray)
                 if (FButtonPressedWithin(pmurray->pjoy, 0x20, 0.2f)) {
                     if (!FAttachGroundTarget(pmurray->PvAttach(), 0xF8FA, 0) && pmurray->field_0x13EC) {
                         pmurray->field_0x144C = 0;
-                        SetMurrayState(pmurray, 4);
+                        SetMurrayState(pmurray, MURRAYS_Lift);
                     }
                 } else if (FMurrayAttackCanChain(pmurray) &&
                            FButtonPressedWithin(pmurray->pjoy, 0x80, D_002C08DC)) {
@@ -90,11 +90,11 @@ void UpdateMurrayActive(MURRAY *pmurray)
                     float uStick = pmurray->pjoy->uStick;
                     if (pmurray->state == 0 ? uStick > 0.1f : uStick > 0.0f) {
                         if (pmurray->pjoy->grfbtn & 8)
-                            SetMurrayState(pmurray, 1);
+                            SetMurrayState(pmurray, MURRAYS_Run);
                         else
                             SetMurrayState(pmurray, 10);
                     } else {
-                        SetMurrayState(pmurray, 0);
+                        SetMurrayState(pmurray, MURRAYS_Stand);
                     }
                 }
             }
@@ -112,7 +112,7 @@ void UpdateMurrayActive(MURRAY *pmurray)
                         if (jumpState > 0 && !FJtLandsWithin(pmurray, D_002C08E0)) {
                             ClearVjoyPresses(pmurray->pjoy, 0x90);
                             pmurray->field_0x13E8 = 0;
-                            SetMurrayState(pmurray, 3);
+                            SetMurrayState(pmurray, MURRAYS_Flop);
                         }
                     }
                 }
@@ -140,7 +140,7 @@ void UpdateMurrayActive(MURRAY *pmurray)
             break;
         case 7: case 8:
             if (FAsegaGone(pmurray->field_0x1030))
-                SetMurrayState(pmurray, 0);
+                SetMurrayState(pmurray, MURRAYS_Stand);
             break;
         case 11:
             UpdateMurrayAttack(pmurray);
@@ -159,15 +159,15 @@ void UpdateMurrayActive(MURRAY *pmurray)
             break;
         case 17:
             if (pmurray->field_0x1030 && FAsegaGone(pmurray->field_0x1030))
-                SetMurrayState(pmurray, 0);
+                SetMurrayState(pmurray, MURRAYS_Stand);
             else if (pmurray->field_0x1034 && FSmaRetracted(pmurray->field_0x1034))
-                SetMurrayState(pmurray, 0);
+                SetMurrayState(pmurray, MURRAYS_Stand);
             break;
         case 21:
             if (FButtonPressedWithin(pmurray->pjoy, 0x40, 0.0f))
                 SetJmpState(pmurray->PvJmp(), 13, 0, 0);
             else if (!(pmurray->pjoy->grfbtn & GrfbtnJtGadget(pmurray, 0x10)))
-                SetMurrayState(pmurray, 0);
+                SetMurrayState(pmurray, MURRAYS_Stand);
             break;
         }
     } while (pmurray->state != stateStart);

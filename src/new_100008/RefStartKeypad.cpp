@@ -10,8 +10,8 @@ CRef RefStartKeypad(BASIC *object, int count, CRef *args)
     int aotyp[1] = {0x2034};
     BASIC *thief;
     RefSetArgsFromSplice(1, args, aotyp, &thief);
-    CRef result;
-    result.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     func_001C8AF0(object, thief);
-    return result;
+    return ref;
 }

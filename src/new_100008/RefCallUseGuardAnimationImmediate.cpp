@@ -13,8 +13,8 @@ CRef RefCallUseGuardAnimationImmediate(BASIC *object, int count, CRef *args)
     list.m_tagk = TAGK_Nil;
     int data, grf;
     RefSetArgsFromSplice(3, args, &aotyp, &list, &data, &grf);
-    CRef result;
-    result.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     UseGuardAnimationImmediate(object, &list, data, grf);
-    return result;
+    return ref;
 }

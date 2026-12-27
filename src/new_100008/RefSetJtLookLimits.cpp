@@ -10,10 +10,10 @@ extern "C" void SetJtLookLimits(BASIC *, VECTOR *, VECTOR *, VECTOR *);
 CRef RefSetJtLookLimits(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<3> aotyp = RO_002A3EC0;
-    VECTOR arg1, arg2, arg3;
-    RefSetArgsFromSplice(3, args, &aotyp, &arg1, &arg2, &arg3);
-    CRef result;
-    result.SetTag(TAGK_Void);
-    SetJtLookLimits(object, &arg1, &arg2, &arg3);
-    return result;
+    VECTOR plmPan, plmTilt, plmRoll;
+    RefSetArgsFromSplice(3, args, &aotyp, &plmPan, &plmTilt, &plmRoll);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    SetJtLookLimits(object, &plmPan, &plmTilt, &plmRoll);
+    return ref;
 }

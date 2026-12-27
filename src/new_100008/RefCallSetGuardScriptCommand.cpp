@@ -8,10 +8,10 @@ extern "C" void func_001BA980(BASIC *, int);
 CRef RefCallSetGuardScriptCommand(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {0x2071};
-    int arg;
-    RefSetArgsFromSplice(1, args, aotyp, &arg);
-    CRef result;
-    result.SetTag(TAGK_Void);
-    func_001BA980(object, arg);
-    return result;
+    int ploCommand;
+    RefSetArgsFromSplice(1, args, aotyp, &ploCommand);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    func_001BA980(object, ploCommand);
+    return ref;
 }

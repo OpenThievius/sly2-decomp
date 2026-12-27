@@ -9,8 +9,8 @@ CRef RefCallSlot2D0(STEPGUARD61 *object, int count, CRef *args)
     int aotyp[1] = {0};
     int fEnable;
     RefSetArgsFromSplice(1, args, aotyp, &fEnable);
-    CRef result;
-    result.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     object->Slot90(fEnable);
-    return result;
+    return ref;
 }

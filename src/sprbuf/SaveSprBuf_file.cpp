@@ -72,11 +72,6 @@ extern "C" void LoadSprBuf__Fie(int cb, ...)
     func_00241728(channel, (void *)EE_PHYSICAL(psprbuf->pdmatag));
 }
 
-/* the id field of a source-chain DMA tag's first word */
-#define DMATAG_CNT 0x10000000UL
-#define DMATAG_REF 0x30000000UL
-#define DMATAG_END 0x70000000UL
-
 extern "C" SPRBUF B_003DD2C0[2];
 
 extern "C" int g_2c3c5c;

@@ -8,10 +8,10 @@ extern "C" void StopAmb(BASIC *, float);
 CRef RefCallStopAmb(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {1};
-    float arg;
-    RefSetArgsFromSplice(1, args, aotyp, &arg);
-    CRef result;
-    result.SetTag(TAGK_Void);
-    StopAmb(object, arg);
-    return result;
+    float arg0;
+    RefSetArgsFromSplice(1, args, aotyp, &arg0);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    StopAmb(object, arg0);
+    return ref;
 }

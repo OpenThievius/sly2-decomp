@@ -9,8 +9,8 @@ extern "C" void Warp_Start(WARP *);
 extern "C" CRef RefWarpStart(WARP *object, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
-    CRef result;
-    result.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     Warp_Start(object);
-    return result;
+    return ref;
 }

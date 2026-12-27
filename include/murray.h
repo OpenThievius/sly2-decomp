@@ -99,7 +99,7 @@ struct MURRAY : JT {
     u8 runBlendD[0xB0]; /* reader: InitMurray (7) starts a run blend part here; func_001B5D30, state 1 */
     /* 0x16E0 */ struct SM *psmFocus; /* func_001B5D30, state 0 */
     u8 unknown_0x16E4[0xC];
-    /* 0x16F0 */ u8 blendFocus[0x100]; /* func_001B5990 (SolvePlainBlendWeights); MoveMurrayAttack reads the quadword at 0x1700 */
+    /* 0x16F0 */ u8 blendFocus[0x100]; /* func_001B5990 (SolvePlainBlendWeights); MoveMurrayAttack reads the quadwords at 0x1700 and 0x1720 */
     /* 0x17F0 */ struct ASEG *pasegFocusState2; /* func_001B5D30, state 2 */
     /* 0x17F4 */ s32 field_0x17F4; /* InitMurray sets -1 */
     /* 0x17F8 */ f32 tFocusChange; /* func_001B5D30 stores the clock time when field_0x17F4 changes */

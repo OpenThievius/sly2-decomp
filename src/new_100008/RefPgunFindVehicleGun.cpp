@@ -10,7 +10,7 @@ extern "C" CRef RefPgunFindVehicleGun(VEHICLE *object, int count, CRef *args)
 {
     int aotyp[1] = {6};
     int id;
-    CRef result = RefSetArgsFromSplice(1, args, aotyp, &id);
-    result.SetBasic(func_001D3FA8(object, id));
-    return result;
+    CRef ref = RefSetArgsFromSplice(1, args, aotyp, &id);
+    ref.SetBasic(func_001D3FA8(object, id));
+    return ref;
 }

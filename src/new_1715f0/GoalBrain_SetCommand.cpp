@@ -77,9 +77,9 @@ void GoalBrain_SetCommand(GOALBRAIN *goal, GOALCMD *pcmd) {
             break;
         }
         case GOALCMDK_B0: {
-            GOALB0 *react = (GOALB0 *)func_00205438(GOAL_GUARD(goal), GOALCID_B0);
-            react->phitter = (void *)goal->cmd.args.arg;
-            react->Activate();
+            GOALB0 *goalB0 = (GOALB0 *)func_00205438(GOAL_GUARD(goal), GOALCID_B0);
+            goalB0->phitter = (void *)goal->cmd.args.arg;
+            goalB0->Activate();
             break;
         }
         case GOALCMDK_Grab: {
@@ -89,8 +89,8 @@ void GoalBrain_SetCommand(GOALBRAIN *goal, GOALCMD *pcmd) {
             break;
         }
         case GOALCMDK_B2: {
-            GOAL *watch = func_00205438(GOAL_GUARD(goal), GOALCID_B2);
-            watch->Activate();
+            GOAL *goalB2 = func_00205438(GOAL_GUARD(goal), GOALCID_B2);
+            goalB2->Activate();
             break;
         }
         case GOALCMDK_AnimB4: {

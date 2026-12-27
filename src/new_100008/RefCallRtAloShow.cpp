@@ -9,8 +9,8 @@ extern "C" void RtAlo_Show_thunk(LO *);
 extern "C" CRef RefCallRtAloShow(LO *object, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
-    CRef result;
-    result.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     RtAlo_Show_thunk(object);
-    return result;
+    return ref;
 }

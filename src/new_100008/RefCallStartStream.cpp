@@ -9,9 +9,9 @@ extern "C" BASIC *StartStream(BASIC *, int, int);
 CRef RefCallStartStream(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3B08;
-    int arg1;
-    int arg2;
-    CRef result = RefSetArgsFromSplice(2, args, &aotyp, &arg1, &arg2);
-    result.SetBasic(StartStream(object, arg1, arg2));
-    return result;
+    int id;
+    int noSubtitle;
+    CRef ref = RefSetArgsFromSplice(2, args, &aotyp, &id, &noSubtitle);
+    ref.SetBasic(StartStream(object, id, noSubtitle));
+    return ref;
 }

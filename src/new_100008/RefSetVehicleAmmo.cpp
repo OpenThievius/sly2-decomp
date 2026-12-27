@@ -12,8 +12,8 @@ CRef RefSetVehicleAmmo(BASIC *object, int count, CRef *args)
     int index;
     int ammo;
     RefSetArgsFromSplice(2, args, &aotyp, &index, &ammo);
-    CRef result;
-    result.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     func_001D4D18(object, index, ammo);
-    return result;
+    return ref;
 }

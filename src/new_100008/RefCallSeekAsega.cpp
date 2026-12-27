@@ -9,12 +9,12 @@ extern const ARGTYPES<3> RO_002A3AF8;
 CRef RefCallSeekAsega(BASIC *object, int count, CRef *args)
 {
     int seek;
-    float t;
-    float svt;
+    float dtLocal;
+    float svtLocal;
     ARGTYPES<3> aotyp = RO_002A3AF8;
-    RefSetArgsFromSplice(3, args, &aotyp, &seek, &t, &svt);
-    CRef result;
-    result.SetTag(TAGK_Void);
-    SeekAsega(object, seek, t, svt);
-    return result;
+    RefSetArgsFromSplice(3, args, &aotyp, &seek, &dtLocal, &svtLocal);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    SeekAsega(object, seek, dtLocal, svtLocal);
+    return ref;
 }

@@ -7,10 +7,10 @@ QW PosLoWorld(void *);
 void CarryThrow_UpdateArc(void *, int);
 void CarryThrow_SetState(void *, int);
 }
-void StartJtCarry(JT *jt, void *pcarry, void *ploFrom)
+void StartJtCarry(JT *jt, void *palo, void *ploFrom)
 {
-    FadeAloIn(pcarry, 0.25f);
-    jt->pgadgetLeased = (GADGETOBJ *)pcarry;
+    FadeAloIn(palo, 0.25f);
+    jt->pgadgetLeased = (GADGETOBJ *)palo;
     jt->posCarryFrom = PosLoWorld(ploFrom);
     CarryThrow_UpdateArc(jt->PvCarry(), 0);
     jt->SetMode(7);

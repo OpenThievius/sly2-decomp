@@ -12,6 +12,6 @@ extern "C" void SetMurrayState(MURRAY *, int);
 
 void StartMurrayAttackA(MURRAY *pmurray)
 {
-    SetMurrayState(pmurray, 0xB);
+    SetMurrayState(pmurray, MURRAYS_Attack);
     SetMurrayAttackState(pmurray, ChooseMurrayAttack(pmurray, 0));
 }

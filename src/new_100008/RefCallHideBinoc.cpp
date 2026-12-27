@@ -7,9 +7,9 @@ extern "C" void AddSeqRecordHideBinoc(JSG *, int fAsync);
 
 extern "C" CRef RefCallHideBinoc(JSG *jsg, int count, CRef *args)
 {
-    int aotyp = 0;
+    int aotyp[1] = {0};
     int fAsync;
-    RefSetArgsFromSplice(1, args, &aotyp, &fAsync);
+    RefSetArgsFromSplice(1, args, aotyp, &fAsync);
     CRef ref;
     ref.SetTag(TAGK_Void);
     AddSeqRecordHideBinoc(jsg, fAsync);

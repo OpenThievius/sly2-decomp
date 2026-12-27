@@ -54,7 +54,7 @@ extern "C" void func_0013F990(LO *plo, int nLayer)
 }
 
 /* CCloneSink (below) as its Append sees it */
-struct PLOSINK { void *vtable; int grf; int cloneid; };
+struct PLOSINK { void *vtable; int nLayer; int cloneid; };
 
 extern "C" void func_001A58D0(LO *, int, int);
 
@@ -65,7 +65,7 @@ void AddPlosToSink(PLOSINK *psink, int cplo, LO **aplo)
     for (int i = 0; i < cplo; i++) {
         LO *plo = aplo[i];
         func_001A58D0(plo, 0, 0);
-        func_0013F990_13FA30(plo, psink->grf);
+        func_0013F990_13FA30(plo, psink->nLayer);
         if (psink->cloneid != -1) {
             plo->SetCloneId(psink->cloneid, 1);
         }
@@ -92,9 +92,9 @@ extern "C" int IsCurrentLevelListed(int count, short *ids)
 /* The sink for the objects of a clone: the layer number they are given and their clone id. */
 class CCloneSink : public CPloSink {
 public:
-    int grf;
+    int nLayer;
     int cloneid;
-    CCloneSink() { grf = -1; cloneid = -1; }
+    CCloneSink() { nLayer = -1; cloneid = -1; }
     virtual void Append(int cplo, LO **aplo);
 };
 
@@ -139,11 +139,11 @@ extern "C" void LoadSwObjectsFromBrx(LO *ploParent, BufferedStream *pbis, CPloSi
             if (clevel == -2) {
                 if (PloFindSwObject_thunk(&B_003DD490, 0x405, oid, 0))
                     goto skip;
-                sinkClone.grf = 1;
+                sinkClone.nLayer = 1;
             } else {
                 if (PloFindSwObject(&B_003DD490, 0x805, oid, 0, pscope))
                     goto skip;
-                sinkClone.grf = 0;
+                sinkClone.nLayer = 0;
             }
             sinkClone.cloneid = cloneid;
             psink = &sinkClone;

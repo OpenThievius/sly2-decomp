@@ -12,8 +12,8 @@ CRef RefSetJtPipeHandFoot(JT *object, int count, CRef *args)
     ARGTYPES<2> aotyp = RO_002A3EF8;
     VECTOR foot, hand;
     RefSetArgsFromSplice(2, args, &aotyp, &foot, &hand);
-    CRef result;
-    result.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     SetJtPipeHandFoot(object->PvPipe(), *(QW *)&foot, *(QW *)&hand);
-    return result;
+    return ref;
 }

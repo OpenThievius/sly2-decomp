@@ -11,8 +11,8 @@ CRef RefSetJtRideOffset(BASIC *object, int count, CRef *args)
     int aotyp[1] = {2};
     VECTOR offset;
     RefSetArgsFromSplice(1, args, aotyp, &offset);
-    CRef result;
-    result.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     SetJtRideOffset(object, *(QW *)&offset);
-    return result;
+    return ref;
 }

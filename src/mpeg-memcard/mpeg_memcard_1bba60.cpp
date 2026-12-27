@@ -12,42 +12,42 @@ extern "C" STGENT *PactAddStgAction_1BBA60(STGSWITCH *, int);
 
 extern "C" void func_001BBA60(STGSWITCH *pstg, int arg)
 {
-    PactAddStgAction_1BBA60(pstg, 6)->arg = arg;
+    PactAddStgAction_1BBA60(pstg, STGENTK_SelectObject)->arg = arg;
 }
 
 extern "C" STGENT *PactAddStgAction_1BBA90(STGSWITCH *, int);
 
 extern "C" void func_001BBA90(STGSWITCH *pstg, int arg)
 {
-    PactAddStgAction_1BBA90(pstg, 7)->arg = arg;
+    PactAddStgAction_1BBA90(pstg, STGENTK_ExplodeObject)->arg = arg;
 }
 
 extern "C" STGENT *PactAddStgAction_1BBAC0(STGSWITCH *, int);
 
 extern "C" void AddStgActionShake(STGSWITCH *pstg, int arg)
 {
-    PactAddStgAction_1BBAC0(pstg, 8)->arg = arg;
+    PactAddStgAction_1BBAC0(pstg, STGENTK_JoltCamera)->arg = arg;
 }
 
 extern "C" STGENT *PactAddStgAction_1BBAF0(STGSWITCH *, int);
 
 extern "C" void AddStgActionRumble(STGSWITCH *pstg, int arg)
 {
-    PactAddStgAction_1BBAF0(pstg, 9)->arg = arg;
+    PactAddStgAction_1BBAF0(pstg, STGENTK_RumblePad)->arg = arg;
 }
 
 extern "C" STGENT *PactAddStgAction_1BBB20(STGSWITCH *, int);
 
 extern "C" void AddStgActionSound(STGSWITCH *pstg, int arg)
 {
-    PactAddStgAction_1BBB20(pstg, 0xA)->arg = arg;
+    PactAddStgAction_1BBB20(pstg, STGENTK_DifficultyBreak)->arg = arg;
 }
 
 extern "C" STGENT *PactAddStgAction_1BBB50(STGSWITCH *, int);
 
 extern "C" void func_001BBB50(STGSWITCH *pstg, int arg)
 {
-    PactAddStgAction_1BBB50(pstg, 0xB)->arg = arg;
+    PactAddStgAction_1BBB50(pstg, STGENTK_SpliceEvent)->arg = arg;
 }
 
 extern "C" STGENT *PactAddStgAction_1BBB80(STGSWITCH *, int);
@@ -135,13 +135,13 @@ extern "C" STGENT *PactAddStgAction_1BBD48(STGSWITCH *, int);
 extern "C" int *AllocateBackMemory(ALLOCREQ *);
 
 extern "C" void func_001BBD48(STGSWITCH *pstg, int first, int second) {
-    STGENT *pent = PactAddStgAction_1BBD48(pstg, 0xC);
+    STGENT *pent = PactAddStgAction_1BBD48(pstg, STGENTK_TaskStates);
     ALLOCREQ req;
     req.cb = 8;
     req.cbAlign = 0x10;
-    pent->an = AllocateBackMemory(&req);
-    pent->an[0] = first;
-    pent->an[1] = second;
+    pent->pv = AllocateBackMemory(&req);
+    ((s32 *)pent->pv)[0] = first;
+    ((s32 *)pent->pv)[1] = second;
 }
 
 extern "C" STGNODE *PstageStgSwitchCur_1BBDB0(STGSWITCH *, s32 *);

@@ -10,7 +10,7 @@ extern "C" CRef RefCallTimeToGoal(SMA *object, int count, CRef *args)
 {
     int aotyp[1] = {6};
     int oid;
-    CRef result = RefSetArgsFromSplice(1, args, aotyp, &oid);
-    result.SetF32(DtSmaReachState(object, oid));
-    return result;
+    CRef ref = RefSetArgsFromSplice(1, args, aotyp, &oid);
+    ref.SetF32(DtSmaReachState(object, oid));
+    return ref;
 }

@@ -14,8 +14,8 @@ CRef RefSwarm_AddGroup(BASIC *object, int count, CRef *args)
     int value;
     float rate;
     RefSetArgsFromSplice(4, args, &aotyp, &oid, &total, &value, &rate);
-    CRef result;
-    result.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     Swarm_AddGroup(object, oid, total, value, rate);
-    return result;
+    return ref;
 }

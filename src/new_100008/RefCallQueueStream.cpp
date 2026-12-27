@@ -7,9 +7,9 @@ extern "C" BASIC *QueueStream(SNDSYSTEM *, int id);
 
 extern "C" CRef RefCallQueueStream(SNDSYSTEM *psnd, int count, CRef *args)
 {
-    int aotyp = 19;
+    int aotyp[1] = {0x13};
     int id;
-    CRef ref = RefSetArgsFromSplice(1, args, &aotyp, &id);
+    CRef ref = RefSetArgsFromSplice(1, args, aotyp, &id);
     ref.SetBasic(QueueStream(psnd, id));
     return ref;
 }

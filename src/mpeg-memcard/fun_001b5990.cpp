@@ -32,14 +32,14 @@ void func_001B5990(MURRAY *pmurray)
         if (stateStart < 3) {
           if (stateStart >= 0) {
             if ((pmurray->pjoy->grfbtn & 8) != 0 || FJtInFocusRange(pmurray, 1) == 0) {
-                SetMurrayState(pmurray, 0);
+                SetMurrayState(pmurray, MURRAYS_Stand);
             } else if (FButtonPressedWithin(pmurray->pjoy, 0x40, 0.1f)) {
                 SetJmpState(pmurray->PvJmp(), 1, 0, 0);
             } else if (!FMurrayTryGrabGuard(pmurray)) {
                 if (FButtonPressedWithin(pmurray->pjoy, 0x20, 0.2f)) {
                     if (!FAttachGroundTarget(pmurray->PvAttach(), 0x80, 0) && pmurray->field_0x13EC) {
                         pmurray->field_0x144C = 0;
-                        SetMurrayState(pmurray, 4);
+                        SetMurrayState(pmurray, MURRAYS_Lift);
                     }
                 } else if (FMurrayAttackCanChain(pmurray) && FButtonPressedWithin(pmurray->pjoy, 0x80, D_002C08DC)) {
                     StartMurrayAttackA(pmurray);

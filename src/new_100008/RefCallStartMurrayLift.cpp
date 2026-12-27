@@ -8,10 +8,10 @@ extern "C" void StartMurrayLift(BASIC *, int);
 CRef RefCallStartMurrayLift(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {0x2024};
-    int lift;
-    RefSetArgsFromSplice(1, args, aotyp, &lift);
-    CRef result;
-    result.SetTag(TAGK_Void);
-    StartMurrayLift(object, lift);
-    return result;
+    int plo;
+    RefSetArgsFromSplice(1, args, aotyp, &plo);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    StartMurrayLift(object, plo);
+    return ref;
 }

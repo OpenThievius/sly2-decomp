@@ -10,11 +10,11 @@ CRef RefCallXfRefSetGoalEulerWorld(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<3> aotyp = RO_002A3FA0;
     MATRIX4 mat;
-    int arg1;
-    int arg2;
-    RefSetArgsFromSplice(3, args, &aotyp, &arg1, &arg2, &mat);
-    CRef result;
-    result.SetTag(TAGK_Void);
-    func_001F8AD8(object, arg1, arg2, &mat);
-    return result;
+    int xfk;
+    int priority;
+    RefSetArgsFromSplice(3, args, &aotyp, &xfk, &priority, &mat);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    func_001F8AD8(object, xfk, priority, &mat);
+    return ref;
 }

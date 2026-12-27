@@ -7,7 +7,8 @@ extern "C" CLOCK g_2dded0;
 
 extern "C" SENSORENTRY *PentryFindSensorLo(SENSOR *list, LO *plo);
 
-/* the address `offset` bytes into the sensor */
+/* The address `offset` bytes into the sensor. `slot` is reused for each step of the address; this step is a helper so that the list
+   stays the first operand of the addition. */
 static inline unsigned int OffsetInList(SENSOR *list, unsigned int offset)
 {
     return (uptr)list + offset;

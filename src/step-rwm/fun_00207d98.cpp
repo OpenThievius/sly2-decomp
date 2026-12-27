@@ -13,7 +13,7 @@ void func_00207D98(STEPGUARD *pguard, s32 refList, s32 oid) {
     JUMPANIM *pjump = func_0020C010(sizeof(JUMPANIM));
     panim->ref.pdata = pjump;
     func_0020BD78(pjump);
-    ((JUMPANIM *)panim->ref.pdata)->field_0x0 = oid;
+    ((JUMPANIM *)panim->ref.pdata)->field_0x0 = oid; /* reloaded through the slot */
     panim->ref.grf = 0;
 }
 

@@ -8,10 +8,10 @@ extern "C" void PlayBlotSpriteLabel(BASIC *, int);
 CRef RefCallStartBlotLabel(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {6};
-    int oid;
-    RefSetArgsFromSplice(1, args, aotyp, &oid);
-    CRef result;
-    result.SetTag(TAGK_Void);
-    PlayBlotSpriteLabel(object, oid);
-    return result;
+    int label;
+    RefSetArgsFromSplice(1, args, aotyp, &label);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    PlayBlotSpriteLabel(object, label);
+    return ref;
 }

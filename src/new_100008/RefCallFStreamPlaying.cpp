@@ -7,9 +7,9 @@ extern "C" int FStreamPlaying(SNDSYSTEM *, int id);
 
 extern "C" CRef RefCallFStreamPlaying(SNDSYSTEM *psnd, int count, CRef *args)
 {
-    int aotyp = 16;
+    int aotyp[1] = {0x10};
     int id;
-    CRef ref = RefSetArgsFromSplice(1, args, &aotyp, &id);
+    CRef ref = RefSetArgsFromSplice(1, args, aotyp, &id);
     ref.SetBool(FStreamPlaying(psnd, id) != 0);
     return ref;
 }

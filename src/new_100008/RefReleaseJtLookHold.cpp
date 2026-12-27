@@ -9,8 +9,8 @@ extern "C" void ReleaseJtLookHold(JT *);
 extern "C" CRef RefReleaseJtLookHold(JT *object, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
-    CRef result;
-    result.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     ReleaseJtLookHold(object);
-    return result;
+    return ref;
 }

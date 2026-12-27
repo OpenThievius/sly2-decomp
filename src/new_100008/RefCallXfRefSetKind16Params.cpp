@@ -14,8 +14,8 @@ CRef RefCallXfRefSetKind16Params(BASIC *object, int count, CRef *args)
     float first, second, third, degrees;
     VECTOR vector;
     RefSetArgsFromSplice(6, args, &aotyp, &value, &first, &second, &third, &degrees, &vector);
-    CRef result;
-    result.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     func_001F8BF0(object, value, *(QW *)&vector, first, second, third, degrees);
-    return result;
+    return ref;
 }

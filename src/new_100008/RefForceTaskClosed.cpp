@@ -9,8 +9,8 @@ extern "C" void func_00164C58(TASK *);
 extern "C" CRef RefForceTaskClosed(TASK *object, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
-    CRef result;
-    result.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     func_00164C58(object);
-    return result;
+    return ref;
 }

@@ -9,12 +9,12 @@ extern const ARGTYPES<3> RO_002A40A8;
 CRef RefGrab_SetStateAnim(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<3> aotyp = RO_002A40A8;
-    int arg1;
-    int arg2;
-    int arg3;
-    RefSetArgsFromSplice(3, args, &aotyp, &arg1, &arg2, &arg3);
-    CRef result;
-    result.SetTag(TAGK_Void);
-    func_001816C0(object, arg1, arg2, arg3);
-    return result;
+    int index;
+    int first;
+    int second;
+    RefSetArgsFromSplice(3, args, &aotyp, &index, &first, &second);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    func_001816C0(object, index, first, second);
+    return ref;
 }

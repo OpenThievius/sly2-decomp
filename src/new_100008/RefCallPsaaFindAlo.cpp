@@ -7,9 +7,9 @@ extern "C" BASIC *func_001F8198(LO *, int key);
 
 extern "C" CRef RefCallPsaaFindAlo(LO *lo, int count, CRef *args)
 {
-    int aotyp = 6;
+    int aotyp[1] = {6};
     int key;
-    CRef ref = RefSetArgsFromSplice(1, args, &aotyp, &key);
+    CRef ref = RefSetArgsFromSplice(1, args, aotyp, &key);
     ref.SetBasic(func_001F8198(lo, key));
     return ref;
 }

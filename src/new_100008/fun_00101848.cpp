@@ -14,8 +14,8 @@ CRef func_00101848(BASIC *object, int count, CRef *args)
     float uVolume;
     ARGTYPES<4> aotyp = RO_002A3AB0;
     RefSetArgsFromSplice(4, args, &aotyp, &sfxid, &sStart, &sFull, &uVolume);
-    CRef result;
-    result.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     AddProxySlotSource(object, sfxid, sStart, sFull, uVolume);
-    return result;
+    return ref;
 }

@@ -10,7 +10,7 @@ extern "C" CRef RefPchzFriendlyFromWidOwner(STEPGUARD *object, int count, CRef *
 {
     int aotyp[1] = {0x2002};
     int wid;
-    CRef result = RefSetArgsFromSplice(1, args, aotyp, &wid);
-    result.SetS32(NGetSensorLoState(object->psensor, wid));
-    return result;
+    CRef ref = RefSetArgsFromSplice(1, args, aotyp, &wid);
+    ref.SetS32(NGetSensorLoState(object->psensor, wid));
+    return ref;
 }

@@ -32,8 +32,8 @@ extern "C" void func_00173D18(GUARDSPAWNER *spawner, QW posFocus)
         } else if (((actor->grfo >> 60) & 1) == 0 || ((slot->ppoint->plo->grfo >> 60) & 1) == 0) {
             func_00173928(spawner, slot, 0, 0);
         } else {
-            float t = *(float *)((char *)actor + 0x84);
-            slot->tSpawn = t < slot->tSpawn ? slot->tSpawn : t;
+            float seen = *(float *)((char *)actor + 0x84);
+            slot->tSpawn = seen < slot->tSpawn ? slot->tSpawn : seen;
         }
     }
 }

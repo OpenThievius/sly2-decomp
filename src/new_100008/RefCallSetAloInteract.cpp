@@ -9,11 +9,11 @@ extern const ARGTYPES<2> RO_002A3A78;
 CRef RefCallSetAloInteract(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3A78;
-    int oid;
-    int arg;
-    RefSetArgsFromSplice(2, args, &aotyp, &oid, &arg);
-    CRef result;
-    result.SetTag(TAGK_Void);
-    SetAloInteract(object, oid, arg);
-    return result;
+    int mask;
+    int value;
+    RefSetArgsFromSplice(2, args, &aotyp, &mask, &value);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    SetAloInteract(object, mask, value);
+    return ref;
 }

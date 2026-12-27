@@ -7,9 +7,9 @@ extern "C" BASIC *PasegaFindAlo(LO *, int oid);
 
 extern "C" CRef RefCallPasegaFindAlo(LO *lo, int count, CRef *args)
 {
-    int aotyp = 6;
+    int aotyp[1] = {6};
     int oid;
-    CRef ref = RefSetArgsFromSplice(1, args, &aotyp, &oid);
+    CRef ref = RefSetArgsFromSplice(1, args, aotyp, &oid);
     ref.SetBasic(PasegaFindAlo(lo, oid));
     return ref;
 }

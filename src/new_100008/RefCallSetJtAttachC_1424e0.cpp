@@ -12,8 +12,8 @@ CRef RefCallSetJtAttachC_1424e0(BASIC *object, int count, CRef *args)
     int request;
     int target;
     RefSetArgsFromSplice(2, args, &aotyp, &request, &target);
-    CRef result;
-    result.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     func_001424E0(object, request, target, -1);
-    return result;
+    return ref;
 }

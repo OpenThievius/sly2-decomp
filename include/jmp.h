@@ -48,7 +48,7 @@ struct JMP {
     /* 0xB0 */ f32 field_0xB0; /* SetJmpState, kind 8: the launch velocity's heading, 1 and its height */
     /* 0xB4 */ f32 field_0xB4;
     /* 0xB8 */ f32 field_0xB8;
-    /* 0xBC */ s32 field_0xBC; /* SetJmpBodyState clears it in state -1 */
+    /* 0xBC */ s32 field_0xBC; /* GAdjustJtLandingScore adds a bonus to the landing equal to it; SetJmpBodyState clears it in state -1 */
     /* 0xC0 */ void *field_0xC0; /* func_0019C870 returns it, outside states 11 to 13 and 17 */
     /* 0xC4 */ void *field_0xC4; /* the same, in state 17 */
     /* 0xC8 */ struct GEOM *pgeomEdge; /* the shape whose edge the jump holds: UpdateJmpActive hands it to FCheckJtEdgeGrab */

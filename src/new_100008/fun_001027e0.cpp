@@ -8,8 +8,8 @@ extern "C" void ClearCameraZoneStep(BASIC *);
 extern "C" CRef func_001027E0(BASIC *object, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
-    CRef result;
-    result.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     ClearCameraZoneStep(object);
-    return result;
+    return ref;
 }

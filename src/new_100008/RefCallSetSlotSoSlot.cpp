@@ -13,8 +13,8 @@ CRef RefCallSetSlotSoSlot(BASIC *object, int count, CRef *args)
     int value;
     int extra;
     RefSetArgsFromSplice(3, args, &aotyp, &index, &value, &extra);
-    CRef result;
-    result.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     func_001B1B18(object, index, value, extra);
-    return result;
+    return ref;
 }

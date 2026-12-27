@@ -7,8 +7,8 @@
 extern "C" CRef RefCallStartFade(FADE *object, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
-    CRef result;
-    result.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     StartFade(object);
-    return result;
+    return ref;
 }

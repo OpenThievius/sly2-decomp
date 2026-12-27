@@ -30,16 +30,16 @@ extern "C" void UpdateGuardSensor(STEPGUARD *guard)
     SENSEDCAND acand[0x40];
     LO *aplo[0x100];
     if (B_003DD488 == 0) {
-        u64 grfsgs5 = GrfsgsFromSgs(5);
-        u64 grfsgs6 = GrfsgsFromSgs(6);
-        u64 grfsgs17 = GrfsgsFromSgs(0x17);
-        u64 grfsgs7 = GrfsgsFromSgs(7);
-        u64 grfsgs10 = GrfsgsFromSgs(0x10);
-        u64 grfsgs1 = GrfsgsFromSgs(1);
-        u64 grfsgs16 = GrfsgsFromSgs(0x16);
-        u64 grfsgs2A = GrfsgsFromSgs(0x2A);
+        u64 grfsgs0x05 = GrfsgsFromSgs(5);
+        u64 grfsgs0x06 = GrfsgsFromSgs(6);
+        u64 grfsgs0x17 = GrfsgsFromSgs(0x17);
+        u64 grfsgs0x07 = GrfsgsFromSgs(7);
+        u64 grfsgs0x10 = GrfsgsFromSgs(0x10);
+        u64 grfsgs0x01 = GrfsgsFromSgs(1);
+        u64 grfsgs0x16 = GrfsgsFromSgs(0x16);
+        u64 grfsgs0x2A = GrfsgsFromSgs(0x2A);
         B_003DD488 = 1;
-        B_003DD480 = grfsgs5 | grfsgs6 | grfsgs17 | grfsgs7 | grfsgs10 | grfsgs1 | grfsgs16 | grfsgs2A;
+        B_003DD480 = grfsgs0x05 | grfsgs0x06 | grfsgs0x17 | grfsgs0x07 | grfsgs0x10 | grfsgs0x01 | grfsgs0x16 | grfsgs0x2A;
     }
     if (guard->grfsgs & B_003DD480)
         return;
@@ -80,6 +80,7 @@ extern "C" void UpdateGuardSensor(STEPGUARD *guard)
         guard->csensed = 0;
         for (int icand = 0; icand < count; icand++) {
             SENSEDCAND *cand = &acand[icand];
+            /* the third argument, append, is only tested for nonzero */
             if (AddGuardSensedObject(guard, cand->plo, (sptr)cand->pcid) != 0) {
                 int state = cand->state;
                 guard->csensed++;

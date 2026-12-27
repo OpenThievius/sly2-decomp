@@ -8,10 +8,10 @@ extern "C" void StopBlotSpriteLabel(BASIC *, int);
 CRef RefCallRewindBlotLabel(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {6};
-    int oid;
-    RefSetArgsFromSplice(1, args, aotyp, &oid);
-    CRef result;
-    result.SetTag(TAGK_Void);
-    StopBlotSpriteLabel(object, oid);
-    return result;
+    int label;
+    RefSetArgsFromSplice(1, args, aotyp, &label);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    StopBlotSpriteLabel(object, label);
+    return ref;
 }

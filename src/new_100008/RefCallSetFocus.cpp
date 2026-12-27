@@ -9,11 +9,11 @@ extern "C" const ARGTYPES<2> RO_002A3C70;
 CRef RefCallSetFocus(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3C70;
+    int arg0;
     int arg1;
-    int arg2;
-    RefSetArgsFromSplice(2, args, &aotyp, &arg1, &arg2);
-    CRef result;
-    result.SetTag(TAGK_Void);
-    AddSeqRecordSetFocus(object, arg1, arg2);
-    return result;
+    RefSetArgsFromSplice(2, args, &aotyp, &arg0, &arg1);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    AddSeqRecordSetFocus(object, arg0, arg1);
+    return ref;
 }

@@ -53,8 +53,8 @@ extern "C" void SetSearchState(GOALSEARCH *goal, int newState)
         GUARDHEADING *pheading = &GOAL_GUARD(goal)->heading;
         float angle = atan2f(LaneYInGeneralRegister(offset), LaneX(offset));
         func_00209818(pheading, angle);
-        GOAL *watch = func_00205438(GOAL_GUARD(goal), GOALCID_Anim9E);
-        watch->Activate();
+        GOAL *goal9E = func_00205438(GOAL_GUARD(goal), GOALCID_Anim9E);
+        goal9E->Activate();
         func_00172560(goal);
         break;
     }
@@ -75,9 +75,9 @@ extern "C" void SetSearchState(GOALSEARCH *goal, int newState)
         break;
     }
     case 5: {
-        GOALANIM *watch = (GOALANIM *)func_00205438(GOAL_GUARD(goal), GOALCID_Anim9E);
-        watch->sgs = 1;
-        watch->Activate();
+        GOALANIM *goal9E = (GOALANIM *)func_00205438(GOAL_GUARD(goal), GOALCID_Anim9E);
+        goal9E->sgs = 1;
+        goal9E->Activate();
         break;
     }
     }

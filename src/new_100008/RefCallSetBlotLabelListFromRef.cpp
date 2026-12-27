@@ -11,8 +11,8 @@ CRef RefCallSetBlotLabelListFromRef(BASIC *object, int count, CRef *args)
     CRef list;
     list.m_tagk = TAGK_Nil;
     RefSetArgsFromSplice(1, args, aotyp, &list);
-    CRef result;
-    result.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     SetBlotLabelListFromRef(object, &list);
-    return result;
+    return ref;
 }

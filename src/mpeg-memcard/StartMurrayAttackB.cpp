@@ -12,6 +12,6 @@ void StartMurrayAttackB(MURRAY *pmurray)
 {
     if (pmurray->apasegAttack[2] == 0 || pmurray->apasegAttack[3] == 0)
         return;
-    SetMurrayState(pmurray, 0xB);
+    SetMurrayState(pmurray, MURRAYS_Attack);
     SetMurrayAttackState(pmurray, ChooseMurrayAttack(pmurray, 2));
 }

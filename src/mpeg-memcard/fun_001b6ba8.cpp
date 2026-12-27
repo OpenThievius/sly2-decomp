@@ -14,11 +14,11 @@ extern "C" float D_002BF730;
 extern "C" float D_002C09A0;
 extern "C" void func_001B6BA8(MURRAY *pmurray)
 {
-    int state;
+    int flops;
     for (;;) {
-        int stateStart = pmurray->field_0x13D8;
+        int flopsStart = pmurray->field_0x13D8;
         if (pmurray->field_0x1030 == 0 || FAsegaGone((ASEGA *)pmurray->field_0x1030)) {
-            SetMurrayState(pmurray, 0);
+            SetMurrayState(pmurray, MURRAYS_Stand);
         } else if (pmurray->field_0x13D8 == 1) {
             if (pmurray->field_0x13E4 != 0) {
                 func_001B6DA8(pmurray, 2);
@@ -26,12 +26,12 @@ extern "C" void func_001B6BA8(MURRAY *pmurray)
                 WarpJtToSafePoint(pmurray, 0);
             }
         }
-        state = pmurray->field_0x13D8;
-        if (state == stateStart || state == -1)
+        flops = pmurray->field_0x13D8;
+        if (flops == flopsStart || flops == -1)
             break;
     }
-    if (state < 2) {
-        if (state >= 0) {
+    if (flops < 2) {
+        if (flops >= 0) {
             JOY *pjoy = pmurray->pjoy;
             pmurray->velGoal = ComputePolarOffset(pjoy->radStick + 3.1415927f, D_002C09A0 * D_002BF730 * pjoy->uStick, 0.0f);
         }

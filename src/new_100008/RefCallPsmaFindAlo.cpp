@@ -7,9 +7,9 @@ extern "C" BASIC *PsmaFindAlo(LO *, int oid);
 
 extern "C" CRef RefCallPsmaFindAlo(LO *lo, int count, CRef *args)
 {
-    int aotyp = 6;
+    int aotyp[1] = {6};
     int oid;
-    CRef ref = RefSetArgsFromSplice(1, args, &aotyp, &oid);
+    CRef ref = RefSetArgsFromSplice(1, args, aotyp, &oid);
     ref.SetBasic(PsmaFindAlo(lo, oid));
     return ref;
 }

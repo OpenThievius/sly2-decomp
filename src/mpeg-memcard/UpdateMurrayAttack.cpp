@@ -15,7 +15,7 @@ void UpdateMurrayAttack(MURRAY *pmurray)
     for (;;) {
         attackStatePrevious = pmurray->field_0x1810;
         if (pmurray->field_0x1030 == 0 || FAsegaGone(pmurray->field_0x1030) != 0) {
-            SetMurrayState(pmurray, 0);
+            SetMurrayState(pmurray, MURRAYS_Stand);
         } else {
             switch (pmurray->field_0x1810) {
             case 0:

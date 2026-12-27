@@ -22,7 +22,7 @@ void func_001B8EC0(MURRAY *pmurray) {
             break;
         case 1:
             if (pmurray->field_0x1030 == 0 || FAsegaGone((ASEGA *)pmurray->field_0x1030) != 0) {
-                SetMurrayState(pmurray, 0);
+                SetMurrayState(pmurray, MURRAYS_Stand);
             } else if (pmurray->field_0x1908 != 0) {
                 func_001B8D30(pmurray, 2);
             } else if (pmurray->field_0x1AC0 == 0 && g_2dded0.t - pmurray->field_0x1844 > RO_002C0A30) {
@@ -34,18 +34,18 @@ void func_001B8EC0(MURRAY *pmurray) {
                 if (pmurray->field_0x1AC0 != 0)
                     func_001B8D30(pmurray, 0);
                 else
-                    SetMurrayState(pmurray, 0);
+                    SetMurrayState(pmurray, MURRAYS_Stand);
             } else {
                 UpdateJumper(pmurray->jumper);
             }
             break;
         case 3:
             if (pmurray->field_0x1030 == 0 || FAsegaGone((ASEGA *)pmurray->field_0x1030) != 0) {
-                SetMurrayState(pmurray, 0);
+                SetMurrayState(pmurray, MURRAYS_Stand);
             } else if (g_2dded0.t - pmurray->field_0x1844 > RO_002C0A34) {
                 JOY *pjoy = pmurray->pjoy;
                 if (pjoy->vjoym == 1 && pjoy->uStick > 0.0f)
-                    SetMurrayState(pmurray, 0);
+                    SetMurrayState(pmurray, MURRAYS_Stand);
             }
             break;
         }

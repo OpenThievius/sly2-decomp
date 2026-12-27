@@ -4,6 +4,7 @@
 #include "hitfx.h"
 extern "C" QW PosLoWorld(void *);
 
+/* HITFX under its own name, so NCompareHitfxForGuard keeps its symbol */
 struct Hitfx : HITFX {};
 
 int NCompareHitfxForGuard(void *guard, Hitfx *a, Hitfx *b)

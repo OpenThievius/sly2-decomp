@@ -7,9 +7,9 @@ extern "C" int FSggHasAlarm(JSG *, int alarm);
 
 extern "C" CRef RefCallFSeqSignal(JSG *jsg, int count, CRef *args)
 {
-    int aotyp = 6;
+    int aotyp[1] = {6};
     int alarm;
-    CRef ref = RefSetArgsFromSplice(1, args, &aotyp, &alarm);
+    CRef ref = RefSetArgsFromSplice(1, args, aotyp, &alarm);
     ref.SetBool(FSggHasAlarm(jsg, alarm) != 0);
     return ref;
 }

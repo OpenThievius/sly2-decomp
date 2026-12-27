@@ -33,7 +33,7 @@ void StepStgSwitch(STGSWITCH *pstg, int oidStage)
                 for (int ient = 0; ient < pnode->count; ient++) {
                     STGENT *pent = &pnode->aent[ient];
                     LO *plo = 0;
-                    if ((0xC3 >> pent->kind) & 1) {
+                    if ((GRFSTGENTK_OBJECT >> pent->kind) & 1) {
                         plo = PloFindSwObject_thunk(&B_003DD490, 1, pent->arg, pstg);
                         if (plo == 0)
                             continue;
@@ -57,7 +57,7 @@ void StepStgSwitch(STGSWITCH *pstg, int oidStage)
                 while (ient-- > 0) {
                     STGENT *pent = &pnode->aent[ient];
                     LO *plo = 0;
-                    if ((0xC3 >> pent->kind) & 1) {
+                    if ((GRFSTGENTK_OBJECT >> pent->kind) & 1) {
                         plo = PloFindSwObject_thunk(&B_003DD490, 1, pent->arg, pstg);
                         if (plo == 0)
                             continue;

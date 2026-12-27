@@ -12,8 +12,8 @@ CRef RefEquipJtGadget(BASIC *object, int count, CRef *args)
     int islot;
     int gadget;
     RefSetArgsFromSplice(2, args, &aotyp, &islot, &gadget);
-    CRef result;
-    result.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     EquipJtGadget(object, islot, gadget);
-    return result;
+    return ref;
 }

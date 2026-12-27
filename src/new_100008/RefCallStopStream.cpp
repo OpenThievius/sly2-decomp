@@ -9,8 +9,8 @@ extern "C" void StopStream(SND *);
 extern "C" CRef RefCallStopStream(SND *object, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
-    CRef result;
-    result.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     StopStream(object);
-    return result;
+    return ref;
 }

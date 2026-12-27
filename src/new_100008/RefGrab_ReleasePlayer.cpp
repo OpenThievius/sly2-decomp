@@ -9,8 +9,8 @@ extern "C" void func_00181728(GRAB *);
 extern "C" CRef RefGrab_ReleasePlayer(GRAB *object, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
-    CRef result;
-    result.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     func_00181728(object);
-    return result;
+    return ref;
 }

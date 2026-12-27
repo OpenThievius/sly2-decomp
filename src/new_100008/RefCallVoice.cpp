@@ -3,18 +3,18 @@
 #include "refsplice.h"
 
 struct BASIC;
-extern "C" void AddSeqRecordVoice(BASIC *, int, int, int);
+extern "C" void AddSeqRecordVoice(BASIC *, int, int, int fAsync);
 extern "C" const ARGTYPES<3> RO_002A3E48;
 
 CRef RefCallVoice(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<3> aotyp = RO_002A3E48;
+    int arg0;
     int arg1;
-    int arg2;
-    int arg3;
-    RefSetArgsFromSplice(3, args, &aotyp, &arg1, &arg2, &arg3);
-    CRef result;
-    result.SetTag(TAGK_Void);
-    AddSeqRecordVoice(object, arg1, arg2, arg3);
-    return result;
+    int fAsync;
+    RefSetArgsFromSplice(3, args, &aotyp, &arg0, &arg1, &fAsync);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    AddSeqRecordVoice(object, arg0, arg1, fAsync);
+    return ref;
 }

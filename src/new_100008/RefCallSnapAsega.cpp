@@ -11,8 +11,8 @@ extern "C" CRef RefCallSnapAsega(ASEGA *object, int count, CRef *args)
     int aotyp[1] = {0};
     int snap;
     RefSetArgsFromSplice(1, args, aotyp, &snap);
-    CRef result;
-    result.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     SnapAsega(object, snap);
-    return result;
+    return ref;
 }

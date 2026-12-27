@@ -8,13 +8,13 @@ extern const ARGTYPES<3> RO_002A3B60;
 
 CRef func_00103270(BASIC *object, int count, CRef *args)
 {
-    int arg1;
-    int arg2;
-    int arg3;
+    int grfAref;
+    int oid;
+    int grf;
     ARGTYPES<3> aotyp = RO_002A3B60;
-    RefSetArgsFromSplice(3, args, &aotyp, &arg1, &arg2, &arg3);
-    CRef result;
-    result.SetTag(TAGK_Void);
-    func_00208058(object, arg1, arg2, arg3);
-    return result;
+    RefSetArgsFromSplice(3, args, &aotyp, &grfAref, &oid, &grf);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    func_00208058(object, grfAref, oid, grf);
+    return ref;
 }

@@ -30,12 +30,12 @@ extern "C" void UseMurrayGadget(MURRAY *pmurray, int gadget)
     case 0x13:
         SpendJtGadgetPower(pmurray, gadget);
         pmurray->field_0x143C = 1;
-        SetMurrayState(pmurray, 8);
+        SetMurrayState(pmurray, MURRAYS_Throw);
         return;
     case 0x16:
         SpendJtGadgetPower(pmurray, gadget);
         pmurray->field_0x13E8 = 1;
-        SetMurrayState(pmurray, 3);
+        SetMurrayState(pmurray, MURRAYS_Flop);
         return;
     case 0x15:
         pmurray->field_0x9BC = 0x15;

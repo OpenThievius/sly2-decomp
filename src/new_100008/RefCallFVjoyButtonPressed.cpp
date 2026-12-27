@@ -7,9 +7,9 @@ extern "C" int FVjoyButtonPressed(JOY *, int grfbtn);
 
 extern "C" CRef RefCallFVjoyButtonPressed(JOY *pjoy, int count, CRef *args)
 {
-    int aotyp = 5;
+    int aotyp[1] = {5};
     int grfbtn;
-    CRef ref = RefSetArgsFromSplice(1, args, &aotyp, &grfbtn);
+    CRef ref = RefSetArgsFromSplice(1, args, aotyp, &grfbtn);
     ref.SetBool(FVjoyButtonPressed(pjoy, grfbtn) != 0);
     return ref;
 }

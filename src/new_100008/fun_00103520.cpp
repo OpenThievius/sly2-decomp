@@ -9,8 +9,8 @@ CRef func_00103520(void *object, int count, CRef *args)
     int aotyp[1] = {7};
     int cid;
     RefSetArgsFromSplice(1, args, aotyp, &cid);
-    CRef result;
-    result.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     AddGuardPriorityClass(object, cid);
-    return result;
+    return ref;
 }

@@ -10,7 +10,7 @@ extern "C" CRef RefPchzFriendlyFromWid(SENSOR *object, int count, CRef *args)
 {
     int aotyp[1] = {0x2002};
     int wid;
-    CRef result = RefSetArgsFromSplice(1, args, aotyp, &wid);
-    result.SetS32(NGetSensorLoState(object, wid));
-    return result;
+    CRef ref = RefSetArgsFromSplice(1, args, aotyp, &wid);
+    ref.SetS32(NGetSensorLoState(object, wid));
+    return ref;
 }

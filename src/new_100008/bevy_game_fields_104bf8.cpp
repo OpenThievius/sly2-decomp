@@ -9,8 +9,8 @@ extern "C" void RetractSma(SMA *);
 extern "C" CRef bevy_game_fields_104bf8(SMA *object, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
-    CRef result;
-    result.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     RetractSma(object);
-    return result;
+    return ref;
 }

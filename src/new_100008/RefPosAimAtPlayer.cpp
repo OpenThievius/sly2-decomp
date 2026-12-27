@@ -11,7 +11,7 @@ extern "C" CRef RefPosAimAtPlayer(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {2};
     VECTOR pos;
-    CRef result = RefSetArgsFromSplice(1, args, aotyp, &pos);
-    SetScriptValueVectorByValue(&result, PosAimAtPlayer(object, *(QW *)&pos));
-    return result;
+    CRef ref = RefSetArgsFromSplice(1, args, aotyp, &pos);
+    SetScriptValueVectorByValue(&ref, PosAimAtPlayer(object, *(QW *)&pos));
+    return ref;
 }

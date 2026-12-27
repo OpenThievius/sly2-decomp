@@ -9,11 +9,11 @@ extern const ARGTYPES<2> RO_002A3F70;
 CRef RefCallSeekBlotLabel(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3F70;
-    float value;
-    int oid;
-    RefSetArgsFromSplice(2, args, &aotyp, &value, &oid);
-    CRef result;
-    result.SetTag(TAGK_Void);
-    SeekBlotLabel(object, value, oid);
-    return result;
+    float fraction;
+    int label;
+    RefSetArgsFromSplice(2, args, &aotyp, &fraction, &label);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    SeekBlotLabel(object, fraction, label);
+    return ref;
 }

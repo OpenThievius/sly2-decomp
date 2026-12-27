@@ -2,16 +2,16 @@
 #include "cref.h"
 #include "refsplice.h"
 
-struct BASIC;
-extern "C" void AddSeqRecordStopSoundEffect(BASIC *, int);
+struct JSG;
+extern "C" void AddSeqRecordStopSoundEffect(JSG *, int);
 
-extern "C" CRef RefCallStopSoundEffect(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallStopSoundEffect(JSG *jsg, int count, CRef *args)
 {
     int aotyp[1] = {0xE};
-    int arg;
-    RefSetArgsFromSplice(1, args, aotyp, &arg);
-    CRef result;
-    result.SetTag(TAGK_Void);
-    AddSeqRecordStopSoundEffect(object, arg);
-    return result;
+    int arg0;
+    RefSetArgsFromSplice(1, args, aotyp, &arg0);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    AddSeqRecordStopSoundEffect(jsg, arg0);
+    return ref;
 }

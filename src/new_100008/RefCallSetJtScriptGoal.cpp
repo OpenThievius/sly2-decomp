@@ -10,11 +10,11 @@ extern "C" void func_00142540(BASIC *, int, QW);
 CRef RefCallSetJtScriptGoal(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3B78;
-    int arg;
-    VECTOR vec;
-    RefSetArgsFromSplice(2, args, &aotyp, &arg, &vec);
-    CRef result;
-    result.SetTag(TAGK_Void);
-    func_00142540(object, arg, *(QW *)&vec);
-    return result;
+    int ploLeader;
+    VECTOR offset;
+    RefSetArgsFromSplice(2, args, &aotyp, &ploLeader, &offset);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    func_00142540(object, ploLeader, *(QW *)&offset);
+    return ref;
 }

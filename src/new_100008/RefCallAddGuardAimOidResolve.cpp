@@ -3,13 +3,13 @@
 #include "refsplice.h"
 extern "C" void AddGuardAimOidResolve(void *, int oid);
 
-CRef RefCallAddGuardAimOidResolve(void *self, int count, CRef *args)
+CRef RefCallAddGuardAimOidResolve(void *object, int count, CRef *args)
 {
     int aotyp[1] = {6};
     int oid;
     RefSetArgsFromSplice(1, args, aotyp, &oid);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddGuardAimOidResolve(self, oid);
+    AddGuardAimOidResolve(object, oid);
     return ref;
 }

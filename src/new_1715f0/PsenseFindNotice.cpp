@@ -75,6 +75,7 @@ extern "C" NOTICE *PsenseFindNotice(STEPGUARD *pguard, PO *ptarget, void *pknowl
     }
     if (pguard->mode == 8 || pguard->mode == 0xD) {
         if (pguard->field_0xFC4 != 0) {
+            /* the act's value is used here as a scale on the distances */
             float scale = ((VECTOR *)&((ACT1 *)pguard->field_0xFC4)->posTarget)->x;
             sDistance /= scale;
             sVertical /= scale;

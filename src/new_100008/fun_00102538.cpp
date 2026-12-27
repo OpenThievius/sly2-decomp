@@ -7,7 +7,7 @@ extern "C" float MarkClockTickRealOnly__FP5CLOCK(BASIC *);
 
 extern "C" CRef func_00102538(BASIC *object, int count, CRef *args)
 {
-    CRef result = RefSetArgsFromSplice(0, args, 0);
-    result.SetF32(MarkClockTickRealOnly__FP5CLOCK(object));
-    return result;
+    CRef ref = RefSetArgsFromSplice(0, args, 0);
+    ref.SetF32(MarkClockTickRealOnly__FP5CLOCK(object));
+    return ref;
 }

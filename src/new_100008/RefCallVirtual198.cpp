@@ -8,11 +8,11 @@ struct OBJ { u8 unknown_0x0[0xC]; VT *vptr; };
 CRef RefCallVirtual198(OBJ *object, int count, CRef *args)
 {
     int aotyp[1] = {0x2002};
-    int arg;
-    RefSetArgsFromSplice(1, args, aotyp, &arg);
-    CRef result;
-    result.SetTag(TAGK_Void);
+    int arg0;
+    RefSetArgsFromSplice(1, args, aotyp, &arg0);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     VT *vtable = object->vptr;
-    vtable->fn((char *)object + vtable->delta, arg);
-    return result;
+    vtable->fn((char *)object + vtable->delta, arg0);
+    return ref;
 }

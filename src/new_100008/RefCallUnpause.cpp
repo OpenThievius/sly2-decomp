@@ -9,8 +9,8 @@ void UnpauseEmitter(EMITTER *);
 extern "C" CRef RefCallUnpause(EMITTER *object, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
-    CRef result;
-    result.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     UnpauseEmitter(object);
-    return result;
+    return ref;
 }

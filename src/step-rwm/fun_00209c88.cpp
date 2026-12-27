@@ -26,16 +26,16 @@ void func_00209C88(STEPGUARD *guard)
     case 1: {
         GetPathPosFromS(guard->ptargetPath, guard->sPath, &position, &tangent);
         QW pos = position;
-        QW posTangent = tangent;
-        guard->Slot82(7, guard->ptargetPath, pos, posTangent, PosLoWorld(guard->prefPath));
+        QW dir = tangent;
+        guard->Slot82(7, guard->ptargetPath, pos, dir, PosLoWorld(guard->prefPath));
         break;
     }
     case 2: {
         SLOT *slot = &((VOBJ *)guard)->vt->slot;
         char *self = (char *)guard + slot->delta;
         QW pos = PosLoWorld(guard->ptargetPath);
-        QW posTangent = *PmatLoWorld(guard->ptargetPath);
-        slot->fn(self, 7, guard->ptargetPath, pos, posTangent, PosLoWorld(guard->prefPath));
+        QW dir = *PmatLoWorld(guard->ptargetPath);
+        slot->fn(self, 7, guard->ptargetPath, pos, dir, PosLoWorld(guard->prefPath));
         break;
     }
     case 3: {

@@ -9,12 +9,12 @@ extern "C" const ARGTYPES<3> RO_002A3D90;
 CRef RefCallRumble(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<3> aotyp = RO_002A3D90;
-    float arg1;
+    float arg0;
+    int arg1;
     int arg2;
-    int arg3;
-    RefSetArgsFromSplice(3, args, &aotyp, &arg1, &arg2, &arg3);
-    CRef result;
-    result.SetTag(TAGK_Void);
-    AddSeqRecordRumble(object, arg1, arg2, arg3);
-    return result;
+    RefSetArgsFromSplice(3, args, &aotyp, &arg0, &arg1, &arg2);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    AddSeqRecordRumble(object, arg0, arg1, arg2);
+    return ref;
 }

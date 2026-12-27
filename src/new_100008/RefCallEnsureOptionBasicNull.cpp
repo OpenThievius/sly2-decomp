@@ -5,7 +5,7 @@ extern "C" void func_00132E40(BASIC *, int oid);
 
 CRef RefCallEnsureOptionBasicNull(BASIC *object, int count, CRef *args)
 {
-    int aotyp[1] = {21};
+    int aotyp[1] = {0x15};
     int oid;
     RefSetArgsFromSplice(1, args, aotyp, &oid);
     CRef ref;

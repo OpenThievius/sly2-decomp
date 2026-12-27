@@ -13,6 +13,7 @@
 #include "oxa.h"
 #include "xp.h"
 #include "seqnode.h"
+#include "goals.h"
 
 void func_00144638(s32 *destination, s32 value) {
     *destination = value;
@@ -71,7 +72,7 @@ extern "C" void func_00144640(JTVJOY *self) {
                         int ixpdSelf = ((void *)self->jt != pxp->axpd[0].psoRoot);
                         void *psoOther = pxp->axpd[1 - ixpdSelf].psoRoot;
                         if (FIsBasicDerivedFrom(psoOther, 0x38) != 0) {
-                            GOALVIEW *pgoal = func_00205458(psoOther, 0xA9);
+                            GOALVIEW *pgoal = func_00205458(psoOther, GOALCID_Script);
                             if (pgoal == 0 || pgoal->field_0x4C == 0) {
                                 if (((SO *)psoOther)->duFade >= 0.0f) {
                                     bevy_camera_follow_activity(B_002DEB30, 0x17, psoOther);
@@ -113,7 +114,7 @@ extern "C" void func_00144640(JTVJOY *self) {
     }
 }
 
-/* Moves the anchor to posNew unless it is nearer the old anchor than D_002BD2D8, and restarts the check timer. */
+/* Unless warping, or posNew is within D_002BD2D8 of the anchor, moves the anchor there and restarts the check timer. */
 void func_001448F0(JTVJOY *self, QW posNew) {
     if (self->fWarping == 0) {
         QW moved = SqrtX(SquaredLength(VectorSub(self->posAnchor, posNew)));

@@ -9,8 +9,8 @@ extern "C" void ClearGuardIgnoredClasses(STEPGUARD *);
 extern "C" CRef func_001038B8(STEPGUARD *object, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
-    CRef result;
-    result.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     ClearGuardIgnoredClasses(object);
-    return result;
+    return ref;
 }

@@ -12,8 +12,8 @@ CRef RefShowHudLabel(BASIC *object, int count, CRef *args)
     int id;
     float value;
     RefSetArgsFromSplice(2, args, &aotyp, &id, &value);
-    CRef result;
-    result.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     ShowHudLabel(object, id, value);
-    return result;
+    return ref;
 }

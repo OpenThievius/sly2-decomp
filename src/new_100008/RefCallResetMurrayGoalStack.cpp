@@ -11,8 +11,8 @@ extern "C" CRef RefCallResetMurrayGoalStack(STEPGUARD *object, int count, CRef *
     int aotyp[1] = {0};
     int fResetGoalStack;
     RefSetArgsFromSplice(1, args, aotyp, &fResetGoalStack);
-    CRef result;
-    result.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     func_001B9CA0(object, fResetGoalStack);
-    return result;
+    return ref;
 }

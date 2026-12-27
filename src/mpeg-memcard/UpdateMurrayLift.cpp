@@ -14,11 +14,11 @@ void UpdateMurrayLift(MURRAY *pmurray)
         case 1:
             if (pmurray->field_0x1448) {
                 if (!pmurray->ploCarried) {
-                    SetMurrayState(pmurray, 0);
+                    SetMurrayState(pmurray, MURRAYS_Stand);
                 } else {
                     u64 fInWorld = (((CARRY *)pmurray->ploCarried)->pso->grfo >> 60) & 1;
                     if (!fInWorld) {
-                        SetMurrayState(pmurray, 0);
+                        SetMurrayState(pmurray, MURRAYS_Stand);
                         pmurray->ploCarried = 0;
                     }
                 }
@@ -26,7 +26,7 @@ void UpdateMurrayLift(MURRAY *pmurray)
             break;
         case 2:
             if (FAsegaGone(pmurray->field_0x1030))
-                SetMurrayState(pmurray, 5);
+                SetMurrayState(pmurray, MURRAYS_Carry);
             break;
         }
         if (pmurray->field_0x1450 == liftState || pmurray->field_0x1450 == -1)

@@ -9,11 +9,11 @@ extern "C" void UseStepguardDeathAnimation__FP9STEPGUARDi3OID(BASIC *, int, int)
 CRef RefUseStepguardDeathAnimation(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3C70;
-    int arg;
+    int arg0;
     int oid;
-    RefSetArgsFromSplice(2, args, &aotyp, &arg, &oid);
-    CRef result;
-    result.SetTag(TAGK_Void);
-    UseStepguardDeathAnimation__FP9STEPGUARDi3OID(object, arg, oid);
-    return result;
+    RefSetArgsFromSplice(2, args, &aotyp, &arg0, &oid);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    UseStepguardDeathAnimation__FP9STEPGUARDi3OID(object, arg0, oid);
+    return ref;
 }

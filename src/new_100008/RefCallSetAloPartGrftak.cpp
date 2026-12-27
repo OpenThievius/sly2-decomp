@@ -12,8 +12,8 @@ CRef RefCallSetAloPartGrftak(BASIC *object, int count, CRef *args)
     int oid;
     int grftak;
     RefSetArgsFromSplice(2, args, &aotyp, &oid, &grftak);
-    CRef result;
-    result.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     func_001F6BC8(object, oid, grftak);
-    return result;
+    return ref;
 }

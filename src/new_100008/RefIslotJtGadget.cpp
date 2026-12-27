@@ -10,7 +10,7 @@ extern "C" CRef RefIslotJtGadget(JT *object, int count, CRef *args)
 {
     int aotyp[1] = {0x1049};
     int gadgetId;
-    CRef result = RefSetArgsFromSplice(1, args, aotyp, &gadgetId);
-    result.SetS32(IslotJtGadget(object, gadgetId));
-    return result;
+    CRef ref = RefSetArgsFromSplice(1, args, aotyp, &gadgetId);
+    ref.SetS32(IslotJtGadget(object, gadgetId));
+    return ref;
 }

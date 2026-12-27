@@ -10,8 +10,8 @@ CRef RefGiveJtLoot(BASIC *object, int count, CRef *args)
     int aotyp[1] = {6};
     int id;
     RefSetArgsFromSplice(1, args, aotyp, &id);
-    CRef result;
-    result.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     GiveJtLoot(object, id);
-    return result;
+    return ref;
 }

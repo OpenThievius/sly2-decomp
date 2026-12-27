@@ -30,13 +30,13 @@ extern "C" void func_001BA0B8(ZONEGUARD *pguard)
         plo->Remove();
 }
 
-struct O { int unknown; int plo; };
+struct O { int unknown; int cid; };
 
 int CidGetBasic(int);
 
 /* the pick filter: keeps the stage switches */
 int func_001BA100(void *unused, O *ppick) {
-    return CidGetBasic(ppick->plo) == CID_STGSWITCH;
+    return CidGetBasic(ppick->cid) == CID_STGSWITCH;
 }
 
 struct PICK { int unknown; LO *plo; };
@@ -183,7 +183,7 @@ extern "C" void func_001BA408(ZONEGUARD *pguard, int mode)
         pguard->hLook = 0;
         pguard->ploLook = 0;
         if (FIsGuardInSgs(pguard, 2))
-            ((GOALANIM *)func_00205458(pguard, 0x9E))->ptarget = g_2e1e40;
+            ((GOALANIM *)func_00205458(pguard, GOALCID_Anim9E))->ptarget = g_2e1e40;
         SetStepSpinRatio(pguard, 1.0f);
         pguard->modeLook = mode;
     } else {
@@ -195,7 +195,7 @@ extern "C" void func_001BA408(ZONEGUARD *pguard, int mode)
         pguard->pasegaLook->OnAdd();
         pguard->hLook = func_0012DC18(pguard, pguard->pxfLook, 5, 8, 3, g_2a2dd0);
         if (FIsGuardInSgs(pguard, 2)) {
-            ((GOALANIM *)func_00205458(pguard, 0x9E))->ptarget = pguard->ploLook;
+            ((GOALANIM *)func_00205458(pguard, GOALCID_Anim9E))->ptarget = pguard->ploLook;
             SetStepSpinRatio(pguard, 4.0f);
         }
     }
@@ -330,13 +330,13 @@ extern "C" void SetZoneScriptState(ZONESCRIPTBEH *pzs, int state)
     pzs->tState = g_2dded0_1BA828;
     switch (state) {
     case 0: {
-        GOAL *pobj = func_00205438(GOAL_GUARD(pzs), 0xA9);
+        GOAL *pobj = func_00205438(GOAL_GUARD(pzs), GOALCID_Script);
         SetGuardScript(pobj, pzs->pscript, 0, ((ZONEGUARD *)pzs->pstep)->stateScript);
         pobj->Activate();
         break;
     }
     case 1: {
-        GOALANIM *pobj = (GOALANIM *)func_00205438(GOAL_GUARD(pzs), 0x9E);
+        GOALANIM *pobj = (GOALANIM *)func_00205438(GOAL_GUARD(pzs), GOALCID_Anim9E);
         pobj->ptarget = g_2e1e40_1BA828;
         pobj->Activate();
         break;
@@ -362,7 +362,7 @@ extern "C" void func_001BA980(ZONEGUARD *pguard, LO *ploCommand) {
     memset(pguard->stateScript, 0, sizeof(pguard->stateScript));
     pguard->ploCommand = ploCommand;
     memset(&cmd, 0, sizeof(cmd));
-    cmd.type = 0xF;
+    cmd.type = GOALCMDK_AnimAE;
     s32 pgoalBrain = func_00205458_1BA980(pguard, 0x9C);
     if (pgoalBrain != 0) {
         GoalBrain_SetCommand(pgoalBrain, &cmd);

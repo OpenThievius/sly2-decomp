@@ -20,7 +20,7 @@ extern "C" void PostMurrayLoad(MURRAY *murray)
     PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL(murray->runBlendCarry);
     PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL(murray->runBlendD);
     PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL(murray->runBlendC);
-    BuildPlainBlend(murray, (char *)murray + 0x16F0, &murray->pasegFocusState2);
+    BuildPlainBlend(murray, (char *)murray->blendFocus, &murray->pasegFocusState2);
     LoadJumpAnim(murray->part1850, murray);
     CarryThrow_EnsureBlends(murray->PvCarry());
     InitJtLookRig(murray, 0x16);

@@ -3,9 +3,9 @@
 #include "stepguard.h"
 extern "C" {
 int FIsBasicDerivedFrom(int, int);
-int FIsGuardPriorityClass(STEPGUARD *self, int cid) {
+int FIsGuardPriorityClass(STEPGUARD *self, int pbasic) {
     for (int index = 0; index < self->cgroup; index++) {
-        if (FIsBasicDerivedFrom(cid, self->agroup[index]) != 0) return 1;
+        if (FIsBasicDerivedFrom(pbasic, self->agroup[index]) != 0) return 1;
     }
     return 0;
 }

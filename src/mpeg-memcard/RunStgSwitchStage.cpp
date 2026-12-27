@@ -6,7 +6,6 @@
 
 /* the STGENTK actions that happen only on a stage's first hit, and those that act on an object found by oid */
 #define GRFSTGENTK_FIRST_HIT_ONLY 0x3F
-#define GRFSTGENTK_OBJECT 0xC3
 
 extern "C" {
 LO *PloFindSwObject_thunk(SW *, int, int, void *);
@@ -45,10 +44,10 @@ void RunStgSwitchStage(STGSWITCH *psw, STGNODE *pnode)
             break;
         case STGENTK_AddObject: plo->Add(); break;
         case STGENTK_RemoveObject: plo->Remove(); break;
-        case 2: func_001F6978(psw, ent->arg); break;
-        case 3: func_001F69F8(psw, ent->arg); break;
-        case 4: func_001F6AC8(psw, ent->arg); break;
-        case 5: func_001F6B48(psw, ent->arg); break;
+        case STGENTK_ShowGlob: func_001F6978(psw, ent->arg); break;
+        case STGENTK_HideGlob: func_001F69F8(psw, ent->arg); break;
+        case STGENTK_EnablePart: func_001F6AC8(psw, ent->arg); break;
+        case STGENTK_DisablePart: func_001F6B48(psw, ent->arg); break;
         case STGENTK_ExplodeObject:
             if (FIsBasicDerivedFrom(plo, 0x1E)) {
                 EXPLSO explso;

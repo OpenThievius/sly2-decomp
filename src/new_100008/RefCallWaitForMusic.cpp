@@ -2,16 +2,16 @@
 #include "cref.h"
 #include "refsplice.h"
 
-struct BASIC;
-extern "C" void AddSeqRecordWaitForMusic(BASIC *, float);
+struct JSG;
+extern "C" void AddSeqRecordWaitForMusic(JSG *, float);
 
-extern "C" CRef RefCallWaitForMusic(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallWaitForMusic(JSG *jsg, int count, CRef *args)
 {
     int aotyp[1] = {1};
-    float arg;
-    RefSetArgsFromSplice(1, args, aotyp, &arg);
-    CRef result;
-    result.SetTag(TAGK_Void);
-    AddSeqRecordWaitForMusic(object, arg);
-    return result;
+    float arg0;
+    RefSetArgsFromSplice(1, args, aotyp, &arg0);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    AddSeqRecordWaitForMusic(jsg, arg0);
+    return ref;
 }

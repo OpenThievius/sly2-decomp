@@ -9,8 +9,8 @@ extern "C" void SpendVehicleGunAmmo(VEHICLEGUN *);
 extern "C" CRef RefSpendVehicleGunAmmo(VEHICLEGUN *object, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
-    CRef result;
-    result.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     SpendVehicleGunAmmo(object);
-    return result;
+    return ref;
 }

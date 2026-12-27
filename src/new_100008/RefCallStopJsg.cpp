@@ -9,8 +9,8 @@ extern "C" void StopJsg(JSG *);
 extern "C" CRef RefCallStopJsg(JSG *object, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
-    CRef result;
-    result.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     StopJsg(object);
-    return result;
+    return ref;
 }

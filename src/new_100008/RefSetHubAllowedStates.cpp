@@ -11,8 +11,8 @@ CRef RefSetHubAllowedStates(BASIC *object, int count, CRef *args)
     CRef states;
     states.m_tagk = TAGK_Nil;
     RefSetArgsFromSplice(1, args, aotyp, &states);
-    CRef result;
-    result.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     SetHubAllowedStates(object, &states);
-    return result;
+    return ref;
 }

@@ -7,9 +7,9 @@ extern "C" int FLoHasOid(LO *, int oid);
 
 extern "C" CRef RefCallFLoHasOid(LO *lo, int count, CRef *args)
 {
-    int aotyp = 6;
+    int aotyp[1] = {6};
     int oid;
-    CRef ref = RefSetArgsFromSplice(1, args, &aotyp, &oid);
+    CRef ref = RefSetArgsFromSplice(1, args, aotyp, &oid);
     ref.SetBool(FLoHasOid(lo, oid) != 0);
     return ref;
 }

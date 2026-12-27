@@ -967,7 +967,7 @@ struct LANDTARGET : LO {
     /* 0xE8 */ f32 radiusLand;
 };
 
-/* JMP (include/jmp.h) as the glide steering reads it */
+/* JMP (include/jmp.h) as the glide steering reads it, with fields that header does not name */
 struct JMPSTEER {
     /* 0x00 */ JT *pjt;
     /* 0x04 */ s32 field_0x4;
@@ -995,8 +995,8 @@ struct JMPSTEER {
     /* 0x160 */ LO *ploRide;
     /* 0x164 */ f32 uRide;
     u8 unknown_0x168[0x4];
-    /* 0x16C */ TN *ptnBoost;
-    /* 0x170 */ TN *ptnAfterBoost;
+    /* 0x16C */ TN *field_0x16C;
+    /* 0x170 */ TN *field_0x170;
     /* 0x174 */ s32 field_0x174;
     u8 unknown_0x178[0x4];
     /* 0x17C */ f32 uIdle;
@@ -1475,8 +1475,8 @@ void bevy_player_p18_gadget_glide_steer(JMPSTEER *pjmp)
 
     if (posJt.v.z > pjmp->zMax)
         pjmp->zMax = posJt.v.z;
-    if (pjmp->field_0x174 && pjmp->ptnBoost && pjmp->ptnAfterBoost && pjmp->ptnBoost->tns == TNS_ON && velJt.v.z < D_002BF8A0)
-        func_00140C88(pjmp->pjt, pjmp->ptnAfterBoost);
+    if (pjmp->field_0x174 && pjmp->field_0x16C && pjmp->field_0x170 && pjmp->field_0x16C->tns == TNS_ON && velJt.v.z < D_002BF8A0)
+        func_00140C88(pjmp->pjt, pjmp->field_0x170);
 }
 
 /* the jumper and the edge he hangs from, with the frame of the wall behind it */
@@ -2859,6 +2859,7 @@ extern "C" void bevy_player_p14_jts8_enter(JMP *pjmp)
     case 10:
         StartJmpAttach(pjmp, 3, 0x190);
         return;
+    /* cases 14 to 16 store the animation through the JT with no class test; in case 15 the field is one PLAYERJT reads as a curve */
     case 14:
         pjt = pjmp->pjt;
         pasega = pjmp->pasega;
