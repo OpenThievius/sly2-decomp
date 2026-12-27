@@ -3,9 +3,9 @@
 #include "geom.h"
 #include "phys.h"
 #include "so.h"
+#include "clock.h"
 #include "alo_lo_api.h"
 extern "C" {
-extern float g_2dded0[];
 void IntegrateCloth(GEOM *, float);
 void func_001F38A8(GEOM *);
 void bevy_physics_driven_22de88(SO *);
@@ -14,13 +14,13 @@ void ProjectSoTransform(SO *pso)
     func_001F3900(pso);
     for (int index = 0; index < pso->cgeom; index++) {
         GEOM *pgeom = &pso->ageom[index];
-        if ((u32)pgeom->grf != 0) IntegrateCloth(pgeom, g_2dded0[1]);
+        if ((u32)pgeom->grf != 0) IntegrateCloth(pgeom, g_2dded0.dt);
     }
     PHYS *pphys = pso->pphys;
     if (pphys != 0) {
         if (pso->pxfLinear != 0) pphys->linear = pso->pxfLinear->vel;
         if (pso->pxfAngular != 0) pso->pphys->angular = pso->pxfAngular->vel;
-        if ((unsigned short)(pso->pxfLinear->kind - 1) < 2 || pso->pxfAngular->kind == 1 || pso->pxfAngular->kind == 2) {
+        if (pso->pxfLinear->kind == 1 || pso->pxfLinear->kind == 2 || pso->pxfAngular->kind == 1 || pso->pxfAngular->kind == 2) {
             if (FXfKindDynamic(pso->pxfLinear->kind)) {
                 XF *pxf = pso->pxfLinear;
                 int *accel = pxf->accel;

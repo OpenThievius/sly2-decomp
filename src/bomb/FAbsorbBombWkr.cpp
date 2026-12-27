@@ -5,6 +5,8 @@
 #include "bomb.h"
 #include "wkr.h"
 #include "bomb_api.h"
+#define CID_BOMB 0x4F
+
 extern "C" {
 int FAbsorbSoWkr(SO *, WKR *);
 int FIsBasicDerivedFrom(void *, int);
@@ -31,9 +33,9 @@ int FAbsorbBombWkr(BOMB *pbomb, WKR *pwkr)
     if (fAbsorbed != 0) {
         if (pwkr->flags & 8) {
             VECTOR direction;
-            NormalizeOrFallback((QW *)&direction, (QW *)&pwkr->vel, g_2a2dc0);
+            NormalizeOrFallback((QW *)&direction, &pwkr->vel, g_2a2dc0);
             PrepareBombDetonation(pbomb, PosLoWorld(pbomb), *(QW *)&direction);
-            if (FIsBasicDerivedFrom(*(void **)pwkr, 0x4F) != 0)
+            if (FIsBasicDerivedFrom(pwkr->psoSource, CID_BOMB) != 0)
                 PrimeBomb__FP4BOMBf(pbomb, 0.25f);
             else
                 PrimeBomb__FP4BOMBf(pbomb, 0.0f);

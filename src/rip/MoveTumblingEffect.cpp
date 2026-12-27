@@ -51,24 +51,24 @@ static inline void RotateMatrix3(MATRIX3Q *out, const MATRIX3Q &rotation, const 
    settling speed, and its own damping slows only the rest of the velocity. */
 extern "C" void MoveTumblingEffect(RIP *effect, float dt)
 {
-    QW glideAxis = effect->field_0x40;
-    QW flipAxis = effect->field_0x50;
-    float glideSpeed = LaneXMoved(DotProduct(effect->field_0x90, glideAxis));
+    QW glideAxis = effect->rotation.row[0];
+    QW flipAxis = effect->rotation.row[1];
+    float glideSpeed = LaneXMoved(DotProduct(effect->velocity, glideAxis));
     float flipRate = GLimitLm(&g_2c2020, GEvaluateClq(&g_2c2010, glideSpeed));
     MATRIX3Q rotation = LoadRotateMatrixRad(flipAxis, flipRate * g_2dded0.dt);
-    effect->field_0x90 = TransformVectorRowsFirst(effect->field_0x90, rotation.row[0], rotation.row[1], rotation.row[2]);
+    effect->velocity = TransformVectorRowsFirst(effect->velocity, rotation.row[0], rotation.row[1], rotation.row[2]);
     {
         MATRIX3Q turned;
-        RotateMatrix3(&turned, rotation, *(MATRIX3Q *)&effect->field_0x40);
-        *(MATRIX3Q *)&effect->field_0x40 = turned;
+        RotateMatrix3(&turned, rotation, effect->rotation);
+        effect->rotation = turned;
     }
-    float damping = effect->field_0xC4;
-    effect->field_0xC4 = 0.0f;
+    float damping = effect->damping;
+    effect->damping = 0.0f;
     VECTORQW along, across;
-    SplitVectorAlongAxis(effect->field_0x90, glideAxis, &along.q, &across.q);
+    SplitVectorAlongAxis(effect->velocity, glideAxis, &along.q, &across.q);
     glideSpeed = NormalizeHolder(HolderOf(along.q), &along.q, g_2a2da0);
     float glideSpeedNext = g_2c2028 + (1.0f + g_2c202c * g_2dded0.dt) * (glideSpeed - g_2c2028);
-    effect->field_0x90 = BlendX(VectorHolderFromFloat(glideSpeedNext).m_q, along.q, VectorHolderFromFloat(1.0f + damping * g_2dded0.dt).m_q, across.q);
+    effect->velocity = BlendX(VectorHolderFromFloat(glideSpeedNext).m_q, along.q, VectorHolderFromFloat(1.0f + damping * g_2dded0.dt).m_q, across.q);
     MoveEffect(effect);
-    effect->field_0xC4 = damping;
+    effect->damping = damping;
 }

@@ -78,12 +78,12 @@ static inline float GEvaluateClq(CLQ *pclq, float u)
 /* The unit vector along `v`, or `fallback` when `v` is too short to have a direction */
 static inline QW NormalizeOr(QW v, QW fallback)
 {
-    QW magnitude = SqrtX(SquaredLength(v));
-    if (LaneX(magnitude) < 0.0001f)
-        magnitude = fallback;
+    QW result = SqrtX(SquaredLength(v));
+    if (LaneX(result) < 0.0001f)
+        result = fallback;
     else
-        magnitude = ScaleByReciprocalX(v, magnitude);
-    return magnitude;
+        result = ScaleByReciprocalX(v, result);
+    return result;
 }
 
 /* `pos` moved by lane x of `scale` along `v`, or along `fallback` when `v` is too short to have a direction */
@@ -109,8 +109,8 @@ static inline PATHZONE *PpathzoneOfSo(SO *pso)
     return plink != 0 ? plink->zone : 0;
 }
 
-/* drops `cprize` prizes of class `cid` around the player's side of `pos`: each is launched from there to a spot on a widening spiral that the
-   pathzone and the ground allow; what finds no spot in fifty tries is hidden again */
+/* drops `cprize` prizes of class `cid` at `pos`: each is launched from there (raised out of any shape it is in) to a spot on a spiral that
+   the pathzone and the ground allow; what finds no spot in fifty tries is hidden again */
 extern "C" void CpdprizeAttractSwDprizes(SW *psw, int cid, QW pos, SO *psoSource, int cprize)
 {
     VECTORQUAD posStart;
@@ -176,5 +176,5 @@ extern "C" void CpdprizeAttractSwDprizes(SW *psw, int cid, QW pos, SO *psoSource
             radius -= D_FLT_002C0E84 - D_FLT_002C0E88;
     }
     for (; ipdprize < cpdprize; ipdprize++)
-        apdprize[ipdprize]->SetDprizes(2);
+        apdprize[ipdprize]->SetDprizes(DPRIZES_HIDDEN);
 }

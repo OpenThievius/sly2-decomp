@@ -112,7 +112,7 @@ extern "C" void ExecuteGuardScriptCmd(GUARDSCRIPTBEH *self, PCMD *cmd) {
             case -1: {
                 GOALFOLLOWCURVE *obj = (GOALFOLLOWCURVE *)func_00205438(player, 0xC0);
                 obj->pcrv = found;
-                obj->field_0x34 = ((PCMDRUN *)cmd)->field_0x8;
+                obj->fForward = ((PCMDRUN *)cmd)->field_0x8;
                 obj->field_0x58 = self->flag;
                 if (self->flag == 0)
                     EnsureCrvExcludedRanges(found);

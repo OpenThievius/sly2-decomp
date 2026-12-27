@@ -5,14 +5,14 @@
 extern "C" {
 void UpdateDprize(DPRIZE *, float dt);
 
-// UpdateDprizeCoin: the base update, then the rest countdown of state 0 ends in state 5
+// UpdateDprizeCoin: the base update; an idle coin expires when its wait runs out
 void func_001C6588(DPRIZECOIN *pcoin, float dt)
 {
     UpdateDprize(pcoin, dt);
-    if (pcoin->dprizes == 0) {
+    if (pcoin->dprizes == DPRIZES_IDLE) {
         pcoin->wait -= g_2dded0.dt;
         if (pcoin->wait <= 0.0f)
-            pcoin->SetDprizes(5);
+            pcoin->SetDprizes(DPRIZES_EXPIRING);
     }
 }
 }

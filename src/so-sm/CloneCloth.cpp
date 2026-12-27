@@ -7,13 +7,12 @@
 #include "stackframe.h"
 
 struct BSPC;
-struct VECSET { s32 count; QW *avec; u8 unknown_0x8[0x10]; };
-/* the 0xB0-byte collision element (geom.h) of a cloth: its vertices are the VECSET at 0x78 (field_0x78), CloneGeom copies them into the one at 0x90 */
+/* the collision shape of a cloth; it adds no fields */
 struct CLOTH : GEOM {};
 
 extern "C" {
 void *AllocateZeroedBackMemory(ALLOCREQ *);
-void CloneGeom(VECSET *, const MATRIX4 *, VECSET *);
+void CloneGeom(GEOMSHAPE *, const MATRIX4 *, GEOMSHAPE *);
 }
 MATRIX4 InvertMatrix4Affine(const MATRIX4 *);
 MATRIX4 operator*(const MATRIX4 &, const MATRIX4 &);
@@ -22,7 +21,7 @@ void CloneBspc(GEOM *, BSPC *, GEOM *, BSPC *);
 void CloneCloth(CLOTH *source, XF *pxf, int cadd, CLOTH *dest)
 {
     MATRIX4 matrix;
-    VECSET local;
+    GEOMSHAPE local;
     char frame[0x10];
     ALLOCREQ req;
     CStackFrame_Construct(frame);
@@ -30,27 +29,27 @@ void CloneCloth(CLOTH *source, XF *pxf, int cadd, CLOTH *dest)
     dest->pso = source->pso;
     dest->alo = source->alo;
     dest->cfixed = source->cfixed;
-    float maxLengthSquared = 0.0f;
-    for (int index = 0; index < ((VECSET *)source->field_0x78)->count; index++) {
-        float lengthSquared = LaneX(SquaredLength(((VECSET *)source->field_0x78)->avec[index]));
-        if (maxLengthSquared < lengthSquared)
-            maxLengthSquared = lengthSquared;
+    float sSqMax = 0.0f;
+    for (int ipos = 0; ipos < source->shapeLocal.cpos; ipos++) {
+        float sSq = LaneX(SquaredLength(source->shapeLocal.apos[ipos]));
+        if (sSqMax < sSq)
+            sSqMax = sSq;
     }
-    dest->radius = Sqrt(maxLengthSquared);
-    local = *(VECSET *)source->field_0x78;
+    dest->radius = Sqrt(sSqMax);
+    local = source->shapeLocal;
     ALLOCREQ *preq = &req;
-    req.cb = (local.count + cadd) * 0x10;
+    req.cb = (local.cpos + cadd) * 0x10;
     preq->cbAlign = 0x10;
-    char *newvec = (char *)AllocateZeroedBackMemory(preq);
+    char *aposNew = (char *)AllocateZeroedBackMemory(preq);
     int cfixed = source->cfixed;
-    int bytesFixed = cfixed * 0x10;
-    CopyAb(newvec, local.avec, bytesFixed);
-    CopyAb(newvec + (cfixed + cadd) * 0x10, (char *)local.avec + bytesFixed, (local.count - cfixed) * 0x10);
-    local.avec = (QW *)newvec;
-    local.count += cadd;
+    int cbFixed = cfixed * 0x10;
+    CopyAb(aposNew, local.apos, cbFixed);
+    CopyAb(aposNew + (cfixed + cadd) * 0x10, (char *)local.apos + cbFixed, (local.cpos - cfixed) * 0x10);
+    local.apos = (QW *)aposNew;
+    local.cpos += cadd;
     matrix = InvertMatrix4Affine(&pxf->matWorld) * source->pxf->matWorld;
-    CloneGeom(&local, &matrix, (VECSET *)dest->field_0x78);
-    CloneGeom((VECSET *)dest->field_0x78, &pxf->matWorld, (VECSET *)dest->field_0x90);
+    CloneGeom(&local, &matrix, &dest->shapeLocal);
+    CloneGeom(&dest->shapeLocal, &pxf->matWorld, &dest->shapeWorld);
     CloneBspc((GEOM *)source->field_0x68, (BSPC *)source->field_0x90, (GEOM *)dest->field_0x68, (BSPC *)dest->field_0x90);
     CStackFrame_Destructor(frame, 2);
 }

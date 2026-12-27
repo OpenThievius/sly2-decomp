@@ -7,8 +7,7 @@
 #include "alloc.h"
 #include "m2c_macros.h"
 
-/* An allocator: its vtable pointer at 0 and one virtual, the allocation (slot 1: size and a tag). InitArena's arena is one
-   (vtable D_002CA550). */
+/* An allocator: its vtable pointer at 0 and one virtual, the allocation of a size with a tag. InitArena's arena is one. */
 struct ALLOCATOR {
     virtual void *PvAlloc(int cb, int tag);
 };
@@ -52,12 +51,12 @@ struct ALLOCTAG : ALLOCATOR {
     int tag;
 };
 
-void func_00116A58(ALLOCTAG *a, int unused, int cb, int tagFallback)
+void func_00116A58(ALLOCTAG *allocator, int unused, int cb, int tagFallback)
 {
-    int tag = a->tag;
+    int tag = allocator->tag;
     if (tag == -1)
         tag = tagFallback;
-    a->PvAlloc(cb, tag);
+    allocator->PvAlloc(cb, tag);
 }
 
 extern "C" {
@@ -70,28 +69,28 @@ extern char D_002CA550[];
 
 struct Arena { void *vt; int cb; void *base; int used; };
 
-Arena *InitArena(Arena *a, int cb, void *base)
+Arena *InitArena(Arena *arena, int cb, void *base)
 {
-    a->vt = D_002CA550;
-    a->cb = cb;
-    a->base = base;
-    a->used = 0;
-    return a;
+    arena->vt = D_002CA550;
+    arena->cb = cb;
+    arena->base = base;
+    arena->used = 0;
+    return arena;
 }
 
-extern "C" void *PvAllocGlobalImpl__Fi(Arena *a, int cb)
+extern "C" void *PvAllocGlobalImpl__Fi(Arena *arena, int cb)
 {
-    int used = a->used;
+    int used = arena->used;
     int next = used + ((cb + 0xF) & ~0xF);
-    if (a->cb < next)
+    if (arena->cb < next)
         return 0;
-    a->used = next;
-    return (char *)a->base + used;
+    arena->used = next;
+    return (char *)arena->base + used;
 }
 
-void func_00116AF8(ALLOCATOR *a, int unused, int cb, int tag)
+void func_00116AF8(ALLOCATOR *allocator, int unused, int cb, int tag)
 {
-    a->PvAlloc(cb, tag);
+    allocator->PvAlloc(cb, tag);
 }
 
 extern "C" {
@@ -108,7 +107,7 @@ typedef struct StaticMemoryGlobals {
     s32 field_0x4;
 } StaticMemoryGlobals;
 
-Slotheap *CreateSlotheapSwAlign(Slotheap *, s32, s32, s32); /* extern */
+Slotheap *CreateSlotheapSwAlign(Slotheap *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 
@@ -165,7 +164,7 @@ void StaticInitMemory(s32 initialize, s32 priority) {
 }
 
 extern "C" {
-s32 StaticInitMemory_116C80(s32, s32);         /* extern */
+s32 StaticInitMemory_116C80(s32, s32);
 
 void StaticInitMemory_thunk(void) {
     StaticInitMemory_116C80(1, 0xFFFF);

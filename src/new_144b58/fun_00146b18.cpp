@@ -41,14 +41,14 @@ extern "C" void func_00146B18(GOALPARTNERATTACK *pgoal, JOY *pjoy)
 {
     Goal_FillVjoy(pgoal, pjoy);
     switch (pgoal->state) {
-    case 1: {
+    case GOALPARTNERATTACKSTATE_Approach: {
         QW posTarget = PosLoWorld(pgoal->ploTarget);
         QW delta = VectorSub(posTarget, PosLoWorld(pgoal->pstep));
         pjoy->uStick = 1.0f;
         pjoy->radStick = atan2f(LaneYInGeneralRegister(delta), LaneX(delta));
         break;
     }
-    case 2: {
+    case GOALPARTNERATTACKSTATE_Attack: {
         QW posTarget = PosLoWorld(pgoal->ploTarget);
         QW delta = VectorSub(posTarget, PosLoWorld(pgoal->pstep));
         pjoy->uStick = 1.0f;
@@ -59,7 +59,7 @@ extern "C" void func_00146B18(GOALPARTNERATTACK *pgoal, JOY *pjoy)
         }
         break;
     }
-    case 3: {
+    case GOALPARTNERATTACKSTATE_Jump: {
         QW posTarget = PosLoWorld(pgoal->ploTarget);
         VectorHolder delta;
         delta.m_q = VectorSub(posTarget, PosLoWorld(pgoal->pstep));
@@ -73,7 +73,7 @@ extern "C" void func_00146B18(GOALPARTNERATTACK *pgoal, JOY *pjoy)
         }
         break;
     }
-    case 4: {
+    case GOALPARTNERATTACKSTATE_JumpAttack: {
         QW posTarget = PosLoWorld(pgoal->ploTarget);
         QW delta = VectorSub(posTarget, PosLoWorld(pgoal->pstep));
         pjoy->uStick = 1.0f;

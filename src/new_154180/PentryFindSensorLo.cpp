@@ -1,14 +1,14 @@
 #include "sly2.h"
 #include "guard.h"
 extern "C" {
-SENSORENTRY *PentryFindSensorLo(SENSOR *lo, int key)
+SENSORENTRY *PentryFindSensorLo(SENSOR *psensor, LO *plo)
 {
-    if (key == 0)
+    if (plo == 0)
         return 0;
-    for (int index = 0; index < lo->centry; index++) {
-        SENSORENTRY *entry = &lo->aentry[index];
-        if (entry->plo == (LO *)key)
-            return entry;
+    for (int ientry = 0; ientry < psensor->centry; ientry++) {
+        SENSORENTRY *pentry = &psensor->aentry[ientry];
+        if (pentry->plo == plo)
+            return pentry;
     }
     return 0;
 }

@@ -27,6 +27,7 @@ extern DL B_003E1444; /* the world list of guards */
 #endif
 }
 
+/* Has each guard that senses the player forget him when he is out of range or something is in the way. */
 extern "C" void ForgetJtGuards(ATTACH *pattach)
 {
     CListWalk walk(&B_003E1444);

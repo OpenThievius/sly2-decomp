@@ -23,7 +23,7 @@ extern "C" void func_0017ECF0(GOALFOLLOWCURVE *pgoal, int force)
         ds = D_FLT_002BE7BC;
     else
         ds = D_FLT_002BE7C0;
-    if (pgoal->field_0x34 == 0)
+    if (pgoal->fForward == 0)
         ds = -ds;
     float sNew = pgoal->s + ds;
     if (((CRVRANGES *)pgoal->pcrv)->closed == 0) {
@@ -41,7 +41,7 @@ extern "C" void func_0017ECF0(GOALFOLLOWCURVE *pgoal, int force)
         float *range = PgFindCrvExcludedRange(((CRVRANGES *)pgoal->pcrv)->ranges, sNew);
         if (range != 0) {
             float sEdge;
-            if (pgoal->field_0x34 != 0)
+            if (pgoal->fForward != 0)
                 sEdge = range[1];
             else
                 sEdge = range[0];

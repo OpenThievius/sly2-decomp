@@ -12,7 +12,6 @@
 #include "ripkinds.h"
 
 #define CLASS_ID_LIQUID_VOLUME 0x59
-#define RIPKIND_SPINNING 8
 
 extern "C" {
 int FIsBasicDerivedFrom(void *, int);
@@ -59,7 +58,7 @@ static inline QW NormalizeOrFallback(QW vector, QW fallback)
 }
 
 /* base + scale.x * offset */
-// steer-ok: base by value is the copy retail makes (vmove $vf11,$vf8) and the arguments put the scale before the offset; ScaleAddX in place scores 99
+// steer-ok: base is taken by value (a copy) and the scale argument comes before the offset, for the order of the operands
 static inline QW AddScaled(VU_VECTOR base, QW scale, QW offset)
 {
     base.m_q = ScaleAddX(base.m_q, offset, scale);
@@ -84,13 +83,12 @@ extern "C" int HandleEffectContact(RIP *effect, GEOM *shape, VU_VECTOR pos, VU_V
         friction = 0.8f;
     }
     float lifeFraction = (g_2dded0.t - effect->tStart) / effect->dtLifetime;
-    RIPQUADRATIC *sizeCurve = &effect->radius;
-    radius *= (sizeCurve->c0 + lifeFraction * (sizeCurve->c1 + lifeFraction * sizeCurve->c2));
+    radius *= effect->radius.At(lifeFraction);
     if (FIsBasicDerivedFrom(shape->pso, CLASS_ID_LIQUID_VOLUME)) {
         VECTORQW velocityLiquid;
         LoadScaleMatrixVector__FP6VECTORP7MATRIX3T0P7MATRIX4(shape->pso, pos.m_q, &velocityLiquid, 0);
-        effect->field_0x90 = ScaleAddX(effect->field_0x90, VectorSub(velocityLiquid.q, effect->field_0x90), VectorHolderFromMemory(g_2c1f64).m_q); // retail: lw rX,off(rX); qmtc2.ni rX
-        effect->field_0xA0 = ScaleByReciprocalX(VectorSub(velocityLiquid.q, effect->field_0x90), VectorHolderFromFloat(g_2c1f60).m_q);
+        effect->velocity = ScaleAddX(effect->velocity, VectorSub(velocityLiquid.q, effect->velocity), VectorHolderFromMemory(g_2c1f64).m_q);
+        effect->field_0xA0 = ScaleByReciprocalX(VectorSub(velocityLiquid.q, effect->velocity), VectorHolderFromFloat(g_2c1f60).m_q);
         ShortenEffectLife(effect, g_2c1f60);
         return 1;
     }
@@ -99,10 +97,10 @@ extern "C" int HandleEffectContact(RIP *effect, GEOM *shape, VU_VECTOR pos, VU_V
     VECTORQW velocitySurface;
     velocitySurface.q = VelocityXfAtPos(shape->pxf, 0, pos.m_q);
     radius = GMax(10.0f, radius);
-    QW velocityRelative = VectorSub(VectorAdd(effect->field_0x90, CrossProduct(effect->field_0xD0, arm)), velocitySurface.q);
+    QW velocityRelative = VectorSub(VectorAdd(effect->velocity, CrossProduct(effect->angularVelocity, arm)), velocitySurface.q);
     QW responseNormal = ScaleAddX(normal.m_q, CrossProduct(angularNormal, arm), VectorHolderFromFloat(ReciprocalInertia(radius)).m_q);
     float impulseNormal = ContactImpulse(velocityRelative, normal.m_q, responseNormal, restitution);
-    QW tangents[2]; // retail stores both tangents (0x20($sp), 0x30($sp)) and reads neither
+    QW tangents[2]; // both are stored and never read
     QW tangentNormal = TangentPart(ScaleAddX(velocityRelative, responseNormal, VectorHolderFromFloat(impulseNormal).m_q), normal.m_q);
     VU_VECTOR normalCopy = normal;
     QW direction = AddScaled(normalCopy, VectorHolderFromFloat(-friction).m_q, NormalizeOrFallback(tangentNormal, g_2a2da0));
@@ -115,10 +113,10 @@ extern "C" int HandleEffectContact(RIP *effect, GEOM *shape, VU_VECTOR pos, VU_V
     float blend;
     float distance;
     FindClosestPointOnSegment(g_2a2dd0, tangentNormal, tangentFriction, 0, &blend, &distance);
-    effect->field_0x90 = VectorAdd(effect->field_0x90, BlendX(VectorHolderFromFloat((1.0f - blend) * impulseNormal).m_q, normal.m_q, VectorHolderFromFloat(blend * impulseFriction).m_q, direction));
-    effect->field_0xD0 = ScaleAddX(effect->field_0xD0, BlendX(VectorHolderFromFloat((1.0f - blend) * impulseNormal).m_q, angularNormal, VectorHolderFromFloat(blend * impulseFriction).m_q, angularFriction), VectorHolderFromFloat(ReciprocalInertia(radius)).m_q);
-    if (((VECTOR *)&effect->field_0x90)->z < g_2c1f68) {
-        ((VECTOR *)&effect->field_0x90)->z = g_2c1f68;
+    effect->velocity = VectorAdd(effect->velocity, BlendX(VectorHolderFromFloat((1.0f - blend) * impulseNormal).m_q, normal.m_q, VectorHolderFromFloat(blend * impulseFriction).m_q, direction));
+    effect->angularVelocity = ScaleAddX(effect->angularVelocity, BlendX(VectorHolderFromFloat((1.0f - blend) * impulseNormal).m_q, angularNormal, VectorHolderFromFloat(blend * impulseFriction).m_q, angularFriction), VectorHolderFromFloat(ReciprocalInertia(radius)).m_q);
+    if (((VECTOR *)&effect->velocity)->z < g_2c1f68) {
+        ((VECTOR *)&effect->velocity)->z = g_2c1f68;
         ShortenEffectLife(effect, g_2c1f6c);
     }
     float depth = LaneX(GeneralFromVector(DotProduct(VectorSub(pos.m_q, effect->pos), normal.m_q)));

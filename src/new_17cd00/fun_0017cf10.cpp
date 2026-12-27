@@ -9,7 +9,6 @@ extern "C" void func_001EEF98(GOALB9 *);
 extern "C" int func_0017D188(GOALB9 *);
 extern "C" void func_0017D058(GOALB9 *, int);
 extern "C" float SWrapCrv(CRV *, float);
-/* the curve parameter comes before the direction: this caller loads f12 before a1, the other matched callers fit either order */
 extern "C" void GetJtPipeGoalMat__FP2JTP4PIPEfP7MATRIX3(CRV *pcrv, float s, int fReverse, MATRIX3Q *pmat);
 float GSmooth(float, float, float, SMP *, float *);
 extern float g_2dfb7c;
@@ -17,10 +16,10 @@ extern float g_2dfb7c;
 extern "C" void func_0017CF10(GOALB9 *goal)
 {
     func_001EEF98(goal);
-    int old;
+    int statePrev;
     do {
-        old = goal->state;
-        if (old == 0) {
+        statePrev = goal->state;
+        if (statePrev == 0) {
             if (func_0017D188(goal) != 0) {
                 func_0017D058(goal, 1);
             } else {
@@ -33,11 +32,11 @@ extern "C" void func_0017CF10(GOALB9 *goal)
                 smp.svFast = __builtin_fabsf(g_2dfb7c);
                 smp.svSlow = 0;
                 smp.dtFast = 0.1f;
-                *(f32 *)&goal->field_0x3C = GSmooth(*(f32 *)&goal->field_0x3C, g_2dfb7c, g_2dded0.dt, &smp, 0);
-                GOAL_GUARD(goal)->sPath = SWrapCrv((CRV *)GOAL_GUARD(goal)->ptargetPath, GOAL_GUARD(goal)->sPath + *(f32 *)&goal->field_0x3C * g_2dded0.dt);
+                goal->svPath = GSmooth(goal->svPath, g_2dfb7c, g_2dded0.dt, &smp, 0);
+                GOAL_GUARD(goal)->sPath = SWrapCrv((CRV *)GOAL_GUARD(goal)->ptargetPath, GOAL_GUARD(goal)->sPath + goal->svPath * g_2dded0.dt);
             }
         }
-    } while (goal->state != old);
+    } while (goal->state != statePrev);
     STEPGUARD *pguard = GOAL_GUARD(goal);
     GetJtPipeGoalMat__FP2JTP4PIPEfP7MATRIX3((CRV *)pguard->ptargetPath, pguard->sPath, pguard->nPath, &pguard->matHeading);
 }

@@ -15,9 +15,11 @@
 #include "matrix3q.h"
 #include "ro.h"
 
+/* a node of the BSP tree that splits the world into light regions */
 struct BSPNODE { QW plane; BSPNODE *pnodeFront; BSPNODE *pnodeBack; int iregionFront; int iregionBack; };
 
-union LightSet { QW aqw[2]; u32 agrf[8]; }; /* one bit per light of SW::aplight */
+/* one bit per light of SW::aplight: the lights of the world or of one BSP region */
+union LightSet { QW aqw[2]; u32 agrf[8]; };
 
 extern "C" void AddLightToBspRegions(SW *psw, BSPNODE *pnode, QW pos, float radius, int ilight)
 {
@@ -26,8 +28,7 @@ extern "C" void AddLightToBspRegions(SW *psw, BSPNODE *pnode, QW pos, float radi
         if (pnode->pnodeFront != 0) {
             AddLightToBspRegions(psw, pnode->pnodeFront, pos, radius, ilight);
         } else {
-            unsigned *pword = (unsigned *)((pnode->iregionFront << 5) + (uptr)psw->aregion + (ilight / 32) * 4);
-            *pword |= 1 << ilight;
+            ((LightSet *)psw->aregion)[pnode->iregionFront].agrf[ilight / 32] |= 1 << ilight;
         }
     }
     if (-radius < dist) {
@@ -35,14 +36,14 @@ extern "C" void AddLightToBspRegions(SW *psw, BSPNODE *pnode, QW pos, float radi
             AddLightToBspRegions(psw, pnode->pnodeBack, pos, radius, ilight);
             return;
         }
-        unsigned *pword = (unsigned *)((pnode->iregionBack << 5) + (uptr)psw->aregion + (ilight / 32) * 4);
-        *pword |= 1 << ilight;
+        ((LightSet *)psw->aregion)[pnode->iregionBack].agrf[ilight / 32] |= 1 << ilight;
     }
 }
 
 extern "C" {
 QW PosLoWorld(LO *);
 }
+/* ibitBase plus the number of the one bit set in grf */
 static inline int IbitLowest(u32 grf, int ibitBase)
 {
     int ibit = ibitBase;
@@ -69,7 +70,7 @@ extern "C" void AddLightToSw(SW *sw, LIGHT *light)
         light->index = ilight;
     }
     if (sw->fLightsDirty != 0 || light->fExcludeDynamicObjects != 0) return;
-    if (light->mode == 0 || light->fDynamic != 0 || sw->abspnode == 0) {
+    if (light->mode == LIGHTMODE_Directional || light->fDynamic != 0 || sw->abspnode == 0) {
         int ilight = light->index;
         ((LightSet *)sw->setLightsGlobal)->agrf[ilight / 32] |= 1 << ilight;
     } else {
@@ -94,24 +95,19 @@ extern "C" void func_001A3EE8(SW *sw)
 {
     if (sw->fLightsDirty != 0) {
         sw->fLightsDirty = 0;
-        memset(sw->setLightsGlobal, 0, 0x20);
-        memset(sw->aregion, 0, sw->cregion << 5);
-        unsigned index = 0;
-        LIGHT **light = sw->aplight;
-        do {
-            if (*light != 0)
-                AddLightToSw(sw, *light);
-            index++;
-            light++;
-        } while (index < 0x100);
+        memset(sw->setLightsGlobal, 0, sizeof(LightSet));
+        memset(sw->aregion, 0, sw->cregion * sizeof(LightSet));
+        for (unsigned ilight = 0; ilight < 0x100; ilight++) {
+            if (sw->aplight[ilight] != 0)
+                AddLightToSw(sw, sw->aplight[ilight]);
+        }
     }
 }
 
-struct LightGlow { QW pos; float base; float scale; };
+/* LIGHT from pos on: the words the falloff is computed from */
+struct LightGlow { QW pos; float scaleA; float scaleB; };
 
-struct LightWithGlow { char pad0[0x100]; LightGlow glow; };
-
-struct LightDistance { float distance; LightWithGlow *plight; };
+struct LightDistance { float distance; LIGHT *plight; };
 
 extern "C" void *memset(void *, int, unsigned);
 
@@ -158,10 +154,10 @@ extern "C" void FindSwLights(SW *psw, QW pos, int clight, LightDistance *aldist)
             if (grfLow & 0xF0F0F0F0) ilight += 4;
             if (grfLow & 0xFF00FF00) ilight += 8;
             if (grfLow & 0xFFFF0000) ilight += 16;
-            LightWithGlow *plight = (LightWithGlow *)psw->aplight[ilight];
-            LightGlow *pglow = &plight->glow;
-            float root = LaneX(SqrtX(SquaredLength(VectorSubByReference(pos, pglow->pos))));
-            distance = pglow->base + pglow->scale * root;
+            LIGHT *plight = psw->aplight[ilight];
+            LightGlow *pglow = (LightGlow *)&plight->pos;
+            float s = LaneX(SqrtX(SquaredLength(VectorSubByReference(pos, pglow->pos))));
+            distance = pglow->scaleA + pglow->scaleB * s;
             int slot = clight;
             while (slot > 0) {
                 if (distance < aldist[slot - 1].distance) break;
@@ -177,14 +173,15 @@ extern "C" void FindSwLights(SW *psw, QW pos, int clight, LightDistance *aldist)
     }
 }
 
-struct PATHSPHERE {
+/* one sphere of a chain func_001A4258 sweeps */
+struct SPHERELINK {
     VectorHolder pos;
-    float radius;
+    /* 0x10 */ f32 radius;
     u8 unknown_0x14[0xC];
 };
 
 /* Whether a sphere of the given radius around point touches the spheres or the tapered tubes between them. */
-extern "C" int func_001A4258(QW point, int count, const PATHSPHERE *spheres, float radius)
+extern "C" int func_001A4258(QW point, int count, const SPHERELINK *spheres, float radius)
 {
     int i;
     float distance;
@@ -224,12 +221,6 @@ struct SHADOWBLOCK {
     u8 unknown_0x48[0x8];
 };
 
-/* one sphere of the chain func_001A4258 sweeps */
-struct SPHERELINK {
-    QW pos;
-    /* 0x10 */ f32 radius;
-};
-
 extern "C" void FindSwLights_1A4478(SW *, QW, int, LightDistance *);
 
 extern "C" int func_001A4258_1A4478(QW, int, SPHERELINK *, float);
@@ -254,8 +245,7 @@ extern "C" DMAS g_2dea28;
 
 extern "C" int D_002BFC60[12];
 
-// Copies cword words, four at a time. The do { } while (0) is the statement-macro form: its loop note is a scheduling
-// barrier in GCC 2.95 that keeps the stores before the following increments, as in retail (same form as func_0023B728).
+// Copies cword words, four at a time.
 #define COPY_WORDS(pdest, psrc, cword) \
     do { \
         for (int iword = 0; iword < (cword); iword += 4) { \
@@ -272,7 +262,7 @@ extern "C" int D_002BFC60[12];
         } \
     } while (0)
 
-/* one light's three quadwords, unpacked to VU1's quadword iqw (func_001A4AD8's AppendBlock) */
+/* one light's three quadwords, unpacked to VU1's quadword iqw */
 static inline void AppendLightBlock(DMAS *pdmas, int iqw, const int *psource)
 {
     *pdmas->pwCur = 0x6C03C000 | iqw;
@@ -327,7 +317,7 @@ extern "C" void func_001A4478(SW *psw, MATRIX4 *pmat, RO *pro)
         int iblock = 0;
         pro->pwLight = g_2dea28.pwCur;
         for (u32 ilight = 0; ilight < 4; ilight++) {
-            LIGHT *plight = (LIGHT *)aldist[ilight].plight;
+            LIGHT *plight = aldist[ilight].plight;
             if (plight == 0)
                 break;
             AppendLightBlock(&g_2dea28, iblock * 3 + 0x15, plight->block);
@@ -346,20 +336,20 @@ extern "C" void func_001A4478(SW *psw, MATRIX4 *pmat, RO *pro)
     float total = 0.0f;
     QW sum = VectorZero();
     for (u32 ilight = 0; ilight < 4; ilight++) {
-        LIGHT *plight = (LIGHT *)aldist[ilight].plight;
+        LIGHT *plight = aldist[ilight].plight;
         if (plight == 0)
             break;
         if (plight->field_0x158 == 0)
             continue;
         switch (plight->mode) {
-        case 1: {
+        case LIGHTMODE_Point: {
             float weight = aldist[ilight].distance;
             total += weight;
             QW scale = VectorHolderFromFloat(weight).m_q;
             sum = ScaleAddX(sum, plight->PmatWorld()->row[3], scale);
             break;
         }
-        case 0: {
+        case LIGHTMODE_Directional: {
             float weight = aldist[ilight].distance;
             total += weight;
             sum = ScaleAddX(sum, AddScaledScaleFirst(pos, plight->field_0xA0, -g_2bfc90), VectorHolderFromFloat(weight).m_q);
@@ -391,7 +381,7 @@ extern "C" void func_001A4478(SW *psw, MATRIX4 *pmat, RO *pro)
     basis.row[2] = VectorScaleX(dir, VectorHolderFromFloat(distFar).m_q);
     SHADOWBLOCK block;
     int *pwBlock = (int *)&block;
-    MATRIX4 *pmatShadow = (MATRIX4 *)pwBlock;
+    MATRIX4 *pmatShadow = &block.mat;
     c1A4478__as__6VECTORG9VU_VECTOR(&pmatShadow->row[3], posLight);
     *(MATRIX3Q *)pmatShadow = basis;
     block.mat.mat[2][3] = 0.0f;
@@ -400,11 +390,11 @@ extern "C" void func_001A4478(SW *psw, MATRIX4 *pmat, RO *pro)
     pmatShadow->mat[3][3] = 1.0f;
     block.uNear = dist / distFar;
     SPHERELINK alink[3];
-    alink[0].pos = pos;
+    alink[0].pos.m_q = pos;
     alink[0].radius = pro->radiusShadow;
-    alink[1].pos = VectorAdd(posLight, basis.row[2]);
+    alink[1].pos.m_q = VectorAdd(posLight, basis.row[2]);
     alink[1].radius = pro->radiusShadow * distFar / dist;
-    alink[2].pos = AddScaled(posLight, basis.row[2], 1.5f);
+    alink[2].pos.m_q = AddScaled(posLight, basis.row[2], 1.5f);
     alink[2].radius = 0.0f;
     block.fInside = func_001A4258_1A4478(B_002DDF40.mat.row[3], 3, alink, B_002DDF40.sRadiusNearClip);
     u32 *pwStart = g_2dea28.pwCur;
@@ -420,39 +410,7 @@ extern "C" void func_001A4478(SW *psw, MATRIX4 *pmat, RO *pro)
     pro->cqwShadow = ((char *)g_2dea28.pwCur - (char *)pro->pwShadowStart) >> 4;
 }
 
-extern DMAS g_2dea28;
-
-extern int D_002BFC60[12];
-
 void RebuildLight(LIGHT *plight);
-
-// Copies cword words, four at a time. The do { } while (0) is the statement-macro form: its loop note is a scheduling
-// barrier in GCC 2.95 that keeps the stores before the following increments, as in retail (same form as func_0023B728).
-#define COPY_WORDS(pdest, psrc, cword) \
-    do { \
-        for (int iword = 0; iword < (cword); iword += 4) { \
-            int word0 = (psrc)[0]; \
-            int word1 = (psrc)[1]; \
-            int word2 = (psrc)[2]; \
-            int word3 = (psrc)[3]; \
-            (pdest)[0] = word0; \
-            (pdest)[1] = word1; \
-            (pdest)[2] = word2; \
-            (pdest)[3] = word3; \
-            (psrc) += 4; \
-            (pdest) += 4; \
-        } \
-    } while (0)
-
-static inline void AppendBlock(DMAS *pps, int icommand, const int *psource)
-{
-    *pps->pwCur = 0x6C03C000 | icommand;
-    pps->pwCur = pps->pwCur + 1;
-    u32 *pdest = pps->pwCur;
-    const int *psrc = psource;
-    COPY_WORDS(pdest, psrc, 12);
-    pps->pwCur += 12;
-}
 
 void func_001A4AD8(void *unused, int clight, LIGHT **pplight, LIGHTLIST *plist)
 {
@@ -461,15 +419,15 @@ void func_001A4AD8(void *unused, int clight, LIGHT **pplight, LIGHTLIST *plist)
     for (; ilight < clight; ilight++) {
         LIGHT *plight = pplight[ilight];
         RebuildLight(plight);
-        AppendBlock(&g_2dea28, ilight * 3 + 0x15, plight->block);
+        AppendLightBlock(&g_2dea28, ilight * 3 + 0x15, plight->block);
     }
     for (; ilight < 4; ilight++)
-        AppendBlock(&g_2dea28, ilight * 3 + 0x15, D_002BFC60);
+        AppendLightBlock(&g_2dea28, ilight * 3 + 0x15, D_002BFC60);
     plist->cqwBlocks = (int)((char *)g_2dea28.pwCur - (char *)plist->pstart) >> 4;
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 
@@ -496,42 +454,23 @@ extern s32 B_00452148;
 extern s32 B_00452170;
 
 void light__static_initialization_and_destruction_0(s32 fConstruct, s32 nPriority) {
-    s32 cInit0;
-    s32 cInit1;
-    s32 cInit2;
-    s32 cInit3;
-    s32 cInit4;
-    s32 cInit5;
-
     if ((nPriority == 0xFFFF) && (fConstruct != 0)) {
-        cInit0 = B_002DD2E0 + 1;
-        B_002DD2E0 = cInit0;
-        if (cInit0 == 1) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        cInit1 = B_002DD2E4 + 1;
-        B_002DD2E4 = cInit1;
-        if (cInit1 == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        cInit2 = B_002DD2E8 + 1;
-        B_002DD2E8 = cInit2;
-        if (cInit2 == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        cInit3 = B_002DD2EC + 1;
-        B_002DD2EC = cInit3;
-        if (cInit3 == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        cInit4 = B_002DD2F0 + 1;
-        B_002DD2F0 = cInit4;
-        if (cInit4 == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        cInit5 = B_002DD2F4 + 1;
-        B_002DD2F4 = cInit5;
-        if (cInit5 == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }

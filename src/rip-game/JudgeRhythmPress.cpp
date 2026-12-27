@@ -1,10 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "dancer.h"
 #include "rhythm.h"
-/* the steps of a dancer's move */
-#define STEP_HIT 0
-#define STEP_WRONG 1
-#define STEP_MISSED 2
 #define BUTTONS_FACE 0xF0
 #define ANY_BUTTON -1
 #define NO_OID -1

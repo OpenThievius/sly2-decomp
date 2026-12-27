@@ -5,10 +5,6 @@
 #include "ripkinds.h"
 
 void LaunchMatch(MATCH *);
-extern "C" {
-void RemoveRip(RIP *);
-}
-
 /* Launches the effect once its start has come; at the end of its life its target takes its place in the world. */
 void UpdateMatch(MATCH *effect, float dt)
 {

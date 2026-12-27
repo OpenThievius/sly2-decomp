@@ -12,8 +12,8 @@ void func_001F4BF8(SO *pso) {
     OXA *poxa = pso->poxa;
     if (poxa != 0) {
         u64 grf = poxa->grf;
-        if (!(grf & 2)) {
-            poxa->grf = grf | 2;
+        if (!(grf & OXA_GRF_DIRTY)) {
+            poxa->grf = grf | OXA_GRF_DIRTY;
             AppendDlEntry(&B_003DD490.dlOxaDirty, pso->poxa);
         }
     }

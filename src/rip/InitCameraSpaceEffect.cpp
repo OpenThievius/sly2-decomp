@@ -2,7 +2,6 @@
 #include "sly2.h"
 #include "ripkinds.h"
 #include "cm.h"
-struct CM;
 
 extern "C" float GRandInRange(float, float);
 extern CM B_002DDF40;
@@ -25,7 +24,7 @@ extern "C" void InitCameraSpaceEffect(SMACK *effect, QW pos, float scale, SO *ta
     float velocityX = GRandInRange(flight->velocityMin[0], flight->velocityMax[0]);
     float velocityY = GRandInRange(flight->velocityMin[1], flight->velocityMax[1]);
     float velocityZ = GRandInRange(flight->velocityMin[2], flight->velocityMax[2]);
-    SetVelocity((VECTOR *)&effect->field_0x90, velocityX, velocityY, velocityZ);
+    SetVelocity((VECTOR *)&effect->velocity, velocityX, velocityY, velocityZ);
     effect->dtLifetime = D_002C2000;
 
     effect->field_0x30 = D_002BBB50;

@@ -21,7 +21,7 @@ float GLimitLm__FP2LMf(LM *, float);
 int FCheckLm__FP2LMf(LM *, float);
 QW ComputePolarOffset(float, float, float);
 int ClsgClipEdgeToPathzoneObstacles(PATHZONE *ppathzone, QW pos1, QW pos2, int clsgMax, LSG *alsg);
-void FindClosestPointOnSegment(QW, QW, QW, QW *, int, float *);
+void FindClosestPointOnSegment(QW, QW, QW, QW *, float *, float *);
 }
 extern "C" QW func_0017BFF8(GOAL *pgoal, PATHZONE *ppathzone, QW posTarget, float radHeading)
 {
@@ -32,7 +32,7 @@ extern "C" QW func_0017BFF8(GOAL *pgoal, PATHZONE *ppathzone, QW posTarget, floa
     float radYaw, radPitch;
     float radYaw2, radPitch2;
     float dist;
-    // Bug: posRef is never set before FindClosestPointOnSegment measures from it.
+    // Bug: posRef is never set, so the point kept from the clipped segments is the one closest to a leftover value.
     QW posRef;
     QW posBest;
 

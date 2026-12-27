@@ -64,9 +64,9 @@ extern "C" void SetDyshState(DYSH *pdysh, int state)
             STEPGUARD *pguard = apguard[iguard];
             if (FCanSetGuardMode(pguard, 0xB)) {
                 pos = PosLoWorld(pguard);
-                float s = LaneX(SqrtX(SquaredLength(VectorSub(pos, posSearch))));
-                if (s < sClosest) {
-                    sClosest = s;
+                float sGuard = LaneX(SqrtX(SquaredLength(VectorSub(pos, posSearch))));
+                if (sGuard < sClosest) {
+                    sClosest = sGuard;
                     pguardClosest = pguard;
                 }
             }
@@ -76,12 +76,12 @@ extern "C" void SetDyshState(DYSH *pdysh, int state)
             pdysh->xa.pwater = (WATER *)pdysh;
             pdysh->xa.pso = pguardClosest;
             AddSoXa__FP2SOP2XA(pguardClosest, &pdysh->xa);
-            VECTOR vec;
-            *(QW *)&vec = pguardClosest->GetVelocityVec();
-            VectorHolder scale = VectorHolderFromMemory(D_002C43F0); // retail: lw rX,off(rY); qmtc2.ni rX
-            *(QW *)&vec = VectorScaleX(*(QW *)&vec, scale.m_q);
-            vec.z = D_FLT_002C43F4;
-            pguardClosest->Slot35(*(QW *)&vec);
+            VECTOR vel;
+            *(QW *)&vel = pguardClosest->GetVelocityVec();
+            VectorHolder scale = VectorHolderFromMemory(D_002C43F0);
+            *(QW *)&vel = VectorScaleX(*(QW *)&vel, scale.m_q);
+            vel.z = D_FLT_002C43F4;
+            pguardClosest->Slot35(*(QW *)&vel);
             PostGuardStunCommand(pguardClosest, 0);
         }
     }

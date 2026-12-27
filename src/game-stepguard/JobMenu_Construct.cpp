@@ -31,7 +31,7 @@ void JobMenu_InitPage(JOBMENU *);
 }
 void JobMenu_Update(JOBMENU *);
 
-/* A host's JobMenu: a real class, its vtable emitted by the compiler (src/data holds retail's, D_002D8468). */
+/* A host's JobMenu: a real class, its vtable emitted by the compiler (src/data holds retail's). */
 struct JobMenuHOST : JOBMENU {
     HOST_MENU_SHARED_SLOTS
     virtual void Slot7() { JobMenu_Update(this); }

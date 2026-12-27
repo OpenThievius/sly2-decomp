@@ -1,21 +1,11 @@
 #include "so.h"
 #include "xf.h"
-extern "C" XF *func_001F4C58(SO *object, int oid, int kind) {
-    XF *xf;
-
-    int count = object->cxf;
-    int index = 0;
-    if (count > 0) {
-        xf = object->axf;
-        do {
-            index++;
-            if (xf->id == oid) {
-                if (xf->dof == kind) {
-                    return xf;
-                }
-            }
-            xf++;
-        } while (index < count);
+/* the object's transform with this id and degrees of freedom, 0 without one */
+extern "C" XF *func_001F4C58(SO *pso, int oid, int dof) {
+    for (int index = 0; index < pso->cxf; index++) {
+        XF *xf = &pso->axf[index];
+        if (xf->id == oid && xf->dof == dof)
+            return xf;
     }
     return 0;
 }

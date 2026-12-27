@@ -4,8 +4,8 @@ extern SW B_003DD490;
 extern "C" {
 int IdCurrentLevel(void);
 short SymidFindSymtab(void *, const char *);
-void *func_002109B8(int);
-SAVEPATH *PpathConcatStack(void *, SAVEPATH *);
+SAVEPATH *func_002109B8(int);
+SAVEPATH *PpathConcatStack(SAVEPATH *, SAVEPATH *);
 extern const char RO_002A7790[];
 }
 static inline void *SymtabOfSave(char *save) { return save + 8; }

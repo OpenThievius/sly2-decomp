@@ -13,10 +13,10 @@ void func_001A3B38(void *);
 void RebuildLight(LIGHT *light)
 {
     VECTOR rgb;
-    float strengthFirst = light->strength;
-    float limit = light->hsv.z < strengthFirst ? strengthFirst : light->hsv.z;
+    float strength = light->strength;
+    float intensity = light->hsv.z < strength ? strength : light->hsv.z;
     float cone = light->cone > 30.0f ? light->cone : 30.0f;
-    ConvertAngleStrength__FffffPfT4(cone, 0.0f, 0.0f, limit, &light->angleA, &light->angleB);
+    ConvertAngleStrength__FffffPfT4(cone, 0.0f, 0.0f, intensity, &light->angleA, &light->angleB);
     ConvertHsv255ToRgb255(&light->hsv, &rgb);
     GreyColor_1ed2d8(&rgb);
     float red = rgb.x;
@@ -26,11 +26,11 @@ void RebuildLight(LIGHT *light)
     light->color[1] = green;
     light->color[2] = blue;
     light->alpha = light->strength;
-    if (limit > 0.0f) {
-        red /= limit;
-        green /= limit;
-        blue /= limit;
-        light->alpha /= limit;
+    if (intensity > 0.0f) {
+        red /= intensity;
+        green /= intensity;
+        blue /= intensity;
+        light->alpha /= intensity;
         light->color[0] = red;
         light->color[1] = green;
         light->color[2] = blue;
@@ -38,7 +38,7 @@ void RebuildLight(LIGHT *light)
     light->angleB = -light->angleB;
     light->modeCopy = light->mode;
     switch (light->mode) {
-    case 0: {
+    case LIGHTMODE_Directional: {
         VECTOR *pos = &light->pos;
         pos->z = 0.0f;
         pos->y = 0.0f;
@@ -48,7 +48,7 @@ void RebuildLight(LIGHT *light)
         light->posCopy = *(BYTES12 *)light->PmatWorld();
         break;
     }
-    case 1:
+    case LIGHTMODE_Point:
         *(QW *)&light->pos = PosLoWorld(light);
         light->posCopy = *(BYTES12 *)&light->pos;
         FitLinearFunction__FffffPfT4(light->rangeA, 1.0f, light->rangeB, 0.0f, &light->fitA, &light->fitB);
@@ -56,10 +56,10 @@ void RebuildLight(LIGHT *light)
         light->scaleB = light->fitB;
         break;
     }
-    float hsvLast = light->hsv.z;
-    limit = light->strength < hsvLast ? hsvLast : light->strength;
-    light->scaleA *= limit;
-    light->scaleB *= limit;
+    float value = light->hsv.z;
+    intensity = light->strength < value ? value : light->strength;
+    light->scaleA *= intensity;
+    light->scaleB *= intensity;
     func_001A3B38(light);
 }
 }

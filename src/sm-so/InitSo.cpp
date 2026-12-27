@@ -13,9 +13,7 @@ void InitSo(SO *so)
     so->bGrfso[1] = -20;
     so->uFade = 1.0f;
     so->field_0x13C = D_FLT_002C3B90;
-    u64 bit;
-    if (so->psoParent) bit = (so->psoParent->grfso >> 35) & 1;
-    else bit = 1;
+    u64 bit = so->psoParent ? (so->psoParent->grfso >> 35) & 1 : 1;
     so->field_0x140 = -1;
     so->grfso = (so->grfso & ~(1UL << 35)) | (bit << 35);
 }

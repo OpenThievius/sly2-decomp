@@ -2,8 +2,8 @@
 #include "script.h"
 extern "C" {
 void *PcmdAllocScript(SCRIPT *, int, int);
-void func_00170BA0(SCRIPT *script, const BYTES8 *payload) {
-    PCMDPAYLOAD *command = (PCMDPAYLOAD *)PcmdAllocScript(script, 2, -1);
+void func_00170BA0(SCRIPT *pscript, const BYTES8 *payload) {
+    PCMDPAYLOAD *command = (PCMDPAYLOAD *)PcmdAllocScript(pscript, 2, -1);
     command->payload = *payload;
 }
 }

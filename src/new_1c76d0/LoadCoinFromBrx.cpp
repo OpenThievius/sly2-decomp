@@ -9,17 +9,16 @@ extern "C" void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
 void LoadCoinFromBrx(COIN *coin, void *bis)
 {
     char frame[0x10];
-    int align = 0x10;
     CStackFrame_Construct(frame);
     ALLOCREQ req;
     ALLOCREQ *preq = &req;
-    req.cb = 0x580;
-    preq->cbAlign = align;
+    preq->cb = COIN_LOOT_MAX * sizeof(COINLOOTDEF);
+    preq->cbAlign = 0x10;
     coin->aloot = (COINLOOTDEF *)AllocateBackMemory(preq);
     LoadDprizeFromBrx(coin, bis);
     func_001C7A08(coin);
-    req.cb = coin->cloot * 0x2C;
-    preq->cbAlign = align;
+    preq->cb = coin->cloot * sizeof(COINLOOTDEF);
+    preq->cbAlign = 0x10;
     coin->aloot = (COINLOOTDEF *)PvAllocSwCopyImpl__FiPv(preq, coin->aloot);
     CStackFrame_Destructor(frame, 2);
 }

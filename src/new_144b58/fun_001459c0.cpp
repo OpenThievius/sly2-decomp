@@ -19,11 +19,11 @@ int func_001459C0(GOALPARTNERFOLLOW *pgoal)
     PHYS *pphys = pgoal->pstep->pphys;
     LINK *plink = 0;
     if (pphys)
-        plink = (LINK *)pphys->plink;
-    void *pown = 0;
+        plink = pphys->plink;
+    PATHZONE *pzoneSelf = 0;
     if (plink)
-        pown = plink->zone;
-    if (pzone == pown)
+        pzoneSelf = plink->zone;
+    if (pzone == pzoneSelf)
         return 0;
     if (pzone->oid == 0x2CA)
         return 0;

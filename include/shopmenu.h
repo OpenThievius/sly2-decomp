@@ -8,7 +8,11 @@
 #include "types.h"
 #include "menu.h"
 
-/* a row of the gadget table (D_002BCD00, 0x2B rows) */
+#define CGADGETDEF 0x2B /* rows of the gadget table */
+#define CLOOTROW 0x40   /* rows of the loot table */
+#define CSHOPROW 0x40   /* rows of the shop's list */
+
+/* a row of the gadget table (D_002BCD00) */
 struct GADGETDEF {
     /* 0x00 */ s32 slotState;   /* UpdateJtGadgets: the state SetJtGadgetSlotState puts the slot in when the gadget is used */
     /* 0x04 */ s32 type;        /* ShopMenu_UpdateBlot: 7, 8 and 9 pick the row's label (the table was read as D_002BCD04) */
@@ -33,11 +37,14 @@ struct SHOPROW {
     /* 0x4 */ s32 label;        /* ShopMenu_UpdateBlot: the row's label slot */
 };
 
+/* SHOPMENU::mode, the page shown */
+enum SHOPPAGE { SHOPPAGE_None = -1, SHOPPAGE_Gadgets = 0, SHOPPAGE_Loot = 1 };
+
 struct SHOPMENU : MENU {
     /* 0x40 */ s32 mode;             /* 0 gadgets, 1 loot, -1 none (the page): InitPage sets -1; SetPage, SetDirection, Update, UpdateBlot */
     /* 0x44 */ f32 tPage;            /* the real time the page changed: InitPage copies g_2ddf0c into it, SetPage */
     /* 0x48 */ s32 count;            /* BuildList: the number of rows in arow */
-    /* 0x4C */ struct SHOPROW arow[0x40]; /* BuildList takes up to 0x41 rows, as retail's bound reads (the last one lands on isel) */
+    /* 0x4C */ struct SHOPROW arow[CSHOPROW]; /* BuildList takes up to 0x41 rows, as retail's bound reads (the last one lands on isel) */
     /* 0x24C */ s32 isel;            /* BuildList reselects it; ShopMenu_Select stores it */
     /* 0x250 */ s32 ifirst;          /* the first visible row: GetShopRowName, GetShopRowPrice, ShopMenu_UpdateBlot (itop) */
     /* 0x254 */ s32 idGadget;        /* the selected row's id in mode 0: ShopMenu_Update buys it, func_001DCAB0 */

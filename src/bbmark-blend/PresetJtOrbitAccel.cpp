@@ -45,7 +45,8 @@ static inline QW NormalizeVectorOr(VECTOR *vector, const VECTOR &fallback)
 }
 
 /* moves the player around the focused guard: the velocity relative to the guard gets the radial speed GSmooth gives for the goal
-   distance and turns with the orbit; the acceleration that needs is limited */
+   distance and turns with the orbit; the acceleration that needs is limited to D_FLT_002BC99C squared over that distance plus
+   D_FLT_002BC9A0 */
 extern "C" void PresetJtOrbitAccel(ORBIT *porbit)
 {
     STEPGUARD *pguard = porbit->pjt->field_0x10DC;

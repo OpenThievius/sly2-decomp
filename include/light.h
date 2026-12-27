@@ -4,6 +4,8 @@
 #ifndef SLY2_LIGHT_H
 #define SLY2_LIGHT_H
 #include "sly2.h"
+/* LIGHT::mode: a directional light shines along field_0xA0, a point light from its position */
+enum LIGHTMODE { LIGHTMODE_Directional = 0, LIGHTMODE_Point = 1 };
 #ifdef __cplusplus
 #include "lo.h"
 #include "xf.h"

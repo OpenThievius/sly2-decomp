@@ -16,10 +16,10 @@ void JobMenu_UpdateBlot(JOBMENU *pjobmenu)
         SwitchBlotSpriteLabel(pjobmenu->pblot, labelRow, &prow->label);
         int fComplete = 0;
         switch (pjobmenu->page) {
-        case 0:
+        case JOBPAGE_Jobs:
             fComplete = FEndTaskComplete(prow->pjob);
             break;
-        case 1:
+        case JOBPAGE_Tasks:
             fComplete = FTaskComplete(prow->ptask);
             break;
         }

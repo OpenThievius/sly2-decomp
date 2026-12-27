@@ -15,38 +15,37 @@ void JobMenu_UpdateBlot(JOBMENU *);
 void JobMenu_Update(JOBMENU *job)
 {
     Menu_Update(job);
-    if (job->page == -1 || job->pjoy == 0)
+    if (job->page == JOBPAGE_None || job->pjoy == 0)
         return;
     if (job->pblot->blots == 0) {
         if (func_002127C8() == 0)
             return;
         SetBlotState(job->pblot, 1);
         SetWantedBlotState(job->pblot, 2);
-        BLOT *blot = job->pblot;
-        blot->Update();
+        job->pblot->Update();
     }
-    if (FJoyButtonPressed(job->pjoy, 0x800)) {
-        JobMenu_SetPage(job, -1);
+    if (FJoyButtonPressed(job->pjoy, JOYBTN_Start)) {
+        JobMenu_SetPage(job, JOBPAGE_None);
         return;
     }
     switch (job->page) {
-    case 0:
-        if (FJoyButtonPressed(job->pjoy, 0x10)) {
-            JobMenu_SetPage(job, -1);
+    case JOBPAGE_Jobs:
+        if (FJoyButtonPressed(job->pjoy, JOYBTN_Triangle)) {
+            JobMenu_SetPage(job, JOBPAGE_None);
             return;
         }
-        if (job->cent != 0 && FJoyButtonPressed(job->pjoy, 0xF0)) {
-            JobMenu_SetPage(job, 1);
+        if (job->cent != 0 && FJoyButtonPressed(job->pjoy, JOYBTN_Face)) {
+            JobMenu_SetPage(job, JOBPAGE_Tasks);
             return;
         }
         break;
-    case 1:
-        if (job->fFromJobs == 0 && FJoyButtonPressed(job->pjoy, 0x10)) {
-            JobMenu_SetPage(job, -1);
+    case JOBPAGE_Tasks:
+        if (job->fFromJobs == 0 && FJoyButtonPressed(job->pjoy, JOYBTN_Triangle)) {
+            JobMenu_SetPage(job, JOBPAGE_None);
             return;
         }
-        if (FJoyButtonPressed(job->pjoy, 0xF0)) {
-            JobMenu_SetPage(job, 0);
+        if (FJoyButtonPressed(job->pjoy, JOYBTN_Face)) {
+            JobMenu_SetPage(job, JOBPAGE_Jobs);
             return;
         }
         break;

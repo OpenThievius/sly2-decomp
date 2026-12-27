@@ -16,15 +16,15 @@ extern SW B_003DD490;
 extern void *D_002C0E10[28];
 }
 
-// SetDprizeCharmDprizes (slot 76 of the charm): state 1 needs the player (slot 80), then heals it through slot 81
+// SetDprizeCharmDprizes: a charm is collected only while the player is available, and heals it
 void func_001C68F0(DPRIZECHARM *pcharm, int dprizes)
 {
     if (pcharm->dprizes == dprizes) return;
     switch (dprizes) {
-    case 0:
+    case DPRIZES_IDLE:
         pcharm->wait = GRandInRange(pcharm->waitMin, pcharm->waitMax);
         break;
-    case 1: {
+    case DPRIZES_COLLECTED: {
         PO *ppo = PpoSwFocusBase(&B_003DD490);
         if (!ppo->FIsAvailable()) {
             dprizes = pcharm->dprizes;
@@ -48,15 +48,8 @@ void func_001C68F0(DPRIZECHARM *pcharm, int dprizes)
             func_001C6AB0(pcharm, 0);
         }
         ppo->Slot81(pcharm->healMin, pcharm->healMax);
-        MSGSINK *psink = (MSGSINK *)pcharm->aoidploB[1].plo;
-        if (psink) {
-            SINKMSG loc;
-            sptr *msg = loc.aw;
-            msg[0] = 1;
-            msg[1] = (sptr)pcharm;
-            psink->Notify(msg);
-        }
-        dprizes = 2;
+        NotifyDprizeSink(pcharm->aoidploB[1].plo, pcharm);
+        dprizes = DPRIZES_HIDDEN;
         pcharm->HandleSpliceEvent(5, 0, 0, 0, 0);
         break;
     }

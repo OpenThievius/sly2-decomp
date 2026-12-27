@@ -11,13 +11,7 @@ extern "C" void DiscardSoXps(SO *);
 extern "C" void func_001F5078(SO *);
 extern "C" SW B_003DD490;
 
-// Retail: the geometry scan is not rotated (bltz at the loop top, the back branch is the
-// FFindDlEntry test with igeom-- in its delay slot), the "none found" store falls into the
-// virtual call and the "found" exit jumps there. A for(;;) whose body tests igeom >= 0 first
-// and keeps the clear-poxa exit in the else arm gives that layout; a for/while with the
-// count in its condition is rotated by jump.c. The element address is written as integer
-// arithmetic (index * size + base): retail adds the strength-reduced offset first
-// (addu a1, s1, a1); &ageom[igeom] and ageom + igeom put the base first.
+/* Takes a shape out of the object's collision list; an object that shares another's list leaves it with its last shape in it. */
 void RemoveSoGeomFromOxa(SO *pso, GEOM *pgeom)
 {
     if (pso->poxa == 0 || FFindDlEntry(&pso->poxa->dlGeom, pgeom) == 0)

@@ -2,15 +2,12 @@
 #include "sw.h"
 #include "blot.h"
 extern "C" {
-void HideCountdownBlot(SW *arg0) {
-    BLOT *obj = (BLOT *)arg0->ahudblot[3].plo;
-
-    if (obj != 0) {
-        obj->Hide();
-        arg0->tEmit = 0.0f;
-        return;
+void HideCountdownBlot(SW *psw) {
+    BLOT *pblot = (BLOT *)psw->ahudblot[3].plo;
+    if (pblot != 0) {
+        pblot->Hide();
     }
-    arg0->tEmit = 0.0f;
+    psw->tEmit = 0.0f;
 }
 
 }

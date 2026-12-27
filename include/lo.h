@@ -70,6 +70,10 @@ struct SCOPE {
     /* 0x24 */ s32 field_0x24;         /* InitCloneSets sets it to 1 on each clone's scope */
 };
 
+/* LO::grfo bits */
+#define LO_GRFO_REMOVED (1UL << 56)      /* RemoveLo sets it, AddLo clears it */
+#define LO_GRFO_IN_HIERARCHY (1UL << 60) /* AddLoHierarchy sets it, RemoveLoHierarchy clears it */
+
 struct LO : BASIC {
     virtual void Init() SLY2_HOST_TRAP                /*  7: InitLo, InitSo */
     virtual void Add() SLY2_HOST_TRAP                 /*  8: AddLo; InstantiateClone calls it without arguments */

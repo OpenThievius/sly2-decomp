@@ -102,7 +102,11 @@ struct EMITRIP {
     /* 0x20 */ f32 field_0x20;
     /* 0x24 */ f32 field_0x24;  /* EmitRips copies it and the next to RIP 0x24 and 0x28 */
     /* 0x28 */ f32 field_0x28;
-    u8 unknown_0x2C[0x14];
+    u8 unknown_0x2C[0x4];
+    /* 0x30 */ f32 radiusBounce; /* PostShrapnelEmit copies these three to the spinning effect (SHRAPNEL) */
+    /* 0x34 */ f32 restitution;
+    /* 0x38 */ f32 friction;
+    u8 unknown_0x3C[0x4];
 } __attribute__((aligned(16)));
 struct EMITBBOX { f32 minX, minY, minZ, minW, maxX, maxY, maxZ, maxW; };
 

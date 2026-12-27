@@ -3,15 +3,15 @@
 #include "sly2.h"
 #include "lo.h"
 #include "so.h"
+#include "grfentry.h"
 
 void func_001F2FE0(SO *pso, unsigned mask)
 {
     CListWalk walk(&pso->dlChild);
-    unsigned f = pso->grfSw;
-    if ((f ^ 1) & 1)
-        *(unsigned *)pso->pgrfentry |= mask;
+    if (!(pso->grfSw & 1))
+        pso->pgrfentry->grf |= mask;
     else
-        pso->grfSw = f | mask;
+        pso->grfSw |= mask;
     for (LO *plo = (LO *)pso->dlChild.head; plo != pso->ploChildEnd; plo = plo->ploNext)
         plo->SetGrfField(mask);
 }

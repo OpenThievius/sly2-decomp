@@ -7,7 +7,7 @@ extern "C" void AddTrigBombOid(BOMB *, int oid);
 
 extern "C" CRef RefAddTrigBombOid(BOMB *bomb, int count, CRef *args)
 {
-    int aotyp[1] = {6};
+    int aotyp[1] = {0x6};
     int oid;
     RefSetArgsFromSplice(1, args, aotyp, &oid);
     CRef ref;

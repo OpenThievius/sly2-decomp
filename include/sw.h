@@ -50,6 +50,16 @@ struct LEVELID {
     /* 0x3C */ s32 field_0x3C;
 };
 
+/* whether two identity blocks name the same level; a missing block matches only another missing one */
+static inline int FSameLevel(const struct LEVELID *plevelA, const struct LEVELID *plevelB)
+{
+    if (plevelA == plevelB)
+        return 1;
+    if (plevelA == 0 || plevelB == 0)
+        return 0;
+    return (plevelA->field_0x8 ^ plevelA->field_0x38) == (plevelB->field_0x8 ^ plevelB->field_0x38);
+}
+
 /* A root slot, 0x14 bytes (SW::slotheapRoot hands them out, Sw_Construct: slots of 0x14): the entry of the world's two root
    lists (dlRoot: InitDl ibDle 4, dlRootNext: InitDl ibDle 0xC). LO::proot points at it. func_00147F40 reads the object at 0 of
    each entry it walks in dlRoot; SetLoGrfzon reads it through LO::prootEntry. */

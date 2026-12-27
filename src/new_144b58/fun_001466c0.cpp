@@ -1,11 +1,9 @@
 #include "sly2.h"
-#include "goal.h"
-struct GOAL_1466C0 : GOAL {
-    int state;
-};
+#include "goals.h"
+struct GOAL_1466C0 : GOALPARTNERATTACK {};
 void func_001EEF68(GOAL_1466C0 *);
 void func_001466C0(GOAL_1466C0 *self)
 {
     func_001EEF68(self);
-    self->state = -1;
+    self->state = GOALPARTNERATTACKSTATE_Nil;
 }

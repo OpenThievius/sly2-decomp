@@ -5,7 +5,7 @@ extern "C" {
 void RumbleUnknown1__Fv();
 #ifdef VERSION_EU
 extern SAVE B_002E65E0;
-extern s32 g_fTitleMenuStarted; /* 0x3E1D84: TitleMenu_Update sets it once no language is needed */
+extern s32 g_fTitleMenuStarted; /* TitleMenu_Update sets it once no language is needed */
 int func_001A2C98();
 
 /* The language has to be chosen first: several are offered, none is chosen yet and no save says which. */

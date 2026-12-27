@@ -3,15 +3,14 @@
 #include "pmfarg.h"
 struct RHYTHM;
 
-/* a member function pointer as retail's read-only data holds it */
 extern "C" {
 void PostLoLoad();
-void QueueSwCallback(char *, int, PMFARG, int);
+void QueueSwCallback(char *, RHYTHM *, PMFARG, int);
 extern char B_003DD490[];
-extern const PMFCONSTANT D_002A5010; /* BindRhythmCrowd */
+extern const PMFCONSTANT D_002A5010; /* a pointer to BindRhythmCrowd */
 
 /* Once the level is loaded, has the rhythm game bind its crowd. */
-void PostRhythmLoad(int rhythm) {
+void PostRhythmLoad(RHYTHM *rhythm) {
     PostLoLoad();
     QueueSwCallback(B_003DD490, rhythm, PMF_ARG(D_002A5010, D_002A5010.value), 0);
 }

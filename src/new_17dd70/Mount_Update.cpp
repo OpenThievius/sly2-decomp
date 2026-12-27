@@ -25,46 +25,46 @@ void func_0012D108(void *, QW);
 int func_0017F550(MOUNT *);
 extern SMP D_002BE7F0;
 extern float g_2be7e8;
-void Mount_Update(MOUNT *mount) {
+void Mount_Update(MOUNT *pmount) {
     unsigned state;
     unsigned stateNew;
-    UpdateSo(mount);
+    UpdateSo(pmount);
     do {
-        state = mount->state;
-        if (state == 2 && func_0017F550(mount) != 0) {
-            Mount_SetState(mount, 1);
+        state = pmount->state;
+        if (state == 2 && func_0017F550(pmount) != 0) {
+            Mount_SetState(pmount, 1);
         }
-        stateNew = mount->state;
+        stateNew = pmount->state;
     } while (stateNew != state);
     switch (stateNew) {
     case 0:
-        ClearVectorXyz((VECTOR *)&mount->vecStick);
+        ClearVectorXyz((VECTOR *)&pmount->vecStick);
         break;
     case 2:
-        ClearVectorXyz((VECTOR *)&mount->vecStick);
+        ClearVectorXyz((VECTOR *)&pmount->vecStick);
         break;
     case 3:
-        ClearVectorXyz((VECTOR *)&mount->vecStick);
+        ClearVectorXyz((VECTOR *)&pmount->vecStick);
         break;
     case 4:
-        ClearVectorXyz((VECTOR *)&mount->vecStick);
+        ClearVectorXyz((VECTOR *)&pmount->vecStick);
         break;
     case 1: {
-        JOY *pjoy = mount->pjoy;
+        JOY *pjoy = pmount->pjoy;
         float uScale = g_2be7e8;
-        mount->radStick = pjoy->radStick;
-        mount->vecStick = ComputePolarOffset(pjoy->radStick, pjoy->uStick * uScale, 0.0f);
-        float zStick = mount->pjoy->field_0x28;
+        pmount->radStick = pjoy->radStick;
+        pmount->vecStick = ComputePolarOffset(pjoy->radStick, pjoy->uStick * uScale, 0.0f);
+        float zStick = pmount->pjoy->field_0x28;
         VECTORQUAD stored;
         stored.q = VectorFromFloats3(0.0f, 0.0f, zStick);
         QW vector = stored.q;
-        for (int irec = 0; irec < mount->crec; irec++) {
-            MOUNTREC *prec = &mount->arec[irec];
+        for (int irec = 0; irec < pmount->crec; irec++) {
+            MOUNTREC *prec = &pmount->arec[irec];
             if (prec->pact != 0) {
                 func_0012D108(prec->pact, vector);
             }
             if (prec->psma != 0) {
-                if (mount->pjoy->field_0x2C > 0.0f) {
+                if (pmount->pjoy->field_0x2C > 0.0f) {
                     SetSmaGoal__FP3SMA3OID(prec->psma, 0x68);
                 } else {
                     SetSmaGoal__FP3SMA3OID(prec->psma, 0x66);
@@ -74,18 +74,18 @@ void Mount_Update(MOUNT *mount) {
         break;
     }
     }
-    if (mount->pamb != 0) {
+    if (pmount->pamb != 0) {
         float volGoal;
-        if (mount->state == 1) {
-            volGoal = mount->pjoy->uStick;
+        if (pmount->state == 1) {
+            volGoal = pmount->pjoy->uStick;
         } else {
             volGoal = 0.0f;
         }
-        float volume = GSmooth__FfffP3SMPPf(mount->volAmb, volGoal, g_2dded0.dt, &D_002BE7F0, 0);
-        mount->volAmb = volume;
-        SetAmbVolume(mount->pamb, volume);
-        AMB *pamb = mount->pamb;
-        if (mount->volAmb > 0.0f) {
+        float volume = GSmooth__FfffP3SMPPf(pmount->volAmb, volGoal, g_2dded0.dt, &D_002BE7F0, 0);
+        pmount->volAmb = volume;
+        SetAmbVolume(pmount->pamb, volume);
+        AMB *pamb = pmount->pamb;
+        if (pmount->volAmb > 0.0f) {
             if (pamb->cPause > 0) {
                 ContinueAmb(pamb);
             }

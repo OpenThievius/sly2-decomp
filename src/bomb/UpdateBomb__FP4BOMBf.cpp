@@ -15,10 +15,10 @@ extern "C" void UpdateBomb__FP4BOMBf(BOMB *pbomb)
         DetonateBomb(pbomb);
         return;
     }
-    QW position = pbomb->GetVelocityVec();
-    float distance = LaneX(SqrtX(SquaredLength(position)));
-    int withinRadius = distance < pbomb->speedMin;
-    if (withinRadius) {
+    QW velocity = pbomb->GetVelocityVec();
+    float speed = LaneX(SqrtX(SquaredLength(velocity)));
+    int fStopped = speed < pbomb->speedMin;
+    if (fStopped) {
         DetonateBomb(pbomb);
         return;
     }

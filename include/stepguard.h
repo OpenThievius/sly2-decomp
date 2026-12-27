@@ -30,8 +30,8 @@ struct SRC_DAMAGE : SO {
     /* 0x188 */ s32 grftak;  /* SetGuardDamageState, UpdateGuardDamage (FInvulnerable's argument) */
 };
 
-/* one queued guard action, 16 bytes: func_001F1900, func_001F1CF8 */
-struct GUARDACT { s32 oid; s32 unk4; s32 nArg; s32 unkC; };
+/* one queued guard action, 16 bytes: the object it looks for, the loot it gives the prize spewer and the number of prizes to spew */
+struct GUARDACT { s32 oid; s32 unk4; s32 idLoot; s32 cprize; };
 
 struct STEPGUARD : STEP {
     virtual void *Slot88();             /* 88: func_002082D0; GoalBrain_ChooseNextCommand uses its result */

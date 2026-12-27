@@ -108,7 +108,7 @@ extern "C" void SetBentleyState(BENTLEY *pbentley, int state)
     SM *psm = 0;
     int cAseg = 1;
     int oid = -1;
-    int grfsma = 4;
+    int mask = 4;
     float tLocal = 0.0f;
     float svt = 1.0f;
     void *pfootsteps;
@@ -127,7 +127,7 @@ extern "C" void SetBentleyState(BENTLEY *pbentley, int state)
                 oid = -1;
         }
         pbentley->velGoal = g_2a2dd0;
-        grfsma = func_001430C8(pbentley);
+        mask = func_001430C8(pbentley);
         func_00142868(pbentley, 1);
         break;
     case 1:
@@ -179,6 +179,6 @@ extern "C" void SetBentleyState(BENTLEY *pbentley, int state)
     RetractAsegaHandle(&pbentley->field_0x1030);
     RetractSmaRef(&pbentley->field_0x1034);
     ApplyAsegToHandle(pasegNew, pbentley, cAseg, &pbentley->field_0x1030, tLocal, svt);
-    func_001F14F8(psm, pbentley, oid, cAseg, grfsma, &pbentley->field_0x1034);
+    func_001F14F8(psm, pbentley, oid, cAseg, mask, &pbentley->field_0x1034);
     pbentley->Slot90();
 }

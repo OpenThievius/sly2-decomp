@@ -21,8 +21,7 @@ void SetVaultOpen(int open)
         return;
     }
     if (open != 0) {
-        int saved = GetSaveInt(path);
-        if (saved == 0)
+        if (GetSaveInt(path) == 0)
             TryAutosave(&B_002E65E0, 0);
     }
     B_003D4A60.SetBool(path, open != 0);

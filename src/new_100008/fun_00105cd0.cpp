@@ -6,7 +6,7 @@ extern "C" void RunGuardScriptIfActor(BASIC *, int);
 
 extern "C" CRef RefRunGuardScriptIfActor(BASIC *object, int count, CRef *args)
 {
-    int aotyp[1] = {8248};
+    int aotyp[1] = {0x2038};
     int value;
     RefSetArgsFromSplice(1, args, aotyp, &value);
     CRef ref;

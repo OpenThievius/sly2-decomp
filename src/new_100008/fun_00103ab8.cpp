@@ -7,9 +7,9 @@ extern "C" int FIsGuardInSgs(STEPGUARD *, int);
 
 extern "C" CRef func_00103AB8(STEPGUARD *guard, int count, CRef *args)
 {
-    int aotyp = 0x1010;
+    int aotyp[1] = {0x1010};
     int sgs;
-    CRef ref = RefSetArgsFromSplice(1, args, &aotyp, &sgs);
+    CRef ref = RefSetArgsFromSplice(1, args, aotyp, &sgs);
     ref.SetBool(FIsGuardInSgs(guard, sgs) != 0);
     return ref;
 }

@@ -12,6 +12,24 @@
 #include "clq.h"
 #include "rumble.h"
 
+/* button bits of JOY::grfbtnLatest and of FJoyButtonPressed's mask, in the pad report's order */
+enum JOYBTN {
+    JOYBTN_L2 = 0x1,
+    JOYBTN_R2 = 0x2,
+    JOYBTN_L1 = 0x4,
+    JOYBTN_R1 = 0x8,
+    JOYBTN_Triangle = 0x10,
+    JOYBTN_Circle = 0x20,
+    JOYBTN_Cross = 0x40,
+    JOYBTN_Square = 0x80,
+    JOYBTN_Select = 0x100,
+    JOYBTN_L3 = 0x200,
+    JOYBTN_R3 = 0x400,
+    JOYBTN_Start = 0x800,
+};
+#define JOYBTN_Shoulders (JOYBTN_L1 | JOYBTN_R1 | JOYBTN_L2 | JOYBTN_R2)
+#define JOYBTN_Face (JOYBTN_Triangle | JOYBTN_Circle | JOYBTN_Cross | JOYBTN_Square)
+
 struct JOY {
     /* 0x0 */ s32 field_0x0;  /* VJOY_constructor clears it */
     /* 0x4 */ s32 field_0x4;  /* VJOY_constructor clears it */

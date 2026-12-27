@@ -2,22 +2,16 @@
 #include "types.h"
 #include "clock.h"
 #include "rhythm.h"
-/* RHYTHM::mode */
-#define RHYTHM_IDLE 0
-#define RHYTHM_DEMONSTRATING 1
-#define RHYTHM_JUDGING 2
-/* the steps of a dancer's move */
-#define STEP_HIT 0
-#define STEP_WRONG 1
-#define STEP_MISSED 2
+#include "smp.h"
+#include "dancer.h"
 #define EVENT_RHYTHM_CUE 0x34
 
 extern "C" {
 void AddRhythmScore(RHYTHM *, f32);
-f32 GSmooth__FfffP3SMPPf(void *, s32, f32, f32, f32);
+f32 GSmooth__FfffP3SMPPf(f32 value, f32 goal, f32 dt, SMP *psmp, f32 *pdvalue);
 f32 MarkClockTickRealOnly__FP5CLOCK(void *);
 void PlayDancerMove(DANCER *, s32, s32, s32);
-void UpdateLo();
+void UpdateLo(RHYTHM *);
 void UpdateRhythmCrowd(RHYTHM *);
 void bevy_camera_follow_activity(void *, s32, RHYTHM *);
 extern char B_002DEB30;
@@ -26,7 +20,7 @@ extern char B_003DD040;
 /* Plays each cue's move when it is due while the game demonstrates; while it judges, announces each cue and counts the ones whose window
    passed without a press as missed. Then follows the score with the crowd. */
 void UpdateRhythm(RHYTHM *rhythm) {
-    UpdateLo();
+    UpdateLo(rhythm);
     f32 now = MarkClockTickRealOnly__FP5CLOCK(&B_003DD040);
     switch (rhythm->mode) {
     case RHYTHM_DEMONSTRATING:
@@ -60,7 +54,7 @@ void UpdateRhythm(RHYTHM *rhythm) {
         break;
     }
     f32 dt = g_2dded0.dt;
-    rhythm->smooth = GSmooth__FfffP3SMPPf(rhythm->smoothState, 0, rhythm->smooth, rhythm->mean, dt);
+    rhythm->smooth = GSmooth__FfffP3SMPPf(rhythm->smooth, rhythm->mean, dt, (SMP *)rhythm->smoothState, 0);
     UpdateRhythmCrowd(rhythm);
 }
 }

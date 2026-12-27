@@ -11,41 +11,18 @@
 #include "rows3.h"
 #include "cstackframe.h"
 #include "vectorquad.h"
+#include "bsp.h"
 
-struct SURF;
-/* an edge between two faces: its two end positions and the two faces it joins */
-struct EDGE {
-    u16 ipos0;
-    u16 ipos1;
-    u16 isurf0;
-    u16 isurf1;
-    EDGE *pedgeNext;
+/* GEOMSURF::grf marks used while walking the faces near the wheel */
+enum {
+    grfsurfNearWheel = 0x400,
+    grfsurfWalked = 0x800
 };
-/* a BSP face (0x20 bytes): its plane, the first of its edges and the marks this function sets while it walks them (0x400, 0x800) */
-struct SURF {
-    QW plane;
-    EDGE *pedgeFirst;
-    s32 unknown_0x14;
-    s32 grf;
-    s32 unknown_0x1C;
-};
-/* one node of a pruned BSP (12 bytes, PruneBsp) */
-struct BSP {
-    BSP *pbspNeg;
-    BSP *pbspPos;
-    SURF *psurf;
-};
-/* the BSP view of a GEOM: its positions and faces (geom.h's field_0x90) */
-struct SOGEOM {
-    u8 unknown_0x0[0x94];
-    QW *apos;
-    s32 unknown_0x98;
-    SURF *asurf;
-};
-/* where a face crosses the wheel's plane, in the wheel's space */
+
+/* where an edge between two faces, or a clipped probe, crosses the wheel's plane, in the wheel's space */
 struct CROSS {
     VECTORQUAD pos;
-    SURF *apsurf[2];
+    GEOMSURF *apsurf[2];
     s32 fUsed;
     s32 unknown_0x1C;
 };
@@ -73,7 +50,7 @@ static inline int FOutsideRadius(QW pos, float sRadius)
     return sRadius * sRadius < LaneXMoved(SquaredLength(pos));
 }
 
-/* The vector operations of the probe loop pass and return their vectors as the holder class, by value. */
+/* vector operations on holders, by value, for the probe loop */
 static inline VectorHolder ScaleVector(VectorHolder vector, VectorHolder scale)
 {
     VectorHolder result;
@@ -105,9 +82,9 @@ static inline void LoadMatrixFromPosRot(MATRIX4 *pmat, QW pos, ROWS3 *prot)
     __as__6VECTORG9VU_VECTOR(&pmat->row[3], pos);
     *(ROWS3 *)pmat = *prot;
     pmat->mat[3][3] = 1.0f;
-    ((s32 *)&pmat->row[2])[3] = 0;
-    ((s32 *)&pmat->row[1])[3] = 0;
-    ((s32 *)&pmat->row[0])[3] = 0;
+    pmat->mat[2][3] = 0.0f;
+    pmat->mat[1][3] = 0.0f;
+    pmat->mat[0][3] = 0.0f;
 }
 
 /* fills memory with one byte value */
@@ -128,7 +105,7 @@ extern "C" void func_001D3450(VEHICLE *pvehicle, VEHICLEWHEEL *pwheel, GEOM *pge
 {
     int ccross = 0;
     int ibsp;
-    SURF *psurf;
+    GEOMSURF *psurf;
     CROSS *pcross;
     MATRIX4 matWheel;
     MATRIX4 *pmatWheel;
@@ -137,8 +114,7 @@ extern "C" void func_001D3450(VEHICLE *pvehicle, VEHICLEWHEEL *pwheel, GEOM *pge
     LoadMatrixFromPosRot(pmatWheel, ConvertAloPos(pvehicle, 0, pwheel->pos), (ROWS3 *)pmatWorld);
     MATRIX4 matInverse;
     matInverse = InvertMatrix4Affine(pmatWheel);
-    float *atravel = (float *)&pwheel->field_0x24;
-    float sTravel = atravel[1] - atravel[0];
+    float sTravel = pwheel->lmTravel.gMax - pwheel->lmTravel.gMin;
     float sRadius = pwheel->radius;
     QW planeWheel;
     {
@@ -150,38 +126,39 @@ extern "C" void func_001D3450(VEHICLE *pvehicle, VEHICLEWHEEL *pwheel, GEOM *pge
     CROSS across[64];
     FillMemory(across, 0, sizeof(across));
     CStackFrame frame;
+    const int cbspMax = 0x1555;
     LSG alsg[16];
     s32 cbspLeft;
     BSP *pbspNext;
-    pbspNext = (BSP *)PvAllocStack(0x1555 * sizeof(BSP));
+    pbspNext = (BSP *)PvAllocStack(cbspMax * sizeof(BSP));
     BSP *abspFirst = pbspNext;
-    cbspLeft = 0x1555;
+    cbspLeft = cbspMax;
     if (PruneBsp__FP3BSPP6VECTORfPP3BSP(pbspRoot, (BSP *)0x7FFFFFFF, matWheel.row[3], Sqrt(sRadius * sRadius + sTravel * sTravel), &cbspLeft, &pbspNext) != 2) {
         return;
     }
     int cbspPruned = pbspNext - abspFirst;
-    SURF *asurf = ((SOGEOM *)pgeomOther)->asurf;
+    GEOMSURF *asurf = pgeomOther->shapeWorld.asurf;
     pbspNext -= 1;
 
     for (ibsp = 0; ibsp < cbspPruned; ibsp++) {
         psurf = abspFirst[ibsp].psurf;
-        psurf->grf |= 0x400;
+        psurf->grf |= grfsurfNearWheel;
     }
 
     for (ibsp = 0; ibsp < cbspPruned; ibsp++) {
         psurf = abspFirst[ibsp].psurf;
-        if (psurf->grf & 0x800)
+        if (psurf->grf & grfsurfWalked)
             continue;
-        psurf->grf |= 0x800;
-        for (EDGE *pedge = psurf->pedgeFirst; pedge != 0; pedge = pedge->pedgeNext) {
-            SURF *psurfOther = &asurf[pedge->isurf0];
+        psurf->grf |= grfsurfWalked;
+        for (GEOMEDGE *pedge = psurf->apedgeFirst[0]; pedge != 0; pedge = pedge->apedgeNext[0]) {
+            GEOMSURF *psurfOther = &asurf[pedge->aisurf[0]];
             if (psurfOther == psurf)
-                psurfOther = &asurf[pedge->isurf1];
-            if ((psurfOther->grf & 0x400) == 0)
+                psurfOther = &asurf[pedge->aisurf[1]];
+            if ((psurfOther->grf & grfsurfNearWheel) == 0)
                 continue;
-            QW *apos = ((SOGEOM *)pgeomOther)->apos;
-            QW pos0 = apos[pedge->ipos0];
-            QW pos1 = apos[pedge->ipos1];
+            QW *apos = pgeomOther->shapeWorld.apos;
+            QW pos0 = apos[pedge->aipos[0]];
+            QW pos1 = apos[pedge->aipos[1]];
             float sDist0 = LaneXMoved(PlaneDistance(planeWheel, pos0));
             float sDist1 = LaneXMoved(PlaneDistance(planeWheel, pos1));
             float u = sDist0 / (sDist0 - sDist1);
@@ -219,7 +196,7 @@ extern "C" void func_001D3450(VEHICLE *pvehicle, VEHICLEWHEEL *pwheel, GEOM *pge
 
     for (ibsp = 0; ibsp < cbspPruned; ibsp++) {
         psurf = abspFirst[ibsp].psurf;
-        psurf->grf &= ~0xC00;
+        psurf->grf &= ~(grfsurfNearWheel | grfsurfWalked);
     }
 
     VectorHolder posPrev = TransformPosition(&matWheel, BlendVectors(VectorHolderMoveFloat(sRadius), VectorAt(&D_002C2150[0]), VectorHolderMoveFloat(sTravel), VectorAt(&g_2a2dc0)));
@@ -234,16 +211,16 @@ extern "C" void func_001D3450(VEHICLE *pvehicle, VEHICLEWHEEL *pwheel, GEOM *pge
         int clsg = ClsgClipEdgeToBsp(pbspNext, (BSP *)0x7FFFFFFF, posPrev.m_q, posNext.m_q, 16, alsg);
         for (int ilsg = 0; ilsg < clsg; ilsg++) {
             LSG *plsg = &alsg[ilsg];
-            if (plsg->aiface[0] != 0) {
+            if (plsg->apsurf[0] != 0) {
                 pcross = &across[ccross];
                 ccross++;
-                pcross->apsurf[1] = (SURF *)plsg->aiface[0];
+                pcross->apsurf[1] = plsg->apsurf[0];
                 pcross->pos.q = TransformPosition(&matInverse, VectorAt(&plsg->apos[0])).m_q;
             }
-            if (plsg->aiface[1] != 0) {
+            if (plsg->apsurf[1] != 0) {
                 pcross = &across[ccross];
                 ccross++;
-                pcross->apsurf[0] = (SURF *)plsg->aiface[1];
+                pcross->apsurf[0] = plsg->apsurf[1];
                 pcross->pos.q = TransformPosition(&matInverse, VectorAt(&plsg->apos[1])).m_q;
             }
         }
@@ -293,7 +270,7 @@ extern "C" void func_001D3450(VEHICLE *pvehicle, VEHICLEWHEEL *pwheel, GEOM *pge
                 break;
             }
             VECTORQUAD planeLocal;
-            planeLocal.q = TransformPlane(&matInverse, pcross->apsurf[1 - ipass]->plane);
+            planeLocal.q = TransformPlane(&matInverse, pcross->apsurf[1 - ipass]->normal);
             if (planeLocal.v.z < 0.0f)
                 continue;
             float gSlope = -planeLocal.v.x / planeLocal.v.z;

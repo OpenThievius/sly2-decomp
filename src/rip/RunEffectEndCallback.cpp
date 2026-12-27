@@ -2,8 +2,6 @@
 #include "rip.h"
 #include "clock.h"
 #include "bytes8.h"
-extern "C" void RemoveRip(void *);
-
 #ifdef __mips__
 struct OBJ { virtual void v0(); int pad; };
 typedef void (OBJ::*PMF)(void *);

@@ -1,7 +1,7 @@
 #include "sly2.h"
 extern "C" QW PosLoWorld(void *);
-extern "C" void AttachPt_GetAimPos(void *pattach, void *unused, QW *pvec)
+extern "C" void AttachPt_GetAimPos(void *pattach, void *unused, QW *ppos)
 {
-    if (pvec != 0)
-        *pvec = PosLoWorld(pattach);
+    if (ppos != 0)
+        *ppos = PosLoWorld(pattach);
 }

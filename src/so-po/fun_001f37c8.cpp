@@ -1,6 +1,6 @@
 #include "sly2.h"
 #include "pathzone.h"
-struct LINK { u8 unknown_0x0[0x10]; PATHZONE *region; u8 unknown_0x14[0xC]; char sub[1]; };
+#include "link.h"
 #include "phys.h"
 #include "so.h"
 int FFindDlEntry(void *, void *);
@@ -10,7 +10,7 @@ void ResetPathzoneQuery(void *, void *);
 void func_001F37C8(SO *so, PATHZONE *region)
 {
     LINK *link = so->pphys->plink;
-    PATHZONE *old = link->region;
+    PATHZONE *old = link->zone;
     if (old == region) return;
     if (old) {
         if (FFindDlEntry(&old->dlItem, link))
@@ -18,11 +18,11 @@ void func_001F37C8(SO *so, PATHZONE *region)
     }
     if (region) {
         if (FFindDlEntry(&region->dlItem, link)) {
-            link->region = region;
+            link->zone = region;
             return;
         }
         AppendDlEntry(&region->dlItem, link);
-        ResetPathzoneQuery(region, link->sub);
+        ResetPathzoneQuery(region, link->region);
     }
-    link->region = region;
+    link->zone = region;
 }

@@ -5,8 +5,8 @@ extern "C" {
 int IdCurrentLevel(void);
 int sprintf(char *, const char *, ...);
 short SymidFindSymtab(void *, const char *);
-void *func_002109B8(int);
-SAVEPATH *PpathConcatStack(void *, SAVEPATH *);
+SAVEPATH *func_002109B8(int);
+SAVEPATH *PpathConcatStack(SAVEPATH *, SAVEPATH *);
 extern const char RO_002A7768[];
 extern const char RO_002A7788[];
 }

@@ -17,11 +17,11 @@ struct ASEGA;
 struct OXA;
 struct XP;
 
-/* the target of a kind 7 attach: its class adds slot 51 after LO's, called with the player when he lets go of it */
+/* the target of a kind 7 attach: OnReleased is called with the player when he lets go of it */
 struct ATTACHVAULT : LO {
     virtual void Slot49();
     virtual void Slot50();
-    virtual void OnReleased(JT *pjt); /* 51 */
+    virtual void OnReleased(JT *pjt);
 };
 
 extern "C" {

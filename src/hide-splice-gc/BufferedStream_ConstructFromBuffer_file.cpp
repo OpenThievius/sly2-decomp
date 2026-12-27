@@ -20,7 +20,7 @@ void *BufferedStream_ConstructFromBuffer(BufferedFileStream *pstream, int size, 
 #ifdef __mips__
     ConstructBufferedStream(pstream);
 #else
-    /* host: the class sets its own vptr; the constructor of retail's flat object would overwrite the fields */
+    /* the class sets its own vtable pointer off the PS2, where ConstructBufferedStream would overwrite it */
     new (pstream) BufferedFileStream;
 #endif
     sptr start = (address + 0x3F) & ~(sptr)0x3F;
@@ -29,23 +29,23 @@ void *BufferedStream_ConstructFromBuffer(BufferedFileStream *pstream, int size, 
 #endif
     pstream->flags = grf;
     pstream->cbBuffer = (int)((address + size - start) & ~(sptr)0x3F);
-    pstream->field_0x50 = -1;
+    pstream->lsn = -1;
     pstream->fd = -1;
     pstream->pbBuffer = start;
-    pstream->field_0x60 = 0;
-    pstream->field_0x5C = 0;
-    pstream->field_0x58 = 0;
-    pstream->field_0x54 = 0;
-    pstream->field_0x4C = 0;
-    pstream->field_0x48 = 0;
-    pstream->field_0x44 = 0;
-    pstream->field_0x40 = 0;
+    pstream->islotFill = 0;
+    pstream->islotRead = 0;
+    pstream->cslotFilled = 0;
+    pstream->cslot = 0;
+    pstream->ibRetry = 0;
+    pstream->cbLeft = 0;
+    pstream->cbRequested = 0;
+    pstream->cbArrived = 0;
     return pstream;
 }
 
-void BufferedFileStream_Close();                  /* extern */
+void BufferedFileStream_Close();
 
-void __builtin_delete(void *);                   /* extern */
+void __builtin_delete(void *);
 
 void BufferedFileStream_Destructor(BufferedFileStream *stream, s32 flags) {
 #ifdef __mips__
@@ -78,68 +78,69 @@ static inline int CsecFromCb(int cb)
     return CbRoundUp(cb, 0x800) / 0x800;
 }
 
-/* the ring buffer of field_0x54 slots at pbBuffer: field_0x58 filled, field_0x5C the one being read, field_0x60 the one being filled;
-   field_0x44 bytes are asked of the drive, field_0x40 have arrived, field_0x4C is where a failed read was restarted */
+/* Reads a stream from disc through a ring of cslot slots at pbBuffer: releases the slot the reader has emptied, takes in the drive's
+   request, asks for the next slot when one is free and hands the reader up to 0x1000 bytes. Waits until it can hand over some, unless
+   nothing is left to read. */
 void PumpCd__14BufferedStream(BufferedFileStream *stream)
 {
     stream->next += stream->nextCount;
     stream->nextCount = 0;
 
-    int cbSlot = stream->cbBuffer / stream->field_0x54;
+    int cbSlot = stream->cbBuffer / stream->cslot;
     if (cbSlot > 0x8000)
         cbSlot &= -0x8000;
     else
         cbSlot &= -0x800;
 
-    if (stream->field_0x58 > 0) {
-        int islot = stream->field_0x5C + 1;
+    if (stream->cslotFilled > 0) {
+        int islot = stream->islotRead + 1;
         if (stream->next == (u8 *)(stream->pbBuffer + islot * cbSlot)) {
-            stream->field_0x5C = islot % stream->field_0x54;
-            stream->field_0x58--;
-            stream->next = (u8 *)(stream->pbBuffer + stream->field_0x5C * cbSlot);
+            stream->islotRead = islot % stream->cslot;
+            stream->cslotFilled--;
+            stream->next = (u8 *)(stream->pbBuffer + stream->islotRead * cbSlot);
         }
     }
 
     do {
-        if (stream->field_0x44 > 0) {
-            int cbRead = NMin(sceCdGetReadPos() + stream->field_0x4C, stream->field_0x44);
-            if (stream->field_0x40 < cbRead) {
-                stream->field_0x40 = cbRead;
+        if (stream->cbRequested > 0) {
+            int cbRead = NMin(sceCdGetReadPos() + stream->ibRetry, stream->cbRequested);
+            if (stream->cbArrived < cbRead) {
+                stream->cbArrived = cbRead;
             } else if (sceCdSync(1) == 0) {
                 if (sceCdGetError() == 0) {
-                    stream->field_0x40 = stream->field_0x44;
-                    stream->field_0x50 += stream->field_0x44 / 0x800;
-                    stream->field_0x48 -= stream->field_0x44;
-                    stream->field_0x44 = 0;
-                    stream->field_0x4C = 0;
+                    stream->cbArrived = stream->cbRequested;
+                    stream->lsn += stream->cbRequested / 0x800;
+                    stream->cbLeft -= stream->cbRequested;
+                    stream->cbRequested = 0;
+                    stream->ibRetry = 0;
                 } else {
-                    stream->field_0x4C = stream->field_0x40;
-                    void *pvDest = (void *)(stream->pbBuffer + stream->field_0x60 * cbSlot + stream->field_0x4C);
-                    int csec = CsecFromCb(stream->field_0x44 - stream->field_0x4C);
-                    ReadCdDirect__FUiUiPv(stream->field_0x50 + stream->field_0x4C / 0x800, csec, pvDest, 0);
+                    stream->ibRetry = stream->cbArrived;
+                    void *pvDest = (void *)(stream->pbBuffer + stream->islotFill * cbSlot + stream->ibRetry);
+                    int csec = CsecFromCb(stream->cbRequested - stream->ibRetry);
+                    ReadCdDirect__FUiUiPv(stream->lsn + stream->ibRetry / 0x800, csec, pvDest, 0);
                 }
             }
         }
 
-        if (stream->field_0x58 < stream->field_0x54 && stream->field_0x44 == 0 && stream->field_0x48 > 0) {
-            stream->field_0x40 = 0;
-            stream->field_0x44 = NMin(stream->field_0x48, cbSlot);
-            stream->field_0x60 = (stream->field_0x60 + 1) % stream->field_0x54;
-            stream->field_0x58++;
-            ReadCdDirect__FUiUiPv(stream->field_0x50, CsecFromCb(stream->field_0x44),
-                                  (void *)(stream->pbBuffer + stream->field_0x60 * cbSlot), 0);
+        if (stream->cslotFilled < stream->cslot && stream->cbRequested == 0 && stream->cbLeft > 0) {
+            stream->cbArrived = 0;
+            stream->cbRequested = NMin(stream->cbLeft, cbSlot);
+            stream->islotFill = (stream->islotFill + 1) % stream->cslot;
+            stream->cslotFilled++;
+            ReadCdDirect__FUiUiPv(stream->lsn, CsecFromCb(stream->cbRequested),
+                                  (void *)(stream->pbBuffer + stream->islotFill * cbSlot), 0);
         }
 
-        if (stream->field_0x58 == 0) {
+        if (stream->cslotFilled == 0) {
             stream->nextCount = 0;
         } else {
-            int cbFilled = stream->field_0x58 == 1 ? stream->field_0x40 : cbSlot;
-            stream->nextCount = NMin(cbFilled - (stream->next - (u8 *)(stream->pbBuffer + stream->field_0x5C * cbSlot)), 0x1000);
+            int cbFilled = stream->cslotFilled == 1 ? stream->cbArrived : cbSlot;
+            stream->nextCount = NMin(cbFilled - (stream->next - (u8 *)(stream->pbBuffer + stream->islotRead * cbSlot)), 0x1000);
         }
-    } while (stream->nextCount == 0 && stream->field_0x48 > 0);
+    } while (stream->nextCount == 0 && stream->cbLeft > 0);
 }
 
-s32 sceRead(s32, sptr, s32);                         /* extern */
+s32 sceRead(s32, sptr, s32);
 
 void BufferedFileStream_PumpFile(BufferedFileStream *stream) {
     sptr buffer = stream->pbBuffer;
@@ -157,7 +158,7 @@ void BufferedFileStream_Pump(BufferedFileStream *stream)
         BufferedFileStream_PumpFile(stream);
         return;
     }
-    if (stream->field_0x50 >= 0) {
+    if (stream->lsn >= 0) {
         PumpCd__14BufferedStream(stream);
         return;
     }
@@ -165,11 +166,11 @@ void BufferedFileStream_Pump(BufferedFileStream *stream)
     stream->nextCount = 0;
 }
 
-void CloseBufferedStream(void *);                  /* extern */
+void CloseBufferedStream(void *);
 
-s32 sceCdBreak();                               /* extern */
+s32 sceCdBreak();
 
-s32 sceClose(s32);                              /* extern */
+s32 sceClose(s32);
 
 void BufferedFileStream_Close(BufferedFileStream *stream) {
     s32 handle = stream->fd;
@@ -177,16 +178,16 @@ void BufferedFileStream_Close(BufferedFileStream *stream) {
         sceClose(handle);
         stream->fd = -1;
     }
-    if (stream->field_0x50 >= 0) {
-        if (stream->field_0x44 != 0) {
+    if (stream->lsn >= 0) {
+        if (stream->cbRequested != 0) {
             sceCdBreak();
         }
-        stream->field_0x50 = -1;
+        stream->lsn = -1;
     }
     CloseBufferedStream(stream);
 }
 
-struct Loc { unsigned sector; unsigned count; int kind; };
+struct Loc { unsigned sector; unsigned cb; int kind; };
 
 struct BufferedFileStream_184D60 : BufferedStream { unsigned FOpenLocation(Loc *); };
 
@@ -194,34 +195,34 @@ unsigned BufferedFileStream_184D60::FOpenLocation(Loc *loc)
 {
     unsigned result = 0;
     if (loc->kind == 2)
-        result = FOpenSector(loc->sector, loc->count);
+        result = FOpenSector(loc->sector, loc->cb);
     return result;
 }
 
 extern "C" {
-s32 FOpenSector__14BufferedStreamUiUi(BufferedFileStream *stream, s32 sector, s32 count) {
+s32 FOpenSector__14BufferedStreamUiUi(BufferedFileStream *stream, s32 lsn, s32 cb) {
     s32 size = stream->cbBuffer;
-    stream->field_0x50 = sector;
-    stream->field_0x48 = count;
+    stream->lsn = lsn;
+    stream->cbLeft = cb;
     stream->next = (u8 *)stream->pbBuffer;
-    stream->field_0x40 = 0;
-    stream->field_0x4C = 0;
-    stream->field_0x44 = 0;
+    stream->cbArrived = 0;
+    stream->ibRetry = 0;
+    stream->cbRequested = 0;
     if (size < 0) {
         size += 0xFFFFF;
     }
-    s32 megabytes = size >> 0x14;
-    stream->field_0x58 = 0;
-    s32 ctBuffer = 2; if (ctBuffer < megabytes) ctBuffer = megabytes;
-    stream->field_0x5C = 0;
-    stream->field_0x54 = ctBuffer;
-    stream->field_0x60 = ctBuffer - 1;
+    s32 cmb = size >> 0x14;
+    stream->cslotFilled = 0;
+    s32 cslot = 2; if (cslot < cmb) cslot = cmb;
+    stream->islotRead = 0;
+    stream->cslot = cslot;
+    stream->islotFill = cslot - 1;
     return 1;
 }
 
 }
 
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 
@@ -248,42 +249,23 @@ extern s32 B_00452148;
 extern s32 B_00452170;
 
 void bis__static_initialization_and_destruction_0(s32 fConstruct, s32 priority) {
-    s32 count1;
-    s32 count2;
-    s32 count3;
-    s32 count4;
-    s32 count5;
-    s32 count6;
-
     if ((priority == 0xFFFF) && (fConstruct != 0)) {
-        count1 = B_002DD2E0 + 1;
-        B_002DD2E0 = count1;
-        if (count1 == 1) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        count2 = B_002DD2E4 + 1;
-        B_002DD2E4 = count2;
-        if (count2 == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        count3 = B_002DD2E8 + 1;
-        B_002DD2E8 = count3;
-        if (count3 == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        count4 = B_002DD2EC + 1;
-        B_002DD2EC = count4;
-        if (count4 == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        count5 = B_002DD2F0 + 1;
-        B_002DD2F0 = count5;
-        if (count5 == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        count6 = B_002DD2F4 + 1;
-        B_002DD2F4 = count6;
-        if (count6 == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }

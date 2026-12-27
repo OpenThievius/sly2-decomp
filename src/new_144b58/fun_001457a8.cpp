@@ -6,11 +6,10 @@
 #include "crv.h"
 #include "step.h"
 #include "link.h"
+#include "pathzone.h"
 #include "matrix3q.h"
 #include "vu0inline.h"
 #include "vectorquad.h"
-
-struct PATHZONE;
 
 extern "C" {
 QW PosLoWorld(void *);
@@ -24,48 +23,43 @@ void GoalFollowCrv_SetCrv(void *, CRV *, int);
 extern QW g_2a2dc0;
 }
 
-extern "C" void func_001457A8(GOALPARTNERFOLLOW *self)
+extern "C" void func_001457A8(GOALPARTNERFOLLOW *pgoal)
 {
-    MATRIX3Q rows;
-    VECTORQUAD position;
-    self->posHome = PosLoWorld(self->ploLeader);
-    if (FIsBasicDerivedFrom(self->ploLeader, 0x33)) {
-        STEP *leader = (STEP *)self->ploLeader;
-        {
-            MATRIX3Q rotation = LoadRotateMatrixRad(g_2a2dc0, leader->radHeading);
-            rows.row[0] = rotation.row[0];
-            rows.row[1] = rotation.row[1];
-            rows.row[2] = rotation.row[2];
-        }
-        VECTORQUAD behind;
-        behind.q = VectorFromFloat(-self->field_0x68);
-        position.q = ScaleAddX(self->posHome, TransformVector(leader->velGoal, rows.row[0], rows.row[1], rows.row[2]), behind.q);
+    MATRIX3Q mat;
+    VECTORQUAD posTarget;
+    pgoal->posHome = PosLoWorld(pgoal->ploLeader);
+    if (FIsBasicDerivedFrom(pgoal->ploLeader, 0x33)) {
+        STEP *pstepLeader = (STEP *)pgoal->ploLeader;
+        mat = LoadRotateMatrixRad(g_2a2dc0, pstepLeader->radHeading);
+        VECTORQUAD scale;
+        scale.q = VectorFromFloat(-pgoal->field_0x68);
+        posTarget.q = ScaleAddX(pgoal->posHome, TransformVector(pstepLeader->velGoal, mat.row[0], mat.row[1], mat.row[2]), scale.q);
     } else {
-        rows = *PmatLoWorld(self->ploLeader);
-        QW posLeader = self->posHome;
-        VectorHolder behind = VectorHolderLoadWord((u32 *)&self->field_0x68);
-        position.q = ScaleAddXScaleFirst(posLeader, self->ploLeader->GetVelocityVec(), behind.m_q);
+        mat = *PmatLoWorld(pgoal->ploLeader);
+        QW posLeader = pgoal->posHome;
+        VectorHolder scale = VectorHolderLoadWord((u32 *)&pgoal->field_0x68);
+        posTarget.q = ScaleAddXScaleFirst(posLeader, pgoal->ploLeader->GetVelocityVec(), scale.m_q);
     }
-    position.q = VectorAdd(position.q, TransformVector(self->offset, rows.row[0], rows.row[1], rows.row[2]));
-    STEP *owner = self->pstep;
-    CRV *crv = (CRV *)owner->pcrv;
+    posTarget.q = VectorAdd(posTarget.q, TransformVector(pgoal->offset, mat.row[0], mat.row[1], mat.row[2]));
+    STEP *pstep = pgoal->pstep;
+    CRV *pcrv = (CRV *)pstep->pcrv;
     LINK *plink = 0;
-    if (((SO *)owner)->pphys)
-        plink = ((SO *)owner)->pphys->plink;
-    PATHZONE *zone = 0;
+    if (pstep->pphys)
+        plink = pstep->pphys->plink;
+    PATHZONE *pzone = 0;
     if (plink)
-        zone = plink->zone;
-    QW posOwner = PosLoWorld(owner);
-    if (!zone) {
-        crv->ccv = 2;
-        crv->apos[0] = posOwner;
-        crv->apos[1] = position.q;
-        MeasureCrv(crv);
-    } else if (GoalPartnerFollow_PpathzoneTarget(self) != zone) {
-        FFindPathzoneCrv(zone, posOwner, posOwner, crv);
+        pzone = plink->zone;
+    QW posSelf = PosLoWorld(pstep);
+    if (!pzone) {
+        pcrv->ccv = 2;
+        pcrv->apos[0] = posSelf;
+        pcrv->apos[1] = posTarget.q;
+        MeasureCrv(pcrv);
+    } else if (GoalPartnerFollow_PpathzoneTarget(pgoal) != pzone) {
+        FFindPathzoneCrv(pzone, posSelf, posSelf, pcrv);
     } else {
-        if (!FFindPathzoneCrv(zone, posOwner, position.q, crv))
-            FFindPathzoneCrv(zone, posOwner, posOwner, crv);
+        if (!FFindPathzoneCrv(pzone, posSelf, posTarget.q, pcrv))
+            FFindPathzoneCrv(pzone, posSelf, posSelf, pcrv);
     }
-    GoalFollowCrv_SetCrv(self->pgoalChild, crv, 0);
+    GoalFollowCrv_SetCrv(pgoal->pgoalChild, pcrv, 0);
 }

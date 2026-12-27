@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "jobmenu.h"
 #include "clock.h"
-struct EMITTER1DD558;
+struct AMB;
+struct LO;
 extern "C" {
 void JobMenu_SetPage(JOBMENU *, int);
-EMITTER1DD558 *NewEmitter(int);
-void SetEmitterUnpositioned(EMITTER1DD558 *, int);
+AMB *NewEmitter(int);
+void SetEmitterUnpositioned(AMB *, LO *);
 void JobMenu_SetDirection(JOBMENU *menu, int direction)
 {
     if (direction == menu->direction)
@@ -15,28 +16,28 @@ void JobMenu_SetDirection(JOBMENU *menu, int direction)
     switch (direction) {
     case 0:
         if (menu->cent != 0)
-            JobMenu_SetPage(menu, 1);
+            JobMenu_SetPage(menu, JOBPAGE_Tasks);
         break;
     case 4:
-        JobMenu_SetPage(menu, 0);
+        JobMenu_SetPage(menu, JOBPAGE_Jobs);
         break;
     case 1:
     case 2:
     case 3: {
-        int index = menu->isel;
-        if (index > 0) {
-            JobMenu_Select(menu, index - 1);
-            SetEmitterUnpositioned(NewEmitter(0x35), 0);
+        int isel = menu->isel;
+        if (isel > 0) {
+            JobMenu_Select(menu, isel - 1);
+            SetEmitterUnpositioned(NewEmitter(MENUSFX_Move), 0);
         }
         break;
     }
     case 5:
     case 6:
     case 7: {
-        int index = menu->isel;
-        if (index < menu->cent - 1) {
-            JobMenu_Select(menu, index + 1);
-            SetEmitterUnpositioned(NewEmitter(0x35), 0);
+        int isel = menu->isel;
+        if (isel < menu->cent - 1) {
+            JobMenu_Select(menu, isel + 1);
+            SetEmitterUnpositioned(NewEmitter(MENUSFX_Move), 0);
         }
         break;
     }

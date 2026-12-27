@@ -1,13 +1,14 @@
 #include "sly2.h"
 #include "crv.h"
 #include "goalpatrol.h"
+#include "sw.h"
 extern "C" {
-/* PATH under its own name, so func_0014A0A8 keeps its symbol */
+/* func_0014A0A8 takes a PATH under this name */
 struct Path : PATH {};
-extern char B_003DD490;
+extern SW B_003DD490;
 void PostLoLoad(Path *);
 CRV *PcrvNew(int, int);
-void *PloFindSwObject_thunk(char *, int, int, Path *);
+LO *PloFindSwObject_thunk(SW *, int, int, Path *);
 QW PosLoWorld(void *);
 void MeasureCrv(CRV *);
 }
@@ -21,11 +22,11 @@ void func_0014A0A8(Path *ppath)
     pcrv->ccv = ppath->cnode;
     for (; inode < ppath->cnode; inode++) {
         PATHNODE *pnode = &ppath->anode[inode];
-        void *plo = PloFindSwObject_thunk(&B_003DD490, 4, pnode->field_0x4, ppath);
-        pnode->plo = (LO *)plo;
+        LO *plo = PloFindSwObject_thunk(&B_003DD490, 4, pnode->oid, ppath);
+        pnode->plo = plo;
         if (plo) {
-            QW *dest = (QW *)((inode << 4) + (sptr)ppath->pcrv->apos);
-            *dest = PosLoWorld(plo);
+            QW *ppos = (QW *)(inode * sizeof(QW) + (sptr)ppath->pcrv->apos);
+            *ppos = PosLoWorld(plo);
         }
     }
     MeasureCrv(ppath->pcrv);

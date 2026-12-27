@@ -7,11 +7,11 @@ extern "C" void func_002284E0(BASIC *, int, int);
 CRef func_0010B850(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3C08;
-    int a;
-    int b;
-    RefSetArgsFromSplice(2, args, &aotyp, &a, &b);
+    int oid;
+    int state;
+    RefSetArgsFromSplice(2, args, &aotyp, &oid, &state);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_002284E0(object, a, b);
+    func_002284E0(object, oid, state);
     return ref;
 }

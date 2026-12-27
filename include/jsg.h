@@ -8,6 +8,9 @@
 #define SLY2_JSG_H
 #include "types.h"
 
+#define CB_JSGE 0x50          /* the size of one record of JSG::ajsge */
+#define CJSGE_LOAD_MAX 0x200  /* the records CSeq_LoadFromBrx makes room for while it loads */
+
 #ifdef __cplusplus
 #include "sw.h"
 

@@ -67,15 +67,15 @@ extern "C" void UpdateVehicle(VEHICLE *pvehicle)
             SetSmaGoal__FP3SMA3OID(pgun->sma, 0x65);
     }
     switch (pvehicle->state) {
-    case 0:
-    case 3:
+    case VEHICLESTATE_Parked:
+    case VEHICLESTATE_Destroyed:
         pvehicle->speedGoal = pvehicle->dradYawGoal = 0.0f;
         pvehicle->headingGoal = pvehicle->heading;
         break;
-    case 2:
+    case VEHICLESTATE_Driven:
         func_001D2150(pvehicle);
         break;
-    case 1:
+    case VEHICLESTATE_Ai:
         UpdateVehicleAi(pvehicle);
         break;
     }
@@ -134,7 +134,7 @@ extern "C" void UpdateVehicle(VEHICLE *pvehicle)
             QW delta = VectorSub(posTarget, posGun);
             VectorHolder vel = velTarget;
             QW up = g_2a2dc0;
-            float gDrop = pgun->field_0x68 * tHalf;
+            float gDrop = pgun->gravity * tHalf;
             float rcp = 1.0f / t;
             QW velFlat = VectorSub(vel.m_q, VectorScaleX(up, DotProduct(vel.m_q, up)));
             VECTORQW scale;

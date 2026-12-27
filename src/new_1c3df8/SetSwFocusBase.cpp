@@ -2,6 +2,7 @@
 #include "sly2.h"
 #include "cref.h"
 #include "po.h"
+#include "jt.h"
 #include "sw.h"
 extern "C" {
 CRef func_001D8B20(const CRef &value, const char *first, ...);
@@ -23,7 +24,7 @@ void SetSwFocusBase(SW *psw, PO *ppo)
     if (ppoOld != ppoNew && ppoNew != 0)
         ppoNew->OnActive(1);
     if (ppo != 0) {
-        if (FIsBasicDerivedFrom(ppo, 0x34)) {
+        if (FIsBasicDerivedFrom(ppo, CID_JT)) {
             func_001D8B20(CRef(ppo->oid, TAGK_S32), RO_002A76F8, 0);
         }
     }

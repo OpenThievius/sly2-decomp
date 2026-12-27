@@ -1,37 +1,30 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "dprize.h"
 
-/* retail's 0x90-byte frame buffer (the layout and copy of the matched RenderLoot): the scales at 0, a copy of the matrix at 0x10,
-   the matrix built from them at 0x50 */
-struct RENDERFRAME {
-    float scale[4];
-    MATRIX4 matCopy;
-    MATRIX4 matBuilt;
-};
 extern "C" void func_001F3C70(DPRIZE *);
 extern "C" void func_001A5EE8(DPRIZE *, MATRIX4 *, float, float);
 extern "C" void LoadMatrixFromPosRotScale(MATRIX4 *, QW, MATRIX3 *, float *);
 extern "C" ASEGCHN *PchnFindAseg(ASEG *, DPRIZE *, int, int);
 extern "C" QW PosLoWorld(DPRIZE *);
 extern "C" MATRIX3 *PmatLoWorld(DPRIZE *);
-// Retail's virtual call through the channel passes a0 (object adjusted by the vtable delta at +0x18), a1 = the scale buffer,
-// a2 = 0, f12 and f13 only: $a3 merely holds the object pseudo (a free argument register), as in SnapAsega, so the method takes
-// (float *, int, float, float) and no fourth integer argument.
+// Draws the prize, scaled by its animation's scale channel when it has one; a hidden prize is not drawn
 extern "C" void RenderDprizeAll(DPRIZE *pdprize)
 {
-    RENDERFRAME frame;
-    if (pdprize->dprizes != 2) {
+    float scale[4];
+    MATRIX4 matCopy;
+    MATRIX4 matBuilt;
+    if (pdprize->dprizes != DPRIZES_HIDDEN) {
         SMA *psma = pdprize->psma;
         ASEGA *pasega;
         if (psma != 0 && (pasega = psma->pasega) != 0) {
-            ASEGCHN *pentry = PchnFindAseg(pasega->paseg, pdprize, 0xC, 1);
-            if (pentry != 0) {
-                pentry->panim->GetValues(pasega->tLocal, pasega->svtLocal, frame.scale, 0);
-                MATRIX4 *pmat = &frame.matBuilt;
+            ASEGCHN *pchn = PchnFindAseg(pasega->paseg, pdprize, 0xC, 1);
+            if (pchn != 0) {
+                pchn->panim->GetValues(pasega->tLocal, pasega->svtLocal, scale, 0);
+                MATRIX4 *pmat = &matBuilt;
                 QW pos = PosLoWorld(pdprize);
-                LoadMatrixFromPosRotScale(pmat, pos, PmatLoWorld(pdprize), frame.scale);
-                frame.matCopy = frame.matBuilt;
-                func_001A5EE8(pdprize, &frame.matCopy, pdprize->uFade, pdprize->uFade);
+                LoadMatrixFromPosRotScale(pmat, pos, PmatLoWorld(pdprize), scale);
+                matCopy = matBuilt;
+                func_001A5EE8(pdprize, &matCopy, pdprize->uFade, pdprize->uFade);
             } else {
                 func_001F3C70(pdprize);
             }

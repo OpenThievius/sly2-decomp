@@ -56,15 +56,15 @@ public:
     /* 0x34 */ s32 cbBuffer;            /* the length PumpFile passes to sceRead */
     /* 0x38 */ sptr pbBuffer;           /* the buffer PumpFile passes to sceRead (an address kept in an integer) */
     /* 0x3C */ s32 fd;                  /* the file handle, -1 when none: Pump tests it, PumpFile reads from it, Close closes it */
-    /* 0x40 */ s32 field_0x40;
-    /* 0x44 */ s32 field_0x44;          /* Close: nonzero means sceCdBreak first */
-    /* 0x48 */ s32 field_0x48;
-    /* 0x4C */ s32 field_0x4C;
-    /* 0x50 */ s32 field_0x50;          /* the cd read's id, -1 when none: Pump, Close */
-    /* 0x54 */ s32 field_0x54;
-    /* 0x58 */ s32 field_0x58;
-    /* 0x5C */ s32 field_0x5C;
-    /* 0x60 */ s32 field_0x60;
+    /* 0x40 */ s32 cbArrived;           /* bytes of the cd request that have arrived */
+    /* 0x44 */ s32 cbRequested;         /* bytes asked of the drive, 0 when it is idle: Close stops the drive first otherwise */
+    /* 0x48 */ s32 cbLeft;              /* bytes of the file still to be read from disc */
+    /* 0x4C */ s32 ibRetry;             /* where in the request a failed read was restarted */
+    /* 0x50 */ s32 lsn;                 /* the next sector to read, -1 when the stream is not on disc: Pump, Close */
+    /* 0x54 */ s32 cslot;               /* the slots of the ring at pbBuffer */
+    /* 0x58 */ s32 cslotFilled;
+    /* 0x5C */ s32 islotRead;
+    /* 0x60 */ s32 islotFill;
 #ifdef __mips__
     /* retail's constructor over a buffer and destructor (0x1848A8, 0x184950), declared for the callers that build one on the stack (LoadSwFromBrx); defined by
        retail's code, not here. A host builds it with BufferedStream_ConstructFromBuffer. */

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "bentley.h"
 #include "joy.h"
-/* the binoculars part: only its own functions read it, through its address */
+/* the binoculars (binoc.h); this file only passes their address on */
 struct BINOC;
 extern "C" {
 s32 FButtonPressedWithin(JOY *, s32, f32);

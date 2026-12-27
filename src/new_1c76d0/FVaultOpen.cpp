@@ -5,10 +5,9 @@
 extern "C" {
 CRef RefGetGameSaveValue(void *, SAVEDATA *);
 }
-static inline int GetSaveInt_1C8110(void *path)
+static inline int GetSaveInt(void *path)
 {
-    int n = RefGetGameSaveValue(path, &B_003D4A60).m_tag.m_n;
-    return n;
+    return RefGetGameSaveValue(path, &B_003D4A60).m_tag.m_n;
 }
 extern "C" int FVaultOpen(void)
 {
@@ -19,7 +18,7 @@ extern "C" int FVaultOpen(void)
         CStackFrame_Destructor(frame, 2);
         return 0;
     }
-    int result = GetSaveInt_1C8110(path);
+    int result = GetSaveInt(path);
     CStackFrame_Destructor(frame, 2);
     return result;
 }

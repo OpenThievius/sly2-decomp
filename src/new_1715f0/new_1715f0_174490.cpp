@@ -18,7 +18,7 @@ void GoalBrain_SetCommand(GOALBRAIN *, GOALCMD *);
 extern const float D_002BE5F0[2];
 }
 
-/* the data of the object a spawn point of kind 1 makes: the guard's goal is stored at 0x8 */
+/* the data of the script object a spawn point of kind 1 makes: the guard's goal is stored at 0x8 */
 struct SPAWNGOAL { u8 unknown_0x0[0x8]; int goal; };
 
 extern "C" STEPGUARD *func_00174490(GUARDSPAWNER *pspawner, GUARDSPAWNPOINT *ppoint, QW *ppos, void *rot, int goal)

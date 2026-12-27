@@ -10,7 +10,7 @@
 #include "vectorquad.h"
 #include "attach.h"
 #include "tn.h"
-/* a view of a camera step (TNFN in tnfn.h, which cannot be included beside jt.h) */
+/* the first curve of a camera step (TNFN in tnfn.h, whose CLQ clashes with clq.h's) */
 struct TNFNOFFSET { u8 unknown_0x0[0x10]; /* 0x10 */ f32 g0; };
 extern SMP D_002BF348;
 extern "C" float RadYawSo(JT *);

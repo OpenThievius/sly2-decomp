@@ -1,11 +1,11 @@
 #include "sly2.h"
 #include "so.h"
 extern "C" void SetLoPosMatFromLo(SO *, LO *);
-void MatchSoOtherObject(SO *pso, LO *other)
+void MatchSoOtherObject(SO *pso, LO *plo)
 {
-    SetLoPosMatFromLo(pso, other);
+    SetLoPosMatFromLo(pso, plo);
     if (pso->pphys) {
-        pso->Slot35(other->GetVelocityVec());
-        pso->Slot36(other->Slot34());
+        pso->Slot35(plo->GetVelocityVec());
+        pso->Slot36(plo->Slot34());
     }
 }

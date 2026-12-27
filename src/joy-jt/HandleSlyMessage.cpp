@@ -1,8 +1,7 @@
 #include "sly.h"
 #include "asegmsg.h"
 #include "wkr.h"
-/* what JT::field_0x1034 points at, as far as this message handler reads it */
-struct JTPOSE { u8 unknown_0x0[0x30]; ASEGA *pasega; };
+#include "sma.h"
 /* a vector as this handler clears it: the fourth word is left alone */
 struct VECTORCLEAR {
     float x, y, z, w;
@@ -62,7 +61,7 @@ extern "C" void HandleSlyMessage(SLY *psly, int msg, void *pv)
         break;
     case 9: {
         ASEGMSG *pmsg = (ASEGMSG *)pv;
-        if (pmsg->pasega == psly->field_0x1030 || pmsg->pasega == psly->pasegaJtcs || (psly->field_0x1034 && pmsg->pasega == ((JTPOSE *)psly->field_0x1034)->pasega)) {
+        if (pmsg->pasega == psly->field_0x1030 || pmsg->pasega == psly->pasegaJtcs || (psly->field_0x1034 && pmsg->pasega == ((SMA *)psly->field_0x1034)->pasega)) {
             switch (pmsg->event) {
             case 0x16E:
                 func_00131B10(psly->pasegaJtcs, psly, psly->field_0x10B8);

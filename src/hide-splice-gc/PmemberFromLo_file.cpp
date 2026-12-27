@@ -21,14 +21,15 @@ extern "C" void AttachZone_GetRandomPos(ATTACHZONE *zone, QW *pos, QW *normal)
 {
     float angle = GRandInRange(-3.1415927f, 3.1415927f);
     float radius = GRandInRange(0.0f, g_2be90c);
-    QW center = ConvertAloPos(zone, 0, zone->field_0x110);
+    QW posZone = ConvertAloPos(zone, 0, zone->field_0x110);
     QW offset = ComputePolarOffset(angle, radius, 0.0f);
-    *pos = VectorAdd(center, offset);
+    *pos = VectorAdd(posZone, offset);
     *normal = g_2a2dc0;
 }
 
 extern "C" int FIsBasicDerivedFrom(void *, int);
 
+/* The MEMBER block of an object whose class carries one, 0 for the others. */
 extern "C" char *PmemberFromLo(char *lo)
 {
     if (lo == 0) return 0;
@@ -45,7 +46,7 @@ extern "C" char *PmemberFromLo(char *lo)
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 

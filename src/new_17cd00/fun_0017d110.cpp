@@ -15,7 +15,7 @@ void func_0017D110(GOALB9 *pgoal, s32 fMax) {
         pgoal->sCrv = SMinCrv(pcrv);
     }
     STEPGUARD *pguard = GOAL_GUARD(pgoal);
-    pguard->nPath = (pguard->sPath < pgoal->sCrv) ? 1 : 0;
+    pguard->nPath = pguard->sPath < pgoal->sCrv;
     func_0017D058(pgoal, 0);
 }
 }

@@ -4,14 +4,14 @@
 extern "C" const ARGTYPES<2> RO_002A3C70;
 extern "C" void func_00170DD0(void *, int, int);
 
-extern "C" CRef F1065E0(void *self, int count, CRef *args)
+extern "C" CRef F1065E0(void *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3C70;
-    int first;
-    int second;
-    RefSetArgsFromSplice(2, args, &aotyp, &first, &second);
+    int arg;
+    int value;
+    RefSetArgsFromSplice(2, args, &aotyp, &arg, &value);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_00170DD0(self, first, second);
+    func_00170DD0(object, arg, value);
     return ref;
 }

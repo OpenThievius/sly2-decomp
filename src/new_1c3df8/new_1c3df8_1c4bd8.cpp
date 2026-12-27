@@ -4,6 +4,7 @@
 #include "splicesizes.h"
 #include "sly2.h"
 #include "po.h"
+#include "jt.h"
 #include "step.h"
 #include "sw.h"
 
@@ -15,13 +16,8 @@ extern STEP **D_002C0D28[3]; /* the three playable characters' pointers */
 extern MAGNET D_002C0D18;    /* the collector record handed out when nothing has the focus */
 }
 
-// Retail walks the three-entry table at 0x2C0D28 with an unsigned index (sltiu 3) and a
-// separate table pointer, and keeps a store pointer that starts at out + 4 only after the
-// first count < cmax test: that is loop.c's strength reduction of a plain indexed store
-// out[count++] inside a for loop. A hand-written slot pointer or a do/while put the
-// pointer setup before the guard and swapped the index and table registers. The flag bit
-// is read into a 64-bit local first (ld/dsrl32/andi); testing the expression in place
-// compiles to a longer sequence.
+// CpmagnetFindSwCollectors: lists the collector records that attract prizes, at most cpmagnetMax. The focus comes first; when it is JT,
+// each other playable character follows whose goal stack holds goal 0xC2 and whose grfo bit 60 is set
 int func_001C4BD8(SW *psw, int cpmagnetMax, void **apmagnet)
 {
     if (cpmagnetMax <= 0)
@@ -30,9 +26,9 @@ int func_001C4BD8(SW *psw, int cpmagnetMax, void **apmagnet)
     PO *ppoFocus = PpoSwFocusBase(psw);
     if (ppoFocus != 0) {
         apmagnet[0] = &ppoFocus->magnet;
-        if (FIsBasicDerivedFrom(ppoFocus, 0x34)) {
-            for (unsigned index = 0; index < 3 && cpmagnet < cpmagnetMax; index++) {
-                STEP *pstepOther = *D_002C0D28[index];
+        if (FIsBasicDerivedFrom(ppoFocus, CID_JT)) {
+            for (unsigned istep = 0; istep < 3 && cpmagnet < cpmagnetMax; istep++) {
+                STEP *pstepOther = *D_002C0D28[istep];
                 if (pstepOther != 0 && pstepOther != ppoFocus && GoalStack_PgoalFind(pstepOther->pgoalstack(), 0xC2) != 0) {
                     u64 fBit = pstepOther->grfo >> 60 & 1;
                     if (fBit) {
@@ -63,7 +59,7 @@ extern SLOTHEAP B_00452120;
 extern SLOTHEAP B_00452148;
 extern SLOTHEAP B_00452170;
 
-/* g++ 2.95's static initializer of this file's counted slot-heap objects: the first file to count a heap creates it */
+/* The static initializer of this file's counted slot heaps: the first file to count a heap creates it */
 void dprize__static_initialization_and_destruction_0(s32 fInitialize, s32 priority) {
     if ((priority == 0xFFFF) && (fInitialize != 0)) {
         if (++B_002DD2E0 == 1) {

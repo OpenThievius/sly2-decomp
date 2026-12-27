@@ -3,6 +3,7 @@
 #include "memcard.h"
 #include "memcardmenu.h"
 #include "pausemenu.h"
+#include "sw.h"
 extern SAVE B_002E65E0;
 extern "C" {
 void Menu_Update(MENU *);
@@ -20,7 +21,7 @@ void *memset(void *, int, unsigned);
 void PauseMenu_Push(PAUSEMENU *, int, PAUSEITEM *, BLOT *, PAUSELABELS *);
 void SelectLanguage(PAUSEITEM *);
 extern MEMCARDMENU B_002E6550;
-extern char B_003DD490[];
+extern SW B_003DD490;
 extern PAUSEMENU B_003D9ED0;
 extern PAUSEITEM g_apauseitemLanguage[];
 extern int D_002C35B8[];
@@ -31,7 +32,7 @@ extern PAUSELABELS D_002C35F0;
 #include "titlemenu.h"
 extern "C" {
 void MemcardMenu_SetState(MEMCARDMENU *, int);
-extern s32 g_fTitleMenuStarted; /* 0x3E1D84 */
+extern s32 g_fTitleMenuStarted;
 }
 void RumbleUnknown1();
 
@@ -42,13 +43,13 @@ void TitleMenu_Update(TITLEMENU *menu)
     Menu_Update(menu);
     if (menu->pblot == 0 || menu->fNewGamePending || B_002E65E0.state == 5)
         return;
-    if (func_001A2C98() >= 2 && menu->pjoy && FJoyButtonPressed(menu->pjoy, 0x10))
+    if (func_001A2C98() >= 2 && menu->pjoy && FJoyButtonPressed(menu->pjoy, JOYBTN_Triangle))
         TitleMenu_OpenLanguageMenu(menu);
     if (FTitleMenuNeedsLanguage(menu))
         return;
     g_fTitleMenuStarted = 1;
     RumbleUnknown1();
-    if (menu->pjoy && FJoyButtonPressed(menu->pjoy, 0x800)) {
+    if (menu->pjoy && FJoyButtonPressed(menu->pjoy, JOYBTN_Start)) {
         SLOT *slot = B_002E65E0.pslotNewest;
         B_002E65E0.pslotCur = slot;
         if (slot != 0) {
@@ -62,12 +63,12 @@ void TitleMenu_Update(TITLEMENU *menu)
         }
         return;
     }
-    if (menu->pjoy && FJoyButtonPeek(menu->pjoy, 0x100) && (menu->pjoy->grfbtnLatest & 0x108) == 0x100) {
-        ClearPadPressedBits(menu->pjoy, 0x100);
+    if (menu->pjoy && FJoyButtonPeek(menu->pjoy, JOYBTN_Select) && (menu->pjoy->grfbtnLatest & (JOYBTN_Select | JOYBTN_R1)) == JOYBTN_Select) {
+        ClearPadPressedBits(menu->pjoy, JOYBTN_Select);
         OpenOptionsMenu(0);
         return;
     }
-    if (menu->pjoy && FJoyButtonPressed(menu->pjoy, 0xF) && (menu->pjoy->grfbtnLatest & 0xF) == 0xF) {
+    if (menu->pjoy && FJoyButtonPressed(menu->pjoy, JOYBTN_Shoulders) && (menu->pjoy->grfbtnLatest & JOYBTN_Shoulders) == JOYBTN_Shoulders) {
         SetMemoryCardDisplayMode(&B_002E6550, 3);
         MemcardMenu_SetState(&B_002E6550, 0x6D);
     }
@@ -78,7 +79,7 @@ void TitleMenu_Update(MENU *menu)
     Menu_Update(menu);
     if (menu->pblot == 0 || menu->pjoy == 0)
         return;
-    if (FJoyButtonPressed(menu->pjoy, 0x800)) {
+    if (FJoyButtonPressed(menu->pjoy, JOYBTN_Start)) {
         SLOT *slot = B_002E65E0.pslotNewest;
         B_002E65E0.pslotCur = slot;
         if (slot != 0) {
@@ -89,15 +90,15 @@ void TitleMenu_Update(MENU *menu)
         }
         return;
     }
-    if (FJoyButtonPeek(menu->pjoy, 0x100) && (menu->pjoy->grfbtnLatest & 0x108) == 0x100) {
-        ClearPadPressedBits(menu->pjoy, 0x100);
+    if (FJoyButtonPeek(menu->pjoy, JOYBTN_Select) && (menu->pjoy->grfbtnLatest & (JOYBTN_Select | JOYBTN_R1)) == JOYBTN_Select) {
+        ClearPadPressedBits(menu->pjoy, JOYBTN_Select);
         OpenOptionsMenu(0);
         return;
     }
     if (func_001A2C98() < 2)
         return;
-    if (FJoyButtonPressed(menu->pjoy, 0x10)) {
-        void *blot = PloFindSwObject_thunk(B_003DD490, 5, 0x5D6, 0);
+    if (FJoyButtonPressed(menu->pjoy, JOYBTN_Triangle)) {
+        void *blot = PloFindSwObject_thunk(&B_003DD490, 5, 0x5D6, 0);
         if (blot != 0) {
             int clanguage;
             int *ailanguage;
@@ -105,7 +106,7 @@ void TitleMenu_Update(MENU *menu)
             for (int ilanguage = 0; ilanguage < clanguage; ilanguage++) {
                 int language = ailanguage[ilanguage];
                 PAUSEITEM *item = &g_apauseitemLanguage[ilanguage];
-                memset(item, 0, 0x20);
+                memset(item, 0, sizeof(PAUSEITEM));
                 int kind = D_002C35B8[language];
                 item->citemSub = language;
                 item->pfnActivate = SelectLanguage;

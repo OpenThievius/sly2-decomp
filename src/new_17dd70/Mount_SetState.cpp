@@ -28,54 +28,54 @@ void func_001F68A8(MOUNT *, int);
 void PlayBlotSpriteLabel(BLOT *, int);
 }
 
-extern "C" void Mount_SetState(MOUNT *mount, int newState)
+extern "C" void Mount_SetState(MOUNT *pmount, int newState)
 {
-    int stateOld = mount->state;
+    int stateOld = pmount->state;
     if (newState == stateOld)
         return;
     switch (stateOld) {
     case -1: {
-        BLOT *pblot = (BLOT *)mount->pblot;
+        BLOT *pblot = (BLOT *)pmount->pblot;
         if (pblot != 0) {
             pblot->Select(-1);
-            PlayBlotSpriteLabel((BLOT *)mount->pblot, 0x34F);
-            Mount_UpdateHealthBlot(mount);
-            if (mount->field_0x2A8 != -1) {
-                AMB *pamb = NewEmitter(mount->field_0x2A8);
+            PlayBlotSpriteLabel((BLOT *)pmount->pblot, 0x34F);
+            Mount_UpdateHealthBlot(pmount);
+            if (pmount->field_0x2A8 != -1) {
+                AMB *pamb = NewEmitter(pmount->field_0x2A8);
                 SetEmitterUnpositioned(pamb, 0);
-                VirtualRefPtr_Assign(&mount->pamb, pamb);
-                PauseAmb(mount->pamb);
+                VirtualRefPtr_Assign(&pmount->pamb, pamb);
+                PauseAmb(pmount->pamb);
             }
         }
         break;
     }
     case 3:
-        func_0012E460(&mount->hActA);
-        func_0012E460(&mount->hActB);
-        SetXfKind(mount, mount->pxfLinear, 2);
-        SetXfKind(mount, mount->pxfAngular, 2);
-        func_001A58D0(mount, 0, 0xF);
-        SetSoCnstrForce(mount, 5);
-        SetSoCnstrTorque(mount, 4);
-        func_001F68A8(mount, 0);
-        mount->ploAttach = 0;
+        func_0012E460(&pmount->hActA);
+        func_0012E460(&pmount->hActB);
+        SetXfKind(pmount, pmount->pxfLinear, 2);
+        SetXfKind(pmount, pmount->pxfAngular, 2);
+        func_001A58D0(pmount, 0, 0xF);
+        SetSoCnstrForce(pmount, 5);
+        SetSoCnstrTorque(pmount, 4);
+        func_001F68A8(pmount, 0);
+        pmount->ploAttach = 0;
         break;
     case 1: {
-        for (int irec = 0; irec < mount->crec; irec++) {
-            if (mount->arec[irec].psma != 0)
-                SetSmaGoal__FP3SMA3OID(mount->arec[irec].psma, 0x66);
+        for (int irec = 0; irec < pmount->crec; irec++) {
+            if (pmount->arec[irec].psma != 0)
+                SetSmaGoal__FP3SMA3OID(pmount->arec[irec].psma, 0x66);
         }
         break;
     }
     }
-    mount->state = newState;
-    mount->tState = g_2dded0.t;
+    pmount->state = newState;
+    pmount->tState = g_2dded0.t;
     switch (newState) {
     case -1: {
-        BLOT *pblot = (BLOT *)mount->pblot;
+        BLOT *pblot = (BLOT *)pmount->pblot;
         if (pblot != 0)
             pblot->Hide();
-        AMB **ppamb = &mount->pamb;
+        AMB **ppamb = &pmount->pamb;
         if (*ppamb != 0) {
             StopAmb(*ppamb, 0.0f);
             VirtualRefPtr_Assign(ppamb, 0);
@@ -84,23 +84,23 @@ extern "C" void Mount_SetState(MOUNT *mount, int newState)
     }
     case 3: {
         MATRIX4 world;
-        void *handle = mount->ploAttach->Slot32(&world);
-        MATRIX4 matrix = ConvertXfMatrix4(mount->axf->pxfParent, mount->pxfLinear->pxfParent, &world);
+        void *handle = pmount->ploAttach->Slot32(&world);
+        MATRIX4 matrix = ConvertXfMatrix4(pmount->axf->pxfParent, pmount->pxfLinear->pxfParent, &world);
         world = matrix;
-        mount->SetParent(mount->ploAttach->psoParent, handle, 3);
-        mount->Slot35(g_2a2dd0);
-        mount->Slot36(g_2a2dd0);
-        mount->hActA = func_0012DC18(mount, mount->pxfLinear, 1, 7, 2, *(QW *)&world.mat[3][0]);
+        pmount->SetParent(pmount->ploAttach->psoParent, handle, 3);
+        pmount->Slot35(g_2a2dd0);
+        pmount->Slot36(g_2a2dd0);
+        pmount->hActA = func_0012DC18(pmount, pmount->pxfLinear, 1, 7, 2, *(QW *)&world.mat[3][0]);
         QW euler = DecomposeRotateMatrixEuler(&world);
-        mount->hActB = func_0012DC18(mount, mount->pxfAngular, 1, 7, 2, euler);
-        SetSoCnstrForce(mount, 1);
-        SetSoCnstrTorque(mount, 1);
-        func_001F68A8(mount, 1);
+        pmount->hActB = func_0012DC18(pmount, pmount->pxfAngular, 1, 7, 2, euler);
+        SetSoCnstrForce(pmount, 1);
+        SetSoCnstrTorque(pmount, 1);
+        func_001F68A8(pmount, 1);
         break;
     }
     case 4:
-        bevy_camera_follow_activity(&B_002DEB30, 0x10, mount);
+        bevy_camera_follow_activity(&B_002DEB30, 0x10, pmount);
         break;
     }
-    func_0017F4C0(mount, newState != -1 ? &mount->aentry[newState] : 0);
+    func_0017F4C0(pmount, newState != -1 ? &pmount->aentry[newState] : 0);
 }

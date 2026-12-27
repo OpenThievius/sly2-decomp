@@ -13,22 +13,22 @@ void FreeSwMqList__FP2SWP2MQ(void *, void *);
 }
 void func_001F7410(SO *pso)
 {
-    for (XP *contact = pso->poxa->pcontact; contact != 0; contact = contact->pxpNext) {
-        int second = contact->axpd[0].psoRoot != pso;
-        XPD *self = &contact->axpd[second];
-        if (self->pgeom->grftak == 0) continue;
-        XPD *other = &contact->axpd[1 - second];
-        LO *target = PaloFindWkrAbsorber(other->pso, self->pgeom->grftak);
-        if (target == 0) continue;
+    for (XP *pxp = pso->poxa->pcontact; pxp != 0; pxp = pxp->pxpNext) {
+        int ixpd = pxp->axpd[0].psoRoot != pso;
+        XPD *pxpdSelf = &pxp->axpd[ixpd];
+        if (pxpdSelf->pgeom->grftak == 0) continue;
+        XPD *pxpdOther = &pxp->axpd[1 - ixpd];
+        LO *ploTarget = PaloFindWkrAbsorber(pxpdOther->pso, pxpdSelf->pgeom->grftak);
+        if (ploTarget == 0) continue;
         WKR wkr;
         memset(&wkr, 0, sizeof(WKR));
         wkr.psoSource = pso;
-        wkr.ppartSource = self->pgeom;
-        wkr.ploTarget = target;
-        wkr.grftak = self->pgeom->grftak;
-        wkr.damage = self->pgeom->ashGrf[2];
-        wkr.pos = other->pos;
-        wkr.vel = self->vel;
+        wkr.ppartSource = pxpdSelf->pgeom;
+        wkr.ploTarget = ploTarget;
+        wkr.grftak = pxpdSelf->pgeom->grftak;
+        wkr.damage = pxpdSelf->pgeom->ashGrf[2];
+        wkr.pos = pxpdOther->pos;
+        wkr.vel = pxpdSelf->vel;
         PaloAbsorbWkr(&wkr);
         if (pso->poxa == 0) return;
     }

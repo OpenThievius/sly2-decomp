@@ -5,15 +5,15 @@ extern "C" {
 float SMaxCrv(void *);
 float SMinCrv(void *);
 void func_0017CD00(GOALB8 *, int);
-void func_0017CDB8(GOALB8 *obj, int useMax) {
-    void *curve = ((STEPGUARD *)obj->pstep)->ptargetPath;
-    if (useMax != 0) {
-        obj->sTarget = SMaxCrv(curve);
+void func_0017CDB8(GOALB8 *pgoal, int fMax) {
+    void *pcrv = GOAL_GUARD(pgoal)->ptargetPath;
+    if (fMax != 0) {
+        pgoal->sTarget = SMaxCrv(pcrv);
     } else {
-        obj->sTarget = SMinCrv(curve);
+        pgoal->sTarget = SMinCrv(pcrv);
     }
-    STEPGUARD *owner = (STEPGUARD *)obj->pstep;
-    owner->nPath = owner->sPath < obj->sTarget;
-    func_0017CD00(obj, 0);
+    STEPGUARD *pguard = GOAL_GUARD(pgoal);
+    pguard->nPath = pguard->sPath < pgoal->sTarget;
+    func_0017CD00(pgoal, 0);
 }
 }

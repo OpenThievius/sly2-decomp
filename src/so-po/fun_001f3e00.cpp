@@ -7,7 +7,7 @@
 #include "sw.h"
 extern SW B_003DD490;
 #endif
-/* slot 49 is SO's Slot49(int), but retail calls it here without an argument: kept as the vtable call, through a view of the object */
+/* SO::Slot49 takes an int; it is called here without one, through a view of the object's table */
 struct VTSLOT49 { u8 unknown_0x0[0x188]; short delta; void (*fn)(void *); };
 struct SOVIEW { u8 unknown_0x0[0xC]; VTSLOT49 *vptr; };
 extern "C" {
@@ -25,13 +25,8 @@ extern "C" void func_001F3E00(SO *palo)
     CListWalk walk(&palo->dlChild);
     RemoveAloHierarchy(palo);
     RemoveAloFromRenderTree(palo);
-    LO *plo = (LO *)palo->dlChild.head;
-    if (plo != palo->ploChildEnd) {
-        do {
-            plo->RemoveAloHierarchy();
-            plo = plo->ploNext;
-        } while (plo != palo->ploChildEnd);
-    }
+    for (LO *plo = (LO *)palo->dlChild.head; plo != palo->ploChildEnd; plo = plo->ploNext)
+        plo->RemoveAloHierarchy();
     if (palo->poxa != 0) {
         if (palo->poxa->owner == palo) {
             VTSLOT49 *vt = ((SOVIEW *)palo)->vptr;

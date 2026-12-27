@@ -17,8 +17,6 @@ extern "C" char B_003DD490;
 
 extern "C" void *g_2e1e40;
 
-// The last guard is written as an `||` chain ending in `PpoSwFocusBase(...) != g_2e1e40` (state 1) with `else` state 2. The `&& ==
-// g_2e1e40` form put $v1 and $a0 on the wrong sides of the g_2e1e40 load (score 3).
 void func_001F1900(STEPGUARD *pguard)
 {
     if (!pguard->prig)
@@ -43,10 +41,10 @@ void func_001F1900(STEPGUARD *pguard)
     func_001F17F8(pguard, state);
 }
 
-/* an LO that holds a TASK (job.h) at 0x230: its state word (TASK::state, FTaskComplete) is what the guard act tests; one reader of the 0x230 pointer */
+/* an object of class 0x5C holds a task (job.h) at 0x230 */
 struct LOJOB { u8 unknown_0x0[0x230]; TASK *pjob; };
 
-/* one weighted choice, and an episode's record: how many acts to share out (a range), the chance of a special act, its six choices
+/* one weighted choice, and an episode's record: how many prizes to share out (a range), the chance of a special act, its six choices
    (src/data/sm-so_2c3748.cpp, sm-so_2c3968.cpp) */
 struct WEIGHTEDENTRY { s32 weight; s32 value; };
 
@@ -68,7 +66,8 @@ extern "C" int FTaskComplete(TASK *);
 
 extern "C" float GRandInRange(float, float);
 
-/* Fills the guard's queued acts for the current episode: the act that was under way or a weighted pick, after a number of pieces to share out. */
+/* Fills the guard's queued acts for the current episode: up to three that share out its prizes, then the act that was under way or a
+   weighted pick. */
 extern "C" void func_001F1A40(STEPGUARD *pguard)
 {
     GUARDACT guardactLast;
@@ -92,56 +91,50 @@ extern "C" void func_001F1A40(STEPGUARD *pguard)
                     pguard->cguardact = 0;
                 }
             }
-            if (pguard->cguardact > 0) {
-                guardactLast = pguard->aguardact[0];
-                pguard->cguardact = 0;
-                goto distribute;
-            }
         }
-        if (precord->chance < GRandInRange(0.0f, 1.0f)) {
-            guardactLast.nArg = -1;
-            guardactLast.oid = -1;
+        if (pguard->cguardact > 0) {
+            guardactLast = pguard->aguardact[0];
         } else {
-            int total = 0;
-            unsigned index;
-            for (index = 0; index < 6U; index++)
-                total += precord->entries[index].weight;
-            int roll = NRandInRange(0, total - 1);
-            for (index = 0; index < 6U; index++) {
-                WEIGHTEDENTRY *ppick = &precord->entries[index];
-                if (roll < ppick->weight) {
-                    guardactLast.nArg = ppick->value;
-                    break;
+            if (precord->chance < GRandInRange(0.0f, 1.0f)) {
+                guardactLast.idLoot = -1;
+                guardactLast.oid = -1;
+            } else {
+                int weightTotal = 0;
+                unsigned index;
+                for (index = 0; index < 6U; index++)
+                    weightTotal += precord->entries[index].weight;
+                int roll = NRandInRange(0, weightTotal - 1);
+                for (index = 0; index < 6U; index++) {
+                    WEIGHTEDENTRY *pentry = &precord->entries[index];
+                    if (roll < pentry->weight) {
+                        guardactLast.idLoot = pentry->value;
+                        break;
+                    }
+                    roll -= pentry->weight;
                 }
-                roll -= ppick->weight;
+                guardactLast.cprize = 1;
+                guardactLast.oid = 0x2B5;
             }
-            guardactLast.unkC = 1;
-            guardactLast.oid = 0x2B5;
         }
         pguard->cguardact = 0;
-    distribute:
-        int cLeft = NRandInRange(precord->countMin, precord->countMax);
-        int cpiece = NRandInRange(2, 3);
-        int ipiece = 0;
-        if (cpiece > 0) {
+        int cprizeLeft = NRandInRange(precord->countMin, precord->countMax);
+        int cact = NRandInRange(2, 3);
+        int iact = 0;
+        if (cact > 0) {
             do {
-                int iguardact = pguard->cguardact;
-                pguard->cguardact = iguardact + 1;
-                GUARDACT *pguardact = &pguard->aguardact[iguardact];
+                GUARDACT *pguardact = &pguard->aguardact[pguard->cguardact++];
                 pguardact->oid = 0x2B3;
                 pguardact->unk4 = 0;
-                int amount = ((cLeft / (cpiece - ipiece)) > 0) ? (cLeft / (cpiece - ipiece)) : 1;
-                cLeft -= amount;
-                pguardact->unkC = amount;
-                if (cLeft == 0)
+                int cprize = ((cprizeLeft / (cact - iact)) > 0) ? (cprizeLeft / (cact - iact)) : 1;
+                cprizeLeft -= cprize;
+                pguardact->cprize = cprize;
+                if (cprizeLeft == 0)
                     break;
-                ipiece += 1;
-            } while (ipiece < cpiece);
+                iact += 1;
+            } while (iact < cact);
         }
-        if (guardactLast.unkC > 0) {
-            int iguardact = pguard->cguardact;
-            pguard->aguardact[iguardact] = guardactLast;
-            pguard->cguardact = iguardact + 1;
+        if (guardactLast.cprize > 0) {
+            pguard->aguardact[pguard->cguardact++] = guardactLast;
         }
     }
 }
@@ -162,24 +155,23 @@ void func_001F1CF8(STEPGUARD *pguard)
         LOJOB *plo = PloFindSwObject_thunk(&B_003DD490, 4, pguardact->oid, pguard->prig);
         if (plo == 0)
             continue;
-        int nArg = pguardact->nArg;
-        int oidKind = 0x2B0;
+        int idLoot = pguardact->idLoot;
+        int oidSpawn = 0x2B0;
         if (FIsBasicDerivedFrom(plo, 0x5C)) {
             TASK *pjob = plo->pjob;
             if (pjob) {
                 int nJobState = pjob->state;
-                if ((unsigned)(nJobState + 1) < 2) {
+                if (nJobState == -1 || nJobState == 0) {
                     pguard->fActionDone = 1;
                     break;
                 }
                 if (nJobState != 1)
                     continue;
             }
-            oidKind = 0x2B1;
+            oidSpawn = 0x2B1;
         }
-        int result = SetPrizeSpewerObject(pguard->prig, plo, nArg, oidKind);
-        if (result == 1)
-            pguard->fActionDone = result;
+        if (SetPrizeSpewerObject(pguard->prig, plo, idLoot, oidSpawn) == 1)
+            pguard->fActionDone = 1;
         break;
     }
     func_001F1900_1F1CF8(pguard);
@@ -195,16 +187,15 @@ extern "C" void func_001F17F8_1F1E20(STEPGUARD *, int);
 
 extern "C" void func_001F1CF8_1F1E20(STEPGUARD *);
 
-LO *func_001F1E20(STEPGUARD *s, QW pos)
+LO *func_001F1E20(STEPGUARD *pguard, QW pos)
 {
-    int index = s->iguardactCur;
-    if (index >= s->cguardact)
+    if (pguard->iguardactCur >= pguard->cguardact)
         return 0;
-    bevy_camera_follow_activity(B_002DEB30, 0x19, s);
-    LO *result = SpewPrizes(s->prig, (&s->aguardact[0] + s->iguardactCur)->unkC);
-    func_001F17F8_1F1E20(s, -1);
-    s->iguardactCur += 1;
-    func_001F1CF8_1F1E20(s);
+    bevy_camera_follow_activity(B_002DEB30, 0x19, pguard);
+    LO *result = SpewPrizes(pguard->prig, (&pguard->aguardact[0] + pguard->iguardactCur)->cprize);
+    func_001F17F8_1F1E20(pguard, -1);
+    pguard->iguardactCur += 1;
+    func_001F1CF8_1F1E20(pguard);
     return result;
 }
 
@@ -214,27 +205,26 @@ s32 func_001F1EB8(s32 dest, STEPGUARD *pguard) {
     s32 aoid[8] __attribute__((aligned(16)));
     s32 coid = 0;
     for (s32 iguardact = pguard->iguardactCur; iguardact < pguard->cguardact; iguardact++) {
-        aoid[coid] = pguard->aguardact[iguardact].oid;
-        coid++;
+        aoid[coid++] = pguard->aguardact[iguardact].oid;
     }
     func_00200F58(dest, coid, 6, aoid);
     return dest;
 }
 }
 
-extern "C" void func_001F1F38(STEPGUARD *owner, int flag)
+extern "C" void func_001F1F38(STEPGUARD *pguard, int flag)
 {
     func_00205D10();
     if (flag != 0) {
-        if (owner->prig != 0)
-            owner->prig->Slot21(0);
-    } else if (owner->prig != 0) {
-        owner->prig->Slot21(1);
+        if (pguard->prig != 0)
+            pguard->prig->Slot21(0);
+    } else if (pguard->prig != 0) {
+        pguard->prig->Slot21(1);
     }
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 
@@ -260,43 +250,24 @@ extern s32 B_00452148;
 
 extern s32 B_00452170;
 
-void StaticInitSoSlotheaps(s32 fConstruct, s32 priority) {
-    s32 count1;
-    s32 count2;
-    s32 count3;
-    s32 count4;
-    s32 count5;
-    s32 count6;
-
-    if ((priority == 0xFFFF) && (fConstruct != 0)) {
-        count1 = B_002DD2E0 + 1;
-        B_002DD2E0 = count1;
-        if (count1 == 1) {
+void StaticInitSoSlotheaps(s32 initialize, s32 priority) {
+    if ((priority == 0xFFFF) && (initialize != 0)) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        count2 = B_002DD2E4 + 1;
-        B_002DD2E4 = count2;
-        if (count2 == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        count3 = B_002DD2E8 + 1;
-        B_002DD2E8 = count3;
-        if (count3 == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        count4 = B_002DD2EC + 1;
-        B_002DD2EC = count4;
-        if (count4 == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        count5 = B_002DD2F0 + 1;
-        B_002DD2F0 = count5;
-        if (count5 == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        count6 = B_002DD2F4 + 1;
-        B_002DD2F4 = count6;
-        if (count6 == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }
@@ -304,7 +275,7 @@ void StaticInitSoSlotheaps(s32 fConstruct, s32 priority) {
 }
 
 extern "C" {
-s32 StaticInitSoSlotheaps_1F20E8(s32, s32);    /* extern */
+s32 StaticInitSoSlotheaps_1F20E8(s32, s32);
 
 void func_001F20E8(void) {
     StaticInitSoSlotheaps_1F20E8(1, 0xFFFF);

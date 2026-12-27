@@ -22,15 +22,15 @@ extern "C" QW PosLoWorld(void *);
 
 extern "C" QW *PmatLoWorld(void *);
 
-/* whether the player's attachment hides him from an object: by attachment kind and, for kinds 0 and 13, the side he faces */
-extern "C" int func_00154770(LO *plo, JT *pjt)
+/* whether the player's attachment hides him from a sensor: by attachment kind and, for kinds 0 and 13, the side he faces */
+extern "C" int func_00154770(LO *ploSensor, JT *pjt)
 {
     if (!FIsBasicDerivedFrom(pjt, 0x34))
         return 0;
     if (pjt->field_0x4CC == -1)
         return 0;
     VECTOR offset;
-    *(QW *)&offset = VectorSub(PosLoWorld(pjt), PosLoWorld(plo));
+    *(QW *)&offset = VectorSub(PosLoWorld(pjt), PosLoWorld(ploSensor));
     switch (pjt->attachKind) {
     case 0:
     case 13: {

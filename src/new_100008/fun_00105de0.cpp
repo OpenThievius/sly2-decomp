@@ -7,10 +7,10 @@ extern "C" void func_00170B60(BASIC *, void *);
 CRef func_00105DE0(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {0xA};
-    VECTOR value;
-    RefSetArgsFromSplice(1, args, aotyp, &value);
+    VECTOR payload;
+    RefSetArgsFromSplice(1, args, aotyp, &payload);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_00170B60(object, &value);
+    func_00170B60(object, &payload);
     return ref;
 }

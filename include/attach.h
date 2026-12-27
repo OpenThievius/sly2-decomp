@@ -20,8 +20,8 @@ struct ATTACH {
     /* 0x018 */ s32 imember;    /* StartAttach: the target's member index (func_001942F0 passes it to AddSafePointOnMember) */
     /* 0x01C */ f32 u;          /* SetAttachSubstate: FindCrvClosestPointAll stores the curve parameter, EvaluateCrvFromU takes it */
     /* 0x020 */ f32 value;      /* func_001942F0 passes it to AddSafePointOnMember (kinds 3, 0 and 13) */
-    /* 0x024 */ s32 fForward;   /* SetAttachSubstate: from the curve direction against the player's heading (kind 3) */
-    /* 0x028 */ s32 field_0x28; /* SetAttachSubstate sets -1 (kind 3) */
+    /* 0x024 */ s32 fReverse;   /* kind 3: the player moves toward the curve's start (UpdateAttachMotion); SetAttachSubstate sets it from the heading */
+    /* 0x028 */ s32 dirStick;   /* kind 3: the way along the curve the stick last chose, 0 forward, 1 back, -1 none (UpdateAttachMotion) */
     /* 0x02C */ s32 field_0x2C; /* SetAttachSubstate sets -1 */
     u8 unknown_0x30[0x4];
     /* 0x034 */ s32 field_0x34; /* SetAttachSubstate clears it */

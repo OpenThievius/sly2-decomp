@@ -2,6 +2,7 @@
 #include "sly2.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "attachpole.h"
 #include "clock.h"
 
 #include "attach.h"
@@ -72,8 +73,13 @@ static inline void NormalizeOrFallback(QW *presult, QW *pvector, QW fallback)
     *presult = length;
 }
 
-/* sets flags of the object's world entry, or of the object itself before it has one: LO's word at 0x40 holds either (lo.h). Bit 0
-   marks the flags, so an even word is the entry's address. */
+/* an object of a kind 7 attach, as the change of substate reads it */
+struct ATTACHVAULTVIEW : LO {
+    u8 unknown_0x50[0x10C];
+    /* 0x15C */ LO *ploPlace; /* the object whose place and heading the player takes from the vault */
+};
+
+/* sets flags of the object's world entry, or of the object itself before it has one (LO::grfSw, lo.h) */
 static inline void SetGrfFlag(LO *plo, u32 grf)
 {
     u32 grfCur = plo->grfSw;
@@ -120,16 +126,16 @@ extern "C" void SetAttachSubstate(ATTACH *pattach, int substate)
             plo->HandleSpliceEvent(5, 0, 0, 0, 0);
             SubscribeLoObject(plo, pattach->pjt);
             func_00204F78(pattach->pjt, (SO *)plo, 1);
-            pattach->field_0x28 = -1;
+            pattach->dirStick = -1;
             VECTOR dpos;
             VECTOR tangent;
             EvaluateCrvFromU((CRV *)plo, pattach->u, &pattach->pjt->posWorld, (QW *)&tangent);
-            /* retail's bug, kept: the tangent goes to sp+0x10 and is never read; only z of dpos (sp+0) is set before it is normalised */
+            // Bug: the curve's tangent is never read: the direction normalised here is dpos, of which only z is set.
             dpos.z = 0.0f;
             NormalizeOrFallback((QW *)&dpos, (QW *)&dpos, g_2a2da0);
             QW dir = *(QW *)&dpos;
             MATRIX4 *pmat = PmatLoWorld(pattach->pjt);
-            pattach->fForward = LaneX(DotProduct(dir, pmat->row[0])) < D_FLT_002BF63C;
+            pattach->fReverse = LaneX(DotProduct(dir, pmat->row[0])) < D_FLT_002BF63C;
             break;
         }
         case 2: {
@@ -157,13 +163,13 @@ extern "C" void SetAttachSubstate(ATTACH *pattach, int substate)
         case 9:
         case 10: {
             LO *plo = pattach->ptarget;
-            if (*(LO **)((char *)plo + 0x15C) != 0) {
-                QW pos = PosLoWorld(*(LO **)((char *)plo + 0x15C));
+            if (((ATTACHVAULTVIEW *)plo)->ploPlace != 0) {
+                QW pos = PosLoWorld(((ATTACHVAULTVIEW *)plo)->ploPlace);
                 pattach->pjt->TranslateToPos(VectorSub(pos, pattach->pjt->posLocal));
                 SLY *pjt = pattach->pjt;
-                VectorHolder scale = VectorHolderFromMemory(pjt->field_0x1048); // retail: lw $a0,0x1048($v1); qmtc2.ni $a0
+                VectorHolder scale = VectorHolderFromMemory(pjt->field_0x1048);
                 pjt->look = ScaleAddX(pos, g_2a2dc0, scale.m_q);
-                SetStepRadTargetDir(pattach->pjt, PmatLoWorld(*(LO **)((char *)plo + 0x15C))->row[0]);
+                SetStepRadTargetDir(pattach->pjt, PmatLoWorld(((ATTACHVAULTVIEW *)plo)->ploPlace)->row[0]);
                 pattach->pjt->Slot30(&pattach->pjt->matHeading);
                 pattach->pjt->Slot35(g_2a2dd0);
                 pattach->pjt->Slot36(g_2a2dd0);
@@ -279,7 +285,7 @@ extern "C" void SetAttachSubstate(ATTACH *pattach, int substate)
             grfLookats = 7;
             break;
         case 3:
-            if (*(int *)((char *)pattach->ptarget + 0x1BC) != 0 && pattach->pasegSwing != 0) {
+            if (((ATTACHPOLE *)pattach->ptarget)->fSwing != 0 && pattach->pasegSwing != 0) {
                 paseg = pattach->pasegSwing;
                 pattach->uLean = pattach->duLean = 0.0f;
             } else {
@@ -367,7 +373,7 @@ extern "C" void SetAttachSubstate(ATTACH *pattach, int substate)
                     }
                 }
             }
-                break;
+            break;
         case 0xD:
             paseg = pattach->apasegBlendA[0];
             break;
@@ -402,8 +408,8 @@ extern "C" void SetAttachSubstate(ATTACH *pattach, int substate)
     case 7: {
         LO *plo = pattach->ptarget;
         paseg = pattach->pasegVault;
-        if (*(LO **)((char *)plo + 0x15C) != 0) {
-            MATRIX3Q mat = *(MATRIX3Q *)PmatLoWorld(*(LO **)((char *)plo + 0x15C));
+        if (((ATTACHVAULTVIEW *)plo)->ploPlace != 0) {
+            MATRIX3Q mat = *(MATRIX3Q *)PmatLoWorld(((ATTACHVAULTVIEW *)plo)->ploPlace);
             SetStepRadTargetDir(pattach->pjt, mat.row[0]);
         }
         pattach->pjt->velGoal = g_2a2dd0;

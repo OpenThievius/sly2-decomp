@@ -18,29 +18,20 @@ extern SW B_003DD490;
 extern const PMFCONSTANT D_002A8270;
 }
 
-static inline int FIsInline(unsigned flags)
-{
-    return (flags & 1) == 0;
-}
-
 extern "C" void AddSoLoHierarchy(SO *pso)
 {
     CListWalk walk(&pso->dlChild);
     AddLoHierarchy(pso);
     UpdateAloXfWorld(pso);
     AddSoGeomsToOxa(pso);
-    u32 grf = pso->grfSw;
-    if (FIsInline(grf)) {
+    if (!(pso->grfSw & 1)) {
         pso->pgrfentry->grf |= 0x14;
     } else {
-        pso->grfSw = grf | 0x14;
+        pso->grfSw |= 0x14;
     }
     PHYS *pphys = pso->pphys;
-    LINK *hasXr = 0;
-    if (pphys != 0) {
-        hasXr = pphys->plink;
-    }
-    if (hasXr != 0) {
+    LINK *plink = pphys != 0 ? pphys->plink : 0;
+    if (plink != 0) {
         PZGRAPH *pgraph = B_003DD490.ppzgraph;
         if (pgraph != 0 && pgraph->fHookedUp != 0) {
             func_001F37C8(pso, PpathzoneFindPos(PosLoWorld(pso), 1));

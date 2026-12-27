@@ -12,19 +12,19 @@
 
 void CopyAb__FPvT0Ui(void *, void *, u32);
 
-void CopyVehicleGun(VEHICLEGUN *arg0, VEHICLEGUN *arg1) {
-    CopyAb__FPvT0Ui(arg0->field_0x14, arg1->field_0x14, 0x9C);
+void CopyVehicleGun(VEHICLEGUN *gun, VEHICLEGUN *gunBase) {
+    CopyAb__FPvT0Ui(gun->field_0x14, gunBase->field_0x14, sizeof(VEHICLEGUN) - 0x14);
 }
 
 int FVehicleGunHasAmmo(VEHICLEGUN *gun) {
-    return !(gun->pvehicle->aammo[gun->iammo].cammo < gun->cost);
+    return gun->pvehicle->aammo[gun->iammo].cammo >= gun->cost;
 }
 
 extern "C" void SpendVehicleGunAmmo(VEHICLEGUN *gun)
 {
     s32 *slot = &gun->pvehicle->aammo[gun->iammo].cammo;
     int left = *slot - gun->cost;
-    *slot = (left > -1) ? left : 0;
+    *slot = left < 0 ? 0 : left;
 }
 
 struct SM;
@@ -38,7 +38,7 @@ extern "C" void func_001D4E68(AMMOPICKUP *object) {
     u32 flags = object->grfSw;
     object->cammo = 0x1E;
     object->state = -1;
-    if ((flags ^ 1) & 1) {
+    if (!(flags & 1)) {
         object->pgrfentry->grf |= 2;
         return;
     }

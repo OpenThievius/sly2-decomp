@@ -15,20 +15,20 @@ void SetBentleyAimState(BENTLEY *, int);
 void ThrowBentleyBomb(BENTLEY *pbentley, int grfGeom)
 {
     CalcBentleyBombTarget(pbentley);
-    int pool;
+    int ppool;
     switch (pbentley->field_0x16D8) {
     case 0:
-        pool = pbentley->field_0x16DC;
+        ppool = pbentley->field_0x16DC;
         break;
     case 1:
-        pool = pbentley->field_0x16E0;
+        ppool = pbentley->field_0x16E0;
         break;
     default:
         return;
     }
-    if (pool == 0)
+    if (ppool == 0)
         return;
-    SO *pbomb = PloLeaseCloneObject(pool, 0);
+    SO *pbomb = PloLeaseCloneObject(ppool, 0);
     if (pbomb == 0)
         return;
     pbomb->ageom->grftak = grfGeom;

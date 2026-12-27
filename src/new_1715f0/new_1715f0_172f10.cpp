@@ -18,9 +18,9 @@ extern const float RO_FLT_002A53D4;
 extern "C" void func_00172F10(GOALSEARCH *pgoal)
 {
     if (pgoal->ispot < 4) {
-        void *pgoalFollow = pgoal->pgoalChild;
+        void *pgoalGoto = pgoal->pgoalChild;
         if (pgoal->field_0x3C == RO_FLT_002A53D4) {
-            if (GoalGoto_FArrived(pgoalFollow))
+            if (GoalGoto_FArrived(pgoalGoto))
                 pgoal->field_0x3C = g_2dded0.t + 1.0f;
         }
         if (g_2dded0.t < pgoal->field_0x3C)
@@ -33,7 +33,7 @@ extern "C" void func_00172F10(GOALSEARCH *pgoal)
         GOALTARGET target;
         func_002562A8(&target);
         target.pos = pspot->pos;
-        SetGoalTarget(pgoalFollow, &target);
+        SetGoalTarget(pgoalGoto, &target);
         pgoal->field_0x3C = RO_FLT_002A53D4;
     }
 }

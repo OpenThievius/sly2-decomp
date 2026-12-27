@@ -10,7 +10,7 @@ struct SEQNODE_KEY {
     u8 unknown_0x8[0x8];
     /* 0x10 */ int key;
 };
-/* a sequence node, only the members this search reads */
+/* a sequence node (SEQNODE of AddJsgContext_file.cpp), only the members this search reads */
 struct SEQNODE {
     u8 unknown_0x0[0x28];
     /* 0x28 */ SEQNODE_KEY *precFirst;

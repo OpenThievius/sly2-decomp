@@ -7,10 +7,10 @@
 #define CLASS_ID_PO 0x32
 #define CLASS_ID_LIQUID_VOLUME 0x59
 
-struct RIP;
+#include "rip.h"
+
 extern "C" {
 int FIsBasicDerivedFrom(void *, int);
-void RemoveRip(RIP *);
 int HandleEffectContact(RIP *, GEOM *, QW, QW);
 }
 

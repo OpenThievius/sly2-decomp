@@ -17,7 +17,7 @@ extern "C" void func_0017D058(GOALB9 *pgoal, int state)
             GOALANIM *panim = (GOALANIM *)func_00205438(GOAL_GUARD(pgoal), 0x9D);
             panim->sgs = 2;
             panim->Activate();
-            pgoal->field_0x3C = 0;
+            pgoal->svPath = 0.0f;
         }
     } else {
         GOALANIM *panim = (GOALANIM *)func_00205438(GOAL_GUARD(pgoal), 0x9D);

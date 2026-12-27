@@ -6,11 +6,11 @@ extern "C" void AddScriptPause(BASIC *, float);
 
 CRef func_00106010(BASIC *object, int count, CRef *args)
 {
-    int aotyp = 1;
-    float value;
-    RefSetArgsFromSplice(1, args, &aotyp, &value);
+    int aotyp[1] = {0x1};
+    float seconds;
+    RefSetArgsFromSplice(1, args, aotyp, &seconds);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddScriptPause(object, value);
+    AddScriptPause(object, seconds);
     return ref;
 }

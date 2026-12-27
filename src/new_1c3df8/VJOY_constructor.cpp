@@ -6,13 +6,13 @@ extern "C" {
 void AppendSlEntry(void *, JOY *);
 extern char D_002CA240;
 
-JOY *VJOY_constructor(JOY *pjoy, s32 arg1) {
+JOY *VJOY_constructor(JOY *pjoy, s32 ppo) {
     pjoy->field_0x0 = 0;
     pjoy->field_0x4 = 0;
     pjoy->pvtbl = &D_002CA240;
     ResetVjoy(pjoy);
     pjoy->vjoym = -1;
-    pjoy->field_0x7C = arg1;
+    pjoy->field_0x7C = ppo;
     AppendSlEntry(&B_003DD490.pvjoyFirst, pjoy);
     return pjoy;
 }

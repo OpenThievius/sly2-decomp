@@ -44,7 +44,7 @@ extern "C" void GoalKnockDown_Activate(GOALHIT *pgoal)
             for (int iguardact = GOAL_GUARD(pgoal)->iguardactCur; iguardact < GOAL_GUARD(pgoal)->cguardact; iguardact++) {
                 GUARDACT *pguardact = &GOAL_GUARD(pgoal)->aguardact[iguardact];
                 if (pguardact->oid == 0x2B3)
-                    cprize += pguardact->unkC;
+                    cprize += pguardact->cprize;
             }
             cprize = (cprize + 1) / 2;
         }

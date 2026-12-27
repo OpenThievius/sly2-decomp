@@ -5,11 +5,10 @@
 extern SW B_003DD490;
 extern "C" {
 
+/* gives an object that has none a root slot */
 void func_001A53A0(LO *plo) {
-    LO **pproot;
-
     if (plo->prootEntry == 0) {
-        pproot = (LO **)PvAllocSlotheapImpl(&B_003DD490.slotheapRoot);
+        LO **pproot = (LO **)PvAllocSlotheapImpl(&B_003DD490.slotheapRoot);
         plo->prootEntry = pproot;
         *pproot = plo;
     }

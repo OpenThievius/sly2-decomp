@@ -16,19 +16,19 @@ extern "C" void func_00146560(GOALPARTNERATTACK *pgoal, JOY *pvjoy)
 {
     Goal_FillVjoy(pgoal, pvjoy);
     int state = pgoal->state;
-    if (state < 3) {
-        if (state >= 0) {
+    if (state < GOALPARTNERATTACKSTATE_Jump) {
+        if (state >= GOALPARTNERATTACKSTATE_Face) {
             QW target = PosLoWorld(pgoal->ploTarget);
-            QW owner = PosLoWorld(pgoal->pstep);
-            QW diff = VectorSub(target, owner);
+            QW self = PosLoWorld(pgoal->pstep);
+            QW diff = VectorSub(target, self);
             float speed = 1.0f;
-            if (pgoal->state == 0)
+            if (pgoal->state == GOALPARTNERATTACKSTATE_Face)
                 speed = 0.1f;
             float x = LaneX(diff);
             float y = LaneX(RotateWords3(diff));
             pvjoy->uStick = speed;
             pvjoy->radStick = atan2f(y, x);
-            if (pgoal->state == 2) {
+            if (pgoal->state == GOALPARTNERATTACKSTATE_Attack) {
                 if (g_2dded0.t - pgoal->tState < 0.1f) {
                     pvjoy->grfbtn |= 0x80;
                     UpdateVjoyPressTimes(pvjoy);

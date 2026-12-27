@@ -3,12 +3,9 @@
 #include "geom.h"
 extern "C" {
 void func_001F2AD0(SO *pso, GEOM *pgeom) {
-    u64 flag = 1UL << 50;
-    u64 grf = pgeom->grf;
-    if (!(grf & flag)) {
-        pgeom->grf = grf | flag;
-        s64 bit = (pso->grfo >> 0x3C) & 1;
-        if (bit) {
+    if (!(pgeom->grf & (1UL << 50))) {
+        pgeom->grf |= 1UL << 50;
+        if ((int)(pso->grfo >> 0x3C) & 1) {
             RemoveSoGeomFromOxa(pso, pgeom);
         }
     }

@@ -5,6 +5,6 @@ extern "C" {
 
 void GadgetMenu_InitPage(GADGETMENU *menu) {
     menu->page = -1;
-    menu->clock = g_2dded0.tReal;
+    menu->tPage = g_2dded0.tReal;
 }
 }

@@ -5,9 +5,11 @@ extern "C" void SetAttachSubstate(ATTACH *, int);
 extern "C" void SetJtJtcs(SLY *, int);
 extern "C" void EnsureAloSfx__FP3ALO(SLY *);
 extern "C" void Carry_SetState(u8 *pcarry, int);
+
+/* Ends the current attach and starts one of `kind` on the target, in that kind's first substate. */
 extern "C" void StartAttach(ATTACH *pattach, unsigned kind, LO *ptarget, s32 imember)
 {
-    int sub;
+    int substate;
     SetAttachSubstate(pattach, -1);
     pattach->kind = kind;
     pattach->t = g_2dded0.t;
@@ -18,38 +20,38 @@ extern "C" void StartAttach(ATTACH *pattach, unsigned kind, LO *ptarget, s32 ime
     switch (kind) {
     case 0:
     case 13:
-        sub = 5;
+        substate = 5;
         break;
     case 6: {
-        SLY *jt = pattach->pjt;
-        sub = 0;
-        jt->field_0x1854 = ptarget;
-        SetJtJtcs(jt, 0);
-        EnsureAloSfx__FP3ALO(jt);
+        SLY *psly = pattach->pjt;
+        substate = 0;
+        psly->field_0x1854 = ptarget;
+        SetJtJtcs(psly, 0);
+        EnsureAloSfx__FP3ALO(psly);
         break;
     }
     case 5:
     case 9:
         pattach->carryTarget = pattach->ptarget;
         Carry_SetState(pattach->carry, 0);
-        sub = 0;
+        substate = 0;
         break;
     case 8:
-        sub = 7;
-        goto forget;
+        substate = 7;
+        ForgetJtGuards(pattach);
+        break;
     case 1:
-        sub = 0;
-    forget:
+        substate = 0;
         ForgetJtGuards(pattach);
         break;
     case 11:
     case 12:
-        sub = 0;
+        substate = 0;
         pattach->noHold = 1;
         break;
     default:
-        sub = 0;
+        substate = 0;
         break;
     }
-    SetAttachSubstate(pattach, sub);
+    SetAttachSubstate(pattach, substate);
 }

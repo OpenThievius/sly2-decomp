@@ -2,10 +2,10 @@
 #include "blot.h"
 extern "C" {
 void ShowCoinBlot(SW *psw) {
-    BLOT *target = (BLOT *)psw->ahudblot[1].plo;
-    if (target != 0) {
-        target->Select(-1);
-        func_00212A30(target);
+    BLOT *pblot = (BLOT *)psw->ahudblot[1].plo;
+    if (pblot != 0) {
+        pblot->Select(-1);
+        func_00212A30(pblot);
     }
 }
 }

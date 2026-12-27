@@ -46,7 +46,7 @@ extern "C" void UpdateSwCallbacks(SW *psw)
     while (!FIsSlEmpty(&psw->pcbFirst)) {
         CB *pcb = psw->pcbFirst;
         ClearSl(&psw->pcbFirst);
-        for (; pcb != 0; ) {
+        while (pcb != 0) {
 #ifdef __mips__
             PMF pmf;
             *(BYTES8 *)&pmf = pcb->pmf;

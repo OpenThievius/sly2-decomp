@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "attach.h"
 extern "C" {
-void Carry_Init(u8 *pcarry);                         /* extern */
-void func_0020B840(u8 *prun, SLY *pjt, s32 mode);    /* extern */
+void Carry_Init(u8 *pcarry);
+void func_0020B840(u8 *prun, SLY *pjt, s32 mode);
 void InitAttach(ATTACH *pattach, SLY *pjt) {
     pattach->pjt = pjt;
     pattach->kind = -1;

@@ -8,13 +8,13 @@ void CloneVehicle(VEHICLE *vehicle, VEHICLE *base)
 {
     ClonePo(vehicle, base);
     for (int index = 0; index < vehicle->cgun; index++) {
-        VEHICLEGUN *old = vehicle->apgun[index];
-        VEHICLEGUN *gun = (VEHICLEGUN *)__builtin_new(0xB0);
+        VEHICLEGUN *gunBase = vehicle->apgun[index];
+        VEHICLEGUN *gun = (VEHICLEGUN *)__builtin_new(sizeof(VEHICLEGUN));
         gun->pframe = 0;
         gun->psidebag = 0;
         gun->vtable = &D_002C94A0;
         InitVehicleGun(gun, vehicle);
-        CopyVehicleGun(gun, old);
+        CopyVehicleGun(gun, gunBase);
         vehicle->apgun[index] = gun;
     }
 }

@@ -12,7 +12,7 @@ int func_00165C28(const void *, const void *);
 }
 extern "C" void JobMenu_BuildList(JOBMENU *menu)
 {
-    TASKFRAME local;
+    TASKFRAME tasks;
     for (int index = 0; index < menu->cent; index++) {
         JOBROW *item = &menu->aent[index];
         if (item->label != -1) {
@@ -27,14 +27,14 @@ extern "C" void JobMenu_BuildList(JOBMENU *menu)
     menu->isel = 0;
     menu->cent = 0;
     memset(menu->aent, 0, 0);
-    CStackFrame_Construct(&local);
-    OrderTasks(&local.count, &local.tasks);
-    qsort(local.tasks, local.count, 4, func_00165C28);
+    CStackFrame_Construct(&tasks);
+    OrderTasks(&tasks.count, &tasks.tasks);
+    qsort(tasks.tasks, tasks.count, sizeof(TASK *), func_00165C28);
     switch (menu->page) {
-    case 0: {
+    case JOBPAGE_Jobs: {
         JOB *previous = 0;
-        for (int index = 0; index < local.count; index++) {
-            JOB *owner = local.tasks[index]->job;
+        for (int index = 0; index < tasks.count; index++) {
+            JOB *owner = tasks.tasks[index]->job;
             if (owner != 0 && previous != owner) {
                 previous = owner;
                 if (func_00163430(owner) > 0 && owner->field_0x6C != -1) {
@@ -50,10 +50,10 @@ extern "C" void JobMenu_BuildList(JOBMENU *menu)
         }
         break;
     }
-    case 1: {
+    case JOBPAGE_Tasks: {
         int seen = 0;
-        for (int index = 0; index < local.count; index++) {
-            TASK *task = local.tasks[index];
+        for (int index = 0; index < tasks.count; index++) {
+            TASK *task = tasks.tasks[index];
             if (menu->pjobSel == task->job && task->labelId != -1) {
                 if (seen != 0 && task->state == 0)
                     break;
@@ -61,10 +61,10 @@ extern "C" void JobMenu_BuildList(JOBMENU *menu)
                 item->labelDone = -1;
                 item->label = -1;
                 item->ptask = task;
-                int flag = task->state;
-                if (flag == 1)
+                int state = task->state;
+                if (state == 1)
                     seen = 1;
-                if (flag == 0)
+                if (state == 0)
                     break;
             }
         }
@@ -74,7 +74,7 @@ extern "C" void JobMenu_BuildList(JOBMENU *menu)
     int count = menu->cent;
     int keep = menu->crowMax;
     if (count > keep) {
-        memmove(menu->aent, &menu->aent[count - keep], keep * 12);
+        memmove(menu->aent, &menu->aent[count - keep], keep * sizeof(JOBROW));
         int dropped = menu->cent - menu->crowMax;
         if (dropped < menu->isel)
             menu->isel -= dropped;
@@ -83,5 +83,5 @@ extern "C" void JobMenu_BuildList(JOBMENU *menu)
         menu->cent = menu->crowMax;
     }
     JobMenu_Select(menu, menu->isel);
-    CStackFrame_Destructor(&local, 2);
+    CStackFrame_Destructor(&tasks, 2);
 }

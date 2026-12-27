@@ -9,12 +9,12 @@ extern const ARGTYPES<3> RO_002A3F30;
 CRef func_0010C120(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<3> aotyp = RO_002A3F30;
-    int arg0;
+    int id;
     float volume;
     int pan;
-    RefSetArgsFromSplice(3, args, &aotyp, &arg0, &volume, &pan);
+    RefSetArgsFromSplice(3, args, &aotyp, &id, &volume, &pan);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_001FF108(object, arg0, volume, pan);
+    func_001FF108(object, id, volume, pan);
     return ref;
 }

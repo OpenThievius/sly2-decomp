@@ -11,8 +11,7 @@
 #define EVENT_MOVE_ENDED 0x28
 #define EVENT_TAKE_VELOCITY 0x15E
 
-/* DANCER slot 35 (Slot35), seen through its vtable pointer: the virtual call is kept by hand because the typed form (dancer->Slot35)
-   scores 17: it loads the vtable after the stores, retail loads it right after func_00204E38 returns */
+/* The table of DANCER's virtuals, read by hand: the entry is taken before the velocity is turned into the dancer's heading. */
 struct DANCERVTABLE { u8 unknown_0x0[0x118]; short delta; short index; void (*fn)(char *, QW); };
 struct DANCERVTVIEW { u8 unknown_0x0[0xC]; DANCERVTABLE *vt; };
 

@@ -5,12 +5,14 @@
 #include "swfind.h"
 #include "vehicle.h"
 #include "ammopickup.h"
+#include "clq.h"
 
 extern SW B_003DD490;
 extern "C" {
 extern const float RO_FLT_002A7810;
-extern float g_2c20c0[3];
+extern CLQ g_2c20c0;
 QW PosLoWorld(void *);
+/* the ammunition pickup it goes for: the best by distance plus its slot's bias, the current one's distance passed through g_2c20c0 */
 LO *func_001D22D0(VEHICLE *vehicle)
 {
     LO *found[16];
@@ -23,7 +25,7 @@ LO *func_001D22D0(VEHICLE *vehicle)
         QW posObject = PosLoWorld(object);
         float distance = LaneX(SqrtX(SquaredLengthXy(VectorSub(posObject, posSelf))));
         if (object == vehicle->ploChase)
-            distance = g_2c20c0[0] + distance * (g_2c20c0[1] + distance * g_2c20c0[2]);
+            distance = g_2c20c0.g0 + distance * (g_2c20c0.g1 + distance * g_2c20c0.g2);
         distance += vehicle->aammo[((AMMOPICKUP *)object)->iammo].bias;
         if (distance < bestScore) {
             bestScore = distance;

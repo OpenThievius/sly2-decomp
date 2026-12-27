@@ -18,7 +18,7 @@ extern "C" void func_001CBEB0(STEPGUARD *pguard)
 
 extern "C" int func_00208BE0(STEPGUARD *, HITFX *);
 
-/* Senses a hit effect; for one that asks for it, from an object of id 0x246, with twice the reach and twice the height range */
+/* Senses a hit effect; one with fSense 0, from an object of id 0x246, gets twice the reach and twice the height range */
 extern "C" int func_001CBEE0(STEPGUARD *pguard, HITFX *phitfx)
 {
     HITFXDEF *pdef = phitfx->pdef;

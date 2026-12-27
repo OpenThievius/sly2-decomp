@@ -1,10 +1,10 @@
 #include "types.h"
 #include "vehiclegun.h"
-extern "C" VEHICLEGUN *func_001D3FA8(VEHICLE *pvehicle, int id)
+extern "C" VEHICLEGUN *func_001D3FA8(VEHICLE *pvehicle, int oid)
 {
-    for (int i = 0; i < pvehicle->cgun; i++) {
-        if (pvehicle->apgun[i]->word_0x14 == id)
-            return pvehicle->apgun[i];
+    for (int igun = 0; igun < pvehicle->cgun; igun++) {
+        if (pvehicle->apgun[igun]->oid == oid)
+            return pvehicle->apgun[igun];
     }
     return 0;
 }

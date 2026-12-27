@@ -13,19 +13,19 @@ int FGoalNoticeDone(GOALNOTICE *);
 void func_0017BD78(GOALB2 *pgoal)
 {
     func_001EEF98(pgoal);
-    int canAlert = func_00209098((void *)pgoal->pstep);
+    int fCan = func_00209098((void *)pgoal->pstep);
     func_0017B9C0(pgoal);
     while (func_001EF0A8(pgoal) == 0) {
         int previousState = pgoal->state;
         switch (previousState) {
         case 0:
-            if (canAlert != 0)
+            if (fCan != 0)
                 func_0017B8B0(pgoal, 2);
             else if (pgoal->ppick != 0)
                 func_0017B8B0(pgoal, 1);
             break;
         case 1:
-            if (canAlert != 0)
+            if (fCan != 0)
                 func_0017B8B0(pgoal, 2);
             else if (pgoal->ppick != 0) {
                 if (pgoal->ppick != ((GOALNOTICE *)pgoal->pgoalChild)->ptarget) {
@@ -37,7 +37,7 @@ void func_0017BD78(GOALB2 *pgoal)
                 func_0017B8B0(pgoal, 0);
             break;
         case 2:
-            if (canAlert == 0)
+            if (fCan == 0)
                 func_0017B8B0(pgoal, 0);
             break;
         }

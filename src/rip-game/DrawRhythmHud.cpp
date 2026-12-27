@@ -8,12 +8,8 @@
 #include "screen.h"
 #include "cmovietext.h"
 
-#define RHYTHM_DEMONSTRATING 1
 #define RHYTHM_MODES 3
 #define BUTTON_ICONS 4
-/* RHYTHM::cursorState */
-#define CURSOR_WAITING 0
-#define CURSOR_FLYING 1
 #define TEXT_FLAGS 0xC
 
 /* the glyph text "&2o&.": the control codes around the character at 2 */

@@ -11,7 +11,7 @@ ROWS3 *PmatLoWorld(DPRIZE *);
 int NewEmitter(int);
 void SetEmitterUnpositioned(int, int);
 void ShowCoinBlot(SW *);
-extern "C" void bevy_camera_follow_activity(void *, int, DPRIZE *);
+void bevy_camera_follow_activity(void *, int, DPRIZE *);
 void SetDprizeDprizes(DPRIZE *, int);
 void func_001C67A0(DPRIZECOIN *, int);
 extern SW B_003DD490;
@@ -19,15 +19,15 @@ extern void *D_002C0DA0[28];
 extern char B_002DEB30;
 }
 
-// SetDprizeCoinDprizes (slot 76 of the coin)
+// SetDprizeCoinDprizes
 void func_001C65F8(DPRIZECOIN *pcoin, int dprizes)
 {
     if (pcoin->dprizes == dprizes) return;
     switch (dprizes) {
-    case 0:
+    case DPRIZES_IDLE:
         pcoin->wait = GRandInRange(pcoin->waitMin, pcoin->waitMax);
         break;
-    case 1: {
+    case DPRIZES_COLLECTED: {
         RIPHUDSPOT *prip = (RIPHUDSPOT *)CreateEffect(&B_003DD490, 9, 0);
         if (prip) {
             const RIPVTENTRY *pentry = &prip->pvtrip->slot1;
@@ -46,15 +46,8 @@ void func_001C65F8(DPRIZECOIN *pcoin, int dprizes)
             func_001C67A0(pcoin, 0);
         }
         SetEmitterUnpositioned(NewEmitter(0x29), 0);
-        MSGSINK *psink = (MSGSINK *)pcoin->aoidploB[1].plo;
-        if (psink) {
-            SINKMSG loc;
-            sptr *msg = loc.aw;
-            msg[0] = 1;
-            msg[1] = (sptr)pcoin;
-            psink->Notify(msg);
-        }
-        dprizes = 2;
+        NotifyDprizeSink(pcoin->aoidploB[1].plo, pcoin);
+        dprizes = DPRIZES_HIDDEN;
         pcoin->HandleSpliceEvent(5, 0, 0, 0, 0);
         ShowCoinBlot(&B_003DD490);
         bevy_camera_follow_activity(&B_002DEB30, 0x12, pcoin);

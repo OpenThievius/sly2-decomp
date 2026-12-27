@@ -6,7 +6,7 @@ extern "C" void AddBrkTouchClass(BASIC *, int cid);
 
 CRef func_0010B9E8(BASIC *object, int count, CRef *args)
 {
-    int aotyp[1] = {6};
+    int aotyp[1] = {0x6};
     int cid;
     RefSetArgsFromSplice(1, args, aotyp, &cid);
     CRef ref;

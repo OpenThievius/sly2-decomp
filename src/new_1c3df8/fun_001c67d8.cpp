@@ -1,12 +1,11 @@
 #include "dprize.h"
 extern "C" void InitDprize(DPRIZE *);
 
-/* InitDprizeCharm */
+// InitDprizeCharm
 void func_001C67D8(DPRIZECHARM *pcharm)
 {
     InitDprize(pcharm);
     pcharm->field_0x1D8 = 45.0f;
-    pcharm->field_0x1DC = 75.0f;
     pcharm->field_0x1DC = 75.0f;
     pcharm->field_0x1D0 = 250.0f;
     pcharm->field_0x1D4 = 50.0f;

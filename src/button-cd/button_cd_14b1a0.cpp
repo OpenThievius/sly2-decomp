@@ -6,6 +6,8 @@
 #include "stepguard.h"
 #include "goals.h"
 #include "sw.h"
+#include "goalpatrol.h"
+#include "clq.h"
 #include "types.h"
 #include "vu0inline.h"
 #include "ps2inline.h"
@@ -22,24 +24,20 @@ void func_0014B1A0(STEPGUARD *self)
 }
 
 extern "C" {
-struct PLOGUARD : STEPGUARD {
-    s32 field_0x1010; /* PloNew result: func_0014B1D8 (the only reader seen) */
-};
+LO *PloNew(s32, s32, s32, s32);
 
-s32 PloNew(s32, s32, s32, s32);
+void PostGuardLoad(STEPGUARD *);
 
-void PostGuardLoad();
-
-void func_0014B1D8(PLOGUARD *guard) {
-    PostGuardLoad();
-    guard->field_0x1010 = PloNew(3, 0, 0x62B, -1);
+void func_0014B1D8(PATROLGUARD *pguard) {
+    PostGuardLoad(pguard);
+    pguard->ploLookAt = PloNew(3, 0, 0x62B, -1);
 }
 }
 
 extern "C" {
 struct MSGARGS {
     STEPGUARD *pguard;
-    LO *plo; /* the object whose sensor entry changes: func_00154038 looks it up in the guard's sensor */
+    LO *plo; /* the object whose sensor entry changes */
 };
 
 s32 FIsGuardInSgs(STEPGUARD *, s32);
@@ -48,12 +46,12 @@ void HandleStepguardMessage(STEPGUARD *, s32, MSGARGS *);
 
 void func_00154038(SENSOR *, LO *, s32);
 
-void func_0014B218(STEPGUARD *pguard, s32 message, MSGARGS *pmsgargs) {
-    HandleStepguardMessage(pguard, message, pmsgargs);
-    if ((FIsGuardInSgs(pguard, 0x24) == 0) && (message == 0xB)) {
-        STEPGUARD *pguardSender = pmsgargs->pguard;
+void func_0014B218(STEPGUARD *pguard, s32 msgid, MSGARGS *pmsg) {
+    HandleStepguardMessage(pguard, msgid, pmsg);
+    if ((FIsGuardInSgs(pguard, 0x24) == 0) && (msgid == 0xB)) {
+        STEPGUARD *pguardSender = pmsg->pguard;
         if (pguardSender == pguard) {
-            func_00154038(pguardSender->psensor, pmsgargs->plo, 1);
+            func_00154038(pguardSender->psensor, pmsg->plo, 1);
         }
     }
 }
@@ -65,10 +63,10 @@ extern "C" QW PosLoWorld(LO *);
 
 extern "C" void *func_002082D0(STEPGUARD *);
 
-extern "C" float g_2bd4b0[3];
+extern "C" CLQ g_2bd4b0;
 
-/* The object the guard's sensor picks: field_0x390 is read as an object here (its grfo bit 60), pbasicAlert is the one that gets
-   its distance rescaled by the curve in g_2bd4b0. */
+/* Picks the object the guard attends to (func_002082D0's pick in sgs 0x24): field_0x390 while bit 60 of its grfo is set, else the best ranked and nearest of the
+   objects its sensor senses; the distance to the current alert object is first rescaled by the curve g_2bd4b0. */
 extern "C" LO *func_0014B290(STEPGUARD *pguard)
 {
     if (FIsGuardInSgs(pguard, 0x24) != 0)
@@ -79,12 +77,9 @@ extern "C" LO *func_0014B290(STEPGUARD *pguard)
     QW origin;
     int index;
     LO *plo = (LO *)pguard->field_0x390;
-    if (plo != 0) {
-        if ((int)(plo->grfo >> 60) & 1) {
-            result = plo;
-            goto done;
-        }
-    }
+    if (plo != 0 && ((int)(plo->grfo >> 60) & 1)) {
+        result = plo;
+    } else {
     bestDistance = 3.4028235e38f;
     bestRank = 0x3E7;
     origin = PosLoWorld(pguard);
@@ -103,7 +98,7 @@ extern "C" LO *func_0014B290(STEPGUARD *pguard)
         BASIC *pbasicNow = pguard->pbasicAlert;
         float distance = LaneX(SqrtX(SquaredLength(VectorSub(origin, position))));
         if (ploNow == pbasicNow)
-            distance = g_2bd4b0[0] + distance * (g_2bd4b0[1] + distance * g_2bd4b0[2]);
+            distance = g_2bd4b0.g0 + distance * (g_2bd4b0.g1 + distance * g_2bd4b0.g2);
         if (rank < bestRank || (rank == bestRank && distance < bestDistance)) {
             bestRank = rank;
             bestDistance = distance;
@@ -111,7 +106,7 @@ extern "C" LO *func_0014B290(STEPGUARD *pguard)
         }
         }
     }
-done:
+    }
     return result;
 }
 
@@ -128,15 +123,15 @@ extern "C" void GoalBrain_SetCommand(GOALBRAIN *, GOALCMD *);
 void func_0014B468(STEPGUARD *pguard, LO *plo)
 {
     GOALCMD cmd;
-    memset(&cmd, 0, 0x70);
-    GOALBRAIN *pbrain = (GOALBRAIN *)func_00205458(pguard, 0x9C);
+    memset(&cmd, 0, sizeof(cmd));
+    GOALBRAIN *pbrain = (GOALBRAIN *)func_00205458(pguard, GOALCID_Brain);
     if (plo) {
         cmd.args.arg = plo;
-        cmd.type = 0xE;
+        cmd.type = GOALCMDK_AnimB6;
         GoalBrain_SetCommand(pbrain, &cmd);
     } else {
-        if (func_00205458(pguard, 0xB6)) {
-            cmd.type = 1;
+        if (func_00205458(pguard, GOALCID_AnimB6)) {
+            cmd.type = GOALCMDK_Idle;
             GoalBrain_SetCommand(pbrain, &cmd);
         }
     }
@@ -170,37 +165,23 @@ extern SLOTHEAP B_00452148;
 extern SLOTHEAP B_00452170;
 
 void StaticInitSlotheaps_14b508(s32 fConstruct, s32 priority) {
-    s32 count;
-
     if ((priority == 0xFFFF) && (fConstruct != 0)) {
-        count = B_002DD2E0 + 1;
-        B_002DD2E0 = count;
-        if (count == 1) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        count = B_002DD2E4 + 1;
-        B_002DD2E4 = count;
-        if (count == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        count = B_002DD2E8 + 1;
-        B_002DD2E8 = count;
-        if (count == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        count = B_002DD2EC + 1;
-        B_002DD2EC = count;
-        if (count == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        count = B_002DD2F0 + 1;
-        B_002DD2F0 = count;
-        if (count == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        count = B_002DD2F4 + 1;
-        B_002DD2F4 = count;
-        if (count == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }

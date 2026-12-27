@@ -93,8 +93,14 @@ struct ATTACHPT {
     /* 0x38 */ f32 radius;          /* func_00183F50 (its PostLoad): 1e10 until then, as in ATTACHCYL */
     u8 unknown_0x3C[0xE0 - 0x3C];
     /* 0xE0 */ struct MEMBER member;
-    u8 unknown_0x104[0xC];
+    u8 unknown_0x104[0x8];
+    /* 0x10C */ void *ploGrab;     /* func_00184130: the object that grabbed the point */
     /* 0x110 */ f32 field_0x110;   /* the constructor sets 200.0 */
+    /* 0x114 */ s32 jsg;           /* func_00184130 starts it for the grabber when nonzero */
+    /* 0x118 */ s32 crsmg;         /* AttachPt_FAddRsmg (at most 4), func_00184130 */
+    /* 0x11C */ struct RSMG arsmg[4];
+    /* 0x15C */ s32 ctaskreq;      /* AttachPt_FAddTaskStateRequest (at most 4), func_00184130 */
+    /* 0x160 */ u8 ataskreq[0x20]; /* the task state requests */
 };
 
 /* an object id and what PloFindSwObject finds for it (func_001842B0 fills three of them from their ids) */
@@ -106,7 +112,6 @@ struct OIDREF {
 /* a lift point, an ATTACHPT (its constructor func_00184268 calls the AttachPt one; LiftPt_OnGrab hands the grabber to StartMurrayLift) */
 struct LIFTPT {
     struct ATTACHPT attachpt;
-    u8 unknown_0x114[0x6C];
     /* 0x180 */ s32 field_0x180;   /* func_00184380 passes it to func_001A6AF8 */
     /* 0x184 */ struct OIDREF aref[3]; /* func_00184268 clears the ids (-1), func_001842B0 resolves them */
     /* 0x19C */ s32 oidLast;       /* func_00184268 (-1), func_00184380 compares it with the other object's member.field_0x14 */

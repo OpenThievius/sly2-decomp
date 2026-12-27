@@ -16,56 +16,54 @@ void SetSmaGoalIfReachable(SMA *, int);
 extern int D_002C2208[];
 }
 
-void SetVehicleState(VEHICLE *veh, int state)
+void SetVehicleState(VEHICLE *vehicle, int state)
 {
-    if (state == veh->state)
+    if (state == vehicle->state)
         return;
-    switch (veh->state) {
-    case 0:
-        if (veh->pblot != 0) {
-            BLOT *blot = veh->pblot;
-            blot->Select(-1);
-            PlayBlotSpriteLabel(veh->pblot, 0x34F);
-            UpdateVehicleHpBlot(veh);
+    switch (vehicle->state) {
+    case VEHICLESTATE_Parked:
+        if (vehicle->pblot != 0) {
+            vehicle->pblot->Select(-1);
+            PlayBlotSpriteLabel(vehicle->pblot, 0x34F);
+            UpdateVehicleHpBlot(vehicle);
         }
-        if (veh->sfxid != -1) {
-            void *pamb = NewEmitter(veh->sfxid);
-            SetEmitterUnpositioned(pamb, veh);
-            VirtualRefPtr_Assign((void **)&veh->pamb, pamb);
-            SetAmbRange(veh->pamb, 500.0f, 1500.0f);
-            PauseAmb(veh->pamb);
+        if (vehicle->sfxid != -1) {
+            void *pamb = NewEmitter(vehicle->sfxid);
+            SetEmitterUnpositioned(pamb, vehicle);
+            VirtualRefPtr_Assign((void **)&vehicle->pamb, pamb);
+            SetAmbRange(vehicle->pamb, 500.0f, 1500.0f);
+            PauseAmb(vehicle->pamb);
         }
-        veh->state = state;
+        vehicle->state = state;
         break;
-    case 1:
-        SetVehicleAiState(veh, -1);
-        veh->state = state;
+    case VEHICLESTATE_Ai:
+        SetVehicleAiState(vehicle, VEHICLEAI_Off);
+        vehicle->state = state;
         break;
     default:
-        veh->state = state;
+        vehicle->state = state;
         break;
     }
-    veh->tState = g_2dded0.t;
+    vehicle->tState = g_2dded0.t;
     void **ppamb;
     switch (state) {
-    case 0:
-        if (veh->pblot != 0) {
-            BLOT *blot = veh->pblot;
-            blot->Hide();
+    case VEHICLESTATE_Parked:
+        if (vehicle->pblot != 0) {
+            vehicle->pblot->Hide();
         }
-        ppamb = (void **)&veh->pamb;
+        ppamb = (void **)&vehicle->pamb;
         if (*ppamb != 0) {
             StopAmb(*ppamb, 0.0f);
             VirtualRefPtr_Assign(ppamb, 0);
         }
         break;
-    case 1:
-        SetVehicleAiState(veh, 0);
+    case VEHICLESTATE_Ai:
+        SetVehicleAiState(vehicle, VEHICLEAI_Decide);
         break;
-    case 3:
-        veh->HandleSpliceEvent(5, 0, 0, 0, 0);
+    case VEHICLESTATE_Destroyed:
+        vehicle->HandleSpliceEvent(5, 0, 0, 0, 0);
         break;
     }
-    if (veh->psma != 0 && veh->state != -1)
-        SetSmaGoalIfReachable(veh->psma, D_002C2208[veh->state]);
+    if (vehicle->psma != 0 && vehicle->state != VEHICLESTATE_None)
+        SetSmaGoalIfReachable(vehicle->psma, D_002C2208[vehicle->state]);
 }

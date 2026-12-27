@@ -7,14 +7,14 @@ extern const float RO_002A7708;
 LO *func_001C4AF8(SW *psw, QW pos)
 {
     LO *ploNearest = 0;
-    float best = RO_002A7708;
-    for (int index = 0; index < psw->clo; index++) {
-        LO *plo = psw->aplo[index];
+    float sNearest = RO_002A7708;
+    for (int ilo = 0; ilo < psw->clo; ilo++) {
+        LO *plo = psw->aplo[ilo];
         if ((plo->grfo >> 60 & 1) == 0)
             continue;
         float distance = LaneXMoved(SquaredLength(VectorSub(pos, PosLoWorld(plo))));
-        if (distance < best) {
-            best = distance;
+        if (distance < sNearest) {
+            sNearest = distance;
             ploNearest = plo;
         }
     }

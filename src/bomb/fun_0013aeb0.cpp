@@ -8,6 +8,7 @@
 #include "sw.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "vectorops.h"
 #include "bomb_api.h"
 
 void PrimeBomb(BOMB *pbomb, float dt);
@@ -19,21 +20,12 @@ int func_001C4098(SO *);
 int func_0013B1C8(SO *, LO *);
 void QueueSwCallback(SW *, void *, PMFARG, int);
 extern SW B_003DD490;
-extern const PMFCONSTANT D_002A4B10; /* the callback: a virtual member function, vtable index 0x4E */
+extern const PMFCONSTANT D_002A4B10; /* the method a sticky bomb queues for the object it sticks to */
 extern QW g_2a2da0;
 }
 
-/* the unit vector along v, or fallback when v is shorter than 0.0001 */
-static inline QW NormalizeOr(QW v, QW fallback)
-{
-    QW length = SqrtX(SquaredLength(v));
-    if (LaneX(length) < 0.0001f)
-        return fallback;
-    return ScaleByReciprocalX(v, length);
-}
-
-/* a bomb's slot 58: after SO's, looks for the contact nearest to the bomb that sets it off (any contact, one with a player, or one it can
-   stick to, by field_0x150), then primes it there or queues its sticking */
+/* Looks for the contact nearest to the bomb that sets it off (any contact, one with an object of class 0x32 that func_001C4098 accepts, or
+   one it can stick to, by field_0x150), then primes it there or queues its sticking. */
 extern "C" void func_0013AEB0(BOMB *pbomb)
 {
     func_001F4F10(pbomb);
@@ -53,12 +45,12 @@ extern "C" void func_0013AEB0(BOMB *pbomb)
 
     QW posBomb = pbomb->ageom->matWorld.row[3];
     XP *pxpBest = 0;
-    float sBest = 3.4028235e38f;
+    float distanceBest = 3.4028235e38f;
     for (OX *pox = pbomb->poxa->first; pox != 0; pox = pox->next) {
         for (XP *pxp = pox->pxp; pxp != 0; pxp = pxp->pxpNext) {
             QW delta = VectorSub(pxp->axpd[0].pos, posBomb);
-            float s = LaneX(SqrtX(SquaredLength(delta)));
-            if (sBest <= s)
+            float distance = LaneX(SqrtX(SquaredLength(delta)));
+            if (distanceBest <= distance)
                 continue;
             int fTrigger = 0;
             switch (pbomb->field_0x150) {
@@ -82,7 +74,7 @@ extern "C" void func_0013AEB0(BOMB *pbomb)
             }
             }
             if (fTrigger) {
-                sBest = s;
+                distanceBest = distance;
                 pxpBest = pxp;
             }
         }
@@ -93,7 +85,7 @@ extern "C" void func_0013AEB0(BOMB *pbomb)
     switch (pbomb->field_0x150) {
     case 0:
     case 2:
-        PrepareBombDetonation(pbomb, pxpBest->axpd[0].pos, NormalizeOr(pbomb->GetVelocityVec(), g_2a2da0));
+        PrepareBombDetonation(pbomb, pxpBest->axpd[0].pos, UnitVectorOr(pbomb->GetVelocityVec(), g_2a2da0));
         PrimeBomb(pbomb, 0.0f);
         break;
     case 1: {

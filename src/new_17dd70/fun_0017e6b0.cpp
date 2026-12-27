@@ -53,9 +53,9 @@ extern "C" void func_0017E6B0(GOALFOLLOWROUTE *pgoal, int newState)
         }
         break;
     case 1: {
-        GOALSNAPTOPOINT *pgoto = (GOALSNAPTOPOINT *)func_00205438(pgoal->pstep, GOALCID_SnapToPoint);
-        pgoto->target = pgoal->proute->awaypoint[pgoal->index];
-        pgoto->Activate();
+        GOALSNAPTOPOINT *psnap = (GOALSNAPTOPOINT *)func_00205438(pgoal->pstep, GOALCID_SnapToPoint);
+        psnap->target = pgoal->proute->awaypoint[pgoal->index];
+        psnap->Activate();
         break;
     }
     }

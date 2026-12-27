@@ -13,6 +13,9 @@ struct OXA;
 struct GEOM;
 struct RO;
 
+#define CID_SO 0x30 /* SO's class in the class table (FIsBasicDerivedFrom) */
+#define SO_CINTERACT 0x1A /* the take bits of SO::ainteract */
+
 struct SO : LO {
     virtual void Slot49(int value);     /* 49: func_0010DAF0 passes -1 */
     virtual void GetCpdefi(struct CPDEFI *pcpdefi); /* 50: GetSoCpdefi; GetCmCpdefi, GetJtCpdefi pass the CPDEFI to fill (no override reads $f12) */
@@ -65,7 +68,7 @@ struct SO : LO {
                                        func_001F7950 read the same object (+0x6C) as PHYS */
     /* 0xF0 */ QW dposPending;     /* func_001FA528 (slot 67 of the classes that have it): added to pxfLinear's position, then cleared */
     /* 0x100 */ QW drotPending;    /* the same: a rotation vector (axis times radians), applied to pxfAngular's matrix, then cleared */
-    /* 0x110 */ u8 ainteract[0x1A];    /* GrficFromAlo (reads one byte per take bit), SetAloInteract (writes it): two readers agree */
+    /* 0x110 */ u8 ainteract[SO_CINTERACT]; /* GrficFromAlo (reads one byte per take bit), SetAloInteract (writes it): two readers agree */
     u8 unknown_0x12A[0x2];
     /* 0x12C */ f32 uFade;             /* UpdateSo, InitFragile */
     /* 0x130 */ f32 duFade;            /* the same functions */

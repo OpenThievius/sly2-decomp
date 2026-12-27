@@ -42,8 +42,8 @@ extern "C" {
 SO *PaloAbsorbWkr(WKR *pwkr)
 {
     CListWalk walk(&B_003E15C0);
-    void *aargs[3];
-    void *aargs2[2];
+    void *aargMessage[3];
+    void *aargSplice[2];
     SO *palo = func_001A5BF0(pwkr->ploTarget);
     while (palo != 0) {
         WKR *pwkrOther = (WKR *)B_003E15C0.head;
@@ -60,16 +60,16 @@ SO *PaloAbsorbWkr(WKR *pwkr)
             ClearDle__FP3DLE(&pwkrCopy->dle);
             AppendDlEntry(&B_003E15C0, pwkrCopy);
             if (pwkr->flags & 0xF8) {
-                aargs[0] = palo;
-                aargs[1] = pwkr->psoSource;
-                aargs[2] = pwkr;
-                palo->PostMessage(0xB, aargs);
-                pwkr->psoSource->PostMessage(0xB, aargs);
-                aargs2[0] = &palo;
-                aargs2[1] = &pwkr->grftak;
-                pwkr->psoSource->HandleSpliceEvent(0xA, 1, 2, (sptr)aargs2, 0);
-                aargs2[0] = pwkr;
-                palo->HandleSpliceEvent(0xB, 1, 2, (sptr)aargs2, 0);
+                aargMessage[0] = palo;
+                aargMessage[1] = pwkr->psoSource;
+                aargMessage[2] = pwkr;
+                palo->PostMessage(0xB, aargMessage);
+                pwkr->psoSource->PostMessage(0xB, aargMessage);
+                aargSplice[0] = &palo;
+                aargSplice[1] = &pwkr->grftak;
+                pwkr->psoSource->HandleSpliceEvent(0xA, 1, 2, (sptr)aargSplice, 0);
+                aargSplice[0] = pwkr;
+                palo->HandleSpliceEvent(0xB, 1, 2, (sptr)aargSplice, 0);
             }
             return palo;
         }

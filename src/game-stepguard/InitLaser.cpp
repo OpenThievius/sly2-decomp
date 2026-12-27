@@ -4,12 +4,12 @@
 extern "C" void func_001DE2A0(LASER *);
 extern "C" void InitLaser(LASER *self) {
     func_001DE2A0(self);
-    int link = self->grfSw;
+    int grfSw = self->grfSw;
     self->dt = 1.0f;
     self->grfso = self->grfso & ~(1L << 35);
-    if ((link ^ 1) & 1) {
+    if ((grfSw ^ 1) & 1) {
         self->pgrfentry->grf |= 8;
         return;
     }
-    self->grfSw = link | 8;
+    self->grfSw = grfSw | 8;
 }

@@ -1,13 +1,13 @@
 #include "types.h"
 #include "vehicle.h"
 extern "C" {
-void AddVehicleAxle(VEHICLE *vehicle, int arg1, BYTES8 *arg2) {
+void AddVehicleAxle(VEHICLE *vehicle, int oid, BYTES8 *plmTurn) {
     unsigned int count = vehicle->caxle;
-    if (count < 4) {
+    if (count < sizeof(vehicle->aaxle) / sizeof(vehicle->aaxle[0])) {
         vehicle->caxle = count + 1;
         VEHICLEAXLE *axle = &vehicle->aaxle[count];
-        axle->oid = arg1;
-        axle->field_0xC = *arg2;
+        axle->oid = oid;
+        axle->field_0xC = *plmTurn;
     }
 }
 }

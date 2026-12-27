@@ -6,7 +6,7 @@ extern "C" int FAbsorbDprizeWkr(DPRIZE *pdprize, ZPD *pzpd)
 {
     if (pdprize->collectable != 0) {
         if (pzpd->grf & 8) {
-            pdprize->SetDprizes(1);
+            pdprize->SetDprizes(DPRIZES_COLLECTED);
             return 1;
         }
         return 0;

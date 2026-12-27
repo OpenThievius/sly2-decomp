@@ -4,7 +4,6 @@
 #include "splicesizes.h"
 #include "m2c_macros.h"
 #include "sly2.h"
-#include "lookrig.h"
 #include "joy.h"
 #include "vu0inline.h"
 #include "jt.h"
@@ -18,18 +17,26 @@ extern "C" QW ComputePolarOffset(float, float, float);
 
 extern "C" QW PosLoWorld(void *);
 
-/* With the stick held and a guard focused: 0 or 1, by the side of the line to the guard that the stick points to. Otherwise field_0xC. */
-extern "C" int bevy_player_p25_1374f0(LOOKRIG *prig)
+struct ORBIT {
+    /* 0x0 */ JT *pjt;
+    /* 0x4 */ int side;
+    /* 0x8 */ float t;
+    /* 0xC */ int sideActive;
+    /* 0x10 */ void *apaseg[2];
+};
+
+/* With the stick held and a guard focused: 0 or 1, by the side of the line to the guard that the stick points to. Otherwise the active side. */
+extern "C" int bevy_player_p25_1374f0(ORBIT *porbit)
 {
-    if (prig->pjt->pjoy->uStick > 0.0f && prig->pjt->field_0x10DC != 0) {
-        QW cylinder = ComputePolarOffset(prig->pjt->pjoy->radStick - 1.5707964f, 1.0f, 0.0f);
-        QW posFocus = PosLoWorld(prig->pjt->field_0x10DC);
-        QW posSelf = PosLoWorld(prig->pjt);
+    if (porbit->pjt->pjoy->uStick > 0.0f && porbit->pjt->field_0x10DC != 0) {
+        QW cylinder = ComputePolarOffset(porbit->pjt->pjoy->radStick - 1.5707964f, 1.0f, 0.0f);
+        QW posFocus = PosLoWorld(porbit->pjt->field_0x10DC);
+        QW posSelf = PosLoWorld(porbit->pjt);
         if (LaneXMoved(DotProduct(cylinder, VectorSub(posFocus, posSelf))) > 0.0f)
             return 0;
         return 1;
     }
-    return prig->field_0xC;
+    return porbit->sideActive;
 }
 
 extern "C" unsigned int D_002BC9B8[2];
@@ -41,14 +48,6 @@ extern "C" CHN *PchnFindAseg(void *, void *, int, int);
 extern "C" void RetractSmaRef(void *);
 
 extern "C" void ApplyAsegToHandle(void *, void *, int, void *, float, float);
-
-struct ORBIT {
-    /* 0x0 */ JT *pjt;
-    /* 0x4 */ int side;
-    /* 0x8 */ float t;
-    /* 0xC */ int sideActive;
-    /* 0x10 */ void *apaseg[2];
-};
 
 extern "C" void bevy_player_p25_1375d0(ORBIT *porbit, int side)
 {

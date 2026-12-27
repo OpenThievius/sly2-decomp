@@ -2,9 +2,6 @@
 #include "sly2.h"
 #include "rip.h"
 #include "clock.h"
-extern "C" void RemoveRip(RIP *effect);
-
-#define RIPG_KIND_COLLIDING 1 /* an owner whose effects collide (BounceRipgRips) */
 
 /* Removes the effect once its life is over; else tells it whether it is inside its target. */
 void UpdateRip(RIP *effect, float dt)

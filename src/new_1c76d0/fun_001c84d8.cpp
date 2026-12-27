@@ -18,7 +18,7 @@ extern QW D_002C0FF0[9]; /* the stick's direction for each of the nine cells */
 extern const float D_002C0FE8;
 }
 
-/* the keypad's cells: the stick picks one, a button presses it, and the code is complete when target equals field_0x1F0 */
+/* the keypad's cells: the stick picks one, a button presses it, and the lock opens when codeEntered equals code */
 extern "C" void func_001C84D8(KEYPAD *pkeypad)
 {
     int statePrev;
@@ -26,22 +26,21 @@ extern "C" void func_001C84D8(KEYPAD *pkeypad)
         statePrev = pkeypad->stateCell;
         if (FButtonPressedWithin(pkeypad->pjoy, 0x30, 0.0f)) {
             EnsureSggAlarm__FP3SGGP5ALARM(pkeypad->jsg, 0x655);
-            func_001C8918(pkeypad, 3);
+            func_001C8918(pkeypad, KEYCELL_Done);
         }
         switch (pkeypad->stateCell) {
-        case 0:
+        case KEYCELL_Select:
             if (FButtonPressedWithin(pkeypad->pjoy, 0xC0, 0.0f)) {
-                func_001C8918(pkeypad, 2);
+                func_001C8918(pkeypad, KEYCELL_Press);
             } else {
-                int cellPrev = pkeypad->cnt;
+                int cellPrev = pkeypad->icell;
                 float distMin = 3.402823466e+38f;
                 int cellNearest = -1;
-                unsigned cell = 0;
                 VECTORQW stick;
                 stick.q = VectorFromFloats3(pkeypad->pjoy->xLeft, pkeypad->pjoy->yLeft, 0.0f);
-                for (; cell < 9; cell++) {
+                for (unsigned cell = 0; cell < 9; cell++) {
                     float dist = LaneX(SqrtX(SquaredLength(VectorSub(stick.q, D_002C0FF0[cell]))));
-                    if (cell == pkeypad->cnt)
+                    if (cell == pkeypad->icell)
                         dist *= D_002C0FE8;
                     if (dist < distMin) {
                         distMin = dist;
@@ -49,27 +48,27 @@ extern "C" void func_001C84D8(KEYPAD *pkeypad)
                     }
                 }
                 if (cellNearest != cellPrev) {
-                    pkeypad->cnt = cellNearest;
-                    func_001C8918(pkeypad, 1);
+                    pkeypad->icell = cellNearest;
+                    func_001C8918(pkeypad, KEYCELL_Move);
                 }
             }
             break;
-        case 1: {
+        case KEYCELL_Move: {
             float t = g_2dded0.t;
             if (pkeypad->pxf->tArrive <= t)
-                func_001C8918(pkeypad, 0);
+                func_001C8918(pkeypad, KEYCELL_Select);
             break;
         }
-        case 2:
+        case KEYCELL_Press:
             if (pkeypad->hAsega == 0 || FAsegaGone((ASEGA *)pkeypad->hAsega)) {
-                int target = pkeypad->target * 10 % 1000 + 1;
-                target += pkeypad->cnt;
-                pkeypad->target = target;
-                if (target == pkeypad->field_0x1F0) {
+                int codeEntered = pkeypad->codeEntered * 10 % 1000 + 1;
+                codeEntered += pkeypad->icell;
+                pkeypad->codeEntered = codeEntered;
+                if (codeEntered == pkeypad->code) {
                     EnsureSggAlarm__FP3SGGP5ALARM(pkeypad->jsg, 0x655);
-                    func_001C8918(pkeypad, 3);
+                    func_001C8918(pkeypad, KEYCELL_Done);
                 } else {
-                    func_001C8918(pkeypad, 0);
+                    func_001C8918(pkeypad, KEYCELL_Select);
                 }
             }
             break;

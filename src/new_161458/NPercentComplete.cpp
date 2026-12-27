@@ -10,34 +10,32 @@ static inline int Clamp(int v, int lo, int hi) { if (v < lo) return lo; if (v > 
 extern "C" int NPercentComplete(void *pgame)
 {
     char frame[16];
-    int total = 0;
-    int closed = 0;
+    int ctaskCounted = 0;
+    int ctaskComplete = 0;
     CStackFrame_Construct(frame);
     ALLOCREQ req;
     ALLOCREQ *preq = &req;
-    int align = 0x10;
-    preq->cb = B_003DD490.ctask << 2;
-    preq->cbAlign = align;
-    TASK **tasks = (TASK **)AllocateZeroedBackMemory(preq);
-    int found = CploFindSwObjectsByClass(&B_003DD490, 5, 0x85, 0, B_003DD490.ctask, tasks);
-    for (int i = 0; i < found; i++) {
-        TASK *task = tasks[i];
-        if (task->cdep != 0) {
-            total++;
-            if (task->state == 3)
-                closed++;
+    preq->cb = B_003DD490.ctask * sizeof(TASK *);
+    preq->cbAlign = 0x10;
+    TASK **aptask = (TASK **)AllocateZeroedBackMemory(preq);
+    int cptask = CploFindSwObjectsByClass(&B_003DD490, 5, 0x85, 0, B_003DD490.ctask, aptask);
+    for (int i = 0; i < cptask; i++) {
+        TASK *ptask = aptask[i];
+        if (ptask->cdep != 0) {
+            ctaskCounted++;
+            if (ptask->state == 3)
+                ctaskComplete++;
         }
     }
-    if (closed == 0) {
+    if (ctaskComplete == 0) {
         CStackFrame_Destructor(frame, 2);
         return 0;
     }
-    if (closed == total) {
+    if (ctaskComplete == ctaskCounted) {
         CStackFrame_Destructor(frame, 2);
         return 100;
     }
-    int raw = closed * 100 / total;
-    int result = Clamp(raw, 1, 99);
+    int result = Clamp(ctaskComplete * 100 / ctaskCounted, 1, 99);
     CStackFrame_Destructor(frame, 2);
     return result;
 }

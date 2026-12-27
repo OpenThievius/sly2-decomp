@@ -46,7 +46,7 @@ extern "C" void func_001D41F8(VEHICLE *vehicle)
     velocity.q = bevy_camera_follow_track_heading_weight(0, vehicle, vehicle->GetVelocityVec());
     for (int iwheel = 0; iwheel < vehicle->cwheel; iwheel++) {
         VECTORQUAD pos;
-        VEHICLEWHEEL *wheel = (VEHICLEWHEEL *)&vehicle->awheel[iwheel];
+        VEHICLEWHEEL *wheel = &vehicle->awheel[iwheel];
         pos.q = ConvertXfPos(0, vehicle->pxfRoot, wheel->pxf->matWorld.row[3]);
         pos.v.x = wheel->posRest.x;
         pos.v.y = wheel->posRest.y;

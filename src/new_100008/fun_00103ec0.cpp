@@ -7,9 +7,9 @@ extern "C" int func_00171DA8(STEPGUARD *, BASIC *);
 
 extern "C" CRef func_00103EC0(STEPGUARD *guard, int count, CRef *args)
 {
-    int aotyp = 0x2071;
+    int aotyp[1] = {0x2071};
     BASIC *commandArgument;
-    CRef ref = RefSetArgsFromSplice(1, args, &aotyp, &commandArgument);
+    CRef ref = RefSetArgsFromSplice(1, args, aotyp, &commandArgument);
     ref.SetBool(func_00171DA8(guard, commandArgument) != 0);
     return ref;
 }

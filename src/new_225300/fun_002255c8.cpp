@@ -13,13 +13,13 @@ extern QW g_2a2dd0;
 extern char D_002C43D0[];
 extern char D_002C43E0[];
 }
+/* cancels the gravity on an object and pulls it toward a position with a spring */
 void func_002255C8(LO2255C8 *self, PROP2255C8 *prop)
 {
     SO *pso = prop->pso;
-    float minusOne = -1.0f;
-    QW gravity = pso->pphys->dvGravity;
-    VectorHolder scale = VectorHolderFromFloat(minusOne);
-    AddSoAcceleration(pso, VectorScaleX(gravity, scale.m_q));
+    QW dvGravity = pso->pphys->dvGravity;
+    VectorHolder scale = VectorHolderFromFloat(-1.0f);
+    AddSoAcceleration(pso, VectorScaleX(dvGravity, scale.m_q));
     QW pos;
     if (self->ploPos != 0) pos = PosLoWorld(self->ploPos);
     else pos = PosLoWorld(self);

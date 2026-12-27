@@ -7,15 +7,15 @@ extern "C" void *func_0019C870(void *, int *);
 extern "C" void func_00203D00(BENTLEY *, void *, int);
 void SetBentleyAnimBase(BENTLEY *pbentley)
 {
-    int recompute = 0;
+    int fRecompute = 0;
     void *pasegBase;
     int state = pbentley->state;
     switch (state) {
-    case 3: pasegBase = PasegAttachBase(pbentley->PvAttach(), &recompute); break;
-    case 4: pasegBase = bevy_player_p7_damage_1a23f8(pbentley->PvZap(), &recompute); break;
-    case 2: pasegBase = func_0019C870(pbentley->PvJmp(), &recompute); break;
+    case 3: pasegBase = PasegAttachBase(pbentley->PvAttach(), &fRecompute); break;
+    case 4: pasegBase = bevy_player_p7_damage_1a23f8(pbentley->PvZap(), &fRecompute); break;
+    case 2: pasegBase = func_0019C870(pbentley->PvJmp(), &fRecompute); break;
     default: pasegBase = 0;
     }
     if (!pasegBase) pasegBase = pbentley->pasegDefault;
-    func_00203D00(pbentley, pasegBase, recompute);
+    func_00203D00(pbentley, pasegBase, fRecompute);
 }

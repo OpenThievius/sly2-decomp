@@ -6,6 +6,8 @@
 #define SLY2_COIN_H
 #include "types.h"
 
+#define COIN_LOOT_MAX 32 /* the entries of COIN::aloot */
+
 /* one 0x2C-byte entry of COIN::aloot: func_001C7988 fills id, lootkc, cmesh and the two -1 words, func_001C7A10 appends a mesh to
    ameshShown, SelectCoinLootDef reads id, cmesh and ameshShown, SetCoinState formats lootkc into a name */
 struct COINLOOTDEF {
@@ -25,7 +27,7 @@ struct COIN : DPRIZE {
     /* 0x230 */ f32 waitMin;         /* DPRIZECOIN: InitDprizeCoin sets 5; SetCoinState draws the wait in state 0 */
     /* 0x234 */ f32 waitMax;
     /* 0x238 */ f32 wait;            /* UpdateCoin counts it down in state 0, then SetDprizes(5) */
-    /* 0x23C */ s32 cloot;           /* func_001C7988 (appends while below 0x20), SelectCoinLootDef */
+    /* 0x23C */ s32 cloot;           /* func_001C7988 (appends while below COIN_LOOT_MAX), SelectCoinLootDef */
     /* 0x240 */ COINLOOTDEF *aloot;  /* the same two */
     /* 0x244 */ COINLOOTDEF *cur;    /* the selected entry: func_001C7A08 clears it, func_001C7A10, SetCoinState, SelectCoinLootDef */
 };

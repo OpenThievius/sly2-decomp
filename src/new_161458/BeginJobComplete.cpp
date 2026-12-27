@@ -5,8 +5,8 @@ extern "C" {
 void SetJobEndSequence(JOB *pjob, s32 sequence);
 
 void BeginJobComplete(JOB *pjob) {
-    if (pjob->field_0xB8 != 0) {
-        SetJobEndSequence(pjob, 1);
+    if (pjob->pblotComplete != 0) {
+        SetJobEndSequence(pjob, JOBEND_Complete);
         return;
     }
     PublishJobEnd(pjob);

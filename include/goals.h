@@ -114,6 +114,7 @@ enum GOALCID {
     GOALCID_React = 0xA4,
     GOALCID_Notice = 0xA5,
     GOALCID_FollowCrvAnim = 0xA7,
+    GOALCID_FollowCrvVjoy = 0xA8,
     GOALCID_Script = 0xA9,
     GOALCID_Idle = 0xAA,
     GOALCID_Search = 0xAB,
@@ -130,7 +131,10 @@ enum GOALCID {
     GOALCID_GotoTarget = 0xB7,
     GOALCID_Goto = 0xBA,
     GOALCID_Flee = 0xBD,
-    GOALCID_SnapToPoint = 0xBF
+    GOALCID_SnapToPoint = 0xBF,
+    GOALCID_PartnerAttackMurray = 0xC3,
+    GOALCID_PartnerAttackBentley = 0xC4,
+    GOALCID_PartnerAttackSly = 0xC5
 };
 
 struct GOALCMD {
@@ -289,7 +293,7 @@ GOAL_CLASS(GOALFOLLOWCRVANIM, GOALFOLLOWCRV, GOALFOLLOWCRVANIM_FIELDS)
    GoalFollowCrvVjoy_FillVjoy. GoalPartnerFollow_SetState (state 0) gets it by class id and sets the three fields below. */
 #define GOALFOLLOWCRVVJOY_FIELDS \
     /* 0xC0 */ struct JOY *pjoy;    /* the leader's controller: GoalPartnerFollow_SetState */ \
-    /* 0xC4 */ s32 kind;            /* GoalPartnerFollow_SetState sets 8 */ \
+    /* 0xC4 */ s32 grfbtnCopy;      /* the buttons of pjoy that FillVjoy copies; GoalPartnerFollow_SetState sets 8 */ \
     /* 0xC8 */ f32 tDelay;          /* GoalPartnerFollow_SetState: a random 0.1 to 0.3 */ \
     /* 0xCC */ s32 field_0xCC;      /* func_00144E68 sets it */ \
     /* 0xD0 */ f32 field_0xD0;      /* GoalFollowCrvVjoy_Init (func_00144B28, a method of the class) sets 1.0 */ \
@@ -426,6 +430,17 @@ GOAL_CLASS(GOALGOTOTARGET, GOAL, GOALGOTOTARGET_FIELDS)
     /* 0x3C */ f32 sTarget;         /* func_0017CDB8 sets the end of the guard's curve it heads for; func_0017CE30 measures the distance to it */
 GOAL_CLASS(GOALB8, GOAL, GOALB8_FIELDS)
 
+/* GOALGOTO::state */
+enum GOALGOTOSTATE {
+    GOALGOTOSTATE_None = -1,
+    GOALGOTOSTATE_Idle = 0,
+    GOALGOTOSTATE_FollowPath = 1,
+    GOALGOTOSTATE_FollowToLink = 2, /* to the first link of the path */
+    GOALGOTOSTATE_FollowRoute = 3,  /* along that link's route */
+    GOALGOTOSTATE_Wait = 4,
+    GOALGOTOSTATE_Snap = 5
+};
+
 /* 0xBA (186) GoalGoto, 0xD0 bytes: Init func_0017D360, Activate func_0017D3B0, Deactivate func_0017D408, Update func_0017D6C8,
    GoalGoto_SetState, func_0017D8A8 (finds the path), GoalGoto_FArrived */
 #define GOALGOTO_FIELDS \
@@ -436,8 +451,8 @@ GOAL_CLASS(GOALB8, GOAL, GOALB8_FIELDS)
     /* 0x40 */ struct GOALTARGET target;   /* SetGoalTarget; func_0017D8A8 resolves it */ \
     /* 0x60 */ struct GOALTARGET targetResolved; /* func_0017D8A8: target, or the near end of the path */ \
     /* 0x80 */ struct GOALTARGET targetSnap; /* GoalGoto_SetState (state 5) copies it to the snap goal's target */ \
-    /* 0xA0 */ f32 field_0xA0;      /* GoalGoto_Init writes the smallest float */ \
-    /* 0xA4 */ s32 field_0xA4;      /* GoalGoto_Init copies it from the world's word at 0x28 (B_003E1A5C) */ \
+    /* 0xA0 */ f32 field_0xA0;      /* the clock at the last GoalGoto_Replan; GoalGoto_Init and SetGoalTarget write -FLT_MAX */ \
+    /* 0xA4 */ s32 stampPzgraph;    /* the path graph's stamp at the last plan: GoalGoto_Update plans again when it changes */ \
     /* 0xA8 */ struct LO *ptarget;  /* func_0017C928; GoalGoto_SetState hands it to the animation and follow goals */ \
     /* 0xAC */ s32 field_0xAC;      /* func_0017C928 sets 1; GoalGoto_SetState tests it */ \
     /* 0xB0 */ f32 field_0xB0;     /* reader: ExecuteGuardScriptCmd stores the command's float */ \
@@ -481,7 +496,7 @@ GOAL_CLASS(GOALSNAPTOPOINT, GOAL, GOALSNAPTOPOINT_FIELDS)
    Advance func_0017ECF0 */
 #define GOALFOLLOWCURVE_FIELDS \
     /* 0x30 */ struct LO *pcrv;     /* reader: ExecuteGuardScriptCmd (type 6, guard mode -1) stores the found curve object here (guess) */ \
-    /* 0x34 */ s32 field_0x34;      /* the same: the command's word b */ \
+    /* 0x34 */ s32 fForward;        /* the same: the command's word b; 0 runs s down the curve (func_0017ECF0) */ \
     /* 0x38 */ f32 s;               /* the curve parameter, -1.0 before Activate (Init); ExecuteGuardScriptCmd copies the source's value in */ \
     u8 unknown_0x3C[0x4]; \
     /* 0x40 */ QW pos;              /* func_0017EB88 (Activate, a method of the class) stores the curve's closest point */ \
@@ -520,6 +535,24 @@ GOAL_CLASS(GOALGOTOPOS, GOAL, GOALGOTOPOS_FIELDS)
     /* 0x90 */ struct LO *ploTarget; /* GoalPartnerFollow_SetState (state 2) hands it to the attack goal it starts */ \
     u8 unknown_0x94[0xC];
 GOAL_CLASS(GOALPARTNERFOLLOW, GOAL, GOALPARTNERFOLLOW_FIELDS)
+
+/* GOALPARTNERFOLLOW::state */
+enum GOALPARTNERFOLLOWSTATE {
+    GOALPARTNERFOLLOWSTATE_Nil = -1,
+    GOALPARTNERFOLLOWSTATE_Follow = 0,  /* walks after the leader */
+    GOALPARTNERFOLLOWSTATE_Warp = 1,
+    GOALPARTNERFOLLOWSTATE_Attack = 2
+};
+
+/* GOALPARTNERATTACK::state */
+enum GOALPARTNERATTACKSTATE {
+    GOALPARTNERATTACKSTATE_Nil = -1,
+    GOALPARTNERATTACKSTATE_Face = 0,       /* turns to the target */
+    GOALPARTNERATTACKSTATE_Approach = 1,
+    GOALPARTNERATTACKSTATE_Attack = 2,
+    GOALPARTNERATTACKSTATE_Jump = 3,       /* GoalPartnerAttackSly only */
+    GOALPARTNERATTACKSTATE_JumpAttack = 4  /* GoalPartnerAttackSly only */
+};
 
 /* 0xC3 (195) GoalPartnerAttackMurray, 0xC4 (196) GoalPartnerAttackBentley, 0xC5 (197) GoalPartnerAttackSly: three classes of 0x40 bytes
    with the same layout and the same shape of methods (Init, Activate, Deactivate func_00145D68/func_00146260/func_00146758, Update,

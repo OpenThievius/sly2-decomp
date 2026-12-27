@@ -1,16 +1,12 @@
 #include "dprize.h"
-/* the pool object of a clone (class derived from BASIC id 7): the clue it carries sits at 0x100 */
-struct POOLO : LO {
-    u8 unknown_0x50[0xB0];
-    /* 0x100 */ s32 idClue; /* reader: SetCluebottleState */
-};
+#include "clue.h"
 extern "C" {
 void *NewEmitter(int);
 void SetEmitterUnpositioned(void *, void *);
 QW PosLoWorld(DPRIZE *);
 void *SpawnSwHitFx(void *, int, QW, void *);
-POOLO *PpoolFromLoClone(DPRIZE *);
-int FIsBasicDerivedFrom(POOLO *, int);
+CLUE *PpoolFromLoClone(DPRIZE *);
+int FIsBasicDerivedFrom(CLUE *, int);
 void SetClueFound(int, int);
 void ShowClueBlot(void *);
 void SetDprizeDprizes(DPRIZE *, int);
@@ -35,9 +31,9 @@ void SetCluebottleState(DPRIZE *pbottle, int state)
         QW pos = PosLoWorld(pbottle);
         SpawnSwHitFx(sw, 0, pos, pbottle);
         pbottle->HandleSpliceEvent(5, 0, 0, 0, 0);
-        POOLO *ppool = PpoolFromLoClone(pbottle);
-        if (ppool != 0 && FIsBasicDerivedFrom(ppool, 7) != 0) {
-            POOLO *pclue = PpoolFromLoClone(pbottle);
+        CLUE *pclueClone = PpoolFromLoClone(pbottle);
+        if (pclueClone != 0 && FIsBasicDerivedFrom(pclueClone, 7) != 0) {
+            CLUE *pclue = PpoolFromLoClone(pbottle);
             SetClueFound(pclue->idClue, 1);
             pclue->Remove();
             ShowClueBlot(sw);

@@ -8,67 +8,55 @@
 #include "clock.h"
 #include "vu0inline.h"
 #include "ripkinds.h"
-struct DPSPOT : SO {
-    u8 unknown_0x150[0x50];
-    f32 chance;
-    u8 unknown_0x1A4[0x4];
-    SO *ptarget;
-    u8 unknown_0x1AC[0x4];
-    SO *psoA;
-    u8 unknown_0x1B4[0x4];
-    SO *psoB;
-    s32 flag;
-    f32 tLast;
-};
+#include "dprize.h"
 extern "C" {
 float GRandInRange(float, float);
 RIP *CreateEffect(SW *, int, void *);
 QW PosLoWorld(void *);
-QW bevy_camera_follow_track_heading_weight(DPSPOT *, int, QW);
+QW bevy_camera_follow_track_heading_weight(DPRIZE *, int, QW);
 extern SW B_003DD490;
 extern CM B_002DDF40;
 extern const QW D_002C0D80;
 extern const float D_FLT_002C0D90;
 }
-extern "C" void func_001C6308(DPSPOT *pdp)
+static inline float GMax(float a, float b)
 {
-    if (pdp->ptarget == 0)
+    return a > b ? a : b;
+}
+
+// Makes the prize glint now and then: when the side of the camera its reference direction points to changes, with a chance of field_0x1A0
+// and no sooner than D_FLT_002C0D90 after the last glint. The faster the prize spins about z, the shorter the glint
+extern "C" void func_001C6308(DPRIZE *pdprize)
+{
+    if (pdprize->aoidploGlint[0].plo == 0)
         return;
-    if (pdp->chance <= 0.0f)
+    if (pdprize->field_0x1A0 <= 0.0f)
         return;
-    float zero = 0.0f;
-    int flag = 1;
-    QW heading = bevy_camera_follow_track_heading_weight(pdp, 0, D_002C0D80);
+    QW heading = bevy_camera_follow_track_heading_weight(pdprize, 0, D_002C0D80);
     CM *pcm = &B_002DDF40;
-    if (LaneXMoved(DotProduct(heading, pcm->mat.row[1])) < zero) {
-    } else
-        flag = 0;
-    if (flag != pdp->flag) {
-        float roll = GRandInRange(zero, 1.0f);
-        if (roll < pdp->chance) {
-            if (g_2dded0.t - pdp->tLast > D_FLT_002C0D90) {
+    int fSide = LaneXMoved(DotProduct(heading, pcm->mat.row[1])) < 0.0f;
+    if (fSide != pdprize->fGlintSide) {
+        if (GRandInRange(0.0f, 1.0f) < pdprize->field_0x1A0) {
+            if (g_2dded0.t - pdprize->tGlint > D_FLT_002C0D90) {
                 SO *pso;
-                if (LaneXMoved(DotProduct(heading, pcm->mat.row[0])) < zero)
-                    pso = pdp->psoA;
+                if (LaneXMoved(DotProduct(heading, pcm->mat.row[0])) < 0.0f)
+                    pso = (SO *)pdprize->aoidploGlint[1].plo;
                 else
-                    pso = pdp->psoB;
+                    pso = (SO *)pdprize->aoidploGlint[2].plo;
                 if (pso != 0) {
                     GLINT *prip = (GLINT *)CreateEffect(&B_003DD490, 4, 0);
                     if (prip != 0) {
-                        pdp->tLast = g_2dded0.t;
-                        float one = 1.0f;
-                        prip->Slot1(PosLoWorld(pso), one, 0);
-                        prip->palo = (ALO *)pdp->ptarget;
+                        pdprize->tGlint = g_2dded0.t;
+                        prip->Slot1(PosLoWorld(pso), 1.0f, 0);
+                        prip->palo = (ALO *)pdprize->aoidploGlint[0].plo;
                         prip->host = pso;
-                        QW vel = pdp->pxfAngular->vel;
-                        float z = ((float *)&vel)[2];
-                        float magnitude = z < 0.0f ? -z : z;
-                        float divisor = magnitude > one ? magnitude : one;
-                        prip->dtLifetime = 1.5f / divisor;
+                        QW vel = pdprize->pxfAngular->vel;
+                        float speed = __builtin_fabsf(((VECTOR *)&vel)->z);
+                        prip->dtLifetime = 1.5f / GMax(speed, 1.0f);
                     }
                 }
             }
         }
-        pdp->flag = flag;
+        pdprize->fGlintSide = fSide;
     }
 }

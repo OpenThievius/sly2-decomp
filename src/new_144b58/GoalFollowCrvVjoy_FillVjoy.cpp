@@ -59,19 +59,19 @@ extern "C" void GoalFollowCrvVjoy_FillVjoy(GOALFOLLOWCRVVJOY *pgoal, JOY *pjoy)
         pjoy->uStick = speed * pgoal->field_0xD0;
         pjoy->radStick = atan2f(LaneYInGeneralRegister(flat), LaneX(flat));
     }
-    if (*(int *)((char *)pgoal + 0xCC) != 0)
+    if (pgoal->field_0xCC != 0)
         pjoy->grfbtn |= 8;
     if (pgoal->pjoy != 0) {
         if (pgoal->tDelay < g_2dded0.t - pgoal->tState) {
             JT *pjt = (JT *)pgoal->pjoy->field_0x7C;
-            int fPress = 1;
+            int fCopy = 1;
             int fFar = D_FLT_002BD2F0 < XyDistance(PosLoWorld(pgoal->pstep), PosLoWorld(pjt));
             if (fFar)
                 pjoy->grfbtn |= 8;
             if (FIsBasicDerivedFrom(pjt, 0x34))
-                fPress = pjt->Slot89() != 0;
-            if (fPress) {
-                pjoy->grfbtn |= pgoal->pjoy->grfbtn & pgoal->kind;
+                fCopy = pjt->Slot89() != 0;
+            if (fCopy) {
+                pjoy->grfbtn |= pgoal->pjoy->grfbtn & pgoal->grfbtnCopy;
                 UpdateVjoyPressTimes(pjoy);
             }
         }

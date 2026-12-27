@@ -76,7 +76,7 @@ extern "C" int NNextSensorState(SENSOR *psensor, STEP *pobj, int state)
             }
             if (!func_00227C90(psensor->pvolume, pos)) {
                 state = 0;
-            } else if ((void *)psensor->field_0xEC && !func_00227C90((void *)psensor->field_0xEC, pos)) {
+            } else if (psensor->field_0xEC && !func_00227C90((void *)psensor->field_0xEC, pos)) {
                 state = 0;
             } else if ((psensor->grfSensing & 1) || !func_00154770(psensor, pobj)) {
                 state = 1;

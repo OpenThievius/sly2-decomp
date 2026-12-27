@@ -87,7 +87,7 @@ void func_0018E3E8(s32 initialize, s32 priority) {
 }
 
 extern "C" {
-s32 func_0018E3E8_18E520(s32, s32);           
+s32 func_0018E3E8_18E520(s32, s32);
 
 void StaticInitSly_thunk(void) {
     func_0018E3E8_18E520(1, 0xFFFF);

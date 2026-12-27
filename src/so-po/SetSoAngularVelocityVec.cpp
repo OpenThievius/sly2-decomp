@@ -21,7 +21,7 @@ static inline const MATRIX3Q &RotationOf(const MATRIX4 &mat)
     return *(const MATRIX3Q *)&mat;
 }
 
-/* InvertMatrix3 (0x11B340) as retail's code has it: it returns its hidden result pointer ($v0 = $a0), so the matrix comes back by value */
+/* InvertMatrix3 with the inverse returned by value */
 extern "C" MATRIX3Q InverseOf(const MATRIX3Q &mat) asm("InvertMatrix3");
 
 /* gives a dynamic object's angular transform the velocity that makes the object turn at `velocity`, less what it already inherits; the
@@ -36,7 +36,6 @@ extern "C" void SetSoAngularVelocityVec(SO *pso, QW velocity)
         vel[2] = 0;
         vel[1] = 0;
         vel[0] = 0;
-        /* both operands by reference: retail keeps the base at 0xC0 and the parameter after it at 0xD0; by value they are swapped (score 4) */
         const QW &velocityBase = pso->Slot34();
         MATRIX3Q mat = RotationOf(pxf->matWorld);
         NormalizeRotateMatrix3__FP7MATRIX3(&mat);

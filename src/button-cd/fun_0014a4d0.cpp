@@ -23,10 +23,6 @@ struct TARGET : LO {
     /* 0xE8 */ s32 grftak;
     /* 0xEC */ f32 sRadius;
 };
-/* the guard whose light follows a target (func_0014B1D8 creates the target object) */
-struct LIGHTGUARD : STEPGUARD {
-    /* 0x1010 */ LO *ploTarget;
-};
 
 extern "C" {
 JT *PpoSwFocusBase(SW *);
@@ -42,7 +38,7 @@ QW ComputePolarOffset(float, float, float);
 float atan2f(float, float);
 extern SW B_003DD490;
 #ifdef __mips__
-extern DL B_003E1450; /* the list at SW+0x3FC0, read on its own by retail */
+extern DL B_003E1450; /* the list at SW+0x3FC0 */
 #else
 #define B_003E1450 (B_003DD490.field_0x3FC0)
 #endif
@@ -68,7 +64,9 @@ static inline VectorHolder Difference(QW first, QW second)
     return difference;
 }
 
-/* moves the guard's light target: over the focus while it moves, else onto a switch still to be done, else around or behind the focus */
+/* Moves the guard's look-at object: onto a stage switch near the player that is still to be done, else around the player, or
+   behind a moving one. Once the player has kept still long enough, and hands are not off, the guard looks at the player instead
+   (in jmpState 0x11 the object goes to the top of the player's hull). */
 extern "C" void func_0014A4D0(GOALPATROL *pgoal)
 {
     JT *pfocus = PpoSwFocusBase(&B_003DD490);
@@ -157,7 +155,7 @@ extern "C" void func_0014A4D0(GOALPATROL *pgoal)
         }
     }
 aim:
-    LIGHTGUARD *pguard = (LIGHTGUARD *)pgoal->pstep;
-    pguard->ploTarget->TranslateToPos(posAim);
-    func_00208540((STEPGUARD *)pgoal->pstep, ((LIGHTGUARD *)pgoal->pstep)->ploTarget);
+    PATROLGUARD *pguard = (PATROLGUARD *)pgoal->pstep;
+    pguard->ploLookAt->TranslateToPos(posAim);
+    func_00208540((STEPGUARD *)pgoal->pstep, ((PATROLGUARD *)pgoal->pstep)->ploLookAt);
 }

@@ -12,21 +12,21 @@ extern "C" void func_001F4BF8(SO *);
 extern "C" void func_001F5078(SO *);
 extern "C" void func_001F8668(SO *, int);
 
-void SetSoVelocityVec(SO *so, QW v)
+void SetSoVelocityVec(SO *pso, QW velocity)
 {
-    XF *xf = so->pxfLinear;
-    if (xf && xf->dof == 1) {
-        if (!FXfKindHasVelocity(xf->kind))
-            SetXfKind(so, xf, 1);
-        int *vel = (int *)&xf->vel;
+    XF *pxf = pso->pxfLinear;
+    if (pxf && pxf->dof == 1) {
+        if (!FXfKindHasVelocity(pxf->kind))
+            SetXfKind(pso, pxf, 1);
+        int *vel = (int *)&pxf->vel;
         vel[2] = 0;
         vel[1] = 0;
         vel[0] = 0;
-        QW base = so->GetVelocityVec();
-        xf->vel = ConvertXfVec(0, xf->pxfParent, VectorSub(v, base));
-        WakeXf(so, xf);
-        func_001F4BF8(so);
-        func_001F5078(so);
-        func_001F8668(so, 0);
+        QW base = pso->GetVelocityVec();
+        pxf->vel = ConvertXfVec(0, pxf->pxfParent, VectorSub(velocity, base));
+        WakeXf(pso, pxf);
+        func_001F4BF8(pso);
+        func_001F5078(pso);
+        func_001F8668(pso, 0);
     }
 }

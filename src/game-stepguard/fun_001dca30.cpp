@@ -7,16 +7,16 @@ char *strcpy(char *, const char *);
 extern SHOPMENU B_003DA150;
 extern char B_003DD490[];
 
-void func_001DCA30(char *arg0) {
-    s32 stringId;
+void func_001DCA30(char *pchz) {
+    s32 sid;
     switch (B_003DA150.dialogKind) {
-    case -1: stringId = 0xDE + TEXT_ID_SHIFT; break;
-    case 0: stringId = 0xDF + TEXT_ID_SHIFT; break;
-    case 1: stringId = 0xE0 + TEXT_ID_SHIFT; break;
+    case MENUDIALOG_None: sid = 0xDE + TEXT_ID_SHIFT; break;
+    case MENUDIALOG_Question: sid = 0xDF + TEXT_ID_SHIFT; break;
+    case MENUDIALOG_Notice: sid = 0xE0 + TEXT_ID_SHIFT; break;
     default:
-        *arg0 = 0;
+        *pchz = 0;
         return;
     }
-    strcpy(arg0, PchzStringFromId(B_003DD490, stringId));
+    strcpy(pchz, PchzStringFromId(B_003DD490, sid));
 }
 }

@@ -11,9 +11,9 @@ void InitJob(JOB *pjob) {
     pjob->tRampEnd = 720.0f;
     pjob->field_0x6C = -1;
     pjob->field_0x70 = -1;
-    pjob->field_0xAC = -1;
-    pjob->field_0xB0 = -1;
-    pjob->field_0xB4 = -1;
+    pjob->oidBlotComplete = -1;
+    pjob->labelComplete = -1;
+    pjob->labelClose = -1;
     InitSl(&pjob->sllist, 0x84);
 }
 

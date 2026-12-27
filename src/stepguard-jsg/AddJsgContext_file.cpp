@@ -1018,7 +1018,7 @@ extern "C" LO *PloFindSeqnodeObject(SEQNODE *node, int id) {
     return object;
 }
 
-/* one beat SetRhythmBeats takes: the time and the kind of a DanceMove record */
+/* one beat SetRhythmBeats takes: the time and the button of a DanceMove record */
 struct BEAT { float t; int n; u8 unknown_0x8[0x28]; };
 
 struct MAT3 { QW a, b, c; };
@@ -1341,7 +1341,7 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
     case JSGEK_CallAnimation: {
         LO *palo = PloFindSeqnodeObject(pseqnode, prec->arg[1].n);
         if (palo != 0) {
-            if (FIsBasicDerivedFrom(palo, 0x34) != 0) {
+            if (FIsBasicDerivedFrom(palo, CID_JT) != 0) {
                 JT_StartPose(palo, prec->arg[0].n, prec->arg[2].n | 1, 5);
                 if (prec->fAsync == 0)
                     pseqnode->pjtPose = palo;
@@ -1465,7 +1465,7 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
         if (pseqnode->psubject == 0)
             break;
         if (ptarget != 0 && FIsBasicDerivedFrom(ptarget, 0x1B) != 0) {
-            if (FIsBasicDerivedFrom(pseqnode->psubject, 0x34) != 0) {
+            if (FIsBasicDerivedFrom(pseqnode->psubject, CID_JT) != 0) {
                 void *pattach = ((JT *)pseqnode->psubject)->PvAttach();
                 StartAttach(pattach, 8, ptarget, 0);
                 SetAttachSubstate(pattach, 9);
@@ -1491,7 +1491,7 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
         MAT3 matT = MatFromRad(rad);
         LO *psubj = pseqnode->psubject;
         psubj->Slot30(&matT);
-        if (FIsBasicDerivedFrom(pseqnode->psubject, 0x34) != 0) {
+        if (FIsBasicDerivedFrom(pseqnode->psubject, CID_JT) != 0) {
             JT *pjt = (JT *)pseqnode->psubject;
             QW up = *(QW *)&g_2a2dc0;
             QW height = VectorFromWord(*(u32 *)&pjt->field_0x1048);
@@ -1525,7 +1525,7 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
         func_001E5000(pseqnode, PloFindSeqnodeObject(pseqnode, prec->arg[0].n));
         break;
     case JSGEK_Climb:
-        if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, 0x34) != 0) {
+        if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, CID_JT) != 0) {
             JT *pjt = (JT *)pseqnode->psubject;
             if (pjt->field_0xF54 != -1) {
                 VECTOR pos;
@@ -1536,7 +1536,7 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
         }
         break;
     case JSGEK_Damage:
-        if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, 0x35) != 0) {
+        if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, CID_SLY) != 0) {
             JT *pjt = (JT *)pseqnode->psubject;
             switch (prec->arg[1].n) {
             case 2: SetJtJtcs(pjt, 3); break;
@@ -1546,14 +1546,14 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
         }
         break;
     case JSGEK_Reach:
-        if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, 0x34) != 0) {
+        if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, CID_JT) != 0) {
             JT *pjt = (JT *)pseqnode->psubject;
             SetJtAttach5(pjt, PloFindSeqnodeObject(pseqnode, prec->arg[0].n));
             SetSeqnodeDrive(pseqnode, prec, pjt);
         }
         break;
     case JSGEK_Toss:
-        if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, 0x34) != 0) {
+        if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, CID_JT) != 0) {
             JT *pjt = (JT *)pseqnode->psubject;
             LO *pcarry = PloFindSeqnodeObject(pseqnode, prec->arg[0].n);
             StartJtCarry(pjt, pcarry, PloFindSeqnodeObject(pseqnode, prec->arg[1].n));
@@ -1561,27 +1561,27 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
         }
         break;
     case JSGEK_1F:
-        if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, 0x34) != 0) {
+        if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, CID_JT) != 0) {
             JT *pjt = (JT *)pseqnode->psubject;
             SetJtAttach9(pjt, PloFindSeqnodeObject(pseqnode, prec->arg[0].n));
             SetSeqnodeDrive(pseqnode, prec, pjt);
         }
         break;
     case JSGEK_20:
-        if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, 0x34) != 0) {
+        if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, CID_JT) != 0) {
             JT *pjt = (JT *)pseqnode->psubject;
             func_001421A0(pjt, PloFindSeqnodeObject(pseqnode, prec->arg[0].n));
         }
         break;
     case JSGEK_21:
-        if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, 0x34) != 0) {
+        if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, CID_JT) != 0) {
             JT *pjt = (JT *)pseqnode->psubject;
             func_001421F8(pjt, PloFindSeqnodeObject(pseqnode, prec->arg[0].n));
             SetSeqnodeDrive(pseqnode, prec, pjt);
         }
         break;
     case JSGEK_Catch:
-        if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, 0x34) != 0) {
+        if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, CID_JT) != 0) {
             JT *pjt = (JT *)pseqnode->psubject;
             LO *pso = PloFindSwObject_thunk(B_003DD490, 1, prec->arg[0].n, pjt);
             int oidT = prec->arg[1].n;
@@ -1600,11 +1600,11 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
         }
         break;
     case JSGEK_Pause:
-        if (PloFindSeqnodeObject(pseqnode, prec->arg[1].n) != 0 && pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, 0x34) != 0)
+        if (PloFindSeqnodeObject(pseqnode, prec->arg[1].n) != 0 && pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, CID_JT) != 0)
             SetSeqnodeDrive(pseqnode, prec, pseqnode->psubject);
         break;
     case JSGEK_MoveTo:
-        if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, 0x34) != 0) {
+        if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, CID_JT) != 0) {
             JT *pjt = (JT *)pseqnode->psubject;
             if (prec->arg[4].n != -1)
                 JT_StartPose(pjt, prec->arg[4].n, 9, 6);
@@ -1613,7 +1613,7 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
                 if (FIsBasicDerivedFrom(pground, 0x22) != 0 || FIsBasicDerivedFrom(pground, 0xC) != 0 || FIsBasicDerivedFrom(pground, 0x26) != 0 ||
                     FIsBasicDerivedFrom(pground, 0x58) != 0 || FIsBasicDerivedFrom(pground, 0xB) != 0 || FIsBasicDerivedFrom(pground, 0x13) != 0) {
                     int grf;
-                    if (FIsBasicDerivedFrom(pjt, 0x35) != 0)
+                    if (FIsBasicDerivedFrom(pjt, CID_SLY) != 0)
                         grf = 0xFFFF;
                     else
                         grf = FIsBasicDerivedFrom(pjt, 0x37) != 0 ? 0xF8FE : 0xF8FA;
@@ -1636,7 +1636,7 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
         pseqnode->fSimpleWalk = 0;
         break;
     case JSGEK_FollowCrv:
-        if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, 0x34) != 0) {
+        if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, CID_JT) != 0) {
             LO *pcrv = PloFindSeqnodeObject(pseqnode, prec->arg[0].n);
             if (pcrv != 0 && FIsBasicDerivedFrom(pcrv, 0xA) != 0) {
                 JT *pjt = (JT *)pseqnode->psubject;
@@ -1652,7 +1652,7 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
         }
         break;
     case JSGEK_GotoPos:
-        if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, 0x34) != 0) {
+        if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, CID_JT) != 0) {
             JT *pjt = (JT *)pseqnode->psubject;
             VECTOR pos;
             GetSeqnodeObjectPosRad(pseqnode, PloFindSeqnodeObject(pseqnode, prec->arg[0].n), &pos, 0);
@@ -1668,14 +1668,14 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
         }
         break;
     case JSGEK_Crawl:
-        if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, 0x34) != 0) {
+        if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, CID_JT) != 0) {
             JT *pjt = (JT *)pseqnode->psubject;
             if (pjt->field_0x4CC != -1 && pjt->attachKind == 8)
                 SetSeqnodeDrive(pseqnode, prec, pjt);
         }
         break;
     case JSGEK_Jump:
-        if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, 0x34) != 0) {
+        if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, CID_JT) != 0) {
             JT *pjt = (JT *)pseqnode->psubject;
             LO *pdest = PloFindSeqnodeObject(pseqnode, prec->arg[0].n);
             SAFEPT warp;
@@ -1701,13 +1701,13 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
             WarpJtToSafePoint(pjt, &warp);
             if (prec->arg[1].n == 1)
                 pjt->field_0x2E8 = prec->arg[1].n;
-            if (FIsBasicDerivedFrom(pjt, 0x35) != 0)
+            if (FIsBasicDerivedFrom(pjt, CID_SLY) != 0)
                 ((SLY *)pjt)->field_0x18F0 = prec->arg[2].n;
             SetSeqnodeDrive(pseqnode, prec, pjt);
         }
         break;
     case JSGEK_2B:
-        if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, 0x34) != 0) {
+        if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, CID_JT) != 0) {
             LO *pso = PloFindSeqnodeObject(pseqnode, prec->arg[0].n);
             JT *pjt = (JT *)pseqnode->psubject;
             VECTOR pos;
@@ -1796,7 +1796,7 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
             FIsBasicDerivedFrom(pfocus, 0x33);
         LO *panchor = PloFindSwObject_thunk(B_003DD490, 0x405, prec->arg[2].n, 0);
         LO *pjt = PloFindSeqnodeObject(pseqnode, prec->arg[0].n);
-        if (pjt != 0 && FIsBasicDerivedFrom(pjt, 0x34) != 0) {
+        if (pjt != 0 && FIsBasicDerivedFrom(pjt, CID_JT) != 0) {
             pseqnode->pjtBinoc = pjt;
             StartBinoc(((JT *)pjt)->PvBinoc(), 1, pfocus, panchor);
         }
@@ -2142,7 +2142,7 @@ extern "C" int FSeqnodeRecordDone(SEQNODE *pseqnode, JSGE *prec) {
         break;
     }
     case JSGEK_Unhide: {
-        if (pseqnode->psubject == 0 || FIsBasicDerivedFrom(pseqnode->psubject, 0x34) == 0) {
+        if (pseqnode->psubject == 0 || FIsBasicDerivedFrom(pseqnode->psubject, CID_JT) == 0) {
             fDone = 1;
             break;
         }
@@ -2164,7 +2164,7 @@ extern "C" int FSeqnodeRecordDone(SEQNODE *pseqnode, JSGE *prec) {
         break;
     }
     case JSGEK_Damage: {
-        if (pseqnode->psubject == 0 || FIsBasicDerivedFrom(pseqnode->psubject, 0x35) == 0) {
+        if (pseqnode->psubject == 0 || FIsBasicDerivedFrom(pseqnode->psubject, CID_SLY) == 0) {
             fDone = 1;
             break;
         }
@@ -2235,7 +2235,7 @@ extern "C" int FSeqnodeRecordDone(SEQNODE *pseqnode, JSGE *prec) {
         return fDone;
     }
     case JSGEK_FollowCrv: {
-        if (pseqnode->psubject == 0 || FIsBasicDerivedFrom(pseqnode->psubject, 0x34) == 0) {
+        if (pseqnode->psubject == 0 || FIsBasicDerivedFrom(pseqnode->psubject, CID_JT) == 0) {
             fDone = 1;
             break;
         }
@@ -2254,7 +2254,7 @@ extern "C" int FSeqnodeRecordDone(SEQNODE *pseqnode, JSGE *prec) {
         return fDone;
     }
     case JSGEK_GotoPos: {
-        if (pseqnode->psubject == 0 || FIsBasicDerivedFrom(pseqnode->psubject, 0x34) == 0) {
+        if (pseqnode->psubject == 0 || FIsBasicDerivedFrom(pseqnode->psubject, CID_JT) == 0) {
             fDone = 1;
             break;
         }
@@ -2298,7 +2298,7 @@ extern "C" int FSeqnodeRecordDone(SEQNODE *pseqnode, JSGE *prec) {
         }
         break;
     case JSGEK_2B:
-        if (pseqnode->psubject == 0 || FIsBasicDerivedFrom(pseqnode->psubject, 0x34) == 0) {
+        if (pseqnode->psubject == 0 || FIsBasicDerivedFrom(pseqnode->psubject, CID_JT) == 0) {
             fDone = 1;
         } else {
             fDone = ((JT *)pseqnode->psubject)->jmpState == -1;
@@ -2385,7 +2385,7 @@ extern "C" int FSeqnodeRecordDone(SEQNODE *pseqnode, JSGE *prec) {
         }
         break;
     case JSGEK_43:
-        if (pseqnode->psubject == 0 || FIsBasicDerivedFrom(pseqnode->psubject, 0x34) == 0) {
+        if (pseqnode->psubject == 0 || FIsBasicDerivedFrom(pseqnode->psubject, CID_JT) == 0) {
             fDone = 1;
         } else {
             JT *pjt = (JT *)pseqnode->psubject;
@@ -2879,7 +2879,7 @@ extern QW g_2a2dd0;
 extern "C" void func_001E5000(SEQNODE *pseqnode, LO *pso)
 {
     JT *ppo;
-    if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, 0x34) != 0)
+    if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, CID_JT) != 0)
         ppo = (JT *)pseqnode->psubject;
     else
         ppo = 0;
@@ -3057,13 +3057,13 @@ extern "C" void func_001E5570(SEQNODE *pseqnode)
         switch (prec->jsgek) {
         case JSGEK_FollowCrv:
             if (pseqnode->psubject != 0) {
-                if (FIsBasicDerivedFrom_1E5570(pseqnode->psubject, 0x34))
+                if (FIsBasicDerivedFrom_1E5570(pseqnode->psubject, CID_JT))
                     GoalStack_Clear(static_cast<JT *>(pseqnode->psubject)->pgoalstack());
             }
             break;
         case JSGEK_GotoPos:
             if (pseqnode->psubject != 0) {
-                if (FIsBasicDerivedFrom_1E5570(pseqnode->psubject, 0x34))
+                if (FIsBasicDerivedFrom_1E5570(pseqnode->psubject, CID_JT))
                     GoalStack_Clear(static_cast<JT *>(pseqnode->psubject)->pgoalstack());
             }
             break;

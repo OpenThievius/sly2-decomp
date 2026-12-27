@@ -11,26 +11,26 @@ void LoadLoFromBrx(JSG *, void *);
 
 void CSeq_LoadFromBrx(JSG *pjsg, void *pbis)
 {
-    char frame[16];
-    CStackFrame_Construct(frame);
+    CSTACKFRAME frame;
+    CStackFrame_Construct(&frame);
     ALLOCREQ req;
     ALLOCREQ *preq = &req;
-    preq->cb = 0xA000;
+    preq->cb = CJSGE_LOAD_MAX * CB_JSGE;
     preq->cbAlign = 0x10;
     pjsg->ajsge = AllocateBackMemory(preq);
     AddJsgContext(pjsg, -1);
     pjsg->fPendingCut = 1;
     LoadLoFromBrx(pjsg, pbis);
 
-    void *ajsgeStack = pjsg->ajsge;
+    void *ajsgeLoad = pjsg->ajsge;
     int capacity = pjsg->cjsgeMax;
     if (pjsg->cjsge >= capacity)
         capacity = pjsg->cjsge;
     pjsg->cjsgeMax = capacity + 1;
-    preq->cb = (capacity + 1) * 0x50;
+    preq->cb = (capacity + 1) * CB_JSGE;
     preq->cbAlign = 0x10;
-    void *heap = PvAllocSwImpl__Fi(preq);
-    pjsg->ajsge = heap;
-    CopyAb__FPvT0Ui(heap, ajsgeStack, pjsg->cjsge * 0x50);
-    CStackFrame_Destructor(frame, 2);
+    void *ajsge = PvAllocSwImpl__Fi(preq);
+    pjsg->ajsge = ajsge;
+    CopyAb__FPvT0Ui(ajsge, ajsgeLoad, pjsg->cjsge * CB_JSGE);
+    CStackFrame_Destructor(&frame, 2);
 }

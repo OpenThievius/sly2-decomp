@@ -17,50 +17,50 @@ extern char B_003DD040;
 extern char B_003DD490;
 }
 
-void func_001C8730(KEYPAD *self, int state)
+void func_001C8730(KEYPAD *pkeypad, int state)
 {
-    if (state == self->state) return;
-    if (self->stream != 0) {
+    if (state == pkeypad->state) return;
+    if (pkeypad->stream != 0) {
         StopStream(&B_003DD040);
-        self->stream = 0;
+        pkeypad->stream = 0;
     }
-    if (self->jsg != 0) StopJsg(self->jsg);
-    switch (self->state) {
-    case 2:
-        func_001C8918(self, -1);
+    if (pkeypad->jsg != 0) StopJsg(pkeypad->jsg);
+    switch (pkeypad->state) {
+    case KEYPAD_Entry:
+        func_001C8918(pkeypad, KEYCELL_Nil);
         DecrementSwShowCount(&B_003DD490);
         break;
-    case 3:
-        if (self->gadget != -1) SetGadgetAcquired(self->gadget, 1);
-        if (self->streamA != 0) self->stream = StartStream(&B_003DD040, self->streamA, 1);
+    case KEYPAD_Correct:
+        if (pkeypad->gadget != -1) SetGadgetAcquired(pkeypad->gadget, 1);
+        if (pkeypad->streamA != 0) pkeypad->stream = StartStream(&B_003DD040, pkeypad->streamA, 1);
         break;
-    case 0:
-        if (self->ppoUser != 0) IncrementSwBinocCount(&B_003DD490);
+    case KEYPAD_Idle:
+        if (pkeypad->ppoUser != 0) IncrementSwBinocCount(&B_003DD490);
         break;
     }
-    self->state = state;
-    self->tState = g_2dded0.t;
+    pkeypad->state = state;
+    pkeypad->tState = g_2dded0.t;
     switch (state) {
-    case -1:
+    case KEYPAD_Nil:
         return;
-    case 2:
-        self->cnt = 5;
-        func_001C8918(self, 1);
+    case KEYPAD_Entry:
+        pkeypad->icell = 5;
+        func_001C8918(pkeypad, KEYCELL_Move);
         IncrementSwShowCount(&B_003DD490);
-        if (self->streamB != 0) self->stream = StartStream(&B_003DD040, self->streamB, 0);
+        if (pkeypad->streamB != 0) pkeypad->stream = StartStream(&B_003DD040, pkeypad->streamB, 0);
         break;
-    case 1:
-        self->SetPlayable(1);
+    case KEYPAD_Approach:
+        pkeypad->SetPlayable(1);
         break;
-    case 0:
-    case 5:
-        if (self->ppoUser != 0) {
-            self->ppoUser->SetPlayable(1);
-            self->ppoUser = 0;
+    case KEYPAD_Idle:
+    case KEYPAD_Open:
+        if (pkeypad->ppoUser != 0) {
+            pkeypad->ppoUser->SetPlayable(1);
+            pkeypad->ppoUser = 0;
             DecrementSwBinocCount(&B_003DD490);
         }
         break;
     }
-    self->jsg = self->ajsg[self->state];
-    if (self->jsg != 0) StartJsg(self->jsg, self->ppoUser);
+    pkeypad->jsg = pkeypad->ajsg[pkeypad->state];
+    if (pkeypad->jsg != 0) StartJsg(pkeypad->jsg, pkeypad->ppoUser);
 }

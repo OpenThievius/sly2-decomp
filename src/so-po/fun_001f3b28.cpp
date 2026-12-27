@@ -36,10 +36,10 @@ static inline void ClearGrf(LO *plo, u32 grfClear)
     else
         plo->grfSw = sw.grf & ~grfClear;
 }
-extern "C" void func_001F3B28(SO *pso, int fTracked)
+extern "C" void func_001F3B28(SO *pso, int fRender)
 {
     u32 grf = GrfFromLo(pso);
-    if (fTracked) {
+    if (fRender) {
         if (!(grf & 8)) {
             SetGrf(pso, 8);
             if ((pso->grfso & 0x800000000UL) && FIsLoInWorld(pso))

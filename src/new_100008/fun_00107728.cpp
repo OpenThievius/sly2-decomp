@@ -8,11 +8,11 @@ extern "C" const ARGTYPES<2> RO_002A3CB8;
 CRef func_00107728(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3CB8;
-    int a;
-    int b;
-    RefSetArgsFromSplice(2, args, &aotyp, &a, &b);
+    int label;
+    int value;
+    RefSetArgsFromSplice(2, args, &aotyp, &label, &value);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_001E0790(object, a, b);
+    func_001E0790(object, label, value);
     return ref;
 }

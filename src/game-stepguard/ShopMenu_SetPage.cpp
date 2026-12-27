@@ -15,24 +15,22 @@ extern SW B_003DD490;
 
 void ShopMenu_SetPage(SHOPMENU *shop, int page)
 {
-    int pageNew = page;
     if (!shop->pblot)
-        pageNew = -1;
-    if (pageNew == shop->mode)
+        page = SHOPPAGE_None;
+    if (page == shop->mode)
         return;
-    if (shop->mode == -1) {
+    if (shop->mode == SHOPPAGE_None) {
         SetClockRate(&g_2dded0, 0, 0.0f);
         SetHandsOff(&B_003DD490, 0);
         shop->Slot10();
         SetBlotState(shop->pblot, 1);
     }
     int pagePrev = shop->mode;
-    shop->mode = pageNew;
+    shop->mode = page;
     shop->tPage = g_2dded0.tReal;
-    switch (pageNew) {
-    case -1: {
-        BLOT *blot = shop->pblot;
-        blot->Hide();
+    switch (page) {
+    case SHOPPAGE_None: {
+        shop->pblot->Hide();
         SetClockRate(&g_2dded0, 0, 1.0f);
         ClearHandsOff(&B_003DD490, 0);
         shop->Slot11();
@@ -43,32 +41,30 @@ void ShopMenu_SetPage(SHOPMENU *shop, int page)
         shop->labelDown = -1;
         break;
     }
-    case 0: {
-        BLOT *blot = shop->pblot;
-        blot->labelAppear = 0x4D4;
+    case SHOPPAGE_Gadgets: {
+        shop->pblot->labelAppear = 0x4D4;
         shop->pblot->labelVisible = 0x4D5;
         shop->pblot->labelDisappear = 0x4D6;
-        if (pagePrev == 1) {
+        if (pagePrev == SHOPPAGE_Loot) {
             SetBlotState(shop->pblot, 1);
             SetBlotState(shop->pblot, 2);
         } else {
             SetWantedBlotState(shop->pblot, 2);
         }
-        SetEmitterUnpositioned(NewEmitter(0x35), 0);
+        SetEmitterUnpositioned(NewEmitter(MENUSFX_Move), 0);
         break;
     }
-    case 1: {
-        BLOT *blot = shop->pblot;
-        blot->labelAppear = 0x49B;
+    case SHOPPAGE_Loot: {
+        shop->pblot->labelAppear = 0x49B;
         shop->pblot->labelVisible = 0x49C;
         shop->pblot->labelDisappear = 0x49D;
-        if (pagePrev == 0) {
+        if (pagePrev == SHOPPAGE_Gadgets) {
             SetBlotState(shop->pblot, 1);
             SetBlotState(shop->pblot, 2);
         } else {
             SetWantedBlotState(shop->pblot, 2);
         }
-        SetEmitterUnpositioned(NewEmitter(0x35), 0);
+        SetEmitterUnpositioned(NewEmitter(MENUSFX_Move), 0);
         break;
     }
     }

@@ -43,19 +43,19 @@ extern PAUSEMENU B_003D9ED0;
 extern PAUSEITEM g_apauseitemLanguage[];
 extern int D_002C35B8[];
 extern PAUSELABELS D_002C35F0;
-int GetDemoLanguage();                 /* 0x1A2D28: the demo's own number for the language in use */
-void ShutdownForDemo();                /* 0x1A7AD0: stops the other threads, the DMA, the GS and the sound */
+int GetDemoLanguage();                 /* the demo's own number for the language in use */
+void ShutdownForDemo();                /* stops the other threads, the DMA, the GS and the sound */
 void sceSifInitRpc(int);
-void sceSifExitCmd();                  /* 0x237578: removes the SIF command handler of DMA channel 5 */
+void sceSifExitCmd();                  /* removes the SIF command handler of DMA channel 5 */
 int sprintf(char *, const char *, ...);
 int printf(const char *, ...);
 void LoadExecPS2(const char *, int, char **);
-extern char g_achzDemoLanguage[];      /* 0x2CA9C8: the demo's first argument */
-extern const char *g_pchzDemo;         /* 0x2CA9C0 */
-extern char *g_apchzDemoArguments[11]; /* 0x2CA9D8 */
+extern char g_achzDemoLanguage[];      /* the demo's first argument */
+extern const char *g_pchzDemo;
+extern char *g_apchzDemoArguments[11];
 }
 
-/* Opens the language page with the language in use first (0x1DDFB8). */
+/* Opens the language page with the language in use first. */
 void TitleMenu_OpenLanguageMenu(TITLEMENU *menu)
 {
     void *blot = PloFindSwObject_thunk(&B_003DD490, 5, 0x5D6, 0);
@@ -73,7 +73,7 @@ void TitleMenu_OpenLanguageMenu(TITLEMENU *menu)
         for (int iitem = 0; iitem < clanguage; iitem++) {
             int language = ailanguage[(iitem + ilanguageCur) % clanguage];
             PAUSEITEM *item = &g_apauseitemLanguage[iitem];
-            memset(item, 0, 0x20);
+            memset(item, 0, sizeof(PAUSEITEM));
             int kind = D_002C35B8[language];
             item->citemSub = language;
             item->pfnActivate = SelectLanguage;
@@ -83,7 +83,7 @@ void TitleMenu_OpenLanguageMenu(TITLEMENU *menu)
     }
 }
 
-/* Shuts the game down and starts the demo on the disc, with the language as its first argument (0x1DE148). */
+/* Shuts the game down and starts the demo on the disc, with the language as its first argument. */
 void TitleMenu_LaunchDemo(TITLEMENU *menu)
 {
     sprintf(g_achzDemoLanguage, "%d", GetDemoLanguage());

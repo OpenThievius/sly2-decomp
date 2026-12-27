@@ -16,8 +16,7 @@ extern "C" char B_003E11AC;
 #else
 #define B_003E11AC (*(char *)&B_003DD490.dlOxaWorld)
 #endif
-/* slot 49 is SO's Slot49(int), but retail calls it here without an argument (as func_001F3E00 does): kept as the vtable call,
-   through a view of the object */
+/* SO::Slot49 takes an int; it is called here without one (as by func_001F3E00), through a view of the object's table */
 struct VTSLOT49 { u8 unknown_0x0[0x188]; short delta; void (*fn)(void *); };
 struct SOVIEW { u8 unknown_0x0[0xC]; VTSLOT49 *vptr; };
 
@@ -26,22 +25,19 @@ void func_001F3EA8(SO *self)
     CListWalk walk(&self->dlChild);
     func_001A6178(self);
     if ((self->grfso & (1UL << 35)) != 0) {
-        int holderValue = self->grfSw;
-        int isUntagged = !(holderValue & 1);
-        if (isUntagged)
-            holderValue = self->pgrfentry->grf;
-        if ((holderValue & 8) != 0)
+        int grf = self->grfSw;
+        int isEntry = !(grf & 1);
+        if (isEntry)
+            grf = self->pgrfentry->grf;
+        if ((grf & 8) != 0)
             AddAloToRenderTree(self);
     }
-    LO *node = (LO *)self->dlChild.head;
-    while (node != self->ploChildEnd) {
-        node->Slot23();
-        node = node->ploNext;
-    }
-    OXA *entry = self->poxa;
-    if (entry != 0 && entry->owner == self) {
+    for (LO *plo = (LO *)self->dlChild.head; plo != self->ploChildEnd; plo = plo->ploNext)
+        plo->Slot23();
+    OXA *poxa = self->poxa;
+    if (poxa != 0 && poxa->owner == self) {
         char *list = &B_003E11AC;
-        if (FFindDlEntry(list, entry) == 0)
+        if (FFindDlEntry(list, poxa) == 0)
             AppendDlEntry(list, self->poxa);
         VTSLOT49 *vt = ((SOVIEW *)self)->vptr;
         vt->fn((char *)self + vt->delta);

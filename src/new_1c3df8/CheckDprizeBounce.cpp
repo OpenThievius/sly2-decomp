@@ -7,9 +7,8 @@
 #include "vu0inline.h"
 #include "vectorops.h"
 #include "stackframe.h"
+#include "sbi.h"
 #include "vectorquad.h"
-
-struct SBI { QW pos; VECTORQUAD normal; int xpk; int cookie; };
 
 extern "C" {
 QW PosLoWorld(void *);
@@ -27,13 +26,13 @@ extern float D_002C0D78;
 }
 
 /* *presult = the unit vector of `vector`, or the fallback when it is shorter than 0.0001 */
-static inline float NormalizeOrFallback(QW *presult, QW vector, const QW &fallback)
+static inline float NormalizeOrFallback(QW *presult, QW v, const QW &fallback)
 {
-    QW length = SqrtX(SquaredLength(vector));
+    QW length = SqrtX(SquaredLength(v));
     if (LaneXMoved(length) < 0.0001f)
         *presult = fallback;
     else
-        *presult = ScaleByReciprocalX(vector, length);
+        *presult = ScaleByReciprocalX(v, length);
     return LaneXMoved(length);
 }
 
@@ -43,13 +42,14 @@ static inline float GMin(float a, float b) { return a <? b; }
 static inline float GMin(float a, float b) { return a < b ? a : b; } /* host: clang has no <? */
 #endif
 
-/* Bounces a dropped prize off what it has sunk into. Of the solids that a vertical segment of its size meets, the deepest one it moves
-   towards gives the normal and the depth: a round one by its centre, another by its BSP. On a floor (state 4) it hops along the ground
-   with a fixed rise the first time it lands, elsewhere it keeps part of its speed along the normal and across it. Then it is pushed out */
+/* Bounces a dropped prize off what it has sunk into. Of the shapes found about it, the deepest one it moves towards gives the normal and
+   the depth: a sphere by its centre, another by its BSP. A falling prize on a floor keeps part of its speed up and across, each capped, and
+   the first time its speed along the normal is low it hops with a fixed rise; otherwise it keeps part of its speed along the normal and
+   across it. Then it is pushed out */
 extern "C" void CheckDprizeBounce(DPRIZE *pdprize)
 {
-    char frame[0x10];
-    CStackFrame_Construct(frame);
+    CSTACKFRAME frame;
+    CStackFrame_Construct(&frame);
     float dDepth = 0.0f;
     QW posLow = ScaleAddX(PosLoWorld(pdprize), RO_002A2DE0, VectorHolderFromFloat(-pdprize->field_0x1D8).m_q);
     QW posHigh = ScaleAddX(PosLoWorld(pdprize), RO_002A2DE0, VectorHolderFromMemory(pdprize->field_0x1D8).m_q);
@@ -62,7 +62,7 @@ extern "C" void CheckDprizeBounce(DPRIZE *pdprize)
     bevy_camera_follow_push_out(&B_003DD490, posLow, posHigh, FFilterDprizeObjects, 0, &cgeom, &apgeom);
     for (int igeom = 0; igeom < cgeom; igeom++) {
         GEOM *pgeom = apgeom[igeom];
-        if (pgeom->grf & (1ULL << 49)) {
+        if (pgeom->grf & GEOM_SPHERE) {
             QW posGeom = pgeom->pxf->matWorld.row[3];
             QW offset = VectorSub(posGeom, PosLoWorld(pdprize));
             float depth = LaneXMoved(SqrtX(SquaredLength(offset))) - pgeom->radius - pdprize->field_0x1D8;
@@ -76,13 +76,13 @@ extern "C" void CheckDprizeBounce(DPRIZE *pdprize)
                     normal.q = direction.q;
                 }
             }
-        } else if (*(void **)&pgeom->field_0x68[0xC] != 0) {
+        } else if (pgeom->bsp.absp != 0) {
             int csbi = CsbiIntersectSphereBsp__FP6VECTORfiP3BSPT3P4GEOMiP3SBI(PosLoWorld(pdprize), pdprize->field_0x1D8, pgeom, 0x7FFFFFFF, 0, 0, 8, asbi);
             for (int isbi = 0; isbi < csbi; isbi++) {
                 SBI *psbi = &asbi[isbi];
-                float depth = LaneXMoved(DotProductSharingOnes(psbi->pos, psbi->normal.q)) - psbi->normal.v.w;
-                if (depth < dDepth && LaneXMoved(DotProductSharingOnes(*(QW *)&pdprize->velocity, psbi->normal.q)) < 0.0f) {
-                    normal.q = psbi->normal.q;
+                float depth = LaneXMoved(DotProductSharingOnes(psbi->pos, psbi->normal)) - ((VECTOR *)&psbi->normal)->w;
+                if (depth < dDepth && LaneXMoved(DotProductSharingOnes(*(QW *)&pdprize->velocity, psbi->normal)) < 0.0f) {
+                    normal.q = psbi->normal;
                     dDepth = depth;
                 }
             }
@@ -112,5 +112,5 @@ extern "C" void CheckDprizeBounce(DPRIZE *pdprize)
         pdprize->posSpawn = ScaleAddX(pdprize->posSpawn, normal.q, VectorHolderFromFloat(-dDepth).m_q);
         *(QW *)&pdprize->velocity = velocity.q;
     }
-    CStackFrame_Destructor(frame, 2);
+    CStackFrame_Destructor(&frame, 2);
 }

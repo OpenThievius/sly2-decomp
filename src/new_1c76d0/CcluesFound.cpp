@@ -15,8 +15,7 @@ extern SW B_003DD490;
 extern const char RO_002A7788[];
 }
 
-// CopyAb is declared `void`: retail's CopyAb uses $v0 only as scratch and returns nothing, and a `void *` return made the call set a dead
-// $v0 (score 4). The locals are real (an array, a SAVEPATH, what FFindSaveVar finds), no padding struct.
+/* Counts the clues found in the current level: the bits set in the saved words of its clue records. */
 int CcluesFound()
 {
     int idLevel = IdCurrentLevel();

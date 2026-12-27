@@ -6,10 +6,10 @@
 #define LO_FLAG_UPDATED 2
 
 extern "C" {
-void InitXfm();
+void InitXfm(LO *);
 void func_001A6CA8(LO *, s32);
 void func_00153D58(LO *object) {
-    InitXfm();
+    InitXfm(object);
     func_001A6CA8(object, 1);
     u32 flags = object->grfSw;
     if ((flags ^ LO_FLAGS_IN_PLACE) & LO_FLAGS_IN_PLACE) {

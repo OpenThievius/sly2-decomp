@@ -5,10 +5,6 @@
 #include "dancer.h"
 #include "rhythm.h"
 #include "vectorquad.h"
-/* RHYTHM::mode */
-#define RHYTHM_IDLE 0
-#define RHYTHM_DEMONSTRATING 1
-#define RHYTHM_JUDGING 2
 #define XF_KIND_IDLE 1
 
 extern "C" {

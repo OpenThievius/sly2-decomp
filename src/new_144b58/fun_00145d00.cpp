@@ -2,13 +2,13 @@
 #include "goals.h"
 #include "jt.h"
 extern "C" {
-void func_001EEF70(void *);
-void func_00146158(void *, int);
-void func_00145D00(GOALPARTNERATTACK *self) {
-    func_001EEF70(self);
-    func_00146158(self, 0);
-    JT *pjt = (JT *)self->pstep;
-    pjt->SetFocus(4, (STEPGUARD *)self->ploTarget, 4, (STEPGUARD *)self->ploTarget);
-    ((JT *)self->pstep)->fFocusBusy |= 1;
+void func_001EEF70(GOAL *);
+void func_00146158(GOALPARTNERATTACK *, int);
+void func_00145D00(GOALPARTNERATTACK *pgoal) {
+    func_001EEF70(pgoal);
+    func_00146158(pgoal, GOALPARTNERATTACKSTATE_Face);
+    JT *pjt = GOAL_JT(pgoal);
+    pjt->SetFocus(4, (STEPGUARD *)pgoal->ploTarget, 4, (STEPGUARD *)pgoal->ploTarget);
+    GOAL_JT(pgoal)->fFocusBusy |= 1;
 }
 }

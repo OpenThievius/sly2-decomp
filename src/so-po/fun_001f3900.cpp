@@ -8,10 +8,7 @@ extern "C" void func_001F3900(SO *pso)
         GEOM *pgeom = &pso->ageom[index];
         if (!(pgeom->grf & (1UL << 50))) {
             XF *pxf = pgeom->pxf;
-            pgeom->matWorld.row[0] = pxf->matWorld.row[0];
-            pgeom->matWorld.row[1] = pxf->matWorld.row[1];
-            pgeom->matWorld.row[2] = pxf->matWorld.row[2];
-            pgeom->matWorld.row[3] = pxf->matWorld.row[3];
+            pgeom->matWorld = pxf->matWorld;
             pgeom->generationMat = pxf->generation;
         }
     }

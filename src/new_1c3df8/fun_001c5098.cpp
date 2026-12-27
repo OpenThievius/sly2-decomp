@@ -3,22 +3,16 @@
 
 extern "C" void HandleLoMessage(DPRIZE *, int msgid, void *pv);
 
-// HandleDprizeMessage (SO slot 5 override): message 10 is an SMA event; the prize's own animation reaching event 0x186 tells the
-// expire sink {1, prize} and moves to state 2
+// HandleDprizeMessage: message 10 is an SMA event; when the prize's own animation enters state 0x186, its expire hook is told and the
+// prize is hidden
 void func_001C5098(DPRIZE *pdprize, int msgid, SMAMSG *pmsg)
 {
     HandleLoMessage(pdprize, msgid, pmsg);
     if (msgid == 10) {
         if (pmsg->psma == pdprize->psma) {
             if (pmsg->event == 0x186) {
-                MSGSINK *psink = (MSGSINK *)pdprize->aoidploB[2].plo;
-                if (psink) {
-                    sptr amsg[16];
-                    amsg[0] = 1;
-                    amsg[1] = (sptr)pdprize;
-                    psink->Notify(amsg);
-                }
-                pdprize->SetDprizes(2);
+                NotifyDprizeSink(pdprize->aoidploB[2].plo, pdprize);
+                pdprize->SetDprizes(DPRIZES_HIDDEN);
             }
         }
     }
