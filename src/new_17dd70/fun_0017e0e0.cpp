@@ -20,7 +20,7 @@ void func_002562A8(GOALTARGET *);
 void SetGoalTarget(GOAL *, GOALTARGET *);
 }
 extern "C" float g_2be76c;
-/* GOALTARGET with its constructor: func_002562A8 builds the place (include/factory.h names it a constructor) */
+/* a GOALTARGET that func_002562A8 initializes */
 struct GOALTARGETLOCAL : GOALTARGET { GOALTARGETLOCAL() { func_002562A8(this); } };
 extern "C" float D_002BE770[16];
 
@@ -39,14 +39,14 @@ extern "C" void func_0017E0E0(GOALFLEE *pgoal)
     PATHZONE *ppathzone = 0;
     if (plink)
         ppathzone = plink->zone;
-    float rad = atan2f(LaneYInGeneralRegister(dpos), LaneX(dpos));
+    float radAway = atan2f(LaneYInGeneralRegister(dpos), LaneX(dpos));
     QW posBest = func_001C1EC0(&pgoto->target, posSelf);
     float dBest = 0.0f;
     for (unsigned int i = 0; i < 16; i++) {
-        QW posProbe = VectorAdd(posSelf, ComputePolarOffset(rad + D_002BE770[i], g_2be76c, 0.0f));
+        QW posProbe = VectorAdd(posSelf, ComputePolarOffset(radAway + D_002BE770[i], g_2be76c, 0.0f));
         if (func_001C0B50(ppathzone, posProbe, (QW *)&posResult)) {
             float d = LaneX(SqrtX(SquaredLengthXy(VectorSub(*(QW *)&posResult, posThreat))));
-            if (dBest < d) {
+            if (d > dBest) {
                 dBest = d;
                 posBest = *(QW *)&posResult;
             }

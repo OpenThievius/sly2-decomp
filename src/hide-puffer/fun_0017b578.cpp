@@ -4,7 +4,7 @@
 #include "sly2.h"
 int func_0017B578(GOALGRAB *pgoal)
 {
-    int kind = pgoal->phase;
-    if (kind == 3) { return 7; }
+    if (pgoal->phase == 3)
+        return 7;
     return 1;
 }

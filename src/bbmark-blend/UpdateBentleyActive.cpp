@@ -23,6 +23,13 @@ void UpdateJtActivePipe(void *);
 void UpdateZap(void *);
 void func_001367D8(BENTLEY *);
 extern float D_002BC930;
+static inline void StartSelectedGadget(BENTLEY *self)
+{
+    ClearVjoyPresses(self->pjoy, 0x10);
+    self->pslotActive = PslotBentleyGadget(self, self->field_0x1870);
+    SetBentleyState(self, 6);
+}
+
 void UpdateBentleyActive(BENTLEY *self)
 {
     unsigned stateOld;
@@ -50,14 +57,12 @@ void UpdateBentleyActive(BENTLEY *self)
                 ClearVjoyPresses(self->pjoy, 0x400);
                 StartBinoc(self->PvBinoc(), 0, 0, 0);
             } else if (GrfbtnVjoyPressedWithin(self->pjoy, 0x10, 0.15f) && self->FCanUseGadget(self->field_0x1870)) {
-                ClearVjoyPresses(self->pjoy, 0x10);
-                self->pslotActive = PslotBentleyGadget(self, self->field_0x1870);
-                SetBentleyState(self, 6);
+                StartSelectedGadget(self);
             } else if (FButtonPressedWithin(self->pjoy, 0x20, 0.2f))
                 FAttachGroundTarget(self->PvAttach(), 0xF8FE, 0);
             else {
-                float axis = self->pjoy->uStick;
-                if (self->state == 0 ? axis > 0.1f : axis > 0.0f) {
+                float uStick = self->pjoy->uStick;
+                if (self->state == 0 ? uStick > 0.1f : uStick > 0.0f) {
                     if (self->pjoy->grfbtn & 8)
                         SetBentleyState(self, 1);
                     else
@@ -69,9 +74,7 @@ void UpdateBentleyActive(BENTLEY *self)
         case 2:
             UpdateJmpBodyState(self->PvJmp());
             if (GrfbtnVjoyPressedWithin(self->pjoy, 0x10, 0.15f) && self->FCanUseGadget(self->field_0x1870)) {
-                ClearVjoyPresses(self->pjoy, 0x10);
-                self->pslotActive = PslotBentleyGadget(self, self->field_0x1870);
-                SetBentleyState(self, 6);
+                StartSelectedGadget(self);
             }
             break;
         case 3:
@@ -90,9 +93,7 @@ void UpdateBentleyActive(BENTLEY *self)
                 } else if (FButtonPressedWithin(self->pjoy, 0x20, 0.2f))
                     FAttachGroundTarget(self->PvAttach(), 0xF8FE, 0);
                 else if (GrfbtnVjoyPressedWithin(self->pjoy, 0x10, 0.15f) && self->FCanUseGadget(self->field_0x1870)) {
-                    ClearVjoyPresses(self->pjoy, 0x10);
-                    self->pslotActive = PslotBentleyGadget(self, self->field_0x1870);
-                    SetBentleyState(self, 6);
+                    StartSelectedGadget(self);
                 }
             } else
                 SetBentleyState(self, 0);

@@ -51,7 +51,17 @@ struct BEAM {
     u8 unknown_0x14C[4];
 };
 
-struct LASERFX { void *plo; void *paseg; void *pasega; void *pchn; };
+struct ASEG;
+struct ASEGA;
+struct ASEGANIM;
+
+/* The effect at one end of the beams: an object, the animation it plays and the curve that scales it (func_001DEDB0, RenderLaserSelf) */
+struct LASERFX {
+    struct LO *plo;
+    struct ASEG *paseg;
+    struct ASEGA *pasega;
+    struct ASEGANIM *panim;
+};
 
 struct LASER : SO {
     /* 0x150 */ s32 coid;       /* func_001DE2D8: the objects by id it singles out, then those by class (func_001DE3B0 adds one) */

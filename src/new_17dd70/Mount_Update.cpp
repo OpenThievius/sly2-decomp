@@ -6,6 +6,12 @@
 #include "joy.h"
 #include "vectorquad.h"
 struct SMP;
+static inline void ClearVectorXyz(VECTOR *pv)
+{
+    pv->z = 0.0f;
+    pv->y = 0.0f;
+    pv->x = 0.0f;
+}
 extern "C" {
 void ContinueAmb(AMB *);
 float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
@@ -21,97 +27,70 @@ extern SMP D_002BE7F0;
 extern float g_2be7e8;
 void Mount_Update(MOUNT *mount) {
     unsigned state;
-    unsigned after;
+    unsigned stateNew;
     UpdateSo(mount);
     do {
         state = mount->state;
         if (state == 2 && func_0017F550(mount) != 0) {
             Mount_SetState(mount, 1);
         }
-        after = mount->state;
-    } while (after != state);
-    switch (after) {
+        stateNew = mount->state;
+    } while (stateNew != state);
+    switch (stateNew) {
     case 0:
-        {
-            int *vec = (int *)&mount->vecStick;
-            vec[2] = 0;
-            vec[1] = 0;
-            vec[0] = 0;
-        }
+        ClearVectorXyz((VECTOR *)&mount->vecStick);
         break;
     case 2:
-        {
-            int *vec = (int *)&mount->vecStick;
-            vec[2] = 0;
-            vec[1] = 0;
-            vec[0] = 0;
-        }
+        ClearVectorXyz((VECTOR *)&mount->vecStick);
         break;
     case 3:
-        {
-            int *vec = (int *)&mount->vecStick;
-            vec[2] = 0;
-            vec[1] = 0;
-            vec[0] = 0;
-        }
+        ClearVectorXyz((VECTOR *)&mount->vecStick);
         break;
     case 4:
-        {
-            int *vec = (int *)&mount->vecStick;
-            vec[2] = 0;
-            vec[1] = 0;
-            vec[0] = 0;
-        }
+        ClearVectorXyz((VECTOR *)&mount->vecStick);
         break;
     case 1: {
-        JOY *data = mount->pjoy;
-        float scale = g_2be7e8;
-        int index = 0;
-        mount->radStick = data->radStick;
-        mount->vecStick = ComputePolarOffset(data->radStick, data->uStick * scale, 0.0f);
-        float second = mount->pjoy->field_0x28;
+        JOY *pjoy = mount->pjoy;
+        float uScale = g_2be7e8;
+        mount->radStick = pjoy->radStick;
+        mount->vecStick = ComputePolarOffset(pjoy->radStick, pjoy->uStick * uScale, 0.0f);
+        float zStick = mount->pjoy->field_0x28;
         VECTORQUAD stored;
-        stored.q = VectorFromFloats3(0.0f, 0.0f, second);
+        stored.q = VectorFromFloats3(0.0f, 0.0f, zStick);
         QW vector = stored.q;
-        if (mount->crec > 0) {
-            MOUNTREC *entry = &mount->arec[0];
-            do {
-                void *link = entry->pact;
-                if (link != 0) {
-                    func_0012D108(link, vector);
+        for (int irec = 0; irec < mount->crec; irec++) {
+            MOUNTREC *prec = &mount->arec[irec];
+            if (prec->pact != 0) {
+                func_0012D108(prec->pact, vector);
+            }
+            if (prec->psma != 0) {
+                if (mount->pjoy->field_0x2C > 0.0f) {
+                    SetSmaGoal__FP3SMA3OID(prec->psma, 0x68);
+                } else {
+                    SetSmaGoal__FP3SMA3OID(prec->psma, 0x66);
                 }
-                void *sma = entry->psma;
-                if (sma != 0) {
-                    if (mount->pjoy->field_0x2C > 0.0f) {
-                        SetSmaGoal__FP3SMA3OID(sma, 0x68);
-                    } else {
-                        SetSmaGoal__FP3SMA3OID(sma, 0x66);
-                    }
-                }
-                index += 1;
-                entry += 1;
-            } while (index < mount->crec);
+            }
         }
         break;
     }
     }
     if (mount->pamb != 0) {
-        float goal;
+        float volGoal;
         if (mount->state == 1) {
-            goal = mount->pjoy->uStick;
+            volGoal = mount->pjoy->uStick;
         } else {
-            goal = 0.0f;
+            volGoal = 0.0f;
         }
-        float smoothed = GSmooth__FfffP3SMPPf(mount->volAmb, goal, g_2dded0.dt, &D_002BE7F0, 0);
-        mount->volAmb = smoothed;
-        SetAmbVolume(mount->pamb, smoothed);
-        AMB *amb = mount->pamb;
+        float volume = GSmooth__FfffP3SMPPf(mount->volAmb, volGoal, g_2dded0.dt, &D_002BE7F0, 0);
+        mount->volAmb = volume;
+        SetAmbVolume(mount->pamb, volume);
+        AMB *pamb = mount->pamb;
         if (mount->volAmb > 0.0f) {
-            if (amb->cPause > 0) {
-                ContinueAmb(amb);
+            if (pamb->cPause > 0) {
+                ContinueAmb(pamb);
             }
-        } else if (amb->cPause <= 0) {
-            PauseAmb(amb);
+        } else if (pamb->cPause <= 0) {
+            PauseAmb(pamb);
         }
     }
 }

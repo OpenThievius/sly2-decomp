@@ -8,8 +8,7 @@ extern "C" void SetAmbSilent(AMB *amb, int silent)
         return;
     }
     int grf = 0x1FF;
-    int result = amb->Slot8();
-    if (result != 2)
+    if (amb->Slot8() != 2)
         grf = 0x3FF;
     SetAmbGrf(amb, grf, 8);
 }

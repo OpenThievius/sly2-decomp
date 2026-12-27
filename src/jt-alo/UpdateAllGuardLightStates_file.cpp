@@ -13,10 +13,10 @@ extern "C" int CploFindSwObjectsByClass(void *, int, int, int, int, void *);
 extern "C" void func_001F1900(int);
 
 extern "C" void UpdateAllGuardLightStates(void) {
-    int found[0x20] __attribute__((aligned(16)));
-    int count = CploFindSwObjectsByClass(&B_003DD490, 0x505, 0x38, 0, 0x20, found);
-    for (int index = 0; index < count; index++) {
-        func_001F1900(found[index]);
+    int aploGuard[0x20] __attribute__((aligned(16)));
+    int cploGuard = CploFindSwObjectsByClass(&B_003DD490, 0x505, 0x38, 0, 0x20, aploGuard);
+    for (int index = 0; index < cploGuard; index++) {
+        func_001F1900(aploGuard[index]);
     }
 }
 
@@ -36,7 +36,7 @@ extern "C" void func_0018E3A0(s32 plo) {
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 
@@ -87,7 +87,7 @@ void func_0018E3E8(s32 initialize, s32 priority) {
 }
 
 extern "C" {
-s32 func_0018E3E8_18E520(s32, s32);            /* extern */
+s32 func_0018E3E8_18E520(s32, s32);           
 
 void StaticInitSly_thunk(void) {
     func_0018E3E8_18E520(1, 0xFFFF);

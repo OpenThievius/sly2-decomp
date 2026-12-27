@@ -11,19 +11,19 @@ void GoalAnim_Update(GOAL *);
 QW PosLoWorld(LO *);
 void JoltCm(CMOBJ *, int);
 void func_001F7A68(LO *, int);
-void GoalHit_Update(GOALHIT *goal)
+void GoalHit_Update(GOALHIT *pgoal)
 {
-    GoalAnim_Update(goal);
-    STEPGUARD *lo = (STEPGUARD *)goal->pstep;
-    HITFX *target = lo->phitfx;
-    target->pos = PosLoWorld(lo);
-    float limit = g_2dded0.t + 0.0001f;
-    if (goal->tJolt < limit) {
-        goal->tJolt = 3.402823466e+38f;
+    GoalAnim_Update(pgoal);
+    STEPGUARD *pguard = (STEPGUARD *)pgoal->pstep;
+    HITFX *phitfx = pguard->phitfx;
+    phitfx->pos = PosLoWorld(pguard);
+    float tDue = g_2dded0.t + 0.0001f;
+    if (pgoal->tJolt < tDue) {
+        pgoal->tJolt = 3.4028235e38f;
         JoltCm(&B_002DDF40, 0);
     }
-    if (goal->tLimit < limit) {
-        goal->tLimit = 3.402823466e+38f;
-        func_001F7A68((STEPGUARD *)goal->pstep, 2);
+    if (pgoal->tLimit < tDue) {
+        pgoal->tLimit = 3.4028235e38f;
+        func_001F7A68((STEPGUARD *)pgoal->pstep, 2);
     }
 }

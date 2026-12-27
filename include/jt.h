@@ -17,6 +17,8 @@
 #include "jtzappart.h" /* JTZAP: on a host the zap part is a member of JT (zap, below) */
 #endif
 
+#define CID_JT 0x34 /* JT's class in the class table (FIsBasicDerivedFrom) */
+
 struct STEPGUARD;
 struct LOOT;
 struct SM;
@@ -105,7 +107,8 @@ struct JT : STEP {
     /* 0x2EC */ s32 jmpPending; /* JMP::pending: the jump's own functions; func_00141968 clears it */
     /* 0x2F0 */ s32 fJmpStarted; /* JMP::fStarted: the jump's own functions */
     /* 0x2F4 */ f32 gainJmp; /* JMP::gain: func_00141968 stores it */
-    u8 unknown_0x2F8[0x8];
+    u8 unknown_0x2F8[0x4];
+    /* 0x2FC */ f32 field_0x2FC;              /* SetJtState compares it with the z of the world position */
     /* 0x300 */ s32 field_0x300; /* JMP::field_0x40: the jump's update tests 3; func_00141968 sets 3 */
     u8 unknown_0x304[0x2C];
     /* 0x330 */ s32 field_0x330; /* func_00145DB0: a leader with this set cannot be followed */

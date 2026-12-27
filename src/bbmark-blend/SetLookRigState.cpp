@@ -11,7 +11,7 @@ void SetStepRadTargetDir(void *, QW);
 void func_00131A90(void *, float);
 void func_00131B10(void *, void *, void *);
 extern QW g_2a2dd0;
-extern float g_2dded0;
+extern float g_2dded0; /* the clock's time, read as a float */
 }
 static inline float GClamp(float g, float lo, float hi)
 {
@@ -23,7 +23,7 @@ static inline float GClamp(float g, float lo, float hi)
 }
 extern "C" void SetLookRigState(LOOKRIG *prig, int state)
 {
-    struct { QW dir; QW vecPos; TARGET *ptarget; } l;
+    struct { QW dir; QW vecPos; TARGET *ptarget; } aim;
     void *paseg;
     if (state == prig->state)
         return;
@@ -33,17 +33,17 @@ extern "C" void SetLookRigState(LOOKRIG *prig, int state)
         prig->fSnap = 0;
         prig->fReleased = 0;
         float radMax = state == 0 ? 3.15f : 1.5f;
-        ChooseJtAttackTarget__FP2JTiP6VECTORffPP6TARGETT2(prig->pjt, 2, &prig->vecTarget, prig->pjt->radHeading, 0.15f, radMax, &l.ptarget, &l.dir);
-        if (l.ptarget != 0) {
+        ChooseJtAttackTarget__FP2JTiP6VECTORffPP6TARGETT2(prig->pjt, 2, &prig->vecTarget, prig->pjt->radHeading, 0.15f, radMax, &aim.ptarget, &aim.dir);
+        if (aim.ptarget != 0) {
             float rLo = prig->rMin;
-            prig->gTarget = GClamp((((float *)&l.dir)[2] - rLo) / (prig->rMax - rLo), 0.0f, 1.0f);
+            prig->gTarget = GClamp((((float *)&aim.dir)[2] - rLo) / (prig->rMax - rLo), 0.0f, 1.0f);
         } else {
             prig->gTarget = 0.5f;
         }
-        l.vecPos = ConvertAloPos(prig->palo, prig->pjt, g_2a2dd0);
-        prig->iHigh = ((float *)&l.vecPos)[1] > 0.0f ? 1 : 0;
-        if (state == 0 && l.ptarget != 0) {
-            SetStepRadTargetDir(prig->pjt, l.dir);
+        aim.vecPos = ConvertAloPos(prig->palo, prig->pjt, g_2a2dd0);
+        prig->iHigh = ((float *)&aim.vecPos)[1] > 0.0f ? 1 : 0;
+        if (state == 0 && aim.ptarget != 0) {
+            SetStepRadTargetDir(prig->pjt, aim.dir);
             FixStepAngularVelocity__FP4STEP(prig->pjt);
         }
     }
@@ -52,8 +52,7 @@ extern "C" void SetLookRigState(LOOKRIG *prig, int state)
     if (state == -1) {
         paseg = 0;
     } else {
-        if (state < -1) {
-        } else if (state < 3) {
+        if (state >= -1) if (state < 3) {
             LOOKRIGENTRY *pentry = &prig->aentry[state * 2 + prig->iHigh];
             rBlend = 0.06666667f;
             pentry->wOld = 1.0f - prig->gTarget;
@@ -66,9 +65,7 @@ extern "C" void SetLookRigState(LOOKRIG *prig, int state)
     if (prig->phandle != 0) {
         if (prig->fSnap != 0)
             func_00131B10(prig->phandle, prig->pjt, prig->pjt->field_0x10B8);
-        if (prig->phandle != 0) {
-            if (rBlend != 0.0f)
-                func_00131A90(prig->phandle, g_2dded0 + rBlend);
-        }
+        if (prig->phandle != 0 && rBlend != 0.0f)
+            func_00131A90(prig->phandle, g_2dded0 + rBlend);
     }
 }

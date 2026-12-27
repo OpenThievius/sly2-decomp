@@ -7,25 +7,25 @@ extern "C" void GoalIdle_SetState(GOALIDLE *, int);
 extern "C" QW PosLoWorld(STEP *);
 extern "C" void FindClosestScriptCmd(void *, QW, void *);
 extern "C" int func_00209098(STEPGUARD *);
-extern "C" void GoalIdle_Activate(GOALIDLE *goal)
+extern "C" void GoalIdle_Activate(GOALIDLE *pgoal)
 {
-    func_001EEF70(goal);
-    STEPGUARD *guard = (STEPGUARD *)goal->pstep;
-    if (guard->field_0x2E8 != 0) {
-        goal->pscript = (void *)guard->field_0x2E8;
-    } else if (guard->grf & 2) {
-        goal->pscript = guard->field_0x2EC;
+    func_001EEF70(pgoal);
+    STEPGUARD *pguard = (STEPGUARD *)pgoal->pstep;
+    if (pguard->field_0x2E8 != 0) {
+        pgoal->pscript = (void *)pguard->field_0x2E8;
+    } else if (pguard->grf & 2) {
+        pgoal->pscript = pguard->field_0x2EC;
     } else {
-        goal->pscript = 0;
-        GoalIdle_SetState(goal, 2);
+        pgoal->pscript = 0;
+        GoalIdle_SetState(pgoal, 2);
         return;
     }
-    if (*(int *)((STEPGUARD *)goal->pstep)->scratch != 0) {
-        QW position = PosLoWorld(goal->pstep);
-        FindClosestScriptCmd(goal->pscript, position, ((STEPGUARD *)goal->pstep)->scratch);
+    if (*(int *)((STEPGUARD *)pgoal->pstep)->scratch != 0) {
+        QW position = PosLoWorld(pgoal->pstep);
+        FindClosestScriptCmd(pgoal->pscript, position, ((STEPGUARD *)pgoal->pstep)->scratch);
     }
-    if (func_00209098((STEPGUARD *)goal->pstep))
-        GoalIdle_SetState(goal, 3);
+    if (func_00209098((STEPGUARD *)pgoal->pstep))
+        GoalIdle_SetState(pgoal, 3);
     else
-        GoalIdle_SetState(goal, 0);
+        GoalIdle_SetState(pgoal, 0);
 }

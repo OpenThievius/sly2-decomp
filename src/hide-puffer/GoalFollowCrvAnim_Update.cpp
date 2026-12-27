@@ -10,7 +10,6 @@
 #include "vectorquad.h"
 #include "diranim.h"
 
-
 extern "C" void GoalFollowCrv_Update(GOALFOLLOWCRVANIM *);
 extern "C" QW PosLoWorld(STEPGUARD *);
 extern "C" ROWS3 *PmatLoWorld(STEPGUARD *);
@@ -91,7 +90,6 @@ extern "C" void GoalFollowCrvAnim_Update(GOALFOLLOWCRVANIM *pgoal)
             break;
         }
         }
-        /* retail materialises the comparison, then branches on it */
         int fMoved = D_FLT_002BE6B0 < LaneX(SqrtX(SquaredLength(VectorSub(posGuard, pgoal->posLast))));
         if (fMoved) {
             pgoal->posLast = posGuard;

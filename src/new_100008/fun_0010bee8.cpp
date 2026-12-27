@@ -2,16 +2,15 @@
 #include "cref.h"
 #include "refsplice.h"
 struct BASIC;
-extern "C" void func_001C7A10(BASIC *, int);
+extern "C" void func_001C7A10(BASIC *, int meshShown);
 
 CRef func_0010BEE8(BASIC *object, int count, CRef *args)
 {
-    ARGTYPES<1> aotyp;
-    aotyp.types[0] = 6;
-    int arg;
-    RefSetArgsFromSplice(1, args, &aotyp, &arg);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
-    func_001C7A10(object, arg);
-    return refResult;
+    int aotyp[1] = {6};
+    int meshShown;
+    RefSetArgsFromSplice(1, args, aotyp, &meshShown);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    func_001C7A10(object, meshShown);
+    return ref;
 }

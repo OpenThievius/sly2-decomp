@@ -13,7 +13,7 @@
 #include "vu0inline.h"
 #include "act_api.h"
 
-/* the guard's rig: an SO; func_0018B460 reads the transform Sly looks at in it */
+/* the guard's rig: an SO with the transform Sly looks at */
 struct RIGOBJ : SO {
     /* 0x150 */ XF *pxfLook;
 };
@@ -53,34 +53,34 @@ extern "C" void func_0018B460(SLY *psly)
     if (psly->field_0x10DC && psly->field_0x10DC->prig) {
         if (dtLook > 0.0f) {
             func_002046F0(psly, psly->field_0x10DC->prig);
-            MATRIX4 mat;
-            PredictXfTransform(psly->field_0x10DC->prig->pxfLook, 0, D_002BF380 < dtLook ? D_002BF380 : dtLook, &mat, 0);
-            MATRIX4 node;
+            MATRIX4 matRig;
+            PredictXfTransform(psly->field_0x10DC->prig->pxfLook, 0, D_002BF380 < dtLook ? D_002BF380 : dtLook, &matRig, 0);
+            MATRIX4 matCane;
             VECTOR vecAim;
-            MATRIX3Q eul;
-            QW posAim = ConvertXfPos(0, psly->pxfRoot, TransformPoint(D_002BF390, mat.row[0], mat.row[1], mat.row[2], mat.row[3]));
+            MATRIX3Q matAim;
+            QW posAim = ConvertXfPos(0, psly->pxfRoot, TransformPoint(D_002BF390, matRig.row[0], matRig.row[1], matRig.row[2], matRig.row[3]));
             float radAim = atan2f(-LaneZInGeneralRegister(posAim), D_002BF3A0 * LaneX(posAim));
             QW eulPan = VectorFromFloats3(0.0f, GLimitLm(&D_002BF3A8, radAim), 0.0f);
             *(QW *)&vecAim = eulPan;
-            LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(&eul, VectorAdd(psly->eulLookCane, eulPan));
-            MATRIX4 *pmat = &node; // retail: node's address in $s0 for the rows and mat[3][3], sp-relative stores for the three w lanes
+            LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(&matAim, VectorAdd(psly->eulLookCane, eulPan));
+            MATRIX4 *pmat = &matCane;
             __as__6VECTORG9VU_VECTOR((VECTOR *)&pmat->row[3], psly->posLookCane);
-            pmat->row[0] = eul.row[0];
-            pmat->row[1] = eul.row[1];
-            pmat->row[2] = eul.row[2];
-            node.mat[2][3] = 0.0f;
-            node.mat[1][3] = 0.0f;
-            node.mat[0][3] = 0.0f;
+            pmat->row[0] = matAim.row[0];
+            pmat->row[1] = matAim.row[1];
+            pmat->row[2] = matAim.row[2];
+            matCane.mat[2][3] = 0.0f;
+            matCane.mat[1][3] = 0.0f;
+            matCane.mat[0][3] = 0.0f;
             pmat->mat[3][3] = 1.0f;
             XF *pxfHide = ((SO *)psly->apartHide[0])->pxfLinear;
-            QW toAim = VectorSub(posAim, TransformPoint(psly->posLookLocal, node.row[0], node.row[1], node.row[2], node.row[3]));
+            QW toAim = VectorSub(posAim, TransformPoint(psly->posLookLocal, matCane.row[0], matCane.row[1], matCane.row[2], matCane.row[3]));
             XF *pxfShift = pxfHide->pxfParent;
             float xShift = LaneX(ConvertXfVec(psly->pxfRoot, pxfShift, toAim));
             QW vecShift = VectorFromFloats3(GLimitLm(&D_002BF3B0, xShift), 0.0f, 0.0f);
             *(QW *)&vecAim = vecShift;
             QW dposFree = VectorSub(toAim, ConvertXfVec(pxfShift, psly->pxfRoot, vecShift));
             float dist = LaneX(SqrtX(SquaredLength(VectorSub(VectorAdd(psly->posLookCane, dposFree), psly->posLookReach))));
-            int inReach = dist < D_002BF3B8; // retail: the comparison goes to a register as 0 or 1 before the branch
+            int inReach = dist < D_002BF3B8;
             if (inReach) {
                 SetActadjOffset(psly->plookatBit6, eulPan);
                 SetActadjOffset(psly->alookat[2], dposFree);

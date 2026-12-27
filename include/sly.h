@@ -6,6 +6,8 @@
 #define SLY2_SLY_H
 #include "jt.h"
 
+#define CID_SLY 0x35 /* SLY's class in the class table */
+
 struct PART;
 struct XF;
 struct ACTADJ;
@@ -37,12 +39,16 @@ struct SLY : JT {
     void *PvPart1320() { return (char *)this + 0x1320; }
     void *PvPart1C30() { return (char *)this + 0x1C30; }
     void *PvPart1FF0() { return (char *)this + 0x1FF0; }
-    u8 unknown_0x1320[0xB0];
+    u8 unknown_0x1320[0x4];
+    /* 0x1324 */ struct ASEG *field_0x1324;  /* SetJtState (state 1) */
+    u8 unknown_0x1328[0xA8];
     /* 0x13D0 */ u8 blendA[0x100]; /* PostSlyLoad (15): BuildPlainBlend's second argument, with the word at 0x14D0; bevy_player_input_from_pad_cm passes
                                       both to SetJtGoalVelocityFromStick */
     /* 0x14D0 */ void *field_0x14D0; /* bevy_player_input_from_pad_cm */
     /* 0x14D4 */ struct ASEG *apasegHide[2]; /* SetJtJtcs (states 10, 11) */
-    u8 unknown_0x14DC[0x44];
+    u8 unknown_0x14DC[0x38];
+    /* 0x1514 */ s32 field_0x1514;            /* SetJtState clears it on entering state 0 */
+    u8 unknown_0x1518[0x8];
     /* 0x1520 */ u8 xmgLeft[0x100];  /* an XMG (xmg.h) each, then words with no reader: bevy_player_p5_states_18bce0, UpdateJtStand */
     /* 0x1620 */ u8 xmgRight[0x100];
     /* 0x1720 */ void *apasegJts[0x2C]; /* BindJtStepAseg (slot 90) binds the entry jts indexes, entry 0 when it is empty; the count is the room
@@ -83,7 +89,8 @@ struct SLY : JT {
     u8 unknown_0x1920[0x10];
     /* 0x1930 */ QW accelHang;               /* AddJtHangBodyReaction: AddSoAcceleration's vector */
     /* 0x1940 */ QW accelAngularHang;        /* AddJtHangBodyReaction: AddSoAngularAcceleration's vector */
-    u8 unknown_0x1950[0x10];
+    /* 0x1950 */ struct SM *field_0x1950;     /* SetJtState (substate 3) */
+    u8 unknown_0x1954[0xC];
     /* 0x1960 */ QW posHangOffset; /* UpdateJtHangPose smooths this toward zero */
     /* 0x1970 */ f32 awSwing[9]; /* PostSlyLoad passes it to PostJtLoadSwing, which blends 3 segments on it (EnsureAsegBlendDynamic; 3 weights
                                     a segment, as in BL and at 0x1F60 and 0x2014) */
@@ -116,16 +123,21 @@ struct SLY : JT {
     /* 0x1A04 */ SWEEP asweep[4]; /* SetJtJtcs (states 4 to 7) */
     /* 0x1A74 */ struct ASEG *pasegJtcs8;
     /* 0x1A78 */ struct ASEG *pasegJtcs9;
-    u8 unknown_0x1A7C[0x8];
+    /* 0x1A7C */ struct ASEG *field_0x1A7C;   /* SetJtState (state 9) */
+    /* 0x1A80 */ struct ASEG *field_0x1A80;   /* SetJtState (state 13) */
     /* 0x1A84 */ struct ASEG *pasegThrow; /* PresetSlyAccel (slot 70) and UpdateJtStateTransitions, state 14: TFindAsegLabel looks for label 0x16D in it */
     /* 0x1A88 */ void *field_0x1A88; /* SetJtJtcs: func_001F2AD0 */
-    u8 unknown_0x1A8C[0x18];
+    u8 unknown_0x1A8C[0x4];
+    /* 0x1A90 */ s32 field_0x1A90;            /* SetJtState passes it to func_001F2A60 on leaving state 9 */
+    u8 unknown_0x1A94[0x10];
     /* 0x1AA4 */ f32 field_0x1AA4; /* func_0018A428 (50) */
-    u8 unknown_0x1AA8[0x18];
+    /* 0x1AA8 */ struct LO *field_0x1AA8;     /* SetJtState: sent an empty message as the jump state is left */
+    /* 0x1AAC */ struct LO *field_0x1AAC;     /* the same, while attachKind is 3 or 4 */
+    u8 unknown_0x1AB0[0x10];
     /* 0x1AC0 */ u8 blendB[0x100]; /* PostSlyLoad: BuildPlainBlend's second argument, with the word at 0x1BC0; bevy_player_input_from_pad_cm
                                       passes both to SetJtGoalVelocityFromStick */
     /* 0x1BC0 */ void *field_0x1BC0; /* bevy_player_input_from_pad_cm */
-    u8 unknown_0x1BC4[0x4];
+    /* 0x1BC4 */ struct SM *field_0x1BC4;     /* SetJtState (substate 4) */
     /* 0x1BC8 */ struct ASEG *pasegLook; /* func_0018B348 finds label 0x167 in it and samples it there; SetJtState applies it */
     /* 0x1BCC */ sptr field_0x1BCC; /* HandleSlyMessage (Sly slot 5): the object func_001F1E20 found, stored before func_001424E0 starts the attachment */
     u8 unknown_0x1BD0[0x4];
@@ -149,13 +161,14 @@ struct SLY : JT {
     /* 0x1D2C */ s32 field_0x1D2C; /* bevy_player_input_from_pad_cm */
     /* 0x1D30 */ s32 field_0x1D30; /* bevy_player_p13_18df50 sets it; func_00188F20, func_0018A8C8, func_0018D760 and func_0018C250 read it
                                       (slyview.h) */
-    u8 unknown_0x1D34[0xC];
+    /* 0x1D34 */ struct ASEG *field_0x1D34;   /* SetJtState (state 17) */
+    u8 unknown_0x1D38[0x8];
     /* 0x1D40 */ s32 field_0x1D40; /* UpdateJtBinocInput: at 7 fewer buttons leave the binoculars */
     u8 unknown_0x1D44[0xCC];
     /* 0x1E10 */ u8 blendC[0x100]; /* PostSlyLoad: BuildPlainBlend's second argument, with the word at 0x1F10 */
     /* 0x1F10 */ void *field_0x1F10; /* PostSlyLoad: BuildPlainBlend's third argument with blendC (as field_0x14D0 with blendA,
                                         field_0x1BC0 with blendB); UpdateJtSurfaceWalk reads a word at its 0x78 */
-    u8 unknown_0x1F14[0x4];
+    /* 0x1F14 */ struct SM *field_0x1F14;     /* SetJtState (substate 10) */
     /* 0x1F18 */ struct LO *field_0x1F18; /* InsertTargetCandidate excludes this player target */
     /* 0x1F1C */ s32 ifaceSurface; /* the face of the surface he walks on: SetJtState, UpdateJtSurfaceWalk */
     u8 unknown_0x1F20[0x10];
@@ -182,7 +195,8 @@ struct SLY : JT {
     };
     /* 0x1FE0 */ s32 field_0x1FE0; /* UseSlyGadget (100) */
     /* 0x1FE4 */ s32 field_0x1FE4; /* UseSlyGadget (100) */
-    u8 unknown_0x1FE8[0x28];
+    /* 0x1FE8 */ struct ASEG *field_0x1FE8;   /* SetJtState (substate 9) */
+    u8 unknown_0x1FEC[0x24];
     /* 0x2010 */ void *field_0x2010; /* a clone pool: HandleJtMessage leases from it for gadget 23, FJtAllowsGadget asks FCanLease */
     /* 0x2014 */ f32 field_0x2014; /* bevy_player_input_from_pad_cm */
     u8 unknown_0x2018[0x8];
@@ -196,7 +210,8 @@ struct SLY : JT {
     /* 0x2048 */ void *field_0x2048; /* ConstructSly clears it with pemitter; SetAttachSubstate assigns it a new emitter
                                         (VirtualRefPtr_Assign) and clears it the same way */
     /* 0x204C */ s32 field_0x204C; /* UseSlyGadget (100) */
-    u8 unknown_0x2050[0x10];
+    /* 0x2050 */ struct ASEG *field_0x2050;   /* SetJtState (state 16) */
+    u8 unknown_0x2054[0xC];
 };
 
 #if defined(__mips__)

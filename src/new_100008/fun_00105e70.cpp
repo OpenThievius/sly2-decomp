@@ -9,8 +9,8 @@ CRef func_00105E70(BASIC *object, int count, CRef *args)
     int aotyp[1] = {0xA};
     VECTOR value;
     RefSetArgsFromSplice(1, args, aotyp, &value);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     func_00170BA0(object, &value);
-    return refResult;
+    return ref;
 }

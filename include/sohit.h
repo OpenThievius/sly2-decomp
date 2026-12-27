@@ -5,9 +5,7 @@
 #ifndef SLY2_SOHIT_H
 #define SLY2_SOHIT_H
 #include "po.h"
-
-/* 8 bytes of a type not known: a copy goes by ldl/ldr (alignment 1), as SoHit_Init copies the constants of 0x2BE7E0 */
-struct SOHITBYTES8 { u8 bytes[8]; };
+#include "lm.h"
 
 struct SOHIT : PO {
     virtual void Slot82(int arg);       /* 82: RefCallSlot290 (the Splice binding of classes 71 to 76) passes one word (Splice type 0x2030) */
@@ -21,7 +19,7 @@ struct SOHIT : PO {
     /* 0x198 */ s32 hSma;       /* the same two: the SM's handle */
     u8 unknown_0x19C[0x4];
     /* 0x1A0 */ QW vecKnock;    /* SoHit_Init (a method) copies the constants at 0x2BE7D0 here: 300.0, 50.0, 0, 0 */
-    /* 0x1B0 */ SOHITBYTES8 field_0x1B0; /* SoHit_Init copies the 8 bytes at 0x2BE7E0 here: 0.0, 800.0 as floats */
+    /* 0x1B0 */ LM lmKnock;      /* the range of the knockback speed (func_0017F1D0); SoHit_Init copies 0.0 and 800.0 here */
     u8 unknown_0x1B8[0x8];
 };
 

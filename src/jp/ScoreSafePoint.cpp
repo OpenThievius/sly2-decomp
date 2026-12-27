@@ -26,7 +26,7 @@ extern float g_2bf9e0[2];
 #ifdef __mips__
 static inline float GMax(float a, float b) { return a >? b; }
 #else
-static inline float GMax(float a, float b) { return a > b ? a : b; } /* host: GCC 2.95 has no >? on clang */
+static inline float GMax(float a, float b) { return a > b ? a : b; } /* host: clang has no >? */
 #endif
 
 static inline float GClamp(float g, float gMin, float gMax)
@@ -38,9 +38,10 @@ static inline float GClamp(float g, float gMin, float gMax)
     return g;
 }
 
+/* The higher the score, the worse the point: its ground, headroom and room around it, and how close the other objects are */
 extern "C" float ScoreSafePoint(SAFEPOINTLIST *plist, SAFEPT *ppoint, int cplo, STEP **aplo)
 {
-    char frame[0x10];
+    CSTACKFRAME frame;
     VECTORQUAD start;
     VECTORQUAD end;
     LSG lsg;
@@ -49,7 +50,7 @@ extern "C" float ScoreSafePoint(SAFEPOINTLIST *plist, SAFEPT *ppoint, int cplo, 
     float score = 0.0f;
     QW pos = func_0019F3F8(plist->pjt, ppoint, score);
     if (ppoint->pgeom != 0) {
-        CStackFrame_Construct(frame);
+        CStackFrame_Construct(&frame);
         IntersectSwBoundingSphere(&B_003DD490, pos, FFilterOxa, plist->pjt->poxa, &calo, g_2bf944, &apalo);
         start.v = *(VECTOR *)&pos;
         end.v = *(VECTOR *)&pos;
@@ -68,8 +69,8 @@ extern "C" float ScoreSafePoint(SAFEPOINTLIST *plist, SAFEPT *ppoint, int cplo, 
         if (PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(0, start.q, end.q, calo, apalo, &lsg) != 0) {
             score = GMax(2000.0f, score);
         }
-        for (unsigned int i = 0; i < 8; i++) {
-            start.q = end.q = VectorAdd(pos, D_002BF950[i]);
+        for (unsigned int idir = 0; idir < 8; idir++) {
+            start.q = end.q = VectorAdd(pos, D_002BF950[idir]);
             start.v.z += 50.0f;
             end.v.z -= 30.0f;
             if (PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(0, start.q, end.q, calo, apalo, &lsg) == 0) {
@@ -77,11 +78,11 @@ extern "C" float ScoreSafePoint(SAFEPOINTLIST *plist, SAFEPT *ppoint, int cplo, 
                 break;
             }
         }
-        CStackFrame_Destructor(frame, 2);
+        CStackFrame_Destructor(&frame, 2);
     }
-    for (int i = 0; i < cplo; i++) {
-        if (aplo[i] != plist->pjt) {
-            float distance = LaneX(GeneralFromVector(SqrtX(SquaredLength(VectorSub(*aplo[i]->ppos, pos)))));
+    for (int iplo = 0; iplo < cplo; iplo++) {
+        if (aplo[iplo] != plist->pjt) {
+            float distance = LaneX(GeneralFromVector(SqrtX(SquaredLength(VectorSub(*aplo[iplo]->ppos, pos)))));
             float value = g_2bf9d0[0] + distance * (g_2bf9d0[1] + distance * g_2bf9d0[2]);
             value = GClamp(value, g_2bf9e0[0], g_2bf9e0[1]);
             score = GMax(value, score);

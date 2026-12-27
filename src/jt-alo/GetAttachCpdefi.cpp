@@ -10,7 +10,7 @@
 #include "vectorquad.h"
 #include "attach.h"
 #include "tn.h"
-/* the first curve of a camera step (TNFN, tnfn.h, whose CLQ clashes with the one clq.h gives jt.h) */
+/* a view of a camera step (TNFN in tnfn.h, which cannot be included beside jt.h) */
 struct TNFNOFFSET { u8 unknown_0x0[0x10]; /* 0x10 */ f32 g0; };
 extern SMP D_002BF348;
 extern "C" float RadYawSo(JT *);
@@ -43,44 +43,44 @@ void GetAttachCpdefi(ATTACH *pattach, CPDEFI *pcpdefi)
     switch (dir) {
     case 1:
     case 2: {
-            if (FIsBasicDerivedFrom(pattach->ptarget, 0xC)) {
-                CRV *pcrv = (CRV *)pattach->ptarget;
-                float s;
-                if (pattach->field_0x2C == 1) {
-                    s = pattach->value + (pattach->speed * 125.0f) * pattach->speed;
-                    if (!pcrv->closed) {
-                        float sMax = SMaxCrv(pcrv);
-                        if (((ATTACHCRV *)pcrv)->field_0x1BC & 2)
-                            sMax += 100.0f;
-                        s = s < sMax ? s : sMax;
-                    }
-                } else {
-                    s = pattach->value - (pattach->speed * 125.0f) * pattach->speed;
-                    if (!pcrv->closed) {
-                        float sMin = SMinCrv(pcrv);
-                        if (((ATTACHCRV *)pcrv)->field_0x1BC & 1)
-                            sMin -= 100.0f;
-                        s = s > sMin ? s : sMin;
-                    }
+        if (FIsBasicDerivedFrom(pattach->ptarget, 0xC)) {
+            CRV *pcrv = (CRV *)pattach->ptarget;
+            float s;
+            if (pattach->field_0x2C == 1) {
+                s = pattach->value + (pattach->speed * 125.0f) * pattach->speed;
+                if (!pcrv->closed) {
+                    float sMax = SMaxCrv(pcrv);
+                    if (((ATTACHCRV *)pcrv)->field_0x1BC & 2)
+                        sMax += 100.0f;
+                    s = s < sMax ? s : sMax;
                 }
-                GetPathPosFromS(pcrv, s, (QW *)&pattach->posTarget, 0);
-                pattach->posTarget.z += 125.0f;
             } else {
-                if (pattach->field_0x2C == 1) {
-                    QW posBase = PosLoWorld(pattach->pjt);
-                    VECTORQUAD scale;
-                    QW qscale = scale.q = VectorFromFloat((pattach->speed * 125.0f) * pattach->speed);
-                    MATRIX3Q *pmat = PmatLoWorld(pattach->pjt);
-                    *(QW *)&pattach->posTarget = VectorAdd(posBase, VectorScaleX(pmat->row[1], qscale));
-                } else {
-                    QW posBase = PosLoWorld(pattach->pjt);
-                    VECTORQUAD scale;
-                    QW qscale = scale.q = VectorFromFloat((pattach->speed * 125.0f) * pattach->speed);
-                    MATRIX3Q *pmat = PmatLoWorld(pattach->pjt);
-                    *(QW *)&pattach->posTarget = VectorSub(posBase, VectorScaleX(pmat->row[1], qscale));
+                s = pattach->value - (pattach->speed * 125.0f) * pattach->speed;
+                if (!pcrv->closed) {
+                    float sMin = SMinCrv(pcrv);
+                    if (((ATTACHCRV *)pcrv)->field_0x1BC & 1)
+                        sMin -= 100.0f;
+                    s = s > sMin ? s : sMin;
                 }
-                pattach->posTarget.z += 50.0f;
             }
+            GetPathPosFromS(pcrv, s, (QW *)&pattach->posTarget, 0);
+            pattach->posTarget.z += 125.0f;
+        } else {
+            if (pattach->field_0x2C == 1) {
+                QW posBase = PosLoWorld(pattach->pjt);
+                VECTORQUAD scale;
+                QW qscale = scale.q = VectorFromFloat((pattach->speed * 125.0f) * pattach->speed);
+                MATRIX3Q *pmat = PmatLoWorld(pattach->pjt);
+                *(QW *)&pattach->posTarget = VectorAdd(posBase, VectorScaleX(pmat->row[1], qscale));
+            } else {
+                QW posBase = PosLoWorld(pattach->pjt);
+                VECTORQUAD scale;
+                QW qscale = scale.q = VectorFromFloat((pattach->speed * 125.0f) * pattach->speed);
+                MATRIX3Q *pmat = PmatLoWorld(pattach->pjt);
+                *(QW *)&pattach->posTarget = VectorSub(posBase, VectorScaleX(pmat->row[1], qscale));
+            }
+            pattach->posTarget.z += 50.0f;
+        }
         break;
     }
     case 0:

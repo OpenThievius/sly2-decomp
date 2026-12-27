@@ -5,8 +5,8 @@ extern char D_002CF058[];
 #include "fade.h"
 #include "lohost.h"
 
-/* On a host the compiler lays the class out (the vptr first, 8-byte pointers) and emits its vtable, so retail's object (vtable stored at 0xC, 0x70 bytes)
-   is built as the real class: a FADE whose slots call the functions retail's table D_002CF058 holds (include/lohost.h). */
+/* On a host the compiler lays the class out (the vptr first, 8-byte pointers) and emits its vtable, so the object the game builds (vtable pointer at 0xC, 0x70 bytes)
+   is built as the real class: a FADE whose methods call the functions that the table D_002CF058 holds (include/lohost.h). */
 struct FADEHOST : FADE {
     LOHOST_SLOTS_FADE
 };
@@ -14,11 +14,11 @@ struct FADEHOST : FADE {
 NEWBASIC *func_00112970()
 {
 #ifdef __mips__
-    NEWBASIC *object = (NEWBASIC *)__builtin_new(0x70);
-    object->pvtbl = D_002CF058;
-    object->field_0x0 = 0;
-    object->psidebag = 0;
-    return object;
+    NEWBASIC *pobject = (NEWBASIC *)__builtin_new(0x70);
+    pobject->pvtbl = D_002CF058;
+    pobject->field_0x0 = 0;
+    pobject->psidebag = 0;
+    return pobject;
 #else
     void *storage = __builtin_new(sizeof(FADEHOST));
     __builtin_memset(storage, 0, sizeof(FADEHOST));

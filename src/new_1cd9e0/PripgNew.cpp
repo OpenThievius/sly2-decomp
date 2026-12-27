@@ -9,26 +9,26 @@ extern "C" void AppendSlEntry(void *, void *);
 extern char D_002D9978[];
 extern char D_002D77D8[];
 
-RIPG *PripgNew(SW *sw, int mode)
+RIPG *PripgNew(SW *sw, int kind)
 {
-    if (mode == 0 && sw->pripgCached != 0)
+    if (kind == 0 && sw->pripgCached != 0)
         return (RIPG *)sw->pripgCached;
     RIPG *pripg = (RIPG *)PvAllocSlotheapImpl(&sw->slotheapRipg);
     if (pripg == 0)
         return 0;
-    memset(pripg, 0, 0x1B0);
+    memset(pripg, 0, sizeof(RIPG));
     NEWSO *pnew = (NEWSO *)pripg;
     pnew->basic.field_0x0 = 0;
     pnew->basic.psidebag = 0;
     pnew->basic.pvtbl = D_002D9978;
     __7GLOBSET(&pnew->globset);
-    pripg->kind = mode;
+    pripg->kind = kind;
     pnew->basic.pvtbl = D_002D77D8;
     AppendSlEntry(PdlFromSwCid(sw, 0x57), pripg);
     pripg->Init();
     pripg->AddHierarchy();
     pripg->PostLoad();
-    if (mode == 0)
+    if (kind == 0)
         sw->pripgCached = (struct PRIPG *)pripg;
     return pripg;
 }

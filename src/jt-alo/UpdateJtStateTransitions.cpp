@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// UpdateJtStateTransitions: Sly's state machine. Each pass leaves the current state when its input or timer says so, until the state settles.
+// Sly's state machine: each pass leaves the current state when its input or timer says so, until the state settles.
 #include "sly2.h"
 #include "sly.h"
 #include "joy.h"
@@ -13,7 +13,7 @@
 #include "vu0inline.h"
 #include "vectorquad.h"
 
-/* the object of the jtcs state (SLY::ploJtcs), an LO; UpdateJtStateTransitions reads what it is attached to: a CRV or an ALO */
+/* the object of the jtcs state (SLY::ploJtcs); what it is attached to is a CRV or another LO */
 struct JTCSOBJ : LO {
     u8 unknown_0x50[0xE8];
     /* 0x138 */ LO *ploAnchor;
@@ -241,7 +241,7 @@ extern "C" void UpdateJtStateTransitions(SLY *psly)
                 }
                 QW velocity = FCalculateMuzzleVelocity__FP6VECTORT0fT0P2SO(PosLoWorld(psly), VectorSub(posTarget.q, psly->posLocal), 0.5f,
                                                                            psly->pphys->dvGravity);
-                VectorHolder scale = VectorHolderFromMemory(psly->uLaunch); // retail: lw rX,off(rY); qmtc2.ni rX
+                VectorHolder scale = VectorHolderFromMemory(psly->uLaunch);
                 psly->Slot35(VectorScaleX(velocity, scale.m_q));
                 SetJmpState(psly->PvJmp(), 0xC, 0, 0);
                 psly->velocityJump =

@@ -8,10 +8,14 @@
 #include "cloneset.h"
 #include "xfm.h"
 
+/* CLONEOPTION::kind values that are not the id of an object in the clone's scope */
+#define CLONEOPTION_POOL 5 /* the pool itself: the frame and options are applied as the pool is read */
+#define CLONEOPTION_SCOPE 6 /* the object of the lease's scope */
+
 /* one of a pool's options, 0x18 bytes (CLONEPOOL::aoption): func_001C9B08 reads each from the stream (S32 kind, S16 class id, a splice
    block's frame, then a U16 byte count and that many bytes), func_001CA7B8 clones each frame */
 struct CLONEOPTION {
-    /* 0x00 */ s32 kind;            /* func_001C9B08: 5 makes the frame the pool's own and loads its options */
+    /* 0x00 */ s32 kind;            /* the id of the object the option is for, or a CLONEOPTION_ value */
     /* 0x04 */ s32 cid;             /* func_001C9B08: the class the pool must derive from (FIsBasicDerivedFrom) */
     /* 0x08 */ struct CFrame *pframe; /* func_001C9B08 (PframeFromSpliceBlock), func_001CA7B8 (PframeClone) */
     /* 0x0C */ s32 cb;              /* func_001C9B08: bytes of pv */

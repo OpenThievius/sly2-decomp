@@ -30,9 +30,9 @@ extern "C" void func_0017AA78(GOALGRAB *pgoal, LEAD *plead, QW *pposAim, QW *pve
 {
     QW posGuard = PosLoWorld(pgoal->pstep);
     QW direction = NormalizeOr(Flatten(VectorSub(posGuard, PosLoWorld(pgoal->psoHeld))), g_2a2da0);
-    QW posAim = ScaleAddTwoX(plead->posPredicted, direction, VectorHolderFromMemory(plead->radiusA).m_q, // retail: lw rX,off(rY); qmtc2.ni rX
-                             g_2a2dc0, VectorHolderFromMemory(plead->radiusB).m_q); // retail: lw rX,off(rY); qmtc2.ni rX
-    QW vecAim = ScaleAddX(plead->velocityHorizontal, g_2a2dc0, VectorHolderFromMemory(g_2be6c4).m_q); // retail: lw rX,off(rY); qmtc2.ni rX
+    QW posAim = ScaleAddTwoX(plead->posPredicted, direction, VectorHolderFromMemory(plead->radiusA).m_q,
+                             g_2a2dc0, VectorHolderFromMemory(plead->radiusB).m_q);
+    QW vecAim = ScaleAddX(plead->velocityHorizontal, g_2a2dc0, VectorHolderFromMemory(g_2be6c4).m_q);
     *pposAim = posAim;
     *pvecAim = vecAim;
 }

@@ -5,10 +5,10 @@ extern "C" {
 void PostLoLoad();
 extern f32 RO_002C1EC0;
 
-void Pipe_PostLoLoad(CRV *crv) {
+void Pipe_PostLoLoad(CRV *pcrv) {
     PostLoLoad();
-    if (crv->radius == 1e10f) {
-        crv->radius = SRadiusCrv(crv) + RO_002C1EC0;
+    if (pcrv->radius == 1e10f) {
+        pcrv->radius = SRadiusCrv(pcrv) + RO_002C1EC0;
     }
 }
 }

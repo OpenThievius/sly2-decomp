@@ -22,15 +22,15 @@ void ApplyAsegToHandle(void *, void *, int, void *, float, float);
 }
 void FixStepAngularVelocity(STEP *);
 
-extern "C" void func_00136530(BENTLEY *pbentley, int state)
+extern "C" void func_00136530(BENTLEY *pbentley, int newState)
 {
-    if (state == pbentley->field_0x1800)
+    if (newState == pbentley->field_0x1800)
         return;
     switch (pbentley->field_0x1800) {
     case 0: {
-        int saved = pbentley->field_0x9E4;
+        int saved9E4 = pbentley->field_0x9E4;
         func_001A58D0(pbentley, 0, 0xF);
-        pbentley->field_0x9E4 = saved;
+        pbentley->field_0x9E4 = saved9E4;
         func_0012E460(&pbentley->pactLinear);
         func_0012E460(&pbentley->pactAngular);
         SetXfKind(pbentley, pbentley->pxfLinear, 2);
@@ -43,10 +43,10 @@ extern "C" void func_00136530(BENTLEY *pbentley, int state)
         FixStepAngularVelocity(pbentley);
         break;
     }
-    pbentley->field_0x1800 = state;
+    pbentley->field_0x1800 = newState;
     pbentley->tField1800 = g_2dded0.t;
-    void *paseg = pbentley->apasegField1800[state];
-    switch (state) {
+    void *paseg = pbentley->apasegField1800[newState];
+    switch (newState) {
     case -1:
         if (g_2f7900->state == 0xF && g_2f7900->stateCarry != 7)
             CarryThrow_SetState(g_2f7900->PvCarry(), 0);
@@ -56,9 +56,9 @@ extern "C" void func_00136530(BENTLEY *pbentley, int state)
         SO *pso = g_2f7900->psoCarry;
         void *pxf = pso->Slot32(&mat);
         mat = ConvertXfMatrix4(pbentley->axf->pxfParent, pbentley->pxfLinear->pxfParent, &mat);
-        int saved = pbentley->field_0x9E4;
+        int saved9E4 = pbentley->field_0x9E4;
         pbentley->SetParent(g_2f7900, pxf, 3);
-        pbentley->field_0x9E4 = saved;
+        pbentley->field_0x9E4 = saved9E4;
         pbentley->Slot35(g_2a2dd0);
         pbentley->Slot36(g_2a2dd0);
         pbentley->pactLinear = func_0012DC18(pbentley, pbentley->pxfLinear, 1, 7, 2, mat.row[3]);

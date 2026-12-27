@@ -7,8 +7,8 @@ extern "C" int func_00142530(JT *);
 
 extern "C" CRef func_0010ADB8(JT *object, int count, CRef *args)
 {
-    CRef refResult = RefSetArgsFromSplice(0, args, 0);
-    refResult.SetBool(func_00142530(object) != 0);
-    return refResult;
+    CRef ref = RefSetArgsFromSplice(0, args, 0);
+    ref.SetBool(func_00142530(object) != 0);
+    return ref;
 }
 

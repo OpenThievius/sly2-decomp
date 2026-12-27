@@ -1,15 +1,16 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-extern "C" void SetSmaGoalIfReachable(void *, int);
+struct SMA;
+extern "C" void SetSmaGoalIfReachable(SMA *, int oid);
 
-extern "C" CRef func_00104A68(void *self, int count, CRef *args)
+extern "C" CRef func_00104A68(SMA *sma, int count, CRef *args)
 {
     int aotyp[1] = {0x6};
-    int value;
-    RefSetArgsFromSplice(1, args, aotyp, &value);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
-    SetSmaGoalIfReachable(self, value);
-    return refResult;
+    int oid;
+    RefSetArgsFromSplice(1, args, aotyp, &oid);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    SetSmaGoalIfReachable(sma, oid);
+    return ref;
 }

@@ -35,7 +35,7 @@ extern "C" void func_0018E1E0(JT *jt)
     SetStepRadTargetDir(jt, direction.q);
     GSmooth__FfffP3SMPPf(distance, g_2bf414, g_2dded4 * 0.5f, &D_002BF418, &velocity);
     InvertMatrix3(&inverse, &jt->matHeading);
-    VectorHolder scale = VectorHolderFromMemory(velocity); // retail: lw rX,off(rY); qmtc2.ni rX
+    VectorHolder scale = VectorHolderFromMemory(velocity);
     scaled.row[0] = VectorScaleX(inverse.row[0], scale.m_q);
     scaled.row[1] = VectorScaleX(inverse.row[1], scale.m_q);
     scaled.row[2] = VectorScaleX(inverse.row[2], scale.m_q);

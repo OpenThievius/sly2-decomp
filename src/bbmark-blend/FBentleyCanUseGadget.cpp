@@ -19,24 +19,23 @@ extern "C" int FBentleyCanUseGadget(BENTLEY *pbentley, int gadget)
 {
     if (pbentley->field_0x1818 != 0 || pbentley->field_0x181C != 0 || bevy_player_p15_binoc_active(pbentley) != 0)
         return 0;
-    int allowed;
     switch (pbentley->state) {
     case 0: case 1: case 5: case 7:
-        goto second;
+        goto checkGadget;
     case 2:
-        allowed = FJmpAllowsGadget(pbentley->PvJmp(), gadget);
-        goto check;
+        if (FJmpAllowsGadget(pbentley->PvJmp(), gadget) != 0)
+            goto checkGadget;
+        return 0;
     case 3:
-        allowed = FAttachAllowsGadget(pbentley->PvAttach(), gadget);
-        goto check;
+        if (FAttachAllowsGadget(pbentley->PvAttach(), gadget) != 0)
+            goto checkGadget;
+        return 0;
     case 13:
-        allowed = func_0019EEF0(pbentley->PvPipe(), gadget);
-    check:
-        if (allowed != 0)
-            goto second;
+        if (func_0019EEF0(pbentley->PvPipe(), gadget) != 0)
+            goto checkGadget;
         return 0;
     case 12:
-        if ((unsigned)(pbentley->field_0x11B4 - 4) < 3) {
+        if (pbentley->field_0x11B4 >= 4 && pbentley->field_0x11B4 <= 6) {
             switch (gadget) {
             case 4: case 7: case 9: case 11: case 13:
                 if (pbentley->pgadgetLeased->gadget == gadget)
@@ -48,7 +47,7 @@ extern "C" int FBentleyCanUseGadget(BENTLEY *pbentley, int gadget)
     default:
         return 0;
     }
-second:
+checkGadget:
     switch (gadget) {
     case 4: case 5: case 7: case 9: case 11: case 13: {
         BENTLEYSLOT *pslot = PslotBentleyGadget(pbentley, gadget);

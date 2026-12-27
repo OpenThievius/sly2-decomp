@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// UpdateJtRide: eases Sly onto the object he rides, reads the stick in the object's space and blends the ride's four segments from it.
+// Eases Sly onto the object he rides, reads the stick in the object's space and blends the ride's four segments from it.
 #include "sly2.h"
 #include "sly.h"
 #include "joy.h"

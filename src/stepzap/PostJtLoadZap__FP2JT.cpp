@@ -9,7 +9,7 @@ void PostJtLoadZap(JTZAP *pzap)
 {
     ALLOCREQ req;
     pzap->cpoint = 7;
-    req.cb = 0x54;
+    req.cb = pzap->cpoint * sizeof(ZAPPOINT);
     req.cbAlign = 0x10;
     pzap->apoint = (ZAPPOINT *)PvAllocSwCopyImpl(&req, D_002BFA30);
     for (int i = 0; i < pzap->cpoint; i++) {

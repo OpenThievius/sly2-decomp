@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "jsg.h"
-/* local: jsg.h reads 0x50 as phase and 0x54 as an s32 ajsge; here they are the count and the record array of the queue PjsgeAllocJsg fills */
+/* a record of the sequence's step list (JSG::ajsge) */
 struct JSGE { int jsgek; int fAsync; u8 unknown_0x8[0x48]; };
-extern JSGE B_003DA740;
+extern JSGE B_003DA740; /* handed out when the list is full */
 extern "C" JSGE *PjsgeAllocJsg(JSG *pjsg, int jsgek, int fAsync)
 {
     int cjsge = pjsg->cjsge;
@@ -14,7 +14,7 @@ extern "C" JSGE *PjsgeAllocJsg(JSG *pjsg, int jsgek, int fAsync)
         return &B_003DA740;
     pjsg->cjsge = cjsge + 1;
     JSGE *pjsge = &((JSGE *)pjsg->ajsge)[cjsge];
-    memset(pjsge, 0, 0x50);
+    memset(pjsge, 0, sizeof(JSGE));
     pjsge->jsgek = jsgek;
     pjsge->fAsync = fAsync;
     return pjsge;

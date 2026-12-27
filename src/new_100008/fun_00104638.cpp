@@ -2,20 +2,20 @@
 #include "cref.h"
 #include "refsplice.h"
 struct BASIC;
-extern "C" void func_0020B060(BASIC *, int, float, float, float, float);
-extern const struct B20 { char b[16]; int w; } RO_002A3BA0;
+extern "C" void func_0020B060(BASIC *, int id, float g0, float g1, float g2, float g3);
+extern const ARGTYPES<5> RO_002A3BA0;
 
 CRef func_00104638(BASIC *object, int count, CRef *args)
 {
-    int a;
-    float b;
-    float c;
-    float d;
-    float e;
-    B20 aotyp = RO_002A3BA0;
-    RefSetArgsFromSplice(5, args, (const int *)&aotyp, &a, &b, &c, &d, &e);
+    int id;
+    float g0;
+    float g1;
+    float g2;
+    float g3;
+    ARGTYPES<5> aotyp = RO_002A3BA0;
+    RefSetArgsFromSplice(5, args, &aotyp, &id, &g0, &g1, &g2, &g3);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_0020B060(object, a, b, c, d, e);
+    func_0020B060(object, id, g0, g1, g2, g3);
     return ref;
 }

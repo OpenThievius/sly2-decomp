@@ -1,16 +1,17 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
+struct BOMB;
 struct BASIC;
-extern "C" void AddTrigBombCid(BASIC *, int);
+extern "C" void AddTrigBombCid(BOMB *, int cid);
 
-extern "C" CRef RefAddTrigBombCid(BASIC *object, int count, CRef *args)
+extern "C" CRef RefAddTrigBombCid(BOMB *bomb, int count, CRef *args)
 {
     int aotyp[1] = {7};
-    int value;
-    RefSetArgsFromSplice(1, args, aotyp, &value);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
-    AddTrigBombCid(object, value);
-    return refResult;
+    int cid;
+    RefSetArgsFromSplice(1, args, aotyp, &cid);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    AddTrigBombCid(bomb, cid);
+    return ref;
 }

@@ -12,26 +12,26 @@ void func_00179E80(GOALIDLE *);
 void func_00179EF8(GOALIDLE *);
 }
 extern const float D_002A5590;
-extern "C" void GoalIdle_SetState(GOALIDLE *pgoal, int newState)
+extern "C" void GoalIdle_SetState(GOALIDLE *pgoal, int state)
 {
-    if (newState == pgoal->state)
+    if (state == pgoal->state)
         return;
     if (pgoal->state == 0)
         func_00171C18(pgoal->pgoalChild, ((STEPGUARD *)pgoal->pstep)->scratch);
     Goal_Pop(&pgoal->pgoalChild);
-    pgoal->state = newState;
+    pgoal->state = state;
     pgoal->tState = g_2dded0.t;
-    switch (newState) {
+    switch (state) {
     case 1:
     case 2: {
-        GOAL *pwait = func_00205438((STEPGUARD *)pgoal->pstep, 0x9E);
-        pwait->Activate();
+        GOAL *panim = func_00205438((STEPGUARD *)pgoal->pstep, GOALCID_Anim9E);
+        panim->Activate();
         func_00179EF8(pgoal);
         pgoal->tScriptLimit = D_002A5590;
         break;
     }
     case 0: {
-        GOAL *pscriptGoal = func_00205438((STEPGUARD *)pgoal->pstep, 0xA9);
+        GOAL *pscriptGoal = func_00205438((STEPGUARD *)pgoal->pstep, GOALCID_Script);
         SetGuardScript(pscriptGoal, pgoal->pscript, 0, ((STEPGUARD *)pgoal->pstep)->scratch);
         pscriptGoal->Activate();
         func_00179E80(pgoal);
@@ -39,9 +39,9 @@ extern "C" void GoalIdle_SetState(GOALIDLE *pgoal, int newState)
         break;
     }
     case 3: {
-        GOALANIM *pwait = (GOALANIM *)func_00205438((STEPGUARD *)pgoal->pstep, 0x9E);
-        pwait->sgs = 1;
-        pwait->Activate();
+        GOALANIM *panim = (GOALANIM *)func_00205438((STEPGUARD *)pgoal->pstep, GOALCID_Anim9E);
+        panim->sgs = 1;
+        panim->Activate();
         break;
     }
     }

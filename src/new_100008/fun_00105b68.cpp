@@ -7,9 +7,9 @@ extern "C" void SendEmptyMessage(BASIC *);
 extern "C" CRef func_00105B68(BASIC *object, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     SendEmptyMessage(object);
-    return refResult;
+    return ref;
 }
 

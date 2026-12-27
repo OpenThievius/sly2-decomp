@@ -4,5 +4,5 @@
 void Carry_Init(CARRYPART *pcarry)
 {
     pcarry->state = -1;
-    pcarry->field_0x90 = -1;
+    pcarry->kind = CARRYKIND_NONE;
 }

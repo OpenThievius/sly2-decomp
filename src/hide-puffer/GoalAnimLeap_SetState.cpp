@@ -12,7 +12,6 @@
 #include "goals.h"
 #include "lead.h"
 
-
 extern "C" {
 void func_0012E460(ACTVAL **);
 void SetXfKind(SO *, XF *, int);
@@ -38,8 +37,8 @@ extern QW g_2a2dc0;
 void SetSoMass(SO *, float);
 extern SW B_003DD490;
 
-/* GoalAnimLeap_SetState: leave the old phase (light body, frozen animation), let go of the target when the leap ends, then enter the new one.
-   Phase 0 throws the guard at where the player will be: the horizontal way over the flight time plus an upward speed */
+/* Leaves the old phase (light body, frozen animation), lets go of the target when the leap ends, then enters the new one.
+   Phase 0 throws the guard at where the player will be: the horizontal way over the flight time plus an upward speed. */
 extern "C" void GoalAnimLeap_SetState(GOALGRAB *pgoal, int state)
 {
     if (state == pgoal->phase)
@@ -85,7 +84,7 @@ extern "C" void GoalAnimLeap_SetState(GOALGRAB *pgoal, int state)
         QW rate = VectorHolderMoveFloat(D_002BE704 / g_2be700).m_q;
         QW posLand = posAim.q;
         QW offset = VectorSub(posLand, PosLoWorld(pgoal->pstep));
-        pgoal->pstep->Slot35(BlendX(rate, offset, VectorHolderFromMemory(D_002BE708).m_q, g_2a2dc0)); // retail: lw rX,off(rX); qmtc2.ni rX
+        pgoal->pstep->Slot35(BlendX(rate, offset, VectorHolderFromMemory(D_002BE708).m_q, g_2a2dc0));
         XF *pxf = pgoal->pstep->pxfLinear;
         if (pgoal->pact == 0) {
             float tLand = g_2dded0.t + g_2be700;

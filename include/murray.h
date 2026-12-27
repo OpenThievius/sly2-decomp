@@ -163,9 +163,11 @@ struct MURRAY : JT {
     /* 0x19CC */ void *pasegblCarryThrowMurray; /* CARRYTHROW::pasegblThrow: CarryThrow_EnsureBlends */
     /* 0x19D0 */ QW vecCarryAimMurray; /* CARRYTHROW::vecAim: CarryThrow_Init sets (1000, 0, 0) */
     /* 0x19E0 */ QW vecCarryLaunchMurray; /* CARRYTHROW::vecLaunch: CarryThrow_Init sets (42, -73, -50) */
-    u8 unknown_0x19F0[0x10];
+    /* 0x19F0 */ QW vecCarryCameraAnchorMurray; /* CARRYTHROW::cameraAnchor: UpdateSeqnodeVjoy and FSeqnodeRecordDone compare it with the aim move's end */
     /* 0x1A00 */ QW velocityCarryMurray; /* CARRYTHROW::velocity: CarryThrow_Launch */
-    u8 unknown_0x1A10[0x2C];
+    u8 unknown_0x1A10[0x10];
+    /* 0x1A20 */ QW posCarryAimEndMurray; /* CARRYTHROW::posAimEnd: the same two readers */
+    u8 unknown_0x1A30[0xC];
     /* 0x1A3C */ struct LO *ploCarryDisplayMurray; /* CARRYTHROW::ploDisplay: CarryThrow_Launch removes it; property list (key 0x24A) */
     u8 unknown_0x1A40[0x10];
     /* 0x1A50 */ struct ASEG *field_0x1A50; /* property list; SetMurrayState applies it in the branch on state 2 (nonmatching draft) */

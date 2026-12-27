@@ -1,19 +1,18 @@
-#include "sly2.h"
-struct BENTLEY135C20;
+#include "bentley.h"
 extern "C" {
-void SetBentleyState(BENTLEY135C20 *, int);
-void SetBentleyMode(BENTLEY135C20 *bentley, unsigned int mode)
+void SetBentleyState(BENTLEY *, int);
+void SetBentleyMode(BENTLEY *pbentley, unsigned int mode)
 {
     switch (mode) {
-    case 0: SetBentleyState(bentley, 0); break;
-    case 1: SetBentleyState(bentley, 2); break;
-    case 2: SetBentleyState(bentley, 3); break;
-    case 3: SetBentleyState(bentley, 4); break;
-    case 4: SetBentleyState(bentley, 9); break;
-    case 5: SetBentleyState(bentley, 10); break;
-    case 6: SetBentleyState(bentley, 11); break;
-    case 7: SetBentleyState(bentley, 12); break;
-    case 8: SetBentleyState(bentley, 13); break;
+    case 0: SetBentleyState(pbentley, 0); break;
+    case 1: SetBentleyState(pbentley, 2); break;
+    case 2: SetBentleyState(pbentley, 3); break;
+    case 3: SetBentleyState(pbentley, 4); break;
+    case 4: SetBentleyState(pbentley, 9); break;
+    case 5: SetBentleyState(pbentley, 10); break;
+    case 6: SetBentleyState(pbentley, 11); break;
+    case 7: SetBentleyState(pbentley, 12); break;
+    case 8: SetBentleyState(pbentley, 13); break;
     }
 }
 }

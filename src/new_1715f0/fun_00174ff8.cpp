@@ -8,17 +8,18 @@ extern "C" int FIsGuardInSgs(STEPGUARD *, int);
 extern "C" void func_0020AB68(STEPGUARD *, int, int, QW);
 extern "C" void ResetSensorStates(SENSOR *);
 extern "C" void SetXfKind(STEPGUARD *, XF *, int);
-void func_00174FF8(GOALANIM *goal)
+void func_00174FF8(GOALANIM *pgoal)
 {
-    func_00174950(goal);
-    if (FIsGuardInSgs(((STEPGUARD *)goal->pstep), 1)) {
-        func_0020AB68(((STEPGUARD *)goal->pstep), 0, 0, g_2a2dd0);
-        ResetSensorStates(((STEPGUARD *)goal->pstep)->psensor);
-        LO *ptarget = (LO *)((STEPGUARD *)goal->pstep)->field_0xFCC;
-        if (ptarget != 0) goal->ptarget = ptarget;
+    func_00174950(pgoal);
+    if (FIsGuardInSgs(((STEPGUARD *)pgoal->pstep), 1)) {
+        func_0020AB68(((STEPGUARD *)pgoal->pstep), 0, 0, g_2a2dd0);
+        ResetSensorStates(((STEPGUARD *)pgoal->pstep)->psensor);
+        LO *ptarget = (LO *)((STEPGUARD *)pgoal->pstep)->field_0xFCC;
+        if (ptarget != 0)
+            pgoal->ptarget = ptarget;
     }
-    SetXfKind(((STEPGUARD *)goal->pstep), ((STEPGUARD *)goal->pstep)->pxfLinear, 1);
-    if (goal->ptarget == 0) {
-        SetXfKind(((STEPGUARD *)goal->pstep), ((STEPGUARD *)goal->pstep)->pxfAngular, 1);
+    SetXfKind(((STEPGUARD *)pgoal->pstep), ((STEPGUARD *)pgoal->pstep)->pxfLinear, 1);
+    if (pgoal->ptarget == 0) {
+        SetXfKind(((STEPGUARD *)pgoal->pstep), ((STEPGUARD *)pgoal->pstep)->pxfAngular, 1);
     }
 }

@@ -7,8 +7,7 @@ extern "C" void EnsureCrvExcludedRanges(void *);
 extern "C" void ResolveScriptObjects(SCRIPT *pscript)
 {
     void *ploContext = pscript;
-    PCMDNODE *pcmd = (PCMDNODE *)pscript->slPcmd.pvFirst;
-    while (pcmd != 0) {
+    for (PCMDNODE *pcmd = (PCMDNODE *)pscript->slPcmd.pvFirst; pcmd != 0; pcmd = pcmd->pcmdNext) {
         if (pcmd->pcmd.type != 0) {
             if (pcmd->pcmd.type == 6) {
                 void *plo = PloFindSwObject_thunk(B_003DD490, 4, pcmd->pcmd.oid, ploContext);
@@ -18,6 +17,5 @@ extern "C" void ResolveScriptObjects(SCRIPT *pscript)
         } else {
             ploContext = PloFindSwObject_thunk(B_003DD490, ploContext != 0 ? 4 : 5, pcmd->pcmd.oid, ploContext);
         }
-        pcmd = pcmd->pcmdNext;
     }
 }

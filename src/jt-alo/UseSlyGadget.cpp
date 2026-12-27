@@ -7,8 +7,8 @@
 #include "sw.h"
 extern SW B_003DD490;
 #endif
-// the gadget object PloLeaseCloneObject leases: the gadget it stands for and the player that holds it
 extern "C" {
+/* what bevy_camera_follow_activity takes; UseSlyGadget puts the gadget used in it */
 struct ACT { u8 unknown_0x0[0xC]; int gadget; };
 extern ACT B_002DEB30;
 #ifdef __mips__
@@ -18,7 +18,7 @@ extern float B_003E1BEC;
 #endif
 extern float D_002BF3EC;
 extern float D_002BF3F0;
-extern "C" void bevy_camera_follow_activity(ACT *, int, void *);
+void bevy_camera_follow_activity(ACT *, int, void *);
 void CarryThrow_SetState(void *, int);
 void SendEmptyMessage(int);
 int FGadgetObjKept(void *);
@@ -35,14 +35,8 @@ void StartAttach(void *, int, LO *, int);
 void VirtualRefPtr_Assign(void **, void *);
 void func_00141D38(void *, int);
 void func_0018D698(LO *, GADGETSLOT *, LO *);
-GADGETSLOT *func_0018D6F8(JT *, int);
+GADGETSLOT *func_0018D6F8(SLY *, int);
 }
-// Retail repeats the time-gadget body (SpendJtGadgetPower, SetClockRate, the
-// B_003E1BEC store, NewEmitter, SetEmitterUnpositioned, VirtualRefPtr_Assign)
-// for gadgets 29 and 42, and gcc's cross-jumping merges only their common tail
-// (emitter id in the branch delay slot). Written as one block with a goto to a
-// shared label, the argument moves before SpendJtGadgetPower and SetClockRate
-// schedule in the other order; two full case bodies give retail's order.
 extern "C" void UseSlyGadget(SLY *psly, int gadget)
 {
     B_002DEB30.gadget = gadget;
@@ -79,23 +73,23 @@ extern "C" void UseSlyGadget(SLY *psly, int gadget)
     case 38:
     case 41: {
         GADGETSLOT *pslot = func_0018D6F8(psly, gadget);
-        if ((unsigned)(psly->field_0x11B4 - 4) < 3) {
+        if (psly->field_0x11B4 >= 4 && psly->field_0x11B4 <= 6) {
             CarryThrow_SetState(psly->PvCarry(), 7);
             return;
         }
-        if (pslot->plo != 0) {
+        if (pslot->plo) {
             StartAttach(psly->PvAttach(), 0xB, pslot->plo, 0);
             return;
         }
-        GADGETOBJ *pnew = PloLeaseCloneObject(pslot->ppool, 0);
-        if (pnew == 0)
+        GADGETOBJ *pgadget = PloLeaseCloneObject(pslot->ppool, 0);
+        if (pgadget == 0)
             return;
-        pnew->gadget = pslot->gadget;
-        if (FGadgetObjKept(pnew) != 0) {
-            pnew->powner = psly;
-            func_0018D698(psly, pslot, (LO *)pnew);
+        pgadget->gadget = pslot->gadget;
+        if (FGadgetObjKept(pgadget)) {
+            pgadget->powner = psly;
+            func_0018D698(psly, pslot, (LO *)pgadget);
         }
-        psly->pgadgetLeased = pnew;
+        psly->pgadgetLeased = pgadget;
         GrfbtnJtGadget(psly, gadget);
         SetJtState(psly, 0x17, -1);
         CarryThrow_SetState(psly->PvCarry(), 4);
@@ -128,7 +122,7 @@ extern "C" void UseSlyGadget(SLY *psly, int gadget)
         return;
     case 31: {
         int expl = psly->field_0x204C;
-        if (expl != 0)
+        if (expl)
             SendEmptyMessage(expl);
         SpendJtGadgetPower(psly, gadget);
         SetJmpState(psly->PvJmp(), 9, 0, 0);

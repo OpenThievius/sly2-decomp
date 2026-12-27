@@ -11,8 +11,8 @@ CRef func_0010A790(BASIC *object, int count, CRef *args)
     VECTOR q;
     float x, y;
     RefSetArgsFromSplice(3, args, &aotyp, &q, &x, &y);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     func_00141968(object, *(QW *)&q, x, y);
-    return refResult;
+    return ref;
 }

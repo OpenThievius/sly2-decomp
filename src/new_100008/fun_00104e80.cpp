@@ -3,7 +3,7 @@
 #include "cref.h"
 #include "so.h"
 #include "refsplice.h"
-/* an SO subclass of unknown class whose slot 78 takes an object and a vector (SO declares slots up to 75) */
+/* An SO subclass of unknown class: Slot78 takes an object and a vector. */
 struct SO_104E80 : SO {
     virtual void Slot76();
     virtual void Slot77();
@@ -16,8 +16,8 @@ extern "C" CRef func_00104E80(SO_104E80 *object, int count, CRef *args)
     int pobject;
     VECTOR vec;
     RefSetArgsFromSplice(2, args, &aotyp, &pobject, &vec);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     object->Slot78(pobject, &vec);
-    return refResult;
+    return ref;
 }

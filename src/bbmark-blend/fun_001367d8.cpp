@@ -4,13 +4,18 @@
 void SetBentleyState(BENTLEY *, int);
 void func_001367D8(BENTLEY *pbentley)
 {
-    int start, now;
+    int state;
     do {
-        start = pbentley->field_0x1800;
-        if (start != 0) { if (start == 1 && pbentley->psoSurface != 0) {
-            SetBentleyState(pbentley, 0);
-            pbentley->SetPlayable(1);
-        } }
-        now = pbentley->field_0x1800;
-    } while (now != start && now != -1);
+        state = pbentley->field_0x1800;
+        switch (state) {
+        case 0:
+            break;
+        case 1:
+            if (pbentley->psoSurface != 0) {
+                SetBentleyState(pbentley, 0);
+                pbentley->SetPlayable(1);
+            }
+            break;
+        }
+    } while (pbentley->field_0x1800 != state && pbentley->field_0x1800 != -1);
 }

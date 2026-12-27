@@ -16,9 +16,9 @@ struct GLOBREC {
 };
 
 struct GLOBWEIGHT {
-    /* 0x00 */ s32 field_0x0; /* indexed loader reads a word from the stream */
-    /* 0x04 */ s32 field_0x4;
-    /* 0x08 */ s32 field_0x8; /* indexed loader reads a signed halfword */
+    /* 0x00 */ s32 oid;              /* the object the bone follows, read from the stream */
+    /* 0x04 */ s32 pso;              /* BindGlobset: that object */
+    /* 0x08 */ s32 ref;              /* what its PxfFromRef takes for the transform */
     /* 0x0C */ struct XF *pxf; /* UploadGlobPoseMatrices: the transform the bone follows */
     /* 0x10 */ QW bind[4];     /* the same: the bind matrix */
 };
@@ -52,9 +52,9 @@ union UNPACKFLAGS {
 };
 
 struct GLOBLOADINFO {
-    f32 f0;
-    s32 field_0x4;
-    s32 field_0x8;
+    f32 sFog;      /* BuildCmFgfn's argument */
+    s32 cqwBatch;  /* LoadGlobFromBrx: the size of the batch chain it builds */
+    s32 mode;      /* 0 to 2: a flag of the first unpack descriptor (0x100, 0x200, 0x400) */
 };
 
 #if defined(__mips__)

@@ -15,7 +15,7 @@
 
 struct SMPA;
 
-/* the object a surface stands for: its word at 0x4C */
+/* the surface the player stands on, read for the object at 0x4C */
 struct SURFACEBASE {
     u8 unknown_0x0[0x4C];
     /* 0x4C */ LO *plo;
@@ -165,7 +165,7 @@ extern "C" void UpdateJtBalance(SLY *self)
                         self->awAttachLean[3] = 1.0f - self->awAttachLean[0] - self->awAttachLean[6];
                         ReblendAsegbl(self->pasegblAttachLean);
                     }
-                    goto balance; /* retail does not test plo again on this path */
+                    goto balance; /* plo is not tested again on this path */
                 }
                 break;
             }
@@ -197,7 +197,7 @@ extern "C" void UpdateJtBalance(SLY *self)
             offsetHead.q = VectorFromFloats3(offset.f[0], offset.f[1], zMin);
             SetActadjOffset(self->alookat[0], offsetHead.q);
         }
-        QW offsetBody = VectorScaleX(offset.q, VectorHolderFromMemory(g_2bf2e0).m_q); // retail: lw rX,off(rX); qmtc2.ni rX
+        QW offsetBody = VectorScaleX(offset.q, VectorHolderFromMemory(g_2bf2e0).m_q);
         if (self->jtcs == -1) {
             SetActadjOffset(self->alookat[2], offsetBody);
             SetActadjOffset(self->alookat[1], offsetBody);

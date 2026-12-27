@@ -1,10 +1,13 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "factory.h"
-extern char D_002CDA10[];
-NEWBASIC *func_00112AC0()
+
+extern "C" char D_002CDA10[];
+
+void *func_00112AC0(void)
 {
-    NEWBASIC *object = (NEWBASIC *)__builtin_new(0x60);
-    object->pvtbl = D_002CDA10;
-    object->field_0x0 = 0;
-    object->psidebag = 0;
-    return object;
+    NEWBASIC *pobject = (NEWBASIC *)__builtin_new(0x60);
+    pobject->pvtbl = D_002CDA10;
+    pobject->field_0x0 = 0;
+    pobject->psidebag = 0;
+    return pobject;
 }

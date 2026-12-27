@@ -8,31 +8,29 @@ void InvertMatrix4Affine(MATRIX4 *, const MATRIX4 *);
 void __ml__FRC7MATRIX4T0(MATRIX4 *, const MATRIX4 &, const MATRIX4 &);
 void func_001F4BF8(STEP *);
 }
-extern "C" void func_00203D00(STEP *pstep, GEOM *src, int recompute)
+extern "C" void func_00203D00(STEP *pstep, GEOM *pgeomSource, int fRecompute)
 {
-    pstep->field_0x25C = src;
-    if (recompute != 0) {
-        struct { MATRIX4 copy; MATRIX4 product; MATRIX4 inverse; } l;
-        MATRIX4 *pinverse = &l.inverse;
-        MATRIX4 *pproduct = &l.product;
-        InvertMatrix4Affine(pinverse, (const MATRIX4 *)&pstep->pgeomHull->pxf->matWorld);
-        __ml__FRC7MATRIX4T0(pproduct, *pinverse, *(const MATRIX4 *)&pstep->field_0x25C->pxf->matWorld);
-        l.copy = l.product;
-        GEOM *psrc = pstep->field_0x25C;
+    pstep->field_0x25C = pgeomSource;
+    if (fRecompute != 0) {
+        struct { MATRIX4 copy; MATRIX4 product; MATRIX4 inverse; } matrices;
+        MATRIX4 *pinverse = &matrices.inverse;
+        MATRIX4 *pproduct = &matrices.product;
+        InvertMatrix4Affine(pinverse, &pstep->pgeomHull->pxf->matWorld);
+        __ml__FRC7MATRIX4T0(pproduct, *pinverse, pstep->field_0x25C->pxf->matWorld);
+        matrices.copy = matrices.product;
+        GEOM *psource = pstep->field_0x25C;
         GEOM *phull = pstep->pgeomHull;
-        QW *dst = phull->shapeLocal.apos;
-        QW *pos = psrc->shapeLocal.apos;
-        int count = psrc->shapeLocal.cpos;
-        count--;
-        while (count >= 0) {
-            QW transformed = TransformPoint(*pos, l.copy.row[0], l.copy.row[1], l.copy.row[2], l.copy.row[3]);
-            count--;
-            pos++;
-            *dst = transformed;
-            dst++;
+        QW *pposDst = phull->shapeLocal.apos;
+        QW *pposSrc = psource->shapeLocal.apos;
+        int count = psource->shapeLocal.cpos;
+        while (--count >= 0) {
+            QW transformed = TransformPoint(*pposSrc, matrices.copy.row[0], matrices.copy.row[1], matrices.copy.row[2], matrices.copy.row[3]);
+            pposSrc++;
+            *pposDst = transformed;
+            pposDst++;
         }
-        GEOM *hull = pstep->pgeomHull;
-        memset(hull->plvo->avel, 0, hull->shapeLocal.cpos << 4);
+        GEOM *pgeomHull = pstep->pgeomHull;
+        memset(pgeomHull->plvo->avel, 0, pgeomHull->shapeLocal.cpos * sizeof(QW));
         func_001F4BF8(pstep);
     }
 }

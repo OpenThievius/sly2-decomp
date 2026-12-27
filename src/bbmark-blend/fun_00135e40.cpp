@@ -4,9 +4,7 @@ extern "C" {
 s32 func_001409B8(void);
 
 s32 func_00135E40(BENTLEY *pbentley) {
-    s32 result;
-
-    result = func_001409B8();
+    s32 result = func_001409B8();
     if (result == -1) {
         switch (pbentley->state) {
         case 1:

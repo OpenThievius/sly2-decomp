@@ -15,7 +15,6 @@ extern float D_FLT_002BC990;
 }
 void PresetJtAccelHide(JT *);
 
-struct VTENTRY { short delta; short index; QW (*pfn)(void *); };
 extern "C" void PresetBentleyAccel(BENTLEY *pbentley, float dt)
 {
     if (pbentley->state == 0xD)
@@ -24,24 +23,21 @@ extern "C" void PresetBentleyAccel(BENTLEY *pbentley, float dt)
         PresetStepAccel(pbentley);
     switch (pbentley->state) {
     case 2:
-        bevy_player_p18_gadget_glide_force((char *)pbentley + 0x2C0);
+        bevy_player_p18_gadget_glide_force(pbentley->PvJmp());
         break;
     case 3:
-        PresetJtAccelHide((JT *)((char *)pbentley + 0x4C0));
+        PresetJtAccelHide((JT *)pbentley->PvAttach());
         break;
     case 4:
-        PresetJtAccelZap((char *)pbentley + 0xDF0);
+        PresetJtAccelZap(pbentley->PvZap());
         break;
     case 0xD:
-        PresetJtAccelPipe((JT *)((char *)pbentley + 0xF50));
+        PresetJtAccelPipe((JT *)pbentley->PvPipe());
         break;
     case 6:
         if (pbentley->field_0x16B0 == 2) {
-            VTENTRY *pentry = &(*(VTENTRY **)((char *)pbentley + 0xC))[33];
-            void *pthis = (char *)pbentley + pentry->delta;
-            QW (*pfn)(void *) = pentry->pfn;
             VectorHolder scale = VectorHolderMoveFloat(-D_FLT_002BC990);
-            AddSoAcceleration(pbentley, VectorScaleX(pfn(pthis), scale.m_q));
+            AddSoAcceleration(pbentley, VectorScaleX(pbentley->GetVelocityVec(), scale.m_q));
         }
         break;
     }

@@ -15,35 +15,31 @@ void SetGoalTarget(void *, void *);
 extern const float RO_FLT_002A53D4;
 }
 
-extern "C" void func_00172F10(GOALSEARCH *pbeh)
+extern "C" void func_00172F10(GOALSEARCH *pgoal)
 {
-    if (pbeh->ispot < 4) {
-        void *psub = pbeh->pgoalChild;
-        if (pbeh->field_0x3C == RO_FLT_002A53D4) {
-            if (GoalGoto_FArrived(psub)) {
-                pbeh->field_0x3C = g_2dded0.t + 1.0f;
-            }
+    if (pgoal->ispot < 4) {
+        void *pgoalFollow = pgoal->pgoalChild;
+        if (pgoal->field_0x3C == RO_FLT_002A53D4) {
+            if (GoalGoto_FArrived(pgoalFollow))
+                pgoal->field_0x3C = g_2dded0.t + 1.0f;
         }
-        if (g_2dded0.t < pbeh->field_0x3C)
+        if (g_2dded0.t < pgoal->field_0x3C)
             return;
-        {
-            unsigned islot = pbeh->ispot;
-            SEARCHSPOT *pposLook = &pbeh->aspot[islot];
-            islot++;
-            pbeh->ispot = islot;
-            if (islot > 3)
-                pbeh->ispot = 0;
-            GOALTARGET goal;
-            func_002562A8(&goal);
-            goal.pos = pposLook->pos;
-            SetGoalTarget(psub, &goal);
-            pbeh->field_0x3C = RO_FLT_002A53D4;
-        }
+        unsigned ispot = pgoal->ispot;
+        SEARCHSPOT *pspot = &pgoal->aspot[ispot];
+        pgoal->ispot = ++ispot;
+        if (ispot > 3)
+            pgoal->ispot = 0;
+        GOALTARGET target;
+        func_002562A8(&target);
+        target.pos = pspot->pos;
+        SetGoalTarget(pgoalFollow, &target);
+        pgoal->field_0x3C = RO_FLT_002A53D4;
     }
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 

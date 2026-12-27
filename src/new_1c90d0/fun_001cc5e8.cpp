@@ -16,7 +16,7 @@ extern "C" void EnsureAsegBlendDynamic(JT *, int, int, void *, int, int, int, vo
 MATRIX4 operator*(const MATRIX4 &, const MATRIX4 &);
 extern int g_2c1ed0;
 
-// Sets the request's alignment through the pointer the allocator is then given (as LoadTaskFromBrx).
+// Sets the request's alignment and returns the request.
 static inline ALLOCREQ *Aligned(ALLOCREQ *preq)
 {
     preq->cbAlign = 16;
@@ -44,22 +44,22 @@ static inline void BuildReachCurves(CARRYPART *pcarry)
             pcarry->matBase = pcarry->pxfSource->mat * pcarry->matBase;
             pcarry->pxfSource = pcarry->pxfSource->pxfParent;
         }
-        int citem = 0;
-        for (int iitem = 0; iitem < 2; iitem++) {
-            ASEG *paseg = pcarry->ablend[iitem].paseg;
+        int cblend = 0;
+        for (int iblend = 0; iblend < 2; iblend++) {
+            ASEG *paseg = pcarry->ablend[iblend].paseg;
             if (paseg) {
-                citem++;
+                cblend++;
                 for (int icurve = 0; icurve < 2; icurve++) {
                     CRV *pcrv = (CRV *)PloNew(10, pcarry->pjt, 0xB2, -1);
                     pcrv->crvk = 0;
                     pcrv->ccv = g_2c1ed0;
                     {
                         ALLOCREQ req;
-                        req.cb = g_2c1ed0 << 2;
+                        req.cb = g_2c1ed0 * sizeof(float);
                         pcrv->au = (float *)PvAllocSwImpl__Fi(Aligned(&req));
-                        req.cb = g_2c1ed0 << 2;
+                        req.cb = g_2c1ed0 * sizeof(float);
                         pcrv->as = (float *)PvAllocSwImpl__Fi(Aligned(&req));
-                        req.cb = g_2c1ed0 << 4;
+                        req.cb = g_2c1ed0 * sizeof(QW);
                         pcrv->apos = (QW *)PvAllocSwImpl__Fi(Aligned(&req));
                     }
                     {
@@ -83,22 +83,23 @@ static inline void BuildReachCurves(CARRYPART *pcarry)
                     pcrv->Remove();
                     MeasureCrv(pcrv);
                     if (icurve == 0)
-                        pcarry->ablend[iitem].pcrvStart = pcrv;
+                        pcarry->ablend[iblend].pcrvStart = pcrv;
                     else
-                        pcarry->ablend[iitem].pcrvEnd = pcrv;
+                        pcarry->ablend[iblend].pcrvEnd = pcrv;
                 }
             }
         }
-        if (citem == 2) {
+        if (cblend == 2) {
             pcarry->ablend[0].g = 1.0f;
             EnsureAsegBlendDynamic(pcarry->pjt, 0x14, 2, &pcarry->ablend[0], 0, 0, 0, &pcarry->pasegbl);
         }
     }
 }
 
+/* Starts a reach: builds the hand's curves for the two animations */
 void func_001CC5E8(CARRYPART *pcarry, JT *pjt, void *ppasega)
 {
     pcarry->pjt = pjt;
-    pcarry->ppasega = ppasega;
+    pcarry->ppasega = (ASEGA **)ppasega;
     BuildReachCurves(pcarry);
 }

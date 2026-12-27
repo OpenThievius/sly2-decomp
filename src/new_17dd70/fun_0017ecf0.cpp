@@ -2,16 +2,6 @@
 #include "goal.h"
 #include "crv.h"
 #include "goals.h"
-/* GoalFollowCurve (goals.h GOALFOLLOWCURVE) with the curve held as a pointer: the shared field is an s32 (guess) */
-struct GOAL_17ECF0 : GOAL {
-    CRVRANGES *crv;
-    int fwd;
-    float s;
-    u8 unknown_0x3C[0x4];
-    QW pos;
-    u8 unknown_0x50[0x8];
-    int param;
-};
 extern float D_FLT_002BE7BC;
 extern float D_FLT_002BE7C0;
 extern float D_FLT_002BE7C4;
@@ -26,48 +16,45 @@ void GetPathPosFromS(CRVRANGES *, QW *, void *, float);
 void func_002562A8(GOALTARGET *);
 void SetGoalTarget(void *, GOALTARGET *);
 }
-extern "C" void func_0017ECF0(GOAL_17ECF0 *pgoal, int force)
+extern "C" void func_0017ECF0(GOALFOLLOWCURVE *pgoal, int force)
 {
-    float step;
-    if (FIsBasicDerivedFrom(((void *)pgoal->pstep), 0x3A) != 0)
-        step = D_FLT_002BE7BC;
+    float ds;
+    if (FIsBasicDerivedFrom(pgoal->pstep, 0x3A) != 0)
+        ds = D_FLT_002BE7BC;
     else
-        step = D_FLT_002BE7C0;
-    if (pgoal->fwd == 0)
-        step = -step;
-    float snew = pgoal->s + step;
-    if (pgoal->crv->closed == 0) {
-        float smin = SMinCrv(pgoal->crv);
-        float smax = SMaxCrv(pgoal->crv);
-        if (snew < smin)
-            snew = smin;
-        else if (snew > smax)
-            snew = smax;
+        ds = D_FLT_002BE7C0;
+    if (pgoal->field_0x34 == 0)
+        ds = -ds;
+    float sNew = pgoal->s + ds;
+    if (((CRVRANGES *)pgoal->pcrv)->closed == 0) {
+        float sMin = SMinCrv((CRVRANGES *)pgoal->pcrv);
+        float sMax = SMaxCrv((CRVRANGES *)pgoal->pcrv);
+        if (sNew < sMin)
+            sNew = sMin;
+        else if (sNew > sMax)
+            sNew = sMax;
     } else {
-        snew = SWrapCrv(pgoal->crv, snew);
+        sNew = SWrapCrv((CRVRANGES *)pgoal->pcrv, sNew);
     }
-    if (pgoal->param == 0) {
-        UpdateCrvExcludedRanges(pgoal->crv->ranges);
-        float *range = PgFindCrvExcludedRange(pgoal->crv->ranges, snew);
+    if (pgoal->field_0x58 == 0) {
+        UpdateCrvExcludedRanges(((CRVRANGES *)pgoal->pcrv)->ranges);
+        float *range = PgFindCrvExcludedRange(((CRVRANGES *)pgoal->pcrv)->ranges, sNew);
         if (range != 0) {
-            float edge;
-            if (pgoal->fwd != 0)
-                edge = range[1];
+            float sEdge;
+            if (pgoal->field_0x34 != 0)
+                sEdge = range[1];
             else
-                edge = range[0];
-            snew = SWrapCrv(pgoal->crv, edge);
+                sEdge = range[0];
+            sNew = SWrapCrv((CRVRANGES *)pgoal->pcrv, sEdge);
         }
     }
-    if (force == 0) {
-        float d = pgoal->s - snew;
-        if (__builtin_fabsf(d) < D_FLT_002BE7C4)
-            return;
-    }
-    pgoal->s = snew;
-    GetPathPosFromS(pgoal->crv, &pgoal->pos, 0, snew);
-    void *child = ((void *)pgoal->pgoalChild);
-    GOALTARGET t;
-    func_002562A8(&t);
-    t.pos = pgoal->pos;
-    SetGoalTarget(child, &t);
+    if (force == 0 && __builtin_fabsf(pgoal->s - sNew) < D_FLT_002BE7C4)
+        return;
+    pgoal->s = sNew;
+    GetPathPosFromS((CRVRANGES *)pgoal->pcrv, &pgoal->pos, 0, sNew);
+    GOAL *pgoalChild = pgoal->pgoalChild;
+    GOALTARGET target;
+    func_002562A8(&target);
+    target.pos = pgoal->pos;
+    SetGoalTarget(pgoalChild, &target);
 }

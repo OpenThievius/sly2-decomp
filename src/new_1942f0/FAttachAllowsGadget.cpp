@@ -14,10 +14,8 @@ extern "C" int FAttachAllowsGadget(ATTACH *pattach, int gadget)
         case 0xd:
             {
                 int allowed = 0;
-                if (pattach->pjt->fGadgetsAllowed != 0) {
-                    if ((g_2dfbc0 & 2) != 0)
-                        allowed = FActiveCplcy(B_002DE2E0) == 0;
-                }
+                if (pattach->pjt->fGadgetsAllowed != 0 && (g_2dfbc0 & 2) != 0)
+                    allowed = FActiveCplcy(B_002DE2E0) == 0;
                 return allowed;
             }
         default:
@@ -34,7 +32,7 @@ extern "C" int FAttachAllowsGadget(ATTACH *pattach, int gadget)
     case 4:
         {
             int allowed = 0;
-            if ((unsigned)(gadget - 1) < 2 || gadget == 0x1f)
+            if (gadget == 1 || gadget == 2 || gadget == 0x1f)
                 allowed = 1;
             return allowed;
         }

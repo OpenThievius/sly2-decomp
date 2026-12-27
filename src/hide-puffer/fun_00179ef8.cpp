@@ -7,15 +7,15 @@
 extern "C" {
 float GRandInRange(float, float);
 extern const float RO_002A5598;
-void func_00179EF8(GOALIDLE *self) {
-    if (self->tWaitLimit < RO_002A5598) {
+void func_00179EF8(GOALIDLE *pgoal) {
+    if (pgoal->tWaitLimit < RO_002A5598) {
     } else {
-        float limit = ((STEPGUARD *)self->pstep)->field_0x2D4.gMin;
-        if (limit == RO_002A5598) {
-            self->tWaitLimit = RO_002A5598;
+        float dtMin = ((STEPGUARD *)pgoal->pstep)->field_0x2D4.gMin;
+        if (dtMin == RO_002A5598) {
+            pgoal->tWaitLimit = RO_002A5598;
         } else {
-            float base = g_2dded0.t;
-            self->tWaitLimit = base + GRandInRange(limit, ((STEPGUARD *)self->pstep)->field_0x2D4.gMax);
+            float tNow = g_2dded0.t;
+            pgoal->tWaitLimit = tNow + GRandInRange(dtMin, ((STEPGUARD *)pgoal->pstep)->field_0x2D4.gMax);
         }
     }
 }

@@ -4,6 +4,9 @@
 #define SLY2_SDK_API_H
 #include "types.h"
 
+/* the first argument of every command the game sends the sound driver (func_00233048, func_00233088, func_002330D0, func_00233130) */
+#define SNDDRV_ID 0x524B5553
+
 struct AlarmSlot;
 struct MPEGDEC;
 struct UNPACKEDDOUBLE;

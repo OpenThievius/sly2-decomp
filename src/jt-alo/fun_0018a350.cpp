@@ -5,23 +5,22 @@ extern "C" {
 void func_00141588(SLY *, QW *);
 QW PosLoWorld(void *);
 }
-void func_0018A350(SLY *pholder, QW *ppos)
+void func_0018A350(SLY *psly, QW *ppos)
 {
-    float *pcomponents = (float *)ppos;
-    switch (pholder->jts) {
+    switch (psly->jts) {
     case 3:
-        func_00141588(pholder, ppos);
-        pcomponents[2] = FloatFromWord(LaneWordZ(PosLoWorld(pholder->ploJtcs))) + -175.0f;
+        func_00141588(psly, ppos);
+        ((VECTOR *)ppos)->z = FloatFromWord(LaneWordZ(PosLoWorld(psly->ploJtcs))) + -175.0f;
         break;
     case 0x16:
-        func_00141588(pholder, ppos);
-        pcomponents[2] = FloatFromWord(LaneWordZ(PosLoWorld(pholder->ploJtcs))) + -100.0f;
+        func_00141588(psly, ppos);
+        ((VECTOR *)ppos)->z = FloatFromWord(LaneWordZ(PosLoWorld(psly->ploJtcs))) + -100.0f;
         break;
     case 0x15:
-        *ppos = PosLoWorld(pholder);
+        *ppos = PosLoWorld(psly);
         break;
     default:
-        func_00141588(pholder, ppos);
+        func_00141588(psly, ppos);
         break;
     }
 }

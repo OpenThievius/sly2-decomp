@@ -103,17 +103,21 @@ enum GOALCMDK {
 
 /* the class ids of the goals func_00205438 and func_00205458 take */
 enum GOALCID {
+    GOALCID_Brain = 0x9C,
     GOALCID_Anim = 0x9D,
     GOALCID_Anim9E = 0x9E,
+    GOALCID_Track = 0x9F,
     GOALCID_Hit = 0xA0,
     GOALCID_HitA1 = 0xA1,
     GOALCID_HitA2 = 0xA2,
     GOALCID_HitA3 = 0xA3,
     GOALCID_React = 0xA4,
     GOALCID_Notice = 0xA5,
+    GOALCID_FollowCrvAnim = 0xA7,
     GOALCID_Script = 0xA9,
     GOALCID_Idle = 0xAA,
     GOALCID_Search = 0xAB,
+    GOALCID_Jump = 0xAC,
     GOALCID_Stand = 0xAD,
     GOALCID_AnimAE = 0xAE,
     GOALCID_Flinch = 0xAF,

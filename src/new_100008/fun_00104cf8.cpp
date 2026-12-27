@@ -3,14 +3,13 @@
 #include "cref.h"
 #include "refsplice.h"
 #include "bomb.h"
-struct BOMB;
 
-extern "C" CRef func_00104CF8(BOMB *object, int count, CRef *args)
+extern "C" CRef func_00104CF8(BOMB *bomb, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
-    DetonateBomb(object);
-    return refResult;
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    DetonateBomb(bomb);
+    return ref;
 }
 

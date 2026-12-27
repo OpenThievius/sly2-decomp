@@ -7,7 +7,7 @@
 #include "goals.h"
 #include "lsg.h"
 #include "pathzone.h"
-/* STEPGUARD::field_0xFC4 seen as the act it holds: the scale this function reads at 0x20 (one reader) */
+/* the act in STEPGUARD::field_0xFC4, of which this function reads only the float at 0x20 as a scale */
 struct ACT_17BFF8 {
     u8 unknown_0x0[0x20];
     /* 0x20 */ f32 scale;
@@ -32,7 +32,8 @@ extern "C" QW func_0017BFF8(GOAL *pgoal, PATHZONE *ppathzone, QW posTarget, floa
     float radYaw, radPitch;
     float radYaw2, radPitch2;
     float dist;
-    QW posRef; /* never assigned: retail passes $s7, which nothing in the function sets, as the first argument of FindClosestPointOnSegment */
+    // Bug: posRef is never set before FindClosestPointOnSegment measures from it.
+    QW posRef;
     QW posBest;
 
     STEPGUARD *pguard = (STEPGUARD *)pgoal->pstep;
@@ -81,7 +82,7 @@ extern "C" QW func_0017BFF8(GOAL *pgoal, PATHZONE *ppathzone, QW posTarget, floa
         }
         if (palert->field_0x10 == -1)
             radSpread = 3.1415927f;
-        float distBest = 3.40282347e+38f;
+        float distBest = 3.4028235e38f;
         for (int index = 0; index < count; index++) {
             QW dirProbe = ComputePolarOffset(radHeading + ((float)index / ((float)(count - 1) * 0.5f) + -1.0f) * radSpread, 1.0f, 0.0f);
             VectorHolder scaleMin = VectorHolderFromMemory(lmPick.gMin);
@@ -99,7 +100,7 @@ extern "C" QW func_0017BFF8(GOAL *pgoal, PATHZONE *ppathzone, QW posTarget, floa
                 }
             }
         }
-        if (distBest != 3.40282347e+38f)
+        if (distBest != 3.4028235e38f)
             return posBest;
     }
     if (func_001C0B50(ppathzone, posTarget, &posResult.q))

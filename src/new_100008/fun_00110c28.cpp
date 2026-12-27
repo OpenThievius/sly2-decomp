@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "factory.h"
-extern "C" char D_002D2CB8[]; /* the vtable this class's constructor stores */
+
+extern "C" char D_002D2CB8[];
+
 void *func_00110C28(void)
 {
     NEWBASIC *pobject = (NEWBASIC *)__builtin_new(0x100);

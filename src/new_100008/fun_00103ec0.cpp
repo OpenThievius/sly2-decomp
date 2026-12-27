@@ -2,14 +2,15 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-extern "C" int func_00171DA8(BASIC *, BASIC *);
+struct STEPGUARD;
+extern "C" int func_00171DA8(STEPGUARD *, BASIC *);
 
-extern "C" CRef func_00103EC0(BASIC *object, int count, CRef *args)
+extern "C" CRef func_00103EC0(STEPGUARD *guard, int count, CRef *args)
 {
     int aotyp = 0x2071;
-    BASIC *link;
-    CRef refResult = RefSetArgsFromSplice(1, args, &aotyp, &link);
-    refResult.SetBool(func_00171DA8(object, link) != 0);
-    return refResult;
+    BASIC *commandArgument;
+    CRef ref = RefSetArgsFromSplice(1, args, &aotyp, &commandArgument);
+    ref.SetBool(func_00171DA8(guard, commandArgument) != 0);
+    return ref;
 }
 

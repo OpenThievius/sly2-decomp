@@ -2,12 +2,13 @@
 #include "sly2.h"
 #include "vu0inline.h"
 #include "so.h"
+#include "sly.h"
 #include "xp.h"
 extern "C" {
 void AdjustStepXpVelocity(void *, XP *, int);
 QW PosLoWorld(void *);
 }
-extern "C" void AdjustSlyXpVelocity(void *pjt, XP *pxp, int ixpd)
+extern "C" void AdjustSlyXpVelocity(SLY *pjt, XP *pxp, int ixpd)
 {
     AdjustStepXpVelocity(pjt, pxp, ixpd);
     XPD *pxpd = &pxp->axpd[ixpd];

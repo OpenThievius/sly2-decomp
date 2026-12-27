@@ -7,9 +7,9 @@
 extern "C" CRef func_0010B760(LO *object, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     func_00228170(object);
-    return refResult;
+    return ref;
 }
 

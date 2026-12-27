@@ -7,11 +7,10 @@ extern const ARGTYPES<3> RO_002A3C50;
 
 CRef Thunk_106098(BASIC *object, int count, CRef *args)
 {
-    ARGTYPES<3> aotyp;
+    ARGTYPES<3> aotyp = RO_002A3C50;
     int a;
     int b;
     int c;
-    aotyp = RO_002A3C50;
     RefSetArgsFromSplice(3, args, &aotyp, &a, &b, &c);
     CRef ref;
     ref.SetTag(TAGK_Void);

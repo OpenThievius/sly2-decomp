@@ -7,9 +7,10 @@
 #include "goals.h"
 #include "act.h"
 #include "xf.h"
-static inline QW VelocityOf(STEP *player)
+#include "clock.h"
+static inline QW VelocityOf(STEP *pstep)
 {
-    return player->GetVelocityVec();
+    return pstep->GetVelocityVec();
 }
 union LQ { QW q; float g[4]; };
 struct LEAP { QW matrix[4]; LQ pos; LQ vel; LQ target; LQ result; };
@@ -21,72 +22,71 @@ void PredictXfTransform(int, int, float, void *, void *);
 void func_0017ABC8(GOALGRAB *);
 extern float D_FLT_002BE6C8;
 extern float D_FLT_002BE6CC;
-extern float g_2dded0;
-void GoalAnimLeap_Update(GOALGRAB *self) {
+void GoalAnimLeap_Update(GOALGRAB *pgoal) {
     QW vel;
     GoalAnim_Update();
     {
-        STEP *player = self->pstep;
-        vel = VelocityOf(player);
+        STEP *pstep = pgoal->pstep;
+        vel = VelocityOf(pstep);
     }
-    int old;
+    int phase;
     do {
-        old = self->phase;
-        s64 state = old;
-        switch (old) {
+        phase = pgoal->phase;
+        s64 state = phase;
+        switch (phase) {
         case 0:
         case 1: {
-            STEP *player = (self->pstep);
-            if (state != 1 || player->psoSurface == 0) {
-                ACTVAL *obj = (ACTVAL *)player->pxfLinear->pactFirst;
-                if (obj != self->pact || obj->tGoal < g_2dded0) {
-                    GoalAnimLeap_SetState(self, 2);
+            STEP *pstep = pgoal->pstep;
+            if (state != 1 || pstep->psoSurface == 0) {
+                ACTVAL *pact = (ACTVAL *)pstep->pxfLinear->pactFirst;
+                if (pact != pgoal->pact || pact->tGoal < g_2dded0.t) {
+                    GoalAnimLeap_SetState(pgoal, 2);
                 } else {
-                    if (LaneZInGeneralRegister(vel) < 0.0f && self->phase == 0)
-                        GoalAnimLeap_SetState(self, 1);
+                    if (LaneZInGeneralRegister(vel) < 0.0f && pgoal->phase == 0)
+                        GoalAnimLeap_SetState(pgoal, 1);
                     else
-                        func_0017ABC8(self);
+                        func_0017ABC8(pgoal);
                 }
             } else {
-                GoalAnimLeap_SetState(self, 3);
+                GoalAnimLeap_SetState(pgoal, 3);
             }
             break;
         }
         case 2:
-            if (self->pstep->psoSurface != 0) GoalAnimLeap_SetState(self, 3);
+            if (pgoal->pstep->psoSurface != 0) GoalAnimLeap_SetState(pgoal, 3);
             break;
         case 4:
         case 5: {
             LEAP leap;
-            float *clock = &g_2dded0;
-            leap.pos.q = PosLoWorld((self->pstep));
+            CLOCK *pclock = &g_2dded0;
+            leap.pos.q = PosLoWorld(pgoal->pstep);
             {
-                STEP *player = self->pstep;
-                leap.vel.q = VelocityOf(player);
+                STEP *pstep = pgoal->pstep;
+                leap.vel.q = VelocityOf(pstep);
             }
-            PredictXfTransform((int)((SO *)((SLY *)self->psoHeld)->apartHide[1])->pxfRoot, 0, clock[1], &leap, 0);
+            PredictXfTransform((int)((SO *)((SLY *)pgoal->psoHeld)->apartHide[1])->pxfRoot, 0, pclock->dt, &leap, 0);
             leap.target.q = leap.matrix[3];
             leap.target.g[2] += D_FLT_002BE6C8;
             QW target = leap.target.q;
-            QW toTarget = VectorSub(target, PosLoWorld((self->pstep)));
-            leap.result.q = ScaleByReciprocalX(toTarget, VectorHolderFromMemory(clock[1]).m_q);
-            if (self->phase == 4) {
-                if (leap.pos.g[2] < leap.target.g[2] || D_FLT_002BE6CC < clock[0] - self->tPhase) {
-                    GoalAnimLeap_SetState(self, 5);
+            QW toTarget = VectorSub(target, PosLoWorld(pgoal->pstep));
+            leap.result.q = ScaleByReciprocalX(toTarget, VectorHolderFromMemory(pclock->dt).m_q);
+            if (pgoal->phase == 4) {
+                if (leap.pos.g[2] < leap.target.g[2] || D_FLT_002BE6CC < pclock->t - pgoal->tPhase) {
+                    GoalAnimLeap_SetState(pgoal, 5);
                     break;
                 }
                 leap.result.g[2] = leap.vel.g[2];
             }
             {
-                STEP *player = self->pstep;
-                player->Slot35(leap.result.q);
+                STEP *pstep = pgoal->pstep;
+                pstep->Slot35(leap.result.q);
             }
             break;
         }
         case 6:
-            if (self->pstep->psoSurface != 0) GoalAnimLeap_SetState(self, -1);
+            if (pgoal->pstep->psoSurface != 0) GoalAnimLeap_SetState(pgoal, -1);
             break;
         }
-    } while (self->phase != old);
+    } while (pgoal->phase != phase);
 }
 }

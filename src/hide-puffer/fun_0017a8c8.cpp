@@ -3,30 +3,35 @@
 #include "goals.h"
 #include "clock.h"
 #include "bytes8.h"
-struct KT { union { struct { BYTES8 a; BYTES8 b; int c; }; int sgs[5]; }; };
-extern "C" const KT RO_002A55A0;
+/* the sgs of the animation goal of each state */
+struct SGSTABLE { union { struct { BYTES8 a; BYTES8 b; int c; }; int asgs[5]; }; };
+extern "C" const SGSTABLE RO_002A55A0;
 extern "C" void Goal_Pop(void *);
 extern "C" void func_001EF038(GOALB0 *);
 extern "C" GOALANIM *func_00205438(STEPGUARD *, int);
-void func_0017A8C8(GOALB0 *pgoal, int nState)
+void func_0017A8C8(GOALB0 *pgoal, int state)
 {
-    if (pgoal->state == nState)
+    if (pgoal->state == state)
         return;
     Goal_Pop(&pgoal->pgoalChild);
-    pgoal->state = nState;
+    pgoal->state = state;
     pgoal->tState = g_2dded0.t;
-    if (nState != -1) {
-        if (nState > -2) {
-            if (nState < 5) {
-                GOALANIM *pobj = func_00205438(((STEPGUARD *)pgoal->pstep), 0x9D);
-                KT kinds = RO_002A55A0;
-                pobj->sgs = kinds.sgs[pgoal->state];
-                pobj->Activate();
-                ((STEPGUARD *)pgoal->pstep)->fDown = (unsigned)pgoal->state < 2;
-            }
-        }
-    } else {
+    switch (state) {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+    case 4: {
+        GOALANIM *panim = func_00205438((STEPGUARD *)pgoal->pstep, GOALCID_Anim);
+        SGSTABLE table = RO_002A55A0;
+        panim->sgs = table.asgs[pgoal->state];
+        panim->Activate();
+        ((STEPGUARD *)pgoal->pstep)->fDown = (unsigned)pgoal->state < 2;
+        break;
+    }
+    case -1:
         func_001EF038(pgoal);
         ((STEPGUARD *)pgoal->pstep)->fDown = 0;
+        break;
     }
 }

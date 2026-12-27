@@ -6,9 +6,8 @@ void FreeStreamAmb(AMB *);
 
 void StreamAmb_Release(AMB *pamb) {
     s32 cRef = pamb->cRef - 1;
-
-    pamb->cRef = (u16)cRef;
-    if ((cRef << 16) == 0 && pamb != 0) {
+    pamb->cRef = cRef;
+    if ((s16)cRef == 0 && pamb != 0) {
         BASIC_Destruct(pamb, 0);
         FreeStreamAmb(pamb);
     }

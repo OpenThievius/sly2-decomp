@@ -5,12 +5,12 @@
 #include "refsplice.h"
 extern "C" void func_002289D0(BRK *);
 
-extern "C" CRef func_0010B970(BRK *object, int count, CRef *args)
+extern "C" CRef func_0010B970(BRK *brk, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
-    func_002289D0(object);
-    return refResult;
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    func_002289D0(brk);
+    return ref;
 }
 

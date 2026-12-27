@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 extern "C" void GoalAnimLeap_SetState(void *, int);
 extern "C" void func_00174B28(void *);

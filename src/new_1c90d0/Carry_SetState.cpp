@@ -8,12 +8,6 @@
 #include "xf.h"
 #include "carrypart.h"
 
-/* an object of class 0x14, which a carry can hang on: its mask of the players that may (func_001CCA40 tests the same word) */
-struct CARRYANCHOR : LO {
-    u8 unknown_0x50[0x90];
-    /* 0xE0 */ u32 grfPlayers;
-};
-
 extern "C" {
 void func_0012E460(void *);
 int FIsBasicDerivedFrom(void *, int);
@@ -43,22 +37,22 @@ extern "C" void Carry_SetState(CARRYPART *pcarry, int state)
     switch (state) {
     case 0:
     case 1:
-        pcarry->field_0x90 = 1;
+        pcarry->kind = CARRYKIND_OBJECT;
         pcarry->ploAnchor = pcarry->plo;
         if (FIsBasicDerivedFrom(pcarry->plo, 0xA)) {
             CRV *pcrv = (CRV *)pcarry->plo;
             FindCrvClosestPointAll(pcrv, PosLoWorld(pcarry->pjt), 0, 0, 0, 0, &pcarry->sPath);
-            pcarry->field_0x90 = 0;
+            pcarry->kind = CARRYKIND_CURVE;
         } else if (FIsBasicDerivedFrom(pcarry->plo, 0x14) && (((CARRYANCHOR *)pcarry->plo)->grfPlayers & pcarry->pjt->field_0x1000)) {
-            pcarry->field_0x90 = 2;
+            pcarry->kind = CARRYKIND_ANCHOR;
         } else if (FIsBasicDerivedFrom(pcarry->plo, 0x30)) {
             LO *ploAnchor = func_001CCA40(pcarry->pjt, pcarry->plo);
             if (ploAnchor) {
                 pcarry->ploAnchor = ploAnchor;
-                pcarry->field_0x90 = 2;
+                pcarry->kind = CARRYKIND_ANCHOR;
             }
         }
-        if (pcarry->field_0x90 == 2)
+        if (pcarry->kind == CARRYKIND_ANCHOR)
             pcarry->actLook = func_0012DC18(pcarry->pjt, pcarry->pxfSource, 5, 7, 3, GetXfDofValue(pcarry->pxfSource, &pcarry->pxfSource->mat));
         pcarry->ablend[1].g = pcarry->ablend[0].g = 0.5f;
         ReblendAsegbl(pcarry->pasegbl);
@@ -66,7 +60,7 @@ extern "C" void Carry_SetState(CARRYPART *pcarry, int state)
         break;
     case -1:
         func_0012E460(&pcarry->actLook);
-        pcarry->field_0x90 = -1;
+        pcarry->kind = CARRYKIND_NONE;
         pcarry->plo = 0;
         pcarry->sPath = 0.0f;
         pcarry->ploAnchor = 0;

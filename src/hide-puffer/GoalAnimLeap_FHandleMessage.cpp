@@ -27,13 +27,11 @@ extern "C" EXPL *PloFindSwObject_thunk(SW *, int, int, int);
 extern "C" struct HITFX *PhitfxSpawn(void *, QW, void *);
 extern "C" QW PosLoWorld(void *);
 extern SW B_003DD490;
-// StartAnimref takes (void *, void *, unsigned, float) with the float last, as in GoalAnim_SetState; the draft put the float first, which
-// moved the mtc1 and a lw before the other argument loads (score 4). No temporaries: the arguments are computed inline.
 extern "C" int GoalAnimLeap_FHandleMessage(GOALGRAB *pgoal, int message, void *pargs)
 {
-    int hits, index, total;
+    int chit, ilabel, total;
     float seek;
-    EXPL *effect;
+    EXPL *pexpl;
     if (GoalAnim_FHandleMessage(pgoal, message, pargs))
         return 1;
     switch (message) {
@@ -44,7 +42,7 @@ extern "C" int GoalAnimLeap_FHandleMessage(GOALGRAB *pgoal, int message, void *p
             return 0;
         if (((ASEGMSG *)pargs)->event == 0x3D) {
             pgoal->chit = 0;
-            goto zero;
+            goto notHandled;
         }
         return 0;
     case 0xC:
@@ -62,14 +60,14 @@ extern "C" int GoalAnimLeap_FHandleMessage(GOALGRAB *pgoal, int message, void *p
         StopAnimref(pgoal->panimref);
         StartAnimref(pgoal->panimref, pgoal->pstep, pgoal->panimref->grf | 1, 0.0f);
     }
-    hits = pgoal->chit + 1;
-    pgoal->chit = hits;
+    chit = pgoal->chit + 1;
+    pgoal->chit = chit;
     seek = 0.0f;
-    index = 4;
-    if (hits < 4)
-        index = hits;
-    for (; index > 0; index--) {
-        float *plabel = PeaFindAsegLabel(pgoal->panimref->pdata, D_002BE6D0[index]);
+    ilabel = 4;
+    if (chit < 4)
+        ilabel = chit;
+    for (; ilabel > 0; ilabel--) {
+        float *plabel = PeaFindAsegLabel(pgoal->panimref->pdata, D_002BE6D0[ilabel]);
         if (plabel) {
             seek = *plabel;
             break;
@@ -77,18 +75,18 @@ extern "C" int GoalAnimLeap_FHandleMessage(GOALGRAB *pgoal, int message, void *p
     }
     SeekAsega(pgoal->panimref->pinst, 0, seek, 1.0f);
     GoalAnimLeap_SetState(pgoal, 0);
-    effect = PloFindSwObject_thunk(&B_003DD490, 5, D_002BE6E8[index], 0);
-    if (effect) {
-        EXPLSO packet;
-        memset(&packet, 0, sizeof(packet));
-        packet.grfexpl = 5;
-        packet.pos = PosLoWorld(pgoal->pstep);
-        effect->ExplodeExplso(&packet);
+    pexpl = PloFindSwObject_thunk(&B_003DD490, 5, D_002BE6E8[ilabel], 0);
+    if (pexpl) {
+        EXPLSO explso;
+        memset(&explso, 0, sizeof(explso));
+        explso.grfexpl = 5;
+        explso.pos = PosLoWorld(pgoal->pstep);
+        pexpl->ExplodeExplso(&explso);
     }
     total = ((STEPGUARD *)pgoal->pstep)->field_0x33C + ((MSGHIT *)pargs)->cHit;
     ((STEPGUARD *)pgoal->pstep)->field_0x33C = total > 4 ? total : 5;
     PhitfxSpawn(B_003DD490.field_0x4028, PosLoWorld(pgoal->pstep), pgoal->pstep);
     return 1;
-zero: /* the event is kept: without the goto the early returns merge differently (score 17) */
+notHandled:
     return 0;
 }

@@ -2,19 +2,19 @@
 #include "cref.h"
 #include "refsplice.h"
 struct BASIC;
-extern "C" void SetButtonRsmg(BASIC *, int, int, int, int);
-extern const struct B16 { char b[16]; } RO_002A3BF8;
+extern "C" void SetButtonRsmg(BASIC *, int fOnTrigger, int oidRoot, int oidSM, int oidGoal);
+extern const ARGTYPES<4> RO_002A3BF8;
 
 CRef func_00105090(BASIC *object, int count, CRef *args)
 {
-    int a;
-    int b;
-    int c;
-    int d;
-    B16 aotyp = RO_002A3BF8;
-    RefSetArgsFromSplice(4, args, (const int *)&aotyp, &a, &b, &c, &d);
+    int fOnTrigger;
+    int oidRoot;
+    int oidSM;
+    int oidGoal;
+    ARGTYPES<4> aotyp = RO_002A3BF8;
+    RefSetArgsFromSplice(4, args, &aotyp, &fOnTrigger, &oidRoot, &oidSM, &oidGoal);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    SetButtonRsmg(object, a, b, c, d);
+    SetButtonRsmg(object, fOnTrigger, oidRoot, oidSM, oidGoal);
     return ref;
 }

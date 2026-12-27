@@ -10,8 +10,8 @@ extern "C" CRef F1063A0(void *self, int count, CRef *args)
     int first;
     int second;
     RefSetArgsFromSplice(2, args, &aotyp, &first, &second);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     func_00170D70(self, first, second);
-    return refResult;
+    return ref;
 }

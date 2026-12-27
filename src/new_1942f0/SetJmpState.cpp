@@ -192,9 +192,9 @@ extern "C" void SetJmpState(JMP *pjmp, int kind, int param, void *pvBody)
         break;
     }
     if (kind != 6) {
-        if (kind != 0x11)
+        if (kind != 17)
             pjmp->pending = pjmp->field_0x28;
-        if (FIsBasicDerivedFrom(pjmp->pjt, 0x35))
+        if (FIsBasicDerivedFrom(pjmp->pjt, CID_SLY))
             ((SLY *)pjmp->pjt)->field_0x18F0 = -1;
         pjmp->field_0x3C = LaneZ(PosLoWorld(pjmp->pjt));
     }

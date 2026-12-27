@@ -5,9 +5,9 @@
 #include "sly.h"
 #include "moveab.h"
 #include "targetlist.h"
+#include "clock.h"
 
 extern f32 RO_002BF664;
-extern f32 g_2dded0;
 extern s32 B_002E1E4C;
 extern SLY *g_2e1e40;
 
@@ -79,7 +79,7 @@ extern "C" void InsertTargetCandidate(void *pv, JT *pjt, QW posFrom, LO *plo, TA
     MoveAb(&atgt[itgt + 1], &atgt[itgt], (ctgt - itgt - 1) * sizeof(TGT));
     tgt.oid = (s32)plo;
     tgt.ptgtdef = ptarget;
-    tgt.tShown = g_2dded0;
+    tgt.tShown = g_2dded0.t;
     tgt.ploClone = 0;
     tgt.dsdt = 0;
     atgt[itgt] = tgt;

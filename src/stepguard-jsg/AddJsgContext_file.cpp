@@ -11,6 +11,8 @@
 #include "ps2inline.h"
 #include "sw.h"
 #include "safept.h"
+#include "goals.h"
+#include "basicvptr.h"
 #include "lo.h"
 #include "jt.h"
 #include "murray.h"
@@ -29,8 +31,103 @@
 extern "C" char B_003DD490[];
 #endif
 
-/* a record of the sequence's step list (0x50 bytes, PjsgeAllocJsg): the kind, whether it is asynchronous, then the arguments the
-   AddSeqRecord function stored: a word each, an integer or a float according to the kind */
+/* the kinds of JSGE record; a kind with no name here has its number as its name */
+enum JSGEK {
+    JSGEK_BeginThread = 0x0,
+    JSGEK_EndThread = 0x1,
+    JSGEK_DestroyThread = 0x2,
+    JSGEK_Sync = 0x3,
+    JSGEK_Wait = 0x4,
+    JSGEK_SignalSequence = 0x5,
+    JSGEK_UntriggerSequence = 0x6,
+    JSGEK_SetPlayer = 0x7,
+    JSGEK_SetActor = 0x8,
+    JSGEK_CallSplice = 0x9,
+    JSGEK_CallAnimation = 0xA,
+    JSGEK_CallSequence = 0xB,
+    JSGEK_SetContext = 0xC,
+    JSGEK_SetSmGoal = 0xD,
+    JSGEK_ShowSwf = 0xE,
+    JSGEK_HideSwf = 0xF,
+    JSGEK_SetClockSpeed = 0x10,
+    JSGEK_AddTaskRequest = 0x11,
+    JSGEK_HandsOff = 0x12,
+    JSGEK_Label = 0x13,
+    JSGEK_Seek = 0x14,
+    JSGEK_SeekIf = 0x15,
+    JSGEK_Cut = 0x16,
+    JSGEK_CutCamera = 0x17,
+    JSGEK_SetTunnel = 0x18,
+    JSGEK_SetFocus = 0x19,
+    JSGEK_Climb = 0x1A,
+    JSGEK_Unhide = 0x1B,
+    JSGEK_Damage = 0x1C,
+    JSGEK_Reach = 0x1D,
+    JSGEK_Toss = 0x1E,
+    JSGEK_1F = 0x1F,
+    JSGEK_20 = 0x20,
+    JSGEK_21 = 0x21,
+    JSGEK_Catch = 0x22,
+    JSGEK_Pause = 0x23,
+    JSGEK_MoveTo = 0x24,
+    JSGEK_SimpleWalkOn = 0x25,
+    JSGEK_SimpleWalkOff = 0x26,
+    JSGEK_FollowCrv = 0x27,
+    JSGEK_GotoPos = 0x28,
+    JSGEK_Crawl = 0x29,
+    JSGEK_Jump = 0x2A,
+    JSGEK_2B = 0x2B,
+    JSGEK_ShowObject = 0x2C,
+    JSGEK_RemoveObject = 0x2D,
+    JSGEK_AddGeom = 0x2E,
+    JSGEK_RemoveGeom = 0x2F,
+    JSGEK_AddPhys = 0x30,
+    JSGEK_RemovePhys = 0x31,
+    JSGEK_Jolt = 0x32,
+    JSGEK_PadPattern = 0x33,
+    JSGEK_Explode = 0x34,
+    JSGEK_SetEyes = 0x35,
+    JSGEK_SoundEffect = 0x36,
+    JSGEK_StopSoundEffect = 0x37,
+    JSGEK_ConfrontCamera = 0x38,
+    JSGEK_EndConfrontCamera = 0x39,
+    JSGEK_RevokeConfrontCamera = 0x3A,
+    JSGEK_ShowBinoc = 0x3B,
+    JSGEK_HideBinoc = 0x3C,
+    JSGEK_BinocAnchor = 0x3D,
+    JSGEK_BinocFocus = 0x3E,
+    JSGEK_BinocPos = 0x3F,
+    JSGEK_BinocZoom = 0x40,
+    JSGEK_BinocCut = 0x41,
+    JSGEK_WaitForButton = 0x42,
+    JSGEK_43 = 0x43,
+    JSGEK_44 = 0x44,
+    JSGEK_Voice = 0x45,
+    JSGEK_46 = 0x46,
+    JSGEK_Gesture = 0x47,
+    JSGEK_EndGesture = 0x48,
+    JSGEK_SetDanceState = 0x49,
+    JSGEK_DanceMove = 0x4A,
+    JSGEK_DanceInterlude = 0x4B,
+    JSGEK_ApplyMusic = 0x4C,
+    JSGEK_RetractMusic = 0x4D,
+    JSGEK_WaitForMusic = 0x4E,
+    JSGEK_Lift = 0x4F,
+    JSGEK_TakeOutBomb = 0x50,
+    JSGEK_DropBomb = 0x51,
+    JSGEK_WaitForVoice = 0x52,
+    JSGEK_ShowBrief = 0x53,
+    JSGEK_HideBrief = 0x54,
+    JSGEK_PlayGuardScript = 0x55,
+    JSGEK_RetractGuardScript = 0x56,
+    JSGEK_57 = 0x57,
+    JSGEK_58 = 0x58,
+    JSGEK_59 = 0x59,
+    JSGEK_5A = 0x5A
+};
+
+/* one record of a sequence's step list: the kind (JSGEK), whether the sequence goes on without waiting for it to finish, then the
+   arguments, whose meaning and type go by the kind */
 struct JSGE {
     s32 jsgek;
     s32 fAsync;
@@ -40,37 +137,40 @@ struct JSGE {
             s32 n;
             f32 f;
         } arg[16];
-        /* kinds 0x38, 0x39 and 0x3F (AddSeqRecordConfrontCamera, AddSeqRecordEndConfrontCamera, AddSeqRecordBinocPos) start with a
-           position and three angles in radians; their other arguments follow as arg[8] on */
+        /* the camera and binocular kinds start with a position and three angles in radians; their other arguments follow from arg[8] */
         struct {
             QW pos;
             union {
                 f32 rad[3];
-                QW rot; /* the three angles read as one quadword: kind 0x3F (StartNextSeqnodeRecord) */
+                QW rot; /* the three angles as one quadword */
             };
         } posrot;
     };
 };
 
+#define RAD_PER_DEG 0.017453294f
+#define PI 3.1415927f
+#define FLT_MAX 3.4028235e38f
+
 struct JSG;
 
 extern "C" JSGE *PjsgeAllocJsg(JSG *, int, int);
 
-extern "C" void AddJsgContext(JSG *jsg, int n0)
+extern "C" void AddJsgContext(JSG *jsg, int oidContext)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0, 1);
-    record->arg[0].n = n0;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_BeginThread, 1);
+    record->arg[0].n = oidContext;
 }
 
 extern "C" void AddSeqRecordEndThread(JSG *jsg)
 {
-    PjsgeAllocJsg(jsg, 1, 1);
+    PjsgeAllocJsg(jsg, JSGEK_EndThread, 1);
 }
 
-extern "C" void AddSeqRecordDestroyThread(JSG *jsg, int n0)
+extern "C" void AddSeqRecordDestroyThread(JSG *jsg, int oidThread)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 2, 1);
-    record->arg[0].n = n0;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_DestroyThread, 1);
+    record->arg[0].n = oidThread;
 }
 
 #include "cref.h"
@@ -83,8 +183,8 @@ extern "C" void AddSeqRecordSync(JSG *pjsg, CRef *prefOids)
 {
     int aoid[8];
     unsigned coid;
-    CRef refResult = func_002013D8(prefOids, 6, 8, &coid, aoid);
-    JSGE *pjsge = PjsgeAllocJsg(pjsg, 3, 0);
+    CRef ref = func_002013D8(prefOids, 6, 8, &coid, aoid);
+    JSGE *pjsge = PjsgeAllocJsg(pjsg, JSGEK_Sync, 0);
     if (coid > 4)
         coid = 4;
     unsigned n = coid;
@@ -92,709 +192,704 @@ extern "C" void AddSeqRecordSync(JSG *pjsg, CRef *prefOids)
     CopyAb__FPvT0Ui_1E0310(&pjsge->arg[1], aoid, n << 2);
 }
 
-extern "C" void AddSeqRecordWait(JSG *jsg, int n0, int n1)
+extern "C" void AddSeqRecordWait(JSG *jsg, int signal, int fClear)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 4, 0);
-    record->arg[0].n = n0;
-    record->arg[1].n = n1;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_Wait, 0);
+    record->arg[0].n = signal;
+    record->arg[1].n = fClear;
 }
 
-extern "C" void AddSeqRecordSignalSequence(JSG *jsg, s32 n0, s32 n1)
+extern "C" void AddSeqRecordSignalSequence(JSG *jsg, s32 signal, s32 oidSequence)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 5, 1);
-    record->arg[0].n = n0;
-    record->arg[1].n = n1;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_SignalSequence, 1);
+    record->arg[0].n = signal;
+    record->arg[1].n = oidSequence;
 }
 
-extern "C" void AddSeqRecordUntriggerSequence(JSG *jsg, int n0)
+extern "C" void AddSeqRecordUntriggerSequence(JSG *jsg, int oidSequence)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 6, 1);
-    record->arg[0].n = n0;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_UntriggerSequence, 1);
+    record->arg[0].n = oidSequence;
 }
 
-extern "C" void AddSeqRecordSetPlayer(JSG *jsg, int n0)
+extern "C" void AddSeqRecordSetPlayer(JSG *jsg, int oidPlayer)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 7, 1);
-    record->arg[0].n = n0;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_SetPlayer, 1);
+    record->arg[0].n = oidPlayer;
 }
 
-extern "C" void AddSeqRecordSetActor(JSG *jsg, int n0)
+extern "C" void AddSeqRecordSetActor(JSG *jsg, int oidActor)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 8, 1);
-    record->arg[0].n = n0;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_SetActor, 1);
+    record->arg[0].n = oidActor;
 }
 
-extern "C" void AddSeqRecordCallSplice(JSG *jsg, int n0)
+extern "C" void AddSeqRecordCallSplice(JSG *jsg, int arg0)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 9, 1);
-    record->arg[0].n = n0;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_CallSplice, 1);
+    record->arg[0].n = arg0;
 }
 
-extern "C" void AddSeqRecordCallAnimation(JSG *jsg, s32 n0, s32 n1, s32 fAsync, s32 n2)
+extern "C" void AddSeqRecordCallAnimation(JSG *jsg, s32 oidAseg, s32 oidTarget, s32 fAsync, s32 grfAnim)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0xA, fAsync);
-    record->arg[0].n = n0;
-    record->arg[1].n = n1;
-    record->arg[2].n = n2;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_CallAnimation, fAsync);
+    record->arg[0].n = oidAseg;
+    record->arg[1].n = oidTarget;
+    record->arg[2].n = grfAnim;
 }
 
-extern "C" void AddSeqRecordCallSequence(JSG *jsg, int n0, int n1, int fAsync)
+extern "C" void AddSeqRecordCallSequence(JSG *jsg, int oidSequence, int oidSubject, int fAsync)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0xB, fAsync);
-    record->arg[0].n = n0;
-    record->arg[1].n = n1;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_CallSequence, fAsync);
+    record->arg[0].n = oidSequence;
+    record->arg[1].n = oidSubject;
 }
 
-extern "C" void AddSeqRecordSetContext(JSG *jsg, int n0)
+extern "C" void AddSeqRecordSetContext(JSG *jsg, int oidContext)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 12, 1);
-    record->arg[0].n = n0;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_SetContext, 1);
+    record->arg[0].n = oidContext;
 }
 
-extern "C" void AddSeqRecordSetSmGoal(JSG *jsg, int n0, int n1, int n2, int fAsync, int n3)
+extern "C" void AddSeqRecordSetSmGoal(JSG *jsg, int oidTarget, int oidSm, int oidGoal, int fAsync, int fSnap)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0xD, fAsync);
-    record->arg[0].n = n0;
-    record->arg[1].n = n1;
-    record->arg[2].n = n2;
-    record->arg[3].n = n3;
-    if (n3 != 0) {
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_SetSmGoal, fAsync);
+    record->arg[0].n = oidTarget;
+    record->arg[1].n = oidSm;
+    record->arg[2].n = oidGoal;
+    record->arg[3].n = fSnap;
+    if (fSnap != 0) {
         record->fAsync = 1;
     }
 }
 
-extern "C" void AddSeqRecordShowSwf(JSG *jsg, s32 n0, s32 n1, s32 fAsync)
+extern "C" void AddSeqRecordShowSwf(JSG *jsg, s32 oidSwf, s32 arg1, s32 fAsync)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0xE, fAsync);
-    record->arg[0].n = n0;
-    record->arg[1].n = n1;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_ShowSwf, fAsync);
+    record->arg[0].n = oidSwf;
+    record->arg[1].n = arg1;
 }
 
-extern "C" void AddSeqRecordHideSwf(JSG *jsg, int n0)
+extern "C" void AddSeqRecordHideSwf(JSG *jsg, int oidSwf)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 15, 1);
-    record->arg[0].n = n0;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_HideSwf, 1);
+    record->arg[0].n = oidSwf;
 }
 
-extern "C" void AddSeqRecordSetClockSpeed(JSG *jsg, float g0)
+extern "C" void AddSeqRecordSetClockSpeed(JSG *jsg, float rate)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 16, 1);
-    record->arg[0].f = g0;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_SetClockSpeed, 1);
+    record->arg[0].f = rate;
 }
 
-extern "C" void AddSeqRecordAddTaskRequest(JSG *jsg, int n0, int n1)
+extern "C" void AddSeqRecordAddTaskRequest(JSG *jsg, int oidTask, int state)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0x11, 1);
-    record->arg[0].n = n0;
-    record->arg[1].n = n1;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_AddTaskRequest, 1);
+    record->arg[0].n = oidTask;
+    record->arg[1].n = state;
 }
 
-extern "C" void AddSeqRecordHandsOff(JSG *jsg, int n0, int n1)
+extern "C" void AddSeqRecordHandsOff(JSG *jsg, int fHandsOff, int grfHandsOff)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0x12, 1);
-    record->arg[0].n = n0;
-    record->arg[1].n = n1;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_HandsOff, 1);
+    record->arg[0].n = fHandsOff;
+    record->arg[1].n = grfHandsOff;
 }
 
-extern "C" void AddSeqRecordLabel(JSG *jsg, int n0)
+extern "C" void AddSeqRecordLabel(JSG *jsg, int label)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 19, 1);
-    record->arg[0].n = n0;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_Label, 1);
+    record->arg[0].n = label;
 }
 
-extern "C" void AddSeqRecordSeek(JSG *jsg, int n0)
+extern "C" void AddSeqRecordSeek(JSG *jsg, int label)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 20, 1);
-    record->arg[0].n = n0;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_Seek, 1);
+    record->arg[0].n = label;
 }
 
-extern "C" void func_001E0790(JSG *jsg, int n0, int n1)
+extern "C" void func_001E0790(JSG *jsg, int label, int value)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0x15, 1);
-    record->arg[0].n = n0;
-    record->arg[1].n = n1;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_SeekIf, 1);
+    record->arg[0].n = label;
+    record->arg[1].n = value;
 }
 
-extern "C" void AddSeqRecordCut(JSG *jsg, s32 n0, s32 n1, s32 n2)
+extern "C" void AddSeqRecordCut(JSG *jsg, s32 oidTarget, s32 arg1, s32 oidSubject)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0x16, 1);
-    record->arg[0].n = n0;
-    record->arg[1].n = n1;
-    record->arg[2].n = n2;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_Cut, 1);
+    record->arg[0].n = oidTarget;
+    record->arg[1].n = arg1;
+    record->arg[2].n = oidSubject;
 }
 
 extern "C" void AddSeqRecordCutCamera(JSG *jsg)
 {
-    PjsgeAllocJsg(jsg, 23, 1);
+    PjsgeAllocJsg(jsg, JSGEK_CutCamera, 1);
 }
 
-extern "C" void AddSeqRecordSetTunnel(JSG *jsg, int n0, int n1)
+extern "C" void AddSeqRecordSetTunnel(JSG *jsg, int oidTunnel, int oidSubject)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0x18, 1);
-    record->arg[0].n = n0;
-    record->arg[1].n = n1;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_SetTunnel, 1);
+    record->arg[0].n = oidTunnel;
+    record->arg[1].n = oidSubject;
 }
 
-extern "C" void AddSeqRecordSetFocus(JSG *jsg, int n0, int n1)
+extern "C" void AddSeqRecordSetFocus(JSG *jsg, int oidFocus, int oidSubject)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0x19, 1);
-    record->arg[0].n = n0;
-    record->arg[1].n = n1;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_SetFocus, 1);
+    record->arg[0].n = oidFocus;
+    record->arg[1].n = oidSubject;
 }
 
-extern "C" void AddSeqRecordClimb(JSG *jsg, int n0, int fAsync, int n2, float g1)
+extern "C" void AddSeqRecordClimb(JSG *jsg, int oidTarget, int fAsync, int oidSubject, float dsDone)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0x1A, fAsync);
-    record->arg[0].n = n0;
-    record->arg[1].f = g1;
-    record->arg[2].n = n2;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_Climb, fAsync);
+    record->arg[0].n = oidTarget;
+    record->arg[1].f = dsDone;
+    record->arg[2].n = oidSubject;
 }
 
-extern "C" void AddSeqRecordUnhide(JSG *jsg, int n0)
+extern "C" void AddSeqRecordUnhide(JSG *jsg, int oidSubject)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 27, 0);
-    record->arg[0].n = n0;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_Unhide, 0);
+    record->arg[0].n = oidSubject;
 }
 
-extern "C" void AddSeqRecordDamage(JSG *jsg, int n0, int n1, int fAsync, int n2)
+extern "C" void AddSeqRecordDamage(JSG *jsg, int arg0, int arg1, int fAsync, int oidSubject)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0x1C, fAsync);
-    record->arg[0].n = n0;
-    record->arg[1].n = n1;
-    record->arg[2].n = n2;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_Damage, fAsync);
+    record->arg[0].n = arg0;
+    record->arg[1].n = arg1;
+    record->arg[2].n = oidSubject;
 }
 
-extern "C" void AddSeqRecordReach(JSG *jsg, s32 n0, s32 n1)
+extern "C" void AddSeqRecordReach(JSG *jsg, s32 oidTarget, s32 oidSubject)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0x1D, 0);
-    record->arg[0].n = n0;
-    record->arg[1].n = n1;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_Reach, 0);
+    record->arg[0].n = oidTarget;
+    record->arg[1].n = oidSubject;
 }
 
-extern "C" void AddSeqRecordToss(JSG *jsg, int n0, int n1, int n2)
+extern "C" void AddSeqRecordToss(JSG *jsg, int oidCarry, int oidTarget, int oidSubject)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0x1E, 0);
-    record->arg[0].n = n0;
-    record->arg[1].n = n1;
-    record->arg[2].n = n2;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_Toss, 0);
+    record->arg[0].n = oidCarry;
+    record->arg[1].n = oidTarget;
+    record->arg[2].n = oidSubject;
 }
 
-extern "C" void func_001E0A20(JSG *jsg, int n0, int n1)
+extern "C" void func_001E0A20(JSG *jsg, int oidTarget, int oidSubject)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0x1F, 0);
-    record->arg[0].n = n0;
-    record->arg[1].n = n1;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_1F, 0);
+    record->arg[0].n = oidTarget;
+    record->arg[1].n = oidSubject;
 }
 
-extern "C" void func_001E0A60(JSG *jsg, s32 n0, s32 n1)
+extern "C" void func_001E0A60(JSG *jsg, s32 oidTarget, s32 oidSubject)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0x20, 0);
-    record->arg[0].n = n0;
-    record->arg[1].n = n1;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_20, 0);
+    record->arg[0].n = oidTarget;
+    record->arg[1].n = oidSubject;
 }
 
-extern "C" void SetMethod__4CRefP7CMethod(JSG *jsg, int n0, int n1)
+extern "C" void SetMethod__4CRefP7CMethod(JSG *jsg, int oidTarget, int oidSubject)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0x21, 0);
-    record->arg[0].n = n0;
-    record->arg[1].n = n1;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_21, 0);
+    record->arg[0].n = oidTarget;
+    record->arg[1].n = oidSubject;
 }
 
-extern "C" void AddSeqRecordCatch(JSG *jsg, s32 n0, s32 n1, s32 n2, s32 n3)
+extern "C" void AddSeqRecordCatch(JSG *jsg, s32 oidObject, s32 oidTarget, s32 sidDefault, s32 oidSubject)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0x22, 0);
-    record->arg[0].n = n0;
-    record->arg[1].n = n1;
-    record->arg[2].n = n2;
-    record->arg[3].n = n3;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_Catch, 0);
+    record->arg[0].n = oidObject;
+    record->arg[1].n = oidTarget;
+    record->arg[2].n = sidDefault;
+    record->arg[3].n = oidSubject;
 }
 
-extern "C" void AddSeqRecordPause(JSG *jsg, s32 n1, s32 n2, f32 g0)
+extern "C" void AddSeqRecordPause(JSG *jsg, s32 oidTarget, s32 oidSubject, f32 dt)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0x23, 0);
-    record->arg[0].f = g0;
-    record->arg[1].n = n1;
-    record->arg[2].n = n2;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_Pause, 0);
+    record->arg[0].f = dt;
+    record->arg[1].n = oidTarget;
+    record->arg[2].n = oidSubject;
 }
 
-extern "C" void func_001E0B90(JSG *jsg, int n0, int fAsync, int n3, int n4, float g1, float g2)
+extern "C" void func_001E0B90(JSG *jsg, int oidTarget, int fAsync, int oidSubject, int oidPose, float uStick, float dsDone)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0x24, fAsync);
-    record->arg[0].n = n0;
-    record->arg[1].f = g1;
-    record->arg[2].f = g2;
-    record->arg[3].n = n3;
-    record->arg[4].n = n4;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_MoveTo, fAsync);
+    record->arg[0].n = oidTarget;
+    record->arg[1].f = uStick;
+    record->arg[2].f = dsDone;
+    record->arg[3].n = oidSubject;
+    record->arg[4].n = oidPose;
     record->arg[5].n = 1;
 }
 
-extern "C" void func_001E0C08(JSG *jsg, int n0, int fAsync, int n3, int n4, float g1, float g2)
+extern "C" void func_001E0C08(JSG *jsg, int oidTarget, int fAsync, int oidSubject, int oidPose, float uStick, float dsDone)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0x24, fAsync);
-    record->arg[0].n = n0;
-    record->arg[1].f = g1;
-    record->arg[2].f = g2;
-    record->arg[3].n = n3;
-    record->arg[4].n = n4;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_MoveTo, fAsync);
+    record->arg[0].n = oidTarget;
+    record->arg[1].f = uStick;
+    record->arg[2].f = dsDone;
+    record->arg[3].n = oidSubject;
+    record->arg[4].n = oidPose;
     record->arg[5].n = 0;
 }
 
 extern "C" void func_001E0C78(JSG *jsg)
 {
-    PjsgeAllocJsg(jsg, 37, 1);
+    PjsgeAllocJsg(jsg, JSGEK_SimpleWalkOn, 1);
 }
 
 extern "C" void func_001E0C98(JSG *jsg)
 {
-    PjsgeAllocJsg(jsg, 38, 1);
+    PjsgeAllocJsg(jsg, JSGEK_SimpleWalkOff, 1);
 }
 
-extern "C" void func_001E0CB8(JSG *jsg, int n0, int n1, int n2, int n4, int n5, float g3)
+extern "C" void func_001E0CB8(JSG *jsg, int oidCrv, int fForward, int arg2, int oidSubject, int oidPose, float arg3)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0x27, 0);
-    record->arg[0].n = n0;
-    record->arg[1].n = n1;
-    record->arg[2].n = n2;
-    record->arg[3].f = g3;
-    record->arg[4].n = n4;
-    record->arg[5].n = n5;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_FollowCrv, 0);
+    record->arg[0].n = oidCrv;
+    record->arg[1].n = fForward;
+    record->arg[2].n = arg2;
+    record->arg[3].f = arg3;
+    record->arg[4].n = oidSubject;
+    record->arg[5].n = oidPose;
 }
 
-extern "C" void func_001E0D38(JSG *jsg, int n0, float g1, int n2, float g3, int n4, int n5)
+extern "C" void func_001E0D38(JSG *jsg, int oidTarget, float arg1, int arg2, float arg3, int oidSubject, int oidPose)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0x28, 0);
-    record->arg[0].n = n0;
-    record->arg[1].f = g1;
-    record->arg[2].n = n2;
-    record->arg[3].f = g3;
-    record->arg[4].n = n4;
-    record->arg[5].n = n5;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_GotoPos, 0);
+    record->arg[0].n = oidTarget;
+    record->arg[1].f = arg1;
+    record->arg[2].n = arg2;
+    record->arg[3].f = arg3;
+    record->arg[4].n = oidSubject;
+    record->arg[5].n = oidPose;
 }
 
-extern "C" void AddSeqRecordCrawl(JSG *jsg, int n0, int fAsync, int n3, float g1, float g2)
+extern "C" void AddSeqRecordCrawl(JSG *jsg, int oidTarget, int fAsync, int oidSubject, float uStick, float dsDone)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0x29, fAsync);
-    record->arg[0].n = n0;
-    record->arg[1].f = g1;
-    record->arg[2].f = g2;
-    record->arg[3].n = n3;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_Crawl, fAsync);
+    record->arg[0].n = oidTarget;
+    record->arg[1].f = uStick;
+    record->arg[2].f = dsDone;
+    record->arg[3].n = oidSubject;
 }
 
-extern "C" void AddSeqRecordJump(JSG *jsg, s32 n0, s32 n1, s32 n2, s32 fAsync, s32 n3)
+extern "C" void AddSeqRecordJump(JSG *jsg, s32 oidTarget, s32 arg1, s32 arg2, s32 fAsync, s32 oidSubject)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0x2A, fAsync);
-    record->arg[0].n = n0;
-    record->arg[1].n = n1;
-    record->arg[2].n = n2;
-    record->arg[3].n = n3;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_Jump, fAsync);
+    record->arg[0].n = oidTarget;
+    record->arg[1].n = arg1;
+    record->arg[2].n = arg2;
+    record->arg[3].n = oidSubject;
 }
 
-extern "C" void func_001E0E78(JSG *jsg, int n0, int fAsync, int n3, float g1, float g2)
+extern "C" void func_001E0E78(JSG *jsg, int oidTarget, int fAsync, int oidSubject, float gravity, float gain)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0x2B, fAsync);
-    record->arg[0].n = n0;
-    record->arg[1].f = g1;
-    record->arg[2].f = g2;
-    record->arg[3].n = n3;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_2B, fAsync);
+    record->arg[0].n = oidTarget;
+    record->arg[1].f = gravity;
+    record->arg[2].f = gain;
+    record->arg[3].n = oidSubject;
 }
 
-void AddJsgKind2C(JSG *jsg, int n0, int fAsync, float g1)
+void AddJsgKind2C(JSG *jsg, int oidObject, int fAsync, float dt)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0x2C, fAsync);
-    record->arg[0].n = n0;
-    record->arg[1].f = g1;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_ShowObject, fAsync);
+    record->arg[0].n = oidObject;
+    record->arg[1].f = dt;
 }
 
-void AddSeqRecordRemoveObject(JSG *jsg, int n0, int fAsync, float g1)
+void AddSeqRecordRemoveObject(JSG *jsg, int oidObject, int fAsync, float dt)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0x2D, fAsync);
-    record->arg[0].n = n0;
-    record->arg[1].f = g1;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_RemoveObject, fAsync);
+    record->arg[0].n = oidObject;
+    record->arg[1].f = dt;
 }
 
-extern "C" void AddSeqRecordAddGeom(JSG *jsg, s32 n0, s32 n1)
+extern "C" void AddSeqRecordAddGeom(JSG *jsg, s32 oidObject, s32 oidGlob)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0x2E, 1);
-    record->arg[0].n = n0;
-    record->arg[1].n = n1;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_AddGeom, 1);
+    record->arg[0].n = oidObject;
+    record->arg[1].n = oidGlob;
 }
 
-extern "C" void AddSeqRecordRemoveGeom(JSG *jsg, int n0, int n1)
+extern "C" void AddSeqRecordRemoveGeom(JSG *jsg, int oidObject, int oidGlob)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0x2F, 1);
-    record->arg[0].n = n0;
-    record->arg[1].n = n1;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_RemoveGeom, 1);
+    record->arg[0].n = oidObject;
+    record->arg[1].n = oidGlob;
 }
 
-extern "C" void AddSeqRecordAddPhys(JSG *jsg, int n0, int n1)
+extern "C" void AddSeqRecordAddPhys(JSG *jsg, int oidObject, int oidGlob)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0x30, 1);
-    record->arg[0].n = n0;
-    record->arg[1].n = n1;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_AddPhys, 1);
+    record->arg[0].n = oidObject;
+    record->arg[1].n = oidGlob;
 }
 
-extern "C" void AddSeqRecordRemovePhys(JSG *jsg, int n0, int n1)
+extern "C" void AddSeqRecordRemovePhys(JSG *jsg, int oidObject, int oidGlob)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0x31, 1);
-    record->arg[0].n = n0;
-    record->arg[1].n = n1;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_RemovePhys, 1);
+    record->arg[0].n = oidObject;
+    record->arg[1].n = oidGlob;
 }
 
-extern "C" void AddSeqRecordJolt(JSG *jsg, int n0, int fAsync)
+extern "C" void AddSeqRecordJolt(JSG *jsg, int arg0, int fAsync)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 50, fAsync);
-    record->arg[0].n = n0;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_Jolt, fAsync);
+    record->arg[0].n = arg0;
 }
 
-extern "C" void func_001E1088(JSG *jsg, s32 n1, f32 g0, int fAsync)
+extern "C" void func_001E1088(JSG *jsg, s32 pattern, f32 dt, int fAsync)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0x33, fAsync);
-    record->arg[0].f = g0;
-    record->arg[1].n = n1;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_PadPattern, fAsync);
+    record->arg[0].f = dt;
+    record->arg[1].n = pattern;
 }
 
-extern "C" void AddSeqRecordExplode(JSG *jsg, s32 n0, s32 n1, s32 n2, f32 g3)
+extern "C" void AddSeqRecordExplode(JSG *jsg, s32 oidExplosion, s32 oidTarget, s32 oidExtra, f32 g)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0x34, 1);
-    record->arg[0].n = n0;
-    record->arg[1].n = n1;
-    record->arg[2].n = n2;
-    record->arg[3].f = g3;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_Explode, 1);
+    record->arg[0].n = oidExplosion;
+    record->arg[1].n = oidTarget;
+    record->arg[2].n = oidExtra;
+    record->arg[3].f = g;
 }
 
-extern "C" void AddSeqRecordSetEyes(JSG *jsg, int n0, int n1, float g2)
+extern "C" void AddSeqRecordSetEyes(JSG *jsg, int oidAlo, int oidEyes, float u)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0x35, 1);
-    record->arg[0].n = n0;
-    record->arg[1].n = n1;
-    record->arg[2].f = g2;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_SetEyes, 1);
+    record->arg[0].n = oidAlo;
+    record->arg[1].n = oidEyes;
+    record->arg[2].f = u;
 }
 
-extern "C" void AddSeqRecordSoundEffect(JSG *jsg, int n0, int n1, int n2, int n3, float g4, float g5, float g6)
+extern "C" void AddSeqRecordSoundEffect(JSG *jsg, int arg0, int arg1, int arg2, int arg3, float arg4, float arg5, float arg6)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0x36, 1);
-    record->arg[0].n = n0;
-    record->arg[1].n = n1;
-    record->arg[2].n = n2;
-    record->arg[3].n = n3;
-    record->arg[4].f = g4;
-    record->arg[5].f = g5;
-    record->arg[6].f = g6;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_SoundEffect, 1);
+    record->arg[0].n = arg0;
+    record->arg[1].n = arg1;
+    record->arg[2].n = arg2;
+    record->arg[3].n = arg3;
+    record->arg[4].f = arg4;
+    record->arg[5].f = arg5;
+    record->arg[6].f = arg6;
 }
 
-extern "C" void AddSeqRecordStopSoundEffect(JSG *jsg, int n0)
+extern "C" void AddSeqRecordStopSoundEffect(JSG *jsg, int arg0)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 55, 1);
-    record->arg[0].n = n0;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_StopSoundEffect, 1);
+    record->arg[0].n = arg0;
 }
 
-void AddSeqRecordConfrontCamera(JSG *pjsg, QW position, QW degrees, int field44, float field30, float field40)
+void AddSeqRecordConfrontCamera(JSG *pjsg, QW position, QW degrees, int arg13, float radFov, float dt)
 {
-    JSGE *pjsge = PjsgeAllocJsg(pjsg, 0x38, 1);
-    pjsge->arg[13].n = field44;
+    JSGE *pjsge = PjsgeAllocJsg(pjsg, JSGEK_ConfrontCamera, 1);
+    pjsge->arg[13].n = arg13;
     pjsge->posrot.pos = position;
-    pjsge->arg[8].f = field30;
-    pjsge->arg[12].f = field40;
-    pjsge->posrot.rad[0] = LaneX(degrees) * 0.017453294f;
-    pjsge->posrot.rad[1] = LaneYInGeneralRegister((degrees)) * 0.017453294f;
-    pjsge->posrot.rad[2] = LaneZInGeneralRegister(degrees) * 0.017453294f;
+    pjsge->arg[8].f = radFov;
+    pjsge->arg[12].f = dt;
+    pjsge->posrot.rad[0] = LaneX(degrees) * RAD_PER_DEG;
+    pjsge->posrot.rad[1] = LaneYInGeneralRegister(degrees) * RAD_PER_DEG;
+    pjsge->posrot.rad[2] = LaneZInGeneralRegister(degrees) * RAD_PER_DEG;
 }
 
-void AddSeqRecordEndConfrontCamera(JSG *pjsg, QW position, QW degrees, int field40, int field44, float field30)
+void AddSeqRecordEndConfrontCamera(JSG *pjsg, QW position, QW degrees, int fStop, int arg13, float radFov)
 {
-    JSGE *pjsge = PjsgeAllocJsg(pjsg, 0x39, 1);
-    pjsge->arg[13].n = field44;
+    JSGE *pjsge = PjsgeAllocJsg(pjsg, JSGEK_EndConfrontCamera, 1);
+    pjsge->arg[13].n = arg13;
     pjsge->posrot.pos = position;
-    pjsge->arg[8].f = field30;
-    pjsge->arg[12].n = field40;
-    pjsge->posrot.rad[0] = LaneX(degrees) * 0.017453294f;
-    pjsge->posrot.rad[1] = LaneYInGeneralRegister((degrees)) * 0.017453294f;
-    pjsge->posrot.rad[2] = LaneZInGeneralRegister(degrees) * 0.017453294f;
+    pjsge->arg[8].f = radFov;
+    pjsge->arg[12].n = fStop;
+    pjsge->posrot.rad[0] = LaneX(degrees) * RAD_PER_DEG;
+    pjsge->posrot.rad[1] = LaneYInGeneralRegister(degrees) * RAD_PER_DEG;
+    pjsge->posrot.rad[2] = LaneZInGeneralRegister(degrees) * RAD_PER_DEG;
 }
 
-extern "C" void AddSeqRecordRevokeConfrontCamera(JSG *jsg, int n0)
+extern "C" void AddSeqRecordRevokeConfrontCamera(JSG *jsg, int arg0)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 58, 1);
-    record->arg[0].n = n0;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_RevokeConfrontCamera, 1);
+    record->arg[0].n = arg0;
 }
 
-extern "C" void AddSeqRecordShowBinoc(JSG *jsg, s32 n0, s32 n1, s32 n2, s32 fAsync)
+extern "C" void AddSeqRecordShowBinoc(JSG *jsg, s32 oidPlayer, s32 oidFocus, s32 oidAnchor, s32 fAsync)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0x3B, fAsync);
-    record->arg[0].n = n0;
-    record->arg[1].n = n1;
-    record->arg[2].n = n2;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_ShowBinoc, fAsync);
+    record->arg[0].n = oidPlayer;
+    record->arg[1].n = oidFocus;
+    record->arg[2].n = oidAnchor;
 }
 
 extern "C" void AddSeqRecordHideBinoc(JSG *jsg, int fAsync)
 {
-    PjsgeAllocJsg(jsg, 60, fAsync);
+    PjsgeAllocJsg(jsg, JSGEK_HideBinoc, fAsync);
 }
 
-extern "C" void AddSeqRecordBinocAnchor(JSG *jsg, int n0, int fAsync)
+extern "C" void AddSeqRecordBinocAnchor(JSG *jsg, int oidAnchor, int fAsync)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 61, fAsync);
-    record->arg[0].n = n0;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_BinocAnchor, fAsync);
+    record->arg[0].n = oidAnchor;
 }
 
-extern "C" void AddSeqRecordBinocFocus(JSG *jsg, int n0, int fAsync)
+extern "C" void AddSeqRecordBinocFocus(JSG *jsg, int oidFocus, int fAsync)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 62, fAsync);
-    record->arg[0].n = n0;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_BinocFocus, fAsync);
+    record->arg[0].n = oidFocus;
 }
 
-extern "C" void AddSeqRecordBinocPos(JSG *jsg, QW pos, QW rot, float extra)
+extern "C" void AddSeqRecordBinocPos(JSG *jsg, QW pos, QW rot, float radFov)
 {
-    JSGE *item = PjsgeAllocJsg(jsg, 0x3F, 1);
-    float x = LaneX(rot) * 0.017453294f;
-    float y = LaneYInGeneralRegister(rot) * 0.017453294f;
-    float z = LaneZInGeneralRegister(rot) * 0.017453294f;
-    item->arg[8].f = extra;
-    item->posrot.pos = pos;
-    item->posrot.rad[0] = x;
-    item->posrot.rad[1] = y;
-    item->posrot.rad[2] = z;
+    JSGE *pjsge = PjsgeAllocJsg(jsg, JSGEK_BinocPos, 1);
+    float x = LaneX(rot) * RAD_PER_DEG;
+    float y = LaneYInGeneralRegister(rot) * RAD_PER_DEG;
+    float z = LaneZInGeneralRegister(rot) * RAD_PER_DEG;
+    pjsge->arg[8].f = radFov;
+    pjsge->posrot.pos = pos;
+    pjsge->posrot.rad[0] = x;
+    pjsge->posrot.rad[1] = y;
+    pjsge->posrot.rad[2] = z;
 }
 
-extern "C" void AddSeqRecordBinocZoom(JSG *jsg, int fAsync, float g0)
+extern "C" void AddSeqRecordBinocZoom(JSG *jsg, int fAsync, float zoom)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 64, fAsync);
-    record->arg[0].f = g0;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_BinocZoom, fAsync);
+    record->arg[0].f = zoom;
 }
 
 extern "C" void AddSeqRecordBinocCut(JSG *jsg)
 {
-    PjsgeAllocJsg(jsg, 65, 1);
+    PjsgeAllocJsg(jsg, JSGEK_BinocCut, 1);
 }
 
-extern "C" void AddSeqRecordWaitForButton(JSG *jsg, int n0, int n1)
+extern "C" void AddSeqRecordWaitForButton(JSG *jsg, int button, int oidPlayer)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0x42, 0);
-    if (n0 == -1) {
-        n0 = 0x40;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_WaitForButton, 0);
+    if (button == -1) {
+        button = 0x40;
     }
-    record->arg[1].n = n1;
-    record->arg[0].n = n0;
+    record->arg[1].n = oidPlayer;
+    record->arg[0].n = button;
 }
 
-extern "C" void func_001E15B0(JSG *jsg, int n0, int n1)
+extern "C" void func_001E15B0(JSG *jsg, int arg0, int oidSubject)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0x43, 0);
-    record->arg[0].n = n0;
-    record->arg[1].n = n1;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_43, 0);
+    record->arg[0].n = arg0;
+    record->arg[1].n = oidSubject;
 }
 
 extern "C" void func_001E15F0(JSG *jsg)
 {
-    PjsgeAllocJsg(jsg, 68, 0);
+    PjsgeAllocJsg(jsg, JSGEK_44, 0);
 }
 
-extern "C" void AddSeqRecordVoice(JSG *jsg, int n0, int n1, int fAsync)
+extern "C" void AddSeqRecordVoice(JSG *jsg, int oidStream, int arg1, int fAsync)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0x45, fAsync);
-    record->arg[0].n = n0;
-    record->arg[1].n = n1;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_Voice, fAsync);
+    record->arg[0].n = oidStream;
+    record->arg[1].n = arg1;
 }
 
 extern "C" void func_001E1650(JSG *jsg)
 {
-    PjsgeAllocJsg(jsg, 70, 1);
+    PjsgeAllocJsg(jsg, JSGEK_46, 1);
 }
 
-extern "C" void AddSeqRecordGesture(JSG *jsg, s32 n0, s32 n1, s32 n2)
+extern "C" void AddSeqRecordGesture(JSG *jsg, s32 oidSubject, s32 arg1, s32 arg2)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0x47, 1);
-    record->arg[0].n = n0;
-    record->arg[1].n = n1;
-    record->arg[2].n = n2;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_Gesture, 1);
+    record->arg[0].n = oidSubject;
+    record->arg[1].n = arg1;
+    record->arg[2].n = arg2;
 }
 
-void AddSeqRecordEndGesture(JSG *jsg, s32 n0, s32 n1, s32 n2)
+void AddSeqRecordEndGesture(JSG *jsg, s32 oidSubject, s32 arg1, s32 arg2)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0x48, 1);
-    record->arg[0].n = n0;
-    record->arg[1].n = n1;
-    record->arg[2].n = n2;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_EndGesture, 1);
+    record->arg[0].n = oidSubject;
+    record->arg[1].n = arg1;
+    record->arg[2].n = arg2;
 }
 
-extern "C" void AddSeqRecordSetDanceState(JSG *jsg, int n0)
+extern "C" void AddSeqRecordSetDanceState(JSG *jsg, int state)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 73, 1);
-    record->arg[0].n = n0;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_SetDanceState, 1);
+    record->arg[0].n = state;
 }
 
-extern "C" void AddSeqRecordDanceMove(JSG *jsg, s32 n1, s32 n2, s32 n3, f32 g0)
+extern "C" void AddSeqRecordDanceMove(JSG *jsg, s32 button, s32 oidCue, s32 oidSubject, f32 time)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0x4A, 0);
-    record->arg[0].f = g0;
-    record->arg[1].n = n1;
-    record->arg[2].n = n2;
-    record->arg[3].n = n3;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_DanceMove, 0);
+    record->arg[0].f = time;
+    record->arg[1].n = button;
+    record->arg[2].n = oidCue;
+    record->arg[3].n = oidSubject;
 }
 
-extern "C" void AddSeqRecordDanceInterlude(JSG *jsg, int n0, int n1)
+extern "C" void AddSeqRecordDanceInterlude(JSG *jsg, int oidObject, int oidSubject)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0x4B, 1);
-    record->arg[0].n = n0;
-    record->arg[1].n = n1;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_DanceInterlude, 1);
+    record->arg[0].n = oidObject;
+    record->arg[1].n = oidSubject;
 }
 
-extern "C" void AddSeqRecordApplyMusic(JSG *jsg, int n0)
+extern "C" void AddSeqRecordApplyMusic(JSG *jsg, int oidStream)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 76, 1);
-    record->arg[0].n = n0;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_ApplyMusic, 1);
+    record->arg[0].n = oidStream;
 }
 
-extern "C" void AddSeqRecordRetractMusic(JSG *jsg, int n0)
+extern "C" void AddSeqRecordRetractMusic(JSG *jsg, int oidStream)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 77, 1);
-    record->arg[0].n = n0;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_RetractMusic, 1);
+    record->arg[0].n = oidStream;
 }
 
-extern "C" void AddSeqRecordWaitForMusic(JSG *jsg, float g0)
+extern "C" void AddSeqRecordWaitForMusic(JSG *jsg, float time)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 78, 0);
-    record->arg[0].f = g0;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_WaitForMusic, 0);
+    record->arg[0].f = time;
 }
 
-extern "C" void AddSeqRecordLift(JSG *jsg, s32 n1, s32 n3, s32 n2, s32 n4, s32 n0, s32 fAsync)
+extern "C" void AddSeqRecordLift(JSG *jsg, s32 oidTarget, s32 oidGoal, s32 level, s32 fSnap, s32 oidSubject, s32 fAsync)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0x4F, fAsync);
-    record->arg[1].n = n1;
-    record->arg[3].n = n3;
-    record->arg[2].n = n2;
-    record->arg[4].n = n4;
-    record->arg[0].n = n0;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_Lift, fAsync);
+    record->arg[1].n = oidTarget;
+    record->arg[3].n = oidGoal;
+    record->arg[2].n = level;
+    record->arg[4].n = fSnap;
+    record->arg[0].n = oidSubject;
 }
 
-extern "C" void AddSeqRecordTakeOutBomb(JSG *jsg, int n0)
+extern "C" void AddSeqRecordTakeOutBomb(JSG *jsg, int oidSubject)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 80, 0);
-    record->arg[0].n = n0;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_TakeOutBomb, 0);
+    record->arg[0].n = oidSubject;
 }
 
-extern "C" void AddSeqRecordDropBomb(JSG *jsg, int n0)
+extern "C" void AddSeqRecordDropBomb(JSG *jsg, int oidSubject)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 81, 0);
-    record->arg[0].n = n0;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_DropBomb, 0);
+    record->arg[0].n = oidSubject;
 }
 
-extern "C" void AddSeqRecordWaitForVoice(JSG *jsg, float g0)
+extern "C" void AddSeqRecordWaitForVoice(JSG *jsg, float time)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 82, 0);
-    record->arg[0].f = g0;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_WaitForVoice, 0);
+    record->arg[0].f = time;
 }
 
-void AddJsgKind2C_1E1970(JSG *jsg, int n0, int fAsync, float g1)
+void AddJsgKind2C_1E1970(JSG *jsg, int label, int fAsync, float dt)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0x53, fAsync);
-    record->arg[0].n = n0;
-    record->arg[1].f = g1;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_ShowBrief, fAsync);
+    record->arg[0].n = label;
+    record->arg[1].f = dt;
 }
 
-extern "C" void AddSeqRecordHideBrief(JSG *jsg, int n0)
+extern "C" void AddSeqRecordHideBrief(JSG *jsg, int label)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 84, 1);
-    record->arg[0].n = n0;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_HideBrief, 1);
+    record->arg[0].n = label;
 }
 
-extern "C" void AddSeqRecordPlayGuardScript(JSG *jsg, int n0, int n1, int fAsync)
+extern "C" void AddSeqRecordPlayGuardScript(JSG *jsg, int oidGuard, int oidScript, int fAsync)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0x55, fAsync);
-    record->arg[0].n = n0;
-    record->arg[1].n = n1;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_PlayGuardScript, fAsync);
+    record->arg[0].n = oidGuard;
+    record->arg[1].n = oidScript;
 }
 
-extern "C" void AddSeqRecordRetractGuardScript(JSG *jsg, s32 n0, s32 n1)
+extern "C" void AddSeqRecordRetractGuardScript(JSG *jsg, s32 oidGuard, s32 oidScript)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0x56, 1);
-    record->arg[0].n = n0;
-    record->arg[1].n = n1;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_RetractGuardScript, 1);
+    record->arg[0].n = oidGuard;
+    record->arg[1].n = oidScript;
 }
 
-extern "C" void func_001E1A60(JSG *jsg, int n0)
+extern "C" void func_001E1A60(JSG *jsg, int oidSubject)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 87, 1);
-    record->arg[0].n = n0;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_57, 1);
+    record->arg[0].n = oidSubject;
 }
 
-extern "C" void func_001E1A90(JSG *jsg, s32 n0, s32 n1, s32 fAsync)
+extern "C" void func_001E1A90(JSG *jsg, s32 oidTarget, s32 oidSubject, s32 fAsync)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0x58, fAsync);
-    record->arg[0].n = n0;
-    record->arg[1].n = n1;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_58, fAsync);
+    record->arg[0].n = oidTarget;
+    record->arg[1].n = oidSubject;
 }
 
-extern "C" void func_001E1AD0(JSG *jsg, int n0, int n1, int fAsync)
+extern "C" void func_001E1AD0(JSG *jsg, int oidTarget, int oidSubject, int fAsync)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0x59, fAsync);
-    record->arg[0].n = n0;
-    record->arg[1].n = n1;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_59, fAsync);
+    record->arg[0].n = oidTarget;
+    record->arg[1].n = oidSubject;
 }
 
-extern "C" void func_001E1B10(JSG *jsg, s32 n0, s32 n1, s32 fAsync)
+extern "C" void func_001E1B10(JSG *jsg, s32 oidTarget, s32 oidSubject, s32 fAsync)
 {
-    JSGE *record = PjsgeAllocJsg(jsg, 0x5A, fAsync);
-    record->arg[0].n = n0;
-    record->arg[1].n = n1;
+    JSGE *record = PjsgeAllocJsg(jsg, JSGEK_5A, fAsync);
+    record->arg[0].n = oidTarget;
+    record->arg[1].n = oidSubject;
     record->arg[2].n = 0;
 }
 
 struct LO;
 struct TN;
-/* the node's vtable, as RunSeqnode and StartNextSeqnodeRecord call it: two 8-byte entries (delta, index, function) after the
-   type-info one */
-struct SEQVT { u8 unknown_0x0[0x8]; short deltaAddRef; short idxAddRef; void (*fnAddRef)(void *); short deltaRelease; short idxRelease; void (*fnRelease)(void *); };
-/* a node of a running sequence: a BASIC (class root, lo.h) whose vtable (D_002D8C08) puts Seqnode_AddRef in slot 1, Seqnode_Release
-   in slot 2 and HandleSeqnodeMessage in slot 5 */
+/* a node of a running sequence: it runs the records from precFirst to precLast */
 struct SEQNODE : BASIC {
-    /* 0x10 */ s32 cref;      /* the reference count: Seqnode_AddRef adds one, Seqnode_Release frees the node when it reaches 0 */
-    LO *psw;        /* 0x14 */
-    LO *ploCtx;     /* 0x18 */
-    LO *plo1C;      /* 0x1C */
-    LO *plo20;      /* 0x20 */
-    LO *psubject;   /* 0x24 */
-    JSGE *precFirst; /* 0x28 */
-    JSGE *precLast;  /* 0x2C */
-    JSGE *precCur;   /* 0x30 */
-    float rClock;   /* 0x34 */
-    int fHandsOff;  /* 0x38 */
-    int grfHandsOff;/* 0x3C */
-    JSGE *precDrive; /* 0x40 */
-    LO *ploDrive;   /* 0x44 */
-    int fVjoyHold;  /* 0x48 */
-    LO *pasega;     /* 0x4C */
-    LO *pjsg;       /* 0x50 */
-    LO *pjtPose;    /* 0x54 */
-    LO *psma;       /* 0x58 */
-    int fSmaCur;    /* 0x5C */
-    LO *ploShown;   /* 0x60 */
-    LO *ploSw;      /* 0x64 */
-    JSGE *precStream;/* 0x68 */
-    TN *ptn;        /* 0x6C */
-    int fTnAdded;   /* 0x70 */
-    LO *ploLook;    /* 0x74 */
-    float sCrv78;   /* 0x78 */
-    float sCrv7C;   /* 0x7C */
-    float tCam;     /* 0x80 */
-    /* 0x84 to 0x9B: the camera move's data, whose address is the camera policy's argument (StopSeqnodeCameraMove passes it to
-       RevokeCmPolicy; StartSeqnodeCameraMove, 0x1E57A0, still assembly, fills it and passes it to SetCmPolicy) */
-    /* 0x84 */ void *apvCamPose[2]; /* reader: StartSeqnodeCameraMove stores the two pose blocks of its source records (+0x10) */
-    /* 0x8C */ float dtCamMove; /* reader: StartSeqnodeCameraMove stores its time argument */
-    int field_0x90; /* StopSeqnodeCameraMove stores its argument; StartSeqnodeCameraMove sets 1 */
-    /* 0x94 */ int field_0x94; /* reader: StartSeqnodeCameraMove copies the first source's word at +0x44 */
-    /* 0x98 */ SEQNODE *pseqnodeCam; /* reader: StartSeqnodeCameraMove stores the node itself */
-    int fCamMove;   /* 0x9C */
-    LO *pjtBinoc;   /* 0xA0 */
-    int cattach;    /* 0xA4 */
-    LO *aploAttach[4]; /* 0xA8 */
-    int an1Attach[4];  /* 0xB8 */
-    int an2Attach[4];  /* 0xC8 */
-    LO *ploD8;      /* 0xD8 */
-    LO *ploDC;      /* 0xDC */
-    int fE0;        /* 0xE0 */
-    /* 0xE4 */ DLE dleJsg; /* its entry in the owning JSG's dlSeqnode: InitJsg sets that list's ibDle to 0xE4, PseqnodeFind follows next */
-    void *pamb;     /* 0xEC */
+    /* 0x10 */ s32 cref; /* the reference count: the node is freed when it reaches 0 */
+    /* 0x14 */ LO *psw; /* the JSG that owns the node */
+    /* 0x18 */ LO *ploCtx; /* the object that ids are searched from */
+    /* 0x1C */ LO *plo1C;
+    /* 0x20 */ LO *plo20; /* the actor the SetActor record names */
+    /* 0x24 */ LO *psubject; /* the object the current record acts on */
+    /* 0x28 */ JSGE *precFirst;
+    /* 0x2C */ JSGE *precLast;
+    /* 0x30 */ JSGE *precCur;
+    /* 0x34 */ float rClock; /* the time the current record started */
+    /* 0x38 */ int fHandsOff;
+    /* 0x3C */ int grfHandsOff;
+    /* 0x40 */ JSGE *precDrive; /* the record that drives the joystick of ploDrive */
+    /* 0x44 */ LO *ploDrive;
+    /* 0x48 */ int fVjoyHold;
+    /* 0x4C */ LO *pasega;
+    /* 0x50 */ LO *pjsg;
+    /* 0x54 */ LO *pjtPose;
+    /* 0x58 */ LO *psma;
+    /* 0x5C */ int fSmaCur;
+    /* 0x60 */ LO *ploShown;
+    /* 0x64 */ LO *ploSw;
+    /* 0x68 */ JSGE *precStream;
+    /* 0x6C */ TN *ptn;
+    /* 0x70 */ int fTnAdded;
+    /* 0x74 */ LO *ploLook;
+    /* 0x78 */ float sCrv78; /* the place of the MoveTo target on the curve the player is attached to */
+    /* 0x7C */ float sCrv7C; /* the place of the Climb target on the pipe's curve */
+    /* 0x80 */ float tCam; /* when the camera move ends */
+    /* 0x84 to 0x9B: the camera move's data, the argument of the camera policy */
+    /* 0x84 */ void *apvCamPose[2]; /* the positions of the two records the move goes between, and what follows them */
+    /* 0x8C */ float dtCamMove;
+    /* 0x90 */ int field_0x90; /* StopSeqnodeCameraMove stores its argument; StartSeqnodeCameraMove sets 1 */
+    /* 0x94 */ int field_0x94; /* arg[13] of the first camera record */
+    /* 0x98 */ SEQNODE *pseqnodeCam; /* the node itself */
+    /* 0x9C */ int fCamMove;
+    /* 0xA0 */ LO *pjtBinoc;
+    /* 0xA4 */ int cattach;
+    /* 0xA8 */ LO *aploAttach[4];
+    /* 0xB8 */ int an1Attach[4];
+    /* 0xC8 */ int an2Attach[4];
+    /* 0xD8 */ LO *ploD8; /* the guard of a guard script that is waited for */
+    /* 0xDC */ LO *ploDC; /* that script */
+    /* 0xE0 */ int fSimpleWalk; /* copied into the walk goals a record starts */
+    /* 0xE4 */ DLE dleJsg; /* its entry in the owning JSG's dlSeqnode */
+    /* 0xEC */ void *pamb;
 };
 
 extern "C" {
@@ -856,10 +951,11 @@ extern "C" int FSeqnodeRecordDone(SEQNODE *, JSGE *);
 
 extern "C" void StopSeqnode_1E1C40(SEQNODE *);
 
+/* holds a reference to the node for as long as it is in scope */
 struct REF {
     SEQNODE *p;
-    REF(SEQNODE *q) { p = q; p->OnAdd(); } /* slot 1: Seqnode_AddRef */
-    ~REF() { p->Slot2(); }                  /* slot 2: Seqnode_Release */
+    REF(SEQNODE *q) { p = q; p->OnAdd(); }
+    ~REF() { p->Slot2(); }
 };
 
 extern "C" void RunSeqnode(SEQNODE *pseqnode)
@@ -891,7 +987,7 @@ extern "C" void UpdateSeqnodeDrive(SEQNODE *self)
     JSGE *record = self->precDrive;
     if (record != 0 && FSeqnodeRecordDone_1E1D48(self, record) != 0) {
         int drive = 1;
-        if (self->precDrive->jsgek == 0x1D) drive = self->precDrive->arg[0].n == -1;
+        if (self->precDrive->jsgek == JSGEK_Reach) drive = self->precDrive->arg[0].n == -1;
         if (drive != 0) {
             SetSeqnodeDrive_1E1D48(self, 0, 0);
         }
@@ -922,25 +1018,16 @@ extern "C" LO *PloFindSeqnodeObject(SEQNODE *node, int id) {
     return object;
 }
 
-#define RI(p, off) (*(int *)((char *)(p) + (off)))
-
-#define RF(p, off) (*(float *)((char *)(p) + (off)))
-
-#define RQ(p, off) (*(QW *)((char *)(p) + (off)))
-
-#define RP(p, off) (*(void **)((char *)(p) + (off)))
-
-/* one beat SetRhythmBeats takes (0x30 bytes): the time and the word of a kind 0x4A record (AddSeqRecordDanceMove) */
+/* one beat SetRhythmBeats takes: the time and the kind of a DanceMove record */
 struct BEAT { float t; int n; u8 unknown_0x8[0x28]; };
 
 struct MAT3 { QW a, b, c; };
 
-/* class 126 of retail's class table (0x110 bytes, derived from LO): the object the ShowSwf and HideSwf records (kinds 0xE, 0xF;
-   AddSeqRecordShowSwf, AddSeqRecordHideSwf) act on; StartNextSeqnodeRecord calls its two own slots */
+/* the object the ShowSwf and HideSwf records act on */
 struct SWF : LO {
     u8 unknown_0x50[0xC0];
-    virtual void Show(int arg); /* 49: kind 0xE passes the record's second word */
-    virtual void Hide();        /* 50: kind 0xF */
+    virtual void Show(int arg);
+    virtual void Hide();
 };
 
 extern "C" char B_003DD490[], B_002DE460[], B_002DEB30[], B_002DFC00[], B_003DA0C0[], B_003DA530[], B_003DD040[], B_004435F0[];
@@ -1035,11 +1122,11 @@ extern "C" void func_001424E0(LO *, LO *, LO *, int);
 
 extern "C" int FAttachGroundTarget(void *, int, LO *);
 
-extern "C" LO *func_00205438(LO *, int);
+extern "C" GOAL *func_00205438(LO *, int);
 
-extern "C" void GoalFollowCrv_SetCrv(LO *, LO *, int);
+extern "C" void GoalFollowCrv_SetCrv(GOALFOLLOWCRV *, CRV *, int);
 
-extern "C" void GoalGotoPos_SetPos(LO *, QW);
+extern "C" void GoalGotoPos_SetPos(GOALGOTOPOS *, QW);
 
 extern "C" MEMBER *PmemberFromLo(LO *);
 
@@ -1127,16 +1214,18 @@ extern "C" void func_00220508(void *, LO *);
 
 static inline LO *PloSubject(SEQNODE *psn, int oid)
 {
+    LO *plo;
     if (oid == -1) {
-        LO *plo = psn->plo20;
-        if (plo == 0) {
+        if (psn->plo20 != 0)
+            plo = psn->plo20;
+        else if (psn->plo1C != 0)
             plo = psn->plo1C;
-            if (plo == 0)
-                plo = (LO *)static_cast<JSG *>(psn->psw)->psoSubject;
-        }
-        return plo;
+        else
+            plo = (LO *)static_cast<JSG *>(psn->psw)->psoSubject;
+    } else {
+        plo = PloFindSeqnodeObject(psn, oid);
     }
-    return PloFindSeqnodeObject(psn, oid);
+    return plo;
 }
 
 static inline LO *PsggFind(SEQNODE *psn, int oid)
@@ -1149,35 +1238,20 @@ static inline LO *PsggFind(SEQNODE *psn, int oid)
     return 0;
 }
 
-static inline JSGE *PrecFindLabel(SEQNODE *psn, JSGE *prec)
-{
-    JSGE *precEnd = psn->precLast;
-    JSGE *precFound = 0;
-    int depth = 0;
-    for (JSGE *p = psn->precFirst + 1; p < precEnd; p++) {
-        switch (p->jsgek) {
-        case 0: depth++; break;
-        case 1: depth--; break;
-        case 0x13:
-            if (depth == 0 && p->arg[0].n == prec->arg[0].n) {
-                precFound = p;
-                p = precEnd;
-            }
-            break;
-        }
-    }
-    return precFound;
-}
-
 static inline unsigned GrfSw(LO *psw)
 {
     unsigned grf = psw->grfSw;
     unsigned grfT;
     if (!(grf & 1))
-        grfT = *(unsigned *)(uptr)grf;
+        grfT = psw->pgrfentry->grf;
     else
         grfT = grf;
     return grfT;
+}
+
+static inline float TSw(LO *psw)
+{
+    return (GrfSw(psw) & 0x100) ? g_2dded0.tReal : g_2dded0.t;
 }
 
 static inline MAT3 MatFromRad(float rad)
@@ -1195,86 +1269,76 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
     JSGE *prec = pseqnode->precCur;
     int oid;
     switch (prec->jsgek) {
-    case 0x16: case 0x1A: case 0x1C: case 0x1E: case 0x23:
+    case JSGEK_Cut: case JSGEK_Climb: case JSGEK_Damage: case JSGEK_Toss: case JSGEK_Pause:
         oid = prec->arg[2].n;
         break;
-    case 0x27: case 0x28:
+    case JSGEK_FollowCrv: case JSGEK_GotoPos:
         oid = prec->arg[4].n;
         break;
-    case 0x22: case 0x24: case 0x29: case 0x2A: case 0x2B: case 0x4A:
+    case JSGEK_Catch: case JSGEK_MoveTo: case JSGEK_Crawl: case JSGEK_Jump: case JSGEK_2B: case JSGEK_DanceMove:
         oid = prec->arg[3].n;
         break;
-    case 0x1B: case 0x47: case 0x48: case 0x4F: case 0x50: case 0x51: case 0x57:
+    case JSGEK_Unhide: case JSGEK_Gesture: case JSGEK_EndGesture: case JSGEK_Lift: case JSGEK_TakeOutBomb: case JSGEK_DropBomb: case JSGEK_57:
         oid = prec->arg[0].n;
         break;
-    case 0xB: case 0x18: case 0x19: case 0x1D: case 0x1F: case 0x20: case 0x21: case 0x43: case 0x4B: case 0x58: case 0x59: case 0x5A:
+    case JSGEK_CallSequence: case JSGEK_SetTunnel: case JSGEK_SetFocus: case JSGEK_Reach: case JSGEK_1F: case JSGEK_20: case JSGEK_21: case JSGEK_43: case JSGEK_DanceInterlude: case JSGEK_58: case JSGEK_59: case JSGEK_5A:
         oid = prec->arg[1].n;
         break;
     default:
         oid = -1;
         break;
     }
-    LO *plo;
-    if (oid == -1) {
-        if (pseqnode->plo20 != 0)
-            plo = pseqnode->plo20;
-        else if (pseqnode->plo1C != 0)
-            plo = pseqnode->plo1C;
-        else
-            plo = (LO *)static_cast<JSG *>(pseqnode->psw)->psoSubject;
-    } else {
-        plo = PloFindSeqnodeObject(pseqnode, oid);
-    }
+    LO *plo = PloSubject(pseqnode, oid);
     pseqnode->psubject = plo;
 
     switch (prec->jsgek) {
-    case 0: {
-        SEQNODE *pnew = PseqnodeNew(pseqnode->psw, prec, pseqnode);
-        pseqnode->precCur = pnew->precLast;
-        RunSeqnode(pnew);
+    case JSGEK_BeginThread: {
+        SEQNODE *psnThread = PseqnodeNew(pseqnode->psw, prec, pseqnode);
+        pseqnode->precCur = psnThread->precLast;
+        RunSeqnode(psnThread);
         break;
     }
-    case 2: {
-        int oidT = prec->arg[0].n;
+    case JSGEK_DestroyThread: {
+        int oidThread = prec->arg[0].n;
         SEQNODE *psn;
-        if (oidT == -1)
+        if (oidThread == -1)
             psn = pseqnode;
         else
-            psn = PseqnodeFind(pseqnode->psw, oidT, 0);
+            psn = PseqnodeFind(pseqnode->psw, oidThread, 0);
         if (psn != 0)
             StopSeqnode(psn);
         break;
     }
-    case 5: {
+    case JSGEK_SignalSequence: {
         LO *psgg = PsggFind(pseqnode, prec->arg[1].n);
         if (psgg != 0)
             EnsureSggAlarm__FP3SGGP5ALARM(psgg, (void *)prec->arg[0].n);
         break;
     }
-    case 6: {
+    case JSGEK_UntriggerSequence: {
         LO *psgg = PsggFind(pseqnode, prec->arg[0].n);
         if (psgg != 0)
             StopJsg(psgg);
         break;
     }
-    case 7: {
+    case JSGEK_SetPlayer: {
         LO *pso = PloFindSeqnodeObject(pseqnode, prec->arg[0].n);
         if (pso != 0 && FIsBasicDerivedFrom(pso, 0x32) != 0)
             ((PO *)pso)->SetPlayable(1);
         break;
     }
-    case 8:
+    case JSGEK_SetActor:
         pseqnode->plo20 = PloFindSeqnodeObject(pseqnode, prec->arg[0].n);
         break;
-    case 9: {
+    case JSGEK_CallSplice: {
         void *pparams = &prec->arg[0].n;
-        RP(pseqnode->psw, 0x68) = pseqnode;
+        static_cast<JSG *>(pseqnode->psw)->pseqnodeSplice = pseqnode;
         LO *psw = pseqnode->psw;
         psw->HandleSpliceEvent(4, 0, 1, (sptr)&pparams, 0);
-        RP(pseqnode->psw, 0x68) = 0;
+        static_cast<JSG *>(pseqnode->psw)->pseqnodeSplice = 0;
         break;
     }
-    case 0xA: {
+    case JSGEK_CallAnimation: {
         LO *palo = PloFindSeqnodeObject(pseqnode, prec->arg[1].n);
         if (palo != 0) {
             if (FIsBasicDerivedFrom(palo, 0x34) != 0) {
@@ -1296,7 +1360,7 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
         }
         break;
     }
-    case 0xB: {
+    case JSGEK_CallSequence: {
         LO *pjsg = PloFindSeqnodeObject(pseqnode, prec->arg[0].n);
         if (pjsg != 0 && FIsBasicDerivedFrom(pjsg, 0x72) != 0) {
             StartJsg(pjsg, plo);
@@ -1305,14 +1369,14 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
         }
         break;
     }
-    case 0xC: {
+    case JSGEK_SetContext: {
         LO *pctx = PloFindSeqnodeObject(pseqnode, prec->arg[0].n);
         pseqnode->ploCtx = pctx;
         if (pctx == 0)
             pseqnode->ploCtx = pseqnode->psw;
         break;
     }
-    case 0xD: {
+    case JSGEK_SetSmGoal: {
         int aentry[4];
         aentry[0] = prec->arg[0].n;
         aentry[1] = prec->arg[1].n;
@@ -1331,21 +1395,21 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
         }
         break;
     }
-    case 0xE:
-    case 0xF: {
-        LO *pso = PloFindSwObject_thunk(B_003DD490, 0x405, prec->arg[0].n, 0);
-        if (pso != 0 && FIsBasicDerivedFrom(pso, 0x7E) != 0) {
-            if (prec->jsgek == 0xE) {
-                ((SWF *)pso)->Show(prec->arg[1].n);
+    case JSGEK_ShowSwf:
+    case JSGEK_HideSwf: {
+        LO *pswf = PloFindSwObject_thunk(B_003DD490, 0x405, prec->arg[0].n, 0);
+        if (pswf != 0 && FIsBasicDerivedFrom(pswf, 0x7E) != 0) {
+            if (prec->jsgek == JSGEK_ShowSwf) {
+                ((SWF *)pswf)->Show(prec->arg[1].n);
                 if (prec->fAsync == 0)
-                    pseqnode->ploSw = pso;
+                    pseqnode->ploSw = pswf;
             } else {
-                ((SWF *)pso)->Hide();
+                ((SWF *)pswf)->Hide();
             }
         }
         break;
     }
-    case 0x10: {
+    case JSGEK_SetClockSpeed: {
         SetClockRate(&g_2dded0, 6, prec->arg[0].f);
         if (prec->arg[0].f == 0.0f) {
             LO *psw = pseqnode->psw;
@@ -1364,23 +1428,23 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
         }
         break;
     }
-    case 0x11:
+    case JSGEK_AddTaskRequest:
         ApplyTaskStateRequests(B_002DEB30, 1, &prec->arg[0].n, pseqnode->ploCtx);
         break;
-    case 0x12:
+    case JSGEK_HandsOff:
         SetSeqnodeHandsOff(pseqnode, prec->arg[0].n, prec->arg[1].n);
         break;
-    case 0x14:
-    case 0x15:
-        if (prec->jsgek != 0x15 || func_00210B68() == prec->arg[1].n) {
+    case JSGEK_Seek:
+    case JSGEK_SeekIf:
+        if (prec->jsgek != JSGEK_SeekIf || func_00210B68() == prec->arg[1].n) {
             JSGE *precGoto = prec;
             JSGE *precLabel = 0;
             int depth = 0;
             for (prec = pseqnode->precFirst + 1; prec < pseqnode->precLast; prec++) {
                 switch (prec->jsgek) {
-                case 0: depth++; break;
-                case 1: depth--; break;
-                case 0x13:
+                case JSGEK_BeginThread: depth++; break;
+                case JSGEK_EndThread: depth--; break;
+                case JSGEK_Label:
                     if (depth == 0 && prec->arg[0].n == precGoto->arg[0].n) {
                         precLabel = prec;
                         prec = pseqnode->precLast;
@@ -1392,7 +1456,7 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
                 pseqnode->precCur = precLabel;
         }
         break;
-    case 0x16: {
+    case JSGEK_Cut: {
         LO *ptarget = PloFindSeqnodeObject(pseqnode, prec->arg[0].n);
         if (ptarget != 0 && FIsBasicDerivedFrom(ptarget, 0x29) != 0) {
             func_00228170(ptarget);
@@ -1402,7 +1466,7 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
             break;
         if (ptarget != 0 && FIsBasicDerivedFrom(ptarget, 0x1B) != 0) {
             if (FIsBasicDerivedFrom(pseqnode->psubject, 0x34) != 0) {
-                char *pattach = (char *)pseqnode->psubject + 0x4C0;
+                void *pattach = ((JT *)pseqnode->psubject)->PvAttach();
                 StartAttach(pattach, 8, ptarget, 0);
                 SetAttachSubstate(pattach, 9);
                 SetSeqnodeDrive(pseqnode, 0, 0);
@@ -1428,16 +1492,16 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
         LO *psubj = pseqnode->psubject;
         psubj->Slot30(&matT);
         if (FIsBasicDerivedFrom(pseqnode->psubject, 0x34) != 0) {
-            LO *pjt = pseqnode->psubject;
+            JT *pjt = (JT *)pseqnode->psubject;
             QW up = *(QW *)&g_2a2dc0;
-            QW height = VectorFromWord(*(u32 *)&((JT *)pjt)->field_0x1048);
+            QW height = VectorFromWord(*(u32 *)&pjt->field_0x1048);
             VECTOR scale;
             *(QW *)&scale = height;
             QW posT2 = *(QW *)&pos;
             QW result = ScaleAddX(posT2, up, height);
-            RQ(pjt, 0x1060) = result;
-            if (prec->arg[1].n == 0 && ((JT *)pjt)->field_0x12F4 == 0) {
-                SetJmpState(((JT *)pjt)->PvJmp(), 0xB, 0, 0);
+            pjt->look = result;
+            if (prec->arg[1].n == 0 && pjt->field_0x12F4 == 0) {
+                SetJmpState(pjt->PvJmp(), 0xB, 0, 0);
                 DiscardSoXps(pjt);
             }
             SetSeqnodeDrive(pseqnode, 0, 0);
@@ -1448,32 +1512,32 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
         psubj->Slot36(g_2a2dd0);
         break;
     }
-    case 0x17:
+    case JSGEK_CutCamera:
         SetResetFlag__FP2CM(&B_002DDF40);
         break;
-    case 0x18: {
+    case JSGEK_SetTunnel: {
         LO *pso = PloFindSeqnodeObject(pseqnode, prec->arg[0].n);
         if (pso != 0 && FIsBasicDerivedFrom(pso, 0xF) != 0)
             func_001E4F20(pseqnode, pso);
         break;
     }
-    case 0x19:
+    case JSGEK_SetFocus:
         func_001E5000(pseqnode, PloFindSeqnodeObject(pseqnode, prec->arg[0].n));
         break;
-    case 0x1A:
+    case JSGEK_Climb:
         if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, 0x34) != 0) {
-            LO *pjt = pseqnode->psubject;
-            if (((JT *)pjt)->field_0xF54 != -1) {
+            JT *pjt = (JT *)pseqnode->psubject;
+            if (pjt->field_0xF54 != -1) {
                 VECTOR pos;
                 GetSeqnodeObjectPosRad(pseqnode, PloFindSeqnodeObject(pseqnode, prec->arg[0].n), &pos, 0);
-                FindCrvClosestPointAll(RP(pjt, 0xF5C), *(QW *)&pos, 0, 0, 0, 0, &pseqnode->sCrv7C);
+                FindCrvClosestPointAll(pjt->field_0xF5C, *(QW *)&pos, 0, 0, 0, 0, &pseqnode->sCrv7C);
                 SetSeqnodeDrive(pseqnode, prec, pjt);
             }
         }
         break;
-    case 0x1C:
+    case JSGEK_Damage:
         if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, 0x35) != 0) {
-            LO *pjt = pseqnode->psubject;
+            JT *pjt = (JT *)pseqnode->psubject;
             switch (prec->arg[1].n) {
             case 2: SetJtJtcs(pjt, 3); break;
             case 4: SetJtState(pjt, 0xD, -1); break;
@@ -1481,44 +1545,44 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
             }
         }
         break;
-    case 0x1D:
+    case JSGEK_Reach:
         if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, 0x34) != 0) {
-            LO *pjt = pseqnode->psubject;
+            JT *pjt = (JT *)pseqnode->psubject;
             SetJtAttach5(pjt, PloFindSeqnodeObject(pseqnode, prec->arg[0].n));
             SetSeqnodeDrive(pseqnode, prec, pjt);
         }
         break;
-    case 0x1E:
+    case JSGEK_Toss:
         if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, 0x34) != 0) {
-            LO *pjt = pseqnode->psubject;
+            JT *pjt = (JT *)pseqnode->psubject;
             LO *pcarry = PloFindSeqnodeObject(pseqnode, prec->arg[0].n);
             StartJtCarry(pjt, pcarry, PloFindSeqnodeObject(pseqnode, prec->arg[1].n));
             SetSeqnodeDrive(pseqnode, prec, pjt);
         }
         break;
-    case 0x1F:
+    case JSGEK_1F:
         if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, 0x34) != 0) {
-            LO *pjt = pseqnode->psubject;
+            JT *pjt = (JT *)pseqnode->psubject;
             SetJtAttach9(pjt, PloFindSeqnodeObject(pseqnode, prec->arg[0].n));
             SetSeqnodeDrive(pseqnode, prec, pjt);
         }
         break;
-    case 0x20:
+    case JSGEK_20:
         if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, 0x34) != 0) {
-            LO *pjt = pseqnode->psubject;
+            JT *pjt = (JT *)pseqnode->psubject;
             func_001421A0(pjt, PloFindSeqnodeObject(pseqnode, prec->arg[0].n));
         }
         break;
-    case 0x21:
+    case JSGEK_21:
         if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, 0x34) != 0) {
-            LO *pjt = pseqnode->psubject;
+            JT *pjt = (JT *)pseqnode->psubject;
             func_001421F8(pjt, PloFindSeqnodeObject(pseqnode, prec->arg[0].n));
             SetSeqnodeDrive(pseqnode, prec, pjt);
         }
         break;
-    case 0x22:
+    case JSGEK_Catch:
         if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, 0x34) != 0) {
-            LO *pjt = pseqnode->psubject;
+            JT *pjt = (JT *)pseqnode->psubject;
             LO *pso = PloFindSwObject_thunk(B_003DD490, 1, prec->arg[0].n, pjt);
             int oidT = prec->arg[1].n;
             LO *pother;
@@ -1535,13 +1599,13 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
             SetSeqnodeDrive(pseqnode, prec, pjt);
         }
         break;
-    case 0x23:
+    case JSGEK_Pause:
         if (PloFindSeqnodeObject(pseqnode, prec->arg[1].n) != 0 && pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, 0x34) != 0)
             SetSeqnodeDrive(pseqnode, prec, pseqnode->psubject);
         break;
-    case 0x24:
+    case JSGEK_MoveTo:
         if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, 0x34) != 0) {
-            LO *pjt = pseqnode->psubject;
+            JT *pjt = (JT *)pseqnode->psubject;
             if (prec->arg[4].n != -1)
                 JT_StartPose(pjt, prec->arg[4].n, 9, 6);
             LO *pground = PloFindSeqnodeObject(pseqnode, prec->arg[0].n);
@@ -1553,10 +1617,10 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
                         grf = 0xFFFF;
                     else
                         grf = FIsBasicDerivedFrom(pjt, 0x37) != 0 ? 0xF8FE : 0xF8FA;
-                    FAttachGroundTarget(((JT *)pjt)->PvAttach(), grf, pground);
+                    FAttachGroundTarget(pjt->PvAttach(), grf, pground);
                 }
-                if (((JT *)pjt)->field_0x4CC != -1 && ((JT *)pjt)->attachKind == 3) {
-                    void *pcrv = ((JT *)pjt)->field_0x4D4;
+                if (pjt->field_0x4CC != -1 && pjt->attachKind == 3) {
+                    void *pcrv = pjt->field_0x4D4;
                     VECTOR pos;
                     GetSeqnodeObjectPosRad(pseqnode, pground, &pos, 0);
                     FindCrvClosestPointAll(pcrv, *(QW *)&pos, 0, 0, 0, &pseqnode->sCrv78, 0);
@@ -1565,67 +1629,67 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
             SetSeqnodeDrive(pseqnode, prec, pjt);
         }
         break;
-    case 0x25:
-        pseqnode->fE0 = 1;
+    case JSGEK_SimpleWalkOn:
+        pseqnode->fSimpleWalk = 1;
         break;
-    case 0x26:
-        pseqnode->fE0 = 0;
+    case JSGEK_SimpleWalkOff:
+        pseqnode->fSimpleWalk = 0;
         break;
-    case 0x27:
+    case JSGEK_FollowCrv:
         if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, 0x34) != 0) {
             LO *pcrv = PloFindSeqnodeObject(pseqnode, prec->arg[0].n);
             if (pcrv != 0 && FIsBasicDerivedFrom(pcrv, 0xA) != 0) {
-                LO *pjt = pseqnode->psubject;
+                JT *pjt = (JT *)pseqnode->psubject;
                 if (prec->arg[5].n != -1)
                     JT_StartPose(pjt, prec->arg[5].n, 9, 6);
-                LO *pgoal = func_00205438(pjt, 0xA8);
-                RI(pgoal, 0x40) = pseqnode->fE0;
-                RI(pgoal, 0xCC) = prec->arg[2].n;
-                RF(pgoal, 0xD0) = prec->arg[3].f;
-                GoalFollowCrv_SetCrv(pgoal, pcrv, prec->arg[1].n == 0);
-                ((GOAL *)pgoal)->Activate();
+                GOALFOLLOWCRVVJOY *pgoal = (GOALFOLLOWCRVVJOY *)func_00205438(pjt, 0xA8);
+                pgoal->field_0x40 = pseqnode->fSimpleWalk;
+                pgoal->field_0xCC = prec->arg[2].n;
+                pgoal->field_0xD0 = prec->arg[3].f;
+                GoalFollowCrv_SetCrv(pgoal, (CRV *)pcrv, prec->arg[1].n == 0);
+                pgoal->Activate();
             }
         }
         break;
-    case 0x28:
+    case JSGEK_GotoPos:
         if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, 0x34) != 0) {
-            LO *pjt = pseqnode->psubject;
+            JT *pjt = (JT *)pseqnode->psubject;
             VECTOR pos;
             GetSeqnodeObjectPosRad(pseqnode, PloFindSeqnodeObject(pseqnode, prec->arg[0].n), &pos, 0);
             if (prec->arg[5].n != -1)
                 JT_StartPose(pjt, prec->arg[5].n, 9, 6);
-            LO *pgoal = func_00205438(pjt, 0xC1);
-            RI(pgoal, 0x30) = pseqnode->fE0;
-            RF(pgoal, 0x34) = prec->arg[1].f;
-            RI(pgoal, 0x38) = prec->arg[2].n;
-            RF(pgoal, 0x3C) = prec->arg[3].f;
+            GOALGOTOPOS *pgoal = (GOALGOTOPOS *)func_00205438(pjt, 0xC1);
+            pgoal->fSimple = pseqnode->fSimpleWalk;
+            pgoal->field_0x34 = prec->arg[1].f;
+            pgoal->field_0x38 = prec->arg[2].n;
+            pgoal->field_0x3C = prec->arg[3].f;
             GoalGotoPos_SetPos(pgoal, *(QW *)&pos);
-            ((GOAL *)pgoal)->Activate();
+            pgoal->Activate();
         }
         break;
-    case 0x29:
+    case JSGEK_Crawl:
         if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, 0x34) != 0) {
-            LO *pjt = pseqnode->psubject;
-            if (((JT *)pjt)->field_0x4CC != -1 && ((JT *)pjt)->attachKind == 8)
+            JT *pjt = (JT *)pseqnode->psubject;
+            if (pjt->field_0x4CC != -1 && pjt->attachKind == 8)
                 SetSeqnodeDrive(pseqnode, prec, pjt);
         }
         break;
-    case 0x2A:
+    case JSGEK_Jump:
         if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, 0x34) != 0) {
-            LO *pjt = pseqnode->psubject;
+            JT *pjt = (JT *)pseqnode->psubject;
             LO *pdest = PloFindSeqnodeObject(pseqnode, prec->arg[0].n);
             SAFEPT warp;
             memset(&warp, 0, sizeof(warp));
             if (pdest == 0) {
                 QW posJt = PosLoWorld(pjt);
-                QW posLo = RQ(pjt, 0x240);
+                QW posLo = ((STEP *)pjt)->posLocal;
                 QW sum = VectorAdd(posJt, posLo);
                 warp.pos = sum;
             } else {
                 MEMBER *pmember = PmemberFromLo(pdest);
                 warp.pmember = pmember;
                 if (pmember != 0) {
-                    if (((JT *)pjt)->field_0xF54 != -1 && RP(pjt, 0xF5C) == pdest)
+                    if (pjt->field_0xF54 != -1 && pjt->field_0xF5C == pdest)
                         break;
                     pmember->GetParam(pjt, (f32 *)&warp.pos);
                     warp.plo = pdest;
@@ -1636,56 +1700,56 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
             }
             WarpJtToSafePoint(pjt, &warp);
             if (prec->arg[1].n == 1)
-                ((JT *)pjt)->field_0x2E8 = prec->arg[1].n;
+                pjt->field_0x2E8 = prec->arg[1].n;
             if (FIsBasicDerivedFrom(pjt, 0x35) != 0)
                 ((SLY *)pjt)->field_0x18F0 = prec->arg[2].n;
             SetSeqnodeDrive(pseqnode, prec, pjt);
         }
         break;
-    case 0x2B:
+    case JSGEK_2B:
         if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, 0x34) != 0) {
             LO *pso = PloFindSeqnodeObject(pseqnode, prec->arg[0].n);
-            LO *pjt = pseqnode->psubject;
+            JT *pjt = (JT *)pseqnode->psubject;
             VECTOR pos;
             GetSeqnodeObjectPosRad(pseqnode, pso, &pos, 0);
             func_00141968(pjt, *(QW *)&pos, prec->arg[1].f, prec->arg[2].f);
         }
         break;
-    case 0x2C:
-    case 0x2D: {
-        LO *pso = ShowHideLo(B_003DD490, prec->jsgek == 0x2C, prec->arg[0].n, prec->arg[1].f, pseqnode->ploCtx, pseqnode->psw);
+    case JSGEK_ShowObject:
+    case JSGEK_RemoveObject: {
+        LO *pso = ShowHideLo(B_003DD490, prec->jsgek == JSGEK_ShowObject, prec->arg[0].n, prec->arg[1].f, pseqnode->ploCtx, pseqnode->psw);
         if (pso != 0 && prec->fAsync == 0 && FIsBasicDerivedFrom(pso, 0x30) != 0)
             pseqnode->ploShown = pso;
         break;
     }
-    case 0x2E:
-    case 0x2F:
-        ShowHideLoGlob(B_003DD490, prec->jsgek == 0x2E, prec->arg[0].n, prec->arg[1].n, 0, pseqnode->ploCtx, pseqnode->psw);
+    case JSGEK_AddGeom:
+    case JSGEK_RemoveGeom:
+        ShowHideLoGlob(B_003DD490, prec->jsgek == JSGEK_AddGeom, prec->arg[0].n, prec->arg[1].n, 0, pseqnode->ploCtx, pseqnode->psw);
         break;
-    case 0x30:
-    case 0x31:
-        EnableDisableLoPart(B_003DD490, prec->jsgek == 0x30, prec->arg[0].n, prec->arg[1].n, 0, pseqnode->ploCtx, pseqnode->psw);
+    case JSGEK_AddPhys:
+    case JSGEK_RemovePhys:
+        EnableDisableLoPart(B_003DD490, prec->jsgek == JSGEK_AddPhys, prec->arg[0].n, prec->arg[1].n, 0, pseqnode->ploCtx, pseqnode->psw);
         break;
-    case 0x32:
+    case JSGEK_Jolt:
         JoltCm(&B_002DDF40, prec->arg[0].n);
         break;
-    case 0x33:
+    case JSGEK_PadPattern:
         StartPadRecordPattern(B_002DFC00, prec->arg[1].n, prec->arg[0].f);
         break;
-    case 0x34:
+    case JSGEK_Explode:
         func_00210538(B_003DD490, prec->arg[0].n, prec->arg[1].n, prec->arg[2].n, pseqnode->ploCtx, pseqnode->psw, prec->arg[3].f);
         break;
-    case 0x35:
+    case JSGEK_SetEyes:
         SetEyesClosedByOid(B_003DD490, prec->arg[0].n, prec->arg[1].n, pseqnode->ploCtx, pseqnode->psw, prec->arg[2].f);
         break;
-    case 0x36:
+    case JSGEK_SoundEffect:
         StartSwAmbSfx(B_003DD490, prec->arg[0].n, prec->arg[1].n, prec->arg[2].n, prec->arg[3].n, prec->arg[4].f, prec->arg[5].f, prec->arg[6].f, 0,
                       pseqnode->ploCtx, pseqnode->psw, &pseqnode->pamb);
         break;
-    case 0x37:
+    case JSGEK_StopSoundEffect:
         StopSwAmbSfx(B_003DD490, prec->arg[0].n, pseqnode->psw, &pseqnode->pamb);
         break;
-    case 0x38: {
+    case JSGEK_ConfrontCamera: {
         float dt;
         int fAccum;
         if (prec->arg[12].f == 0.0f) {
@@ -1699,9 +1763,9 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
         int depth = 0;
         for (JSGE *p = prec + 1; p < pseqnode->precLast && pmove == 0; p++) {
             switch (p->jsgek) {
-            case 0: depth++; break;
-            case 1: depth--; break;
-            case 0x39:
+            case JSGEK_BeginThread: depth++; break;
+            case JSGEK_EndThread: depth--; break;
+            case JSGEK_EndConfrontCamera:
                 if (depth == 0)
                     pmove = p;
                 break;
@@ -1715,18 +1779,18 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
             StartSeqnodeCameraMove(pseqnode, prec, pmove, dt);
         break;
     }
-    case 0x39:
-        if (pseqnode->tCam == 3.4028235e38f) {
+    case JSGEK_EndConfrontCamera:
+        if (pseqnode->tCam == FLT_MAX) {
             if (prec->arg[12].n != 0)
                 StopSeqnodeCameraMove(pseqnode, prec->arg[13].n);
             else
                 pseqnode->fCamMove = 0;
         }
         break;
-    case 0x3A:
+    case JSGEK_RevokeConfrontCamera:
         StopSeqnodeCameraMove(pseqnode, prec->arg[0].n);
         break;
-    case 0x3B: {
+    case JSGEK_ShowBinoc: {
         LO *pfocus = PloFindSeqnodeObject(pseqnode, prec->arg[1].n);
         if (pfocus != 0)
             FIsBasicDerivedFrom(pfocus, 0x33);
@@ -1738,68 +1802,68 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
         }
         break;
     }
-    case 0x3C:
+    case JSGEK_HideBinoc:
         ReleaseSeqnodeBinoc(pseqnode);
         break;
-    case 0x3D:
+    case JSGEK_BinocAnchor:
     {
-        LO *pso = PloFindSeqnodeObject(pseqnode, prec->arg[0].n);
-        bevy_classes_k30_cam_set(B_002DE460, pso);
+        LO *panchor = PloFindSeqnodeObject(pseqnode, prec->arg[0].n);
+        bevy_classes_k30_cam_set(B_002DE460, panchor);
     }
         break;
-    case 0x3E:
+    case JSGEK_BinocFocus:
     {
-        LO *pso = PloFindSeqnodeObject(pseqnode, prec->arg[0].n);
-        func_00150E60(B_002DE460, pso);
+        LO *pfocus = PloFindSeqnodeObject(pseqnode, prec->arg[0].n);
+        func_00150E60(B_002DE460, pfocus);
     }
         break;
-    case 0x3F:
+    case JSGEK_BinocPos:
         func_00150EA0(B_002DE460, prec->posrot.pos, prec->posrot.rot, prec->arg[8].f);
         break;
-    case 0x40:
+    case JSGEK_BinocZoom:
         func_00150EE8(B_002DE460, prec->arg[0].f);
         break;
-    case 0x41:
+    case JSGEK_BinocCut:
         bevy_classes_k30_cam_150ef0(B_002DE460);
         break;
-    case 0x42:
+    case JSGEK_WaitForButton:
         B_004435F8 = prec->arg[0].n & 0xF0;
         break;
-    case 0x44:
+    case JSGEK_44:
         func_001DD820(B_003DA530);
         break;
-    case 0x45:
+    case JSGEK_Voice:
         StartStream(B_003DD040, prec->arg[0].n, prec->arg[1].n);
         pseqnode->precStream = prec;
         break;
-    case 0x46:
+    case JSGEK_46:
         func_00227788(B_004435F0);
         break;
-    case 0x47:
+    case JSGEK_Gesture:
         if (plo != 0)
             AttachSeqnodeObject(pseqnode, plo, prec->arg[1].n, prec->arg[2].n);
         break;
-    case 0x48:
+    case JSGEK_EndGesture:
         if (plo != 0)
             DetachSeqnodeObject(pseqnode, plo, prec->arg[1].n, prec->arg[2].n);
         break;
-    case 0x49:
+    case JSGEK_SetDanceState:
         if (B_002DE570 != 0) {
             BEAT abeat[6];
             unsigned int cbeat = 0;
             int depth = 0;
             for (JSGE *p = prec + 1; p < pseqnode->precLast; p++) {
                 switch (p->jsgek) {
-                case 0: depth++; break;
-                case 1: depth--; break;
-                case 0x4A:
+                case JSGEK_BeginThread: depth++; break;
+                case JSGEK_EndThread: depth--; break;
+                case JSGEK_DanceMove:
                     if (depth == 0 && cbeat < 6) {
                         BEAT *pbeat = &abeat[cbeat++];
                         pbeat->t = p->arg[0].f;
                         pbeat->n = p->arg[1].n;
                     }
                     break;
-                case 0x49:
+                case JSGEK_SetDanceState:
                     if (depth == 0)
                         p = pseqnode->precLast;
                     break;
@@ -1808,11 +1872,11 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
             SetRhythmBeats(B_002DE570, prec->arg[0].n, cbeat, abeat);
         }
         break;
-    case 0x4A:
+    case JSGEK_DanceMove:
         if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, 0x44) != 0 && B_002DE570 != 0)
             QueueRhythmCue(B_002DE570, pseqnode->psubject, prec->arg[1].n, prec->arg[2].n, prec->arg[0].f);
         break;
-    case 0x4B:
+    case JSGEK_DanceInterlude:
         if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, 0x44) != 0) {
             LO *pdancer = pseqnode->psubject;
             int oidT = prec->arg[0].n;
@@ -1824,13 +1888,13 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
             PlayDancerAnim(pdancer, pso, 0);
         }
         break;
-    case 0x4C:
+    case JSGEK_ApplyMusic:
         QueueStream(B_003DD040, prec->arg[0].n);
         break;
-    case 0x4D:
+    case JSGEK_RetractMusic:
         DequeueStream(B_003DD040, prec->arg[0].n);
         break;
-    case 0x4F:
+    case JSGEK_Lift:
         if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, 0x36) != 0) {
             LO *pmurray = pseqnode->psubject;
             LO *pso = PloFindSeqnodeObject(pseqnode, prec->arg[1].n);
@@ -1841,67 +1905,67 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
             }
         }
         break;
-    case 0x50:
-    case 0x51:
+    case JSGEK_TakeOutBomb:
+    case JSGEK_DropBomb:
         if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, 0x37) != 0)
             SetSeqnodeDrive(pseqnode, prec, pseqnode->psubject);
         break;
-    case 0x53:
+    case JSGEK_ShowBrief:
         ShowHudLabel(B_003DA0C0, prec->arg[0].n, prec->arg[1].f);
         break;
-    case 0x54:
+    case JSGEK_HideBrief:
         ClearHudLabel(B_003DA0C0, prec->arg[0].n);
         break;
-    case 0x55: {
-        LO *pa = PloFindSeqnodeObject(pseqnode, prec->arg[0].n);
-        LO *pb = PloFindSeqnodeObject(pseqnode, prec->arg[1].n);
-        func_00171CF8(pa, pb);
+    case JSGEK_PlayGuardScript: {
+        LO *pguard = PloFindSeqnodeObject(pseqnode, prec->arg[0].n);
+        LO *pscript = PloFindSeqnodeObject(pseqnode, prec->arg[1].n);
+        func_00171CF8(pguard, pscript);
         if (prec->fAsync == 0) {
-            pseqnode->ploD8 = pa;
-            pseqnode->ploDC = pb;
+            pseqnode->ploD8 = pguard;
+            pseqnode->ploDC = pscript;
         }
         break;
     }
-    case 0x56: {
-        LO *pa = PloFindSeqnodeObject(pseqnode, prec->arg[0].n);
-        func_00171D58(pa, PloFindSeqnodeObject(pseqnode, prec->arg[1].n));
+    case JSGEK_RetractGuardScript: {
+        LO *pguard = PloFindSeqnodeObject(pseqnode, prec->arg[0].n);
+        func_00171D58(pguard, PloFindSeqnodeObject(pseqnode, prec->arg[1].n));
         break;
     }
-    case 0x57:
+    case JSGEK_57:
         if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, 0x36) != 0)
             func_001B9880(pseqnode->psubject);
         break;
-    case 0x58:
+    case JSGEK_58:
         if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, 0x37) != 0) {
-            LO *pjt = pseqnode->psubject;
+            JT *pjt = (JT *)pseqnode->psubject;
             LO *pso = PloFindSeqnodeObject(pseqnode, prec->arg[0].n);
             if (pso != 0 && FIsBasicDerivedFrom(pso, 0x36) != 0) {
-                SetJmpState(((JT *)pjt)->PvJmp(), (((JT *)pjt)->jmpState == 0x11) ? 3 : 1, 0, 0);
+                SetJmpState(pjt->PvJmp(), (pjt->jmpState == 0x11) ? 3 : 1, 0, 0);
                 SetSeqnodeDrive(pseqnode, prec, pjt);
             }
         }
         break;
-    case 0x59:
+    case JSGEK_59:
         if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, 0x36) != 0) {
-            LO *pjt = pseqnode->psubject;
-            int state = ((MURRAY *)pjt)->stateCarry;
+            MURRAY *pmurray = (MURRAY *)pseqnode->psubject;
+            int state = pmurray->stateCarry;
             if (state < 7) if (state >= 4) {
                 LO *pso = PloFindSeqnodeObject(pseqnode, prec->arg[0].n);
                 if (pso != 0)
-                    func_00220508(((MURRAY *)pjt)->PvCarry(), pso);
+                    func_00220508(pmurray->PvCarry(), pso);
             }
         }
         break;
-    case 0x5A:
+    case JSGEK_5A:
         if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, 0x36) != 0) {
-            LO *pjt = pseqnode->psubject;
-            int state = ((MURRAY *)pjt)->stateCarry;
+            MURRAY *pmurray = (MURRAY *)pseqnode->psubject;
+            int state = pmurray->stateCarry;
             if (state < 7) if (state >= 4) {
-                prec->arg[2].n = RI(pjt, 0x1910);
+                prec->arg[2].n = (s32)(sptr)pmurray->pjtCarryThrowMurray;
                 LO *pso = PloFindSeqnodeObject(pseqnode, prec->arg[0].n);
                 if (pso != 0) {
-                    func_00220508(((MURRAY *)pjt)->PvCarry(), pso);
-                    SetSeqnodeDrive(pseqnode, prec, pjt);
+                    func_00220508(pmurray->PvCarry(), pso);
+                    SetSeqnodeDrive(pseqnode, prec, pmurray);
                 }
             }
         }
@@ -1910,127 +1974,8 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
         break;
     }
 
-    if (GrfSw(pseqnode->psw) & 0x100)
-        pseqnode->rClock = g_2dded0.tReal;
-    else
-        pseqnode->rClock = g_2dded0.t;
+    pseqnode->rClock = TSw(pseqnode->psw);
 }
-
-/* SEQVT, JSGE and SEQNODE as the whole file (src/stepguard-jsg/AddJsgContext_file.cpp) declares them for RunSeqnode, which calls this
-   function; RECDONE and SEQNODEDONE below are the fuller views of the same objects this function reads */
-
-/* a record argument word: an object id, a count, a time or a distance, by record kind */
-union RECARG {
-    int n;
-    float g;
-    LO *plo;
-};
-
-/* one 0x50-byte record of a sequence (StartNextSeqnodeRecord) */
-struct RECDONE {
-    /* 0x0 */ int kind;
-    /* 0x4 */ int busy;
-    u8 unknown_0x8[0x8];
-    /* 0x10 */ RECARG arg[0x10];
-};
-
-/* the vtable of the player (JT, include/jt.h): slot 88 (SetMode) and slot 89, which returns an int here */
-struct VTPLAYERJT {
-    u8 unknown_0x0[0x2C0];
-    short delta88;
-    short index88;
-    void (*pfnSetMode)(void *, int);
-    short delta89;
-    short index89;
-    int (*pfn89)(void *);
-};
-
-/* the player: JT (include/jt.h, class 52) and its subclasses SLY (53) and MURRAY (54), as far as FSeqnodeRecordDone and
-   UpdateSeqnodeVjoy read them: a local view, for the fields jt.h does not declare (0xF5C has another type in StartJmpDirectionAseg_file). */
-struct PLAYERJT {
-    u8 unknown_0x0[0xC];
-    /* 0xC */ VTPLAYERJT *pvt;
-    u8 unknown_0x10[0x2CC];
-    /* 0x2DC */ s32 jmpState; /* JT */
-    u8 unknown_0x2E0[0x1E8];
-    /* 0x4C8 */ s32 attachKind; /* JT */
-    /* 0x4CC */ s32 field_0x4CC; /* JT */
-    u8 unknown_0x4D0[0x4];
-    /* 0x4D4 */ struct CRV *pcrvAttach; /* JT::field_0x4D4, the curve of attachment kind 3: UpdateSeqnodeVjoy evaluates it */
-    u8 unknown_0x4D8[0x4];
-    /* 0x4DC */ f32 uAttach;   /* the parameter along pcrvAttach: UpdateSeqnodeVjoy */
-    u8 unknown_0x4E0[0xA48];
-    /* 0xF28 */ s32 field_0xF28;
-    u8 unknown_0xF2C[0x24];
-    /* 0xF50 */ s32 field_0xF50; /* JT: the pipe state */
-    u8 unknown_0xF54[0x8];
-    /* 0xF5C */ struct CRV *pcrvPipe; /* the pipe's curve: UpdateSeqnodeVjoy walks it, StartNextSeqnodeRecord compares it with an object
-                                         (StartJmpDirectionAseg_file stores a JMPASEGA * at this offset, so it stays out of jt.h) */
-    /* 0xF60 */ f32 sPipe; /* JT::sPipe: the arc length along pcrvPipe: UpdateSeqnodeVjoy, FSeqnodeRecordDone */
-    u8 unknown_0xF64[0x6C];
-    /* 0xFD0 */ s32 field_0xFD0; /* JT: the part func_00144638 starts */
-    u8 unknown_0xFD4[0x60];
-    /* 0x1034 */ LO *field_0x1034; /* JT */
-    u8 unknown_0x1038[0x398];
-    /* 0x13D0 */ s32 state; /* MURRAY, BENTLEY */
-    u8 unknown_0x13D4[0x4F4];
-    /* 0x18C8 */ s32 jts; /* SLY */
-    u8 unknown_0x18CC[0xC];
-    /* 0x18D8 */ s32 field_0x18D8; /* SLY */
-    u8 unknown_0x18DC[0x38];
-    /* 0x1914 */ s32 field_0x1914; /* SLY */
-    u8 unknown_0x1918[0xD8];
-    /* 0x19F0 */ QW field_0x19F0; /* SLY */
-    u8 unknown_0x1A00[0x20];
-    /* 0x1A20 */ QW field_0x1A20; /* SLY */
-};
-
-/* SEQNODE as FSeqnodeRecordDone reads it: the player objects typed as PLAYERJT, the stream record as RECDONE; the other members as
-   SEQNODE declares them (same object, same readers) */
-struct SEQNODEDONE : BASIC {
-    /* 0x10 */ s32 cref;        /* SEQNODE::cref */
-    /* 0x14 */ LO *psw;
-    /* 0x18 */ LO *ploCtx;      /* SEQNODE::ploCtx */
-    /* 0x1C */ LO *plo1C;       /* SEQNODE::plo1C */
-    /* 0x20 */ LO *plo20;       /* SEQNODE::plo20 */
-    /* 0x24 */ LO *psubject;
-    /* 0x28 */ JSGE *precFirst; /* SEQNODE::precFirst */
-    /* 0x2C */ JSGE *precLast;  /* SEQNODE::precLast */
-    /* 0x30 */ JSGE *precCur;   /* SEQNODE::precCur */
-    /* 0x34 */ float tStart;
-    /* 0x38 */ int fHandsOff;   /* SEQNODE::fHandsOff */
-    /* 0x3C */ int grfHandsOff; /* SEQNODE::grfHandsOff */
-    /* 0x40 */ JSGE *precDrive; /* SEQNODE::precDrive */
-    /* 0x44 */ PLAYERJT *pjt;
-    /* 0x48 */ int fVjoyHold;   /* SEQNODE::fVjoyHold */
-    /* 0x4C */ LO *pasega;
-    /* 0x50 */ LO *pjsg;
-    /* 0x54 */ int pjtPose;
-    /* 0x58 */ LO *psma;
-    /* 0x5C */ int fSmaCur;
-    /* 0x60 */ LO *ploShown;
-    /* 0x64 */ int ploSw;
-    /* 0x68 */ RECDONE *precStream;
-    /* 0x6C */ TN *ptn;         /* SEQNODE::ptn */
-    /* 0x70 */ int fTnAdded;    /* SEQNODE::fTnAdded */
-    /* 0x74 */ LO *ploLook;     /* SEQNODE::ploLook */
-    /* 0x78 */ float sCrv78;    /* SEQNODE::sCrv78 */
-    /* 0x7C */ float sCrv;
-    /* 0x80 */ float tCam;
-    /* 0x84 */ void *apvCamPose[2]; /* SEQNODE::apvCamPose */
-    /* 0x8C */ float dtCamMove; /* SEQNODE::dtCamMove */
-    /* 0x90 */ int field_0x90;  /* SEQNODE::field_0x90 */
-    /* 0x94 */ int field_0x94;  /* SEQNODE::field_0x94 */
-    /* 0x98 */ SEQNODE *pseqnodeCam; /* SEQNODE::pseqnodeCam */
-    /* 0x9C */ int fCamMove;
-    /* 0xA0 */ PLAYERJT *pjtBinoc;
-    /* 0xA4 */ int cattach;     /* SEQNODE::cattach */
-    /* 0xA8 */ LO *aploAttach[4]; /* SEQNODE::aploAttach */
-    /* 0xB8 */ int an1Attach[4];  /* SEQNODE::an1Attach */
-    /* 0xC8 */ int an2Attach[4];  /* SEQNODE::an2Attach */
-    /* 0xD8 */ int ploD8;
-    /* 0xDC */ int ploDC;
-};
 
 extern "C" int CGc_FFindScreen(void *);
 
@@ -2046,17 +1991,11 @@ extern "C" int FLoHasOid(int, int);
 
 extern "C" int FSggHasAlarm(LO *, int);
 
-extern "C" int FSmaRetracted(LO *);
-
 extern "C" int FStreamPlaying(void *, int);
 
 extern "C" int FVjoyButtonPressed(void *, int);
 
 extern "C" float GLimitLm__FP2LMf(QW *, float);
-
-extern "C" void GetSeqnodeObjectPosRad(SEQNODE *, LO *, VECTOR *, float *);
-
-extern "C" int GetSmaCur(LO *);
 
 extern "C" int GoalFollowCrv_FAtEnd(GOAL *);
 
@@ -2064,29 +2003,21 @@ extern "C" int GoalGotoPos_FArrived(GOAL *);
 
 extern "C" void GoalStack_Clear(void *);
 
-extern "C" int JT_FPosing(int);
+extern "C" int JT_FPosing(LO *);
 
 extern "C" float MarkClockTickRealOnly__FP5CLOCK(void *);
-
-extern "C" QW PosLoWorld(LO *);
-
-extern "C" SEQNODE *PseqnodeFind(LO *, int, SEQNODE *);
-
-extern "C" void ReleaseSeqnodeSma(SEQNODE *);
-
-extern "C" void StopSeqnodeCameraMove(SEQNODE *, int);
 
 extern "C" float TStream(void *);
 
 extern "C" void bevy_player_p14_19e110(void *, QW *);
 
-extern "C" int func_001423A0(PLAYERJT *);
+extern "C" int func_001423A0(JT *);
 
-extern "C" int func_001424C0(PLAYERJT *);
+extern "C" int func_001424C0(JT *);
 
-extern "C" int func_001424D0(PLAYERJT *);
+extern "C" int func_001424D0(JT *);
 
-extern "C" int func_00142530(PLAYERJT *);
+extern "C" int func_00142530(JT *);
 
 extern "C" void func_001448F0(void *, QW);
 
@@ -2096,15 +2027,15 @@ extern "C" int func_00151018(void *);
 
 extern "C" int func_001510D8(void *);
 
-extern "C" int func_00171DA8(int, int);
+extern "C" int func_00171DA8(LO *, LO *);
 
 extern "C" void func_001E0070(LO *, int);
 
-extern "C" void func_001E5468(SEQNODE *pseqnode); /* as the whole file defines it */
+extern "C" void func_001E5468(SEQNODE *pseqnode);
 
-extern "C" GOAL *func_00205458(PLAYERJT *, int);
+extern "C" GOAL *func_00205458(JT *, int);
 
-extern "C" int func_002121C8(int);
+extern "C" int func_002121C8(LO *);
 
 extern "C" char B_002DE460[];
 
@@ -2120,8 +2051,6 @@ extern "C" JOY *B_003E133C; /* SW::pvjoyFirst, the world's list of virtual joyst
 #define B_003E133C ((*(SW *)&B_003DD490).pvjoyFirst)
 #endif
 
-extern "C" int B_004435F8;
-
 extern "C" float RO_002BD850;
 
 extern "C" float RO_002C3620;
@@ -2132,22 +2061,9 @@ extern "C" float RO_002C3628;
 
 extern "C" float RO_002C362C;
 
-/* the time the node has run: the clock its owner's flags pick (0x100: the real-time one), less its start */
-static inline float TSeqnode(SEQNODEDONE *pseqnode) {
-    LO *psw = pseqnode->psw;
-    u32 grf;
-    if ((psw->grfSw ^ 1) & 1) {
-        grf = psw->pgrfentry->grf;
-    } else {
-        grf = psw->grfSw;
-    }
-    float t;
-    if (grf & 0x100) {
-        t = g_2dded0.tReal;
-    } else {
-        t = g_2dded0.t;
-    }
-    return t - pseqnode->tStart;
+/* the time the current record has run, on the real-time clock when the owner's grf has bit 0x100 */
+static inline float TSeqnode(SEQNODE *pseqnode) {
+    return TSw(pseqnode->psw) - pseqnode->rClock;
 }
 
 /* the distance in the xy plane from the object to a position */
@@ -2156,32 +2072,30 @@ static inline float DistToObject(LO *plo, QW *ppos) {
     return LaneX(SqrtX(SumXyInX(VectorMultiplyXy(offset, offset))));
 }
 
-extern "C" int FSeqnodeRecordDone(SEQNODE *pseqnodeBase, JSGE *precBase) {
-    SEQNODEDONE *pseqnode = (SEQNODEDONE *)pseqnodeBase;
-    RECDONE *prec = (RECDONE *)precBase;
+extern "C" int FSeqnodeRecordDone(SEQNODE *pseqnode, JSGE *prec) {
     QW pos;
     QW posObj;
     int fDone;
-    PLAYERJT *psly;
-    switch (prec->kind) {
-    case 0x3: {
+    MURRAY *pmurray;
+    switch (prec->jsgek) {
+    case JSGEK_Sync: {
         int *aoid = &prec->arg[1].n;
         fDone = 1;
         for (int ioid = 0; ioid < prec->arg[0].n; ioid++) {
-            if (PseqnodeFind(pseqnode->psw, aoid[ioid], (SEQNODE *)pseqnode) != 0) {
+            if (PseqnodeFind(pseqnode->psw, aoid[ioid], pseqnode) != 0) {
                 fDone = 0;
                 break;
             }
         }
         break;
     }
-    case 0x4:
+    case JSGEK_Wait:
         fDone = FSggHasAlarm(pseqnode->psw, prec->arg[0].n);
         if (fDone != 0 && prec->arg[1].n != 0) {
             func_001E0070(pseqnode->psw, prec->arg[0].n);
         }
         return fDone;
-    case 0xA:
+    case JSGEK_CallAnimation:
         fDone = 0;
         if (pseqnode->pjtPose != 0) {
             if (JT_FPosing(pseqnode->pjtPose) == 0) {
@@ -2196,7 +2110,7 @@ extern "C" int FSeqnodeRecordDone(SEQNODE *pseqnodeBase, JSGE *precBase) {
         }
         fDone = pseqnode->pasega == 0;
         break;
-    case 0xB:
+    case JSGEK_CallSequence:
         fDone = pseqnode->pjsg == 0;
         if (pseqnode->pjsg != 0) {
             if (((JSG *)pseqnode->pjsg)->fRunning == 0) {
@@ -2205,34 +2119,34 @@ extern "C" int FSeqnodeRecordDone(SEQNODE *pseqnodeBase, JSGE *precBase) {
             fDone = pseqnode->pjsg == 0;
         }
         break;
-    case 0xD:
+    case JSGEK_SetSmGoal:
         if (pseqnode->psma != 0 && (FSmaRetracted(pseqnode->psma) != 0 || pseqnode->fSmaCur != 0)) {
-            ReleaseSeqnodeSma((SEQNODE *)pseqnode);
+            ReleaseSeqnodeSma(pseqnode);
         }
         fDone = pseqnode->psma == 0;
         break;
-    case 0xE:
+    case JSGEK_ShowSwf:
         if (pseqnode->ploSw != 0 && func_002121C8(pseqnode->ploSw) != 0) {
-            func_001E5468((SEQNODE *)pseqnode);
+            func_001E5468(pseqnode);
         }
         fDone = pseqnode->ploSw == 0;
         break;
-    case 0x1A: {
-        if (pseqnode->pjt == 0) {
+    case JSGEK_Climb: {
+        if (pseqnode->ploDrive == 0) {
             fDone = 1;
             break;
         }
-        bevy_player_p14_19e110(&pseqnode->pjt->field_0xF50, &pos);
-        fDone = __builtin_fabsf(pseqnode->pjt->sPipe - GLimitLm__FP2LMf(&pos, pseqnode->sCrv)) <
-                prec->arg[1].g;
+        bevy_player_p14_19e110(&((JT *)pseqnode->ploDrive)->field_0xF50, &pos);
+        fDone = __builtin_fabsf(((JT *)pseqnode->ploDrive)->sPipe - GLimitLm__FP2LMf(&pos, pseqnode->sCrv7C)) <
+                prec->arg[1].f;
         break;
     }
-    case 0x1B: {
+    case JSGEK_Unhide: {
         if (pseqnode->psubject == 0 || FIsBasicDerivedFrom(pseqnode->psubject, 0x34) == 0) {
             fDone = 1;
             break;
         }
-        PLAYERJT *pjt = (PLAYERJT *)pseqnode->psubject;
+        JT *pjt = (JT *)pseqnode->psubject;
         if ((unsigned)(pjt->jmpState - 0xB) < 3) {
             fDone = 0;
             break;
@@ -2245,25 +2159,25 @@ extern "C" int FSeqnodeRecordDone(SEQNODE *pseqnodeBase, JSGE *precBase) {
             fDone = 1;
             break;
         }
-        pjt->pvt->pfnSetMode((char *)pjt + pjt->pvt->delta88, 0);
+        pjt->SetMode(0);
         fDone = 1;
         break;
     }
-    case 0x1C: {
+    case JSGEK_Damage: {
         if (pseqnode->psubject == 0 || FIsBasicDerivedFrom(pseqnode->psubject, 0x35) == 0) {
             fDone = 1;
             break;
         }
-        PLAYERJT *pslySubject = (PLAYERJT *)pseqnode->psubject;
+        SLY *psly = (SLY *)pseqnode->psubject;
         switch (prec->arg[1].n) {
         case 2:
-            fDone = pslySubject->field_0x18D8 == -1;
+            fDone = psly->jtcs == -1;
             break;
         case 4:
-            fDone = pslySubject->jts != 2;
+            fDone = psly->jts != 2;
             break;
         case 8:
-            fDone = pslySubject->jts != 9;
+            fDone = psly->jts != 9;
             break;
         default:
             fDone = 1;
@@ -2271,95 +2185,95 @@ extern "C" int FSeqnodeRecordDone(SEQNODE *pseqnodeBase, JSGE *precBase) {
         }
         break;
     }
-    case 0x1D:
-    case 0x21:
+    case JSGEK_Reach:
+    case JSGEK_21:
         fDone = 1;
-        if (pseqnode->pjt != 0) {
-            fDone = func_001423A0(pseqnode->pjt);
+        if (pseqnode->ploDrive != 0) {
+            fDone = func_001423A0((JT *)pseqnode->ploDrive);
         }
         break;
-    case 0x1E:
+    case JSGEK_Toss:
         fDone = 1;
-        if (pseqnode->pjt != 0) {
-            fDone = func_001424C0(pseqnode->pjt);
+        if (pseqnode->ploDrive != 0) {
+            fDone = func_001424C0((JT *)pseqnode->ploDrive);
         }
         break;
-    case 0x1F:
+    case JSGEK_1F:
         fDone = 1;
-        if (pseqnode->pjt != 0) {
-            fDone = func_001424D0(pseqnode->pjt);
+        if (pseqnode->ploDrive != 0) {
+            fDone = func_001424D0((JT *)pseqnode->ploDrive);
         }
         break;
-    case 0x22:
+    case JSGEK_Catch:
         fDone = 1;
-        if (pseqnode->pjt != 0) {
-            fDone = func_00142530(pseqnode->pjt);
+        if (pseqnode->ploDrive != 0) {
+            fDone = func_00142530((JT *)pseqnode->ploDrive);
         }
         break;
-    case 0x23: {
+    case JSGEK_Pause: {
         float dt = TSeqnode(pseqnode);
-        fDone = prec->arg[0].g < dt;
+        fDone = prec->arg[0].f < dt;
         break;
     }
-    case 0x24: {
-        PLAYERJT *pjt = pseqnode->pjt;
+    case JSGEK_MoveTo: {
+        JT *pjt = (JT *)pseqnode->ploDrive;
         if (pjt == 0) {
             fDone = 1;
             break;
         }
-        LO *plo = PloFindSeqnodeObject((SEQNODE *)pseqnode, prec->arg[0].n);
+        LO *plo = PloFindSeqnodeObject(pseqnode, prec->arg[0].n);
         if (plo != 0) {
-            GetSeqnodeObjectPosRad((SEQNODE *)pseqnode, plo, (VECTOR *)&posObj, 0);
-            fDone = DistToObject((LO *)pjt, &posObj) < prec->arg[2].g;
-            func_001448F0(&pjt->field_0xFD0, posObj);
+            GetSeqnodeObjectPosRad(pseqnode, plo, (VECTOR *)&posObj, 0);
+            fDone = DistToObject((LO *)pjt, &posObj) < prec->arg[2].f;
+            func_001448F0(pjt->PvVjoy(), posObj);
         } else {
             fDone = 1;
         }
         if (fDone != 0 && prec->arg[4].n != -1) {
-            JT_EndPose((JT *)pjt);
+            JT_EndPose(pjt);
         }
         return fDone;
     }
-    case 0x27: {
+    case JSGEK_FollowCrv: {
         if (pseqnode->psubject == 0 || FIsBasicDerivedFrom(pseqnode->psubject, 0x34) == 0) {
             fDone = 1;
             break;
         }
-        PLAYERJT *pjt = (PLAYERJT *)pseqnode->psubject;
+        JT *pjt = (JT *)pseqnode->psubject;
         fDone = 0;
         GOAL *pgoal = func_00205458(pjt, 0xA8);
         if (pgoal == 0 || GoalFollowCrv_FAtEnd(pgoal) != 0) {
             fDone = 1;
         }
         if (fDone != 0) {
-            GoalStack_Clear(((JT *)pjt)->pgoalstack());
+            GoalStack_Clear(pjt->pgoalstack());
             if (prec->arg[5].n != -1) {
-                JT_EndPose((JT *)pjt);
+                JT_EndPose(pjt);
             }
         }
         return fDone;
     }
-    case 0x28: {
+    case JSGEK_GotoPos: {
         if (pseqnode->psubject == 0 || FIsBasicDerivedFrom(pseqnode->psubject, 0x34) == 0) {
             fDone = 1;
             break;
         }
-        PLAYERJT *pjt = (PLAYERJT *)pseqnode->psubject;
+        JT *pjt = (JT *)pseqnode->psubject;
         fDone = 0;
         GOAL *pgoal = func_00205458(pjt, 0xC1);
         if (pgoal == 0 || GoalGotoPos_FArrived(pgoal) != 0) {
             fDone = 1;
         }
         if (fDone != 0) {
-            GoalStack_Clear(((JT *)pjt)->pgoalstack());
+            GoalStack_Clear(pjt->pgoalstack());
             if (prec->arg[5].n != -1) {
-                JT_EndPose((JT *)pjt);
+                JT_EndPose(pjt);
             }
         }
         return fDone;
     }
-    case 0x29: {
-        PLAYERJT *pjt = pseqnode->pjt;
+    case JSGEK_Crawl: {
+        JT *pjt = (JT *)pseqnode->ploDrive;
         if (pjt == 0 || pjt->field_0x4CC == -1) {
             fDone = 1;
             break;
@@ -2368,33 +2282,33 @@ extern "C" int FSeqnodeRecordDone(SEQNODE *pseqnodeBase, JSGE *precBase) {
             fDone = 1;
             break;
         }
-        LO *plo = PloFindSeqnodeObject((SEQNODE *)pseqnode, prec->arg[0].n);
+        LO *plo = PloFindSeqnodeObject(pseqnode, prec->arg[0].n);
         if (plo == 0) {
             fDone = 1;
             break;
         }
-        GetSeqnodeObjectPosRad((SEQNODE *)pseqnode, plo, (VECTOR *)&pos, 0);
-        fDone = DistToObject((LO *)pjt, &pos) < prec->arg[2].g;
+        GetSeqnodeObjectPosRad(pseqnode, plo, (VECTOR *)&pos, 0);
+        fDone = DistToObject((LO *)pjt, &pos) < prec->arg[2].f;
         break;
     }
-    case 0x2A:
+    case JSGEK_Jump:
         fDone = 1;
-        if (pseqnode->pjt != 0) {
-            fDone = pseqnode->pjt->jmpState == -1;
+        if (pseqnode->ploDrive != 0) {
+            fDone = ((JT *)pseqnode->ploDrive)->jmpState == -1;
         }
         break;
-    case 0x2B:
+    case JSGEK_2B:
         if (pseqnode->psubject == 0 || FIsBasicDerivedFrom(pseqnode->psubject, 0x34) == 0) {
             fDone = 1;
         } else {
-            fDone = ((PLAYERJT *)pseqnode->psubject)->jmpState == -1;
+            fDone = ((JT *)pseqnode->psubject)->jmpState == -1;
         }
         break;
-    case 0x2C:
-    case 0x2D: {
+    case JSGEK_ShowObject:
+    case JSGEK_RemoveObject: {
         LO *ploShown = pseqnode->ploShown;
         if (ploShown != 0) {
-            if (prec->kind == 0x2C) {
+            if (prec->jsgek == JSGEK_ShowObject) {
                 if (((int)(ploShown->grfo >> 0x3C) & 1) && ((SO *)ploShown)->uFade == 1.0f) {
                     pseqnode->ploShown = 0;
                 }
@@ -2405,48 +2319,48 @@ extern "C" int FSeqnodeRecordDone(SEQNODE *pseqnodeBase, JSGE *precBase) {
         fDone = pseqnode->ploShown == 0;
         break;
     }
-    case 0x32: {
+    case JSGEK_Jolt: {
         float dt = TSeqnode(pseqnode);
         fDone = RO_002BD850 < dt;
         break;
     }
-    case 0x33: {
+    case JSGEK_PadPattern: {
         float dt = TSeqnode(pseqnode);
-        fDone = prec->arg[0].g < dt;
+        fDone = prec->arg[0].f < dt;
         break;
     }
-    case 0x39:
+    case JSGEK_EndConfrontCamera:
         fDone = pseqnode->tCam <= g_2dded0.t;
         if (fDone) {
             if (prec->arg[12].n != 0) {
-                StopSeqnodeCameraMove((SEQNODE *)pseqnode, prec->arg[13].n);
+                StopSeqnodeCameraMove(pseqnode, prec->arg[13].n);
             } else {
                 pseqnode->fCamMove = 0;
             }
         }
         break;
-    case 0x3B:
+    case JSGEK_ShowBinoc:
         fDone = 1;
         if (pseqnode->pjtBinoc != 0) {
-            fDone = pseqnode->pjtBinoc->field_0xF28 == 1;
+            fDone = ((JT *)pseqnode->pjtBinoc)->binocHudState == 1;
         }
         break;
-    case 0x3C:
+    case JSGEK_HideBinoc:
         fDone = 1;
         if (pseqnode->pjtBinoc != 0) {
-            fDone = pseqnode->pjtBinoc->field_0xF28 == -1;
+            fDone = ((JT *)pseqnode->pjtBinoc)->binocHudState == -1;
         }
         break;
-    case 0x3D:
+    case JSGEK_BinocAnchor:
         fDone = func_00150F58(B_002DE460);
         break;
-    case 0x3E:
+    case JSGEK_BinocFocus:
         fDone = func_00151018(B_002DE460);
         break;
-    case 0x40:
+    case JSGEK_BinocZoom:
         fDone = func_001510D8(B_002DE460);
         break;
-    case 0x42:
+    case JSGEK_WaitForButton:
         if (prec->arg[1].n == -1) {
             fDone = FJoyButtonPressed(B_002DFC00, prec->arg[0].n);
         } else {
@@ -2470,92 +2384,92 @@ extern "C" int FSeqnodeRecordDone(SEQNODE *pseqnodeBase, JSGE *precBase) {
             B_004435F8 = 0;
         }
         break;
-    case 0x43:
+    case JSGEK_43:
         if (pseqnode->psubject == 0 || FIsBasicDerivedFrom(pseqnode->psubject, 0x34) == 0) {
             fDone = 1;
         } else {
-            PLAYERJT *pjt = (PLAYERJT *)pseqnode->psubject;
-            if (pjt->pvt->pfn89((char *)pjt + pjt->pvt->delta89) == prec->arg[0].n) {
+            JT *pjt = (JT *)pseqnode->psubject;
+            if (pjt->Slot89() == prec->arg[0].n) {
                 fDone = 1;
             } else {
                 fDone = 0;
             }
         }
         break;
-    case 0x44:
+    case JSGEK_44:
         fDone = CGc_FFindScreen(B_003DA530) == 0;
         break;
-    case 0x45:
+    case JSGEK_Voice:
         fDone = FStreamPlaying(B_003DD040, prec->arg[0].n) == 0;
         break;
-    case 0x52: {
+    case JSGEK_WaitForVoice: {
         int istream = -1;
         if (pseqnode->precStream != 0) {
             istream = pseqnode->precStream->arg[0].n;
         }
         if (FStreamPlaying(B_003DD040, istream) == 0) {
             fDone = 1;
-        } else if (prec->arg[0].g < 0.0f) {
+        } else if (prec->arg[0].f < 0.0f) {
             fDone = 0;
         } else {
-            fDone = 0.0f <= TStream(B_003DD040) - prec->arg[0].g;
+            fDone = 0.0f <= TStream(B_003DD040) - prec->arg[0].f;
         }
         break;
     }
-    case 0x4A:
-        fDone = prec->arg[0].g <= MarkClockTickRealOnly__FP5CLOCK(B_003DD040);
+    case JSGEK_DanceMove:
+        fDone = prec->arg[0].f <= MarkClockTickRealOnly__FP5CLOCK(B_003DD040);
         break;
-    case 0x4E:
-        fDone = prec->arg[0].g <= MarkClockTickRealOnly__FP5CLOCK(B_003DD040);
+    case JSGEK_WaitForMusic:
+        fDone = prec->arg[0].f <= MarkClockTickRealOnly__FP5CLOCK(B_003DD040);
         break;
-    case 0x4F:
+    case JSGEK_Lift:
         fDone = 0;
         if (FIsBasicDerivedFrom(pseqnode->psubject, 0x36)) {
-            if (((PLAYERJT *)pseqnode->psubject)->state != 6) {
+            if (((MURRAY *)pseqnode->psubject)->state != 6) {
                 fDone = 1;
             } else if (prec->arg[3].n != -1) {
-                fDone = GetSmaCur(((PLAYERJT *)pseqnode->psubject)->field_0x1034) == prec->arg[3].n;
+                fDone = GetSmaCur((LO *)((JT *)pseqnode->psubject)->field_0x1034) == prec->arg[3].n;
             }
         }
         break;
-    case 0x50:
-        fDone = pseqnode->pjt == 0 || pseqnode->pjt->state == 6;
+    case JSGEK_TakeOutBomb:
+        fDone = pseqnode->ploDrive == 0 || ((MURRAY *)pseqnode->ploDrive)->state == 6;
         break;
-    case 0x51:
-        fDone = pseqnode->pjt == 0 || pseqnode->pjt->state != 6;
+    case JSGEK_DropBomb:
+        fDone = pseqnode->ploDrive == 0 || ((MURRAY *)pseqnode->ploDrive)->state != 6;
         break;
-    case 0x53: {
+    case JSGEK_ShowBrief: {
         float dt = TSeqnode(pseqnode);
-        fDone = prec->arg[1].g < dt;
+        fDone = prec->arg[1].f < dt;
         break;
     }
-    case 0x55:
+    case JSGEK_PlayGuardScript:
         if (pseqnode->ploDC != 0 && func_00171DA8(pseqnode->ploD8, pseqnode->ploDC) == 0) {
             pseqnode->ploD8 = 0;
             pseqnode->ploDC = 0;
         }
         fDone = pseqnode->ploDC == 0;
         break;
-    case 0x58: {
-        if (pseqnode->pjt == 0) {
+    case JSGEK_58: {
+        if (pseqnode->ploDrive == 0) {
             fDone = 1;
             break;
         }
-        LO *plo = PloFindSeqnodeObject((SEQNODE *)pseqnode, prec->arg[0].n);
+        LO *plo = PloFindSeqnodeObject(pseqnode, prec->arg[0].n);
         float dt = TSeqnode(pseqnode);
         if (RO_002C3620 < dt) {
             fDone = 1;
             break;
         }
         fDone = 0;
-        if (((PLAYERJT *)plo)->field_0x1914 < 7) {
-            fDone = ((PLAYERJT *)plo)->field_0x1914 >= 4;
+        if (((MURRAY *)plo)->stateCarry < 7) {
+            fDone = ((MURRAY *)plo)->stateCarry >= 4;
         }
         break;
     }
-    case 0x59: {
-        psly = (PLAYERJT *)pseqnode->pjt;
-        if (psly == 0) {
+    case JSGEK_59: {
+        pmurray = (MURRAY *)pseqnode->ploDrive;
+        if (pmurray == 0) {
             fDone = 1;
             break;
         }
@@ -2564,17 +2478,17 @@ extern "C" int FSeqnodeRecordDone(SEQNODE *pseqnodeBase, JSGE *precBase) {
             fDone = 1;
             break;
         }
-        QW posA = psly->field_0x1A20;
-        QW posB = psly->field_0x19F0;
+        QW posEnd = pmurray->posCarryAimEndMurray;
+        QW posAnchor = pmurray->vecCarryCameraAnchorMurray;
         float eps = RO_002C3628;
-        fDone = FFloatsNear__Ffff(LaneX(posA), LaneX(posB), eps) &&
-                FFloatsNear__Ffff(LaneYInGeneralRegister(posA), LaneYInGeneralRegister(posB), eps) &&
-                FFloatsNear__Ffff(LaneZInGeneralRegister(posA), LaneZInGeneralRegister(posB), eps);
+        fDone = FFloatsNear__Ffff(LaneX(posEnd), LaneX(posAnchor), eps) &&
+                FFloatsNear__Ffff(LaneYInGeneralRegister(posEnd), LaneYInGeneralRegister(posAnchor), eps) &&
+                FFloatsNear__Ffff(LaneZInGeneralRegister(posEnd), LaneZInGeneralRegister(posAnchor), eps);
         break;
     }
-    case 0x5A: {
-        psly = (PLAYERJT *)pseqnode->pjt;
-        if (psly == 0) {
+    case JSGEK_5A: {
+        pmurray = (MURRAY *)pseqnode->ploDrive;
+        if (pmurray == 0) {
             fDone = 1;
             break;
         }
@@ -2584,13 +2498,13 @@ extern "C" int FSeqnodeRecordDone(SEQNODE *pseqnodeBase, JSGE *precBase) {
             break;
         }
         fDone = 0;
-        if ((unsigned)(psly->field_0x1914 + 1) >= 2) {
+        if ((unsigned)(pmurray->stateCarry + 1) >= 2) {
             break;
         }
-        if (psly->field_0x1914 == 0) {
-            psly->pvt->pfnSetMode((char *)psly + psly->pvt->delta88, 0);
+        if (pmurray->stateCarry == 0) {
+            pmurray->SetMode(0);
         }
-        fDone = ((PLAYERJT *)prec->arg[2].plo)->jmpState == -1;
+        fDone = ((JT *)(sptr)prec->arg[2].n)->jmpState == -1;
         break;
     }
     default:
@@ -2606,8 +2520,6 @@ extern "C" float FFindLevel(void *, int, SEQNODE *);
 
 extern "C" float GetSuck(void *);
 
-extern "C" void *PsmaFindAlo(LO *, int);
-
 extern char B_002DE578[];
 
 extern char B_003DD040[];
@@ -2618,7 +2530,7 @@ extern "C" float DtSeqnodeRecord(SEQNODE *node, JSGE *prec) {
     float result = 0.0f;
     if (prec->fAsync == 0) {
         switch (prec->jsgek) {
-        case 0xA: {
+        case JSGEK_CallAnimation: {
             ASEG *paseg = static_cast<ASEG *>(PloFindSeqnodeObject(node, prec->arg[0].n));
             if (paseg != 0) {
                 float suck = GetSuck(B_002DE578);
@@ -2635,7 +2547,7 @@ extern "C" float DtSeqnodeRecord(SEQNODE *node, JSGE *prec) {
             }
             break;
         }
-        case 0xD:
+        case JSGEK_SetSmGoal:
             if (prec->arg[2].n != -1) {
                 LO *object = PloFindSwObject_thunk(B_003DD490, 4, prec->arg[0].n, node->ploCtx);
                 if (object != 0) {
@@ -2646,19 +2558,19 @@ extern "C" float DtSeqnodeRecord(SEQNODE *node, JSGE *prec) {
                 }
             }
             break;
-        case 0x32:
+        case JSGEK_Jolt:
             result = RO_002BD850;
             break;
-        case 0x23:
-        case 0x33:
+        case JSGEK_Pause:
+        case JSGEK_PadPattern:
             result = prec->arg[0].f;
             break;
-        case 0x45:
+        case JSGEK_Voice:
             result = FFindLevel(B_003DD040, prec->arg[0].n, node);
             break;
-        case 0x2C:
-        case 0x2D:
-        case 0x53:
+        case JSGEK_ShowObject:
+        case JSGEK_RemoveObject:
+        case JSGEK_ShowBrief:
             result = prec->arg[1].f;
             break;
         }
@@ -2695,23 +2607,23 @@ extern "C" float g_2c3640;
 void UpdateSeqnodeVjoy(SEQNODE *pseqnode, JOY *pvjoy)
 {
     struct { QW q0; QW q1; QW q2; QW q3; } l;
-    int *prec = (int *)pseqnode->precDrive;
-    PLAYERJT *pso = (PLAYERJT *)pseqnode->ploDrive;
-    switch (prec[0]) {
-    case 0x1a: {
+    JSGE *prec = pseqnode->precDrive;
+    JT *pso = (JT *)pseqnode->ploDrive;
+    switch (prec->jsgek) {
+    case JSGEK_Climb: {
         int fBackward = 0;
         float step = 50.0f;
-        float ahead = func_001E6728(pso->pcrvPipe, pso->sPipe + step);
-        GetPathPosFromS(pso->pcrvPipe, &l.q0, 0, ahead);
-        float behind = func_001E6728(pso->pcrvPipe, pso->sPipe - step);
-        GetPathPosFromS(pso->pcrvPipe, &l.q1, 0, behind);
+        float ahead = func_001E6728((CRV *)pso->field_0xF5C, pso->sPipe + step);
+        GetPathPosFromS((CRV *)pso->field_0xF5C, &l.q0, 0, ahead);
+        float behind = func_001E6728((CRV *)pso->field_0xF5C, pso->sPipe - step);
+        GetPathPosFromS((CRV *)pso->field_0xF5C, &l.q1, 0, behind);
         QW dir = bevy_player_p14_1c4768(pvjoy, VectorSub(l.q0, l.q1));
         float x = LaneX(dir);
         float y = LaneX(RotateWords3(dir));
         pvjoy->radStick = atan2f(y, x);
         pvjoy->xLeft = x;
         pvjoy->yLeft = y;
-        CRV *pcrv = pso->pcrvPipe;
+        CRV *pcrv = (CRV *)pso->field_0xF5C;
         if (pcrv->closed != 0) {
             float sBackward, sForward;
             if (pseqnode->sCrv7C < pso->sPipe) {
@@ -2728,36 +2640,36 @@ void UpdateSeqnodeVjoy(SEQNODE *pseqnode, JOY *pvjoy)
                 fBackward = 1;
         }
         if (fBackward) {
-            pvjoy->radStick = RadNormalize__Ff(pvjoy->radStick + 3.1415927f);
+            pvjoy->radStick = RadNormalize__Ff(pvjoy->radStick + PI);
             pvjoy->xLeft = -pvjoy->xLeft;
             pvjoy->yLeft = -pvjoy->yLeft;
         }
         pvjoy->uStick = 1.0f;
         break;
     }
-    case 0x1d: case 0x1e: case 0x1f: case 0x20: case 0x21: case 0x22:
-    group:
+    case JSGEK_Reach: case JSGEK_Toss: case JSGEK_1F: case JSGEK_20: case JSGEK_21: case JSGEK_Catch:
+    idle:
         pvjoy->uStick = 0.0f;
         if (pso->field_0x4CC != -1)
             pvjoy->grfbtn |= 0x20;
         break;
-    case 0x23: {
-        LO *ptarget = PloFindSeqnodeObject(pseqnode, prec[5]);
+    case JSGEK_Pause: {
+        LO *ptarget = PloFindSeqnodeObject(pseqnode, prec->arg[1].n);
         if (ptarget != 0) {
             GetSeqnodeObjectPosRad(pseqnode, ptarget, 0, (float *)&l.q3);
-            SetStepRadTarget((LO *)pso, *(float *)&l.q3);
+            SetStepRadTarget(pso, *(float *)&l.q3);
             pvjoy->radStick = *(float *)&l.q3;
         }
     }
-        goto group;
-    case 0x24: {
-        pvjoy->uStick = __builtin_fabsf(((float *)prec)[5]);
-        if (prec[9] != 0)
+        goto idle;
+    case JSGEK_MoveTo: {
+        pvjoy->uStick = __builtin_fabsf(prec->arg[1].f);
+        if (prec->arg[5].n != 0)
             pvjoy->grfbtn |= 8;
-        LO *ptarget = PloFindSeqnodeObject(pseqnode, prec[4]);
+        LO *ptarget = PloFindSeqnodeObject(pseqnode, prec->arg[0].n);
         if (ptarget != 0) {
             if (pso->field_0x4CC != -1 && pso->attachKind == 3) {
-                CRV *pcrv = pso->pcrvAttach;
+                CRV *pcrv = (CRV *)pso->field_0x4D4;
                 EvaluateCrvFromU(pcrv, &l.q0, &l.q1, pso->uAttach);
                 ((int *)&l.q1)[2] = 0;
                 float eps = 0.0001f;
@@ -2787,11 +2699,11 @@ void UpdateSeqnodeVjoy(SEQNODE *pseqnode, JOY *pvjoy)
                         fBackward = 1;
                 }
                 if (fBackward)
-                    pvjoy->radStick = RadNormalize__Ff(pvjoy->radStick + 3.1415927f);
+                    pvjoy->radStick = RadNormalize__Ff(pvjoy->radStick + PI);
             } else {
                 GetSeqnodeObjectPosRad(pseqnode, ptarget, (VECTOR *)&l.q0, 0);
                 QW posTarget = l.q0;
-                QW posSo = PosLoWorld((LO *)pso);
+                QW posSo = PosLoWorld(pso);
                 l.q1 = VectorSub(posTarget, posSo);
                 pvjoy->radStick = atan2f(((float *)&l.q1)[1], ((float *)&l.q1)[0]);
                 float len = LaneX(SqrtX(SquaredLengthXy(l.q1)));
@@ -2812,67 +2724,66 @@ void UpdateSeqnodeVjoy(SEQNODE *pseqnode, JOY *pvjoy)
         pvjoy->grfbtn |= 0x20;
         break;
     }
-    case 0x29: {
-        pvjoy->uStick = __builtin_fabsf(((float *)prec)[5]);
-        LO *ptarget = PloFindSeqnodeObject(pseqnode, prec[4]);
+    case JSGEK_Crawl: {
+        pvjoy->uStick = __builtin_fabsf(prec->arg[1].f);
+        LO *ptarget = PloFindSeqnodeObject(pseqnode, prec->arg[0].n);
         if (ptarget == 0 || pso->field_0x4CC == -1)
             break;
         if (pso->attachKind != 8)
             break;
         GetSeqnodeObjectPosRad(pseqnode, ptarget, (VECTOR *)&l.q0, 0);
         QW posTarget = l.q0;
-        QW posSo = PosLoWorld((LO *)pso);
+        QW posSo = PosLoWorld(pso);
         l.q1 = VectorSub(posTarget, posSo);
         ((int *)&l.q1)[2] = 0;
         QW local = bevy_camera_follow_track_heading_weight(0, pso, l.q1);
-        float sLeft = pvjoy->uStick;
+        float uStick = pvjoy->uStick;
         l.q2 = ScaleByReciprocalX(local, SqrtX(SquaredLength(local)));
         float ux = ((float *)&l.q2)[0];
         float uy = -((float *)&l.q2)[1];
-        pvjoy->yLeft = ux * sLeft;
-        pvjoy->xLeft = uy * sLeft;
+        pvjoy->yLeft = ux * uStick;
+        pvjoy->xLeft = uy * uStick;
         break;
     }
-    case 0x58:
+    case JSGEK_58:
         pvjoy->uStick = 0.0f;
         pvjoy->grfbtn |= 0x20;
         UpdateVjoyPressTimes(pvjoy);
-        goto tail;
-    case 0x5a: {
+        break;
+    case JSGEK_5A: {
         float eps = g_2c3640;
-        QW b = pso->field_0x1A20;
-        QW a = pso->field_0x19F0;
+        QW posEnd = ((MURRAY *)pso)->posCarryAimEndMurray;
+        QW posAnchor = ((MURRAY *)pso)->vecCarryCameraAnchorMurray;
         int fNear = 0;
-        if (FFloatsNear__Ffff(LaneX(b), LaneX(a), eps)
-            && FFloatsNear__Ffff(LaneX(RotateWords3(b)), LaneX(RotateWords3(a)), eps))
-            fNear = FFloatsNear__Ffff(LaneZInGeneralRegister(b), LaneZInGeneralRegister(a), eps) != 0;
+        if (FFloatsNear__Ffff(LaneX(posEnd), LaneX(posAnchor), eps)
+            && FFloatsNear__Ffff(LaneX(RotateWords3(posEnd)), LaneX(RotateWords3(posAnchor)), eps))
+            fNear = FFloatsNear__Ffff(LaneZInGeneralRegister(posEnd), LaneZInGeneralRegister(posAnchor), eps) != 0;
         if (fNear)
             pvjoy->grfbtn |= 0x40;
         pvjoy->uStick = 0.0f;
         UpdateVjoyPressTimes(pvjoy);
-        goto tail;
+        break;
     }
-    case 0x2a:
+    case JSGEK_Jump:
         pvjoy->uStick = 0.0f;
         break;
-    case 0x50:
+    case JSGEK_TakeOutBomb:
         pseqnode->fVjoyHold = 1;
         break;
-    case 0x51:
+    case JSGEK_DropBomb:
         pseqnode->fVjoyHold = 0;
         break;
     default:
         break;
     }
-tail:
     if (pseqnode->fVjoyHold != 0) {
         pvjoy->grfbtn |= 0x10;
-        if (prec[0] == 0x50)
+        if (prec->jsgek == JSGEK_TakeOutBomb)
             UpdateVjoyPressTimes(pvjoy);
     }
 }
 
-/* SEQNODE under its own name, so GetSeqnodeObjectPosRad keeps its symbol */
+/* SEQNODE under the name GetSeqnodeObjectPosRad's symbol has */
 struct SEQNODE_1E4D40 : SEQNODE {};
 
 extern "C" f32 atan2f(f32, f32);
@@ -2896,7 +2807,7 @@ void GetSeqnodeObjectPosRad(SEQNODE_1E4D40 *pseqnode, LO *plo, QW *ppos, f32 *pr
     } else {
         pos.qw = PosLoWorld(ploSelf);
         if (FIsBasicDerivedFrom(ploSelf, 0x33) != 0) {
-            STEP *pstep = static_cast<STEP *>(ploSelf); /* class 0x33 is STEP */
+            STEP *pstep = static_cast<STEP *>(ploSelf);
             pos.qw = VectorAdd(pos.qw, pstep->posLocal);
             rad = pstep->radHeading;
         } else {
@@ -2962,10 +2873,6 @@ extern "C" void func_001E4F20(SEQNODE *pseqnode, LO *plo)
         SetCameraZoneForcedState(ptn, 1);
     }
 }
-
-extern "C" QW PosLoWorld(LO *);
-
-extern "C" void GetSeqnodeObjectPosRad(SEQNODE *, LO *, VECTOR *, float *);
 
 extern QW g_2a2dd0;
 
@@ -3063,7 +2970,7 @@ extern "C" void DetachSeqnodeObject(SEQNODE *pseqnode, LO *plo, int n1, int n2)
     }
     if (iattach < pseqnode->cattach) {
         int cb = (pseqnode->cattach - iattach) * (int)sizeof(LO *) - (int)sizeof(LO *);
-        /* scaled index first: the (u32) sum only fixes the addu operand order (as in InsertPathzoneEndpoints and SetCmPolicy); 0x2A is aploAttach's word */
+        /* 0x2A words from the node is aploAttach */
         LO **pplo = (LO **)(iattach * sizeof(LO *) + (u32)pseqnode);
         pplo += 0x2A;
         memmove(pplo, (LO **)(iattach * sizeof(LO *) + (u32)pseqnode) + 0x2B, cb);
@@ -3133,8 +3040,6 @@ void ReleaseSeqnodeBinoc(SEQNODE *node) {
 }
 }
 
-extern "C" void DetachSeqnodeObject(SEQNODE *, LO *, int, int);
-
 extern "C" void DetachAllSeqnodeObjects(SEQNODE *seq)
 {
     while (seq->cattach) {
@@ -3145,37 +3050,34 @@ extern "C" void DetachAllSeqnodeObjects(SEQNODE *seq)
 
 extern "C" int FIsBasicDerivedFrom_1E5570(void *, int);
 
-extern "C" void GoalStack_Clear(void *);
-
 extern "C" void func_001E5570(SEQNODE *pseqnode)
 {
     JSGE *prec = pseqnode->precCur;
     if (pseqnode->precFirst < prec && prec < pseqnode->precLast) {
-        int k = prec->jsgek;
-        if (k == 0x27) goto a;
-        if (k == 0x28) goto b;
-        return;
-    a:
-        if (pseqnode->psubject != 0) {
-            if (FIsBasicDerivedFrom_1E5570(pseqnode->psubject, 0x34))
-                GoalStack_Clear(static_cast<JT *>(pseqnode->psubject)->pgoalstack());
-        }
-        return;
-    b:
-        if (pseqnode->psubject != 0) {
-            if (FIsBasicDerivedFrom_1E5570(pseqnode->psubject, 0x34))
-                GoalStack_Clear(static_cast<JT *>(pseqnode->psubject)->pgoalstack());
+        switch (prec->jsgek) {
+        case JSGEK_FollowCrv:
+            if (pseqnode->psubject != 0) {
+                if (FIsBasicDerivedFrom_1E5570(pseqnode->psubject, 0x34))
+                    GoalStack_Clear(static_cast<JT *>(pseqnode->psubject)->pgoalstack());
+            }
+            break;
+        case JSGEK_GotoPos:
+            if (pseqnode->psubject != 0) {
+                if (FIsBasicDerivedFrom_1E5570(pseqnode->psubject, 0x34))
+                    GoalStack_Clear(static_cast<JT *>(pseqnode->psubject)->pgoalstack());
+            }
+            break;
         }
     }
 }
 
-/* SEQNODE under its own name, so StopSeqnode keeps its symbol (an extern "C" StopSeqnode(SEQNODE *) is declared above) */
+/* SEQNODE under the name StopSeqnode's symbol has */
 struct SEQNODE_1E5628 : SEQNODE {};
 
 struct SeqnodeScope {
     SEQNODE_1E5628 *node;
     SeqnodeScope(SEQNODE_1E5628 *seqnode) : node(seqnode) {}
-    ~SeqnodeScope() { node->Slot2(); } /* slot 2: Seqnode_Release */
+    ~SeqnodeScope() { node->Slot2(); }
 };
 
 extern "C" int FSeqnodeStopped_1E5628(SEQNODE_1E5628 *);
@@ -3196,8 +3098,6 @@ extern "C" void DetachAllSeqnodeObjects_1E5628(SEQNODE_1E5628 *);
 
 extern "C" void func_001E5570_1E5628(SEQNODE_1E5628 *);
 
-extern "C" void SetClockRate(CLOCK *, int, float);
-
 extern "C" void SetSeqnodeDrive_1E5628(SEQNODE_1E5628 *, int, int);
 
 extern "C" void func_001E4F20_1E5628(SEQNODE_1E5628 *, int);
@@ -3216,7 +3116,7 @@ void StopSeqnode(SEQNODE_1E5628 *pseqnode)
         return;
     SeqnodeScope scope(pseqnode);
     void **pamb = &pseqnode->pamb;
-    pseqnode->OnAdd(); /* slot 1: Seqnode_AddRef */
+    pseqnode->OnAdd();
     RemoveDlEntry(&static_cast<JSG *>(pseqnode->psw)->dlSeqnode, pseqnode);
     ReleaseSeqnodeAnim_1E5628(pseqnode);
     func_001E53D8_1E5628(pseqnode);
@@ -3236,19 +3136,20 @@ void StopSeqnode(SEQNODE_1E5628 *pseqnode)
     }
     if (pseqnode->fCamMove != 0)
         StopSeqnodeCameraMove_1E5628(pseqnode, 1);
-    pseqnode->Slot2(); /* slot 2: Seqnode_Release */
+    pseqnode->Slot2();
 }
 
 extern "C" {
 s32 FFindDlEntry(DL *pdl, SEQNODE *entry);
 
-/* a node is stopped once it is off its owner's list (psw is the JSG that owns the node: PseqnodeNew) */
+/* a node is stopped once it is off its owner's list */
 s32 FSeqnodeStopped(SEQNODE *node) {
     return FFindDlEntry(&static_cast<JSG *>(node->psw)->dlSeqnode, node) == 0;
 }
 }
 
-struct CAMPOSE_1E57A0 { QW position; QW rotation; float speed; };
+/* what apvCamPose points to: the start of a camera record */
+struct CAMPOSE_1E57A0 { QW position; QW rotation; float radFov; };
 
 extern "C" int FActiveCplcy(void *);
 
@@ -3277,7 +3178,7 @@ extern "C" void StartSeqnodeCameraMove(SEQNODE *seq, JSGE *from, JSGE *to, float
 {
     CM *pcm = &B_002DDF40;
     if (from->arg[12].f == 0.0f) {
-        seq->tCam = 3.4028235e38f;
+        seq->tCam = FLT_MAX;
     } else {
         to->fAsync = 0;
         seq->tCam = g_2dded0.t + time;
@@ -3289,18 +3190,15 @@ extern "C" void StartSeqnodeCameraMove(SEQNODE *seq, JSGE *from, JSGE *to, float
     seq->field_0x94 = from->arg[13].n;
     float *fromRot = from->posrot.rad;
     float *toRot = to->posrot.rad;
-    int count = 2;
     seq->fCamMove = 1;
     seq->pseqnodeCam = seq;
-    do {
-        count--;
-        float delta = RadNormalize__Ff(*toRot - *fromRot);
-        float base = *fromRot++;
-        *toRot++ = base + delta;
-    } while (count >= 0);
-    CAMPOSE_1E57A0 **cursor = (CAMPOSE_1E57A0 **)seq->apvCamPose;
-    for (unsigned int index = 0; index < 2; index++, cursor++) {
-        CAMPOSE_1E57A0 *pose = *cursor;
+    for (int iaxis = 0; iaxis < 3; iaxis++) {
+        float dRad = RadNormalize__Ff(toRot[iaxis] - fromRot[iaxis]);
+        toRot[iaxis] = fromRot[iaxis] + dRad;
+    }
+    CAMPOSE_1E57A0 **apose = (CAMPOSE_1E57A0 **)seq->apvCamPose;
+    for (unsigned int ipose = 0; ipose < 2; ipose++) {
+        CAMPOSE_1E57A0 *pose = apose[ipose];
         QW position = pose->position;
         if (Near3(g_2a2dd0, position)) {
             pose->position = g_2ddfa0.row[3];
@@ -3309,12 +3207,12 @@ extern "C" void StartSeqnodeCameraMove(SEQNODE *seq, JSGE *from, JSGE *to, float
         if (Near3(g_2a2dd0, rotation)) {
             pose->rotation = DecomposeRotateMatrixEuler(&g_2ddfa0);
         }
-        if (pose->speed == 0.0f) {
-            pose->speed = pcm->radFov;
+        if (pose->radFov == 0.0f) {
+            pose->radFov = pcm->radFov;
         }
     }
     if (seq->dtCamMove == 0.0f) {
-        seq->dtCamMove = 3.4028235e38f;
+        seq->dtCamMove = FLT_MAX;
     }
     if (FActiveCplcy(&B_002DDF40.cppolicy)) {
         RevokeCmPolicy(&B_002DDF40, 2, CPP_CAMOBJ, &B_002DDF40.cppolicy, 0, B_002DDF40.cppolicy.holder);
@@ -3331,67 +3229,9 @@ extern "C" void StopSeqnodeCameraMove(SEQNODE *pseqnode, int arg1)
     RevokeCmPolicy(&B_002DDF40, 2, 0xA, &B_002DDF40.cppolicy, 0, pseqnode->apvCamPose);
 }
 
-/* the JSG that owns the node (jsg.h: its records and the node list at 0x5C), with the record array typed */
-struct OWNER : LO {
-    /* 0x50 */ int crec;        /* JSG::cjsge */
-    /* 0x54 */ JSGE *arec;      /* JSG::ajsge */
-    /* 0x58 */ s32 cjsgeMax;    /* JSG::cjsgeMax (PjsgeAllocJsg, CSeq_LoadFromBrx, CSeq_Clone) */
-    /* 0x5C */ DL dlSeqnode; /* JSG::dlSeqnode */
-};
-
-/* SEQNODE as PseqnodeNew builds it: the vtable pointer as a member (it stores it), the owner typed as OWNER and the records as JSGE;
-   the other members as SEQNODE declares them */
-struct SEQNODE_1E5AE0 {
-    /* 0x0 */ void *pframe;
-    /* 0x4 */ void *psidebag;
-    /* 0x8 */ struct SUBSCRIBER *psubFirst; /* BASIC::psubFirst */
-    /* 0xC */ SEQVT *vt;
-    /* 0x10 */ s32 cref;
-    /* 0x14 */ OWNER *powner;     /* SEQNODE::psw */
-    /* 0x18 */ OWNER *pownerRoot; /* SEQNODE::ploCtx */
-    /* 0x1C */ LO *plo;           /* SEQNODE::plo1C */
-    /* 0x20 */ LO *plo20;         /* SEQNODE::plo20 */
-    /* 0x24 */ LO *psubject;      /* SEQNODE::psubject */
-    /* 0x28 */ JSGE *prec;        /* SEQNODE::precFirst */
-    /* 0x2C */ JSGE *precEnd;     /* SEQNODE::precLast */
-    /* 0x30 */ JSGE *precCur;     /* SEQNODE::precCur */
-    /* 0x34 */ float rClock;      /* SEQNODE::rClock */
-    /* 0x38 */ int fHandsOff;     /* SEQNODE::fHandsOff */
-    /* 0x3C */ int grfHandsOff;   /* SEQNODE::grfHandsOff */
-    /* 0x40 */ JSGE *precDrive;   /* SEQNODE::precDrive */
-    /* 0x44 */ LO *ploDrive;      /* SEQNODE::ploDrive */
-    /* 0x48 */ int fVjoyHold;     /* SEQNODE::fVjoyHold */
-    /* 0x4C */ LO *pasega;        /* SEQNODE::pasega */
-    /* 0x50 */ LO *pjsg;          /* SEQNODE::pjsg */
-    /* 0x54 */ LO *pjtPose;       /* SEQNODE::pjtPose */
-    /* 0x58 */ LO *psma;          /* SEQNODE::psma */
-    /* 0x5C */ int fSmaCur;       /* SEQNODE::fSmaCur */
-    /* 0x60 */ LO *ploShown;      /* SEQNODE::ploShown */
-    /* 0x64 */ LO *ploSw;         /* SEQNODE::ploSw */
-    /* 0x68 */ JSGE *precStream;  /* SEQNODE::precStream */
-    /* 0x6C */ TN *ptn;           /* SEQNODE::ptn */
-    /* 0x70 */ int fTnAdded;      /* SEQNODE::fTnAdded */
-    /* 0x74 */ LO *ploLook;       /* SEQNODE::ploLook */
-    /* 0x78 */ float sCrv78;      /* SEQNODE::sCrv78 */
-    /* 0x7C */ float sCrv7C;      /* SEQNODE::sCrv7C */
-    /* 0x80 */ float tCam;        /* SEQNODE::tCam */
-    /* 0x84 */ void *apvCamPose[2]; /* SEQNODE::apvCamPose */
-    /* 0x8C */ float dtCamMove;   /* SEQNODE::dtCamMove */
-    /* 0x90 */ int field_0x90;    /* SEQNODE::field_0x90 */
-    /* 0x94 */ int field_0x94;    /* SEQNODE::field_0x94 */
-    /* 0x98 */ SEQNODE *pseqnodeCam; /* SEQNODE::pseqnodeCam */
-    /* 0x9C */ int fCamMove;      /* SEQNODE::fCamMove */
-    /* 0xA0 */ LO *pjtBinoc;      /* SEQNODE::pjtBinoc */
-    /* 0xA4 */ int cattach;       /* SEQNODE::cattach */
-    /* 0xA8 */ LO *aploAttach[4]; /* SEQNODE::aploAttach */
-    /* 0xB8 */ int an1Attach[4];  /* SEQNODE::an1Attach */
-    /* 0xC8 */ int an2Attach[4];  /* SEQNODE::an2Attach */
-    /* 0xD8 */ LO *ploD8;         /* SEQNODE::ploD8 */
-    /* 0xDC */ LO *ploDC;         /* SEQNODE::ploDC */
-    /* 0xE0 */ int fE0;           /* SEQNODE::fE0 */
-    /* 0xE4 */ DLE dleJsg;        /* SEQNODE::dleJsg: PrependDlEntry links it */
-    /* 0xEC */ int pamb;
-};
+/* the JSG and the node under the names PseqnodeNew's symbol has */
+struct OWNER : JSG {};
+struct SEQNODE_1E5AE0 : SEQNODE {};
 
 extern char B_003E1560_1E5AE0;
 
@@ -3408,41 +3248,41 @@ extern "C" void PrependDlEntry(void *, void *);
 SEQNODE_1E5AE0 *PseqnodeNew(OWNER *powner, JSGE *prec, SEQNODE_1E5AE0 *pparent)
 {
     SEQNODE_1E5AE0 *pseqnode = (SEQNODE_1E5AE0 *)PvAllocSlotheapImpl(&B_003E1560_1E5AE0);
-    memset(pseqnode, 0, 0xF0);
+    memset(pseqnode, 0, sizeof(SEQNODE));
     pseqnode->pframe = 0;
     pseqnode->psidebag = 0;
-    pseqnode->vt = (SEQVT *)&D_002D8C08;
+    ((BASICVPTR *)pseqnode)->vtable = &D_002D8C08;
     pseqnode->pamb = 0;
-    pseqnode->powner = powner;
+    pseqnode->psw = powner;
     if (pparent != 0)
-        pseqnode->pownerRoot = pparent->pownerRoot;
+        pseqnode->ploCtx = pparent->ploCtx;
     else
-        pseqnode->pownerRoot = powner;
+        pseqnode->ploCtx = powner;
     int oid = prec->arg[0].n;
     if (oid != -1)
-        pseqnode->plo = (LO *)PloFindSwObject_thunk_1E5AE0(&B_003DD490_1E5AE0, 5, oid, 0);
-    pseqnode->prec = prec;
+        pseqnode->plo1C = (LO *)PloFindSwObject_thunk_1E5AE0(&B_003DD490_1E5AE0, 5, oid, 0);
+    pseqnode->precFirst = prec;
     DL *pdl = &powner->dlSeqnode;
-    JSGE *precLast = &powner->arec[powner->crec - 1];
+    JSGE *precLast = &((JSGE *)powner->ajsge)[powner->cjsge - 1];
     int cdepth = 1;
     for (JSGE *precScan = prec + 1; precScan <= precLast; precScan++) {
         switch (precScan->jsgek) {
-        case 0:
+        case JSGEK_BeginThread:
             cdepth++;
             break;
-        case 1:
+        case JSGEK_EndThread:
             cdepth--;
             if (cdepth == 0) {
-                pseqnode->precEnd = precScan;
+                pseqnode->precLast = precScan;
                 goto done;
             }
             break;
         }
     }
-    pseqnode->precEnd = pseqnode->prec;
+    pseqnode->precLast = pseqnode->precFirst;
 done:
     PrependDlEntry(pdl, pseqnode);
-    pseqnode->vt->fnAddRef((char *)pseqnode + pseqnode->vt->deltaAddRef);
+    pseqnode->OnAdd();
     return pseqnode;
 }
 

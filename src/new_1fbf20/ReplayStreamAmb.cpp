@@ -1,8 +1,11 @@
 #include "streamamb.h"
+static inline int FAmbActive(AMB *pamb) { return pamb->fPending != 0 || (pamb->grf & 1) != 0; }
+static inline int FAmbIdle(AMB *pamb) { return pamb->voice == 0 && !FAmbActive(pamb); }
+
 extern "C" {
 void func_001FB0C0(void *);
 void ReplayStreamAmb(STREAMAMB *self) {
-    int active = 0; if (self->voice == 0) { int x = self->fPending != 0 || (self->grf & 1) != 0; active = x ^ 1; } if (active) {
+    if (FAmbIdle(self)) {
         func_001FB0C0(self);
         self->played = 0;
         self->mask = 0xF;

@@ -9,8 +9,8 @@ CRef func_00106010(BASIC *object, int count, CRef *args)
     int aotyp = 1;
     float value;
     RefSetArgsFromSplice(1, args, &aotyp, &value);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     AddScriptPause(object, value);
-    return refResult;
+    return ref;
 }

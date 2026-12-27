@@ -25,13 +25,11 @@
 extern "C" SW B_003DD490;
 #endif
 
-/* an animation segment (PasegaFindAlo, PasegaApplyAseg, PchnFindAseg take it) */
-
 extern "C" {
-int CploFindSwObjectsByClass(SW *, int, int, void *, int, void **);
-void *PasegaFindAlo(void *, int);
-void *PasegaApplyAseg(void *, void *, float, float, int);
-CHN *PchnFindAseg(void *, void *, int, int);
+int CploFindSwObjectsByClass(SW *, int, int, LO *, int, ASEG **);
+ASEGA *PasegaFindAlo(void *, int);
+ASEGA *PasegaApplyAseg(ASEG *, LO *, float, float, int);
+CHN *PchnFindAseg(ASEG *, LO *, int, int);
 }
 
 extern "C" SW B_003DD490;
@@ -40,14 +38,14 @@ void func_001DEDB0(LASER *plaser)
 {
     for (unsigned iend = 0; iend < 2; iend++) {
         LASERFX *pfx = &plaser->afx[iend];
-        void *plo = pfx->plo;
+        LO *plo = pfx->plo;
         if (plo == 0)
             continue;
         CploFindSwObjectsByClass(&B_003DD490, 2, 0x6D, plo, 1, &pfx->paseg);
-        ASEG *paseg = (ASEG *)pfx->paseg;
+        ASEG *paseg = pfx->paseg;
         if (paseg == 0)
             continue;
-        void *pasega = PasegaFindAlo(plo, paseg->oid); /* the animation's object id (LO::oid) */
+        ASEGA *pasega = PasegaFindAlo(plo, paseg->oid);
         pfx->pasega = pasega;
         if (pasega == 0) {
             pasega = PasegaApplyAseg(paseg, plo, 0.0f, 1.0f, 8);
@@ -57,7 +55,7 @@ void func_001DEDB0(LASER *plaser)
         }
         CHN *pchn = PchnFindAseg(paseg, plo, 0xC, 1);
         if (pchn != 0)
-            pfx->pchn = pchn->curve;
+            pfx->panim = (ASEGANIM *)pchn->curve;
     }
 }
 
@@ -65,7 +63,7 @@ extern "C" const PMFCONSTANT RO_002A7AC0;
 
 void func_001F5988(LASER *, void *);
 
-extern "C" void FreeSwMqList__FP2SWP2MQ(SW *, XP *); /* FreeSwMqList(SW *, MQ *): the symbol keeps the record's former name */
+extern "C" void FreeSwMqList__FP2SWP2MQ(SW *, XP *); /* FreeSwMqList(SW *, XP *): the symbol names the contact record MQ */
 
 void QueueSwCallbackOnce(void *, LASER *, PMFARG, int);
 
@@ -76,18 +74,16 @@ void NotifyLaserXpEnded(LASER *plaser, void *psoOther)
     for (int ibeam = 0; ibeam < plaser->cbeam; ibeam++) {
         BEAM *pbeam = &plaser->abeam[ibeam];
         XP **ppxpLink = &pbeam->pxpFirst;
-        XP *pxp = *ppxpLink;
-        if (pxp != 0) {
-            do {
-                int n = (pxp->axpd[0].psoRoot == plaser);
-                if (psoOther == pxp->axpd[n].psoRoot) {
-                    *ppxpLink = pxp->pxpNext;
-                    pxp->pxpNext = pxpFree;
-                    pxpFree = pxp;
-                } else {
-                    ppxpLink = &pxp->pxpNext;
-                }
-            } while ((pxp = *ppxpLink) != 0);
+        XP *pxp;
+        while ((pxp = *ppxpLink) != 0) {
+            int iother = (pxp->axpd[0].psoRoot == plaser);
+            if (psoOther == pxp->axpd[iother].psoRoot) {
+                *ppxpLink = pxp->pxpNext;
+                pxp->pxpNext = pxpFree;
+                pxpFree = pxp;
+            } else {
+                ppxpLink = &pxp->pxpNext;
+            }
         }
     }
     FreeSwMqList__FP2SWP2MQ(&B_003DD490, pxpFree);
@@ -102,31 +98,16 @@ extern "C" void GetPathPosFromS(CRV *ppath, float sAlong, QW *pos, int unused);
 
 extern "C" QW ConvertXfPos(XF *pxfFrom, XF *pxfTo, QW pos);
 
-/* A beam segment's end point as this function reads it, over the SEG of include/laser.h */
-struct LASER_END {
-    u8 unknown_0x0[4];
-    /* 0x04 */ int nState;      /* 0: a fixed point in the laser's space, 1: a point on a path */
-    u8 unknown_0x8[8];
-    /* 0x10 */ union {
-        QW pos;
-        struct {
-            CRV *ppath;
-            /* 0x14 */ float sAlong;
-        };
-    };
-    u8 unknown_0x20[0x80];
-};
-
 extern "C" void GetLaserBeamPoints(LASER *plaser, BEAM *pbeam, QW *apos, float *psLength)
 {
     for (unsigned iend = 0; iend < 2; iend++) {
-        LASER_END *pend = (LASER_END *)&pbeam->aseg[iend];
-        switch (pend->nState) {
-        case 0:
-            apos[iend] = ConvertXfPos(plaser->pxfRoot, 0, pend->pos);
+        SEG *pseg = &pbeam->aseg[iend];
+        switch (pseg->nState) {
+        case 0: /* a fixed point in the laser's space */
+            apos[iend] = ConvertXfPos(plaser->pxfRoot, 0, pseg->pos);
             break;
-        case 1:
-            GetPathPosFromS(pend->ppath, pend->sAlong, &apos[iend], 0);
+        case 1: /* a point on a path */
+            GetPathPosFromS(pseg->pcrv, pseg->s, &apos[iend], 0);
             break;
         }
     }
@@ -135,7 +116,7 @@ extern "C" void GetLaserBeamPoints(LASER *plaser, BEAM *pbeam, QW *apos, float *
     }
 }
 
-extern "C" void func_001F5990(LASER *plaser, GEOM *pgeomOther, int cbsp, void *absp, void *pbspLast, XP **ppxpFirst); /* SO slot 60 */
+extern "C" void func_001F5990(LASER *plaser, GEOM *pgeomOther, int cbsp, void *absp, void *pbspLast, XP **ppxpFirst);
 
 extern "C" void GetLaserBeamPoints(LASER *, BEAM *, QW *, float *);
 
@@ -147,7 +128,7 @@ extern "C" int func_00205670(SO *, QW, QW, VECTOR *);
 
 extern "C" void PxpAdd(SW *, GEOM *, GEOM *, QW, QW, float, int, int, int, XP **);
 
-/* SO slot 60 of the laser: adds a contact to each beam that hits the other shape, at the distance along the beam */
+/* The laser's own contacts: adds one to each beam that hits the other shape, at the distance along the beam */
 void AddLaserCustomXps(LASER *plaser, GEOM *pgeomOther, int cbsp, void *absp, void *pbspLast, XP **ppxpFirst)
 {
     func_001F5990(plaser, pgeomOther, cbsp, absp, pbspLast, ppxpFirst);
@@ -192,9 +173,7 @@ void ClipLaserBeams(LASER *plaser, int unused)
         float sLength;
         GetLaserBeamPoints(plaser, pbeam, apos, &sLength);
         if (pbeam->pxpFirst == 0) {
-            float sFull = sLength;
-            pbeam->sClipped = sFull;
-            pbeam->sFull = sFull;
+            pbeam->sFull = pbeam->sClipped = sLength;
         } else {
             XP *pxpNearest = 0;
             float sNearest = sLength;
@@ -205,7 +184,7 @@ void ClipLaserBeams(LASER *plaser, int unused)
                 }
             }
             WKR wkr;
-            memset(&wkr, 0, 0x60);
+            memset(&wkr, 0, sizeof(wkr));
             wkr.psoSource = plaser;
             wkr.ppartSource = pxpNearest->axpd[0].pgeom;
             wkr.ploTarget = pxpNearest->axpd[1].pso;
@@ -242,9 +221,10 @@ void AdvanceLaserBeams(LASER *plaser)
     for (int ibeam = 0; ibeam < plaser->cbeam; ibeam++) {
         BEAM *pbeam = &plaser->abeam[ibeam];
         int fActive = 0;
-        SEG *pseg = pbeam->aseg;
-        do {
-            if (pseg->nState == 1) {
+        for (unsigned iseg = 0; iseg < 2; iseg++) {
+            SEG *pseg = &pbeam->aseg[iseg];
+            if (pseg->nState != 1)
+                continue;
             KEY *pkey = &pseg->akey[pseg->ikey];
             pkey->t = pkey->t + plaser->dt * g_2dded0.dt;
             if (pkey->sDuration < pkey->t) {
@@ -259,20 +239,17 @@ void AdvanceLaserBeams(LASER *plaser)
                 AppendDlEntry(B_003E11C4, plaser->poxa);
             }
             fActive = 1;
-            }
-        } while (++pseg < pbeam->aseg + 2);
+        }
         if (fActive && pbeam->pxpFirst == 0) {
             QW apos[2];
             float sLength;
             GetLaserBeamPoints(plaser, pbeam, apos, &sLength);
-            float sFull = sLength;
-            pbeam->sClipped = sFull;
-            pbeam->sFull = sFull;
+            pbeam->sFull = pbeam->sClipped = sLength;
         }
     }
 }
 
-/* the two objects a beam is drawn with: RenderLaserSelf is their one reader, so a local view of LASER (laser.h) */
+/* the two objects a beam is drawn with: this function is their one reader, so a local view of LASER (laser.h) */
 struct LASERBEAMLOS {
     u8 unknown_0x0[0x190];
     /* 0x190 */ LO *ploBeam;
@@ -309,10 +286,10 @@ extern "C" void RenderLaserSelf(LASER *laser)
         MATRIX3Q basis;
         QW direction;
         float sLength;
-        BEAM *beam = &laser->abeam[ibeam];
-        GetLaserBeamPoints(laser, beam, (QW *)apos, &sLength);
-        if (beam->sClipped < sLength) {
-            float u = beam->sClipped / sLength;
+        BEAM *pbeam = &laser->abeam[ibeam];
+        GetLaserBeamPoints(laser, pbeam, (QW *)apos, &sLength);
+        if (pbeam->sClipped < sLength) {
+            float u = pbeam->sClipped / sLength;
             QW scaleStart = VectorHolderFromFloat(1.0f - u).m_q;
             QW scaleEnd = VectorHolderFromFloat(u).m_q;
             *(QW *)&apos[1] = VectorAdd(VectorScaleX(*(QW *)&apos[0], scaleStart), VectorScaleX(*(QW *)&apos[1], scaleEnd));
@@ -340,10 +317,10 @@ extern "C" void RenderLaserSelf(LASER *laser)
             if (pfx->plo == 0)
                 continue;
             MATRIX4 world;
-            if (pfx->pchn != 0) {
+            if (pfx->panim != 0) {
                 float scale[3];
-                ASEGA *pasega = (ASEGA *)pfx->pasega;
-                ((ASEGANIM *)pfx->pchn)->GetValues(pasega->tLocal, pasega->svtLocal, scale, 0);
+                ASEGA *pasega = pfx->pasega;
+                pfx->panim->GetValues(pasega->tLocal, pasega->svtLocal, scale, 0);
                 world = LoadMatrixFromPosRotScale(*(QW *)&apos[iend], &basis, scale);
             } else {
                 MATRIX4 *pmat = &world;
@@ -361,35 +338,24 @@ extern "C" void RenderLaserSelf(LASER *laser)
     }
 }
 
-/* a beam end as its script call gives it, over the SEG of laser.h (BuildLaserBeams turns the path into the segment's keys): it fills the
-   words SEG calls ckey and akey[0] before the keys are built */
-struct PATHPARAMS_1DF908 { float u, speed, period; int mode; };
-
-struct LASEREND_1DF908 {
-    int oid;
-    u8 unknown_0x4[0x14];
-    /* 0x18 */ PATHPARAMS_1DF908 params;
-    u8 unknown_0x28[0x78];
-};
-
 /* Adds a beam to the laser, both ends as the script call (RefCallAddBeam) gives them; past 0x40 beams it does nothing */
-extern "C" void AddLaserBeam(LASER *plaser, int oid0, int mode0, int oid1, int mode1, float u0, float v0, float d0, float u1, float v1, float d1)
+extern "C" void AddLaserBeam(LASER *plaser, int oid0, int kind0, int oid1, int kind1, float u0, float speed0, float period0, float u1, float speed1, float period1)
 {
     if (plaser->cbeam < 0x40) {
-        LASEREND_1DF908 *pend = (LASEREND_1DF908 *)&plaser->abeam[plaser->cbeam].aseg[0];
-        pend->oid = oid0;
-        PATHPARAMS_1DF908 *pparams = &pend->params;
-        pparams->u = u0;
-        pparams->speed = v0;
-        pparams->period = d0;
-        pparams->mode = mode0;
-        pend = (LASEREND_1DF908 *)&plaser->abeam[plaser->cbeam].aseg[1];
-        pend->oid = oid1;
-        pparams = &pend->params;
-        pparams->u = u1;
-        pparams->speed = v1;
-        pparams->period = d1;
-        pparams->mode = mode1;
+        SEG *pseg = &plaser->abeam[plaser->cbeam].aseg[0];
+        pseg->oid = oid0;
+        SEGPATH *ppath = &pseg->path;
+        ppath->u = u0;
+        ppath->speed = speed0;
+        ppath->period = period0;
+        ppath->kind = kind0;
+        pseg = &plaser->abeam[plaser->cbeam].aseg[1];
+        pseg->oid = oid1;
+        ppath = &pseg->path;
+        ppath->u = u1;
+        ppath->speed = speed1;
+        ppath->period = period1;
+        ppath->kind = kind1;
         plaser->cbeam++;
     }
 }
@@ -397,7 +363,7 @@ extern "C" void AddLaserBeam(LASER *plaser, int oid0, int mode0, int oid1, int m
 extern "C" {
 SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *, s32, s32, s32);
 
-/* the guard counters of the file's six static slot heaps */
+/* the reference counts of the six static slot heaps */
 extern s32 B_002DD2E0;
 extern s32 B_002DD2E4;
 extern s32 B_002DD2E8;
@@ -413,37 +379,23 @@ extern SLOTHEAP B_00452148;
 extern SLOTHEAP B_00452170;
 
 void StaticInitSlotheaps_1df980(s32 fInitialize, s32 priority) {
-    s32 count;
-
     if ((priority == 0xFFFF) && (fInitialize != 0)) {
-        count = B_002DD2E0 + 1;
-        B_002DD2E0 = count;
-        if (count == 1) {
+        if (++B_002DD2E0 == 1) {
             CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
-        count = B_002DD2E4 + 1;
-        B_002DD2E4 = count;
-        if (count == 1) {
+        if (++B_002DD2E4 == 1) {
             CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
-        count = B_002DD2E8 + 1;
-        B_002DD2E8 = count;
-        if (count == 1) {
+        if (++B_002DD2E8 == 1) {
             CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
-        count = B_002DD2EC + 1;
-        B_002DD2EC = count;
-        if (count == 1) {
+        if (++B_002DD2EC == 1) {
             CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
-        count = B_002DD2F0 + 1;
-        B_002DD2F0 = count;
-        if (count == 1) {
+        if (++B_002DD2F0 == 1) {
             CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        count = B_002DD2F4 + 1;
-        B_002DD2F4 = count;
-        if (count == 1) {
+        if (++B_002DD2F4 == 1) {
             CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }

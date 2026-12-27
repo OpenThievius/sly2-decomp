@@ -6,7 +6,7 @@ extern "C" void bevy_player_p25_default(void *, void *);
 extern "C" void Carry_Init(void *);
 extern "C" void SetStepSpinRatio__FP4STEPf(STEP *, float);
 extern "C" SLY *g_2e1e40;
-// the four words from 0x10A8 that InitSly sets (JT fields 0x10A8 to 0x10B4), reached through one pointer
+/* JT's four words from field_0x10A8, reached through one pointer */
 struct TAIL10A8 { f32 field_0x0; s32 field_0x4; f32 field_0x8; f32 field_0xC; };
 extern "C" void InitSly(SLY *sly)
 {
@@ -27,10 +27,10 @@ extern "C" void InitSly(SLY *sly)
     tail->field_0x4 = 0;
     tail->field_0xC = 4500.0f;
     SetStepSpinRatio__FP4STEPf(sly, 1.6f);
-    sly->field_0x1FB0 = 0x1A;
-    sly->field_0x1FBC = 0x25;
-    sly->field_0x1FC8 = 0x26;
-    sly->field_0x1FD4 = 0x29;
+    sly->aslotSly[0].gadget = 0x1A;
+    sly->aslotSly[1].gadget = 0x25;
+    sly->aslotSly[2].gadget = 0x26;
+    sly->aslotSly[3].gadget = 0x29;
     bevy_player_p25_default(sly->PvPart1FF0(), sly);
     sly->field_0x1000 = 1;
     sly->field_0x1020 = 200.0f;

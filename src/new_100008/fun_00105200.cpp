@@ -2,14 +2,15 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-extern "C" void TriggerButton(BASIC *);
+struct BUTTON;
+extern "C" void TriggerButton(BUTTON *);
 
-extern "C" CRef func_00105200(BASIC *object, int count, CRef *args)
+extern "C" CRef func_00105200(BUTTON *button, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
-    TriggerButton(object);
-    return refResult;
+    CRef ref;
+    ref.SetTag(TAGK_Void);
+    TriggerButton(button);
+    return ref;
 }
 

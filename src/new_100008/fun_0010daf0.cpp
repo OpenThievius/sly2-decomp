@@ -7,8 +7,8 @@
 CRef func_0010DAF0(SO *object, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
-    CRef refResult;
-    refResult.SetTag(TAGK_Void);
+    CRef ref;
+    ref.SetTag(TAGK_Void);
     object->Slot49(-1);
-    return refResult;
+    return ref;
 }

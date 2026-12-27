@@ -1,18 +1,19 @@
-#include "types.h"
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "types.h"
 #include "stepguard.h"
 #include "goals.h"
+#include "asegmsg.h"
 extern "C" int GoalAnim_FHandleMessage(GOALTRACK *, int, int *);
-extern "C" int func_00209518(void *);
+extern "C" ASEGA *func_00209518(void *);
 extern "C" void EndJumperFlight(void *);
 int func_001752F0(GOALTRACK *pgoal, int nMsg, int *pmsg)
 {
-    if (nMsg == 9 && pgoal->panimref != 0 && func_00209518(pgoal->panimref) == pmsg[0]) {
-        switch (pmsg[2]) {
-        case 0x2d:
+    if (nMsg == 9 && pgoal->panimref != 0 && func_00209518(pgoal->panimref) == ((ASEGMSG *)pmsg)->pasega) {
+        switch (((ASEGMSG *)pmsg)->event) {
+        case 0x2D:
             ((STEPGUARD *)pgoal->pstep)->fFlag = 1;
             return 1;
-        case 0x2e:
+        case 0x2E:
             ((STEPGUARD *)pgoal->pstep)->fFlag = 0;
             return 1;
         case 0x30:

@@ -55,13 +55,13 @@ static inline float GLimitLm(LM *plm, float g)
 }
 
 /* v in the frame of the rotation *pmat */
-// steer-ok: retail computes the address of matHeading once for its three rows; RowDots on the rows directly scores 32
+// steer-ok: a helper, so the address of the matrix is computed once for its three rows
 static inline QW RotateIntoMatrix(const MATRIX3Q *pmat, QW v)
 {
     return RowDots(pmat->row[0], pmat->row[1], pmat->row[2], v);
 }
 
-/* Bentley's update (slot 16): after the shared player update and his state machine, each state sets the goal velocity and heading */
+/* Bentley's update: after the shared player update and his state machine, each state sets the goal velocity and heading */
 extern "C" void UpdateBentley(BENTLEY *self)
 {
     UpdateJt(self);

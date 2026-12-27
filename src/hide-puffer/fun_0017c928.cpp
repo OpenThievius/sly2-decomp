@@ -11,16 +11,16 @@ QW ConvertAloPos(void *, void *, QW);
 void func_002562A8(GOALTARGET *);
 void SetGoalTarget(GOAL *, GOALTARGET *);
 }
-extern "C" void func_0017C928(GOALGOTOTARGET *pgoal, int newState)
+extern "C" void func_0017C928(GOALGOTOTARGET *pgoal, int state)
 {
-    if (newState == pgoal->state)
+    if (state == pgoal->state)
         return;
     Goal_Pop(&pgoal->pgoalChild);
-    pgoal->state = newState;
+    pgoal->state = state;
     pgoal->tState = g_2dded0.t;
-    switch (newState) {
+    switch (state) {
     case 1: {
-        GOALGOTO *pgoto = (GOALGOTO *)func_00205438((STEPGUARD *)pgoal->pstep, 0xBA);
+        GOALGOTO *pgoto = (GOALGOTO *)func_00205438((STEPGUARD *)pgoal->pstep, GOALCID_Goto);
         QW pos = PosLoWorld(pgoal->ptarget);
         pgoal->pos = pos;
         pgoto->fLink = 1;
@@ -35,7 +35,7 @@ extern "C" void func_0017C928(GOALGOTOTARGET *pgoal, int newState)
         break;
     }
     case 2: {
-        GOALANIM *palert = (GOALANIM *)func_00205438((STEPGUARD *)pgoal->pstep, 0x9E);
+        GOALANIM *palert = (GOALANIM *)func_00205438((STEPGUARD *)pgoal->pstep, GOALCID_Anim9E);
         LO *ptarget = pgoal->ptarget;
         palert->sgs = 1;
         palert->ptarget = ptarget;
@@ -43,7 +43,7 @@ extern "C" void func_0017C928(GOALGOTOTARGET *pgoal, int newState)
         break;
     }
     case 0: {
-        GOALGOTO *pgoto = (GOALGOTO *)func_00205438((STEPGUARD *)pgoal->pstep, 0xBA);
+        GOALGOTO *pgoto = (GOALGOTO *)func_00205438((STEPGUARD *)pgoal->pstep, GOALCID_Goto);
         pgoal->pos = PosLoWorld(pgoal->ptarget);
         QW offset = ConvertAloPos(pgoal->ptarget, 0, pgoal->offset);
         pgoto->fLink = 1;

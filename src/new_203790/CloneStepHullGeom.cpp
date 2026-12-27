@@ -23,28 +23,28 @@ extern "C" void CloneStepHullGeom(STEP *pstep, GEOM *pgeomSource)
     int fOrigin = 0;
     pstep->pgeomHull = &pstep->ageom[pstep->cgeom++];
     if (!FIsBasicDerivedFrom(pstep, 0x34))
-        fOrigin = pgeomSource->cfixed == ((GEOMSHAPE *)pgeomSource->field_0x78)->cpos;
+        fOrigin = pgeomSource->cfixed == pgeomSource->shapeLocal.cpos;
     CloneCloth(pgeomSource, pstep->pxfRoot, !fOrigin ? 2 : 3, pstep->pgeomHull);
     EnsureSogeomLvo(pstep->pgeomHull);
 
     float zLowest = 3.4028235e38f;
     for (int ipos = 0; ipos < pstep->pgeomHull->cfixed; ipos++) {
-        float z = ((VECTOR *)((GEOMSHAPE *)pstep->pgeomHull->field_0x78)->apos)[ipos].z;
+        float z = ((VECTOR *)pstep->pgeomHull->shapeLocal.apos)[ipos].z;
         zLowest = zLowest < z ? zLowest : z;
     }
     pstep->zHullLowest = zLowest;
 
     int ipos = pstep->pgeomHull->cfixed;
     pstep->pgeomHull->cfixed = ipos + 2;
-    ((GEOMSHAPE *)pstep->pgeomHull->field_0x78)->apos[ipos] = pstep->posLocal;
-    VectorHolder height = VectorHolderFromMemory(pstep->field_0x214); // retail: lw rX,off(rY); qmtc2.ni rX
-    ((GEOMSHAPE *)pstep->pgeomHull->field_0x78)->apos[ipos + 1] = ScaleAddX(pstep->posLocal, g_2a2dc0, height.m_q);
+    pstep->pgeomHull->shapeLocal.apos[ipos] = pstep->posLocal;
+    VectorHolder height = VectorHolderFromMemory(pstep->field_0x214);
+    pstep->pgeomHull->shapeLocal.apos[ipos + 1] = ScaleAddX(pstep->posLocal, g_2a2dc0, height.m_q);
     if (fOrigin)
-        ((GEOMSHAPE *)pstep->pgeomHull->field_0x78)->apos[ipos + 2] = g_2a2dd0;
+        pstep->pgeomHull->shapeLocal.apos[ipos + 2] = g_2a2dd0;
 
-    TransformGeom(&pstep->pgeomHull->pxf->matWorld, (GEOMSHAPE *)pstep->pgeomHull->field_0x78, (GEOMSHAPE *)pstep->pgeomHull->field_0x90);
-    pstep->ppos = &((GEOMSHAPE *)pstep->pgeomHull->field_0x90)->apos[ipos];
-    pstep->pposBumper = &((GEOMSHAPE *)pstep->pgeomHull->field_0x90)->apos[ipos + 1];
+    TransformGeom(&pstep->pgeomHull->pxf->matWorld, &pstep->pgeomHull->shapeLocal, &pstep->pgeomHull->shapeWorld);
+    pstep->ppos = &pstep->pgeomHull->shapeWorld.apos[ipos];
+    pstep->pposBumper = &pstep->pgeomHull->shapeWorld.apos[ipos + 1];
     if ((int)(pstep->grfo >> 60) & 1)
         AddSoGeomsToOxa(pstep);
 }
