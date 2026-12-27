@@ -13,7 +13,7 @@ struct EOPID {
     int grf;
     int pad8[2];
     union {
-        int ib;
+        int ibSet;
         PMFSETN pmfsetn;
         PMFSETG pmfsetg;
         PMFSETV pmfsetv;
@@ -39,7 +39,7 @@ extern "C" CRef RefSetPeopid(BASIC *pbasic, EOPID *peopid, CRef *pref)
     if (grf & 0x10) {
         if (grf & 0x2000)
             pbasic = (pbasic->*(peopid->pmfTarget))(1);
-        void *pv = (char *)pbasic + peopid->ib;
+        void *pv = (char *)pbasic + peopid->ibSet;
         ref = RefSetPvsFromSplice(1, pref, &peopid->otyp, &pv);
     } else {
         if (grf & 0x2000)
@@ -58,30 +58,30 @@ extern "C" CRef RefSetPeopid(BASIC *pbasic, EOPID *peopid, CRef *pref)
         case 20:
         case 23:
         {
-            int n;
+            int value;
             if (pref->m_tagk == TAGK_S32) {
-                n = pref->m_tag.m_n;
+                value = pref->m_tag.m_n;
             } else {
-                CRef refN;
-                refN.m_tagk = TAGK_Nil;
-                refN = CRef_RefCoerceS32(pref);
-                n = refN.m_tag.m_n;
+                CRef refNumber;
+                refNumber.m_tagk = TAGK_Nil;
+                refNumber = CRef_RefCoerceS32(pref);
+                value = refNumber.m_tag.m_n;
             }
-            (pbasic->*(peopid->pmfsetn))(n);
+            (pbasic->*(peopid->pmfsetn))(value);
         }
             break;
         case 1:
         {
-            float g;
+            float value;
             if (pref->m_tagk == TAGK_F32) {
-                g = pref->m_tag.m_g;
+                value = pref->m_tag.m_g;
             } else {
-                CRef refG;
-                refG.m_tagk = TAGK_Nil;
-                refG = CRef_RefCoerceF32(pref);
-                g = refG.m_tag.m_g;
+                CRef refFloat;
+                refFloat.m_tagk = TAGK_Nil;
+                refFloat = CRef_RefCoerceF32(pref);
+                value = refFloat.m_tag.m_g;
             }
-            (pbasic->*(peopid->pmfsetg))(g);
+            (pbasic->*(peopid->pmfsetg))(value);
         }
             break;
         case 0:
@@ -114,7 +114,7 @@ extern "C" CRef RefSetPeopid(BASIC *pbasic, EOPID *peopid, CRef *pref)
 }
 #else
 /* The host form: the shared record (include/eopid.h), its PMF records called as plain functions with the object plus delta (a virtual
-   one traps: a host has no retail vtable to index). */
+   one traps). */
 typedef void (*PFNSETN)(void *, int);
 typedef void (*PFNSETG)(void *, float);
 typedef void (*PFNSETV)(void *, QW);
@@ -149,30 +149,30 @@ extern "C" CRef RefSetPeopid(BASIC *pbasic, EOPID *peopid, CRef *pref)
         case 20:
         case 23:
         {
-            int n;
+            int value;
             if (pref->m_tagk == TAGK_S32) {
-                n = pref->m_tag.m_n;
+                value = pref->m_tag.m_n;
             } else {
-                CRef refN;
-                refN.m_tagk = TAGK_Nil;
-                refN = CRef_RefCoerceS32(pref);
-                n = refN.m_tag.m_n;
+                CRef refNumber;
+                refNumber.m_tagk = TAGK_Nil;
+                refNumber = CRef_RefCoerceS32(pref);
+                value = refNumber.m_tag.m_n;
             }
-            ((PFNSETN)PfnFromPmf(ppmf))(PvThisFromPmf(ppmf, pbasic), n);
+            ((PFNSETN)PfnFromPmf(ppmf))(PvThisFromPmf(ppmf, pbasic), value);
         }
             break;
         case 1:
         {
-            float g;
+            float value;
             if (pref->m_tagk == TAGK_F32) {
-                g = pref->m_tag.m_g;
+                value = pref->m_tag.m_g;
             } else {
-                CRef refG;
-                refG.m_tagk = TAGK_Nil;
-                refG = CRef_RefCoerceF32(pref);
-                g = refG.m_tag.m_g;
+                CRef refFloat;
+                refFloat.m_tagk = TAGK_Nil;
+                refFloat = CRef_RefCoerceF32(pref);
+                value = refFloat.m_tag.m_g;
             }
-            ((PFNSETG)PfnFromPmf(ppmf))(PvThisFromPmf(ppmf, pbasic), g);
+            ((PFNSETG)PfnFromPmf(ppmf))(PvThisFromPmf(ppmf, pbasic), value);
         }
             break;
         case 0:

@@ -1,8 +1,10 @@
-// 0x258458 FUN_00258458
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "ctextbox.h"
+/* a colour word copied without alignment */
 typedef struct { char b[4]; } Unaligned4 __attribute__((packed));
-void CTextBox_SetTextColor(void *arg0, void *arg1)
+void CTextBox_SetTextColor(void *ptextbox, void *prgba)
 {
-    Unaligned4 *src = (Unaligned4 *)arg1;
-    Unaligned4 *dst = (Unaligned4 *)((unsigned char *)arg0 + 0x10);
-    *dst = *src;
+    Unaligned4 *psrc = (Unaligned4 *)prgba;
+    Unaligned4 *pdst = (Unaligned4 *)((CTextBox *)ptextbox)->rgba;
+    *pdst = *psrc;
 }

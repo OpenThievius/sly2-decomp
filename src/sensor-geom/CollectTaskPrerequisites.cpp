@@ -7,20 +7,15 @@ extern "C" void CollectTaskPrerequisites(TASK *ptask, int nState, int *pctask, T
         int nStatePrereq = nState;
         if (nState == 2) {
             JOB *job = prereq->job;
-            if (job == 0) goto three;
-            if (job != ptask->job) {
-                if (job->field_0x78 == 0) {
-                three:
-                    nStatePrereq = 3;
-                }
-            }
+            if (job == 0 || (job != ptask->job && job->field_0x78 == 0))
+                nStatePrereq = 3;
         }
         CollectTaskPrerequisites(prereq, nStatePrereq, pctask, aptask);
     }
     if (ptask->pending == -1 && ptask->state < nState) {
-        int n = *pctask;
-        aptask[n] = ptask;
-        *pctask = n + 1;
+        int ctask = *pctask;
+        aptask[ctask] = ptask;
+        *pctask = ctask + 1;
         ptask->pending = nState;
     }
 }

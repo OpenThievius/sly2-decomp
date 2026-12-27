@@ -164,7 +164,7 @@ extern "C" QW g_2a2dd0;
 static inline int Bump(SW *psw) { int next = psw->generation + 1; psw->generation = next; return next; }
 
 // Sets each transform an ASEGA's acts drive to its current goal. Kinds 0 and 13 are left alone; kinds 7, 8, 9 and 11
-// change only when snap is set. The objects touched then have their world matrices updated.
+// change only when snap is set. The objects touched then have their world matrices updated, and the part links are run.
 extern "C" void SnapAsega(ASEGA *pasega, int snap) {
     struct L { ALO *apalo[16]; QW bezier; } locals;
     int cpalo;

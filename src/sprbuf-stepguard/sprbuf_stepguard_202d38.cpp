@@ -18,7 +18,7 @@
 #include "binoc.h"
 #include "recon_api.h"
 
-/* pblotA's own fields: the text it shows for each reason a picture is refused */
+/* pblotA's own fields: the string ids for each reason a picture is refused */
 struct RECONBLOT : BLOT {
     /* 0x110 */ s32 asid[5];
 };
@@ -56,183 +56,183 @@ static inline float GMin(float a, float b) { return a <? b; }
 
 static inline float GMax(float a, float b) { return a >? b; }
 
-void bevy_ui_binoc_recon_202d38(BINOCRECON *pbinoc)
+void bevy_ui_binoc_recon_202d38(BINOCRECON *pbinocrecon)
 {
-    if (pbinoc->pblotA == 0 || pbinoc->pblotB == 0)
+    if (pbinocrecon->pblotA == 0 || pbinocrecon->pblotB == 0)
         return;
-    if (pbinoc->fStop != 0) {
-        pbinoc->fStop = 0;
-        StopBinoc((BINOC *)pbinoc->pplo);
+    if (pbinocrecon->fStop != 0) {
+        pbinocrecon->fStop = 0;
+        StopBinoc(pbinocrecon->pbinoc);
     }
-    if (pbinoc->tLabel + 5.0f < g_2dded0.t)
-        StopBlotSpriteLabel(pbinoc->pblotA, 0x35B);
-    if (pbinoc->state < 8) {
-        if (pbinoc->state >= 2) {
-            PickReconTarget(pbinoc);
-            UpdateReconLinkFades(pbinoc);
-            if (bevy_ui_binoc_recon_2022d8(pbinoc) == 0)
-                bevy_ui_binoc_recon_202768(pbinoc, 1);
+    if (pbinocrecon->tLabel + 5.0f < g_2dded0.t)
+        StopBlotSpriteLabel(pbinocrecon->pblotA, 0x35B);
+    if (pbinocrecon->state < 8) {
+        if (pbinocrecon->state >= 2) {
+            PickReconTarget(pbinocrecon);
+            UpdateReconLinkFades(pbinocrecon);
+            if (bevy_ui_binoc_recon_2022d8(pbinocrecon) == 0)
+                bevy_ui_binoc_recon_202768(pbinocrecon, 1);
         }
     }
-    if (pbinoc->precon != 0) {
-        QW pos = PosLoWorld(pbinoc->precon);
-        QW posTop = VectorAdd(pos, VectorScaleX(MatrixUp(B_002DDF40.mat), VectorHolderFromMemory(pbinoc->precon->radiusDefault).m_q));
+    if (pbinocrecon->precon != 0) {
+        QW pos = PosLoWorld(pbinocrecon->precon);
+        QW posTop = VectorAdd(pos, VectorScaleX(MatrixUp(B_002DDF40.mat), VectorHolderFromMemory(pbinocrecon->precon->radiusDefault).m_q));
         QW scr = ConvertCmWorldToScreen(&B_002DDF40, pos);
         QW scrTop = ConvertCmWorldToScreen(&B_002DDF40, posTop);
         VectorHolder screen = VectorHolderFromFloats3(LaneX(scr) * 320.0f + 320.0f, LaneYInGeneralRegister(scr) * -SCREEN_CENTER_Y + SCREEN_CENTER_Y, LaneZInGeneralRegister(scr));
-        float dCenter = LaneXMoved(SqrtX(SquaredLengthXy(VectorSub(screen.m_q, pbinoc->posCenter))));
+        float dCenter = LaneXMoved(SqrtX(SquaredLengthXy(VectorSub(screen.m_q, pbinocrecon->posCenter))));
         VectorHolder screenTop = VectorHolderFromFloats3(LaneX(scrTop) * 320.0f + 320.0f, LaneYInGeneralRegister(scrTop) * -SCREEN_CENTER_Y + SCREEN_CENTER_Y, LaneZInGeneralRegister(scrTop));
-        float uFar = (dCenter - 128.0f) * 0.0078125f;
-        float uSize = LaneXMoved(SqrtX(SquaredLengthXy(VectorSub(screen.m_q, screenTop.m_q)))) * 0.008333334f;
-        pbinoc->uCenter = GMax(0.0f, GMin(1.0f, 1.0f - uFar));
-        pbinoc->uSize = uSize;
-        pbinoc->fSmall = 1;
+        float uOutside = (dCenter - 128.0f) * (1.0f / 128.0f);
+        float uSize = LaneXMoved(SqrtX(SquaredLengthXy(VectorSub(screen.m_q, screenTop.m_q)))) * (1.0f / 120.0f);
+        pbinocrecon->uCenter = GMax(0.0f, GMin(1.0f, 1.0f - uOutside));
+        pbinocrecon->uSize = uSize;
+        pbinocrecon->fSmall = 1;
         if (uSize > 1.0f) {
-            pbinoc->fSmall = 0;
-            pbinoc->uSize = 2.0f - uSize;
+            pbinocrecon->fSmall = 0;
+            pbinocrecon->uSize = 2.0f - uSize;
         }
-        pbinoc->uSize = GMax(pbinoc->uSize, 0.0f);
+        pbinocrecon->uSize = GMax(pbinocrecon->uSize, 0.0f);
     }
-    switch (pbinoc->state) {
+    switch (pbinocrecon->state) {
     case 2:
-        if (pbinoc->precon != 0 && pbinoc->precon->vis != 2)
-            bevy_ui_binoc_recon_202768(pbinoc, 4);
+        if (pbinocrecon->precon != 0 && pbinocrecon->precon->vis != RECONVIS_Hidden)
+            bevy_ui_binoc_recon_202768(pbinocrecon, 4);
         break;
     case 4:
-        if (pbinoc->precon == 0)
-            bevy_ui_binoc_recon_202768(pbinoc, 2);
-        else if (pbinoc->precon->vis == 3)
-            bevy_ui_binoc_recon_202768(pbinoc, 3);
-        else if (pbinoc->uCenter >= 1.0f) {
-            if (pbinoc->fSmall)
-                bevy_ui_binoc_recon_202768(pbinoc, 5);
+        if (pbinocrecon->precon == 0)
+            bevy_ui_binoc_recon_202768(pbinocrecon, 2);
+        else if (pbinocrecon->precon->vis == RECONVIS_Partial)
+            bevy_ui_binoc_recon_202768(pbinocrecon, 3);
+        else if (pbinocrecon->uCenter >= 1.0f) {
+            if (pbinocrecon->fSmall)
+                bevy_ui_binoc_recon_202768(pbinocrecon, 5);
             else
-                bevy_ui_binoc_recon_202768(pbinoc, 6);
+                bevy_ui_binoc_recon_202768(pbinocrecon, 6);
         }
         break;
     case 3:
-        if (pbinoc->precon == 0)
-            bevy_ui_binoc_recon_202768(pbinoc, 2);
-        else if (pbinoc->precon->vis != 3)
-            bevy_ui_binoc_recon_202768(pbinoc, 4);
+        if (pbinocrecon->precon == 0)
+            bevy_ui_binoc_recon_202768(pbinocrecon, 2);
+        else if (pbinocrecon->precon->vis != RECONVIS_Partial)
+            bevy_ui_binoc_recon_202768(pbinocrecon, 4);
         break;
     case 5:
-        if (pbinoc->precon == 0)
-            bevy_ui_binoc_recon_202768(pbinoc, 2);
-        else if (pbinoc->uCenter < 1.0f)
-            bevy_ui_binoc_recon_202768(pbinoc, 4);
-        else if (1.0f - pbinoc->precon->radiusScale <= pbinoc->uSize)
-            bevy_ui_binoc_recon_202768(pbinoc, 7);
+        if (pbinocrecon->precon == 0)
+            bevy_ui_binoc_recon_202768(pbinocrecon, 2);
+        else if (pbinocrecon->uCenter < 1.0f)
+            bevy_ui_binoc_recon_202768(pbinocrecon, 4);
+        else if (1.0f - pbinocrecon->precon->radiusScale <= pbinocrecon->uSize)
+            bevy_ui_binoc_recon_202768(pbinocrecon, 7);
         else
-            SeekBlotLabel(pbinoc->pblotB, 0x35A, pbinoc->uSize);
+            SeekBlotLabel(pbinocrecon->pblotB, 0x35A, pbinocrecon->uSize);
         break;
     case 6:
-        if (pbinoc->precon == 0)
-            bevy_ui_binoc_recon_202768(pbinoc, 2);
-        else if (pbinoc->uCenter < 1.0f)
-            bevy_ui_binoc_recon_202768(pbinoc, 4);
-        else if (1.0f - pbinoc->precon->radiusScale <= pbinoc->uSize)
-            bevy_ui_binoc_recon_202768(pbinoc, 7);
+        if (pbinocrecon->precon == 0)
+            bevy_ui_binoc_recon_202768(pbinocrecon, 2);
+        else if (pbinocrecon->uCenter < 1.0f)
+            bevy_ui_binoc_recon_202768(pbinocrecon, 4);
+        else if (1.0f - pbinocrecon->precon->radiusScale <= pbinocrecon->uSize)
+            bevy_ui_binoc_recon_202768(pbinocrecon, 7);
         else
-            SeekBlotLabel(pbinoc->pblotB, 0x35A, pbinoc->uSize);
+            SeekBlotLabel(pbinocrecon->pblotB, 0x35A, pbinocrecon->uSize);
         break;
     case 7:
-        if (pbinoc->precon != 0) {
-            if (pbinoc->uCenter < 1.0f || pbinoc->uSize < 1.0f - pbinoc->precon->radiusScale) {
-                if (pbinoc->fSmall)
-                    bevy_ui_binoc_recon_202768(pbinoc, 5);
+        if (pbinocrecon->precon != 0) {
+            if (pbinocrecon->uCenter < 1.0f || pbinocrecon->uSize < 1.0f - pbinocrecon->precon->radiusScale) {
+                if (pbinocrecon->fSmall)
+                    bevy_ui_binoc_recon_202768(pbinocrecon, 5);
                 else
-                    bevy_ui_binoc_recon_202768(pbinoc, 6);
+                    bevy_ui_binoc_recon_202768(pbinocrecon, 6);
             }
         } else {
-            bevy_ui_binoc_recon_202768(pbinoc, 2);
+            bevy_ui_binoc_recon_202768(pbinocrecon, 2);
         }
         break;
     case 8: {
-        if (FBlotLabelPlaying(pbinoc->pblotA, 0x358))
+        if (FBlotLabelPlaying(pbinocrecon->pblotA, 0x358))
             break;
-        int fSet = 0;
-        if (pbinoc->precon != 0 && pbinoc->precon->vis == 1 && pbinoc->uCenter >= 1.0f && 1.0f - pbinoc->precon->radiusScale <= pbinoc->uSize) {
-            if (pbinoc->precon->fAlt == 0) {
-                bevy_ui_binoc_recon_202768(pbinoc, 9);
+        int fMessage = 0;
+        if (pbinocrecon->precon != 0 && pbinocrecon->precon->vis == RECONVIS_Clear && pbinocrecon->uCenter >= 1.0f && 1.0f - pbinocrecon->precon->radiusScale <= pbinocrecon->uSize) {
+            if (pbinocrecon->precon->fAlt == 0) {
+                bevy_ui_binoc_recon_202768(pbinocrecon, 9);
             } else {
-                pbinoc->sidB = pbinoc->precon->field_0x110;
-                bevy_ui_binoc_recon_202768(pbinoc, 7);
-                fSet = 1;
+                pbinocrecon->sidB = pbinocrecon->precon->field_0x110;
+                bevy_ui_binoc_recon_202768(pbinocrecon, 7);
+                fMessage = 1;
             }
         } else {
-            if (pbinoc->precon != 0 && pbinoc->precon->vis != 1) {
-                pbinoc->sidB = ((RECONBLOT *)pbinoc->pblotA)->asid[0];
-                bevy_ui_binoc_recon_202768(pbinoc, 3);
-            } else if (pbinoc->uCenter >= 1.0f && pbinoc->fSmall != 0) {
-                pbinoc->sidB = ((RECONBLOT *)pbinoc->pblotA)->asid[1];
-                bevy_ui_binoc_recon_202768(pbinoc, 5);
-            } else if (pbinoc->uCenter >= 1.0f && pbinoc->fSmall == 0) {
-                pbinoc->sidB = ((RECONBLOT *)pbinoc->pblotA)->asid[2];
-                bevy_ui_binoc_recon_202768(pbinoc, 6);
-            } else if (pbinoc->precon != 0) {
-                pbinoc->sidB = ((RECONBLOT *)pbinoc->pblotA)->asid[3];
-                bevy_ui_binoc_recon_202768(pbinoc, 4);
+            if (pbinocrecon->precon != 0 && pbinocrecon->precon->vis != RECONVIS_Clear) {
+                pbinocrecon->sidB = ((RECONBLOT *)pbinocrecon->pblotA)->asid[0];
+                bevy_ui_binoc_recon_202768(pbinocrecon, 3);
+            } else if (pbinocrecon->uCenter >= 1.0f && pbinocrecon->fSmall != 0) {
+                pbinocrecon->sidB = ((RECONBLOT *)pbinocrecon->pblotA)->asid[1];
+                bevy_ui_binoc_recon_202768(pbinocrecon, 5);
+            } else if (pbinocrecon->uCenter >= 1.0f && pbinocrecon->fSmall == 0) {
+                pbinocrecon->sidB = ((RECONBLOT *)pbinocrecon->pblotA)->asid[2];
+                bevy_ui_binoc_recon_202768(pbinocrecon, 6);
+            } else if (pbinocrecon->precon != 0) {
+                pbinocrecon->sidB = ((RECONBLOT *)pbinocrecon->pblotA)->asid[3];
+                bevy_ui_binoc_recon_202768(pbinocrecon, 4);
             } else {
-                pbinoc->sidB = ((RECONBLOT *)pbinoc->pblotA)->asid[4];
-                bevy_ui_binoc_recon_202768(pbinoc, 2);
+                pbinocrecon->sidB = ((RECONBLOT *)pbinocrecon->pblotA)->asid[4];
+                bevy_ui_binoc_recon_202768(pbinocrecon, 2);
             }
-            fSet = 1;
+            fMessage = 1;
         }
-        if (fSet) {
-            PlayBlotSpriteLabel(pbinoc->pblotA, 0x35B);
-            pbinoc->tLabel = g_2dded0.t;
+        if (fMessage) {
+            PlayBlotSpriteLabel(pbinocrecon->pblotA, 0x35B);
+            pbinocrecon->tLabel = g_2dded0.t;
         }
         break;
     }
     case 9: {
-        if (FBlotLabelPlaying(pbinoc->pblotA, 0x35C))
+        if (FBlotLabelPlaying(pbinocrecon->pblotA, 0x35C))
             break;
-        bevy_ui_binoc_recon_202768(pbinoc, 2);
-        int fAll = 1;
-        for (int i = 0; i < pbinoc->ctarget; i++) {
-            RECON *precon = pbinoc->aptarget[i];
+        bevy_ui_binoc_recon_202768(pbinocrecon, 2);
+        int fAllDone = 1;
+        for (int itarget = 0; itarget < pbinocrecon->ctarget; itarget++) {
+            RECON *precon = pbinocrecon->aptarget[itarget];
             int fDone = FReconTargetDone(precon);
-            int fIdle = precon->ptask == 0 || precon->ptask->state == 1;
-            if (!fDone && fIdle) {
-                fAll = 0;
+            int fOpen = precon->ptask == 0 || precon->ptask->state == 1;
+            if (!fDone && fOpen) {
+                fAllDone = 0;
                 break;
             }
         }
-        if (fAll)
-            pbinoc->fStop = 1;
+        if (fAllDone)
+            pbinocrecon->fStop = 1;
         break;
     }
     case 10:
-        if (!FBlotLabelPlaying(pbinoc->pblotA, 0x314))
-            bevy_ui_binoc_recon_202768(pbinoc, -1);
+        if (!FBlotLabelPlaying(pbinocrecon->pblotA, 0x314))
+            bevy_ui_binoc_recon_202768(pbinocrecon, -1);
         break;
     case 0:
-        if (FBlotLabelPlaying(pbinoc->pblotA, 0x314))
-            bevy_ui_binoc_recon_202768(pbinoc, 1);
+        if (FBlotLabelPlaying(pbinocrecon->pblotA, 0x314))
+            bevy_ui_binoc_recon_202768(pbinocrecon, 1);
         break;
     case 1:
-        UpdateReconLinkFades(pbinoc);
-        if (bevy_ui_binoc_recon_2022d8(pbinoc))
-            bevy_ui_binoc_recon_202768(pbinoc, 2);
+        UpdateReconLinkFades(pbinocrecon);
+        if (bevy_ui_binoc_recon_2022d8(pbinocrecon))
+            bevy_ui_binoc_recon_202768(pbinocrecon, 2);
         break;
     case -1:
         break;
     }
-    if (((BINOC *)pbinoc->pplo)->mode == 1)
+    if (pbinocrecon->pbinoc->mode == 1)
         return;
-    switch (pbinoc->state) {
+    switch (pbinocrecon->state) {
     case 2:
     case 3:
     case 4:
     case 5:
     case 6:
         if (!FActiveCplcy(&B_002DDF40.cpman) && FButtonPressedWithin(g_2e1e40->pjoy, 0xA, 0.0f))
-            bevy_ui_binoc_recon_202768(pbinoc, 8);
+            bevy_ui_binoc_recon_202768(pbinocrecon, 8);
         break;
     case 7:
         if (!FActiveCplcy(&B_002DDF40.cpman) && FButtonPressedWithin(g_2e1e40->pjoy, 0xFA, 0.0f))
-            bevy_ui_binoc_recon_202768(pbinoc, 8);
+            bevy_ui_binoc_recon_202768(pbinocrecon, 8);
         break;
     }
 }
@@ -240,29 +240,29 @@ void bevy_ui_binoc_recon_202d38(BINOCRECON *pbinoc)
 extern "C" {
 void InitXfm();
 
-void func_00203568(RECON *object) {
+void func_00203568(RECON *precon) {
     InitXfm();
-    object->field_0xF4 = -1;
-    object->field_0x110 = -1;
-    object->stream = -1;
-    object->idList = -2;
+    precon->field_0xF4 = -1;
+    precon->field_0x110 = -1;
+    precon->stream = -1;
+    precon->idList = -2;
 }
 }
 
 extern "C" void LoadXfmFromBrx(RECON *);
 
-extern "C" void func_002035A8(RECON *object)
+extern "C" void func_002035A8(RECON *precon)
 {
-    *(s32 *)&object->radiusDefault = 0;
-    object->radius = 75.0f;
-    object->radiusScale = 0.25f;
-    object->range = 5000.0f;
-    LoadXfmFromBrx(object);
-    if (object->radiusDefault == 0.0f) {
-        object->radiusDefault = object->radius;
+    precon->radiusDefault = 0.0f;
+    precon->radius = 75.0f;
+    precon->radiusScale = 0.25f;
+    precon->range = 5000.0f;
+    LoadXfmFromBrx(precon);
+    if (precon->radiusDefault == 0.0f) {
+        precon->radiusDefault = precon->radius;
     }
-    if (object->idList == -2) {
-        object->idList = object->field_0xF4;
+    if (precon->idList == -2) {
+        precon->idList = precon->field_0xF4;
     }
 }
 
@@ -271,11 +271,11 @@ void PostLoLoad();
 
 void SubscribeLoObject(void *, void *);
 
-void OnStepguardAdd__FP9STEPGUARD(RECON *recon) {
+void OnStepguardAdd__FP9STEPGUARD(RECON *precon) {
     PostLoLoad();
-    void *target = recon->ptask;
-    if (target != 0) {
-        SubscribeLoObject(target, recon);
+    void *ptask = precon->ptask;
+    if (ptask != 0) {
+        SubscribeLoObject(ptask, precon);
     }
 }
 }
@@ -286,24 +286,25 @@ extern "C" void HandleLoMessage();
 
 extern "C" void *PpoSwFocusBase(s32 *);
 
-extern "C" void bevy_ui_binoc_recon_202030(s32);
+extern "C" void bevy_ui_binoc_recon_202030(BINOCRECON *);
 
-extern "C" void bevy_ui_binoc_recon_2021f8(s32);
+extern "C" void bevy_ui_binoc_recon_2021f8(BINOCRECON *);
 
 extern "C" s32 B_003DD490;
 
 extern "C" void func_00203670(s32 plo, s32 msgid) {
-    s32 target;
-    JT *focus;
+    BINOCRECON *pbinocrecon;
+    JT *pjt;
 
     HandleLoMessage();
     if (msgid == 0x11) {
-        focus = (JT *)PpoSwFocusBase(&B_003DD490);
-        if ((focus != 0) && (FIsBasicDerivedFrom(focus, 0x34) != 0)) {
-            target = (s32)(sptr)focus->pgadgetlist;
-            if (target != 0) {
-                bevy_ui_binoc_recon_202030(target);
-                bevy_ui_binoc_recon_2021f8((s32)(sptr)focus->pgadgetlist);
+        pjt = (JT *)PpoSwFocusBase(&B_003DD490);
+        if ((pjt != 0) && (FIsBasicDerivedFrom(pjt, 0x34) != 0)) {
+            /* the word jt.h calls pgadgetlist is the hud's precon here */
+            pbinocrecon = (BINOCRECON *)pjt->pgadgetlist;
+            if (pbinocrecon != 0) {
+                bevy_ui_binoc_recon_202030(pbinocrecon);
+                bevy_ui_binoc_recon_2021f8((BINOCRECON *)pjt->pgadgetlist);
             }
         }
     }
@@ -317,7 +318,7 @@ extern "C" char *PpoSwFocusBase_2036E8(int *);
 
 extern "C" int FIsBasicDerivedFrom_2036E8(char *, int);
 
-extern "C" void func_0019D948(u8 *);
+extern "C" void func_0019D948(BINOCHUD *);
 
 extern "C" void SetReconTargetDone(RECON *precon, int fDone)
 {
@@ -325,7 +326,7 @@ extern "C" void SetReconTargetDone(RECON *precon, int fDone)
         RequestTaskState(precon->ptask, 2, precon);
         char *ppo = PpoSwFocusBase_2036E8(&B_003DD490_2036E8);
         if (ppo != 0 && FIsBasicDerivedFrom_2036E8(ppo, 0x34))
-            func_0019D948((u8 *)((JT *)ppo)->PvBinocHud());
+            func_0019D948((BINOCHUD *)((JT *)ppo)->PvBinocHud());
     } else {
         precon->fDone = fDone;
     }
@@ -333,27 +334,27 @@ extern "C" void SetReconTargetDone(RECON *precon, int fDone)
 
 extern "C" int FTaskComplete(TASK *);
 
-extern "C" int FReconTargetDone(RECON *ptarget)
+extern "C" int FReconTargetDone(RECON *precon)
 {
-    if (ptarget->ptask != 0) return FTaskComplete(ptarget->ptask);
-    return ptarget->fDone;
+    if (precon->ptask != 0) return FTaskComplete(precon->ptask);
+    return precon->fDone;
 }
 
-extern "C" int FReconTargetPickable(RECON *recon)
+extern "C" int FReconTargetPickable(RECON *precon)
 {
-    if (((int)(recon->grfo >> 60) & 1) == 0)
+    if (((int)(precon->grfo >> 60) & 1) == 0)
         return 0;
-    LO *plink = recon->plink;
+    LO *plink = precon->plink;
     if (plink != 0 && ((int)(plink->grfo >> 60) & 1) != 0)
         return 0;
-    TASK *ptask = recon->ptask;
+    TASK *ptask = precon->ptask;
     if (ptask != 0 && ptask->state != 1)
         return 0;
     return 1;
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 
@@ -404,7 +405,7 @@ void StaticInitStepSlotheaps(s32 initialize, s32 priority) {
 }
 
 extern "C" {
-s32 StaticInitStepSlotheaps_203928(s32, s32);  /* extern */
+s32 StaticInitStepSlotheaps_203928(s32, s32);
 
 void func_00203928(void) {
     StaticInitStepSlotheaps_203928(1, 0xFFFF);

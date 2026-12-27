@@ -24,6 +24,17 @@ struct AMBREF {
     void operator=(AMB *pambNew) { VirtualRefPtr_Assign(&pamb, pambNew); }
 };
 
+extern "C" void StopAmb(AMB *, float);
+
+/* stops the sound at once and clears the reference */
+static inline void StopAmbRef(AMB **ppamb)
+{
+    if (ppamb != 0 && *ppamb != 0) {
+        StopAmb(*ppamb, 0.0f);
+        VirtualRefPtr_Assign(ppamb, 0);
+    }
+}
+
 /* a 2D affine transform (a, b, c, d: the 2x2 part; e, f: the translation), padded to a quadword */
 struct AFFINE2D {
     f32 a, b, c, d, e, f;
@@ -99,6 +110,21 @@ struct MOVIECHAR {
     u8 unknown_0x18[0x28];
 };
 
+/* MOVIECHAR::type */
+enum MovieCharacterKind {
+    MOVIE_CHARACTER_SHAPE = 1,
+    MOVIE_CHARACTER_TEXT = 3,
+    MOVIE_CHARACTER_SPRITE = 4,
+    MOVIE_CHARACTER_WINDOW = 6,     /* what a window's camera sees */
+    MOVIE_CHARACTER_BITMAP = 7,
+    MOVIE_CHARACTER_FONT = 8
+};
+
+#define MOVIE_CHARACTER_BYTES 0x40   /* from one character of a dictionary to the next */
+#define ROOT_SPRITE_LABEL 0x314      /* the label that stands for the blot's root sprite */
+#define NEUTRAL_ADD 0x7F7F7F7F       /* a slot color that adds nothing: 0x7F is the zero of each byte */
+#define NEUTRAL_MUL 0xFFFFFFFF       /* a slot color that leaves the color as it is */
+
 /* one character slot of an instance (RefreshSpriteInstance fills the current transform and colours) */
 struct SLOT {
     /* 0x00 */ RGBA rgbaAdd;
@@ -160,6 +186,52 @@ struct SPRITE {
 };
 
 #ifdef __cplusplus
+/* a movie's rotation as the stream gives it; its 2D affine part is the first two columns of the three rows */
+struct SPRITEROTATION {
+    float mat[3][4];
+} __attribute__((aligned(16)));
+
+static inline void StoreAffine(float *affine, SPRITEROTATION rotation)
+{
+    affine[0] = rotation.mat[0][0];
+    affine[1] = rotation.mat[0][1];
+    affine[2] = rotation.mat[1][0];
+    affine[3] = rotation.mat[1][1];
+    affine[4] = rotation.mat[2][0];
+    affine[5] = rotation.mat[2][1];
+}
+
+static inline SPRITELABEL *LabelFromIndex(SPRITE *sprite, int index) { return &sprite->labels[index]; }
+
+static inline int IsSpritePlaying(SPRITE *sprite)
+{
+    int playing = 0;
+    for (int instanceIndex = 0; instanceIndex < sprite->cinstance; instanceIndex++) {
+        if (sprite->insts[instanceIndex].ilabel != -1)
+            playing = 1;
+    }
+    return playing;
+}
+
+static inline float GClamp(float value, float low, float high)
+{
+    float lowered = low < value ? value : low;
+    return lowered < high ? lowered : high;
+}
+
+/* child's transform followed by parent's */
+static inline AFFINE2D Mult(const AFFINE2D &child, const AFFINE2D &parent)
+{
+    AFFINE2D product;
+    float ca = child.a, cb = child.b, cc = child.c, cd = child.d, ce = child.e, cf = child.f;
+    product.a = ca * parent.a + cb * parent.c;
+    product.b = ca * parent.b + cb * parent.d;
+    product.c = cc * parent.a + cd * parent.c;
+    product.d = cc * parent.b + cd * parent.d;
+    product.e = ce * parent.a + cf * parent.c + parent.e;
+    product.f = ce * parent.b + cf * parent.d + parent.f;
+    return product;
+}
 /* Functions that several sources call. */
 struct RGBA;
 

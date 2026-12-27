@@ -26,9 +26,8 @@ void CMpegAudio::Update()
         }
         break;
     case MOVIE_STREAM_PLAYING: {
-        CQueueOutputIop *queue = &qIop;
-        CQueueOutputIop_Update(queue);
-        qData.CbDrain(qIop.cbFree, (CQueueOutput *)queue);
+        CQueueOutputIop_Update(&qIop);
+        qData.CbDrain(qIop.cbFree, (CQueueOutput *)&qIop);
         break;
     }
     }

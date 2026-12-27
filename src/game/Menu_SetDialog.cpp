@@ -1,6 +1,7 @@
 #include "clock.h"
 #include "sly2.h"
 #include "menu.h"
+#define SINGLE_MAX 3.402823466e+38f
 extern "C" float D_002C3254;
 extern "C" void *NewEmitter(int);
 extern "C" void SetEmitterUnpositioned(void *, int);
@@ -8,16 +9,18 @@ extern "C" void Menu_SetDialog(MENU *self, int kind, int arg)
 {
     self->dialogArg = arg;
     self->dialogKind = kind;
-    if (kind == 0) goto zero;
-    if (kind > 0) goto general;
-    if (kind != -1) goto general;
-    self->tDialogEnd = -10.0f;
-    return;
-zero:
-    self->tDialogEnd = 3.402823466e+38f;
-    SetEmitterUnpositioned(NewEmitter(0x29), 0);
-    return;
-general:
-    self->tDialogEnd = g_2dded0.tReal + D_002C3254;
-    SetEmitterUnpositioned(NewEmitter(0x36), 0);
+    switch (kind) {
+    case MENUDIALOG_None:
+        self->tDialogEnd = -10.0f;
+        break;
+    case MENUDIALOG_Question:
+        self->tDialogEnd = SINGLE_MAX;
+        SetEmitterUnpositioned(NewEmitter(MENUSFX_Buy), 0);
+        break;
+    case MENUDIALOG_Notice:
+    default:
+        self->tDialogEnd = g_2dded0.tReal + D_002C3254;
+        SetEmitterUnpositioned(NewEmitter(MENUSFX_Refuse), 0);
+        break;
+    }
 }

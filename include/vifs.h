@@ -7,7 +7,15 @@
 #include "dmas.h"
 
 /* the VIF unpack formats (the command's vn and vl bits) */
-enum UPK { UPK_S_32 = 0x0, UPK_V4_32 = 0xC };
+enum UPK {
+    UPK_S_32 = 0x0,
+    UPK_V2_32 = 0x4,
+    UPK_V3_8 = 0xA,
+    UPK_V4_32 = 0xC,
+    UPK_V4_8 = 0xE,
+    UPK_S_8_MASKED = 0x12,   /* bit 4 is the command's m bit: unpack through the mask */
+    UPK_V2_16_MASKED = 0x15
+};
 struct GIFS;
 
 struct VIFS : DMAS {

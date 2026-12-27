@@ -180,7 +180,7 @@ struct VOLBTN : XFM {
     /* 0x2AC */ u32 ccidPush;     /* func_001497E0 appends to acidPush */
     /* 0x2B0 */ s32 acidPush[4];
     /* 0x2C0 */ s32 cploInside;   /* the objects inside at the last update, while fTrackInside; RemoveVolbtn clears it */
-    /* 0x2C4 */ void *aploInside; /* them, sorted (CVolbtn_PostLoad allocates it) */
+    /* 0x2C4 */ void *aploInside; /* them, in the order found (CVolbtn_PostLoad allocates the list) */
     /* 0x2C8 */ s32 fTrackInside; /* when set, a change of who is inside raises splice event 9 */
 };
 

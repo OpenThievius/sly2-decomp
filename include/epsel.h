@@ -14,7 +14,7 @@ struct EPSEL : BLOT {
     /* 0x11C */ s32 mode;          /* SetEpselMode, LabelFromEpselMode */
     /* 0x120 */ s32 sub;           /* SetEpselMode, LabelFromEpselMode (mode 8's column of D_002BE1B8) */
     /* 0x124 */ f32 tMode;         /* SetEpselMode: g_2ddf0c when the mode changed */
-    /* 0x128 */ s32 field_0x128;   /* LabelFromEpselMode: row of D_002BE1B8 */
+    /* 0x128 */ s32 irowReplay;    /* mode 8: the replay row chosen, up to IrowLastEpselReplay (row of D_002BE1B8) */
     /* 0x12C */ s32 hint;          /* SetEpselHint */
     /* 0x130 */ f32 tHint;         /* SetEpselHint: g_2ddf0c when the hint changed */
 };
@@ -22,7 +22,7 @@ struct EPSEL : BLOT {
 #ifdef __cplusplus
 /* Functions that several sources call. */
 extern "C" {
-s32 LabelFromEpselMode(EPSEL *epsel);
+s32 LabelFromEpselMode(EPSEL *pepsel);
 void SetEpselHint(EPSEL *pepsel, s32 hint);
 void SetEpselMode(EPSEL *pepsel, int mode, int sub);
 }

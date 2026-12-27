@@ -9,9 +9,9 @@ extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 extern "C" void RemeasureRopeSim(ROPESIM *);
 extern "C" XF D_002C44F0;
 
-static inline QW TransformByRows(QW *rows, QW *source)
+static inline QW TransformPointByMatrix(QW v, const MATRIX4 &matrix)
 {
-    return TransformPoint(*source, rows[0], rows[1], rows[2], rows[3]);
+    return TransformPoint(v, matrix.row[0], matrix.row[1], matrix.row[2], matrix.row[3]);
 }
 
 ROPESIM *ConstructRopeSim(ROPESIM *prope, CRV *pcrv)
@@ -20,13 +20,13 @@ ROPESIM *ConstructRopeSim(ROPESIM *prope, CRV *pcrv)
     prope->mode = -1;
     ALLOCREQ request;
     request.cbAlign = 0x10;
-    request.cb = pcrv->ccv << 4;
+    request.cb = pcrv->ccv * sizeof(QW);
     prope->apos = (QW *)AllocateZeroedFrontMemory(&request);
     request.cbAlign = 0x10;
-    request.cb = pcrv->ccv << 4;
+    request.cb = pcrv->ccv * sizeof(QW);
     prope->avel = (QW *)AllocateZeroedFrontMemory(&request);
     request.cbAlign = 0x10;
-    request.cb = pcrv->ccv << 2;
+    request.cb = pcrv->ccv * sizeof(float);
     void *pvArc = AllocateZeroedFrontMemory(&request);
     ((VECTOR *)&prope->accGravity)->z = -1750.0f;
     prope->as = (float *)pvArc;
@@ -35,23 +35,19 @@ ROPESIM *ConstructRopeSim(ROPESIM *prope, CRV *pcrv)
     prope->bendDamping = 5.0f;
     ((VECTOR *)&prope->accGravity)->x = 0.0f;
     ((VECTOR *)&prope->accGravity)->y = 0.0f;
-    CRV *crv = prope->pcrv;
-    prope->capacity = crv->ccv;
+    CRV *pcrvRope = prope->pcrv;
+    prope->capacity = pcrvRope->ccv;
     prope->dsNode = 300.0f;
-    QW *mat = (QW *)crv->PmatWorld();
-    for (int icv = 0; icv < prope->pcrv->ccv; icv++) {
-        int offset = icv << 4;
-        QW *ppos = (QW *)(offset + (sptr)prope->pcrv->apos);
-        QW *pdest = (QW *)(offset + (sptr)prope->apos);
-        *pdest = TransformByRows(mat, ppos);
-    }
+    MATRIX4 *pmatWorld = (MATRIX4 *)pcrvRope->PmatWorld();
+    for (int icv = 0; icv < prope->pcrv->ccv; icv++)
+        prope->apos[icv] = TransformPointByMatrix(prope->pcrv->apos[icv], *pmatWorld);
     prope->pxfEnd = &D_002C44F0;
     prope->pxfStart = &D_002C44F0;
-    CRV *crv2 = prope->pcrv;
-    if (crv2->ccv > 0) {
+    CRV *pcrvEnd = prope->pcrv;
+    if (pcrvEnd->ccv > 0) {
         QW *apos = prope->apos;
         prope->posStart = apos[0];
-        prope->posEnd = apos[crv2->ccv - 1];
+        prope->posEnd = apos[pcrvEnd->ccv - 1];
     }
     RemeasureRopeSim(prope);
     return prope;

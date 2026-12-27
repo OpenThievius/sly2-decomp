@@ -33,11 +33,11 @@ extern "C" float D_002BF514;
 extern "C" float D_002BF520[3];
 extern "C" LM g_2bbb60;
 extern "C" SMPA D_002BF530;
-/* what SLY::ploJtcs points at, as this function reads it: a radius at +0x134 */
-struct JtcsRadius { u8 unknown_0x0[0x134]; f32 radius; };
-
 extern "C" float D_002BF540;
 extern "C" float D_002BF544;
+
+/* what SLY::ploJtcs points at, as this function reads it: a radius at +0x134 */
+struct JtcsRadius { u8 unknown_0x0[0x134]; f32 radius; };
 
 static inline QW ScaleFromMemory(const float &value)
 {

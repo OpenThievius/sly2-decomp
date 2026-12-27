@@ -14,7 +14,7 @@
 #include "clq.h"
 #include "ps2inline.h"
 
-#define STATIC_INIT_PRIORITY 0xFFFF // the priority g++ gives static constructors without one
+#define STATIC_INIT_PRIORITY 0xFFFF // the priority of a static constructor that names none
 #define TURN 6.2831855f // radians
 #define NO_PENDING_WARP (-1)
 #define MAX_NOISE_OCTAVES 4
@@ -310,7 +310,7 @@ void UpdateWrStateVectors(WR *wr)
                     VU_VECTOR pos;
                     QW vertexPosition = TransformPoint(*position, matWorld.row[0], matWorld.row[1], matWorld.row[2], matWorld.row[3]);
                     pos.q = VectorCopy(vertexPosition);
-                    int stateWord; // the warp's next free state word; indexing by constants scores 41 (circle) and 61 (bend)
+                    int stateWord; // the next word of the vertex's state vector to fill
                     switch (warp->kind) {
                     case WARP_KIND_CIRCLE: {
                         float sine, cosine;
@@ -389,22 +389,17 @@ float GFromOnz(ONZ *noise)
     int index = 0;
     float noiseSum = 0.0f;
     float amplitudeSum = 0.0f;
-    if (noise->octaveCount > 0) {
-        ONZE *octave = noise->octaves;
-        do {
-            index++;
-            float value = UNoise_22BF70(octave->frequency, octave->phase, octave->randomness);
-            float amplitude = octave->amplitude;
-            octave++;
-            noiseSum += amplitude * value;
-            amplitudeSum += amplitude;
-        } while (index < noise->octaveCount);
+    for (; index < noise->octaveCount; index++) {
+        ONZE *octave = &noise->octaves[index];
+        float value = UNoise_22BF70(octave->frequency, octave->phase, octave->randomness);
+        noiseSum += octave->amplitude * value;
+        amplitudeSum += octave->amplitude;
     }
     float fraction = ApplyBiasCurve_22BF70(noiseSum / amplitudeSum, noise->bias);
     return noise->low + fraction * (noise->high - noise->low);
 }
 
-/* WR under the name the symbols of the next functions carry */
+/* WR under the name the symbols of UpdateWrMatrixes and UpdateWrStateVectors carry */
 struct WR_22C028 : WR {
 };
 
@@ -560,7 +555,7 @@ void *PwreGetWrCur(WR *wr, ENSK access, WREK kind)
     if (wr->cwre == 0)
         return 0;
     if (access == ENSK_Set)
-        wr->fValuesChanged = access;
+        wr->fValuesChanged = 1;
     return &wr->awarp[wr->iwreCur];
 }
 

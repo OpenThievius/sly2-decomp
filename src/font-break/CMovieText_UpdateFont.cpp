@@ -9,7 +9,7 @@ static inline float ClampFloat(float value, float low, float high)
 
 extern "C" void CMovieText_UpdateFont(CMOVIETEXT *self)
 {
-    float scaled = self->baseMulColor.v.w * 0.007874016f;
+    float scaled = self->baseMulColor.v.w * (1.0f / 127.0f);
     float red = self->baseAddColor.v.x + (float)self->color.r;
     float green = self->baseAddColor.v.y + (float)self->color.g;
     float blue = self->baseAddColor.v.z + (float)self->color.b;

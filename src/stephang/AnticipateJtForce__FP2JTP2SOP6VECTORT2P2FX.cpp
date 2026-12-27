@@ -10,32 +10,6 @@ struct FX {
     VECTORMEM dw;
 };
 
-/* SO seen with the arguments of GetFxVelocity, which so.h declares without them: an effect, a position, and the velocity the effect gives
-   there, written through the pointer */
-struct SOVELOCITYVIEW : LO {
-    virtual void Slot49();
-    virtual void Slot50();
-    virtual void Slot51();
-    virtual void Slot52();
-    virtual void Slot53();
-    virtual void Slot54();
-    virtual void Slot55();
-    virtual void Slot56();
-    virtual void Slot57();
-    virtual void Slot58();
-    virtual void Slot59();
-    virtual void Slot60();
-    virtual void Slot61();
-    virtual void Slot62();
-    virtual void Slot63();
-    virtual void Slot64();
-    virtual void Slot65();
-    virtual void Slot66();
-    virtual void Slot67();
-    virtual void Slot68();
-    virtual void GetFxVelocity(FX *pfx, QW pos, QW *pvel);
-};
-
 static inline float SignObject(int j)
 {
     return j == 1 ? -1.0f : 1.0f;
@@ -80,7 +54,7 @@ extern "C" void AnticipateJtForce__FP2JTP2SOP6VECTORT2P2FX(JT *pjt, SO *psoOther
             }
             aafx[j][i].dv = DvFromImpulse(pso, HolderOf(*(QW *)&impulse).m_q);
             aafx[j][i].dw = DwFromImpulseAtPos(pso, HolderOf(*(QW *)&apos[j]).m_q, HolderOf(*(QW *)&impulse).m_q);
-            ((SOVELOCITYVIEW *)pjt)->GetFxVelocity(&aafx[j][i], HolderOf(*(QW *)ppos).m_q, (QW *)&avel[j]);
+            pjt->Slot69(&aafx[j][i], HolderOf(*(QW *)ppos).m_q, (QW *)&avel[j]);
         }
         adv[i] = VectorSub(*(QW *)&avel[0], *(QW *)&avel[1]);
     }

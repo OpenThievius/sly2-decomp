@@ -2,8 +2,8 @@
 #include "sw.h"
 #include "so.h"
 #include "beacon.h"
+#include "po.h"
 
-#define CLASS_ID_PO 0x32
 #define OBJECT_FLAGS_SET 0xA
 
 extern "C" void InitSo(SO *);
@@ -12,7 +12,7 @@ extern "C" void InitSo(SO *);
 extern "C" void InitBeacon(BEACON *beacon)
 {
     InitSo(beacon);
-    beacon->focusClass = CLASS_ID_PO;
+    beacon->focusClass = CID_PO;
     beacon->nearDistance = 300.0f;
     beacon->farDistance = 500.0f;
     beacon->heightCameraSerial = -1;

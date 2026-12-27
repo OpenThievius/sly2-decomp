@@ -22,14 +22,14 @@
 #include "microprograms.h"
 #include "vectorops.h"
 
+struct Stack { unsigned count; int nodes[256]; };
+
 extern "C" {
-s32 *InitRenderNodeStack(s32 *stack) {
-    *stack = 0;
+Stack *InitRenderNodeStack(Stack *stack) {
+    stack->count = 0;
     return stack;
 }
 }
-
-struct Stack { unsigned count; int nodes[256]; };
 
 void PushRenderNode(Stack *stack, int node) {
     unsigned n = stack->count;
@@ -80,14 +80,14 @@ struct RTB {
 };
 
 // the matrices of a water-ripple object (WRMATRICES in src/new_167320/LoadGlobsetBndTreeFromBrx_file.cpp)
-struct WRMATRICES_1D5808 {
+struct WRMATRICESVIEW {
     u8 unknown_0x0[0x6F0];
     MATRIX4 amatDpos[4];  // 0x6F0
     MATRIX4 amatDuv[4];   // 0x7F0
 };
 
 // the globset with the word after its known part
-struct GLOBSETSHADE_1D5808 : GLOBSET {
+struct GLOBSETSHADE : GLOBSET {
     float uAlpha;         // 0x50
 };
 
@@ -255,10 +255,10 @@ void RenderGlobsetTree(void *pstack, GLOBSET *pglobset)
     cploDeferred = 0;
     PushRenderNode(pstack, (u32)pglobset->abndnode);
     int grfPass = B_002DDF40.field_0x14;
-    RTB *prtn;
-    while ((prtn = PopRenderNode(pstack)) != 0) {
+    RTB *prtb;
+    while ((prtb = PopRenderNode(pstack)) != 0) {
         for (u32 irte = 0; irte < 4; irte++) {
-            RTE *prte = &prtn->arte[irte];
+            RTE *prte = &prtb->arte[irte];
             int kindEntry = prte->bits.kind;
             if (kindEntry == -1) {
                 continue;
@@ -294,31 +294,31 @@ void RenderGlobsetTree(void *pstack, GLOBSET *pglobset)
                 if (B_003D4A50 - B_003B3980 >= sizeof(B_003B3980) / sizeof(B_003B3980[0])) {
                     break;
                 }
-                DRAWENTRY *prr = B_003D4A50++;
+                DRAWENTRY *pdrawentry = B_003D4A50++;
                 int kind = RteRecordKind(word);
-                prr->kind = kind;
-                StoreLaneXWordMoved(&prr->zSort, SquaredLength(posView));
+                pdrawentry->kind = kind;
+                StoreLaneXWordMoved(&pdrawentry->zSort, SquaredLength(posView));
                 if (uVisible < 1.0f) {
                     switch (kind) {
                     case 3:
-                        prr->kind = 5;
+                        pdrawentry->kind = 5;
                         break;
                     case 4:
-                        prr->kind = 6;
+                        pdrawentry->kind = 6;
                         break;
                     }
                 }
                 if (uVisible >= 1.0f) {
-                    prr->pqwPacket = (u32 *)prte->packet;
-                    prr->nExtra = 0;
+                    pdrawentry->pqwPacket = (u32 *)prte->packet;
+                    pdrawentry->nExtra = 0;
                 } else {
                     VECTOR vecFade;
-                    prr->pqwPacket = g_2dea28.pwCur;
-                    prr->nExtra = prte->packet + 0x70;
+                    pdrawentry->pqwPacket = g_2dea28.pwCur;
+                    pdrawentry->nExtra = prte->packet + 0x70;
                     AddDmaRefs(&g_2dea28, (const void *)(prte->packet + 0x10), 6);
                     vecFade.x = uVisible;
                     vecFade.y = 1.0f;
-                    vecFade.z = ((GLOBSETSHADE_1D5808 *)pglobset)->uAlpha;
+                    vecFade.z = ((GLOBSETSHADE *)pglobset)->uAlpha;
                     vecFade.w = 0.0f;
                     AddDmaCnt(&g_2dea28, 2);
                     AddUnpack(&g_2dea28, 8, &vecFade, 1);
@@ -337,19 +337,19 @@ void RenderGlobsetTree(void *pstack, GLOBSET *pglobset)
                 if (B_003D4A50 - B_003B3980 >= sizeof(B_003B3980) / sizeof(B_003B3980[0])) {
                     break;
                 }
-                DRAWENTRY *prr = B_003D4A50++;
-                prr->kind = RteRecordKind(prte->word);
+                DRAWENTRY *pdrawentry = B_003D4A50++;
+                pdrawentry->kind = RteRecordKind(prte->word);
                 if (uVisible < 1.0f) {
                     switch (RteRecordKind(prte->word)) {
                     case 3:
-                        prr->kind = 5;
+                        pdrawentry->kind = 5;
                         break;
                     case 4:
-                        prr->kind = 6;
+                        pdrawentry->kind = 6;
                         break;
                     }
                 }
-                prr->zSort = (pglobi->grf & 0x400) != 0 ? pglob->f4 : LaneXMoved(SquaredLength(posView));
+                pdrawentry->zSort = (pglobi->grf & 0x400) != 0 ? pglob->f4 : LaneXMoved(SquaredLength(posView));
                 u32 *ptag = BeginTag(&g_2dea28);
                 if (pglobi->pmat != 0) {
                     MATRIX4 matWorld;
@@ -370,12 +370,12 @@ void RenderGlobsetTree(void *pstack, GLOBSET *pglobset)
                     for (int ibone = 0; ibone < pviews->cmat; ibone++) {
                         if (pviews->fRelative != 0) {
                             MATRIX4 matBone;
-                            matBone = matInverse * ((WRMATRICES_1D5808 *)pviews->pwr)->amatDpos[ibone];
+                            matBone = matInverse * ((WRMATRICESVIEW *)pviews->pwr)->amatDpos[ibone];
                             AddUnpack(&g_2dea28, uVifAddress, &matBone, 4);
                             uVifAddress += 4;
                         }
                         if (pviews->fPlain != 0) {
-                            AddUnpack(&g_2dea28, uVifAddress, &((WRMATRICES_1D5808 *)pviews->pwr)->amatDuv[ibone], 4);
+                            AddUnpack(&g_2dea28, uVifAddress, &((WRMATRICESVIEW *)pviews->pwr)->amatDuv[ibone], 4);
                             uVifAddress += 4;
                         }
                     }
@@ -383,7 +383,7 @@ void RenderGlobsetTree(void *pstack, GLOBSET *pglobset)
                 VECTOR vecFade;
                 vecFade.x = uVisible;
                 vecFade.y = 1.0f;
-                vecFade.z = ((GLOBSETSHADE_1D5808 *)pglobset)->uAlpha;
+                vecFade.z = ((GLOBSETSHADE *)pglobset)->uAlpha;
                 vecFade.w = 0.0f;
                 AddUnpack(&g_2dea28, 8, &vecFade, 1);
                 int kind = RteRecordKind(prte->word);
@@ -395,14 +395,14 @@ void RenderGlobsetTree(void *pstack, GLOBSET *pglobset)
                 }
                 AlignVifs(&g_2dea28);
                 EndTag(&g_2dea28, ptag);
-                prr->pqwPacket = ptag;
-                prr->nExtra = (s32)pglobi->pvDma;
+                pdrawentry->pqwPacket = ptag;
+                pdrawentry->nExtra = (s32)pglobi->pvDma;
                 break;
             }
             }
         }
-        if (prtn->arte[3].next != 0) {
-            PushRenderNode(pstack, (u32)prtn->arte[3].next);
+        if (prtb->arte[3].next != 0) {
+            PushRenderNode(pstack, (u32)prtb->arte[3].next);
         }
     }
     for (int iplo = 0; iplo < cploDeferred; iplo++) {
@@ -410,22 +410,20 @@ void RenderGlobsetTree(void *pstack, GLOBSET *pglobset)
     }
 }
 
-#define NULL 0
-
 extern "C" {
-void RemoveAloFromRenderTree(SO *object) {
+void RemoveAloFromRenderTree(SO *pso) {
     GRFENTRY *pgrfentry;
-    RTE *node = object->prte;
-    if (node != NULL) {
-        node->bits.kind = -1;
-        object->field_0x140 = -1;
-        pgrfentry = object->pgrfentry;
-        object->prte = NULL;
+    RTE *prte = pso->prte;
+    if (prte != 0) {
+        prte->bits.kind = -1;
+        pso->field_0x140 = -1;
+        pgrfentry = pso->pgrfentry;
+        pso->prte = 0;
         if (((sptr)pgrfentry ^ 1) & 1) {
             pgrfentry->grf = (s32)pgrfentry->grf & ~0x80;
             return;
         }
-        object->grfSw = (u32) ((sptr)pgrfentry & ~0x80);
+        pso->grfSw = (u32) ((sptr)pgrfentry & ~0x80);
     }
 }
 }
@@ -452,7 +450,7 @@ extern "C" void AddAloToRenderTree(SO *pso)
     QW posCenter = TransformPoint(center, row0, row1, row2, row3);
     mat.row[3] = row3;
     float scale = GMaxAxisScale(&mat);
-    RTE *prte = AddSphereToRenderTree_1D6378(scale * pso->globset.radius, pso->radius, &B_003DD490, posCenter, ((u8 *)pso)[0x2D]);
+    RTE *prte = AddSphereToRenderTree_1D6378(scale * pso->globset.radius, pso->radius, &B_003DD490, posCenter, pso->grfoBytes.grfzon);
     pso->prte = prte;
     if (prte != 0) {
         prte->bits.kind = 4;
@@ -468,10 +466,7 @@ extern "C" void AddAloToRenderTree(SO *pso)
 
 extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 
-// Retail loads the four state doublewords, stores them in the order 0x70, 0x50, 0x30, 0x10, and only the 0x70 entry
-// gets a bare `or` of 0xF << 32: the others get `and ~(0xF << 32)` then `or`. That is one chained bitfield assignment:
-// the innermost store (arte[3]) sees the constant -1 and gcc writes all ones with a single or; each outer store gets the
-// previous assignment's value in a register and goes through the general mask-and-insert path.
+// A new node with all four entries free.
 RTB *AllocRenderTreeNode()
 {
     ALLOCREQ request;
@@ -490,72 +485,71 @@ static inline float GMin(float a, float b) { return a < b ? a : b; }
 
 extern "C" RTE *AddSphereToRenderTree(SW *psw, QW pos, int grf, float radius, float sRadius)
 {
-    RTE * result;
-    RTB *pblock = psw->prtbRoot;
-    RTE *pfree;
-    RTB *pb;
-    if (pblock == 0)
+    RTE *result = 0;
+    RTB *prtbLevel = psw->prtbRoot;
+    RTE *prteFree;
+    RTB *prtb;
+    if (prtbLevel == 0)
         return 0;
-    s64 newGrf = grf & 0xFF;
-    while (pblock != 0) {
-        float best = g_2a7870;
-        RTB *pnext = 0;
-        pfree = 0;
-        pb = pblock;
+    s64 grfEntry = grf & 0xFF;
+    while (prtbLevel != 0) {
+        float costBest = g_2a7870;
+        RTB *prtbChild = 0;
+        prteFree = 0;
+        prtb = prtbLevel;
         for (;;) {
-            RTB *chain = pb->arte[3].next;
-            unsigned int i = 0;
-            RTE *pe = (RTE *)pb;
-            for (; i < 4; i++, pe++) {
-                switch (pe->bits.kind) {
+            RTB *prtbNext = prtb->arte[3].next;
+            unsigned int irte = 0;
+            RTE *prte = (RTE *)prtb;
+            for (; irte < 4; irte++, prte++) {
+                switch (prte->bits.kind) {
                 case 1: {
-                    QW offset = VectorSub(VectorFromQuad(pos), *(QW *)pe);
-                    float r = pe->radius;
-                    float dist = LaneX(SqrtX(SquaredLength(offset)));
-                    if (dist + radius <= r) {
-                        float s = pe->sRadius;
-                        if ((s == 1e10f || dist + sRadius <= s) && (grf & ~pe->bits.grf) == 0) {
-                            float m = GMin(100000.0f, s);
-                            float d = r * m * m;
-                            if (d < best) {
-                                best = d;
-                                pnext = pe->child;
+                    QW offset = VectorSub(VectorFromQuad(pos), *(QW *)prte);
+                    float radiusEntry = prte->radius;
+                    float distance = LaneX(SqrtX(SquaredLength(offset)));
+                    if (distance + radius <= radiusEntry) {
+                        float sRadiusEntry = prte->sRadius;
+                        if ((sRadiusEntry == 1e10f || distance + sRadius <= sRadiusEntry) && (grf & ~prte->bits.grf) == 0) {
+                            float sClamped = GMin(100000.0f, sRadiusEntry);
+                            float cost = radiusEntry * sClamped * sClamped;
+                            if (cost < costBest) {
+                                costBest = cost;
+                                prtbChild = prte->child;
                             }
                         }
                     }
                     break;
                 }
                 case -1:
-                    if (pfree == 0)
-                        pfree = pe;
+                    if (prteFree == 0)
+                        prteFree = prte;
                     break;
                 }
             }
-            if (chain == 0)
+            if (prtbNext == 0)
                 break;
-            pb = chain;
+            prtb = prtbNext;
         }
-        if (pnext == 0) {
-            if (pfree == 0) {
-                RTB *pnew = AllocRenderTreeNode(psw);
-                pb->arte[3].next = pnew;
-                pfree = (RTE *)pnew;
+        if (prtbChild == 0) {
+            if (prteFree == 0) {
+                RTB *prtbNew = AllocRenderTreeNode(psw);
+                prtb->arte[3].next = prtbNew;
+                prteFree = (RTE *)prtbNew;
             }
-            pfree->sRadius = sRadius;
-            *(QW *)pfree = pos;
-            pfree->radius = radius;
-            pfree->bits.grf = newGrf;
-                { result = pfree; goto done; }
+            prteFree->sRadius = sRadius;
+            *(QW *)prteFree = pos;
+            prteFree->radius = radius;
+            prteFree->bits.grf = grfEntry;
+            result = prteFree;
+            break;
         }
-        pblock = pnext;
+        prtbLevel = prtbChild;
     }
-    { result = 0; goto done; }
-done:
     return result;
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 
@@ -569,17 +563,17 @@ extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
 
-extern s32 B_004520A8;
+extern SLOTHEAP B_004520A8;
 
-extern s32 B_004520D0;
+extern SLOTHEAP B_004520D0;
 
-extern s32 B_004520F8;
+extern SLOTHEAP B_004520F8;
 
-extern s32 B_00452120;
+extern SLOTHEAP B_00452120;
 
-extern s32 B_00452148;
+extern SLOTHEAP B_00452148;
 
-extern s32 B_00452170;
+extern SLOTHEAP B_00452170;
 
 void StaticInitSlotheaps_1d66f0(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {

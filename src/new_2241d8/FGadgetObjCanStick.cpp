@@ -3,18 +3,18 @@
 
 int FGadgetObjCanStick(GADGETOBJ *pgadget) {
     switch (pgadget->gadget) {
-    case 4:
+    case 0x4:
         return pgadget->state == 1;
     default:
         return 0;
-    case 5:
-    case 7:
-    case 9:
-    case 11:
-    case 13:
-    case 26:
-    case 37:
-    case 41:
+    case 0x5:
+    case 0x7:
+    case 0x9:
+    case 0xB:
+    case 0xD:
+    case 0x1A:
+    case 0x25:
+    case 0x29:
         return 1;
     }
 }

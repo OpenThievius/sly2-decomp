@@ -17,7 +17,8 @@ float PowF_245b58(float, float);
 float GLimitLm__FP2LMf(LM *, float);
 void ConvertHsvToRgb__FP6VECTORT0(VECTOR *, VECTOR *);
 
-/* Gives a colour a fixed hue and saturation, with a value that follows the colour's luminance. */
+/* Gives a colour a fixed hue and saturation, with a value that follows the colour's luminance, while B_003E12C8 is
+   set. */
 void GreyColor_1ed2d8(VECTOR *prgb)
 {
     VECTOR hsv;

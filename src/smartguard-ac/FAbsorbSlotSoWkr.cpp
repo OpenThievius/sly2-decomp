@@ -8,8 +8,8 @@ extern "C" void SetSlotSoState(SLOTSO *, int);
 int FAbsorbSlotSoWkr(SLOTSO *pso, WKR *pwkr)
 {
     int fAbsorbed = FAbsorbSoWkr(pso, pwkr);
-    if (fAbsorbed != 0 && (pwkr->flags & 8) != 0 && pso->state != 5) {
-        SetSlotSoState(pso, 5);
+    if (fAbsorbed != 0 && (pwkr->flags & 8) != 0 && pso->state != SLOTSOS_Break) {
+        SetSlotSoState(pso, SLOTSOS_Break);
         EXPL *pexpl = (EXPL *)pso->field_0x1C8;
         if (pexpl != 0) {
             EXPLSO explso;

@@ -1,14 +1,15 @@
 #include "blot.h"
 #include "sly2.h"
-extern "C" void StopRootSprite(void*);
+#include "fbsprite.h"
+extern "C" void StopRootSprite(SPRITE *);
 extern "C" void SetBlotModal(BLOT*, int);
 
 // Stops the root sprite, leaves the modal list and forgets the label.
 extern "C" void StopBlotLabel(BLOT* blot)
 {
-    StopRootSprite((void *)blot->asprite);
+    StopRootSprite((SPRITE *)blot->asprite);
     if (blot->modal != 0)
-        SetBlotModal(blot, -1);
+        SetBlotModal(blot, BLOT_MODAL_NONE);
     blot->Slot21(0);
     blot->HandleSpliceEvent(6, 0, 0, 0, 0);
     blot->labelTime = 0;

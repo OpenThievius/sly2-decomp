@@ -588,7 +588,7 @@ extern "C" char *strcpy(char *, const char *);
 
 const char *PchzStringFromId(SW *, int);
 
-/* the same, through this part's declarations */
+/* the save variable "dt" of one slot: zero for an empty one */
 static inline float SlotPlayTime_1ADA20(int index)
 {
     SLOT *slot = &B_002E65E0.aslot[index];
@@ -656,13 +656,13 @@ void func_001ADBB8(char *text)
 SAVEPATH *PsavepathNewStack(const char *first, ...);
 
 /* a number save variable of a slot */
-static inline float SaveFloat(SAVEPATH *path, SLOT *slot)
+static inline float GetSaveFloat(SAVEPATH *path, SLOT *slot)
 {
     return RefGetGameSaveValue(path, slot).m_tag.m_g;
 }
 
 /* a whole-number save variable of a slot */
-static inline int SaveInt(SAVEPATH *path, SLOT *slot)
+static inline int GetSaveInt(SAVEPATH *path, SLOT *slot)
 {
     return RefGetGameSaveValue(path, slot).m_tag.m_n;
 }
@@ -671,15 +671,15 @@ static inline int SaveInt(SAVEPATH *path, SLOT *slot)
 extern "C" void func_001ADC40(char *text, int slotIndex)
 {
     SLOT *slot = &B_002E65E0.aslot[slotIndex];
-    float playTime = SaveFloat(B_003DD490.psavepathDt, slot);
+    float playTime = GetSaveFloat(B_003DD490.psavepathDt, slot);
     if (playTime != 0.0f) {
         CStackFrame frame;
         SAVEPATH *path = PsavepathNewStack("episodeBest", 0);
         int episode;
         if (path)
-            episode = SaveInt(path, slot);
+            episode = GetSaveInt(path, slot);
         else
-            episode = SaveInt(B_003DD490.psavepathEpisodeCurrent, slot);
+            episode = GetSaveInt(B_003DD490.psavepathEpisodeCurrent, slot);
         sprintf(text, RO_002A6EC8, PchzStringFromId(&B_003DD490, SidEpisodeName(episode)),
                 NPercentCompleteSaveData((char *)&B_003DD490.savevars, &slot->data));
     } else {

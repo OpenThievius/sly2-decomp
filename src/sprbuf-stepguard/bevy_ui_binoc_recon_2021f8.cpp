@@ -1,16 +1,16 @@
 #include "sly2.h"
-struct R { char p0[0x74]; int count; int list[5]; char p1[0xAC-0x8C]; int blot; };
+#include "recon.h"
 extern int D_002C3588[];
-extern "C" int FReconTargetDone(int);
-extern "C" void PlayBlotSpriteLabelAtDepth(int, int, int);
-extern "C" void bevy_ui_binoc_recon_2021f8(R *recon)
+extern "C" int FReconTargetDone(RECON *);
+extern "C" void PlayBlotSpriteLabelAtDepth(BLOT *, int, int);
+extern "C" void bevy_ui_binoc_recon_2021f8(BINOCRECON *pbinocrecon)
 {
-    for (int ilist = 0; ilist < recon->count; ++ilist) {
-        int target = recon->list[ilist];
-        int id = D_002C3588[ilist];
-        if (FReconTargetDone(target) != 0)
-            PlayBlotSpriteLabelAtDepth(recon->blot, 0x33A, id);
+    for (int ilist = 0; ilist < pbinocrecon->clist; ++ilist) {
+        RECON *precon = pbinocrecon->aptargetList[ilist];
+        int depth = D_002C3588[ilist];
+        if (FReconTargetDone(precon) != 0)
+            PlayBlotSpriteLabelAtDepth(pbinocrecon->pblotA, 0x33A, depth);
         else
-            PlayBlotSpriteLabelAtDepth(recon->blot, 0x33B, id);
+            PlayBlotSpriteLabelAtDepth(pbinocrecon->pblotA, 0x33B, depth);
     }
 }

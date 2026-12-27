@@ -3,7 +3,7 @@
 #include "vu0inline.h"
 #include "runblend.h"
 extern QW g_2a2dd0;
-/* the blend's velocity: each run's velocity by its weight, its first step's length over that of the blended step */
+/* the blend's velocity: each run's velocity, scaled by the run's weight and by its first step's length over the blend aseg's first */
 extern "C" QW CalculateBlrunV(RUNBLEND *prunblend)
 {
     float gLengthBlend = prunblend->pasegbl->pamrsgc->amrsg->gLength;

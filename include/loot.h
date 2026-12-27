@@ -9,8 +9,6 @@
 #include "types.h"
 #endif
 
-/* one 0x2C-byte definition of the table at LOOT::alootdef: SelectLootDef reads the id, func_0013C3B8 fills the entry (its other words
-   are in that function's own view: one reader) */
 /* LOOT::state */
 enum LOOTS {
     LOOTS_NIL = -1,      /* InitPickLoot */
@@ -25,6 +23,8 @@ enum LOOTS {
 
 #define LOOTDEF_MAX 0x20 /* the room of the table while it is loaded */
 
+/* one 0x2C-byte definition of the table at LOOT::alootdef: SelectLootDef reads the id, func_0013C3B8 fills the entry (its other words
+   are in that function's own view: one reader) */
 struct LOOTDEF {
     /* 0x0 */ s32 id;             /* SelectLootDef compares it, func_0013C3B8 sets it */
     /* 0x4 */ s32 field_0x4;       /* func_0013C3B8 sets it (its third argument): one reader, a record of LOOT's own table */

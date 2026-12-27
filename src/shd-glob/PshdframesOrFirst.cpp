@@ -1,22 +1,22 @@
-#include "m2c_macros.h"
+#include "shdframes.h"
 #ifndef __mips__
 #include "sw.h"
 extern SW B_003DD490;
 #endif
 extern "C" {
 
-s32 PshdframesFromOid();                            /* extern */
+SHDFRAMES *PshdframesFromOid(int oid);
 #ifdef __mips__
-extern s32 B_003E1590;
+extern SHDFRAMES *B_003E1590; // B_003DD490.slShdframes.pvFirst
 #else
-#define B_003E1590 (*(s32 *)&B_003DD490.slShdframes)
+#define B_003E1590 (*(SHDFRAMES **)&B_003DD490.slShdframes)
 #endif
 
-s32 PshdframesOrFirst(void) {
-    s32 var_v0 = PshdframesFromOid();
-    if (var_v0 == 0) {
-        var_v0 = B_003E1590;
+SHDFRAMES *PshdframesOrFirst(int oid) {
+    SHDFRAMES *pshdframes = PshdframesFromOid(oid);
+    if (pshdframes == 0) {
+        pshdframes = B_003E1590;
     }
-    return var_v0;
+    return pshdframes;
 }
 }

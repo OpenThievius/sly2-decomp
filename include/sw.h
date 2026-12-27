@@ -28,6 +28,7 @@ struct CLONESET;
 struct PRIPG;
 struct BSPNODE;
 struct TARGET;
+struct EPSEL;
 struct SAVEPATH;
 struct CB;
 struct PZGRAPH;
@@ -372,7 +373,7 @@ struct SW : BASIC {
                                  BindTextCounts prints both ("%d/%d") */
     /* 0x476C */ f32 tEmit; /* HideCountdownBlot clears it; UpdateSwHudBlots */
     /* 0x4770 */ s32 emitStamp; /* UpdateSwHudBlots: the last whole second it played an emitter for */
-    /* 0x4774 */ struct TARGET *ptarget; /* func_0015DA88 */
+    /* 0x4774 */ struct EPSEL *pepsel;  /* the episode-select screen: InitEpsel stores it */
     /* 0x4778 */ s32 cemitter; /* func_001C4848 (adds an emitter, at most 4), func_001C48C0 (walks them): two readers that agree */
     /* 0x477C */ struct EMITTER *aemitter[4]; /* the same two: the emitters the focus changes make follow it */
     u8 unknown_0x478C[0x4];
@@ -531,7 +532,7 @@ SLY2_OFFSET_CHECK(SW, tGuardsFrozen, 0x474C);
 SLY2_OFFSET_CHECK(SW, pwarpActive, 0x3C84);
 SLY2_OFFSET_CHECK(SW, tL3, 0x4754);
 SLY2_OFFSET_CHECK(SW, sTimeScale, 0x475C);
-SLY2_OFFSET_CHECK(SW, ptarget, 0x4774);
+SLY2_OFFSET_CHECK(SW, pepsel, 0x4774);
 SLY2_OFFSET_CHECK(SW, field_0x1838, 0x1838);
 SLY2_OFFSET_CHECK(SW, field_0x3E64, 0x3E64);
 SLY2_OFFSET_CHECK(SW, field_0x45E0, 0x45E0);

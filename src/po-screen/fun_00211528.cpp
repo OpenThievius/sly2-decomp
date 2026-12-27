@@ -45,9 +45,9 @@ extern "C" void func_00211528(void)
     gifsStrips.PackAD(0x4A, 1);
     gifsStrips.PackAD(0x42, 0x4A);
     gifsStrips.PackAD(0x47, 0x31001);
-    for (int y = 0; y < 0x200; y += 0x20) {
-        gifsStrips.PackAD(5, (0x7000 + y * 0x10) | ((s64)GS_FIELD_TOP_SUBPIXELS << 16));
-        gifsStrips.PackAD(5, (0x7200 + y * 0x10) | ((s64)GS_FIELD_BOTTOM_SUBPIXELS << 16));
+    for (int x = 0; x < 0x200; x += 0x20) {
+        gifsStrips.PackAD(5, (0x7000 + x * 0x10) | ((s64)GS_FIELD_TOP_SUBPIXELS << 16));
+        gifsStrips.PackAD(5, (0x7200 + x * 0x10) | ((s64)GS_FIELD_BOTTOM_SUBPIXELS << 16));
     }
     gifsStrips.PackAD(0x4A, 0);
     gifsStrips.PackAD(0x42, 0x44);

@@ -19,4 +19,15 @@ struct CPROG {
     /* 0x5C */ struct RGBA rgbaMode1;
     /* 0x60 */ struct RGBA rgbaMode2;
 };
+
+/* Clears the counts of a progress bar; the colours stay. */
+static inline void ClearProgress(struct CPROG *prog)
+{
+    prog->field_0x0 = 0;
+    prog->mode = 0;
+    prog->remaining = 0;
+    prog->total = 0;
+    prog->max = 0;
+    prog->field_0x10 = 0;
+}
 #endif

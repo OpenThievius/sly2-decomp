@@ -2,19 +2,21 @@
 #include "sohitturner.h"
 #include "clock.h"
 #include "oxa.h"
+#include "sw.h"
 
 extern "C" {
-void RecalcSwOxfFilterForObject(char *, SOHITTURNER *);
-extern char B_003DD490[];
+void RecalcSwOxfFilterForObject(SW *, SOHITTURNER *);
+extern SW B_003DD490;
 extern float g_2a5654;
 }
 
+/* Sets the object the turner passes through and starts its time limit again. */
 extern "C" void func_00180478(SOHITTURNER *psohit, SO *psoIgnore)
 {
     if (psoIgnore != psohit->psoIgnore) {
         psohit->psoIgnore = psoIgnore;
         if (psohit->poxa->owner == psohit) {
-            RecalcSwOxfFilterForObject(B_003DD490, psohit);
+            RecalcSwOxfFilterForObject(&B_003DD490, psohit);
         }
     }
     float dtTouch = psohit->dtTouch;

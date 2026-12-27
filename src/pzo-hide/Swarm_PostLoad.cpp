@@ -31,7 +31,7 @@ void Swarm_PostLoad(SWARM *self)
                 request.cbAlign = 0x10;
                 SWARMRIDER *rider = (SWARMRIDER *)AllocateZeroedFrontMemory(&request);
                 rider->group = group;
-                rider->state = -1;
+                rider->state = SWARMRIDERSTATE_Nil;
                 AppendDlEntry(&group->dl, rider);
             }
         }

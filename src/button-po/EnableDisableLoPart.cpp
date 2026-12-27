@@ -1,4 +1,5 @@
 #include "sly2.h"
+#include "so.h"
 struct SW; struct LO; struct ALO;
 extern "C" void *PloFindSwObject_thunk(SW*, int, int, LO*);
 extern "C" int FIsBasicDerivedFrom(void*, int);
@@ -11,7 +12,7 @@ extern "C" void EnableDisableLoPart(SW* psw, int fShow, int oid, int oidGlob, AL
         palo = paloDefault;
     else
         palo = (ALO*)PloFindSwObject_thunk(psw, 4, oid, ploContext);
-    if (palo != 0 && FIsBasicDerivedFrom(palo, 0x30) != 0) {
+    if (palo != 0 && FIsBasicDerivedFrom(palo, CID_SO) != 0) {
         if (fShow != 0)
             func_001F6AC8(palo, oidGlob);
         else

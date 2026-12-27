@@ -2,18 +2,18 @@
 #include "gamesave.h"
 #include "cref.h"
 #include "job.h"
-extern "C" CRef RefGetGameSaveValue(void *, SAVEDATA *);
+extern "C" CRef RefGetGameSaveValue(SAVEPATH *, SAVEDATA *);
 void RestoreTaskStateFromSave(TASK *task)
 {
     int state = 0;
     int forced = 0;
-    s32 *pathState = task->pathState;
-    if (pathState[0] != 0) {
+    SAVEPATH *pathState = &task->pathState;
+    if (pathState->csym != 0) {
         int value = RefGetGameSaveValue(pathState, &B_003D4A60).m_tag.m_n;
         state = value;
     }
-    s32 *pathForced = task->pathForced;
-    if (pathForced[0] != 0) {
+    SAVEPATH *pathForced = &task->pathForced;
+    if (pathForced->csym != 0) {
         int value = RefGetGameSaveValue(pathForced, &B_003D4A60).m_tag.m_n;
         forced = value;
     }

@@ -18,7 +18,7 @@ enum {
 extern "C" int FlushMovieToIpu(sceMpeg *, sceMpegCbData *, CMpeg *mpeg)
 {
     void *work[16]; /* the padding, then the IPU's queue output, which is only a vtable pointer */
-    while (mpeg->qVideo.cbData <= IPU_TRANSFER_BYTES - 1) {
+    while (mpeg->qVideo.cbData < IPU_TRANSFER_BYTES) {
         int feedResult = FeedMovieDecoder(mpeg, 1);
         if (feedResult == MOVIE_FEED_END) {
             memset(work, 0, IPU_PADDING_BYTES);

@@ -37,6 +37,7 @@ struct ALLOC {
 
 struct CAry { void *data; int count; int max; int elemSize; ALLOC *alloc0; ALLOC *alloc; };
 
+/* CAry under the name the symbol of func_00116D28 carries */
 struct Holder116D28 : CAry {};
 
 // releases the array's block and empties it

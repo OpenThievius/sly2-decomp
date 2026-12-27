@@ -43,12 +43,10 @@ static inline int *BeginPacket(DMAS *dmas, void *ditherPacket) {
 }
 static inline void AddClear(DMAS *dmas, void *clearPacket) {
     int *cursor = dmas->piCur;
-    if (((sptr)cursor & 0xF) != 0xC) {
-        do {
-            *cursor = 0;
-            dmas->piCur += 1;
-            cursor = dmas->piCur;
-        } while (((sptr)cursor & 0xF) != 0xC);
+    while (((sptr)cursor & 0xF) != 0xC) {
+        *cursor = 0;
+        dmas->piCur += 1;
+        cursor = dmas->piCur;
     }
     AddQuadwords(dmas, VIF_DIRECT | CLEAR_PACKET_QUADWORDS, clearPacket, CLEAR_PACKET_QUADWORDS);
 }

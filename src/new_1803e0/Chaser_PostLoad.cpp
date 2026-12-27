@@ -3,11 +3,14 @@
 #include "so.h"
 #include "xf.h"
 #include "crv.h"
+
+#define CHASER_STATES 5
+
 extern "C" {
-CRV *PcrvNew(s32 oid, s32 ccv);                      /* extern */
-void SetXfKind(SO *pso, XF *pxf, s32 kind);          /* extern */
-void func_0017F138(CHASER *pchaser);                 /* extern */
-void func_0017F408(LO *ploContext, s32 centry, ANIMENTRY *aentry); /* extern */
+CRV *PcrvNew(s32 oid, s32 ccv);
+void SetXfKind(SO *pso, XF *pxf, s32 kind);
+void func_0017F138(CHASER *pchaser);
+void func_0017F408(LO *ploContext, s32 centry, ANIMENTRY *aentry);
 
 void Chaser_PostLoad(CHASER *pchaser) {
     func_0017F138(pchaser);
@@ -18,7 +21,7 @@ void Chaser_PostLoad(CHASER *pchaser) {
     if (pchaser->pxfAngular != 0) {
         SetXfKind(pchaser, pchaser->pxfAngular, 2);
     }
-    func_0017F408(pchaser, 5, pchaser->aentry);
+    func_0017F408(pchaser, CHASER_STATES, pchaser->aentry);
 }
 
 }

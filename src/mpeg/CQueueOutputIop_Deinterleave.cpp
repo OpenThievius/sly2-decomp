@@ -15,41 +15,35 @@ void CopyAb__FPvT0Ui(void *, void *, unsigned);
    with each channel's data in a block of its own. */
 void CQueueOutputIop_Deinterleave(CQueueOutputIop *queue, int byteCount, char *data)
 {
-    char frame[0x10];
+    CSTACKFRAME frame;
     ALLOCREQ request;
-    int format = queue->wfmt;
-    if (format == AUDIO_FORMAT_CHANNEL_BLOCKS && queue->cChannel != 1) {
-        CStackFrame_Construct(frame);
+    if (queue->wfmt == AUDIO_FORMAT_CHANNEL_BLOCKS && queue->cChannel != 1) {
+        CStackFrame_Construct(&frame);
         char *group = data;
-        int groupBytes = queue->cChannel << 10;
+        int groupBytes = queue->cChannel * AUDIO_BLOCK_BYTES;
         request.cb = groupBytes;
-        ALLOCREQ *requestPointer = &request;
-        requestPointer->cbAlign = format; /* 0x10 too */
-        char *splitGroup = (char *)AllocateBackMemory(requestPointer);
+        ALLOCREQ *prequest = &request;
+        prequest->cbAlign = 0x10;
+        char *splitGroup = (char *)AllocateBackMemory(prequest);
         int left = byteCount;
         while (left != 0) {
-            {
-                int channel = 0;
-                int chunkInChannel = 0;
-                int offset = 0;
-                while (offset < groupBytes) {
-                    int chunkBytes = queue->cbChunk;
-                    int channelOffset = channel << 10;
-                    channel++;
-                    CopyAb__FPvT0Ui(splitGroup + (channelOffset + chunkInChannel * chunkBytes), group + offset, chunkBytes);
-                    if (!(channel < queue->cChannel)) {
-                        chunkInChannel++;
-                        channel = 0;
-                    }
-                    offset += queue->cbChunk;
+            int channel = 0;
+            int chunkInChannel = 0;
+            for (int offset = 0; offset < groupBytes; offset += queue->cbChunk) {
+                int chunkBytes = queue->cbChunk;
+                int channelOffset = channel * AUDIO_BLOCK_BYTES;
+                channel++;
+                CopyAb__FPvT0Ui(splitGroup + (channelOffset + chunkInChannel * chunkBytes), group + offset, chunkBytes);
+                if (channel >= queue->cChannel) {
+                    chunkInChannel++;
+                    channel = 0;
                 }
-                char *destination = group;
-                CopyAb__FPvT0Ui(destination, splitGroup, groupBytes);
-                group += groupBytes;
             }
+            CopyAb__FPvT0Ui(group, splitGroup, groupBytes);
+            group += groupBytes;
             left -= groupBytes;
         }
-        CStackFrame_Destructor(frame, 2);
+        CStackFrame_Destructor(&frame, 2);
     }
 }
 }

@@ -74,7 +74,7 @@ struct ATTACHCYL {
     u8 unknown_0x3C[0xE0 - 0x3C];
     /* 0xE0 */ struct MEMBER member;
     /* 0x104 */ struct BYTES8 kept; /* AttachCyl_Clone */
-    /* 0x10C */ f32 heightOffset;   /* the cylinder's radius: AttachCyl_GetParam and _GetPosFromParam turn angles into arc lengths with it */
+    /* 0x10C */ f32 heightOffset;   /* the cylinder's radius: AttachCyl_GetParam and _GetPosFromParam convert between angles and arc lengths with it */
 };
 
 /* a flat attachment: an XFM with a MEMBER at +0xE0 */

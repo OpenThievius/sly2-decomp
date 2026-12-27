@@ -8,6 +8,6 @@ void PauseMenu_SetState(PAUSEMENU *pmenu, s32 state);
 /* Puts the save's options back; pitem is not used. */
 void PauseMenu_CancelOption(PAUSEMENU *pmenu, PAUSEITEM *pitem) {
     ApplyOptionsFromSave(&B_003D4A60);
-    PauseMenu_SetState(pmenu, 9);
+    PauseMenu_SetState(pmenu, PAUSESTATE_AdjustEnd);
 }
 }

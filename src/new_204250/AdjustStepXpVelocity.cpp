@@ -7,6 +7,10 @@
 
 struct SMP;
 
+/* the most the ground contact changes the speed along its normal, away from the ground and into it */
+#define STEP_GROUND_PUSH_ACCELERATION 9000.0f
+#define STEP_GROUND_PULL_ACCELERATION -4500.0f
+
 extern "C" {
 extern SMP D_002C3C98;
 extern SMP D_002C3CA8;
@@ -19,26 +23,25 @@ void AdjustStepXpVelocity(STEP *pstep, XP *pxp, int ixpd)
     if (pxp->kind == 0xE) {
         float svCompress;
         float svExpand;
-        float sv = LaneX(DotProduct(VectorSub(pxp->axpd[0].vel, pxp->axpd[1].vel), pxp->normal));
+        float svNormal = LaneX(DotProduct(VectorSub(pxp->axpd[0].vel, pxp->axpd[1].vel), pxp->normal));
         GSmooth__FfffP3SMPPf(pxp->gScale, pstep->zHullLowest, g_2dded0.dt, &D_002C3C98, &svCompress);
         GSmooth__FfffP3SMPPf(pxp->gScale, 0.0f, g_2dded0.dt, &D_002C3CA8, &svExpand);
-        sv = sv > svCompress ? sv : svCompress;
-        if (sv < svExpand) {
-            float dsvMax = g_2dded0.dt * 9000.0f;
-            float dsvWanted = svExpand - sv;
-            sv += dsvWanted < dsvMax ? dsvWanted : dsvMax;
+        svNormal = svNormal > svCompress ? svNormal : svCompress;
+        if (svNormal < svExpand) {
+            float dsvMax = g_2dded0.dt * STEP_GROUND_PUSH_ACCELERATION;
+            float dsvWanted = svExpand - svNormal;
+            svNormal += dsvWanted < dsvMax ? dsvWanted : dsvMax;
         } else {
-            float dsvMin = g_2dded0.dt * -4500.0f;
-            float dsvWanted = svExpand - sv;
-            sv += dsvWanted > dsvMin ? dsvWanted : dsvMin;
+            float dsvMin = g_2dded0.dt * STEP_GROUND_PULL_ACCELERATION;
+            float dsvWanted = svExpand - svNormal;
+            svNormal += dsvWanted > dsvMin ? dsvWanted : dsvMin;
         }
         XPD *pxpd = &pxp->axpd[ixpd];
-        /* retail reads the rows through the address of matHeading, kept in a register */
         const QW *prow = pstep->matHeading.row;
         QW normal = pxp->normal;
         QW velGoal = TransformVector(pstep->velGoal, prow[0], prow[1], prow[2]);
         QW velTangent = VectorSub(velGoal, VectorScaleX(normal, DotProduct(velGoal, normal)));
-        QW scaleNormal = VectorHolderFromFloat(-sv).m_q;
+        QW scaleNormal = VectorHolderFromFloat(-svNormal).m_q;
         QW scaleTangent = VectorHolderFromValue(pstep->uTarget).m_q;
         pxpd->vel = ScaleAddTwoX(pxpd->vel, normal, scaleNormal, velTangent, scaleTangent);
         pxp->gScale += pstep->zHullLowest - pstep->vecLocal.z;

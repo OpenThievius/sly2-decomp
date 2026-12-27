@@ -6,33 +6,32 @@ void UpdateSpriteInstance(float, SPRITE *, int, AFFINE2D *, RGBA *, RGBA *);
 }
 void SeekSpriteInstanceTime(float t, SPRITE *sprite, int iinst, SLOT *slot)
 {
-    struct { AFFINE2D mat; RGBA add[4]; RGBA mul[4]; RGBA ca[4]; RGBA cm[4]; RGBA cm2[4]; } l;
+    /* each colour has a quadword of its own */
+    struct { AFFINE2D xf; RGBA add[4]; RGBA mul[4]; RGBA addPass[4]; RGBA mulPass[4]; RGBA mulSeek[4]; } args;
     if (sprite->insts[iinst].ilabel < 0)
         return;
     float dt = sprite->labels[sprite->insts[iinst].ilabel].dt;
-    float lo = 0.0f;
-    lo = lo < t ? t : lo;
-    float tc = lo < dt ? lo : dt;
+    float tc = GClamp(t, 0.0f, dt);
     if (slot != 0) {
-        l.mat = slot->xf;
-        l.add[0] = slot->rgbaAdd;
-        l.mul[0] = slot->rgbaMul;
+        args.xf = slot->xf;
+        args.add[0] = slot->rgbaAdd;
+        args.mul[0] = slot->rgbaMul;
     } else {
-        SPRITEMOVIE *movie = sprite->pmovie;
-        int index = (int)(sprite - movie->asprite);
-        if (!FindSpriteTransform(movie, index, &l.mat, l.add, l.mul, 0, 0))
+        SPRITEMOVIE *pmovie = sprite->pmovie;
+        int isprite = (int)(sprite - pmovie->asprite);
+        if (!FindSpriteTransform(pmovie, isprite, &args.xf, args.add, args.mul, 0, 0))
             return;
     }
     ClearSpriteInstance(sprite, iinst);
     sprite->insts[iinst].t = 0.0f;
     sprite->insts[iinst].ikeyNext = 0;
     sprite->insts[iinst].fPaused = 0;
-    l.ca[0] = l.add[0];
-    l.cm[0] = l.mul[0];
-    UpdateSpriteInstance(0.0f, sprite, iinst, &l.mat, l.ca, l.cm);
+    args.addPass[0] = args.add[0];
+    args.mulPass[0] = args.mul[0];
+    UpdateSpriteInstance(0.0f, sprite, iinst, &args.xf, args.addPass, args.mulPass);
     sprite->insts[iinst].fPaused = 0;
-    l.ca[0] = l.add[0];
-    l.cm2[0] = l.mul[0];
-    UpdateSpriteInstance(tc, sprite, iinst, &l.mat, l.ca, l.cm2);
+    args.addPass[0] = args.add[0];
+    args.mulSeek[0] = args.mul[0];
+    UpdateSpriteInstance(tc, sprite, iinst, &args.xf, args.addPass, args.mulSeek);
     sprite->insts[iinst].fPaused = 1;
 }

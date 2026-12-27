@@ -1,21 +1,13 @@
 #include "sly2.h"
 #include "fbsprite.h"
-struct TMP { union { AFFINE2D dummy; struct { RGBA t0; char p0[12]; RGBA t1; char p1[12]; } c; } v; union { AFFINE2D lerped; struct { RGBA t2; char p2[12]; RGBA t3; } c; } u; };
+/* two quadword-aligned temporaries, each a transform or a pair of colours */
+struct SCRATCH {
+    union { AFFINE2D xf; struct { RGBA rgba0; u8 unknown_0x4[12]; RGBA rgba1; u8 unknown_0x14[12]; } colors; } first;
+    union { AFFINE2D xf; struct { RGBA rgba0; u8 unknown_0x4[12]; RGBA rgba1; } colors; } second;
+};
 extern "C" void ClearSle(void *);
 extern "C" void CombineColorTransforms(RGBA *, RGBA *, RGBA *, RGBA *, RGBA *, RGBA *);
 
-static inline AFFINE2D Mult(const AFFINE2D &child, const AFFINE2D &parent)
-{
-    AFFINE2D product;
-    float ca = child.a, cb = child.b, cc = child.c, cd = child.d, ce = child.e, cf = child.f;
-    product.a = ca * parent.a + cb * parent.c;
-    product.b = ca * parent.b + cb * parent.d;
-    product.c = cc * parent.a + cd * parent.c;
-    product.d = cc * parent.b + cd * parent.d;
-    product.e = ce * parent.a + cf * parent.c + parent.e;
-    product.f = ce * parent.b + cf * parent.d + parent.f;
-    return product;
-}
 static inline float ItoF(int v) { return (float)v; }
 // steer-ok: returns char, not unsigned char: the insn count before GCSE decides which of two equal-priority addresses gets the lower register (matching.md "Register allocation"); the code is otherwise identical
 static inline char LerpByte(int from, int to, float u)
@@ -41,55 +33,55 @@ extern "C" void RefreshSpriteInstance(float dt, SPRITELABEL *label, int iinst, A
         AFFINE2D xf;
         RGBA outAdd, outMul;
         RGBA mulSlot, addSlot;
-        TMP tmp;
+        SCRATCH scratch;
         if (slot->fTween != 0 && slot->pxfTo != 0) {
             float u = (t - slot->tFrom) / (slot->tTo - slot->tFrom);
             const float *from = &slot->pxfFrom->a;
             const float *to = &slot->pxfTo->a;
-            float *out = &tmp.u.lerped.a;
+            float *out = &scratch.second.xf.a;
             for (int ig = 0; ig < 6; ig++) {
                 out[ig] = (1.0f - u) * from[ig] + u * to[ig];
             }
-            tmp.v.dummy = tmp.u.lerped;
-            xf = tmp.u.lerped;
-            tmp.v.c.t1 = slot->rgbaAddFrom;
-            tmp.u.c.t2 = slot->rgbaAddTo;
-            tmp.u.c.t3.r = LerpByte((unsigned char)tmp.v.c.t1.r, (unsigned char)tmp.u.c.t2.r, u);
-            tmp.u.c.t3.g = LerpByte((unsigned char)tmp.v.c.t1.g, (unsigned char)tmp.u.c.t2.g, u);
-            tmp.u.c.t3.b = LerpByte((unsigned char)tmp.v.c.t1.b, (unsigned char)tmp.u.c.t2.b, u);
-            tmp.u.c.t3.a = LerpByte((unsigned char)tmp.v.c.t1.a, (unsigned char)tmp.u.c.t2.a, u);
-            tmp.v.c.t0 = tmp.u.c.t3;
-            addSlot = tmp.v.c.t0;
-            tmp.v.c.t1 = slot->rgbaMulFrom;
-            tmp.u.c.t2 = slot->rgbaMulTo;
-            tmp.u.c.t3.r = LerpByte((unsigned char)tmp.v.c.t1.r, (unsigned char)tmp.u.c.t2.r, u);
-            tmp.u.c.t3.g = LerpByte((unsigned char)tmp.v.c.t1.g, (unsigned char)tmp.u.c.t2.g, u);
-            tmp.u.c.t3.b = LerpByte((unsigned char)tmp.v.c.t1.b, (unsigned char)tmp.u.c.t2.b, u);
-            tmp.u.c.t3.a = LerpByte((unsigned char)tmp.v.c.t1.a, (unsigned char)tmp.u.c.t2.a, u);
-            tmp.v.c.t0 = tmp.u.c.t3;
-            mulSlot = tmp.v.c.t0;
+            scratch.first.xf = scratch.second.xf;
+            xf = scratch.second.xf;
+            scratch.first.colors.rgba1 = slot->rgbaAddFrom;
+            scratch.second.colors.rgba0 = slot->rgbaAddTo;
+            scratch.second.colors.rgba1.r = LerpByte((unsigned char)scratch.first.colors.rgba1.r, (unsigned char)scratch.second.colors.rgba0.r, u);
+            scratch.second.colors.rgba1.g = LerpByte((unsigned char)scratch.first.colors.rgba1.g, (unsigned char)scratch.second.colors.rgba0.g, u);
+            scratch.second.colors.rgba1.b = LerpByte((unsigned char)scratch.first.colors.rgba1.b, (unsigned char)scratch.second.colors.rgba0.b, u);
+            scratch.second.colors.rgba1.a = LerpByte((unsigned char)scratch.first.colors.rgba1.a, (unsigned char)scratch.second.colors.rgba0.a, u);
+            scratch.first.colors.rgba0 = scratch.second.colors.rgba1;
+            addSlot = scratch.first.colors.rgba0;
+            scratch.first.colors.rgba1 = slot->rgbaMulFrom;
+            scratch.second.colors.rgba0 = slot->rgbaMulTo;
+            scratch.second.colors.rgba1.r = LerpByte((unsigned char)scratch.first.colors.rgba1.r, (unsigned char)scratch.second.colors.rgba0.r, u);
+            scratch.second.colors.rgba1.g = LerpByte((unsigned char)scratch.first.colors.rgba1.g, (unsigned char)scratch.second.colors.rgba0.g, u);
+            scratch.second.colors.rgba1.b = LerpByte((unsigned char)scratch.first.colors.rgba1.b, (unsigned char)scratch.second.colors.rgba0.b, u);
+            scratch.second.colors.rgba1.a = LerpByte((unsigned char)scratch.first.colors.rgba1.a, (unsigned char)scratch.second.colors.rgba0.a, u);
+            scratch.first.colors.rgba0 = scratch.second.colors.rgba1;
+            mulSlot = scratch.first.colors.rgba0;
         } else {
             xf = *slot->pxfFrom;
             addSlot = slot->rgbaAddFrom;
             mulSlot = slot->rgbaMulFrom;
         }
-        tmp.u.lerped.a = xf.a * pxf->a + xf.b * pxf->c;
-        tmp.u.lerped.b = xf.a * pxf->b + xf.b * pxf->d;
-        tmp.u.lerped.c = xf.c * pxf->a + xf.d * pxf->c;
-        tmp.u.lerped.d = xf.c * pxf->b + xf.d * pxf->d;
-        tmp.u.lerped.e = xf.e * pxf->a + xf.f * pxf->c + pxf->e;
-        tmp.u.lerped.f = xf.e * pxf->b + xf.f * pxf->d + pxf->f;
-        tmp.v.dummy = tmp.u.lerped;
-        xf = tmp.u.lerped;
-        tmp.v.c.t0 = *prgbaMul;
-        tmp.v.c.t1 = *prgbaAdd;
-        tmp.u.c.t2 = mulSlot;
-        tmp.u.c.t3 = addSlot;
-        CombineColorTransforms(&tmp.v.c.t0, &tmp.v.c.t1, &tmp.u.c.t2, &tmp.u.c.t3, &outMul, &outAdd);
+        scratch.second.xf.a = xf.a * pxf->a + xf.b * pxf->c;
+        scratch.second.xf.b = xf.a * pxf->b + xf.b * pxf->d;
+        scratch.second.xf.c = xf.c * pxf->a + xf.d * pxf->c;
+        scratch.second.xf.d = xf.c * pxf->b + xf.d * pxf->d;
+        scratch.second.xf.e = xf.e * pxf->a + xf.f * pxf->c + pxf->e;
+        scratch.second.xf.f = xf.e * pxf->b + xf.f * pxf->d + pxf->f;
+        scratch.first.xf = scratch.second.xf;
+        xf = scratch.second.xf;
+        scratch.first.colors.rgba0 = *prgbaMul;
+        scratch.first.colors.rgba1 = *prgbaAdd;
+        scratch.second.colors.rgba0 = mulSlot;
+        scratch.second.colors.rgba1 = addSlot;
+        CombineColorTransforms(&scratch.first.colors.rgba0, &scratch.first.colors.rgba1, &scratch.second.colors.rgba0, &scratch.second.colors.rgba1, &outMul, &outAdd);
         if (slot->pchar != 0) {
-            tmp.v.c.t0 = outAdd;
-            tmp.v.c.t1 = outMul;
-            UpdateMovieCharacter(slot->pchar, slot, dt, &xf, &tmp.v.c.t0, &tmp.v.c.t1);
+            scratch.first.colors.rgba0 = outAdd;
+            scratch.first.colors.rgba1 = outMul;
+            UpdateMovieCharacter(slot->pchar, slot, dt, &xf, &scratch.first.colors.rgba0, &scratch.first.colors.rgba1);
         }
         slot->tUpdated = t;
         slot->xf = xf;

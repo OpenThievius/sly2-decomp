@@ -90,8 +90,8 @@ extern "C" int func_00227D20(VOLUME *pvolume, QW pos, float radius)
     char frame[0x10];
     ALLOCREQ request;
     CStackFrame_Construct(frame);
-    int cnodeMax = 0x1554;
-    int cnodeClamped = cnodeMax < pvolume->cnode ? 0x1555 : pvolume->cnode;
+    int cnodeLimit = 0x1554;
+    int cnodeClamped = cnodeLimit < pvolume->cnode ? 0x1555 : pvolume->cnode;
     int cnode = cnodeClamped;
     ALLOCREQ *prequest = &request;
     prequest->cb = cnodeClamped * 12;

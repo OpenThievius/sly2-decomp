@@ -9,6 +9,14 @@
 #include "job.h"
 #include "blot.h"
 
+/* RECON::vis: how much of the way to the target is blocked */
+enum RECONVIS {
+    RECONVIS_Unknown = 0,
+    RECONVIS_Clear = 1,   /* no line of sight is blocked */
+    RECONVIS_Hidden = 2,  /* all four are */
+    RECONVIS_Partial = 3  /* some are */
+};
+
 struct RECON : XFM {
     /* 0xE0 */ f32 radius;        /* LoadReconFromBrx sets 75.0 before loading; it fills radiusDefault from it when that stays 0 */
     /* 0xE4 */ f32 radiusDefault; /* LoadReconFromBrx */
@@ -20,7 +28,7 @@ struct RECON : XFM {
     /* 0xFC */ s32 stream;        /* InitRecon sets -1; bevy_ui_binoc_recon_202768 (the stream of the binocular state 9) */
     /* 0x100 */ LO *plink;        /* ShowReconLinks, HideReconLinks, UpdateReconLinkFades, FReconTargetPickable (the linked object) */
     /* 0x104 */ f32 range;        /* LoadReconFromBrx sets 5000.0; UpdateReconLinkFades compares the distance with it */
-    /* 0x108 */ s32 vis;          /* ClearReconVisibility clears it */
+    /* 0x108 */ s32 vis;          /* a RECONVIS: ProbeReconTargetVisibility sets it, ClearReconVisibility clears it */
     /* 0x10C */ s32 fAlt;         /* bevy_ui_binoc_recon_202d38: the target only shows field_0x110's text */
     /* 0x110 */ s32 field_0x110;  /* InitRecon sets -1 */
     u8 unknown_0x114[0xC];
@@ -42,7 +50,7 @@ struct BINOCRECON {
     /* 0x9C */ f32 tLabel;        /* bevy_ui_binoc_recon_202d38: when label 0x35B was started; it stops after 5 s */
     /* 0xA0 */ s32 grfSaved;      /* bevy_ui_binoc_recon_202768 */
     /* 0xA4 */ void *pobjWipe;    /* fun_00201dc8 stores the object PloFindSwObject_thunk finds for 0x602 (bevy_ui_binoc_recon_202768 reads it as the wipe argument) */
-    /* 0xA8 */ LO **pplo;         /* the focus object: fun_00201dc8 asks it whether it is class 0x35 */
+    /* 0xA8 */ struct BINOC *pbinoc; /* the binoculars the screen belongs to: InitBinocHud hands them to func_00201D78 */
     /* 0xAC */ BLOT *pblotA;      /* fun_00201dc8, bevy_ui_binoc_recon_202768 */
     /* 0xB0 */ BLOT *pblotB;
     /* 0xB4 */ s32 fStop;         /* bevy_ui_binoc_recon_202d38 sets it when every target is done, then stops the binoculars */

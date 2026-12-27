@@ -1,64 +1,48 @@
 #include "blot.h"
 #include "ee.h"
-#include "vifs.h"
+#include "vifpacket.h"
 #include "drawentry.h"
 extern "C" {
 extern VIFS g_2dea28;
 extern char VU1_START_0[], VU1_ENTRY_C0[], VU1_ENTRY_100[];
 DRAWENTRY *AddDrawEntry(void);
-static inline void Pad(VIFS *pv) { while ((sptr)pv->pbCur & 0xF) { *(int *)pv->pbCur = 0; pv->pbCur = pv->pbCur + 4; } }
-static inline void Emit(VIFS *pv, unsigned first, unsigned second)
+/* calls the two VU1 programs, flushing before and after */
+static inline void AddVifMscalPair(VIFS *pv, unsigned first, unsigned second)
 {
-    *(int *)pv->pbCur = 0x13000000;
-    *(unsigned *)(pv->pbCur += 4) = first | 0x14000000;
-    *(unsigned *)(pv->pbCur += 4) = second | 0x14000000;
-    *(int *)(pv->pbCur += 4) = 0x13000000;
+    *(int *)pv->pbCur = VIF_CODE_FLUSHA;
+    *(unsigned *)(pv->pbCur += 4) = first | VIF_CODE_MSCAL;
+    *(unsigned *)(pv->pbCur += 4) = second | VIF_CODE_MSCAL;
+    *(int *)(pv->pbCur += 4) = VIF_CODE_FLUSHA;
     pv->pbCur += 4;
 }
-void func_00217298(BLOT *self, int kind, int unused, float base)
+void func_00217298(BLOT *pblot, int kind, int unused, float base)
 {
     u8 *tag = g_2dea28.pbCur;
-    *(s64 *)tag = 0x10000000;
+    *(s64 *)tag = DMA_TAG_CNT;
     g_2dea28.pbCur += 0x10;
     switch (kind) {
     case 1:
-        *(int *)g_2dea28.pbCur = 0x13000000;
-        *(unsigned *)(g_2dea28.pbCur += 4) = (unsigned)((uptr)VU1_START_0 >> 3) | 0x14000000;
-        *(unsigned *)(g_2dea28.pbCur += 4) = (unsigned)((uptr)(VU1_ENTRY_C0) >> 3) | 0x14000000;
-        *(int *)(g_2dea28.pbCur += 4) = 0x13000000;
-        g_2dea28.pbCur += 4;
+        AddVifMscalPair(&g_2dea28, (unsigned)((uptr)VU1_START_0 >> 3), (unsigned)((uptr)VU1_ENTRY_C0 >> 3));
         break;
     case 2:
-        *(int *)g_2dea28.pbCur = 0x13000000;
-        *(unsigned *)(g_2dea28.pbCur += 4) = (unsigned)((uptr)(VU1_START_0 + 0x30) >> 3) | 0x14000000;
-        *(unsigned *)(g_2dea28.pbCur += 4) = (unsigned)((uptr)(VU1_ENTRY_C0) >> 3) | 0x14000000;
-        *(int *)(g_2dea28.pbCur += 4) = 0x13000000;
-        g_2dea28.pbCur += 4;
+        AddVifMscalPair(&g_2dea28, (unsigned)((uptr)(VU1_START_0 + 0x30) >> 3), (unsigned)((uptr)VU1_ENTRY_C0 >> 3));
         break;
     case 3:
-        *(int *)g_2dea28.pbCur = 0x13000000;
-        *(unsigned *)(g_2dea28.pbCur += 4) = (unsigned)((uptr)(VU1_ENTRY_100) >> 3) | 0x14000000;
-        *(unsigned *)(g_2dea28.pbCur += 4) = (unsigned)((uptr)(VU1_START_0 + 0x60) >> 3) | 0x14000000;
-        *(int *)(g_2dea28.pbCur += 4) = 0x13000000;
-        g_2dea28.pbCur += 4;
+        AddVifMscalPair(&g_2dea28, (unsigned)((uptr)VU1_ENTRY_100 >> 3), (unsigned)((uptr)(VU1_START_0 + 0x60) >> 3));
         break;
     case 4:
-        *(int *)g_2dea28.pbCur = 0x13000000;
-        *(unsigned *)(g_2dea28.pbCur += 4) = (unsigned)((uptr)(VU1_ENTRY_100) >> 3) | 0x14000000;
-        *(unsigned *)(g_2dea28.pbCur += 4) = (unsigned)((uptr)(VU1_START_0 + 0x90) >> 3) | 0x14000000;
-        *(int *)(g_2dea28.pbCur += 4) = 0x13000000;
-        g_2dea28.pbCur += 4;
+        AddVifMscalPair(&g_2dea28, (unsigned)((uptr)VU1_ENTRY_100 >> 3), (unsigned)((uptr)(VU1_START_0 + 0x90) >> 3));
         break;
     }
-    Pad(&g_2dea28);
+    PadVif(&g_2dea28);
     *(int *)tag |= (int)((g_2dea28.pbCur - tag) >> 4) - 1;
-    *(s64 *)g_2dea28.pbCur = 0x60000000;
+    *(s64 *)g_2dea28.pbCur = DMA_TAG_RET;
     g_2dea28.pbCur += 0x10;
-    DRAWENTRY *slot = AddDrawEntry();
-    slot->kind = 0x15;
-    float scaled = (float)(self->order << 0x12);
-    slot->pqwPacket = (u32 *)(EE_PHYSICAL((sptr)tag));
-    slot->nExtra = 0;
-    slot->zSort = base + scaled;
+    DRAWENTRY *pentry = AddDrawEntry();
+    pentry->kind = 0x15;
+    float scaled = (float)(pblot->order << 0x12);
+    pentry->pqwPacket = (u32 *)EE_PHYSICAL((sptr)tag);
+    pentry->nExtra = 0;
+    pentry->zSort = base + scaled;
 }
 }

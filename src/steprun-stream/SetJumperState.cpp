@@ -10,7 +10,7 @@
 #include "clock.h"
 // SetJumperState: enters a state of a jump, the launch of an SO along a ballistic arc. State 1 launches: the flight time comes from the guided
 // launch solver or the animation, at least the shortest one; the SO gets the velocity that lands it on the target and the gravity scaled
-// by the animation's speed, and a guided jump aims a look-at at the predicted landing.
+// by the square of the animation's rate, and a guided jump aims a look-at at the predicted landing.
 extern char D_3DD490[];
 extern "C" {
 void ApplyAsegToHandle(void *paseg, STEP *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega);

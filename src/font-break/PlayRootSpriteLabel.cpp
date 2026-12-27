@@ -1,6 +1,6 @@
 #include "fbsprite.h"
 extern "C" {
-void PlayRootSpriteLabelIndex(SPRITE *, int, int);
+void PlayRootSpriteLabelIndex(SPRITE *, int);
 
 void PlayRootSpriteLabel(SPRITE *sprite, int label) {
     if (sprite->fRoot) {
@@ -11,7 +11,7 @@ void PlayRootSpriteLabel(SPRITE *sprite, int label) {
             }
             if (index >= sprite->clabel) index = 0;
         }
-        PlayRootSpriteLabelIndex(sprite, index, label);
+        PlayRootSpriteLabelIndex(sprite, index);
     }
 }
 }

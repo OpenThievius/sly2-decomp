@@ -5,15 +5,10 @@
 #include "basicvptr.h"
 extern "C" SW B_003DD490;
 extern "C" char D_002CE2B8;
+#include "basichold.h"
 extern "C" void *PvAllocSlotheapImpl(void *);
 extern "C" void AppendDlEntry(void *, void *);
 extern "C" void CFramePtr_Assign(void *, CFrame *);
-/* holds a reference to the hit effect while in scope */
-struct REFHITFX {
-    HITFX *phitfx;
-    REFHITFX(HITFX *phitfxHeld) { phitfx = phitfxHeld; phitfx->OnAdd(); }
-    ~REFHITFX() { phitfx->Slot2(); }
-};
 extern "C" void PhitfxSpawn_156548(HITFXDEF *pdef, QW pos, LO *ploTarget, HITFX **pphitfx)
 {
     HITFX *phitfx = (HITFX *)PvAllocSlotheapImpl(&B_003DD490.slotheapHitfx);
@@ -30,7 +25,7 @@ extern "C" void PhitfxSpawn_156548(HITFXDEF *pdef, QW pos, LO *ploTarget, HITFX 
     phitfx->level = pdef->field_0x64;
     AppendDlEntry(&B_003DD490.dlHitfx, phitfx);
     phitfx->OnAdd();
-    REFHITFX ref(phitfx);
+    BASICHOLD hold(phitfx);
     CFramePtr_Assign(&phitfx->pframe, pdef->pframe);
     if (pphitfx) *pphitfx = phitfx;
     phitfx->HandleSpliceEvent(2, 0, 0, 0, 0);

@@ -1,42 +1,14 @@
 #include "sly2.h"
 #include "job.h"
 #include "stackframe.h"
-/* The reference cell, 8 bytes: the declared copy constructor makes it a BLKmode aggregate in g++ 2.95 (a 16-byte stack slot,
-   returned through memory) as in retail (docs/contributing/exceptions.md "Frames"). */
-struct CRefX { int tagk; int n; CRefX() {} CRefX(const CRefX &); };
 #include "sw.h"
 #include "jobmgr.h"
-struct CTaskHold {
-    JOB *pother;
-    TASK *ptask;
-    int saveF4;
-    int saveF8;
-    CTaskHold(TASK *task, int value)
-    {
-        pother = 0;
-        ptask = task;
-        if (ptask != 0) {
-            saveF4 = ptask->cause;
-            ptask->cause = value;
-            saveF8 = ptask->causeArg;
-            ptask->causeArg = 0;
-        }
-    }
-    ~CTaskHold()
-    {
-        if (pother != 0) {
-            pother->cause = saveF4;
-            pother->causeArg = saveF8;
-        }
-        if (ptask != 0) {
-            ptask->cause = saveF4;
-            ptask->causeArg = saveF8;
-        }
-    }
-};
+#include "causescope.h"
+/* cref.h's CRef without its members: the result and the argument are released by the explicit CRef_Destruct calls. */
+struct CRefX { int tagk; int n; CRefX() {} CRefX(const CRefX &); };
 extern "C" {
 extern SW B_003DD490;
-extern const char RO_002A5238[];
+extern const char RO_002A5238[]; // "oidPoCurrent"
 void CRef_Destruct(CRefX *);
 extern "C" void OrderTasks(int *, TASK ***);
 TASK *PloFindSwObject_thunk(SW *, int, int, void *);
@@ -47,40 +19,40 @@ extern "C" void func_00165280(JOBMGR *self)
 {
     if (!(B_003DD490.loadreq.grf & 8))
         return;
-    char frame[0x10];
+    CSTACKFRAME frame;
     int ctask;
     TASK **aptask;
-    CStackFrame_Construct(frame);
+    CStackFrame_Construct(&frame);
     OrderTasks(&ctask, &aptask);
     for (int index = 0; index < ctask; index++) {
         TASK *ptask = aptask[index];
-        CTaskHold hold(ptask, 3);
+        CAUSESCOPE hold(ptask, 3, 0);
         RestoreTaskStateFromSave(ptask);
     }
-    TASK *pjob = PloFindSwObject_thunk(&B_003DD490, 0x105, self->oidRestart, 0);
-    self->oidJob = pjob->job->oid;
-    self->oidTask = pjob->oid;
+    TASK *ptaskRestart = PloFindSwObject_thunk(&B_003DD490, 0x105, self->oidRestart, 0);
+    self->oidJob = ptaskRestart->job->oid;
+    self->oidTask = ptaskRestart->oid;
     {
-    CTaskHold holdJob(pjob, 3);
-    SetTaskState(pjob, 1);
-    int value = pjob->field_0xC0;
-    if (value != -1) {
+    CAUSESCOPE holdRestart(ptaskRestart, 3, 0);
+    SetTaskState(ptaskRestart, 1);
+    int oidPo = ptaskRestart->field_0xC0;
+    if (oidPo != -1) {
         CRefX result;
-        CRefX arg;
-        arg.tagk = 0x15;
-        arg.n = value;
-        func_001D8B20(&result, &arg, RO_002A5238, 0);
+        CRefX value;
+        value.tagk = 0x15; // TAGK_S32
+        value.n = oidPo;
+        func_001D8B20(&result, &value, RO_002A5238, 0);
         CRef_Destruct(&result);
-        CRef_Destruct(&arg);
+        CRef_Destruct(&value);
     }
     for (int index = 0; index < ctask; index++) {
         TASK *ptask = aptask[index];
-        CTaskHold hold(ptask, 3);
+        CAUSESCOPE hold(ptask, 3, 0);
         ApplyTaskState(ptask, -1);
     }
-    B_003DD490.loadreq.field_0x44 = pjob->oidSpawn;
+    B_003DD490.loadreq.field_0x44 = ptaskRestart->oidSpawn;
     B_003DD490.loadreq.field_0x48 = -1;
     B_003DD490.loadreq.grf = (B_003DD490.loadreq.grf & ~8) | 4;
     }
-    CStackFrame_Destructor(frame, 2);
+    CStackFrame_Destructor(&frame, 2);
 }

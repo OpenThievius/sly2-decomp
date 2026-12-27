@@ -9,24 +9,24 @@ extern "C" int LoadRotateMatrixRad(MATRIX3Q *, float, QW);
 extern "C" void ConvertXfMat(MATRIX3Q *, XF *, void *, MATRIX3Q *);
 extern "C" void AccelSoTowardMatSmooth__FP2SOfP7MATRIX3P3SMP(CHASER *, MATRIX3Q *, void *);
 extern "C" void AddSoAcceleration(CHASER *, QW);
-extern "C" void Chaser_AccelToward(CHASER *chaser)
+extern "C" void Chaser_AccelToward(CHASER *pchaser)
 {
-    if (chaser->state != 4) {
-        MATRIX3Q copy;
-        MATRIX3Q mat;
-        LoadRotateMatrixRad(&mat, chaser->radYaw, g_2a2dc0);
-        copy = mat;
-        if (chaser->state != 3) {
-            ConvertXfMat(&mat, chaser->pxfAngular->pxfParent, 0, &copy);
-            copy = mat;
+    if (pchaser->state != 4) {
+        MATRIX3Q matGoal;
+        MATRIX3Q matYaw;
+        LoadRotateMatrixRad(&matYaw, pchaser->radYaw, g_2a2dc0);
+        matGoal = matYaw;
+        if (pchaser->state != 3) {
+            ConvertXfMat(&matYaw, pchaser->pxfAngular->pxfParent, 0, &matGoal);
+            matGoal = matYaw;
         }
-        AccelSoTowardMatSmooth__FP2SOfP7MATRIX3P3SMP(chaser, &copy, chaser->smp);
+        AccelSoTowardMatSmooth__FP2SOfP7MATRIX3P3SMP(pchaser, &matGoal, pchaser->smp);
     }
-    if (chaser->state == 3) {
-        QW vecGoal = chaser->vecVelocity;
-        QW vecCurrent = chaser->GetVelocityVec();
+    if (pchaser->state == 3) {
+        QW vecGoal = pchaser->vecVelocity;
+        QW vecCurrent = pchaser->GetVelocityVec();
         QW diff = VectorSub(vecGoal, vecCurrent);
-        VectorHolder speed = VectorHolderFromMemory(chaser->speedGain); // retail: lw rX,off(rY); qmtc2.ni rX
-        AddSoAcceleration(chaser, VectorScaleX(diff, speed.m_q));
+        VectorHolder speed = VectorHolderFromMemory(pchaser->speedGain);
+        AddSoAcceleration(pchaser, VectorScaleX(diff, speed.m_q));
     }
 }

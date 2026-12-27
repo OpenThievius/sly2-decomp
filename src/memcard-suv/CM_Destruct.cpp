@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "cplcy.h"
-/* The camera manager's destructor releases four objects its policies own, each through BASIC's slot 2: the look policy's two
-   reference pointers (CPLOOK, cplcy.h) and K30CAM's two. */
+/* The camera manager's destructor releases the four objects its policies hold references to: the look policy's two (CPLOOK,
+   cplcy.h) and K30CAM's two. */
 extern "C" void BASIC_Destruct(void *, int);
 static inline void Release(void *pbasic)
 {

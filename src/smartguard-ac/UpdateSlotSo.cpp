@@ -15,26 +15,26 @@ extern "C" void UpdateSlotSo(SLOTSO *pso, float dt)
     UpdateSo(pso, dt);
     int stateNext = pso->state;
     switch (pso->state) {
-    case 0:
+    case SLOTSOS_Idle:
         stateNext = SenseSlotSoTargetState(pso);
-        if (stateNext != 3 && pso->tNext <= g_2dded0.t && pso->pcrvWander)
-            stateNext = 1;
+        if (stateNext != SLOTSOS_Alert && pso->tNext <= g_2dded0.t && pso->pcrvWander)
+            stateNext = SLOTSOS_Wander;
         break;
-    case 1:
+    case SLOTSOS_Wander:
         stateNext = SenseSlotSoTargetState(pso);
-        if (stateNext != 3 && pso->tNext <= g_2dded0.t)
-            stateNext = 0;
+        if (stateNext != SLOTSOS_Alert && pso->tNext <= g_2dded0.t)
+            stateNext = SLOTSOS_Idle;
         break;
-    case 2:
+    case SLOTSOS_TurnBack:
         stateNext = SenseSlotSoTargetState(pso);
-        if (stateNext != 3 && FSlotSoFacingHeading(pso))
-            stateNext = 1;
+        if (stateNext != SLOTSOS_Alert && FSlotSoFacingHeading(pso))
+            stateNext = SLOTSOS_Wander;
         break;
-    case 3:
+    case SLOTSOS_Alert:
         if (pso->pactAnim == 0 && FSlotSoFacingHeading(pso))
-            stateNext = 4;
+            stateNext = SLOTSOS_Flee;
         break;
-    case 4:
+    case SLOTSOS_Flee:
         if (pso->tFade <= g_2dded0.t) {
             FadeAloOut(pso, pso->dtFade);
             pso->tFade = g_2a70e0;

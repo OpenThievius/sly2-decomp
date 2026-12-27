@@ -43,7 +43,7 @@ void RequestTaskState(TASK *task, int request, int causeArg)
                     allowed = state;
                 break;
             case 3:
-                goto done;
+                return;
             }
             if (allowed)
                 SetTaskState(task, request);
@@ -52,5 +52,4 @@ void RequestTaskState(TASK *task, int request, int causeArg)
         }
         }
     }
-done:;
 }

@@ -4,14 +4,15 @@
 #include "gifs.h"
 #include "screen.h"
 #include "gifs_api.h"
+#include "ctextbox.h"
+#include "rgba.h"
 struct CFont;
-struct RGBA {
-    unsigned char r, g, b, a;
-    RGBA() {}
-    RGBA(unsigned int rgba) { *(unsigned int *)this = rgba; }
+/* RGBA with the constructors this file uses */
+struct PACKEDRGBA : RGBA {
+    PACKEDRGBA() {}
+    PACKEDRGBA(unsigned int rgba) { *(unsigned int *)this = rgba; }
 };
 struct CRichText { u8 unknown_0x0[0x170]; };
-struct CTextBox;
 struct SUBTITLE { int unknown_0x0; int stringId; };
 extern "C" {
 void AllocStatic__4DMASiP2QW(GIFS *, int, QW *);
@@ -27,36 +28,20 @@ CRichText *__9CRichTextPcP5CFont(CRichText *, char *, CFont *);
 char *PchzFromStringTable(void *, int);
 float MeasureTextHeight(CRichText *, float);
 float DxMaxLine__9CRichText(CRichText *);
-void CTextBox_SetPos(CTextBox *, float, float);
-void CTextBox_SetSize(CTextBox *, float, float);
-void CTextBox_SetTextColor(CTextBox *, RGBA *);
-void CTextBox_SetHorizontalJust(CTextBox *, int);
-void CTextBox_SetVerticalJust(CTextBox *, int);
-void FillScreenRect__FP4RGBAP4GIFSffff(RGBA, GIFS *, float, float, float, float);
+void CTextBox_SetTextColor(CTextBox *, PACKEDRGBA *);
+void FillScreenRect__FP4RGBAP4GIFSffff(PACKEDRGBA, GIFS *, float, float, float, float);
 void DrawAlignedText(CRichText *, CTextBox *, CTextBox *, GIFS *);
 extern CFont *B_002DE760;
 extern char B_003E1C20[];
 }
 
-// Retail never keeps the text box's address in a register while it is set up: every setter call rebuilds
-// `addiu $a0, $sp, 0x1A0`, the text colour 0xFFC0C0C0 is loaded into $s0 before PushScaling and stored to a
-// stack temporary only after SetSize. That is an inlined constructor: its `this` and its own frame (the
-// colour at offset 0) are substituted by sp-relative addresses, and its colour parameter goes through a
-// register that the scheduler hoists across the calls. A plain sequence of calls on a local keeps the
-// address in a callee-saved register instead (score 33).
-struct CTextBox {
-    float x;
-    float y;
-    float width;
-    float height;
-    RGBA rgba;
-    int horizontalJustification;
-    int verticalJustification;
-    CTextBox(float left, float top, float boxWidth, float boxHeight, unsigned int packedColor)
+/* the subtitle's text box, set up as it is made */
+struct SUBTITLEBOX : CTextBox {
+    SUBTITLEBOX(float left, float top, float boxWidth, float boxHeight, unsigned int packedColor)
     {
         CTextBox_SetPos(this, left, top);
         CTextBox_SetSize(this, boxWidth, boxHeight);
-        RGBA textColor(packedColor);
+        PACKEDRGBA textColor(packedColor);
         CTextBox_SetTextColor(this, &textColor);
         CTextBox_SetHorizontalJust(this, 0);
         CTextBox_SetVerticalJust(this, 0);
@@ -92,13 +77,7 @@ enum {
 #define MOVIE_BUFFER_SUBTITLE_PACKET 0x41DC00
 
 extern "C" {
-// Builds the packet that draws the picture over the whole display and, with a subtitle, a second one for its text on a dark box.
-//
-// The subtitle box: `textBoxPointer` is a separate pointer because retail computes $s0 = sp+0x1A0 only after the
-// constructor and uses it for the justification store and Draw, while FillScreenRect reads the box from
-// the stack directly. The background colour is a scoped local (its slot 0x1C0 is the constructor's freed
-// one) copied for the by-value argument (lwl/lwr to 0x1D0). __4GIFS returns `this` (its disassembly):
-// declaring it void moves the first load from $v1 to $v0.
+/* Builds the packet that draws the picture over the whole display and, with a subtitle, a second one for its text on a dark box. */
 void DrawMpegFrame(CMpeg *mpeg)
 {
     GIFS gifs;
@@ -128,14 +107,14 @@ void DrawMpegFrame(CMpeg *mpeg)
         __9CRichTextPcP5CFont(&richText, PchzFromStringTable(B_003E1C20, mpeg->psubtitle->stringId), B_002DE760);
         float textHeight = MeasureTextHeight(&richText, 320.0f);
         float textWidth = DxMaxLine__9CRichText(&richText);
-        CTextBox textBox(320.0f - textWidth * 0.5f, SCREEN_HEIGHT - 16.0f - textHeight, textWidth, textHeight, 0xFFC0C0C0);
-        CTextBox *textBoxPointer = &textBox;
-        textBoxPointer->horizontalJustification = 1;
+        SUBTITLEBOX textBox(SCREEN_CENTER_X - textWidth * 0.5f, SCREEN_HEIGHT - 16.0f - textHeight, textWidth, textHeight, 0xFFC0C0C0);
+        CTextBox *ptextBox = &textBox;
+        ptextBox->justH = 1;
         {
-            RGBA backgroundColor(0x80000000);
-            FillScreenRect__FP4RGBAP4GIFSffff(backgroundColor, &gifs, textBox.x, textBox.y, textBox.x + textBox.width, textBox.y + textBox.height);
+            PACKEDRGBA backgroundColor(0x80000000);
+            FillScreenRect__FP4RGBAP4GIFSffff(backgroundColor, &gifs, textBox.x, textBox.y, textBox.x + textBox.dx, textBox.y + textBox.dy);
         }
-        DrawAlignedText(&richText, textBoxPointer, 0, &gifs);
+        DrawAlignedText(&richText, ptextBox, 0, &gifs);
         PopFontScale(B_002DE760);
         AddPrimPack__4GIFSiiUl(&gifs, 0, 1, GIF_REG_AD);
         PackAD__4GIFSll(&gifs, GS_FINISH, 0);

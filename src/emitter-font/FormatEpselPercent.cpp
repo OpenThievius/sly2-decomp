@@ -12,15 +12,14 @@ extern "C" int sprintf(char *, const char *, ...);
 
 void FormatEpselPercent(char *out)
 {
-    EPSEL *epsel = (EPSEL *)B_003DD490.ptarget;
-    if (epsel) {
-        SAVEPATH *key = B_003DD490.apsavepathEpisodePercent[epsel->episode];
-        if (key) {
-            int count = RefGetGameSaveValue(key, &B_003D4A60).m_tag.m_n;
-            int percent = count * 95 / 100;
-            EPSEL *again = (EPSEL *)B_003DD490.ptarget;
-            int acquired = FGadgetAcquired(D_002BE2F8[again->episode]);
-            sprintf(out, RO_002A5160, acquired ? percent + 5 : percent);
+    EPSEL *pepsel = B_003DD490.pepsel;
+    if (pepsel) {
+        SAVEPATH *path = B_003DD490.apsavepathEpisodePercent[pepsel->episode];
+        if (path) {
+            int percentComplete = RefGetGameSaveValue(path, &B_003D4A60).m_tag.m_n;
+            int percent = percentComplete * 95 / 100;
+            int fGadget = FGadgetAcquired(D_002BE2F8[B_003DD490.pepsel->episode]);
+            sprintf(out, RO_002A5160, fGadget ? percent + 5 : percent);
         }
     }
 }

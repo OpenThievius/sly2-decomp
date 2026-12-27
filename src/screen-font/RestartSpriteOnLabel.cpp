@@ -1,14 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "fbsprite.h"
 
-#define NEUTRAL_ADD 0x7F7F7F7F // adds nothing: 0x7F is the zero of each byte
-#define NEUTRAL_MUL 0xFFFFFFFF // leaves the color as it is
-#define MOVIE_CHARACTER_SPRITE 4 // MOVIECHAR::type
-
 extern "C" {
 void ClearSle(void *);
 int IinstFindFreeSprite(SPRITE *);
-void StartSpriteInstance(float, SPRITE *, int, int, void *, unsigned *, unsigned *);
+void StartSpriteInstance(float, SPRITE *, int, int, AFFINE2D *, RGBA *, RGBA *);
 
 // Restarts the first placed instance of a sprite on a label, looking through the slots (the root sprite's when none are
 // given) and those of the sprites in them, and tells whether it found one.
@@ -29,10 +25,10 @@ int RestartSpriteOnLabel(BLOT *blot, int spriteIndex, int labelIndex, int slotCo
             StopSpriteInstance(&((SPRITE *)blot->asprite)[spriteIndex], instanceIndex);
             ClearSle(&slot->pslNext);
             slot->iinst = IinstFindFreeSprite(&((SPRITE *)blot->asprite)[spriteIndex]);
-            unsigned addColor[4];
-            unsigned mulColor[4];
-            addColor[0] = NEUTRAL_ADD;
-            mulColor[0] = NEUTRAL_MUL;
+            RGBA addColor[4];
+            RGBA mulColor[4];
+            *(u32 *)&addColor[0] = NEUTRAL_ADD;
+            *(u32 *)&mulColor[0] = NEUTRAL_MUL;
             StartSpriteInstance(0.0f, &((SPRITE *)blot->asprite)[spriteIndex], labelIndex, slot->iinst, &slot->xf, addColor, mulColor);
             return 1;
         } else {

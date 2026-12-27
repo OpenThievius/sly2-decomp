@@ -1,13 +1,12 @@
 #include "types.h"
 #include "fbsprite.h"
 
-#define NEUTRAL_ADD 0x7F7F7F7F // adds nothing: 0x7F is the zero of each byte
-#define NEUTRAL_MUL 0xFFFFFFFF // leaves the color as it is
 #define COLOR_WORD(color) (*(u32 *)&(color))
 
 extern "C" {
 extern AFFINE2D RO_002A3A10; // the identity
 void ClearSle(void *);
+
 
 // Empties a slot: no character, no mask and neutral colors.
 void ClearMovieSlot(SLOT *slot) {

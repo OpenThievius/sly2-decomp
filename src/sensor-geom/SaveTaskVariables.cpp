@@ -10,25 +10,25 @@ extern "C" void SaveTaskVariables(TASK *task)
         return;
     if (task->state == -1)
         return;
-    s32 *pathEnter = task->pathEnter;
-    if (pathEnter[0] != 0) {
-        B_003D4A60.SetInt((SAVEPATH *)pathEnter, task->cEnter);
+    SAVEPATH *pathEnter = &task->pathEnter;
+    if (pathEnter->csym != 0) {
+        B_003D4A60.SetInt(pathEnter, task->cEnter);
     }
-    s32 *pathComplete = task->pathComplete;
-    if (pathComplete[0] != 0) {
-        B_003D4A60.SetInt((SAVEPATH *)pathComplete, task->cComplete);
+    SAVEPATH *pathComplete = &task->pathComplete;
+    if (pathComplete->csym != 0) {
+        B_003D4A60.SetInt(pathComplete, task->cComplete);
     }
-    s32 *pathSave = task->pathSave;
-    if (pathSave[0] != 0) {
-        B_003D4A60.SetBool((SAVEPATH *)pathSave, FTaskComplete(task) != 0);
+    SAVEPATH *pathSave = &task->pathSave;
+    if (pathSave->csym != 0) {
+        B_003D4A60.SetBool(pathSave, FTaskComplete(task) != 0);
     }
-    s32 *pathState = task->pathState;
-    if (pathState[0] != 0) {
-        B_003D4A60.SetInt((SAVEPATH *)pathState, task->state);
+    SAVEPATH *pathState = &task->pathState;
+    if (pathState->csym != 0) {
+        B_003D4A60.SetInt(pathState, task->state);
     }
-    s32 *pathForced = task->pathForced;
-    if (pathForced[0] != 0) {
-        B_003D4A60.SetBool((SAVEPATH *)pathForced, 0);
+    SAVEPATH *pathForced = &task->pathForced;
+    if (pathForced->csym != 0) {
+        B_003D4A60.SetBool(pathForced, 0);
     }
     if (task->job != 0)
         SaveJobVariables(task->job);

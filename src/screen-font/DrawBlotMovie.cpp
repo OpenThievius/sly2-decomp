@@ -16,7 +16,7 @@ enum MaskMode {
     MASK_END = 4
 };
 
-// func_00217298's second argument: the four state changes around a mask's two draws
+// func_00217298's kind: the four state changes around a mask's two draws
 enum MaskPass {
     MASK_PASS_BEFORE_BEGIN = 1,
     MASK_PASS_BEFORE_END,
@@ -24,7 +24,7 @@ enum MaskPass {
     MASK_PASS_AFTER_END
 };
 
-// What a character's draw function takes: DrawMovieShapeCharacter and the others send it to VU1.
+// SHAPEPARAM (shapecharacter.h) with its two colors by component.
 struct DRAWCONTEXT {
     int kind;
     int unknown_0x4;
@@ -40,7 +40,7 @@ int IsBlotMovieDrawn(BLOT *);
 void func_002185D0(SPRITE *);
 void AddBlotSetupPacket(BLOT *);
 void func_00217298(BLOT *, int, float); // adds the draw that changes the mask state
-void DrawMovieCharacter(void *, void *, DRAWCONTEXT *, int);
+void DrawMovieCharacter(MOVIECHAR *, AFFINE2D *, DRAWCONTEXT *, int);
 void ClearSl(void *);
 extern VIFS g_2dea28;
 }
@@ -128,8 +128,7 @@ extern "C" void DrawBlotMovie(BLOT *blot)
         }
     }
     EndUncached(&g_2dea28);
-    SLOT *slot = (SLOT *)blot->sl.pvFirst;
-    while (slot) {
+    for (SLOT *slot = (SLOT *)blot->sl.pvFirst; slot;) {
         SLOT *queued = slot;
         slot = (SLOT *)slot->pslNext;
         queued->pslNext = 0;

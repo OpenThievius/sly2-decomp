@@ -91,7 +91,7 @@ extern "C" void UpdateJtActivePipe(JTPIPE *ppipe)
     GetPathPosFromS(func_001E6728(ppipe->ppath, ppipe->s - 50.0f), ppipe->ppath, &l.posBehind, 0);
     QW tangent = GeneralFromVector(NormalizeOr(VectorSub(l.posAhead, l.posBehind), g_2a2dc0));
     float zTangent = LaneZInGeneralRegister(tangent);
-    /* turn around when the pipe climbs or drops steeply against the way the player faces */
+    /* on a steep stretch the player faces up the pipe: turn around if he does not */
     if (__builtin_fabsf(zTangent) > 0.5f) {
         if (zTangent > 0.0f) {
             if (ppipe->fReverse != 0) { SetJtPipeState(ppipe, JTPIPES_Turn); return; }

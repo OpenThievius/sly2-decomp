@@ -37,7 +37,7 @@ extern "C" void SetEpselMode(EPSEL *pepsel, int mode, int sub)
     SetBlotState(pepsel, 1);
     pepsel->mode = mode;
     pepsel->sub = sub;
-    pepsel->tMode = *(float *)&g_2dded0.tReal;
+    pepsel->tMode = g_2dded0.tReal;
     int label = LabelFromEpselMode(pepsel);
     if (label != -1) {
         pepsel->Select(label);

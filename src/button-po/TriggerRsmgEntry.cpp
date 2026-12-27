@@ -2,29 +2,30 @@
 #include "sly2.h"
 #include "lo.h"
 #include "rsmg.h"
+#include "so.h"
 extern "C" int CploFindSwObjects_thunk(void *, int, int, int, int, void **);
 extern "C" int FIsBasicDerivedFrom(void *, int);
 extern "C" BASIC *PsmaFindAlo(void *, int);
 extern "C" void SubscribeLoObject(void *, void *);
 extern "C" void SnapSmaToGoal(void *, int);
 extern "C" void SetSmaGoal__FP3SMA3OID(void *, int);
-void TriggerRsmgEntry(void *sw, RSMG *prsmg, int context, int flags, void *subscriber, void **out)
+void TriggerRsmgEntry(void *psw, RSMG *prsmg, int ploContext, int flags, void *subscriber, void **ppsma)
 {
-    void *roots[4];
-    if (out)
-        *out = 0;
-    if (CploFindSwObjects_thunk(sw, 0x204, prsmg->oidRoot, context, 1, roots) != 1)
+    void *aploRoot[4];
+    if (ppsma)
+        *ppsma = 0;
+    if (CploFindSwObjects_thunk(psw, 0x204, prsmg->oidRoot, ploContext, 1, aploRoot) != 1)
         return;
-    if (!FIsBasicDerivedFrom(roots[0], 0x30))
+    if (!FIsBasicDerivedFrom(aploRoot[0], CID_SO))
         return;
-    BASIC *psma = PsmaFindAlo(roots[0], prsmg->oidSM);
+    BASIC *psma = PsmaFindAlo(aploRoot[0], prsmg->oidSM);
     if (!psma)
         return;
     int oidGoal = (flags & 1) ? prsmg->oidTriggerGoal : prsmg->oidUntriggerGoal;
     if (oidGoal == -1)
         return;
     if (subscriber) {
-        *out = psma;
+        *ppsma = psma;
         psma->OnAdd();
         SubscribeLoObject(psma, subscriber);
     }

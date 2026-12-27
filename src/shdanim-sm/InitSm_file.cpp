@@ -16,6 +16,7 @@
 #include "bis.h"
 #include "ploarray.h"
 #include "stackframe.h"
+#include "basicvptr.h"
 #ifndef __mips__
 #include "sw.h"
 extern "C" s32 B_003DD490;
@@ -68,15 +69,15 @@ static inline void *PvAllocSwCopy(ALLOCREQ *preq, int cb, void *pv)
 
 extern "C" void CSm_LoadFromBrx(SM *psm, BufferedStream *pbis)
 {
-    char frame[0x10];
+    CSTACKFRAME frame;
     PLOARRAY ploarray;
     ALLOCREQ request;
-    int agrfMask[0x20];
+    int agrfsmtDist[0x20];
     int i;
     LO *plo;
 
     InitDl__FP2DLi_1EFAC0(&psm->dlsma, 0x14);
-    CStackFrame_Construct(frame);
+    CStackFrame_Construct(&frame);
     InitPloarray(&ploarray);
     LoadSwObjectsFromBrx(psm->psoParent, pbis, &ploarray);
     for (i = 0; i < ploarray.cplo; i++) {
@@ -85,7 +86,7 @@ extern "C" void CSm_LoadFromBrx(SM *psm, BufferedStream *pbis)
     }
 
     psm->cisms = pbis->ReadU8();
-    psm->asms = (SMS *)PvAllocSw(&request, psm->cisms * 8, 0x10);
+    psm->asms = (SMS *)PvAllocSw(&request, psm->cisms * sizeof(SMS), 0x10);
     for (i = 0; i < psm->cisms; i++) {
         SMS *psms = &psm->asms[i];
         psms->oid = pbis->ReadS32();
@@ -106,9 +107,9 @@ extern "C" void CSm_LoadFromBrx(SM *psm, BufferedStream *pbis)
         }
     }
 
-    int grfAll = 0;
+    int grfsmtAll = 0;
     psm->csmt = pbis->ReadU8();
-    psm->asmt = (SMT *)PvAllocStackClear(&request, psm->csmt * 0x18);
+    psm->asmt = (SMT *)PvAllocStackClear(&request, psm->csmt * sizeof(SMT));
     int ismt;
     for (ismt = 0; ismt < psm->csmt; ismt++) {
         SMT *psmt = &psm->asmt[ismt];
@@ -132,21 +133,22 @@ extern "C" void CSm_LoadFromBrx(SM *psm, BufferedStream *pbis)
                 continue;
             }
         }
-        grfAll |= psmt->grfsmt & 0xFFFC;
+        grfsmtAll |= psmt->grfsmt & 0xFFFC;
     }
-    psm->asmt = (SMT *)PvAllocSwCopy(&request, psm->csmt * 0x18, psm->asmt);
+    psm->asmt = (SMT *)PvAllocSwCopy(&request, psm->csmt * sizeof(SMT), psm->asmt);
     LoadOptionsFromBrx__FPvP14BufferedStream_1EFAC0(psm, pbis);
 
-    int csmg = 0;
+    // One distance table for each group of mask bits that no table before it covers.
+    int cdist = 0;
     for (int grfBit = 4; grfBit < 0x1001; grfBit *= 2) {
-        if (grfBit & grfAll) {
-            for (int ismg = 0; ismg < csmg; ismg++) {
-                if (grfBit & agrfMask[ismg]) {
+        if (grfBit & grfsmtAll) {
+            for (int idist = 0; idist < cdist; idist++) {
+                if (grfBit & agrfsmtDist[idist]) {
                     goto LNextBit;
                 }
             }
             {
-                int grfMask = grfAll;
+                int grfMask = grfsmtAll;
                 for (ismt = 0; ismt < psm->csmt; ismt++) {
                     if (psm->asmt[ismt].grfsmt & grfBit) {
                         grfMask &= psm->asmt[ismt].grfsmt;
@@ -158,42 +160,43 @@ extern "C" void CSm_LoadFromBrx(SM *psm, BufferedStream *pbis)
                         grfMask &= ~grf;
                     }
                 }
-                agrfMask[csmg] = grfMask;
-                csmg += 1;
+                agrfsmtDist[cdist] = grfMask;
+                cdist += 1;
             }
         }
     LNextBit:;
     }
 
-    psm->cdist = csmg;
-    psm->adist = (SMDIST *)PvAllocSw(&request, csmg * 8, 0x10);
-    for (int ismg = 0; ismg < psm->cdist; ismg++) {
-        SMDIST *psdist = &psm->adist[ismg];
-        psdist->grfsmt = agrfMask[ismg];
+    psm->cdist = cdist;
+    psm->adist = (SMDIST *)PvAllocSw(&request, cdist * sizeof(SMDIST), 0x10);
+    for (int idist = 0; idist < psm->cdist; idist++) {
+        SMDIST *psdist = &psm->adist[idist];
+        psdist->grfsmt = agrfsmtDist[idist];
         psdist->adist = (signed char *)PvAllocSw(&request, psm->cisms * psm->cisms, 0x10);
         for (int ismsRow = 0; ismsRow < psm->cisms; ismsRow++) {
             for (int ismsColumn = 0; ismsColumn < psm->cisms; ismsColumn++) {
-                signed char *pc = psdist->adist + (ismsRow * psm->cisms + ismsColumn);
+                signed char *pdist = psdist->adist + (ismsRow * psm->cisms + ismsColumn);
                 if (ismsRow != ismsColumn) {
-                    *pc = -1;
+                    *pdist = -1;
                 } else {
-                    *pc = 0;
+                    *pdist = 0;
                 }
             }
         }
-        for (int c = 1;; c++) {
+        // Relaxes the table one transition further each pass, until nothing changes.
+        for (int dist = 1;; dist++) {
             int fChanged = 0;
             for (ismt = 0; ismt < psm->csmt; ismt++) {
                 SMT *psmt = &psm->asmt[ismt];
                 if (psmt->grfsmt & psdist->grfsmt) {
                     for (i = 0; i < psm->cisms; i++) {
-                        if (psdist->adist[i * psm->cisms + psmt->ismsFrom] == c - 1 &&
+                        if (psdist->adist[i * psm->cisms + psmt->ismsFrom] == dist - 1 &&
                             psdist->adist[i * psm->cisms + psmt->ismsTo] < 0) {
-                            psdist->adist[i * psm->cisms + psmt->ismsTo] = c;
+                            psdist->adist[i * psm->cisms + psmt->ismsTo] = dist;
                             fChanged = 1;
-                        } else if ((psmt->grfsmt & 1) && psdist->adist[i * psm->cisms + psmt->ismsTo] == c - 1 &&
+                        } else if ((psmt->grfsmt & 1) && psdist->adist[i * psm->cisms + psmt->ismsTo] == dist - 1 &&
                                    psdist->adist[i * psm->cisms + psmt->ismsFrom] < 0) {
-                            psdist->adist[i * psm->cisms + psmt->ismsFrom] = c;
+                            psdist->adist[i * psm->cisms + psmt->ismsFrom] = dist;
                             fChanged = 1;
                         }
                     }
@@ -204,10 +207,8 @@ extern "C" void CSm_LoadFromBrx(SM *psm, BufferedStream *pbis)
             }
         }
     }
-    CStackFrame_Destructor(frame, 2);
+    CStackFrame_Destructor(&frame, 2);
 }
-
-#define NULL 0
 
 extern "C" s32 PloFindSwObject_thunk(s32 *, s32, s32, SM *);
 
@@ -218,14 +219,11 @@ extern "C" struct SMA *PsmaApplySm_1F00C8(SM *, s32, s32, s32);
 extern "C" s32 B_003DD490;
 
 extern "C" void PostSmLoad(SM *psm) {
-    SMINIT *pinitAgain;
-
     PostLoLoad();
     SMINIT *pinit = psm->pinit;
-    if (pinit != NULL) {
-        s32 found = PloFindSwObject_thunk(&B_003DD490, 4, pinit->oidRoot, psm);
-        pinitAgain = psm->pinit;
-        PsmaApplySm_1F00C8(psm, found, pinitAgain->oidInitial, pinitAgain->grfapl);
+    if (pinit != 0) {
+        s32 ploRoot = PloFindSwObject_thunk(&B_003DD490, 4, pinit->oidRoot, psm);
+        PsmaApplySm_1F00C8(psm, ploRoot, psm->pinit->oidInitial, psm->pinit->grfapl);
     }
 }
 
@@ -233,7 +231,7 @@ extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 
 extern "C" void func_001F0128(SM *psm, int oidRoot, int oidInitial, int grfapl) {
     ALLOCREQ req;
-    req.cb = 0xC;
+    req.cb = sizeof(SMINIT);
     req.cbAlign = 0x10;
     SMINIT *pinit = (SMINIT *)PvAllocSwImpl__Fi(&req);
     psm->pinit = pinit;
@@ -244,7 +242,7 @@ extern "C" void func_001F0128(SM *psm, int oidRoot, int oidInitial, int grfapl) 
 
 extern "C" void PsmaApplySmInternal_1F0198(int, int, int, int, int, int);
 
-extern "C" void PsmaApplySmInternal_thunk(int a, int b, int c, int d, int e) { PsmaApplySmInternal_1F0198(a, b, c, d, 4, e); }
+extern "C" void PsmaApplySmInternal_thunk(int psm, int paloRoot, int oidInitial, int grfapl, int ppsma) { PsmaApplySmInternal_1F0198(psm, paloRoot, oidInitial, grfapl, 4, ppsma); }
 
 struct SMAHEAP { DL dl; int heap; };
 
@@ -255,12 +253,6 @@ extern "C" SMAHEAP B_003E126C;
 #endif
 
 extern "C" char D_002D9768[];
-/* the flat view the constructor sets the vtable pointer through by hand (as a compiler-made constructor would, as BLOTVIEW does) */
-struct SMAVIEW {
-    u8 unknown_0x0[0xC];
-    void *vtable;
-};
-
 extern "C" void *PvAllocSlotheapImpl(void *);
 
 extern "C" void AppendDlEntry(DL *, void *);
@@ -279,7 +271,7 @@ void PsmaApplySmInternal(SM *psm, ALO *paloRoot, int oidInitial, int grfapl, uns
 {
     SMA *psma = (SMA *)PvAllocSlotheapImpl(&B_003E126C.heap);
     *ppsma = psma;
-    memset(psma, 0, 0x50);
+    memset(psma, 0, sizeof(SMA));
     psma->paloRoot = paloRoot;
     psma->grfapl = grfapl;
     psma->grfsmt = mask;
@@ -287,7 +279,7 @@ void PsmaApplySmInternal(SM *psm, ALO *paloRoot, int oidInitial, int grfapl, uns
     psma->psidebag = 0;
     psma->psm = psm;
     psma->ismsNext = -1;
-    ((SMAVIEW *)psma)->vtable = &D_002D9768;
+    ((BASICVPTR *)psma)->vtable = &D_002D9768;
     psma->svt = 1.0f;
     AppendDlEntry(&B_003E126C.dl, psma);
     AppendDlEntry(&psm->dlsma, psma);
@@ -342,10 +334,10 @@ extern "C" int IsmsFindSmOptional__FP2SM3OID(SM *psm, int oid)
 }
 
 extern "C" {
-s32 IsmsFindSmOptional__FP2SM3OID_1F0438();            /* extern */
+s32 IsmsFindSmOptional__FP2SM3OID_1F0438(SM *, int);
 
-s32 IsmsFindSmRequired__FP2SM3OID(void) {
-    return IsmsFindSmOptional__FP2SM3OID_1F0438();
+s32 IsmsFindSmRequired__FP2SM3OID(SM *psm, int oid) {
+    return IsmsFindSmOptional__FP2SM3OID_1F0438(psm, oid);
 }
 }
 
@@ -361,11 +353,11 @@ extern "C" SMDIST *func_001F0458_1F0498(SM *, unsigned);
 
 extern "C" s8 func_001F0498(SM *psm, unsigned mask, s32 ismsFrom, s32 ismsTo) {
     SMDIST *pdist = func_001F0458_1F0498(psm, mask);
-    s8 result = 0;
-    if (pdist != NULL) {
-        result = pdist->adist[(ismsFrom * psm->cisms) + ismsTo];
+    s8 dist = 0;
+    if (pdist != 0) {
+        dist = pdist->adist[(ismsFrom * psm->cisms) + ismsTo];
     }
-    return result;
+    return dist;
 }
 
 extern "C" int OidFromSmIsms(SM *psm, int isms)
@@ -396,9 +388,7 @@ extern "C" s32 B_003E1278;
 #endif
 
 extern "C" void Sma_Release(SMA *psma) {
-    s32 remaining = psma->cref - 1;
-    psma->cref = remaining;
-    if (remaining <= 0) {
+    if (--psma->cref <= 0) {
         CFramePtr_Assign_1F0538(&psma->pframe, 0);
         SidebagPtr_Assign(&psma->psidebag, 0);
         Basic_FreeSubscribers(psma);
@@ -430,7 +420,7 @@ void RetractSma(SMA *psma)
 }
 
 extern "C" {
-s32 FFindDlEntry(DL *, SMA *);                   /* extern */
+s32 FFindDlEntry(DL *, SMA *);
 
 extern DL B_003E126C_1F0638;
 
@@ -539,16 +529,14 @@ extern "C" void RetractAsega_1F08D0(ASEGA *);
 extern "C" void SeekAsega(ASEGA *, s32, f32, f32);
 
 extern "C" void SnapSmaTransition(SMA *psma) {
-    f32 time;
-
     ASEGA *pasega = psma->pasega;
-    if (pasega != NULL) {
-        psma->pasega = NULL;
-        time = pasega->svtLocal;
-        if (time < 0.0f) {
-            SeekAsega(pasega, 0, 0, time);
+    if (pasega != 0) {
+        psma->pasega = 0;
+        f32 svt = pasega->svtLocal;
+        if (svt < 0.0f) {
+            SeekAsega(pasega, 0, 0, svt);
         } else {
-            SeekAsega(pasega, 2, 0, time);
+            SeekAsega(pasega, 2, 0, svt);
         }
         RetractAsega_1F08D0(pasega);
         EndSmaTransition_1F08D0(psma);
@@ -587,33 +575,33 @@ void SeekSma(SMA *psma, int oid)
 {
     if (FSmaRetracted_1F09D8(psma) == 0) {
         BASICHOLD hold(psma);
-        int target = IsmsFindSmRequired__FP2SM3OID_1F09D8(psma->psm, oid);
-        if (psma->ismsCur == target && (psma->ismsGoal == target || psma->ismsGoal == -1))
+        int isms = IsmsFindSmRequired__FP2SM3OID_1F09D8(psma->psm, oid);
+        if (psma->ismsCur == isms && (psma->ismsGoal == isms || psma->ismsGoal == -1))
             return;
         if (psma->pasega != 0) {
             ASEGA *pasega = psma->pasega;
             psma->pasega = 0;
             RetractAsega_1F09D8(pasega);
         }
-        int previous = psma->ismsCur;
-        psma->ismsGoal = target;
-        psma->ismsCur = target;
+        int ismsPrevious = psma->ismsCur;
+        psma->ismsGoal = isms;
+        psma->ismsCur = isms;
         psma->ismsNext = -1;
-        NotifySmaSpliceOnEnterState_1F09D8(psma, previous, target);
+        NotifySmaSpliceOnEnterState_1F09D8(psma, ismsPrevious, isms);
         ChooseSmaTransition_1F09D8(psma, 0);
     }
 }
 
 extern "C" float GRandInRange(float, float);
 
-extern "C" SMT *PsmtChooseRandom(SM *psm, int count, SMT **apsmt)
+extern "C" SMT *PsmtChooseRandom(SM *psm, int cpsmt, SMT **apsmt)
 {
-    float total = 0.0f;
-    for (int index = 0; index < count; index++) total += apsmt[index]->g;
-    total = GRandInRange(0.0f, total);
-    for (int index = 0; index < count; index++) {
-        total -= apsmt[index]->g;
-        if (total <= 0.0f) return apsmt[index];
+    float g = 0.0f;
+    for (int ipsmt = 0; ipsmt < cpsmt; ipsmt++) g += apsmt[ipsmt]->g;
+    g = GRandInRange(0.0f, g);
+    for (int ipsmt = 0; ipsmt < cpsmt; ipsmt++) {
+        g -= apsmt[ipsmt]->g;
+        if (g <= 0.0f) return apsmt[ipsmt];
     }
     return 0;
 }
@@ -622,54 +610,54 @@ extern "C" int func_001F0498_1F0B80(SM *, unsigned, int, int);
 
 extern "C" SMT *PsmtChooseRandom_1F0B80(SM *, int, SMT **);
 
-extern "C" SMT *PsmtChooseSmTowards(SM *psm, unsigned mask, int cur, int goal, int unused)
+extern "C" SMT *PsmtChooseSmTowards(SM *psm, unsigned mask, int ismsFrom, int ismsGoal, int unused)
 {
-    int cgoal;
-    if (cur == goal)
-        cgoal = 1;
+    int distGoal;
+    if (ismsFrom == ismsGoal)
+        distGoal = 1;
     else
-        cgoal = func_001F0498_1F0B80(psm, mask, cur, goal);
-    SMT *candidates[64];
-    int ccandidate = 0;
+        distGoal = func_001F0498_1F0B80(psm, mask, ismsFrom, ismsGoal);
+    SMT *apsmt[64];
+    int cpsmt = 0;
     for (int ismt = 0; ismt < psm->csmt; ismt++) {
         SMT *psmt = &psm->asmt[ismt];
         if ((psmt->grfsmt & mask) == 0)
             continue;
-        if (psmt->ismsFrom == cur) {
-            if (func_001F0498_1F0B80(psm, mask, psmt->ismsTo, goal) == cgoal - 1) {
-                candidates[ccandidate++] = psmt;
+        if (psmt->ismsFrom == ismsFrom) {
+            if (func_001F0498_1F0B80(psm, mask, psmt->ismsTo, ismsGoal) == distGoal - 1) {
+                apsmt[cpsmt++] = psmt;
                 continue;
             }
         }
         if ((psmt->grfsmt & 1) != 0) {
-            if (psmt->ismsTo == cur) {
-                if (func_001F0498_1F0B80(psm, mask, psmt->ismsFrom, goal) == cgoal - 1)
-                    candidates[ccandidate++] = psmt;
+            if (psmt->ismsTo == ismsFrom) {
+                if (func_001F0498_1F0B80(psm, mask, psmt->ismsFrom, ismsGoal) == distGoal - 1)
+                    apsmt[cpsmt++] = psmt;
             }
         }
     }
-    if (ccandidate == 0)
+    if (cpsmt == 0)
         return 0;
-    return PsmtChooseRandom_1F0B80(psm, ccandidate, candidates);
+    return PsmtChooseRandom_1F0B80(psm, cpsmt, apsmt);
 }
 
 extern "C" SMT *PsmtChooseRandom_1F0CF0(SM *, int, SMT **);
 
-SMT *PsmtChooseSmAny(SM *psm, unsigned mask, int target, int unused)
+SMT *PsmtChooseSmAny(SM *psm, unsigned mask, int isms, int unused)
 {
-    SMT *candidates[64];
-    int ccandidate = 0;
+    SMT *apsmt[64];
+    int cpsmt = 0;
     for (int ismt = 0; ismt < psm->csmt; ismt++) {
         SMT *psmt = &psm->asmt[ismt];
         unsigned grfsmt = psmt->grfsmt;
         if (grfsmt & mask) {
-            if (psmt->ismsFrom == target || ((grfsmt & 1) && psmt->ismsTo == target))
-                candidates[ccandidate++] = psmt;
+            if (psmt->ismsFrom == isms || ((grfsmt & 1) && psmt->ismsTo == isms))
+                apsmt[cpsmt++] = psmt;
         }
     }
-    if (ccandidate == 0)
+    if (cpsmt == 0)
         return 0;
-    return PsmtChooseRandom_1F0CF0(psm, ccandidate, candidates);
+    return PsmtChooseRandom_1F0CF0(psm, cpsmt, apsmt);
 }
 
 extern "C" {
@@ -771,11 +759,11 @@ extern "C" void NotifySmaSpliceOnEnterState_1F0FA0(SMA *, int, int);
 extern "C" void EndSmaTransition(SMA *psma)
 {
     psma->pasega = 0;
-    int next = psma->ismsNext;
-    int previous = psma->ismsCur;
+    int ismsNext = psma->ismsNext;
+    int ismsPrevious = psma->ismsCur;
     psma->ismsNext = -1;
-    psma->ismsCur = next;
-    NotifySmaSpliceOnEnterState_1F0FA0(psma, previous, next);
+    psma->ismsCur = ismsNext;
+    NotifySmaSpliceOnEnterState_1F0FA0(psma, ismsPrevious, ismsNext);
 }
 
 extern "C" void PostLoMessage(SMA *, int, int);
@@ -880,8 +868,8 @@ extern "C" float DtSmaReachState(SMA *psma, int oid)
         if (psmt == 0)
             break;
         if (psmt->paseg != 0) {
-            float factor = GLimitLm(&psmt->paseg->lmSpeed, GEvaluateClq(&psmt->paseg->clqSpeed, GetSuck(&B_002DE578)));
-            dt += psmt->paseg->tLength / (psmt->paseg->svtMaster * factor);
+            float gSpeed = GLimitLm(&psmt->paseg->lmSpeed, GEvaluateClq(&psmt->paseg->clqSpeed, GetSuck(&B_002DE578)));
+            dt += psmt->paseg->tLength / (psmt->paseg->svtMaster * gSpeed);
         }
         if (psmt->ismsFrom == isms)
             isms = psmt->ismsTo;
@@ -924,16 +912,15 @@ extern "C" void RetractSma_1F1448(SMA *);
 
 extern "C" SMA *PsmaApplySm_1F1448(SM *, ALO *, int, int);
 
-void func_001F1448(SM *psm, ALO *root, int oid, int grf, SMA **ppsma)
+void func_001F1448(SM *psm, ALO *paloRoot, int oidInitial, int grfapl, SMA **ppsma)
 {
     if (*ppsma) {
         RetractSma_1F1448(*ppsma);
-        SMA *pold = *ppsma;
-        pold->Slot2();
+        (*ppsma)->Slot2();
         *ppsma = 0;
     }
     if (psm) {
-        SMA *psma = PsmaApplySm_1F1448(psm, root, oid, grf);
+        SMA *psma = PsmaApplySm_1F1448(psm, paloRoot, oidInitial, grfapl);
         *ppsma = psma;
         psma->OnAdd();
     }
@@ -943,16 +930,15 @@ extern "C" void RetractSma_1F14F8(SMA *);
 
 extern "C" SMA *PsmaApplySmEx_1F14F8(SM *, ALO *, int, int, int);
 
-void func_001F14F8(SM *psm, ALO *root, int oid, int grf, int mask, SMA **ppsma)
+void func_001F14F8(SM *psm, ALO *paloRoot, int oidInitial, int grfapl, int mask, SMA **ppsma)
 {
     if (*ppsma) {
         RetractSma_1F14F8(*ppsma);
-        SMA *pold = *ppsma;
-        pold->Slot2();
+        (*ppsma)->Slot2();
         *ppsma = 0;
     }
     if (psm) {
-        SMA *psma = PsmaApplySmEx_1F14F8(psm, root, oid, grf, mask);
+        SMA *psma = PsmaApplySmEx_1F14F8(psm, paloRoot, oidInitial, grfapl, mask);
         *ppsma = psma;
         psma->OnAdd();
     }
@@ -964,8 +950,7 @@ extern "C" void RetractSmaRef(SMA **ppsma)
 {
     if (*ppsma != 0) {
         RetractSma_1F15B8(*ppsma);
-        SMA *psma = *ppsma;
-        psma->Slot2();
+        (*ppsma)->Slot2();
         *ppsma = 0;
     }
 }
@@ -973,60 +958,57 @@ extern "C" void RetractSmaRef(SMA **ppsma)
 INCLUDE_ASM(0X1F1608);
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+struct SLOTHEAP;
 
-extern s32 B_002DD2E0;
+struct SLOTHEAP *CreateSlotheapSwAlign(struct SLOTHEAP *heap, s32 slotSize, s32 slotCount, s32 alignment);
 
-extern s32 B_002DD2E4;
+// The node heaps every module shares, and how many modules have asked for each.
+extern s32 B_002DD2E0; // pairs
+extern s32 B_002DD2E4; // varbs
+extern s32 B_002DD2E8; // frames
+extern s32 B_002DD2EC; // procedures
+extern s32 B_002DD2F0; // sidebags
+extern s32 B_002DD2F4; // methods
 
-extern s32 B_002DD2E8;
+extern struct SLOTHEAP B_004520A8;
+extern struct SLOTHEAP B_004520D0;
+extern struct SLOTHEAP B_004520F8;
+extern struct SLOTHEAP B_00452120;
+extern struct SLOTHEAP B_00452148;
+extern struct SLOTHEAP B_00452170;
 
-extern s32 B_002DD2EC;
+#define DEFAULT_INIT_PRIORITY 0xFFFF
+#define NODE_HEAP_ALIGNMENT 0x10
 
-extern s32 B_002DD2F0;
-
-extern s32 B_002DD2F4;
-
-extern s32 B_004520A8;
-
-extern s32 B_004520D0;
-
-extern s32 B_004520F8;
-
-extern s32 B_00452120;
-
-extern s32 B_00452148;
-
-extern s32 B_00452170;
-
+// The module's static initializer: the first module to run creates the shared node heaps.
 void func_001F1610(s32 initialize, s32 priority) {
-    if ((priority == 0xFFFF) && (initialize != 0)) {
+    if ((priority == DEFAULT_INIT_PRIORITY) && (initialize != 0)) {
         if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, NODE_HEAP_ALIGNMENT);
         }
     }
 }
 }
 
 extern "C" {
-s32 func_001F1610_1F1748(s32, s32);            /* extern */
+s32 func_001F1610_1F1748(s32, s32);
 
 void func_001F1748(void) {
-    func_001F1610_1F1748(1, 0xFFFF);
+    func_001F1610_1F1748(1, DEFAULT_INIT_PRIORITY);
 }
 }

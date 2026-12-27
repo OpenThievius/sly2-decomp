@@ -18,6 +18,25 @@
 struct BLOTSTREAM;
 struct MOVIECHAR;
 
+/* BLOT::blots */
+enum BlotState {
+    BLOT_STATE_RELEASED,
+    BLOT_STATE_HIDDEN,
+    BLOT_STATE_VISIBLE,
+    BLOT_STATE_APPEARING,
+    BLOT_STATE_DISAPPEARING
+};
+
+/* BLOT::field_0x64, the state asked for */
+enum WantedBlotState {
+    WANTED_BLOT_HIDDEN = 1,
+    WANTED_BLOT_VISIBLE = 2
+};
+
+/* BLOT::field_0xA8: the modal list holds the blots in the listed state */
+#define BLOT_MODAL_LISTED 0
+#define BLOT_MODAL_NONE (-1)
+
 struct BLOT : LO {
     virtual void Select(s32 selector);  /* 49: called with -1 by SetBlotLabelList, SetBlotLabelListFromRef, PostBlotLoad, JobBlot_Update; PauseMenu_SetState
                                            passes a page's selector words (pausemenu.h) */

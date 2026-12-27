@@ -7,19 +7,19 @@
 #include "joy.h"
 #include "memcard.h"
 #include "stackframe.h"
-struct AsyncStream { char bytes[0x30]; };
+struct CBinaryAsyncStream { char bytes[0x30]; };
 extern "C" {
-int OpenSectorStreamRange(AsyncStream *, CFileLocation *);
-void CMpeg_Start(CMpeg *, AsyncStream *);
-void Close__18CBinaryAsyncStream(AsyncStream *);
+int OpenSectorStreamRange(CBinaryAsyncStream *, CFileLocation *);
+void CMpeg_Start(CMpeg *, CBinaryAsyncStream *);
+void Close__18CBinaryAsyncStream(CBinaryAsyncStream *);
 int FJoyButtonPressed(JOY *, int, int);
 void MarkClockTick__FP5CLOCK(CLOCK *, int);
 void *AllocateZeroedBackMemory(ALLOCREQ *);
 void UpdateCd__Fv();
 void UpdateJoy__FP3JOY(JOY *);
 void UpdateSave__FP4SAVE(SAVE *);
-AsyncStream *__18CBinaryAsyncStreamPv(AsyncStream *, int, void *);
-void DestroyStreamReader(AsyncStream *, int);
+CBinaryAsyncStream *__18CBinaryAsyncStreamPv(CBinaryAsyncStream *, int, void *);
+void DestroyStreamReader(CBinaryAsyncStream *, int);
 int sceMpegIsEnd(void *);
 extern JOY B_002DFC00;
 extern SAVE B_002E65E0;
@@ -47,28 +47,27 @@ static inline int SameMovie(MOVIE *left, MOVIE *right)
    on. The card and the controller are kept up to date meanwhile. */
 extern "C" void Execute__5CMpeg(CMpeg *mpeg, MOVIE *movie)
 {
-    char frame[0x10];
+    CSTACKFRAME frame;
     ALLOCREQ request;
-    AsyncStream stream;
+    CBinaryAsyncStream stream;
     CFileLocation location;
 
-    CStackFrame_Construct(frame);
-    ALLOCREQ *requestPointer = &request;
-    request.cb = MOVIE_BUFFER_SIZE;
-    requestPointer->cbAlign = 0x40;
-    void *buffer = AllocateZeroedBackMemory(requestPointer);
-    mpeg->pbBuffer = (u8 *)buffer;
-    __18CBinaryAsyncStreamPv(&stream, STREAM_BUFFER_BYTES, buffer);
-    CFileLocation *locationPointer = &location;
-    locationPointer->kind = 2;
-    locationPointer->Clear();
+    CStackFrame_Construct(&frame);
+    ALLOCREQ *prequest = &request;
+    prequest->cb = MOVIE_BUFFER_SIZE;
+    prequest->cbAlign = 0x40;
+    mpeg->pbBuffer = (u8 *)AllocateZeroedBackMemory(prequest);
+    __18CBinaryAsyncStreamPv(&stream, STREAM_BUFFER_BYTES, mpeg->pbBuffer);
+    CFileLocation *plocation = &location;
+    plocation->kind = 2;
+    plocation->Clear();
     int hasFile;
     if (movie == 0) {
         hasFile = 0;
     } else {
         int slotScrambled = movie->field_0x4;
         int slotKey = movie->field_0x3C;
-        locationPointer->kind = 2;
+        plocation->kind = 2;
         location.hash = (movie->field_0x0 ^ movie->field_0x34) + 0xCA0;
         location.slot = slotScrambled ^ slotKey;
         hasFile = slotScrambled != slotKey;
@@ -89,20 +88,18 @@ extern "C" void Execute__5CMpeg(CMpeg *mpeg, MOVIE *movie)
                 skippable = B_002F68F8 != 0;
             if (D_002C0268 != 0)
                 skippable = 1;
-            int canSkip = skippable;
-            if (canSkip != 0) {
+            if (skippable != 0) {
                 int pressed = 0;
-                if (FJoyButtonPressed(&B_002DFC00, MOVIE_SKIP_BUTTONS, canSkip) != 0)
+                if (FJoyButtonPressed(&B_002DFC00, MOVIE_SKIP_BUTTONS, skippable) != 0)
                     pressed = 1;
                 if (pressed != 0) {
                     mpeg->fSkippable = 0;
                     break;
                 }
             }
-            if (location.kind != 2 || (UpdateCd__Fv(), g_2bd4c0 == DISC_READY))
-                mpeg->Update();
-            else
+            if (location.kind == 2 && (UpdateCd__Fv(), g_2bd4c0 != DISC_READY))
                 break;
+            mpeg->Update();
         }
         if (SameMovie(movie, &RO_002A39A8) != 0)
             B_002F68F8 = 1;
@@ -111,5 +108,5 @@ extern "C" void Execute__5CMpeg(CMpeg *mpeg, MOVIE *movie)
     }
     mpeg->pbBuffer = 0;
     DestroyStreamReader(&stream, 2);
-    CStackFrame_Destructor(frame, 2);
+    CStackFrame_Destructor(&frame, 2);
 }

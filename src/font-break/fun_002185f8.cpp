@@ -3,10 +3,10 @@
 extern "C" {
 void QueueSpriteInstanceSlots(SPRITELABEL *, s32, s32);
 
-void func_002185F8(SPRITE *arg0, s32 arg1, s32 arg2) {
-    s16 ilabel = arg0->insts[arg1].ilabel;
+void func_002185F8(SPRITE *sprite, s32 iinst, s32 flag) {
+    s16 ilabel = sprite->insts[iinst].ilabel;
     if (ilabel >= 0) {
-        QueueSpriteInstanceSlots(&arg0->labels[ilabel], arg1, arg2);
+        QueueSpriteInstanceSlots(&sprite->labels[ilabel], iinst, flag);
     }
 }
 

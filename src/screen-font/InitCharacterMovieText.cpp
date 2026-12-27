@@ -2,24 +2,18 @@
 #include "sw.h"
 #include "rgba.h"
 #include "cmovietext.h"
+#include "fbsprite.h"
+#include "shapecharacter.h"
 
 #define ONE_OVER_FONT_GLYPH_UNITS 0.01953125f
-#define FONT_CHARACTER_BYTES 0x40
-
-// What DrawBlotMovie hands to a character's draw function.
-struct DRAWCONTEXT {
-    QW header;
-    QW addColor;
-    QW mulColor;
-};
 
 extern SW B_003DD490;
-extern "C" void RewindMovieText(CMOVIETEXT *, int);
+extern "C" void RewindMovieText(CMOVIETEXT *, u8 *);
 
 // Constructs the text a movie's text character shows.
 CMOVIETEXT *InitCharacterMovieText(CMOVIETEXT *movieText, int text, TEXTCHARACTER *character, char *drawContext)
 {
-    DRAWCONTEXT context = *(DRAWCONTEXT *)drawContext;
+    SHAPEPARAM param = *(SHAPEPARAM *)drawContext;
     movieText->text = (u8 *)text;
     movieText->x = 0;
     movieText->y = 0;
@@ -38,10 +32,10 @@ CMOVIETEXT *InitCharacterMovieText(CMOVIETEXT *movieText, int text, TEXTCHARACTE
     u8 *font = ((MOVIEFONT *)B_003DD490.pfont)->characters;
     movieText->baseFont = font;
     movieText->font = font;
-    movieText->markupFont = ((MOVIEFONT *)B_003DD490.pfont)->characters + FONT_CHARACTER_BYTES;
+    movieText->markupFont = ((MOVIEFONT *)B_003DD490.pfont)->characters + MOVIE_CHARACTER_BYTES;
     movieText->baseColorWord = character->color;
-    movieText->baseAddColor.q = context.addColor;
-    movieText->baseMulColor.q = context.mulColor;
+    movieText->baseAddColor.q = param.addColor;
+    movieText->baseMulColor.q = param.mulColor;
     RewindMovieText(movieText, 0);
     return movieText;
 }

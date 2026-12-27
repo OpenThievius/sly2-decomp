@@ -8,7 +8,7 @@ SAA *PsaaFromOid(int oid)
     CListWalk walk(&B_003DD490.slSaa);
     if (oid == -1)
         return 0;
-    SAA *psaa = ((SAA *)B_003DD490.slSaa.pvFirst);
+    SAA *psaa = (SAA *)B_003DD490.slSaa.pvFirst;
     while (psaa && psaa->owner == 0) {
         if (psaa->oid == oid)
             return psaa;

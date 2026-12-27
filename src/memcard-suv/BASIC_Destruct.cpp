@@ -1,39 +1,43 @@
-struct Varb { int count; int pad4; int pad8; char ref[8]; int next; };
-struct Frame { int count; };
-struct Sidebag { int count; int pad4; Varb *varb; };
-struct Basic { Frame *frame; Sidebag *sidebag; };
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "lo.h"
+#include "sidebag.h"
+#include "splicenodes.h"
+
 extern "C" {
 void VarbPtr_Destructor(void *, int);
 void CRef_Destruct(void *);
-void UnlinkVarbNode(Varb *);
-void UnlinkSidebagNode(Sidebag *);
-void CFrame_DeletingDestructor(Frame *, int);
+void UnlinkVarbNode(VARB *);
+void UnlinkSidebagNode(SIDEBAG *);
+void CFrame_DeletingDestructor(CFrame *, int);
 void FreeSlotheapPv(void *, void *);
 void __builtin_delete(void *);
 extern char B_004520D0[];
 extern char B_00452148[];
 }
-extern "C" void BASIC_Destruct(Basic *self, int flags)
+
+/* Drops the object's counted references to its sidebag and its frame, freeing what nothing else holds, and deletes the object when
+   bit 0 of flags is set. */
+extern "C" void BASIC_Destruct(BASIC *pbasic, int flags)
 {
-    Sidebag *sidebag = self->sidebag;
-    if (sidebag != 0) {
-        if (--sidebag->count == 0) {
-            Varb *varb = sidebag->varb;
-            if (varb != 0) {
-                if (--varb->count == 0) {
-                    VarbPtr_Destructor(&varb->next, 2);
-                    CRef_Destruct(varb->ref);
-                    UnlinkVarbNode(varb);
-                    FreeSlotheapPv(B_004520D0, varb);
+    SIDEBAG *psidebag = (SIDEBAG *)pbasic->psidebag;
+    if (psidebag != 0) {
+        if (--psidebag->node.cref == 0) {
+            VARB *pvarb = psidebag->pvarb;
+            if (pvarb != 0) {
+                if (--pvarb->node.cref == 0) {
+                    VarbPtr_Destructor(&pvarb->pvarbNext, 2);
+                    CRef_Destruct(&pvarb->ref);
+                    UnlinkVarbNode(pvarb);
+                    FreeSlotheapPv(B_004520D0, pvarb);
                 }
             }
-            UnlinkSidebagNode(sidebag);
-            FreeSlotheapPv(B_00452148, sidebag);
+            UnlinkSidebagNode(psidebag);
+            FreeSlotheapPv(B_00452148, psidebag);
         }
     }
-    Frame *frame = self->frame;
-    if (frame != 0) {
-        if (--frame->count == 0) CFrame_DeletingDestructor(frame, 3);
+    CFrame *pframe = pbasic->pframe;
+    if (pframe != 0) {
+        if (--pframe->node.cref == 0) CFrame_DeletingDestructor(pframe, 3);
     }
-    if (flags & 1) __builtin_delete(self);
+    if (flags & 1) __builtin_delete(pbasic);
 }

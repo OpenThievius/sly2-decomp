@@ -79,7 +79,7 @@ extern "C" void PlaceSpriteKeyCharacters(float tKey, float dt, SPRITELABEL *labe
             }
             float u = (GLimitLm(&limits, dt) - slot->tFrom) / (slot->tTo - slot->tFrom);
             {
-                AFFINE2D xfLerped; /* written, never read, as in retail */
+                AFFINE2D xfLerped; /* a copy that is not read */
                 AFFINE2D lerped;
                 const float *from = &slot->pxfFrom->a;
                 const float *to = &slot->pxfTo->a;
@@ -119,7 +119,7 @@ extern "C" void PlaceSpriteKeyCharacters(float tKey, float dt, SPRITELABEL *labe
             mulSlot = slot->rgbaMulFrom;
         }
         {
-            AFFINE2D xfPlaced; /* written, never read, as in retail */
+            AFFINE2D xfPlaced; /* a copy that is not read */
             AFFINE2D child;
             child.a = xf.a * pxf->a + xf.b * pxf->c;
             child.b = xf.a * pxf->b + xf.b * pxf->d;

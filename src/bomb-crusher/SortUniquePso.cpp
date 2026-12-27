@@ -7,14 +7,14 @@ void SortUniquePso(void *unused, int *pcpso, int *apso)
     int cpso = *pcpso;
     if (cpso >= 2) {
         qsort(apso, cpso, 4, (int (*)(const void *, const void *))func_0013B7A0);
-        int *psoLast = apso;
-        int *psoEnd = apso + cpso;
-        for (int *psoNext = apso; psoNext < psoEnd; psoNext++) {
-            if (*psoLast != *psoNext) {
-                psoLast++;
-                *psoLast = *psoNext;
+        int *ppsoLast = apso;
+        int *ppsoEnd = apso + cpso;
+        for (int *ppsoNext = apso; ppsoNext < ppsoEnd; ppsoNext++) {
+            if (*ppsoLast != *ppsoNext) {
+                ppsoLast++;
+                *ppsoLast = *ppsoNext;
             }
         }
-        *pcpso = (int)(psoLast - apso) + 1;
+        *pcpso = (int)(ppsoLast - apso) + 1;
     }
 }

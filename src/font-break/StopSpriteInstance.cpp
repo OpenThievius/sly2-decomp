@@ -1,17 +1,6 @@
 #include "fbsprite.h"
 extern "C" {
 extern SPRITESTAMP g_2ddf18;
-void StopAmb(AMB *, float);
-void VirtualRefPtr_Assign(AMB **, AMB *);
-}
-static inline void StopAmbRef(AMB **ppamb)
-{
-    if (ppamb != 0) {
-        if (*ppamb != 0) {
-            StopAmb(*ppamb, 0.0f);
-            VirtualRefPtr_Assign(ppamb, 0);
-        }
-    }
 }
 extern "C" void StopSpriteInstance(SPRITE *psprite, int iinst)
 {

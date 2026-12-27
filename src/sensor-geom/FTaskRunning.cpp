@@ -10,11 +10,11 @@ s32 FTaskRunning(TASK *task) {
     if (task->field_0x50 != 0) {
         return 0;
     }
-    s32 state = task->cause;
-    if (state == 2) {
+    s32 cause = task->cause;
+    if (cause == 2) {
         return 0;
     }
-    if (state == 3) {
+    if (cause == 3) {
         return 0;
     }
     return FSwLoadBusy(&B_003DD490) == 0;

@@ -5,8 +5,8 @@ extern "C" {
 void ProjectSoTransform(SO *pso);
 
 void ProjectSlotSoTransform(SLOTSO *pso) {
-    if (pso->state < 4) {
-        if (pso->state >= 2) {
+    if (pso->state < SLOTSOS_Flee) {
+        if (pso->state >= SLOTSOS_TurnBack) {
             XF *pxfLinear = pso->pxfLinear;
             s32 *accelLinear = pxfLinear->accel;
             accelLinear[2] = 0;

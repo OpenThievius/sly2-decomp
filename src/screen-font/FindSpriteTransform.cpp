@@ -1,7 +1,5 @@
 #include "fbsprite.h"
 
-#define MOVIE_CHARACTER_SPRITE 4 // MOVIECHAR::type
-
 // Finds the slot a sprite is placed in, looking through the slots (the root sprite's when none are given) and those of the
 // sprites in them, and gives its transform and colors.
 extern "C" int FindSpriteTransform(BLOT *blot, int spriteIndex, AFFINE2D *transform, RGBA *addColor, RGBA *mulColor, int count, SLOT *slots)
@@ -11,25 +9,21 @@ extern "C" int FindSpriteTransform(BLOT *blot, int spriteIndex, AFFINE2D *transf
         count = root->cslot;
         slots = root->aslot;
     }
-    int index = 0;
-    if (index < count) {
-        SLOT *slot = slots;
-        do {
-            MOVIECHAR *character = slot->pchar;
-            if (character != 0 && character->type == MOVIE_CHARACTER_SPRITE) {
-                if (spriteIndex == character->id) {
-                    *transform = slot->xf;
-                    *addColor = slot->rgbaAdd;
-                    *mulColor = slot->rgbaMul;
-                    return 1;
-                }
-                SPRITE *sprite = (SPRITE *)(character->id * sizeof(SPRITE) + (uptr)blot->asprite);
-                SPRITEINST *instance = (SPRITEINST *)(slot->iinst * sizeof(SPRITEINST) + (uptr)sprite->insts);
-                if (FindSpriteTransform(blot, spriteIndex, transform, addColor, mulColor, instance->cslot, instance->aslot)) return 1;
+    for (int slotIndex = 0; slotIndex < count; slotIndex++) {
+        SLOT *slot = &slots[slotIndex];
+        MOVIECHAR *character = slot->pchar;
+        if (character != 0 && character->type == MOVIE_CHARACTER_SPRITE) {
+            if (spriteIndex == character->id) {
+                *transform = slot->xf;
+                *addColor = slot->rgbaAdd;
+                *mulColor = slot->rgbaMul;
+                return 1;
             }
-            index++;
-            slot++;
-        } while (index < count);
+            SPRITE *sprite = (SPRITE *)(character->id * sizeof(SPRITE) + (uptr)blot->asprite);
+            SPRITEINST *instance = (SPRITEINST *)(slot->iinst * sizeof(SPRITEINST) + (uptr)sprite->insts);
+            if (FindSpriteTransform(blot, spriteIndex, transform, addColor, mulColor, instance->cslot, instance->aslot))
+                return 1;
+        }
     }
     return 0;
 }

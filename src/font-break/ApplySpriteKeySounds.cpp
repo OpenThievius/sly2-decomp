@@ -9,16 +9,7 @@ AMB *NewEmitter(int);
 void SetEmitterUnpositioned(AMB *, int);
 void *StartStream(SNDSYSTEM *, int, int);
 void StopStream(SNDSYSTEM *);
-void StopAmb(AMB *, float);
 extern SNDSYSTEM B_003DD040;
-}
-
-static inline void StopAmbRef(AMB **ppamb)
-{
-    if (ppamb != 0 && *ppamb != 0) {
-        StopAmb(*ppamb, 0.0f);
-        VirtualRefPtr_Assign(ppamb, 0);
-    }
 }
 
 /* applies the sound actions of one key of a label: start or stop the instance's ambient, start or stop the stream */

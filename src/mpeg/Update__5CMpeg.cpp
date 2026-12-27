@@ -22,15 +22,8 @@ enum {
    the rings while it waits. */
 void CMpeg::Update()
 {
-    int step;
-    int stepBeforeSignal;
-
-    if (pending == MOVIE_THREAD_UPLOADING) {
-        do {
-            FeedMovieDecoder(this, 0);
-            step = pending;
-        } while (step == MOVIE_THREAD_UPLOADING);
-    }
+    while (pending == MOVIE_THREAD_UPLOADING)
+        FeedMovieDecoder(this, 0);
     int result = sceMpegGetPicture(sdk, pbBuffer + MOVIE_BUFFER_PICTURE, MACROBLOCKS_MAX);
     if (result >= 0) {
         if (skipDraw == 0) {
@@ -39,12 +32,8 @@ void CMpeg::Update()
             DrawMpegFrame(this);
             FlushCache(0);
         }
-        if (pending != MOVIE_THREAD_IDLE) {
-            do {
-                FeedMovieDecoder(this, 0);
-                stepBeforeSignal = pending;
-            } while (stepBeforeSignal != MOVIE_THREAD_IDLE);
-        }
+        while (pending != MOVIE_THREAD_IDLE)
+            FeedMovieDecoder(this, 0);
         SignalSema(sema);
         audio.Update();
     }

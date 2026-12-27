@@ -19,22 +19,22 @@
 #include "vectorquad.h"
 #include "util_splice_bif_api.h"
 
-/* ACTVAL (kind 8, act.h): CloneAct copies the header, then the goal time comes from the XF's tArrive, and ActivateAct's follower
-   hands the goal time back to it */
+/* ACTVAL (kind 8, act.h): CloneAct copies the header, then the goal time comes from the XF's tArrive, and func_0021C858 hands the
+   goal time back to it. Both copy the time as a word, not as a float. */
 extern "C" void CloneAct(ACTVAL *, int, int, XF *);
 
-void func_0021C820(ACTVAL *dst, int b, int c, XF *src)
+void func_0021C820(ACTVAL *pactDest, int pactSource, int palo, XF *pxf)
 {
-    CloneAct(dst, b, c, src);
-    *(s32 *)&dst->tGoal = *(s32 *)&src->tArrive; /* retail copies the word through an integer register: a typed f32 copy is lwc1/swc1 */
+    CloneAct(pactDest, pactSource, palo, pxf);
+    *(s32 *)&pactDest->tGoal = *(s32 *)&pxf->tArrive;
 }
 
 extern "C" {
-s32 ActivateAct();
+void ActivateAct(ACT *);
 
-void func_0021C858(ACTVAL *act) {
-    ActivateAct();
-    *(s32 *)&act->act.pxf->tArrive = *(s32 *)&act->tGoal;
+void func_0021C858(ACTVAL *pactval) {
+    ActivateAct(&pactval->act);
+    *(s32 *)&pactval->act.pxf->tArrive = *(s32 *)&pactval->tGoal;
 }
 }
 
@@ -60,7 +60,7 @@ struct SEGCHAIN {
     /* 0x18 */ f32 radLimit;        /* the largest bend between two segments */
     /* 0x1C */ f32 tUpdate;
     /* 0x20 */ QW accel;
-    u8 unknown_0x30[0x10];
+    /* 0x30 */ QW posLocalSingle;  /* the tip of a chain of one segment */
     /* 0x40 */ QW posRoot;          /* the root's last position */
 };
 
@@ -103,7 +103,7 @@ extern "C" void func_0021C888(SO *pso, BufferedStream *pbis)
         pchain->dampingRelative = pbis->ReadFloat();
         pchain->radLimit = pbis->ReadFloat();
         pbis->ReadVector3((VECTOR *)&pchain->accel);
-        pbis->ReadVector3((VECTOR *)pchain->unknown_0x30);
+        pbis->ReadVector3((VECTOR *)&pchain->posLocalSingle);
         pchain->cnode = pbis->ReadS8();
         pchain->anode = (SEGNODE *)PvAllocSwClear(pchain->cnode * sizeof(SEGNODE));
         for (inode = 0; inode < pchain->cnode; inode++) {
@@ -135,13 +135,11 @@ extern "C" void func_0021C888(SO *pso, BufferedStream *pbis)
                 pnode->posLocal = ConvertXfVec(pxfPrevious, pnode->pxf, posPrevious);
             }
             else
-                pnode->posLocal = *(QW *)pchain->unknown_0x30;
+                pnode->posLocal = pchain->posLocalSingle;
             pnode->pos = ConvertXfPos(pnode->pxf, 0, pnode->posLocal);
         }
     }
 }
-
-struct SEGCHAIN;
 
 static inline float GMax(float a, float b) { return a >? b; }
 
@@ -184,7 +182,7 @@ extern "C" void UpdateXfSegNode(SO *pso, SEGNODE *pnode)
             if (grf & 0x10)
                 velRoot.q = VelocityXfAtPos(pxfParent, 0, pos);
             else
-                velRoot.q = ScaleByReciprocalX(VectorSub(posRoot, pchain->posRoot), VectorHolderFromMemory(g_2dded0.dt).m_q); // retail: lw $a1,4($a1); qmtc2.ni $a1
+                velRoot.q = ScaleByReciprocalX(VectorSub(posRoot, pchain->posRoot), VectorHolderFromMemory(g_2dded0.dt).m_q);
             pchain->posRoot = pos;
             MATRIX3Q mat;
             MATRIX3Q product;
@@ -282,51 +280,48 @@ extern "C" void UpdateXfSegNode(SO *pso, SEGNODE *pnode)
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+struct SLOTHEAP;
 
-extern s32 B_002DD2E0;
+struct SLOTHEAP *CreateSlotheapSwAlign(struct SLOTHEAP *heap, s32 slotSize, s32 slotCount, s32 alignment);
 
-extern s32 B_002DD2E4;
+// The node heaps every module shares, and how many modules have asked for each.
+extern s32 B_002DD2E0; // pairs
+extern s32 B_002DD2E4; // varbs
+extern s32 B_002DD2E8; // frames
+extern s32 B_002DD2EC; // procedures
+extern s32 B_002DD2F0; // sidebags
+extern s32 B_002DD2F4; // methods
 
-extern s32 B_002DD2E8;
+extern struct SLOTHEAP B_004520A8;
+extern struct SLOTHEAP B_004520D0;
+extern struct SLOTHEAP B_004520F8;
+extern struct SLOTHEAP B_00452120;
+extern struct SLOTHEAP B_00452148;
+extern struct SLOTHEAP B_00452170;
 
-extern s32 B_002DD2EC;
+#define DEFAULT_INIT_PRIORITY 0xFFFF
+#define NODE_HEAP_ALIGNMENT 0x10
 
-extern s32 B_002DD2F0;
-
-extern s32 B_002DD2F4;
-
-extern s32 B_004520A8;
-
-extern s32 B_004520D0;
-
-extern s32 B_004520F8;
-
-extern s32 B_00452120;
-
-extern s32 B_00452148;
-
-extern s32 B_00452170;
-
+// The module's static initializer: the first module to run creates the shared node heaps.
 void func_0021D120(s32 initialize, s32 priority) {
-    if ((priority == 0xFFFF) && (initialize != 0)) {
+    if ((priority == DEFAULT_INIT_PRIORITY) && (initialize != 0)) {
         if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, NODE_HEAP_ALIGNMENT);
         }
     }
 }
@@ -335,6 +330,6 @@ void func_0021D120(s32 initialize, s32 priority) {
 extern "C" {
 
 void func_0021D258(void) {
-    func_0021D120(1, 0xFFFF);
+    func_0021D120(1, DEFAULT_INIT_PRIORITY);
 }
 }

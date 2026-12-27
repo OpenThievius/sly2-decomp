@@ -7,20 +7,22 @@ extern "C" void *AllocateZeroedBackMemory(ALLOCREQ *);
 extern "C" int CploFindSwObjectsByClass(void *, int, int, int, int, void *);
 extern "C" void VisitTaskInOrder(TASK *, int *, TASK **, int, int);
 extern "C" SW B_003DD490;
+static inline ALLOCREQ *Aligned(ALLOCREQ *request)
+{
+    request->cbAlign = 0x10;
+    return request;
+}
 extern "C" void OrderTasks(int *pctask, TASK ***paptask)
 {
     *pctask = 0;
     ALLOCREQ req;
-    int align = 0x10;
-    req.cb = B_003DD490.ctask << 2;
-    *paptask = (TASK **)AllocateZeroedBackMemory((req.cbAlign = align, &req));
-    char frame[16];
-    CStackFrame_Construct(frame);
-    int bytes = B_003DD490.ctask << 2;
-    req.cbAlign = align;
-    req.cb = bytes;
-    TASK **all = (TASK **)AllocateZeroedBackMemory(&req);
-    int found = CploFindSwObjectsByClass(&B_003DD490, 5, 0x85, 0, B_003DD490.ctask, all);
+    req.cb = B_003DD490.ctask * sizeof(TASK *);
+    *paptask = (TASK **)AllocateZeroedBackMemory(Aligned(&req));
+    CSTACKFRAME frame;
+    CStackFrame_Construct(&frame);
+    req.cb = B_003DD490.ctask * sizeof(TASK *);
+    TASK **all = (TASK **)AllocateZeroedBackMemory(Aligned(&req));
+    int found = CploFindSwObjectsByClass(&B_003DD490, 5, CID_TASK, 0, B_003DD490.ctask, all);
     for (int i = 0; i < found; i++)
         all[i]->cVisit = 0;
     for (int i = 0; i < found; i++) {
@@ -28,5 +30,5 @@ extern "C" void OrderTasks(int *pctask, TASK ***paptask)
         if (task->cprereq == 0)
             VisitTaskInOrder(task, pctask, *paptask, 0, 0);
     }
-    CStackFrame_Destructor(frame, 2);
+    CStackFrame_Destructor(&frame, 2);
 }

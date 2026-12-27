@@ -10,6 +10,8 @@
 #include "lo.h"
 #include "so.h"
 #include "new_1c90d0_api.h"
+#include "emitter_font_api.h"
+#include "swfind.h"
 #ifndef __mips__
 #include "sw.h"
 extern SW B_003DD490;
@@ -59,7 +61,6 @@ extern "C" void MatchSwObject(void *psw, LO *plo, SCOPE *pscopeMatch, unsigned g
             break;
         }
     }
-match:
     LO *p;
     switch (grffso & 0xFF) {
     case 2:
@@ -112,9 +113,9 @@ match:
 
 extern "C" int CploFindSwObjects(char *psw, int grffso, int oid, LO *ploContext, SCOPE *pscopeSearch, int cploMax, LO **aplo);
 
-extern "C" int CploFindSwObjects_thunk(char *a, int b, int c, LO *d, int e, LO **f)
+extern "C" int CploFindSwObjects_thunk(char *psw, int grffso, int oid, LO *ploContext, int cploMax, LO **aplo)
 {
-    return CploFindSwObjects(a, b, c, d, 0, e, f);
+    return CploFindSwObjects(psw, grffso, oid, ploContext, 0, cploMax, aplo);
 }
 
 extern "C" SL *PdlFromSwOid(SW *psw, int oid);
@@ -124,9 +125,7 @@ extern "C" SL *func_0015E3C0(SW *psw, int oid);
 extern "C" void MatchSwObject(void *psw, LO *plo, SCOPE *pscopeMatch, unsigned grffso, LO *ploContext,
                               SCOPE *pscopeSearch, int cploMax, int *pcploMatch, LO **aplo, int *pipsl);
 
-// Search state: MatchSwObject gets &cploMatch and &ipsl; plstContext is reloaded from the frame after the calls.
-// The first word is never read or written, but retail's frame has it (sp+0x10, the state at 0x14..0x1F).
-/* frame: retail's 0xD0 frame has a 4-byte slot at sp+0x10 that nothing reads or writes; the first word is that slot (ruled 2026-11-13) */
+// The search state: MatchSwObject gets &cploMatch and &ipsl. The first word is never read or written.
 struct FIND_15E678 { int unused; int cploMatch; int ipsl; LO *plstContext; };
 
 #ifdef __mips__
@@ -135,8 +134,6 @@ extern SCOPE *B_003E139C;
 #define B_003E139C (*(SCOPE * *)&B_003DD490.pscopeDefault)
 #endif
 
-// Retail calls PdlFromSwOid and func_0015E3C0 twice each and keeps only the second result, so the source calls them twice.
-// fAll is an ordinary local that gets no register (all nine callee-saved ones are taken) and lives in a spill slot.
 extern "C" int CploFindSwObjects(char *psw, int grffso, int oid, LO *ploContext, SCOPE *pscopeSearch, int cploMax,
                                  LO **aplo)
 {
@@ -202,36 +199,26 @@ extern "C" int CploFindSwObjects(char *psw, int grffso, int oid, LO *ploContext,
     return find.cploMatch;
 }
 
-typedef struct LO LO;
+extern "C" LO *PloFindSwObject_15E938(SW *psw, int grffso, int oid, LO *ploContext, void *pownerContext);
 
-typedef struct SW SW;
-
-extern "C" LO* PloFindSwObject_15E938(SW* psw, int grffso, int oid, LO* ploContext, void* pownerContext);
-
-extern "C" LO* PloFindSwObject_thunk(SW* psw, int grffso, int oid, LO* ploContext);
-
-LO* PloFindSwObject_thunk(SW* psw, int grffso, int oid, LO* ploContext)
+LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext)
 {
-    return PloFindSwObject_15E938(psw, grffso, oid, ploContext, (void*)0);
+    return PloFindSwObject_15E938(psw, grffso, oid, ploContext, 0);
 }
-
-struct SW;
-
- struct LO;
 
 extern "C" int CploFindSwObjects_15E958(SW *, unsigned, int, LO *, void *, int, LO **);
 
-extern "C" LO *PloFindSwObject(SW *sw, unsigned flags, int oid, LO *context, void *ownerContext)
+extern "C" LO *PloFindSwObject(SW *psw, int grffso, int oid, LO *ploContext, void *pownerContext)
 {
-    LO *found;
-    if (CploFindSwObjects_15E958(sw, flags | 0x200, oid, context, ownerContext, 1, &found) != 0)
-        return found;
+    LO *plo;
+    if (CploFindSwObjects_15E958(psw, grffso | 0x200, oid, ploContext, pownerContext, 1, &plo) != 0)
+        return plo;
     return 0;
 }
 
 extern CLASSINFO D_002BAAE8[];
 
-extern "C" int FIsCidDerivedFrom(int cid, int cidBase)
+int FIsCidDerivedFrom(int cid, int cidBase)
 {
     for (CLASSINFO *pclassinfo = &D_002BAAE8[cid]; pclassinfo != 0; pclassinfo = pclassinfo->pclassinfoParent) {
         if (pclassinfo->cid == cidBase)
@@ -245,9 +232,11 @@ extern "C" int FIsBasicDerivedFrom(void *pbasic, int cid);
 extern "C" void MatchSwObject_15E9C8(void *psw, LO *plo, LO *ploMatch, unsigned grffso, LO *ploContext, LO *plst, int cploMax, int *pcploMatch, LO **aplo,
                    int *pipsl);
 
+#define CCID 0xC7 /* the classes of the class table */
+
 /* Stores into aplo (up to cploMax) the objects of class cid, or of a class derived from it, that stand in the relation grffso & 0xFF to
    ploContext (2 its children, 3 its ancestors, 5 the whole world, 1 and 4 what MatchSwObject decides from the marked ancestors) and
-   returns their number; 0x100 keeps only objects with bit 60 set, 0x200 returns the full count even past cploMax. */
+   returns their number; 0x100 keeps only objects that are in the hierarchy, 0x200 returns the full count even past cploMax. */
 extern "C" int CploFindSwObjectsByClass(SW *psw, int grffso, int cid, LO *ploContext, int cploMax, LO **aplo)
 {
     int cploMatch;
@@ -282,7 +271,7 @@ extern "C" int CploFindSwObjectsByClass(SW *psw, int grffso, int cid, LO *ploCon
         break;
     }
     case 5: {
-        for (int icid = cid; icid < 0xC7 && FIsCidDerivedFrom(icid, cid); icid++) {
+        for (int icid = cid; icid < CCID && FIsCidDerivedFrom(icid, cid); icid++) {
             PdlFromSwCid(psw, icid);
             for (plo = (LO *)PdlFromSwCid(psw, icid)->pvFirst; plo; plo = plo->ploNextCid) {
                 if (!(grffso & 0x100) || ((int)(plo->grfo >> 60) & 1)) {
@@ -314,7 +303,7 @@ extern "C" int CploFindSwObjectsByClass(SW *psw, int grffso, int cid, LO *ploCon
             ploMarked = 0;
             break;
         }
-        for (int icid = cid; icid < 0xC7 && FIsCidDerivedFrom(icid, cid); icid++) {
+        for (int icid = cid; icid < CCID && FIsCidDerivedFrom(icid, cid); icid++) {
             PdlFromSwCid(psw, icid);
             for (plo = (LO *)PdlFromSwCid(psw, icid)->pvFirst; plo; plo = plo->ploNextCid)
                 MatchSwObject_15E9C8(psw, plo, 0, grffso | 0x400, ploContext, 0, cploMax, &cploMatch, aplo, &ipsl);
@@ -328,16 +317,16 @@ extern "C" int CploFindSwObjectsByClass(SW *psw, int grffso, int cid, LO *ploCon
     return cploMatch;
 }
 
-extern "C" LO *PloFindSwObjectByClass(SW *sw, unsigned flags, int cid, LO *context)
+extern "C" LO *PloFindSwObjectByClass(SW *psw, int grffso, int cid, LO *ploContext)
 {
-    LO *found;
-    if (CploFindSwObjectsByClass(sw, flags | 0x200, cid, context, 1, &found) != 0)
-        return found;
+    LO *plo;
+    if (CploFindSwObjectsByClass(psw, grffso | 0x200, cid, ploContext, 1, &plo) != 0)
+        return plo;
     return 0;
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 
@@ -351,17 +340,17 @@ extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
 
-extern s32 B_004520A8;
+extern SLOTHEAP B_004520A8;
 
-extern s32 B_004520D0;
+extern SLOTHEAP B_004520D0;
 
-extern s32 B_004520F8;
+extern SLOTHEAP B_004520F8;
 
-extern s32 B_00452120;
+extern SLOTHEAP B_00452120;
 
-extern s32 B_00452148;
+extern SLOTHEAP B_00452148;
 
-extern s32 B_00452170;
+extern SLOTHEAP B_00452170;
 
 void font__static_initialization_and_destruction_0(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {

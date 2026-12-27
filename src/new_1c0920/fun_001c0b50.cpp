@@ -14,6 +14,7 @@ void FindClosestPointOnSegment(QW, QW, QW, QW *, int, float *);
 int FFindPathzoneClosestPoint(PATHZONE *, QW, QW *, int);
 }
 extern "C" float D_002A76DC;
+/* A position of the pathzone near pos: the closest one on its graph, or, when an obstacle covers pos, one by that obstacle's outline. */
 int func_001C0B50(PATHZONE *ppathzone, QW pos, QW *pposOut)
 {
     OBSTACLE *apobstacle[128];
@@ -22,7 +23,7 @@ int func_001C0B50(PATHZONE *ppathzone, QW pos, QW *pposOut)
     VECTOR posBest;
     LSG alsg[1];
     VECTOR posSeg;
-    float d;
+    float distance;
     void *pcgt = PcgtPointInCgQuick(&ppathzone->cg, pos, 1);
     if (pcgt == 0)
         return 0;
@@ -42,23 +43,21 @@ int func_001C0B50(PATHZONE *ppathzone, QW pos, QW *pposOut)
     posBest.z = 0.0f;
     posBest.y = 0.0f;
     posBest.x = 0.0f;
-    float dBest = D_002A76DC;
+    float distanceBest = D_002A76DC;
     *(QW *)&posPrev = ConvertAloPos(pobstacle, 0, pobstacle->apos[0]);
     posPrev.z = FloatFromWord(LaneWordZ(posClosest));
-    int ipos = 1;
-    while (ipos < pobstacle->ccv) {
+    for (int ipos = 1; ipos < pobstacle->ccv; ipos++) {
         *(QW *)&posNext = ConvertAloPos(pobstacle, 0, pobstacle->apos[ipos]);
         posNext.z = FloatFromWord(LaneWordZ(posClosest));
         int clsg = ClsgClipEdgeToPathzone(ppathzone, *(QW *)&posPrev, *(QW *)&posNext, 1, alsg, 2);
         for (int ilsg = 0; ilsg < clsg; ilsg++) {
-            FindClosestPointOnSegment(posClosest, (&alsg[ilsg])->apos[0], alsg[ilsg].apos[1], (QW *)&posSeg, 0, &d);
-            if (d < dBest) {
-                dBest = d;
+            FindClosestPointOnSegment(posClosest, (&alsg[ilsg])->apos[0], alsg[ilsg].apos[1], (QW *)&posSeg, 0, &distance);
+            if (distance < distanceBest) {
+                distanceBest = distance;
                 posBest = posSeg;
             }
         }
         posPrev = posNext;
-        ipos++;
     }
     FFindPathzoneClosestPoint(ppathzone, *(QW *)&posBest, pposOut, 0);
     return 1;

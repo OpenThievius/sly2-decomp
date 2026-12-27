@@ -12,6 +12,12 @@
 #include "pzo_hide.h"
 #include "xp.h"
 
+#define MIN_FLOOR_NORMAL_Z 0.7f     // a contact flatter than this can hold a safe point
+#define SAFE_POINT_SPACING 50.0f    // a new point this close to an old one replaces it
+#define SAFE_POINT_MAX 0x20         // SAFEPTLIST::items
+#define GRFO_HAS_SAFE_POINTS (1UL << 59)    // LO::grfo
+#define GEOM_HAS_SAFE_POINTS (1UL << 51)    // GEOM::grf
+
 /* the object of a hanging jtcs state as far as this file reads it: an attachment with its MEMBER at 0x100 */
 struct SAFEMEMBER {
     u8 unknown_0x0[0x100];
@@ -36,8 +42,8 @@ void UpdateJtSafePoints(SLY *self)
     case 0xf: case 0x10: case 0x11: case 0x14: case 0x17: case 0x18: {
         XP *pcontact = (XP *)self->psoSurface;
         if (pcontact) {
-            float level = pcontact->vecNormal.z;
-            if (level > 0.7f) {
+            float normalZ = pcontact->vecNormal.z;
+            if (normalZ > MIN_FLOOR_NORMAL_Z) {
                 if (!(pcontact->axpd[1].pso->grfso & 0x20000000UL)) {
                     if (self->field_0x108C == 0)
                         AddSafePointOnGeom(self->PvPart9E0(), (sptr)pcontact->axpd[1].pgeom, pcontact->axpd[1].posConv);
@@ -64,40 +70,41 @@ void UpdateJtSafePoints(SLY *self)
 
 void *memmove(void *, const void *, unsigned int);
 
-static inline SAFEPT *Slot(SAFEPTLIST *list, int found)
+// Makes the first entry free unless the point is already listed; a full list drops its oldest.
+static inline SAFEPT *FrontSlot(SAFEPTLIST *list, int found)
 {
     if (found < list->count)
         return &list->items[0];
     unsigned count = list->count;
-    if (count < 0x20)
+    if (count < SAFE_POINT_MAX)
         list->count = count + 1;
-    memmove(&list->items[1], &list->items[0], list->count * 32 - 32);
+    memmove(&list->items[1], &list->items[0], list->count * sizeof(SAFEPT) - sizeof(SAFEPT));
     return &list->items[0];
 }
 
 void AddSafePointOnMember(float parameter, SAFEPTLIST *list, MEMBER *pmember)
 {
     int found = 1;
-    SAFEPT *first;
+    SAFEPT *entry;
     for (; found < list->count; found++) {
-        first = &list->items[found];
-        if (pmember == first->pmember && __builtin_fabsf(parameter - first->parameter) < 50.0f) {
+        entry = &list->items[found];
+        if (pmember == entry->pmember && __builtin_fabsf(parameter - entry->parameter) < SAFE_POINT_SPACING) {
             if (found != 1) {
-                SAFEPT saved = *first;
-                memmove(&list->items[2], &list->items[1], (found - 1) * 32);
+                SAFEPT saved = *entry;
+                memmove(&list->items[2], &list->items[1], (found - 1) * sizeof(SAFEPT));
                 list->items[1] = saved;
             }
             break;
         }
     }
-    SAFEPT *slot = Slot(list, found);
-    first = slot;
-    memset(slot, 0, 0x20);
+    SAFEPT *slot = FrontSlot(list, found);
+    entry = slot;
+    memset(slot, 0, sizeof(SAFEPT));
     list->items[0].plo = (LO *)pmember->Slot6();
-    first->pmember = pmember;
-    first->parameter = parameter;
-    first->tStamp = g_2dded0.t;
-    list->items[0].plo->grfo |= 1UL << 59;
+    entry->pmember = pmember;
+    entry->parameter = parameter;
+    entry->tStamp = g_2dded0.t;
+    list->items[0].plo->grfo |= GRFO_HAS_SAFE_POINTS;
 }
 
 extern "C" void *memset(void *, int, unsigned int);
@@ -106,16 +113,16 @@ extern "C" void AddSafePointOnGeom(void *plist, sptr geomword, QW pos)
 {
     SAFEPTLIST *list = (SAFEPTLIST *)plist;
     GEOM *pgeom = (GEOM *)geomword;
-    SAFEPT *history;
+    SAFEPT *entry;
     int found = 1;
     for (; found < list->count; found++) {
-        history = &list->items[found];
-        if (pgeom == history->pgeom) {
+        entry = &list->items[found];
+        if (pgeom == entry->pgeom) {
             float distance = LaneX(SqrtX(SquaredLength(VectorSub(pos, list->items[found].pos))));
-            if (distance < 50.0f) {
+            if (distance < SAFE_POINT_SPACING) {
                 if (found != 1) {
-                    SAFEPT saved = *history;
-                    memmove(&list->items[2], &list->items[1], (found - 1) * 32);
+                    SAFEPT saved = *entry;
+                    memmove(&list->items[2], &list->items[1], (found - 1) * sizeof(SAFEPT));
                     list->items[1] = saved;
                 }
                 break;
@@ -124,38 +131,34 @@ extern "C" void AddSafePointOnGeom(void *plist, sptr geomword, QW pos)
     }
     if (found >= list->count) {
         unsigned count = list->count;
-        if (count < 0x20)
+        if (count < SAFE_POINT_MAX)
             list->count = count + 1;
-        memmove(&list->items[1], &list->items[0], list->count * 32 - 32);
+        memmove(&list->items[1], &list->items[0], list->count * sizeof(SAFEPT) - sizeof(SAFEPT));
     }
     SAFEPT *slot = &list->items[0];
-    history = slot;
-    memset(slot, 0, 0x20);
+    entry = slot;
+    memset(slot, 0, sizeof(SAFEPT));
     if (pgeom != 0) {
         list->items[0].plo = pgeom->pso;
-        history->pgeom = pgeom;
-        pgeom->grf |= 1UL << 51;
+        entry->pgeom = pgeom;
+        pgeom->grf |= GEOM_HAS_SAFE_POINTS;
     }
     list->items[0].pos = pos;
-    history->tStamp = g_2dded0.t;
+    entry->tStamp = g_2dded0.t;
 }
 
 void RemoveSafePoints(SAFEPTLIST *list, LO *plo, GEOM *pgeom)
 {
-    SAFEPT *dst = list->items;
+    SAFEPT *to = list->items;
     SAFEPT *end = list->items + list->count;
-    SAFEPT *src = dst;
-    while (src < end) {
-        if ((plo == 0 || plo != src->plo) && (pgeom == 0 || pgeom != src->pgeom)) {
-            if (src != dst) {
-                QW *d = (QW*)dst; QW *s = (QW*)src;
-                d[0] = s[0]; d[1] = s[1];
-            }
-            dst++;
+    for (SAFEPT *from = to; from < end; from++) {
+        if ((plo == 0 || plo != from->plo) && (pgeom == 0 || pgeom != from->pgeom)) {
+            if (from != to)
+                *to = *from;
+            to++;
         }
-        src++;
     }
-    list->count = (int)(dst - list->items);
+    list->count = (int)(to - list->items);
 }
 
 extern "C" void RemoveSafePoints(void *, LO *, GEOM *);
@@ -175,9 +178,9 @@ extern "C" void RemoveSafePointsOfLo(void *sw, LO *lo, GEOM *geom)
     if (g_2f7900 != 0)
         RemoveSafePoints(g_2f7900->PvPart9E0(), lo, geom);
     if (lo != 0)
-        lo->grfo &= (~0UL ^ (1UL << 59));
+        lo->grfo &= ~GRFO_HAS_SAFE_POINTS;
     if (geom != 0)
-        geom->grf &= (~0UL ^ (1UL << 51));
+        geom->grf &= ~GEOM_HAS_SAFE_POINTS;
 }
 
 extern "C" {

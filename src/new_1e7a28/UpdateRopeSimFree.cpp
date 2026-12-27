@@ -49,11 +49,6 @@ static inline float Share(float share) { return share * g_2dded0.dt; }
 
 static inline float GMax(float a, float b) { return a >? b; }
 
-static inline void SetVector(QW *presult, const QW &source)
-{
-    *presult = source;
-}
-
 /* first * (1 - u) + second * u */
 static inline VectorHolder Interpolate(const QW &first, const QW &second, float u)
 {
@@ -82,7 +77,7 @@ static inline VectorHolder Advance(const QW &pos, const QW &velFirst, const QW &
 {
     VectorHolder from = HolderOf(pos);
     VectorHolder scaleFirst = VectorHolderFromFloat(dt * 0.5f);
-    QW valueFirst = velFirst; /* read before the second scale is built */
+    QW valueFirst = velFirst; /* velFirst is read before the second scale is made */
     VectorHolder scaleSecond = VectorHolderFromFloat(dt * 0.5f);
     return PlusTwoScaled(from.m_q, valueFirst, scaleFirst.m_q, velSecond, scaleSecond.m_q);
 }
@@ -253,6 +248,8 @@ void UpdateRopeSimFree(ROPESIM *prope)
             AddStage(&aposNext[icv], &avelNext[icv], &aaccel[icv], prope->avel[icv], avelStage[icv], accel.m_q, dtStage);
         }
     }
+    /* mode 3 lays the nodes again along the simulated line, each its rest length from the one before, until the far end is within
+       that length */
     if (prope->mode == 3) {
         prope->apos[0] = posFirst;
         prope->avel[0] = velFirst;

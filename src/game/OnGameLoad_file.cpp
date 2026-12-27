@@ -14,32 +14,33 @@
 #include "ctextbox.h"
 #include "drawentry.h"
 #include "gifs.h"
+#include "cmovietext.h"
+
+#define GS_ALPHA_1 0x42
+#define GS_TEST_1 0x47
 
 extern "C" void FillScreenRect__FP4RGBAP4GIFSffff(RGBA *prgba, GIFS *pgifs, float x0, float y0, float x1, float y1)
 {
-    // Retail compares against 0xFE in a register (sltu), so the original held the threshold in a variable.
+    // A rectangle that is not opaque is drawn blended.
     unsigned int alphaOpaque = 0xFE;
     pgifs->AddPrimPack(prgba->a <= alphaOpaque ? 0x46 : 6, 5, 0x441EE);
     prgba->a = (prgba->a + 1) >> 1;
-    pgifs->PackAD(0x47, 0x31001);
-    pgifs->PackAD(0x42, 0x44);
+    pgifs->PackAD(GS_TEST_1, 0x31001);
+    pgifs->PackAD(GS_ALPHA_1, 0x44);
     pgifs->PackRGBA(*(unsigned int *)prgba);
-    pgifs->PackXYZF((int)((x0 * 0.8f + 1792.0f) * 16.0f), (int)((y0 * GS_LINES_PER_UNIT + GS_FIELD_TOP) * 16.0f), 0, 0);
-    pgifs->PackXYZF((int)((x1 * 0.8f + 1792.0f) * 16.0f), (int)((y1 * GS_LINES_PER_UNIT + GS_FIELD_TOP) * 16.0f), 0, 0);
+    pgifs->PackXYZF((int)((x0 * 0.8f + 1792.0f) * GS_SUBPIXELS), (int)((y0 * GS_LINES_PER_UNIT + GS_FIELD_TOP) * GS_SUBPIXELS), 0, 0);
+    pgifs->PackXYZF((int)((x1 * 0.8f + 1792.0f) * GS_SUBPIXELS), (int)((y1 * GS_LINES_PER_UNIT + GS_FIELD_TOP) * GS_SUBPIXELS), 0, 0);
 }
-
-/* a text to draw (font/, screen-font/): InitMovieText fills all of it, 0xA0 bytes */
-struct SCREENTEXT { u8 unknown_0x0[0xA0]; };
 
 extern "C" float GLimitLm__FP2LMf(LM *, float);
 
-extern "C" SCREENTEXT *InitMovieText(SCREENTEXT *, char *, float);
+extern "C" CMOVIETEXT *InitMovieText(CMOVIETEXT *, char *, float);
 
 extern "C" void CTextBox_SetTextColor(CTextBox *, RGBA *);
 
-extern "C" void CMovieText_GetExtents(SCREENTEXT *, float *, float *);
+extern "C" void CMovieText_GetExtents(CMOVIETEXT *, float *, float *);
 
-extern "C" void CMovieText_Draw(SCREENTEXT *, CTextBox *, int);
+extern "C" void CMovieText_Draw(CMOVIETEXT *, CTextBox *, int);
 
 extern "C" LM D_002C1F28;
 
@@ -74,13 +75,13 @@ extern "C" void bevy_camera_cm_screen_px_ps2(QW posWorld, float scale, char *pch
     float depth = LaneZInGeneralRegister(posScreen);
     if (depth < B_002DDF40.sNearClip)
         return;
-    SCREENTEXT text;
+    CMOVIETEXT text;
     InitMovieText(&text, pchz, GLimitLm__FP2LMf(&D_002C1F28, scale * (D_002C1F20 / (B_002DDF40.xScreenRange * depth))));
     SCREENTEXTBOX textBox(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT, 0xFF808080);
     float dxText;
     float dyText;
     CMovieText_GetExtents(&text, &dxText, &dyText);
-    float xScreen = (LaneX(posScreen) * 0.5f + 0.5f) * 640.0f;
+    float xScreen = (LaneX(posScreen) * 0.5f + 0.5f) * SCREEN_WIDTH;
     float yScreen = (0.5f - LaneYInGeneralRegister(posScreen) * 0.5f) * SCREEN_HEIGHT;
     textBox.x = xScreen - dxText * 0.5f - (float)D_002C1F30;
     textBox.y = yScreen - dyText - (float)(D_002C1F34 * 2);

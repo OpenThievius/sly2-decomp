@@ -4,18 +4,17 @@
 #include "splicesizes.h"
 #include "sly2.h"
 #include "sw.h"
+#include "epsel.h"
 #include "m2c_macros.h"
 
-// the two strings func_0015DA88 picks between by the stage's parity; PAL's ids are one higher
+// the strings for an odd and an even replay row; PAL's ids are one higher
 #ifdef VERSION_EU
-#define ODD_STAGE_STRING_ID 0x78
-#define EVEN_STAGE_STRING_ID 0x79
+#define ODD_ROW_STRING_ID 0x78
+#define EVEN_ROW_STRING_ID 0x79
 #else
-#define ODD_STAGE_STRING_ID 0x77
-#define EVEN_STAGE_STRING_ID 0x78
+#define ODD_ROW_STRING_ID 0x77
+#define EVEN_ROW_STRING_ID 0x78
 #endif
-
-struct TARGET { u8 unknown_0x0[0x128]; int stage; };
 
 extern SW B_003DD490;
 
@@ -23,28 +22,28 @@ extern "C" char *PchzStringFromId(SW *, int);
 
 extern "C" char *strcpy(char *, const char *);
 
-extern "C" void func_0015DA88(char *dest, int flag)
+extern "C" void func_0015DA88(char *dest, int fPrevious)
 {
-    TARGET *target = B_003DD490.ptarget;
-    if (target == 0)
+    EPSEL *pepsel = B_003DD490.pepsel;
+    if (pepsel == 0)
         return;
-    int stage;
-    if (flag != 0)
-        stage = target->stage - 1;
+    int irow;
+    if (fPrevious != 0)
+        irow = pepsel->irowReplay - 1;
     else
-        stage = target->stage;
-    switch (stage) {
+        irow = pepsel->irowReplay;
+    switch (irow) {
     case 1: case 3: case 5: case 7: case 9: case 11: case 13: case 15:
-        strcpy(dest, PchzStringFromId(&B_003DD490, ODD_STAGE_STRING_ID));
+        strcpy(dest, PchzStringFromId(&B_003DD490, ODD_ROW_STRING_ID));
         break;
     case 2: case 4: case 6: case 8: case 10: case 12: case 14: case 16:
-        strcpy(dest, PchzStringFromId(&B_003DD490, EVEN_STAGE_STRING_ID));
+        strcpy(dest, PchzStringFromId(&B_003DD490, EVEN_ROW_STRING_ID));
         break;
     }
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *, s32, s32, s32);
 
 extern s32 B_002DD2E0;
 
@@ -58,17 +57,17 @@ extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
 
-extern s32 B_004520A8;
+extern SLOTHEAP B_004520A8;
 
-extern s32 B_004520D0;
+extern SLOTHEAP B_004520D0;
 
-extern s32 B_004520F8;
+extern SLOTHEAP B_004520F8;
 
-extern s32 B_00452120;
+extern SLOTHEAP B_00452120;
 
-extern s32 B_00452148;
+extern SLOTHEAP B_00452148;
 
-extern s32 B_00452170;
+extern SLOTHEAP B_00452170;
 
 void epsel__static_initialization_and_destruction_0(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {

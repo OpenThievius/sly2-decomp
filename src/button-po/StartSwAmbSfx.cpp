@@ -3,8 +3,8 @@
 #include "sw.h"
 #include "amb.h"
 #include "stepguard.h"
-/* what STEPGUARD::field_0xFC4 points at (func_0012DC18's ACT1): only the float at 0x20 is read here (GoalNotice_Update reads the same word) */
-struct COMPONENT { u8 unknown_0x0[0x20]; float gValue; };
+#include "act.h"
+#include "clq.h"
 static inline float GLimitLm(LM *plm, float g)
 {
     float gMin = plm->gMin;
@@ -16,7 +16,7 @@ static inline float GLimitLm(LM *plm, float g)
     return g;
 }
 extern "C" {
-extern float D_FLT_002C3EA0[3];
+extern CLQ D_FLT_002C3EA0;
 extern LM D_FLT_002C3EB0;
 void *PloFindSwObject_thunk(SW *, int, int, LO *);
 int FIsBasicDerivedFrom(LO *, int);
@@ -27,16 +27,7 @@ void SetAmbVolume(AMB *, float);
 void SetAmbPitch(AMB *, float);
 void func_001FB520(AMB *, float);
 void VirtualRefPtr_Assign(AMB **, AMB *);
-/*
- * Retail copies ploContext ($t2) into $a3 last, after the float arguments, and
- * reloads $a0 from $s0 before PloFindSwObject_thunk: the float parameters are
- * declared before ploContext (EE ABI gives ints and floats separate registers,
- * so the order only changes the incoming copies), and the object lookup is an
- * if/else whose else label keeps reload_cse from dropping the $a0 copy. The
- * pitch curve is clamped by an inline GLimitLm that loads both limits before
- * comparing (retail loads the max into the bc1f delay slot); 0x1FB520 (empty
- * stub) takes the emitter in $a0 and the pan in $f12.
- */
+// Starts an ambient sound on the object; when the object is a guard, a value of its act bends the pitch.
 void StartSwAmbSfx(SW *psw, int sfxid, int oid, int sStart, int sFull, LO *plo, float gPitch, float gPan, float uVolume, LO *ploContext, int iUnused,
                    AMB **ppambRef)
 {
@@ -47,11 +38,11 @@ void StartSwAmbSfx(SW *psw, int sfxid, int oid, int sStart, int sFull, LO *plo, 
         ploFound = plo;
     else
         ploFound = (LO *)PloFindSwObject_thunk(psw, 4, oid, ploContext);
-    if (ploFound != 0 && FIsBasicDerivedFrom(ploFound, 0x38) != 0) {
-        COMPONENT *pcomponent = (COMPONENT *)((STEPGUARD *)ploFound)->field_0xFC4;
-        if (pcomponent != 0) {
-            float gValue = pcomponent->gValue;
-            float gCurve = D_FLT_002C3EA0[0] + gValue * (D_FLT_002C3EA0[1] + gValue * D_FLT_002C3EA0[2]);
+    if (ploFound != 0 && FIsBasicDerivedFrom(ploFound, CID_STEPGUARD) != 0) {
+        ACT1 *pact = (ACT1 *)((STEPGUARD *)ploFound)->field_0xFC4;
+        if (pact != 0) {
+            float gValue = ((VECTOR *)&pact->posTarget)->x;
+            float gCurve = D_FLT_002C3EA0.g0 + gValue * (D_FLT_002C3EA0.g1 + gValue * D_FLT_002C3EA0.g2);
             gPitch = gPitch + GLimitLm(&D_FLT_002C3EB0, gCurve);
         }
     }

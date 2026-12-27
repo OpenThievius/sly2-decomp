@@ -5,6 +5,7 @@
 #ifndef SLY2_JOB_H
 #define SLY2_JOB_H
 #include "types.h"
+#include "savevars.h"
 #ifdef __cplusplus
 #include "lo.h"
 #endif
@@ -16,8 +17,26 @@ struct BLOT;
 struct LO;
 struct TASKTOGGLE;
 
-/* the most entries a job's tables hold: its events of each kind, its toggles and its animations */
+/* the most entries a job's tables hold (its events of each kind, its toggles and its animations), and a task's toggles and animations */
 #define JOB_ENTRY_MAX 32
+
+/* the classes of JOB and TASK in the class table (CploFindSwObjectsByClass) */
+#define CID_JOB 0x84
+#define CID_TASK 0x85
+
+/* the spawn point a level transition asks for when none is named */
+#define OID_SPAWN_DEFAULT 0x189
+
+/* the script events a task handles (HandleSpliceEvent); RefuseTaskState sends TASKSE_Refused to the task's job too */
+enum {
+    TASKSE_Event = 0x11,         /* SendTaskEvent: an event of the job manager and its argument */
+    TASKSE_Refused = 0x12,
+    TASKSE_Enter = 0x13,
+    TASKSE_Leave = 0x14,
+    TASKSE_StateChanged = 0x15,  /* ApplyTaskState, after the new state is stored */
+    TASKSE_StateChanging = 0x16, /* ApplyTaskState, before */
+    TASKSE_TimeLimit = 0x17
+};
 
 /* JOB::stateEnd, the steps of the sequence that ends a job */
 enum {
@@ -29,7 +48,7 @@ enum {
 
 /* A task: an LO (retail's vtable at 0xC, 0x50 bytes of LO) that a job runs (job at 0x7C). Fields from the functions of the
    0x1637E8 module (FTaskRunning, AddTaskAnim, EnterTask, LeaveTask, FTaskComplete, SendTask*), which are methods of the task or
-   agree with each other; the path blocks (0xC8, 0xD0, 0xD8) are the 8-byte values RefGetGameSaveValue takes. */
+   agree with each other; the paths from 0xC8 on are save paths, as RefGetGameSaveValue takes. */
 #ifdef __cplusplus
 struct TASK : LO {
 #else
@@ -59,18 +78,18 @@ struct TASK {
     /* 0xA0 */ s32 cdep;            /* readers: LoadTaskFromBrx, PostLoadTask, SetTaskStateCascade, VisitTaskInOrder */
     /* 0xA4 */ struct TASK **adep;  /* the same */
     /* 0xA8 */ s32 ctoggle;         /* EnterTask, LeaveTask pass ctoggle and atoggle to ApplyTaskToggles */
-    /* 0xAC */ void *atoggle;
+    /* 0xAC */ struct TASKTOGGLE *atoggle;
     /* 0xB0 */ s32 canim;           /* AddTaskAnim (limit 0x20), EnterTask, LeaveTask pass canim and aanim to ApplyTaskAnims */
     /* 0xB4 */ struct ANIMREC *aanim;
     /* 0xB8 */ s32 oidSpawn;        /* EnterTask: when not -1 the task is the world's restart task (NotifyJobTaskState reads it) */
     /* 0xBC */ s32 levelRow;        /* readers: RestartAtTask (level row of the restart), InitTask (-1) */
-    /* 0xC0 */ s32 field_0xC0;      /* readers: RestartAtTask, func_00165280 (a value other than -1 goes through func_001D8B20), InitTask (-1) */
+    /* 0xC0 */ s32 field_0xC0;      /* readers: RestartAtTask, func_00165280 (a value other than -1 is stored in the save variable "oidPoCurrent"), InitTask (-1) */
     /* 0xC4 */ struct LO *plo;      /* EnterTask: the warp it starts (Warp_Start) after marking its entry */
-    /* 0xC8 */ s32 pathEnter[2];    /* readers: PostLoadTask (its first word non-zero: cEnter comes from the save) */
-    /* 0xD0 */ s32 pathComplete[2]; /* readers: PostLoadTask (the same for cComplete) */
-    /* 0xD8 */ s32 pathSave[2];    /* FTaskComplete: its first word non-zero means a path into the game save */
-    /* 0xE0 */ s32 pathState[2];    /* reader: RestoreTaskStateFromSave (the saved state) */
-    /* 0xE8 */ s32 pathForced[2];   /* reader: RestoreTaskStateFromSave (the forced flag) */
+    /* 0xC8 */ struct SAVEPATH pathEnter;    /* readers: PostLoadTask (with ids in it, cEnter comes from the save) */
+    /* 0xD0 */ struct SAVEPATH pathComplete; /* readers: PostLoadTask (the same for cComplete) */
+    /* 0xD8 */ struct SAVEPATH pathSave;     /* FTaskComplete: with ids in it, a path into the game save */
+    /* 0xE0 */ struct SAVEPATH pathState;    /* reader: RestoreTaskStateFromSave (the saved state) */
+    /* 0xE8 */ struct SAVEPATH pathForced;   /* reader: RestoreTaskStateFromSave (the forced flag) */
     /* 0xF0 */ s32 pending;         /* readers: CollectTaskPrerequisites (-1 = not queued, else the state it is queued for), UpdateDependentTaskState, InitTask (-1) */
     /* 0xF4 */ s32 cause;           /* FTaskRunning: 2 and 3 are not running; EnterTask and LeaveTask pass it to ApplyTaskAnims; the CAUSESCOPE of
                                        ForceTaskState, RequestTaskState, VisitTaskInOrder saves and sets it (the JOB has the pair at 0xF0) */

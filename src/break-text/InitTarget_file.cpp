@@ -5,33 +5,24 @@
 #include "types.h"
 #include "m2c_macros.h"
 #include "xfm.h"
-#include "bytes8.h"
+#include "targetlist.h"
 #ifndef __mips__
 #include "sw.h"
 extern SW B_003DD490;
 #endif
 
-/* an XFM with its own fields from 0xE0 (InitTarget sets them, CloneTarget keeps the first across CloneXfm) */
-struct TARGET : XFM {
-    BYTES8 field_0xE0; /* reader: CloneTarget saves and restores it around CloneXfm */
-    s32 field_0xE8;
-    f32 field_0xEC;
-    u8 unknown_0xF0[4];
-    s32 field_0xF4;
-};
-
 extern "C" {
 
-void InitXfm();
+void InitXfm(XFM *);
 
 void func_001A6CA8(void *, s32);
 
-void InitTarget(TARGET *target) {
-    InitXfm();
-    func_001A6CA8(target, 3);
-    target->field_0xE8 = 0x17E;
-    target->field_0xEC = 25.0f;
-    target->field_0xF4 = -1;
+void InitTarget(TGTXFM *ptarget) {
+    InitXfm(ptarget);
+    func_001A6CA8(ptarget, 3);
+    ptarget->grf = 0x17E;
+    ptarget->field_0xEC = 25.0f;
+    ptarget->field_0xF4 = -1;
 }
 }
 
@@ -39,76 +30,76 @@ extern "C" void PostLoLoad();
 
 extern "C" f32 RO_002C40C0;
 
-extern "C" void func_0021D2C8(TARGET *object) {
+extern "C" void func_0021D2C8(TGTXFM *ptarget) {
     PostLoLoad();
-    if (object->radius == 1e10f) {
-        object->radius = object->field_0xEC + RO_002C40C0;
+    if (ptarget->radius == 1e10f) {
+        ptarget->radius = ptarget->field_0xEC + RO_002C40C0;
     }
 }
 
 extern "C" {
-void RemoveAloHierarchy();                       /* extern */
+void RemoveAloHierarchy(void *);
 
-void RemoveDlEntry(s32 *, s32);              /* extern */
+void RemoveDlEntry(DL *, void *);
 
 #ifdef __mips__
-extern s32 B_003E13B4;
+extern DL B_003E13B4;
 #else
-#define B_003E13B4 (*(s32 *)&B_003DD490.dlTarget)
+#define B_003E13B4 (B_003DD490.dlTarget)
 #endif
 
-void RemoveTarget(s32 target) {
-    RemoveAloHierarchy();
-    RemoveDlEntry(&B_003E13B4, target);
+void RemoveTarget(TGTXFM *ptarget) {
+    RemoveAloHierarchy(ptarget);
+    RemoveDlEntry(&B_003E13B4, ptarget);
 }
 }
 
 extern "C" {
-void AppendDlEntry(s32 *, s32);              /* extern */
+void AppendDlEntry(DL *, void *);
 
-void func_001A6178();                            /* extern */
+void func_001A6178(void *);
 
-void AddTarget(s32 target) {
-    func_001A6178();
-    AppendDlEntry(&B_003E13B4, target);
+void AddTarget(TGTXFM *ptarget) {
+    func_001A6178(ptarget);
+    AppendDlEntry(&B_003E13B4, ptarget);
 }
 }
 
-extern "C" void CloneXfm(TARGET *);
+extern "C" void CloneXfm(TGTXFM *);
 
-extern "C" void CloneTarget(TARGET *target) {
-    BYTES8 saved = target->field_0xE0;
-    CloneXfm(target);
-    target->field_0xE0 = saved;
+extern "C" void CloneTarget(TGTXFM *ptarget) {
+    DLE saved = ptarget->dleList;
+    CloneXfm(ptarget);
+    ptarget->dleList = saved;
 }
 
 extern "C" {
-void func_0021D3D8(LOOKSPOT *object) {
-    InitXfm();
-    object->scoreMax = 2000.0f;
-    object->lmHeight.gMin = -800.0f;
-    object->lmHeight.gMax = 800.0f;
-    object->kind = 1;
+void func_0021D3D8(LOOKSPOT *plookspot) {
+    InitXfm(plookspot);
+    plookspot->scoreMax = 2000.0f;
+    plookspot->lmHeight.gMin = -800.0f;
+    plookspot->lmHeight.gMax = 800.0f;
+    plookspot->kind = 1;
 }
 }
 
 extern "C" {
 #ifdef __mips__
-extern s32 B_003E1474;
+extern DL B_003E1474;
 #else
-#define B_003E1474 (*(s32 *)&B_003DD490.field_0x3FE4)
+#define B_003E1474 (B_003DD490.field_0x3FE4)
 #endif
 
-void func_0021D428(s32 entry) {
-    RemoveAloHierarchy();
-    RemoveDlEntry(&B_003E1474, entry);
+void func_0021D428(LOOKSPOT *plookspot) {
+    RemoveAloHierarchy(plookspot);
+    RemoveDlEntry(&B_003E1474, plookspot);
 }
 }
 
 extern "C" {
-void func_0021D460(s32 entry) {
-    func_001A6178();
-    AppendDlEntry(&B_003E1474, entry);
+void func_0021D460(LOOKSPOT *plookspot) {
+    func_001A6178(plookspot);
+    AppendDlEntry(&B_003E1474, plookspot);
 }
 }
 
@@ -121,60 +112,57 @@ extern "C" void func_0021D498(LOOKSPOT *plookspot) {
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32); /* extern */
+struct SLOTHEAP;
 
-extern s32 B_002DD2E0;
+struct SLOTHEAP *CreateSlotheapSwAlign(struct SLOTHEAP *heap, s32 slotSize, s32 slotCount, s32 alignment);
 
-extern s32 B_002DD2E4;
+// The node heaps every module shares, and how many modules have asked for each.
+extern s32 B_002DD2E0; // pairs
+extern s32 B_002DD2E4; // varbs
+extern s32 B_002DD2E8; // frames
+extern s32 B_002DD2EC; // procedures
+extern s32 B_002DD2F0; // sidebags
+extern s32 B_002DD2F4; // methods
 
-extern s32 B_002DD2E8;
+extern struct SLOTHEAP B_004520A8;
+extern struct SLOTHEAP B_004520D0;
+extern struct SLOTHEAP B_004520F8;
+extern struct SLOTHEAP B_00452120;
+extern struct SLOTHEAP B_00452148;
+extern struct SLOTHEAP B_00452170;
 
-extern s32 B_002DD2EC;
+#define DEFAULT_INIT_PRIORITY 0xFFFF
+#define NODE_HEAP_ALIGNMENT 0x10
 
-extern s32 B_002DD2F0;
-
-extern s32 B_002DD2F4;
-
-extern s32 B_004520A8;
-
-extern s32 B_004520D0;
-
-extern s32 B_004520F8;
-
-extern s32 B_00452120;
-
-extern s32 B_00452148;
-
-extern s32 B_00452170;
-
+// The module's static initializer: the first module to run creates the shared node heaps.
 void func_0021D4E0(s32 initialize, s32 priority) {
-    if ((priority == 0xFFFF) && (initialize != 0)) {
+    if ((priority == DEFAULT_INIT_PRIORITY) && (initialize != 0)) {
         if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, NODE_HEAP_ALIGNMENT);
         }
     }
 }
 }
 
 extern "C" {
-s32 func_0021D4E0_21D618(s32, s32);            /* extern */
+s32 func_0021D4E0_21D618(s32, s32);
 
 void func_0021D618(void) {
-    func_0021D4E0_21D618(1, 0xFFFF);
+    func_0021D4E0_21D618(1, DEFAULT_INIT_PRIORITY);
 }
 }

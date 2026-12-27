@@ -1,16 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "so.h"
+#include "beacon.h"
 #include "grfentry.h"
 
 #define PART_FLAG_CLEARED 8
 
-/* the beacon over an object of the level (so_wr_22a908.cpp draws it), as its loader sees it: the three models it draws */
-struct SOWATCH : SO {
-    /* 0x150 */ u8 unknown_0x150[0x1C];
-    /* 0x16C */ LO *head;
-    /* 0x170 */ LO *beam;
-    /* 0x174 */ LO *base;
-};
+/* BEACON under the name the symbols here carry */
+struct SOWATCH : BEACON {};
 
 void PostSoLoad(SOWATCH *);
 

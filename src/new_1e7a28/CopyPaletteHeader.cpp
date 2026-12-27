@@ -1,15 +1,17 @@
 #include "sly2.h"
 #include "bytes8.h"
-struct PAL { BYTES8 h0; BYTES8 h1; };
+/* the first 16 bytes of a PALETTE, copied as two doublewords */
+struct PALETTEHEADER { BYTES8 h0; BYTES8 h1; };
 #include "palette.h"
 extern "C" void FilterColorRgba8_1ed278(unsigned *);
-PALETTE *CopyPaletteHeader(PALETTE *dst, PALETTE *src)
+PALETTE *CopyPaletteHeader(PALETTE *ppaletteDst, PALETTE *ppaletteSrc)
 {
-    PAL *d = (PAL *)dst; PAL *s = (PAL *)src;
-    d[0] = s[0];
-    unsigned *p = dst->pdata;
-    for (; p < dst->pdata + dst->cword; p++)
-        FilterColorRgba8_1ed278(p);
-    dst->cqw = ((unsigned)dst->cword * 4 + 0xF) >> 4;
-    return dst;
+    PALETTEHEADER *pheaderDst = (PALETTEHEADER *)ppaletteDst;
+    PALETTEHEADER *pheaderSrc = (PALETTEHEADER *)ppaletteSrc;
+    pheaderDst[0] = pheaderSrc[0];
+    unsigned *pdwColor = ppaletteDst->pdata;
+    for (; pdwColor < ppaletteDst->pdata + ppaletteDst->cword; pdwColor++)
+        FilterColorRgba8_1ed278(pdwColor);
+    ppaletteDst->cqw = ((unsigned)ppaletteDst->cword * 4 + 0xF) >> 4;
+    return ppaletteDst;
 }

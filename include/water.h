@@ -24,6 +24,9 @@ struct WATER : SO {
 };
 
 /* what messages 4 (an object enters) and 5 (it leaves) carry to the object: UpdateWater, HandleWaterMessage */
+#define MSGID_WATER_ENTER 4
+#define MSGID_WATER_LEAVE 5
+
 struct WATERMSG {
     WATER *pwater;
     SO *pso;

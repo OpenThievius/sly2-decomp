@@ -68,14 +68,14 @@ struct CARRYTHROW {
     /* 0x64 */ void *pasegPickUp;    /* state 3 */
     union {
         /* 0x68 */ f32 agAim[12];  /* the aim blend's weights, three words a segment */
-    /* 0x68 */ u8 ablAim[0x30];    /* CarryThrow_EnsureBlends */
+        /* 0x68 */ u8 ablAim[0x30]; /* CarryThrow_EnsureBlends */
     };
     /* 0x98 */ void *pasegblAim;   /* CarryThrow_EnsureBlends */
     /* 0x9C */ void *pasegAimTurnRight; /* CarryThrow_SetState: state 5 */
     /* 0xA0 */ void *pasegAimTurnLeft;  /* state 6 */
     union {
         /* 0xA4 */ f32 agThrow[6]; /* the throw blend's weights, the same way */
-    /* 0xA4 */ u8 ablThrow[0x18];  /* CarryThrow_EnsureBlends */
+        /* 0xA4 */ u8 ablThrow[0x18]; /* CarryThrow_EnsureBlends */
     };
     /* 0xBC */ void *pasegblThrow; /* CarryThrow_EnsureBlends */
     /* 0xC0 */ union CARRYVECTOR vecAim;    /* CarryThrow_Init sets (1000, 0, 0) */

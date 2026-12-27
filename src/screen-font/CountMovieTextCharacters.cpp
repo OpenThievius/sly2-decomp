@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-struct CMOVIETEXT;
+#include "cmovietext.h"
 extern "C" {
-void RewindMovieText(CMOVIETEXT *, int);
-int ReadMovieTextChar(CMOVIETEXT *);
+void RewindMovieText(CMOVIETEXT *, u8 *);
+unsigned char ReadMovieTextChar(CMOVIETEXT *);
 
 // Counts the characters of the text, its codes left out.
 int CountMovieTextCharacters(CMOVIETEXT *text)

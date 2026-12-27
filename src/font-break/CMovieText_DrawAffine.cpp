@@ -1,19 +1,20 @@
 #include "sly2.h"
-union AFF { float f[8]; QW q[2]; };
-struct CMovieText { u8 unknown_0x0[0x7C]; float rxScale; float ryScale; float dyLine; float gScale; };
-extern "C" void CMovieText_BuildGsMatrix(CMovieText*, MATRIX4*, AFF*);
-extern "C" void CMovieText_DrawGlyphs(CMovieText*, MATRIX4*, void*);
-extern "C" void CMovieText_DrawAffine(CMovieText* ptext, AFF* paff, void* pdc)
+#include "cmovietext.h"
+#include "fbsprite.h"
+#include "shapecharacter.h"
+extern "C" void CMovieText_BuildGsMatrix(CMOVIETEXT *, MATRIX4 *, AFFINE2D *);
+extern "C" void CMovieText_DrawGlyphs(CMOVIETEXT *, MATRIX4 *, SHAPEPARAM *);
+extern "C" void CMovieText_DrawAffine(CMOVIETEXT *ptext, AFFINE2D *pxf, SHAPEPARAM *pparam)
 {
-    AFF aff = *paff;
-    float gA = aff.f[0];
-    float gD = aff.f[3];
-    ptext->ryScale = gD;
-    aff.f[3] = gD * ptext->gScale;
-    aff.f[0] = gA * ptext->gScale;
-    ptext->rxScale = gA;
-    aff.f[5] = aff.f[5] + ptext->dyLine * gD;
+    AFFINE2D xf = *pxf;
+    float scaleX = xf.a;
+    float scaleY = xf.d;
+    ptext->scaleY = scaleY;
+    xf.d = scaleY * ptext->glyphScale;
+    xf.a = scaleX * ptext->glyphScale;
+    ptext->scaleX = scaleX;
+    xf.f = xf.f + ptext->lineHeight * scaleY;
     MATRIX4 mat;
-    CMovieText_BuildGsMatrix(ptext, &mat, &aff);
-    CMovieText_DrawGlyphs(ptext, &mat, pdc);
+    CMovieText_BuildGsMatrix(ptext, &mat, &xf);
+    CMovieText_DrawGlyphs(ptext, &mat, pparam);
 }

@@ -10,20 +10,20 @@ void func_00210538(SW *psw, int oid, int oidTarget, int oidExtra, LO *ploContext
     EXPLSO explso;
     explso.grfexpl = 0;
     if (oidTarget != -1) {
-        LO *ptarget = PloFindSwObject_thunk(psw, 4, oidTarget, ploContext);
-        if (ptarget) {
-            explso.palo = (ALO *)ptarget;
+        LO *ploTarget = PloFindSwObject_thunk(psw, 4, oidTarget, ploContext);
+        if (ploTarget) {
+            explso.palo = (ALO *)ploTarget;
             explso.grfexpl |= 1;
         }
     }
-    if (((explso.grfexpl ^ 1) & 1) != 0) {
+    if (!(explso.grfexpl & 1)) {
         explso.grfexpl |= 1;
         explso.palo = (ALO *)pexpl;
     }
     if (oidExtra != -1) {
-        LO *pextra = PloFindSwObject_thunk(psw, 4, oidExtra, ploContext);
-        if (pextra) {
-            explso.field_0x30 = (sptr)pextra;
+        LO *ploExtra = PloFindSwObject_thunk(psw, 4, oidExtra, ploContext);
+        if (ploExtra) {
+            explso.field_0x30 = (sptr)ploExtra;
             explso.grfexpl |= 0x20;
         }
     }

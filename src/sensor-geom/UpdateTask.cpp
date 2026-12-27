@@ -8,7 +8,7 @@ extern SW B_003DD490;
 
 extern "C" void UpdateLo(TASK *task);
 #ifdef __mips__
-extern "C" int B_003E0F9C;
+extern "C" int B_003E0F9C; // B_003DD490.pjobCurrent
 #else
 #define B_003E0F9C (*(void * *)&B_003DD490.pjobCurrent)
 #endif
@@ -18,20 +18,20 @@ extern "C" void UpdateTask(TASK *task)
     UpdateLo(task);
     if (task->state == 1) {
         if (task->tLimit > 0.0f) {
-            float gap = g_2dded0.t - task->tState;
-            if (gap < task->tLimit) {
-                if (task->tLimit + g_2dded0.dt <= gap) {
+            float elapsed = g_2dded0.t - task->tState;
+            if (elapsed < task->tLimit) {
+                if (task->tLimit + g_2dded0.dt <= elapsed) {
                     SendTaskTimeLimit(task, 0);
                 }
             }
         }
     }
     if (task->ploMarker != 0) {
-        int chooseFirst = (task->state == 1);
+        int showMarker = (task->state == 1);
         if (B_003E0F9C != 0) {
-            chooseFirst = 0;
+            showMarker = 0;
         }
-        if (chooseFirst) {
+        if (showMarker) {
             task->ploMarker->Add();
         } else {
             task->ploMarker->Remove();

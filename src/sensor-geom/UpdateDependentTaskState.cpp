@@ -1,6 +1,5 @@
 #include "sly2.h"
 #include "job.h"
-static inline int GetCount(TASK *task) { return task->cprereq; }
 static inline int GetState(TASK *task) { return task->state; }
 extern "C" void UpdateDependentTaskState(TASK *ptask, int nStateParent)
 {

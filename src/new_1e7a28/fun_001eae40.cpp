@@ -12,7 +12,7 @@ extern "C" void func_001EAE40(void *pbis)
 {
     B_003DCFF8 = ReadBufferedU16(pbis);
     ALLOCREQ request;
-    request.cb = B_003DCFF8 << 5;
+    request.cb = B_003DCFF8 * sizeof(PALETTE);
     request.cbAlign = 0x10;
     B_003DCFFC = (PALETTE *)AllocateZeroedBackMemory(&request);
     B_003DCF9C = 0;

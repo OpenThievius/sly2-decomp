@@ -62,27 +62,21 @@ extern "C" void ConsumeStreamBytes(CBinaryAsyncStream *, int);
 int FeedMovieDecoder(CMpeg *mpeg, int wait)
 {
     int available = mpeg->pbas->cbEnd - mpeg->pbas->ibCur;
-    if (available == 0) {
-        do {
-            if (mpeg->pbas->fMore == 0)
-                return MOVIE_FEED_END;
-            PumpStreamReader(mpeg->pbas);
-            available = mpeg->pbas->cbEnd - mpeg->pbas->ibCur;
-            if (available != 0)
-                goto demux;
-        } while (wait != 0);
-        return MOVIE_FEED_TAKEN;
+    while (available == 0) {
+        if (mpeg->pbas->fMore == 0)
+            return MOVIE_FEED_END;
+        PumpStreamReader(mpeg->pbas);
+        available = mpeg->pbas->cbEnd - mpeg->pbas->ibCur;
+        if (available == 0 && wait == 0)
+            return MOVIE_FEED_TAKEN;
     }
-demux:
     FlushCache(0);
     int consumed = SceMpegDemuxPss(mpeg->sdk, mpeg->pbas->pbBase + mpeg->pbas->ibCur, available);
     ConsumeStreamBytes(mpeg->pbas, consumed);
     if (consumed != 0)
         return MOVIE_FEED_TAKEN;
-    if (mpeg->qVideo.cbFree >= available) {
-        if (mpeg->audio.qData.cbFree >= available)
-            return MOVIE_FEED_END;
-    }
+    if (mpeg->qVideo.cbFree >= available && mpeg->audio.qData.cbFree >= available)
+        return MOVIE_FEED_END;
     return MOVIE_FEED_RINGS_FULL;
 }
 

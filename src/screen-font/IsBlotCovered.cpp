@@ -8,14 +8,10 @@ extern SW B_003DD490;
 s32 IsBlotCovered(BLOT *blot) {
     CListWalk walk(&B_003DD490.dlBlotModal);
     BLOT *modalBlot = (BLOT *)B_003DD490.dlBlotModal.head;
-    if (modalBlot != 0) {
-        s32 order = blot->order;
-        do {
-            if (order < modalBlot->order) {
-                return 1;
-            }
-            modalBlot = (BLOT *)modalBlot->dleModal.next;
-        } while (modalBlot != 0);
+    for (; modalBlot != 0; modalBlot = (BLOT *)modalBlot->dleModal.next) {
+        if (blot->order < modalBlot->order) {
+            return 1;
+        }
     }
     return 0;
 }

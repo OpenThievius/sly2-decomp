@@ -3,11 +3,10 @@
 #include "rgba.h"
 #include "screen.h"
 #include "cmovietext.h"
+#include "fbsprite.h"
 
 #define FONT_GLYPH_UNITS 51.2f // a line's height at a glyph scale of 1
-#define FONT_CHARACTER_BYTES 0x40
 
-#define JUSTIFY_CENTER 1
 #define FRAME_LEFT 1792.0f // the 512-wide frame, centered in the GS's coordinates
 #define DEFAULT_COLOR 0x80808080
 #define DEFAULT_ORDER 6
@@ -15,7 +14,7 @@
 extern SW B_003DD490;
 extern "C" QW g_2a2e10; // zeros
 extern "C" QW g_2a2e20; // ones
-extern "C" void RewindMovieText(CMOVIETEXT *, int);
+extern "C" void RewindMovieText(CMOVIETEXT *, u8 *);
 
 // Constructs a text that stands on its own, at a glyph scale.
 CMOVIETEXT *InitMovieText(CMOVIETEXT *movieText, int text, float scale)
@@ -30,14 +29,14 @@ CMOVIETEXT *InitMovieText(CMOVIETEXT *movieText, int text, float scale)
     movieText->y = 0;
     movieText->width = 0;
     movieText->height = 0;
-    movieText->horizontalJustify = JUSTIFY_CENTER;
-    movieText->verticalJustify = JUSTIFY_CENTER;
+    movieText->horizontalJustify = TEXT_JUSTIFY_CENTER;
+    movieText->verticalJustify = TEXT_JUSTIFY_CENTER;
     movieText->order = DEFAULT_ORDER;
     movieText->lineHeight = scale * FONT_GLYPH_UNITS;
     u8 *font = ((MOVIEFONT *)B_003DD490.pfont)->characters;
     movieText->baseFont = font;
     movieText->font = font;
-    movieText->markupFont = ((MOVIEFONT *)B_003DD490.pfont)->characters + FONT_CHARACTER_BYTES;
+    movieText->markupFont = ((MOVIEFONT *)B_003DD490.pfont)->characters + MOVIE_CHARACTER_BYTES;
     movieText->baseColorWord = DEFAULT_COLOR;
     movieText->baseAddColor.q = g_2a2e10;
     movieText->baseMulColor.q = g_2a2e20;
