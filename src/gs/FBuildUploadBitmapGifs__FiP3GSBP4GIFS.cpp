@@ -12,7 +12,8 @@ enum {
 #define PSMCT32_BLOCK_ALIGNMENT 0x20 /* a 32-bit bitmap starts on a boundary of this many blocks */
 
 extern "C" {
-void AddDmaRefs__4DMASiP2QW(GIFS *, int, QW *);
+struct DMAS;
+void AddDmaRefs__4DMASiP2QW(DMAS *dmas, int quadwordCount, QW *data);
 void AddToIdTableA_1ed470(BMP *);
 void AddToIdTableB_1ed560(CLUT *);
 int AllocZpr(ZPR *, int);

@@ -2,8 +2,8 @@
 #include "emitter.h"
 extern "C" {
 
-EMITPARAMS *PemitblipEnsureEmitter(EMITTER *, s32);
-EMITPARAMS *PemitripEnsureEmitter(EMITTER *, s32);
+EMITRIP *PemitblipEnsureEmitter(EMITTER *pemitter, int ensk);
+EMITRIP *PemitripEnsureEmitter(EMITTER *pemitter, int ensk);
 
 void func_002589A8(EMITTER *emitter, s32 emitpk) {
     switch (emitpk) {

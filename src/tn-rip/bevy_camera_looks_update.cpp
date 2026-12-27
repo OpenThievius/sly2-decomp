@@ -13,6 +13,7 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "vectorquad.h"
+#include "cm.h"
 
 extern "C" {
 extern CLQ D_FLT_002BDA10;
@@ -26,7 +27,6 @@ extern float D_002BDA60;
 extern float D_FLT_002BDA64;
 void UpdateCplcy(CPCLOSE *, CPDEFI *, JOY *);
 void func_0012D108(LOOKATGOAL *, QW);
-void SetCmPosMat(CM *, MATRIX4 *);
 }
 float GRandInRange(float, float);
 

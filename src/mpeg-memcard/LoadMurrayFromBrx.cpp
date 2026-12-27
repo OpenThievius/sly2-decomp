@@ -9,7 +9,9 @@ extern char D_002C0270[];
 void LoadStepFromBrx(MURRAY *, Bis *);
 void SetSoProperties(MURRAY *, int, void *);
 void *AllocateZeroedFrontMemory(ALLOCREQ *);
-void *func_001F4C58(MURRAY *, int, int);
+struct XF;
+struct SO;
+XF *func_001F4C58(SO *pso, int oid, int dof);
 }
 extern "C" void LoadMurrayFromBrx(MURRAY *murray, Bis *bis)
 {

@@ -14,7 +14,8 @@ struct SMP;
 extern "C" {
 extern SMP D_002C3C98;
 extern SMP D_002C3CA8;
-void func_001F4FC0(SO *pso, XP *pxp, int ixpd);
+struct SO;
+void func_001F4FC0(struct SO *pso, struct XP *pxp, int ixpd);
 float GSmooth__FfffP3SMPPf(float g, float gTarget, float dt, SMP *psmp, float *pdg);
 
 void AdjustStepXpVelocity(STEP *pstep, XP *pxp, int ixpd)

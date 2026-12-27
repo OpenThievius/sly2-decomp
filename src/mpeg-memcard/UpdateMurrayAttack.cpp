@@ -4,7 +4,7 @@
 
 extern "C" {
 int FAsegaGone(void *pasega);
-int FButtonPressedWithin(JOY *pjoy, int grfbtn, float dt);
+s32 FButtonPressedWithin(struct JOY *pjoy, u32 grfbtn, f32 dt);
 int FMurrayAttackCanChain(MURRAY *pmurray);
 void SetMurrayState(MURRAY *pmurray, int state);
 void EndMurrayAttack(MURRAY *pmurray);

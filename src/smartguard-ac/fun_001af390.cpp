@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "pausemenu.h"
-extern "C" void PauseMenu_SetState(PAUSEMENU *, int);
+extern "C" void PauseMenu_SetState(PAUSEMENU *pmenu, unsigned state);
 /* Opens a sub-page over the top page, on the same blot and with the same labels. */
 extern "C" void func_001AF390(PAUSEMENU *pmenu, int citem, PAUSEITEM *aitem)
 {

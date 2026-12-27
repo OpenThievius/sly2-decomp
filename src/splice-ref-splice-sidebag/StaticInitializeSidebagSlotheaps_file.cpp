@@ -12,7 +12,7 @@ extern "C" CPair *PpairNew(void);
 
 extern "C" int B_003E1C34;
 
-extern "C" unsigned int ReadBufferedU8(BufferedStream *);
+extern "C" int ReadBufferedU8(BufferedStream *stream);
 
 extern "C" int ReadBufferedS16(BufferedStream *);
 
@@ -26,9 +26,9 @@ extern "C" CRef *CRef_SetF32(CRef *, float);
 
 extern "C" CRef *SetScriptValueObject(CRef *, unsigned int);
 
-extern "C" CRef *SetScriptValueSymbol(CRef *, unsigned int);
+extern "C" CRef *SetScriptValueSymbol(CRef *self, int symbolId);
 
-extern "C" CRef *SetScriptValueBuiltin(CRef *, unsigned int);
+extern "C" CRef *SetScriptValueBuiltin(CRef *self, int builtin);
 
 extern "C" CRef *SetScriptValueChain(CRef *, CPair *);
 

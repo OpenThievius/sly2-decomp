@@ -1,11 +1,11 @@
 #include "shdframes.h"
+#include "shd_glob_api.h"
 #ifndef __mips__
 #include "sw.h"
 extern SW B_003DD490;
 #endif
 extern "C" {
 
-SHDFRAMES *PshdframesFromOid(int oid);
 #ifdef __mips__
 extern SHDFRAMES *B_003E1590; // B_003DD490.slShdframes.pvFirst
 #else

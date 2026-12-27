@@ -28,8 +28,9 @@ struct CROSS {
 };
 
 extern "C" {
-QW ConvertAloPos(void *ploFrom, void *ploTo, QW pos);
-s32 __as__6VECTORG9VU_VECTOR(void *, QW);
+struct LO;
+QW ConvertAloPos(LO *from, LO *to, QW position);
+QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 MATRIX4 InvertMatrix4Affine(MATRIX4 *pmat);
 void InitPlaneFromNormalPos(VECTOR *pplane, QW normal, QW pos);
 void *memset(void *, int, unsigned int);

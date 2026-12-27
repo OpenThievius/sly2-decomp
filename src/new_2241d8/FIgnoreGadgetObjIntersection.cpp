@@ -4,7 +4,8 @@
 
 extern "C" {
 int FIgnoreSoIntersection(SO *pso, SO *psoOther);
-int FIsBasicDerivedFrom(void *pbasic, int cid);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 int IMax(int, int);
 
 int FIgnoreGadgetObjIntersection(GADGETOBJ *pgadget, SO *psoOther) {

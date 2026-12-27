@@ -4,18 +4,22 @@
 #include "crv.h"
 #include "goalpatrol.h"
 #include "sw.h"
+#include "goal.h"
 extern "C" {
 float GRandInRange(float, float);
 void GoalFollowCrv_SetCrv(GOALFOLLOWCRV *, CRV *, int);
-void Goal_Pop(GOAL **);
 void MeasureCrv(CRV *);
-QW PosLoWorld(LO *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 PO *PpoSwFocusBase(SW *);
 void SetSoCnstrForce(SO *, int);
 void SetSoCnstrTorque(SO *, int);
-LO *func_0014AE18(GOALPATROL *);
+struct LO;
+struct LO *func_0014AE18(struct GOALPATROL *pgoal);
 GOAL *func_00205438(STEPGUARD *, int);
-void func_0020AC28(STEPGUARD *, int, int, QW);
+struct STEPGUARD;
+struct XF;
+void func_0020AC28(STEPGUARD *pguard, XF *paim, XF *pxfLookFrom, QW vecLook);
 extern SW B_003DD490;
 extern QW g_2a2dd0;
 void func_0014AE38(GOALPATROL *pgoal, int stateNew) {

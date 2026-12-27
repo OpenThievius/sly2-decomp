@@ -84,7 +84,7 @@ extern "C" int FJoyButtonPressed(JOY *, int);
 
 extern "C" int FMemcardThreadValid__FP7MEMCARD_1ACCC8(MEMCARD *);
 
-extern "C" int FSwLoadBusy(void *);
+extern "C" int FSwLoadBusy(struct SW *psw);
 
 extern "C" void MemcardMenu_ClearState(MEMCARDMENU *);
 
@@ -92,7 +92,7 @@ extern "C" int MemcardMenu_KindOfState(MEMCARDMENU *);
 
 extern "C" void MemcardMenu_SetState(MEMCARDMENU *, int);
 
-extern "C" void PauseMenu_Close(void *);
+extern "C" void PauseMenu_Close(PAUSEMENU *pmenu);
 
 extern "C" void RestartBootQueue(void);
 
@@ -236,7 +236,7 @@ extern "C" void SetMemoryCardDisplayMode(MEMCARDMENU *, int);
 
 extern "C" void StartNewGame(void *);
 
-extern "C" void func_001ABD40(void *);
+extern "C" void func_001ABD40(SAVE *save);
 
 /* The card menu's answer to a confirmed prompt, by state: leave the menu (and start a new game when the title asked), clear the
    state, or (the autosave warning) note in the save that the player was warned and go on to the save. */
@@ -340,9 +340,10 @@ extern "C" void ResetSaveKeepingOptions(void *, int);
 
 extern "C" void StartGameFromSave(void *);
 
-extern "C" void *NewEmitter(int);
+struct AMB;
+extern "C" AMB *NewEmitter(s32 sfxid);
 
-extern "C" void SetEmitterUnpositioned(void *, void *);
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 
 /* A slot of the new game page: starts a game in an empty one; a slot in use only sounds the refusal. */
 extern "C" void func_001AD250(SLOTITEM *item)
@@ -355,7 +356,7 @@ extern "C" void func_001AD250(SLOTITEM *item)
         StartGameFromSave(B_002E65E0.pslotCur);
     } else {
         void *emitter = NewEmitter(MENUSFX_Refuse);
-        SetEmitterUnpositioned(emitter, 0);
+        SetEmitterUnpositioned((AMB *)emitter, 0);
         if (item != 0)
             item->grf |= PAUSEITEMF_KeepOpen;
     }
@@ -478,7 +479,7 @@ struct ITEM_1AD740 { u8 unknown_0x0[8]; int slotIndex; };
 #define LABEL_SLOT 0x5C5
 #define LABEL_SLOT_SELECTED 0x5C8
 
-extern "C" void PlayBlotSpriteLabel(void *, int);
+extern "C" void PlayBlotSpriteLabel(BLOT *blot, int label);
 
 /* Each frame of a slot item: leaves the page when the card is gone, else plays the slot's label. */
 void func_001AD740(ITEM_1AD740 *item)
@@ -563,7 +564,7 @@ extern "C" char RO_002A6EC8[];
 
 extern "C" int NEpisodeBest();
 
-extern "C" int SidEpisodeName(int);
+extern "C" s32 SidEpisodeName(u32 episode);
 
 extern "C" char *PchzStringFromId_1AD980(SW *, int);
 
@@ -791,7 +792,7 @@ void BASIC_Destruct(s32 *, s32);
 
 s32 BusyMenu_Construct_1ADF98(s32 *);
 
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 s32 MemcardMenu_Construct(s32 *);
 
@@ -811,17 +812,17 @@ extern s32 B_002E6550_1ADF98;
 
 extern s32 B_002E65A0;
 
-extern s32 B_004520A8;
+extern SLOTHEAP B_004520A8;
 
-extern s32 B_004520D0;
+extern SLOTHEAP B_004520D0;
 
-extern s32 B_004520F8;
+extern SLOTHEAP B_004520F8;
 
-extern s32 B_00452120;
+extern SLOTHEAP B_00452120;
 
-extern s32 B_00452148;
+extern SLOTHEAP B_00452148;
 
-extern s32 B_00452170;
+extern SLOTHEAP B_00452170;
 
 /* The static initializer: counts this file in as a user of each script node heap; the first user creates the heap. */
 void StaticInitMenus_1adf98(s32 initialize, s32 priority) {

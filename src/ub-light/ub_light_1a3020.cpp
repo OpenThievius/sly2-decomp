@@ -101,7 +101,7 @@ void func_001A30D0(Obj_1A30D0 **holder)
 struct SLOTHEAP;
 
 extern "C" {
-s32 CreateSlotheapSwAlign(SLOTHEAP *, s32, s32, s32);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 extern s32 B_002DD2E4;

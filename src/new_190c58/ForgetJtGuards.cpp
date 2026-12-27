@@ -13,7 +13,8 @@ extern "C" SW B_003DD490;
 
 extern "C" {
 SENSORENTRY *PentryFindSensorLo(SENSOR *psensor, LO *plo);
-QW PosLoWorld(LO *plo);
+struct LO;
+s128 PosLoWorld(LO *plo);
 void SetSensorEntryState(SENSOR *psensor, SENSORENTRY *pentry, int state);
 void bevy_camera_follow_push_out(SW *psw, QW, QW, void *pfnFilter, STEPGUARD *pguard, int *pcount, int *plist);
 int PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int, QW, QW, int, int, int);

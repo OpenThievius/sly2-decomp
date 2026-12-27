@@ -6,9 +6,11 @@
 extern const QW D_002C09D0;
 extern const QW g_2a2dd0;
 extern "C" void DetachMurrayObject(MURRAY *);
-extern "C" int FIsBasicDerivedFrom(LO *, int);
+struct BASIC;
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 extern "C" void func_00209FB8(LO *);
-extern "C" QW bevy_camera_follow_track_heading_weight(MURRAY *, int, QW);
+struct LO;
+extern "C" QW bevy_camera_follow_track_heading_weight(LO *from, LO *to, QW vector);
 extern "C" void func_001F7A68(LO *, int);
 
 extern "C" void func_001B7AE8(MURRAY *pmurray)

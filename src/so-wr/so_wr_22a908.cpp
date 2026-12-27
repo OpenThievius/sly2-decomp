@@ -24,11 +24,13 @@ extern "C" void func_001F3C70(SO *);
 
 extern "C" int FGadgetAcquired(int);
 
-extern "C" int FEndTaskComplete(JOB *);
+struct JOB;
+extern "C" s32 FEndTaskComplete(struct JOB *pjob);
 
 extern "C" void UpdateBeaconHeight(BEACON *);
 
-extern "C" QW PosLoWorld(LO *);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 
 extern "C" MATRIX3Q *PmatLoWorld(LO *);
 
@@ -36,9 +38,11 @@ extern "C" void FindClosestPointOnSegment(QW, QW, QW, QW *, float *, float *);
 
 extern "C" VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *, QW);
 
-extern "C" void func_001A5EE8(ALO *, MATRIX4 *, float, float);
+struct LO;
+extern "C" void func_001A5EE8(LO *lo, MATRIX4 *world, float uAlpha, float uAlphaOther);
 
-extern "C" void func_001A5FB8(ALO *, QW, QW, float, float);
+struct LO;
+extern "C" void func_001A5FB8(LO *plo, QW posA, QW posB, float width, float g);
 
 extern "C" char *PchzStringFromId(SW *, int);
 

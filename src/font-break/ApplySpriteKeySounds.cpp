@@ -6,7 +6,8 @@
 
 extern "C" {
 AMB *NewEmitter(int);
-void SetEmitterUnpositioned(AMB *, int);
+struct LO;
+void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 void *StartStream(SNDSYSTEM *, int, int);
 void StopStream(SNDSYSTEM *);
 extern SNDSYSTEM B_003DD040;

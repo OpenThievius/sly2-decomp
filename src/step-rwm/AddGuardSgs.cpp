@@ -4,9 +4,9 @@
 struct ENTRY { int sgs; int activity; };
 extern "C" {
 void SetGuardGrfsgs(STEPGUARD *, u64);
-int FIsSgsInGrfsgs(u64, int);
+int FIsSgsInGrfsgs(s64 grfsgs, int sgs);
 u64 GrfsgsFromSgs(int);
-extern "C" void bevy_camera_follow_activity(void *, int, STEPGUARD *);
+extern "C" void bevy_camera_follow_activity(void *mgr, int event, void *arg);
 extern char B_002DEB30[];
 extern ENTRY D_002C3D98[];
 }

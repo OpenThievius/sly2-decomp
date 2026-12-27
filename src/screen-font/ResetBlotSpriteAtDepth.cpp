@@ -1,7 +1,6 @@
 #include "sly2.h"
 #include "fbsprite.h"
-
-extern "C" int RestartSpriteAtDepthOnLabel(BLOT *, int, int, int, int, SLOT *);
+#include "blot.h"
 
 // Puts the sprites that have the label, placed at a depth id, back on their first label.
 void ResetBlotSpriteAtDepth(BLOT *blot, int label, int depthId)

@@ -4,7 +4,8 @@
 #include "clq.h"
 #include "lm.h"
 #include "sly2.h"
-extern "C" void UpdateSo(STEP *);
+struct SO;
+extern "C" void UpdateSo(SO *pso);
 void UpdateStepPhys(STEP *);
 extern "C" float atan2f(float, float);
 float RadNormalize(float);

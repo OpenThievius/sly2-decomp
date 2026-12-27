@@ -273,4 +273,16 @@ SLY2_OFFSET_CHECK(SLY, pasegblSwing, 0x1994);
 SLY2_OFFSET_CHECK(SLY, field_0x1F10, 0x1F10);
 SLY2_OFFSET_CHECK(SLY, field_0x1F60, 0x1F60);
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+struct GADGETSLOT;
+
+extern "C" {
+int FCheckJtCaneSide(SLY *psly);
+void UpdateJtHangPose(SLY *sly);
+GADGETSLOT *func_0018D6F8(SLY *psly, int gadget);
+}
+#endif
+
 #endif

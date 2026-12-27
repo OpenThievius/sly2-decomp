@@ -243,4 +243,13 @@ void UpdateMovieCharacter(MOVIECHAR *character, SLOT *slot, float dt, AFFINE2D *
 }
 #endif
 
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+int IinstFindFreeSprite(SPRITE *psprite);
+void StopRootSprite(SPRITE *sprite);
+void func_002185F8(SPRITE *sprite, s32 iinst, s32 fFade);
+}
+#endif
+
 #endif

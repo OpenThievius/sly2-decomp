@@ -1,7 +1,6 @@
 #include "fbsprite.h"
 
 struct RTALO;
-extern "C" int IinstFindFreeSprite(SPRITE *);
 extern "C" void PlaceSpriteInstance(SPRITE *, int, int, AFFINE2D *, RGBA *, RGBA *);
 extern "C" void *func_001BEED8(int);
 extern "C" ROGWINDOW *func_001BEB28(RTALO *);

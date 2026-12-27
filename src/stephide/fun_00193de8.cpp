@@ -15,9 +15,10 @@ extern QW g_2a2db0;
 void FindCrvClosestPointFromU(CRV *, QW, float, void *, QW *, QW *, float *, float *);
 void GetPathPosFromS(CRV *, float, QW *, QW *);
 QW *PmatLoWorld(void *);
-QW PosLoWorld(void *);
-float SMinCrv(CRV *);
-float SMaxCrv(CRV *);
+struct LO;
+s128 PosLoWorld(LO *plo);
+f32 SMinCrv(struct CRV *crv);
+f32 SMaxCrv(struct CRV *crv);
 }
 
 /* Hands the player the place on what he is attached to (Slot82); near an end of a fixed pole, depending on his speed and goal

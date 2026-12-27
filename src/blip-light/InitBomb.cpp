@@ -1,7 +1,8 @@
 #include "bomb.h"
 #include "sw.h"
 extern "C" const float RO_002BC9C8;
-extern "C" void InitSo(BOMB *);
+struct SO;
+extern "C" void InitSo(SO *so);
 extern "C" const float RO_002A4B08;
 
 extern "C" void InitBomb(BOMB *pbomb)

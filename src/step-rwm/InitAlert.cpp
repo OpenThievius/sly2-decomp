@@ -6,7 +6,7 @@
 extern SW B_003DD490;
 extern "C" {
 
-void AppendDlEntry(struct DL *, void *);
+void AppendDlEntry(DL *pdl, void *pv);
 
 struct ALERT *InitAlert(struct ALERT *palert, struct LO *palo) {
     palert->palo = palo;

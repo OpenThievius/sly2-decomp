@@ -3,7 +3,7 @@
 #include "cref.h"
 #include "refsplice.h"
 struct JSG;
-extern "C" void func_001E0120(JSG *);
+extern "C" void func_001E0120(struct JSG *jsg);
 
 extern "C" CRef RefCallClearSignals(JSG *jsg, int count, CRef *args)
 {

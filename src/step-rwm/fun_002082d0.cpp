@@ -4,8 +4,10 @@
 #include "stepguard.h"
 #include "clq.h"
 extern "C" {
-QW PosLoWorld(void *);
-int FIsBasicDerivedFrom(void *, int);
+struct LO;
+s128 PosLoWorld(LO *plo);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 int FIsGuardPriorityClass(void *, void *);
 int func_002089F0(void *, void *);
 int func_00208B38(void *, void *);

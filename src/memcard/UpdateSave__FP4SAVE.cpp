@@ -5,7 +5,7 @@
 #include "memcardmenu.h"
 #include "sw.h"
 extern "C" {
-int FSwLoadBusy(void *);
+int FSwLoadBusy(struct SW *psw);
 extern SW B_003DD490;
 extern void *g_2deb4c;
 extern MEMCARDMENU B_002E6550;

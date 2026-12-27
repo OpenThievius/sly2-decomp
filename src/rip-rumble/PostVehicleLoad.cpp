@@ -14,14 +14,16 @@ struct CRV;
 
 extern "C" {
 void PostSoLoad(SO *);
-XF *func_001F4C58(VEHICLE *, int, int);
+struct SO;
+XF *func_001F4C58(SO *pso, int oid, int dof);
 QW ConvertAloPos(LO *, LO *, QW);
 void *func_0012DC18(VEHICLE *, XF *, int, int, int, QW);
-void *PloFindSwObject_thunk(SW *, int, int, LO *);
+struct LO;
+LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 SMA *PsmaApplySm(SM *, VEHICLE *, int, int);
 CRV *PcrvNew(int, int);
 void func_001F1448(SM *, VEHICLE *, int, int, SMA **);
-void func_001D14C0(VEHICLE *);
+void func_001D14C0(struct VEHICLE *vehicle);
 extern SW B_003DD490;
 extern QW g_2a2dc0, g_2a2dd0;
 }

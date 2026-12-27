@@ -2,8 +2,8 @@
 #include "sw.h"
 
 extern "C" {
-char *PchzStringFromId(void *, s32);
-char *strcpy(char *, const char *);
+char *PchzStringFromId(SW *psw, int id);
+char *strcpy(char *destination, char *source);
 extern JOBMENU B_003DA3C0;
 extern SW B_003DD490;
 

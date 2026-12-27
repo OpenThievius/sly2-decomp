@@ -3,7 +3,8 @@
 
 extern "C" {
 void InitCrv(CRV *);
-void bevy_player_p6_182c70(MEMBER *);
+struct MEMBER;
+void bevy_player_p6_182c70(struct MEMBER *member);
 }
 void func_001CB908(CRV13 *ppipe)
 {

@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* source:sly1-decomp soft_float_single.c (src/lib, AGPL-3.0, same maintainers), a draft that scores 0 */
+/* source:sly1-decomp soft_float_single.c (src/lib, AGPL-3.0, same maintainers) */
 #include "types.h"
 #include "softfloat.h"
 

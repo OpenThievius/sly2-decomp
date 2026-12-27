@@ -126,7 +126,7 @@ void Close__18CBinaryAsyncStream(CBinaryAsyncStream *stream) {
     stream->mode = STREAM_MODE_CLOSED;
 }
 
-extern "C" int sceRead(int, void *, int);
+extern "C" int sceRead(int fd, u8 *buffer, int size);
 
 // Starts reading the next half buffer, into the half the consumer is not on; does nothing while a read is under way.
 void CBinaryAsyncStream::StartSpooling()
@@ -145,7 +145,7 @@ void CBinaryAsyncStream::StartSpooling()
     spoolingData = destination;
     switch (mode) {
     case STREAM_MODE_FILE:
-        sceRead(fd, destination, readBytes);
+        sceRead(fd, (u8 *)destination, readBytes);
         break;
     case STREAM_MODE_SECTORS:
         ReadCdDirect__FUiUiPv(sector, (unsigned)(readBytes + DISC_SECTOR_BYTES - 1) / DISC_SECTOR_BYTES, destination, 1);
@@ -157,7 +157,7 @@ s32 FSpooling__18CBinaryAsyncStream(CBinaryAsyncStream *stream) {
     return stream->spoolingBytes != 0;
 }
 
-extern "C" int sceIoctl(int, int, int *);
+extern "C" int sceIoctl(int handle, int command, void *argument);
 
 extern "C" int sceCdSync_1327E0(int);
 

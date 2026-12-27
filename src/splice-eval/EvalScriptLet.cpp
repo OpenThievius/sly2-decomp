@@ -2,7 +2,7 @@
 #include "cref.h"
 #include "timedcall.h"
 #include "splicenodes.h"
-extern "C" void CFrame_DeletingDestructor(CFrame *, int);
+extern "C" void CFrame_DeletingDestructor(CFrame *pframe, unsigned grf);
 // A counted pointer to a frame.
 struct CFramePtr {
     CFrame *p;
@@ -20,7 +20,6 @@ extern "C" CRef RefEval(CPair *, CFrame *);
 extern "C" CFrame *PframeNew();
 extern "C" void CFramePtr_Assign(CFramePtr *, CFrame *);
 extern "C" CRef CFrame_RefAddBinding(CFrame *, int, CRef *);
-extern "C" void bevy_splice_frame_set_parent(CFrame *, CFrame *);
 
 // The special form "let": evaluates its body, the last value being the result, in a new frame that binds each symbol of the first operand's list to
 // its evaluated value; in the current frame when the first operand is not a list.

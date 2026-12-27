@@ -3,11 +3,12 @@
 #include "xf.h"
 #include "so.h"
 extern "C" {
-void SetLoParent(SO *, SO *, XF *, int);
+struct LO;
+void SetLoParent(LO *plo, LO *ploParent, void *pv, int grf);
 void UpdateAloXfWorld(SO *);
 MATRIX4 __ml__FRC7MATRIX4T0(void *, MATRIX4 *);
 void func_001F26A8(SO *);
-void func_001F8668(SO *, int);
+void func_001F8668(SO *alo, s64 hidden);
 void SetSoParent(SO *self, SO *newParent, XF *arg2, int arg3)
 {
     MATRIX4 mat;

@@ -4,7 +4,8 @@
 
 extern "C" void func_001EEF70(GOAL *);
 extern "C" void GoalIdle_SetState(GOALIDLE *, int);
-extern "C" QW PosLoWorld(STEP *);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 extern "C" void FindClosestScriptCmd(void *, QW, void *);
 extern "C" int func_00209098(STEPGUARD *);
 extern "C" void GoalIdle_Activate(GOALIDLE *pgoal)

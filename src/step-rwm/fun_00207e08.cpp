@@ -1,7 +1,7 @@
 #include "sly2.h"
 struct STEPGUARD;
 struct CRef;
-extern "C" int GrfsgsFromRef(CRef *);
+extern "C" s32 GrfsgsFromRef(void *refList);
 extern "C" int PguardanimEnsure(STEPGUARD *, int);
 extern "C" void func_00207D98(STEPGUARD *, CRef *, int, float, float, float, float);
 extern "C" void BindAnimref(int, STEPGUARD *);

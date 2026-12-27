@@ -2,7 +2,7 @@
 #include "cref.h"
 struct CFrame;
 extern "C" {
-CRef *ConstructScriptValueMatrix(CRef *, MATRIX4 *);
+CRef *ConstructScriptValueMatrix(CRef *self, struct MATRIX4 *matrix);
 MATRIX4 *TransposeMatrix4(MATRIX4 *transpose, MATRIX4 *source);
 }
 

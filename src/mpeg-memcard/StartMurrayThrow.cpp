@@ -4,7 +4,8 @@
 #include "vu0inline.h"
 extern "C" {
 void SetMurrayState(MURRAY *, int);
-QW PosLoWorld(void *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 void SetStepRadTargetDir(void *, QW);
 }
 extern "C" void StartMurrayThrow(MURRAY *pmurray, LO *plo)

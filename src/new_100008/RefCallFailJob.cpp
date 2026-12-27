@@ -3,7 +3,7 @@
 #include "cref.h"
 #include "refsplice.h"
 struct JOB;
-extern "C" void bevy_jobs_162dd0(JOB *);
+extern "C" void bevy_jobs_162dd0(struct JOB *pjob);
 
 extern "C" CRef RefCallFailJob(JOB *job, int count, CRef *args)
 {

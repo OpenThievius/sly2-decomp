@@ -20,13 +20,17 @@ extern char B_003DD040[];
 extern SW B_003DD490;
 
 extern "C" {
-void func_001FE5B8(void *, int, int);
-void SetClockRate(void *, int, float);
-void SetHandsOff(void *, int);
-void ClearHandsOff(void *, int);
-int FIsLoInWorld(void *);
-void AppendDlEntry(void *, void *);
-void SetAsegaMasterSpeed(void *, float);
+struct SNDSYSTEM;
+void func_001FE5B8(SNDSYSTEM *psnd, unsigned mask, int on);
+void SetClockRate(CLOCK *clocks, int index, float rate);
+void SetHandsOff(SW *psw, int grf);
+void ClearHandsOff(SW *psw, int grf);
+struct LO;
+s32 FIsLoInWorld(LO *lo);
+struct DL;
+void AppendDlEntry(DL *pdl, void *pv);
+struct ASEGA;
+void SetAsegaMasterSpeed(ASEGA *asega, f32 masterSpeed);
 }
 
 extern "C" void SetWipeState(WIPE *wipe, int wipes)
@@ -37,7 +41,7 @@ extern "C" void SetWipeState(WIPE *wipe, int wipes)
     switch (wipesOld) {
     case -1:
         g_2dd644 = wipe;
-        func_001FE5B8(B_003DD040, 2, 0);
+        func_001FE5B8((SNDSYSTEM *)B_003DD040, 2, 0);
         SetClockRate(&g_2dded0, 8, 0.0f);
         {
         SW *psw = &B_003DD490;
@@ -61,7 +65,7 @@ extern "C" void SetWipeState(WIPE *wipe, int wipes)
     case -1:
         g_2dd644 = 0;
         SetClockRate(&g_2dded0, 8, 1.0f);
-        func_001FE5B8(B_003DD040, 2, 1);
+        func_001FE5B8((SNDSYSTEM *)B_003DD040, 2, 1);
         ClearHandsOff(&B_003DD490, 0);
         wipe->Remove();
         break;
@@ -84,13 +88,16 @@ extern "C" void PackAD__4GIFSll(GIFS *, s64, s64);
 
 extern "C" void PackRGBA__4GIFSUi(GIFS *, unsigned int);
 
-extern "C" void AddGifXyzEntry(GIFS *, int, int, int);
+extern "C" void AddGifXyzEntry(GIFS *gifs, int x, int y, s64 z);
 
-extern "C" void EndDmaCnt__4DMAS(GIFS *);
+struct DMAS;
+extern "C" void EndDmaCnt__4DMAS(DMAS *dmas);
 
-extern "C" void AddDmaRefs__4DMASiP2QW(GIFS *, int, QW *);
+struct DMAS;
+extern "C" void AddDmaRefs__4DMASiP2QW(DMAS *dmas, int quadwordCount, QW *data);
 
-extern "C" void AddDmaCnt__4DMAS(GIFS *);
+struct DMAS;
+extern "C" void AddDmaCnt__4DMAS(DMAS *dmas);
 
 extern "C" GIFS B_002DEA00;
 
@@ -149,7 +156,7 @@ extern "C" void PackSTQ__4GIFSfff(GIFS *, float, float, float);
 
 extern "C" MATRIX4 ConvertXfMatrix4(XF *, XF *, MATRIX4 *);
 
-extern "C" QW __ml__FRC7MATRIX4G10VU_VECTOR4(const MATRIX4 *, QW);
+extern "C" QW __ml__FRC7MATRIX4G10VU_VECTOR4(const MATRIX4 &matrix, QW v);
 
 extern "C" void Force__FPv(void *);
 
@@ -223,7 +230,7 @@ void UpdateWipe(WIPE *pwipe)
         for (u32 icorner = 0; icorner < 4; icorner++) {
             QW *pposCorner = &D_002BD3B0[icorner];
             VECTORQUAD clip;
-            clip.q = __ml__FRC7MATRIX4G10VU_VECTOR4(&D_002BD410, __ml__FRC7MATRIX4G10VU_VECTOR4(&amat[imat], *pposCorner));
+            clip.q = __ml__FRC7MATRIX4G10VU_VECTOR4(D_002BD410, __ml__FRC7MATRIX4G10VU_VECTOR4(amat[imat], *pposCorner));
             Force__FPv(&clip);
             float gInverseW = 1.0f / clip.v.w;
             clip.q = VectorScaleX(clip.q, VectorHolderFromFloat(gInverseW).m_q);
@@ -246,7 +253,8 @@ extern "C" char B_003DD490_147C20;
 
 extern "C" OBJ *PloFindSwObject_thunk(void *, int, int, void *);
 
-extern "C" void ApplyAsegToHandle(float, float, void *, WIPE *, unsigned, int *);
+struct ASEG;
+extern "C" void ApplyAsegToHandle(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega);
 
 extern "C" void SetWipeState_147C20(WIPE *, int);
 
@@ -263,7 +271,7 @@ void StartWipe(WIPE *wipe, int oid, int arg)
             *(unsigned *)tag |= 0x100;
         else
             obj->tag = tag | 0x100;
-        ApplyAsegToHandle(0.0f, 1.0f, obj, wipe, 4, (int *)&wipe->pasega);
+        ApplyAsegToHandle((ASEG *)obj, (ALO *)wipe, 0.0f, 1.0f, 4, (ASEGA **)&wipe->pasega);
         SetWipeState_147C20(wipe, 0);
     }
 }

@@ -27,7 +27,7 @@
 extern "C" s32 B_003DD490;
 #endif
 
-extern "C" void FreeSlotheapPv(void *, void *);
+extern "C" void FreeSlotheapPv(SLOTHEAP *pslotheap, void **ppv);
 
 extern "C" void RemoveDlEntry(DL *, void *);
 
@@ -39,7 +39,7 @@ void ExpireSwWkrs(SW *psw)
         if (g_2dded0.t < pwkr->tAbsorb + 0.25f)
             continue;
         RemoveDlEntry(&psw->dlWkr, pwkr);
-        FreeSlotheapPv(&psw->slotheapWkr, pwkr);
+        FreeSlotheapPv(&psw->slotheapWkr, (void **)pwkr);
     }
     PopDli(&dli);
 }
@@ -305,14 +305,14 @@ void SetAloScrollingMasterSpeeds(SO *alo, float du, float dv)
 
 extern "C" int FIsBasicDerivedFrom_1F8038(BASIC *, int);
 
-extern "C" void SetSaiDuDv(SCROLLER *, float, float);
+extern "C" void SetSaiDuDv(SAA *sai, float du, float dv);
 
 void func_001F8038(SO *alo, float du, float dv)
 {
     for (int ipsaa = 0; ipsaa < alo->globset.cpsaa; ipsaa++) {
         SAA *psaa = alo->globset.apsaa[ipsaa];
         if (FIsBasicDerivedFrom_1F8038(psaa, 0x8F))
-            SetSaiDuDv((SCROLLER *)psaa, du, dv);
+            SetSaiDuDv(psaa, du, dv);
     }
 }
 
@@ -402,7 +402,7 @@ extern "C" void func_001F82B8(s32 palo, s32 arg0, BYTES8 *arg1) {
     }
 }
 
-extern "C" void *AllocateZeroedFrontMemory(void *);
+extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *request);
 
 extern "C" int FIsBasicDerivedFrom_1F8300(void *, int);
 
@@ -521,7 +521,7 @@ extern SLOTHEAP B_003E15CC;
 
 extern char D_002CA2C0[];
 
-extern "C" void *PvAllocSlotheapImpl(SLOTHEAP *);
+extern "C" char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
 
 void *memset(void *, int, unsigned int);
 
@@ -602,22 +602,22 @@ void PartHandle_AddRef(Sm *handle) {
 }
 }
 
-extern "C" void Basic_FreeSubscribers(Sm *);
+extern "C" void Basic_FreeSubscribers(BASIC *basic);
 
-extern "C" void CFramePtr_Assign(Sm *, s32);
+extern "C" void CFramePtr_Assign(struct CFrame **pptr, struct CFrame *frame);
 
 extern "C" void SidebagPtr_Assign(CSidebag **, s32);
 
-extern "C" s32 B_003E15CC_1F8740;
+extern "C" SLOTHEAP B_003E15CC_1F8740;
 
 extern "C" void Sm_Release(Sm *sm) {
     s32 newCount = sm->referenceCount - 1;
     sm->referenceCount = newCount;
     if (newCount <= 0) {
-        CFramePtr_Assign(sm, 0);
+        CFramePtr_Assign(&sm->pframe, 0);
         SidebagPtr_Assign(&sm->psidebag, 0);
         Basic_FreeSubscribers(sm);
-        FreeSlotheapPv(&B_003E15CC_1F8740, sm);
+        FreeSlotheapPv(&B_003E15CC_1F8740, (void **)sm);
     }
 }
 
@@ -626,12 +626,12 @@ extern "C" float func_001F87A0(XFREF *ref)
     return (float)ref->xf->limitLo * 0.001f;
 }
 
-extern "C" void WakeXf(SO *, XF *);
+extern "C" void WakeXf(ALO *palo, XF *pxf);
 
 extern "C" void func_001F87C8(XFREF *ref, float limit) {
     s16 scaled = (s16)(limit * 1000.0f);
     ref->xf->limitLo = scaled;
-    WakeXf(ref->alo, ref->xf);
+    WakeXf((ALO *)ref->alo, ref->xf);
 }
 
 extern "C" float func_001F8808(XFREF *ref)
@@ -673,13 +673,13 @@ XF *func_001F88D8(XFREF *ref, s32 fWake) {
 }
 }
 
-extern "C" void RemoveXfAct(SO *, XF *, ACT *);
+extern "C" void RemoveXfAct(ALO *palo, XF *pxf, ACT *pact);
 
-extern "C" void FreeAct(ACT *);
+extern "C" void FreeAct(void *pact);
 
-extern "C" void ResortXfActList(SO *, XF *);
+extern "C" void ResortXfActList(ALO *palo, XF *pxf);
 
-extern "C" void SetXfKind(SO *, XF *, int);
+extern "C" void SetXfKind(ALO *palo, XF *pxf, int kind);
 
 extern "C" void WakeXf_1F8910(SO *, XF *);
 
@@ -690,16 +690,16 @@ ACT *func_001F8910(XFREF *ref, int kind, int xfk, int priority)
         do {
             if (act->kind == kind) {
                 if (xfk == -1) {
-                    RemoveXfAct(ref->alo, ref->xf, act);
+                    RemoveXfAct((ALO *)ref->alo, ref->xf, act);
                     FreeAct(act);
                     return 0;
                 }
                 if (priority != act->priority) {
                     act->priority = priority;
-                    ResortXfActList(ref->alo, ref->xf);
+                    ResortXfActList((ALO *)ref->alo, ref->xf);
                 }
                 if (act == ref->xf->pactFirst) {
-                    SetXfKind(ref->alo, ref->xf, xfk);
+                    SetXfKind((ALO *)ref->alo, ref->xf, xfk);
                     WakeXf_1F8910(ref->alo, ref->xf);
                 }
                 return act;
@@ -712,18 +712,18 @@ ACT *func_001F8910(XFREF *ref, int kind, int xfk, int priority)
 
 extern "C" ACT *func_001F8910_1F89E0(XFREF *, int, int, int);
 
-extern "C" void func_0012D108(ACT *, QW);
+extern "C" void func_0012D108(LOOKATGOAL *plookat, QW pos);
 
-extern "C" struct ACT1 *func_0012DC18(SO *, XF *, int, int, int, QW);
+extern "C" ACT1 *func_0012DC18(ALO *palo, XF *pxf, int priority, int xfk, int mode, QW posTarget);
 
 void func_001F89E0(XFREF *ref, int xfk, int prio, QW pos)
 {
     ACT *act = func_001F8910_1F89E0(ref, 1, xfk, prio);
     if (act) {
         act->xfk = xfk;
-        func_0012D108(act, pos);
+        func_0012D108((LOOKATGOAL *)act, pos);
     } else if (xfk != -1) {
-        func_0012DC18(ref->alo, ref->xf, prio, xfk, 2, pos);
+        func_0012DC18((ALO *)ref->alo, ref->xf, prio, xfk, 2, pos);
     }
 }
 
@@ -800,7 +800,7 @@ extern "C" void func_001F8BF0(XFREF *ref, s32 arg0, s128 arg1, f32 arg2, f32 arg
 
 struct CONSTR { QW normal; int ct; int unknown_0x14[3]; } __attribute__((aligned(16)));
 
-extern "C" void *CreateSlotheapSwAlign(void *, int, int, int);
+extern "C" SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern CONSTR B_003DD020;
 
@@ -808,7 +808,7 @@ extern CONSTR g_2a2dc0;
 
 extern int B_002DD2E0, B_002DD2E4, B_002DD2E8, B_002DD2EC, B_002DD2F0, B_002DD2F4;
 
-extern char B_004520A8[], B_004520D0[], B_004520F8[], B_00452120[], B_00452148[], B_00452170[];
+extern SLOTHEAP B_004520A8, B_004520D0, B_004520F8, B_00452120, B_00452148, B_00452170;
 
 extern "C" void StaticInitSlotheaps_1f8c40(int fInitialize, int priority)
 {
@@ -820,12 +820,12 @@ extern "C" void StaticInitSlotheaps_1f8c40(int fInitialize, int priority)
             local.normal = g_2a2dc0.normal;
             local.ct = 1;
             *pdefault = local;
-            if (++B_002DD2E0 == 1) CreateSlotheapSwAlign(B_004520A8, PAIR_SIZE, 0x2000, 0x10);
-            if (++B_002DD2E4 == 1) CreateSlotheapSwAlign(B_004520D0, VARB_SIZE, 0x800, 0x10);
-            if (++B_002DD2E8 == 1) CreateSlotheapSwAlign(B_004520F8, FRAME_SIZE, 0x200, 0x10);
-            if (++B_002DD2EC == 1) CreateSlotheapSwAlign(B_00452120, PROC_SIZE, 0x800, 0x10);
-            if (++B_002DD2F0 == 1) CreateSlotheapSwAlign(B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
-            if (++B_002DD2F4 == 1) CreateSlotheapSwAlign(B_00452170, METHOD_SIZE, 0x100, 0x10);
+            if (++B_002DD2E0 == 1) CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+            if (++B_002DD2E4 == 1) CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+            if (++B_002DD2E8 == 1) CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+            if (++B_002DD2EC == 1) CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+            if (++B_002DD2F0 == 1) CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+            if (++B_002DD2F4 == 1) CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

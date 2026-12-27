@@ -33,14 +33,16 @@ int FIsDlEmpty__FP2DL(DL *);
 int CPvDl__FP2DL(DL *);
 void *AllocateBackMemory(ALLOCREQ *);
 int FIsLoInWorld(LO *);
-QW PosLoWorld(LO *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 MATRIX3Q *PmatLoWorld(LO *);
 int FInsideCmFrustrum(CM *, QW, QW);
 VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *, QW);
 DRAWENTRY *AddDrawEntry();
 void func_0013A688(BLIPG *);
-void AddDmaRet__4DMAS(void *);
-sptr WriteVifFlush(void *);
+struct DMAS;
+void AddDmaRet__4DMAS(DMAS *dmas);
+sptr WriteVifFlush(VIFS *vifs);
 }
 
 static inline ALLOCREQ *Aligned(ALLOCREQ *preq)

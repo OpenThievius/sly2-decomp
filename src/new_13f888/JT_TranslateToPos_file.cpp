@@ -23,7 +23,7 @@ void JT_TranslateToPos(JT *pjt) {
 }
 }
 
-extern "C" int FFindSurfaceAlongUp(QW *, int, int, float, float);
+extern "C" int FFindSurfaceAlongUp(float sStart, float sEnd, QW *ppos, s64 fSteepOk, void *pfnFilter);
 
 QW PosLoWorld(void *);
 
@@ -39,14 +39,14 @@ extern "C" int FJtLandsWithin(JT *pjt, float dt)
     if (z > 0.0f)
         return 0;
     QW pos = PosLoWorld(pjt);
-    return FFindSurfaceAlongUp(&pos, 0, 0, 0.0f, z);
+    return FFindSurfaceAlongUp(0.0f, z, &pos, 0, 0);
 }
 
 extern "C" void GoalStack_Clear(GOALSTACK *pgoalstack);
 
 extern "C" int bevy_player_p15_binoc_active(JT *pjt);
 
-extern "C" void SetBinocState(void *pvBinoc, int state);
+extern "C" void SetBinocState(BINOC *binoc, int state);
 
 void func_00143DE8(JT *pjt, SEQNODE *pseqnodeNew)
 {
@@ -66,7 +66,7 @@ void func_00143DE8(JT *pjt, SEQNODE *pseqnodeNew)
     pseqnodeNew->OnAdd();
     GoalStack_Clear(pjt->pgoalstack());
     if (bevy_player_p15_binoc_active(pjt))
-        SetBinocState(pjt->PvBinoc(), BINOCS_Nil);
+        SetBinocState((BINOC *)pjt->PvBinoc(), BINOCS_Nil);
     if (pjt->field_0x11B4 != -1 && *pjt->pseqnode->precDrive != 0x1E)
         pjt->SetMode(0);
 }
@@ -75,17 +75,19 @@ struct SW;
 
 extern "C" SW B_003DD490;
 
-extern "C" void *PloFindSwObject_thunk(SW *, int, int, void *);
+struct LO;
+extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 
-extern "C" int FIsBasicDerivedFrom(void *, int);
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
-extern "C" void RetractSmaRef(void *);
+struct SMA;
+extern "C" void RetractSmaRef(SMA **ppsma);
 
-extern "C" void RetractAsegaHandle(void *);
+extern "C" void RetractAsegaHandle(ASEGA **ppasega);
 
-extern "C" void ApplyAsegToHandle(void *, JT *, int, void *, float, float);
+extern "C" void ApplyAsegToHandle(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega);
 
-extern "C" void func_001F1448(void *, JT *, int, int, void *);
+extern "C" void func_001F1448(SM *psm, ALO *paloRoot, int oidInitial, int grfapl, SMA **ppsma);
 
 extern "C" void JT_StartPose(JT *pjt, int oid, int grfapl, int iPose)
 {
@@ -95,14 +97,14 @@ extern "C" void JT_StartPose(JT *pjt, int oid, int grfapl, int iPose)
     }
     void *plo = PloFindSwObject_thunk(&B_003DD490, 1, oid, pjt);
     if (plo == 0) return;
-    if (FIsBasicDerivedFrom(plo, 0x6D)) {
+    if (FIsBasicDerivedFrom((BASIC *)plo, 0x6D)) {
         pjt->SetMode(iPose);
-        RetractSmaRef(&pjt->field_0x1034);
-        ApplyAsegToHandle(plo, pjt, grfapl, &pjt->field_0x1030, 0.0f, 1.0f);
-    } else if (FIsBasicDerivedFrom(plo, 0x6F)) {
+        RetractSmaRef((SMA **)&pjt->field_0x1034);
+        ApplyAsegToHandle((ASEG *)plo, (ALO *)pjt, 0.0f, 1.0f, grfapl, (ASEGA **)&pjt->field_0x1030);
+    } else if (FIsBasicDerivedFrom((BASIC *)plo, 0x6F)) {
         pjt->SetMode(iPose);
-        RetractAsegaHandle(&pjt->field_0x1030);
-        func_001F1448(plo, pjt, -1, grfapl, &pjt->field_0x1034);
+        RetractAsegaHandle((ASEGA **)&pjt->field_0x1030);
+        func_001F1448((SM *)plo, (ALO *)pjt, -1, grfapl, (SMA **)&pjt->field_0x1034);
     }
 }
 
@@ -124,19 +126,20 @@ extern "C" s32 bevy_player_p4_144068(JT *pjt) {
 }
 
 extern "C" {
-extern "C" int bevy_player_p7_damage_1a23c0(void *pvZap);
+extern "C" int bevy_player_p7_damage_1a23c0(JTZAP *pzap);
 
-s32 func_001C41B8(JT *pjt);
+struct BASIC;
+int func_001C41B8(BASIC *pbasic);
 
 s32 JT_FIsPoAvailable(JT *pjt) {
     if (func_001C41B8(pjt) == 0) {
         return 0;
     }
-    return bevy_player_p7_damage_1a23c0(pjt->PvZap()) != 2;
+    return bevy_player_p7_damage_1a23c0((JTZAP *)pjt->PvZap()) != 2;
 }
 }
 
-extern "C" int *PvFindSaveVarPath(const char *, const char *, int);
+extern "C" void *PvFindSaveVarPath(const char *first, ...);
 
 extern "C" void SetJtHealth(JT *pjt, s32 health);
 
@@ -144,9 +147,9 @@ void SetJtPower(JT *pjt, int nPower);
 
 extern "C" void bevy_player_p18_gadget_refill(JT *pjt, int fForce)
 {
-    int *pnHealth = PvFindSaveVarPath(pjt->Slot103(), "hpCur", 0);
+    int *pnHealth = (int *)PvFindSaveVarPath(pjt->Slot103(), "hpCur", 0);
     pjt->pnHealth = pnHealth;
-    pjt->pnPower = PvFindSaveVarPath(pjt->Slot103(), "mpCur", 0);
+    pjt->pnPower = (s32 *)PvFindSaveVarPath(pjt->Slot103(), "mpCur", 0);
     if (*pjt->pnHealth == 0 || fForce != 0) {
         SetJtHealth(pjt, pjt->field_0xDFC);
         SetJtPower(pjt, pjt->nPowerMax);
@@ -206,7 +209,7 @@ void JT_RetainSmKinds(JT *pjt, s32 grf, s32 fPose) {
         pjt->field_0x12F4 = count;
         if (count == 1) {
             JT_StartPose(pjt, 0x60B, 9, 5);
-            SetBinocState(pjt->PvBinoc(), BINOCS_Nil);
+            SetBinocState((BINOC *)pjt->PvBinoc(), BINOCS_Nil);
         }
     }
 }
@@ -227,6 +230,7 @@ extern "C" void JT_ReleaseSmKinds(JT *pjt, s32 grf, s32 fPose) {
 
 extern "C" int FIgnoreSoIntersection(JT *pjt);
 
+struct CARRYTHROW;
 extern "C" int func_00220498(void *pvCarry, int target, int value);
 
 extern "C" s32 func_001CC9A8(void *pvAttachCarry, int target, int value);
@@ -234,8 +238,8 @@ extern "C" s32 func_001CC9A8(void *pvAttachCarry, int target, int value);
 extern "C" int func_00144388(JT *pjt, int target)
 {
     int fIgnore = FIgnoreSoIntersection(pjt);
-    int result = func_00220498(pjt->PvCarry(), target, fIgnore);
-    return func_001CC9A8(pjt->PvAttachCarry(), target, result);
+    int result = func_00220498((CARRYTHROW *)pjt->PvCarry(), target, fIgnore);
+    return func_001CC9A8((struct CARRYPART *)pjt->PvAttachCarry(), target, result);
 }
 
 extern "C" {
@@ -268,19 +272,21 @@ extern "C" int JT_FLethalHit(JT *pjt, ZPD *phit) {
     return 1;
 }
 
-extern "C" void OnPoActive(JT *pjt, s32 fActive);
+struct PO;
+extern "C" void OnPoActive(PO *ppo, int fActive);
 
 extern "C" void JT_OnPoActive(JT *pjt, s32 fActive) {
     OnPoActive(pjt, fActive);
     pjt->Slot105();
     if (fActive == 0) {
-        RetractAsegaHandle(&pjt->field_0x1310);
+        RetractAsegaHandle((ASEGA **)&pjt->field_0x1310);
         pjt->field_0x1314 = -1;
     }
 }
 
 extern "C" {
-s32 *CreateSlotheapSwAlign(s32 *, s32, s32, s32);
+struct SLOTHEAP;
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 
@@ -294,17 +300,17 @@ extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
 
-extern s32 B_004520A8;
+extern SLOTHEAP B_004520A8;
 
-extern s32 B_004520D0;
+extern SLOTHEAP B_004520D0;
 
-extern s32 B_004520F8;
+extern SLOTHEAP B_004520F8;
 
-extern s32 B_00452120;
+extern SLOTHEAP B_00452120;
 
-extern s32 B_00452148;
+extern SLOTHEAP B_00452148;
 
-extern s32 B_00452170;
+extern SLOTHEAP B_00452170;
 
 void StaticInitSlotheaps_1444e0(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {

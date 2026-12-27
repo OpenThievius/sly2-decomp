@@ -7,7 +7,6 @@ extern "C" {
 int GetDecimalExponent(double value);
 // The double arithmetic calls the support library's routines by name.
 double __muldf3(double, double);
-double __adddf3(double, double);
 char *strcpy(char *, const char *);
 int strlen(const char *);
 

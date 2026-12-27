@@ -12,7 +12,7 @@ struct CLOTH : GEOM {};
 
 extern "C" {
 void *AllocateZeroedBackMemory(ALLOCREQ *);
-void CloneGeom(GEOMSHAPE *, const MATRIX4 *, GEOMSHAPE *);
+void CloneGeom(GEOMSHAPE *source, MATRIX4 *transform, GEOMSHAPE *clone);
 }
 MATRIX4 InvertMatrix4Affine(const MATRIX4 *);
 MATRIX4 operator*(const MATRIX4 &, const MATRIX4 &);

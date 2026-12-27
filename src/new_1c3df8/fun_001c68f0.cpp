@@ -8,10 +8,11 @@
 extern "C" {
 float GRandInRange(float, float);
 RIP *CreateEffect(SW *, int, RIPG *);
-QW PosLoWorld(DPRIZE *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 ROWS3 *PmatLoWorld(DPRIZE *);
 void SetDprizeDprizes(DPRIZE *, int);
-void func_001C6AB0(DPRIZECHARM *, int);
+void func_001C6AB0(struct DPRIZECHARM *pcharm, int unused);
 PO *PpoSwFocusBase(SW *);
 extern SW B_003DD490;
 extern void *D_002C0E10[28];

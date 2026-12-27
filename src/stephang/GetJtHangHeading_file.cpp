@@ -20,7 +20,7 @@ extern "C" void GetJtHangHeading__FP2JTPf(SLY *sly, float *out) {
     *out = atan2f(pmat->mat[0][1], sly->ploJtcs->PmatWorld()->mat[0][0]);
 }
 
-extern "C" QW PosLoWorld(void *);
+extern "C" s128 PosLoWorld(LO *plo);
 
 extern "C" QW g_2a2dc0;
 
@@ -37,11 +37,11 @@ QW PosJtHangGrip(JT *pjt)
     return ScaleAddX(position, direction, radiusVector);
 }
 
-extern "C" QW ConvertXfVec(int, XF *, QW);
+extern "C" QW ConvertXfVec(XF *pxfFrom, XF *pxfTo, QW vec);
 
 extern "C" void SolveIkLimb(SLY *, void *);
 
-extern "C" void __as__6VECTORG9VU_VECTOR(void *, QW);
+extern "C" QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 
 QW PosJtHangGrip(JT *);
 
@@ -54,7 +54,7 @@ extern "C" void func_00190D10(SLY *self)
     QW grip = PosJtHangGrip(self);
     QW sum = VectorAdd(grip, self->posHangOffset);
     void *ppart = self->apartHide[1];
-    QW world = PosLoWorld(ppart);
+    QW world = PosLoWorld((LO *)ppart);
     XF *pxfParented = self->field_0x19C4;
     QW diff = VectorSub(sum, world);
     QW off = ConvertXfVec(0, pxfParented->pxfParent, diff);
@@ -78,7 +78,8 @@ extern "C" QW g_2a2dd0;
 
 extern "C" float D_002BF594;
 
-extern "C" float D_002BF598[];
+struct SMP;
+extern "C" SMP D_002BF598;
 
 extern "C" MATRIX3Q BuildRotateVectorsMatrix(QW, QW);
 
@@ -86,9 +87,10 @@ extern "C" MATRIX3Q LoadRotateMatrixRad(QW, float);
 
 extern "C" QW DecomposeRotateMatrixEuler(MATRIX3Q *);
 
-extern "C" void func_0012D108(void *, QW);
+struct LOOKATGOAL;
+extern "C" void func_0012D108(LOOKATGOAL *plookat, QW pos);
 
-extern "C" QW ApproachPointWithRamp(QW, QW, void *, int, float);
+extern "C" QW ApproachPointWithRamp(float dt, QW current, QW goal, SMP *smoothing, QW *velocityOut);
 
 static inline void MultiplyRotation(MATRIX3Q *out, const MATRIX3Q &rotation, const MATRIX3Q &basis)
 {
@@ -112,8 +114,8 @@ extern "C" void UpdateJtHangPose(SLY *sly)
     MATRIX3Q rotation = LoadRotateMatrixRad(g_2a2da0, D_002BF594);
     MultiplyRotation(&product, rotation, basis);
     pose = product;
-    func_0012D108(sly->field_0x1A00, DecomposeRotateMatrixEuler(&pose));
-    sly->posHangOffset = ApproachPointWithRamp(sly->posHangOffset, g_2a2dd0, D_002BF598, 0, g_2dded0.dt);
+    func_0012D108((LOOKATGOAL *)sly->field_0x1A00, DecomposeRotateMatrixEuler(&pose));
+    sly->posHangOffset = ApproachPointWithRamp(g_2dded0.dt, sly->posHangOffset, g_2a2dd0, &D_002BF598, 0);
 }
 
 extern "C" {

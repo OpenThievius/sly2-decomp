@@ -8,7 +8,7 @@ void LoadXfmBaseFromBrx(SPIRE *, Bis *);
 int ReadBufferedS16(Bis *);
 void *PvAllocSwImpl__Fi(ALLOCREQ *);
 void ReadBufferedVector3(Bis *, void *);
-void LoadOptionsFromBrx__FPvP14BufferedStream(void *, Bis *);
+void LoadOptionsFromBrx__FPvP14BufferedStream(void *pvObject, void *pbis);
 }
 extern "C" void LoadSpireFromBrx(SPIRE *pspire, Bis *pbis)
 {

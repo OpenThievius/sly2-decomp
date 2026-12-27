@@ -27,7 +27,8 @@ static const float THROW_HEIGHT_MAX = 500.0f;
 
 extern "C" {
 s32 func_00184380(LO *, LO *);
-QW PosLoWorld(LO *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 float atan2f(float, float);
 float RadYawSo(SO *);
 QW ComputePolarOffset(float, float, float);

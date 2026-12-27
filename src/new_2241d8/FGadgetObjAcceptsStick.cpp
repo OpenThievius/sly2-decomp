@@ -1,7 +1,8 @@
 #include "sly2.h"
 #include "so.h"
 extern int D_002C42E8[4];
-extern "C" int FIsBasicDerivedFrom(LO *, int);
+struct BASIC;
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
 /* false when plo, or an object it is part of, is of one of the classes in D_002C42E8 */
 int FGadgetObjAcceptsStick(void *pgadget, LO *plo)

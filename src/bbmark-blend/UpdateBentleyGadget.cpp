@@ -4,12 +4,16 @@
 #include "gadgetobj.h"
 #include "joy.h"
 extern "C" {
-int FAsegaGone(void *);
-int FVjoyButtonHeld(JOY *, int);
-int GrfbtnJtGadget(BENTLEY *, int);
-void ReleaseBentleyGadget(BENTLEY *);
+struct ASEGA;
+s32 FAsegaGone(ASEGA *asega);
+s32 FVjoyButtonHeld(struct JOY *pjoy, u32 grfbtn);
+struct JT;
+unsigned GrfbtnJtGadget(JT *pjt, int gadget);
+struct BENTLEYVIEW;
+void ReleaseBentleyGadget(struct BENTLEYVIEW *pbentley);
 void SetBentleyGadgetAnim(BENTLEY *, int);
-void SetJmpState(void *, int, int, int);
+struct JMP;
+void SetJmpState(JMP *pjmp, int kind, int param, void *pvBody);
 void StickGadgetObj(GADGETOBJ *, int);
 }
 void UpdateBentleyGadget(BENTLEY *pbentley)
@@ -19,7 +23,7 @@ void UpdateBentleyGadget(BENTLEY *pbentley)
         state = pbentley->field_0x16B0;
         switch (state) {
         case 0:
-            if (FAsegaGone(pbentley->field_0x1030))
+            if (FAsegaGone((ASEGA *)pbentley->field_0x1030))
                 SetBentleyGadgetAnim(pbentley, 1);
             break;
         case 1:
@@ -28,12 +32,12 @@ void UpdateBentleyGadget(BENTLEY *pbentley)
             int gadgetStatus = pgadget->field_0x158;
             if (gadgetStatus == 2) {
                 StickGadgetObj(pgadget, pgadget->field_0x1A0);
-                ReleaseBentleyGadget(pbentley);
-                SetJmpState(pbentley->PvJmp(), 0xB, 0, 0);
+                ReleaseBentleyGadget((struct BENTLEYVIEW *)pbentley);
+                SetJmpState((JMP *)pbentley->PvJmp(), 0xB, 0, 0);
             } else if (gadgetStatus == 4 || !FVjoyButtonHeld(pbentley->pjoy, GrfbtnJtGadget(pbentley, pbentley->pslotActive->gadget) | 0x10)) {
                 pgadget->SetState(1);
-                ReleaseBentleyGadget(pbentley);
-                SetJmpState(pbentley->PvJmp(), 0xB, 0, 0);
+                ReleaseBentleyGadget((struct BENTLEYVIEW *)pbentley);
+                SetJmpState((JMP *)pbentley->PvJmp(), 0xB, 0, 0);
             } else if (g_2dded0.t - pbentley->tJump > 0.1f) {
                 SetBentleyGadgetAnim(pbentley, 2);
             } else {

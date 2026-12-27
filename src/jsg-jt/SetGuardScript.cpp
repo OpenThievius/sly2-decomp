@@ -1,7 +1,8 @@
 #include "goal.h"
 #include "guardscriptbeh.h"
-extern "C" void Goal_Pop(void *);
-extern "C" void CFramePtr_Assign(void *, struct CFrame *);
+struct GOAL;
+extern "C" void Goal_Pop(GOAL **ppgoal);
+extern "C" void CFramePtr_Assign(struct CFrame **pptr, struct CFrame *frame);
 extern "C" void SidebagPtr_Assign(void *, int);
 extern "C" void SetGuardScript(GUARDSCRIPTBEH *beh, SCRIPT *script, int flag, SCRIPTRESUME *resume)
 {

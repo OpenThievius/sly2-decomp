@@ -149,8 +149,10 @@ extern "C" void InitSpawnRecord(EMITB *record)
     record->emitv = *(EMITV *)&B_002DE5F0;
 }
 
-extern "C" void InitXfm(EMITTER *);
-extern "C" void InitDl__FP2DLi(void *, int);
+struct XFM;
+extern "C" void InitXfm(XFM *pxfm);
+struct DL;
+extern "C" void InitDl__FP2DLi(DL *pdl, s32 ibDle);
 extern "C" void func_001A6CA8(EMITTER *, int);
 
 void InitEmitter(EMITTER *emitter)
@@ -252,12 +254,13 @@ extern "C" void QueueSwCallback(char *, EMITTER *, PMFARG, int);
 extern "C" float GRandInRange(float, float);
 extern "C" void PauseEmitterIndefinite__FP7EMITTER_159500(EMITTER *);
 extern "C" void HoldEffectSpawnerFor_159500(EMITTER *, float);
-extern "C" EMITTER *PloFindSwObject_thunk(char *, int, int, void *);
-extern "C" EMITTER *PloNew(int, void *, int, int);
+extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
+extern "C" LO *PloNew(int cid, SO *paloParent, int oid, int isplice);
 extern "C" void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
 extern "C" void func_001A6CA8_159500(EMITTER *, int);
 extern "C" MATRIX3Q *PmatLoWorld(LO *);
-extern "C" void AppendDlEntry(void *, EMITTER *);
+struct DL;
+extern "C" void AppendDlEntry(DL *pdl, void *pv);
 
 /* Once the level is loaded: finds what the record names, chooses when to emit if the level did not say, starts the rate or the first pause, and
    scales the rate by the size of the box. An emitter with a target feeds that emitter, which is made as a copy of this one when it does not
@@ -324,9 +327,9 @@ extern "C" void StartEffectSpawner(EMITTER *emitter)
         }
     }
     if (emitter->oidTarget != NO_OID) {
-        EMITTER *target = PloFindSwObject_thunk(B_003DD490_159500, FIND_EVERYWHERE, emitter->oidTarget, 0);
+        EMITTER *target = (EMITTER *)PloFindSwObject_thunk((SW *)B_003DD490_159500, FIND_EVERYWHERE, emitter->oidTarget, 0);
         if (target == 0) {
-            target = PloNew(CID_EMITTER, 0, emitter->oidTarget, NO_OID);
+            target = (EMITTER *)PloNew(CID_EMITTER, 0, emitter->oidTarget, NO_OID);
             ALLOCREQ request;
             request.cb = sizeof(EMITB);
             request.cbAlign = 0x10;
@@ -363,7 +366,7 @@ extern "C" void StartEffectSpawner(EMITTER *emitter)
 }
 
 extern "C" {
-void func_001A58D0(EMITTER *, LO *, s32);
+void func_001A58D0(LO *plo, LO *ploParent, int grf);
 
 LO *func_001A5BF0(LO *);
 
@@ -423,7 +426,7 @@ extern "C" void WrapSpawnerParticlesIntoBox(EMITTER *emitter)
             *(QW *)&boxMax = *(QW *)&size;
         }
         VECTOR shift;
-        VECTOR vecUnused;  // never read or written: it holds a 16-byte slot of the frame
+        VECTOR vecUnused;  // never read or written
         f32 side = 2.0f * emitter->sRadius;
         size.z = side;
         size.y = side;
@@ -459,11 +462,12 @@ void PauseEmitterIndefinite__FP7EMITTER(EMITTER *);
 void HoldEffectSpawnerFor_159C80(EMITTER *, float);
 int IsEffectSpawnerHeld_159C80(EMITTER *);
 void WrapSpawnerParticlesIntoBox_159C80(EMITTER *);
-void UpdateLo(void *);
+void UpdateLo(LO *plo);
 QW PosLoWorld(void *);
-int FIsLoInWorld(void *);
+s32 FIsLoInWorld(LO *lo);
 int FIsDlEmpty__FP2DL_159C80(void *);
-int CPvDl__FP2DL(void *);
+struct DL;
+int CPvDl__FP2DL(DL *pdl);
 float GRandInRange(float, float);
 extern CM B_002DDF40;
 }
@@ -571,7 +575,7 @@ active:
     }
     }
     if (count) {
-        VECTOR posEmit;  // never read or written: it holds a 16-byte slot of the frame
+        VECTOR posEmit;  // never read or written
         EMITG groups;
         memset(&groups, 0, sizeof(groups));
         groups.plo = emitter;
@@ -629,7 +633,7 @@ f32 GRandInRange_15A1C0(f32, f32);
 
 void ApplySpawnRecordLook(BLIPG *, EMITB *);
 
-void CopyEffectOwnerMargin(RIPG *, EMITB *);
+void CopyEffectOwnerMargin(struct RIPG *owner, struct EMITB *record);
 
 /* Hands a changed record to the groups the emitter feeds, and draws a new rate. */
 void OnEmitterValuesChanged__FP7EMITTER(EMITTER *emitter) {
@@ -684,7 +688,7 @@ void SetEffectSpawnerTriggered(EMITTER *emitter, s32 triggered) {
 
 extern "C" int D_002BDEB0[]; /* the wading sounds */
 extern "C" SW B_003DD490;
-extern "C" int FIsBasicDerivedFrom(LO *, int);
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 extern "C" void SetAmbVolume(AMB *, float);
 extern "C" void StopAmb(AMB *, float);
 extern "C" AMB *NewEmitter(int);
@@ -713,7 +717,7 @@ extern "C" void SpawnSurfaceContactEffects(SO *object, WATER *water, float dt, Q
     float speed = LaneX(SqrtX(SquaredLength(VectorSub(current, object->GetVelocityVec()))));
     float random = GRandInRange(0.0f, 3.0f);
     int makesRipple = random < dt;
-    PO *playable = FIsBasicDerivedFrom(object, CID_PO) ? (PO *)object : 0;
+    PO *playable = FIsBasicDerivedFrom((BASIC *)object, CID_PO) ? (PO *)object : 0;
     if (speed > WADING_SPEED || makesRipple) {
         float strength = GClamp((speed - WADING_SPEED) * 0.0012658228f, 0.0f, 1.0f);
         if (playable != 0 && water->fSound != 0) {
@@ -794,7 +798,7 @@ struct EMITSTART {
 };
 
 extern "C" QW g_2a2da0;
-extern "C" void GetPathPosFromS(CRV *, QW *, QW *, float);
+extern "C" void GetPathPosFromS(struct CRV *pcrv, QW *ppos, QW *pnormTangent, f32 s);
 
 /* *result = the unit vector of `vector`, or the fallback when it is shorter than 0.0001 */
 static inline void NormalizeOrFallback(QW *result, QW vector, QW fallback)
@@ -941,9 +945,9 @@ struct EMITO { u8 unknown_0x0[8]; LO **reference; u8 unknown_0xC[4]; STARTKINDS 
 
 MATRIX4 operator*(const MATRIX4 &, const MATRIX4 &);
 
-extern "C" QW ConvertMatPos(MATRIX4 *, void *, QW);
+extern "C" QW ConvertMatPos(MATRIX4 *from, MATRIX4 *to, QW position);
 extern "C" QW ConvertAloVec(MATRIX4 *, void *, QW);
-extern "C" QW VelocityXfAtPos(XF *, void *, QW);
+extern "C" QW VelocityXfAtPos(XF *pxf, XF *pxfBase, QW pos);
 
 /* Carries a place and a velocity from the space of the object the record follows into the world, and adds the object's own velocity: at its
    centre, or at the place itself. */
@@ -1066,8 +1070,8 @@ extern SW B_003DD490_15B1B0;
 
 extern "C" RIPG *PripgNew(SW *, int);
 extern "C" RIP *CreateEffect(SW *, int, RIPG *);
-extern "C" void CopyEffectOwnerMargin(RIPG *, EMITB *);
-extern "C" void SubscribeLoObject(RIPG *, LO *);
+extern "C" void CopyEffectOwnerMargin(struct RIPG *owner, struct EMITB *record);
+extern "C" void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
 extern "C" MATRIX3Q *PmatLoWorld_15B1B0(LO *);
 extern "C" int FIsDlEmpty__FP2DL(DL *);
 
@@ -1432,11 +1436,13 @@ struct EXPLG : EXPL {
     /* 0xE4 */ LO **apexpl; /* LoadGroupMembers, CopyGroupMembers: the objects themselves (EXPLs, cloned with the group) */
 };
 
-extern "C" void LoadXfmFromBrx(EXPLG *, void *);
+struct XFM;
+extern "C" void LoadXfmFromBrx(XFM *pxfm, void *pbis);
 extern "C" PLOARRAY *InitPloarray(PLOARRAY *);
-extern "C" void LoadPloarrayFromBrx(EXPLG *, void *, PLOARRAY *);
+struct XFM;
+extern "C" void LoadPloarrayFromBrx(XFM *pxfm, void *pbis, PLOARRAY *pploarray);
 extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
-extern "C" int FIsBasicDerivedFrom(LO *, int);
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
 void LoadGroupMembers(EXPLG *pexplg, void *pbis) __asm__("LoadGroupMembers");
 
@@ -1459,7 +1465,7 @@ void LoadGroupMembers(EXPLG *group, void *stream)
     for (int index = 0; index < objects.cplo; index++) {
         LO *object = objects.aplo[index];
         object->grfo |= LO_FLAG_IN_GROUP;
-        if (FIsBasicDerivedFrom(object, CID_EXPL) == 0) {
+        if (FIsBasicDerivedFrom((BASIC *)object, CID_EXPL) == 0) {
             object->Remove();
         } else {
             group->apexpl[group->cexpl++] = object;
@@ -1475,7 +1481,8 @@ s32 func_0015C310(EMITTER *emitter, EMITB **out) {
 }
 }
 
-extern "C" void CloneXfm(EXPLG *, EXPLG *);
+struct XFM;
+extern "C" void CloneXfm(XFM *pxfmNew, XFM *pxfmSrc);
 extern "C" void *PvAllocSwCopyImpl__FiPv_15C320(ALLOCREQ *, void *);
 extern "C" LO *PloCloneLo(LO *, void *);
 
@@ -1577,7 +1584,7 @@ float GLimitLm(LM_15C690 *range, float value);
 
 extern "C" float GRandInRange(float gLow, float gHigh);
 extern "C" VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *pvector, VU_VECTOR vuv);
-extern "C" QW ConvertAloPos(void *paloFrom, void *paloTo, QW pos);
+extern "C" QW ConvertAloPos(LO *from, LO *to, QW position);
 
 struct AMB;
 
@@ -1700,15 +1707,15 @@ extern VECTOR g_2a2dd0;
 extern VECTOR g_2a2da0_15CAD8;
 extern VECTOR g_2a2dc0;
 extern int B_002DD2E0, B_002DD2E4, B_002DD2E8, B_002DD2EC, B_002DD2F0, B_002DD2F4;
-extern char B_004520A8[], B_004520D0[], B_004520F8[], B_00452120[], B_00452148[], B_00452170[];
-void *CreateSlotheapSwAlign(void *, int, int, int);
+extern SLOTHEAP B_004520A8, B_004520D0, B_004520F8, B_00452120, B_00452148, B_00452170;
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 }
 // data-ok: .bss in retail (zero), filled by this file's static initializer below
 STARTDEFAULTS B_002DE5B0 = {0, -1, {g_2a2dd0}, g_2a2da0_15CAD8};
 // data-ok: .bss in retail (zero), filled by this file's static initializer below
 MOTIONDEFAULTS B_002DE5F0 = {{750.0f, 750.0f, -1.0f, 1.0f}, {0.0f, 0.0f, -1500.0f, 0.0f}, g_2a2dc0, 0.0f, 200, 1.0f, 1.0f, 0, 0, {1.0f, 0.0f, -1.0f, 0.0f}};
 // The counted static objects of the slot heaps' header: the first file to run creates each heap.
-#define SLOTHEAP_INIT(owner, useCount, heap, slotSize, slots) struct owner { owner() { if (++useCount == 1) CreateSlotheapSwAlign(heap, slotSize, slots, 0x10); } }; static owner s_##owner;
+#define SLOTHEAP_INIT(owner, useCount, heap, slotSize, slots) struct owner { owner() { if (++useCount == 1) CreateSlotheapSwAlign(&heap, slotSize, slots, 0x10); } }; static owner s_##owner;
 SLOTHEAP_INIT(SLOTHEAP_INIT_A8, B_002DD2E0, B_004520A8, PAIR_SIZE, 0x2000)
 SLOTHEAP_INIT(SLOTHEAP_INIT_D0, B_002DD2E4, B_004520D0, VARB_SIZE, 0x800)
 SLOTHEAP_INIT(SLOTHEAP_INIT_F8, B_002DD2E8, B_004520F8, FRAME_SIZE, 0x200)

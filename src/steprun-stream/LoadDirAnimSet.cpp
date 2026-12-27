@@ -7,7 +7,8 @@
 #include "sw.h"
 #include "diranim.h"
 extern "C" SW B_003DD490;
-extern "C" LO *PloFindSwObject_thunk(void *, int, int, LO *);
+struct LO;
+extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 extern "C" ASEGCHN *PchnFindAseg(ASEG *, SO *, int, int);
 extern "C" void LoadDirAnimSet(DIRANIMS *pdiranims, SO *scope)
 {

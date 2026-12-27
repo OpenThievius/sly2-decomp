@@ -6,7 +6,8 @@
 extern SW B_003DD490;
 #endif
 
-extern "C" void UpdateLo(TASK *task);
+struct LO;
+extern "C" void UpdateLo(LO *plo);
 #ifdef __mips__
 extern "C" int B_003E0F9C; // B_003DD490.pjobCurrent
 #else

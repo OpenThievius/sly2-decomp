@@ -4,7 +4,9 @@
 #include "so.h"
 extern "C" {
 void CloneStep(STEPGUARD *, STEPGUARD *);
-void func_00209770(GUARDHEADING *, STEPGUARD *);
+struct GUARDHEADING;
+struct STEP;
+void func_00209770(struct GUARDHEADING *pheading, struct STEP *pstep);
 void CloneGuardAnimrefs(STEPGUARD *);
 void CloneGuard(STEPGUARD *pguard, STEPGUARD *psource) {
     SENSOR *psensor = pguard->psensor;

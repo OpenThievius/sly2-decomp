@@ -7,8 +7,10 @@
 #include "vu0inline.h"
 #include "sbi.h"
 extern "C" {
-QW PosLoWorld(LO *);
-int CsbiIntersectSphereBsp__FP6VECTORfiP3BSPT3P4GEOMiP3SBI(QW, float, GEOM *, int, int, void *, int, SBI *);
+struct LO;
+s128 PosLoWorld(LO *plo);
+struct BSP;
+int CsbiIntersectSphereBsp__FP6VECTORfiP3BSPT3P4GEOMiP3SBI(QW posCenter, float radius, GEOM *pgeom, int cbspMax, int cbspPruned, BSP *abspPruned, int csbiMax, SBI *asbi);
 extern float D_002C0D7C;
 }
 

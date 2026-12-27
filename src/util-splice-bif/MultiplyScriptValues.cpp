@@ -8,13 +8,13 @@
 #include "vu.h"
 #include "cref.h"
 #include "splicebuiltins.h"
+#include "cref_api.h"
 struct CFrame;
 struct MATRIX { QW row[4]; };
 VU_VECTOR operator*(VU_FLOAT scale, VU_VECTOR vector);
 MATRIX4 operator*(const MATRIX4 &left, const MATRIX4 &right);
 extern "C" {
-CRef *SetScriptValueVectorByValue(CRef *self, QW vector);
-CRef *CRef_RefClone(CRef *clone, CRef *source, CFrame *frame, unsigned long flags);
+CRef *CRef_RefClone(CRef *pref, CRef *prefSource, CFrame *pframe, u64 ulArg);
 VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *self, VU_VECTOR value);
 }
 

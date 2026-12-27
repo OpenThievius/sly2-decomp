@@ -5,7 +5,8 @@
 #include "ps2inline.h"
 
 extern "C" {
-QW PosLoWorld(void *plo);
+struct LO;
+s128 PosLoWorld(LO *plo);
 QW func_00172760(GOAL *pgoal);
 }
 

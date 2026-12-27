@@ -6,9 +6,10 @@
 #include "stepguard.h"
 #include "vectorquad.h"
 extern "C" {
-QW PosLoWorld(void *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 s32 FInsideCmFrustrum(CM *, QW, QW);
-void ConvertOffsetToCylindrical(QW, float *, s32, s32);
+void ConvertOffsetToCylindrical(QW vec, float *panOut, float *radiusOut, float *heightOut);
 float RadNormalize__Ff(float);
 }
 

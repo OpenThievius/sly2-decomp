@@ -2,10 +2,11 @@
 #include "splicenodes.h"
 extern "C" {
 void CPairPtr_Destructor(CPair **, int);
-void CRef_Destruct(void *);
+struct CRef;
+void CRef_Destruct(CRef *pref);
 void UnlinkPairNode(CPair *);
 void UnlinkProcNode(CProc *);
-void CFrame_DeletingDestructor(CFrame *, int);
+void CFrame_DeletingDestructor(CFrame *pframe, unsigned grf);
 void FreeSlotheapPv(void *, void *);
 extern char B_004520A8[];
 extern char B_00452120[];

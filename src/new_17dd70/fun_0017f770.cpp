@@ -3,7 +3,9 @@
 #include "mount.h"
 extern "C" char B_003DD490;
 extern "C" QW g_2a2dd0;
-extern "C" void *func_001F4C58(SO *, int, int);
+struct XF;
+struct SO;
+extern "C" XF *func_001F4C58(SO *pso, int oid, int dof);
 extern "C" void *PloFindSwObject_thunk(void *, int, int, SO *);
 extern "C" void *func_0012DC18(SO *, void *, int, int, int, QW);
 extern "C" void *PsmaApplySm(void *, SO *, int, int);

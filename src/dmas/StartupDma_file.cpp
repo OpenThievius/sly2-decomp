@@ -33,7 +33,8 @@ enum DmaChannelIndex {
 #define DMA_TAG_END 0x70000000    // the chain ends here
 
 extern "C" {
-DMACHANNEL *sceDmaGetChan(s32);
+struct DMACHANNEL;
+DMACHANNEL *sceDmaGetChan(unsigned int index);
 s32 sceDmaReset(s32);
 s32 sceGsResetPath();
 

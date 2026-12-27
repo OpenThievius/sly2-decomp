@@ -2,6 +2,11 @@
 #include "recon_api.h"
 #include "binoc.h"
 #include "jt.h"
+#include "blot.h"
+struct WIPE;
+struct SNDSYSTEM;
+struct CLOCK;
+struct SW;
 
 /* pblotB as the blot that shows a target */
 struct RECONBLOTVIEW {
@@ -10,33 +15,30 @@ struct RECONBLOTVIEW {
 };
 
 extern "C" {
-void ClearHandsOff(void *, int);
-void ClearReconVisibility(BINOCRECON *, int);
-int NewEmitter(int, int);
-void SeekBlotLabel(BLOT *, int, float);
+void ClearHandsOff(SW *psw, int grf);
+void ClearReconVisibility(BINOCRECON *pbinocrecon);
+AMB *NewEmitter(s32 sfxid);
+void SeekBlotLabel(float fraction, BLOT *blot, int label);
 void SetBlotState(BLOT *, int);
-void SetBlotModal(BLOT *, int);
-void SetClockRate(void *, int, float);
-void SetEmitterUnpositioned(int, int);
-void SetHandsOff(void *, int);
+void SetClockRate(CLOCK *clocks, int index, float rate);
+void SetEmitterUnpositioned(AMB *pamb, LO *palo);
+void SetHandsOff(SW *psw, int grf);
 void SetReconTargetDone(RECON *, int);
 void SetWantedBlotState(BLOT *, int);
 void ShowReconLinks(BINOCRECON *);
-int StartStream(void *, int, int);
-void StartWipe(void *, int, int);
-void bevy_camera_follow_activity(void *, int, int);
+void *StartStream(SNDSYSTEM *stream, int id, int noSubtitle);
+void StartWipe(WIPE *wipe, int oid, int arg);
+void bevy_camera_follow_activity(void *mgr, int event, void *arg);
 void bevy_ui_binoc_recon_201f90(BINOCRECON *);
-void bevy_ui_binoc_recon_202030(BINOCRECON *);
-void bevy_ui_binoc_recon_2021f8(BINOCRECON *);
-void func_0014FE28(void *);
-void func_001FE5B8(void *, int, int);
+void func_0014FE28(struct CPLOOK *look);
+void func_001FE5B8(SNDSYSTEM *psnd, unsigned mask, int on);
 void StopBlotSpriteLabel(BLOT *, int);
 void PlayBlotSpriteLabel(BLOT *, int);
-extern char B_002DE390;
+extern CPLOOK B_002DE390;
 extern char B_002DEB30;
-extern char B_003DD040;
-extern char B_003DD490;
-extern char g_2dded0;
+extern SNDSYSTEM B_003DD040;
+extern SW B_003DD490;
+extern CLOCK g_2dded0;
 /* the object's flags, wherever they are kept */
 static inline int GrfOf(LO *plo)
 {
@@ -114,7 +116,7 @@ void bevy_ui_binoc_recon_202768(BINOCRECON *pbinocrecon, int stateNew) {
                 if (stream != -1) {
                     StartStream(&B_003DD040, stream, 0);
                 }
-                StartWipe(pbinocrecon->pobjWipe, 0x608, pbinocrecon->precon->stream);
+                StartWipe((WIPE *)pbinocrecon->pobjWipe, 0x608, pbinocrecon->precon->stream);
             }
             SetReconTargetDone(pbinocrecon->precon, 1);
             bevy_camera_follow_activity(&B_002DEB30, 0xA, 0);
@@ -135,7 +137,7 @@ void bevy_ui_binoc_recon_202768(BINOCRECON *pbinocrecon, int stateNew) {
             pbinocrecon->sidA = -1;
             pbinocrecon->precon = 0;
             pbinocrecon->sidB = -1;
-            ClearReconVisibility(pbinocrecon, statePrev);
+            ClearReconVisibility(pbinocrecon);
             pbinocrecon->pblotA->Select(-1);
             HideReconLinks(pbinocrecon);
             bevy_ui_binoc_recon_201f90(pbinocrecon);
@@ -147,14 +149,14 @@ void bevy_ui_binoc_recon_202768(BINOCRECON *pbinocrecon, int stateNew) {
             return;
         case 5:
             PlayBlotSpriteLabel(pbinocrecon->pblotB, 0x35A);
-            SeekBlotLabel(pbinocrecon->pblotB, 0x35A, 0.0f);
+            SeekBlotLabel(0.0f, pbinocrecon->pblotB, 0x35A);
             return;
         case 6:
             PlayBlotSpriteLabel(pbinocrecon->pblotB, 0x35A);
-            SeekBlotLabel(pbinocrecon->pblotB, 0x35A, 0.0f);
+            SeekBlotLabel(0.0f, pbinocrecon->pblotB, 0x35A);
             return;
         case 7:
-            SetEmitterUnpositioned(NewEmitter(0x52, statePrev), 0);
+            SetEmitterUnpositioned(NewEmitter(0x52), 0);
             pbinocrecon->sidA = pbinocrecon->precon->field_0xF4;
             PlayBlotSpriteLabel(pbinocrecon->pblotA, 0x356);
             PlayBlotSpriteLabel(pbinocrecon->pblotB, 0x356);
@@ -180,7 +182,7 @@ void bevy_ui_binoc_recon_202768(BINOCRECON *pbinocrecon, int stateNew) {
             ((RECONBLOTVIEW *)pbinocrecon->pblotB)->precon = pbinocrecon->precon;
             pbinocrecon->pblotB->Select(0x337);
             PlayBlotSpriteLabel(pbinocrecon->pblotB, 0x359);
-            SeekBlotLabel(pbinocrecon->pblotB, 0x359, 0.0f);
+            SeekBlotLabel(0.0f, pbinocrecon->pblotB, 0x359);
             return;
         case 2:
             pbinocrecon->pblotB->Select(0x339);

@@ -3,11 +3,14 @@
 #include "stepguard.h"
 #include "goals.h"
 #include "goalstack.h"
-extern "C" void UpdateStep(STEPGUARD *);
+struct STEP;
+extern "C" void UpdateStep(STEP *pstep);
 extern "C" void UpdateGuardModeTimeout(STEPGUARD *);
 extern "C" void UpdateGuardSensor(STEPGUARD *);
-extern "C" int FDoneAnimref(void *);
-extern "C" void func_0020AB68(STEPGUARD *, int, int, QW);
+struct ANIMREF;
+extern "C" int FDoneAnimref(ANIMREF *ref);
+struct AIMSTATE;
+extern "C" void func_0020AB68(STEPGUARD *pguard, AIMSTATE *paimstate, int lookFrom, QW vecLook);
 extern "C" void func_0020ACC0(STEPGUARD *);
 extern "C" void UpdateFallCheck(FALLCHECK *);
 extern "C" void UpdateGuardDamage(GUARDDAMAGE *);

@@ -16,20 +16,22 @@ extern SW B_003DD490;
 
 extern "C" {
 void func_001EEF98(GOALNOTICE *);
-int func_001EF0A8(GOALNOTICE *);
+s32 func_001EF0A8(GOAL *goal);
 int func_00209098(STEPGUARD *);
 int func_00176060(GOALNOTICE *);
-int func_00175FF0(GOALNOTICE *);
+int func_00175FF0(struct GOALNOTICE *notice);
 int func_00175D00(GOALNOTICE *);
 void GoalNotice_SetState(GOALNOTICE *, int);
-QW PosLoWorld(void *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 PATHZONE *PpathzoneFindPos(QW, int);
 void func_002562A8(GOALTARGET *);
 void SetGoalTarget(GOAL *, GOALTARGET *);
 int FGoalReactDone(GOAL *);
 int FGoalAnimDone(GOAL *);
 int func_0017B7F8(GOAL *);
-void func_0020B140(STEPGUARD *, void *);
+struct LO;
+void func_0020B140(STEPGUARD *guard, LO *target);
 }
 extern float D_FLT_002BE614;
 #ifdef __mips__

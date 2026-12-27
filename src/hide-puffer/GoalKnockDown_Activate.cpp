@@ -8,13 +8,14 @@ extern SW B_003DD490;
 extern CAMERAFOLLOW B_002DEB30;
 extern DIFFICULTY B_002DE578;
 extern "C" {
-int func_001F78A0(int grfHit);
+int func_001F78A0(unsigned mask);
 void GoalHit_Activate(GOALHIT *pgoal);
 PO *PpoSwFocusBase(SW *psw);
-void bevy_camera_follow_activity(CAMERAFOLLOW *pfollow, int event, LO *plo);
+void bevy_camera_follow_activity(void *mgr, int event, void *arg);
 QW ConvertAloPos(LO *ploFrom, LO *ploTo, QW pos);
 void OnDifficultyBreak(DIFFICULTY *pdifficulty, QW pos, int cprize, int dPrize, void *plo);
-void RecalcSwOxfFilterForObject(SW *psw, LO *plo);
+struct SO;
+void RecalcSwOxfFilterForObject(SW *world, SO *object);
 void ResetSensorStates(SENSOR *psensor);
 }
 

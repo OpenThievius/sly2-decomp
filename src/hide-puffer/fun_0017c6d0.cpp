@@ -8,8 +8,10 @@ void func_001EEF98(GOAL *);
 int func_001EF0A8(GOAL *);
 int func_00209098(STEPGUARD *);
 void func_0017C928(GOALGOTOTARGET *, int);
-QW PosLoWorld(void *);
-QW ConvertAloPos(void *, void *, QW);
+struct LO;
+s128 PosLoWorld(LO *plo);
+struct LO;
+QW ConvertAloPos(LO *from, LO *to, QW position);
 void func_002562A8(GOALTARGET *);
 void SetGoalTarget(GOAL *, GOALTARGET *);
 }

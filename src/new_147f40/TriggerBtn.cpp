@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "button.h"
-extern "C" void *NewEmitter(int);
+struct AMB;
+extern "C" AMB *NewEmitter(s32 sfxid);
 extern "C" void SetEmitterUnpositioned(void *, BUTTON *);
 void SetBtnButtons__FP3BTN7BUTTONS(BTN *, int);
 void TriggerBtn(BTN *pbtn)

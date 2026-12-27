@@ -8,7 +8,8 @@
 #include "ps2inline.h"
 
 extern "C" {
-QW PosLoWorld(void *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 void Goal_FillVjoy(GOAL *, JOY *);
 float atan2f(float, float);
 extern const LM g_2a4e58;

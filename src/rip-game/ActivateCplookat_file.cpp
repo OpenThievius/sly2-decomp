@@ -23,10 +23,9 @@ void ActivateCplookat(struct CPLOOKAT *policy, s32 second, s32 first) {
 
 extern "C" {
 void UpdateCplcy(CPLOOKAT *);
-QW PosLoWorld(void *);
+s128 PosLoWorld(LO *plo);
 ROWS3 LoadLookAtMatrix(QW);
-VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *, QW);
-void SetCmPosMat(CM *, MATRIX4 *);
+QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 void SetCmFov(CM *, float);
 }
 
@@ -73,17 +72,17 @@ extern "C" void UpdateCplookat(CPLOOKAT *policy)
     UpdateCplcy(policy);
 
     VECTORQUAD between;
-    QW posFirst = PosLoWorld((void *)policy->field_0x10);
-    between.q = VectorSub(posFirst, PosLoWorld((void *)policy->field_0x14));
+    QW posFirst = PosLoWorld((LO *)policy->field_0x10);
+    between.q = VectorSub(posFirst, PosLoWorld((LO *)policy->field_0x14));
     between.v.z = 0.0f;
     float distance = LaneX(SqrtX(SquaredLength(between.q)));
 
     VECTORQUAD posFocus;
     {
         QW weightFirst = VectorHolderLoadWord((u32 *)&D_002BDACC).m_q;
-        QW first = PosLoWorld((void *)policy->field_0x10);
+        QW first = PosLoWorld((LO *)policy->field_0x10);
         QW weightSecond = VectorHolderMoveFloat(1.0f - D_002BDACC).m_q;
-        posFocus.q = BlendX(weightFirst, first, weightSecond, PosLoWorld((void *)policy->field_0x14));
+        posFocus.q = BlendX(weightFirst, first, weightSecond, PosLoWorld((LO *)policy->field_0x14));
     }
     posFocus.v.z = 150.0f;
 
@@ -98,7 +97,7 @@ extern "C" void UpdateCplookat(CPLOOKAT *policy)
 
     MATRIX4 mat;
     ROWS3 matLook = LoadLookAtMatrix(VectorSub(posLook.q, posCamera.q));
-    __as__6VECTORG9VU_VECTOR((VECTOR *)&mat.row[3], posCamera.q);
+    __as__6VECTORG9VU_VECTOR(&mat.row[3], posCamera.q);
     MATRIX4 *pmat = &mat;
     *(ROWS3 *)pmat = matLook;
     mat.mat[2][3] = 0.0f;

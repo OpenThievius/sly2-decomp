@@ -5,7 +5,7 @@ extern "C" {
 extern PAUSEMENU B_003D9ED0;
 extern SW B_003DD490;
 char *PchzStringFromId(SW *, int);
-char *strcpy(char *, const char *);
+char *strcpy(char *destination, char *source);
 void BindTextMenuRow(char *pchzDest, int irow)
 {
     PAUSEPAGE *ppage = &B_003D9ED0.apage[B_003D9ED0.depth - 1];

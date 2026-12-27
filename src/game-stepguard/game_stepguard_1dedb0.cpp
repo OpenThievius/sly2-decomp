@@ -26,10 +26,12 @@ extern "C" SW B_003DD490;
 #endif
 
 extern "C" {
-int CploFindSwObjectsByClass(SW *, int, int, LO *, int, ASEG **);
+int CploFindSwObjectsByClass(SW *psw, int grffso, int cid, LO *ploContext, int cploMax, LO **aplo);
 ASEGA *PasegaFindAlo(void *, int);
-ASEGA *PasegaApplyAseg(ASEG *, LO *, float, float, int);
-CHN *PchnFindAseg(ASEG *, LO *, int, int);
+struct ALO;
+ASEGA *PasegaApplyAseg(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal, int grfapl);
+struct SO;
+ASEGCHN *PchnFindAseg(ASEG *paseg, SO *pso, int dof, int fStripOnly);
 }
 
 extern "C" SW B_003DD490;
@@ -41,21 +43,21 @@ void func_001DEDB0(LASER *plaser)
         LO *plo = pfx->plo;
         if (plo == 0)
             continue;
-        CploFindSwObjectsByClass(&B_003DD490, 2, 0x6D, plo, 1, &pfx->paseg);
+        CploFindSwObjectsByClass(&B_003DD490, 2, 0x6D, plo, 1, (LO **)&pfx->paseg);
         ASEG *paseg = pfx->paseg;
         if (paseg == 0)
             continue;
         ASEGA *pasega = PasegaFindAlo(plo, paseg->oid);
         pfx->pasega = pasega;
         if (pasega == 0) {
-            pasega = PasegaApplyAseg(paseg, plo, 0.0f, 1.0f, 8);
+            pasega = PasegaApplyAseg(paseg, (ALO *)plo, 0.0f, 1.0f, 8);
             pfx->pasega = pasega;
             if (pasega == 0)
                 continue;
         }
-        CHN *pchn = PchnFindAseg(paseg, plo, 0xC, 1);
+        ASEGCHN *pchn = PchnFindAseg(paseg, (SO *)plo, 0xC, 1);
         if (pchn != 0)
-            pfx->panim = (ASEGANIM *)pchn->curve;
+            pfx->panim = pchn->panim;
     }
 }
 
@@ -94,7 +96,7 @@ struct CRV;
 
 struct XF;
 
-extern "C" void GetPathPosFromS(CRV *ppath, float sAlong, QW *pos, int unused);
+extern "C" void GetPathPosFromS(struct CRV *pcrv, QW *ppos, QW *pnormTangent, f32 s);
 
 extern "C" QW ConvertXfPos(XF *pxfFrom, XF *pxfTo, QW pos);
 
@@ -107,7 +109,7 @@ extern "C" void GetLaserBeamPoints(LASER *plaser, BEAM *pbeam, QW *apos, float *
             apos[iend] = ConvertXfPos(plaser->pxfRoot, 0, pseg->pos);
             break;
         case 1: /* a point on a path */
-            GetPathPosFromS(pseg->pcrv, pseg->s, &apos[iend], 0);
+            GetPathPosFromS(pseg->pcrv, &apos[iend], 0, pseg->s);
             break;
         }
     }
@@ -122,9 +124,11 @@ extern "C" void GetLaserBeamPoints(LASER *, BEAM *, QW *, float *);
 
 extern "C" int ClsgClipEdgeToObject(GEOM *, QW, QW, int, LSG *);
 
-extern "C" int FIsBasicDerivedFrom(SO *, int);
+struct BASIC;
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
-extern "C" int func_00205670(SO *, QW, QW, VECTOR *);
+struct STEP;
+extern "C" int func_00205670(STEP *step, QW posStart, QW posEnd, QW *pposHit);
 
 extern "C" void PxpAdd(SW *, GEOM *, GEOM *, QW, QW, float, int, int, int, XP **);
 
@@ -142,7 +146,7 @@ void AddLaserCustomXps(LASER *plaser, GEOM *pgeomOther, int cbsp, void *absp, vo
         if (ClsgClipEdgeToObject(pgeomOther, apos[0], apos[1], 1, &lsg) == 0) {
             SO *pso = *(SO **)pgeomOther->pso->prootEntry;
             if (FIsBasicDerivedFrom(pso, 0x33) != 0)
-                fHit = func_00205670(pso, apos[0], apos[1], &posHit);
+                fHit = func_00205670((STEP *)pso, apos[0], apos[1], (QW *)&posHit);
         } else {
             fHit = 1;
             *(QW *)&posHit = lsg.apos[0];
@@ -161,7 +165,7 @@ void AddLaserCustomXps(LASER *plaser, GEOM *pgeomOther, int cbsp, void *absp, vo
 
 extern "C" {
 void GetLaserBeamPoints(LASER *, BEAM *, QW *, float *);
-struct SO *PaloAbsorbWkr(WKR *);
+SO *PaloAbsorbWkr(WKR *pwkr);
 void *memset(void *, int, unsigned);
 }
 
@@ -197,7 +201,7 @@ void ClipLaserBeams(LASER *plaser, int unused)
     }
 }
 
-extern "C" void UpdateSo(LASER *);
+extern "C" void UpdateSo(SO *pso);
 
 void AdvanceLaserBeams(LASER *);
 
@@ -208,7 +212,8 @@ extern "C" void UpdateLaser(LASER *plaser) {
 
 extern "C" void GetLaserBeamPoints(LASER *, BEAM *, QW *, float *);
 
-extern "C" void AppendDlEntry(void *, void *);
+struct DL;
+extern "C" void AppendDlEntry(DL *pdl, void *pv);
 
 #ifdef __mips__
 extern "C" char B_003E11C4[];
@@ -236,7 +241,7 @@ void AdvanceLaserBeams(LASER *plaser)
             pseg->s = pkey->a + pkey->b * pkey->t + pkey->c * pkey->t * pkey->t * 0.5f;
             if ((plaser->poxa->grf & 2) == 0) {
                 plaser->poxa->grf |= 2;
-                AppendDlEntry(B_003E11C4, plaser->poxa);
+                AppendDlEntry((DL *)B_003E11C4, plaser->poxa);
             }
             fActive = 1;
         }
@@ -258,19 +263,21 @@ struct LASERBEAMLOS {
 
 extern "C" QW g_2a2dc0;
 
-extern "C" void func_001F3C70(LASER *);
+extern "C" void func_001F3C70(SO *pso);
 
 extern "C" int FInsideCmFrustrum(CM *, QW, QW);
 
-extern "C" void func_001A5FB8(void *, QW, QW, float, float);
+struct LO;
+extern "C" void func_001A5FB8(LO *plo, QW posA, QW posB, float width, float g);
 
-extern "C" void func_001A5EE8(void *, MATRIX4 *, float, float);
+struct LO;
+extern "C" void func_001A5EE8(LO *lo, MATRIX4 *world, float uAlpha, float uAlphaOther);
 
 extern "C" MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW, QW);
 
 extern "C" MATRIX4 LoadMatrixFromPosRotScale(QW, MATRIX3Q *, float *);
 
-extern "C" void *__as__6VECTORG9VU_VECTOR(void *, QW);
+extern "C" QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 
 extern "C" void RenderLaserSelf(LASER *laser)
 {

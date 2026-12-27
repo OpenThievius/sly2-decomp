@@ -3,7 +3,8 @@
 
 #define MOVE_STEPS 3
 
-extern "C" void *PaloFindDancerAnim(DANCER *, int);
+struct LO;
+extern "C" LO *PaloFindDancerAnim(DANCER *dancer, s32 oid);
 
 /* Finds the animations of the dancer's moves by their object ids. */
 void ResolveDancerMoves(DANCER *dancer)

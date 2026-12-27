@@ -8,7 +8,7 @@
 #define CURSOR_LEFT 10.0f
 
 void CopyAb(void *, void *, unsigned int);
-extern "C" void SetRhythmState(RHYTHM *, int);
+extern "C" void SetRhythmState(struct RHYTHM *rhythm, s32 mode);
 
 /* Gives the game a list of beats, laid out along the track by their times, and changes its state. */
 extern "C" void SetRhythmBeats(RHYTHM *rhythm, int state, int count, void *source)

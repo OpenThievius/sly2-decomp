@@ -26,7 +26,7 @@ struct BARRIER : SO {
 };
 
 
-extern "C" void InitSo(BARRIER *);
+extern "C" void InitSo(SO *so);
 
 extern "C" void InitBarrier(BARRIER *pbarrier)
 {
@@ -36,9 +36,9 @@ extern "C" void InitBarrier(BARRIER *pbarrier)
 
 extern "C" SW B_003DD490;
 
-extern "C" void PostSoLoad(BARRIER *);
+extern "C" void PostSoLoad(SO *pso);
 
-extern "C" void RecalcSwOxfFilterForObject(SW *, BARRIER *);
+extern "C" void RecalcSwOxfFilterForObject(SW *world, SO *object);
 
 extern "C" void PostBarrierLoad(BARRIER *pbarrier)
 {
@@ -47,11 +47,13 @@ extern "C" void PostBarrierLoad(BARRIER *pbarrier)
         RecalcSwOxfFilterForObject(&B_003DD490, pbarrier);
 }
 
-extern "C" int FLoHasOid(SO *, int);
+struct LO;
+extern "C" int FLoHasOid(LO *lo, int oid);
 
-extern "C" int FIsBasicDerivedFrom(SO *, int);
+struct BASIC;
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
-extern "C" int FIgnoreSoIntersection(BARRIER *, SO *);
+extern "C" int FIgnoreSoIntersection(SO *a, SO *b);
 
 // How the barrier treats an intersection with the other object, as a code chosen by whether its lists name the object.
 int FIgnoreBarrierIntersection(BARRIER *pbarrier, SO *psoOther)

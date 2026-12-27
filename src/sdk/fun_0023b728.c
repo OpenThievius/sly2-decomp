@@ -4,8 +4,7 @@ typedef void (*CtorFn)(void);
 extern CtorFn D_002C85C0[];
 
 /* Runs the constructor list backwards. Its first word is the entry count, or -1 when the list
-   is zero-terminated instead. Written as a statement macro, the usual form for one: the extra
-   loop level it adds weights the allocator's reference counts the way retail's registers need. */
+   is zero-terminated instead. Written as a statement macro, the usual form for one. */
 #define RUN_CONSTRUCTOR_LIST(list)                                      \
     do {                                                                \
         u64 count = (u64)(list)[0];                 \

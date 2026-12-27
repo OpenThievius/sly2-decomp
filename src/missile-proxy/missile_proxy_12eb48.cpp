@@ -12,13 +12,14 @@
 #include "stackframe.h"
 
 extern "C" {
-void InitXfm(void *);
+void InitXfm(XFM *pxfm);
 
-void func_001A6CA8(void *, s32);
+struct LOFREEZE;
+void func_001A6CA8(LOFREEZE *plo, int freezeMode);
 
 void func_0012EB48(void *pproxy) {
-    InitXfm(pproxy);
-    func_001A6CA8(pproxy, 0);
+    InitXfm((XFM *)pproxy);
+    func_001A6CA8((LOFREEZE *)pproxy, 0);
 }
 }
 
@@ -67,11 +68,11 @@ extern "C" void func_0012EB78(PROXY *pproxy, void *pbis)
     CStackFrame_Destructor(&frame, 2);
 }
 
-extern "C" void PostLoLoad(PROXY *);
+extern "C" void PostLoLoad(LO *plo);
 
 extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 
-extern "C" int func_001FE990(void *, int);
+extern "C" int func_001FE990(SNDSYSTEM *pbank, int value);
 
 extern "C" void AddAmbSlotSource(STREAMAMB *, int, float, PROXY *, float *);
 
@@ -94,11 +95,12 @@ extern "C" void CloneProxy__FP5PROXYT0(PROXY *pproxy, PROXY *pproxySource)
     }
 }
 
-extern "C" void func_001A6178(PROXY *);
+extern "C" void func_001A6178(LO *plo);
 
 extern "C" AMB *NewEmitter(int);
 
-extern "C" void SetEmitterUnpositioned(AMB *, PROXY *);
+struct AMB;
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 
 extern "C" void SetAmbRange(AMB *, float, float);
 
@@ -106,7 +108,8 @@ extern "C" void SetAmbVolume(AMB *, float);
 
 extern "C" void SetAmbPitch(AMB *, float);
 
-extern "C" void VirtualRefPtr_Assign(AMB **, AMB *);
+struct COUNTEDOBJ;
+extern "C" void VirtualRefPtr_Assign(COUNTEDOBJ **ppobj, COUNTEDOBJ *pobj);
 
 extern "C" void Proxy_AddAloHierarchy(PROXY *pproxy)
 {
@@ -118,11 +121,11 @@ extern "C" void Proxy_AddAloHierarchy(PROXY *pproxy)
         SetAmbRange(pamb, psnd->sStart, psnd->sFull);
         SetAmbVolume(pamb, psnd->uVolume);
         SetAmbPitch(pamb, psnd->uPitch);
-        VirtualRefPtr_Assign((AMB **)(isnd * 4 + (sptr)pproxy->apamb), pamb);
+        VirtualRefPtr_Assign((COUNTEDOBJ **)((isnd * 4 + (sptr)pproxy->apamb)), (COUNTEDOBJ *)pamb);
     }
 }
 
-extern "C" void RemoveAloHierarchy(PROXY *);
+extern "C" void RemoveAloHierarchy(LO *plo);
 
 extern "C" void StopAmb(AMB *, float);
 
@@ -178,7 +181,7 @@ extern "C" void AddProxySlotSource(PROXY *pproxy, int sfxid, int sStart, int sFu
 extern "C" {
 struct SLOTHEAP;
 
-struct SLOTHEAP *CreateSlotheapSwAlign(struct SLOTHEAP *heap, s32 slotSize, s32 slotCount, s32 alignment);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 // The node heaps every module shares, and how many modules have asked for each.
 extern s32 B_002DD2E0; // pairs

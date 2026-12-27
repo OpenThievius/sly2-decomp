@@ -14,7 +14,7 @@
 #define STATIC_INIT_PRIORITY 0xFFFF // the priority g++ gives static constructors without one
 
 extern "C" {
-void CFramePtr_Assign(CFrame **, CFrame *);
+void CFramePtr_Assign(struct CFrame **pptr, struct CFrame *frame);
 
 void bevy_splice_frame_set_parent(CFrame *pframe, CFrame *pparent) {
     pframe->cpframeParent = 1;
@@ -28,7 +28,7 @@ extern "C" void CFrame_AddParent(CFrame *pframe, CFrame *pparent)
 {
     int index = pframe->cpframeParent;
     pframe->cpframeParent = index + 1;
-    /* &pframe->apframeParent[index], summed index first */
+    /* &pframe->apframeParent[index] */
     CFramePtr_Assign_127B40((CFrame **)(index * sizeof(CFrame *) + (sptr)pframe + (sptr)&((CFrame *)0)->apframeParent), pparent);
 }
 
@@ -49,9 +49,9 @@ extern "C" void CFrame_RemoveParent(CFrame *pframe, CFrame *pparent)
     }
 }
 
-extern "C" VARB *PvarbNew(void);
+extern "C" void *PvarbNew(void);
 
-extern "C" void func_00257430(VARBHANDLE *h, VARB *v);
+extern "C" void func_00257430(int** ppnode, int* pnode);
 
 extern "C" void VarbPtr_Assign(VARB **, VARB *);
 
@@ -59,7 +59,8 @@ extern "C" void VarbPtr_Destructor(VARB **, int);
 
 extern "C" void UnlinkVarbNode(VARB *v);
 
-extern "C" void FreeSlotheapPv(void *heap, void *p);
+struct SLOTHEAP;
+extern "C" void FreeSlotheapPv(SLOTHEAP *pslotheap, void **ppv);
 
 extern "C" char B_004520D0[];
 
@@ -67,7 +68,7 @@ extern "C" CRef *CFrame_RefAddBinding(CRef *pref, CFrame *pframe, int symid, CRe
 {
     VARBHANDLE varb;
     VARB **ppvarbFirst = &pframe->pvarb;
-    func_00257430(&varb, PvarbNew());
+    func_00257430((int **)&varb, (int *)PvarbNew());
     varb.p->symid = symid;
     varb.p->ref = *pvalue;
     VarbPtr_Assign(&varb.p->pvarbNext, *ppvarbFirst);
@@ -78,7 +79,7 @@ extern "C" CRef *CFrame_RefAddBinding(CRef *pref, CFrame *pframe, int symid, CRe
         VarbPtr_Destructor(&pvarb->pvarbNext, 2);
         pvarb->ref.Decref();
         UnlinkVarbNode(pvarb);
-        FreeSlotheapPv(B_004520D0, pvarb);
+        FreeSlotheapPv((SLOTHEAP *)B_004520D0, (void **)pvarb);
     }
     return pref;
 }
@@ -135,9 +136,9 @@ done:
     return prefFound;
 }
 
-extern "C" CFrame *PframeNew(void);
+extern "C" void *PframeNew(void);
 
-extern "C" void func_00257058(FRAMEHANDLE *h, CFrame *p);
+extern "C" void func_00257058(unsigned int **ppDestination, unsigned int *pSource);
 
 extern "C" void CFramePtr_Assign_127E90(CFrame **, CFrame *);
 
@@ -145,7 +146,7 @@ extern "C" void VarbPtr_Assign_127E90(VARB **, VARB *);
 
 extern "C" void UnlinkVarbNode_127E90(VARB *);
 
-extern "C" void CFrame_DeletingDestructor(CFrame *, int);
+extern "C" void CFrame_DeletingDestructor(CFrame *pframe, unsigned grf);
 
 extern "C" VARBHANDLE *func_0012B0E8(VARBHANDLE *result, VARB *src, CFrame *frame, u64 arg0);
 
@@ -153,7 +154,7 @@ extern "C" FRAMEHANDLE *PframeClone(FRAMEHANDLE *result, CFrame *src, u64 arg0)
 {
     FRAMEHANDLE frame;
     int i = 0;
-    func_00257058(&frame, PframeNew());
+    func_00257058((unsigned int **)&frame, (unsigned int *)PframeNew());
     frame.p->cpframeParent = src->cpframeParent;
     for (i = 0; i < src->cpframeParent; i++) {
         CFramePtr_Assign_127E90((CFrame **)(i * sizeof(CFrame *) + (sptr)frame.p + (sptr)&((CFrame *)0)->apframeParent), src->apframeParent[i]);
@@ -168,10 +169,10 @@ extern "C" FRAMEHANDLE *PframeClone(FRAMEHANDLE *result, CFrame *src, u64 arg0)
             VarbPtr_Destructor(&pvarb->pvarbNext, 2);
             pvarb->ref.Decref();
             UnlinkVarbNode_127E90(pvarb);
-            FreeSlotheapPv(B_004520D0, pvarb);
+            FreeSlotheapPv((SLOTHEAP *)B_004520D0, (void **)pvarb);
         }
     }
-    func_00257058(result, frame.p);
+    func_00257058((unsigned int **)result, (unsigned int *)frame.p);
     CFrame *pframeHeld = frame.p;
     if (pframeHeld && --pframeHeld->node.cref == 0) {
         CFrame_DeletingDestructor(pframeHeld, 3);
@@ -180,7 +181,7 @@ extern "C" FRAMEHANDLE *PframeClone(FRAMEHANDLE *result, CFrame *src, u64 arg0)
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 
@@ -194,17 +195,17 @@ extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
 
-extern s32 B_004520A8;
+extern SLOTHEAP B_004520A8;
 
-extern s32 B_004520D0_127FE0;
+extern SLOTHEAP B_004520D0_127FE0;
 
-extern s32 B_004520F8;
+extern SLOTHEAP B_004520F8;
 
-extern s32 B_00452120;
+extern SLOTHEAP B_00452120;
 
-extern s32 B_00452148;
+extern SLOTHEAP B_00452148;
 
-extern s32 B_00452170;
+extern SLOTHEAP B_00452170;
 
 // The module's static initializer: the first module to run creates the shared node heaps.
 void frame__static_initialization_and_destruction_0(s32 initialize, s32 priority) {

@@ -3,26 +3,32 @@
 #include "sw.h"
 #include "stgswitch.h"
 #include "expl.h"
+struct DIFFICULTY;
+struct CM;
 
 /* the STGENTK actions that happen only on a stage's first hit, and those that act on an object found by oid */
 #define GRFSTGENTK_FIRST_HIT_ONLY 0x3F
 
 extern "C" {
-LO *PloFindSwObject_thunk(SW *, int, int, void *);
-void func_001F6978(STGSWITCH *, int);
-void func_001F69F8(STGSWITCH *, int);
-void func_001F6AC8(STGSWITCH *, int);
-void func_001F6B48(STGSWITCH *, int);
-int FIsBasicDerivedFrom(LO *, int);
-void JoltCm(void *, int);
-void StartPadRecordPattern(void *, int, float);
-QW PosLoWorld(LO *);
-void OnDifficultyBreak(void *, QW, int, int, void *);
+LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
+struct SO;
+void func_001F6978(SO *pso, int oid);
+struct SO;
+void func_001F69F8(SO *pso, s32 oid);
+struct SO;
+void func_001F6AC8(SO *pso, int alo);
+struct SO;
+void func_001F6B48(SO *pso, int alo);
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
+void JoltCm(CM *pcm, int nJolt);
+void StartPadRecordPattern(JOY *joy, s32 rumk, f32 duration);
+s128 PosLoWorld(LO *plo);
+void OnDifficultyBreak(DIFFICULTY *pdiff, QW pos, int cprize, int dPrize, void *pso);
 void ApplyTaskStateRequests(void *, int, int, void *);
 extern SW B_003DD490;
-extern char B_002DDF40[];
-extern char B_002DFC00[];
-extern char B_002DE578[];
+extern CM B_002DDF40[];
+extern JOY B_002DFC00[];
+extern DIFFICULTY B_002DE578[];
 extern char B_002DEB30[];
 
 void RunStgSwitchStage(STGSWITCH *psw, STGNODE *pnode)

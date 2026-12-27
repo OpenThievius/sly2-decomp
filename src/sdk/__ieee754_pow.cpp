@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "mathbits.h"
 extern "C" {
-double func_00249C28(double); /* fabs, called out of line (the compiler expands the fabs name inline) */
+double func_00249C28(double); /* fabs, called out of line */
 double __ieee754_sqrt(double);
 double func_00249EE0(double, int); /* scalbn */
 static const double bp[] = { 1.0, 1.5 };

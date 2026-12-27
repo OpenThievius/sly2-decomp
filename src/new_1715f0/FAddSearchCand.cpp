@@ -3,12 +3,12 @@
 #include "vu0inline.h"
 #include "lm.h"
 #include "goalsearch.h"
+#include "util_splice_bif_api.h"
 
 int FCheckLm(LM *, float);
 float RadNormalize(float);
 
 extern "C" {
-void ConvertOffsetToSpherical(QW, float *, float *, float *);
 extern LM RO_002A53C0;
 extern LM RO_002A53C8;
 

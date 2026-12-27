@@ -4,7 +4,7 @@
 #include "stackframe.h"
 extern "C" void *AllocateBackMemory(ALLOCREQ *);
 extern "C" void LoadDprizeFromBrx(COIN *, void *);
-extern "C" void func_001C7A08(COIN *);
+extern "C" void func_001C7A08(struct COIN *coin);
 extern "C" void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
 void LoadCoinFromBrx(COIN *coin, void *bis)
 {

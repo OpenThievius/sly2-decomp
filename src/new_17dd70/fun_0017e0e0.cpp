@@ -12,12 +12,13 @@
 struct PATHZONE;
 
 extern "C" {
-QW PosLoWorld(void *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 float atan2f(float, float);
 QW func_001C1EC0(GOALTARGET *, QW);
 QW ComputePolarOffset(float, float, float);
 void func_002562A8(GOALTARGET *);
-void SetGoalTarget(GOAL *, GOALTARGET *);
+void SetGoalTarget(GOALGOTO *pgoal, GOALTARGET *ptarget);
 }
 extern "C" float g_2be76c;
 /* a GOALTARGET that func_002562A8 initializes */

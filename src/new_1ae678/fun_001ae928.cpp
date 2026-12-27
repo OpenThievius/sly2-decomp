@@ -3,7 +3,7 @@
 struct LO;
 struct SW;
 extern "C" {
-struct LO *PloFindSwObject_thunk(struct SW *psw, s32 grffso, s32 oid, struct LO *ploContext);
+LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 extern struct SW B_003DD490;
 
 void func_001AE928(PAUSEMENU *pmenu) {

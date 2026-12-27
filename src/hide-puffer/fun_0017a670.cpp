@@ -4,8 +4,9 @@
 #include "stepguard.h"
 #include "goals.h"
 #include "hitfx.h"
-extern "C" void GoalAnim_Update(void*);
-extern "C" QW PosLoWorld(void*);
+extern "C" void GoalAnim_Update(GOALANIM *goal);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 extern "C" void GoalFlinch_SetState(GOALFLINCH*, int);
 extern "C" void func_0017A670(GOALFLINCH *pgoal)
 {

@@ -9,13 +9,13 @@ extern "C" void ClearSwRootFrameFlag(SW *);
 extern "C" void InitCloneSets(SW *);
 extern "C" void InitSwHudBlots(SW *);
 extern "C" void InitSwHitFxParms(SW *);
-extern "C" void func_001A3260(SW *);
+extern "C" void func_001A3260(struct SW *psw);
 extern "C" void func_001C10C8(SW *);
 extern "C" void func_00210940(SW *);
 extern "C" void FindTargetIndicatorTemplate(SW *);
 extern "C" void ShutdownSplice__Fv(void *);
 extern "C" void BuildPzgraphAdjacency(PZGRAPH *);
-extern "C" void bevy_camera_follow_activity(void *, int, int);
+extern "C" void bevy_camera_follow_activity(void *mgr, int event, void *arg);
 extern "C" char B_003D9E70[], B_002DDF40[], B_002DEB30[];
 void func_0020E740(SW *sw)
 {

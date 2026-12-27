@@ -382,4 +382,11 @@ int func_00208D70(STEPGUARD *pguard);
 }
 #endif
 
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void func_001F17B0(STEPGUARD *pguard, int oid);
+}
+#endif
+
 #endif

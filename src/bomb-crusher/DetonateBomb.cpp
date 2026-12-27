@@ -16,9 +16,9 @@ struct BOMBWKR : WKR { QW speed; };
 struct OWNERLINK { u8 unknown_0x0[0x14]; void **ppv; };
 extern "C" {
 int FIsBasicDerivedFrom(void *, int);
-SO *PaloAbsorbWkr(WKR *);
 HITFX *PhitfxSpawn(int, QW, void *);
-QW PosLoWorld(void *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 extern SW B_003DD490;
 extern int D_002BC9E0;
 extern QW g_2a2dc0;

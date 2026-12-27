@@ -4,9 +4,9 @@
 #include "goals.h"
 #include "sly2.h"
 #include "goalcmd.h"
+#include "goal.h"
 extern "C" {
 float GRandInRange(float, float);
-void Goal_Pop(GOAL **ppgoal);
 void SetGuardScript(GOAL *, void *, int, int);
 void SetSearchGoal(GOALSEARCH *, GOAL *);
 GOAL *func_00205438(STEPGUARD *, int);

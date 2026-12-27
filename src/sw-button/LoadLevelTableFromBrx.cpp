@@ -8,7 +8,7 @@ struct LEVELLIST { s32 c; s16 *as; };
 extern "C" {
 void *PvAllocSwImpl__Fi(ALLOCREQ *);
 void *AllocateZeroedFrontMemory(ALLOCREQ *);
-void ReadBufferedBlock64(BufferedStream *, void *);
+int ReadBufferedBlock64(void *stream, void *destination);
 extern s32 B_003E1C38;
 extern s32 B_003E1C3C;
 extern LEVELID *B_003E1C40;

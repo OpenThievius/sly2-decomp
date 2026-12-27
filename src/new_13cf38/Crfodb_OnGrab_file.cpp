@@ -32,12 +32,16 @@ extern char B_003DA0C0[];
 extern char B_002DEB30[];
 
 extern "C" {
-int FIsBasicDerivedFrom(void *, int);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 void ShowHudLabel(void *, int, float);
-void *NewEmitter(int);
-void SetEmitterUnpositioned(void *, int);
+struct AMB;
+AMB *NewEmitter(s32 sfxid);
+struct AMB;
+struct LO;
+void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" void bevy_camera_follow_activity(void *, int, void *);
-void UpdateJtLootSave(void *, int, void *);
+void UpdateJtLootSave(JT *self, int mode, CRFODB *pcrfodb);
 void SetLootState(void *, int);
 void func_00184130(void *, void *);
 }
@@ -83,11 +87,11 @@ extern "C" void Crfodb_OnGrab(CRFODB *pcrfodb, JT *jt)
 
 extern "C" int IdCurrentLevel(void);
 
-extern "C" short SymidFindSymtab(void *, const char *);
+extern "C" int SymidFindSymtab(SYMTAB *psymtab, const char *pchz);
 
-extern "C" void *func_002109B8(int);
+extern "C" SAVEPATH *func_002109B8(int irow);
 
-extern "C" SAVEPATH *PpathConcatStack(void *, SAVEPATH *);
+extern "C" SAVEPATH *PpathConcatStack(SAVEPATH *a, SAVEPATH *b);
 
 #ifdef __mips__
 extern "C" char B_003E0EA8[];
@@ -115,12 +119,12 @@ extern "C" SAVEPATH *PpathCrfodbLoot(CRFODB *pcrfodb)
 #include "cref.h"
 
 extern "C" {
-CRef RefGetGameSaveValue(void *, SAVEDATA *);
+CRef RefGetGameSaveValue(SAVEPATH *path, SAVEDATA *data);
 }
 
 static inline int GetSaveInt_13D248(void *path)
 {
-    CRef ref = RefGetGameSaveValue(path, &B_003D4A60);
+    CRef ref = RefGetGameSaveValue((SAVEPATH *)path, &B_003D4A60);
     return ref.m_tag.m_n;
 }
 

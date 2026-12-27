@@ -6,8 +6,10 @@
 struct SMP;
 extern "C" QW g_2a2dc0;
 extern "C" SMP D_002BF548;
-extern "C" void AddSoAcceleration(JT *, QW);
-extern "C" QW PosLoWorld(void *);
+struct SO;
+extern "C" void AddSoAcceleration(SO *pso, QW dv);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 extern "C" void BuildRotateVectorsMatrix(MATRIX3Q *, QW, QW);
 extern "C" void LoadRotateMatrixRad(MATRIX3Q *, float, QW);
 extern "C" void AccelSoTowardMatSmooth__FP2SOfP7MATRIX3P3SMP(JT *, MATRIX3Q *, SMP *);

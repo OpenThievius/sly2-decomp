@@ -9,7 +9,8 @@
 
 #define STATIC_INIT_PRIORITY 0xFFFF
 
-extern "C" s32 func_0024B590(void *);
+struct MPEGHANDLE;
+extern "C" s32 func_0024B590(MPEGHANDLE *handle);
 
 extern "C" int func_0024B530(void *);
 
@@ -40,7 +41,7 @@ void CMpeg::Finish()
     tPicture = 0;
     audio.Reset();
     audio.Close();
-    func_0024B590(decoder);
+    func_0024B590((MPEGHANDLE *)decoder);
     func_0024B530(decoder);
     while (pending != MOVIE_THREAD_IDLE) { }
     g_2dedbc = DISPLAY_FIELD_MODE_FLIP_IN_VBLANK;
@@ -88,7 +89,8 @@ s32 IsMoviePlaying(CMpeg *mpeg) {
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
+struct SLOTHEAP;
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 
@@ -102,17 +104,17 @@ extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
 
-extern s32 B_004520A8;
+extern struct SLOTHEAP B_004520A8;
 
-extern s32 B_004520D0;
+extern struct SLOTHEAP B_004520D0;
 
-extern s32 B_004520F8;
+extern struct SLOTHEAP B_004520F8;
 
-extern s32 B_00452120;
+extern struct SLOTHEAP B_00452120;
 
-extern s32 B_00452148;
+extern struct SLOTHEAP B_00452148;
 
-extern s32 B_00452170;
+extern struct SLOTHEAP B_00452170;
 
 extern s32 D_002D4240;
 
@@ -122,7 +124,8 @@ extern s32 *g_2f68a0;
 
 extern STRINGTABLE B_002FDAB0;
 extern char B_002FDD08[];
-extern char D_002C75C8[];
+struct STRINGENTRY;
+extern STRINGENTRY D_002C75C8;
 
 #define MOVIE_STRING_COUNT 8
 #define MOVIE_STRING_BYTES 0x400
@@ -133,7 +136,7 @@ void StaticInitMpeg(s32 initialize, s32 priority) {
     if ((priority == STATIC_INIT_PRIORITY) && (initialize != 0)) {
 #ifdef VERSION_EU
         B_002FDAB0.count = MOVIE_STRING_COUNT;
-        B_002FDAB0.entries = (STRINGENTRY *)D_002C75C8;
+        B_002FDAB0.entries = &D_002C75C8;
         B_002FDAB0.bufferSize = MOVIE_STRING_BYTES;
         B_002FDAB0.buffer = B_002FDD08;
 #endif

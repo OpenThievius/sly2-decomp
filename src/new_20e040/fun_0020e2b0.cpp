@@ -3,7 +3,8 @@
 #include "so.h"
 #include "sw.h"
 extern "C" int CploFindSwObjectsByClass(SW *, int, int, int, int, SO **);
-extern "C" void SetLoGrfzon(SO *, int);
+struct LO;
+extern "C" void SetLoGrfzon(LO *plo, int grf);
 
 void func_0020E2B0(SW *psw)
 {

@@ -5,8 +5,8 @@ extern SW B_003DD490;
 extern "C" {
 struct SLOTHEAP;
 
-void AppendSlEntry(struct SL *sl, void *entry);
-void *PvAllocSlotheapImpl(struct SLOTHEAP *slotheap);
+void AppendSlEntry(SL *psl, void *pv);
+char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
 
 void *PcmdAllocScript(struct SCRIPT *script, s32 type, s32 oid) {
     struct PCMD *command = (struct PCMD *)PvAllocSlotheapImpl(&B_003DD490.slotheapPcmd);

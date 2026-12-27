@@ -4,7 +4,7 @@
 #include "memcard.h"
 
 extern "C" {
-int sceMcGetDir(int, int, const char *, int, int, int);
+int sceMcGetDir(int port, int slot, const char *name, int offset, int maxEntries, void *table);
 int FinishMemoryCardCall(void *, int, int, int *);
 int GetMemoryCardFreeBytes(SAVE *, int *);
 int ReadSaveSlot(SAVE *, SLOT *);

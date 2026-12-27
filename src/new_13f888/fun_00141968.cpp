@@ -4,7 +4,8 @@
 #include "phys.h"
 
 extern "C" {
-QW PosLoWorld(void *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 QW FCalculateMuzzleVelocity__FP6VECTORT0fT0P2SO(QW, QW, float, QW);
 void SetJmpState(void *, int, int, int);
 }

@@ -5,7 +5,8 @@
 #include "binoc.h"
 extern "C" int FAbsorbSoWkr(SO *, WKR *);
 extern "C" char B_003DD490;
-extern "C" QW PosLoWorld(HBSK *);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 extern "C" struct HITFX *SpawnSwHitFx(void *, int, QW, HBSK *);
 extern "C" void SetBinocState(void *, int);
 extern "C" void SetHbskHbsks(HBSK *, int);

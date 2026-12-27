@@ -6,8 +6,8 @@
 #include "sl.h"
 extern SW B_003DD490;
 extern "C" {
-void func_001EAE40(BufferedStream *);
-void LoadBitmapsFromBrx(BufferedStream *);
+void func_001EAE40(void *pbis);
+void LoadBitmapsFromBrx(void *pbis);
 struct SAA *func_001ED7A8(struct SAA *, BufferedStream *);
 void LoadShdFromBrx(BufferedStream *, SHD *);
 void func_0020F640(void *, BufferedStream *);

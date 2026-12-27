@@ -4,7 +4,8 @@
 #include "gadgetobj.h"
 
 extern "C" {
-void UpdateSo(void *);
+struct SO;
+void UpdateSo(SO *pso);
 void StickGadgetObj(GADGETOBJ *, int);
 QW PosLoWorld(void *);
 }

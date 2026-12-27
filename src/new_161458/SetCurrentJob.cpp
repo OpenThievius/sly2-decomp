@@ -7,7 +7,7 @@ extern "C" {
 struct JOB;
 
 s32 FIsCurrentJob(struct JOB *pjob);
-void StartJob(struct JOB *pjob);
+void StartJob(JOB *job);
 void StopJobIfCurrent(struct JOB *pjob);
 
 void SetCurrentJob(struct JOB *pjob) {

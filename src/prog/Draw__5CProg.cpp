@@ -17,14 +17,19 @@
 #define BAR_HEIGHT_LINES 6.0f
 #define PACKET_QUADWORDS 0x400
 extern "C" {
-void AllocStatic__4DMASiP2QW(GIFS *, int, QW *);
-void AddDmaCnt__4DMAS(GIFS *);
+struct DMAS;
+void AllocStatic__4DMASiP2QW(DMAS *dmas, s32 quadwordCount, QW *memory);
+struct DMAS;
+void AddDmaCnt__4DMAS(DMAS *dmas);
 void FillScreenRect__FP4RGBAP4GIFSffff(RGBA *, GIFS *, float, float, float, float);
 float GTrunc__Ff(float);
 void EndGifPacket(GIFS *);
-void AddDmaEndTag(GIFS *);
-void EndDmaCnt__4DMAS(GIFS *);
-void DetachPacketBuffer(GIFS *, int *, QW **);
+struct DMAS;
+void AddDmaEndTag(DMAS *dmas);
+struct DMAS;
+void EndDmaCnt__4DMAS(DMAS *dmas);
+struct DMAS;
+void DetachPacketBuffer(DMAS *dmas, u32 *quadwordCount, QW **quadwords);
 void SendPacketToBothBuffers(QW *);
 void Draw__5CProg(CPROG *prog) {
     QW aqw[PACKET_QUADWORDS];

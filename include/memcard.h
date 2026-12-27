@@ -88,8 +88,8 @@ typedef struct SAVEDATA {
         u8 b[0x5408]; /* the byte view SnapshotSaveData indexes by a variable's offset */
     };
 #ifdef __cplusplus
-    /* Setters of one save variable (gamesave.h defines them). They never read `this`: retail evaluates &B_003D4A60 once, early, as a
-       lone lui before the CRef copy (docs/contributing/exceptions.md, "save-data member helper"). */
+    /* Setters of one save variable (gamesave.h defines them). They never read `this`
+       (docs/contributing/exceptions.md, "save-data member helper"). */
     inline void SetInt(SAVEPATH *path, s32 number); // this-ok: lone lui %hi(B_003D4A60) before the CRef copy
     inline void SetBool(SAVEPATH *path, s32 fBool); // this-ok: same
     inline void SetFloat(SAVEPATH *path, f32 number); // this-ok: same
@@ -127,6 +127,13 @@ void BuildSlotFilePath(SAVE *save, SLOT *slot, char *path);
 void SetSaveState(SAVE *save, int state);
 void StartBackgroundJob(MEMCARD *card, MCPMFARG startCallback);
 void WaitForBackgroundJob(MEMCARD *card);
+}
+#endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void func_001ABD40(SAVE *save);
 }
 #endif
 

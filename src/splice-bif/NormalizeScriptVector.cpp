@@ -6,7 +6,7 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 extern "C" {
-CRef *ConstructScriptValueVector(CRef *, VECTOR *);
+CRef *ConstructScriptValueVector(CRef *self, struct VECTOR *vector);
 extern QW g_2a2dd0; /* the zero vector */
 }
 

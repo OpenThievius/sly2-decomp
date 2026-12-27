@@ -4,7 +4,7 @@
 #include "step.h"
 extern "C" {
 void SetXfKind(SO *pso, XF *pxf, s32 kind);
-void func_00174B28(GOALANIM *pgoal);
+void func_00174B28(struct GOALANIM *goal);
 
 void func_00175090(GOALANIM *pgoal) {
     func_00174B28(pgoal);

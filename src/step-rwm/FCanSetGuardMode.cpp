@@ -5,7 +5,8 @@
 /* the goal of class 0xA9 */
 struct GOALA9 { u8 unknown_0x0[0x4C]; s32 field_0x4C; };
 extern "C" {
-int FIsBasicDerivedFrom(STEPGUARD *, int);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 int FIsGuardInSgs(STEPGUARD *, int);
 int FIsGuardSpecialClass(STEPGUARD *);
 GOALA9 *func_00205458(STEPGUARD *, int);

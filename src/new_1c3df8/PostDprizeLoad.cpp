@@ -4,8 +4,11 @@
 
 extern "C" {
 extern SW B_003DD490;
-void PostSoLoad(DPRIZE *);
-LO *PloFindSwObjectByClass(SW *psw, unsigned grffso, int cid, LO *ploContext);
+struct SO;
+void PostSoLoad(SO *pso);
+struct LO;
+struct SW;
+LO *PloFindSwObjectByClass(SW *psw, int grffso, int cid, LO *ploContext);
 }
 void PostDprizeLoad(DPRIZE *pdprize)
 {

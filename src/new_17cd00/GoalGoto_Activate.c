@@ -2,9 +2,9 @@
 #include "goals.h"
 #include "sly2.h"
 
-void AddGuardSgs(void *pguard, s32 sgs);
-void GoalGoto_Replan(struct GOALGOTO *pgoal);
-void GoalGoto_SetState(struct GOALGOTO *pgoal, s32 state);
+void AddGuardSgs(struct STEPGUARD *pguard, int sgs);
+void GoalGoto_Replan(struct GOALGOTO *goal);
+void GoalGoto_SetState(struct GOALGOTO *goal, int newState);
 void func_001EEF70(struct GOALGOTO *pgoal);
 
 void GoalGoto_Activate(struct GOALGOTO *pgoal) {

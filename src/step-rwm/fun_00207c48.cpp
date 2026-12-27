@@ -3,7 +3,7 @@
 #include "diranim.h"
 struct STEPGUARD;
 struct CRef;
-extern "C" int GrfsgsFromRef(CRef *);
+extern "C" s32 GrfsgsFromRef(void *refList);
 extern "C" ANIMREF *PguardanimEnsure(STEPGUARD *, int);
 extern "C" DIRANIMS *func_0020CA00(int);
 extern "C" void func_0020C7D8(DIRANIMS *);

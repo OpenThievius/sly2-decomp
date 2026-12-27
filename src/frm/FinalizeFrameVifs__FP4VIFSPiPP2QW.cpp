@@ -11,16 +11,20 @@ struct QW { char b[16]; } __attribute__((aligned(16)));
 #include "gifs.h"
 #include "vifs.h"
 extern "C" {
-void AllocStatic__4DMASiP2QW(GIFS *, int, QW *);
+struct DMAS;
+void AllocStatic__4DMASiP2QW(DMAS *dmas, s32 quadwordCount, QW *memory);
 void AddPrimPack__4GIFSiiUl(GIFS *, int, int, u64);
 void PackAD__4GIFSll(GIFS *, s64, s64);
 void EndGifPacket(GIFS *);
-void AddDmaCnt__4DMAS(VIFS *);
-void WriteVifFlush(VIFS *);
+struct DMAS;
+void AddDmaCnt__4DMAS(DMAS *dmas);
+sptr WriteVifFlush(VIFS *vifs);
 void AddVifGifs__4VIFSP4GIFS(VIFS *, GIFS *);
-void EndDmaCnt__4DMAS(VIFS *);
-void EnsureVu1Code__FP4VIFSPvT1(VIFS *, void *, void *);
-void AddDmaEndTag(VIFS *);
+struct DMAS;
+void EndDmaCnt__4DMAS(DMAS *dmas);
+void EnsureVu1Code__FP4VIFSPvT1(void *vifs, char *start, char *end);
+struct DMAS;
+void AddDmaEndTag(DMAS *dmas);
 void DetachPacketBuffer(VIFS *, int *, QW **);
 extern char RO_0025E680[]; // the VU1 microprograms, from here
 extern char RO_00262320[]; // to here

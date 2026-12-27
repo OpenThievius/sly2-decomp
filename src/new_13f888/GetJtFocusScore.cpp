@@ -9,7 +9,8 @@
 #include "vectorops.h"
 
 extern "C" {
-QW PosLoWorld(LO *plo);
+struct LO;
+s128 PosLoWorld(LO *plo);
 QW ComputePolarOffset(float rad, float sXY, float sZ);
 extern CLQ D_FLT_002BD280;
 extern CLQ D_FLT_002BD290;

@@ -7,8 +7,8 @@ extern "C" {
 extern SW B_003DD490;
 PO *PpoSwFocusBase(SW *);
 s32 FIsBasicDerivedFrom(BASIC *, s32);
-const char *PchzStringFromId(SW *, s32);
-char *strcpy(char *, const char *);
+char *PchzStringFromId(SW *psw, int id);
+char *strcpy(char *destination, char *source);
 }
 
 void func_002111F0(char *pchzDest, int igadget) {

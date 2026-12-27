@@ -6,11 +6,12 @@
 extern "C" {
 void *PcgtPointInCgQuick(void *, QW, int);
 QW PosClosestOnCgt(void *, QW);
-int CobstacleFindPathzoneBox(PATHZONE *, void *, QW, QW, int, OBSTACLE **);
+int CobstacleFindPathzoneBox(PATHZONE *pathzone, PATHQUERY *pquery, QW posA, QW posB, int cobstacleMax, OBSTACLE **apobstacle);
 int FObstacleContainsPos(OBSTACLE *, QW);
-QW ConvertAloPos(OBSTACLE *, int, QW);
-int ClsgClipEdgeToPathzone(PATHZONE *, QW, QW, int, LSG *, int);
-void FindClosestPointOnSegment(QW, QW, QW, QW *, int, float *);
+struct LO;
+QW ConvertAloPos(LO *from, LO *to, QW position);
+s32 ClsgClipEdgeToPathzone(struct PATHZONE *pzone, QW posStart, QW posEnd, s32 mode, void *plsg, s32 clsgMax);
+void FindClosestPointOnSegment(QW pos, QW lineStart, QW lineEnd, QW *closestOut, float *parameterOut, float *distanceOut);
 int FFindPathzoneClosestPoint(PATHZONE *, QW, QW *, int);
 }
 extern "C" float D_002A76DC;

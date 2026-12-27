@@ -9,8 +9,9 @@
 
 #define SPRING_ERROR_MIN 0.0001f // a smaller error is left alone
 
-extern "C" QW PosLoWorld(void *);
-extern "C" QW ConvertXfVec(int, XF *, QW);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
+extern "C" QW ConvertXfVec(XF *pxfFrom, XF *pxfTo, QW vec);
 
 void AccelSoTowardPosSpring(SO *pso, QW posTarget, CLQ *pclqPos, QW vTarget, CLQ *pclqV)
 {

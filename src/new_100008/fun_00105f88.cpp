@@ -2,7 +2,7 @@
 #include "cref.h"
 #include "refsplice.h"
 struct BASIC;
-extern "C" void func_00170C00(BASIC *, int);
+extern "C" void func_00170C00(void *pscript, int oid);
 
 CRef func_00105F88(BASIC *object, int count, CRef *args)
 {

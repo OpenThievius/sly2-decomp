@@ -1,7 +1,5 @@
 #include "hudlabel.h"
 
-extern "C" void SetHudLabelState(HUDLABEL *, int);
-
 extern "C" void InitHudLabel(HUDLABEL *phudlabel)
 {
     phudlabel->label = -1;

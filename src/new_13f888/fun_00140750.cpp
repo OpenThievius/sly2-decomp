@@ -9,7 +9,8 @@ extern const float D_002BCC70;
 extern const float D_002BCC74;
 extern const float D_002BCC78;
 int func_001409E8(JT *);
-QW PosLoWorld(void *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 void PhitfxSpawn_156548(void *parms, QW pos, void *owner, void **out);
 }
 

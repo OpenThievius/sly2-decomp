@@ -6,28 +6,31 @@
 #include "glob.h"
 #include "alloc.h"
 #include "sly2.h"
+#include "new_13f888_api.h"
 struct BIS_167320;
 struct INFO_167320 { float f0; int pad4; int n8; };
 extern "C" {
 void *memset(void *, int, unsigned int);
-int ReadBufferedS8(BIS_167320 *);
-unsigned ReadBufferedU8(BIS_167320 *);
-int ReadBufferedS16(BIS_167320 *);
-int ReadBufferedU16(BIS_167320 *);
-int ReadBufferedS32(BIS_167320 *);
-unsigned ReadBufferedU32(BIS_167320 *);
-float ReadBufferedFloat(BIS_167320 *);
-void ReadBufferedVector3(BIS_167320 *, VECTOR *);
-void ReadBufferedStreamBytes(BIS_167320 *, int, void *);
-void SkipBufferedStreamBytes(BIS_167320 *, int);
+int ReadBufferedS8(BufferedStream *stream);
+int ReadBufferedU8(BufferedStream *stream);
+int ReadBufferedS16(BufferedStream *stream);
+u16 ReadBufferedU16(BufferedStream *stream);
+int ReadBufferedS32(BufferedStream *stream);
+u32 ReadBufferedU32(BufferedStream *stream);
+float ReadBufferedFloat(BufferedStream *stream);
+int ReadBufferedVector3(void *stream, void *destination);
+void ReadBufferedStreamBytes(BufferedStream *stream, int byteCount, void *destination);
+void SkipBufferedStreamBytes(void *stream, int byteCount);
 void *AllocateZeroedFrontMemory(ALLOCREQ *);
 SAA *func_001ED7A8(int, BIS_167320 *);
-int IsCurrentLevelListed(int, short *);
-void LoadGlobFromBrx(GLOBSET *, GLOBREC *, GLOBINFO *, INFO_167320 *, SUBGLOB *, int, BIS_167320 *);
-void LoadGlobSkinnedFromBrx(GLOBSET *, GLOBREC *, GLOBINFO *, INFO_167320 *, SUBGLOB *, int, BIS_167320 *);
-void LoadGlobStreamedFromBrx(GLOBSET *, GLOBREC *, GLOBINFO *, INFO_167320 *, SUBGLOB *, int, BIS_167320 *);
-void LoadGlobIndexedFromBrx(GLOBSET *, GLOBREC *, GLOBINFO *, INFO_167320 *, SUBGLOB *, int, BIS_167320 *);
-void LoadGlobsetBndTreeFromBrx(GLOBSET *, BIS_167320 *);
+struct GLOBENTRYBITS;
+struct GLOBRECBITS;
+struct GLOBSETEXT;
+void LoadGlobFromBrx(GLOBSETEXT *const pglobset, GLOBRECBITS *pglob, GLOBENTRYBITS *pglobi, GLOBLOADINFO *pload, SUBGLOB *psubglob, int cinstance, BufferedStream *pbis);
+void LoadGlobSkinnedFromBrx(GLOBSETEXT *pglobset, GLOBREC *pglob, GLOBINFO *pglobi, GLOBLOADINFO *pload, SUBGLOB *psubglob, int cinstance, BufferedStream *pbis);
+void LoadGlobStreamedFromBrx(GLOBSETEXT *pglobset, GLOBREC *pglob, GLOBINFO *pglobi, GLOBLOADINFO *pload, SUBGLOB *psubglob, int cinstance, BufferedStream *pbis);
+void LoadGlobIndexedFromBrx(GLOBSETEXT *pglobset, GLOBREC *pglob, GLOBINFO *pglobi, GLOBLOADINFO *pload, SUBGLOB *psubglob, int cinstance, BufferedStream *pbis);
+void LoadGlobsetBndTreeFromBrx(GLOBSET *pglobset, BufferedStream *pbis);
 }
 
 static inline void *PvAllocSwClear(int cb)
@@ -43,19 +46,19 @@ static inline void *PvAllocSwClear(int cb)
 extern "C" void LoadGlobsetFromBrx(GLOBSET *pglobset, ALO *palo, BIS_167320 *pbis)
 {
     pglobset->palo = palo;
-    int fNoSub = ReadBufferedS8(pbis);
+    int fNoSub = ReadBufferedS8((BufferedStream *)pbis);
     ReadBufferedVector3(pbis, (VECTOR *)pglobset->center);
-    pglobset->radius = ReadBufferedFloat(pbis);
-    pglobset->cpsaa = ReadBufferedU8(pbis);
+    pglobset->radius = ReadBufferedFloat((BufferedStream *)pbis);
+    pglobset->cpsaa = ReadBufferedU8((BufferedStream *)pbis);
     pglobset->apsaa = (SAA **)PvAllocSwClear(pglobset->cpsaa * 4);
     for (int i = 0; i < pglobset->cpsaa; i++)
         pglobset->apsaa[i] = func_001ED7A8(1, pbis);
-    pglobset->coid = ReadBufferedU8(pbis);
+    pglobset->coid = ReadBufferedU8((BufferedStream *)pbis);
     pglobset->aoid = (int *)PvAllocSwClear(pglobset->coid * 4);
     pglobset->selected = 0;
     for (int i = 0; i < pglobset->coid; i++)
-        pglobset->aoid[i] = ReadBufferedS32(pbis);
-    pglobset->cglob = ReadBufferedS16(pbis);
+        pglobset->aoid[i] = ReadBufferedS32((BufferedStream *)pbis);
+    pglobset->cglob = ReadBufferedS16((BufferedStream *)pbis);
     pglobset->aglob = (GLOBREC *)PvAllocSwClear(pglobset->cglob * sizeof(GLOBREC));
     pglobset->aglobi = (GLOBENTRY *)PvAllocSwClear(pglobset->cglob * sizeof(GLOBINFO));
     if (!fNoSub)
@@ -67,10 +70,10 @@ extern "C" void LoadGlobsetFromBrx(GLOBSET *pglobset, ALO *palo, BIS_167320 *pbi
         INFO_167320 info;
         memset(&info, 0, sizeof(info));
         short alevel[0x80];
-        int clevel = ReadBufferedS8(pbis);
+        int clevel = ReadBufferedS8((BufferedStream *)pbis);
         if (clevel != 0) {
-            ReadBufferedStreamBytes(pbis, clevel * 2, alevel);
-            int cbSkip = ReadBufferedS32(pbis);
+            ReadBufferedStreamBytes((BufferedStream *)pbis, clevel * 2, alevel);
+            int cbSkip = ReadBufferedS32((BufferedStream *)pbis);
             if (!IsCurrentLevelListed(clevel, alevel)) {
                 SkipBufferedStreamBytes(pbis, cbSkip);
                 iglob--;
@@ -78,21 +81,21 @@ extern "C" void LoadGlobsetFromBrx(GLOBSET *pglobset, ALO *palo, BIS_167320 *pbi
                 continue;
             }
         }
-        pglob->type = ReadBufferedS8(pbis);
-        int count = ReadBufferedU16(pbis);
-        pglobi->pxf = palo->PxfFromRef(ReadBufferedS16(pbis));
-        pglob->c0 = ReadBufferedS8(pbis);
-        float scale = ReadBufferedFloat(pbis);
+        pglob->type = ReadBufferedS8((BufferedStream *)pbis);
+        int count = ReadBufferedU16((BufferedStream *)pbis);
+        pglobi->pxf = palo->PxfFromRef(ReadBufferedS16((BufferedStream *)pbis));
+        pglob->c0 = ReadBufferedS8((BufferedStream *)pbis);
+        float scale = ReadBufferedFloat((BufferedStream *)pbis);
         pglob->f4 = scale == FLT_MAX_167320 ? FLT_MAX_167320 : scale * __builtin_fabsf(scale);
-        info.f0 = ReadBufferedFloat(pbis);
-        pglobi->n0 = ReadBufferedS32(pbis);
-        info.n8 = ReadBufferedS8(pbis);
-        pglobi->fFlag = ReadBufferedS8(pbis);
+        info.f0 = ReadBufferedFloat((BufferedStream *)pbis);
+        pglobi->n0 = ReadBufferedS32((BufferedStream *)pbis);
+        info.n8 = ReadBufferedS8((BufferedStream *)pbis);
+        pglobi->fFlag = ReadBufferedS8((BufferedStream *)pbis);
         if (!fNoSub) {
             ReadBufferedVector3(pbis, (VECTOR *)psubglob->pos);
-            psubglob->radius = ReadBufferedFloat(pbis);
-            psubglob->field_0x14 = ReadBufferedU32(pbis);
-            if ((psubglob->field_0x10 = ReadBufferedFloat(pbis)) == FLT_MAX_167320) {
+            psubglob->radius = ReadBufferedFloat((BufferedStream *)pbis);
+            psubglob->field_0x14 = ReadBufferedU32((BufferedStream *)pbis);
+            if ((psubglob->field_0x10 = ReadBufferedFloat((BufferedStream *)pbis)) == FLT_MAX_167320) {
                 switch (pglob->type) {
                 case 0:
                 case 2:
@@ -111,19 +114,19 @@ extern "C" void LoadGlobsetFromBrx(GLOBSET *pglobset, ALO *palo, BIS_167320 *pbi
             pglobi->fHasF = 1;
         switch (pglob->type) {
         case 0:
-            LoadGlobFromBrx(pglobset, pglob, pglobi, &info, psubglob, count, pbis);
+            LoadGlobFromBrx((GLOBSETEXT *const)pglobset, (GLOBRECBITS *)pglob, (GLOBENTRYBITS *)pglobi, (GLOBLOADINFO *)&info, psubglob, count, (BufferedStream *)pbis);
             break;
         case 1:
-            LoadGlobSkinnedFromBrx(pglobset, pglob, pglobi, &info, psubglob, count, pbis);
+            LoadGlobSkinnedFromBrx((GLOBSETEXT *)pglobset, pglob, pglobi, (GLOBLOADINFO *)&info, psubglob, count, (BufferedStream *)pbis);
             break;
         case 2:
-            LoadGlobStreamedFromBrx(pglobset, pglob, pglobi, &info, psubglob, count, pbis);
+            LoadGlobStreamedFromBrx((GLOBSETEXT *)pglobset, pglob, pglobi, (GLOBLOADINFO *)&info, psubglob, count, (BufferedStream *)pbis);
             break;
         case 3:
-            LoadGlobIndexedFromBrx(pglobset, pglob, pglobi, &info, psubglob, count, pbis);
+            LoadGlobIndexedFromBrx((GLOBSETEXT *)pglobset, pglob, pglobi, (GLOBLOADINFO *)&info, psubglob, count, (BufferedStream *)pbis);
             break;
         }
         iglob += count;
     }
-    LoadGlobsetBndTreeFromBrx(pglobset, pbis);
+    LoadGlobsetBndTreeFromBrx(pglobset, (BufferedStream *)pbis);
 }

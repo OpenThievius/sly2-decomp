@@ -1,8 +1,8 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
+#include "jsg.h"
 struct JSG;
-extern "C" void AddJsgContext(JSG *, int);
 
 extern "C" CRef RefCallAddJsgContext(JSG *jsg, int count, CRef *args)
 {

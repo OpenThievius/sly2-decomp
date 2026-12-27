@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "dancer.h"
 extern "C" {
-void PostStepLoad(DANCER *);
+struct STEP;
+void PostStepLoad(STEP *pstep);
 }
 void ResolveDancerMoves(DANCER *);
 

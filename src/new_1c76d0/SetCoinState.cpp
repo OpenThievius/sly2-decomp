@@ -2,9 +2,9 @@
 #include "sly2.h"
 #include "cref.h"
 #include "coin.h"
+#include "new_1d7780_api.h"
 extern "C" {
 float GRandInRange(float, float);
-CRef func_001D8A38(const char *first, ...);
 CRef func_001D8B20(const CRef &value, const char *first, ...);
 int sprintf(char *, const char *, ...);
 void SetDprizeDprizes(DPRIZE *, int);

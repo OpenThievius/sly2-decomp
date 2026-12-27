@@ -10,7 +10,7 @@
 
 struct BufferedStream;
 
-extern "C" void InitXfm(void *pxfm);
+extern "C" void InitXfm(XFM *pxfm);
 
 void func_00227350(BSPZONE *pzone)
 {
@@ -19,11 +19,11 @@ void func_00227350(BSPZONE *pzone)
 }
 
 extern "C" {
-void LoadXfmBaseFromBrx(BSPZONE *, BufferedStream *);
+void LoadXfmBaseFromBrx(XFM *pxfm, void *pbis);
 void ReadMeshFromStream(BufferedStream *, void *);
 void ReadFaceTree(BufferedStream *, void *, void *);
 unsigned ReadBufferedU32(BufferedStream *);
-void LoadOptionsFromBrx__FPvP14BufferedStream(void *, BufferedStream *);
+void LoadOptionsFromBrx__FPvP14BufferedStream(void *pvObject, void *pbis);
 
 void func_00227380(BSPZONE *pzone, BufferedStream *pstream) {
     LoadXfmBaseFromBrx(pzone, pstream);
@@ -35,7 +35,8 @@ void func_00227380(BSPZONE *pzone, BufferedStream *pstream) {
 }
 
 extern "C" {
-QW ConvertAloPos(void *, BSPZONE *, QW);
+struct LO;
+QW ConvertAloPos(LO *from, LO *to, QW position);
 int PcgtPointInCbspQuick__FP4CBSPP6VECTOR(CBSP *, int, QW);
 void func_00227440(BSPZONE *, int);
 

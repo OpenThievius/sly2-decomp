@@ -8,7 +8,8 @@
 #include "vu0inline.h"
 
 extern "C" {
-int FGadgetObjAcceptsStick(GADGETOBJ *, SO *);
+struct LO;
+int FGadgetObjAcceptsStick(void *pgadget, LO *plo);
 int FGadgetObjCanStick(GADGETOBJ *);
 void func_001F4F10(SO *);
 extern float D_002C3C60[];

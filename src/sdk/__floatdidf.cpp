@@ -1,8 +1,6 @@
 #include "types.h"
 #include "sdk_api.h"
 extern "C" {
-double __muldf3(double, double);
-double __adddf3(double, double);
 double __floatdidf(s64 value) {
     double high = __floatsidf((int)(value >> 32));
     high = __muldf3(high, 65536.0);

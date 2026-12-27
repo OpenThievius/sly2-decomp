@@ -17,7 +17,8 @@ static inline float GEvaluateClq(const CLQ *pclq, float g)
 }
 extern "C" int FIsGuardInSgs(void *, int);
 extern "C" u64 GrfsgsFromSgs(int);
-extern "C" QW PosLoWorld(void *);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 static inline float Distance(QW pos, QW other)
 {
     return LaneX(SqrtX(SquaredLength(VectorSub(pos, other))));

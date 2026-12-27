@@ -1,8 +1,8 @@
 #include "sly2.h"
 #include "sly.h"
 #include "vectorquad.h"
+#include "new_204250_api.h"
 extern "C" void ReblendAsegbl(void *);
-extern "C" void SetStepRadTargetDir(void *, QW);
 extern "C" void FixStepAngularVelocity__FP4STEP(void *);
 extern "C" void ChooseJtAttackTarget__FP2JTiP6VECTORffPP6TARGETT2(JT *, int, QW *, float, float, TARGET **, QW *, float);
 extern "C" char D_002BF4C0[];

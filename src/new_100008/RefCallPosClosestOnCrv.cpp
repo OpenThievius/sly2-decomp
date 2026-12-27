@@ -2,7 +2,7 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-extern "C" CRef *SetScriptValueVectorByValue(CRef *, QW);
+#include "cref_api.h"
 extern "C" QW PosClosestOnCrv(BASIC *, QW);
 extern "C" CRef RefCallPosClosestOnCrv(BASIC *object, int count, CRef *args)
 {

@@ -3,7 +3,7 @@
 #include "alo.h"
 #include "xf.h"
 
-extern "C" void func_0022C818(ALO *, XF *);
+extern "C" void func_0022C818(void *palo, XF *pxf);
 void SetXfKind(ALO *, XF *, int);
 
 extern "C" void RefreshXfActSegment(ALO *palo, XF *pxf) {

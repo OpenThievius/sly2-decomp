@@ -28,8 +28,8 @@ void ShutdownSwForLoad(SW *);
 void InitClock(CLOCK *);
 void SetPadSelectFlags(int);
 void *memset(void *, int, unsigned int);
-void *Sw_Construct(void *);
-int FPlayQueuedMovies(void *);
+SW *Sw_Construct(SW *this_);
+int FPlayQueuedMovies(CMpeg *mpeg);
 void InitCm(CM *);
 void AllocSwBuffers(SW *);
 void LoadSwFromBrx(SW *, STREAM *);
@@ -41,13 +41,15 @@ void ActivateSpawn(SPAWN *);
 PO *PpoSwFocusBase(SW *);
 PO *PpoSwFocus(SW *);
 CRef func_001D8A38(const char *, ...);
-void *PloFindSwObject_thunk(void *, int, int, void *);
-int FIsBasicDerivedFrom(void *, int);
+struct LO;
+LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 int GetPoVjoyMode(PO *);
 int IEpisodeCurrent();
 void SetBlotState(BLOT *, int);
 void SetResetFlag__FP2CM(CM *);
-void bevy_camera_follow_activity(ACT *, int, void *);
+void bevy_camera_follow_activity(void *mgr, int event, void *arg);
 void PostLoadWipe(SCREENWIPE *);
 void RunNextBootQueueEntry(BOOTQ *);
 extern CLOCK g_2dded0;
@@ -127,7 +129,7 @@ void ExecuteSwLoadRequest(SW *psw)
     memset(&B_003DD490, 0, sizeof(SW));
     memset(&B_003DD490, 0, sizeof(SW));
     Sw_Construct(&B_003DD490);
-    if (FPlayQueuedMovies(B_002F66B0))
+    if (FPlayQueuedMovies((CMpeg *)B_002F66B0))
         fNewLevel = 1;
     InitCm(&B_002DDF40);
     psw->level = loadreq.level;

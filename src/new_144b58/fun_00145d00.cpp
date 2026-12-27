@@ -3,7 +3,7 @@
 #include "jt.h"
 extern "C" {
 void func_001EEF70(GOAL *);
-void func_00146158(GOALPARTNERATTACK *, int);
+void func_00146158(struct GOALPARTNERATTACK *pgoal, s32 state);
 void func_00145D00(GOALPARTNERATTACK *pgoal) {
     func_001EEF70(pgoal);
     func_00146158(pgoal, GOALPARTNERATTACKSTATE_Face);

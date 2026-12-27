@@ -2,7 +2,8 @@
 #include "sly2.h"
 #include "sw.h"
 #include "vu0inline.h"
-extern "C" QW PosLoWorld(LO *);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 extern const float RO_002A7708;
 LO *func_001C4AF8(SW *psw, QW pos)
 {

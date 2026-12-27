@@ -3,6 +3,8 @@
 #include "sly.h"
 #include "joy.h"
 #include "vu0inline.h"
+struct RUNBLEND;
+struct RUNBL;
 
 struct CRV;
 struct CONSTR;
@@ -21,19 +23,23 @@ extern float D_002BF3D8;
 extern float D_FLT_002BF3DC;
 void bevy_player_input_from_pad_cm(SLY *);
 void SetStepRadTarget(STEP *, float);
-void SetRunBlendU(void *, float);
-void UpdateRunBlendFootsteps(void *);
+void SetRunBlendU(RUNBL *prunbl, float u);
+void UpdateRunBlendFootsteps(RUNBLEND *prunblend);
 void SolvePlainBlendWeights(JT *, BLENDENT *, void *);
 void UpdateJtHangPose(SLY *);
 void UpdateJtSurfaceWalk(SLY *);
 void UpdateJtRide(SLY *);
-int FMatchJtXmg(JT *, void *, void *);
+struct JT;
+struct ACTADJ;
+int FMatchJtXmg(JT *pjt, XMG *pxmg, ACTADJ *padj);
 void EnsureAloSfx__FP3ALO(SLY *);
-int FIsBasicDerivedFrom(void *, int);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 void FindCrvClosestPointFromS(CRV *, QW, float, CONSTR *, QW *, QW *, float *, float *);
-QW PosLoWorld(LO *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 void FindClosestPointsOnSegments(QW, QW, QW, QW, float *, float *, VECTOR *);
-void SetJtState(JT *, int, int);
+void SetJtState(SLY *psly, int jtsNew, int jtbsNew);
 void UpdateJtBalance(SLY *);
 }
 void UpdateJt(JT *, float);
@@ -51,8 +57,8 @@ extern "C" void bevy_player_p5_states_18bce0(SLY *self, float dt)
         switch (self->jts) {
         case 1: {
             SetStepRadTarget(self, self->pjoy->radStick);
-            SetRunBlendU(self->PvPart1320(), 1.0f);
-            UpdateRunBlendFootsteps(self->PvPart1320());
+            SetRunBlendU((RUNBL *)self->PvPart1320(), 1.0f);
+            UpdateRunBlendFootsteps((RUNBLEND *)self->PvPart1320());
             VectorHolder scale = VectorHolderFromMemory(D_002BF3D4);
             self->velGoal = VectorScaleX(self->velGoal, scale.m_q);
             break;
@@ -75,7 +81,7 @@ extern "C" void bevy_player_p5_states_18bce0(SLY *self, float dt)
             UpdateJtHangPose(self);
             break;
         case 12:
-            UpdateRunBlendFootsteps(self->PvPart1C30());
+            UpdateRunBlendFootsteps((RUNBLEND *)self->PvPart1C30());
             break;
         case 21:
             UpdateJtSurfaceWalk(self);

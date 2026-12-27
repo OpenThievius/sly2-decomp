@@ -9,9 +9,9 @@
 #include "goals.h"
 #include "lead.h"
 extern "C" void func_0017AA78(GOALGRAB *, LEAD *, QW *, QW *);
-extern "C" QW ConvertXfPos(int, XF *, QW);
-extern "C" QW ConvertXfVec(int, XF *, QW);
-extern "C" void SetActvalGoal(ACTVAL *, QW, QW);
+extern "C" QW ConvertXfPos(XF *pxfFrom, XF *pxfTo, QW pos);
+extern "C" QW ConvertXfVec(XF *pxfFrom, XF *pxfTo, QW vec);
+extern "C" void SetActvalGoal(struct ACTVAL *pactval, QW posGoal, QW velGoal);
 void func_0017ABC8(GOALGRAB *pgoal)
 {
     LEAD lead;

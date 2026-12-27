@@ -3,7 +3,8 @@
 #include "stepguard.h"
 #include "goals.h"
 struct MSGARGS { SRC_DAMAGE *psource; void *ptarget; };
-extern "C" void HandlePoMessage(STEPGUARD *, int, MSGARGS *);
+struct PO;
+extern "C" void HandlePoMessage(PO *ppo, int msgid, void *pv);
 extern "C" void SetGuardDamageSource(GUARDDAMAGE *, SRC_DAMAGE *);
 extern "C" void GoalStack_HandleMessage(GOALSTACK *, int, MSGARGS *);
 

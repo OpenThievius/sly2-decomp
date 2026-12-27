@@ -43,17 +43,17 @@ extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase)
     return result;
 }
 
-extern "C" CSidebag *PsidebagNew();
+extern "C" void *PsidebagNew(void);
 
-extern "C" void SidebagPtr_Assign(CSidebag **, CSidebag *);
+extern "C" void SidebagPtr_Assign(SIDEBAG **ppsidebag, SIDEBAG *psidebag);
 
-extern "C" void func_00258178(CSidebag *);
+extern "C" void func_00258178(GNODE *pnode);
 
 extern "C" void func_00132B78(BASIC *owner) {
     CSidebag **sidebagSlot = &owner->psidebag;
     if (owner->psidebag == 0) {
-        SidebagPtr_Assign(sidebagSlot, PsidebagNew());
-        func_00258178(owner->psidebag);
+        SidebagPtr_Assign((SIDEBAG **)sidebagSlot, (SIDEBAG *)PsidebagNew());
+        func_00258178((GNODE *)owner->psidebag);
     }
 }
 
@@ -67,7 +67,7 @@ struct CREFWORDS {
 };
 extern "C" void *RefEnsureOption__FP5BASICiP4CRef_132BC8(void *, int, int, void *);
 
-extern "C" void CRef_Destruct(void *);
+extern "C" void CRef_Destruct(CRef *pref);
 
 void EnsureOptionBool(int object, int oid, int value) {
     CREFWORDS option;
@@ -76,8 +76,8 @@ void EnsureOptionBool(int object, int oid, int value) {
     option.tagk = TAGK_Bool;
     option.n = value != 0;
     RefEnsureOption__FP5BASICiP4CRef_132BC8(ref, object, oid, &option);
-    CRef_Destruct(ref);
-    CRef_Destruct(&option);
+    CRef_Destruct((CRef *)ref);
+    CRef_Destruct((CRef *)&option);
 }
 
 extern "C" void CRef_Destruct_132C20(void *ref);
@@ -104,11 +104,11 @@ void EnsureOptionFloat(char *object, int oid, float value) {
     option.tagk = TAGK_F32;
     option.g = value;
     RefEnsureOption__FP5BASICiP4CRef_132C78(ref, object, oid, &option);
-    CRef_Destruct(ref);
-    CRef_Destruct(&option);
+    CRef_Destruct((CRef *)ref);
+    CRef_Destruct((CRef *)&option);
 }
 
-extern "C" s8 *ConstructScriptValueQuadratic(s8 *, s32);
+extern "C" CRef *ConstructScriptValueQuadratic(CRef *self, struct CLQ *quadratic);
 
 extern "C" void CRef_Destruct_132CC8(s8 *);
 
@@ -118,13 +118,13 @@ extern "C" void EnsureOptionClq(s32 object, s32 oid, s32 value) {
     s8 option[0x10] __attribute__((aligned(16)));
     s8 ref[0x10] __attribute__((aligned(16)));
 
-    ConstructScriptValueQuadratic(option, value);
+    ConstructScriptValueQuadratic((CRef *)option, (CLQ *)value);
     RefEnsureOption__FP5BASICiP4CRef_132CC8(ref, object, oid, option);
     CRef_Destruct_132CC8(ref);
     CRef_Destruct_132CC8(option);
 }
 
-extern "C" s8 *ConstructScriptValuePair(s8 *, s32);
+extern "C" CRef *ConstructScriptValuePair(CRef *self, LM *range);
 
 extern "C" void CRef_Destruct_132D28(s8 *);
 
@@ -134,7 +134,7 @@ extern "C" void EnsureOptionLm(s32 object, s32 oid, s32 value) {
     s8 option[0x10];
     s8 ref[0x10];
 
-    ConstructScriptValuePair(option, value);
+    ConstructScriptValuePair((CRef *)option, (LM *)value);
     RefEnsureOption__FP5BASICiP4CRef_132D28(ref, object, oid, option);
     CRef_Destruct_132D28(ref);
     CRef_Destruct_132D28(option);
@@ -148,11 +148,11 @@ void EnsureOptionInt_132d88(void *object, int oid, int value) {
     option.tagk = TAGK_S32;
     option.n = value;
     RefEnsureOption__FP5BASICiP4CRef_132D88(&ref, object, oid, &option);
-    CRef_Destruct(&ref);
-    CRef_Destruct(&option);
+    CRef_Destruct((CRef *)&ref);
+    CRef_Destruct((CRef *)&option);
 }
 
-extern "C" s8 *ConstructScriptValueVectorByValue(s8 *, s128);
+extern "C" CRef *ConstructScriptValueVectorByValue(CRef *self, QW vector);
 
 extern "C" void CRef_Destruct_132DE0(s8 *);
 
@@ -162,13 +162,13 @@ extern "C" void EnsureOptionVector(s32 object, s32 oid, s128 value) {
     s8 option[0x10] __attribute__((aligned(16)));
     s8 ref[0x10] __attribute__((aligned(16)));
 
-    ConstructScriptValueVectorByValue(option, value);
+    ConstructScriptValueVectorByValue((CRef *)option, value);
     RefEnsureOption__FP5BASICiP4CRef_132DE0(ref, object, oid, option);
     CRef_Destruct_132DE0(ref);
     CRef_Destruct_132DE0(option);
 }
 
-extern "C" void *ConstructScriptValueObject(void *, int);
+extern "C" CRef *ConstructScriptValueObject(CRef *self, BASIC *object);
 
 extern "C" void *RefEnsureOption__FP5BASICiP4CRef_132E40(void *, int, int, void *);
 
@@ -176,10 +176,10 @@ void func_00132E40(int object, int oid) {
     char option[0x10];
     char ref[0x10];
 
-    ConstructScriptValueObject(option, 0);
+    ConstructScriptValueObject((CRef *)option, 0);
     RefEnsureOption__FP5BASICiP4CRef_132E40(ref, object, oid, option);
-    CRef_Destruct(ref);
-    CRef_Destruct(option);
+    CRef_Destruct((CRef *)ref);
+    CRef_Destruct((CRef *)option);
 }
 
 extern "C" {
@@ -196,15 +196,15 @@ s32 func_00132ED0(s32 value) {
 
 struct SLOTHEAP;
 
-extern "C" CPair *PpairNew(void);
+extern "C" void *PpairNew(void);
 
-extern "C" void PairHandle_Init(CPair **, CPair *);
+extern "C" void PairHandle_Init(int **handle, int *pair);
 
 extern "C" void PairHandle_Assign(CPair **, CPair *);
 
 extern "C" CRef *SetScriptValueChain(CRef *, CPair *);
 
-extern "C" CRef *SetScriptValueSymbol(CRef *, unsigned);
+extern "C" CRef *SetScriptValueSymbol(CRef *self, int symbolId);
 
 extern "C" CRef *SetScriptValueObject(CRef *, void *);
 
@@ -212,33 +212,34 @@ extern "C" void CRef_Destruct_132ED8(CRef *);
 
 extern "C" void CPairPtr_Destructor(CPair **, int);
 
-extern "C" void UnlinkPairNode(CPair *);
+struct PAIRNODE;
+extern "C" void UnlinkPairNode(PAIRNODE *node);
 
-extern "C" void FreeSlotheapPv(SLOTHEAP *, void *);
+extern "C" void FreeSlotheapPv(SLOTHEAP *pslotheap, void **ppv);
 
 extern "C" SLOTHEAP B_004520A8;
 
 extern "C" CPair **BuildScriptCall(CPair **ppairOut, void *pbasic, unsigned oid, CRef *prefArgs)
 {
     CPair *handle;
-    PairHandle_Init(&handle, PpairNew());
-    SetScriptValueChain(&handle->ref, PpairNew());
+    PairHandle_Init((int **)&handle, (int *)PpairNew());
+    SetScriptValueChain(&handle->ref, (CPair *)PpairNew());
     CPair *list = (CPair *)handle->ref.m_tag.m_ppair;
     SetScriptValueSymbol(&list->ref, oid);
-    CPair *created = PpairNew();
+    CPair *created = (CPair *)PpairNew();
     PairHandle_Assign(&list->next, created);
     CPair *object = list->next;
     SetScriptValueObject(&object->ref, pbasic);
     if (prefArgs != 0 && prefArgs->m_tagk != SCRIPT_TAG_EMPTY_LIST)
         PairHandle_Assign(&object->next, (CPair *)prefArgs->m_tag.m_ppair);
-    PairHandle_Init(ppairOut, handle);
+    PairHandle_Init((int **)ppairOut, (int *)handle);
     CPair *ppair = handle;
     if (ppair != 0) {
         if (--ppair->cref == 0) {
             CPairPtr_Destructor(&ppair->next, 2);
             CRef_Destruct_132ED8(&ppair->ref);
-            UnlinkPairNode(ppair);
-            FreeSlotheapPv(&B_004520A8, ppair);
+            UnlinkPairNode((PAIRNODE *)ppair);
+            FreeSlotheapPv(&B_004520A8, (void **)ppair);
         }
     }
     return ppairOut;
@@ -274,9 +275,9 @@ extern TCLIST B_003E0E80;
 
 extern SW B_003DD490;
 
-extern "C" void *PvAllocSlotheapImpl(void *);
+extern "C" char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
 
-extern "C" void InsertSlEntryAfter(TCLIST *, TIMEDCALL *, TIMEDCALL *);
+extern "C" void InsertSlEntryAfter(SL *psl, void *pv, void *pvNew);
 
 TIMEDCALL *AddSwTimedCall(SW *psw, void *powner, CPair *ppair, float tFire)
 {
@@ -296,11 +297,11 @@ TIMEDCALL *AddSwTimedCall(SW *psw, void *powner, CPair *ppair, float tFire)
             break;
         pprev = pnext;
     }
-    InsertSlEntryAfter(&B_003E0E80, pprev, pcall);
+    InsertSlEntryAfter((SL *)&B_003E0E80, pprev, pcall);
     return pcall;
 }
 
-extern "C" void RemoveSlEntry(TIMEDCALL **, TIMEDCALL *);
+extern "C" void RemoveSlEntry(SL *list, void *entry);
 
 extern "C" void CRef_Destruct_133130(CRef *);
 
@@ -319,7 +320,7 @@ extern "C" void CancelSwTimedCall(SW *psw, int idCall)
     for (TIMEDCALL *pcall = psw->ptimedcallFirst; pcall != 0; pcall = pcall->pnext) {
         if (pcall->idCall != idCall)
             continue;
-        RemoveSlEntry(&psw->ptimedcallFirst, pcall);
+        RemoveSlEntry((SL *)&psw->ptimedcallFirst, pcall);
         CPair *ppair = pcall->ppair;
         if (--ppair->cref == 0 && ppair != 0) {
             CPairPtr_Destructor_133130(&ppair->next, 2);
@@ -347,7 +348,7 @@ extern "C" int RO_0027A1D8[];
 extern "C" int RO_0027A10C[];
 
 
-extern "C" CREFWORDS *RefSetArgListFromPvs(CREFWORDS *, int, int *, void *);
+extern "C" CRef *RefSetArgListFromPvs(CRef *prefResult, int cpv, const int *aotyp, void **apv);
 
 extern "C" CPair **BuildScriptCall_1331F8(CPair **, void *, unsigned, CREFWORDS *);
 
@@ -363,7 +364,7 @@ extern "C" void PostScriptMessage(CFrame **pobject, unsigned oid, s32 fQueue, in
     if (pframe->PrefFindBinding(oid, 1) == 0)
         return;
     CREFWORDS refArgs;
-    RefSetArgListFromPvs(&refArgs, cArg, &RO_0027A10C[RO_0027A1D8[oid]], pvArgs);
+    RefSetArgListFromPvs((CRef *)&refArgs, cArg, &RO_0027A10C[RO_0027A1D8[oid]], (void **)pvArgs);
     CPair *ppairCall;
     BuildScriptCall_1331F8(&ppairCall, pobject, oid, &refArgs);
     if (fQueue != 0)
@@ -376,7 +377,7 @@ extern "C" void PostScriptMessage(CFrame **pobject, unsigned oid, s32 fQueue, in
             CPairPtr_Destructor_1331F8(&ppair->next, 2);
             CRef_Destruct_1331F8((CREFWORDS *)&ppair->ref);
             UnlinkPairNode_1331F8(ppair);
-            FreeSlotheapPv(&B_004520A8, ppair);
+            FreeSlotheapPv(&B_004520A8, (void **)ppair);
         }
     }
     CRef_Destruct_1331F8(&refArgs);
@@ -427,7 +428,7 @@ extern "C" void UnsubscribeLoObject(BASIC *plo, BASIC *ploTarget)
         if (psub->plo == ploTarget) {
             if (--psub->csub <= 0) {
                 *ppsub = psub->pnext;
-                FreeSlotheapPv(&B_003E1144, psub);
+                FreeSlotheapPv(&B_003E1144, (void **)psub);
             }
             break;
         }

@@ -24,9 +24,11 @@ extern "C" {
 float GLimitLm__FP2LMf(LM *, float);
 void SetSndbankVolumeFactor(SNDSYSTEM *, int, float, int);
 void SeekBlotLabel(BLOT *, int, float);
-int UpdateJoyNavX(void *);
-int UpdateJoyNavY(void *);
-s32 func_0023E1C8(float);
+struct JOY;
+s32 UpdateJoyNavX(JOY *self);
+struct JOY;
+s32 UpdateJoyNavY(JOY *self);
+u32 func_0023E1C8(float a);
 extern DisplayRegs D_002DEB80;
 extern SNDSYSTEM D_003DD040;
 extern float D_002F6468;

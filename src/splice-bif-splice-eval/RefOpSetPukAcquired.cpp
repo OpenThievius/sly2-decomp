@@ -1,6 +1,6 @@
 #include "cref.h"
+#include "game_stepguard_api.h"
 struct CFrame;
-extern "C" void SetGadgetAcquired(int gadget, int acquired);
 extern "C" CRef RefOpSetPukAcquired(int carg, CRef *aref, CFrame *pframe)
 {
     CRef ref;

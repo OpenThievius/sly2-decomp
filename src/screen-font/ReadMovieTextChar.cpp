@@ -1,7 +1,6 @@
 #include "sly2.h"
 #include "cmovietext.h"
 
-extern "C" void CMovieText_UpdateFont(CMOVIETEXT *);
 #ifdef VERSION_EU
 /* the font the code at the pointer asks for: 1 for '2', the markup font, -1 for any other */
 extern "C" int CMovieText_CodeFont(CMOVIETEXT *, const unsigned char *);

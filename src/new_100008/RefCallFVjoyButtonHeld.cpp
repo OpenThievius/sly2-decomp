@@ -3,7 +3,7 @@
 #include "cref.h"
 #include "refsplice.h"
 struct JOY;
-extern "C" int FVjoyButtonHeld(JOY *, int grfbtn);
+extern "C" s32 FVjoyButtonHeld(struct JOY *pjoy, u32 grfbtn);
 
 extern "C" CRef RefCallFVjoyButtonHeld(JOY *pjoy, int count, CRef *args)
 {

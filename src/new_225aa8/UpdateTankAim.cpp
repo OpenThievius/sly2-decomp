@@ -20,7 +20,8 @@ float GLimitAbs__Fff(float, float);
 float GLimitLm__FP2LMf(LM *, float);
 float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
 void LoadLookAtMatrix(MATRIX3Q *, QW);
-QW PosLoWorld(LO *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 void func_0012D108(ACT *, QW);
 /* turns the barrel onto the aimed object, or from the sticks, within the pan and tilt limits */
 void UpdateTankAim(TANK *self) {

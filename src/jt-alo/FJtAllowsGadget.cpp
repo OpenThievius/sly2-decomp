@@ -1,15 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly.h"
 #include "gadgetobj.h"
+struct JTPIPE;
+struct ATTACH;
+struct JMP;
 extern "C" int bevy_player_p15_binoc_active(JT *pjt);
-extern "C" int FJmpAllowsGadget(void *pjmp, int gadget);
-extern "C" int FAttachAllowsGadget(void *pattach, int gadget);
-extern "C" int func_0019EEF0(void *p, int gadget);
+extern "C" int FJmpAllowsGadget(JMP *pjmp, int gadget);
+extern "C" int FAttachAllowsGadget(ATTACH *pattach, int gadget);
+extern "C" int func_0019EEF0(JTPIPE *ppipe, int gadget);
 extern "C" int FActiveCplcy(void *);
 extern "C" int FCanLease(int lease);
 extern "C" int FGadgetObjActive(GADGETOBJ *pgadget);
 extern "C" void *PleaseFindBest(int pool, int gradeMin);
-extern "C" GADGETSLOT *func_0018D6F8(SLY *psly, int gadget);
 extern "C" char B_002DE2E0[];
 extern "C" float B_FLT_002DDEEC;
 extern "C" const float D_FLT_002BF3EC;
@@ -34,15 +36,15 @@ extern "C" int FJtAllowsGadget(SLY *psly, int gadget)
     case 0: case 1: case 5: case 10: case 12:
         break;
     case 2:
-        if (!FJmpAllowsGadget(psly->PvJmp(), gadget))
+        if (!FJmpAllowsGadget((JMP *)psly->PvJmp(), gadget))
             return 0;
         break;
     case 7:
-        if (!FAttachAllowsGadget(psly->PvAttach(), gadget))
+        if (!FAttachAllowsGadget((ATTACH *)psly->PvAttach(), gadget))
             return 0;
         break;
     case 8:
-        if (!func_0019EEF0(psly->PvPipe(), gadget))
+        if (!func_0019EEF0((JTPIPE *)psly->PvPipe(), gadget))
             return 0;
         break;
     case 3:

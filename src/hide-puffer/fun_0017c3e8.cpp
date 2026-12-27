@@ -8,13 +8,14 @@
 #include "link.h"
 #include "goals.h"
 #include "guard.h"
+#include "util_splice_bif_api.h"
 extern "C" void func_001EEF98(GOALB3 *);
 extern "C" QW PosLoWorld(void *);
-extern "C" void ConvertOffsetToCylindrical(QW, float *, float *, float *);
 extern "C" float RadNormalize__Ff(float);
-extern "C" int FCheckLm__FP2LMf(void *, float);
-extern "C" QW func_0017BFF8(GOALB3 *, void *, QW, float);
-extern "C" int FFindPathzoneCrv(void *, QW, QW, CRV *);
+struct LM;
+extern "C" s32 FCheckLm__FP2LMf(LM *range, f32 value);
+extern "C" QW func_0017BFF8(GOAL *pgoal, PATHZONE *ppathzone, QW posTarget, float radHeading);
+extern "C" int FFindPathzoneCrv(PATHZONE *ppathzone, QW posFrom, QW posTo, CRV *pcrv);
 extern "C" void GoalFollowCrv_SetCrv(GOALFOLLOWCRV *, CRV *, int);
 extern "C" const float D_FLT_002BE748;
 extern "C" void func_0017C3E8(GOALB3 *pgoal)
@@ -49,7 +50,7 @@ extern "C" void func_0017C3E8(GOALB3 *pgoal)
     }
 replan:
     QW posGuard = PosLoWorld((STEPGUARD *)pgoal->pstep);
-    QW posStand = func_0017BFF8(pgoal, zone, posAlert, pan);
-    FFindPathzoneCrv(zone, posGuard, posStand, pcrv);
+    QW posStand = func_0017BFF8(pgoal, (PATHZONE *)zone, posAlert, pan);
+    FFindPathzoneCrv((PATHZONE *)zone, posGuard, posStand, pcrv);
     GoalFollowCrv_SetCrv(pgoalFollow, pcrv, 0);
 }

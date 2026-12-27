@@ -9,7 +9,7 @@ void DeleteSema(int);
 int GetThreadId(void);
 void ChangeThreadPriority(int, int);
 int func_002355E0(int, Pair_235388 *);
-void func_002352B0(void);
+void func_002352B0(struct ThreadRequestQueue *queue);
 extern char B_002E5270[];
 extern char B_00448540[];
 extern int B_00448940;

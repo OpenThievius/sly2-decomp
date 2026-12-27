@@ -4,8 +4,8 @@
 #include "goals.h"
 #include "vu0inline.h"
 #include "ps2inline.h"
+#include "new_204250_api.h"
 extern "C" QW PosLoWorld(void *);
-extern "C" void SetStepRadTargetDir(void *, QW);
 extern "C" float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
 extern "C" SMP D_002BF418;
 extern "C" float g_2bf414, g_2dded4;

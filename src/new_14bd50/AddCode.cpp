@@ -2,7 +2,8 @@
 #include "buttoncode.h"
 extern "C" {
 int FFindSlEntry(void *, void *);
-void AppendSlEntry(void *, void *);
+struct SL;
+void AppendSlEntry(SL *psl, void *pv);
 extern int B_002E0CB4;
 void AddCode(CODELIST *plist, CODE *pcode)
 {

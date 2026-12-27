@@ -2,7 +2,8 @@
 #include "jt.h"
 #include "sly.h"
 extern "C" int bevy_player_p15_binoc_active(JT *);
-extern "C" int FButtonPressedWithin(void *, int, float);
+struct JOY;
+extern "C" s32 FButtonPressedWithin(struct JOY *pjoy, u32 grfbtn, f32 dt);
 extern "C" void StopBinoc(void *);
 extern "C" void UpdateBinoc(void *);
 extern "C" void UpdateJtBinocInput(SLY *psly)

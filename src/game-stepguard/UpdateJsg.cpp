@@ -1,7 +1,8 @@
 #include "clock.h"
 #include "jsg.h"
 extern "C" {
-void UpdateLo(JSG *);
+struct LO;
+void UpdateLo(LO *plo);
 void RunSeqnode(void *);
 int FIsDlEmpty__FP2DL(DL *);
 void StopJsg(JSG *);

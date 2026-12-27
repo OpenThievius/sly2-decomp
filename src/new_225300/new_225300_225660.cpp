@@ -32,9 +32,10 @@ extern "C" void func_0012D108(void *, QW);
 
 extern "C" void SetGadgetObjState(GADGETOBJ *, int);
 
-extern "C" QW PosLoWorld(LO *);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 
-extern "C" void PostGuardStunCommand(STEPGUARD *, void *);
+extern "C" void PostGuardStunCommand(void *pguard, void *ptarget);
 
 extern "C" void SetDyshState(DYSH *pdysh, int state)
 {

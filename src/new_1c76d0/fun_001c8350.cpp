@@ -3,7 +3,8 @@
 extern "C" {
 int FIsJsgActive(int);
 void SetVaultOpen(int);
-void UpdateSo(KEYPAD *);
+struct SO;
+void UpdateSo(SO *pso);
 void func_001C84D8(KEYPAD *);
 void func_001C8730(KEYPAD *, int);
 void func_001C8350(KEYPAD *pkeypad)

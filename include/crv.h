@@ -67,4 +67,11 @@ f32 UWrapCrv(CRV *crv, f32 u);
 }
 #endif
 
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+float func_001E6728(CRV *pcrv, float s);
+}
+#endif
+
 #endif

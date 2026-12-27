@@ -110,4 +110,11 @@ void UpdateVjoyPressTimes(JOY *vjoy);
 }
 #endif
 
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+QW bevy_player_p14_1c4768(JOY *pvjoy, QW vec);
+}
+#endif
+
 #endif

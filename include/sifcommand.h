@@ -18,7 +18,7 @@ typedef struct SifCommandState {
     /* 0x08 */ s32 registerValue;
     /* 0x0C */ SifCommandHandler *systemHandlers; /* the commands with bit 31 set */
     /* 0x10 */ s32 systemHandlerCount;
-    /* 0x14 */ void *userHandlers;   /* SifCommandHandler entries; func_0023AAF0 only matches with an untyped pointer here */
+    /* 0x14 */ void *userHandlers;   /* SifCommandHandler entries, kept untyped */
     /* 0x18 */ s32 userHandlerCount;
     /* 0x1C */ u32 *softwareRegisters;
 } SifCommandState;

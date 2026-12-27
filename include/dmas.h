@@ -33,4 +33,14 @@ struct DMAS {
 #if defined(__mips__)
 typedef char check_DMAS_size[(sizeof(DMAS) == 0x1C) ? 1 : -1];
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void AddDmaRet__4DMAS(DMAS *dmas);
+void AllocateTempPacketBuffer(DMAS *dmas, int quadwordCount);
+void Reset__4DMAS(DMAS *dmas);
+}
+#endif
+
 #endif

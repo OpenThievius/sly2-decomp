@@ -6,7 +6,7 @@ struct CFrame;
 extern "C" {
 CRef *CopyScriptValue(CRef *, CRef *);
 void TiltMatUpright__FP7MATRIX3N20(void *, void *, void *);
-void *__as__6VECTORG9VU_VECTOR(void *, QW);
+QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 }
 
 // Script built-in: a matrix with its rotation turned upright and its translation kept.

@@ -2,7 +2,8 @@
 #include "timedcall.h"
 extern "C" {
 void CPairPtr_Destructor(CPair **, int);
-void CRef_Destruct(void *);
+struct CRef;
+void CRef_Destruct(CRef *pref);
 void UnlinkPairNode(CPair *);
 void FreeSlotheapPv(void *, void *);
 extern char B_004520A8[];

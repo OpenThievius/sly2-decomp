@@ -5,7 +5,8 @@
 struct CFrame;
 extern "C" {
 CPair *PpairNew(void);
-void ConstructScriptValueChain(CRef *, CPair *);
+struct CPair;
+CRef *ConstructScriptValueChain(CRef *self, CPair *pair);
 }
 extern "C" CRef *RefOpCons(CRef *pref, int carg, CRef *aref, CFrame *pframe)
 {

@@ -6,8 +6,10 @@
 #include "jt.h"
 
 extern "C" {
-void AddSoGravityAcceleration(BENTLEY *);
-void PresetStepAccel(BENTLEY *);
+struct SO;
+void AddSoGravityAcceleration(SO *pso);
+struct STEP;
+void PresetStepAccel(STEP *pstep);
 void bevy_player_p18_gadget_glide_force(void *);
 void PresetJtAccelZap(void *);
 void AddSoAcceleration(SO *, QW);

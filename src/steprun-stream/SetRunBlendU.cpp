@@ -6,7 +6,8 @@ struct SVT { u8 pad[0x40]; f32 word; };
 /* RUNBLEND under its own name, so SetRunBlendU keeps its symbol */
 struct RUNBL : RUNBLEND {};
 
-extern "C" void ReblendAsegbl(void *);
+struct ASEGBL;
+extern "C" void ReblendAsegbl(ASEGBL *pasegbl);
 extern "C" SVT *func_0020BB48(RUNBL *);
 extern "C" QW CalculateBlrunV(RUNBLEND *);
 void SetRunBlendU(RUNBL *prunbl, float u)

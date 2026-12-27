@@ -12,11 +12,13 @@ extern "C" QW PosLoWorld(void *);
 
 extern "C" SWARMRIDER *Swarm_PriderNearest(SWARM *, QW);
 
-extern "C" void *PaloAbsorbWkr(WKR *);
+struct SO;
+extern "C" SO *PaloAbsorbWkr(WKR *pwkr);
 
 extern "C" void Swarm_SetRiderState(SWARM *, SWARMRIDER *, int);
 
-extern "C" void SendTwoVectorMessage(EXPL *, unsigned, void *, QW, QW, float, float);
+struct ALO;
+extern "C" void SendTwoVectorMessage(EXPL *target, unsigned given, ALO *reference, QW direction, QW pos, float scale, float percent);
 
 extern "C" QW g_2a2dd0;
 

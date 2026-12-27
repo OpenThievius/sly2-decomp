@@ -6,10 +6,14 @@ extern "C" const float RO_FLT_002A8604;
 extern "C" int D_002C3CF0;
 extern "C" void InitStep(STEP *);
 extern "C" void func_00205E70(void);
-extern "C" LO *PloNew(int, int, int, int);
+struct LO;
+struct SO;
+extern "C" LO *PloNew(int cid, SO *paloParent, int oid, int isplice);
 extern "C" void func_001A6CA8(SENSOR *, int);
 extern "C" void ResetGuardAnimrefArrays(STEPGUARD *);
-extern "C" void func_00209768(GUARDHEADING *, STEP *);
+struct GUARDHEADING;
+struct STEP;
+extern "C" void func_00209768(struct GUARDHEADING *pheading, struct STEP *pstep);
 
 extern "C" void InitGuard(STEPGUARD *pguard)
 {

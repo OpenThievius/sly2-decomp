@@ -13,9 +13,11 @@
 
 extern "C" void func_0012E460(void *);
 
-extern "C" SO *func_001CCA40(JT *, SO *);
+struct JT;
+extern "C" CARRYANCHOR *func_001CCA40(JT *pjt, LO *ploContext);
 
-extern "C" MATRIX4 ConvertAloMat(SO *, SO *, MATRIX4 *);
+struct LO;
+extern "C" MATRIX4 ConvertAloMat(LO *paloFrom, LO *paloTo, MATRIX4 *pmat);
 
 extern "C" MATRIX4 InvertMatrix4Affine(MATRIX4 *);
 
@@ -29,7 +31,9 @@ extern "C" void SetSoCnstrTorque(SO *, int);
 
 extern "C" QW GetXfDofValue(void *, void *);
 
-extern "C" void *func_0012DC18(SO *, void *, int, int, int, QW);
+struct ACT1;
+struct ALO;
+extern "C" ACT1 *func_0012DC18(ALO *palo, XF *pxf, int priority, int xfk, int mode, QW posTarget);
 
 extern "C" void FadeAloIn(SO *, float);
 
@@ -45,7 +49,7 @@ void Carry_Attach(CARRYPART *pcarry, SO *so)
     void *xfSource = source->Slot32(&matSource);
     so->SetParent((LO *)pcarry->pjt, xfSource, 0);
     MATRIX4 matPlace = *pcarry->source->PmatWorld();
-    SO *anchor = func_001CCA40(pcarry->pjt, so);
+    SO *anchor = (SO *)func_001CCA40(pcarry->pjt, so);
     if (anchor) {
         MATRIX4 matAnchor;
         matAnchor = ConvertAloMat(0, so, anchor->PmatWorld());
@@ -57,9 +61,9 @@ void Carry_Attach(CARRYPART *pcarry, SO *so)
         SetSoCnstrTorque(so, 1);
     }
     void *xf = so->pxfLinear;
-    pcarry->act98 = func_0012DC18(so, xf, 5, 0, 2, GetXfDofValue(xf, xf));
+    pcarry->act98 = func_0012DC18((ALO *)so, (XF *)xf, 5, 0, 2, GetXfDofValue(xf, xf));
     xf = so->pxfAngular;
-    pcarry->act9C = func_0012DC18(so, xf, 5, 0, 2, GetXfDofValue(xf, xf));
+    pcarry->act9C = func_0012DC18((ALO *)so, (XF *)xf, 5, 0, 2, GetXfDofValue(xf, xf));
     FadeAloIn(so, 0.25f);
     pcarry->attached = so;
 }
@@ -81,11 +85,13 @@ extern "C" void Carry_SetState(CARRYPART *, int);
 
 extern "C" void func_001A58D0(LO *, LO *, int);
 
-extern "C" QW PosLoWorld(LO *);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 
-extern "C" QW ConvertXfPos(int, XF *, QW);
+extern "C" QW ConvertXfPos(XF *pxfFrom, XF *pxfTo, QW pos);
 
-extern "C" void *func_0012DE58(float, SO *, XF *, int, QW, QW);
+struct ACTVAL;
+extern "C" ACTVAL *func_0012DE58(float tGoal, ALO *palo, XF *pxf, int priority, QW posGoal, QW velGoal);
 
 extern "C" ROWS3 *PmatLoWorld(LO *);
 
@@ -117,7 +123,7 @@ void func_001CD308(CARRYPART *pcarry, LO *target)
     }
     XF *xfNode = pcarry->attached->pxfLinear;
     QW local = ConvertXfPos(0, xfNode->pxfParent, PosLoWorld(target));
-    pcarry->act94 = func_0012DE58(g_2dded0.t + g_2c1ef4, pcarry->attached, xfNode, 5, local, g_2a2dd0);
+    pcarry->act94 = func_0012DE58(g_2dded0.t + g_2c1ef4, (ALO *)pcarry->attached, xfNode, 5, local, g_2a2dd0);
     xfNode = pcarry->attached->pxfAngular;
     ROWS3 matLocal;
     matLocal = ConvertXfMat(0, xfNode->pxfParent, PmatLoWorld(target));
@@ -129,7 +135,8 @@ void func_001CD308(CARRYPART *pcarry, LO *target)
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
+struct SLOTHEAP;
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 
@@ -143,17 +150,17 @@ extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
 
-extern s32 B_004520A8;
+extern struct SLOTHEAP B_004520A8;
 
-extern s32 B_004520D0;
+extern struct SLOTHEAP B_004520D0;
 
-extern s32 B_004520F8;
+extern struct SLOTHEAP B_004520F8;
 
-extern s32 B_00452120;
+extern struct SLOTHEAP B_00452120;
 
-extern s32 B_00452148;
+extern struct SLOTHEAP B_00452148;
 
-extern s32 B_00452170;
+extern struct SLOTHEAP B_00452170;
 
 void StaticInitSlotheaps_1cd498(s32 fInitialize, s32 priority) {
     if ((priority == 0xFFFF) && (fInitialize != 0)) {

@@ -3,18 +3,21 @@
 #include "clock.h"
 
 extern "C" {
-void StopStream(void *);
-void StopJsg(int);
+struct SNDSYSTEM;
+void StopStream(SNDSYSTEM *stream);
+struct JSG;
+void StopJsg(JSG *pjsg);
 void StartJsg(int, PO *);
 int StartStream(void *, int, int);
 void SetGadgetAcquired(int, int);
-void IncrementSwBinocCount(void *);
-void DecrementSwBinocCount(void *);
-void IncrementSwShowCount(void *);
-void DecrementSwShowCount(void *);
-void func_001C8918(void *, int);
-extern char B_003DD040;
-extern char B_003DD490;
+struct SW;
+void IncrementSwBinocCount(SW *psw);
+void DecrementSwBinocCount(SW *psw);
+void IncrementSwShowCount(SW *psw);
+void DecrementSwShowCount(SW *psw);
+void func_001C8918(KEYPAD *pkeypad, int state);
+extern SNDSYSTEM B_003DD040;
+extern SW B_003DD490;
 }
 
 void func_001C8730(KEYPAD *pkeypad, int state)
@@ -24,7 +27,7 @@ void func_001C8730(KEYPAD *pkeypad, int state)
         StopStream(&B_003DD040);
         pkeypad->stream = 0;
     }
-    if (pkeypad->jsg != 0) StopJsg(pkeypad->jsg);
+    if (pkeypad->jsg != 0) StopJsg((JSG *)pkeypad->jsg);
     switch (pkeypad->state) {
     case KEYPAD_Entry:
         func_001C8918(pkeypad, KEYCELL_Nil);

@@ -4,7 +4,8 @@
 extern "C" {
 
 void GoalAnim_Update(GOALANIM *goal);
-QW PosLoWorld(LO *plo);
+struct LO;
+s128 PosLoWorld(LO *plo);
 void SetJumperTarget(JUMPER *pjumper, QW vec);
 
 void func_00175258(GOALTRACK *goal) {

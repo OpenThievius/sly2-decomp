@@ -64,4 +64,11 @@ int AddFontImagesToFrame(CFONT *font, GIFS *gifs);
 }
 #endif
 
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+GLYPH *FindFontGlyph(CFONT *font, int ch);
+}
+#endif
+
 #endif

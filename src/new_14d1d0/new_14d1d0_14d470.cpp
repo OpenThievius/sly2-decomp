@@ -127,9 +127,9 @@ extern QW D_002BD830, D_002BD840;
 
 extern "C" void CPLCY_Destruct(CPLCY *);
 
-extern "C" void CPLCY_Destruct_thunk(CPLCY *);
+extern "C" void CPLCY_Destruct_thunk(struct CPLCY *pcplcy);
 
-extern "C" void ResetFollowCameraController(CPLCY *);
+extern "C" void ResetFollowCameraController(CPTN *pcptn);
 
 extern "C" void SetCmLookAt(CM *, QW, QW, float, float);
 
@@ -308,7 +308,7 @@ extern "C" float sinf(float);
 
 extern "C" MATRIX3Q LoadRotateMatrix(QW);
 
-extern "C" void *__as__6VECTORG9VU_VECTOR(void *, QW);
+extern "C" QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 
 extern "C" MATRIX4 __ml__FRC7MATRIX4T0(const MATRIX4 &, const MATRIX4 &);
 
@@ -431,7 +431,7 @@ extern "C" int func_0014E000(BSPZONE **ppregionFirst, BSPZONE **ppregionSecond)
     return (int)(pregionFirst - pregionSecond);
 }
 
-extern "C" int CploFindSwObjectsByClass(SW *, unsigned, int, void *, int, BSPZONE **);
+extern "C" int CploFindSwObjectsByClass(SW *psw, int grffso, int cid, LO *ploContext, int cploMax, LO **aplo);
 
 extern "C" void func_002273F0(BSPZONE *, QW);
 
@@ -444,7 +444,7 @@ extern "C" void func_0014E078(CM *pcm)
 {
     BSPZONE *apregion[0x20];
     QW posCm = pcm->mat.row[3];
-    int cpregion = CploFindSwObjectsByClass(&B_003DD490, CID_BSPZONE, 5, 0, 0x20, apregion);
+    int cpregion = CploFindSwObjectsByClass(&B_003DD490, CID_BSPZONE, 5, 0, 0x20, (LO **)apregion);
     for (int ipregion = 0; ipregion < cpregion; ipregion++)
         func_002273F0(apregion[ipregion], posCm);
     qsort(apregion, cpregion, 4, (int (*)(const void *, const void *))func_0014E000);
@@ -469,7 +469,7 @@ extern "C" void SetCmPosMat(CM *pcm, MATRIX4 *pmat)
     UpdateCmMat4(pcm);
 }
 
-extern "C" void ConvertOffsetToSpherical(QW, float *, float *, int);
+extern "C" void ConvertOffsetToSpherical(QW vec, float *panOut, float *tiltOut, float *lengthOut);
 
 extern "C" MATRIX3Q LoadRotateMatrixPanTilt(float, float);
 
@@ -595,7 +595,8 @@ extern "C" void SpringCm__FfffP2CMP6VECTORP6VECTORP6VECTOR(CM *pcm, QW *ppos, VE
 
 extern "C" QW CalcCmAdjust__FP2CMP2SOP6CPDEFIP6VECTOR_14E768(CM *, CPDEFI *);
 
-extern "C" int FIsBasicDerivedFrom(SO *, int);
+struct BASIC;
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
 extern "C" void SpringCm__FfffP2CMP6VECTORP6VECTORP6VECTOR_14E768(CM *, QW *, VECTOR *, QW, float, float);
 
@@ -915,12 +916,12 @@ extern "C" void SetCmMat(CM *pcm, MATRIX4 *pmat)
     SetCmPosMat(pcm, &mat);
 }
 
-extern "C" QW DecomposeRotateMatrixEuler(QW *);
+extern "C" QW DecomposeRotateMatrixEuler(MATRIX3 *pmat);
 
 /* the camera's rotation as Euler angles in degrees */
 extern "C" QW bevy_camera_cm_14f478(CM *pcm)
 {
-    QW euler = DecomposeRotateMatrixEuler((QW *)&pcm->mat);
+    QW euler = DecomposeRotateMatrixEuler((MATRIX3 *)&pcm->mat);
     return VectorHolderFromFloats3(LaneX(euler) * DEGREES_PER_RADIAN, LaneYInGeneralRegister(euler) * DEGREES_PER_RADIAN, LaneZInGeneralRegister(euler) * DEGREES_PER_RADIAN).m_q;
 }
 
@@ -1029,7 +1030,7 @@ void JoltCm(CM *pcm, int nJolt)
     pcm->nJolt = nJolt;
 }
 
-extern "C" void *__as__6VECTORG9VU_VECTOR(void *, QW);
+extern "C" QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 
 extern "C" void CombineEyeLookAtProj(const MATRIX4 *eye, const MATRIX4 *proj, MATRIX4 *out);
 
@@ -1087,7 +1088,7 @@ extern "C" int FInsideCmMrd(CM *pcm, QW offset, float *pt, float radius)
 extern "C" {
 struct SLOTHEAP;
 
-struct SLOTHEAP *CreateSlotheapSwAlign(struct SLOTHEAP *, s32, s32, s32);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 

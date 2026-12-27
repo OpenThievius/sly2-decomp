@@ -15,7 +15,8 @@ extern char B_003E12D4;
 #define B_003E12D4 (*(char *)&B_003DD490.field_0x3E44)
 #endif
 extern "C" {
-QW PosLoWorld(void *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 void *PvAllocSlotheapImpl(void *);
 }
 

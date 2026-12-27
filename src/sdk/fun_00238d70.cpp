@@ -5,7 +5,7 @@ extern struct SifRpcClient B_0044C240;
 extern char B_0044C040[];
 extern char B_0044C268[];
 extern int D_002C4A98;
-int sceSifBindRpc(struct SifRpcClient *client, unsigned int rpcNumber, unsigned int mode);
+int sceSifBindRpc(SifRpcClient *client, int serverId, int mode);
 int sceSifCallRpc(struct SifRpcClient *client, int rpcNumber, int mode, void *sendBuffer, int sendSize,
                   void *receiveBuffer, int receiveSize, void *endFunction, void *endParameter);
 void *memcpy(void *destination, const void *source, unsigned int count);

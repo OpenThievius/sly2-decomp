@@ -17,16 +17,18 @@
 #include "ps2inline.h"
 #include "cstackframe.h"
 #include "suv_api.h"
+#include "util_splice_bif_api.h"
 
-extern "C" int FGoalAnimDone(void *);
+extern "C" s32 FGoalAnimDone(struct GOALANIM *goal);
 
-extern "C" int FGoalReactDone(void *);
+extern "C" s32 FGoalReactDone(struct GOALREACT *goal);
 
-extern "C" int GoalFollowCrv_FAtEnd(void *);
+extern "C" s32 GoalFollowCrv_FAtEnd(GOALFOLLOWCRV *pgoal);
 
-extern "C" NOTICE *PsenseFindNotice(void *, LO *, int);
+extern "C" NOTICE *PsenseFindNotice(STEPGUARD *pguard, PO *ptarget, void *pknowledge);
 
-extern "C" QW PosLoWorld(void *);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 
 extern "C" void func_00155AE0(GOALPOSTWATCH *, int);
 
@@ -34,7 +36,8 @@ extern "C" LO *func_00155A68(GOALPOSTWATCH *);
 
 extern "C" void func_001EEF98(GOALPOSTWATCH *);
 
-extern "C" int func_001EF0A8(GOALPOSTWATCH *);
+struct GOAL;
+extern "C" s32 func_001EF0A8(GOAL *goal);
 
 extern QW g_2a2dd0;
 
@@ -46,7 +49,7 @@ void func_00155D90(GOALPOSTWATCH *self)
         int stateOld = self->state;
         switch (stateOld) {
         case 0:
-            if (FGoalAnimDone(self->pgoalChild) != 0) {
+            if (FGoalAnimDone((GOALANIM *)self->pgoalChild) != 0) {
                 QW target = PosLoWorld(self->ploPost);
                 STEP *pstep = self->pstep;
                 pstep->TranslateToPos(VectorSub(target, pstep->posLocal));
@@ -57,13 +60,13 @@ void func_00155D90(GOALPOSTWATCH *self)
             }
             break;
         case 2:
-            if (GoalFollowCrv_FAtEnd(self->pgoalChild) != 0)
+            if (GoalFollowCrv_FAtEnd((GOALFOLLOWCRV *)self->pgoalChild) != 0)
                 func_00155AE0(self, 1);
             break;
         case 1:
             if (g_2dded0.t - self->tAnim > 2.5f) {
                 if (g_2dded0.t - self->tState > 0.1f) {
-                    self->pnotice = PsenseFindNotice(self->pstep, self->ploTarget, 0);
+                    self->pnotice = PsenseFindNotice((STEPGUARD *)self->pstep, (PO *)self->ploTarget, 0);
                     if (self->pnotice != 0)
                         func_00155AE0(self, 3);
                 }
@@ -71,7 +74,7 @@ void func_00155D90(GOALPOSTWATCH *self)
             break;
         case 3:
             self->tReact = g_2dded0.t;
-            if (FGoalReactDone(self->pgoalChild) != 0) {
+            if (FGoalReactDone((GOALREACT *)self->pgoalChild) != 0) {
                 int next = 1;
                 LO *ploChosen = func_00155A68(self);
                 if (ploChosen != self->ploPost) {
@@ -107,9 +110,7 @@ extern "C" QW ComputePolarOffset(float rad, float sXY, float sZ);
 
 extern "C" QW ComputeDirectionFromAngles(float radPan, float radTilt, float sRadius);
 
-extern "C" void ConvertOffsetToSpherical(QW vec, float *pradPan, float *pradTilt, float *psRadius);
-
-extern "C" void *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int, QW, QW, int, GEOM **, LSG *);
+extern "C" SO *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int grf, QW start, QW end, int cpso, SO **apso, LSG *plsg);
 
 extern "C" SW B_003DD490;
 
@@ -205,7 +206,7 @@ extern "C" QW PosAimAtPlayer(BASIC *, QW pos)
         float rad = RadNormalize__Ff(radPan + D_002BDCA0[i]);
         QW posEnd = VectorAdd(pos, ComputeDirectionFromAngles(rad, radTilt, sRadius));
         LSG lsg;
-        void *psoHit = PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(0, pos, posEnd, cgeom, apgeom, &lsg);
+        void *psoHit = PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(0, pos, posEnd, cgeom, (SO **)apgeom, &lsg);
         if (!FCutLine(psoHit, lsg, &posEnd)) {
             radBest = rad;
             break;
@@ -233,6 +234,7 @@ extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
 
+struct SLOTHEAP;
 extern SLOTHEAP B_004520A8;
 
 extern SLOTHEAP B_004520D0;

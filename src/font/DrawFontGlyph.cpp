@@ -15,7 +15,6 @@ extern "C" {
 void ListRGBAQ__4GIFSUif(GIFS *, unsigned int, float);
 void ListUV__4GIFSii(GIFS *, int, int);
 void ListXYZF__4GIFSiiii(GIFS *, int, int, int, int);
-GLYPH *FindFontGlyph(CFONT *, int);
 
 // Draws a character as a textured sprite when any of it is on the screen, and gives its advance.
 float DrawFontGlyph(CFONT *font, int character, unsigned int color, GIFS *gifs, float x, float y)

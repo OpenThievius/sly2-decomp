@@ -3,7 +3,7 @@
 #include "alloc.h"
 extern "C" void ReadBufferedStreamBytes(void *, int, void *);
 extern "C" void SkipBufferedStreamBytes(void *, int);
-extern "C" int IsCurrentLevelListed(int, void *);
+extern "C" int IsCurrentLevelListed(int count, short *ids);
 extern "C" PALETTE *PidFindInIdTableB_1ed5d0(int);
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 extern "C" void FilterColorRgba8_1ed278(unsigned *);

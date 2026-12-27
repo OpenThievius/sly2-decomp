@@ -9,8 +9,10 @@
 extern "C" {
 void func_001EEFB8(GOALANIM *pgoal);
 void func_00209618(ANIMREF *panimref, STEP *pstep);
-void func_00209818(GUARDHEADING *pheading, float rad);
-QW PosLoWorld(LO *plo);
+struct GUARDHEADING;
+void func_00209818(struct GUARDHEADING *pheading, f32 radTarget);
+struct LO;
+s128 PosLoWorld(LO *plo);
 float atan2f(float y, float x);
 extern QW g_2a2dd0;
 

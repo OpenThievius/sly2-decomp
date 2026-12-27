@@ -5,10 +5,10 @@
 #include "jt.h"
 extern SW B_003DD490;
 extern "C" {
-CRef func_001D8A38(const void *, const void *, int);
+CRef func_001D8A38(const char *first, ...);
 extern char RO_002A4DB0[];
-struct SAVEPATH *func_00143AF0(void *, int);
-void GiveJtLoot(void *, int);
+SAVEPATH *func_00143AF0(JT *self, int idLoot);
+void GiveJtLoot(JT *pjt, int idLoot);
 }
 void func_00143BD8(JT *jt)
 {

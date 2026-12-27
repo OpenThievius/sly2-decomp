@@ -9,7 +9,8 @@ extern QW g_2a2dc0; /* up */
 extern QW g_2a2dd0; /* zero */
 void RemoveSoGeomsFromOxa(SO *);
 void AddSoGeomsToOxa(SO *);
-int FIsBasicDerivedFrom(void *, int);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 void CloneCloth(GEOM *, XF *, int, GEOM *);
 void EnsureSogeomLvo(GEOM *);
 void TransformGeom(const MATRIX4 *, GEOMSHAPE *, GEOMSHAPE *);

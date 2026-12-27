@@ -124,7 +124,7 @@ extern "C" const float RO_002A4124;
 
 extern "C" void AppendDlEntry_11A770(DL *, DZ *);
 
-extern "C" void RemoveDlEntry(DL *, DZ *);
+extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 
 extern "C" void CroutDecomp__FiPfT1_11A770(int, float *, float *);
 

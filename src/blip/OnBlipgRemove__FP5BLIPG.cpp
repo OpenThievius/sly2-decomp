@@ -2,10 +2,14 @@
 #include "blip.h"
 extern DL B_002DEAF0; /* the particle systems to delete at the end of the frame */
 void RemoveBlip(BLIP *blip);
-extern "C" void RemoveLoHierarchy(BLIPG *);
-extern "C" void func_001A57A8(BLIPG *);
-extern "C" void func_001A53E0(BLIPG *);
-extern "C" void AppendDlEntry(DL *, BLIPG *);
+struct LO;
+extern "C" void RemoveLoHierarchy(LO *plo);
+struct LO;
+extern "C" void func_001A57A8(LO *lo);
+struct LO;
+extern "C" void func_001A53E0(LO *lo);
+struct DL;
+extern "C" void AppendDlEntry(DL *pdl, void *pv);
 
 /* Takes a particle system out of the world: detaches its chunks and queues it for deletion. */
 void OnBlipgRemove(BLIPG *blipg)

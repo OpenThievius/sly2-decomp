@@ -1,7 +1,9 @@
 #include "sly2.h"
 #include "job.h"
-extern "C" void UpdateLo(JOB *);
-extern "C" int FBlotLabelPlaying(void *, int);
+struct LO;
+extern "C" void UpdateLo(LO *plo);
+struct BLOT;
+extern "C" int FBlotLabelPlaying(BLOT *pblot, int label);
 extern "C" void SetJobEndSequence(JOB *, int);
 extern "C" void UpdateJob(JOB *pjob)
 {

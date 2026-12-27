@@ -17,7 +17,8 @@
 /* BLENDENTRY (blendentry.h) as BuildPlainBlend takes it */
 struct ENT { int u0; ASEG *paseg; int u8; int uc; QW vel; };
 
-extern "C" CHN *PchnFindAseg(ASEG *, void *, int, int);
+struct SO;
+extern "C" ASEGCHN *PchnFindAseg(ASEG *paseg, SO *pso, int dof, int fStripOnly);
 
 extern "C" void EnsureAsegBlendDynamic(void *, int, int, void *, int, void *, void *, void *);
 
@@ -28,7 +29,7 @@ void BuildPlainBlend(void *palo, ENT *aent, int *ppasegbl)
     for (int i = 7; i >= 0; i--) {
         ASEG *paseg = pent->paseg;
         if (paseg != 0) {
-            CHN *pchn = PchnFindAseg(paseg, palo, 1, 1);
+            CHN *pchn = (CHN *)PchnFindAseg(paseg, (SO *)palo, 1, 1);
             if (pchn != 0) {
                 pchn->curve->Eval(0.0f, 1.0f, &ends.start, 0);
                 pchn->curve->Eval(pent->paseg->tLength, 1.0f, &ends.end, 0);
@@ -46,7 +47,8 @@ void BuildPlainBlend(void *palo, ENT *aent, int *ppasegbl)
 
 struct ASEG;
 
-extern "C" void ReblendAsegbl(void *);
+struct ASEGBL;
+extern "C" void ReblendAsegbl(ASEGBL *pasegbl);
 
 extern "C" void SolvePlainBlendWeights(JT *pjt, BLENDENTRY *aent, void *pasegbl)
 {
@@ -126,7 +128,7 @@ extern "C" void SolvePlainBlendWeights(JT *pjt, BLENDENTRY *aent, void *pasegbl)
         aent++;
     }
     pjt->velGoal = VectorScaleX(*(QW *)&sum, VectorHolderFromFloat(speed).m_q);
-    ReblendAsegbl(pasegbl);
+    ReblendAsegbl((ASEGBL *)pasegbl);
 }
 
 // steer-ok: GMin and GMax keep the constant as the first operand of min.s and max.s (docs/contributing/matching.md "Register allocation")
@@ -141,7 +143,8 @@ extern "C" float RadNormalize__Ff(float);
 
 extern "C" QW ComputePolarOffset(float, float, float);
 
-extern "C" QW *PmatLoWorld(void *);
+struct LO;
+extern "C" MATRIX4 *PmatLoWorld(LO *plo);
 
 extern "C" float g_2bf9f0;
 
@@ -165,7 +168,7 @@ extern "C" void SetJtGoalVelocityFromStick(SLY *psly, BLENDENTRY *aent, void *pa
         if (psly->field_0x1038 == 0) {
             dir.v.y = 0.0f;
             QW vel = psly->GetVelocityVec();
-            QW up = PmatLoWorld(psly)[1];
+            QW up = PmatLoWorld(psly)->row[1];
             VECTORQUAD velFlat;
             velFlat.q = VectorSub(vel, VectorScaleX(up, DotProduct(vel, up)));
             psly->Slot35(velFlat.q);
@@ -175,7 +178,7 @@ extern "C" void SetJtGoalVelocityFromStick(SLY *psly, BLENDENTRY *aent, void *pa
         if (psly->field_0x1038 == 1) {
             dir.v.y = 0.0f;
             QW vel = psly->GetVelocityVec();
-            QW up = PmatLoWorld(psly)[1];
+            QW up = PmatLoWorld(psly)->row[1];
             VECTORQUAD velFlat;
             velFlat.q = VectorSub(vel, VectorScaleX(up, DotProduct(vel, up)));
             psly->Slot35(velFlat.q);

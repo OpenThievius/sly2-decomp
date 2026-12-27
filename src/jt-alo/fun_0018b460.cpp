@@ -21,11 +21,11 @@ struct RIGOBJ : SO {
 extern "C" {
 QW ConvertXfPos(XF *from, XF *to, QW position);
 QW ConvertXfVec(XF *from, XF *to, QW vector);
-void PredictXfTransform(XF *pxf, XF *pxfRef, float dt, MATRIX4 *pmat, float *pvel);
+void PredictXfTransform(void *pxfFirst, void *pxfLast, float dt, float *pmat, float *pmatRate);
 void func_002046F0(void *pstep, void *plo);
 float atan2f(float y, float x);
-MATRIX3Q *LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(MATRIX3Q *, QW);
-VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *, QW);
+MATRIX3 *LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(MATRIX3 *pmatResult, QW eul);
+QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 extern float D_002BF380;
 extern float D_002BF3A0;
 extern float D_002BF3B8;
@@ -54,7 +54,7 @@ extern "C" void func_0018B460(SLY *psly)
         if (dtLook > 0.0f) {
             func_002046F0(psly, psly->field_0x10DC->prig);
             MATRIX4 matRig;
-            PredictXfTransform(psly->field_0x10DC->prig->pxfLook, 0, D_002BF380 < dtLook ? D_002BF380 : dtLook, &matRig, 0);
+            PredictXfTransform(psly->field_0x10DC->prig->pxfLook, 0, D_002BF380 < dtLook ? D_002BF380 : dtLook, (float *)&matRig, 0);
             MATRIX4 matCane;
             VECTOR vecAim;
             MATRIX3Q matAim;
@@ -62,9 +62,9 @@ extern "C" void func_0018B460(SLY *psly)
             float radAim = atan2f(-LaneZInGeneralRegister(posAim), D_002BF3A0 * LaneX(posAim));
             QW eulPan = VectorFromFloats3(0.0f, GLimitLm(&D_002BF3A8, radAim), 0.0f);
             *(QW *)&vecAim = eulPan;
-            LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(&matAim, VectorAdd(psly->eulLookCane, eulPan));
+            LoadRotateMatrixEuler__FP6VECTORP7MATRIX3((MATRIX3 *)&matAim, VectorAdd(psly->eulLookCane, eulPan));
             MATRIX4 *pmat = &matCane;
-            __as__6VECTORG9VU_VECTOR((VECTOR *)&pmat->row[3], psly->posLookCane);
+            __as__6VECTORG9VU_VECTOR((QW *)&pmat->row[3], psly->posLookCane);
             pmat->row[0] = matAim.row[0];
             pmat->row[1] = matAim.row[1];
             pmat->row[2] = matAim.row[2];

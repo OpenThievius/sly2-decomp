@@ -2,7 +2,7 @@
 #include "emitter.h"
 extern "C" {
 EMITPARAMS *PemitripEnsureEmitter(EMITTER *, s32);
-void SetEmitterRipt(EMITTER *, s32);
+void SetEmitterRipt(void *pemitter, int ript);
 extern s32 B_002DE750;
 
 s32 *func_00258CC8(EMITTER *emitter, s32 ensk) {

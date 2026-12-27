@@ -2,7 +2,7 @@
 #include "cref.h"
 #include "refsplice.h"
 struct BASIC;
-extern "C" void AddScriptPause(BASIC *, float);
+extern "C" void AddScriptPause(void *pscript, float seconds);
 
 CRef func_00106010(BASIC *object, int count, CRef *args)
 {

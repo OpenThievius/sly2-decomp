@@ -2,7 +2,7 @@
 #include "types.h"
 #include "gifs.h"
 void *memset(void *, int, unsigned int);
-extern "C" s64 func_001EA6C8(TEX *, int, int);
+extern "C" u64 func_001EA6C8(TEX *ptex, int iframe, int ipalette);
 extern "C" void PackAD__4GIFSll(GIFS *, s64, s64);
 struct TEX1 { u64 lcm : 1; u64 unknown_bits1 : 4; u64 mmag : 1; u64 mmin : 3; };
 struct CLAMP { u64 wms : 2; u64 wmt : 2; };

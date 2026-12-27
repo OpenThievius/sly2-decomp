@@ -4,14 +4,17 @@
 #include "clock.h"
 extern "C" {
 void PlayBlotSpriteLabel(BLOT *, int);
-void UpdateVehicleHpBlot(VEHICLE *);
-void *NewEmitter(int);
+void UpdateVehicleHpBlot(struct VEHICLE *vehicle);
+struct AMB;
+AMB *NewEmitter(s32 sfxid);
 void SetEmitterUnpositioned(void *, VEHICLE *);
 void VirtualRefPtr_Assign(void *, void *);
-void SetAmbRange(void *, float, float);
-void PauseAmb(void *);
+struct AMB;
+void SetAmbRange(AMB *pamb, float lmMin, float lmMax);
+struct AMB;
+void PauseAmb(AMB *pamb);
 void StopAmb(void *, float);
-void SetVehicleAiState(VEHICLE *, int);
+void SetVehicleAiState(struct VEHICLE *vehicle, s32 aiState);
 void SetSmaGoalIfReachable(SMA *, int);
 extern int D_002C2208[];
 }

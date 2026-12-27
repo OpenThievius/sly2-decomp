@@ -4,7 +4,7 @@ extern SW B_003DD490;
 extern "C" {
 struct SLOTHEAP;
 
-void *PvAllocSlotheapImpl(struct SLOTHEAP *);
+char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
 
 void *PvAllocAct(int cb) {
     return PvAllocSlotheapImpl(&B_003DD490.slotheapAct);

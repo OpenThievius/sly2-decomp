@@ -14,7 +14,8 @@ struct ORBIT { JT *pjt; };
 struct SMP;
 
 extern "C" {
-QW PosLoWorld(LO *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
 void AddSoAcceleration(SO *, QW);
 extern float D_FLT_002BC998;

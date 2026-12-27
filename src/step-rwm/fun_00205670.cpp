@@ -5,7 +5,7 @@
 #include "ps2inline.h"
 extern "C" QW g_2a2dc0;
 void func_002057E8(STEP *step, QW (*out)[3]);
-extern "C" int IntersectRayTriangle(QW direction, QW origin, QW corner0, QW corner1, QW corner2, float *pdistance, int fBackface);
+extern "C" s32 IntersectRayTriangle(QW direction, QW origin, QW vertex0, QW vertex1, QW vertex2, float *distanceOut, float *barycentricOut);
 
 // steer-ok: retail walks the corners with one pointer; plain QW (or VECTORQW) corners score 34
 /* a vector in memory that converts to its quadword */

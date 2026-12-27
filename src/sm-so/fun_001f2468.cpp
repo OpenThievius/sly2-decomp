@@ -11,7 +11,8 @@ extern char B_003E12D4[];
 #define B_003E12D4 ((char *)&B_003DD490.field_0x3E44)
 #endif
 extern "C" void FreeSlotheapPv(char *, RO *);
-extern "C" int FIsBasicDerivedFrom(LO *, int);
+struct BASIC;
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
 extern "C" void func_001F2468(SO *pso)
 {

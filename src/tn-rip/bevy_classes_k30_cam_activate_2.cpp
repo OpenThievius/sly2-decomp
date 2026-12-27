@@ -13,7 +13,8 @@ extern float g_3e1be0;
 #define g_3e1be0 (*(float *)&B_003DD490.field_0x4750)
 #endif
 void ActivateCplcy(K30CAM *, void *, void *);
-void *NewEmitter(int);
+struct AMB;
+AMB *NewEmitter(s32 sfxid);
 void SetEmitterUnpositioned(void *, int);
 void VirtualRefPtr_Assign(void **, void *);
 void PauseAmb(void *);

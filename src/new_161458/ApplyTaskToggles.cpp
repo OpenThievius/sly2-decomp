@@ -8,8 +8,8 @@ struct S16 { char b[16]; };
 extern "C" SW B_003DD490;
 extern "C" char RO_002A5220;
 extern "C" char RO_002A5228;
-extern "C" unsigned GrfOfState(int);
-extern "C" unsigned GrfOfStates(int, int *);
+extern "C" int GrfOfState(int state);
+extern "C" int GrfOfStates(int count, int *states);
 extern "C" int IdCurrentLevel(void);
 extern "C" void ApplyTaskToggles(void *owner, int state, int count, TASKTOGGLE *toggles)
 {

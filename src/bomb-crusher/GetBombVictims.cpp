@@ -13,11 +13,13 @@
 struct VICTIMS { s32 cgeom; GEOM **ageom; s32 cpso; };
 extern "C" {
 extern SW B_003DD490;
-s32 FFilterOxaBasic();
+s32 FFilterOxaBasic(OXA *poxaIgnore, GEOM *pgeom);
 void IntersectSwBoundingSphere(float, void *, QW, void *, void *, int *, GEOM ***);
 void *AllocateBackMemory(ALLOCREQ *);
-int FIsBasicDerivedFrom(void *, int);
-int CsbiIntersectSphereBsp__FP6VECTORfiP3BSPT3P4GEOMiP3SBI(QW, float, GEOM *, int, int, int, int, SBI *);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
+struct BSP;
+int CsbiIntersectSphereBsp__FP6VECTORfiP3BSPT3P4GEOMiP3SBI(QW posCenter, float radius, GEOM *pgeom, int cbspMax, int cbspPruned, BSP *abspPruned, int csbiMax, SBI *asbi);
 void SortUniquePso(void *, int *, void *);
 }
 /* Lists, once each, the objects with a shape within the bomb's blast radius (radiusJt for a JT's), leaving out those that share the

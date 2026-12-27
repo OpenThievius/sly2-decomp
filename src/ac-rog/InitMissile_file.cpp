@@ -73,19 +73,20 @@ void func_001B1E38(MISSILE *pmissile)
     func_0012E460(&pmissile->actbank);
 }
 
-extern "C" void ApplyAsegToHandle(void *paseg, SO *palo, int grfapl, ASEGA **ppasega, float tLocal, float svtLocal);
+extern "C" void ApplyAsegToHandle(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega);
 
 void FireMissile(MISSILE *pmissile, LO *target, VECTOR *pposTarget)
 {
     VECTOR posTarget = *pposTarget;
     pmissile->target = target;
     pmissile->posTarget = posTarget;
-    ApplyAsegToHandle(pmissile->paseg, pmissile, 8, &pmissile->pasega, 0.0f, 1.0f);
+    ApplyAsegToHandle((ASEG *)pmissile->paseg, (ALO *)pmissile, 0.0f, 1.0f, 8, &pmissile->pasega);
     if (pmissile->fActbank != 0)
         pmissile->actbank = CreateXfActbank((ALO *)pmissile, pmissile->pxfAngular, 0, 5, pmissile->gain, 0.0f);
 }
 
-void func_0012E460(s32 *);
+struct LOOKAT;
+void func_0012E460(LOOKAT **pplookat);
 
 s32 func_0013B250();
 
@@ -96,7 +97,7 @@ void StickTrigBomb(MISSILE *pmissile) {
 
 extern "C" int FIgnoreBombIntersection(BOMB *, LO *);
 
-extern "C" int FIsBasicDerivedFrom(LO *, int);
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
 extern "C" int IMax(int, int);
 
@@ -187,7 +188,7 @@ extern "C" QW g_2a2dd0;
 
 extern "C" VECTOR PosPredictMissileTarget(BOMB *, float);
 
-extern "C" QW PosLoWorld(void *);
+extern "C" s128 PosLoWorld(LO *plo);
 
 extern "C" int ClsgClipEdgeToSphere__FP6VECTORfT0T0iP3LSG(QW, float, QW, QW, int, LSG *);
 

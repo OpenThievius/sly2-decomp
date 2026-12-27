@@ -17,7 +17,8 @@ extern char B_003DD4BC[];
 #else
 #define B_003DD4BC ((char *)&B_003DD490.dlRootNext)
 #endif
-int FIsLoInWorld(void *);
+struct LO;
+s32 FIsLoInWorld(LO *lo);
 void AppendDlEntry(void *, void *);
 }
 ROGWINDOW *func_001BEB28(RTALO *alo)

@@ -7,7 +7,8 @@ extern "C" char B_003DD490[];
 extern "C" const float RO_002A66A0;
 extern "C" int CploFindSwObjectsByClass(void *, int, int, int, int, void **);
 extern "C" float ScoreSafePoint(SAFEPTLIST *, SAFEPT *, int, void **);
-extern "C" QW PosLoWorld(void *);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 
 extern "C" void FindBestSafePoint(SAFEPTLIST *list, SAFEPT *out)
 {

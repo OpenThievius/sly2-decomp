@@ -16,11 +16,12 @@
 #include "matrix3q.h"
 #include "vectorquad.h"
 
-extern "C" QW PosLoWorld(LO *);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 
-extern "C" MATRIX3Q *PmatLoWorld(LO *);
+extern "C" MATRIX4 *PmatLoWorld(LO *plo);
 
-extern "C" void PredictXfTransform(XF *, XF *, float, MATRIX4 *, MATRIX4 *);
+extern "C" void PredictXfTransform(void *pxfFirst, void *pxfLast, float dt, float *pmat, float *pmatRate);
 
 extern "C" float atanf(float);
 
@@ -68,7 +69,7 @@ static inline void ScaleSmpa(SMPA *psmpa, float scale)
 static inline void ConvertWorldToLo(LO *plo, QW pos, VECTORQUAD *pposLocal)
 {
     pposLocal->q = VectorSub(pos, PosLoWorld(plo));
-    MATRIX3Q *pmat = PmatLoWorld(plo);
+    MATRIX4 *pmat = PmatLoWorld(plo);
     pposLocal->q = RowDots(pmat->row[0], pmat->row[1], pmat->row[2], pposLocal->q);
 }
 
@@ -90,7 +91,7 @@ extern "C" void UpdateTankFov(TANK *ptank)
         float fovNear = atanf(radius / (distance * 0.5f));
         fovNear += fovNear;
         fovNear = GMax(ptank->lmSkill.gMin, fovNear);
-        PredictXfTransform(((SO *)ptank->ploAim)->pxfRoot, 0, g_2dded0.dt, &mat, 0);
+        PredictXfTransform(((SO *)ptank->ploAim)->pxfRoot, 0, g_2dded0.dt, (float *)&mat, 0);
         QW posTarget = mat.row[3];
         posPredicted.q = posTarget;
         dpos.q = VectorSub(posTarget, PosLoWorld(ptank->ploAim));
@@ -126,7 +127,8 @@ extern "C" void UpdateTankFov(TANK *ptank)
 
 extern "C" {
 int FVjoyButtonPressed(JOY *pjoy, int grfbtn);
-SO *PloLeaseCloneObject(LO *ploSource, int);
+struct CLONEPOOL;
+LO *PloLeaseCloneObject(CLONEPOOL *ppool, int fTakeInWorld);
 void LaunchSoAtTarget(LAUNCH *plaunch, SO *pso);
 
 /* on a fire button: clones and launches the shot, if the tank has something to clone, and reports it to the script */
@@ -137,7 +139,7 @@ void UpdateTankFire(TANK *ptank)
     if (FVjoyButtonPressed(ptank->pjoy, JOYBTN_Shoulders | JOYBTN_Face) == 0)
         return;
     if (ptank->ploCloneSrc != 0) {
-        SO *psoClone = PloLeaseCloneObject(ptank->ploCloneSrc, 0);
+        SO *psoClone = (SO *)PloLeaseCloneObject((CLONEPOOL *)ptank->ploCloneSrc, 0);
         if (psoClone == 0)
             return;
         ptank->psoClone = psoClone;

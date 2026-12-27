@@ -1,7 +1,7 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-extern "C" void EnsureOptionInt_132d88(BASIC *, int, int);
+extern "C" void EnsureOptionInt_132d88(void *object, int oid, int value);
 extern const ARGTYPES<2> RO_002A3A58;
 
 CRef RefCallEnsureOptionInt_132d88(BASIC *object, int count, CRef *args)

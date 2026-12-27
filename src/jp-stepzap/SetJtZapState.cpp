@@ -21,17 +21,21 @@ struct GLOWLO { char pad[0xA8]; GLOWSO *pso; };
 struct SLYGLOW { char pad[0x19B8]; GLOWLO *aplo[2]; };
 
 extern "C" {
-int FIsBasicDerivedFrom(void *, int);
-QW PosLoWorld(void *);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
+struct LO;
+s128 PosLoWorld(LO *plo);
 float RadYawSo(void *);
 float atan2f(float, float);
-void SetStepRadTarget(void *, float);
+struct STEP;
+void SetStepRadTarget(STEP *pstep, float rad);
 void SetStepRadTargetDir(void *, QW);
-void func_001F4BF8(void *);
-void RetractAsegaHandle(void *);
-void RetractSmaRef(void *);
-void ApplyAsegToHandle(void *, void *, int, void *, float, float);
-void func_001F1448(void *, void *, int, int, void *);
+struct SO;
+void func_001F4BF8(SO *pso);
+void RetractAsegaHandle(ASEGA **ppasega);
+void RetractSmaRef(SMA **ppsma);
+void ApplyAsegToHandle(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega);
+void func_001F1448(SM *psm, ALO *paloRoot, int oidInitial, int grfapl, SMA **ppsma);
 extern VECTOR D_002BFA00;
 extern VECTOR D_002BFA10;
 extern CLQ D_002BFA20;
@@ -61,7 +65,7 @@ void FixStepAngularVelocity(STEP *);
 extern "C" void SetJtZapState(JTZAP *pzap, int state)
 {
     VECTORQUAD vel;
-    void *paseg;
+    ASEG *paseg;
     int grf;
     int stateOld = pzap->state;
 
@@ -129,7 +133,7 @@ extern "C" void SetJtZapState(JTZAP *pzap, int state)
     }
     case 9:
         grf = 0x21;
-        paseg = pzap->aaseg[state];
+        paseg = (ASEG *)pzap->aaseg[state];
         break;
     case 10:
         grf = 0x21;
@@ -138,7 +142,7 @@ extern "C" void SetJtZapState(JTZAP *pzap, int state)
             SetStepRadTargetDir(pzap->pjt, VectorSub(posTarget, PosLoWorld(pzap->pjt)));
         }
     case 3:
-        paseg = pzap->aaseg[state];
+        paseg = (ASEG *)pzap->aaseg[state];
         if (FIsBasicDerivedFrom(pzap->pjt, CID_SLY))
             ((SLYGLOW *)pzap->pjt)->aplo[0]->pso->pxf->rgba = D_002BFA10;
         break;
@@ -150,12 +154,12 @@ extern "C" void SetJtZapState(JTZAP *pzap, int state)
         }
         if (state == 11)
             grf = 0x21;
-        paseg = pzap->aaseg[state];
+        paseg = (ASEG *)pzap->aaseg[state];
         break;
     case 0:
     case 6:
     case 7:
-        paseg = pzap->aaseg[state];
+        paseg = (ASEG *)pzap->aaseg[state];
         break;
     case 4:
     case 12:
@@ -164,14 +168,14 @@ extern "C" void SetJtZapState(JTZAP *pzap, int state)
         if (state == 12)
             grf = 0x21;
         pzap->pjt->pjoy->radStick = pzap->pjt->radHeading;
-        paseg = pzap->aaseg[state];
+        paseg = (ASEG *)pzap->aaseg[state];
         break;
     case 1:
     case 2:
         grf = 0;
         SetStepRadTarget(pzap->pjt, RadYawSo(pzap->pjt));
         pzap->pjt->pjoy->radStick = pzap->pjt->radHeading;
-        paseg = pzap->aaseg[state];
+        paseg = (ASEG *)pzap->aaseg[state];
         break;
     }
 
@@ -180,11 +184,11 @@ extern "C" void SetJtZapState(JTZAP *pzap, int state)
     pzap->tState = g_2dded0.t;
     if (state != -1) {
         if (paseg == 0)
-            paseg = pzap->aaseg[state < 8 ? 0 : 8];
-        RetractAsegaHandle(&pzap->pjt->field_0x1030);
-        RetractSmaRef(&pzap->pjt->field_0x1034);
-        ApplyAsegToHandle(paseg, pzap->pjt, grf, &pzap->pjt->field_0x1030, 0.0f, 1.0f);
-        func_001F1448(0, pzap->pjt, -1, 0, &pzap->pjt->field_0x1034);
+            paseg = (ASEG *)pzap->aaseg[state < 8 ? 0 : 8];
+        RetractAsegaHandle((ASEGA **)&pzap->pjt->field_0x1030);
+        RetractSmaRef((SMA **)&pzap->pjt->field_0x1034);
+        ApplyAsegToHandle(paseg, (ALO *)pzap->pjt, 0.0f, 1.0f, grf, (ASEGA **)&pzap->pjt->field_0x1030);
+        func_001F1448(0, (ALO *)pzap->pjt, -1, 0, (SMA **)&pzap->pjt->field_0x1034);
         pzap->pjt->Slot90();
     }
 }

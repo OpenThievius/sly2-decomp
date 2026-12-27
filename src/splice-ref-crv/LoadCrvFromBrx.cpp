@@ -4,7 +4,7 @@
 #include "crv.h"
 extern "C" {
 void ReadBufferedStreamBytes(BufferedStream *, int, void *);
-void LoadOptionsFromBrx__FPvP14BufferedStream(void *, BufferedStream *);
+void LoadOptionsFromBrx__FPvP14BufferedStream(void *pvObject, void *pbis);
 void LoadXfmBaseFromBrx(CRV *, BufferedStream *);
 void MeasureCrv(CRV *);
 void *PvAllocSwImpl__Fi(ALLOCREQ *);

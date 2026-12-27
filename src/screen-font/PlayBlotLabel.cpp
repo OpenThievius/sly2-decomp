@@ -2,7 +2,6 @@
 #include "fbsprite.h"
 extern "C" {
 void PlayRootSpriteLabel(SPRITE *, int);
-void SetBlotModal(BLOT *, int);
 
 // Starts the root sprite on a label and, for a modal blot, joins the modal list.
 void PlayBlotLabel(BLOT *blot, int label) {

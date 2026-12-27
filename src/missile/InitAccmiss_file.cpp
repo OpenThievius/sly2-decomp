@@ -58,7 +58,8 @@ extern "C" void Camobj_PostLoLoad(CAMOBJ *camobj) {
     }
 }
 
-extern "C" void AddLoHierarchy(CAMOBJ *camobj);
+struct LO;
+extern "C" void AddLoHierarchy(LO *plo);
 
 extern "C" void Camobj_AddLoHierarchy(CAMOBJ *camobj) {
     AddLoHierarchy(camobj);
@@ -111,7 +112,6 @@ CPLCYCAMOBJ *InitCplcyCamobj(CPLCYCAMOBJ *pcplcy) {
 }
 }
 
-
 extern "C" void ActivateCplcy();
 
 extern "C" void SetCmFov(CM *, f32);
@@ -147,18 +147,15 @@ void bevy_classes_k30_cam_deactivate(CPLCYCAMOBJ *self, s32 pso, CAMOBJ *camobj)
 /* the object's world matrix and the camera's rows made from it */
 struct CameraRows { QW copy[3]; QW negZ; QW negX; QW rowY; MATRIX4 mat; QW minusOne; };
 
-
 extern "C" QW PosLoWorld(void *);
 
 extern "C" QW *PmatLoWorld(void *);
 
-extern "C" void SetCmLookAt(CM *, float, float, QW, QW);
-
-extern "C" void SetCmPosMat(CM *, MATRIX4 *);
+extern "C" void SetCmLookAt(CM *pcm, QW posEye, QW posTarget, float dradPan, float dradTilt);
 
 extern "C" void SetCmFov(CM *, float);
 
-extern "C" void __as__6VECTORG9VU_VECTOR(void *, QW);
+extern "C" QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 
 extern "C" float atanf(float);
 
@@ -182,7 +179,7 @@ extern "C" void CplcyCamobj_Update(CPLCYCAMOBJ *self)
     if (camobj->target) {
         QW eye = PosLoWorld(camobj);
         QW tgt = PosLoWorld(camobj->target);
-        SetCmLookAt(&B_002DDF40, 0.0f, 0.0f, eye, tgt);
+        SetCmLookAt(&B_002DDF40, eye, tgt, 0.0f, 0.0f);
     } else {
         QW *worldMatrix = PmatLoWorld(camobj);
         CameraRows rows;

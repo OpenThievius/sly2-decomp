@@ -30,15 +30,15 @@ enum {
 extern "C" {
 extern SW B_003DD490;
 extern MEMCARDMENU B_002E6550;
-extern char B_002E65A0[];   /* the busy menu */
+extern MENU B_002E65A0;   /* the busy menu */
 extern const MCPMFCONSTANT g_2a6ba0;   /* PollMemoryCard */
 extern const MCPMFCONSTANT g_2a6ba8;   /* LoadMemoryCardSaveSlots */
 void SetMemoryCardDisplayMode(MEMCARDMENU *, int);
-int BusyMenu_FShowing(void *);
-void BusyMenu_Hide(void *);
+int BusyMenu_FShowing(MENU *menu);
+void BusyMenu_Hide(MENU *menu);
 void MemcardMenu_SetState(MEMCARDMENU *, int);
-CRef RefGetGameSaveValue(void *, void *);
-void ResetSaveKeepingOptions(SLOT *, int);
+CRef RefGetGameSaveValue(SAVEPATH *path, SAVEDATA *data);
+void ResetSaveKeepingOptions(SAVEDATA *pbSave, int fKeepOptions);
 int CompareMemoryCardEntryTimes(MCFILEINFO *, MCFILEINFO *);
 }
 
@@ -51,9 +51,9 @@ void SetSaveState(SAVE *save, int state)
         save->pslotNewest = 0;
         if (save->pslotCur != 0 && B_002E6550.phase == CARD_MENU_PHASE_REPORT) {
             SetMemoryCardDisplayMode(&B_002E6550, CARD_MENU_PHASE_FAILED);
-            if (BusyMenu_FShowing(B_002E65A0) != 0) {
+            if (BusyMenu_FShowing(&B_002E65A0) != 0) {
                 MemcardMenu_SetState(&B_002E6550, CARD_PROMPT_AUTOSAVE_FAILED);
-                BusyMenu_Hide(B_002E65A0);
+                BusyMenu_Hide(&B_002E65A0);
             } else {
                 MemcardMenu_SetState(&B_002E6550, CARD_PROMPT_CARD_REMOVED);
             }
@@ -71,14 +71,14 @@ void SetSaveState(SAVE *save, int state)
         save->pslotNewest = &save->aslot[0];
         for (int slotIndex = 0; slotIndex < SAVE_SLOT_COUNT; slotIndex++) {
             SLOT *slot = &save->aslot[slotIndex];
-            float playTime = RefGetGameSaveValue(B_003DD490.psavepathDt, slot).m_tag.m_g;
+            float playTime = RefGetGameSaveValue(B_003DD490.psavepathDt, &slot->data).m_tag.m_g;
             if (playTime != 0.0f) {
                 if (CompareMemoryCardEntryTimes(&save->pslotNewest->info, &slot->info) < 0)
                     save->pslotNewest = slot;
             }
 #ifndef VERSION_EU
             else {
-                ResetSaveKeepingOptions(slot, 0);
+                ResetSaveKeepingOptions(&slot->data, 0);
             }
 #endif
         }

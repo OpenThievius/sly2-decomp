@@ -2,8 +2,8 @@
 #include "sly2.h"
 #include "pathzone.h"
 #include "lsg.h"
-extern "C" int ClsgClipEdgeToPathzone(PATHZONE *, QW, QW, int, LSG *, int);
-extern "C" int CobstacleFindPathzoneBox(PATHZONE *, void *, QW, QW, int, OBSTACLE **);
+extern "C" s32 ClsgClipEdgeToPathzone(struct PATHZONE *pzone, QW posStart, QW posEnd, s32 mode, void *plsg, s32 clsgMax);
+extern "C" int CobstacleFindPathzoneBox(PATHZONE *pathzone, PATHQUERY *pquery, QW posA, QW posB, int cobstacleMax, OBSTACLE **apobstacle);
 extern "C" int ClsgMergeAlsg(int, LSG *, int, LSG *, int, LSG *, int);
 int ClsgClipEdgeToPathzoneObstacles(PATHZONE *ppathzone, QW pos1, QW pos2, int clsgMax, LSG *alsg)
 {

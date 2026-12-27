@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "cmovietext.h"
 extern "C" {
-int ReadMovieTextChar(CMOVIETEXT *);
-void RewindMovieText(CMOVIETEXT *, int);
+unsigned char ReadMovieTextChar(CMOVIETEXT *text);
+void RewindMovieText(CMOVIETEXT *text, u8 *newText);
 
 // Ends the text after its first characterCount characters and the one that follows them.
 void TruncateMovieText(CMOVIETEXT *text, int characterCount) {

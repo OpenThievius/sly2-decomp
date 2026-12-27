@@ -27,7 +27,7 @@
 
 extern "C" void RecalcSwXpAll(SW *);
 
-extern "C" void func_001F8F80(SW *, int);
+extern "C" void func_001F8F80(SW *psw, unsigned grf);
 
 /* bits of SO::grfso that mark an object while the groups are gathered */
 #define SO_IN_GROUP 0x8000000UL
@@ -425,13 +425,13 @@ static inline void RotateMatrix3(MATRIX3Q *out, const MATRIX3Q &rotation, const 
     out->row[2] = result.row[2];
 }
 
-extern "C" void SleepXf(SO *, XF *);
+extern "C" void SleepXf(ALO *palo, XF *pxf);
 
-extern "C" void *__as__6VECTORG9VU_VECTOR(void *, QW);
+extern "C" QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 
 extern "C" void NormalizeRotateMatrix3__FP7MATRIX3(MATRIX3Q *);
 
-extern "C" void func_001F38A8(GEOM *);
+extern "C" void func_001F38A8(struct GEOM *pgeom);
 
 extern "C" void func_001F4D50(SO *);
 
@@ -443,8 +443,8 @@ extern "C" void SleepSo(SO *pso)
     XF *pxfAngular = pso->pxfAngular;
     VECTOR *pvelLinear = (VECTOR *)&pxfLinear->vel;
     VECTOR *pvelAngular = (VECTOR *)&pxfAngular->vel;
-    SleepXf(pso, pxfLinear);
-    SleepXf(pso, pxfAngular);
+    SleepXf((ALO *)pso, pxfLinear);
+    SleepXf((ALO *)pso, pxfAngular);
     QW pos = pxfLinear->mat.row[3];
     scale.q = VectorFromFloat(g_2dded0.dt * -0.5f);
     QW posNew = ScaleAddX(pos, pxfLinear->vel, scale.q);
@@ -472,7 +472,7 @@ extern "C" void SleepSo(SO *pso)
     func_001F4D50(pso);
 }
 
-extern "C" void WakeXf(SO *, XF *);
+extern "C" void WakeXf(ALO *palo, XF *pxf);
 
 extern "C" QW ConvertXfVec(XF *, XF *, QW);
 
@@ -501,7 +501,7 @@ extern "C" void bevy_physics_driver_1f9e70(SO *pso)
     if (!FSameXyzMoved(g_2a2dd0, pso->dposPending)) {
         VECTOR *pdv = (VECTOR *)&pso->dposPending;
         changed = 1;
-        WakeXf(pso, pxfLinear);
+        WakeXf((ALO *)pso, pxfLinear);
         dv = ConvertXfVec(0, pxfLinear->pxfParent, pso->dposPending);
         ClearXyz(pdv);
         pxfLinear->vel = VectorAdd(pxfLinear->vel, dv);
@@ -511,7 +511,7 @@ extern "C" void bevy_physics_driver_1f9e70(SO *pso)
     if (!FSameXyzMoved(g_2a2dd0, pso->drotPending)) {
         VECTOR *pdw = (VECTOR *)&pso->drotPending;
         changed = 1;
-        WakeXf(pso, pxfAngular);
+        WakeXf((ALO *)pso, pxfAngular);
         dw = ConvertXfVec(0, pxfAngular->pxfParent, pso->drotPending);
         ClearXyz(pdw);
         pxfAngular->vel = VectorAdd(pxfAngular->vel, dw);
@@ -545,7 +545,7 @@ extern "C" void func_001FA328(SO *pso)
         if (!FSameXyz(g_2a2dd0, pso->dposPending)) {
             XF *pxf = pso->pxfLinear;
             VECTOR *pdv = (VECTOR *)&pso->dposPending;
-            WakeXf(pso, pxf);
+            WakeXf((ALO *)pso, pxf);
             QW dv = VectorFromQuad(ConvertXfVec(0, pxf->pxfParent, *(QW *)pdv));
             pdv->z = 0;
             pdv->y = 0;
@@ -556,7 +556,7 @@ extern "C" void func_001FA328(SO *pso)
         if (!FSameXyz(g_2a2dd0, pso->drotPending)) {
             XF *pxf = pso->pxfAngular;
             VECTOR *pdv = (VECTOR *)&pso->drotPending;
-            WakeXf(pso, pxf);
+            WakeXf((ALO *)pso, pxf);
             QW dv = VectorFromQuad(ConvertXfVec(0, pxf->pxfParent, *(QW *)pdv));
             pdv->z = 0;
             pdv->y = 0;
@@ -577,7 +577,7 @@ extern "C" void func_001FA528(SO *pso)
         XF *pxf = pso->pxfLinear;
         VECTOR *pdpos = (VECTOR *)&pso->dposPending;
         changed = 1;
-        WakeXf(pso, pxf);
+        WakeXf((ALO *)pso, pxf);
         QW moved = ConvertXfVec(0, pxf->pxfParent, pso->dposPending);
         ClearXyz(pdpos);
         __as__6VECTORG9VU_VECTOR(&pxf->mat.row[3], VectorAdd(pxf->mat.row[3], moved));
@@ -588,7 +588,7 @@ extern "C" void func_001FA528(SO *pso)
         XF *pxf = pso->pxfAngular;
         VECTOR *pdrot = (VECTOR *)&pso->drotPending;
         changed = 1;
-        WakeXf(pso, pxf);
+        WakeXf((ALO *)pso, pxf);
         QW moved = ConvertXfVec(0, pxf->pxfParent, pso->drotPending);
         ClearXyz(pdrot);
         MATRIX3Q *pmat = (MATRIX3Q *)&pxf->mat;
@@ -673,7 +673,8 @@ QW DvFromImpulse(SO *so, QW impulse)
     return ApplyConstrLocal(&so->pphys->cnstrForce, so->pxfLinear, dv);
 }
 
-extern "C" QW PosLoWorld(SO *);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 
 QW DwFromTorque(SO *, QW);
 
@@ -766,7 +767,7 @@ extern "C" void func_001FADD0(SO *pso, QW *avel, QW pos, VECTOR *pvelocity)
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(void *, s32, s32, s32);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 
@@ -780,17 +781,17 @@ extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
 
-extern s32 B_004520A8;
+extern SLOTHEAP B_004520A8;
 
-extern s32 B_004520D0;
+extern SLOTHEAP B_004520D0;
 
-extern s32 B_004520F8;
+extern SLOTHEAP B_004520F8;
 
-extern s32 B_00452120;
+extern SLOTHEAP B_00452120;
 
-extern s32 B_00452148;
+extern SLOTHEAP B_00452148;
 
-extern s32 B_00452170;
+extern SLOTHEAP B_00452170;
 
 void StaticInitSlotheaps_1fae18(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {

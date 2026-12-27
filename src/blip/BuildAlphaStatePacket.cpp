@@ -13,7 +13,8 @@ extern "C" void AllocStatic__4DMASiP2QW(GIFS *, int, QW **);
 extern "C" void AddPrimPack__4GIFSiiUl(GIFS *, int, int, u64);
 extern "C" void PackAD__4GIFSll(GIFS *, s64, s64);
 extern "C" void AddPrimBulk__4GIFSiiiUlPP2QW(GIFS *, int, int, int, u64, QW **);
-extern "C" void EndDmaCnt__4DMAS(GIFS *);
+struct DMAS;
+extern "C" void EndDmaCnt__4DMAS(DMAS *dmas);
 
 /* Builds the packet that starts a particle texture frame: depth test, the blend with
    `subtractedTerm`, then the head of its list of quads. */

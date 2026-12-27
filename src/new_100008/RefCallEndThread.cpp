@@ -2,8 +2,8 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
+#include "jsg.h"
 struct JSG;
-extern "C" void AddSeqRecordEndThread(JSG *);
 
 extern "C" CRef RefCallEndThread(JSG *jsg, int count, CRef *args)
 {

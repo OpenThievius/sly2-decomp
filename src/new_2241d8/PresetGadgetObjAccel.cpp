@@ -9,7 +9,8 @@
 
 extern "C" {
 void AddSoGravityAcceleration(SO *);
-QW PosLoWorld(LO *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 MATRIX3Q *PmatLoWorld(LO *);
 MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW, QW);
 void TiltMatUpright__FP7MATRIX3N20(MATRIX3Q *, MATRIX3Q *, MATRIX3Q *);

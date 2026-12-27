@@ -38,7 +38,8 @@ extern "C" void func_0021D2C8(TGTXFM *ptarget) {
 }
 
 extern "C" {
-void RemoveAloHierarchy(void *);
+struct LO;
+void RemoveAloHierarchy(LO *plo);
 
 void RemoveDlEntry(DL *, void *);
 
@@ -57,7 +58,8 @@ void RemoveTarget(TGTXFM *ptarget) {
 extern "C" {
 void AppendDlEntry(DL *, void *);
 
-void func_001A6178(void *);
+struct LO;
+void func_001A6178(LO *plo);
 
 void AddTarget(TGTXFM *ptarget) {
     func_001A6178(ptarget);
@@ -114,7 +116,7 @@ extern "C" void func_0021D498(LOOKSPOT *plookspot) {
 extern "C" {
 struct SLOTHEAP;
 
-struct SLOTHEAP *CreateSlotheapSwAlign(struct SLOTHEAP *heap, s32 slotSize, s32 slotCount, s32 alignment);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 // The node heaps every module shares, and how many modules have asked for each.
 extern s32 B_002DD2E0; // pairs

@@ -3,10 +3,12 @@
 #include "vu0inline.h"
 #include "pzo_hide.h"
 extern "C" {
-void UpdateSo(GRAB *);
+struct SO;
+void UpdateSo(SO *pso);
 QW PosLoWorld(void *);
-int func_0017F550(GRAB *);
-void func_001815E8(GRAB *, int);
+struct SOHIT;
+s32 func_0017F550(SOHIT *psohit);
+void func_001815E8(struct GRAB *grab, s32 state);
 extern float g_2be880;
 extern void *g_2dfb80;
 }

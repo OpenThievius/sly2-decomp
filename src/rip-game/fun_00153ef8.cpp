@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 struct SENSOR;
 struct LO;
-extern "C" void AddSensorLo(SENSOR *, LO *);
+extern "C" void AddSensorLo(struct SENSOR *sensor, struct LO *object);
 
 /* Has the sensor watch an object unless it is the one to leave out. */
 extern "C" void func_00153EF8(SENSOR *sensor, void *excluded, LO *object)

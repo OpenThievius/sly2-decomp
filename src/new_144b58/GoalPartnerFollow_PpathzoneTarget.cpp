@@ -7,8 +7,10 @@
 struct PATHZONE;
 
 extern "C" {
-int FIsBasicDerivedFrom(LO *plo, int index);
-QW PosLoWorld(LO *plo);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
+struct LO;
+s128 PosLoWorld(LO *plo);
 PATHZONE *PpathzoneFindPos(QW pos, int flag);
 
 PATHZONE *GoalPartnerFollow_PpathzoneTarget(GOALPARTNERFOLLOW *pgoal)

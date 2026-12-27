@@ -7,12 +7,15 @@ extern SW B_003DD490;
 extern "C" {
 void InvertMatrix4Affine(MATRIX4 *, MATRIX4 *);
 void __ml__FRC7MATRIX4T0(MATRIX4 *, const MATRIX4 *, const MATRIX4 *);
-void *__as__6VECTORG9VU_VECTOR(void *, QW);
+QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 void DiscardSoXps(SO *);
 void WakeXf(SO *, XF *);
-QW PosLoWorld(SO *);
-void *PpathzoneFindPos(QW, int);
-void func_001F37C8(SO *, void *);
+struct LO;
+s128 PosLoWorld(LO *plo);
+struct PATHZONE;
+PATHZONE *PpathzoneFindPos(QW pos, s32 fAllowDefault);
+struct PATHZONE;
+void func_001F37C8(SO *so, PATHZONE *region);
 }
 extern "C" void TranslateSoToPos(SO *pso, QW pos)
 {

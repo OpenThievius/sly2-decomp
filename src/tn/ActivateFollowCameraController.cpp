@@ -8,6 +8,7 @@
 #include "tnfn.h"
 #include "cplcy.h"
 #include "emitter_font_api.h"
+#include "util_splice_bif_api.h"
 
 extern "C" {
 void ActivateCplcy(CPLCY *pcplcy, SO *pso, void *pv); // the base policy does not read pv
@@ -16,7 +17,6 @@ void GetCmCpdefi__FP2CMP2SOfP6CPDEFI(CM *pcm, SO *pso, CPDEFI *pcpdefi);
 void GetTnfnNose__FP4TNFNP6CPDEFIP6VECTORP2TN(TNFN *ptnfn, CPDEFI *pcpdefi, QW *pposNose, TN *ptn);
 int FIsBasicDerivedFrom(void *pbasic, int cid);
 void FindCrvClosestPointAll(void *pcrv, QW pos, int arg2, QW *pposClosest, int arg4, int arg5, float *psClosest);
-void ConvertOffsetToSpherical(QW vector, float *pradPan, float *pradTilt, float *psRadius);
 QW ComputeDirectionFromAngles(float radPan, float radTilt, float sRadius);
 void SetResetFlag__FP2CM(CM *pcm);
 extern TNFN D_002C4120; /* the steering used without a tunnel */

@@ -3,7 +3,7 @@
 extern "C" {
 
 void ActivateCplcy();
-void SetCmNearClip(struct CM *, f32);
+void SetCmNearClip(CM *pcm, f32 sNearClip);
 extern struct CM B_002DDF40;
 
 void ActivateCpattach(s32 unused, struct CPATTACHSOURCE *source) {

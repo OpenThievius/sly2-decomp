@@ -3,7 +3,7 @@
 #include "xf.h"
 
 extern "C" {
-void func_0022C818(ALO *palo, XF *pxf);
+void func_0022C818(void *palo, XF *pxf);
 extern QW g_2a2dd0;
 
 /* sets the goal of the transform from the look-at: its target, at rest */

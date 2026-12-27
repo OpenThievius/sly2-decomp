@@ -6,8 +6,8 @@
 /* the sgs of the animation goal of each state */
 struct SGSTABLE { union { struct { BYTES8 a; BYTES8 b; int c; }; int asgs[5]; }; };
 extern "C" const SGSTABLE RO_002A55A0;
-extern "C" void Goal_Pop(void *);
-extern "C" void func_001EF038(GOALB0 *);
+extern "C" void Goal_Pop(GOAL **ppgoal);
+extern "C" void func_001EF038(GOAL *goal);
 extern "C" GOALANIM *func_00205438(STEPGUARD *, int);
 void func_0017A8C8(GOALB0 *pgoal, int state)
 {

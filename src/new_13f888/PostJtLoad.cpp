@@ -5,27 +5,35 @@
 #include "jt.h"
 #include "xf.h"
 #include "sw.h"
+#include "soproperty.h"
 extern "C" {
-void PostStepLoad(JT *);
-void SetSoProperties(void *, int, void *);
-void func_001959C0(void *);
-void LoadAttach(void *);
+struct STEP;
+void PostStepLoad(STEP *pstep);
+struct SOPROPERTY;
+void SetSoProperties(SO *pso, int cproperty, const SOPROPERTY *aproperty);
+struct JMP;
+void func_001959C0(JMP *pjmp);
+struct ATTACH;
+void LoadAttach(ATTACH *pattach);
 void func_0019F3F0(void *);
 void PostJtLoadZap__FP2JT(void *);
-void PostBinocLoad(void *);
-void CarryThrow_EnsureBlends(void *);
-void PostJtLoadPipe(void *);
+void PostBinocLoad(BINOC *pbinoc);
+struct CARRYTHROW;
+void CarryThrow_EnsureBlends(CARRYTHROW* pcarry);
+struct JTPIPEBLEND;
+void PostJtLoadPipe(JTPIPEBLEND *ppipe);
 int CploFindSwObjects_thunk(SW *, int, int, void *, int, void **);
 void *AllocateZeroedFrontMemory(ALLOCREQ *);
-void bevy_player_p18_gadget_refill(void *, int);
+void bevy_player_p18_gadget_refill(JT *pjt, int fForce);
 void *PalertEnsure(void *);
 void SetSoMass__FP2SOf(void *, float);
-QW PosLoWorld(void *);
-QW *PmatLoWorld(void *);
+struct LO;
+s128 PosLoWorld(LO *plo);
+MATRIX4 *PmatLoWorld(LO *plo);
 void QueueSwCallback(SW *, void *, PMFARG, int);
 void LoadJtGadgetSlots(JT *);
 extern SW B_003DD490;
-extern char D_002BC9F0[];
+extern SOPROPERTY D_002BC9F0[];
 extern const PMFCONSTANT D_002A4D10;
 }
 extern "C" void PostJtLoad(JT *self)
@@ -35,13 +43,13 @@ extern "C" void PostJtLoad(JT *self)
     QW matRoot[3];
     PostStepLoad(self);
     SetSoProperties(self, 0x35, D_002BC9F0);
-    func_001959C0(self->PvJmp());
-    LoadAttach(self->PvAttach());
+    func_001959C0((JMP *)self->PvJmp());
+    LoadAttach((ATTACH *)self->PvAttach());
     func_0019F3F0(self->PvPart9E0());
     PostJtLoadZap__FP2JT(self->PvZap());
-    PostBinocLoad(self->PvBinoc());
-    CarryThrow_EnsureBlends(self->PvCarry());
-    PostJtLoadPipe(self->PvPipe());
+    PostBinocLoad((BINOC *)self->PvBinoc());
+    CarryThrow_EnsureBlends((CARRYTHROW *)self->PvCarry());
+    PostJtLoadPipe((JTPIPEBLEND *)self->PvPipe());
     int count = CploFindSwObjects_thunk(&B_003DD490, 0x401, 0x2AB, self, 0x10, found);
     if (count != 0) {
         ALLOCREQ *prequest = &request;
@@ -64,10 +72,10 @@ extern "C" void PostJtLoad(JT *self)
     SetSoMass__FP2SOf(self, 0.25f);
     if (self->axf->dof == 0) {
         QW position = PosLoWorld(self);
-        QW *matrix = PmatLoWorld(self);
-        matRoot[0] = matrix[0];
-        matRoot[1] = matrix[1];
-        matRoot[2] = matrix[2];
+        MATRIX4 *matrix = PmatLoWorld(self);
+        matRoot[0] = matrix->row[0];
+        matRoot[1] = matrix->row[1];
+        matRoot[2] = matrix->row[2];
         XF *pxf = self->axf;
         memset(pxf, 0, sizeof(pxf->mat));
         pxf->mat.mat[3][3] = 1.0f;

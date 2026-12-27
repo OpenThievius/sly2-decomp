@@ -1,9 +1,8 @@
 #include "sly2.h"
 #include "screen.h"
 #include "gifs.h"
+#include "gifs_api.h"
 extern "C" {
-void AddPrimBulk__4GIFSiiiUlPP2QW(GIFS *, int, int, int, u64, QW **);
-void EndGifPacket(GIFS *);
 void AllocStatic__4DMASiP2QW(GIFS *, int, void *);
 extern s64 B_002DEBF0;
 extern char B_004421B0[];

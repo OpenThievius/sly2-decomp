@@ -54,7 +54,7 @@ extern "C" void LoadXfMirrors(SO *palo, Bis *pbis)
 
 extern "C" MATRIX4 InvertMatrix4Affine(MATRIX4 *);
 
-extern "C" void __as__6VECTORG9VU_VECTOR(void *, QW);
+extern "C" QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 
 extern "C" void NormalizeRotateMatrix3__FP7MATRIX3(MATRIX3Q *);
 

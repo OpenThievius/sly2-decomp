@@ -7,10 +7,12 @@ struct LOOTTEXT { int field_0x0; int sid; int field_0x8; };
 extern "C" {
 extern SW B_003DD490;
 extern LOOTTEXT D_002C3288[];
-void *PpoSwFocusBase(SW *);
-int FIsBasicDerivedFrom(void *, int);
+struct PO;
+PO *PpoSwFocusBase(SW *psw);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 char *PchzStringFromId(SW *, int);
-char *strcpy(char *, const char *);
+char *strcpy(char *destination, char *source);
 }
 void func_00211420(char *pchzDest)
 {

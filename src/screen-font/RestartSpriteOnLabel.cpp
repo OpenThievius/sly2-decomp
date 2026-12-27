@@ -3,7 +3,6 @@
 
 extern "C" {
 void ClearSle(void *);
-int IinstFindFreeSprite(SPRITE *);
 void StartSpriteInstance(float, SPRITE *, int, int, AFFINE2D *, RGBA *, RGBA *);
 
 // Restarts the first placed instance of a sprite on a label, looking through the slots (the root sprite's when none are

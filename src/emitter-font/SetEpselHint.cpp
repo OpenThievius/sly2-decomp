@@ -2,7 +2,8 @@
 #include "epsel.h"
 #include "clock.h"
 extern "C" {
-int PlayBlotSpriteLabel(EPSEL *, int);
+struct BLOT;
+void PlayBlotSpriteLabel(BLOT *blot, int label);
 void SetEpselHint(EPSEL *pepsel, s32 hint) {
     if (pepsel->hint != hint) {
         if (hint != 0) {

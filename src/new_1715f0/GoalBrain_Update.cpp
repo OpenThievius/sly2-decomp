@@ -10,29 +10,31 @@
 #include "jtzappart.h"
 struct HITFX;
 extern "C" {
-int FGoalAnimDone(GOALANIM *);
-int FGoalNoticeDone(GOALNOTICE *);
-int FGuardScriptDone(GOAL *);
-int FIsBasicDerivedFrom(void *, int);
-void GoalBrain_AbsorbDamage(GOALBRAIN *, int, sptr);
+s32 FGoalAnimDone(struct GOALANIM *goal);
+s32 FGoalNoticeDone(struct GOALNOTICE *goal);
+s32 FGuardScriptDone(struct GUARDSCRIPTBEH *beh);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
+void GoalBrain_AbsorbDamage(GOAL *goal, int damage, sptr source);
 void GoalBrain_ChooseNextCommand(GOALBRAIN *);
-int GoalBrain_FGotoTargetInWorld(GOALBRAIN *);
+u64 GoalBrain_FGotoTargetInWorld(GOALBRAIN *pbrain);
 void GoalBrain_SetCommand(GOALBRAIN *, GOALCMD *);
 void HitFx_Remove(HITFX *);
 HITFX *PhitfxChooseForGuard(STEPGUARD *, HITFX *);
-QW PosLoWorld(LO *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 void SetSearchGoal(GOALSEARCH *, GOAL *);
 HITFX *SpawnSwHitFx(SW *, int, QW, STEPGUARD *);
-int func_00172550(GOALSEARCH *);
+s32 func_00172550(struct GOALSEARCH *goal);
 void *func_00174898(LO *);
-int func_00177D20(GOALBRAIN *);
-int func_0017A9C0(GOAL *);
-int func_0017DE40(GOAL *);
-int func_0017EAE8(GOAL *);
+s32 func_00177D20(struct GOALBRAIN *goal);
+s32 func_0017A9C0(struct GOALB0 *pgoal);
+s32 func_0017DE40(struct GOALFLEE *pgoal);
+int func_0017EAE8(GOALSNAPTOPOINT *pgoal);
 void func_001EEF98();
-int func_001EF0A8(GOALBRAIN *);
+s32 func_001EF0A8(GOAL *goal);
 int func_00208B38(STEPGUARD *, LO *);
-float func_00208BB0(STEPGUARD *);
+float func_00208BB0(void *pguard);
 extern SW B_003DD490;
 
 /* go for the target: flee it when func_00208B38 says so, else an animation goal aimed at it */
@@ -134,7 +136,7 @@ void GoalBrain_Update(GOALBRAIN *goal) {
             break;
         }
         case GOALCMDK_Script:
-            if (FGuardScriptDone(goal->pgoalChild)) GoalBrain_ChooseNextCommand(goal);
+            if (FGuardScriptDone((struct GUARDSCRIPTBEH *)goal->pgoalChild)) GoalBrain_ChooseNextCommand(goal);
             break;
         case GOALCMDK_Notice:
         {
@@ -219,7 +221,7 @@ void GoalBrain_Update(GOALBRAIN *goal) {
             break;
         }
         case GOALCMDK_B0:
-            if (func_0017A9C0(goal->pgoalChild)) GoalBrain_ChooseNextCommand(goal);
+            if (func_0017A9C0((struct GOALB0 *)goal->pgoalChild)) GoalBrain_ChooseNextCommand(goal);
             break;
         case GOALCMDK_HitA1:
             if (FGoalAnimDone((GOALANIM *)goal->pgoalChild)) GoalBrain_ChooseNextCommand(goal);
@@ -228,10 +230,10 @@ void GoalBrain_Update(GOALBRAIN *goal) {
             if (FGoalAnimDone((GOALANIM *)goal->pgoalChild)) GoalBrain_ChooseNextCommand(goal);
             break;
         case GOALCMDK_SnapToPoint:
-            if (func_0017EAE8(goal->pgoalChild)) GoalBrain_ChooseNextCommand(goal);
+            if (func_0017EAE8((GOALSNAPTOPOINT *)goal->pgoalChild)) GoalBrain_ChooseNextCommand(goal);
             break;
         case GOALCMDK_Flee:
-            if (func_0017DE40(goal->pgoalChild)) GoalBrain_ChooseNextCommand(goal);
+            if (func_0017DE40((struct GOALFLEE *)goal->pgoalChild)) GoalBrain_ChooseNextCommand(goal);
             break;
         default:
             break;

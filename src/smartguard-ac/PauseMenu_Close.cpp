@@ -1,7 +1,7 @@
 #include "pausemenu.h"
 
 extern "C" {
-void PauseMenu_SetState(PAUSEMENU *pmenu, s32 state);
+void PauseMenu_SetState(PAUSEMENU *pmenu, unsigned state);
 
 /* Closes the whole menu from any depth. */
 void PauseMenu_Close(PAUSEMENU *pmenu) {

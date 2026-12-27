@@ -10,7 +10,7 @@ extern SW B_003DD490;
 extern int g_2dd318; // how many blots stop the game clock
 extern int g_2be538; // the frame count
 extern "C" {
-void SetClockRate(void *, int, float);
+void SetClockRate(CLOCK *clocks, int index, float rate);
 void PrepareBlotMovie(BLOT *);
 void ReleaseBlotMovie(BLOT *);
 void StopBlotLabel(BLOT *);

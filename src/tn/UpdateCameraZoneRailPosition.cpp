@@ -11,7 +11,8 @@ struct CPDEFI;
 struct TNFN;
 void GetTnfnNose__FP4TNFNP6CPDEFIP6VECTORP2TN(TNFN *, CPDEFI *, VECTOR *, TN *);
 extern "C" void FindCrvClosestPointFromS(void *, QW, float, int, int, int, int, float *);
-extern "C" QW ConvertAloPos(void *, TN *, QW);
+struct LO;
+extern "C" QW ConvertAloPos(LO *from, LO *to, QW position);
 extern "C" float atan2f(float, float);
 
 // Finds the point of the tunnel closest to the camera's nose: along its curve, or around the fake cylinder.

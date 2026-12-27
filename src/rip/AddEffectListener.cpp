@@ -3,7 +3,7 @@
 #include "rip.h"
 extern SW B_003DD490;
 extern "C" {
-void *PvAllocSlotheapImpl(struct SLOTHEAP *slotheap);
+char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
 
 /* Has the object told when the effect ends (ReleaseEffect). */
 void AddEffectListener(struct RIP *effect, struct LO *object) {

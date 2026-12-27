@@ -317,4 +317,12 @@ void func_001B5D30(MURRAY *m, int focus);
 }
 #endif
 
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void DetachMurrayObject(MURRAY *pmurray);
+void func_001B8D30(MURRAY *pmurray, int state);
+}
+#endif
+
 #endif

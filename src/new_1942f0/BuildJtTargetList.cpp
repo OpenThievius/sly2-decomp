@@ -72,13 +72,15 @@ extern f32 RO_002BF664;
 extern f32 RO_002BF70C;
 
 extern "C" {
-int FIsPoSwFocusBase(JT *);
+struct PO;
+s32 FIsPoSwFocusBase(PO *ppo);
 void *memset(void *, int, unsigned int);
-QW PosLoWorld(JT *);
-void InsertTargetCandidate(void *, JT *, QW, void *, TARGET *, int, TGT *);
-int FIsBasicDerivedFrom(void *, int);
+struct LO;
+s128 PosLoWorld(LO *plo);
+void InsertTargetCandidate(void *pv, JT *pjt, QW posFrom, LO *plo, TARGET *ptarget, int ctgt, TGT *atgt);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 void EmitTargetSparkles(SW *, JT *, int, TGT *);
-void UpdateSwTargetList(SW *, JT *, int, TGT *);
 int func_001DA5B0(HUD *);
 POOLO *PpoolFromLoClone(LO *);
 void ClearHudLabel(HUD *, int);
@@ -103,40 +105,40 @@ extern "C" void BuildJtTargetList(void *pv, JT *pjt, int grf)
         QW posJt = PosLoWorld(pjt);
         if (grf & 8) {
             for (TGTOBJA *p = (TGTOBJA *)B_003E13F0.head; p; p = (TGTOBJA *)p->dleTarget.next)
-                InsertTargetCandidate(pv, pjt, posJt, p, p, 4, atgt);
+                InsertTargetCandidate(pv, pjt, posJt, (LO *)p, p, 4, atgt);
         }
         if (grf & 0x10) {
             for (TGTOBJB *p = (TGTOBJB *)B_003E13FC.head; p; p = (TGTOBJB *)p->dleTarget.next)
-                InsertTargetCandidate(pv, pjt, posJt, p, p, 4, atgt);
+                InsertTargetCandidate(pv, pjt, posJt, (LO *)p, p, 4, atgt);
         }
         if (grf & 0x80) {
             for (TGTOBJB *p = (TGTOBJB *)B_003E1414.head; p; p = (TGTOBJB *)p->dleTarget.next)
-                InsertTargetCandidate(pv, pjt, posJt, p, p, 4, atgt);
+                InsertTargetCandidate(pv, pjt, posJt, (LO *)p, p, 4, atgt);
         }
         if (grf & 4) {
             for (TGTOBJC *p = (TGTOBJC *)B_003E1438.head; p; p = (TGTOBJC *)p->dleTarget.next)
-                InsertTargetCandidate(pv, pjt, posJt, p, p, 4, atgt);
+                InsertTargetCandidate(pv, pjt, posJt, (LO *)p, p, 4, atgt);
         }
         if (grf & 0x400) {
             for (TGTOBJB *p = (TGTOBJB *)B_003E13D8.head; p; p = (TGTOBJB *)p->dleTarget.next)
-                InsertTargetCandidate(pv, pjt, posJt, p, p, 4, atgt);
+                InsertTargetCandidate(pv, pjt, posJt, (LO *)p, p, 4, atgt);
         }
         if (grf & 0x200) {
             for (TGTOBJA *p = (TGTOBJA *)B_003E13CC.head; p; p = (TGTOBJA *)p->dleTarget.next)
-                InsertTargetCandidate(pv, pjt, posJt, p, p, 4, atgt);
+                InsertTargetCandidate(pv, pjt, posJt, (LO *)p, p, 4, atgt);
         }
         if (grf & 2) {
             for (TGTOBJA *p = (TGTOBJA *)B_003E13C0.head; p; p = (TGTOBJA *)p->dleTarget.next)
-                InsertTargetCandidate(pv, pjt, posJt, p, p, 4, atgt);
+                InsertTargetCandidate(pv, pjt, posJt, (LO *)p, p, 4, atgt);
         }
         if (grf & 1) {
             for (TGTLO *p = (TGTLO *)B_003E13B4.head; p; p = (TGTLO *)p->dleList.next)
                 if ((p->grf & 1) && FIsBasicDerivedFrom(p, 0x13))
-                    InsertTargetCandidate(pv, pjt, posJt, p, p, 4, atgt);
+                    InsertTargetCandidate(pv, pjt, posJt, (LO *)p, p, 4, atgt);
         }
         if (grf & 0x20) {
             for (TGTOBJB *p = (TGTOBJB *)B_003E1408.head; p; p = (TGTOBJB *)p->dleTarget.next)
-                InsertTargetCandidate(pv, pjt, posJt, p, p, 4, atgt);
+                InsertTargetCandidate(pv, pjt, posJt, (LO *)p, p, 4, atgt);
         }
         for (ctgt = 4; ctgt > 0 && atgt[ctgt - 1].oid == 0; ctgt--)
             ;

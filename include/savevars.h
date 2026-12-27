@@ -103,4 +103,11 @@ void SnapshotSaveData(SAVEVARS *vars, SAVEDATA *data);
 }
 #endif
 
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+SAVEPATH *PpathConcatStack(SAVEPATH *a, SAVEPATH *b);
+}
+#endif
+
 #endif

@@ -2,7 +2,6 @@
 #include "hudlabel.h"
 #include "sly2.h"
 extern "C" void ClearHudLabel(HUDLABEL *, int);
-extern "C" void SetHudLabelState(HUDLABEL *, int);
 
 // Shows the label for tHold, or queues it behind the one being shown.
 void ShowHudLabel(HUDLABEL *phudlabel, int label, float tHold) {

@@ -20,7 +20,8 @@ extern "C" void func_001B4438(SO *pso) {
 
 extern "C" void *InitRenderNodeStack(void *);
 
-extern "C" void RenderGlobsetTree(void *, void *);
+struct GLOBSET;
+extern "C" void RenderGlobsetTree(void *pstack, GLOBSET *pglobset);
 
 extern "C" void RenderGlobset(void *, int, int, float, float);
 

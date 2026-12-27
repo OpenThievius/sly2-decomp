@@ -29,13 +29,14 @@ enum {
 };
 
 extern "C" {
-void func_001A5EE8(void *ploPrize, MATRIX4 *pmat, f32 scale, f32 alpha);
-void func_001F3C70(PrizeSpewer *pspewer);
+void func_001A5EE8(LO *lo, MATRIX4 *world, float uAlpha, float uAlphaOther);
+struct SO;
+void func_001F3C70(SO *pso);
 
 void RenderPrizeSpewer(PrizeSpewer *pspewer) {
     func_001F3C70(pspewer);
     if (pspewer->ploPrize != 0) {
-        func_001A5EE8(pspewer->ploPrize, &pspewer->pxf->matWorld, 1.0f, 1.0f);
+        func_001A5EE8((LO *)pspewer->ploPrize, &pspewer->pxf->matWorld, 1.0f, 1.0f);
     }
 }
 
@@ -48,35 +49,38 @@ void ClearPrizeSpewer(PrizeSpewer *pspewer)
     pspewer->pxf = 0;
 }
 
-extern "C" int FIsBasicDerivedFrom(void *, int);
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
-extern "C" void *PloLeaseCloneObject(void *, int);
+struct CLONEPOOL;
+extern "C" LO *PloLeaseCloneObject(CLONEPOOL *ppool, int fTakeInWorld);
 
-extern "C" void SelectCoinLootDef(void *, int);
+struct COIN;
+extern "C" void SelectCoinLootDef(COIN *coin, int id);
 
-extern "C" XF *func_001F4C58(PrizeSpewer *, int, int);
+struct SO;
+extern "C" XF *func_001F4C58(SO *pso, int oid, int dof);
 
 int SetPrizeSpewerObject(PrizeSpewer *pspewer, void *pobject, int idLoot, int oidSpawn)
 {
     if (pspewer->ploPrize != 0)
         return PRIZE_SPEWER_FULL;
     pspewer->ploTemplate = 0;
-    if (FIsBasicDerivedFrom(pobject, 6) != 0) {
+    if (FIsBasicDerivedFrom((BASIC *)pobject, 6) != 0) {
         pspewer->ploTemplate = pobject;
-        void *ploClone = PloLeaseCloneObject(pobject, 0);
+        void *ploClone = PloLeaseCloneObject((CLONEPOOL *)pobject, 0);
         pspewer->ploPrize = ploClone;
         if (ploClone == 0) {
             pspewer->ploTemplate = 0;
             return PRIZE_SPEWER_CLONE_FAILED;
         }
     } else {
-        if (FIsBasicDerivedFrom(pobject, CID_SO) == 0)
+        if (FIsBasicDerivedFrom((BASIC *)pobject, CID_SO) == 0)
             return PRIZE_SPEWER_WRONG_CLASS;
         pspewer->ploPrize = pobject;
     }
-    if (FIsBasicDerivedFrom(pspewer->ploPrize, CID_COIN) != 0)
-        SelectCoinLootDef(pspewer->ploPrize, idLoot);
-    if (FIsBasicDerivedFrom(pspewer->ploPrize, CID_DPRIZE) != 0) {
+    if (FIsBasicDerivedFrom((BASIC *)pspewer->ploPrize, CID_COIN) != 0)
+        SelectCoinLootDef((COIN *)pspewer->ploPrize, idLoot);
+    if (FIsBasicDerivedFrom((BASIC *)pspewer->ploPrize, CID_DPRIZE) != 0) {
         DPRIZE *pdprize = (DPRIZE *)pspewer->ploPrize;
         pdprize->SetDprizes(DPRIZES_HIDDEN);
     } else {
@@ -106,7 +110,7 @@ extern "C" QW D_002C0D60;       /* the prizes' gravity */
 
 extern "C" PO *PpoSwFocusBase(SW *);
 
-extern "C" QW PosLoWorld(void *);
+extern "C" s128 PosLoWorld(LO *plo);
 
 extern "C" float GRandInRange(float, float);
 
@@ -152,7 +156,7 @@ extern "C" LO *SpewPrizes(PrizeSpewer *pspewer, int cprize)
         if (iprize == 0) {
             plo = (LO *)pspewer->ploPrize;
         } else {
-            plo = (LO *)PloLeaseCloneObject(pspewer->ploTemplate, 0);
+            plo = (LO *)PloLeaseCloneObject((CLONEPOOL *)pspewer->ploTemplate, 0);
             if (plo && FIsBasicDerivedFrom(plo, CID_DPRIZE))
                 ((DPRIZE *)plo)->SetDprizes(DPRIZES_HIDDEN);
         }
@@ -161,7 +165,7 @@ extern "C" LO *SpewPrizes(PrizeSpewer *pspewer, int cprize)
         if (!ploFirst)
             ploFirst = plo;
         QW posStart = pspewer->pxf->matWorld.row[3];
-        QW posPlayer = PosLoWorld(PpoSwFocusBase(&B_003DD490));
+        QW posPlayer = PosLoWorld((LO *)(PpoSwFocusBase(&B_003DD490)));
         float rad = GRandInLm(&D_FLT_002C0CF0);
         QW offset = ComputePolarOffset(rad, GRandInLm(&D_FLT_002C0CF8), -75.0f);
         MATRIX3Q mat;
@@ -189,7 +193,7 @@ extern "C" LO *SpewPrizes(PrizeSpewer *pspewer, int cprize)
 extern "C" {
 struct SLOTHEAP;
 
-struct SLOTHEAP *CreateSlotheapSwAlign(struct SLOTHEAP *heap, s32 slotSize, s32 slotCount, s32 alignment);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 // The node heaps every module shares, and how many modules have asked for each.
 extern s32 B_002DD2E0; // pairs

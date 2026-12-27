@@ -2,11 +2,16 @@
 #include "sly2.h"
 #include "bomb.h"
 extern QW g_2a2dd0;
-extern "C" void func_001A58D0(void *, void *, int);
-extern "C" void func_001F4898(void *, QW);
-extern "C" void func_001F4930(void *, QW);
-extern "C" void SetSoCnstrForce(void *, int);
-extern "C" void SetSoCnstrTorque(void *, int);
+struct LO;
+extern "C" void func_001A58D0(LO *plo, LO *ploParent, int grf);
+struct SO;
+extern "C" void func_001F4898(SO *pso, QW velocity);
+struct SO;
+extern "C" void func_001F4930(SO *pso, QW velocity);
+struct SO;
+extern "C" void SetSoCnstrForce(SO *pso, int cnstr);
+struct SO;
+extern "C" void SetSoCnstrTorque(SO *pso, int cnstr);
 /* Sticks the bomb to an object. */
 void func_0013B250(BOMB *pbomb, LO *plo)
 {

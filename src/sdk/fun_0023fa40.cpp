@@ -25,7 +25,7 @@ struct FrameStateStack_23FA40 {
 };
 unsigned char *func_0023F240(unsigned char *, int *);
 void func_00240328(void);
-void *malloc(unsigned int);
+s32 malloc(unsigned int);
 void free(void *);
 
 /* Executes one call-frame instruction at `code` on `state`; returns the next instruction. */

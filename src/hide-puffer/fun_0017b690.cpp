@@ -4,8 +4,8 @@
 #include "goal.h"
 #include "stepguard.h"
 #include "goals.h"
-extern "C" struct ASEGA *func_00209518(struct ANIMREF *);
-extern "C" int Goal_FHandleMessage(GOALSTAND *, int, ASEGMSG *);
+extern "C" ASEGA *func_00209518(ANIMREF *pref);
+extern "C" s32 Goal_FHandleMessage(void *pgoal, int msgid, void *pv);
 extern "C" int func_0017B690(GOALSTAND *pgoal, int message, ASEGMSG *pmsg)
 {
     if (message == 9 && pgoal->state == 0 && ((GOALANIM *)pgoal->pgoalChild)->panimref != 0 &&

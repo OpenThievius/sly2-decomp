@@ -125,25 +125,25 @@ nextLevel:
     return pcnode;
 }
 
-extern "C" int ReadBufferedS32(void *);
+extern "C" int ReadBufferedS32(BufferedStream *stream);
 
-extern "C" int ReadBufferedS8(void *);
+extern "C" int ReadBufferedS8(BufferedStream *stream);
 
-extern "C" int ReadBufferedS16(void *);
+extern "C" int ReadBufferedS16(BufferedStream *stream);
 
-extern "C" unsigned ReadBufferedU32(void *);
+extern "C" u32 ReadBufferedU32(BufferedStream *stream);
 
-extern "C" unsigned ReadBufferedU16(void *);
+extern "C" u16 ReadBufferedU16(BufferedStream *stream);
 
-extern "C" unsigned ReadBufferedU8(void *);
+extern "C" int ReadBufferedU8(BufferedStream *stream);
 
-extern "C" XF *PxfFromRef(int, void *, int);
+extern "C" XF *PxfFromRef(unsigned ref, ALO *parent, ALO *alo);
 
-extern "C" void ReadBufferedMatrix4(void *, MATRIX4 *);
+extern "C" void ReadBufferedMatrix4(BufferedStream *stream, MATRIX4 *matrix);
 
 extern "C" void SkipBufferedStreamBytes(void *, int);
 
-extern "C" void ReadBufferedStreamBytes(void *, int, void *);
+extern "C" void ReadBufferedStreamBytes(BufferedStream *stream, int byteCount, void *destination);
 
 extern "C" int func_001CB770(SW *, int);
 
@@ -151,7 +151,7 @@ extern "C" CLONEPOOL *PloNew(int, void *, int, int);
 
 extern "C" void InvalidateXfmMatWorld(XFM *);
 
-extern "C" void SetLoGrfzon(LO *, unsigned);
+extern "C" void SetLoGrfzon(LO *plo, int grf);
 
 extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 
@@ -159,11 +159,11 @@ extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 
 extern "C" CFrame *PframeFromSpliceBlock(SW *, int, LO *);
 
-extern "C" void CFramePtr_Assign(void *, CFrame *);
+extern "C" void CFramePtr_Assign(struct CFrame **pptr, struct CFrame *frame);
 
 extern "C" void CFrame_AddParent(CFrame *, CFrame *);
 
-extern "C" int FIsBasicDerivedFrom(void *, int);
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
 extern "C" void LoadOptionsFromBrx__FPvP14BufferedStream(void *, void *);
 
@@ -173,6 +173,7 @@ extern "C" void PopBackMemoryMark(void);
 
 extern "C" PLOARRAY *InitPloarray(PLOARRAY *);
 
+struct SINK;
 extern "C" void InstantiateClone(SW *, int, void *, XF *, int, MATRIX4 *, PLOARRAY *);
 
 extern "C" SCOPE *PcnodeFindOrAddClonePath(SCOPE *, int, int *);
@@ -181,7 +182,7 @@ extern "C" int CploFindSwObjects(SW *, int, int, int, SCOPE *, int, LO **);
 
 extern "C" void func_0022D670(XF *);
 
-extern "C" void func_0022D698(XF *);
+extern "C" void func_0022D698(void *pv);
 
 extern "C" void LoadSwObjectsFromBrx(void *, void *, PLOARRAY *);
 
@@ -204,11 +205,11 @@ static inline void *PvAllocSw(int cb)
 extern "C" void func_001C9B08(SW *psw, void *paloParent, int cid, int oid, int isplice, void *pbis, CPloSink *psink)
 {
     MATRIX4 mat;
-    int idSet = ReadBufferedS32(pbis);
-    int poolMode = ReadBufferedS8(pbis);
-    XF *pxf = PxfFromRef(ReadBufferedS16(pbis), paloParent, 0);
-    ReadBufferedMatrix4(pbis, &mat);
-    unsigned grfzon = ReadBufferedU32(pbis);
+    int idSet = ReadBufferedS32((BufferedStream *)pbis);
+    int poolMode = ReadBufferedS8((BufferedStream *)pbis);
+    XF *pxf = PxfFromRef(ReadBufferedS16((BufferedStream *)pbis), (ALO *)paloParent, 0);
+    ReadBufferedMatrix4((BufferedStream *)pbis, &mat);
+    unsigned grfzon = ReadBufferedU32((BufferedStream *)pbis);
     int iset = func_001CB770(psw, idSet);
     int cloneid = MakeCloneId(iset, psw->acloneset[iset].icloneFree);
     int fNew = poolMode == 1 || (poolMode == -1 && psw->acloneset[iset].field_0x60 != 0);
@@ -224,30 +225,30 @@ extern "C" void func_001C9B08(SW *psw, void *paloParent, int cid, int oid, int i
         int cpalo = set->cpalo;
         if (cpalo > 0)
             plo->radius = set->apalo[cpalo * set->cclone - 1]->radius;
-        plo->coption = ReadBufferedU8(pbis);
+        plo->coption = ReadBufferedU8((BufferedStream *)pbis);
         plo->aoption = (CLONEOPTION *)PvAllocSwClear(plo->coption * sizeof(CLONEOPTION));
         for (int ioption = 0; ioption < plo->coption; ioption++) {
             CLONEOPTION *poption = &plo->aoption[ioption];
-            poption->kind = ReadBufferedS32(pbis);
-            poption->cid = ReadBufferedS16(pbis);
-            int iblock = ReadBufferedS16(pbis);
+            poption->kind = ReadBufferedS32((BufferedStream *)pbis);
+            poption->cid = ReadBufferedS16((BufferedStream *)pbis);
+            int iblock = ReadBufferedS16((BufferedStream *)pbis);
             if (iblock != -1)
                 poption->pframe = PframeFromSpliceBlock(psw, iblock, 0);
             if (poption->kind == CLONEOPTION_POOL) {
-                CFramePtr_Assign(plo, poption->pframe);
-                int cb = ReadBufferedU16(pbis);
+                CFramePtr_Assign(&plo->pframe, poption->pframe);
+                int cb = ReadBufferedU16((BufferedStream *)pbis);
                 if (!FIsBasicDerivedFrom(plo, poption->cid))
                     SkipBufferedStreamBytes(pbis, cb);
                 else
                     LoadOptionsFromBrx__FPvP14BufferedStream(plo, pbis);
             } else {
-                poption->cb = ReadBufferedU16(pbis);
+                poption->cb = ReadBufferedU16((BufferedStream *)pbis);
                 poption->pv = PvAllocSw(poption->cb);
-                ReadBufferedStreamBytes(pbis, poption->cb, poption->pv);
+                ReadBufferedStreamBytes((BufferedStream *)pbis, poption->cb, poption->pv);
             }
         }
-        int cbSkip = ReadBufferedS32(pbis);
-        ReadBufferedS16(pbis);
+        int cbSkip = ReadBufferedS32((BufferedStream *)pbis);
+        ReadBufferedS16((BufferedStream *)pbis);
         SkipBufferedStreamBytes(pbis, cbSkip - 2);
         if (psink)
             psink->Append(1, (LO **)&plo);
@@ -264,11 +265,11 @@ extern "C" void func_001C9B08(SW *psw, void *paloParent, int cid, int oid, int i
                 SetLoGrfzon(plo, grfzon);
         }
         SCOPE *pcnode = PcnodeFindOrAddClonePath(psw->pscopeDefault, 1, &cloneid);
-        int cpatch = ReadBufferedU8(pbis);
+        int cpatch = ReadBufferedU8((BufferedStream *)pbis);
         for (int ipatch = 0; ipatch < cpatch; ipatch++) {
             LO *ploTarget = 0;
-            int oidTarget = ReadBufferedS32(pbis);
-            int cidTarget = ReadBufferedS16(pbis);
+            int oidTarget = ReadBufferedS32((BufferedStream *)pbis);
+            int cidTarget = ReadBufferedS16((BufferedStream *)pbis);
             if (oidTarget == 5 || oidTarget == 6) {
                 if (ploarrayClone.cplo > 0)
                     ploTarget = ploarrayClone.aplo[0];
@@ -277,21 +278,21 @@ extern "C" void func_001C9B08(SW *psw, void *paloParent, int cid, int oid, int i
             }
             if (ploTarget && !FIsBasicDerivedFrom(ploTarget, cidTarget))
                 ploTarget = 0;
-            int iblock = ReadBufferedS16(pbis);
+            int iblock = ReadBufferedS16((BufferedStream *)pbis);
             if (ploTarget && iblock != -1) {
                 CFrame *pframe = PframeFromSpliceBlock(psw, iblock, ploTarget);
                 if (ploTarget->pframe)
                     CFrame_AddParent(pframe, ploTarget->pframe);
-                CFramePtr_Assign(ploTarget, pframe);
+                CFramePtr_Assign(&ploTarget->pframe, pframe);
             }
-            int cb = ReadBufferedU16(pbis);
+            int cb = ReadBufferedU16((BufferedStream *)pbis);
             if (ploTarget)
                 LoadOptionsFromBrx__FPvP14BufferedStream(ploTarget, pbis);
             else
                 SkipBufferedStreamBytes(pbis, cb);
         }
         InitPloarray(&ploarrayLoaded);
-        ReadBufferedS32(pbis);
+        ReadBufferedS32((BufferedStream *)pbis);
         func_0022D670(pxf);
         LoadSwObjectsFromBrx(paloParent, pbis, &ploarrayLoaded);
         func_0022D698(pxf);
@@ -385,7 +386,7 @@ extern "C" unsigned MakeCloneId_1CA500(int, int);
 
 extern "C" void *AllocateZeroedFrontMemory_1CA500(ALLOCREQ *);
 
-extern "C" QW PosLoWorld(LO *);
+extern "C" s128 PosLoWorld(LO *plo);
 
 extern "C" ROWS3 *PmatLoWorld(LO *);
 
@@ -439,7 +440,7 @@ extern "C" void InitCloneSets(SW *sw) {
 }
 
 extern "C" {
-void InitXfm(LO *plo);
+void InitXfm(XFM *pxfm);
 
 void func_001A6CA8(LO *plo, s32 arg);
 
@@ -453,13 +454,13 @@ void func_001CA788(CLONEPOOL *ppool) {
 /* CLONEPOOL under the name its clone method's symbol carries */
 struct XFMOPTIONS : CLONEPOOL {};
 
-extern "C" void CloneXfm(XFMOPTIONS *, XFMOPTIONS *);
+extern "C" void CloneXfm(XFM *pxfmNew, XFM *pxfmSrc);
 
 extern "C" void *PvAllocSwCopyImpl__FiPv_1CA7B8(ALLOCREQ *, void *);
 
 extern "C" void PframeClone(CFrame **, CFrame *, XFMOPTIONS *);
 
-extern "C" void CFrame_DeletingDestructor(CFrame *, int);
+extern "C" void CFrame_DeletingDestructor(CFrame *pframe, unsigned grf);
 
 extern "C" void func_00259A88(CFrame *);
 
@@ -554,11 +555,11 @@ done:
     return grade;
 }
 
-extern "C" void CFramePtr_Assign(void *pbasic, CFrame *pframe);
+extern "C" void CFramePtr_Assign(struct CFrame **pptr, struct CFrame *frame);
 
 extern "C" void CFrame_RemoveParent(CFrame *pframe, CFrame *pframeParent);
 
-extern "C" int FIsBasicDerivedFrom(void *pbasic, int cid);
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
 extern "C" int IcloneFromLease(CLONEPOOL *ppool, CLONELEASE *please);
 
@@ -604,10 +605,10 @@ extern "C" void ReleaseLease(CLONEPOOL *ppool, CLONELEASE *please)
                 if (pframe != 0 && ppool->fixed == 0) {
                     LO *ploFound = poption->plo;
                     if (pframe->cpframeParent != 0) {
-                        CFramePtr_Assign(ploFound, pframe->apframeParent[0]);
+                        CFramePtr_Assign(&ploFound->pframe, pframe->apframeParent[0]);
                         CFrame_RemoveParent(pframe, ploFound->pframe);
                     } else
-                        CFramePtr_Assign(ploFound, 0);
+                        CFramePtr_Assign(&ploFound->pframe, 0);
                     poption->plo = 0;
                 } else
                     poption->plo = 0;
@@ -726,14 +727,14 @@ CLONELEASE *PleaseAcquire(CLONEPOOL *ppool, s32 gradeMin)
         OPTIONSTREAM stream;
         OpenBufferedMemoryStream(&stream, poption->cb, poption->pv, 0);
         int irecord;
-        while ((irecord = ReadBufferedS16(&stream)) >= 0) {
+        while ((irecord = ReadBufferedS16((BufferedStream *)&stream)) >= 0) {
             OPTIONRECORD *poptionRecord = &D_002AC880[irecord];
             LoadOptionFromBrx(plo, poptionRecord, poptionRecord->grfeopid & 0x2031, &stream);
         }
         if (poption->pframe != 0 && ppool->fixed == 0) {
             if (plo->pframe != 0)
                 CFrame_AddParent(poption->pframe, plo->pframe);
-            CFramePtr_Assign(plo, poption->pframe);
+            CFramePtr_Assign(&plo->pframe, poption->pframe);
         }
     }
     for (int iplo = 0; iplo < ppool->set->cpalo; iplo++) {
@@ -845,8 +846,10 @@ extern "C" void func_001CB4E0(LO *self, LO *other)
 extern "C" void func_001CB4E0_1CB518(void *, void *);
 extern "C" void func_001F7A68(void *, int);
 extern "C" QW PosLoWorld_1CB518(void *);
-extern "C" void *PpathzoneFindPos(QW, int);
-extern "C" void func_001F37C8(void *, void *);
+struct PATHZONE;
+extern "C" PATHZONE *PpathzoneFindPos(QW pos, s32 fAllowDefault);
+struct PATHZONE;
+extern "C" void func_001F37C8(SO *so, PATHZONE *region);
 
 extern "C" void func_001CB518(SO *so, void *pool)
 {
@@ -900,21 +903,21 @@ extern "C" CLONEPOOL *PpoolFromLoClone(LO *self) {
 }
 
 extern "C" void ReleaseLease(CLONEPOOL *, CLONELEASE *);
-extern "C" int FFindDlEntry(void *, void *);
-extern "C" void RemoveDlEntry(void *, void *);
+extern "C" int FFindDlEntry(DL *pdl, void *pv);
+extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 #ifdef __mips__
-extern "C" char B_003DD4BC[];
+extern "C" DL B_003DD4BC;
 #else
-#define B_003DD4BC ((char *)&(*(SW *)&B_003DD490).dlRootNext)
+#define B_003DD4BC (*(DL *)&(*(SW *)&B_003DD490).dlRootNext)
 #endif
 void ClonePool_RemoveLoGrfEntry(CLONEPOOL *ppool)
 {
     while (ppool->head != 0)
         ReleaseLease(ppool, ppool->head);
-    if (FFindDlEntry(B_003DD4BC, ppool->prootEntry) != 0) {
+    if (FFindDlEntry(&B_003DD4BC, ppool->prootEntry) != 0) {
         LO *plo = ((ROOT *)ppool->prootEntry)->plo;
         plo->RemoveAloHierarchy();
-        RemoveDlEntry(B_003DD4BC, ppool->prootEntry);
+        RemoveDlEntry(&B_003DD4BC, ppool->prootEntry);
     }
 }
 
@@ -928,7 +931,7 @@ extern "C" int func_001CB770(SW *sw, int idSet) {
 }
 
 extern "C" {
-s32 *CreateSlotheapSwAlign(s32 *, s32, s32, s32);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 
@@ -942,17 +945,17 @@ extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
 
-extern s32 B_004520A8;
+extern SLOTHEAP B_004520A8;
 
-extern s32 B_004520D0;
+extern SLOTHEAP B_004520D0;
 
-extern s32 B_004520F8;
+extern SLOTHEAP B_004520F8;
 
-extern s32 B_00452120;
+extern SLOTHEAP B_00452120;
 
-extern s32 B_00452148;
+extern SLOTHEAP B_00452148;
 
-extern s32 B_00452170;
+extern SLOTHEAP B_00452170;
 
 void func_001CB7B0(s32 fInitialize, s32 priority) {
     if ((priority == 0xFFFF) && (fInitialize != 0)) {

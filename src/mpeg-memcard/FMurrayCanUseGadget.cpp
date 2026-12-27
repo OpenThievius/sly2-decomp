@@ -2,11 +2,16 @@
 #include "murray.h"
 #include "carry.h"
 #include "stepguard.h"
-extern "C" int bevy_player_p15_binoc_active(MURRAY *pmurray);
-extern "C" int FJmpAllowsGadget(void *pjmp, int gadget);
-extern "C" int FAttachAllowsGadget(void *pattach, int gadget);
-extern "C" int func_0019EEF0(void *p, int gadget);
-extern "C" int FIsBasicDerivedFrom(void *pbasic, int cls);
+struct JT;
+extern "C" s32 bevy_player_p15_binoc_active(JT *pjt);
+struct JMP;
+extern "C" int FJmpAllowsGadget(JMP *pjmp, int gadget);
+struct ATTACH;
+extern "C" int FAttachAllowsGadget(ATTACH *pattach, int gadget);
+struct JTPIPE;
+extern "C" int func_0019EEF0(JTPIPE *ppipe, int gadget);
+struct BASIC;
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 extern "C" int FActiveCplcy(void *);
 extern "C" char B_002DE2E0[];
 extern int g_2dfbc0;
@@ -22,15 +27,15 @@ extern "C" int FMurrayCanUseGadget(MURRAY *pmurray, int gadget)
     case MURRAYS_Stand: case MURRAYS_Run: case 9: case 10:
         goto checkGadget;
     case MURRAYS_Jump:
-        allowed = FJmpAllowsGadget(pmurray->PvJmp(), gadget);
+        allowed = FJmpAllowsGadget((JMP *)pmurray->PvJmp(), gadget);
         break;
     case MURRAYS_Carry:
         goto carrying;
     case MURRAYS_Attach:
-        allowed = FAttachAllowsGadget(pmurray->PvAttach(), gadget);
+        allowed = FAttachAllowsGadget((ATTACH *)pmurray->PvAttach(), gadget);
         break;
     case MURRAYS_Pipe:
-        allowed = func_0019EEF0(pmurray->PvPipe(), gadget);
+        allowed = func_0019EEF0((JTPIPE *)pmurray->PvPipe(), gadget);
         break;
     default:
         return 0;

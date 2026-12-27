@@ -92,7 +92,7 @@ struct BENTLEY : JT {
                                                      indexes (two readers) */
     /* 0x1810 */ struct ACT *pactLinear; /* func_00136530 starts it on pxfLinear for field_0x1800 0 and retracts it when that ends */
     /* 0x1814 */ struct ACT *pactAngular; /* the same on pxfAngular */
-    /* 0x1818 */ s32 field_0x1818; /* FBentleyCanUseGadget (99) tests it and field_0x181C, which GCC merges into one doubleword load */
+    /* 0x1818 */ s32 field_0x1818; /* FBentleyCanUseGadget (99) tests it and field_0x181C */
     /* 0x181C */ s32 field_0x181C; /* SetBentleyState (state 0 picks its animation by it), UpdateBentleyAim (two readers agree) */
     /* 0x1820 */ struct ASEG *pasegState0; /* LoadBentleyFromBrx (key 0x137); SetBentleyState applies it in state 0 when field_0x181C
                                               is set (two readers) */
@@ -137,4 +137,14 @@ SLY2_OFFSET_CHECK(BENTLEY, field_0x1870, 0x1870);
 SLY2_OFFSET_CHECK(BENTLEY, field_0x1874, 0x1874);
 SLY2_OFFSET_CHECK(BENTLEY, pasegState14, 0x1878);
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void SetBentleyGadgetAnim(BENTLEY *pbentley, int gadgets);
+void ThrowBentleyBomb(BENTLEY *pbentley, int grfGeom);
+void func_00136530(BENTLEY *pbentley, int newState);
+}
+#endif
+
 #endif

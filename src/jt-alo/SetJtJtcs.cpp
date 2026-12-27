@@ -19,17 +19,18 @@ struct JTCSINFO {
 };
 struct AMB;
 
-extern "C" void ApplyAsegToHandle(ASEG *paseg, SLY *psly, int grf, ASEGA **ppasega, float tLocal, float svt);
-extern "C" void Carry_SetState(void *pcarry, int carrys);
-extern "C" void ChooseJtSweepTarget__FP2JTP2BLP6ASEGBL(SLY *psly, BL *pbl, ASEGBL *pasegbl);
+extern "C" void ApplyAsegToHandle(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega);
+struct CARRYPART;
+extern "C" void Carry_SetState(CARRYPART *pcarry, int state);
+extern "C" void ChooseJtSweepTarget__FP2JTP2BLP6ASEGBL(SLY *pjt, BL *pbl, void *pasegbl);
 extern "C" QW ConvertAloPos(LO *ploFrom, LO *ploTo, QW pos);
 extern "C" AMB *NewEmitter(int sfx);
-extern "C" QW PosLoWorld(LO *plo);
-extern "C" void SeekSma(void *psma, int oid);
+extern "C" s128 PosLoWorld(LO *plo);
+extern "C" void SeekSma(SMA *psma, int oid);
 extern "C" void SetAmbPos(AMB *pamb, QW pos);
 extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *plo);
 extern "C" void func_00131A90(ASEGA *pasega, float t);
-extern "C" void func_001F2AD0(SLY *psly, void *pv);
+extern "C" void func_001F2AD0(SO *pso, GEOM *pgeom);
 extern "C" void func_001F4BF8(SO *pso);
 
 extern "C" int B_002E1E44;
@@ -56,7 +57,7 @@ extern "C" void SetJtJtcs(SLY *psly, int jtcs)
 
     int fKeep = jtcs != -1 && jtcsOld != -1 && jtcs == D_002BF448[jtcsOld];
     if (!fKeep)
-        func_001F2AD0(psly, psly->field_0x1A88);
+        func_001F2AD0(psly, (GEOM *)psly->field_0x1A88);
 
     int sfxOld = -1;
     switch (psly->jtcs) {
@@ -70,7 +71,7 @@ extern "C" void SetJtJtcs(SLY *psly, int jtcs)
         func_001F4BF8(psly);
         break;
     case 0:
-        Carry_SetState(psly->carry, -1);
+        Carry_SetState((CARRYPART *)psly->carry, -1);
         break;
     }
     if (sfxOld != -1) {
@@ -103,7 +104,7 @@ extern "C" void SetJtJtcs(SLY *psly, int jtcs)
         paseg = psly->apasegHide[1];
         break;
     case 0:
-        Carry_SetState(psly->carry, 0);
+        Carry_SetState((CARRYPART *)psly->carry, 0);
         svt = 0.0f;
         paseg = psly->pasegCarry;
         sfxNew = 0xF;
@@ -155,7 +156,7 @@ extern "C" void SetJtJtcs(SLY *psly, int jtcs)
         dtSeek = D_FLT_002BF430;
         paseg = psly->asweep[2].pasegbl;
         if (IsmsFindSmOptional__FP2SM3OID(psly->psm, 0x17B) >= 0)
-            SeekSma(psly->field_0x1034, 0x17B);
+            SeekSma((SMA *)psly->field_0x1034, 0x17B);
         psly->tJtcsNext = g_2dded0.t + D_FLT_002BF434;
         break;
     case 7:
@@ -165,7 +166,7 @@ extern "C" void SetJtJtcs(SLY *psly, int jtcs)
         dtSeek = D_FLT_002BF430;
         paseg = psly->asweep[3].pasegbl;
         if (IsmsFindSmOptional__FP2SM3OID(psly->psm, 0x17B) >= 0)
-            SeekSma(psly->field_0x1034, 0x17B);
+            SeekSma((SMA *)psly->field_0x1034, 0x17B);
         psly->tJtcsNext = g_2dded0.t + D_FLT_002BF438;
         break;
     case 8:
@@ -180,7 +181,7 @@ extern "C" void SetJtJtcs(SLY *psly, int jtcs)
         paseg = psly->apasegJtcs[0];
         psly->field_0x18EC = 1;
         if (psly->jts == 0 && IsmsFindSmOptional__FP2SM3OID(psly->psm, 0x17B) >= 0)
-            SeekSma(psly->field_0x1034, 0x17B);
+            SeekSma((SMA *)psly->field_0x1034, 0x17B);
         break;
     case 13:
         psly->tJtcsNext = g_2dded0.t + D_FLT_002BF440;
@@ -188,7 +189,7 @@ extern "C" void SetJtJtcs(SLY *psly, int jtcs)
         paseg = psly->apasegJtcs[1];
         psly->field_0x18EC = 1;
         if (psly->jts == 0 && IsmsFindSmOptional__FP2SM3OID(psly->psm, 0x17B) >= 0)
-            SeekSma(psly->field_0x1034, 0x17B);
+            SeekSma((SMA *)psly->field_0x1034, 0x17B);
         break;
     case 14:
         psly->tJtcsNext = g_2dded0.t + D_FLT_002BF440;
@@ -248,7 +249,7 @@ extern "C" void SetJtJtcs(SLY *psly, int jtcs)
         dtSeek = D_FLT_002BF43C;
         psly->field_0x18EC = 0;
         if (psly->jts == 0 && IsmsFindSmOptional__FP2SM3OID(psly->psm, 0x17B) >= 0)
-            SeekSma(psly->field_0x1034, 0x17B);
+            SeekSma((SMA *)psly->field_0x1034, 0x17B);
         break;
     }
 
@@ -279,7 +280,7 @@ extern "C" void SetJtJtcs(SLY *psly, int jtcs)
     psly->jtcs = jtcs;
     psly->tJtcs = g_2dded0.t;
     psly->cbounds = 0;
-    ApplyAsegToHandle(paseg, psly, 1, &psly->pasegaJtcs, tLocal, svt);
+    ApplyAsegToHandle(paseg, (ALO *)psly, tLocal, svt, 1, &psly->pasegaJtcs);
     if (dtSeek != 0.0f)
         func_00131A90(psly->pasegaJtcs, g_2dded0.t + dtSeek);
     if (sfxNew != -1) {

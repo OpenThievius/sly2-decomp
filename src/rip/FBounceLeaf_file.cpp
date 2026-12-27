@@ -26,7 +26,8 @@ extern QW g_2a2dc0; /* the world's up */
 extern QW g_2a2dd0; /* zero */
 
 extern "C" {
-int FIsBasicDerivedFrom(void *basic, int classId);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 STUCK *AttachHitMarkEffect(RIP *, ALO *, XF *, QW, QW);
 MATRIX3Q ConvertLoMat(LO *, LO *, MATRIX3Q *);
 }

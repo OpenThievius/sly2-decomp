@@ -6,8 +6,9 @@
 extern SW B_003DD490;
 
 extern "C" {
-void RemoveAloHierarchy(struct CRV *crv);
-void RemoveDlEntry(struct DL *, void *);
+struct LO;
+void RemoveAloHierarchy(LO *plo);
+void RemoveDlEntry(DL *pdl, void *pv);
 
 void RemoveCrv(struct CRV *crv) {
     RemoveAloHierarchy(crv);

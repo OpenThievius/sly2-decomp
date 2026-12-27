@@ -10,7 +10,7 @@ extern PADPORT B_004505D0[];
 extern s32 D_002C830C;
 s32 func_00242F70(s32 port, s32 slot)
 {
-    /* Sixteen records, one sent: retail has 0x100 bytes of locals with this one at the bottom (ruled 2026-12-25, as sly1-decomp
+    /* Sixteen records, one sent: 0x100 bytes of locals with this one at the bottom (ruled 2026-12-25, as sly1-decomp
        does for the same routine of the pad library, source:sly1-decomp SendPadDma) */
     SIFDMATRANSFER transfers[16];
     PADACT *act = B_004505D0[port].slot[slot].act;

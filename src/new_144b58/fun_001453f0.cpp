@@ -13,12 +13,14 @@
 
 extern "C" {
 void func_001EEF98(GOALPARTNERFOLLOW *);
-QW PosLoWorld(LO *);
-LO *GoalPartnerFollow_PloFindEnemy(GOALPARTNERFOLLOW *);
-int func_001EF0A8(GOALPARTNERFOLLOW *);
+struct LO;
+s128 PosLoWorld(LO *plo);
+STEPGUARD *GoalPartnerFollow_PloFindEnemy(GOALPARTNERFOLLOW *pgoal);
+s32 func_001EF0A8(GOAL *goal);
 int func_001459C0(GOALPARTNERFOLLOW *);
 void func_00145B18(GOALPARTNERFOLLOW *, int);
-int CidGetBasic(LO *);
+struct BASIC;
+s32 CidGetBasic(BASIC *pbasic);
 int GoalPartnerAttackSly_FIdle(void *);
 int GoalPartnerAttackMurray_FIdle(void *);
 int GoalPartnerAttackBentley_FIdle(void *);
@@ -52,7 +54,7 @@ extern "C" void func_001453F0(GOALPARTNERFOLLOW *pgoal)
     QW posSelf = PosLoWorld(ploSelf);
     QW posLeader = PosLoWorld(ploLeader);
     float sLeader = SXyBetween(posSelf, posLeader);
-    LO *ploEnemy = GoalPartnerFollow_PloFindEnemy(pgoal);
+    LO *ploEnemy = (LO *)GoalPartnerFollow_PloFindEnemy(pgoal);
     float sEnemy;
     if (ploEnemy) {
         QW posEnemy = PosLoWorld(ploEnemy);

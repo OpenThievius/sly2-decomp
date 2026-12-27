@@ -9,6 +9,7 @@
 #include "vu0inline.h"
 #include "vectorquad.h"
 #include "slotso_api.h"
+#include "util_splice_bif_api.h"
 
 struct DIFFICULTY;
 struct AMB;
@@ -20,15 +21,16 @@ extern QW g_2a2dd0;
 
 extern "C" {
 void SetXfKind(SO *, XF *, int);
-void InvalidateXfSegment(SO *, XF *);
-void func_0022C818(SO *, XF *);
+struct LO;
+void InvalidateXfSegment(LO *plo, XF *pxf);
+void func_0022C818(void *palo, XF *pxf);
 float GRandInRange(float, float);
-void ConvertOffsetToSpherical(QW, float *, float *, float *);
 void SetSlotSoSmp(SLOTSO *, float);
-QW PosLoWorld(LO *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 void FindCrvClosestPointAll(CRV *, QW, void *, QW *, void *, float *, float *);
 f32 bevy_player_p5_target_1e77e8(CRV *);
-float SMaxCrv(CRV *);
+f32 SMaxCrv(struct CRV *crv);
 LO *func_001C4AF8(SW *, QW);
 AMB *NewEmitter(int);
 void SetEmitterUnpositioned(AMB *, LO *);

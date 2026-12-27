@@ -30,7 +30,7 @@ extern "C" SW B_003DD490;
 
 extern "C" void JobMenu_SetPage(JOBMENU *, s32);
 
-extern "C" void bevy_camera_follow_activity(s32 *, s32, s32);
+extern "C" void bevy_camera_follow_activity(void *mgr, int event, void *arg);
 
 extern "C" s32 B_002DEB30;
 
@@ -81,7 +81,7 @@ extern "C" CRef RefGetGameSaveValue(void *, SAVEDATA *);
 
 extern "C" void MemcardMenu_SetState(MEMCARDMENU *, int);
 
-extern "C" void func_001ABD40(void *);
+extern "C" void func_001ABD40(SAVE *save);
 
 /* With a save slot in use, saves (after the autosave warning when the player has not seen it) and restarts the boot queue;
    else only restarts the boot queue. */
@@ -123,7 +123,7 @@ extern "C" void func_001B0970(void)
     bevy_jobs_162e38(B_003E0F9C_1B0970);
 }
 
-extern "C" void RequestTransition(SW *, void *, s32, s32, s32, s32);
+extern "C" void RequestTransition(SW *sw, void *level, int spawnId, int spawnParentId, unsigned flags, int blotId);
 
 extern "C" void bevy_jobs_162e38_1B09A8(JOB *);
 

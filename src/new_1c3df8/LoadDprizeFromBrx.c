@@ -5,8 +5,8 @@
 
 struct BIS;
 
-/* the object func_001F7B98 finds or creates (oid 0x187, class 0x12) and returns; its own source declares it void, but retail's
-   caller stores through $v0 right after the call */
+/* the object func_001F7B98 finds or creates (oid 0x187, class 0x12) and returns; its own source declares it void, but this
+   caller stores through the returned pointer */
 struct PLO0X187 {
     u8 unknown_0x0[0xF0];
     /* 0xF0 */ s32 field_0xF0;

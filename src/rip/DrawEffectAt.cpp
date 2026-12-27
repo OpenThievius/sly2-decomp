@@ -11,7 +11,8 @@
 extern "C" LM g_2bbb60;
 extern "C" int FInsideCmFrustrum(CM *, QW, QW);
 extern "C" MATRIX4 func_0011C288(QW, ROWS3 *, float);
-extern "C" void func_001A5EE8(ALO *, MATRIX4 *, float, float);
+struct LO;
+extern "C" void func_001A5EE8(LO *lo, MATRIX4 *world, float uAlpha, float uAlphaOther);
 
 static inline float GLimitLm(LM *range, float g)
 {

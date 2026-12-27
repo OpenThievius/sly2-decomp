@@ -3,7 +3,7 @@
 #include "goals.h"
 #include "sly2.h"
 #include "clock.h"
-extern "C" void Goal_Pop(GOAL **);
+#include "goal.h"
 extern "C" GOAL *func_00205438(STEPGUARD *, int);
 extern "C" void func_00208540(STEPGUARD *, int);
 void func_0017B8B0(GOALB2 *pgoal, int state)

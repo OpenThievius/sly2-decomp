@@ -12,16 +12,20 @@
 #include "job.h"
 #ifndef __mips__
 #include "sw.h"
-extern "C" s8 B_003DD490[];
+extern "C" SW B_003DD490[];
 #endif
 
 extern "C" SLI *g_2dd2f8;
 
-extern "C" void RemoveSlEntry(void *, void *);
+struct SL;
+extern "C" void RemoveSlEntry(SL *list, void *entry);
 
-extern "C" void *NewEmitter(int);
+struct AMB;
+extern "C" AMB *NewEmitter(s32 sfxid);
 
-extern "C" void SetEmitterUnpositioned(void *, int);
+struct AMB;
+struct LO;
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 
 extern "C" void UnmarkAll__10CSplotheap(void *);
 
@@ -74,13 +78,16 @@ extern "C" void UpdateCodes(CODELIST *list)
     }
 }
 
-extern "C" s8 B_003DD040[];
+struct SNDSYSTEM;
+struct SW;
 
-extern "C" s8 B_003DD490[];
+extern "C" SNDSYSTEM B_003DD040[];
 
-extern "C" void SetSndbankMasterVolume(void *, float);
+extern "C" SW B_003DD490[];
 
-extern "C" void RequestTransition(void *, void *, int, int, unsigned, int);
+extern "C" void SetSndbankMasterVolume(SNDSYSTEM *self, float gVolume);
+
+extern "C" void RequestTransition(SW *sw, void *level, int spawnId, int spawnParentId, unsigned flags, int blotId);
 
 extern "C" void func_0014C140(s32 grfTransition) {
     SetSndbankMasterVolume(B_003DD040, 0.0f);
@@ -115,7 +122,7 @@ s32 NewEmitter_14C200(s32);
 
 s32 SetEmitterUnpositioned_14C200(s32, s32);
 
-s32 SetGadgetAcquired(s32, s32);
+void SetGadgetAcquired(int gadget, int acquired);
 
 #ifdef __mips__
 extern s32 B_003E0EA8;
@@ -132,10 +139,12 @@ void OnCodeGrantGadgetIf100Percent(void) {
 }
 }
 
-extern "C" {
-s32 EquipJtGadget(void *, s32, s32);
+struct JT;
 
-s32 IslotJtGadget(void *, s32);
+extern "C" {
+void EquipJtGadget(JT *jt, unsigned slot, int gadget);
+
+int IslotJtGadget(JT *self, int gadget);
 
 extern void *g_2e1e40;
 
@@ -143,9 +152,9 @@ void func_0014C258(void) {
     s32 islot;
 
     if (g_2e1e40 != 0) {
-        islot = IslotJtGadget(g_2e1e40, 0x1F);
+        islot = IslotJtGadget((JT *)g_2e1e40, 0x1F);
         if (islot != -1) {
-            EquipJtGadget(g_2e1e40, islot, -1);
+            EquipJtGadget((JT *)g_2e1e40, islot, -1);
         }
         SetGadgetAcquired(0x1F, 0);
     }
@@ -194,28 +203,28 @@ extern "C" char D_002BD7B8;
 
 extern "C" char D_002BD7F0;
 
-extern "C" void InitSl(void *, int);
+extern "C" void InitSl(SL *psl, s32 ibSle);
 
-extern "C" void AddCode(void *, void *);
+extern "C" void AddCode(CODELIST *plist, CODE *pcode);
 
 void InitCodes(void *list)
 {
-    InitSl(list, (sptr)&((CODE *)0)->next);
-    AddCode(list, &D_002BD4E0);
-    AddCode(list, &D_002BD518);
-    AddCode(list, &D_002BD550);
-    AddCode(list, &D_002BD588);
-    AddCode(list, &D_002BD5C0);
-    AddCode(list, &D_002BD5F8);
-    AddCode(list, &D_002BD630);
-    AddCode(list, &D_002BD668);
-    AddCode(list, &D_002BD6A0);
-    AddCode(list, &D_002BD6D8);
-    AddCode(list, &D_002BD710);
-    AddCode(list, &D_002BD748);
-    AddCode(list, &D_002BD780);
-    AddCode(list, &D_002BD7B8);
-    AddCode(list, &D_002BD7F0);
+    InitSl((SL *)list, (sptr)&((CODE *)0)->next);
+    AddCode((CODELIST *)list, (CODE *)&D_002BD4E0);
+    AddCode((CODELIST *)list, (CODE *)&D_002BD518);
+    AddCode((CODELIST *)list, (CODE *)&D_002BD550);
+    AddCode((CODELIST *)list, (CODE *)&D_002BD588);
+    AddCode((CODELIST *)list, (CODE *)&D_002BD5C0);
+    AddCode((CODELIST *)list, (CODE *)&D_002BD5F8);
+    AddCode((CODELIST *)list, (CODE *)&D_002BD630);
+    AddCode((CODELIST *)list, (CODE *)&D_002BD668);
+    AddCode((CODELIST *)list, (CODE *)&D_002BD6A0);
+    AddCode((CODELIST *)list, (CODE *)&D_002BD6D8);
+    AddCode((CODELIST *)list, (CODE *)&D_002BD710);
+    AddCode((CODELIST *)list, (CODE *)&D_002BD748);
+    AddCode((CODELIST *)list, (CODE *)&D_002BD780);
+    AddCode((CODELIST *)list, (CODE *)&D_002BD7B8);
+    AddCode((CODELIST *)list, (CODE *)&D_002BD7F0);
 }
 
 extern "C" {

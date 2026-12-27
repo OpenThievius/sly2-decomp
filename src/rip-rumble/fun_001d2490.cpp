@@ -11,7 +11,8 @@ struct CONSTR;
 extern "C" {
 extern CLQ g_2c20d0; /* how far ahead on the path to aim, by the distance from it */
 extern LM g_2c20e0;        /* and its limits */
-QW PosLoWorld(LO *plo);
+struct LO;
+s128 PosLoWorld(LO *plo);
 void FindCrvClosestPointFromS(CRV *pcrv, QW pos, float s, CONSTR *pconstr, QW *pposClosest, QW *pnormTangentClosest, float *pu, float *ps);
 float atan2f(float y, float x);
 }

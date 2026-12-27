@@ -6,7 +6,7 @@
 #include "ropesim.h"
 #include "xf.h"
 extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
-extern "C" void RemeasureRopeSim(ROPESIM *);
+extern "C" void RemeasureRopeSim(struct ROPESIM *prope);
 extern "C" XF D_002C44F0;
 
 static inline QW TransformPointByMatrix(QW v, const MATRIX4 &matrix)

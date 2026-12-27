@@ -8,7 +8,9 @@
 #include "asega.h"
 #include "carrypart.h"
 #include "vectorquad.h"
-extern "C" LO *PloNew(int, LO *, int, int);
+struct LO;
+struct SO;
+extern "C" LO *PloNew(int cid, SO *paloParent, int oid, int isplice);
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 void MeasureCrv(CRV *);
 extern "C" void PredictAsegEffect(float, float, ASEG *, JT *, XF *, XF *, MATRIX4 *, int);

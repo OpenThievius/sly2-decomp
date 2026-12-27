@@ -3,12 +3,13 @@
 #include "vu0inline.h"
 #include "xf.h"
 #include "stepguard.h"
-extern "C" void PostGuardLoad(ZONEGUARD *);
-extern "C" void SetSoProperties(ZONEGUARD *, int, const void *);
+struct SOPROPERTY;
+extern "C" void PostGuardLoad(STEPGUARD *guard);
+extern "C" void SetSoProperties(SO *pso, int cproperty, const SOPROPERTY *aproperty);
 extern "C" float *PeaFindAsegLabel(void *, int);
 extern "C" void PredictAsegEffect(float, float, void *, ZONEGUARD *, void *, XF *, QW *, int);
 extern "C" float SetSoMass__FP2SOf(ZONEGUARD *, float);
-extern char D_002C0A50[];
+extern SOPROPERTY D_002C0A50[];
 
 void func_001BA018(ZONEGUARD *pguard)
 {

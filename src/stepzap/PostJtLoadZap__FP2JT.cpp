@@ -4,7 +4,9 @@
 #include "alloc.h"
 extern "C" char D_002BFA30[];
 void *PvAllocSwCopyImpl(ALLOCREQ *, void *);
-extern "C" XF *func_001F4C58(JT *, int, int);
+struct XF;
+struct SO;
+extern "C" XF *func_001F4C58(SO *pso, int oid, int dof);
 void PostJtLoadZap(JTZAP *pzap)
 {
     ALLOCREQ req;

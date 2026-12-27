@@ -1,6 +1,7 @@
 #include "sly2.h"
 #include "coin.h"
-extern "C" void InitDprize(COIN *);
+struct DPRIZE;
+extern "C" void InitDprize(DPRIZE *dprize);
 extern "C" void InitCoin__FP4COIN(COIN *coin)
 {
     InitDprize(coin);

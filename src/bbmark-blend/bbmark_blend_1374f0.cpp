@@ -15,7 +15,7 @@
 
 extern "C" QW ComputePolarOffset(float, float, float);
 
-extern "C" QW PosLoWorld(void *);
+extern "C" s128 PosLoWorld(LO *plo);
 
 struct ORBIT {
     /* 0x0 */ JT *pjt;
@@ -30,7 +30,7 @@ extern "C" int bevy_player_p25_1374f0(ORBIT *porbit)
 {
     if (porbit->pjt->pjoy->uStick > 0.0f && porbit->pjt->field_0x10DC != 0) {
         QW cylinder = ComputePolarOffset(porbit->pjt->pjoy->radStick - 1.5707964f, 1.0f, 0.0f);
-        QW posFocus = PosLoWorld(porbit->pjt->field_0x10DC);
+        QW posFocus = PosLoWorld((LO *)porbit->pjt->field_0x10DC);
         QW posSelf = PosLoWorld(porbit->pjt);
         if (LaneXMoved(DotProduct(cylinder, VectorSub(posFocus, posSelf))) > 0.0f)
             return 0;
@@ -45,16 +45,17 @@ extern "C" void func_002046F0(void *, void *);
 
 extern "C" CHN *PchnFindAseg(void *, void *, int, int);
 
-extern "C" void RetractSmaRef(void *);
+struct SMA;
+extern "C" void RetractSmaRef(SMA **ppsma);
 
-extern "C" void ApplyAsegToHandle(void *, void *, int, void *, float, float);
+extern "C" void ApplyAsegToHandle(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega);
 
 extern "C" void bevy_player_p25_1375d0(ORBIT *porbit, int side)
 {
     if (side == porbit->side)
         return;
     porbit->side = side;
-    void *paseg = 0;
+    ASEG *paseg = 0;
     porbit->t = g_2dded0.t;
     switch (side) {
     case -1: {
@@ -66,9 +67,9 @@ extern "C" void bevy_player_p25_1375d0(ORBIT *porbit, int side)
     case 0:
     case 1: {
         if (side == 0)
-            paseg = porbit->apaseg[0];
+            paseg = (ASEG *)porbit->apaseg[0];
         else
-            paseg = porbit->apaseg[1];
+            paseg = (ASEG *)porbit->apaseg[1];
         func_002046F0(porbit->pjt, porbit->pjt->field_0x10DC);
         CHN *pchn = PchnFindAseg(paseg, porbit->pjt, 1, 1);
         VECTORQW vecRoot;
@@ -80,8 +81,8 @@ extern "C" void bevy_player_p25_1375d0(ORBIT *porbit, int side)
         break;
     }
     }
-    RetractSmaRef(&porbit->pjt->field_0x1034);
-    ApplyAsegToHandle(paseg, porbit->pjt, 1, &porbit->pjt->field_0x1030, 0.0f, 1.0f);
+    RetractSmaRef((SMA **)&porbit->pjt->field_0x1034);
+    ApplyAsegToHandle(paseg, (ALO *)porbit->pjt, 0.0f, 1.0f, 1, (ASEGA **)&porbit->pjt->field_0x1030);
 }
 
 s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);

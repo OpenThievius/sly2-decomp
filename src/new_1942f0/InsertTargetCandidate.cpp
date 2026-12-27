@@ -12,8 +12,9 @@ extern s32 B_002E1E4C;
 extern SLY *g_2e1e40;
 
 extern "C" {
-void CopyAb__FPvT0Ui(void *, const void *, unsigned int);
-QW PosLoWorld(LO *);
+void CopyAb__FPvT0Ui(void *destination, void *source, unsigned int byteCount);
+struct LO;
+s128 PosLoWorld(LO *plo);
 }
 
 static inline int FFartherThan(QW pos, QW posOther, float radius)

@@ -50,7 +50,7 @@ void InitFragile(FRAGILE *fragile) {
     fragile->length = 100.0f;
 }
 
-extern "C" void AddSoLoHierarchy(FRAGILE *);
+extern "C" void AddSoLoHierarchy(SO *pso);
 
 extern "C" void func_0021BC08(FRAGILE *);
 
@@ -88,7 +88,7 @@ extern "C" void PostSoLoad(SO *);
 
 extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 
-extern "C" void CopyAb__FPvT0Ui(void *, const void *, unsigned int);
+extern "C" void CopyAb__FPvT0Ui(void *destination, void *source, unsigned int byteCount);
 
 /* clear memory from the world's allocator, on a quadword boundary */
 static inline void *PvAllocSwClear(int cb)
@@ -157,7 +157,8 @@ extern "C" void func_0021BD18(FRAGILE *self)
     }
 }
 
-extern "C" void UpdateLo(SO *);
+struct LO;
+extern "C" void UpdateLo(LO *plo);
 
 void func_0021C0D8(FRAGILE *pfragile)
 {
@@ -183,9 +184,10 @@ void func_0021C0D8(FRAGILE *pfragile)
 
 extern "C" CLOCK g_2dded0;
 
-extern "C" void ProjectSoTransform(FRAGILE *);
+extern "C" void ProjectSoTransform(SO *pso);
 
-extern "C" QW PosLoWorld(LO *);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 
 extern "C" void func_0021C5F8(FRAGILE *, QW);
 
@@ -273,11 +275,11 @@ extern "C" void func_0021C340(FRAGILE *ptrail)
 /* the part of FRAGILE func_0021C5F8 reads */
 struct SO_21C5F8 { u8 unknown_0x0[0xBC]; GLOBREC *aglob; u8 unknown_0xC0[4]; SUBGLOB *centers; u8 unknown_0xC8[0x14]; FRAGMENTNODE *first; };
 
-extern "C" float func_00259D98(VECTOR *);
+extern "C" float func_00259D98(const QW *pvec);
 
-extern "C" float Vec4_GetY(VECTOR *);
+extern "C" float Vec4_GetY(const QW *vector);
 
-extern "C" float Vec4_GetZ(VECTOR *);
+extern "C" float Vec4_GetZ(const QW *vector);
 
 void func_0021C5F8(SO_21C5F8 *so, QW center)
 {
@@ -286,9 +288,9 @@ void func_0021C5F8(SO_21C5F8 *so, QW center)
         int index = (int)(pnode->pglob - so->aglob);
         SUBGLOB *entry = (SUBGLOB *)(index * sizeof(SUBGLOB) + (uptr)so->centers);
         *(QW *)&vecCenter = center;
-        float x = func_00259D98(&vecCenter);
-        float y = Vec4_GetY(&vecCenter);
-        float z = Vec4_GetZ(&vecCenter);
+        float x = func_00259D98((const QW *)&vecCenter);
+        float y = Vec4_GetY((const QW *)&vecCenter);
+        float z = Vec4_GetZ((const QW *)&vecCenter);
         entry->pos[0] = x;
         entry->pos[1] = y;
         entry->pos[2] = z;
@@ -296,7 +298,8 @@ void func_0021C5F8(SO_21C5F8 *so, QW center)
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
+struct SLOTHEAP;
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 
@@ -310,17 +313,17 @@ extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
 
-extern s32 B_004520A8;
+extern struct SLOTHEAP B_004520A8;
 
-extern s32 B_004520D0;
+extern struct SLOTHEAP B_004520D0;
 
-extern s32 B_004520F8;
+extern struct SLOTHEAP B_004520F8;
 
-extern s32 B_00452120;
+extern struct SLOTHEAP B_00452120;
 
-extern s32 B_00452148;
+extern struct SLOTHEAP B_00452148;
 
-extern s32 B_00452170;
+extern struct SLOTHEAP B_00452170;
 
 void func_0021C6C8(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {

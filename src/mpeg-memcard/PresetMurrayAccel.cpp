@@ -2,8 +2,10 @@
 #include "sly2.h"
 #include "jt.h"
 #include "murray.h"
-extern "C" void AddSoGravityAcceleration(MURRAY *);
-extern "C" void PresetStepAccel(MURRAY *);
+struct SO;
+extern "C" void AddSoGravityAcceleration(SO *pso);
+struct STEP;
+extern "C" void PresetStepAccel(STEP *pstep);
 extern "C" void bevy_player_p18_gadget_glide_force(void *);
 void PresetJtAccelHide(JT *);
 extern "C" void PresetJtAccelZap(void *);

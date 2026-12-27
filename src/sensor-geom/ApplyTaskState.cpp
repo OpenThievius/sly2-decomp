@@ -5,13 +5,14 @@
 #include "jobmgr.h"
 extern SW B_003DD490;
 extern "C" {
-void AppendDlEntry(DL *, TASK *);
+void AppendDlEntry(DL *pdl, void *pv);
 void ApplyTaskAnims(TASK *, int, int, ANIMREC *, int);
-extern "C" void ApplyTaskToggles(TASK *, int, int, TASKTOGGLE *);
+struct TASKTOGGLE;
+extern "C" void ApplyTaskToggles(void *owner, int state, int count, TASKTOGGLE *toggles);
 int FTaskRunning(TASK *);
-void LeaveTaskIfCurrent(TASK *);
-void RemoveDlEntry(DL *, TASK *);
-extern "C" void bevy_camera_follow_activity(JOBMGR *, int, TASK *);
+void LeaveTaskIfCurrent(struct TASK *task);
+void RemoveDlEntry(DL *pdl, void *pv);
+extern "C" void bevy_camera_follow_activity(void *mgr, int event, void *arg);
 extern JOBMGR B_002DEB30;
 extern int B_002DEB44; // B_002DEB30.oidTask
 void ApplyTaskState(TASK *task, int newState) {

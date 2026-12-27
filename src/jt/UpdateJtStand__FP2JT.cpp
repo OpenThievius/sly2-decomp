@@ -31,9 +31,10 @@ extern "C" {
 int func_001430C8(JT *);
 void SetSmaMask(void *, int);
 float GLimitAbs__Fff(float, float);
-void SetStepRadTarget(JT *, float);
+struct STEP;
+void SetStepRadTarget(STEP *pstep, float rad);
 void SeekSma(void *, int);
-int FMatchJtXmg(JT *, void *, void *);
+int FMatchJtXmg(JT *pjt, XMG *pxmg, ACTADJ *padj);
 }
 void RebuildJtXmg(JT *, ALO *, float, ALO *, ACTADJ *, XMG *);
 void UpdateJtStand(JT *jt)

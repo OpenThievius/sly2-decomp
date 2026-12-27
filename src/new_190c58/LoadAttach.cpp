@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "attach.h"
+struct CARRYPART;
+struct RUNBLEND;
 extern "C" LO *PloNew(int cid, SO *paloParent, int oid, int isplice);
 extern "C" void SetCameraZoneForcedState(TN *ptn, int value);
-extern "C" void ResetJtDynamicTunnel__FP2JT(ATTACH *);
 extern "C" void BuildPlainBlend(SLY *pjt, u8 *pblend, QW *pvec);
-extern "C" void PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL(u8 *prun);
+extern "C" void PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL(RUNBLEND *prun);
 extern "C" void EnsureAsegBlendDynamic(SLY *pjt, int, int, u8 *pasegblA, int, int, int, u8 *pasegblB);
-extern "C" void func_001CC5E8(u8 *pcarry, SLY *pjt, void **ppvField);
+extern "C" void func_001CC5E8(CARRYPART *pcarry, JT *pjt, void *ppasega);
 
 void LoadAttach(ATTACH *pattach)
 {
@@ -16,9 +17,9 @@ void LoadAttach(ATTACH *pattach)
     ResetJtDynamicTunnel__FP2JT(pattach);
     BuildPlainBlend(pattach->pjt, pattach->blendA, &pattach->vecBlendA);
     BuildPlainBlend(pattach->pjt, pattach->blendB, &pattach->vecBlendB);
-    PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL(pattach->runA);
-    PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL(pattach->runB);
+    PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL((RUNBLEND *)pattach->runA);
+    PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL((RUNBLEND *)pattach->runB);
     EnsureAsegBlendDynamic(pattach->pjt, 0xC, 3, pattach->asegblA, 0, 0, 0, pattach->asegblB);
     SLY *pjt = pattach->pjt;
-    func_001CC5E8(pattach->carry, pjt, &pjt->field_0x1030);
+    func_001CC5E8((CARRYPART *)pattach->carry, pjt, &pjt->field_0x1030);
 }

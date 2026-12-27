@@ -44,4 +44,13 @@ struct ROPESIM {
     /* 0x84 */ s32 capacity;      /* SetRopeSimLength: the most control points the arrays hold */
     /* 0x88 */ f32 dsNode;        /* SetRopeSimLength: the length between two control points */
 };
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void SetRopeSimEnd(ROPESIM *prope, int iend, LO *plo);
+void SetRopeSimLength(ROPESIM *prope, float length);
+}
+#endif
+
 #endif

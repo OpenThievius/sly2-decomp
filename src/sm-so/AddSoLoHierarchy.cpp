@@ -7,13 +7,15 @@
 #include "phys.h"
 #include "sw.h"
 extern "C" {
-void AddLoHierarchy(SO *);
+struct LO;
+void AddLoHierarchy(LO *plo);
 void UpdateAloXfWorld(SO *);
 void AddSoGeomsToOxa(SO *);
 void QueueSwCallback(SW *, SO *, PMFARG, int);
-QW PosLoWorld(void *);
-void func_001F37C8(SO *, int);
-int PpathzoneFindPos(QW, int);
+struct LO;
+s128 PosLoWorld(LO *plo);
+void func_001F37C8(SO *so, PATHZONE *region);
+PATHZONE *PpathzoneFindPos(QW pos, s32 fAllowDefault);
 extern SW B_003DD490;
 extern const PMFCONSTANT D_002A8270;
 }

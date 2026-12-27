@@ -34,17 +34,19 @@ extern SMPA D_002BF320;
 extern CLQ g_2bf330;
 extern LM g_2bbb60;
 int FLookatInList(ACTADJ *);
-int bevy_player_p15_binoc_active(SLY *);
-QW PosLoWorld(LO *);
+struct JT;
+s32 bevy_player_p15_binoc_active(JT *pjt);
+struct LO;
+s128 PosLoWorld(LO *plo);
 void EvaluateCrvFromU(CRV *, f32, QW *, QW *);
-f32 SMinCrv(CRV *);
-f32 SMaxCrv(CRV *);
+f32 SMinCrv(struct CRV *crv);
+f32 SMaxCrv(struct CRV *crv);
 f32 GModPositive__Fff(f32, f32);
 void GetPathPosFromS(CRV *, f32, QW *, QW *);
 f32 SplitVectorAlongAxis(QW vector, QW axis, QW *palong, QW *pacross);
 f32 ApproachValueClampingVelocity(f32, f32, f32, f32, SMPA *, f32 *);
 void ReblendAsegbl(ASEGBL *);
-QW VelocityXfAtPos(XF *, int, QW);
+QW VelocityXfAtPos(XF *pxf, XF *pxfBase, QW pos);
 }
 
 static inline float GEvaluateClq(CLQ *pclq, float g)

@@ -3,11 +3,15 @@
 extern "C" {
 int PpoolFromLoClone(void *);
 SMA *PsmaApplySm(int, void *, int, int);
-void RetractSma(void *);
-void SetSmaGoal__FP3SMA3OID(void *, int);
-void SkipSma(void *, float);
+struct SMA;
+void RetractSma(SMA *psma);
+struct SMA;
+void SetSmaGoal__FP3SMA3OID(SMA *psma, int oid);
+struct SMA;
+void SkipSma(SMA *psma, float dt);
 void UnlockLeaseOfPlo(int, void *);
-void func_001A58D0(void *, int, int);
+struct LO;
+void func_001A58D0(LO *plo, LO *ploParent, int grf);
 extern QW D_002C0D60;
 extern QW g_2a2dd0;
 }

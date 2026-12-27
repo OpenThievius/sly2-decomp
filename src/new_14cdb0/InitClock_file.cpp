@@ -31,8 +31,6 @@ extern "C" void InitClock(CLOCK *clock)
 
 extern "C" char B_002DEB30;
 
-extern "C" s64 TickReadCount(CLOCK *);
-
 extern "C" void UpdatePlayTime(void *);
 
 void MarkClockTick__FP5CLOCK(CLOCK *clock, int realOnly)

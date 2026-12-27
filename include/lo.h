@@ -225,4 +225,15 @@ void func_00228170(LO *plo);
 }
 #endif
 
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void Basic_FreeSubscribers(BASIC *basic);
+void SetLoGrfzon(LO *plo, int grf);
+void func_001A53E0(LO *lo);
+void func_001A57A8(LO *lo);
+void func_001A5FB8(LO *plo, QW posA, QW posB, float width, float g);
+}
+#endif
+
 #endif

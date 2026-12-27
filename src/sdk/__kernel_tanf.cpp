@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "mathbits.h"
 extern "C" {
-float func_00244EF8(float); // fabsf, called out of line (the compiler inlines the fabsf name)
+float func_00244EF8(float); // fabsf, called out of line
 extern const float D_002AC0F8[14];
 float __kernel_tanf(float x, float y, int iy) {
     float z, r, v, w, s, t, a;

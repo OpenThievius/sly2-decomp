@@ -2,16 +2,16 @@
 #include "goalpatrol.h"
 #include "guardview.h"
 
-struct SNDMANAGER;
+struct SNDSYSTEM;
 
-void Goal_Deactivate(struct GOALPATROL *pgoal);
-void RemoveGuardSgs(struct STEPGUARD *pguard, s32 sgs);
-void func_0014AE38(struct GOALPATROL *pgoal, s32 state);
-void func_001FEEA0(struct SNDMANAGER *psndmanager);
-extern struct SNDMANAGER B_003DD040;
+void Goal_Deactivate(struct GOAL *goal);
+void RemoveGuardSgs(struct STEPGUARD *guard, s32 sgs);
+void func_0014AE38(struct GOALPATROL *pgoal, int stateNew);
+void func_001FEEA0(struct SNDSYSTEM *self);
+extern struct SNDSYSTEM B_003DD040;
 
 void func_0014A248(struct GOALPATROL *pgoal) {
-    Goal_Deactivate(pgoal);
+    Goal_Deactivate((struct GOAL *)pgoal);
     func_0014AE38(pgoal, GOALPATROLSTATE_Nil);
     RemoveGuardSgs(pgoal->pstep, 0x24);
     func_001FEEA0(&B_003DD040);

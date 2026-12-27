@@ -9,7 +9,7 @@
 #include "vu0inline.h"
 
 extern "C" {
-void func_001F38A8(GEOM *);
+void func_001F38A8(struct GEOM *pgeom);
 void func_001F4BA8(SO *);
 extern const QW RO_002A2DE0;
 extern const QW RO_002A2DF0;

@@ -12,8 +12,9 @@ extern "C" const PMFCONSTANT RO_002A4E80;
 extern "C" SW B_003DD490;
 extern "C" {
 void UpdateSo(SO *pso);
-void SetButtonButtons(BUTTON *, unsigned);
-int FCheckButtonObject(BUTTON *, SO *);
+void SetButtonButtons(BUTTON *pbutton, int buttons);
+struct LO;
+int FCheckButtonObject(BUTTON *pbutton, LO *pobject);
 void QueueSwCallbackOnce(SW *, BUTTON *, PMFARG, int);
 }
 extern SLY *g_2e1e40; /* the player */

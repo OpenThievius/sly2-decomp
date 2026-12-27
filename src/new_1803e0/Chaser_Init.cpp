@@ -3,10 +3,11 @@
 #define CHASER_STATES 5
 #define FLT_MAX 3.402823466e+38f
 
-extern "C" void func_0017F090(CHASER *);
+struct SOHIT;
+extern "C" void func_0017F090(SOHIT *pso);
 extern "C" void func_001813C0(CHASER *, float);
 extern "C" void func_001813F0(CHASER *, float);
-extern "C" void func_0017F3E0(CHASER *, int, ANIMENTRY *);
+extern "C" void func_0017F3E0(void *unused, int count, ANIMENTRY *pentry);
 extern "C" void Chaser_Init(CHASER *pchaser)
 {
     func_0017F090(pchaser);

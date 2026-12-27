@@ -14,7 +14,7 @@ static inline int FFar(QW from, QW to)
     return D_FLT_002BE5DC < LaneX(SqrtX(SquaredLengthXy(VectorSub(from, to))));
 }
 
-extern "C" void func_00173928(GUARDSPAWNER *, GUARDSPAWNSLOT *, int, int);
+extern "C" void func_00173928(GUARDSPAWNER *pspawner, GUARDSPAWNSLOT *pslot, int kind, unsigned fKeepPoint);
 extern "C" void func_00173D18(GUARDSPAWNER *spawner, QW posFocus)
 {
     for (int islot = 0; islot < spawner->cSlotMax; islot++) {

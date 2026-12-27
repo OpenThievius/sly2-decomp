@@ -1,8 +1,8 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
+#include "jt.h"
 struct LO;
-extern "C" void func_00171D58(void *, LO *plo);
 
 extern "C" CRef func_00103E38(void *object, int count, CRef *args)
 {

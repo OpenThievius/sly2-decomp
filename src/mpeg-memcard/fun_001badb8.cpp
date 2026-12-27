@@ -4,7 +4,7 @@
 extern SW B_003DD490;
 extern "C" {
 
-void AppendDlEntry(struct DL *, void *);
+void AppendDlEntry(DL *pdl, void *pv);
 void func_001F3EA8();
 
 void func_001BADB8(void *pentry) {

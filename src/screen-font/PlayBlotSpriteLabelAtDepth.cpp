@@ -1,6 +1,6 @@
 #include "fbsprite.h"
 #include "sly2.h"
-extern "C" int RestartSpriteAtDepthOnLabel(BLOT *, int, int, int, int, SLOT *);
+#include "blot.h"
 
 // Plays a label of the sprite placed at a depth id.
 extern "C" void PlayBlotSpriteLabelAtDepth(BLOT *blot, int label, int depthId)

@@ -7,6 +7,7 @@
 #include "util_api.h"
 #include "clock.h"
 #include "lm.h"
+#include "cm.h"
 #ifndef __mips__
 #include <math.h> /* host: fabsf is a builtin of retail's compiler */
 #endif
@@ -25,8 +26,8 @@ static inline float Clamp(float value, float low, float high) {
 }
 extern "C" {
 void ContinueAmb(AMB *);
-QW DecomposeRotateMatrixEuler(MATRIX3Q *);
-void DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1(MATRIX4 *, float *, float *);
+QW DecomposeRotateMatrixEuler(MATRIX3 *pmat);
+void DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1(MATRIX3 *mat, float *pan, float *tilt);
 float GLimitLm__FP2LMf(LM *, float);
 float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
 void LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(MATRIX3Q *, QW);
@@ -36,10 +37,9 @@ void SetAmbPitch(AMB *, float);
 void SetAmbVolume(AMB *, float);
 void SetCmFov(CM *, float);
 void SetCmLookAt(CM *, QW, QW, float, float);
-void SetCmPosMat(CM *, MATRIX4 *);
 void SmoothMatrix(float, MATRIX3Q *, MATRIX3Q *, SMP *, MATRIX3Q *, QW *);
 void UpdateCplcy();
-VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *, QW);
+QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 #ifdef __mips__
 extern float B_003E1BE0;
 #else
@@ -81,9 +81,9 @@ void bevy_classes_k30_cam_update(K30CAM *pcpz) {
             LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(&tmp, pcpz->currentTarget);
             next = tmp;
             SmoothMatrix(g_2dded0.dt, &prev, &next, &D_002BD9D8, &out, 0);
-            pcpz->previousTarget = DecomposeRotateMatrixEuler(&out);
+            pcpz->previousTarget = DecomposeRotateMatrixEuler((MATRIX3 *)&out);
             pcpz->previousDistance = RadSmooth__FfffP3SMPPf(pcpz->previousDistance, pcpz->currentDistance, g_2dded0.dt, &D_002BD9E8, 0);
-            __as__6VECTORG9VU_VECTOR((VECTOR *)&placed.row[3], pcpz->previousPosition);
+            __as__6VECTORG9VU_VECTOR(&placed.row[3], pcpz->previousPosition);
             MATRIX4 *pmat = &placed;
             *(MATRIX3Q *)pmat = out;
             placed.mat[2][3] = 0.0f;
@@ -92,7 +92,7 @@ void bevy_classes_k30_cam_update(K30CAM *pcpz) {
             pmat->mat[3][3] = 1.0f;
             SetCmPosMat(&B_002DDF40, pmat);
             SetCmFov(&B_002DDF40, pcpz->previousDistance);
-            DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1(&placed, &pcpz->radPan, &pcpz->radTilt);
+            DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1((MATRIX3 *)&placed, &pcpz->radPan, &pcpz->radTilt);
             pcpz->distance = GLimitLm__FP2LMf(&g_2bbb60, Ratio(pcpz->previousDistance, pcpz->fovMin, pcpz->fovMax));
         } else {
             float t = 1.0f - pcpz->distance;

@@ -5,7 +5,10 @@
 enum OID { OID_NONE };
 extern "C" {
 int FSmaRetracted(SMA *);
-void func_001F1448(void *, void *, int, int, SMA **);
+struct SM;
+struct ALO;
+struct SMA;
+void func_001F1448(SM *psm, ALO *paloRoot, int oidInitial, int grfapl, SMA **ppsma);
 int OidFromICheer(int);
 }
 void SetSmaGoal(SMA *, OID);

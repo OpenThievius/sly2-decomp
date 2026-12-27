@@ -5,7 +5,7 @@
 #include "tn.h"
 #include "tnfn.h"
 
-extern "C" void ComputeCameraZoneRailCoordinates(TN *, QW, void *, void *);
+extern "C" void ComputeCameraZoneRailCoordinates(TN *tunnel, QW position, QW *localPosition, QW *direction);
 void CalculateTnPos(TN *, VECTOR *, float, float, CLQ *, LM *, FTND, VECTOR *);
 
 // The point the camera looks from its step at: between the focus and its adjusted position, and in a tunnel scaled toward the curve.

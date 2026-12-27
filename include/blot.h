@@ -136,4 +136,17 @@ void func_00212A30(BLOT *);
 }
 #endif
 
+#ifdef __cplusplus
+/* Functions that several sources call. */
+struct SLOT;
+
+extern "C" {
+void PlayBlotSpriteLabelAtDepth(BLOT *blot, int label, int depthId);
+int RestartSpriteAtDepthOnLabel(BLOT *blot, int spriteIndex, int labelIndex, int depthId, int slotCount, SLOT *slots);
+int RestartSpriteOnLabel(BLOT *blot, int spriteIndex, int labelIndex, int slotCount, SLOT *slots);
+void SetBlotModal(BLOT *blot, s32 state);
+void SwitchBlotSpriteLabel(BLOT *blot, s32 label, s32 *currentLabel);
+}
+#endif
+
 #endif

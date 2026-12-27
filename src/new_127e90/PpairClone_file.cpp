@@ -9,7 +9,8 @@
 
 extern "C" CPair *PpairNew(void);
 
-extern "C" void CRef_RefClone(void *out, void *src, CFrame *frame, u64 arg);
+struct CRef;
+extern "C" CRef *CRef_RefClone(CRef *pref, CRef *prefSource, CFrame *pframe, u64 ulArg);
 
 extern "C" PairHandle *PpairClone(PairHandle *result, CPair *src, CFrame *frame, u64 arg);
 

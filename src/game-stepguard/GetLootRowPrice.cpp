@@ -1,6 +1,6 @@
 #include "shopmenu.h"
 extern "C" {
-void sprintf(char *, const char *, int);
+int sprintf(char *buffer, const char *format, ...);
 extern SHOPMENU B_003DA150;
 extern LOOTROW D_002C3288[];
 extern const char RO_002A79A0[];

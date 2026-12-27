@@ -9,15 +9,19 @@
 #include "clock.h"
 #include "jt.h"
 #include "util_splice_bif_api.h"
+struct JTZAP;
+struct ORBIT;
+struct JMP;
 
 enum OID { OID_NIL = -1 };
 
 extern "C" {
 void AddSoGravityAcceleration(SO *);
-void PresetStepAccel(SLY *);
-void bevy_player_p18_gadget_glide_force(void *);
-void PresetJtAccelZap(void *);
-void PresetJtOrbitAccel(void *);
+struct STEP;
+void PresetStepAccel(STEP *pstep);
+void bevy_player_p18_gadget_glide_force(JMP *pjmp);
+void PresetJtAccelZap(JTZAP *pzap);
+void PresetJtOrbitAccel(ORBIT *porbit);
 QW func_00204E38(void *plo, ASEGA *pasega, float t);
 void AddSoAcceleration(SO *, QW);
 MATRIX3Q *PmatLoWorld(LO *);
@@ -63,16 +67,16 @@ void PresetSlyAccel(SLY *self)
         PresetJtAccelPipe((JT *)self->PvPipe());
         break;
     case 2:
-        bevy_player_p18_gadget_glide_force(self->PvJmp());
+        bevy_player_p18_gadget_glide_force((JMP *)self->PvJmp());
         break;
     case 4:
-        PresetJtAccelZap(self->PvZap());
+        PresetJtAccelZap((JTZAP *)self->PvZap());
         break;
     case 7:
         PresetJtAccelHide((JT *)self->PvAttach());
         break;
     case 6:
-        PresetJtOrbitAccel(self->PvPart1FF0());
+        PresetJtOrbitAccel((ORBIT *)self->PvPart1FF0());
         break;
     case 14: {
         VECTOR velocity;

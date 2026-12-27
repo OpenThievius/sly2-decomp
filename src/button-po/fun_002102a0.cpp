@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sw.h"
-extern "C" void SetSwFocusOverride(SW *, int);
+struct PO;
+extern "C" void SetSwFocusOverride(SW *psw, PO *ppo);
 void func_002102A0(SW *psw)
 {
     SetSwFocusOverride(psw, 0);

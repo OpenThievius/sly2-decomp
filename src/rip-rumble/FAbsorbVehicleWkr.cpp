@@ -9,11 +9,12 @@
 
 extern "C" {
 int FAbsorbSoWkr(SO *pso, WKR *pwkr);
-void UpdateVehicleHpBlot(VEHICLE *pvehicle);
+void UpdateVehicleHpBlot(struct VEHICLE *vehicle);
 void SetVehicleState(VEHICLE *pvehicle, int state);
 float GRandInRange(float gMin, float gMax);
 QW ComputePolarOffset(float rad, float sXY, float sZ);
-QW PosLoWorld(LO *plo);
+struct LO;
+s128 PosLoWorld(LO *plo);
 extern QW g_2a2dc0; /* the up axis */
 extern QW g_2a2da0; /* the x axis */
 extern LM D_002C21D0; /* kick from a hit: horizontal speed */

@@ -3,7 +3,7 @@
 #include "sly2.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
-void InvalidateCrvCache(CRV *);
+void InvalidateCrvCache(struct CRV *crv);
 void FillCrvcCache(CRV *, int);
 void RemeasureRopeSim(struct ROPESIM *);
 // steer-ok: the rows are read through the helper's pointer, as retail does; written inline it scores 38

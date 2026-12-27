@@ -10,7 +10,8 @@ struct GEOM;
 extern SW B_003DD490;
 extern "C" {
 extern QW g_2a2dc0;
-int FFilterHitTestDefault(void *, void *);
+struct OXA;
+int FFilterHitTestDefault(OXA *poxaIgnore, GEOM *pgeom);
 void bevy_camera_follow_push_out(SW *, QW, QW, void *, void *, int *, GEOM ***);
 SO *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int, QW, QW, int, GEOM **, LSG *);
 }

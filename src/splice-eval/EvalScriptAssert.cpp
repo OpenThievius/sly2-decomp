@@ -1,11 +1,11 @@
 #include "sly2.h"
 #include "cref.h"
 #include "timedcall.h"
+#include "text_api.h"
 struct CFrame;
 extern "C" {
 CRef RefEval(CPair *, CFrame *);
 CRef IgnoreScriptArgument(int, CRef *, CFrame *);
-int printf(const char *, ...);
 }
 
 // The special form "assert": evaluates its condition and, when that is 0, prints a line and its message. No value.

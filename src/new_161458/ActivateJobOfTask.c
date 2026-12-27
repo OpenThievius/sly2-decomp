@@ -9,7 +9,7 @@ struct PO;
 struct SW;
 
 void DropJtLoot(struct JT *pjt);
-s32 FIsBasicDerivedFrom(struct BASIC *pbasic, s32 index);
+int FIsBasicDerivedFrom(struct BASIC *pbasic, int cidBase);
 s32 FIsCurrentJob(struct JOB *pjob);
 struct PO *PpoSwFocusBase(struct SW *psw);
 void SetCurrentJob(struct JOB *pjob);

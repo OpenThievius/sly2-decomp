@@ -7,7 +7,8 @@
 extern SW B_003DD490;
 extern "C" {
 void RemoveDlEntry(DL *, void *);
-void func_001F3E00(void *);
+struct SO;
+void func_001F3E00(SO *palo);
 
 void RemoveStepguardHierarchy(STEPGUARD *pguard) {
     func_001F3E00(pguard);

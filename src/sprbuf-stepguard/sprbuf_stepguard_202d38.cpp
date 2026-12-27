@@ -36,7 +36,7 @@ extern "C" int FReconTargetDone(RECON *);
 
 extern "C" int FActiveCplcy(void *);
 
-extern "C" int FButtonPressedWithin(JOY *, int, float);
+extern "C" s32 FButtonPressedWithin(struct JOY *pjoy, u32 grfbtn, f32 dt);
 
 extern "C" void StopBlotSpriteLabel(BLOT *, int);
 
@@ -44,9 +44,9 @@ extern "C" void PlayBlotSpriteLabel(BLOT *, int);
 
 extern "C" int FBlotLabelPlaying(BLOT *, int);
 
-extern "C" void SeekBlotLabel(BLOT *, int, float);
+extern "C" void SeekBlotLabel(float fraction, BLOT *blot, int label);
 
-extern "C" QW PosLoWorld(LO *);
+extern "C" s128 PosLoWorld(LO *plo);
 
 /* the up axis of a rotation */
 // steer-ok: retail keeps the matrix's address in a register and makes the camera's from it, which the helper's reference gives; mat.row[1] in place scores 33
@@ -125,7 +125,7 @@ void bevy_ui_binoc_recon_202d38(BINOCRECON *pbinocrecon)
         else if (1.0f - pbinocrecon->precon->radiusScale <= pbinocrecon->uSize)
             bevy_ui_binoc_recon_202768(pbinocrecon, 7);
         else
-            SeekBlotLabel(pbinocrecon->pblotB, 0x35A, pbinocrecon->uSize);
+            SeekBlotLabel(pbinocrecon->uSize, pbinocrecon->pblotB, 0x35A);
         break;
     case 6:
         if (pbinocrecon->precon == 0)
@@ -135,7 +135,7 @@ void bevy_ui_binoc_recon_202d38(BINOCRECON *pbinocrecon)
         else if (1.0f - pbinocrecon->precon->radiusScale <= pbinocrecon->uSize)
             bevy_ui_binoc_recon_202768(pbinocrecon, 7);
         else
-            SeekBlotLabel(pbinocrecon->pblotB, 0x35A, pbinocrecon->uSize);
+            SeekBlotLabel(pbinocrecon->uSize, pbinocrecon->pblotB, 0x35A);
         break;
     case 7:
         if (pbinocrecon->precon != 0) {
@@ -239,10 +239,10 @@ void bevy_ui_binoc_recon_202d38(BINOCRECON *pbinocrecon)
 }
 
 extern "C" {
-void InitXfm();
+void InitXfm(XFM *pxfm);
 
 void func_00203568(RECON *precon) {
-    InitXfm();
+    InitXfm((XFM *)precon);
     precon->field_0xF4 = -1;
     precon->field_0x110 = -1;
     precon->stream = -1;
@@ -268,28 +268,25 @@ extern "C" void func_002035A8(RECON *precon)
 }
 
 extern "C" {
-void PostLoLoad();
+void PostLoLoad(LO *plo);
 
-void SubscribeLoObject(void *, void *);
+void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
 
 void OnStepguardAdd__FP9STEPGUARD(RECON *precon) {
-    PostLoLoad();
-    void *ptask = precon->ptask;
+    PostLoLoad((LO *)precon);
+    BASIC *ptask = precon->ptask;
     if (ptask != 0) {
         SubscribeLoObject(ptask, precon);
     }
 }
 }
 
-extern "C" s32 FIsBasicDerivedFrom(void *, s32);
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
 extern "C" void HandleLoMessage();
 
-extern "C" void *PpoSwFocusBase(s32 *);
-
-extern "C" void bevy_ui_binoc_recon_202030(BINOCRECON *);
-
-extern "C" void bevy_ui_binoc_recon_2021f8(BINOCRECON *);
+struct SW;
+extern "C" PO *PpoSwFocusBase(SW *psw);
 
 extern "C" s32 B_003DD490;
 
@@ -299,7 +296,7 @@ extern "C" void func_00203670(s32 plo, s32 msgid) {
 
     HandleLoMessage();
     if (msgid == 0x11) {
-        pjt = (JT *)PpoSwFocusBase(&B_003DD490);
+        pjt = (JT *)PpoSwFocusBase((SW *)&B_003DD490);
         if ((pjt != 0) && (FIsBasicDerivedFrom(pjt, CID_JT) != 0)) {
             /* the word jt.h calls pgadgetlist is read as a BINOCRECON here */
             pbinocrecon = (BINOCRECON *)pjt->pgadgetlist;
@@ -318,8 +315,6 @@ extern "C" void RequestTaskState(TASK *, int, RECON *);
 extern "C" char *PpoSwFocusBase_2036E8(int *);
 
 extern "C" int FIsBasicDerivedFrom_2036E8(char *, int);
-
-extern "C" void func_0019D948(BINOCHUD *);
 
 extern "C" void SetReconTargetDone(RECON *precon, int fDone)
 {
@@ -355,7 +350,8 @@ extern "C" int FReconTargetPickable(RECON *precon)
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
+struct SLOTHEAP;
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 
@@ -369,17 +365,17 @@ extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
 
-extern s32 B_004520A8;
+extern SLOTHEAP B_004520A8;
 
-extern s32 B_004520D0;
+extern SLOTHEAP B_004520D0;
 
-extern s32 B_004520F8;
+extern SLOTHEAP B_004520F8;
 
-extern s32 B_00452120;
+extern SLOTHEAP B_00452120;
 
-extern s32 B_00452148;
+extern SLOTHEAP B_00452148;
 
-extern s32 B_00452170;
+extern SLOTHEAP B_00452170;
 
 void StaticInitStepSlotheaps(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {

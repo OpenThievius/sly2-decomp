@@ -1,7 +1,8 @@
 #include "alloc.h"
 #include "bis.h"
 #include "shd.h"
-extern "C" void FilterColorRgba8_1ed278(void *);
+struct RGBA;
+extern "C" void FilterColorRgba8_1ed278(RGBA *prgba);
 void LoadTexFromBrx(BufferedStream *, TEX *);
 extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 extern MAT **B_003DD004;

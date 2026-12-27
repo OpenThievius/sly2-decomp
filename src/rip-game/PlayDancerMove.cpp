@@ -2,9 +2,9 @@
 #include "dancer.h"
 extern "C" {
 int FVjoyButtonPressed(JOY *, int);
-void *PaloFindDancerAnim(DANCER *, int);
+LO *PaloFindDancerAnim(DANCER *dancer, s32 oid);
 void SetXfKind(DANCER *, XF *, int);
-void PlayDancerAnim(DANCER *, void *, int);
+void PlayDancerAnim(DANCER *dancer, void *animation, unsigned flags);
 }
 
 /* Plays one step of the dancer's move for a button; button -1 takes the move whose button is pressed. An object id replaces the

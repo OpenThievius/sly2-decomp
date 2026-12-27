@@ -12,7 +12,7 @@ struct SENSOREVENT { SENSORENTRY *entry; s32 *state; s32 *stateNew; };
 extern "C" {
 extern char B_002DEB30;
 int FIsBasicDerivedFrom(void *, int);
-void bevy_camera_follow_activity(char *, int, void *);
+void bevy_camera_follow_activity(void *mgr, int event, void *arg);
 
 /* Changes the state of an object the sensor watches: tells the script first, then the game when a character's sensor sees it. */
 void SetSensorEntryState(SENSOR *sensor, SENSORENTRY *entry, int stateNew)

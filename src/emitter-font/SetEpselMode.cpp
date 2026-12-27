@@ -5,8 +5,8 @@
 #include "blot.h"
 extern char B_002E65E0;
 extern "C" void TryAutosave(char *, int);
-extern "C" void SetWantedBlotState(EPSEL *, int);
-extern "C" void SetBlotState(EPSEL *, int);
+extern "C" void SetWantedBlotState(BLOT *pblot, s32 state);
+extern "C" void SetBlotState(BLOT *blot, int state);
 extern "C" void SetEpselMode(EPSEL *pepsel, int mode, int sub)
 {
     int modeOld = pepsel->mode;

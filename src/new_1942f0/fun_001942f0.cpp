@@ -10,8 +10,10 @@
 /* the target of an attach as func_001942F0 reads it: by class 0xC, 0x22 or 0x26 */
 struct TARGETVIEW { u8 unknown_0x0[0xEC]; int unkEC; u8 unknown_0xF0[0x1C]; float unk10C; u8 unknown_0x110[0x74]; float unk184; u8 unknown_0x188[0x14]; int unk19C; };
 static inline TARGETVIEW *TargetOf(ATTACH *pattach) { return (TARGETVIEW *)pattach->ptarget; }
-extern "C" int FIsBasicDerivedFrom(void *, int);
-extern "C" QW PosLoWorld(void *);
+struct BASIC;
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 extern "C" float atan2f(float, float);
 extern "C" void AddSafePointOnMember(void *, int, float);
 extern "C" void AddSafePointOnGeom(void *, GEOM *, QW);

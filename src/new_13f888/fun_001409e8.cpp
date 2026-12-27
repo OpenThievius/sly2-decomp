@@ -10,12 +10,13 @@
 extern SW B_003DD490;
 #endif
 extern "C" {
-int bevy_player_p15_binoc_active(void *);
-QW PosLoWorld(void *);
+s32 bevy_player_p15_binoc_active(JT *pjt);
+struct LO;
+s128 PosLoWorld(LO *plo);
 HITFX *PhitfxSpawn(void *, QW, void *);
 int FIsGuardInSgs(void *, int);
-int FHitFxSensorReaches(void *, void *);
-void HitFx_Remove(void *);
+int FHitFxSensorReaches(HITFXSENSOR *psensor, HITFX *phitfx);
+void HitFx_Remove(HITFX *phitfx);
 }
 #ifdef __mips__
 extern "C" STEPGUARD *B_003E1444;

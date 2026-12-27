@@ -5,7 +5,8 @@
 #include "phys.h"
 #include "link.h"
 extern "C" void func_001EEF70(void *);
-extern "C" QW PosLoWorld(void *);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 extern "C" int FFindPathzoneCrv(void *, QW, QW, void *);
 extern "C" void func_0017C550(void *, int);
 

@@ -5,7 +5,7 @@
 extern "C" int FIsLoInWorld(LO *);
 extern "C" int FIsDlEmpty__FP2DL(DL *);
 extern "C" void CollideEffects(RIPG *);
-extern "C" void AddRipRef__FP3RIP(RIP *);
+extern "C" void AddRipRef__FP3RIP(struct RIP *effect);
 extern "C" void ReleaseEffect(RIP *);
 
 /* Updates every effect that has started, then collides them; an owner that left the world or has none left is removed. */

@@ -8,7 +8,8 @@
 #include "hitfx.h"
 extern "C" void func_001EEF98(void);
 extern "C" void func_0017A8C8(GOALB0 *, int);
-extern "C" QW PosLoWorld(STEP *);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 extern "C" HITFX *PhitfxSpawn(BASIC *, QW, STEP *);
 extern "C" SW B_003DD490;
 extern "C" float D_FLT_002BE6C0;

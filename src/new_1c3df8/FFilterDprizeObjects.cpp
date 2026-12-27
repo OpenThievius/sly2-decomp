@@ -5,7 +5,8 @@
 #include "oxa.h"
 
 extern "C" {
-int FIsBasicDerivedFrom(void *, int);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
 /* A shape filter: rejects shapes with flag bit 48 and shapes whose owner derives from PO or from class 0x4F */
 int FFilterDprizeObjects(void *psensor, GEOM *pgeom) {

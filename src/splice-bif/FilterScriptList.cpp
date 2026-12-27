@@ -6,7 +6,8 @@ struct CFrame;
 extern "C" {
 CRef RefEval(CPair *, CFrame *);
 CRef *CopyScriptValue(CRef *, CRef *);
-void ConstructScriptValueChain(CRef *, CPair *);
+struct CPair;
+CRef *ConstructScriptValueChain(CRef *self, CPair *pair);
 CPair *PpairNew(void);
 CRef *SetScriptValueChain(CRef *, CPair *);
 ManualPairHandle *BuildScriptElementCall(ManualPairHandle *, CRef **, CRef **);

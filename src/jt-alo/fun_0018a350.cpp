@@ -3,7 +3,8 @@
 #include "sly.h"
 extern "C" {
 void func_00141588(SLY *, QW *);
-QW PosLoWorld(void *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 }
 void func_0018A350(SLY *psly, QW *ppos)
 {

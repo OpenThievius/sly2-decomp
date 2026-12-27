@@ -1,8 +1,6 @@
 #include "blot.h"
 #include "sly2.h"
 #include "fbsprite.h"
-extern "C" void StopRootSprite(SPRITE *);
-extern "C" void SetBlotModal(BLOT*, int);
 
 // Stops the root sprite, leaves the modal list and forgets the label.
 extern "C" void StopBlotLabel(BLOT* blot)

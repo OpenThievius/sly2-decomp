@@ -8,7 +8,6 @@ extern PAUSEMENU B_003D9ED0;
 extern char B_003DA530;
 extern PAUSELABELS D_002BFD38;
 int CGc_FFindScreen(void *);
-void PauseMenu_Push(PAUSEMENU *, int, PAUSEITEM *, BLOT *, PAUSELABELS *);
 void func_001AF390(PAUSEMENU *, int, PAUSEITEM *);
 }
 /* Copies the options that apply here (some only on the title screen, some only off it) and shows them: as a sub-page of the item

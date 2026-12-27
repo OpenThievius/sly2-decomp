@@ -31,13 +31,16 @@
 #define ASEGCHN_GRF_TARGET 0x3FFFFFFF /* the object id and the transform index */
 
 extern "C" {
-LO *PloNew(int, ALO *, int, int);
+struct LO;
+struct SO;
+LO *PloNew(int cid, SO *paloParent, int oid, int isplice);
 void *PvAllocSwImpl__Fi(ALLOCREQ *);
 void *AllocateZeroedFrontMemory(ALLOCREQ *);
 void *AllocateZeroedBackMemory(ALLOCREQ *);
 void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
 QW GetXfDofValue(XF *, const MATRIX4 *);
-void CFramePtr_Assign(void *, void *);
+struct CFrame;
+void CFramePtr_Assign(struct CFrame **pptr, struct CFrame *frame);
 void ReblendAsegbl(ASEGBL *);
 void *PacrNew(int);
 void *PacpNew__F4ACVK(int);

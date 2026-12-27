@@ -12,19 +12,25 @@ int CGc_FFindScreen(void *);
 int FBlotLabelPlaying(BLOT *, int);
 int FJoyButtonPressed(JOY *, int);
 int IrowLastEpselReplay(EPSEL *);
-void *NewEmitter(int);
-EPISODEDESC *PdescFromEpisode(int);
-void *PloFindSwObject_thunk(SW *, int, int, int);
+struct AMB;
+AMB *NewEmitter(s32 sfxid);
+struct EPISODEDESC *PdescFromEpisode(s32 episode);
+struct LO;
+LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 struct MOVIE;
-void QueueMovie(void *, const MOVIE *);
-CRef RefGetGameSaveValue(SAVEPATH *, void *);
-void RequestTransition(SW *, void *, int, int, int, int);
-void SetEmitterUnpositioned(void *, void *);
+void QueueMovie(CMpeg *mpeg, const MOVIE *movie);
+struct SAVEPATH;
+struct SAVEDATA;
+CRef RefGetGameSaveValue(SAVEPATH *path, SAVEDATA *data);
+void RequestTransition(SW *sw, void *level, int spawnId, int spawnParentId, unsigned flags, int blotId);
+struct AMB;
+struct LO;
+void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 void UpdateBlotMovie(BLOT *);
 int UpdateJoyNavX(JOY *);
 int UpdateJoyNavY(JOY *, int);
-void Warp_SetState(void *, int);
-void Warp_Start(void *);
+void Warp_SetState(WARP *pwarp, int state);
+void Warp_Start(WARP *pwarp);
 extern JOY B_002DFC00;
 extern char B_002E6550[];
 extern char B_002F66B0[];
@@ -91,7 +97,7 @@ void UpdateEpsel(EPSEL *pepsel)
         }
         case 1:
             if (FJoyButtonPressed(&B_002DFC00, JOYBTN_Square)) {
-                QueueMovie(B_002F66B0, D_002BE248[pepsel->episode]);
+                QueueMovie((CMpeg *)B_002F66B0, D_002BE248[pepsel->episode]);
                 RequestTransition(&B_003DD490, 0, OID_SPAWN_DEFAULT, -1, 0, -1);
                 SetEmitterUnpositioned(NewEmitter(0x34), 0);
                 break;
@@ -116,7 +122,7 @@ void UpdateEpsel(EPSEL *pepsel)
             if (FJoyButtonPressed(&B_002DFC00, JOYBTN_Cross)) {
                 int irow = pepsel->irowReplay;
                 D_002BE270 = irow;
-                QueueMovie(B_002F66B0, D_002BE200[irow]);
+                QueueMovie((CMpeg *)B_002F66B0, D_002BE200[irow]);
                 RequestTransition(&B_003DD490, 0, OID_SPAWN_DEFAULT, -1, 0, -1);
                 SetEmitterUnpositioned(NewEmitter(0x34), 0);
                 break;
@@ -159,10 +165,10 @@ void UpdateEpsel(EPSEL *pepsel)
                     fWarp = 0;
             }
             if (fWarp != 0) {
-                void *pwarp = PloFindSwObject_thunk(&B_003DD490, 5, D_002BE2A8[pepsel->episode], 0);
+                LO *pwarp = PloFindSwObject_thunk(&B_003DD490, 5, D_002BE2A8[pepsel->episode], 0);
                 if (pwarp != 0) {
-                    Warp_SetState(pwarp, 3);
-                    Warp_Start(pwarp);
+                    Warp_SetState((WARP *)pwarp, 3);
+                    Warp_Start((WARP *)pwarp);
                 } else {
                     fWarp = 0;
                 }

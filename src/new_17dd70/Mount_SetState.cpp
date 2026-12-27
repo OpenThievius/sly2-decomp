@@ -4,6 +4,7 @@
 #include "xf.h"
 #include "blot.h"
 #include "amb.h"
+struct SMA;
 extern "C" {
 extern char B_002DEB30;
 extern QW g_2a2dd0;
@@ -13,18 +14,24 @@ void Mount_UpdateHealthBlot(MOUNT *);
 AMB *NewEmitter(int);
 void PauseAmb(AMB *);
 void SetEmitterUnpositioned(AMB *, LO *);
-void SetSmaGoal__FP3SMA3OID(void *, int);
-void SetSoCnstrForce(MOUNT *, int);
-void SetSoCnstrTorque(MOUNT *, int);
+void SetSmaGoal__FP3SMA3OID(SMA *psma, int oid);
+struct SO;
+void SetSoCnstrForce(SO *pso, int cnstr);
+struct SO;
+void SetSoCnstrTorque(SO *pso, int cnstr);
 void SetXfKind(MOUNT *, XF *, int);
 void StopAmb(AMB *, float);
 void VirtualRefPtr_Assign(AMB **, AMB *);
-extern "C" void bevy_camera_follow_activity(void *, int, MOUNT *);
+extern "C" void bevy_camera_follow_activity(void *mgr, int event, void *arg);
 int func_0012DC18(MOUNT *, XF *, int, int, int, QW);
 void func_0012E460(int *);
-void func_0017F4C0(MOUNT *, ANIMENTRY *);
-void func_001A58D0(MOUNT *, int, int);
-void func_001F68A8(MOUNT *, int);
+struct SOHIT;
+struct ANIMENTRY;
+void func_0017F4C0(SOHIT *psohit, ANIMENTRY *pentry);
+struct LO;
+void func_001A58D0(LO *plo, LO *ploParent, int grf);
+struct SO;
+void func_001F68A8(SO *pso, int value);
 void PlayBlotSpriteLabel(BLOT *, int);
 }
 
@@ -63,7 +70,7 @@ extern "C" void Mount_SetState(MOUNT *pmount, int newState)
     case 1: {
         for (int irec = 0; irec < pmount->crec; irec++) {
             if (pmount->arec[irec].psma != 0)
-                SetSmaGoal__FP3SMA3OID(pmount->arec[irec].psma, 0x66);
+                SetSmaGoal__FP3SMA3OID((SMA *)pmount->arec[irec].psma, 0x66);
         }
         break;
     }

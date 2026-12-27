@@ -2,7 +2,8 @@
 #include "fbsprite.h"
 #include "blot.h"
 extern "C" void QueueMovieCharacter(MOVIECHAR *, SLOT *, int);
-extern "C" void PrependSlEntry(SL *, SLOT *);
+struct SL;
+extern "C" void PrependSlEntry(SL *psl, void *pv);
 
 void QueueSpriteInstanceSlots(SPRITELABEL *label, int iinst, int fFade)
 {

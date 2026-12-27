@@ -5,7 +5,8 @@
 extern "C" {
 s32 FIsBasicDerivedFrom(void *, s32);
 void func_0017F1A0(SWARM *, XP *, s32);
-void func_0017F5B0(SWARM *, void *);
+struct SOHIT;
+void func_0017F5B0(SOHIT *pso, void *pother);
 
 void Swarm_AdjustNewXp(SWARM *swarm, XP *pxp, s32 iside)
 {

@@ -6,12 +6,13 @@
 #include "splicebuiltins.h"
 struct CFrame;
 extern "C" {
-CRef *CopyScriptValue(CRef *, const CRef *);
+CRef *CopyScriptValue(CRef *self, CRef *source);
 CPair *PpairNew(void);
 PairHandle *BuildScriptElementCall(PairHandle *, CRef **, CRef **);
 CRef *SetScriptValueChain(CRef *, CPair *);
 CRef RefEval(CPair *, CFrame *);
-void ConstructScriptValueChain(CRef *, CPair *);
+struct CPair;
+CRef *ConstructScriptValueChain(CRef *self, CPair *pair);
 }
 
 // Script built-in: a new list of what the procedure arguments[0] returns for each element of the list arguments[1].

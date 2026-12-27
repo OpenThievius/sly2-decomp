@@ -2,8 +2,10 @@
 #include "types.h"
 #include "jt.h"
 #include "loot.h"
-extern "C" int FIsBasicDerivedFrom(void *, int);
-extern "C" int FIgnoreSoIntersection(void *, void *);
+struct BASIC;
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
+struct SO;
+extern "C" int FIgnoreSoIntersection(SO *a, SO *b);
 
 int FIgnoreLootIntersection(LOOT *ploot, SO *psoOther) {
     if (ploot->state == LOOTS_DROPPED) {

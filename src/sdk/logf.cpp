@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "mathexception.h"
+#include "sdk_api.h"
 extern "C" {
 double __ieee754_log10(double);
-int dpcmp(double, double);
 int *func_002401C8(void);
 int func_00249C80(double);
-int matherr(struct MATHEXCEPTION *);
+int matherr(MATHEXCEPTION *error);
 extern const double RO_002AC130;
 extern const int RO_002AC138;
 

@@ -6,7 +6,8 @@
 extern "C" {
 void InvertMatrix4Affine(MATRIX4 *, const MATRIX4 *);
 void __ml__FRC7MATRIX4T0(MATRIX4 *, const MATRIX4 &, const MATRIX4 &);
-void func_001F4BF8(STEP *);
+struct SO;
+void func_001F4BF8(SO *pso);
 }
 extern "C" void func_00203D00(STEP *pstep, GEOM *pgeomSource, int fRecompute)
 {

@@ -4,13 +4,19 @@
 #include "stackframe.h"
 #include "hitfx.h"
 extern "C" {
-void *PentryFindSensorLo(SENSOR *, void *);
-QW PosLoWorld(STEPGUARD *);
+struct SENSORENTRY;
+struct SENSOR;
+struct LO;
+SENSORENTRY *PentryFindSensorLo(SENSOR *psensor, LO *plo);
+struct LO;
+s128 PosLoWorld(LO *plo);
 int FHitFxCoversPos(HITFX *, QW);
 int func_00227C90(void *, QW);
 void bevy_camera_follow_push_out(void *, QW, QW, void *, OXA *, int *, int *);
 void *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int, QW, QW, int, int, int);
-int FFilterOxaBasic(void *, void *);
+struct OXA;
+struct GEOM;
+s32 FFilterOxaBasic(OXA *poxaIgnore, GEOM *pgeom);
 extern char B_003DD490[];
 }
 int func_00208BE0(STEPGUARD *guard, HITFX *phitfx)

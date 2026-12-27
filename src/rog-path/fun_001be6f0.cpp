@@ -7,14 +7,15 @@
 struct FLOAT3_1BE6F0 { float x, y, z; };
 struct VECTOR4_1BE6F0 { FLOAT3_1BE6F0 xyz; float w; };
 extern "C" {
-QW PosLoWorld(void *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 QW *PmatLoWorld(void *);
-void __as__6VECTORG9VU_VECTOR(void *, QW);
+QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 float tanf(float);
 void BuildSimpleProjectionMatrix__FffffffP7MATRIX4(MATRIX4 *, float, float, float, float, float, float);
-void CombineEyeLookAtProj(MATRIX4 *, MATRIX4 *, MATRIX4 *);
-int WriteVifFlush(void *);
-int WriteVifFlushA(void *);
+void CombineEyeLookAtProj(const MATRIX4 *eye, const MATRIX4 *proj, MATRIX4 *out);
+sptr WriteVifFlush(VIFS *vifs);
+sptr WriteVifFlushA(VIFS *vifs);
 void AddVifDirect__4VIFSiP2QWi(VIFS *, int, QW *, int);
 extern char D_002C1F00[];
 extern char D_002C1F10[];

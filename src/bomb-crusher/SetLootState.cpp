@@ -25,26 +25,40 @@ extern "C" {
 extern CLOCK g_2dded0;
 extern QW g_2a2dd0;
 extern const QW RO_002A4B60;
-void LockLeaseOfPlo(void *ppool, LOOT *ploot);
-void UnlockLeaseOfPlo(void *ppool, LOOT *ploot);
-void func_001F6A68(LOOT *ploot);
-void func_001F6978(LOOT *ploot, s32 iswitch);
-void func_001F2AD0(LOOT *ploot, GEOM *pgeom);
-void func_001F6AC8(LOOT *ploot, s32 istg);
-void func_001F6B48(LOOT *ploot, s32 istg);
+struct CLONEPOOL;
+void LockLeaseOfPlo(CLONEPOOL *pool, LO *plo);
+void UnlockLeaseOfPlo(CLONEPOOL *pool, LO *plo);
+struct SO;
+void func_001F6A68(SO *pso);
+struct SO;
+void func_001F6978(SO *pso, int oid);
+struct SO;
+void func_001F2AD0(SO *pso, GEOM *pgeom);
+struct SO;
+void func_001F6AC8(SO *pso, int alo);
+struct SO;
+void func_001F6B48(SO *pso, int alo);
 void ShowCountdownBlot(SW *psw, float t);
 void HideCountdownBlot(SW *psw);
-QW PosLoWorld(void *plo);
+struct LO;
+s128 PosLoWorld(LO *plo);
 void ReplaceSwHitFx(SW *psw, int n, QW pos, LO *plo, HITFX **pphitfx);
-void bevy_camera_follow_activity(void *pact, int kind, LOOT *ploot);
-void SetSoCnstrForce(LOOT *ploot, int f);
-void SetSoCnstrTorque(LOOT *ploot, int f);
-void SetSoDvGravity(LOOT *ploot, QW dv);
-void func_001A58D0(LOOT *ploot, void *pv, int grf);
-void SetLoPosMat(LOOT *ploot, MATRIX4 *pmat);
-void FadeAloIn(LOOT *ploot, float dt);
-MATCH *CreateEffect(SW *psw, int kind, int grf);
-void AddEffectListener(MATCH *pmatch, LOOT *ploot);
+void bevy_camera_follow_activity(void *mgr, int event, void *arg);
+struct SO;
+void SetSoCnstrForce(SO *pso, int cnstr);
+struct SO;
+void SetSoCnstrTorque(SO *pso, int cnstr);
+struct SO;
+void SetSoDvGravity(SO *so, QW gravity);
+struct LO;
+void func_001A58D0(LO *plo, LO *ploParent, int grf);
+void SetLoPosMat(LO *plo, XF *pxf);
+struct SO;
+void FadeAloIn(SO *palo, float dt);
+RIP *CreateEffect(SW *world, int kind, RIPG *owner);
+struct RIP;
+struct LO;
+void AddEffectListener(struct RIP *effect, struct LO *object);
 float GRandInRange(float min, float max);
 void SetLootState(LOOT *ploot, int state);
 }
@@ -87,9 +101,9 @@ extern "C" void SetLootState(LOOT *ploot, int state)
         int fLeasedNew = state >= LOOTS_TO_JT;
         if (fLeasedOld) {
             if (!fLeasedNew)
-                UnlockLeaseOfPlo(B_003DD490.ppool, ploot);
+                UnlockLeaseOfPlo((CLONEPOOL *)B_003DD490.ppool, ploot);
         } else if (fLeasedNew) {
-            LockLeaseOfPlo(B_003DD490.ppool, ploot);
+            LockLeaseOfPlo((CLONEPOOL *)B_003DD490.ppool, ploot);
         }
     }
     int stateOld = ploot->state;
@@ -161,7 +175,7 @@ extern "C" void SetLootState(LOOT *ploot, int state)
         break;
     case LOOTS_CARRIED:
         ReplaceSwHitFx(&B_003DD490, -1, g_2a2dd0, 0, &ploot->pguard->phitfx);
-        SetLoPosMat(ploot, ploot->pguard->PmatWorld());
+        SetLoPosMat(ploot, (XF *)ploot->pguard->PmatWorld());
         func_001A58D0(ploot, ploot->pguard->psoParent, 3);
         ploot->pguard->ploot = ploot;
         if (stateOld != LOOTS_TO_GUARD) {
@@ -174,7 +188,7 @@ extern "C" void SetLootState(LOOT *ploot, int state)
     case LOOTS_GIVEN:
         ploot->pjt->psoLootCarry->Add();
         if (ploot->state == LOOTS_TO_JT) {
-            ploot->pmatch = CreateEffect(&B_003DD490, RIPKIND_DELAYED, 0);
+            ploot->pmatch = (MATCH *)CreateEffect(&B_003DD490, RIPKIND_DELAYED, 0);
         } else {
             ploot->pmatch = 0;
             ploot->HandleSpliceEvent(6, 0, 0, 0, 0);
@@ -191,15 +205,15 @@ extern "C" void SetLootState(LOOT *ploot, int state)
             LaunchMatch(ploot->pmatch);
             ploot->Add();
         }
-        SetLoPosMat(ploot, ploot->pjt->psoLootCarry->PmatWorld());
+        SetLoPosMat(ploot, (XF *)ploot->pjt->psoLootCarry->PmatWorld());
         func_001A58D0(ploot, ploot->pjt->psoLootCarry, 3);
         if (ploot->pmatch == 0)
             SetLootState(ploot, LOOTS_HELD);
         break;
     case LOOTS_TO_GUARD:
-        SetLoPosMat(ploot, ploot->pguard->PmatWorld());
+        SetLoPosMat(ploot, (XF *)ploot->pguard->PmatWorld());
         func_001A58D0(ploot, ploot->pguard->psoParent, 3);
-        ploot->pmatch = CreateEffect(&B_003DD490, RIPKIND_DELAYED, 0);
+        ploot->pmatch = (MATCH *)CreateEffect(&B_003DD490, RIPKIND_DELAYED, 0);
         if (ploot->pmatch) {
             ploot->pmatch->Slot1(PosLoWorld(pjt->psoLootCarry), 1.0f, 0);
             AddEffectListener(ploot->pmatch, ploot);

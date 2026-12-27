@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "so.h"
 #include "grfentry.h"
-extern "C" int FIsLoInWorld(SO *);
+struct LO;
+extern "C" s32 FIsLoInWorld(LO *lo);
 extern "C" void AddAloToRenderTree(SO *);
 extern "C" void RemoveAloFromRenderTree(SO *);
 union GRFSW

@@ -139,4 +139,14 @@ SLY2_OFFSET_CHECK(RIPG, boundsCenter, 0x190);
 SLY2_OFFSET_CHECK(RIPG, boundsRadius, 0x1A0);
 #endif
 
+#ifdef __cplusplus
+/* Functions that several sources call. */
+struct STUCK;
+struct XF;
+
+extern "C" {
+STUCK *AttachHitMarkEffect(RIP *source, ALO *shown, XF *anchor, QW pos, QW normal);
+}
+#endif
+
 #endif

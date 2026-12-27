@@ -1,6 +1,8 @@
 #include "gadgetmenu.h"
-extern "C" void StopBlotSpriteLabel(void *, int);
-extern "C" void PlayBlotSpriteLabel(void *, int);
+struct BLOT;
+extern "C" void StopBlotSpriteLabel(BLOT *blot, int label);
+struct BLOT;
+extern "C" void PlayBlotSpriteLabel(BLOT *blot, int label);
 
 void GadgetMenu_SelectGadget(GADGETMENU *menu, int gadget)
 {

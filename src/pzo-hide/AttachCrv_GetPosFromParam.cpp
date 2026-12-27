@@ -5,7 +5,7 @@
 #include "vu0inline.h"
 struct CRV;
 extern "C" {
-void GetPathPosFromS(CRV *pcrv, QW *ppos, QW *pnormTangent, float s);
+void GetPathPosFromS(struct CRV *pcrv, QW *ppos, QW *pnormTangent, f32 s);
 float atan2f(float, float);
 extern QW g_2a2dc0;
 extern QW g_2a2da0;

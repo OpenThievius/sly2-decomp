@@ -5,16 +5,16 @@
 struct CLIPPARAM { VECTOR3 v; float w; };
 #include "vifs.h"
 extern "C" {
-void AddDmaCallTag(void *, void *);
-int WriteVifFlush(void *);
-void AddVifDirect__4VIFSiP2QWi(void *, int, void *, int);
+void AddDmaCallTag(DMAS *dmas, QW *chain);
+sptr WriteVifFlush(VIFS *vifs);
+void AddVifDirect__4VIFSiP2QWi(VIFS *vifs, s32 quadwordCount, QW *data, s32 interrupt);
 void bevy_camera_cm_14f768(void *, int, int, void *, void *);
 void func_0016E1A8(void *, int, int);
 extern char B_002DEA50[];
-extern char B_002DF010[];
-extern char B_002DF800[];
-extern char B_002DF940[];
-extern char B_002DFA80[];
+extern QW B_002DF010[];
+extern QW B_002DF800[];
+extern QW B_002DF940[];
+extern QW B_002DFA80[];
 extern SW B_003DD490;
 extern char D_002C1F00[];
 extern char D_002C1F10[];

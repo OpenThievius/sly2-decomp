@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "memcard.h"
-extern "C" int CreateMemoryCardFile(SAVE *, char *, SLOT *, int);
+extern "C" int CreateMemoryCardFile(SAVE *save, const char *path, void *buffer, int byteCount);
 extern "C" void ResetSaveKeepingOptions(SLOT *, int);
 #ifdef VERSION_EU
 extern "C" void ValidateSaveData(int *, SLOT *);

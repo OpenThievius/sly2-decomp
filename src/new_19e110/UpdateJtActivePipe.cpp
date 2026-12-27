@@ -11,23 +11,26 @@
 extern QW g_2a2dd0;
 extern QW g_2a2dc0;
 extern char D_002BF928[];
-extern "C" QW ApproachPointWithRamp(float, QW, QW, void *, int);
-extern "C" void SetJmpState(void *, int, int, int);
-extern "C" int FButtonPressedWithin(JOY *pjoy, u32 grfbtn, float dtWithin);
+extern "C" QW ApproachPointWithRamp(float dt, QW current, QW goal, SMP *smoothing, QW *velocityOut);
+struct JMP;
+extern "C" void SetJmpState(JMP *pjmp, int kind, int param, void *pvBody);
+extern "C" s32 FButtonPressedWithin(struct JOY *pjoy, u32 grfbtn, f32 dt);
 extern "C" int GrfbtnVjoyPressedWithin(JOY *pjoy, u32 grfbtn, float dtWithin);
-extern "C" void ClearVjoyPresses(JOY *pjoy, int grfbtn);
-extern "C" void StartBinoc(void *, int, int, int);
+extern "C" void ClearVjoyPresses(char *pvjoy, int grfbtn);
+extern "C" void StartBinoc(BINOC *binoc, int mode, void *so, void *blot);
 extern "C" int FAsegaGone(ASEGA *pasega);
 extern "C" void SetJtPipeState(JTPIPE *ppipe, int state);
-extern "C" float func_001E6728(PIPE *, float);
+struct CRV;
+extern "C" float func_001E6728(CRV *pcrv, float s);
 extern "C" void GetPathPosFromS(float, PIPE *, QW *, int);
 extern "C" QW bevy_player_p14_1c4768(JOY *, QW);
 extern "C" void bevy_player_p14_19e110(JTPIPE *, LM *);
 float GSmooth(float, float, float, SMP *, float *);
 float GModPositive(float, float);
-extern "C" float SMaxCrv(CRV *);
+struct CRV;
+extern "C" f32 SMaxCrv(struct CRV *crv);
 extern "C" void func_001F4BF8(SO *pso);
-extern "C" void ReblendAsegbl(void *);
+extern "C" void ReblendAsegbl(ASEGBL *pasegbl);
 
 /* v scaled to unit length, or `fallback` when v is shorter than 0.0001 */
 static inline QW NormalizeOr(QW v, QW fallback)
@@ -52,26 +55,26 @@ extern "C" void UpdateJtActivePipe(JTPIPE *ppipe)
 {
     struct { QW posAhead; QW posBehind; union { QW stick; SMP smp; }; float agLimit[4]; float asvLimit[4]; } l;
     JT *pjt = ppipe->pjt;
-    pjt->posOffset = ApproachPointWithRamp(g_2dded0.dt, pjt->posOffset, g_2a2dd0, D_002BF928, 0);
+    pjt->posOffset = ApproachPointWithRamp(g_2dded0.dt, pjt->posOffset, g_2a2dd0, (SMP *)D_002BF928, 0);
     JOY *pjoy;
     {
         PIPE *ppath = ppipe->ppath;
         pjoy = ppipe->pjt->pjoy;
         if (((ppath->grfo >> 60) & 1) == 0) {
-            SetJmpState(ppipe->pjt->PvJmp(), 0, 0, 0);
+            SetJmpState((JMP *)ppipe->pjt->PvJmp(), 0, 0, 0);
             return;
         }
     }
     if (ppipe->state != JTPIPES_Mount) {
         if (FButtonPressedWithin(pjoy, JOYBTN_Cross, 0.25f)) {
-            SetJmpState(ppipe->pjt->PvJmp(), 2, 0, 0);
+            SetJmpState((JMP *)ppipe->pjt->PvJmp(), 2, 0, 0);
             return;
         }
     }
     if (GrfbtnVjoyPressedWithin(pjoy, JOYBTN_R3, 0.15f)) {
         if (ppipe->pjt->FCanUseGadget(3)) {
-            ClearVjoyPresses(pjoy, JOYBTN_R3);
-            StartBinoc(ppipe->pjt->PvBinoc(), 0, 0, 0);
+            ClearVjoyPresses((char *)pjoy, JOYBTN_R3);
+            StartBinoc((BINOC *)ppipe->pjt->PvBinoc(), 0, 0, 0);
         }
     }
     int stateBefore;
@@ -187,7 +190,7 @@ extern "C" void UpdateJtActivePipe(JTPIPE *ppipe)
         g = GClamp(g, 0.0f, 1.0f);
         ppipe->aent[1].weight = g;
         ppipe->aent[0].weight = 1.0f - g;
-        ReblendAsegbl(ppipe->pasegSlide);
+        ReblendAsegbl((ASEGBL *)ppipe->pasegSlide);
     }
     SetJtPipeState(ppipe, stateNew);
 }

@@ -242,7 +242,8 @@ void VIFS_227010::AddVifUnpackRefs(UPK format, int count, void *source, int addr
     }
 }
 
-extern "C" void AppendPacketQuadwords(VIFS *, s32, QW *);
+struct DMAS;
+extern "C" void AppendPacketQuadwords(DMAS *dmas, s32 quadwordCount, QW *source);
 
 // Sends quadwords straight to the GIF, copied into the packet.
 extern "C" void AddVifDirect__4VIFSiP2QWi(VIFS *vifs, s32 quadwordCount, QW *data, s32 interrupt) {
@@ -278,7 +279,7 @@ void VIFS::AddVifGifs(GIFS *gifs)
 extern "C" {
 struct SLOTHEAP;
 
-struct SLOTHEAP *CreateSlotheapSwAlign(struct SLOTHEAP *heap, s32 slotSize, s32 slotCount, s32 alignment);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 extern s32 B_002DD2E0;
 extern s32 B_002DD2E4;
 extern s32 B_002DD2E8;

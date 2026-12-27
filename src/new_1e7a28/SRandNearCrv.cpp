@@ -5,7 +5,7 @@
 #include "ps2inline.h"
 
 extern "C" {
-float SMaxCrv(CRV *);
+f32 SMaxCrv(struct CRV *crv);
 float SWrapCrv(float, CRV *);
 float GRandInRange(float, float);
 extern int g_2c3650;

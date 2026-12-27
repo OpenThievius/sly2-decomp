@@ -4,7 +4,8 @@
 #include "refsplice.h"
 
 struct STGSWITCH;
-extern "C" void SetStgSwitchHitter(STGSWITCH *, int, int);
+struct LO;
+extern "C" void SetStgSwitchHitter(STGSWITCH *pstgswitch, LO *plo, int kind);
 
 extern "C" CRef RefCallSetStgSwitchHitter(STGSWITCH *object, int count, CRef *args)
 {

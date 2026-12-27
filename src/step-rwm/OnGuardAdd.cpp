@@ -3,22 +3,29 @@
 #include "stepguard.h"
 #include "goals.h"
 extern "C" {
-void func_001CB518(STEPGUARD *, void *);
+struct SO;
+void func_001CB518(SO *so, void *pool);
 void GoalStack_Clear(GOALSTACK *);
 void func_00209778(GUARDHEADING *);
 void SetGuardGrfsgs(STEPGUARD *, u64);
 void func_0020CE40(FALLCHECK *);
 void func_0020D1C8(GUARDDAMAGE *);
 void EnableFallCheck(FALLCHECK *);
-QW PosLoWorld(STEPGUARD *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 float RadYawSo(STEPGUARD *);
-void SetStepRadTarget(STEPGUARD *, float);
-int GrfsgsFromSgs(int);
-GUARDANIM *PguardanimBestMatch(STEPGUARD *, int);
-void func_00153EF8(SENSOR *, STEPGUARD *, LO *);
+struct STEP;
+void SetStepRadTarget(STEP *pstep, float rad);
+u64 GrfsgsFromSgs(int sgs);
+struct GUARDANIM;
+GUARDANIM *PguardanimBestMatch(STEPGUARD *pguard, u64 grf);
+struct SENSOR;
+struct LO;
+void func_00153EF8(SENSOR *sensor, void *excluded, LO *object);
 void func_001F1A40(STEPGUARD *);
 GOAL *func_00205438(STEPGUARD *, int);
-void func_001A58D0(SENSOR *, STEPGUARD *, int);
+struct LO;
+void func_001A58D0(LO *plo, LO *ploParent, int grf);
 extern LO *g_2e1e40, *g_2f7900, *g_2dd5bc;
 extern STEPGUARD *B_002DD648;
 }

@@ -2,7 +2,7 @@
 #include "amb.h"
 extern "C" {
 void BASIC_Destruct(AMB *, s32);
-void FreeStreamAmb(AMB *);
+void FreeStreamAmb(void *pv);
 
 void StreamAmb_Release(AMB *pamb) {
     s32 cRef = pamb->cRef - 1;

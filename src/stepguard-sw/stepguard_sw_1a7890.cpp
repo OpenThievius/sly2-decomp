@@ -8,13 +8,13 @@
 #include "new_1c0920_api.h"
 #include "clock.h"
 #include "cprog.h"
+#include "sdk_api.h"
+#include "text_api.h"
 
 #define DMA_CHCR_TTE 0x40 /* D_CHCR bit 6: the channel sends each source-chain tag too */
 
 extern "C" {
 s32 FlushCache(s32);
-
-void func_00241728(DMACHANNEL *, void *);
 
 s32 func_002417F0(DMACHANNEL *, s32, s32);
 
@@ -46,9 +46,7 @@ CPROG *__5CProgP4RGBAN31(CPROG *, const RGBA *, const RGBA *, const RGBA *, cons
 void Begin__5CProg(CPROG *);
 void End__5CProg(CPROG *);
 void SetRemain__5CProgi(CPROG *, int);
-void MarkClockTick__FP5CLOCK(CLOCK *, int);
 void StartupGs__Fv(void);
-int printf(const char *, ...);
 extern char RO_002A6A58[];
 extern char D_STR_002C46D8[];
 extern char D_STR_002C46C0[];

@@ -29,7 +29,7 @@ enum HUBSTATE {
 struct HUB : PO {
     /* 0x180 */ s32 state;
     /* 0x184 */ SM *sm;
-    /* 0x188 */ s32 sma;
+    /* 0x188 */ SMA *sma;
     /* 0x18C */ s32 centry;
     /* 0x190 */ HUBENTRY entry[12];
     /* 0x220 */ s32 coid;
@@ -57,25 +57,26 @@ struct LO;
 
 extern "C" {
 int FActiveCplcy(void *);
-int FJoyButtonPressed(void *, int);
-int GetSmaCur(int);
-LO *PloFindSwObject_thunk(void *, int, int, void *);
-void ShopMenu_SetPage(void *, int);
-void StartJsg(LO *, int);
+s32 FJoyButtonPressed(JOY *joy, s32 mask);
+int GetSmaCur(SMA *psma);
+LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
+void ShopMenu_SetPage(SHOPMENU *shop, int page);
+struct JSG;
+void StartJsg(JSG *pjsg, int psoSubject);
 void StepHubState_1D72A8(HUB *, int);
-int UpdateJoyNavX(void *);
-void UpdateSo(void);
+s32 UpdateJoyNavX(JOY *self);
+void UpdateSo(SO *pso);
 extern char B_002DE2E0[];
 extern JOY B_002DFC00;
 extern JOY B_002E0D00;
-extern char B_003DA150[];
-extern char B_003DD490_1D72A8[];
+extern SHOPMENU B_003DA150;
+extern SW B_003DD490_1D72A8;
 extern int g_2dfbc0;
 
 /* while the hub is active: the stick steps the selection, a door's button opens the selected door */
 void UpdateHub(HUB *hub)
 {
-    UpdateSo();
+    UpdateSo(hub);
     if (hub->state != HUBSTATE_Inactive) {
         if (hub->state == HUBSTATE_Active && hub->sma != 0 && FActiveCplcy(B_002DE2E0) == 0) {
             JOY *joy = g_2dfbc0 & 2 ? &B_002DFC00 : &B_002E0D00;
@@ -85,12 +86,12 @@ void UpdateHub(HUB *hub)
                     HUBENTRY *entry = &hub->entry[index];
                     if (entry->sma == GetSmaCur(hub->sma) && FJoyButtonPressed(joy, entry->button) && entry->oid != -1) {
                         if (entry->oid == HUB_OID_SHOP) {
-                            ShopMenu_SetPage(B_003DA150, SHOPPAGE_Gadgets);
+                            ShopMenu_SetPage(&B_003DA150, SHOPPAGE_Gadgets);
                             break;
                         }
-                        LO *found = PloFindSwObject_thunk(B_003DD490_1D72A8, 4, entry->oid, hub);
+                        LO *found = PloFindSwObject_thunk(&B_003DD490_1D72A8, 4, entry->oid, hub);
                         if (found != 0) {
-                            StartJsg(found, 0);
+                            StartJsg((JSG *)found, 0);
                             break;
                         }
                     }
@@ -134,9 +135,9 @@ extern "C" int g_2dfbc0;
 
 extern "C" const char RO_002A7878[];
 
-extern "C" int CploFindSwObjectsByClass(void *, int, int, int, int, void *);
+extern "C" int CploFindSwObjectsByClass(SW *psw, int grffso, int cid, LO *ploContext, int cploMax, LO **aplo);
 
-extern "C" void DeliverJtLoot(void *);
+extern "C" void DeliverJtLoot(JT *pjt);
 
 extern "C" int OidFromSmIsms(SM *, int);
 
@@ -144,25 +145,25 @@ extern "C" void StepHubState_1D7480(HUB *, int);
 
 extern "C" void bevy_jobs_162e38(JOB *);
 
-extern "C" void bevy_player_p18_gadget_refill(void *, int);
+extern "C" void bevy_player_p18_gadget_refill(JT *pjt, int fForce);
 
-extern "C" void ResetPadStepRepeat(void *);
+extern "C" void ResetPadStepRepeat(JOY *joy);
 
-extern "C" CRef func_001D8A38(const char *, int);
+extern "C" CRef func_001D8A38(const char *first, ...);
 
-extern "C" void func_001F1448(SM *, HUB *, int, int, int *);
+extern "C" void func_001F1448(SM *psm, ALO *paloRoot, int oidInitial, int grfapl, SMA **ppsma);
 
 /* enters or leaves the active state; entering it readies the players, tells the objects of class 0x64, removes those of class 0x4F and
    picks the state of the machine to show */
 void SetHubState(HUB *hub, int state)
 {
-    void *players[4];
+    LO *players[4];
     NOTIFY_OBJECT *notified[0x20];
     LO *reset[0x20];
     if (hub->state == state)
         return;
     if (hub->state == HUBSTATE_Active) {
-        func_001F1448(0, hub, -1, 0, &hub->sma);
+        func_001F1448(0, (ALO *)hub, -1, 0, &hub->sma);
         hub->HandleSpliceEvent(6, 0, 0, 0, 0);
     }
     hub->state = state;
@@ -173,11 +174,11 @@ void SetHubState(HUB *hub, int state)
         bevy_jobs_162e38(job);
     int count = CploFindSwObjectsByClass(&B_003DD490, 5, CID_JT, 0, 3, players);
     for (int index = 0; index < count; index++) {
-        void *player = players[index];
-        DeliverJtLoot(player);
-        bevy_player_p18_gadget_refill(player, 1);
+        LO *player = players[index];
+        DeliverJtLoot((JT *)player);
+        bevy_player_p18_gadget_refill((JT *)player, 1);
     }
-    count = CploFindSwObjectsByClass(&B_003DD490, 0x105, 0x64, 0, 0x20, notified);
+    count = CploFindSwObjectsByClass(&B_003DD490, 0x105, 0x64, 0, 0x20, (LO **)notified);
     for (int index = 0; index < count; index++)
         notified[index]->Notify(4);
     count = CploFindSwObjectsByClass(&B_003DD490, 0x105, 0x4F, 0, 0x20, reset);
@@ -197,7 +198,7 @@ void SetHubState(HUB *hub, int state)
     } else {
         oid = -1;
     }
-    func_001F1448(hub->sm, hub, oid, 0, &hub->sma);
+    func_001F1448(hub->sm, (ALO *)hub, oid, 0, &hub->sma);
     StepHubState_1D7480(hub, 0);
     ResetPadStepRepeat(g_2dfbc0 & 2 ? &B_002DFC00 : &B_002E0D00);
     hub->HandleSpliceEvent(5, 0, 0, 0, 0);
@@ -226,13 +227,13 @@ extern "C" void SetHubAllowedStates(HUB *phub, CRef *prefStates) {
     StepHubState_1D7780(phub, 0);
 }
 
-extern "C" int GetSmaCur(int);
+extern "C" int GetSmaCur(SMA *psma);
 
 extern "C" int IsmsFindSmRequired__FP2SM3OID(SM *, int);
 
-extern "C" void SetSmaGoal__FP3SMA3OID(int, int);
+extern "C" void SetSmaGoal__FP3SMA3OID(SMA *psma, int oid);
 
-extern "C" void func_001F1448_1D77D0(int, HUB *, int, int, int *);
+extern "C" void func_001F1448_1D77D0(int, HUB *, int, int, SMA **);
 
 /* moves the machine to the next allowed state in the direction of step; step 0 keeps the current one if it is allowed, else looks forward */
 extern "C" void StepHubState(HUB *hub, int step)
@@ -265,7 +266,7 @@ extern "C" void StepHubState(HUB *hub, int step)
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 
@@ -279,17 +280,17 @@ extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
 
-extern s32 B_004520A8;
+extern SLOTHEAP B_004520A8;
 
-extern s32 B_004520D0;
+extern SLOTHEAP B_004520D0;
 
-extern s32 B_004520F8;
+extern SLOTHEAP B_004520F8;
 
-extern s32 B_00452120;
+extern SLOTHEAP B_00452120;
 
-extern s32 B_00452148;
+extern SLOTHEAP B_00452148;
 
-extern s32 B_00452170;
+extern SLOTHEAP B_00452170;
 
 void hub__static_initialization_and_destruction_0(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {

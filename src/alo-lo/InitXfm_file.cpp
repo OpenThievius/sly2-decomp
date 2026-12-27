@@ -77,7 +77,8 @@ void func_00231220(XFM *pxfm, XFM *pxfmSrc, XF **ppxf) {
 }
 }
 
-extern "C" QW ConvertXfPos(int, XF *, QW);
+struct XF;
+extern "C" QW ConvertXfPos(XF *pxfFrom, XF *pxfTo, QW pos);
 
 extern "C" void InvalidateXfmMatWorld_2312A0(XFM *);
 
@@ -126,14 +127,14 @@ extern "C" void UpdateXfmMatWorld(XFM *pxfm)
     }
 }
 
-extern "C" void ReinsertSwRoot(SW *, sptr);
+extern "C" void ReinsertSwRoot(SW *psw, DLE *proot);
 
 extern "C" SW B_003DD490;
 
 extern "C" void InvalidateXfmMatWorld(XFM *pxfm) {
     pxfm->generation = -1;
     if ((pxfm->psoParent == 0) && ((s32)(pxfm->grfo >> 0x3C) & 1)) {
-        ReinsertSwRoot(&B_003DD490, pxfm->proot);
+        ReinsertSwRoot(&B_003DD490, (DLE *)pxfm->proot);
     }
 }
 
@@ -146,7 +147,8 @@ MATRIX4 *GetXfmMatWorld(XFM *pxfm) {
 }
 }
 
-extern "C" QW VelocityXfAtPos(XF *, int, QW);
+struct XF;
+extern "C" QW VelocityXfAtPos(XF *pxf, XF *pxfBase, QW pos);
 
 extern QW g_2a2dd0;
 
@@ -200,7 +202,8 @@ extern "C" void ApplyXfmProxy(XFM *pxfm, const MATRIX4 *pmat)
     InvalidateXfmMatWorld_231598(pxfm);
 }
 
-extern "C" void SetLoParent(XFM *, SO *, XF *, int);
+struct LO;
+extern "C" void SetLoParent(LO *plo, LO *ploParent, void *pv, int grf);
 
 extern "C" void SetXfmParent(XFM *pxfm, SO *pparent, XF *pchild, int grfsxfm) {
     MATRIX4 matSave;
@@ -232,16 +235,17 @@ extern "C" s32 ReadBufferedS16_231768(void *);
 
 extern "C" s32 ReadBufferedU32_231768(void *);
 
-extern "C" void ReadBufferedMatrix4(void *, void *);
+extern "C" void ReadBufferedMatrix4(BufferedStream *stream, MATRIX4 *matrix);
 
 extern "C" void InvalidateXfmMatWorld_231768(void *);
 
-extern "C" s32 SetLoGrfzon(void *, s32);
+struct LO;
+extern "C" void SetLoGrfzon(LO *plo, int grf);
 
 extern "C" void LoadXfmBaseFromBrx(XFM *pxfm, void *pbis) {
     s32 ixf = ReadBufferedS16_231768(pbis);
     pxfm->pxf = pxfm->Slot49(ixf);
-    ReadBufferedMatrix4(pbis, &pxfm->matLocal);
+    ReadBufferedMatrix4((BufferedStream *)pbis, &pxfm->matLocal);
     InvalidateXfmMatWorld_231768(pxfm);
     SetLoGrfzon(pxfm, ReadBufferedU32_231768(pbis));
 }

@@ -25,7 +25,7 @@ int SignalSema(int semaphore);
 int func_002375E0(void *client, int rpcNumber, int mode, void *sendBuffer, int sendSize, void *receiveBuffer, int receiveSize,
                   void *endFunction, void *endParameter, int noRetry);
 void func_0023B170(void *address, int size);
-FILESLOT *func_002376D0(unsigned int index);
+struct FILESLOT *func_002376D0(unsigned int index);
 extern IoctlRequest B_0044A680;
 extern int *B_0044A648;
 extern u8 B_0044B310[][0x440];

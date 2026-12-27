@@ -19,7 +19,7 @@ extern SNDSYSTEM B_003DD040;
 
 void PauseAmb(AMB *);
 void SetAmbGrf(AMB *, int, int);
-int func_001FD080(void *, void *);
+int func_001FD080(SNDSYSTEM *psnd, void *record);
 void OnStreamAmbStarted(int, s64);
 void func_00233130(int, int, int, void *, void (*)(int, s64), s64);
 

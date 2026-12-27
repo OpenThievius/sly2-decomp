@@ -11,8 +11,10 @@ extern SW B_003DD490;
 extern "C" {
 void func_001F4F10(SO *);
 int FStgSwitchDone(STGSWITCH *);
-int FIsBasicDerivedFrom(void *, int);
-void SetStgSwitchHitter(STGSWITCH *, SO *, int);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
+struct LO;
+void SetStgSwitchHitter(STGSWITCH *pstgswitch, LO *plo, int kind);
 void FreeSwMqList__FP2SWP2MQ(SW *, XP *);
 }
 

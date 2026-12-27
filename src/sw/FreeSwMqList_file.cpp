@@ -23,6 +23,7 @@
 #include "cstackframe.h"
 #include "bsp.h"
 #include "sbi.h"
+#include "geom_api.h"
 
 /* XP::kind, how a contact was found */
 enum {
@@ -111,7 +112,7 @@ extern "C" void RecalcSwXpPos(SW *psw, int cpxp, XP **apxp)
     }
 }
 
-extern "C" QW VelocityXfAtPos(void *, int, QW);
+extern "C" QW VelocityXfAtPos(XF *pxf, XF *pxfBase, QW pos);
 
 void RecalcSwXpMovement(SW *psw, int cpxp, XP **apxp) {
     int ixpd;
@@ -331,7 +332,7 @@ done:
     return cplsg;
 }
 
-extern "C" void PxpAdd(SW *, GEOM *, GEOM *, QW, QW, float, int, sptr, sptr, XP **);
+extern "C" void PxpAdd(SW *psw, GEOM *pgeomA, GEOM *pgeomB, QW pos, QW normal, float gScale, int kind, int nUser, int arg8, XP **ppxpHead);
 
 /* the count and the points of a GEOMSHAPE, read through their own type */
 struct GEOMPOINTS { s32 cpos; QW *apos; };
@@ -857,8 +858,6 @@ extern "C" void MarkSoContactsSphereSphere(SW *psw, GEOM *pgeomA, GEOM *pgeomB, 
     PxpAdd(psw, pgeomA, pgeomB, pos, normal, distance - radiusSum, XPK_SPHERE_SPHERE, 0, 0, ppxpFirst);
 }
 
-extern "C" int ClsgClipEdgeToObject(GEOM *, QW, QW, int, LSG *);
-
 extern "C" void InvertMatrix4Affine(MATRIX4 *, MATRIX4 *);
 
 /* How far `point` lies along `normal` from the plane through `origin` */
@@ -925,7 +924,7 @@ extern "C" void PrependMqList(void *unused, XP *pList, XP **ppHead)
     }
 }
 
-extern "C" void *PvAllocSlotheapImpl(SLOTHEAP *);
+extern "C" char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
 
 XP *CloneMqList(SW *psw, XP *src)
 {
@@ -943,7 +942,8 @@ XP *CloneMqList(SW *psw, XP *src)
     return head;
 }
 
-extern "C" int PaloFindWkrAbsorber(SO *, int);
+struct LO;
+extern "C" LO *PaloFindWkrAbsorber(LO *palo, s32 grftak);
 
 extern "C" void MarkSoCustomContacts(SW *psw, OXA *poxaRoot, OXA *poxaOwner, GEOM *pgeom, int cbsp, void *absp, void *pbspLast, XP **ppxpHead)
 {

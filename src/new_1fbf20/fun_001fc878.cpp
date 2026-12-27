@@ -5,8 +5,8 @@
 extern SNDSYSTEM B_003DD040;
 extern "C" {
 void func_002330D0(int, int, int, int, int, int, int, void *, s64);
-void func_001FCC30();
-void OnAmbVoicePolled();
+void func_001FCC30(int result, s64 handle);
+void OnAmbVoicePolled(s32 finished, s64 arg);
 }
 void SetAmbGrf(AMB *, int, int);
 void func_001FC878(AMB *pamb)

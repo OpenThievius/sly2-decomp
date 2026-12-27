@@ -6,7 +6,7 @@
 #include "shapecharacter.h"
 #include "drawentry.h"
 extern "C" {
-int ReadMovieTextChar(CMOVIETEXT *);
+unsigned char ReadMovieTextChar(CMOVIETEXT *text);
 void RewindMovieText(CMOVIETEXT *, u8 *);
 float DxFromFontCh(void *, int);
 void EmitGlyphDma(SHAPECHARACTER *, MATRIX4 *, SHAPEPARAM *, int);

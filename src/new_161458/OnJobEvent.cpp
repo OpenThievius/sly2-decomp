@@ -3,10 +3,10 @@
 #include "job.h"
 extern "C" SW B_003DD490;
 extern "C" int FJobRunning(JOB *);
-extern "C" int FSwLoadBusy(SW *);
-extern "C" void bevy_jobs_162dd0(JOB *);
+extern "C" int FSwLoadBusy(struct SW *psw);
+extern "C" void bevy_jobs_162dd0(struct JOB *pjob);
 extern "C" void bevy_jobs_162e38(JOB *);
-extern "C" void bevy_jobs_162df8(JOB *);
+extern "C" void bevy_jobs_162df8(struct JOB *pjob);
 void OnJobEvent(JOB *job, int event, int arg)
 {
     if (FJobRunning(job)) {

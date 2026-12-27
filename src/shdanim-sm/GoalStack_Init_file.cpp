@@ -93,7 +93,8 @@ extern "C" void GoalStack_Pop(GOALSTACK *stack) {
     stack->count--;
 }
 
-extern "C" int FIsBasicDerivedFrom(void *, int);
+struct BASIC;
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
 extern "C" GOAL *GoalStack_PgoalFind(GOALSTACK *stack, int cid) {
     for (int igoal = 0; igoal < stack->count; igoal++) {
@@ -137,13 +138,13 @@ void func_001EEFB8(void) {
 }
 }
 
-extern "C" void AddGuardBusyGoal(void *);
+extern "C" void AddGuardBusyGoal(STEPGUARD *guard);
 
 extern "C" void func_001EEFC0(GOAL *goal) {
     if (goal->fActive == 0) {
         goal->fActive = 1;
         if (FIsBasicDerivedFrom(goal->pstep, CID_STEPGUARD) != 0) {
-            AddGuardBusyGoal(goal->pstep);
+            AddGuardBusyGoal((STEPGUARD *)goal->pstep);
         }
         for (GOAL *plink = goal->plink; plink != 0; plink = plink->plink) {
             plink->cActiveLinked++;
@@ -151,13 +152,13 @@ extern "C" void func_001EEFC0(GOAL *goal) {
     }
 }
 
-extern "C" void RemoveGuardBusyGoal(void *);
+extern "C" void RemoveGuardBusyGoal(STEPGUARD *guard);
 
 extern "C" void func_001EF038(GOAL *goal) {
     if (goal->fActive != 0) {
         goal->fActive = 0;
         if (FIsBasicDerivedFrom(goal->pstep, CID_STEPGUARD) != 0) {
-            RemoveGuardBusyGoal(goal->pstep);
+            RemoveGuardBusyGoal((STEPGUARD *)goal->pstep);
         }
         for (GOAL *plink = goal->plink; plink != 0; plink = plink->plink) {
             plink->cActiveLinked--;
@@ -466,7 +467,7 @@ s32 CbGoalMax(void) {
 extern "C" {
 struct SLOTHEAP;
 
-struct SLOTHEAP *CreateSlotheapSwAlign(struct SLOTHEAP *heap, s32 slotSize, s32 slotCount, s32 alignment);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 // The node heaps every module shares, and how many modules have asked for each.
 extern s32 B_002DD2E0; // pairs

@@ -11,17 +11,18 @@ extern "C" VARB *PvarbNew(void);
 
 extern "C" void func_00257430(VARBHANDLE *h, VARB *v);
 
-extern "C" void VarbPtr_Assign(void *h, VARB *v);
+extern "C" void VarbPtr_Assign(VARB **ppvarb, VARB *pvarb);
 
-extern "C" void VarbPtr_Destructor(void *h, int f);
+extern "C" void VarbPtr_Destructor(VARB **ppvarb, int grf);
 
 extern "C" void CRef_Destruct(CRef *r);
 
 extern "C" void UnlinkVarbNode(VARB *v);
 
-extern "C" void FreeSlotheapPv(void *heap, void *p);
+struct SLOTHEAP;
+extern "C" void FreeSlotheapPv(SLOTHEAP *pslotheap, void **ppv);
 
-extern "C" char B_004520D0[];
+extern "C" SLOTHEAP B_004520D0;
 
 extern "C" CRef *CSidebag_RefAddBinding(CRef *pref, SIDEBAG *powner, int symid, CRef *pvalue)
 {
@@ -38,7 +39,7 @@ extern "C" CRef *CSidebag_RefAddBinding(CRef *pref, SIDEBAG *powner, int symid, 
         VarbPtr_Destructor(&held->pvarbNext, 2);
         held->ref.Decref();
         UnlinkVarbNode(held);
-        FreeSlotheapPv(B_004520D0, held);
+        FreeSlotheapPv(&B_004520D0, (void **)held);
     }
     return pref;
 }
@@ -78,9 +79,10 @@ struct HS { SIDEBAG *p; u8 unknown_0x4[0xC]; };
 
 extern "C" SIDEBAG *PsidebagNew(void);
 
-extern "C" void func_00257E68(void *h, SIDEBAG *s);
+extern "C" void func_00257E68(void* ppnode, void* pnode);
 
-extern "C" void *func_0012B0E8(void *out, VARB *src, void *nf, u64 arg);
+struct CFrame;
+extern "C" VARBHANDLE *func_0012B0E8(VARBHANDLE *result, VARB *src, CFrame *frame, u64 arg);
 
 extern "C" void VarbPtr_Assign_12AB78(void *h, VARB *v);
 
@@ -88,7 +90,7 @@ extern "C" void UnlinkVarbNode_12AB78(VARB *v);
 
 extern "C" void UnlinkSidebagNode(SIDEBAG *s);
 
-extern "C" char B_00452148[];
+extern "C" SLOTHEAP B_00452148;
 
 static inline void ReleaseVarb(VARB *pvarb)
 {
@@ -96,7 +98,7 @@ static inline void ReleaseVarb(VARB *pvarb)
         VarbPtr_Destructor(&pvarb->pvarbNext, 2);
         pvarb->ref.Decref();
         UnlinkVarbNode_12AB78(pvarb);
-        FreeSlotheapPv(B_004520D0, pvarb);
+        FreeSlotheapPv(&B_004520D0, (void **)pvarb);
     }
 }
 
@@ -116,7 +118,7 @@ HS *PsidebagClone(HS *result, SIDEBAG *src, u64 arg)
     if (s && --s->node.cref == 0) {
         ReleaseVarb(s->pvarb);
         UnlinkSidebagNode(s);
-        FreeSlotheapPv(B_00452148, s);
+        FreeSlotheapPv(&B_00452148, (void **)s);
     }
     return result;
 }

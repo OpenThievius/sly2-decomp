@@ -2,7 +2,8 @@
 #include "asega.h"
 #include "sw.h"
 
-extern "C" LO *PloFindSwObject_thunk(SW *, int, int, void *);
+struct LO;
+extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 extern "C" SW B_003DD490;
 extern "C" void func_00130010(ASEG *paseg, LO *ploRoot, ASEGPART *ppart, LO **pplo, unsigned *pnTarget)
 {

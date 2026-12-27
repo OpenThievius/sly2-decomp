@@ -3,11 +3,16 @@
 #include "stgswitch.h"
 struct SW;
 extern "C" {
-LO *PloFindSwObject_thunk(SW *, int, int, void *);
-void func_001F6978(STGSWITCH *, int);
-void func_001F69F8(STGSWITCH *, int);
-void func_001F6AC8(STGSWITCH *, int);
-void func_001F6B48(STGSWITCH *, int);
+struct LO;
+LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
+struct SO;
+void func_001F6978(SO *pso, int oid);
+struct SO;
+void func_001F69F8(SO *pso, s32 oid);
+struct SO;
+void func_001F6AC8(SO *pso, int alo);
+struct SO;
+void func_001F6B48(SO *pso, int alo);
 extern SW B_003DD490;
 void StepStgSwitch(STGSWITCH *pstg, int oidStage)
 {

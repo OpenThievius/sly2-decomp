@@ -11,8 +11,10 @@
 
 extern "C" {
 PO *PpoSwFocusBase(SW *);
-int FIsBasicDerivedFrom(void *, int);
-void *GoalStack_PgoalFind(GOALSTACK *, int);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
+struct GOALSTACK;
+GOAL *GoalStack_PgoalFind(GOALSTACK *stack, int cid);
 extern STEP **D_002C0D28[3]; /* the three playable characters' pointers */
 extern MAGNET D_002C0D18;    /* the collector record handed out when nothing has the focus */
 }

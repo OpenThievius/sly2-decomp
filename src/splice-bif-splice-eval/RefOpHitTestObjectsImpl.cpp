@@ -5,11 +5,11 @@
 #include "so.h"
 #include "lsg.h"
 #include "splicebuiltins.h"
+#include "geom_api.h"
 extern "C" {
 CPair *PpairNew(void);
 CRef *SetScriptValueVector(CRef *, QW *);
 CRef *SetScriptValueChain(CRef *, CPair *);
-int ClsgClipEdgeToObject(GEOM *, QW, QW, int, LSG *);
 }
 /* Clips the edge from aref[1] to aref[2] against the geometry of the objects of the list aref[0]. For BUILTIN_HIT_TEST_OBJECTS the result
    lists (object, both ends of the clipped segment) for every hit; otherwise it is (object, the far end) of the first hit. */

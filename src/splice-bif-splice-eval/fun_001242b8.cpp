@@ -7,7 +7,8 @@
 struct CFrame;
 extern SW B_003DD490;
 extern "C" {
-LO *PloFindSwObject(SW *, int, int, LO *, SCOPE *);
+struct LO;
+LO *PloFindSwObject(SW *psw, int grffso, int oid, LO *ploContext, void *pownerContext);
 CPair *PpairNew();
 CRef *ConstructScriptValueChain(CRef *, CPair *);
 CRef *SetScriptValueChain(CRef *, CPair *);

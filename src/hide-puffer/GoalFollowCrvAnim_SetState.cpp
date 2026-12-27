@@ -4,10 +4,11 @@
 #include "sly2.h"
 #include "clock.h"
 extern "C" float g_2be694;
-extern "C" void GoalFollowCrv_SetState(GOALFOLLOWCRV *, int);
+extern "C" void GoalFollowCrv_SetState(struct GOALFOLLOWCRV *goal, s32 state);
 extern "C" void Goal_Pop(GOAL **);
 extern "C" GOAL *func_00205438(STEPGUARD *, int);
-extern "C" QW PosLoWorld(void *);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 extern "C" void GoalFollowCrvAnim_SetState(GOALFOLLOWCRVANIM *pgoal, int state)
 {
     unsigned stateOld = pgoal->state;

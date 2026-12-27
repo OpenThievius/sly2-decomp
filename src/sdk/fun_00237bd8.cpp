@@ -4,7 +4,7 @@
 #include "fileslot.h"
 #include "sifremote.h"
 
-/* a word the RPC reply holds at any alignment (retail reads it with lwl and lwr) */
+/* a word the RPC reply holds at any alignment */
 struct UnalignedWord { s32 value __attribute__((packed)); };
 
 extern "C" {
@@ -14,8 +14,8 @@ struct TwoPointers { char *first; char *second; };
 void sceSifInitRpc(int mode);
 void func_0023ADA8(u32 id, void *function, void *argument);
 void func_00237740(int *packet);
-void func_00237B90();
-int sceSifBindRpc(SifRpcClient *client, u32 serverId, int mode);
+void func_00237B90(void *packet, struct StdioCallback *record);
+int sceSifBindRpc(SifRpcClient *client, int serverId, int mode);
 void func_002374E0();
 int WaitSema(int id);
 int SignalSema(int id);

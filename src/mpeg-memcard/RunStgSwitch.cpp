@@ -6,11 +6,11 @@
 
 extern "C" {
 int FStgSwitchDone(STGSWITCH *);
-int FIsBasicDerivedFrom(LO *, int);
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 PO *PpoSwFocusBase(SW *);
 void RunStgSwitchStage(STGSWITCH *, STGNODE *);
 int FStgSwitchInStageRange(STGSWITCH *);
-QW PosLoWorld(LO *);
+s128 PosLoWorld(LO *plo);
 struct HITFX *SpawnSwHitFx(SW *, int, QW, LO *);
 void bevy_camera_follow_activity(void *, int, void *);
 extern SW B_003DD490;

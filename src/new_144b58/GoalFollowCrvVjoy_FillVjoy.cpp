@@ -8,9 +8,11 @@
 #include "ps2inline.h"
 
 extern "C" {
-void Goal_FillVjoy(GOALFOLLOWCRVVJOY *, JOY *);
-QW PosLoWorld(void *);
-int FIsBasicDerivedFrom(void *, int);
+void Goal_FillVjoy(GOAL *goal, JOY *vjoy);
+struct LO;
+s128 PosLoWorld(LO *plo);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 float atan2f(float, float);
 extern QW g_2a2dc0;
 extern LM g_2bbb60;

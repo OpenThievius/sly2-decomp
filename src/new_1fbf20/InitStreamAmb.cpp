@@ -5,7 +5,7 @@
 struct AMBVPTR { u8 unknown_0x0[0xC]; void *vptr; };
 extern "C" void SetAmbGrf(AMB *, int, int);
 extern "C" void PauseAmb(AMB *);
-extern "C" int func_001FD080(void *, void *);
+extern "C" int func_001FD080(SNDSYSTEM *psnd, void *record);
 extern SNDSYSTEM B_003DD040;
 extern char D_002D9BE0[]; /* the vtable of the stream emitter class */
 

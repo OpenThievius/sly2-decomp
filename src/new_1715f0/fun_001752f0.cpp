@@ -4,7 +4,9 @@
 #include "goals.h"
 #include "asegmsg.h"
 extern "C" int GoalAnim_FHandleMessage(GOALTRACK *, int, int *);
-extern "C" ASEGA *func_00209518(void *);
+struct ASEGA;
+struct ANIMREF;
+extern "C" ASEGA *func_00209518(ANIMREF *pref);
 extern "C" void EndJumperFlight(void *);
 int func_001752F0(GOALTRACK *pgoal, int nMsg, int *pmsg)
 {

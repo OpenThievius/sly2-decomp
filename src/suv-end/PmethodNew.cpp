@@ -3,7 +3,7 @@
 #include "sw.h"
 extern SW B_003DD490;
 extern "C" {
-void *PvAllocSlotheapImpl(SLOTHEAP *);
+char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
 void FreeSlotheapPv(SLOTHEAP *, void *);
 void CGc_Collect(void *);
 void *func_002560C8(void *);

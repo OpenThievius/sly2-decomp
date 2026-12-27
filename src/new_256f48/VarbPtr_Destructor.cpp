@@ -3,7 +3,8 @@
 #include "sidebag.h"
 extern "C" {
 void VarbPtr_Destructor(VARB **, int);
-void CRef_Destruct(void *);
+struct CRef;
+void CRef_Destruct(CRef *pref);
 void UnlinkVarbNode(VARB *);
 void FreeSlotheapPv(void *, void *);
 void __builtin_delete(void *);

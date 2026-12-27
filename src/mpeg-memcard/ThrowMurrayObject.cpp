@@ -8,9 +8,9 @@
 
 extern "C" {
 void DetachMurrayObject(MURRAY *pmurray);
-int FIsBasicDerivedFrom(LO *plo, int type);
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 void func_00209FB8(LO *plo);
-QW PosLoWorld(LO *plo);
+s128 PosLoWorld(LO *plo);
 QW GetSoDvGravity(LO *plo);
 QW VelBallistic(QW position, QW target, QW gravity, float time);
 void func_001F7A68(LO *plo, int mode);

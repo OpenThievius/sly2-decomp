@@ -100,4 +100,11 @@ void func_0016EF00(GLOBSET *g, int index);
 }
 #endif
 
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void func_001681F8(GLOBSET *pglobset);
+}
+#endif
+
 #endif

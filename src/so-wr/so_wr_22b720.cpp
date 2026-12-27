@@ -115,12 +115,12 @@ extern "C" void InitOscillator(WR *wr) {
 
 struct SL { u8 unknown_0x0[0xC]; void *owner; };
 
-extern "C" void AppendSlEntry(u8 *, SL *);
+extern "C" void AppendSlEntry(SL *psl, void *pv);
 
 // Binds a bend group to the WR.
 void AttachPartToOscillator(WR *wr, SL *entry)
 {
-    AppendSlEntry(wr->list, entry);
+    AppendSlEntry((SL *)wr->list, entry);
     entry->owner = wr;
 }
 
@@ -159,7 +159,7 @@ struct WRBG {
 
 extern "C" MATRIX4 InvertMatrix4Affine(const MATRIX4 *);
 
-extern "C" void CopyAb__FPvT0Ui(void *, const void *, unsigned int);
+extern "C" void CopyAb__FPvT0Ui(void *destination, void *source, unsigned int byteCount);
 
 extern "C" QW ConvertAloPos(LO *, LO *, QW);
 
@@ -626,19 +626,20 @@ extern "C" void AddWrSwivelNoise(WR *wr, f32 amplitude, f32 frequency, f32 phase
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
+struct SLOTHEAP;
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 extern s32 B_002DD2E0;
 extern s32 B_002DD2E4;
 extern s32 B_002DD2E8;
 extern s32 B_002DD2EC;
 extern s32 B_002DD2F0;
 extern s32 B_002DD2F4;
-extern s32 B_004520A8;
-extern s32 B_004520D0;
-extern s32 B_004520F8;
-extern s32 B_00452120;
-extern s32 B_00452148;
-extern s32 B_00452170;
+extern struct SLOTHEAP B_004520A8;
+extern struct SLOTHEAP B_004520D0;
+extern struct SLOTHEAP B_004520F8;
+extern struct SLOTHEAP B_00452120;
+extern struct SLOTHEAP B_00452148;
+extern struct SLOTHEAP B_00452170;
 
 // The static initializer: counts this module in as a user of each script node heap; the first user creates the heap.
 void wr__static_initialization_and_destruction_0(s32 initialize, s32 priority) {

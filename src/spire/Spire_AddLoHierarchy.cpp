@@ -4,7 +4,8 @@
 extern SW B_003DD490;
 extern "C" {
 void AddLoHierarchy(SPIRE *pspire);
-void AppendDlEntry(DL *, SPIRE *);
+struct DL;
+void AppendDlEntry(DL *pdl, void *pv);
 
 void Spire_AddLoHierarchy(SPIRE *pspire) {
     AddLoHierarchy(pspire);

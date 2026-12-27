@@ -118,10 +118,6 @@ extern "C" int CploFindSwObjects_thunk(char *psw, int grffso, int oid, LO *ploCo
     return CploFindSwObjects(psw, grffso, oid, ploContext, 0, cploMax, aplo);
 }
 
-extern "C" SL *PdlFromSwOid(SW *psw, int oid);
-
-extern "C" SL *func_0015E3C0(SW *psw, int oid);
-
 extern "C" void MatchSwObject(void *psw, LO *plo, SCOPE *pscopeMatch, unsigned grffso, LO *ploContext,
                               SCOPE *pscopeSearch, int cploMax, int *pcploMatch, LO **aplo, int *pipsl);
 
@@ -227,7 +223,7 @@ int FIsCidDerivedFrom(int cid, int cidBase)
     return 0;
 }
 
-extern "C" int FIsBasicDerivedFrom(void *pbasic, int cid);
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
 extern "C" void MatchSwObject_15E9C8(void *psw, LO *plo, LO *ploMatch, unsigned grffso, LO *ploContext, LO *plst, int cploMax, int *pcploMatch, LO **aplo,
                    int *pipsl);

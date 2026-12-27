@@ -10,13 +10,15 @@
 #include "vectorquad.h"
 #include "diranim.h"
 
-extern "C" void GoalFollowCrv_Update(GOALFOLLOWCRVANIM *);
-extern "C" QW PosLoWorld(STEPGUARD *);
+extern "C" void GoalFollowCrv_Update(GOALFOLLOWCRV *goal);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 extern "C" ROWS3 *PmatLoWorld(STEPGUARD *);
 extern "C" void SetAsegaSpeed(ASEGA *, float);
 extern "C" void SetDirAnimDirection(DIRANIM *, QW);
 extern "C" float atan2f(float, float);
-extern "C" void func_00209818(void *, float);
+struct GUARDHEADING;
+extern "C" void func_00209818(struct GUARDHEADING *pheading, f32 radTarget);
 extern CLQ D_FLT_002BE6A0;
 extern float D_FLT_002BE6B0;
 extern LM g_2bbb60;

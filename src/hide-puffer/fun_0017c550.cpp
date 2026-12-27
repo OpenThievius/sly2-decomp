@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "stepguard.h"
 #include "goals.h"
-extern "C" void Goal_Pop(void *);
+extern "C" void Goal_Pop(GOAL **ppgoal);
 extern "C" GOAL *func_00205438(STEPGUARD *, int);
 extern "C" void GoalFollowCrv_SetCrv(GOALFOLLOWCRV *, CRV *, int);
 void func_0017C550(GOALB3 *pgoal, int state)

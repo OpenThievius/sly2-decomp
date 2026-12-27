@@ -6,9 +6,11 @@
 extern "C" SW B_003DD490;
 extern "C" char D_002CE2B8;
 #include "basichold.h"
-extern "C" void *PvAllocSlotheapImpl(void *);
-extern "C" void AppendDlEntry(void *, void *);
-extern "C" void CFramePtr_Assign(void *, CFrame *);
+extern "C" char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
+struct DL;
+extern "C" void AppendDlEntry(DL *pdl, void *pv);
+struct CFrame;
+extern "C" void CFramePtr_Assign(struct CFrame **pptr, struct CFrame *frame);
 extern "C" void PhitfxSpawn_156548(HITFXDEF *pdef, QW pos, LO *ploTarget, HITFX **pphitfx)
 {
     HITFX *phitfx = (HITFX *)PvAllocSlotheapImpl(&B_003DD490.slotheapHitfx);

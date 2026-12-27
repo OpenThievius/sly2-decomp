@@ -12,7 +12,7 @@ extern RHYTHM *B_002DE570;
 void UpdateStep(DANCER *, float);
 int FAsegaGone(ASEGA *);
 void SetXfKind(SO *, XF *, int);
-void PlayDancerAnim(DANCER *, void *, int);
+void PlayDancerAnim(DANCER *dancer, void *animation, unsigned flags);
 void PlayDancerMove(DANCER *, int, int, int);
 void JudgeRhythmPress(RHYTHM *, DANCER *);
 QW func_00204E38(DANCER *, ASEGA *, float);

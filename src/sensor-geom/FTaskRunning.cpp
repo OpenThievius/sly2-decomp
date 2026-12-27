@@ -3,7 +3,7 @@
 
 struct SW;
 extern "C" {
-s32 FSwLoadBusy(SW *);
+int FSwLoadBusy(struct SW *psw);
 extern SW B_003DD490;
 
 s32 FTaskRunning(TASK *task) {

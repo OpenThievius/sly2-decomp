@@ -24,7 +24,7 @@ struct XFMOBJECT : XFM {
 extern "C" {
 void InitXfm();                                  /* extern */
 
-void bevy_player_p6_182c70(MEMBER *);
+void bevy_player_p6_182c70(struct MEMBER *member);
 
 void InitXfmObject(XFMOBJECT *object) {
     InitXfm();

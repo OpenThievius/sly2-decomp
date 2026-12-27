@@ -26,4 +26,12 @@ struct GIFS : DMAS {
 #if defined(__mips__)
 typedef char check_GIFS_size[(sizeof(GIFS) == 0x28) ? 1 : -1];
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void EndGifPacket(GIFS *gifs);
+}
+#endif
+
 #endif

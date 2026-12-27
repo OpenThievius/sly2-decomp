@@ -3,7 +3,8 @@
 #include "geom.h"
 #include "so.h"
 #include "guard.h"
-extern "C" int FIsBasicDerivedFrom(void *, int);
+struct BASIC;
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 int FFilterSensorSight(SENSOR *psensor, GEOM *pgeom)
 {
     if ((pgeom->grf & (1UL << 48)) != 0)

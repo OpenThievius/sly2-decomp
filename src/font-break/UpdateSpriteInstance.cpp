@@ -1,6 +1,6 @@
 #include "sly2.h"
 #include "fbsprite.h"
-extern "C" void AdvanceSpriteInstance(float, SPRITELABEL *, int, AFFINE2D *, RGBA *, RGBA *);
+#include "font_break_api.h"
 extern "C" void RefreshSpriteInstance(float, SPRITELABEL *, int, AFFINE2D *, RGBA *, RGBA *);
 extern "C" void UpdateSpriteInstance(float dt, SPRITE *sprite, int iinst, AFFINE2D *xf, RGBA *rgbaAdd, RGBA *rgbaMul)
 {

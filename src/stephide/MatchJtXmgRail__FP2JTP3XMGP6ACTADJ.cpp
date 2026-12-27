@@ -21,11 +21,12 @@ struct XMG {
 
 extern "C" {
 extern QW g_2a2dd0;
-f32 SMinCrv(CRV *);
-f32 SMaxCrv(CRV *);
+f32 SMinCrv(struct CRV *crv);
+f32 SMaxCrv(struct CRV *crv);
 f32 GModPositive__Fff(f32, f32);
 void GetPathPosFromS(CRV *, f32, QW *, int);
-QW ConvertAloPos(int, JT *, QW);
+struct LO;
+QW ConvertAloPos(LO *from, LO *to, QW position);
 int ClsgClipEdgeToSphere__FP6VECTORfT0T0iP3LSG(QW, f32, QW, QW, int, LSG *);
 }
 

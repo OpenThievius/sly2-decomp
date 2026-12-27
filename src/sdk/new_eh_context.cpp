@@ -2,7 +2,7 @@
 #include "ehcontext.h"
 extern "C" {
 void __terminate(void);
-void *malloc(u32 size);
+s32 malloc(unsigned int);
 void *memset(void *destination, s32 value, u32 size);
 EHCONTEXTBLOCK *new_eh_context(void) {
     EHCONTEXTBLOCK *block = (EHCONTEXTBLOCK *)malloc(0x18);

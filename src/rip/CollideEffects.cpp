@@ -23,8 +23,9 @@ struct BOUNCERIP : RIP {
 extern "C" {
 void *CStackFrame_Construct(void *);
 void CStackFrame_Destructor(void *, int);
-int ClsgClipEdgeToObjectPruned(GEOM *, BSP *, QW, QW, int, LSG *);
-int FIsBasicDerivedFrom(SO *, int);
+int ClsgClipEdgeToObjectPruned(GEOM *pgeom, void *pbsp, QW posA, QW posB, int clsgMax, LSG *alsg);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 int FIsDlEmpty__FP2DL(DL *);
 int PruneBsp__FP3BSPP6VECTORfPP3BSP(BSP *, BSP *, QW, float, int *, BSP **);
 void *AllocateBackMemory(ALLOCREQ *);

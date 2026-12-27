@@ -15,7 +15,8 @@
 #include "swfind.h"
 #include "cstackframe.h"
 
-extern "C" int FAbsorbSoWkr(BUTTON *, WKR *);
+struct SO;
+extern "C" int FAbsorbSoWkr(SO *, WKR *wkr);
 
 extern "C" int FCheckButtonObject_148F20(BUTTON *, LO *);
 
@@ -46,7 +47,7 @@ int FAbsorbButtonWkr(BUTTON *pbutton, WKR *pwkr)
     return fAbsorbed;
 }
 
-extern "C" int FIsBasicDerivedFrom(void *, int);
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
 extern "C" void SetButtonButtons_149010(BUTTON *, int);
 
@@ -110,7 +111,7 @@ int FCheckButtonObject(BUTTON *pbutton, LO *pobject)
 }
 
 extern "C" {
-void AddBtnAseg(BTN *, s32, s32);
+void AddBtnAseg(struct BTN *pbtn, s32 oid, s32 nArg);
 
 void AddButtonAseg(BUTTON *pbutton, s32 oid, s32 nArg) {
     AddBtnAseg(&pbutton->btn, oid, nArg);
@@ -118,7 +119,7 @@ void AddButtonAseg(BUTTON *pbutton, s32 oid, s32 nArg) {
 }
 
 extern "C" {
-void AddBtnOffAseg(BTN *, s32, s32);
+void AddBtnOffAseg(struct BTN *pbtn, s32 oid, s32 nArg);
 
 void AddButtonOffAseg(BUTTON *pbutton, s32 oid, s32 nArg) {
     AddBtnOffAseg(&pbutton->btn, oid, nArg);
@@ -159,7 +160,8 @@ void func_00149290(BUTTON *pbutton, int oid, int state) {
 }
 }
 
-extern "C" void RemoveSoLoHierarchy(void *);
+struct SO;
+extern "C" void RemoveSoLoHierarchy(SO *pso);
 
 extern "C" void SetButtonButtons_1492B0(BUTTON *, s32);
 
@@ -184,7 +186,7 @@ struct VOLBTN : XFM {
     /* 0x2C8 */ s32 fTrackInside; /* when set, a change of who is inside raises splice event 9 */
 };
 
-extern "C" void InitXfm(VOLBTN *);
+extern "C" void InitXfm(XFM *pxfm);
 
 extern "C" void InitBtn(BTN *);
 
@@ -216,7 +218,7 @@ void LoadVolbtnFromBrx__FP6VOLBTNP14BufferedStream(VOLBTN *pvolbtn, void *pbis)
         pvolbtn->btn.field_0xA4 = 1;
 }
 
-extern "C" void PostLoLoad(VOLBTN *);
+extern "C" void PostLoLoad(LO *plo);
 
 extern "C" void PostBtnLoad(BTN *);
 
@@ -238,7 +240,7 @@ void CVolbtn_PostLoad(VOLBTN *pvolbtn) {
 }
 
 extern "C" {
-void CloneXfm(VOLBTN *, VOLBTN *);
+void CloneXfm(XFM *pxfmNew, XFM *pxfmSrc);
 
 void CloneVolbtn__FP6VOLBTNT0(VOLBTN *button, VOLBTN *buttonSource) {
     CloneXfm(button, buttonSource);
@@ -263,7 +265,7 @@ extern "C" void SetVolbtnButtons(VOLBTN *pvolbtn, int buttons);
 
 extern "C" int FIsLoInWorld(LO *plo);
 
-extern "C" QW PosLoWorld(LO *plo);
+extern "C" s128 PosLoWorld(LO *plo);
 
 extern "C" int func_00227C90(VOLBTN *pvolbtn, QW pos);
 

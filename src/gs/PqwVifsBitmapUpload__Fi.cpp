@@ -12,11 +12,15 @@
 /* a scope of the stack allocator (stackframe.h) */
 struct SFRAME { int unknown_0x0; QW *packet; u8 unknown_0x8[8]; };
 extern "C" {
-void AllocateTempPacketBuffer(VIFS *, int);
-void AddDmaCnt__4DMAS(VIFS *);
-void WriteVifFlush(VIFS *);
-void Reset__4DMAS(GIFS *);
-void AllocStatic__4DMASiP2QW(GIFS *, int, QW *);
+struct DMAS;
+void AllocateTempPacketBuffer(DMAS *dmas, int quadwordCount);
+struct DMAS;
+void AddDmaCnt__4DMAS(DMAS *dmas);
+sptr WriteVifFlush(VIFS *vifs);
+struct DMAS;
+void Reset__4DMAS(DMAS *dmas);
+struct DMAS;
+void AllocStatic__4DMASiP2QW(DMAS *dmas, s32 quadwordCount, QW *memory);
 int AllocZpr(ZPR *, int);
 void BuildClutTex2__FP4CLUTi(CLUT *, int);
 void DetachPacketBuffer(GIFS *, int *, QW **);
@@ -24,8 +28,10 @@ void AddVifDirect__4VIFSiP2QWi(VIFS *, int, QW *, int);
 void AddPrimPack__4GIFSiiUl(GIFS *, int, int, u64);
 void PackAD__4GIFSll(GIFS *, s64, s64);
 void EndGifPacket(GIFS *);
-void EndDmaCnt__4DMAS(VIFS *);
-void AddDmaRet__4DMAS(VIFS *);
+struct DMAS;
+void EndDmaCnt__4DMAS(DMAS *dmas);
+struct DMAS;
+void AddDmaRet__4DMAS(DMAS *dmas);
 void DMAS_DetachCopyPermanent(VIFS *, int, int, int *);
 extern int B_003DCF98;
 extern int B_003DCF9C;

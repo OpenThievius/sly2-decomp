@@ -3,7 +3,8 @@
 #include "jt.h"
 #include "cm.h"
 extern "C" void func_0019E9D8(void *);
-extern "C" QW PosLoWorld(JT *);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 void func_00141588(JT *pjt, VECTOR *ppos)
 {
     if (pjt->field_0xF54 != -1) {

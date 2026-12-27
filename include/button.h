@@ -97,4 +97,13 @@ void RunBtnAsegs(BTN *pbtn, int iash);
 }
 #endif
 
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void InitBtn(BTN* pbtn);
+void TriggerBtn(BTN *pbtn);
+void UntriggerBtn(BTN *pbtn);
+}
+#endif
+
 #endif

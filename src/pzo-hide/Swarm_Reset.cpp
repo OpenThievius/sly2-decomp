@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "pzo_hide.h"
 
-extern "C" void func_0017F6B0(SWARM *);
+struct SOHIT;
+extern "C" void func_0017F6B0(SOHIT *pso);
 extern "C" void ClearDle__FP3DLE(DLE *);
 extern "C" void AppendDlEntry(DL *, void *);
 extern "C" void ClearDl__FP2DL(DL *);

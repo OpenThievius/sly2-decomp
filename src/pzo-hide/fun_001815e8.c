@@ -7,10 +7,11 @@ struct MOUNTVIEW {
     void *pobjB;
 };
 
-void Mount_SetState(struct MOUNT *, s32);
-void bevy_camera_follow_activity(void *, s32, struct GRAB *);
-void func_0017F4C0(struct GRAB *, struct ANIMENTRY *);
-void func_00181728(struct GRAB *);
+void Mount_SetState(struct MOUNT *pmount, int newState);
+void bevy_camera_follow_activity(void *mgr, int event, void *arg);
+struct SOHIT;
+void func_0017F4C0(struct SOHIT *psohit, struct ANIMENTRY *pentry);
+void func_00181728(struct GRAB *grab);
 extern char B_002DEB30;
 
 void func_001815E8(struct GRAB *grab, s32 state) {

@@ -3,7 +3,7 @@
 #include "pathzone.h"
 
 extern "C" void *PcgtPointInCgQuick(void *, QW);
-extern "C" int CobstacleFindPathzoneBox(PATHZONE *, void *, QW, QW, int, OBSTACLE **);
+extern "C" int CobstacleFindPathzoneBox(PATHZONE *pathzone, PATHQUERY *pquery, QW posA, QW posB, int cobstacleMax, OBSTACLE **apobstacle);
 extern "C" int FObstacleContainsPos(OBSTACLE *, QW);
 
 int FPosFreeInPathzone(PATHZONE *zone, QW pos)

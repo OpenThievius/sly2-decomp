@@ -2,7 +2,7 @@
 #include "types.h"
 #include "bitreader.h"
 extern "C" {
-int func_0024CD70(BitReader *reader, PackHeader *header);
+int func_0024CD70(BitReader *reader, void *pheader);
 
 static inline void SkipBits(BitReader *reader, int count) {
     reader->buffer <<= count;

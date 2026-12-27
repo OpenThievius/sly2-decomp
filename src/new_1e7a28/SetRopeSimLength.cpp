@@ -3,7 +3,7 @@
 #include "vu0inline.h"
 #include "crv.h"
 #include "ropesim.h"
-extern "C" void InvalidateCrvCache(CRV *);
+extern "C" void InvalidateCrvCache(struct CRV *crv);
 extern float g_2c3678;
 
 /* *pout = first * scaleFirst + second * scaleSecond */

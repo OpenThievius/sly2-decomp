@@ -11,16 +11,20 @@
 
 extern SW B_003DD490;
 extern "C" {
-void UpdateLo(GUARDSPAWNER *);
-QW PosSpawnerFocus(GUARDSPAWNER *);
+struct LO;
+void UpdateLo(LO *plo);
+s128 PosSpawnerFocus(struct GUARDSPAWNER *pspawner);
 void func_00173D18(GUARDSPAWNER *, QW);
-void *PpoSwFocusBase(SW *);
+struct PO;
+PO *PpoSwFocusBase(SW *psw);
 GUARDSPAWNSLOT *func_00173E78(GUARDSPAWNER *, void *);
 GUARDSPAWNPOINT *func_00173F18(GUARDSPAWNER *, QW, QW *, MATRIX3Q *, int *);
-void func_00173928(GUARDSPAWNER *, GUARDSPAWNSLOT *, int, int);
-STEPGUARD *func_00174490(GUARDSPAWNER *, GUARDSPAWNPOINT *, QW *, MATRIX3Q *, int);
-void SetAloAlpha(STEPGUARD *, float);
-void FadeAloIn(STEPGUARD *, float);
+void func_00173928(GUARDSPAWNER *pspawner, GUARDSPAWNSLOT *pslot, int kind, unsigned fKeepPoint);
+STEPGUARD *func_00174490(GUARDSPAWNER *pspawner, GUARDSPAWNPOINT *ppoint, QW *ppos, void *rot, int goal);
+struct SO;
+void SetAloAlpha(SO *alo, float alpha);
+struct SO;
+void FadeAloIn(SO *palo, float dt);
 void func_00154038(SENSOR *, LO *, int);
 extern float D_002BE5CC;
 extern float D_002BE5D0;

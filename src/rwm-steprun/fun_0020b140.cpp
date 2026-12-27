@@ -4,9 +4,12 @@
 #include "sw.h"
 #include "clock.h"
 extern "C" {
-QW PosLoWorld(void *);
-void PhitfxSpawn_156548(HITFXDEF *, QW, void *, HITFX **);
-HITFX *PhitfxSpawn(HITFXDEF *, QW, void *);
+struct LO;
+s128 PosLoWorld(LO *plo);
+struct LO;
+void PhitfxSpawn_156548(HITFXDEF *pdef, QW pos, LO *ploTarget, HITFX **pphitfx);
+struct LO;
+HITFX *PhitfxSpawn(HITFXDEF *pdef, QW pos, LO *ploTarget);
 extern SW B_003DD490;
 extern float D_002C3DB8;
 void func_0020B140(STEPGUARD *guard, LO *target)

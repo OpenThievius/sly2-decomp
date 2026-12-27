@@ -1,7 +1,7 @@
 #include "cref.h"
 #include "splicebuiltins.h"
 struct CFrame;
-extern "C" CRef RefOpHitTestObjectsImpl(int, int, CRef *, CFrame *);
+extern "C" CRef RefOpHitTestObjectsImpl(int builtin, int carg, CRef *aref, struct CFrame *pframe);
 extern "C" CRef RefOpHitTestObjects(int carg, CRef *aref, CFrame *pframe)
 {
     CRef result;

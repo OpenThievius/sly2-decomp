@@ -2,7 +2,7 @@
 extern "C" {
 float __ieee754_sqrtf(float);
 int func_0024A0C0(float);
-int matherr(struct MATHEXCEPTION *);
+int matherr(MATHEXCEPTION *error);
 int *func_002401C8(void);
 extern int RO_002AC138;
 extern double RO_002AB940;

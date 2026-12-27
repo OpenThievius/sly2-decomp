@@ -1,6 +1,6 @@
 #include "sly2.h"
 #include "amb.h"
-extern "C" int func_00232500(int, int, int, int, int, int);
+extern "C" void func_00232500(int a0, int a1, int a2, int a3, int a4, int a5);
 extern "C" void ApplyAmbParams(AMB *pamb)
 {
     unsigned grf = pamb->grf;

@@ -21,9 +21,9 @@ struct LINKENTRY : LINK {
 extern "C" {
 VectorHolder PosLoWorld(void *);
 float SWrapCrv(CRV *, float);
-float SMaxCrv(CRV *);
+f32 SMaxCrv(struct CRV *crv);
 void FindCrvClosestPointFromS(CRV *pcrv, QW pos, float s, void *pconstr, QW *pposClosest, QW *pnormTangentClosest, float *pu, float *ps);
-void GetPathPosFromS(CRV *, QW *, QW *, float);
+void GetPathPosFromS(struct CRV *pcrv, QW *ppos, QW *pnormTangent, f32 s);
 int GoalFollowCrv_FAtEnd(GOALFOLLOWCRV *);
 void FindClosestPointOnSegment(QW, QW, QW, QW *, float *, float *);
 extern char B_003DD020[];

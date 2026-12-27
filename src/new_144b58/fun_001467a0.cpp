@@ -9,8 +9,10 @@
 #include "stepguard.h"
 extern "C" {
 void func_001EEF98(void *);
-int FIsLoInWorld(void *);
-QW PosLoWorld(void *);
+struct LO;
+s32 FIsLoInWorld(LO *lo);
+struct LO;
+s128 PosLoWorld(LO *plo);
 QW *PmatLoWorld(void *);
 float GRandInRange(float, float);
 void func_00146E18(GOALPARTNERATTACK *, int);

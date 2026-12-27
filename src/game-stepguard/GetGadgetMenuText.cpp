@@ -11,7 +11,8 @@ extern "C" const char RO_002A7A18[];
 extern "C" const char RO_002A7A28[];
 extern "C" int sprintf(char *, const char *, ...);
 extern "C" char *strcpy(char *, const char *);
-extern "C" void *PpoSwFocusBase(void *);
+struct PO;
+extern "C" PO *PpoSwFocusBase(SW *psw);
 extern "C" int IslotJtGadget(void *, int);
 const char *PchzStringFromId(void *, int);
 

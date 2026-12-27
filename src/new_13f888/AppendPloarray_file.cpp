@@ -56,7 +56,7 @@ extern "C" void func_0013F990(LO *plo, int nLayer)
 /* CCloneSink (below) as its Append sees it */
 struct PLOSINK { void *vtable; int nLayer; int cloneid; };
 
-extern "C" void func_001A58D0(LO *, int, int);
+extern "C" void func_001A58D0(LO *plo, LO *ploParent, int grf);
 
 extern "C" void func_0013F990_13FA30(LO *, int);
 
@@ -104,7 +104,7 @@ extern "C" LO *PloNew(int cid, LO *ploParent, int oid, int isplice);
 
 extern "C" int IsCurrentLevelListed(int c, short *aid);
 
-extern "C" void func_001C9B08(SW *psw, LO *ploParent, int cid, int oid, int isplice, BufferedStream *pbis, CPloSink *psink);
+extern "C" void func_001C9B08(SW *psw, void *paloParent, int cid, int oid, int isplice, void *pbis, CPloSink *psink);
 
 extern "C" SW B_003DD490;
 

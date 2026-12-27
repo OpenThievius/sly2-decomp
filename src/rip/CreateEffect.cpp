@@ -5,9 +5,10 @@
 void AddRipRef(RIP *);
 extern "C" {
 RIPG *PripgNew(void *, int);
-void *PvAllocSlotheapImpl(void *);
+char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
 RIP *ConstructEffectOfKind(void *, int);
-void AppendDlEntry(void *, void *);
+struct DL;
+void AppendDlEntry(DL *pdl, void *pv);
 extern char B_003DD490[];
 }
 

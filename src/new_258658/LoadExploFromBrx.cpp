@@ -4,8 +4,9 @@
 #include "emitter.h"
 struct BufferedStream;
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
-extern "C" void InitSpawnRecord(void *);
-extern "C" void LoadXfmFromBrx(EMITTER *, BufferedStream *);
+extern "C" void InitSpawnRecord(EMITB *record);
+struct XFM;
+extern "C" void LoadXfmFromBrx(XFM *pxfm, void *pbis);
 void ReadSpawnMesh(EMITMESH *, BufferedStream *);
 extern "C" void LoadEmitblipColors(EMITTER *, BufferedStream *);
 

@@ -7,8 +7,8 @@ void func_001EEF98(GOALB2 *);
 int func_00209098(void *);
 void func_0017B9C0(GOALB2 *);
 void func_0017B8B0(GOALB2 *, int);
-int func_001EF0A8(GOALB2 *);
-int FGoalNoticeDone(GOALNOTICE *);
+s32 func_001EF0A8(GOAL *goal);
+s32 FGoalNoticeDone(struct GOALNOTICE *goal);
 }
 void func_0017BD78(GOALB2 *pgoal)
 {

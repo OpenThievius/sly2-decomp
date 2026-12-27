@@ -95,7 +95,7 @@ extern "C" s32 FJoyButtonPressed(JOY *, s32);
 
 extern "C" s32 scePadPortOpen(s32, s32, void *);
 extern "C" s32 scePadEnterPressMode(s32, s32);
-extern "C" s32 scePadGetState(s32, s32);
+extern "C" u8 scePadGetState(s32 port, s32 slot);
 extern "C" s32 scePadInfoAct(s32, s32, s32, s32);
 extern "C" s32 scePadInfoMode(s32, s32, s32, s32);
 extern "C" s32 scePadInfoPressMode(s32, s32);
@@ -111,7 +111,7 @@ extern "C" void TriggerRumbleRumk__FP6RUMBLE4RUMKf(RUMBLE *, s32, f32);
 
 void CopyAb(void *, void *, unsigned int);
 extern "C" void ReadAnalogStick(JOY *, u8, u8, f32 *, f32 *, f32 *, u8 *, u8 *, s32 *, LM *);
-extern "C" void AdvanceButtonCodes(CODELIST *, JOY *, unsigned short);
+extern "C" void AdvanceButtonCodes(CODELIST *codes, JOY *joy, unsigned short previousButtons);
 extern "C" s32 PpoSwFocusBase(void *);
 extern "C" void bevy_camera_follow_activity(void *, s32, s32);
 
@@ -583,7 +583,7 @@ INCLUDE_ASM(0X188328);
 
 struct SLOTHEAP;
 extern "C" {
-s32 CreateSlotheapSwAlign(SLOTHEAP *, s32, s32, s32);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 extern s32 B_002DD2E0;
 extern s32 B_002DD2E4;
 extern s32 B_002DD2E8;

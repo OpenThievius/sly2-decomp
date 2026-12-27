@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
-extern "C" int func_00237EA8(const char *, int);
+extern "C" int func_00237EA8(const char *path, int flags, ...);
 extern "C" int sceRead(int, char *, int);
 extern "C" int sceClose(int);
 extern "C" int AtoiPchz(char *);

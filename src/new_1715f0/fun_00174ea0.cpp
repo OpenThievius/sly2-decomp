@@ -2,7 +2,7 @@
 #include "stepguard.h"
 #include "goals.h"
 extern "C" {
-s32 func_001EEFA0(GOALANIM *pgoal);
+s32 func_001EEFA0(GOAL *goal);
 
 s32 func_00174EA0(GOALANIM *pgoal) {
     ANIMREF *panimref = pgoal->panimref;

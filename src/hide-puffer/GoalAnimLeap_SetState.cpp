@@ -14,20 +14,26 @@
 
 extern "C" {
 void func_0012E460(ACTVAL **);
-void SetXfKind(SO *, XF *, int);
-void RecalcSwOxfFilterForObject(SW *, STEP *);
+struct ALO;
+void SetXfKind(ALO *palo, XF *pxf, int kind);
+struct SO;
+void RecalcSwOxfFilterForObject(SW *world, SO *object);
 void DiscardSoXps(SO *);
-void GoalAnim_SetState(GOALGRAB *, int);
+void GoalAnim_SetState(GOALANIM *goal, s32 state);
 void func_0017AA78(GOALGRAB *, LEAD *, QW *, QW *);
 ACTVAL *func_0012DE58(SO *, XF *, int, float, QW, QW);
-SO *PpoSwFocusBase(SW *);
-void StartPadRecordPattern(void *, int, float);
+struct PO;
+PO *PpoSwFocusBase(SW *psw);
+struct JOY;
+void StartPadRecordPattern(JOY *joy, s32 rumk, f32 duration);
 float *PeaFindAsegLabel(void *, int);
-void SeekAsega(void *, int, float, float);
-QW PosLoWorld(LO *);
+struct ASEGA;
+void SeekAsega(ASEGA *pasega, int seek, float dtLocal, float svtLocal);
+struct LO;
+s128 PosLoWorld(LO *plo);
 QW ConvertXfPos(XF *, XF *, QW);
 QW ConvertXfVec(XF *, XF *, QW);
-extern char B_002DFC00[];
+extern JOY B_002DFC00;
 extern float g_2be6fc;
 extern float g_2be700;
 extern float D_002BE704;
@@ -49,13 +55,13 @@ extern "C" void GoalAnimLeap_SetState(GOALGRAB *pgoal, int state)
         break;
     case 3:
         if (state != -1)
-            SeekAsega(pgoal->panimref->pinst, 0, 0.0f, 1.0f);
+            SeekAsega((ASEGA *)pgoal->panimref->pinst, 0, 0.0f, 1.0f);
         break;
     }
     if ((u32)pgoal->phase < 2 && (u32)state >= 2) {
         func_0012E460(&pgoal->pact);
-        SetXfKind(pgoal->pstep, pgoal->pstep->pxfLinear, 2);
-        SetXfKind(pgoal->pstep, pgoal->pstep->pxfAngular, 2);
+        SetXfKind((ALO *)pgoal->pstep, pgoal->pstep->pxfLinear, 2);
+        SetXfKind((ALO *)pgoal->pstep, pgoal->pstep->pxfAngular, 2);
     }
     int phase = pgoal->phase;
     int drivenBefore = 0;
@@ -96,14 +102,14 @@ extern "C" void GoalAnimLeap_SetState(GOALGRAB *pgoal, int state)
         if (GOAL_GUARD(pgoal)->field_0x334) {
             SO *pfocus = PpoSwFocusBase(&B_003DD490);
             if (pfocus && pgoal->psoHeld == pfocus)
-                StartPadRecordPattern(B_002DFC00, 3, 0.15f);
+                StartPadRecordPattern(&B_002DFC00, 3, 0.15f);
         }
         break;
     }
     case 3: {
         float *plabel = PeaFindAsegLabel(pgoal->panimref->pdata, 0x3C);
         if (plabel)
-            SeekAsega(pgoal->panimref->pinst, 0, *plabel, 1.0f);
+            SeekAsega((ASEGA *)pgoal->panimref->pinst, 0, *plabel, 1.0f);
         break;
     }
     case 4:
@@ -111,7 +117,7 @@ extern "C" void GoalAnimLeap_SetState(GOALGRAB *pgoal, int state)
         if (pgoal->phase == 4) {
             float *plabel = PeaFindAsegLabel(pgoal->panimref->pdata, 0x173);
             if (plabel)
-                SeekAsega(pgoal->panimref->pinst, 0, *plabel, 1.0f);
+                SeekAsega((ASEGA *)pgoal->panimref->pinst, 0, *plabel, 1.0f);
         }
         break;
     }

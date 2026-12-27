@@ -1,8 +1,8 @@
 #include "sly2.h"
 #include "lo.h"
-extern "C" int FIsBasicDerivedFrom(void *, int);
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 extern "C" void FindCrvClosestPointAll(void *, QW, void *, void *, void *, void *, void *);
-extern "C" QW PosLoWorld(void *);
+extern "C" s128 PosLoWorld(LO *plo);
 extern "C" float atan2f(float, float);
 extern "C" void GetScriptPose(void *pscript, QW posFrom, LO *plo, QW *ppos, float *prad)
 {

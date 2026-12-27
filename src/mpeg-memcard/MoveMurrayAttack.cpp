@@ -9,7 +9,8 @@ extern "C" {
 QW func_00204E38(MURRAY *, ASEGA *, float);
 float *PeaFindAsegLabel(void *, int);
 QW ComputePolarOffset(float, float, float);
-QW bevy_camera_follow_track_heading_weight(void *, void *, QW);
+struct LO;
+QW bevy_camera_follow_track_heading_weight(LO *from, LO *to, QW vector);
 void func_002046F0(void *, void *);
 extern float D_002C0A20[];
 extern LM g_2bbb60;

@@ -2,8 +2,9 @@
 #include "sly2.h"
 #include "carrypart.h"
 extern "C" {
-void EvaluateCrvFromU(void *, float, QW *, void *);
-void FindClosestPointOnSegment(QW, QW, QW, void *, float *, float *);
+struct CRV;
+void EvaluateCrvFromU(CRV *pcrv, float u, QW *ppos, QW *pnormTangent);
+void FindClosestPointOnSegment(QW pos, QW lineStart, QW lineEnd, QW *closestOut, float *parameterOut, float *distanceOut);
 }
 
 /* The point nearest pos of the segment between the two animations' end curves at u */

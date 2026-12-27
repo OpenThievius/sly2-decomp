@@ -10,7 +10,8 @@
 /* the transform CMovieText_BuildGsMatrix takes, cleared on construction */
 struct ZEROAFFINE { float f[8]; ZEROAFFINE() { memset(this, 0, sizeof(*this)); } };
 extern "C" {
-void SetMovieTextBaseColor(CMOVIETEXT *, RGBA *);
+struct RGBA;
+void SetMovieTextBaseColor(CMOVIETEXT *text, const RGBA *color);
 void CMovieText_BuildGsMatrix(CMOVIETEXT *, float *, float *);
 void CMovieText_DrawGlyphs(CMOVIETEXT *, float *, SHAPEPARAM *);
 void CopyQuadwords(void *, void *, int);

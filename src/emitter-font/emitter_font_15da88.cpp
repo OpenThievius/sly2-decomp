@@ -20,7 +20,7 @@ extern SW B_003DD490;
 
 extern "C" char *PchzStringFromId(SW *, int);
 
-extern "C" char *strcpy(char *, const char *);
+extern "C" char *strcpy(char *destination, char *source);
 
 extern "C" void func_0015DA88(char *dest, int fPrevious)
 {

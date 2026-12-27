@@ -12,7 +12,8 @@
 #include "ps2inline.h"
 
 extern "C" {
-QW PosLoWorld(void *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 int FGadgetAcquired(int);
 QW ComputePolarOffset(float rad, float sXY, float sZ);
 void ConvertOffsetToCylindrical(QW vec, float *prad, float *psXY, float *psZ);
@@ -22,10 +23,11 @@ void CarryThrow_SetState(CARRYTHROW *, int);
 float atan2f(float, float);
 float RadYawSo(void *);
 float RadNormalize__Ff(float);
-void ReblendAsegbl(void *);
+void ReblendAsegbl(ASEGBL *pasegbl);
 int FAsegaGone(ASEGA *);
-int FIsBasicDerivedFrom(void *, int);
-int FButtonPressedWithin(JOY *, int, float);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
+s32 FButtonPressedWithin(struct JOY *pjoy, u32 grfbtn, f32 dt);
 void func_00136530(BENTLEY *, int);
 CHN *PchnFindAseg(void *, void *, int, int);
 extern BENTLEY *g_2dd5bc;
@@ -112,7 +114,7 @@ extern "C" void CarryThrow_Update(CARRYTHROW *pcarry)
                 float u = rad / pcarry->radTurnHold * 0.5f + 0.5f;
                 pcarry->agHold[3] = u;
                 pcarry->agHold[0] = 1.0f - u;
-                ReblendAsegbl(pcarry->pasegblHold);
+                ReblendAsegbl((ASEGBL *)pcarry->pasegblHold);
             }
             break;
         }

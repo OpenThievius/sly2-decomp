@@ -48,7 +48,7 @@ int FSlotSoFacingHeading(SLOTSO *pso)
     return radErrorAbs < 0.017453294f; /* one degree */
 }
 
-extern "C" QW PosLoWorld(LO *plo);
+extern "C" s128 PosLoWorld(LO *plo);
 
 extern "C" LO *func_001C4AF8(SW *psw, QW pos);
 

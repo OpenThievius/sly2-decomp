@@ -7,10 +7,13 @@
 #include "vu0inline.h"
 
 extern "C" int FIsGuardInSgs(STEPGUARD *, int);
-extern "C" int GrfbtnVjoyPressedWithin(JOY *, int, float);
-extern "C" int FButtonPressedWithin(JOY *, int, float);
+struct JOY;
+extern "C" s32 GrfbtnVjoyPressedWithin(JOY *pjoy, u32 grfbtn, f32 dtWithin);
+struct JOY;
+extern "C" s32 FButtonPressedWithin(struct JOY *pjoy, u32 grfbtn, f32 dt);
 extern "C" GOALGRAB *GoalStack_PgoalFind(GOALSTACK *, int);
-extern "C" QW PosLoWorld(LO *);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 extern "C" int FCheckLm__FP2LMf(LM *, float);
 extern "C" void GoalAnimLeap_SetState(GOALGRAB *, int);
 extern "C" void StartMurrayLiftGuard(MURRAY *, LO *);

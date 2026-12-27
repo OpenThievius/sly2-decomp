@@ -18,7 +18,6 @@ void UpdateWipe(WIPE *);
 struct CGc { void UpdateRecyclable(); };
 void UpdateJoy(JOY *);
 void UpdateCd(void);
-extern "C" void MarkClockTick__FP5CLOCK(CLOCK *, int);
 extern "C" void CGc_Update(void *);
 void OpenFrame(void);
 void CloseFrame(void);

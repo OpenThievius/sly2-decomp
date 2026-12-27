@@ -10,7 +10,8 @@ extern "C" {
 extern SW B_003DD490;
 BLOT *PloFindSwObject_thunk(SW *, int, int, int);
 PO *PpoSwFocusBase(SW *);
-int FIsBasicDerivedFrom(void *, int);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 int GetJtPower(JT *);
 void SeekBlotLabel(float, BLOT *, int);
 void PlayBlotSpriteLabel(BLOT *, int);

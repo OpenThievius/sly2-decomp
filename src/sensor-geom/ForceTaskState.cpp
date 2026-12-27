@@ -2,7 +2,7 @@
 #include "job.h"
 #include "causescope.h"
 extern "C" void SetTaskState(TASK *, int);
-extern "C" void LeaveTaskIfCurrent(TASK *);
+extern "C" void LeaveTaskIfCurrent(struct TASK *task);
 void ForceTaskState(TASK *task, int request, int causeArg)
 {
     CAUSESCOPE scopeTask(task, task->cause, causeArg);

@@ -31,7 +31,8 @@ extern "C" int FHitFxCoversPos(HITFX *phitfx, QW pos)
     return !fOutside;
 }
 
-extern "C" LO *PloNew(int, int, int, int);
+struct SO;
+extern "C" LO *PloNew(int cid, SO *paloParent, int oid, int isplice);
 
 extern "C" float g_2bdd00;
 
@@ -207,7 +208,7 @@ void CloneHitFxSensor(HITFXSENSOR *self) {
 
 extern "C" {
 void *memmove(void *, const void *, unsigned int);
-int FHitFxGone(HITFX *);
+s32 FHitFxGone(void *pfx);
 void SweepHitFxSensor(HITFXSENSOR *psensor, int fRemoveAll)
 {
     int ihitfx = 0;
@@ -257,7 +258,7 @@ extern "C" void UpdateHitFxSensor(HITFXSENSOR *sensor)
     }
 }
 
-extern "C" QW PosLoWorld(LO *);
+extern "C" s128 PosLoWorld(LO *plo);
 
 extern "C" int FCheckLm__FP2LMf(LM *, float);
 

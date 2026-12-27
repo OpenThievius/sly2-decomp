@@ -3,6 +3,7 @@
 #include "wkr.h"
 #include "sma.h"
 #include "goals.h"
+struct JMP;
 /* a vector as this handler clears it: the fourth word is left alone */
 struct VECTORCLEAR {
     float x, y, z, w;
@@ -11,13 +12,15 @@ struct VECTORCLEAR {
 /* the data of message 11 */
 struct WKRMSG { u8 unknown_0x0[4]; SLY *psly; WKR *pwkr; };
 extern "C" {
-void HandleJtMessage(SLY *, int, void *);
+struct JT;
+void HandleJtMessage(JT *pjt, int msg, void *pv);
 void SetJtJtcs(SLY *, int);
 void SetJtState(SLY *, int, int);
-void SetJmpState(void *, int, int, int);
+void SetJmpState(JMP *pjmp, int kind, int param, void *pvBody);
 void func_00131B10(ASEGA *, SLY *, void *);
 void func_00131B60(ASEGA *, SLY *, int, void *);
-QW PosLoWorld(SLY *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 int func_001F1E20(STEPGUARD *, QW);
 int FIsBasicDerivedFrom(int, int);
 int PloFindSwObject_thunk(void *, int, int, SLY *);
@@ -136,12 +139,12 @@ extern "C" void HandleSlyMessage(SLY *psly, int msg, void *pv)
         case 3:
         case 0x16:
             if (psly->ploJtcs == pv)
-                SetJmpState(psly->PvJmp(), 0, 0, 0);
+                SetJmpState((JMP *)psly->PvJmp(), 0, 0, 0);
             break;
         case 7:
             if (psly->attachKind < 5) {
                 if (psly->attachKind >= 3 && psly->field_0x4D4 == pv)
-                    SetJmpState(psly->PvJmp(), 0, 0, 0);
+                    SetJmpState((JMP *)psly->PvJmp(), 0, 0, 0);
             }
             break;
         }

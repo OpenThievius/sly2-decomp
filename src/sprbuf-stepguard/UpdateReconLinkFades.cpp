@@ -5,7 +5,8 @@
 #include "vu0inline.h"
 #include "ps2inline.h"
 
-extern "C" QW PosLoWorld(LO *);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 extern "C" void FadeAloIn(LO *, float);
 extern "C" void FadeAloOut(LO *, float);
 

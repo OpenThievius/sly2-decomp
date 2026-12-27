@@ -6,7 +6,7 @@
 extern "C" {
 s32 func_00241F28(s32);
 void sceSifInitRpc(s32 mode);
-s32 sceSifBindRpc(SifRpcClient *client, u32 serverId, s32 mode);
+int sceSifBindRpc(SifRpcClient *client, int serverId, int mode);
 s32 sceSifCallRpc(SifRpcClient *client, s32 rpcNumber, s32 mode, void *send, s32 sendSize, void *receive, s32 receiveSize,
                   void *endFunction, void *endArgument);
 void func_00236960(const char *format, ...);

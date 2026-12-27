@@ -2,8 +2,11 @@
 #include "jtzap.h"
 #include "pmfarg.h"
 extern "C" {
-s32 NewEmitter(int);
-void SetEmitterUnpositioned(s32, int);
+struct AMB;
+AMB *NewEmitter(s32 sfxid);
+struct AMB;
+struct LO;
+void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 void SetJtZapState(JTZAP *, s32);
 void SetZapContinuation(JTZAP *, PMFARG);
 extern PMFCONSTANT D_002A6790;

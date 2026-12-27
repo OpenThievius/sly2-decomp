@@ -5,13 +5,16 @@
 #include "pzo_hide.h"
 
 extern "C" void UpdateSo(SO *);
-extern "C" float SMaxCrv(CRV *);
-extern "C" QW PosLoWorld(void *);
+struct CRV;
+extern "C" f32 SMaxCrv(struct CRV *crv);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 extern "C" void FindCrvClosestPointAll(CRV *, QW, void *, QW *, QW *, float *, float *);
 extern "C" void FindCrvClosestPointFromS(CRV *, QW, float, void *, QW *, QW *, float *, float *);
 extern "C" float GRandInRange(float, float);
 extern "C" float ApproachValueClampingVelocity(float, float, float, float, SMPA *, float *);
-extern "C" void GetPathPosFromS(CRV *, QW *, QW *, float);
+struct CRV;
+extern "C" void GetPathPosFromS(struct CRV *pcrv, QW *ppos, QW *pnormTangent, f32 s);
 extern "C" void SwarmGroup_UpdateTargets(void *, SWARMGROUP *);
 extern "C" void Swarm_UpdateRiderState(void *, void *);
 extern "C" SO *g_2dfb80;

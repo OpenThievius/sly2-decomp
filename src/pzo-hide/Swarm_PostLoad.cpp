@@ -12,8 +12,10 @@ extern SW B_003DD490;
 void InitDl__FP2DLi(DL *, s32);
 void AppendDlEntry(DL *, void *);
 void *AllocateZeroedFrontMemory(ALLOCREQ *);
-void func_0017F138(SWARM *);
-void AddSoGeomsToOxa(SWARM *);
+struct SOHIT;
+void func_0017F138(SOHIT *psohit);
+struct SO;
+void AddSoGeomsToOxa(SO *pso);
 
 void Swarm_PostLoad(SWARM *self)
 {

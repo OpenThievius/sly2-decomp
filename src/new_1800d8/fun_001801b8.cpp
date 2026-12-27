@@ -9,7 +9,8 @@
 
 extern "C" {
 void UpdateSo(SO *);
-QW PosLoWorld(LO *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 float atan2f(float, float);
 float RadNormalize__Ff(float);
 float GLimitAbs__Fff(float, float);

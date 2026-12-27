@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "crv.h"
 extern "C" float SWrapCrv(CRV *, float);
-extern "C" float SMinCrv(CRV *);
-extern "C" float SMaxCrv(CRV *);
+extern "C" f32 SMinCrv(struct CRV *crv);
+extern "C" f32 SMaxCrv(struct CRV *crv);
 extern "C" float func_001E6728(CRV *pcrv, float s)
 {
     if (pcrv->closed != 0)

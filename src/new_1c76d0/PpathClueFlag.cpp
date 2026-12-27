@@ -1,12 +1,11 @@
 #include "sw.h"
 #include "savevars.h"
+#include "button_po_api.h"
 extern SW B_003DD490;
 extern "C" {
 int IdCurrentLevel(void);
 int sprintf(char *, const char *, ...);
 short SymidFindSymtab(void *, const char *);
-SAVEPATH *func_002109B8(int);
-SAVEPATH *PpathConcatStack(SAVEPATH *, SAVEPATH *);
 extern const char RO_002A7768[];
 extern const char RO_002A7788[];
 }

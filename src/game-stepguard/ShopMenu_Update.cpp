@@ -20,7 +20,7 @@ void SetGameCoins(void *, int);
 void ShopMenu_SetPage(SHOPMENU *, int);
 void ShopMenu_UpdateBlot(SHOPMENU *);
 void func_0019F0A8(void *);
-CRef func_001D8A38(const char *, const char *, char *, int);
+CRef func_001D8A38(const char *first, ...);
 CRef func_001D8B20(const CRef &, const char *, const char *, char *, int);
 int sprintf(char *, const char *, ...);
 extern JOBMGR B_002DEB30;

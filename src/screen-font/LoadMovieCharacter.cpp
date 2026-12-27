@@ -135,15 +135,17 @@ enum GsRegister {
 
 extern "C" {
 void ReadBufferedStreamBytes(BufferedStream *, int, void *);
-void *PvAllocSlotheapClearImpl__FP8SLOTHEAP(SLOTHEAP *, int, int);
+struct ALLOCATOR;
+void *PvAllocSlotheapClearImpl__FP8SLOTHEAP(ALLOCATOR *heap, int size, int extra);
 void *AllocateZeroedBackMemory(ALLOCREQ *);
-void LoadMovieDictionary(BLOT *, BufferedStream *, void *, void *, void *);
+void LoadMovieDictionary(BLOT *blot, BufferedStream *stream, void *owner, int *count, void **characters);
 void AllocateTempPacketBuffer(DMAS *, int);
 void PackSTQ__4GIFSfff(GIFS *, float, float, float);
-void AddGifXyzEntry(GIFS *, int, int, int);
+void AddGifXyzEntry(GIFS *gifs, int x, int y, s64 z);
 void AddDmaRet__4DMAS(DMAS *);
-void WriteVifStrow(VIFS *, void *);
-void DMAS_DetachCopy(DMAS *, SLOTHEAP *, void *, int, void *);
+struct VifStrowData;
+void WriteVifStrow(VIFS *vifs, VifStrowData *row);
+void DMAS_DetachCopy(DMAS *dmas, void *allocator, int *quadwordCount, void **quadwords, void **copy);
 void QueueSwCallback(void *, BLOT *, PMFARG, void *);
 extern int D_002C40A4;      // a font's own dictionary is being read
 extern char B_003DD490[];
@@ -181,13 +183,13 @@ void LoadMovieCharacter(BLOT *const blot, BufferedStream *stream, void *owner, i
         break;
     case MOVIE_CHARACTER_FONT:
         D_002C40A4 = 1;
-        LoadMovieDictionary(blot, stream, owner, &character->data.font.characterCount, &character->data.font.characters);
+        LoadMovieDictionary(blot, stream, owner, &character->data.font.characterCount, (void **)&character->data.font.characters);
         character->data.font.codeCount = stream->ReadU32();
-        character->data.font.codes = (unsigned *)PvAllocSlotheapClearImpl__FP8SLOTHEAP((SLOTHEAP *)blot->palloc, character->data.font.codeCount << 2, SLOTHEAP_TAG_FONT);
+        character->data.font.codes = (unsigned *)PvAllocSlotheapClearImpl__FP8SLOTHEAP((ALLOCATOR *)blot->palloc, character->data.font.codeCount << 2, SLOTHEAP_TAG_FONT);
         for (int codeIndex = 0; codeIndex < character->data.font.codeCount; codeIndex++)
             character->data.font.codes[codeIndex] = stream->ReadU32();
         character->data.font.advanceCount = stream->ReadU32();
-        character->data.font.advances = (float *)PvAllocSlotheapClearImpl__FP8SLOTHEAP((SLOTHEAP *)blot->palloc, character->data.font.advanceCount << 2, SLOTHEAP_TAG_FONT);
+        character->data.font.advances = (float *)PvAllocSlotheapClearImpl__FP8SLOTHEAP((ALLOCATOR *)blot->palloc, character->data.font.advanceCount << 2, SLOTHEAP_TAG_FONT);
         int index;
         for (index = 0; index < character->data.font.advanceCount; index++)
             character->data.font.advances[index] = stream->ReadFloat();
@@ -217,7 +219,7 @@ void LoadMovieCharacter(BLOT *const blot, BufferedStream *stream, void *owner, i
         ReadBufferedRotation3(stream, (MATRIX3 *)&rotation);
         StoreAffine(character->data.kind2.transform, rotation);
         character->data.kind2.recordCount = stream->ReadU16();
-        void *records = PvAllocSlotheapClearImpl__FP8SLOTHEAP((SLOTHEAP *)blot->palloc, character->data.kind2.recordCount * KIND2_RECORD_BYTES, SLOTHEAP_TAG_KIND2);
+        void *records = PvAllocSlotheapClearImpl__FP8SLOTHEAP((ALLOCATOR *)blot->palloc, character->data.kind2.recordCount * KIND2_RECORD_BYTES, SLOTHEAP_TAG_KIND2);
         character->data.kind2.records = records;
         ReadBufferedStreamBytes(stream, character->data.kind2.recordCount * KIND2_RECORD_BYTES, records);
         break;
@@ -280,9 +282,9 @@ void LoadMovieCharacter(BLOT *const blot, BufferedStream *stream, void *owner, i
         bitmapVifs.EndDmaCnt();
         AddDmaRet__4DMAS(&bitmapVifs);
         if (character->kind == MOVIE_CHARACTER_WINDOW) {
-            DMAS_DetachCopy(&bitmapVifs, (SLOTHEAP *)blot->palloc, &character->data.window.packetQuadwords, 0, &character->data.window.packet);
+            DMAS_DetachCopy(&bitmapVifs, (SLOTHEAP *)blot->palloc, &character->data.window.packetQuadwords, 0, (void **)&character->data.window.packet);
         } else {
-            DMAS_DetachCopy(&bitmapVifs, (SLOTHEAP *)blot->palloc, &character->data.bitmap.packetQuadwords, 0, &character->data.bitmap.packet);
+            DMAS_DetachCopy(&bitmapVifs, (SLOTHEAP *)blot->palloc, &character->data.bitmap.packetQuadwords, 0, (void **)&character->data.bitmap.packet);
             QueueSwCallback(B_003DD490, blot, PMF_ARG(D_002A8B08, ((const PACKEDCALLBACK *)&D_002A8B08)->value), character);
         }
         break;
@@ -337,7 +339,7 @@ void LoadMovieCharacter(BLOT *const blot, BufferedStream *stream, void *owner, i
         VIFS vifs;
         AllocateTempPacketBuffer(&vifs, character->data.shape.packetQuadwords << 1);
         vifs.AddDmaCnt();
-        WriteVifStrow(&vifs, g_2a2e10);
+        WriteVifStrow(&vifs, (VifStrowData *)g_2a2e10);
         for (index = 0; index < character->data.shape.batchCount; index++) {
             SHAPEBATCH *batch = batches + index;
             int counts[2];
@@ -374,7 +376,7 @@ void LoadMovieCharacter(BLOT *const blot, BufferedStream *stream, void *owner, i
         }
         vifs.EndDmaCnt();
         AddDmaRet__4DMAS(&vifs);
-        DMAS_DetachCopy(&vifs, (SLOTHEAP *)blot->palloc, &character->data.shape.packetQuadwords, 0, &character->data.shape.packet);
+        DMAS_DetachCopy(&vifs, (SLOTHEAP *)blot->palloc, &character->data.shape.packetQuadwords, 0, (void **)&character->data.shape.packet);
         break;
     }
     }

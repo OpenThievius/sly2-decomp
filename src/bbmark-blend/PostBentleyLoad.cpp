@@ -1,11 +1,15 @@
 #include "sly2.h"
 #include "bentley.h"
-extern "C" void PostJtLoad(BENTLEY *);
-extern "C" void *func_001F4C58(BENTLEY *, int, int);
+struct JT;
+extern "C" void PostJtLoad(JT *self);
+struct XF;
+struct SO;
+extern "C" XF *func_001F4C58(SO *pso, int oid, int dof);
 extern "C" void BuildPlainBlend(BENTLEY *, void *, void *);
 extern "C" void PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL(void *);
 extern "C" void InitLookRig(void *, BENTLEY *, QW, float, float);
-extern "C" void InitJtLookRig(BENTLEY *, int);
+struct JT;
+extern "C" void InitJtLookRig(JT *self, int oid);
 extern "C" void SetBentleyState(BENTLEY *, int);
 extern QW D_002BC920;
 void PostBentleyLoad(BENTLEY *pbentley)

@@ -4,7 +4,7 @@ extern "C" {
 s32 sceSifCheckStatRpc(void *);
 void FlushCache(s32);
 void func_00231F38(s32, s32, s32 *);
-void printf(char *);
+int printf(const char *format, ...);
 s32 sceSifCallRpc(void *, s32, s32, s32 *, s32, s32, s32, s32, s32);
 extern char B_00443800[];
 extern s32 *D_002C4660[];

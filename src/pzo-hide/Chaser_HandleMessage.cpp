@@ -8,7 +8,8 @@
 #include "asegmsg.h"
 
 extern "C" {
-void HandlePoMessage(CHASER *, int, ASEGMSG *);
+struct PO;
+void HandlePoMessage(PO *ppo, int msgid, void *pv);
 MATRIX3Q LoadRotateMatrixRad(QW, float);
 QW func_00204E38(CHASER *, ASEGA *, float);
 }

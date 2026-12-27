@@ -11,8 +11,9 @@ extern SW B_003DD490;
 struct VTSLOT49 { u8 unknown_0x0[0x188]; short delta; void (*fn)(void *); };
 struct SOVIEW { u8 unknown_0x0[0xC]; VTSLOT49 *vptr; };
 extern "C" {
-void RemoveAloHierarchy(void *);
-void RemoveAloFromRenderTree(void *);
+struct LO;
+void RemoveAloHierarchy(LO *plo);
+void RemoveAloFromRenderTree(SO *pso);
 void RemoveDlEntry(void *, void *);
 #ifdef __mips__
 extern char B_003E11AC[];

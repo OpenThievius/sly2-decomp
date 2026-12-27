@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly.h"
-extern "C" int FCheckJtCaneSide(SLY *);
 /* the other swing of the alternate pair, or the one for the side the cane is on */
 extern "C" int ChooseJtCaneAlternateSwing(SLY *psly)
 {

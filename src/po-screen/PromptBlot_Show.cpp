@@ -3,7 +3,7 @@ struct SW;
 extern "C" {
 void Blot_Show(BLOT *, int);
 void SetHandsOff(SW *, int);
-int PlayBlotSpriteLabel(BLOT *, int);
+void PlayBlotSpriteLabel(BLOT *blot, int label);
 extern SW B_003DD490;
 
 void PromptBlot_Show(RESTARTBLOT *pblot, int labelStart) {

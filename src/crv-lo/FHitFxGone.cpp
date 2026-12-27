@@ -4,7 +4,7 @@
 extern SW B_003DD490;
 extern "C" {
 
-s32 FFindDlEntry(struct DL *pdl, void *pv);
+int FFindDlEntry(DL *pdl, void *pv);
 
 s32 FHitFxGone(void *pfx)
 {

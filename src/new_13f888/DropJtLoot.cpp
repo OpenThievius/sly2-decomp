@@ -3,7 +3,8 @@
 #include "loot.h"
 extern "C" {
 void SetLootState(LOOT *, int);
-void UpdateJtLootSave(JT *, int, int);
+struct CRFODB;
+void UpdateJtLootSave(JT *self, int mode, CRFODB *pcrfodb);
 
 void DropJtLoot(JT *pjt) {
     if (pjt->plootHeld != 0) {

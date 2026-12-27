@@ -2,10 +2,11 @@
 #include "goals.h"
 #include "sly2.h"
 extern "C" void func_001EEF70(void);
-extern "C" QW PosLoWorld(void *);
+extern "C" s128 PosLoWorld(LO *plo);
 extern "C" char B_003DD020;
-extern "C" void FindCrvClosestPointFromS(void *, QW, float, void *, QW *, void *, void *, float *);
-extern "C" void FindCrvClosestPointAll(void *, QW, void *, QW *, void *, void *, float *);
+struct CONSTR;
+extern "C" void FindCrvClosestPointFromS(CRV *pcrv, QW pos, float s, CONSTR *pconstr, QW *pposClosest, QW *pnormTangentClosest, float *pu, float *ps);
+extern "C" void FindCrvClosestPointAll(CRV *pcrv, QW pos, CONSTR *pconstr, QW *pposClosest, QW *pnormTangentClosest, float *pu, float *ps);
 extern "C" GOALGOTO *func_00205438(void *, int);
 extern "C" void func_0017ECF0(GOALFOLLOWCURVE *, int);
 void func_0017EB88(GOALFOLLOWCURVE *pgoal)
@@ -13,11 +14,11 @@ void func_0017EB88(GOALFOLLOWCURVE *pgoal)
     func_001EEF70();
     QW posGuard;
     if (pgoal->s >= 0.0f) {
-        posGuard = PosLoWorld(pgoal->pstep);
-        FindCrvClosestPointFromS(pgoal->pcrv, posGuard, pgoal->s, &B_003DD020, &pgoal->pos, 0, 0, &pgoal->s);
+        posGuard = PosLoWorld((LO *)pgoal->pstep);
+        FindCrvClosestPointFromS((CRV *)pgoal->pcrv, posGuard, pgoal->s, (CONSTR *)&B_003DD020, &pgoal->pos, 0, 0, &pgoal->s);
     } else {
-        posGuard = PosLoWorld(pgoal->pstep);
-        FindCrvClosestPointAll(pgoal->pcrv, posGuard, &B_003DD020, &pgoal->pos, 0, 0, &pgoal->s);
+        posGuard = PosLoWorld((LO *)pgoal->pstep);
+        FindCrvClosestPointAll((CRV *)pgoal->pcrv, posGuard, (CONSTR *)&B_003DD020, &pgoal->pos, 0, 0, &pgoal->s);
     }
     GOALGOTO *pgoto = func_00205438(pgoal->pstep, GOALCID_Goto);
     pgoto->ptarget = pgoal->poidOther;

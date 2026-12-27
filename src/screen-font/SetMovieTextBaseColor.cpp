@@ -3,7 +3,7 @@
 #include "cmovietext.h"
 extern "C" {
 
-void CMovieText_UpdateFont(void *);
+void CMovieText_UpdateFont(CMOVIETEXT *self);
 
 void SetMovieTextBaseColor(CMOVIETEXT *text, const RGBA *color)
 {

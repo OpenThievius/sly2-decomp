@@ -13,7 +13,7 @@
 extern "C" {
 GEOM *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int, QW, QW, int, SO **, LSG *);
 LO *PaloFindWkrAbsorber(LO *, int);
-QW VelocityXfAtPos(XF *, int, QW);
+QW VelocityXfAtPos(XF *pxf, XF *pxfBase, QW pos);
 QW DvFromImpulse(SO *, QW);
 QW DwFromImpulseAtPos(SO *, QW, QW);
 extern f32 D_002C4320[4];

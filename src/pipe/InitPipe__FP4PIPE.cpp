@@ -3,7 +3,8 @@
 
 extern "C" {
 void InitCrv(CRV *);
-void bevy_player_p6_182c70(MEMBER *);
+struct MEMBER;
+void bevy_player_p6_182c70(struct MEMBER *member);
 extern QW g_2a2da0;
 
 void InitPipe__FP4PIPE(PIPE *pipe) {

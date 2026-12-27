@@ -15,9 +15,12 @@ extern const CLQ D_002BFAB0; /* the alpha over the pulse */
 extern SMP D_002BFAC0;
 float cosf(float);
 float atan2f(float, float);
-void func_001F4BF8(JT *);
-void SetStepRadTarget(JT *, float);
-int FJtStuck(JT *, void *, float);
+struct SO;
+void func_001F4BF8(SO *pso);
+struct STEP;
+void SetStepRadTarget(STEP *pstep, float rad);
+struct JT;
+int FJtStuck(JT *pjt, float *ptStuck, float tState);
 void ZapContinue(JTZAP *);
 }
 float RadSmooth(float, float, float, SMP *, float *);

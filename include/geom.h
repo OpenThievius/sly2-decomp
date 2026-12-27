@@ -132,4 +132,17 @@ typedef char check_GEOMTRI_size[(sizeof(struct GEOMTRI) == 0xC) ? 1 : -1];
 typedef char check_GEOM_pgeomNext[((unsigned int)&((struct GEOM *)0)->pgeomNext == 0x60) ? 1 : -1];
 typedef char check_GEOM_matWorld[((unsigned int)&((struct GEOM *)0)->matWorld == 0x20) ? 1 : -1];
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+struct MATRIX4;
+
+extern "C" {
+void CloneGeom(GEOMSHAPE *source, MATRIX4 *transform, GEOMSHAPE *clone);
+int ReadBufferedQuadratic(void *stream, void *destination);
+int ReadBufferedRange(void *stream, void *destination);
+void SkipBufferedBlock(void *stream);
+}
+#endif
+
 #endif

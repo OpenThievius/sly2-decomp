@@ -4,6 +4,7 @@
 #include "screen.h"
 #include "cmovietext.h"
 #include "fbsprite.h"
+#include "cmovietext_api.h"
 
 #define FONT_GLYPH_UNITS 51.2f // a line's height at a glyph scale of 1
 
@@ -14,7 +15,6 @@
 extern SW B_003DD490;
 extern "C" QW g_2a2e10; // zeros
 extern "C" QW g_2a2e20; // ones
-extern "C" void RewindMovieText(CMOVIETEXT *, u8 *);
 
 // Constructs a text that stands on its own, at a glyph scale.
 CMOVIETEXT *InitMovieText(CMOVIETEXT *movieText, int text, float scale)

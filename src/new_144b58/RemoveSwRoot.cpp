@@ -1,8 +1,10 @@
 #include "types.h"
 #include "sw.h"
 extern "C" {
-s32 FFindDlEntry(DL *, DLE *);
-void RemoveDlEntry(DL *, DLE *);
+struct DL;
+int FFindDlEntry(DL *pdl, void *pv);
+struct DL;
+void RemoveDlEntry(DL *pdl, void *pv);
 void RemoveSwRoot(SW *psw, DLE *proot) {
     DL *pdl = &psw->dlRoot;
     if (FFindDlEntry(pdl, proot) != 0) {

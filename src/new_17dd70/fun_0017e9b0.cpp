@@ -5,7 +5,8 @@
 #include "goals.h"
 extern "C" {
 void Goal_Pop(GOAL **);
-QW PosLoWorld(STEP *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 QW func_001C1EC0(GOALTARGET *, QW);
 int FFindSurfaceAlongUp(QW *, int, int, float, float);
 int func_0017D608(QW *);

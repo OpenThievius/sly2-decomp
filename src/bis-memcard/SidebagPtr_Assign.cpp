@@ -2,7 +2,6 @@
 #include "sidebag.h"
 struct SLOTHEAP;
 extern "C" {
-void VarbPtr_Destructor(VARB **, int);
 void UnlinkVarbNode(VARB *);
 void UnlinkSidebagNode(SIDEBAG *);
 void FreeSlotheapPv(SLOTHEAP *, void *);

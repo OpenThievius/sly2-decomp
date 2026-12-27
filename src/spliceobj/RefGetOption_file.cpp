@@ -21,15 +21,15 @@ struct CSidebag { int FFindBinding(int, CRef *); };
 
 void *PeopidFind(BASIC *, int);
 
-extern "C" CRef RefGetPeopid(void *, void *);
+extern "C" CRef RefGetPeopid(BASIC *pbasic, EOPID *peopid);
 
-extern "C" void CRef_Destruct(void *);
+extern "C" void CRef_Destruct(CRef *pref);
 
 CRef RefGetOption(BASIC *pbasic, int optid)
 {
     if (optid < 0x4D1) {
         void *peopid = PeopidFind(pbasic, optid);
-        return RefGetPeopid(pbasic, peopid);
+        return RefGetPeopid(pbasic, (EOPID *)peopid);
     } else {
         CRef ref;
         ref.m_tagk = TAGK_Nil;
@@ -83,7 +83,7 @@ CRef *RefEnsureOption__FP5BASICiP4CRef(CRef *prefResult, BASIC *pbasic, s32 opti
 
 extern "C" CPair *PpairNew(void);
 
-extern "C" void ConstructScriptValueChain(void *, CPair *);
+extern "C" CRef *ConstructScriptValueChain(CRef *self, CPair *pair);
 
 CRef *RefSetArgListFromPvs(CRef *prefResult, int cpv, const int *aotyp, void **apv)
 {
@@ -102,7 +102,7 @@ CRef *RefSetArgListFromPvs(CRef *prefResult, int cpv, const int *aotyp, void **a
         eopid.otyp = aotyp[ipv];
         PairHandle handle(PpairNew());
         CRef *prefNew = &handle.p->ref;
-        *prefNew = RefGetPeopid(pv, &eopid);
+        *prefNew = RefGetPeopid((BASIC *)pv, &eopid);
         *tail = handle.p;
         tail = (PairHandle *)&handle.p->next;
     }
@@ -138,8 +138,6 @@ extern "C" CRef *func_00200F58(CRef *pret, int count, int otyp, BASIC *pbasic)
 }
 
 extern "C" CRef CRef_RefCoerceF32(CRef *);
-
-extern "C" CRef CRef_RefCoerceS32(CRef *);
 
 extern "C" CRef *RefSetPvsFromSplice__FiP4CRefP4OTYPPPv(CRef *prefResult, int carg, CRef *aref, unsigned *aotyp, void **apv)
 {

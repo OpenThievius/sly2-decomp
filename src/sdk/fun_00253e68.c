@@ -17,7 +17,7 @@ void func_00253E68(MPEGDEC *mpeg)
     unsigned fieldG;
     unsigned value;
     mpeg->field_0x858 = 1;
-    /* plain access: retail fills the call's delay slot with this store */
+    /* plain access */
     EE_REGISTER(unsigned, 0x10002010) = EE_REGISTER(unsigned, 0x10002010) & 0xFF7FFFFF;
     value = func_00252148(mpeg, 0x1C);
     countHigh = (value >> 1) & 0xFFF;

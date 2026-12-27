@@ -7,7 +7,6 @@
 extern "C" {
 QW PosLoWorld(void *);
 QW ConvertAloPos(LO *from, LO *to, QW position);
-int FCheckJtCaneSide(SLY *psly);
 }
 /* 1 when the point midway between the second hide part and the cane, in the player's own frame, has a positive y */
 extern "C" int FCheckJtCaneSide(SLY *psly)

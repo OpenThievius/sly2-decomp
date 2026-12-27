@@ -5,7 +5,7 @@ struct ARENA { int a, b, c, d; };
 extern SW B_003DD490;
 extern "C" int InitArena(ARENA *, int, char *);
 extern "C" char *PchzStringFromId(SW *, int);
-extern "C" char *PchzAllocCopyImpl(ARENA *, char *, int);
+extern "C" char *PchzAllocCopyImpl(void *allocator, const char *source, s32 tag);
 extern "C" unsigned strlen(const char *);
 
 extern "C" void ResolveStringTable(STRINGTABLE *table)

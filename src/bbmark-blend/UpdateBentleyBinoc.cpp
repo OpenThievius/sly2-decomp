@@ -4,10 +4,11 @@
 /* the binoculars (binoc.h); this file only passes their address on */
 struct BINOC;
 extern "C" {
-s32 FButtonPressedWithin(JOY *, s32, f32);
+s32 FButtonPressedWithin(struct JOY *pjoy, u32 grfbtn, f32 dt);
 void StopBinoc(BINOC *);
 void UpdateBinoc(BINOC *);
-s32 bevy_player_p15_binoc_active(BENTLEY *);
+struct JT;
+s32 bevy_player_p15_binoc_active(JT *pjt);
 
 void UpdateBentleyBinoc(BENTLEY *pbentley) {
     if (bevy_player_p15_binoc_active(pbentley) != 0) {

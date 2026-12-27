@@ -5,7 +5,8 @@
 struct CFrame;
 extern "C" {
 CPair *PpairNew(void);
-void RefEval(CRef *, CPair *, CFrame *);
+struct CPair;
+CRef *RefEval(CRef *pref, CPair *ppair, CFrame *pframe);
 }
 
 // Script built-in: evaluates its argument as an expression in the caller's frame.

@@ -8,7 +8,8 @@
 #include "sw.h"
 extern "C" {
 PO *PpoSwFocusBase(SW *);
-QW PosLoWorld(void *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 void FindCrvClosestPointAll(void *, QW, void *, QW *, void *, void *, float *);
 }
 int FCheckLm(LM *, float);

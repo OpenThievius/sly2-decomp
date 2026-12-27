@@ -4,8 +4,10 @@
 #include "goals.h"
 #include "wkr.h"
 #include "bomb.h"
-extern "C" int FIsBasicDerivedFrom(void *, int);
-extern "C" int FAbsorbSoWkr(STEPGUARD *, WKR *);
+struct BASIC;
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
+struct SO;
+extern "C" int FAbsorbSoWkr(SO *, WKR *wkr);
 extern "C" void GoalStack_HandleMessage(GOALSTACK *, int, WKR *);
 int FAbsorbGuardWkr(STEPGUARD *pguard, WKR *pwkr)
 {

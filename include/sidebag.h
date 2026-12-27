@@ -20,4 +20,13 @@ struct VARB {
     CRef ref;
     struct VARB *pvarbNext;
 };
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void VarbPtr_Assign(VARB **ppvarb, VARB *pvarb);
+void VarbPtr_Destructor(VARB **ppvarb, int grf);
+}
+#endif
+
 #endif

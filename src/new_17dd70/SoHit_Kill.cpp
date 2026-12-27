@@ -1,8 +1,9 @@
 #include "sohit.h"
 #include "sly2.h"
 #include "wkr.h"
-extern "C" QW PosLoWorld(void *);
-extern "C" struct SO *PaloAbsorbWkr(WKR *);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
+extern "C" SO *PaloAbsorbWkr(WKR *pwkr);
 extern "C" void SendEmptyMessage(void *);
 extern "C" void SoHit_Kill(SOHIT *psohit, void *victim)
 {

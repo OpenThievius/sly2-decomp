@@ -8,7 +8,8 @@ extern "C" QW g_2a2dc0;
 extern "C" int LoadRotateMatrixRad(MATRIX3Q *, float, QW);
 extern "C" void ConvertXfMat(MATRIX3Q *, XF *, void *, MATRIX3Q *);
 extern "C" void AccelSoTowardMatSmooth__FP2SOfP7MATRIX3P3SMP(CHASER *, MATRIX3Q *, void *);
-extern "C" void AddSoAcceleration(CHASER *, QW);
+struct SO;
+extern "C" void AddSoAcceleration(SO *pso, QW dv);
 extern "C" void Chaser_AccelToward(CHASER *pchaser)
 {
     if (pchaser->state != 4) {

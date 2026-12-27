@@ -4,7 +4,7 @@ extern "C" {
 int PollSema(int);
 int SignalSema(int);
 void func_0023B170(void *, int);
-void func_00244110(void *);
+void func_00244110(unsigned arg0);
 int sceSifCallRpc(void *, int, int, void *, int, void *, int, void *, void *);
 extern MCCLIENT B_00450880;
 extern McReadCommand_450900 B_00450900;

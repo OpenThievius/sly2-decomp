@@ -4,11 +4,11 @@
 #include "cmovietext.h"
 #include "fbsprite.h"
 #include "shapecharacter.h"
+#include "cmovietext_api.h"
 
 #define ONE_OVER_FONT_GLYPH_UNITS 0.01953125f
 
 extern SW B_003DD490;
-extern "C" void RewindMovieText(CMOVIETEXT *, u8 *);
 
 // Constructs the text a movie's text character shows.
 CMOVIETEXT *InitCharacterMovieText(CMOVIETEXT *movieText, int text, TEXTCHARACTER *character, char *drawContext)

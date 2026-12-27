@@ -5,8 +5,6 @@ extern "C" {
 
 #define MARKUP_COLOR 0x80000000 // black, before it takes the text's alpha
 
-void CMovieText_UpdateFont(CMOVIETEXT *);
-
 // Goes back to the start of the text, or to a new one, with the base font and color.
 void RewindMovieText(CMOVIETEXT *text, u8 *newText)
 {

@@ -7,11 +7,13 @@ extern "C" {
 extern float D_002C0A38;
 extern float D_002C3C60[];
 extern char B_003DD490[];
-void AdjustStepNewXp(void *, void *, int);
+struct STEP;
+void AdjustStepNewXp(STEP *pstep, XP *pxp, int iside);
 void AdjustJtZapNewXp(void *, void *, int);
 void func_0019E9C8(void *, void *, int);
-void *CloneMqList(void *, void *);
-void PrependMqList(void *, void *, void *);
+struct SW;
+XP *CloneMqList(SW *psw, XP *src);
+void PrependMqList(void *unused, XP *pList, XP **ppHead);
 QW ComputeCosineBetweenVectors(QW, QW);
 }
 
@@ -41,8 +43,8 @@ extern "C" void AdjustMurrayNewXp(MURRAY *pmurray, XP *pxp, int iside)
     case MURRAYS_Flop:
         if (pmurray->field_0x13D8 == 1) {
             if (0.7f < D_002C3C60[iside] * pxp->vecNormal.z) {
-                void *pmq = CloneMqList(B_003DD490, pxp);
-                PrependMqList(B_003DD490, pmq, &pmurray->field_0x13E4);
+                void *pmq = CloneMqList((SW *)B_003DD490, pxp);
+                PrependMqList(B_003DD490, (XP *)pmq, &pmurray->field_0x13E4);
             }
         }
         break;

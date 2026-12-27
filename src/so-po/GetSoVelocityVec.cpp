@@ -3,7 +3,7 @@
 #include "xf.h"
 
 extern "C" {
-QW VelocityXfAtPos(XF *pxf, int arg1, QW pos);
+QW VelocityXfAtPos(XF *pxf, XF *pxfBase, QW pos);
 extern QW g_2a2dd0;
 
 /* the velocity the object's linear transform has at its own position; zero without one of dof 1 */

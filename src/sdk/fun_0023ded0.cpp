@@ -4,7 +4,7 @@
 extern "C" {
 extern void func_0023D468(double*, UNPACKEDDOUBLE*);
 extern UNPACKEDDOUBLE* func_0023D508(UNPACKEDDOUBLE*, UNPACKEDDOUBLE*, UNPACKEDDOUBLE*);
-extern double func_0023D338(UNPACKEDDOUBLE*);
+extern u64 func_0023D338(UNPACKEDDOUBLE* p);
 
 static inline int iszero(UNPACKEDDOUBLE* p) { return p->kind == 2; }
 static inline int isnan(UNPACKEDDOUBLE* p) { return p->kind < 2; }

@@ -1,6 +1,6 @@
 #include "fbsprite.h"
 #include "sly2.h"
-extern "C" int RestartSpriteOnLabel(BLOT *, int, int, int, SLOT *);
+#include "blot.h"
 
 // Plays a label: at once when its sprite is playing, else when the sprite next starts.
 void PlayBlotSpriteLabel(BLOT *blot, int label)

@@ -9,11 +9,14 @@ struct CGT;
 
 extern SW B_003DD490;
 extern int B_002DE240;
-extern "C" PO *PpoSwFocus(void *);
-extern "C" QW PosLoWorld(void *);
-extern "C" QW ConvertAloPos(void *, void *, QW);
+extern "C" PO *PpoSwFocus(SW *psw);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
+struct LO;
+extern "C" QW ConvertAloPos(LO *from, LO *to, QW position);
 extern "C" CGT *PcgtPointInCbspQuick__FP4CBSPP6VECTOR(void *, int, QW);
-extern "C" int FIsBasicDerivedFrom(void *, int);
+struct BASIC;
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 extern "C" void SetTnTns__FP2TN3TNS(TN *, int);
 
 // Turns the tunnel on while the focused object is inside its BSP, or as the override says. A player in the air changes nothing unless

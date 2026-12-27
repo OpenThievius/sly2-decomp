@@ -1,6 +1,7 @@
 #include "jobmenu.h"
 #include "blot.h"
-extern "C" void Menu_PostLoad(JOBMENU *);
+struct MENU;
+extern "C" void Menu_PostLoad(MENU *menu);
 extern "C" void JobMenu_PostLoad(JOBMENU *menu)
 {
     Menu_PostLoad(menu);

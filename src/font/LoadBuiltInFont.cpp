@@ -4,7 +4,7 @@
 #include "fontf.h"
 #include "gifs.h"
 #include "shd_api.h"
-extern "C" void RegisterFont(CFONT *);
+extern "C" void RegisterFont(struct CFONT *font);
 extern "C" int AllocZpr(void *, int);
 extern "C" void AllocStatic__4DMASiP2QW(GIFS *, int, void *);
 extern "C" void DetachPacketBuffer(GIFS *, int *, void **);

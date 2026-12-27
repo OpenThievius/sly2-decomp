@@ -6,7 +6,7 @@
 
 extern "C" {
 int ExtractIntegerSign(TFT *format, u64 *argument);
-int GetConversionRadix(unsigned char conversion);
+s32 GetConversionRadix(s32 conversion);
 int CchAchFromUl__FPciUlUi(char *buffer, int size, u64 value, unsigned radix);
 void UpperizePchz__FPc(char *text);
 int strlen(const char *);

@@ -102,7 +102,7 @@ extern "C" void func_001B9DB8(MURRAY *pmurray, QW pos)
 extern "C" {
 typedef struct SLOTHEAP SLOTHEAP;
 
-s32 CreateSlotheapSwAlign(SLOTHEAP *, s32, s32, s32);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 

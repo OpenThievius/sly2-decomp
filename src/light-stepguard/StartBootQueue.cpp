@@ -9,7 +9,7 @@
 #endif
 struct MOVIE;
 extern "C" {
-void AddBootQueueCardCheck(BOOTQ *);
+void AddBootQueueCardCheck(void* pbootq);
 void AddBootQueueLevel(BOOTQ *, EPISODEDESC *, s32, s32);
 void AddBootQueueMovie(BOOTQ *, MOVIE *);
 void RunNextBootQueueEntry(BOOTQ *);

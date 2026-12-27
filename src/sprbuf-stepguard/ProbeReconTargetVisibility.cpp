@@ -9,11 +9,12 @@
 #include "vu0inline.h"
 #include "stackframe.h"
 
-QW PosLoWorld(LO *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 extern "C" {
 void bevy_camera_follow_push_out(SW *, QW, QW, void *, void *, int *, GEOM ***);
 SO *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int, QW, QW, int, GEOM **, LSG *);
-int func_00202350(void *, void *);
+int func_00202350(void *unused, GEOM *pgeom);
 extern SW B_003DD490;
 }
 

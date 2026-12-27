@@ -3,7 +3,7 @@
 #include "cref.h"
 #include "refsplice.h"
 struct VEHICLE;
-extern "C" int func_001D4D00(VEHICLE *, int);
+extern "C" s32 func_001D4D00(struct VEHICLE *vehicle, s32 index);
 
 extern "C" CRef RefCAmmoVehicle(VEHICLE *vehicle, int count, CRef *args)
 {

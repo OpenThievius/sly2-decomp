@@ -6,6 +6,11 @@
 #include "asega.h"
 #include "vectorquad.h"
 #include "joy.h"
+struct JTZAP;
+struct RUNBL;
+struct BLENDENTRY;
+struct ATTACH;
+struct JMPSTEER;
 
 extern "C" {
 extern char D_3DD490[];
@@ -16,30 +21,35 @@ extern float D_002BF3C4;
 extern float D_FLT_002BF3C8;
 extern float D_002BF3CC;
 float RadYawSo(SLY *);
-void BuildJtTargetList(void *, SLY *, int);
+struct JT;
+void BuildJtTargetList(void *pv, JT *pjt, int grf);
 void UpdateJtBinocInput(SLY *);
 void UpdateJtStateTransitions(SLY *);
 void UpdateJtCaneInput(SLY *);
 void UpdateJtActiveHang__FP2JTP3JOY(SLY *);
-void bevy_player_p18_gadget_glide_steer(void *);
-void UpdateAttachMotion(void *);
-void bevy_player_p25_137218(void *);
-void SetJtGoalVelocityFromStick(SLY *, void *, void *, float, float);
+void bevy_player_p18_gadget_glide_steer(JMPSTEER *pjmp);
+void UpdateAttachMotion(ATTACH *pattach);
+void bevy_player_p25_137218(struct JTHOLDER *pholder);
+void SetJtGoalVelocityFromStick(SLY *psly, BLENDENTRY *aent, void *pactive, float radStick, float uStick);
 void func_0018B460(SLY *);
-void SetRunBlendU(void *, float);
-void SetStepRadTarget(SLY *, float);
-void func_002046F0(SLY *, STEPGUARD *);
+void SetRunBlendU(RUNBL *prunbl, float u);
+struct STEP;
+void SetStepRadTarget(STEP *pstep, float rad);
+void func_002046F0(void *pstep, void *plo);
 QW ComputePolarOffset(float, float, float);
-QW bevy_camera_follow_track_heading_weight(void *, void *, QW);
+struct LO;
+QW bevy_camera_follow_track_heading_weight(LO *from, LO *to, QW vector);
 int FGadgetAcquired(int);
-void func_0018E1E0(SLY *);
-ASEGCHN *PchnFindAseg(void *, void *, int, int);
-QW func_00204E38(float, SLY *, ASEGA *);
+struct JT;
+void func_0018E1E0(JT *jt);
+ASEGCHN *PchnFindAseg(ASEG *paseg, SO *pso, int dof, int fStripOnly);
+QW func_00204E38(float t, void *plo, ASEGA *asega);
 void SetAsegaSpeed(ASEGA *, float);
-void DrainJtPower(SLY *, float);
+struct JT;
+void DrainJtPower(JT *pjt, f32 amount);
 void SetJtState(SLY *, int, int);
-void ReblendAsegbl(void *);
-void UpdateZapPost(void *);
+void ReblendAsegbl(ASEGBL *pasegbl);
+void UpdateZapPost(JTZAP *pzap);
 void UpdateJtSafePoints(SLY *);
 int FAsegaGone(int);
 void ReleaseAsegaHandle(void *);
@@ -88,22 +98,22 @@ extern "C" void bevy_player_input_from_pad_cm(SLY *psly)
         UpdateJtActiveHang__FP2JTP3JOY(psly);
         break;
     case 2:
-        bevy_player_p18_gadget_glide_steer(psly->PvJmp());
+        bevy_player_p18_gadget_glide_steer((JMPSTEER *)psly->PvJmp());
         break;
     case 7:
-        UpdateAttachMotion(psly->PvAttach());
+        UpdateAttachMotion((ATTACH *)psly->PvAttach());
         break;
     case 6:
-        bevy_player_p25_137218(psly->PvPart1FF0());
+        bevy_player_p25_137218((JTHOLDER *)psly->PvPart1FF0());
         break;
     case 10:
-        SetJtGoalVelocityFromStick(psly, psly->blendB, psly->field_0x1BC0, psly->pjoy->radStick, psly->pjoy->uStick);
+        SetJtGoalVelocityFromStick(psly, (BLENDENTRY *)psly->blendB, psly->field_0x1BC0, psly->pjoy->radStick, psly->pjoy->uStick);
         break;
     case 11:
         func_0018B460(psly);
         break;
     case 12:
-        SetRunBlendU(psly->PvPart1C30(), psly->pjoy->uStick);
+        SetRunBlendU((RUNBL *)psly->PvPart1C30(), psly->pjoy->uStick);
         SetStepRadTarget(psly, psly->pjoy->radStick);
         break;
     case 5:
@@ -113,7 +123,7 @@ extern "C" void bevy_player_input_from_pad_cm(SLY *psly)
                 func_002046F0(psly, psly->field_0x10DC);
             break;
         case 5:
-            SetJtGoalVelocityFromStick(psly, psly->blendA, psly->field_0x14D0, psly->pjoy->radStick, psly->pjoy->uStick);
+            SetJtGoalVelocityFromStick(psly, (BLENDENTRY *)psly->blendA, psly->field_0x14D0, psly->pjoy->radStick, psly->pjoy->uStick);
             break;
         case 8:
         case 9: {
@@ -128,7 +138,7 @@ extern "C" void bevy_player_input_from_pad_cm(SLY *psly)
         if (FGadgetAcquired(0x1C)) {
             func_0018E1E0(psly);
         } else if (psly->field_0x1D2C) {
-            ASEGCHN *pchn = PchnFindAseg(psly->field_0x1D1C, psly, 1, 1);
+            ASEGCHN *pchn = PchnFindAseg((ASEG *)psly->field_0x1D1C, psly, 1, 1);
             if (pchn) {
                 VECTORQUAD vel;
                 ASEGA *pasega = (ASEGA *)psly->field_0x1030;
@@ -174,11 +184,11 @@ extern "C" void bevy_player_input_from_pad_cm(SLY *psly)
         psly->field_0x2014 = GMax(0.0f, gBlend);
         psly->field_0x202C = GMax(0.0f, -gBlend);
         psly->field_0x2020 = 1.0f - __builtin_fabsf(gBlend);
-        ReblendAsegbl(psly->field_0x2038);
+        ReblendAsegbl((ASEGBL *)psly->field_0x2038);
         break;
     }
     }
-    UpdateZapPost(psly->PvZap());
+    UpdateZapPost((JTZAP *)psly->PvZap());
     UpdateJtSafePoints(psly);
     if (psly->field_0x1310 && FAsegaGone(psly->field_0x1310)) {
         ReleaseAsegaHandle(&psly->field_0x1310);

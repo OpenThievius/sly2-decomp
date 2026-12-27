@@ -3,10 +3,10 @@
 #include "job.h"
 
 extern "C" {
-void LeaveTaskIfCurrent(TASK *);
+void LeaveTaskIfCurrent(struct TASK *task);
 void SetTaskState(TASK *, int);
-void StopJobIfCurrent(JOB *);
-void bevy_camera_follow_activity(void *, int, JOB *);
+void StopJobIfCurrent(struct JOB *pjob);
+void bevy_camera_follow_activity(void *mgr, int event, void *arg);
 extern int B_002DEB30;
 extern SW B_003DD490;
 }

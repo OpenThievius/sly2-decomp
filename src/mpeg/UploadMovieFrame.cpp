@@ -6,13 +6,16 @@
 #include "gifs_api.h"
 
 extern "C" {
-void AllocStatic__4DMASiP2QW(GIFS *, int, QW *);
-void AddDmaCnt__4DMAS(GIFS *);
-void AddDmaEndTag(GIFS *);
+struct DMAS;
+void AllocStatic__4DMASiP2QW(DMAS *dmas, s32 quadwordCount, QW *memory);
+struct DMAS;
+void AddDmaCnt__4DMAS(DMAS *dmas);
+struct DMAS;
+void AddDmaEndTag(DMAS *dmas);
 void AddDmaRefs__4DMASiP2QW(GIFS *, int, int);
-void DetachPacketBuffer(GIFS *, int *, QW **);
+struct DMAS;
+void DetachPacketBuffer(DMAS *dmas, u32 *quadwordCount, QW **quadwords);
 void AddPrimPack__4GIFSiiUl(GIFS *, int, int, u64);
-void EndGifPacket(GIFS *);
 void PackAD__4GIFSll(GIFS *, s64, s64);
 
 /* the GS registers, by the number an A+D write names them with */

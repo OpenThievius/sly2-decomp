@@ -28,4 +28,12 @@ struct HUDLABEL {
     /* 0x24 */ f32 tHoldNext;    /* ShowHudLabel: the queued label's value */
     /* 0x28 */ BLOT *pblot;      /* UpdateHudLabel, SetHudLabelState */
 };
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void SetHudLabelState(HUDLABEL *phudlabel, int state);
+}
+#endif
+
 #endif

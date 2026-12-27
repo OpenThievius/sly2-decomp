@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "pausemenu.h"
 extern "C" {
-void PauseMenu_SetState(PAUSEMENU *pmenu, int state);
+void PauseMenu_SetState(PAUSEMENU *pmenu, unsigned state);
 
 void PauseMenu_Pop(PAUSEMENU *pmenu) {
     if (pmenu->state == PAUSESTATE_Idle) {

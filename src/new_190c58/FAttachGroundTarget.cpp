@@ -9,7 +9,8 @@ extern SW B_003DD490;
 extern SLY *g_2e1e40; /* the player */
 extern float D_FLT_002BF660; /* the farthest a candidate may be */
 extern "C" {
-int FIsBasicDerivedFrom(void *, int);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 }
 /* Attaches the player to the first candidate, within reach, whose class has an attach kind. */
 int FAttachGroundTarget(ATTACH *pattach, int arg1, int arg2)

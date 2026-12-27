@@ -5,10 +5,11 @@
 #include "sw.h"
 extern "C" {
 extern SW B_003DD490;
-void func_00174950(GOALFLINCH *);
+void func_00174950(GOALANIM *goal);
 void GoalFlinch_SetState(GOALFLINCH *, int);
 void ResetSensorStates(SENSOR *);
-QW PosLoWorld(LO *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 void ReplaceSwHitFx(SW *, int, QW, STEPGUARD *, HITFX **);
 void func_0017A4E8(GOALFLINCH *pgoal) {
     func_00174950(pgoal);

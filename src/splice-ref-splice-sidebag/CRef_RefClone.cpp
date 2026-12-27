@@ -3,13 +3,16 @@
 #include "pairhandle.h"
 #include "splicehandles.h"
 extern "C" {
-CRef *ConstructScriptValueVector(CRef *, VECTOR *);
-CRef *ConstructScriptValueMatrix(CRef *, MATRIX4 *);
-CRef *ConstructScriptValueQuadratic(CRef *, CLQ *);
+CRef *ConstructScriptValueVector(CRef *self, struct VECTOR *vector);
+CRef *ConstructScriptValueMatrix(CRef *self, struct MATRIX4 *matrix);
+struct CLQ;
+CRef *ConstructScriptValueQuadratic(CRef *self, struct CLQ *quadratic);
 CRef *ConstructScriptValuePair(CRef *, LM *);
 CRef *ConstructScriptValueTriple(CRef *, SMP *);
-void ConstructScriptValueChain(CRef *, CPair *);
-void ConstructScriptValueFunction(CRef *, CProc *);
+struct CPair;
+CRef *ConstructScriptValueChain(CRef *self, CPair *pair);
+struct CProc;
+CRef *ConstructScriptValueFunction(CRef *self, CProc *procedure);
 CRef *ConstructScriptValueObject(CRef *, BASIC *);
 CRef *CopyScriptValue(CRef *, CRef *);
 PairHandle *PpairClone(PairHandle *, CPair *, CFrame *, u64);

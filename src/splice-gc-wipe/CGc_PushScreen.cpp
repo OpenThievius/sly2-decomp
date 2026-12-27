@@ -3,7 +3,6 @@
 extern "C" {
 void CGc_UpdateTop(DL *);
 int FFindDlEntry(DL *, void *);
-void PrependDlEntry(DL *, void *);
 void RemoveDlEntry(DL *, void *);
 extern DL B_003D9E70;
 

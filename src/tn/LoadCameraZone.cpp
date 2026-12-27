@@ -6,6 +6,7 @@
 #include "stackframe.h"
 #include "so.h"
 #include "tnfn.h"
+#include "brx_api.h"
 
 #define DESTROY_STACK_FRAME 2 // CStackFrame_Destructor's flag for an object on the stack
 #define CURVE_FLAG_SET 0x200000000000000UL
@@ -16,10 +17,8 @@ void ReadMeshFromStream(void *, void *);
 void ReadFaceTree(void *, void *, void *);
 void *AllocateBackMemory(ALLOCREQ *);
 void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
-void SelectCameraZoneStep(void *, int);
-void ClearCameraZoneStep(void *);
-void LoadOptionsFromBrx__FPvP14BufferedStream(void *, void *);
-PLOARRAY *InitPloarray(PLOARRAY *);
+void SelectCameraZoneStep(TN *tn, int classId);
+void ClearCameraZoneStep(struct TN *tn);
 void LoadPloarrayFromBrx(void *, void *, PLOARRAY *);
 }
 

@@ -3,7 +3,6 @@
 #include "cref.h"
 #include "jt.h"
 #include "refsplice.h"
-extern "C" int func_001423A0(JT *);
 
 extern "C" CRef func_0010A8D0(JT *object, int count, CRef *args)
 {

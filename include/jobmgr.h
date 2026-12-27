@@ -17,4 +17,12 @@ struct JOBMGR {
 #if defined(__mips__)
 typedef char check_JOBMGR_size[(sizeof(struct JOBMGR) == 0x1C) ? 1 : -1];
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void JobMgr_Construct(JOBMGR *pjobmgr);
+}
+#endif
+
 #endif

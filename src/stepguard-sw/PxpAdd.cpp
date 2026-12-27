@@ -9,8 +9,9 @@
 #include "xp.h"
 union VU_SCALE { QW q; float g[4]; };
 extern "C" {
-void *PvAllocSlotheapImpl(SLOTHEAP *);
-QW ConvertXfPos(int, XF *, QW);
+char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
+struct XF;
+QW ConvertXfPos(XF *pxfFrom, XF *pxfTo, QW pos);
 extern float D_FLT_002BFD30;
 extern float D_FLT_002BFD34;
 void PxpAdd(SW *psw, GEOM *pgeomA, GEOM *pgeomB, QW pos, QW normal, float gScale, int kind, int nUser, int arg8, XP **ppxpHead)

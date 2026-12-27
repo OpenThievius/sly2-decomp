@@ -8,7 +8,8 @@
 #include "link.h"
 extern SW B_003DD490;
 extern "C" {
-QW PosLoWorld(void *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 QW func_001C1EC0(void *, QW);
 PATHZONE *PpathzoneFindPos(QW, int);
 int CpzlinkFindPath(void *, void *, QW, int, int, PZLINK **);

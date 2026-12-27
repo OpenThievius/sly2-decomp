@@ -15,7 +15,6 @@ extern LM g_2bbb60;
 extern "C" {
 void ConvertHsvToRgb__FP6VECTORT0(VECTOR *, VECTOR *);
 float GLimitLm__FP2LMf(LM *, float);
-void GreyColor_1ed2d8(VECTOR *);
 }
 void UpdateSwFog(FOGSW *psw)
 {

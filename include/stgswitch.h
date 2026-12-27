@@ -82,4 +82,14 @@ struct STGSWITCH : SO {
 };
 SLY2_SIZE_CHECK(STGSWITCH, 0x180);
 SLY2_OFFSET_CHECK(STGSWITCH, cclass, 0x150);
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+struct LO;
+
+extern "C" {
+void SetStgSwitchHitter(STGSWITCH *pstgswitch, LO *plo, int kind);
+}
+#endif
+
 #endif

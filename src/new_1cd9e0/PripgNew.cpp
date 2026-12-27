@@ -2,10 +2,12 @@
 #include "sw.h"
 #include "factory.h"
 #include "rip.h"
-extern "C" void *PvAllocSlotheapImpl(void *);
+extern "C" char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
 void *memset(void *, int, unsigned int);
-extern "C" void *PdlFromSwCid(SW *, int);
-extern "C" void AppendSlEntry(void *, void *);
+struct SL;
+extern "C" SL *PdlFromSwCid(SW *psw, s32 cid);
+struct SL;
+extern "C" void AppendSlEntry(SL *psl, void *pv);
 extern char D_002D9978[];
 extern char D_002D77D8[];
 

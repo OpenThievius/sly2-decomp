@@ -18,8 +18,9 @@ struct CRVBUSY : CRV {
 extern "C" {
 void FindCrvClosestPointAll(CRV *, QW, void *, int, int, int, float *);
 void GoalFollowCrv_Steer(GOALFOLLOWCRV *);
-QW PosLoWorld(void *);
-float SDiffCrv(CRV *, float, float);
+struct LO;
+s128 PosLoWorld(LO *plo);
+float SDiffCrv(struct CRV *curve, float from, float to);
 unsigned func_001BD718(QW, PATHZONE *, void *, CRV *, float, int, CRV **, float *);
 void func_001EEF98();
 extern char B_003DD020[];

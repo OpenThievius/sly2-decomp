@@ -28,9 +28,10 @@ struct GOALVIEW { u8 unknown_0x0[0x4C]; int field_0x4C; };
 
 extern "C" int bevy_player_p4_144068(JT *);
 
-extern "C" int FSwHandsOff(void *);
+struct SW;
+extern "C" s32 FSwHandsOff(SW *psw);
 
-extern "C" int FIsBasicDerivedFrom(void *, int);
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
 extern "C" GOALVIEW *func_00205458(void *, int);
 
@@ -38,17 +39,18 @@ extern "C" void bevy_camera_follow_activity(void *, int, void *);
 
 extern "C" void FadeAloOut(void *, float);
 
-extern "C" QW PosLoWorld(JT *);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 
-extern "C" int FFindSurfaceAlongUp(void *, int, int, float, float);
+extern "C" int FFindSurfaceAlongUp(float sStart, float sEnd, QW *ppos, s64 fSteepOk, void *pfnFilter);
 
-extern "C" int func_0017D608(void *);
+extern "C" int func_0017D608(QW *ppos);
 
 extern "C" void WarpJtToPoint(JT *, QW);
 
 extern "C" char B_002DEB30[];
 
-extern "C" char B_003DD490[];
+extern "C" SW B_003DD490;
 
 extern "C" const float D_002BD2D0;
 
@@ -66,14 +68,14 @@ extern "C" void func_00144640(JTVJOY *self) {
         if (g_2dded0.t < self->tCheck) {
         } else {
             self->tCheck = g_2dded0.t + D_002BD2D0;
-            if (FSwHandsOff(B_003DD490) != 0) {
+            if (FSwHandsOff(&B_003DD490) != 0) {
                 int fFaded = 0;
                 for (OX *pox = self->jt->poxa->first; pox != 0; pox = pox->next) {
                     for (XP *pxp = pox->pxp; pxp != 0; pxp = pxp->pxpNext) {
                         int ixpdSelf = ((void *)self->jt != pxp->axpd[0].psoRoot);
                         void *psoOther = pxp->axpd[1 - ixpdSelf].psoRoot;
-                        if (FIsBasicDerivedFrom(psoOther, CID_STEPGUARD) != 0) {
-                            GOALVIEW *pgoal = func_00205458(psoOther, GOALCID_Script);
+                        if (FIsBasicDerivedFrom((BASIC *)psoOther, CID_STEPGUARD) != 0) {
+                            GOALVIEW *pgoal = func_00205458((struct STEPGUARDVIEW *)psoOther, GOALCID_Script);
                             if (pgoal == 0 || pgoal->field_0x4C == 0) {
                                 if (((SO *)psoOther)->duFade >= 0.0f) {
                                     bevy_camera_follow_activity(B_002DEB30, 0x17, psoOther);
@@ -104,7 +106,7 @@ extern "C" void func_00144640(JTVJOY *self) {
                 float distance = LaneX(SqrtX(SquaredLength(VectorSub(pos, posAnchor))));
                 if ((distancePrevious - distance) < speedMin * dtCheck) {
                     surfacePoint = posAnchor;
-                    if (FFindSurfaceAlongUp(&surfacePoint, 0, 0, 100.0f, -150.0f) != 0 || func_0017D608(&surfacePoint) != 0) {
+                    if (FFindSurfaceAlongUp(100.0f, -150.0f, &surfacePoint, 0, 0) != 0 || func_0017D608(&surfacePoint) != 0) {
                         WarpJtToPoint(self->jt, surfacePoint);
                         self->fWarping = 1;
                     }

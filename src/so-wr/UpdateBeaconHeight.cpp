@@ -28,11 +28,13 @@ struct PLN { QW plane; GEOMEDGE *pedge; s32 reserved; s32 grf; s32 pad; };
 struct BSP { BSP *pbspNeg; BSP *pbspPos; PLN *ppln; };
 
 extern "C" {
-QW PosLoWorld(void *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 void *AllocateBackMemory(ALLOCREQ *);
 void bevy_camera_follow_push_out(void *, QW, QW, void *, void *, int *, GEOM ***);
 s32 bevy_physics_point_118d08(BSP *, BSP *, s32, QW *, s32 *, PLN ***);
-int func_0014F030(void *, void *);
+struct BSPHOLDER;
+int func_0014F030(void* unused, BSPHOLDER* holder);
 extern SW B_003DD490;
 extern QW g_2a2dc0;
 extern float D_002C4490;

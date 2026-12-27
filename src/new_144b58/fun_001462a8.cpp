@@ -9,9 +9,10 @@
 extern "C" {
 void func_001EEF98(GOALPARTNERATTACK *);
 int FIsLoInWorld(LO *);
-QW PosLoWorld(LO *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 QW *PmatLoWorld(LO *);
-void func_00146650(GOALPARTNERATTACK *, int);
+void func_00146650(struct GOALPARTNERATTACK *pgoal, s32 state);
 }
 extern QW g_2a2da0;
 extern float D_002BD350;

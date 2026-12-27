@@ -12,7 +12,8 @@
 extern "C" {
 MATRIX3Q *PmatLoWorld(void *);
 MATRIX3Q MatMulMatTransMat(MATRIX3Q *pmatLeft, MATRIX3Q *pmatRight);
-void EvaluateBezierMat(float dt, float t, float gScale, MATRIX3Q *pmatStart, QW wStart, MATRIX3Q *pmatEnd, QW wEnd, MATRIX3Q *pmatOut, QW *pwOut);
+struct VU_VECTOR;
+void EvaluateBezierMat(float dt, float t, float gScale, MATRIX3Q *pmatStart, QW wStart, MATRIX3Q *pmatEnd, QW wEnd, MATRIX3Q *pmatOut, VU_VECTOR *pwOut);
 extern QW g_2a2dd0;
 }
 void GetJtPipeGoalMat__FP2JTP4PIPEfP7MATRIX3(PIPE *ppipe, float s, int fReverse, MATRIX3Q *pmat);

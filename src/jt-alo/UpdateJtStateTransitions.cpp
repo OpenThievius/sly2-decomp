@@ -12,6 +12,12 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "vectorquad.h"
+struct JTZAP;
+struct JTHOLDER;
+struct JTPIPE;
+struct JMP;
+struct ATTACH;
+struct CARRYTHROW;
 
 /* the object of the jtcs state (SLY::ploJtcs); what it is attached to is a CRV or another LO */
 struct JTCSOBJ : LO {
@@ -26,34 +32,37 @@ extern const float D_FLT_002BF364;
 extern QW D_002BF370;
 extern QW g_2a2da0;
 extern QW g_2a2dc0;
-void CarryThrow_Update(void *);
+void CarryThrow_Update(CARRYTHROW *pcarry);
 void ClearVjoyPresses(JOY *, int);
-QW ConvertAloPos(void *, void *, QW);
-int FAsegaGone(void *);
-int FAttachGroundTarget(void *, int, int);
-int FButtonPressedWithin(JOY *, int, float);
+struct LO;
+QW ConvertAloPos(LO *from, LO *to, QW position);
+s32 FAsegaGone(ASEGA *asega);
+int FAttachGroundTarget(ATTACH *pattach, int arg1, int arg2);
+s32 FButtonPressedWithin(struct JOY *pjoy, u32 grfbtn, f32 dt);
 QW FCalculateMuzzleVelocity__FP6VECTORT0fT0P2SO(QW, QW, float, QW);
-int FIsBasicDerivedFrom(void *, int);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 int FJtInFocusRange(JT *, int);
-int FSmaRetracted(void *);
+s32 FSmaRetracted(SMA *psma);
 int GetJtPower(JT *);
-void GetPathPosFromS(CRV *, QW *, QW *, float);
+void GetPathPosFromS(struct CRV *pcrv, QW *ppos, QW *pnormTangent, f32 s);
 unsigned GrfbtnJtGadget(JT *, int);
-int GrfbtnVjoyPressedWithin(JOY *, int, float);
+s32 GrfbtnVjoyPressedWithin(JOY *pjoy, u32 grfbtn, f32 dtWithin);
 MATRIX3Q LoadRotateMatrixRad(QW, float);
 QW *PmatLoWorld(void *);
-QW PosLoWorld(void *);
-float SMaxCrv(CRV *);
+struct LO;
+s128 PosLoWorld(LO *plo);
+f32 SMaxCrv(struct CRV *crv);
 void SeekAsega(ASEGA *, int, float, float);
-void SetJmpState(void *, int, int, void *);
-void SetJtState(JT *, int, int);
-void StartBinoc(void *, int, void *, void *);
+void SetJmpState(JMP *pjmp, int kind, int param, void *pvBody);
+void SetJtState(SLY *psly, int jtsNew, int jtbsNew);
+void StartBinoc(BINOC *binoc, int mode, void *so, void *blot);
 float TFindAsegLabel__FP4ASEG3OID(ASEG *, int);
-void UpdateAttachInput(void *);
-void UpdateJmpBodyState(void *);
-void UpdateJtActivePipe(void *);
-void UpdateZap(void *);
-void bevy_player_p25_1371c8(void *);
+void UpdateAttachInput(ATTACH *pattach);
+void UpdateJmpBodyState(JMP *pjmp);
+void UpdateJtActivePipe(JTPIPE *ppipe);
+void UpdateZap(JTZAP *zap);
+void bevy_player_p25_1371c8(JTHOLDER *pholder);
 }
 
 extern "C" void UpdateJtStateTransitions(SLY *psly)
@@ -80,7 +89,7 @@ extern "C" void UpdateJtStateTransitions(SLY *psly)
                 break;
         CheckFall:
             if (g_2dded0.t - psly->tJump > 0.1f)
-                SetJmpState(psly->PvJmp(), 0, 0, 0);
+                SetJmpState((JMP *)psly->PvJmp(), 0, 0, 0);
             break;
         case 2: case 3: case 4: case 6: case 8: case 9: case 13: case 14: case 15: case 16: case 17:
         case 18: case 19: case 20: case 21: case 22:
@@ -91,7 +100,7 @@ extern "C" void UpdateJtStateTransitions(SLY *psly)
 
         switch (psly->jts) {
         case 2:
-            UpdateJmpBodyState(psly->PvJmp());
+            UpdateJmpBodyState((JMP *)psly->PvJmp());
             if (psly->field_0x1D30) {
                 SetJtState(psly, 0x11, -1);
             } else if (psly->FCanUseGadget(2)) {
@@ -102,35 +111,35 @@ extern "C" void UpdateJtStateTransitions(SLY *psly)
             }
             break;
         case 7:
-            UpdateAttachInput(psly->PvAttach());
+            UpdateAttachInput((ATTACH *)psly->PvAttach());
             break;
         case 4:
-            UpdateZap(psly->PvZap());
+            UpdateZap((JTZAP *)psly->PvZap());
             break;
         case 23:
-            CarryThrow_Update(psly->PvCarry());
+            CarryThrow_Update((CARRYTHROW *)psly->PvCarry());
             break;
         case 6:
-            bevy_player_p25_1371c8(psly->PvPart1FF0());
+            bevy_player_p25_1371c8((JTHOLDER *)psly->PvPart1FF0());
             break;
         case 8:
-            UpdateJtActivePipe(psly->PvPipe());
+            UpdateJtActivePipe((JTPIPE *)psly->PvPipe());
             break;
         case 0: case 1: case 10: case 12:
             if (psly->field_0x1D30) {
                 SetJtState(psly, 0x11, -1);
             } else if ((psly->jtcs != 8 && psly->jtcs != 9) || psly->field_0x18E4) {
                 if (FButtonPressedWithin(psly->pjoy, 0x40, 0.1f)) {
-                    SetJmpState(psly->PvJmp(), 1, 0, 0);
+                    SetJmpState((JMP *)psly->PvJmp(), 1, 0, 0);
                 } else if (!(psly->pjoy->grfbtn & JOYBTN_R1) && FJtInFocusRange(psly, 0)) {
                     SetJtState(psly, 5, 4);
                 } else if (GrfbtnVjoyPressedWithin(psly->pjoy, 0x400, 0.15f) && psly->FCanUseGadget(3)) {
                     ClearVjoyPresses(psly->pjoy, 0x400);
-                    StartBinoc(psly->PvBinoc(), 0, 0, 0);
+                    StartBinoc((BINOC *)psly->PvBinoc(), 0, 0, 0);
                 } else if (psly->focusKind == 3 && FButtonPressedWithin(psly->pjoy, 0x20, 0.15f)) {
                     SetJtState(psly, 0xB, -1);
                 } else if (FButtonPressedWithin(psly->pjoy, 0x20, 0.2f)) {
-                    FAttachGroundTarget(psly->PvAttach(), 0xFFFF, 0);
+                    FAttachGroundTarget((ATTACH *)psly->PvAttach(), 0xFFFF, 0);
                 } else {
                     float uStick = psly->pjoy->uStick;
                     if (psly->jts == 0 ? uStick > 0.1f : uStick > 0.0f) {
@@ -152,7 +161,7 @@ extern "C" void UpdateJtStateTransitions(SLY *psly)
             } else if ((float)GetJtPower(psly) <= 0.0f) {
                 SetJtState(psly, 0, -1);
             } else if (FButtonPressedWithin(psly->pjoy, 0x40, 0.1f)) {
-                SetJmpState(psly->PvJmp(), 1, 0, 0);
+                SetJmpState((JMP *)psly->PvJmp(), 1, 0, 0);
             } else if (psly->pjoy->grfbtn & GrfbtnJtGadget(psly, 0x19)) {
                 if (psly->field_0x18D0 == 0xD) {
                     int fBackward = LaneX(DotProduct(psly->GetVelocityVec(), *PmatLoWorld(psly))) < D_FLT_002BF354;
@@ -170,12 +179,12 @@ extern "C" void UpdateJtStateTransitions(SLY *psly)
                 if ((psly->pjoy->grfbtn & JOYBTN_R1) || !FJtInFocusRange(psly, 1)) {
                     SetJtState(psly, 0, -1);
                 } else if (FButtonPressedWithin(psly->pjoy, 0x40, 0.1f)) {
-                    SetJmpState(psly->PvJmp(), 1, 0, 0);
+                    SetJmpState((JMP *)psly->PvJmp(), 1, 0, 0);
                 } else if (GrfbtnVjoyPressedWithin(psly->pjoy, 0x400, 0.15f) && psly->FCanUseGadget(3)) {
                     ClearVjoyPresses(psly->pjoy, 0x400);
-                    StartBinoc(psly->PvBinoc(), 0, 0, 0);
+                    StartBinoc((BINOC *)psly->PvBinoc(), 0, 0, 0);
                 } else if (FButtonPressedWithin(psly->pjoy, 0x20, 0.2f)) {
-                    FAttachGroundTarget(psly->PvAttach(), 0xFFFF, 0);
+                    FAttachGroundTarget((ATTACH *)psly->PvAttach(), 0xFFFF, 0);
                 } else if (psly->pjoy->uStick > 0.0f) {
                     SetJtState(psly, 5, 5);
                 } else {
@@ -185,16 +194,16 @@ extern "C" void UpdateJtStateTransitions(SLY *psly)
             break;
         case 3:
             if (g_2dded0.t - psly->tJts > 0.25f && FButtonPressedWithin(psly->pjoy, 0x40, 0.25f))
-                SetJmpState(psly->PvJmp(), 2, 0, 0);
+                SetJmpState((JMP *)psly->PvJmp(), 2, 0, 0);
             break;
         case 13:
-            if (FAsegaGone(psly->field_0x1030))
-                SetJmpState(psly->PvJmp(), 0xB, 0, 0);
+            if (FAsegaGone((ASEGA *)psly->field_0x1030))
+                SetJmpState((JMP *)psly->PvJmp(), 0xB, 0, 0);
             else if (psly->psoSurface && ((XP *)psly->psoSurface)->vecNormal.z > 0.7f && g_2dded0.t - psly->tJts > 0.4f)
                 SetJtState(psly, 0, -1);
             break;
         case 14:
-            if (FAsegaGone(psly->field_0x1030)) {
+            if (FAsegaGone((ASEGA *)psly->field_0x1030)) {
                 SetJtState(psly, 0, -1);
             } else if (psly->psoSurface && ((XP *)psly->psoSurface)->vecNormal.z > 0.7f && g_2dded0.t - psly->tJts > 0.4f) {
                 float tLabel = TFindAsegLabel__FP4ASEG3OID(psly->pasegThrow, 0x16D);
@@ -204,13 +213,13 @@ extern "C" void UpdateJtStateTransitions(SLY *psly)
             }
             break;
         case 16:
-            if (!psly->field_0x1030 || FAsegaGone(psly->field_0x1030))
+            if (!psly->field_0x1030 || FAsegaGone((ASEGA *)psly->field_0x1030))
                 SetJtState(psly, 0, -1);
             break;
         case 19:
-            if (psly->field_0x1030 && FAsegaGone(psly->field_0x1030))
+            if (psly->field_0x1030 && FAsegaGone((ASEGA *)psly->field_0x1030))
                 SetJtState(psly, 0, -1);
-            else if (psly->field_0x1034 && FSmaRetracted(psly->field_0x1034))
+            else if (psly->field_0x1034 && FSmaRetracted((SMA *)psly->field_0x1034))
                 SetJtState(psly, 0, -1);
             break;
         case 17:
@@ -219,7 +228,7 @@ extern "C" void UpdateJtStateTransitions(SLY *psly)
             break;
         case 21:
             if (FButtonPressedWithin(psly->pjoy, 0x40, 0.25f))
-                SetJmpState(psly->PvJmp(), 0x12, 0, 0);
+                SetJmpState((JMP *)psly->PvJmp(), 0x12, 0, 0);
             break;
         case 22:
             if (FButtonPressedWithin(psly->pjoy, 0x40, 0.25f)) {
@@ -243,7 +252,7 @@ extern "C" void UpdateJtStateTransitions(SLY *psly)
                                                                            psly->pphys->dvGravity);
                 VectorHolder scale = VectorHolderFromMemory(psly->uLaunch);
                 psly->Slot35(VectorScaleX(velocity, scale.m_q));
-                SetJmpState(psly->PvJmp(), 0xC, 0, 0);
+                SetJmpState((JMP *)psly->PvJmp(), 0xC, 0, 0);
                 psly->velocityJump =
                     VectorSub(velocity, VectorScaleX(g_2a2dc0, DotProduct(velocity, g_2a2dc0)));
             }

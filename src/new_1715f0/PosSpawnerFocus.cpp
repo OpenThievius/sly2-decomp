@@ -3,7 +3,8 @@
 #include "sw.h"
 extern "C" {
 s128 PosLoWorld(void *);
-void *PpoSwFocusBase(SW *);
+struct PO;
+PO *PpoSwFocusBase(SW *psw);
 extern CM B_002DDF40;
 extern SW B_003DD490;
 

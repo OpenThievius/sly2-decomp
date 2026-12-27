@@ -1,8 +1,8 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
+#include "stepguard.h"
 struct STEPGUARD;
-extern "C" void func_001F17B0(STEPGUARD *, int oid);
 
 extern "C" CRef func_00103CA0(STEPGUARD *guard, int count, CRef *args)
 {

@@ -8,13 +8,15 @@
 
 extern "C" {
 void func_001EEF98(GOAL *);
-QW PosLoWorld(void *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 float SWrapCrv(void *pcrv, float s);
 void FindCrvClosestPointFromS(void *pcrv, QW pos, float s, QW *, void *, VECTORQW *pdir, float *, float *ps);
 int func_0017CE30(GOALB8 *);
 void func_0017CD00(GOALB8 *, int);
 float atan2f(float, float);
-void func_00209818(GUARDHEADING *, float);
+struct GUARDHEADING;
+void func_00209818(struct GUARDHEADING *pheading, f32 radTarget);
 void SetAsegaSpeed(ASEGA *, float);
 extern float D_FLT_002BE74C; /* how far ahead along the curve the search starts */
 }

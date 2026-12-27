@@ -6,10 +6,13 @@
 #include "cmovietext.h"
 #include "sw.h"
 extern "C" {
-void CTextBox_SetTextColor(CTextBox *, RGBA *);
-int IsBlotMovieDrawn(void *);
-int FIsBasicDerivedFrom(void *, int);
-void *PpoSwFocusBase(void *);
+void CTextBox_SetTextColor(void *ptextbox, void *prgba);
+struct BLOT;
+int IsBlotMovieDrawn(BLOT *blot);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
+struct PO;
+PO *PpoSwFocusBase(SW *psw);
 CMOVIETEXT *InitMovieText(CMOVIETEXT *, const char *, float);
 void CMovieText_Draw(CMOVIETEXT *, CTextBox *, int);
 extern SW B_003DD490;

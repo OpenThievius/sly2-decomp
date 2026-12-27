@@ -8,7 +8,8 @@
 struct CMOBJ;
 extern CMOBJ B_002DDF40;
 void GoalAnim_Update(GOAL *);
-QW PosLoWorld(LO *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 void JoltCm(CMOBJ *, int);
 void func_001F7A68(LO *, int);
 void GoalHit_Update(GOALHIT *pgoal)

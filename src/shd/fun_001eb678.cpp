@@ -3,7 +3,7 @@
 #include "shd.h"
 #include "shdframes.h"
 extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
-extern "C" s64 func_001EA6C8(TEX *, int, int);
+extern "C" u64 func_001EA6C8(TEX *ptex, int iframe, int ipalette);
 
 void func_001EB678(SHD *pshd, SHDFRAMES *pframes)
 {

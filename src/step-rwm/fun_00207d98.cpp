@@ -3,7 +3,8 @@
 #include "goals.h"
 extern "C" {
 s32 GrfsgsFromRef(s32);
-GUARDANIM *PguardanimEnsure(STEPGUARD *, s64);
+struct GUARDANIM;
+GUARDANIM *PguardanimEnsure(STEPGUARD *guard, u64 key);
 void func_0020BD78(JUMPANIM *);
 JUMPANIM *func_0020C010(s32);
 

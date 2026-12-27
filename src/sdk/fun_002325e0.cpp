@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "text_api.h"
+
 extern "C" {
 void FlushCache(int);
 void func_00231F38(void *, int);
 void *memcpy(void *, const void *, unsigned int);
-int printf(const char *, ...);
 int sceSifCallRpc(void *, int, int, void *, int, void *, int, int, int);
 int sceSifCheckStatRpc(void *);
 int snd_FlushSoundCommands(void);

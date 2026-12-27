@@ -7,4 +7,11 @@ extern "C" {
 int FXfKindDynamic(int kind);
 }
 
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+int FXfKindHasVelocity(int kind);
+}
+#endif
+
 #endif

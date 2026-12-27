@@ -9,7 +9,7 @@
 #include "vu0inline.h"
 extern "C" {
 void PredictXfTransform(XF *, XF *, MATRIX4 *, int, float);
-QW PosLoWorld(void *);
+s128 PosLoWorld(LO *plo);
 
 int func_001423A0(JT *pjt)
 {

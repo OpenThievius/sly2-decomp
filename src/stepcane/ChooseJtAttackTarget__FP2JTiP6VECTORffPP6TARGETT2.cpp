@@ -11,12 +11,12 @@
 #include "targetlist.h"
 
 extern "C" {
-QW PosLoWorld(LO *);
+s128 PosLoWorld(LO *plo);
 MATRIX3Q LoadRotateMatrixRad(QW, float);
-QW ConvertAloPos(LO *, int, QW);
+QW ConvertAloPos(LO *from, LO *to, QW position);
 void PredictXfTransform(void *, void *, float, MATRIX4 *, void *);
-void FindClosestPointOnSegment(QW, QW, QW, void *, float *, float *);
-LO *PloFindSwObjectByClass(SW *, unsigned, int, LO *);
+void FindClosestPointOnSegment(QW pos, QW lineStart, QW lineEnd, QW *closestOut, float *parameterOut, float *distanceOut);
+LO *PloFindSwObjectByClass(SW *psw, int grffso, int cid, LO *ploContext);
 float RadNormalize__Ff(float);
 float atan2f(float, float);
 extern QW g_2a2dc0;

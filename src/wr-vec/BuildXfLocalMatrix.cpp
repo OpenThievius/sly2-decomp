@@ -8,7 +8,7 @@
 void *memcpy(void *, const void *, unsigned int);
 extern "C" {
 void LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(void *, QW);
-void *__as__6VECTORG9VU_VECTOR(void *, QW);
+QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 /* Builds in dest the transform's matrix with value put in as its degree of freedom (XF::dof) says. */
 MATRIX4 *BuildXfLocalMatrix(MATRIX4 *dest, XF *pxf, QW value) {
     switch (pxf->dof) {

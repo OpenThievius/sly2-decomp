@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "blip.h"
-extern "C" void *PvAllocSlotheapImpl(SLOTHEAP *);
+struct SLOTHEAP;
+extern "C" char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
 extern "C" void FreeSlotheapPv(SLOTHEAP *, void *);
 extern "C" void AppendDlEntry(DL *, void *);
 

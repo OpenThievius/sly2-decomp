@@ -5,6 +5,7 @@
 #include "rogwindow.h"
 #include "gstex0.h"
 #include "gsreg.h"
+#include "gifs_api.h"
 
 /* the middle of the GS's primitive coordinates, in pixels */
 #define GS_CENTRE 0x800
@@ -13,8 +14,6 @@ extern "C" {
 void AllocStatic__4DMASiP2QW(DMAS *, s32, QW *);
 void AddPrimPack__4GIFSiiUl(GIFS *, int, int, u64);
 void PackAD__4GIFSll(GIFS *, s64, s64);
-void AddGifXyzEntry(GIFS *, int, int, s64);
-void EndGifPacket(GIFS *);
 void DMAS_DetachCopyPermanent(DMAS *, int *, void **, void **);
 int AllocZpr(ZPR *, int);
 unsigned NLog2__FUi(unsigned);

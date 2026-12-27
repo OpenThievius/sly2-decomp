@@ -96,4 +96,12 @@ SLY2_OFFSET_CHECK(ATTACH, pasegPipeIdle, 0x514);
 
 extern "C" void StartAttach(ATTACH *pattach, unsigned kind, LO *ptarget, s32 imember);
 extern "C" void ForgetJtGuards(ATTACH *pattach);
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void ResetJtDynamicTunnel__FP2JT(ATTACH *pattach);
+}
+#endif
+
 #endif

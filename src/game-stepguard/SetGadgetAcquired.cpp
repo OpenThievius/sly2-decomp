@@ -5,7 +5,7 @@
 extern "C" {
 CRef func_001D8B20(const CRef &value, const char *first, ...);
 int sprintf(char *, const char *, ...);
-extern "C" void bevy_camera_follow_activity(JOBMGR *, int, int);
+extern "C" void bevy_camera_follow_activity(void *mgr, int event, void *arg);
 extern const char RO_002A79A0[];
 extern const char RO_002A79A8[];
 extern const char RO_002A79B8[];

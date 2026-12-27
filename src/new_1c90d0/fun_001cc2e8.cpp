@@ -8,9 +8,12 @@
 #include "asega.h"
 #include "carrypart.h"
 #include "carrythrow.h"
+struct ASEGBL;
+struct LOOKATGOAL;
+struct CONSTR;
 extern "C" {
 QW PosLoWorld(void *);
-void FindCrvClosestPointFromS(void *, QW, float, int, QW *, int, int, float *);
+void FindCrvClosestPointFromS(CRV *pcrv, QW pos, float s, CONSTR *pconstr, QW *pposClosest, QW *pnormTangentClosest, float *pu, float *ps);
 MATRIX4 InvertMatrix4Affine(MATRIX4 *);
 MATRIX4 __ml__FRC7MATRIX4T0(const MATRIX4 &, const MATRIX4 &);
 QW ConvertAloPos(void *, void *, QW);
@@ -21,9 +24,9 @@ void func_001CC1F8(CARRYPART *, QW, float *, int, float);
 void func_001CC168(CARRYPART *, QW, float *, int, float);
 MATRIX4 ConvertXfMat(void *, void *, QW *);
 QW DecomposeRotateMatrixEuler(QW *);
-void func_0012D108(void *, QW);
+void func_0012D108(LOOKATGOAL *plookat, QW pos);
 void SeekAsega(ASEGA *, int, float, float);
-void ReblendAsegbl(void *);
+void ReblendAsegbl(ASEGBL *pasegbl);
 void SetStepRadTargetDir(void *, QW);
 void FixStepAngularVelocity__FP4STEP(void *);
 }
@@ -38,7 +41,7 @@ extern "C" void func_001CC2E8(CARRYPART *pcarry)
     switch (pcarry->kind) {
     case CARRYKIND_CURVE: {
         LO *pcrv = pcarry->plo;
-        FindCrvClosestPointFromS(pcrv, PosLoWorld(pcarry->pjt), pcarry->sPath, 0, &posTarget.q, 0, 0, &pcarry->sPath);
+        FindCrvClosestPointFromS((CRV *)pcrv, PosLoWorld(pcarry->pjt), pcarry->sPath, 0, &posTarget.q, 0, 0, &pcarry->sPath);
         break;
     }
     case CARRYKIND_OBJECT:
@@ -75,7 +78,7 @@ extern "C" void func_001CC2E8(CARRYPART *pcarry)
         rot2[0] = inParent.row[0];
         rot2[1] = inParent.row[1];
         rot2[2] = inParent.row[2];
-        func_0012D108(pcarry->actLook, DecomposeRotateMatrixEuler(rot2));
+        func_0012D108((LOOKATGOAL *)pcarry->actLook, DecomposeRotateMatrixEuler(rot2));
     } else {
         MinimizeRange__FPFPvf_fPvffffPfT6(Carry_SDistStartCurves, &probe, &u, &sDist, 0.5f, 0.1f, 0.0f, 1.0f);
         func_001CC168(pcarry, probe.posFlat, &gBlend, 0, u);
@@ -83,7 +86,7 @@ extern "C" void func_001CC2E8(CARRYPART *pcarry)
     SeekAsega(*pcarry->ppasega, 0, u * ((ASEG *)pcarry->pasegbl)->tLength, 0.0f);
     pcarry->ablend[1].g = gBlend;
     pcarry->ablend[0].g = 1.0f - gBlend;
-    ReblendAsegbl(pcarry->pasegbl);
+    ReblendAsegbl((ASEGBL *)pcarry->pasegbl);
     QW target = posTarget.q;
     QW posJt = PosLoWorld(pcarry->pjt);
     SetStepRadTargetDir(pcarry->pjt, VectorSub(target, posJt));

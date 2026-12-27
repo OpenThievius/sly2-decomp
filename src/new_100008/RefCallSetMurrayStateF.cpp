@@ -4,7 +4,7 @@
 #include "murray.h"
 #include "refsplice.h"
 
-extern "C" void func_001B9880(MURRAY *);
+extern "C" void func_001B9880(void *pmurray);
 
 extern "C" CRef RefCallSetMurrayStateF(MURRAY *object, int count, CRef *args)
 {

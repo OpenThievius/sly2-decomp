@@ -5,7 +5,7 @@
 #include "ub_light_api.h"
 #include "job.h"
 
-extern "C" void RequestTransition(SW *, int, int, int, int, int);
+extern "C" void RequestTransition(SW *sw, void *level, int spawnId, int spawnParentId, unsigned flags, int blotId);
 extern "C" SW B_003DD490;
 
 struct LANGUAGEMENU;

@@ -6,7 +6,7 @@ extern SW B_003DD490;
 SO *func_001F2798(SO *);
 int CploFindSwObjectsByClass(void *, int, int, SO *, int, SO **);
 void AddSoGeomsToOxa(SO *);
-void RecalcSwOxfFilterForObject(void *, SO *);
+void RecalcSwOxfFilterForObject(SW *world, SO *object);
 void func_001F5078(SO *);
 }
 void RecalcSoLocked(SO *pso)

@@ -5,11 +5,13 @@
 #include "matrix3q.h"
 extern "C" {
 extern QW g_2a2dc0; // up
-void GetPathPosFromS(void *, QW *, QW *, float);
+struct CRV;
+void GetPathPosFromS(struct CRV *pcrv, QW *ppos, QW *pnormTangent, f32 s);
 void BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(MATRIX3Q *, QW, QW);
 QW ComputePolarOffset(float, float, float);
 MATRIX3Q *PmatLoWorld(void *);
-QW ConvertAloPos(void *, void *, QW);
+struct LO;
+QW ConvertAloPos(LO *from, LO *to, QW position);
 
 // A position in the tunnel's frame at the closest point: its offset there, and the direction the tunnel runs in. The frame is the
 // curve's, or that of a circle around the axis point, or the object's own.
