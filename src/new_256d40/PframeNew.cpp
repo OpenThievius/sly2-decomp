@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+#include "slotheaps.h"
 #include "sly2.h"
 #include "sw.h"
 #include "splicenodes.h"
@@ -9,7 +10,6 @@ char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
 struct Gc;
 void CGc_Collect(Gc *gc);
 void *InitFrameNode(void *);
-extern SLOTHEAP B_004520F8;
 extern void *B_004520E8[];
 extern unsigned B_002DD2A4;
 extern char g_2dd598;

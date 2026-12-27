@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Retail 0X11CF60-0X11E198: one source file, its end from the constructor list (config/us/whole_files.tsv).
 // Scalar math: angles, smoothing toward a target, random numbers, quadratics, ranges and colors.
+#include "slotheaps.h"
 #include "splicesizes.h"
 #include "types.h"
 #include "sly2.h"
@@ -554,12 +555,6 @@ extern s32 B_002DD2EC; // procedures
 extern s32 B_002DD2F0; // sidebags
 extern s32 B_002DD2F4; // methods
 
-extern struct SLOTHEAP B_004520A8;
-extern struct SLOTHEAP B_004520D0;
-extern struct SLOTHEAP B_004520F8;
-extern struct SLOTHEAP B_00452120;
-extern struct SLOTHEAP B_00452148;
-extern struct SLOTHEAP B_00452170;
 
 #define STATIC_INIT_PRIORITY 0xFFFF
 #define NODE_HEAP_ALIGNMENT 0x10

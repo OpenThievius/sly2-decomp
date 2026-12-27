@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Retail 0x116CA0-0x117030: one source file, ending at constructor 5 of the list at 0x2C85C0 (config/us/whole_files.tsv).
 // The functions in retail order; the bodies are the matched sources of src/MANIFEST.tsv, the rest come from assembly.
+#include "slotheaps.h"
 #include "splicesizes.h"
 #include "include_asm.h"
 
@@ -90,34 +91,28 @@ extern int B_002DD2E8;
 extern int B_002DD2EC;
 extern int B_002DD2F0;
 extern int B_002DD2F4;
-extern int B_004520A8;
-extern int B_004520D0;
-extern int B_004520F8;
-extern int B_00452120;
-extern int B_00452148;
-extern int B_00452170;
 
 // __static_initialization_and_destruction_0 of the file
 void func_00116ED8(int fInit, int priority)
 {
     if ((priority == 0xFFFF) && (fInit != 0)) {
         if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         }
         if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520D0, VARB_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         }
         if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         }
         if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452120, PROC_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         }
         if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         }
         if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452170, METHOD_SIZE, 0x100, 0x10);
+            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

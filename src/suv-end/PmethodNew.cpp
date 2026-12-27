@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "slotheaps.h"
 #include "sly2.h"
 #include "sw.h"
 extern SW B_003DD490;
@@ -8,7 +9,6 @@ char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
 struct Gc;
 void CGc_Collect(Gc *gc);
 void *func_002560C8(void *);
-extern SLOTHEAP B_00452170;
 extern void *B_00452160[];
 extern unsigned g_2dd2d4;
 extern char g_2dd598;

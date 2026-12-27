@@ -1,3 +1,4 @@
+#include "slotheaps.h"
 #include "splicesizes.h"
 #include "types.h"
 
@@ -10,12 +11,6 @@ extern s32 B_002DD2E8;
 extern s32 B_002DD2EC;
 extern s32 B_002DD2F0;
 extern s32 B_002DD2F4;
-extern struct SLOTHEAP B_004520A8;
-extern struct SLOTHEAP B_004520D0;
-extern struct SLOTHEAP B_004520F8;
-extern struct SLOTHEAP B_00452120;
-extern struct SLOTHEAP B_00452148;
-extern struct SLOTHEAP B_00452170;
 
 /* The file's static initializer: the shared slot heaps, created by the first file that asks. */
 void func_00153850(s32 initialize, s32 priority) {

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "slotheaps.h"
 #include "timedcall.h"
 #include "sw.h"
 void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
@@ -6,7 +7,6 @@ extern "C" {
 extern CPair *B_002DD280;
 extern CPair *B_002DD288;
 extern CPair *B_00452098[];
-extern SLOTHEAP B_004520A8;
 extern unsigned g_2dd598[];
 void UnlinkPairNode(CPair *);
 }

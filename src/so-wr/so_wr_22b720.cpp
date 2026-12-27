@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // WR, the water-ripple object: warps (circle waves and noise-driven bends) that move the vertices of the objects bound to it.
 // Retail 0X22B720-0X22C818: one source file, its end from the constructor list (config/us/whole_files.tsv).
+#include "slotheaps.h"
 #include "splicesizes.h"
 #include "types.h"
 #include "clock.h"
@@ -635,12 +636,6 @@ extern s32 B_002DD2E8;
 extern s32 B_002DD2EC;
 extern s32 B_002DD2F0;
 extern s32 B_002DD2F4;
-extern struct SLOTHEAP B_004520A8;
-extern struct SLOTHEAP B_004520D0;
-extern struct SLOTHEAP B_004520F8;
-extern struct SLOTHEAP B_00452120;
-extern struct SLOTHEAP B_00452148;
-extern struct SLOTHEAP B_00452170;
 
 // The static initializer: counts this module in as a user of each script node heap; the first user creates the heap.
 void wr__static_initialization_and_destruction_0(s32 initialize, s32 priority) {

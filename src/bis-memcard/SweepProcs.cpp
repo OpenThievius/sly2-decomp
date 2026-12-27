@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "slotheaps.h"
 #include "splicesizes.h"
 #include "types.h"
 #include "gcnode.h"
@@ -9,7 +10,6 @@ extern "C" {
 extern PROCNODE *B_002DD2B0;
 extern PROCNODE *B_002DD2B8;
 extern PROCNODE *B_00452110[];
-extern SLOTHEAP B_00452120;
 extern unsigned g_2dd598[];
 void UnlinkProcNode(PROCNODE *);
 }

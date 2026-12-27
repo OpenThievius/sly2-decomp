@@ -4,6 +4,7 @@
 #ifndef __mips__
 #include <stdarg.h> /* host: SaveSprBuf reads its destinations through stdarg */
 #endif
+#include "slotheaps.h"
 #include "splicesizes.h"
 #include "sly2.h"
 #include "m2c_macros.h"
@@ -140,7 +141,6 @@ struct SLOTHEAP;
 SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
 extern "C" {
 extern int B_002DD2E0, B_002DD2E4, B_002DD2E8, B_002DD2EC, B_002DD2F0, B_002DD2F4;
-extern int B_004520A8, B_004520D0, B_004520F8, B_00452120, B_00452148, B_00452170;
 extern char B_003DD380[], B_003DD400[];
 }
 // The uncached (0x20000000) mirror of a main-memory address.

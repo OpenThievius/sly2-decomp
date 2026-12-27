@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "slotheaps.h"
 #include "splicesizes.h"
 #include "types.h"
 #include "gcnode.h"
@@ -9,7 +10,6 @@ extern "C" {
 extern METHODNODE *B_002DD2D0;
 extern METHODNODE *B_002DD2D8;
 extern METHODNODE *B_00452160[];
-extern SLOTHEAP B_00452170;
 extern unsigned g_2dd598[];
 void func_00256120(METHODNODE *);
 }

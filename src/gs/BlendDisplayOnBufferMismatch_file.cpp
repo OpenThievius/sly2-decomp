@@ -2,6 +2,7 @@
 // Retail 0X16F2D0-0X1709A8: one source file, its end from the constructor list (config/us/whole_files.tsv).
 // The display (the two buffers and their flip, the interrupt handlers, the clear packets), the allocator of GS memory (ZPR) and
 // the upload of bitmaps.
+#include "slotheaps.h"
 #include "splicesizes.h"
 #include "types.h"
 #include "dmachans.h"
@@ -803,17 +804,11 @@ extern int B_002DD2F0;
 
 extern int B_002DD2F4;
 
-extern SLOTHEAP B_004520A8;
 
-extern SLOTHEAP B_004520D0;
 
-extern SLOTHEAP B_004520F8;
 
-extern SLOTHEAP B_00452120;
 
-extern SLOTHEAP B_00452148;
 
-extern SLOTHEAP B_00452170;
 
 /* The static initializer: counts this file in as a user of each script node heap; the first user creates the heap. */
 extern "C" void StaticInitSlotheaps_170850(int initialize, int priority)

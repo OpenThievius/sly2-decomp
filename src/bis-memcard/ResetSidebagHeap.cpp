@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "slotheaps.h"
 #include "sw.h"
 
 extern "C" {
@@ -7,7 +8,6 @@ extern void *B_002DD2C0;
 extern unsigned B_002DD2C4;
 extern void *B_002DD2C8;
 extern void *B_002DD2CC;
-extern SLOTHEAP B_00452148;
 }
 
 extern "C" void ResetSidebagHeap()

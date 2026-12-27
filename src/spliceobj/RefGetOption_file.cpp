@@ -4,6 +4,7 @@
 #ifndef __mips__
 #include <stdarg.h> /* host: RefSetArgsFromSplice reads its pointers through stdarg */
 #endif
+#include "slotheaps.h"
 #include "splicesizes.h"
 #include "sly2.h"
 #include "types.h"
@@ -271,15 +272,10 @@ extern s32 B_002DD2F4;
 
 extern SLOTHEAP B_004520A8_2014C8;
 
-extern SLOTHEAP B_004520D0;
 
-extern SLOTHEAP B_004520F8;
 
-extern SLOTHEAP B_00452120;
 
-extern SLOTHEAP B_00452148;
 
-extern SLOTHEAP B_00452170;
 
 void func_002014C8(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {

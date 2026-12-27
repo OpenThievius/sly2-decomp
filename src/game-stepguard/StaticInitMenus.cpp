@@ -1,3 +1,4 @@
+#include "slotheaps.h"
 #include "dl.h"
 #include "splicesizes.h"
 #include "basicvptr.h"
@@ -38,12 +39,6 @@ extern int B_002DD2E8;
 extern int B_002DD2EC;
 extern int B_002DD2F0;
 extern int B_002DD2F4;
-extern char B_004520A8[];
-extern char B_004520D0[];
-extern char B_004520F8[];
-extern char B_00452120[];
-extern char B_00452148[];
-extern char B_00452170[];
 }
 
 #ifndef __mips__
@@ -97,17 +92,17 @@ void StaticInitMenus(int init, int priority)
         func_001DD648(B_003DA4F0);
         TitleMenu_Construct(B_003DA530);
         if (++B_002DD2E0 == 1)
-            CreateSlotheapSwAlign((SLOTHEAP *)B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
         if (++B_002DD2E4 == 1)
-            CreateSlotheapSwAlign((SLOTHEAP *)B_004520D0, VARB_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
         if (++B_002DD2E8 == 1)
-            CreateSlotheapSwAlign((SLOTHEAP *)B_004520F8, FRAME_SIZE, 0x200, 0x10);
+            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
         if (++B_002DD2EC == 1)
-            CreateSlotheapSwAlign((SLOTHEAP *)B_00452120, PROC_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
         if (++B_002DD2F0 == 1)
-            CreateSlotheapSwAlign((SLOTHEAP *)B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
         if (++B_002DD2F4 == 1)
-            CreateSlotheapSwAlign((SLOTHEAP *)B_00452170, METHOD_SIZE, 0x100, 0x10);
+            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
     } else {
         BASIC_Destruct(B_003DA530, 2);
         BASIC_Destruct(B_003DA4F0, 2);

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "slotheaps.h"
 #include "sly2.h"
 #include "sw.h"
 #include "sidebag.h"
@@ -13,7 +14,6 @@ char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
 struct Gc;
 void CGc_Collect(Gc *gc);
 void *InitSidebagNode(void *);
-extern SLOTHEAP B_00452148;
 extern void *B_00452138[];
 extern unsigned B_002DD2C4;
 extern char g_2dd598;

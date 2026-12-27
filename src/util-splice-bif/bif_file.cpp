@@ -2,6 +2,7 @@
 // Retail 0X11E198-0X11F440: one source file, its end from the constructor list (config/us/whole_files.tsv).
 // Vector geometry (polar and spherical offsets, angles, projections, closest points, smoothing), then the static initializer that creates the
 // script values' slot heaps.
+#include "slotheaps.h"
 #include "splicesizes.h"
 #include "m2c_macros.h"
 #include "include_asm.h"
@@ -446,12 +447,6 @@ extern s32 B_002DD2F0;
 extern s32 B_002DD2F4;
 
 /* the slot heaps of the script values' nodes (splicenodes.h): pairs, varbs, frames, procedures, sidebags and methods */
-extern s32 B_004520A8;
-extern s32 B_004520D0;
-extern s32 B_004520F8;
-extern s32 B_00452120;
-extern s32 B_00452148;
-extern s32 B_00452170;
 
 #define STATIC_INIT_PRIORITY 0xFFFF
 #define SLOT_ALIGNMENT 0x10
@@ -459,22 +454,22 @@ extern s32 B_00452170;
 void bif__static_initialization_and_destruction_0(s32 isInitializing, s32 priority) {
     if ((priority == STATIC_INIT_PRIORITY) && (isInitializing != 0)) {
         if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520A8, PAIR_SIZE, 0x2000, SLOT_ALIGNMENT);
+            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, SLOT_ALIGNMENT);
         }
         if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520D0, VARB_SIZE, 0x800, SLOT_ALIGNMENT);
+            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, SLOT_ALIGNMENT);
         }
         if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520F8, FRAME_SIZE, 0x200, SLOT_ALIGNMENT);
+            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, SLOT_ALIGNMENT);
         }
         if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452120, PROC_SIZE, 0x800, SLOT_ALIGNMENT);
+            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, SLOT_ALIGNMENT);
         }
         if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452148, SIDEBAG_SIZE, 0xC8, SLOT_ALIGNMENT);
+            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, SLOT_ALIGNMENT);
         }
         if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452170, METHOD_SIZE, 0x100, SLOT_ALIGNMENT);
+            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, SLOT_ALIGNMENT);
         }
     }
 }

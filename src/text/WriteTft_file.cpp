@@ -4,6 +4,7 @@
 #ifndef __mips__
 #include <stdarg.h> /* host: the printf family passes its arguments on as a va_list and WriteTft reads them with va_arg; the console build walks 8-byte slots from __builtin_next_arg */
 #endif
+#include "slotheaps.h"
 #include "splicesizes.h"
 #include "sly2.h"
 #include "types.h"
@@ -362,12 +363,6 @@ extern s32 B_002DD2EC; // procedures
 extern s32 B_002DD2F0; // sidebags
 extern s32 B_002DD2F4; // methods
 
-extern struct SLOTHEAP B_004520A8;
-extern struct SLOTHEAP B_004520D0;
-extern struct SLOTHEAP B_004520F8;
-extern struct SLOTHEAP B_00452120;
-extern struct SLOTHEAP B_00452148;
-extern struct SLOTHEAP B_00452170;
 
 #define DEFAULT_INIT_PRIORITY 0xFFFF
 #define NODE_HEAP_ALIGNMENT 0x10

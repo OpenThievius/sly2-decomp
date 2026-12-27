@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Retail 0X1B4140-0X1B4438: one source file, its end from the constructor list (config/us/whole_files.tsv).
 // The end of a movie (CMpeg::Finish) and the feeding of its rings (FeedMovieDecoder).
+#include "slotheaps.h"
 #include "splicesizes.h"
 #include "sly2.h"
 #include "types.h"
@@ -105,17 +106,11 @@ extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
 
-extern struct SLOTHEAP B_004520A8;
 
-extern struct SLOTHEAP B_004520D0;
 
-extern struct SLOTHEAP B_004520F8;
 
-extern struct SLOTHEAP B_00452120;
 
-extern struct SLOTHEAP B_00452148;
 
-extern struct SLOTHEAP B_00452170;
 
 extern s32 D_002D4240;
 

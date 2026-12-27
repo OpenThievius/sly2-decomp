@@ -2,6 +2,7 @@
 // Retail 0X166920-0X167310: one source file, its end from the constructor list (config/us/whole_files.tsv).
 // GIFS, the GS packet builder: the GIF tags, and the elements of a packed primitive (Pack*, a quadword each) and of a register list
 // (List*, a doubleword each).
+#include "slotheaps.h"
 #include "splicesizes.h"
 #include "types.h"
 #include "sly2.h"
@@ -249,17 +250,11 @@ extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
 
-extern s32 B_004520A8;
 
-extern s32 B_004520D0;
 
-extern s32 B_004520F8;
 
-extern s32 B_00452120;
 
-extern s32 B_00452148;
 
-extern s32 B_00452170;
 
 #define NODE_HEAP_ALIGNMENT 0x10
 
@@ -267,22 +262,22 @@ extern s32 B_00452170;
 void glob__static_initialization_and_destruction_0(s32 initialize, s32 priority) {
     if ((priority == STATIC_INIT_PRIORITY) && (initialize != 0)) {
         if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520A8, PAIR_SIZE, 0x2000, NODE_HEAP_ALIGNMENT);
+            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520D0, VARB_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
+            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign((SLOTHEAP *)&B_004520F8, FRAME_SIZE, 0x200, NODE_HEAP_ALIGNMENT);
+            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452120, PROC_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
+            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452148, SIDEBAG_SIZE, 0xC8, NODE_HEAP_ALIGNMENT);
+            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, NODE_HEAP_ALIGNMENT);
         }
         if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign((SLOTHEAP *)&B_00452170, METHOD_SIZE, 0x100, NODE_HEAP_ALIGNMENT);
+            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, NODE_HEAP_ALIGNMENT);
         }
     }
 }

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "slotheaps.h"
 #include "sly2.h"
 #include "lo.h"
 #include "cref.h"
@@ -35,7 +36,6 @@ struct EOPID {
 #else
 #include "eopid.h"
 #endif
-extern char B_00452170[];
 struct SLOTHEAP;
 void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv);
 extern "C" {
@@ -61,7 +61,7 @@ struct HMETHOD {
         CMethod *pmethod = p;
         if (pmethod != 0 && --pmethod->node.cref == 0) {
             func_00256120(pmethod);
-            FreeSlotheapPv((SLOTHEAP *)B_00452170, pmethod);
+            FreeSlotheapPv(&B_00452170, pmethod);
         }
     }
 };

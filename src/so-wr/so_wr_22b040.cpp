@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The screen wipe that covers a level change, and RequestTransition, which starts one.
 // Retail 0X22B040-0X22B720: one source file, its end from the constructor list (config/us/whole_files.tsv).
+#include "slotheaps.h"
 #include "splicesizes.h"
 #include "sly2.h"
 #include "types.h"
@@ -207,12 +208,6 @@ extern s32 B_002DD2EC;
 extern s32 B_002DD2F0;
 extern s32 B_002DD2F4;
 struct SLOTHEAP;
-extern SLOTHEAP B_004520A8;
-extern SLOTHEAP B_004520D0;
-extern SLOTHEAP B_004520F8;
-extern SLOTHEAP B_00452120;
-extern SLOTHEAP B_00452148;
-extern SLOTHEAP B_00452170;
 
 // The static initializer: counts this module in as a user of each script node heap; the first user creates the heap.
 void func_0022B5C0(s32 initialize, s32 priority) {

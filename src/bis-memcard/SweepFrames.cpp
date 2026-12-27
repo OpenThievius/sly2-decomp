@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "slotheaps.h"
 #include "splicesizes.h"
 #include "types.h"
 #include "gcnode.h"
@@ -9,7 +10,6 @@ extern "C" {
 extern FRAMENODE *B_002DD2A0;
 extern FRAMENODE *B_002DD2A8;
 extern FRAMENODE *B_004520E8[];
-extern SLOTHEAP B_004520F8;
 extern unsigned g_2dd598[];
 void UnlinkFrameNode(FRAMENODE *);
 }

@@ -2,6 +2,7 @@
 // Retail 0X187150-0X188488: one source file, its end from the constructor list (config/us/whole_files.tsv).
 // The controller: its connection state machine, the reading of its buttons and sticks, and the repeating menu steps.
 // Mode, step and button names: source:sly1-decomp pad_input.
+#include "slotheaps.h"
 #include "splicesizes.h"
 #include "types.h"
 #include "include_asm.h"
@@ -590,12 +591,6 @@ extern s32 B_002DD2E8;
 extern s32 B_002DD2EC;
 extern s32 B_002DD2F0;
 extern s32 B_002DD2F4;
-extern SLOTHEAP B_004520A8;
-extern SLOTHEAP B_004520D0;
-extern SLOTHEAP B_004520F8;
-extern SLOTHEAP B_00452120;
-extern SLOTHEAP B_00452148;
-extern SLOTHEAP B_00452170;
 
 // The module's static initializer: the first module to run creates the shared node heaps.
 void func_00188330(s32 initialize, s32 priority) {

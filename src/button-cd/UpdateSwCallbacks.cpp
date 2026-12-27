@@ -1,3 +1,4 @@
+#include "slotheaps.h"
 #include "sly2.h"
 #include "clock.h"
 #include "types.h"
@@ -27,7 +28,6 @@ void CFrame_DeletingDestructor(CFrame *pframe, unsigned grf);
 void CPairPtr_Destructor(CPair **, int);
 void CRef_Destruct(CRef *);
 void UnlinkPairNode(CPair *ppair);
-extern SLOTHEAP B_004520A8;
 }
 struct CFramePtr {
     CFrame *pframe;

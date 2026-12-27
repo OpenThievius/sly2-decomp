@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "slotheaps.h"
 #include "types.h"
 #include "sidebag.h"
 #include "sw.h"
@@ -7,7 +8,6 @@ extern "C" {
 extern VARB *B_002DD290;
 extern VARB *B_002DD298;
 extern VARB *B_004520C0[];
-extern SLOTHEAP B_004520D0;
 extern unsigned g_2dd598[];
 void UnlinkVarbNode(VARB *);
 }

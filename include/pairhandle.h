@@ -5,6 +5,8 @@
    inline constructor per mangled name and ran it on the others' objects (#91, port report 2026-12-08). C++ only. */
 #ifndef SLY2_PAIRHANDLE_H
 #define SLY2_PAIRHANDLE_H
+#include "slotheaps.h"
+#include "slotheaps.h"
 #include "timedcall.h"
 
 struct SLOTHEAP;
@@ -14,7 +16,6 @@ void PairHandle_Init(struct PairHandle *, struct CPair *);
 void PairHandle_Assign(struct CPair **, struct CPair *);
 void CPairPtr_Destructor(struct CPair **, int);
 void UnlinkPairNode(struct CPair *);
-extern struct SLOTHEAP B_004520A8;
 }
 
 struct PairHandle {

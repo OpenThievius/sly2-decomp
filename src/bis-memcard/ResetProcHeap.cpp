@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "slotheaps.h"
 #include "sw.h"
 extern "C" {
 void ResetSlotheap(SLOTHEAP *);
@@ -6,7 +7,6 @@ extern void *B_002DD2B0;
 extern s32 B_002DD2B4;
 extern void *B_002DD2B8;
 extern void *B_002DD2BC;
-extern SLOTHEAP B_00452120;
 
 void ResetProcHeap(void) {
     B_002DD2B0 = 0;

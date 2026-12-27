@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "slotheaps.h"
 #include "cref.h"
 #include "splicenodes.h"
 #include "sidebag.h"
@@ -8,8 +9,6 @@ extern "C" {
 void UnlinkVarbNode(VARB *);
 void UnlinkFrameNode(CFrame *);
 void func_002572E0(struct CFrame **ppframe, s32 flags);
-extern SLOTHEAP B_004520D0;
-extern SLOTHEAP B_004520F8;
 }
 extern "C" void CFrame_DeletingDestructor(CFrame *pframe, unsigned grf)
 {

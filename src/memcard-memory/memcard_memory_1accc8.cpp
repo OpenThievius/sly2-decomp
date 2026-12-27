@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Retail 0X1ACCC8-0X1AE150: one source file, its end from the constructor list (config/us/whole_files.tsv).
 // The memory card menu: what its prompts do, the slot pages' items and texts, and the busy menu shown while the card works.
+#include "slotheaps.h"
 #include "clock.h"
 #include "splicesizes.h"
 #include "sly2.h"
@@ -810,17 +811,11 @@ extern s32 B_002E6550_1ADF98;
 
 extern s32 B_002E65A0;
 
-extern SLOTHEAP B_004520A8;
 
-extern SLOTHEAP B_004520D0;
 
-extern SLOTHEAP B_004520F8;
 
-extern SLOTHEAP B_00452120;
 
-extern SLOTHEAP B_00452148;
 
-extern SLOTHEAP B_00452170;
 
 /* The static initializer: counts this file in as a user of each script node heap; the first user creates the heap. */
 void StaticInitMenus_1adf98(s32 initialize, s32 priority) {

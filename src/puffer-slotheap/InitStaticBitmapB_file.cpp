@@ -4,6 +4,7 @@
 // - RO_002A2900: a 256-entry palette.
 // - B_002DD548, B_002DD568: a palette header and a bitmap header copied from their templates.
 // - the six script node slot heaps, each created by the first module that counts itself in.
+#include "slotheaps.h"
 #include "splicesizes.h"
 struct RGBA {
     unsigned char r, g, b, a;
@@ -18,7 +19,6 @@ inline BMPH::BMPH(const BMPH &src) { CopyBmpHeader(this, (BMPH *)&src); }
 struct SLOTHEAP;
 SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, int cb, int cslot, int cbAlign);
 extern int B_002DD2E0, B_002DD2E4, B_002DD2E8, B_002DD2EC, B_002DD2F0, B_002DD2F4;
-extern int B_004520A8, B_004520D0, B_004520F8, B_00452120, B_00452148, B_00452170;
 #define NODE_HEAP_ALIGNMENT 0x10
 #define SLOTHEAP_INIT(cls, users, heap, slotSize, slotCount) struct cls { cls() { if (++users == 1) CreateSlotheapSwAlign((SLOTHEAP *)&heap, slotSize, slotCount, NODE_HEAP_ALIGNMENT); } }; static cls s_##cls;
 extern PALH RO_0029A8C0; extern BMPH RO_002A28D0;

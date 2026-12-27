@@ -2,6 +2,7 @@
 // The buffered stream reader: reset, refill, LZ-style unpacking and the typed readers (integers, floats, vectors, matrices,
 // meshes, face trees, strings, blocks). Retail 0X1177F0-0X118668: one source file, its end from the constructor list
 // (config/us/whole_files.tsv). Function names: source:sly1-decomp buffered_stream (config/names/sly1_renames.tsv).
+#include "slotheaps.h"
 #include "splicesizes.h"
 #include "sly2.h"
 #include "m2c_macros.h"
@@ -591,17 +592,11 @@ extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
 
-extern struct SLOTHEAP B_004520A8;
 
-extern struct SLOTHEAP B_004520D0;
 
-extern struct SLOTHEAP B_004520F8;
 
-extern struct SLOTHEAP B_00452120;
 
-extern struct SLOTHEAP B_00452148;
 
-extern struct SLOTHEAP B_00452170;
 
 void CreateSharedSlotheaps_118510(s32 initialize, s32 priority) {
     if ((priority == STATIC_INIT_PRIORITY) && (initialize != 0)) {

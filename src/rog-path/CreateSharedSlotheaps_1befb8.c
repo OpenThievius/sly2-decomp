@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+#include "slotheaps.h"
 #include "splicesizes.h"
 #include "types.h"
 
@@ -11,12 +12,6 @@ extern s32 B_002DD2E8;
 extern s32 B_002DD2EC;
 extern s32 B_002DD2F0;
 extern s32 B_002DD2F4;
-extern SLOTHEAP B_004520A8;
-extern SLOTHEAP B_004520D0;
-extern SLOTHEAP B_004520F8;
-extern SLOTHEAP B_00452120;
-extern SLOTHEAP B_00452148;
-extern SLOTHEAP B_00452170;
 
 void CreateSharedSlotheaps_1befb8(s32 initializeP, s32 priority) {
     s32 count0;

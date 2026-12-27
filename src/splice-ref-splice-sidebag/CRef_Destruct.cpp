@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "slotheaps.h"
 #include "lo.h"
 #include "crefboxes.h"
 #include "timedcall.h"
@@ -11,8 +12,6 @@ void CPairPtr_Destructor(CPair **ppair, s32 flags);
 void CProc_DeletingDestructor(CProc *pproc, s32 flags);
 void UnlinkPairNode(CPair *ppair);
 void func_00256120(CMethod *pmethod);
-extern SLOTHEAP B_004520A8;
-extern SLOTHEAP B_00452170;
 extern SLOTHEAP B_00452188;
 extern SLOTHEAP B_004521A0;
 extern SLOTHEAP B_004521B8;
