@@ -1,5 +1,5 @@
 #include "streamamb.h"
-extern "C" void func_00233088(int, int, int, int, int, int, int);
+#include "sdk_api.h"
 void ApplyStreamAmbParams(STREAMAMB *pamb)
 {
     unsigned grf = pamb->grf;

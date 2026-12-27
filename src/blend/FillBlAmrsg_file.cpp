@@ -23,7 +23,6 @@ void *PvAllocSwImpl__Fi(ALLOCREQ *);
 void *AllocateZeroedFrontMemory(ALLOCREQ *);
 void *AllocateZeroedBackMemory(ALLOCREQ *);
 void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
-void BindAsegChn(ASEG *, ALO *, ASEGCHN *, SO **, XF **);
 QW GetXfDofValue(XF *, const MATRIX4 *);
 void CFramePtr_Assign(void *, void *);
 void ReblendAsegbl(ASEGBL *);

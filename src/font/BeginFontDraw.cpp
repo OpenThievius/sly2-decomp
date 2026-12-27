@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "cfont.h"
 #include "screen.h"
+#include "gifs_api.h"
 
 #define GIF_REG_AD 0xE // the GIF tag's descriptor of a register write
 #define GLYPH_REGISTERS 0x43431 // a glyph's five registers: RGBAQ, then UV and XYZF2 for each of two corners
@@ -28,9 +29,7 @@ enum GsRegister {
 #define CLAMP_BOTH 5
 
 extern "C" {
-void BeginGifRegListTag(GIFS *, int, u64);
 void AddPrimPack__4GIFSiiUl(GIFS *, int, int, u64);
-int AddFontImagesToFrame(CFONT *, GIFS *);
 void PackAD__4GIFSll(GIFS *, int, s64);
 
 // Starts drawing with the font: the scissor of the text box (if any), the font's images, the drawing registers and the

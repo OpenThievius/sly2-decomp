@@ -44,4 +44,12 @@ SLY2_OFFSET_CHECK(XFM, pxf, 0x50);
 SLY2_OFFSET_CHECK(XFM, matLocal, 0x60);
 SLY2_OFFSET_CHECK(XFM, matWorld, 0xA0);
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void UpdateXfmMatWorld(XFM *pxfm);
+}
+#endif
+
 #endif

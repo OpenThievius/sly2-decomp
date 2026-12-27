@@ -22,7 +22,6 @@ QW PosLoWorld(SO *);
 void *CStackFrame_Construct(CSTACKFRAME *);
 void CStackFrame_Destructor(CSTACKFRAME *, int);
 void bevy_camera_follow_push_out(SW *, QW, QW, void *, void *, int *, SO ***);
-QW ConvertCmWorldToScreen(CM *, QW);
 QW ConvertCmScreenToWorld(CM *, QW);
 int FFindCmClearInterval(int, SO **, QW, QW, float *, float *, float);
 void SetResetFlag__FP2CM(CM *);

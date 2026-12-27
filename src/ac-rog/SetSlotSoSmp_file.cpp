@@ -10,6 +10,7 @@
 #include "sw.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "slotso_api.h"
 
 extern unsigned int D_002C0248[4]; /* src/data/ac-rog.cpp: the smoothing constant, read as an SMP */
 
@@ -49,8 +50,6 @@ int FSlotSoFacingHeading(SLOTSO *pso)
 extern "C" QW PosLoWorld(LO *plo);
 
 extern "C" LO *func_001C4AF8(SW *psw, QW pos);
-
-extern "C" void SetSlotSoHeading(SLOTSO *slotSo, f32 radians);
 
 extern "C" SW B_003DD490;
 

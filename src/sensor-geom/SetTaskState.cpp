@@ -19,7 +19,6 @@ int IEpisodeCurrent(void);
 int NPercentComplete(ACT *);
 void NotifyJobTaskState(JOB *, TASK *);
 void *AllocateZeroedBackMemory(ALLOCREQ *);
-void SetTaskStateCascade(TASK *, int);
 void TryAutosave(SAVE *, int);
 }
 static inline ALLOCREQ *Aligned(ALLOCREQ *request)

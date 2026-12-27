@@ -6,11 +6,11 @@
 #include "phys.h"
 #include "wkr.h"
 #include "clq.h"
+#include "util_splice_bif_api.h"
 
 extern "C" {
 QW PosLoWorld(void *);
 QW ApplyConstrLocal(void *, void *, QW);
-QW ClampVectorLength(QW, float);
 extern QW g_2a2da0;
 extern QW g_2a2dc0;
 }

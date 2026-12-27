@@ -7,6 +7,7 @@
 #include "dmachans.h"
 #include "gsenv.h"
 #include "screen.h"
+#include "gifs_api.h"
 #ifndef __mips__
 #include "sw.h"
 extern SW B_003DD490;
@@ -18,7 +19,6 @@ struct GIFS { u8 unknown_0x0[0x30]; };
 /* a host's GIFS is 0x40 bytes (8-byte pointers and vptr): the constructor writes all of it */
 struct GIFS { u8 unknown_0x0[0x40] __attribute__((aligned(8))); };
 #endif
-
 
 extern "C" GIFS *__4GIFS(GIFS *);
 
@@ -40,12 +40,7 @@ extern "C" void EndGifPacket(GIFS *);
 
 extern "C" void PackAD__4GIFSll(GIFS *, s64, s64);
 
-extern "C" void AddGifUvEntry(GIFS *, int, int);
-
-extern "C" void PackXYZF__4GIFSiiii(GIFS *, int, int, int, int);
-
 extern "C" void SendGsPacketAndWait(DMACHANNEL *, QW *);
-
 
 extern "C" int g_2deb24;
 
@@ -60,7 +55,6 @@ extern "C" int g_2dedb0;
 extern "C" int g_2dedb8;
 
 extern "C" DBUFF B_002DEB80;
-
 
 extern "C" void BlendPrevFrame__Fv(void)
 {

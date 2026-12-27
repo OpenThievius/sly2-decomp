@@ -11,7 +11,6 @@ union VU_SCALE { QW q; float g[4]; };
 extern "C" {
 void *PvAllocSlotheapImpl(SLOTHEAP *);
 QW ConvertXfPos(int, XF *, QW);
-void RecalcSwXpMovement(SW *, int, XP **);
 extern float D_FLT_002BFD30;
 extern float D_FLT_002BFD34;
 void PxpAdd(SW *psw, GEOM *pgeomA, GEOM *pgeomB, QW pos, QW vel, float gScale, int arg5, int arg6, int arg7, XP **ppxpHead)

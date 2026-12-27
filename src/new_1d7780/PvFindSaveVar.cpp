@@ -7,7 +7,6 @@ struct SAVEPATH;
 
 extern "C" {
 extern s32 D_002C2D90[];
-int FFindSaveVar(SAVEVARS *psavevars, SAVEPATH *ppath, SAVEVARLOC *psavevarloc);
 char *PvFindSaveVar(SAVEVARS *psavevars, SAVEPATH *ppath, char *base) {
     SAVEVARLOC savevarloc;
     FFindSaveVar(psavevars, ppath, &savevarloc);

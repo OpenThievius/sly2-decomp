@@ -3,9 +3,9 @@
 #include "clock.h"
 #include "goals.h"
 #include "sly2.h"
+#include "goalcmd.h"
 extern "C" {
 float GRandInRange(float, float);
-int GoalBrain_FCmdEqual(GOALCMD *, GOALCMD *);
 void Goal_Pop(GOAL **ppgoal);
 void SetGuardScript(GOAL *, void *, int, int);
 void SetSearchGoal(GOALSEARCH *, GOAL *);

@@ -2,11 +2,11 @@
 #define EE_REGISTER(type, address) (*(type *)(address))
 #include "ps2inline.h"
 #include "alarm.h"
+#include "sdk_api.h"
 extern AlarmState D_002C5A30;
 extern void func_00239AC0(u32);
 extern void func_00239CD8(s64);
 extern void func_00239E68(AlarmSlot *);
-extern AlarmSlot *func_00239EF0(AlarmSlot *);
 
 static inline s64 ReadAlarmTime(void)
 {

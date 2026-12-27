@@ -12,8 +12,6 @@ CRef func_001D8B20(const CRef &value, const char *first, ...);
 CRef func_001D8A38(const char *first, ...);
 int IdCurrentLevel(void);
 int LootId(LOOT *);
-SAVEPATH *PpathCrfodbLoot(CRFODB *);
-SAVEPATH *PpathFindBootyOid(int oid);
 int CploFindSwObjectsByClass(SW *, int, int, int, int, CRFODB **);
 SAVEPATH *func_00143AF0(JT *, int);
 SAVEPATH *func_002109B8(int);

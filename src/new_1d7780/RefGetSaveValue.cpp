@@ -2,7 +2,6 @@
 #include "cref.h"
 #include "savevars.h"
 extern "C" {
-int FFindSaveVar(SAVEVARS *psavevars, SAVEPATH *ppath, SAVEVARLOC *psavevarloc);
 CRef *SetF32__4CReff(CRef *, float);
 CRef *SetScriptValueVector(CRef *, VECTOR *);
 CRef *SetScriptValueQuadratic(CRef *, CLQ *);

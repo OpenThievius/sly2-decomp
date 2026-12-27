@@ -2,9 +2,9 @@
 #include "bentley.h"
 #include "clock.h"
 #include "joy.h"
+#include "sma.h"
 extern "C" {
 int FButtonPressedWithin(JOY *, int, float);
-int IsmsFindSmOptional__FP2SM3OID(SM *, int);
 void SeekSma(void *, int);
 void SetBentleyAimState(BENTLEY *, int);
 void ThrowBentleyBomb(BENTLEY *, int);

@@ -7,6 +7,7 @@
 #include "vu0inline.h"
 #include "stackframe.h"
 #include "cg.h"
+#include "bsp.h"
 
 struct CBSP;
 
@@ -18,7 +19,6 @@ extern float D_002C0C04;
 extern QW g_2a2da0;
 }
 void FindPathAStar(CG *, CGV *, CGV *, int, int *, CGV **);
-void SimplifyApcgvNeighbor(CBSP *, int *, CGV **);
 
 static inline void *PvAllocStack(ALLOCREQ *preq, int cb)
 {

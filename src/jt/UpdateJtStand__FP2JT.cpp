@@ -4,6 +4,7 @@
 #include "ps2inline.h"
 #include "so.h"
 #include "jt.h"
+#include "sma.h"
 struct SM;
 struct ACTADJ;
 struct XMG;
@@ -36,7 +37,6 @@ int func_001430C8(JT *);
 void SetSmaMask(void *, int);
 float GLimitAbs__Fff(float, float);
 void SetStepRadTarget(JT *, float);
-int IsmsFindSmOptional__FP2SM3OID(SM *, int);
 void SeekSma(void *, int);
 int FMatchJtXmg(JT *, void *, void *);
 }

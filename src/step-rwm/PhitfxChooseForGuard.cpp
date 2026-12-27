@@ -7,7 +7,6 @@
 #include "clock.h"
 extern SW B_003DD490;
 extern "C" {
-int func_00208D70(STEPGUARD *);
 int NCompareHitfxForGuard(STEPGUARD *, HITFX *, HITFX *);
 SENSORENTRY *PentryFindSensorLo(SENSOR *, LO *);
 void SetSensorEntryState(SENSOR *, SENSORENTRY *, int);

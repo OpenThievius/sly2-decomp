@@ -5,6 +5,8 @@
 #include "sly2.h"
 #include "types.h"
 #include "bislayout.h"
+#include "sdk_api.h"
+#include "unsorted_api.h"
 #ifndef __mips__
 #include <new> /* host: placement new */
 #endif
@@ -57,11 +59,7 @@ void BufferedFileStream_Destructor(BufferedFileStream *stream, s32 flags) {
 
 extern "C" int sceCdSync(int);
 
-extern "C" int sceCdGetError();
-
 extern "C" int sceCdGetReadPos();
-
-extern "C" void ReadCdDirect__FUiUiPv(unsigned lsn, unsigned csec, void *pvBuffer, int fStream);
 
 static inline int NMin(int first, int second)
 {

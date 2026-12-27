@@ -7,11 +7,11 @@ struct STATE_12C140 {
     u8 unknown_0x9C[0xC0 - 0x9C]; float a[4]; float q0[4]; float b[4]; float q1[4];
 };
 extern "C" {
-int func_0012C0E0(ACRAXIS *acr, float t);
 int FFloatsNear__Ffff(float, float, float);
 }
 extern QW g_2a2dd0;
 #include "ps2inline.h"
+#include "acr_api.h"
 static inline int Near(float a, float b) { return FFloatsNear__Ffff(a, b, 0.0001f); }
 static inline int Near3(QW p, QW q)
 {

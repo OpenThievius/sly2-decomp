@@ -72,4 +72,13 @@ SLY2_OFFSET_CHECK(PAUSEMENU, apage, 0x28);
 SLY2_OFFSET_CHECK(PAUSEMENU, state, 0x1E8);
 #endif
 
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void PauseMenu_Pop(PAUSEMENU *pmenu);
+void func_001AF490(PAUSEMENU *pmenu);
+s32 func_001B0108(PAUSEMENU *pmenu);
+}
+#endif
+
 #endif

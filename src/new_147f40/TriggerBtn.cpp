@@ -3,7 +3,6 @@
 #include "button.h"
 extern "C" void *NewEmitter(int);
 extern "C" void SetEmitterUnpositioned(void *, BUTTON *);
-extern "C" void RunBtnAsegs(BTN *, int);
 void SetBtnButtons__FP3BTN7BUTTONS(BTN *, int);
 void TriggerBtn(BTN *pbtn)
 {

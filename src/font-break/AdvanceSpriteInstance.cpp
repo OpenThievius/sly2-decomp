@@ -10,9 +10,7 @@ extern "C" void ApplySpriteKeySounds(SPRITELABEL *, int, int);
 extern "C" void func_002190F8(SPRITELABEL *, int, int);
 extern "C" void ClearSpriteKeySlots(SPRITELABEL *, int, int);
 extern "C" void PlaceSpriteKeyCharacters(float, float, SPRITELABEL *, int, int, AFFINE2D *, RGBA *, RGBA *);
-extern "C" void RemoveMovieCharacter(MOVIECHAR *, SLOT *);
 extern "C" void CombineColorTransforms(RGBA *, RGBA *, RGBA *, RGBA *, RGBA *, RGBA *);
-extern "C" void UpdateMovieCharacter(MOVIECHAR *, SLOT *, float, AFFINE2D *, RGBA *, RGBA *);
 
 static inline AFFINE2D Mult(const AFFINE2D &child, const AFFINE2D &parent)
 {

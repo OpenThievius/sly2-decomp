@@ -5,9 +5,9 @@
 #include "sly2.h"
 #include "splicehandles.h"
 #include "m2c_macros.h"
+#include "new_256f48_api.h"
 
 extern "C" {
-CProc *PprocNew(void);
 void func_00257038(PROCHANDLE *h, CProc *p);
 void CFramePtr_Assign(CFrame **h, CFrame *f);
 void PairHandle_Assign(CPair **h, CPair *p);

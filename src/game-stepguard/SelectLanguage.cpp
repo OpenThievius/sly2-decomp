@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sw.h"
 #include "titlemenu.h"
+#include "ub_light_api.h"
 
-extern "C" void func_001A2BD0(int);
 extern "C" void RequestTransition(SW *, int, int, int, int, int);
 extern "C" SW B_003DD490;
 

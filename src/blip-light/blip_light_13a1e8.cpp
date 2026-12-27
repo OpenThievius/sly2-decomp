@@ -38,7 +38,6 @@ int FIsLoInWorld(LO *);
 QW PosLoWorld(LO *);
 MATRIX3Q *PmatLoWorld(LO *);
 int FInsideCmFrustrum(CM *, QW, QW);
-int FInsideCmMrd(CM *, QW, float *, float);
 VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *, QW);
 DRAWENTRY *AddDrawEntry();
 void func_0013A688(BLIPG *);

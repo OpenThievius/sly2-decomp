@@ -34,4 +34,12 @@ SLY2_SIZE_CHECK(GADGETMENU, 0x54);
 SLY2_OFFSET_CHECK(GADGETMENU, page, 0x40);
 SLY2_OFFSET_CHECK(GADGETMENU, agme, 0x50);
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+GADGETMENUENTRY *GadgetMenu_PgmeFind(GADGETMENU *menu, int id);
+}
+#endif
+
 #endif

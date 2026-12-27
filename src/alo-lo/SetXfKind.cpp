@@ -2,8 +2,8 @@
 #include "sly2.h"
 #include "alo.h"
 #include "xf.h"
+#include "alo_lo_api.h"
 
-extern "C" int FXfKindDynamic(int kind);
 extern "C" int FXfKindHasVelocity(int kind);
 extern "C" int FXfKindStatic(int kind);
 extern "C" MATRIX4 GetXfLocalRateMatrix(XF *);

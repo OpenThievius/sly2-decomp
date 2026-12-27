@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "sdk_api.h"
+
 extern "C" int ClassifyMemoryCardCallResult(int);
 extern "C" int ClassifyMemoryCardSyncResult(int);
 extern "C" int MapMemoryCardErrorCode(int, int);
-extern "C" int sceMcSync(int, int *, int *);
 
 /* the game's card result codes (MapMemoryCardErrorCode) */
 enum {

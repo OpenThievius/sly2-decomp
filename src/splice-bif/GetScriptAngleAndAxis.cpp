@@ -2,12 +2,12 @@
 #include "sly2.h"
 #include "cref.h"
 #include "pairhandle.h"
+#include "util_splice_bif_api.h"
 struct CFrame;
 extern "C" {
 CPair *PpairNew(void);
 CRef *SetF32__4CReff(CRef *, float);
 CRef *ConstructScriptValueChain(CRef *, CPair *);
-float ComputeAngleBetweenVectors(QW first, QW second, QW *normal);
 }
 
 // Script built-in: a list of two, the angle between two vectors in radians and the unit vector it turns about.

@@ -246,11 +246,7 @@ extern "C" int CGc_FFindScreen(void *);
 
 extern "C" int func_001B0160(PAUSEMENU *);
 
-extern "C" int func_001B0108(PAUSEMENU *);
-
 extern "C" void SetMemoryCardDisplayMode(MEMCARDMENU *, int);
-
-extern "C" void PauseMenu_Pop(PAUSEMENU *);
 
 extern "C" void StartNewGame(void *);
 
@@ -314,8 +310,6 @@ extern "C" void func_001ACFE0(MEMCARDMENU *menu)
 #endif
     }
 }
-
-extern "C" void StartBackgroundJob(MEMCARD *, MCPMFARG);
 
 extern "C" void func_001AD3E0();
 

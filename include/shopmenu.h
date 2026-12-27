@@ -51,4 +51,13 @@ SLY2_SIZE_CHECK(SHOPMENU, 0x268);
 SLY2_OFFSET_CHECK(SHOPMENU, isel, 0x24C);
 SLY2_OFFSET_CHECK(SHOPMENU, labelDown, 0x264);
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void ShopMenu_BuildList(SHOPMENU *menu);
+void ShopMenu_Select(SHOPMENU *pshop, int isel);
+}
+#endif
+
 #endif

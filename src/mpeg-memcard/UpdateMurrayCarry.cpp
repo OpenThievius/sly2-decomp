@@ -16,7 +16,6 @@ int FButtonPressedWithin(JOY *, int, float);
 int FGadgetAcquired(int);
 int GrfbtnVjoyPressedWithin(JOY *, int, float);
 void SetJmpState(void *, int, int, int);
-void SetMurrayCarryState(MURRAY *, int);
 void SetMurrayState(MURRAY *, int);
 void SetRunBlendU(void *, float);
 void SetStepRadTarget(MURRAY *, float);

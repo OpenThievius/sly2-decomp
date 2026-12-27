@@ -8,8 +8,6 @@ void SetHandsOff(void *, int);
 void ClearHandsOff(void *, int);
 void SetBlotState(BLOT *, int);
 void SetWantedBlotState(BLOT *, int);
-void ShopMenu_BuildList(SHOPMENU *);
-void ShopMenu_Select(SHOPMENU *, int);
 void *NewEmitter(int);
 void SetEmitterUnpositioned(void *, int);
 extern SW B_003DD490;

@@ -3,7 +3,6 @@
 struct TMP { union { AFFINE2D dummy; struct { RGBA t0; char p0[12]; RGBA t1; char p1[12]; } c; } v; union { AFFINE2D lerped; struct { RGBA t2; char p2[12]; RGBA t3; } c; } u; };
 extern "C" void ClearSle(void *);
 extern "C" void CombineColorTransforms(RGBA *, RGBA *, RGBA *, RGBA *, RGBA *, RGBA *);
-extern "C" void UpdateMovieCharacter(MOVIECHAR *, SLOT *, float, AFFINE2D *, RGBA *, RGBA *);
 
 static inline AFFINE2D Mult(const AFFINE2D &child, const AFFINE2D &parent)
 {

@@ -17,6 +17,7 @@
 #include "matrix3q.h"
 #include "sw.h"
 #include "vu0class.h"
+#include "util_splice_bif_api.h"
 
 extern "C" void CloneAct(void *);
 
@@ -42,7 +43,6 @@ unsigned ReadBufferedU8(Bis *);
 int ReadBufferedS16(Bis *);
 void ReadBufferedVector3(Bis *, void *);
 void *AllocateZeroedFrontMemory(ALLOCREQ *);
-void InitIkLimb(IKLIMB *);
 void *func_0012DD28(ALO *, XF *, int, void *);
 }
 
@@ -113,8 +113,6 @@ extern "C" void RefreshAloIkLimbLengths(SO *pso)
     }
 }
 
-extern "C" float ComputeAngleBetweenVectors(QW, QW, QW *);
-
 extern "C" QW ConvertXfVec(XF *, XF *, QW);
 
 static inline QW TransformPointMatrix(QW point, const MATRIX4 &mat)
@@ -144,7 +142,6 @@ extern "C" {
 float acosf(float);
 QW ConvertXfVec(XF *, XF *, QW);
 MATRIX3Q LoadRotateMatrixRad(QW, float);
-float ComputeAngleBetweenVectors(QW, QW, QW *);
 void *__as__6VECTORG9VU_VECTOR(void *, QW);
 }
 

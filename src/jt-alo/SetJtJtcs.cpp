@@ -9,6 +9,7 @@
 #include "clock.h"
 #include "vu0inline.h"
 #include "xf.h"
+#include "sma.h"
 
 struct PART : SO {
 };
@@ -23,7 +24,6 @@ extern "C" void ApplyAsegToHandle(ASEG *paseg, SLY *psly, int grf, ASEGA **ppase
 extern "C" void Carry_SetState(void *pcarry, int carrys);
 extern "C" void ChooseJtSweepTarget__FP2JTP2BLP6ASEGBL(SLY *psly, BL *pbl, ASEGBL *pasegbl);
 extern "C" QW ConvertAloPos(LO *ploFrom, LO *ploTo, QW pos);
-extern "C" int IsmsFindSmOptional__FP2SM3OID(SM *psm, int oid);
 extern "C" AMB *NewEmitter(int sfx);
 extern "C" QW PosLoWorld(LO *plo);
 extern "C" void SeekSma(void *psma, int oid);

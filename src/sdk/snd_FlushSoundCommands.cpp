@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
 #include "sndcall.h"
+#include "sdk_api.h"
 extern "C" {
 extern char *D_002C4640;
 extern int D_002C4654;
@@ -21,7 +22,6 @@ extern void (*D_002C4650)(int);
 int snd_GotReturns__Fv(void);
 void FlushCache(int);
 void snd_SendCurrentBatch__Fv(void);
-int snd_StreamSafeCdSync(int);
 
 int snd_FlushSoundCommands(void) {
     if (D_002C4640 != 0) {

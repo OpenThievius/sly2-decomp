@@ -4,12 +4,12 @@
 #include "ps2inline.h"
 #include "lm.h"
 #include "goalpatrol.h"
+#include "cm.h"
 struct CM;
 extern "C" {
 void *PpoSwFocusBase(void *);
 QW PosLoWorld(void *);
 void FindCrvClosestPointAll(void *, QW, void *, QW *, void *, void *, float *);
-QW ConvertCmWorldToScreen(CM *, QW);
 }
 int FCheckLm(LM *, float);
 extern "C" char B_003DD490[];

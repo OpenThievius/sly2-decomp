@@ -6,6 +6,7 @@
 #include "tn.h"
 #include "crv.h"
 #include "tnfn.h"
+#include "sdk_api.h"
 
 #define TWO_PI 6.2831855f
 enum FTND { FTND_X, FTND_FORWARD, FTND_MIRROR };
@@ -26,7 +27,6 @@ QW ComputePolarOffset(float rad, float sXY, float sZ);
 void GetPathPosFromS(CRV *, float, VECTOR *, VECTOR *);
 MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW vecY, QW vecZ);
 QW ConvertAloPos(void *, void *, QW);
-float fmodf(float, float);
 extern QW g_2a2dc0;
 }
 

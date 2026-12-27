@@ -9,7 +9,6 @@
 extern "C" {
 void *memset(void *, int, unsigned int);
 void *AllocateBackMemory(ALLOCREQ *);
-void BindAsegChn(ASEG *, ALO *, ASEGCHN *, SO **, XF **);
 MATRIX4 BuildXfLocalMatrix(XF *, QW);
 MATRIX4 BuildXfAngularRateMatrix(XF *, MATRIX4 *, QW, QW);
 MATRIX4 BuildXfLinearRateMatrix(XF *, QW);

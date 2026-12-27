@@ -1,14 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "cmpeg.h"
+#include "sdk_api.h"
 extern "C" void snd_PauseAllSoundsInGroup(unsigned int);
 extern "C" void StopStream(void *);
 extern "C" void func_00227788(void *);
 extern "C" void snd_StopAllStreams(void);
 extern "C" int snd_FlushSoundCommands(void);
 extern "C" int snd_StreamSafeCheckCDIdle(int);
-extern "C" int snd_StreamSafeCdSync(int);
 extern "C" int snd_GetMasterVolume(int);
-extern "C" void snd_SetMasterVolume(int, int);
 extern "C" char B_003DD040;
 extern "C" char B_004435F0;
 extern CMpeg B_002F66B0;

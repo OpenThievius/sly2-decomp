@@ -3,7 +3,6 @@
 #include "cref.h"
 #include "job.h"
 extern "C" CRef RefGetGameSaveValue(void *, SAVEDATA *);
-extern "C" void ApplyTaskState(TASK *, int);
 void RestoreTaskStateFromSave(TASK *task)
 {
     int state = 0;

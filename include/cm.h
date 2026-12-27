@@ -166,4 +166,14 @@ typedef char check_CM_cplookat[((unsigned int)&((CM *)0)->cplookat == 0x600) ? 1
 typedef char check_CM_tJolt[((unsigned int)&((CM *)0)->tJolt == 0x618) ? 1 : -1];
 typedef char check_CM_sStereoTarget[((unsigned int)&((CM *)0)->sStereoTarget == 0x624) ? 1 : -1];
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+QW ConvertCmWorldToScreen(CM *camera, QW position);
+int FInsideCmMrd(CM *pcm, QW offset, float *pt, float radius);
+void UpdateCmLast(CM *pcm);
+}
+#endif
+
 #endif

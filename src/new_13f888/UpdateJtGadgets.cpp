@@ -8,7 +8,6 @@ int FButtonPressedWithin(JOY *, int, float);
 int GetJtPower(JT *);
 void *NewEmitter(int);
 void SetEmitterUnpositioned(void *, int);
-void SetJtGadgetSlotState(JT *, GADGETSLOT *, int);
 extern GADGETDEF D_002BCD00[];
 extern int D_002C3258[];
 void UpdateJtGadgets(JT *self)

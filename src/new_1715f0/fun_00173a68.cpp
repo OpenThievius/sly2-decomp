@@ -7,6 +7,7 @@
 #include "vu0inline.h"
 #include "clock.h"
 #include "matrix3q.h"
+#include "so_sm_api.h"
 
 struct MESSAGE { void **ppactor; };
 
@@ -16,7 +17,6 @@ void UpdateLo(GUARDSPAWNER *);
 QW PosSpawnerFocus(GUARDSPAWNER *);
 void func_00173D18(GUARDSPAWNER *, QW);
 void *PpoSwFocusBase(SW *);
-ALERT *PalertFind(void *);
 GUARDSPAWNSLOT *func_00173E78(GUARDSPAWNER *, void *);
 GUARDSPAWNPOINT *func_00173F18(GUARDSPAWNER *, QW, QW *, MATRIX3Q *, int *);
 void func_00173928(GUARDSPAWNER *, GUARDSPAWNSLOT *, int, int);

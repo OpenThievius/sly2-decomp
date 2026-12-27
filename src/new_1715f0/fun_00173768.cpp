@@ -13,7 +13,6 @@ struct OBSERVE {
 
 extern CM B_002DDF40;
 extern "C" const float RO_002BE5B8, RO_002BE5BC, RO_002BE5C0, RO_002BE5C4, RO_002BE5C8;
-extern "C" QW ConvertCmWorldToScreen(CM *, QW);
 extern "C" int FInScreenBox(QW, float);
 extern "C" int PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int, QW, QW, int, int, int);
 

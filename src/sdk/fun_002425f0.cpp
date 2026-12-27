@@ -3,6 +3,7 @@
 #include "ee.h"
 #include "sifremote.h"
 #include "interrupts.h"
+#include "sdk_api.h"
 extern "C" {
 extern SifRpcClient B_00450510;
 extern int B_00450550;
@@ -18,7 +19,6 @@ void sceSifInitRpc(int);
 int PollSema(int);
 void SignalSema(int);
 void func_00236960(const char *, ...);
-void func_00241A30(void);
 void func_0023B170(void *, int);
 int sceCdDiskReady(int);
 

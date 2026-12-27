@@ -8,10 +8,10 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "vectorquad.h"
+#include "slotso_api.h"
 
 struct DIFFICULTY;
 struct AMB;
-
 
 extern SW B_003DD490;
 extern DIFFICULTY B_002DE578;
@@ -24,7 +24,6 @@ void InvalidateXfSegment(SO *, XF *);
 void func_0022C818(SO *, XF *);
 float GRandInRange(float, float);
 void ConvertOffsetToSpherical(QW, float *, float *, float *);
-void SetSlotSoHeading(SLOTSO *, f32);
 void SetSlotSoSmp(SLOTSO *, float);
 QW PosLoWorld(LO *);
 void FindCrvClosestPointAll(CRV *, QW, void *, QW *, void *, float *, float *);

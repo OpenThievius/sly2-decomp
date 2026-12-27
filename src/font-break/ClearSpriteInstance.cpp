@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "fbsprite.h"
 extern "C" void ClearMovieSlot(SLOT *);
-extern "C" void RemoveMovieCharacter(MOVIECHAR *, SLOT *);
 extern "C" void ClearSpriteInstance(SPRITE *psprite, int iinst)
 {
     SPRITEINST *pinst = (SPRITEINST *)(iinst * 0x18 + (sptr)psprite->insts);

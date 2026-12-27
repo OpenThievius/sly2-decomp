@@ -9,9 +9,9 @@
 #include "sw.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "so.h"
 
 extern "C" {
-void RemoveSoGeomsFromOxa(SO *);
 void AddSoGeomsToOxa(SO *);
 LO *PloFindSwObject_thunk(SW *, int, int, LO *);
 int FIsBasicDerivedFrom(void *, int);

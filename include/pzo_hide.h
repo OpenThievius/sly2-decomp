@@ -268,4 +268,12 @@ extern struct DL B_003E13FC; /* ATTACHCYL */
 extern struct DL B_003E1408; /* ATTACHFLAT */
 extern struct DL B_003E1414; /* ATTACHPT */
 extern struct DL B_003E1438; /* ATTACHZONE */
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void SwarmGroup_LayoutBands(SWARM *, SWARMGROUP *group);
+}
+#endif
+
 #endif

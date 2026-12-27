@@ -12,13 +12,14 @@
 #include "sl.h"
 #include "saa.h"
 #include "shd.h"
+#include "sdk_api.h"
+#include "util_api.h"
 #ifndef __mips__
 #include "sw.h"
 extern SW B_003DD490;
 #endif
 
 struct BufferedStream;
-
 
 extern CLASSINFO D_002BAAE8[];
 
@@ -239,7 +240,6 @@ extern "C" void InitLoop__FP4LOOPP4SAAF(LOOP *loop, SAAF *saaf)
     loop->cur = pause;
 }
 
-
 float GModPositive(float, float);
 
 extern "C" void SetSaiIframe_1EDC40(SAA *, int);
@@ -374,8 +374,6 @@ struct SHUFFLE : SAA {
     /* 0x54 */ float dtMax;
     /* 0x58 */ float dtPause;
 };
-
-extern "C" int NRandInRange(int, int);
 
 extern "C" void SetSaiIframe_1EDFE0(SAA *, int);
 
@@ -540,7 +538,6 @@ extern "C" void SetEyesClosed__FP4EYESf(EYES *eyes, f32 closed) {
     SetSaiIframe_1EE3B0(eyes, (s32) eyes->pos);
 }
 
-
 extern "C" int FMatchesSaaOid_1EE420(SAA *, SHD *);
 
 int PsaiFromEyesShd__FP4EYESP3SHD(EYES *eyes, SHD *shd)
@@ -571,8 +568,6 @@ extern "C" void InitScroller__FP8SCROLLERP4SAAF(SCROLLER *scroller, SAAF *saaf) 
     scroller->masterV = 1.0f;
     scroller->masterU = 1.0f;
 }
-
-extern "C" float fmodf(float, float);
 
 extern "C" void SetSaiDuDv_1EE4E0(SAA *, float, float);
 
@@ -648,7 +643,6 @@ extern "C" float UCompleteCircler__FP7CIRCLER(CIRCLER *circler)
 {
     return GModPositive__Fff_1EE768(g_2dded0_1EE768 * circler->sw, 6.2831855f) * 0.15915494f;
 }
-
 
 extern "C" void func_001EC718_1EE7B0(ENTRY *);
 

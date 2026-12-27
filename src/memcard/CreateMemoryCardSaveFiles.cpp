@@ -17,7 +17,6 @@ int FUN_0018c1e8(const MOVIE *);
 #endif
 int CreateSaveDirectory(SAVE *);
 int InitAndWriteSaveSlot(SAVE *, SLOT *);
-void BuildSlotFilePath(SAVE *, SLOT *, char *);
 s32 DeleteMemcardFile(SAVE *, const char *);
 void SetMemoryCardDisplayMode(MEMCARDMENU *, int);
 extern MEMCARDMENU B_002E6550;

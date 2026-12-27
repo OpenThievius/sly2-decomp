@@ -10,7 +10,6 @@ extern "C" const char RO_002A7A18[];
 extern "C" const char RO_002A7A28[];
 extern "C" int sprintf(char *, const char *, ...);
 extern "C" char *strcpy(char *, const char *);
-extern "C" GADGETMENUENTRY *GadgetMenu_PgmeFind(GADGETMENU *, int);
 extern "C" void *PpoSwFocusBase(void *);
 extern "C" int IslotJtGadget(void *, int);
 const char *PchzStringFromId(void *, int);

@@ -29,7 +29,6 @@ void MeasureCrv(CRV *);
 void func_001D2420(VEHICLE *);
 void func_001D2490(VEHICLE *);
 int FFindPathzoneCrv(PATHZONE *, QW, QW, CRV *);
-int FVehicleGunHasAmmo(VEHICLEGUN *);
 int func_00227C90(LO *, QW);
 QW GetXfDofValue(XF *, MATRIX4 *);
 float RadNormalize__Ff(float);

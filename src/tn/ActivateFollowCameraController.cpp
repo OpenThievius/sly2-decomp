@@ -6,7 +6,8 @@
 #include "cm.h"
 #include "tn.h"
 #include "tnfn.h"
-
+#include "cplcy.h"
+#include "emitter_font_api.h"
 
 extern "C" {
 void ActivateCplcy(CPLCY *pcplcy, SO *pso, void *pv); /* CPLCY::Activate (slot 2); the base does not read pv */
@@ -14,9 +15,7 @@ void UpdateStepXfWorld__FP4STEP(TNFN *ptnfn);
 void GetCmCpdefi__FP2CMP2SOfP6CPDEFI(CM *pcm, SO *pso, CPDEFI *pcpdefi);
 void GetTnfnNose__FP4TNFNP6CPDEFIP6VECTORP2TN(TNFN *ptnfn, CPDEFI *pcpdefi, QW *pposNose, TN *ptn);
 int FIsBasicDerivedFrom(void *pbasic, int cid);
-int FIsCidDerivedFrom(int cid, int cidBase);
 void FindCrvClosestPointAll(void *pcrv, QW pos, int arg2, QW *pposClosest, int arg4, int arg5, float *psClosest);
-void UpdateCameraZoneRailPosition(CPTN *pcptn, CPDEFI *pcpdefi);
 void ConvertOffsetToSpherical(QW vector, float *pradPan, float *pradTilt, float *psRadius);
 QW ComputeDirectionFromAngles(float radPan, float radTilt, float sRadius);
 void SetResetFlag__FP2CM(CM *pcm);

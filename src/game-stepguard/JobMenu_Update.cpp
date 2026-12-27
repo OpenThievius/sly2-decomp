@@ -1,9 +1,9 @@
 #include "jobmenu.h"
 #include "blot.h"
 #include "joy.h"
+#include "po_screen_api.h"
 extern "C" {
 void Menu_Update(JOBMENU *);
-int func_002127C8();
 void SetBlotState(BLOT *, int);
 void SetWantedBlotState(BLOT *, int);
 int FJoyButtonPressed(JOY *, int);

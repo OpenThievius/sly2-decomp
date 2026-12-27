@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "acr.h"
-extern "C" int func_0012BB70(ACRBL *, float);
 extern "C" void EvaluateBezierPos__FfffP6VECTORN63(float, float, float, QW, QW, QW, QW, QW *, QW *, QW *);
 extern "C" void func_0012BE68(ACRBL *pacrbl, float t, float svt, QW *pvecPos, QW *pvecVel)
 {

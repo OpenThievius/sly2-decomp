@@ -325,8 +325,6 @@ extern "C" void SetWantedBlotState(BLOT *, int);
 
 extern "C" void bevy_camera_follow_activity(void *, int, int);
 
-extern "C" void bevy_ui_binoc_recon_202768(BINOCRECON *, int);
-
 extern "C" void func_0019D948();
 
 extern "C" int PlayBlotSpriteLabel(BLOT *, int);

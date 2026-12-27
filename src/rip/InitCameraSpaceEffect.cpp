@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "sly2.h"
 #include "ripkinds.h"
+#include "cm.h"
 struct CM;
 
 extern "C" float GRandInRange(float, float);
-extern "C" QW ConvertCmWorldToScreen(CM *, QW);
 extern CM B_002DDF40;
 extern QW D_002BBB50;    /* (1, 0, 0, 0): opaque for its whole life */
 extern float D_002C2000; /* its life in seconds */

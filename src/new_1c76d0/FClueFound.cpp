@@ -3,7 +3,6 @@
 #include "stackframe.h"
 #include "savevars.h"
 extern "C" {
-SAVEPATH *PpathClueFlag(int);
 CRef RefGetGameSaveValue(void *, SAVEDATA *);
 }
 static inline int GetSaveInt_1C7BB8(void *path)

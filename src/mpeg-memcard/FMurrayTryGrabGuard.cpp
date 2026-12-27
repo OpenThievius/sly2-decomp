@@ -15,7 +15,6 @@ extern "C" int FCheckLm__FP2LMf(LM *, float);
 extern "C" void GoalAnimLeap_SetState(GOALGRAB *, int);
 extern "C" void StartMurrayLiftGuard(MURRAY *, LO *);
 extern "C" void SetMurrayState(MURRAY *, int);
-extern "C" void SetMurrayAttackState(MURRAY *, int);
 extern LM D_002C09B0;
 extern LM D_002C09C0;
 extern float D_FLT_002C09AC;

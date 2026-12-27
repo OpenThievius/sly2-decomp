@@ -3,7 +3,6 @@
 #include "gamesave.h"
 #include "job.h"
 extern "C" int FTaskComplete(TASK *);
-extern "C" void SaveJobVariables(JOB *);
 /* Stores a task's counters, completion flag and state through the save paths the task has, then its job's. */
 extern "C" void SaveTaskVariables(TASK *task)
 {

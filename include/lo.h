@@ -203,4 +203,13 @@ SLY2_OFFSET_CHECK(SCOPE, sl, 0x18);
 #define SLY2_OFFSET_CHECK(type, field, offset) extern int sly2_layout_check_skipped
 #define SLY2_SIZE_CHECK(type, size) extern int sly2_layout_check_skipped
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void func_001A53A0(LO *plo);
+void func_00228170(LO *plo);
+}
+#endif
+
 #endif

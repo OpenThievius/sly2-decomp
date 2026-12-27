@@ -7,7 +7,6 @@ extern "C" void PresetStepAccel(MURRAY *);
 extern "C" void bevy_player_p18_gadget_glide_force(void *);
 void PresetJtAccelHide(JT *);
 extern "C" void PresetJtAccelZap(void *);
-void PresetJtAccelPipe(JT *);
 extern "C" void func_001B6CC0(MURRAY *);
 void PresetMurrayAccel(MURRAY *self) {
     if (self->state == 20) {

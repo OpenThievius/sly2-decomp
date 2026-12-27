@@ -10,7 +10,6 @@
 extern "C" {
 QW PosLoWorld(void *);
 void Goal_FillVjoy(GOAL *, JOY *);
-void UpdateVjoyPressTimes(JOY *);
 float atan2f(float, float);
 extern const LM g_2a4e58;
 }

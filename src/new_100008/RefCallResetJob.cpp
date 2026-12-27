@@ -2,8 +2,8 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
+#include "job.h"
 struct JOB;
-extern "C" void ResetJob(JOB *);
 
 extern "C" CRef RefCallResetJob(JOB *object, int count, CRef *args)
 {

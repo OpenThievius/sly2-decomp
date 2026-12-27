@@ -132,8 +132,6 @@ extern "C" int CploFindSwObjectsByClass(void *, int, int, int, int, void *);
 
 extern "C" void DeliverJtLoot(void *);
 
-extern "C" int IsmsFindSmOptional__FP2SM3OID(SM *, int);
-
 extern "C" int OidFromSmIsms(SM *, int);
 
 extern "C" void StepHubState_1D7480(HUB *, int);
@@ -145,7 +143,6 @@ extern "C" void bevy_player_p18_gadget_refill(void *, int);
 extern "C" void ResetPadStepRepeat(void *);
 
 extern "C" CRef func_001D8A38(const char *, int);
-
 
 extern "C" void func_001F1448(SM *, HUB *, int, int, int *);
 

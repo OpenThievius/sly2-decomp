@@ -25,6 +25,8 @@
 #include "cstackframe.h"
 #include "vectorquad.h"
 #include "water.h"
+#include "alo_lo_api.h"
+#include "so_api.h"
 
 extern "C" void InitSo();
 
@@ -171,8 +173,6 @@ extern "C" int CpartCollectAlo(SO *, int (*)(void *, void *), void *, void *);
 extern "C" int func_00229D60(void *, void *);
 
 extern "C" int GetSoNoXpsAll(SO *);
-
-extern "C" int FXfKindDynamic(int);
 
 extern "C" float UGetWaterSubmerged(WATER *pwater, SO *pso, VECTOR *pposSurface, VECTOR *pnormal);
 
@@ -499,10 +499,6 @@ extern "C" int FFloatsNear__Ffff(float, float, float);
 extern "C" QW ApplyConstrLocal(void *, void *, QW);
 
 extern "C" void AddSoAcceleration(SO *, QW);
-
-extern "C" void AddSoAngularAcceleration(SO *, QW);
-
-extern "C" int FXfKindDynamic(int);
 
 extern "C" void AccelSoTowardPosSpring(SO *, QW, CLQ *, QW, CLQ *);
 

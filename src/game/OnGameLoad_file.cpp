@@ -31,21 +31,11 @@ extern "C" void FillScreenRect__FP4RGBAP4GIFSffff(RGBA *prgba, GIFS *pgifs, floa
 /* a text to draw (font/, screen-font/): InitMovieText fills all of it, 0xA0 bytes */
 struct SCREENTEXT { u8 unknown_0x0[0xA0]; };
 
-extern "C" QW ConvertCmWorldToScreen(CM *, QW);
-
 extern "C" float GLimitLm__FP2LMf(LM *, float);
 
 extern "C" SCREENTEXT *InitMovieText(SCREENTEXT *, char *, float);
 
-extern "C" void CTextBox_SetPos(CTextBox *, float, float);
-
-extern "C" void CTextBox_SetSize(CTextBox *, float, float);
-
 extern "C" void CTextBox_SetTextColor(CTextBox *, RGBA *);
-
-extern "C" void CTextBox_SetHorizontalJust(CTextBox *, int);
-
-extern "C" void CTextBox_SetVerticalJust(CTextBox *, int);
 
 extern "C" void CMovieText_GetExtents(SCREENTEXT *, float *, float *);
 

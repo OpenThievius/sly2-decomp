@@ -6,7 +6,6 @@
 #include "sw.h"
 extern "C" {
 void RemoveLoHierarchy(SO *);
-void RemoveSoGeomsFromOxa(SO *);
 void CancelSwCallbacks(SW *, unsigned, SO *, PMFARG, int);
 void func_001F37C8(SO *, int);
 extern SW B_003DD490;

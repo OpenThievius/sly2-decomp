@@ -11,7 +11,6 @@ extern "C" {
 void Goal_FillVjoy(GOALFOLLOWCRVVJOY *, JOY *);
 QW PosLoWorld(void *);
 int FIsBasicDerivedFrom(void *, int);
-void UpdateVjoyPressTimes(JOY *);
 float atan2f(float, float);
 extern QW g_2a2dc0;
 extern LM g_2bbb60;

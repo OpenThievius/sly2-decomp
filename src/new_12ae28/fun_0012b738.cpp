@@ -2,7 +2,6 @@
 #include "sly2.h"
 #include "acr.h"
 extern "C" {
-int IkeyFindAcrb(ACRB *, float);
 int FFloatsNear__Ffff(float, float, float);
 }
 extern QW g_2a2dd0;

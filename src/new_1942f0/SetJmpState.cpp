@@ -7,11 +7,10 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "jmp.h"
-
+#include "jmp_api.h"
 
 extern "C" {
 void SetJmpBodyState(JMP *pjmp, int jmpbs, void *param);
-QW GetJmpLaunchVelocity(JMP *pjmp, int kind);
 void SetStepGravityRatio__FP4STEPf(STEP *pstep, float ratio);
 QW ComputePolarOffset(float rad, float sXY, float sZ);
 void ConvertOffsetToCylindrical(QW vec, float *prad, float *psXY, float *psZ);

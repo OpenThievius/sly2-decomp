@@ -14,6 +14,8 @@
 #include "vu0inline.h"
 #include "vectorops.h"
 #include "ps2inline.h"
+#include "util_api.h"
+#include "util_splice_bif_api.h"
 
 /* the target object (class 0x12: InitTarget sets the kinds of attack it takes, src/break-text/InitTarget_file.cpp) */
 struct TARGET : LO {
@@ -30,7 +32,6 @@ extern "C" {
 JT *PpoSwFocusBase(SW *);
 QW PosLoWorld(void *);
 float GRandInRange(float, float);
-int NRandInRange(int, int);
 int FSwHandsOff(SW *);
 int FIsBasicDerivedFrom(void *, int);
 void func_00208540(STEPGUARD *, LO *);
@@ -38,7 +39,6 @@ int FStgSwitchDone(STGSWITCH *);
 int CploFindSwObjectsByClass(SW *, int, int, LO *, int, TARGET **);
 QW ComputeDirectionFromAngles(float, float, float);
 QW ComputePolarOffset(float, float, float);
-float ComputeAngleBetweenVectors(QW, QW, QW *);
 float atan2f(float, float);
 extern SW B_003DD490;
 #ifdef __mips__

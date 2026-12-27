@@ -3,7 +3,6 @@
 
 extern "C" {
 void PostLoLoad();
-f32 SRadiusCrv(CRV *);
 extern f32 RO_002C1EC0;
 
 void Pipe_PostLoLoad(CRV *crv) {

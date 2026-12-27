@@ -7,6 +7,7 @@
 #include "pipe.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "util_splice_bif_api.h"
 
 extern "C" {
 float SMinCrv(CRV *);
@@ -18,7 +19,6 @@ float func_001E6728(CRV *, float);
 void GetPathPosFromS(CRV *, float, QW *, QW *);
 MATRIX3Q BuildRotateVectorsMatrix(QW, QW);
 QW bevy_camera_follow_track_heading_weight(void *, void *, QW);
-QW GetPerpendicularVector(QW);
 extern QW g_2a2da0;
 extern QW g_2a2dc0;
 }

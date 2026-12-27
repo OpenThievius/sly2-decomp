@@ -3,9 +3,9 @@
 #include "sly2.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "crv.h"
 struct CRV;
 extern "C" {
-float SRandNearCrv(CRV *pcrv, float s, float ds);
 void GetPathPosFromS(CRV *pcrv, VECTOR *ppos, VECTOR *pnormTangent, float s);
 float GRandInRange(float gMin, float gMax);
 extern QW g_2a2dc0;

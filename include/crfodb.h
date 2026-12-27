@@ -18,4 +18,12 @@ struct CRFODB : LO {
     /* 0x194 */ struct LOOT *ploot; /* Crfodb_SpawnLoot, Crfodb_OnGrab: the loot it carries */
     u8 unknown_0x198[0x8];
 };
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void Crfodb_SpawnLoot(CRFODB *pguard, int nUnused);
+}
+#endif
+
 #endif

@@ -10,12 +10,11 @@
 #include "wkr.h"
 #include "ps2inline.h"
 #include "stepguard.h"
+#include "guard.h"
 
 // FALLCHECK and GUARDDAMAGE (guard.h), SRC_DAMAGE (stepguard.h)
 
 extern "C" struct SO *PaloAbsorbWkr(WKR *);
-
-extern "C" void SetFallCheckState(FALLCHECK *self, int state);
 
 void SetFallCheckState(FALLCHECK *self, int state)
 {
@@ -66,7 +65,6 @@ void func_0020D1C8(GUARDDAMAGE *pdamage)
 extern "C" QW PosLoWorld(void *);
 
 extern "C" void SetGuardDamageState(GUARDDAMAGE *, int);
-
 
 extern "C" float D_002C3E58;
 

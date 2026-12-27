@@ -10,7 +10,6 @@ extern "C" {
 void Goal_FillVjoy(GOALPARTNERATTACK *, JOY *);
 QW PosLoWorld(void *);
 float atan2f(float, float);
-void UpdateVjoyPressTimes(JOY *);
 }
 
 extern "C" void func_00146560(GOALPARTNERATTACK *pgoal, JOY *pvjoy)

@@ -7,6 +7,7 @@
 #include "vu0inline.h"
 #include "ps2inline.h"
 #include "link.h"
+#include "pathzone.h"
 
 struct PATHZONE;
 
@@ -15,7 +16,6 @@ QW PosLoWorld(void *);
 float atan2f(float, float);
 QW func_001C1EC0(GOALTARGET *, QW);
 QW ComputePolarOffset(float, float, float);
-int func_001C0B50(PATHZONE *, QW, QW *);
 void func_002562A8(GOALTARGET *);
 void SetGoalTarget(GOAL *, GOALTARGET *);
 }

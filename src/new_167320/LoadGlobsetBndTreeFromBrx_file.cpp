@@ -32,6 +32,7 @@
 #include "drawentry.h"
 #include "acr.h"
 #include "cstackframe.h"
+#include "gifs_api.h"
 #ifndef __mips__
 #include "sw.h"
 extern "C" SW B_003DD490;
@@ -584,8 +585,6 @@ extern "C" const MATRIX4 RO_002A2D30;
 extern "C" int FUpdatableSaa__FP3SAA_169198(SAA *);
 
 extern "C" DRAWENTRY *AddDrawEntry_169198(void);
-
-extern "C" int FInsideCmMrd(CM *, QW, float *, float);
 
 static inline void AddTag(VIFS *pvifs, s32 low, s32 high)
 {
@@ -2515,8 +2514,6 @@ extern "C" void AddPrimPack__4GIFSiiUl(GIFS *, int, int, u64);
 
 extern "C" void PackAD__4GIFSll(GIFS *, int, s64);
 
-extern "C" void BeginGifRegListTag(GIFS *, int, u64);
-
 extern "C" void ListUV__4GIFSii(GIFS *, int, int);
 
 extern "C" void GIFS_ListXYZ(GIFS *, int, int, int);
@@ -2966,8 +2963,6 @@ extern "C" void UnpackHelper__4VIFS3UPKiiPiPPUi(VIFS *, int, int, int, int *, vo
 extern "C" void BuildCmFgfn__FP2CMfP4FGFN(CM *, float, FGFN *);
 
 extern "C" void PackRGBA__4GIFSUi(GIFS *, unsigned);
-
-extern "C" void PackXYZF__4GIFSiiii(GIFS *, int, int, int, int);
 
 extern "C" void EndPrim__4GIFSi(GIFS *, int);
 

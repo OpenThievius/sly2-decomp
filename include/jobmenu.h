@@ -34,4 +34,12 @@ SLY2_SIZE_CHECK(JOBMENU, 0x128);
 SLY2_OFFSET_CHECK(JOBMENU, isel, 0x118);
 SLY2_OFFSET_CHECK(JOBMENU, crowMax, 0x10C);
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void JobMenu_Select(JOBMENU *menu, int index);
+}
+#endif
+
 #endif

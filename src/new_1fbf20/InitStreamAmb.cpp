@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "streamamb.h"
 #include "sndsystem.h"
+#include "amb.h"
 struct AMBVPTR { u8 unknown_0x0[0xC]; void *vptr; };
-extern "C" AMB *InitAmbBase(AMB *);
 extern "C" void SetAmbGrf(AMB *, int, int);
 extern "C" void PauseAmb(AMB *);
 extern "C" int func_001FD080(void *, void *);

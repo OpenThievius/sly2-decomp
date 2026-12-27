@@ -5,8 +5,6 @@
 extern "C" void ClearSle(void *);
 extern "C" void CombineColorTransforms(RGBA *, RGBA *, RGBA *, RGBA *, RGBA *, RGBA *);
 extern "C" void PlaceMovieCharacter(MOVIECHAR *, SLOT *, void *, RGBA *, RGBA *);
-extern "C" void UpdateMovieCharacter(MOVIECHAR *, SLOT *, float, AFFINE2D *, RGBA *, RGBA *);
-extern "C" void RemoveMovieCharacter(MOVIECHAR *, SLOT *);
 float GLimitLm(LM *, float);
 
 static inline float ItoF(int v) { return (float)v; }

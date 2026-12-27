@@ -97,8 +97,6 @@ extern "C" void func_001CBB58(CRV *pcrv, STEP *pstep, QW *pdelta, float s)
         *pdelta = VectorSub(pos, pstep->posLocal);
 }
 
-extern "C" float SRandNearCrv(CRV *, float, float);
-
 extern "C" float GRandInRange(float, float);
 
 extern "C" QW ComputePolarOffset(float, float, float);

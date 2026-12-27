@@ -27,6 +27,7 @@
 #include "stackframe.h"
 #include "vectorquad.h"
 #include "cstackframe.h"
+#include "util_splice_bif_api.h"
 
 extern "C" {
 void func_0014D470(void *pv) {
@@ -729,8 +730,6 @@ typedef float (*PFNSQUISH)(void *, QW, QW, SBI *);
 extern "C" void *AllocateBackMemory(ALLOCREQ *);
 
 extern "C" int CsbiIntersectSphereBsp__FP6VECTORfiP3BSPT3P4GEOMiP3SBI(QW, float, GEOM *, BSP *, int, void *, int, SBI *);
-
-extern "C" QW ClampVectorLength(QW, float);
 
 extern "C" void SolveInequalities(int, const float *, const float *, float *, float);
 

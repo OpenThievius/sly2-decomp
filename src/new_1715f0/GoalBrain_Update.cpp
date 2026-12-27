@@ -17,7 +17,6 @@ int FGuardScriptDone(GOAL *);
 int FIsBasicDerivedFrom(void *, int);
 void GoalBrain_AbsorbDamage(GOALBRAIN *, int, sptr);
 void GoalBrain_ChooseNextCommand(GOALBRAIN *);
-int GoalBrain_FCmdEqual(GOALCMD *, GOALCMD *);
 int GoalBrain_FGotoTargetInWorld(GOALBRAIN *);
 void GoalBrain_SetCommand(GOALBRAIN *, GOALCMD *);
 void HitFx_Remove(HITFX *);

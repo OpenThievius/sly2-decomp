@@ -1,4 +1,5 @@
 #include "frm.h"
+#include "new_1c0920_api.h"
 
 #define FRAME_COUNT 2
 #define REDRAW_COUNT 3
@@ -6,7 +7,6 @@
 
 extern "C" int WaitSema(int);
 extern "C" int SignalSema(int);
-extern "C" void LeaveFrameBufferMode(int);
 void SendRenderFrameToDma(FRM *, int);
 void BlendPrevFrame__Fv();
 void SwapGsBuffers__Fv();

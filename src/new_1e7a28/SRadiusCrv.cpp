@@ -5,8 +5,6 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 
-extern "C" void UpdateXfmMatWorld(XFM *);
-
 /* a direction through a matrix's three rotation rows */
 static inline QW TransformByMatrix(QW v, const MATRIX4 &matrix)
 {

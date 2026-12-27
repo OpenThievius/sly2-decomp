@@ -114,4 +114,14 @@ typedef struct SAVE {
     /* 0xFD5C */ MEMCARD mc;
 } SAVE;
 
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void BuildSlotFilePath(SAVE *save, SLOT *slot, char *path);
+void SetSaveState(SAVE *save, int state);
+void StartBackgroundJob(MEMCARD *card, MCPMFARG startCallback);
+void WaitForBackgroundJob(MEMCARD *card);
+}
+#endif
+
 #endif

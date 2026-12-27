@@ -1,10 +1,11 @@
+#include "new_14d1d0_api.h"
+
 extern "C" {
 void __main__Fv(void);
 void StartupAll(void);
 void func_001613A8(void);
 void ExecuteSwLoadRequest(void *);
 void UpdateSw(void *);
-void func_0014D470(void *);
 void func_001CDA80(void *);
 void FlushRenderRecords(void *);
 int FUpdateSwDuringWipe(void *);

@@ -53,6 +53,8 @@ void func_00154A80(DIFFICULTY *difficulty)
 
 #include "cref.h"
 #include "memcard.h"
+#include "savevars.h"
+#include "util_api.h"
 
 /* the object whose word at 0xA8 points at the "suck" value: B_003E0F9C, and SW::pjobCurrent in ChangeSuck; OnDifficultyEvent's sender
    (a sucker job) reads its state, substate and current-job words */
@@ -75,7 +77,6 @@ extern SUCKER *B_003E0F9C;
 
 struct SAVEPATH;
 extern "C" {
-SAVEPATH *PsavepathNew(const char *first, ...);
 CRef RefGetSaveValue(SAVEVARS *, SAVEPATH *, SAVEDATA *);
 extern const char D_002A5060[];
 extern const char D_002A5070[];
@@ -185,8 +186,6 @@ extern "C" char B_002DE578;
 extern "C" char B_003DD490_154E10;
 
 extern "C" float GetSuck_154E10(void *);
-
-extern "C" int NRandInRange(int, int);
 
 extern "C" int FIsBasicDerivedFrom(void *, int);
 

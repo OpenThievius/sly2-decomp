@@ -2,9 +2,7 @@
 #include "job.h"
 extern "C" void UpdateLo(JOB *);
 extern "C" int FBlotLabelPlaying(void *, int);
-extern "C" void PublishJobEnd(JOB *);
 extern "C" void SetJobEndSequence(JOB *, int);
-extern "C" void AdvanceAfterJobEnd(JOB *);
 extern "C" void UpdateJob(JOB *pjob)
 {
     UpdateLo(pjob);

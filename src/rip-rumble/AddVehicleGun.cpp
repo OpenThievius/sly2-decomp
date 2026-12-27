@@ -1,6 +1,5 @@
 #include "vehiclegun.h"
 extern "C" void *__builtin_new(unsigned int);
-extern "C" void InitVehicleGun(VEHICLEGUN *, VEHICLE *);
 extern "C" char D_002C94A0;
 
 void AddVehicleGun(VEHICLE *vehicle, int word, int oidSm, int oidXf, int oidMuzzle)

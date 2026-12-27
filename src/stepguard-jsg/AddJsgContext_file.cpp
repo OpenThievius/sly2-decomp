@@ -989,8 +989,6 @@ extern "C" void SetSeqnodeHandsOff(SEQNODE *, int, int);
 
 extern "C" int func_00210B68(void);
 
-extern "C" void func_00228170(LO *);
-
 extern "C" void StartAttach(void *, int, LO *, int);
 
 extern "C" void SetAttachSubstate(void *, int);
@@ -2066,8 +2064,6 @@ extern "C" int GoalGotoPos_FArrived(GOAL *);
 
 extern "C" void GoalStack_Clear(void *);
 
-extern "C" void JT_EndPose(JT *pjt);
-
 extern "C" int JT_FPosing(int);
 
 extern "C" float MarkClockTickRealOnly__FP5CLOCK(void *);
@@ -2688,8 +2684,6 @@ extern "C" QW bevy_player_p14_1c4768(JOY *, QW);
 
 extern "C" QW bevy_camera_follow_track_heading_weight(void *, void *, QW);
 
-extern "C" void UpdateVjoyPressTimes(JOY *);
-
 extern "C" QW g_2a2da0;
 
 extern "C" float g_2c3630[3];
@@ -3079,8 +3073,6 @@ extern "C" void DetachSeqnodeObject(SEQNODE *pseqnode, LO *plo, int n1, int n2)
 }
 
 extern "C" void RetractAsega(void *);
-
-extern "C" void JT_EndPose(JT *);
 
 extern "C" void ReleaseSeqnodeAnim(SEQNODE *self)
 {

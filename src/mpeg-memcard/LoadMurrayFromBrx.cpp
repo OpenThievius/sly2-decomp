@@ -10,7 +10,6 @@ void LoadStepFromBrx(MURRAY *, Bis *);
 void SetSoProperties(MURRAY *, int, void *);
 void *AllocateZeroedFrontMemory(ALLOCREQ *);
 void *func_001F4C58(MURRAY *, int, int);
-void InitIkLimb(IKLIMB *);
 }
 extern "C" void LoadMurrayFromBrx(MURRAY *murray, Bis *bis)
 {

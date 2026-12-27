@@ -2,6 +2,7 @@
 #include "types.h"
 #include "mpeg.h"
 #include "ee.h"
+#include "sdk_api.h"
 extern "C" {
 struct MacroblockCounters_250E98 {
     int count;
@@ -19,7 +20,6 @@ void func_0024F8D0(void);
 void func_0024F970(MPEGDEC *, int);
 void func_0024FA38(MPEGDEC *, const char *);
 int func_00250360(MPEGDEC *, int, int, int, int, MacroblockScratch_250E98 *, char *, char *);
-void func_00250A38(MPEGDEC *, int);
 int func_00251790(MPEGDEC *, int *, int *, char *, MacroblockScratch_250E98 *, char *, char *);
 int func_00251CE8(MPEGDEC *);
 int func_00252230(MPEGDEC *, int);

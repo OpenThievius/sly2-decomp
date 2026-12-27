@@ -1,7 +1,6 @@
 #include "vehiclegun.h"
 extern "C" void *__builtin_new(unsigned int);
 extern "C" void ClonePo(VEHICLE *, VEHICLE *);
-extern "C" void InitVehicleGun(VEHICLEGUN *, VEHICLE *);
 extern "C" void CopyVehicleGun(VEHICLEGUN *, VEHICLEGUN *);
 extern "C" char D_002C94A0;
 

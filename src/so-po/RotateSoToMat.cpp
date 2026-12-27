@@ -9,7 +9,6 @@ extern SW B_003DD490;
 extern "C" void NormalizeRotateMatrix3__FP7MATRIX3(MATRIX3 *);
 extern "C" void DiscardSoXps(SO *);
 extern "C" void WakeXf(SO *, XF *);
-extern "C" void func_001F3900(SO *);
 
 /* turns the solid object so that its angular transform has the world rotation `target` */
 extern "C" void RotateSoToMat(SO *so, const MATRIX3Q *target)

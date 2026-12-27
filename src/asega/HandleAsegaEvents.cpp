@@ -1,6 +1,5 @@
 #include "asega.h"
 extern "C" int FAsegaGone(ASEGA *);
-extern "C" void HandleAsegaEvent(ASEGA *, ASEGEVENT *);
 
 extern "C" void HandleAsegaEvents(ASEGA *pasega)
 {

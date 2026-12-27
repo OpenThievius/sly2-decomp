@@ -13,7 +13,6 @@ struct SO;
 extern "C" {
 extern char B_003DD490;
 extern QW D_002BDBF0[1];
-QW func_00153E60(SENSOR *);
 void *AllocateBackMemory(ALLOCREQ *);
 QW ConvertAloPos(void *, void *, QW);
 int FFilterSensorSight(void *, void *);

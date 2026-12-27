@@ -3,7 +3,6 @@
 #include "cref.h"
 #include "lo.h"
 #include "refsplice.h"
-extern "C" void func_00228170(LO *);
 
 extern "C" CRef func_0010B760(LO *object, int count, CRef *args)
 {

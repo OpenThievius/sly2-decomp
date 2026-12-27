@@ -13,6 +13,7 @@
 #include "vectorops.h"
 #include "vectorquad.h"
 #include "smp.h"
+#include "vec_api.h"
 
 struct XFMIRROR;
 
@@ -42,7 +43,6 @@ float RadNormalize__Ff(float);
 float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
 QW GetXfDofValue(XF *, XF *);
 MATRIX4 BuildXfLocalMatrix(XF *, QW);
-QW ConvertDeulToW__FP6VECTORN20(QW deul, QW rate);
 QW DecomposeRotateMatrixEuler(QW *);
 MATRIX3Q LoadRotateMatrix(QW);
 MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
@@ -54,7 +54,6 @@ VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *, QW);
 void SolveIkLimb(ALO *, XF *);
 void UpdateXfMirror(ALO *, XFMIRROR *);
 void UpdateXfSegNode(ALO *, XF *);
-void func_0022FA20(ALO *);
 }
 
 static inline int Bump(SW *psw) { int next = psw->generation + 1; psw->generation = next; return next; }

@@ -14,7 +14,6 @@
 #define MOVIE_CHARACTER_SPRITE 4 // MOVIECHAR::type
 
 extern "C" {
-void StopSpriteInstance(SPRITE *, int);
 void ClearSle(void *);
 int IinstFindFreeSprite(SPRITE *);
 void StartSpriteInstance(float, SPRITE *, int, int, void *, unsigned *, unsigned *);

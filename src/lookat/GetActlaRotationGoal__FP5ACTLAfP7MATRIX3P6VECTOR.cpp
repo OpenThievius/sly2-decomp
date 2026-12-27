@@ -5,6 +5,7 @@
 #include "sw.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "util_splice_bif_api.h"
 extern "C" {
 extern SW B_003DD490;
 extern QW g_2a2dd0;
@@ -13,7 +14,6 @@ LO *PloFindSwObject_thunk(SW *, int, int, LO *);
 LO *func_001C4AF8(SW *, QW);
 QW PosLoWorld(LO *);
 QW ConvertXfVec(XF *, XF *, QW);
-void GetVectorAngles(QW, float *, float *);
 void ResortXfActList(ALO *, XF *);
 }
 

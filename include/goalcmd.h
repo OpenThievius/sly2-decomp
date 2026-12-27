@@ -9,4 +9,14 @@
 struct NEWGOALCMD : GOALCMD {
     NEWGOALCMD() { memset(this, 0, sizeof(*this)); }
 };
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+struct GOALCMD;
+
+extern "C" {
+int GoalBrain_FCmdEqual(GOALCMD *a, GOALCMD *b);
+}
+#endif
+
 #endif

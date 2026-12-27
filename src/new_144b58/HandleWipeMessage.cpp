@@ -2,7 +2,6 @@
 #include "wipe.h"
 #include "asegmsg.h"
 extern "C" void HandleLoMessage(WIPE *, int, ASEGMSG *);
-extern "C" void SetWipeState(WIPE *, int);
 
 void HandleWipeMessage(WIPE *wipe, int msgid, ASEGMSG *args)
 {

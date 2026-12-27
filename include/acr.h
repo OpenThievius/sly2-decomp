@@ -44,4 +44,14 @@ struct ACRAXIS {
     u8 unknown_0x18[8];
     /* 0x20 */ f32 adefault[3]; /* func_0012C768 */
 };
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+int IkeyFindAcrb(ACRB *pacrb, float time);
+int func_0012BB70(ACRBL *pacrb, float time);
+int func_0012C708(ACRAXIS *self, float value);
+}
+#endif
+
 #endif

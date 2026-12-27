@@ -8,7 +8,6 @@ extern "C" void RemoveDlEntry(DL *, GEOM *);
 extern "C" int FIsDlEmpty__FP2DL(DL *);
 extern "C" void RemoveSafePointsOfLo(SW *, int, GEOM *);
 extern "C" void DiscardSoXps(SO *);
-extern "C" void FreeSwPoxa(SW *, OXA *);
 extern "C" void func_001F5078(SO *);
 extern "C" SW B_003DD490;
 

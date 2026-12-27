@@ -18,6 +18,7 @@
 #include "stackframe.h"
 #include "phys.h"
 #include "cstackframe.h"
+#include "util_splice_bif_api.h"
 
 extern "C" DZG *func_0011A550(DZG *, int);
 
@@ -183,10 +184,6 @@ extern "C" void SolveDzg__FP3DZGiiPP2XPPiPPP2SO(DZG *dzg, s32 grf)
 
 extern "C" f32 D_002BDDE8;
 
-extern "C" void SolveDzg__FP3DZGiiPP2XPPiPPP2SO(DZG *, int);
-
-extern "C" void AppendDzgDz__FP3DZGP2DZ(DZG *, DZ *, XPARG *);
-
 /* Solves the contacts, then adds a friction inequality against the largest tangential speed left, until none slides. */
 extern "C" void SolveDzgFric__FP3DZGiiPP2XPPiPPP2SOf(DZG *pdzg, int flags)
 {
@@ -261,8 +258,6 @@ extern "C" void SolveDzgFric__FP3DZGiiPP2XPPiPPP2SOf(DZG *pdzg, int flags)
         AppendDzgDz__FP3DZGP2DZ(pdzg, pdzFric, (XPARG *)pcontact);
     }
 }
-
-extern "C" QW ClampVectorLength(QW, float);
 
 /* cb bytes of the stack allocator, 16-aligned */
 static inline void *PvAllocStack(s32 cb)

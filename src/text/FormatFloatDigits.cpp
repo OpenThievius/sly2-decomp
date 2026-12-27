@@ -1,14 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "tft.h"
+#include "sdk_api.h"
 extern const unsigned char D_002C40C8[]; // the digits 0 to 9, then a to f
 unsigned char ChDigitFromG(double value, int firstExponent, int digitExponent);
 extern "C" {
 int GetDecimalExponent(double value);
-double pow(double, double);
-double __floatsidf(int);
 double __muldf3(double, double);
 double __adddf3(double, double);
-int __fixdfsi(double);
 char *strcpy(char *, const char *);
 int strlen(const char *);
 

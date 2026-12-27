@@ -37,7 +37,6 @@ void SetMemoryCardDisplayMode(MEMCARDMENU *, int);
 int BusyMenu_FShowing(void *);
 void BusyMenu_Hide(void *);
 void MemcardMenu_SetState(MEMCARDMENU *, int);
-void StartBackgroundJob(MEMCARD *, MCPMFARG);
 CRef RefGetGameSaveValue(void *, void *);
 void ResetSaveKeepingOptions(SLOT *, int);
 int CompareMemoryCardEntryTimes(MCFILEINFO *, MCFILEINFO *);

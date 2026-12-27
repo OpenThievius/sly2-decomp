@@ -13,6 +13,8 @@
 #include "lo.h"
 #include "sw.h"
 #include "swfind.h"
+#include "emitter_font_api.h"
+#include "new_1c90d0_api.h"
 
 extern "C" void *AllocateBackMemory(ALLOCREQ *);
 
@@ -101,10 +103,6 @@ public:
     CCloneSink() { grf = -1; cloneid = -1; }
     virtual void Append(int cplo, LO **aplo);
 };
-
-extern "C" int FIsCidDerivedFrom(int cid, int cidBase);
-
-extern "C" int MakeCloneId(int iwl, int n);
 
 extern "C" SCOPE *PcnodeFindOrAddClonePath(SCOPE *pscope, int c, int *acloneid);
 

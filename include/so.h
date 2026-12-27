@@ -101,4 +101,18 @@ SLY2_OFFSET_CHECK(SO, uFade, 0x12C);
 SLY2_OFFSET_CHECK(SO, duFade, 0x130);
 SLY2_OFFSET_CHECK(SO, grfso, 0x148);
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void AddSoGeomToOxa(SO *pso, GEOM *pgeom);
+void RecalcSoLocked(SO *pso);
+void RemoveSoGeomFromOxa(SO *pso, GEOM *pgeom);
+void RemoveSoGeomsFromOxa(SO *pso);
+void func_001F2468(SO *pso);
+void func_001F3900(SO *pso);
+void func_001F4B58(SO *pso);
+}
+#endif
+
 #endif

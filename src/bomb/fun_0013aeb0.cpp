@@ -8,6 +8,7 @@
 #include "sw.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "bomb_api.h"
 
 void PrimeBomb(BOMB *pbomb, float dt);
 
@@ -16,7 +17,6 @@ void func_001F4F10(SO *);
 int FIsBasicDerivedFrom(BASIC *, int);
 int func_001C4098(SO *);
 int func_0013B1C8(SO *, LO *);
-void PrepareBombDetonation(BOMB *, QW, QW);
 void QueueSwCallback(SW *, void *, PMFARG, int);
 extern SW B_003DD490;
 extern const PMFCONSTANT D_002A4B10; /* the callback: a virtual member function, vtable index 0x4E */

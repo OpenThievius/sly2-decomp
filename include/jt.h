@@ -532,4 +532,15 @@ typedef char check_JT_zap_size[(sizeof(((JT *)0)->zap) == __builtin_offsetof(JTZ
 #undef SLY2_JT_ZAP_CHECK
 #pragma GCC diagnostic pop
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void JT_EndPose(JT *pjt);
+void SetJtGadgetSlotState(JT *jt, GADGETSLOT *slot, int state);
+}
+
+void PresetJtAccelPipe(JT *pipeJt);
+#endif
+
 #endif

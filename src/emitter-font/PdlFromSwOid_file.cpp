@@ -9,6 +9,7 @@
 #include "dl.h"
 #include "lo.h"
 #include "so.h"
+#include "new_1c90d0_api.h"
 #ifndef __mips__
 #include "sw.h"
 extern SW B_003DD490;
@@ -27,8 +28,6 @@ extern "C" SL *func_0015E3C0(SW *psw, int oid)
 {
     return &psw->field_0x1838[(oid * 0x95675) & 0x1FF];
 }
-
-extern "C" int IsetFromCloneId(int);
 
 extern "C" void MatchSwObject(void *psw, LO *plo, SCOPE *pscopeMatch, unsigned grffso, LO *ploContext,
                               SCOPE *pscopeSearch, int cploMax, int *pcploMatch, LO **aplo, int *pipsl)

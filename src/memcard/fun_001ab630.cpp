@@ -10,9 +10,7 @@ enum {
 
 extern "C" {
 extern int g_savedata_3e0ea8;
-void WaitForBackgroundJob(MEMCARD *);
 int ValidateSaveSlot(SAVE *, SLOT *);
-void SetSaveState(SAVE *, int);
 #ifdef VERSION_EU
 void ApplyLanguageFromSave(SAVEDATA *);
 #endif

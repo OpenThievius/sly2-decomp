@@ -546,4 +546,19 @@ SLY2_OFFSET_CHECK(SW, ahsvClut, 0x3E70);
 SLY2_OFFSET_CHECK(SW, tNoticeNext, 0x4758);
 SLY2_OFFSET_CHECK(SW, serialClueNext, 0x4760);
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+struct OXA;
+struct XP;
+
+extern "C" {
+void FreeSwPoxa(SW *sw, OXA *poxa);
+void RecalcSwXpMovement(SW *psw, int cpxp, XP **apxp);
+void UpdateSwAaox__FP2SW(SW *psw);
+void UpdateSwCallbacks(SW *psw);
+void func_00133E30(SW *psw);
+}
+#endif
+
 #endif

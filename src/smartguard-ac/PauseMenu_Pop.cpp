@@ -2,7 +2,6 @@
 #include "pausemenu.h"
 extern "C" {
 void PauseMenu_SetState(PAUSEMENU *pmenu, int state);
-int func_001B0108(PAUSEMENU *pmenu);
 
 void PauseMenu_Pop(PAUSEMENU *pmenu) {
     int depthNew;

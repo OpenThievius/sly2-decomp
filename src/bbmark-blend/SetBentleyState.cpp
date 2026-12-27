@@ -5,6 +5,7 @@
 #include "asega.h"
 #include "xf.h"
 #include "clock.h"
+#include "sma.h"
 extern "C" {
 extern QW g_2a2dd0;
 void SetXfKind(void *, XF *, int);
@@ -18,7 +19,6 @@ void ReleaseBentleyGadget(void *);
 void SetBentleyGadgetAnim(void *, int);
 void func_00136530(void *, int);
 void CarryThrow_SetState(void *, int);
-int IsmsFindSmOptional__FP2SM3OID(SM *, int);
 int func_001430C8(void *);
 void func_00142868(void *, int);
 void ResetRunBlendFootsteps(void *);

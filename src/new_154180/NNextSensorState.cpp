@@ -15,7 +15,6 @@ int FSwBinocActive(void *);
 int FIsLoInWorld(STEP *);
 int FIsBasicDerivedFrom(void *, int);
 QW PosLoWorld(STEP *);
-QW func_00153E60(SENSOR *);
 QW ConvertAloPos(void *, BSP *, QW);
 int ClsgClipEdgeToBsp(void *, int, QW, QW, int, CLIPEDGE *);
 int func_00227C90(void *, QW);

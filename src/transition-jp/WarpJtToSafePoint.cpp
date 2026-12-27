@@ -7,7 +7,7 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "safept.h"
-
+#include "fade.h"
 
 extern CM B_002DDF40;
 extern SW B_003DD490;
@@ -24,7 +24,6 @@ void SetJmpState(void *, int, int, int);
 int FIsBasicDerivedFrom(void *, int);
 void JtbsChooseJtLanding(void *, void *);
 void func_00148300(void *, void *);
-void StartFade(FADE *);
 }
 
 void WarpJtToSafePoint(JT *pjt, SAFEPT *ppoint)

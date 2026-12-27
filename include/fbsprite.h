@@ -158,4 +158,17 @@ struct SPRITE {
     /* 0x28 */ s32 fRoot;
     /* 0x2C */ AFFINE2D *pxf;
 };
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+struct RGBA;
+
+extern "C" {
+void ClearSpriteInstance(SPRITE *psprite, int iinst);
+void RemoveMovieCharacter(MOVIECHAR* character, SLOT* slot);
+void StopSpriteInstance(SPRITE *psprite, int iinst);
+void UpdateMovieCharacter(MOVIECHAR *character, SLOT *slot, float dt, AFFINE2D *transform, RGBA *addColor, RGBA *mulColor);
+}
+#endif
+
 #endif

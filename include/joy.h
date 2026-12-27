@@ -83,4 +83,13 @@ struct JOY {
     /* 0x10E8 */ s32 fRumble;       /* rumble enabled: InitJoy sets 1; UpdateJoy and TriggerJoyRumbleRumk test it */
     /* 0x10EC */ f32 uDpad;         /* the deflection FReadJoy gives the pad as a stick: InitJoy sets 1.0 */
 };
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void ResetVjoy(JOY *vjoy);
+void UpdateVjoyPressTimes(JOY *vjoy);
+}
+#endif
+
 #endif

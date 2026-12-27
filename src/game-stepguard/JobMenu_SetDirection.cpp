@@ -4,7 +4,6 @@
 struct EMITTER1DD558;
 extern "C" {
 void JobMenu_SetPage(JOBMENU *, int);
-void JobMenu_Select(JOBMENU *, int);
 EMITTER1DD558 *NewEmitter(int);
 void SetEmitterUnpositioned(EMITTER1DD558 *, int);
 void JobMenu_SetDirection(JOBMENU *menu, int direction)

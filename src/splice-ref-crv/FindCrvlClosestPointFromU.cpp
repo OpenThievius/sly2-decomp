@@ -7,7 +7,6 @@
 
 struct CONSTR;
 extern "C" {
-int IcvFindCrvU(CRV *pcrv, float u, float *pdu, float *pduSeg);
 float SFromCrvU(CRV *pcrv, float u);
 QW ApplyConstr(CONSTR *pconstr, QW vec);
 }

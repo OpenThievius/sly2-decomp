@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "cmpeg.h"
 
-extern "C" int FeedMovieDecoder(CMpeg *, int);
 extern "C" void *memset(void *, int, unsigned);
 extern char D_002D4220[]; /* the vtable of CQueueOutputIpu */
 

@@ -56,4 +56,21 @@ typedef char check_SAVEVARREC_size[(sizeof(struct SAVEVARREC) == 0xA) ? 1 : -1];
 typedef char check_SAVEVARS_size[(sizeof(struct SAVEVARS) == 0xE4) ? 1 : -1];
 typedef char check_SAVEVARLOC_size[(sizeof(struct SAVEVARLOC) == 0x8) ? 1 : -1];
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+struct CRFODB;
+struct SAVEDATA;
+
+extern "C" {
+int FFindSaveVar(SAVEVARS *psavevars, SAVEPATH *ppath, SAVEVARLOC *psavevarloc);
+SAVEPATH *PpathClueFlag(int idClue);
+SAVEPATH *PpathCrfodbLoot(CRFODB *guard);
+SAVEPATH *PpathFindBootyOid(int oid);
+SAVEPATH *PpathVaultFlag();
+SAVEPATH *PsavepathNew(const char *first, ...);
+void SnapshotSaveData(SAVEVARS *vars, SAVEDATA *data);
+}
+#endif
+
 #endif

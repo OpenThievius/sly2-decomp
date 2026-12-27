@@ -16,6 +16,7 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "binoc.h"
+#include "recon_api.h"
 
 /* pblotA's own fields: the text it shows for each reason a picture is refused */
 struct RECONBLOT : BLOT {
@@ -45,14 +46,6 @@ extern "C" int FBlotLabelPlaying(BLOT *, int);
 extern "C" void SeekBlotLabel(BLOT *, int, float);
 
 extern "C" QW PosLoWorld(LO *);
-
-extern "C" QW ConvertCmWorldToScreen(CM *, QW);
-
-extern "C" void bevy_ui_binoc_recon_202768(BINOCRECON *, int);
-
-extern "C" int bevy_ui_binoc_recon_2022d8(BINOCRECON *);
-
-extern "C" void UpdateReconLinkFades(BINOCRECON *);
 
 /* the up axis of a rotation */
 // steer-ok: retail keeps the matrix's address in a register and makes the camera's from it, which the helper's reference gives; mat.row[1] in place scores 33

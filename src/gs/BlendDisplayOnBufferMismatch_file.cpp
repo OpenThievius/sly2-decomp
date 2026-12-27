@@ -655,6 +655,7 @@ struct LO;
 enum ZPK { ZPK_UNKNOWN };
 
 #include "zpr.h"
+#include "gifs_api.h"
 
 /* the pages of GS memory, in blocks of 0x40 words */
 #define ZPR_PAGE_BLOCKS 0x80
@@ -734,8 +735,6 @@ extern "C" int AllocZpr(ZPR *zpr, int count)
     }
     return block;
 }
-
-extern "C" void AddGifImageTag(GIFS *, int);
 
 /* The registers and the tag of an image transfer to GS memory; the pixels follow. */
 void BuildImageGifs(int block, int bufferWidth, int pixelFormat, int width, int height, int quadwordCount, GIFS *gifs)

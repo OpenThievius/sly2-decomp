@@ -8,11 +8,11 @@
 #include "guardspawner.h"
 #include "goals.h"
 #include "goalcmd.h"
+#include "util_api.h"
 
 extern "C" {
 STEPGUARD *PloLeaseCloneObject(LO *, int);
 int FFindSurfaceAlongUp(QW *, int, int, float, float);
-int NRandInRange(int, int);
 GOAL *func_00205458(STEPGUARD *, int);
 void GoalBrain_SetCommand(GOALBRAIN *, GOALCMD *);
 extern const float D_002BE5F0[2];

@@ -9,8 +9,6 @@
 
 extern "C" {
 void *AllocateBackMemory(ALLOCREQ *preq);
-void UpdateSwAaox__FP2SW(SW *psw);
-void func_00133E30(SW *psw);
 
 void IntersectSwBoundingSphere(SW *psw, QW posCenter, int (*pfnFilter)(void *, GEOM *), void *pvContext, int *pcalo, float sRadius, GEOM ***papalo)
 {

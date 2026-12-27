@@ -17,8 +17,6 @@ extern "C" float g_2c0d08;
 
 extern "C" float g_2c0d0c;
 
-extern "C" float SRandNearCrv(CRV *pcrv, float s, float ds);
-
 extern "C" void GetJtPipeGoalMat__FP2JTP4PIPEfP7MATRIX3(CRV *pcrv, int, float s, MATRIX3Q *pmat);
 
 extern "C" void GetPathPosFromS(CRV *pcrv, float s, void *ppos, int);

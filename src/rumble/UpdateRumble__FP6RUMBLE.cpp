@@ -3,7 +3,6 @@ struct RUMPAT { int crumins; };
 extern float g_2ddf10;
 extern "C" int scePadSetActDirect(int, int, unsigned char *);
 void SetRumbleRums(RUMBLE *, int);
-void StopRumbleActuators(RUMBLE *);
 
 void UpdateRumble(RUMBLE *prumble)
 {

@@ -23,7 +23,6 @@ void PauseAmb(AMB *);
 void SetCmFov(CM *, float);
 void SetCmLookAt(CM *, QW, QW, float, float);
 QW PosCplookEye(CPLOOK *);
-QW PosCplookAnchor(CPLOOK *);
 CRef RefGetGameSaveValue(void *, void *);
 void CRef_Destruct(CRef *);
 float RadNormalize__Ff(float);

@@ -25,7 +25,6 @@
 extern "C" s32 B_003DD490;
 #endif
 
-
 extern "C" void FreeSlotheapPv(void *, void *);
 
 extern "C" void RemoveDlEntry(DL *, void *);
@@ -288,8 +287,6 @@ void func_001F7F20(SO *pso, int fNoSafePoint)
 {
     pso->grfso = (pso->grfso & ~0x20000000UL) | ((fNoSafePoint & 1) << 29);
 }
-
-extern "C" void RecalcSoLocked(SO *);
 
 extern "C" void func_001F7F48(SO *self, int enable)
 {

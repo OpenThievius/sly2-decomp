@@ -72,4 +72,15 @@ struct VEHICLEGUN {
     /* 0xA0 */ s32 fOnTarget;    /* UpdateVehicle: a shot within the limits reaches the target */
     u8 unknown_0xA4[0xC];
 };
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+struct VEHICLE;
+
+extern "C" {
+int FVehicleGunHasAmmo(VEHICLEGUN *gun);
+void InitVehicleGun(VEHICLEGUN *gun, VEHICLE *pvehicle);
+}
+#endif
+
 #endif

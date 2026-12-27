@@ -2,8 +2,8 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
+#include "job.h"
 struct TASK;
-extern "C" void SendTaskTimeLimit(TASK *, int);
 
 extern "C" CRef RefCallSendTaskTimeLimit(TASK *object, int count, CRef *args)
 {

@@ -70,4 +70,12 @@ struct TEXTCHARACTER {
 #if defined(__mips__)
 typedef char check_CMOVIETEXT_size[(sizeof(struct CMOVIETEXT) == 0xA0) ? 1 : -1];
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+float CMovieText_Dx(CMOVIETEXT *ptext);
+}
+#endif
+
 #endif

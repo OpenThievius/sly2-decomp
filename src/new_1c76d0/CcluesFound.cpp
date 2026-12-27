@@ -9,7 +9,6 @@ void CopyAb(void *destination, void *source, unsigned int count);
 extern "C" {
 int IdCurrentLevel();
 SAVEPATH *func_002109B8(int idLevel);
-int FFindSaveVar(SAVEVARS *save, SAVEPATH *path, SAVEVARLOC *psavevarloc);
 unsigned *PvFindSaveVar(SAVEVARS *save, SAVEPATH *path, void *defaultValue);
 int SymidFindSymtab(SYMTAB *symtab, const char *name);
 extern SW B_003DD490;

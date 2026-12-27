@@ -4,7 +4,6 @@
 #include "crefboxes.h"
 #include "lm.h"
 #include "smp.h"
-extern "C" int FFindSaveVar(SAVEVARS *psavevars, SAVEPATH *ppath, SAVEVARLOC *psavevarloc);
 CRef RefSetSaveValue(SAVEVARS *psavevars, SAVEPATH *ppath, CRef *pref, char *pbBase)
 {
     CRef ref;

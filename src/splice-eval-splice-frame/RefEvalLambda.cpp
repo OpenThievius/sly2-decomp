@@ -1,7 +1,7 @@
 #include "sly2.h"
 #include "splicenodes.h"
+#include "new_256f48_api.h"
 extern "C" {
-CProc *PprocNew(void);
 void func_00257038(CProc **h, CProc *p);
 void CFramePtr_Assign(void *h, CFrame *f);
 void PairHandle_Assign(void *h, CPair *p);

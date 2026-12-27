@@ -7,7 +7,6 @@ struct SFXREC { s32 kind; };
 extern "C" {
 SFXREC *func_001FD028(SNDSYSTEM *, s32 sfxid);
 s16 func_001FD070(SNDSYSTEM *, SFXREC *);
-void DeactivateAmb(AMB *);
 void *memset(void *, int, unsigned);
 void func_00232320(SNDPLAY *, void (*)(int, AMB *), AMB *);
 void func_002322F0(SNDPLAY *);

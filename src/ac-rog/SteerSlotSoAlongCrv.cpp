@@ -7,7 +7,6 @@
 
 extern "C" QW PosLoWorld(LO *);
 extern "C" void FindCrvClosestPointFromU(CRV *, QW, float, void *, QW *, QW *, float *, float *);
-extern "C" float UWrapCrv(CRV *, float);
 extern "C" float UMinCrv(CRV *);
 extern "C" float UMaxCrv(CRV *);
 extern "C" void EvaluateCrvFromU(CRV *, float, QW *, void *);

@@ -9,7 +9,6 @@
 extern SW B_003DD490;
 extern "C" void RemoveRip(RIP *);
 extern "C" void RemoveSoLoHierarchy(RIPG *);
-extern "C" void FreeSwPoxa(SW *, OXA *);
 extern "C" void func_001A57A8(RIPG *);
 extern "C" void func_001A53E0(RIPG *);
 extern "C" void *PdlFromSwCid(SW *, int);

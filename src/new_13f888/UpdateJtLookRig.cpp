@@ -11,6 +11,8 @@
 #include "matrix3q.h"
 #include "vu0inline.h"
 #include "vu0class.h"
+#include "sdk_api.h"
+#include "util_splice_bif_api.h"
 
 extern "C" {
 void ScheduleJtGlance(JT *);
@@ -21,7 +23,6 @@ void AddLookat(void *);
 void RemoveLookat(void *);
 QW PosLoWorld(void *);
 QW ConvertAloPos(void *, JT *, QW);
-void GetVectorAngles(QW, float *, float *);
 float ClampAngleToRange(LM *, float);
 MATRIX3Q LoadRotateMatrixPanTilt(float, float);
 MATRIX3Q LoadRotateMatrixRad(QW, float);
@@ -29,7 +30,6 @@ MATRIX3Q ConvertXfMat(XF *, XF *, const MATRIX3Q *);
 MATRIX3Q InverseOf(const MATRIX3Q &mat) asm("InvertMatrix3"); /* returned by value, as ConvertXfMat.cpp declares it */
 QW DecomposeRotateMatrixEuler(MATRIX3Q *);
 void func_0012D108(void *, QW);
-float fabsf(float);
 extern int g_2dd640;
 extern SW B_003DD490;
 #ifdef __mips__

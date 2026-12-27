@@ -2,16 +2,15 @@
 #include "types.h"
 #include "stepguard.h"
 #include "goals.h"
+#include "goalstack.h"
 extern "C" void UpdateStep(STEPGUARD *);
 extern "C" void UpdateGuardModeTimeout(STEPGUARD *);
 extern "C" void UpdateGuardSensor(STEPGUARD *);
 extern "C" int FDoneAnimref(void *);
 extern "C" void func_0020AB68(STEPGUARD *, int, int, QW);
 extern "C" void func_0020ACC0(STEPGUARD *);
-extern "C" void func_001F1CF8(STEPGUARD *);
 extern "C" void UpdateFallCheck(FALLCHECK *);
 extern "C" void UpdateGuardDamage(GUARDDAMAGE *);
-extern "C" void GoalStack_Update(GOALSTACK *);
 extern "C" void func_002097E0(GUARDHEADING *);
 extern "C" int FAsegaGone(ASEGA *);
 extern "C" void ReleaseAsegaHandle(ASEGA **);

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "sw.h"
+#include "job.h"
 extern "C" void bevy_camera_follow_activity(void *, int, int);
-extern "C" void EndJob(JOB *);
 extern "C" void CGc_Shutdown(void *);
 extern "C" void func_001FF830(void *);
 extern "C" void ClearDifficultySuckPaths_thunk(void *);

@@ -324,4 +324,13 @@ typedef char check_K30CAM_field_0xC4[((unsigned int)&((struct K30CAM *)0)->field
 /* a C++ source that includes this header gets the camera manager too (cm.h includes this header first, so either order works) */
 #include "cm.h"
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+QW PosCplookAnchor(CPLOOK *pcplook);
+void UpdateCameraZoneRailPosition(CPTN *pcptn, CPDEFI *pcpdefi);
+}
+#endif
+
 #endif

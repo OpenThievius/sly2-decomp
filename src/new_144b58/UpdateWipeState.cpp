@@ -5,7 +5,6 @@ extern "C" {
 int FAsegaGone(ASEGA *pasega);
 int FStreamPlaying(u8 *pstreams, int hstream);
 void ReleaseAsegaHandle(ASEGA **ppasega);
-void SetWipeState(WIPE *pwipe, int wipes);
 extern u8 B_003DD040[];
 
 void UpdateWipeState(WIPE *pwipe) {

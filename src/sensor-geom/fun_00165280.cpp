@@ -40,9 +40,7 @@ extern const char RO_002A5238[];
 void CRef_Destruct(CRefX *);
 extern "C" void OrderTasks(int *, TASK ***);
 TASK *PloFindSwObject_thunk(SW *, int, int, void *);
-void RestoreTaskStateFromSave(TASK *);
 void SetTaskState(TASK *, int);
-void ApplyTaskState(TASK *, int);
 void func_001D8B20(CRefX *, CRefX *, const char *, int);
 }
 extern "C" void func_00165280(JOBMGR *self)

@@ -3,7 +3,6 @@
 #include "stackframe.h"
 #include "taskorder.h"
 extern "C" {
-void JobMenu_Select(JOBMENU *, int);
 int func_00163430(JOB *);
 void StopBlotSpriteLabel(BLOT *, int);
 void *memmove(void *, const void *, unsigned int);

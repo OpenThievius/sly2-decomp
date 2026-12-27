@@ -4,11 +4,11 @@
 #include "vu0inline.h"
 #include "bomb.h"
 #include "wkr.h"
+#include "bomb_api.h"
 extern "C" {
 int FAbsorbSoWkr(SO *, WKR *);
 int FIsBasicDerivedFrom(void *, int);
 QW PosLoWorld(void *);
-void PrepareBombDetonation(BOMB *, QW, QW);
 void PrimeBomb__FP4BOMBf(BOMB *, float);
 extern QW g_2a2dc0;
 

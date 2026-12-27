@@ -7,8 +7,8 @@
 #include "goal.h"
 #include "link.h"
 #include "goals.h"
+#include "guard.h"
 extern "C" void func_001EEF98(GOALB3 *);
-extern "C" float GetAlertPan(ALERT *);
 extern "C" QW PosLoWorld(void *);
 extern "C" void ConvertOffsetToCylindrical(QW, float *, float *, float *);
 extern "C" float RadNormalize__Ff(float);

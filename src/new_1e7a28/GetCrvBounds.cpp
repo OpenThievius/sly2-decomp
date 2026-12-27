@@ -4,8 +4,6 @@
 #include "xfm.h"
 #include "vu0inline.h"
 
-extern "C" void UpdateXfmMatWorld(XFM *);
-
 /* a point through a matrix */
 static inline QW TransformPointByMatrix(QW v, const MATRIX4 &matrix)
 {

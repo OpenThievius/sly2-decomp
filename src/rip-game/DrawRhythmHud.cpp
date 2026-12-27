@@ -28,11 +28,7 @@ struct RGBAWORD : RGBA {
 };
 
 extern "C" {
-void CTextBox_SetPos(CTextBox *, float, float);
-void CTextBox_SetSize(CTextBox *, float, float);
 void CTextBox_SetTextColor(CTextBox *, RGBA *);
-void CTextBox_SetHorizontalJust(CTextBox *, int);
-void CTextBox_SetVerticalJust(CTextBox *, int);
 }
 
 /* the text box with its constructor (the same one is inlined in bevy_camera_cm_screen_px_ps2 and DrawMpegFrame) */
@@ -64,7 +60,6 @@ extern SNDSYSTEM B_003DD040;
 void func_001A5ED8(void);
 float MarkClockTickRealOnly__FP5CLOCK(SNDSYSTEM *);
 CMOVIETEXT *InitMovieText(CMOVIETEXT *, const char *, float);
-float CMovieText_Dx(CMOVIETEXT *);
 void CMovieText_Draw(CMOVIETEXT *, CTextBox *, int);
 void EvaluateBezierPos__FfffP6VECTORN63(float, float, float, QW, QW, QW, QW, QW *, QW *, void *);
 }

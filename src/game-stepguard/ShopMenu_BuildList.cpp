@@ -4,7 +4,6 @@
 extern "C" {
 int FGadgetAcquired(int);
 int FGadgetOnSale(int);
-void ShopMenu_Select(SHOPMENU *, int);
 CRef func_001D8A38(const char *, const char *, char *, int);
 int sprintf(char *, const char *, ...);
 extern const char RO_002A79A0[];

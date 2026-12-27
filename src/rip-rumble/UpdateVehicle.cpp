@@ -10,13 +10,13 @@
 #include "amb.h"
 #include "vehicle.h"
 #include "vehiclegun.h"
+#include "util_api.h"
 
 struct SMP;
 
 extern "C" {
 void UpdateSo(SO *);
 float atan2f(float, float);
-int FVehicleGunHasAmmo(VEHICLEGUN *);
 void SetSmaGoal__FP3SMA3OID(SMA *, int);
 void UpdateVehicleAi(VEHICLE *);
 void func_001D2150(VEHICLE *);
@@ -25,7 +25,6 @@ QW ComputePolarOffset(float, float, float);
 QW ConvertXfVec(XF *, XF *, QW);
 float GLimitLm__FP2LMf(LM *, float);
 void func_0012D108(ACT *, QW);
-float RadSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
 float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
 QW PosLoWorld(void *);
 int FFloatsNear__Ffff(float, float, float);

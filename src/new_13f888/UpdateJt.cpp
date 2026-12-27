@@ -3,6 +3,7 @@
 #include "goals.h"
 #include "jt.h"
 #include "joy.h"
+#include "goalstack.h"
 
 extern "C" {
 void UpdateStep(JT *pjt, float dt);
@@ -22,7 +23,6 @@ int FActiveCplcy(void *pcplcy);
 int GrfbtnVjoyPressedWithin(JOY *pjoy, int grfbtn, float dt);
 void ClearPadPressedBits(JOY *pjoyGlobal, int grfbtn);
 void GadgetMenu_Open(void *pgadgetmenu);
-void GoalStack_Update(GOALSTACK *pgoalstack);
 extern char B_002DE2E0;
 extern JOY B_002DFC00;
 extern char B_003DA0F0;

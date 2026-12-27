@@ -3,7 +3,6 @@
 #include "acr.h"
 extern "C" {
 int FFloatsNear__Ffff(float, float, float);
-int func_0012C708(ACRAXIS *, float);
 }
 extern QW g_2a2dd0;
 #include "ps2inline.h"

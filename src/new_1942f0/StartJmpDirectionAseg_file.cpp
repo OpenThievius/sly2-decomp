@@ -42,6 +42,9 @@ extern SW B_003DD490;
 #include "vectorops.h"
 #include "dl.h"
 #include "pzo_hide.h"
+#include "jmp_api.h"
+#include "util_api.h"
+#include "util_splice_bif_api.h"
 #define F(base, type, offset) (*(type *)((char *)(base) + (offset)))
 struct JMP_ASEGS {
     char pad0[8];
@@ -64,7 +67,6 @@ extern "C" QW ConvertXfPos(void *, void *, QW);
 extern "C" QW ConvertXfVec(void *, void *, QW);
 extern "C" float DtSolveJumpLaunch(QW, QW, float, float, float, float);
 extern "C" int FIsBasicDerivedFrom(void *, int);
-extern "C" QW GetJmpLaunchVelocity(JMP *, int);
 extern "C" void BuildPerpendicularPair(QW, QW, QW, void *);
 extern "C" QW PosLoWorld(void *);
 extern "C" void ReblendAsegbl(void *);
@@ -374,8 +376,6 @@ extern "C" void SetJmpBodyState(char *jmp, int jmpbs, void *param)
     }
 }
 
-extern "C" int CSolveQuadratic(float, float, float, float *);
-
 float DtSolveJumpLaunch(QW velocity, QW gravity, float lowX, float highX, float lowY, float highY)
 {
     float roots[4];
@@ -533,8 +533,6 @@ extern "C" MATRIX3Q LoadLookAtMatrix(QW);
 extern "C" MATRIX3Q *PmatLoWorld(void *);
 
 extern "C" float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
-
-extern "C" QW ClampVectorLength(QW, float);
 
 extern "C" void AddSoAcceleration(SO *, QW);
 
@@ -811,8 +809,6 @@ extern "C" u32 GrfbtnJtGadget(JT *, int);
 extern "C" int FAsegaGone(void *);
 
 extern "C" int FIsBasicDerivedFrom(void *, int);
-
-extern "C" QW GetJmpLaunchVelocity(JMP *, int);
 
 extern "C" QW func_0019F3F8(JT *, LANDING *, float);
 
@@ -1920,8 +1916,6 @@ extern "C" int FCheckJtEdgeGrab__FP2JTP2SOP6VECTOR3XPKPvT2(JMP *pjmp, GEOM *pgeo
 
 extern "C" struct CBSP *PcgtPointInCbspQuick__FP4CBSPP6VECTOR(struct CBSP *pcbsp, struct CBSP *pcbspMax, QW pos);
 
-extern "C" void RecalcSwXpMovement(SW *psw, int cpxp, XP **apxp);
-
 extern "C" SW B_003DD490;
 
 extern "C" float D_002BF8A4;          /* how far off the edge the player hangs */
@@ -2099,8 +2093,6 @@ extern "C" int FJtStuck(JT *pjt, float *ptStuck, float tState)
     CStackFrame_Destructor(frame, 2);
     return fStuck;
 }
-
-extern "C" int CSolveQuadratic(float, float, float, float *);
 
 int FTimeJtJumpToTarget(JMP *pjmp, QW pos, QW vJump, QW posTarget, QW vTarget, float *pdtPredict)
 {

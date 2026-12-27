@@ -5,7 +5,6 @@
 struct TARGET { u8 unknown_0x0[0x50]; int kind; };
 struct STIM { u8 unknown_0x0[0x14]; TARGET *target; u8 unknown_0x18[8]; QW pos; u8 unknown_0x30[0x40 - 0x30]; void *emitter; void *source; u8 unknown_0x48[0x54 - 0x48]; int level; };
 extern "C" {
-int func_00208D70(STEPGUARD *);
 void *PentryFindSensorLo(SENSOR *, void *);
 QW PosLoWorld(STEPGUARD *);
 int FHitFxCoversPos(STIM *, QW);

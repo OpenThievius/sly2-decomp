@@ -1,12 +1,10 @@
 #include "sly2.h"
+#include "sdk_api.h"
 extern const unsigned char D_002C40C8[]; // the digits 0 to 9, then a to f
 double GTrunc(double);
-extern "C" double pow(double, double);
-extern "C" double __floatsidf(int);
 extern "C" double __muldf3(double, double);
 extern "C" double mul_dl(double, s64) __asm__("__muldf3");
 extern "C" double __subdf3(double, double);
-extern "C" int __fixdfsi(double);
 
 #define SIGNIFICANT_DIGITS 15
 #define ONE_TENTH_BITS 0x3FB999999999999AL // 0.1 as the bits of a double

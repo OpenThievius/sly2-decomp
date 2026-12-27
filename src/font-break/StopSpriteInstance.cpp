@@ -3,7 +3,6 @@ extern "C" {
 extern SPRITESTAMP g_2ddf18;
 void StopAmb(AMB *, float);
 void VirtualRefPtr_Assign(AMB **, AMB *);
-void ClearSpriteInstance(SPRITE *, int);
 }
 static inline void StopAmbRef(AMB **ppamb)
 {

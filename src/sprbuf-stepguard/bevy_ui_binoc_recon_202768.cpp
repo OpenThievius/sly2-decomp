@@ -1,4 +1,5 @@
 #include "recon.h"
+#include "recon_api.h"
 
 /* the field pblotB's subclass of BLOT keeps at 0xF4: the target it shows */
 struct RECONBLOTVIEW {
@@ -9,7 +10,6 @@ struct RECONBLOTVIEW {
 extern "C" {
 void ClearHandsOff(void *, int);
 void ClearReconVisibility(BINOCRECON *, int);
-void HideReconLinks(BINOCRECON *);
 int NewEmitter(int, int);
 void SeekBlotLabel(BLOT *, int, float);
 void SetBlotState(BLOT *, int);
@@ -22,12 +22,10 @@ void SetWantedBlotState(BLOT *, int);
 void ShowReconLinks(BINOCRECON *);
 int StartStream(void *, int, int);
 void StartWipe(void *, int, int);
-void UpdateReconLinkFades(BINOCRECON *);
 extern "C" void bevy_camera_follow_activity(void *, int, int);
 void bevy_ui_binoc_recon_201f90(BINOCRECON *);
 void bevy_ui_binoc_recon_202030(BINOCRECON *);
 void bevy_ui_binoc_recon_2021f8(BINOCRECON *);
-int bevy_ui_binoc_recon_2022d8(BINOCRECON *);
 void func_0014FE28(void *);
 void func_001FE5B8(void *, int, int);
 void StopBlotSpriteLabel(BLOT *, int);

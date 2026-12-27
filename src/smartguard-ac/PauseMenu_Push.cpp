@@ -2,7 +2,6 @@
 #include "pausemenu.h"
 extern "C" void *memset(void *, int, unsigned int);
 extern "C" void PauseMenu_SetState(PAUSEMENU *, int);
-extern "C" int func_001B0108(PAUSEMENU *);
 extern "C" void PauseMenu_Push(PAUSEMENU *pmenu, int citem, PAUSEITEM *aitem, BLOT *pblot, PAUSELABELS *plabels)
 {
     if (pblot == 0 && pmenu->depth > 0)

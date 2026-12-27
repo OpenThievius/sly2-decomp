@@ -2,7 +2,6 @@
 #include "hudlabel.h"
 #include "clock.h"
 extern "C" {
-void PlayBlotLabel(BLOT *, int);
 void SetBlotLabelList(BLOT *, int, int *);
 void SetHudLabelState(HUDLABEL *phudlabel, int state)
 {

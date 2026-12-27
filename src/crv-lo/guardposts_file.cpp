@@ -16,6 +16,7 @@
 #include "lsg.h"
 #include "ps2inline.h"
 #include "cstackframe.h"
+#include "suv_api.h"
 
 /* the guard's world position (a quadword at 0x240): one reader, GoalPostWatch_Update */
 struct STEPPOSVIEW {
@@ -93,8 +94,6 @@ void func_00155D90(GOALPOSTWATCH *self)
 }
 
 struct DIFFICULTY;
-
-VU_VECTOR VecCombo(VU_FLOAT gA, VU_VECTOR vecA, VU_FLOAT gB, VU_VECTOR vecB);
 
 void func_001B44D8(int *pcgeom, GEOM ***papgeom);
 

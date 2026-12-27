@@ -208,4 +208,14 @@ struct ALERT {
     /* 0x2C */ struct STEPGUARD *apguard[8]; /* AddAlertGuard, RemoveAlertGuard */
     u8 unknown_0x4C[0x60];
 };
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+float GetAlertPan(ALERT *palert);
+void SetFallCheckState(FALLCHECK *self, int state);
+QW func_00153E60(SENSOR *sensor);
+}
+#endif
+
 #endif

@@ -1,5 +1,6 @@
 #include "sly2.h"
 #include "cfont.h"
+#include "gifs_api.h"
 
 #define GIF_REG_AD 0xE // the GIF tag's descriptor of a register write
 #define GLYPH_REGISTERS 0x43431 // a glyph's five registers: RGBAQ, then UV and XYZF2 for each of two corners
@@ -14,8 +15,6 @@ enum GsRegister {
 
 extern "C" void AddPrimPack__4GIFSiiUl(GIFS *, int, int, u64);
 extern "C" void PackAD__4GIFSll(GIFS *, s64, s64);
-extern "C" void BeginGifRegListTag(GIFS *, int, u64);
-extern "C" int AddFontImagesToFrame(CFONT *, GIFS *);
 
 // Goes on drawing with another font: its images, its texture and a new glyph list.
 extern "C" void BeginFontGlyphPacket(CFONT *font, GIFS *gifs)

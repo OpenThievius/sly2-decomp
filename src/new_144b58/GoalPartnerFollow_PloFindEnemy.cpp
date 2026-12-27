@@ -6,6 +6,7 @@
 #include "stepguard.h"
 #include "goals.h"
 #include "clq.h"
+#include "so_sm_api.h"
 typedef STEPGUARD ENT;
 struct LOCALS { ENT *best; };
 extern float RO_002A4E30;
@@ -14,7 +15,6 @@ extern CLQ RO_002BD310;
 extern CLQ RO_002BD320;
 extern "C" int FIsGuardInSgs(void *, int);
 extern "C" u64 GrfsgsFromSgs(int);
-extern "C" ALERT *PalertFind(void *);
 extern "C" QW PosLoWorld(void *);
 static inline float Distance(QW pos, QW other)
 {

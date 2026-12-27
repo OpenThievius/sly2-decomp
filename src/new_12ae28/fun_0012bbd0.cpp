@@ -2,7 +2,6 @@
 #include "sly2.h"
 #include "acr.h"
 extern "C" {
-int func_0012BB70(ACRBL *, float);
 int FFloatsNear__Ffff(float, float, float);
 }
 extern QW g_2a2dd0;

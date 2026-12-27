@@ -10,6 +10,8 @@
 #include "types.h"
 #include "lo.h"
 #include "xf.h"
+#include "emitter_lookat_api.h"
+#include "sdk_api.h"
 #ifndef __mips__
 #include "sw.h"
 extern "C" int B_003DD490;
@@ -195,8 +197,6 @@ void SendAsegaMessage(ASEGA *pasega, int msgid, void *pv)
     PostLoMessage(pasega, msgid, pv);
 }
 
-extern "C" float fmodf(float, float);
-
 extern "C" float GModPositive__Fff_1317D8(float, float);
 
 #define PINGPONG(fold) { \
@@ -373,8 +373,6 @@ void ActivateActseg(ACTASEG *actaseg) {
 }
 
 extern "C" {
-void func_0012CED8();
-
 void DeactivateActseg(ACTASEG *actaseg) {
     if (actaseg->panimAlt != 0) {
         ((IKLIMB *)actaseg->act.pxf->pxfSource)->pcurveTwist = 0;

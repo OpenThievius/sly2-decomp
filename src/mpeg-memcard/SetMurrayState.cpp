@@ -6,6 +6,7 @@
 #include "xf.h"
 #include "clock.h"
 #include "vu0inline.h"
+#include "sma.h"
 extern "C" {
 extern QW g_2a2dd0;
 extern SO *g_2dd5bc; /* the Bentley: InitBentley stores it */
@@ -18,14 +19,10 @@ void SetJtZapState(void *, int);
 void SetJtPipeState(void *, int);
 void SetBinocState(void *, int);
 void func_001B6DA8(MURRAY *, int);
-void SetMurrayAttackState(MURRAY *, int);
 void func_001B8D30(MURRAY *, int);
 void SetMurrayLiftState(MURRAY *, int);
-void SetMurrayCarryState(MURRAY *, int);
-void func_001B5D30(MURRAY *, int);
 void CarryThrow_SetState(void *, int);
 void SetSoCnstrForce(void *, int);
-int IsmsFindSmOptional__FP2SM3OID(SM *, int);
 int func_001430C8(void *);
 void func_00142868(void *, int);
 void ResetRunBlendFootsteps(void *);
@@ -40,7 +37,6 @@ void RetractSmaRef(void *);
 void ApplyAsegToHandle(ASEG *, void *, int, void *, float, float);
 void func_001F14F8(SM *, void *, int, int, int, void *);
 }
-
 
 extern "C" void SetMurrayState(MURRAY *pmurray, int state)
 {

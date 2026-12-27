@@ -281,4 +281,17 @@ SLY2_OFFSET_CHECK(MURRAY, pasegState3Gadget, 0x1AE8);
 SLY2_OFFSET_CHECK(MURRAY, pasegState21, 0x1AEC);
 SLY2_OFFSET_CHECK(MURRAY, field_0x1AF0, 0x1AF0);
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+int FMurrayTryGrabGuard(MURRAY *pmurray);
+void SetMurrayAttackState(MURRAY *murray, int attack);
+void SetMurrayCarryState(MURRAY *m, int carrys);
+void StartMurrayAttackA(MURRAY *pmurray);
+void StartMurrayAttackB(MURRAY *pmurray);
+void func_001B5D30(MURRAY *m, int focus);
+}
+#endif
+
 #endif

@@ -2,7 +2,6 @@
 #include "fbsprite.h"
 extern "C" {
 int FindSpriteTransform(SPRITEMOVIE *, int, AFFINE2D *, RGBA *, RGBA *, int, void *);
-void ClearSpriteInstance(SPRITE *, int);
 void UpdateSpriteInstance(float, SPRITE *, int, AFFINE2D *, RGBA *, RGBA *);
 }
 void SeekSpriteInstanceTime(float t, SPRITE *sprite, int iinst, SLOT *slot)

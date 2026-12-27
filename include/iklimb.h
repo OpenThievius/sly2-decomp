@@ -39,4 +39,12 @@ SLY2_SIZE_CHECK(IKLIMB, 0xE0);
 SLY2_OFFSET_CHECK(IKLIMB, posTarget, 0xA0);
 SLY2_OFFSET_CHECK(IKLIMB, pcurveTwist, 0xD0);
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void InitIkLimb(IKLIMB *plimb);
+}
+#endif
+
 #endif

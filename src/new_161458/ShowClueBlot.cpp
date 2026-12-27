@@ -1,6 +1,5 @@
 #include "sw.h"
 #include "blot.h"
-extern "C" void func_00212A30(BLOT *);
 extern "C" void ShowClueBlot(SW *arg0)
 {
     BLOT *temp_s0 = (BLOT *)arg0->ahudblot[2].plo;

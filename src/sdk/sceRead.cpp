@@ -2,6 +2,7 @@
 #include "types.h"
 #include "sema.h"
 #include "fileslot.h"
+#include "sdk_api.h"
 extern "C" {
 struct ReadRequest {
     int semaphore;
@@ -21,8 +22,6 @@ int func_002375E0(void *client, int rpcNumber, int mode, void *sendBuffer, int s
                   void *endFunction, void *endParameter, int noRetry);
 void func_0023B170(void *address, int size);
 FILESLOT *func_002376D0(unsigned int index);
-int func_00237B50(int request);
-void func_00237B80(void);
 extern ReadRequest B_0044A680;
 extern FILESLOT B_0044BB80[32];
 extern int B_0044B2C0[];

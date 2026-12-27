@@ -59,4 +59,13 @@ struct AMB : AMBBASE {
 #if defined(__mips__)
 typedef char check_AMB_size[(sizeof(AMB) == 0x70) ? 1 : -1];
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void DeactivateAmb(AMB *pamb);
+AMB *InitAmbBase(AMB *pamb);
+}
+#endif
+
 #endif

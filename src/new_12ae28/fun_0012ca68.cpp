@@ -1,9 +1,6 @@
 #include "sly2.h"
 #include "acr.h"
-extern "C" {
-int func_0012C708(ACRAXIS *acr, float t);
-void EvaluateBezierFloat(float a, float b, float c, float d, float e, float f, float g, float *pos, float *vel);
-}
+#include "memory_bez_api.h"
 void func_0012CA68(ACRAXIS *acr, VECTOR *pos, VECTOR *vel, float t, float svt)
 {
     if (pos)

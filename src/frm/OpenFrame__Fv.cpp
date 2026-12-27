@@ -1,6 +1,7 @@
 #include "sly2.h"
 #include "frm.h"
 #include "cm.h"
+#include "new_1c0920_api.h"
 struct DMAS;
 
 #define FRAME_COUNT 2
@@ -16,7 +17,6 @@ extern FRM *g_2dea4c;       // the frame being built
 extern char B_002DEA00[];   // its GIF stream
 extern char g_2dea28[];     // its VIF stream
 extern char B_002DF740[];   // the packet that sets the drawing environment (BuildAllDrawEnvGifs)
-extern "C" void SetFrameBufferMode(int);
 extern "C" void WaitSema(int);
 void ClearPendingFrame(FRM *);
 void AllocStatic__4DMASiP2QW(void *, int, QW *);

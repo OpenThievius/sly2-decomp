@@ -16,4 +16,14 @@ typedef struct CTextBox {
     /* 0x18 */ s32 justV;    /* CTextBox_SetVerticalJust */
 } CTextBox;
 
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void CTextBox_SetHorizontalJust(CTextBox *ptextbox, s32 justH);
+void CTextBox_SetPos(CTextBox *ptextbox, float x, float y);
+void CTextBox_SetSize(CTextBox *ptextbox, float dx, float dy);
+void CTextBox_SetVerticalJust(CTextBox *ptextbox, s32 justV);
+}
+#endif
+
 #endif

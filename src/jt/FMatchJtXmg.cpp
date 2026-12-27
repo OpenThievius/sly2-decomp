@@ -9,6 +9,7 @@
 #include "lsg.h"
 #include "vu0inline.h"
 #include "stackframe.h"
+#include "act_api.h"
 
 /* a foot's contact, one per leg (SLY 0x1520 and 0x1620; RebuildJtXmg fills it, MatchJtXmgRail reads it) */
 struct XMG {
@@ -33,7 +34,6 @@ QW ConvertAloPos(void *, void *, QW);
 int FFilterOxa(OXA *poxaIgnore, GEOM *pgeom);
 void bevy_camera_follow_push_out(SW *, QW, QW, int (*)(OXA *, GEOM *), OXA *, int *, SO ***);
 SO *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int, QW, QW, int, SO **, LSG *);
-void SetActadjOffset(ACTADJ *, QW);
 
 int FMatchJtXmg(JT *pjt, XMG *pxmg, ACTADJ *padj)
 {

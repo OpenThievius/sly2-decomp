@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly.h"
 #include "slypart.h"
-extern "C" void func_00205D10();
+#include "step_rwm_api.h"
 void SetSlyHide(SLY *pjt, int fHide)
 {
     func_00205D10();

@@ -3,6 +3,7 @@
 #include "cmpeg.h"
 #include "gifs.h"
 #include "screen.h"
+#include "gifs_api.h"
 struct CFont;
 struct RGBA {
     unsigned char r, g, b, a;
@@ -20,8 +21,6 @@ void DetachPacketBuffer(GIFS *, int *, QW **);
 void AddPrimPack__4GIFSiiUl(GIFS *, int, int, u64);
 void EndGifPacket(GIFS *);
 void PackAD__4GIFSll(GIFS *, s64, s64);
-void AddGifUvEntry(GIFS *, int, int);
-void PackXYZF__4GIFSiiii(GIFS *, int, int, int, int);
 void PushScaling__5CFontff(CFont *, float, float);
 void PopFontScale(CFont *);
 CRichText *__9CRichTextPcP5CFont(CRichText *, char *, CFont *);

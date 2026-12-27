@@ -2,12 +2,11 @@
 #include "sw.h"
 #include "types.h"
 #include "memcard.h"
+#include "savevars.h"
 
 extern SW B_003DD490;
 
 extern "C" {
-void StartBackgroundJob(MEMCARD *, MCPMFARG);
-void SnapshotSaveData(SAVEVARS *, SAVEDATA *);
 void StoreAudioModeInSave();
 extern MCPMFCONSTANT g_2a6c88;
 /* Snapshots the game into the current slot and starts the autosave job (func_001ABBE0). */

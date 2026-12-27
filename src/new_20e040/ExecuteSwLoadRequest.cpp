@@ -15,10 +15,9 @@ struct ACT;
 struct BOOTQ;
 struct SCREENWIPE;
 #include "filestream.h"
+#include "frm.h"
+#include "new_1c0920_api.h"
 extern "C" {
-void DrainRenderFrames(int);
-void SetFrameBufferMode(int);
-void LeaveFrameBufferMode(int);
 void *BufferedStream_ConstructFromBuffer(STREAM *, int, void *, int);
 int BufferedFileStream_FOpenLocation(STREAM *, CFileLocation *);
 void BufferedFileStream_Destructor(STREAM *, int);
@@ -47,7 +46,6 @@ int FIsBasicDerivedFrom(void *, int);
 int GetPoVjoyMode(PO *);
 int IEpisodeCurrent();
 void SetBlotState(BLOT *, int);
-void UpdateCmLast(CM *);
 void SetResetFlag__FP2CM(CM *);
 void bevy_camera_follow_activity(ACT *, int, void *);
 void PostLoadWipe(SCREENWIPE *);

@@ -2,10 +2,10 @@
 #include "sly2.h"
 #include "clock.h"
 #include "stepguard.h"
+#include "guard.h"
 
 extern "C" {
 int FGuardOffGround(FALLCHECK *pfallcheck);
-void SetFallCheckState(FALLCHECK *pfallcheck, int state);
 extern float RO_002C3DF0; // 0.1f, the delay before a fall counts
 }
 

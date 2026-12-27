@@ -3,12 +3,11 @@
 #include "geom.h"
 #include "phys.h"
 #include "so.h"
+#include "alo_lo_api.h"
 extern "C" {
 extern float g_2dded0[];
-void func_001F3900(SO *);
 void IntegrateCloth(GEOM *, float);
 void func_001F38A8(GEOM *);
-int FXfKindDynamic(int);
 void bevy_physics_driven_22de88(SO *);
 void ProjectSoTransform(SO *pso)
 {

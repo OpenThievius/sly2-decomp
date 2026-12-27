@@ -50,4 +50,14 @@ struct BINOCRECON {
     /* 0xBC */ s32 sidA;          /* func_00202730 looks the string up by it (PchzStringFromId) */
     /* 0xC0 */ s32 sidB;          /* func_002026F8 the same */
 };
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void HideReconLinks(BINOCRECON *precon);
+void UpdateReconLinkFades(BINOCRECON *recon);
+void bevy_ui_binoc_recon_202768(BINOCRECON *binocRecon, int stateNew);
+}
+#endif
+
 #endif

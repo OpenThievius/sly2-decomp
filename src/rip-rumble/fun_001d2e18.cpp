@@ -12,6 +12,8 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "vectorquad.h"
+#include "so_api.h"
+#include "util_splice_bif_api.h"
 
 extern "C" {
 void AddSoGravityAcceleration(SO *);
@@ -23,9 +25,7 @@ QW VelocityXfAtPos(XF *, XF *, QW);
 void AddSoImpulseAtPos(SO *, QW, QW);
 QW ConvertXfVec(XF *, XF *, QW);
 float GLimitAbs__Fff(float, float);
-void AddSoAngularAcceleration(SO *, QW);
 MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
-QW ClampVectorLength(QW, float);
 void AddSoAcceleration(SO *, QW);
 extern QW g_2a2dd0, g_2a2dc0;
 extern CLQ D_002C2100, g_2c2120, g_2c2130;

@@ -4,6 +4,7 @@
 #include "sly2.h"
 #include "smp.h"
 #include "matrix3q.h"
+#include "util_api.h"
 #ifndef __mips__
 #include "sw.h"
 extern SW B_003DD490;
@@ -27,7 +28,6 @@ float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
 void LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(MATRIX3Q *, QW);
 void PauseAmb(AMB *);
 QW ApproachPointWithRamp(QW, QW, SMP *, float *, float);
-float RadSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
 void SetAmbPitch(AMB *, float);
 void SetAmbVolume(AMB *, float);
 void SetCmFov(void *, float);

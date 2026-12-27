@@ -17,7 +17,6 @@ int GrfsgsFromSgs(int);
 GUARDANIM *PguardanimBestMatch(STEPGUARD *, int);
 void func_00153EF8(SENSOR *, STEPGUARD *, LO *);
 void func_001F1A40(STEPGUARD *);
-void func_001F1CF8(STEPGUARD *);
 GOAL *func_00205438(STEPGUARD *, int);
 void func_001A58D0(SENSOR *, STEPGUARD *, int);
 extern LO *g_2e1e40, *g_2f7900, *g_2dd5bc;

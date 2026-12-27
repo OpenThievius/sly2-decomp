@@ -357,8 +357,6 @@ extern "C" s32 FObstacleContainsPos(OBSTACLE *obstacle, QW pos)
     return 1;
 }
 
-extern "C" int IcvFindCrvS(CRV *pcrv, float s, float *pds, float *pdsSeg);
-
 extern "C" void GetPathPosFromS(CRV *, float, void *, int);
 
 extern "C" int FClipEdgeToPathzone(void *ppathzone, QW posFrom, QW posTo, int grf);
@@ -615,8 +613,6 @@ void ObstacleGroup_Dissolve(OBSTACLE *group)
 struct SAPQUERY;
 
 extern "C" int CobstacleFindPathzoneBox(LO *, SAPQUERY *, QW, QW, int, OBSTACLE **);
-
-extern "C" int ClsgClipEdgeToObstacle(OBSTACLE *, QW, QW, int, LSG *);
 
 OBSTACLE *PobstacleFindEdgeBlocker(LO *pathzone, SAPQUERY *query, QW posA, QW posB)
 {

@@ -34,8 +34,6 @@ extern float g_2ddf10;
 
 extern "C" int scePadSetActDirect(int, int, char *);
 
-void StopRumbleActuators(RUMBLE *);
-
 void SetRumbleRums(RUMBLE *rumble, RUMS rums)
 {
     if (rums == rumble->rums)

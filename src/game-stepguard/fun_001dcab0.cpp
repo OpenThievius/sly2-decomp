@@ -1,5 +1,6 @@
 #include "shopmenu.h"
 #include "textid.h"
+#include "new_161458_api.h"
 extern SHOPMENU B_003DA150;
 extern char B_003DD490;
 extern char B_002DEB30;
@@ -8,7 +9,6 @@ extern LOOTROW D_002C3288[];
 extern "C" const char RO_002A7A38[];
 extern "C" int sprintf(char *, const char *, ...);
 extern "C" char *strcpy(char *, const char *);
-extern "C" int GetGameCoins(void *);
 const char *PchzStringFromId(void *, int);
 
 void func_001DCAB0(char *pchz)

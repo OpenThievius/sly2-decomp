@@ -6,13 +6,12 @@
 #include "stepguard.h"
 #include "prizespewer.h"
 #include "job.h"
-
+#include "step_rwm_api.h"
+#include "util_api.h"
 
 extern "C" u64 GrfsgsFromSgs(int);
 
 extern "C" void *PpoSwFocusBase(void *);
-
-extern "C" void func_001F17F8(STEPGUARD *, int);
 
 extern "C" char B_003DD490;
 
@@ -68,8 +67,6 @@ extern "C" int IEpisodeCurrent();
 extern "C" int FTaskComplete(TASK *);
 
 extern "C" float GRandInRange(float, float);
-
-extern "C" int NRandInRange(int, int);
 
 /* Fills the guard's queued acts for the current episode: the act that was under way or a weighted pick, after a number of pieces to share out. */
 extern "C" void func_001F1A40(STEPGUARD *pguard)
@@ -224,8 +221,6 @@ s32 func_001F1EB8(s32 dest, STEPGUARD *pguard) {
     return dest;
 }
 }
-
-extern "C" void func_00205D10();
 
 extern "C" void func_001F1F38(STEPGUARD *owner, int flag)
 {

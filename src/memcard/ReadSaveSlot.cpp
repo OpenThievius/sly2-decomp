@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "memcard.h"
-extern "C" void BuildSlotFilePath(SAVE *, SLOT *, char *);
 extern "C" int CheckMemoryCardFileExists(SAVE *, const char *, MCFILEINFO *);
 int ReadMemcardFile(SAVE *, char *, void *, int);
 

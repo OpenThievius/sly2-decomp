@@ -10,9 +10,7 @@ extern "C" {
 QW PosLoWorld(LO *);
 int FReconTargetPickable(RECON *);
 int FInsideCmFrustrum(CM *, QW, QW);
-int FInsideCmMrd(CM *, QW, float *, float);
 void ProbeReconTargetVisibility(BINOCRECON *, RECON *);
-void bevy_ui_binoc_recon_202768(BINOCRECON *, int);
 }
 
 /* Makes the nearest target that the camera sees, and that nothing hides, the one being looked at */

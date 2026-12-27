@@ -6,6 +6,7 @@
 #include "stepguard.h"
 #include "matrix3q.h"
 #include "clock.h"
+#include "util_splice_bif_api.h"
 
 /* the part at SLY + 0x1FF0 (PresetSlyAccel): the player it moves around the focused guard */
 struct ORBIT { JT *pjt; };
@@ -15,7 +16,6 @@ struct SMP;
 extern "C" {
 QW PosLoWorld(LO *);
 MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
-QW ClampVectorLength(QW vector, float maximum);
 void AddSoAcceleration(SO *, QW);
 extern float D_FLT_002BC998;
 extern float D_FLT_002BC99C;

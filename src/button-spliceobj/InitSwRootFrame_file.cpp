@@ -12,6 +12,7 @@
 #include "bis.h"
 #include "alloc.h"
 #include "timedcall.h"
+#include "new_127e90_api.h"
 
 extern "C" {
 void CFramePtr_Assign(void *, void *);
@@ -68,7 +69,6 @@ void PpairSerializeIn(WORK16 *, BufferedStream *);
 void *AllocateZeroedFrontMemory(ALLOCREQ *);
 void *PvAllocSwImpl__Fi(ALLOCREQ *);
 void RunSpliceBlockEntry(WORK16 *, SW *, BLOCK *, int);
-void func_00128148(void *);
 void CRef_Destruct_1FF858(void *);
 extern s32 B_003E1C34;
 extern SLOTHEAP B_004520A8_1FF858;
@@ -137,8 +137,6 @@ INCLUDE_ASM(0X1FFA68);
 struct Block { u8 unknown_0x0[8]; Entry *aentry; };
 
 extern "C" CFrame *PframeNew_1FFA70();
-
-
 
 extern "C" void func_00259A88_1FFA70(CFrame *);
 

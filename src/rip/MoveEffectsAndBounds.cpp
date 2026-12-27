@@ -4,8 +4,7 @@
 #include "clock.h"
 #include "vu0inline.h"
 #include "ps2inline.h"
-
-extern "C" void func_001F4B58(SO *);
+#include "so.h"
 
 /* Moves every started effect, then takes the box around all of them (now and one step before), grown by its margin,
    and the sphere the renderer tests. */

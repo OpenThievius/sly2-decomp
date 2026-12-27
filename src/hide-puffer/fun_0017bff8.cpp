@@ -20,7 +20,6 @@ float GLimitAbs__Fff(float, float);
 float GLimitLm__FP2LMf(LM *, float);
 int FCheckLm__FP2LMf(LM *, float);
 QW ComputePolarOffset(float, float, float);
-int func_001C0B50(PATHZONE *ppathzone, QW pos, QW *pposOut);
 int ClsgClipEdgeToPathzoneObstacles(PATHZONE *ppathzone, QW pos1, QW pos2, int clsgMax, LSG *alsg);
 void FindClosestPointOnSegment(QW, QW, QW, QW *, int, float *);
 }

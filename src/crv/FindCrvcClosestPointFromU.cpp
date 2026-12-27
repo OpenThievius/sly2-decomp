@@ -3,7 +3,6 @@
 #include "crv.h"
 #include "crvmeasure.h"
 extern "C" float GMeasureCrvU(CRVMC *, float);
-extern "C" float UWrapCrv(CRV *, float);
 extern "C" float SFromCrvU(CRV *, float);
 extern "C" void EvaluateCrvFromU(CRV *, float, QW *, QW *);
 void MinimizeRange(float (*)(void *, float), void *, float, float, float, float, float *, float *);

@@ -9,7 +9,6 @@
 void CopyAb(void *destination, void *source, unsigned int count);
 
 extern "C" {
-int FFindSaveVar(SAVEVARS *psavevars, SAVEPATH *ppath, SAVEVARLOC *psavevarloc);
 CRef RefGetSaveValue(SAVEVARS *psavevars, SAVEPATH *ppath, SAVEDATA *pbBase);
 int SymidFindSymtab(SYMTAB *symtab, const char *name);
 void *AllocateBackMemory(ALLOCREQ *);

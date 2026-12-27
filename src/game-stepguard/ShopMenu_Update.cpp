@@ -2,9 +2,9 @@
 #include "cref.h"
 #include "shopmenu.h"
 #include "joy.h"
+#include "new_161458_api.h"
 extern "C" {
 int FJoyButtonPressed(JOY *, int);
-int GetGameCoins(void *);
 void Menu_SetDialog(MENU *, int, int);
 void Menu_Update(void);
 void Menu_UpdateStick(MENU *);
@@ -12,7 +12,6 @@ void *NewEmitter(int);
 void SetEmitterUnpositioned(void *, void *);
 void SetGadgetAcquired(int, int);
 void SetGameCoins(void *, int);
-void ShopMenu_BuildList(SHOPMENU *);
 void ShopMenu_SetPage(SHOPMENU *, int);
 void ShopMenu_UpdateBlot(SHOPMENU *);
 void func_0019F0A8(void *);

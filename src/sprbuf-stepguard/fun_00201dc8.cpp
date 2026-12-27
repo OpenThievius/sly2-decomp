@@ -5,7 +5,6 @@ extern "C" char B_003DD490[];
 extern "C" int FIsBasicDerivedFrom(void *, int);
 extern "C" void *PloFindSwObject_thunk(void *, int, int, void *);
 extern "C" int CploFindSwObjectsByClass(void *, int, int, void *, int, RECON **);
-extern "C" void HideReconLinks(BINOCRECON *);
 void func_00201DC8(BINOCRECON *precon)
 {
     if (FIsBasicDerivedFrom(*precon->pplo, 0x35)) {

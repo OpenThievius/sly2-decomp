@@ -213,4 +213,12 @@ struct EMITTER {
 typedef char check_EMITB_size[(sizeof(struct EMITB) == 0x100) ? 1 : -1];
 typedef char check_EMITB_params[((unsigned int)&((struct EMITB *)0)->params == 0xC0) ? 1 : -1];
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void FillVelocityStep(EMITDV *velocityStep, EMITB *record);
+}
+#endif
+
 #endif

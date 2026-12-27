@@ -3,6 +3,7 @@
 #include "jt.h"
 #include "pausemenu.h"
 #include "jobmenu.h"
+#include "po_screen_api.h"
 extern "C" {
 extern PAUSEITEM D_002C00E8[];
 extern PAUSEITEM B_002F65D0[];
@@ -16,7 +17,6 @@ int CGc_FFindScreen(void *);
 void *PpoSwFocusBase(SW *);
 int FIsBasicDerivedFrom(void *, int);
 void SetBinocState(void *, int);
-int func_002127C8();
 int IEpisodeCurrent();
 int CidGetBasic(void *);
 void PauseMenu_Push(PAUSEMENU *, int, PAUSEITEM *, BLOT *, PAUSELABELS *);

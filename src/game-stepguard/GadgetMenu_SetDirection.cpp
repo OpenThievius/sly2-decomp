@@ -9,7 +9,6 @@
 #include "vectorquad.h"
 
 extern "C" {
-GADGETMENUENTRY *GadgetMenu_PgmeFind(GADGETMENU *, int);
 int ClsgClipEdgeToSphere__FP6VECTORfT0T0iP3LSG(QW, float, QW, QW, int, LSG *);
 void FindClosestPointOnSegment(QW, QW, QW, QW *, float *, float *);
 void GadgetMenu_SelectGadget(GADGETMENU *, int);

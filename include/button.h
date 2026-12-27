@@ -87,4 +87,12 @@ SLY2_OFFSET_CHECK(BUTTON, btn, 0x150);
 SLY2_OFFSET_CHECK(BUTTON, btnt, 0x2A8);
 SLY2_OFFSET_CHECK(BUTTON, ptarget, 0x2F8);
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void RunBtnAsegs(BTN *pbtn, int iash);
+}
+#endif
+
 #endif

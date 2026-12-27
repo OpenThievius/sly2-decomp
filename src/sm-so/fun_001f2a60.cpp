@@ -1,7 +1,6 @@
 #include "sly2.h"
 #include "so.h"
 #include "geom.h"
-extern "C" void AddSoGeomToOxa(SO *, GEOM *);
 extern "C" void func_001F2A60(SO *pso, GEOM *pgeom) {
     u64 grf = pgeom->grf;
     if (grf & (0x8000UL << 35)) {

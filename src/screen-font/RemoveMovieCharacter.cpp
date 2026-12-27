@@ -1,6 +1,5 @@
 #include "fbsprite.h"
 #include "sly2.h"
-extern "C" void StopSpriteInstance(SPRITE*, int);
 extern "C" void func_001BED18(void*);
 extern "C" void ClearMovieSlot(SLOT*);
 

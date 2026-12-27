@@ -8,13 +8,13 @@
 #include "loadinglogo.h"
 #include "fbsprite.h"
 #include "screen.h"
+#include "gifs_api.h"
 
 struct GIFS;
 extern "C" {
 void AddPrimPack__4GIFSiiUl(GIFS *, int, int, u64);
 void PackAD__4GIFSll(GIFS *, s64, s64);
 void PackRGBA__4GIFSUi(GIFS *, unsigned int);
-void BeginGifRegListTag(GIFS *, int, u64);
 void ListXYZF__4GIFSiiii(GIFS *, int, int, int, int);
 extern LOGOPART B_003D3A00[];
 extern LOGOVERTEX D_002C10D0[];

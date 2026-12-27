@@ -11,6 +11,7 @@
 #include "ps2inline.h"
 #include "sly2.h"
 #include "clq.h"
+#include "sdk_api.h"
 
 #define STATIC_INIT_PRIORITY 0xFFFF // the priority g++ gives static constructors without one
 
@@ -103,7 +104,6 @@ extern "C" s32 scePadSetActAlign(s32, s32, u8 *);
 extern "C" s32 scePadSetMainMode(s32, s32, s32, s32);
 extern "C" u8 func_00243388(s32, s32);
 extern "C" void *memset(void *, int, unsigned int);
-extern "C" float fabsf(float);
 
 extern "C" void InitRumble__FP6RUMBLEii(RUMBLE *, int, int);
 extern "C" void UpdateRumble__FP6RUMBLE(RUMBLE *);

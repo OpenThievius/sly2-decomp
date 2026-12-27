@@ -3,7 +3,6 @@
 
 extern "C" void RemoveDlEntry(DL *, void *);
 extern "C" void AppendDlEntry(DL *, void *);
-extern "C" void SwarmGroup_LayoutBands(SWARM *, SWARMGROUP *);
 extern "C" void bevy_camera_follow_activity(void *, int, void *);
 extern "C" char B_002DEB30[];
 

@@ -23,6 +23,7 @@
 #include "geom.h"
 #include "swfind.h"
 #include "soproperty.h"
+#include "new_127e90_api.h"
 
 #ifdef __mips__
 extern "C" char B_003DD4BC;
@@ -279,8 +280,6 @@ void SetLoParent(LO *plo, LO *ploParent, void *pv, int grf) {
         func_00148300(&B_003DD490_1A5900, plo);
     }
 }
-
-extern "C" void func_001A53A0(LO *);
 
 extern "C" void func_001A53E0_1A5B80(LO *);
 
@@ -732,7 +731,6 @@ struct FRAMEPTR_1A6730 {
 };
 
 extern "C" {
-void func_00128148(void *pv);
 SIDEBAGPTR_1A6730 PsidebagClone(SIDEBAG *psidebag, LO *plo);
 void SidebagPtr_Assign(SIDEBAG **ppsidebag, SIDEBAG *psidebag);
 void VarbPtr_Destructor(void *pvarbptr, int flags);

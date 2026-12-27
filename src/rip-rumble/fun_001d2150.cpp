@@ -3,7 +3,6 @@
 #include "vehicle.h"
 #include "vehiclegun.h"
 enum OID { OID_NONE };
-extern "C" int FVehicleGunHasAmmo(VEHICLEGUN *);
 extern "C" int FButtonPressedWithin(JOY *, int, float);
 void SetSmaGoal(SMA *, OID);
 

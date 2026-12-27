@@ -18,6 +18,7 @@
 #include "ploarray.h"
 #include "bislayout.h"
 #include "cstackframe.h"
+#include "new_1c90d0_api.h"
 #ifndef __mips__
 #include "sw.h"
 extern "C" char B_003DD490[];
@@ -149,8 +150,6 @@ extern "C" void SkipBufferedStreamBytes(void *, int);
 extern "C" void ReadBufferedStreamBytes(void *, int, void *);
 
 extern "C" int func_001CB770(SW *, int);
-
-extern "C" int MakeCloneId(int, int);
 
 extern "C" CLONEPOOL *PloNew(int, void *, int, int);
 
@@ -319,8 +318,6 @@ extern "C" void func_001C9B08(SW *psw, void *paloParent, int cid, int oid, int i
     }
 }
 }
-
-extern "C" int IsetFromCloneId(int cloneid);
 
 extern "C" SCOPE *PcnodeFindOrAddClonePath(SCOPE *pcnodeParent, int count, int *acloneid);
 

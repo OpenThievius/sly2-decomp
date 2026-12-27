@@ -369,4 +369,15 @@ SLY2_OFFSET_CHECK(ZONEGUARD, stateScript, 0x1090);
 SLY2_SIZE_CHECK(STEPGUARD61, 0x1020);
 SLY2_OFFSET_CHECK(STEPGUARD61, fPolicyOn, 0x1010);
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+int FCanSetGuardMode(STEPGUARD *guard, int mode);
+void func_001F17F8(STEPGUARD *pguard, int state);
+void func_001F1CF8(STEPGUARD *pguard);
+int func_00208D70(STEPGUARD *pguard);
+}
+#endif
+
 #endif

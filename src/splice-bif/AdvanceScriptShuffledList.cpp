@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "cref.h"
 #include "pairhandle.h"
+#include "util_api.h"
 #define SCRIPT_TAG_EMPTY_LIST ((TAGK)0)
 #define SHUFFLE_CAPACITY 0x80
 extern "C" {
 CPair *PpairNew(void);
 void ConstructScriptValueChain(CRef *, CPair *);
-int NRandInRange(int, int);
 }
 // A value made with its tag: cref.h's CRef has no such constructor.
 struct TaggedRef : CRef {

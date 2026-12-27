@@ -2,9 +2,9 @@
 #include "cref.h"
 #include "gamesave.h"
 #include "jt.h"
+#include "savevars.h"
 extern "C" {
 CRef func_001D8B20(const CRef &value, const char *first, ...);
-SAVEPATH *PpathFindBootyOid(int oid);
 extern const char RO_002A4DB0[];
 }
 /* Stores a loot id in the save slot of the player's booty (when the level has one) and clears the player's own loot variable.

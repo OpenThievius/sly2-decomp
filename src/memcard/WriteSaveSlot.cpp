@@ -2,7 +2,6 @@
 #include "sly2.h"
 #include "memcard.h"
 
-extern "C" void BuildSlotFilePath(SAVE *, SLOT *, char *);
 extern "C" int CreateMemoryCardFile(SAVE *, char *, SLOT *, int);
 
 /* Writes a slot's save data to its file. */

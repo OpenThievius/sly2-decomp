@@ -11,6 +11,7 @@
 #include "clq.h"
 #include "clock.h"
 #include "goals.h"
+#include "act_api.h"
 
 struct SMPA;
 
@@ -34,7 +35,6 @@ extern CLQ g_2bf330;
 extern LM g_2bbb60;
 int FLookatInList(ACTADJ *);
 int bevy_player_p15_binoc_active(SLY *);
-void SetActadjOffset(ACTADJ *, QW);
 QW PosLoWorld(LO *);
 void EvaluateCrvFromU(CRV *, f32, QW *, QW *);
 f32 SMinCrv(CRV *);

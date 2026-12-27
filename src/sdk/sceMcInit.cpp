@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "sema.h"
 #include "mcclient.h"
+#include "sdk_api.h"
 struct McReadCommand_450900 { int fd; int pad4; int pad8; int size; int pad10; int pad14; void *buffer; void *table; int pad20[4]; };
 extern "C" {
 int CreateSema(SEMAPARAM *);
@@ -8,7 +9,6 @@ int DeleteSema(int);
 int SignalSema(int);
 int WaitSema(int);
 void func_00236960(const char *, ...);
-int sceMcSync(int mode, int *command, int *result);
 void sceSifInitRpc(int);
 int sceSifBindRpc(MCCLIENT *client, unsigned int rpcNumber, unsigned int mode);
 int sceSifCallRpc(void *, int, int, void *, int, void *, int, void *, void *);

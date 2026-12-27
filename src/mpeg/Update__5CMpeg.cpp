@@ -2,7 +2,6 @@
 #include "clock.h"
 #include "cmpeg.h"
 
-extern "C" int FeedMovieDecoder(CMpeg *, int);
 extern "C" int sceMpegGetPicture(void *, void *, int);
 extern "C" void UploadMovieFrame(CMpeg *);
 extern "C" void DrawMpegFrame(CMpeg *);

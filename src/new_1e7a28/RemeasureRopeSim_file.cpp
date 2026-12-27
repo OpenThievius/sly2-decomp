@@ -20,6 +20,7 @@
 #include "lm.h"
 #include "pathzone.h"
 #include "sw.h"
+#include "globset.h"
 
 /* the excluded ranges of a curve (0x9C bytes: EnsureCrvExcludedRanges allocates it): BuildCrvExcludedRanges finds the fixed ones and the
    pathzones the curve crosses, UpdateCrvExcludedRanges adds the ones the obstacles in those pathzones cover, PgFindCrvExcludedRange
@@ -81,8 +82,6 @@ extern XF D_002C44F0; /* the identity transform */
 extern "C" void PostSoLoad(SO *);
 
 extern "C" MATRIX3Q *PmatLoWorld(LO *);
-
-extern "C" void func_0016EF00(GLOBSET *, int);
 
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 

@@ -3,14 +3,12 @@
 #include "bmp.h"
 #include "gifs.h"
 #include "zpr.h"
+#include "shd_api.h"
 extern "C" {
 void AddDmaRefs__4DMASiP2QW(GIFS *, int, QW *);
 void AddToIdTableA_1ed470(BMP *);
 void AddToIdTableB_1ed560(CLUT *);
 int AllocZpr(ZPR *, int);
-void BuildBmpGifs__FP3BMPiP4GIFS(BMP *, int, GIFS *);
-void BuildBmpTex0__FP3BMPi(BMP *, int);
-void BuildClutGifs__FP4CLUTiP4GIFS(CLUT *, int, GIFS *);
 void BuildClutTex2__FP4CLUTi(CLUT *, int);
 BMP *PidFindInIdTableA_1ed4e0(int);
 CLUT *PidFindInIdTableB_1ed5d0(int);

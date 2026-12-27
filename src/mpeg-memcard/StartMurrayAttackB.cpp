@@ -7,7 +7,6 @@
 #include "murray.h"
 #include "asega.h"
 extern "C" void SetMurrayState(MURRAY *, int);
-extern "C" void SetMurrayAttackState(MURRAY *, int);
 extern "C" QW PosLoWorld(void *);
 extern "C" QW bevy_camera_follow_track_heading_weight(void *, void *, QW);
 

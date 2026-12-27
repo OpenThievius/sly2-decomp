@@ -2,12 +2,12 @@
 #include "types.h"
 #include "mpeg.h"
 #include "ee.h"
+#include "sdk_api.h"
 extern "C" {
 int func_0024B6E8(MPEGHANDLE *); /* returns 1, which nobody here reads */
 void func_0024F8D0(void);
 void func_0024F970(MPEGDEC *, int);
 void func_0024FA38(MPEGDEC *, const char *);
-void func_00250A38(MPEGDEC *, int);
 int func_00250E98(MPEGDEC *, int);
 void func_00252358(MPEGDEC *);
 

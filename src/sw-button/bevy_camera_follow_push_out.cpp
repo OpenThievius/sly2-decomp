@@ -8,8 +8,6 @@
 union BOXES { QW q[2]; float f[8]; };
 extern "C" {
 void *AllocateBackMemory(ALLOCREQ *);
-void UpdateSwAaox__FP2SW(SW *);
-void func_00133E30(SW *);
 void bevy_camera_follow_push_out(SW *psw, QW posA, QW posB, int (*pfn)(void *, void *), void *pvArg, int *pcount, GEOM ***plist)
 {
     BOXES box;

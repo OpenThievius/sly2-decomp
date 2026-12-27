@@ -2,6 +2,7 @@
 #include "types.h"
 #include "ee.h"
 #include "sifremote.h"
+#include "sdk_api.h"
 extern "C" {
 s32 func_00241F28(s32);
 void sceSifInitRpc(s32 mode);
@@ -10,7 +11,6 @@ s32 sceSifCallRpc(SifRpcClient *client, s32 rpcNumber, s32 mode, void *send, s32
                   void *endFunction, void *endArgument);
 void func_00236960(const char *format, ...);
 void func_0023B170(void *address, s32 size);
-void func_00241A30(void);
 void func_00241B18(void);
 s32 func_00241C10(void);
 extern s32 D_002C6750;

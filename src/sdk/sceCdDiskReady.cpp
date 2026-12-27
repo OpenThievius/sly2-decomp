@@ -2,6 +2,7 @@
 #include "types.h"
 #include "ee.h"
 #include "interrupts.h"
+#include "sdk_api.h"
 extern "C" {
 struct SifClient_2423D8 {
     char field_0x0[0x24];
@@ -21,7 +22,6 @@ void sceSifInitRpc(int);
 int PollSema(int);
 void SignalSema(int);
 void func_00236960(const char *, ...);
-void func_00241A30(void);
 int func_00241F28(int);
 void func_0023B170(void *, int);
 

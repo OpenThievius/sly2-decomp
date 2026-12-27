@@ -108,4 +108,13 @@ struct BLOTVIEW {
     u8 unknown_0xF4[0x8];
     SL sl;
 };
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void PlayBlotLabel(BLOT *blot, int label);
+void func_00212A30(BLOT *);
+}
+#endif
+
 #endif

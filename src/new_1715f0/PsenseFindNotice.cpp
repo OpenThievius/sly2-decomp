@@ -12,12 +12,12 @@
 #include "stepguard.h"
 #include "clq.h"
 #include "act.h"
+#include "new_1c90d0_api.h"
 struct STEPGUARD;
 extern "C" {
 int FIsBasicDerivedFrom(void *, int);
 int func_0020A818(void *, void *);
 QW PosLoWorld(void *);
-int IsetFromCloneId(int);
 QW ConvertAloPos(void *, void *, QW);
 float atan2f(float, float);
 int func_00175820(void);

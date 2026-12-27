@@ -14,14 +14,12 @@
 extern SW B_003DD490;
 #endif
 
-
 /* the HUD label shown when the carried loot may not be handed over (PAL's text ids are shifted) */
 #ifdef VERSION_EU
 #define CRFODB_REFUSE_LABEL 0x125
 #else
 #define CRFODB_REFUSE_LABEL 0x124
 #endif
-
 
 #ifdef __mips__
 extern int B_003E0F9C;
@@ -117,7 +115,6 @@ extern "C" SAVEPATH *PpathCrfodbLoot(CRFODB *guard)
 #include "cref.h"
 
 extern "C" {
-SAVEPATH *PpathCrfodbLoot(CRFODB *);
 CRef RefGetGameSaveValue(void *, SAVEDATA *);
 }
 
@@ -147,10 +144,6 @@ int IdlootCrfodb(CRFODB *pcrfodb)
     CStackFrame_Destructor(frame, 2);
     return id;
 }
-
-extern "C" SAVEPATH *PpathCrfodbLoot(CRFODB *);
-
-extern "C" void Crfodb_SpawnLoot(CRFODB *, int);
 
 extern "C" void SetLootState(void *, int);
 

@@ -6,6 +6,8 @@
 #include "vifs.h"
 #include "dmatag.h"
 #include "zpr.h"
+#include "shd_api.h"
+#include "vifs_api.h"
 
 /* the stack allocator's scope (stackframe.h) */
 struct SFRAME { int unknown_0x0; QW *packet; u8 unknown_0x8[8]; };
@@ -17,12 +19,8 @@ void Reset__4DMAS(GIFS *);
 void AllocStatic__4DMASiP2QW(GIFS *, int, QW *);
 int AllocZpr(ZPR *, int);
 void BuildClutTex2__FP4CLUTi(CLUT *, int);
-void BuildClutGifs__FP4CLUTiP4GIFS(CLUT *, int, GIFS *);
-void BuildBmpTex0__FP3BMPi(BMP *, int);
-void BuildBmpGifs__FP3BMPiP4GIFS(BMP *, int, GIFS *);
 void DetachPacketBuffer(GIFS *, int *, QW **);
 void AddVifDirect__4VIFSiP2QWi(VIFS *, int, QW *, int);
-void WriteVifDirectRef(VIFS *, int, QW *, int);
 void AddPrimPack__4GIFSiiUl(GIFS *, int, int, u64);
 void PackAD__4GIFSll(GIFS *, s64, s64);
 void EndGifPacket(GIFS *);

@@ -5,6 +5,8 @@
 #include "types.h"
 #include "sly2.h"
 #include "include_asm.h"
+#include "sdk_api.h"
+#include "unsorted_api.h"
 
 #define STATIC_INIT_PRIORITY 0xFFFF // the priority g++ gives static constructors without one
 #define DISC_SECTOR_BYTES 0x800
@@ -131,8 +133,6 @@ void Close__18CBinaryAsyncStream(CBinaryAsyncStream *stream) {
 
 extern "C" int sceRead(int, void *, int);
 
-extern "C" void ReadCdDirect__FUiUiPv(unsigned, unsigned, void *, int);
-
 // Starts reading the next half buffer, into the half the consumer is not on; does nothing while a read is under way.
 void CBinaryAsyncStream::StartSpooling()
 {
@@ -165,8 +165,6 @@ s32 FSpooling__18CBinaryAsyncStream(CBinaryAsyncStream *stream) {
 extern "C" int sceIoctl(int, int, int *);
 
 extern "C" int sceCdSync_1327E0(int);
-
-extern "C" int sceCdGetError();
 
 // Whether the read under way has finished and the consumer has taken all of the last one. An error drops the read.
 int CBinaryAsyncStream::FSpoolingComplete()

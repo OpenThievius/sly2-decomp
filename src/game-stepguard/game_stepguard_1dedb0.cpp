@@ -19,6 +19,7 @@
 #include "geom.h"
 #include "lsg.h"
 #include "vectorops.h"
+#include "sdk_api.h"
 #ifndef __mips__
 #include "sw.h"
 extern "C" SW B_003DD490;
@@ -229,8 +230,6 @@ extern "C" void UpdateLaser(LASER *plaser) {
 extern "C" void GetLaserBeamPoints(LASER *, BEAM *, QW *, float *);
 
 extern "C" void AppendDlEntry(void *, void *);
-
-extern "C" float fmodf(float, float);
 
 #ifdef __mips__
 extern "C" char B_003E11C4[];

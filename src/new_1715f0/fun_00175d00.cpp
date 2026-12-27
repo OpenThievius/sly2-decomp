@@ -6,10 +6,10 @@
 #include "goals.h"
 #include "lsg.h"
 #include "stackframe.h"
+#include "util_splice_bif_api.h"
 struct HITOBJ { u8 unknown_0x0[0x14]; JT **pptarget; };
 struct HIT { u8 unknown_0x0[4]; HITOBJ *pobj; };
 extern "C" {
-void GetVectorAngles(QW, float *, float *);
 void ConvertOffsetToSpherical(QW, float *, float *, float *);
 int FIsBasicDerivedFrom(void *, int);
 QW *PmatLoWorld(void *);

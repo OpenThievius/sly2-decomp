@@ -2,8 +2,6 @@
 #include "job.h"
 
 extern "C" {
-void AdvanceAfterJobEnd(JOB *pjob);
-void PublishJobEnd(JOB *pjob);
 void SetJobEndSequence(JOB *pjob, s32 sequence);
 
 void BeginJobComplete(JOB *pjob) {

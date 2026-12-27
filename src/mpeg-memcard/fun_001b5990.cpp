@@ -12,7 +12,6 @@ int FAttachGroundTarget(void *, int, int);
 int FButtonPressedWithin(JOY *, int, float);
 int FJtInFocusRange(MURRAY *, int);
 int FMurrayAttackCanChain(MURRAY *);
-int FMurrayTryGrabGuard(MURRAY *);
 int GrfbtnVjoyPressedWithin(JOY *, int, float);
 void SetJmpState(void *, int, int, int);
 void SetMurrayState(MURRAY *, int);
@@ -21,10 +20,7 @@ void SetStepRadTarget(MURRAY *, float);
 QW ComputePolarOffset(float, float, float);
 void SolvePlainBlendWeights(MURRAY *, void *, int);
 void StartBinoc(void *, int, int, int);
-void StartMurrayAttackA(MURRAY *);
-void StartMurrayAttackB(MURRAY *);
 void UpdateRunBlendFootsteps(void *);
-void func_001B5D30(MURRAY *, int);
 void func_002046F0(MURRAY *, STEPGUARD *);
 
 void func_001B5990(MURRAY *pmurray)

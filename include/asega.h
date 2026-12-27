@@ -146,4 +146,18 @@ struct ASEGA {
     /* 0x10 */ s32 cref;       /* Asega_AddRef */
 };
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+struct ALO;
+struct SO;
+struct XF;
+
+extern "C" {
+void BindAsegChn(ASEG *paseg, ALO *paloRoot, ASEGCHN *pchn, SO **ppso, XF **ppxf);
+int FWrapAsegaTime(ASEGA *pasega, float *ptLocal, float *psvtLocal);
+void HandleAsegaEvent(ASEGA *pasega, ASEGEVENT *pevt);
+}
+#endif
+
 #endif

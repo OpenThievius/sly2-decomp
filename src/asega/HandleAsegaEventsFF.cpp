@@ -1,7 +1,6 @@
 #include "asega.h"
 #include "asegeventtable.h"
 extern "C" int FAsegaGone(ASEGA *);
-extern "C" void HandleAsegaEvent(ASEGA *, ASEGEVENT *);
 
 struct REF {
     ASEGA *p;

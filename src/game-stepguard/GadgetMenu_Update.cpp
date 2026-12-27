@@ -9,7 +9,6 @@ void *PpoSwFocusBase(void *);
 int FIsBasicDerivedFrom(void *, int);
 void GadgetMenu_SetPage(GADGETMENU *, int);
 void Menu_UpdateStick(GADGETMENU *);
-GADGETMENUENTRY *GadgetMenu_PgmeFind(GADGETMENU *, int);
 void Menu_SetDialog(GADGETMENU *, int, int);
 void *NewEmitter(int);
 void SetEmitterUnpositioned(void *, int);

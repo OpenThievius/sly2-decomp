@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "timedcall.h"
 #include "vu0inline.h"
+#include "cref.h"
 
 extern "C" CRef *SetScriptValueVector(CRef *, VECTOR *);
 struct MATRIX { QW row[4]; };
 struct CFrame;
-CRef *SetScriptValueMatrix(CRef *, MATRIX *);
 
 static inline void SubtractMatrix(MATRIX4 *target, MATRIX4 *source)
 {

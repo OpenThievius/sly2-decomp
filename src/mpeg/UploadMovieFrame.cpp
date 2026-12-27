@@ -3,6 +3,7 @@
 #include "ee.h"
 #include "cmpeg.h"
 #include "gifs.h"
+#include "gifs_api.h"
 
 extern "C" {
 void AllocStatic__4DMASiP2QW(GIFS *, int, QW *);
@@ -12,7 +13,6 @@ void AddDmaRefs__4DMASiP2QW(GIFS *, int, int);
 void DetachPacketBuffer(GIFS *, int *, QW **);
 void AddPrimPack__4GIFSiiUl(GIFS *, int, int, u64);
 void EndGifPacket(GIFS *);
-void AddGifImageTag(GIFS *, int);
 void PackAD__4GIFSll(GIFS *, s64, s64);
 
 /* the GS registers, by the number an A+D write names them with */

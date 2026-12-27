@@ -10,6 +10,8 @@
 #include "tn.h"
 #include "cm.h"
 #include "jobmgr.h"
+#include "cplcy.h"
+#include "util_api.h"
 
 #define PI 3.1415927f
 #define HALF_PI 1.5707964f
@@ -68,7 +70,6 @@ struct JT {
 extern "C" {
 int FIsBasicDerivedFrom(void *, int);
 void CheckFollowCameraTargetInSight(CPTN *);
-void UpdateCameraZoneRailPosition(CPTN *, CPDEFI *);
 void SpringCm__FfffP2CMP6VECTORP6VECTORP6VECTOR(float, float, CM *, VECTOR *, VECTOR *, QW);
 float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
 void ComputeCameraZoneRailCoordinates(TN *, QW, VECTOR *, VECTOR *);
@@ -85,7 +86,6 @@ void *NewEmitter(int);
 void SetEmitterUnpositioned(void *, int);
 float ApproachAngleClampingVelocity(float, float, float, float, SMPA *, float *);
 void bevy_camera_follow_activity(JOBMGR *, int, int);
-float RadSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
 QW *PmatLoWorld(LO *);
 QW bevy_camera_follow_track_heading_weight(TN *, void *, QW);
 QW ComputeDirectionFromAngles(float, float, float);

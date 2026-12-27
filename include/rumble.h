@@ -21,4 +21,10 @@ struct RUMBLE {
 #if defined(__mips__)
 typedef char check_RUMBLE_size[(sizeof(struct RUMBLE) == 0x1C) ? 1 : -1];
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+void StopRumbleActuators(RUMBLE *rumble);
+#endif
+
 #endif

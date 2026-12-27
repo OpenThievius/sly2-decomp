@@ -33,8 +33,6 @@ extern "C" void SetGadgetObjState(GADGETOBJ *, int);
 
 extern "C" QW PosLoWorld(LO *);
 
-extern "C" int FCanSetGuardMode(STEPGUARD *, int);
-
 extern "C" void PostGuardStunCommand(STEPGUARD *, void *);
 
 extern "C" void SetDyshState(DYSH *pdysh, int state)

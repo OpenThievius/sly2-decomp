@@ -2,7 +2,6 @@
 #include "amb.h"
 extern "C" {
 void ActivateAmb(AMB *);
-void DeactivateAmb(AMB *);
 
 void SetAmbGrf(AMB *pamb, s32 grfMask, s32 grfValue)
 {

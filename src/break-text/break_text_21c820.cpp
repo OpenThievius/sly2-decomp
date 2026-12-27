@@ -17,6 +17,7 @@
 #include "alloc.h"
 #include "bis.h"
 #include "vectorquad.h"
+#include "util_splice_bif_api.h"
 
 /* ACTVAL (kind 8, act.h): CloneAct copies the header, then the goal time comes from the XF's tArrive, and ActivateAct's follower
    hands the goal time back to it */
@@ -156,8 +157,6 @@ static inline QW NormalizeOrFallback(QW vector, QW fallback)
 extern "C" QW ConvertXfPos(XF *pxfFrom, XF *pxfTo, QW pos);
 
 extern "C" QW VelocityXfAtPos(XF *pxf, void *, QW pos);
-
-extern "C" float ComputeAngleBetweenVectors(QW first, QW second, QW *pnormal);
 
 extern "C" MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
 

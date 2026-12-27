@@ -5,7 +5,6 @@ extern "C" SW B_003DD490;
 extern char B_002DEB30[];
 extern "C" void SetSwCurrentJob(SW *, JOB *);
 extern "C" int FJobRunning(JOB *);
-extern "C" void SaveJobVariables(JOB *);
 extern "C" void bevy_camera_follow_activity(void *, int, JOB *);
 extern "C" void ApplyTaskToggles(JOB *, int, int, void *);
 extern "C" void ApplyTaskAnims(JOB *, int, int, void *, int);

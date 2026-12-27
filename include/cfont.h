@@ -54,4 +54,14 @@ struct __attribute__((aligned(16))) CFONT {
 };
 
 /* the text box SetupDraw clips to (CleanupDraw resets the scissor): CTextBox, ctextbox.h */
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+struct CFONT;
+
+extern "C" {
+int AddFontImagesToFrame(CFONT *font, GIFS *gifs);
+}
+#endif
+
 #endif

@@ -6,9 +6,9 @@
 #include "clq.h"
 #include "vectorquad.h"
 #include "vu.h"
+#include "cref.h"
 struct CFrame;
 struct MATRIX { QW row[4]; };
-CRef *SetScriptValueMatrix(CRef *, MATRIX *);
 VU_VECTOR operator*(VU_FLOAT scale, VU_VECTOR vector);
 MATRIX4 operator*(const MATRIX4 &left, const MATRIX4 &right);
 extern "C" {

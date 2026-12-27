@@ -1,3 +1,5 @@
+#include "sdk_api.h"
+
 extern "C" {
 int sceSifBindRpc(int *client, unsigned int rpcNumber, unsigned int mode);
 void sceSifInitRpc(int);
@@ -5,7 +7,6 @@ int PollSema(int);
 void SignalSema(int);
 int func_00241F28(int);
 void func_00236960(const char *, ...);
-void func_00241A30(void);
 extern int D_002C6750;
 extern int D_002C6758;
 extern volatile int D_002C676C; // volatile-ok: semaphore id shared with the CD library's other threads

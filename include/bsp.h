@@ -23,4 +23,12 @@ struct CBSP {
 typedef char check_BSP_size[(sizeof(struct BSP) == 0xC) ? 1 : -1];
 typedef char check_CBSP_size[(sizeof(struct CBSP) == 0xC) ? 1 : -1];
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+struct CGV;
+
+void SimplifyApcgvNeighbor(CBSP *pbsp, int *pcpcgv, CGV **apcgv);
+#endif
+
 #endif

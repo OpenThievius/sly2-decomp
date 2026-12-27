@@ -15,6 +15,8 @@
 #include "microprograms.h"
 #include "stackframe.h"
 #include "vectorquad.h"
+#include "sdk_api.h"
+#include "util_splice_bif_api.h"
 
 INCLUDE_ASM(0X11B300);
 
@@ -131,8 +133,6 @@ extern "C" MATRIX3 *LoadLookAtMatrix(MATRIX3 *matrix, QW forward)
 }
 
 INCLUDE_ASM(0X11B828);
-
-extern "C" QW GetPerpendicularVector(QW);
 
 extern "C" VECTOR g_2a2da0;
 
@@ -261,7 +261,6 @@ extern "C" void DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1(MATRIX3 *mat, float
 
 extern "C" {
 float acosf(float);
-float fabsf(float);
 extern VECTOR g_2a2da0;
 }
 

@@ -52,4 +52,15 @@ struct DZG {
     /* 0x5C */ s32 apso;
     /* 0x60 */ void *axpd;
 };
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+struct XPARG;
+
+extern "C" {
+void AppendDzgDz__FP3DZGP2DZ(DZG *pdzg, DZ *pdz, XPARG *pxparg);
+void SolveDzg__FP3DZGiiPP2XPPiPPP2SO(DZG *dzg, s32 grf);
+}
+#endif
+
 #endif

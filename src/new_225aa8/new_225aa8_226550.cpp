@@ -7,8 +7,7 @@
 #include "joy.h"
 #include "clock.h"
 #include "cm.h"
-
-extern "C" void UpdateSwCallbacks(SW *);
+#include "new_127e90_api.h"
 
 extern "C" void func_00147F40(SW *);
 
@@ -34,11 +33,7 @@ extern "C" void UpdateSave__FP4SAVE(void *);
 
 extern "C" void UpdateSnd(void *);
 
-extern "C" void UpdateCmLast(CM *);
-
 extern "C" void UpdateSwHudBlots(SW *);
-
-extern "C" void func_00128148(void *);
 
 extern char B_002E65E0[];
 

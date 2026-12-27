@@ -153,4 +153,15 @@ struct PATHZONE {
     /* 0xE0 */ struct CG cg;      /* PATHZONE::cg */
 };
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+struct LSG;
+
+extern "C" {
+int ClsgClipEdgeToObstacle(OBSTACLE *pobstacle, QW pos0, QW pos1, int clsgMax, LSG *alsg);
+int func_001C0B50(PATHZONE *ppathzone, QW pos, QW *pposOut);
+}
+#endif
+
 #endif

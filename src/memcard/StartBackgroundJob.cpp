@@ -11,7 +11,6 @@ enum {
     MEMORY_CARD_SYNC_RUNNING = 0x21
 };
 
-extern "C" void WaitForBackgroundJob(MEMCARD *);
 extern "C" void MemcardThreadMain();
 extern "C" int CreateThread(THREADPARAM *);
 extern "C" int func_002355E0(int, MEMCARD *);

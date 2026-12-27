@@ -6,13 +6,13 @@
 #include "vu0inline.h"
 #include "stackframe.h"
 #include "wkr.h"
+#include "util_splice_bif_api.h"
 extern SW B_003DD490;
 extern int D_002C4368[];
 extern float D_002C4338[];
 extern "C" {
 void IntersectSwBoundingSphere(SW *, QW, void *, void *, float, int *, GEOM ***);
 QW ComputeDirectionFromAngles(float, float, float);
-QW ClampVectorLength(QW, float);
 void AddGadgetBurstWkr(GADGETOBJ *, int, int, QW, QW, int, GEOM **, int, int *, WKR *);
 struct SO *PaloAbsorbWkr(WKR *);
 int *PhitfxSpawn(int, QW, LO *);

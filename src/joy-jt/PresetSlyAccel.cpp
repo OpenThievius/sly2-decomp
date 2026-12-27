@@ -7,6 +7,8 @@
 #include "asega.h"
 #include "matrix3q.h"
 #include "clock.h"
+#include "jt.h"
+#include "util_splice_bif_api.h"
 
 enum OID { OID_NIL = -1 };
 
@@ -18,7 +20,6 @@ void PresetJtAccelZap(void *);
 void PresetJtOrbitAccel(void *);
 QW func_00204E38(void *plo, ASEGA *pasega, float t);
 void AddSoAcceleration(SO *, QW);
-QW ClampVectorLength(QW vector, float maximum);
 MATRIX3Q *PmatLoWorld(LO *);
 float SplitVectorAlongAxis(QW vector, QW axis, QW *palong, QW *pacross);
 MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
@@ -30,7 +31,6 @@ extern QW g_2a2dc0;
 }
 void PresetJtAccelHang(JT *);
 void PresetJtAccelHide(JT *);
-void PresetJtAccelPipe(JT *);
 float TFindAsegLabel(ASEG *paseg, OID oid);
 
 /* v without its part along the up axis */

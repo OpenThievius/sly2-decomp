@@ -88,8 +88,6 @@ extern "C" void ApplyAsegToHandle(void *, JT *, int, void *, float, float);
 
 extern "C" void func_001F1448(void *, JT *, int, int, void *);
 
-extern "C" void JT_EndPose(JT *pjt);
-
 extern "C" void JT_StartPose(JT *pjt, int oid, int grfapl, int iPose)
 {
     if (oid == -1) {
@@ -182,7 +180,6 @@ void SetJtPower(JT *pjt, int nPower)
         *pn = nPower < nMax ? nPower : nMax;
     }
 }
-
 
 extern "C" void DrainJtPower(JT *pjt, f32 amount) {
     f32 scaled = amount * g_2dded0.dt;

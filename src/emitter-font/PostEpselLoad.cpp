@@ -10,7 +10,6 @@ extern char B_002DFC00;
 static inline void *PathAt(void **base, int index) { return base[index]; }
 extern "C" void PostBlotLoad(BLOT *);
 extern "C" CRef RefGetGameSaveValue(void *, SAVEDATA *);
-extern "C" void SetEpselMode(EPSEL *, int, int);
 extern "C" void ResetPadStepRepeat(char *);
 // steer-ok: GetSaveFloat and GetSaveInt read the value through an inline return, which shortens its live range and raises its allocation priority (matching.md "Register allocation"); the two CRef temporaries share one frame slot
 static inline float GetSaveFloat(void *path)

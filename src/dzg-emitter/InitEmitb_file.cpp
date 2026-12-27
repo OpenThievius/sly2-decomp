@@ -33,6 +33,7 @@
 #include "amb.h"
 #include "phys.h"
 #include "po.h"
+#include "util_api.h"
 
 #define NO_OID -1
 #define FRAMES_PER_SECOND 60.0f
@@ -719,7 +720,6 @@ struct WATER : SO {
 
 extern "C" int D_002BDEB0[]; /* the wading sounds */
 extern "C" SW B_003DD490;
-extern "C" int NRandInRange(int, int);
 extern "C" int FIsBasicDerivedFrom(LO *, int);
 extern "C" void SetAmbVolume(AMB *, float);
 extern "C" void StopAmb(AMB *, float);
@@ -1106,7 +1106,6 @@ extern "C" RIPG *PripgNew(SW *, int);
 extern "C" RIP *CreateEffect(SW *, int, RIPG *);
 extern "C" void CopyEffectOwnerMargin(RIPG *, EMITB *);
 extern "C" void SubscribeLoObject(RIPG *, LO *);
-extern "C" void FillVelocityStep(EMITDV *, EMITB *);
 extern "C" MATRIX3Q *PmatLoWorld_15B1B0(LO *);
 extern "C" int FIsDlEmpty__FP2DL(DL *);
 
@@ -1167,7 +1166,6 @@ void EmitRips(EMITB *record, EMITG *groups, int count, VECTOR *positions, VECTOR
 extern "C" BLIPG *AcquireParticleSystem(SW *psw);
 extern "C" BLIP *AcquireParticleChunk(SW *psw, BLIPG *pblipg);
 extern "C" void ApplySpawnRecordLook(BLIPG *pblipg, EMITB *pemitb);
-extern "C" int NRandInRange(int low, int high);
 extern "C" float GRandInRange(float low, float high);
 
 /* Adds `count` particles to the system `groups` holds, or to a new one, filling its chunks one after the other. */

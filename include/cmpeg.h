@@ -121,4 +121,12 @@ typedef char check_CMpeg_sema[((unsigned int)&((CMpeg *)0)->sema == 0x23C) ? 1 :
 typedef char check_CMpeg_pending[((unsigned int)&((CMpeg *)0)->pending == 0x240) ? 1 : -1];
 #endif
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+int FeedMovieDecoder(CMpeg *mpeg, int wait);
+}
+#endif
+
 #endif

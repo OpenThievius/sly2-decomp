@@ -6,7 +6,6 @@ extern float g_2ddf10;
 extern "C" {
 void HandleAsegaEvents(ASEGA *);
 int FAsegaGone(ASEGA *);
-int FWrapAsegaTime(ASEGA *, float *, float *);
 void RetractAsega(ASEGA *);
 }
 static inline unsigned GrfValue(ASEG *aseg)

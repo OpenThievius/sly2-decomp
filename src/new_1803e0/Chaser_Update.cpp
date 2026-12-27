@@ -6,6 +6,7 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "goals.h"
+#include "util_splice_bif_api.h"
 struct DIFFICULTY;
 struct CONSTR;
 extern "C" {
@@ -21,7 +22,6 @@ void FindCrvClosestPointFromS(CRV *, QW, float, CONSTR *, QW *, QW *, float *, f
 float SMaxCrv(CRV *);
 float GetSuck(DIFFICULTY *);
 int CploFindSwObjectsByClass(SW *, int, int, int, int, SO **);
-QW ClampVectorLength(QW, float);
 float atan2f(float, float);
 float RadNormalize__Ff(float);
 extern DIFFICULTY B_002DE578;

@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "crv.h"
-extern "C" int IcvFindCrvS(CRV *, float, float *, float *);
 extern "C" void FillCrvcCache(CRV *, int);
 
 extern "C" float UFromCrvS(CRV *pcrv, float s)

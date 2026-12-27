@@ -1,9 +1,9 @@
 #include "sw.h"
 #include "gamesave.h"
 #include "cref.h"
+#include "savevars.h"
 struct JOBMGR;
 extern "C" {
-SAVEPATH *PsavepathNew(const char *first, ...);
 CRef func_001D8B20(const CRef &value, const char *first, ...);
 int IdCurrentLevel(void);
 int IEpisodeCurrent(void);

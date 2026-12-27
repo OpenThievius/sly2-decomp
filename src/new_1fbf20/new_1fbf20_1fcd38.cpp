@@ -16,6 +16,8 @@
 #include "sndsystem.h"
 #include "ps2inline.h"
 #include "sndplay.h"
+#include "sdk_api.h"
+#include "util_api.h"
 
 extern "C" char D_002CA510[];
 
@@ -959,8 +961,6 @@ extern "C" LM g_2bbb60;
 
 extern "C" float GLimitLm__FP2LMf(LM *, float);
 
-extern "C" void snd_SetMasterVolume(int, int);
-
 extern "C" void SetSndbankMasterVolume(SNDSYSTEM *self, float gVolume)
 {
     float limited = GLimitLm__FP2LMf(&g_2bbb60, gVolume);
@@ -1071,8 +1071,6 @@ void DecrementCounterB_1feec0(SNDSYSTEM *self) {
 struct T1 { int v[7][6]; };
 
 struct T2 { int v[25]; };
-
-extern "C" int NRandInRange(int, int);
 
 extern "C" s32 *func_001FD028_1FEED0(void *, int);
 

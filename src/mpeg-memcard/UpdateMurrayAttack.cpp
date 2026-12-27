@@ -6,8 +6,6 @@ extern "C" {
 int FAsegaGone(void *pasega);
 int FButtonPressedWithin(JOY *pjoy, int grfbtn, float dt);
 int FMurrayAttackCanChain(MURRAY *pmurray);
-int FMurrayTryGrabGuard(MURRAY *pmurray);
-void SetMurrayAttackState(MURRAY *pmurray, int attackState);
 void SetMurrayState(MURRAY *pmurray, int state);
 void EndMurrayAttack(MURRAY *pmurray);
 

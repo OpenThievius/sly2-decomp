@@ -4,6 +4,7 @@
 #include "splicesizes.h"
 #include "m2c_macros.h"
 #include "sly2.h"
+#include "sdk_api.h"
 
 extern "C" {
 void func_0014BA30(void) {
@@ -121,8 +122,6 @@ void CdPath__FPcT0i(char *out, char *path, int cdrom)
 extern "C" int sceCdRead_14BC78(unsigned, unsigned, void *, const void *);
 
 extern "C" int sceCdSync(int);
-
-extern "C" int sceCdGetError();
 
 extern "C" const char RO_002A2E50_14BC78[];
 

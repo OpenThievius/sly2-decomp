@@ -67,4 +67,12 @@ SLY2_OFFSET_CHECK(BOMB, target, 0x210);
 SLY2_OFFSET_CHECK(BOMB, acid, 0x250);
 SLY2_SIZE_CHECK(BOMB, 0x260);
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void DetonateBomb(BOMB *self);
+}
+#endif
+
 #endif

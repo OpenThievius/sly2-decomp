@@ -4,10 +4,8 @@
 #include "epsel.h"
 extern char B_002E65E0;
 extern "C" void TryAutosave(char *, int);
-extern "C" void SetEpselHint(EPSEL *, int);
 extern "C" void SetWantedBlotState(EPSEL *, int);
 extern "C" void SetBlotState(EPSEL *, int);
-extern "C" int LabelFromEpselMode(EPSEL *);
 extern "C" void SetEpselMode(EPSEL *pepsel, int mode, int sub)
 {
     int modeOld = pepsel->mode;

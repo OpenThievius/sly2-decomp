@@ -16,6 +16,7 @@
 #include "sw.h"
 #include "screen.h"
 #include "sndsystem.h"
+#include "ub_light_api.h"
 extern "C" SW B_003DD490;
 
 extern "C" const char RO_STR_002A78F8[];
@@ -437,8 +438,6 @@ extern "C" CRef RefGetGameSaveValue(SAVEPATH *, SAVEDATA *);
 extern "C" void SetSndPlaybackMode(SNDSYSTEM *, s32);
 
 extern "C" void SetSndbankVolumeFactor(SNDSYSTEM *, int, float, int);
-
-extern "C" void func_001A2BD0(int);
 
 extern "C" int func_001A2C98(void);
 

@@ -2,9 +2,9 @@
 #include "sw.h"
 #include "types.h"
 #include "so.h"
+#include "lo.h"
 extern SW B_003DD490;
 extern "C" {
-void func_001A53A0(LO *);
 void func_001A5448(LO *, void **, LO ***);
 void InsertDlEntryBefore(void *, LO *, LO *);
 }

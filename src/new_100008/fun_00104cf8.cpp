@@ -2,8 +2,8 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
+#include "bomb.h"
 struct BOMB;
-extern "C" void DetonateBomb(BOMB *);
 
 extern "C" CRef func_00104CF8(BOMB *object, int count, CRef *args)
 {

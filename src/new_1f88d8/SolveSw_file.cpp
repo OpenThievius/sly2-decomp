@@ -21,6 +21,7 @@
 #include "stackframe.h"
 #include "vectorquad.h"
 #include "cstackframe.h"
+#include "alo_lo_api.h"
 
 extern "C" void RecalcSwXpAll(SW *);
 
@@ -189,10 +190,6 @@ solve:
 
 extern "C" DZG *InitDzg(DZG *pdzg, int cxp, int axp, int cso, int apso);
 
-extern "C" void AppendDzgDz__FP3DZGP2DZ(DZG *pdzg, DZ *pdz, XPARG *pxparg);
-
-extern "C" void SolveDzg__FP3DZGiiPP2XPPiPPP2SO(DZG *pdzg, int grf);
-
 extern "C" void SolveDzgFric__FP3DZGiiPP2XPPiPPP2SOf(DZG *pdzg, int grf);
 
 extern "C" void ApplyDzg(DZG *pdzg, float sdvMax, float sdwMax);
@@ -200,8 +197,6 @@ extern "C" void ApplyDzg(DZG *pdzg, float sdvMax, float sdwMax);
 extern "C" void ClearDzgSolution__FP3DZG(DZG *pdzg);
 
 extern "C" void RecalcSwXpPos(SW *psw, int cpxp, XP **apxp);
-
-extern "C" void RecalcSwXpMovement(SW *psw, int cpxp, XP **apxp);
 
 extern "C" float GRandInRange(float gMin, float gMax);
 
@@ -405,8 +400,6 @@ extern "C" void SleepXf(SO *, XF *);
 extern "C" void *__as__6VECTORG9VU_VECTOR(void *, QW);
 
 extern "C" void NormalizeRotateMatrix3__FP7MATRIX3(MATRIX3Q *);
-
-extern "C" void func_001F3900(SO *);
 
 extern "C" void func_001F38A8(GEOM *);
 
@@ -769,8 +762,6 @@ void AddSoImpulseAtPos(SO *pso, QW pos, QW impulse)
     QW beforeAngular = pxfAngular->accelQ;
     pxfAngular->accelQ = VectorAdd(beforeAngular, ConvertXfVec(0, pxfAngular->pxfParent, dw));
 }
-
-extern "C" int FXfKindDynamic(int);
 
 void AddSoAcceleration(SO *pso, QW dv)
 {

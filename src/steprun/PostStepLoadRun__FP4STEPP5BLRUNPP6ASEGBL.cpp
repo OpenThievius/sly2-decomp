@@ -10,7 +10,6 @@ extern "C" {
 void FillBlAmrsg__FiiPviiP3OID(int, int, void *, int, int, const void *);
 ASEGCHN *PchnFindAseg(ASEG *, ALO *, int, int);
 void EnsureAsegBlendDynamic(ALO *, int, int, void *, int, const void *, const void *, ASEGBL **);
-void BindAsegChn(ASEG *, ALO *, ASEGCHN *, SO **, XF **);
 void ReblendAsegbl(ASEGBL *);
 extern char D_002C3DC0[], D_002C3DC8[], D_002C3DD0[], D_002C3DD8[];
 }

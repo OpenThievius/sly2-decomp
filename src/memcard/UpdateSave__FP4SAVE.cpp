@@ -11,7 +11,6 @@ extern MEMCARDMENU B_002E6550;
 extern const MCPMFCONSTANT g_2a6ba0; /* PollMemoryCard */
 void StartBackgroundJob(MEMCARD *, MCPMFARG);
 void func_001AB630(SAVE *, int);
-void SetSaveState(SAVE *, int);
 int IsMoviePlaying(void *);
 int func_001B01E8(void *);
 void MemcardMenu_SetState(MEMCARDMENU *, int);

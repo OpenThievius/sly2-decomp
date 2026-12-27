@@ -10,6 +10,8 @@
 #include "smp.h"
 #include "lm.h"
 #include "clq.h"
+#include "sdk_api.h"
+#include "util_api.h"
 
 #define PI 3.1415927f
 #define TWO_PI 6.2831855f
@@ -41,8 +43,6 @@ float GLimitAbs(float value, float limit)
     }
     return result;
 }
-
-extern "C" int CSolveQuadratic(float, float, float, float *);
 
 // Moves value toward target for a time step; gives the new value and, when asked, the speed.
 extern "C" float GSmooth__FfffP3SMPPf(float value, float target, float dt, SMP *smooth, float *newVelocity)
@@ -320,8 +320,6 @@ extern "C" float GTrunc__Ff(float value)
     }
     return value;
 }
-
-extern "C" float fmodf(float, float);
 
 // The remainder of value by modulus, in 0 to modulus.
 float GModPositive(float value, float modulus)

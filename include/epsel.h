@@ -18,4 +18,14 @@ struct EPSEL : BLOT {
     /* 0x12C */ s32 hint;          /* SetEpselHint */
     /* 0x130 */ f32 tHint;         /* SetEpselHint: g_2ddf0c when the hint changed */
 };
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+s32 LabelFromEpselMode(EPSEL *epsel);
+void SetEpselHint(EPSEL *pepsel, s32 hint);
+void SetEpselMode(EPSEL *pepsel, int mode, int sub);
+}
+#endif
+
 #endif

@@ -3,6 +3,7 @@
 #include "bentley.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "jt.h"
 
 extern "C" {
 void AddSoGravityAcceleration(BENTLEY *);
@@ -13,7 +14,6 @@ void AddSoAcceleration(SO *, QW);
 extern float D_FLT_002BC990;
 }
 void PresetJtAccelHide(JT *);
-void PresetJtAccelPipe(JT *);
 
 struct VTENTRY { short delta; short index; QW (*pfn)(void *); };
 extern "C" void PresetBentleyAccel(BENTLEY *pbentley, float dt)

@@ -16,6 +16,7 @@
 #include "smp.h"
 #include "ps2inline.h"
 #include "lsg.h"
+#include "util_splice_bif_api.h"
 
 /* The bomb family (classes our names): BOMB is bomb.h's; MISSILE, ROV and TARMISS follow the chain InitMissile -> InitBomb, InitRov
    and InitTarmiss -> InitMissile. */
@@ -186,8 +187,6 @@ struct SPLMISS : MISSILE {
 extern "C" QW g_2a2dd0;
 
 extern "C" VECTOR PosPredictMissileTarget(BOMB *, float);
-
-extern "C" QW ClampVectorLength(QW, float);
 
 extern "C" QW PosLoWorld(void *);
 

@@ -76,14 +76,13 @@ extern "C" void SetWipeState(WIPE *wipe, int wipes)
 #include "vu0inline.h"
 #include "frm.h"
 #include "xf.h"
+#include "gifs_api.h"
 
 extern "C" void AddPrimPack__4GIFSiiUl(GIFS *, int, int, u64);
 
 extern "C" void PackAD__4GIFSll(GIFS *, s64, s64);
 
 extern "C" void PackRGBA__4GIFSUi(GIFS *, unsigned int);
-
-extern "C" void AddGifUvEntry(GIFS *, int, int);
 
 extern "C" void AddGifXyzEntry(GIFS *, int, int, int);
 
@@ -145,8 +144,6 @@ int FUpdateSwDuringWipe(WIPE *pwipe)
 struct WIPEUV { float u, v; };
 
 extern "C" void DrawWipeSetup(WIPE *);
-
-extern "C" void SetWipeState(WIPE *, int);
 
 extern "C" void PackSTQ__4GIFSfff(GIFS *, float, float, float);
 

@@ -4,7 +4,6 @@
 
 extern "C" {
 void LeaveTaskIfCurrent(TASK *);
-void ResetJob(JOB *);
 void SetTaskState(TASK *, int);
 void StopJobIfCurrent(JOB *);
 extern "C" void bevy_camera_follow_activity(void *, int, JOB *);

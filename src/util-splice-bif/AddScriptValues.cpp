@@ -2,10 +2,10 @@
 #include "timedcall.h"
 #include "crefboxes.h"
 #include "vu0inline.h"
+#include "cref.h"
 
 extern "C" CRef *SetScriptValueVector(CRef *, VECTOR *);
 struct CFrame;
-CRef *SetScriptValueMatrix(CRef *, MATRIX *);
 
 static inline void AddMatrix(MATRIX4 *target, MATRIX4 *source)
 {

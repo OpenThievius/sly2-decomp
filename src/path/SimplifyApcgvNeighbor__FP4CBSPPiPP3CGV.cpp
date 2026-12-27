@@ -2,13 +2,13 @@
 #include "alloc.h"
 #include "stackframe.h"
 #include "cg.h"
+#include "bsp.h"
 struct CBSP;
 extern "C" {
 void *AllocateBackMemory(ALLOCREQ *);
 void CopyAb__FPvT0Ui(void *, void *, unsigned);
 int FClipEdgeToCg(CBSP *, QW, QW, int);
 }
-void SimplifyApcgvNeighbor(CBSP *pbsp, int *pcpcgv, CGV **apcgv);
 
 void SimplifyApcgvNeighbor(CBSP *pbsp, int *pcpcgv, CGV **apcgv)
 {

@@ -2,8 +2,8 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
+#include "fade.h"
 struct FADE;
-extern "C" void StartFade(FADE *);
 
 extern "C" CRef RefCallStartFade(FADE *object, int count, CRef *args)
 {

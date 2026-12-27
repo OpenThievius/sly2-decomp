@@ -1,6 +1,7 @@
 #include "sly2.h"
 #include "vu0inline.h"
 #include "crv.h"
+#include "act_api.h"
 
 struct JT;
 struct ACTADJ;
@@ -30,7 +31,6 @@ struct LSG {
 
 extern "C" {
 extern QW g_2a2dd0;
-void SetActadjOffset(ACTADJ *, QW);
 f32 SMinCrv(CRV *);
 f32 SMaxCrv(CRV *);
 f32 GModPositive__Fff(f32, f32);

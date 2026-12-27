@@ -5,6 +5,7 @@
 #include "m2c_macros.h"
 #include "rgba.h"
 #include "dmachans.h"
+#include "new_1c0920_api.h"
 
 extern "C" {
 s32 FlushCache(s32);                        /* extern */
@@ -12,7 +13,6 @@ s32 FlushCache(s32);                        /* extern */
 void func_00241728(DMACHANNEL *, void *);            /* extern */
 
 s32 func_002417F0(DMACHANNEL *, s32, s32);     /* extern */
-
 
 extern s32 RO_00259DF0;
 
@@ -28,7 +28,6 @@ void func_001A7890(void) {
 extern "C" {
 extern s32 RO_0025E050;
 
-
 void func_001A7900(void) {
     g_2de594->control |= 0x40;
     FlushCache(0);
@@ -40,14 +39,11 @@ void func_001A7900(void) {
 
 struct CProg { char b[0x70]; };
 
-
 extern "C" {
 CProg *__5CProgP4RGBAN31(CProg *, RGBA *, RGBA *, RGBA *, RGBA *);
 void Begin__5CProg(CProg *);
 void End__5CProg(CProg *);
 void SetRemain__5CProgi(CProg *, int);
-void SetFrameBufferMode(int);
-void LeaveFrameBufferMode(int);
 void MarkClockTick__FP5CLOCK(void *, int);
 void StartupGs__Fv(void);
 int printf(const char *, ...);

@@ -10,7 +10,6 @@ void __ml__FRC7MATRIX4T0(MATRIX4 *, const MATRIX4 *, const MATRIX4 *);
 void *__as__6VECTORG9VU_VECTOR(void *, QW);
 void DiscardSoXps(SO *);
 void WakeXf(SO *, XF *);
-void func_001F3900(SO *);
 QW PosLoWorld(SO *);
 void *PpathzoneFindPos(QW, int);
 void func_001F37C8(SO *, void *);

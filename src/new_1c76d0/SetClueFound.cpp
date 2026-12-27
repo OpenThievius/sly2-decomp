@@ -3,8 +3,8 @@
 #include "sw.h"
 #include "gamesave.h"
 #include "stackframe.h"
+#include "savevars.h"
 extern "C" {
-SAVEPATH *PpathClueFlag(int);
 int CcluesFound(void);
 extern SW B_003DD490;
 }

@@ -26,7 +26,6 @@ void FindCrvClosestPointFromS(CRV *pcrv, QW pos, float s, void *pconstr, QW *ppo
 void GetPathPosFromS(CRV *, QW *, QW *, float);
 int GoalFollowCrv_FAtEnd(GOALFOLLOWCRV *);
 void FindClosestPointOnSegment(QW, QW, QW, QW *, float *, float *);
-int func_001C0B50(PATHZONE *, QW, QW *);
 extern char B_003DD020[];
 extern float D_002BE630;
 extern float D_FLT_002BE634;

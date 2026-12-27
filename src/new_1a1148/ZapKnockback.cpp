@@ -5,10 +5,10 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "vectorquad.h"
+#include "util_splice_bif_api.h"
 
 extern "C" {
 int FIsBasicDerivedFrom(void *, int);
-QW ClampVectorLength(QW, float);
 QW PosLoWorld(void *);
 MATRIX4 *PmatLoWorld(void *);
 void SetJtZapState(JTZAP *, int);

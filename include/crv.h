@@ -51,4 +51,16 @@ typedef char check_CRV_crvk[((unsigned int)&((struct CRV *)0)->crvk == 0xE0) ? 1
 typedef char check_CRV_ccv[((unsigned int)&((struct CRV *)0)->ccv == 0xE8) ? 1 : -1];
 typedef char check_CRV_pattach[((unsigned int)&((struct CRV *)0)->pattach == 0x17C) ? 1 : -1];
 #endif
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+int IcvFindCrvS(CRV *pcrv, float s, float *pds, float *pdsSeg);
+int IcvFindCrvU(CRV *pcrv, float u, float *pdu, float *pduSeg);
+float SRadiusCrv(CRV *pcrv);
+float SRandNearCrv(CRV *pcrv, float s, float ds);
+f32 UWrapCrv(CRV *crv, f32 u);
+}
+#endif
+
 #endif

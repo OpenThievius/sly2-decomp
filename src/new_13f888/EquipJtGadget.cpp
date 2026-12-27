@@ -4,7 +4,6 @@
 #include "jt.h"
 extern "C" {
 CRef func_001D8B20(const CRef &value, const char *first, ...);
-void SetJtGadgetSlotState(JT *, GADGETSLOT *, int);
 int sprintf(char *, const char *, ...);
 extern float g_2dded0[];
 extern const char RO_002A4D50[];

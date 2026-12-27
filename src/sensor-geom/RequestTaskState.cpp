@@ -1,10 +1,8 @@
 #include "sly2.h"
 #include "job.h"
 #include "causescope.h"
-extern "C" int FTaskPrerequisitesDone(TASK *);
 extern "C" void SetTaskState(TASK *, int);
 extern "C" void RefuseTaskState(TASK *, int);
-extern "C" void SwitchCurrentTask(TASK *);
 extern "C" void LeaveTaskIfCurrent(TASK *);
 void RequestTaskState(TASK *task, int request, int causeArg)
 {

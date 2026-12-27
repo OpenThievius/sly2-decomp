@@ -8,7 +8,6 @@ extern "C" {
 QW PosLoWorld(void *);
 s32 FInsideCmFrustrum(CM *, QW, QW);
 void ConvertOffsetToCylindrical(QW, float *, s32, s32);
-float GetAlertPan(ALERT *);
 float RadNormalize__Ff(float);
 }
 

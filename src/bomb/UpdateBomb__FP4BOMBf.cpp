@@ -6,7 +6,6 @@
 extern "C" float g_2dded0;
 
 extern "C" void UpdateSo(BOMB *);
-extern "C" void DetonateBomb(BOMB *);
 extern "C" void UpdateBombCustomXps(BOMB *);
 
 extern "C" void UpdateBomb__FP4BOMBf(BOMB *pbomb)

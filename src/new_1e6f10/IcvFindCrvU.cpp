@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "crv.h"
-extern "C" float UWrapCrv(CRV *, float);
 
 extern "C" int IcvFindCrvU(CRV *pcrv, float u, float *pdu, float *pduSeg)
 {

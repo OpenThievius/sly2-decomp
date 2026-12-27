@@ -1,9 +1,9 @@
 #include "sly2.h"
 #include "cref.h"
+#include "util_api.h"
 struct CFrame;
 extern "C" {
 CRef CRef_RefCoerceF32(CRef *);
-int NRandInRange(int, int);
 float GRandInRange(float, float);
 CRef *SetF32__4CReff(CRef *, float);
 }

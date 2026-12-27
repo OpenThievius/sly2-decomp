@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "job.h"
 #include "causescope.h"
-extern "C" void ApplyTaskState(TASK *, int);
 extern "C" void UpdateDependentTaskState(TASK *, int);
 extern "C" void SetTaskStateCascade(TASK *task, int state)
 {

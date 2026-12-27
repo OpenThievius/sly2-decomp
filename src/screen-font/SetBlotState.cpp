@@ -23,7 +23,6 @@ void SetClockRate(void *, int, float);
 void PrepareBlotMovie(BLOT *);
 void ReleaseBlotMovie(BLOT *);
 void StopBlotLabel(BLOT *);
-void PlayBlotLabel(BLOT *, int);
 
 // Changes the blot's state: loads or lets go of its movie, stops the game clock while it shows (when it is to) and plays
 // the state's label.

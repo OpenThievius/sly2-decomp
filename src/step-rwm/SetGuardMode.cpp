@@ -7,7 +7,6 @@
 #include "clock.h"
 
 extern "C" {
-int FCanSetGuardMode(STEPGUARD *, int);
 GOAL *func_00205458(STEPGUARD *, int);
 ASEGA *func_00209518(void *);
 void SetAsegaMasterSpeed(ASEGA *, f32);

@@ -11,6 +11,7 @@
 #include "ps2inline.h"
 #include "rgba.h"
 #include "vu0inline.h"
+#include "globset.h"
 
 /* what one frame of a fragment's vertices writes: position, the vertex's place along the axis, two colours */
 struct FRAGMENTVERTEX { VECTOR pos; float uAxis; RGBA rgbaA; RGBA rgbaB; u8 unknown_0x1C[4]; };
@@ -89,8 +90,6 @@ extern "C" void PostSoLoad(SO *);
 extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 
 extern "C" void CopyAb__FPvT0Ui(void *, const void *, unsigned int);
-
-extern "C" void func_0016EF00(GLOBSET *, int);
 
 /* clear memory from the world's allocator, on a quadword boundary */
 static inline void *PvAllocSwClear(int cb)

@@ -4,7 +4,6 @@
 struct EMITTER1DC4B0;
 extern "C" {
 void ShopMenu_SetPage(SHOPMENU *, int);
-void ShopMenu_Select(SHOPMENU *, int);
 EMITTER1DC4B0 *NewEmitter(int);
 void SetEmitterUnpositioned(EMITTER1DC4B0 *, int);
 void ShopMenu_SetDirection(SHOPMENU *menu, int direction)

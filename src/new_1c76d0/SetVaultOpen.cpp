@@ -1,8 +1,8 @@
 #include "cref.h"
 #include "gamesave.h"
 #include "stackframe.h"
+#include "savevars.h"
 extern int B_002E65E0;
-extern "C" SAVEPATH *PpathVaultFlag(void);
 extern "C" CRef RefGetGameSaveValue(SAVEPATH *, SAVEDATA *);
 extern "C" void TryAutosave(int *, int);
 

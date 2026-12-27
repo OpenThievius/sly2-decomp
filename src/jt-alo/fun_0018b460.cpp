@@ -11,6 +11,7 @@
 #include "ps2inline.h"
 #include "vu.h"
 #include "vu0inline.h"
+#include "act_api.h"
 
 /* the guard's rig: an SO; func_0018B460 reads the transform Sly looks at in it */
 struct RIGOBJ : SO {
@@ -22,7 +23,6 @@ QW ConvertXfPos(XF *from, XF *to, QW position);
 QW ConvertXfVec(XF *from, XF *to, QW vector);
 void PredictXfTransform(XF *pxf, XF *pxfRef, float dt, MATRIX4 *pmat, float *pvel);
 void func_002046F0(void *pstep, void *plo);
-void SetActadjOffset(ACTADJ *pactadj, QW offset);
 float atan2f(float y, float x);
 MATRIX3Q *LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(MATRIX3Q *, QW);
 VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *, QW);

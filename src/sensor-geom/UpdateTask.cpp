@@ -7,7 +7,6 @@ extern SW B_003DD490;
 #endif
 
 extern "C" void UpdateLo(TASK *task);
-extern "C" void SendTaskTimeLimit(TASK *task, int limit);
 #ifdef __mips__
 extern "C" int B_003E0F9C;
 #else

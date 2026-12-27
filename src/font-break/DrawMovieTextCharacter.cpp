@@ -27,7 +27,6 @@ void func_00227820(char *, CMOVIETEXT *);
 void RewindMovieText(CMOVIETEXT *, char *);
 int ReadMovieTextChar(CMOVIETEXT *);
 void SetMovieTextBaseColor(CMOVIETEXT *, RGBA *);
-float CMovieText_Dx(CMOVIETEXT *);
 void CMovieText_DrawAffine(CMOVIETEXT *, Matrix_216BC8 *, Ctx_216BC8 *);
 float GModPositive__Fff(float, float);
 void SetHudLabelState(HUDLABEL *, int);

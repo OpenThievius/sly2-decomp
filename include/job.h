@@ -127,4 +127,25 @@ struct JOB {
     /* 0xF0 */ s32 cause;               /* readers: StartJob, StopJob (the last argument of ApplyTaskAnims) */
     /* 0xF4 */ s32 causeArg;            /* readers: ForceTaskState, RequestTaskState (the CAUSESCOPE's job half saves and sets the pair) */
 };
+
+#ifdef __cplusplus
+/* Functions that several sources call. */
+extern "C" {
+void AdvanceAfterJobEnd(JOB *job);
+void ApplyTaskState(TASK *task, int newState);
+void EndJob(JOB *pjob);
+void EnterTask(TASK *task);
+int FTaskPrerequisitesDone(TASK *ptask);
+void PublishJobEnd(JOB *pjob);
+void ResetJob(JOB *pjob);
+void RestoreTaskStateFromSave(TASK *task);
+void SaveJobVariables(JOB *job);
+void SaveTaskVariables(TASK *task);
+void SendTaskTimeLimit(TASK *task, s32 timeLimit);
+void SetTaskStateCascade(TASK *task, int state);
+void SwitchCurrentTask(TASK *task);
+void UpdateCurrentJob();
+}
+#endif
+
 #endif

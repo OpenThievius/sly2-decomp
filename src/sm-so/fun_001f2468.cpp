@@ -12,7 +12,6 @@ extern char B_003E12D4[];
 #endif
 extern "C" void FreeSlotheapPv(char *, RO *);
 extern "C" int FIsBasicDerivedFrom(LO *, int);
-extern "C" void func_001F2468(SO *);
 
 extern "C" void func_001F2468(SO *pso)
 {
