@@ -12,9 +12,9 @@ extern "C" {
 extern SW B_003DD490;
 extern SAVE B_002E65E0;
 extern const LEVELID RO_002A37E8;
-void ApplyOptionsFromSave(void *);
+void ApplyOptionsFromSave(SAVEDATA *psave);
 void ApplyPendingSave();
-int CploFindSwObjectsByClass(SW *, int, int, int, int, JT **);
+int CploFindSwObjectsByClass(SW *psw, int grffso, int cid, LO *ploContext, int cploMax, LO **aplo);
 int IEpisodeCurrent();
 void JobMgr_Construct(JOBMGR *);
 int LootId(LOOT *);
@@ -22,11 +22,12 @@ void OrderTasks(int *, TASK ***);
 struct LO;
 LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 void PostTaskJobEvent(struct TASK *task);
-CRef RefGetGameSaveValue(void *, void *);
+struct SAVEPATH;
+CRef RefGetGameSaveValue(SAVEPATH *path, SAVEDATA *data);
 void RequestTransition(SW *sw, void *level, int spawnId, int spawnParentId, unsigned flags, int blotId);
-void SetSwCurrentJob(SW *, void *);
-void SetSwCurrentTask(SW *, void *);
-void SetSwRestartTask(SW *, void *);
+void SetSwCurrentJob(SW *psw, JOB *pjob);
+void SetSwCurrentTask(SW *psw, TASK *ptask);
+void SetSwRestartTask(SW *psw, TASK *ptask);
 void StartJob(JOB *);
 SAVEPATH *func_00143AF0(JT *self, int idLoot);
 void func_00165280(JOBMGR *);
@@ -34,7 +35,7 @@ void func_001AB630(SAVE *);
 }
 static inline float GetSaveFloat(void *root, void *path)
 {
-    return RefGetGameSaveValue(root, path).m_tag.m_g;
+    return RefGetGameSaveValue((SAVEPATH *)root, (SAVEDATA *)path).m_tag.m_g;
 }
 extern "C" void bevy_game_app_job_level_loaded(JOBMGR *pjobmgr, int msg)
 {
@@ -42,7 +43,7 @@ extern "C" void bevy_game_app_job_level_loaded(JOBMGR *pjobmgr, int msg)
     case 1:
         if (FSameLevel(&B_003DD490.loadreq.level, &RO_002A37E8)) {
             JT *apjt[3];
-            int cjt = CploFindSwObjectsByClass(&B_003DD490, 5, CID_JT, 0, 3, apjt);
+            int cjt = CploFindSwObjectsByClass(&B_003DD490, 5, CID_JT, 0, 3, (LO **)apjt);
             for (int index = 0; index < cjt; index++) {
                 JT *pjt = apjt[index];
                 if (pjt->plootHeld != 0)
@@ -62,7 +63,7 @@ extern "C" void bevy_game_app_job_level_loaded(JOBMGR *pjobmgr, int msg)
         if (IEpisodeCurrent() == 0 && B_002E65E0.state == 6 && B_002E65E0.pslotCur == 0 && B_002E65E0.pslotNewest != 0) {
             if (GetSaveFloat(B_003DD490.psavepathDt, &B_003D4A60) == 0.0f) {
                 if (GetSaveFloat(B_003DD490.psavepathDt, B_002E65E0.pslotNewest) != 0.0f)
-                    ApplyOptionsFromSave(B_002E65E0.pslotNewest);
+                    ApplyOptionsFromSave((SAVEDATA *)B_002E65E0.pslotNewest);
             }
         }
 #endif
@@ -85,9 +86,9 @@ extern "C" void bevy_game_app_job_level_loaded(JOBMGR *pjobmgr, int msg)
             CAUSESCOPE scope(ptask, 1, 0);
             RestoreTaskStateFromSave(ptask);
         }
-        SetSwCurrentJob(&B_003DD490, PloFindSwObject_thunk(&B_003DD490, 0x105, pjobmgr->oidJob, 0));
-        SetSwCurrentTask(&B_003DD490, PloFindSwObject_thunk(&B_003DD490, 0x105, pjobmgr->oidTask, 0));
-        SetSwRestartTask(&B_003DD490, PloFindSwObject_thunk(&B_003DD490, 0x105, pjobmgr->oidRestart, 0));
+        SetSwCurrentJob(&B_003DD490, (JOB *)(PloFindSwObject_thunk(&B_003DD490, 0x105, pjobmgr->oidJob, 0)));
+        SetSwCurrentTask(&B_003DD490, (TASK *)(PloFindSwObject_thunk(&B_003DD490, 0x105, pjobmgr->oidTask, 0)));
+        SetSwRestartTask(&B_003DD490, (TASK *)(PloFindSwObject_thunk(&B_003DD490, 0x105, pjobmgr->oidRestart, 0)));
         if (B_003DD490.pjobCurrent != 0)
             StartJob(B_003DD490.pjobCurrent);
         if (B_003DD490.ptaskCurrent != 0)

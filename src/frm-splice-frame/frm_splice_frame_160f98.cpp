@@ -32,13 +32,14 @@ struct VIFS;
 
 extern "C" VIFS *__4VIFS(VIFS *);
 
-extern "C" void AllocStatic__4DMASiP2QW(GIFS *, int, QW *);
+struct DMAS;
+extern "C" void AllocStatic__4DMASiP2QW(DMAS *dmas, s32 quadwordCount, QW *memory);
 
-extern "C" void AddDmaCnt__4DMAS(GIFS *);
+extern "C" void AddDmaCnt__4DMAS(DMAS *dmas);
 
-extern "C" void AddDmaEndTag(GIFS *);
+extern "C" void AddDmaEndTag(DMAS *dmas);
 
-extern "C" void EndDmaCnt__4DMAS(GIFS *);
+extern "C" void EndDmaCnt__4DMAS(DMAS *dmas);
 
 extern "C" void AddPrimPack__4GIFSiiUl(GIFS *, int, int, u64);
 
@@ -70,8 +71,8 @@ extern "C" void BlendPrevFrame__Fv(void)
     GIFS gifs;
     QW packet[100];
     __4GIFS(&gifs);
-    AllocStatic__4DMASiP2QW(&gifs, 100, packet);
-    AddDmaCnt__4DMAS(&gifs);
+    AllocStatic__4DMASiP2QW((DMAS *)&gifs, 100, packet);
+    AddDmaCnt__4DMAS((DMAS *)&gifs);
     AddPrimPack__4GIFSiiUl(&gifs, 0, 1, GIF_REG_AD);
     PackAD__4GIFSll(&gifs, GSREG_TEXFLUSH, 0);
 
@@ -101,8 +102,8 @@ extern "C" void BlendPrevFrame__Fv(void)
     PackAD__4GIFSll(&gifs, GSREG_SCISSOR_1, ((s64)(GS_FIELD_HEIGHT - 1) << 48) | 0x01FF0000L);
     PackAD__4GIFSll(&gifs, GSREG_FINISH, 0);
     EndGifPacket(&gifs);
-    AddDmaEndTag(&gifs);
-    EndDmaCnt__4DMAS(&gifs);
+    AddDmaEndTag((DMAS *)&gifs);
+    EndDmaCnt__4DMAS((DMAS *)&gifs);
     SendGsPacketAndWait(g_2de598, packet);
 }
 

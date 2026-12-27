@@ -119,12 +119,12 @@ extern "C" SAVEPATH *PpathCrfodbLoot(CRFODB *pcrfodb)
 #include "cref.h"
 
 extern "C" {
-CRef RefGetGameSaveValue(void *, SAVEDATA *);
+CRef RefGetGameSaveValue(SAVEPATH *path, SAVEDATA *data);
 }
 
 static inline int GetSaveInt_13D248(void *path)
 {
-    CRef ref = RefGetGameSaveValue(path, &B_003D4A60);
+    CRef ref = RefGetGameSaveValue((SAVEPATH *)path, &B_003D4A60);
     return ref.m_tag.m_n;
 }
 

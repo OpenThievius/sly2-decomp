@@ -11,14 +11,18 @@ extern "C" {
 void GetSoCpdefi__FP2SOfP6CPDEFI(JT *, CPDEFI *);
 struct LO;
 s128 PosLoWorld(LO *plo);
-float GSmooth__FfffP3SMPPf(void *, int, float, float, float);
-QW ApproachPointWithRamp(QW, QW, void *, int, float);
-void GetAttachCpdefi(void *, CPDEFI *);
+struct SMP;
+float GSmooth__FfffP3SMPPf(float value, float target, float dt, SMP *smooth, float *newVelocity);
+QW ApproachPointWithRamp(float dt, QW current, QW goal, SMP *smoothing, QW *velocityOut);
+struct ATTACH;
+void GetAttachCpdefi(ATTACH *pattach, CPDEFI *pcpdefi);
 void func_0019C8B0(void *, CPDEFI *);
-void bevy_player_p7_damage_1a2160(void *, CPDEFI *);
+struct JTZAP;
+struct ZAPXP;
+void bevy_player_p7_damage_1a2160(JTZAP *pzap, ZAPXP *pxp);
 extern char D_002BCCB8[];
 extern char D_002BCCC8[];
-extern char D_002BCCD8[];
+extern SMP D_002BCCD8;
 extern float RO_002BCC98;
 extern float RO_002BCC9C;
 extern float RO_002BCCA0;
@@ -64,8 +68,8 @@ void GetJtCpdefi(JT *pjt, CPDEFI *pcpdefi) {
         if (B_002DDF40.fCut != 0 || B_002DDF40.psoCpdefi != pjt) {
             ((f32 *)&pcpdefi->pos)[2] = zGoal;
         } else {
-            void *table = pjt->field_0x434 != 0 ? (void *)D_002BCCC8 : (void *)D_002BCCB8;
-            float smoothed = GSmooth__FfffP3SMPPf(table, 0, pjt->zCpdefi, pjt->zCpdefiGoal, g_2dded0.dt);
+            void *table = pjt->field_0x434 != 0 ? &D_002BCCC8 : &D_002BCCB8;
+            float smoothed = GSmooth__FfffP3SMPPf(pjt->zCpdefi, pjt->zCpdefiGoal, g_2dded0.dt, (SMP *)table, 0);
             float zMin = z + RO_002BCC98;
             float zMax = z + RO_002BCC9C;
             ((f32 *)&pcpdefi->pos)[2] = smoothed;
@@ -84,7 +88,7 @@ void GetJtCpdefi(JT *pjt, CPDEFI *pcpdefi) {
         ((f32 *)&pcpdefi->pos)[1] = posFollow[1];
     }
     {
-        QW smoothed = ApproachPointWithRamp(pjt->dir, g_2a2dd0, D_002BCCD8, 0, g_2dded0.dt);
+        QW smoothed = ApproachPointWithRamp(g_2dded0.dt, pjt->dir, g_2a2dd0, &D_002BCCD8, 0);
         pjt->dir = smoothed;
         QW sum = VectorAdd(pcpdefi->pos, smoothed);
         pcpdefi->pos = sum;
@@ -92,8 +96,8 @@ void GetJtCpdefi(JT *pjt, CPDEFI *pcpdefi) {
     }
     pjt->zCpdefi = ((f32 *)&pcpdefi->pos)[2];
     if (pjt->jmpState != -1) func_0019C8B0(pjt->PvJmp(), pcpdefi);
-    if (pjt->field_0x4CC != -1) GetAttachCpdefi(pjt->PvAttach(), pcpdefi);
-    if (pjt->zapState != -1) bevy_player_p7_damage_1a2160(pjt->PvZap(), pcpdefi);
+    if (pjt->field_0x4CC != -1) GetAttachCpdefi((ATTACH *)pjt->PvAttach(), pcpdefi);
+    if (pjt->zapState != -1) bevy_player_p7_damage_1a2160((JTZAP *)pjt->PvZap(), (ZAPXP *)pcpdefi);
     {
         QW omega = pjt->Slot34();
         float speedTurn = LaneX(SqrtX(SquaredLength(omega)));

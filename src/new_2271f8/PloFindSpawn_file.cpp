@@ -55,11 +55,12 @@ extern "C" WARP *func_002280D0(SW *)
     return pwarpFound;
 }
 
-extern "C" void LoadXfmFromBrx(LO *plo, BufferedStream *pbis);
+struct XFM;
+extern "C" void LoadXfmFromBrx(XFM *pxfm, void *pbis);
 
 void func_00228140(LO *plo, BufferedStream *pbis)
 {
-    LoadXfmFromBrx(plo, pbis);
+    LoadXfmFromBrx((XFM *)plo, pbis);
     pbis->SkipBlock();
 }
 
@@ -74,13 +75,13 @@ extern "C" void func_00228170(LO *plo)
     }
 }
 
-extern "C" void InitXfm(LO *plo);
+extern "C" void InitXfm(XFM *pxfm);
 
 extern "C" void func_001A6CA8(LO *plo, int value);
 
 extern "C" void InitWarp(WARP *pwarp)
 {
-    InitXfm(pwarp);
+    InitXfm((XFM *)pwarp);
     pwarp->field_0x150 = 0x189;
     pwarp->field_0x154 = -1;
     func_001A6CA8(pwarp, 0);
@@ -157,7 +158,8 @@ struct SO;
 
 extern "C" int func_00161F10(u8 *ptaskmgr, u8 *atask, int ctaskMax, int *pctask, int oid, int state);
 
-extern "C" void ApplyTaskStateRequests(u8 *ptaskmgr, int ctask, u8 *atask, LO *plo);
+struct JOB;
+extern "C" void ApplyTaskStateRequests(void *unused, s32 crequest, struct TASKSTATEREQUEST *arequest, struct JOB *pjob);
 
 extern "C" void Warp_Start(WARP *pwarp);
 
@@ -174,7 +176,7 @@ void Warp_Start(WARP *pwarp)
         WARP *pwarpNext = func_002280D0(&B_003DD490);
         if (pwarpNext) Warp_Start_self(pwarpNext);
     } else {
-        ApplyTaskStateRequests(B_002DEB30, pwarp->ctask, pwarp->atask, pwarp);
+        ApplyTaskStateRequests(B_002DEB30, pwarp->ctask, (struct TASKSTATEREQUEST *)pwarp->atask, (struct JOB *)pwarp);
         RevokeCmPolicy(&B_002DDF40, 2, CPP_NONE, &B_002DDF40.cplook, 0, 0);
         RevokeCmPolicy(&B_002DDF40, 2, CPP_NONE, &B_002DDF40.k30cam, 0, 0);
         Warp_SetState(pwarp, 4);
@@ -188,23 +190,28 @@ extern "C" void func_002284E0(WARP *pwarp, int oid, int state)
     func_00161F10(B_002DEB30, pwarp->atask, 4, &pwarp->ctask, oid, state);
 }
 
-extern "C" int IrowFromLevelDesc(int desc);
+struct LEVELID;
+extern "C" int IrowFromLevelDesc(LEVELID *plevel);
 
 extern "C" void func_00228518(WARP *pwarp)
 {
-    IrowFromLevelDesc(pwarp->desc);
+    IrowFromLevelDesc((LEVELID *)pwarp->desc);
 }
 
 extern "C" QW ConvertAloPos(LO *ploFrom, LO *plo, QW pos);
 
-extern "C" int PcgtPointInCbspQuick__FP4CBSPP6VECTOR(void *pcbsp, int pcbspMax, QW pos);
+struct CBSP;
+extern "C" CBSP *PcgtPointInCbspQuick__FP4CBSPP6VECTOR(CBSP *pcbsp, CBSP *pcbspMax, QW pos);
 
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
 
-extern "C" void QueueMovie(u8 *pmovieq, int idMovie);
+struct CMpeg;
+struct MOVIE;
+extern "C" void QueueMovie(CMpeg *mpeg, const MOVIE *movie);
 
-extern "C" void RequestTransition(SW *psw, int desc, int spawnId, int spawnParentId, int grf, int blotId);
+struct SW;
+extern "C" void RequestTransition(SW *sw, void *level, int spawnId, int spawnParentId, unsigned flags, int blotId);
 
 extern "C" void UpdateLo(LO *plo);
 
@@ -220,8 +227,8 @@ extern "C" void UpdateWarp(WARP *pwarp)
         if (tWarp > 0.0f) {
             if (tWarp <= g_2dded0.t) {
                 for (int idesc = 0; idesc < pwarp->cdesc; idesc++)
-                    QueueMovie(B_002F66B0, pwarp->adesc[idesc]);
-                RequestTransition(&B_003DD490, pwarp->desc, pwarp->field_0x150, -1, pwarp->field_0x138 != 0 ? 0x20 : 0, pwarp->field_0x154);
+                    QueueMovie((CMpeg *)B_002F66B0, (const MOVIE *)pwarp->adesc[idesc]);
+                RequestTransition(&B_003DD490, (void *)pwarp->desc, pwarp->field_0x150, -1, pwarp->field_0x138 != 0 ? 0x20 : 0, pwarp->field_0x154);
                 pwarp->tWarp = 0.0f;
             }
         }
@@ -234,7 +241,7 @@ extern "C" void UpdateWarp(WARP *pwarp)
         if (ppoFocus != 0) {
             QW world = PosLoWorld(ppoFocus);
             pos.q = ConvertAloPos(0, pwarp, world);
-            int fInside = PcgtPointInCbspQuick__FP4CBSPP6VECTOR(pwarp->pcbsp, 0x7FFFFFFF, pos.q) != 0;
+            int fInside = PcgtPointInCbspQuick__FP4CBSPP6VECTOR((CBSP *)pwarp->pcbsp, (CBSP *)0x7FFFFFFF, pos.q) != 0;
             switch (pwarp->state) {
             case 3:
                 if (fInside != 0) Warp_Start(pwarp);
@@ -261,7 +268,7 @@ extern "C" void UpdateWarp(WARP *pwarp)
 
 void func_00228720(LO *plo, BufferedStream *pbis)
 {
-    LoadXfmFromBrx(plo, pbis);
+    LoadXfmFromBrx((XFM *)plo, pbis);
     pbis->SkipBlock();
 }
 
@@ -281,7 +288,7 @@ extern "C" void ActivateSpawn(SPAWN *pspawn)
         }
     }
     TriggerRsmg(&B_003DD490, pspawn->crsmg, pspawn->arsmg, pspawn, 1);
-    ApplyTaskStateRequests(B_002DEB30, pspawn->ctask, pspawn->atask, pspawn);
+    ApplyTaskStateRequests(B_002DEB30, pspawn->ctask, (struct TASKSTATEREQUEST *)pspawn->atask, (struct JOB *)pspawn);
     int cwarp = CploFindSwObjectsByClass(&B_003DD490, 5, 0x1A, 0, 0x20, (LO **)apwarp);
     for (int iwarp = cwarp - 1; iwarp >= 0; iwarp--) {
         if (apwarp[iwarp]->state != 2) Warp_SetState(apwarp[iwarp], 0);
@@ -290,12 +297,13 @@ extern "C" void ActivateSpawn(SPAWN *pspawn)
     pspawn->HandleSpliceEvent(5, 0, 0, 0, 0);
 }
 
-extern "C" int FAddRsmg__FP4RSMGiPii3OIDN24(SW *psw, u8 *arsmg, int crsmgMax, int *pcrsmg, int oid1, int oid2, int oid3, int oid4);
+struct RSMG;
+extern "C" int FAddRsmg__FP4RSMGiPii3OIDN24(void *unused, RSMG *arsmg, int crsmgMax, int *pcrsmg, int fOnTrigger, int oidRoot, int oidSM, int oidGoal);
 
 extern "C" void Spawn_AddRsmg(SPAWN *pspawn, int oid1, int oid2, int oid3, int oid4)
 {
     if (oid1 != 0)
-        FAddRsmg__FP4RSMGiPii3OIDN24(&B_003DD490, pspawn->arsmg, 4, &pspawn->crsmg, oid1, oid2, oid3, oid4);
+        FAddRsmg__FP4RSMGiPii3OIDN24(&B_003DD490, (RSMG *)pspawn->arsmg, 4, &pspawn->crsmg, oid1, oid2, oid3, oid4);
 }
 
 extern "C" void Spawn_AddTask(SPAWN *pspawn, int oid, int state)

@@ -16,6 +16,7 @@
 #include "blendentry.h"
 #include "asega.h"
 #include "plane.h"
+struct SLOTHEAP;
 
 /* sets the three points of his own frame that UpdateJtSurfaceWalk puts onto the surface */
 void func_00185E30(SLY *psly, QW pos0, QW pos1, QW pos2)
@@ -48,7 +49,7 @@ extern "C" MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW vecY, QW ve
 
 extern "C" void SmoothMatrix(MATRIX3Q *pmat, MATRIX3Q *pmatGoal, SMP *psmp, MATRIX3Q *pmatOut, QW *pangular, float dt);
 
-extern "C" QW ApproachPointWithRamp(QW pos, QW posGoal, SMP *psmp, QW *pvelocity, float dt);
+extern "C" QW ApproachPointWithRamp(float dt, QW current, QW goal, SMP *smoothing, QW *velocityOut);
 
 extern "C" void func_001856B8(LO *pspire, PLANELIST *plist);
 
@@ -154,7 +155,7 @@ extern "C" void UpdateJtSurfaceWalk(SLY *psly)
     SmoothMatrix(PmatLoWorld(psly), &psly->matHeading, &D_002BE920, 0, &angular.q, g_2dded0.dt * 0.5f);
     psly->Slot36(angular.q);
     VECTORQUAD velocity;
-    ApproachPointWithRamp(posSly, posGoal, &D_002BE930, &velocity.q, g_2dded0.dt * 0.5f);
+    ApproachPointWithRamp(g_2dded0.dt * 0.5f, posSly, posGoal, &D_002BE930, &velocity.q);
     PLANELIST planes;
     VECTOR aposCheck[3];
     for (ipos = 0; ipos < 3; ipos++)
@@ -193,7 +194,7 @@ extern "C" void UpdateJtSurfaceWalk(SLY *psly)
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 
@@ -207,17 +208,17 @@ extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
 
-extern s32 B_004520A8;
+extern SLOTHEAP B_004520A8;
 
-extern s32 B_004520D0;
+extern SLOTHEAP B_004520D0;
 
-extern s32 B_004520F8;
+extern SLOTHEAP B_004520F8;
 
-extern s32 B_00452120;
+extern SLOTHEAP B_00452120;
 
-extern s32 B_00452148;
+extern SLOTHEAP B_00452148;
 
-extern s32 B_00452170;
+extern SLOTHEAP B_00452170;
 
 void StaticInitSlotheaps_1864b8(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {

@@ -28,10 +28,10 @@
 #include "alo_lo_api.h"
 #include "so_api.h"
 
-extern "C" void InitSo();
+extern "C" void InitSo(SO *so);
 
 extern "C" void InitBrk(BRK *brk) {
-    InitSo();
+    InitSo((SO *)brk);
     s32 *pgrfentry = (s32 *)brk->pgrfentry;
     brk->field_0x180 = 1;
     brk->field_0x184 = -0xA;
@@ -65,13 +65,13 @@ void PostBrkLoad(void) {
 
 extern "C" const ROWS3 RO_002A2D00;
 
-extern "C" QW ConvertAloPos(SO *, SO *, QW);
+extern "C" QW ConvertAloPos(LO *from, LO *to, QW position);
 
-extern "C" VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *, QW);
+extern "C" QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 
-extern "C" void func_00230CD0(XF *, int, MATRIX4 *, void *);
+extern "C" void func_00230CD0(void *pxfFirst, void *pxfLast, void *pmat, void *pmatRate);
 
-extern "C" QW DecomposeRotateMatrix(void *);
+extern "C" QW DecomposeRotateMatrix(MATRIX3 *pmat);
 
 static inline void ClearMatrix4(MATRIX4 *pmat)
 {
@@ -80,7 +80,7 @@ static inline void ClearMatrix4(MATRIX4 *pmat)
 
 static inline void SetMatrix4Pos(MATRIX4 *pmat, const VECTOR *ppos)
 {
-    __as__6VECTORG9VU_VECTOR((VECTOR *)&pmat->row[3], *(const QW *)ppos);
+    __as__6VECTORG9VU_VECTOR((QW *)&pmat->row[3], *(const QW *)ppos);
 }
 
 static inline void BuildMatrix4(MATRIX4 *pmat, const ROWS3 *pmatRot, const VECTOR *ppos)
@@ -110,7 +110,7 @@ extern "C" void LoadScaleMatrixVector__FP6VECTORP7MATRIX3T0P7MATRIX4(WATER *pwat
     if (pvel != 0)
         *pvel = dmat.row[3];
     if (pdw != 0)
-        *pdw = DecomposeRotateMatrix(&dmat);
+        *pdw = DecomposeRotateMatrix((MATRIX3 *)&dmat);
 }
 
 extern SW B_003DD490;
@@ -180,9 +180,9 @@ extern "C" int GetSoNoXpsAll(SO *);
 
 extern "C" float UGetWaterSubmerged(WATER *pwater, SO *pso, VECTOR *pposSurface, VECTOR *pnormal);
 
-extern "C" int FIsBasicDerivedFrom(SO *, int);
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
-extern "C" int ClsgClipEdgeToObjects(QW, QW, int, void *, int, LSG *);
+extern "C" int ClsgClipEdgeToObjects(QW pos0, QW pos1, int cgeom, GEOM **apgeom, int clsgMax, LSG *alsg);
 
 extern "C" AMB *NewEmitter(int);
 
@@ -270,7 +270,7 @@ extern "C" void UpdateWater(WATER *pwater, float dt)
                     dz = pso->poxa->aMin[2] - pgeom->pxf->matWorld.mat[3][2];
                 posA.v.z += dz;
                 posB.v.z += dz;
-                if (ClsgClipEdgeToObjects(posA.q, posB.q, cpart, apart, 0x10, alsg) <= 0)
+                if (ClsgClipEdgeToObjects(posA.q, posB.q, cpart, (GEOM **)apart, 0x10, alsg) <= 0)
                     continue;
                 float vol = GMin(-vel.v.z, 600.0f) * (1.0f / 600.0f);
                 OXA *poxa = pso->poxa;
@@ -310,12 +310,12 @@ void AddWaterExternalAccelerations(void *water, XA *xa, float dt)
 
 extern "C" void FreeSwXaList__FP2SWP2XA_229308(SW *, XA *);
 
-extern "C" void RemoveSoLoHierarchy();
+extern "C" void RemoveSoLoHierarchy(SO *pso);
 
 extern "C" void RemoveSoXa__FP2SOP2XA_229308(SO *, XA *);
 
 extern "C" void RemoveWater(WATER *water) {
-    RemoveSoLoHierarchy();
+    RemoveSoLoHierarchy((SO *)water);
     for (XA *pxa = water->pxaFirst; pxa != 0; pxa = pxa->pxaNext)
         RemoveSoXa__FP2SOP2XA_229308(pxa->pso, pxa);
     FreeSwXaList__FP2SWP2XA_229308(&B_003DD490, water->pxaFirst);
@@ -353,7 +353,7 @@ extern "C" void HandleWaterMessage(WATER *pwater, int msgid, void *pvMessage)
     HandleLoMessage(pwater, msgid, pvMessage);
 }
 
-extern "C" QW PosLoWorld(LO *);
+extern "C" s128 PosLoWorld(LO *plo);
 
 extern "C" int FFloatsNear__Ffff(float, float, float);
 
@@ -377,7 +377,7 @@ extern "C" float UGetWaterSubmerged(WATER *pwater, SO *pso, VECTOR *pposSurface,
     }
     apos[1].v.z = pso->poxa->aMax[2];
     CStackFrame_Construct(frame);
-    void *apart = PvAllocStack(pwater->cgeom << 2);
+    GEOM **apart = (GEOM **)PvAllocStack(pwater->cgeom << 2);
     LSG alsg[0x10];
     int cpart = CpartCollectAlo(pwater, func_00229D60, 0, apart);
     if (!ClsgClipEdgeToObjects(apos[0].q, apos[1].q, cpart, apart, 0x10, alsg)) {
@@ -412,21 +412,21 @@ void UpdateSoBounds_thunk(void) {
 }
 
 extern "C" {
-s32 PvAllocSlotheapImpl(SLOTHEAP *);
+char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
 
 XA *PxaAllocSw(SW *psw) {
     return (XA *)PvAllocSlotheapImpl(&psw->slotheapXa);
 }
 }
 
-extern "C" void FreeSlotheapPv(SLOTHEAP *, XA *);
+extern "C" void FreeSlotheapPv(SLOTHEAP *pslotheap, void **ppv);
 
 void FreeSwXaList(SW *sw, XA *xaList)
 {
     XA *pxaNext;
     for (XA *pxa = xaList; pxa != 0; pxa = pxaNext) {
         pxaNext = pxa->pxaNext;
-        FreeSlotheapPv(&sw->slotheapXa, pxa);
+        FreeSlotheapPv(&sw->slotheapXa, (void **)pxa);
     }
 }
 
@@ -482,7 +482,8 @@ extern "C" float UGetWaterSubmerged(WATER *pwater, SO *pso, VECTOR *pposSurface,
 
 extern "C" int FFloatsNear__Ffff(float, float, float);
 
-extern "C" QW ApplyConstrLocal(void *, void *, QW);
+struct CONSTR;
+extern "C" QW ApplyConstrLocal(CONSTR *pconstr, XF *pxf, QW v);
 
 extern "C" void AddSoAcceleration(SO *, QW);
 
@@ -490,23 +491,24 @@ extern "C" void AccelSoTowardPosSpring(SO *, QW, CLQ *, QW, CLQ *);
 
 extern "C" void AccelSoTowardMatSpring__FP2SOP7MATRIX3P3CLQP6VECTORT2f(SO *, const ROWS3 *, CLQ *, QW, CLQ *);
 
-extern "C" float SplitVectorAlongAxis(QW, QW, VECTOR *, VECTOR *);
+extern "C" float SplitVectorAlongAxis(QW vector, QW axis, QW *alongOut, QW *acrossOut);
 
-extern "C" QW PosLoWorld(LO *);
+extern "C" s128 PosLoWorld(LO *plo);
 
-extern "C" ROWS3 *PmatLoWorld(LO *);
+extern "C" MATRIX4 *PmatLoWorld(LO *plo);
 
 extern "C" void TiltMatUpright__FP7MATRIX3N20(ROWS3 *, ROWS3 *, ROWS3 *);
 
-extern "C" void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(ROWS3 *, float *, VECTOR *);
+extern "C" void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(MATRIX3 *pmat, float *prad, VECTOR *pnormal);
 
 extern "C" void SpawnSurfaceContactEffects(SO *, WATER *, float, QW, QW, float, float);
 
-extern "C" int FIsBasicDerivedFrom(SO *, int);
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
 extern "C" void StopAmb(AMB *, float);
 
-extern "C" void VirtualRefPtr_Assign(AMB **, AMB *);
+struct COUNTEDOBJ;
+extern "C" void VirtualRefPtr_Assign(COUNTEDOBJ **ppobj, COUNTEDOBJ *pobj);
 
 extern "C" void LoadScaleMatrixVector__FP6VECTORP7MATRIX3T0P7MATRIX4(WATER *pwater, QW pos, QW *pv, QW *pw);
 
@@ -525,7 +527,7 @@ static inline int Near3(QW p, QW q)
 /* adds an acceleration times a scalar, through the object's force constraint */
 static inline void AddSoConstrainedAcceleration(SO *pso, const QW &dv, QW scale)
 {
-    AddSoAcceleration(pso, ApplyConstrLocal(&pso->pphys->cnstrForce, pso->pxfRoot, VectorScaleX(dv, scale)));
+    AddSoAcceleration(pso, ApplyConstrLocal((CONSTR *)&pso->pphys->cnstrForce, pso->pxfRoot, VectorScaleX(dv, scale)));
 }
 
 #define QUAD(vector) (*(QW *)&(vector))
@@ -555,7 +557,7 @@ void AddSoWaterAcceleration(SO *pso, WATER *pwater)
         VECTOR dvNormal;
         VECTOR dvTangent;
         float uNormalScale;
-        float sdvNormal = SplitVectorAlongAxis(VectorSub(QUAD(velWater), vel), QUAD(normal), &dvNormal, &dvTangent);
+        float sdvNormal = SplitVectorAlongAxis(VectorSub(QUAD(velWater), vel), QUAD(normal), (QW *)&dvNormal, (QW *)&dvTangent);
         if (uSubmerged == 1.0f || sdvNormal > 0.0f)
             uNormalScale = 1.0f;
         else
@@ -573,7 +575,7 @@ void AddSoWaterAcceleration(SO *pso, WATER *pwater)
             QW ang = pso->Slot34();
             VECTOR dwNormal;
             VECTOR dwTangent;
-            SplitVectorAlongAxis(VectorScaleX(ang, VectorHolderFromFloat(-1.0f).m_q), QUAD(normal), &dwNormal, &dwTangent);
+            SplitVectorAlongAxis(VectorScaleX(ang, VectorHolderFromFloat(-1.0f).m_q), QUAD(normal), (QW *)&dwNormal, (QW *)&dwTangent);
             for (int index = 0; index < 3; index++)
                 (&clq.g0)[index] = (&D_002C4480.g0)[index] * uSubmerged * gViscosity;
             AccelSoTowardMatSpring__FP2SOP7MATRIX3P3CLQP6VECTORT2f(pso, &RO_002A2D00, 0, VectorAdd(ang, QUAD(dwNormal)), &clq);
@@ -588,8 +590,8 @@ void AddSoWaterAcceleration(SO *pso, WATER *pwater)
         ROWS3 matTilt;
         float radTilt;
         VECTOR normalTilt;
-        TiltMatUpright__FP7MATRIX3N20(PmatLoWorld(pso), &matTilt, 0);
-        DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(&matTilt, &radTilt, &normalTilt);
+        TiltMatUpright__FP7MATRIX3N20((ROWS3 *)(PmatLoWorld(pso)), &matTilt, 0);
+        DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR((MATRIX3 *)&matTilt, &radTilt, &normalTilt);
         float gTorque = gBuoyancy * 3.0f;
         AddSoAngularAcceleration(pso, VectorScaleX(QUAD(normalTilt), VectorHolderFromFloat(radTilt * gTorque * uSubmerged).m_q));
     }
@@ -601,7 +603,7 @@ void AddSoWaterAcceleration(SO *pso, WATER *pwater)
         AMB **ppamb = &((PO *)pso)->pamb;
         if (ppamb && *ppamb) {
             StopAmb(*ppamb, 0.0f);
-            VirtualRefPtr_Assign(ppamb, 0);
+            VirtualRefPtr_Assign((COUNTEDOBJ **)ppamb, 0);
         }
     }
 }
@@ -620,7 +622,7 @@ void FPointInAloParts_thunk(void) {
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 
@@ -634,17 +636,18 @@ extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
 
-extern s32 B_004520A8;
+struct SLOTHEAP;
+extern SLOTHEAP B_004520A8;
 
-extern s32 B_004520D0;
+extern SLOTHEAP B_004520D0;
 
-extern s32 B_004520F8;
+extern SLOTHEAP B_004520F8;
 
-extern s32 B_00452120;
+extern SLOTHEAP B_00452120;
 
-extern s32 B_00452148;
+extern SLOTHEAP B_00452148;
 
-extern s32 B_00452170;
+extern SLOTHEAP B_00452170;
 
 void func_00229D98(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {

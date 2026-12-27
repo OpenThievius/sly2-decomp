@@ -24,7 +24,7 @@ extern "C" void InitDl__FP2DLi(DL *pdl, s32 ibDle);
 struct DL;
 extern "C" void AppendDlEntry(DL *pdl, void *pv);
 
-extern "C" int FFindDlEntry(void *, sptr);
+extern "C" int FFindDlEntry(DL *pdl, void *pv);
 
 void *PoxaAllocSw(SW *psw, SO *pso)
 {
@@ -32,7 +32,7 @@ void *PoxaAllocSw(SW *psw, SO *pso)
     InitDl__FP2DLi(&poxa->dlGeom, GEOM_NEXT_OFFSET);
     poxa->owner = pso;
     AppendDlEntry(&psw->dlOxa, poxa);
-    if (FFindDlEntry(&psw->dlRootNext, pso->proot))
+    if (FFindDlEntry(&psw->dlRootNext, (void *)pso->proot))
         AppendDlEntry(&psw->dlOxaWorld, poxa);
     for (int axis = 0; axis < 3; axis++) {
         OBR *pobr = &psw->aobr[axis][psw->cobr];
@@ -50,13 +50,13 @@ void *PoxaAllocSw(SW *psw, SO *pso)
 
 extern "C" void FreeSlotheapPv(void *, void *);
 
-extern "C" void FreeSwMqList__FP2SWP2MQ(SW *, void *);
+extern "C" void FreeSwMqList__FP2SWP2MQ(SW *psw, XP *pxp);
 
 extern "C" OX *PoxExtractFromPoxa(SW *, OXA *, OXA *);
 
 extern "C" void func_001F5078(SO *);
 
-extern "C" void RemoveDlEntry(void *, void *);
+extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 
 extern "C" void *memmove(void *, const void *, unsigned int);
 
@@ -86,7 +86,7 @@ extern "C" void FreeSwPoxa(SW *sw, OXA *poxa) {
     }
     FreeSwMqList__FP2SWP2MQ(sw, poxa->pcontact);
     RemoveDlEntry(&sw->dlOxa, poxa);
-    if (FFindDlEntry(&sw->dlOxaWorld, (sptr)poxa) != 0) {
+    if (FFindDlEntry(&sw->dlOxaWorld, (void *)poxa) != 0) {
         RemoveDlEntry(&sw->dlOxaWorld, poxa);
     }
     if ((poxa->grf & OXA_GRF_RECALC) == OXA_GRF_RECALC) {
@@ -119,7 +119,7 @@ extern "C" {
 OX *AllocSwOx_133A38(SW *, OXA *, OXA *);
 int FPoxaPairInteracts_133A38(SW *, OXA *, OXA *);
 void FreeSlotheapPv(void *, void *);
-void FreeSwMqList__FP2SWP2MQ(SW *, void *);
+void FreeSwMqList__FP2SWP2MQ(SW *psw, XP *pxp);
 OX *PoxExtractFromPoxa_133A38(SW *, OXA *, OXA *);
 void func_001F5078(SO *);
 void UpdateSwPox(SW *psw, OXA *poxa, OXA *poxaOther, s32 mode)
@@ -275,7 +275,7 @@ extern "C" void FreeSwMqList__FP2SWP2MQ_134040(void *, XP *);
 struct XP;
 extern "C" XP *PxpMarkSwContactsRoot(SW *psw, OXA *poxaA, OXA *poxaB);
 
-extern "C" void RemoveDlEntry(void *, void *);
+extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 
 extern "C" void func_001F5078(SO *);
 

@@ -4,12 +4,16 @@
 struct CLONELEASE;
 extern "C" {
 int bevy_player_p15_binoc_active(JT *pjt);
-int FJmpAllowsGadget(void *pjmp, int gadget);
-int FAttachAllowsGadget(void *pattach, int gadget);
-int func_0019EEF0(void *p, int gadget);
+struct JMP;
+int FJmpAllowsGadget(JMP *pjmp, int gadget);
+struct ATTACH;
+int FAttachAllowsGadget(ATTACH *pattach, int gadget);
+struct JTPIPE;
+int func_0019EEF0(JTPIPE *ppipe, int gadget);
 int FActiveCplcy(void *);
 int FGadgetObjActive(GADGETOBJ *pgadget);
-CLONELEASE *PleaseFindBest(void *ppool, int gradeMin);
+struct CLONEPOOL;
+CLONELEASE *PleaseFindBest(CLONEPOOL *pool, int gradeMin);
 BENTLEYSLOT *PslotBentleyGadget(BENTLEY *, int);
 extern char B_002DE2E0[];
 }
@@ -23,15 +27,15 @@ extern "C" int FBentleyCanUseGadget(BENTLEY *pbentley, int gadget)
     case 0: case 1: case 5: case 7:
         goto checkGadget;
     case 2:
-        if (FJmpAllowsGadget(pbentley->PvJmp(), gadget) != 0)
+        if (FJmpAllowsGadget((JMP *)pbentley->PvJmp(), gadget) != 0)
             goto checkGadget;
         return 0;
     case 3:
-        if (FAttachAllowsGadget(pbentley->PvAttach(), gadget) != 0)
+        if (FAttachAllowsGadget((ATTACH *)pbentley->PvAttach(), gadget) != 0)
             goto checkGadget;
         return 0;
     case 13:
-        if (func_0019EEF0(pbentley->PvPipe(), gadget) != 0)
+        if (func_0019EEF0((JTPIPE *)pbentley->PvPipe(), gadget) != 0)
             goto checkGadget;
         return 0;
     case 12:
@@ -56,7 +60,7 @@ checkGadget:
                 return 1;
             break;
         }
-        if (pslot->ppool != 0 && PleaseFindBest(pslot->ppool, 2) != 0)
+        if (pslot->ppool != 0 && PleaseFindBest((CLONEPOOL *)pslot->ppool, 2) != 0)
             return 1;
         return 0;
     }

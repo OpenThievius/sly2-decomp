@@ -43,22 +43,23 @@ void func_00186640(ACT1 *pact) {
 struct Bis;
 
 extern "C" {
-unsigned ReadBufferedU8(Bis *);
-int ReadBufferedS16(Bis *);
+class BufferedStream;
+int ReadBufferedU8(BufferedStream *stream);
+int ReadBufferedS16(BufferedStream *stream);
 void ReadBufferedVector3(Bis *, void *);
 void *AllocateZeroedFrontMemory(ALLOCREQ *);
-void *func_0012DD28(ALO *, XF *, int, void *);
+ACTREF *func_0012DD28(ALO *palo, XF *pxf, int priority, ACT *pactRef);
 }
 
 static inline XF *ReadXf(ALO *palo, Bis *pbis)
 {
-    return (XF *)palo->PxfFromRef(ReadBufferedS16(pbis));
+    return (XF *)palo->PxfFromRef(ReadBufferedS16((BufferedStream *)pbis));
 }
 
 /* reads the object's limbs, and puts an act on the upper and lower bone's transform of each */
 extern "C" void LoadAloIkLimbs(ALO *palo, Bis *pbis)
 {
-    int climb = ReadBufferedU8(pbis);
+    int climb = ReadBufferedU8((BufferedStream *)pbis);
     if (climb == 0)
         return;
     palo->grfso |= GRFSO_HAS_IK_LIMBS;
@@ -77,8 +78,8 @@ extern "C" void LoadAloIkLimbs(ALO *palo, Bis *pbis)
         plimb->xf0 = ReadXf(palo, pbis);
         ReadBufferedVector3(pbis, &plimb->posTarget);
         InitIkLimb(plimb);
-        func_0012DD28(palo, plimb->pxfUpper, -1, plimb);
-        func_0012DD28(palo, plimb->pxfLower, -1, plimb);
+        func_0012DD28(palo, plimb->pxfUpper, -1, (ACT *)plimb);
+        func_0012DD28(palo, plimb->pxfLower, -1, (ACT *)plimb);
     }
 }
 
@@ -211,7 +212,7 @@ extern "C" void SolveIkLimb(void *, IKLIMB *plimb)
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 
@@ -225,17 +226,17 @@ extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
 
-extern s32 B_004520A8;
+extern struct SLOTHEAP B_004520A8;
 
-extern s32 B_004520D0;
+extern struct SLOTHEAP B_004520D0;
 
-extern s32 B_004520F8;
+extern struct SLOTHEAP B_004520F8;
 
-extern s32 B_00452120;
+extern struct SLOTHEAP B_00452120;
 
-extern s32 B_00452148;
+extern struct SLOTHEAP B_00452148;
 
-extern s32 B_00452170;
+extern struct SLOTHEAP B_00452170;
 
 void StaticInitSlotheaps_186ed8(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {

@@ -64,12 +64,13 @@ extern "C" void func_0019EA00(JTPIPE *ppipe, PIPEMOTION *pmotion)
 }
 
 extern "C" {
-void AddSafePointOnMember(void *, void *, void *, f32);
+struct SAFEPTLIST;
+void AddSafePointOnMember(float parameter, SAFEPTLIST *list, MEMBER *pmember);
 
 void UpdateJtPipeLook(JTPIPE *pjtpipe) {
     PIPE *ppath = pjtpipe->ppath;
     if (ppath->member.field_0xC == 0) {
-        AddSafePointOnMember(pjtpipe->pjt->PvPart9E0(), (ppath == NULL) ? NULL : &ppath->member, ppath, pjtpipe->s);
+        AddSafePointOnMember(pjtpipe->s, (SAFEPTLIST *)pjtpipe->pjt->PvPart9E0(), (MEMBER *)((ppath == NULL) ? NULL : &ppath->member));
     }
 }
 }
@@ -86,7 +87,7 @@ extern "C" void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
 struct BASIC;
 extern "C" void UnsubscribeLoObject(BASIC *plo, BASIC *ploTarget);
 
-extern "C" void func_00204F78(JT *, PIPE *, int);
+extern "C" void func_00204F78(SO *pso, SO *psoOther, int fAdd);
 
 struct CRV;
 extern "C" float func_001E6728(CRV *pcrv, float s);
@@ -97,20 +98,20 @@ extern "C" float GLimitLm__FP2LMf(LM *, float);
 
 extern "C" void func_00140C88(JT *, int);
 
-extern "C" int NewEmitter(int);
+extern "C" AMB *NewEmitter(s32 sfxid);
 
-extern "C" void SetEmitterUnpositioned(int, void *);
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 
-extern "C" void SetAmbPos(int, QW);
+extern "C" void SetAmbPos(AMB *pamb, QW pos);
 
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
 
-extern "C" void SetJtJtcs(JT *, int);
+extern "C" void SetJtJtcs(SLY *psly, int jtcs);
 
-extern "C" void RetractSmaRef(void *);
+extern "C" void RetractSmaRef(SMA **ppsma);
 
-extern "C" void ApplyAsegToHandle(ASEG *, float, float, JT *, int, void *);
+extern "C" void ApplyAsegToHandle(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega);
 
 extern "C" JT *g_2e1e40;
 
@@ -135,7 +136,7 @@ extern "C" void SetJtPipeState(JTPIPE *ppipe, int state)
         PIPE *ppath = ppipe->ppath;
         ppath->HandleSpliceEvent(5, 0, 0, 0, 0);
         SubscribeLoObject(ppipe->ppath, ppipe->pjt);
-        func_00204F78(ppipe->pjt, ppipe->ppath, 1);
+        func_00204F78((SO *)ppipe->pjt, (SO *)ppipe->ppath, 1);
         ppipe->dirStick = stateOld; /* JTPIPESTICK_Nil */
         float sAhead = func_001E6728(ppipe->ppath, ppipe->s + ds);
         GetPathPosFromS(ppipe->ppath, &l.posAhead, 0, sAhead);
@@ -159,7 +160,7 @@ extern "C" void SetJtPipeState(JTPIPE *ppipe, int state)
         ((VECTOR *)&ppipe->pjt->dir)->z = 0;
         func_00140C88(ppipe->pjt, ppipe->ppath->member.field_0x0);
         if (ppipe->ppath->field_0x1D0) {
-            int emitter = NewEmitter(ppipe->ppath->field_0x1D0);
+            AMB *emitter = NewEmitter(ppipe->ppath->field_0x1D0);
             SetEmitterUnpositioned(emitter, 0);
             SetAmbPos(emitter, l.pos);
         }
@@ -168,7 +169,7 @@ extern "C" void SetJtPipeState(JTPIPE *ppipe, int state)
     case JTPIPES_Mount: {
         JT *pjt = ppipe->pjt;
         if (pjt == g_2e1e40)
-            SetJtJtcs(pjt, ((SLY *)pjt)->apasegHide[0] ? 10 : 2);
+            SetJtJtcs((SLY *)pjt, ((SLY *)pjt)->apasegHide[0] ? 10 : 2);
         break;
     }
     }
@@ -183,14 +184,14 @@ extern "C" void SetJtPipeState(JTPIPE *ppipe, int state)
         PIPE *ppath = ppipe->ppath;
         ppath->HandleSpliceEvent(6, 0, 0, 0, 0);
         UnsubscribeLoObject(ppipe->ppath, ppipe->pjt);
-        func_00204F78(ppipe->pjt, ppipe->ppath, 0);
+        func_00204F78((SO *)ppipe->pjt, (SO *)ppipe->ppath, 0);
         JT *pjt = ppipe->pjt;
         QW posOld = pjt->look;
         pjt->dir = VectorSub(posOld, PosLoWorld(pjt));
         ((VECTOR *)&ppipe->pjt->dir)->z = 0;
         func_00140C88(ppipe->pjt, 0);
         if (ppipe->ppath->field_0x1D4) {
-            int emitter = NewEmitter(ppipe->ppath->field_0x1D4);
+            AMB *emitter = NewEmitter(ppipe->ppath->field_0x1D4);
             SetEmitterUnpositioned(emitter, 0);
             SetAmbPos(emitter, PosLoWorld(ppipe->pjt));
         }
@@ -224,9 +225,9 @@ extern "C" void SetJtPipeState(JTPIPE *ppipe, int state)
         paseg = ppipe->pasegSpin;
         break;
     }
-    RetractSmaRef(&ppipe->pjt->field_0x1034);
+    RetractSmaRef((SMA **)&ppipe->pjt->field_0x1034);
     JT *pjt = ppipe->pjt;
-    ApplyAsegToHandle(paseg, tStart, svt, pjt, grf, &pjt->field_0x1030);
+    ApplyAsegToHandle(paseg, (ALO *)pjt, tStart, svt, grf, (ASEGA **)&pjt->field_0x1030);
     VECTOR *pvelGoal = (VECTOR *)&ppipe->pjt->velGoal;
     pvelGoal->z = 0.0f;
     pvelGoal->y = 0.0f;
@@ -252,7 +253,7 @@ extern "C" int func_0019EEF0(JTPIPE *ppipe, int gadget) {
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 
@@ -266,17 +267,18 @@ extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
 
-extern s32 B_004520A8;
+struct SLOTHEAP;
+extern SLOTHEAP B_004520A8;
 
-extern s32 B_004520D0;
+extern SLOTHEAP B_004520D0;
 
-extern s32 B_004520F8;
+extern SLOTHEAP B_004520F8;
 
-extern s32 B_00452120;
+extern SLOTHEAP B_00452120;
 
-extern s32 B_00452148;
+extern SLOTHEAP B_00452148;
 
-extern s32 B_00452170;
+extern SLOTHEAP B_00452170;
 
 void func_0019EF50(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {

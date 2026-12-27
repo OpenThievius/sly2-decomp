@@ -7,31 +7,39 @@
 extern "C" {
 extern float D_002C08DC;
 extern float D_002C08E0;
-void CarryThrow_Update(void *);
+struct CARRYTHROW;
+void CarryThrow_Update(CARRYTHROW *pcarry);
 void ClearVjoyPresses(JOY *, int);
-int FAsegaGone(void *);
-int FAttachGroundTarget(void *, int, int);
+struct ASEGA;
+s32 FAsegaGone(ASEGA *asega);
+struct ATTACH;
+int FAttachGroundTarget(ATTACH *pattach, int arg1, int arg2);
 s32 FButtonPressedWithin(struct JOY *pjoy, u32 grfbtn, f32 dt);
 struct JT;
 int FJtInFocusRange(JT *jt, int fWide);
 struct JT;
 int FJtLandsWithin(JT *pjt, float dt);
-int FMurrayAttackCanChain(MURRAY *);
-int FSmaRetracted(void *);
+s32 FMurrayAttackCanChain(struct MURRAYATTACKVIEW *pmurray);
+struct SMA;
+s32 FSmaRetracted(SMA *psma);
 struct JT;
 unsigned GrfbtnJtGadget(JT *pjt, int gadget);
 s32 GrfbtnVjoyPressedWithin(JOY *pjoy, u32 grfbtn, f32 dtWithin);
-void SetJmpState(void *, int, int, int);
+struct JMP;
+void SetJmpState(JMP *pjmp, int kind, int param, void *pvBody);
 void SetMurrayState(MURRAY *, int);
-void StartBinoc(void *, int, int, int);
-void UpdateAttachInput(void *);
-void UpdateJmpBodyState(void *);
-void UpdateJtActivePipe(void *);
+struct BINOC;
+void StartBinoc(BINOC *binoc, int mode, void *so, void *blot);
+void UpdateAttachInput(ATTACH *pattach);
+void UpdateJmpBodyState(JMP *pjmp);
+struct JTPIPE;
+void UpdateJtActivePipe(JTPIPE *ppipe);
 void UpdateMurrayAttack(MURRAY *);
 void UpdateMurrayCarry(MURRAY *);
 void UpdateMurrayLift(MURRAY *);
 void UpdateMurrayMash(MURRAY *);
-void UpdateZap(void *);
+struct JTZAP;
+void UpdateZap(JTZAP *zap);
 void func_001B5990(MURRAY *);
 void func_001B6BA8(MURRAY *);
 void func_001B8EC0(MURRAY *);
@@ -49,18 +57,18 @@ void UpdateMurrayActive(MURRAY *pmurray)
             if (g_2dded0.t - pmurray->tJump > 0.1f) {
                 switch (pmurray->state) {
                 case 5:
-                    SetJmpState(pmurray->PvJmp(), 16, 0, 0);
+                    SetJmpState((JMP *)pmurray->PvJmp(), 16, 0, 0);
                     break;
                 case 12:
                     if (pmurray->field_0x1840 == 3)
-                        SetJmpState(pmurray->PvJmp(), 11, 0, 0);
+                        SetJmpState((JMP *)pmurray->PvJmp(), 11, 0, 0);
                     break;
                 case 13:
                     if (pmurray->attachKind != 1 && pmurray->attachKind != 12)
-                        SetJmpState(pmurray->PvJmp(), 0, 0, 0);
+                        SetJmpState((JMP *)pmurray->PvJmp(), 0, 0, 0);
                     break;
                 default:
-                    SetJmpState(pmurray->PvJmp(), 0, 0, 0);
+                    SetJmpState((JMP *)pmurray->PvJmp(), 0, 0, 0);
                     break;
                 }
             }
@@ -72,21 +80,21 @@ void UpdateMurrayActive(MURRAY *pmurray)
             if (!(pmurray->pjoy->grfbtn & JOYBTN_R1) && FJtInFocusRange(pmurray, 0)) {
                 SetMurrayState(pmurray, 9);
             } else if (FButtonPressedWithin(pmurray->pjoy, 0x40, 0.1f)) {
-                SetJmpState(pmurray->PvJmp(), 1, 0, 0);
+                SetJmpState((JMP *)pmurray->PvJmp(), 1, 0, 0);
             } else if (GrfbtnVjoyPressedWithin(pmurray->pjoy, 0x400, 0.15f) &&
                        pmurray->FCanUseGadget(3)) {
                 ClearVjoyPresses(pmurray->pjoy, 0x400);
-                StartBinoc(pmurray->PvBinoc(), 0, 0, 0);
-            } else if (FMurrayAttackCanChain(pmurray) &&
+                StartBinoc((BINOC *)pmurray->PvBinoc(), 0, 0, 0);
+            } else if (FMurrayAttackCanChain((struct MURRAYATTACKVIEW *)pmurray) &&
                        FButtonPressedWithin(pmurray->pjoy, 0x10, D_002C08DC)) {
                 StartMurrayAttackB(pmurray);
             } else if (!FMurrayTryGrabGuard(pmurray)) {
                 if (FButtonPressedWithin(pmurray->pjoy, 0x20, 0.2f)) {
-                    if (!FAttachGroundTarget(pmurray->PvAttach(), 0xF8FA, 0) && pmurray->field_0x13EC) {
+                    if (!FAttachGroundTarget((ATTACH *)pmurray->PvAttach(), 0xF8FA, 0) && pmurray->field_0x13EC) {
                         pmurray->field_0x144C = 0;
                         SetMurrayState(pmurray, MURRAYS_Lift);
                     }
-                } else if (FMurrayAttackCanChain(pmurray) &&
+                } else if (FMurrayAttackCanChain((struct MURRAYATTACKVIEW *)pmurray) &&
                            FButtonPressedWithin(pmurray->pjoy, 0x80, D_002C08DC)) {
                     StartMurrayAttackA(pmurray);
                 } else {
@@ -103,7 +111,7 @@ void UpdateMurrayActive(MURRAY *pmurray)
             }
             break;
         case MURRAYS_Jump: {
-            UpdateJmpBodyState(pmurray->PvJmp());
+            UpdateJmpBodyState((JMP *)pmurray->PvJmp());
             switch (pmurray->field_0x2C4) {
             case 0: case 11: case 15: case 16:
                 break;
@@ -124,10 +132,10 @@ void UpdateMurrayActive(MURRAY *pmurray)
             break;
         }
         case MURRAYS_Attach:
-            UpdateAttachInput(pmurray->PvAttach());
+            UpdateAttachInput((ATTACH *)pmurray->PvAttach());
             break;
         case MURRAYS_Zap:
-            UpdateZap(pmurray->PvZap());
+            UpdateZap((JTZAP *)pmurray->PvZap());
             break;
         case MURRAYS_Flop:
             func_001B6BA8(pmurray);
@@ -142,7 +150,7 @@ void UpdateMurrayActive(MURRAY *pmurray)
             UpdateMurrayLift(pmurray);
             break;
         case MURRAYS_ThrowAim: case MURRAYS_Throw:
-            if (FAsegaGone(pmurray->field_0x1030))
+            if (FAsegaGone((ASEGA *)pmurray->field_0x1030))
                 SetMurrayState(pmurray, MURRAYS_Stand);
             break;
         case MURRAYS_Attack:
@@ -155,20 +163,20 @@ void UpdateMurrayActive(MURRAY *pmurray)
             func_001B8EC0(pmurray);
             break;
         case MURRAYS_CarryThrow:
-            CarryThrow_Update(pmurray->PvCarry());
+            CarryThrow_Update((CARRYTHROW *)pmurray->PvCarry());
             break;
         case MURRAYS_Pipe:
-            UpdateJtActivePipe(pmurray->PvPipe());
+            UpdateJtActivePipe((JTPIPE *)pmurray->PvPipe());
             break;
         case 17:
-            if (pmurray->field_0x1030 && FAsegaGone(pmurray->field_0x1030))
+            if (pmurray->field_0x1030 && FAsegaGone((ASEGA *)pmurray->field_0x1030))
                 SetMurrayState(pmurray, MURRAYS_Stand);
-            else if (pmurray->field_0x1034 && FSmaRetracted(pmurray->field_0x1034))
+            else if (pmurray->field_0x1034 && FSmaRetracted((SMA *)pmurray->field_0x1034))
                 SetMurrayState(pmurray, MURRAYS_Stand);
             break;
         case 21:
             if (FButtonPressedWithin(pmurray->pjoy, 0x40, 0.0f))
-                SetJmpState(pmurray->PvJmp(), 13, 0, 0);
+                SetJmpState((JMP *)pmurray->PvJmp(), 13, 0, 0);
             else if (!(pmurray->pjoy->grfbtn & GrfbtnJtGadget(pmurray, 0x10)))
                 SetMurrayState(pmurray, MURRAYS_Stand);
             break;

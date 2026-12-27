@@ -3,14 +3,15 @@
 #include "clock.h"
 #include "subtitle.h"
 #include "cmovietext.h"
+struct SNDSYSTEM;
 extern "C" {
-extern char B_003DD040[];
+extern SNDSYSTEM B_003DD040[];
 extern const char RO_STR_002A97F0[];
-float FFindLevel(void *, int);
+float FFindLevel(SNDSYSTEM *psnd, int id);
 int CountMovieTextCharacters(CMOVIETEXT *);
 void TruncateMovieText(CMOVIETEXT *, int);
-int FStreamPlaying(void *, int);
-float TStream(void *);
+int FStreamPlaying(SNDSYSTEM *psnd, int id);
+float TStream(SNDSYSTEM *psnd);
 char *strcat(char *, const char *);
 void func_00227820(SUBTITLE *sub, CMOVIETEXT *text);
 }

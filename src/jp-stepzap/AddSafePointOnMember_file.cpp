@@ -11,6 +11,8 @@
 #include "safept.h"
 #include "pzo_hide.h"
 #include "xp.h"
+struct JTPIPE;
+struct ATTACH;
 
 #define MIN_FLOOR_NORMAL_Z 0.7f     // a contact flatter than this can hold a safe point
 #define SAFE_POINT_SPACING 50.0f    // a point this close to a listed one does not lengthen the list
@@ -30,9 +32,9 @@ extern "C" void AddSafePointOnGeom(void *, sptr, QW);
 
 extern "C" void AddSafePointOnMember(float, void *, void *);
 
-extern "C" void func_001942F0(void *);
+extern "C" void func_001942F0(ATTACH *pattach);
 
-extern "C" void UpdateJtPipeLook(void *);
+extern "C" void UpdateJtPipeLook(JTPIPE *pjtpipe);
 
 void UpdateJtSafePoints(SLY *self)
 {
@@ -60,10 +62,10 @@ void UpdateJtSafePoints(SLY *self)
         break;
     }
     case 7:
-        func_001942F0(self->PvAttach());
+        func_001942F0((ATTACH *)self->PvAttach());
         break;
     case 8:
-        UpdateJtPipeLook(self->PvPipe());
+        UpdateJtPipeLook((JTPIPE *)self->PvPipe());
         break;
     }
 }

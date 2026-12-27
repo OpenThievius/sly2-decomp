@@ -29,27 +29,33 @@ struct OBJECTMSG {
 #define EVENT_USE_GADGET 0x27C
 
 extern "C" {
-void ZapContinue(void *);
-void CarryThrow_SetState(void *, int);
-void CarryThrow_Launch(void *);
-QW func_00204E38(JT *, ASEGA *, float);
+struct JTZAP;
+void ZapContinue(JTZAP *zap);
+void CarryThrow_SetState(CARRYTHROW *pcarry, int state);
+void CarryThrow_Launch(CARRYTHROW *pcarry);
+QW func_00204E38(float t, void *plo, ASEGA *asega);
 struct LO;
 s128 PosLoWorld(LO *plo);
-int FIsBasicDerivedFrom(void *, int);
-int FGadgetObjActive(void *);
-void ReleaseGadgetObj(void *);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
+struct GADGETOBJ;
+int FGadgetObjActive(GADGETOBJ *pgadget);
+void ReleaseGadgetObj(GADGETOBJ *pgadget);
 void RetractAsegaHandle(void *);
 void SpendJtGadgetPower(JT *, int);
 void ApplyAsegToHandle(void *, void *, float, float, int, void *);
 void SetSwGuardsFrozen(SW *sw, int frozen);
 void SetSwGuardsMode(void *, int);
-void *PloLeaseCloneObject(void *, int);
-void func_001A58D0(void *, int, int);
+struct CLONEPOOL;
+LO *PloLeaseCloneObject(CLONEPOOL *ppool, int fTakeInWorld);
+void func_001A58D0(LO *plo, LO *ploParent, int grf);
 void HitFx_Remove(HITFX *);
-void func_001CCC88(void *, void *);
-void SetAsegaSpeed(void *, float);
-void Carry_Attach(void *, void *);
-void UnsubscribeLoObject(void *, void *);
+struct CARRYPART;
+struct SO;
+void func_001CCC88(CARRYPART *pcarry, SO *pso);
+void SetAsegaSpeed(ASEGA *asega, f32 speed);
+void Carry_Attach(CARRYPART *pcarry, SO *so);
+void UnsubscribeLoObject(BASIC *plo, BASIC *ploTarget);
 void GoalStack_HandleMessage(void *, int, void *);
 struct PO;
 void HandlePoMessage(PO *ppo, int msgid, void *pv);
@@ -76,16 +82,16 @@ extern "C" void HandleJtMessage(JT *pjt, int msg, void *pv)
         if (pv == pjt->field_0x1030 || (pjt->field_0x1034 != 0 && pv == ((SMA *)pjt->field_0x1034)->pasega)) {
             pjt->field_0x1038 = -1;
             if (pjt->zapState >= 8 && pjt->zapState <= 12) {
-                ZapContinue(pjt->PvZap());
+                ZapContinue((JTZAP *)pjt->PvZap());
             } else {
                 switch (pjt->field_0x11B4) {
                 case 5:
                 case 6:
-                    CarryThrow_SetState(pjt->PvCarry(), CARRYTHROWS_Aim);
+                    CarryThrow_SetState((CARRYTHROW *)pjt->PvCarry(), CARRYTHROWS_Aim);
                     break;
                 case 1:
                 case 2:
-                    CarryThrow_SetState(pjt->PvCarry(), CARRYTHROWS_Hold);
+                    CarryThrow_SetState((CARRYTHROW *)pjt->PvCarry(), CARRYTHROWS_Hold);
                     break;
                 }
             }
@@ -98,7 +104,7 @@ extern "C" void HandleJtMessage(JT *pjt, int msg, void *pv)
             break;
         switch (pmsg->event) {
         case EVENT_TAKE_VELOCITY: {
-            QW velocity = func_00204E38(pjt, sender, pmsg->arg);
+            QW velocity = func_00204E38(pmsg->arg, pjt, sender);
             VectorHolder scale = VectorHolderFromFloat(-1.0f);
             pjt->velGoal = VectorScaleX(velocity, scale.m_q);
             QW *rows = (QW *)&pjt->matHeading;
@@ -120,15 +126,15 @@ extern "C" void HandleJtMessage(JT *pjt, int msg, void *pv)
         }
         case EVENT_THROW:
             if (pjt->field_0x11B4 != -1)
-                CarryThrow_Launch(pjt->PvCarry());
+                CarryThrow_Launch((CARRYTHROW *)pjt->PvCarry());
             break;
         case EVENT_USE_GADGET:
             if (pjt->attachKind != 0xB)
                 break;
-            if (pjt->field_0x4D4 != 0 && FIsBasicDerivedFrom(pjt->field_0x4D4, 0x64)) {
+            if (pjt->field_0x4D4 != 0 && FIsBasicDerivedFrom((BASIC *)pjt->field_0x4D4, 0x64)) {
                 void *gadgetObj = pjt->field_0x4D4;
-                if (FGadgetObjActive(gadgetObj))
-                    ReleaseGadgetObj(gadgetObj);
+                if (FGadgetObjActive((GADGETOBJ *)gadgetObj))
+                    ReleaseGadgetObj((GADGETOBJ *)gadgetObj);
             }
             if (pjt->field_0x130C != 0) {
                 if (pjt->field_0x1314 == pjt->field_0x9BC) {
@@ -149,9 +155,9 @@ extern "C" void HandleJtMessage(JT *pjt, int msg, void *pv)
                     SetSwGuardsMode(&B_003DD490, 0x15);
                     break;
                 case 23: {
-                    void *clone = PloLeaseCloneObject(g_2e1e40->field_0x2010, 0);
+                    void *clone = PloLeaseCloneObject((CLONEPOOL *)g_2e1e40->field_0x2010, 0);
                     if (clone != 0)
-                        func_001A58D0(clone, 0, 3);
+                        func_001A58D0((LO *)clone, 0, 3);
                     RemoveJtHitFx(pjt);
                     B_003DD490.tNoticeNext = g_2dded0.t + g_2bcc94;
                     break;
@@ -163,12 +169,12 @@ extern "C" void HandleJtMessage(JT *pjt, int msg, void *pv)
             break;
         case 0x1C8:
             if (pjt->attachKind == 0xC)
-                func_001CCC88(pjt->PvAttachCarry(), pjt->field_0x4D4);
+                func_001CCC88((CARRYPART *)pjt->PvAttachCarry(), (SO *)pjt->field_0x4D4);
             break;
         case EVENT_CARRY_ATTACH:
             if (pjt->attachKind == 0xC) {
-                SetAsegaSpeed(pjt->field_0x1030, 1.0f);
-                Carry_Attach(pjt->PvAttachCarry(), pjt->field_0x4D4);
+                SetAsegaSpeed((ASEGA *)pjt->field_0x1030, 1.0f);
+                Carry_Attach((CARRYPART *)pjt->PvAttachCarry(), (SO *)pjt->field_0x4D4);
             }
             break;
         }
@@ -196,7 +202,7 @@ extern "C" void HandleJtMessage(JT *pjt, int msg, void *pv)
     }
     case 1:
         if (pjt->attachKind == 0xB && pjt->field_0x4D4 == pv) {
-            UnsubscribeLoObject(pv, pjt);
+            UnsubscribeLoObject((BASIC *)pv, pjt);
             pjt->field_0x4D4 = 0;
         }
         break;

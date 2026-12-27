@@ -40,8 +40,9 @@ struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 void FindCrvClosestPointAll(void *, QW, void *, QW *, void *, void *, float *);
 float GRandInRange(float, float);
-QW PosLoWorld(void *);
-float RadYawSo(void *);
+s128 PosLoWorld(LO *plo);
+struct SOVIEW;
+float RadYawSo(struct SOVIEW *pso);
 QW ComputePolarOffset(float, float, float);
 void qsort(void *, int, int, int (*)(const void *, const void *));
 int func_00172888(const void *, const void *);
@@ -75,11 +76,11 @@ extern "C" void func_001728B0(GOALSEARCH *pgoal)
 {
     SEARCH search;
     search.posOrigin = PosLoWorld(pgoal->pstep);
-    search.radOrigin = RadYawSo(pgoal->pstep);
+    search.radOrigin = RadYawSo((struct SOVIEW *)pgoal->pstep);
     search.ccand = 0;
 
     for (TGTOBJB *pcyl = (TGTOBJB *)B_003E13FC.head; pcyl; pcyl = (TGTOBJB *)pcyl->dleTarget.next) {
-        QW pos = PosLoWorld(pcyl);
+        QW pos = PosLoWorld((LO *)pcyl);
         VECTORQUAD dpos;
         dpos.q = VectorSub(search.posOrigin, pos);
         dpos.v.z = 0.0f;
@@ -100,7 +101,7 @@ extern "C" void func_001728B0(GOALSEARCH *pgoal)
         FAddSearchCand(&search);
     }
     for (TGTOBJB *p = (TGTOBJB *)B_003E1408.head; p; p = (TGTOBJB *)p->dleTarget.next) {
-        search.posCand = PosLoWorld(p);
+        search.posCand = PosLoWorld((LO *)p);
         FAddSearchCand(&search);
     }
     for (HBSK *p = (HBSK *)B_003E13E4.head; p; p = (HBSK *)p->dle.next) {
@@ -112,7 +113,7 @@ extern "C" void func_001728B0(GOALSEARCH *pgoal)
         FAddSearchCand(&search);
     }
     for (TGTOBJB *p = (TGTOBJB *)B_003E13D8.head; p; p = (TGTOBJB *)p->dleTarget.next) {
-        search.posCand = PosLoWorld(p);
+        search.posCand = PosLoWorld((LO *)p);
         FAddSearchCand(&search);
     }
     for (TGTOBJA *p = (TGTOBJA *)B_003E13CC.head; p; p = (TGTOBJA *)p->dleTarget.next) {
@@ -145,7 +146,7 @@ extern "C" void func_001728B0(GOALSEARCH *pgoal)
         FAddSearchCand(&search);
     }
     for (SOLISTED *p = (SOLISTED *)B_003E1450.head; p; p = (SOLISTED *)p->dle.next) {
-        search.posCand = PosLoWorld(p);
+        search.posCand = PosLoWorld((LO *)p);
         FAddSearchCand(&search);
     }
 

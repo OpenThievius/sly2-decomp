@@ -18,28 +18,29 @@ extern float B_FLT_003E1BE0;
 void ActivateCplcy(CPLOOK *);
 struct AMB;
 AMB *NewEmitter(s32 sfxid);
-void SetEmitterUnpositioned(void *, void *);
-void VirtualRefPtr_Assign(void *, void *);
-void PauseAmb(void *);
-void DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1(void *, float *, float *);
-int FIsBasicDerivedFrom(void *, int);
-void *PmatLoWorld(void *);
+void SetEmitterUnpositioned(AMB *pamb, LO *palo);
+struct COUNTEDOBJ;
+void VirtualRefPtr_Assign(COUNTEDOBJ **ppobj, COUNTEDOBJ *pobj);
+void PauseAmb(AMB *pamb);
+void DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1(MATRIX3 *mat, float *pan, float *tilt);
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
+MATRIX4 *PmatLoWorld(LO *plo);
 float GLimitLm__FP2LMf(LM *, float);
 void SetCmNearClip(CM *pcm, f32 sNearClip);
 }
 extern "C" void ActivateCplook(CPLOOK *pcplook)
 {
     ActivateCplcy(pcplook);
-    void *pambZoom = NewEmitter(0x26);
+    AMB *pambZoom = NewEmitter(0x26);
     SetEmitterUnpositioned(pambZoom, 0);
-    VirtualRefPtr_Assign(&pcplook->ambience, pambZoom);
-    void *pambBinoc = NewEmitter(0x25);
+    VirtualRefPtr_Assign((COUNTEDOBJ **)&pcplook->ambience, (COUNTEDOBJ *)pambZoom);
+    AMB *pambBinoc = NewEmitter(0x25);
     SetEmitterUnpositioned(pambBinoc, 0);
-    VirtualRefPtr_Assign(&pcplook->field_0x38, pambBinoc);
-    PauseAmb(pcplook->ambience);
+    VirtualRefPtr_Assign((COUNTEDOBJ **)&pcplook->field_0x38, (COUNTEDOBJ *)pambBinoc);
+    PauseAmb((AMB *)pcplook->ambience);
     CM *pcmView = &B_002DDF40;
-    DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1(&pcmView->mat, &pcplook->radPan, &pcplook->radTilt);
-    if (FIsBasicDerivedFrom((void *)pcplook->active, CID_JT)) {
+    DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1((MATRIX3 *)&pcmView->mat, &pcplook->radPan, &pcplook->radTilt);
+    if (FIsBasicDerivedFrom((BASIC *)pcplook->active, CID_JT)) {
         *(LM *)&pcplook->radPanMin = D_002BD950;
         *(LM *)&pcplook->radTiltMin = D_002BD958;
     } else {
@@ -47,8 +48,8 @@ extern "C" void ActivateCplook(CPLOOK *pcplook)
         *(LM *)&pcplook->radTiltMin = D_002BD970;
         pcplook->radPanSaved = pcplook->radPan;
         pcplook->radTiltSaved = pcplook->radTilt;
-        void *pmatFocus = PmatLoWorld((void *)pcplook->active);
-        DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1(pmatFocus, &pcplook->radPan, &pcplook->radTilt);
+        MATRIX4 *pmatFocus = PmatLoWorld((LO *)pcplook->active);
+        DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1((MATRIX3 *)pmatFocus, &pcplook->radPan, &pcplook->radTilt);
         float radTilt = GLimitLm__FP2LMf(&D_002BD960, pcplook->radTilt);
         pcplook->radTilt = radTilt;
         pcplook->radPanMin += pcplook->radPan;

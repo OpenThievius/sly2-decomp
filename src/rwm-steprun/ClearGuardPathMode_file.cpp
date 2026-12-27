@@ -9,23 +9,24 @@
 #include "alloc.h"
 #include "sw.h"
 #include "goals.h"
+struct CONSTR;
 
-extern "C" void func_00204F78(void *, void *, int);
+extern "C" void func_00204F78(SO *pso, SO *psoOther, int fAdd);
 
 void ClearGuardPathMode(STEPGUARD *pguard)
 {
     switch (pguard->modePath) {
     case 0:
-        func_00204F78(pguard, pguard->ptargetPath, 0);
+        func_00204F78(pguard, (SO *)pguard->ptargetPath, 0);
         break;
     case 1:
-        func_00204F78(pguard, pguard->ptargetPath, 0);
+        func_00204F78(pguard, (SO *)pguard->ptargetPath, 0);
         break;
     case 2:
-        func_00204F78(pguard, pguard->ptargetPath, 0);
+        func_00204F78(pguard, (SO *)pguard->ptargetPath, 0);
         break;
     case 3:
-        func_00204F78(pguard, pguard->ptargetPath, 0);
+        func_00204F78(pguard, (SO *)pguard->ptargetPath, 0);
         break;
     }
     pguard->ptargetPath = 0;
@@ -35,11 +36,11 @@ void ClearGuardPathMode(STEPGUARD *pguard)
 /* the part of a class 0x13 object SetGuardPathTarget reads */
 struct PATHOBJECT { u8 unknown_0x0[0x124]; int field_0x124; };
 
-extern "C" int FIsBasicDerivedFrom(void *, int);
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
 extern "C" QW PosLoWorld(void *);
 
-extern "C" void FindCrvClosestPointAll(void *, QW, int, int, int, int, float *);
+extern "C" void FindCrvClosestPointAll(CRV *pcrv, QW pos, CONSTR *pconstr, QW *pposClosest, QW *pnormTangentClosest, float *pu, float *ps);
 
 extern "C" void func_00204F78_20B2A8(STEPGUARD *, void *, int);
 
@@ -47,18 +48,18 @@ void SetGuardPathTarget(STEPGUARD *guard, void *ptarget, int nPath)
 {
     guard->ptargetPath = ptarget;
     guard->nPath = nPath;
-    if (FIsBasicDerivedFrom(ptarget, 0xB) != 0) {
+    if (FIsBasicDerivedFrom((BASIC *)ptarget, 0xB) != 0) {
         guard->modePath = 1;
-        FindCrvClosestPointAll(guard->ptargetPath, PosLoWorld(guard->prefPath), 0, 0, 0, 0, &guard->sPath);
+        FindCrvClosestPointAll((CRV *)guard->ptargetPath, PosLoWorld(guard->prefPath), 0, 0, 0, 0, &guard->sPath);
         func_00204F78_20B2A8(guard, guard->ptargetPath, 1);
-    } else if (FIsBasicDerivedFrom(guard->ptargetPath, 0xD) != 0) {
+    } else if (FIsBasicDerivedFrom((BASIC *)guard->ptargetPath, 0xD) != 0) {
         guard->modePath = 0;
-        FindCrvClosestPointAll(guard->ptargetPath, PosLoWorld(guard), 0, 0, 0, 0, &guard->sPath);
+        FindCrvClosestPointAll((CRV *)guard->ptargetPath, PosLoWorld(guard), 0, 0, 0, 0, &guard->sPath);
         func_00204F78_20B2A8(guard, guard->ptargetPath, 1);
-    } else if (FIsBasicDerivedFrom(guard->ptargetPath, 0x13) != 0 && ((PATHOBJECT *)guard->ptargetPath)->field_0x124 == 3) {
+    } else if (FIsBasicDerivedFrom((BASIC *)guard->ptargetPath, 0x13) != 0 && ((PATHOBJECT *)guard->ptargetPath)->field_0x124 == 3) {
         guard->modePath = 2;
         func_00204F78_20B2A8(guard, guard->ptargetPath, 1);
-    } else if (FIsBasicDerivedFrom(guard->ptargetPath, 0x27) != 0) {
+    } else if (FIsBasicDerivedFrom((BASIC *)guard->ptargetPath, 0x27) != 0) {
         guard->modePath = 3;
         func_00204F78_20B2A8(guard, guard->ptargetPath, 1);
     } else {
@@ -145,7 +146,6 @@ void *memset(void *, int, unsigned int);
 
 extern "C" const float RO_FLT_002A88CC;
 
-
 extern "C" float g_2c3dbc;
 
 struct LO;
@@ -153,7 +153,7 @@ extern "C" void UpdateLo(LO *plo);
 
 extern "C" void *func_00205458(void *, int);
 
-extern "C" void GoalBrain_SetCommand(void *, void *);
+extern "C" void GoalBrain_SetCommand(GOALBRAIN *goal, GOALCMD *pcmd);
 
 struct SENSOR;
 extern "C" void ResetSensorStates(SENSOR *sensor);
@@ -178,7 +178,7 @@ extern "C" void func_0020B590(PLO *plo)
                     GOALCMD command;
                     memset(&command, 0, sizeof(command));
                     command.type = GOALCMDK_Idle;
-                    GoalBrain_SetCommand(goal, &command);
+                    GoalBrain_SetCommand((GOALBRAIN *)goal, &command);
                 }
                 if (guard->psensor != 0)
                     ResetSensorStates(guard->psensor);
@@ -191,7 +191,7 @@ extern "C" void func_0020B590(PLO *plo)
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 
@@ -205,17 +205,17 @@ extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
 
-extern s32 B_004520A8;
+extern SLOTHEAP B_004520A8;
 
-extern s32 B_004520D0;
+extern SLOTHEAP B_004520D0;
 
-extern s32 B_004520F8;
+extern SLOTHEAP B_004520F8;
 
-extern s32 B_00452120;
+extern SLOTHEAP B_00452120;
 
-extern s32 B_00452148;
+extern SLOTHEAP B_00452148;
 
-extern s32 B_00452170;
+extern SLOTHEAP B_00452170;
 
 void func_0020B6E8(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {

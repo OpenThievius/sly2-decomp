@@ -4,25 +4,30 @@
 #include "ps2inline.h"
 #include "joy.h"
 #include "asega.h"
+struct RUNBLEND;
+struct BLENDENTRY;
+struct RUNBL;
+struct JMP;
+struct ATTACH;
 
 extern "C" {
 extern float D_002C08DC;
 void ClearVjoyPresses(JOY *, int);
-int FAttachGroundTarget(void *, int, int);
+int FAttachGroundTarget(ATTACH *pattach, int arg1, int arg2);
 s32 FButtonPressedWithin(struct JOY *pjoy, u32 grfbtn, f32 dt);
 struct JT;
 int FJtInFocusRange(JT *jt, int fWide);
 int FMurrayAttackCanChain(MURRAY *);
 s32 GrfbtnVjoyPressedWithin(JOY *pjoy, u32 grfbtn, f32 dtWithin);
-void SetJmpState(void *, int, int, int);
+void SetJmpState(JMP *pjmp, int kind, int param, void *pvBody);
 void SetMurrayState(MURRAY *, int);
-void SetRunBlendU(void *, float);
+void SetRunBlendU(RUNBL *prunbl, float u);
 struct STEP;
 void SetStepRadTarget(STEP *pstep, float rad);
 QW ComputePolarOffset(float, float, float);
-void SolvePlainBlendWeights(MURRAY *, void *, ASEG *);
-void StartBinoc(void *, int, int, int);
-void UpdateRunBlendFootsteps(void *);
+void SolvePlainBlendWeights(JT *pjt, BLENDENTRY *aent, void *pasegbl);
+void StartBinoc(BINOC *binoc, int mode, void *so, void *blot);
+void UpdateRunBlendFootsteps(RUNBLEND *prunblend);
 void func_002046F0(void *pstep, void *plo);
 
 void func_001B5990(MURRAY *pmurray)
@@ -36,10 +41,10 @@ void func_001B5990(MURRAY *pmurray)
             if ((pmurray->pjoy->grfbtn & JOYBTN_R1) != 0 || FJtInFocusRange(pmurray, 1) == 0) {
                 SetMurrayState(pmurray, MURRAYS_Stand);
             } else if (FButtonPressedWithin(pmurray->pjoy, 0x40, 0.1f)) {
-                SetJmpState(pmurray->PvJmp(), 1, 0, 0);
+                SetJmpState((JMP *)pmurray->PvJmp(), 1, 0, 0);
             } else if (!FMurrayTryGrabGuard(pmurray)) {
                 if (FButtonPressedWithin(pmurray->pjoy, 0x20, 0.2f)) {
-                    if (!FAttachGroundTarget(pmurray->PvAttach(), 0x80, 0) && pmurray->field_0x13EC) {
+                    if (!FAttachGroundTarget((ATTACH *)pmurray->PvAttach(), 0x80, 0) && pmurray->field_0x13EC) {
                         pmurray->field_0x144C = 0;
                         SetMurrayState(pmurray, MURRAYS_Lift);
                     }
@@ -47,7 +52,7 @@ void func_001B5990(MURRAY *pmurray)
                     StartMurrayAttackA(pmurray);
                 } else if (GrfbtnVjoyPressedWithin(pmurray->pjoy, 0x400, 0.15f) && pmurray->FCanUseGadget(3)) {
                     ClearVjoyPresses(pmurray->pjoy, 0x400);
-                    StartBinoc(pmurray->PvBinoc(), 0, 0, 0);
+                    StartBinoc((BINOC *)pmurray->PvBinoc(), 0, 0, 0);
                 } else if (FMurrayAttackCanChain(pmurray) && FButtonPressedWithin(pmurray->pjoy, 0x10, D_002C08DC)) {
                     StartMurrayAttackB(pmurray);
                 } else {
@@ -83,13 +88,13 @@ void func_001B5990(MURRAY *pmurray)
         QW velocityLocal = RowDots(row0, row1, row2, velocity);
         pmurray->field_0x1038 = -1;
         pmurray->velGoal = velocityLocal;
-        SolvePlainBlendWeights(pmurray, pmurray->blendFocus, pmurray->pasegFocusState2);
+        SolvePlainBlendWeights(pmurray, (BLENDENTRY *)pmurray->blendFocus, pmurray->pasegFocusState2);
         break;
     }
     case 1:
         SetStepRadTarget(pmurray, pmurray->pjoy->radStick);
-        SetRunBlendU(pmurray->runBlendD, pmurray->pjoy->uStick);
-        UpdateRunBlendFootsteps(pmurray->runBlendD);
+        SetRunBlendU((RUNBL *)pmurray->runBlendD, pmurray->pjoy->uStick);
+        UpdateRunBlendFootsteps((RUNBLEND *)pmurray->runBlendD);
         break;
     }
 }

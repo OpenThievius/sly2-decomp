@@ -50,7 +50,7 @@ void* InitWipe(SCREENWIPE* wipe)
 
 extern "C" char B_003DD490[];
 
-extern "C" void SetSwLoadRequest(void *, void *);
+extern "C" void SetSwLoadRequest(SW *psw, LOADREQ *preq);
 
 // Enters a state: starts the blot's cover or uncover label, and once covered sends the load request out.
 extern "C" void SetWipeWipes(SCREENWIPE *wipe, int newState)
@@ -72,7 +72,7 @@ extern "C" void SetWipeWipes(SCREENWIPE *wipe, int newState)
             wipe->blot->Select(BLOT_LABEL_APPEAR);
             break;
         case WIPE_STATE_COVERED:
-            SetSwLoadRequest(B_003DD490, &wipe->request);
+            SetSwLoadRequest((SW *)B_003DD490, &wipe->request);
             wipe->hasRequest = 0;
             memset(&wipe->request, 0, sizeof(wipe->request));
             break;
@@ -113,7 +113,7 @@ static inline int IsSameLevel(LEVELID *left, LEVELID *right) {
     return (right->field_0x8 ^ right->field_0x38) == (left->field_0x8 ^ left->field_0x38);
 }
 
-extern "C" void *PloFindSwObject_thunk(s32 *, s32, s32, s32);
+extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 
 extern "C" void SetWipeWipes(SCREENWIPE *, int);
 
@@ -136,10 +136,10 @@ extern "C" void ActivateWipe(SCREENWIPE *wipe, LOADREQ *request, int blotId, int
             request->grf |= LOAD_FLAG_SAME_LEVEL;
         else
             request->grf &= ~LOAD_FLAG_SAME_LEVEL;
-        void *found = PloFindSwObject_thunk((s32 *)B_003DD490, 0x405, blotId, 0);
+        void *found = PloFindSwObject_thunk((SW *)B_003DD490, 0x405, blotId, 0);
         wipe->blot = (BLOT *)found;
         if (found == 0) {
-            SetSwLoadRequest(B_003DD490, request);
+            SetSwLoadRequest((SW *)B_003DD490, request);
             return;
         }
         wipe->hasRequest = 1;
@@ -154,7 +154,7 @@ extern "C" void ActivateWipe(SCREENWIPE *wipe, LOADREQ *request, int blotId, int
 }
 
 extern "C" {
-void *PloFindSwObject_thunk(s32 *, s32, s32, s32);
+LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 
 s32 SetWipeWipes_22B420(SCREENWIPE *, s32);
 
@@ -162,7 +162,7 @@ extern s32 B_003DD490_22B420;
 
 // After a level load: finds the blot again in the new level and uncovers the screen.
 void PostLoadWipe(SCREENWIPE *wipe) {
-    void *found = PloFindSwObject_thunk(&B_003DD490_22B420, 0x405, wipe->blotId, 0);
+    void *found = PloFindSwObject_thunk((SW *)&B_003DD490_22B420, 0x405, wipe->blotId, 0);
     wipe->blot = (BLOT *)found;
     if ((found == 0) || (wipe->state != WIPE_STATE_COVERED)) {
         SetWipeWipes_22B420(wipe, WIPE_STATE_IDLE);
@@ -199,19 +199,20 @@ void RequestTransition(SW *sw, void *level, int spawnId, int spawnParentId, unsi
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 extern s32 B_002DD2E0;
 extern s32 B_002DD2E4;
 extern s32 B_002DD2E8;
 extern s32 B_002DD2EC;
 extern s32 B_002DD2F0;
 extern s32 B_002DD2F4;
-extern s32 B_004520A8;
-extern s32 B_004520D0;
-extern s32 B_004520F8;
-extern s32 B_00452120;
-extern s32 B_00452148;
-extern s32 B_00452170;
+struct SLOTHEAP;
+extern SLOTHEAP B_004520A8;
+extern SLOTHEAP B_004520D0;
+extern SLOTHEAP B_004520F8;
+extern SLOTHEAP B_00452120;
+extern SLOTHEAP B_00452148;
+extern SLOTHEAP B_00452170;
 
 // The static initializer: counts this module in as a user of each script node heap; the first user creates the heap.
 void func_0022B5C0(s32 initialize, s32 priority) {

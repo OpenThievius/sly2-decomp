@@ -21,7 +21,7 @@ struct CSidebag { int FFindBinding(int, CRef *); };
 
 void *PeopidFind(BASIC *, int);
 
-extern "C" CRef RefGetPeopid(void *, void *);
+extern "C" CRef RefGetPeopid(BASIC *pbasic, EOPID *peopid);
 
 extern "C" void CRef_Destruct(CRef *pref);
 
@@ -29,7 +29,7 @@ CRef RefGetOption(BASIC *pbasic, int optid)
 {
     if (optid < 0x4D1) {
         void *peopid = PeopidFind(pbasic, optid);
-        return RefGetPeopid(pbasic, peopid);
+        return RefGetPeopid(pbasic, (EOPID *)peopid);
     } else {
         CRef ref;
         ref.m_tagk = TAGK_Nil;
@@ -102,7 +102,7 @@ CRef *RefSetArgListFromPvs(CRef *prefResult, int cpv, const int *aotyp, void **a
         eopid.otyp = aotyp[ipv];
         PairHandle handle(PpairNew());
         CRef *prefNew = &handle.p->ref;
-        *prefNew = RefGetPeopid(pv, &eopid);
+        *prefNew = RefGetPeopid((BASIC *)pv, &eopid);
         *tail = handle.p;
         tail = (PairHandle *)&handle.p->next;
     }

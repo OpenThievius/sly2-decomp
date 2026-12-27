@@ -3,17 +3,17 @@
 #include "jt.h"
 #include "carrythrow.h"
 extern "C" {
-void FadeAloIn(void *, float);
-QW PosLoWorld(void *);
-void CarryThrow_UpdateArc(void *, int);
-void CarryThrow_SetState(void *, int);
+void FadeAloIn(SO *palo, float dt);
+s128 PosLoWorld(LO *plo);
+void CarryThrow_UpdateArc(CARRYTHROW *pcarry, int fLimitRate);
+void CarryThrow_SetState(CARRYTHROW *pcarry, int state);
 }
 void StartJtCarry(JT *jt, void *palo, void *ploFrom)
 {
-    FadeAloIn(palo, 0.25f);
+    FadeAloIn((SO *)palo, 0.25f);
     jt->pgadgetLeased = (GADGETOBJ *)palo;
-    jt->posCarryFrom = PosLoWorld(ploFrom);
-    CarryThrow_UpdateArc(jt->PvCarry(), 0);
+    jt->posCarryFrom = PosLoWorld((LO *)ploFrom);
+    CarryThrow_UpdateArc((CARRYTHROW *)jt->PvCarry(), 0);
     jt->SetMode(7);
-    CarryThrow_SetState(jt->PvCarry(), CARRYTHROWS_Throw);
+    CarryThrow_SetState((CARRYTHROW *)jt->PvCarry(), CARRYTHROWS_Throw);
 }

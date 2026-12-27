@@ -73,14 +73,14 @@ void func_001B1E38(MISSILE *pmissile)
     func_0012E460(&pmissile->actbank);
 }
 
-extern "C" void ApplyAsegToHandle(void *paseg, SO *palo, int grfapl, ASEGA **ppasega, float tLocal, float svtLocal);
+extern "C" void ApplyAsegToHandle(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega);
 
 void FireMissile(MISSILE *pmissile, LO *target, VECTOR *pposTarget)
 {
     VECTOR posTarget = *pposTarget;
     pmissile->target = target;
     pmissile->posTarget = posTarget;
-    ApplyAsegToHandle(pmissile->paseg, pmissile, 8, &pmissile->pasega, 0.0f, 1.0f);
+    ApplyAsegToHandle((ASEG *)pmissile->paseg, (ALO *)pmissile, 0.0f, 1.0f, 8, &pmissile->pasega);
     if (pmissile->fActbank != 0)
         pmissile->actbank = CreateXfActbank((ALO *)pmissile, pmissile->pxfAngular, 0, 5, pmissile->gain, 0.0f);
 }

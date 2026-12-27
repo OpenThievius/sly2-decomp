@@ -7,12 +7,13 @@
 #include "ps2inline.h"
 
 extern "C" {
-int FGoalAnimDone(GOAL *);
+s32 FGoalAnimDone(struct GOALANIM *goal);
 struct LO;
 s128 PosLoWorld(LO *plo);
 void func_0017E0E0(GOALFLEE *);
 void func_0017E278(GOALFLEE *, int);
-QW func_001C1EC0(GOALTARGET *, QW);
+struct TARGETSLOT;
+QW func_001C1EC0(TARGETSLOT *target, QW pos);
 void func_001EEF98(GOAL *);
 int func_001EF0A8(GOAL *);
 int func_00208B38(STEPGUARD *, void *);
@@ -32,7 +33,7 @@ void func_0017DE50(GOALFLEE *pgoal)
             break;
         switch (pgoal->state) {
         case 0:
-            if (FGoalAnimDone(pgoal->pgoalChild) != 0)
+            if (FGoalAnimDone((struct GOALANIM *)pgoal->pgoalChild) != 0)
                 func_0017E278(pgoal, 1);
             break;
         case 1:
@@ -63,7 +64,7 @@ void func_0017DE50(GOALFLEE *pgoal)
     GOALGOTO *pgoto = (GOALGOTO *)pgoal->pgoalChild;
     if (g_2dded0.t - pgoal->tTarget > RO_002BE760) {
         int fPick = 0;
-        QW posTarget = func_001C1EC0(&pgoto->target, PosLoWorld(pgoal->pstep));
+        QW posTarget = func_001C1EC0((TARGETSLOT *)&pgoto->target, PosLoWorld(pgoal->pstep));
         if (LaneX(SqrtX(SquaredLengthXy(VectorSub(PosLoWorld(pgoal->pstep), posTarget)))) < RO_002BE764) {
             fPick = 1;
         } else {

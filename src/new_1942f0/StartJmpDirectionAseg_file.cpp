@@ -57,8 +57,8 @@ static inline void ClearVelocity(JT *pjt)
     clear[1] = 0;
     *(int *)&pjt->velGoal = 0;
 }
-extern "C" void ApplyAsegToHandle(void *, void *, float, float, int, void *);
-extern "C" void Carry_SetState(void *, int);
+extern "C" void ApplyAsegToHandle(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega);
+extern "C" void Carry_SetState(CARRYPART *pcarry, int state);
 extern "C" QW ConvertXfPos(XF *pxfFrom, XF *pxfTo, QW pos);
 extern "C" QW ConvertXfVec(XF *pxfFrom, XF *pxfTo, QW vec);
 extern "C" float DtSolveJumpLaunch(QW, QW, float, float, float, float);
@@ -67,20 +67,24 @@ extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 extern "C" void BuildPerpendicularPair(QW normal, QW reference, QW alternateReference, QW *normals);
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
-extern "C" void ReblendAsegbl(void *);
-extern "C" void RecalcSwOxfFilterForObject(void *, void *);
-extern "C" void RetractSmaRef(void *);
-extern "C" void SetHbskHbsks(void *, int);
-extern "C" void SetJtJtcs(JT *, int);
-extern "C" void SetSmaGoal__FP3SMA3OID(void *, int);
+struct ASEGBL;
+extern "C" void ReblendAsegbl(ASEGBL *pasegbl);
+extern "C" void RecalcSwOxfFilterForObject(SW *world, SO *object);
+struct SMA;
+extern "C" void RetractSmaRef(SMA **ppsma);
+struct HBSK;
+extern "C" void SetHbskHbsks(HBSK *phbsk, int hbsks);
+extern "C" void SetJtJtcs(SLY *psly, int jtcs);
+extern "C" void SetSmaGoal__FP3SMA3OID(SMA *psma, int oid);
 extern "C" void SetSoNoXpsAll(SO *, int);
 extern "C" void SetStepGravityRatio__FP4STEPf(STEP *, float);
 extern "C" void SetStepRadTarget(STEP *, float);
 extern "C" void SetStepRadTargetDir(void *pstep, QW delta);
-extern "C" void SetXfKind(SO *, XF *, int);
-extern "C" int func_0012DE58(SO *, XF *, int, QW, QW, float);
+extern "C" void SetXfKind(ALO *palo, XF *pxf, int kind);
+extern "C" ACTVAL *func_0012DE58(float tGoal, ALO *palo, XF *pxf, int priority, QW posGoal, QW velGoal);
 extern "C" void func_0012E460(ACTVAL **);
-extern "C" void func_00140C88(JT *, void *);
+struct JTVIEW;
+extern "C" void func_00140C88(struct JTVIEW *pjt, struct TN *ptnNew);
 extern "C" QW func_0019F3F8(JT *, LANDING *, float);
 extern "C" void func_00204F78(SO *pso, SO *psoOther, int fAdd);
 extern SW B_003DD490;
@@ -105,34 +109,34 @@ extern "C" void SetJmpBodyState(JMP *pjmp, int jmpbs, void *param)
     case 7: {
         JMPASEGA *pasega = pjmp->pasega;
         pjmp->pasega = 0;
-        RecalcSwOxfFilterForObject(&B_003DD490, pasega);
+        RecalcSwOxfFilterForObject(&B_003DD490, (SO *)pasega);
         break;
     }
     case 6: {
         JMPASEGA *pasega = pjmp->pasega;
         pjmp->pasega = 0;
         if (pjmp->pjt->attachKind != 1) {
-            RecalcSwOxfFilterForObject(&B_003DD490, pasega);
+            RecalcSwOxfFilterForObject(&B_003DD490, (SO *)pasega);
             if (pasega->kind == 1)
-                SetHbskHbsks(pasega, 0);
+                SetHbskHbsks((HBSK *)pasega, 0);
         }
         JT *pjt = pjmp->pjt;
-        SetXfKind(pjt, pjt->pxfLinear, 2);
+        SetXfKind((ALO *)pjt, pjt->pxfLinear, 2);
         pjmp->pjt->velGoal = g_2a2dd0;
         break;
     }
     case 8: case 9: case 10: case 11: case 12: case 13: case 14: case 15: case 16: case 18: {
         JT *pjt = pjmp->pjt;
-        SetXfKind(pjt, pjt->pxfLinear, 2);
+        SetXfKind((ALO *)pjt, pjt->pxfLinear, 2);
         pjmp->pjt->velGoal = g_2a2dd0;
         int state = pjmp->state;
         if (state < 16) {
             if (state >= 14) {
                 JT *pjtCarrier = pjmp->pjt;
                 if (pjtCarrier != g_2e1e40)
-                    Carry_SetState(pjtCarrier->PvAttachCarry(), -1);
+                    Carry_SetState((CARRYPART *)pjtCarrier->PvAttachCarry(), -1);
                 else
-                    SetJtJtcs(pjtCarrier, -1);
+                    SetJtJtcs((SLY *)pjtCarrier, -1);
             }
         }
         break;
@@ -145,14 +149,14 @@ extern "C" void SetJmpBodyState(JMP *pjmp, int jmpbs, void *param)
         {
             void *psma = ((SLY *)pjmp->pjt)->field_0x1D28;
             if (psma != 0)
-                SetSmaGoal__FP3SMA3OID(psma, 0x5F8);
-            func_00140C88(pjmp->pjt, 0);
+                SetSmaGoal__FP3SMA3OID((SMA *)psma, 0x5F8);
+            func_00140C88((struct JTVIEW *)pjmp->pjt, 0);
         }
         break;
     case 21: {
         func_0012E460(&pjmp->pactval);
         JT *pjt = pjmp->pjt;
-        SetXfKind(pjt, pjt->pxfLinear, 2);
+        SetXfKind((ALO *)pjt, pjt->pxfLinear, 2);
         SetSoNoXpsAll(pjmp->pjt, 0);
         break;
     }
@@ -188,7 +192,7 @@ extern "C" void SetJmpBodyState(JMP *pjmp, int jmpbs, void *param)
         paseg = (ASEG *)pjmp->pasegEdge;
         if (pjmp->field_0x174 != 0) {
             SetStepGravityRatio__FP4STEPf(pjmp->pjt, pjmp->field_0x168);
-            func_00140C88(pjmp->pjt, 0);
+            func_00140C88((struct JTVIEW *)pjmp->pjt, 0);
             pjmp->field_0x174 = 0;
         }
         break;
@@ -229,23 +233,23 @@ extern "C" void SetJmpBodyState(JMP *pjmp, int jmpbs, void *param)
         break;
     case 6: {
         JT *pjt = pjmp->pjt;
-        SetXfKind(pjt, pjt->pxfLinear, 0x11);
-        RecalcSwOxfFilterForObject(&B_003DD490, param);
-        SetHbskHbsks(param, 1);
+        SetXfKind((ALO *)pjt, pjt->pxfLinear, 0x11);
+        RecalcSwOxfFilterForObject(&B_003DD490, (SO *)param);
+        SetHbskHbsks((HBSK *)param, 1);
         ClearVelocity(pjmp->pjt);
         paseg = ((ASEGA *)pjmp->pjt->field_0x1030)->paseg;
         break;
     }
     case 8: {
         JT *pjt = pjmp->pjt;
-        SetXfKind(pjt, pjt->pxfLinear, 0x11);
+        SetXfKind((ALO *)pjt, pjt->pxfLinear, 0x11);
         ClearVelocity(pjmp->pjt);
         paseg = pasegaPlaying->paseg;
         break;
     }
     case 11: case 12: case 13: case 14: case 15: {
         JT *pjt = pjmp->pjt;
-        SetXfKind(pjt, pjt->pxfLinear, 0x11);
+        SetXfKind((ALO *)pjt, pjt->pxfLinear, 0x11);
         ClearVelocity(pjmp->pjt);
         pjmp->field_0x28 = 0;
         pjmp->field_0x8 = 0;
@@ -256,11 +260,11 @@ extern "C" void SetJmpBodyState(JMP *pjmp, int jmpbs, void *param)
             JT *pjtCarrier = pjmp->pjt;
             if (pjtCarrier == g_2e1e40) {
                 ((SLY *)pjtCarrier)->field_0x1854 = (LO *)pjmp->pasega;
-                SetJtJtcs(pjtCarrier, 0);
+                SetJtJtcs((SLY *)pjtCarrier, 0);
             } else {
                 rBlend = 0.0f;
                 pjtCarrier->ploCarryTarget = (LO *)pjmp->pasega;
-                Carry_SetState(pjmp->pjt->PvAttachCarry(), 0);
+                Carry_SetState((CARRYPART *)pjmp->pjt->PvAttachCarry(), 0);
                 paseg = (ASEG *)((CARRYPART *)pjmp->pjt->PvAttachCarry())->pasegbl;
                 tLocal = paseg->tLength * 0.5f;
             }
@@ -270,7 +274,7 @@ extern "C" void SetJmpBodyState(JMP *pjmp, int jmpbs, void *param)
     }
     case 9: case 10: case 16: case 18: {
         JT *pjt = pjmp->pjt;
-        SetXfKind(pjt, pjt->pxfLinear, 0x11);
+        SetXfKind((ALO *)pjt, pjt->pxfLinear, 0x11);
         ClearVelocity(pjmp->pjt);
         pjmp->field_0x28 = 0;
         pjmp->pjt->Slot35(GetJmpLaunchVelocity(pjmp, 4));
@@ -285,7 +289,7 @@ extern "C" void SetJmpBodyState(JMP *pjmp, int jmpbs, void *param)
     case -1:
         if (pjmp->field_0x174 != 0) {
             SetStepGravityRatio__FP4STEPf(pjmp->pjt, pjmp->field_0x168);
-            func_00140C88(pjmp->pjt, 0);
+            func_00140C88((struct JTVIEW *)pjmp->pjt, 0);
             pjmp->field_0x174 = 0;
         }
         pjmp->field_0xBC = 0;
@@ -296,11 +300,11 @@ extern "C" void SetJmpBodyState(JMP *pjmp, int jmpbs, void *param)
         SetStepRadTarget(pjt, pjt->radHeading - D_002BF780[pjmp->field_0x8]);
         pjmp->field_0x28 = 0;
         paseg = (ASEG *)pjmp->pasegGlideStart;
-        func_00140C88(pjmp->pjt, pjmp->ptnGlide);
+        func_00140C88((struct JTVIEW *)pjmp->pjt, pjmp->ptnGlide);
         ((float *)pjmp->ptnGlide->pstep)[1] = D_002BF798[0] * 0.5f + D_002BF798[1] * 0.5f;
         void *psma = ((SLY *)pjmp->pjt)->field_0x1D28;
         if (psma != 0)
-            SetSmaGoal__FP3SMA3OID(psma, 0x5F7);
+            SetSmaGoal__FP3SMA3OID((SMA *)psma, 0x5F7);
         break;
     }
     case 20:
@@ -310,7 +314,7 @@ extern "C" void SetJmpBodyState(JMP *pjmp, int jmpbs, void *param)
         pjmp->uForward = 0;
         pjmp->uBack = 0;
         pjmp->uIdle = 1.0f;
-        ReblendAsegbl(pjmp->pasegblGlide);
+        ReblendAsegbl((ASEGBL *)pjmp->pasegblGlide);
         paseg = (ASEG *)pjmp->pasegblGlide;
         break;
     case 21: {
@@ -335,7 +339,7 @@ extern "C" void SetJmpBodyState(JMP *pjmp, int jmpbs, void *param)
         QW posLand = ConvertXfPos(0, pjmp->pjt->pxfLinear->pxfParent, target);
         QW vecLand = ConvertXfVec(0, pjmp->pjt->pxfLinear->pxfParent, velLand);
         JT *pjtBody = pjmp->pjt;
-        pjmp->pactval = (ACTVAL *)func_0012DE58(pjtBody, pjtBody->pxfLinear, 5, posLand, vecLand, tLand);
+        pjmp->pactval = (ACTVAL *)func_0012DE58(tLand, (ALO *)pjtBody, pjtBody->pxfLinear, 5, posLand, vecLand);
         SetSoNoXpsAll(pjmp->pjt, 1);
         ClearVelocity(pjmp->pjt);
         SetStepRadTargetDir(pjmp->pjt, dir);
@@ -360,9 +364,9 @@ extern "C" void SetJmpBodyState(JMP *pjmp, int jmpbs, void *param)
 
     if (pjmp->state != -1) {
         if (pasegaPlaying == 0 || pasegaPlaying->paseg != paseg) {
-            RetractSmaRef(&pjmp->pjt->field_0x1034);
+            RetractSmaRef((SMA **)&pjmp->pjt->field_0x1034);
             JT *pjt = pjmp->pjt;
-            ApplyAsegToHandle(paseg, pjt, tLocal, rBlend, flags, &pjt->field_0x1030);
+            ApplyAsegToHandle(paseg, (ALO *)pjt, tLocal, rBlend, flags, (ASEGA **)&pjt->field_0x1030);
         }
         pjmp->pjt->Slot90();
     }
@@ -504,7 +508,7 @@ struct LO;
 extern "C" QW bevy_camera_follow_track_heading_weight(LO *from, LO *to, QW vector);
 extern "C" MATRIX3Q LoadRotateMatrix(QW);
 extern "C" MATRIX3Q LoadLookAtMatrix(QW);
-extern "C" MATRIX3Q *PmatLoWorld(void *);
+extern "C" MATRIX4 *PmatLoWorld(LO *plo);
 extern "C" float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
 extern "C" void AddSoAcceleration(SO *, QW);
 struct CLQ;
@@ -561,7 +565,7 @@ static inline float NormalizeVector(QW *pvec, const QW *pvecDefault)
 static inline MATRIX3Q TurnedHeading(JMP *pjmp, QW rotation)
 {
     MATRIX3Q matStep = LoadRotateMatrix(rotation);
-    return TransformRows3(*PmatLoWorld(pjmp->pjt), matStep);
+    return TransformRows3(*(MATRIX3Q *)PmatLoWorld(pjmp->pjt), matStep);
 }
 
 void bevy_player_p18_gadget_glide_force(JMP *pjmp)
@@ -677,8 +681,8 @@ extern "C" void StartJmpDirectionAseg(JMP *pthis)
         if (paseg == 0)
             paseg = pthis->apasegA[0];
     }
-    RetractSmaRef(&pthis->pjt->field_0x1034);
-    ApplyAsegToHandle(paseg, pthis->pjt, pasega->tLocal, pasega->svtLocal, 1, &pthis->pjt->field_0x1030);
+    RetractSmaRef((SMA **)&pthis->pjt->field_0x1034);
+    ApplyAsegToHandle((ASEG *)paseg, (ALO *)pthis->pjt, pasega->tLocal, pasega->svtLocal, 1, (ASEGA **)&pthis->pjt->field_0x1030);
 }
 
 /* the first contact chain of the object's pairs */
@@ -710,10 +714,12 @@ extern "C" int FGadgetAcquired(int);
 extern "C" void SpendJtGadgetPower(JT *, int);
 extern "C" void bevy_player_p14_jts8_enter(JMP *);
 extern "C" float TFindAsegLabel__FP4ASEG3OID(void *, int);
-extern "C" void CarryThrow_SetState(void *, int);
+extern "C" void CarryThrow_SetState(CARRYTHROW *pcarry, int state);
+struct ATTACH;
 extern "C" void StartAttach(void *, int, void *, void *);
-extern "C" void SetBentleyState(void *, int);
-extern "C" void SetJtState(JT *, int, int);
+struct BENTLEY;
+extern "C" void SetBentleyState(BENTLEY *pbentley, int state);
+extern "C" void SetJtState(SLY *psly, int jtsNew, int jtbsNew);
 extern "C" void *g_2dd5bc;
 extern "C" XP *PxpFindJtBestEdge__FP2JTPiP6VECTOR(JMP *, int *, QW *);
 extern "C" int FJtStuck(JT *, float *, float);
@@ -721,10 +727,11 @@ struct SAFEPT;
 extern "C" void WarpJtToSafePoint(JT *pjt, SAFEPT *ppoint);
 extern "C" QW ApproachPointWithRamp(QW, QW, void *, int, float);
 extern "C" int FCheckJtEdgeGrab__FP2JTP2SOP6VECTOR3XPKPvT2(JMP *, GEOM *, QW, int, void *, QW *);
-extern "C" void StartBinoc(void *, int, int, int);
+struct BINOC;
+extern "C" void StartBinoc(BINOC *binoc, int mode, void *so, void *blot);
 extern "C" int PmqFirstOxaContact(void *);
 extern "C" u32 GrfbtnJtGadget(JT *, int);
-extern "C" int FAsegaGone(void *);
+extern "C" s32 FAsegaGone(ASEGA *asega);
 struct ACTVAL;
 extern "C" void SetActvalGoal(struct ACTVAL *pactval, QW posGoal, QW velGoal);
 extern "C" int GetJtPower(JT *);
@@ -823,7 +830,7 @@ extern "C" void UpdateJmpBodyState(JMP *pjmp)
                         TFindAsegLabel__FP4ASEG3OID(g_2f7900->pasegCarryThrow, 0x1C7) <=
                     g_2dded0.t &&
                 g_2f7900->stateCarry != 3) {
-                CarryThrow_SetState(g_2f7900->PvCarry(), CARRYTHROWS_PickUp);
+                CarryThrow_SetState((CARRYTHROW *)g_2f7900->PvCarry(), CARRYTHROWS_PickUp);
             } else if (pjmp->pjt->pxfLinear->tArrive < g_2dded0.t) {
                 bevy_player_p14_jts8_enter(pjmp);
             }
@@ -882,7 +889,7 @@ extern "C" void UpdateJmpBodyState(JMP *pjmp)
                     SetStepRadTargetDir(pjmp->pjt, VectorScaleX(pjmp->dirEdge, scale.q));
                     if (GrfbtnVjoyPressedWithin(pjoy, 0x400, 0.15f) && pjmp->pjt->FCanUseGadget(3)) {
                         ClearVjoyPresses(pjoy, 0x400);
-                        StartBinoc(pjmp->pjt->PvBinoc(), 0, 0, 0);
+                        StartBinoc((BINOC *)pjmp->pjt->PvBinoc(), 0, 0, 0);
                     }
                 }
             }
@@ -895,7 +902,7 @@ extern "C" void UpdateJmpBodyState(JMP *pjmp)
                 SetJmpBodyState(pjmp, 4, 0);
             } else if (pjmp->state == 19) {
                 void *pasega = pjmp->pjt->field_0x1030;
-                if (!pasega || FAsegaGone(pasega)) {
+                if (!pasega || FAsegaGone((ASEGA *)pasega)) {
                     SetJmpBodyState(pjmp, 20, 0);
                 }
             }
@@ -924,7 +931,7 @@ extern "C" void UpdateJmpBodyState(JMP *pjmp)
                 SetJmpState(pjmp, 11, 0, 0);
                 JtbsChooseJtLanding(pjmp, pjmp->landing.plo);
             } else if (pjmp->field_0x28 && ((VECTOR *)&pjmp->pjt->pxfLinear->vel)->z < 0.0f) {
-                ApplyAsegToHandle(pjmp->apasegB[0], pjmp->pjt, 0.0f, 1.0f, 1, &pjmp->pjt->field_0x1030);
+                ApplyAsegToHandle((ASEG *)pjmp->apasegB[0], (ALO *)pjmp->pjt, 0.0f, 1.0f, 1, (ASEGA **)&pjmp->pjt->field_0x1030);
                 pjmp->field_0x28 = 0;
                 pjmp->pjt->Slot35(GetJmpLaunchVelocity(pjmp, 6));
             } else if (pjmp->landing.field_0x4 || pjmp->landing.field_0x8) {
@@ -1055,13 +1062,14 @@ extern "C" float D_002BF880;
 extern "C" float D_002BF8A0;
 extern "C" void MeasureJtJumpToTarget__FP2JTP6VECTORP3ALOT1T1PfT5T1T1(JMPMEASURE *, QW, ALO *, QW, QW, float *, float *, QW *, QW *);
 extern "C" void FindClosestPointOnSegment(QW, QW, QW, QW *, float *, float *);
-extern "C" QW VelocityXfAtPos(void *, int, QW);
-extern "C" void PredictXfTransform(XF *, XF *, float, MATRIX4 *, MATRIX4 *);
+extern "C" QW VelocityXfAtPos(XF *pxf, XF *pxfBase, QW pos);
+extern "C" void PredictXfTransform(void *pxfFirst, void *pxfLast, float dt, float *pmat, float *pmatRate);
 extern "C" void EvaluateBezierPos__FfffP6VECTORN63(float, float, float, QW, QW, QW, QW, QW *, QW *, QW *);
-extern "C" float RadYawSo(SO *);
+struct SOVIEW;
+extern "C" float RadYawSo(struct SOVIEW *pso);
 extern "C" float RadNormalize__Ff(float);
 extern "C" void ComputeSinCos(float, float *, float *);
-extern "C" void EvaluateCrvFromU(void *, float, QW *, QW *);
+extern "C" void EvaluateCrvFromU(CRV *pcrv, float u, QW *ppos, QW *pnormTangent);
 extern "C" void func_001CC2E8(void *);
 extern "C" void DrainJtPower(JT *, float);
 extern "C" QW ComputePolarOffset(float, float, float);
@@ -1282,7 +1290,7 @@ void bevy_player_p18_gadget_glide_steer(JMPSTEER *pjmp)
         XF *pxf = pjmp->pjt->pxfLinear;
         float dtArrive = pxf->tArrive - g_2dded0.t;
         XF *pxfTarget = (XF *)ploTarget->Slot32(0);
-        PredictXfTransform(pxfTarget, 0, dtArrive, &matPredicted, &matVelocity);
+        PredictXfTransform(pxfTarget, 0, dtArrive, (float *)&matPredicted, (float *)&matVelocity);
         QW posLocal = ConvertXfPos(0, pxfTarget, posTarget.q);
         pxf->posGoal = ConvertXfPos(0, pxf->pxfParent, TransformPoint(posLocal, matPredicted.row[0], matPredicted.row[1], matPredicted.row[2], matPredicted.row[3]));
         if (pjmp->state != 10) {
@@ -1354,7 +1362,7 @@ void bevy_player_p18_gadget_glide_steer(JMPSTEER *pjmp)
         break;
     case 20: {
         float sinStick, cosStick;
-        float radYaw = RadYawSo(pjmp->pjt);
+        float radYaw = RadYawSo((struct SOVIEW *)pjmp->pjt);
         ComputeSinCos(RadNormalize__Ff(pjoy->radStick - radYaw), &sinStick, &cosStick);
         float forward = cosStick * pjoy->uStick;
         float side = sinStick * pjoy->uStick;
@@ -1389,13 +1397,13 @@ void bevy_player_p18_gadget_glide_steer(JMPSTEER *pjmp)
             pjmp->uForward = 0.0f;
             pjmp->uBack = 0.0f;
         }
-        ReblendAsegbl(pjmp->pasegbl);
+        ReblendAsegbl((ASEGBL *)pjmp->pasegbl);
         break;
     }
     case 14: case 15: {
         VECTORQUAD posLook;
         if (pjmp->state == 15)
-            EvaluateCrvFromU(pjmp->ploTarget, pjmp->uTarget, &posLook.q, 0);
+            EvaluateCrvFromU((CRV *)pjmp->ploTarget, pjmp->uTarget, &posLook.q, 0);
         else
             posLook.q = PosLoWorld(pjmp->ploTarget);
         if (pjmp->pjt != g_2e1e40)
@@ -1483,7 +1491,7 @@ void bevy_player_p18_gadget_glide_steer(JMPSTEER *pjmp)
     if (posJt.v.z > pjmp->zMax)
         pjmp->zMax = posJt.v.z;
     if (pjmp->field_0x174 && pjmp->field_0x16C && pjmp->field_0x170 && pjmp->field_0x16C->tns == TNS_ON && velJt.v.z < D_002BF8A0)
-        func_00140C88(pjmp->pjt, pjmp->field_0x170);
+        func_00140C88((struct JTVIEW *)pjmp->pjt, pjmp->field_0x170);
 }
 
 /* the jumper and the edge he hangs from, with the frame of the wall behind it */
@@ -1633,7 +1641,7 @@ extern "C" void BuildJmpEdgeProbes(JMPBOX *pbox, MATRIX4 *pmat, int cpos, VECTOR
 
 extern "C" void BuildJmpEdgeProbes(JMPBOX *pbox, MATRIX4 *pmat, int cpos, VECTOR *apos);
 extern "C" int ClsgClipEdgeToObject(GEOM *, QW, QW, int, LSG *);
-extern "C" VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *, QW);
+extern "C" QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 
 // steer-ok: retail computes the second probe address afresh at the call; calling ClsgClipEdgeToObject directly scores 70
 static inline int ClsgClipProbe(GEOM *pgeom, VECTOR *pposStart, VECTOR *pposEnd, LSG *plsg)
@@ -1652,7 +1660,7 @@ extern "C" int FCheckJtEdgeNormal__FP2JTP6VECTORT1(JMP *pjmp, QW pos, QW normal)
 
     axes.row[0] = normal;
     BuildPerpendicularPair(normal, g_2a2dc0, g_2a2db0, &axes.row[1]);
-    __as__6VECTORG9VU_VECTOR((VECTOR *)&mat.row[3], pos);
+    __as__6VECTORG9VU_VECTOR((QW *)&mat.row[3], pos);
     MATRIX4 *pmat = &mat;
     *(MATRIX3Q *)pmat = axes;
     mat.mat[2][3] = 0.0f;
@@ -1683,7 +1691,8 @@ extern "C" int FCheckJtEdgeNormal__FP2JTP6VECTORT1(JMP *pjmp, QW pos, QW normal)
 extern "C" int FCheckJtSingleEdge__FP2JTP2SOP4EDGEP6VECTOR(JMP *pjmp, GEOM *pgeom, GEOMEDGE *pedge, QW *pnormal);
 extern "C" int CedgeFindAtPos(GEOMSHAPE *, GEOMBSP *, int, int, GEOMEDGE **);
 extern "C" int FCheckJtEdgeNormal__FP2JTP6VECTORT1(JMP *, QW, QW);
-extern "C" int ClsgClipEdgeToBsp(CBSP *, int, QW, QW, int, LSG *);
+struct BSP;
+extern "C" int ClsgClipEdgeToBsp(BSP *pbsp, BSP *pbspMax, QW pos0, QW pos1, int clsgMax, LSG *alsg);
 
 /* whether the jump can hold the shape at pos, by its vertex (kind 1), face (2) or edge (3) pv: the direction of the wall there, over a vertex or a
    face the sum of its edges' ones, goes to pnormal and has to pass FCheckJtEdgeNormal. A face's edge counts only where it meets the player's hull */
@@ -1729,7 +1738,7 @@ extern "C" int FCheckJtEdgeGrab__FP2JTP2SOP6VECTOR3XPKPvT2(JMP *pjmp, GEOM *pgeo
         for (GEOMEDGE *pedge = psurf->apedgeFirst[0]; pedge; pedge = pedge->apedgeNext[0]) {
             if (FCheckJtSingleEdge__FP2JTP2SOP4EDGEP6VECTOR(pjmp, pgeom, pedge, (QW *)&normalClip)) {
                 QW *apos = pgeom->shapeWorld.apos;
-                if (ClsgClipEdgeToBsp((CBSP *)pjmp->pjt->pgeomHull->bsp.absp, 0x7FFFFFFF, apos[pedge->aipos[0]], apos[pedge->aipos[1]], 2, alsg) > 0) {
+                if (ClsgClipEdgeToBsp((BSP *)pjmp->pjt->pgeomHull->bsp.absp, (BSP *)0x7FFFFFFF, apos[pedge->aipos[0]], apos[pedge->aipos[1]], 2, alsg) > 0) {
                     fFound = 1;
                     sum = VectorAdd(sum, *(QW *)&normalClip);
                 }
@@ -1738,7 +1747,7 @@ extern "C" int FCheckJtEdgeGrab__FP2JTP2SOP6VECTOR3XPKPvT2(JMP *pjmp, GEOM *pgeo
         for (GEOMEDGE *pedge = psurf->apedgeFirst[1]; pedge; pedge = pedge->apedgeNext[1]) {
             if (FCheckJtSingleEdge__FP2JTP2SOP4EDGEP6VECTOR(pjmp, pgeom, pedge, (QW *)&normalClip)) {
                 QW *apos = pgeom->shapeWorld.apos;
-                if (ClsgClipEdgeToBsp((CBSP *)pjmp->pjt->pgeomHull->bsp.absp, 0x7FFFFFFF, apos[pedge->aipos[0]], apos[pedge->aipos[1]], 2, alsg) > 0) {
+                if (ClsgClipEdgeToBsp((BSP *)pjmp->pjt->pgeomHull->bsp.absp, (BSP *)0x7FFFFFFF, apos[pedge->aipos[0]], apos[pedge->aipos[1]], 2, alsg) > 0) {
                     fFound = 1;
                     sum = VectorAdd(sum, *(QW *)&normalClip);
                 }
@@ -1973,7 +1982,7 @@ extern "C" void MeasureJtJumpToTarget__FP2JTP6VECTORP3ALOT1T1PfT5T1T1(JMPMEASURE
     float dt;
 
     QW posStart = PosLoWorld(pmeasure->pjt);
-    VectorHolder velAtTarget = HolderOf(VelocityXfAtPos(palo->Slot32(0), 0, posTarget));
+    VectorHolder velAtTarget = HolderOf(VelocityXfAtPos((XF *)(palo->Slot32(0)), 0, posTarget));
     QW velTarget = velAtTarget.m_q;
     QW velEnd = velTarget;
     if (!FTimeJtJumpToTarget(pmeasure, posStart, vStart, posTarget, velTarget, &dt)) {
@@ -2181,7 +2190,7 @@ extern "C" float GMeasureJumpTargetTime(MJT *pmjt, float dt)
 /* what GMeasureJumpPipe takes */
 struct MJP { JMP *pjmp; LO *plo; };
 
-extern "C" void GetPathPosFromS(float, void *, QW *, void *);
+extern "C" void GetPathPosFromS(struct CRV *pcrv, QW *ppos, QW *pnormTangent, f32 s);
 struct LO;
 extern "C" QW ConvertAloPos(LO *from, LO *to, QW position);
 extern "C" float GMeasureJumpTargetTime_19ABF0(void *, float);
@@ -2192,7 +2201,7 @@ extern "C" float GMeasureJumpPipe(MJP *pmjp, float s)
 {
     struct { QW position; MJT mjt; float measure; } locals;
     LO *ploPipe = pmjp->plo;
-    GetPathPosFromS(s, ploPipe, &locals.position, 0);
+    GetPathPosFromS((CRV *)ploPipe, &locals.position, 0, s);
     locals.mjt.pjmp = pmjp->pjmp;
     locals.mjt.plo = ploPipe;
     locals.mjt.vec = ConvertAloPos(0, ploPipe, locals.position);
@@ -2349,10 +2358,10 @@ extern "C" float GMeasureJumpToHshape_19B110(void *, float);
 extern "C" void FindCrvClosestPointAll(void *, QW, int, QW *, int, int, float *);
 extern "C" void Spire_FindClosestPoint(SPIRE *pspire, QW pos, int, SPIREPOINT *phit, QW *ppos, QW *pnormal);
 extern "C" void bevy_player_p5_target_1e7410(void *, void *, void *, int, int, float *, int);
-extern "C" float bevy_player_p5_target_1e77e8(void *);
-extern "C" float UFromCrvS(void *, float);
-extern "C" float SMaxCrv(void *);
-extern "C" float SFromCrvU(void *, float);
+extern "C" f32 bevy_player_p5_target_1e77e8(CRV *pcrv);
+extern "C" float UFromCrvS(CRV *pcrv, float s);
+extern "C" f32 SMaxCrv(struct CRV *crv);
+extern "C" float SFromCrvU(CRV *pcrv, float u);
 extern "C" void SetJmpBodyState_19B110(JMP *, int, void *);
 
 #ifdef __mips__
@@ -2442,9 +2451,9 @@ extern "C" void JtbsChooseJtLanding(JMP *pjmp, LO *ploForce)
             mjr.pcrv = (CRV *)(LO *)pobj;
             bevy_player_p5_target_1e7410(pobj, (void *)GMeasureJumpRail__FP3MJRf_19B110, &mjr, 0, 0, &uKnotBest, 0);
             float uKnot = uKnotBest;
-            float uFirst = bevy_player_p5_target_1e77e8(pobj);
-            float uLow = UFromCrvS(pobj, 50.0f);
-            float uHigh = UFromCrvS(pobj, SMaxCrv(pobj) - 50.0f);
+            float uFirst = bevy_player_p5_target_1e77e8((CRV *)pobj);
+            float uLow = UFromCrvS((CRV *)pobj, 50.0f);
+            float uHigh = UFromCrvS((CRV *)pobj, SMaxCrv((struct CRV *)pobj) - 50.0f);
             MinimizeRange(GMeasureJumpRail__FP3MJRf_19B110, &mjr, uKnot, uFirst, uLow, uHigh, &uRail, &score);
             if (pobj != ploForce) {
                 if (score >= D_002BF8E0)
@@ -2467,7 +2476,7 @@ extern "C" void JtbsChooseJtLanding(JMP *pjmp, LO *ploForce)
             vAimBest = vAim;
             uJump = uRail;
             dtBest = dt;
-            sJump = SFromCrvU(pobjBest, uJump);
+            sJump = SFromCrvU((CRV *)pobjBest, uJump);
         }
 
         for (TGTLO *pobj = (TGTLO *)B_003E13B4.head; pobj; pobj = (TGTLO *)pobj->dleList.next) {
@@ -2600,7 +2609,7 @@ LCarryDone:
         float sPipe = sPipeNear;
         mjp.pjmp = pjmp;
         mjp.plo = pobj;
-        MinimizeRange(GMeasureJumpPipe_19B110, &mjp, sPipe, 100.0f, 50.0f, SMaxCrv(pobj) - 50.0f, &sPipeBest, &scorePipe);
+        MinimizeRange(GMeasureJumpPipe_19B110, &mjp, sPipe, 100.0f, 50.0f, SMaxCrv((struct CRV *)pobj) - 50.0f, &sPipeBest, &scorePipe);
         if (pobj != ploForce) {
             if (D_002BF8E0 <= scorePipe)
                 continue;
@@ -2610,7 +2619,7 @@ LCarryDone:
         }
         mjt.pjmp = pjmp;
         mjt.plo = pobj;
-        GetPathPosFromS(sPipeBest, pobj, &posTarget.q, 0);
+        GetPathPosFromS((CRV *)pobj, &posTarget.q, 0, sPipeBest);
         mjt.vec = ConvertAloPos(0, pobj, posTarget.q);
         MinimizeRange(GMeasureJumpTargetTime_19B110, &mjt, 0.5f, 0.25f, 0.25f, 3.0f, &dt, 0);
         MeasureJtJumpToTargetAtTime(mjt.pjmp, mjt.plo, mjt.vec, 0, &posAim.q, &vAim.q, dt);
@@ -2681,7 +2690,7 @@ LCarryDone:
         mjt.vec = vJt.q;
         mjt.pjmp = pjmp;
         mjt.plo = pobj;
-        MinimizeRange(GMeasureJumpToHshape_19B110, &mjt, sHshape, D_002BF918, 30.0f, SMaxCrv(pobj) - 30.0f, &sHshapeBest, &score);
+        MinimizeRange(GMeasureJumpToHshape_19B110, &mjt, sHshape, D_002BF918, 30.0f, SMaxCrv((struct CRV *)pobj) - 30.0f, &sHshapeBest, &score);
         score = score * D_002BF90C;
         if (pobj != ploForce) {
             if (score >= D_002BF8E0)
@@ -2794,7 +2803,7 @@ extern "C" void MeasureJtJumpToTargetAtTime(JMP *pjmp, LO *ploTarget, QW posLoca
     VectorHolder posPredicted;
     posPredicted = PredictPosition(posJt, velocity, velocityNext, dt);
 
-    PredictXfTransform((XF *)ploTarget->Slot32(&matLocal), 0, dt, &matPredicted, 0);
+    PredictXfTransform((XF *)ploTarget->Slot32(&matLocal), 0, dt, (float *)&matPredicted, 0);
     matPredicted = __ml__FRC7MATRIX4T0(matPredicted, matLocal);
     dpos.q = VectorSubByReference(TransformPointFrom(posLocal, matPredicted), posPredicted.m_q);
 
@@ -2873,10 +2882,10 @@ extern "C" void bevy_player_p14_jts8_enter(JMP *pjmp)
         pasega = pjmp->pasega;
         ((SLY *)pjt)->ploJtcs = (LO *)pasega;
         if (pasega->field_0x124 == 3) {
-            SetJtState(pjt, 22, -1);
+            SetJtState((SLY *)pjt, 22, -1);
             return;
         }
-        SetJtState(pjt, 3, 1);
+        SetJtState((SLY *)pjt, 3, 1);
         return;
     case 15:
         pjmp->pjt->field_0xF5C = (LO *)pjmp->pasega;
@@ -2887,11 +2896,11 @@ extern "C" void bevy_player_p14_jts8_enter(JMP *pjmp)
     case 16: {
         JT *pjtOwner = pjmp->pjt;
         ((SLY *)pjtOwner)->field_0x1F18 = (LO *)pjmp->pasega;
-        SetJtState(pjtOwner, 21, 10);
+        SetJtState((SLY *)pjtOwner, 21, 10);
         return;
     }
     case 18:
-        SetBentleyState(g_2dd5bc, 8);
+        SetBentleyState((BENTLEY *)g_2dd5bc, 8);
         return;
     default:
         SetJmpBodyState(pjmp, 4, 0);
@@ -2998,18 +3007,19 @@ extern "C" int FJmpAllowsGadget(JMP *pjmp, int gadget)
 }
 
 extern "C" {
-void InitXfm();
+struct XFM;
+void InitXfm(XFM *pxfm);
 
 void InitCnvo__FP4CNVO(struct CNVO *pcnvo) {
-    InitXfm();
+    InitXfm((XFM *)pcnvo);
     pcnvo->field_0xE8 = 100.0f;
 }
 }
 
 extern "C" {
-void AddLoHierarchy();
+void AddLoHierarchy(LO *plo);
 
-void AppendDlEntry(s32 *, s32);
+void AppendDlEntry(DL *pdl, void *pv);
 
 #ifdef __mips__
 extern s32 B_003E1420;
@@ -3018,19 +3028,19 @@ extern s32 B_003E1420;
 #endif
 
 void AddCnvo(s32 pcnvo) {
-    AddLoHierarchy();
-    AppendDlEntry(&B_003E1420, pcnvo);
+    AddLoHierarchy((LO *)pcnvo);
+    AppendDlEntry((DL *)&B_003E1420, (void *)pcnvo);
 }
 }
 
 extern "C" {
-void RemoveDlEntry(s32 *, s32);
+void RemoveDlEntry(DL *pdl, void *pv);
 
-void RemoveLoHierarchy();
+void RemoveLoHierarchy(LO *plo);
 
 void RemoveCnvo(s32 pcnvo) {
-    RemoveLoHierarchy();
-    RemoveDlEntry(&B_003E1420, pcnvo);
+    RemoveLoHierarchy((LO *)pcnvo);
+    RemoveDlEntry((DL *)&B_003E1420, (void *)pcnvo);
 }
 }
 

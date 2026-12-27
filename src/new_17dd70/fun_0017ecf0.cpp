@@ -1,3 +1,4 @@
+#include "lm.h"
 #include "sly2.h"
 #include "goal.h"
 #include "crv.h"
@@ -6,20 +7,23 @@ extern float D_FLT_002BE7BC;
 extern float D_FLT_002BE7C0;
 extern float D_FLT_002BE7C4;
 extern "C" {
-int FIsBasicDerivedFrom(void *, int);
+struct BASIC;
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 f32 SMinCrv(struct CRV *crv);
 f32 SMaxCrv(struct CRV *crv);
 float SWrapCrv(CRV *crv, float s);
 void UpdateCrvExcludedRanges(CRVEX *pranges);
-float *PgFindCrvExcludedRange(void *, float);
+struct LM;
+LM *PgFindCrvExcludedRange(CRVEX *pranges, float s);
 void GetPathPosFromS(struct CRV *pcrv, QW *ppos, QW *pnormTangent, f32 s);
-void func_002562A8(GOALTARGET *);
-void SetGoalTarget(void *, GOALTARGET *);
+struct CARY;
+void func_002562A8(CARY *pary);
+void SetGoalTarget(GOALGOTO *pgoal, GOALTARGET *ptarget);
 }
 extern "C" void func_0017ECF0(GOALFOLLOWCURVE *pgoal, int force)
 {
     float ds;
-    if (FIsBasicDerivedFrom(pgoal->pstep, 0x3A) != 0)
+    if (FIsBasicDerivedFrom((BASIC *)pgoal->pstep, 0x3A) != 0)
         ds = D_FLT_002BE7BC;
     else
         ds = D_FLT_002BE7C0;
@@ -38,13 +42,13 @@ extern "C" void func_0017ECF0(GOALFOLLOWCURVE *pgoal, int force)
     }
     if (pgoal->field_0x58 == 0) {
         UpdateCrvExcludedRanges(((CRVRANGES *)pgoal->pcrv)->ranges);
-        float *range = PgFindCrvExcludedRange(((CRVRANGES *)pgoal->pcrv)->ranges, sNew);
+        LM *range = PgFindCrvExcludedRange(((CRVRANGES *)pgoal->pcrv)->ranges, sNew);
         if (range != 0) {
             float sEdge;
             if (pgoal->fForward != 0)
-                sEdge = range[1];
+                sEdge = range->gMax;
             else
-                sEdge = range[0];
+                sEdge = range->gMin;
             sNew = SWrapCrv((CRVRANGES *)pgoal->pcrv, sEdge);
         }
     }
@@ -54,7 +58,7 @@ extern "C" void func_0017ECF0(GOALFOLLOWCURVE *pgoal, int force)
     GetPathPosFromS((CRVRANGES *)pgoal->pcrv, &pgoal->pos, 0, sNew);
     GOAL *pgoalChild = pgoal->pgoalChild;
     GOALTARGET target;
-    func_002562A8(&target);
+    func_002562A8((CARY *)&target);
     target.pos = pgoal->pos;
-    SetGoalTarget(pgoalChild, &target);
+    SetGoalTarget((GOALGOTO *)pgoalChild, &target);
 }

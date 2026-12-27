@@ -32,14 +32,14 @@ int func_00220498(CARRYTHROW *pcarry, JT *pjtTarget, int value) {
 }
 }
 
-extern "C" QW PosLoWorld(void *);
+extern "C" s128 PosLoWorld(LO *plo);
 
 /* while aiming, moves the aim point to the object at the aim speed */
 extern "C" void func_00220508(CARRYTHROW *pcarry, void *plo)
 {
     if (pcarry->state < CARRYTHROWS_Throw) {
         if (pcarry->state >= CARRYTHROWS_Aim) {
-            QW pos = PosLoWorld(plo);
+            QW pos = PosLoWorld((LO *)plo);
             QW delta = VectorSub(pcarry->cameraAnchor.q, pos);
             pcarry->posAimEnd = pos;
             pcarry->posAimStart = pcarry->cameraAnchor.q;
@@ -88,22 +88,23 @@ done:
         ploDisplay->Remove();
 }
 
-extern "C" void Carry_Attach(void *, void *);
+struct CARRYPART;
+extern "C" void Carry_Attach(CARRYPART *pcarry, SO *so);
 
 struct SO;
 extern "C" void RecalcSwOxfFilterForObject(SW *world, SO *object);
 
 extern "C" float RadYawSo(void *);
 
-extern "C" void SetStepRadTarget(float, void *);
+extern "C" void SetStepRadTarget(STEP *pstep, float rad);
 
 extern "C" void SetStepRadTargetDir(void *, QW);
 
-extern "C" void Carry_Detach(void *);
+extern "C" void Carry_Detach(CARRYPART *pcarry);
 
 extern "C" void FadeAloOut(float, void *);
 
-extern "C" void ReblendAsegbl(void *);
+extern "C" void ReblendAsegbl(ASEGBL *pasegbl);
 
 struct LO;
 extern "C" QW ConvertAloPos(LO *from, LO *to, QW position);
@@ -113,9 +114,9 @@ extern "C" void CarryThrow_UpdateArc(CARRYTHROW *pcarry, int fLimitRate);
 struct JT;
 extern "C" void SpendJtGadgetPower(JT *jt, int gadget);
 
-extern "C" void RetractSmaRef(void *);
+extern "C" void RetractSmaRef(SMA **ppsma);
 
-extern "C" void ApplyAsegToHandle(void *, void *, int, void *, float, float);
+extern "C" void ApplyAsegToHandle(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega);
 
 extern "C" BENTLEY *g_2dd5bc;
 
@@ -156,7 +157,7 @@ extern "C" void CarryThrow_SetState(CARRYTHROW *pcarry, int state)
     switch (pcarry->state) {
     case CARRYTHROWS_Nil: {
         if (pcarry->pso != g_2dd5bc)
-            Carry_Attach(pcarry->pjtOwner->PvAttachCarry(), pcarry->pso);
+            Carry_Attach((CARRYPART *)pcarry->pjtOwner->PvAttachCarry(), pcarry->pso);
         if (FIsBasicDerivedFrom(pcarry->pso, 0x64))
             ((GADGETOBJ *)pcarry->pso)->SetState(0);
         VECTOR *pvelGoal = (VECTOR *)&pcarry->pjtOwner->velGoal;
@@ -176,7 +177,7 @@ extern "C" void CarryThrow_SetState(CARRYTHROW *pcarry, int state)
     RecalcSwOxfFilterForObject(&B_003DD490, pcarry->pjtOwner);
     switch (pcarry->state) {
     case CARRYTHROWS_Nil:
-        SetStepRadTarget(RadYawSo(pcarry->pjtOwner), pcarry->pjtOwner);
+        SetStepRadTarget((STEP *)pcarry->pjtOwner, RadYawSo(pcarry->pjtOwner));
         pcarry->pjtOwner->fLock = 0;
         break;
     case CARRYTHROWS_Throw:
@@ -210,7 +211,7 @@ extern "C" void CarryThrow_SetState(CARRYTHROW *pcarry, int state)
                 }
             }
         }
-        Carry_Detach(pcarry->pjtOwner->PvAttachCarry());
+        Carry_Detach((CARRYPART *)pcarry->pjtOwner->PvAttachCarry());
         if (pcarry->ploDisplay)
             pcarry->ploDisplay->Remove();
         pcarry->pso = 0;
@@ -222,7 +223,7 @@ extern "C" void CarryThrow_SetState(CARRYTHROW *pcarry, int state)
         } else {
             pcarry->agHold[3] = 0.5f;
             pcarry->agHold[0] = 0.5f;
-            ReblendAsegbl(pcarry->pasegblHold);
+            ReblendAsegbl((ASEGBL *)pcarry->pasegblHold);
             paseg = pcarry->pasegblHold;
         }
         grfapl = 9;
@@ -264,8 +265,8 @@ extern "C" void CarryThrow_SetState(CARRYTHROW *pcarry, int state)
             SpendJtGadgetPower(pcarry->pjtOwner, ((GADGETOBJ *)pcarry->pso)->gadget);
         break;
     }
-    RetractSmaRef(&pcarry->pjtOwner->field_0x1034);
-    ApplyAsegToHandle(paseg, pcarry->pjtOwner, grfapl, &pcarry->pjtOwner->field_0x1030, 0.0f, 1.0f);
+    RetractSmaRef((SMA **)&pcarry->pjtOwner->field_0x1034);
+    ApplyAsegToHandle((ASEG *)paseg, (ALO *)pcarry->pjtOwner, 0.0f, 1.0f, grfapl, (ASEGA **)&pcarry->pjtOwner->field_0x1030);
     pcarry->pjtOwner->Slot90();
     RecalcSwOxfFilterForObject(&B_003DD490, pcarry->pjtOwner);
 }

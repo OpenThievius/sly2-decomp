@@ -13,6 +13,9 @@
 #include "zpr.h"
 #include "cstackframe.h"
 #include "cfilelocation.h"
+struct STRINGTABLE;
+struct ALLOC;
+struct SNDSYSTEM;
 
 extern "C" void LoadSwStringsFromBrx(SW *, BufferedStream *);
 
@@ -64,7 +67,7 @@ extern "C" void func_001C9090(void *plogo, const char *pchz);
 
 extern "C" void LoadSndFromBrx(void *, BufferedStream *);
 
-extern "C" void LoadSndBank(void *);
+extern "C" void LoadSndBank(SNDSYSTEM *snd);
 
 extern "C" void LoadSaveVarsFromBis(void *, BufferedStream *);
 
@@ -286,22 +289,22 @@ extern "C" void LoadSwFromBrx(SW *psw, BufferedStream *pbis)
     }
     ShutdownIdHashTables_1ed448();
     psw->field_0x3F10 = -2;
-    LoadSndBank(B_003DD040);
+    LoadSndBank((SNDSYSTEM *)B_003DD040);
     func_001C9090(&logo, 0);
     StopLoadingLogo(&logo);
 }
 
 extern "C" {
 extern int B_002E1E54;
-extern char B_003E1C20[];
-extern char g_2dd590[];
+extern STRINGTABLE B_003E1C20[];
+extern ALLOC g_2dd590[];
 class BufferedStream;
 int ReadBufferedU8(BufferedStream *stream);
 int ReadBufferedS16(void *);
 void SkipBufferedBlock(void *);
-void ReadBufferedString(void *, char **, char *, int);
+void ReadBufferedString(BufferedStream *stream, char **result, ALLOC *allocator, int argument);
 void *PvAllocSwImpl__Fi(ALLOCREQ *);
-void ResolveStringTable(char *);
+void ResolveStringTable(STRINGTABLE *table);
 void LoadSwStringsFromBrx(SW *psw, BufferedStream *pbis)
 {
     int ilanguage = 0;

@@ -16,6 +16,7 @@
 #include "emitter_lookat_api.h"
 #include "sdk_api.h"
 #include "jt.h"
+struct JSG;
 #ifndef __mips__
 #endif
 
@@ -37,21 +38,21 @@ extern "C" JOY B_002DFC00;
 
 extern "C" LO *PloRootOrAseg_131290(ASEGA *);
 
-extern "C" void StartSwAmbSfx(void *, int, int, int, int, LO *, void *, void *, float, float, float, void *);
+extern "C" void StartSwAmbSfx(SW *psw, int sfxid, int oid, int sStart, int sFull, LO *plo, float gPitch, float gPan, float uVolume, LO *ploContext, int iUnused, AMB **ppambRef);
 
-extern "C" void StopSwAmbSfx(void *, void *, void *, void *);
+extern "C" void StopSwAmbSfx(SW *psw, int sfxid, int iUnused, AMB **ppambRef);
 
-extern "C" void JoltCm(void *, void *);
+extern "C" void JoltCm(CM *pcm, int nJolt);
 
 extern "C" void StartPadRecordPattern_131290(void *, void *, float);
 
-extern "C" void *PloFindSwObject_thunk(void *, int, void *, void *);
+extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 
-extern "C" int CidGetBasic(void *);
+extern "C" s32 CidGetBasic(BASIC *pbasic);
 
-extern "C" void ApplyAseg(void *, int, int, int, float, float);
+extern "C" void ApplyAseg(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega);
 
-extern "C" void StartJsg(void *, int);
+extern "C" void StartJsg(JSG *pjsg, int psoSubject);
 
 extern "C" void SeekAsega(ASEGA *pasega, int seek, float dtLocal, float svtLocal);
 
@@ -59,13 +60,13 @@ extern "C" void RetractAsega(ASEGA *pasega);
 
 extern "C" void SetAsegaHandsOff_131290(void *, int);
 
-extern "C" struct LO *ShowHideLo(void *, int, void *, void *, void *, float);
+extern "C" LO *ShowHideLo(void *psw, int fShow, int oid, void *ploContext, void *ploUnused, float dt);
 
 extern "C" void func_00210538(SW *psw, int oid, int oidTarget, int oidExtra, LO *ploContext, LO *ploUnused, float g);
 
-extern "C" void ShowHideLoGlob(void *, int, void *, int, LO *, void *, void *);
+extern "C" void ShowHideLoGlob(SW *psw, int fShow, int oid, int oidGlob, ALO *paloDefault, LO *ploContext, LO *ploUnused);
 
-extern "C" void EnableDisableLoPart(void *, int, void *, int, LO *, void *, void *);
+extern "C" void EnableDisableLoPart(SW *psw, int fShow, int oid, int oidGlob, ALO *paloDefault, LO *ploContext, LO *ploUnused);
 
 extern "C" void ShowCountdownBlot(SW *psw, float delay);
 
@@ -73,13 +74,13 @@ extern "C" void HideCountdownBlot(SW *psw);
 
 extern "C" void SetEyesClosedByOid(void *, int, int, void *, void *, float);
 
-extern "C" void SnapAsega(void *, void *);
+extern "C" void SnapAsega(ASEGA *pasega, int snap);
 
-extern "C" void SetAloSelectedOid(LO *, sptr);
+extern "C" void SetAloSelectedOid(SO *alo, int oid);
 
 extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
-extern "C" void SetJtLookLimits(LO *, void *, void *, void *);
+extern "C" void SetJtLookLimits(JT *pjt, LM *plmPan, LM *plmTilt, LM *plmRoll);
 
 /* an event's on or off, turned over when fFlip is set: the event is being undone */
 static inline int FlipIf(int f, int fFlip) { return fFlip ^ f; }
@@ -96,26 +97,26 @@ extern "C" void HandleAsegaEvent(ASEGA *pasega, ASEGEVENT *pevt)
     }
     switch (pevt->eatyp) {
     case 0:
-        StartSwAmbSfx(&B_003DD490, ((int *)pevt->pv)[0], ((int *)pevt->pv)[1], ((int *)pevt->pv)[2], ((int *)pevt->pv)[3], pasega->paloRoot, PloRootOrAseg_131290(pasega), paseg, ((float *)pevt->pv)[4], ((float *)pevt->pv)[5], ((float *)pevt->pv)[6], &pasega->field_0x5C);
+        StartSwAmbSfx(&B_003DD490, ((int *)pevt->pv)[0], ((int *)pevt->pv)[1], ((int *)pevt->pv)[2], ((int *)pevt->pv)[3], pasega->paloRoot, ((float *)pevt->pv)[4], ((float *)pevt->pv)[5], ((float *)pevt->pv)[6], (LO *)PloRootOrAseg_131290(pasega), (sptr)paseg, (AMB **)&pasega->field_0x5C);
         break;
     case 1:
-        StopSwAmbSfx(&B_003DD490, pevt->pv, paseg, &pasega->field_0x5C);
+        StopSwAmbSfx(&B_003DD490, (sptr)pevt->pv, (sptr)paseg, (AMB **)&pasega->field_0x5C);
         break;
     case 2:
-        JoltCm(&B_002DDF40, pevt->pv);
+        JoltCm(&B_002DDF40, (sptr)pevt->pv);
         break;
     case 3:
         StartPadRecordPattern_131290(&B_002DFC00, pevt->pv, pevt->g);
         break;
     case 4: {
-        void *obj = PloFindSwObject_thunk(&B_003DD490, 4, pevt->pv, PloRootOrAseg_131290(pasega));
+        void *obj = PloFindSwObject_thunk(&B_003DD490, 4, (sptr)pevt->pv, (LO *)PloRootOrAseg_131290(pasega));
         if (obj != 0) {
-            switch (CidGetBasic(obj)) {
+            switch (CidGetBasic((BASIC *)obj)) {
             case 0x6D:
-                ApplyAseg(obj, 0, 0, 0, 0.0f, 1.0f);
+                ApplyAseg((ASEG *)obj, 0, 0.0f, 1.0f, 0, 0);
                 break;
             case 0x72:
-                StartJsg(obj, 0);
+                StartJsg((JSG *)obj, 0);
                 break;
             }
         }
@@ -133,7 +134,7 @@ extern "C" void HandleAsegaEvent(ASEGA *pasega, ASEGEVENT *pevt)
         break;
     case 7:
     case 8:
-        ShowHideLo(&B_003DD490, FlipIf(fReverse, pevt->eatyp == 7), pevt->pv, PloRootOrAseg_131290(pasega), paseg, pevt->g);
+        ShowHideLo(&B_003DD490, FlipIf(fReverse, pevt->eatyp == 7), (sptr)pevt->pv, PloRootOrAseg_131290(pasega), paseg, pevt->g);
         break;
     case 11: {
         MSG msg;
@@ -157,11 +158,11 @@ extern "C" void HandleAsegaEvent(ASEGA *pasega, ASEGEVENT *pevt)
     }
     case 13:
     case 14:
-        ShowHideLoGlob(&B_003DD490, FlipIf(fReverse, pevt->eatyp == 13), pevt->pv, pevt->n, pasega->paloRoot, PloRootOrAseg_131290(pasega), paseg);
+        ShowHideLoGlob(&B_003DD490, FlipIf(fReverse, pevt->eatyp == 13), (sptr)pevt->pv, pevt->n, (ALO *)pasega->paloRoot, (LO *)PloRootOrAseg_131290(pasega), (LO *)paseg);
         break;
     case 15:
     case 16:
-        EnableDisableLoPart(&B_003DD490, FlipIf(fReverse, pevt->eatyp == 15), pevt->pv, pevt->n, pasega->paloRoot, PloRootOrAseg_131290(pasega), paseg);
+        EnableDisableLoPart(&B_003DD490, FlipIf(fReverse, pevt->eatyp == 15), (sptr)pevt->pv, pevt->n, (ALO *)pasega->paloRoot, (LO *)PloRootOrAseg_131290(pasega), (LO *)paseg);
         break;
     case 18:
         ShowCountdownBlot(&B_003DD490, pasega->tLocal);
@@ -176,17 +177,17 @@ extern "C" void HandleAsegaEvent(ASEGA *pasega, ASEGEVENT *pevt)
         break;
     }
     case 21:
-        SnapAsega(pasega, pevt->pv);
+        SnapAsega(pasega, (sptr)pevt->pv);
         break;
     case 22:
-        SetAloSelectedOid(pasega->paloRoot, (sptr)pevt->pv);
+        SetAloSelectedOid((SO *)pasega->paloRoot, (sptr)pevt->pv);
         break;
     case 23:
-        SetAloSelectedOid(pasega->paloRoot, -1);
+        SetAloSelectedOid((SO *)pasega->paloRoot, -1);
         break;
     case 24:
         if (pasega->paloRoot != 0 && FIsBasicDerivedFrom(pasega->paloRoot, CID_JT) != 0)
-            SetJtLookLimits(pasega->paloRoot, (LM *)pevt->pv, (LM *)pevt->pv + 1, (LM *)pevt->pv + 2);
+            SetJtLookLimits((JT *)pasega->paloRoot, (LM *)pevt->pv, (LM *)pevt->pv + 1, (LM *)pevt->pv + 2);
         break;
     }
 }
@@ -257,7 +258,7 @@ extern "C" int FWrapAsegaTime(ASEGA *pasega, float *ptLocal, float *psvtLocal)
 }
 
 extern "C" {
-s32 FFindDlEntry(void *, ASEGA *);
+int FFindDlEntry(DL *pdl, void *pv);
 
 #ifdef __mips__
 extern s32 B_003E1218;
@@ -266,17 +267,17 @@ extern s32 B_003E1218;
 #endif
 
 s32 FAsegaGone(ASEGA *asega) {
-    return FFindDlEntry(&B_003E1218, asega) == 0;
+    return FFindDlEntry((DL *)&B_003E1218, asega) == 0;
 }
 }
 
-extern "C" void ClearHandsOff(void *, s32);
+extern "C" void ClearHandsOff(SW *psw, int grf);
 
 extern "C" s32 FAsegaGone_131990(ASEGA *);
 
-extern "C" void SetHandsOff(void *, s32);
+extern "C" void SetHandsOff(SW *psw, int grf);
 
-extern "C" s32 B_003DD490_131990;
+extern "C" SW B_003DD490_131990;
 
 extern "C" void SetAsegaHandsOff(ASEGA *asega, s32 handsOff) {
     if (!FAsegaGone_131990(asega) && handsOff != asega->handsOff) {
@@ -429,7 +430,7 @@ void GetActsegPositionGoal(ACTASEG *pact, void *ppos, void *pvel, float dt)
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(void *, s32, s32, s32);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 
@@ -443,17 +444,17 @@ extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
 
-extern s32 B_004520A8;
+extern SLOTHEAP B_004520A8;
 
-extern s32 B_004520D0;
+extern SLOTHEAP B_004520D0;
 
-extern s32 B_004520F8;
+extern SLOTHEAP B_004520F8;
 
-extern s32 B_00452120;
+extern SLOTHEAP B_00452120;
 
-extern s32 B_00452148;
+extern SLOTHEAP B_00452148;
 
-extern s32 B_00452170;
+extern SLOTHEAP B_00452170;
 
 void asega__static_initialization_and_destruction_0(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {

@@ -127,14 +127,14 @@ extern "C" void UpdateXfmMatWorld(XFM *pxfm)
     }
 }
 
-extern "C" void ReinsertSwRoot(SW *, sptr);
+extern "C" void ReinsertSwRoot(SW *psw, DLE *proot);
 
 extern "C" SW B_003DD490;
 
 extern "C" void InvalidateXfmMatWorld(XFM *pxfm) {
     pxfm->generation = -1;
     if ((pxfm->psoParent == 0) && ((s32)(pxfm->grfo >> 0x3C) & 1)) {
-        ReinsertSwRoot(&B_003DD490, pxfm->proot);
+        ReinsertSwRoot(&B_003DD490, (DLE *)pxfm->proot);
     }
 }
 
@@ -235,7 +235,7 @@ extern "C" s32 ReadBufferedS16_231768(void *);
 
 extern "C" s32 ReadBufferedU32_231768(void *);
 
-extern "C" void ReadBufferedMatrix4(void *, void *);
+extern "C" void ReadBufferedMatrix4(BufferedStream *stream, MATRIX4 *matrix);
 
 extern "C" void InvalidateXfmMatWorld_231768(void *);
 
@@ -245,7 +245,7 @@ extern "C" void SetLoGrfzon(LO *plo, int grf);
 extern "C" void LoadXfmBaseFromBrx(XFM *pxfm, void *pbis) {
     s32 ixf = ReadBufferedS16_231768(pbis);
     pxfm->pxf = pxfm->Slot49(ixf);
-    ReadBufferedMatrix4(pbis, &pxfm->matLocal);
+    ReadBufferedMatrix4((BufferedStream *)pbis, &pxfm->matLocal);
     InvalidateXfmMatWorld_231768(pxfm);
     SetLoGrfzon(pxfm, ReadBufferedU32_231768(pbis));
 }

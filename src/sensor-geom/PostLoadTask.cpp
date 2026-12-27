@@ -6,23 +6,24 @@
 extern "C" SW B_003DD490;
 struct LO;
 extern "C" void PostLoLoad(LO *plo);
-extern "C" void AppendSlEntry(SLLIST *, TASK *);
+struct SL;
+extern "C" void AppendSlEntry(SL *psl, void *pv);
 extern "C" s32 FIsCurrentTask(struct TASK *p);
 extern "C" int FTaskRunning(TASK *);
 extern "C" void ApplyTaskToggles(void *owner, int state, int count, TASKTOGGLE *toggles);
-extern "C" void ApplyTaskAnims(TASK *, int, int, ANIMREC *, int);
+extern "C" void ApplyTaskAnims(JOB *pjob, s32 state, s32 canim, ANIMREC *aanim, s32 fPlay);
 extern "C" CRef RefGetGameSaveValue(SAVEPATH *, SAVEDATA *);
-extern "C" TASK *PloFindSwObject_thunk(SW *, int, int, int);
+extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 extern "C" void func_001A6CA8(TASK *, int);
 extern "C" void PostLoadTask(TASK *task)
 {
     int i, resolved;
     PostLoLoad(task);
     if (task->job != 0)
-        AppendSlEntry(&task->job->sllist, task);
+        AppendSlEntry((SL *)&task->job->sllist, task);
     resolved = 0;
     for (i = 0; i < task->cprereq; i++) {
-        TASK *prereq = PloFindSwObject_thunk(&B_003DD490, 0x105, task->aoidPrereq[i], 0);
+        TASK *prereq = (TASK *)PloFindSwObject_thunk(&B_003DD490, 0x105, task->aoidPrereq[i], 0);
         if (prereq != 0)
             task->aprereq[resolved++] = prereq;
     }
@@ -31,14 +32,14 @@ extern "C" void PostLoadTask(TASK *task)
     SAVEPATH *pathComplete = &task->pathComplete;
     resolved = 0;
     for (i = 0; i < task->cdep; i++) {
-        TASK *dependent = PloFindSwObject_thunk(&B_003DD490, 0x105, task->aoidDep[i], 0);
+        TASK *dependent = (TASK *)PloFindSwObject_thunk(&B_003DD490, 0x105, task->aoidDep[i], 0);
         if (dependent != 0)
             task->adep[resolved++] = dependent;
     }
     task->cdep = resolved;
     if (!FIsCurrentTask(task) && FTaskRunning(task)) {
         ApplyTaskToggles(task, 5, task->ctoggle, task->atoggle);
-        ApplyTaskAnims(task, 5, task->canim, task->aanim, 1);
+        ApplyTaskAnims((JOB *)task, 5, task->canim, task->aanim, 1);
     }
     if (task->pathEnter.csym != 0) {
         int cEnter = RefGetGameSaveValue(pathEnter, &B_003D4A60).m_tag.m_n;

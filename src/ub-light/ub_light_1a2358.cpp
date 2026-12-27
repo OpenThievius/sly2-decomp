@@ -118,13 +118,13 @@ int func_001A2358(Obj **holder, int passthrough)
     return (*holder)->Target(passthrough);
 }
 
-extern "C" void SetAloEyesClosed(float);
+extern "C" void SetAloEyesClosed(SO *alo, float closed);
 
 extern "C" void func_00140EB0(void *pvArgument);
 
 void JT_Die(JT *self)
 {
-    SetAloEyesClosed(1.0f);
+    SetAloEyesClosed((SO *)self, 1.0f);
     func_00140EB0(self);
 }
 
@@ -157,7 +157,7 @@ extern "C" s128 PosLoWorld(LO *plo);
 
 extern "C" int FFindWaterSurface_1A2460(JT *, WATER *, QW *);
 
-extern "C" void PredictXfTransform(void *, void *, float, MATRIX4 *, void *);
+extern "C" void PredictXfTransform(void *pxfFirst, void *pxfLast, float dt, float *pmat, float *pmatRate);
 
 MATRIX4 operator*(const MATRIX4 &, const MATRIX4 &);
 
@@ -218,7 +218,7 @@ void UpdateJtWater(JT *pjt)
         MATRIX4 matPredicted;
         MATRIX4 matWorld;
         posLo.q = PosLoWorld(plo);
-        PredictXfTransform(plo->Slot32(&matWorld), 0, g_2dded0.dt, &matPredicted, 0);
+        PredictXfTransform(plo->Slot32(&matWorld), 0, g_2dded0.dt, (float *)&matPredicted, 0);
         matPredicted = matPredicted * matWorld;
 
         int crossed = 0;
@@ -246,7 +246,8 @@ extern "C" void *AllocateBackMemory(ALLOCREQ *);
 
 extern "C" int CpartCollectAlo(ALO *, int (*)(void *, void *), void *, void *);
 
-extern "C" int ClsgClipEdgeToObjects(QW, QW, int, void *, int, LSG *);
+struct GEOM;
+extern "C" int ClsgClipEdgeToObjects(QW pos0, QW pos1, int cgeom, GEOM **apgeom, int clsgMax, LSG *alsg);
 
 extern "C" int func_00229D60(void *, void *);
 
@@ -268,7 +269,7 @@ int FFindWaterSurface(JT *pjt, ALO *pwater, QW *pposSurface)
     prequest->cbAlign = 0x10;
     void *apart = AllocateBackMemory(prequest);
     int cpart = CpartCollectAlo(pwater, func_00229D60, 0, apart);
-    if (!ClsgClipEdgeToObjects(*(QW *)locals.posFrom, *(QW *)locals.posTo, cpart, apart, 0x10, locals.alsg)) {
+    if (!ClsgClipEdgeToObjects(*(QW *)locals.posFrom, *(QW *)locals.posTo, cpart, (GEOM **)apart, 0x10, locals.alsg)) {
         CStackFrame_Destructor(pframe, 2);
         return 0;
     }
@@ -279,11 +280,11 @@ int FFindWaterSurface(JT *pjt, ALO *pwater, QW *pposSurface)
 
 union QF { QW q; float f[4]; };
 
-extern "C" void AddSoWaterAcceleration(JT *, void *);
+extern "C" void AddSoWaterAcceleration(SO *pso, WATER *pwater);
 
 extern "C" int FFindWaterSurface(JT *, void *, QW *);
 
-extern "C" void LoadScaleMatrixVector__FP6VECTORP7MATRIX3T0P7MATRIX4(void *, QW, void *, void *);
+extern "C" void LoadScaleMatrixVector__FP6VECTORP7MATRIX3T0P7MATRIX4(WATER *pwater, QW pos, QW *pvel, QW *pdw);
 
 extern "C" float ApproachValueClampingVelocity(float, float, float, float, SMPA *, float *);
 
@@ -300,7 +301,7 @@ extern "C" void func_001A28B0(JT *self, void *pwater)
         QF velocity;
         velocity.q = self->GetVelocityVec();
         if (velocity.f[2] < 0.0f) {
-            AddSoWaterAcceleration(self, pwater);
+            AddSoWaterAcceleration(self, (WATER *)pwater);
         }
         return;
     }
@@ -322,7 +323,7 @@ extern "C" void func_001A28B0(JT *self, void *pwater)
         QW row2 = heading->row[2];
         QW row0 = heading->row[0];
         steer.q = TransformVector(goal, row0, row1, row2);
-        LoadScaleMatrixVector__FP6VECTORP7MATRIX3T0P7MATRIX4(pwater, surface.q, &offset.q, &unused);
+        LoadScaleMatrixVector__FP6VECTORP7MATRIX3T0P7MATRIX4((WATER *)pwater, surface.q, &offset.q, (QW *)&unused);
         velocity.q = self->GetVelocityVec();
         VectorHolder gain = VectorHolderFromWord(*(u32 *)&self->field_0x10A4);
         accel.q = VectorScaleX(VectorSub(VectorAdd(velocity.q, steer.q), offset.q), gain.m_q);
@@ -336,7 +337,7 @@ extern "C" void func_001A28B0(JT *self, void *pwater)
         return;
     }
     default:
-        AddSoWaterAcceleration(self, pwater);
+        AddSoWaterAcceleration(self, (WATER *)pwater);
     }
 }
 

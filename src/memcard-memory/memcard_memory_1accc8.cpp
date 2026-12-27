@@ -343,7 +343,7 @@ extern "C" void StartGameFromSave(void *);
 struct AMB;
 extern "C" AMB *NewEmitter(s32 sfxid);
 
-extern "C" void SetEmitterUnpositioned(void *, void *);
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 
 /* A slot of the new game page: starts a game in an empty one; a slot in use only sounds the refusal. */
 extern "C" void func_001AD250(SLOTITEM *item)
@@ -356,7 +356,7 @@ extern "C" void func_001AD250(SLOTITEM *item)
         StartGameFromSave(B_002E65E0.pslotCur);
     } else {
         void *emitter = NewEmitter(MENUSFX_Refuse);
-        SetEmitterUnpositioned(emitter, 0);
+        SetEmitterUnpositioned((AMB *)emitter, 0);
         if (item != 0)
             item->grf |= PAUSEITEMF_KeepOpen;
     }
@@ -792,7 +792,7 @@ void BASIC_Destruct(s32 *, s32);
 
 s32 BusyMenu_Construct_1ADF98(s32 *);
 
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 s32 MemcardMenu_Construct(s32 *);
 
@@ -812,17 +812,17 @@ extern s32 B_002E6550_1ADF98;
 
 extern s32 B_002E65A0;
 
-extern s32 B_004520A8;
+extern SLOTHEAP B_004520A8;
 
-extern s32 B_004520D0;
+extern SLOTHEAP B_004520D0;
 
-extern s32 B_004520F8;
+extern SLOTHEAP B_004520F8;
 
-extern s32 B_00452120;
+extern SLOTHEAP B_00452120;
 
-extern s32 B_00452148;
+extern SLOTHEAP B_00452148;
 
-extern s32 B_00452170;
+extern SLOTHEAP B_00452170;
 
 /* The static initializer: counts this file in as a user of each script node heap; the first user creates the heap. */
 void StaticInitMenus_1adf98(s32 initialize, s32 priority) {

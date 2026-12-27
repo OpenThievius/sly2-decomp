@@ -34,12 +34,12 @@ extern "C" void Bomb_OnPoolClaim(BOMB *bomb) {
     func_001A58D0(bomb, 0, 0xF);
 }
 
-extern "C" s32 FIgnoreSoIntersection();
+extern "C" int FIgnoreSoIntersection(SO *a, SO *b);
 
 extern "C" s32 IMax(s32, s32);
 
 extern "C" s32 FIgnoreBombIntersection(BOMB *bomb, BOMB *other) {
-    s32 result = FIgnoreSoIntersection();
+    s32 result = FIgnoreSoIntersection(bomb, other);
     BOMB *owner = bomb->pbombOwner;
     if (*(s32 *)other->prootEntry == *(s32 *)owner->prootEntry) {
         result = IMax(result, 1);

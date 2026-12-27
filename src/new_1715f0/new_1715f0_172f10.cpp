@@ -9,18 +9,19 @@
 #include "clock.h"
 
 extern "C" {
-int GoalGoto_FArrived(void *);
-void func_002562A8(void *);
-void SetGoalTarget(void *, void *);
+s32 GoalGoto_FArrived(struct GOALGOTO *pgoal);
+struct CARY;
+void func_002562A8(CARY *pary);
+void SetGoalTarget(GOALGOTO *pgoal, GOALTARGET *ptarget);
 extern const float RO_FLT_002A53D4;
 }
 
 extern "C" void func_00172F10(GOALSEARCH *pgoal)
 {
     if (pgoal->ispot < 4) {
-        void *pgoalGoto = pgoal->pgoalChild;
+        GOAL *pgoalGoto = pgoal->pgoalChild;
         if (pgoal->field_0x3C == RO_FLT_002A53D4) {
-            if (GoalGoto_FArrived(pgoalGoto))
+            if (GoalGoto_FArrived((GOALGOTO *)pgoalGoto))
                 pgoal->field_0x3C = g_2dded0.t + 1.0f;
         }
         if (g_2dded0.t < pgoal->field_0x3C)
@@ -31,15 +32,16 @@ extern "C" void func_00172F10(GOALSEARCH *pgoal)
         if (ispot > 3)
             pgoal->ispot = 0;
         GOALTARGET target;
-        func_002562A8(&target);
+        func_002562A8((CARY *)&target);
         target.pos = pspot->pos;
-        SetGoalTarget(pgoalGoto, &target);
+        SetGoalTarget((GOALGOTO *)pgoalGoto, &target);
         pgoal->field_0x3C = RO_FLT_002A53D4;
     }
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
+struct SLOTHEAP;
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 
@@ -53,17 +55,17 @@ extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
 
-extern s32 B_004520A8;
+extern SLOTHEAP B_004520A8;
 
-extern s32 B_004520D0;
+extern SLOTHEAP B_004520D0;
 
-extern s32 B_004520F8;
+extern SLOTHEAP B_004520F8;
 
-extern s32 B_00452120;
+extern SLOTHEAP B_00452120;
 
-extern s32 B_00452148;
+extern SLOTHEAP B_00452148;
 
-extern s32 B_00452170;
+extern SLOTHEAP B_00452170;
 
 void StaticInitGuardPools_173000(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {

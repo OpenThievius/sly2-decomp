@@ -23,13 +23,15 @@ struct GUARDHEADING;
 void func_002097D8(struct GUARDHEADING *pheading, struct GOAL *pgoal);
 void func_001EEFC0(GOAL *, int);
 void func_001EF038(GOAL *, int);
-int func_001A6AF8(void *, PO *);
+int func_001A6AF8(SO *pso, SO *psoTarget);
 QW func_00204E38(STEPGUARD *, int, float);
 void func_001F7A68(STEPGUARD *, int);
 GOAL *func_00205458(STEPGUARD *, int);
-PO *PpoSwFocusBase(char *);
-void StartPadRecordPattern(void *, int, float);
-void JoltCm(void *, int);
+struct SW;
+PO *PpoSwFocusBase(SW *psw);
+void StartPadRecordPattern(JOY *joy, s32 rumk, f32 duration);
+struct CM;
+void JoltCm(CM *pcm, int nJolt);
 extern char B_002DDF40[];
 extern char B_002DFC00[];
 extern char B_003DD490[];
@@ -80,22 +82,22 @@ int GoalAnim_FHandleMessage(GOALANIM *goal, int message, ANIMEVENTMSG *data) {
                 case 0x2F: {
                     GOALNOTICE *notice = (GOALNOTICE *)func_00205458(GOAL_GUARD(goal), GOALCID_Notice);
                     if (notice) {
-                        if ((PO *)notice->ptarget == PpoSwFocusBase(B_003DD490))
-                            StartPadRecordPattern(B_002DFC00, 8, 1.0f);
+                        if ((PO *)notice->ptarget == PpoSwFocusBase((SW *)B_003DD490))
+                            StartPadRecordPattern((JOY *)B_002DFC00, 8, 1.0f);
                     }
                     return 0;
                 }
                 case 0x34:
                 case 0x35: {
-                    PO *focus = PpoSwFocusBase(B_003DD490);
+                    PO *focus = PpoSwFocusBase((SW *)B_003DD490);
                     GOALHIT *hit = (GOALHIT *)func_00205458(GOAL_GUARD(goal), GOALCID_Hit);
-                    if (hit != 0 && func_001A6AF8((void *)hit->args.arg, focus) != 0) {
+                    if (hit != 0 && func_001A6AF8((SO *)hit->args.arg, focus) != 0) {
                         if (focus == g_2f7900) {
                             int event = data->event;
                             if (event != 0x34) {
-                                if (event == 0x35) JoltCm(B_002DDF40, 0);
+                                if (event == 0x35) JoltCm((CM *)B_002DDF40, 0);
                             } else {
-                                StartPadRecordPattern(B_002DFC00, 3, 0.15f);
+                                StartPadRecordPattern((JOY *)B_002DFC00, 3, 0.15f);
                             }
                         }
                     }

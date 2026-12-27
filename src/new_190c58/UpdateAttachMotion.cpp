@@ -13,6 +13,11 @@
 #include "attachpole.h"
 #include "hbsk.h"
 #include "xmg.h"
+struct BLENDENTRY;
+struct CARRYPART;
+struct JMP;
+struct RUNBLEND;
+struct RUNBL;
 
 /* fields of the attachment and of the player that the shared headers do not name yet */
 #define FIELD(type, object, offset) (*(type *)((char *)(object) + (offset)))
@@ -38,15 +43,15 @@ void SetStepRadTarget(STEP *pstep, float rad);
 float RadYawSo(JT *pjt);
 float RadNormalize__Ff(float rad);
 void SetAttachSubstate(ATTACH *pattach, int substate);
-void SetRunBlendU(void *prunbl, float u);
-void UpdateRunBlendFootsteps(void *prunbl);
+void SetRunBlendU(RUNBL *prunbl, float u);
+void UpdateRunBlendFootsteps(RUNBLEND *prunblend);
 void DrainJtPower(JT *pjt, float power);
 void FindCrvClosestPointFromU(CRV *pcrv, QW pos, float u, void *, VECTORMEM *ppos, VECTORMEM *pdir, float *pu, float *ps);
 void FindCrvClosestPointAll(CRV *pcrv, QW pos, void *, void *, VECTORMEM *pdir, float *pu, float *ps);
-void SetJmpState(void *pjmp, int state, int, int);
+void SetJmpState(JMP *pjmp, int kind, int param, void *pvBody);
 float atan2f(float y, float x);
-void func_001CC2E8(void *pcarry);
-void SolvePlainBlendWeights(JT *pjt, void *pblend, void *pasegbl);
+void func_001CC2E8(CARRYPART *pcarry);
+void SolvePlainBlendWeights(JT *pjt, BLENDENTRY *aent, void *pasegbl);
 void func_00205910(JT *pjt, void *, int, void *);
 struct SO;
 ASEGCHN *PchnFindAseg(ASEG *paseg, SO *pso, int dof, int fStripOnly);
@@ -207,9 +212,9 @@ extern "C" void UpdateAttachMotion(ATTACH *pattach)
         if (((HBSK *)pattach->ptarget)->fLocked && pjoy->uStick > 0.0f && pattach->pasegRunA) {
             SetAttachSubstate(pattach, 4);
             void *prunbl = pattach->runA;
-            SetRunBlendU(prunbl, pjoy->uStick);
+            SetRunBlendU((RUNBL *)prunbl, pjoy->uStick);
             SetStepRadTarget(pattach->pjt, pattach->pjt->pjoy->radStick);
-            UpdateRunBlendFootsteps(prunbl);
+            UpdateRunBlendFootsteps((RUNBLEND *)prunbl);
         } else {
             SetAttachSubstate(pattach, 0);
         }
@@ -218,7 +223,7 @@ extern "C" void UpdateAttachMotion(ATTACH *pattach)
         DrainJtPower(pattach->pjt, D_002BF5C0);
         if (pattach->field_0x0C == 0 ? pjoy->uStick > 0.1f : pjoy->uStick > 0.0f) {
             SetAttachSubstate(pattach, 4);
-            SetRunBlendU(pattach->pjt->runC, pjoy->uStick * D_002BF5C4);
+            SetRunBlendU((RUNBL *)pattach->pjt->runC, pjoy->uStick * D_002BF5C4);
             SetStepRadTarget(pattach->pjt, pjoy->radStick);
         } else {
             SetAttachSubstate(pattach, 0);
@@ -234,7 +239,7 @@ extern "C" void UpdateAttachMotion(ATTACH *pattach)
         FindCrvClosestPointFromU(pcrv, *pattach->pjt->ppos, pattach->u, 0, &posCrv, &dirCrv, &pattach->u, &pattach->value);
         if (pcrv->fSwing && !pcrv->closed) {
             if (pattach->u < UMinCrv(pcrv) + 0.01f || pattach->u > UMaxCrv(pcrv) - 0.01f) {
-                SetJmpState(pattach->pjt->PvJmp(), 0, 0, 0);
+                SetJmpState((JMP *)pattach->pjt->PvJmp(), 0, 0, 0);
                 break;
             }
         }
@@ -306,9 +311,9 @@ extern "C" void UpdateAttachMotion(ATTACH *pattach)
         if (u > 0.0f) {
             SetAttachSubstate(pattach, 4);
             void *prunbl = pattach->runB;
-            SetRunBlendU(prunbl, u);
+            SetRunBlendU((RUNBL *)prunbl, u);
             SetStepRadTarget(pattach->pjt, radCrv);
-            UpdateRunBlendFootsteps(prunbl);
+            UpdateRunBlendFootsteps((RUNBLEND *)prunbl);
         } else {
             SetAttachSubstate(pattach, 0);
             SetStepRadTarget(pattach->pjt, radCrv);
@@ -317,7 +322,7 @@ extern "C" void UpdateAttachMotion(ATTACH *pattach)
     }
     case 5:
     case 9:
-        func_001CC2E8(pattach->carry);
+        func_001CC2E8((CARRYPART *)pattach->carry);
         break;
     case 8:
         switch (pattach->field_0x0C) {
@@ -338,7 +343,7 @@ extern "C" void UpdateAttachMotion(ATTACH *pattach)
                 pvelGoal->x = x;
                 pvelGoal->y = y;
                 pvelGoal->z = 0.0f;
-                SolvePlainBlendWeights(pattach->pjt, pattach->blendB, pattach->apasegBlendB[0]);
+                SolvePlainBlendWeights(pattach->pjt, (BLENDENTRY *)pattach->blendB, pattach->apasegBlendB[0]);
                 float dradHeading = -((VECTOR *)&pattach->pjt->velGoal)->y / D_002BF5CC;
                 pattach->pjt->velGoal = VectorScaleX(g_2a2da0, DotProduct(pattach->pjt->velGoal, g_2a2da0));
                 SetStepRadTarget(pattach->pjt, pattach->pjt->radHeading + dradHeading * g_2dded0.dt);
@@ -378,7 +383,7 @@ extern "C" void UpdateAttachMotion(ATTACH *pattach)
 
     switch (pattach->field_0x0C) {
     case 1:
-        SolvePlainBlendWeights(pattach->pjt, pattach->blendA, pattach->apasegBlendA[0]);
+        SolvePlainBlendWeights(pattach->pjt, (BLENDENTRY *)pattach->blendA, pattach->apasegBlendA[0]);
         if (pattach->pjt->ptn == pattach->ptn) {
             switch (pattach->field_0x2C) {
             case 1:

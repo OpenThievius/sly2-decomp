@@ -29,7 +29,7 @@ extern "C" MATRIX4 BuildXfSpinRateMatrix(XF *, const MATRIX4 &, QW);
 
 extern "C" MATRIX3Q LoadRotateMatrix(QW);
 
-extern "C" VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *, QW);
+extern "C" QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 
 extern "C" void PredictXfLocal(XF *pxf, MATRIX4 *pmat, MATRIX4 *pmatRate, float dt)
 {
@@ -53,7 +53,7 @@ extern "C" void PredictXfLocal(XF *pxf, MATRIX4 *pmat, MATRIX4 *pmatRate, float 
         case 7: {
             MATRIX3Q turned;
             turned = TransformRows3(*(MATRIX3Q *)&pxf->mat, LoadRotateMatrix(VectorScaleX(pxf->vel, VectorHolderFromFloat(dt).m_q)));
-            __as__6VECTORG9VU_VECTOR((VECTOR *)&pmat->row[3], pxf->mat.row[3]);
+            __as__6VECTORG9VU_VECTOR((QW *)&pmat->row[3], pxf->mat.row[3]);
             *(MATRIX3Q *)pmat = turned;
             pmat->mat[3][3] = 1.0f;
             pmat->mat[2][3] = 0.0f;
@@ -146,11 +146,11 @@ extern "C" void func_00230CD0(void *pxfFirst, void *pxfLast, void *pmat, void *p
     PredictXfTransformAdjust_230CD0(pxfFirst, pxfLast, 0.0f, pmat, pmatRate);
 }
 
-extern "C" QW DecomposeRotateMatrixEuler(QW *);
+extern "C" QW DecomposeRotateMatrixEuler(MATRIX3 *pmat);
 
 extern "C" void EvaluateBezierPos__FfffP6VECTORN63_230CF0(float, float, float, QW, QW, QW, QW, QW *, QW *, QW *);
 
-extern "C" int FActDrivesXf(ACTASEG *);
+extern "C" int FActDrivesXf(ACT *pact);
 
 extern "C" int FAsegaGone(ASEGA *);
 
@@ -169,7 +169,7 @@ extern "C" void SnapAsega(ASEGA *pasega, int snap) {
     if (FAsegaGone(pasega) == 0) {
         cpalo = 0;
         for (ACTASEG *pactaseg = pasega->pactFirst; pactaseg != 0; pactaseg = pactaseg->pactNext) {
-            if (FActDrivesXf(pactaseg) != 0) {
+            if (FActDrivesXf(&pactaseg->act) != 0) {
                 XF *pxf = pactaseg->act.pxf;
                 ALO *palo = pactaseg->act.palo;
                 RefreshXfActSegment(palo, pxf);
@@ -209,7 +209,7 @@ extern "C" void SnapAsega(ASEGA *pasega, int snap) {
                         value = pxf->posGoal;
                         break;
                     case 5:
-                        value = DecomposeRotateMatrixEuler(&pxf->posGoal);
+                        value = DecomposeRotateMatrixEuler((MATRIX3 *)&pxf->posGoal);
                         break;
                     default:
                         value = g_2a2dd0;

@@ -19,7 +19,7 @@
 #include "basicvptr.h"
 #ifndef __mips__
 #include "sw.h"
-extern "C" s32 B_003DD490;
+extern "C" SW B_003DD490;
 #endif
 
 extern "C" void InitLo(SM *);
@@ -210,19 +210,20 @@ extern "C" void CSm_LoadFromBrx(SM *psm, BufferedStream *pbis)
     CStackFrame_Destructor(&frame, 2);
 }
 
-extern "C" s32 PloFindSwObject_thunk(s32 *, s32, s32, SM *);
+struct SW;
+extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 
 extern "C" void PostLoLoad();
 
-extern "C" struct SMA *PsmaApplySm_1F00C8(SM *, s32, s32, s32);
+extern "C" struct SMA *PsmaApplySm_1F00C8(SM *, LO *, s32, s32);
 
-extern "C" s32 B_003DD490;
+extern "C" SW B_003DD490;
 
 extern "C" void PostSmLoad(SM *psm) {
     PostLoLoad();
     SMINIT *pinit = psm->pinit;
     if (pinit != 0) {
-        s32 ploRoot = PloFindSwObject_thunk(&B_003DD490, 4, pinit->oidRoot, psm);
+        LO *ploRoot = PloFindSwObject_thunk(&B_003DD490, 4, pinit->oidRoot, psm);
         PsmaApplySm_1F00C8(psm, ploRoot, psm->pinit->oidInitial, psm->pinit->grfapl);
     }
 }
@@ -253,7 +254,8 @@ extern "C" SMAHEAP B_003E126C;
 #endif
 
 extern "C" char D_002D9768[];
-extern "C" void *PvAllocSlotheapImpl(void *);
+struct SLOTHEAP;
+extern "C" char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
 
 extern "C" void AppendDlEntry(DL *, void *);
 
@@ -270,7 +272,7 @@ extern "C" void ChooseSmaTransition(SMA *, int);
 
 void PsmaApplySmInternal(SM *psm, ALO *paloRoot, int oidInitial, int grfapl, unsigned mask, SMA **ppsma)
 {
-    SMA *psma = (SMA *)PvAllocSlotheapImpl(&B_003E126C.heap);
+    SMA *psma = (SMA *)PvAllocSlotheapImpl((SLOTHEAP *)&B_003E126C.heap);
     *ppsma = psma;
     memset(psma, 0, sizeof(SMA));
     psma->paloRoot = paloRoot;
@@ -378,14 +380,14 @@ extern "C" void Basic_FreeSubscribers(BASIC *basic);
 
 extern "C" void CFramePtr_Assign_1F0538(CFrame **, CFrame *);
 
-extern "C" void FreeSlotheapPv(s32 *, SMA *);
+extern "C" void FreeSlotheapPv(SLOTHEAP *pslotheap, void **ppv);
 
 extern "C" void SidebagPtr_Assign(CSidebag **, CSidebag *);
 
 #ifdef __mips__
-extern "C" s32 B_003E1278;
+extern "C" SLOTHEAP B_003E1278;
 #else
-#define B_003E1278 (*(s32 *)&(*(SW *)&B_003DD490).slotheapSma)
+#define B_003E1278 (*(SLOTHEAP *)&(*(SW *)&B_003DD490).slotheapSma)
 #endif
 
 extern "C" void Sma_Release(SMA *psma) {
@@ -393,7 +395,7 @@ extern "C" void Sma_Release(SMA *psma) {
         CFramePtr_Assign_1F0538(&psma->pframe, 0);
         SidebagPtr_Assign(&psma->psidebag, 0);
         Basic_FreeSubscribers(psma);
-        FreeSlotheapPv(&B_003E1278, psma);
+        FreeSlotheapPv(&B_003E1278, (void **)psma);
     }
 }
 
@@ -769,14 +771,14 @@ extern "C" void EndSmaTransition(SMA *psma)
     NotifySmaSpliceOnEnterState_1F0FA0(psma, ismsPrevious, ismsNext);
 }
 
-extern "C" void PostLoMessage(SMA *, int, int);
+extern "C" void PostLoMessage(LO *plo, int msgid, void *pv);
 
 void SendSmaMessage(SMA *psma, int msg, int arg)
 {
     BASICHOLD hold(psma);
     if (psma->paloRoot)
         psma->paloRoot->HandleMessage(msg, (void *)arg);
-    PostLoMessage(psma, msg, arg);
+    PostLoMessage((LO *)psma, msg, (void *)arg);
 }
 
 extern "C" void EndSmaTransition_1F1078(SMA *);

@@ -46,10 +46,10 @@ CRef *SetScriptValueBool(CRef *, int);
 CRef *SetF32__4CReff(CRef *, float);
 CRef *SetScriptValueInt(CRef *, int);
 CRef *SetScriptValueObject(CRef *, void *);
-CRef *SetScriptValueVector(CRef *, void *);
-CRef *SetScriptValueQuadratic(CRef *, void *);
-CRef *SetScriptValuePair(CRef *, void *);
-CRef *SetScriptValueTriple(CRef *, void *);
+CRef *SetScriptValueVector(CRef *self, VECTOR *vector);
+CRef *SetScriptValueQuadratic(CRef *self, CLQ *quadratic);
+CRef *SetScriptValuePair(CRef *self, LM *range);
+CRef *SetScriptValueTriple(CRef *self, SMP *smoothing);
 void SetTag__4CRef4TAGK(CRef *, int);
 }
 
@@ -113,7 +113,7 @@ extern "C" CRef RefGetPeopid(BASIC *pbasic, EOPID *peopid)
             SetScriptValueBool(&ref, *(int *)pv != 0);
             break;
         case 2:
-            SetScriptValueVector(&ref, pv);
+            SetScriptValueVector(&ref, (VECTOR *)pv);
             break;
         case 4:
             ref.Decref();
@@ -121,13 +121,13 @@ extern "C" CRef RefGetPeopid(BASIC *pbasic, EOPID *peopid)
             CopyMat((MAT3 *)ref.m_tag.m_pmatrix, (MAT3 *)pv);
             break;
         case 9:
-            SetScriptValueQuadratic(&ref, pv);
+            SetScriptValueQuadratic(&ref, (CLQ *)pv);
             break;
         case 10:
-            SetScriptValuePair(&ref, pv);
+            SetScriptValuePair(&ref, (LM *)pv);
             break;
         case 11:
-            SetScriptValueTriple(&ref, pv);
+            SetScriptValueTriple(&ref, (SMP *)pv);
             break;
         case 13:
             break;
@@ -259,7 +259,7 @@ extern "C" CRef RefGetPeopid(BASIC *pbasic, EOPID *peopid)
             SetScriptValueBool(&ref, *(int *)pv != 0);
             break;
         case 2:
-            SetScriptValueVector(&ref, pv);
+            SetScriptValueVector(&ref, (VECTOR *)pv);
             break;
         case 4:
             ref.Decref();
@@ -267,13 +267,13 @@ extern "C" CRef RefGetPeopid(BASIC *pbasic, EOPID *peopid)
             CopyMat((MAT3 *)ref.m_tag.m_pmatrix, (MAT3 *)pv);
             break;
         case 9:
-            SetScriptValueQuadratic(&ref, pv);
+            SetScriptValueQuadratic(&ref, (CLQ *)pv);
             break;
         case 10:
-            SetScriptValuePair(&ref, pv);
+            SetScriptValuePair(&ref, (LM *)pv);
             break;
         case 11:
-            SetScriptValueTriple(&ref, pv);
+            SetScriptValueTriple(&ref, (SMP *)pv);
             break;
         case 13:
             break;

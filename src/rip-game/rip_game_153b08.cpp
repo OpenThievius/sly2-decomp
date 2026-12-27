@@ -24,12 +24,15 @@ struct RECORDOWNER {
 };
 
 extern "C" {
-void LoadLoFromBrx(RECORDOWNER *, Bis *);
-unsigned ReadBufferedU8(Bis *);
-int ReadBufferedS8(Bis *);
-int ReadBufferedS32(Bis *);
+class BufferedStream;
+struct LO;
+void LoadLoFromBrx(LO *plo, BufferedStream *pbis);
+int ReadBufferedU8(BufferedStream *stream);
+int ReadBufferedS8(BufferedStream *stream);
+int ReadBufferedS32(BufferedStream *stream);
 void *AllocateZeroedFrontMemory(ALLOCREQ *);
-void ReadBufferedString(Bis *, NAMEDRECORD *, void *, int);
+struct ALLOC;
+void ReadBufferedString(BufferedStream *stream, char **result, ALLOC *allocator, int argument);
 void ReadBufferedBlock64(Bis *, void *);
 extern char g_2dd590;
 }
@@ -37,8 +40,8 @@ extern char g_2dd590;
 /* Reads the object from the level file: the LO, then its list of named records. */
 extern "C" void func_00153B08(RECORDOWNER *owner, Bis *stream)
 {
-    LoadLoFromBrx(owner, stream);
-    int recordCount = ReadBufferedU8(stream);
+    LoadLoFromBrx((LO *)owner, (BufferedStream *)stream);
+    int recordCount = ReadBufferedU8((BufferedStream *)stream);
     ALLOCREQ request;
     request.cb = recordCount * sizeof(NAMEDRECORD);
     request.cbAlign = 0x10;
@@ -46,16 +49,17 @@ extern "C" void func_00153B08(RECORDOWNER *owner, Bis *stream)
     owner->records = (NAMEDRECORD *)AllocateZeroedFrontMemory(&request);
     for (int index = 0; index < owner->recordCount; index++) {
         NAMEDRECORD *record = owner->records + index;
-        ReadBufferedString(stream, record, &g_2dd590, 7);
-        record->byteValue = ReadBufferedS8(stream);
-        record->firstWord = ReadBufferedS32(stream);
-        record->secondWord = ReadBufferedS32(stream);
+        ReadBufferedString((BufferedStream *)stream, (char **)record, (ALLOC *)&g_2dd590, 7);
+        record->byteValue = ReadBufferedS8((BufferedStream *)stream);
+        record->firstWord = ReadBufferedS32((BufferedStream *)stream);
+        record->secondWord = ReadBufferedS32((BufferedStream *)stream);
         ReadBufferedBlock64(stream, record->block);
     }
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
+struct SLOTHEAP;
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 extern s32 B_002DD2E4;
@@ -63,12 +67,12 @@ extern s32 B_002DD2E8;
 extern s32 B_002DD2EC;
 extern s32 B_002DD2F0;
 extern s32 B_002DD2F4;
-extern s32 B_004520A8;
-extern s32 B_004520D0;
-extern s32 B_004520F8;
-extern s32 B_00452120;
-extern s32 B_00452148;
-extern s32 B_00452170;
+extern SLOTHEAP B_004520A8;
+extern SLOTHEAP B_004520D0;
+extern SLOTHEAP B_004520F8;
+extern SLOTHEAP B_00452120;
+extern SLOTHEAP B_00452148;
+extern SLOTHEAP B_00452170;
 
 /* The file's static initializer: the shared slot heaps, created by the first file that asks. */
 void StaticInitSensor(s32 initialize, s32 priority) {

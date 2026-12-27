@@ -1,24 +1,27 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "clock.h"
 #include "murray.h"
-extern "C" char B_003DD490[];
+struct SW;
+extern "C" SW B_003DD490;
 extern "C" int D_002C0908[][5];
 extern "C" int D_002C0948[][5];
 extern "C" const float RO_002C0900;
 
-extern "C" void *PpoSwFocusBase(void *);
-extern "C" int FSwHandsOff(void *);
-extern "C" int GetSmaCur(void *);
-extern "C" int GetSmaGoal(void *);
+struct PO;
+extern "C" PO *PpoSwFocusBase(SW *psw);
+extern "C" s32 FSwHandsOff(SW *psw);
+struct SMA;
+extern "C" int GetSmaCur(SMA *psma);
+extern "C" int GetSmaGoal(SMA *psma);
 struct JOY;
 extern "C" s32 FButtonPressedWithin(struct JOY *pjoy, u32 grfbtn, f32 dt);
-extern "C" void SetSmaGoal__FP3SMA3OID(void *, int);
+extern "C" void SetSmaGoal__FP3SMA3OID(SMA *psma, int oid);
 
 void UpdateMurrayMash(MURRAY *pmurray)
 {
-    if (PpoSwFocusBase(B_003DD490) == pmurray && FSwHandsOff(B_003DD490) == 0) {
-        int oidGoal = GetSmaCur(pmurray->field_0x1034);
-        if (oidGoal == GetSmaGoal(pmurray->field_0x1034) && oidGoal < 0x1D0 && oidGoal >= 0x1CB) {
+    if (PpoSwFocusBase(&B_003DD490) == pmurray && FSwHandsOff(&B_003DD490) == 0) {
+        int oidGoal = GetSmaCur((SMA *)pmurray->field_0x1034);
+        if (oidGoal == GetSmaGoal((SMA *)pmurray->field_0x1034) && oidGoal < 0x1D0 && oidGoal >= 0x1CB) {
             pmurray->tMashLeft -= g_2dded0.dt;
             if (FButtonPressedWithin(pmurray->pjoy, 0xF0, 0.0f)) {
                 pmurray->cMashLeft -= 1;
@@ -34,7 +37,7 @@ void UpdateMurrayMash(MURRAY *pmurray)
             }
             if (pmurray->psmaPartner != 0)
                 SetSmaGoal__FP3SMA3OID(pmurray->psmaPartner, oidGoal);
-            SetSmaGoal__FP3SMA3OID(pmurray->field_0x1034, oidGoal);
+            SetSmaGoal__FP3SMA3OID((SMA *)pmurray->field_0x1034, oidGoal);
         }
     }
 }

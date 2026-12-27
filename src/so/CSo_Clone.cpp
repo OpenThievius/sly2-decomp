@@ -42,7 +42,7 @@ void CLo_Clone(LO *plo, LO *ploBase);
 void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *preq, void *pvSource);
 void *AllocateBackMemory(ALLOCREQ *preq);
 ACT *PactClone(ACT *pact, SO *pso, XF *pxf);
-void InsertXfAct(SO *pso, XF *pxf, ACT *pact);
+void InsertXfAct(ALO *palo, XF *pxf, ACT *pact);
 void CloneGlobset(void *pglobset, SO *pso, SO *psoBase);
 void ClearDle__FP3DLE(void *pdle);
 void CloneGeom(GEOMSHAPE *source, MATRIX4 *transform, GEOMSHAPE *clone);
@@ -144,7 +144,7 @@ extern "C" void CSo_Clone(SO *pso, SO *psoBase)
                 apact[iactFill++] = pact;
             pxf->pactFirst = 0;
             for (int iact = cact - 1; iact >= 0; iact--)
-                InsertXfAct(pso, pxf, PactClone(apact[iact], pso, pxf));
+                InsertXfAct((ALO *)pso, pxf, PactClone(apact[iact], pso, pxf));
             CStackFrame_Destructor(frame, 2);
         }
     }

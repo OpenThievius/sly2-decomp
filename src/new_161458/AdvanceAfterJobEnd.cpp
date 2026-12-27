@@ -3,12 +3,13 @@
 #include "lo.h"
 #include "grfentry.h"
 #include "job.h"
+struct WARP;
 struct BQ;
 extern BQ B_002E1E88;
 extern "C" int FBootQueueHasEntries(BQ *);
 extern "C" void RunNextBootQueueEntry(BQ *);
 extern "C" void RequestTaskState(void *, int, JOB *);
-extern "C" void Warp_Start(LO *);
+extern "C" void Warp_Start(WARP *pwarp);
 void AdvanceAfterJobEnd(JOB *job)
 {
     if (FBootQueueHasEntries(&B_002E1E88)) {
@@ -25,6 +26,6 @@ void AdvanceAfterJobEnd(JOB *job)
             warp->pgrfentry->grf |= 0x100;
         else
             warp->grfSw |= 0x100;
-        Warp_Start(job->ploWarpEnd);
+        Warp_Start((WARP *)job->ploWarpEnd);
     }
 }

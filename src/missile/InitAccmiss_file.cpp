@@ -151,7 +151,7 @@ extern "C" QW PosLoWorld(void *);
 
 extern "C" QW *PmatLoWorld(void *);
 
-extern "C" void SetCmLookAt(CM *, float, float, QW, QW);
+extern "C" void SetCmLookAt(CM *pcm, QW posEye, QW posTarget, float dradPan, float dradTilt);
 
 extern "C" void SetCmFov(CM *, float);
 
@@ -179,7 +179,7 @@ extern "C" void CplcyCamobj_Update(CPLCYCAMOBJ *self)
     if (camobj->target) {
         QW eye = PosLoWorld(camobj);
         QW tgt = PosLoWorld(camobj->target);
-        SetCmLookAt(&B_002DDF40, 0.0f, 0.0f, eye, tgt);
+        SetCmLookAt(&B_002DDF40, eye, tgt, 0.0f, 0.0f);
     } else {
         QW *worldMatrix = PmatLoWorld(camobj);
         CameraRows rows;

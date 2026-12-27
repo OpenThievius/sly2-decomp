@@ -226,7 +226,7 @@ struct GLOBSETEXT : GLOBSET {
 
 extern "C" void *memset(void *, int, unsigned int);
 
-extern "C" SO *PloFindSwObject_thunk(SW *, int, int, void *);
+extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 
 extern "C" MATRIX4 InvertMatrix4Affine(const MATRIX4 *);
 
@@ -246,7 +246,7 @@ extern "C" void BindGlobset(GLOBSETEXT *pglobset)
         GLOBENTRY *pglobi = &pglobset->aglobi[iglob];
         for (int iweight = 0; iweight < pglob->cweight; iweight++) {
             GLOBWEIGHT *pweight = &pglobi->aweight[iweight];
-            SO *pso = PloFindSwObject_thunk(&B_003DD490, 4, pweight->oid, pglobset->palo);
+            SO *pso = (SO *)PloFindSwObject_thunk(&B_003DD490, 4, pweight->oid, pglobset->palo);
             pweight->pso = (s32)(uptr)pso;
             if (pso != 0)
                 pweight->pxf = (XF *)pso->PxfFromRef(pweight->ref);
@@ -269,7 +269,7 @@ extern "C" void BindGlobset(GLOBSETEXT *pglobset)
     }
 
     for (GLOBLINK *pglink = pglobset->plinkFirst; pglink != 0; pglink = pglink->pglinkNext) {
-        SO *pso = PloFindSwObject_thunk(&B_003DD490, 4, pglink->oid, pglobset->palo);
+        SO *pso = (SO *)PloFindSwObject_thunk(&B_003DD490, 4, pglink->oid, pglobset->palo);
         if (pso != 0)
             AttachPartToOscillator(pso, pglink);
     }
@@ -383,7 +383,7 @@ extern "C" void EndDmaCnt__4DMAS_167FC0(void *);
 
 extern "C" void CopyAb__FPvT0Ui_167FC0(void *, const void *, unsigned);
 
-extern "C" int CploFindSwObjectsByClass(SW *, int, int, int, int, void **);
+extern "C" int CploFindSwObjectsByClass(SW *psw, int grffso, int cid, LO *ploContext, int cploMax, LO **aplo);
 
 #define MAX_LIGHTS 0x180
 #define MAX_STATIC_LIGHTS 0x100
@@ -399,7 +399,7 @@ extern "C" void UploadRelightLights(void *vifs)
     AddDmaCnt__4DMAS_167FC0(vifs);
     WriteVifFlushA_167FC0(vifs);
     AddVifBaseOffset__4VIFSii_167FC0(vifs, 0x32, 0);
-    int count = CploFindSwObjectsByClass(&B_003DD490, 0x505, 4, 0, MAX_LIGHTS, (void **)lights);
+    int count = CploFindSwObjectsByClass(&B_003DD490, 0x505, 4, 0, MAX_LIGHTS, (LO **)((void **)lights));
     for (index = 0; index < count; index++) {
         light = lights[index];
         if (light->fDynamic == 0)
@@ -464,7 +464,8 @@ struct GLOBPACKET {
 
 extern "C" void CopyAb__FPvT0Ui(void *destination, void *source, unsigned int byteCount);
 
-extern "C" float GMaxAxisScale(MATRIX4 *);
+struct MATRIX3Q;
+extern "C" float GMaxAxisScale(const MATRIX3Q *pmat);
 
 extern "C" DRAWENTRY *AddDrawEntry(void);
 
@@ -561,7 +562,7 @@ extern "C" void func_001681F8(GLOBSET *pglobset)
                 VECTOR pos;
                 CopyAb__FPvT0Ui(&pos, psubglob->pos, sizeof(psubglob->pos));
                 *(QW *)&packet.bound = TransformPoint(*(QW *)&pos, packet.mat.row[0], packet.mat.row[1], packet.mat.row[2], packet.mat.row[3]);
-                packet.bound.radius = GMaxAxisScale(&packet.mat) * psubglob->radius;
+                packet.bound.radius = GMaxAxisScale((const MATRIX3Q *)&packet.mat) * psubglob->radius;
             }
             u32 *ptag = BeginTag(&g_2dea28);
             *g_2dea28.pwCur = 0x6C06C301;
@@ -749,7 +750,7 @@ extern "C" void RenderGlobset(GLOBSETEXT *pglobset, MATRIX4 *pmatDraw, float uAl
     float radius = pglobset->radius;
     if (pmatDraw != 0) {
         pos = TransformPoint(pos, pmatDraw->row[0], pmatDraw->row[1], pmatDraw->row[2], pmatDraw->row[3]);
-        radius *= GMaxAxisScale(pmatDraw);
+        radius *= GMaxAxisScale((const MATRIX3Q *)pmatDraw);
     }
     if (pglobset->bits.fClampBound && pro->pmatBound != 0)
         pos = func_00167DA0(pro->pmatBound, pos, &radius);
@@ -789,7 +790,7 @@ extern "C" void RenderGlobset(GLOBSETEXT *pglobset, MATRIX4 *pmatDraw, float uAl
         VECTOR posLocal;
         CopyAb__FPvT0Ui(&posLocal, psubglob->pos, sizeof(psubglob->pos));
         posGlob = TransformPoint(*(QW *)&posLocal, matGlob.row[0], matGlob.row[1], matGlob.row[2], matGlob.row[3]);
-        float radiusGlob = GMaxAxisScale(&matGlob) * psubglob->radius;
+        float radiusGlob = GMaxAxisScale((const MATRIX3Q *)&matGlob) * psubglob->radius;
         if ((pglobi->grf & 7) == 2 && pro->pmatBound != 0)
             posGlob = func_00167DA0(pro->pmatBound, posGlob, &radiusGlob);
         float uVisibleGlob;
@@ -1307,9 +1308,10 @@ extern "C" void EndDmaCnt__4DMAS(DMAS *);
 
 extern "C" void AddDmaRet__4DMAS(DMAS *);
 
-extern "C" void AddDmaRefs__4DMASiP2QW(VIFS *, int, void *);
+struct DMAS;
+extern "C" void AddDmaRefs__4DMASiP2QW(DMAS *dmas, int quadwordCount, QW *data);
 
-extern "C" void DMAS_DetachCopyPermanent(void *, void *, void *, void *);
+extern "C" void DMAS_DetachCopyPermanent(DMAS *dmas, int *quadwordCount, void **quadwords, void **copy);
 
 extern "C" void Align__4VIFSi(VIFS *, int);
 
@@ -1346,19 +1348,19 @@ extern "C" int func_00169988_16A000(const void *, const void *);
 
 extern "C" COLORMAP *func_0016C8E0_16A000(GLOBSETEXT *, void *);
 
-extern "C" void InitSl(void *, int);
+extern "C" void InitSl(SL *psl, s32 ibSle);
 
-extern "C" void AppendSlEntry(void *, void *);
+extern "C" void AppendSlEntry(SL *psl, void *pv);
 
 extern "C" SHD *PshdFromIndex(int);
 
 extern "C" SHD *PshdFindShader__F3OID(int);
 
-extern "C" int func_001EC688(void *, int, int, void *);
+extern "C" s32 func_001EC688(SHD *pshd, s32 ipart, s32 iqw, VIFS *pvifs);
 
 extern "C" int func_001EC6D0(SHD *, int, int, VIFS *);
 
-extern "C" int func_001ED960(MAT *, int, VIFS *);
+extern "C" int func_001ED960(SAA *saa, int address, void *vifs);
 
 extern "C" void FilterColorRgba8_1ed278(RGBA *);
 
@@ -1558,7 +1560,7 @@ extern "C" void LoadGlobFromBrx(GLOBSETEXT *const pglobset, GLOBRECBITS *pglob, 
             plink->grf |= 0x100;
         if (plink->fPlain != 0)
             plink->grf |= 0x200;
-        InitSl(&plink->psleFirst, 0x18);
+        InitSl((SL *)&plink->psleFirst, 0x18);
         plink->cqw = cqw;
         if (plink->fRelative != 0)
             cqw += plink->cmat * 4;
@@ -1794,7 +1796,7 @@ extern "C" void LoadGlobFromBrx(GLOBSETEXT *const pglobset, GLOBRECBITS *pglob, 
                 }
                 if (pdesc->qwMat == 0) {
                     pdesc->qwMat = qw;
-                    qw += func_001ED960(psm->pmat, qw, &vifs);
+                    qw += func_001ED960((SAA *)psm->pmat, qw, &vifs);
                 }
             }
             qw++;
@@ -1848,7 +1850,7 @@ extern "C" void LoadGlobFromBrx(GLOBSETEXT *const pglobset, GLOBRECBITS *pglob, 
                 }
             } else {
                 Align__4VIFSi(&vifs, 0);
-                AddDmaRefs__4DMASiP2QW(&vifsRefs, (vifs.pbCur - pbRef) >> 4, pbRef);
+                AddDmaRefs__4DMASiP2QW(&vifsRefs, (vifs.pbCur - pbRef) >> 4, (QW *)pbRef);
                 pbRef = vifs.pbCur;
                 AddDmaCnt__4DMAS(&vifsRefs);
                 UnpackHelper__4VIFS3UPKiiPiPPUi(&vifsRefs, 0xF, psm->cvtx, pdesc->base + 1, 0, &psm->apixel);
@@ -1878,7 +1880,7 @@ extern "C" void LoadGlobFromBrx(GLOBSETEXT *const pglobset, GLOBRECBITS *pglob, 
             if (pglobi->plink != 0) {
                 int qwMat = pdesc->qwWeight;
                 SLE *psle = (SLE *)PvAllocSwClearReq(sizeof(SLE));
-                AppendSlEntry(&pglobi->plink->psleFirst, psle);
+                AppendSlEntry((SL *)&pglobi->plink->psleFirst, psle);
                 psle->cvtx = psm->cvtx;
                 psle->apos = (u32)psm->apos;
                 for (int imat = 0; imat < pglobi->plink->cmat; imat++) {
@@ -2104,14 +2106,14 @@ extern "C" void LoadGlobFromBrx(GLOBSETEXT *const pglobset, GLOBRECBITS *pglob, 
     if (pglob->grf & GLOBREC_OWNS_DMA) {
         EndDmaCnt__4DMAS(&vifs);
         AddDmaRet__4DMAS(&vifs);
-        DMAS_DetachCopyPermanent(&vifs, &cqwDetach, &qwFrom, &qwTo);
+        DMAS_DetachCopyPermanent(&vifs, (int *)&cqwDetach, (void **)&qwFrom, (void **)&qwTo);
         pglob->dma = cqwDetach;
         pglobi->pvDma = qwTo;
     } else {
         Align__4VIFSi(&vifs, 0);
-        AddDmaRefs__4DMASiP2QW(&vifsRefs, (vifs.pbCur - pbRef) >> 4, pbRef);
+        AddDmaRefs__4DMASiP2QW(&vifsRefs, (vifs.pbCur - pbRef) >> 4, (QW *)pbRef);
         AddDmaRet__4DMAS(&vifsRefs);
-        DMAS_DetachCopyPermanent(&vifs, &cqwDetach, &qwFrom, &qwTo);
+        DMAS_DetachCopyPermanent(&vifs, (int *)&cqwDetach, (void **)&qwFrom, (void **)&qwTo);
         if (pglobi->psaa != 0) {
             pglobi->psaa->cqwDetach = cqwDetach;
             pglobi->psaa->qwTo = qwTo;
@@ -2257,11 +2259,11 @@ extern "C" void EndDmaCnt__4DMAS_16CAA0(void *);
 
 extern "C" void AddDmaRet__4DMAS_16CAA0(void *);
 
-extern "C" void DMAS_DetachCopyPermanent(void *, void *, void *, void *);
+extern "C" void DMAS_DetachCopyPermanent(DMAS *dmas, int *quadwordCount, void **quadwords, void **copy);
 
 extern "C" SHD *PshdFromIndex(int);
 
-extern "C" int func_001EC688(void *, int, int, void *);
+extern "C" s32 func_001EC688(SHD *pshd, s32 ipart, s32 iqw, VIFS *pvifs);
 
 extern "C" void func_001699E8_16CAA0(void *, GLOBREC *, GLOBINFO *, SUBGLOB *, int, int, int, int, BufferedStream *);
 
@@ -2332,7 +2334,7 @@ extern "C" void LoadGlobStreamedFromBrx(GLOBSETEXT *pglobset, GLOBREC *pglob, GL
         SHD *pshd = PshdFromIndex(ReadBufferedU16_16CAA0(pbis));
         for (; i < pshd->cpart; i++) {
             punpack->ashd[i] = qw;
-            qw += func_001EC688(pshd, i, qw, work.vifs);
+            qw += func_001EC688(pshd, i, qw, (VIFS *)work.vifs);
         }
         int cvtx = ReadBufferedU8_16CAA0(pbis);
         AddVifStcycl__4VIFSii_16CAA0(work.vifs, 1, 2);
@@ -2372,12 +2374,12 @@ extern "C" void LoadGlobStreamedFromBrx(GLOBSETEXT *pglobset, GLOBREC *pglob, GL
     }
     EndDmaCnt__4DMAS_16CAA0(work.vifs);
     AddDmaRet__4DMAS_16CAA0(work.vifs);
-    DMAS_DetachCopyPermanent(work.vifs, &pglob->dma, &qwTo, &pglobi->dma);
+    DMAS_DetachCopyPermanent((DMAS *)work.vifs, (int *)&pglob->dma, (void **)&qwTo, (void **)&pglobi->dma);
     func_001699E8_16CAA0(pglobset, pglob, pglobi, psubglob, cinstance, 0, 0, 0, pbis);
     CStackFrame_Destructor(&work.frame, 2);
 }
 
-extern "C" float func_002599D8(VECTOR *);
+extern "C" f32 func_002599D8(f32 *arg0);
 
 extern "C" f32 func_002599E0(struct VECTOR *pvector);
 
@@ -2388,7 +2390,7 @@ extern "C" void func_001699E8(void *, GLOBREC *, GLOBINFO *, SUBGLOB *, int, int
 /* writes a stream position into an unpacked vertex, whose fourth word the caller sets */
 static inline void SetVertexPos(VECTOR *pvtx, VECTOR pos)
 {
-    float x = func_002599D8(&pos);
+    float x = func_002599D8((f32 *)&pos);
     float y = func_002599E0(&pos);
     float z = func_002599E8(&pos);
     pvtx->x = x;
@@ -2512,7 +2514,7 @@ extern "C" void LoadGlobIndexedFromBrx(GLOBSETEXT *pglobset, GLOBREC *pglob, GLO
     }
     EndDmaCnt__4DMAS(&vifs);
     AddDmaRet__4DMAS(&vifs);
-    DMAS_DetachCopyPermanent(&vifs, &pglob->dma, &qwTo, &pglobi->dma);
+    DMAS_DetachCopyPermanent(&vifs, (int *)&pglob->dma, (void **)&qwTo, (void **)&pglobi->dma);
     func_001699E8(pglobset, pglob, pglobi, psubglob, cinstance, 0, 0, 0, pbis);
 }
 
@@ -2539,7 +2541,7 @@ extern "C" void PackAD__4GIFSll(GIFS *, int, s64);
 
 extern "C" void ListUV__4GIFSii(GIFS *, int, int);
 
-extern "C" void GIFS_ListXYZ(GIFS *, int, int, int);
+extern "C" void GIFS_ListXYZ(GIFS *gifs, s32 x, s32 y, s64 z);
 
 extern "C" void func_0016D698(int, GIFS *, void **);
 
@@ -2736,7 +2738,7 @@ extern "C" void EndDmaCnt__4DMAS_16DD58(void *);
 
 extern "C" void EndPrim__4GIFSi_16DD58(GIFS *, int);
 
-extern "C" void GIFS_ListXYZ(GIFS *, int, int, int);
+extern "C" void GIFS_ListXYZ(GIFS *gifs, s32 x, s32 y, s64 z);
 
 extern "C" void ListUV__4GIFSii_16DD58(GIFS *, int, int);
 
@@ -3111,7 +3113,7 @@ extern "C" void LoadGlobSkinnedFromBrx(GLOBSETEXT *pglobset, GLOBREC *pglob, GLO
     }
     EndDmaCnt__4DMAS(&vifs);
     AddDmaRet__4DMAS(&vifs);
-    DMAS_DetachCopyPermanent(&vifs, &pglob->dma, &qwTo, &pglobi->dma);
+    DMAS_DetachCopyPermanent(&vifs, (int *)&pglob->dma, (void **)&qwTo, (void **)&pglobi->dma);
     func_001699E8(pglobset, pglob, pglobi, psubglob, cinstance, 0, 0, 0, pbis);
 }
 
@@ -3161,7 +3163,7 @@ extern "C" void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
 
 extern "C" void func_001EC740(int, int, int, void *, void *);
 
-extern "C" SAA *func_001ED850(SAA *);
+extern "C" void *func_001ED850(BASIC *pobj);
 
 static inline void *PvAllocSwCopy(int cb, void *pv)
 {
@@ -3198,7 +3200,7 @@ extern "C" void CloneGlobset(GLOBSETEXT *pglobset, SO *psoNew, SO *psoBase)
         SAA *psaa = pglobi->psaa;
         int fCloneSaa = psaa != 0 && (psaa->field_0x20 & 4);
         if (fCloneSaa) {
-            SAA *psaaNew = func_001ED850(psaa);
+            SAA *psaaNew = (SAA *)func_001ED850(psaa);
             for (int ipsaa = 0; ipsaa < pglobset->cpsaa; ipsaa++) {
                 if (pglobset->apsaa[ipsaa] == pglobi->psaa) {
                     pglobset->apsaa[ipsaa] = psaaNew;
@@ -3253,7 +3255,7 @@ extern "C" void CloneGlobset(GLOBSETEXT *pglobset, SO *psoNew, SO *psoBase)
 
 extern "C" void RemoveAloFromRenderTree(SO *pso);
 
-extern "C" float func_002599D8(VECTOR *);
+extern "C" f32 func_002599D8(f32 *arg0);
 
 extern "C" f32 func_002599E0(struct VECTOR *pvector);
 
@@ -3271,7 +3273,7 @@ void func_0016EF00(GLOBSET *pglobset, int isubglob)
     pglobset->radius = RADIUS_NEVER_CULLED;
     SUBGLOB *psubglob = pglobset->asubglob + isubglob;
     VECTOR posWorld = g_2a2dd0;
-    float x = func_002599D8(&posWorld);
+    float x = func_002599D8((f32 *)&posWorld);
     float y = func_002599E0(&posWorld);
     float z = func_002599E8(&posWorld);
     psubglob->radius = RADIUS_NEVER_CULLED;
@@ -3279,7 +3281,7 @@ void func_0016EF00(GLOBSET *pglobset, int isubglob)
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 
@@ -3293,17 +3295,17 @@ extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
 
-extern s32 B_004520A8;
+extern struct SLOTHEAP B_004520A8;
 
-extern s32 B_004520D0;
+extern struct SLOTHEAP B_004520D0;
 
-extern s32 B_004520F8;
+extern struct SLOTHEAP B_004520F8;
 
-extern s32 B_00452120;
+extern struct SLOTHEAP B_00452120;
 
-extern s32 B_00452148;
+extern struct SLOTHEAP B_00452148;
 
-extern s32 B_00452170;
+extern struct SLOTHEAP B_00452170;
 
 extern s32 g_2deb50;
 

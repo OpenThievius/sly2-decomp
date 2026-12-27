@@ -1,22 +1,27 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "sly.h"
-extern "C" void *PasegAttachBase(void *, int *);
-extern "C" void *bevy_player_p7_damage_1a23f8(void *, int *);
-extern "C" void *func_0019C870(void *, int *);
-extern "C" void func_00203D00(SLY *, void *, int);
+struct ATTACH;
+extern "C" void *PasegAttachBase(ATTACH *attach, int *secondary);
+struct JTZAP;
+extern "C" void *bevy_player_p7_damage_1a23f8(JTZAP *pzap, int *out);
+struct JMP;
+extern "C" void *func_0019C870(JMP *pjmp, int *pgrf);
+struct STEP;
+struct GEOM;
+extern "C" void func_00203D00(STEP *pstep, GEOM *pgeomSource, int fRecompute);
 void BindJtStepAseg(SLY *self) {
     int secondary = 0;
     void *paseg;
     switch (self->jts) {
     case 7:
-        paseg = PasegAttachBase(self->PvAttach(), &secondary);
+        paseg = PasegAttachBase((ATTACH *)self->PvAttach(), &secondary);
         break;
     case 4:
-        paseg = bevy_player_p7_damage_1a23f8(self->PvZap(), &secondary);
+        paseg = bevy_player_p7_damage_1a23f8((JTZAP *)self->PvZap(), &secondary);
         break;
     case 2:
-        paseg = func_0019C870(self->PvJmp(), &secondary);
+        paseg = func_0019C870((JMP *)self->PvJmp(), &secondary);
         break;
     case 21:
     case 22:
@@ -27,5 +32,5 @@ void BindJtStepAseg(SLY *self) {
         break;
     }
     if (!paseg) paseg = self->apasegJts[0];
-    func_00203D00(self, paseg, secondary);
+    func_00203D00(self, (GEOM *)paseg, secondary);
 }

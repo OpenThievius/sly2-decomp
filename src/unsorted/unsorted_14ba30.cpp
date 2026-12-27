@@ -22,19 +22,20 @@ extern "C" int B_003DD0E4;
 
 extern "C" unsigned char B_002DD680[];
 
-extern "C" char B_003DA4F0[];
+struct MENU;
+extern "C" MENU B_003DA4F0;
 
 extern "C" unsigned RO_002A2E68[];
 
-extern "C" char RO_002A2E50[];
+extern "C" unsigned char RO_002A2E50[];
 
-extern "C" void func_001DD6C8(void *);
+extern "C" void func_001DD6C8(MENU *menu);
 
-extern "C" void func_001DD728(void *);
+extern "C" void func_001DD728(MENU *menu);
 
-extern "C" int func_001DD780(void *);
+extern "C" bool func_001DD780(MENU *menu);
 
-extern "C" int sceCdRead(int, int, void *, void *);
+extern "C" int sceCdRead(int lsn, int sectors, void *buffer, unsigned char *mode);
 
 int FValidCdMmode__Fv(void);
 
@@ -48,13 +49,13 @@ void UpdateCd__Fv(void)
     case 3:
         if (B_003DD0E4) {
             if (!FValidCdMmode__Fv()) {
-                func_001DD6C8(B_003DA4F0);
+                func_001DD6C8(&B_003DA4F0);
                 g_2bd4c0 = 1;
             }
         }
         break;
     case 1:
-        if (func_001DD780(B_003DA4F0)) {
+        if (func_001DD780(&B_003DA4F0)) {
             lsn = g_2a2e5c;
             lsn += 0xCA0;
             if (FValidCdMmode__Fv()) {
@@ -77,7 +78,7 @@ void UpdateCd__Fv(void)
             } while (n != -1);
             int next = 1;
             if (crc == (unsigned)g_2a2e60) {
-                func_001DD728(B_003DA4F0);
+                func_001DD728(&B_003DA4F0);
                 next = 3;
             }
             g_2bd4c0 = next;

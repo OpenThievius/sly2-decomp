@@ -87,7 +87,7 @@ extern "C" {
 extern SNDSYSTEM B_003DD040;
 extern SW B_003DD490;
 extern QW g_2a2dd0;
-void ApplyAsegToHandle(ASEG *, JT *, int, ASEGA **, float, float);
+void ApplyAsegToHandle(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega);
 void DecrementSwBinocCount(SW *);
 void DecrementSwHandsOff__FP2SW(SW *);
 void IncrementSwBinocCount(SW *);
@@ -224,7 +224,7 @@ extern "C" void SetBinocState(BINOC *binoc, int state)
     }
     if (paseg && binoc->pjt->Slot94() == 0)
         paseg = 0;
-    ApplyAsegToHandle(paseg, binoc->pjt, 1, &binoc->pasega, 0.0f, 1.0f);
+    ApplyAsegToHandle(paseg, (ALO *)binoc->pjt, 0.0f, 1.0f, 1, &binoc->pasega);
 }
 
 extern "C" int FAsegaGone(ASEGA *);
@@ -321,7 +321,7 @@ extern "C" void PostBinocHudLoad(BINOCHUD *phud)
     SetBinocHudBlot_19D540(phud, phud->pblotB);
 }
 
-extern "C" void SeekBlotLabel(BLOT *, int, float);
+extern "C" void SeekBlotLabel(float fraction, BLOT *blot, int label);
 
 extern "C" void SetBlotState(BLOT *, int);
 
@@ -333,11 +333,11 @@ extern "C" void func_0019D948(BINOCHUD *);
 
 extern "C" void PlayBlotSpriteLabel(BLOT *blot, int label);
 
-extern "C" void func_00227788(void *);
+extern "C" void func_00227788(SUBTITLE *psubtitle);
 
 extern "C" char B_002DEB30[];
 
-extern "C" char B_004435F0[];
+extern "C" SUBTITLE B_004435F0;
 
 extern "C" void SetBinocHudState(BINOCHUD *phud, int state)
 {
@@ -358,11 +358,11 @@ extern "C" void SetBinocHudState(BINOCHUD *phud, int state)
             phud->pblotA->Select(-1);
             PlayBlotSpriteLabel(phud->pblotA, 0x352);
             PlayBlotSpriteLabel(phud->pblotA, 0x351);
-            SeekBlotLabel(phud->pblotA, 0x352, (phud->pbinoc->pjt->radHeading + PI) * (1.0f / (2 * PI)));
-            SeekBlotLabel(phud->pblotA, 0x351, phud->pbinoc->fov);
+            SeekBlotLabel((phud->pbinoc->pjt->radHeading + PI) * (1.0f / (2 * PI)), phud->pblotA, 0x352);
+            SeekBlotLabel(phud->pbinoc->fov, phud->pblotA, 0x351);
         }
         if (phud->pbinoc->mode == 1) {
-            func_00227788(B_004435F0);
+            func_00227788(&B_004435F0);
             if (phud->pblotCur != 0)
                 phud->pblotCur->Select(-1);
         }
@@ -505,7 +505,7 @@ void SetBinocHudBlot(BINOCHUD *phud, BLOT *pblot)
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 
@@ -519,17 +519,17 @@ extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
 
-extern s32 B_004520A8;
+extern SLOTHEAP B_004520A8;
 
-extern s32 B_004520D0;
+extern SLOTHEAP B_004520D0;
 
-extern s32 B_004520F8;
+extern SLOTHEAP B_004520F8;
 
-extern s32 B_00452120;
+extern SLOTHEAP B_00452120;
 
-extern s32 B_00452148;
+extern SLOTHEAP B_00452148;
 
-extern s32 B_00452170;
+extern SLOTHEAP B_00452170;
 
 void StaticInitSlotheaps_Steppipe(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {

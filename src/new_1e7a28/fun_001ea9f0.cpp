@@ -17,7 +17,7 @@ struct DMAS;
 void AllocStatic__4DMASiP2QW(DMAS *dmas, s32 quadwordCount, QW *memory);
 struct DMAS;
 void AddDmaCnt__4DMAS(DMAS *dmas);
-void AddDmaRefs__4DMASiP2QW(GIFS *, int, int *);
+void AddDmaRefs__4DMASiP2QW(DMAS *dmas, int quadwordCount, QW *data);
 void AddPrimPack__4GIFSiiUl(GIFS *, int, int, u64);
 void PackAD__4GIFSll(GIFS *, s64, s64);
 void EndGifPacket(GIFS *);
@@ -25,8 +25,9 @@ struct DMAS;
 void AddDmaEndTag(DMAS *dmas);
 void DetachPacketBuffer(GIFS *, int, int *);
 void BuildImageGifs__FiiiiiiP4GIFS(int, int, int, int, int, int, GIFS *);
-void ConvertHsv255ToRgb255(VECTOR *, VECTOR *);
-void SendGsPacketAndWait(DMACHANNEL *, int);
+void ConvertHsv255ToRgb255(QW *userHsv, float *userRgb);
+struct DMACHANNEL;
+void SendGsPacketAndWait(DMACHANNEL *channel, QW *packet);
 s64 AllocZpr(int, int);
 extern int D_002C3680[];
 void func_001EA9F0(SW *self, int arg1)
@@ -36,7 +37,7 @@ void func_001EA9F0(SW *self, int arg1)
         CLR colors[3];
         VECTOR rgb;
         for (int color = 0; color < 3; color++) {
-            ConvertHsv255ToRgb255(&((VECTOR *)&B_003DD490.ahsvClut)[color], &rgb);
+            ConvertHsv255ToRgb255((QW *)(&((VECTOR *)&B_003DD490.ahsvClut)[color]), (float *)&rgb);
             colors[color].Set((int)rgb.x | ((int)rgb.y << 8) | ((int)rgb.z << 16));
             alpha[color] = ((float *)((VECTOR *)&B_003DD490.ahsvClut))[color - 3] * 0.003921569f;
         }
@@ -82,14 +83,14 @@ void func_001EA9F0(SW *self, int arg1)
         AllocStatic__4DMASiP2QW(&gifs, 0x80, buffer);
         AddDmaCnt__4DMAS(&gifs);
         BuildImageGifs__FiiiiiiP4GIFS((int)((self->gs >> 37) & 0x3FFF), 1, 0, 0x10, 0x10, 0x40, &gifs);
-        AddDmaRefs__4DMASiP2QW(&gifs, 0x40, (int *)palette);
+        AddDmaRefs__4DMASiP2QW(&gifs, 0x40, (QW *)palette);
         AddPrimPack__4GIFSiiUl(&gifs, 0, 1, 0xE);
         PackAD__4GIFSll(&gifs, 0x3F, 0);
         PackAD__4GIFSll(&gifs, 0x61, 0);
         EndGifPacket(&gifs);
         AddDmaEndTag(&gifs);
         DetachPacketBuffer(&gifs, 0, &handle);
-        SendGsPacketAndWait(g_2de598, handle);
+        SendGsPacketAndWait(g_2de598, (QW *)handle);
     }
 }
 }

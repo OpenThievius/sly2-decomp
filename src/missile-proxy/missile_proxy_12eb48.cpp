@@ -12,13 +12,14 @@
 #include "stackframe.h"
 
 extern "C" {
-void InitXfm(void *);
+void InitXfm(XFM *pxfm);
 
-void func_001A6CA8(void *, s32);
+struct LOFREEZE;
+void func_001A6CA8(LOFREEZE *plo, int freezeMode);
 
 void func_0012EB48(void *pproxy) {
-    InitXfm(pproxy);
-    func_001A6CA8(pproxy, 0);
+    InitXfm((XFM *)pproxy);
+    func_001A6CA8((LOFREEZE *)pproxy, 0);
 }
 }
 
@@ -107,7 +108,8 @@ extern "C" void SetAmbVolume(AMB *, float);
 
 extern "C" void SetAmbPitch(AMB *, float);
 
-extern "C" void VirtualRefPtr_Assign(AMB **, AMB *);
+struct COUNTEDOBJ;
+extern "C" void VirtualRefPtr_Assign(COUNTEDOBJ **ppobj, COUNTEDOBJ *pobj);
 
 extern "C" void Proxy_AddAloHierarchy(PROXY *pproxy)
 {
@@ -119,7 +121,7 @@ extern "C" void Proxy_AddAloHierarchy(PROXY *pproxy)
         SetAmbRange(pamb, psnd->sStart, psnd->sFull);
         SetAmbVolume(pamb, psnd->uVolume);
         SetAmbPitch(pamb, psnd->uPitch);
-        VirtualRefPtr_Assign((AMB **)(isnd * 4 + (sptr)pproxy->apamb), pamb);
+        VirtualRefPtr_Assign((COUNTEDOBJ **)((isnd * 4 + (sptr)pproxy->apamb)), (COUNTEDOBJ *)pamb);
     }
 }
 

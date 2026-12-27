@@ -31,15 +31,17 @@ extern "C" s128 PosLoWorld(LO *plo);
 
 extern "C" void bevy_camera_follow_push_out(void *, QW, QW, void *, void *, int *, SOBSP ***);
 
-extern "C" QW FindCmClosestClearPos(int, SOBSP **, QW, float);
+struct BSPHOLDER;
+extern "C" QW FindCmClosestClearPos(int cpso, BSPHOLDER **apso, QW pos, float sRadius);
 
 extern "C" int FFindCmClearInterval(int, SOBSP **, QW, QW, float, float *, float *);
 
 extern "C" QW ComputePolarOffset(float, float, float);
 
+struct GEOM;
 extern "C" QW SquishCmEye(CM *, int, SOBSP **, void *, float, float, QW, QW);
 
-extern "C" int func_0014F030(void);
+extern "C" int func_0014F030(void* unused, BSPHOLDER* holder);
 
 extern "C" float FtndCptnSquishConstraint(void *, QW, void *, QW *);
 
@@ -60,7 +62,7 @@ extern "C" void FindCptnClearEyePosition(CPTNVIEW *pcptn, QW posCenter, QW posEy
     *(QW *)&posMin = VectorMiniXyz(posCenter, VectorMiniXyz(posEye, PosLoWorld(plo)));
     *(QW *)&posMax = VectorMaxXyz(posCenter, VectorMaxXyz(posEye, PosLoWorld(plo)));
     bevy_camera_follow_push_out(&B_003DD490, *(QW *)&posMin, *(QW *)&posMax, (void *)func_0014F030, 0, &cpso, &apso);
-    *(QW *)&posClear = FindCmClosestClearPos(cpso, apso, PosLoWorld(plo), 500.0f);
+    *(QW *)&posClear = FindCmClosestClearPos(cpso, (BSPHOLDER **)apso, PosLoWorld(plo), 500.0f);
     float uFrom;
     float uTo;
     FFindCmClearInterval(cpso, apso, *(QW *)&posClear, posEye, 0.0f, &uFrom, &uTo);

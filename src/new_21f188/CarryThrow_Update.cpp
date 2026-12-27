@@ -23,7 +23,7 @@ void CarryThrow_SetState(CARRYTHROW *, int);
 float atan2f(float, float);
 float RadYawSo(void *);
 float RadNormalize__Ff(float);
-void ReblendAsegbl(void *);
+void ReblendAsegbl(ASEGBL *pasegbl);
 int FAsegaGone(ASEGA *);
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
@@ -114,7 +114,7 @@ extern "C" void CarryThrow_Update(CARRYTHROW *pcarry)
                 float u = rad / pcarry->radTurnHold * 0.5f + 0.5f;
                 pcarry->agHold[3] = u;
                 pcarry->agHold[0] = 1.0f - u;
-                ReblendAsegbl(pcarry->pasegblHold);
+                ReblendAsegbl((ASEGBL *)pcarry->pasegblHold);
             }
             break;
         }

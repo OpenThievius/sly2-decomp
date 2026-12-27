@@ -16,7 +16,7 @@
 
 extern "C" {
 void SetJtLookTarget(JT *, int, LO *);
-void GetJtFocusScore(JT *, LO *, LO **, float *, float *);
+void GetJtFocusScore(JT *pjt, STEPGUARD *pguard, STEPGUARD **ppguardFocus, float *pscore, float *pdz);
 int FCheckLm__FP2LMf(LM *, float);
 void AddLookat(struct LOOKAT *plookat);
 void RemoveLookat(struct LOOKAT *plookat);
@@ -24,13 +24,13 @@ struct LO;
 s128 PosLoWorld(LO *plo);
 struct LO;
 QW ConvertAloPos(LO *from, LO *to, QW position);
-float ClampAngleToRange(LM *, float);
+float ClampAngleToRange(float *range, float angle);
 MATRIX3Q LoadRotateMatrixPanTilt(float, float);
 MATRIX3Q LoadRotateMatrixRad(QW, float);
 MATRIX3Q ConvertXfMat(XF *, XF *, const MATRIX3Q *);
 MATRIX3Q InverseOf(const MATRIX3Q &mat) asm("InvertMatrix3"); /* returned by value, as ConvertXfMat.cpp declares it */
-QW DecomposeRotateMatrixEuler(MATRIX3Q *);
-void func_0012D108(void *, QW);
+QW DecomposeRotateMatrixEuler(MATRIX3 *pmat);
+void func_0012D108(LOOKATGOAL *plookat, QW pos);
 extern int g_2dd640;
 extern SW B_003DD490;
 #ifdef __mips__
@@ -73,7 +73,7 @@ extern "C" void UpdateJtLookRig(JT *pjt)
             LO *ploBest = pjt->field_0x10DC;
             int kindBest = pjt->focusKind;
             if (ploBest)
-                GetJtFocusScore(pjt, ploBest, &pjt->ploLook, &scoreBest, 0);
+                GetJtFocusScore(pjt, (STEPGUARD *)ploBest, (STEPGUARD **)&pjt->ploLook, &scoreBest, 0);
             else
                 scoreBest = g_2a4d68;
             for (LOOKSPOT *plookspot = B_003E1474; plookspot; plookspot = (LOOKSPOT *)plookspot->dle.next) {
@@ -81,7 +81,7 @@ extern "C" void UpdateJtLookRig(JT *pjt)
                 float dz;
                 if (plookspot->kind < kindBest)
                     continue;
-                GetJtFocusScore(pjt, plookspot, &pjt->ploLook, &score, &dz);
+                GetJtFocusScore(pjt, (STEPGUARD *)plookspot, (STEPGUARD **)&pjt->ploLook, &score, &dz);
                 if (score > plookspot->scoreMax)
                     continue;
                 if (!FCheckLm__FP2LMf(&plookspot->lmHeight, dz))
@@ -97,7 +97,7 @@ extern "C" void UpdateJtLookRig(JT *pjt)
                 if (ploTarget) {
                     float scoreTarget;
                     float dzTarget;
-                    GetJtFocusScore(pjt, ploTarget, &pjt->ploLook, &scoreTarget, &dzTarget);
+                    GetJtFocusScore(pjt, (STEPGUARD *)ploTarget, (STEPGUARD **)&pjt->ploLook, &scoreTarget, &dzTarget);
                     if (kindBest < 2 || (kindBest == 2 && scoreTarget < scoreBest)) {
                         ploBest = ploTarget;
                         kindBest = 2;
@@ -124,8 +124,8 @@ extern "C" void UpdateJtLookRig(JT *pjt)
         AddLookat(pjt->plookat);
         QW pos = ConvertAloPos(0, pjt, PosLoWorld(pjt->ploLook));
         GetVectorAngles(pos, &radPan, &radTilt);
-        radPan = ClampAngleToRange(&pjt->lmPan, radPan);
-        radTilt = ClampAngleToRange(&pjt->lmTilt, radTilt);
+        radPan = ClampAngleToRange((float *)&pjt->lmPan, radPan);
+        radTilt = ClampAngleToRange((float *)&pjt->lmTilt, radTilt);
         float panMax = pjt->lmPan.gMax;
         float panMin = pjt->lmPan.gMin;
         float uPan;
@@ -145,5 +145,5 @@ extern "C" void UpdateJtLookRig(JT *pjt)
     else
         goal = TransformRows3(pjt->matLookRest, look);
     goal = ConvertXfMat(pjt->pxfRoot, pjt->plookat->pxf->pxfParent, &goal);
-    func_0012D108(pjt->plookat, DecomposeRotateMatrixEuler(&goal));
+    func_0012D108((LOOKATGOAL *)pjt->plookat, DecomposeRotateMatrixEuler((MATRIX3 *)&goal));
 }

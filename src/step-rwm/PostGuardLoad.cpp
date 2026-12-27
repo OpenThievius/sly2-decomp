@@ -2,12 +2,13 @@
 #include "sly2.h"
 #include "pmfarg.h"
 #include "stepguard.h"
+struct SOPROPERTY;
 /* The routine PostGuardLoad creates (class 0x71): its home follows LO's fields. */
 struct ROUTINE : LO { HOME *phome; };
 extern "C" {
 struct STEP;
 void PostStepLoad(STEP *pstep);
-void SetSoProperties(STEPGUARD *, int, void *);
+void SetSoProperties(SO *pso, int cproperty, const SOPROPERTY *aproperty);
 struct STEP;
 void SetStepGravityRatio__FP4STEPf(STEP *step, float ratio);
 void SetXfKind(STEPGUARD *, XF *, int);
@@ -18,13 +19,14 @@ void func_0020CE28(void *, STEPGUARD *);
 struct GUARDDAMAGE;
 void func_0020D1B0(GUARDDAMAGE *pdamage, STEPGUARD *pguard);
 void QueueSwCallback(void *, STEPGUARD *, PMFARG, int);
-ROUTINE *PloNew(int, int, int, int);
-void AddScriptGoto(LO *, int, int, float);
+LO *PloNew(int cid, SO *paloParent, int oid, int isplice);
+struct SCRIPT;
+void AddScriptGoto(f32 field_0x14, SCRIPT *pscript, int oid, int field_0x10);
 struct XF;
 struct SO;
 XF *func_001F4C58(SO *pso, int oid, int dof);
 void *func_0012DC18(STEPGUARD *, void *, int, int, int, QW);
-extern char D_002C3CF8[];
+extern SOPROPERTY D_002C3CF8[];
 extern char B_003DD490[];
 extern const PMFCONSTANT D_002A8608;
 extern QW RO_002A2DE0;
@@ -46,9 +48,9 @@ void PostGuardLoad(STEPGUARD *guard)
     func_0020D1B0(pdamage, guard);
     if (guard->pscope->field_0x24 == 0)
         QueueSwCallback(B_003DD490, guard, PMF_ARG(D_002A8608, D_002A8608.value), 0);
-    ROUTINE *routine = PloNew(0x71, 0, 0x2CB, -1);
+    ROUTINE *routine = (ROUTINE *)PloNew(0x71, 0, 0x2CB, -1);
     guard->field_0x2EC = routine;
-    AddScriptGoto(routine, -1, -1, 40.0f);
+    AddScriptGoto(40.0f, (SCRIPT *)routine, -1, -1);
     ROUTINE *created = (ROUTINE *)guard->field_0x2EC;
     guard->phome = created->phome;
     created->Remove();

@@ -4,6 +4,7 @@
 #include "xf.h"
 #include "blot.h"
 #include "amb.h"
+struct SMA;
 extern "C" {
 extern char B_002DEB30;
 extern QW g_2a2dd0;
@@ -13,7 +14,7 @@ void Mount_UpdateHealthBlot(MOUNT *);
 AMB *NewEmitter(int);
 void PauseAmb(AMB *);
 void SetEmitterUnpositioned(AMB *, LO *);
-void SetSmaGoal__FP3SMA3OID(void *, int);
+void SetSmaGoal__FP3SMA3OID(SMA *psma, int oid);
 struct SO;
 void SetSoCnstrForce(SO *pso, int cnstr);
 struct SO;
@@ -69,7 +70,7 @@ extern "C" void Mount_SetState(MOUNT *pmount, int newState)
     case 1: {
         for (int irec = 0; irec < pmount->crec; irec++) {
             if (pmount->arec[irec].psma != 0)
-                SetSmaGoal__FP3SMA3OID(pmount->arec[irec].psma, 0x66);
+                SetSmaGoal__FP3SMA3OID((SMA *)pmount->arec[irec].psma, 0x66);
         }
         break;
     }

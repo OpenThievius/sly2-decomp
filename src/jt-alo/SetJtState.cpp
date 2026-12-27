@@ -13,6 +13,12 @@
 #include "carrythrow.h"
 #include "jtpipe.h"
 #include "binoc.h"
+struct JTZAP;
+struct RUNBLEND;
+struct ATTACH;
+struct ORBIT;
+struct JMP;
+struct EXPL;
 
 /* SetJtState: leave the old state (jts), enter the new one, set the substate, stamp the times, set the lookats, start the state's
    sound and apply its animation (an ASEG or a state machine). */
@@ -55,12 +61,12 @@ void SetJtJtcs(SLY *psly, int jtcs);
 void ScheduleJtGlance(JT *pjt);
 struct AMB;
 AMB *NewEmitter(s32 sfxid);
-void SetEmitterUnpositioned(void *pemitter, void *palo);
-void SetAmbVolume(void *pamb, float uVolume);
-void SetAmbRange(void *pamb, float sStart, float sFull);
-void SetAmbPos(void *pamb, QW pos);
-void SendEmptyMessage(LO *pexpl);
-void SetJmpBodyState(void *pjmp, int state, int arg);
+void SetEmitterUnpositioned(AMB *pamb, LO *palo);
+void SetAmbVolume(AMB *pamb, float volume);
+void SetAmbRange(AMB *pamb, float lmMin, float lmMax);
+void SetAmbPos(AMB *pamb, QW pos);
+void SendEmptyMessage(EXPL *target);
+void SetJmpBodyState(JMP *pjmp, int jmpbs, void *param);
 struct BASIC;
 void UnsubscribeLoObject(BASIC *plo, BASIC *ploTarget);
 struct BASIC;
@@ -68,33 +74,33 @@ void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
 void RemoveXfAct(JT *pjt, void *pxf, void *pact);
 void InsertXfAct(JT *pjt, void *pxf, void *pact);
 void func_00140C88(JT *pjt, void *ptunnel);
-void SetJtZapState(void *pzap, int state);
-void bevy_player_p25_1375d0(void *p, int state);
-int bevy_player_p25_1374f0(void *p);
-void SetAttachSubstate(void *pattach, int state);
-void SetJtPipeState(void *ppipe, int state);
+void SetJtZapState(JTZAP *pzap, int state);
+void bevy_player_p25_1375d0(ORBIT *porbit, int side);
+int bevy_player_p25_1374f0(ORBIT *porbit);
+void SetAttachSubstate(ATTACH *pattach, int substate);
+void SetJtPipeState(JTPIPE *ppipe, int state);
 void func_001F2A60(JT *pjt, int arg);
-int FAsegaGone(void *pasega);
+s32 FAsegaGone(ASEGA *asega);
 void func_00209EE0(STEPGUARD *guard);
 void bevy_camera_follow_activity(void *mgr, int event, void *arg);
-void CarryThrow_SetState(void *pcarry, int state);
+void CarryThrow_SetState(CARRYTHROW *pcarry, int state);
 struct SO;
 void SetSoCnstrForce(SO *pso, int cnstr);
 int func_001430C8(JT *pjt);
 void func_00142868(JT *pjt, int f);
-void ResetRunBlendFootsteps(void *prunblend);
+void ResetRunBlendFootsteps(RUNBLEND *prunbl);
 QW PosJtHangGrip(JT *pjt);
 void UpdateJtHangPose(SLY *sly);
 struct STEP;
 void SetStepRadTarget(STEP *pstep, float rad);
-void SetBinocState(void *pbinoc, int state);
+void SetBinocState(BINOC *binoc, int state);
 void bevy_player_p13_18df50(JT *pjt, int arg);
 int FGadgetAcquired(int gadget);
 void func_0018E1E0(JT *pjt);
 void SetStepRadTargetDir(void *pstep, QW delta);
 void PredictAsegEffect(ASEG *paseg, JT *pjt, XF *arg2, XF *arg3, float t, float svt, EFFECT *peffect, int arg7);
 void Spire_FindClosestPoint(LO *pspire, QW pos, int arg2, void *presult, int arg4, int arg5);
-void ReblendAsegbl(void *pasegbl);
+void ReblendAsegbl(ASEGBL *pasegbl);
 void SetJtLookats(JT *pjt, int grf);
 void RetractAsega(LO *pasega);
 void RetractSma(LO *psma);
@@ -169,9 +175,9 @@ extern "C" void SetJtState(SLY *psly, int jtsNew, int jtbsNew)
                 }
             default: {
                 void *pemitter = NewEmitter(0x3D);
-                SetEmitterUnpositioned(pemitter, psly);
-                SetAmbVolume(pemitter, 0.7f);
-                SetAmbRange(pemitter, 500.0f, 1000.0f);
+                SetEmitterUnpositioned((AMB *)pemitter, psly);
+                SetAmbVolume((AMB *)pemitter, 0.7f);
+                SetAmbRange((AMB *)pemitter, 500.0f, 1000.0f);
                 break;
             }
             }
@@ -204,11 +210,11 @@ extern "C" void SetJtState(SLY *psly, int jtsNew, int jtbsNew)
                 }
                 if (pexpl != 0) {
                     pexpl->Add();
-                    SendEmptyMessage(pexpl);
+                    SendEmptyMessage((EXPL *)pexpl);
                     pexpl->Remove();
                 }
             }
-            SetJmpBodyState(psly->PvJmp(), -1, 0);
+            SetJmpBodyState((JMP *)psly->PvJmp(), -1, 0);
             break;
         }
         case 3: {
@@ -226,7 +232,7 @@ extern "C" void SetJtState(SLY *psly, int jtsNew, int jtbsNew)
             break;
         }
         case 8: {
-            SetJtPipeState(psly->PvPipe(), JTPIPES_Nil);
+            SetJtPipeState((JTPIPE *)psly->PvPipe(), JTPIPES_Nil);
             int jtcs = -1;
             if (jtsNew == 2 && psly->apasegHide[1] != 0) {
                 jtcs = 0xB;
@@ -235,16 +241,16 @@ extern "C" void SetJtState(SLY *psly, int jtsNew, int jtbsNew)
             break;
         }
         case 7:
-            SetAttachSubstate(psly->PvAttach(), -1);
+            SetAttachSubstate((ATTACH *)psly->PvAttach(), -1);
             break;
         case 4:
-            SetJtZapState(psly->PvZap(), -1);
+            SetJtZapState((JTZAP *)psly->PvZap(), -1);
             break;
         case 0x17:
-            CarryThrow_SetState(psly->PvCarry(), CARRYTHROWS_Nil);
+            CarryThrow_SetState((CARRYTHROW *)psly->PvCarry(), CARRYTHROWS_Nil);
             break;
         case 6:
-            bevy_player_p25_1375d0(psly->PvPart1FF0(), -1);
+            bevy_player_p25_1375d0((ORBIT *)psly->PvPart1FF0(), -1);
             break;
         case 9:
             psly->ptarget = 0;
@@ -288,7 +294,7 @@ extern "C" void SetJtState(SLY *psly, int jtsNew, int jtbsNew)
             break;
         }
         case 0x10:
-            if (psly->field_0x1030 != 0 && !FAsegaGone(psly->field_0x1030)) {
+            if (psly->field_0x1030 != 0 && !FAsegaGone((ASEGA *)psly->field_0x1030)) {
                 func_00209EE0(psly->field_0x10DC);
             }
             psly->field_0x1D2C = 0;
@@ -379,12 +385,12 @@ extern "C" void SetJtState(SLY *psly, int jtsNew, int jtbsNew)
             paseg = psly->field_0x1324;
             grfapl = 9;
             t = psly->uPhase * paseg->tLength;
-            ResetRunBlendFootsteps(psly->PvPart1320());
+            ResetRunBlendFootsteps((RUNBLEND *)psly->PvPart1320());
             break;
         case 6: {
             void *part = psly->PvPart1FF0();
             fKeepAnim = 1;
-            bevy_player_p25_1375d0(part, bevy_player_p25_1374f0(part));
+            bevy_player_p25_1375d0((ORBIT *)part, bevy_player_p25_1374f0((ORBIT *)part));
             break;
         }
         case 3: {
@@ -440,11 +446,11 @@ extern "C" void SetJtState(SLY *psly, int jtsNew, int jtbsNew)
             break;
         }
         case 8:
-            SetJtPipeState(psly->PvPipe(), JTPIPES_Mount);
+            SetJtPipeState((JTPIPE *)psly->PvPipe(), JTPIPES_Mount);
             fKeepAnim = 1;
             break;
         case 4:
-            SetBinocState(psly->PvBinoc(), BINOCS_Nil);
+            SetBinocState((BINOC *)psly->PvBinoc(), BINOCS_Nil);
             bevy_player_p13_18df50(psly, 0);
             break;
         case 7: {
@@ -491,7 +497,7 @@ extern "C" void SetJtState(SLY *psly, int jtsNew, int jtbsNew)
             paseg = psly->pasegRunC;
             grfapl = 9;
             t = psly->uPhase * paseg->tLength;
-            ResetRunBlendFootsteps(psly->PvPart1C30());
+            ResetRunBlendFootsteps((RUNBLEND *)psly->PvPart1C30());
             break;
         case 0x10:
             psly->fFocusBusy |= 4;
@@ -584,7 +590,7 @@ extern "C" void SetJtState(SLY *psly, int jtsNew, int jtbsNew)
             psly->field_0x202C = zero;
             psly->field_0x2014 = zero;
             psly->field_0x2020 = 1.0f;
-            ReblendAsegbl(psly->field_0x2038);
+            ReblendAsegbl((ASEGBL *)psly->field_0x2038);
             paseg = (ASEG *)psly->field_0x2038;
             SetStepRadTarget(psly, psly->pjoy->radStick);
             {
@@ -682,8 +688,8 @@ extern "C" void SetJtState(SLY *psly, int jtsNew, int jtbsNew)
     SetJtLookats(psly, grfLookats);
     if (sid != -1) {
         void *pemitter = NewEmitter(sid);
-        SetEmitterUnpositioned(pemitter, 0);
-        SetAmbPos(pemitter, PosLoWorld(psly));
+        SetEmitterUnpositioned((AMB *)pemitter, 0);
+        SetAmbPos((AMB *)pemitter, PosLoWorld(psly));
     }
     if (!fKeepAnim) {
         if (psly->field_0x1030 != 0) {

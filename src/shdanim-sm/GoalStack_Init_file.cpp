@@ -138,13 +138,13 @@ void func_001EEFB8(void) {
 }
 }
 
-extern "C" void AddGuardBusyGoal(void *);
+extern "C" void AddGuardBusyGoal(STEPGUARD *guard);
 
 extern "C" void func_001EEFC0(GOAL *goal) {
     if (goal->fActive == 0) {
         goal->fActive = 1;
         if (FIsBasicDerivedFrom(goal->pstep, CID_STEPGUARD) != 0) {
-            AddGuardBusyGoal(goal->pstep);
+            AddGuardBusyGoal((STEPGUARD *)goal->pstep);
         }
         for (GOAL *plink = goal->plink; plink != 0; plink = plink->plink) {
             plink->cActiveLinked++;
@@ -152,13 +152,13 @@ extern "C" void func_001EEFC0(GOAL *goal) {
     }
 }
 
-extern "C" void RemoveGuardBusyGoal(void *);
+extern "C" void RemoveGuardBusyGoal(STEPGUARD *guard);
 
 extern "C" void func_001EF038(GOAL *goal) {
     if (goal->fActive != 0) {
         goal->fActive = 0;
         if (FIsBasicDerivedFrom(goal->pstep, CID_STEPGUARD) != 0) {
-            RemoveGuardBusyGoal(goal->pstep);
+            RemoveGuardBusyGoal((STEPGUARD *)goal->pstep);
         }
         for (GOAL *plink = goal->plink; plink != 0; plink = plink->plink) {
             plink->cActiveLinked--;

@@ -49,7 +49,7 @@ SAA *func_001ED7A8(SAA *owner, BufferedStream *stream)
 }
 
 extern "C" {
-void AppendSlEntry(s32 *, void *);
+void AppendSlEntry(SL *psl, void *pv);
 
 void ClearSl(SL *psl);
 
@@ -58,9 +58,9 @@ void ClearSle(void *);
 void CopyAb__FPvT0Ui_1ED850(void *, void *, s32);
 
 #ifdef __mips__
-extern s32 B_003E159C;
+extern SL B_003E159C;
 #else
-#define B_003E159C (*(s32 *)&B_003DD490.slSaa)
+#define B_003E159C (*(SL *)&B_003DD490.slSaa)
 #endif
 
 /* clones a node: a byte copy, with an unpack list and a place in the world's list of its own */
@@ -96,14 +96,14 @@ struct SAAF {
     };
 };
 
-extern "C" void AppendSlEntry_1ED8E0(s32 *, SAA *);
+extern "C" void AppendSlEntry_1ED8E0(SL *, SAA *);
 
 extern "C" void InitSl(SL *, s32);
 
-extern "C" void PrependSlEntry(s32 *, SAA *);
+extern "C" void PrependSlEntry(SL *psl, void *pv);
 
 #ifdef __mips__
-extern "C" s32 B_003E159C;
+extern "C" SL B_003E159C;
 #else
 #endif
 
@@ -682,7 +682,8 @@ extern "C" void FlushSaaUnpacks(void) {
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
+struct SLOTHEAP;
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 
@@ -696,17 +697,17 @@ extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
 
-extern s32 B_004520A8;
+extern SLOTHEAP B_004520A8;
 
-extern s32 B_004520D0;
+extern SLOTHEAP B_004520D0;
 
-extern s32 B_004520F8;
+extern SLOTHEAP B_004520F8;
 
-extern s32 B_00452120;
+extern SLOTHEAP B_00452120;
 
-extern s32 B_00452148;
+extern SLOTHEAP B_00452148;
 
-extern s32 B_00452170;
+extern SLOTHEAP B_00452170;
 
 void AddRefSharedSlotheaps(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {

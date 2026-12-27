@@ -6,13 +6,13 @@
 #include "sly2.h"
 struct Bis;
 extern "C" {
-unsigned ReadBufferedU8(Bis *);
-int ReadBufferedS8(Bis *);
-int ReadBufferedS16(Bis *);
-int ReadBufferedS32(Bis *);
-float ReadBufferedFloat(Bis *);
+int ReadBufferedU8(BufferedStream *stream);
+int ReadBufferedS8(BufferedStream *stream);
+int ReadBufferedS16(BufferedStream *stream);
+int ReadBufferedS32(BufferedStream *stream);
+float ReadBufferedFloat(BufferedStream *stream);
 int ReadBufferedVector3(void *stream, void *destination);
-void ReadBufferedMatrix4(Bis *, MATRIX4 *);
+void ReadBufferedMatrix4(BufferedStream *stream, MATRIX4 *matrix);
 int ReadBufferedQuadratic(void *stream, void *destination);
 int ReadBufferedRange(void *stream, void *destination);
 void *AllocateZeroedFrontMemory(ALLOCREQ *);
@@ -22,18 +22,18 @@ void InsertXfAct(ALO *, XF *, ACT *);
 void LoadAloIkLimbs(ALO *, Bis *);
 struct SO;
 void LoadXfMirrors(SO *palo, Bis *pbis);
-void func_0021C888(ALO *, Bis *);
+void func_0021C888(SO *pso, BufferedStream *pbis);
 struct XF;
 void func_0022C818(void *palo, XF *pxf);
 void UpdateAloXfWorld(ALO *);
 extern char D_002CA6A0[], D_002CA7A0[], D_002CA7E0[], D_002CA820[];
 }
-static inline XF *ReadXf(ALO *palo, Bis *pbis)
+static inline XF *ReadXf(ALO *palo, BufferedStream *pbis)
 {
     int id = ReadBufferedS16(pbis);
     return (XF *)palo->PxfFromRef(id);
 }
-extern "C" void LoadAloFromBrx(ALO *palo, Bis *pbis)
+extern "C" void LoadAloFromBrx(ALO *palo, BufferedStream *pbis)
 {
     int ixf = 0;
     ALLOCREQ req;
@@ -166,8 +166,8 @@ extern "C" void LoadAloFromBrx(ALO *palo, Bis *pbis)
         }
     }
     UpdateAloXfWorld(palo);
-    LoadAloIkLimbs(palo, pbis);
-    LoadXfMirrors(palo, pbis);
+    LoadAloIkLimbs(palo, (Bis *)pbis);
+    LoadXfMirrors(palo, (Bis *)pbis);
     func_0021C888(palo, pbis);
     palo->pxfLinear = ReadXf(palo, pbis);
     palo->pxfAngular = ReadXf(palo, pbis);

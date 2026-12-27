@@ -26,15 +26,17 @@ struct TARGET : LO {
 };
 
 extern "C" {
-JT *PpoSwFocusBase(SW *);
+struct PO;
+PO *PpoSwFocusBase(SW *psw);
 struct LO;
 s128 PosLoWorld(LO *plo);
 float GRandInRange(float, float);
 int FSwHandsOff(SW *);
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
-void func_00208540(STEPGUARD *, LO *);
-int CploFindSwObjectsByClass(SW *, int, int, LO *, int, TARGET **);
+struct STEPGUARDVIEW;
+void func_00208540(struct STEPGUARDVIEW *pguard, struct BASIC *pbasicAlert);
+int CploFindSwObjectsByClass(SW *psw, int grffso, int cid, LO *ploContext, int cploMax, LO **aplo);
 QW ComputeDirectionFromAngles(float, float, float);
 QW ComputePolarOffset(float, float, float);
 float atan2f(float, float);
@@ -71,7 +73,7 @@ static inline VectorHolder Difference(QW first, QW second)
    (in jmpState 0x11 the object goes to the top of the player's hull). */
 extern "C" void func_0014A4D0(GOALPATROL *pgoal)
 {
-    JT *pfocus = PpoSwFocusBase(&B_003DD490);
+    JT *pfocus = (JT *)PpoSwFocusBase(&B_003DD490);
     VectorHolder posFocus;
     posFocus.m_q = PosLoWorld(pfocus);
     VectorHolder posGuard;
@@ -94,7 +96,7 @@ extern "C" void func_0014A4D0(GOALPATROL *pgoal)
             }
             goto aim;
         }
-        func_00208540((STEPGUARD *)pgoal->pstep, pfocus);
+        func_00208540((struct STEPGUARDVIEW *)pgoal->pstep, pfocus);
         return;
     }
     {
@@ -112,7 +114,7 @@ extern "C" void func_0014A4D0(GOALPATROL *pgoal)
                         sRadius = poxa->sRadius;
                     }
                     TARGET *aptarget[8];
-                    int ctarget = CploFindSwObjectsByClass(&B_003DD490, 1, 0x12, pstg, 8, aptarget);
+                    int ctarget = CploFindSwObjectsByClass(&B_003DD490, 1, 0x12, pstg, 8, (LO **)aptarget);
                     int ctargetOn = 0;
                     for (int itarget = 0; itarget < ctarget; itarget++) {
                         TARGET *ptarget = aptarget[itarget];
@@ -159,5 +161,5 @@ extern "C" void func_0014A4D0(GOALPATROL *pgoal)
 aim:
     PATROLGUARD *pguard = (PATROLGUARD *)pgoal->pstep;
     pguard->ploLookAt->TranslateToPos(posAim);
-    func_00208540((STEPGUARD *)pgoal->pstep, ((PATROLGUARD *)pgoal->pstep)->ploLookAt);
+    func_00208540((struct STEPGUARDVIEW *)pgoal->pstep, ((PATROLGUARD *)pgoal->pstep)->ploLookAt);
 }

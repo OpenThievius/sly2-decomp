@@ -37,28 +37,30 @@ struct VOLUME : XFM {
 struct LO;
 extern "C" QW ConvertAloPos(LO *from, LO *to, QW position);
 
-extern "C" int PcgtPointInCbspQuick__FP4CBSPP6VECTOR(void *, int, QW);
+struct CBSP;
+extern "C" CBSP *PcgtPointInCbspQuick__FP4CBSPP6VECTOR(CBSP *pcbsp, CBSP *pcbspMax, QW pos);
 
 struct BufferedStream;
 
 extern "C" void LoadXfmFromBrx(XFM *pxfm, void *pbis);
 
-extern "C" void ReadMeshFromStream(BufferedStream *, VOLUMEGEOM *);
+struct GEOMSHAPE;
+extern "C" void ReadMeshFromStream(BufferedStream *stream, GEOMSHAPE *mesh);
 
 extern "C" void ReadFaceTree(BufferedStream *, VOLUMEGEOM *, void *);
 
-extern "C" QW ComputeVertexMinimum(s32, void *);
+extern "C" QW ComputeVertexMinimum(int count, QW *verts);
 
-extern "C" QW ComputeVertexMaximum(s32, void *);
+extern "C" QW ComputeVertexMaximum(int count, QW *verts);
 
 extern "C" void LoadVolumeFromBrx(VOLUME *pvolume, BufferedStream *pbis)
 {
     LoadXfmFromBrx(pvolume, pbis);
-    ReadMeshFromStream(pbis, &pvolume->geom);
+    ReadMeshFromStream(pbis, (GEOMSHAPE *)&pvolume->geom);
     ReadFaceTree(pbis, &pvolume->geom, pvolume->unknown_0xE0);
     if (pvolume->geom.cvert > 0) {
-        QW minimum = ComputeVertexMinimum(pvolume->geom.cvert, pvolume->geom.averts);
-        QW maximum = ComputeVertexMaximum(pvolume->geom.cvert, pvolume->geom.averts);
+        QW minimum = ComputeVertexMinimum(pvolume->geom.cvert, (QW *)pvolume->geom.averts);
+        QW maximum = ComputeVertexMaximum(pvolume->geom.cvert, (QW *)pvolume->geom.averts);
         VectorHolder half = VectorHolderFromFloat(0.5f);
         QW center = BlendX(half.m_q, minimum, half.m_q, maximum);
         pvolume->center = center;
@@ -75,12 +77,12 @@ extern "C" int func_00227C90(VOLUME *volume, QW pos)
     int outside = volume->radius < distance;
     if (outside)
         return 0;
-    return PcgtPointInCbspQuick__FP4CBSPP6VECTOR(volume->pbsp, 0x7FFFFFFF, local) != 0;
+    return PcgtPointInCbspQuick__FP4CBSPP6VECTOR((CBSP *)volume->pbsp, (CBSP *)0x7FFFFFFF, local) != 0;
 }
 
 extern "C" void *AllocateBackMemory(ALLOCREQ *);
 
-extern "C" int PruneBsp__FP3BSPP6VECTORfPP3BSP(BSP *, BSP *, QW, float, int *, void *);
+extern "C" s32 PruneBsp__FP3BSPP6VECTORfPP3BSP(BSP *pbsp, BSP *pbspMax, QW pos, float radius, s32 *pcbspLeft, BSP **ppbspNext);
 
 extern "C" int func_00227D20(VOLUME *pvolume, QW pos, float radius)
 {
@@ -99,7 +101,7 @@ extern "C" int func_00227D20(VOLUME *pvolume, QW pos, float radius)
     prequest->cbAlign = 0x10;
     void *pscratch = AllocateBackMemory(prequest);
     QW posLocal = ConvertAloPos(0, pvolume, pos);
-    int result = PruneBsp__FP3BSPP6VECTORfPP3BSP(pvolume->pbsp, (BSP *)0x7FFFFFFF, posLocal, radius, &cnode, &pscratch);
+    int result = PruneBsp__FP3BSPP6VECTORfPP3BSP(pvolume->pbsp, (BSP *)0x7FFFFFFF, posLocal, radius, &cnode, (BSP **)&pscratch);
     if (result == 0 || result == 2)
         fInside = 1;
     CStackFrame_Destructor(frame, 2);
@@ -107,9 +109,10 @@ extern "C" int func_00227D20(VOLUME *pvolume, QW pos, float radius)
 }
 
 extern "C" {
-void AppendDlEntry(s32 *, s32);
+struct DL;
+void AppendDlEntry(DL *pdl, void *pv);
 
-void func_001A6178();
+void func_001A6178(LO *plo);
 
 #ifdef __mips__
 extern s32 B_003E1480;
@@ -118,24 +121,25 @@ extern s32 B_003E1480;
 #endif
 
 void func_00227E20(s32 object) {
-    func_001A6178();
-    AppendDlEntry(&B_003E1480, object);
+    func_001A6178((LO *)object);
+    AppendDlEntry((DL *)&B_003E1480, (void *)object);
 }
 }
 
 extern "C" {
-void RemoveAloHierarchy();
+void RemoveAloHierarchy(LO *plo);
 
-void RemoveDlEntry(s32 *, s32);
+void RemoveDlEntry(DL *pdl, void *pv);
 
 void func_00227E58(s32 object) {
-    RemoveAloHierarchy();
-    RemoveDlEntry(&B_003E1480, object);
+    RemoveAloHierarchy((LO *)object);
+    RemoveDlEntry((DL *)&B_003E1480, (void *)object);
 }
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
+struct SLOTHEAP;
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 extern s32 B_002DD2E4;
@@ -143,12 +147,12 @@ extern s32 B_002DD2E8;
 extern s32 B_002DD2EC;
 extern s32 B_002DD2F0;
 extern s32 B_002DD2F4;
-extern s32 B_004520A8;
-extern s32 B_004520D0;
-extern s32 B_004520F8;
-extern s32 B_00452120;
-extern s32 B_00452148;
-extern s32 B_00452170;
+extern struct SLOTHEAP B_004520A8;
+extern struct SLOTHEAP B_004520D0;
+extern struct SLOTHEAP B_004520F8;
+extern struct SLOTHEAP B_00452120;
+extern struct SLOTHEAP B_00452148;
+extern struct SLOTHEAP B_00452170;
 
 void StaticInitSlotheaps_227e90(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {

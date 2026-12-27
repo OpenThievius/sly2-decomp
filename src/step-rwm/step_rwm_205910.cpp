@@ -20,7 +20,7 @@ extern "C" void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(MATRIX3Q *pmat, f
 
 extern "C" QW PosLoWorld(void *);
 
-extern "C" int FFindSurfaceAlongUp(QW *ppos, int, int, float, float);
+extern "C" int FFindSurfaceAlongUp(float sStart, float sEnd, QW *ppos, s64 fSteepOk, void *pfnFilter);
 
 extern "C" int FFilterHitTestDefault(void *, GEOM *);
 
@@ -96,7 +96,7 @@ extern "C" void func_00205910(STEP *step, LM *plm, int cpos, QW *apos)
         {
             VECTORQW pos;
             pos.q = TransformPoint(apos[ipos], mat.row[0], mat.row[1], mat.row[2], mat.row[3]);
-            if (FFindSurfaceAlongUp(&pos.q, 0, 0, plm->gMax, plm->gMin))
+            if (FFindSurfaceAlongUp(plm->gMax, plm->gMin, &pos.q, 0, 0))
                 *(QW *)&aposGround[ipos] = pos.q;
             else
             {

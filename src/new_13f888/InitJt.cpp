@@ -2,12 +2,18 @@
 #include "jt.h"
 extern "C" {
 void InitStep(STEP *pstep);
-void InitJmp(void *, void *);
-void InitAttach(void *, void *);
+struct JMP;
+void InitJmp(JMP *pjmp, JT *pjt);
+struct ATTACH;
+struct SLY;
+void InitAttach(ATTACH *pattach, SLY *pjt);
 void func_0019F3E8(void *, void *);
-void InitJtZap(void *, void *);
-void bevy_player_p15_binoc_default(void *, void *);
-void CarryThrow_Init(void *, void *);
+struct JTZAP;
+void InitJtZap(JTZAP *self, JT *pjt);
+void bevy_player_p15_binoc_default(BINOC *self, JT *pjt);
+struct CARRYTHROW;
+void CarryThrow_Init(CARRYTHROW *pcarry, JT *pjtOwner);
+struct JtPipe;
 void InitJtPipe(void *, void *);
 void func_00144638(void *, void *);
 struct SO;
@@ -16,12 +22,12 @@ void SetAloInteract(SO *alo, unsigned mask, unsigned value);
 void InitJt(JT *pjt)
 {
     InitStep(pjt);
-    InitJmp(pjt->PvJmp(), pjt);
-    InitAttach(pjt->PvAttach(), pjt);
+    InitJmp((JMP *)pjt->PvJmp(), pjt);
+    InitAttach((ATTACH *)pjt->PvAttach(), (SLY *)pjt);
     func_0019F3E8(pjt->PvPart9E0(), pjt);
-    InitJtZap(pjt->PvZap(), pjt);
-    bevy_player_p15_binoc_default(pjt->PvBinoc(), pjt);
-    CarryThrow_Init(pjt->PvCarry(), pjt);
+    InitJtZap((JTZAP *)pjt->PvZap(), pjt);
+    bevy_player_p15_binoc_default((BINOC *)pjt->PvBinoc(), pjt);
+    CarryThrow_Init((CARRYTHROW *)pjt->PvCarry(), pjt);
     InitJtPipe(pjt->PvPipe(), pjt);
     func_00144638(pjt->PvVjoy(), pjt);
     pjt->field_0x103C = 20.0f;

@@ -40,12 +40,13 @@ void MarkSoContactsSphereBsp(SW *psw, GEOM *pgeomSphere, GEOM *pgeomBsp, int cbs
 void MarkSoContactsBspBsp(SW *, GEOM *, GEOM *, int, BSP *, BSP *, XP **);
 void FreeSwMqList__FP2SWP2MQ(SW *, XP *);
 void SetAttachSubstate(ATTACH *, int);
-int FAsegaGone(void *);
+s32 FAsegaGone(ASEGA *asega);
 s32 FButtonPressedWithin(struct JOY *pjoy, u32 grfbtn, f32 dt);
 s32 GrfbtnVjoyPressedWithin(JOY *pjoy, u32 grfbtn, f32 dtWithin);
-void ClearVjoyPresses(JOY *, int);
-void SetJmpState(void *, int, int, void *);
-void StartBinoc(void *, int, void *, void *);
+void ClearVjoyPresses(char *pvjoy, int grfbtn);
+struct JMP;
+void SetJmpState(JMP *pjmp, int kind, int param, void *pvBody);
+void StartBinoc(BINOC *binoc, int mode, void *so, void *blot);
 void Carry_Attach(CARRYPART *, SO *);
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
@@ -98,13 +99,13 @@ extern "C" void UpdateAttachInput(ATTACH *pattach)
         switch (pattach->kind) {
         case 1:
             if (g_2dded0.t - pattach->tSubstate > 0.15f && FButtonPressedWithin(pjoy, 0x40, 0.25f)) {
-                SetJmpState(pattach->pjt->PvJmp(), 7, 0, pattach->ptarget);
+                SetJmpState((JMP *)pattach->pjt->PvJmp(), 7, 0, pattach->ptarget);
                 break;
             }
         binoc:
             if (GrfbtnVjoyPressedWithin(pjoy, 0x400, 0.15f) && pattach->pjt->FCanUseGadget(3)) {
-                ClearVjoyPresses(pjoy, 0x400);
-                StartBinoc(pattach->pjt->PvBinoc(), 0, 0, 0);
+                ClearVjoyPresses((char *)pjoy, 0x400);
+                StartBinoc((BINOC *)pattach->pjt->PvBinoc(), 0, 0, 0);
             }
             break;
         case 3:
@@ -121,11 +122,11 @@ extern "C" void UpdateAttachInput(ATTACH *pattach)
         case 8:
             switch (pattach->field_0x0C) {
             case 7:
-                if (FAsegaGone(pattach->pjt->field_0x1030))
+                if (FAsegaGone((ASEGA *)pattach->pjt->field_0x1030))
                     SetAttachSubstate(pattach, 9);
                 break;
             case 8:
-                if (FAsegaGone(pattach->pjt->field_0x1030))
+                if (FAsegaGone((ASEGA *)pattach->pjt->field_0x1030))
                     pattach->pjt->SetMode(0);
                 break;
             default: {
@@ -198,7 +199,7 @@ extern "C" void UpdateAttachInput(ATTACH *pattach)
             }
             break;
         case 10:
-            if (pattach->pjt->field_0x1030 == 0 || FAsegaGone(pattach->pjt->field_0x1030)) {
+            if (pattach->pjt->field_0x1030 == 0 || FAsegaGone((ASEGA *)pattach->pjt->field_0x1030)) {
                 pattach->pjt->SetMode(0);
             } else if (g_2dded0.t - pattach->t > D_FLT_002BF5B8 && (pattach->pjt->pjoy->uStick > 0.0f || (pattach->pjt->pjoy->grfbtn & (JOYBTN_Triangle | JOYBTN_Cross | JOYBTN_Square)))) {
                 pattach->pjt->SetMode(0);
@@ -207,7 +208,7 @@ extern "C" void UpdateAttachInput(ATTACH *pattach)
             break;
         case 11:
         case 12:
-            if (pattach->pjt->field_0x1030 == 0 || FAsegaGone(pattach->pjt->field_0x1030))
+            if (pattach->pjt->field_0x1030 == 0 || FAsegaGone((ASEGA *)pattach->pjt->field_0x1030))
                 pattach->pjt->SetMode(0);
             break;
         case 5:
@@ -228,10 +229,10 @@ extern "C" void UpdateAttachInput(ATTACH *pattach)
         default:
             if (FButtonPressedWithin(pjoy, 0x40, 0.1f)) {
             jump:
-                SetJmpState(pattach->pjt->PvJmp(), 1, 0, 0);
+                SetJmpState((JMP *)pattach->pjt->PvJmp(), 1, 0, 0);
             } else if (GrfbtnVjoyPressedWithin(pjoy, 0x400, 0.15f) && pattach->pjt->FCanUseGadget(3) && (pattach->kind == 0 || pattach->kind == 13)) {
-                ClearVjoyPresses(pjoy, 0x400);
-                StartBinoc(pattach->pjt->PvBinoc(), 0, 0, 0);
+                ClearVjoyPresses((char *)pjoy, 0x400);
+                StartBinoc((BINOC *)pattach->pjt->PvBinoc(), 0, 0, 0);
             } else if (pattach->noHold == 0 && (B_002DFBC4 & 1) == 0 && !(pjoy->grfbtn & JOYBTN_Circle)) {
                 pattach->pjt->SetMode(0);
             }

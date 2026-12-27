@@ -15,22 +15,28 @@ void BuildJtTargetList(void *pv, JT *pjt, int grf);
 float GLimitAbs__Fff(float, float);
 float RadNormalize__Ff(float);
 void SetAsegaSpeed(ASEGA *, float);
-void SetRunBlendU(void *, float);
-void SetSmaMask(void *, int);
+struct RUNBL;
+void SetRunBlendU(RUNBL *prunbl, float u);
+struct SMA;
+void SetSmaMask(SMA *psma, s32 mask);
 void SetStepRadTarget(STEP *, float);
 QW ComputePolarOffset(float, float, float);
 void SolvePlainBlendWeights(JT *, BLENDENTRY *, void *);
-void UpdateAttachMotion(void *);
+struct ATTACH;
+void UpdateAttachMotion(ATTACH *pattach);
 void UpdateBentleyActive(BENTLEY *);
 void UpdateBentleyBinoc(BENTLEY *);
-void UpdateJt(JT *);
-void UpdateRunBlendFootsteps(void *);
-void UpdateZapPost(void *);
-void bevy_player_p18_gadget_glide_steer(void *);
+void UpdateJt(JT *pjt, float dt);
+struct RUNBLEND;
+void UpdateRunBlendFootsteps(RUNBLEND *prunblend);
+struct JTZAP;
+void UpdateZapPost(JTZAP *pzap);
+struct JMPSTEER;
+void bevy_player_p18_gadget_glide_steer(JMPSTEER *pjmp);
 void func_00135EB0(BENTLEY *);
 int func_001430C8(JT *);
 void func_002046F0(void *pstep, void *plo);
-QW func_00204E38(JT *, ASEGA *, float);
+QW func_00204E38(float t, void *plo, ASEGA *asega);
 extern SW B_003DD490;
 extern float D_FLT_002BC934;
 extern CLQ D_FLT_002BC940;
@@ -63,9 +69,9 @@ static inline QW RotateIntoMatrix(const MATRIX3Q *pmat, QW v)
 }
 
 /* Bentley's update: after the shared player update and his state machine, each state sets the goal velocity and heading */
-extern "C" void UpdateBentley(BENTLEY *self)
+extern "C" void UpdateBentley(BENTLEY *self, float dt)
 {
-    UpdateJt(self);
+    UpdateJt(self, dt);
     if (((self->grfo >> 0x3C) & 1) == 0)
         return;
     BuildJtTargetList(&B_003DD490, self, 0xF8FE);
@@ -76,27 +82,27 @@ extern "C" void UpdateBentley(BENTLEY *self)
         if (self->field_0x181C)
             SetStepRadTarget(self, D_FLT_002BC934);
         else
-            SetSmaMask(self->field_0x1034, func_001430C8(self));
+            SetSmaMask((SMA *)self->field_0x1034, func_001430C8(self));
         break;
     case 1: {
         void *prunbl = self->PvBlendState1();
         SetStepRadTarget(self, self->pjoy->radStick);
-        SetRunBlendU(prunbl, 1.0f);
-        UpdateRunBlendFootsteps(prunbl);
+        SetRunBlendU((RUNBL *)prunbl, 1.0f);
+        UpdateRunBlendFootsteps((RUNBLEND *)prunbl);
         break;
     }
     case 7: {
         void *prunbl = self->PvBlendState7();
         SetStepRadTarget(self, self->pjoy->radStick);
-        SetRunBlendU(prunbl, self->pjoy->uStick);
-        UpdateRunBlendFootsteps(prunbl);
+        SetRunBlendU((RUNBL *)prunbl, self->pjoy->uStick);
+        UpdateRunBlendFootsteps((RUNBLEND *)prunbl);
         break;
     }
     case 2:
-        bevy_player_p18_gadget_glide_steer(self->PvJmp());
+        bevy_player_p18_gadget_glide_steer((JMPSTEER *)self->PvJmp());
         break;
     case 3:
-        UpdateAttachMotion(self->PvAttach());
+        UpdateAttachMotion((ATTACH *)self->PvAttach());
         break;
     case 5: {
         func_002046F0(self, self->field_0x10DC);
@@ -131,14 +137,14 @@ extern "C" void UpdateBentley(BENTLEY *self)
         break;
     case 10: {
         ASEGA *pasega = (ASEGA *)self->field_0x1030;
-        QW velocity = func_00204E38(self, pasega, pasega->tLocal);
+        QW velocity = func_00204E38(pasega->tLocal, self, pasega);
         VectorHolder scale = VectorHolderFromFloat(-1.0f);
         self->velGoal = VectorScaleX(velocity, scale.m_q);
         break;
     }
     case 11: {
         ASEGA *pasega = (ASEGA *)self->field_0x1030;
-        QW velocity = func_00204E38(self, pasega, pasega->tLocal);
+        QW velocity = func_00204E38(pasega->tLocal, self, pasega);
         VectorHolder scale = VectorHolderFromFloat(-1.0f);
         self->velGoal = VectorScaleX(velocity, scale.m_q);
         SetAsegaSpeed((ASEGA *)self->field_0x1030, self->pjoy->uStick);
@@ -147,7 +153,7 @@ extern "C" void UpdateBentley(BENTLEY *self)
     }
     case 14: {
         ASEGA *pasega = (ASEGA *)self->field_0x1030;
-        QW velocity = func_00204E38(self, pasega, pasega->tLocal);
+        QW velocity = func_00204E38(pasega->tLocal, self, pasega);
         VectorHolder scale = VectorHolderFromFloat(-1.0f);
         self->velGoal = VectorScaleX(velocity, scale.m_q);
         SetStepRadTarget(self, self->pjoy->radStick);
@@ -155,5 +161,5 @@ extern "C" void UpdateBentley(BENTLEY *self)
     }
     }
     func_00135EB0(self);
-    UpdateZapPost(self->PvZap());
+    UpdateZapPost((JTZAP *)self->PvZap());
 }

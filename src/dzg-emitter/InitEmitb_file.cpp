@@ -254,8 +254,8 @@ extern "C" void QueueSwCallback(char *, EMITTER *, PMFARG, int);
 extern "C" float GRandInRange(float, float);
 extern "C" void PauseEmitterIndefinite__FP7EMITTER_159500(EMITTER *);
 extern "C" void HoldEffectSpawnerFor_159500(EMITTER *, float);
-extern "C" EMITTER *PloFindSwObject_thunk(char *, int, int, void *);
-extern "C" EMITTER *PloNew(int, void *, int, int);
+extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
+extern "C" LO *PloNew(int cid, SO *paloParent, int oid, int isplice);
 extern "C" void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
 extern "C" void func_001A6CA8_159500(EMITTER *, int);
 extern "C" MATRIX3Q *PmatLoWorld(LO *);
@@ -327,9 +327,9 @@ extern "C" void StartEffectSpawner(EMITTER *emitter)
         }
     }
     if (emitter->oidTarget != NO_OID) {
-        EMITTER *target = PloFindSwObject_thunk(B_003DD490_159500, FIND_EVERYWHERE, emitter->oidTarget, 0);
+        EMITTER *target = (EMITTER *)PloFindSwObject_thunk((SW *)B_003DD490_159500, FIND_EVERYWHERE, emitter->oidTarget, 0);
         if (target == 0) {
-            target = PloNew(CID_EMITTER, 0, emitter->oidTarget, NO_OID);
+            target = (EMITTER *)PloNew(CID_EMITTER, 0, emitter->oidTarget, NO_OID);
             ALLOCREQ request;
             request.cb = sizeof(EMITB);
             request.cbAlign = 0x10;
@@ -688,7 +688,7 @@ void SetEffectSpawnerTriggered(EMITTER *emitter, s32 triggered) {
 
 extern "C" int D_002BDEB0[]; /* the wading sounds */
 extern "C" SW B_003DD490;
-extern "C" int FIsBasicDerivedFrom(LO *, int);
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 extern "C" void SetAmbVolume(AMB *, float);
 extern "C" void StopAmb(AMB *, float);
 extern "C" AMB *NewEmitter(int);
@@ -717,7 +717,7 @@ extern "C" void SpawnSurfaceContactEffects(SO *object, WATER *water, float dt, Q
     float speed = LaneX(SqrtX(SquaredLength(VectorSub(current, object->GetVelocityVec()))));
     float random = GRandInRange(0.0f, 3.0f);
     int makesRipple = random < dt;
-    PO *playable = FIsBasicDerivedFrom(object, CID_PO) ? (PO *)object : 0;
+    PO *playable = FIsBasicDerivedFrom((BASIC *)object, CID_PO) ? (PO *)object : 0;
     if (speed > WADING_SPEED || makesRipple) {
         float strength = GClamp((speed - WADING_SPEED) * 0.0012658228f, 0.0f, 1.0f);
         if (playable != 0 && water->fSound != 0) {
@@ -1442,7 +1442,7 @@ extern "C" PLOARRAY *InitPloarray(PLOARRAY *);
 struct XFM;
 extern "C" void LoadPloarrayFromBrx(XFM *pxfm, void *pbis, PLOARRAY *pploarray);
 extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
-extern "C" int FIsBasicDerivedFrom(LO *, int);
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
 void LoadGroupMembers(EXPLG *pexplg, void *pbis) __asm__("LoadGroupMembers");
 
@@ -1465,7 +1465,7 @@ void LoadGroupMembers(EXPLG *group, void *stream)
     for (int index = 0; index < objects.cplo; index++) {
         LO *object = objects.aplo[index];
         object->grfo |= LO_FLAG_IN_GROUP;
-        if (FIsBasicDerivedFrom(object, CID_EXPL) == 0) {
+        if (FIsBasicDerivedFrom((BASIC *)object, CID_EXPL) == 0) {
             object->Remove();
         } else {
             group->apexpl[group->cexpl++] = object;
@@ -1707,15 +1707,15 @@ extern VECTOR g_2a2dd0;
 extern VECTOR g_2a2da0_15CAD8;
 extern VECTOR g_2a2dc0;
 extern int B_002DD2E0, B_002DD2E4, B_002DD2E8, B_002DD2EC, B_002DD2F0, B_002DD2F4;
-extern char B_004520A8[], B_004520D0[], B_004520F8[], B_00452120[], B_00452148[], B_00452170[];
-void *CreateSlotheapSwAlign(void *, int, int, int);
+extern SLOTHEAP B_004520A8, B_004520D0, B_004520F8, B_00452120, B_00452148, B_00452170;
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 }
 // data-ok: .bss in retail (zero), filled by this file's static initializer below
 STARTDEFAULTS B_002DE5B0 = {0, -1, {g_2a2dd0}, g_2a2da0_15CAD8};
 // data-ok: .bss in retail (zero), filled by this file's static initializer below
 MOTIONDEFAULTS B_002DE5F0 = {{750.0f, 750.0f, -1.0f, 1.0f}, {0.0f, 0.0f, -1500.0f, 0.0f}, g_2a2dc0, 0.0f, 200, 1.0f, 1.0f, 0, 0, {1.0f, 0.0f, -1.0f, 0.0f}};
 // The counted static objects of the slot heaps' header: the first file to run creates each heap.
-#define SLOTHEAP_INIT(owner, useCount, heap, slotSize, slots) struct owner { owner() { if (++useCount == 1) CreateSlotheapSwAlign(heap, slotSize, slots, 0x10); } }; static owner s_##owner;
+#define SLOTHEAP_INIT(owner, useCount, heap, slotSize, slots) struct owner { owner() { if (++useCount == 1) CreateSlotheapSwAlign(&heap, slotSize, slots, 0x10); } }; static owner s_##owner;
 SLOTHEAP_INIT(SLOTHEAP_INIT_A8, B_002DD2E0, B_004520A8, PAIR_SIZE, 0x2000)
 SLOTHEAP_INIT(SLOTHEAP_INIT_D0, B_002DD2E4, B_004520D0, VARB_SIZE, 0x800)
 SLOTHEAP_INIT(SLOTHEAP_INIT_F8, B_002DD2E8, B_004520F8, FRAME_SIZE, 0x200)

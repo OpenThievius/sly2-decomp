@@ -16,6 +16,7 @@
 #include "screen.h"
 #include "stackframe.h"
 #include "gstex0.h"
+struct GsDrawEnvHalf;
 
 #define STATIC_INIT_PRIORITY 0xFFFF
 #define SLOT_ALIGNMENT 0x10
@@ -205,7 +206,7 @@ extern "C" void FlushCache(int);
 
 extern "C" void sceGsSwapDBuff(void *, int);
 
-extern "C" void sceGsSetHalfOffset(void *, int, int, short);
+extern "C" void sceGsSetHalfOffset(GsDrawEnvHalf *draw, s16 centerx, s16 centery, s16 halfoff);
 
 extern "C" int sceGsSyncPath(int, int);
 
@@ -236,7 +237,7 @@ void SwapGsBuffers(void)
         drawenv = &B_002DEB80.env0;
     else
         drawenv = &B_002DEB80.env0 + 1;
-    sceGsSetHalfOffset(drawenv, GS_DRAWING_OFFSET, GS_DRAWING_OFFSET, B_002DEDB4);
+    sceGsSetHalfOffset((GsDrawEnvHalf *)drawenv, GS_DRAWING_OFFSET, GS_DRAWING_OFFSET, B_002DEDB4);
     FlushCache(0);
     g_2dedb0 += 1;
     sceGsSwapDBuff(&B_002DEB80, g_2dedb0);
@@ -261,7 +262,7 @@ void RestoreGsBuffers(void)
             drawenv = &B_002DEB80.env0 + 1;
         else
             drawenv = &B_002DEB80.env0;
-        sceGsSetHalfOffset(drawenv, GS_DRAWING_OFFSET, GS_DRAWING_OFFSET, B_002DEDB4);
+        sceGsSetHalfOffset((GsDrawEnvHalf *)drawenv, GS_DRAWING_OFFSET, GS_DRAWING_OFFSET, B_002DEDB4);
         FlushCache(0);
         if (g_2dedb0 & 1)
             drawenv = &B_002DEB80.env0.tagNext;
@@ -295,7 +296,7 @@ extern "C" void ResetDisplayBuffers(void)
     } else {
         drawenv = &B_002DEB80.env0 + 1;
     }
-    sceGsSetHalfOffset(drawenv, GS_DRAWING_OFFSET, GS_DRAWING_OFFSET, B_002DEDB4);
+    sceGsSetHalfOffset((GsDrawEnvHalf *)drawenv, GS_DRAWING_OFFSET, GS_DRAWING_OFFSET, B_002DEDB4);
     FlushCache(0);
     g_2dedb0 += 1;
     sceGsSwapDBuff(&B_002DEB80, g_2dedb0);

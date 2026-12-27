@@ -11,9 +11,11 @@
 #include "util_api.h"
 
 extern "C" {
-STEPGUARD *PloLeaseCloneObject(LO *, int);
-int FFindSurfaceAlongUp(QW *, int, int, float, float);
-GOAL *func_00205458(STEPGUARD *, int);
+struct CLONEPOOL;
+LO *PloLeaseCloneObject(CLONEPOOL *ppool, int fTakeInWorld);
+int FFindSurfaceAlongUp(float sStart, float sEnd, QW *ppos, s64 fSteepOk, void *pfnFilter);
+struct STEPGUARDVIEW;
+struct GOAL *func_00205458(struct STEPGUARDVIEW *pguard, s32 type);
 void GoalBrain_SetCommand(GOALBRAIN *, GOALCMD *);
 extern const float D_002BE5F0[2];
 }
@@ -26,12 +28,12 @@ extern "C" STEPGUARD *func_00174490(GUARDSPAWNER *pspawner, GUARDSPAWNPOINT *ppo
     STEPGUARD *pguard = 0;
     switch (ppoint->kind) {
     case 0:
-        pguard = PloLeaseCloneObject(ppoint->plo, 0);
+        pguard = (STEPGUARD *)PloLeaseCloneObject((CLONEPOOL *)ppoint->plo, 0);
         break;
     case 1:
     case 2: {
         int aindex[8];
-        FFindSurfaceAlongUp(ppos, 1, 0, D_002BE5F0[1], D_002BE5F0[0]);
+        FFindSurfaceAlongUp(D_002BE5F0[1], D_002BE5F0[0], ppos, 1, 0);
         for (int i = 0; i < pspawner->clo; i++)
             aindex[i] = i;
         for (int i = 0; i < pspawner->clo; i++) {
@@ -44,7 +46,7 @@ extern "C" STEPGUARD *func_00174490(GUARDSPAWNER *pspawner, GUARDSPAWNPOINT *ppo
             LO *plo = pspawner->aplo[aindex[i]];
             plo->TranslateToPos(*ppos);
             plo->Slot30(rot);
-            pguard = PloLeaseCloneObject(plo, 0);
+            pguard = (STEPGUARD *)PloLeaseCloneObject((CLONEPOOL *)plo, 0);
             if (pguard != 0)
                 break;
         }
@@ -54,7 +56,7 @@ extern "C" STEPGUARD *func_00174490(GUARDSPAWNER *pspawner, GUARDSPAWNPOINT *ppo
                 goto done;
             ((SPAWNGOAL *)ppoint->auxData)->goal = goal;
             pguard->field_0x2E8 = (sptr)ppoint->ploAux;
-            GOALBRAIN *pbrain = (GOALBRAIN *)func_00205458(pguard, GOALCID_Brain);
+            GOALBRAIN *pbrain = (GOALBRAIN *)func_00205458((struct STEPGUARDVIEW *)pguard, GOALCID_Brain);
             NEWGOALCMD cmd;
             cmd.type = GOALCMDK_Nil;
             GoalBrain_SetCommand(pbrain, &cmd);
@@ -87,7 +89,8 @@ extern "C" void func_001746B8(GUARDSPAWNER *pspawner)
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
+struct SLOTHEAP;
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 
@@ -101,17 +104,17 @@ extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
 
-extern s32 B_004520A8;
+extern struct SLOTHEAP B_004520A8;
 
-extern s32 B_004520D0;
+extern struct SLOTHEAP B_004520D0;
 
-extern s32 B_004520F8;
+extern struct SLOTHEAP B_004520F8;
 
-extern s32 B_00452120;
+extern struct SLOTHEAP B_00452120;
 
-extern s32 B_00452148;
+extern struct SLOTHEAP B_00452148;
 
-extern s32 B_00452170;
+extern struct SLOTHEAP B_00452170;
 
 void StaticInitGuardPools_174740(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {

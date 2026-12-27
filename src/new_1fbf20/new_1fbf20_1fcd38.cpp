@@ -28,7 +28,7 @@ extern "C" const float RO_FLT_002A83B8[2];
 
 extern "C" const float RO_FLT_002A83C0[2];
 
-extern "C" void *CreateSlotheapSwAlign(void *, int, int, int);
+extern "C" SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern "C" void InitDl__FP2DLi(DL *, int);
 
@@ -175,7 +175,7 @@ extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 
 extern "C" void *NewStreamAmb(void *, int);
 
-extern "C" void func_00259B48(void *, void *);
+extern "C" void func_00259B48(BASIC **ppbasic, BASIC *pbasic);
 
 extern "C" int snd_UnloadBank(int bank);
 
@@ -237,7 +237,7 @@ extern "C" void LoadSndFromBrx(SNDSYSTEM *snd, BufferedStream *stream)
         snd->amb = header;
         ReadBufferedBlock64(stream, header);
         void *pamb = NewStreamAmb(snd->amb, 4);
-        func_00259B48(&snd->pambC, pamb);
+        func_00259B48((BASIC **)&snd->pambC, (BASIC *)pamb);
     }
     memset(snd->streams, -1, sizeof(snd->streams));
     for (int istream = 0; istream < snd->nstream; istream++) {
@@ -314,9 +314,11 @@ extern "C" void func_00233048_1FD700(unsigned, int, int, int, int, int, int);
 
 extern "C" int snd_FlushSoundCommands();
 
-extern "C" void ReplaceHitFx(int, QW, int, void *);
+struct HITFX;
+struct HITFXPARMS;
+extern "C" void ReplaceHitFx(HITFXPARMS *parms, QW pos, void *owner, HITFX **slot);
 
-extern "C" void func_00227788(void *);
+extern "C" void func_00227788(SUBTITLE *psubtitle);
 
 extern "C" void ResetSlotheap(void *);
 
@@ -326,7 +328,7 @@ extern "C" void ResetSndbankVolumeFactors_1FD700(void *);
 
 extern "C" QW g_2a2dd0;
 
-extern "C" char B_004435F0;
+extern "C" SUBTITLE B_004435F0;
 
 extern "C" void ResetSnd(SNDSYSTEM *psnd)
 {
@@ -346,13 +348,13 @@ extern "C" void ResetSnd(SNDSYSTEM *psnd)
     psnd->nbank = 0;
     psnd->banks = 0;
     psnd->map = 0;
-    ReplaceHitFx(0, g_2a2dd0, 0, &psnd->field_0x74);
+    ReplaceHitFx(0, g_2a2dd0, 0, (HITFX **)&psnd->field_0x74);
     memset(psnd->aw, 0, sizeof(psnd->aw));
     func_00227788(&B_004435F0);
-    func_00259B48(&psnd->pambStream, 0);
+    func_00259B48((BASIC **)&psnd->pambStream, 0);
     psnd->cpamb = 0;
     memset(psnd->words, 0, sizeof(psnd->words));
-    func_00259B48(&psnd->pambC, 0);
+    func_00259B48((BASIC **)&psnd->pambC, 0);
     memset(psnd->aplo, 0, sizeof(psnd->aplo));
     psnd->field_0x68 = 3;
     ResetSlotheap(&psnd->heapAmb);
@@ -466,9 +468,9 @@ extern "C" s32 func_001FCF70_1FDA48;
 struct PO;
 extern "C" PO *PpoSwFocusBase(SW *psw);
 
-extern "C" int FIsBasicDerivedFrom(void *, int);
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
-extern "C" QW PosLoWorld(void *);
+extern "C" s128 PosLoWorld(LO *plo);
 
 extern "C" int ReplaceHitFx_1FDA48(void *, QW, void *, void *);
 
@@ -488,10 +490,10 @@ extern "C" void func_001FDA48(SNDSYSTEM *psnd)
     QW position;
     void *focus = PpoSwFocusBase(&B_003DD490);
     if (focus != 0) {
-        if (FIsBasicDerivedFrom(focus, CID_JT) != 0) {
+        if (FIsBasicDerivedFrom((BASIC *)focus, CID_JT) != 0) {
             if (psnd->progress > 0.5f) {
                 target = (HitFxTarget *)B_003DD490.phitfxdef2C7;
-                position = PosLoWorld(focus);
+                position = PosLoWorld((LO *)focus);
                 f32 progress = psnd->progress;
                 CLQ *curveX = &psnd->fitA;
                 CLQ *curveZ = &psnd->fitB;
@@ -514,11 +516,11 @@ extern "C" void func_001FDBA8(SNDSYSTEM *self) {
     }
 }
 
-extern char B_003DD490_1FDC08[];
+extern SW B_003DD490_1FDC08;
 
 extern float g_2ddf10;
 
-extern "C" JT *PpoSwFocus(char *);
+extern "C" PO *PpoSwFocus(SW *psw);
 
 extern "C" float GSmooth__FfffP3SMPPf(float, float, float, CLQ *, float *);
 
@@ -531,8 +533,8 @@ void UpdateSndMix(SNDSYSTEM *psm)
         psm->imix = 2;
     } else if (psm->field_0x60 != 0) {
         psm->imix = 0;
-    } else if (PpoSwFocus(B_003DD490_1FDC08) != 0 && FIsBasicDerivedFrom(PpoSwFocus(B_003DD490_1FDC08), CID_JT) != 0) {
-        JT *pjt = PpoSwFocus(B_003DD490_1FDC08);
+    } else if (PpoSwFocus(&B_003DD490_1FDC08) != 0 && FIsBasicDerivedFrom((BASIC *)PpoSwFocus(&B_003DD490_1FDC08), CID_JT) != 0) {
+        JT *pjt = (JT *)PpoSwFocus(&B_003DD490_1FDC08);
         int focusMode = pjt->focusMode;
         if (focusMode == 3) {
             psm->imix = 0;
@@ -614,7 +616,7 @@ struct SMA;
 
 struct ALO;
 
-extern "C" void SetAloEyesClosed(ALO *, float);
+extern "C" void SetAloEyesClosed(SO *alo, float closed);
 
 void SetSmaGoal__FP3SMA3OID(SMA *, int);
 
@@ -625,7 +627,7 @@ extern "C" void RunStreamCue(SNDSYSTEM *stream, STREAMCUE *cue)
         SMA *sma = (SMA *)stream->aplo[kind];
         if (sma != 0) {
             if (kind == 3) {
-                SetAloEyesClosed((ALO *)stream->aplo[3], cue->closed);
+                SetAloEyesClosed((SO *)stream->aplo[3], cue->closed);
             } else if (cue->oid != -1) {
                 SetSmaGoal__FP3SMA3OID(sma, cue->oid);
             }
@@ -643,7 +645,7 @@ struct AMBREF;
 
 extern "C" void func_00259B48_1FE150(AMBREF *, STREAMAMB *);
 
-extern "C" void func_00259BB0(AMBREF *, STREAMAMB *);
+extern "C" void func_00259BB0(BASIC **ppref, BASIC *pobject);
 
 struct AMBREF {
     STREAMAMB *amb;
@@ -652,7 +654,7 @@ struct AMBREF {
         if (amb != 0)
             amb->Release();
     }
-    AMBREF(const AMBREF &other) { func_00259BB0(this, other.amb); }
+    AMBREF(const AMBREF &other) { func_00259BB0((BASIC **)this, (BASIC *)other.amb); }
     AMBREF &operator=(STREAMAMB *other)
     {
         func_00259B48_1FE150(this, other);
@@ -791,15 +793,15 @@ extern "C" void *NewStreamAmb_1FE5F0(SNDENT *, int);
 
 extern "C" void func_00259B48_1FE5F0(void *, void *);
 
-extern "C" void func_00227728(void *, int, int);
+extern "C" void func_00227728(SUBTITLE *psubtitle, int sid, int colorKind);
 
-extern "C" LO *PloFindSwObjectByClass(void *, int, int, int);
+extern "C" LO *PloFindSwObjectByClass(SW *psw, int grffso, int cid, LO *ploContext);
 
 extern "C" int func_001FD0C0_1FE5F0(SNDSYSTEM *, int);
 
-extern "C" LO *PsmaFindAlo(LO *, int);
+extern "C" SMA *PsmaFindAlo(void *paloRoot, int oid);
 
-extern "C" char B_003DD490_1FE5F0;
+extern "C" SW B_003DD490_1FE5F0;
 
 extern "C" void *StartStream(SNDSYSTEM *stream, int id, int noSubtitle)
 {
@@ -823,7 +825,7 @@ extern "C" void *StartStream(SNDSYSTEM *stream, int id, int noSubtitle)
         if (i == 3)
             stream->aplo[3] = plo;
         else
-            stream->aplo[i] = PsmaFindAlo(plo, func_001FD0C0_1FE5F0(stream, i));
+            stream->aplo[i] = (LO *)PsmaFindAlo(plo, func_001FD0C0_1FE5F0(stream, i));
         LO *obj = stream->aplo[i];
         if (obj)
             obj->OnAdd();
@@ -1077,17 +1079,18 @@ extern "C" void func_001FF108(f32 volume, s32 unused0, s32 id, s32 pan) {
     SetAmbSlotPan(owner, slot, pan);
 }
 
-extern "C" void BASIC_Destruct(void *, int);
+extern "C" void BASIC_Destruct(BASIC *pbasic, int flags);
 
 extern "C" void *func_001FCD38_1FF188(void *);
 
 extern "C" int B_002DD2E0, B_002DD2E4, B_002DD2E8, B_002DD2EC, B_002DD2F0, B_002DD2F4;
 
-extern "C" char B_004520A8[], B_004520D0[], B_004520F8[], B_00452120[], B_00452148[], B_00452170[];
+struct SLOTHEAP;
+extern "C" SLOTHEAP B_004520A8, B_004520D0, B_004520F8, B_00452120, B_00452148, B_00452170;
 
 struct Basic_1FF188 {
     u8 unknown_0x0[0x200];
-    ~Basic_1FF188() { BASIC_Destruct(this, 2); }
+    ~Basic_1FF188() { BASIC_Destruct((BASIC *)this, 2); }
 };
 
 struct SND_1FF188 : Basic_1FF188 {
@@ -1104,12 +1107,12 @@ extern "C" void StaticInitDestroySndbank(int initialize, int priority) {
     if (priority == 0xFFFF) {
         if (initialize != 0) {
             func_001FCD38_1FF188(&B_003DD040_1FF188);
-            if (++B_002DD2E0 == 1) CreateSlotheapSwAlign(B_004520A8, PAIR_SIZE, 0x2000, 0x10);
-            if (++B_002DD2E4 == 1) CreateSlotheapSwAlign(B_004520D0, VARB_SIZE, 0x800, 0x10);
-            if (++B_002DD2E8 == 1) CreateSlotheapSwAlign(B_004520F8, FRAME_SIZE, 0x200, 0x10);
-            if (++B_002DD2EC == 1) CreateSlotheapSwAlign(B_00452120, PROC_SIZE, 0x800, 0x10);
-            if (++B_002DD2F0 == 1) CreateSlotheapSwAlign(B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
-            if (++B_002DD2F4 == 1) CreateSlotheapSwAlign(B_00452170, METHOD_SIZE, 0x100, 0x10);
+            if (++B_002DD2E0 == 1) CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+            if (++B_002DD2E4 == 1) CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+            if (++B_002DD2E8 == 1) CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+            if (++B_002DD2EC == 1) CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+            if (++B_002DD2F0 == 1) CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+            if (++B_002DD2F4 == 1) CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
         } else {
             B_003DD040_1FF188.~SND_1FF188();
         }

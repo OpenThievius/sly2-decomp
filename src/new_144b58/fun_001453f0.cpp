@@ -15,7 +15,7 @@ extern "C" {
 void func_001EEF98(GOALPARTNERFOLLOW *);
 struct LO;
 s128 PosLoWorld(LO *plo);
-LO *GoalPartnerFollow_PloFindEnemy(GOALPARTNERFOLLOW *);
+STEPGUARD *GoalPartnerFollow_PloFindEnemy(GOALPARTNERFOLLOW *pgoal);
 s32 func_001EF0A8(GOAL *goal);
 int func_001459C0(GOALPARTNERFOLLOW *);
 void func_00145B18(GOALPARTNERFOLLOW *, int);
@@ -54,7 +54,7 @@ extern "C" void func_001453F0(GOALPARTNERFOLLOW *pgoal)
     QW posSelf = PosLoWorld(ploSelf);
     QW posLeader = PosLoWorld(ploLeader);
     float sLeader = SXyBetween(posSelf, posLeader);
-    LO *ploEnemy = GoalPartnerFollow_PloFindEnemy(pgoal);
+    LO *ploEnemy = (LO *)GoalPartnerFollow_PloFindEnemy(pgoal);
     float sEnemy;
     if (ploEnemy) {
         QW posEnemy = PosLoWorld(ploEnemy);

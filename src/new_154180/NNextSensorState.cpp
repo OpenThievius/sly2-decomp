@@ -5,25 +5,27 @@
 #include "guard.h"
 #ifndef __mips__
 #include "sw.h"
-extern "C" char B_003DD490;
+extern "C" SW B_003DD490;
 #endif
 struct CLIPEDGE { char data[0x180]; };
 struct BSP { u8 unknown_0x0[0xEC]; void *pclip; u8 unknown_0xF0[0x130 - 0xF0]; BSP *pnext; };
 extern "C" {
-void *PpoSwFocusBase(void *);
-int FSwBinocActive(void *);
+struct SW;
+PO *PpoSwFocusBase(SW *psw);
+s32 FSwBinocActive(SW *psw);
 struct LO;
 s32 FIsLoInWorld(LO *lo);
-int FIsBasicDerivedFrom(void *, int);
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 struct LO;
 s128 PosLoWorld(LO *plo);
 QW ConvertAloPos(void *, BSP *, QW);
 int ClsgClipEdgeToBsp(void *, int, QW, QW, int, CLIPEDGE *);
-int func_00227C90(void *, QW);
-int func_00154770(SENSOR *, STEP *);
+struct VOLUME;
+int func_00227C90(VOLUME *volume, QW pos);
+int func_00154770(LO *ploSensor, JT *pjt);
 struct LO;
 int FSensorSightBlocked(SENSOR *psensor, LO *plo);
-extern char B_003DD490;
+extern SW B_003DD490;
 #ifdef __mips__
 extern BSP *B_003E1480;
 #else
@@ -39,7 +41,7 @@ extern "C" int NNextSensorState(SENSOR *psensor, STEP *pobj, int state)
         state = 0;
     } else if (FIsBasicDerivedFrom(pobj, CID_PO) && pobj->NAlertLevel() == 2) {
         state = 0;
-    } else if (FIsBasicDerivedFrom(pobj, CID_JT) && pfocus && FIsBasicDerivedFrom(pfocus, 0x46)) {
+    } else if (FIsBasicDerivedFrom(pobj, CID_JT) && pfocus && FIsBasicDerivedFrom((BASIC *)pfocus, 0x46)) {
         state = 0;
     } else if (FSwBinocActive(&B_003DD490)) {
         state = 0;
@@ -58,7 +60,7 @@ extern "C" int NNextSensorState(SENSOR *psensor, STEP *pobj, int state)
         for (BSP *pbsp = B_003E1480; pbsp; pbsp = pbsp->pnext) {
             QW from = ConvertAloPos(0, pbsp, func_00153E60(psensor));
             QW to = ConvertAloPos(0, pbsp, pos);
-            if (ClsgClipEdgeToBsp(pbsp->pclip, 0x7FFFFFFF, from, to, 4, &clip) > 0) {
+            if (ClsgClipEdgeToBsp((BSP *)pbsp->pclip, 0x7FFFFFFF, from, to, 4, &clip) > 0) {
                 state = 0;
                 goto done;
             }
@@ -77,11 +79,11 @@ extern "C" int NNextSensorState(SENSOR *psensor, STEP *pobj, int state)
                     }
                 }
             }
-            if (!func_00227C90(psensor->pvolume, pos)) {
+            if (!func_00227C90((VOLUME *)psensor->pvolume, pos)) {
                 state = 0;
-            } else if (psensor->field_0xEC && !func_00227C90((void *)psensor->field_0xEC, pos)) {
+            } else if (psensor->field_0xEC && !func_00227C90((VOLUME *)psensor->field_0xEC, pos)) {
                 state = 0;
-            } else if ((psensor->grfSensing & 1) || !func_00154770(psensor, pobj)) {
+            } else if ((psensor->grfSensing & 1) || !func_00154770(psensor, (JT *)pobj)) {
                 state = 1;
                 if (!(psensor->grfSensing & 2))
                     state = FSensorSightBlocked(psensor, pobj) == 0;
@@ -91,9 +93,9 @@ extern "C" int NNextSensorState(SENSOR *psensor, STEP *pobj, int state)
             break;
         }
         case 1:
-            if ((void *)psensor->field_0xEC && !func_00227C90((void *)psensor->field_0xEC, pos)) {
+            if ((void *)psensor->field_0xEC && !func_00227C90((VOLUME *)psensor->field_0xEC, pos)) {
                 state = 0;
-            } else if (!func_00227C90(psensor->pvolume, pos)) {
+            } else if (!func_00227C90((VOLUME *)psensor->pvolume, pos)) {
                 state = 2;
             } else if (psensor->grfSensing & 8) {
                 if (FSensorSightBlocked(psensor, pobj))
@@ -101,9 +103,9 @@ extern "C" int NNextSensorState(SENSOR *psensor, STEP *pobj, int state)
             }
             break;
         case 2:
-            if ((void *)psensor->field_0xEC && !func_00227C90((void *)psensor->field_0xEC, pos)) {
+            if ((void *)psensor->field_0xEC && !func_00227C90((VOLUME *)psensor->field_0xEC, pos)) {
                 state = 0;
-            } else if (func_00227C90(psensor->pvolume, pos)) {
+            } else if (func_00227C90((VOLUME *)psensor->pvolume, pos)) {
                 if ((psensor->grfSensing & 2) || !FSensorSightBlocked(psensor, pobj))
                     state = 1;
             } else if (psensor->grfSensing & 8) {

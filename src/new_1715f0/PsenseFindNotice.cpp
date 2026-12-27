@@ -18,17 +18,18 @@
 extern "C" {
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
-int func_0020A818(void *, void *);
+s32 func_0020A818(ALERT *alert, STEPGUARD *guard);
 struct LO;
 s128 PosLoWorld(LO *plo);
 struct LO;
 QW ConvertAloPos(LO *from, LO *to, QW position);
 float atan2f(float, float);
-int func_00175820(void);
+struct Arg0_175820;
+int func_00175820(Arg0_175820 *pfilter, GEOM *pgeom);
 void bevy_camera_follow_push_out(void *, QW, QW, void *, void *, int *, int *);
-void *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int, QW, QW, int, int, LSG *);
+SO *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int grf, QW start, QW end, int cpso, SO **apso, LSG *plsg);
 void func_0020AB68(void *, void *, void *, QW);
-void SetAlertState(void *, int);
+void SetAlertState(ALERT *palert, int nState);
 extern SW B_003DD490;
 extern CLQ D_FLT_002BE600;
 extern LM g_2bbb60;
@@ -62,7 +63,7 @@ extern "C" NOTICE *PsenseFindNotice(STEPGUARD *pguard, PO *ptarget, void *pknowl
         if (ptarget->NAlertLevel() != 0)
             return 0;
     }
-    if (pknowledge != 0 && func_0020A818(pknowledge, pguard) == 0)
+    if (pknowledge != 0 && func_0020A818((ALERT *)pknowledge, pguard) == 0)
         return 0;
     QW posGuard = PosLoWorld(pguard);
     QW posTarget = PosLoWorld(ptarget);
@@ -108,7 +109,7 @@ extern "C" NOTICE *PsenseFindNotice(STEPGUARD *pguard, PO *ptarget, void *pknowl
             posFrom.q = posGuard;
             posTo.q = posTarget;
             bevy_camera_follow_push_out(&B_003DD490, posGuard, posTarget, (void *)func_00175820, pnotice, &count, &list);
-            void *phit = PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(0, posFrom.q, posTo.q, count, list, &lsg);
+            void *phit = PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(0, posFrom.q, posTo.q, count, (SO **)list, &lsg);
             if (phit) {
                 int fBlocked = LaneX(SqrtX(SquaredLength(VectorSub(posFrom.q, lsg.apos[0])))) < pnotice->sHitMin;
                 if (fBlocked) {
@@ -131,7 +132,7 @@ extern "C" NOTICE *PsenseFindNotice(STEPGUARD *pguard, PO *ptarget, void *pknowl
                 func_0020AB68(pguard, pnotice, ppose, mat[3]);
                 pnotice = 0;
                 if (pknowledge)
-                    SetAlertState(pknowledge, 3);
+                    SetAlertState((ALERT *)pknowledge, 3);
             }
             return pnotice;
         }

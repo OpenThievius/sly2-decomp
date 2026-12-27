@@ -245,13 +245,13 @@ extern "C" void BuildSavePath_1D8A38(const char *, char *, SAVEPATH *);
 extern "C" void BuildSavePath_1D8A38(const char *, va_list, SAVEPATH *);
 #endif
 
-extern "C" CRef RefGetSaveValue(SAVEVARS *, SAVEPATH *, SAVEDATA *);
+extern "C" CRef RefGetSaveValue(SAVEVARS *psavevars, SAVEPATH *ppath, char *pbBase);
 
 extern "C" SAVEDATA B_003D4A60_1D8A38;
 
 static inline CRef GetSaveValue(SAVEPATH *path, SAVEDATA *data)
 {
-    return RefGetSaveValue(&B_003E0EA8, path, data);
+    return RefGetSaveValue(&B_003E0EA8, path, (char *)data);
 }
 
 extern "C" CRef func_001D8A38(const char *first, ...)
@@ -278,11 +278,11 @@ extern "C" void BuildSavePath(const char *first, char *args, SAVEPATH *path);
 extern "C" void BuildSavePath(const char *first, va_list args, SAVEPATH *path);
 #endif
 
-extern "C" CRef RefSetSaveValue(SAVEVARS *, SAVEPATH *, CRef *, SAVEDATA *);
+extern "C" CRef RefSetSaveValue(SAVEVARS *psavevars, SAVEPATH *ppath, CRef *pref, char *pbBase);
 
 static inline CRef SetSaveValue(SAVEPATH *path, CRef *pvalue, SAVEDATA *data)
 {
-    return RefSetSaveValue(&B_003E0EA8, path, pvalue, data);
+    return RefSetSaveValue(&B_003E0EA8, path, pvalue, (char *)data);
 }
 
 extern "C" CRef func_001D8B20(CRef *pvalue, const char *first, ...)
@@ -311,7 +311,7 @@ extern "C" void BuildSavePath_1D8C10(const char *, void *, SAVEPATH *);
 extern "C" void BuildSavePath_1D8C10(const char *, va_list, SAVEPATH *);
 #endif
 
-extern "C" char *PvFindSaveVar(SAVEVARS *, SAVEPATH *, SAVEDATA *);
+extern "C" char *PvFindSaveVar(SAVEVARS *psavevars, SAVEPATH *ppath, char *pbBase);
 
 void *PvFindSaveVarPath(const char *first, ...)
 {
@@ -329,7 +329,7 @@ void *PvFindSaveVarPath(const char *first, ...)
 #ifndef __mips__
     va_end(args);
 #endif
-    void *var = PvFindSaveVar(&B_003E0EA8, &path, &B_003D4A60_1D8C10);
+    void *var = PvFindSaveVar(&B_003E0EA8, &path, (char *)&B_003D4A60_1D8C10);
     return var;
 }
 
@@ -360,7 +360,7 @@ extern "C" void *memset(void *, int, unsigned int);
 
 static inline CRef GetSaveValue_1D8D80(SAVEPATH *ppath, SAVEDATA *pbSave)
 {
-    return RefGetSaveValue(&B_003E0EA8, ppath, pbSave);
+    return RefGetSaveValue(&B_003E0EA8, ppath, (char *)pbSave);
 }
 
 static inline void SetGameSaveValue(SAVEPATH *ppath, CRef ref, SAVEDATA *pbSave)

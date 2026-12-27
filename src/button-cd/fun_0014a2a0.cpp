@@ -4,7 +4,7 @@
 extern "C" {
 int FGoalAnimDone(GOAL *);
 int FGoalReactDone(GOAL *);
-int GoalFollowCrv_FAtEnd(GOAL *);
+s32 GoalFollowCrv_FAtEnd(GOALFOLLOWCRV *pgoal);
 PO *PpoSwFocusBase(SW *);
 struct NOTICE;
 struct STEPGUARD;
@@ -59,7 +59,7 @@ void func_0014A2A0(GOALPATROL *pgoal)
                 func_0014AE38(pgoal, GOALPATROLSTATE_Jump);
                 break;
             }
-            if (GoalFollowCrv_FAtEnd(pgoal->pgoalChild) != 0) {
+            if (GoalFollowCrv_FAtEnd((GOALFOLLOWCRV *)pgoal->pgoalChild) != 0) {
                 func_0014AE38(pgoal, GOALPATROLSTATE_Watch);
                 break;
             }

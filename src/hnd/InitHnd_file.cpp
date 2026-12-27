@@ -15,13 +15,14 @@ typedef struct HND {
     s32 field_0x130;
 } HND;
 
-void InitTarget();
+struct TGTXFM;
+void InitTarget(TGTXFM *ptarget);
 
-void bevy_player_p6_182c70(void *);
+void bevy_player_p6_182c70(struct MEMBER *member);
 
 void InitHnd__FP3HND(HND *hnd) {
-    InitTarget();
-    bevy_player_p6_182c70((char *)hnd + 0x100);
+    InitTarget((TGTXFM *)hnd);
+    bevy_player_p6_182c70((struct MEMBER *)((char *)hnd + 0x100));
     hnd->field_0xE8 = 1;
     hnd->field_0x12C = 8;
     hnd->field_0x130 = 9;
@@ -38,7 +39,8 @@ void func_00184F98(s32 pmember, s32 joint, VECTORQUAD *position) {
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
+struct SLOTHEAP;
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 
@@ -52,17 +54,17 @@ extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
 
-extern s32 B_004520A8;
+extern SLOTHEAP B_004520A8;
 
-extern s32 B_004520D0;
+extern SLOTHEAP B_004520D0;
 
-extern s32 B_004520F8;
+extern SLOTHEAP B_004520F8;
 
-extern s32 B_00452120;
+extern SLOTHEAP B_00452120;
 
-extern s32 B_00452148;
+extern SLOTHEAP B_00452148;
 
-extern s32 B_00452170;
+extern SLOTHEAP B_00452170;
 
 void func_00184FD8(s32 fInitialize, s32 priority) {
     if ((priority == 0xFFFF) && (fInitialize != 0)) {

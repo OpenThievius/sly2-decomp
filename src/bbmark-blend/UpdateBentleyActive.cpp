@@ -3,25 +3,31 @@
 #include "clock.h"
 #include "joy.h"
 extern "C" {
-void CarryThrow_Update(void *);
+struct CARRYTHROW;
+void CarryThrow_Update(CARRYTHROW *pcarry);
 void ClearVjoyPresses(JOY *, int);
-int FAsegaGone(void *);
-int FAttachGroundTarget(void *, int, int);
+s32 FAsegaGone(ASEGA *asega);
+struct ATTACH;
+int FAttachGroundTarget(ATTACH *pattach, int arg1, int arg2);
 s32 FButtonPressedWithin(struct JOY *pjoy, u32 grfbtn, f32 dt);
 struct JT;
 int FJtInFocusRange(JT *jt, int fWide);
-int FSmaRetracted(void *);
+struct SMA;
+s32 FSmaRetracted(SMA *psma);
 s32 GrfbtnVjoyPressedWithin(JOY *pjoy, u32 grfbtn, f32 dtWithin);
 BENTLEYSLOT *PslotBentleyGadget(BENTLEY *, int);
 void SetBentleyState(BENTLEY *, int);
-void SetJmpState(void *, int, int, int);
-void StartBinoc(void *, int, int, int);
-void UpdateAttachInput(void *);
+struct JMP;
+void SetJmpState(JMP *pjmp, int kind, int param, void *pvBody);
+void StartBinoc(BINOC *binoc, int mode, void *so, void *blot);
+void UpdateAttachInput(ATTACH *pattach);
 void UpdateBentleyAim(BENTLEY *);
 void UpdateBentleyGadget(BENTLEY *);
-void UpdateJmpBodyState(void *);
-void UpdateJtActivePipe(void *);
-void UpdateZap(void *);
+void UpdateJmpBodyState(JMP *pjmp);
+struct JTPIPE;
+void UpdateJtActivePipe(JTPIPE *ppipe);
+struct JTZAP;
+void UpdateZap(JTZAP *zap);
 void func_001367D8(BENTLEY *);
 extern float D_002BC930;
 static inline void StartSelectedGadget(BENTLEY *self)
@@ -41,11 +47,11 @@ void UpdateBentleyActive(BENTLEY *self)
             break;
         case 3:
             if (self->attachKind != 1 && self->attachKind != 0xC && g_2dded0.t - self->tJump > 0.1f)
-                SetJmpState(self->PvJmp(), 0, 0, 0);
+                SetJmpState((JMP *)self->PvJmp(), 0, 0, 0);
             break;
         default:
             if (g_2dded0.t - self->tJump > 0.1f)
-                SetJmpState(self->PvJmp(), 0, 0, 0);
+                SetJmpState((JMP *)self->PvJmp(), 0, 0, 0);
             break;
         }
         switch (self->state) {
@@ -53,14 +59,14 @@ void UpdateBentleyActive(BENTLEY *self)
             if (!(self->pjoy->grfbtn & JOYBTN_R1) && FJtInFocusRange(self, 0))
                 SetBentleyState(self, 5);
             else if (FButtonPressedWithin(self->pjoy, 0x40, 0.1f))
-                SetJmpState(self->PvJmp(), 1, 0, 0);
+                SetJmpState((JMP *)self->PvJmp(), 1, 0, 0);
             else if (GrfbtnVjoyPressedWithin(self->pjoy, 0x400, 0.15f) && self->FCanUseGadget(3)) {
                 ClearVjoyPresses(self->pjoy, 0x400);
-                StartBinoc(self->PvBinoc(), 0, 0, 0);
+                StartBinoc((BINOC *)self->PvBinoc(), 0, 0, 0);
             } else if (GrfbtnVjoyPressedWithin(self->pjoy, 0x10, 0.15f) && self->FCanUseGadget(self->field_0x1870)) {
                 StartSelectedGadget(self);
             } else if (FButtonPressedWithin(self->pjoy, 0x20, 0.2f))
-                FAttachGroundTarget(self->PvAttach(), 0xF8FE, 0);
+                FAttachGroundTarget((ATTACH *)self->PvAttach(), 0xF8FE, 0);
             else {
                 float uStick = self->pjoy->uStick;
                 if (self->state == 0 ? uStick > 0.1f : uStick > 0.0f) {
@@ -73,26 +79,26 @@ void UpdateBentleyActive(BENTLEY *self)
             }
             break;
         case 2:
-            UpdateJmpBodyState(self->PvJmp());
+            UpdateJmpBodyState((JMP *)self->PvJmp());
             if (GrfbtnVjoyPressedWithin(self->pjoy, 0x10, 0.15f) && self->FCanUseGadget(self->field_0x1870)) {
                 StartSelectedGadget(self);
             }
             break;
         case 3:
-            UpdateAttachInput(self->PvAttach());
+            UpdateAttachInput((ATTACH *)self->PvAttach());
             break;
         case 4:
-            UpdateZap(self->PvZap());
+            UpdateZap((JTZAP *)self->PvZap());
             break;
         case 5:
             if (!(self->pjoy->grfbtn & JOYBTN_R1) && FJtInFocusRange(self, 1)) {
                 if (FButtonPressedWithin(self->pjoy, 0x40, 0.1f))
-                    SetJmpState(self->PvJmp(), 1, 0, 0);
+                    SetJmpState((JMP *)self->PvJmp(), 1, 0, 0);
                 else if (GrfbtnVjoyPressedWithin(self->pjoy, 0x400, 0.15f) && self->FCanUseGadget(3)) {
                     ClearVjoyPresses(self->pjoy, 0x400);
-                    StartBinoc(self->PvBinoc(), 0, 0, 0);
+                    StartBinoc((BINOC *)self->PvBinoc(), 0, 0, 0);
                 } else if (FButtonPressedWithin(self->pjoy, 0x20, 0.2f))
-                    FAttachGroundTarget(self->PvAttach(), 0xF8FE, 0);
+                    FAttachGroundTarget((ATTACH *)self->PvAttach(), 0xF8FE, 0);
                 else if (GrfbtnVjoyPressedWithin(self->pjoy, 0x10, 0.15f) && self->FCanUseGadget(self->field_0x1870)) {
                     StartSelectedGadget(self);
                 }
@@ -100,7 +106,7 @@ void UpdateBentleyActive(BENTLEY *self)
                 SetBentleyState(self, 0);
             break;
         case 13:
-            UpdateJtActivePipe(self->PvPipe());
+            UpdateJtActivePipe((JTPIPE *)self->PvPipe());
             break;
         case 6:
             UpdateBentleyGadget(self);
@@ -109,11 +115,11 @@ void UpdateBentleyActive(BENTLEY *self)
             func_001367D8(self);
             break;
         case 12:
-            CarryThrow_Update(self->PvCarry());
+            CarryThrow_Update((CARRYTHROW *)self->PvCarry());
             break;
         case 10:
-            if (self->field_0x1030 == 0 || FAsegaGone(self->field_0x1030) == 0) {
-                if (self->field_0x1034 != 0 && FSmaRetracted(self->field_0x1034) != 0)
+            if (self->field_0x1030 == 0 || FAsegaGone((ASEGA *)self->field_0x1030) == 0) {
+                if (self->field_0x1034 != 0 && FSmaRetracted((SMA *)self->field_0x1034) != 0)
                     SetBentleyState(self, 0);
             } else
                 SetBentleyState(self, 0);

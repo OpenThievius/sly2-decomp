@@ -9,7 +9,7 @@
 
 extern "C" float GRandInRange(float, float);
 
-extern "C" QW ConvertAloPos(ATTACHZONE *, int, QW);
+extern "C" QW ConvertAloPos(LO *from, LO *to, QW position);
 
 extern "C" QW ComputePolarOffset(float, float, float);
 
@@ -21,32 +21,32 @@ extern "C" void AttachZone_GetRandomPos(ATTACHZONE *zone, QW *pos, QW *normal)
 {
     float angle = GRandInRange(-3.1415927f, 3.1415927f);
     float radius = GRandInRange(0.0f, g_2be90c);
-    QW posZone = ConvertAloPos(zone, 0, zone->field_0x110);
+    QW posZone = ConvertAloPos((LO *)zone, 0, zone->field_0x110);
     QW offset = ComputePolarOffset(angle, radius, 0.0f);
     *pos = VectorAdd(posZone, offset);
     *normal = g_2a2dc0;
 }
 
-extern "C" int FIsBasicDerivedFrom(void *, int);
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
 /* The MEMBER block of an object whose class carries one, 0 for the others. */
 extern "C" char *PmemberFromLo(char *lo)
 {
     if (lo == 0) return 0;
-    if (FIsBasicDerivedFrom(lo, 0x58)) return lo + 0x150;
-    if (FIsBasicDerivedFrom(lo, 0x1B)) return lo + 0x130;
-    if (FIsBasicDerivedFrom(lo, 0x22)) return lo + 0xE0;
-    if (FIsBasicDerivedFrom(lo, 0xC)) return lo + 0x190;
-    if (FIsBasicDerivedFrom(lo, 0x23)) return lo + 0xE0;
-    if (FIsBasicDerivedFrom(lo, 0x13)) return lo + 0x100;
-    if (FIsBasicDerivedFrom(lo, 0xB)) return lo + 0x190;
-    if (FIsBasicDerivedFrom(lo, 0xD)) return lo + 0x190;
-    if (FIsBasicDerivedFrom(lo, 0x27)) return lo + 0xE0;
+    if (FIsBasicDerivedFrom((BASIC *)lo, 0x58)) return lo + 0x150;
+    if (FIsBasicDerivedFrom((BASIC *)lo, 0x1B)) return lo + 0x130;
+    if (FIsBasicDerivedFrom((BASIC *)lo, 0x22)) return lo + 0xE0;
+    if (FIsBasicDerivedFrom((BASIC *)lo, 0xC)) return lo + 0x190;
+    if (FIsBasicDerivedFrom((BASIC *)lo, 0x23)) return lo + 0xE0;
+    if (FIsBasicDerivedFrom((BASIC *)lo, 0x13)) return lo + 0x100;
+    if (FIsBasicDerivedFrom((BASIC *)lo, 0xB)) return lo + 0x190;
+    if (FIsBasicDerivedFrom((BASIC *)lo, 0xD)) return lo + 0x190;
+    if (FIsBasicDerivedFrom((BASIC *)lo, 0x27)) return lo + 0xE0;
     return 0;
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 
@@ -60,17 +60,18 @@ extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
 
-extern s32 B_004520A8;
+struct SLOTHEAP;
+extern SLOTHEAP B_004520A8;
 
-extern s32 B_004520D0;
+extern SLOTHEAP B_004520D0;
 
-extern s32 B_004520F8;
+extern SLOTHEAP B_004520F8;
 
-extern s32 B_00452120;
+extern SLOTHEAP B_00452120;
 
-extern s32 B_00452148;
+extern SLOTHEAP B_00452148;
 
-extern s32 B_00452170;
+extern SLOTHEAP B_00452170;
 
 void StaticInitSlotheaps_184750(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {

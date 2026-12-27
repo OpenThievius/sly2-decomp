@@ -15,15 +15,18 @@ s128 PosLoWorld(LO *plo);
 float RadNormalize__Ff(float);
 float atan2f(float, float);
 void RetractAsegaHandle(ASEGA **);
-void RetractSmaRef(void *);
+struct SMA;
+void RetractSmaRef(SMA **ppsma);
 void SetStepRadTarget(STEP *, float);
 void FixStepAngularVelocity__FP4STEP(STEP *);
-void ApplyAsegToHandle(ASEG *, LO *, float, float, int, void *);
-float *PeaFindAsegLabel(ASEG *, int);
+struct ALO;
+void ApplyAsegToHandle(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega);
+ASEGEVENT *PeaFindAsegLabel(ASEG *paseg, int id);
 void func_00131A90(ASEGA *, float);
 struct SO;
 ASEGCHN *PchnFindAseg(ASEG *paseg, SO *pso, int dof, int fStripOnly);
-void func_001431D0(JT *);
+struct JTVIEW;
+void func_001431D0(struct JTVIEW *pjt);
 extern const float RO_002C09F0;
 extern QW g_2a2dd0;
 }
@@ -54,12 +57,12 @@ extern "C" void SetMurrayAttackState(MURRAY *murray, int attack)
         }
     }
     float tLabel = 0.0f;
-    RetractSmaRef(&murray->field_0x1034);
-    ApplyAsegToHandle(paseg, murray, 0.0f, 1.0f, 1, &murray->field_0x1030);
+    RetractSmaRef((SMA **)&murray->field_0x1034);
+    ApplyAsegToHandle(paseg, (ALO *)murray, 0.0f, 1.0f, 1, (ASEGA **)&murray->field_0x1030);
     if (paseg != 0) {
-        float *plabel = PeaFindAsegLabel(paseg, 0x1AC);
+        ASEGEVENT *plabel = PeaFindAsegLabel(paseg, 0x1AC);
         if (plabel != 0)
-            tLabel = *plabel;
+            tLabel = plabel->tLocal;
     }
     if (tLabel != 0.0f) {
         ASEGA *pasega = (ASEGA *)murray->field_0x1030;
@@ -80,5 +83,5 @@ extern "C" void SetMurrayAttackState(MURRAY *murray, int attack)
             murray->field_0x1830 = PosLoWorld(murray);
         }
     }
-    func_001431D0(murray);
+    func_001431D0((struct JTVIEW *)murray);
 }

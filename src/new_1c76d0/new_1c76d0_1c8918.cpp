@@ -10,15 +10,18 @@
 #include "clock.h"
 
 extern "C" {
-void ReleaseAsegaHandle(void *);
+struct ASEGA;
+void ReleaseAsegaHandle(ASEGA **ppasega);
+struct JT;
 void SetJtAttach5(void *, void *);
 struct LO;
 QW bevy_camera_follow_track_heading_weight(LO *from, LO *to, QW vector);
 QW ConvertXfVec(XF *pxfFrom, XF *pxfTo, QW vec);
 QW ConvertXfPos(XF *pxfFrom, XF *pxfTo, QW pos);
-QW PosLoWorld(void *);
-void SetXfKind(KEYPAD *, XF *, int);
-void ApplyAsegToHandle(void *, void *, int, void *, float, float);
+s128 PosLoWorld(LO *plo);
+void SetXfKind(ALO *palo, XF *pxf, int kind);
+struct ASEG;
+void ApplyAsegToHandle(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega);
 extern QW D_002C1080;
 extern QW D_002C1090;
 }
@@ -27,7 +30,7 @@ extern QW D_002C1090;
 void func_001C8918(KEYPAD *pkeypad, int state)
 {
     if (state == pkeypad->stateCell) return;
-    ReleaseAsegaHandle(&pkeypad->hAsega);
+    ReleaseAsegaHandle((ASEGA **)&pkeypad->hAsega);
     pkeypad->stateCell = state;
     pkeypad->tStateCell = g_2dded0.t;
     switch (state) {
@@ -44,15 +47,15 @@ void func_001C8918(KEYPAD *pkeypad, int state)
         XF *xfVel = pkeypad->pxf;
         xfVel->vel = ConvertXfVec(0, xfVel->pxfParent, bevy_camera_follow_track_heading_weight(pkeypad->ppoUser, 0, D_002C1080));
         XF *xfPos = pkeypad->pxf;
-        xfPos->posGoal = ConvertXfPos(0, xfPos->pxfParent, PosLoWorld(pkeypad->acell[pkeypad->icell]));
+        xfPos->posGoal = ConvertXfPos(0, xfPos->pxfParent, PosLoWorld((LO *)pkeypad->acell[pkeypad->icell]));
         XF *xfTan = pkeypad->pxf;
         xfTan->velGoal = ConvertXfVec(0, xfTan->pxfParent, bevy_camera_follow_track_heading_weight(pkeypad->ppoUser, 0, D_002C1090));
-        SetXfKind(pkeypad, pkeypad->pxf, 0x11);
+        SetXfKind((ALO *)pkeypad, pkeypad->pxf, 0x11);
         break;
     }
     case KEYCELL_Press:
         SetJtAttach5(pkeypad->ppoUser, pkeypad->acell[pkeypad->icell]);
-        ApplyAsegToHandle(pkeypad->aaseg[pkeypad->icell], pkeypad, 0, &pkeypad->hAsega, 0.0f, 1.0f);
+        ApplyAsegToHandle((ASEG *)pkeypad->aaseg[pkeypad->icell], (ALO *)pkeypad, 0.0f, 1.0f, 0, (ASEGA **)&pkeypad->hAsega);
         break;
     }
 }
@@ -65,7 +68,8 @@ extern int B_003DD040;
 
 extern "C" void ShowClueBlot(SW *);
 
-extern "C" void *StartStream(int *, int, int);
+struct SNDSYSTEM;
+extern "C" void *StartStream(SNDSYSTEM *stream, int id, int noSubtitle);
 
 extern "C" void func_001C8730(KEYPAD *, int);
 
@@ -78,11 +82,11 @@ extern "C" void func_001C8AF0(KEYPAD *pkeypad, PO *ppoThief)
     }
     ShowClueBlot(&B_003DD490);
     if (pkeypad->streamClue != -1)
-        StartStream(&B_003DD040, pkeypad->streamClue, 1);
+        StartStream((SNDSYSTEM *)&B_003DD040, pkeypad->streamClue, 1);
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 
@@ -96,17 +100,18 @@ extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
 
-extern s32 B_004520A8;
+struct SLOTHEAP;
+extern SLOTHEAP B_004520A8;
 
-extern s32 B_004520D0;
+extern SLOTHEAP B_004520D0;
 
-extern s32 B_004520F8;
+extern SLOTHEAP B_004520F8;
 
-extern s32 B_00452120;
+extern SLOTHEAP B_00452120;
 
-extern s32 B_00452148;
+extern SLOTHEAP B_00452148;
 
-extern s32 B_00452170;
+extern SLOTHEAP B_00452170;
 
 void func_001C8B68(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {

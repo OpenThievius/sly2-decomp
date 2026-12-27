@@ -29,7 +29,7 @@ void InitClock(CLOCK *);
 void SetPadSelectFlags(int);
 void *memset(void *, int, unsigned int);
 SW *Sw_Construct(SW *this_);
-int FPlayQueuedMovies(void *);
+int FPlayQueuedMovies(CMpeg *mpeg);
 void InitCm(CM *);
 void AllocSwBuffers(SW *);
 void LoadSwFromBrx(SW *, STREAM *);
@@ -129,7 +129,7 @@ void ExecuteSwLoadRequest(SW *psw)
     memset(&B_003DD490, 0, sizeof(SW));
     memset(&B_003DD490, 0, sizeof(SW));
     Sw_Construct(&B_003DD490);
-    if (FPlayQueuedMovies(B_002F66B0))
+    if (FPlayQueuedMovies((CMpeg *)B_002F66B0))
         fNewLevel = 1;
     InitCm(&B_002DDF40);
     psw->level = loadreq.level;

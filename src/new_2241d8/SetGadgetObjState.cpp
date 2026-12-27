@@ -16,7 +16,7 @@ ACTVAL *func_0012DC18(SO *, XF *, int, int, int, QW);
 void RecalcSwOxfFilterForObject(SW *, SO *);
 void SetSoCnstrForce(SO *, int);
 void SetSoCnstrTorque(SO *, int);
-QW DecomposeRotateMatrixEuler(MATRIX3Q *);
+QW DecomposeRotateMatrixEuler(MATRIX3 *pmat);
 s32 FGadgetObjIsKindB(struct GADGETOBJ *pgadget);
 QW ConvertXfVec(XF *, XF *, QW);
 MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW, QW);
@@ -64,7 +64,7 @@ extern "C" void SetGadgetObjState(GADGETOBJ *pgadget, int state)
         ClearVelocity(pgadget->pxfLinear);
         ClearVelocity(pgadget->pxfAngular);
         QW pos = pgadget->pxfLinear->mat.row[3];
-        QW euler = DecomposeRotateMatrixEuler((MATRIX3Q *)&pgadget->pxfAngular->mat);
+        QW euler = DecomposeRotateMatrixEuler((MATRIX3 *)&pgadget->pxfAngular->mat);
         pgadget->pactLinear = func_0012DC18(pgadget, pgadget->pxfLinear, 0, 7, 2, pos);
         pgadget->pactAngular = func_0012DC18(pgadget, pgadget->pxfAngular, 0, 7, 2, euler);
         RecalcSwOxfFilterForObject(&B_003DD490, pgadget);
@@ -80,7 +80,7 @@ extern "C" void SetGadgetObjState(GADGETOBJ *pgadget, int state)
             QW up = Normalize(ConvertXfVec(0, pgadget->pxfAngular->pxfParent, g_2a2dc0));
             MATRIX3Q mat;
             mat = BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(normal, up);
-            pgadget->pactAngular = func_0012DC18(pgadget, pgadget->pxfAngular, 0, 7, 2, DecomposeRotateMatrixEuler(&mat));
+            pgadget->pactAngular = func_0012DC18(pgadget, pgadget->pxfAngular, 0, 7, 2, DecomposeRotateMatrixEuler((MATRIX3 *)&mat));
         }
         break;
     case 1:

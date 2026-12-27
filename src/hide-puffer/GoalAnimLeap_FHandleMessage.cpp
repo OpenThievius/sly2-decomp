@@ -15,7 +15,8 @@ struct MSGHIT {
 };
 extern "C" int D_002BE6D0[];
 extern "C" int D_002BE6E8[];
-extern "C" int GoalAnim_FHandleMessage(GOALANIM *, int, void *);
+struct ANIMEVENTMSG;
+extern "C" int GoalAnim_FHandleMessage(GOALANIM *goal, int message, ANIMEVENTMSG *data);
 struct ASEGA;
 struct ANIMREF;
 extern "C" ASEGA *func_00209518(ANIMREF *pref);
@@ -24,11 +25,12 @@ extern "C" int FDoneAnimref(ANIMREF *ref);
 struct ANIMREF;
 extern "C" void StopAnimref(ANIMREF *ref);
 extern "C" void StartAnimref(void *, void *, unsigned, float);
+struct ASEGEVENT;
 extern "C" float *PeaFindAsegLabel(void *, int);
-extern "C" void SeekAsega(void *, int, float, float);
+extern "C" void SeekAsega(ASEGA *pasega, int seek, float dtLocal, float svtLocal);
 extern "C" void GoalAnimLeap_SetState(GOALGRAB *, int);
-extern "C" EXPL *PloFindSwObject_thunk(SW *, int, int, int);
-extern "C" struct HITFX *PhitfxSpawn(void *, QW, void *);
+extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
+extern "C" HITFX *PhitfxSpawn(HITFXDEF *pdef, QW pos, LO *ploTarget);
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
 extern SW B_003DD490;
@@ -37,7 +39,7 @@ extern "C" int GoalAnimLeap_FHandleMessage(GOALGRAB *pgoal, int message, void *p
     int chit, ilabel, total;
     float seek;
     EXPL *pexpl;
-    if (GoalAnim_FHandleMessage(pgoal, message, pargs))
+    if (GoalAnim_FHandleMessage(pgoal, message, (ANIMEVENTMSG *)pargs))
         return 1;
     switch (message) {
     case 9:
@@ -78,9 +80,9 @@ extern "C" int GoalAnimLeap_FHandleMessage(GOALGRAB *pgoal, int message, void *p
             break;
         }
     }
-    SeekAsega(pgoal->panimref->pinst, 0, seek, 1.0f);
+    SeekAsega((ASEGA *)pgoal->panimref->pinst, 0, seek, 1.0f);
     GoalAnimLeap_SetState(pgoal, 0);
-    pexpl = PloFindSwObject_thunk(&B_003DD490, 5, D_002BE6E8[ilabel], 0);
+    pexpl = (EXPL *)PloFindSwObject_thunk(&B_003DD490, 5, D_002BE6E8[ilabel], 0);
     if (pexpl) {
         EXPLSO explso;
         memset(&explso, 0, sizeof(explso));
@@ -90,7 +92,7 @@ extern "C" int GoalAnimLeap_FHandleMessage(GOALGRAB *pgoal, int message, void *p
     }
     total = ((STEPGUARD *)pgoal->pstep)->field_0x33C + ((MSGHIT *)pargs)->cHit;
     ((STEPGUARD *)pgoal->pstep)->field_0x33C = total > 4 ? total : 5;
-    PhitfxSpawn(B_003DD490.field_0x4028, PosLoWorld(pgoal->pstep), pgoal->pstep);
+    PhitfxSpawn((HITFXDEF *)B_003DD490.field_0x4028, PosLoWorld(pgoal->pstep), pgoal->pstep);
     return 1;
 notHandled:
     return 0;

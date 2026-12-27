@@ -8,12 +8,14 @@
 #include "job.h"
 #include "step_rwm_api.h"
 #include "util_api.h"
+struct SW;
+struct SLOTHEAP;
 
 extern "C" u64 GrfsgsFromSgs(int);
 
-extern "C" void *PpoSwFocusBase(void *);
+extern "C" PO *PpoSwFocusBase(SW *psw);
 
-extern "C" char B_003DD490;
+extern "C" SW B_003DD490;
 
 extern "C" void *g_2e1e40;
 
@@ -54,9 +56,9 @@ extern WEIGHTEDRECORD D_002C3748[9];
 
 extern WEIGHTEDRECORD D_002C3968[9];
 
-extern "C" LOTASK *PloFindSwObject_thunk(void *, int, int, RIGOBJ *);
+extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 
-extern "C" int FIsBasicDerivedFrom(void *, int);
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
 extern "C" void ClearPrizeSpewer(PrizeSpewer *);
 
@@ -77,15 +79,15 @@ extern "C" void func_001F1A40(STEPGUARD *pguard)
         if (iepisode == -1)
             iepisode = 1;
         WEIGHTEDRECORD *precord;
-        if (FIsBasicDerivedFrom(pguard, 0x3A) != 0) {
+        if (FIsBasicDerivedFrom((BASIC *)pguard, 0x3A) != 0) {
             precord = D_002C3968 + iepisode;
         } else {
             precord = D_002C3748 + iepisode;
         }
         memset(&guardactLast, 0, sizeof(guardactLast));
         if (pguard->cguardact > 0) {
-            LOTASK *plo = PloFindSwObject_thunk(&B_003DD490, 4, pguard->aguardact[0].oid, pguard->prig);
-            if (plo != 0 && FIsBasicDerivedFrom(plo, 0x5C) != 0) {
+            LOTASK *plo = (LOTASK *)PloFindSwObject_thunk(&B_003DD490, 4, pguard->aguardact[0].oid, (LO *)pguard->prig);
+            if (plo != 0 && FIsBasicDerivedFrom((BASIC *)plo, 0x5C) != 0) {
                 TASK *ptask = plo->ptask;
                 if (ptask != 0 && FTaskComplete(ptask) != 0) {
                     pguard->cguardact = 0;
@@ -139,9 +141,9 @@ extern "C" void func_001F1A40(STEPGUARD *pguard)
     }
 }
 
-extern "C" LOTASK *PloFindSwObject_thunk(void *, int, int, RIGOBJ *);
+extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 
-extern "C" int FIsBasicDerivedFrom(void *, int);
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
 extern "C" int SetPrizeSpewerObject(PrizeSpewer *pspewer, void *pobject, int idLoot, int oidSpawn);
 
@@ -152,12 +154,12 @@ void func_001F1CF8(STEPGUARD *pguard)
     pguard->fActionDone = 0;
     for (int iguardact = pguard->iguardactCur; iguardact < pguard->cguardact; iguardact = ++pguard->iguardactCur) {
         GUARDACT *pguardact = &pguard->aguardact[iguardact];
-        LOTASK *plo = PloFindSwObject_thunk(&B_003DD490, 4, pguardact->oid, pguard->prig);
+        LOTASK *plo = (LOTASK *)PloFindSwObject_thunk(&B_003DD490, 4, pguardact->oid, (LO *)pguard->prig);
         if (plo == 0)
             continue;
         int idLoot = pguardact->idLoot;
         int oidSpawn = 0x2B0;
-        if (FIsBasicDerivedFrom(plo, 0x5C)) {
+        if (FIsBasicDerivedFrom((BASIC *)plo, 0x5C)) {
             TASK *ptask = plo->ptask;
             if (ptask) {
                 int stateTask = ptask->state;
@@ -224,7 +226,7 @@ extern "C" void func_001F1F38(STEPGUARD *pguard, int flag)
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 
@@ -238,17 +240,17 @@ extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
 
-extern s32 B_004520A8;
+extern SLOTHEAP B_004520A8;
 
-extern s32 B_004520D0;
+extern SLOTHEAP B_004520D0;
 
-extern s32 B_004520F8;
+extern SLOTHEAP B_004520F8;
 
-extern s32 B_00452120;
+extern SLOTHEAP B_00452120;
 
-extern s32 B_00452148;
+extern SLOTHEAP B_00452148;
 
-extern s32 B_00452170;
+extern SLOTHEAP B_00452170;
 
 void StaticInitSoSlotheaps(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {

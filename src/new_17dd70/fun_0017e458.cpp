@@ -13,7 +13,7 @@ int func_0017E5F0(GOALFOLLOWROUTE *);
 void func_0017E580(struct GOALFOLLOWROUTE *pgoal);
 void func_0017E6B0(GOALFOLLOWROUTE *, int);
 int FGoalAnimDone(void *);
-int GoalFollowCrv_FAtEnd(void *);
+s32 GoalFollowCrv_FAtEnd(GOALFOLLOWCRV *pgoal);
 }
 extern "C" void func_0017E458(GOALFOLLOWROUTE *pgoal)
 {
@@ -53,7 +53,7 @@ extern "C" void func_0017E458(GOALFOLLOWROUTE *pgoal)
             if (plink)
                 pzone = plink->zone;
             if (pzone == proute->ppathzone) {
-                if (GoalFollowCrv_FAtEnd(pgoal->pgoalChild))
+                if (GoalFollowCrv_FAtEnd((GOALFOLLOWCRV *)pgoal->pgoalChild))
                     func_0017E580(pgoal);
             }
             break;

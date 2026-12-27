@@ -15,7 +15,7 @@
 #include "new_127e90_api.h"
 
 extern "C" {
-void CFramePtr_Assign(void *, void *);
+void CFramePtr_Assign(struct CFrame **pptr, struct CFrame *frame);
 
 void *PframeNew();
 
@@ -23,7 +23,7 @@ void func_00259A88(void *);
 
 void InitSwRootFrame(SW *psw) {
     psw->fRootFrame = 1;
-    CFramePtr_Assign(psw, PframeNew());
+    CFramePtr_Assign(&psw->pframe, (CFrame *)PframeNew());
     func_00259A88(psw->pframe);
 }
 }
@@ -64,10 +64,11 @@ static inline ALLOCREQ *Aligned(ALLOCREQ *request)
 extern "C" {
 void CPairPtr_Destructor(CPair **ppair, int flags);
 void UnlinkPairNode(CPair *);
-void FreeSlotheapPv(SLOTHEAP *, void *);
+void FreeSlotheapPv(SLOTHEAP *pslotheap, void **ppv);
 void PpairSerializeIn(WORK16 *, BufferedStream *);
 void *AllocateZeroedFrontMemory(ALLOCREQ *);
 void *PvAllocSwImpl__Fi(ALLOCREQ *);
+struct Block;
 void RunSpliceBlockEntry(WORK16 *, SW *, BLOCK *, int);
 void CRef_Destruct_1FF858(void *);
 extern s32 B_003E1C34;
@@ -107,7 +108,7 @@ void ReadSpliceBlock(SW *psw, int id, BufferedStream *pbis)
                     CPairPtr_Destructor(&ppair->next, 2);
                     CRef_Destruct_1FF858(&ppair->ref);
                     UnlinkPairNode(ppair);
-                    FreeSlotheapPv(&B_004520A8_1FF858, ppair);
+                    FreeSlotheapPv(&B_004520A8_1FF858, (void **)ppair);
                 }
             }
         }

@@ -12,7 +12,7 @@ struct HITFX;
 extern "C" {
 s32 FGoalAnimDone(struct GOALANIM *goal);
 s32 FGoalNoticeDone(struct GOALNOTICE *goal);
-int FGuardScriptDone(GOAL *);
+s32 FGuardScriptDone(struct GUARDSCRIPTBEH *beh);
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 void GoalBrain_AbsorbDamage(GOAL *goal, int damage, sptr source);
@@ -28,9 +28,9 @@ HITFX *SpawnSwHitFx(SW *, int, QW, STEPGUARD *);
 s32 func_00172550(struct GOALSEARCH *goal);
 void *func_00174898(LO *);
 s32 func_00177D20(struct GOALBRAIN *goal);
-int func_0017A9C0(GOAL *);
-int func_0017DE40(GOAL *);
-int func_0017EAE8(GOAL *);
+s32 func_0017A9C0(struct GOALB0 *pgoal);
+s32 func_0017DE40(struct GOALFLEE *pgoal);
+int func_0017EAE8(GOALSNAPTOPOINT *pgoal);
 void func_001EEF98();
 s32 func_001EF0A8(GOAL *goal);
 int func_00208B38(STEPGUARD *, LO *);
@@ -136,7 +136,7 @@ void GoalBrain_Update(GOALBRAIN *goal) {
             break;
         }
         case GOALCMDK_Script:
-            if (FGuardScriptDone(goal->pgoalChild)) GoalBrain_ChooseNextCommand(goal);
+            if (FGuardScriptDone((struct GUARDSCRIPTBEH *)goal->pgoalChild)) GoalBrain_ChooseNextCommand(goal);
             break;
         case GOALCMDK_Notice:
         {
@@ -221,7 +221,7 @@ void GoalBrain_Update(GOALBRAIN *goal) {
             break;
         }
         case GOALCMDK_B0:
-            if (func_0017A9C0(goal->pgoalChild)) GoalBrain_ChooseNextCommand(goal);
+            if (func_0017A9C0((struct GOALB0 *)goal->pgoalChild)) GoalBrain_ChooseNextCommand(goal);
             break;
         case GOALCMDK_HitA1:
             if (FGoalAnimDone((GOALANIM *)goal->pgoalChild)) GoalBrain_ChooseNextCommand(goal);
@@ -230,10 +230,10 @@ void GoalBrain_Update(GOALBRAIN *goal) {
             if (FGoalAnimDone((GOALANIM *)goal->pgoalChild)) GoalBrain_ChooseNextCommand(goal);
             break;
         case GOALCMDK_SnapToPoint:
-            if (func_0017EAE8(goal->pgoalChild)) GoalBrain_ChooseNextCommand(goal);
+            if (func_0017EAE8((GOALSNAPTOPOINT *)goal->pgoalChild)) GoalBrain_ChooseNextCommand(goal);
             break;
         case GOALCMDK_Flee:
-            if (func_0017DE40(goal->pgoalChild)) GoalBrain_ChooseNextCommand(goal);
+            if (func_0017DE40((struct GOALFLEE *)goal->pgoalChild)) GoalBrain_ChooseNextCommand(goal);
             break;
         default:
             break;

@@ -49,9 +49,9 @@ extern "C" {
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 void CheckFollowCameraTargetInSight(CPTN *);
-void SpringCm__FfffP2CMP6VECTORP6VECTORP6VECTOR(float, float, CM *, VECTOR *, VECTOR *, QW);
+void SpringCm__FfffP2CMP6VECTORP6VECTORP6VECTOR(CM *pcm, QW *ppos, VECTOR *pvel, QW target, float spring, float damping);
 float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
-void ComputeCameraZoneRailCoordinates(TN *, QW, VECTOR *, VECTOR *);
+void ComputeCameraZoneRailCoordinates(TN *tunnel, QW position, QW *localPosition, QW *direction);
 float RadNormalize__Ff(float);
 float GLimitAbs__Fff(float, float);
 void CalculateTnPos__FP2TNP6VECTORffP3CLQP2LM4FTNDT1(TN *, float *, float, float, CLQ *, LM *, int, VECTOR *);
@@ -67,7 +67,7 @@ struct LO;
 void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 float ApproachAngleClampingVelocity(float, float, float, float, SMPA *, float *);
 void bevy_camera_follow_activity(void *mgr, int event, void *arg);
-QW *PmatLoWorld(LO *);
+MATRIX4 *PmatLoWorld(LO *plo);
 struct LO;
 QW bevy_camera_follow_track_heading_weight(LO *from, LO *to, QW vector);
 QW ComputeDirectionFromAngles(float, float, float);
@@ -197,8 +197,8 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
     UpdateCameraZoneRailPosition(pcptn, pcpdefi);
     GetTnfnNose__FP4TNFNP6CPDEFIP6VECTORP2TN(pcptn->ptnfn, pcpdefi, &posNose, ptn);
     if (pjt && pjt->attachMode == ATTACH_MODE_SPRING)
-        SpringCm__FfffP2CMP6VECTORP6VECTORP6VECTOR(8.0f, -6.0f, &B_002DDF40, (VECTOR *)&B_002DDF40.field_0x2E0, &B_002DDF40.field_0x2F0,
-                                                   VectorSub(pjt->field_0x500, *(QW *)&posNose));
+        SpringCm__FfffP2CMP6VECTORP6VECTORP6VECTOR(&B_002DDF40, (QW *)&B_002DDF40.field_0x2E0, &B_002DDF40.field_0x2F0,
+                                                   VectorSub(pjt->field_0x500, *(QW *)&posNose), 8.0f, -6.0f);
     posTarget.q = VectorAdd(*(QW *)&posNose, B_002DE220);
     if (ptn && ptn->paloLook)
         pcpdefi->grfcpd &= ~DEFINE_NO_SMOOTHING;
@@ -206,7 +206,7 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
     pcptn->tCut = fmax2(pcpdefi->tMoveLast, pcptn->tCut);
     tiltRev = panRev = tiltFwd = panFwd = 0.0f;
     if (ptn && (grftnd & FTND_BOTH)) {
-        ComputeCameraZoneRailCoordinates(ptn, *(QW *)&posNose, &dpos.v, &vecHeading.v);
+        ComputeCameraZoneRailCoordinates(ptn, *(QW *)&posNose, (QW *)&dpos.v, (QW *)&vecHeading.v);
         if (ptn->fCylinder) {
             ConvertOffsetToCylindrical(dpos.q, &dpos.v.x, &dpos.v.y, &dpos.v.z);
             if (!pcptn->fReset)
@@ -367,7 +367,7 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
                 w = 1.0f;
                 tiltGoal = tiltRev;
             } else {
-                vecFacing.q = *PmatLoWorld(palo);
+                vecFacing.q = *(QW *)PmatLoWorld(palo);
                 vecFacing.v.z = 0.0f;
                 vecFacing.q = NormalizeOrDefault(vecFacing.q, g_2a2da0);
                 vecHeading.q = bevy_camera_follow_track_heading_weight(ptn, 0, vecHeading.q);

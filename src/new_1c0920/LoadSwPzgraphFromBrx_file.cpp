@@ -132,7 +132,7 @@ extern "C" void LoadPzgraphFromBrx(PZGRAPH *pzg, int cent, CBIS *pcbis)
 struct SO;
 extern "C" LO *PloNew(int cid, SO *paloParent, int oid, int isplice);
 
-extern "C" void SetupDefaultPathzone(LO *);
+extern "C" void SetupDefaultPathzone(PATHZONE *ppathzone);
 
 extern "C" PZGRAPH *AllocateZeroedFrontMemory_1C10C8(ALLOCREQ *);
 
@@ -142,7 +142,7 @@ extern "C" void func_001C10C8(SW *self)
 {
     if (self->ppzgraph == 0) {
         self->ploPathzoneDefault = PloNew(CID_PATHZONE, 0, 0x2CA, -1);
-        SetupDefaultPathzone(self->ploPathzoneDefault);
+        SetupDefaultPathzone((PATHZONE *)self->ploPathzoneDefault);
         ALLOCREQ req;
         req.cb = sizeof(PZGRAPH);
         req.cbAlign = 0x10;
@@ -492,33 +492,34 @@ extern "C" void GrowPathzoneSlots(PATHZONE *pz)
 
 extern "C" char B_003DD020[];
 
-extern "C" void FindCrvClosestPointAll(void *, QW, char *, QW *, int, int, int);
+struct CONSTR;
+extern "C" void FindCrvClosestPointAll(CRV *pcrv, QW pos, CONSTR *pconstr, QW *pposClosest, QW *pnormTangentClosest, float *pu, float *ps);
 
-extern "C" QW PosLoWorld(void *);
+extern "C" s128 PosLoWorld(LO *plo);
 
 extern "C" QW func_001C1EC0(TARGETSLOT *target, QW pos) {
     QW result;
     if (target->crv) {
-        FindCrvClosestPointAll(target->crv, pos, B_003DD020, &result, 0, 0, 0);
+        FindCrvClosestPointAll((CRV *)target->crv, pos, (CONSTR *)B_003DD020, &result, 0, 0, 0);
     } else if (target->plo) {
-        result = PosLoWorld(target->plo);
+        result = PosLoWorld((LO *)target->plo);
     } else {
         result = target->vec;
     }
     return result;
 }
 
-extern "C" float SMaxCrv(void *);
+extern "C" f32 SMaxCrv(struct CRV *crv);
 
-extern "C" void GetPathPosFromS(void *, QW *, int, float);
+extern "C" void GetPathPosFromS(struct CRV *pcrv, QW *ppos, QW *pnormTangent, f32 s);
 
 extern "C" QW func_001C1F28(TARGETSLOT *target)
 {
     QW pos;
     if (target->crv) {
-        GetPathPosFromS(target->crv, &pos, 0, SMaxCrv(target->crv) * 0.5f);
+        GetPathPosFromS((CRV *)target->crv, &pos, 0, SMaxCrv((CRV *)target->crv) * 0.5f);
     } else if (target->plo) {
-        pos = PosLoWorld(target->plo);
+        pos = PosLoWorld((LO *)target->plo);
     } else {
         pos = target->vec;
     }
@@ -531,7 +532,7 @@ struct LoPositionView {
     QW *ppos;
 };
 
-extern "C" s32 FIsBasicDerivedFrom(void *, int);
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
 /* Whether an object is within range, in the xy plane, of the closest point of a target; an object of class 0x40 always is. */
 extern "C" int func_001C1FA0(float range, TARGETSLOT *point, LO *lo)
@@ -580,7 +581,7 @@ extern "C" void RemovePzlinkHierarchy(void)
     B_003DD490_1C20B0.ppzgraph->stamp = next;
 }
 
-extern "C" s32 FIsBasicDerivedFrom(void *object, s32 kind);
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
 extern "C" void func_001C20E8(PZLINK *plink, void *pobject) {
     TARGETSLOT *slot;
@@ -588,7 +589,7 @@ extern "C" void func_001C20E8(PZLINK *plink, void *pobject) {
     if (count < 6) {
         plink->ctarget = count + 1;
         slot = &plink->atarget[count];
-        if (FIsBasicDerivedFrom(pobject, CID_CRV)) {
+        if (FIsBasicDerivedFrom((BASIC *)pobject, CID_CRV)) {
             slot->crv = pobject;
         } else {
             slot->plo = pobject;

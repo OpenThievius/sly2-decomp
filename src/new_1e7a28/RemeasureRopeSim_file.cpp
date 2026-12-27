@@ -86,7 +86,8 @@ extern "C" MATRIX4 *PmatLoWorld(LO *plo);
 
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 
-extern "C" void FindCrvClosestPointAll(CRV *, QW, struct CONSTR *, QW *, QW *, float *, float *);
+struct CONSTR;
+extern "C" void FindCrvClosestPointAll(CRV *pcrv, QW pos, CONSTR *pconstr, QW *pposClosest, QW *pnormTangentClosest, float *pu, float *ps);
 
 extern "C" MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW, QW);
 
@@ -151,7 +152,7 @@ extern "C" void func_001F3C70(SO *);
 
 extern "C" f32 UMaxCrv(struct CRV *crv);
 
-extern "C" void EvaluateCrvFromU(CRV *, float, VECTOR *, VECTOR *);
+extern "C" void EvaluateCrvFromU(CRV *pcrv, float u, QW *ppos, QW *pnormTangent);
 
 /* places every vertex at its offset from the curve, in the frame whose y axis is the curve's tangent */
 extern "C" void func_001E9AC0(CRVSO *pso)
@@ -168,7 +169,7 @@ extern "C" void func_001E9AC0(CRVSO *pso)
                 VECTOR pos;
                 VECTOR tangent;
                 MATRIX3Q mat;
-                EvaluateCrvFromU(pso->pcrv, uMax <? poffset->w, &pos, &tangent);
+                EvaluateCrvFromU(pso->pcrv, uMax <? poffset->w, (QW *)&pos, (QW *)&tangent);
                 mat = BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(*(QW *)&tangent, up);
                 QW vertex = VectorAdd(TransformVector(*(QW *)poffset, mat.row[0], mat.row[1], mat.row[2]), *(QW *)&pos);
                 StoreLaneXWord(&pvertex->x, vertex);
@@ -270,19 +271,19 @@ extern "C" void BuildCrvExcludedRanges(CRVEX *pranges, CRV *pcrv)
     pranges->stamp = -1;
 }
 
-extern "C" int CobstacleFindPathzoneBox(void *, int, QW, QW, int, void **);
+extern "C" int CobstacleFindPathzoneBox(PATHZONE *pathzone, PATHQUERY *pquery, QW posA, QW posB, int cobstacleMax, OBSTACLE **apobstacle);
 
-extern "C" int FObstacleContainsPos(void *, QW);
+extern "C" s32 FObstacleContainsPos(OBSTACLE *obstacle, QW pos);
 
 extern "C" void *PobstacleFindAtPos(QW pos)
 {
-    void *apobstacle[0x40];
+    OBSTACLE *apobstacle[0x40];
     PATHZONE *ppathzone = PpathzoneFindPos(pos, 0);
     if (ppathzone == 0) return 0;
     int cpobstacle = CobstacleFindPathzoneBox(ppathzone, 0, pos, pos, 0x40, apobstacle);
     for (int ipobstacle = 0; ipobstacle < cpobstacle; ipobstacle++) {
         void *pobstacle = apobstacle[ipobstacle];
-        if (FObstacleContainsPos(pobstacle, pos))
+        if (FObstacleContainsPos((OBSTACLE *)pobstacle, pos))
             return pobstacle;
     }
     return 0;
@@ -390,7 +391,7 @@ extern "C" LM *PgFindCrvExcludedRange(CRVEX *pranges, float s)
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
+SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 
 extern s32 B_002DD2E0;
 
@@ -404,17 +405,17 @@ extern s32 B_002DD2F0;
 
 extern s32 B_002DD2F4;
 
-extern s32 B_004520A8;
+extern SLOTHEAP B_004520A8;
 
-extern s32 B_004520D0;
+extern SLOTHEAP B_004520D0;
 
-extern s32 B_004520F8;
+extern SLOTHEAP B_004520F8;
 
-extern s32 B_00452120;
+extern SLOTHEAP B_00452120;
 
-extern s32 B_00452148;
+extern SLOTHEAP B_00452148;
 
-extern s32 B_00452170;
+extern SLOTHEAP B_00452170;
 
 void CreateSharedSlotheaps_1ea410(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {

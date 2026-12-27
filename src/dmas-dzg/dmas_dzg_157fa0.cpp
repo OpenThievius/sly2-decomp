@@ -18,9 +18,9 @@ typedef void (*PFNPASS)(VIFS *, int, int);
 
 extern "C" int SortRenderRecords(int, DRAWENTRY *, DRAWENTRY **, int *, int *);
 
-extern "C" void AddDmaCallTag(void *, void *);
+extern "C" void AddDmaCallTag(DMAS *dmas, QW *chain);
 
-extern "C" void AddVifDirect__4VIFSiP2QWi(void *, int, void *, int);
+extern "C" void AddVifDirect__4VIFSiP2QWi(VIFS *vifs, s32 quadwordCount, QW *data, s32 interrupt);
 
 extern "C" void WriteVifFlush(void *);
 
@@ -44,13 +44,13 @@ extern "C" char B_002DEA00[];
 
 extern "C" FRM B_002DEA50;
 
-extern "C" char B_002DEDC0[];
+extern "C" QW B_002DEDC0[];
 
-extern "C" char B_002DF800[];
+extern "C" QW B_002DF800[];
 
-extern "C" char B_002DF940[];
+extern "C" QW B_002DF940[];
 
-extern "C" char B_002DFA80[];
+extern "C" QW B_002DFA80[];
 
 extern "C" int B_002DE5A4;
 

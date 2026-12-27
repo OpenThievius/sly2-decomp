@@ -76,7 +76,8 @@ extern "C" float atan2f(float, float);
 
 extern "C" float RadNormalize__Ff(float);
 
-extern "C" float RadYawSo(void *);
+struct SOVIEW;
+extern "C" float RadYawSo(struct SOVIEW *pso);
 
 extern "C" float GLimitAbs__Fff(float, float);
 
@@ -109,7 +110,7 @@ extern "C" void GoalMurrayAi_Update(GOALMURRAYAI *pgoal)
             QW delta = VectorSub(posPlayer, PosLoWorld(pgoal->pstep));
             float radPlayer = atan2f(LaneYInGeneralRegister(delta), LaneX(delta));
             if (__builtin_fabsf(RadNormalize__Ff(radPlayer - pgoal->radStart)) < D_FLT_002BD374) {
-                float radYaw = RadYawSo(pgoal->pstep);
+                float radYaw = RadYawSo((struct SOVIEW *)pgoal->pstep);
                 float radOff = RadNormalize__Ff(radPlayer - radYaw);
                 float dt = g_2dded0.dt;
                 float radTurn = GLimitAbs__Fff(radOff, D_FLT_002BD378 * dt);

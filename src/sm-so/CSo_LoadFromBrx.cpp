@@ -1,20 +1,22 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 struct Bis;
+struct BufferedStream;
 #include "alloc.h"
 #include "phys.h"
 #include "so.h"
 #include "sw.h"
 #include "geom.h"
 extern "C" {
-int ReadBufferedU32(Bis *);
-int ReadBufferedS8(Bis *);
-int ReadBufferedS16(Bis *);
-int ReadBufferedS32(Bis *);
-float ReadBufferedFloat(Bis *);
+u32 ReadBufferedU32(BufferedStream *stream);
+int ReadBufferedS8(BufferedStream *stream);
+int ReadBufferedS16(BufferedStream *stream);
+int ReadBufferedS32(BufferedStream *stream);
+float ReadBufferedFloat(BufferedStream *stream);
 void *AllocateZeroedFrontMemory(ALLOCREQ *);
-void LoadAloFromBrx(SO *, Bis *);
-void LoadGlobsetFromBrx(void *, SO *, Bis *);
-void ReadMeshFromStream(Bis *, GEOMSHAPE *);
+void LoadAloFromBrx(ALO *palo, BufferedStream *pbis);
+struct BIS_167320;
+void LoadGlobsetFromBrx(GLOBSET *pglobset, ALO *palo, BIS_167320 *pbis);
+void ReadMeshFromStream(BufferedStream *stream, GEOMSHAPE *mesh);
 void ReadFaceTree(Bis *, GEOMSHAPE *, void *);
 void ReadBufferedRotation3(Bis *, void *);
 struct MATRIX4;
@@ -23,19 +25,20 @@ void AddSoGeomsToOxa(SO *);
 void AdjustSoMomint__FP2SOf(SO *, float);
 void LoadOptionsFromBrx__FPvP14BufferedStream(void *pvObject, void *pbis);
 void func_001F2500(SO *);
-void LoadSwObjectsFromBrx(SO *, Bis *, int);
+struct CPloSink;
+void LoadSwObjectsFromBrx(LO *ploParent, BufferedStream *pbis, CPloSink *psinkParent);
 struct LO;
 void SetLoGrfzon(LO *plo, int grf);
 extern char D_002C44F0[];
 }
-extern "C" void CSo_LoadFromBrx(SO *pso, Bis *pbis)
+extern "C" void CSo_LoadFromBrx(SO *pso, BufferedStream *pbis)
 {
     int index = 0;
     GEOM *pgeom;
     ALLOCREQ req;
-    LoadAloFromBrx(pso, pbis);
+    LoadAloFromBrx((ALO *)pso, pbis);
     int grfzon = ReadBufferedU32(pbis);
-    LoadGlobsetFromBrx(&pso->globset, pso, pbis);
+    LoadGlobsetFromBrx(&pso->globset, (ALO *)pso, (BIS_167320 *)pbis);
     int cgeomExtra = pso->Slot63();
     int cgeom = ReadBufferedS16(pbis);
     req.cb = (cgeom + cgeomExtra) * sizeof(GEOM);
@@ -62,7 +65,7 @@ extern "C" void CSo_LoadFromBrx(SO *pso, Bis *pbis)
                 CloneGeom(&pgeom->shapeLocal, 0, &pgeom->shapeWorld);
                 pshapeUsed = &pgeom->shapeWorld;
             }
-            ReadFaceTree(pbis, pshapeUsed, &pgeom->bsp);
+            ReadFaceTree((Bis *)pbis, pshapeUsed, &pgeom->bsp);
             index++;
             pgeom->grftak = ReadBufferedU32(pbis);
             pgeom->loadBits.damage = ReadBufferedS16(pbis);
@@ -81,7 +84,7 @@ extern "C" void CSo_LoadFromBrx(SO *pso, Bis *pbis)
         PHYS *pphys = (PHYS *)AllocateZeroedFrontMemory(&req);
         pso->pphys = pphys;
         pphys->field_0xD0 = ReadBufferedFloat(pbis);
-        ReadBufferedRotation3(pbis, pphys);
+        ReadBufferedRotation3((Bis *)pbis, pphys);
         AdjustSoMomint__FP2SOf(pso, 1.0f);
         pso->Slot64();
     }
@@ -94,6 +97,6 @@ extern "C" void CSo_LoadFromBrx(SO *pso, Bis *pbis)
         }
     }
     func_001F2500(pso);
-    LoadSwObjectsFromBrx(pso, pbis, 0);
+    LoadSwObjectsFromBrx((LO *)pso, pbis, 0);
     SetLoGrfzon(pso, grfzon);
 }

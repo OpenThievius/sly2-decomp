@@ -11,18 +11,22 @@
 // SetJumperState: enters a state of a jump, the launch of an SO along a ballistic arc. State 1 launches: the flight time comes from the guided
 // launch solver or the animation, at least the shortest one; the SO gets the velocity that lands it on the target and the gravity scaled
 // by the square of the animation's rate, and a guided jump aims a look-at at the predicted landing.
-extern char D_3DD490[];
+struct SW;
+extern SW D_3DD490;
 extern "C" {
-void ApplyAsegToHandle(void *paseg, STEP *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega);
+struct ALO;
+void ApplyAsegToHandle(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega);
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 struct BASIC;
 void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
-void ClearGuardPathMode(void *);
+void ClearGuardPathMode(STEPGUARD *pguard);
 void DisableFallCheck(FALLCHECK *);
 void EndJumperFlight(JUMPER *);
-void RecalcSwOxfFilterForObject(char *, STEP *);
-int func_0012DE58(STEP *, XF *, int, QW, QW, float);
+struct SO;
+void RecalcSwOxfFilterForObject(SW *world, SO *object);
+struct ACTVAL;
+ACTVAL *func_0012DE58(float tGoal, ALO *palo, XF *pxf, int priority, QW posGoal, QW velGoal);
 }
 QW GetSoDvGravity(STEP *);
 void SetSoDvGravity(STEP *, QW);
@@ -40,7 +44,7 @@ void SetJumperState(JUMPER *pjumper, int js)
     pjumper->tState = g_2dded0.t;
     switch (js) {
     case 0:
-        ApplyAsegToHandle(pjumper->pjumpanim->pobject, pjumper->pso, 0.0f, 1.0f, pjumper->grfapl, &pjumper->pasega);
+        ApplyAsegToHandle((ASEG *)pjumper->pjumpanim->pobject, (ALO *)pjumper->pso, 0.0f, 1.0f, pjumper->grfapl, &pjumper->pasega);
         SubscribeLoObject(pjumper->pasega, pjumper);
         pjumper->vGravity = GetSoDvGravity(pjumper->pso);
         break;
@@ -52,7 +56,7 @@ void SetJumperState(JUMPER *pjumper, int js)
         VectorHolder vLand;
         if (FIsBasicDerivedFrom(pjumper->pso, CID_STEPGUARD)) {
             STEP *pso = pjumper->pso;
-            ClearGuardPathMode(pso);
+            ClearGuardPathMode((STEPGUARD *)pso);
             DisableFallCheck(((STEPGUARD *)pso)->pfallcheck);
         }
         float speed = pjumper->pasega->svtLocal;
@@ -100,9 +104,9 @@ void SetJumperState(JUMPER *pjumper, int js)
             vLand.m_q = ScaleAddX(velocity.m_q, vGrav.m_q, scale.m_q);
             QW pos = ConvertXfPos(0, pjumper->pso->pxfLinear->pxfParent, pjumper->posTarget);
             QW vel = ConvertXfVec(0, pjumper->pso->pxfLinear->pxfParent, vLand.m_q);
-            pjumper->plookat = (LOOKATGOAL *) func_0012DE58(pjumper->pso, pjumper->pso->pxfLinear, 5, pos, vel, pjumper->tLand);
+            pjumper->plookat = (LOOKATGOAL *) func_0012DE58(pjumper->tLand, (ALO *)pjumper->pso, pjumper->pso->pxfLinear, 5, pos, vel);
             pjumper->pso->grfso |= 0x4000000;
-            RecalcSwOxfFilterForObject(D_3DD490, pjumper->pso);
+            RecalcSwOxfFilterForObject(&D_3DD490, pjumper->pso);
         }
         SetSoDvGravity(pjumper->pso, vGrav.m_q);
         break;

@@ -92,25 +92,25 @@ void Obstacle_AddLoHierarchy(s32 obstacle) {
 }
 }
 
-extern "C" s32 FFindDlEntry(s32 *, OBSTACLE *);
+extern "C" int FFindDlEntry(DL *pdl, void *pv);
 
 extern "C" void ObstacleGroup_Dissolve_1BC198(OBSTACLE *);
 
 extern "C" void Obstacle_RemoveFromPathzone_1BC198(OBSTACLE *);
 
-extern "C" void RemoveDlEntry(s32 *, OBSTACLE *);
+extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 
-extern "C" void RemoveLoHierarchy();
+extern "C" void RemoveLoHierarchy(LO *plo);
 
 extern "C" void Obstacle_RemoveLoHierarchy(OBSTACLE *obstacle) {
-    RemoveLoHierarchy();
+    RemoveLoHierarchy(obstacle);
     OBSTACLE *group = obstacle->group;
     if (group != 0) {
         ObstacleGroup_Dissolve_1BC198(group);
     }
     Obstacle_RemoveFromPathzone_1BC198(obstacle);
-    if (FFindDlEntry(&B_003E1A4C, obstacle) != 0) {
-        RemoveDlEntry(&B_003E1A4C, obstacle);
+    if (FFindDlEntry((DL *)&B_003E1A4C, obstacle) != 0) {
+        RemoveDlEntry((DL *)&B_003E1A4C, obstacle);
     }
 }
 
@@ -357,7 +357,7 @@ extern "C" s32 FObstacleContainsPos(OBSTACLE *obstacle, QW pos)
 
 extern "C" void GetPathPosFromS(CRV *, float, void *, int);
 
-extern "C" int FClipEdgeToPathzone(void *ppathzone, QW posFrom, QW posTo, int grf);
+extern "C" s32 FClipEdgeToPathzone(struct PATHZONE *pzone, QW posFrom, QW posTo, s32 flags);
 
 // Follows the obstacle's outline (apos, through its world matrix) from sFrom to sTo, with or against the order of its
 // points, clipping each edge to the pathzone: tried with grf 0, then with grf 1. Returns the attempt that stays inside, or 2.
@@ -397,7 +397,7 @@ int func_001BCAC0(OBSTACLE *obstacle, void *pathzone, float sFrom, float sTo, in
         int icvCur = icvStart;
         while (icvCur != icvEnd) {
             QW pos = TransformPoint(obstacle->apos[icvCur], mat.row[0], mat.row[1], mat.row[2], mat.row[3]);
-            if (FClipEdgeToPathzone(pathzone, cur, pos, grf))
+            if (FClipEdgeToPathzone((struct PATHZONE *)pathzone, cur, pos, grf))
                 goto next;
             if (forward)
                 icvCur = Obstacle_IposWrap(obstacle, icvCur + 1);
@@ -406,7 +406,7 @@ int func_001BCAC0(OBSTACLE *obstacle, void *pathzone, float sFrom, float sTo, in
             cur = pos;
         }
         GetPathPosFromS((CRV *)obstacle, sTo, &posEnd, 0);
-        if (!FClipEdgeToPathzone(pathzone, cur, posEnd, grf))
+        if (!FClipEdgeToPathzone((struct PATHZONE *)pathzone, cur, posEnd, grf))
             return result;
     next:
         attempt++;
@@ -592,13 +592,13 @@ void ObstacleGroup_Dissolve(OBSTACLE *group)
 
 struct SAPQUERY;
 
-extern "C" int CobstacleFindPathzoneBox(LO *, SAPQUERY *, QW, QW, int, OBSTACLE **);
+extern "C" int CobstacleFindPathzoneBox(PATHZONE *pathzone, PATHQUERY *pquery, QW posA, QW posB, int cobstacleMax, OBSTACLE **apobstacle);
 
 OBSTACLE *PobstacleFindEdgeBlocker(LO *pathzone, SAPQUERY *query, QW posA, QW posB)
 {
     OBSTACLE *apobstacle[0x80];
     LSG alsg[2];
-    int count = CobstacleFindPathzoneBox(pathzone, query, posA, posB, 0x80, apobstacle);
+    int count = CobstacleFindPathzoneBox((PATHZONE *)pathzone, (PATHQUERY *)query, posA, posB, 0x80, apobstacle);
     float uBest = 1.0f;
     OBSTACLE *best = 0;
     for (int index = 0; index < count; index++) {
@@ -769,7 +769,8 @@ extern "C" int func_001BD8A8(OBSTACLE *self, OBSTACLE *other)
 
 void *memset(void *, int, unsigned int);
 
-extern "C" OBSTACLE *PloNew(int, int, int, int);
+struct SO;
+extern "C" LO *PloNew(int cid, SO *paloParent, int oid, int isplice);
 
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 
@@ -786,7 +787,7 @@ extern "C" OBSTACLE *PobstacleGroupAlloc()
     if (group == 0) {
         int igroup = 0;
         do {
-            OBSTACLE *fresh = PloNew(0xE, 0, 0x2CD, -1);
+            OBSTACLE *fresh = (OBSTACLE *)PloNew(0xE, 0, 0x2CD, -1);
             float *pmat = fresh->mat;
             fresh->crvk = 0;
             fresh->closed = 1;
@@ -979,7 +980,7 @@ extern "C" void MergeObstacles(int cpobstacle, OBSTACLE **apobstacle)
     CStackFrame_Destructor(&frame, 2);
 }
 
-extern "C" s32 FIsDlEmpty__FP2DL(s32 *);
+extern "C" s32 FIsDlEmpty__FP2DL(DL *pdl);
 
 extern "C" void Obstacle_AddToPathzone(s32);
 
@@ -988,7 +989,7 @@ extern "C" void RemoveDlEntry_1BE1E8(s32 *, s32);
 extern "C" void AssignObstaclesToPathzones(void) {
     s32 obstacle;
 
-    while (FIsDlEmpty__FP2DL(&B_003E1A4C) == 0) {
+    while (FIsDlEmpty__FP2DL((DL *)&B_003E1A4C) == 0) {
         obstacle = B_003E1A4C;
         RemoveDlEntry_1BE1E8(&B_003E1A4C, obstacle);
         Obstacle_AddToPathzone(obstacle);

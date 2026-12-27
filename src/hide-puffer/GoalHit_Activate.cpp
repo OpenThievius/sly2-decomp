@@ -8,7 +8,7 @@
 #include "vu0inline.h"
 extern "C" {
 void func_00174950(GOALANIM *goal);
-MATRIX3 *PmatLoWorld(void *plo);
+MATRIX4 *PmatLoWorld(LO *plo);
 struct LO;
 s128 PosLoWorld(LO *plo);
 float atan2f(float, float);
@@ -16,17 +16,17 @@ struct GUARDHEADING;
 void func_00209818(struct GUARDHEADING *pheading, f32 radTarget);
 float RadNormalize__Ff(float);
 QW ComputePolarOffset(float, float, float);
-void SetJumperTarget(void *ptarget, QW position);
+void SetJumperTarget(JUMPER *pjumper, QW pos);
 struct AIMSTATE;
 void func_0020AB68(STEPGUARD *pguard, AIMSTATE *paimstate, int lookFrom, QW vecLook);
 void func_001EEFC0(GOAL *pgoal);
 void ReplaceSwHitFx(SW *pworld, int, QW, STEPGUARD *pguard, void *pfx);
 struct PO;
 PO *PpoSwFocusBase(SW *psw);
-int func_001A6AF8(void *, void *);
-void StartPadRecordPattern(void *pjoy, int, float);
+int func_001A6AF8(SO *pso, SO *psoTarget);
+void StartPadRecordPattern(JOY *joy, s32 rumk, f32 duration);
 extern SW B_003DD490;
-extern char B_002DFC00[];
+extern JOY B_002DFC00;
 extern QW g_2a2dd0;
 extern void *g_2f7900;
 void GoalHit_Activate(GOALHIT *pgoal) {
@@ -40,7 +40,7 @@ void GoalHit_Activate(GOALHIT *pgoal) {
     if (moving) {
         heading = atan2f(-pgoal->args.vecVelocity.f[1], -pgoal->args.vecVelocity.f[0]);
     } else {
-        MATRIX3 *pmat = PmatLoWorld(pgoal->pstep);
+        MATRIX4 *pmat = PmatLoWorld(pgoal->pstep);
         heading = atan2f(pmat->mat[0][1], PmatLoWorld(pgoal->pstep)->mat[0][0]);
     }
     func_00209818(&((STEPGUARD *)pgoal->pstep)->heading, heading);
@@ -52,7 +52,7 @@ void GoalHit_Activate(GOALHIT *pgoal) {
             QW position = PosLoWorld(pgoal->pstep);
             ANIMREF *panimref = pgoal->panimref;
             QW target = VectorAdd(position, cylinder);
-            SetJumperTarget(panimref->pinst, target);
+            SetJumperTarget((JUMPER *)panimref->pinst, target);
         }
     }
     func_0020AB68((STEPGUARD *)pgoal->pstep, 0, 0, g_2a2dd0);
@@ -65,9 +65,9 @@ void GoalHit_Activate(GOALHIT *pgoal) {
     if (((STEPGUARD *)pgoal->pstep)->field_0x334 != 0) {
         void *focus = PpoSwFocusBase(&B_003DD490);
         if (focus != 0) {
-            if (func_001A6AF8(pgoal->args.arg, focus) != 0) {
+            if (func_001A6AF8((SO *)pgoal->args.arg, (SO *)focus) != 0) {
                 if (focus == g_2f7900 || (pgoal->args.grfHit & 0x40000) != 0) {
-                    StartPadRecordPattern(B_002DFC00, 3, 0.15f);
+                    StartPadRecordPattern(&B_002DFC00, 3, 0.15f);
                     pgoal->tJolt = g_2dded0.t + 0.050000004f;
                 }
             }
