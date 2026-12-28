@@ -2,7 +2,7 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-extern "C" void EnsureOptionClq(BASIC *, int, void *);
+extern "C" void EnsureOptionClq(BASIC *object, s32 oid, struct CLQ *value);
 extern const ARGTYPES<2> RO_002A3A48;
 
 extern "C" CRef RefCallEnsureOptionClq(BASIC *object, int count, CRef *args)
@@ -13,6 +13,6 @@ extern "C" CRef RefCallEnsureOptionClq(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(2, args, &aotyp, &oid, &value);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    EnsureOptionClq(object, oid, &value);
+    EnsureOptionClq(object, oid, (struct CLQ *)&value);
     return ref;
 }

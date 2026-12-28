@@ -3,7 +3,7 @@
 
 struct CHASER;
 void SoHit_ResetState(struct SOHIT *pso);
-void Chaser_SetState(struct CHASER *, s32);
+void Chaser_SetState(struct CHASER *chaser, int state);
 
 void Chaser_Reset(struct CHASER *chaser) {
     SoHit_ResetState(chaser);

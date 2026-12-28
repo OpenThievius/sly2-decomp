@@ -7,7 +7,7 @@ extern SW g_sw;
 extern "C" {
 struct Gc;
 void CGc_Collect(Gc *gc);
-void *InitProcNode(void *);
+GNODE *InitProcNode(GNODE *pnode);
 extern void *B_00452110[];
 extern unsigned B_002DD2B4;
 extern char g_2dd598;
@@ -22,7 +22,7 @@ CProc *PprocNew(void)
         }
     }
     CProc *pproc = (CProc *)PvAllocSlotheapImpl(&g_slotheapProc);
-    InitProcNode(pproc);
+    InitProcNode(&pproc->node);
     pproc->pframe = 0;
     pproc->ppairFormals = 0;
     pproc->ppairCode = 0;

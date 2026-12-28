@@ -38,7 +38,7 @@ void SetAmbVolume(AMB *, float);
 void SetCmFov(CM *, float);
 void SetCmLookAt(CM *, QW, QW, float, float);
 void SmoothMatrix(float, MATRIX3Q *, MATRIX3Q *, SMP *, MATRIX3Q *, QW *);
-void UpdateCplcy(struct CPLCY *pcplcy, CPDEFI *pcpdefi, JOY *pjoy);
+void UpdateCplcy(struct CPLCY *pcplcy, struct CPDEFI *pcpdefi, struct JOY *pjoy);
 QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 #ifdef __mips__
 extern float B_003E1BE0;

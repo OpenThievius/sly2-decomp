@@ -3,6 +3,7 @@
 #include "wkr.h"
 #include "sma.h"
 #include "goals.h"
+struct SW;
 struct JMP;
 /* a vector as this handler clears it: the fourth word is left alone */
 struct VECTORCLEAR {
@@ -27,9 +28,9 @@ int PloFindSwObject_thunk(void *, int, int, SLY *);
 void func_001424E0(SLY *pjt, s32 request, s32 ptarget, s32 sidDefault);
 int FindStepGoal(STEPGUARD *, int);
 void GoalAnimLeap_SetState(int, int);
-struct HITFX *SpawnSwHitFx(void *, int, QW, SLY *);
+struct HITFX *SpawnSwHitFx(SW *sw, int kind, QW pos, LO *arg);
 void SetGadgetSlotLo(SLY *, GADGETSLOT *, int);
-extern char g_sw[];
+extern SW g_sw[];
 extern char D_002BF2A0[];
 extern char D_002BF2B8[];
 }

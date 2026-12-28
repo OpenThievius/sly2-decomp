@@ -16,7 +16,7 @@ void SetSwRestartTask(SW *, TASK *);
 s32 FIsCurrentJob(struct JOB *p);
 void ActivateJobOfTask(struct JOB *pjob);
 s32 FTaskRunning(TASK *);
-extern "C" void bevy_camera_follow_activity(void *mgr, int event, void *arg);
+extern "C" void bevy_camera_follow_activity(JOBMGR *mgr, int event, void *arg);
 extern "C" void ApplyTaskToggles(void *owner, int state, int count, TASKTOGGLE *toggles);
 void ApplyTaskAnims(TASK *, s32, s32, ANIMREC *, s32);
 void ShowHudLabel(HUDLABEL *phudlabel, s32 label, f32 tHold);

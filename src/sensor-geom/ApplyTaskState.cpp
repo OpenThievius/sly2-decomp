@@ -12,7 +12,7 @@ struct TASKTOGGLE;
 extern "C" void ApplyTaskToggles(void *owner, int state, int count, TASKTOGGLE *toggles);
 int FTaskRunning(TASK *);
 void LeaveTaskIfCurrent(struct TASK *task);
-extern "C" void bevy_camera_follow_activity(void *mgr, int event, void *arg);
+extern "C" void bevy_camera_follow_activity(JOBMGR *mgr, int event, void *arg);
 extern JOBMGR g_jobmgr;
 extern int B_002DEB44; // g_jobmgr.oidTask
 void ApplyTaskState(TASK *task, int newState) {

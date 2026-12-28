@@ -18,7 +18,7 @@ extern SMP D_002BF408;
 extern MATRIX3Q g_2ddfa0;
 extern QW g_2a2dc0;
 void SmoothMatrix(MATRIX3Q *pmat, MATRIX3Q *pmatGoal, SMP *psmp, MATRIX3Q *pmatOut, QW *pangular, float dt);
-MATRIX3Q *PmatLoWorld(void *);
+MATRIX4 *PmatLoWorld(LO *plo);
 struct LO;
 s128 PosLoWorld(LO *plo);
 QW ApproachPointWithRamp(QW pos, QW posGoal, SMP *psmp, QW *pvelocity, float dt);
@@ -54,7 +54,7 @@ extern "C" void UpdateJtRide(SLY *psly)
     psly->matHeading.row[1] = mat.row[1];
     psly->matHeading.row[2] = mat.row[2];
     VECTORQUAD angular;
-    SmoothMatrix(PmatLoWorld(psly), &psly->matHeading, &D_002BF3F8, 0, &angular.q, g_2dded0.dt * 0.5f);
+    SmoothMatrix((MATRIX3Q *)PmatLoWorld(psly), &psly->matHeading, &D_002BF3F8, 0, &angular.q, g_2dded0.dt * 0.5f);
     psly->Slot36(angular.q);
     VECTORQUAD velocity;
     QW minusOne = VectorHolderMoveFloat(-1.0f).m_q;

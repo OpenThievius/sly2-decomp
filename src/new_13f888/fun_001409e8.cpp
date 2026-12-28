@@ -14,7 +14,7 @@ s32 bevy_player_p15_binoc_active(JT *pjt);
 struct LO;
 s128 PosLoWorld(LO *plo);
 HITFX *PhitfxSpawn(HITFXDEF *pdef, QW pos, LO *ploTarget);
-int FIsGuardInSgs(void *, int);
+s32 FIsGuardInSgs(struct STEPGUARD *pguard, s32 sgs);
 int FHitFxSensorReaches(HITFXSENSOR *psensor, HITFX *phitfx);
 void HitFx_Remove(HITFX *phitfx);
 }

@@ -7,7 +7,7 @@
 extern "C" {
 void ClearHandsOff(SW *psw, int grf);
 int FTaskComplete(TASK *);
-void SetHandsOff(void *, int);
+extern "C" void SetHandsOff(SW *psw, int grf);
 void SetAloFreezeMode(LO *plo, int freezeMode);
 void PlayBlotSpriteLabel(BLOT *, int);
 extern SW g_sw;

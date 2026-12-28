@@ -3,7 +3,7 @@
 #include "refsplice.h"
 struct BASIC;
 
-extern "C" void SetSndStreamVolumePan(BASIC *, int, float volume, int pan);
+extern "C" void SetSndStreamVolumePan(BASIC *unused, s32 id, f32 volume, s32 pan);
 extern const ARGTYPES<3> RO_002A3F30;
 
 extern "C" CRef func_0010C120(BASIC *object, int count, CRef *args)

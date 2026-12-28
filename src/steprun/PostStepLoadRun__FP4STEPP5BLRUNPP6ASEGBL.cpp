@@ -11,7 +11,7 @@ extern "C" {
 void FillBlAmrsg__FiiPviiP3OID(int, int, void *, int, int, const void *);
 struct SO;
 ASEGCHN *PchnFindAseg(ASEG *paseg, SO *pso, int dof, int fStripOnly);
-void EnsureAsegBlendDynamic(ALO *, int, int, void *, int, const void *, const void *, ASEGBL **);
+void EnsureAsegBlendDynamic(ALO *paloRoot, int cbBl, int cbl, void *abl, int cmrsgc, const int *aibMrsg, const int *acmrsg, ASEGBL **ppasegbl);
 void ReblendAsegbl(ASEGBL *);
 extern char D_002C3DC0[], D_002C3DC8[], D_002C3DD0[], D_002C3DD8[];
 }
@@ -36,7 +36,7 @@ void PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL(RUNBLEND *prun)
             pbl->velocity = ScaleByReciprocalX(VectorSub(end.q, start.q), length.m_q);
         }
     }
-    EnsureAsegBlendDynamic(prun->palo, sizeof(BLRUN), 2, prun->abl, 2, D_002C3DD8, D_002C3DD0, &prun->pasegbl);
+    EnsureAsegBlendDynamic(prun->palo, sizeof(BLRUN), 2, prun->abl, 2, (int *)D_002C3DD8, (int *)D_002C3DD0, &prun->pasegbl);
     for (int ichn = 0; ichn < prun->pasegbl->cchn; ichn++) {
         ASEGCHN *pchn = &prun->pasegbl->achn[ichn];
         BLENDANIM *panimMain;

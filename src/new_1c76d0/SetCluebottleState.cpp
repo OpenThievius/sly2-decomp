@@ -1,5 +1,6 @@
 #include "dprize.h"
 #include "clue.h"
+#include "sw.h"
 struct AMB;
 extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
@@ -14,7 +15,7 @@ CLUE *PpoolFromLoClone(DPRIZE *);
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 void SetClueFound(int, int);
-void ShowClueBlot(void *);
+void ShowClueBlot(SW *psw);
 void SetDprizeDprizes(DPRIZE *, int);
 extern char g_sw[];
 }
@@ -42,7 +43,7 @@ extern "C" void SetCluebottleState(DPRIZE *pbottle, int state)
             CLUE *pclue = PpoolFromLoClone(pbottle);
             SetClueFound(pclue->idClue, 1);
             pclue->Remove();
-            ShowClueBlot(sw);
+            ShowClueBlot((SW *)sw);
         }
     }
     SetDprizeDprizes(pbottle, state);

@@ -10,7 +10,7 @@ struct SLOTHEAP;
 
 extern int D_002C40A4; // a font's own dictionary is being read
 extern void *PvAllocSlotheapClearImpl__FP8SLOTHEAP(SLOTHEAP *, int, int);
-extern "C" void LoadMovieCharacter(BLOT *, BufferedStream *, void *, int, void *);
+extern "C" void LoadMovieCharacter(BLOT *blot, BufferedStream *stream, void *owner, int characterCount, char *characters);
 
 // Reads a dictionary of movie characters; their numbers start at 1.
 extern "C" void LoadMovieDictionary(BLOT *blot, BufferedStream *stream, void *owner, int *count, void **characters)
@@ -19,5 +19,5 @@ extern "C" void LoadMovieDictionary(BLOT *blot, BufferedStream *stream, void *ow
     int tag = D_002C40A4 ? SLOTHEAP_TAG_FONT : SLOTHEAP_TAG_MOVIE;
     *characters = PvAllocSlotheapClearImpl__FP8SLOTHEAP((SLOTHEAP *)blot->palloc, (*count + 1) * MOVIE_CHARACTER_BYTES, tag);
     for (int index = 1; index <= *count; index++)
-        LoadMovieCharacter(blot, stream, owner, *count, *characters);
+        LoadMovieCharacter(blot, stream, owner, *count, (char *)*characters);
 }

@@ -11,7 +11,7 @@
 extern "C" {
 s128 PosLoWorld(LO *plo);
 MATRIX4 *PmatLoWorld(LO *plo);
-void PredictXfTransform(void *, void *, float, QW *, void *);
+void PredictXfTransform(void *pxfFirst, void *pxfLast, float dt, float *pmat, float *pmatRate);
 MATRIX3Q MatMulMatTransMat(QW *, MATRIX3Q *);
 void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(MATRIX3 *pmat, float *prad, VECTOR *pnormal);
 }
@@ -26,7 +26,7 @@ void LaunchMatch__FP5MATCH(MATCH *effect)
 
     effect->pos = PosLoWorld(effect->source);
     effect->rotation = *(MATRIX3Q *)PmatLoWorld(effect->source);
-    PredictXfTransform(effect->palo->pxfRoot, 0, effect->dtLifetime, targetFrame, 0);
+    PredictXfTransform(effect->palo->pxfRoot, 0, effect->dtLifetime, (float *)targetFrame, 0);
 
     float perSecond = 1.0f / effect->dtLifetime;
     float negativeHalfLife = effect->dtLifetime * -0.5f;

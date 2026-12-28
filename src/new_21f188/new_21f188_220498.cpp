@@ -99,7 +99,7 @@ extern "C" float RadYawSo(struct SO *pso);
 
 extern "C" void SetStepRadTarget(STEP *pstep, float rad);
 
-extern "C" void SetStepRadTargetDir(void *, QW);
+extern "C" void SetStepRadTargetDir(STEP *pstep, QW delta);
 
 extern "C" void Carry_Detach(CARRYPART *pcarry);
 

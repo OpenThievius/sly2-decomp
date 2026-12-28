@@ -1,6 +1,7 @@
 #include "types.h"
 struct SUBTITLE;
 
+struct SUBTITLE;
 void FormatSubtitleGrf(struct SUBTITLE *sub, char *dst);
 extern s32 g_subtitle;
 

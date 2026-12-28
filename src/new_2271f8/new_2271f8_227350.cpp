@@ -8,6 +8,7 @@
 #include "sw.h"
 #include "xfm.h"
 #include "bspzone.h"
+#include "geom.h"
 
 struct BufferedStream;
 
@@ -21,15 +22,15 @@ extern "C" void InitBspzone(BSPZONE *pzone)
 
 extern "C" {
 void LoadXfmBaseFromBrx(XFM *pxfm, void *pbis);
-void ReadMeshFromStream(BufferedStream *, void *);
+void ReadMeshFromStream(BufferedStream *stream, GEOMSHAPE *mesh);
 void ReadFaceTree(BufferedStream *, void *, void *);
 unsigned ReadBufferedU32(BufferedStream *);
-void LoadOptionsFromBrx__FPvP14BufferedStream(void *pvObject, void *pbis);
+void LoadOptionsFromBrx__FPvP14BufferedStream(BASIC *pvObject, BufferedStream *pbis);
 
 void LoadBspzoneFromBrx(BSPZONE *pzone, BufferedStream *pstream) {
     LoadXfmBaseFromBrx(pzone, pstream);
     pzone->grf = ReadBufferedU32(pstream);
-    ReadMeshFromStream(pstream, pzone->geom);
+    ReadMeshFromStream(pstream, (GEOMSHAPE *)pzone->geom);
     ReadFaceTree(pstream, pzone->geom, &pzone->bspc);
     LoadOptionsFromBrx__FPvP14BufferedStream(pzone, pstream);
 }

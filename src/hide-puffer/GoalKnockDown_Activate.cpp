@@ -2,6 +2,7 @@
 #include "goals.h"
 #include "stepguard.h"
 #include "sw.h"
+#include "types.h"
 struct CAMERAFOLLOW;
 struct DIFFICULTY;
 extern SW g_sw;
@@ -13,7 +14,7 @@ void GoalHit_Activate(GOALHIT *pgoal);
 PO *PpoSwFocusBase(SW *psw);
 void bevy_camera_follow_activity(void *mgr, int event, void *arg);
 QW ConvertAloPos(LO *ploFrom, LO *ploTo, QW pos);
-void OnDifficultyBreak(DIFFICULTY *pdifficulty, QW pos, int cprize, int dPrize, void *plo);
+void OnDifficultyBreak(DIFFICULTY *pdiff, QW pos, int cprize, int dPrize, SO *pso);
 struct SO;
 void RecalcSwOxfFilterForObject(SW *world, SO *object);
 void ResetSensorStates(SENSOR *psensor);

@@ -16,7 +16,7 @@ struct AIMTARGET {
 };
 extern "C" {
 QW ConvertXfPos(XF *, XF *, QW);
-void PredictXfTransform(XF *, XF *, MATRIX4 *, int, float);
+void PredictXfTransform(void *pxfFirst, void *pxfLast, float dt, float *pmat, float *pmatRate);
 
 /* The aim point dt from now, carried along its transform; without a target interface it is taken relative to the player */
 QW PosPredictAimTarget(JT *pjt, AIMTARGET *paim, float dt)
@@ -36,7 +36,7 @@ QW PosPredictAimTarget(JT *pjt, AIMTARGET *paim, float dt)
     }
     QW posWorld;
     if (pxf != 0 && dt > 0.0f) {
-        PredictXfTransform(pxf, 0, &frame.mat, 0, dt);
+        PredictXfTransform(pxf, 0, dt, (float *)&frame.mat, 0);
         posWorld = TransformPoint(posLocal, frame.mat.row[0], frame.mat.row[1], frame.mat.row[2], frame.mat.row[3]);
     } else {
         posWorld = VectorFromQuad(ConvertXfPos(pxf, 0, posLocal));

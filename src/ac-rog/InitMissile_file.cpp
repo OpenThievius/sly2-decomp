@@ -42,10 +42,10 @@ struct TARMISS : MISSILE {
     /* 0x280 */ QW velArrive;    /* PresetTarmissAccel: the velocity it should arrive with */
 };
 
-extern "C" void InitBomb();
+extern "C" void InitBomb(BOMB *pbomb);
 
 void InitMissile(MISSILE *missile) {
-    InitBomb();
+    InitBomb(missile);
     missile->fActbank = 1;
     missile->field_0x260 = 800.0f;
     missile->gain = 1.0f;

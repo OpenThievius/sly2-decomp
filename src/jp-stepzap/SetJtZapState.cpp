@@ -10,6 +10,7 @@
 #include "joy.h"
 #include "vectorquad.h"
 #include "clq.h"
+#include "types.h"
 
 #define SINGLE_MAX 3.4028235e38f
 #define PI 3.1415927f
@@ -29,7 +30,7 @@ float RadYawSo(SO *pso);
 float atan2f(float, float);
 struct STEP;
 void SetStepRadTarget(STEP *pstep, float rad);
-void SetStepRadTargetDir(void *, QW);
+void SetStepRadTargetDir(STEP *pstep, QW delta);
 struct SO;
 void MarkSoOxaDirty(SO *pso);
 void RetractAsegaHandle(ASEGA **ppasega);

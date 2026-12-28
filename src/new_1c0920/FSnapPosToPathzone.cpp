@@ -5,7 +5,7 @@
 #include "lsg.h"
 extern "C" {
 void *PcgtPointInCgQuick(void *, QW, int);
-QW PosClosestOnCgt(void *, QW);
+QW PosClosestOnCgt(CGF *pcgf, QW pos);
 int CobstacleFindPathzoneBox(PATHZONE *pathzone, PATHQUERY *pquery, QW posA, QW posB, int cobstacleMax, OBSTACLE **apobstacle);
 int FObstacleContainsPos(OBSTACLE *, QW);
 struct LO;
@@ -29,7 +29,7 @@ int FSnapPosToPathzone(PATHZONE *ppathzone, QW pos, QW *pposOut)
     void *pcgt = PcgtPointInCgQuick(&ppathzone->cg, pos, 1);
     if (pcgt == 0)
         return 0;
-    QW posClosest = PosClosestOnCgt(pcgt, pos);
+    QW posClosest = PosClosestOnCgt((CGF *)pcgt, pos);
     int cobstacle = CobstacleFindPathzoneBox(ppathzone, 0, posClosest, posClosest, 0x80, apobstacle);
     OBSTACLE *pobstacle = 0;
     for (int iobstacle = 0; iobstacle < cobstacle; iobstacle++) {

@@ -24,7 +24,7 @@ HITFX *PhitfxChooseForGuard(STEPGUARD *, HITFX *);
 struct LO;
 s128 PosLoWorld(LO *plo);
 void SetSearchGoal(GOALSEARCH *, GOAL *);
-HITFX *SpawnSwHitFx(SW *, int, QW, STEPGUARD *);
+extern "C" struct HITFX *SpawnSwHitFx(SW *sw, int kind, QW pos, LO *arg);
 s32 FGoalSearchDone(struct GOALSEARCH *goal);
 void *PstepguardOwnerOfObject(LO *);
 s32 GoalBrain_FHasRefLists(struct GOALBRAIN *goal);

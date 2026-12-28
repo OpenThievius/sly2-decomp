@@ -4,8 +4,8 @@
 
 struct JT;
 
-void GetJtCpdefi(void *pbentley, s32 *pgrf);
-void GetJtPipeCpdefi(void *ppipe, s32 *pgrf);
+void GetJtCpdefi(struct JT *pjt, struct CPDEFI *pcpdefi);
+void GetJtPipeCpdefi(struct JTPIPE *ppipe, struct PIPEMOTION *pmotion);
 
 void GetBentleyCpdefi(struct BENTLEYVIEW *pbentley, s32 *pgrf) {
     s32 stateBefore;

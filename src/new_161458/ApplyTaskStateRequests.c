@@ -11,8 +11,8 @@ struct TASKSTATEREQUEST {
     /* 0x4 */ s32 state; /* the state RequestTaskState asks for */
 };
 
-struct LO *PloFindSwObject_thunk(struct SW *psw, s32 grffso, s32 oid, struct LO *ploContext);
-void RequestTaskState(struct TASK *ptask, s32 state, s32 causeArg);
+struct LO *PloFindSwObject_thunk(struct SW *psw, int grffso, int oid, struct LO *ploContext);
+void RequestTaskState(struct TASK *task, int request, int causeArg);
 extern struct SW g_sw;
 
 void ApplyTaskStateRequests(void *unused, s32 crequest, struct TASKSTATEREQUEST *arequest, struct LO *ploContext) {

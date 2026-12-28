@@ -5,6 +5,7 @@
 #include "smp.h"
 #include "dancer.h"
 #include "sndsystem.h"
+#include "jobmgr.h"
 #define EVENT_RHYTHM_CUE 0x34
 
 extern "C" {
@@ -15,8 +16,8 @@ void PlayDancerMove(DANCER *, s32, s32, s32);
 struct LO;
 void UpdateLo(LO *plo);
 void UpdateRhythmCrowd(RHYTHM *);
-void bevy_camera_follow_activity(void *mgr, int event, void *arg);
-extern char g_jobmgr;
+void bevy_camera_follow_activity(JOBMGR *mgr, int event, void *arg);
+extern JOBMGR g_jobmgr;
 extern SNDSYSTEM g_sndsystem;
 
 /* Plays each cue's move when it is due while the game demonstrates; while it judges, announces each cue and counts the ones whose window

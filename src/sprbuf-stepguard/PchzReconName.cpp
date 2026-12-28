@@ -3,7 +3,7 @@
 #include "recon.h"
 struct SW;
 extern "C" SW g_sw;
-extern "C" const char *PchzStringFromId(SW *psw, int id);
+extern "C" char *PchzStringFromId(SW *psw, int id);
 extern "C" const char *PchzReconName(BINOCRECON *pbinocrecon)
 {
     if (pbinocrecon->sidA == -1) return 0;

@@ -29,18 +29,18 @@ struct JTSTANDVIEW {
 };
 extern "C" {
 int func_001430C8(JT *);
-void SetSmaMask(void *, int);
+void SetSmaMask(SMA *psma, s32 mask);
 float GLimitAbs__Fff(float, float);
 struct STEP;
 void SetStepRadTarget(STEP *pstep, float rad);
-void SeekSma(void *, int);
+void SeekSma(SMA *psma, int oid);
 int FMatchJtXmg(JT *pjt, XMG *pxmg, ACTADJ *padj);
 }
 void RebuildJtXmg(JT *, ALO *, float, ALO *, ACTADJ *, XMG *);
 void UpdateJtStand(JT *jt)
 {
     JTSTANDVIEW *view = (JTSTANDVIEW *)jt;
-    SetSmaMask(jt->field_0x1034, func_001430C8(jt));
+    SetSmaMask((SMA *)jt->field_0x1034, func_001430C8(jt));
     if (jt->Slot92() == 0 && jt->psoSurface) {
         SO *psoGround = ((XP *)jt->psoSurface)->axpd[1].pso;
         union { QW q; float f[4]; } spin;
@@ -56,7 +56,7 @@ void UpdateJtStand(JT *jt)
         if (FMatchJtXmg(jt, left, view->leftAdj) == 0 || FMatchJtXmg(jt, right, view->rightAdj) == 0) {
             if (view->field_0x1514 == 0 && jt->psm) {
                 if (IsmsFindSmOptional__FP2SM3OID(jt->psm, 0x17C) >= 0)
-                    SeekSma(jt->field_0x1034, 0x17C);
+                    SeekSma((SMA *)jt->field_0x1034, 0x17C);
                 view->field_0x1514 = 1;
             }
         }

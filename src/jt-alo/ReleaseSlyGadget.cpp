@@ -5,7 +5,7 @@
 extern SW g_sw;
 #endif
 extern "C" void SetClockRate(CLOCK *clocks, int index, float rate);
-extern "C" void StopAmb(void *, float);
+extern "C" void StopAmb(AMB *pamb, float fadeSeconds);
 extern "C" void VirtualRefPtr_Assign(void *, void *);
 extern "C" void func_00141E28(void *);
 #ifdef __mips__
@@ -20,7 +20,7 @@ extern "C" void ReleaseSlyGadget(SLY *sly, int gadget)
         SetClockRate(&g_2dded0, 1, 1.0f);
         void **slot = &sly->pemitter;
         if (*slot != 0) {
-            StopAmb(*slot, 0.0f);
+            StopAmb((AMB *)(*slot), 0.0f);
             VirtualRefPtr_Assign(slot, 0);
         }
         g_3e1bec = 0.0f;

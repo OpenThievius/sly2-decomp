@@ -12,11 +12,11 @@ struct PO;
 PO *PpoSwFocusBase(SW *psw);
 s32 GoalBrain_FHasRefLists(struct GOALBRAIN *goal);
 s32 GoalBrain_FHasZoneCommand(struct GOALBRAIN *goal);
-int FIsGuardFleeClass(void *, void *);
+int FIsGuardFleeClass(STEPGUARD *self, BASIC *pbasic);
 float GRandGuardFleeDuration(void *);
 struct LO;
 s128 PosLoWorld(LO *plo);
-void *SpawnSwHitFx(SW *, int, QW, void *);
+struct HITFX *SpawnSwHitFx(SW *sw, int kind, QW pos, LO *arg);
 void GoalBrain_SetCommand(GOALBRAIN *, GOALCMD *);
 }
 extern "C" void GoalBrain_ChooseNextCommand(GOALBRAIN *pgoal)
@@ -37,7 +37,7 @@ extern "C" void GoalBrain_ChooseNextCommand(GOALBRAIN *pgoal)
     } else {
         void *target = ((STEPGUARD *)pgoal->pstep)->Slot88();
         if (target) {
-            if (FIsGuardFleeClass(((STEPGUARD *)pgoal->pstep), target)) {
+            if (FIsGuardFleeClass(((STEPGUARD *)pgoal->pstep), (BASIC *)target)) {
                 cmd.type = GOALCMDK_Flee;
                 cmd.args.arg = target;
                 cmd.args.argf = GRandGuardFleeDuration(((STEPGUARD *)pgoal->pstep));

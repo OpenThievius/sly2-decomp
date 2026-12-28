@@ -8,7 +8,7 @@ struct CONSTR;
 extern "C" {
 QW ApplyConstr(CONSTR *pconstr, QW vec);
 float SFromCrvU(CRV *pcrv, float u);
-void FindCrvClosestPointFromU(CRV *pcrv, QW pos, float u, CONSTR *pconstr, QW *pposClosest, QW *pnormTangentClosest, float *pu, float *ps);
+void FindCrvClosestPointFromU(struct CRV *pcrv, QW pos, float u, struct CONSTR *pconstr, QW *pposClosest, QW *pnormTangentClosest, float *pu, float *ps);
 }
 
 #define FLT_MAX 3.4028235e38f

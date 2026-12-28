@@ -12,6 +12,7 @@
 #include "clock.h"
 #include "clq.h"
 #include "vectorops.h"
+#include "constr.h"
 
 /* a LINK on its pathzone's list (PATHZONE::dlItem) */
 struct LINKENTRY : LINK {
@@ -22,7 +23,7 @@ extern "C" {
 VectorHolder PosLoWorld(LO *plo);
 float SWrapCrv(CRV *, float);
 f32 SMaxCrv(struct CRV *crv);
-void FindCrvClosestPointFromS(CRV *pcrv, QW pos, float s, void *pconstr, QW *pposClosest, QW *pnormTangentClosest, float *pu, float *ps);
+void FindCrvClosestPointFromS(CRV *pcrv, QW pos, float s, CONSTR *pconstr, QW *pposClosest, QW *pnormTangentClosest, float *pu, float *ps);
 void GetPathPosFromS(struct CRV *pcrv, QW *ppos, QW *pnormTangent, f32 s);
 int GoalFollowCrv_FAtEnd(GOALFOLLOWCRV *);
 void FindClosestPointOnSegment(QW, QW, QW, QW *, float *, float *);
@@ -132,11 +133,11 @@ extern "C" void GoalFollowCrv_Steer(GOALFOLLOWCRV *goal)
 
     int fReverse = goal->reverse;
     FindCrvClosestPointFromS(goal->pcrv, pos.m_q, SWrapCrv(goal->pcrv, fReverse ? goal->s - D_FLT_002BE634 : goal->s + D_FLT_002BE634),
-                             B_003DD020, &posClosest.q, &tangent.q, 0, &goal->s);
+                             (CONSTR *)B_003DD020, &posClosest.q, &tangent.q, 0, &goal->s);
     if (goal->state == 1 || goal->state == 4) {
         fReverse = goal->result != 2;
         FindCrvClosestPointFromS(goal->pcrvLast, pos.m_q, SWrapCrv(goal->pcrvLast, fReverse ? goal->hint - D_FLT_002BE634 : goal->hint + D_FLT_002BE634),
-                                 B_003DD020, &posClosest.q, &tangent.q, 0, &goal->hint);
+                                 (CONSTR *)B_003DD020, &posClosest.q, &tangent.q, 0, &goal->hint);
     }
     tangent.q = NormalizeOr(Flatten(tangent.q), g_2a2da0).m_q;
     goal->distCurve = LaneX(SqrtX(SquaredLengthXy(VectorSub(posClosest.q, pos.m_q))));

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "rhythm.h"
 #include "clock.h"
+struct SW;
 
 #define RHYTHM_DEMONSTRATING 1 /* the dancers show the moves (UpdateRhythm) */
 #define HANDS_OFF_ALL 3

@@ -5,7 +5,7 @@
 void Goal_Deactivate(struct GOAL *goal);
 void RemoveGuardSgs(struct STEPGUARD *guard, s32 sgs);
 void GoalPostRun_SetState(struct GOALPOSTRUN *pgoal, int state);
-void SetGuardAlertObject(struct STEPGUARD *pguard, struct LO *ptarget);
+void SetGuardAlertObject(struct STEPGUARDVIEW *pguard, struct BASIC *pbasicAlert);
 
 /* GoalPostRun_Deactivate */
 void GoalPostRun_Deactivate(struct GOALPOSTRUN *pgoal)

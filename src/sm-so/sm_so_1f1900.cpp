@@ -10,6 +10,7 @@
 #include "job.h"
 #include "step_rwm_api.h"
 #include "util_api.h"
+struct JOBMGR;
 struct SW;
 
 extern "C" u64 GrfsgsFromSgs(int);
@@ -180,9 +181,9 @@ void StartGuardQueuedPrize(STEPGUARD *pguard)
     UpdateGuardPrizeState_1F1CF8(pguard);
 }
 
-extern char g_jobmgr[];
+extern JOBMGR g_jobmgr[];
 
-extern "C" void bevy_camera_follow_activity(void *mgr, int event, void *arg);
+extern "C" void bevy_camera_follow_activity(JOBMGR *mgr, int event, void *arg);
 
 extern "C" LO *SpewPrizes(PrizeSpewer *, int);
 

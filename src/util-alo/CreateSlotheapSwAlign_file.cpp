@@ -18,7 +18,7 @@ extern "C" SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslo
     return pslotheap;
 }
 
-extern "C" char *PvAllocSwImpl__Fi(ALLOCREQ *);
+extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *request);
 
 // Takes a zeroed slot, getting a new block of slots from the world heap when none is free.
 extern "C" char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap)
@@ -27,7 +27,7 @@ extern "C" char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap)
         ALLOCREQ req;
         req.cb = pslotheap->c * pslotheap->cb;
         req.cbAlign = pslotheap->cbAlign;
-        char *block = PvAllocSwImpl__Fi(&req);
+        char *block = (char *)PvAllocSwImpl__Fi(&req);
         int index;
         for (index = 1; index < pslotheap->c; index++)
             *(char **)(block + (index - 1) * pslotheap->cb) = block + index * pslotheap->cb;

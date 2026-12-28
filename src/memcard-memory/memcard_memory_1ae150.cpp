@@ -16,8 +16,8 @@ extern char *g_2f6384; /* the front: the end of what is allocated from it */
 extern char *g_2f6388; /* the back: the start of what is allocated from it */
 
 /* The bytes free between the front and the back. */
-s32 GetFreeHeapBytes(int) {
-    return (s32)(g_2f6388 - g_2f6384);
+u32 GetFreeHeapBytes(int) {
+    return (u32)(g_2f6388 - g_2f6384);
 }
 }
 

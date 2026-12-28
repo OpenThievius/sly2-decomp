@@ -25,6 +25,7 @@ extern "C" {
 extern CLOCK g_2dded0;
 extern QW g_2a2dd0;
 extern const QW RO_002A4B60;
+struct JOBMGR;
 struct CLONEPOOL;
 void LockLeaseOfPlo(CLONEPOOL *pool, LO *plo);
 void UnlockLeaseOfPlo(CLONEPOOL *pool, LO *plo);
@@ -43,7 +44,7 @@ void HideCountdownBlot(SW *psw);
 struct LO;
 s128 PosLoWorld(LO *plo);
 void ReplaceSwHitFx(SW *, int, QW, void *, HITFX **);
-void bevy_camera_follow_activity(void *mgr, int event, void *arg);
+void bevy_camera_follow_activity(JOBMGR *mgr, int event, void *arg);
 struct SO;
 void SetSoCnstrForce(SO *pso, int cnstr);
 struct SO;
@@ -126,7 +127,7 @@ extern "C" void SetLootState(LOOT *ploot, int state)
             ShowCountdownBlot(&g_sw, ploot->pguard->field_0x18C + 0.99f);
         ReplaceSwHitFx(&g_sw, 1, PosLoWorld(ploot->pguard), ploot->pguard, &ploot->pguard->phitfx);
         if (state == LOOTS_TO_JT)
-            bevy_camera_follow_activity(&g_jobmgr, 0x2F, ploot);
+            bevy_camera_follow_activity((JOBMGR *)&g_jobmgr, 0x2F, ploot);
         ploot->pguard->ploot = 0;
         ploot->pguard = 0;
         ploot->HandleSpliceEvent(5, 0, 0, 0, 0);
@@ -252,7 +253,7 @@ extern "C" void SetLootState(LOOT *ploot, int state)
         dw.z = dz;
         ploot->Slot36(*(QW *)&dw);
         SetSoDvGravity(ploot, RO_002A4B60);
-        bevy_camera_follow_activity(&g_jobmgr, 0x30, ploot);
+        bevy_camera_follow_activity((JOBMGR *)&g_jobmgr, 0x30, ploot);
         break;
     }
     }

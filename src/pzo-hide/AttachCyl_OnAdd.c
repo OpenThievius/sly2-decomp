@@ -2,7 +2,7 @@
 #include "pzo_hide.h"
 
 void AddLoGrfEntry(struct LO *plo);
-void AppendDlEntry(struct DL *pdl, void *pv);
+void AppendDlEntry(DL *pdl, void *pv);
 
 void AttachCyl_OnAdd(struct ATTACHCYL *attach) {
     AddLoGrfEntry(attach);

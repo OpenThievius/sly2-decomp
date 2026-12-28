@@ -7,7 +7,7 @@ extern "C" BMP *g_abmp;
 extern "C" int B_003DCF98;
 extern "C" u16 ReadBufferedU16(BufferedStream *stream);
 extern "C" void *AllocateZeroedBackMemory(ALLOCREQ *);
-extern "C" void LoadBitmap(void *, BMP *);
+extern "C" void LoadBitmap(BufferedStream *stream, BMP *bitmap);
 
 /* Loads the bitmap table (g_cbmp entries at g_abmp), then leaves in B_003DCF98 the larger of the number of bitmaps of
    bmpk 1 and the number of the others. */

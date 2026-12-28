@@ -5,6 +5,7 @@
 #include "jt.h"
 #include "lsg.h"
 #include "xmg.h"
+#include "types.h"
 
 struct ACTADJ;
 
@@ -13,7 +14,7 @@ extern QW g_2a2dd0;
 f32 SMinCrv(struct CRV *crv);
 f32 SMaxCrv(struct CRV *crv);
 f32 GModPositive__Fff(f32, f32);
-void GetPathPosFromS(CRV *pcrv, QW *ppos, QW *pnormTangent, f32 s);
+void GetPathPosFromS(struct CRV *pcrv, QW *ppos, QW *pnormTangent, f32 s);
 struct LO;
 QW ConvertAloPos(LO *from, LO *to, QW position);
 int ClsgClipEdgeToSphere__FP6VECTORfT0T0iP3LSG(QW, f32, QW, QW, int, LSG *);

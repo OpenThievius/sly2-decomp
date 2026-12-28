@@ -2,6 +2,7 @@
 #include "factory.h"
 
 struct A;
+struct A;
 struct A*InitJumper(struct A* pjumper);
 
 void *NewJumper(void)

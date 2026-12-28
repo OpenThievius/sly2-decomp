@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "jtview.h"
+struct GOAL;
 
 void Goal_Deactivate(struct GOAL *goal);
 

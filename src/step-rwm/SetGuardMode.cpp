@@ -14,7 +14,7 @@ void SetAsegaMasterSpeed(ASEGA *, f32);
 void RemoveGuardPriorityClass(STEPGUARD *, int);
 void AddGuardPriorityClass(STEPGUARD *, int);
 void RemoveGuardIgnoredSpecialClasses(STEPGUARD *);
-void AddGuardIgnoredSpecialClasses(void *pguard);
+void AddGuardIgnoredSpecialClasses(STEPGUARD *pguard);
 struct LOOKATGOAL;
 void SetAct1Target(LOOKATGOAL *plookat, QW pos);
 PO *PpoSwFocusBase(SW *psw);

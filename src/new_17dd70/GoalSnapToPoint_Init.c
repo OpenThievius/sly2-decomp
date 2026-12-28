@@ -3,7 +3,7 @@
 struct GOAL;
 
 void Goal_Init(struct GOAL *pgoal);
-void AddGuardSgs(struct STEPGUARD *pguard, s32 sgs);
+void AddGuardSgs(struct STEPGUARD *pguard, int sgs);
 
 void GoalSnapToPoint_Init(struct GOALSNAPTOPOINT *pgoal) {
     Goal_Init((struct GOAL *)pgoal);

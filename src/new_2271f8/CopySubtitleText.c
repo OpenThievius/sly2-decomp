@@ -4,7 +4,7 @@
 struct SW;
 extern struct SW g_sw;
 
-char *PchzStringFromId(struct SW *psw, s32 id);
+char *PchzStringFromId(struct SW *psw, int id);
 char *strcpy(char *, const char *);
 
 void CopySubtitleText(struct SUBTITLE *psubtitle, char *pchDestination) {

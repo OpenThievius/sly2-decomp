@@ -28,12 +28,13 @@ enum {
 #include "sw.h"
 extern "C" SW g_sw;
 #endif
+struct JOBMGR;
 
 extern "C" void JobMenu_SetPage(JOBMENU *, s32);
 
-extern "C" void bevy_camera_follow_activity(void *mgr, int event, void *arg);
+extern "C" void bevy_camera_follow_activity(JOBMGR *mgr, int event, void *arg);
 
-extern "C" s32 g_jobmgr;
+extern "C" JOBMGR g_jobmgr;
 
 extern "C" JOBMENU g_jobmenu;
 

@@ -13,7 +13,7 @@ struct AMB;
 void SetAmbRange(AMB *pamb, float lmMin, float lmMax);
 struct AMB;
 void PauseAmb(AMB *pamb);
-void StopAmb(void *, float);
+void StopAmb(AMB *pamb, float fadeSeconds);
 void SetVehicleAiState(struct VEHICLE *vehicle, s32 aiState);
 void SetSmaGoalIfReachable(SMA *, int);
 extern int D_002C2208[];
@@ -56,7 +56,7 @@ extern "C" void SetVehicleState(VEHICLE *vehicle, int state)
         }
         ppamb = (void **)&vehicle->pamb;
         if (*ppamb != 0) {
-            StopAmb(*ppamb, 0.0f);
+            StopAmb((AMB *)(*ppamb), 0.0f);
             VirtualRefPtr_Assign(ppamb, 0);
         }
         break;

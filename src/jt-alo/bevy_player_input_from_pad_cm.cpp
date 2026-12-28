@@ -52,7 +52,7 @@ void ReblendAsegbl(ASEGBL *pasegbl);
 void UpdateZapPost(JTZAP *pzap);
 void UpdateJtSafePoints(SLY *);
 s32 FAsegaGone(ASEGA *asega);
-void ReleaseAsegaHandle(void *);
+void ReleaseAsegaHandle(ASEGA **ppasega);
 }
 float RadNormalize(float);
 // steer-ok: GMax keeps the constant as the first operand of the max, so its result shares the constant's register (matching.md "Register allocation"); same form as HitFx_GIntensity's GMin
@@ -190,7 +190,7 @@ extern "C" void bevy_player_input_from_pad_cm(SLY *psly)
     }
     UpdateZapPost((JTZAP *)psly->PvZap());
     UpdateJtSafePoints(psly);
-    if (psly->field_0x1310 && FAsegaGone((ASEGA *)psly->field_0x1310)) {
+    if (psly->field_0x1310 && FAsegaGone(psly->field_0x1310)) {
         ReleaseAsegaHandle(&psly->field_0x1310);
         psly->field_0x1314 = -1;
     }

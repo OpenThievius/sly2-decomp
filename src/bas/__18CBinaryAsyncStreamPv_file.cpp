@@ -191,18 +191,18 @@ void FinishSpooling__18CBinaryAsyncStream_132930(s32 *);
 
 s32 StartSpooling__18CBinaryAsyncStream_132930(s32 *);
 
-// Keeps the stream reading ahead. The stream's first word is its mode.
-extern "C" void PumpStreamReader(s32 *stream) {
-    s32 mode = *stream;
+// Keeps the stream reading ahead.
+extern "C" void PumpStreamReader(CBinaryAsyncStream *stream) {
+    s32 mode = stream->mode;
 
     switch (mode) {
     case STREAM_MODE_FILE:
-        StartSpooling__18CBinaryAsyncStream_132930(stream);
-        FinishSpooling__18CBinaryAsyncStream_132930(stream);
+        StartSpooling__18CBinaryAsyncStream_132930(&stream->mode);
+        FinishSpooling__18CBinaryAsyncStream_132930(&stream->mode);
         return;
     case STREAM_MODE_SECTORS:
-        FinishSpooling__18CBinaryAsyncStream_132930(stream);
-        StartSpooling__18CBinaryAsyncStream_132930(stream);
+        FinishSpooling__18CBinaryAsyncStream_132930(&stream->mode);
+        StartSpooling__18CBinaryAsyncStream_132930(&stream->mode);
         return;
     }
 }

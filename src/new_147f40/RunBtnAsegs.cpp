@@ -15,7 +15,7 @@ struct LO;
 LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 struct ASEGA *PasegaEnsureAseg__FP4ASEGP3ALO4SEEKffi(ASEG *, void *, SEEK, float, float, int);
 void TriggerRsmg(void *, int, void *, void *, int);
-void StartJsg(struct JSG *pjsg, LO *ploSubject);
+extern "C" void StartJsg(struct JSG *pjsg, struct LO *ploSubject);
 struct TASKSTATEREQUEST;
 void ApplyTaskStateRequests(void *unused, s32 crequest, struct TASKSTATEREQUEST *arequest, struct LO *ploContext);
 }

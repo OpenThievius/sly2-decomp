@@ -3,8 +3,11 @@
 
 struct LO;
 
-s32 FGadgetObjKept(struct GADGETOBJ *pgadget);
-void UnlockLeaseOfPlo(void *ppool, void *plo);
+struct CLONEPOOL;
+struct LO;
+struct GADGETOBJ;
+int FGadgetObjKept(struct GADGETOBJ *pgadget);
+void UnlockLeaseOfPlo(struct CLONEPOOL *pool, struct LO *plo);
 void SetGadgetSlotLo(void *pbentley, struct BENTLEYSLOTVIEW *pslot, void *plo);
 
 void ReleaseBentleyGadget(struct BENTLEYVIEW *pbentley) {
@@ -12,7 +15,7 @@ void ReleaseBentleyGadget(struct BENTLEYVIEW *pbentley) {
         pbentley->ploGadget->powner = pbentley;
         SetGadgetSlotLo((struct LO *)pbentley, pbentley->pslotActive, pbentley->ploGadget);
     }
-    UnlockLeaseOfPlo(pbentley->pslotActive->ppool, pbentley->ploGadget);
+    UnlockLeaseOfPlo(pbentley->pslotActive->ppool, (struct LO *)pbentley->ploGadget);
     pbentley->ploGadget = 0;
     pbentley->pslotActive = 0;
 }

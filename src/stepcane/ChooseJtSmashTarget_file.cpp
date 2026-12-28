@@ -7,13 +7,14 @@
 #include "m2c_macros.h"
 #include "sly2.h"
 #include "sly.h"
+#include "types.h"
 
 
 extern "C" void ChooseJtAttackTarget__FP2JTiP6VECTORffPP6TARGETT2(JT *, int, QW *, float, float, TARGET **, QW *, float);
 
 extern "C" void FixStepAngularVelocity__FP4STEP(JT *);
 
-extern "C" void SetStepRadTargetDir(void *pstep, QW delta);
+extern "C" void SetStepRadTargetDir(STEP *pstep, QW delta);
 
 extern char D_002BF4E0[];
 

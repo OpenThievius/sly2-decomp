@@ -6,7 +6,7 @@ extern "C" {
 void SetMurrayState(MURRAY *, int);
 struct LO;
 s128 PosLoWorld(LO *plo);
-void SetStepRadTargetDir(void *, QW);
+void SetStepRadTargetDir(STEP *pstep, QW delta);
 }
 extern "C" void StartMurrayThrow(MURRAY *pmurray, LO *plo)
 {

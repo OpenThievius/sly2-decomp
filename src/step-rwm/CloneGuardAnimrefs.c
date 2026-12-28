@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "guardview.h"
+struct ANIMREF;
 
-void CloneAnimref(struct ANIMREF *);
-void CloneAnimrefArray(struct STEPGUARDVIEW *, struct ANIMREF *);
+void CloneAnimref(struct ANIMREF *ref);
+void CloneAnimrefArray(void *unused, struct ANIMREF *refs);
 
 void CloneGuardAnimrefs(struct STEPGUARDVIEW *pguard) {
     s32 ianim;

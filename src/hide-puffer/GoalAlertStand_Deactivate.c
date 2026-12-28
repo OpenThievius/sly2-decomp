@@ -1,10 +1,12 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "goals.h"
 #include "sly2.h"
+struct STEPGUARD;
+struct GOAL;
 
 struct GOALB3;
 
-void Goal_Deactivate(struct GOAL *pgoal);
+void Goal_Deactivate(struct GOAL *goal);
 void RemoveGuardSgs(struct STEPGUARD *guard, s32 sgs);
 void GoalAlertStand_SetState(struct GOALB3 *pgoal, int state);
 

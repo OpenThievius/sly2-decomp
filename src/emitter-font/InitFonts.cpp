@@ -3,7 +3,7 @@
 #include "fontf.h"
 #include "cfont.h"
 extern "C" void InitZpr__FP3ZPR3ZPKP2LO(ZPR *, int, int);
-extern "C" void LoadBuiltInFont(CFONT *, const FONTD *, void *);
+extern "C" void LoadBuiltInFont(CFONT *font, const FONTD *descriptor, ZPR *videoMemory);
 extern "C" CFONT B_002DE770[];
 extern "C" const FONTD *D_002BE320[];
 extern "C" void InitFonts(void)

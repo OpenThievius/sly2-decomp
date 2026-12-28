@@ -8,6 +8,7 @@
 #include "xa.h"
 #include "sw.h"
 #include "tn.h"
+#include "jobmgr.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "carrythrow.h"
@@ -83,7 +84,7 @@ void SetJtPipeState(JTPIPE *ppipe, int state);
 void ShowSoGeom(JT *pjt, int arg);
 s32 FAsegaGone(ASEGA *asega);
 void NotifyGuardDropped(STEPGUARD *guard);
-void bevy_camera_follow_activity(void *mgr, int event, void *arg);
+extern "C" void bevy_camera_follow_activity(JOBMGR *mgr, int event, void *arg);
 void CarryThrow_SetState(CARRYTHROW *pcarry, int state);
 struct SO;
 void SetSoCnstrForce(SO *pso, int cnstr);
@@ -98,7 +99,7 @@ void SetBinocState(BINOC *binoc, int state);
 void bevy_player_p13_18df50(JT *self, s32 value);
 int FGadgetAcquired(int gadget);
 void func_0018E1E0(JT *pjt);
-void SetStepRadTargetDir(void *pstep, QW delta);
+extern "C" void SetStepRadTargetDir(STEP *pstep, QW delta);
 void PredictAsegEffect(ASEG *paseg, JT *pjt, XF *arg2, XF *arg3, float t, float svt, EFFECT *peffect, int arg7);
 void Spire_FindClosestPoint(LO *pspire, QW pos, int arg2, void *presult, int arg4, int arg5);
 void ReblendAsegbl(ASEGBL *pasegbl);
@@ -108,7 +109,7 @@ void RetractSma(LO *psma);
 void ApplyAseg(ASEG *paseg, JT *pjt, float t, float svt, int grfapl, void *phandle);
 LO *PsmaApplySmEx(SM *psm, JT *pjt, int oid, int grfapl, int grfsmt);
 extern QW g_2a2dd0;
-extern char g_jobmgr[];
+extern JOBMGR g_jobmgr;
 extern SW g_sw;
 extern float D_002BF3E0;
 extern float D_002BF3E4;
@@ -324,7 +325,7 @@ extern "C" void SetJtState(SLY *psly, int jtsNew, int jtbsNew)
             break;
         case 0x11:
             psly->field_0x1D30 = 0;
-            bevy_camera_follow_activity(g_jobmgr, 0x38, psly);
+            bevy_camera_follow_activity(&g_jobmgr, 0x38, psly);
             break;
         case 0x18:
             psly->field_0x200 = 1.0f;
@@ -559,7 +560,7 @@ extern "C" void SetJtState(SLY *psly, int jtsNew, int jtbsNew)
         case 0x11:
             paseg = psly->field_0x1D34;
             grfapl = 9;
-            bevy_camera_follow_activity(g_jobmgr, 0x37, psly);
+            bevy_camera_follow_activity(&g_jobmgr, 0x37, psly);
             break;
         case 0x15:
             Spire_FindClosestPoint(psly->field_0x1F18, PosLoWorld(psly), 0, &psly->ifaceSurface, 0, 0);

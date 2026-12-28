@@ -25,7 +25,7 @@ extern LM D_FLT_002BDA50;
 extern LM D_FLT_002BDA58;
 extern float D_002BDA60;
 extern float D_FLT_002BDA64;
-void UpdateCplcy(struct CPLCY *pcplcy, CPDEFI *pcpdefi, JOY *pjoy);
+void UpdateCplcy(struct CPLCY *pcplcy, struct CPDEFI *pcpdefi, struct JOY *pjoy);
 void SetAct1Target(LOOKATGOAL *, QW);
 }
 extern "C" float GRandInRange(float, float);

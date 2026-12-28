@@ -2,7 +2,7 @@
 #include "cref.h"
 #include "refsplice.h"
 struct STEPGUARD;
-extern "C" void RunGuardScript(void *guard, s32 commandArgument);
+extern "C" void RunGuardScript(STEPGUARD *guard, s32 commandArgument);
 
 extern "C" CRef func_00103DB0(STEPGUARD *guard, int count, CRef *args)
 {

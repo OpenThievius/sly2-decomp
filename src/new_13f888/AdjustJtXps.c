@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "jtview.h"
 
+struct MQOWNER;
+struct STEP;
 void AdjustStepXps(struct STEP *step);
 struct MQOWNER;
 void DropJmpLedgeContacts(struct MQOWNER *powner);

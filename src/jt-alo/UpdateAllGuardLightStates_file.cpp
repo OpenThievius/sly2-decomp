@@ -10,15 +10,16 @@
 
 extern "C" char g_sw;
 
-extern "C" int CploFindSwObjectsByClass(void *, int, int, int, int, void *);
+struct SW;
+extern "C" int CploFindSwObjectsByClass(SW *psw, int grffso, int cid, LO *ploContext, int cploMax, LO **aplo);
 
-extern "C" void UpdateGuardPrizeState(int);
+extern "C" void UpdateGuardPrizeState(STEPGUARD *pguard);
 
 extern "C" void UpdateAllGuardLightStates(void) {
     int aploGuard[0x20] __attribute__((aligned(16)));
-    int cploGuard = CploFindSwObjectsByClass(&g_sw, 0x505, CID_STEPGUARD, 0, 0x20, aploGuard);
+    int cploGuard = CploFindSwObjectsByClass((SW *)&g_sw, 0x505, CID_STEPGUARD, 0, 0x20, (LO **)aploGuard);
     for (int index = 0; index < cploGuard; index++) {
-        UpdateGuardPrizeState(aploGuard[index]);
+        UpdateGuardPrizeState((STEPGUARD *)aploGuard[index]);
     }
 }
 

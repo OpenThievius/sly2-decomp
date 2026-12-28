@@ -40,7 +40,7 @@ extern "C" char g_sw_dlRootNext;
 extern char g_sw;
 #endif
 
-extern "C" s32 FFindDlEntry(void *, sptr);
+extern "C" int FFindDlEntry(DL *pdl, void *pv);
 
 extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 
@@ -49,7 +49,7 @@ extern "C" void RemoveSwRoot(SW *psw, DLE *proot);
 
 extern "C" void FreeLoRoot(LO *lo) {
     char *pdlRootNext = &g_sw_dlRootNext; /* SW::dlRootNext */
-    if (FFindDlEntry(pdlRootNext, lo->proot) != 0) {
+    if (FFindDlEntry((DL *)pdlRootNext, (void *)lo->proot) != 0) {
         RemoveDlEntry((DL *)pdlRootNext, (void *)lo->proot);
     }
     RemoveSwRoot((SW *)(pdlRootNext - 0x2C), (DLE *)lo->proot);
@@ -523,7 +523,7 @@ extern "C" void AddLoGrfEntry(LO *plo) {
 extern "C" s32 FIsLoInWorld(LO *lo) {
     s32 result = 0;
     if ((u32)(lo->grfo >> 0x3C) & 1) {
-        result = FFindDlEntry(&g_sw_dlRootNext, lo->proot) != 0;
+        result = FFindDlEntry((DL *)&g_sw_dlRootNext, (void *)lo->proot) != 0;
     }
     return result;
 }
@@ -531,7 +531,8 @@ extern "C" s32 FIsLoInWorld(LO *lo) {
 struct CREFWORDS;
 extern "C" void PostScriptMessage(LO *plo, s32 event, int argument0, int argument1, sptr argument2, sptr argument3);
 
-extern "C" void bevy_camera_follow_activity(void *mgr, int event, void *arg);
+struct JOBMGR;
+extern "C" void bevy_camera_follow_activity(JOBMGR *mgr, int event, void *arg);
 
 extern "C" s32 g_jobmgr;
 
@@ -539,10 +540,10 @@ extern "C" void HandleLoSpliceEvent(LO *plo, s32 event, int argument0, int argum
     PostScriptMessage(plo, event, argument0, argument1, argument2, argument3);
     switch (event) {
     case 5:
-        bevy_camera_follow_activity(&g_jobmgr, 0x1A, plo);
+        bevy_camera_follow_activity((JOBMGR *)&g_jobmgr, 0x1A, plo);
         return;
     case 6:
-        bevy_camera_follow_activity(&g_jobmgr, 0x1B, plo);
+        bevy_camera_follow_activity((JOBMGR *)&g_jobmgr, 0x1B, plo);
         break;
     }
 }

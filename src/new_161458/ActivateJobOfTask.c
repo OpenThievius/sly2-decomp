@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "types.h"
+struct JOBMGR;
 
 struct BASIC;
 struct CAMERAFOLLOW;
@@ -13,8 +14,8 @@ int FIsBasicDerivedFrom(struct BASIC *pbasic, int cidBase);
 s32 FIsCurrentJob(struct JOB *pjob);
 struct PO *PpoSwFocusBase(struct SW *psw);
 void SetCurrentJob(struct JOB *pjob);
-void bevy_camera_follow_activity(struct CAMERAFOLLOW *pmanager, s32 event, struct JOB *pjob);
-extern struct CAMERAFOLLOW g_jobmgr;
+void bevy_camera_follow_activity(struct JOBMGR *mgr, int event, void *arg);
+extern struct JOBMGR g_jobmgr;
 extern struct SW g_sw;
 
 void ActivateJobOfTask(struct JOB *pjob) {

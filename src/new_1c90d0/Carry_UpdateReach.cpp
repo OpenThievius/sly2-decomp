@@ -10,6 +10,7 @@
 #include "asega.h"
 #include "carrypart.h"
 #include "carrythrow.h"
+#include "types.h"
 struct ASEGBL;
 struct LOOKATGOAL;
 struct CONSTR;
@@ -25,11 +26,11 @@ void MinimizeRange__FPFPvf_fPvffffPfT6(float (*)(void *, float), void *, float *
 void Carry_ClosestPointOnEndCurves(CARRYPART *pcarry, float u, QW pos, float *pu, float *ps);
 void Carry_ClosestPointOnStartCurves(CARRYPART *, QW, float *, int, float);
 MATRIX3 *ConvertXfMat(MATRIX3 *pmatConverted, XF *pxfFrom, XF *pxfTo, const MATRIX3Q *pmat);
-QW DecomposeRotateMatrixEuler(QW *);
+QW DecomposeRotateMatrixEuler(MATRIX3 *pmat);
 void SetAct1Target(LOOKATGOAL *plookat, QW pos);
 void SeekAsega(ASEGA *, int, float, float);
 void ReblendAsegbl(ASEGBL *pasegbl);
-void SetStepRadTargetDir(void *, QW);
+void SetStepRadTargetDir(STEP *pstep, QW delta);
 void FixStepAngularVelocity__FP4STEP(void *);
 }
 
@@ -81,7 +82,7 @@ extern "C" void Carry_UpdateReach(CARRYPART *pcarry)
         rot2[0] = inParent.row[0];
         rot2[1] = inParent.row[1];
         rot2[2] = inParent.row[2];
-        SetAct1Target((LOOKATGOAL *)pcarry->actLook, DecomposeRotateMatrixEuler(rot2));
+        SetAct1Target((LOOKATGOAL *)pcarry->actLook, DecomposeRotateMatrixEuler((MATRIX3 *)rot2));
     } else {
         MinimizeRange__FPFPvf_fPvffffPfT6(Carry_SDistStartCurves, &probe, &u, &sDist, 0.5f, 0.1f, 0.0f, 1.0f);
         Carry_ClosestPointOnStartCurves(pcarry, probe.posFlat, &gBlend, 0, u);

@@ -14,7 +14,7 @@
 #include "cm.h"
 struct SMP;
 extern "C" {
-void UpdateCplcy(struct CPLCY *pcplcy, struct CPDEFI *pcpdefi, JOY *pjoy);
+void UpdateCplcy(struct CPLCY *pcplcy, struct CPDEFI *pcpdefi, struct JOY *pjoy);
 float GLimitLm__FP2LMf(LM *, float);
 float GLimitAbs__Fff(float, float);
 float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);

@@ -16,9 +16,9 @@ enum {
 
 void BusyMenu_Hide(struct MENU *menu);
 s32 PollMemoryCard(SAVE *);
-void MemcardMenu_SetState(struct MEMCARDMENU *, s32);
+void MemcardMenu_SetState(MEMCARDMENU *menu, int state);
 s32 WriteSaveSlot(SAVE *, SAVESLOT *);
-void SetMemoryCardDisplayMode(struct MEMCARDMENU *, s32);
+void SetMemoryCardDisplayMode(MEMCARDMENU *menu, s32 phase);
 extern struct MEMCARDMENU g_memcardmenu;
 extern struct MENU g_busymenu; /* the busy menu */
 

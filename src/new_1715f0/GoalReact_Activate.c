@@ -2,6 +2,7 @@
 #include "goals.h"
 struct GOAL;
 
+struct GOAL;
 void GoalReact_SetState(struct GOALREACT *goal, s32 state);
 void Goal_Activate(struct GOAL *pgoal);
 void Goal_MarkActive(struct GOALREACT *goal);

@@ -17,6 +17,7 @@
 #include "blendentry.h"
 #include "asega.h"
 #include "plane.h"
+#include "types.h"
 
 /* sets the three points of his own frame that UpdateJtSurfaceWalk puts onto the surface */
 extern "C" void SetJtSurfaceProbes(SLY *psly, QW pos0, QW pos1, QW pos2)
@@ -41,7 +42,7 @@ extern "C" SMP D_002BE940;
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
 
-extern "C" MATRIX3Q *PmatLoWorld(void *);
+extern "C" MATRIX4 *PmatLoWorld(LO *plo);
 
 extern "C" void Spire_FindClosestPoint(LO *pspire, QW pos, s32 *pifaceStart, s32 *pifaceFound, QW *pposClosest, QW *pnormal);
 
@@ -61,7 +62,7 @@ extern "C" void SetJtState(SLY *, int, int);
 
 extern "C" void SolvePlainBlendWeights(JT *, BLENDENTRY *, void *);
 
-extern "C" void __as__6VECTORG9VU_VECTOR(VECTOR *, QW);
+extern "C" QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 
 /* v divided by its length, or fallback when the length is too small to divide by */
 static inline QW DivideByLengthOr(QW v, QW magnitude, QW fallback)
@@ -139,7 +140,7 @@ extern "C" void UpdateJtSurfaceWalk(SLY *psly)
         posGoal = ScaleAddX(posClosest.q, normal, VectorHolderFromFloat(-psly->aposSurfaceCheck[0].x).m_q);
         MATRIX3Q built = BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(normal, g_2a2dc0);
         MATRIX4 *pmat = &mat;
-        __as__6VECTORG9VU_VECTOR((VECTOR *)&pmat->row[3], posGoal);
+        __as__6VECTORG9VU_VECTOR((QW *)&pmat->row[3], posGoal);
         *(MATRIX3Q *)pmat = built;
         mat.mat[2][3] = 0.0f;
         mat.mat[1][3] = 0.0f;
@@ -152,7 +153,7 @@ extern "C" void UpdateJtSurfaceWalk(SLY *psly)
     normal = Unit(CrossProduct(VectorSub(aposHit[2], aposHit[0]), VectorSub(aposHit[1], aposHit[0])));
     psly->matHeading = BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(normal, g_2a2dc0);
     VECTORQUAD angular;
-    SmoothMatrix(PmatLoWorld(psly), &psly->matHeading, &D_002BE920, 0, &angular.q, g_2dded0.dt * 0.5f);
+    SmoothMatrix((MATRIX3Q *)PmatLoWorld(psly), &psly->matHeading, &D_002BE920, 0, &angular.q, g_2dded0.dt * 0.5f);
     psly->Slot36(angular.q);
     VECTORQUAD velocity;
     ApproachPointWithRamp(g_2dded0.dt * 0.5f, posSly, posGoal, &D_002BE930, &velocity.q);

@@ -1,8 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "mount.h"
 
+struct ANIMENTRY;
+struct SOHIT;
 void SoHit_Init(struct SOHIT *pso);
-void ClearAnimEntryOids(void *pobject, s32 centry, struct ANIMENTRY *aentry);
+void ClearAnimEntryOids(void *unused, int count, struct ANIMENTRY *pentry);
 extern struct MOUNT *g_2dfb80;
 
 void Mount_Init(struct MOUNT *pmount) {

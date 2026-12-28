@@ -2,12 +2,12 @@
 void *memset(void *, int, unsigned int);
 #include "alloc.h"
 #include "crv.h"
-extern "C" CRV *PloNew(int, void *, int, int);
+extern "C" LO *PloNew(int cid, SO *paloParent, int oid, int isplice);
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 
 extern "C" CRV *PcrvNew(int oid, int ccv)
 {
-    CRV *pcrv = PloNew(10, 0, oid, -1);
+    CRV *pcrv = (CRV *)PloNew(10, 0, oid, -1);
     float *pmat = pcrv->mat;
     pcrv->crvk = 0;
     pcrv->closed = 0;

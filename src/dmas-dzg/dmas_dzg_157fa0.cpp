@@ -25,7 +25,7 @@ extern "C" void AddVifDirect__4VIFSiP2QWi(VIFS *vifs, s32 quadwordCount, QW *dat
 
 extern "C" void WriteVifFlush(void *);
 
-extern "C" void bevy_camera_cm_14f768(void *, int, int, void *, void *);
+extern "C" void bevy_camera_cm_14f768(CM *pcm, int eye, const MATRIX4 *proj, MATRIX4 *out, MATRIX4 *view);
 
 extern "C" void func_001574A0(void *);
 
@@ -106,9 +106,9 @@ extern "C" void FlushRenderRecords(SW *psw)
     B_002DE5A4 = 0;
     if (g_sw.field_0x3E38 != 0) {
         if (g_2dea4c == &g_afrm) {
-            bevy_camera_cm_14f768(&g_cm, 1, 0, mat, mat + 4);
+            bevy_camera_cm_14f768(&g_cm, 1, 0, (MATRIX4 *)mat, (MATRIX4 *)(mat + 4));
         } else {
-            bevy_camera_cm_14f768(&g_cm, 2, 0, mat, mat + 4);
+            bevy_camera_cm_14f768(&g_cm, 2, 0, (MATRIX4 *)mat, (MATRIX4 *)(mat + 4));
         }
     } else {
         MATRIX4 *proj = &g_cm.matClip;

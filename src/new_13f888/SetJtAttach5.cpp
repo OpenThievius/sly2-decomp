@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "jt.h"
+#include "attach.h"
 
 struct LO;
 
 extern "C" {
-void StartAttach(void *, s32, LO *, s32);
+void StartAttach(ATTACH *pattach, unsigned kind, LO *ptarget, s32 imember);
 
 void SetJtAttach5(JT *pjt, LO *ptarget) {
     if (ptarget != 0) {
-        StartAttach(pjt->PvAttach(), 5, ptarget, 0);
+        StartAttach((ATTACH *)pjt->PvAttach(), 5, ptarget, 0);
         return;
     }
     if (pjt->attachKind != 5) {

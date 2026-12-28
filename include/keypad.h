@@ -30,6 +30,8 @@ enum {
     KEYCELL_Done = 3
 };
 
+struct JSG;
+
 struct KEYPAD : PO {
     /* 0x180 */ s32 state;        /* KEYPAD_* */
     /* 0x184 */ f32 tState;       /* Keypad_SetState: the clock when the state last changed */
@@ -38,7 +40,7 @@ struct KEYPAD : PO {
     /* 0x190 */ PO *ppoUser;      /* Keypad_SetState: the object using it (a PO); Keypad_SetState calls its SetPlayable(1) and clears it in states 0 and 5 */
     /* 0x194 */ s32 icell;        /* the cell pointed at; KEYPAD_Entry starts on 5 */
     /* 0x198 */ s32 codeEntered;  /* the last three digits pressed, as one decimal number: cell n is the digit n + 1 */
-    /* 0x19C */ s32 jsg;          /* Keypad_SetState starts and stops it; UpdateKeypad */
+    /* 0x19C */ struct JSG *jsg;  /* Keypad_SetState starts and stops it; UpdateKeypad */
     /* 0x1A0 */ void *hAsega;    /* Keypad_SetCellState: the asega handle it releases and ApplyAsegToHandle fills (one reader) */
     /* 0x1A4 */ s32 stream;       /* Keypad_SetState: the playing stream, stopped on every state change */
     /* 0x1A8 */ void *acell[9];  /* Keypad_SetCellState: the objects the player is attached to, indexed by icell (one reader) */
@@ -50,7 +52,7 @@ struct KEYPAD : PO {
     /* 0x200 */ s32 gadget;       /* Keypad_SetState marks it acquired in state 3 */
     /* 0x204 */ XF *pxf;          /* PostKeypadLoad stores PxfFindSo's result */
     /* 0x208 */ void *pcamera;   /* Keypad_SetCellState (stateCell 1): what the player is attached to while the camera moves (one reader) */
-    /* 0x20C */ s32 ajsg[8];      /* Keypad_SetState indexes it by state */
+    /* 0x20C */ struct JSG *ajsg[8]; /* Keypad_SetState indexes it by state */
 };
 #if defined(__mips__)
 SLY2_OFFSET_CHECK(KEYPAD, state, 0x180);

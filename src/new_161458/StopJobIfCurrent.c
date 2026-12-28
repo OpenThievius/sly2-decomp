@@ -4,7 +4,7 @@
 struct JOB;
 
 s32 FIsCurrentJob(struct JOB *pjob);
-void StopJob(struct JOB *pjob);
+void StopJob(struct JOB *job);
 
 void StopJobIfCurrent(struct JOB *pjob) {
     if (FIsCurrentJob(pjob) != 0) {

@@ -1,8 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "pzo_hide.h"
+struct ANIMENTRY;
+struct SOHIT;
 
 void SoHit_Init(struct SOHIT *pso);
-void ClearAnimEntryOids(struct GRAB *, s32, struct ANIMENTRY *);
+void ClearAnimEntryOids(void *unused, int count, struct ANIMENTRY *pentry);
 
 void Grab_Init(struct GRAB *grab) {
     SoHit_Init(grab);

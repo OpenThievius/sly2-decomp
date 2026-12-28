@@ -5,7 +5,7 @@ struct SW;
 
 void ActivateJobOfTask(struct JOB *pjob);
 void BeginJobComplete(struct JOB *pjob);
-s32 FJobRunning(struct JOB *pjob);
+int FJobRunning(struct JOB *pjob);
 void SetSwRestartTask(struct SW *psw, struct TASK *ptask);
 extern struct SW g_sw;
 

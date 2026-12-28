@@ -18,6 +18,7 @@
 #define CID_STEPGUARD 0x38 /* STEPGUARD's class in the class table (FIsBasicDerivedFrom) */
 
 struct RIGOBJ;
+struct ACT;
 struct ASEG;
 struct ASEGA;
 struct HITFXDEF;
@@ -213,7 +214,7 @@ struct ZONEGUARD : STEPGUARD {
     /* 0x1020 */ void *pasegLook;    /* SetZoneGuardLookMode passes it to ApplyAseg, PostZoneGuardLoad (15) to PeaFindAsegLabel and PredictAsegEffect */
     /* 0x1024 */ BASIC *pasegaLook;  /* SetZoneGuardLookMode: ApplyAseg's out-argument; it retracts and releases it */
     /* 0x1028 */ LO *ploLook;        /* SetZoneGuardLookMode clears it and copies it to goal 0x9E's target */
-    /* 0x102C */ s32 hLook;          /* SetZoneGuardLookMode: the look-at act (CreateXfAct1's result, released by ReleaseAct) */
+    /* 0x102C */ struct ACT *hLook;  /* SetZoneGuardLookMode: the look-at act (CreateXfAct1's result, released by ReleaseAct) */
     /* 0x1030 */ struct XF *pxfPredict; /* PostZoneGuardLoad (15) hands it to PredictAsegEffect */
     /* 0x1034 */ struct XF *pxfLook; /* SetZoneGuardLookMode hands it to CreateXfAct1 (its transform argument); PostZoneGuardLoad (15) reads its parent
                                         and matrix (two readers agree: an XF) */

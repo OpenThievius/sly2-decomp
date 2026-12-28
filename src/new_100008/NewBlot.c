@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "factory.h"
 
-struct BLOTVIEW *Blot_Construct(struct BLOTVIEW *);
+struct BLOTVIEW *Blot_Construct(struct BLOTVIEW *blot);
 
 void *NewBlot(void)
 {

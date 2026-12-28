@@ -4,14 +4,16 @@
 #include "shd.h"
 #include "shdframes.h"
 #include "sl.h"
+struct ZPR;
+struct SAA;
 extern SW g_sw;
 extern "C" {
-void LoadPalettesFromBrx(void *pbis);
-void LoadBitmapsFromBrx(void *pbis);
-struct SAA *LoadSaaFromBrx(struct SAA *, BufferedStream *);
+void LoadPalettesFromBrx(BufferedStream *pbis);
+void LoadBitmapsFromBrx(BufferedStream *pbis);
+SAA *LoadSaaFromBrx(SAA *owner, BufferedStream *stream);
 void LoadShdFromBrx(BufferedStream *, SHD *);
 void LoadSharedBitmapsFromBrx(void *, BufferedStream *);
-void *PqwVifsBitmapUpload__Fi(void *, int);
+int PqwVifsBitmapUpload__Fi(ZPR *zpr, int group);
 void FillShaders__Fi();
 void InitShdframes(SHD *, SHDFRAMES *);
 void AppendSlEntry(SL *, void *);
@@ -43,7 +45,7 @@ extern "C" void LoadShadersFromBrx(void *gsb, void *zpr, BufferedStream *pbis) {
         LoadShdFromBrx(pbis, &g_ashd[ishd]);
     }
     LoadSharedBitmapsFromBrx(gsb, pbis);
-    void *upload = PqwVifsBitmapUpload__Fi(zpr, 3);
+    void *upload = (void *)PqwVifsBitmapUpload__Fi((ZPR *)zpr, 3);
     if (upload != 0 && B_003DCFA0 < BITMAP_UPLOAD_MAX) {
         B_003DCFA8[B_003DCFA0++] = upload;
     }

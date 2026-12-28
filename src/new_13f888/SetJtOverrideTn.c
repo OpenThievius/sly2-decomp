@@ -1,10 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "jtview.h"
+struct TN;
 
 struct SW;
 
 struct JTVIEW *PpoSwFocusBase(struct SW *psw);
-void SetCameraZoneForcedState(struct TN *ptn, s32 value);
+void SetCameraZoneForcedState(struct TN *tn, int state);
 extern struct SW g_sw;
 
 void SetJtOverrideTn(struct JTVIEW *pjt, struct TN *ptnNew) {

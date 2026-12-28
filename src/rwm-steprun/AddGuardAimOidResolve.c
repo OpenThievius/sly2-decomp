@@ -3,7 +3,9 @@
 
 struct STEPGUARD;
 
-void AddGuardAimOid(struct STEPGUARD *pguard, s32 oid);
+struct STEPGUARD;
+struct STEPGUARD;
+void AddGuardAimOid(struct STEPGUARD *pguard, int oid);
 void ResolveGuardAimObjects(struct STEPGUARD *pguard);
 
 void AddGuardAimOidResolve(struct STEPGUARD *pguard, s32 oid) {

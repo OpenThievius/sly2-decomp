@@ -12,7 +12,7 @@ int FinishMemoryCardCall(void *, int, int, int *);
 int GetMemoryCardIconSize();
 #define SAVE_ICON_SIZE GetMemoryCardIconSize()
 #else
-int FUN_0018c1e8(const MOVIE *);
+int FUN_0018c1e8(const MOVIE *movie);
 #define SAVE_ICON_SIZE FUN_0018c1e8(&RO_002A38E8)
 #endif
 int CreateSaveDirectory(SAVE *);

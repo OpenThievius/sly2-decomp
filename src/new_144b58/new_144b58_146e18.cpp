@@ -67,7 +67,7 @@ extern "C" void GoalMurrayHold_Deactivate(GOALMURRAYHOLD *self)
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
 
-extern "C" void SetStepRadTargetDir(void *, QW);
+extern "C" void SetStepRadTargetDir(STEP *pstep, QW delta);
 
 struct STEP;
 extern "C" void SetStepRadTarget(STEP *pstep, float rad);

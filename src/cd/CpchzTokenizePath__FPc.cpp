@@ -1,7 +1,7 @@
 #include "sly2.h"
 extern "C" {
 void UpperizePchz__FPc(char *);
-unsigned int strlen(const char *);
+int strlen(const char *text);
 char *strcat(char *, const char *);
 extern const char RO_STR_002A4F00[];
 }

@@ -36,7 +36,8 @@ extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
 extern "C" GOALVIEW *FindStepGoal(void *, int);
 
-extern "C" void bevy_camera_follow_activity(void *, int, void *);
+struct JOBMGR;
+extern "C" void bevy_camera_follow_activity(JOBMGR *mgr, int event, void *arg);
 
 extern "C" void FadeAloOut(void *, float);
 
@@ -79,7 +80,7 @@ extern "C" void UpdateJtVjoyWarp(JTVJOY *self) {
                             GOALVIEW *pgoal = FindStepGoal((struct STEPGUARDVIEW *)psoOther, GOALCID_Script);
                             if (pgoal == 0 || pgoal->field_0x4C == 0) {
                                 if (((SO *)psoOther)->duFade >= 0.0f) {
-                                    bevy_camera_follow_activity(g_jobmgr, 0x17, psoOther);
+                                    bevy_camera_follow_activity((JOBMGR *)g_jobmgr, 0x17, psoOther);
                                 }
                                 fFaded = 1;
                                 FadeAloOut(psoOther, 0.5f);

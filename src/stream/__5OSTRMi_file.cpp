@@ -81,7 +81,7 @@ int OSTRM_20D660::CbWrite(void *src, int cb)
 struct OSTRM_20D798 : OSTRM {};
 extern "C" void func_00236960(const char *, char *);
 
-extern "C" int func_00238528(int, char *, int);
+extern "C" int func_00238528(int fd, u8 *buffer, int size);
 
 extern char RO_STR_002A8910[];
 
@@ -107,7 +107,7 @@ void Flush__5OSTRM(OSTRM_20D798 *self)
             func_00236960(RO_STR_002A8910, buf);
         }
     } else {
-        func_00238528(self->fd, self->data, self->count);
+        func_00238528(self->fd, (u8 *)self->data, self->count);
     }
     self->count = 0;
 }

@@ -19,7 +19,7 @@ extern float B_003E1BEC;
 #endif
 extern float D_002BF3EC;
 extern float D_002BF3F0;
-void bevy_camera_follow_activity(void *mgr, int event, void *arg);
+extern "C" void bevy_camera_follow_activity(JOBMGR *mgr, int event, void *arg);
 void CarryThrow_SetState(CARRYTHROW *pcarry, int state);
 struct EXPL;
 void SendEmptyMessage(EXPL *target);

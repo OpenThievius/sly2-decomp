@@ -387,7 +387,7 @@ extern "C" ALERT *PalertFind(void *palo)
 }
 
 extern "C" {
-ALERT *InitAlert(ALERT *palert, LO *palo);
+extern "C" struct ALERT *InitAlert(struct ALERT *palert, struct LO *palo);
 ALERT *PalertFind_1F8278(BASIC *);
 void *__builtin_new(unsigned size);
 
@@ -612,7 +612,7 @@ extern "C" void Basic_FreeSubscribers(BASIC *basic);
 
 extern "C" void CFramePtr_Assign(struct CFrame **pptr, struct CFrame *frame);
 
-extern "C" void SidebagPtr_Assign(CSidebag **, s32);
+extern "C" void SidebagPtr_Assign(struct SIDEBAG **ppsidebag, struct SIDEBAG *psidebag);
 
 extern "C" SLOTHEAP B_003E15CC_1F8740;
 
@@ -621,7 +621,7 @@ extern "C" void Sm_Release(Sm *sm) {
     sm->referenceCount = newCount;
     if (newCount <= 0) {
         CFramePtr_Assign(&sm->pframe, 0);
-        SidebagPtr_Assign(&sm->psidebag, 0);
+        SidebagPtr_Assign((struct SIDEBAG **)&sm->psidebag, 0);
         Basic_FreeSubscribers(sm);
         FreeSlotheapPv(&B_003E15CC_1F8740, sm);
     }

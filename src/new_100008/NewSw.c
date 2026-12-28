@@ -2,6 +2,7 @@
 #include "factory.h"
 
 struct SW;
+struct SW;
 struct SW *Sw_Construct(struct SW *this_);
 
 void *NewSw(void)

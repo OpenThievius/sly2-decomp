@@ -10,7 +10,7 @@ struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 int FIsGuardPriorityClass(void *, void *);
 int FIsGuardIgnoredClass(void *, void *);
-int FIsGuardFleeClass(void *, void *);
+int FIsGuardFleeClass(STEPGUARD *self, BASIC *pbasic);
 extern CLQ D_FLT_002C3D70;
 extern CLQ D_FLT_002C3D80;
 }

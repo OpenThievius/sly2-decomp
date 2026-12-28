@@ -2,7 +2,7 @@
 #include "goals.h"
 #include "sly2.h"
 
-void Goal_Deactivate(struct GOAL *pgoal);
+void Goal_Deactivate(struct GOAL *goal);
 void RemoveGuardSgs(struct STEPGUARD *guard, s32 sgs);
 
 void GoalBC_Deactivate(struct GOAL *pgoal) {

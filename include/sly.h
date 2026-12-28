@@ -197,8 +197,8 @@ struct SLY : JT {
             u8 unknown_0x1FD8[0x8];
         };
     };
-    /* 0x1FE0 */ s32 field_0x1FE0; /* UseSlyGadget (100) */
-    /* 0x1FE4 */ s32 field_0x1FE4; /* UseSlyGadget (100) */
+    /* 0x1FE0 */ struct ASEG *field_0x1FE0; /* UseSlyGadget (100) */
+    /* 0x1FE4 */ struct ASEG *field_0x1FE4; /* UseSlyGadget (100) */
     /* 0x1FE8 */ struct ASEG *field_0x1FE8;   /* SetJtState (substate 9) */
     u8 unknown_0x1FEC[0x24];
     /* 0x2010 */ void *field_0x2010; /* a clone pool: HandleJtMessage leases from it for gadget 23, FJtAllowsGadget asks FCanLease */

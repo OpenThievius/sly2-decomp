@@ -47,7 +47,7 @@ extern "C" unsigned int SjisFromAsciiChar(unsigned int ch)
     return result;
 }
 
-extern "C" int strlen(const unsigned char *string);
+extern "C" int strlen(const char *text);
 
 extern "C" unsigned SjisFromAsciiChar(unsigned);
 
@@ -55,7 +55,7 @@ extern "C" unsigned SjisFromAsciiChar(unsigned);
 extern "C" void ConvertAsciiToSjis(const unsigned char *src, unsigned short *dest)
 {
     int ich = 0;
-    int cch = strlen(src);
+    int cch = strlen((const char *)src);
     for (; ich < cch; ich++) {
         unsigned code = SjisFromAsciiChar((unsigned char)src[ich]);
         unsigned lowByte = (code & 0xFF) << 8;

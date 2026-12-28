@@ -25,7 +25,7 @@ void EndDmaCnt__4DMAS(DMAS *dmas);
 void EnsureVu1Code__FP4VIFSPvT1(void *vifs, char *start, char *end);
 struct DMAS;
 void AddDmaEndTag(DMAS *dmas);
-void DetachPacketBuffer(VIFS *, int *, QW **);
+void DetachPacketBuffer(DMAS *dmas, u32 *quadwordCount, QW **quadwords);
 extern char RO_0025E680[]; // the VU1 microprograms, from here
 extern char RO_00262320[]; // to here
 }
@@ -49,5 +49,5 @@ void FinalizeFrameVifs(VIFS *vifs, int *quadwordCount, QW **packet)
     EndDmaCnt__4DMAS(vifs);
     EnsureVu1Code__FP4VIFSPvT1(vifs, RO_0025E680, RO_00262320);
     AddDmaEndTag(vifs);
-    DetachPacketBuffer(vifs, quadwordCount, packet);
+    DetachPacketBuffer(vifs, (u32 *)quadwordCount, packet);
 }

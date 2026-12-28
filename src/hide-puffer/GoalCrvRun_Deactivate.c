@@ -4,7 +4,10 @@
 
 struct GOALB8;
 
-void Goal_Deactivate(struct GOAL *pgoal);
+struct GOALB8;
+struct STEPGUARD;
+struct GOAL;
+void Goal_Deactivate(struct GOAL *goal);
 void RemoveGuardSgs(struct STEPGUARD *guard, s32 sgs);
 void GoalCrvRun_SetState(struct GOALB8 *pgoal, int state);
 

@@ -5,6 +5,7 @@
 #include "stepguard.h"
 #include "goals.h"
 #include "goal.h"
+#include "constr.h"
 
 struct JT;
 struct PIPE;
@@ -26,7 +27,7 @@ int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 struct LO;
 s128 PosLoWorld(LO *plo);
 MATRIX4 *PmatLoWorld(LO *plo);
-void FindCrvClosestPointAll(void *pcrv, QW pos, int, QW *ppos, VECTOR *pdir, int, float *pu);
+void FindCrvClosestPointAll(CRV *pcrv, QW pos, CONSTR *pconstr, QW *pposClosest, QW *pnormTangentClosest, float *pu, float *ps);
 float atan2f(float y, float x);
 float RadNormalize__Ff(float rad);
 MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
@@ -67,7 +68,7 @@ void GoalJump_Activate(GOALJUMP *pgoal)
         if (FIsBasicDerivedFrom(pgoal->ploTarget, 0xA) != 0) {
             VECTOR dir;
             LO *pcrv = pgoal->ploTarget;
-            FindCrvClosestPointAll(pcrv, PosLoWorld(pgoal->pstep), 0, &pgoal->posTarget, &dir, 0, &u);
+            FindCrvClosestPointAll((CRV *)pcrv, PosLoWorld(pgoal->pstep), 0, &pgoal->posTarget, (QW *)&dir, 0, &u);
             rad = atan2f(dir.y, dir.x);
         } else {
             pgoal->posTarget = PosLoWorld(pgoal->ploTarget);

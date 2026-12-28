@@ -24,7 +24,7 @@ void PresetJtAccelZap(JTZAP *pzap);
 void PresetJtOrbitAccel(ORBIT *porbit);
 QW VelLoFromAsega(void *plo, ASEGA *pasega, float t);
 void AddSoAcceleration(SO *, QW);
-MATRIX3Q *PmatLoWorld(LO *);
+MATRIX4 *PmatLoWorld(LO *plo);
 float SplitVectorAlongAxis(QW vector, QW axis, QW *palong, QW *pacross);
 MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
 extern float D_002BF288;
@@ -102,7 +102,7 @@ extern "C" void PresetSlyAccel(SLY *self)
             VECTOR across;
             QW velocity = self->GetVelocityVec();
             QW spin = self->Slot34();
-            MATRIX3Q mat = *PmatLoWorld(self);
+            MATRIX3Q mat = *(MATRIX3Q *)PmatLoWorld(self);
             float speed = SplitVectorAlongAxis(velocity, mat.row[0], (QW *)&along, (QW *)&across);
             *(QW *)&along = VectorScaleX(mat.row[0], VectorHolderFromFloat(speed - D_002BF290 * g_2dded0.dt).m_q);
             *(QW *)&across = VectorScaleX(*(QW *)&across, VectorHolderFromFloat(1.0f - D_002BF294 * g_2dded0.dt).m_q);

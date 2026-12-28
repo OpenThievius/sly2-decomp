@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "jtview.h"
 
+struct GOAL;
 void Goal_Deactivate(struct GOAL *goal);
 
 void GoalPartnerAttackSly_Deactivate(struct GOALPARTNERATTACK *pgoal) {

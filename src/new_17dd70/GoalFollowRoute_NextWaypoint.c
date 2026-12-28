@@ -1,7 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "goals.h"
+struct GOAL;
+struct GOALFOLLOWROUTE;
 
-void GoalFollowRoute_SetState(struct GOALFOLLOWROUTE *pgoal, s32 newState);
+void GoalFollowRoute_SetState(struct GOALFOLLOWROUTE *pgoal, int newState);
 void Goal_MarkInactive(struct GOAL *goal);
 
 void GoalFollowRoute_NextWaypoint(struct GOALFOLLOWROUTE *pgoal) {

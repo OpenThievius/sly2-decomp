@@ -21,9 +21,9 @@ extern "C" void *PvAllocSlotheapClearImpl__FP8SLOTHEAP(ALLOCATOR *heap, int size
     return result;
 }
 
-extern "C" void CopyAb__FPvT0Ui(void *, int, int);
+extern "C" void CopyAb__FPvT0Ui(void *destination, void *source, unsigned int byteCount);
 
-extern "C" void *PvAllocCopyImpl(ALLOCATOR *allocator, int size, int source, int tag) {
+extern "C" void *PvAllocCopyImpl(ALLOCATOR *allocator, int size, void *source, int tag) {
     void *result = allocator->PvAlloc(size, tag);
     CopyAb__FPvT0Ui(result, source, size);
     return result;
@@ -31,7 +31,7 @@ extern "C" void *PvAllocCopyImpl(ALLOCATOR *allocator, int size, int source, int
 
 extern "C" void *PvAllocCopyImpl_1169D8(void *, s32, const char *, s32);
 
-extern "C" u32 strlen(const char *);
+extern "C" int strlen(const char *text);
 
 extern "C" char *PchzAllocCopyImpl(void *allocator, const char *source, s32 tag) {
     return (char *)PvAllocCopyImpl_1169D8(allocator, strlen(source) + 1, source, tag);

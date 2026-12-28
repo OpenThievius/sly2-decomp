@@ -6,7 +6,7 @@
 #include "asega.h"
 #include "joy.h"
 extern "C" {
-QW VelLoFromAsega(MURRAY *, ASEGA *, float);
+QW VelLoFromAsega(float t, void *plo, ASEGA *asega);
 ASEGEVENT *PeaFindAsegLabel(ASEG *, int);
 QW ComputePolarOffset(float, float, float);
 struct LO;
@@ -29,7 +29,7 @@ extern "C" void MoveMurrayAttack(MURRAY *pmurray)
 {
     ASEGA *pasega = (ASEGA *)pmurray->field_0x1030;
     if (pasega != 0) {
-        QW velocity = VelLoFromAsega(pmurray, pasega, pasega->tLocal);
+        QW velocity = VelLoFromAsega(pasega->tLocal, pmurray, pasega);
         pmurray->velGoal = VectorScaleX(velocity, VectorHolderFromFloat(-1.0f).m_q);
         if (pmurray->field_0x1818 != 0) {
             ASEGEVENT *plabelStart = PeaFindAsegLabel(((ASEGA *)pmurray->field_0x1030)->paseg, 0x240);

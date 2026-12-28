@@ -9,7 +9,7 @@ extern "C" void PostJtLoad(JT *self);
 struct RUNBLEND;
 extern "C" void PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL(RUNBLEND *prun);
 struct ENT;
-extern "C" void BuildPlainBlend(void *palo, ENT *aent, int *ppasegbl);
+extern "C" void BuildPlainBlend(void *palo, ENT *aent, ASEGBL **ppasegbl);
 struct JUMPANIM;
 extern "C" void LoadJumpAnim(JUMPANIM *, LO *);
 struct CARRYTHROW;
@@ -30,7 +30,7 @@ extern "C" void PostMurrayLoad(MURRAY *murray)
     PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL((RUNBLEND *)murray->runBlendCarry);
     PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL((RUNBLEND *)murray->runBlendD);
     PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL((RUNBLEND *)murray->runBlendC);
-    BuildPlainBlend(murray, (ENT *)murray->blendFocus, (int *)&murray->pasegFocusState2);
+    BuildPlainBlend(murray, (ENT *)murray->blendFocus, (ASEGBL **)&murray->pasegFocusState2);
     LoadJumpAnim((JUMPANIM *)murray->part1850, murray);
     CarryThrow_EnsureBlends((CARRYTHROW *)murray->PvCarry());
     InitJtLookRig(murray, 0x16);

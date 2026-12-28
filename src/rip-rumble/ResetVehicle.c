@@ -9,8 +9,8 @@ struct SM {
     s32 *poidGoal;
 };
 
-void SetVehicleState(struct VEHICLE *vehicle, s32 state);
-void SnapSmaToGoal(struct SMA *psma, s32 oidGoal);
+void SetVehicleState(struct VEHICLE *vehicle, int state);
+void SnapSmaToGoal(struct SMA *psma, int oid);
 void UpdateVehicleHpBlot(struct VEHICLE *vehicle);
 
 void ResetVehicle(struct VEHICLE *vehicle) {

@@ -20,7 +20,7 @@ int FIsSlEmpty(void *);
 struct SL;
 void ClearSl(SL *psl);
 void RemoveSlEntry(SL *list, void *entry);
-CFrame *PframeNew(void);
+void *PframeNew(void);
 void func_00257058(CFrame **, CFrame *);
 void EvalScriptCall(void *, CPair *, CFrame *, CRef *);
 void CPairPtr_Destructor(CPair **, int);
@@ -63,7 +63,7 @@ extern "C" void UpdateSwCallbacks(SW *psw)
             EvalScriptCall(powner, pcall->ppair, powner->pframe, 0);
         } else {
             FRAMESLOTPTR frame;
-            func_00257058(&frame.pframe, PframeNew());
+            func_00257058(&frame.pframe, (CFrame *)PframeNew());
             EvalScriptCall(psw, pcall->ppair, frame.pframe, 0);
         }
         RemoveSlEntry((SL *)&psw->ptimedcallFirst, pcall);

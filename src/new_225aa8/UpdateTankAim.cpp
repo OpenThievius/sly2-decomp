@@ -14,7 +14,7 @@ struct SMP;
 extern "C" {
 extern SW g_sw;
 extern unsigned int D_002C4408[4]; /* src/data/new_225aa8.cpp; GSmooth reads it as an SMP */
-void DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1(MATRIX3Q *, float *, float *);
+void DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1(MATRIX3 *mat, float *pan, float *tilt);
 float GLimitAbs__Fff(float, float);
 float GLimitLm__FP2LMf(LM *, float);
 float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
@@ -32,7 +32,7 @@ void UpdateTankAim(TANK *self) {
         QW direction = VectorSub(targetPosition, PosLoWorld(self));
         LoadLookAtMatrix(plookAt, direction);
         l.rotation = l.lookAt;
-        DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1(&l.rotation, &l.pan, &l.tilt);
+        DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1((MATRIX3 *)&l.rotation, &l.pan, &l.tilt);
         self->panRate = l.pan - self->pan;
         self->pan = l.pan;
         self->tiltRate = l.tilt - self->tilt;

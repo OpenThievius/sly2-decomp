@@ -7,7 +7,7 @@
 struct ACT;
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
-extern "C" void InitSl(void *, int);
+extern "C" void InitSl(struct SL *psl, s32 ibSle);
 extern "C" void InitZpr__FP3ZPR3ZPKP2LO(ZPR *, int, int);
 extern "C" void InitRogWindow(ROGWINDOW *, ZPR *);
 extern "C" void bevy_camera_follow_activity(void *mgr, int event, void *arg);
@@ -32,7 +32,7 @@ extern "C" void AllocSwBuffers(SW *sw)
     sw->pscopeDefault = pscope;
     pscope->cloneid = -1;
     sw->pscopeDefault->oid = -1;
-    InitSl(sw->pscopeDefault->sl, SCOPE_NEXT_SIBLING_OFFSET);
+    InitSl((struct SL *)sw->pscopeDefault->sl, SCOPE_NEXT_SIBLING_OFFSET);
     InitZpr__FP3ZPR3ZPKP2LO(&zpr, 0x1400, 0x1800);
     for (; iwindow < 2; iwindow++) {
         InitRogWindow(pwindow, &zpr);

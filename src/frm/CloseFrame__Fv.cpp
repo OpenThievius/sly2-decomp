@@ -4,7 +4,7 @@
 #include "vifs.h"
 extern "C" {
 void FinalizeFrameVifs__FP4VIFSPiPP2QW(VIFS *, int *, QW **);
-void CloseDrawBuffer(GIFS *, int *, QW **);
+void CloseDrawBuffer(GIFS *gifs, u32 *quadwordCount, QW **packet);
 void ClearDl__FP2DL(DL *);
 int SignalSema(int);
 extern VIFS g_2dea28;    // the frame's VIF stream

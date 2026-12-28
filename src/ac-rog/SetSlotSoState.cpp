@@ -40,7 +40,7 @@ LO *PpoNearestPlayableSw(SW *, QW);
 AMB *NewEmitter(int);
 void SetAmbPos(AMB *, QW);
 QW ConvertAloPos(LO *, LO *, QW);
-void OnDifficultyBreak(DIFFICULTY *, QW, int, int, void *);
+void OnDifficultyBreak(DIFFICULTY *pdiff, QW pos, int cprize, int dPrize, SO *pso);
 struct ASEGA;
 void ApplyAsegToHandle(ASEG *, SO *, float, float, int, ASEGA **);
 }

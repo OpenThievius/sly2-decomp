@@ -2,7 +2,7 @@
 #include "light.h"
 
 void RemoveLoHierarchy(struct LO *plo);
-void InvalidateSwLights(struct LIGHT *light);
+void InvalidateSwLights(struct LIGHT *plight);
 
 void DeactivateLight(struct LIGHT *light) {
     RemoveLoHierarchy(light);

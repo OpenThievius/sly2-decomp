@@ -104,7 +104,7 @@ extern "C" LO *PloNew(int cid, SO *paloParent, int oid, int isplice);
 
 extern "C" int IsCurrentLevelListed(int c, short *aid);
 
-extern "C" void LoadCloneObjectFromBrx(SW *psw, void *paloParent, int cid, int oid, int isplice, void *pbis, CPloSink *psink);
+extern "C" void LoadCloneObjectFromBrx(SW *psw, LO *paloParent, int cid, int oid, int isplice, BufferedStream *pbis, CPloSink *psink);
 
 extern "C" SW g_sw;
 

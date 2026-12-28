@@ -4,7 +4,7 @@
 #include "types.h"
 #include "goals.h"
 extern "C" void Goal_Init(GOAL *pgoal);
-extern "C" void AddGuardSgs(void *, int);
+extern "C" void AddGuardSgs(STEPGUARD *pguard, int sgs);
 extern "C" void GoalReact_Init(GOALREACT *pgoal)
 {
     Goal_Init(pgoal);

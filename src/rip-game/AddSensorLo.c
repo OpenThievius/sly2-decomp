@@ -2,8 +2,13 @@
 #include "types.h"
 #include "guard.h"
 
+struct SENSOR;
+struct SENSORENTRY;
+struct SENSORENTRY;
+struct SENSOR;
+struct LO;
 struct SENSORENTRY *PentryFindSensorLo(struct SENSOR *psensor, struct LO *plo);
-void SetSensorEntryState(struct SENSOR *psensor, struct SENSORENTRY *pentry, s32 state);
+void SetSensorEntryState(struct SENSOR *sensor, struct SENSORENTRY *entry, int stateNew);
 
 #define SENSOR_ENTRIES_MAX 8U
 #define SENSOR_STATE_NOT_SENSED 0

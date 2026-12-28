@@ -3,7 +3,8 @@
 #include "sw.h"
 #include "job.h"
 #include "rumble.h"
-extern "C" void bevy_camera_follow_activity(void *mgr, int event, void *arg);
+struct JOBMGR;
+extern "C" void bevy_camera_follow_activity(JOBMGR *mgr, int event, void *arg);
 extern "C" void CGc_Shutdown(DL *list);
 extern "C" void ShutdownSwFrames(void *);
 extern "C" void ClearDifficultySuckPaths_thunk(void *);
@@ -24,7 +25,7 @@ extern "C" int g_prhythm, g_2dfb80, g_grfPadSelect, B_003E1C40, B_003E1C44, B_00
 extern "C" void *g_2e1e40, *g_2f7900, *g_2dd5bc, *B_003D4A54;
 extern "C" void ShutdownSwForLoad(SW *sw)
 {
-    bevy_camera_follow_activity(g_jobmgr, 1, 0);
+    bevy_camera_follow_activity((JOBMGR *)g_jobmgr, 1, 0);
     JOB *pjob = sw->pjobPending;
     if (pjob) {
         EndJob(pjob);

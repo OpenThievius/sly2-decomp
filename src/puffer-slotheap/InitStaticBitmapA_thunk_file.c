@@ -12,8 +12,10 @@ typedef struct PALH PALH;
 
 typedef struct BMPH BMPH;
 
+struct PALETTE;
 struct PALETTE *CopyPaletteHeader(struct PALETTE *ppaletteDst, struct PALETTE *ppaletteSrc);
 
+struct BMP;
 struct BMP *CopyBmpHeader(struct BMP *destination, struct BMP *source);
 
 

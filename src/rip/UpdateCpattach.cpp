@@ -12,13 +12,13 @@
 #define CLOSE_ENOUGH 0.0001f /* a turn or a distance not worth smoothing */
 
 extern "C" {
-void UpdateCplcy(struct CPLCY *pcplcy, CPDEFI *pcpdefi, JOY *pjoy);
+void UpdateCplcy(struct CPLCY *pcplcy, struct CPDEFI *pcpdefi, struct JOY *pjoy);
 MATRIX3Q MatMulMatTransMat(MATRIX3Q *, MATRIX3Q *);
 void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(MATRIX3 *pmat, float *prad, VECTOR *pnormal);
 MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
 float GSmooth__FfffP3SMPPf(float g, float gTarget, float dt, SMP *psmp, float *pdg);
 void SetCmFov(CM *, float);
-VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *, QW);
+QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 extern SMP D_002BDAB0; /* how the turn closes in */
 extern SMP D_002BDAC0; /* how the distance closes in */
 }
@@ -66,7 +66,7 @@ extern "C" void UpdateCpattach(CPATTACH *policy, CPDEFI *pcpdefi, JOY *pjoy)
             float distanceSmoothed = GSmooth__FfffP3SMPPf(distance, 0.0f, g_2dded0.dt, &D_002BDAC0, 0);
             posNew = ScaleAddX(mat.row[3], offset, VectorHolderFromFloat(distanceSmoothed / distance).m_q);
         }
-        __as__6VECTORG9VU_VECTOR((VECTOR *)&mat.row[3], posNew);
+        __as__6VECTORG9VU_VECTOR(&mat.row[3], posNew);
         *(MATRIX3Q *)&mat = rotationNew;
         mat.mat[3][3] = 1.0f;
         mat.mat[2][3] = 0.0f;

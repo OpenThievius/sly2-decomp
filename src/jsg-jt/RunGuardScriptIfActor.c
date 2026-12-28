@@ -2,7 +2,7 @@
 #include "script.h"
 
 struct STEPGUARD;
-void RunGuardScript(void *guard, s32 commandArgument);
+void RunGuardScript(struct STEPGUARD *guard, s32 commandArgument);
 
 void RunGuardScriptIfActor(s32 arg, struct STEPGUARD *pguard) {
     if (pguard != 0) {

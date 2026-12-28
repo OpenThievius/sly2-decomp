@@ -17,6 +17,11 @@ struct SLOTSOVIEW {
 };
 
 struct SLOTSO;
+struct SLOTSO;
+struct SO;
+struct SLOTSO;
+struct ASEG;
+struct SLOTSO;
 void GSpeedSlotSoAseg(struct SLOTSO *pso, struct ASEG *paseg, float *pgSpeed);
 struct SO;
 void PostSoLoad(struct SO *pso);

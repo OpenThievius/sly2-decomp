@@ -41,7 +41,7 @@ int FGadgetAcquired(int);
 void ChooseMurrayThrowTarget(MURRAY *);
 struct LO;
 s128 PosLoWorld(LO *plo);
-void SetStepRadTargetDir(void *, QW);
+void SetStepRadTargetDir(STEP *pstep, QW delta);
 ASEGEVENT *PeaFindAsegLabel(ASEG *paseg, int id);
 void SetAsegaArriveTime(ASEGA *, float);
 void RetractAsegaHandle(ASEGA **ppasega);

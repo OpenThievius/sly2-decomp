@@ -16,10 +16,10 @@ struct SO;
 extern "C" void RenderSoSelf(SO *pso);
 struct LO;
 extern "C" void ApplyLoWorldMatrix(LO *lo, MATRIX4 *world, float uAlpha, float uAlphaOther);
-extern "C" void LoadMatrixFromPosRotScale(MATRIX4 *, QW, ROWS3 *, float *);
+extern "C" MATRIX4 *LoadMatrixFromPosRotScale(MATRIX4 *out, QW pos, QW *rot, float *scale);
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
-extern "C" ROWS3 *PmatLoWorld(LOOT *);
+extern "C" MATRIX4 *PmatLoWorld(LO *plo);
 static inline float GEvaluateClq(const CLQ *pclq, float g)
 {
     return pclq->g0 + g * (pclq->g1 + g * pclq->g2);
@@ -51,7 +51,7 @@ extern "C" void RenderLoot(LOOT *ploot)
             for (int iaxis = 0; iaxis < 3; iaxis++)
                 ((float *)&frame.scale)[iaxis] = (1.0f - gBlend) + gBlend * ((float *)&ploot->scaleHeld)[iaxis];
         }
-        LoadMatrixFromPosRotScale(&frame.matBuilt, PosLoWorld(ploot), PmatLoWorld(ploot), (float *)&frame.scale);
+        LoadMatrixFromPosRotScale(&frame.matBuilt, PosLoWorld(ploot), PmatLoWorld(ploot)->row, (float *)&frame.scale);
         frame.matRender = frame.matBuilt;
         ApplyLoWorldMatrix(ploot, &frame.matRender, 1.0f, 1.0f);
         break;

@@ -15,10 +15,10 @@
 #include "sw.h"
 
 extern "C" {
-void PostSoLoad();
+void PostSoLoad(SO *pso);
 void SetAloFreezeMode(LO *plo, int freezeMode);
 void func_001EF850(SO *pso) {
-    PostSoLoad();
+    PostSoLoad(pso);
     SetAloFreezeMode(pso, 1);
     u32 grf = pso->grfSw;
     if ((grf ^ 1) & 1) {

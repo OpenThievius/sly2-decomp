@@ -13,7 +13,7 @@ extern "C" {
 extern "C" CRef SetSaveValueByName(const CRef &value, const char *first, ...);
 int IdCurrentLevel(void);
 int LootId(LOOT *);
-int CploFindSwObjectsByClass(SW *, int, int, int, int, CRFODB **);
+int CploFindSwObjectsByClass(SW *psw, int grffso, int cid, LO *ploContext, int cploMax, LO **aplo);
 int memcmp(const void *, const void *, unsigned int);
 int sprintf(char *, const char *, ...);
 extern SW g_sw;
@@ -69,7 +69,7 @@ extern "C" void UpdateJtLootSave(JT *self, int mode, CRFODB *pcrfodb)
             }
             if (fMatch != 0) {
                 CRFODB *apcrfodb[8];
-                int count = CploFindSwObjectsByClass(&g_sw, 5, 0x25, 0, 0xF, apcrfodb);
+                int count = CploFindSwObjectsByClass(&g_sw, 5, 0x25, 0, 0xF, (LO **)apcrfodb);
                 for (int index = 0; index < count; index++) {
                     if (apcrfodb[index]->oid == ppath->asymid[6]) {
                         self->plootHeld->pguard = apcrfodb[index];

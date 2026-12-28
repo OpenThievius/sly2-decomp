@@ -1,8 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "vehicle.h"
+struct VEHICLE;
+struct PO;
 
-void OnPoActive(struct PO *ppo, s32 fActive);
-void SetVehicleState(struct VEHICLE *vehicle, s32 state);
+void OnPoActive(struct PO *ppo, int fActive);
+void SetVehicleState(struct VEHICLE *vehicle, int state);
 
 void OnVehicleActive(struct VEHICLE *vehicle, s32 fActive) {
     OnPoActive(vehicle, fActive);

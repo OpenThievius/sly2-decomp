@@ -8,6 +8,7 @@
 #include "lo.h"
 #include "grfentry.h"
 #include "sly2.h"
+#include "sl.h"
 #include "include_asm.h"
 #include "xf.h"
 #include "matrix3q.h"
@@ -87,14 +88,14 @@ struct WR : LO {
     u8 unknown_0x6E4[0xC];
     /* 0x6F0 */ MATRIX4 amatDpos[4]; /* UpdateWrMatrixes: the warps' position and texture rows */
     /* 0x7F0 */ MATRIX4 amatDuv[4];
-    /* 0x8F0 */ u8 list[0xC];        /* InitOscillator starts it with InitSl; AttachPartToOscillator appends */
+    /* 0x8F0 */ SL list;             /* InitOscillator starts it with InitSl; AttachPartToOscillator appends */
     /* 0x8FC */ s32 fValuesChanged;  /* PwreGetWrCur sets it on a write access */
     u8 unknown_0x900[0x90];
 };
 
 extern "C" void InitLo(LO *);
 
-extern "C" void InitSl(u8 *, s32);
+extern "C" void InitSl(SL *psl, s32 ibSle);
 
 extern "C" void SetAloFreezeMode(LO *plo, int freezeMode);
 
@@ -104,7 +105,7 @@ extern "C" void InitOscillator(WR *wr) {
     wr->idPending = NO_PENDING_WARP;
     wr->iwreCur = -1;
     wr->updateTime = -1.0f;
-    InitSl(wr->list, WRBG_NEXT_OFFSET);
+    InitSl(&wr->list, WRBG_NEXT_OFFSET);
     SetAloFreezeMode(wr, 1);
     s32 flags = (s32)wr->grfSw;
     if ((flags ^ 1) & 1) {
@@ -116,12 +117,12 @@ extern "C" void InitOscillator(WR *wr) {
 
 struct OSCILLATORPART { u8 unknown_0x0[0xC]; void *owner; };
 
-extern "C" void AppendSlEntry(OSCILLATORPART *psl, void *pv);
+extern "C" void AppendSlEntry(SL *psl, void *pv);
 
 // Binds a bend group to the WR.
 extern "C" void AttachPartToOscillator(WR *wr, OSCILLATORPART *entry)
 {
-    AppendSlEntry((OSCILLATORPART *)wr->list, entry);
+    AppendSlEntry(&wr->list, entry);
     entry->owner = wr;
 }
 
@@ -221,7 +222,7 @@ static inline QW NormalizeVector(QW v)
 // phase in a circle wave, or its weighted offset from the point a bend turns about.
 void UpdateWrStateVectors(WR *wr)
 {
-    for (WRBG *group = *(WRBG **)wr->list; group != 0; group = group->pwrbgNext) {
+    for (WRBG *group = (WRBG *)wr->list.pvFirst; group != 0; group = group->pwrbgNext) {
         MATRIX4 mat;
         CLQ clq;
         LM lm;

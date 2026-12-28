@@ -2,6 +2,7 @@
 #include "sly2.h"
 #include "sw.h"
 #include "new_14d1d0_api.h"
+struct JOBMGR;
 extern "C" void PrimeSlotheap(SLOTHEAP *);
 extern "C" void CreateSwFade(SW *);
 extern "C" void InitSwRtbRoot(SW *);
@@ -15,7 +16,7 @@ extern "C" void func_00210940(SW *);
 extern "C" void FindTargetIndicatorTemplate(SW *);
 extern "C" void ShutdownSplice__Fv(void *);
 extern "C" void BuildPzgraphAdjacency(PZGRAPH *);
-extern "C" void bevy_camera_follow_activity(void *mgr, int event, void *arg);
+extern "C" void bevy_camera_follow_activity(JOBMGR *mgr, int event, void *arg);
 extern "C" char g_gc[], g_cm[], g_jobmgr[];
 extern "C" void PostSwLoad(SW *sw)
 {
@@ -50,5 +51,5 @@ extern "C" void PostSwLoad(SW *sw)
     sw->adcb = 0;
     BuildPzgraphAdjacency(sw->ppzgraph);
     func_0014D470(g_cm);
-    bevy_camera_follow_activity(g_jobmgr, 4, 0);
+    bevy_camera_follow_activity((JOBMGR *)g_jobmgr, 4, 0);
 }

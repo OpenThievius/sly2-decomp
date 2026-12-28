@@ -1,5 +1,6 @@
 #include "mount.h"
-extern "C" void SeekBlotLabel(void*, int, float);
+struct BLOT;
+extern "C" void SeekBlotLabel(float fraction, BLOT *blot, int label);
 extern "C" void Mount_UpdateHealthBlot(MOUNT* self)
 {
     if (self->pblot) {
@@ -8,6 +9,6 @@ extern "C" void Mount_UpdateHealthBlot(MOUNT* self)
         float lost = 1.0f - (float)hp / (float)self->hpMax;
         if (lost < 0.0f) lost = 0.0f;
         else if (lost > 1.0f) lost = 1.0f;
-        SeekBlotLabel(self->pblot, 0x34F, lost);
+        SeekBlotLabel(lost, (BLOT *)self->pblot, 0x34F);
     }
 }

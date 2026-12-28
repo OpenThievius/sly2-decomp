@@ -6,12 +6,13 @@
 #include "sw.h"
 #include "pathzone.h"
 #include "link.h"
+#include "vu.h"
 extern SW g_sw;
 extern "C" {
 struct LO;
 s128 PosLoWorld(LO *plo);
 PATHZONE *PpathzoneFindPos(QW, int);
-int CpzlinkFindPath(void *, void *, QW, int, int, PZLINK **);
+int CpzlinkFindPath(PZGRAPH *graph, void *object, VU_VECTOR posGoal, int fExact, int cplinkMax, PZLINK **applink);
 s32 FFindPathzoneClosestPoint(struct PATHZONE *pzone, QW pos, QW *pposOut, s32 arg3);
 }
 extern "C" void GoalGoto_FindPath(GOALGOTO *goal)

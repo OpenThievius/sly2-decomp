@@ -23,7 +23,7 @@ struct MATRIX4;
 void CloneGeom(GEOMSHAPE *source, MATRIX4 *transform, GEOMSHAPE *clone);
 void AddSoGeomsToOxa(SO *);
 void AdjustSoMomint__FP2SOf(SO *, float);
-void LoadOptionsFromBrx__FPvP14BufferedStream(void *pvObject, void *pbis);
+void LoadOptionsFromBrx__FPvP14BufferedStream(BASIC *pvObject, BufferedStream *pbis);
 void UpdateSoRo(SO *);
 struct CPloSink;
 void LoadSwObjectsFromBrx(LO *ploParent, BufferedStream *pbis, CPloSink *psinkParent);

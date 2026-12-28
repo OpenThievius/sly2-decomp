@@ -40,7 +40,7 @@ void ApplyAsegToHandle(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal,
 u64 GrfsgsFromSgs(int);
 struct STEPGUARDVIEW;
 s32 func_0020A378(struct STEPGUARDVIEW *pguard, struct LO *plo, u64 grfsgs);
-int func_0020A298(STEPGUARD *pguard, void *plo, u64 grfsgs);
+int func_0020A298(STEPGUARD *pguard, LO *plo, u64 grfsgs);
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 int ItakFromGrftak(unsigned mask);
@@ -158,7 +158,7 @@ extern "C" int GoalBrain_FHandleMessage(char *pgoal, int nMsg, WKR *phit)
                 GoalBrain_SetCommand(goal, (GOALCMD *)&cmd);
             } else if (phit->grftak == 0x1000000 && (phit->flags & 8)) {
                 memset(&cmd, 0, sizeof(cmd));
-                if (func_0020A298((STEPGUARD *)goal->pstep, (void *)phit->psoSource, GrfsgsFromSgs(0x17)))
+                if (func_0020A298((STEPGUARD *)goal->pstep, (LO *)phit->psoSource, GrfsgsFromSgs(0x17)))
                     cmd.type = GOALCMDK_HitA2;
                 else
                     cmd.type = GOALCMDK_HitA1;
@@ -168,7 +168,7 @@ extern "C" int GoalBrain_FHandleMessage(char *pgoal, int nMsg, WKR *phit)
                 SetGuardMode((STEPGUARD *)goal->pstep, 8);
             } else if (phit->grftak == 0x2000000 && (phit->flags & 8)) {
                 memset(&cmd, 0, sizeof(cmd));
-                if (func_0020A298((STEPGUARD *)goal->pstep, (void *)phit->psoSource, GrfsgsFromSgs(0x17)))
+                if (func_0020A298((STEPGUARD *)goal->pstep, (LO *)phit->psoSource, GrfsgsFromSgs(0x17)))
                     cmd.type = GOALCMDK_HitA2;
                 else
                     cmd.type = GOALCMDK_HitA1;
@@ -192,7 +192,7 @@ extern "C" int GoalBrain_FHandleMessage(char *pgoal, int nMsg, WKR *phit)
                             flags |= 0x40;
                     }
                 }
-                if (func_0020A298((STEPGUARD *)goal->pstep, (void *)phit->psoSource, GrfsgsFromSgs(0x17)))
+                if (func_0020A298((STEPGUARD *)goal->pstep, (LO *)phit->psoSource, GrfsgsFromSgs(0x17)))
                     flags |= 0x80;
                 if (flags & 0x40)
                     flags &= ~0xB0;

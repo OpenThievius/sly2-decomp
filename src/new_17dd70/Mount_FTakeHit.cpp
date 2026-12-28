@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "mount.h"
 #include "wkr.h"
-extern "C" int FSwHandsOff(void *);
+#include "jobmgr.h"
+extern "C" s32 FSwHandsOff(SW *psw);
 extern "C" void Mount_SetState(MOUNT *, int);
 extern "C" void Mount_UpdateHealthBlot(MOUNT *);
-extern "C" void bevy_camera_follow_activity(void *mgr, int event, void *arg);
+extern "C" void bevy_camera_follow_activity(JOBMGR *mgr, int event, void *arg);
 struct SOHIT;
 extern "C" int SoHit_FTakeHit(SOHIT *psohit, WKR *pwkr);
-extern "C" char g_jobmgr, g_sw;
+extern "C" JOBMGR g_jobmgr;
+extern "C" SW g_sw;
 extern "C" int g_2e1e00;
 extern "C" int Mount_FTakeHit(MOUNT *pmount, WKR *pwkr)
 {

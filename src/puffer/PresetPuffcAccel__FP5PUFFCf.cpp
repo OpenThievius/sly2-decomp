@@ -5,12 +5,13 @@
 #include "asega.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+struct CONSTR;
 
 extern "C" {
 struct LO;
 s128 PosLoWorld(LO *plo);
-float SWrapCrv(void *pcrv, float s);
-void FindCrvClosestPointFromS(void *pcrv, QW pos, float s, QW *, void *, VECTORQW *pdir, float *, float *ps);
+float SWrapCrv(CRV *crv, float s);
+void FindCrvClosestPointFromS(CRV *pcrv, QW pos, float s, CONSTR *pconstr, QW *pposClosest, QW *pnormTangentClosest, float *pu, float *ps);
 int GoalB8_FAtTarget(GOALB8 *);
 void GoalCrvRun_SetState(GOALB8 *, int);
 float atan2f(float, float);
@@ -38,7 +39,7 @@ extern "C" void PresetPuffcAccel__FP5PUFFCf(GOALB8 *pgoal)
             GOAL_GUARD(pgoal)->nPath = s < pgoal->sTarget;
             QW pos = PosLoWorld(pgoal->pstep);
             VECTORQW dir;
-            FindCrvClosestPointFromS(pcrv, pos, SWrapCrv(pcrv, GOAL_GUARD(pgoal)->nPath ? s + D_FLT_002BE74C : s - D_FLT_002BE74C), 0, 0, &dir, 0, &s);
+            FindCrvClosestPointFromS((CRV *)pcrv, pos, SWrapCrv((CRV *)pcrv, GOAL_GUARD(pgoal)->nPath ? s + D_FLT_002BE74C : s - D_FLT_002BE74C), 0, 0, (QW *)&dir, 0, &s);
             GOAL_GUARD(pgoal)->sPath = s;
             if (GoalB8_FAtTarget(pgoal)) {
                 GoalCrvRun_SetState(pgoal, 1);

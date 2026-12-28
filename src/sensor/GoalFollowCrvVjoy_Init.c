@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "goals.h"
 
+struct GOALFOLLOWCRV;
 void GoalFollowCrv_Init(struct GOALFOLLOWCRV *goal);
 
 void GoalFollowCrvVjoy_Init(struct GOALFOLLOWCRVVJOY *pgoal) {

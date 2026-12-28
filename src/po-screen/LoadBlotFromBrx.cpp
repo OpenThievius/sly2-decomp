@@ -8,7 +8,7 @@ extern "C" float ReadBufferedFloat(BufferedStream *stream);
 extern "C" u32 ReadBufferedU32(BufferedStream *stream);
 extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 extern "C" int ReadBufferedBlock64(void *stream, void *destination);
-extern "C" void AppendSlEntry(void *, void *);
+extern "C" void AppendSlEntry(SL *psl, void *pv);
 extern "C" void LoadMovieDictionary(void *, BufferedStream *, void *, void *, void *);
 extern "C" void LoadMovieSprites(BLOT *blot, BufferedStream *stream, BLOT *movie);
 extern "C" char B_003E1C70[], B_003E106C[], B_003E1C80[];
@@ -33,7 +33,7 @@ extern "C" void LoadBlotFromBrx(BLOT *blot, BufferedStream *stream) {
         blot->pstream = pstream;
         pstream->pblot = blot;
         ReadBufferedBlock64(stream, blot->pstream);
-        AppendSlEntry(B_003E106C, blot->pstream);
+        AppendSlEntry((SL *)B_003E106C, blot->pstream);
     } else {
         blot->blots = BLOT_STATE_HIDDEN;
         blot->palloc = B_003E1C80;

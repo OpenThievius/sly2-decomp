@@ -5,7 +5,7 @@
 struct XFM;
 extern "C" {
 void ReadBufferedStreamBytes(BufferedStream *, int, void *);
-void LoadOptionsFromBrx__FPvP14BufferedStream(void *pvObject, void *pbis);
+extern "C" void LoadOptionsFromBrx__FPvP14BufferedStream(BASIC *pvObject, BufferedStream *pbis);
 void LoadXfmBaseFromBrx(XFM *pxfm, BufferedStream *pbis);
 void MeasureCrv(CRV *);
 void *PvAllocSwImpl__Fi(ALLOCREQ *);

@@ -20,7 +20,7 @@ enum {
 };
 
 s32 FinishMemoryCardCall(void *, s32, s32, s32 *);
-void SetMemoryCardDisplayMode(struct MEMCARDMENU *, s32);
+void SetMemoryCardDisplayMode(MEMCARDMENU *menu, s32 phase);
 s32 sceMcFormat(s32, s32);
 extern struct MEMCARDMENU g_memcardmenu;
 

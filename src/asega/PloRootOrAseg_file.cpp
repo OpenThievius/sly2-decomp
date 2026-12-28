@@ -63,7 +63,7 @@ extern "C" void RetractAsega(ASEGA *pasega);
 
 extern "C" void SetAsegaHandsOff_131290(void *, int);
 
-extern "C" LO *ShowHideLo(void *psw, int fShow, int oid, void *ploContext, void *ploUnused, float dt);
+extern "C" LO *ShowHideLo(SW *psw, int fShow, int oid, LO *ploContext, void *ploUnused, float dt);
 
 extern "C" void ExplodeSwExplByOid(SW *psw, int oid, int oidTarget, int oidExtra, LO *ploContext, LO *ploUnused, float g);
 

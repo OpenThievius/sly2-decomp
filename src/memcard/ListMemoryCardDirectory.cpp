@@ -6,7 +6,7 @@ extern "C" {
 int FinishMemoryCardCall(void *, int, int, int *);
 struct MCDIRENTRY;
 void ConvertMemoryCardDirEntry(MCDIRENTRY *entry, MCFILEINFO *info);
-unsigned strlen(const char *);
+int strlen(const char *text);
 char *strcpy(char *, const char *);
 extern char B_002E6500[]; /* the pattern of the last listing, for a call that continues it */
 extern char B_002E6080[]; /* the entries as the card library writes them */
@@ -37,7 +37,7 @@ extern "C" int ListMemoryCardDirectory(SAVE *save, const char *pattern, int maxC
         return MEMORY_CARD_TOO_MANY_ENTRIES;
     int continues;
     if (pattern != 0) {
-        if (strlen(pattern) > CARD_DIRECTORY_PATH_MAX)
+        if ((unsigned)strlen(pattern) > CARD_DIRECTORY_PATH_MAX)
             return MEMORY_CARD_BAD_PATH;
         strcpy(B_002E6500, pattern);
         continues = 0;

@@ -2,8 +2,10 @@
 #include "goals.h"
 #include "sly2.h"
 
+struct GOAL;
+struct STEPGUARD;
 void AddGuardSgs(struct STEPGUARD *pguard, int sgs);
-void Goal_Init(struct GOAL *goal);
+void Goal_Init(struct GOAL *pgoal);
 
 void GoalBB_Init(struct GOAL *pgoal) {
     Goal_Init(pgoal);

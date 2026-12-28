@@ -12,7 +12,7 @@ extern "C" void DiscardSoXps(SO *pso);
 extern "C" void Goal_MarkActive(GOAL *goal);
 struct SENSOR;
 extern "C" void ResetSensorStates(SENSOR *sensor);
-extern "C" void SetSensorLoState(void*, void*, int);
+extern "C" void SetSensorLoState(struct SENSOR *sensor, struct LO *object, s32 state);
 extern "C" QW g_2a2dd0;
 extern "C" void GoalStun_Activate(GOALB0 *pgoal)
 {
@@ -24,6 +24,6 @@ extern "C" void GoalStun_Activate(GOALB0 *pgoal)
     Goal_MarkActive(pgoal);
     ResetSensorStates(((STEPGUARD *)pgoal->pstep)->psensor);
     if (pgoal->phitter) {
-        SetSensorLoState(((STEPGUARD *)pgoal->pstep)->psensor, pgoal->phitter, 2);
+        SetSensorLoState(((STEPGUARD *)pgoal->pstep)->psensor, (struct LO *)pgoal->phitter, 2);
     }
 }

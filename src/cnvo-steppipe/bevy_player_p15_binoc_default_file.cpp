@@ -23,6 +23,7 @@
 #include "job.h"
 #include "stackframe.h"
 #include "taskorder.h"
+struct JOBMGR;
 
 #define PI 3.14159274f
 
@@ -328,7 +329,7 @@ extern "C" void SetBlotState(BLOT *, int);
 
 extern "C" void SetWantedBlotState(BLOT *, int);
 
-extern "C" void bevy_camera_follow_activity(void *mgr, int event, void *arg);
+extern "C" void bevy_camera_follow_activity(JOBMGR *mgr, int event, void *arg);
 
 extern "C" void FindBinocHudTask(BINOCHUD *);
 
@@ -352,9 +353,9 @@ extern "C" void SetBinocHudState(BINOCHUD *phud, int state)
     switch (state) {
     case BINOCS_Raise:
         if (phud->pbinoc->mode == 1)
-            bevy_camera_follow_activity(g_jobmgr, 0xC, 0);
+            bevy_camera_follow_activity((JOBMGR *)g_jobmgr, 0xC, 0);
         else
-            bevy_camera_follow_activity(g_jobmgr, 7, 0);
+            bevy_camera_follow_activity((JOBMGR *)g_jobmgr, 7, 0);
         if (phud->pblotA != 0) {
             phud->pblotA->Select(-1);
             PlayBlotSpriteLabel(phud->pblotA, 0x352);
@@ -372,9 +373,9 @@ extern "C" void SetBinocHudState(BINOCHUD *phud, int state)
         break;
     case BINOCS_Lower:
         if (phud->pbinoc->mode == 1)
-            bevy_camera_follow_activity(g_jobmgr, 0xD, 0);
+            bevy_camera_follow_activity((JOBMGR *)g_jobmgr, 0xD, 0);
         else
-            bevy_camera_follow_activity(g_jobmgr, 8, 0);
+            bevy_camera_follow_activity((JOBMGR *)g_jobmgr, 8, 0);
         if (phud->pblotA != 0)
             phud->pblotA->Hide();
         if (phud->pblotCur != 0)
@@ -385,9 +386,9 @@ extern "C" void SetBinocHudState(BINOCHUD *phud, int state)
     case BINOCS_Nil:
         if (statePrevious != BINOCS_Lower) {
             if (phud->pbinoc->mode == 1)
-                bevy_camera_follow_activity(g_jobmgr, 0xD, 0);
+                bevy_camera_follow_activity((JOBMGR *)g_jobmgr, 0xD, 0);
             else
-                bevy_camera_follow_activity(g_jobmgr, 8, 0);
+                bevy_camera_follow_activity((JOBMGR *)g_jobmgr, 8, 0);
         }
         if (phud->pblotA != 0 && phud->pblotA->blots != BLOT_STATE_RELEASED) {
             SetBlotState(phud->pblotA, BLOT_STATE_HIDDEN);

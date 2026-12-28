@@ -26,8 +26,8 @@ void SaveSprBuf__FPve(void *pvDest, ...);
 void SwapSprBuf(void);
 int func_002417F0(DMACHANNEL *, int, int); /* returns whether the channel is busy */
 /* the three addresses are the chunk's arrays in the scratchpad */
-int FilterParticleVerticesVu0(
-    MATRIX4 *velocityStep, VectorHolder stepSeconds, unsigned positions, unsigned velocities, unsigned rows, int count, int spriteKind, VECTOR *boundsMin, VECTOR *boundsMax);
+int FilterParticleVerticesVu0(MATRIX4 *velocityStep, QW stepSeconds, VECTOR *positions, VECTOR *velocities, BLIPROW *rows, int count,
+                              int spriteKind, QW *boundsMin, QW *boundsMax);
 }
 void RemoveBlip(BLIP *blip);
 
@@ -72,8 +72,9 @@ extern "C" void StepMovingParticles(BLIPG *blipg, float dt)
             if (nextBlip != 0)
                 LoadBlipBuffer(nextBlip, &nextBlip->buffers[nextBlip->iblipfLatest]);
             int expired = FilterParticleVerticesVu0(
-                &velocityStep, VectorHolderLoadWord((const u32 *)&StepSeconds(&g_2dded0)), PvSprActive(SCRATCHPAD_POSITIONS),
-                PvSprActive(SCRATCHPAD_VELOCITIES), PvSprActive(SCRATCHPAD_ROWS), blip->cblipe, blipg->blipok, &boundsMin, &boundsMax);
+                &velocityStep, VectorHolderLoadWord((const u32 *)&StepSeconds(&g_2dded0)).m_q, (VECTOR *)PvSprActive(SCRATCHPAD_POSITIONS),
+                (VECTOR *)PvSprActive(SCRATCHPAD_VELOCITIES), (BLIPROW *)PvSprActive(SCRATCHPAD_ROWS), blip->cblipe, blipg->blipok,
+                (QW *)&boundsMin, (QW *)&boundsMax);
             int nextBankIndex = (blip->iblipfLatest + 1) & 1;
             BLIPBUF *nextBank = &blip->buffers[nextBankIndex];
             SaveSprBuf__FPve(nextBank->pos, nextBank->vel, nextBank->row, 0);

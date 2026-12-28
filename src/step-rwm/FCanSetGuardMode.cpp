@@ -7,9 +7,9 @@ struct GOALA9 { u8 unknown_0x0[0x4C]; s32 field_0x4C; };
 extern "C" {
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
-int FIsGuardInSgs(STEPGUARD *, int);
+s32 FIsGuardInSgs(struct STEPGUARD *pguard, s32 sgs);
 int FIsGuardSpecialClass(STEPGUARD *);
-struct GOAL *FindStepGoal(STEPGUARD *pguard, int type);
+struct GOAL *FindStepGoal(struct STEPGUARD *pguard, s32 type);
 int FCanSetGuardMode(STEPGUARD *guard, int mode)
 {
     if (mode == -1) return 1;

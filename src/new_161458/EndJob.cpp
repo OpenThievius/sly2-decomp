@@ -1,13 +1,14 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "sw.h"
 #include "job.h"
+#include "jobmgr.h"
 
 extern "C" {
 void LeaveTaskIfCurrent(struct TASK *task);
 void SetTaskState(TASK *, int);
 void StopJobIfCurrent(struct JOB *pjob);
-void bevy_camera_follow_activity(void *mgr, int event, void *arg);
-extern int g_jobmgr;
+void bevy_camera_follow_activity(JOBMGR *mgr, int event, void *arg);
+extern JOBMGR g_jobmgr;
 extern SW g_sw;
 }
 

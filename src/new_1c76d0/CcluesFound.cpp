@@ -9,7 +9,7 @@ void CopyAb(void *destination, void *source, unsigned int count);
 
 extern "C" {
 int IdCurrentLevel();
-unsigned *PvFindSaveVar(SAVEVARS *save, SAVEPATH *path, void *defaultValue);
+char *PvFindSaveVar(SAVEVARS *psavevars, SAVEPATH *ppath, char *pbBase);
 int SymidFindSymtab(SYMTAB *symtab, const char *name);
 extern SW g_sw;
 extern const char RO_002A7788[];
@@ -36,7 +36,7 @@ extern "C" int CcluesFound()
     while (irec != 0) {
         SAVEVARREC *prec = &g_sw.savevars.arec[irec];
         asym[3] = prec->symid;
-        unsigned bits = *PvFindSaveVar(&g_sw.savevars, &path, &g_savedata);
+        unsigned bits = *(unsigned *)PvFindSaveVar(&g_sw.savevars, &path, (char *)&g_savedata);
         while (bits != 0) {
             bits &= bits - 1;
             count++;

@@ -2,7 +2,7 @@
 #include "alo.h"
 
 
-void Carry_UpdateReach(struct ALOSFX *);
+void Carry_UpdateReach(struct CARRYPART *pcarry);
 
 void EnsureAloSfx__FP3ALO(struct ALO *palo) {
     if (palo->sfx.field_0x108 == 0) {

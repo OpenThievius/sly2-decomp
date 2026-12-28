@@ -112,13 +112,13 @@ extern "C" CRef *ConstructScriptValueQuadratic(CRef *self, struct CLQ *quadratic
 
 extern "C" void CRef_Destruct_132CC8(s8 *);
 
-extern "C" s8 *RefEnsureOption__FP5BASICiP4CRef_132CC8(s8 *, s32, s32, s8 *);
+extern "C" s8 *RefEnsureOption__FP5BASICiP4CRef_132CC8(s8 *, BASIC *, s32, s8 *);
 
-extern "C" void EnsureOptionClq(s32 object, s32 oid, s32 value) {
+extern "C" void EnsureOptionClq(BASIC *object, s32 oid, struct CLQ *value) {
     s8 option[0x10] __attribute__((aligned(16)));
     s8 ref[0x10] __attribute__((aligned(16)));
 
-    ConstructScriptValueQuadratic((CRef *)option, (CLQ *)value);
+    ConstructScriptValueQuadratic((CRef *)option, value);
     RefEnsureOption__FP5BASICiP4CRef_132CC8(ref, object, oid, option);
     CRef_Destruct_132CC8(ref);
     CRef_Destruct_132CC8(option);

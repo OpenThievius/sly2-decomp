@@ -5,7 +5,7 @@ struct BASIC;
 
 struct BASIC;
 void SubscribeLoObject(struct BASIC *plo, struct BASIC *ploTarget);
-void UnsubscribeLoObject(struct LO *plo, struct LO *ploSubscriber);
+void UnsubscribeLoObject(struct BASIC *plo, struct BASIC *ploTarget);
 
 void SetGadgetSlotLo(struct LO *ploSubscriber, struct GADGETSLOTVIEW *pslot, struct LO *plo) {
     struct LO *ploOld;

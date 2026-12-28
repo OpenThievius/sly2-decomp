@@ -13,8 +13,8 @@ struct CRVFOLLOW : ATTACH {};
 #define POLE_END_MARGIN 50.0f
 extern "C" {
 extern QW g_2a2db0;
-void FindCrvClosestPointFromU(CRV *pcrv, QW pos, float u, struct CONSTR *pconstr, QW *pposClosest, QW *pnormTangentClosest, float *pu, float *ps);
-void GetPathPosFromS(CRV *pcrv, QW *ppos, QW *pnormTangent, float s);
+void FindCrvClosestPointFromU(struct CRV *pcrv, QW pos, float u, struct CONSTR *pconstr, QW *pposClosest, QW *pnormTangentClosest, float *pu, float *ps);
+void GetPathPosFromS(struct CRV *pcrv, QW *ppos, QW *pnormTangent, f32 s);
 MATRIX4 *PmatLoWorld(LO *plo);
 struct LO;
 s128 PosLoWorld(LO *plo);

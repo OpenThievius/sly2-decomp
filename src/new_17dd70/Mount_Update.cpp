@@ -13,12 +13,13 @@ static inline void ClearVectorXyz(VECTOR *pv)
     pv->x = 0.0f;
 }
 extern "C" {
+struct SMA;
 void ContinueAmb(AMB *);
 float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
 void Mount_SetState(MOUNT *, int);
 void PauseAmb(AMB *);
 void SetAmbVolume(AMB *, float);
-void SetSmaGoal__FP3SMA3OID(void *, int);
+void SetSmaGoal__FP3SMA3OID(SMA *psma, int oid);
 QW ComputePolarOffset(float, float, float);
 struct SO;
 void UpdateSo(SO *pso);
@@ -68,9 +69,9 @@ void Mount_Update(MOUNT *pmount) {
             }
             if (prec->psma != 0) {
                 if (pmount->pjoy->field_0x2C > 0.0f) {
-                    SetSmaGoal__FP3SMA3OID(prec->psma, 0x68);
+                    SetSmaGoal__FP3SMA3OID((SMA *)prec->psma, 0x68);
                 } else {
-                    SetSmaGoal__FP3SMA3OID(prec->psma, 0x66);
+                    SetSmaGoal__FP3SMA3OID((SMA *)prec->psma, 0x66);
                 }
             }
         }

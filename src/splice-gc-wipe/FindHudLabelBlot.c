@@ -7,7 +7,7 @@ struct HudLabelBlot {
     void *field_0x28;
 };
 
-struct LO *PloFindSwObject_thunk(struct SW *psw, s32 grffso, s32 oid, struct LO *ploContext);
+struct LO *PloFindSwObject_thunk(struct SW *psw, int grffso, int oid, struct LO *ploContext);
 extern s32 g_sw;
 
 void FindHudLabelBlot(struct HudLabelBlot *blot) {

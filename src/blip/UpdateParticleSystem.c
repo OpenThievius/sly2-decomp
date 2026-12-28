@@ -3,6 +3,7 @@
 
 struct LO;
 
+struct LO;
 void UpdateLo(struct LO *plo);
 
 void UpdateParticleSystem(struct BLIPGVIEW *blipg) {

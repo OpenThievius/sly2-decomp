@@ -3,7 +3,7 @@
 
 extern "C" {
 void *PseqnodeNew(JSG *, void *, void *);
-void RunSeqnode(void *);
+void RunSeqnode(SEQNODE *pseqnode);
 int FIsDlEmpty__FP2DL(DL *);
 void StopJsg(JSG *);
 void SetAloFreezeMode(LO *plo, int freezeMode);
@@ -23,7 +23,7 @@ extern "C" void StartJsg(JSG *pjsg, LO *ploSubject)
         AddSeqRecordEndThread(pjsg);
         pjsg->fPendingCut = 0;
     }
-    RunSeqnode(PseqnodeNew(pjsg, pjsg->ajsge, 0));
+    RunSeqnode((SEQNODE *)PseqnodeNew(pjsg, pjsg->ajsge, 0));
     if (pjsg->fRunning == 0)
         return;
     if (FIsDlEmpty__FP2DL(&pjsg->dlSeqnode) != 0) {

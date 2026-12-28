@@ -5,7 +5,7 @@
 class BufferedStream;
 extern "C" void ReadBufferedStreamBytes(BufferedStream *stream, int byteCount, void *destination);
 extern "C" void SkipBufferedStreamBytes(void *, int);
-extern "C" BMP *PidFindInIdTableA_1ed4e0(int);
+extern "C" s32 *PidFindInIdTableA_1ed4e0(s32 id);
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 
 #define BITMAP_HEADER_BYTES 0x18
@@ -40,7 +40,7 @@ extern "C" void LoadBitmap(BufferedStream *stream, BMP *bitmap)
     if (bitmap->bmpk == BITMAP_KIND_NO_PIXELS) {
         byteCount = bitmap->cbPixels;
     } else {
-        BMP *shared = PidFindInIdTableA_1ed4e0(bitmap->oid);
+        BMP *shared = (BMP *)PidFindInIdTableA_1ed4e0(bitmap->oid);
         if (shared != 0) {
             bitmap->pvPixels = shared->pvPixels;
             SkipBufferedStreamBytes(stream, bitmap->cbPixels);

@@ -3,6 +3,7 @@
 
 struct XFM;
 
+struct XFM;
 void CloneXfm(struct XFM *pxfmNew, struct XFM *pxfmSrc);
 
 /* A copy of an emitter shares its spawn record. */

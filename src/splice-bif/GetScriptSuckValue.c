@@ -1,7 +1,7 @@
 #include "cref.h"
 struct DIFFICULTY;
 
-f32 GetSuck(struct DIFFICULTY *pdiff);
+float GetSuck(struct DIFFICULTY *pdiff);
 extern s32 g_difficulty;
 
 // Script built-in: the difficulty system's "suck" value (GetSuck), as a float.

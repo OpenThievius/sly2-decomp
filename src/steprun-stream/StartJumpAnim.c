@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "guard.h"
+struct JUMPER;
 
 struct JUMPER *InitJumper(struct JUMPER *pjumper);
-void SetJumperState(struct JUMPER *pjumper, s32 state);
+void SetJumperState(struct JUMPER *pjumper, int js);
 
 void StartJumpAnim(struct JUMPANIM *pjumpanim, struct STEP *pso, s32 field_0x3C, struct JUMPER *pjumper) {
     if (pjumpanim->pobject != 0) {

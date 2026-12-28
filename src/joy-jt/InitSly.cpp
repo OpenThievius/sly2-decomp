@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly.h"
+#include "carrypart.h"
 extern "C" void InitJt(JT *);
 struct RUNBLEND;
 struct ALO;
 extern "C" void InitRunBlend(RUNBLEND *, ALO *, int);
 extern "C" void bevy_player_p25_default(void *, void *);
-extern "C" void Carry_Init(void *);
+extern "C" void Carry_Init(CARRYPART *pcarry);
 extern "C" void SetStepSpinRatio__FP4STEPf(STEP *, float);
 extern "C" SLY *g_2e1e40;
 /* JT's four words from field_0x10A8, reached through one pointer */
@@ -37,6 +38,6 @@ extern "C" void InitSly(SLY *sly)
     sly->field_0x1000 = 1;
     sly->field_0x1020 = 200.0f;
     sly->keyHull = 0xC7;
-    Carry_Init(sly->carry);
+    Carry_Init((CARRYPART *)sly->carry);
     g_2e1e40 = sly;
 }

@@ -3,7 +3,7 @@
 
 struct DIFFICULTY;
 
-void func_00154A80(struct DIFFICULTY *pdifficulty);
+void func_00154A80(struct DIFFICULTY *difficulty);
 extern struct DIFFICULTY g_difficulty;
 
 void ClearDifficultySuckPaths_thunk(void *pdifficulty) {

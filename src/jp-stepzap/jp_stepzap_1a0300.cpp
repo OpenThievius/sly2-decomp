@@ -21,9 +21,9 @@ struct ENT { int u0; ASEG *paseg; int u8; int uc; QW vel; };
 struct SO;
 extern "C" ASEGCHN *PchnFindAseg(ASEG *paseg, SO *pso, int dof, int fStripOnly);
 
-extern "C" void EnsureAsegBlendDynamic(void *, int, int, void *, int, void *, void *, void *);
+extern "C" void EnsureAsegBlendDynamic(ALO *paloRoot, int cbBl, int cbl, void *abl, int cmrsgc, const int *aibMrsg, const int *acmrsg, ASEGBL **ppasegbl);
 
-extern "C" void BuildPlainBlend(void *palo, ENT *aent, int *ppasegbl)
+extern "C" void BuildPlainBlend(void *palo, ENT *aent, ASEGBL **ppasegbl)
 {
     struct { QW start; QW end; } ends;
     ENT *pent = aent;
@@ -41,8 +41,8 @@ extern "C" void BuildPlainBlend(void *palo, ENT *aent, int *ppasegbl)
         }
         pent++;
     }
-    int pasegbl;
-    EnsureAsegBlendDynamic(palo, 0x20, 8, aent, 0, 0, 0, &pasegbl);
+    ASEGBL *pasegbl;
+    EnsureAsegBlendDynamic((ALO *)palo, 0x20, 8, aent, 0, 0, 0, &pasegbl);
     *ppasegbl = pasegbl;
 }
 

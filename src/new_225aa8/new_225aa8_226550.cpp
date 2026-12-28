@@ -23,9 +23,9 @@ extern "C" void ExpireSwWkrs(SW *);
 
 extern "C" void UpdateSwGuardsFrozen(SW *);
 
-extern "C" void UpdateAsega(void *);
+extern "C" void UpdateAsega(ASEGA *asega);
 
-extern "C" void HitFx_CheckExpiry(void *);
+extern "C" void HitFx_CheckExpiry(struct HITFX *pfx);
 
 extern "C" void SolveSw(SW *);
 
@@ -70,10 +70,10 @@ extern "C" void UpdateSw(SW *psw)
         UpdateSwGuardsFrozen(psw);
         PushDli(&iteratorAsega, &psw->dlAsega);
         for (void *pv = PvStep(&iteratorAsega); pv != 0; pv = PvStep(&iteratorAsega))
-            UpdateAsega(pv);
+            UpdateAsega((ASEGA *)pv);
         PushDli(&iteratorHitfx, &psw->dlHitfx);
         for (void *pv = PvStep(&iteratorHitfx); pv != 0; pv = PvStep(&iteratorHitfx))
-            HitFx_CheckExpiry(pv);
+            HitFx_CheckExpiry((HITFX *)pv);
         UpdateSwCallbacks(psw);
         SolveSw(psw);
         AssignObstaclesToPathzones();

@@ -1,6 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "jtview.h"
+#include "types.h"
 
+struct JTVJOY;
+struct GOALFOLLOWCRV;
 void GoalFollowCrv_Update(struct GOALFOLLOWCRV *goal);
 struct JTVJOY;
 void SetJtVjoyAnchor(struct JTVJOY *self, QW posNew);

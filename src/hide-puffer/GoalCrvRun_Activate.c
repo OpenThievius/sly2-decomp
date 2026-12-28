@@ -5,6 +5,8 @@ struct GOAL;
 
 struct GOALB8;
 
+struct GOAL;
+struct GOALB8;
 void GoalCrvRun_SetState(struct GOALB8 *pgoal, int state);
 void Goal_Activate(struct GOAL *pgoal);
 

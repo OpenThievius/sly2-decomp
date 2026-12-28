@@ -8,7 +8,7 @@
 #include "sidebag.h"
 #include "splicehandles.h"
 
-extern "C" VARB *PvarbNew(void);
+extern "C" void *PvarbNew(void);
 
 extern "C" void func_00257430(VARBHANDLE *h, VARB *v);
 
@@ -24,7 +24,7 @@ extern "C" CRef *CSidebag_RefAddBinding(CRef *pref, SIDEBAG *powner, int symid, 
 {
     VARBHANDLE varb;
     VARB **pvarbHead = &powner->pvarb;
-    func_00257430(&varb, PvarbNew());
+    func_00257430(&varb, (VARB *)PvarbNew());
     varb.p->symid = symid;
     varb.p->ref = *pvalue;
     VarbPtr_Assign(&varb.p->pvarbNext, *pvarbHead);

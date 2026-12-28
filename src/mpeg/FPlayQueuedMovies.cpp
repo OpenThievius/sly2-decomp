@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
 #include "cmpeg.h"
-extern "C" unsigned int GetFreeHeapBytes(int);
+extern "C" u32 GetFreeHeapBytes(int);
 extern "C" MOVIESUBTITLE *PsubtitleFromMovie(MOVIE *);
 
 /* where the parts of the movie buffer (CMpeg::pbBuffer) are */

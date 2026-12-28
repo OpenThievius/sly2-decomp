@@ -380,7 +380,7 @@ extern "C" void Basic_FreeSubscribers(BASIC *basic);
 extern "C" void CFramePtr_Assign_1F0538(CFrame **, CFrame *);
 
 
-extern "C" void SidebagPtr_Assign(CSidebag **, CSidebag *);
+extern "C" void SidebagPtr_Assign(struct SIDEBAG **ppsidebag, struct SIDEBAG *psidebag);
 
 #ifdef __mips__
 extern "C" SLOTHEAP B_003E1278;
@@ -391,7 +391,7 @@ extern "C" SLOTHEAP B_003E1278;
 extern "C" void Sma_Release(SMA *psma) {
     if (--psma->cref <= 0) {
         CFramePtr_Assign_1F0538(&psma->pframe, 0);
-        SidebagPtr_Assign(&psma->psidebag, 0);
+        SidebagPtr_Assign((struct SIDEBAG **)&psma->psidebag, 0);
         Basic_FreeSubscribers(psma);
         FreeSlotheapPv(&B_003E1278, psma);
     }

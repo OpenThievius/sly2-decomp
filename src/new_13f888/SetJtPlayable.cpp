@@ -5,7 +5,7 @@ extern "C" {
 void GoalStack_Clear(GOALSTACK *);
 struct PO;
 void SetPoPlayable(PO *ppo, int vjoym);
-void SetAloAlert(JT *, int, int);
+extern "C" void SetAloAlert(struct BASIC *palo, s32 arg0, struct BYTES8 *arg1);
 void SetJtPlayable(JT *pjt, int mode) {
     SetPoPlayable(pjt, mode);
     SetAloAlert(pjt, mode == 1 ? 0 : -1, 0);

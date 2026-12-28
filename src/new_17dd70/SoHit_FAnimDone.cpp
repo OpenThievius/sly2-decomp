@@ -1,9 +1,10 @@
 #include "sohit.h"
+struct SMA;
 extern "C" {
 struct ASEGA;
 s32 FAsegaGone(ASEGA *asega);
-s32 GetSmaCur(s32);
-s32 GetSmaGoal(s32);
+int GetSmaCur(SMA *psma);
+int GetSmaGoal(SMA *psma);
 s32 SoHit_FAnimDone(SOHIT *psohit) {
     if (psohit->hAsega != 0) {
         return FAsegaGone((ASEGA *)psohit->hAsega);

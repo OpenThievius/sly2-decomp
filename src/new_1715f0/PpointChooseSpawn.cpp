@@ -21,7 +21,7 @@ extern QW g_2a2dc0;
 void GetHitTestList(int *, GEOM ***);
 struct LO;
 s128 PosLoWorld(LO *plo);
-MATRIX3Q *PmatLoWorld(LO *);
+MATRIX4 *PmatLoWorld(LO *plo);
 f32 SMaxCrv(struct CRV *crv);
 float GRandInRange(float, float);
 LM *PgFindCrvExcludedRange(CRVEX *pranges, float s);
@@ -76,13 +76,13 @@ extern "C" GUARDSPAWNPOINT *PpointChooseSpawn(GUARDSPAWNER *pspawner, QW posFocu
             switch (ppoint->kind) {
             case 0:
                 posPoint = PosLoWorld(ppoint->plo);
-                mat = *PmatLoWorld(ppoint->plo);
+                mat = *(MATRIX3Q *)PmatLoWorld(ppoint->plo);
                 sRadius = ppoint->plo->radius;
                 break;
             case 2:
                 sRadius = sRadiusMin;
                 posPoint = PosLoWorld(ppoint->plo);
-                mat = *PmatLoWorld(ppoint->plo);
+                mat = *(MATRIX3Q *)PmatLoWorld(ppoint->plo);
                 break;
             }
             float s = LaneX(SqrtX(SquaredLengthXy(VectorSub(posFocus, posPoint))));

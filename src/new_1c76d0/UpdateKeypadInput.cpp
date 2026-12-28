@@ -8,9 +8,10 @@
 #include "keypad.h"
 
 struct ASEGA;
+struct SGG;
 
 extern "C" {
-void EnsureSggAlarm__FP3SGGP5ALARM(int jsg, int alarm);
+void EnsureSggAlarm__FP3SGGP5ALARM(SGG *psgg, int alarm);
 s32 FAsegaGone(ASEGA *asega);
 s32 FButtonPressedWithin(struct JOY *pjoy, u32 grfbtn, f32 dt);
 void Keypad_SetCellState(KEYPAD *pkeypad, int stateCell);
@@ -25,7 +26,7 @@ extern "C" void UpdateKeypadInput(KEYPAD *pkeypad)
     do {
         statePrev = pkeypad->stateCell;
         if (FButtonPressedWithin(pkeypad->pjoy, 0x30, 0.0f)) {
-            EnsureSggAlarm__FP3SGGP5ALARM(pkeypad->jsg, 0x655);
+            EnsureSggAlarm__FP3SGGP5ALARM((SGG *)pkeypad->jsg, 0x655);
             Keypad_SetCellState(pkeypad, KEYCELL_Done);
         }
         switch (pkeypad->stateCell) {
@@ -65,7 +66,7 @@ extern "C" void UpdateKeypadInput(KEYPAD *pkeypad)
                 codeEntered += pkeypad->icell;
                 pkeypad->codeEntered = codeEntered;
                 if (codeEntered == pkeypad->code) {
-                    EnsureSggAlarm__FP3SGGP5ALARM(pkeypad->jsg, 0x655);
+                    EnsureSggAlarm__FP3SGGP5ALARM((SGG *)pkeypad->jsg, 0x655);
                     Keypad_SetCellState(pkeypad, KEYCELL_Done);
                 } else {
                     Keypad_SetCellState(pkeypad, KEYCELL_Select);

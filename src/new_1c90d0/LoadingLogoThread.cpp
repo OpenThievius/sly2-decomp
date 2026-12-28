@@ -23,7 +23,7 @@ void OpenFrame__Fv();
 void MarkClockTick__FP5CLOCK(CLOCK *, int);
 struct DMAS;
 void AddDmaCnt__4DMAS(DMAS *dmas);
-void AddVifDirect__4VIFSiP2QWi(VIFS *, int, void *, int);
+void AddVifDirect__4VIFSiP2QWi(VIFS *vifs, s32 quadwordCount, QW *data, s32 interrupt);
 struct DMAS;
 void EndDmaCnt__4DMAS(DMAS *dmas);
 extern int B_003D3A3C;
@@ -40,7 +40,7 @@ extern float g_2c10c0[];
 extern float g_2bbb60[];
 extern VIFS g_2dea28;
 extern FRM_1C9190 *g_2dea4c;
-extern char B_002DF260[];
+extern QW B_002DF260[];
 extern GIFS g_gifsFrame;
 }
 

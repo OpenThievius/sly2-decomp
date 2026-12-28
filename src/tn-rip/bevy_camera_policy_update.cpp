@@ -17,9 +17,9 @@ struct CPSTATE {
 };
 
 extern "C" {
-void UpdateCplcy(struct CPLCY *pcplcy, CPDEFI *pcpdefi, JOY *pjoy);
+void UpdateCplcy(struct CPLCY *pcplcy, struct CPDEFI *pcpdefi, struct JOY *pjoy);
 MATRIX3 *LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(MATRIX3 *, QW);
-VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *, QW);
+QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 void SetCmFov(CM *, float);
 extern QW D_002BDA70[]; /* the coefficients of u^3, u^2 and u of each easing curve */
 }
@@ -61,7 +61,7 @@ extern "C" void bevy_camera_policy_update(CPPOLICY *self, CPDEFI *pcpdefi, JOY *
     float radFov = uFrom * pblend->pfrom->radFov + u * pblend->pto->radFov;
     MATRIX3Q rotation;
     LoadRotateMatrixEuler__FP6VECTORP7MATRIX3((MATRIX3 *)&rotation, blended[1]);
-    __as__6VECTORG9VU_VECTOR((VECTOR *)&placed.row[3], blended[0]);
+    __as__6VECTORG9VU_VECTOR((QW *)&placed.row[3], blended[0]);
     MATRIX4 *pmat = &placed;
     *(MATRIX3Q *)pmat = rotation;
     placed.mat[2][3] = 0.0f;

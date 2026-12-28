@@ -2,6 +2,7 @@
 #include "dancer.h"
 #include "rhythm.h"
 #include "joy.h"
+#include "jobmgr.h"
 #define ANY_BUTTON -1
 #define NO_OID -1
 #define EVENT_RHYTHM_PRESS 0x35
@@ -14,9 +15,9 @@ s32 GrfbtnVjoyPressedWithin(JOY *pjoy, u32 grfbtn, f32 dtWithin);
 struct SNDSYSTEM;
 f32 MarkClockTickRealOnly__FP5CLOCK(SNDSYSTEM *psnd);
 void PlayDancerMove(DANCER *, int, int, int);
-void bevy_camera_follow_activity(void *, int, void *);
+void bevy_camera_follow_activity(JOBMGR *mgr, int event, void *arg);
 f32 func_00153638(void *rhythm, f32 accuracy);
-extern char g_jobmgr[];
+extern JOBMGR g_jobmgr;
 extern SNDSYSTEM g_sndsystem;
 
 /* Judges a dancer's press against its first cue that is not over: too early, a second press, the wrong button, or a hit scored by how close it
@@ -30,7 +31,7 @@ void JudgeRhythmPress(RHYTHM *rhythm, DANCER *dancer) {
             RHYTHMNOTE *cue = &rhythm->anote[index];
             if (cue->pdancer == dancer) {
                 if (cue->fDone == 0) {
-                    bevy_camera_follow_activity(g_jobmgr, EVENT_RHYTHM_PRESS, rhythm);
+                    bevy_camera_follow_activity(&g_jobmgr, EVENT_RHYTHM_PRESS, rhythm);
                     if (MarkClockTickRealOnly__FP5CLOCK(&g_sndsystem) < cue->time - rhythm->windowEarly) {
                         PlayDancerMove(dancer, ANY_BUTTON, NO_OID, STEP_WRONG);
                         AddRhythmScore(rhythm, rhythm->scoreTooEarly);

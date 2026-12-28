@@ -6,7 +6,7 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 
-extern "C" int FIsGuardInSgs(STEPGUARD *, int);
+extern "C" s32 FIsGuardInSgs(struct STEPGUARD *pguard, s32 sgs);
 struct JOY;
 extern "C" s32 GrfbtnVjoyPressedWithin(JOY *pjoy, u32 grfbtn, f32 dtWithin);
 struct JOY;

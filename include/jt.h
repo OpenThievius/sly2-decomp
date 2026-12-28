@@ -383,8 +383,8 @@ struct JT : STEP {
     /* 0x1300 */ s32 nPowerMax; /* InitJt sets 100; SetJtPower */
     /* 0x1304 */ f32 tPowerUse; /* the clock when a gadget last spent power or was refused for lack of it; InitJt sets -60 */
     /* 0x1308 */ f32 powerFraction; /* DrainJtPower accumulates the fraction of a power point; bevy_player_p18_gadget_refill clears it */
-    /* 0x130C */ s32 field_0x130C; /* UseSlyGadget (Sly slot 100) */
-    /* 0x1310 */ s32 field_0x1310; /* bevy_player_input_from_pad_cm */
+    /* 0x130C */ struct ASEG *field_0x130C; /* UseSlyGadget (Sly slot 100) */
+    /* 0x1310 */ struct ASEGA *field_0x1310; /* bevy_player_input_from_pad_cm */
     /* 0x1314 */ s32 field_0x1314; /* bevy_player_input_from_pad_cm */
     /* 0x1318 */ s32 sidDefault; /* InitJt sets -1; BindTextCarriedName */
     f32 field_0x131C;    /* when FJtStuck last found the object stuck; SetJmpState and UpdateMurrayFlop */

@@ -3,6 +3,7 @@
 
 struct LO;
 
+struct LO;
 void AddLoGrfEntry(struct LO *plo);
 void AppendDlEntry(struct DL *pdl, void *pv);
 

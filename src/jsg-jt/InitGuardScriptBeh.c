@@ -2,7 +2,7 @@
 #include "guardscriptbeh.h"
 struct GOAL;
 
-void AddGuardSgs(struct STEPGUARD *pguard, s32 sgs);
+void AddGuardSgs(struct STEPGUARD *pguard, int sgs);
 void Goal_Init(struct GOAL *pgoal);
 
 void InitGuardScriptBeh(struct GUARDSCRIPTBEH *beh) {

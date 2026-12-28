@@ -2,7 +2,7 @@
 #include "sly.h"
 extern "C" {
 struct ENT;
-void BuildPlainBlend(void *palo, ENT *aent, int *ppasegbl);
+void BuildPlainBlend(void *palo, ENT *aent, ASEGBL **ppasegbl);
 struct ACT;
 ACT *CreateXfActadj(ALO *palo, XF *pxf, s32 priority);
 void EnsureAsegBlendDynamic(ALO *paloRoot, int cbBl, int cbl, void *abl, int cmrsgc, const int *aibMrsg, const int *acmrsg, ASEGBL **ppasegbl);
@@ -43,9 +43,9 @@ void PostSlyLoad(SLY *psly) {
     psly->pxfCane = PxfFindSo(psly, 0xC, 6);
     PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL((RUNBLEND *)psly->PvPart1320());
     PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL((RUNBLEND *)psly->PvPart1C30());
-    BuildPlainBlend(psly, (ENT *)psly->blendB, (int *)&psly->field_0x1BC0);
+    BuildPlainBlend(psly, (ENT *)psly->blendB, (ASEGBL **)&psly->field_0x1BC0);
     PostJtLoadSwing((ALO *)psly, psly->awSwing, &psly->pasegblSwing);
-    BuildPlainBlend(psly, (ENT *)psly->blendC, (int *)&psly->field_0x1F10);
+    BuildPlainBlend(psly, (ENT *)psly->blendC, (ASEGBL **)&psly->field_0x1F10);
     psly->alookat[0] = (ACTADJ *)CreateXfActadj((ALO *)psly, (XF *)psly->field_0x10B8, 5);
     psly->alookat[1] = (ACTADJ *)CreateXfActadj((ALO *)psly, psly->field_0x19C8, 5);
     psly->alookat[2] = (ACTADJ *)CreateXfActadj((ALO *)psly, psly->field_0x19C4, 5);
@@ -62,7 +62,7 @@ void PostSlyLoad(SLY *psly) {
     EnsureAsegBlendDynamic((ALO *)psly, 0xC, 2, &psly->asweep[1].bl, 0, 0, 0, &psly->asweep[1].pasegbl);
     EnsureAsegBlendDynamic((ALO *)psly, 0xC, 2, &psly->asweep[2].bl, 0, 0, 0, &psly->asweep[2].pasegbl);
     EnsureAsegBlendDynamic((ALO *)psly, 0xC, 2, &psly->asweep[3].bl, 0, 0, 0, &psly->asweep[3].pasegbl);
-    BuildPlainBlend(psly, (ENT *)psly->blendA, (int *)&psly->field_0x14D0);
+    BuildPlainBlend(psly, (ENT *)psly->blendA, (ASEGBL **)&psly->field_0x14D0);
     EnsureAsegBlendDynamic((ALO *)psly, 0xC, 4, psly->field_0x1F60, 0, 0, 0, &psly->field_0x1F90);
     EnsureAsegBlendDynamic((ALO *)psly, 0xC, 3, &psly->field_0x2014, 0, 0, 0, (ASEGBL **)&psly->field_0x2038);
     psly->field_0x1804 = psly->apartHide[1];

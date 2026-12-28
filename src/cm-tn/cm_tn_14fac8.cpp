@@ -17,7 +17,7 @@ extern "C" void func_0014FAC8(STEPGUARD *self)
 }
 
 extern "C" {
-void UpdateGuard();
+void UpdateGuard(STEPGUARD *pguard);
 
 void AlignStepToGround(STEP *step, LM *plm, int cpos, QW *apos);
 
@@ -26,7 +26,7 @@ extern QW D_002BD910;
 extern LM D_002BD940;
 
 void func_0014FAF8(STEPGUARD *owner) {
-    UpdateGuard();
+    UpdateGuard(owner);
     if ((owner->modePath == -1) && (owner->psoSurface != 0)) {
         AlignStepToGround(owner, &D_002BD940, 3, &D_002BD910);
     }

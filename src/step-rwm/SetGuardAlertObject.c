@@ -1,8 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "guardview.h"
+struct BASIC;
+struct ALERT;
 
 void AddAlertGuard(struct ALERT *, struct STEPGUARDVIEW *);
-struct ALERT *PalertEnsure(struct BASIC *);
+struct ALERT *PalertEnsure(struct BASIC *palo);
 void RemoveAlertGuard(struct ALERT *, struct STEPGUARDVIEW *);
 
 void SetGuardAlertObject(struct STEPGUARDVIEW *pguard, struct BASIC *pbasicAlert) {

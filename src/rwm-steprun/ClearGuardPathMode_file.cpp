@@ -152,7 +152,7 @@ extern "C" float g_2c3dbc;
 struct LO;
 extern "C" void UpdateLo(LO *plo);
 
-extern "C" struct GOAL *FindStepGoal(STEPGUARD *pguard, int type);
+extern "C" struct GOAL *FindStepGoal(struct STEPGUARD *pguard, s32 type);
 
 extern "C" void GoalBrain_SetCommand(GOALBRAIN *goal, GOALCMD *pcmd);
 

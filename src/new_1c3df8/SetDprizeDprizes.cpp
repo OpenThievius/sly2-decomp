@@ -1,7 +1,8 @@
 #include "dprize.h"
 #include "clock.h"
+struct CLONEPOOL;
 extern "C" {
-int PpoolFromLoClone(void *);
+CLONEPOOL *PpoolFromLoClone(LO *self);
 SMA *PsmaApplySm(int, void *, int, int);
 struct SMA;
 void RetractSma(SMA *psma);
@@ -9,7 +10,7 @@ struct SMA;
 void SetSmaGoal__FP3SMA3OID(SMA *psma, int oid);
 struct SMA;
 void SkipSma(SMA *psma, float dt);
-void UnlockLeaseOfPlo(int, void *);
+void UnlockLeaseOfPlo(CLONEPOOL *pool, LO *plo);
 struct LO;
 void AttachLo(LO *plo, LO *ploParent, int grf);
 extern QW D_002C0D60;
@@ -42,7 +43,7 @@ extern "C" void SetDprizeDprizes(DPRIZE *pdprize, int state)
     case DPRIZES_HIDDEN: {
         pdprize->tExpire = 3.4028235e38f;
         pdprize->Remove();
-        int pool = PpoolFromLoClone(pdprize);
+        CLONEPOOL *pool = PpoolFromLoClone(pdprize);
         if (pool != 0)
             UnlockLeaseOfPlo(pool, pdprize);
         break;

@@ -5,7 +5,7 @@
 extern "C" {
 s32 FTaskRunning(TASK *);
 s32 FJobRunning(JOB *);
-extern "C" void bevy_camera_follow_activity(void *mgr, int event, void *arg);
+extern "C" void bevy_camera_follow_activity(JOBMGR *mgr, int event, void *arg);
 extern JOBMGR g_jobmgr;
 }
 

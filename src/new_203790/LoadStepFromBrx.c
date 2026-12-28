@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "guardview.h"
 #include "sly2.h"
+struct SO;
+struct LINK;
+struct LO;
 
 QW ConvertAloPos(struct LO *from, struct LO *to, QW position);
 void LoadPoFromBrx(void *, struct BufferedStream *);

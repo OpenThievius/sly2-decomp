@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "rhythm.h"
 #include "clq.h"
+struct JOBMGR;
 #define SCORES_MAX 16
 #define EVENT_RHYTHM_SCORE 0x36
 
@@ -8,12 +9,12 @@ void *memmove(void *, const void *, unsigned int);
 extern "C" {
 struct DIFFICULTY;
 extern DIFFICULTY g_difficulty;
-extern char g_jobmgr; /* the manager of the game's events */
+extern JOBMGR g_jobmgr; /* the manager of the game's events */
 extern CLQ D_002BDBE0;  /* how much a bad score counts, by how badly the player does */
 extern LM g_2bbb60;     /* 0 to 1 */
 float GetSuck(DIFFICULTY *pdiff);
 float GMeanRhythmScore(RHYTHM *);
-void bevy_camera_follow_activity(void *, int, void *);
+void bevy_camera_follow_activity(JOBMGR *mgr, int event, void *arg);
 }
 float GLimitLm(LM *, float);
 

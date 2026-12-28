@@ -60,7 +60,7 @@ extern "C" void StartMurrayMash(MURRAY *murray, SMA *partner, int oid, int level
 
 extern "C" void GoalStack_Clear(GOALSTACK *goalStack);
 
-extern "C" GOAL *PushStepGoal(STEPGUARD *guard, s32 id);
+extern "C" struct GOAL *PushStepGoal(struct STEP *pstep, s32 type);
 
 extern "C" void ResetMurrayGoalStack(STEPGUARD *pguard, s32 fActivate) {
     GoalStack_Clear(pguard->pgoalstack());

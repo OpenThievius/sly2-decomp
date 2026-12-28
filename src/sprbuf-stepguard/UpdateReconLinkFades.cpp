@@ -7,7 +7,7 @@
 
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
-extern "C" void FadeAloIn(LO *, float);
+extern "C" void FadeAloIn(SO *palo, float dt);
 extern "C" void FadeAloOut(LO *, float);
 
 void UpdateReconLinkFades(BINOCRECON *pbinocrecon)
@@ -19,7 +19,7 @@ void UpdateReconLinkFades(BINOCRECON *pbinocrecon)
             QW posCamera = g_cm.mat.row[3];
             float distance = LaneX(SqrtX(SquaredLengthXy(VectorSub(pos, posCamera))));
             if (precon->range < distance && ((precon->plink->grfo >> 60) & 1) == 0)
-                FadeAloIn(precon->plink, 0.25f);
+                FadeAloIn((SO *)precon->plink, 0.25f);
             else if (distance <= precon->range && ((precon->plink->grfo >> 60) & 1) == 1)
                 FadeAloOut(precon->plink, 0.25f);
         }

@@ -39,7 +39,7 @@ void *PvAllocSwImpl__Fi(ALLOCREQ *);
 void *AllocateZeroedFrontMemory(ALLOCREQ *);
 void *AllocateZeroedBackMemory(ALLOCREQ *);
 void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
-QW GetXfDofValue(XF *, const MATRIX4 *);
+QW GetXfDofValue(XF *pxf, float *mat);
 struct CFrame;
 void CFramePtr_Assign(struct CFrame **pptr, struct CFrame *frame);
 void ReblendAsegbl(ASEGBL *);
@@ -169,7 +169,7 @@ extern "C" void EnsureAsegBlendDynamic(ALO *paloRoot, int cbBl, int cbl, void *a
                     SO *pso;
                     XF *pxf;
                     BindAsegChn(pasegbl, paloRoot, pchnBlend, &pso, &pxf);
-                    panim->dofRest = GetXfDofValue(pxf, &pxf->mat);
+                    panim->dofRest = GetXfDofValue(pxf, pxf->mat.mat[0]);
                     panim->pasegbl = pasegbl;
                     panim->pmrsgc = pasegbl->pamrsgc;
                     panim->apanim = (ASEGANIM **)PvAllocSwClear(cbl * sizeof(ASEGANIM *));

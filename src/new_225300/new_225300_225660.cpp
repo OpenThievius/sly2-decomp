@@ -37,7 +37,7 @@ extern "C" void SetGadgetObjState(GADGETOBJ *, int);
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
 
-extern "C" void PostGuardStunCommand(void *pguard, void *ptarget);
+extern "C" void PostGuardStunCommand(STEPGUARD *pguard, void *ptarget);
 
 extern "C" void SetDyshState(DYSH *pdysh, int state)
 {

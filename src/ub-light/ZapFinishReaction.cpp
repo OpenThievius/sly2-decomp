@@ -4,7 +4,7 @@ struct JMP;
 extern "C" {
 void SetJmpState(JMP *pjmp, int kind, int param, void *pvBody);
 void SetJtZapState(JTZAP *, s32);
-void WarpZapToSafePoint(JT **ppjt);
+void WarpZapToSafePoint(struct JT **ppjt);
 
 void ZapFinishReaction(JTZAP *pzap) {
     if (*pzap->phealth > 0) {

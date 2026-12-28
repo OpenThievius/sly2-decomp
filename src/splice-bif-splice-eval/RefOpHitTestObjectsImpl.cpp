@@ -8,7 +8,7 @@
 #include "geom_api.h"
 extern "C" {
 CPair *PpairNew(void);
-CRef *SetScriptValueVector(CRef *, QW *);
+CRef *SetScriptValueVector(CRef *self, VECTOR *vector);
 CRef *SetScriptValueChain(CRef *, CPair *);
 }
 /* Clips the edge from aref[1] to aref[2] against the geometry of the objects of the list aref[0]. For BUILTIN_HIT_TEST_OBJECTS the result
@@ -43,9 +43,9 @@ extern "C" CRef RefOpHitTestObjectsImpl(int builtin, int carg, CRef *aref, struc
                             PairHandle posEnd(ppairNewPosEnd);
                             CPair *ppairNewHit = PpairNew();
                             PairHandle hit(ppairNewHit);
-                            SetScriptValueVector(&pos.p->ref, &lsg.apos[0]);
+                            SetScriptValueVector(&pos.p->ref, (VECTOR *)&lsg.apos[0]);
                             PairHandle_Assign(&pos.p->next, posEnd.p);
-                            SetScriptValueVector(&posEnd.p->ref, &lsg.apos[1]);
+                            SetScriptValueVector(&posEnd.p->ref, (VECTOR *)&lsg.apos[1]);
                             SetScriptValueChain(&hit.p->ref, object.p);
                             if (first.p != 0)
                                 PairHandle_Assign(&last.p->next, hit.p);
@@ -53,7 +53,7 @@ extern "C" CRef RefOpHitTestObjectsImpl(int builtin, int carg, CRef *aref, struc
                                 PairHandle_Assign(&first.p, hit.p);
                             PairHandle_Assign(&last.p, hit.p);
                         } else {
-                            SetScriptValueVector(&pos.p->ref, &lsg.apos[1]);
+                            SetScriptValueVector(&pos.p->ref, (VECTOR *)&lsg.apos[1]);
                             SetScriptValueChain(&result, object.p);
                             return result;
                         }

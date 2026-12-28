@@ -3,6 +3,7 @@
 #include "sw.h"
 #include "stgswitch.h"
 #include "stepguard.h"
+struct JOBMGR;
 
 extern "C" {
 int FStgSwitchDone(STGSWITCH *);
@@ -12,9 +13,9 @@ void RunStgSwitchStage(STGSWITCH *, STGNODE *);
 int FStgSwitchInStageRange(STGSWITCH *);
 s128 PosLoWorld(LO *plo);
 struct HITFX *SpawnSwHitFx(SW *, int, QW, LO *);
-void bevy_camera_follow_activity(void *, int, void *);
+void bevy_camera_follow_activity(JOBMGR *mgr, int event, void *arg);
 extern SW g_sw;
-extern char g_jobmgr[];
+extern JOBMGR g_jobmgr[];
 
 void RunStgSwitch(STGSWITCH *psw)
 {

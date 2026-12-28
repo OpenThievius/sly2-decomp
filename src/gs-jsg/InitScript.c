@@ -2,7 +2,7 @@
 #include "script.h"
 
 void InitLo(struct SCRIPT *script);
-void InitSl(struct SL *sl, s32 ibSle);
+void InitSl(struct SL *psl, s32 ibSle);
 
 void InitScript(struct SCRIPT *script) {
     InitLo(script);

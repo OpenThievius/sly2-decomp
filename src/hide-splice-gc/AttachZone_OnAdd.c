@@ -4,7 +4,7 @@
 struct LO;
 
 void AddLoGrfEntry(struct LO *plo);
-void AppendDlEntry(struct DL *pdl, void *pv);
+void AppendDlEntry(DL *pdl, void *pv);
 
 void AttachZone_OnAdd(struct ATTACHZONE *attach) {
     AddLoGrfEntry((struct LO *)attach);

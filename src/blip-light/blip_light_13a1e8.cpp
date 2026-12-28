@@ -38,7 +38,7 @@ struct LO;
 s128 PosLoWorld(LO *plo);
 MATRIX3Q *PmatLoWorld(LO *);
 int FInsideCmFrustrum(CM *, QW, QW);
-VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *, QW);
+QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 DRAWENTRY *AddDrawEntry();
 void func_0013A688(BLIPG *);
 struct DMAS;
@@ -90,7 +90,7 @@ extern "C" void DrawBlipg(BLIPG *pblipg)
             if (FInsideCmFrustrum(&g_cm, offset, VectorHolderLoadWord((u32 *)&pblipg->radius).m_q)) {
                 float t;
                 if (FInsideCmMrd(&g_cm, offset, &t, pemitter->radius)) {
-                    __as__6VECTORG9VU_VECTOR((VECTOR *)&pinst->row[3], pos);
+                    __as__6VECTORG9VU_VECTOR((QW *)&pinst->row[3], pos);
                     cinst++;
                     pinst->row[0] = mat.row[0];
                     pinst->row[1] = mat.row[1];

@@ -2,11 +2,13 @@
 #include "sly2.h"
 #include "pmfarg.h"
 #include "stepguard.h"
+#include "types.h"
 struct SOPROPERTY;
 /* The routine PostGuardLoad creates (class 0x71): its home follows LO's fields. */
 struct ROUTINE : LO { HOME *phome; };
 extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" {
+struct ACT1;
 struct STEP;
 void PostStepLoad(STEP *pstep);
 void SetSoProperties(SO *pso, int cproperty, const SOPROPERTY *aproperty);
@@ -25,7 +27,7 @@ void AddScriptGoto(f32 field_0x14, SCRIPT *pscript, int oid, int field_0x10);
 struct XF;
 struct SO;
 XF *PxfFindSo(SO *pso, int oid, int dof);
-void *CreateXfAct1(STEPGUARD *, void *, int, int, int, QW);
+ACT1 *CreateXfAct1(ALO *palo, XF *pxf, int priority, int xfk, int mode, QW posTarget);
 extern SOPROPERTY D_002C3CF8[];
 extern char g_sw[];
 extern const PMFCONSTANT D_002A8608;
@@ -62,5 +64,5 @@ extern "C" void PostGuardLoad(STEPGUARD *guard)
     }
     void *found = PxfFindSo(guard, guard->oid, 0xC);
     if (found)
-        guard->field_0xFC4 = CreateXfAct1(guard, found, 0, 7, 2, RO_002A2DE0);
+        guard->field_0xFC4 = CreateXfAct1((ALO *)guard, (XF *)found, 0, 7, 2, RO_002A2DE0);
 }

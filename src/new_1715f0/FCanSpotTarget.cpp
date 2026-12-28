@@ -16,7 +16,7 @@ extern "C" {
 void ConvertOffsetToSpherical(QW, float *, float *, float *);
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
-QW *PmatLoWorld(void *);
+MATRIX4 *PmatLoWorld(LO *plo);
 struct LO;
 s128 PosLoWorld(LO *plo);
 HIT *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int, QW, QW, int, int, LSG *);
@@ -77,7 +77,7 @@ extern "C" int FCanSpotTarget(GOALNOTICE *pnotice)
     float yawDiff = RadNormalize(yaw - yawGuard);
     if (!FCheckLm(&((STEPGUARD *)pnotice->pstep)->lmYaw, yawDiff))
         return 0;
-    GetVectorAngles(*PmatLoWorld((STEPGUARD *)pnotice->pstep), 0, &pan);
+    GetVectorAngles(*(QW *)PmatLoWorld((STEPGUARD *)pnotice->pstep), 0, &pan);
     float pitchDiff = RadNormalize(pitch - pan);
     if (!FCheckLm(&((STEPGUARD *)pnotice->pstep)->lmPitch, pitchDiff))
         return 0;

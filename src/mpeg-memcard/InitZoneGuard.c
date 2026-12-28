@@ -2,13 +2,14 @@
 #include "types.h"
 #include "guardview.h"
 
-void InitGuard(void);
+struct STEPGUARD;
+void InitGuard(struct STEPGUARD *pguard);
 
 /* the init of ZONEGUARD (class 60, stepguard.h; slot 7): its C view is guardview.h's ZONEGUARDVIEW */
 void InitZoneGuard(struct ZONEGUARDVIEW *pguard) {
     f32 *pcurve;
 
-    InitGuard();
+    InitGuard((struct STEPGUARD *)pguard);
     pcurve = pguard->curve;
     pcurve[0] = 1.35f;
     pcurve[1] = -0.0003f;

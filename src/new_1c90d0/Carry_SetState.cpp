@@ -9,10 +9,12 @@
 #include "carrypart.h"
 #include "carrythrow.h"
 #include "so.h"
+#include "types.h"
 struct CONSTR;
 
 extern "C" {
-void ReleaseAct(void *);
+struct ACT1;
+void ReleaseAct(ACT **ppact);
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 struct LO;
@@ -21,7 +23,7 @@ void FindCrvClosestPointAll(CRV *pcrv, QW pos, CONSTR *pconstr, QW *pposClosest,
 struct LO;
 CARRYANCHOR *PloFindCarryAnchor(JT *pjt, LO *ploContext);
 QW GetXfDofValue(XF *, const MATRIX4 *);
-void *CreateXfAct1(JT *, XF *, int, int, int, QW);
+ACT1 *CreateXfAct1(ALO *palo, XF *pxf, int priority, int xfk, int mode, QW posTarget);
 void ReblendAsegbl(ASEGBL *pasegbl);
 void QueueSwCallbackOnce(void *, JT *, PMFARG, void *);
 extern SW g_sw;
@@ -35,8 +37,8 @@ extern "C" void Carry_SetState(CARRYPART *pcarry, int state)
     if (state == pcarry->state)
         return;
     if (pcarry->state == CARRYTHROWS_TurnRight) {
-        ReleaseAct(&pcarry->act94);
-        ReleaseAct(&pcarry->act9C);
+        ReleaseAct((ACT **)&pcarry->act94);
+        ReleaseAct((ACT **)&pcarry->act9C);
     }
     pcarry->state = state;
     pcarry->tState = g_2dded0.t;
@@ -59,13 +61,13 @@ extern "C" void Carry_SetState(CARRYPART *pcarry, int state)
             }
         }
         if (pcarry->kind == CARRYKIND_ANCHOR)
-            pcarry->actLook = CreateXfAct1(pcarry->pjt, pcarry->pxfSource, 5, 7, 3, GetXfDofValue(pcarry->pxfSource, &pcarry->pxfSource->mat));
+            pcarry->actLook = CreateXfAct1((ALO *)pcarry->pjt, pcarry->pxfSource, 5, 7, 3, GetXfDofValue(pcarry->pxfSource, &pcarry->pxfSource->mat));
         pcarry->ablend[1].g = pcarry->ablend[0].g = 0.5f;
         ReblendAsegbl((ASEGBL *)pcarry->pasegbl);
         QueueSwCallbackOnce(&g_sw, pcarry->pjt, PMF_ARG(g_2a77c8, g_2a77c8.value), pcarry);
         break;
     case -1:
-        ReleaseAct(&pcarry->actLook);
+        ReleaseAct((ACT **)&pcarry->actLook);
         pcarry->kind = CARRYKIND_NONE;
         pcarry->plo = 0;
         pcarry->sPath = 0.0f;

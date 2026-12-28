@@ -2,6 +2,7 @@
 #include "goals.h"
 #include "guardview.h"
 
+struct BASIC;
 int FIsBasicDerivedFrom(struct BASIC *pbasic, int cidBase);
 
 s32 GoalBrain_FHasZoneCommand(struct GOALBRAIN *goal) {

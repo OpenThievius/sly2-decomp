@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "guardview.h"
+struct GOALANIM;
 
 void GoalAnim_Activate(struct GOALANIM *goal);
 

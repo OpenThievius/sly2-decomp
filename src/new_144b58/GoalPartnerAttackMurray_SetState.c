@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "clock.h"
 #include "jtview.h"
+struct GOAL;
 
 void Goal_MarkActive(struct GOAL *goal);
 void Goal_MarkInactive(struct GOAL *goal);

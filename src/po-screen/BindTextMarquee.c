@@ -1,4 +1,5 @@
 #include "types.h"
+struct SW;
 
 char *PchzStringFromId(struct SW *psw, int id);
 char *strcpy(char *, const char *);

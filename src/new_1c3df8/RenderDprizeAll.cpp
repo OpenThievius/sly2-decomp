@@ -13,7 +13,7 @@ struct SO;
 extern "C" ASEGCHN *PchnFindAseg(ASEG *paseg, SO *pso, int dof, int fStripOnly);
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
-extern "C" MATRIX3 *PmatLoWorld(DPRIZE *);
+extern "C" MATRIX4 *PmatLoWorld(LO *plo);
 // Draws the prize, scaled by its animation's scale channel when it has one; a hidden prize is not drawn
 extern "C" void RenderDprizeAll(DPRIZE *pdprize)
 {
@@ -29,7 +29,7 @@ extern "C" void RenderDprizeAll(DPRIZE *pdprize)
                 pchn->panim->GetValues(pasega->tLocal, pasega->svtLocal, scale, 0);
                 MATRIX4 *pmat = &matBuilt;
                 QW pos = PosLoWorld(pdprize);
-                LoadMatrixFromPosRotScale(pmat, pos, PmatLoWorld(pdprize), scale);
+                LoadMatrixFromPosRotScale(pmat, pos, (MATRIX3 *)PmatLoWorld(pdprize), scale);
                 matCopy = matBuilt;
                 ApplyLoWorldMatrix(pdprize, &matCopy, pdprize->uFade, pdprize->uFade);
             } else {

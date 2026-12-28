@@ -8,7 +8,7 @@ struct ATTACH;
 struct CLONEPOOL;
 extern "C" {
 extern JOBMGR g_jobmgr;
-void bevy_camera_follow_activity(void *mgr, int event, void *arg);
+void bevy_camera_follow_activity(JOBMGR *mgr, int event, void *arg);
 BENTLEYSLOT *PslotBentleyGadget(BENTLEY *pbentley, s32 gadget);
 void CarryThrow_SetState(CARRYTHROW *pcarry, int state);
 LO *PloLeaseCloneObject(CLONEPOOL *ppool, int fTakeInWorld);

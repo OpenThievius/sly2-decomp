@@ -4,12 +4,12 @@
 #include "fbsprite.h"
 extern "C" {
 void SwitchBlotSpriteLabel(BLOT *blot, s32 label, s32 *currentLabel);
-int ShopMenu_IrowEnd(SHOPMENU *);
+extern "C" int ShopMenu_IrowEnd(SHOPMENU *shop);
 void StopBlotSpriteLabel(BLOT *, int);
 void ResetBlotSpriteAtDepth(BLOT *, int, int);
 void PlayBlotSpriteLabel(BLOT *, int);
 void PlayBlotSpriteLabelAtDepth(BLOT *, int, int);
-void SetBlotLabelTransform(BLOT *, int, void *);
+extern "C" void SetBlotLabelTransform(BLOT *blot, int label, AFFINE2D *source);
 extern int B_003DA570;
 extern GADGETDEF g_agadgetdef[];
 extern int D_002C3588[];

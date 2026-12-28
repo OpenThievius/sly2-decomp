@@ -40,7 +40,7 @@ extern "C" PCMDNODE *PcmdFindScriptLabel(SCRIPT *script, int label);
 
 extern "C" LO *PloFindScriptObject_1715F0(GUARDSCRIPTBEH *, int);
 
-extern "C" void ResetAnimref(void *, void *);
+extern "C" void ResetAnimref(struct ANIMREF *ref, struct STEPGUARD *pguard);
 
 extern "C" void SetGoalTarget(GOALGOTO *pgoal, GOALTARGET *ptarget);
 
@@ -202,7 +202,7 @@ extern "C" void ExecuteGuardScriptCmd(GUARDSCRIPTBEH *self, PCMD *cmd) {
     }
     case PCMDK_Anim: {
         ANIMREF *animref = &self->animref;
-        ResetAnimref(animref, self->pstep);
+        ResetAnimref(animref, (STEPGUARD *)self->pstep);
         self->animref.oid = cmd->oid;
         self->animref.grf = ((PCMDVALUE *)cmd)->value;
         BindAnimref(animref, (STEPGUARD *)self->pstep);

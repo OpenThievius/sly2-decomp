@@ -1,6 +1,6 @@
 #include "ostrm.h"
 #include "tft.h"
-extern "C" unsigned int strlen(const char *);
+extern "C" int strlen(const char *text);
 extern "C" const char RO_STR_002A9370[]; // "(null)"
 
 static inline void WriteRepeat(OSTRM *stream, char ch, int count)

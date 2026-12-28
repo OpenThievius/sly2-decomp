@@ -8,7 +8,7 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 extern "C" {
-void PredictXfTransform(XF *, XF *, MATRIX4 *, int, float);
+void PredictXfTransform(void *pxfFirst, void *pxfLast, float dt, float *pmat, float *pmatRate);
 s128 PosLoWorld(LO *plo);
 
 int FCanJtThrowCarry(JT *pjt)
@@ -18,7 +18,7 @@ int FCanJtThrowCarry(JT *pjt)
         MATRIX4 matPredicted;
         QW posCarried;
         XF *pxf = (XF *)pjt->psourceCarry->Slot32(&matSource);
-        PredictXfTransform(pxf, 0, &matPredicted, 0, 0.0f);
+        PredictXfTransform(pxf, 0, 0.0f, (float *)&matPredicted, 0);
         posCarried = TransformPoint(matSource.row[3], matPredicted.row[0], matPredicted.row[1], matPredicted.row[2], matPredicted.row[3]);
         QW posSource = PosLoWorld(pjt->psourceCarry);
         QW distance = SqrtX(SquaredLength(VectorSub(posSource, posCarried)));

@@ -949,7 +949,7 @@ struct EMITO { u8 unknown_0x0[8]; LO **reference; u8 unknown_0xC[4]; STARTKINDS 
 MATRIX4 operator*(const MATRIX4 &, const MATRIX4 &);
 
 extern "C" QW ConvertMatPos(MATRIX4 *from, MATRIX4 *to, QW position);
-extern "C" QW ConvertAloVec(MATRIX4 *, void *, QW);
+extern "C" QW ConvertAloVec(const MATRIX3Q *from, const MATRIX3Q *to, QW vec);
 extern "C" QW VelocityXfAtPos(XF *pxf, XF *pxfBase, QW pos);
 
 /* Carries a place and a velocity from the space of the object the record follows into the world, and adds the object's own velocity: at its
@@ -964,7 +964,7 @@ void ConvertSpawnToAnchorSpace(EMITO *record, VECTOR *pos, VECTOR *velocity)
     MATRIX4 world = transform->matWorld * local;
     *(QW *)pos = ConvertMatPos(&world, 0, *(QW *)pos);
     if (kinds->motion != MOTION_NONE) {
-        *(QW *)velocity = ConvertAloVec(&world, 0, *(QW *)velocity);
+        *(QW *)velocity = ConvertAloVec((MATRIX3Q *)&world, 0, *(QW *)velocity);
         if (kinds->motion != MOTION_ROTATION_ONLY) {
             QW point = (kinds->motion == MOTION_OF_POINT) ? *(QW *)pos : transform->matWorld.row[3];
             QW referenceVelocity = VelocityXfAtPos(transform, 0, point);
@@ -1248,7 +1248,7 @@ void OriginateParticles(int count, EMITB *record, EMITGEN *group)
 }
 
 extern "C" int FFloatsNear__Ffff(float, float, float);
-extern "C" void PredictXfTransform(void *, void *, float, MATRIX4 *, MATRIX4 *);
+extern "C" void PredictXfTransform(void *pxfFirst, void *pxfLast, float dt, float *pmat, float *pmatRate);
 
 void OriginateParticles(int, EMITB *, EMITGEN *);
 
@@ -1282,10 +1282,10 @@ void OriginateSplineSinkParticles(int count, EMITB *record, EMITGEN &starts, EMI
         int motionKind = endEmitter->pemitb->emitvk;
         if (!FFloatsNear__Ffff(timeLeft, lastTimeLeft, 0.0001f)) {
             lastTimeLeft = timeLeft;
-            PredictXfTransform(transform, 0, timeLeft, &posMatrix, 0);
+            PredictXfTransform(transform, 0, timeLeft, (float *)&posMatrix, 0);
             posMatrix = posMatrix * restMatrix;
             if (motionKind != MOTION_NONE) {
-                PredictXfTransform(transform, 0, timeLeft, &velocityMatrix, &accelerationMatrix);
+                PredictXfTransform(transform, 0, timeLeft, (float *)&velocityMatrix, (float *)&accelerationMatrix);
                 velocityMatrix = velocityMatrix * localMatrix;
                 accelerationMatrix = accelerationMatrix * localMatrix;
             }

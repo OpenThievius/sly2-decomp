@@ -11,7 +11,8 @@ extern PAUSEMENU g_pausemenu;
 extern PAUSELABELS D_002C01D0, D_002C01F0, D_002C0210;
 
 extern "C" {
-void bevy_camera_follow_activity(void *mgr, int event, void *arg);
+struct JOBMGR;
+void bevy_camera_follow_activity(JOBMGR *mgr, int event, void *arg);
 struct PO;
 PO *PpoSwFocusBase(SW *psw);
 int CidGetBasic(BASIC *pbasic);
@@ -20,7 +21,7 @@ int CidGetBasic(BASIC *pbasic);
 /* an item's pfnActivate: pushes the page of the character the player controls */
 void OpenCharacterPage(PAUSEITEM *pitem)
 {
-    bevy_camera_follow_activity(&g_jobmgr, 0x29, 0);
+    bevy_camera_follow_activity((JOBMGR *)&g_jobmgr, 0x29, 0);
     BASIC *ppoFocus = PpoSwFocusBase(&g_sw);
     int cid = CidGetBasic(ppoFocus);
     PAUSELABELS *plabels;

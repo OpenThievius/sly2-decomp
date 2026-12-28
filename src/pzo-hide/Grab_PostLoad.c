@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "pzo_hide.h"
+struct SOHIT;
 
 void SoHit_PostLoad(struct SOHIT *psohit);
 void ResolveAnimEntryOids(struct LO *ploContext, s32 centry, struct ANIMENTRY *aentry);

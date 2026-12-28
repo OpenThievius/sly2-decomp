@@ -20,7 +20,7 @@ extern "C" void Chaser_HandleMessage(CHASER *chaser, int message, ASEGMSG *data)
     HandlePoMessage(chaser, message, data);
     if (message == 9) {
         ASEGA *sender = data->pasega;
-        if (sender == (ASEGA *)chaser->hAsega || (chaser->hSma != 0 && sender == ((SMA *)chaser->hSma)->pasega)) {
+        if (sender == (ASEGA *)chaser->hAsega || (chaser->hSma != 0 && sender == chaser->hSma->pasega)) {
             switch (data->event) {
             case 0x15E: {
                 MATRIX3Q rot;

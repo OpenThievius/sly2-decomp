@@ -139,7 +139,7 @@ extern "C" void ReadBufferedStreamBytes(BufferedStream *stream, int byteCount, v
 
 extern "C" int IsetFromIdCloneSet(SW *, int);
 
-extern "C" CLONEPOOL *PloNew(int, void *, int, int);
+extern "C" LO *PloNew(int cid, SO *paloParent, int oid, int isplice);
 
 extern "C" void InvalidateXfmMatWorld(XFM *);
 
@@ -149,7 +149,7 @@ extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 
-extern "C" CFrame *PframeFromSpliceBlock(SW *, int, LO *);
+extern "C" void *PframeFromSpliceBlock(SW *psw, int iblock, LO *plo);
 
 extern "C" void CFramePtr_Assign(struct CFrame **pptr, struct CFrame *frame);
 
@@ -157,7 +157,7 @@ extern "C" void CFrame_AddParent(CFrame *, CFrame *);
 
 extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
-extern "C" void LoadOptionsFromBrx__FPvP14BufferedStream(void *, void *);
+extern "C" void LoadOptionsFromBrx__FPvP14BufferedStream(BASIC *pvObject, BufferedStream *pbis);
 
 extern "C" void PushBackMemoryMark(void);
 
@@ -205,7 +205,7 @@ extern "C" void LoadCloneObjectFromBrx(SW *psw, LO *paloParent, int cid, int oid
     int cloneid = MakeCloneId(iset, psw->acloneset[iset].icloneFree);
     int fNew = poolMode == 1 || (poolMode == -1 && psw->acloneset[iset].field_0x60 != 0);
     if (fNew) {
-        CLONEPOOL *ploNew = PloNew(cid, paloParent, oid, -1);
+        CLONEPOOL *ploNew = (CLONEPOOL *)PloNew(cid, (SO *)paloParent, oid, -1);
         CLONEPOOL *plo = ploNew;
         ploNew->pxf = pxf;
         ploNew->matLocal = mat;
@@ -224,7 +224,7 @@ extern "C" void LoadCloneObjectFromBrx(SW *psw, LO *paloParent, int cid, int oid
             poption->cid = ReadBufferedS16((BufferedStream *)pbis);
             int iblock = ReadBufferedS16((BufferedStream *)pbis);
             if (iblock != -1)
-                poption->pframe = PframeFromSpliceBlock(psw, iblock, 0);
+                poption->pframe = (CFrame *)PframeFromSpliceBlock(psw, iblock, 0);
             if (poption->kind == CLONEOPTION_POOL) {
                 CFramePtr_Assign(&plo->pframe, poption->pframe);
                 int cb = ReadBufferedU16((BufferedStream *)pbis);
@@ -271,7 +271,7 @@ extern "C" void LoadCloneObjectFromBrx(SW *psw, LO *paloParent, int cid, int oid
                 ploTarget = 0;
             int iblock = ReadBufferedS16((BufferedStream *)pbis);
             if (ploTarget && iblock != -1) {
-                CFrame *pframe = PframeFromSpliceBlock(psw, iblock, ploTarget);
+                CFrame *pframe = (CFrame *)PframeFromSpliceBlock(psw, iblock, ploTarget);
                 if (ploTarget->pframe)
                     CFrame_AddParent(pframe, ploTarget->pframe);
                 CFramePtr_Assign(&ploTarget->pframe, pframe);

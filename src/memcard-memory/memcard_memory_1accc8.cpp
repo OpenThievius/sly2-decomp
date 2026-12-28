@@ -498,7 +498,7 @@ void SlotItem_UpdateLabel(ITEM_1AD740 *item)
 }
 
 extern "C" {
-const char *PchzStringFromId(SW *, s32);
+extern "C" char *PchzStringFromId(SW *psw, int id);
 
 char *strcpy(char *, const char *);
 
@@ -585,7 +585,7 @@ extern "C" int PauseMenu_SlotPage(PAUSEMENU *);
 
 extern "C" char *strcpy(char *, const char *);
 
-extern "C" const char *PchzStringFromId(SW *, int);
+extern "C" char *PchzStringFromId(SW *psw, int id);
 
 /* the save variable "dt" of one slot: zero for an empty one */
 static inline float SlotPlayTime_1ADA20(int index)

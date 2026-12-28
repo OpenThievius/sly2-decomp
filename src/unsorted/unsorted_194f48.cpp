@@ -11,6 +11,8 @@
 #include "emitter.h"
 #include "vu0inline.h"
 #include "vectorquad.h"
+struct JOBMGR;
+struct CLONEPOOL;
 
 int CompareTargetsByRank(TGT *left, TGT *right)
 {
@@ -29,13 +31,13 @@ LO *PloSpawnTargetIndicator(SW *, void *, TGT *);
 }
 
 extern "C" {
-extern char g_jobmgr;
+extern JOBMGR g_jobmgr;
 extern int B_002E1E50;
 extern SMP D_002BF718;
 extern float RO_002BF710;
 extern float RO_002BF714;
 extern float g_2dded0[];
-extern "C" void bevy_camera_follow_activity(char *, int, int);
+extern "C" void bevy_camera_follow_activity(JOBMGR *mgr, int event, void *arg);
 void *memmove(void *, const void *, unsigned int);
 void qsort(void *, int, int, int (*)(const void *, const void *));
 }
@@ -141,7 +143,7 @@ wrap:
         int ctgtCur = psw->ctgt;
         psw->atgt[ctgtCur] = atgt[itgtNew];
         psw->ctgt = ctgtCur + 1;
-        bevy_camera_follow_activity(&g_jobmgr, 0x3D, atgt[itgtNew].oid);
+        bevy_camera_follow_activity(&g_jobmgr, 0x3D, (void *)atgt[itgtNew].oid);
     }
     qsort(list, psw->ctgt, sizeof(TGT), (int (*)(const void *, const void *))CompareTargetsByRank);
 }
@@ -238,7 +240,7 @@ extern "C" void RefreshTargetIndicator(SW *psw, int oid)
 }
 
 extern "C" {
-LO *PloLeaseCloneObject(void *, int);
+LO *PloLeaseCloneObject(CLONEPOOL *ppool, int fTakeInWorld);
 struct LO;
 void AttachLo(LO *plo, LO *ploParent, int grf);
 void FadeAloIn(SO *palo, float dt);
@@ -251,7 +253,7 @@ extern char RO_002A2D00[];
 extern "C" LO *PloSpawnTargetIndicator(SW *psw, void *ptemplate, TGT *ptarget)
 {
     if (!ptemplate) return 0;
-    LO *plo = PloLeaseCloneObject(ptemplate, 0);
+    LO *plo = PloLeaseCloneObject((CLONEPOOL *)ptemplate, 0);
     if (plo) {
         AttachLo(plo, 0, 0);
         plo->Remove();

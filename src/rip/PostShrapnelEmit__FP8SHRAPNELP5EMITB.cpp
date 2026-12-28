@@ -6,7 +6,7 @@
 #include "clq.h"
 extern "C" {
 struct EMITB;
-void func_001CE9B8(struct RIP *effect, EMITB *record);
+void func_001CE9B8(struct RIP *effect, struct EMITB *record);
 float GRandInRange(float, float);
 extern LM g_2c1f78;  /* the range of the factor on its life */
 extern CLQ g_2c1f80; /* the spin over its speed */

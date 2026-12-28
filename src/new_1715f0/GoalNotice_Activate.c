@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "goals.h"
+struct GOALNOTICE;
 struct GOAL;
 
-void GoalNotice_SetState(struct GOALNOTICE *goal, s32 state);
+void GoalNotice_SetState(struct GOALNOTICE *goal, unsigned state);
 void Goal_Activate(struct GOAL *pgoal);
 void SetGuardAlertObject(struct STEPGUARD *pguard, struct LO *ptarget);
 

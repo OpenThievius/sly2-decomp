@@ -7,7 +7,7 @@ struct SNDSYSTEM;
 void StopStream(SNDSYSTEM *stream);
 struct JSG;
 void StopJsg(JSG *pjsg);
-void StartJsg(struct JSG *pjsg, struct LO *ploSubject);
+void StartJsg(JSG *pjsg, LO *ploSubject);
 int StartStream(void *, int, int);
 void SetGadgetAcquired(int, int);
 struct SW;
@@ -27,7 +27,7 @@ extern "C" void Keypad_SetState(KEYPAD *pkeypad, int state)
         StopStream(&g_sndsystem);
         pkeypad->stream = 0;
     }
-    if (pkeypad->jsg != 0) StopJsg((JSG *)pkeypad->jsg);
+    if (pkeypad->jsg != 0) StopJsg(pkeypad->jsg);
     switch (pkeypad->state) {
     case KEYPAD_Entry:
         Keypad_SetCellState(pkeypad, KEYCELL_Nil);
@@ -65,5 +65,5 @@ extern "C" void Keypad_SetState(KEYPAD *pkeypad, int state)
         break;
     }
     pkeypad->jsg = pkeypad->ajsg[pkeypad->state];
-    if (pkeypad->jsg != 0) StartJsg((JSG *)pkeypad->jsg, pkeypad->ppoUser);
+    if (pkeypad->jsg != 0) StartJsg(pkeypad->jsg, pkeypad->ppoUser);
 }

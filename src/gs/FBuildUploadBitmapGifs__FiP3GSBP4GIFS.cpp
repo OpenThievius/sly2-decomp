@@ -14,8 +14,8 @@ enum {
 extern "C" {
 struct DMAS;
 void AddDmaRefs__4DMASiP2QW(DMAS *dmas, int quadwordCount, QW *data);
-void AddToIdTableA_1ed470(BMP *);
-void AddToIdTableB_1ed560(CLUT *);
+void AddToIdTableA_1ed470(s32 *entry);
+void AddToIdTableB_1ed560(s32 *entry);
 int AllocZpr(ZPR *, int);
 void BuildClutTex2__FP4CLUTi(CLUT *, int);
 BMP *PidFindInIdTableA_1ed4e0(int);
@@ -43,7 +43,7 @@ extern "C" int FBuildUploadBitmapGifs__FiP3GSBP4GIFS(int group, ZPR *zpr, GIFS *
                     BuildClutGifs__FP4CLUTiP4GIFS(palette, block, gifs);
                     AddDmaRefs__4DMASiP2QW(gifs, palette->cb2, (QW *)palette->pqw2);
                 }
-                AddToIdTableB_1ed560(palette);
+                AddToIdTableB_1ed560(&palette->oid);
             }
         }
     }
@@ -65,7 +65,7 @@ extern "C" int FBuildUploadBitmapGifs__FiP3GSBP4GIFS(int group, ZPR *zpr, GIFS *
                     BuildBmpGifs__FP3BMPiP4GIFS(bitmap, block, gifs);
                     AddDmaRefs__4DMASiP2QW(gifs, bitmap->cqw, (QW *)bitmap->pvPixels);
                 }
-                AddToIdTableA_1ed470(bitmap);
+                AddToIdTableA_1ed470(&bitmap->oid);
             }
         }
     }

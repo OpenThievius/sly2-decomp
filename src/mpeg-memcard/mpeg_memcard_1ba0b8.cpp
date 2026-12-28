@@ -19,6 +19,7 @@
 #include "lookat.h"
 #include "stgswitch.h"
 #include "goal.h"
+struct JOBMGR;
 
 /* ZONEGUARD, the guard class these functions belong to: stepguard.h */
 
@@ -171,9 +172,10 @@ extern "C" s32 FIsGuardInSgs(struct STEPGUARDVIEW *pguard, s32 sgs);
 
 extern "C" struct GOAL *FindStepGoal(struct STEPGUARDVIEW *pguard, s32 type);
 
-extern "C" void ReleaseAct(void *);
+extern "C" void ReleaseAct(ACT **ppact);
 
-extern "C" int CreateXfAct1(void *, XF *, int, int, int, QW);
+struct ACT1;
+extern "C" ACT1 *CreateXfAct1(void *, XF *, int, int, int, QW);
 
 void SetStepSpinRatio(STEP *, float);
 
@@ -200,7 +202,7 @@ extern "C" void SetZoneGuardLookMode(ZONEGUARD *pguard, int mode)
     if (mode == 1) {
         ApplyAseg((ASEG *)pguard->pasegLook, (ALO *)pguard, 0.0f, 1.0f, 1, (ASEGA **)&pguard->pasegaLook);
         pguard->pasegaLook->OnAdd();
-        pguard->hLook = CreateXfAct1(pguard, pguard->pxfLook, 5, 8, 3, g_2a2dd0);
+        pguard->hLook = (ACT *)CreateXfAct1(pguard, pguard->pxfLook, 5, 8, 3, g_2a2dd0);
         if (FIsGuardInSgs((struct STEPGUARDVIEW *)pguard, 2)) {
             ((GOALANIM *)FindStepGoal((struct STEPGUARDVIEW *)pguard, GOALCID_Anim9E))->ptarget = pguard->ploLook;
             SetStepSpinRatio(pguard, 4.0f);
@@ -319,13 +321,13 @@ extern "C" void SaveGuardScriptState(GUARDSCRIPTBEH *script, SCRIPTRESUME *pose)
 struct SCRIPT;
 extern "C" void SetGuardScript(GUARDSCRIPTBEH *beh, SCRIPT *script, int flag, SCRIPTRESUME *resume);
 
-extern "C" void bevy_camera_follow_activity(void *, int, void *);
+extern "C" void bevy_camera_follow_activity(JOBMGR *mgr, int event, void *arg);
 
 extern float g_2dded0_1BA828;
 
 extern LO *g_2e1e40_1BA828;
 
-extern char g_jobmgr[];
+extern JOBMGR g_jobmgr[];
 
 extern "C" void SetZoneScriptState(ZONESCRIPTBEH *pzs, int state)
 {

@@ -5,7 +5,7 @@ struct LO;
 struct SO;
 QW ConvertAloPos(struct LO *from, struct LO *to, QW position);
 void ExtendSoBounds(struct SO *, QW, f32);
-void UpdateSoBounds(struct SO *);
+void UpdateSoBounds(struct SO *pso);
 
 void UpdateVehicleBounds(struct VEHICLE *vehicle) {
     s32 index = 0;

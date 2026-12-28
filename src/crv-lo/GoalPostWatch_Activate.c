@@ -2,7 +2,7 @@
 #include "goalpost.h"
 struct GOAL;
 
-void GoalPostWatch_SetState(struct GOALPOSTWATCH *pgoal, s32 state);
+void GoalPostWatch_SetState(struct GOALPOSTWATCH *pgoal, int state);
 void Goal_Activate(struct GOAL *pgoal);
 
 /* GoalPostWatch_Activate */

@@ -3,6 +3,7 @@
 #include "sw.h"
 #include "stgswitch.h"
 #include "expl.h"
+#include "types.h"
 struct DIFFICULTY;
 struct CM;
 
@@ -23,7 +24,7 @@ int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 void JoltCm(CM *pcm, int nJolt);
 void StartPadRecordPattern(JOY *joy, s32 rumk, f32 duration);
 s128 PosLoWorld(LO *plo);
-void OnDifficultyBreak(DIFFICULTY *pdiff, QW pos, int cprize, int dPrize, void *pso);
+void OnDifficultyBreak(DIFFICULTY *pdiff, QW pos, int cprize, int dPrize, SO *pso);
 void ApplyTaskStateRequests(void *unused, s32 crequest, struct TASKSTATEREQUEST *arequest, struct LO *ploContext);
 extern SW g_sw;
 extern CM g_cm[];

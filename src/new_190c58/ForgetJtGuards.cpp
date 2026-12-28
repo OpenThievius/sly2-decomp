@@ -8,16 +8,19 @@
 #include "cstackframe.h"
 #ifndef __mips__
 #include "sw.h"
+#include "types.h"
 extern "C" SW g_sw;
 #endif
 
 extern "C" {
+struct LSG;
+struct GEOM;
 SENSORENTRY *PentryFindSensorLo(SENSOR *psensor, LO *plo);
 struct LO;
 s128 PosLoWorld(LO *plo);
 void SetSensorEntryState(SENSOR *psensor, SENSORENTRY *pentry, int state);
-void bevy_camera_follow_push_out(SW *psw, QW, QW, void *pfnFilter, STEPGUARD *pguard, int *pcount, int *plist);
-int PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int, QW, QW, int, int, int);
+void bevy_camera_follow_push_out(SW *psw, QW, QW, void *pfnFilter, STEPGUARD *pguard, int *pcount, GEOM ***papgeom);
+SO *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int grf, QW start, QW end, int cpso, SO **apso, LSG *plsg);
 extern SW g_sw; /* the world */
 extern char FFilterSensorSight[];
 extern float g_2bf638;
@@ -46,9 +49,9 @@ extern "C" void ForgetJtGuards(ATTACH *pattach)
             } else {
                 CStackFrame frame;
                 int cgeom;
-                int apgeom;
+                GEOM **apgeom;
                 bevy_camera_follow_push_out(&g_sw, posGuard, posTarget, FFilterSensorSight, pguard, &cgeom, &apgeom);
-                if (PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(0, posGuard, posTarget, cgeom, apgeom, 0) == 0)
+                if (PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(0, posGuard, posTarget, cgeom, (SO **)apgeom, 0) == 0)
                     continue;
                 SetSensorEntryState(pguard->psensor, pentry, 0);
             }

@@ -6,18 +6,21 @@
 #include "vu0inline.h"
 #include "vectorquad.h"
 #include "so_api.h"
+#include "types.h"
 /* the guard's vtable, as far as its Slot35 entry */
 struct SLOT35VTABLE { u8 unknown_0x0[0x118]; short delta; short index; void (*fn)(char *, QW); };
 struct SLOT35GUARDVIEW { u8 unknown_0x0[0xC]; SLOT35VTABLE *pvtable; };
 
+struct ASEGA;
+
 /* The data of an animation event message (message 9): who it came from, a float argument and the event id. */
 struct ANIMEVENTMSG {
-    /* 0x0 */ s32 sender;   /* compared with PasegaFromAnimref's id of the goal's animation */
+    /* 0x0 */ ASEGA *sender; /* compared with the goal's animation (PasegaFromAnimref) */
     /* 0x4 */ f32 arg;      /* event 0x15E: the time VelLoFromAsega takes */
     /* 0x8 */ s32 event;    /* the event id */
 };
 extern "C" {
-int PasegaFromAnimref(ANIMREF *);
+ASEGA *PasegaFromAnimref(ANIMREF *pref);
 struct GUARDHEADING;
 void HoldGuardHeading(struct GUARDHEADING *pheading, struct GOAL *pgoal);
 struct GUARDHEADING;
@@ -25,7 +28,7 @@ void ReleaseGuardHeading(struct GUARDHEADING *pheading, struct GOAL *pgoal);
 void Goal_MarkActive(GOAL *);
 void Goal_MarkInactive(GOAL *);
 int FSoDescendsFrom(SO *pso, SO *psoTarget);
-QW VelLoFromAsega(STEPGUARD *, int, float);
+QW VelLoFromAsega(float t, void *plo, ASEGA *asega);
 struct GOAL *FindStepGoal(struct STEPGUARD *pguard, s32 type);
 struct SW;
 PO *PpoSwFocusBase(SW *psw);
@@ -40,11 +43,11 @@ int GoalAnim_FHandleMessage(GOALANIM *goal, int message, ANIMEVENTMSG *data) {
     if (message == 9) {
         ANIMREF *animref = goal->panimref;
         if (animref) {
-            int sender = PasegaFromAnimref(animref);
+            ASEGA *sender = PasegaFromAnimref(animref);
             if (sender == data->sender) {
                 switch (data->event) {
                 case 0x15E: {
-                    QW vel = VelLoFromAsega(GOAL_GUARD(goal), sender, data->arg);
+                    QW vel = VelLoFromAsega(data->arg, GOAL_GUARD(goal), sender);
                     VECTORQUAD scale;
                     scale.q = VectorFromFloat(-1.0f);
                     GOAL_GUARD(goal)->velGoal = VectorScaleX(vel, scale.q);

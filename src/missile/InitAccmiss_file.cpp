@@ -114,7 +114,7 @@ CPLCYCAMOBJ *InitCplcyCamobj(CPLCYCAMOBJ *pcplcy) {
 }
 }
 
-extern "C" void ActivateCplcy(CPLCYCAMOBJ *, s32, CAMOBJ *);
+extern "C" void ActivateCplcy(CPLCY *self, int fActive, void *pv);
 
 extern "C" void SetCmFov(CM *, f32);
 

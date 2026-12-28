@@ -4,7 +4,7 @@
 struct LO;
 
 void RemoveAloHierarchy(struct LO *plo);
-void RemoveDlEntry(struct DL *pdl, void *pv);
+void RemoveDlEntry(DL *pdl, void *pv);
 
 void AttachPt_OnRemove(struct ATTACHPT *attach) {
     RemoveAloHierarchy((struct LO *)attach);

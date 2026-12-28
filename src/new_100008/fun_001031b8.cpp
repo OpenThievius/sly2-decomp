@@ -3,7 +3,8 @@
 #include "refsplice.h"
 
 struct BASIC;
-extern "C" void UseGuardAnimrefsA(BASIC *, int, int, int);
+struct STEPGUARD;
+extern "C" void UseGuardAnimrefsA(STEPGUARD *guard, int grfAref, int oid, int grf);
 extern const ARGTYPES<3> RO_002A3B60;
 
 extern "C" CRef func_001031B8(BASIC *object, int count, CRef *args)
@@ -15,6 +16,6 @@ extern "C" CRef func_001031B8(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(3, args, &aotyp, &grfAref, &oid, &grf);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    UseGuardAnimrefsA(object, grfAref, oid, grf);
+    UseGuardAnimrefsA((STEPGUARD *)object, grfAref, oid, grf);
     return ref;
 }

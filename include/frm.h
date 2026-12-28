@@ -10,7 +10,7 @@ struct GIFS;
 struct VIFS;
 
 struct FRM {
-    /* 0x00 */ s32 cqwGif;     /* CloseFrame: FinalizeFrameGifs counts the quadwords it detached into it */
+    /* 0x00 */ u32 cqwGif;     /* CloseFrame: FinalizeFrameGifs counts the quadwords it detached into it */
     /* 0x04 */ QW *pqwGif;     /* RenderFrame: the GIF packet SendDmaSyncGsFinish sends (second call) */
     /* 0x08 */ QW *pqwGifBuffer; /* OpenFrame: the buffer AllocStatic hands the GIF stream (the frame's own words, not the detached packet) */
     /* 0x0C */ s32 cqwGifBuffer; /* OpenFrame: its size in quadwords */

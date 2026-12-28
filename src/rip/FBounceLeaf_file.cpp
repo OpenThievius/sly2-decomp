@@ -58,7 +58,7 @@ void InitFallingEffect(DROPLET *effect, QW pos, float radius, SO *target) {
 }
 }
 
-extern "C" void func_001CE9B8(RIP *effect, EMITB *record);
+extern "C" void func_001CE9B8(struct RIP *effect, struct EMITB *record);
 
 /* Takes the shape of the falling effect's impact from its spawn record. */
 extern "C" void CopyFallingEffectImpactShape(DROPLET *effect, EMITB *record)

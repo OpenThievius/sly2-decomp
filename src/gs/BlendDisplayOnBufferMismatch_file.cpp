@@ -248,7 +248,7 @@ void SwapGsBuffers(void)
     LeaveCritSect(&B_002DFB40);
 }
 
-extern "C" int sceGsPutDrawEnv(void *);
+extern "C" int sceGsPutDrawEnv(u64 *draw);
 
 /* After a time of flips in the vertical blank (a movie), sets the drawing environment that goes with the last of them. */
 void RestoreGsBuffers(void)
@@ -269,7 +269,7 @@ void RestoreGsBuffers(void)
             drawenv = &g_dbuff.env0.tagNext;
         else
             drawenv = &g_dbuff.tag0;
-        sceGsPutDrawEnv(drawenv);
+        sceGsPutDrawEnv((u64 *)drawenv);
     }
 }
 
@@ -616,7 +616,7 @@ extern "C" void SendPacketToBothBuffers(QW *packet)
         else
             drawenv = &g_dbuff.env0.tagNext;
         buffer++;
-        sceGsPutDrawEnv(drawenv);
+        sceGsPutDrawEnv((u64 *)drawenv);
         _SendDmaChain(g_2de598, packet);
     } while (buffer < 2);
     func_002417F0(g_2de598, 0, 0);

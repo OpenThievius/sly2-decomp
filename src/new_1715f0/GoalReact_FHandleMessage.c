@@ -7,7 +7,7 @@ struct MSGHIT {
     /* 0x4 */ struct LO *pobj;
 };
 
-s32 Goal_FHandleMessage(struct GOALREACT *goal, s32 msgid, void *pv);
+s32 Goal_FHandleMessage(void *pgoal, int msgid, void *pv);
 void *PstepguardOwnerOfObject(struct LO *plo);
 
 s32 GoalReact_FHandleMessage(struct GOALREACT *goal, s32 msgid, struct MSGHIT *pmsg) {

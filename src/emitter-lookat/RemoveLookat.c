@@ -5,7 +5,7 @@ struct ALO;
 struct XF;
 struct ACT;
 
-s32 FLookatInList(struct LOOKAT *plookat);
+int FLookatInList(struct LOOKAT *plookat);
 void RemoveXfAct(struct ALO *palo, struct XF *pxf, struct ACT *pact);
 
 void RemoveLookat(struct LOOKAT *plookat) {

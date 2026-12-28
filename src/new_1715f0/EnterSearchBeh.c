@@ -2,6 +2,7 @@
 #include "goals.h"
 struct GOAL;
 
+struct GOAL;
 void SetSearchState(struct GOALSEARCH *goal, s32 state);
 void Goal_Activate(struct GOAL *pgoal);
 

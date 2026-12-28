@@ -5,7 +5,7 @@
 #include "so.h"
 #include "oxa.h"
 extern "C" int FIgnoreSoIntersection(SO *a, SO *b);
-extern "C" int FIsGuardInSgs(STEPGUARD *, int);
+extern "C" s32 FIsGuardInSgs(struct STEPGUARD *pguard, s32 sgs);
 extern "C" GOAL *GoalStack_PgoalFind(GOALSTACK *, int);
 extern "C" int IMax(int, int);
 extern "C" int NGuardIgnoreIntersection(STEPGUARD *pguard, SO *pso)

@@ -7,7 +7,7 @@
 extern "C" {
 MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW, QW);
 MATRIX3Q BuildRotateVectorsMatrix(QW, QW);
-QW *PmatLoWorld(void *);
+MATRIX4 *PmatLoWorld(LO *plo);
 extern QW g_2a2dc0;
 }
 
@@ -24,7 +24,7 @@ extern "C" void PrepareBombDetonation(BOMB *pbomb, QW pos, QW up)
     QW from;
     switch (pbomb->field_0x170) {
     case 0:
-        from = PmatLoWorld(pbomb)[2];
+        from = PmatLoWorld(pbomb)->row[2];
         goto rotate;
     case 1: {
         MATRIX3Q built = BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(pbomb->field_0x1C0, g_2a2dc0);
@@ -32,7 +32,7 @@ extern "C" void PrepareBombDetonation(BOMB *pbomb, QW pos, QW up)
         break;
     }
     case 2:
-        from = PmatLoWorld(pbomb)[0];
+        from = PmatLoWorld(pbomb)->row[0];
     rotate: {
         MATRIX3Q built = BuildRotateVectorsMatrix(from, up);
         const MATRIX3Q *pmat = (const MATRIX3Q *)PmatLoWorld(pbomb);

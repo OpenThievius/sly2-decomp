@@ -178,7 +178,7 @@ struct MURRAY : JT {
     /* 0x1AB0 */ void *apasegByIndex[3]; /* SetMurrayAnimBase (90) */
     /* 0x1ABC */ void *pasegCarry; /* SetMurrayAnimBase (90), in state 2 while carrying */
     /* 0x1AC0 */ s32 field_0x1AC0; /* GoalMurrayHold_Deactivate and UpdateMurrayCharge (two readers) */
-    /* 0x1AC4 */ s32 field_0x1AC4; /* UseMurrayGadget (100) copies it to JT field_0x130C */
+    /* 0x1AC4 */ struct ASEG *field_0x1AC4; /* UseMurrayGadget (100) copies it to JT field_0x130C */
     /* 0x1AC8 */ f32 field_0x1AC8; /* InitMurray sets -60 */
     /* 0x1ACC */ s32 field_0x1ACC; /* PostMurrayLoad (15) */
     /* 0x1AD0 */ struct LO *ploA;    /* PlayMurrayEffectA (called from a script step with g_2f7900, the Murray InitMurray stores): moves it to a position unless its grfo bit 60 is set */

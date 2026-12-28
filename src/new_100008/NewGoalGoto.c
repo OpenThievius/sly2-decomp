@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "factory.h"
 
-void ClearGoalTarget(struct GOALTARGET *);
+struct GOALTARGET;
+void ClearGoalTarget(struct GOALTARGET *ptarget);
 extern char D_002CFE20[];
 
 void *NewGoalGoto(void)

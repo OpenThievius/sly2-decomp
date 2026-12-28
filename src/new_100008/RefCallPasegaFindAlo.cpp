@@ -3,7 +3,8 @@
 #include "cref.h"
 #include "lo.h"
 #include "refsplice.h"
-extern "C" BASIC *PasegaFindAlo(LO *, int oid);
+#include "asega.h"
+extern "C" ASEGA *PasegaFindAlo(void *paloRoot, int oid);
 
 extern "C" CRef RefCallPasegaFindAlo(LO *lo, int count, CRef *args)
 {

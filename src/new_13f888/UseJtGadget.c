@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "jtview.h"
 
-void SetJmpState(struct JMP *pjmp, s32 kind, s32 param, void *pvBody);
+void SetJmpState(struct JMP *pjmp, int kind, int param, void *pvBody);
 struct JT;
 void SpendJtGadgetPower(struct JT *jt, int gadget);
 struct ATTACH;

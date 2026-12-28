@@ -4,9 +4,9 @@
 #include "cref.h"
 
 extern "C" {
-CRef *ConstructScriptValueQuadratic(CRef *, float *);
-CRef *ConstructScriptValuePair(CRef *, float *);
-CRef *ConstructScriptValueVector(CRef *, float *);
+CRef *ConstructScriptValueQuadratic(CRef *self, struct CLQ *quadratic);
+CRef *ConstructScriptValuePair(CRef *self, LM *range);
+CRef *ConstructScriptValueVector(CRef *self, struct VECTOR *vector);
 float ReadBufferedFloat(BufferedStream *);
 int ReadBufferedS16(BufferedStream *);
 int ReadBufferedS32(BufferedStream *);
@@ -39,17 +39,17 @@ CRef *LoadRefFromBrx(CRef *pref, unsigned int otyp, BufferedStream *pbis) {
     case 9:
         for (int ig = 0; ig < 3; ig++)
             ag[ig] = ReadBufferedFloat(pbis);
-        ConstructScriptValueQuadratic(pref, ag);
+        ConstructScriptValueQuadratic(pref, (CLQ *)ag);
         break;
     case 10:
         ag[0] = ReadBufferedFloat(pbis);
         ag[1] = ReadBufferedFloat(pbis);
-        ConstructScriptValuePair(pref, ag);
+        ConstructScriptValuePair(pref, (LM *)ag);
         break;
     case 2:
         for (int ig = 0; ig < 3; ig++)
             ag[ig] = ReadBufferedFloat(pbis);
-        ConstructScriptValueVector(pref, ag);
+        ConstructScriptValueVector(pref, (VECTOR *)ag);
         break;
     default:
         if (((int)(otyp & ~0x8000) >> 12) == 1) {

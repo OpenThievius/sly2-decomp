@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "types.h"
 #include "splicenodes.h"
+struct CFrame;
 
 void CFrame_DeletingDestructor(struct CFrame *pframe, unsigned grf);
 

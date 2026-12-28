@@ -1,6 +1,7 @@
 #include "types.h"
 #include "guardspawner.h"
 #include "grfentry.h"
+#include "alloc.h"
 struct SCRIPT;
 struct SW;
 /* the script object made for a kind-1 spawn point */
@@ -13,11 +14,11 @@ struct LO;
 struct SO;
 extern "C" LO *PloNew(int cid, SO *paloParent, int oid, int isplice);
 extern "C" void AddScriptRun(SCRIPT *script, int oid, int field_0x8, int field_0xC);
-extern "C" void *AllocateZeroedFrontMemory(void *);
+extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *request);
 extern "C" void SetAloFreezeMode(LO *plo, int freezeMode);
 extern "C" void PostGuardSpawnerLoad(GUARDSPAWNER *spawner)
 {
-    int req[2];
+    ALLOCREQ req;
     PostLoLoad(spawner);
     for (int ipoint = 0; ipoint < spawner->count; ipoint++) {
         GUARDSPAWNPOINT *point = &spawner->points[ipoint];
@@ -37,9 +38,9 @@ extern "C" void PostGuardSpawnerLoad(GUARDSPAWNER *spawner)
             break;
         }
     }
-    req[0] = spawner->cSlotMax * sizeof(GUARDSPAWNSLOT);
-    req[1] = 0x10;
-    spawner->slots = (GUARDSPAWNSLOT *)AllocateZeroedFrontMemory(req);
+    req.cb = spawner->cSlotMax * sizeof(GUARDSPAWNSLOT);
+    req.cbAlign = 0x10;
+    spawner->slots = (GUARDSPAWNSLOT *)AllocateZeroedFrontMemory(&req);
     SetAloFreezeMode(spawner, 1);
     unsigned flags = spawner->grfSw;
     if (!(flags & 1)) {

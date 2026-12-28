@@ -41,9 +41,9 @@ int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 struct GADGETOBJ;
 int FGadgetObjActive(GADGETOBJ *pgadget);
 void ReleaseGadgetObj(GADGETOBJ *pgadget);
-void RetractAsegaHandle(void *);
+void RetractAsegaHandle(ASEGA **ppasega);
 void SpendJtGadgetPower(JT *, int);
-void ApplyAsegToHandle(void *, void *, float, float, int, void *);
+void ApplyAsegToHandle(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega);
 void SetSwGuardsFrozen(SW *sw, int frozen);
 void SetSwGuardsMode(void *, int);
 struct CLONEPOOL;
@@ -142,7 +142,7 @@ extern "C" void HandleJtMessage(JT *pjt, int msg, void *pv)
                     pjt->field_0x1314 = -1;
                 } else {
                     SpendJtGadgetPower(pjt, pjt->field_0x9BC);
-                    ApplyAsegToHandle((void *)(sptr)pjt->field_0x130C, pjt, 0.0f, 1.0f, 8, &pjt->field_0x1310);
+                    ApplyAsegToHandle(pjt->field_0x130C, (ALO *)pjt, 0.0f, 1.0f, 8, &pjt->field_0x1310);
                     pjt->field_0x1314 = pjt->field_0x9BC;
                 }
             } else if (pjt->field_0x9BC != -1) {

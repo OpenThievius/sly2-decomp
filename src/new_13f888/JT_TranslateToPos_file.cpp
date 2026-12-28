@@ -280,7 +280,7 @@ extern "C" void JT_OnPoActive(JT *pjt, s32 fActive) {
     OnPoActive(pjt, fActive);
     pjt->Slot105();
     if (fActive == 0) {
-        RetractAsegaHandle((ASEGA **)&pjt->field_0x1310);
+        RetractAsegaHandle(&pjt->field_0x1310);
         pjt->field_0x1314 = -1;
     }
 }

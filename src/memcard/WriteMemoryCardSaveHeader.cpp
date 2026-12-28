@@ -19,7 +19,7 @@ struct ICONSYS {
     char reserved3[512];
 };
 extern "C" {
-void ConvertAsciiToSjis(const char *src, unsigned short *dest);
+extern "C" void ConvertAsciiToSjis(const unsigned char *src, unsigned short *dest);
 char *strcpy(char *destination, const char *source);
 int sprintf(char *, const char *, ...);
 }
@@ -66,7 +66,7 @@ extern "C" int WriteMemoryCardSaveHeader(SAVE *save, const char *directory, cons
     icon.ambientColor[0] = 0.5f;
     icon.ambientColor[1] = 0.5f;
     icon.ambientColor[2] = 0.5f;
-    ConvertAsciiToSjis(title, icon.title);
+    ConvertAsciiToSjis((const unsigned char *)title, icon.title);
     strcpy(icon.listIconName, "memcard_icon.ico");
     strcpy(icon.copyIconName, "memcard_icon.ico");
     strcpy(icon.deleteIconName, "memcard_icon.ico");

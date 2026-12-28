@@ -2,9 +2,10 @@
 #include "murray.h"
 #include "act.h"
 #include "sly2.h"
+struct JOBMGR;
 extern "C" {
 extern ACT g_jobmgr;
-extern "C" void bevy_camera_follow_activity(void *mgr, int event, void *arg);
+extern "C" void bevy_camera_follow_activity(JOBMGR *mgr, int event, void *arg);
 struct JT;
 void SpendJtGadgetPower(JT *jt, int gadget);
 struct ATTACH;
@@ -16,7 +17,7 @@ void SetMurrayChargeState(MURRAY *pmurray, int state);
 extern "C" void UseMurrayGadget(MURRAY *pmurray, int gadget)
 {
     g_jobmgr.priority = gadget;
-    bevy_camera_follow_activity(&g_jobmgr, 0x3C, pmurray);
+    bevy_camera_follow_activity((JOBMGR *)&g_jobmgr, 0x3C, pmurray);
     switch (gadget) {
     case 0x14:
         SpendJtGadgetPower(pmurray, gadget);

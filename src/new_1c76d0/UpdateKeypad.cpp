@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "keypad.h"
 extern "C" {
-int FIsJsgActive(int);
+s32 FIsJsgActive(struct JSG *jsg);
 void SetVaultOpen(int);
 struct SO;
 void UpdateSo(SO *pso);

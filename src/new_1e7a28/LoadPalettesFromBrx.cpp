@@ -7,7 +7,7 @@ extern "C" int B_003DCF9C;
 struct BufferedStream;
 extern "C" u16 ReadBufferedU16(BufferedStream *stream);
 extern "C" void *AllocateZeroedBackMemory(ALLOCREQ *);
-extern "C" void LoadPaletteFromBrx(void *, PALETTE *);
+extern "C" void LoadPaletteFromBrx(BufferedStream *pbis, PALETTE *ppalette);
 
 extern "C" void LoadPalettesFromBrx(BufferedStream *pbis)
 {

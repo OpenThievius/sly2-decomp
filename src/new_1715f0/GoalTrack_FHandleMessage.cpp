@@ -8,7 +8,7 @@ extern "C" int GoalAnim_FHandleMessage(GOALANIM *goal, int message, ANIMEVENTMSG
 struct ASEGA;
 struct ANIMREF;
 extern "C" ASEGA *PasegaFromAnimref(ANIMREF *pref);
-extern "C" void EndJumperFlight(void *);
+extern "C" void EndJumperFlight(JUMPER *pjumper);
 extern "C" int GoalTrack_FHandleMessage(GOALTRACK *pgoal, int nMsg, ANIMEVENTMSG *pmsg)
 {
     if (nMsg == 9 && pgoal->panimref != 0 && PasegaFromAnimref(pgoal->panimref) == ((ASEGMSG *)pmsg)->pasega) {
@@ -21,7 +21,7 @@ extern "C" int GoalTrack_FHandleMessage(GOALTRACK *pgoal, int nMsg, ANIMEVENTMSG
             return 1;
         case 0x30:
             pgoal->fTrackTarget = 0;
-            EndJumperFlight(pgoal->panimref->pinst);
+            EndJumperFlight((JUMPER *)pgoal->panimref->pinst);
             return 1;
         }
     }

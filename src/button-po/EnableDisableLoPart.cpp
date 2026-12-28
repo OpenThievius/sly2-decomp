@@ -1,10 +1,11 @@
 #include "sly2.h"
 #include "so.h"
+#include "alo.h"
 struct SW; struct LO; struct ALO;
 extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
-extern "C" void EnableAloPart(void*, int);
-extern "C" void DisableAloPart(void*, int);
+extern "C" void EnableAloPart(SO *pso, int alo);
+extern "C" void DisableAloPart(SO *pso, int alo);
 extern "C" void EnableDisableLoPart(SW* psw, int fShow, int oid, int oidGlob, ALO* paloDefault, LO* ploContext, LO *ploUnused)
 {
     ALO* palo;

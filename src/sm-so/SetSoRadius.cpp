@@ -2,7 +2,8 @@
 #include "dl.h"
 #include "sly2.h"
 #include "so.h"
-extern "C" void ReinsertSwRoot(void *, int);
+#include "sw.h"
+extern "C" void ReinsertSwRoot(SW *psw, DLE *proot);
 extern char g_sw;
 extern "C" void SetSoRadius(SO *pso, float radius)
 {
@@ -13,7 +14,7 @@ extern "C" void SetSoRadius(SO *pso, float radius)
         AddAloToRenderTree(pso);
     }
     if (pso->psoParent == 0 && ((unsigned)(pso->grfo >> 60) & 1)) {
-        ReinsertSwRoot(&g_sw, pso->proot);
+        ReinsertSwRoot((SW *)&g_sw, (DLE *)pso->proot);
     }
     for (LO *plo = (LO *)pso->dlChild.head; plo; plo = plo->ploNext) {
         if (radius < plo->radius) {

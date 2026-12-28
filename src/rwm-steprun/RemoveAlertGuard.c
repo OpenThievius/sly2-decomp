@@ -2,7 +2,7 @@
 #include "guard.h"
 
 void CopyAb__FPvT0Ui(void *pvDest, void *pvSource, u32 cb);
-s32 IndexOfAlertGuard(struct ALERT *, struct STEPGUARD *);
+int IndexOfAlertGuard(struct ALERT *owner, struct STEPGUARD *guard);
 
 void RemoveAlertGuard(struct ALERT *palert, struct STEPGUARD *pguard) {
     s32 index;

@@ -1,7 +1,7 @@
 #include "sly2.h"
 #include "guard.h"
 struct STEPGUARD;
-extern "C" void ResetAnimref(ANIMREF *, STEPGUARD *);
+extern "C" void ResetAnimref(struct ANIMREF *ref, struct STEPGUARD *pguard);
 extern "C" void BindAnimref(ANIMREF *, STEPGUARD *);
 extern "C" void SetAnimrefArrayOidAndBind(STEPGUARD *guard, unsigned grfAref, int oid, int grf, ANIMREF *aaref)
 {

@@ -11,8 +11,9 @@
 struct SENSOREVENT { SENSORENTRY *entry; s32 *state; s32 *stateNew; };
 extern "C" {
 extern char g_jobmgr;
+struct JOBMGR;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
-void bevy_camera_follow_activity(void *mgr, int event, void *arg);
+void bevy_camera_follow_activity(JOBMGR *mgr, int event, void *arg);
 
 /* Changes the state of an object the sensor watches: tells the script first, then the game when a character's sensor sees it. */
 void SetSensorEntryState(SENSOR *sensor, SENSORENTRY *entry, int stateNew)
@@ -31,7 +32,7 @@ void SetSensorEntryState(SENSOR *sensor, SENSORENTRY *entry, int stateNew)
     if (stateNew == SENSOR_STATE_SENSED) {
         SO *watcher = sensor->psoParent;
         if (watcher != 0 && FIsBasicDerivedFrom((BASIC *)watcher, CLASS_ID_STEP) != 0)
-            bevy_camera_follow_activity(&g_jobmgr, EVENT_TARGET_SEEN, watcher);
+            bevy_camera_follow_activity((JOBMGR *)&g_jobmgr, EVENT_TARGET_SEEN, watcher);
     }
 }
 }

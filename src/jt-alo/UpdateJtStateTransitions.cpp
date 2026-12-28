@@ -49,7 +49,7 @@ void GetPathPosFromS(struct CRV *pcrv, QW *ppos, QW *pnormTangent, f32 s);
 unsigned GrfbtnJtGadget(JT *, int);
 s32 GrfbtnVjoyPressedWithin(JOY *pjoy, u32 grfbtn, f32 dtWithin);
 MATRIX3Q LoadRotateMatrixRad(QW, float);
-QW *PmatLoWorld(void *);
+MATRIX4 *PmatLoWorld(LO *plo);
 struct LO;
 s128 PosLoWorld(LO *plo);
 f32 SMaxCrv(struct CRV *crv);
@@ -164,7 +164,7 @@ extern "C" void UpdateJtStateTransitions(SLY *psly)
                 SetJmpState((JMP *)psly->PvJmp(), 1, 0, 0);
             } else if (psly->pjoy->grfbtn & GrfbtnJtGadget(psly, 0x19)) {
                 if (psly->field_0x18D0 == 0xD) {
-                    int fBackward = LaneX(DotProduct(psly->GetVelocityVec(), *PmatLoWorld(psly))) < D_FLT_002BF354;
+                    int fBackward = LaneX(DotProduct(psly->GetVelocityVec(), *(QW *)PmatLoWorld(psly))) < D_FLT_002BF354;
                     if (fBackward)
                         SetJtState(psly, 0, -1);
                 }

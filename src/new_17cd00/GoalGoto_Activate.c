@@ -3,6 +3,8 @@
 #include "sly2.h"
 struct GOAL;
 
+struct GOAL;
+struct STEPGUARD;
 void AddGuardSgs(struct STEPGUARD *pguard, int sgs);
 void GoalGoto_Replan(struct GOALGOTO *goal);
 void GoalGoto_SetState(struct GOALGOTO *goal, int newState);

@@ -2,11 +2,12 @@
 #include "dprize.h"
 #include "sw.h"
 #include "clock.h"
+#include "po.h"
 
 extern "C" {
 extern SW g_sw;
 int CpmagnetFindSwCollectors(SW *psw, int cpmagnetMax, void **apmagnet);
-int FCheckDprizeMagnet(DPRIZE *pdprize, void *pmagnet);
+int FCheckDprizeMagnet(DPRIZE *pdprize, MAGNET *pmagnet);
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 }
@@ -24,7 +25,7 @@ extern "C" void CheckDprizeCollect(DPRIZE *pdprize)
     for (int ipmagnet = 0; ipmagnet < cpmagnet; ipmagnet++) {
         if (ipmagnet > 0 && !FIsBasicDerivedFrom(pdprize, 0x5B))
             break;
-        if (FCheckDprizeMagnet(pdprize, apmagnet[ipmagnet]))
+        if (FCheckDprizeMagnet(pdprize, (MAGNET *)apmagnet[ipmagnet]))
             break;
     }
 }

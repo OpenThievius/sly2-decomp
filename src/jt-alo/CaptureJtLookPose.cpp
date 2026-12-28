@@ -3,9 +3,10 @@
 #include "sly.h"
 #include "asega.h"
 #include "vu0inline.h"
+#include "types.h"
 extern "C" float TFindAsegLabel__FP4ASEG3OID(void *, int);
 extern "C" void PredictAsegEffect(ASEG *paseg, ALO *paloRoot, float t, float svt, XF *pxfLeaf, XF *pxfBasis, MATRIX4 *pmat, MATRIX4 *pmatRate);
-extern "C" QW DecomposeRotateMatrixEuler(MATRIX4 *);
+extern "C" QW DecomposeRotateMatrixEuler(MATRIX3 *pmat);
 extern "C" MATRIX4 InvertMatrix4Affine(MATRIX4 *);
 extern "C" void CaptureJtLookPose(SLY *psly)
 {
@@ -22,7 +23,7 @@ extern "C" void CaptureJtLookPose(SLY *psly)
     psly->posLookReach = matReach.row[3];
     PredictAsegEffect(psly->pasegLook, (ALO *)psly, psly->tLookLabel, 0.0f, psly->pxfCane, psly->pxfRoot, &matCane, 0);
     psly->posLookCane = matCane.row[3];
-    psly->eulLookCane = DecomposeRotateMatrixEuler(&matCane);
+    psly->eulLookCane = DecomposeRotateMatrixEuler((MATRIX3 *)&matCane);
     MATRIX4 matInv = InvertMatrix4Affine(&matCane);
     psly->posLookLocal = TransformPoint(psly->posLookPart, matInv.row[0], matInv.row[1], matInv.row[2], matInv.row[3]);
 }

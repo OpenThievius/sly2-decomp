@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "goals.h"
 #include "jtview.h"
+struct GOALSTACK;
+struct GOAL;
 
 struct GOAL *GoalStack_PgoalFind(struct GOALSTACK *stack, int cid);
 

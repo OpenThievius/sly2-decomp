@@ -13,6 +13,9 @@
 #include "sly2.h"
 #include "clq.h"
 #include "sdk_api.h"
+struct JOBMGR;
+struct SW;
+struct PO;
 
 #define STATIC_INIT_PRIORITY 0xFFFF // the priority g++ gives static constructors without one
 
@@ -113,8 +116,8 @@ extern "C" void TriggerRumbleRumk__FP6RUMBLE4RUMKf(RUMBLE *, s32, f32);
 void CopyAb(void *, void *, unsigned int);
 extern "C" void ReadAnalogStick(JOY *, u8, u8, f32 *, f32 *, f32 *, u8 *, u8 *, s32 *, LM *);
 extern "C" void AdvanceButtonCodes(CODELIST *codes, JOY *joy, unsigned short previousButtons);
-extern "C" s32 PpoSwFocusBase(void *);
-extern "C" void bevy_camera_follow_activity(void *, s32, s32);
+extern "C" PO *PpoSwFocusBase(SW *psw);
+extern "C" void bevy_camera_follow_activity(JOBMGR *mgr, int event, void *arg);
 
 extern "C" CODELIST D_002DDEC0;
 extern "C" char D_003DD490[];
@@ -429,7 +432,7 @@ extern "C" s32 PollPadInput(JOY *self)
             self->tInput = g_2dded0.tReal;
             self->dtIdle = 0;
             if (g_2dded0.tReal - D_002DEB30.tLast > CAMERA_ACTIVITY_INTERVAL) {
-                bevy_camera_follow_activity(&D_002DEB30, CAMERA_ACTIVITY_INPUT, PpoSwFocusBase(D_003DD490));
+                bevy_camera_follow_activity((JOBMGR *)&D_002DEB30, CAMERA_ACTIVITY_INPUT, PpoSwFocusBase((SW *)D_003DD490));
                 D_002DEB30.tLast = g_2dded0.tReal;
             }
         } else {

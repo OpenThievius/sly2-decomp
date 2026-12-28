@@ -12,7 +12,7 @@
 extern "C" {
 extern SW g_sw;
 extern VECTOR g_2a2da0;
-void func_001F5990(SWARM *swarm, GEOM *other, int a2, void *a3, void *a4, XP **ppxpFirst);
+void func_001F5990(struct SO *pso, struct GEOM *pgeom, int cbsp, void *absp, void *pbspLast, void *ptarget);
 int ClsgClipEdgeToSphere__FP6VECTORfT0T0iP3LSG(QW, float, QW, QW, int, LSG *);
 void PxpAdd(SW *, GEOM *, GEOM *, QW, QW, int, void *, int, float, XP **);
 void Swarm_AddSoCustomXps(SWARM *swarm, GEOM *other, int a2, void *a3, void *a4, XP **ppxpFirst)

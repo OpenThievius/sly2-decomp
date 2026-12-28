@@ -6,7 +6,7 @@
 #include "matrix3q.h"
 #include "vu0inline.h"
 extern SW g_sw;
-extern "C" void NormalizeRotateMatrix3__FP7MATRIX3(MATRIX3 *);
+extern "C" void NormalizeRotateMatrix3__FP7MATRIX3(MATRIX3Q *pmat);
 extern "C" void WakeXf(SO *pso, XF *pxf);
 
 /* turns the solid object so that its angular transform has the world rotation `target` */
@@ -21,7 +21,7 @@ extern "C" void RotateSoToMat(SO *pso, const MATRIX3Q *target)
         parent.row[0] = world->row[0];
         parent.row[1] = world->row[1];
         parent.row[2] = world->row[2];
-        NormalizeRotateMatrix3__FP7MATRIX3((MATRIX3 *)&parent);
+        NormalizeRotateMatrix3__FP7MATRIX3((MATRIX3Q *)&parent);
     } else {
         memset(&parent, 0, sizeof(parent));
         ((MATRIX3 *)&parent)->mat[2][2] = 1.0f;

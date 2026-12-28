@@ -2,7 +2,7 @@
 #include "goals.h"
 
 s32 GoalGoto_FArrived(struct GOALGOTO *pgoal);
-void GoalFollowCurve_Advance(struct GOALFOLLOWCURVE *pgoal, s32 force);
+void GoalFollowCurve_Advance(struct GOALFOLLOWCURVE *pgoal, int force);
 void Goal_Update(struct GOAL *pgoal);
 
 void GoalFollowCurve_Update(struct GOALFOLLOWCURVE *pgoal) {

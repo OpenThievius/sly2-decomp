@@ -13,7 +13,7 @@ extern "C" int sprintf(char *, const char *, ...);
 extern "C" char *strcpy(char *, const char *);
 struct PO;
 extern "C" PO *PpoSwFocusBase(SW *psw);
-extern "C" int IslotJtGadget(void *, int);
+extern "C" int IslotJtGadget(JT *self, int gadget);
 extern "C" char *PchzStringFromId(SW *psw, int id);
 
 extern "C" void GetGadgetMenuText(char *pchz)
@@ -29,7 +29,7 @@ extern "C" void GetGadgetMenuText(char *pchz)
         return;
     }
     GADGETMENUENTRY *pgme = GadgetMenu_PgmeFind(&g_gadgetmenu, g_gadgetmenu.gadget);
-    int islot = IslotJtGadget(PpoSwFocusBase(&g_sw), g_gadgetmenu.gadget);
+    int islot = IslotJtGadget((JT *)PpoSwFocusBase(&g_sw), g_gadgetmenu.gadget);
     if ((pgme->flags & GADGETMENUFLAG_Equippable) != 0 && islot < 0) {
         strcpy(achzHint, PchzStringFromId(&g_sw, 0xE1 + TEXT_ID_SHIFT));
         pchzDesc = RO_002A7A10;

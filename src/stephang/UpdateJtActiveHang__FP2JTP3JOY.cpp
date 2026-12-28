@@ -28,7 +28,7 @@ void SetJtState(SLY *psly, int jtsNew, int jtbsNew);
 void WakeSo(SO *);
 s32 GrfbtnVjoyPressedWithin(JOY *pjoy, u32 grfbtn, f32 dtWithin);
 void ClearVjoyPresses(JOY *, int);
-void StartBinoc(void *, int, int, int);
+void StartBinoc(BINOC *binoc, int mode, void *so, void *blot);
 void ReblendAsegbl(ASEGBL *);
 extern QW g_2a2dc0;
 extern SMP D_002BF570;
@@ -153,7 +153,7 @@ extern "C" void UpdateJtActiveHang__FP2JTP3JOY(SLY *psly, JOY *)
     if (GrfbtnVjoyPressedWithin(psly->pjoy, 0x400, 0.15f)) {
         if (psly->FCanUseGadget(3)) {
             ClearVjoyPresses(psly->pjoy, 0x400);
-            StartBinoc(psly->PvBinoc(), 0, 0, 0);
+            StartBinoc((BINOC *)psly->PvBinoc(), 0, 0, 0);
         }
     }
 

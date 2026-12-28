@@ -2,8 +2,8 @@
 #include "goalpatrol.h"
 #include "sw.h"
 extern "C" {
-int FGoalAnimDone(GOAL *);
-int FGoalReactDone(GOAL *);
+s32 FGoalAnimDone(struct GOALANIM *goal);
+s32 FGoalReactDone(struct GOALREACT *goal);
 s32 GoalFollowCrv_FAtEnd(GOALFOLLOWCRV *pgoal);
 PO *PpoSwFocusBase(SW *);
 struct NOTICE;
@@ -69,7 +69,7 @@ extern "C" void GoalPatrol_Update(GOALPATROL *pgoal)
                 GoalPatrol_SetState(pgoal, GOALPATROLSTATE_Hold);
                 break;
             }
-            if (FGoalAnimDone(pgoal->pgoalChild) != 0)
+            if (FGoalAnimDone((GOALANIM *)pgoal->pgoalChild) != 0)
                 GoalPatrol_SetState(pgoal, GOALPATROLSTATE_Watch);
             break;
         case GOALPATROLSTATE_React:
@@ -77,7 +77,7 @@ extern "C" void GoalPatrol_Update(GOALPATROL *pgoal)
                 GoalPatrol_SetState(pgoal, GOALPATROLSTATE_Hold);
                 break;
             }
-            if (FGoalReactDone(pgoal->pgoalChild) != 0)
+            if (FGoalReactDone((GOALREACT *)pgoal->pgoalChild) != 0)
                 GoalPatrol_SetState(pgoal, GOALPATROLSTATE_Watch);
             break;
         case GOALPATROLSTATE_Hold:

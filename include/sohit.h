@@ -7,6 +7,8 @@
 #include "po.h"
 #include "lm.h"
 
+struct SMA;
+
 struct SOHIT : PO {
     virtual void Slot82(int arg);       /* 82: RefCallSlot290 (the Splice binding of classes 71 to 76) passes one word (Splice type 0x2030) */
     virtual void Slot83();              /* 83: SoHit_PostLoad calls it after PostSoLoad, without arguments; so does RefCallSlot298 (Splice) */
@@ -16,7 +18,7 @@ struct SOHIT : PO {
     /* 0x18C */ s32 fTouchQueued; /* SoHit_Reset (SoHit_RemoveLoHierarchy) clears it, SoHit_QueueTouch tests and sets it, SoHit_ResetState tests it: all three SOHIT methods */
     /* 0x190 */ void *pexpl;   /* reader: SoHit_Kill (a method of SOHIT) passes it to SendEmptyMessage when set */
     /* 0x194 */ s32 hAsega;     /* SoHit_SetAnimEntry, SoHit_FAnimDone: the playing animation's handle */
-    /* 0x198 */ s32 hSma;       /* the same two: the SM's handle */
+    /* 0x198 */ struct SMA *hSma; /* the same two: the SM's handle */
     u8 unknown_0x19C[0x4];
     /* 0x1A0 */ QW vecKnock;    /* SoHit_Init (a method) copies the constants at 0x2BE7D0 here: 300.0, 50.0, 0, 0 */
     /* 0x1B0 */ LM lmKnock;      /* the range of the knockback speed (SoHit_FTakeHit); SoHit_Init copies 0.0 and 800.0 here */

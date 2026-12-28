@@ -2,7 +2,7 @@
 #include "cplcy.h"
 #include "so.h"
 extern "C" {
-void DeactivateCplcy(struct CPLCY *policy, struct SO *pso, struct CPSOURCE *pv);
+extern "C" void DeactivateCplcy(struct CPLCY *policy, struct SO *pso, void *pv);
 void SetResetFlag__FP2CM(struct CM *);
 extern struct CM g_cm;
 

@@ -144,7 +144,7 @@ void RecalcSwXpMovement(SW *psw, int cpxp, XP **apxp) {
 /* GEOM, under the name ClsgClipSoAllEdges takes it by */
 struct SOGEOM : GEOM {};
 
-extern "C" int ClsgClipEdgeToBsp(BSP *, int, QW, QW, int, LSG *);
+extern "C" int ClsgClipEdgeToBsp(BSP *pbsp, BSP *pbspMax, QW pos0, QW pos1, int clsgMax, LSG *alsg);
 
 int ClsgClipSoAllEdges(SW *psw, SOGEOM *pgeomOther, SOGEOM *pgeom, BSP *pbsp, int clsgMax, LSG *alsg) {
     int ilsgNew = 0;
@@ -154,7 +154,7 @@ int ClsgClipSoAllEdges(SW *psw, SOGEOM *pgeomOther, SOGEOM *pgeom, BSP *pbsp, in
     int iedge = pgeom->shapeWorld.cedge;
     while (--iedge >= 0) {
         GEOMEDGE *pedge = &aedge[iedge];
-        clsg += ClsgClipEdgeToBsp(pbsp, BSP_NO_LAST, apos[pedge->aipos[0]], apos[pedge->aipos[1]], clsgMax - clsg, &alsg[clsg]);
+        clsg += ClsgClipEdgeToBsp(pbsp, (BSP *)BSP_NO_LAST, apos[pedge->aipos[0]], apos[pedge->aipos[1]], clsgMax - clsg, &alsg[clsg]);
         while (ilsgNew < clsg) {
             alsg[ilsgNew].pedge = pedge;
             ilsgNew++;
@@ -185,7 +185,7 @@ extern "C" int ClsgClipSoBspEdges(SW *psw, GEOM *pgeomOther, GEOM *pgeom, int ch
                     GEOMSURF *psurfOther = asurf + pedge->aisurf[1];
                     if (!(psurfOther->grf & SURF_HIT))
                         continue;
-                    clsg += ClsgClipEdgeToBsp(pgeomOther->bsp.absp, BSP_NO_LAST, apos[pedge->aipos[0]], apos[pedge->aipos[1]], clsgMax - clsg, &alsg[clsg]);
+                    clsg += ClsgClipEdgeToBsp(pgeomOther->bsp.absp, (BSP *)BSP_NO_LAST, apos[pedge->aipos[0]], apos[pedge->aipos[1]], clsgMax - clsg, &alsg[clsg]);
                     while (ilsgNew < clsg) {
                         alsg[ilsgNew].pedge = pedge;
                         ilsgNew++;
@@ -561,7 +561,7 @@ extern "C" void bevy_physics_sphere_1a9108(BSP *pbsp, BSP *pbspMax, float radius
                 LSG alsg[16];
                 const QW &normal = psurf->normal;
                 QW posEnd = ScaleAddX(pos, normal, VectorHolderFromFloat(radius + 1.0f).m_q);
-                if (ClsgClipEdgeToBsp(pbspNext - 1, BSP_NO_LAST, posEnd, pos, 16, alsg) > 0 && uMax < alsg[0].as[0]) {
+                if (ClsgClipEdgeToBsp(pbspNext - 1, (BSP *)BSP_NO_LAST, posEnd, pos, 16, alsg) > 0 && uMax < alsg[0].as[0]) {
                     uMax = alsg[0].as[0];
                     QW dpos = VectorSub(posEnd, pos);
                     psbi->pos = alsg[0].apos[0];
@@ -680,7 +680,7 @@ extern "C" int CsbiIntersectSphereBsp__FP6VECTORfiP3BSPT3P4GEOMiP3SBI(QW posCent
         posOut.q = ScaleAddXScaleFirst(posCenter, pbsp->psurf->normal, scaleOut.m_q);
         VectorHolder scaleIn = VectorHolderFromFloat(-radius);
         posIn.q = ScaleAddXScaleFirst(posCenter, pbsp->psurf->normal, scaleIn.m_q);
-        int clsg = ClsgClipEdgeToBsp(pbspNext, BSP_NO_LAST, posOut.q, posIn.q, 16, alsg);
+        int clsg = ClsgClipEdgeToBsp(pbspNext, (BSP *)BSP_NO_LAST, posOut.q, posIn.q, 16, alsg);
         int ilsg;
         for (ilsg = 0; ilsg < clsg; ilsg++) {
             LSG *plsg = &alsg[ilsg];

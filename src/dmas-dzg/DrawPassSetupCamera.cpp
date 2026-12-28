@@ -8,7 +8,7 @@ extern "C" {
 void AddDmaCallTag(DMAS *dmas, QW *chain);
 sptr WriteVifFlush(VIFS *vifs);
 void AddVifDirect__4VIFSiP2QWi(VIFS *vifs, s32 quadwordCount, QW *data, s32 interrupt);
-void bevy_camera_cm_14f768(void *, int, int, void *, void *);
+void bevy_camera_cm_14f768(CM *pcm, int eye, const MATRIX4 *proj, MATRIX4 *out, MATRIX4 *view);
 void BeginVu1ProgramA(void *, int, int);
 extern char g_afrm[];
 extern QW g_gifsClearDepth[];
@@ -45,9 +45,9 @@ void DrawPassSetupCamera(VIFS *pvifs, int forwardedFirst, int forwardedSecond) {
     pvifs->AddVifUnpack(UPK_V4_32, 2, params, 0);
     if (g_sw.field_0x3E38 != 0) {
         if (g_2dea4c == (void *)g_afrm) {
-            bevy_camera_cm_14f768(&g_cm, 1, 0, mat, mat + 4);
+            bevy_camera_cm_14f768(&g_cm, 1, 0, (MATRIX4 *)mat, (MATRIX4 *)(mat + 4));
         } else {
-            bevy_camera_cm_14f768(&g_cm, 2, 0, mat, mat + 4);
+            bevy_camera_cm_14f768(&g_cm, 2, 0, (MATRIX4 *)mat, (MATRIX4 *)(mat + 4));
         }
     } else {
         MATRIX4 *proj = &g_cm.matClip;

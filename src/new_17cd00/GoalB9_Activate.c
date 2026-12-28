@@ -3,7 +3,7 @@
 #include "sly2.h"
 struct GOAL;
 
-void GoalB9_SetState(struct GOALB9 *pgoal, s32 state);
+void GoalB9_SetState(struct GOALB9 *pgoal, int state);
 void Goal_Activate(struct GOAL *pgoal);
 
 void GoalB9_Activate(struct GOALB9 *pgoal) {

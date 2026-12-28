@@ -3,7 +3,7 @@
 
 void Goal_Deactivate(struct GOAL *goal);
 void RemoveGuardSgs(struct STEPGUARD *guard, s32 sgs);
-void GoalReact_SetState(struct GOALREACT *goal, s32 state);
+void GoalReact_SetState(struct GOALREACT *pgoal, int state);
 
 void GoalReact_Deactivate(struct GOALREACT *goal) {
     Goal_Deactivate(goal);

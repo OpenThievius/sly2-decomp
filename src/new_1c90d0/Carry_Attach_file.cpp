@@ -13,7 +13,7 @@
 #include "carrypart.h"
 #include "rows3.h"
 
-extern "C" void ReleaseAct(void *);
+extern "C" void ReleaseAct(ACT **ppact);
 
 struct JT;
 extern "C" CARRYANCHOR *PloFindCarryAnchor(JT *pjt, LO *ploContext);
@@ -31,7 +31,7 @@ extern "C" void SetSoCnstrForce(SO *, int);
 
 extern "C" void SetSoCnstrTorque(SO *, int);
 
-extern "C" QW GetXfDofValue(void *, void *);
+extern "C" QW GetXfDofValue(XF *pxf, float *mat);
 
 struct ACT1;
 struct ALO;
@@ -43,9 +43,9 @@ extern "C" void FadeAloIn(SO *, float);
 extern "C" void Carry_Attach(CARRYPART *pcarry, SO *so)
 {
     if (so == pcarry->attached) return;
-    ReleaseAct(&pcarry->act94);
-    ReleaseAct(&pcarry->act98);
-    ReleaseAct(&pcarry->act9C);
+    ReleaseAct((ACT **)&pcarry->act94);
+    ReleaseAct((ACT **)&pcarry->act98);
+    ReleaseAct((ACT **)&pcarry->act9C);
     MATRIX4 matSource;
     LO *source = pcarry->source;
     void *xfSource = source->Slot32(&matSource);
@@ -63,9 +63,9 @@ extern "C" void Carry_Attach(CARRYPART *pcarry, SO *so)
         SetSoCnstrTorque(so, 1);
     }
     void *xf = so->pxfLinear;
-    pcarry->act98 = CreateXfAct1((ALO *)so, (XF *)xf, 5, 0, 2, GetXfDofValue(xf, xf));
+    pcarry->act98 = CreateXfAct1((ALO *)so, (XF *)xf, 5, 0, 2, GetXfDofValue((XF *)xf, (float *)xf));
     xf = so->pxfAngular;
-    pcarry->act9C = CreateXfAct1((ALO *)so, (XF *)xf, 5, 0, 2, GetXfDofValue(xf, xf));
+    pcarry->act9C = CreateXfAct1((ALO *)so, (XF *)xf, 5, 0, 2, GetXfDofValue((XF *)xf, (float *)xf));
     FadeAloIn(so, 0.25f);
     pcarry->attached = so;
 }
@@ -112,9 +112,9 @@ extern "C" void Carry_PutDown(CARRYPART *pcarry, LO *target)
 {
     if (!pcarry->attached) return;
     Carry_SetState(pcarry, -1);
-    ReleaseAct(&pcarry->act94);
-    ReleaseAct(&pcarry->act98);
-    ReleaseAct(&pcarry->act9C);
+    ReleaseAct((ACT **)&pcarry->act94);
+    ReleaseAct((ACT **)&pcarry->act98);
+    ReleaseAct((ACT **)&pcarry->act9C);
     if (target->psoParent) {
         MATRIX4 matXf;
         void *xf = target->Slot32(&matXf);

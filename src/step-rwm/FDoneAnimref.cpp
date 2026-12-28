@@ -3,11 +3,12 @@
 #include "stepguard.h"
 #include "sma.h"
 extern "C" {
+struct DIRANIM;
 s32 FAsegaGone(ASEGA *asega);
 int FSmaRetracted(SMA *);
 struct JUMPER;
 s32 FJumperDone(struct JUMPER *pjumper);
-int FDirAnimStopped(void *);
+s32 FDirAnimStopped(DIRANIM *pdiranim);
 }
 
 int FDoneAnimref(ANIMREF *ref)
@@ -24,7 +25,7 @@ int FDoneAnimref(ANIMREF *ref)
         result = ref->pinst == 0 || FJumperDone((JUMPER *)ref->pinst);
         break;
     case 3:
-        result = ref->pinst == 0 || FDirAnimStopped(ref->pinst);
+        result = ref->pinst == 0 || FDirAnimStopped((DIRANIM *)ref->pinst);
         break;
     case -1:
     default:

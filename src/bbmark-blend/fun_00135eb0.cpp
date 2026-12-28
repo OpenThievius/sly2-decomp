@@ -2,9 +2,11 @@
 #include "bentley.h"
 #include "geom.h"
 #include "xp.h"
+struct JTPIPE;
+struct ATTACH;
 extern "C" void AddSafePointOnGeom(void *plist, GEOM *pgeom, QW pos);
-extern "C" void AddAttachSafePoint(void *);
-extern "C" void UpdateJtPipeLook(void *);
+extern "C" void AddAttachSafePoint(ATTACH *pattach);
+extern "C" void UpdateJtPipeLook(JTPIPE *pjtpipe);
 
 extern "C" void func_00135EB0(BENTLEY *pbentley)
 {
@@ -23,10 +25,10 @@ extern "C" void func_00135EB0(BENTLEY *pbentley)
         break;
     }
     case 3:
-        AddAttachSafePoint(pbentley->PvAttach());
+        AddAttachSafePoint((ATTACH *)pbentley->PvAttach());
         break;
     case 13:
-        UpdateJtPipeLook(pbentley->PvPipe());
+        UpdateJtPipeLook((JTPIPE *)pbentley->PvPipe());
         break;
     }
 }

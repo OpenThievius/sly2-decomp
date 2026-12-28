@@ -1063,18 +1063,18 @@ extern "C" void func_001FEED0(SNDSYSTEM *self)
     }
 }
 
-extern "C" void SetAmbSlotPan(s32, s32, s32);
+extern "C" void SetAmbSlotPan(STREAMAMB *amb, unsigned slot, int degrees);
 
-extern "C" void SetAmbSlotVolume_1FF108(s32, s32, f32);
+extern "C" void SetAmbSlotVolume_1FF108(STREAMAMB *, s32, f32);
 
 extern "C" s32 IFindSndStream_1FF108(SNDSYSTEM *, s32);
 
 extern "C" SNDSYSTEM g_sndsystem_1FF108;
 
 /* sets the volume and pan of the slot of pambC that plays stream id */
-extern "C" void SetSndStreamVolumePan(f32 volume, s32 unused0, s32 id, s32 pan) {
+extern "C" void SetSndStreamVolumePan(BASIC *unused, s32 id, f32 volume, s32 pan) {
     s32 slot = IFindSndStream_1FF108(&g_sndsystem_1FF108, id);
-    s32 owner = g_sndsystem_1FF108.field_0x228;
+    STREAMAMB *owner = g_sndsystem_1FF108.pambC;
     SetAmbSlotVolume_1FF108(owner, slot, volume);
     SetAmbSlotPan(owner, slot, pan);
 }

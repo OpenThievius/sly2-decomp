@@ -5,7 +5,7 @@
 #include "oxa.h"
 #include "bsp.h"
 extern "C" void func_001F5990(struct SO *pso, GEOM *geom, int cbsp, void *absp, BSP *pbspLast, void *ptarget);
-extern "C" void AddVehicleWheelBspXps(VEHICLE *vehicle, VEHICLEWHEEL *wheel, GEOM *geom, int cbsp, void *absp, BSP *pbspRoot, void **ppxps);
+extern "C" void AddVehicleWheelBspXps(VEHICLE *pvehicle, VEHICLEWHEEL *pwheel, GEOM *pgeomOther, int cbsp, void *absp, BSP *pbspRoot, XP **ppxpFirst);
 
 extern "C" void AddVehicleCustomXps(VEHICLE *vehicle, GEOM *geom, int cbsp, void *absp, BSP *pbspLast, void **ppxpFirst)
 {
@@ -14,7 +14,7 @@ extern "C" void AddVehicleCustomXps(VEHICLE *vehicle, GEOM *geom, int cbsp, void
     if (psoOther->FIsLocked() != 0) {
         for (int index = 0; index < vehicle->cwheel; index++) {
             VEHICLEWHEEL *wheel = vehicle->awheel + index;
-            AddVehicleWheelBspXps(vehicle, wheel, geom, cbsp, absp, pbspLast, &wheel->pxps);
+            AddVehicleWheelBspXps(vehicle, wheel, geom, cbsp, absp, pbspLast, (XP **)&wheel->pxps);
         }
     }
 }

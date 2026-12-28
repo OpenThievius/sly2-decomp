@@ -12,7 +12,7 @@ struct BASIC;
 extern "C" void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
 extern "C" void Goal_Pop(GOAL **ppgoal);
 extern "C" struct GOAL *PushStepGoal(struct STEP *pstep, s32 type);
-extern "C" void SetGuardAim(STEPGUARD *pguard, XF *paim, void *pxfLookFrom, QW vecLook);
+extern "C" void SetGuardAim(STEPGUARD *pguard, XF *paim, XF *pxfLookFrom, QW vecLook);
 extern "C" void Goal_MarkInactive(GOAL *goal);
 extern "C" void GoalReact_SetState(GOALREACT *pgoal, int state)
 {
@@ -35,7 +35,7 @@ extern "C" void GoalReact_SetState(GOALREACT *pgoal, int state)
         if (pgoal->pxf->pxfParent != 0) {
             MATRIX4 pose;
             void *pvPose = pgoal->ptarget->Slot32(&pose);
-            SetGuardAim(GOAL_GUARD(pgoal), pgoal->pxf, pvPose, pose.row[3]);
+            SetGuardAim(GOAL_GUARD(pgoal), pgoal->pxf, (XF *)pvPose, pose.row[3]);
         }
         ptrack->Activate();
         break;

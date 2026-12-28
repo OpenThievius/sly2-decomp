@@ -3,7 +3,7 @@
 #include "goal.h"
 #include "goals.h"
 extern "C" {
-int func_00209098(void *);
+int func_00209098(STEPGUARD *pguard);
 void GoalB2_PickTarget(GOALB2 *);
 void GoalB2_SetState(GOALB2 *, int);
 s32 Goal_FHasActiveLinked(GOAL *goal);
@@ -12,7 +12,7 @@ s32 FGoalNoticeDone(struct GOALNOTICE *goal);
 extern "C" void GoalB2_Update(GOALB2 *pgoal)
 {
     Goal_Update(pgoal);
-    int fCan = func_00209098((void *)pgoal->pstep);
+    int fCan = func_00209098((STEPGUARD *)pgoal->pstep);
     GoalB2_PickTarget(pgoal);
     while (Goal_FHasActiveLinked(pgoal) == 0) {
         int previousState = pgoal->state;

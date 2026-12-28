@@ -12,7 +12,7 @@ s128 PosLoWorld(LO *plo);
 struct LO;
 QW ConvertAloPos(LO *from, LO *to, QW position);
 void ClearGoalTarget(GOALTARGET *);
-void SetGoalTarget(GOAL *, GOALTARGET *);
+void SetGoalTarget(GOALGOTO *pgoal, GOALTARGET *ptarget);
 }
 
 extern "C" void GoalGotoTarget_Update(GOALGOTOTARGET *pgoal)
@@ -34,7 +34,7 @@ extern "C" void GoalGotoTarget_Update(GOALGOTOTARGET *pgoal)
                 GOALTARGET target;
                 ClearGoalTarget(&target);
                 target.pos = pos;
-                SetGoalTarget(pgoal->pgoalChild, &target);
+                SetGoalTarget((GOALGOTO *)pgoal->pgoalChild, &target);
             }
             break;
         case 1:
@@ -47,7 +47,7 @@ extern "C" void GoalGotoTarget_Update(GOALGOTOTARGET *pgoal)
                 GOALTARGET target;
                 ClearGoalTarget(&target);
                 target.pos = posTarget;
-                SetGoalTarget(pgoal->pgoalChild, &target);
+                SetGoalTarget((GOALGOTO *)pgoal->pgoalChild, &target);
             }
             break;
         case 2:

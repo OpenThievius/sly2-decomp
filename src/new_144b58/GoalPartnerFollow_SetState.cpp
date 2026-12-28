@@ -12,7 +12,7 @@ struct STEP;
 
 extern "C" {
 void WarpJtToPoint(JT *pjt, QW pos);
-GOAL *PushStepGoal(STEP *pstep, int type);
+struct GOAL *PushStepGoal(struct STEP *pstep, s32 type);
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 float GRandInRange(float min, float max);

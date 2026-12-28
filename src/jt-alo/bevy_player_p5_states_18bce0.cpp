@@ -38,7 +38,7 @@ int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 void FindCrvClosestPointFromS(CRV *, QW, float, CONSTR *, QW *, QW *, float *, float *);
 struct LO;
 s128 PosLoWorld(LO *plo);
-void FindClosestPointsOnSegments(QW, QW, QW, QW, float *, float *, VECTOR *);
+void FindClosestPointsOnSegments(QW posA0, QW posA1, QW posB0, QW posB1, float *parameters, float *distanceOut, QW *normalOut);
 void SetJtState(SLY *psly, int jtsNew, int jtbsNew);
 void UpdateJtBalance(SLY *);
 }
@@ -120,7 +120,7 @@ extern "C" void bevy_player_p5_states_18bce0(SLY *self, float dt)
                 VECTOR normal;
                 float distance;
                 FindClosestPointsOnSegments(self->abounds[ibound - 1], self->abounds[ibound], apos[ibound - 1], apos[ibound], au,
-                                            &distance, &normal);
+                                            &distance, (QW *)&normal);
                 if (distance < self->rBounds) {
                     if (FIsBasicDerivedFrom(self->field_0x1854, 0x13)) {
                         LO *plo = self->field_0x1854;

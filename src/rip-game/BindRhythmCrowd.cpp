@@ -8,8 +8,10 @@
 
 extern "C" {
 extern SW g_sw;
+struct SM;
+struct ALO;
 LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
-void ReplaceSma(void *, void *, int, int, SMA **);
+void ReplaceSma(SM *psm, ALO *paloRoot, int oidInitial, int grfapl, SMA **ppsma);
 int ICheerFromOid(int);
 float GRandInRange(float, float);
 }
@@ -26,7 +28,7 @@ extern "C" void BindRhythmCrowd(RHYTHM *rhythm)
         if (!object) continue;
         void *machine = PloFindSwObject_thunk(&g_sw, FIND_BENEATH, OID_CHEER_MACHINE, object);
         if (!machine) continue;
-        ReplaceSma(machine, object, member->oidCheer, 0, &member->link);
+        ReplaceSma((SM *)machine, (ALO *)object, member->oidCheer, 0, &member->link);
         member->level = ICheerFromOid(member->oidCheer);
         float threshold = rhythm->lmScore.gMax;
         for (int level = 0; level < CHEER_LEVELS - 1; level++) {

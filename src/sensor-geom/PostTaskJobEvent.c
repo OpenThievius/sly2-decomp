@@ -2,7 +2,7 @@
 #include "job.h"
 
 struct CAMERAFOLLOW;
-void bevy_camera_follow_activity(struct CAMERAFOLLOW *pmanager, s32 event, struct JOB *pjob);
+void bevy_camera_follow_activity(struct JOBMGR *mgr, int event, void *arg);
 extern struct CAMERAFOLLOW g_jobmgr;
 
 void PostTaskJobEvent(struct TASK *task) {

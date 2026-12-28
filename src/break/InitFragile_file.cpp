@@ -39,10 +39,10 @@ struct FRAGILE : SO {
     /* 0x190 */ QW lastPos;       /* where the target was a frame ago */
 };
 
-extern "C" void InitSo();
+extern "C" void InitSo(SO *so);
 
 void InitFragile(FRAGILE *fragile) {
-    InitSo();
+    InitSo(fragile);
     VECTOR *paxis = &fragile->axis;
     fragile->axis.x = 1.0f;
     paxis->y = 0.0f;

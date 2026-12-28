@@ -4,15 +4,15 @@
 #include "sw.h"
 #include "xf.h"
 
-extern "C" SO *PloFindSwObject_thunk(SW *, int, int, void *);
+extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 extern "C" SW g_sw;
 
 extern "C" void BindAsegChn(ASEG *paseg, ALO *paloRoot, ASEGCHN *pchn, SO **ppso, XF **ppxf)
 {
     if (paloRoot != 0)
-        *ppso = PloFindSwObject_thunk(&g_sw, 1, pchn->oid, paloRoot);
+        *ppso = (SO *)PloFindSwObject_thunk(&g_sw, 1, pchn->oid, paloRoot);
     else
-        *ppso = PloFindSwObject_thunk(&g_sw, 4, pchn->oid, paseg);
+        *ppso = (SO *)PloFindSwObject_thunk(&g_sw, 4, pchn->oid, paseg);
     if (*ppso == 0)
         *ppxf = 0;
     else

@@ -14,6 +14,7 @@
 #include "sw.h"
 extern SW g_sw;
 #endif
+struct JOBMGR;
 
 /* the HUD label shown when the carried loot may not be handed over (PAL's text ids are shifted) */
 #ifdef VERSION_EU
@@ -31,7 +32,7 @@ extern int g_sw_pjobCurrent;
 struct HUDLABEL;
 extern HUDLABEL g_hudlabel;
 
-extern char g_jobmgr[];
+extern JOBMGR g_jobmgr[];
 
 extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
@@ -42,7 +43,7 @@ struct AMB;
 AMB *NewEmitter(s32 sfxid);
 struct AMB;
 struct LO;
-extern "C" void bevy_camera_follow_activity(void *, int, void *);
+extern "C" void bevy_camera_follow_activity(JOBMGR *mgr, int event, void *arg);
 void UpdateJtLootSave(JT *self, int mode, CRFODB *pcrfodb);
 void SetLootState(LOOT *ploot, int state);
 void AttachPt_OnGrab(void *, void *);

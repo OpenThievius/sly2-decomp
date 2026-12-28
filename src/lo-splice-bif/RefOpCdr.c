@@ -2,8 +2,10 @@
 #include "cref.h"
 #include "timedcall.h"
 #include "splicetokens.h"
+struct CPair;
+struct CRef;
 
-struct CRef *ConstructScriptValueChain(struct CRef *pref, struct CPair *ppair);
+struct CRef *ConstructScriptValueChain(struct CRef *self, struct CPair *pair);
 void SetTag__4CRef4TAGK(struct CRef *pref, enum TAGK tagk);
 
 struct CRef *RefOpCdr(struct CRef *pref, s32 carg, struct CRef *aref) {

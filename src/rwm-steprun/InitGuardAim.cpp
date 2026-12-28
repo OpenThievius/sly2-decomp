@@ -2,7 +2,7 @@
 #include "sly2.h"
 #include "guard.h"
 extern "C" void InitLo(LO *);
-extern "C" void ResetAnimref(ANIMREF *, STEPGUARD *);
+extern "C" void ResetAnimref(struct ANIMREF *ref, struct STEPGUARD *pguard);
 extern "C" const float RO_FLT_002A88C8;
 extern "C" void InitGuardAim(AIMSTATE *paim) {
     InitLo(paim);

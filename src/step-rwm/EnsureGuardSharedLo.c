@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "types.h"
 
-struct LO *PloNew(s32, struct SO *, s32, s32);
+struct LO *PloNew(int cid, struct SO *paloParent, int oid, int isplice);
 extern struct LO *B_003DD48C;
 
 void EnsureGuardSharedLo(void) {

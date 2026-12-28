@@ -80,7 +80,7 @@ extern "C" void SetSmaGoal__FP3SMA3OID(SMA *psma, int oid);
 extern "C" void SetSoNoXpsAll(SO *, int);
 extern "C" void SetStepGravityRatio__FP4STEPf(STEP *, float);
 extern "C" void SetStepRadTarget(STEP *, float);
-extern "C" void SetStepRadTargetDir(void *pstep, QW delta);
+extern "C" void SetStepRadTargetDir(STEP *pstep, QW delta);
 extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" ACTVAL *CreateXfActval(float tGoal, ALO *palo, XF *pxf, int priority, QW posGoal, QW velGoal);
 extern "C" void ReleaseAct(ACT **ppact);
@@ -1071,7 +1071,7 @@ extern "C" float RadYawSo(struct SOVIEW *pso);
 extern "C" float RadNormalize__Ff(float);
 extern "C" void ComputeSinCos(float, float *, float *);
 extern "C" void EvaluateCrvFromU(CRV *pcrv, float u, QW *ppos, QW *pnormTangent);
-extern "C" void Carry_UpdateReach(void *);
+extern "C" void Carry_UpdateReach(CARRYPART *pcarry);
 extern "C" void DrainJtPower(JT *, float);
 extern "C" QW ComputePolarOffset(float, float, float);
 extern "C" float cosf(float);
@@ -1408,7 +1408,7 @@ void bevy_player_p18_gadget_glide_steer(JMPSTEER *pjmp)
         else
             posLook.q = PosLoWorld(pjmp->ploTarget);
         if (pjmp->pjt != g_2e1e40)
-            Carry_UpdateReach((char *)pjmp->pjt + 0x900);
+            Carry_UpdateReach((CARRYPART *)((char *)pjmp->pjt + 0x900));
         SetStepRadTargetDir((JT *)pjmp->pjt, VectorSub(posLook.q, posJt.q));
         radTarget = pjmp->pjt->radHeading;
         break;
@@ -3045,11 +3045,11 @@ void RemoveCnvo(s32 pcnvo) {
 }
 }
 
-extern "C" void CloneXfm(void *, void *);
+extern "C" void CloneXfm(XFM *pxfmNew, XFM *pxfmSrc);
 
 extern "C" void CloneCnvo(CNVO *pcnvo, CNVO *pcnvoSrc) {
     struct Saved saved = pcnvo->field_0xE0;
-    CloneXfm((void *)pcnvo, (void *)pcnvoSrc);
+    CloneXfm((XFM *)pcnvo, (XFM *)pcnvoSrc);
     pcnvo->field_0xE0 = saved;
 }
 

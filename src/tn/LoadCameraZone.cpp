@@ -7,6 +7,7 @@
 #include "so.h"
 #include "tnfn.h"
 #include "brx_api.h"
+struct GEOMSHAPE;
 struct XFM;
 
 #define DESTROY_STACK_FRAME 2 // CStackFrame_Destructor's flag for an object on the stack
@@ -14,7 +15,7 @@ struct XFM;
 
 extern "C" {
 void LoadXfmBaseFromBrx(XFM *pxfm, void *pbis);
-void ReadMeshFromStream(void *, void *);
+void ReadMeshFromStream(BufferedStream *stream, GEOMSHAPE *mesh);
 void ReadFaceTree(void *, void *, void *);
 void *AllocateBackMemory(ALLOCREQ *);
 void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
@@ -32,7 +33,7 @@ extern "C" void LoadCameraZone(TN *tn, void *stream)
     int align = 0x10;
     u8 *geom = tn->geom;
     LoadXfmBaseFromBrx((XFM *)tn, stream);
-    ReadMeshFromStream(stream, geom);
+    ReadMeshFromStream((BufferedStream *)stream, (GEOMSHAPE *)geom);
     ReadFaceTree(stream, geom, tn->bspc);
     CStackFrame_Construct(frame);
     ALLOCREQ *request = (ALLOCREQ *)&objects; // the request is built in the space the object array takes later

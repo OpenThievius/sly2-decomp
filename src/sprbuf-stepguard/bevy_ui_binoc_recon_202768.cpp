@@ -16,6 +16,7 @@ struct RECONBLOTVIEW {
 
 extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
+struct JOBMGR;
 void ClearHandsOff(SW *psw, int grf);
 void ClearReconVisibility(BINOCRECON *pbinocrecon);
 AMB *NewEmitter(s32 sfxid);
@@ -28,7 +29,7 @@ void SetWantedBlotState(BLOT *, int);
 void ShowReconLinks(BINOCRECON *);
 void *StartStream(SNDSYSTEM *stream, int id, int noSubtitle);
 void StartWipe(WIPE *wipe, int oid, int arg);
-void bevy_camera_follow_activity(void *mgr, int event, void *arg);
+void bevy_camera_follow_activity(JOBMGR *mgr, int event, void *arg);
 void bevy_ui_binoc_recon_201f90(BINOCRECON *);
 void ResetCplook(struct CPLOOK *look);
 void func_001FE5B8(SNDSYSTEM *psnd, unsigned mask, int on);
@@ -119,7 +120,7 @@ void bevy_ui_binoc_recon_202768(BINOCRECON *pbinocrecon, int stateNew) {
                 StartWipe((WIPE *)pbinocrecon->pobjWipe, 0x608, pbinocrecon->precon->stream);
             }
             SetReconTargetDone(pbinocrecon->precon, 1);
-            bevy_camera_follow_activity(&g_jobmgr, 0xA, 0);
+            bevy_camera_follow_activity((JOBMGR *)&g_jobmgr, 0xA, 0);
             pbinocrecon->precon = 0;
             if (bevy_ui_binoc_recon_2022d8(pbinocrecon) != 0) {
                 PlayBlotSpriteLabel(pbinocrecon->pblotA, 0x35D);
@@ -141,7 +142,7 @@ void bevy_ui_binoc_recon_202768(BINOCRECON *pbinocrecon, int stateNew) {
             pbinocrecon->pblotA->Select(-1);
             HideReconLinks(pbinocrecon);
             bevy_ui_binoc_recon_201f90(pbinocrecon);
-            bevy_camera_follow_activity(&g_jobmgr, 9, 0);
+            bevy_camera_follow_activity((JOBMGR *)&g_jobmgr, 9, 0);
             return;
         case 1:
             StopBlotSpriteLabel(pbinocrecon->pblotA, 0x35D);
@@ -194,11 +195,11 @@ void bevy_ui_binoc_recon_202768(BINOCRECON *pbinocrecon, int stateNew) {
             pbinocrecon->pblotB->Hide();
             pbinocrecon->pblotA->Hide();
             ShowReconLinks(pbinocrecon);
-            bevy_camera_follow_activity(&g_jobmgr, 0xB, 0);
+            bevy_camera_follow_activity((JOBMGR *)&g_jobmgr, 0xB, 0);
             return;
         case -1:
             if (statePrev != 0xA) {
-                bevy_camera_follow_activity(&g_jobmgr, 0xB, 0);
+                bevy_camera_follow_activity((JOBMGR *)&g_jobmgr, 0xB, 0);
                 BLOT *pblotA = pbinocrecon->pblotA;
                 if (pblotA->blots != BLOT_STATE_RELEASED) {
                     SetBlotState(pblotA, BLOT_STATE_HIDDEN);

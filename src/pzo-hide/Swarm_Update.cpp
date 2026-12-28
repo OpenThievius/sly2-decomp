@@ -17,7 +17,7 @@ extern "C" float ApproachValueClampingVelocity(float, float, float, float, SMPA 
 struct CRV;
 extern "C" void GetPathPosFromS(struct CRV *pcrv, QW *ppos, QW *pnormTangent, f32 s);
 extern "C" void SwarmGroup_UpdateTargets(void *, SWARMGROUP *);
-extern "C" void Swarm_UpdateRiderState(void *, void *);
+extern "C" void Swarm_UpdateRiderState(SWARM *pswarm, void *prider);
 extern "C" SO *g_2dfb80;
 extern "C" SMPA D_002BE888;
 extern "C" float D_FLT_002BE898;

@@ -10,10 +10,10 @@ struct SM;
 extern "C" void ReplaceSma(SM *psm, ALO *paloRoot, int oidInitial, int grfapl, SMA **ppsma);
 extern "C" void SoHit_SetAnimEntry(SOHIT *psohit, ANIMENTRY *pentry)
 {
-    RetractSmaRef((SMA **)&psohit->hSma);
+    RetractSmaRef(&psohit->hSma);
     RetractAsegaHandle((ASEGA **)&psohit->hAsega);
     if (pentry != 0) {
         ApplyAsegToHandle((ASEG *)pentry->aseg, (ALO *)psohit, 0.0f, 1.0f, pentry->flags, (ASEGA **)&psohit->hAsega);
-        ReplaceSma((SM *)pentry->sm, (ALO *)psohit, -1, pentry->flags, (SMA **)&psohit->hSma);
+        ReplaceSma((SM *)pentry->sm, (ALO *)psohit, -1, pentry->flags, &psohit->hSma);
     }
 }

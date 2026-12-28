@@ -7,7 +7,7 @@ struct DL;
 extern "C" int FFindDlEntry(DL *pdl, void *pv);
 extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 extern "C" void AppendDlEntry(DL *pdl, void *pv);
-extern "C" void ResetPathzoneQuery(void *, void *);
+extern "C" void ResetPathzoneQuery(PATHZONE *pzone, PATHQUERY *pquery);
 void SetSoPathzone(SO *so, PATHZONE *region)
 {
     LINK *link = so->pphys->plink;
@@ -23,7 +23,7 @@ void SetSoPathzone(SO *so, PATHZONE *region)
             return;
         }
         AppendDlEntry(&region->dlItem, link);
-        ResetPathzoneQuery(region, link->region);
+        ResetPathzoneQuery(region, (PATHQUERY *)link->region);
     }
     link->zone = region;
 }

@@ -13,7 +13,7 @@ extern JOBMGR g_jobmgr;
 extern HUDLABEL g_hudlabel;
 void SetSwCurrentTask(SW *, TASK *);
 s32 FTaskRunning(TASK *);
-extern "C" void bevy_camera_follow_activity(void *mgr, int event, void *arg);
+extern "C" void bevy_camera_follow_activity(JOBMGR *mgr, int event, void *arg);
 extern "C" void ApplyTaskToggles(void *owner, int state, int count, TASKTOGGLE *toggles);
 void ApplyTaskAnims(TASK *, s32, s32, ANIMREC *, s32);
 void ClearHudLabel(HUDLABEL *phudlabel, s32 label);

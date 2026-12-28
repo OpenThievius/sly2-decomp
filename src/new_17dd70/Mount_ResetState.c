@@ -3,7 +3,7 @@
 
 s32 FIsPoSwFocus(struct PO *ppo);
 void Mount_SetState(struct MOUNT *pmount, int newState);
-void Mount_UpdateHealthBlot(struct MOUNT * self);
+void Mount_UpdateHealthBlot(struct MOUNT* self);
 void SoHit_ResetState(struct SOHIT *pso);
 
 void Mount_ResetState(struct MOUNT *pmount) {

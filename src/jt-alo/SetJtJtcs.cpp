@@ -22,7 +22,7 @@ struct AMB;
 extern "C" void ApplyAsegToHandle(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega);
 struct CARRYPART;
 extern "C" void Carry_SetState(CARRYPART *pcarry, int state);
-extern "C" void ChooseJtSweepTarget__FP2JTP2BLP6ASEGBL(SLY *pjt, BL *pbl, void *pasegbl);
+extern "C" void ChooseJtSweepTarget__FP2JTP2BLP6ASEGBL(SLY *pjt, BL *pbl, ASEGBL *pasegbl);
 extern "C" QW ConvertAloPos(LO *ploFrom, LO *ploTo, QW pos);
 extern "C" AMB *NewEmitter(int sfx);
 extern "C" s128 PosLoWorld(LO *plo);

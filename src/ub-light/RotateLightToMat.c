@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "light.h"
+struct LIGHT;
 struct ROWS3;
 struct XFM;
 

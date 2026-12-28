@@ -98,7 +98,7 @@ extern "C" const char RO_002A4FE8[];
 
 extern "C" char *strcat(char *destination, const char *source);
 
-extern "C" unsigned strlen(const char *);
+extern "C" int strlen(const char *text);
 
 extern "C" int sprintf(char *, const char *, ...);
 

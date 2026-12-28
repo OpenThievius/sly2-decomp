@@ -118,7 +118,7 @@ extern "C" void func_0014C1F0(int *flag)
 }
 
 extern "C" {
-s32 NPercentCompleteSaveData(s32 *, SAVEDATA *);
+int NPercentCompleteSaveData(SAVEVARS *psavevars, unsigned char *pb);
 
 s32 NewEmitter_14C200(s32);
 
@@ -133,7 +133,7 @@ extern s32 g_sw_savevars;
 #endif
 
 void OnCodeGrantGadgetIf100Percent(void) {
-    if (NPercentCompleteSaveData(&g_sw_savevars, &g_savedata) >= 100) {
+    if (NPercentCompleteSaveData((SAVEVARS *)&g_sw_savevars, (unsigned char *)&g_savedata) >= 100) {
         SetGadgetAcquired(0x1F, 1);
         return;
     }

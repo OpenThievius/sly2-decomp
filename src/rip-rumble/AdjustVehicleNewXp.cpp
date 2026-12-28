@@ -10,7 +10,7 @@
 
 extern SW g_sw;
 extern "C" const PMFCONSTANT RO_002A7840;
-extern "C" void AdjustSoNewXp(SO *, XP *, int);
+extern "C" void AdjustSoNewXp(struct SO *pso, struct XP *pxp, int ixpd);
 extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 extern "C" void QueueSwCallbackOnce(void *, SO *, PMFARG, sptr);
 

@@ -12,6 +12,7 @@ struct PLO0X187 {
     /* 0xF0 */ s32 field_0xF0;
 };
 
+struct SO;
 void CSo_LoadFromBrx(struct SOVIEW *pso, struct BIS *pbis);              /* extern */
 void SetSoProperties(struct SOVIEW *pso, s32 cprop, SOPROPERTY *aprop); /* extern */
 void SetXfKind(struct SO *pso, struct XF *pxf, int kind);

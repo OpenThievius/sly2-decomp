@@ -7,7 +7,7 @@ struct LO;
 QW ConvertAloPos(LO *from, LO *to, QW position);
 int FFindSurfaceAlongUp(float, float, QW *, s64, void *);
 struct GEOM;
-int FFilterFallSurface(int arg0, GEOM *pgeom);
+extern "C" int FFilterFallSurface(OXA *arg0, GEOM *pgeom);
 extern QW D_002C3E00[5];
 extern float g_2c3e50;
 extern float g_2c3e54;

@@ -21,7 +21,7 @@ void Menu_UpdateStick(MENU *pthis);
 struct MENU;
 void Menu_SetDialog(MENU *self, int kind, int arg);
 AMB *NewEmitter(int);
-void EquipJtGadget(void *, int, int);
+void EquipJtGadget(JT *jt, unsigned slot, int gadget);
 void GadgetMenu_Update(GADGETMENU *menu)
 {
     Menu_Update(menu);
@@ -53,7 +53,7 @@ void GadgetMenu_Update(GADGETMENU *menu)
                 Menu_SetDialog(menu, MENUDIALOG_Notice, 0x33);
             } else {
                 SetEmitterUnpositioned(NewEmitter(MENUSFX_Equip), 0);
-                EquipJtGadget(pjt, islot, menu->gadget);
+                EquipJtGadget((JT *)pjt, islot, menu->gadget);
             }
         }
     }

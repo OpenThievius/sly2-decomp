@@ -25,7 +25,7 @@ void PostJtLoadPipe(JTPIPEBLEND *ppipe);
 int CploFindSwObjects_thunk(SW *, int, int, void *, int, void **);
 void *AllocateZeroedFrontMemory(ALLOCREQ *);
 void bevy_player_p18_gadget_refill(JT *pjt, int fForce);
-void *PalertEnsure(void *);
+extern "C" struct ALERT *PalertEnsure(struct BASIC *palo);
 void SetSoMass__FP2SOf(void *, float);
 struct LO;
 s128 PosLoWorld(LO *plo);

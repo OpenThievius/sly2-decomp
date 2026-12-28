@@ -3,7 +3,7 @@
 #include "goals.h"
 #include "step.h"
 extern "C" void GoalStack_Clear(GOALSTACK *);
-extern "C" GOAL *PushStepGoal(STEP *, int);
+extern "C" struct GOAL *PushStepGoal(struct STEP *pstep, s32 type);
 extern "C" void SetStepPartnerFollow(STEP *self, int ploLeader, QW offset)
 {
     GoalStack_Clear(self->pgoalstack());

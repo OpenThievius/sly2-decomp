@@ -141,12 +141,12 @@ void PumpCd__14BufferedStream(BufferedFileStream *stream)
     } while (stream->nextCount == 0 && stream->cbLeft > 0);
 }
 
-extern "C" s32 sceRead(s32, sptr, s32);
+extern "C" int sceRead(int fd, u8 *buffer, int size);
 
 void BufferedFileStream_PumpFile(BufferedFileStream *stream) {
     sptr buffer = stream->pbBuffer;
     stream->next = (u8 *)buffer;
-    stream->nextCount = sceRead(stream->fd, buffer, stream->cbBuffer);
+    stream->nextCount = sceRead(stream->fd, (u8 *)buffer, stream->cbBuffer);
 }
 
 void BufferedFileStream_PumpFile(BufferedFileStream *stream);

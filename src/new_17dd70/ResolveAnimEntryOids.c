@@ -6,7 +6,7 @@ struct LO;
 struct SW;
 
 int FIsBasicDerivedFrom(struct BASIC *pbasic, int cidBase);
-struct LO *PloFindSwObject_thunk(struct SW *psw, s32 grffso, s32 oid, struct LO *ploContext);
+struct LO *PloFindSwObject_thunk(struct SW *psw, int grffso, int oid, struct LO *ploContext);
 extern struct SW g_sw;
 
 /* ResolveOidEntries: finds the object of each entry's oid in the world and keeps it as the animation (class 0x6D) or the SM (class 0x6F) */

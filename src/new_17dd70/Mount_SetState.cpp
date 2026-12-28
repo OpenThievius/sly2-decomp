@@ -4,6 +4,7 @@
 #include "xf.h"
 #include "blot.h"
 #include "amb.h"
+#include "jobmgr.h"
 struct SMA;
 extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
@@ -22,7 +23,7 @@ struct SO;
 void SetSoCnstrTorque(SO *pso, int cnstr);
 void StopAmb(AMB *, float);
 void VirtualRefPtr_Assign(AMB **, AMB *);
-extern "C" void bevy_camera_follow_activity(void *mgr, int event, void *arg);
+extern "C" void bevy_camera_follow_activity(JOBMGR *mgr, int event, void *arg);
 int CreateXfAct1(MOUNT *, XF *, int, int, int, QW);
 void ReleaseAct(int *);
 struct SOHIT;
@@ -106,7 +107,7 @@ extern "C" void Mount_SetState(MOUNT *pmount, int newState)
         break;
     }
     case 4:
-        bevy_camera_follow_activity(&g_jobmgr, 0x10, pmount);
+        bevy_camera_follow_activity((JOBMGR *)&g_jobmgr, 0x10, pmount);
         break;
     }
     SoHit_SetAnimEntry(pmount, newState != -1 ? &pmount->aentry[newState] : 0);

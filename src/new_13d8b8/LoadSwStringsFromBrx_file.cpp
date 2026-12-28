@@ -68,16 +68,16 @@ extern "C" void StopLoadingLogo(void *logo);
 
 extern "C" void func_001C9090(void *plogo, const char *pchz);
 
-extern "C" void LoadSndFromBrx(void *, BufferedStream *);
+extern "C" void LoadSndFromBrx(SNDSYSTEM *snd, BufferedStream *stream);
 
 extern "C" void LoadSndBank(SNDSYSTEM *snd);
 
-extern "C" void LoadSaveVarsFromBis(void *, BufferedStream *);
+extern "C" void LoadSaveVarsFromBis(SAVEVARS *vars, BufferedStream *bis);
 
 class BufferedStream;
 extern "C" void LoadLevelTableFromBrx(void *unused, BufferedStream *pbis);
 
-extern "C" void LoadOptionsFromBrx__FPvP14BufferedStream(void *pvObject, void *pbis);
+extern "C" void LoadOptionsFromBrx__FPvP14BufferedStream(BASIC *pvObject, BufferedStream *pbis);
 
 extern "C" void InitSwRootFrame(SW *);
 
@@ -187,16 +187,16 @@ extern "C" void LoadSwFromBrx(SW *psw, BufferedStream *pbis)
     LoadLevelTableFromBrx(psw, pbis);
     CreateSwSavePaths(psw);
     CompleteSaveScan(&g_save, psw->loadreq.grf);
-    LoadSndFromBrx(g_sndsystem, pbis);
+    LoadSndFromBrx((SNDSYSTEM *)g_sndsystem, pbis);
 #else
-    LoadSndFromBrx(g_sndsystem, pbis);
+    LoadSndFromBrx((SNDSYSTEM *)g_sndsystem, pbis);
     LoadSaveVarsFromBis(&psw->savevars, pbis);
     LoadLevelTableFromBrx(psw, pbis);
 #endif
     LoadSwStringsFromBrx(psw, pbis);
     LoadSwBspFromBrx(psw, (struct Bis *)pbis);
-    LoadOptionsFromBrx__FPvP14BufferedStream(g_sw, pbis);
-    LoadOptionsFromBrx__FPvP14BufferedStream(g_cm, pbis);
+    LoadOptionsFromBrx__FPvP14BufferedStream((BASIC *)g_sw, pbis);
+    LoadOptionsFromBrx__FPvP14BufferedStream((BASIC *)g_cm, pbis);
     pbis->AlignPosition(0x10);
     InitSwRootFrame(psw);
 #ifdef VERSION_EU
