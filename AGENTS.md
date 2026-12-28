@@ -141,9 +141,12 @@ share a function (contiguous ones go to one worker), and never edit `src/`; only
 - **The branch is `main`.** Its history is never rewritten or force-pushed. Stage files by name; hooks run on every commit (`--no-verify`
   only with the maintainer's say-so).
 - **Run `make` with `PROGRESS=0`**: progress lines are for a person at a terminal.
-- **Before committing:** `make check` passes. After matching work also `make elf`, `make objdiff` and `make readme` (or `make land`, which runs
-  them and `make pal`), and commit `progress/`, `config/eu/` and the README table with the work (CI cannot rebuild them). A function that
-  stops reproducing PAL is a finding, not a blocker: say so in the commit body.
+- **Verify each change with `make verify`** (seconds for most changes; [docs/contributing/verifying.md](docs/contributing/verifying.md)). It
+  proves that US and PAL objects are unchanged against `HEAD`, and exits non-zero on anything it cannot judge. **Before committing**,
+  `make check` passes. **Once before a push**, run `make elf`, `make objdiff`, `make pal` and `make readme`, commit `progress/`, `config/eu/`
+  and the README table (CI cannot rebuild them), then `make verify-prime`. After matching work, or when `make verify` refuses (build
+  tooling, linker inputs, new or removed units), run them before committing (`make land` does). A function that stops reproducing PAL is a
+  finding, not a blocker: say so in the commit body.
 
 ## Commits
 

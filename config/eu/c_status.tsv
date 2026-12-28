@@ -5944,7 +5944,7 @@ us_address	name	other_address	pair	score	addresses
 0x2397E8	InitExecPS2	0X23A7B0	same	0	ok
 0x239898	func_00239898	0X23A870	identical	0	ok
 0x2398C8	func_002398C8	0X23A9C8	aligned	0	ok
-0x2398D0	exit	0X23AA18	same	0	ok
+0x2398D0	Exit	0X23AA18	same	0	ok
 0x239920	func_00239920	0X23AA68	identical	0	ok
 0x239968	InitAlarm	0X23AAB0	same	0	ok
 0x239AA8	func_00239AA8	0X23ABF0	gap	0	ok

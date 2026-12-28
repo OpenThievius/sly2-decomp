@@ -34,6 +34,7 @@ reproduce (3 functions, `config/eu/function_diff.tsv`: `LoadSwFromBrx` differs, 
 | [toolchain/](toolchain/README.md) | when a near miss is about scheduling, aliasing, loops, CSE, stack slots or allocation: how the compiler passes work, per pass |
 | [IDEAS.md](IDEAS.md) | things to try, derived from those notes, with how to measure each |
 | [contributing/lessons.md](contributing/lessons.md) | before matching or touching the tools: what cost time before |
+| [contributing/verifying.md](contributing/verifying.md) | checking a change without a full build: `make verify`, what it proves and what it does not |
 | [contributing/code-cleanup.md](contributing/code-cleanup.md) | adding code to `src/` (the rules and warnings `make cleanup` applies) |
 | [contributing/naming.md](contributing/naming.md) | naming a function, file, module or field |
 | [contributing/function-status.md](contributing/function-status.md) | the registry of walls, levers and run history |
