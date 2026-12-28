@@ -185,7 +185,7 @@ extern "C" void AddSeqRecordDestroyThread(JSG *jsg, int oidThread)
 #include "splice_ref_crv_api.h"
 
 struct LIST;
-extern "C" CRef func_002013D8(CRef *, int, int, unsigned *, int *);
+extern "C" CRef *func_002013D8(CRef *, CRef *, int, int, unsigned *, int *);
 
 extern "C" void CopyAb__FPvT0Ui_1E0310(void *, void *, unsigned);
 
@@ -193,7 +193,8 @@ extern "C" void AddSeqRecordSync(JSG *pjsg, CRef *prefOids)
 {
     int aoid[8];
     unsigned coid;
-    CRef ref = func_002013D8(prefOids, 6, 8, &coid, aoid);
+    CRef ref;
+    func_002013D8(&ref, prefOids, 6, 8, &coid, aoid);
     JSGE *pjsge = PjsgeAllocJsg(pjsg, JSGEK_Sync, 0);
     if (coid > 4)
         coid = 4;
@@ -2530,7 +2531,7 @@ extern "C" int FSeqnodeRecordDone(SEQNODE *pseqnode, JSGE *prec) {
 
 extern "C" float DtSmaReachState(SMA *psma, int oid);
 
-extern "C" float FFindLevel(void *, int, SEQNODE *);
+extern "C" float FFindLevel(void *, int);
 
 struct DIFFICULTY;
 extern "C" float GetSuck(DIFFICULTY *pdiff);
@@ -2581,7 +2582,7 @@ extern "C" float DtSeqnodeRecord(SEQNODE *node, JSGE *prec) {
             result = prec->arg[0].f;
             break;
         case JSGEK_Voice:
-            result = FFindLevel(g_sndsystem, prec->arg[0].n, node);
+            result = FFindLevel(g_sndsystem, prec->arg[0].n);
             break;
         case JSGEK_ShowObject:
         case JSGEK_RemoveObject:

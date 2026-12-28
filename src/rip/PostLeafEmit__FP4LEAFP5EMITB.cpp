@@ -4,7 +4,8 @@
 #include "ripkinds.h"
 
 extern "C" {
-void func_001CE9B8();
+struct EMITB;
+void func_001CE9B8(LEAF *effect, EMITB *record);
 float GRandInRange(float, float);
 MATRIX3Q LoadLookAtMatrix(QW);
 }
@@ -14,7 +15,7 @@ struct EMITB;
 /* Turns a tumbling effect to face a random direction above the horizon. */
 void PostLeafEmit(LEAF *effect, EMITB *record)
 {
-    func_001CE9B8();
+    func_001CE9B8(effect, record);
     VECTOR direction;
     float x = GRandInRange(-1.0f, 1.0f);
     float y = GRandInRange(-1.0f, 1.0f);

@@ -219,11 +219,12 @@ extern "C" void AddHubEntry(HUB *hub, int sma, int button, int oid)
 
 extern "C" void StepHubState_1D7780(HUB *, s32);
 
-extern "C" CRef func_002013D8(CRef *, s32, s32, s32 *, s32 *);
+extern "C" CRef *func_002013D8(CRef *, CRef *, s32, s32, s32 *, s32 *);
 
 extern "C" void SetHubAllowedStates(HUB *phub, CRef *prefStates) {
     {
-        CRef refResult = func_002013D8(prefStates, 6, 6, &phub->coid, phub->aoid);
+        CRef refResult;
+        func_002013D8(&refResult, prefStates, 6, 6, &phub->coid, phub->aoid);
     }
     StepHubState_1D7780(phub, 0);
 }

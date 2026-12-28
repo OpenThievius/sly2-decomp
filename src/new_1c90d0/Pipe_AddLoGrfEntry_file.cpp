@@ -47,11 +47,11 @@ void Pipe_RemoveLoGrfEntry(LO *plo) {
 }
 }
 
-extern "C" void CloneCrv(CRV *crv);
+extern "C" void CloneCrv(CRV *crv, CRV *crvSrc);
 
-extern "C" void func_001CBA20(CRV13 *ppipe) {
+extern "C" void func_001CBA20(CRV13 *ppipe, CRV13 *ppipeSrc) {
     BYTES8 kept = ppipe->kept;
-    CloneCrv(ppipe);
+    CloneCrv(ppipe, ppipeSrc);
     ppipe->kept = kept;
 }
 

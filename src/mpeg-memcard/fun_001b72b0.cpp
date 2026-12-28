@@ -9,7 +9,7 @@
 #include "matrix3q.h"
 
 extern "C" {
-MATRIX3Q ConvertXfMat(XF *pxfFrom, XF *pxfTo, const MATRIX4 *pmat);
+MATRIX3 *ConvertXfMat(MATRIX3 *pmatConverted, XF *pxfFrom, XF *pxfTo, const MATRIX3Q *pmat);
 MATRIX4 ConvertXfMatrix4(XF *pxfFrom, XF *pxfTo, const MATRIX4 *pmat);
 QW ConvertXfPos(XF *pxfFrom, XF *pxfTo, QW pos);
 QW DecomposeRotateMatrixEuler(const MATRIX3Q &mat);
@@ -35,7 +35,9 @@ extern "C" void func_001B72B0(MURRAY *const pmurray, XF *pxfRef, const MATRIX4 *
 {
     if (!((CARRY *)pmurray->ploCarried)->pxfm) {
         MATRIX3Q mat;
-        mat = ConvertXfMat(pxfRef, ((CARRY *)pmurray->ploCarried)->pso->pxfAngular->pxfParent, pmat);
+        MATRIX3Q converted;
+        ConvertXfMat((MATRIX3 *)&converted, pxfRef, ((CARRY *)pmurray->ploCarried)->pso->pxfAngular->pxfParent, (const MATRIX3Q *)pmat);
+        mat = converted;
         *peul = DecomposeRotateMatrixEuler(mat);
         *ppos = ConvertXfPos(pxfRef, ((CARRY *)pmurray->ploCarried)->pso->pxfLinear->pxfParent, pmat->row[3]);
     } else {

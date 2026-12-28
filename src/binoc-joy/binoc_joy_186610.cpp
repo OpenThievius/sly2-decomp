@@ -22,12 +22,12 @@
 
 #define GRFSO_HAS_IK_LIMBS 0x1000000000UL /* SO::grfso */
 
-extern "C" void CloneAct(void *);
+extern "C" void CloneAct(ACT1 *, ACT1 *, ALO *, XF *);
 
 /* clones the act, keeping the transform that its own transform mirrors */
-extern "C" void func_00186610(ACT1 *pact)
+extern "C" void func_00186610(ACT1 *pact, ACT1 *pactSource, ALO *palo, XF *pxf)
 {
-    CloneAct(pact);
+    CloneAct(pact, pactSource, palo, pxf);
     pact->pxfSource = pact->act.pxf->pxfSource;
 }
 

@@ -3045,11 +3045,11 @@ void RemoveCnvo(s32 pcnvo) {
 }
 }
 
-extern "C" void CloneXfm(void *);
+extern "C" void CloneXfm(void *, void *);
 
-extern "C" void CloneCnvo(CNVO *pcnvo) {
+extern "C" void CloneCnvo(CNVO *pcnvo, CNVO *pcnvoSrc) {
     struct Saved saved = pcnvo->field_0xE0;
-    CloneXfm((void *)pcnvo);
+    CloneXfm((void *)pcnvo, (void *)pcnvoSrc);
     pcnvo->field_0xE0 = saved;
 }
 

@@ -6,7 +6,7 @@
 
 extern "C" void SetLoPosMatFromXf(SO *, XF *);
 /* the rate of change of a transform relative to pxfEnd (0: the world) */
-extern "C" MATRIX4 func_0022D148(XF *, XF *);
+extern "C" MATRIX4 *func_0022D148(MATRIX4 *pmatOut, XF *pxfFirst, XF *pxfEnd);
 
 /* puts the object where the transform is and, when it has physics, gives it the transform's velocity and angular velocity */
 extern "C" void func_001F4A80(SO *pso, XF *pxf)
@@ -14,7 +14,11 @@ extern "C" void func_001F4A80(SO *pso, XF *pxf)
     SetLoPosMatFromXf(pso, pxf);
     if (pso->pphys != 0) {
         MATRIX4 matRate;
-        matRate = func_0022D148(pxf, 0);
+        {
+            MATRIX4 converted;
+            func_0022D148(&converted, pxf, 0);
+            matRate = converted;
+        }
         QW angularVelocity = VectorHolderFromFloats3(matRate.mat[1][2], matRate.mat[2][0], matRate.mat[0][1]).m_q;
         pso->Slot35(TransformPoint(pxf->matWorld.row[3], matRate.row[0], matRate.row[1], matRate.row[2], matRate.row[3]));
         pso->Slot36(angularVelocity);

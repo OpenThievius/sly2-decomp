@@ -251,15 +251,15 @@ void func_00203568(RECON *precon) {
 }
 }
 
-extern "C" void LoadXfmFromBrx(RECON *);
+extern "C" void LoadXfmFromBrx(RECON *, void *);
 
-extern "C" void func_002035A8(RECON *precon)
+extern "C" void func_002035A8(RECON *precon, void *pbis)
 {
     precon->radiusDefault = 0.0f;
     precon->radius = 75.0f;
     precon->radiusScale = 0.25f;
     precon->range = 5000.0f;
-    LoadXfmFromBrx(precon);
+    LoadXfmFromBrx(precon, pbis);
     if (precon->radiusDefault == 0.0f) {
         precon->radiusDefault = precon->radius;
     }

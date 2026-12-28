@@ -28,7 +28,7 @@ struct AMB;
 struct LO;
 void UpdateBlotMovie(BLOT *);
 int UpdateJoyNavX(JOY *);
-int UpdateJoyNavY(JOY *, int);
+int UpdateJoyNavY(JOY *);
 void Warp_SetState(WARP *pwarp, int state);
 void Warp_Start(WARP *pwarp);
 extern JOY g_joy;
@@ -59,7 +59,7 @@ void UpdateEpsel(EPSEL *pepsel)
     int label = LabelFromEpselMode(pepsel);
     switch (pepsel->mode) {
     case 2: {
-        float nav = (float)UpdateJoyNavY(&g_joy, label);
+        float nav = (float)UpdateJoyNavY(&g_joy);
         if ((nav < 0.0f && pepsel->episode <= 0) || (nav > 0.0f && !(pepsel->episode < pepsel->last))) {
             SetEmitterUnpositioned(NewEmitter(0x36), 0);
             break;

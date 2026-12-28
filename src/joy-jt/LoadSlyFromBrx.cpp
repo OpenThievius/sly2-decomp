@@ -2,13 +2,14 @@
 #include "sly.h"
 #include "soproperty.h"
 extern "C" {
-void LoadStepFromBrx(STEP *step);
+struct BufferedStream;
+void LoadStepFromBrx(STEP *step, BufferedStream *pbis);
 struct SO;
 void SetSoProperties(SO *pso, int cproperty, const SOPROPERTY *aproperty);
 extern SOPROPERTY D_002BE990[173];
 
-void LoadSlyFromBrx(SLY *sly) {
-    LoadStepFromBrx(sly);
+void LoadSlyFromBrx(SLY *sly, BufferedStream *pbis) {
+    LoadStepFromBrx(sly, pbis);
     VECTOR *vec = &sly->vecLocal;
     vec->x = 0.0f;
     vec->y = 0.0f;

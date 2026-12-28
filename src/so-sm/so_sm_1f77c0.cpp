@@ -550,11 +550,11 @@ extern "C" XFREF *func_001F8510(SO *alo, int id, int dof)
 
 extern char D_002CA280[];
 
-extern "C" void *PpartFindAlo(void *);
+extern "C" void *PpartFindAlo(void *, int);
 
-extern "C" XFREF *func_001F85E0(void *owner)
+extern "C" XFREF *func_001F85E0(void *owner, int alo)
 {
-    void *part = PpartFindAlo(owner);
+    void *part = PpartFindAlo(owner, alo);
     if (!part) return 0;
     XFREF *handle = (XFREF *)PvAllocSlotheapImpl(&B_003E15CC);
     memset(handle, 0, 0x30);
@@ -741,7 +741,7 @@ extern "C" void func_001F8A78__FPvii(XFREF *ref, int xfk, int priority, QW posit
     func_001F89E0__FPviii(ref, xfk, priority, result);
 }
 
-extern "C" ROWS3 ConvertXfMat(XF *pxfFrom, XF *pxfTo, const MATRIX3Q *pmat);
+extern "C" MATRIX3 *ConvertXfMat(MATRIX3 *pmatConverted, XF *pxfFrom, XF *pxfTo, const MATRIX3Q *pmat);
 
 extern "C" QW DecomposeRotateMatrixEuler(ROWS3 *);
 
@@ -750,7 +750,8 @@ extern "C" void func_001F89E0_1F8AD8(XFREF *, int, int, QW);
 extern "C" void func_001F8AD8(XFREF *ref, int xfk, int priority, const MATRIX3Q *pmat)
 {
     ROWS3 copy;
-    ROWS3 matrix = ConvertXfMat(0, ref->xf->pxfParent, pmat);
+    ROWS3 matrix;
+    ConvertXfMat((MATRIX3 *)&matrix, 0, ref->xf->pxfParent, pmat);
     copy = matrix;
     QW euler = DecomposeRotateMatrixEuler(&copy);
     func_001F89E0_1F8AD8(ref, xfk, priority, euler);

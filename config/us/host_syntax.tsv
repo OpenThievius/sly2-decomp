@@ -2938,6 +2938,7 @@ src/sdk/ConstructMurray.c	ok
 src/sdk/ConstructSly.c	ok	
 src/sdk/DisableDmac.c	ok	
 src/sdk/EnableIntc.c	ok	
+src/sdk/Exit.c	ok	
 src/sdk/HashTable_Clear.cpp	ok	
 src/sdk/HashTable_Clear_thunk.cpp	ok	
 src/sdk/HashTable_Insert.cpp	ok	
@@ -3037,7 +3038,6 @@ src/sdk/deci2Putchar.c	ok
 src/sdk/dpcmp.cpp	ok	
 src/sdk/eh_context_initialize.cpp	ok	
 src/sdk/eh_context_static.cpp	ok	
-src/sdk/exit.c	ok	
 src/sdk/fabs.cpp	ok	
 src/sdk/fabsf.c	ok	
 src/sdk/find_exception_handler.c	ok	
@@ -3816,7 +3816,7 @@ src/splice-ref-crv/fun_001e6340.cpp	ok
 src/splice-ref-splice-sidebag/CRef_AddRef.cpp	ok	
 src/splice-ref-splice-sidebag/CRef_Destruct.cpp	ok	
 src/splice-ref-splice-sidebag/CRef_RefClone.cpp	ok	
-src/splice-ref-splice-sidebag/CRef_RefCoerceF32.c	ok	
+src/splice-ref-splice-sidebag/CRef_RefCoerceF32.cpp	ok	
 src/splice-ref-splice-sidebag/CRef_RefCoerceS32.cpp	ok	
 src/splice-ref-splice-sidebag/SetTag_file.cpp	ok	
 src/splice-ref-splice-sidebag/StaticInitializeSidebagSlotheaps_file.cpp	ok	

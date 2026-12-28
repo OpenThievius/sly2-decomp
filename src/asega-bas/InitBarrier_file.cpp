@@ -84,14 +84,15 @@ struct Continuation { s64 value; } __attribute__((packed));
 
 extern "C" void QueueSwCallbackOnce(s32 *, BARRIER *, PMFARG, s32);
 
-extern "C" void AdjustSoNewXp();
+struct XP;
+extern "C" void AdjustSoNewXp(BARRIER *, XP *, int);
 
 extern "C" s32 g_sw_132238;
 
 extern "C" Continuation RO_002A4790;
 
-extern "C" void AdjustBarrierNewXp(BARRIER *pbarrier) {
-    AdjustSoNewXp();
+extern "C" void AdjustBarrierNewXp(BARRIER *pbarrier, XP *pxp, int iside) {
+    AdjustSoNewXp(pbarrier, pxp, iside);
     CFrame *pframe = pbarrier->pframe;
     if ((pframe != 0) && (pframe->PrefFindBinding(5, 1) != 0)) {
         QueueSwCallbackOnce(&g_sw_132238, pbarrier, PMF_ARG(RO_002A4790, RO_002A4790.value), 0);

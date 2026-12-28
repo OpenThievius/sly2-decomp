@@ -73,11 +73,11 @@ void RemoveXfmObject(s32 object) {
 }
 }
 
-extern "C" void CloneXfm(void *);
+extern "C" void CloneXfm(void *, void *);
 
-extern "C" void CloneXfmObject(XFMOBJECT *pxfmobject) {
+extern "C" void CloneXfmObject(XFMOBJECT *pxfmobject, XFMOBJECT *pxfmobjectSrc) {
     BYTES8 saved = pxfmobject->field_0x104;
-    CloneXfm(pxfmobject);
+    CloneXfm(pxfmobject, pxfmobjectSrc);
     pxfmobject->field_0x104 = saved;
 }
 

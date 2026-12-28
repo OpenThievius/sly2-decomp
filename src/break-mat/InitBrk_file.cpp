@@ -613,10 +613,10 @@ int func_00229D60(void *pvContext, GEOM *pgeom)
 }
 
 extern "C" {
-s32 FPointInAloParts();
+int FPointInAloParts(SO *, QW);
 
-void FPointInAloParts_thunk(void) {
-    FPointInAloParts();
+void FPointInAloParts_thunk(SO *pso, QW pos) {
+    FPointInAloParts(pso, pos);
 }
 }
 

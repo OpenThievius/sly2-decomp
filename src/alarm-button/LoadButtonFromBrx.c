@@ -2,9 +2,11 @@
 #include "button.h"
 
 void LoadBtn(struct BTN *, struct BUTTON *);
-void CSo_LoadFromBrx();
+struct SO;
+struct BufferedStream;
+void CSo_LoadFromBrx(struct SO *, struct BufferedStream *);
 
-void LoadButtonFromBrx(struct BUTTON *pbutton) {
-    CSo_LoadFromBrx();
+void LoadButtonFromBrx(struct BUTTON *pbutton, struct BufferedStream *pbis) {
+    CSo_LoadFromBrx((struct SO *)pbutton, pbis);
     LoadBtn(&pbutton->btn, pbutton);
 }

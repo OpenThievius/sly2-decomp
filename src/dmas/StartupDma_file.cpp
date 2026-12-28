@@ -73,7 +73,7 @@ extern "C" void Reset__4DMAS(DMAS *dmas) {
     dmas->pbCur = dmas->pbBase;
 }
 
-extern "C" void *AllocateBackMemory(void *, int);
+extern "C" void *AllocateBackMemory(void *);
 
 // Takes the buffer from the stack allocator.
 void AllocateTempPacketBuffer(DMAS *dmas, int quadwordCount)
@@ -82,7 +82,7 @@ void AllocateTempPacketBuffer(DMAS *dmas, int quadwordCount)
     int size = quadwordCount << BYTES_TO_QUADWORDS_SHIFT;
     request[0] = size;
     request[1] = QUADWORD_BYTES;
-    u8 *block = (u8 *)AllocateBackMemory(request, quadwordCount);
+    u8 *block = (u8 *)AllocateBackMemory(request);
     dmas->pbCur = block;
     dmas->pbMax = block + size;
     dmas->pbBase = block;

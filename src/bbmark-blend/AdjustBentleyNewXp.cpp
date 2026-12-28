@@ -3,8 +3,8 @@
 #include "geom.h"
 #include "xp.h"
 #include "bentley.h"
-extern "C" void AdjustJtZapNewXp(void *, XP *);
-extern "C" void func_0019E9C8(void *, XP *);
+extern "C" void AdjustJtZapNewXp(void *, XP *, int);
+extern "C" void func_0019E9C8(void *, XP *, int);
 struct STEP;
 extern "C" void AdjustStepNewXp(STEP *pstep, XP *pxp, int iside);
 extern "C" void AdjustBentleyNewXp(BENTLEY *pbentley, XP *pxp, int ixpd)
@@ -12,10 +12,10 @@ extern "C" void AdjustBentleyNewXp(BENTLEY *pbentley, XP *pxp, int ixpd)
     if ((pxp->axpd[ixpd].pgeom->grf & (1UL << 48)) == 0) {
         switch (pbentley->state) {
         case 4:
-            AdjustJtZapNewXp(pbentley->PvZap(), pxp);
+            AdjustJtZapNewXp(pbentley->PvZap(), pxp, ixpd);
             break;
         case 0xD:
-            func_0019E9C8(pbentley->PvPipe(), pxp);
+            func_0019E9C8(pbentley->PvPipe(), pxp, ixpd);
             break;
         default:
             AdjustStepNewXp(pbentley, pxp, ixpd);

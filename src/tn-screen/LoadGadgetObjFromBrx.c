@@ -15,9 +15,10 @@ struct GADGETOBJLOADVIEW {
     struct GADGETPHYS *pphys; /* SO::pphys */
 };
 
-void CSo_LoadFromBrx(struct GADGETOBJLOADVIEW *);
-void LoadGadgetObjFromBrx(struct GADGETOBJLOADVIEW *gadget) {
-    CSo_LoadFromBrx(gadget);
+struct BufferedStream;
+void CSo_LoadFromBrx(struct GADGETOBJLOADVIEW *, struct BufferedStream *);
+void LoadGadgetObjFromBrx(struct GADGETOBJLOADVIEW *gadget, struct BufferedStream *pbis) {
+    CSo_LoadFromBrx(gadget, pbis);
     if (gadget->pphys != 0) {
         gadget->pphys->field_0xD4 = 2.0f;
         gadget->pphys->field_0xD8 = 2.0f;

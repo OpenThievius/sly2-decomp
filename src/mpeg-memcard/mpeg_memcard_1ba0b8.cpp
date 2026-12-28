@@ -22,11 +22,11 @@
 
 /* ZONEGUARD, the guard class these functions belong to: stepguard.h */
 
-extern "C" void OnGuardAdd();
+extern "C" void OnGuardAdd(ZONEGUARD *pguard, void *ppool);
 
-extern "C" void func_001BA0B8(ZONEGUARD *pguard)
+extern "C" void func_001BA0B8(ZONEGUARD *pguard, void *ppool)
 {
-    OnGuardAdd();
+    OnGuardAdd(pguard, ppool);
     LO *plo = pguard->plo;
     if (plo != 0)
         plo->Remove();

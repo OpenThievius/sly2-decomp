@@ -50,14 +50,15 @@ void InitMissile(MISSILE *missile) {
     missile->gain = 1.0f;
 }
 
-extern "C" s32 CSo_LoadFromBrx();
+struct BufferedStream;
+extern "C" void CSo_LoadFromBrx(SO *, BufferedStream *);
 
 extern "C" void SetSoProperties(s32, s32, s32 *);
 
 extern s32 D_002C0258;
 
-extern "C" void func_001B1E00(s32 object) {
-    CSo_LoadFromBrx();
+extern "C" void func_001B1E00(s32 object, BufferedStream *pbis) {
+    CSo_LoadFromBrx((SO *)object, pbis);
     SetSoProperties(object, 1, &D_002C0258);
 }
 
@@ -89,10 +90,10 @@ extern "C" void FireMissile(MISSILE *pmissile, LO *target, VECTOR *pposTarget)
 struct LOOKAT;
 void ReleaseAct(LOOKAT **pplookat);
 
-extern "C" s32 func_0013B250();
+extern "C" void func_0013B250(MISSILE *, LO *);
 
-extern "C" void StickTrigBomb(MISSILE *pmissile) {
-    func_0013B250();
+extern "C" void StickTrigBomb(MISSILE *pmissile, LO *plo) {
+    func_0013B250(pmissile, plo);
     ReleaseAct(&pmissile->actbank);
 }
 

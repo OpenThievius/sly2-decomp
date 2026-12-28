@@ -4,11 +4,11 @@
 #include "stepguard.h"
 #include "guardscriptbeh.h"
 extern "C" {
-int func_0017EE78(void *, PCMD *);
-int func_0017CE30(void *, PCMD *);
-int func_0017D188(void *, PCMD *);
-int GoalGoto_FArrived(void *, PCMD *);
-int FGoalAnimDone(void *, PCMD *);
+int func_0017EE78(void *);
+int func_0017CE30(void *);
+int func_0017D188(void *);
+int GoalGoto_FArrived(void *);
+int FGoalAnimDone(void *);
 struct GUARDHEADING;
 void SetGuardHeadingRad(struct GUARDHEADING *pheading, f32 radTarget);
 struct GOAL;
@@ -24,15 +24,15 @@ extern "C" int FGuardScriptWaiting(GUARDSCRIPTBEH *pbeh)
         PCMD *pcmd = pbeh->pcmd;
         switch (((STEPGUARD *)pbeh->pstep)->modePath) {
         case -1:
-            if (func_0017EE78(pbeh->pgoalChild, pcmd))
+            if (func_0017EE78(pbeh->pgoalChild))
                 pbeh->fWaiting = 0;
             break;
         case 0:
-            if (func_0017CE30(pbeh->pgoalChild, pcmd))
+            if (func_0017CE30(pbeh->pgoalChild))
                 pbeh->fWaiting = 0;
             break;
         case 1:
-            if (func_0017D188(pbeh->pgoalChild, pcmd))
+            if (func_0017D188(pbeh->pgoalChild))
                 pbeh->fWaiting = 0;
             break;
         }
@@ -40,7 +40,7 @@ extern "C" int FGuardScriptWaiting(GUARDSCRIPTBEH *pbeh)
     }
     case PCMDK_Goto: {
         PCMD *pcmd = pbeh->pcmd;
-        if (GoalGoto_FArrived(pbeh->pgoalChild, pcmd)) {
+        if (GoalGoto_FArrived(pbeh->pgoalChild)) {
             pbeh->fWaiting = 0;
             SetGuardHeadingRad(&((STEPGUARD *)pbeh->pstep)->heading, pbeh->radGoto);
         }
@@ -53,7 +53,7 @@ extern "C" int FGuardScriptWaiting(GUARDSCRIPTBEH *pbeh)
     case PCMDK_Leap:
     case PCMDK_Anim: {
         PCMD *pcmd = pbeh->pcmd;
-        if (FGoalAnimDone(pbeh->pgoalChild, pcmd))
+        if (FGoalAnimDone(pbeh->pgoalChild))
             pbeh->fWaiting = 0;
         break;
     }

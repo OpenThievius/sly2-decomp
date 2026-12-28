@@ -1328,7 +1328,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x129BC8	CRef_RefClone	388	matched	splice-ref-splice-sidebag/CRef_RefClone.cpp	0				same	engine
 0x129D50	func_00129D50	8	blocker			remnant				engine
 0x129D58	CRef_RefCoerceS32	80	matched	splice-ref-splice-sidebag/CRef_RefCoerceS32.cpp	0				identical	engine
-0x129DA8	CRef_RefCoerceF32	80	matched	splice-ref-splice-sidebag/CRef_RefCoerceF32.c	0				identical	engine
+0x129DA8	CRef_RefCoerceF32	80	matched	splice-ref-splice-sidebag/CRef_RefCoerceF32.cpp	0				identical	engine
 0x129DF8	CRef_AddRef	204	matched	splice-ref-splice-sidebag/CRef_AddRef.cpp	0				same	engine
 0x129EC8	CRef_Destruct	488	matched	splice-ref-splice-sidebag/CRef_Destruct.cpp	0				same	engine
 0x12A0B0	SetTag__4CRef4TAGK	240	matched	splice-ref-splice-sidebag/SetTag_file.cpp	0				same	engine

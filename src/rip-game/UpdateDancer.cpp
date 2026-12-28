@@ -10,7 +10,7 @@
 extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" {
 extern RHYTHM *g_prhythm;
-void UpdateStep(DANCER *, float);
+void UpdateStep(DANCER *);
 s32 FAsegaGone(ASEGA *asega);
 void PlayDancerAnim(DANCER *dancer, void *animation, unsigned flags);
 void PlayDancerMove(DANCER *, int, int, int);
@@ -21,7 +21,7 @@ QW VelLoFromAsega(DANCER *, ASEGA *, float);
    The animation's motion becomes the velocity it aims for. */
 extern "C" void UpdateDancer(DANCER *dancer, float dt)
 {
-    UpdateStep(dancer, dt);
+    UpdateStep(dancer);
     ASEGA *current = dancer->pasega;
     if (current == 0 || FAsegaGone(current)) {
         SetXfKind(dancer, dancer->pxfLinear, XF_KIND_IDLE);

@@ -68,11 +68,11 @@ void AddTarget(TGTXFM *ptarget) {
 }
 }
 
-extern "C" void CloneXfm(TGTXFM *);
+extern "C" void CloneXfm(TGTXFM *, TGTXFM *);
 
-extern "C" void CloneTarget(TGTXFM *ptarget) {
+extern "C" void CloneTarget(TGTXFM *ptarget, TGTXFM *ptargetSrc) {
     DLE saved = ptarget->dleList;
-    CloneXfm(ptarget);
+    CloneXfm(ptarget, ptargetSrc);
     ptarget->dleList = saved;
 }
 

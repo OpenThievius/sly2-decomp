@@ -4,15 +4,15 @@
 extern "C" const float RO_002A8610;
 extern "C" int D_002C3CF0;
 void *memset(void *, int, unsigned int);
-extern "C" void func_001CB5D0();
+extern "C" void func_001CB5D0(STEPGUARD *, void *);
 extern "C" void ClearGuardPathMode(STEPGUARD *);
 extern "C" void ClearGuardSensing(STEPGUARD *);
 extern "C" void SetGuardMode(STEPGUARD *, int);
 extern "C" void SetGuardAlertObject(STEPGUARD *, int);
 
-extern "C" void OnGuardRemove(STEPGUARD *guard)
+extern "C" void OnGuardRemove(STEPGUARD *guard, void *pool)
 {
-    func_001CB5D0();
+    func_001CB5D0(guard, pool);
     ClearGuardPathMode(guard);
     guard->field_0x2E8 = 0;
     memset(guard->scratch, 0, 0xC);

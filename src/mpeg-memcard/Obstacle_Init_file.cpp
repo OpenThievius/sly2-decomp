@@ -44,14 +44,14 @@ extern "C" void Obstacle_Init(OBSTACLE *self)
     InitDl(&self->members, 0x1D0);
 }
 
-extern "C" void LoadCrvFromBrx(void *);
+extern "C" void LoadCrvFromBrx(void *, BufferedStream *);
 
 extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 
-extern "C" void Obstacle_LoadFromBrx(OBSTACLE *obstacle)
+extern "C" void Obstacle_LoadFromBrx(OBSTACLE *obstacle, BufferedStream *pbis)
 {
     ALLOCREQ allocreq;
-    LoadCrvFromBrx(obstacle);
+    LoadCrvFromBrx(obstacle, pbis);
     allocreq.cb = (obstacle->ccv * 0x10) - 0x10;
     allocreq.cbAlign = 0x10;
     obstacle->pplanes = AllocateZeroedFrontMemory(&allocreq);

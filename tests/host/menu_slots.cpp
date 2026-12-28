@@ -21,7 +21,7 @@ extern "C" {
 void OnLoAdd__FP2LO(void) { RAN("OnLoAdd", 0); }
 void func_00132B08(void) { RAN("func_00132B08", 0); }
 void PostScriptMessage(void *p, unsigned, s32, int, void *, void *) { RAN("PostScriptMessage", p); }
-void HandleLoMessage(void) { RAN("HandleLoMessage", 0); }
+void HandleLoMessage(struct LO *p, int, void *) { RAN("HandleLoMessage", p); }
 CLASSINFO *func_00113A10(void) { RAN("func_00113A10", 0); return 0; }
 void func_001D9878(void) { RAN("func_001D9878", 0); }
 void func_001D98A8(void) { RAN("func_001D98A8", 0); }

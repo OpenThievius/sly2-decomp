@@ -22,8 +22,8 @@ struct GUARDHEADING;
 void func_002097C8(struct GUARDHEADING *pheading, struct GOAL *pgoal);
 struct GUARDHEADING;
 void func_002097D8(struct GUARDHEADING *pheading, struct GOAL *pgoal);
-void Goal_MarkActive(GOAL *, int);
-void Goal_MarkInactive(GOAL *, int);
+void Goal_MarkActive(GOAL *);
+void Goal_MarkInactive(GOAL *);
 int FSoDescendsFrom(SO *pso, SO *psoTarget);
 QW VelLoFromAsega(STEPGUARD *, int, float);
 GOAL *FindStepGoal(STEPGUARD *, int);
@@ -74,10 +74,10 @@ int GoalAnim_FHandleMessage(GOALANIM *goal, int message, ANIMEVENTMSG *data) {
                     GOAL_GUARD(goal)->fLock = 0;
                     return 1;
                 case 0x27:
-                    Goal_MarkActive(goal, sender);
+                    Goal_MarkActive(goal);
                     return 1;
                 case 0x28:
-                    Goal_MarkInactive(goal, sender);
+                    Goal_MarkInactive(goal);
                     return 1;
                 case 0x2F: {
                     GOALNOTICE *notice = (GOALNOTICE *)FindStepGoal(GOAL_GUARD(goal), GOALCID_Notice);

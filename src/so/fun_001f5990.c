@@ -1,5 +1,8 @@
 #include "m2c_macros.h"
 
-void func_001F5990(void) {
+struct SO;
+struct GEOM;
+
+void func_001F5990(struct SO *pso, struct GEOM *pgeom, int cbsp, void *absp, void *pbspLast, void *ptarget) {
 
 }

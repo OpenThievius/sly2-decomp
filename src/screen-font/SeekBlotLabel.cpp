@@ -1,13 +1,13 @@
 #include "blot.h"
 #include "fbsprite.h"
-extern "C" void func_00217FB8(SPRITE *);
+extern "C" void func_00217FB8(SPRITE *, float);
 extern "C" void SeekSpriteInstanceFraction(SPRITE *, int, float, SLOT *);
 
 // Moves the newest playing instance of the sprite that has the label to a fraction of its length.
 extern "C" void SeekBlotLabel(float fraction, BLOT *blot, int label)
 {
     if (label == ROOT_SPRITE_LABEL) {
-        func_00217FB8((SPRITE *)blot->asprite);
+        func_00217FB8((SPRITE *)blot->asprite, fraction);
         return;
     }
     for (int spriteIndex = 0; spriteIndex < blot->csprite; spriteIndex++) {

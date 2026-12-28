@@ -30,7 +30,7 @@ void func_001EF850(SO *pso) {
 }
 }
 
-extern "C" void UpdateSo(PO *, float);
+extern "C" void UpdateSo(PO *);
 
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
@@ -43,7 +43,7 @@ extern MATRIX4 g_2ddfa0;
 
 extern "C" void bevy_gfx_screen_C2d9500_v15(PO *ppo, float dt)
 {
-    UpdateSo(ppo, dt);
+    UpdateSo(ppo);
     VECTORQUAD pos;
     pos.q = g_2ddfa0.row[3];
     if (ppo->pjoy == 0)

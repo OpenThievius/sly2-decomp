@@ -2866,7 +2866,7 @@ extern "C" void AddVifMscal__4VIFSPv_16E1A8(VIFS_16E1A8 *, void *);
 
 extern "C" void EndDmaCnt__4DMAS_16E1A8(VIFS_16E1A8 *);
 
-extern "C" void func_0016E1A8(VIFS_16E1A8 *vifs) {
+extern "C" void func_0016E1A8(VIFS_16E1A8 *vifs, s32 arg1, s32 arg2) {
     unsigned *pdesc;
     EnsureVu1Code__FP4VIFSPvT1_16E1A8(vifs, RO_0025E680, RO_00262320);
     AddDmaCnt__4DMAS_16E1A8(vifs);

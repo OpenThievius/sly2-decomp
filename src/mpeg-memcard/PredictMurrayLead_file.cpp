@@ -13,11 +13,11 @@
 
 extern QW g_2a2dd0;
 
-extern "C" void PredictLoLead(void *, void *);
+extern "C" void PredictLoLead(void *, void *, float);
 
-extern "C" void PredictMurrayLead(MURRAY *self, LEAD *out)
+extern "C" void PredictMurrayLead(MURRAY *self, LEAD *out, float dt)
 {
-    PredictLoLead(self, out);
+    PredictLoLead(self, out, dt);
     switch (self->state) {
     case MURRAYS_Attack:
         out->kind = 1;

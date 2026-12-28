@@ -21,10 +21,10 @@ extern "C" void SetSoNoXpsAll(SO *pso, s32 fNoXps);
 struct LO;
 extern "C" void AttachLo(LO *plo, LO *ploParent, int grf);
 
-extern "C" void func_001CB518();
+extern "C" void func_001CB518(BOMB *, void *);
 
-extern "C" void Bomb_OnPoolClaim(BOMB *bomb) {
-    func_001CB518();
+extern "C" void Bomb_OnPoolClaim(BOMB *bomb, void *pool) {
+    func_001CB518(bomb, pool);
     bomb->field_0x174 = 0;
     bomb->tDetonate = 3.4028235e38f;
     InferExpl(bomb, bomb);

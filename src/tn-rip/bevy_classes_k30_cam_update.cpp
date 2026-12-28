@@ -38,7 +38,7 @@ void SetAmbVolume(AMB *, float);
 void SetCmFov(CM *, float);
 void SetCmLookAt(CM *, QW, QW, float, float);
 void SmoothMatrix(float, MATRIX3Q *, MATRIX3Q *, SMP *, MATRIX3Q *, QW *);
-void UpdateCplcy();
+void UpdateCplcy(K30CAM *, CPDEFI *, JOY *);
 QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 #ifdef __mips__
 extern float B_003E1BE0;
@@ -48,13 +48,13 @@ extern float B_003E1BE0;
 extern LM D_002BBB68;
 extern SMP D_002BD9B8, D_002BD9C8, D_002BD9D8, D_002BD9E8, D_002BD9F8;
 extern LM g_2bbb60;
-void bevy_classes_k30_cam_update(K30CAM *pcpz) {
+void bevy_classes_k30_cam_update(K30CAM *pcpz, CPDEFI *pcpdefi, JOY *pjoy) {
     MATRIX3Q prev;
     MATRIX3Q next;
     MATRIX3Q out;
     MATRIX3Q tmp;
     MATRIX4 placed;
-    UpdateCplcy();
+    UpdateCplcy(pcpz, pcpdefi, pjoy);
     if (g_2dded0.dt != 0.0f) {
         if (pcpz->minDistance >= 0.0f) {
             float smoothed = GSmooth__FfffP3SMPPf(pcpz->distance, pcpz->minDistance, g_2dded0.dt, &D_002BD9B8, 0);

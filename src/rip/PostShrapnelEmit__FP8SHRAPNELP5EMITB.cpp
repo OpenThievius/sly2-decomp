@@ -5,7 +5,8 @@
 #include "ripkinds.h"
 #include "clq.h"
 extern "C" {
-void func_001CE9B8();
+struct EMITB;
+void func_001CE9B8(SHRAPNEL *effect, EMITB *record);
 float GRandInRange(float, float);
 extern LM g_2c1f78;  /* the range of the factor on its life */
 extern CLQ g_2c1f80; /* the spin over its speed */
@@ -31,7 +32,7 @@ static inline float GEvaluateClq(CLQ *curve, float u)
 /* Gives a spinning effect a random life, the record's bounce and a random spin that grows with its speed. */
 void PostShrapnelEmit(SHRAPNEL *effect, EMITB *record)
 {
-    func_001CE9B8();
+    func_001CE9B8(effect, record);
     effect->dtLifetime = effect->dtLifetime * GRandInRange(g_2c1f78.gMin, g_2c1f78.gMax);
     float speed = LaneX(SqrtX(SquaredLength(effect->velocity)));
     effect->radiusBounce = record->emitrip.radiusBounce;

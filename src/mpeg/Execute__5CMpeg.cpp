@@ -12,7 +12,7 @@ extern "C" {
 int OpenSectorStreamRange(CBinaryAsyncStream *, CFileLocation *);
 void CMpeg_Start(CMpeg *, CBinaryAsyncStream *);
 void Close__18CBinaryAsyncStream(CBinaryAsyncStream *);
-int FJoyButtonPressed(JOY *, int, int);
+int FJoyButtonPressed(JOY *, int);
 void *AllocateZeroedBackMemory(ALLOCREQ *);
 void UpdateCd__Fv();
 void UpdateJoy__FP3JOY(JOY *);
@@ -89,7 +89,7 @@ extern "C" void Execute__5CMpeg(CMpeg *mpeg, MOVIE *movie)
                 skippable = 1;
             if (skippable != 0) {
                 int pressed = 0;
-                if (FJoyButtonPressed(&g_joy, MOVIE_SKIP_BUTTONS, skippable) != 0)
+                if (FJoyButtonPressed(&g_joy, MOVIE_SKIP_BUTTONS) != 0)
                     pressed = 1;
                 if (pressed != 0) {
                     mpeg->fSkippable = 0;

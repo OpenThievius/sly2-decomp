@@ -9,7 +9,7 @@ struct JUMPANIM;
 void func_0020BD78(struct JUMPANIM *pjumpanim);
 JUMPANIM *func_0020C010(s32);
 
-void func_00207D98(STEPGUARD *pguard, s32 refList, s32 oid) {
+void func_00207D98(STEPGUARD *pguard, s32 refList, s32 oid, f32 arg3, f32 arg4, f32 arg5, f32 arg6) {
     GUARDANIM *panim = PguardanimEnsure(pguard, GrfsgsFromRef(refList));
     panim->ref.kind = 2;
     JUMPANIM *pjump = func_0020C010(sizeof(JUMPANIM));

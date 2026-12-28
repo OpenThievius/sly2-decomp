@@ -66,16 +66,15 @@ extern "C" const MATRIX3 RO_002A2D00; /* the identity rotation */
 
 extern "C" MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
 
-extern "C" MATRIX3 *LoadRotateMatrix(MATRIX3 *pmat, QW vec)
+extern "C" MATRIX3 LoadRotateMatrix(QW vec) return matResult;
 {
     float rad = LaneX(SqrtX(SquaredLength(vec)));
     if (rad < 0.0001f) {
-        memcpy(pmat, &RO_002A2D00, sizeof(MATRIX3));
+        memcpy(&matResult, &RO_002A2D00, sizeof(MATRIX3));
     } else {
         MATRIX3Q matRotate = LoadRotateMatrixRad(ScaleByReciprocalX(vec, VectorHolderFromFloat(rad).m_q), rad);
-        memcpy(pmat, &matRotate, sizeof(MATRIX3));
+        memcpy(&matResult, &matRotate, sizeof(MATRIX3));
     }
-    return pmat;
 }
 
 extern "C" MATRIX3 *LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(MATRIX3 *pmatResult, QW eul)
@@ -112,20 +111,18 @@ static inline MATRIX3Q MultiplyRotations(const MATRIX3Q &left, const MATRIX3Q &r
     return result;
 }
 
-extern "C" MATRIX3 *LoadRotateMatrixPanTilt(MATRIX3 *out, float pan, float tilt)
+extern "C" MATRIX3 LoadRotateMatrixPanTilt(float pan, float tilt) return matResult;
 {
     MATRIX3Q product = MultiplyRotations(LoadRotateMatrixRad(g_2a2dc0, pan), LoadRotateMatrixRad(g_2a2db0, -tilt));
-    memcpy(out, &product, sizeof(MATRIX3));
-    return out;
+    memcpy(&matResult, &product, sizeof(MATRIX3));
 }
 
 extern "C" MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW forward, QW up);
 
-extern "C" MATRIX3 *LoadLookAtMatrix(MATRIX3 *matrix, QW forward)
+extern "C" MATRIX3 LoadLookAtMatrix(QW forward) return matrix;
 {
     MATRIX3Q lookAt = BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(forward, g_2a2dc0);
-    memcpy(matrix, &lookAt, sizeof(MATRIX3));
-    return matrix;
+    memcpy(&matrix, &lookAt, sizeof(MATRIX3));
 }
 
 INCLUDE_ASM(0X11B828);
@@ -389,8 +386,9 @@ extern "C" MATRIX4 *LoadMatrixFromPosRotScale(MATRIX4 *out, QW pos, QW *rot, flo
     return out;
 }
 
-extern "C" MATRIX4 *func_0011C288(MATRIX4 *pmat, QW pos, const MATRIX3Q *prot, float scale)
+extern "C" MATRIX4 func_0011C288(QW pos, const MATRIX3Q *prot, float scale) return matResult;
 {
+    MATRIX4 *pmat = &matResult;
     float axisW = 0.0f;
     float posW = 1.0f;
     VectorHolder scaleX = VectorHolderFromFloat(scale);
@@ -404,7 +402,6 @@ extern "C" MATRIX4 *func_0011C288(MATRIX4 *pmat, QW pos, const MATRIX3Q *prot, f
     pmat->mat[1][3] = axisW;
     pmat->mat[0][3] = axisW;
     pmat->mat[3][3] = posW;
-    return pmat;
 }
 
 void FInvertMatrix4__FP7MATRIX4T0(s32 source, s32 inverse) {

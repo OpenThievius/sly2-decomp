@@ -19,7 +19,7 @@ extern QW g_2a2dc0;
 extern float D_002C0D4C;
 void ProjectSoTransform(SO *);
 MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW, QW);
-MATRIX3Q LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(QW);
+MATRIX3 *LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(MATRIX3 *pmatResult, QW eul);
 QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 }
 
@@ -108,7 +108,11 @@ extern "C" void ProjectDprizeTransform(DPRIZE *pdprize)
             }
             if (panimRad) {
                 panimRad->GetValues(pasega->tLocal, pasega->svtLocal, rad.f, drad.f);
-                matRad = LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(rad.q);
+                {
+                    MATRIX3Q loaded;
+                    LoadRotateMatrixEuler__FP6VECTORP7MATRIX3((MATRIX3 *)&loaded, rad.q);
+                    matRad = loaded;
+                }
                 SetXfMat(pdprize->pxfAngular, TransformRows3(matRad, mat));
                 XF *pxf = pdprize->pxfAngular;
                 pxf->vel = RotateByMatrix(drad.q, mat);

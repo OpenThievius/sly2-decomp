@@ -36,7 +36,7 @@ struct PIPECONSTRAINT {
     /* 0x98 */ s32 field_0x98;
 };
 
-extern "C" void func_0019E9C8(void* pipe, PIPECONSTRAINT *record)
+extern "C" void func_0019E9C8(void* pipe, PIPECONSTRAINT *record, int iside)
 {
     record->field_0x94 = 0;
     record->field_0x98 = 0;

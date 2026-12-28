@@ -125,7 +125,7 @@ void ReadSpliceBlock(SW *psw, int id, BufferedStream *pbis)
 }
 }
 
-extern "C" void *PframeFromSpliceBlock(SW *psw, int iblock)
+extern "C" void *PframeFromSpliceBlock(SW *psw, int iblock, LO *plo)
 {
     if (iblock == -1) return 0;
     return psw->pblockCur->aentry[iblock].pframe;

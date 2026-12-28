@@ -13,17 +13,17 @@
 #include "ps2inline.h"
 #include "vectorquad.h"
 
-extern "C" void ActivateCplcy();
+extern "C" void ActivateCplcy(struct CPLOOKAT *, s32, s32);
 
 /* Gives the policy the two objects it frames. */
 extern "C" void ActivateCplookat(struct CPLOOKAT *policy, s32 second, s32 first) {
-    ActivateCplcy();
+    ActivateCplcy(policy, second, first);
     policy->field_0x14 = second;
     policy->field_0x10 = first;
 }
 
 extern "C" {
-void UpdateCplcy(CPLOOKAT *);
+void UpdateCplcy(CPLOOKAT *, CPDEFI *, JOY *);
 s128 PosLoWorld(LO *plo);
 ROWS3 LoadLookAtMatrix(QW);
 QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
@@ -68,9 +68,9 @@ static inline QW Normalize(QW vector)
 }
 
 /* Places the camera beside the line between two objects, looking at a point between them; distance sets heights, offset and field of view. */
-extern "C" void UpdateCplookat(CPLOOKAT *policy)
+extern "C" void UpdateCplookat(CPLOOKAT *policy, CPDEFI *pcpdefi, JOY *pjoy)
 {
-    UpdateCplcy(policy);
+    UpdateCplcy(policy, pcpdefi, pjoy);
 
     VECTORQUAD between;
     QW posFirst = PosLoWorld((LO *)policy->field_0x10);

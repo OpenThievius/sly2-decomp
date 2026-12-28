@@ -368,7 +368,7 @@ extern "C" void func_00131B60(ASEGA *pasega, ALO *palo, int cfilter, XFFILTER *a
 }
 
 extern "C" {
-void ActivateAct(ACTASEG *, ACTASEG *);
+void ActivateAct(ACTASEG *);
 
 /* an act with a second curve drives an IK limb: the curve is the limb's twist, sampled at the handle's time */
 void ActivateActseg(ACTASEG *actaseg) {
@@ -378,7 +378,7 @@ void ActivateActseg(ACTASEG *actaseg) {
         ((IKLIMB *)actaseg->act.pxf->pxfSource)->ptTwist = &actaseg->pasega->tLocal;
         return;
     }
-    ActivateAct(actaseg, actaseg);
+    ActivateAct(actaseg);
 }
 }
 

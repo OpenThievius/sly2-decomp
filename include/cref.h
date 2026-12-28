@@ -68,6 +68,7 @@ struct CRef {
     TAG m_tag;
     CRef() {}
     CRef(int n, TAGK tagk) { m_tagk = tagk; m_tag.m_n = n; }
+    explicit CRef(f32 g) { m_tag.m_g = g; m_tagk = TAGK_F32; }
     explicit CRef(TAGK tagk) { SetTag(tagk); } /* a value with no payload: nil, void, the empty list */
     /* a value of each kind held by pointer; a source that builds one defines it inline over its ConstructScriptValue function */
     explicit CRef(struct VECTOR *pvector);

@@ -1,6 +1,6 @@
 #include "sly.h"
 extern "C" {
-int func_00143C78(JT *, void *);
+int func_00143C78(JT *);
 int NSlyActionCategory(SLY *psly) {
     if (psly->field_0x204 != 0)
         return 0;
@@ -16,7 +16,7 @@ int NSlyActionCategory(SLY *psly) {
     case 22:
         return 0;
     default:
-        return func_00143C78(psly, psly);
+        return func_00143C78(psly);
     }
 }
 }

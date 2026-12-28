@@ -2,10 +2,10 @@
 #include "types.h"
 
 struct BOMB;
-void CSo_Clone(struct BOMB *bomb);
+void CSo_Clone(struct BOMB *bomb, struct BOMB *bombBase);
 void InferExpl(struct BOMB *bomb, struct BOMB *owner);
 
-void LoadBombFromBrx(struct BOMB *bomb) {
-    CSo_Clone(bomb);
+void LoadBombFromBrx(struct BOMB *bomb, struct BOMB *bombBase) {
+    CSo_Clone(bomb, bombBase);
     InferExpl(bomb, bomb);
 }

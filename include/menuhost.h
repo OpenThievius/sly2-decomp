@@ -15,7 +15,7 @@ extern "C" {
 void OnLoAdd__FP2LO(void);
 void func_00132B08(void);
 void PostScriptMessage(void *, unsigned, s32, int, void *, void *);
-void HandleLoMessage(void);
+void HandleLoMessage(struct LO *plo, int msgid, void *pv);
 CLASSINFO *func_00113A10(void);
 void func_001D9878(void);
 void func_001D98A8(void);
@@ -33,7 +33,7 @@ extern "C" void PostLoMessage(LO *, int, void *);
         PostScriptMessage(this, (unsigned)event, argument0, argument1, (void *)argument2, (void *)argument3);           \
     }                                                                                                                    \
     virtual void PostMessage(int msgid, void *pv) { PostLoMessage((LO *)this, msgid, pv); }                              \
-    virtual void HandleMessage(int, void *) { HandleLoMessage(); }                                                       \
+    virtual void HandleMessage(int msgid, void *pv) { HandleLoMessage((LO *)this, msgid, pv); }                          \
     virtual CLASSINFO *Slot6() { return func_00113A10(); }
 
 /* a MENU's: the six above and slots 8 to 11 */

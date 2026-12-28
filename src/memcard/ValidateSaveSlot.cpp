@@ -3,9 +3,9 @@
 #include "memcard.h"
 extern SW g_sw;
 extern "C" {
-int ValidateSaveData(int *);
+void ValidateSaveData(SAVEVARS *, SAVEDATA *);
 int ValidateSaveSlot(SAVE *save, SLOT *slot) {
-    ValidateSaveData((int *)&g_sw.savevars);
+    ValidateSaveData(&g_sw.savevars, &slot->data);
     return 0;
 }
 }

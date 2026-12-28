@@ -200,10 +200,10 @@ extern "C" void SetSoCnstrTorque(SO *, s32);
 
 extern "C" void StepStgSwitch(STGSWITCH *, s32);
 
-extern "C" s32 func_001CB518(STGSWITCH *);
+extern "C" void func_001CB518(STGSWITCH *, void *);
 
-extern "C" void func_001BBEA8(STGSWITCH *pstg) {
-    func_001CB518(pstg);
+extern "C" void func_001BBEA8(STGSWITCH *pstg, void *pool) {
+    func_001CB518(pstg, pool);
     StepStgSwitch(pstg, OID_STGSWITCH_RESET);
     if (pstg->pphys != 0) {
         SetSoCnstrForce(pstg, 1);

@@ -199,10 +199,10 @@ extern "C" void RemoveHitFxSensorHierarchy(HITFXSENSOR *sensor) {
 }
 
 extern "C" {
-void CloneXfm(HITFXSENSOR *);
-void CloneHitFxSensor(HITFXSENSOR *self) {
+void CloneXfm(HITFXSENSOR *, HITFXSENSOR *);
+void CloneHitFxSensor(HITFXSENSOR *self, HITFXSENSOR *selfSrc) {
     DLE saved = self->dle;
-    CloneXfm(self);
+    CloneXfm(self, selfSrc);
     self->dle = saved;
 }
 }

@@ -36,7 +36,7 @@ static inline float GetSaveFloat(void *root, void *path)
 {
     return RefGetGameSaveValue((SAVEPATH *)root, (SAVEDATA *)path).m_tag.m_g;
 }
-extern "C" void bevy_game_app_job_level_loaded(JOBMGR *pjobmgr, int msg)
+extern "C" void bevy_game_app_job_level_loaded(JOBMGR *pjobmgr, int msg, void *arg)
 {
     switch (msg) {
     case 1:

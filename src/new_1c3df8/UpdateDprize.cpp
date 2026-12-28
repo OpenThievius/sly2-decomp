@@ -5,7 +5,7 @@
 #include "ps2inline.h"
 
 extern "C" {
-void UpdateSo(DPRIZE *, float);
+void UpdateSo(DPRIZE *);
 void func_001C6308(DPRIZE *);
 void CheckDprizeBounce(DPRIZE *);
 void CheckDprizeCollect(DPRIZE *);
@@ -14,7 +14,7 @@ extern float D_002C0D50;
 
 extern "C" void UpdateDprize(DPRIZE *pdprize, float dt)
 {
-    UpdateSo(pdprize, dt);
+    UpdateSo(pdprize);
     func_001C6308(pdprize);
     switch (pdprize->dprizes) {
     case DPRIZES_IDLE:

@@ -27,7 +27,7 @@ void bevy_camera_follow_push_out(SW *, QW, QW, void *, void *, int *, SO ***);
 QW ConvertCmScreenToWorld(CM *, QW);
 int FFindCmClearInterval(int, SO **, QW, QW, float *, float *, float);
 void SetResetFlag__FP2CM(CM *);
-int func_0014F030(void);
+int func_0014F030(void *, struct BSPHOLDER *);
 extern int g_grfPadSelect;     // the pad select flags
 extern int D_002C4118;     // set: no cuts at all
 extern float D_FLT_002C4110; // how long after the last clear sight the next look is taken

@@ -36,7 +36,7 @@ static inline void RotateMatrix3(MATRIX3Q *out, const MATRIX3Q &rotation, const 
 
 /* Moves the effect one step: turns it by its spin, which its damping slows, then moves it by its velocity after the acceleration, curl and
    damping of its EMITDV changed it. */
-extern "C" void MoveEffect(RIP *effect, float)
+extern "C" void MoveEffect(RIP *effect)
 {
     if (!FIsZeroW__FP6VECTOR(effect->angularVelocity)) {
         QW spinDamped = VectorScaleX(effect->angularVelocity, VectorHolderFromFloat(1.0f + effect->angularDamping * g_2dded0.dt).m_q);

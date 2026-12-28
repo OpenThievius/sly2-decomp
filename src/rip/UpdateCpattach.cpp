@@ -12,7 +12,7 @@
 #define CLOSE_ENOUGH 0.0001f /* a turn or a distance not worth smoothing */
 
 extern "C" {
-void UpdateCplcy(CPATTACH *);
+void UpdateCplcy(CPATTACH *, CPDEFI *, JOY *);
 MATRIX3Q MatMulMatTransMat(MATRIX3Q *, MATRIX3Q *);
 void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(MATRIX3Q *, float *, VECTOR *);
 MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
@@ -37,9 +37,9 @@ static inline MATRIX3Q MulBasis(const MATRIX3Q &matrix, const MATRIX3Q &basis) r
 
 /* The tank's camera: at the transform of the object it is attached to; while the tank asks for it and there was no cut, the camera's
    rotation and position each close in on that transform. */
-extern "C" void UpdateCpattach(CPATTACH *policy)
+extern "C" void UpdateCpattach(CPATTACH *policy, CPDEFI *pcpdefi, JOY *pjoy)
 {
-    UpdateCplcy(policy);
+    UpdateCplcy(policy, pcpdefi, pjoy);
     TANK *tank = (TANK *)policy->active; /* CPLCY::active holds the object ActivateCplcy was given */
     MATRIX4 mat = *tank->field_0x1D0->PmatWorld();
     if (g_cm.fCut == 0 && tank->field_0x1D4 != 0) {

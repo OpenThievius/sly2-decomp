@@ -229,16 +229,16 @@ extern "C" void JT_ReleaseSmKinds(JT *pjt, s32 grf, s32 fPose) {
     }
 }
 
-extern "C" int FIgnoreSoIntersection(JT *pjt);
+extern "C" int FIgnoreSoIntersection(SO *a, SO *b);
 
 struct CARRYTHROW;
-extern "C" int func_00220498(void *pvCarry, int target, int value);
+extern "C" int func_00220498(void *pvCarry, JT *target, int value);
 
-extern "C" s32 func_001CC9A8(void *pvAttachCarry, int target, int value);
+extern "C" s32 func_001CC9A8(void *pvAttachCarry, JT *target, int value);
 
-extern "C" int func_00144388(JT *pjt, int target)
+extern "C" int func_00144388(JT *pjt, JT *target)
 {
-    int fIgnore = FIgnoreSoIntersection(pjt);
+    int fIgnore = FIgnoreSoIntersection(pjt, target);
     int result = func_00220498((CARRYTHROW *)pjt->PvCarry(), target, fIgnore);
     return func_001CC9A8((struct CARRYPART *)pjt->PvAttachCarry(), target, result);
 }

@@ -442,7 +442,7 @@ extern "C" void PostLoMessage(LO *plo, int msgid, void *pv)
 }
 
 extern "C" {
-void HandleLoMessage(void) {
+void HandleLoMessage(LO *plo, int msgid, void *pv) {
 
 }
 }

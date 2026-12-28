@@ -22,9 +22,10 @@ extern "C" void UpdateAllGuardLightStates(void) {
     }
 }
 
-extern "C" void JT_OnPoActive();
+struct JT;
+extern "C" void JT_OnPoActive(JT *pjt, s32 fActive);
 
-extern "C" void QueueSwCallbackOnce(s32 *, s32, PMFARG, s32);
+extern "C" void QueueSwCallbackOnce(s32 *, void *, PMFARG, s32);
 
 extern "C" s32 g_sw_18E3A0;
 
@@ -32,9 +33,9 @@ extern "C" s32 RO_002A5F9F;
 
 extern "C" char D_002A5F98[];
 
-extern "C" void func_0018E3A0(s32 plo) {
-    JT_OnPoActive();
-    QueueSwCallbackOnce(&g_sw_18E3A0, plo, PMF_ARG(D_002A5F98, ((PMFCONSTANT *)D_002A5F98)->value), 0);
+extern "C" void func_0018E3A0(JT *pjt, s32 fActive) {
+    JT_OnPoActive(pjt, fActive);
+    QueueSwCallbackOnce(&g_sw_18E3A0, pjt, PMF_ARG(D_002A5F98, ((PMFCONSTANT *)D_002A5F98)->value), 0);
 }
 
 extern "C" {

@@ -1289,7 +1289,7 @@ address	name	size	file	whole_file	symbol	layer
 0X129AC0	__eq__4CRefRC4CRef	260	splice-ref/__eq__4CRefRC4CRef.cpp			engine
 0X129BC8	CRef_RefClone	388	splice-ref-splice-sidebag/CRef_RefClone.cpp			engine
 0X129D58	CRef_RefCoerceS32	80	splice-ref-splice-sidebag/CRef_RefCoerceS32.cpp			engine
-0X129DA8	CRef_RefCoerceF32	80	splice-ref-splice-sidebag/CRef_RefCoerceF32.c			engine
+0X129DA8	CRef_RefCoerceF32	80	splice-ref-splice-sidebag/CRef_RefCoerceF32.cpp			engine
 0X129DF8	CRef_AddRef	204	splice-ref-splice-sidebag/CRef_AddRef.cpp			engine
 0X129EC8	CRef_Destruct	488	splice-ref-splice-sidebag/CRef_Destruct.cpp			engine
 0X12A0B0	SetTag__4CRef4TAGK	240	splice-ref-splice-sidebag/SetTag_file.cpp	splice-ref-splice-sidebag/SetTag_file.cpp	SetTag__4CRef4TAGK	engine

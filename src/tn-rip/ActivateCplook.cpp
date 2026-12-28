@@ -16,7 +16,7 @@ extern float B_FLT_003E1BE0;
 #else
 #define B_FLT_003E1BE0 (*(float *)&g_sw.field_0x4750)
 #endif
-void ActivateCplcy(CPLOOK *);
+void ActivateCplcy(CPLOOK *, SO *, void *);
 struct AMB;
 AMB *NewEmitter(s32 sfxid);
 struct COUNTEDOBJ;
@@ -28,9 +28,9 @@ MATRIX4 *PmatLoWorld(LO *plo);
 float GLimitLm__FP2LMf(LM *, float);
 void SetCmNearClip(CM *pcm, f32 sNearClip);
 }
-extern "C" void ActivateCplook(CPLOOK *pcplook)
+extern "C" void ActivateCplook(CPLOOK *pcplook, SO *pso, void *pv)
 {
-    ActivateCplcy(pcplook);
+    ActivateCplcy(pcplook, pso, pv);
     AMB *pambZoom = NewEmitter(0x26);
     SetEmitterUnpositioned(pambZoom, 0);
     VirtualRefPtr_Assign((COUNTEDOBJ **)&pcplook->ambience, (COUNTEDOBJ *)pambZoom);

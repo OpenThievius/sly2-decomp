@@ -529,14 +529,14 @@ extern "C" s32 FIsLoInWorld(LO *lo) {
 }
 
 struct CREFWORDS;
-extern "C" void PostScriptMessage();
+extern "C" void PostScriptMessage(LO *plo, s32 event, int argument0, int argument1, sptr argument2, sptr argument3);
 
 extern "C" void bevy_camera_follow_activity(void *mgr, int event, void *arg);
 
 extern "C" s32 g_jobmgr;
 
-extern "C" void HandleLoSpliceEvent(LO *plo, s32 event) {
-    PostScriptMessage();
+extern "C" void HandleLoSpliceEvent(LO *plo, s32 event, int argument0, int argument1, sptr argument2, sptr argument3) {
+    PostScriptMessage(plo, event, argument0, argument1, argument2, argument3);
     switch (event) {
     case 5:
         bevy_camera_follow_activity(&g_jobmgr, 0x1A, plo);

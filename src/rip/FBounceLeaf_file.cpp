@@ -113,7 +113,7 @@ union BUBLET_VECTOR {
 };
 
 extern "C" {
-void MoveEffect(RIP *effect, float dt);
+void MoveEffect(RIP *effect);
 float GRandInRange(float low, float high);
 int FFloatsNear__Ffff(float first, float second, float epsilon);
 void BuildPerpendicularPair(QW axis, QW up, QW forward, BUBLET_VECTOR *basis);
@@ -133,7 +133,7 @@ static inline int FVectorsNear(QW first, QW second, float epsilon)
 extern "C" void MoveDriftingEffect(RIP *effect, float dt)
 {
     int drifts = 0;
-    MoveEffect(effect, dt);
+    MoveEffect(effect);
     float random = GRandInRange(0.0f, 1.0f);
     if (!FVectorsNear(g_2a2dd0, effect->velocity, 0.0001f) && random < 0.3f)
         drifts = 1;

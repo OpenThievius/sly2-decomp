@@ -6,7 +6,7 @@
 #include "asega.h"
 extern SW g_sw;
 extern "C" {
-void LoadDirAnimSet(void *pdiranims);
+void LoadDirAnimSet(void *pdiranims, STEPGUARD *scope);
 void LoadJumpAnim(void *pjumpanim, LO *ploOwner);
 LO *PloFindSwObject_thunk(SW *, int, int, LO *);
 struct BASIC;
@@ -20,7 +20,7 @@ extern "C" void BindAnimref(ANIMREF *ref, STEPGUARD *owner)
 {
     switch (ref->kind) {
     case 3:
-        LoadDirAnimSet(ref->pdata);
+        LoadDirAnimSet(ref->pdata, owner);
         return;
     case 2:
         LoadJumpAnim(ref->pdata, owner);

@@ -24,7 +24,7 @@ struct STEP;
 void SetStepRadTarget(STEP *pstep, float rad);
 struct ATTACH;
 void UpdateAttachMotion(ATTACH *pattach);
-void UpdateJt();
+void UpdateJt(MURRAY *, float);
 void UpdateMurrayActive(MURRAY *pmurray);
 void UpdateMurrayBinoc(MURRAY *pmurray);
 void UpdateMurrayStandOn(MURRAY *pmurray);
@@ -53,9 +53,9 @@ static inline void SetVelGoalReversed(MURRAY *pmurray, QW v)
     pmurray->velGoal = VectorScaleX(v, scale.q);
 }
 
-extern "C" void UpdateMurray(MURRAY *pmurray)
+extern "C" void UpdateMurray(MURRAY *pmurray, float dt)
 {
-    UpdateJt();
+    UpdateJt(pmurray, dt);
     if (((pmurray->grfo >> 0x3C) & 1) == 0)
         return;
     if (pmurray->field_0x190C != 0 && FAsegaGone(pmurray->field_0x190C) != 0)
