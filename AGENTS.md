@@ -13,7 +13,7 @@ executable only; `make pal` (the end of `make land`) then says whether the same 
 | Path | Holds |
 | :--- | :--- |
 | `src/` | matched C++, one unit per module, published by `make src`; whole files (`config/us/whole_files.tsv`) hold their functions in place |
-| `nonmatching/` | best compiling source of every unmatched function, scores in `MANIFEST.tsv` |
+| `nonmatching/` | best compiling source of each function still unmatched (in US, only permanent blockers), scores in `MANIFEST.tsv` |
 | `include/` | shared headers for the matched code |
 | `config/` | splat config, symbols, per-address compiler and flag lists; `config/matching/` the function status and levers; `config/eu/` PAL |
 | `scripts/` | tools: `matching/`, `build/`, `names/`, `ghidra/` (`make help` lists the targets) |
@@ -112,7 +112,7 @@ Reservations live in the pinned *Contributor coordination* issue, a noticeboard 
 
 ## Which model does what
 
-Sort with `python3 scripts/list_functions.py --status asm --sort size`. **Haiku** up to 400 bytes, many workers at once. **Sonnet** 401 to
+Sort with `python3 scripts/list_functions.py --status asm --sort size` (nothing is open in US today). **Haiku** up to 400 bytes, many workers at once. **Sonnet** 401 to
 1,000 bytes, Haiku's give-ups and near misses (one function per worker, the earlier attempt and its diff as the start). **Opus** over 1,000
 bytes, complex functions, and leading (landing, full build, reports). Workers stop at the bound, write only in their own scratch folder, never
 share a function (contiguous ones go to one worker), and never edit `src/`; only the lead lands. Every brief states these rules and the bound
