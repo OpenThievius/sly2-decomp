@@ -8,7 +8,7 @@ Runs m2c (https://github.com/matt-kempster/m2c, GPL-3.0; clone it, `--m2c` or wo
 every function that has no source yet, makes the draft compile (m2c's own macro header, unknown types taken as int, the callee
 declarations in an `extern "C"` block), judges it with scripts/matching/scorer.py, and tries a second variant whose callee return types
 come from callee_sigs.py (`void` where the code says no result). A draft that scores 0 needs no editing: `--write` saves it as
-data/matching/src/fn/<ADDRESS>.cpp, and scripts/matching/record_round.py then registers it. The others are kept in
+data/matching/src/fn/<ADDRESS>.cpp, and scripts/matching/record.py then registers it. The others are kept in
 work/matching/harvest/ with their scores, so `--near` lists the closest first (the drafts to edit by hand).
 
 m2c cannot handle every R5900 instruction (unaligned loads, VU0 and multimedia instructions): such drafts are skipped and counted."""

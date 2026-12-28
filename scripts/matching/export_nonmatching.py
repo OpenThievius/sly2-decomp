@@ -23,7 +23,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from progress import Progress  # noqa: E402
 from record import scan  # noqa: E402  (what AGENTS.md bans because it only steers the compiler)
-from export_src import write_tree  # noqa: E402
+from export_src import directory_name, write_tree  # noqa: E402
 import scorer  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
@@ -34,10 +34,6 @@ def choose(candidates):
     """The (score, path, language) with the lowest score; the first wins a tie (so list a hand-written draft first)."""
     scored = [candidate for candidate in candidates if candidate[0] is not None]
     return min(scored, key=lambda candidate: candidate[0]) if scored else None
-
-
-def directory_name(module):
-    return re.sub(r'[^A-Za-z0-9_-]+', '-', module).strip('-') or 'unsorted'
 
 
 def file_name(name):

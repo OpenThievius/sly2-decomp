@@ -2,7 +2,7 @@
 #
 # Setup: ./setup.sh --sly2 /path/to/SCUS_973.16, then `make elf`; names: docs/build/name-recovery.md.
 
- .PHONY: registry registry-check help elf objdiff blockers callgraph pointer-tables pointer-tables-check host-headers host-syntax config nonmatching src report readme repo-check cleanup commits check test unit lint lint-shell compile-scripts links pal-check rules permute permute-stores fix-stack mutate adopt search land pal tsearch sitesearch
+.PHONY: registry registry-check help elf objdiff blockers callgraph pointer-tables pointer-tables-check host-headers host-syntax config nonmatching src report readme repo-check cleanup commits check test unit lint lint-shell compile-scripts links pal-check rules permute permute-stores fix-stack mutate adopt search land pal tsearch sitesearch boundary-suspects sigs host-aliases status-check steered steered-check constructor-list-check class-factories-check test-fast
 
 help: ## List the targets
 	@grep -hE '^([a-z-]+:.*## |##@ )' $(MAKEFILE_LIST) | awk -F':.*## ' '/^##@ /{printf "\n%s\n", substr($$0, 5); next} {printf "  %-22s %s\n", $$1, $$2}'

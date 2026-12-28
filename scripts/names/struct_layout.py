@@ -6,7 +6,7 @@
 
 Inputs: config/recovered/field_map.tsv (scripts/names/field_layout.py), work/export/sly2_fields.jsonl (ExportFieldAccesses.java),
 config/sly1/sly1_decomp_fields.json (named fields with their Sly 1 offsets, from the decomp's headers),
-config/recovered/sly1_field_names.json (scripts/names/projectcane_layout.py: more Sly 1 names, pc_ prefixed, about 81% exact) and
+config/recovered/sly1_field_names.json (more Sly 1 names, pc_ prefixed, about 81% exact) and
 config/sly1/sly1_inheritance.json (an offset not declared in a class itself can belong to a base class).
 
 Each Sly 2 struct gets:

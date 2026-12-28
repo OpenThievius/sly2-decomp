@@ -13,7 +13,7 @@ test, one exit (`result = X; goto done;` for every return) and the element type 
 score is accepted now and then, to cross plateaus) and stops at score 0 or when the budget of compiles is spent. Lines with inline asm,
 declarations of types and the function header are never touched. --write saves the best source over the input when it beats it; --batch
 does that for every unmatched function with a source in data/matching/src/fn, lowest score first (re-judge them afterwards with
-scripts/matching/record_round.py)."""
+scripts/matching/record.py)."""
 import argparse
 import concurrent.futures
 import csv

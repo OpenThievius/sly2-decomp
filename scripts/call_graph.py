@@ -73,6 +73,9 @@ def render(rows):
 
 def main():
     rows = build()
+    if not rows:  # without the split there is nothing to read: keep the committed table
+        print('call_graph.py: no functions in build/splat: run `make elf` first')
+        return 1
     text = render(rows)
     if '--check' in sys.argv:
         current = open(TABLE, encoding='utf-8').read() if os.path.exists(TABLE) else ''
