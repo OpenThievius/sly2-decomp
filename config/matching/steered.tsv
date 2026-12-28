@@ -14,8 +14,10 @@ src/new_1d54b8/InitRenderNodeStack_file.cpp	RenderGlobsetTree	the frustum rows g
 src/sdk/InitTLB32MB.c	InitTLB32MB	the index stays in $t9 across the calls, a register variable (source:sly1-decomp SetUpTlbEntries); honest best 42
 src/sdk/fun_0024c4b0.c	func_0024C4B0	the do-while(0) macro around the DMA start gives retail's register order; honest best 6
 src/sdk/sceIoctl.cpp	sceIoctl	retail keeps the test of an always-true local before WaitSema; honest best 33
+src/shdanim-sm/GoalStack_Init_file.cpp	PgoalConstruct	retail returns an unset register for an unknown goal kind; honest best 127
 src/step-rwm/step_rwm_205910.cpp	func_00205910	set before the loop, it gives the frame's address the first spill slot (sp+0x188, not sp+0x18C); honest best 5
 src/tn-rip/bevy_camera_looks_update.cpp	bevy_camera_looks_update	the dead accel copy keeps cse2 from swapping pos and velocity; honest best 2
 src/tn/CheckFollowCameraTargetInSight.cpp	CheckFollowCameraTargetInSight	dead store, gives the points address an early equivalent so the set before the constructor is rematerialised; honest best 3
 src/tn/CheckFollowCameraTargetInSight.cpp	CheckFollowCameraTargetInSight	one pointer local holds the camera address, later the points; keeps both in $s0; honest best 3
 src/tn/CheckFollowCameraTargetInSight.cpp	CheckFollowCameraTargetInSight	pointer local for the constant, reused below; honest best 3
+src/wr-vec/GetXfDofValue.cpp	GetXfDofValue	retail leaves the result register unset for a dof with no value; honest best 3

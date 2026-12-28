@@ -287,8 +287,9 @@ extern "C" char D_002D4AF8[];
     (obj)->vtable = table;               \
     (obj)->psidebag = 0
 
-void *PgoalConstruct(int goalk, OBJ *obj, void *result)
+void *PgoalConstruct(int goalk, OBJ *obj)
 {
+    void *result; // steered: retail returns an unset register for an unknown goal kind; honest best 127
     switch (goalk) {
     case GOALCID_Brain:
         INIT_GOAL_MEMORY(obj, 0xB0, D_002D04A0);
