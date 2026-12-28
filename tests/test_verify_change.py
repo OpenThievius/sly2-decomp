@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """verify_change.py and version_check.py: the decisions that need no compiler."""
+import types
 import os
 import sys
 import tempfile
@@ -182,6 +183,13 @@ class OutsideGitTest(unittest.TestCase):
 
     def test_no_record_is_refused(self):
         self.assertTrue(verify.outside_git_differences(None, {}))
+
+
+class HostCandidateTests(unittest.TestCase):
+    def test_a_unit_whose_retail_output_is_unchanged_is_still_host_checked(self):
+        tree = types.SimpleNamespace(read=lambda path: b'x')
+        units = {'one': {'path': 'src/one.cpp'}}
+        self.assertEqual(verify.host_candidates(['one'], units, {'include/two.h'}, tree), ['include/two.h', 'src/one.cpp'])
 
 
 class HostErrorTest(unittest.TestCase):

@@ -691,6 +691,12 @@ def host_error(tree, path):
     return '' if run.returncode == 0 else 'compiler failed'
 
 
+def host_candidates(affected, units, different, tree):
+    """Every affected unit and changed file, compiled or not: a host-only branch leaves retail's preprocessor output equal."""
+    found = {units[key]['path'] for key in affected} | {path for path in different if path.startswith(('src/', 'include/'))}
+    return sorted(path for path in found if tree.read(path) is not None)
+
+
 def baseline_paths(old_units, new_units, renamed_files):
     """{current path: the path the same code had in the baseline}: a unit's by its address, another file's by git's rename detection."""
     found = dict(renamed_files)
@@ -1049,7 +1055,7 @@ def main():
     stage('compare and symbols', started)
 
     started = time.time()
-    host_paths = sorted({new_units[key]['path'] for (key, _), _, _ in results} | {p for p in different if current.read(p) is not None and p.startswith('include/')})
+    host_paths = host_candidates(affected, new_units, different, current)
     import check_host_syntax as host
     host_paths = [path for path in host_paths if not path.startswith(host.SKIPPED_DIRECTORIES) and os.path.basename(path) not in host.HEADERS_NOT_HOST
                   and (path.startswith('src/') or (path.startswith('include/') and path.endswith('.h')))]

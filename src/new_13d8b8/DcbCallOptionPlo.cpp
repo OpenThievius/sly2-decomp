@@ -21,7 +21,7 @@ extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContex
 extern char g_sw[];
 extern "C" void DcbCallOptionPlo(void *owner, ARGS *args)
 {
-    void *plo = PloFindSwObject_thunk(g_sw, 4, args->oid, owner);
+    void *plo = PloFindSwObject_thunk((SW *)g_sw, 4, args->oid, (LO *)owner);
     ((void (*)(void *, void *))PfnFromPmf(&args->pmf))(PvThisFromPmf(&args->pmf, owner), plo);
 }
 #endif
