@@ -1,5 +1,5 @@
 #include "ee.h"
-typedef unsigned int u32;
+#include "types.h"
 typedef struct Unit {
     char unknown_0x0[0xE8];
     int fieldE8;
