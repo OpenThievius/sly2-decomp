@@ -82,7 +82,8 @@ extern "C" void SetSoImpactKind_1F7950(SO *, s64);
 
 extern "C" SO *PaloAbsorbWkr(WKR *);
 
-extern "C" QW PosLoWorld(LO *plo);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 
 extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 

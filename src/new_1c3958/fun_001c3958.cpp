@@ -1,7 +1,7 @@
 #include "sly2.h"
 #include "crv.h"
 struct LO;
-extern "C" QW PosLoWorld(LO *plo);
+extern "C" s128 PosLoWorld(LO *plo);
 extern "C" void FindCrvClosestPointAll(CRV *, QW, void *, int, int, int, float *);
 extern "C" f32 SMaxCrv(struct CRV *crv);
 

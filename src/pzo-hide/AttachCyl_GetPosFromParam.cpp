@@ -6,7 +6,8 @@
 #include "jt.h"
 
 extern "C" {
-QW PosLoWorld(LO *plo);
+struct LO;
+s128 PosLoWorld(LO *plo);
 QW ComputePolarOffset(float angle, float sRadius, float z);
 }
 

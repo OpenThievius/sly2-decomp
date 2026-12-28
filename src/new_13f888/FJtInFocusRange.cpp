@@ -4,7 +4,8 @@
 #include "jt.h"
 
 extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
-extern "C" QW PosLoWorld(LO *plo);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 extern const float D_002BCC7C;
 extern const float D_002BCC80;
 extern const float D_002BCC84;

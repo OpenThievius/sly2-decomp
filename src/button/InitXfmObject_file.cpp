@@ -81,7 +81,8 @@ extern "C" void CloneXfmObject(XFMOBJECT *pxfmobject) {
     pxfmobject->field_0x104 = saved;
 }
 
-extern "C" QW PosLoWorld(LO *plo);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 
 extern "C" void func_001FF4F0(void *plo, STEP *pstep, QW *pdelta)
 {

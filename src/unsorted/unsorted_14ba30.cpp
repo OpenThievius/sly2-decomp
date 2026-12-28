@@ -96,7 +96,7 @@ extern "C" const char RO_002A4FE0[];
 
 extern "C" const char RO_002A4FE8[];
 
-extern "C" char *strcat(char *destination, char *source);
+extern "C" char *strcat(char *destination, const char *source);
 
 extern "C" unsigned strlen(const char *);
 

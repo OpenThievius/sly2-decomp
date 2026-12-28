@@ -8,7 +8,7 @@
 /* BEACON under the name the symbols here carry */
 struct SOWATCH : BEACON {};
 
-extern "C" void PostSoLoad(SOWATCH *);
+extern "C" void PostSoLoad(SO *pso);
 
 /* an object's flags are in its own word, or in a shared entry when bit 0 of that word is clear */
 static inline void ClearObjectFlags(LO *object, unsigned mask)

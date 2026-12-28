@@ -8,7 +8,7 @@ struct SO;
 struct LO;
 void UpdateSo(SO *pso);
 void StickGadgetObj(GADGETOBJ *, int);
-QW PosLoWorld(LO *plo);
+s128 PosLoWorld(LO *plo);
 }
 
 extern "C" void UpdateGadgetObj(GADGETOBJ *pgadget)

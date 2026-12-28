@@ -73,7 +73,7 @@ extern "C" int FFindBinding__8CSidebagiP4CRef(SIDEBAG *psidebag, int symid, CRef
 /* a counted pointer to a sidebag (the name is part of PsidebagClone's symbol) */
 struct HS { SIDEBAG *p; u8 unknown_0x4[0xC]; };
 
-extern "C" SIDEBAG *PsidebagNew(void);
+extern "C" void *PsidebagNew(void);
 
 extern "C" void func_00257E68(void* ppnode, void* pnode);
 

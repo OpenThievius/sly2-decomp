@@ -19,7 +19,7 @@ extern "C" {
 void *AllocateBackMemory(ALLOCREQ *);
 PO *PpoSwFocusBase(SW *);
 PATHZONE *PpathzoneFindPos(QW, int);
-int FFindPathzoneClosestPoint(PATHZONE *, QW, QW *, int);
+s32 FFindPathzoneClosestPoint(struct PATHZONE *pzone, QW pos, QW *pposOut, s32 arg3);
 s32 FClipEdgeToPathzone(struct PATHZONE *pzone, QW posFrom, QW posTo, s32 flags);
 struct LO;
 s128 PosLoWorld(LO *plo);

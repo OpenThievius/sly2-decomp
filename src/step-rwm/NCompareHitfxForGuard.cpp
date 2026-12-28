@@ -3,7 +3,7 @@
 #include "ps2inline.h"
 #include "hitfx.h"
 struct LO;
-extern "C" QW PosLoWorld(LO *plo);
+extern "C" s128 PosLoWorld(LO *plo);
 
 /* HITFX under its own name, so NCompareHitfxForGuard keeps its symbol */
 struct Hitfx : HITFX {};

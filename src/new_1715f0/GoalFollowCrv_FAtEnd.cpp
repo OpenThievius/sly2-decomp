@@ -4,7 +4,7 @@
 #include "vu0inline.h"
 
 struct LO;
-extern "C" QW PosLoWorld(LO *plo);
+extern "C" s128 PosLoWorld(LO *plo);
 
 extern "C" s32 GoalFollowCrv_FAtEnd(GOALFOLLOWCRV *pgoal)
 {

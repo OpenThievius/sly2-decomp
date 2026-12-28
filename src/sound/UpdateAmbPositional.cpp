@@ -5,7 +5,7 @@
 extern "C" {
 void StopAmb(AMB *, float);
 }
-extern "C" QW ConvertAloPos(LO *, int, QW);
+extern "C" QW ConvertAloPos(LO *from, LO *to, QW position);
 extern "C" void CalculateVolPan(AMB *, QW, void *, float *, int *);
 extern "C" void SetAmbPan(AMB *, int);
 extern "C" void SetAmbGrf(AMB *, int, int);

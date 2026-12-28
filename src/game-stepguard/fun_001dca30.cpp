@@ -4,7 +4,7 @@
 #include "sw.h"
 extern "C" {
 char *PchzStringFromId(SW *psw, int id);
-char *strcpy(char *destination, char *source);
+char *strcpy(char *destination, const char *source);
 extern SHOPMENU g_shopmenu;
 extern SW g_sw;
 

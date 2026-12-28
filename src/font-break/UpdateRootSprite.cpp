@@ -7,7 +7,7 @@ struct CM;
 extern "C" const AFFINE2D RO_002A3A10;
 extern CM g_cm;
 struct LO;
-extern "C" QW PosLoWorld(LO *plo);
+extern "C" s128 PosLoWorld(LO *plo);
 extern "C" QW ConvertCmWorldToScreen(CM *, QW);
 extern "C" void UpdateSpriteInstance(SPRITE *, float, int, AFFINE2D *, RGBA *, RGBA *);
 #include "ps2inline.h"

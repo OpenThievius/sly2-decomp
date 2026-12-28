@@ -473,7 +473,7 @@ extern "C" float g_2c0abc;
 
 extern "C" float SWrapCrv(CRV *, float);
 
-extern "C" int FPosInPathzone(PATHZONE *, QW, int);
+extern "C" s32 FPosInPathzone(void *ppathzone, QW pos, s32 fAnyLeaf);
 
 int FFindCrvSInPathzone(CRV *pcrv, PATHZONE *ppathzone, float s, float sRange, float *psFound, int fSafe)
 {

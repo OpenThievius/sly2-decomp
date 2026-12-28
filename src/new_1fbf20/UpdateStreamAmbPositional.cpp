@@ -8,8 +8,8 @@ int FFloatsNear__Ffff(float, float, float);
 extern "C" s128 PosLoWorld(LO *plo);
 extern "C" void UpdateAmbPositional(AMB *);
 extern "C" void CalculateVolPan(AMB *, QW, void *, float *, int *);
-extern "C" void SetAmbSlotPan(AMB *, int, int);
-extern "C" void SetAmbSlotVolume(AMB *, int, float);
+extern "C" void SetAmbSlotPan(STREAMAMB *amb, unsigned slot, int degrees);
+extern "C" void SetAmbSlotVolume(STREAMAMB *amb, unsigned slot, float vol);
 extern QW g_2a2dd0;
 #include "ps2inline.h"
 

@@ -1,6 +1,7 @@
 #include "sw.h"
 extern "C" void RemoveSwRoot(SW *, DLE *);
-extern "C" void InsertDlEntryBefore(DL *, void *, DLE *);
+struct DL;
+extern "C" void InsertDlEntryBefore(DL *pdl, void *pvBefore, void *pv);
 extern "C" void ReinsertSwRoot(SW *psw, DLE *proot)
 {
     RemoveSwRoot(psw, proot);

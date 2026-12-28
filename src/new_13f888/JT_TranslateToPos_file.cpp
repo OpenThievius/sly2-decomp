@@ -26,7 +26,7 @@ void JT_TranslateToPos(JT *pjt) {
 
 extern "C" int FFindSurfaceAlongUp(float sStart, float sEnd, QW *ppos, s64 fSteepOk, void *pfnFilter);
 
-extern "C" QW PosLoWorld(LO *plo);
+extern "C" s128 PosLoWorld(LO *plo);
 
 extern "C" int FJtLandsWithin(JT *pjt, float dt)
 {

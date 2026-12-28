@@ -6,7 +6,8 @@
 #define GS_FINISH 0x61 // the register whose write raises FINISH once everything before it is drawn
 
 extern "C" {
-void AddDmaEndTag(GIFS *);
+struct DMAS;
+void AddDmaEndTag(DMAS *dmas);
 void AddPrimPack__4GIFSiiUl(GIFS *, int, int, u64);
 void DetachPacketBuffer(GIFS *, int *, QW **);
 void PackAD__4GIFSll(GIFS *, s64, s64);

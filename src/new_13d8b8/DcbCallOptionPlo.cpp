@@ -15,7 +15,9 @@ extern "C" void DcbCallOptionPlo(OWNER *owner, ARGS *args)
    setter as the shared PMF (include/pmf.h), called as a plain function with the owner plus delta and the object found (a virtual PMF traps). */
 #include "eopid.h"
 struct ARGS { int oid; PMF pmf; };
-extern "C" void *PloFindSwObject_thunk(void *, int, int, void *);
+struct LO;
+struct SW;
+extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 extern char g_sw[];
 extern "C" void DcbCallOptionPlo(void *owner, ARGS *args)
 {

@@ -31,7 +31,7 @@ void InitHnd__FP3HND(HND *hnd) {
 }
 
 struct LO;
-extern "C" QW PosLoWorld(LO *plo);
+extern "C" s128 PosLoWorld(LO *plo);
 
 extern f32 g_2be910;
 

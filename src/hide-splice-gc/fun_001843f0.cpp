@@ -7,7 +7,7 @@
 extern "C" void PostLoLoad(LO *plo);
 extern "C" {
 struct LO;
-QW PosLoWorld(LO *plo);
+s128 PosLoWorld(LO *plo);
 QW ConvertAloPos(void *plo, int index, QW point);
 extern float D_FLT_002BE904;
 }

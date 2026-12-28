@@ -3,7 +3,7 @@
 
 extern "C" {
 void ResetAnimref(ANIMREF *, STEPGUARD *);
-void func_0020BD78(JUMPANIM *);
+void func_0020BD78(struct JUMPANIM *pjumpanim);
 JUMPANIM *func_0020C010(u32);
 
 void func_0020AFF0(AIMSTATE *paim, s32 id) {

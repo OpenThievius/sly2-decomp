@@ -3,7 +3,8 @@
 #include "link.h"
 #include "phys.h"
 #include "so.h"
-extern "C" int FFindDlEntry(void *, void *);
+struct DL;
+extern "C" int FFindDlEntry(DL *pdl, void *pv);
 extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 extern "C" void AppendDlEntry(DL *pdl, void *pv);
 extern "C" void ResetPathzoneQuery(void *, void *);

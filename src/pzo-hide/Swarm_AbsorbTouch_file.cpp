@@ -10,7 +10,7 @@
 #include "expl.h"
 
 struct LO;
-extern "C" QW PosLoWorld(LO *plo);
+extern "C" s128 PosLoWorld(LO *plo);
 
 extern "C" SWARMRIDER *Swarm_PriderNearest(SWARM *, QW);
 

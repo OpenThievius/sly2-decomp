@@ -6,7 +6,7 @@
 extern "C" {
 struct LO;
 QW ConvertAloPos(ATTACHZONE *, void *, QW);
-QW PosLoWorld(LO *plo);
+s128 PosLoWorld(LO *plo);
 extern float g_2be908;
 extern int g_2dfb84;
 }

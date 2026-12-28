@@ -8,7 +8,7 @@
 #include "so_api.h"
 struct CMOBJ;
 extern CMOBJ g_cm;
-extern "C" void GoalAnim_Update(GOAL *);
+extern "C" void GoalAnim_Update(GOALANIM *goal);
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
 extern "C" void JoltCm(CMOBJ *, int);

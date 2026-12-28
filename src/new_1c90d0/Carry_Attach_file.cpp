@@ -95,7 +95,7 @@ extern "C" QW ConvertXfPos(XF *pxfFrom, XF *pxfTo, QW pos);
 struct ACTVAL;
 extern "C" ACTVAL *CreateXfActval(float tGoal, ALO *palo, XF *pxf, int priority, QW posGoal, QW velGoal);
 
-extern "C" ROWS3 *PmatLoWorld(LO *);
+extern "C" MATRIX4 *PmatLoWorld(LO *plo);
 
 extern "C" ROWS3 ConvertXfMat(XF *pxfFrom, XF *pxfTo, const MATRIX3Q *pmat);
 

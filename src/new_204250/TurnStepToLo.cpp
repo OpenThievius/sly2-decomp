@@ -2,7 +2,7 @@
 #include "vu0inline.h"
 #include "new_204250_api.h"
 struct LO;
-extern "C" QW PosLoWorld(LO *plo);
+extern "C" s128 PosLoWorld(LO *plo);
 extern "C" void TurnStepToLo(void *pstep, void *plo)
 {
     QW target = PosLoWorld((LO *)plo);

@@ -12,7 +12,7 @@ struct LO;
 s128 PosLoWorld(LO *plo);
 PATHZONE *PpathzoneFindPos(QW, int);
 int CpzlinkFindPath(void *, void *, QW, int, int, PZLINK **);
-int FFindPathzoneClosestPoint(PATHZONE *, QW, QW *, int);
+s32 FFindPathzoneClosestPoint(struct PATHZONE *pzone, QW pos, QW *pposOut, s32 arg3);
 }
 extern "C" void GoalGoto_FindPath(GOALGOTO *goal)
 {

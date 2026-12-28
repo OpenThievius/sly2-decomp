@@ -6,7 +6,8 @@
 #define GUARD_EYE_HEIGHT 80.0f
 
 extern "C" {
-QW PosLoWorld(LO *plo);
+struct LO;
+s128 PosLoWorld(LO *plo);
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 extern QW g_2a2dc0;
 

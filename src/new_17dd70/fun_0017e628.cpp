@@ -2,7 +2,7 @@
 #include "goals.h"
 extern "C" GOAL *PushStepGoal(STEP *, int);
 struct LO;
-extern "C" QW PosLoWorld(LO *plo);
+extern "C" s128 PosLoWorld(LO *plo);
 extern "C" void func_0017E628(GOALFOLLOWROUTE *pgoal)
 {
     GOALJUMP *pjump = (GOALJUMP *)PushStepGoal(pgoal->pstep, GOALCID_Jump);

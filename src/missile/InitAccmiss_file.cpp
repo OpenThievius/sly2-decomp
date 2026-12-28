@@ -98,7 +98,8 @@ void Camobj_RemoveFocalUser(CAMOBJ *camobj) {
 }
 
 extern "C" {
-CPLCY *InitCplcy(CPLCY *policy);
+struct CPLCY;
+struct CPLCY *InitCplcy(struct CPLCY *policy);
 
 extern char D_002CAB90[];
 
@@ -148,7 +149,7 @@ void bevy_classes_k30_cam_deactivate(CPLCYCAMOBJ *self, s32 pso, CAMOBJ *camobj)
 /* the object's world matrix and the camera's rows made from it */
 struct CameraRows { QW copy[3]; QW negZ; QW negX; QW rowY; MATRIX4 mat; QW minusOne; };
 
-extern "C" QW PosLoWorld(LO *plo);
+extern "C" s128 PosLoWorld(LO *plo);
 
 extern "C" QW *PmatLoWorld(void *);
 

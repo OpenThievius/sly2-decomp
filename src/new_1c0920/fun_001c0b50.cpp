@@ -12,7 +12,7 @@ struct LO;
 QW ConvertAloPos(LO *from, LO *to, QW position);
 s32 ClsgClipEdgeToPathzone(struct PATHZONE *pzone, QW posStart, QW posEnd, s32 mode, void *plsg, s32 clsgMax);
 void FindClosestPointOnSegment(QW pos, QW lineStart, QW lineEnd, QW *closestOut, float *parameterOut, float *distanceOut);
-int FFindPathzoneClosestPoint(PATHZONE *, QW, QW *, int);
+s32 FFindPathzoneClosestPoint(struct PATHZONE *pzone, QW pos, QW *pposOut, s32 arg3);
 }
 extern "C" float D_002A76DC;
 /* Gives a position of the pathzone near pos: the closest point of its collision geometry, or, when an obstacle covers pos, one by that

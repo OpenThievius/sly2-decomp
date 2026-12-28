@@ -9,7 +9,8 @@
 #include "goals.h"
 #include "guard.h"
 #include "util_splice_bif_api.h"
-extern "C" QW PosLoWorld(LO *plo);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 extern "C" float RadNormalize__Ff(float);
 struct LM;
 extern "C" s32 FCheckLm__FP2LMf(LM *range, f32 value);

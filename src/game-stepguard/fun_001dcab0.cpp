@@ -11,7 +11,7 @@ extern LOOTROW g_alootrow[];
 extern "C" const char RO_002A7A38[];
 extern "C" int sprintf(char *, const char *, ...);
 extern "C" char *strcpy(char *, const char *);
-extern "C" const char *PchzStringFromId(void *, int);
+extern "C" char *PchzStringFromId(SW *psw, int id);
 
 extern "C" void func_001DCAB0(char *pchz)
 {

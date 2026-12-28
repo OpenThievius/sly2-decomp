@@ -4,8 +4,8 @@
 #include "alarm.h"
 #include "sdk_api.h"
 extern AlarmState D_002C5A30;
-extern "C" void func_00239AC0(u32);
-extern "C" void func_00239CD8(s64);
+extern "C" void func_00239AC0(int value);
+extern "C" void func_00239CD8(u64 now);
 extern "C" void func_00239E68(AlarmSlot *);
 
 static inline s64 ReadAlarmTime(void)

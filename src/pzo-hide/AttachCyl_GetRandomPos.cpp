@@ -6,7 +6,7 @@
 
 extern "C" {
 struct LO;
-QW PosLoWorld(LO *plo);
+s128 PosLoWorld(LO *plo);
 float GRandInRange(float low, float high);
 QW ComputePolarOffset(float angle, float sRadius, float z);
 extern QW g_2a2dc0;

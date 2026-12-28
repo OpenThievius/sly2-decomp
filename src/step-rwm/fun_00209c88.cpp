@@ -10,7 +10,8 @@ extern "C" {
 extern QW g_2a2da0;
 void func_001F4FA8(void);
 void GetPathPosFromS(void *, float, QW *, QW *);
-QW PosLoWorld(LO *plo);
+struct LO;
+s128 PosLoWorld(LO *plo);
 QW *PmatLoWorld(void *);
 void func_00209C88(STEPGUARD *guard)
 {

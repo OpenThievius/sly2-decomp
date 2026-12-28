@@ -58,7 +58,8 @@ extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
 extern "C" {
 QW ComputePolarOffset(float rad, float sXY, float sZ);
-QW PosLoWorld(LO *plo);
+struct LO;
+s128 PosLoWorld(LO *plo);
 void SetJtJtcs(SLY *psly, int jtcs);
 void ScheduleJtGlance(JT *pjt);
 struct AMB;

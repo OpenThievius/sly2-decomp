@@ -9,7 +9,7 @@
 extern "C" {
 struct LO;
 void Goal_FillVjoy(GOAL *goal, JOY *vjoy);
-QW PosLoWorld(LO *plo);
+s128 PosLoWorld(LO *plo);
 float atan2f(float, float);
 }
 

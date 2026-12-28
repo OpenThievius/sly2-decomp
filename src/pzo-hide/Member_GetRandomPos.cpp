@@ -5,7 +5,7 @@
 
 extern "C" float GRandInRange(float, float);
 struct LO;
-extern "C" QW PosLoWorld(LO *plo);
+extern "C" s128 PosLoWorld(LO *plo);
 extern "C" QW ComputeDirectionFromAngles(float, float, float);
 extern float g_2be8b0;
 extern QW g_2a2dc0;

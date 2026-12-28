@@ -5,7 +5,8 @@
 #include "vu0inline.h"
 #include "ps2inline.h"
 extern "C" {
-QW PosLoWorld(LO *plo);
+struct LO;
+s128 PosLoWorld(LO *plo);
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 extern QW g_2a2dc0;
 QW PosCplookAnchor(CPLOOK *pcplook)

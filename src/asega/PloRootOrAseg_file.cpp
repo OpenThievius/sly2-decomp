@@ -395,7 +395,7 @@ void DeactivateActseg(ACTASEG *actaseg) {
 
 void SetXfKind_131CD8(ALO *, XF *, int);
 
-extern "C" void ResetXfTimeRange(ALO *, XF *);
+extern "C" void ResetXfTimeRange(void *palo, XF *pxf);
 
 extern "C" void GetActsegRotationGoal(ACTASEG *pact)
 {

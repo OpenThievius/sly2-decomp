@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly.h"
 extern "C" {
-QW PosLoWorld(LO *plo);
+struct LO;
+s128 PosLoWorld(LO *plo);
 void ProjectSoTransform(SO *);
 
 void ProjectJtTransform(SLY *self) {

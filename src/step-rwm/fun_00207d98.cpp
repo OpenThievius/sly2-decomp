@@ -5,7 +5,8 @@ extern "C" {
 s32 GrfsgsFromRef(s32);
 struct GUARDANIM;
 GUARDANIM *PguardanimEnsure(STEPGUARD *guard, u64 key);
-void func_0020BD78(JUMPANIM *);
+struct JUMPANIM;
+void func_0020BD78(struct JUMPANIM *pjumpanim);
 JUMPANIM *func_0020C010(s32);
 
 void func_00207D98(STEPGUARD *pguard, s32 refList, s32 oid) {

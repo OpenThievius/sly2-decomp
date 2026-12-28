@@ -4,7 +4,7 @@ extern "C" {
 extern JOBMENU g_jobmenu;
 extern SW g_sw;
 char *PchzStringFromId(SW *psw, int id);
-char *strcpy(char *, char *);
+char *strcpy(char *destination, const char *source);
 
 /* the job list's tasks page: the text of the row's task */
 void func_001DDF00(char *pchz, int irow) {

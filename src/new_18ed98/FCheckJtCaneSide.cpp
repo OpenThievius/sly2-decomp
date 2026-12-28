@@ -5,7 +5,8 @@
 #include "sly.h"
 #include "xf.h"
 extern "C" {
-QW PosLoWorld(LO *plo);
+struct LO;
+s128 PosLoWorld(LO *plo);
 QW ConvertAloPos(LO *from, LO *to, QW position);
 }
 /* 1 when the point midway between the second hide part and the cane, in the player's own frame, has a positive y */

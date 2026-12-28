@@ -12,7 +12,7 @@ RIP *CreateEffect(SW *, int, RIPG *);
 struct LO;
 s128 PosLoWorld(LO *plo);
 ROWS3 *PmatLoWorld(DPRIZE *);
-int NewEmitter(int);
+AMB *NewEmitter(s32 sfxid);
 void ShowCoinBlot(SW *);
 void bevy_camera_follow_activity(void *mgr, int event, void *arg);
 void SetDprizeDprizes(DPRIZE *, int);

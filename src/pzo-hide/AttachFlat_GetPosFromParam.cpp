@@ -5,7 +5,8 @@
 #include "pzo_hide.h"
 #include "jt.h"
 
-extern "C" QW PosLoWorld(LO *plo);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 extern "C" QW *PmatLoWorld(void *);
 extern "C" float atan2f(float, float);
 

@@ -19,15 +19,18 @@ extern "C" MATRIX3Q BuildRotateVectorsMatrix(QW vec1, QW vec2);
 
 extern "C" void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(MATRIX3Q *pmat, float *prad, VECTOR *pnormal);
 
-extern "C" QW PosLoWorld(LO *plo);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 
 extern "C" int FFindSurfaceAlongUp(float sStart, float sEnd, QW *ppos, s64 fSteepOk, void *pfnFilter);
 
-extern "C" int FFilterHitTestDefault(void *, GEOM *);
+struct OXA;
+struct GEOM;
+extern "C" int FFilterHitTestDefault(OXA *poxaIgnore, GEOM *pgeom);
 
 extern "C" void IntersectSwBoundingSphere(SW *psw, QW posCenter, float sRadius, int (*pfnFilter)(void *, GEOM *), void *pvContext, int *pcgeom, GEOM ***papgeom);
 
-extern "C" void __as__6VECTORG9VU_VECTOR(void *, QW);
+extern "C" QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 
 extern "C" QW g_2a2dc0;
 

@@ -3,7 +3,7 @@
 
 extern "C" {
 char *PchzStringFromId(SW *psw, int id);
-char *strcpy(char *destination, char *source);
+char *strcpy(char *destination, const char *source);
 extern JOBMENU g_jobmenu;
 extern SW g_sw;
 

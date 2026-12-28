@@ -401,7 +401,7 @@ EMITTER *MarkEffectSpawnerChanged(EMITTER *emitter, s32 value) {
 }
 }
 
-extern "C" QW PosLoWorld(LO *plo);
+extern "C" s128 PosLoWorld(LO *plo);
 extern "C" f32 GModPositive__Fff(f32, f32);
 
 /* Keeps the particles of an emitter with a box around what it follows: one that left the box on one side comes back in on the other. */
@@ -464,7 +464,7 @@ void HoldEffectSpawnerFor_159C80(EMITTER *, float);
 int IsEffectSpawnerHeld_159C80(EMITTER *);
 void WrapSpawnerParticlesIntoBox_159C80(EMITTER *);
 void UpdateLo(LO *plo);
-QW PosLoWorld(LO *plo);
+s128 PosLoWorld(LO *plo);
 s32 FIsLoInWorld(LO *lo);
 int FIsDlEmpty__FP2DL_159C80(void *);
 struct DL;

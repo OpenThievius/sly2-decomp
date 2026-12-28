@@ -11,7 +11,7 @@ extern "C" const char RO_002A7A30[];
 extern "C" int sprintf(char *, const char *, ...);
 extern "C" char *strcpy(char *, const char *);
 extern "C" CRef GetSaveValueByName(const char *first, ...);
-extern "C" const char *PchzStringFromId(void *, int);
+extern "C" char *PchzStringFromId(SW *psw, int id);
 
 extern "C" void GetLootRowName(char *pchz, int irow)
 {

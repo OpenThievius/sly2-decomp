@@ -47,7 +47,7 @@ extern "C" f32 SMinCrv(struct CRV *crv);
 extern "C" f32 SMaxCrv(struct CRV *crv);
 extern "C" void GetPathPosFromS(CRV *, float, VECTOR *, int);
 extern "C" PATHZONE *PpathzoneFindPos(QW, int);
-extern "C" int FPosInPathzone(PATHZONE *, QW, int);
+extern "C" s32 FPosInPathzone(void *ppathzone, QW pos, s32 fAnyLeaf);
 extern "C" void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
 extern "C" int func_001BD560(OBSTACLE *pobstacle, CRV *pcrv, float s, int fForward, VECTOR *pposHit, float *psHit);
 extern "C" int ClsgMergeAlsg(int, LSG *, int, LSG *, int, LSG *, int);

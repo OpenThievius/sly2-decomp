@@ -5,7 +5,7 @@ extern GADGETDEF g_agadgetdef[];
 #include "sw.h"
 extern SW g_sw;
 extern "C" char *PchzStringFromId__FP2SWi(void *, int);
-extern "C" char *strcpy(char *destination, char *source);
+extern "C" char *strcpy(char *destination, const char *source);
 extern "C" void GetShopRowName(char *out, int row)
 {
     unsigned gadget = g_shopmenu.arow[g_shopmenu.ifirst + row].id;

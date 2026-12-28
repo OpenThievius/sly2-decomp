@@ -5,7 +5,8 @@
 #include "vu0inline.h"
 #include "ps2inline.h"
 #include "new_204250_api.h"
-extern "C" QW PosLoWorld(LO *plo);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 extern "C" float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
 extern "C" SMP D_002BF418;
 extern "C" float g_2bf414, g_2dded4;

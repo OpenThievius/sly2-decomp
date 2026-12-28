@@ -5,7 +5,8 @@
 #include "bentley.h"
 extern "C" void AdjustJtZapNewXp(void *, XP *);
 extern "C" void func_0019E9C8(void *, XP *);
-extern "C" void AdjustStepNewXp(BENTLEY *, XP *, int);
+struct STEP;
+extern "C" void AdjustStepNewXp(STEP *pstep, XP *pxp, int iside);
 extern "C" void AdjustBentleyNewXp(BENTLEY *pbentley, XP *pxp, int ixpd)
 {
     if ((pxp->axpd[ixpd].pgeom->grf & (1UL << 48)) == 0) {

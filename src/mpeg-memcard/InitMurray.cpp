@@ -12,7 +12,7 @@ struct JUMPANIM;
 struct RUNBLEND;
 struct ALO;
 extern "C" void InitRunBlend(RUNBLEND *, ALO *, int);
-extern "C" void func_0020BD78(JUMPANIM *);
+extern "C" void func_0020BD78(struct JUMPANIM *pjumpanim);
 extern "C" void CarryThrow_Init(void *, void *);
 extern "C" void *g_2f7900;
 extern "C" void InitMurray(MURRAY *murray)

@@ -175,7 +175,7 @@ extern "C" void *AllocateBackMemory(ALLOCREQ *);
 
 extern "C" int CpartCollectAlo(SO *, int (*)(void *, void *), void *, void *);
 
-extern "C" int func_00229D60(void *, void *);
+extern "C" int func_00229D60(void *pvContext, GEOM *pgeom);
 
 extern "C" int GetSoNoXpsAll(SO *);
 

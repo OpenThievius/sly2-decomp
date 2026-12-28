@@ -6,7 +6,7 @@ extern "C" {
 struct SO;
 struct LO;
 void UpdateSo(SO *pso);
-QW PosLoWorld(LO *plo);
+s128 PosLoWorld(LO *plo);
 struct SOHIT;
 s32 func_0017F550(SOHIT *psohit);
 void func_001815E8(struct GRAB *grab, s32 state);

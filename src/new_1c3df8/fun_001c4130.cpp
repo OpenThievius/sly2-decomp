@@ -4,7 +4,8 @@
 #include "sw.h"
 extern SW g_sw;
 extern "C" void SetCameraZoneForcedState(TN *, int);
-extern "C" void AttachLo(TN *, int, int);
+struct LO;
+extern "C" void AttachLo(LO *plo, LO *ploParent, int grf);
 extern "C" PO *PpoSwFocus(SW *);
 extern "C" void func_001C4130(PO *ppo, TN *ptn)
 {

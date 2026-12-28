@@ -13,7 +13,7 @@ struct BASIC;
 s32 CidGetBasic(BASIC *pbasic);
 ASEGEVENT *PeaFindAsegLabel(ASEG *, int);
 void *func_0020C010(u32 cb);
-void func_0020BD78(JUMPANIM *);
+void func_0020BD78(struct JUMPANIM *pjumpanim);
 }
 
 extern "C" void BindAnimref(ANIMREF *ref, STEPGUARD *owner)

@@ -7,7 +7,8 @@ struct PROP2255C8 { u8 unknown_0x0[4]; SO *pso; };
 struct LO2255C8 { u8 unknown_0x0[0x1B0]; void *ploPos; };
 extern "C" {
 void AddSoAcceleration(SO *, QW);
-QW PosLoWorld(LO *plo);
+struct LO;
+s128 PosLoWorld(LO *plo);
 void AccelSoTowardPosSpring(SO *, QW, void *, QW, void *);
 extern QW g_2a2dd0;
 extern char D_002C43D0[];

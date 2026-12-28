@@ -11,7 +11,7 @@ enum {
 extern "C" s32 PollMemoryCard(SAVE *);
 extern "C" s32 CreateSaveDirectory(SAVE *);
 extern "C" s32 InitAndWriteSaveSlot(SAVE *, SLOT *);
-extern "C" void SetMemoryCardDisplayMode(MENU *, s32);
+extern "C" void SetMemoryCardDisplayMode(MEMCARDMENU *menu, s32 phase);
 extern MEMCARDMENU g_memcardmenu;
 
 /* The erase job: writes a fresh save over the slot picked on the menu. */

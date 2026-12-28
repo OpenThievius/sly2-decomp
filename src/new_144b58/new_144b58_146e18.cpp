@@ -54,7 +54,7 @@ void func_00146E98(GOALMURRAYHOLD *self) {
 }
 }
 
-extern "C" void Goal_Deactivate(GOALMURRAYHOLD *);
+extern "C" void Goal_Deactivate(GOAL *goal);
 
 extern "C" void func_00146EE0(GOALMURRAYHOLD *self)
 {

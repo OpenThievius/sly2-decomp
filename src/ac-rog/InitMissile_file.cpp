@@ -61,7 +61,7 @@ extern "C" void func_001B1E00(s32 object) {
     SetSoProperties(object, 1, &D_002C0258);
 }
 
-extern "C" void RemoveSoLoHierarchy(void *);
+extern "C" void RemoveSoLoHierarchy(SO *pso);
 
 void ApplyAsegToHandle(int, void *, int, void *, float, float);
 

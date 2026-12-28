@@ -28,13 +28,13 @@ void RecalcSwOxfFilterForObject(SW *world, SO *object);
 struct ACTVAL;
 ACTVAL *CreateXfActval(float tGoal, ALO *palo, XF *pxf, int priority, QW posGoal, QW velGoal);
 }
-extern "C" QW GetSoDvGravity(STEP *);
-extern "C" void SetSoDvGravity(STEP *, QW);
+extern "C" QW GetSoDvGravity(SO *pso);
+extern "C" void SetSoDvGravity(SO *so, QW gravity);
 extern "C" float DtSolveJumpLaunch(QW, QW, float, float, float, float);
 extern "C" void SeekAsega(ASEGA *, int, float, float);
 void SetGuardPathTarget(STEP *, LO *, int);
-extern "C" QW ConvertXfPos(int, void *, QW);
-extern "C" QW ConvertXfVec(int, void *, QW);
+extern "C" QW ConvertXfPos(XF *pxfFrom, XF *pxfTo, QW pos);
+extern "C" QW ConvertXfVec(XF *pxfFrom, XF *pxfTo, QW vec);
 
 extern "C" void SetJumperState(JUMPER *pjumper, int js)
 {

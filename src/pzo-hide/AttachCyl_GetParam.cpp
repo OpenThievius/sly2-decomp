@@ -7,7 +7,8 @@
 #include "jt.h"
 
 extern "C" {
-QW PosLoWorld(LO *plo);
+struct LO;
+s128 PosLoWorld(LO *plo);
 float atan2f(float, float);
 }
 
