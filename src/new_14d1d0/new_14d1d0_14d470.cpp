@@ -44,7 +44,7 @@ struct JOY;
 
 extern "C" JOY g_joy;
 
-extern "C" JOY g_joyIdle; /* the second controller: bit 0 of g_2dfbc0 picks g_joy, else this one */
+extern "C" JOY g_joyIdle; /* a blank controller, read while bit 0 of g_2dfbc0 is clear instead of g_joy */
 
 extern "C" SW g_sw;
 

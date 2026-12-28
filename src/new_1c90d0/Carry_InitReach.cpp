@@ -98,7 +98,7 @@ static inline void BuildReachCurves(CARRYPART *pcarry)
     }
 }
 
-/* Starts a reach: builds the hand's curves for the two animations */
+/* Stores the joint and the animation and builds the hand's curves for the two animations */
 extern "C" void Carry_InitReach(CARRYPART *pcarry, JT *pjt, void *ppasega)
 {
     pcarry->pjt = pjt;
