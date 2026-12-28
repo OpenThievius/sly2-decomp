@@ -3,7 +3,8 @@
 #include "refsplice.h"
 struct BASIC;
 extern const ARGTYPES<2> RO_002A3B70;
-extern "C" void SetGuardRefLists(BASIC *, CRef *candidates, CRef *blockers);
+struct STEPGUARD;
+extern "C" void SetGuardRefLists(STEPGUARD *guard, CRef *candidates, CRef *blockers);
 
 extern "C" CRef func_00103B38(BASIC *object, int count, CRef *args)
 {
@@ -15,6 +16,6 @@ extern "C" CRef func_00103B38(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(2, args, &aotyp, &candidates, &blockers);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    SetGuardRefLists(object, &candidates, &blockers);
+    SetGuardRefLists((STEPGUARD *)object, &candidates, &blockers);
     return ref;
 }

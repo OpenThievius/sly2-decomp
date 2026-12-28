@@ -5,12 +5,12 @@
 extern "C" {
 
 void GoalBrain_SetCommand(GOALBRAIN *goal, GOALCMD *pcmd);
-void Goal_Activate();
+void Goal_Activate(GOAL *pgoal);
 
 void GoalBrain_Activate(GOALBRAIN *goal) {
     GOALCMD cmd;
 
-    Goal_Activate();
+    Goal_Activate(goal);
     memset(&cmd, 0, sizeof(cmd));
     cmd.type = GOALCMDK_Start;
     GoalBrain_SetCommand(goal, &cmd);

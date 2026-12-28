@@ -1,7 +1,8 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-extern "C" void DequeueStream(BASIC *, int id);
+struct SNDSYSTEM;
+extern "C" void DequeueStream(SNDSYSTEM *snd, int id);
 
 extern "C" CRef RefCallDequeueStream(BASIC *object, int count, CRef *args)
 {
@@ -10,6 +11,6 @@ extern "C" CRef RefCallDequeueStream(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(1, args, aotyp, &id);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    DequeueStream(object, id);
+    DequeueStream((SNDSYSTEM *)object, id);
     return ref;
 }

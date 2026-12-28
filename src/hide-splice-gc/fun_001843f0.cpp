@@ -8,7 +8,7 @@ extern "C" void PostLoLoad(LO *plo);
 extern "C" {
 struct LO;
 s128 PosLoWorld(LO *plo);
-QW ConvertAloPos(void *plo, int index, QW point);
+QW ConvertAloPos(LO *from, LO *to, QW position);
 extern float D_FLT_002BE904;
 }
 
@@ -17,7 +17,7 @@ extern "C" void func_001843F0(ATTACHZONE *pzone)
     PostLoLoad((LO *)pzone);
     if (pzone->radius == 1e10f) {
         QW posObject = PosLoWorld((LO *)pzone);
-        QW posPoint = ConvertAloPos(pzone, 0, pzone->field_0x110);
+        QW posPoint = ConvertAloPos((LO *)pzone, 0, pzone->field_0x110);
         QW toObject = VectorSub(posObject, posPoint);
         float length = LaneX(SqrtX(SquaredLength(toObject)));
         pzone->radius = length + D_FLT_002BE904;

@@ -2,7 +2,8 @@
 #include "cref.h"
 #include "refsplice.h"
 #include "bytes8.h"
-extern "C" void AddVehicleAxle(BASIC *, int, BYTES8 *);
+struct VEHICLE;
+extern "C" void AddVehicleAxle(VEHICLE *vehicle, int oid, BYTES8 *plmTurn);
 extern const ARGTYPES<2> RO_002A40D8;
 
 extern "C" CRef RefAddVehicleAxle(BASIC *object, int count, CRef *args)
@@ -13,6 +14,6 @@ extern "C" CRef RefAddVehicleAxle(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(2, args, &aotyp, &oid, &range);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddVehicleAxle(object, oid, &range);
+    AddVehicleAxle((VEHICLE *)object, oid, &range);
     return ref;
 }

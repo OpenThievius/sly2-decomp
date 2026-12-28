@@ -4,7 +4,7 @@
 extern "C" {
 extern SW g_sw;
 SO *func_001F2798(SO *);
-int CploFindSwObjectsByClass(void *, int, int, SO *, int, SO **);
+int CploFindSwObjectsByClass(SW *psw, int grffso, int cid, LO *ploContext, int cploMax, LO **aplo);
 void AddSoGeomsToOxa(SO *);
 void RecalcSwOxfFilterForObject(SW *world, SO *object);
 void func_001F5078(SO *);
@@ -14,7 +14,7 @@ void RecalcSoLocked(SO *pso)
     if (((pso->grfo >> 60) & 1) == 0) return;
     SO *apso[64];
     if ((OXA *)func_001F2798(pso) != (OXA *)pso->poxa->owner) {
-        int count = CploFindSwObjectsByClass(&g_sw, 1, CID_SO, pso, 64, apso);
+        int count = CploFindSwObjectsByClass(&g_sw, 1, CID_SO, pso, 64, (LO **)apso);
         for (int index = 0; index < count; index++) {
             SO *member = apso[index];
             if (member->poxa == 0) continue;

@@ -3,7 +3,8 @@
 #include "refsplice.h"
 struct BASIC;
 extern "C" const ARGTYPES<2> RO_002A3C08;
-extern "C" void Spawn_AddTask(BASIC *, int oid, int state);
+struct SPAWN;
+extern "C" void Spawn_AddTask(SPAWN *pspawn, int oid, int state);
 extern "C" CRef func_0010BB38(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3C08;
@@ -12,6 +13,6 @@ extern "C" CRef func_0010BB38(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(2, args, &aotyp, &oid, &state);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    Spawn_AddTask(object, oid, state);
+    Spawn_AddTask((SPAWN *)object, oid, state);
     return ref;
 }

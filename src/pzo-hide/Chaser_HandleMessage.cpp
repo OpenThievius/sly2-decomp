@@ -11,7 +11,7 @@ extern "C" {
 struct PO;
 void HandlePoMessage(PO *ppo, int msgid, void *pv);
 MATRIX3Q LoadRotateMatrixRad(QW, float);
-QW VelLoFromAsega(CHASER *, ASEGA *, float);
+QW VelLoFromAsega(float t, void *plo, ASEGA *asega);
 }
 extern QW g_2a2dc0;
 
@@ -26,7 +26,7 @@ extern "C" void Chaser_HandleMessage(CHASER *chaser, int message, ASEGMSG *data)
                 MATRIX3Q rot;
                 MATRIX3Q mat = LoadRotateMatrixRad(g_2a2dc0, chaser->radYaw);
                 rot = mat;
-                QW vel = VelLoFromAsega(chaser, data->pasega, data->arg);
+                QW vel = VelLoFromAsega(data->arg, chaser, data->pasega);
                 QW world = TransformVector(vel, rot.row[0], rot.row[1], rot.row[2]);
                 chaser->vecVelocity = world;
                 chaser->Slot35(world);

@@ -32,11 +32,11 @@ extern "C" void func_00186610(ACT1 *pact, ACT1 *pactSource, ALO *palo, XF *pxf)
 }
 
 extern "C" {
-s32 ActivateAct();
+void ActivateAct(struct ACT *pact);
 
 /* activates the act and gives its transform that mirrored transform back */
 void func_00186640(ACT1 *pact) {
-    ActivateAct();
+    ActivateAct(&pact->act);
     pact->act.pxf->pxfSource = pact->pxfSource;
 }
 }

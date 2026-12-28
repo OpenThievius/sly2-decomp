@@ -5,15 +5,16 @@
 #include "chn.h"
 #include "guard.h"
 #include "asega.h"
+struct SW;
 
 extern "C" {
 ASEGCHN *PchnFindAseg(ASEG *paseg, SO *pso, int dof, int fStripOnly);
 ASEGEVENT *PeaFindAsegLabel(ASEG *paseg, int id);
-void *PloFindSwObject_thunk(void *, int, int, int);
-extern char g_sw;
+LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
+extern SW g_sw;
 
 /* finds the jump's animation and works out, from its labels and its curve, when it leaves the ground and lands, how far it goes and the gravity */
-void LoadJumpAnim(JUMPANIM *pjumpanim, int owner) {
+void LoadJumpAnim(JUMPANIM *pjumpanim, LO *owner) {
     VECTOR positions[3];
     if (pjumpanim->fLoaded == 0 &&
         (pjumpanim->pobject != 0 ||

@@ -83,7 +83,7 @@ extern "C" s32 NGuardAlertLevel(STEPGUARD *guard) {
 }
 
 extern "C" {
-void SetAloFreezeMode(void *, s32);
+void SetAloFreezeMode(LO *plo, int freezeMode);
 
 void AddGuardBusyGoal(STEPGUARD *guard) {
     if (guard->busyGoalCount == 0) {
@@ -121,26 +121,26 @@ extern "C" void func_0020B4A8(LO *object) {
 /* the guard respawner (class unknown): an LO with a count and an array of guards */
 struct PLO : LO { int count; STEPGUARD **array; };
 
-extern "C" char g_sw[];
+extern "C" SW g_sw;
 
 struct LO;
 extern "C" void PostLoLoad(LO *plo);
 
-extern "C" int CploFindSwObjectsByClass(void *, int, int, int, int, void *);
+extern "C" int CploFindSwObjectsByClass(SW *psw, int grffso, int cid, LO *ploContext, int cploMax, LO **aplo);
 
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *request);
 
 extern "C" void PostGuardRespawnerLoad(PLO *plo)
 {
     PostLoLoad(plo);
-    int count = CploFindSwObjectsByClass(g_sw, 0x605, CID_STEPGUARD, 0, 0, 0);
+    int count = CploFindSwObjectsByClass(&g_sw, 0x605, CID_STEPGUARD, 0, 0, 0);
     ALLOCREQ req;
     req.cb = count << 2;
     req.cbAlign = 0x10;
     plo->count = count;
     STEPGUARD **array = (STEPGUARD **)PvAllocSwImpl__Fi(&req);
     plo->array = array;
-    CploFindSwObjectsByClass(g_sw, 0x405, CID_STEPGUARD, 0, plo->count, array);
+    CploFindSwObjectsByClass(&g_sw, 0x405, CID_STEPGUARD, 0, plo->count, (LO **)array);
 }
 
 void *memset(void *, int, unsigned int);
@@ -152,7 +152,7 @@ extern "C" float g_2c3dbc;
 struct LO;
 extern "C" void UpdateLo(LO *plo);
 
-extern "C" void *FindStepGoal(void *, int);
+extern "C" struct GOAL *FindStepGoal(STEPGUARD *pguard, int type);
 
 extern "C" void GoalBrain_SetCommand(GOALBRAIN *goal, GOALCMD *pcmd);
 

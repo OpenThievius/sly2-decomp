@@ -23,7 +23,7 @@ void PackAD__4GIFSll(GIFS *, s64, s64);
 void EndGifPacket(GIFS *);
 struct DMAS;
 void AddDmaEndTag(DMAS *dmas);
-void DetachPacketBuffer(GIFS *, int, int *);
+void DetachPacketBuffer(DMAS *dmas, u32 *quadwordCount, QW **quadwords);
 void BuildImageGifs__FiiiiiiP4GIFS(int, int, int, int, int, int, GIFS *);
 void ConvertHsv255ToRgb255(QW *userHsv, float *userRgb);
 struct DMACHANNEL;
@@ -79,7 +79,7 @@ void func_001EA9F0(SW *self, int arg1)
             self->gs = (AllocZpr(arg1, 4) << 37) | (((0x8000UL << 37) | 0xD800) << 9);
         GIFS gifs;
         QW buffer[0x80];
-        int handle;
+        QW *handle;
         AllocStatic__4DMASiP2QW(&gifs, 0x80, buffer);
         AddDmaCnt__4DMAS(&gifs);
         BuildImageGifs__FiiiiiiP4GIFS((int)((self->gs >> 37) & 0x3FFF), 1, 0, 0x10, 0x10, 0x40, &gifs);

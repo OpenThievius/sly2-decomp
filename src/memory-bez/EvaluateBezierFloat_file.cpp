@@ -68,7 +68,7 @@ extern "C" void LoadRotateMatrix(MATRIX3Q *, QW);
 
 extern "C" void MatMulMatTransMat(MATRIX3Q *, MATRIX3Q *, MATRIX3Q *);
 
-extern "C" QW DecomposeRotateMatrix(MATRIX3Q *);
+extern "C" QW DecomposeRotateMatrix(MATRIX3 *pmat);
 
 static inline void MulMatrix3(MATRIX3Q *pout, const MATRIX3Q &left, const MATRIX3Q &right)
 {
@@ -101,7 +101,7 @@ extern "C" void EvaluateBezierMat(float dt, float t, float gScale, MATRIX3Q *pma
         MulMatrix3(&matBetween, *pmatEnd, matRotate);
         matEndBehind = matBetween;
         MatMulMatTransMat(&matBetween, &matStartAhead, &matEndBehind);
-        QW between = DecomposeRotateMatrix(&matBetween);
+        QW between = DecomposeRotateMatrix((MATRIX3 *)&matBetween);
         LoadRotateMatrix(&matRotate, VectorScaleX(between, VectorHolderFromFloat(gEnd * (3.0f - dt) + uCubed).m_q));
         MulMatrix3(&matBetween, matStartAhead, matRotate);
         *pmatOut = matBetween;
@@ -111,7 +111,7 @@ extern "C" void EvaluateBezierMat(float dt, float t, float gScale, MATRIX3Q *pma
         {
             MATRIX3Q matBetween;
             MatMulMatTransMat(&matBetween, pmatStart, pmatEnd);
-            pwOut->m_q = BlendThreeX(gBetween, DecomposeRotateMatrix(&matBetween),
+            pwOut->m_q = BlendThreeX(gBetween, DecomposeRotateMatrix((MATRIX3 *)&matBetween),
                                      VectorHolderFromFloat(1.0f - u * (4.0f - u * 3.0f)).m_q, wStart,
                                      VectorHolderFromFloat(u * (u * 3.0f + -2.0f)).m_q, wEnd);
         }

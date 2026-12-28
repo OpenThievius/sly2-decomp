@@ -44,7 +44,7 @@ extern "C" void Obstacle_Init(OBSTACLE *self)
     InitDl(&self->members, 0x1D0);
 }
 
-extern "C" void LoadCrvFromBrx(void *, BufferedStream *);
+extern "C" void LoadCrvFromBrx(CRV *pcrv, BufferedStream *pbis);
 
 extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 
@@ -57,7 +57,7 @@ extern "C" void Obstacle_LoadFromBrx(OBSTACLE *obstacle, BufferedStream *pbis)
     obstacle->pplanes = AllocateZeroedFrontMemory(&allocreq);
 }
 
-extern "C" void CloneCrv(OBSTACLE *, OBSTACLE *);
+extern "C" void CloneCrv(CRV *crv, CRV *crvSrc);
 
 extern "C" void *AllocateZeroedFrontMemory_1BC0D0(ALLOCREQ *);
 
@@ -707,7 +707,8 @@ extern "C" void GetPathPosFromS_1BD718(CRV *, float, QW *, void *);
 
 extern "C" OBSTACLE *PobstacleFindEdgeBlocker_1BD718(PATHZONE *, void *, QW, QW);
 
-extern "C" void FindCrvClosestPointAll(OBSTACLE *, QW, void *, int, int, int, float *);
+struct CONSTR;
+extern "C" void FindCrvClosestPointAll(CRV *pcrv, QW pos, CONSTR *pconstr, QW *pposClosest, QW *pnormTangentClosest, float *pu, float *ps);
 
 extern "C" int func_001BD560_1BD718(OBSTACLE *, CRV *, float, int, QW *, int);
 
@@ -735,8 +736,8 @@ extern "C" int func_001BD718(float sNow, QW pos, PATHZONE *ppathzone, void *pque
     int nWalk = func_001BD560_1BD718(pobstacle, pcrv, sWrapped, fForward, &posExit, 0);
     if (nWalk != -1)
         return nWalk;
-    FindCrvClosestPointAll(pobstacle, pos, B_003DD020, 0, 0, 0, &sPos);
-    FindCrvClosestPointAll(pobstacle, posExit, B_003DD020, 0, 0, 0, &sFar);
+    FindCrvClosestPointAll((CRV *)pobstacle, pos, (CONSTR *)B_003DD020, 0, 0, 0, &sPos);
+    FindCrvClosestPointAll((CRV *)pobstacle, posExit, (CONSTR *)B_003DD020, 0, 0, 0, &sFar);
     if (psExit != 0)
         *psExit = sFar;
     else

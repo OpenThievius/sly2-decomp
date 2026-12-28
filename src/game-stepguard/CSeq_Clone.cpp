@@ -1,6 +1,6 @@
 #include "alloc.h"
 #include "jsg.h"
-extern "C" void CLo_Clone(JSG *, JSG *);
+extern "C" void CLo_Clone(LO *plo, LO *ploBase);
 extern "C" void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
 extern "C" void CSeq_Clone(JSG *seq, JSG *seqBase)
 {

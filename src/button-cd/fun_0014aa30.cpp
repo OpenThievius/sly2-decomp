@@ -6,11 +6,13 @@
 #include "goalpatrol.h"
 #include "cm.h"
 #include "sw.h"
+
+struct CONSTR;
 extern "C" {
 PO *PpoSwFocusBase(SW *);
 struct LO;
 s128 PosLoWorld(LO *plo);
-void FindCrvClosestPointAll(void *, QW, void *, QW *, void *, void *, float *);
+void FindCrvClosestPointAll(CRV *pcrv, QW pos, CONSTR *pconstr, QW *pposClosest, QW *pnormTangentClosest, float *pu, float *ps);
 }
 int FCheckLm(LM *, float);
 extern "C" SW g_sw;

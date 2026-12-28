@@ -1,7 +1,7 @@
 #include "sly2.h"
 #include "goal.h"
 #include "goalpost.h"
-extern "C" void Goal_Init(GOALPOSTRUN *);
+extern "C" void Goal_Init(GOAL *pgoal);
 extern "C" void AddGuardSgs(STEPGUARD *, int);
 extern "C" void func_00155560(GOALPOSTRUN *pgoal)
 {

@@ -6,7 +6,7 @@
 
 extern "C" {
 void *AllocateZeroedFrontMemory(ALLOCREQ *request);
-void LoadStepFromBrx(STEPGUARD *pstep, BufferedStream *pbis);
+void LoadStepFromBrx(STEPGUARD *pstep, struct BufferedStream *pbis);
 
 /* LoadGuardPosts */
 void func_001553F0(STEPGUARDPOSTS *pguard, BufferedStream *pbis)

@@ -24,7 +24,7 @@ struct STEP;
 void SetStepRadTarget(STEP *pstep, float rad);
 struct ATTACH;
 void UpdateAttachMotion(ATTACH *pattach);
-void UpdateJt(MURRAY *, float);
+void UpdateJt(JT *pjt, float dt);
 void UpdateMurrayActive(MURRAY *pmurray);
 void UpdateMurrayBinoc(MURRAY *pmurray);
 void UpdateMurrayStandOn(MURRAY *pmurray);

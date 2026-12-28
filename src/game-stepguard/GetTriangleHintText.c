@@ -1,5 +1,6 @@
 #include "types.h"
 
+
 char *PchzStringFromId(s32 *, s32);
 char *strcat(char *, const char *);
 char *strcpy(char *, const char *);

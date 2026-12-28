@@ -3,8 +3,8 @@
 extern "C" {
 void func_00155788(GOALPOSTRUN *, s32);
 POSTPAIR *func_00155868(GOALPOSTRUN *);
-void Goal_Activate(GOALPOSTRUN *);
-void SetGuardAlertObject(STEPGUARD *, LO *);
+void Goal_Activate(GOAL *pgoal);
+void SetGuardAlertObject(STEPGUARD *pguard, struct BASIC *pbasicAlert);
 
 /* GoalPostRun_Activate */
 void func_001555E0(GOALPOSTRUN *pgoal)

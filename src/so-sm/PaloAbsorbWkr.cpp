@@ -14,7 +14,7 @@ extern SW g_sw;
 
 extern "C" void AppendDlEntry(DL *pdl, void *pv);
 extern "C" {
-SO *PsoFromLo(LO *);
+LO *PsoFromLo(LO *plo);
 int GrficFromAlo(SO *, int);
 void ClearDle__FP3DLE(DLE *);
 #ifdef __mips__
@@ -44,7 +44,7 @@ SO *PaloAbsorbWkr(WKR *pwkr)
     CListWalk walk(&B_003E15C0);
     void *aargMessage[3];
     void *aargSplice[2];
-    SO *palo = PsoFromLo(pwkr->ploTarget);
+    SO *palo = (SO *)PsoFromLo(pwkr->ploTarget);
     while (palo != 0) {
         WKR *pwkrOther = (WKR *)B_003E15C0.head;
         while (pwkrOther != 0) {

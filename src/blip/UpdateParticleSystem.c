@@ -1,8 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "blipview.h"
 
-void UpdateLo(struct BLIPGVIEW *blipg);
+struct LO;
+
+void UpdateLo(struct LO *plo);
 
 void UpdateParticleSystem(struct BLIPGVIEW *blipg) {
-    UpdateLo(blipg);
+    UpdateLo((struct LO *)blipg);
 }

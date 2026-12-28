@@ -26,7 +26,9 @@ static const float THROW_DISTANCE_MIN = 150.0f;
 static const float THROW_HEIGHT_MAX = 500.0f;
 
 extern "C" {
-s32 func_00184380(LO *, LO *);
+struct LIFTPT;
+struct ATTACHPT;
+s32 func_00184380(struct LIFTPT *plift, struct ATTACHPT *pattach);
 struct LO;
 s128 PosLoWorld(LO *plo);
 float atan2f(float, float);
@@ -43,7 +45,7 @@ extern "C" void ChooseMurrayThrowTarget(MURRAY *pmurray)
     for (TGTLOBASE *ptarget = (TGTLOBASE *)g_sw_dlTarget.head; ptarget; ptarget = (TGTLOBASE *)ptarget->dleList.next) {
         if ((ptarget->grf & 0x10000) == 0)
             continue;
-        if (func_00184380(pmurray->ploCarried, ptarget))
+        if (func_00184380((LIFTPT *)pmurray->ploCarried, (ATTACHPT *)ptarget))
             continue;
         QW posTarget = PosLoWorld(ptarget);
         QW offset = VectorSub(posTarget, PosLoWorld(pmurray));

@@ -2,9 +2,10 @@
 #include "cref.h"
 #include "refsplice.h"
 extern "C" const ARGTYPES<2> RO_002A3B98;
-extern "C" void AddVolbtnOffAseg(void *, int, int);
+struct VOLBTN;
+extern "C" void AddVolbtnOffAseg(VOLBTN *pvolbtn, s32 oid, s32 nArg);
 
-extern "C" CRef F105398(void *object, int count, CRef *args)
+extern "C" CRef F105398(VOLBTN *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3B98;
     int oid;

@@ -9,7 +9,7 @@ extern "C" {
 MATRIX4 BuildXfAngularRateMatrix(XF *pxf, const MATRIX4 &matRotation, QW pos, QW vel);
 MATRIX4 BuildXfLinearRateMatrix(XF *pxf, QW vel);
 MATRIX4 BuildXfSpinRateMatrix(XF *pxf, const MATRIX4 &matRotation, QW vel);
-QW DecomposeRotateMatrixEuler(QW *pmat);
+QW DecomposeRotateMatrixEuler(MATRIX3 *pmat);
 void EvaluateBezierPos__FfffP6VECTORN63(float, float, float, QW, QW, QW, QW, VECTOR *, VECTOR *, VECTOR *);
 QW GetXfDofValue(XF *, XF *);
 extern QW g_2a2dd0;
@@ -36,7 +36,7 @@ static inline VectorHolder GetXfPosGoal(XF *pxf)
         pos.m_q = pxf->posGoal;
         break;
     case 5:
-        pos.m_q = DecomposeRotateMatrixEuler(&pxf->posGoal);
+        pos.m_q = DecomposeRotateMatrixEuler((MATRIX3 *)&pxf->posGoal);
         break;
     default:
         pos.m_q = g_2a2dd0;

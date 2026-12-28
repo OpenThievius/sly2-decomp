@@ -2,14 +2,15 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-extern "C" void AddSwFocusFollower_thunk(BASIC *);
+struct EMITTER;
+extern "C" void AddSwFocusFollower_thunk(EMITTER *emitter);
 
 extern "C" CRef func_00105AF0(BASIC *object, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddSwFocusFollower_thunk(object);
+    AddSwFocusFollower_thunk((EMITTER *)object);
     return ref;
 }
 

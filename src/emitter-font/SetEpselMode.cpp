@@ -3,8 +3,9 @@
 #include "sly2.h"
 #include "epsel.h"
 #include "blot.h"
-extern char g_save;
-extern "C" void TryAutosave(char *, int);
+#include "memcard.h"
+extern SAVE g_save;
+extern "C" void TryAutosave(SAVE *save, int force);
 extern "C" void SetWantedBlotState(BLOT *pblot, s32 state);
 extern "C" void SetBlotState(BLOT *blot, int state);
 extern "C" void SetEpselMode(EPSEL *pepsel, int mode, int sub)

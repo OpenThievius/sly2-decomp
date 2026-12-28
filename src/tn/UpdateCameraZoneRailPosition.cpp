@@ -4,13 +4,15 @@
 #include "tn.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+struct CONSTR;
+struct CRV;
 
 #define TWO_PI 6.2831855f
 
 struct CPDEFI;
 struct TNFN;
 void GetTnfnNose__FP4TNFNP6CPDEFIP6VECTORP2TN(TNFN *, CPDEFI *, VECTOR *, TN *);
-extern "C" void FindCrvClosestPointFromS(void *, QW, float, int, int, int, int, float *);
+extern "C" void FindCrvClosestPointFromS(CRV *pcrv, QW pos, float s, CONSTR *pconstr, QW *pposClosest, QW *pnormTangentClosest, float *pu, float *ps);
 struct LO;
 extern "C" QW ConvertAloPos(LO *from, LO *to, QW position);
 extern "C" float atan2f(float, float);

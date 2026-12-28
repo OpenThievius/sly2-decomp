@@ -5,7 +5,7 @@
 
 extern RHYTHM *g_prhythm;
 extern "C" void InitLo(LO *);
-extern "C" void SetAloFreezeMode(LO *, int);
+extern "C" void SetAloFreezeMode(LO *plo, int freezeMode);
 
 static inline void SetLm(LM *range, float gMin, float gMax)
 {

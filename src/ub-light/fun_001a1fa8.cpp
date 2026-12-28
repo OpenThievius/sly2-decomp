@@ -4,13 +4,13 @@ struct JMP;
 extern "C" {
 void SetJmpState(JMP *pjmp, int kind, int param, void *pvBody);
 void SetJtZapState(JTZAP *, s32);
-void WarpZapToSafePoint(JTZAP *);
+void WarpZapToSafePoint(JT **ppjt);
 
 void func_001A1FA8(JTZAP *pzap) {
     if (*pzap->phealth > 0) {
         SO *ptarget = pzap->ptarget;
         if (ptarget != 0 && (ptarget->grfso & (1UL << 33))) {
-            WarpZapToSafePoint(pzap);
+            WarpZapToSafePoint(&pzap->pjt);
         } else {
             SetJmpState((JMP *)pzap->pjt->PvJmp(), 0xB, 0, 0);
         }

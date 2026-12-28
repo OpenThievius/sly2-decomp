@@ -18,7 +18,7 @@ struct DANCERVTVIEW { u8 unknown_0x0[0xC]; DANCERVTABLE *vt; };
 extern "C" {
 struct PO;
 void HandlePoMessage(PO *ppo, int msgid, void *pv);
-QW VelLoFromAsega(DANCER *, ASEGA *, float);
+QW VelLoFromAsega(float t, void *plo, ASEGA *asega);
 }
 extern "C" void HandleDancerMessage(DANCER *dancer, int message, ASEGMSG *event)
 {
@@ -34,7 +34,7 @@ extern "C" void HandleDancerMessage(DANCER *dancer, int message, ASEGMSG *event)
                 dancer->fMove = 0;
                 break;
             case EVENT_TAKE_VELOCITY: {
-                QW velocity = VelLoFromAsega(dancer, sender, event->arg);
+                QW velocity = VelLoFromAsega(event->arg, dancer, sender);
                 DANCERVTABLE *vtable = ((DANCERVTVIEW *)dancer)->vt;
                 VECTORQUAD scale;
                 scale.q = VectorFromFloat(-1.0f);

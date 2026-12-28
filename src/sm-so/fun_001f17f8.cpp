@@ -3,9 +3,10 @@
 #include "stepguard.h"
 #include "prizespewer.h"
 #include "clock.h"
+#include "sma.h"
 extern "C" CLOCK g_2dded0;
 extern "C" int D_002C3738[];
-extern "C" void SetSmaGoalIfReachable(void *, int);
+extern "C" void SetSmaGoalIfReachable(SMA *psma, int oid);
 
 void func_001F17F8(STEPGUARD *pguard, int state)
 {
@@ -29,7 +30,7 @@ void func_001F17F8(STEPGUARD *pguard, int state)
             pguard->field_0x3F8->Add();
         break;
     }
-    void *psma = pguard->prig->psma;
+    SMA *psma = pguard->prig->psma;
     if (psma)
         SetSmaGoalIfReachable(psma, D_002C3738[pguard->state + 1]);
 }

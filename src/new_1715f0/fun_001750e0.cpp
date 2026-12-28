@@ -3,12 +3,13 @@
 #include "goal.h"
 #include "goals.h"
 #include "asegmsg.h"
-extern "C" int GoalAnim_FHandleMessage(GOALANIM *, int, int *);
+struct ANIMEVENTMSG;
+extern "C" int GoalAnim_FHandleMessage(GOALANIM *goal, int message, ANIMEVENTMSG *data);
 extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 struct ASEGA;
 struct ANIMREF;
 extern "C" ASEGA *PasegaFromAnimref(ANIMREF *pref);
-extern "C" int func_001750E0(GOALANIM *pgoal, int nMsg, int *pmsg)
+extern "C" int func_001750E0(GOALANIM *pgoal, int nMsg, ANIMEVENTMSG *pmsg)
 {
     if (nMsg == 9 && pgoal->panimref != 0 && PasegaFromAnimref(pgoal->panimref) == ((ASEGMSG *)pmsg)->pasega) {
         switch (((ASEGMSG *)pmsg)->event) {

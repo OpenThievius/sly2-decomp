@@ -1,6 +1,6 @@
 #include "types.h"
 #include "goals.h"
-extern "C" void Goal_Init(GOALANIM *);
+extern "C" void Goal_Init(GOAL *pgoal);
 extern "C" void GoalAnim_Init(GOALANIM *goal)
 {
     Goal_Init(goal);

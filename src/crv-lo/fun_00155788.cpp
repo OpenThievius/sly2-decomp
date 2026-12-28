@@ -5,7 +5,7 @@
 #include "goals.h"
 #include "goal.h"
 extern "C" {
-GOAL *PushStepGoal(STEP *, int);
+struct GOAL *PushStepGoal(STEP *pstep, s32 type);
 }
 
 /* GoalPostRun_SetState */

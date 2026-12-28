@@ -3,7 +3,7 @@
 extern "C" void *__builtin_new(unsigned);
 extern "C" void *ConstructRopeSim(void *, CRV *);
 extern "C" void MeasureCrv(CRV *);
-extern "C" void SetAloFreezeMode(CRV *, int);
+extern "C" void SetAloFreezeMode(LO *plo, int freezeMode);
 
 /* the object's flags are in grfSw while bit 0 is set, else in its entry of the world's table */
 static inline void ClearGrf(CRV *pcrv, unsigned mask)

@@ -25,7 +25,7 @@ extern "C" {
 MENU *Menu_Construct(MENU *);
 
 void JobMenu_PostLoad(JOBMENU *);
-void JobMenu_Reset(MENU *);
+void JobMenu_Reset(MENU *menu);
 void JobMenu_SetDirection(JOBMENU *, int);
 void JobMenu_InitPage(JOBMENU *);
 }

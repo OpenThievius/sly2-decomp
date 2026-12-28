@@ -3,6 +3,7 @@
 #include "sly.h"
 #include "murray.h"
 #include "bentley.h"
+#include "lo.h"
 
 extern char g_jobmgr;
 extern SW g_sw;
@@ -13,14 +14,14 @@ extern "C" {
 void bevy_camera_follow_activity(void *mgr, int event, void *arg);
 struct PO;
 PO *PpoSwFocusBase(SW *psw);
-int CidGetBasic(void *);
+int CidGetBasic(BASIC *pbasic);
 }
 
 /* an item's pfnActivate: pushes the page of the character the player controls */
 void func_001B0740(PAUSEITEM *pitem)
 {
     bevy_camera_follow_activity(&g_jobmgr, 0x29, 0);
-    void *ppoFocus = PpoSwFocusBase(&g_sw);
+    BASIC *ppoFocus = PpoSwFocusBase(&g_sw);
     int cid = CidGetBasic(ppoFocus);
     PAUSELABELS *plabels;
     switch (cid) {

@@ -11,7 +11,7 @@ static const unsigned CCHUNK_BEFORE_COLLECT = 4;
 extern "C" {
 struct Gc;
 void CGc_Collect(Gc *gc);
-void *InitVarbNode(void *);
+GNODE *InitVarbNode(GNODE *pnode);
 extern void *B_004520C0[];
 extern unsigned B_002DD294;
 extern char g_2dd598;
@@ -28,7 +28,7 @@ void *PvarbNew(void)
         }
     }
     VARB *pvarb = (VARB *)PvAllocSlotheapImpl(&g_slotheapVarb);
-    InitVarbNode(pvarb);
+    InitVarbNode((GNODE *)pvarb);
     pvarb->ref.m_tagk = TAGK_Nil;
     pvarb->pvarbNext = 0;
     return pvarb;

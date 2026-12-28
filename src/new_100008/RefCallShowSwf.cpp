@@ -3,7 +3,8 @@
 #include "refsplice.h"
 
 struct BASIC;
-extern "C" void AddSeqRecordShowSwf(BASIC *, int, int, int fAsync);
+struct JSG;
+extern "C" void AddSeqRecordShowSwf(JSG *jsg, s32 oidSwf, s32 arg1, s32 fAsync);
 extern "C" const ARGTYPES<3> RO_002A3C88;
 
 extern "C" CRef RefCallShowSwf(BASIC *object, int count, CRef *args)
@@ -15,6 +16,6 @@ extern "C" CRef RefCallShowSwf(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(3, args, &aotyp, &arg0, &arg1, &fAsync);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddSeqRecordShowSwf(object, arg0, arg1, fAsync);
+    AddSeqRecordShowSwf((JSG *)object, arg0, arg1, fAsync);
     return ref;
 }

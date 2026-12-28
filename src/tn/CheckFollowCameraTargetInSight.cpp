@@ -21,7 +21,7 @@ struct CSTACKFRAME { int unknown_0x0; };
 extern "C" {
 struct LO;
 s128 PosLoWorld(LO *plo);
-void *CStackFrame_Construct(CSTACKFRAME *);
+s32 CStackFrame_Construct(CSTACKFRAME *frame);
 void CStackFrame_Destructor(CSTACKFRAME *, int);
 void bevy_camera_follow_push_out(SW *, QW, QW, void *, void *, int *, SO ***);
 QW ConvertCmScreenToWorld(CM *, QW);

@@ -2,6 +2,8 @@
 #include "slyview.h"
 
 struct BASIC;
+
+struct BASIC;
 void SubscribeLoObject(struct BASIC *plo, struct BASIC *ploTarget);
 void UnsubscribeLoObject(struct LO *plo, struct LO *ploSubscriber);
 

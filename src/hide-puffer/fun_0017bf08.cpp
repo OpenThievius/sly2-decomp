@@ -4,13 +4,13 @@
 #include "goals.h"
 #include "phys.h"
 #include "link.h"
-extern "C" void Goal_Activate(void *);
+extern "C" void Goal_Activate(GOAL *pgoal);
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
 extern "C" int FFindPathzoneCrv(void *, QW, QW, void *);
-extern "C" void func_0017C550(void *, int);
+extern "C" void func_0017C550(GOALB3 *pgoal, int state);
 
-extern "C" void func_0017BF08(void *pgoal)
+extern "C" void func_0017BF08(GOALB3 *pgoal)
 {
     Goal_Activate(pgoal);
     STEPGUARD *pguard = (STEPGUARD *)((GOALB3 *)pgoal)->pstep;

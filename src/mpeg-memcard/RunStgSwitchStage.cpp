@@ -24,7 +24,7 @@ void JoltCm(CM *pcm, int nJolt);
 void StartPadRecordPattern(JOY *joy, s32 rumk, f32 duration);
 s128 PosLoWorld(LO *plo);
 void OnDifficultyBreak(DIFFICULTY *pdiff, QW pos, int cprize, int dPrize, void *pso);
-void ApplyTaskStateRequests(void *, int, int, void *);
+void ApplyTaskStateRequests(void *unused, s32 crequest, struct TASKSTATEREQUEST *arequest, struct LO *ploContext);
 extern SW g_sw;
 extern CM g_cm[];
 extern JOY g_joy[];
@@ -87,7 +87,7 @@ void RunStgSwitchStage(STGSWITCH *psw, STGNODE *pnode)
             break;
         }
         case STGENTK_TaskStates:
-            ApplyTaskStateRequests(g_jobmgr, 1, ent->arg, psw);
+            ApplyTaskStateRequests(g_jobmgr, 1, (struct TASKSTATEREQUEST *)ent->arg, psw);
             break;
         }
     }

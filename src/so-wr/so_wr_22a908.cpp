@@ -33,7 +33,7 @@ extern "C" void UpdateBeaconHeight(BEACON *);
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
 
-extern "C" MATRIX3Q *PmatLoWorld(LO *);
+extern "C" MATRIX4 *PmatLoWorld(LO *plo);
 
 extern "C" void FindClosestPointOnSegment(QW, QW, QW, QW *, float *, float *);
 
@@ -140,7 +140,7 @@ extern "C" void DrawBeacon(BEACON *beacon)
         MATRIX4 mat;
         if (beacon->head) {
             MATRIX3Q scaledRotation;
-            ScaleMatrix3(&scaledRotation, PmatLoWorld(beacon->head), VectorHolderFromFloat(scale).m_q);
+            ScaleMatrix3(&scaledRotation, (MATRIX3Q *)PmatLoWorld(beacon->head), VectorHolderFromFloat(scale).m_q);
             MATRIX4 *pmat = &mat; // pmat and mat are the same matrix
             __as__6VECTORG9VU_VECTOR((VECTOR *)&pmat->row[3], headPosition);
             pmat->row[0] = scaledRotation.row[0];
@@ -156,7 +156,7 @@ extern "C" void DrawBeacon(BEACON *beacon)
             func_001A5FB8(beacon->beam, pos, headPosition, scale, glow);
         if (beacon->base) {
             MATRIX3Q scaledRotation;
-            ScaleMatrix3(&scaledRotation, PmatLoWorld(beacon->base), VectorHolderFromFloat(scale).m_q);
+            ScaleMatrix3(&scaledRotation, (MATRIX3Q *)PmatLoWorld(beacon->base), VectorHolderFromFloat(scale).m_q);
             MATRIX4 *pmat = &mat;
             __as__6VECTORG9VU_VECTOR((VECTOR *)&pmat->row[3], pos);
             pmat->row[0] = scaledRotation.row[0];

@@ -7,11 +7,11 @@
 #include "link.h"
 extern "C" {
 s32 func_0017E570(struct GOALFOLLOWROUTE *pgoal);
-int func_0017EAE8(void *);
+int func_0017EAE8(GOALSNAPTOPOINT *pgoal);
 int func_0017E5F0(GOALFOLLOWROUTE *);
 void func_0017E580(struct GOALFOLLOWROUTE *pgoal);
 void GoalFollowRoute_SetState(GOALFOLLOWROUTE *, int);
-int FGoalAnimDone(void *);
+s32 FGoalAnimDone(struct GOALANIM *goal);
 s32 GoalFollowCrv_FAtEnd(GOALFOLLOWCRV *pgoal);
 }
 extern "C" void func_0017E458(GOALFOLLOWROUTE *pgoal)
@@ -25,14 +25,14 @@ extern "C" void func_0017E458(GOALFOLLOWROUTE *pgoal)
         return;
     switch (pgoal->state) {
     case 1:
-        if (func_0017EAE8(pgoal->pgoalChild) != 0)
+        if (func_0017EAE8((GOALSNAPTOPOINT *)pgoal->pgoalChild) != 0)
             func_0017E580(pgoal);
         break;
     case 0: {
         proute = pgoal->proute;
         switch (proute->kind) {
         case 1:
-            if (FGoalAnimDone(pgoal->pgoalChild)) {
+            if (FGoalAnimDone((GOALANIM *)pgoal->pgoalChild)) {
                 if (func_0017E5F0(pgoal))
                     func_0017E580(pgoal);
                 else

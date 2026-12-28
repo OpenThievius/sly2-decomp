@@ -10,6 +10,10 @@
 #include "vectorquad.h"
 #include "slotso_api.h"
 #include "util_splice_bif_api.h"
+struct ASEGA;
+struct ASEG;
+
+struct CONSTR;
 
 struct DIFFICULTY;
 struct AMB;
@@ -29,7 +33,7 @@ float GRandInRange(float, float);
 void SetSlotSoSmp(SLOTSO *, float);
 struct LO;
 s128 PosLoWorld(LO *plo);
-void FindCrvClosestPointAll(CRV *, QW, void *, QW *, void *, float *, float *);
+void FindCrvClosestPointAll(CRV *pcrv, QW pos, CONSTR *pconstr, QW *pposClosest, QW *pnormTangentClosest, float *pu, float *ps);
 f32 bevy_player_p5_target_1e77e8(CRV *);
 f32 SMaxCrv(struct CRV *crv);
 LO *func_001C4AF8(SW *, QW);
@@ -37,7 +41,8 @@ AMB *NewEmitter(int);
 void SetAmbPos(AMB *, QW);
 QW ConvertAloPos(LO *, LO *, QW);
 void OnDifficultyBreak(DIFFICULTY *, QW, int, int, void *);
-void ApplyAsegToHandle(ASEG *, SO *, float, float, int, ACT **);
+struct ASEGA;
+void ApplyAsegToHandle(ASEG *, SO *, float, float, int, ASEGA **);
 }
 
 /* a normalized direction, or `fallback` when the vector is shorter than 0.0001 */

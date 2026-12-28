@@ -25,9 +25,9 @@ extern "C" void RemoveSoXa__FP2SOP2XA(SO *, XA *);
 
 extern "C" void AddSoXa__FP2SOP2XA(SO *, XA *);
 
-extern "C" GOAL *FindStepGoal(STEPGUARD *, int);
+extern "C" struct GOAL *FindStepGoal(struct STEPGUARD *pguard, s32 type);
 
-extern "C" void func_0017A8C8(GOAL *, int);
+extern "C" void func_0017A8C8(GOALB0 *pgoal, int state);
 
 struct LOOKATGOAL;
 extern "C" void SetAct1Target(LOOKATGOAL *plookat, QW pos);
@@ -47,7 +47,7 @@ extern "C" void SetDyshState(DYSH *pdysh, int state)
         RemoveSoXa__FP2SOP2XA(pdysh->pguard, &pdysh->xa);
         GOAL *pgoal = FindStepGoal(pdysh->pguard, GOALCID_B0);
         if (pgoal != 0)
-            func_0017A8C8(pgoal, 2);
+            func_0017A8C8((GOALB0 *)pgoal, 2);
         if (pdysh->pguard->field_0xFC4 != 0)
             SetAct1Target((LOOKATGOAL *)pdysh->pguard->field_0xFC4, RO_002A2DE0);
         pdysh->pguard = 0;

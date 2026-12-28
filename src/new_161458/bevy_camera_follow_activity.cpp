@@ -9,12 +9,12 @@ extern TASK *B_003E0F90;
 #define B_003E0F90 (*(TASK * *)&g_sw.dlTask)
 #endif
 struct JOBMGR;
-extern "C" void bevy_game_app_job_level_loaded(void *, int, void *);
+extern "C" void bevy_game_app_job_level_loaded(JOBMGR *pjobmgr, int msg, void *arg);
 struct DIFFICULTY;
 extern "C" void OnDifficultyEvent(DIFFICULTY *difficulty, int event, void *sender);
 extern "C" void SendTaskEvent(TASK *, int, void *);
 extern "C" void OnJobEvent(void *, int, void *);
-extern "C" void bevy_camera_follow_activity(void *mgr, int event, void *arg)
+extern "C" void bevy_camera_follow_activity(JOBMGR *mgr, int event, void *arg)
 {
     bevy_game_app_job_level_loaded(mgr, event, arg);
     OnDifficultyEvent((DIFFICULTY *)g_difficulty, event, arg);

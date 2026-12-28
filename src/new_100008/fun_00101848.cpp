@@ -3,7 +3,8 @@
 #include "refsplice.h"
 
 struct BASIC;
-extern "C" void AddProxySlotSource(BASIC *, int, int, int, float);
+struct PROXY;
+extern "C" void AddProxySlotSource(PROXY *pproxy, int sfxid, int sStart, int sFull, float uVolume);
 extern const ARGTYPES<4> RO_002A3AB0;
 
 extern "C" CRef func_00101848(BASIC *object, int count, CRef *args)
@@ -16,6 +17,6 @@ extern "C" CRef func_00101848(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(4, args, &aotyp, &sfxid, &sStart, &sFull, &uVolume);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddProxySlotSource(object, sfxid, sStart, sFull, uVolume);
+    AddProxySlotSource((PROXY *)object, sfxid, sStart, sFull, uVolume);
     return ref;
 }

@@ -3,15 +3,17 @@
 #include "refsplice.h"
 
 struct BASIC;
-extern "C" void StartMurrayThrow(BASIC *, int);
+struct MURRAY;
+struct LO;
+extern "C" void StartMurrayThrow(MURRAY *pmurray, LO *plo);
 
 extern "C" CRef RefCallStartMurrayThrow(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {0x2002};
-    int plo;
+    LO *plo;
     RefSetArgsFromSplice(1, args, aotyp, &plo);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    StartMurrayThrow(object, plo);
+    StartMurrayThrow((MURRAY *)object, plo);
     return ref;
 }

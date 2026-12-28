@@ -1,9 +1,8 @@
 #include "sly2.h"
 #include "cref.h"
 struct CFrame;
-struct Rows3;
 extern "C" {
-QW DecomposeRotateMatrixEuler(Rows3 *);
+QW DecomposeRotateMatrixEuler(MATRIX3 *pmat);
 CRef *ConstructScriptValueVectorByValue(CRef *, QW);
 }
 
@@ -11,6 +10,6 @@ CRef *ConstructScriptValueVectorByValue(CRef *, QW);
 extern "C" CRef GetScriptMatrixEuler(int count, CRef *arguments, CFrame *frame)
 {
     CRef result;
-    ConstructScriptValueVectorByValue(&result, DecomposeRotateMatrixEuler((Rows3 *)arguments[0].m_tag.m_pmatrix));
+    ConstructScriptValueVectorByValue(&result, DecomposeRotateMatrixEuler((MATRIX3 *)arguments[0].m_tag.m_pmatrix));
     return result;
 }

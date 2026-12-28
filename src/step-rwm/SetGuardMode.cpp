@@ -5,6 +5,7 @@
 #include "goals.h"
 #include "asega.h"
 #include "clock.h"
+struct SW;
 
 extern "C" {
 GOAL *FindStepGoal(STEPGUARD *, int);
@@ -16,10 +17,10 @@ void func_00206E50(STEPGUARD *);
 void func_00206DB0(void *pguard);
 struct LOOKATGOAL;
 void SetAct1Target(LOOKATGOAL *plookat, QW pos);
-void *PpoSwFocusBase(void *);
+PO *PpoSwFocusBase(SW *psw);
 void SetGuardMode(STEPGUARD *pguard, int mode);
 void GoalBrain_ChooseNextCommand(GOALBRAIN *);
-extern char g_sw[];
+extern SW g_sw;
 extern QW RO_002A2DE0;
 extern QW D_002C3D30;
 }
@@ -57,7 +58,7 @@ extern "C" void SetGuardMode(STEPGUARD *pguard, int mode)
     }
     case 21: {
         GOALBRAIN *pgoal = (GOALBRAIN *)FindStepGoal(pguard, GOALCID_Brain);
-        if (pgoal != 0 && pgoal->cmd.type == GOALCMDK_Flee && (void *)pgoal->cmd.args.arg == PpoSwFocusBase(g_sw) &&
+        if (pgoal != 0 && pgoal->cmd.type == GOALCMDK_Flee && (void *)pgoal->cmd.args.arg == PpoSwFocusBase(&g_sw) &&
             pgoal->cmd.args.argf == 3.4028235e38f) {
             GoalBrain_ChooseNextCommand(pgoal);
         }

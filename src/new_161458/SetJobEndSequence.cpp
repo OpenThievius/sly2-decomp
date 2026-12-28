@@ -1,15 +1,16 @@
+#include "sw.h"
 #include "types.h"
 #include "blot.h"
 #include "grfentry.h"
 #include "job.h"
 #include "clock.h"
 extern "C" {
-void ClearHandsOff(void *, int);
+void ClearHandsOff(SW *psw, int grf);
 int FTaskComplete(TASK *);
 void SetHandsOff(void *, int);
-void SetAloFreezeMode(JOB *, int);
+void SetAloFreezeMode(LO *plo, int freezeMode);
 void PlayBlotSpriteLabel(BLOT *, int);
-extern char g_sw[];
+extern SW g_sw;
 void SetJobEndSequence(JOB *pjob, int stateEnd) {
     if (pjob->stateEnd == stateEnd) return;
     if (pjob->stateEnd == JOBEND_None) {
@@ -36,7 +37,7 @@ void SetJobEndSequence(JOB *pjob, int stateEnd) {
             pjob->pgrfentry->grf |= 0x102;
         else
             pjob->grfSw |= 0x102;
-        SetHandsOff(g_sw, 2);
+        SetHandsOff(&g_sw, 2);
     }
     pjob->stateEnd = stateEnd;
     pjob->tEndState = g_2dded0.t;
@@ -56,7 +57,7 @@ void SetJobEndSequence(JOB *pjob, int stateEnd) {
             else
                 pjob->grfSw = grf & ~0x102;
         }
-        ClearHandsOff(g_sw, 2);
+        ClearHandsOff(&g_sw, 2);
         return;
     case JOBEND_Complete:
         pjob->pblotComplete->Select(-1);

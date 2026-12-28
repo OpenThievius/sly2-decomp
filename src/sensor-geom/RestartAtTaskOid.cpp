@@ -5,13 +5,13 @@ struct SW;
 #include "jobmgr.h"
 extern SW g_sw;
 extern JOBMGR g_jobmgr;
-extern "C" TASK *PloFindSwObject_thunk(SW *, int, int, int);
+extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 extern "C" void SetSwRestartTask(SW *, TASK *);
 extern "C" void RestartAtTask(TASK *);
 extern "C" void RequestTransition(SW *sw, void *level, int spawnId, int spawnParentId, unsigned flags, int blotId);
 extern "C" void RestartAtTaskOid(void *unused, void *level, int oid)
 {
-    TASK *task = PloFindSwObject_thunk(&g_sw, 0x105, oid, 0);
+    TASK *task = (TASK *)PloFindSwObject_thunk(&g_sw, 0x105, oid, 0);
     if (task) {
         SetSwRestartTask(&g_sw, task);
         RestartAtTask(task);

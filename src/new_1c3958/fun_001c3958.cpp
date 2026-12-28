@@ -2,7 +2,8 @@
 #include "crv.h"
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
-extern "C" void FindCrvClosestPointAll(CRV *, QW, void *, int, int, int, float *);
+struct CONSTR;
+extern "C" void FindCrvClosestPointAll(CRV *pcrv, QW pos, CONSTR *pconstr, QW *pposClosest, QW *pnormTangentClosest, float *pu, float *ps);
 extern "C" f32 SMaxCrv(struct CRV *crv);
 
 /* The distance along the curve closest to the object; on an open curve kept at least 100 from the start and 35 from the end. */

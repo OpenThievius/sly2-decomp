@@ -12,7 +12,7 @@ void func_001F4FA8(void);
 void GetPathPosFromS(void *, float, QW *, QW *);
 struct LO;
 s128 PosLoWorld(LO *plo);
-QW *PmatLoWorld(void *);
+MATRIX4 *PmatLoWorld(LO *plo);
 void func_00209C88(STEPGUARD *guard)
 {
     QW position;
@@ -35,7 +35,7 @@ void func_00209C88(STEPGUARD *guard)
         SLOT *slot = &((VOBJ *)guard)->vt->slot;
         char *self = (char *)guard + slot->delta;
         QW pos = PosLoWorld((LO *)guard->ptargetPath);
-        QW dir = *PmatLoWorld(guard->ptargetPath);
+        QW dir = PmatLoWorld((LO *)guard->ptargetPath)->row[0];
         slot->fn(self, 7, guard->ptargetPath, pos, dir, PosLoWorld((LO *)guard->prefPath));
         break;
     }

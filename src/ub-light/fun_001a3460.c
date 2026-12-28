@@ -2,7 +2,7 @@
 #include "light.h"
 
 void RebuildLight(struct LIGHT *light);
-void func_001A5E80(struct LIGHT *light);
+void func_001A5E80(struct LO *lo);
 
 void func_001A3460(struct LIGHT *light) {
     s32 generation;

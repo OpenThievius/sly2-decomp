@@ -4,7 +4,7 @@
 #include "sw.h"
 #include "stackframe.h"
 extern "C" void *AllocateZeroedBackMemory(ALLOCREQ *);
-extern "C" int CploFindSwObjectsByClass(void *, int, int, int, int, void *);
+extern "C" int CploFindSwObjectsByClass(SW *psw, int grffso, int cid, LO *ploContext, int cploMax, LO **aplo);
 extern "C" void VisitTaskInOrder(TASK *, int *, TASK **, int, int);
 extern "C" SW g_sw;
 static inline ALLOCREQ *Aligned(ALLOCREQ *request)
@@ -22,7 +22,7 @@ extern "C" void OrderTasks(int *pctask, TASK ***paptask)
     CStackFrame_Construct(&frame);
     req.cb = g_sw.ctask * sizeof(TASK *);
     TASK **all = (TASK **)AllocateZeroedBackMemory(Aligned(&req));
-    int found = CploFindSwObjectsByClass(&g_sw, 5, CID_TASK, 0, g_sw.ctask, all);
+    int found = CploFindSwObjectsByClass(&g_sw, 5, CID_TASK, 0, g_sw.ctask, (LO **)all);
     for (int i = 0; i < found; i++)
         all[i]->cVisit = 0;
     for (int i = 0; i < found; i++) {

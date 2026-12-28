@@ -2,8 +2,10 @@
 #include "jtview.h"
 
 void SetJmpState(struct JMP *pjmp, s32 kind, s32 param, void *pvBody);
-void SpendJtGadgetPower(struct JTVIEW *pjt, s32 gadget);
-void StartAttach(void *pvAttach, s32 kind, s32 ptarget, s32 pmember);
+struct JT;
+void SpendJtGadgetPower(struct JT *jt, int gadget);
+struct ATTACH;
+void StartAttach(struct ATTACH *pattach, unsigned kind, struct LO *ptarget, s32 imember);
 
 void func_00141D38(struct JTVIEW *pjt, s32 gadget) {
     switch (gadget) {
@@ -11,10 +13,10 @@ void func_00141D38(struct JTVIEW *pjt, s32 gadget) {
     case 21:
     case 23:
         pjt->field_0x9BC = gadget;
-        StartAttach(pjt->attach, 0xB, 0, 0);
+        StartAttach((struct ATTACH *)pjt->attach, 0xB, 0, 0);
         return;
     case 12:
-        SpendJtGadgetPower(pjt, 0xC);
+        SpendJtGadgetPower((struct JT *)pjt, 0xC);
         SetJmpState((struct JMP *)pjt->jmp, 0x11, 0, 0);
         return;
     }

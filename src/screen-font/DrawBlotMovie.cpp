@@ -35,7 +35,7 @@ struct DRAWCONTEXT {
 };
 
 extern "C" {
-void func_001A5ED8(BLOT *);
+void func_001A5ED8();
 int IsBlotMovieDrawn(BLOT *);
 void func_002185D0(SPRITE *);
 void AddBlotSetupPacket(BLOT *);
@@ -89,7 +89,7 @@ static inline void ClearColors(DRAWCONTEXT *context) {
 // its ends; the slot that ends it may hold a character of its own. The packets are written uncached.
 extern "C" void DrawBlotMovie(BLOT *blot)
 {
-    func_001A5ED8(blot);
+    func_001A5ED8();
     if (!IsBlotMovieDrawn(blot)) return;
     float depth = FIRST_DEPTH;
     func_002185D0((SPRITE *)blot->asprite);

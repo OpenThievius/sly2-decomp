@@ -4,7 +4,7 @@
 
 extern "C" {
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
-void func_0017F1A0(SWARM *, XP *, s32);
+void func_0017F1A0(SOHIT *psohit, XP *pxp, int iside);
 struct SOHIT;
 void func_0017F5B0(SOHIT *pso, void *pother);
 

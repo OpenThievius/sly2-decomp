@@ -2,7 +2,9 @@
 #include "types.h"
 #include "splicenodes.h"
 
-void CFrame_DeletingDestructor(struct CFrame *pframe, s32 flags);
+struct CFrame;
+
+void CFrame_DeletingDestructor(struct CFrame *pframe, unsigned grf);
 void __builtin_delete(void *pv);
 
 /* CFramePtr destructor (the pointer is its one word): drops the reference, deleting the frame at zero and the pointer itself when bit 0 of flags is set. */

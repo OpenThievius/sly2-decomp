@@ -192,7 +192,7 @@ extern "C" void InitXfm(XFM *pxfm);
 
 extern "C" void InitBtn(BTN *);
 
-extern "C" void SetAloFreezeMode(VOLBTN *, s32);
+extern "C" void SetAloFreezeMode(LO *plo, int freezeMode);
 
 extern "C" void InitVolbtn(VOLBTN *button) {
     InitXfm(button);

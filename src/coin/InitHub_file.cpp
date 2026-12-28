@@ -63,7 +63,7 @@ int GetSmaCur(SMA *psma);
 LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 void ShopMenu_SetPage(SHOPMENU *shop, int page);
 struct JSG;
-void StartJsg(JSG *pjsg, int psoSubject);
+void StartJsg(JSG *pjsg, LO *ploSubject);
 void StepHubState_1D72A8(HUB *, int);
 s32 UpdateJoyNavX(JOY *self);
 void UpdateSo(SO *pso);

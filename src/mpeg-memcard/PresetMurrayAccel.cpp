@@ -6,9 +6,11 @@ struct SO;
 extern "C" void AddSoGravityAcceleration(SO *pso);
 struct STEP;
 extern "C" void PresetStepAccel(STEP *pstep);
-extern "C" void bevy_player_p18_gadget_glide_force(void *);
+struct JMP;
+extern "C" void bevy_player_p18_gadget_glide_force(JMP *pjmp);
 void PresetJtAccelHide(JT *);
-extern "C" void PresetJtAccelZap(void *);
+struct JTZAP;
+extern "C" void PresetJtAccelZap(JTZAP *pzap);
 extern "C" void func_001B6CC0(MURRAY *);
 extern "C" void PresetMurrayAccel(MURRAY *self) {
     if (self->state == MURRAYS_Pipe) {
@@ -18,13 +20,13 @@ extern "C" void PresetMurrayAccel(MURRAY *self) {
     }
     switch (self->state) {
     case MURRAYS_Jump:
-        bevy_player_p18_gadget_glide_force(self->PvJmp());
+        bevy_player_p18_gadget_glide_force((JMP *)self->PvJmp());
         return;
     case MURRAYS_Attach:
         PresetJtAccelHide((JT *)self->PvAttach());
         return;
     case MURRAYS_Zap:
-        PresetJtAccelZap(self->PvZap());
+        PresetJtAccelZap((JTZAP *)self->PvZap());
         return;
     case MURRAYS_Flop:
         func_001B6CC0(self);

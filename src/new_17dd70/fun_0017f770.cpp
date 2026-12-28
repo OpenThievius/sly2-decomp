@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "sw.h"
 #include "sly2.h"
 #include "mount.h"
-extern "C" char g_sw;
+extern "C" SW g_sw;
 extern "C" QW g_2a2dd0;
 struct XF;
 struct SO;
 extern "C" XF *PxfFindSo(SO *pso, int oid, int dof);
-extern "C" void *PloFindSwObject_thunk(void *, int, int, SO *);
+extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 extern "C" void *CreateXfAct1(SO *, void *, int, int, int, QW);
 extern "C" void *PsmaApplySm(void *, SO *, int, int);
 extern "C" void func_0017F770(MOUNT *pso)

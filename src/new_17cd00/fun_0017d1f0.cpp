@@ -3,7 +3,7 @@
 #include "stepguard.h"
 #include "goals.h"
 extern "C" QW g_2a2dc0;
-extern "C" void Goal_Activate(GOAL *);
+extern "C" void Goal_Activate(GOAL *pgoal);
 extern "C" GOAL *PushStepGoal(STEP *, int);
 extern "C" QW *PmatLoWorld(void *);
 extern "C" MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW, QW);

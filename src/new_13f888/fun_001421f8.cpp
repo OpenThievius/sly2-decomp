@@ -1,14 +1,17 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "jt.h"
 
-extern "C" {
-void StartAttach(void *pvAttach, int kind, int ptarget, int pmember);
-void Carry_PutDown(void *pvCarry, int ptarget);
+struct LO;
 
-void func_001421F8(JT *pjt, int ptarget) {
+extern "C" {
+void StartAttach(void *pvAttach, int kind, LO *ptarget, int imember);
+struct CARRYPART;
+void Carry_PutDown(CARRYPART *pcarry, LO *target);
+
+void func_001421F8(JT *pjt, LO *ptarget) {
     if (ptarget != 0) {
         StartAttach(pjt->PvAttach(), 5, ptarget, 0);
-        Carry_PutDown(pjt->PvAttachCarry(), ptarget);
+        Carry_PutDown((CARRYPART *)pjt->PvAttachCarry(), ptarget);
     } else if (pjt->attachKind == 5) {
         pjt->SetMode(0);
     }

@@ -1,27 +1,28 @@
 #include "sly2.h"
 #include "gamesave.h"
 #include "savevars.h"
-struct Bis;
 #include "alloc.h"
-extern char g_2dd590[];
+struct ALLOC;
+extern ALLOC g_2dd590;
 extern "C" {
-unsigned ReadBufferedU16(Bis *);
+struct BufferedStream;
+u16 ReadBufferedU16(BufferedStream *stream);
 void InitSymtab(SYMTAB *, int);
-void ReadBufferedString(Bis *, char **, char *, int);
+void ReadBufferedString(BufferedStream *stream, char **result, ALLOC *allocator, int argument);
 void AddSymtabEntry(SYMTAB *psymtab, const char *pchz, int symid);
 void *PvAllocSwImpl__Fi(ALLOCREQ *);
-void ReadBufferedStreamBytes(Bis *, int, void *);
+void ReadBufferedStreamBytes(BufferedStream *stream, int byteCount, void *destination);
 void ValidateSaveData(SAVEVARS *, SAVEDATA *);
 }
 
-extern "C" void LoadSaveVarsFromBis(SAVEVARS *vars, Bis *bis)
+extern "C" void LoadSaveVarsFromBis(SAVEVARS *vars, BufferedStream *bis)
 {
     int csym = ReadBufferedU16(bis);
     InitSymtab(&vars->symtab, csym);
     for (int index = 0; index < csym; index++) {
         int symid = ReadBufferedU16(bis);
         char *name;
-        ReadBufferedString(bis, &name, g_2dd590, 0x2D);
+        ReadBufferedString(bis, &name, &g_2dd590, 0x2D);
         AddSymtabEntry(&vars->symtab, name, symid);
     }
     int crec = ReadBufferedU16(bis);

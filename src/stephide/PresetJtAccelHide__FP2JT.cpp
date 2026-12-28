@@ -9,7 +9,7 @@
 #include "clock.h"
 struct Locals { QW velocity; QW tangent; QW scaled; QW scale; float accelMax; float accelMin; };
 extern "C" {
-void EvaluateCrvFromU(void *, int, QW *, float);
+void EvaluateCrvFromU(CRV *pcrv, float u, QW *ppos, QW *pnormTangent);
 float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
 struct SO;
 void AddSoAcceleration(SO *pso, QW dv);
@@ -24,7 +24,7 @@ extern "C" void PresetJtAccelHide__FP2JT(ATTACH *pattach)
         if (ppole->fSwing != 0) {
             Locals l;
             l.velocity = pattach->pjt->GetVelocityVec();
-            EvaluateCrvFromU(ppole, 0, &l.tangent, pattach->u);
+            EvaluateCrvFromU(ppole, pattach->u, 0, &l.tangent);
             QW gravityDot = DotProduct(l.tangent, pattach->pjt->pphys->dvGravity);
             QW velocityDot = DotProduct(l.tangent, l.velocity);
             float speed = LaneX(velocityDot);

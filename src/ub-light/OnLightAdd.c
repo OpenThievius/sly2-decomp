@@ -4,7 +4,7 @@
 struct SW;
 extern struct SW g_sw;
 
-void AddLoGrfEntry(struct LIGHT *light);
+void AddLoGrfEntry(struct LO *plo);
 void AddLightToSw(struct SW *psw, struct LIGHT *light);
 
 void OnLightAdd(struct LIGHT *light) {

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "alloc.h"
 #include "acr.h"
+class BufferedStream;
 
 /* a key of an animation channel: its time, value and the two floats that shape the curve there */
 struct CHANNELKEY {
@@ -18,13 +19,13 @@ struct KEYCHANNEL {
 };
 
 extern "C" {
-unsigned short ReadBufferedU16(void *stream);
-float ReadBufferedFloat(void *stream);
+u16 ReadBufferedU16(BufferedStream *stream);
+float ReadBufferedFloat(BufferedStream *stream);
 void *AllocateZeroedFrontMemory(ALLOCREQ *request);
 }
 
 /* Reads the channel's keys from the level file; their times are stored in frames. */
-extern "C" void LoadAcgbFromBrx(KEYCHANNEL *channel, void *stream)
+extern "C" void LoadAcgbFromBrx(KEYCHANNEL *channel, BufferedStream *stream)
 {
     int index = 0;
     int keyCount = ReadBufferedU16(stream);

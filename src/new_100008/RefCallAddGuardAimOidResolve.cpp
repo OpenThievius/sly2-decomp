@@ -1,7 +1,8 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-extern "C" void AddGuardAimOidResolve(void *, int oid);
+struct STEPGUARD;
+extern "C" void AddGuardAimOidResolve(struct STEPGUARD *pguard, s32 oid);
 
 extern "C" CRef RefCallAddGuardAimOidResolve(void *object, int count, CRef *args)
 {
@@ -10,6 +11,6 @@ extern "C" CRef RefCallAddGuardAimOidResolve(void *object, int count, CRef *args
     RefSetArgsFromSplice(1, args, aotyp, &oid);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddGuardAimOidResolve(object, oid);
+    AddGuardAimOidResolve((STEPGUARD *)object, oid);
     return ref;
 }

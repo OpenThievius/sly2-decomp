@@ -2,7 +2,8 @@
 #include "cref.h"
 #include "refsplice.h"
 struct BASIC;
-extern "C" void HoldEffectSpawnerFor(BASIC *, float);
+struct EMITTER;
+extern "C" void HoldEffectSpawnerFor(EMITTER *emitter, f32 duration);
 
 extern "C" CRef RefPauseEmitter(BASIC *object, int count, CRef *args)
 {
@@ -11,6 +12,6 @@ extern "C" CRef RefPauseEmitter(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(1, args, aotyp, &duration);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    HoldEffectSpawnerFor(object, duration);
+    HoldEffectSpawnerFor((EMITTER *)object, duration);
     return ref;
 }

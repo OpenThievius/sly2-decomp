@@ -47,12 +47,12 @@ extern "C" unsigned int SjisFromAsciiChar(unsigned int ch)
     return result;
 }
 
-extern "C" int strlen(const char *);
+extern "C" int strlen(const unsigned char *string);
 
 extern "C" unsigned SjisFromAsciiChar(unsigned);
 
 /* dest gets each code with its first byte first in memory, and a terminating 0 */
-extern "C" void ConvertAsciiToSjis(const char *src, unsigned short *dest)
+extern "C" void ConvertAsciiToSjis(const unsigned char *src, unsigned short *dest)
 {
     int ich = 0;
     int cch = strlen(src);

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sw.h"
 #include "stepguard.h"
+#include "guard.h"
 extern "C" const float RO_FLT_002A8600;
 extern "C" const float RO_FLT_002A8604;
 extern "C" int D_002C3CF0;
@@ -9,7 +10,7 @@ extern "C" void func_00205E70(void);
 struct LO;
 struct SO;
 extern "C" LO *PloNew(int cid, SO *paloParent, int oid, int isplice);
-extern "C" void SetAloFreezeMode(SENSOR *, int);
+extern "C" void SetAloFreezeMode(LO *plo, int freezeMode);
 extern "C" void ResetGuardAnimrefArrays(STEPGUARD *);
 struct GUARDHEADING;
 struct STEP;

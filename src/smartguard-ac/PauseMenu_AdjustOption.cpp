@@ -23,7 +23,7 @@ struct DisplayRegs { u8 unknown_0x0[0x18]; DisplayReg32 display0; u8 unknown_0x2
 extern "C" {
 float GLimitLm__FP2LMf(LM *, float);
 void SetSndbankVolumeFactor(SNDSYSTEM *, int, float, int);
-void SeekBlotLabel(BLOT *, int, float);
+void SeekBlotLabel(float fraction, BLOT *blot, int label);
 struct JOY;
 s32 UpdateJoyNavX(JOY *self);
 struct JOY;
@@ -56,7 +56,7 @@ extern "C" void PauseMenu_AdjustOption(PAUSEMENU *pmenu, PAUSEPAGE *ppage, PAUSE
         if (dx != 0.0f) {
             volume = GLimitLm__FP2LMf(&g_2bbb60, D_003DD040.grid[1][1] + dx * g_2ddf10 * 1.5f);
             SetSndbankVolumeFactor(&D_003DD040, 1, volume, 1);
-            SeekBlotLabel(ppage->pblot, 0x315, volume);
+            SeekBlotLabel(volume, ppage->pblot, 0x315);
         }
         break;
     }
@@ -66,7 +66,7 @@ extern "C" void PauseMenu_AdjustOption(PAUSEMENU *pmenu, PAUSEPAGE *ppage, PAUSE
             volume = GLimitLm__FP2LMf(&g_2bbb60, D_003DD040.grid[1][0] + dx * g_2ddf10 * 1.5f);
             SetSndbankVolumeFactor(&D_003DD040, 0, volume, 1);
             SetSndbankVolumeFactor(&D_003DD040, 3, volume, 1);
-            SeekBlotLabel(ppage->pblot, 0x315, volume);
+            SeekBlotLabel(volume, ppage->pblot, 0x315);
         }
         break;
     }

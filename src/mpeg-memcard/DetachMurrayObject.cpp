@@ -8,8 +8,9 @@ extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" void SetSoNoXpsAll(SO *, int);
 struct LO;
 extern "C" void AttachLo(LO *plo, LO *ploParent, int grf);
-extern "C" void RecalcSwOxfFilterForObject(void *, MURRAY *);
-extern "C" char g_sw[];
+struct SW;
+extern "C" void RecalcSwOxfFilterForObject(SW *world, SO *object);
+extern "C" SW g_sw;
 extern "C" void DetachMurrayObject(MURRAY *pmurray)
 {
     ReleaseAct(&pmurray->field_0x13F4);
@@ -35,5 +36,5 @@ extern "C" void DetachMurrayObject(MURRAY *pmurray)
     AttachLo(pso, 0, 0xF);
     pmurray->psoDropped = pso;
     pmurray->field_0x1434 = g_2dded0.t;
-    RecalcSwOxfFilterForObject(g_sw, pmurray);
+    RecalcSwOxfFilterForObject(&g_sw, pmurray);
 }

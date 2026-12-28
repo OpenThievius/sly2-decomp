@@ -1,7 +1,8 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-extern "C" void AddStgActionRumble(BASIC *, int);
+struct STGSWITCH;
+extern "C" void AddStgActionRumble(STGSWITCH *pstg, int arg);
 
 extern "C" CRef RefCallAddStgActionRumble(BASIC *object, int count, CRef *args)
 {
@@ -10,6 +11,6 @@ extern "C" CRef RefCallAddStgActionRumble(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(1, args, aotyp, &value);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddStgActionRumble(object, value);
+    AddStgActionRumble((STGSWITCH *)object, value);
     return ref;
 }

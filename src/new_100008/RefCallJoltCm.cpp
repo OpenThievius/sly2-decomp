@@ -1,7 +1,8 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-extern "C" void JoltCm(void *, int nJolt);
+struct CM;
+extern "C" void JoltCm(CM *pcm, int nJolt);
 
 extern "C" CRef RefCallJoltCm(void *self, int count, CRef *args)
 {
@@ -10,6 +11,6 @@ extern "C" CRef RefCallJoltCm(void *self, int count, CRef *args)
     RefSetArgsFromSplice(1, args, aotyp, &nJolt);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    JoltCm(self, nJolt);
+    JoltCm((CM *)self, nJolt);
     return ref;
 }

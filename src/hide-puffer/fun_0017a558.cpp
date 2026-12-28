@@ -6,14 +6,14 @@
 extern "C" {
 void GoalFlinch_SetState(GOAL *, int);
 void ReplaceSwHitFx(SW *, int, QW, void *, HITFX **);
-void GoalAnim_Deactivate();
+void GoalAnim_Deactivate(struct GOALANIM *goal);
 extern SW g_sw;
 extern QW g_2a2dd0;
 }
 
 extern "C" void func_0017A558(GOAL *pgoal)
 {
-    GoalAnim_Deactivate();
+    GoalAnim_Deactivate((GOALANIM *)pgoal);
     GoalFlinch_SetState(pgoal, -1);
     ReplaceSwHitFx(&g_sw, -1, g_2a2dd0, 0, &((STEPGUARD *)pgoal->pstep)->phitfx);
 }

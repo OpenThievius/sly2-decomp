@@ -1,9 +1,10 @@
 #include "goalpatrol.h"
+struct SNDSYSTEM;
 extern "C" {
 void AddGuardSgs(STEP *, int);
-void Goal_Init(GOAL *);
-void func_001FEE90(void *);
-extern char g_sndsystem;
+void Goal_Init(GOAL *pgoal);
+void func_001FEE90(SNDSYSTEM *self);
+extern SNDSYSTEM g_sndsystem;
 }
 extern "C" void func_0014A1B0(GOALPATROL *pgoal) {
     Goal_Init(pgoal);

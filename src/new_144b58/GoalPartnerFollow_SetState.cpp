@@ -11,7 +11,7 @@
 struct STEP;
 
 extern "C" {
-void WarpJtToPoint(STEP *pjt, QW pos);
+void WarpJtToPoint(JT *pjt, QW pos);
 GOAL *PushStepGoal(STEP *pstep, int type);
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
@@ -41,7 +41,7 @@ extern "C" void GoalPartnerFollow_SetState(GOALPARTNERFOLLOW *pgoal, int state)
         break;
     }
     case GOALPARTNERFOLLOWSTATE_Warp:
-        WarpJtToPoint(pgoal->pstep, pgoal->posWarp);
+        WarpJtToPoint((JT *)pgoal->pstep, pgoal->posWarp);
         break;
     case GOALPARTNERFOLLOWSTATE_Attack: {
         switch (CidGetBasic(pgoal->pstep)) {

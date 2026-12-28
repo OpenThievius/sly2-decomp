@@ -25,10 +25,10 @@ struct LO;
 s128 PosLoWorld(LO *plo);
 PATHZONE *PpathzoneFindPos(QW, int);
 void ClearGoalTarget(GOALTARGET *);
-void SetGoalTarget(GOAL *, GOALTARGET *);
-int FGoalReactDone(GOAL *);
-int FGoalAnimDone(GOAL *);
-int func_0017B7F8(GOAL *);
+void SetGoalTarget(GOALGOTO *pgoal, GOALTARGET *ptarget);
+s32 FGoalReactDone(struct GOALREACT *goal);
+s32 FGoalAnimDone(struct GOALANIM *goal);
+s32 func_0017B7F8(struct GOALSTAND *pgoal);
 struct LO;
 void func_0020B140(STEPGUARD *guard, LO *target);
 }
@@ -95,7 +95,7 @@ extern "C" void GoalNotice_Update(GOALNOTICE *pgoal)
                                 pgoal->posLast = pos;
                                 ClearGoalTarget(&target);
                                 target.pos = pos;
-                                SetGoalTarget(pgoal->pgoalChild, &target);
+                                SetGoalTarget((GOALGOTO *)pgoal->pgoalChild, &target);
                             }
                         }
                     } else {
@@ -110,7 +110,7 @@ extern "C" void GoalNotice_Update(GOALNOTICE *pgoal)
             if (func_00209098((STEPGUARD *)pgoal->pstep)) {
                 GoalNotice_SetState(pgoal, 5);
             } else if (!Goal_FHasActiveLinked(pgoal)) {
-                if (FGoalReactDone(pgoal->pgoalChild))
+                if (FGoalReactDone((GOALREACT *)pgoal->pgoalChild))
                     GoalNotice_SetState(pgoal, 0);
             }
             break;
@@ -118,12 +118,12 @@ extern "C" void GoalNotice_Update(GOALNOTICE *pgoal)
             if (func_00209098((STEPGUARD *)pgoal->pstep)) {
                 GoalNotice_SetState(pgoal, 5);
             } else if (!Goal_FHasActiveLinked(pgoal)) {
-                if (func_0017B7F8(pgoal->pgoalChild))
+                if (func_0017B7F8((GOALSTAND *)pgoal->pgoalChild))
                     GoalNotice_SetState(pgoal, 0);
             }
             break;
         case 4:
-            if (Goal_FHasActiveLinked(pgoal) == 0 && FGoalAnimDone(pgoal->pgoalChild) != 0)
+            if (Goal_FHasActiveLinked(pgoal) == 0 && FGoalAnimDone((GOALANIM *)pgoal->pgoalChild) != 0)
                 GoalNotice_SetState(pgoal, -1);
             break;
         case 5:

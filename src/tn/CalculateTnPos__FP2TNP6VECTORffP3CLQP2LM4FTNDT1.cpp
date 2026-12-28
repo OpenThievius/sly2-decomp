@@ -23,7 +23,7 @@ struct TNFRAME
 
 extern "C" {
 QW ComputePolarOffset(float rad, float sXY, float sZ);
-void GetPathPosFromS(CRV *, float, VECTOR *, VECTOR *);
+void GetPathPosFromS(CRV *pcrv, VECTOR *ppos, VECTOR *pnormTangent, float s);
 MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW vecY, QW vecZ);
 struct LO;
 QW ConvertAloPos(LO *from, LO *to, QW position);
@@ -52,7 +52,7 @@ void CalculateTnPos(TN *ptn, VECTOR *pdposCrv, float sBase, float dsOffset, CLQ 
         *(QW *)&frame.dposCam = ComputePolarOffset(frame.dposCam.x, frame.dposCam.y, frame.dposCam.z);
     if (ptn->pcrv != 0) {
         float sCam = (ftnd != FTND_FORWARD) ? sBase - dsOffset : sBase + dsOffset;
-        GetPathPosFromS(ptn->pcrv, sCam, &frame.posBase, &frame.vecTangent);
+        GetPathPosFromS(ptn->pcrv, &frame.posBase, &frame.vecTangent, sCam);
         frame.mat = BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(*(QW *)&frame.vecTangent, g_2a2dc0);
         frame.dposWorld = TransformVector(*(QW *)&frame.dposCam, frame.mat.row[0], frame.mat.row[1], frame.mat.row[2]);
     } else if (ptn->fFakeCylinder != 0) {

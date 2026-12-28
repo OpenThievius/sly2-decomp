@@ -11,8 +11,9 @@ void UpdateStep(STEP *pstep);
 void UpdateJtGadgets(JT *pjt);
 s32 FButtonPressedWithin(struct JOY *pjoy, u32 grfbtn, f32 dt);
 void func_00140338(JT *pjt);
-void func_00144640(void *pvVjoy);
-int func_001449C8(void *pvVjoy);
+struct JTVJOY;
+void func_00144640(JTVJOY *self);
+s32 func_001449C8(JTVJOY *self);
 struct SEQNODE;
 void UpdateSeqnodeVjoy(SEQNODE *pseqnode, JOY *pvjoy);
 void UpdateJtFocus(JT *pjt);
@@ -40,8 +41,8 @@ extern "C" void UpdateJt(JT *pjt, float dt)
         func_00140338(pjt);
     if (pjt->zapState == -1) {
         void *pvVjoy = pjt->PvVjoy();
-        func_00144640(pvVjoy);
-        if (!func_001449C8(pvVjoy)) {
+        func_00144640((JTVJOY *)pvVjoy);
+        if (!func_001449C8((JTVJOY *)pvVjoy)) {
             GOALSTACK *pgoalstack = pjt->pgoalstack();
             int cgoal = pgoalstack->count;
             if (cgoal > 0) {
@@ -68,6 +69,6 @@ extern "C" void UpdateJt(JT *pjt, float dt)
             GadgetMenu_Open((GADGETMENU *)&g_gadgetmenu);
         }
     }
-    if (!func_001449C8(pjt->PvVjoy()))
+    if (!func_001449C8((JTVJOY *)pjt->PvVjoy()))
         GoalStack_Update(pjt->pgoalstack());
 }

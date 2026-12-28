@@ -5,7 +5,7 @@
 #include "rows3.h"
 
 extern "C" {
-void AccelSoTowardMatSpring__FP2SOP7MATRIX3P3CLQP6VECTORT2f(HBSK *, ROWS3 *, CLQ *, QW, CLQ *);
+void AccelSoTowardMatSpring__FP2SOP7MATRIX3P3CLQP6VECTORT2f(SO *pso, ROWS3 *target, CLQ *pclqAngular, QW vTarget, CLQ *pclqLinear);
 struct SO;
 void AddSoGravityAcceleration(SO *pso);
 struct LO;

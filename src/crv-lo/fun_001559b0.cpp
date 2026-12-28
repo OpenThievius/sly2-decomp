@@ -2,7 +2,7 @@
 #include "goalpost.h"
 extern "C" {
 void AddGuardSgs(STEPGUARD *, s32);
-void Goal_Init(GOALPOSTWATCH *);
+void Goal_Init(GOAL *pgoal);
 
 /* GoalPostWatch_Init */
 void func_001559B0(GOALPOSTWATCH *pgoal)

@@ -7,13 +7,13 @@ extern SW g_sw;
 extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" {
 void RecalcSwOxfFilterForObject(SW *, SO *);
-void ReleaseAct(LOOKATGOAL **pplookat);
+void ReleaseAct(ACT **ppact);
 
 void EndJumperFlight(JUMPER *pjumper) {
     if (pjumper->fTrackTarget != 0) {
         pjumper->fTrackTarget = 0;
         if (pjumper->plookat != 0) {
-            ReleaseAct(&pjumper->plookat);
+            ReleaseAct((ACT **)&pjumper->plookat);
             STEP *psoXf = pjumper->pso;
             SetXfKind(psoXf, psoXf->pxfLinear, 2);
             STEP *psoFilter = pjumper->pso;

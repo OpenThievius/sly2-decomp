@@ -16,6 +16,7 @@
 #include "drawentry.h"
 #include "gifs.h"
 #include "cmovietext.h"
+struct GADGETMENU;
 
 #define GS_ALPHA_1 0x42
 #define GS_TEST_1 0x47
@@ -35,7 +36,7 @@ extern "C" void FillScreenRect__FP4RGBAP4GIFSffff(RGBA *prgba, GIFS *pgifs, floa
 
 extern "C" float GLimitLm__FP2LMf(LM *, float);
 
-extern "C" CMOVIETEXT *InitMovieText(CMOVIETEXT *, char *, float);
+extern "C" CMOVIETEXT *InitMovieText(CMOVIETEXT *movieText, const char *text, float scale);
 
 extern "C" void CTextBox_SetTextColor(void *ptextbox, void *prgba);
 
@@ -101,7 +102,7 @@ extern "C" DRAWENTRY *AddDrawEntry(void) {
     return g_pdrawentryNext++;
 }
 
-extern "C" int CploFindSwObjectsByClass(SW *, int, int, void *, int, SO **);
+extern "C" int CploFindSwObjectsByClass(SW *psw, int grffso, int cid, LO *ploContext, int cploMax, LO **aplo);
 
 struct GLOBSET;
 extern "C" void func_001681F8(GLOBSET *pglobset);
@@ -109,7 +110,7 @@ extern "C" void func_001681F8(GLOBSET *pglobset);
 extern "C" void func_001CD9E0(SW *sw)
 {
     SO *apso[0x400];
-    int count = CploFindSwObjectsByClass(sw, 0x105, CID_SO, 0, 0x400, apso);
+    int count = CploFindSwObjectsByClass(sw, 0x105, CID_SO, 0, 0x400, (LO **)apso);
     for (int index = 0; index < count; index++) {
         SO *so = apso[index];
         unsigned bits = so->grfSw;
@@ -124,7 +125,7 @@ extern "C" void func_001A3EE8(SW *);
 
 extern "C" void func_001CD9E0_1CDA80(SW *);
 
-extern "C" void GadgetMenu_DrawSlotLabels(void *);
+extern "C" void GadgetMenu_DrawSlotLabels(GADGETMENU *self);
 
 extern "C" void func_001574A0(void *);
 
@@ -132,7 +133,7 @@ extern char g_adrawentry[];
 
 extern char *g_pdrawentryNext_1CDA80;
 
-extern char g_gadgetmenu[];
+extern GADGETMENU g_gadgetmenu;
 
 extern char g_gifsFrame[];
 
@@ -155,7 +156,7 @@ extern "C" void func_001CDA80(SW *sw)
             pgrfentry->plo->Slot19();
     }
     sw->pigrfentryRunning = 0;
-    GadgetMenu_DrawSlotLabels(g_gadgetmenu);
+    GadgetMenu_DrawSlotLabels(&g_gadgetmenu);
     func_001574A0(g_gifsFrame);
     func_001574A0(g_2dea28);
 }

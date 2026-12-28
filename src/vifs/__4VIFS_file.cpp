@@ -9,6 +9,8 @@
 #include "vifs.h"
 #include "gifs.h"
 #include "include_asm.h"
+#include "bislayout.h"
+struct BufferedStream;
 
 // The VIF codes: the command in the top byte, its operands below.
 #define VIF_CODE_STCYCL 0x1000000  // the unpacks' cycle: write length (bits 8-15), cycle length (bits 0-7)
@@ -204,12 +206,12 @@ void VIFS::AddVifUnpack(UPK format, int count, void *source, int address)
     }
 }
 
-extern "C" void ReadBufferedStreamBytes(void *stream, s32, void *);
+extern "C" void ReadBufferedStreamBytes(BufferedStream *stream, s32 byteCount, void *destination);
 
 extern "C" void UnpackHelper__4VIFS3UPKiiPiPPUi(void *vifs, void *format, s32 count, s32 address, s32 *dataBytes, u32 **data);
 
 // An unpack with its data read from a BufferedStream.
-extern "C" void VIFS_AddVifUnpackFromStream(void *vifs, void *format, s32 count, void *stream, s32 address) {
+extern "C" void VIFS_AddVifUnpackFromStream(void *vifs, void *format, s32 count, BufferedStream *stream, s32 address) {
     s32 dataBytes;
     u32 *data;
 

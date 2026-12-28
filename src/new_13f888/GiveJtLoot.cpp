@@ -5,7 +5,8 @@
 extern SW g_sw;
 extern "C" int LootId(LOOT *);
 extern "C" void DropJtLoot(JT *);
-extern "C" LO *PloLeaseCloneObject(void *, int);
+struct CLONEPOOL;
+extern "C" LO *PloLeaseCloneObject(CLONEPOOL *ppool, int fTakeInWorld);
 extern "C" void SelectLootDef(LOOT *, int);
 extern "C" void SetLootState(LOOT *, int);
 extern "C" void GiveJtLoot(JT *pjt, int idLoot)
@@ -14,7 +15,7 @@ extern "C" void GiveJtLoot(JT *pjt, int idLoot)
     if (held == 0 || LootId(held) != idLoot) {
         DropJtLoot(pjt);
         if (idLoot != -1 && g_sw.ppool != 0) {
-            LOOT *ploot = (LOOT *)PloLeaseCloneObject(g_sw.ppool, 1);
+            LOOT *ploot = (LOOT *)PloLeaseCloneObject((CLONEPOOL *)g_sw.ppool, 1);
             SelectLootDef(ploot, idLoot);
             ploot->pjt = pjt;
             SetLootState(ploot, LOOTS_GIVEN);

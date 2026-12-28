@@ -2,10 +2,12 @@
 #include "goals.h"
 #include "sly2.h"
 
-void GoalAnim_Deactivate(struct GOAL *pgoal);
+struct GOALANIM;
+
+void GoalAnim_Deactivate(struct GOALANIM *goal);
 void Goal_MarkInactive(struct GOAL *pgoal);
 
 void func_0017A3D0(struct GOAL *pgoal) {
-    GoalAnim_Deactivate(pgoal);
+    GoalAnim_Deactivate((struct GOALANIM *)pgoal);
     Goal_MarkInactive(pgoal);
 }

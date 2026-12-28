@@ -3,7 +3,7 @@
 #include "goalpatrol.h"
 extern "C" {
 void GoalPatrol_SetState(GOALPATROL *, s32);
-void Goal_Activate(GOALPATROL *);
+void Goal_Activate(GOAL *pgoal);
 void func_0014A200(GOALPATROL *pgoal) {
     Goal_Activate(pgoal);
     GoalPatrol_SetState(pgoal, GOALPATROLSTATE_Watch);

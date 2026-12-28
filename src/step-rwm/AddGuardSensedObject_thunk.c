@@ -1,5 +1,7 @@
-int AddGuardSensedObject(int, int, int);
+struct LO;
+struct STEPGUARD;
+int AddGuardSensedObject(struct STEPGUARD *guard, struct LO *plo, int append);
 
-void AddGuardSensedObject_thunk(int a0, int a1) {
-    AddGuardSensedObject(a0, a1, 0);
+void AddGuardSensedObject_thunk(struct STEPGUARD *guard, struct LO *plo) {
+    AddGuardSensedObject(guard, plo, 0);
 }

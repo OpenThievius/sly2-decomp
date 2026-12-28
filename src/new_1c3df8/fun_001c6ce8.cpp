@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "clonepool.h"
 #include "sly2.h"
 #include "so.h"
 #include "sw.h"
 #include "dprize.h"
 struct LO;
 extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
-extern "C" LO *PloLeaseCloneObject(LO *, int);
-extern "C" void LockLeaseOfPlo(LO *, LO *);
+extern "C" LO *PloLeaseCloneObject(CLONEPOOL *ppool, int fTakeInWorld);
+extern "C" void LockLeaseOfPlo(CLONEPOOL *pool, LO *plo);
 int func_001C6CE8(SW *psw, int cid, int cprize, LO **applo)
 {
     int cplo;
@@ -28,12 +29,12 @@ int func_001C6CE8(SW *psw, int cid, int cprize, LO **applo)
         return 0;
     cplo = 0;
     for (int iprize = 0; iprize < cprize; iprize++) {
-        LO *plo = PloLeaseCloneObject(ploTemplate, 0);
+        LO *plo = PloLeaseCloneObject((CLONEPOOL *)ploTemplate, 0);
         if (plo == 0)
             break;
         cplo++;
         static_cast<DPRIZE *>(plo)->SetDprizes(DPRIZES_HIDDEN);
-        LockLeaseOfPlo(ploTemplate, plo);
+        LockLeaseOfPlo((CLONEPOOL *)ploTemplate, plo);
         applo[iprize] = plo;
     }
     return cplo;

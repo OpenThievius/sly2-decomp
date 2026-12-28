@@ -6,7 +6,7 @@
 extern "C" void *AllocateBackMemory(ALLOCREQ *);
 extern "C" void *AllocateZeroedBackMemory(ALLOCREQ *);
 extern "C" void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
-extern "C" void CSo_LoadFromBrx(STGSWITCH *, void *);
+extern "C" void CSo_LoadFromBrx(SO *pso, BufferedStream *pbis);
 static inline ALLOCREQ *Aligned(ALLOCREQ *preq)
 {
     preq->cbAlign = 0x10;
@@ -14,7 +14,7 @@ static inline ALLOCREQ *Aligned(ALLOCREQ *preq)
 }
 /* Loads into scratch arrays of the largest size, then copies what was used into the world's memory. anode[-1] is a stage
    of its own, so the array is allocated and copied from one node before anode. */
-extern "C" void LoadStgSwitchFromBrx(STGSWITCH *pstgsw, void *pbis)
+extern "C" void LoadStgSwitchFromBrx(STGSWITCH *pstgsw, BufferedStream *pbis)
 {
     CSTACKFRAME frame;
     CStackFrame_Construct(&frame);
@@ -23,7 +23,7 @@ extern "C" void LoadStgSwitchFromBrx(STGSWITCH *pstgsw, void *pbis)
     pstgsw->aclass = (STGCLASS *)AllocateBackMemory(Aligned(&req));
     req.cb = CSTGNODE_MAX * sizeof(STGNODE);
     pstgsw->anode = (STGNODE *)AllocateZeroedBackMemory(Aligned(&req)) + 1;
-    CSo_LoadFromBrx(pstgsw, pbis);
+    CSo_LoadFromBrx((SO *)pstgsw, pbis);
     STGCLASS *aclass = pstgsw->aclass;
     pstgsw->istage = 0;
     req.cb = pstgsw->cclass * sizeof(STGCLASS);

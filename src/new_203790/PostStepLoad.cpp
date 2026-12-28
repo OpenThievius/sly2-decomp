@@ -9,7 +9,7 @@ extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 struct GEOM;
 struct SO;
 extern "C" GEOM *PpartFindAlo(SO *pso, int alo);
-extern "C" void CloneStepHullGeom(STEP *, void *);
+extern "C" void CloneStepHullGeom(STEP *pstep, GEOM *pgeomSource);
 extern "C" void HideSoGeom(STEP *, void *);
 extern "C" void GoalStack_AllocGoals(GOALSTACK *);
 extern "C" void PostStepLoad(STEP *pstep)
@@ -19,7 +19,7 @@ extern "C" void PostStepLoad(STEP *pstep)
     SetXfKind(pstep, pstep->pxfLinear, 1);
     SetXfKind(pstep, pstep->pxfAngular, 1);
     if (pstep->keyHull != -1) {
-        void *pgeom = PpartFindAlo(pstep, pstep->keyHull);
+        GEOM *pgeom = PpartFindAlo(pstep, pstep->keyHull);
         pstep->pasegDefault = pgeom;
         if (pgeom != 0) {
             CloneStepHullGeom(pstep, pgeom);

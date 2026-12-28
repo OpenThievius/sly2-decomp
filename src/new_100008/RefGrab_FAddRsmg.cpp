@@ -3,7 +3,8 @@
 #include "refsplice.h"
 
 struct BASIC;
-extern "C" void func_001816E8(BASIC *, int, int, int, int);
+struct GRAB;
+extern "C" void func_001816E8(GRAB *grab, int fOnTrigger, int oidRoot, int oidSM, int oidGoal);
 extern "C" const ARGTYPES<4> RO_002A3BF8;
 
 extern "C" CRef RefGrab_FAddRsmg(BASIC *object, int count, CRef *args)
@@ -16,6 +17,6 @@ extern "C" CRef RefGrab_FAddRsmg(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(4, args, &aotyp, &fOnTrigger, &oidRoot, &oidSM, &oidGoal);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_001816E8(object, fOnTrigger, oidRoot, oidSM, oidGoal);
+    func_001816E8((GRAB *)object, fOnTrigger, oidRoot, oidSM, oidGoal);
     return ref;
 }

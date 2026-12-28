@@ -42,7 +42,7 @@ struct ATTACH;
 void StartAttach(ATTACH *pattach, unsigned kind, LO *ptarget, s32 imember);
 struct COUNTEDOBJ;
 void VirtualRefPtr_Assign(COUNTEDOBJ **ppobj, COUNTEDOBJ *pobj);
-void func_00141D38(JT *, int);
+void func_00141D38(JT *pjt, s32 gadget);
 void SetGadgetSlotLo(LO *, GADGETSLOT *, LO *);
 }
 extern "C" void UseSlyGadget(SLY *psly, int gadget)

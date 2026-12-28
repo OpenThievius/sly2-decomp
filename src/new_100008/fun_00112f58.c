@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "factory.h"
 
-void *InitJumper(void *);
+struct A;
+struct A*InitJumper(struct A* pjumper);
 
 void *func_00112F58(void)
 {

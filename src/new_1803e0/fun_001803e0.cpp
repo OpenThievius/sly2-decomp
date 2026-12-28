@@ -8,7 +8,7 @@
 extern "C" {
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
-void func_0017F1A0(SOHITTURNER *, XP *, s32);
+void func_0017F1A0(SOHIT *psohit, XP *pxp, int iside);
 }
 
 /* A new contact: queues a touch on the other side's object; with fBounce set only a SOHIT is touched, and the contact bounces fully. */

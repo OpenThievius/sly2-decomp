@@ -4,7 +4,8 @@
 struct LO;
 struct BASIC;
 extern "C" const ARGTYPES<2> RO_002A3B80;
-extern "C" void SetSensorLoState(BASIC *, LO *plo, int state);
+struct SENSOR;
+extern "C" void SetSensorLoState(SENSOR *sensor, LO *object, s32 state);
 extern "C" CRef func_00104228(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3B80;
@@ -13,6 +14,6 @@ extern "C" CRef func_00104228(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(2, args, &aotyp, &plo, &state);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    SetSensorLoState(object, plo, state);
+    SetSensorLoState((SENSOR *)object, plo, state);
     return ref;
 }

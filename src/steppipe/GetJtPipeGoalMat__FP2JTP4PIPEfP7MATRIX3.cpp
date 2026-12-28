@@ -15,7 +15,7 @@ f32 SMinCrv(struct CRV *crv);
 f32 SMaxCrv(struct CRV *crv);
 void EvaluateCrvFromU(CRV *, float, QW *, QW *);
 float GModPositive__Fff(float, float);
-void GetPathPosFromS(CRV *, float, QW *, QW *);
+void GetPathPosFromS(CRV *pcrv, QW *ppos, QW *pnormTangent, float s);
 MATRIX3Q BuildRotateVectorsMatrix(QW, QW);
 struct LO;
 QW bevy_camera_follow_track_heading_weight(LO *from, LO *to, QW vector);
@@ -71,8 +71,8 @@ extern "C" void GetJtPipeGoalMat__FP2JTP4PIPEfP7MATRIX3(PIPE *ppipe, float s, in
         }
         VECTOR posAhead;
         VECTOR posBehind;
-        GetPathPosFromS(ppipe, SLimitCrv(ppipe, sTry + 50.0f), (QW *)&posAhead, 0);
-        GetPathPosFromS(ppipe, SLimitCrv(ppipe, sTry - 50.0f), (QW *)&posBehind, 0);
+        GetPathPosFromS(ppipe, (QW *)&posAhead, 0, SLimitCrv(ppipe, sTry + 50.0f));
+        GetPathPosFromS(ppipe, (QW *)&posBehind, 0, SLimitCrv(ppipe, sTry - 50.0f));
         *(QW *)&dir = NormalizeOr(VectorSub(*(QW *)&posAhead, *(QW *)&posBehind), g_2a2dc0);
         if (iTry == 0)
             dirAtS = dir;

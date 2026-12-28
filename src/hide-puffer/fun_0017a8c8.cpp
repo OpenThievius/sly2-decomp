@@ -8,7 +8,7 @@ struct SGSTABLE { union { struct { BYTES8 a; BYTES8 b; int c; }; int asgs[5]; };
 extern "C" const SGSTABLE RO_002A55A0;
 extern "C" void Goal_Pop(GOAL **ppgoal);
 extern "C" void Goal_MarkInactive(GOAL *goal);
-extern "C" GOAL *PushStepGoal(STEP *, int);
+extern "C" struct GOAL *PushStepGoal(STEP *pstep, s32 type);
 extern "C" void func_0017A8C8(GOALB0 *pgoal, int state)
 {
     if (pgoal->state == state)

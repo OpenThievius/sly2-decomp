@@ -10,7 +10,7 @@ void CalcBentleyBombTarget(BENTLEY *);
 SO *PloLeaseCloneObject(int, int);
 void LaunchSoAtTarget(LAUNCH *, SO *);
 void PrimeBomb__FP4BOMBf(SO *, float);
-void SetBentleyAimState(BENTLEY *, int);
+void SetBentleyAimState(BENTLEY *pbentley, s32 aimState);
 }
 void ThrowBentleyBomb(BENTLEY *pbentley, int grfGeom)
 {

@@ -183,6 +183,7 @@ extern "C" void AddSeqRecordDestroyThread(JSG *jsg, int oidThread)
 #include "new_1c3df8_api.h"
 #include "new_204250_api.h"
 #include "splice_ref_crv_api.h"
+#include "sndsystem.h"
 
 struct LIST;
 extern "C" CRef *func_002013D8(CRef *, CRef *, int, int, unsigned *, int *);
@@ -939,10 +940,10 @@ struct SeqnodeMessage {
     s32 field_0x8;
 };
 
-extern "C" void HandleLoMessage(SEQNODE *node, s32 message, SeqnodeMessage *data);
+extern "C" void HandleLoMessage(LO *plo, s32 message, SeqnodeMessage *data);
 
 extern "C" void HandleSeqnodeMessage(SEQNODE *node, s32 message, SeqnodeMessage *data) {
-    HandleLoMessage(node, message, data);
+    HandleLoMessage((LO *)node, message, data);
     if ((message == 0xA) && (data->plo == node->psma)) {
         if (data->field_0x8 == node->precCur->arg[2].n) {
             node->fSmaCur = 1;
@@ -1071,7 +1072,7 @@ extern "C" void JT_StartPose(JT *pjt, int oid, int grfapl, int iPose);
 
 extern "C" LO *PasegaApplyAseg(LO *, LO *, float, float, int);
 
-extern "C" void StartJsg(LO *, LO *);
+extern "C" void StartJsg(JSG *pjsg, LO *ploSubject);
 
 extern "C" void TriggerRsmgEntry(void *, int *, LO *, int, SEQNODE *, LO **);
 
@@ -1083,7 +1084,7 @@ extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContex
 
 extern "C" void SetClockRate(CLOCK *, int, float);
 
-extern "C" void ApplyTaskStateRequests(void *unused, s32 crequest, struct TASKSTATEREQUEST *arequest, struct JOB *pjob);
+extern "C" void ApplyTaskStateRequests(void *unused, s32 crequest, struct TASKSTATEREQUEST *arequest, struct LO *ploContext);
 
 extern "C" void SetSeqnodeHandsOff(SEQNODE *, int, int);
 
@@ -1119,19 +1120,19 @@ extern "C" void SetJtJtcs(SLY *psly, int jtcs);
 
 extern "C" void SetJtState(SLY *psly, int jtsNew, int jtbsNew);
 
-extern "C" void SetJtAttach5(LO *, LO *);
+extern "C" void SetJtAttach5(JT *pjt, LO *ptarget);
 
 extern "C" void StartJtCarry(JT *jt, void *palo, void *ploFrom);
 
-extern "C" void SetJtAttach9(LO *, LO *);
+extern "C" void SetJtAttach9(JT *pjt, LO *ptarget);
 
-extern "C" void func_001421A0(LO *, LO *);
+extern "C" void func_001421A0(JT *pjt, LO *ptarget);
 
-extern "C" void func_001421F8(LO *, LO *);
+extern "C" void func_001421F8(JT *pjt, LO *ptarget);
 
 extern "C" s128 PosLoWorld(LO *plo);
 
-extern "C" void func_001424E0(LO *, LO *, LO *, int);
+extern "C" void func_001424E0(JT *pjt, LO *request, LO *ptarget, int sidDefault);
 
 extern "C" int FAttachGroundTarget(void *, int, LO *);
 
@@ -1190,7 +1191,6 @@ extern "C" void bevy_classes_k30_cam_150ef0(K30CAM *camera);
 struct TITLEMENU;
 extern "C" void func_001DD820(TITLEMENU *menu);
 
-struct SNDSYSTEM;
 extern "C" void *StartStream(SNDSYSTEM *stream, int id, int noSubtitle);
 
 struct SUBTITLE;
@@ -1379,7 +1379,7 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
     case JSGEK_CallSequence: {
         LO *pjsg = PloFindSeqnodeObject(pseqnode, prec->arg[0].n);
         if (pjsg != 0 && FIsBasicDerivedFrom(pjsg, 0x72) != 0) {
-            StartJsg(pjsg, plo);
+            StartJsg((JSG *)pjsg, plo);
             if (prec->fAsync == 0)
                 pseqnode->pjsg = pjsg;
         }
@@ -1445,7 +1445,7 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
         break;
     }
     case JSGEK_AddTaskRequest:
-        ApplyTaskStateRequests(g_jobmgr, 1, (TASKSTATEREQUEST *)&prec->arg[0].n, (JOB *)pseqnode->ploCtx);
+        ApplyTaskStateRequests(g_jobmgr, 1, (TASKSTATEREQUEST *)&prec->arg[0].n, pseqnode->ploCtx);
         break;
     case JSGEK_HandsOff:
         SetSeqnodeHandsOff(pseqnode, prec->arg[0].n, prec->arg[1].n);
@@ -2531,7 +2531,7 @@ extern "C" int FSeqnodeRecordDone(SEQNODE *pseqnode, JSGE *prec) {
 
 extern "C" float DtSmaReachState(SMA *psma, int oid);
 
-extern "C" float FFindLevel(void *, int);
+extern "C" float FFindLevel(SNDSYSTEM *psnd, int id);
 
 struct DIFFICULTY;
 extern "C" float GetSuck(DIFFICULTY *pdiff);
@@ -2582,7 +2582,7 @@ extern "C" float DtSeqnodeRecord(SEQNODE *node, JSGE *prec) {
             result = prec->arg[0].f;
             break;
         case JSGEK_Voice:
-            result = FFindLevel(g_sndsystem, prec->arg[0].n);
+            result = FFindLevel((SNDSYSTEM *)g_sndsystem, prec->arg[0].n);
             break;
         case JSGEK_ShowObject:
         case JSGEK_RemoveObject:

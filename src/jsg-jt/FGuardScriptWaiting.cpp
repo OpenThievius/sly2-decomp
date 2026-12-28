@@ -4,7 +4,7 @@
 #include "stepguard.h"
 #include "guardscriptbeh.h"
 extern "C" {
-int func_0017EE78(void *);
+int func_0017EE78(GOAL *pgoal);
 int func_0017CE30(void *);
 int func_0017D188(void *);
 int GoalGoto_FArrived(void *);

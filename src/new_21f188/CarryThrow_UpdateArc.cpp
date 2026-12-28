@@ -30,7 +30,7 @@ MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW, QW);
 void func_0021C5F8(void *, QW);
 QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 float atan2f(float, float);
-float RadYawSo(void *);
+float RadYawSo(struct SO *pso);
 float RadNormalize__Ff(float);
 void ReblendAsegbl(ASEGBL *pasegbl);
 extern float D_002C40E4;

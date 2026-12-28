@@ -26,7 +26,7 @@ void Goal_MarkActive(GOAL *);
 void Goal_MarkInactive(GOAL *);
 int FSoDescendsFrom(SO *pso, SO *psoTarget);
 QW VelLoFromAsega(STEPGUARD *, int, float);
-GOAL *FindStepGoal(STEPGUARD *, int);
+struct GOAL *FindStepGoal(struct STEPGUARD *pguard, s32 type);
 struct SW;
 PO *PpoSwFocusBase(SW *psw);
 void StartPadRecordPattern(JOY *joy, s32 rumk, f32 duration);

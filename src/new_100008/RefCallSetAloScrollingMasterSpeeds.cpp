@@ -3,7 +3,8 @@
 #include "refsplice.h"
 
 struct BASIC;
-extern "C" void SetAloScrollingMasterSpeeds(BASIC *, float, float);
+struct SO;
+extern "C" void SetAloScrollingMasterSpeeds(SO *alo, float du, float dv);
 extern const ARGTYPES<2> RO_002A3A80;
 
 extern "C" CRef RefCallSetAloScrollingMasterSpeeds(BASIC *object, int count, CRef *args)
@@ -14,6 +15,6 @@ extern "C" CRef RefCallSetAloScrollingMasterSpeeds(BASIC *object, int count, CRe
     RefSetArgsFromSplice(2, args, &aotyp, &du, &dv);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    SetAloScrollingMasterSpeeds(object, du, dv);
+    SetAloScrollingMasterSpeeds((SO *)object, du, dv);
     return ref;
 }

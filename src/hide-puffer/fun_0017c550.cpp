@@ -2,7 +2,7 @@
 #include "stepguard.h"
 #include "goals.h"
 extern "C" void Goal_Pop(GOAL **ppgoal);
-extern "C" GOAL *PushStepGoal(STEP *, int);
+extern "C" struct GOAL *PushStepGoal(STEP *pstep, s32 type);
 extern "C" void GoalFollowCrv_SetCrv(GOALFOLLOWCRV *, CRV *, int);
 extern "C" void func_0017C550(GOALB3 *pgoal, int state)
 {

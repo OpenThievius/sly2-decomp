@@ -31,7 +31,7 @@ extern "C" void func_0021C820(ACTVAL *pactDest, int pactSource, int palo, XF *px
 }
 
 extern "C" {
-void ActivateAct(ACT *);
+void ActivateAct(struct ACT *pact);
 
 void func_0021C858(ACTVAL *pactval) {
     ActivateAct(&pactval->act);

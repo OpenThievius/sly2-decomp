@@ -2,11 +2,12 @@
 #include "slotheaps.h"
 #include "sly2.h"
 #include "sw.h"
+struct GNODE;
 extern SW g_sw;
 extern "C" {
 struct Gc;
 void CGc_Collect(Gc *gc);
-void *func_002560C8(void *);
+GNODE *func_002560C8(GNODE *pnode);
 extern void *B_00452160[];
 extern unsigned g_2dd2d4;
 extern char g_2dd598;
@@ -20,7 +21,7 @@ void *PmethodNew(void)
             B_00452160[g_2dd2d4++] = chunk;
         }
     }
-    void *pmethod = PvAllocSlotheapImpl(&g_slotheapMethod);
+    GNODE *pmethod = (GNODE *)PvAllocSlotheapImpl(&g_slotheapMethod);
     func_002560C8(pmethod);
     return pmethod;
 }

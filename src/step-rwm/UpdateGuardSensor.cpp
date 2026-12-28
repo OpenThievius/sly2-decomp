@@ -4,12 +4,13 @@
 #include "vu0inline.h"
 
 #include "stepguard.h"
+struct SW;
 
 /* an object in reach, with the state the sensor already had for it */
 struct SENSEDCAND { float distance; int *pcid; LO *plo; int state; float tState; int unused; };
 extern "C" {
 int AddGuardSensedObject(STEPGUARD *, LO *, int);
-int CploFindSwObjectsByClass(void *, int, int, void *, int, LO **);
+int CploFindSwObjectsByClass(SW *psw, int grffso, int cid, LO *ploContext, int cploMax, LO **aplo);
 u64 GrfsgsFromSgs(int);
 SENSORENTRY *PentryFindSensorLo(SENSOR *, LO *);
 struct LO;
@@ -20,7 +21,7 @@ void qsort(void *, int, int, int (*)(const void *, const void *));
 int func_002068D8(const void *, const void *);
 extern u64 B_003DD480;
 extern int B_003DD488;
-extern char g_sw;
+extern SW g_sw;
 extern float D_FLT_002C3D04;
 extern float D_FLT_002C3D08;
 extern float D_FLT_002C3D0C;

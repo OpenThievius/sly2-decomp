@@ -5,8 +5,8 @@ int CRef_Destruct(char *);
 int SetScriptValueBool(char *, int);
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
-int RefSetArgsFromSplice__FiP4CRefP4OTYPe(char *, int, int, int *, int *);
-int RefCallFIsBasicDerivedFrom(int result, int object, int unused, int args)
+void *RefSetArgsFromSplice__FiP4CRefP4OTYPe(void *pret, int carg, void *aref, void *aotyp, ...);
+int RefCallFIsBasicDerivedFrom(int result, int object, int unused, void *args)
 {
     char resultRef[0x10] __attribute__((aligned(16)));
     int classId;

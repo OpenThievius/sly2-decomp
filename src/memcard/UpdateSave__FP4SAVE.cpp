@@ -12,11 +12,13 @@ extern MEMCARDMENU g_memcardmenu;
 extern const MCPMFCONSTANT g_2a6ba0; /* PollMemoryCard */
 void StartBackgroundJob(MEMCARD *, MCPMFARG);
 void func_001AB630(SAVE *, int);
-int IsMoviePlaying(void *);
-int func_001B01E8(void *);
+struct CMpeg;
+s32 IsMoviePlaying(CMpeg *mpeg);
+struct PAUSEMENU;
+int func_001B01E8(PAUSEMENU *pmenu);
 void MemcardMenu_SetState(MEMCARDMENU *, int);
-extern char g_mpeg[]; /* the movie player */
-extern char g_pausemenu[]; /* the pause menu */
+extern CMpeg g_mpeg; /* the movie player */
+extern PAUSEMENU g_pausemenu; /* the pause menu */
 }
 int FMemcardThreadValid(MEMCARD *);
 
@@ -68,10 +70,10 @@ void UpdateSave(SAVE *save)
         SetSaveState(save, save->cardState);
     }
     if (FMemcardThreadValid(&save->mc) != 0) return;
-    if (IsMoviePlaying(g_mpeg) != 0) return;
+    if (IsMoviePlaying(&g_mpeg) != 0) return;
     if (g_memcardmenu.phase != CARD_MENU_PHASE_REPORT) return;
     if (CARD_PROMPT_DELAY <= g_2dded0.tReal - save->tStamp) {
-        if (func_001B01E8(g_pausemenu) != 0) {
+        if (func_001B01E8(&g_pausemenu) != 0) {
             if (save->state != MEMORY_CARD_STATE_READY)
                 MemcardMenu_SetState(&g_memcardmenu, CARD_PROMPT_LOAD_NEEDS_CARD);
             return;

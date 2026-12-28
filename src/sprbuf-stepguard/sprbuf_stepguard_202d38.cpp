@@ -251,7 +251,7 @@ void func_00203568(RECON *precon) {
 }
 }
 
-extern "C" void LoadXfmFromBrx(RECON *, void *);
+extern "C" void LoadXfmFromBrx(XFM *pxfm, void *pbis);
 
 extern "C" void func_002035A8(RECON *precon, void *pbis)
 {

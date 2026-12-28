@@ -13,7 +13,8 @@ extern SLY *g_2e1e40;
 struct SO;
 void func_001F3C10(SO *pso);
 float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
-void RenderGlobset(void *, void *, void *, float, float);
+struct GLOBSETEXT;
+void RenderGlobset(GLOBSETEXT *pglobset, MATRIX4 *pmatDraw, float uAlpha, float uAlphaOther, RO *pro);
 }
 
 extern "C" void RenderJt(JT *pjt)
@@ -35,5 +36,5 @@ extern "C" void RenderJt(JT *pjt)
         ((SO *)g_2e1e40->apartHide[0])->uFade = pjt->uFadeScale;
         ((SO *)g_2e1e40->apartHide[1])->uFade = pjt->uFadeScale;
     }
-    RenderGlobset(&pjt->globset, 0, pjt->field_0x134, pjt->uFade * pjt->uFadeScale, pjt->uFade * pjt->uFadeScaleOther);
+    RenderGlobset((GLOBSETEXT *)&pjt->globset, 0, pjt->uFade * pjt->uFadeScale, pjt->uFade * pjt->uFadeScaleOther, pjt->field_0x134);
 }

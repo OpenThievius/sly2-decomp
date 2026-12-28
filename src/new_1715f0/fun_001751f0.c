@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "guardview.h"
 
-void GoalAnim_Activate(struct GOALTRACK *goal);
+void GoalAnim_Activate(struct GOALANIM *goal);
 
 void func_001751F0(struct GOALTRACK *goal) {
     struct ANIMREF *panimref;

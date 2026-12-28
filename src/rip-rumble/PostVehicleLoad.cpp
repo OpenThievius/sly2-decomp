@@ -7,6 +7,7 @@
 #include "vehicle.h"
 #include "vehiclegun.h"
 #include "moveab.h"
+struct ACT1;
 
 struct SM;
 struct SMA;
@@ -17,12 +18,12 @@ void PostSoLoad(SO *);
 struct SO;
 XF *PxfFindSo(SO *pso, int oid, int dof);
 QW ConvertAloPos(LO *, LO *, QW);
-void *CreateXfAct1(VEHICLE *, XF *, int, int, int, QW);
+ACT1 *CreateXfAct1(ALO *palo, XF *pxf, int priority, int xfk, int mode, QW posTarget);
 struct LO;
 LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
-SMA *PsmaApplySm(SM *, VEHICLE *, int, int);
+SMA *PsmaApplySm(SM *psm, ALO *paloRoot, int oidInitial, int grfapl);
 CRV *PcrvNew(int, int);
-void ReplaceSma(SM *, VEHICLE *, int, int, SMA **);
+void ReplaceSma(SM *psm, ALO *paloRoot, int oidInitial, int grfapl, SMA **ppsma);
 void func_001D14C0(struct VEHICLE *vehicle);
 extern SW g_sw;
 extern QW g_2a2dc0, g_2a2dd0;
@@ -71,7 +72,7 @@ extern "C" void PostVehicleLoad(VEHICLE *pvehicle)
             iaxle--;
             pvehicle->caxle--;
         } else {
-            paxle->pact = CreateXfAct1(pvehicle, paxle->pxf, 1, 7, 3, g_2a2dd0);
+            paxle->pact = CreateXfAct1((ALO *)pvehicle, paxle->pxf, 1, 7, 3, g_2a2dd0);
         }
     }
     for (int igun = 0; igun < pvehicle->cgun; igun++) {
@@ -85,9 +86,9 @@ extern "C" void PostVehicleLoad(VEHICLE *pvehicle)
         pgun->ploMuzzle = (LO *)PloFindSwObject_thunk(&g_sw, 1, pgun->oidMuzzle, pvehicle);
         if (pgun->ploMuzzle == 0 && pgun->oidMuzzle != -1)
             goto remove;
-        pgun->sma = PsmaApplySm(pgun->psm, pvehicle, -1, 0);
+        pgun->sma = PsmaApplySm(pgun->psm, (ALO *)pvehicle, -1, 0);
         if (pgun->pxf != 0)
-            pgun->pact = CreateXfAct1(pvehicle, pgun->pxf, 1, 7, 3, g_2a2dd0);
+            pgun->pact = CreateXfAct1((ALO *)pvehicle, pgun->pxf, 1, 7, 3, g_2a2dd0);
         continue;
     remove:
         MoveAb(&pvehicle->apgun[igun], &pvehicle->apgun[igun + 1], (pvehicle->cgun - igun - 1) * sizeof(VEHICLEGUN *));
@@ -95,6 +96,6 @@ extern "C" void PostVehicleLoad(VEHICLE *pvehicle)
         pvehicle->cgun--;
     }
     pvehicle->pcrv = PcrvNew(0x2C9, 0x10);
-    ReplaceSma(pvehicle->psm, pvehicle, -1, 0, &pvehicle->psma);
+    ReplaceSma(pvehicle->psm, (ALO *)pvehicle, -1, 0, &pvehicle->psma);
     func_001D14C0(pvehicle);
 }

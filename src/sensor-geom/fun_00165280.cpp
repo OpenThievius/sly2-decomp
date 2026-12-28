@@ -9,7 +9,7 @@ extern "C" {
 extern SW g_sw;
 extern const char RO_002A5238[]; // "oidPoCurrent"
 extern "C" void OrderTasks(int *, TASK ***);
-TASK *PloFindSwObject_thunk(SW *, int, int, void *);
+LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 void SetTaskState(TASK *, int);
 extern "C" CRef SetSaveValueByName(const CRef &value, const char *first, ...);
 }
@@ -27,7 +27,7 @@ extern "C" void func_00165280(JOBMGR *self)
         CAUSESCOPE hold(ptask, 3, 0);
         RestoreTaskStateFromSave(ptask);
     }
-    TASK *ptaskRestart = PloFindSwObject_thunk(&g_sw, 0x105, self->oidRestart, 0);
+    TASK *ptaskRestart = (TASK *)PloFindSwObject_thunk(&g_sw, 0x105, self->oidRestart, 0);
     self->oidJob = ptaskRestart->job->oid;
     self->oidTask = ptaskRestart->oid;
     {

@@ -12,9 +12,9 @@ typedef struct PALH PALH;
 
 typedef struct BMPH BMPH;
 
-PALH *CopyPaletteHeader(PALH *dst, PALH *src);
+struct PALETTE *CopyPaletteHeader(struct PALETTE *ppaletteDst, struct PALETTE *ppaletteSrc);
 
-BMPH *CopyBmpHeader(BMPH *dst, BMPH *src);
+struct BMP *CopyBmpHeader(struct BMP *destination, struct BMP *source);
 
 
 extern int g_cinitSlotheapPair, g_cinitSlotheapVarb, g_cinitSlotheapFrame, g_cinitSlotheapProc, g_cinitSlotheapSidebag, g_cinitSlotheapMethod;

@@ -16,7 +16,7 @@
 
 extern "C" {
 void PostSoLoad();
-void SetAloFreezeMode(SO *, int);
+void SetAloFreezeMode(LO *plo, int freezeMode);
 void func_001EF850(SO *pso) {
     PostSoLoad();
     SetAloFreezeMode(pso, 1);
@@ -30,7 +30,7 @@ void func_001EF850(SO *pso) {
 }
 }
 
-extern "C" void UpdateSo(PO *);
+extern "C" void UpdateSo(SO *pso);
 
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);

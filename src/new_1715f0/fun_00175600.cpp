@@ -2,7 +2,7 @@
 #include "sly2.h"
 #include "goals.h"
 extern "C" s32 Goal_FHasActiveLinked(GOAL *goal);
-extern "C" int FGoalAnimDone(GOAL *);
+extern "C" s32 FGoalAnimDone(struct GOALANIM *goal);
 extern "C" void GoalReact_SetState(GOALREACT *, int);
 extern "C" void func_00175600(GOALREACT *pgoal)
 {
@@ -15,11 +15,11 @@ extern "C" void func_00175600(GOALREACT *pgoal)
         case 0:
             if (pgoal->fHit != 0)
                 GoalReact_SetState(pgoal, 1);
-            else if (FGoalAnimDone(pgoal->pgoalChild) != 0)
+            else if (FGoalAnimDone((GOALANIM *)pgoal->pgoalChild) != 0)
                 GoalReact_SetState(pgoal, -1);
             break;
         case 1:
-            if (FGoalAnimDone(pgoal->pgoalChild) != 0)
+            if (FGoalAnimDone((GOALANIM *)pgoal->pgoalChild) != 0)
                 GoalReact_SetState(pgoal, -1);
             break;
         }

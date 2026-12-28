@@ -2,11 +2,11 @@
 #include "types.h"
 #include "so.h"
 extern "C" {
-s32 GrficFromAlo(LO *, s32);
+s32 GrficFromAlo(SO *palo, s32 grftak);
 
 LO *PaloFindWkrAbsorber(LO *palo, s32 grftak) {
     for (; palo != 0; palo = palo->psoParent) {
-        if (GrficFromAlo(palo, grftak) != 0)
+        if (GrficFromAlo((SO *)palo, grftak) != 0)
             return palo;
     }
     return 0;

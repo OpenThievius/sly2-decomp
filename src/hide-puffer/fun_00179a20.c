@@ -2,11 +2,13 @@
 #include "goals.h"
 #include "sly2.h"
 
-void GoalHit_Deactivate(struct GOAL *pgoal);
+struct GOALHIT;
+
+void GoalHit_Deactivate(struct GOALHIT *pgoal);
 void RecalcSwOxfFilterForObject(void *pworld, void *pobject);
 extern u8 g_sw[];
 
 void func_00179A20(struct GOAL *pgoal) {
-    GoalHit_Deactivate(pgoal);
+    GoalHit_Deactivate((struct GOALHIT *)pgoal);
     RecalcSwOxfFilterForObject(g_sw, pgoal->pstep);
 }

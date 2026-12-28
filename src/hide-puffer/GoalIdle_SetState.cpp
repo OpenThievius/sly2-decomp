@@ -6,7 +6,7 @@
 #include "goal.h"
 extern "C" {
 void func_00171C18(GOAL *pgoalChild, u8 *scratch);
-GOAL *PushStepGoal(STEP *, int);
+struct GOAL *PushStepGoal(STEP *pstep, s32 type);
 void SetGuardScript(GOAL *pscriptGoal, void *pscript, int flags, u8 *scratch);
 void func_00179E80(GOALIDLE *);
 void func_00179EF8(GOALIDLE *);

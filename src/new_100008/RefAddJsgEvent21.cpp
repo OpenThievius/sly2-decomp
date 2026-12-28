@@ -1,7 +1,8 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-extern "C" void SetMethod__4CRefP7CMethod(BASIC *, int, int);
+struct JSG;
+extern "C" void SetMethod__4CRefP7CMethod(JSG *jsg, int oidTarget, int oidSubject);
 extern "C" const ARGTYPES<2> RO_002A3C70;
 
 extern "C" CRef RefAddJsgEvent21(BASIC *object, int count, CRef *args)
@@ -12,6 +13,6 @@ extern "C" CRef RefAddJsgEvent21(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(2, args, &aotyp, &arg0, &arg1);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    SetMethod__4CRefP7CMethod(object, arg0, arg1);
+    SetMethod__4CRefP7CMethod((JSG *)object, arg0, arg1);
     return ref;
 }

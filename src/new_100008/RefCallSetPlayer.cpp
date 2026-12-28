@@ -3,7 +3,8 @@
 #include "refsplice.h"
 
 struct BASIC;
-extern "C" void AddSeqRecordSetPlayer(BASIC *, int);
+struct JSG;
+extern "C" void AddSeqRecordSetPlayer(JSG *jsg, int oidPlayer);
 
 extern "C" CRef RefCallSetPlayer(BASIC *object, int count, CRef *args)
 {
@@ -12,6 +13,6 @@ extern "C" CRef RefCallSetPlayer(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(1, args, aotyp, &oid);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddSeqRecordSetPlayer(object, oid);
+    AddSeqRecordSetPlayer((JSG *)object, oid);
     return ref;
 }

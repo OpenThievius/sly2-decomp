@@ -8,10 +8,12 @@
 #define CLASS_ID_LIQUID_VOLUME 0x59
 
 #include "rip.h"
+#include "vu.h"
+struct VU_VECTOR;
 
 extern "C" {
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
-int HandleEffectContact(RIP *, GEOM *, QW, QW);
+int HandleEffectContact(RIP *effect, GEOM *shape, VU_VECTOR pos, VU_VECTOR normal);
 }
 
 /* A spinning piece passes through playable objects, ends in a liquid volume and bounces off the rest. */

@@ -10,9 +10,9 @@
 extern "C" {
 void DetachMurrayObject(MURRAY *pmurray);
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
-void func_00209FB8(LO *plo);
+void func_00209FB8(STEPGUARD *pguard);
 s128 PosLoWorld(LO *plo);
-QW GetSoDvGravity(LO *plo);
+QW GetSoDvGravity(SO *pso);
 QW VelBallistic(QW position, QW target, QW gravity, float time);
 }
 
@@ -23,12 +23,12 @@ extern "C" void ThrowMurrayObject(MURRAY *pmurray)
     pmurray->ploCarried = 0;
     if ((int)(ploThrown->grfo >> 60) & 1) {
         if (FIsBasicDerivedFrom(ploThrown, CID_STEPGUARD))
-            func_00209FB8(ploThrown);
+            func_00209FB8((STEPGUARD *)ploThrown);
         float distance = LaneX(SqrtX(SquaredLengthXy(VectorSub(PosLoWorld(ploThrown), pmurray->posThrowTarget))));
         float time = distance / pmurray->field_0x1414;
         QW position = PosLoWorld(ploThrown);
         QW target = pmurray->posThrowTarget;
-        QW gravity = GetSoDvGravity(ploThrown);
+        QW gravity = GetSoDvGravity((SO *)ploThrown);
         QW velocity = VelBallistic(position, target, gravity, time);
         ploThrown->Slot35(velocity);
         SetSoImpactKind((SO *)ploThrown, 2);

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "geom.h"
 
-void TransformGeom(struct MATRIX4 *pmatWorld, u8 *pblock78, u8 *pblock90);
+void TransformGeom(struct MATRIX4 *pmatWorld, struct GEOMSHAPE *source, struct GEOMSHAPE *destination);
 void MarkSoOxaDirty(struct SO *pso);
 
 void UpdateGeomShapeWorld(struct GEOM *pgeom) {

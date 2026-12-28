@@ -2,7 +2,8 @@
 #include "cref.h"
 #include "refsplice.h"
 
-extern "C" void AddGuardIgnoredClass(void *, int);
+struct STEPGUARD;
+extern "C" void AddGuardIgnoredClass(STEPGUARD *guard, int cid);
 
 extern "C" CRef func_001037A8(void *object, int count, CRef *args)
 {
@@ -11,6 +12,6 @@ extern "C" CRef func_001037A8(void *object, int count, CRef *args)
     RefSetArgsFromSplice(1, args, aotyp, &cid);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddGuardIgnoredClass(object, cid);
+    AddGuardIgnoredClass((STEPGUARD *)object, cid);
     return ref;
 }

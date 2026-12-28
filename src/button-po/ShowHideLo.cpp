@@ -1,10 +1,11 @@
 #include "lo.h"
 #include "so.h"
-extern "C" void *PloFindSwObject_thunk(void *, int, int, void *);
+struct SW;
+extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 extern "C" void FadeAloIn(void *, float);
 extern "C" void FadeAloOut(void *, float);
-extern "C" LO *ShowHideLo(void *psw, int fShow, int oid, void *ploContext, void *ploUnused, float dt)
+extern "C" LO *ShowHideLo(SW *psw, int fShow, int oid, LO *ploContext, void *ploUnused, float dt)
 {
     LO *plo = (LO *)PloFindSwObject_thunk(psw, 4, oid, ploContext);
     if (plo) {

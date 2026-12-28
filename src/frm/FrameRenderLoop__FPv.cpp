@@ -17,11 +17,11 @@ extern "C" void SignalSema(int);
 extern "C" void FlushSaaUnpacks(void);
 extern "C" void RestoreGsBuffers__Fv(void);
 extern "C" void BuildAllDrawEnvGifs(void);
-extern "C" void SendGsPacketAndWait(DMACHANNEL *, void *);
+extern "C" void SendGsPacketAndWait(DMACHANNEL *channel, QW *packet);
 extern "C" void BlendPrevFrame__Fv(void);
 extern "C" s32 func_002417F0(DMACHANNEL *, int, int);
 extern "C" void SwapGsBuffers__Fv(void);
-static inline void SendPacket(DMACHANNEL *channel, void *packet)
+static inline void SendPacket(DMACHANNEL *channel, QW *packet)
 {
     SendGsPacketAndWait(channel, packet);
 }

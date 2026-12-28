@@ -175,7 +175,7 @@ extern "C" void func_0022D670(XF *);
 
 extern "C" void func_0022D698(void *pv);
 
-extern "C" void LoadSwObjectsFromBrx(void *, void *, PLOARRAY *);
+extern "C" void LoadSwObjectsFromBrx(LO *ploParent, BufferedStream *pbis, CPloSink *psinkParent);
 
 static inline void *PvAllocSwClear(int cb)
 {
@@ -193,7 +193,7 @@ static inline void *PvAllocSw(int cb)
     return PvAllocSwImpl__Fi(&req);
 }
 
-extern "C" void func_001C9B08(SW *psw, void *paloParent, int cid, int oid, int isplice, void *pbis, CPloSink *psink)
+extern "C" void func_001C9B08(SW *psw, LO *paloParent, int cid, int oid, int isplice, BufferedStream *pbis, CPloSink *psink)
 {
     MATRIX4 mat;
     int idSet = ReadBufferedS32((BufferedStream *)pbis);
@@ -285,7 +285,7 @@ extern "C" void func_001C9B08(SW *psw, void *paloParent, int cid, int oid, int i
         InitPloarray(&ploarrayLoaded);
         ReadBufferedS32((BufferedStream *)pbis);
         func_0022D670(pxf);
-        LoadSwObjectsFromBrx(paloParent, pbis, &ploarrayLoaded);
+        LoadSwObjectsFromBrx(paloParent, pbis, (CPloSink *)&ploarrayLoaded);
         func_0022D698(pxf);
         for (int iplo = 0; iplo < ploarrayLoaded.cplo; iplo++) {
             LO *plo = ploarrayLoaded.aplo[iplo];
@@ -432,7 +432,7 @@ extern "C" void InitCloneSets(SW *sw) {
 extern "C" {
 void InitXfm(XFM *pxfm);
 
-void SetAloFreezeMode(LO *plo, s32 arg);
+void SetAloFreezeMode(LO *plo, int freezeMode);
 
 // the pool's Init
 void func_001CA788(CLONEPOOL *ppool) {

@@ -2,7 +2,7 @@
 #include "sly2.h"
 #include "stepguard.h"
 #include "goals.h"
-extern "C" void Goal_Activate(GOAL *);
+extern "C" void Goal_Activate(GOAL *pgoal);
 extern "C" GOAL *PushStepGoal(STEP *, int);
 extern "C" void func_0017D2E0(GOAL *pgoal) {
     Goal_Activate(pgoal);

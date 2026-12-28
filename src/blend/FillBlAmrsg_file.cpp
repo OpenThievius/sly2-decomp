@@ -320,7 +320,7 @@ int ImrsgLookUp(float t, float period, int cmrsg, MRSG *amrsg, float *pdt)
     return imrsg;
 }
 
-extern "C" int FActDrivesXf(ACTASEG *);
+extern "C" int FActDrivesXf(ACT *pact);
 
 extern "C" const float g_2a4af0;
 
@@ -333,7 +333,7 @@ void SetAsegblIpasegDominant(ASEGBL *pasegbl, int dominant)
     pasegbl->dominant = dominant;
     for (; pasega; pasega = pasega->pasegaNext) {
         for (ACTASEG *pact = pasega->pactFirst; pact; pact = pact->pactNext) {
-            if (pact->panim && FActDrivesXf(pact)) {
+            if (pact->panim && FActDrivesXf((ACT *)pact)) {
                 XF *pxf = pact->act.pxf;
                 pxf->tMax = g_2a4af0;
                 pxf->tMin = g_2a4af0;

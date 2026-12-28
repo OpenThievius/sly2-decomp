@@ -2,7 +2,7 @@
 #include "goals.h"
 extern "C" {
 void GoalGotoPos_SetPos(GOALGOTOPOS *, QW);
-void Goal_Activate(GOAL *);
+void Goal_Activate(GOAL *pgoal);
 GOAL *PushStepGoal(STEP *, int);
 void func_00144E68(GOALGOTOPOS *pgoal) {
     Goal_Activate(pgoal);

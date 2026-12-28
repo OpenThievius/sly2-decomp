@@ -16,7 +16,7 @@ extern "C" {
 
 void InitXfm(XFM *);
 
-void SetAloFreezeMode(void *, s32);
+void SetAloFreezeMode(LO *plo, int freezeMode);
 
 void InitTarget(TGTXFM *ptarget) {
     InitXfm(ptarget);
@@ -68,7 +68,7 @@ void AddTarget(TGTXFM *ptarget) {
 }
 }
 
-extern "C" void CloneXfm(TGTXFM *, TGTXFM *);
+extern "C" void CloneXfm(XFM *pxfmNew, XFM *pxfmSrc);
 
 extern "C" void CloneTarget(TGTXFM *ptarget, TGTXFM *ptargetSrc) {
     DLE saved = ptarget->dleList;

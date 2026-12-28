@@ -23,7 +23,7 @@ extern "C" {
 MENU *Menu_Construct(MENU *);
 void GadgetMenu_Update(GADGETMENU *);
 void Menu_PostLoad(MENU *);
-void GadgetMenu_Reset(MENU *);
+void GadgetMenu_Reset(MENU *menu);
 void GadgetMenu_InitPage(GADGETMENU *);
 }
 

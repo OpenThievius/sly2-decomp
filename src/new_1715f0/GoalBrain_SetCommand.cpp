@@ -9,8 +9,8 @@ extern "C" {
 float GRandInRange(float, float);
 void SetGuardScript(GOAL *, void *, int, int);
 void SetSearchGoal(GOALSEARCH *, GOAL *);
-GOAL *PushStepGoal(STEP *, int);
-void SetGuardAlertObject(STEPGUARD *, LO *);
+struct GOAL *PushStepGoal(struct STEP *pstep, s32 type);
+void SetGuardAlertObject(struct STEPGUARD *pguard, struct BASIC *pbasicAlert);
 extern float D_002BE618[2];
 void GoalBrain_SetCommand(GOALBRAIN *goal, GOALCMD *pcmd) {
     if (!GoalBrain_FCmdEqual(pcmd, &goal->cmd)) {

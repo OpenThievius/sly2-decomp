@@ -2,10 +2,11 @@
 #include "sly2.h"
 #include "alo.h"
 #include "sma.h"
+struct SW;
 extern "C" int func_001FD0C0(void *pmgr, unsigned index);
-extern "C" SM *PloFindSwObject_thunk(void *, int, int, void *);
+extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 extern "C" void PsmaApplySmInternal_thunk(SM *, ALO *, int, int, SMA **);
-extern "C" char g_sw;
+extern "C" SW g_sw;
 extern "C" char g_sndsystem;
 
 extern "C" void RetainAloSmKinds(ALO *alo, unsigned grf, int fPose)
@@ -22,7 +23,7 @@ extern "C" void RetainAloSmKinds(ALO *alo, unsigned grf, int fPose)
         if (++refs[kind] >= 2)
             continue;
         int oid = func_001FD0C0(&g_sndsystem, kind);
-        SM *sm = PloFindSwObject_thunk(&g_sw, 4, oid, alo);
+        SM *sm = (SM *)PloFindSwObject_thunk(&g_sw, 4, oid, alo);
         if (sm == 0)
             continue;
         SMA *sma = PsmaFindSm__FP2SMP3ALO(sm, alo);

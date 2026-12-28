@@ -3,10 +3,12 @@
    methods they take a struct QW (P2QW) */
 #include "cfont.h"
 #include "frm.h"
+#include "gifs.h"
+struct DMAS;
 extern "C" {
-void EndDmaCnt__4DMAS(GIFS *);
-void AddDmaRefs__4DMASiP2QW(GIFS *, int, QW *);
-void AddDmaCnt__4DMAS(GIFS *);
+void EndDmaCnt__4DMAS(DMAS *dmas);
+void AddDmaRefs__4DMASiP2QW(DMAS *dmas, int quadwordCount, QW *data);
+void AddDmaCnt__4DMAS(DMAS *dmas);
 extern GIFS g_gifsFrame; // the frame's GIF stream
 extern FRM *g_2dea4c;   // the frame being built
 

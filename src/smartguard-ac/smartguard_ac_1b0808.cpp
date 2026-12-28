@@ -110,11 +110,11 @@ extern "C" void func_001B0878(PAUSEITEM *pitem)
 
 extern "C" char g_jobmgr_1B0970;
 
-extern "C" int g_sw_pjobCurrent_1B0970;
+extern "C" JOB *g_sw_pjobCurrent_1B0970;
 
 extern "C" void bevy_camera_follow_activity_1B0970(void *, int, int);
 
-extern "C" void bevy_jobs_162e38(int);
+extern "C" void bevy_jobs_162e38(JOB *pjob);
 
 extern "C" void func_001B0970(void)
 {

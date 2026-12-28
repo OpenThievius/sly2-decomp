@@ -2,11 +2,11 @@
 #include "cg.h"
 
 extern "C" {
-void *PcgtPointInCgSafe(CG *pcg, CGE *pcgeFirst, QW point, int grf);
-QW PosClosestOnCgt(void *pcgt, QW point);
+CGF *PcgtPointInCgSafe(CG *pcg, CGE *pcge, QW pos, int grf);
+QW PosClosestOnCgt(CGF *pcgf, QW pos);
 
 int FFindClosestPointInCg(CG *pcg, QW point, QW *ppos, int grf) {
-    void *pcgt = PcgtPointInCgSafe(pcg, pcg->acge, point, grf);
+    CGF *pcgt = PcgtPointInCgSafe(pcg, pcg->acge, point, grf);
     if (pcgt == 0) {
         return 0;
     }

@@ -19,21 +19,23 @@ extern "C" void func_001B4438(SO *pso) {
     pso->grfso &= ~(1ULL << 35);
 }
 
-extern "C" void *InitRenderNodeStack(void *);
+struct Stack;
+extern "C" Stack *InitRenderNodeStack(Stack *stack);
 
 struct GLOBSET;
 extern "C" void RenderGlobsetTree(void *pstack, GLOBSET *pglobset);
 
-extern "C" void RenderGlobset(void *, int, int, float, float);
+struct GLOBSETEXT;
+extern "C" void RenderGlobset(GLOBSETEXT *pglobset, MATRIX4 *pmatDraw, float uAlpha, float uAlphaOther, RO *pro);
 
 extern "C" void func_001B4478(SO *pso) {
     char renderNodeStack[0x410];
 
     if (pso->globset.abndnode != 0) {
-        InitRenderNodeStack(renderNodeStack);
+        InitRenderNodeStack((Stack *)renderNodeStack);
         RenderGlobsetTree(renderNodeStack, &pso->globset);
     } else {
-        RenderGlobset(&pso->globset, 0, 0, 1.0f, 1.0f);
+        RenderGlobset((GLOBSETEXT *)&pso->globset, 0, 1.0f, 1.0f, 0);
     }
 }
 

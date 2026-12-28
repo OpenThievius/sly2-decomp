@@ -37,7 +37,7 @@ struct EOPID {
 #include "eopid.h"
 #endif
 extern "C" {
-CMethod *PmethodNew(void);
+void *PmethodNew(void);
 void func_00259CF8(HMETHOD *, CMethod *);
 void func_00256120(CMethod *);
 CRef *SetScriptValueHostFunction(CRef *, CMethod *);
@@ -80,7 +80,7 @@ extern "C" CRef RefGetPeopid(BASIC *pbasic, EOPID *peopid)
     ref.m_tagk = TAGK_Nil;
     int grf = peopid->grf;
     if (grf & 1) {
-        CMethod *pmethodNew = PmethodNew();
+        CMethod *pmethodNew = (CMethod *)PmethodNew();
         HMETHOD hmethod;
         func_00259CF8(&hmethod, pmethodNew);
         hmethod.p->pbasic = pbasic;
@@ -226,7 +226,7 @@ extern "C" CRef RefGetPeopid(BASIC *pbasic, EOPID *peopid)
     ref.m_tagk = TAGK_Nil;
     int grf = peopid->grfeopid;
     if (grf & 1) {
-        CMethod *pmethodNew = PmethodNew();
+        CMethod *pmethodNew = (CMethod *)PmethodNew();
         HMETHOD hmethod;
         func_00259CF8(&hmethod, pmethodNew);
         hmethod.p->pbasic = pbasic;

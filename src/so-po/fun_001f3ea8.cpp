@@ -10,12 +10,12 @@ extern SW g_sw;
 struct LO;
 extern "C" void AddLoGrfEntry(LO *plo);
 extern "C" void AddAloToRenderTree(SO *);
-extern "C" int FFindDlEntry(void *, void *);
+extern "C" int FFindDlEntry(DL *pdl, void *pv);
 extern "C" void AppendDlEntry(DL *pdl, void *pv);
 #ifdef __mips__
-extern "C" char B_003E11AC;
+extern "C" DL B_003E11AC;
 #else
-#define B_003E11AC (*(char *)&g_sw.dlOxaWorld)
+#define B_003E11AC (g_sw.dlOxaWorld)
 #endif
 /* SO::Slot49 takes an int; it is called here without one (as by func_001F3E00), through a view of the object's table */
 struct VTSLOT49 { u8 unknown_0x0[0x188]; short delta; void (*fn)(void *); };
@@ -37,9 +37,9 @@ extern "C" void func_001F3EA8(SO *self)
         plo->Slot23();
     OXA *poxa = self->poxa;
     if (poxa != 0 && poxa->owner == self) {
-        char *list = &B_003E11AC;
+        DL *list = &B_003E11AC;
         if (FFindDlEntry(list, poxa) == 0)
-            AppendDlEntry((DL *)list, self->poxa);
+            AppendDlEntry(list, self->poxa);
         VTSLOT49 *vt = ((SOVIEW *)self)->vptr;
         vt->fn((char *)self + vt->delta);
     }

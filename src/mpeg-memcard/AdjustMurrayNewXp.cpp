@@ -9,8 +9,11 @@ extern float D_002C3C60[];
 extern char g_sw[];
 struct STEP;
 void AdjustStepNewXp(STEP *pstep, XP *pxp, int iside);
-void AdjustJtZapNewXp(void *, void *, int);
-void func_0019E9C8(void *, void *, int);
+struct JTZAP;
+struct ZAPXP;
+void AdjustJtZapNewXp(JTZAP *pzap, ZAPXP *pxp, int iside);
+struct PIPECONSTRAINT;
+void func_0019E9C8(void* pipe, PIPECONSTRAINT *record, int iside);
 struct SW;
 XP *CloneMqList(SW *psw, XP *src);
 void PrependMqList(void *unused, XP *pList, XP **ppHead);
@@ -22,7 +25,7 @@ extern "C" void AdjustMurrayNewXp(MURRAY *pmurray, XP *pxp, int iside)
     AdjustStepNewXp(pmurray, pxp, iside);
     switch (pmurray->state) {
     case MURRAYS_Zap:
-        AdjustJtZapNewXp(pmurray->PvZap(), pxp, iside);
+        AdjustJtZapNewXp((JTZAP *)pmurray->PvZap(), (ZAPXP *)pxp, iside);
         break;
     case 0xC: {
         int charges = pmurray->field_0x1840;
@@ -49,7 +52,7 @@ extern "C" void AdjustMurrayNewXp(MURRAY *pmurray, XP *pxp, int iside)
         }
         break;
     case MURRAYS_Pipe:
-        func_0019E9C8(pmurray->PvPipe(), pxp, iside);
+        func_0019E9C8(pmurray->PvPipe(), (PIPECONSTRAINT *)pxp, iside);
         break;
     }
 }

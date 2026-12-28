@@ -20,7 +20,7 @@ extern float D_002BF3C0;
 extern float D_002BF3C4;
 extern float D_FLT_002BF3C8;
 extern float D_002BF3CC;
-float RadYawSo(SLY *);
+float RadYawSo(SLY *pso);
 struct JT;
 void BuildJtTargetList(void *pv, JT *pjt, int grf);
 void UpdateJtBinocInput(SLY *);

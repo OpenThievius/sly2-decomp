@@ -13,7 +13,7 @@
 
 extern QW g_2a2dd0;
 
-extern "C" void PredictLoLead(void *, void *, float);
+extern "C" void PredictLoLead(LO *plo, LEAD *plead, float dt);
 
 extern "C" void PredictMurrayLead(MURRAY *self, LEAD *out, float dt)
 {
@@ -77,7 +77,7 @@ extern "C" void StartMurrayFlop(MURRAY *self) {
 
 extern "C" int FGadgetAcquired(int);
 
-extern "C" void ApplyAseg(void *, void *, float, float, int, void *);
+extern "C" void ApplyAseg(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega);
 
 extern "C" void func_001B9D28(MURRAY *pmurray, QW pos)
 {
@@ -88,7 +88,7 @@ extern "C" void func_001B9D28(MURRAY *pmurray, QW pos)
     if (bit60)
         return;
     plo->TranslateToPos(pos);
-    ApplyAseg(pmurray->pasegA, pmurray->ploA, 0.0f, 1.0f, 0, 0);
+    ApplyAseg(pmurray->pasegA, (ALO *)pmurray->ploA, 0.0f, 1.0f, 0, 0);
 }
 
 extern "C" void func_001B9DB8(MURRAY *pmurray, QW pos)
@@ -96,7 +96,7 @@ extern "C" void func_001B9DB8(MURRAY *pmurray, QW pos)
     LO *plo = pmurray->ploB;
     if (((int)(plo->grfo >> 0x3C) & 1) == 0) {
         plo->TranslateToPos(pos);
-        ApplyAseg(pmurray->pasegB, pmurray->ploB, 0.0f, 1.0f, 0, 0);
+        ApplyAseg(pmurray->pasegB, (ALO *)pmurray->ploB, 0.0f, 1.0f, 0, 0);
     }
 }
 

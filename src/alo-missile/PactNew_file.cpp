@@ -134,12 +134,12 @@ extern "C" {
 
 void RemoveLookat(struct LOOKAT *plookat);
 
-void ReleaseAct(LOOKAT **pplookat) {
-    LOOKAT *plookat = *pplookat;
-    if (plookat != 0) {
-        RemoveLookat(plookat);
-        FreeAct(plookat);
-        *pplookat = 0;
+void ReleaseAct(ACT **ppact) {
+    ACT *pact = *ppact;
+    if (pact != 0) {
+        RemoveLookat((LOOKAT *)pact);
+        FreeAct(pact);
+        *ppact = 0;
     }
 }
 }

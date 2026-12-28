@@ -78,7 +78,7 @@ extern "C" void func_00228170(LO *plo)
 
 extern "C" void InitXfm(XFM *pxfm);
 
-extern "C" void SetAloFreezeMode(LO *plo, int value);
+extern "C" void SetAloFreezeMode(LO *plo, int freezeMode);
 
 extern "C" void InitWarp(WARP *pwarp)
 {
@@ -159,8 +159,7 @@ struct SO;
 
 extern "C" int func_00161F10(u8 *ptaskmgr, u8 *atask, int ctaskMax, int *pctask, int oid, int state);
 
-struct JOB;
-extern "C" void ApplyTaskStateRequests(void *unused, s32 crequest, struct TASKSTATEREQUEST *arequest, struct JOB *pjob);
+extern "C" void ApplyTaskStateRequests(void *unused, s32 crequest, struct TASKSTATEREQUEST *arequest, struct LO *ploContext);
 
 extern "C" void Warp_Start(WARP *pwarp);
 
@@ -177,7 +176,7 @@ void Warp_Start(WARP *pwarp)
         WARP *pwarpNext = func_002280D0(&g_sw);
         if (pwarpNext) Warp_Start_self(pwarpNext);
     } else {
-        ApplyTaskStateRequests(g_jobmgr, pwarp->ctask, (struct TASKSTATEREQUEST *)pwarp->atask, (struct JOB *)pwarp);
+        ApplyTaskStateRequests(g_jobmgr, pwarp->ctask, (struct TASKSTATEREQUEST *)pwarp->atask, pwarp);
         RevokeCmPolicy(&g_cm, 2, CPP_NONE, &g_cm.cplook, 0, 0);
         RevokeCmPolicy(&g_cm, 2, CPP_NONE, &g_cm.k30cam, 0, 0);
         Warp_SetState(pwarp, 4);
@@ -289,7 +288,7 @@ extern "C" void ActivateSpawn(SPAWN *pspawn)
         }
     }
     TriggerRsmg(&g_sw, pspawn->crsmg, pspawn->arsmg, pspawn, 1);
-    ApplyTaskStateRequests(g_jobmgr, pspawn->ctask, (struct TASKSTATEREQUEST *)pspawn->atask, (struct JOB *)pspawn);
+    ApplyTaskStateRequests(g_jobmgr, pspawn->ctask, (struct TASKSTATEREQUEST *)pspawn->atask, pspawn);
     int cwarp = CploFindSwObjectsByClass(&g_sw, 5, 0x1A, 0, 0x20, (LO **)apwarp);
     for (int iwarp = cwarp - 1; iwarp >= 0; iwarp--) {
         if (apwarp[iwarp]->state != 2) Warp_SetState(apwarp[iwarp], 0);

@@ -3,7 +3,8 @@
 #include "refsplice.h"
 
 struct BASIC;
-extern "C" void ShowAloGlob(BASIC *, int);
+struct SO;
+extern "C" void ShowAloGlob(SO *pso, int oid);
 
 extern "C" CRef RefCallShowAloGlob(BASIC *object, int count, CRef *args)
 {
@@ -12,6 +13,6 @@ extern "C" CRef RefCallShowAloGlob(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(1, args, aotyp, &oid);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    ShowAloGlob(object, oid);
+    ShowAloGlob((SO *)object, oid);
     return ref;
 }

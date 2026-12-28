@@ -5,7 +5,7 @@ struct VT { u8 unknown_0x0[0x60]; short delta; short index; int (*fn)(void *); }
 struct OBJ { u8 unknown_0x0[0xC]; VT *vptr; };
 #include "stepguard.h"
 extern "C" u64 GrfsgsFromSgs(int);
-extern "C" int func_002040F8(STEPGUARD *);
+extern "C" int func_002040F8(STEP *pstep);
 
 extern "C" int GrfGuardCustomXps(STEPGUARD *pguard)
 {

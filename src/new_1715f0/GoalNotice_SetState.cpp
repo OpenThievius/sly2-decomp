@@ -13,8 +13,8 @@ void SetGoalTarget(GOALGOTO *, GOALTARGET *);
 struct SENSOR;
 struct LO;
 void SetSensorLoState(SENSOR *sensor, LO *object, s32 state);
-GOAL *PushStepGoal(STEP *, int);
-void SetGuardAlertObject(void *, int);
+struct GOAL *PushStepGoal(struct STEP *pstep, s32 type);
+void SetGuardAlertObject(struct STEPGUARD *pguard, struct BASIC *pbasicAlert);
 void ClearGoalTarget(GOALTARGET *);
 
 void GoalNotice_SetState(GOALNOTICE *goal, unsigned state) {

@@ -68,7 +68,8 @@ extern "C" s32 func_001CBA68(CRV *pcrv, LM *prange) {
     return 0;
 }
 
-extern "C" void FindCrvClosestPointAll(CRV *, QW, void *, QW *, void *, void *, float *);
+struct CONSTR;
+extern "C" void FindCrvClosestPointAll(CRV *pcrv, QW pos, CONSTR *pconstr, QW *pposClosest, QW *pnormTangentClosest, float *pu, float *ps);
 
 extern "C" float SMaxCrv_1CBAC0(CRV *);
 

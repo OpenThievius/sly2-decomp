@@ -2,7 +2,7 @@
 #include "guardview.h"
 
 void GoalStack_Clear(struct GOALSTACK *);
-void RemoveSoLoHierarchy(struct STEPGUARDVIEW *);
+void RemoveSoLoHierarchy(struct SO *pso);
 void RetractAsegaHandle(struct ASEGA **);
 void SetGuardAlertObject(struct STEPGUARDVIEW *, struct BASIC *);
 

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "goals.h"
 
-void Goal_Deactivate(struct GOALFOLLOWCURVE *pgoal);
+void Goal_Deactivate(struct GOAL *goal);
 void RemoveGuardSgs(struct STEPGUARD *guard, s32 sgs);
 
 void func_0017EC80(struct GOALFOLLOWCURVE *pgoal) {

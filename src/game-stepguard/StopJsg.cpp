@@ -4,7 +4,7 @@
 extern "C" {
 void StopSeqnode(void *);
 void func_001E0120(struct JSG *jsg);
-void SetAloFreezeMode(JSG *, int);
+void SetAloFreezeMode(LO *plo, int freezeMode);
 }
 
 extern "C" void StopJsg(JSG *pjsg)

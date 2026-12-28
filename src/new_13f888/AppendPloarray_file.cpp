@@ -100,7 +100,7 @@ public:
 };
 
 
-extern "C" LO *PloNew(int cid, LO *ploParent, int oid, int isplice);
+extern "C" LO *PloNew(int cid, SO *paloParent, int oid, int isplice);
 
 extern "C" int IsCurrentLevelListed(int c, short *aid);
 
@@ -153,7 +153,7 @@ extern "C" void LoadSwObjectsFromBrx(LO *ploParent, BufferedStream *pbis, CPloSi
             if (IsCurrentLevelListed(clevel, aidLevel))
                 break;
             if (cid == CID_JOB || cid == CID_TASK) {
-                LO *plo = PloNew(cid, ploParent, oid, -1);
+                LO *plo = PloNew(cid, (SO *)ploParent, oid, -1);
                 if (cid == CID_JOB)
                     ((JOB *)plo)->disabled = 1;
                 else
@@ -168,7 +168,7 @@ extern "C" void LoadSwObjectsFromBrx(LO *ploParent, BufferedStream *pbis, CPloSi
         if (FIsCidDerivedFrom(cid, 6)) {
             func_001C9B08(&g_sw, ploParent, cid, oid, isplice, pbis, psink);
         } else {
-            LO *plo = PloNew(cid, ploParent, oid, isplice);
+            LO *plo = PloNew(cid, (SO *)ploParent, oid, isplice);
             plo->LoadFromBrx(pbis);
             if (psink)
                 psink->Append(1, &plo);

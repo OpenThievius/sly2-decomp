@@ -64,7 +64,7 @@ extern "C" void func_001DEDB0(LASER *plaser)
 
 extern "C" const PMFCONSTANT RO_002A7AC0;
 
-extern "C" void func_001F5988(LASER *, void *);
+extern "C" void func_001F5988(struct SO *pso, void *psoOther);
 
 extern "C" void FreeSwMqList__FP2SWP2MQ(SW *, XP *); /* FreeSwMqList(SW *, XP *): the symbol names the contact record MQ */
 
@@ -119,7 +119,7 @@ extern "C" void GetLaserBeamPoints(LASER *plaser, BEAM *pbeam, QW *apos, float *
     }
 }
 
-extern "C" void func_001F5990(LASER *plaser, GEOM *pgeomOther, int cbsp, void *absp, void *pbspLast, XP **ppxpFirst);
+extern "C" void func_001F5990(struct SO *pso, struct GEOM *pgeom, int cbsp, void *absp, void *pbspLast, void *ptarget);
 
 extern "C" void GetLaserBeamPoints(LASER *, BEAM *, QW *, float *);
 

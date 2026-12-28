@@ -39,6 +39,8 @@
 #include "xf.h"
 #include "util_api.h"
 
+struct SFX;
+
 #define NO_OID -1
 #define RATE_FRAMES_PER_SECOND 60.0f /* what scales a rate given per frame, in both versions */
 #define PI 3.1415927f
@@ -154,7 +156,7 @@ struct XFM;
 extern "C" void InitXfm(XFM *pxfm);
 struct DL;
 extern "C" void InitDl__FP2DLi(DL *pdl, s32 ibDle);
-extern "C" void SetAloFreezeMode(EMITTER *, int);
+extern "C" void SetAloFreezeMode(LO *plo, int freezeMode);
 
 void InitEmitter(EMITTER *emitter)
 {
@@ -377,10 +379,10 @@ void ReparentEffectSpawnerToSource(EMITTER *emitter) {
 }
 }
 
-extern "C" void UnsubscribeLoObject(void *, void *);
+extern "C" void UnsubscribeLoObject(BASIC *plo, BASIC *ploTarget);
 
 /* Forgets a group of effects or particles that ended. */
-extern "C" void ReleaseEndedSpawnerOwners(EMITTER *emitter, int message, void *sender) {
+extern "C" void ReleaseEndedSpawnerOwners(EMITTER *emitter, int message, BASIC *sender) {
     if (message == MESSAGE_OBJECT_REMOVED) {
         if (sender == emitter->pripg) {
             UnsubscribeLoObject(sender, emitter);
@@ -1563,7 +1565,7 @@ extern "C" void ExplodeExplsExplso(EXPLS *spawner, EXPLSO *message)
 }
 
 extern "C" {
-s32 NewSfx__FPP3SFX();
+SFX *NewSfx__FPP3SFX(void);
 
 /* The sound description of an EXPLS, made when it has none. */
 s32 GetOrCreateSoundParams(EXPLS *spawner) {

@@ -44,7 +44,7 @@ void SetMurrayState(MURRAY *pmurray, int state);
 
 void func_001B8D30(MURRAY *pmurray, int state);
 
-void Goal_Activate(GOAL *);
+void Goal_Activate(GOAL *pgoal);
 
 void func_00146E98(GOALMURRAYHOLD *self) {
     Goal_Activate(self);

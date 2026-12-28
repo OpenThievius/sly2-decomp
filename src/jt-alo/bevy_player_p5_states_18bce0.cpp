@@ -32,7 +32,7 @@ void UpdateJtRide(SLY *);
 struct JT;
 struct ACTADJ;
 int FMatchJtXmg(JT *pjt, XMG *pxmg, ACTADJ *padj);
-void EnsureAloSfx__FP3ALO(SLY *);
+void EnsureAloSfx__FP3ALO(struct ALO *palo);
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 void FindCrvClosestPointFromS(CRV *, QW, float, CONSTR *, QW *, QW *, float *, float *);
@@ -100,7 +100,7 @@ extern "C" void bevy_player_p5_states_18bce0(SLY *self, float dt)
             }
             break;
         }
-        EnsureAloSfx__FP3ALO(self);
+        EnsureAloSfx__FP3ALO((ALO *)self);
         if (self->jtcs == 0) {
             QW apos[3];
             if (FIsBasicDerivedFrom(self->field_0x1854, 0xB)) {

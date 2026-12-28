@@ -11,9 +11,10 @@
 #include "lm.h"
 #include "sw.h"
 #include "clock.h"
+#include "cm.h"
 struct SMP;
 extern "C" {
-void UpdateCplcy(CPLOOK *, void *, JOY *);
+void UpdateCplcy(struct CPLCY *pcplcy, struct CPDEFI *pcpdefi, JOY *pjoy);
 float GLimitLm__FP2LMf(LM *, float);
 float GLimitAbs__Fff(float, float);
 float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
@@ -49,7 +50,7 @@ static inline float Clamp(float value, float low, float high)
     return value;
 }
 
-extern "C" void UpdateCplook(CPLOOK *pcplook, void *pv, JOY *pjoy)
+extern "C" void UpdateCplook(CPLOOK *pcplook, CPDEFI *pv, JOY *pjoy)
 {
     UpdateCplcy(pcplook, pv, pjoy);
     float u = pcplook->u;

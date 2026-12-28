@@ -10,14 +10,14 @@
 #include "jt.h"
 #include "m2c_macros.h"
 
-extern char g_sw;
+extern SW g_sw;
 
-extern "C" int CploFindSwObjectsByClass(void *, int, int, int, int, void *);
+extern "C" int CploFindSwObjectsByClass(SW *psw, int grffso, int cid, LO *ploContext, int cploMax, LO **aplo);
 
 extern "C" void func_0019F0A8(void *pv)
 {
     JT *ajt[8];
-    int cjt = CploFindSwObjectsByClass(&g_sw, 5, CID_JT, 0, 8, ajt);
+    int cjt = CploFindSwObjectsByClass(&g_sw, 5, CID_JT, 0, 8, (LO **)ajt);
     for (int ijt = 0; ijt < cjt; ijt++) ajt[ijt]->Slot104();
 }
 

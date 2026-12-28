@@ -15,7 +15,7 @@ typedef struct Unit {
     int field194;
     int field198;
 } Unit;
-extern "C" int func_00252148(Unit *unit, int bitCount);
+extern "C" unsigned func_00252148(Unit *unit, unsigned count);
 #define HW_REGISTER (EE_REGISTER(u32, 0x10002010))
 #define HW_VOLATILE (EE_REGISTER(volatile u32, 0x10002010))
 extern "C" void func_002540B0(Unit *unit) {

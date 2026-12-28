@@ -95,7 +95,7 @@ extern "C" void Carry_Attach(CARRYPART *pcarry, SO *so);
 struct SO;
 extern "C" void RecalcSwOxfFilterForObject(SW *world, SO *object);
 
-extern "C" float RadYawSo(void *);
+extern "C" float RadYawSo(struct SO *pso);
 
 extern "C" void SetStepRadTarget(STEP *pstep, float rad);
 

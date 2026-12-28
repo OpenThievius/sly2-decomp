@@ -2,9 +2,9 @@
 #include "guardview.h"
 #include "joy.h"
 
-f32 RadYawSo(struct STEPVIEW *pstep);
+float RadYawSo(struct SOVIEW *pso);
 void RotateSoToMat();                               /* extern */
-void SetStepRadTarget(struct STEPVIEW *pstep, f32 radTarget);
+void SetStepRadTarget(struct STEP *pstep, float rad);
 
 void RotateStepToMat(struct STEPVIEW *pstep) {
     struct JOY *pjoy;

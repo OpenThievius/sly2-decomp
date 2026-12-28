@@ -3,10 +3,10 @@
 #include "goals.h"
 extern "C" {
 void AddGuardSgs(STEPGUARD *pguard, s32 sgs);
-void Goal_Init();
+void Goal_Init(GOAL *pgoal);
 
 void func_00171F58(GOALSEARCH *goal) {
-    Goal_Init();
+    Goal_Init(goal);
     AddGuardSgs(GOAL_GUARD(goal), 0x1F);
     goal->state = -1;
     goal->field_0x38 = 3.4028235e38f;

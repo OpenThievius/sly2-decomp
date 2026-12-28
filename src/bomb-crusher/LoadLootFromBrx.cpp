@@ -3,11 +3,11 @@
 #include "alloc.h"
 #include "stackframe.h"
 extern "C" void *AllocateZeroedBackMemory(ALLOCREQ *);
-extern "C" void CSo_LoadFromBrx(LOOT *, void *);
+extern "C" void CSo_LoadFromBrx(SO *pso, BufferedStream *pbis);
 extern "C" void func_0013C440(struct LOOT *loot);
 extern "C" void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
 /* The definitions are read into a scratch table with room for LOOTDEF_MAX of them, then copied to the world at their count. */
-extern "C" void LoadLootFromBrx(LOOT *ploot, void *pbis)
+extern "C" void LoadLootFromBrx(LOOT *ploot, BufferedStream *pbis)
 {
     CSTACKFRAME frame;
     CStackFrame_Construct(&frame);

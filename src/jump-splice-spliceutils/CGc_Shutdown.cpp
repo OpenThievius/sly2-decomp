@@ -3,6 +3,7 @@
 #include "dl.h"
 #include "lo.h"
 #include "menu.h"
+struct Menu;
 extern int g_2dd318;
 extern "C" {
 struct METER;
@@ -10,11 +11,11 @@ void ReleaseMeter(METER *meter);
 struct PAUSEMENU;
 void func_001AE970(PAUSEMENU *pmenu);
 void func_001A3070(s32 *pvalue);
-void GadgetMenu_Reset(struct Menu *menu);
-void ShopMenu_Reset(struct Menu *menu);
+void GadgetMenu_Reset(Menu *menu);
+void ShopMenu_Reset(Menu *menu);
 struct HUDLABEL;
 void InitHudLabel(HUDLABEL *phudlabel);
-void JobMenu_Reset(struct Menu *menu);
+void JobMenu_Reset(Menu *menu);
 void MemcardMenu_Reset(MENU *menu);
 void Menu_Reset(MENU *self);
 extern METER B_003D9E80;

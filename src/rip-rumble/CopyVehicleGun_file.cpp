@@ -50,11 +50,11 @@ extern "C" void PostSoLoad(SO *);
 
 extern "C" void SetAmmopickupState(AMMOPICKUP *, s32);
 
-extern "C" void ReplaceSma(SM *psm, SO *root, s32 oid, s32 grf, SMA **ppsma);
+extern "C" void ReplaceSma(SM *psm, ALO *paloRoot, s32 oid, s32 grf, SMA **ppsma);
 
 extern "C" void PostAmmopickupLoad(AMMOPICKUP *object) {
     PostSoLoad(object);
-    ReplaceSma(object->psm, object, -1, 0, &object->psma);
+    ReplaceSma(object->psm, (ALO *)object, -1, 0, &object->psma);
     SetAmmopickupState(object, 0);
 }
 

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "gifs.h"
 #include "clock.h"
 #include "fbsprite.h"
 #include "sema.h"
@@ -16,7 +17,7 @@ int SignalSema(int);
 int ReferSemaStatus(int, SEMAPARAM *);
 float sinf(float);
 void *memset(void *, int, unsigned int);
-void DrawLoadingLogo(void *, AFFINE2D *, float);
+void DrawLoadingLogo(GIFS *pgifs, AFFINE2D *pxf, float alpha);
 void CloseFrame__Fv();
 void OpenFrame__Fv();
 void MarkClockTick__FP5CLOCK(CLOCK *, int);
@@ -40,7 +41,7 @@ extern float g_2bbb60[];
 extern VIFS g_2dea28;
 extern FRM_1C9190 *g_2dea4c;
 extern char B_002DF260[];
-extern char g_gifsFrame[];
+extern GIFS g_gifsFrame;
 }
 
 #ifdef __mips__
@@ -97,7 +98,7 @@ extern "C" void LoadingLogoThread()
                 alpha = low;
             else if (high < alpha)
                 alpha = high;
-            DrawLoadingLogo(g_gifsFrame, &xf, alpha);
+            DrawLoadingLogo(&g_gifsFrame, &xf, alpha);
             CloseFrame__Fv();
             g_2be538++;
         }

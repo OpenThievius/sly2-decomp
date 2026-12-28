@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "pzo_hide.h"
+struct LO;
 
-void SetAloFreezeMode(void *, s32);
+void SetAloFreezeMode(struct LO *plo, int freezeMode);
 
 void bevy_player_p6_182c70(struct MEMBER *member) {
     const struct MEMBERVT *vt;

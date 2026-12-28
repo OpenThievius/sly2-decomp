@@ -40,7 +40,7 @@ float GSmooth__FfffP3SMPPf(float g, float gGoal, float dt, SMP *psmp, float *pdg
 void SetJtHfdk__FP2JT4HFDK(ATTACH *pattach, int hfdk);
 struct STEP;
 void SetStepRadTarget(STEP *pstep, float rad);
-float RadYawSo(JT *pjt);
+float RadYawSo(struct SO *pso);
 float RadNormalize__Ff(float rad);
 void SetAttachSubstate(ATTACH *pattach, int substate);
 void SetRunBlendU(RUNBL *prunbl, float u);

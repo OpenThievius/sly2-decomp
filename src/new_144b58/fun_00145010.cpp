@@ -1,6 +1,6 @@
 #include "goals.h"
 extern "C" {
-void Goal_Init(GOAL *);
+void Goal_Init(GOAL *pgoal);
 void func_00145010(GOALPARTNERFOLLOW *pgoal) {
     Goal_Init(pgoal);
     pgoal->state = GOALPARTNERFOLLOWSTATE_Nil;

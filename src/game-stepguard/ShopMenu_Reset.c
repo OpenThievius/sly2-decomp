@@ -1,7 +1,8 @@
 #include "types.h"
 #include "menu.h"
 
-void Menu_Reset(MENUVIEW *);
+
+void Menu_Reset(struct MENUVIEW *self);
 void ShopMenu_InitPage(MENUVIEW *);
 
 void ShopMenu_Reset(MENUVIEW *menu) {

@@ -201,10 +201,10 @@ extern "C" void bevy_player_p18_gadget_144268(JT *pjt, s32 healthDelta, s32 powe
 }
 
 extern "C" {
-void RetainAloSmKinds(JT *pjt, s32 grf, s32 fPose);
+void RetainAloSmKinds(ALO *alo, unsigned grf, int fPose);
 
 void JT_RetainSmKinds(JT *pjt, s32 grf, s32 fPose) {
-    RetainAloSmKinds(pjt, grf, fPose);
+    RetainAloSmKinds((ALO *)pjt, grf, fPose);
     if (fPose != 0) {
         s32 count = pjt->field_0x12F4 + 1;
         pjt->field_0x12F4 = count;
@@ -216,10 +216,10 @@ void JT_RetainSmKinds(JT *pjt, s32 grf, s32 fPose) {
 }
 }
 
-extern "C" void ReleaseAloSmKinds(JT *pjt, s32 grf, s32 fPose);
+extern "C" void ReleaseAloSmKinds(ALO *alo, unsigned grf, int fPose);
 
 extern "C" void JT_ReleaseSmKinds(JT *pjt, s32 grf, s32 fPose) {
-    ReleaseAloSmKinds(pjt, grf, fPose);
+    ReleaseAloSmKinds((ALO *)pjt, grf, fPose);
     if (fPose != 0) {
         s32 count = pjt->field_0x12F4 - 1;
         pjt->field_0x12F4 = count;
@@ -232,7 +232,7 @@ extern "C" void JT_ReleaseSmKinds(JT *pjt, s32 grf, s32 fPose) {
 extern "C" int FIgnoreSoIntersection(SO *a, SO *b);
 
 struct CARRYTHROW;
-extern "C" int func_00220498(void *pvCarry, JT *target, int value);
+extern "C" int func_00220498(CARRYTHROW *pcarry, JT *pjtTarget, int value);
 
 extern "C" s32 func_001CC9A8(void *pvAttachCarry, JT *target, int value);
 

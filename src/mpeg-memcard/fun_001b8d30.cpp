@@ -11,8 +11,9 @@ void StartJumpAnim(struct JUMPANIM *pjumpanim, struct STEP *pso, s32 field_0x3C,
 struct LO;
 s128 PosLoWorld(LO *plo);
 MATRIX4 *PmatLoWorld(LO *);
-void RetractSmaRef(void *);
-void ApplyAsegToHandle(float, float, void *, void *, int, void *);
+struct SMA;
+void RetractSmaRef(SMA **ppsma);
+void ApplyAsegToHandle(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega);
 extern QW g_2a2dd0;
 }
 /* The jump part of the player at 0x1850 (murray.h part1850): the jump animation and the jump it plays. */
@@ -71,6 +72,6 @@ void func_001B8D30(MURRAY *pmurray, int state)
         pmurray->field_0x1908 = 0;
         return;
     }
-    RetractSmaRef(&pmurray->field_0x1034);
-    ApplyAsegToHandle(0.0f, 1.0f, paseg, pmurray, grfapl, &pmurray->field_0x1030);
+    RetractSmaRef((SMA **)&pmurray->field_0x1034);
+    ApplyAsegToHandle((ASEG *)paseg, (ALO *)pmurray, 0.0f, 1.0f, grfapl, (ASEGA **)&pmurray->field_0x1030);
 }

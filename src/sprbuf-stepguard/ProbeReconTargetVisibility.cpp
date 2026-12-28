@@ -13,7 +13,7 @@ struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
 extern "C" {
 void bevy_camera_follow_push_out(SW *, QW, QW, void *, void *, int *, GEOM ***);
-SO *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int, QW, QW, int, GEOM **, LSG *);
+SO *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int grf, QW start, QW end, int cpso, SO **apso, LSG *plsg);
 int func_00202350(void *unused, GEOM *pgeom);
 extern SW g_sw;
 }
@@ -45,7 +45,7 @@ extern "C" void ProbeReconTargetVisibility(BINOCRECON *pbinocrecon, RECON *preco
     *ppos++ = VectorAdd(posNear, VectorScaleX(side, VectorHolderFromFloat(radius).m_q));
     for (u32 ipos = 0; ipos < 4; ipos++) {
         ppos = &apos[ipos];
-        if (PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(0, pbinocrecon->posEye, *ppos, cgeom, apgeom, 0))
+        if (PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(0, pbinocrecon->posEye, *ppos, cgeom, (SO **)apgeom, 0))
             chit++;
     }
     switch (chit) {

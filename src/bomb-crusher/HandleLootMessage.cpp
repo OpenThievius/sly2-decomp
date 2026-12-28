@@ -1,5 +1,5 @@
 #include "loot.h"
-extern "C" void HandleLoMessage(LOOT *, int, void *);
+extern "C" void HandleLoMessage(LO *plo, int msgid, void *pv);
 extern "C" void SetLootState(LOOT *, int);
 extern "C" void HandleLootMessage(LOOT *ploot, int msgid, void *pv)
 {

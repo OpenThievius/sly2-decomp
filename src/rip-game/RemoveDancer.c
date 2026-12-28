@@ -3,11 +3,11 @@
 
 struct DANCER;
 
-void RemoveSoLoHierarchy();
-void PlayDancerAnim(struct DANCER *dancer, void *animation, s32 flags);
+void RemoveSoLoHierarchy(struct SO *pso);
+void PlayDancerAnim(struct DANCER *dancer, void *animation, unsigned flags);
 
 /* Takes the dancer out of the world and stops its animation. */
 void RemoveDancer(struct DANCER *dancer) {
-    RemoveSoLoHierarchy();
+    RemoveSoLoHierarchy(dancer);
     PlayDancerAnim(dancer, 0, 0);
 }

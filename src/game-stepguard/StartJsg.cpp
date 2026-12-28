@@ -6,14 +6,14 @@ void *PseqnodeNew(JSG *, void *, void *);
 void RunSeqnode(void *);
 int FIsDlEmpty__FP2DL(DL *);
 void StopJsg(JSG *);
-void SetAloFreezeMode(JSG *, int);
+void SetAloFreezeMode(LO *plo, int freezeMode);
 }
 
-extern "C" void StartJsg(JSG *pjsg, int psoSubject)
+extern "C" void StartJsg(JSG *pjsg, LO *ploSubject)
 {
     if (pjsg->fRunning != 0)
         return;
-    pjsg->psoSubject = psoSubject;
+    pjsg->psoSubject = (sptr)ploSubject;
     pjsg->fRunning = 1;
     pjsg->fLatched = 0;
     pjsg->HandleSpliceEvent(5, 0, 0, 0, 0);

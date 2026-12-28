@@ -4,7 +4,8 @@
 #include "refsplice.h"
 
 struct BASIC;
-extern "C" void Chaser_SetStateAngleRanges(BASIC *, int state, BYTES8 *angleMin, BYTES8 *angleMax);
+struct CHASER;
+extern "C" void Chaser_SetStateAngleRanges(CHASER *chaser, u32 state, BYTES8 *angleMin, BYTES8 *angleMax);
 extern "C" const ARGTYPES<3> RO_002A4098;
 
 extern "C" CRef RefChaser_SetStateAngleRanges(BASIC *object, int count, CRef *args)
@@ -16,6 +17,6 @@ extern "C" CRef RefChaser_SetStateAngleRanges(BASIC *object, int count, CRef *ar
     RefSetArgsFromSplice(3, args, &aotyp, &state, &angleMin, &angleMax);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    Chaser_SetStateAngleRanges(object, state, &angleMin, &angleMax);
+    Chaser_SetStateAngleRanges((CHASER *)object, state, &angleMin, &angleMax);
     return ref;
 }

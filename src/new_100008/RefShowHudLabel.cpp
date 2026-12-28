@@ -3,7 +3,8 @@
 #include "refsplice.h"
 
 struct BASIC;
-extern "C" void ShowHudLabel(BASIC *, int, float);
+struct HUDLABEL;
+extern "C" void ShowHudLabel(HUDLABEL *phudlabel, int label, float tHold);
 extern const ARGTYPES<2> RO_002A4030;
 
 extern "C" CRef RefShowHudLabel(BASIC *object, int count, CRef *args)
@@ -14,6 +15,6 @@ extern "C" CRef RefShowHudLabel(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(2, args, &aotyp, &id, &value);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    ShowHudLabel(object, id, value);
+    ShowHudLabel((HUDLABEL *)object, id, value);
     return ref;
 }

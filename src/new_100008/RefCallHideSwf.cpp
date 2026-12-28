@@ -1,7 +1,8 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-extern "C" void AddSeqRecordHideSwf(BASIC *, int);
+struct JSG;
+extern "C" void AddSeqRecordHideSwf(JSG *jsg, int oidSwf);
 
 extern "C" CRef RefCallHideSwf(BASIC *object, int count, CRef *args)
 {
@@ -10,6 +11,6 @@ extern "C" CRef RefCallHideSwf(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(1, args, aotyp, &oid);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddSeqRecordHideSwf(object, oid);
+    AddSeqRecordHideSwf((JSG *)object, oid);
     return ref;
 }

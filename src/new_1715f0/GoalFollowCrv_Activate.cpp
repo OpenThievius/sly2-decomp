@@ -3,7 +3,7 @@
 extern "C" float D_FLT_002BE62C;
 extern "C" float D_FLT_002BE624;
 extern "C" float D_FLT_002BE628;
-extern "C" void Goal_Activate(void*);
+extern "C" void Goal_Activate(GOAL *pgoal);
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
 extern "C" void GoalFollowCrv_Activate(GOALFOLLOWCRV* goal)

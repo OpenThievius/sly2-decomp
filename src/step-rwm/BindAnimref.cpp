@@ -4,9 +4,10 @@
 #include "stepguard.h"
 #include "sw.h"
 #include "asega.h"
+#include "diranim.h"
 extern SW g_sw;
 extern "C" {
-void LoadDirAnimSet(void *pdiranims, STEPGUARD *scope);
+void LoadDirAnimSet(DIRANIMS *pdiranims, SO *scope);
 void LoadJumpAnim(void *pjumpanim, LO *ploOwner);
 LO *PloFindSwObject_thunk(SW *, int, int, LO *);
 struct BASIC;
@@ -20,7 +21,7 @@ extern "C" void BindAnimref(ANIMREF *ref, STEPGUARD *owner)
 {
     switch (ref->kind) {
     case 3:
-        LoadDirAnimSet(ref->pdata, owner);
+        LoadDirAnimSet((DIRANIMS *)ref->pdata, owner);
         return;
     case 2:
         LoadJumpAnim(ref->pdata, owner);

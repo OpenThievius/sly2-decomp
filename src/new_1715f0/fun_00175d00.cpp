@@ -20,7 +20,7 @@ QW *PmatLoWorld(void *);
 struct LO;
 s128 PosLoWorld(LO *plo);
 HIT *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int, QW, QW, int, int, LSG *);
-float RadYawSo(void *);
+float RadYawSo(struct SO *pso);
 void bevy_camera_follow_push_out(void *, QW, QW, void *, void *, int *, int *);
 extern char g_sw;
 extern char FFilterOxaBasic;

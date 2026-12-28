@@ -3,10 +3,10 @@
 #include "coin.h"
 #include "stackframe.h"
 extern "C" void *AllocateBackMemory(ALLOCREQ *);
-extern "C" void LoadDprizeFromBrx(COIN *, void *);
+extern "C" void LoadDprizeFromBrx(struct SO *pso, struct BIS *pbis);
 extern "C" void func_001C7A08(struct COIN *coin);
 extern "C" void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
-extern "C" void LoadCoinFromBrx(COIN *coin, void *bis)
+extern "C" void LoadCoinFromBrx(COIN *coin, struct BIS *bis)
 {
     char frame[0x10];
     CStackFrame_Construct(frame);

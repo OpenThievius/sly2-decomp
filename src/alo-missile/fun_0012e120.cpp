@@ -3,7 +3,7 @@
 #include "act.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
-extern "C" void ActivateAct(ACT *pact);
+extern "C" void ActivateAct(struct ACT *pact);
 extern "C" QW g_2a2da0;
 
 #define SHORTEST_NORMALIZED_LENGTH 0.0001f

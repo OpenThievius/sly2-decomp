@@ -7,7 +7,7 @@
 #include "types.h"
 #include "m2c_macros.h"
 
-extern void *AllocateBackMemory(void *);
+extern void *AllocateBackMemory(struct ALLOCREQ *request);
 
 #ifdef __mips__
 extern int *g_apidTableA;

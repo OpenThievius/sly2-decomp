@@ -3,7 +3,8 @@
 #include "cref.h"
 #include "refsplice.h"
 struct BASIC;
-extern "C" void func_00141968(BASIC *, QW, float, float);
+struct JT;
+extern "C" void func_00141968(float gravity, float gain, JT *pjt, QW target);
 extern const ARGTYPES<3> RO_002A3EA0;
 extern "C" CRef func_0010A790(BASIC *object, int count, CRef *args)
 {
@@ -13,6 +14,6 @@ extern "C" CRef func_0010A790(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(3, args, &aotyp, &target, &gravity, &gain);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_00141968(object, *(QW *)&target, gravity, gain);
+    func_00141968(gravity, gain, (JT *)object, *(QW *)&target);
     return ref;
 }

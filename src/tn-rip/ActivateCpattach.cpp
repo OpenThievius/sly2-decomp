@@ -2,7 +2,7 @@
 #include "cplcy.h"
 extern "C" {
 
-void ActivateCplcy(struct CPATTACH *, struct CPATTACHSOURCE *, void *);
+void ActivateCplcy(CPLCY *self, struct CPATTACHSOURCE *fActive, void *pv);
 void SetCmNearClip(CM *pcm, f32 sNearClip);
 extern struct CM g_cm;
 

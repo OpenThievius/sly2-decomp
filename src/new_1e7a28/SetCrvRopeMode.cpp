@@ -3,7 +3,7 @@
 #include "grfentry.h"
 #include "ropesim.h"
 extern "C" ROPESIM *PattachCrv(CRV *, int);
-extern "C" void SetAloFreezeMode(CRV *, int);
+extern "C" void SetAloFreezeMode(LO *plo, int freezeMode);
 
 static inline void SetFlags(CRV *pcrv, unsigned mask)
 {

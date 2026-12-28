@@ -1,6 +1,6 @@
 #include "alloc.h"
 #include "laser.h"
-extern "C" void CSo_Clone(LASER *, LASER *);
+extern "C" void CSo_Clone(SO *pso, SO *psoBase);
 extern "C" void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
 extern "C" void CloneLaser(LASER *laser, LASER *laserBase)
 {

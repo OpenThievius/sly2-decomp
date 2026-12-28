@@ -90,8 +90,8 @@ extern "C" void InitSwHitFxParms(SW *psw) {
 }
 
 extern "C" {
-struct HITFX *PhitfxSpawn(BASIC *, QW, int);
-struct HITFX *SpawnSwHitFx(SW *sw, int kind, QW pos, int arg)
+HITFX *PhitfxSpawn(HITFXDEF *pdef, QW pos, LO *ploTarget);
+struct HITFX *SpawnSwHitFx(SW *sw, int kind, QW pos, LO *arg)
 {
     BASIC *target;
     switch (kind) {
@@ -102,7 +102,7 @@ struct HITFX *SpawnSwHitFx(SW *sw, int kind, QW pos, int arg)
         target = sw->phitfxdefB;
         break;
     }
-    return PhitfxSpawn(target, pos, arg);
+    return PhitfxSpawn((HITFXDEF *)target, pos, arg);
 }
 }
 
@@ -158,7 +158,7 @@ struct HITFXSENSOR : LO {
 
 extern "C" {
 void InitXfm();
-void SetAloFreezeMode(HITFXSENSOR *, s32);
+void SetAloFreezeMode(LO *plo, int freezeMode);
 void InitHitFxSensor(HITFXSENSOR *sensor) {
     InitXfm();
     SetAloFreezeMode(sensor, 0);

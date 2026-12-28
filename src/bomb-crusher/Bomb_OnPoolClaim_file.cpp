@@ -5,6 +5,7 @@
 #include "slotheaps.h"
 #include "splicesizes.h"
 #include "bomb.h"
+struct SW;
 
 
 extern "C" void InferExpl(BOMB *, BOMB *);
@@ -21,7 +22,7 @@ extern "C" void SetSoNoXpsAll(SO *pso, s32 fNoXps);
 struct LO;
 extern "C" void AttachLo(LO *plo, LO *ploParent, int grf);
 
-extern "C" void func_001CB518(BOMB *, void *);
+extern "C" void func_001CB518(SO *so, void *pool);
 
 extern "C" void Bomb_OnPoolClaim(BOMB *bomb, void *pool) {
     func_001CB518(bomb, pool);
@@ -49,9 +50,9 @@ extern "C" s32 FIgnoreBombIntersection(BOMB *bomb, BOMB *other) {
 }
 
 
-extern "C" void RecalcSwOxfFilterForObject(s32 *, BOMB *);
+extern "C" void RecalcSwOxfFilterForObject(SW *world, SO *object);
 
-extern s32 g_sw;
+extern SW g_sw;
 
 void InferExpl(BOMB *bomb, BOMB *owner) {
     if (owner != bomb->pbombOwner) {

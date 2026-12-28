@@ -3,7 +3,7 @@
 #include "clock.h"
 #include "stepguard.h"
 #include "guard.h"
-extern "C" void StartAnimref(ANIMREF *, STEPGUARD *, int, float);
+extern "C" void StartAnimref(float gStart, ANIMREF *ref, STEPGUARD *owner, int grf);
 extern "C" float GRandInRange(float, float);
 extern "C" void SetGuardAim(STEPGUARD *, AIMSTATE *, int, QW);
 extern "C" const float RO_FLT_002A88C4;
@@ -19,7 +19,7 @@ extern "C" void SetGuardAimState(STEPGUARD *pguard, AIMSTATE *paimstate, int loo
     pguard->paimstate = paimstate;
     if (paimstate) {
         ANIMREF *panimref = paimstate->panimref;
-        StartAnimref(panimref, pguard, panimref->grf | 1, 0.0f);
+        StartAnimref(0.0f, panimref, pguard, panimref->grf | 1);
         pguard->tCooldown = RO_FLT_002A88C4;
     }
     SetGuardAim(pguard, paimstate, lookFrom, vecLook);

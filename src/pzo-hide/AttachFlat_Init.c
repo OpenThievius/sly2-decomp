@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "pzo_hide.h"
 
-void InitXfm(void *);
+void InitXfm(struct XFM *pxfm);
 void bevy_player_p6_182c70(struct MEMBER *);
 
 void AttachFlat_Init(struct ATTACHFLAT *attach) {

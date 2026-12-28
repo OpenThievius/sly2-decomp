@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "dprize.h"
 
-extern "C" void HandleLoMessage(DPRIZE *, int msgid, void *pv);
+extern "C" void HandleLoMessage(LO *plo, int msgid, void *pv);
 
 // HandleDprizeMessage: message 10 is an SMA event; when the prize's own animation enters state 0x186, its expire hook is told and the
 // prize is hidden

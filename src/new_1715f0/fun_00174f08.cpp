@@ -8,7 +8,7 @@
 
 extern "C" {
 void func_001EEFB8(GOALANIM *pgoal);
-void func_00209618(ANIMREF *panimref, STEP *pstep);
+void func_00209618(ANIMREF *ref, STEPGUARD *guard);
 struct GUARDHEADING;
 void SetGuardHeadingRad(struct GUARDHEADING *pheading, f32 radTarget);
 struct LO;
@@ -21,7 +21,7 @@ void func_00174F08(GOALANIM *pgoal)
 {
     func_001EEFB8(pgoal);
     if (pgoal->state == 0)
-        func_00209618(pgoal->panimref, pgoal->pstep);
+        func_00209618(pgoal->panimref, (STEPGUARD *)pgoal->pstep);
     else
         pgoal->pstep->velGoal = g_2a2dd0;
     if (pgoal->ptarget != 0) {

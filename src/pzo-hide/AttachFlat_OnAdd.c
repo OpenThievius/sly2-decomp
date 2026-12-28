@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "pzo_hide.h"
 
-void AddLoGrfEntry(void *);
+void AddLoGrfEntry(struct LO *plo);
 void AppendDlEntry(struct DL *pdl, void *pv);
 
 void AttachFlat_OnAdd(struct ATTACHFLAT *attach) {

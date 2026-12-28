@@ -172,13 +172,13 @@ extern "C" int GetSoSelfImpactDamage(SO *pso)
 }
 
 extern "C" {
-s32 PloFindSwObject_thunk(s32 *, s32, s32, s32);
-s32 PloNew(s32, s32, s32, s32);
+LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
+LO *PloNew(int cid, SO *paloParent, int oid, int isplice);
 
 extern s32 g_sw;
 
-s32 func_001F7B98(s32 pso) {
-    s32 plo = PloFindSwObject_thunk(&g_sw, 2, 0x187, pso);
+LO *func_001F7B98(SO *pso) {
+    LO *plo = PloFindSwObject_thunk((SW *)&g_sw, 2, 0x187, pso);
     if (plo == 0) {
         plo = PloNew(0x12, pso, 0x187, -1);
     }
@@ -386,22 +386,22 @@ extern "C" ALERT *PalertFind(void *palo)
 }
 
 extern "C" {
-s32 InitAlert(s32, s32);
-s32 PalertFind_1F8278(s32);
-s32 __builtin_new(s32);
+ALERT *InitAlert(ALERT *palert, LO *palo);
+ALERT *PalertFind_1F8278(BASIC *);
+void *__builtin_new(unsigned size);
 
-s32 PalertEnsure(s32 palo) {
-    s32 palert = PalertFind_1F8278(palo);
+ALERT *PalertEnsure(BASIC *palo) {
+    ALERT *palert = PalertFind_1F8278(palo);
     if (palert == 0) {
-        palert = InitAlert(__builtin_new(0xAC), palo);
+        palert = InitAlert((ALERT *)__builtin_new(0xAC), (LO *)palo);
     }
     return palert;
 }
 }
 
-extern "C" ALERT *PalertEnsure_1F82B8(s32);
+extern "C" ALERT *PalertEnsure_1F82B8(BASIC *);
 
-extern "C" void func_001F82B8(s32 palo, s32 arg0, BYTES8 *arg1) {
+extern "C" void func_001F82B8(BASIC *palo, s32 arg0, BYTES8 *arg1) {
     ALERT *palert = PalertEnsure_1F82B8(palo);
     palert->field_0x10 = arg0;
     if (arg1 != 0) {
@@ -550,9 +550,9 @@ extern "C" XFREF *func_001F8510(SO *alo, int id, int dof)
 
 extern char D_002CA280[];
 
-extern "C" void *PpartFindAlo(void *, int);
+extern "C" GEOM *PpartFindAlo(SO *pso, int alo);
 
-extern "C" XFREF *func_001F85E0(void *owner, int alo)
+extern "C" XFREF *func_001F85E0(SO *owner, int alo)
 {
     void *part = PpartFindAlo(owner, alo);
     if (!part) return 0;
@@ -743,7 +743,7 @@ extern "C" void func_001F8A78__FPvii(XFREF *ref, int xfk, int priority, QW posit
 
 extern "C" MATRIX3 *ConvertXfMat(MATRIX3 *pmatConverted, XF *pxfFrom, XF *pxfTo, const MATRIX3Q *pmat);
 
-extern "C" QW DecomposeRotateMatrixEuler(ROWS3 *);
+extern "C" QW DecomposeRotateMatrixEuler(MATRIX3 *pmat);
 
 extern "C" void func_001F89E0_1F8AD8(XFREF *, int, int, QW);
 
@@ -753,7 +753,7 @@ extern "C" void func_001F8AD8(XFREF *ref, int xfk, int priority, const MATRIX3Q 
     ROWS3 matrix;
     ConvertXfMat((MATRIX3 *)&matrix, 0, ref->xf->pxfParent, pmat);
     copy = matrix;
-    QW euler = DecomposeRotateMatrixEuler(&copy);
+    QW euler = DecomposeRotateMatrixEuler((MATRIX3 *)&copy);
     func_001F89E0_1F8AD8(ref, xfk, priority, euler);
 }
 

@@ -294,8 +294,9 @@ extern "C" int sprintf(char *buffer, const char *format, ...) {
 
 INCLUDE_ASM(0X21ED20);
 
-extern "C" int strlen(const unsigned char *string)
+extern "C" int strlen(const char *text)
 {
+    const unsigned char *string = (const unsigned char *)text;
     int length = 0;
     while (*string) {
         string++;

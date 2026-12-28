@@ -1,7 +1,8 @@
 #include "sly2.h"
 #include "crv.h"
 #include "jt.h"
-extern "C" void FindCrvClosestPointAll(CRV *, QW, void *, QW *, void *, void *, float *);
+struct CONSTR;
+extern "C" void FindCrvClosestPointAll(CRV *pcrv, QW pos, CONSTR *pconstr, QW *pposClosest, QW *pnormTangentClosest, float *pu, float *ps);
 extern "C" f32 SMaxCrv(struct CRV *crv);
 
 extern "C" void AttachCrv_GetParam(CRV *crv, JT *jt, float *arc)

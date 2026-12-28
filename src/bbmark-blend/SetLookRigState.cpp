@@ -4,7 +4,7 @@
 struct TARGET;
 extern "C" {
 void ApplyAsegToHandle(void *, void *, int, void *, float, float);
-void ChooseJtAttackTarget__FP2JTiP6VECTORffPP6TARGETT2(void *, int, void *, float, float, float, TARGET **, QW *);
+void ChooseJtAttackTarget__FP2JTiP6VECTORffPP6TARGETT2(JT *jt, int grf, QW *poffset, float radHeading, float dt, TARGET **pptarget, QW *pvecDir, float radMax);
 QW ConvertAloPos(LO *from, LO *to, QW position);
 void FixStepAngularVelocity__FP4STEP(void *);
 void ReblendAsegbl(ASEGBL *pasegbl);
@@ -33,7 +33,7 @@ extern "C" void SetLookRigState(LOOKRIG *prig, int state)
         prig->fSnap = 0;
         prig->fReleased = 0;
         float radMax = state == 0 ? 3.15f : 1.5f;
-        ChooseJtAttackTarget__FP2JTiP6VECTORffPP6TARGETT2(prig->pjt, 2, &prig->vecTarget, prig->pjt->radHeading, 0.15f, radMax, &aim.ptarget, &aim.dir);
+        ChooseJtAttackTarget__FP2JTiP6VECTORffPP6TARGETT2(prig->pjt, 2, &prig->vecTarget, prig->pjt->radHeading, 0.15f, &aim.ptarget, &aim.dir, radMax);
         if (aim.ptarget != 0) {
             float rLo = prig->rMin;
             prig->gTarget = GClamp((((float *)&aim.dir)[2] - rLo) / (prig->rMax - rLo), 0.0f, 1.0f);

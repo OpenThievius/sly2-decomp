@@ -4,7 +4,7 @@
 #include "goals.h"
 #include "goal.h"
 extern "C" {
-GOAL *PushStepGoal(STEP *, int);
+struct GOAL *PushStepGoal(struct STEP *pstep, s32 type);
 void func_0017E0E0(GOALFLEE *);
 }
 extern "C" void GoalFlee_SetState(GOALFLEE *pgoal, int newState)

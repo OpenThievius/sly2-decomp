@@ -1,9 +1,10 @@
+#include "memcard.h"
 #include "cref.h"
 #include "gamesave.h"
 #include "stackframe.h"
 #include "savevars.h"
-extern int g_save;
-extern "C" void TryAutosave(int *, int);
+extern SAVE g_save;
+extern "C" void TryAutosave(SAVE *save, int force);
 
 static inline int GetSaveInt(SAVEPATH *path)
 {

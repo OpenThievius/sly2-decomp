@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
-struct Bis;
+struct BufferedStream;
 #include "alloc.h"
 #include "spire.h"
 extern "C" {
-void LoadXfmBaseFromBrx(SPIRE *, Bis *);
-int ReadBufferedS16(Bis *);
+void LoadXfmBaseFromBrx(SPIRE *, BufferedStream *);
+int ReadBufferedS16(BufferedStream *stream);
 void *PvAllocSwImpl__Fi(ALLOCREQ *);
-void ReadBufferedVector3(Bis *, void *);
+void ReadBufferedVector3(BufferedStream *, void *);
 void LoadOptionsFromBrx__FPvP14BufferedStream(void *pvObject, void *pbis);
 }
-extern "C" void LoadSpireFromBrx(SPIRE *pspire, Bis *pbis)
+extern "C" void LoadSpireFromBrx(SPIRE *pspire, BufferedStream *pbis)
 {
     LoadXfmBaseFromBrx(pspire, pbis);
     int cvert = ReadBufferedS16(pbis);

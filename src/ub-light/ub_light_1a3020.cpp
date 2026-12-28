@@ -7,7 +7,7 @@
 #include "blot.h"
 
 extern "C" {
-void SetWantedBlotState(LO *, s32);
+void SetWantedBlotState(BLOT *pblot, s32 state);
 
 extern SW g_sw;
 
@@ -15,7 +15,7 @@ void func_001A3020(LO **pplo) {
     LO *plo = PloFindSwObject_thunk(&g_sw, 0x405, 0x373, 0);
     *pplo = plo;
     if (plo != 0) {
-        SetWantedBlotState(plo, WANTED_BLOT_HIDDEN);
+        SetWantedBlotState((BLOT *)plo, WANTED_BLOT_HIDDEN);
     }
 }
 }
@@ -80,14 +80,15 @@ struct Obj_1A30D0 {
     virtual void Target();
 };
 
-extern "C" void ResetSubtitle(void *);
+extern "C" void ResetSubtitle(SUBTITLE *psubtitle);
 
-extern char g_subtitle[];
+struct SUBTITLE;
+extern SUBTITLE g_subtitle;
 
 extern "C" void func_001A3078(Obj_1A30D0 **slot)
 {
     if (*slot) {
-        ResetSubtitle(g_subtitle);
+        ResetSubtitle(&g_subtitle);
         (*slot)->v48(-1);
     }
 }

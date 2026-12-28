@@ -28,7 +28,8 @@ extern int g_sw_pjobCurrent;
 #define g_sw_pjobCurrent (*(void * *)&g_sw.pjobCurrent)
 #endif
 
-extern char g_hudlabel[];
+struct HUDLABEL;
+extern HUDLABEL g_hudlabel;
 
 extern char g_jobmgr[];
 
@@ -36,14 +37,14 @@ extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
-void ShowHudLabel(void *, int, float);
+void ShowHudLabel(HUDLABEL *phudlabel, int label, float tHold);
 struct AMB;
 AMB *NewEmitter(s32 sfxid);
 struct AMB;
 struct LO;
 extern "C" void bevy_camera_follow_activity(void *, int, void *);
 void UpdateJtLootSave(JT *self, int mode, CRFODB *pcrfodb);
-void SetLootState(void *, int);
+void SetLootState(LOOT *ploot, int state);
 void func_00184130(void *, void *);
 }
 
@@ -57,7 +58,7 @@ extern "C" void Crfodb_OnGrab(CRFODB *pcrfodb, JT *jt)
         return;
     if (plootCarried != 0 && g_sw_pjobCurrent != 0) {
         if (plootCarried->plootdefSel->fAllowed == 0) {
-            ShowHudLabel(g_hudlabel, CRFODB_REFUSE_LABEL, 15.0f);
+            ShowHudLabel(&g_hudlabel, CRFODB_REFUSE_LABEL, 15.0f);
             SetEmitterUnpositioned(NewEmitter(0x36), 0);
             return;
         }
@@ -72,16 +73,16 @@ extern "C" void Crfodb_OnGrab(CRFODB *pcrfodb, JT *jt)
     if (jt->plootHeld != 0) {
         if (pcrfodb->ploot != 0) {
             jt->plootHeld->pguard = pcrfodb;
-            SetLootState(jt->plootHeld, LOOTS_TO_GUARD);
+            SetLootState((LOOT *)jt->plootHeld, LOOTS_TO_GUARD);
             pcrfodb->ploot->pjt = jt;
-            SetLootState(pcrfodb->ploot, LOOTS_TO_JT);
+            SetLootState((LOOT *)pcrfodb->ploot, LOOTS_TO_JT);
         } else {
             jt->plootHeld->pguard = pcrfodb;
-            SetLootState(jt->plootHeld, LOOTS_TO_GUARD);
+            SetLootState((LOOT *)jt->plootHeld, LOOTS_TO_GUARD);
         }
     } else {
         pcrfodb->ploot->pjt = jt;
-        SetLootState(pcrfodb->ploot, LOOTS_TO_JT);
+        SetLootState((LOOT *)pcrfodb->ploot, LOOTS_TO_JT);
     }
     func_00184130(pcrfodb, jt);
 }
@@ -147,13 +148,13 @@ int IdlootCrfodb(CRFODB *pcrfodb)
     return id;
 }
 
-extern "C" void SetLootState(void *, int);
+extern "C" void SetLootState(LOOT *ploot, int state);
 
 /* Drops the crate's loot, stores the new loot id in the save and, unless the id is -1, spawns that loot. */
 extern "C" void Crfodb_SetLootId(CRFODB *pcrfodb, int idLoot)
 {
     if (pcrfodb->ploot != 0)
-        SetLootState(pcrfodb->ploot, LOOTS_GONE);
+        SetLootState((LOOT *)pcrfodb->ploot, LOOTS_GONE);
     CSTACKFRAME frame;
     CStackFrame_Construct(&frame);
     g_savedata.SetInt(PpathCrfodbLoot(pcrfodb), idLoot);

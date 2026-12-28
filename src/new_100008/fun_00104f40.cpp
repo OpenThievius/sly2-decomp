@@ -3,7 +3,8 @@
 #include "refsplice.h"
 struct BASIC;
 extern "C" const ARGTYPES<2> RO_002A3B98;
-extern "C" void AddButtonAseg(BASIC *, int oid, int nArg);
+struct BUTTON;
+extern "C" void AddButtonAseg(BUTTON *pbutton, s32 oid, s32 nArg);
 extern "C" CRef func_00104F40(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3B98;
@@ -12,6 +13,6 @@ extern "C" CRef func_00104F40(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(2, args, &aotyp, &oid, &nArg);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddButtonAseg(object, oid, nArg);
+    AddButtonAseg((BUTTON *)object, oid, nArg);
     return ref;
 }

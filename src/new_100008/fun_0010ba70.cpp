@@ -3,7 +3,8 @@
 #include "refsplice.h"
 struct OBJ;
 extern "C" const ARGTYPES<4> RO_002A3BF8;
-extern "C" void Spawn_AddRsmg(OBJ *, int oid1, int oid2, int oid3, int oid4);
+struct SPAWN;
+extern "C" void Spawn_AddRsmg(SPAWN *pspawn, int oid1, int oid2, int oid3, int oid4);
 
 extern "C" CRef func_0010BA70(OBJ *object, int count, CRef *args)
 {
@@ -15,6 +16,6 @@ extern "C" CRef func_0010BA70(OBJ *object, int count, CRef *args)
     RefSetArgsFromSplice(4, args, &aotyp, &oid1, &oid2, &oid3, &oid4);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    Spawn_AddRsmg(object, oid1, oid2, oid3, oid4);
+    Spawn_AddRsmg((SPAWN *)object, oid1, oid2, oid3, oid4);
     return ref;
 }

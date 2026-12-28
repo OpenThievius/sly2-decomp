@@ -5,7 +5,7 @@
 
 extern "C" {
 struct EMITB;
-void func_001CE9B8(LEAF *effect, EMITB *record);
+void func_001CE9B8(struct RIP *effect, EMITB *record);
 float GRandInRange(float, float);
 MATRIX3Q LoadLookAtMatrix(QW);
 }

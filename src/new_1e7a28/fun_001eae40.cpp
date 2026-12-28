@@ -4,11 +4,12 @@
 extern "C" int g_cpalette;
 extern "C" PALETTE *g_apalette;
 extern "C" int B_003DCF9C;
-extern "C" int ReadBufferedU16(void *);
+struct BufferedStream;
+extern "C" u16 ReadBufferedU16(BufferedStream *stream);
 extern "C" void *AllocateZeroedBackMemory(ALLOCREQ *);
 extern "C" void func_001EA8A8(void *, PALETTE *);
 
-extern "C" void func_001EAE40(void *pbis)
+extern "C" void func_001EAE40(BufferedStream *pbis)
 {
     g_cpalette = ReadBufferedU16(pbis);
     ALLOCREQ request;

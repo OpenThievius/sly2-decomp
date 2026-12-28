@@ -2,7 +2,7 @@
 #include "guardview.h"
 
 s32 GrfsgsFromRef(void *);
-struct GUARDANIM *PguardanimEnsure(struct STEPGUARDVIEW *, s64);
+struct GUARDANIM *PguardanimEnsure(struct STEPGUARDVIEW *guard, u64 key);
 
 void UseGuardAnimation(struct STEPGUARDVIEW *pguard, void *refList, void *pdata, u32 grf) {
     struct GUARDANIM *panim;

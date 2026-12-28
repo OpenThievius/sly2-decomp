@@ -1,10 +1,10 @@
 #include "types.h"
 #include "goals.h"
-extern "C" void Goal_Init();
+extern "C" void Goal_Init(GOAL *pgoal);
 extern float D_FLT_002BE624, D_FLT_002BE628, D_FLT_002BE62C;
 extern "C" void GoalFollowCrv_Init(GOALFOLLOWCRV *goal)
 {
-    Goal_Init();
+    Goal_Init(goal);
     goal->s = goal->sHint = -1.0f;
     goal->result = 0;
     goal->field_0x64 = D_FLT_002BE62C;

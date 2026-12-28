@@ -12,6 +12,7 @@
 #include "cstackframe.h"
 #include "vectorquad.h"
 #include "bsp.h"
+#include "xp.h"
 
 /* GEOMSURF::grf marks used while walking the faces near the wheel */
 enum {
@@ -32,13 +33,13 @@ struct LO;
 QW ConvertAloPos(LO *from, LO *to, QW position);
 QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 MATRIX4 InvertMatrix4Affine(MATRIX4 *pmat);
-void InitPlaneFromNormalPos(VECTOR *pplane, QW normal, QW pos);
+void InitPlaneFromNormalPos(QW *plane, QW normal, QW pos);
 void *memset(void *, int, unsigned int);
 void *AllocateBackMemory(ALLOCREQ *);
 s32 PruneBsp__FP3BSPP6VECTORfPP3BSP(BSP *pbsp, BSP *pbspMax, QW pos, float radius, s32 *pcbspLeft, BSP **ppbspNext);
 int ClsgClipEdgeToBsp(BSP *, BSP *pbspMax, QW pos0, QW pos1, int clsgMax, LSG *alsg);
 QW TransformPlane(MATRIX4 *, QW plane);
-void PxpAdd(SW *, GEOM *, GEOM *, QW, QW, int, int, int, float, void **);
+void PxpAdd(SW *psw, GEOM *pgeomA, GEOM *pgeomB, QW pos, QW normal, float gScale, int kind, int nUser, int arg8, XP **ppxpHead);
 QW *func_002564C0(QW *);
 extern SW g_sw;
 extern QW g_2a2dc0;
@@ -102,7 +103,7 @@ static inline void *PvAllocStack(int cb)
     return AllocateBackMemory(&req);
 }
 
-extern "C" void func_001D3450(VEHICLE *pvehicle, VEHICLEWHEEL *pwheel, GEOM *pgeomOther, int cbsp, void *absp, BSP *pbspRoot, void **ppxpFirst)
+extern "C" void func_001D3450(VEHICLE *pvehicle, VEHICLEWHEEL *pwheel, GEOM *pgeomOther, int cbsp, void *absp, BSP *pbspRoot, XP **ppxpFirst)
 {
     int ccross = 0;
     int ibsp;
@@ -120,7 +121,7 @@ extern "C" void func_001D3450(VEHICLE *pvehicle, VEHICLEWHEEL *pwheel, GEOM *pge
     QW planeWheel;
     {
         VECTORQUAD plane;
-        InitPlaneFromNormalPos(&plane.v, matWheel.row[1], matWheel.row[3]);
+        InitPlaneFromNormalPos(&plane.q, matWheel.row[1], matWheel.row[3]);
         planeWheel = plane.q;
     }
 
@@ -303,6 +304,6 @@ extern "C" void func_001D3450(VEHICLE *pvehicle, VEHICLEWHEEL *pwheel, GEOM *pge
         QW normal;
         func_002564C0(&normal);
         normal = planeWheel;
-        PxpAdd(&g_sw, pvehicle->ageom, pgeomOther, posContact, normal, 10, 0, 0, gLiftBest, ppxpFirst);
+        PxpAdd(&g_sw, pvehicle->ageom, pgeomOther, posContact, normal, gLiftBest, 10, 0, 0, ppxpFirst);
     }
 }

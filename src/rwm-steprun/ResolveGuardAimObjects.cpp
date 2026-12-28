@@ -3,13 +3,13 @@
 #include "stepguard.h"
 struct SW;
 extern SW g_sw;
-extern "C" int PloFindSwObject_thunk(SW *, int, int, STEPGUARD *);
+extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 
 extern "C" void ResolveGuardAimObjects(STEPGUARD *pguard)
 {
     pguard->cfound = 0;
     for (int index = 0; index < pguard->caoid; index++) {
-        int plo = PloFindSwObject_thunk(&g_sw, 4, pguard->aoid[index], pguard);
+        LO *plo = PloFindSwObject_thunk(&g_sw, 4, pguard->aoid[index], pguard);
         if (plo != 0) {
             int count = pguard->cfound;
             pguard->afound[count] = plo;

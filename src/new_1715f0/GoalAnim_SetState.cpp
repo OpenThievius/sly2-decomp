@@ -12,8 +12,8 @@ static inline f32 *SavedProgress(STEPGUARD *pguard)
 }
 
 extern "C" {
-s32 FIsGuardInSgs(STEPGUARD *, s32);
-void StartAnimref(ANIMREF *, STEPGUARD *, s32, f32);
+s32 FIsGuardInSgs(struct STEPGUARD *pguard, s32 sgs);
+void StartAnimref(float gStart, ANIMREF *ref, STEPGUARD *owner, int grf);
 void StopAnimref(ANIMREF *);
 void Goal_MarkInactive(GOAL *goal);
 void func_00209788(void *, GOALANIM *);
@@ -36,7 +36,7 @@ extern "C" void GoalAnim_SetState(GOALANIM *goal, s32 state)
             } else {
                 tStart = 0.0f;
             }
-            StartAnimref(goal->panimref, ((STEPGUARD *)goal->pstep), goal->panimref->grf | 1, tStart);
+            StartAnimref(tStart, goal->panimref, ((STEPGUARD *)goal->pstep), goal->panimref->grf | 1);
             return;
         }
         case 1:

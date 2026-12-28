@@ -17,7 +17,7 @@
 
 extern "C" {
 void AddSoGravityAcceleration(SO *);
-QW *PmatLoWorld(LO *);
+MATRIX4 *PmatLoWorld(LO *plo);
 void TiltMatUpright__FP7MATRIX3N20(void *, void *, ROWS3 *);
 void AccelSoTowardMatSpring__FP2SOP7MATRIX3P3CLQP6VECTORT2f(SO *, ROWS3 *, CLQ *, QW, CLQ *);
 XP *func_001D2DD0(void *, VEHICLEWHEEL *);
@@ -95,7 +95,7 @@ void AddVehicleGravityAcceleration(VEHICLE *vehicle)
     AddSoGravityAcceleration(vehicle);
     if (3.0f < g_2dded0.t - vehicle->tUprightLast) {
         ROWS3 matUpright;
-        TiltMatUpright__FP7MATRIX3N20(PmatLoWorld(vehicle), 0, &matUpright);
+        TiltMatUpright__FP7MATRIX3N20((MATRIX3Q *)PmatLoWorld(vehicle), 0, &matUpright);
         AccelSoTowardMatSpring__FP2SOP7MATRIX3P3CLQP6VECTORT2f(vehicle, &matUpright, &D_002C2100, g_2a2dd0, 0);
     }
 
@@ -106,7 +106,7 @@ void AddVehicleGravityAcceleration(VEHICLE *vehicle)
         if (pxp == 0)
             continue;
         QW pos = pxp->axpd[0].pos;
-        QW up = PmatLoWorld(vehicle)[2];
+        QW up = PmatLoWorld(vehicle)->row[2];
         QW velSelf = VelocityXfAtPos(vehicle->pxfRoot, 0, pos);
         QW velOther = VelocityXfAtPos(pxp->axpd[1].pxf, 0, pos);
         float uTravel = GClamp(pxp->gScale / (pwheel->lmTravel.gMax - pwheel->lmTravel.gMin), 0.0f, 1.0f);

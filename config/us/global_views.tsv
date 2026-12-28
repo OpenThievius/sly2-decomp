@@ -4,10 +4,8 @@ B_002DD2A0	scalar	sdk/InitFrameNode.cpp	FRAMENODE *	bis-memcard/SweepFrames.cpp;
 B_002DD2AC	scalar	suv-end/fun_00259a88.cpp	CFrame *	new_127e90/bevy_splice_eval_reset_file.cpp
 B_002DD2B0	scalar	sdk/InitProcNode.cpp	PROCNODE *	bis-memcard/SweepProcs.cpp;sdk/UnlinkProcNode.cpp
 B_002DD2C0	scalar	sdk/InitSidebagNode.cpp	SIDEBAG *	bis-memcard/SweepSidebags.cpp;sdk/UnlinkSidebagNode.cpp
-B_002DD2CC	scalar	bis-memcard/fun_00258178.cpp	SIDEBAG *	new_127e90/bevy_splice_eval_reset_file.cpp;sdk/UnlinkSidebagNode.cpp
 B_002DD2D0	scalar	sdk/fun_002560c8.cpp	METHODNODE *	bis-memcard/fun_00257c18.cpp;sdk/fun_00256120.cpp
-B_002E1E60	scalar	jump-splice-spliceutils/CGc_Shutdown.cpp;splice-spliceutils/ShutdownSplice__Fv.c	void *	sw-button/DecrementSwShowCount.cpp;sw-button/IncrementSwShowCount.cpp
-B_002E1E88	scalar	sensor-geom/ApplyPendingSave_file.cpp	BOOTQ	new_20e040/ExecuteSwLoadRequest.cpp
+B_002E1E60	scalar	jump-splice-spliceutils/CGc_Shutdown.cpp;splice-spliceutils/ShutdownSplice__Fv.c	Obj_1A30D0 *	sw-button/DecrementSwShowCount.cpp;sw-button/IncrementSwShowCount.cpp
 B_003E0E80	local	lo/OnLoAdd_file.cpp	TIMEDCALL *	new_127e90/bevy_splice_eval_reset_file.cpp
 B_003E1480	scalar	new_2271f8/new_2271f8_227bb8.cpp	BSP *	new_154180/NNextSensorState.cpp
 B_003E1C20	local	po-screen/StaticInitSw_file.cpp	STRINGTABLE	new_13d8b8/LoadSwStringsFromBrx_file.cpp
@@ -24,22 +22,21 @@ D_002C5A50	scalar	sdk/fun_0023a8e8.c	CallbackEntry *	sdk/fun_0023a920.cpp
 D_002CAF08	scalar	alo-missile/PactNew_file.cpp	void *	aseg/ApplyAseg.cpp
 RO_002A2D30	scalar	light-stepguard/light_stepguard_1a53e0.cpp	MATRIX4	alo-lo/UpdateAloXfWorld.cpp;blip-light/blip_light_13a1e8.cpp;dzg-emitter/InitEmitb_file.cpp;mpeg-memcard/fun_001b72b0.cpp;new_167320/LoadGlobsetBndTreeFromBrx_file.cpp
 g_2a2dc0	local	so-sm/so_sm_1f77c0.cpp	VECTOR	dzg-emitter/InitEmitb_file.cpp
-g_2dea28	scalar	splice-gc/UpdateRecyclable__3CGc.c	DMAS	font-break/CMovieText_Draw.cpp;font-break/CMovieText_DrawGlyphs.cpp;light-stepguard/RemoveLightFromSw_file.cpp;screen-font/AddBlotSetupPacket.cpp
+g_2dea28	scalar	splice-gc/UpdateRecyclable__3CGc.c	DMAS	font-break/CMovieText_Draw.cpp;font-break/CMovieText_DrawGlyphs.cpp;frm/OpenFrame__Fv.cpp;light-stepguard/RemoveLightFromSw_file.cpp;screen-font/AddBlotSetupPacket.cpp
 g_alootrow	local	po-screen/fun_00211420.cpp	LOOTROW	game-stepguard/GetLootRowName.cpp;game-stepguard/GetLootRowPrice.cpp;game-stepguard/ShopMenu_Update.cpp;game-stepguard/fun_001dcab0.cpp
-g_busymenu	scalar	memcard-memory/memcard_memory_1accc8.cpp	MENU	memcard/SetSaveState.cpp;splice-spliceutils/ShutdownSplice__Fv.c
+g_busymenu	scalar	memcard-memory/memcard_memory_1accc8.cpp	MENU	memcard/SetSaveState.cpp;memcard/TryAutosave.cpp;memcard/fun_001abbe0.c;splice-spliceutils/ShutdownSplice__Fv.c
 g_dbuff	local	new_1d7780/SnapshotSaveData_file.cpp	DBUFF	frm-splice-frame/frm_splice_frame_160f98.cpp;gs/BlendDisplayOnBufferMismatch_file.cpp;new_144b58/SetWipeState_file.cpp
-g_gc	scalar	splice-gc-wipe/CGc_FFindScreen.c	DL	game-stepguard/StaticInitMenus.cpp;new_20e040/ShutdownSwForLoad.cpp;splice-gc-wipe/CGc_PopScreen.cpp;splice-gc-wipe/CGc_PushScreen.cpp
-g_gifsFrame	scalar	splice-gc/UpdateRecyclable__3CGc.c	GIFS	font/AddFontImagesToFrame.cpp;frm-splice-frame/frm_splice_frame_160f98.cpp;frm/CloseFrame__Fv.cpp;new_144b58/SetWipeState_file.cpp
+g_gc	scalar	splice-gc-wipe/CGc_FFindScreen.c	DL	game-stepguard/StaticInitMenus.cpp;new_20e040/ShutdownSwForLoad.cpp;splice-gc-wipe/CGc_PopScreen.cpp;splice-gc-wipe/CGc_PushScreen.cpp;stepguard-sw/main.cpp
+g_gifsFrame	scalar	splice-gc/UpdateRecyclable__3CGc.c	DMAS	frm/OpenFrame__Fv.cpp
 g_jobmgr	scalar	light-stepguard/light_stepguard_1a53e0.cpp;new_161458/EndJob.cpp;smartguard-ac/smartguard_ac_1b0808.cpp	ACT	jt-alo/UseSlyGadget.cpp;mpeg-memcard/UseMurrayGadget.cpp;new_20e040/AllocSwBuffers.cpp;new_20e040/ExecuteSwLoadRequest.cpp
-g_save	scalar	new_1c76d0/SetVaultOpen.cpp	SAVE	game-stepguard/GetTitlePromptText.cpp;game-stepguard/TitleMenu_Update.cpp;game-stepguard/fun_001dd820.cpp;mark-memcard/fun_001aa978.cpp;memcard-memory/SetMemoryCardDisplayMode.cpp;memcard-memory/memca
 g_slotheapClqBox	scalar	cat/StartupCatalog_file.c	SLOTHEAP	splice-ref-splice-sidebag/CRef_Destruct.cpp;splice-ref-splice-sidebag/SetTag_file.cpp;splice-ref/ConstructScriptValueQuadratic.c;splice-ref/SetScriptValueQuadratic.cpp
 g_slotheapLmBox	scalar	cat/StartupCatalog_file.c	SLOTHEAP	splice-ref-splice-sidebag/CRef_Destruct.cpp;splice-ref-splice-sidebag/SetTag_file.cpp;splice-ref/ConstructScriptValuePair.cpp;splice-ref/SetScriptValuePair.cpp
 g_slotheapMatrixBox	scalar	cat/StartupCatalog_file.c	SLOTHEAP	splice-ref-splice-sidebag/CRef_Destruct.cpp;splice-ref-splice-sidebag/SetTag_file.cpp;splice-ref/ConstructScriptValueMatrix.c;splice-ref/SetScriptValueMatrix.cpp
 g_slotheapSmpBox	scalar	cat/StartupCatalog_file.c	SLOTHEAP	splice-ref-splice-sidebag/CRef_Destruct.cpp;splice-ref-splice-sidebag/SetTag_file.cpp;splice-ref/ConstructScriptValueTriple.cpp;splice-ref/SetScriptValueTriple.cpp
 g_slotheapVectorBox	scalar	cat/StartupCatalog_file.c	SLOTHEAP	splice-ref-splice-sidebag/CRef_Destruct.cpp;splice-ref-splice-sidebag/SetTag_file.cpp;splice-ref/ConstructScriptValueVector.c;splice-ref/ConstructScriptValueVectorByValue.cpp;splice-ref/SetScriptValue
-g_sndsystem	scalar	new_1c76d0/new_1c76d0_1c8918.cpp	SNDSYSTEM	button-cd/fun_0014a248.c;cnvo-steppipe/bevy_player_p15_binoc_default_file.cpp;font-break/ApplySpriteKeySounds.cpp;missile-proxy/missile_proxy_12eb48.cpp;new_14bff8/UpdateCodes_file.cpp;new_1c76d0/Keyp
-g_subtitle	scalar	unsorted/fun_00211390.c;unsorted/fun_002113b8.c	SUBTITLE	cnvo-steppipe/bevy_player_p15_binoc_default_file.cpp;new_1fbf20/new_1fbf20_1fcd38.cpp
-g_sw	scalar	bomb-crusher/Bomb_OnPoolClaim_file.cpp;game-stepguard/GetEpisodeNameText.c;game-stepguard/GetTriangleHintText.c;po-screen/BindTextMarquee.c;pzo-hide/fun_00181780.cpp;so-sm/so_sm_1f77c0.cpp;splice-gc-wipe/FindHudLabelBlot.c;sprbuf-stepguard/sprbuf_stepguard_202d38.cpp	SW	ac-rog/SetSlotSoSmp_file.cpp;ac-rog/SetSlotSoState.cpp;alarm-button/FAbsorbButtonWkr_file.cpp;alarm-button/UpdateButton.cpp;alarm/SetAlarmRsmg__FP5ALARMi3OIDN22.cpp;alo-lo/InitXfm_file.cpp;alo-lo/Pred
+g_sndsystem	scalar	new_1c76d0/new_1c76d0_1c8918.cpp	SNDSYSTEM	button-cd/fun_0014a1b0.cpp;button-cd/fun_0014a248.c;cnvo-steppipe/bevy_player_p15_binoc_default_file.cpp;font-break/ApplySpriteKeySounds.cpp;missile-proxy/missile_proxy_12eb48.cpp;mpeg/Init__10CMpegAu
+g_subtitle	scalar	unsorted/fun_00211390.c;unsorted/fun_002113b8.c	SUBTITLE	cnvo-steppipe/bevy_player_p15_binoc_default_file.cpp;font-break/DrawMovieTextCharacter.cpp;mpeg/Init__10CMpegAudio.cpp;new_1fbf20/new_1fbf20_1fcd38.cpp;ub-light/ub_light_1a3020.cpp
+g_sw	scalar	game-stepguard/GetEpisodeNameText.c;game-stepguard/GetTriangleHintText.c;po-screen/BindTextMarquee.c;pzo-hide/fun_00181780.cpp;so-sm/so_sm_1f77c0.cpp;splice-gc-wipe/FindHudLabelBlot.c;sprbuf-stepguard/sprbuf_stepguard_202d38.cpp	SW	ac-rog/SetSlotSoSmp_file.cpp;ac-rog/SetSlotSoState.cpp;alarm-button/FAbsorbButtonWkr_file.cpp;alarm-button/UpdateButton.cpp;alarm/SetAlarmRsmg__FP5ALARMi3OIDN22.cpp;alo-lo/InitXfm_file.cpp;alo-lo/Pred
 g_sw_dlHitfxsensor	scalar	new_1569b8/SpawnSwHitFx_file.cpp	HITFXSENSOR *	new_13f888/fun_001409e8.cpp
 g_sw_dlXfmObject	scalar	button/InitXfmObject_file.cpp	DL	new_1942f0/BuildJtTargetList.cpp;new_1942f0/StartJmpDirectionAseg_file.cpp
 g_sw_pjobCurrent	scalar	new_13cf38/Crfodb_OnGrab_file.cpp;sensor-geom/UpdateTask.cpp;smartguard-ac/smartguard_ac_1b0808.cpp	JOB *	difficulty/OnDifficultyGameLoad_file.cpp

@@ -1,7 +1,8 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-extern "C" void Crfodb_SetLootId(BASIC *, int idLoot);
+struct CRFODB;
+extern "C" void Crfodb_SetLootId(CRFODB *pcrfodb, int idLoot);
 
 extern "C" CRef RefCallCrfodbSetLootId(BASIC *object, int count, CRef *args)
 {
@@ -10,6 +11,6 @@ extern "C" CRef RefCallCrfodbSetLootId(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(1, args, aotyp, &idLoot);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    Crfodb_SetLootId(object, idLoot);
+    Crfodb_SetLootId((CRFODB *)object, idLoot);
     return ref;
 }

@@ -96,7 +96,7 @@ extern "C" void InitLo(LO *);
 
 extern "C" void InitSl(u8 *, s32);
 
-extern "C" void SetAloFreezeMode(WR *, s32);
+extern "C" void SetAloFreezeMode(LO *plo, int freezeMode);
 
 // Initializes a WR.
 extern "C" void InitOscillator(WR *wr) {

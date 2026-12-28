@@ -17,7 +17,7 @@ struct CFramePtr {
     }
 };
 extern "C" CRef RefEval(CPair *, CFrame *);
-extern "C" CFrame *PframeNew();
+extern "C" void *PframeNew(void);
 extern "C" void CFramePtr_Assign(CFramePtr *, CFrame *);
 extern "C" CRef CFrame_RefAddBinding(CFrame *, int, CRef *);
 
@@ -35,7 +35,7 @@ extern "C" CRef EvalScriptLet(CPair *expression, CFrame *frame)
     ignored.m_tagk = TAGK_Nil;
     CPair *bindings = expression->ref.m_tag.m_ppair->next;
     if (bindings->ref.m_tagk == TAGK_Pair) {
-        CFrame *created = PframeNew();
+        CFrame *created = (CFrame *)PframeNew();
         CFramePtr_Assign(&letFrame, created);
         for (CPair *binding = bindings->ref.m_tag.m_ppair; binding != 0; binding = binding->next) {
             CPair *symbol = binding->ref.m_tag.m_ppair;

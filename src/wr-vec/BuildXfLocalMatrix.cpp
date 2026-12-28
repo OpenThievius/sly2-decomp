@@ -4,10 +4,11 @@
 #include "vu0inline.h"
 #include "matrix3q.h"
 #include "xf.h"
+#include "sly2.h"
 
 void *memcpy(void *, const void *, unsigned int);
 extern "C" {
-void LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(void *, QW);
+MATRIX3 *LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(MATRIX3 *pmatResult, QW eul);
 QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 /* Builds in dest the transform's matrix with value put in as its degree of freedom (XF::dof) says. */
 MATRIX4 *BuildXfLocalMatrix(MATRIX4 *dest, XF *pxf, QW value) {
@@ -26,7 +27,7 @@ MATRIX4 *BuildXfLocalMatrix(MATRIX4 *dest, XF *pxf, QW value) {
         break;
     case 6: case 7: {
         MATRIX3Q rotation;
-        LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(&rotation, value);
+        LoadRotateMatrixEuler__FP6VECTORP7MATRIX3((MATRIX3 *)&rotation, value);
         __as__6VECTORG9VU_VECTOR(&dest->row[3], pxf->mat.row[3]);
         *(MATRIX3Q *)dest = rotation;
         dest->mat[3][3] = 1.0f;

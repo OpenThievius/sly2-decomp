@@ -3,12 +3,13 @@
 #include "cref.h"
 #include "refsplice.h"
 #include "cref_api.h"
-extern "C" QW PosClosestOnCrv(BASIC *, QW);
+struct CRV;
+extern "C" QW PosClosestOnCrv(CRV *pcrv, QW pos);
 extern "C" CRef RefCallPosClosestOnCrv(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {2};
     VECTOR pos;
     CRef ref = RefSetArgsFromSplice(1, args, aotyp, &pos);
-    SetScriptValueVectorByValue(&ref, PosClosestOnCrv(object, *(QW *)&pos));
+    SetScriptValueVectorByValue(&ref, PosClosestOnCrv((CRV *)object, *(QW *)&pos));
     return ref;
 }

@@ -5,8 +5,8 @@
 #define RHYTHM_DEMONSTRATING 1 /* the dancers show the moves (UpdateRhythm) */
 #define HANDS_OFF_ALL 3
 
-void ClearHandsOff(void *, s32);
-void SetHandsOff(void *, s32);
+void ClearHandsOff(struct SW *psw, int grf);
+void SetHandsOff(struct SW *psw, int grf);
 extern char g_sw[];
 
 /* Changes what the game is doing and drops its cues; the player has no control while it demonstrates. */

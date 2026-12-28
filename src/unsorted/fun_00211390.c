@@ -1,8 +1,9 @@
 #include "types.h"
+struct SUBTITLE;
 
-s32 func_002277D0(s32 *, s32);
+void func_002277D0(struct SUBTITLE *psubtitle, char *pchDestination);
 extern s32 g_subtitle;
 
-void func_00211390(s32 arg0) {
-    func_002277D0(&g_subtitle, arg0);
+void func_00211390(char *pchDestination) {
+    func_002277D0(&g_subtitle, pchDestination);
 }

@@ -15,8 +15,9 @@ struct LO;
 LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 struct ASEGA *PasegaEnsureAseg__FP4ASEGP3ALO4SEEKffi(ASEG *, void *, SEEK, float, float, int);
 void TriggerRsmg(void *, int, void *, void *, int);
-void StartJsg(void *, LO *);
-void ApplyTaskStateRequests(void *, int, void *, void *);
+void StartJsg(struct JSG *pjsg, LO *ploSubject);
+struct TASKSTATEREQUEST;
+void ApplyTaskStateRequests(void *unused, s32 crequest, struct TASKSTATEREQUEST *arequest, struct LO *ploContext);
 }
 /* plays the segments of the button's on list (iash 0) or off list (iash 1), each on the object it names */
 extern "C" void RunBtnAsegs(BTN *pbtn, int iash)
@@ -47,7 +48,7 @@ extern "C" void RunBtnAsegs(BTN *pbtn, int iash)
     TriggerRsmg(&g_sw, pbtn->crsmg, pbtn->arsmg, pbtn->pbutton, iash == 0);
     if (iash == 0) {
         if (pbtn->pjsg != 0)
-            StartJsg(pbtn->pjsg, pbtn->pjsgSubject);
-        ApplyTaskStateRequests(g_jobmgr, pbtn->ctaskreq, pbtn->ataskreq, pbtn->pbutton);
+            StartJsg((struct JSG *)pbtn->pjsg, pbtn->pjsgSubject);
+        ApplyTaskStateRequests(g_jobmgr, pbtn->ctaskreq, (TASKSTATEREQUEST *)pbtn->ataskreq, pbtn->pbutton);
     }
 }

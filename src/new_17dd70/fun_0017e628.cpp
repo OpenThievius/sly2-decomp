@@ -1,6 +1,6 @@
 #include "sly2.h"
 #include "goals.h"
-extern "C" GOAL *PushStepGoal(STEP *, int);
+extern "C" struct GOAL *PushStepGoal(struct STEP *pstep, s32 type);
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
 extern "C" void func_0017E628(GOALFOLLOWROUTE *pgoal)

@@ -2,9 +2,9 @@
 #include "guardview.h"
 #include "sly2.h"
 
-QW ConvertAloPos(struct SO *paloFrom, struct STEPVIEW *paloTo, QW pos);
+QW ConvertAloPos(struct LO *from, struct LO *to, QW position);
 void LoadPoFromBrx(void *, struct BufferedStream *);
-f32 *func_001F8300(struct STEPVIEW *pstep);
+struct LINK *func_001F8300(struct SO *palo);
 extern QW g_2a2dd0;
 
 void LoadStepFromBrx(struct STEPVIEW *pstep, struct BufferedStream *pbis) {

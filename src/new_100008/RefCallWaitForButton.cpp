@@ -4,7 +4,8 @@
 
 struct BASIC;
 extern "C" const ARGTYPES<2> RO_002A3E38;
-extern "C" void AddSeqRecordWaitForButton(BASIC *, int, int);
+struct JSG;
+extern "C" void AddSeqRecordWaitForButton(JSG *jsg, int button, int oidPlayer);
 
 extern "C" CRef RefCallWaitForButton(BASIC *object, int count, CRef *args)
 {
@@ -14,6 +15,6 @@ extern "C" CRef RefCallWaitForButton(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(2, args, &aotyp, &arg0, &arg1);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddSeqRecordWaitForButton(object, arg0, arg1);
+    AddSeqRecordWaitForButton((JSG *)object, arg0, arg1);
     return ref;
 }

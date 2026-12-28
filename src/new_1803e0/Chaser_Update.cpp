@@ -28,7 +28,7 @@ int FFindPathzoneCrv(PATHZONE *, QW, QW, CRV *);
 void FindCrvClosestPointFromS(CRV *, QW, float, CONSTR *, QW *, QW *, float *, float *);
 f32 SMaxCrv(struct CRV *crv);
 float GetSuck(DIFFICULTY *);
-int CploFindSwObjectsByClass(SW *, int, int, int, int, SO **);
+int CploFindSwObjectsByClass(SW *psw, int grffso, int cid, LO *ploContext, int cploMax, LO **aplo);
 float atan2f(float, float);
 float RadNormalize__Ff(float);
 extern DIFFICULTY g_difficulty;
@@ -160,7 +160,7 @@ extern "C" void Chaser_Update(CHASER *pchaser)
             * GLimitLm(&g_2bbb60, GEvaluateClq(&D_FLT_002BE830, suck)) * pchaser->field_0x338;
         QW velocity = VectorScaleX(direction.q, VectorHolderFromFloat(speed).m_q);
         SO *apso[CHASERS_MAX];
-        int cpso = CploFindSwObjectsByClass(&g_sw, 0x105, CID_CHASER, 0, CHASERS_MAX, apso);
+        int cpso = CploFindSwObjectsByClass(&g_sw, 0x105, CID_CHASER, 0, CHASERS_MAX, (LO **)apso);
         for (int ipso = 0; ipso < cpso; ipso++) {
             SO *pso = apso[ipso];
             if (pso != pchaser && pso->poxa != pchaser->poxa) {

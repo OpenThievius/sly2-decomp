@@ -1,11 +1,14 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "goals.h"
 #include "sly2.h"
+struct GOAL;
 
-void GoalGotoTarget_SetState(struct GOAL *pgoal, s32 state);
+struct GOALGOTOTARGET;
+
+void GoalGotoTarget_SetState(struct GOALGOTOTARGET *pgoal, int state);
 void Goal_Activate(struct GOAL *pgoal);
 
 void func_0017C6A0(struct GOAL *pgoal) {
     Goal_Activate(pgoal);
-    GoalGotoTarget_SetState(pgoal, 0);
+    GoalGotoTarget_SetState((struct GOALGOTOTARGET *)pgoal, 0);
 }

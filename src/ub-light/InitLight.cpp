@@ -1,7 +1,7 @@
 #include "light.h"
 #include "sw.h"
 extern "C" void InitXfm(LIGHT *);
-extern "C" void SetAloFreezeMode(LIGHT *, int);
+extern "C" void SetAloFreezeMode(LO *plo, int freezeMode);
 extern "C" void InitLight(LIGHT *light)
 {
     InitXfm(light);

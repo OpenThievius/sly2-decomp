@@ -85,7 +85,7 @@ struct Continuation { s64 value; } __attribute__((packed));
 extern "C" void QueueSwCallbackOnce(s32 *, BARRIER *, PMFARG, s32);
 
 struct XP;
-extern "C" void AdjustSoNewXp(BARRIER *, XP *, int);
+extern "C" void AdjustSoNewXp(struct SO *pso, struct XP *pxp, int ixpd);
 
 extern "C" s32 g_sw_132238;
 

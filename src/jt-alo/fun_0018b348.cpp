@@ -4,7 +4,7 @@
 #include "asega.h"
 #include "vu0inline.h"
 extern "C" float TFindAsegLabel__FP4ASEG3OID(void *, int);
-extern "C" void PredictAsegEffect(void *, float, SLY *, float, void *, void *, MATRIX4 *, MATRIX4 *);
+extern "C" void PredictAsegEffect(ASEG *paseg, ALO *paloRoot, float t, float svt, XF *pxfLeaf, XF *pxfBasis, MATRIX4 *pmat, MATRIX4 *pmatRate);
 extern "C" QW DecomposeRotateMatrixEuler(MATRIX4 *);
 extern "C" MATRIX4 InvertMatrix4Affine(MATRIX4 *);
 extern "C" void func_0018B348(SLY *psly)
@@ -16,11 +16,11 @@ extern "C" void func_0018B348(SLY *psly)
         return;
     float t = TFindAsegLabel__FP4ASEG3OID(psly->pasegLook, 0x167);
     psly->tLookLabel = t;
-    PredictAsegEffect(psly->pasegLook, t, psly, 0.0f, ((SO *)psly->apartHide[1])->pxfRoot, psly->pxfRoot, &matPart, 0);
+    PredictAsegEffect(psly->pasegLook, (ALO *)psly, t, 0.0f, ((SO *)psly->apartHide[1])->pxfRoot, psly->pxfRoot, &matPart, 0);
     psly->posLookPart = matPart.row[3];
-    PredictAsegEffect(psly->pasegLook, psly->tLookLabel, psly, 0.0f, psly->field_0x19CC, psly->pxfRoot, &matReach, 0);
+    PredictAsegEffect(psly->pasegLook, (ALO *)psly, psly->tLookLabel, 0.0f, psly->field_0x19CC, psly->pxfRoot, &matReach, 0);
     psly->posLookReach = matReach.row[3];
-    PredictAsegEffect(psly->pasegLook, psly->tLookLabel, psly, 0.0f, psly->pxfCane, psly->pxfRoot, &matCane, 0);
+    PredictAsegEffect(psly->pasegLook, (ALO *)psly, psly->tLookLabel, 0.0f, psly->pxfCane, psly->pxfRoot, &matCane, 0);
     psly->posLookCane = matCane.row[3];
     psly->eulLookCane = DecomposeRotateMatrixEuler(&matCane);
     MATRIX4 matInv = InvertMatrix4Affine(&matCane);

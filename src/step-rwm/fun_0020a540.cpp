@@ -2,7 +2,7 @@
 #include "sly2.h"
 #include "stepguard.h"
 #include "goals.h"
-extern "C" GOALBRAIN *GoalStack_PgoalFind(GOALSTACK *, int);
+extern "C" GOAL *GoalStack_PgoalFind(GOALSTACK *stack, int cid);
 extern "C" void GoalBrain_SetCommand(GOALBRAIN *, GOALCMD *);
 
 extern "C" void func_0020A540(STEPGUARD *pguard, int variant)
@@ -11,7 +11,7 @@ extern "C" void func_0020A540(STEPGUARD *pguard, int variant)
         return;
     pguard->field_0x2E8 = variant;
     memset(pguard->scratch, 0, 0xC);
-    GOALBRAIN *pgoal = GoalStack_PgoalFind(pguard->pgoalstack(), GOALCID_Brain);
+    GOALBRAIN *pgoal = (GOALBRAIN *)GoalStack_PgoalFind(pguard->pgoalstack(), GOALCID_Brain);
     if (pgoal != 0) {
         int kind = pgoal->cmd.type;
         if (kind == GOALCMDK_Idle) {

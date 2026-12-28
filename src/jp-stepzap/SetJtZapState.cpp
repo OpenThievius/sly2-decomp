@@ -25,7 +25,7 @@ struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 struct LO;
 s128 PosLoWorld(LO *plo);
-float RadYawSo(void *);
+float RadYawSo(SO *pso);
 float atan2f(float, float);
 struct STEP;
 void SetStepRadTarget(STEP *pstep, float rad);

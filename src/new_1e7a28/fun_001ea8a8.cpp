@@ -2,14 +2,15 @@
 #include "palette.h"
 #include "rgba.h"
 #include "alloc.h"
-extern "C" void ReadBufferedStreamBytes(void *, int, void *);
+struct BufferedStream;
+extern "C" void ReadBufferedStreamBytes(BufferedStream *stream, int byteCount, void *destination);
 extern "C" void SkipBufferedStreamBytes(void *, int);
 extern "C" int IsCurrentLevelListed(int count, short *ids);
 extern "C" PALETTE *PidFindInIdTableB_1ed5d0(int);
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 extern "C" void FilterColorRgba8_1ed278(RGBA *);
 
-extern "C" void func_001EA8A8(void *pbis, PALETTE *ppalette)
+extern "C" void func_001EA8A8(BufferedStream *pbis, PALETTE *ppalette)
 {
     ReadBufferedStreamBytes(pbis, 0x10, ppalette);
     unsigned cb = ppalette->cword * sizeof(u32);

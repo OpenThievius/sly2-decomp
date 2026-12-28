@@ -3,7 +3,8 @@
 #include "refsplice.h"
 
 struct BASIC;
-extern "C" void AddSeqRecordSetContext(BASIC *, int);
+struct JSG;
+extern "C" void AddSeqRecordSetContext(JSG *jsg, int oidContext);
 
 extern "C" CRef RefCallSetContext(BASIC *object, int count, CRef *args)
 {
@@ -12,6 +13,6 @@ extern "C" CRef RefCallSetContext(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(1, args, aotyp, &oid);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddSeqRecordSetContext(object, oid);
+    AddSeqRecordSetContext((JSG *)object, oid);
     return ref;
 }

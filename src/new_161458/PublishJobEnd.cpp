@@ -2,15 +2,15 @@
 #include "job.h"
 
 struct CAMERAFOLLOW;
-struct AUTOSAVE;
 
 extern "C" {
 void SetTaskState(TASK *ptask, s32 state);
 void StopJobIfCurrent(struct JOB *pjob);
-void TryAutosave(AUTOSAVE *pautosave, s32 arg1);
+struct SAVE;
+void TryAutosave(SAVE *save, int force);
 void bevy_camera_follow_activity(void *mgr, int event, void *arg);
 extern CAMERAFOLLOW g_jobmgr;
-extern AUTOSAVE g_save;
+extern SAVE g_save;
 
 void PublishJobEnd(JOB *pjob) {
     if (pjob->field_0x78 == 0) {

@@ -2,7 +2,8 @@
 #include "cref.h"
 #include "refsplice.h"
 
-extern "C" void AddGuardPriorityClass(void *, int);
+struct STEPGUARD;
+extern "C" void AddGuardPriorityClass(STEPGUARD *guard, int cid);
 
 extern "C" CRef func_00103520(void *object, int count, CRef *args)
 {
@@ -11,6 +12,6 @@ extern "C" CRef func_00103520(void *object, int count, CRef *args)
     RefSetArgsFromSplice(1, args, aotyp, &cid);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddGuardPriorityClass(object, cid);
+    AddGuardPriorityClass((STEPGUARD *)object, cid);
     return ref;
 }

@@ -2,7 +2,7 @@
 #include "types.h"
 #include "splicenodes.h"
 
-void CFrame_DeletingDestructor(struct CFrame *, s32);
+void CFrame_DeletingDestructor(struct CFrame *pframe, unsigned grf);
 
 void CFramePtr_Assign(struct CFrame **pptr, struct CFrame *frame) {
     struct CFrame *old;

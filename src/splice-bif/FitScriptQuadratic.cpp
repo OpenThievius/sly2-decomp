@@ -3,7 +3,7 @@
 struct CFrame;
 struct CLQ;
 extern "C" CRef CRef_RefCoerceF32(CRef *);
-extern "C" void FitQuadraticCurve(float, float, float, float, CLQ *);
+extern "C" void FitQuadraticCurve(CLQ *clq, float atZero, float atOne, float end, float atEnd);
 
 // Script built-in: the quadratic fitted through its four numbers (the values at 0 and 1, then a third point's position and value).
 extern "C" CRef FitScriptQuadratic(int count, CRef *arguments, CFrame *frame)
@@ -18,7 +18,7 @@ extern "C" CRef FitScriptQuadratic(int count, CRef *arguments, CFrame *frame)
         CRef thirdPosition = CRef_RefCoerceF32(&arguments[2]);
         float position = thirdPosition.m_tag.m_g;
         CRef thirdValue = CRef_RefCoerceF32(&arguments[3]);
-        FitQuadraticCurve(atZero, atOne, position, thirdValue.m_tag.m_g, result.m_tag.m_pclq);
+        FitQuadraticCurve(result.m_tag.m_pclq, atZero, atOne, position, thirdValue.m_tag.m_g);
     }
     return result;
 }

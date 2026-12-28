@@ -1,8 +1,9 @@
 #include "sly2.h"
 #include "xp.h"
+struct SW;
 extern "C" void func_001F5078(void);
-extern "C" void FreeSwMqList__FP2SWP2MQ(void *, XP *);
-extern "C" char g_sw;
+extern "C" void FreeSwMqList__FP2SWP2MQ(SW *psw, XP *pxp);
+extern "C" SW g_sw;
 
 extern "C" void func_001F4DA8(SO *a, SO *b, XP **link)
 {

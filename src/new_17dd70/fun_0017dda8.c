@@ -1,12 +1,13 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "goals.h"
+struct GOAL;
 
-void Goal_Activate(struct GOALFLEE *pgoal);
+void Goal_Activate(struct GOAL *pgoal);
 void GoalFlee_SetState(struct GOALFLEE *pgoal, s32 newState);
-void SetGuardAlertObject(struct STEPGUARD *pguard, struct LO *ptarget);
+void SetGuardAlertObject(struct STEPGUARDVIEW *pguard, struct BASIC *pbasicAlert);
 
 void func_0017DDA8(struct GOALFLEE *pgoal) {
-    Goal_Activate(pgoal);
+    Goal_Activate((struct GOAL *)pgoal);
     GoalFlee_SetState(pgoal, 0);
     SetGuardAlertObject(pgoal->pstep, pgoal->ptarget);
 }

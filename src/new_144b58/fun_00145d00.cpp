@@ -2,7 +2,7 @@
 #include "goals.h"
 #include "jt.h"
 extern "C" {
-void Goal_Activate(GOAL *);
+void Goal_Activate(GOAL *pgoal);
 void func_00146158(struct GOALPARTNERATTACK *pgoal, s32 state);
 void func_00145D00(GOALPARTNERATTACK *pgoal) {
     Goal_Activate(pgoal);

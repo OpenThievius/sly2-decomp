@@ -13,7 +13,7 @@ void func_0020D1C8(GUARDDAMAGE *);
 void EnableFallCheck(FALLCHECK *);
 struct LO;
 s128 PosLoWorld(LO *plo);
-float RadYawSo(STEPGUARD *);
+float RadYawSo(SO *pso);
 struct STEP;
 void SetStepRadTarget(STEP *pstep, float rad);
 u64 GrfsgsFromSgs(int sgs);

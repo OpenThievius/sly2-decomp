@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "vehicle.h"
+struct LO;
 
 struct SO;
-QW ConvertAloPos(struct SO *, s64, QW);
+QW ConvertAloPos(struct LO *from, struct LO *to, QW position);
 void ExtendSoBounds(struct SO *, QW, f32);
 void UpdateSoBounds(struct SO *);
 
@@ -14,7 +15,7 @@ void UpdateVehicleBounds(struct VEHICLE *vehicle) {
         do {
             QW pos;
             index += 1;
-            pos = ConvertAloPos((struct SO *)vehicle, 0, wheel->pos);
+            pos = ConvertAloPos((struct LO *)vehicle, 0, wheel->pos);
             ExtendSoBounds((struct SO *)vehicle, pos, wheel->radius);
             wheel += 1;
         } while (index < vehicle->cwheel);

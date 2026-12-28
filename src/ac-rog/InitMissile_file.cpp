@@ -18,6 +18,7 @@
 #include "ps2inline.h"
 #include "lsg.h"
 #include "util_splice_bif_api.h"
+#include "soproperty.h"
 
 /* The bomb family (classes our names): BOMB is bomb.h's; MISSILE is a BOMB, ROV and TARMISS are MISSILEs, as their Init functions chain. */
 
@@ -53,11 +54,11 @@ void InitMissile(MISSILE *missile) {
 struct BufferedStream;
 extern "C" void CSo_LoadFromBrx(SO *, BufferedStream *);
 
-extern "C" void SetSoProperties(s32, s32, s32 *);
+extern "C" void SetSoProperties(SO *pso, int cproperty, const SOPROPERTY *aproperty);
 
-extern s32 D_002C0258;
+extern SOPROPERTY D_002C0258;
 
-extern "C" void func_001B1E00(s32 object, BufferedStream *pbis) {
+extern "C" void func_001B1E00(SO *object, BufferedStream *pbis) {
     CSo_LoadFromBrx((SO *)object, pbis);
     SetSoProperties(object, 1, &D_002C0258);
 }
@@ -66,13 +67,13 @@ extern "C" void RemoveSoLoHierarchy(SO *pso);
 
 void ApplyAsegToHandle(int, void *, int, void *, float, float);
 
-void ReleaseAct(void *);
+extern "C" void ReleaseAct(ACT **ppact);
 
 extern "C" void func_001B1E38(MISSILE *pmissile)
 {
     RemoveSoLoHierarchy(pmissile);
     ApplyAsegToHandle(0, pmissile, 0, &pmissile->pasega, 0.0f, 1.0f);
-    ReleaseAct(&pmissile->actbank);
+    ReleaseAct((ACT **)&pmissile->actbank);
 }
 
 extern "C" void ApplyAsegToHandle(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega);
@@ -88,13 +89,13 @@ extern "C" void FireMissile(MISSILE *pmissile, LO *target, VECTOR *pposTarget)
 }
 
 struct LOOKAT;
-void ReleaseAct(LOOKAT **pplookat);
+void ReleaseAct(ACT **ppact);
 
-extern "C" void func_0013B250(MISSILE *, LO *);
+extern "C" void func_0013B250(BOMB *pbomb, LO *plo);
 
 extern "C" void StickTrigBomb(MISSILE *pmissile, LO *plo) {
     func_0013B250(pmissile, plo);
-    ReleaseAct(&pmissile->actbank);
+    ReleaseAct((ACT **)&pmissile->actbank);
 }
 
 extern "C" int FIgnoreBombIntersection(BOMB *, LO *);

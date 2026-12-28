@@ -15,9 +15,9 @@ extern "C" void GoalGoto_SetState(GOALGOTO *, int);
 extern "C" int func_001792E8(GOALFOLLOWCRVANIM *);
 struct CRV;
 extern "C" f32 SMaxCrv(struct CRV *crv);
-extern "C" void GetPathPosFromS(void *, float, void *, void *);
-extern "C" int func_0017E570(GOAL *);
-extern "C" int func_0017EAE8(GOAL *);
+extern "C" void GetPathPosFromS(struct CRV *pcrv, QW *ppos, QW *pnormTangent, f32 s);
+extern "C" s32 func_0017E570(struct GOALFOLLOWROUTE *pgoal);
+extern "C" int func_0017EAE8(GOALSNAPTOPOINT *pgoal);
 extern "C" void GoalGoto_Replan(GOALGOTO *);
 extern "C" void GoalGoto_Update(GOALGOTO *goal)
 {
@@ -40,18 +40,18 @@ extern "C" void GoalGoto_Update(GOALGOTO *goal)
                 float max = SMaxCrv(follow->pcrv);
                 goal->targetSnap.pcrv = 0;
                 goal->targetSnap.plo = 0;
-                GetPathPosFromS(follow->pcrv, ahead < max ? ahead : max, &goal->targetSnap.pos, 0);
+                GetPathPosFromS(follow->pcrv, &goal->targetSnap.pos, 0, ahead < max ? ahead : max);
                 ((VECTOR *)&goal->targetSnap.pos)->z = ((VECTOR *)goal->pstep->ppos)->z;
                 GoalGoto_SetState(goal, GOALGOTOSTATE_Snap);
             }
             break;
         }
         case GOALGOTOSTATE_FollowRoute:
-            if (func_0017E570(goal->pgoalChild))
+            if (func_0017E570((GOALFOLLOWROUTE *)goal->pgoalChild))
                 GoalGoto_Replan(goal);
             break;
         case GOALGOTOSTATE_Snap:
-            if (func_0017EAE8(goal->pgoalChild))
+            if (func_0017EAE8((GOALSNAPTOPOINT *)goal->pgoalChild))
                 GoalGoto_Replan(goal);
             break;
         }

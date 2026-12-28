@@ -3,7 +3,7 @@
 #include "soproperty.h"
 extern "C" {
 struct BufferedStream;
-void LoadStepFromBrx(STEP *step, BufferedStream *pbis);
+void LoadStepFromBrx(STEP *pstep, struct BufferedStream *pbis);
 struct SO;
 void SetSoProperties(SO *pso, int cproperty, const SOPROPERTY *aproperty);
 extern SOPROPERTY D_002BE990[173];

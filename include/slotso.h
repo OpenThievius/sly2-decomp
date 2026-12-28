@@ -48,7 +48,7 @@ struct SLOTSO : SO {
     /* 0x178 */ f32 duWander;          /* func_001B0D90 */
     /* 0x17C */ SLOTDEF aslot[6];      /* InitSlotSo fills six entries (oid -1, def from a table); entry 3's second word is the
                                        field_0x1A4 of HandleSlotSoMessage (compared with word 0x14 of the message's ACT) */
-    /* 0x1C4 */ struct ACT *pactAnim;  /* UpdateSlotSo */
+    /* 0x1C4 */ struct ASEGA *pactAnim; /* UpdateSlotSo */
     /* 0x1C8 */ void *field_0x1C8;    /* FAbsorbSlotSoWkr: an object whose slot-51 entry it calls with an event */
     /* 0x1CC */ f32 field_0x1CC;      /* InitSlotSo sets it to 300 */
     /* 0x1D0 */ f32 field_0x1D0;      /* InitSlotSo sets it to 1000 */

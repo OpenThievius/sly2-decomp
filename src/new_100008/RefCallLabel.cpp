@@ -1,7 +1,8 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-extern "C" void AddSeqRecordLabel(BASIC *, int);
+struct JSG;
+extern "C" void AddSeqRecordLabel(JSG *jsg, int label);
 
 extern "C" CRef RefCallLabel(BASIC *object, int count, CRef *args)
 {
@@ -10,6 +11,6 @@ extern "C" CRef RefCallLabel(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(1, args, aotyp, &oid);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddSeqRecordLabel(object, oid);
+    AddSeqRecordLabel((JSG *)object, oid);
     return ref;
 }

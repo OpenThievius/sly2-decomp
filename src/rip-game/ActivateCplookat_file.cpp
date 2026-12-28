@@ -23,7 +23,7 @@ extern "C" void ActivateCplookat(struct CPLOOKAT *policy, s32 second, s32 first)
 }
 
 extern "C" {
-void UpdateCplcy(CPLOOKAT *, CPDEFI *, JOY *);
+void UpdateCplcy(struct CPLCY *pcplcy, struct CPDEFI *pcpdefi, struct JOY *pjoy);
 s128 PosLoWorld(LO *plo);
 ROWS3 LoadLookAtMatrix(QW);
 QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);

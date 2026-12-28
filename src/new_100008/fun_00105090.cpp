@@ -2,7 +2,8 @@
 #include "cref.h"
 #include "refsplice.h"
 struct BASIC;
-extern "C" void SetButtonRsmg(BASIC *, int fOnTrigger, int oidRoot, int oidSM, int oidGoal);
+struct BUTTON;
+extern "C" void SetButtonRsmg(BUTTON *pbutton, int fOnTrigger, int oidRoot, int oidSM, int oidGoal);
 extern const ARGTYPES<4> RO_002A3BF8;
 
 extern "C" CRef func_00105090(BASIC *object, int count, CRef *args)
@@ -15,6 +16,6 @@ extern "C" CRef func_00105090(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(4, args, &aotyp, &fOnTrigger, &oidRoot, &oidSM, &oidGoal);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    SetButtonRsmg(object, fOnTrigger, oidRoot, oidSM, oidGoal);
+    SetButtonRsmg((BUTTON *)object, fOnTrigger, oidRoot, oidSM, oidGoal);
     return ref;
 }

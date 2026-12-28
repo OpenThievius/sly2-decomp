@@ -8,7 +8,7 @@
 #include "meter.h"
 extern "C" {
 extern SW g_sw;
-BLOT *PloFindSwObject_thunk(SW *, int, int, int);
+LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 PO *PpoSwFocusBase(SW *);
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
@@ -19,7 +19,7 @@ void PlayBlotSpriteLabel(BLOT *, int);
 // Finds the meter's blot and, when the focus is a player character, shows that character's health and power at once.
 void InitMeter(METER *meter)
 {
-    BLOT *blot = PloFindSwObject_thunk(&g_sw, 0x405, 0x36B, 0);
+    BLOT *blot = (BLOT *)PloFindSwObject_thunk(&g_sw, 0x405, 0x36B, 0);
     meter->state = METERSTATE_Hidden;
     meter->pjt = 0;
     meter->pblot = blot;

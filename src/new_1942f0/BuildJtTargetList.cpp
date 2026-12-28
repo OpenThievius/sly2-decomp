@@ -10,18 +10,18 @@
 extern SW g_sw;
 #endif
 
-/* the HUD label of the object with oid 0x624 (PAL's text ids are shifted) */
+/* the HUDLABEL label of the object with oid 0x624 (PAL's text ids are shifted) */
 #ifdef VERSION_EU
 #define POOL_LABEL 0x126
 #else
 #define POOL_LABEL 0x125
 #endif
 
-struct HUD;
+struct HUDLABEL;
 struct POOLO { u8 unknown_0x0[0x18]; s32 oid; };
 
 extern SW g_sw;
-extern HUD g_hudlabel;
+extern HUDLABEL g_hudlabel;
 #ifdef __mips__
 extern DL g_sw_dlTarget;
 #else
@@ -81,10 +81,10 @@ void InsertTargetCandidate(void *pv, JT *pjt, QW posFrom, LO *plo, TARGET *ptarg
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 void EmitTargetSparkles(SW *, JT *, int, TGT *);
-int func_001DA5B0(HUD *);
+s32 func_001DA5B0(struct HUDLABEL *phudlabel);
 POOLO *PpoolFromLoClone(LO *);
-void ClearHudLabel(HUD *, int);
-void ShowHudLabel(float, HUD *, int);
+void ClearHudLabel(HUDLABEL *phudlabel, int label);
+void ShowHudLabel(HUDLABEL *phudlabel, int label, float tHold);
 }
 
 static inline int FFarFrom(QW pos, QW posOther)
@@ -162,7 +162,7 @@ extern "C" void BuildJtTargetList(void *pv, JT *pjt, int grf)
                 if (idLabel == -1)
                     ClearHudLabel(&g_hudlabel, g_sw.field_0x4740);
                 else
-                    ShowHudLabel(-1.0f, &g_hudlabel, idLabel);
+                    ShowHudLabel(&g_hudlabel, idLabel, -1.0f);
                 g_sw.field_0x4740 = idLabel;
             }
         }

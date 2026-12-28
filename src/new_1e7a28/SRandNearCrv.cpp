@@ -6,7 +6,7 @@
 
 extern "C" {
 f32 SMaxCrv(struct CRV *crv);
-float SWrapCrv(float, CRV *);
+float SWrapCrv(CRV *crv, float s);
 float GRandInRange(float, float);
 extern int g_2c3650;
 }
@@ -51,6 +51,6 @@ float SRandNearCrv(CRV *pcrv, float s, float ds)
     g = g * 0.5f + 0.5f;
     float sRand = (1.0f - g) * range.gMin + g * range.gMax;
     if (pcrv->closed)
-        sRand = SWrapCrv(sRand, pcrv);
+        sRand = SWrapCrv(pcrv, sRand);
     return sRand;
 }

@@ -2,7 +2,7 @@
 #include "sly2.h"
 #include "stepguard.h"
 #include "goals.h"
-extern "C" void Goal_Activate(void*);
+extern "C" void Goal_Activate(GOAL *pgoal);
 extern "C" void func_0017A8C8(GOALB0 *pgoal, int state);
 extern "C" void ClearGuardPathMode(STEPGUARD *pguard);
 struct AIMSTATE;

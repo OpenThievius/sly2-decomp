@@ -13,12 +13,12 @@
 /* the first curve of a camera step (TNFN in tnfn.h, whose CLQ clashes with clq.h's) */
 struct TNFNOFFSET { u8 unknown_0x0[0x10]; /* 0x10 */ f32 g0; };
 extern SMP D_002BF348;
-extern "C" float RadYawSo(JT *);
+extern "C" float RadYawSo(JT *pso);
 struct BASIC;
 extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 extern "C" f32 SMaxCrv(struct CRV *crv);
 extern "C" f32 SMinCrv(struct CRV *crv);
-extern "C" void GetPathPosFromS(CRV *, float, QW *, int);
+extern "C" void GetPathPosFromS(struct CRV *pcrv, QW *ppos, QW *pnormTangent, f32 s);
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
 extern "C" MATRIX3Q *PmatLoWorld(JT *);
@@ -65,7 +65,7 @@ extern "C" void GetAttachCpdefi(ATTACH *pattach, CPDEFI *pcpdefi)
                     s = s > sMin ? s : sMin;
                 }
             }
-            GetPathPosFromS(pcrv, s, (QW *)&pattach->posTarget, 0);
+            GetPathPosFromS(pcrv, (QW *)&pattach->posTarget, 0, s);
             pattach->posTarget.z += 125.0f;
         } else {
             if (pattach->field_0x2C == 1) {

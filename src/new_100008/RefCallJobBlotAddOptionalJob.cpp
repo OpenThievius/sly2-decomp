@@ -1,7 +1,8 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-extern "C" void JobBlot_AddOptionalJob(BASIC *, int job);
+struct Blot;
+extern "C" void JobBlot_AddOptionalJob(Blot *blot, int job);
 
 extern "C" CRef RefCallJobBlotAddOptionalJob(BASIC *object, int count, CRef *args)
 {
@@ -10,6 +11,6 @@ extern "C" CRef RefCallJobBlotAddOptionalJob(BASIC *object, int count, CRef *arg
     RefSetArgsFromSplice(1, args, aotyp, &job);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    JobBlot_AddOptionalJob(object, job);
+    JobBlot_AddOptionalJob((Blot *)object, job);
     return ref;
 }

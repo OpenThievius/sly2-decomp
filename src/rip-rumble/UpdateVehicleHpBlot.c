@@ -1,6 +1,6 @@
 #include "types.h"
 #include "vehicle.h"
-int SeekBlotLabel(struct BLOT *, int, float);
+void SeekBlotLabel(float fraction, struct BLOT *blot, int label);
 void UpdateVehicleHpBlot(struct VEHICLE *vehicle) {
     struct BLOT *blot = vehicle->pblot;
     float fraction;
@@ -9,6 +9,6 @@ void UpdateVehicleHpBlot(struct VEHICLE *vehicle) {
         if (vehicle->fHpInverted != 0) {
             fraction = 1.0f - fraction;
         }
-        SeekBlotLabel(blot, 0x34F, fraction);
+        SeekBlotLabel(fraction, blot, 0x34F);
     }
 }

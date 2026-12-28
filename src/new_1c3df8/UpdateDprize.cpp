@@ -5,7 +5,7 @@
 #include "ps2inline.h"
 
 extern "C" {
-void UpdateSo(DPRIZE *);
+void UpdateSo(SO *pso);
 void func_001C6308(DPRIZE *);
 void CheckDprizeBounce(DPRIZE *);
 void CheckDprizeCollect(DPRIZE *);

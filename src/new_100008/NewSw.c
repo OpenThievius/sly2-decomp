@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "factory.h"
 
-void *Sw_Construct(void *);
+struct SW;
+struct SW *Sw_Construct(struct SW *this_);
 
 void *NewSw(void)
 {

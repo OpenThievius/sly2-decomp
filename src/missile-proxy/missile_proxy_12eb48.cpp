@@ -15,12 +15,11 @@
 extern "C" {
 void InitXfm(XFM *pxfm);
 
-struct LOFREEZE;
-void SetAloFreezeMode(LOFREEZE *plo, int freezeMode);
+void SetAloFreezeMode(LO *plo, int freezeMode);
 
 void func_0012EB48(void *pproxy) {
     InitXfm((XFM *)pproxy);
-    SetAloFreezeMode((LOFREEZE *)pproxy, 0);
+    SetAloFreezeMode((LO *)pproxy, 0);
 }
 }
 

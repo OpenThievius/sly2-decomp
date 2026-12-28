@@ -11,7 +11,7 @@ static const unsigned CCHUNK_BEFORE_COLLECT = 4;
 extern "C" {
 struct Gc;
 void CGc_Collect(Gc *gc);
-void *InitSidebagNode(void *);
+GNODE *InitSidebagNode(GNODE *pnode);
 extern void *B_00452138[];
 extern unsigned B_002DD2C4;
 extern char g_2dd598;
@@ -28,7 +28,7 @@ void *PsidebagNew(void)
         }
     }
     SIDEBAG *psidebag = (SIDEBAG *)PvAllocSlotheapImpl(&g_slotheapSidebag);
-    InitSidebagNode(psidebag);
+    InitSidebagNode((GNODE *)psidebag);
     psidebag->pvarb = 0;
     return psidebag;
 }

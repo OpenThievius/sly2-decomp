@@ -7,7 +7,7 @@ struct SOHITVIEW {
     s32 fTouchQueued;
 };
 
-void RemoveSoLoHierarchy(struct SOHITVIEW *pso);
+void RemoveSoLoHierarchy(struct SO *pso);
 
 void func_0017F110(struct SOHITVIEW *pso) {
     RemoveSoLoHierarchy(pso);

@@ -1,16 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "alloc.h"
 #include "bmp.h"
+class BufferedStream;
 extern "C" int g_cbmp;
 extern "C" BMP *g_abmp;
 extern "C" int B_003DCF98;
-extern "C" int ReadBufferedU16(void *);
+extern "C" u16 ReadBufferedU16(BufferedStream *stream);
 extern "C" void *AllocateZeroedBackMemory(ALLOCREQ *);
 extern "C" void LoadBitmap(void *, BMP *);
 
 /* Loads the bitmap table (g_cbmp entries at g_abmp), then leaves in B_003DCF98 the larger of the number of bitmaps of
    bmpk 1 and the number of the others. */
-extern "C" void LoadBitmapsFromBrx(void *pbis)
+extern "C" void LoadBitmapsFromBrx(BufferedStream *pbis)
 {
     g_cbmp = ReadBufferedU16(pbis);
     ALLOCREQ request;

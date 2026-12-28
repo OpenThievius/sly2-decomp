@@ -1,10 +1,10 @@
 #include "sly2.h"
 #include "laser.h"
-extern "C" int FLoHasOid(void *, int);
+extern "C" int FLoHasOid(LO *lo, int oid);
 extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 extern "C" int IMax(int, int);
 
-extern "C" int func_001DE2D8(LASER *plaser, void *plo)
+extern "C" int func_001DE2D8(LASER *plaser, LO *plo)
 {
     int result = 1;
     for (int index = 0; index < plaser->coid; index++) {

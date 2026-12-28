@@ -27,7 +27,8 @@ extern "C" {
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 struct LO;
 s128 PosLoWorld(LO *plo);
-void FindCrvClosestPointAll(CRV *pcrv, QW pos, void *pfn, QW *pposClosest, QW *pnormal, float *pu, float *ps);
+struct CONSTR;
+void FindCrvClosestPointAll(CRV *pcrv, QW pos, CONSTR *pconstr, QW *pposClosest, QW *pnormTangentClosest, float *pu, float *ps);
 void SetHbskHbsks(HBSK *phbsk, int hbsks);
 void UnsubscribeLoObject(BASIC *plo, BASIC *ploTarget);
 void func_00204F78(SO *pso, SO *psoOther, int fAdd);

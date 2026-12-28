@@ -20,8 +20,7 @@ void SetSoProperties(SO *pso, int cproperty, const SOPROPERTY *aproperty);
 struct ACT1;
 ACT1 *CreateXfAct1(ALO *palo, XF *pxf, int priority, int xfk, int mode, QW posTarget);
 void func_0018B348(SLY *);
-struct LOFREEZE;
-void SetAloFreezeMode(LOFREEZE *plo, int freezeMode);
+void SetAloFreezeMode(LO *plo, int freezeMode);
 struct CARRYPART;
 void Carry_InitReach(CARRYPART *pcarry, JT *pjt, void *ppasega);
 struct XF;
@@ -69,7 +68,7 @@ void PostSlyLoad(SLY *psly) {
     psly->field_0x1804 = psly->apartHide[1];
     Carry_InitReach((CARRYPART *)psly->carry, psly, &psly->pasegaJtcs);
     SetJtState(psly, 0, -1);
-    SetAloFreezeMode((LOFREEZE *)psly, 1);
+    SetAloFreezeMode(psly, 1);
     SM *psm = psly->field_0x1D24;
     if (psm != 0) {
         psly->field_0x1D28 = PsmaApplySm(psm, psly->field_0x1D20, -1, 1);

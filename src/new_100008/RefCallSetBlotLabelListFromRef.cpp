@@ -3,7 +3,9 @@
 #include "refsplice.h"
 
 struct BASIC;
-extern "C" int SetBlotLabelListFromRef(BASIC *, CRef *);
+struct BLOT;
+struct LIST;
+extern "C" void SetBlotLabelListFromRef(BLOT *blot, LIST *plist);
 
 extern "C" CRef RefCallSetBlotLabelListFromRef(BASIC *object, int count, CRef *args)
 {
@@ -13,6 +15,6 @@ extern "C" CRef RefCallSetBlotLabelListFromRef(BASIC *object, int count, CRef *a
     RefSetArgsFromSplice(1, args, aotyp, &list);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    SetBlotLabelListFromRef(object, &list);
+    SetBlotLabelListFromRef((BLOT *)object, (LIST *)&list);
     return ref;
 }

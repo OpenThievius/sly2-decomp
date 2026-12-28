@@ -11,7 +11,7 @@
 #include "stepguard.h"
 
 extern "C" {
-void ReleaseAct(ACTVAL **);
+void ReleaseAct(ACT **ppact);
 ACTVAL *CreateXfAct1(SO *, XF *, int, int, int, QW);
 void RecalcSwOxfFilterForObject(SW *, SO *);
 void SetSoCnstrForce(SO *, int);
@@ -53,8 +53,8 @@ extern "C" void SetGadgetObjState(GADGETOBJ *pgadget, int state)
     pgadget->state = state;
     pgadget->field_0x154 = g_2dded0.t;
     pgadget->field_0x158 = -1;
-    ReleaseAct(&pgadget->pactLinear);
-    ReleaseAct(&pgadget->pactAngular);
+    ReleaseAct((ACT **)&pgadget->pactLinear);
+    ReleaseAct((ACT **)&pgadget->pactAngular);
     if (statePrev == 0 || statePrev == 4)
         RecalcSwOxfFilterForObject(&g_sw, pgadget);
     switch (pgadget->state) {

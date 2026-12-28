@@ -3,7 +3,7 @@
 #include "swheaps.h"
 extern "C" void InitXfm(BLIPG *);
 extern "C" void InitDl__FP2DLi(DL *, int);
-extern "C" void SetAloFreezeMode(BLIPG *, int);
+extern "C" void SetAloFreezeMode(LO *plo, int freezeMode);
 
 #define LO_FLAGS_IN_PLACE 1 /* grfSw holds the flags itself; else entry points at them */
 #define LO_FLAGS_BLIPG 0xE

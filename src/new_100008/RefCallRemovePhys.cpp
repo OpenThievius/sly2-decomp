@@ -4,7 +4,8 @@
 
 struct BASIC;
 extern "C" const ARGTYPES<2> RO_002A3C70;
-extern "C" void AddSeqRecordRemovePhys(BASIC *, int, int);
+struct JSG;
+extern "C" void AddSeqRecordRemovePhys(JSG *jsg, int oidObject, int oidGlob);
 
 extern "C" CRef RefCallRemovePhys(BASIC *object, int count, CRef *args)
 {
@@ -14,6 +15,6 @@ extern "C" CRef RefCallRemovePhys(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(2, args, &aotyp, &arg0, &arg1);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddSeqRecordRemovePhys(object, arg0, arg1);
+    AddSeqRecordRemovePhys((JSG *)object, arg0, arg1);
     return ref;
 }

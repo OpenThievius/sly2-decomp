@@ -18,7 +18,7 @@ struct VOLUME;
 extern "C" {
 struct LO;
 s128 PosLoWorld(LO *plo);
-MATRIX3Q *PmatLoWorld(LO *);
+MATRIX4 *PmatLoWorld(LO *plo);
 VEHICLEGUN *func_001D2240(VEHICLE *);
 LO *func_001D22D0(VEHICLE *);
 int FCheckLm__FP2LMf(LM *, float);
@@ -166,7 +166,7 @@ extern "C" void UpdateVehicleAi(VEHICLE *vehicle)
             VEHICLEGUN *gun = func_001D2240(vehicle);
             if (gun != 0) {
                 if (gun->pxf != 0) {
-                    MATRIX3Q mat = *PmatLoWorld(gun->ploMuzzle);
+                    MATRIX3Q mat = *(MATRIX3Q *)PmatLoWorld(gun->ploMuzzle);
                     float radMuzzle = atan2f(((VECTOR *)&mat.row[0])->y, ((VECTOR *)&mat.row[0])->x);
                     QW dof = GetXfDofValue(gun->pxf, &gun->pxf->mat);
                     float radError = __builtin_fabsf(RadNormalize__Ff(radMuzzle - vehicle->aim));
@@ -205,7 +205,7 @@ extern "C" void UpdateVehicleAi(VEHICLE *vehicle)
             if (gun->lmEngage.gMax > 0.0f && vehicle->aiState != VEHICLEAI_Attack)
                 continue;
             if (gun->pxf != 0) {
-                MATRIX3Q mat = *PmatLoWorld(gun->ploMuzzle);
+                MATRIX3Q mat = *(MATRIX3Q *)PmatLoWorld(gun->ploMuzzle);
                 float radMuzzle = atan2f(((VECTOR *)&mat.row[0])->y, ((VECTOR *)&mat.row[0])->x);
                 QW dof = GetXfDofValue(gun->pxf, &gun->pxf->mat);
                 float radError = __builtin_fabsf(RadNormalize__Ff(radMuzzle - vehicle->aim));

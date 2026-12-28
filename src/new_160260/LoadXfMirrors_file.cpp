@@ -7,7 +7,6 @@
 #include "m2c_macros.h"
 #include "xfmirror.h"
 
-struct Bis;
 
 #include "so.h"
 #include "xf.h"
@@ -20,21 +19,21 @@ struct Bis;
 
 extern XF g_xfIdentity; // the identity transform
 
-extern "C" int ReadBufferedS8(Bis *);
+extern "C" int ReadBufferedS8(BufferedStream *stream);
 
-extern "C" int ReadBufferedS16(Bis *);
+extern "C" int ReadBufferedS16(BufferedStream *stream);
 
 extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 
 extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 
-static inline XF *ReadXf(SO *palo, Bis *pbis)
+static inline XF *ReadXf(SO *palo, BufferedStream *pbis)
 {
     return (XF *)palo->PxfFromRef(ReadBufferedS16(pbis));
 }
 
 // Reads the mirrors of an object's transforms from the stream.
-extern "C" void LoadXfMirrors(SO *palo, Bis *pbis)
+extern "C" void LoadXfMirrors(SO *palo, BufferedStream *pbis)
 {
     int count = ReadBufferedS8(pbis);
     if (count > 0) for (int cmirror = count; cmirror != 0; --cmirror) {

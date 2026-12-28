@@ -921,11 +921,12 @@ extern "C" char g_sw_1A6CA8[];
 /* the parent, root slot and grfo words of an LO, with grfo split at the freeze mode */
 struct LOFREEZE { u8 unknown_0x0[0x10]; int psoParent; sptr proot; u8 unknown_0x18[0x10]; u64 low:52; s64 freezeMode:4; u64 mid:4; unsigned top:4; };
 
-extern "C" void SetAloFreezeMode(LOFREEZE *plo, int freezeMode) {
-    if (freezeMode == plo->freezeMode) return;
-    plo->freezeMode = freezeMode;
-    if (plo->psoParent != 0) return;
-    if (plo->top & 1) ReinsertSwRoot_1A6CA8(g_sw_1A6CA8, plo->proot);
+extern "C" void SetAloFreezeMode(LO *plo, int freezeMode) {
+    LOFREEZE *view = (LOFREEZE *)plo;
+    if (freezeMode == view->freezeMode) return;
+    view->freezeMode = freezeMode;
+    if (view->psoParent != 0) return;
+    if (view->top & 1) ReinsertSwRoot_1A6CA8(g_sw_1A6CA8, view->proot);
 }
 
 extern "C" char g_sw_1A6D28[];

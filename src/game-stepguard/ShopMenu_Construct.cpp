@@ -25,7 +25,7 @@ extern "C" {
 MENU *Menu_Construct(MENU *);
 void ShopMenu_Update(SHOPMENU *);
 void Menu_PostLoad(MENU *);
-void ShopMenu_Reset(MENU *);
+void ShopMenu_Reset(MENU *menu);
 void ShopMenu_SetDirection(SHOPMENU *, int);
 void ShopMenu_InitPage(SHOPMENU *);
 }

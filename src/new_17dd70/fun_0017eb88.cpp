@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "goals.h"
 #include "sly2.h"
-extern "C" void Goal_Activate(void);
+extern "C" void Goal_Activate(GOAL *pgoal);
 extern "C" s128 PosLoWorld(LO *plo);
 extern "C" char B_003DD020;
 struct CONSTR;
 extern "C" void FindCrvClosestPointFromS(CRV *pcrv, QW pos, float s, CONSTR *pconstr, QW *pposClosest, QW *pnormTangentClosest, float *pu, float *ps);
 extern "C" void FindCrvClosestPointAll(CRV *pcrv, QW pos, CONSTR *pconstr, QW *pposClosest, QW *pnormTangentClosest, float *pu, float *ps);
-extern "C" GOAL *PushStepGoal(STEP *, int);
+extern "C" struct GOAL *PushStepGoal(struct STEP *pstep, s32 type);
 extern "C" void func_0017ECF0(GOALFOLLOWCURVE *, int);
 extern "C" void func_0017EB88(GOALFOLLOWCURVE *pgoal)
 {
-    Goal_Activate();
+    Goal_Activate(pgoal);
     QW posGuard;
     if (pgoal->s >= 0.0f) {
         posGuard = PosLoWorld((LO *)pgoal->pstep);

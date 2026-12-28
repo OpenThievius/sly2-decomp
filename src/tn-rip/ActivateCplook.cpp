@@ -16,7 +16,7 @@ extern float B_FLT_003E1BE0;
 #else
 #define B_FLT_003E1BE0 (*(float *)&g_sw.field_0x4750)
 #endif
-void ActivateCplcy(CPLOOK *, SO *, void *);
+void ActivateCplcy(CPLCY *self, SO *fActive, void *pv);
 struct AMB;
 AMB *NewEmitter(s32 sfxid);
 struct COUNTEDOBJ;

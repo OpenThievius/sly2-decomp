@@ -1,8 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "goals.h"
 #include "sly2.h"
+struct GOAL;
 
-void AddGuardSgs(void *pguard, s32 sgs);
+struct STEPGUARD;
+
+void AddGuardSgs(struct STEPGUARD *pguard, int sgs);
 void Goal_Init(struct GOAL *pgoal);
 
 void GoalIdle_Init(struct GOALIDLE *pgoal) {

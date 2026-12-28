@@ -15,7 +15,7 @@ extern DYNTEXT B_003E1C88[];
 extern const TEXT8 RO_002A8B80;
 extern char RO_002A8B88[];
 extern HUDLABEL g_hudlabel;
-extern char g_subtitle[];
+extern SUBTITLE g_subtitle;
 extern RGBA B_004435F4;
 extern float D_002C40B8;
 char *PchzStringFromId(SW *psw, int id);
@@ -23,7 +23,7 @@ char *strcpy(char *destination, const char *source);
 char *strcat(char *destination, const char *source);
 CMOVIETEXT *InitCharacterMovieText(CMOVIETEXT *, char *, TEXTCHARACTER *, SHAPEPARAM);
 int CMovieText_ClineWrap(CMOVIETEXT *);
-void func_00227820(char *, CMOVIETEXT *);
+void func_00227820(SUBTITLE *sub, CMOVIETEXT *text);
 void RewindMovieText(CMOVIETEXT *, u8 *);
 unsigned char ReadMovieTextChar(CMOVIETEXT *text);
 void SetMovieTextBaseColor(CMOVIETEXT *text, const RGBA *color);
@@ -54,7 +54,7 @@ extern "C" void DrawMovieTextCharacter(TEXTCHARACTER *pchar, AFFINE2D *pxf, SHAP
         if (pchar->id == 0x2EF) {
             InitCharacterMovieText(&text, str, pchar, *pparam);
             CMovieText_ClineWrap(&text);
-            func_00227820(g_subtitle, &text);
+            func_00227820(&g_subtitle, &text);
             RewindMovieText(&text, 0);
             int lines = 1;
             int ch;

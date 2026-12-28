@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "types.h"
 
+
 struct BQ;
-int sceScfGetLanguage();
+u8 sceScfGetLanguage(void);
 void bevy_camera_follow_activity(void *, int, void *);
 void func_001A2C20(int);
 void func_001A2DA0(int);

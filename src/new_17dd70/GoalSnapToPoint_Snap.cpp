@@ -9,7 +9,7 @@ struct LO;
 s128 PosLoWorld(LO *plo);
 int FFindSurfaceAlongUp(float sStart, float sEnd, QW *ppos, s64 fSteepOk, void *pfnFilter);
 int func_0017D608(QW *);
-GOAL *PushStepGoal(STEP *, int);
+struct GOAL *PushStepGoal(struct STEP *pstep, s32 type);
 void ClearGuardPathMode(STEPGUARD *);
 extern QW g_2a2dd0;
 }

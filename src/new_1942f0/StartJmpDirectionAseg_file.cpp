@@ -83,7 +83,7 @@ extern "C" void SetStepRadTarget(STEP *, float);
 extern "C" void SetStepRadTargetDir(void *pstep, QW delta);
 extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" ACTVAL *CreateXfActval(float tGoal, ALO *palo, XF *pxf, int priority, QW posGoal, QW velGoal);
-extern "C" void ReleaseAct(ACTVAL **);
+extern "C" void ReleaseAct(ACT **ppact);
 struct JTVIEW;
 extern "C" void SetJtOverrideTn(struct JTVIEW *pjt, struct TN *ptnNew);
 extern "C" QW func_0019F3F8(JT *, LANDING *, float);
@@ -155,7 +155,7 @@ extern "C" void SetJmpBodyState(JMP *pjmp, int jmpbs, void *param)
         }
         break;
     case 21: {
-        ReleaseAct(&pjmp->pactval);
+        ReleaseAct((ACT **)&pjmp->pactval);
         JT *pjt = pjmp->pjt;
         SetXfKind((ALO *)pjt, pjt->pxfLinear, 2);
         SetSoNoXpsAll(pjmp->pjt, 0);

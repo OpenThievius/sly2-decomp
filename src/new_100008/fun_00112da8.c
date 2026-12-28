@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "factory.h"
 
-void *CM_Construct(void *);
+struct CM;
+struct CM *CM_Construct(struct CM *pcm);
 
 void *func_00112DA8(void)
 {

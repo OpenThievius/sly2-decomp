@@ -12,12 +12,13 @@
 #include "vu0inline.h"
 #include "ps2inline.h"
 #include "stackframe.h"
+#include "sly2.h"
 
 extern "C" MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
 
 extern "C" MATRIX3Q BuildRotateVectorsMatrix(QW vec1, QW vec2);
 
-extern "C" void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(MATRIX3Q *pmat, float *prad, VECTOR *pnormal);
+extern "C" void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(MATRIX3 *pmat, float *prad, VECTOR *pnormal);
 
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
@@ -113,7 +114,7 @@ extern "C" void func_00205910(STEP *step, LM *plm, int cpos, QW *apos)
         float rad;
         MATRIX3Q matRotate;
         matRotate = BuildRotateVectorsMatrix(matOriginal.row[2], normal);
-        DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(&matRotate, &rad, &axis);
+        DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR((MATRIX3 *)&matRotate, &rad, &axis);
         if (rad > D_002C3CE8)
             matRotate = LoadRotateMatrixRad(*(QW *)&axis, D_002C3CE8);
         MATRIX3Q product;

@@ -2,7 +2,7 @@
 #include "stepguard.h"
 #include "goals.h"
 #include "sly2.h"
-extern "C" void Goal_Init(GOAL *);
+extern "C" void Goal_Init(GOAL *pgoal);
 extern "C" void AddGuardSgs(STEPGUARD *, int);
 extern "C" void func_0017BED0(GOALB3 *pgoal)
 {

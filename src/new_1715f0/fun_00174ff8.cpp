@@ -4,7 +4,7 @@
 #include "goals.h"
 extern "C" QW g_2a2dd0;
 extern "C" void GoalAnim_Activate(GOALANIM *);
-extern "C" int FIsGuardInSgs(STEPGUARD *, int);
+extern "C" s32 FIsGuardInSgs(struct STEPGUARD *pguard, s32 sgs);
 struct AIMSTATE;
 extern "C" void SetGuardAimState(STEPGUARD *pguard, AIMSTATE *paimstate, int lookFrom, QW vecLook);
 extern "C" void ResetSensorStates(SENSOR *);

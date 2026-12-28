@@ -4,18 +4,20 @@
 #include "binoc.h"
 #include "jt.h"
 #include "sly.h"
-extern "C" char g_sw[];
+struct LO;
+struct SW;
+extern "C" SW g_sw;
 struct BASIC;
 extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
-extern "C" void *PloFindSwObject_thunk(void *, int, int, void *);
-extern "C" int CploFindSwObjectsByClass(void *, int, int, void *, int, RECON **);
+extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
+extern "C" int CploFindSwObjectsByClass(SW *psw, int grffso, int cid, LO *ploContext, int cploMax, LO **aplo);
 extern "C" void func_00201DC8(BINOCRECON *pbinocrecon)
 {
     if (FIsBasicDerivedFrom(pbinocrecon->pbinoc->pjt, CID_SLY)) {
-        pbinocrecon->pblotA = (BLOT *)PloFindSwObject_thunk(g_sw, 0x405, 0x362, 0);
-        pbinocrecon->pblotB = (BLOT *)PloFindSwObject_thunk(g_sw, 0x405, 0x365, 0);
+        pbinocrecon->pblotA = (BLOT *)PloFindSwObject_thunk(&g_sw, 0x405, 0x362, 0);
+        pbinocrecon->pblotB = (BLOT *)PloFindSwObject_thunk(&g_sw, 0x405, 0x365, 0);
     }
-    pbinocrecon->pobjWipe = PloFindSwObject_thunk(g_sw, 0x405, 0x602, 0);
-    pbinocrecon->ctarget = CploFindSwObjectsByClass(g_sw, 0x405, 0x2E, 0, 0x10, pbinocrecon->aptarget);
+    pbinocrecon->pobjWipe = PloFindSwObject_thunk(&g_sw, 0x405, 0x602, 0);
+    pbinocrecon->ctarget = CploFindSwObjectsByClass(&g_sw, 0x405, 0x2E, 0, 0x10, (LO **)pbinocrecon->aptarget);
     HideReconLinks(pbinocrecon);
 }

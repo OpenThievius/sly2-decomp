@@ -7,7 +7,7 @@ struct DPRIZEVIEW {
     f32 field_0x1DC;
 };
 
-void InitDprize(struct DPRIZEVIEW *pdprize);
+void InitDprize(struct DPRIZE *dprize);
 
 void func_001C7E38(struct DPRIZEVIEW *pdprize) {
     InitDprize(pdprize);

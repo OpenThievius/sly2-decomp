@@ -40,7 +40,7 @@ extern QW g_2a2dc0;
 extern float D_002C4490;
 }
 extern "C" void BuildPlane(PLANE *, QW, QW, QW);
-extern "C" void InitPlaneFromNormalPos(PLANE *, QW, QW);
+extern "C" void InitPlaneFromNormalPos(QW *plane, QW normal, QW pos);
 
 /* A position raised along the world up */
 static inline QW Raised(QW position)
@@ -104,7 +104,7 @@ extern "C" void UpdateBeaconHeight(BEACON *beacon)
         planeCopy.m_q = plane;
         QW normal = CrossProduct(edge, planeCopy.m_q);
         normal = ScaleByReciprocalX(normal, SqrtX(SquaredLength(normal)));
-        InitPlaneFromNormalPos(&edgePlanes[corner], normal, corners[corner]);
+        InitPlaneFromNormalPos(&edgePlanes[corner].plane, normal, corners[corner]);
     }
     CStackFrame frame;
     PLN **faces;

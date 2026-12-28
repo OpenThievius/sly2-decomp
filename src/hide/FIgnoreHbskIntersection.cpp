@@ -1,10 +1,10 @@
 #include "sly2.h"
 #include "jt.h"
-extern "C" int FIgnoreSoIntersection(void *, void *);
+extern "C" int FIgnoreSoIntersection(SO *a, SO *b);
 extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 extern "C" int IMax(int, int);
 
-extern "C" int FIgnoreHbskIntersection(void *phbsk, void *pother)
+extern "C" int FIgnoreHbskIntersection(SO *phbsk, SO *pother)
 {
     int ignore = FIgnoreSoIntersection(phbsk, pother);
     if (FIsBasicDerivedFrom((BASIC *)pother, CID_JT) != 0) {

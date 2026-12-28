@@ -23,7 +23,7 @@ struct DMAS;
 void AllocStatic__4DMASiP2QW(DMAS *dmas, s32 quadwordCount, QW *memory);
 int AllocZpr(ZPR *, int);
 void BuildClutTex2__FP4CLUTi(CLUT *, int);
-void DetachPacketBuffer(GIFS *, int *, QW **);
+void DetachPacketBuffer(DMAS *dmas, u32 *quadwordCount, QW **quadwords);
 void AddVifDirect__4VIFSiP2QWi(VIFS *, int, QW *, int);
 void AddPrimPack__4GIFSiiUl(GIFS *, int, int, u64);
 void PackAD__4GIFSll(GIFS *, s64, s64);
@@ -70,7 +70,7 @@ extern "C" int PqwVifsBitmapUpload__Fi(ZPR *zpr, int group)
     VIFS vifs;
     SFRAME frame;
     QW packetMemory[UPLOAD_PACKET_QUADWORDS];
-    int packetQuadwords;
+    u32 packetQuadwords;
     QW *packet;
     int cursorStart = zpr->cur;
     CStackFrame_Construct(&frame);

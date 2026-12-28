@@ -4,7 +4,8 @@
 
 struct BASIC;
 extern "C" const ARGTYPES<2> RO_002A3C70;
-extern "C" void AddSeqRecordRetractGuardScript(BASIC *, int, int);
+struct JSG;
+extern "C" void AddSeqRecordRetractGuardScript(JSG *jsg, s32 oidGuard, s32 oidScript);
 
 extern "C" CRef RefCallRetractGuardScript(BASIC *object, int count, CRef *args)
 {
@@ -14,6 +15,6 @@ extern "C" CRef RefCallRetractGuardScript(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(2, args, &aotyp, &arg0, &arg1);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddSeqRecordRetractGuardScript(object, arg0, arg1);
+    AddSeqRecordRetractGuardScript((JSG *)object, arg0, arg1);
     return ref;
 }

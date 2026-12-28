@@ -13,13 +13,13 @@
 #include "murray.h"
 #include "bentley.h"
 
-struct DIFFICULTY;
 struct AMB;
 
 extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
 int func_001A2358(JTZAP *pzap, ZPD *pzpd);
-int SFromCrvlU__FP4CRVLf(DIFFICULTY *pdiff, int u);
+struct Crvl;
+s32 SFromCrvlU__FP4CRVLf(Crvl *crvl, s32 length);
 void ApplyAsegToHandle(void *paseg, void *palo, int grf, void *ppasega, float t, float svt);
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
@@ -36,7 +36,7 @@ struct HITFX;
 struct HITFXDEF;
 struct LO;
 HITFX *PhitfxSpawn(HITFXDEF *pdef, QW pos, LO *ploTarget);
-extern DIFFICULTY g_difficulty;
+extern Crvl g_difficulty;
 extern char g_jobmgr[];
 extern SW g_sw;
 extern QW D_002BFB10;

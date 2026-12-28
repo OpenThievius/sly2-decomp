@@ -3,7 +3,7 @@
 #include "goals.h"
 #include "so.h"
 extern "C" {
-void CloneStep(STEPGUARD *, STEPGUARD *);
+void CloneStep(STEP *pstep, STEP *pstepSource);
 struct GUARDHEADING;
 struct STEP;
 void func_00209770(struct GUARDHEADING *pheading, struct STEP *pstep);

@@ -4,7 +4,7 @@
 struct SW;
 extern struct SW g_sw;
 
-void RemoveAloHierarchy(struct LIGHT *light);
+void RemoveAloHierarchy(struct LO *plo);
 void RemoveLightFromSw(struct SW *psw, struct LIGHT *light);
 
 void OnLightRemove(struct LIGHT *light) {

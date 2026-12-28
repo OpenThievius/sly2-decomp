@@ -24,7 +24,7 @@ extern QW g_2a2dd0;
 f32 SMinCrv(struct CRV *crv);
 f32 SMaxCrv(struct CRV *crv);
 f32 GModPositive__Fff(f32, f32);
-void GetPathPosFromS(CRV *, f32, QW *, int);
+void GetPathPosFromS(CRV *pcrv, QW *ppos, QW *pnormTangent, f32 s);
 struct LO;
 QW ConvertAloPos(LO *from, LO *to, QW position);
 int ClsgClipEdgeToSphere__FP6VECTORfT0T0iP3LSG(QW, f32, QW, QW, int, LSG *);
@@ -55,7 +55,7 @@ void MatchJtXmgRail__FP2JTP3XMGP6ACTADJ(JT *pjt, XMG *pxmg, ACTADJ *pactadj)
     }
     union { QW qw; VECTOR vec; } pos;
     LSG lsg;
-    GetPathPosFromS(pcrv, s, &pos.qw, 0);
+    GetPathPosFromS(pcrv, &pos.qw, 0, s);
     pos.qw = ConvertAloPos(0, pjt, pos.qw);
     if (ClsgClipEdgeToSphere__FP6VECTORfT0T0iP3LSG(pxmg->posCenter, pxmg->radius, pxmg->posBase, pos.qw, 1, &lsg) > 0)
         SetActadjOffset(pactadj, VectorSub(lsg.apos[1], pxmg->posBase));

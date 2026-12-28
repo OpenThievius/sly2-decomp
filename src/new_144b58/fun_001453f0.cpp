@@ -20,9 +20,9 @@ int func_001459C0(GOALPARTNERFOLLOW *);
 void GoalPartnerFollow_SetState(GOALPARTNERFOLLOW *, int);
 struct BASIC;
 s32 CidGetBasic(BASIC *pbasic);
-int GoalPartnerAttackSly_FIdle(void *);
-int GoalPartnerAttackMurray_FIdle(void *);
-int GoalPartnerAttackBentley_FIdle(void *);
+s32 GoalPartnerAttackSly_FIdle(struct GOALPARTNERATTACK *pgoal);
+s32 GoalPartnerAttackMurray_FIdle(struct GOALPARTNERATTACK *pgoal);
+s32 GoalPartnerAttackBentley_FIdle(struct GOALPARTNERATTACK *pgoal);
 void func_001457A8(GOALPARTNERFOLLOW *);
 void SetAsegaSpeed(ASEGA *, float);
 }
@@ -86,15 +86,15 @@ extern "C" void func_001453F0(GOALPARTNERFOLLOW *pgoal)
             } else {
                 switch (CidGetBasic(pgoal->pstep)) {
                 case CID_MURRAY:
-                    if (GoalPartnerAttackMurray_FIdle(pgoal->pgoalChild))
+                    if (GoalPartnerAttackMurray_FIdle((GOALPARTNERATTACK *)pgoal->pgoalChild))
                         GoalPartnerFollow_SetState(pgoal, GOALPARTNERFOLLOWSTATE_Follow);
                     break;
                 case CID_BENTLEY:
-                    if (GoalPartnerAttackBentley_FIdle(pgoal->pgoalChild))
+                    if (GoalPartnerAttackBentley_FIdle((GOALPARTNERATTACK *)pgoal->pgoalChild))
                         GoalPartnerFollow_SetState(pgoal, GOALPARTNERFOLLOWSTATE_Follow);
                     break;
                 case CID_SLY:
-                    if (GoalPartnerAttackSly_FIdle(pgoal->pgoalChild))
+                    if (GoalPartnerAttackSly_FIdle((GOALPARTNERATTACK *)pgoal->pgoalChild))
                         GoalPartnerFollow_SetState(pgoal, GOALPARTNERFOLLOWSTATE_Follow);
                     break;
                 }

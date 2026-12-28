@@ -9,7 +9,7 @@
 struct GuardMotionScale { u8 unknown_0x0[0x8]; f32 *pvalue; };
 extern "C" QW g_2a2dd0;
 extern "C" void UpdateJumper(JUMPER *pjumper);
-extern "C" QW VelLoFromAsega(void *plo, ASEGA *pasega, float t);
+extern "C" QW VelLoFromAsega(float t, void *plo, ASEGA *pasega);
 extern "C" QW func_00204ED8(void *plo, ASEGA *pasega, float t);
 
 extern "C" void func_00209618(ANIMREF *ref, STEPGUARD *guard)
@@ -25,7 +25,7 @@ extern "C" void func_00209618(ANIMREF *ref, STEPGUARD *guard)
         if (kind == 0) pasega = (ASEGA *)ref->pinst;
         else pasega = ((SMA *)ref->pinst)->pasega;
         if (pasega != 0) {
-            vel = VelLoFromAsega(guard, pasega, pasega->tLocal);
+            vel = VelLoFromAsega(pasega->tLocal, guard, pasega);
             ang = func_00204ED8(guard, pasega, pasega->tLocal);
         }
         break;
@@ -38,7 +38,7 @@ extern "C" void func_00209618(ANIMREF *ref, STEPGUARD *guard)
             if (state == 4) break;
         }
         ASEGA *pasegaJump = jumper->pasega;
-        vel = VelLoFromAsega(guard, pasegaJump, pasegaJump->tLocal);
+        vel = VelLoFromAsega(pasegaJump->tLocal, guard, pasegaJump);
         break;
     }
     case 3:

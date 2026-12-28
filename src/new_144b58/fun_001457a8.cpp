@@ -14,14 +14,14 @@
 extern "C" {
 struct LO;
 s128 PosLoWorld(LO *plo);
-MATRIX3Q *PmatLoWorld(void *);
+MATRIX4 *PmatLoWorld(LO *plo);
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 MATRIX3Q LoadRotateMatrixRad(QW, float);
 void MeasureCrv(CRV *pcrv);
 PATHZONE *GoalPartnerFollow_PpathzoneTarget(GOALPARTNERFOLLOW *pgoal);
 int FFindPathzoneCrv(PATHZONE *, QW, QW, CRV *);
-void GoalFollowCrv_SetCrv(void *, CRV *, int);
+void GoalFollowCrv_SetCrv(GOALFOLLOWCRV *goal, CRV *crv, int reverse);
 extern QW g_2a2dc0;
 }
 
@@ -37,7 +37,7 @@ extern "C" void func_001457A8(GOALPARTNERFOLLOW *pgoal)
         scale.q = VectorFromFloat(-pgoal->field_0x68);
         posTarget.q = ScaleAddX(pgoal->posHome, TransformVector(pstepLeader->velGoal, mat.row[0], mat.row[1], mat.row[2]), scale.q);
     } else {
-        mat = *PmatLoWorld(pgoal->ploLeader);
+        mat = *(const MATRIX3Q *)PmatLoWorld((LO *)pgoal->ploLeader);
         QW posLeader = pgoal->posHome;
         VectorHolder scale = VectorHolderLoadWord((u32 *)&pgoal->field_0x68);
         posTarget.q = ScaleAddXScaleFirst(posLeader, pgoal->ploLeader->GetVelocityVec(), scale.m_q);
@@ -63,5 +63,5 @@ extern "C" void func_001457A8(GOALPARTNERFOLLOW *pgoal)
         if (!FFindPathzoneCrv(pzone, posSelf, posTarget.q, pcrv))
             FFindPathzoneCrv(pzone, posSelf, posSelf, pcrv);
     }
-    GoalFollowCrv_SetCrv(pgoal->pgoalChild, pcrv, 0);
+    GoalFollowCrv_SetCrv((GOALFOLLOWCRV *)pgoal->pgoalChild, pcrv, 0);
 }

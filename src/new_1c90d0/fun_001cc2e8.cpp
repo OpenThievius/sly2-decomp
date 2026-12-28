@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "jt.h"
 #include "sly2.h"
 #include "matrix3q.h"
 #include "ps2inline.h"
@@ -13,15 +14,15 @@ struct ASEGBL;
 struct LOOKATGOAL;
 struct CONSTR;
 extern "C" {
-QW PosLoWorld(LO *plo);
+s128 PosLoWorld(LO *plo);
 void FindCrvClosestPointFromS(CRV *pcrv, QW pos, float s, CONSTR *pconstr, QW *pposClosest, QW *pnormTangentClosest, float *pu, float *ps);
 MATRIX4 InvertMatrix4Affine(MATRIX4 *);
 MATRIX4 __ml__FRC7MATRIX4T0(const MATRIX4 &, const MATRIX4 &);
-QW ConvertAloPos(void *, void *, QW);
+QW ConvertAloPos(LO *from, LO *to, QW position);
 float Carry_SDistStartCurves(void *, float);
 float Carry_SDistEndCurves(void *, float);
 void MinimizeRange__FPFPvf_fPvffffPfT6(float (*)(void *, float), void *, float *, float *, float, float, float, float);
-void func_001CC1F8(CARRYPART *, QW, float *, int, float);
+void func_001CC1F8(CARRYPART *pcarry, float u, QW pos, float *pu, float *ps);
 void func_001CC168(CARRYPART *, QW, float *, int, float);
 MATRIX3 *ConvertXfMat(MATRIX3 *pmatConverted, XF *pxfFrom, XF *pxfTo, const MATRIX3Q *pmat);
 QW DecomposeRotateMatrixEuler(QW *);
@@ -73,7 +74,7 @@ extern "C" void func_001CC2E8(CARRYPART *pcarry)
     float u, sDist, gBlend;
     if (pcarry->kind == CARRYKIND_ANCHOR) {
         MinimizeRange__FPFPvf_fPvffffPfT6(Carry_SDistEndCurves, &probe, &u, &sDist, 0.5f, 0.1f, 0.0f, 1.0f);
-        func_001CC1F8(pcarry, probe.posFlat, &gBlend, 0, u);
+        func_001CC1F8(pcarry, u, probe.posFlat, &gBlend, 0);
         QW rot2[3];
         MATRIX3Q inParent;
         ConvertXfMat((MATRIX3 *)&inParent, 0, pcarry->pxfSource->pxfParent, (const MATRIX3Q *)rot);

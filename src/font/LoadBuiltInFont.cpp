@@ -4,8 +4,9 @@
 #include "fontf.h"
 #include "gifs.h"
 #include "shd_api.h"
+struct ZPR;
 extern "C" void RegisterFont(struct CFONT *font);
-extern "C" int AllocZpr(void *, int);
+extern "C" int AllocZpr(ZPR *zpr, int count);
 extern "C" void AllocStatic__4DMASiP2QW(GIFS *, int, void *);
 extern "C" void DetachPacketBuffer(GIFS *, int *, void **);
 extern "C" void BuildClutTex2__FP4CLUTi(CLUT *, int);
@@ -14,7 +15,7 @@ extern "C" void BuildClutTex2__FP4CLUTi(CLUT *, int);
 
 // Loads a built-in font from its descriptor: the metrics and the glyph table, then the packets that upload its bitmap and
 // its palette to the video memory it allocates for them.
-extern "C" void LoadBuiltInFont(CFONT *font, const FONTD *descriptor, void *videoMemory)
+extern "C" void LoadBuiltInFont(CFONT *font, const FONTD *descriptor, ZPR *videoMemory)
 {
     const FONTF *metrics = descriptor->pfontf;
     font->fontk = metrics->fontk;

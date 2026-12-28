@@ -21,14 +21,14 @@ struct ACCMISS : XFM {
 };
 
 extern "C" {
-void InitXfm();
+void InitXfm(XFM *pxfm);
 
 extern s128 g_2a2da0;
 
 extern s128 g_2a2dc0;
 
 void InitAccmiss__FP7ACCMISS(ACCMISS *accmiss) {
-    InitXfm();
+    InitXfm((XFM *)accmiss);
     accmiss->field_0x100 = g_2a2da0;
     accmiss->field_0x110 = g_2a2dc0;
 }
@@ -69,11 +69,11 @@ extern "C" void Camobj_AddLoHierarchy(CAMOBJ *camobj) {
     }
 }
 
-extern "C" void RemoveLoHierarchy();
+extern "C" void RemoveLoHierarchy(LO *plo);
 
 extern "C" void Camobj_RemoveLoHierarchy(CAMOBJ *camobj)
 {
-    RemoveLoHierarchy();
+    RemoveLoHierarchy((LO *)camobj);
     if (camobj->fActive != 0) {
         RevokeCmPolicy(&g_cm, 0xF, CPP_CAMOBJ, &g_cm.cplcyCamobj, 0, camobj);
     }
@@ -151,7 +151,7 @@ struct CameraRows { QW copy[3]; QW negZ; QW negX; QW rowY; MATRIX4 mat; QW minus
 
 extern "C" s128 PosLoWorld(LO *plo);
 
-extern "C" QW *PmatLoWorld(void *);
+extern "C" MATRIX4 *PmatLoWorld(LO *plo);
 
 extern "C" void SetCmLookAt(CM *pcm, QW posEye, QW posTarget, float dradPan, float dradTilt);
 
@@ -183,7 +183,7 @@ extern "C" void CplcyCamobj_Update(CPLCYCAMOBJ *self)
         QW tgt = PosLoWorld((LO *)camobj->target);
         SetCmLookAt(&g_cm, eye, tgt, 0.0f, 0.0f);
     } else {
-        QW *worldMatrix = PmatLoWorld(camobj);
+        QW *worldMatrix = (QW *)PmatLoWorld((LO *)camobj);
         CameraRows rows;
         MATRIX4 *mat = &rows.mat;
         QW row0 = worldMatrix[0];

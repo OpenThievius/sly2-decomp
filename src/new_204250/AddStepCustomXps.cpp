@@ -18,7 +18,7 @@ struct LO;
 s128 PosLoWorld(LO *plo);
 int ClsgClipEdgeToObjectPruned(GEOM *, void *, QW, QW, int, LSG *);
 int bevy_physics_motor_2048c8(STEP *, QW, GEOM *, int);
-void PxpAdd(SW *, GEOM *, GEOM *, QW, QW, int, int, int, float, XP **);
+void PxpAdd(SW *psw, GEOM *pgeomA, GEOM *pgeomB, QW pos, QW normal, float gScale, int kind, int nUser, int arg8, XP **ppxpHead);
 }
 
 #define CID_STEP 0x33            /* STEP's class in the class table (FIsBasicDerivedFrom) */
@@ -52,6 +52,6 @@ extern "C" void AddStepCustomXps(STEP *pstep, GEOM *pgeomOther, int cbsp, void *
         }
         QW posHit = *pstep->ppos;
         float distance = LaneXMoved(DotProduct(VectorSub(posHit, lsg.apos[0]), normal));
-        PxpAdd(&g_sw, pstep->pgeomHull, pgeomOther, posHit, normal, 0xE, 0, 0, distance, ppxpFirst);
+        PxpAdd(&g_sw, pstep->pgeomHull, pgeomOther, posHit, normal, distance, 0xE, 0, 0, ppxpFirst);
     }
 }

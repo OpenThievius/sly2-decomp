@@ -2,7 +2,8 @@
 #include "cref.h"
 #include "refsplice.h"
 extern "C" const ARGTYPES<5> RO_002A3D60;
-extern "C" void AddSeqRecordJump(BASIC *, int, int, int, int fAsync, int);
+struct JSG;
+extern "C" void AddSeqRecordJump(JSG *jsg, s32 oidTarget, s32 arg1, s32 arg2, s32 fAsync, s32 oidSubject);
 
 extern "C" CRef RefCallJump(BASIC *object, int count, CRef *args)
 {
@@ -15,6 +16,6 @@ extern "C" CRef RefCallJump(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(5, args, &aotyp, &arg0, &arg1, &arg2, &fAsync, &arg3);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddSeqRecordJump(object, arg0, arg1, arg2, fAsync, arg3);
+    AddSeqRecordJump((JSG *)object, arg0, arg1, arg2, fAsync, arg3);
     return ref;
 }

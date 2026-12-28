@@ -1,7 +1,8 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-extern "C" void AddSeqRecordAddGeom(BASIC *, int, int);
+struct JSG;
+extern "C" void AddSeqRecordAddGeom(JSG *jsg, s32 oidObject, s32 oidGlob);
 extern "C" const ARGTYPES<2> RO_002A3C70;
 
 extern "C" CRef RefCallAddGeom(BASIC *object, int count, CRef *args)
@@ -12,6 +13,6 @@ extern "C" CRef RefCallAddGeom(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(2, args, &aotyp, &arg0, &arg1);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddSeqRecordAddGeom(object, arg0, arg1);
+    AddSeqRecordAddGeom((JSG *)object, arg0, arg1);
     return ref;
 }

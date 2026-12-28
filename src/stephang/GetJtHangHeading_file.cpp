@@ -86,7 +86,7 @@ extern "C" MATRIX3Q BuildRotateVectorsMatrix(QW, QW);
 
 extern "C" MATRIX3Q LoadRotateMatrixRad(QW, float);
 
-extern "C" QW DecomposeRotateMatrixEuler(MATRIX3Q *);
+extern "C" QW DecomposeRotateMatrixEuler(MATRIX3 *pmat);
 
 struct LOOKATGOAL;
 extern "C" void SetAct1Target(LOOKATGOAL *plookat, QW pos);
@@ -115,7 +115,7 @@ extern "C" void UpdateJtHangPose(SLY *sly)
     MATRIX3Q rotation = LoadRotateMatrixRad(g_2a2da0, D_002BF594);
     MultiplyRotation(&product, rotation, basis);
     pose = product;
-    SetAct1Target((LOOKATGOAL *)sly->field_0x1A00, DecomposeRotateMatrixEuler(&pose));
+    SetAct1Target((LOOKATGOAL *)sly->field_0x1A00, DecomposeRotateMatrixEuler((MATRIX3 *)&pose));
     sly->posHangOffset = ApproachPointWithRamp(g_2dded0.dt, sly->posHangOffset, g_2a2dd0, &D_002BF598, 0);
 }
 

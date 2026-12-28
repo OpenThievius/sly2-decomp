@@ -12,7 +12,7 @@ struct LO;
 s32 FIsLoInWorld(LO *lo);
 struct LO;
 s128 PosLoWorld(LO *plo);
-QW *PmatLoWorld(void *);
+MATRIX4 *PmatLoWorld(LO *plo);
 float GRandInRange(float, float);
 void GoalPartnerAttack_SetState(GOALPARTNERATTACK *, int);
 }
@@ -49,7 +49,7 @@ extern "C" void func_001467A0(GOALPARTNERATTACK *pgoal)
         switch ((unsigned int)state) {
         case GOALPARTNERATTACKSTATE_Face:
             if (distance < D_002BD360[0]) {
-                if (0.8f < LaneX(DotProduct(*PmatLoWorld(pgoal->pstep), dir.q))) {
+                if (0.8f < LaneX(DotProduct(*(QW *)PmatLoWorld((LO *)pgoal->pstep), dir.q))) {
                     if (GRandInRange(0.0f, 1.0f) < 0.3f)
                         GoalPartnerAttack_SetState(pgoal, GOALPARTNERATTACKSTATE_Jump);
                     else

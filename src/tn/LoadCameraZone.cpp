@@ -7,19 +7,20 @@
 #include "so.h"
 #include "tnfn.h"
 #include "brx_api.h"
+struct XFM;
 
 #define DESTROY_STACK_FRAME 2 // CStackFrame_Destructor's flag for an object on the stack
 #define CURVE_FLAG_SET 0x200000000000000UL
 
 extern "C" {
-void LoadXfmBaseFromBrx(void *, void *);
+void LoadXfmBaseFromBrx(XFM *pxfm, void *pbis);
 void ReadMeshFromStream(void *, void *);
 void ReadFaceTree(void *, void *, void *);
 void *AllocateBackMemory(ALLOCREQ *);
 void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
 void SelectCameraZoneStep(TN *tn, int classId);
 void ClearCameraZoneStep(struct TN *tn);
-void LoadPloarrayFromBrx(void *, void *, PLOARRAY *);
+void LoadPloarrayFromBrx(XFM *pxfm, void *pbis, PLOARRAY *pploarray);
 }
 
 // Reads a tunnel: its geometry and BSP, its options (which add camera steps to a stack copy, then kept in the world heap) and its
@@ -30,7 +31,7 @@ extern "C" void LoadCameraZone(TN *tn, void *stream)
     PLOARRAY objects;
     int align = 0x10;
     u8 *geom = tn->geom;
-    LoadXfmBaseFromBrx(tn, stream);
+    LoadXfmBaseFromBrx((XFM *)tn, stream);
     ReadMeshFromStream(stream, geom);
     ReadFaceTree(stream, geom, tn->bspc);
     CStackFrame_Construct(frame);
@@ -48,7 +49,7 @@ extern "C" void LoadCameraZone(TN *tn, void *stream)
     tn->pstep = steps;
     tn->pstepCurrent = steps;
     InitPloarray(&objects);
-    LoadPloarrayFromBrx(tn, stream, &objects);
+    LoadPloarrayFromBrx((XFM *)tn, stream, &objects);
     if (objects.cplo != 0) {
         if (objects.cplo == 1) {
             CRV *curve = (CRV *)*objects.aplo;

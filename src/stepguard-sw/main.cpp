@@ -18,7 +18,7 @@ void UpdateWipe(WIPE *);
 struct CGc { void UpdateRecyclable(); };
 void UpdateJoy(JOY *);
 void UpdateCd(void);
-extern "C" void CGc_Update(void *);
+extern "C" void CGc_Update(DL *dl);
 void OpenFrame(void);
 void CloseFrame(void);
 extern "C" {
@@ -26,7 +26,8 @@ extern int B_002E2050, B_002E2054, g_2be538;
 extern WIPE *g_2dd644;
 extern JOY g_joy;
 extern SW g_sw;
-extern char g_gc[];
+struct DL;
+extern DL g_gc;
 }
 #ifdef VERSION_EU
 #include "titlemenu.h"
@@ -50,12 +51,12 @@ int main(int argc, char **argv) { /* host: the argument array is a pointer array
         func_0014D470(&g_cm);
         MarkClockTick__FP5CLOCK(&g_2dded0, 0);
         UpdateSw(&g_sw);
-        CGc_Update(g_gc);
+        CGc_Update(&g_gc);
         OpenFrame();
         if (g_2dd644 == 0 || FUpdateSwDuringWipe(g_2dd644)) {
             func_001CDA80(&g_sw);
             FlushRenderRecords(&g_sw);
-            ((CGc *)g_gc)->UpdateRecyclable();
+            ((CGc *)&g_gc)->UpdateRecyclable();
         }
         if (g_2dd644) UpdateWipe(g_2dd644);
         CloseFrame();

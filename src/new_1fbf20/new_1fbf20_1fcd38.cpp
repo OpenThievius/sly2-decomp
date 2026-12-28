@@ -524,7 +524,7 @@ extern "C" PO *PpoSwFocus(SW *psw);
 
 extern "C" float GSmooth__FfffP3SMPPf(float, float, float, CLQ *, float *);
 
-extern "C" void SetAmbSlotVolume(AMB *, int, float);
+extern "C" void SetAmbSlotVolume(STREAMAMB *amb, unsigned slot, float vol);
 
 void UpdateSndMix(SNDSYSTEM *psm)
 {
@@ -572,9 +572,9 @@ void UpdateSndMix(SNDSYSTEM *psm)
         }
     }
     if (pamb != 0) {
-        SetAmbSlotVolume(pamb, 0, psm->aw[0]);
-        SetAmbSlotVolume(pamb, 1, psm->aw[1]);
-        SetAmbSlotVolume(pamb, 2, psm->aw[2]);
+        SetAmbSlotVolume((STREAMAMB *)pamb, 0, psm->aw[0]);
+        SetAmbSlotVolume((STREAMAMB *)pamb, 1, psm->aw[1]);
+        SetAmbSlotVolume((STREAMAMB *)pamb, 2, psm->aw[2]);
     }
 }
 

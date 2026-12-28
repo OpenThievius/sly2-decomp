@@ -2,7 +2,7 @@
 #include "stepguard.h"
 #include "goals.h"
 
-extern "C" void Goal_Activate(GOAL *);
+extern "C" void Goal_Activate(GOAL *pgoal);
 extern "C" void GoalIdle_SetState(GOALIDLE *, int);
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);

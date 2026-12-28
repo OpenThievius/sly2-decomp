@@ -60,7 +60,8 @@ extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 
 extern "C" void *AllocateBackMemory(ALLOCREQ *);
 
-extern "C" void StartLoadingLogo(LOADINGLOGO *);
+struct LOGO_1C9058;
+extern "C" void StartLoadingLogo(LOGO_1C9058 *logo);
 
 extern "C" void StopLoadingLogo(void *logo);
 
@@ -166,7 +167,7 @@ extern "C" void LoadSwFromBrx(SW *psw, BufferedStream *pbis)
     psw->ccloneset = ccloneset;
     psw->acloneset = (CLONESET *)PvAllocSwClear(ccloneset * sizeof(CLONESET));
     LOADINGLOGO logo;
-    StartLoadingLogo(&logo);
+    StartLoadingLogo((LOGO_1C9058 *)&logo);
     func_001C9090(&logo, RO_002A4BD0);
     for (icloneset = 0; icloneset < psw->ccloneset; icloneset++) {
         CLONESET *pcloneset = &psw->acloneset[icloneset];
@@ -301,7 +302,7 @@ extern STRINGTABLE B_003E1C20[];
 extern ALLOC g_2dd590[];
 class BufferedStream;
 int ReadBufferedU8(BufferedStream *stream);
-int ReadBufferedS16(void *);
+int ReadBufferedS16(BufferedStream *stream);
 void SkipBufferedBlock(void *);
 void ReadBufferedString(BufferedStream *stream, char **result, ALLOC *allocator, int argument);
 void *PvAllocSwImpl__Fi(ALLOCREQ *);
@@ -335,11 +336,11 @@ void LoadSwStringsFromBrx(SW *psw, BufferedStream *pbis)
 
 struct BSPNODE { VECTOR vec; BSPNODE *pnodeFront; BSPNODE *pnodeBack; int iregionFront; int iregionBack; };
 
-extern "C" unsigned ReadBufferedU16(Bis *);
+extern "C" u16 ReadBufferedU16(BufferedStream *stream);
 
 extern "C" void LoadSwBspFromBrx(SW *psw, Bis *pbis)
 {
-    int cnode = ReadBufferedU16(pbis);
+    int cnode = ReadBufferedU16((BufferedStream *)pbis);
     ALLOCREQ allocreq;
     allocreq.cb = cnode * sizeof(BSPNODE);
     allocreq.cbAlign = 0x10;
@@ -349,13 +350,13 @@ extern "C" void LoadSwBspFromBrx(SW *psw, Bis *pbis)
     for (int inode = 0; inode < psw->cbspnode; inode++) {
         BSPNODE *pnode = &psw->abspnode[inode];
         ReadBufferedVector4((BufferedStream *)pbis, &pnode->vec);
-        int inodeFront = ReadBufferedS16(pbis);
+        int inodeFront = ReadBufferedS16((BufferedStream *)pbis);
         if (inodeFront >= 0) {
             pnode->pnodeFront = &psw->abspnode[inodeFront];
         } else {
             pnode->iregionFront = psw->cregion++;
         }
-        int inodeBack = ReadBufferedS16(pbis);
+        int inodeBack = ReadBufferedS16((BufferedStream *)pbis);
         if (inodeBack >= 0) {
             pnode->pnodeBack = &psw->abspnode[inodeBack];
         } else {

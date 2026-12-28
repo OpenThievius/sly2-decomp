@@ -28,7 +28,8 @@ struct AMB;
 struct LO;
 extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 
-extern "C" void UnmarkAll__10CSplotheap(void *);
+struct CSplotheap;
+extern "C" void UnmarkAll__10CSplotheap(CSplotheap *psplotheap);
 
 inline void PushSli(SLI *it, SL *list)
 {
@@ -72,7 +73,7 @@ extern "C" void UpdateCodes(CODELIST *list)
                 SetEmitterUnpositioned(NewEmitter(0x34), 0);
                 best->pfnAction(best->nArg);
             }
-            UnmarkAll__10CSplotheap(list);
+            UnmarkAll__10CSplotheap((CSplotheap *)list);
             list->tJudge = 0.0f;
             PopSli(&iterator);
         }

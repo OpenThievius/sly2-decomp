@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "stepguard.h"
 extern "C" {
-int PloNew(int, STEPGUARD *, int, int);
+LO *PloNew(int cid, SO *paloParent, int oid, int isplice);
 
-int func_0020A9C0(STEPGUARD *self) {
-    int plo;
+LO *func_0020A9C0(STEPGUARD *self) {
+    LO *plo;
     if (self->caoid == 0) {
         plo = PloNew(0x78, self, 0x2CC, -1);
         self->afound[self->cfound++] = plo;

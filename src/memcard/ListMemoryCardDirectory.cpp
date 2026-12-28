@@ -4,7 +4,8 @@
 #include "sdk_api.h"
 extern "C" {
 int FinishMemoryCardCall(void *, int, int, int *);
-void ConvertMemoryCardDirEntry(void *, MCFILEINFO *);
+struct MCDIRENTRY;
+void ConvertMemoryCardDirEntry(MCDIRENTRY *entry, MCFILEINFO *info);
 unsigned strlen(const char *);
 char *strcpy(char *, const char *);
 extern char B_002E6500[]; /* the pattern of the last listing, for a call that continues it */
@@ -52,6 +53,6 @@ extern "C" int ListMemoryCardDirectory(SAVE *save, const char *pattern, int maxC
         return error;
     CardDirectoryEntry *entries = (CardDirectoryEntry *)B_002E6080;
     for (int index = 0; index < *foundCount; index++)
-        ConvertMemoryCardDirEntry(&entries[index], &infos[index]);
+        ConvertMemoryCardDirEntry((MCDIRENTRY *)&entries[index], &infos[index]);
     return MEMORY_CARD_OK;
 }

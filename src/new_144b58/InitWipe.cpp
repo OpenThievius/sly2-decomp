@@ -4,7 +4,7 @@
 
 extern "C" {
 void InitSo(SO *pso);
-void SetAloFreezeMode(SO *pso, int arg1);
+void SetAloFreezeMode(LO *plo, int freezeMode);
 
 void InitWipe(WIPE *pwipe) {
     InitSo(pwipe);

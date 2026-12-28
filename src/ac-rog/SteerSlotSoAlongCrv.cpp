@@ -5,9 +5,11 @@
 #include "vu0inline.h"
 #include "goals.h"
 
+struct CONSTR;
+
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
-extern "C" void FindCrvClosestPointFromU(CRV *, QW, float, void *, QW *, QW *, float *, float *);
+extern "C" void FindCrvClosestPointFromU(struct CRV *pcrv, QW pos, float u, struct CONSTR *pconstr, QW *pposClosest, QW *pnormTangentClosest, float *pu, float *ps);
 extern "C" f32 UMinCrv(struct CRV *crv);
 extern "C" f32 UMaxCrv(struct CRV *crv);
 extern "C" void EvaluateCrvFromU(CRV *pcrv, float u, QW *ppos, QW *pnormTangent);

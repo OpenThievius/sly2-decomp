@@ -3,7 +3,8 @@
 #include "sw.h"
 #include "asegmsg.h"
 extern "C" {
-void CarryThrow_Launch(void *);
+struct CARRYTHROW;
+void CarryThrow_Launch(CARRYTHROW *pcarry);
 void HandleJtMessage(JT *, s32, void *);
 struct LO;
 s128 PosLoWorld(LO *plo);
@@ -37,7 +38,7 @@ void HandleMurrayMessage(MURRAY *pmurray, s32 msgid, ASEGMSG *pmsg) {
                     func_001B7AE8(pmurray);
                     break;
                 case MURRAYS_CarryThrow:
-                    CarryThrow_Launch(pmurray->PvCarry());
+                    CarryThrow_Launch((CARRYTHROW *)pmurray->PvCarry());
                     break;
                 }
                 break;

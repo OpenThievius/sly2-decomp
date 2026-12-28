@@ -1,7 +1,7 @@
 #include "sly2.h"
 #include "so.h"
 extern "C" void InitLo(SO *);
-extern "C" void SetAloFreezeMode(SO *, int);
+extern "C" void SetAloFreezeMode(LO *plo, int freezeMode);
 void InitDl(DL *, int);
 extern float D_FLT_002C3B90;
 extern "C" void InitSo(SO *so)

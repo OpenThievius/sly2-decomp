@@ -19,11 +19,11 @@ extern "C" void func_0014FAC8(STEPGUARD *self)
 extern "C" {
 void UpdateGuard();
 
-void func_00205910(STEPGUARD *, s32 *, s32, s32 *);
+void func_00205910(STEP *step, LM *plm, int cpos, QW *apos);
 
-extern s32 D_002BD910;
+extern QW D_002BD910;
 
-extern s32 D_002BD940;
+extern LM D_002BD940;
 
 void func_0014FAF8(STEPGUARD *owner) {
     UpdateGuard();

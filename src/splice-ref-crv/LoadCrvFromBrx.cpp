@@ -2,10 +2,11 @@
 #include "bis.h"
 #include "alloc.h"
 #include "crv.h"
+struct XFM;
 extern "C" {
 void ReadBufferedStreamBytes(BufferedStream *, int, void *);
 void LoadOptionsFromBrx__FPvP14BufferedStream(void *pvObject, void *pbis);
-void LoadXfmBaseFromBrx(CRV *, BufferedStream *);
+void LoadXfmBaseFromBrx(XFM *pxfm, BufferedStream *pbis);
 void MeasureCrv(CRV *);
 void *PvAllocSwImpl__Fi(ALLOCREQ *);
 }
@@ -13,7 +14,7 @@ extern "C" void LoadCrvFromBrx(CRV *pcrv, BufferedStream *pbis)
 {
     ALLOCREQ req;
     int icv;
-    LoadXfmBaseFromBrx(pcrv, pbis);
+    LoadXfmBaseFromBrx((XFM *)pcrv, pbis);
     pcrv->crvk = pbis->ReadS8();
     pcrv->closed = pbis->ReadS8();
     pcrv->ccv = pbis->ReadU16();

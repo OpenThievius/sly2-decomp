@@ -2,7 +2,7 @@
 #include "goals.h"
 
 void GoalFollowRoute_SetState(struct GOALFOLLOWROUTE *pgoal, s32 newState);
-void Goal_MarkInactive(struct GOALFOLLOWROUTE *pgoal);
+void Goal_MarkInactive(struct GOAL *goal);
 
 void func_0017E580(struct GOALFOLLOWROUTE *pgoal) {
     pgoal->index += 1;

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "step.h"
 #include "vu0inline.h"
-extern "C" QW *PmatLoWorld(void *);
+extern "C" MATRIX4 *PmatLoWorld(LO *plo);
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
 extern "C" unsigned int D_002C3CC8[2][3];
@@ -10,8 +10,8 @@ void func_002057E8(STEP *step, QW (*out)[3])
 {
     QW positions[5];
     QW base = *step->ppos;
-    QW rowX = PmatLoWorld(step)[0];
-    QW rowY = PmatLoWorld(step)[1];
+    QW rowX = PmatLoWorld(step)->row[0];
+    QW rowY = PmatLoWorld(step)->row[1];
     positions[0] = PosLoWorld(step);
     positions[1] = VectorAdd(base, VectorScaleX(rowX, VectorHolderFromFloat(step->field_0x220).m_q));
     positions[2] = VectorAdd(base, VectorScaleX(rowY, VectorHolderFromFloat(step->field_0x220).m_q));

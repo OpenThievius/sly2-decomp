@@ -2,7 +2,8 @@
 #include "sly.h"
 #include "vectorquad.h"
 #include "new_204250_api.h"
-extern "C" void ReblendAsegbl(void *);
+#include "asegbl.h"
+extern "C" void ReblendAsegbl(ASEGBL *pasegbl);
 extern "C" void FixStepAngularVelocity__FP4STEP(void *);
 extern "C" void ChooseJtAttackTarget__FP2JTiP6VECTORffPP6TARGETT2(JT *, int, QW *, float, float, TARGET **, QW *, float);
 extern "C" char D_002BF4C0[];
@@ -15,7 +16,7 @@ static inline float GClamp(float g, float lo, float hi)
     return g;
 }
 // The cane sweep: looks for a target, blends the two sweep animations by its height and, in state 0, turns to it.
-extern "C" void ChooseJtSweepTarget__FP2JTP2BLP6ASEGBL(SLY *pjt, BL *pbl, void *pasegbl)
+extern "C" void ChooseJtSweepTarget__FP2JTP2BLP6ASEGBL(SLY *pjt, BL *pbl, ASEGBL *pasegbl)
 {
     struct { VECTORQUAD vecDir; TARGET *ptarget; } found;
     float radMax = pjt->jts == 0 ? 3.15f : 1.6f;

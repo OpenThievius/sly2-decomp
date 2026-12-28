@@ -15,7 +15,7 @@ extern "C" void InitLo();
 extern "C" void InitLo(FADE *); /* host: the object goes in explicitly */
 #endif
 
-extern "C" void SetAloFreezeMode(FADE *, s32);
+extern "C" void SetAloFreezeMode(LO *plo, int freezeMode);
 
 extern "C" void InitFade(FADE *pfade) {
 #ifdef __mips__

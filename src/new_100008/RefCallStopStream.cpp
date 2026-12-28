@@ -4,13 +4,14 @@
 #include "refsplice.h"
 
 struct SND;
-extern "C" void StopStream(SND *);
+struct SNDSYSTEM;
+extern "C" void StopStream(SNDSYSTEM *stream);
 
 extern "C" CRef RefCallStopStream(SND *object, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    StopStream(object);
+    StopStream((SNDSYSTEM *)object);
     return ref;
 }

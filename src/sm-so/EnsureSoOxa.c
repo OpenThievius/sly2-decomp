@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "soview.h"
+struct SW;
 
-void RecalcSwOxfFilterForObject(void *, struct SOVIEW *);
+void RecalcSwOxfFilterForObject(struct SW *world, struct SOVIEW *object);
 struct SOVIEW *func_001F2798(struct SOVIEW *);
 extern char g_sw;
 

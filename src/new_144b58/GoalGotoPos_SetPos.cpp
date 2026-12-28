@@ -8,7 +8,7 @@
 #include "goals.h"
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
-extern "C" int FFindPathzoneCrv(void *, QW, QW, CRV *);
+extern "C" int FFindPathzoneCrv(PATHZONE *ppathzone, QW posFrom, QW posTo, CRV *pcrv);
 extern "C" void MeasureCrv(CRV *);
 extern "C" void GoalFollowCrv_SetCrv(GOALFOLLOWCRV *, CRV *, int);
 
@@ -22,7 +22,7 @@ extern "C" void GoalGotoPos_SetPos(GOALGOTOPOS *pgoal, QW posGoal)
     LINK *plink = 0;
     if (pstep->pphys)
         plink = pstep->pphys->plink;
-    void *zone = 0;
+    PATHZONE *zone = 0;
     if (plink)
         zone = plink->zone;
     QW posSelf = PosLoWorld(pstep);

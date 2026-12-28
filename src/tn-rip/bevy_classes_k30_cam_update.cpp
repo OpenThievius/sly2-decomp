@@ -32,13 +32,13 @@ float GLimitLm__FP2LMf(LM *, float);
 float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
 void LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(MATRIX3Q *, QW);
 void PauseAmb(AMB *);
-QW ApproachPointWithRamp(QW, QW, SMP *, float *, float);
+QW ApproachPointWithRamp(float dt, QW current, QW goal, SMP *smoothing, QW *velocityOut);
 void SetAmbPitch(AMB *, float);
 void SetAmbVolume(AMB *, float);
 void SetCmFov(CM *, float);
 void SetCmLookAt(CM *, QW, QW, float, float);
 void SmoothMatrix(float, MATRIX3Q *, MATRIX3Q *, SMP *, MATRIX3Q *, QW *);
-void UpdateCplcy(K30CAM *, CPDEFI *, JOY *);
+void UpdateCplcy(struct CPLCY *pcplcy, CPDEFI *pcpdefi, JOY *pjoy);
 QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 #ifdef __mips__
 extern float B_003E1BE0;
@@ -75,7 +75,7 @@ void bevy_classes_k30_cam_update(K30CAM *pcpz, CPDEFI *pcpdefi, JOY *pjoy) {
             PauseAmb((AMB *)pcpz->field_0xC0);
         }
         if (pcpz->active != 0) {
-            pcpz->previousPosition = ApproachPointWithRamp(pcpz->previousPosition, pcpz->currentPosition, &D_002BD9C8, 0, g_2dded0.dt);
+            pcpz->previousPosition = ApproachPointWithRamp(g_2dded0.dt, pcpz->previousPosition, pcpz->currentPosition, &D_002BD9C8, 0);
             LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(&tmp, pcpz->previousTarget);
             prev = tmp;
             LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(&tmp, pcpz->currentTarget);
@@ -99,10 +99,10 @@ void bevy_classes_k30_cam_update(K30CAM *pcpz, CPDEFI *pcpdefi, JOY *pjoy) {
             SetCmFov(&g_cm, (1.0f - t) * pcpz->fovMin + t * pcpz->fovMax);
             QW targetOld = pcpz->target;
             QW targetGoal = bevy_classes_k30_cam_1507f8(pcpz);
-            pcpz->target = ApproachPointWithRamp(targetOld, targetGoal, &D_002BD9F8, 0, g_2dded0.dt);
+            pcpz->target = ApproachPointWithRamp(g_2dded0.dt, targetOld, targetGoal, &D_002BD9F8, 0);
             QW positionOld = pcpz->position;
             QW positionGoal = bevy_classes_k30_cam_150780(pcpz);
-            QW position = ApproachPointWithRamp(positionOld, positionGoal, &D_002BD9F8, 0, g_2dded0.dt);
+            QW position = ApproachPointWithRamp(g_2dded0.dt, positionOld, positionGoal, &D_002BD9F8, 0);
             pcpz->position = position;
             SetCmLookAt(&g_cm, pcpz->target, position, 0.0f, 0.0f);
         }

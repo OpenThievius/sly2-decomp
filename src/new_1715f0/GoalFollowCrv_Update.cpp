@@ -16,13 +16,14 @@ struct CRVBUSY : CRV {
 
 
 extern "C" {
-void FindCrvClosestPointAll(CRV *, QW, void *, int, int, int, float *);
+struct CONSTR;
+void FindCrvClosestPointAll(CRV *pcrv, QW pos, CONSTR *pconstr, QW *pposClosest, QW *pnormTangentClosest, float *pu, float *ps);
 void GoalFollowCrv_Steer(GOALFOLLOWCRV *);
 struct LO;
 s128 PosLoWorld(LO *plo);
 float SDiffCrv(struct CRV *curve, float from, float to);
 unsigned func_001BD718(QW, PATHZONE *, void *, CRV *, float, int, CRV **, float *);
-extern char B_003DD020[];
+extern CONSTR B_003DD020;
 void GoalFollowCrv_Update(GOALFOLLOWCRV *goal) {
     float closest;
     QW pos;
@@ -53,7 +54,7 @@ void GoalFollowCrv_Update(GOALFOLLOWCRV *goal) {
                     break;
                 case 1:
                 case 2:
-                    FindCrvClosestPointAll(goal->pcrvLast, pos, B_003DD020, 0, 0, 0, &closest);
+                    FindCrvClosestPointAll(goal->pcrvLast, pos, &B_003DD020, 0, 0, 0, &closest);
                     if (__builtin_fabsf(SDiffCrv(goal->pcrvLast, closest, goal->diff)) > 80.0f) {
                         goal->hint = closest;
                         goal->SetState(1);

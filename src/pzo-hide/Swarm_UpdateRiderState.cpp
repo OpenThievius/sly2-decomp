@@ -2,9 +2,9 @@
 #include "clock.h"
 #include "pzo_hide.h"
 extern "C" float D_FLT_002BE884;
-extern "C" void Swarm_SetRiderState(void *, void *, int);
+extern "C" void Swarm_SetRiderState(SWARM *swarm, SWARMRIDER *rider, int state);
 
-extern "C" void Swarm_UpdateRiderState(void *pswarm, void *prider)
+extern "C" void Swarm_UpdateRiderState(SWARM *pswarm, void *prider)
 {
     SWARMRIDER *rider = (SWARMRIDER *)prider;
     int state;

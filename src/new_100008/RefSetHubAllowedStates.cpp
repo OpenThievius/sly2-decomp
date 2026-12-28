@@ -3,7 +3,8 @@
 #include "refsplice.h"
 
 struct BASIC;
-extern "C" void SetHubAllowedStates(BASIC *, CRef *);
+struct HUB;
+extern "C" void SetHubAllowedStates(HUB *phub, CRef *prefStates);
 
 extern "C" CRef RefSetHubAllowedStates(BASIC *object, int count, CRef *args)
 {
@@ -13,6 +14,6 @@ extern "C" CRef RefSetHubAllowedStates(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(1, args, aotyp, &states);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    SetHubAllowedStates(object, &states);
+    SetHubAllowedStates((HUB *)object, &states);
     return ref;
 }

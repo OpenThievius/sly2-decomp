@@ -11,6 +11,7 @@
 #include "sw.h"
 #include "jobmgr.h"
 #include "job.h"
+#include "bootq.h"
 
 #define STATIC_INIT_PRIORITY 0xFFFF // the priority of a static constructor that names none
 #define OID_NEW_GAME_RESTART 0x62F  // the task a new game restarts at
@@ -21,7 +22,8 @@ extern SW g_sw;
 
 extern JOBMGR g_jobmgr;
 
-extern char g_titlemenu;
+struct TITLEMENU;
+extern TITLEMENU g_titlemenu;
 
 extern char RO_002A3828;
 
@@ -31,7 +33,7 @@ extern "C" int CGc_FFindScreen(void *);
 
 extern "C" void StoreAudioModeInSave();
 
-extern "C" void func_001DD888(void *);
+extern "C" void func_001DD888(TITLEMENU *menu);
 
 extern "C" struct EPISODEDESC *PdescFromEpisode(s32 episode);
 
@@ -104,9 +106,9 @@ extern "C" void ApplyPendingSave()
 }
 
 extern "C" {
-s32 StartBootQueue(s32 *);
+void StartBootQueue(BOOTQ *pbq);
 
-extern s32 B_002E1E88;
+extern BOOTQ B_002E1E88;
 
 void RestartBootQueue(void) {
     StartBootQueue(&B_002E1E88);

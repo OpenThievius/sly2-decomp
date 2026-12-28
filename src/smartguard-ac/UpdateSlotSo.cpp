@@ -2,7 +2,7 @@
 #include "clock.h"
 extern float g_2a70e0;
 extern "C" {
-void UpdateSo(SLOTSO *);
+void UpdateSo(SO *pso);
 int SenseSlotSoTargetState(SLOTSO *);
 int FSlotSoFacingHeading(SLOTSO *);
 void FadeAloOut(SLOTSO *, float);

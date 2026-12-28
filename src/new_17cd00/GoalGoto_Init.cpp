@@ -6,7 +6,7 @@
 #include "pathzone.h"
 extern SW g_sw;
 extern "C" {
-void Goal_Init(GOALGOTO *pgoal);
+void Goal_Init(GOAL *pgoal);
 
 void GoalGoto_Init(GOALGOTO *pgoal) {
     Goal_Init(pgoal);

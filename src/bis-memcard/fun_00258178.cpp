@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sidebag.h"
+struct NODE;
 extern "C" {
-void LinkSidebagNode(GNODE *, unsigned *);
+void LinkSidebagNode(void *pnode, NODE **ppnodeHead);
 void UnlinkSidebagNode(SIDEBAG *);
-extern unsigned B_002DD2CC;
+extern NODE *B_002DD2CC;
 
 void func_00258178(SIDEBAG *psidebag) {
     UnlinkSidebagNode(psidebag);

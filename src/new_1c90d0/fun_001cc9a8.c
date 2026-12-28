@@ -3,7 +3,7 @@
 #include "soview.h"
 
 s32 IMax(s32 a, s32 b);
-struct SOVIEW *PsoFromLo(struct LO *plo);
+struct LO *PsoFromLo(struct LO *plo);
 
 s32 func_001CC9A8(struct CARRYPART *pcarry, struct SOVIEW *psoOther, s32 value) {
     struct SOVIEW *pso;

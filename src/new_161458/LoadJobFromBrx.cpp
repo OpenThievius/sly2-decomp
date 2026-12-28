@@ -3,12 +3,11 @@
 #include "job.h"
 #include "stackframe.h"
 #include "tasktoggle.h"
-struct CBIS;
-extern "C" void LoadLoFromBrx(JOB *, CBIS *);
+extern "C" void LoadLoFromBrx(LO *plo, BufferedStream *pbis);
 extern "C" void *AllocateBackMemory(ALLOCREQ *);
 extern "C" void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
 extern "C" void SkipBufferedBlock(void *stream);
-extern "C" void LoadJobFromBrx(JOB *job, CBIS *stream)
+extern "C" void LoadJobFromBrx(JOB *job, BufferedStream *stream)
 {
     char frame[16];
     ALLOCREQ req;

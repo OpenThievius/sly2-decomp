@@ -2,7 +2,8 @@
 #include "cref.h"
 #include "refsplice.h"
 extern "C" const ARGTYPES<4> RO_002A3CE0;
-extern "C" void AddSeqRecordCatch(BASIC *, int, int, int, int);
+struct JSG;
+extern "C" void AddSeqRecordCatch(JSG *jsg, s32 oidObject, s32 oidTarget, s32 sidDefault, s32 oidSubject);
 
 extern "C" CRef RefCallCatch(BASIC *object, int count, CRef *args)
 {
@@ -14,6 +15,6 @@ extern "C" CRef RefCallCatch(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(4, args, &aotyp, &arg0, &arg1, &arg2, &arg3);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddSeqRecordCatch(object, arg0, arg1, arg2, arg3);
+    AddSeqRecordCatch((JSG *)object, arg0, arg1, arg2, arg3);
     return ref;
 }

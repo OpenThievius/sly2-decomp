@@ -4,7 +4,7 @@
 #include "sly2.h"
 #include "clock.h"
 #include "goal.h"
-extern "C" GOAL *PushStepGoal(STEP *, int);
+extern "C" struct GOAL *PushStepGoal(STEP *pstep, s32 type);
 extern "C" void GoalStand_SetState(GOALSTAND *pgoal, int state)
 {
     if (state == pgoal->state)

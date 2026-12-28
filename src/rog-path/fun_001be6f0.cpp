@@ -9,7 +9,7 @@ struct VECTOR4_1BE6F0 { FLOAT3_1BE6F0 xyz; float w; };
 extern "C" {
 struct LO;
 s128 PosLoWorld(LO *plo);
-QW *PmatLoWorld(void *);
+MATRIX4 *PmatLoWorld(LO *plo);
 QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 float tanf(float);
 void BuildSimpleProjectionMatrix__FffffffP7MATRIX4(MATRIX4 *, float, float, float, float, float, float);
@@ -25,18 +25,18 @@ void func_001BE6F0(ROGWINDOW *pwindow, VIFS *pvifs)
     if (pwindow->pcamobj) {
         RTALO *prtaloView = pwindow->pcamobj;
         LO *plo = prtaloView->ploCamera ? prtaloView->ploCamera : prtaloView;
-        QW *arow = PmatLoWorld(plo);
+        MATRIX4 *pmat = PmatLoWorld(plo);
         QW world[3];
         QW look[3];
         MATRIX4 matCam;
         VECTORQUAD vecMinusOne; /* stored and not read */
         MATRIX4 *mat = &matCam;
         QW minusOne = VectorFromFloat(-1.0f);
-        QW row0 = arow[0];
+        QW row0 = pmat->row[0];
         world[0] = row0;
-        QW row1 = arow[1];
+        QW row1 = pmat->row[1];
         world[1] = row1;
-        QW row2 = arow[2];
+        QW row2 = pmat->row[2];
         QW negZ = VectorScaleX(row2, minusOne);
         QW negX = VectorScaleX(row0, minusOne);
         vecMinusOne.q = minusOne;

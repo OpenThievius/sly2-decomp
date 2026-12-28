@@ -13,7 +13,7 @@ extern "C" {
 s32 bevy_player_p15_binoc_active(JT *pjt);
 struct LO;
 s128 PosLoWorld(LO *plo);
-HITFX *PhitfxSpawn(void *, QW, void *);
+HITFX *PhitfxSpawn(HITFXDEF *pdef, QW pos, LO *ploTarget);
 int FIsGuardInSgs(void *, int);
 int FHitFxSensorReaches(HITFXSENSOR *psensor, HITFX *phitfx);
 void HitFx_Remove(HITFX *phitfx);
@@ -36,7 +36,7 @@ extern "C" int func_001409E8(JT *jt)
     HITFX *phitfx = 0;
     if (jt->hitfxParms) {
         QW pos = PosLoWorld(jt);
-        phitfx = PhitfxSpawn(jt->hitfxParms, pos, jt);
+        phitfx = PhitfxSpawn((HITFXDEF *)jt->hitfxParms, pos, jt);
     }
     if (!phitfx)
         return 2;

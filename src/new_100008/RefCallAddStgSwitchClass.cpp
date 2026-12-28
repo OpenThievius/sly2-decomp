@@ -1,7 +1,8 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-extern "C" void AddStgSwitchClass(BASIC *, int cid, int);
+struct STGSWITCH;
+extern "C" void AddStgSwitchClass(STGSWITCH *self, int cid, int field_0x4);
 extern const ARGTYPES<2> RO_002A3F60;
 
 extern "C" CRef RefCallAddStgSwitchClass(BASIC *object, int count, CRef *args)
@@ -12,6 +13,6 @@ extern "C" CRef RefCallAddStgSwitchClass(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(2, args, &aotyp, &cid, &arg1);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddStgSwitchClass(object, cid, arg1);
+    AddStgSwitchClass((STGSWITCH *)object, cid, arg1);
     return ref;
 }

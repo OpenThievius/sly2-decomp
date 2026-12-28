@@ -2,7 +2,7 @@
 
 extern struct SifRpcClient B_0044BE80;
 extern int D_002C4A94;
-extern int sceSifBindRpc(struct SifRpcClient *client, unsigned int number, unsigned int mode);
+extern int sceSifBindRpc(struct SifRpcClient *client, int serverId, int mode);
 
 int func_00238BD0(void)
 {

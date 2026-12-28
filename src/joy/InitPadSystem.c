@@ -2,7 +2,7 @@
 #include "joy.h"
 
 struct CODELIST;
-void InitCodes(struct CODELIST *codes);
+void InitCodes(void *list);
 void InitJoy(struct JOY *joy, s32 port, s32 slot);
 void UpdateGrfjoytFromGrfusr__Fv(void);
 s32 scePadInit(s32 mode);

@@ -2,7 +2,7 @@
 #include "guardview.h"
 #include "soview.h"
 
-void func_001F5988(void *pso, void *psoDiscarded);
+void func_001F5988(struct SO *pso, void *psoOther);
 
 void func_00204C60(struct STEPVIEW *pstep, struct SO *psoDiscarded) {
     struct SOVIEW *psoSurface;

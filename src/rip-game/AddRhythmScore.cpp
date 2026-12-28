@@ -6,11 +6,12 @@
 
 void *memmove(void *, const void *, unsigned int);
 extern "C" {
-extern char g_difficulty; /* the difficulty */
+struct DIFFICULTY;
+extern DIFFICULTY g_difficulty;
 extern char g_jobmgr; /* the manager of the game's events */
 extern CLQ D_002BDBE0;  /* how much a bad score counts, by how badly the player does */
 extern LM g_2bbb60;     /* 0 to 1 */
-float GetSuck(void *);
+float GetSuck(DIFFICULTY *pdiff);
 float GMeanRhythmScore(RHYTHM *);
 void bevy_camera_follow_activity(void *, int, void *);
 }

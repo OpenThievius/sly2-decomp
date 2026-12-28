@@ -13,7 +13,7 @@ extern "C" int FTaskRunning(TASK *);
 extern "C" void ApplyTaskToggles(void *owner, int state, int count, TASKTOGGLE *toggles);
 extern "C" void ApplyTaskAnims(JOB *pjob, s32 state, s32 canim, ANIMREC *aanim, s32 fPlay);
 extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
-extern "C" void SetAloFreezeMode(TASK *, int);
+extern "C" void SetAloFreezeMode(LO *plo, int freezeMode);
 extern "C" void PostLoadTask(TASK *task)
 {
     int i, resolved;

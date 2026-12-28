@@ -57,7 +57,7 @@ extern "C" void Goal_MarkActive(GOAL *goal);
 
 extern "C" void Goal_MarkInactive(GOAL *goal);
 
-extern "C" GOAL *PushStepGoal(STEP *, int);
+extern "C" struct GOAL *PushStepGoal(STEP *pstep, s32 type);
 
 extern "C" void ClearGoalTarget(GOALTARGET *ptarget);
 
@@ -285,11 +285,11 @@ void JumpGuardScript(GUARDSCRIPTBEH *script, s32 label) {
 
 extern "C" void *memset_171CF8(void *dest, int value, unsigned int size);
 
-extern "C" void *FindStepGoal(void *guard, int id);
+extern "C" struct GOAL *FindStepGoal(STEPGUARD *pguard, s32 type);
 
 extern "C" void GoalBrain_SetCommand(GOALBRAIN *goal, GOALCMD *pcmd);
 
-extern "C" void func_00171CF8(void *guard, s32 commandArgument) {
+extern "C" void func_00171CF8(STEPGUARD *guard, s32 commandArgument) {
     GOALCMD command;
 
     GOALBRAIN *behavior = (GOALBRAIN *)FindStepGoal(guard, GOALCID_Brain);

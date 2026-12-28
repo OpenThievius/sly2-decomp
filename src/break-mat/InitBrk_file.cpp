@@ -327,7 +327,7 @@ void RemoveSoXa__FP2SOP2XA_229370(SO *, XA *);
 
 void FreeSwXaList__FP2SWP2XA_229370(SW *, XA *);
 
-extern "C" void HandleLoMessage(void *, int, void *);
+extern "C" void HandleLoMessage(LO *plo, int msgid, void *pv);
 
 extern "C" void HandleWaterMessage(WATER *pwater, int msgid, void *pvMessage)
 {

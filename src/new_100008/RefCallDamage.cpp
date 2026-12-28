@@ -2,7 +2,8 @@
 #include "cref.h"
 #include "refsplice.h"
 extern "C" const ARGTYPES<4> RO_002A3CD0;
-extern "C" void AddSeqRecordDamage(BASIC *, int, int, int fAsync, int);
+struct JSG;
+extern "C" void AddSeqRecordDamage(JSG *jsg, int arg0, int arg1, int fAsync, int oidSubject);
 
 extern "C" CRef RefCallDamage(BASIC *object, int count, CRef *args)
 {
@@ -14,6 +15,6 @@ extern "C" CRef RefCallDamage(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(4, args, &aotyp, &arg0, &arg1, &fAsync, &arg2);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddSeqRecordDamage(object, arg0, arg1, fAsync, arg2);
+    AddSeqRecordDamage((JSG *)object, arg0, arg1, fAsync, arg2);
     return ref;
 }

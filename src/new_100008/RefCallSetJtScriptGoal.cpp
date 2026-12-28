@@ -5,7 +5,8 @@
 
 struct BASIC;
 extern "C" const ARGTYPES<2> RO_002A3B78;
-extern "C" void func_00142540(BASIC *, int, QW);
+struct STEP;
+extern "C" void func_00142540(STEP *self, int ploLeader, QW offset);
 
 extern "C" CRef RefCallSetJtScriptGoal(BASIC *object, int count, CRef *args)
 {
@@ -15,6 +16,6 @@ extern "C" CRef RefCallSetJtScriptGoal(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(2, args, &aotyp, &ploLeader, &offset);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_00142540(object, ploLeader, *(QW *)&offset);
+    func_00142540((STEP *)object, ploLeader, *(QW *)&offset);
     return ref;
 }

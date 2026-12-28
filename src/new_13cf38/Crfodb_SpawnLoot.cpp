@@ -5,7 +5,8 @@
 #include "sw.h"
 extern "C" SW g_sw;
 int IdlootCrfodb(CRFODB *);
-extern "C" LOOT *PloLeaseCloneObject(void *, int);
+struct CLONEPOOL;
+extern "C" LO *PloLeaseCloneObject(CLONEPOOL *ppool, int fTakeInWorld);
 extern "C" void SelectLootDef(LOOT *, int);
 extern "C" void SetLootState(LOOT *, int);
 /* A callback the world runs; the argument is never read. */
@@ -17,7 +18,7 @@ extern "C" void Crfodb_SpawnLoot(CRFODB *pcrfodb, int nUnused)
         if (psw->ppool != 0) {
             int idLoot = IdlootCrfodb(pcrfodb);
             if (idLoot != -1) {
-                LOOT *ploot = PloLeaseCloneObject(psw->ppool, 0);
+                LOOT *ploot = (LOOT *)PloLeaseCloneObject((CLONEPOOL *)psw->ppool, 0);
                 pcrfodb->ploot = ploot;
                 if (ploot != 0) {
                     SelectLootDef(ploot, idLoot);

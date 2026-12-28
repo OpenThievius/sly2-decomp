@@ -6,7 +6,7 @@
 
 extern "C" s32 FAsegaGone(ASEGA *asega);
 void UpdateAsegaIeaCur__FP5ASEGA(ASEGA *);
-extern "C" int FActDrivesXf(ACTASEG *);
+extern "C" int FActDrivesXf(ACT *pact);
 extern "C" void WakeXf(SO *pso, XF *pxf);
 extern "C" void SnapAsega(ASEGA *, int);
 
@@ -30,7 +30,7 @@ extern "C" void SeekAsega(ASEGA *pasega, int seek, float dtLocal, float svtLocal
         FWrapAsegaTime(pasega, &pasega->tLocal, &pasega->svtLocal);
         UpdateAsegaIeaCur__FP5ASEGA(pasega);
         for (ACTASEG *pact = pasega->pactFirst; pact != 0; pact = pact->pactNext) {
-            if (!FActDrivesXf(pact))
+            if (!FActDrivesXf((ACT *)pact))
                 continue;
             float gMin = *pact->act.pxf->ptMin;
             if (gMin < pact->act.pxf->tMin || pact->act.pxf->tMax < gMin) {

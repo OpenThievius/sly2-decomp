@@ -14,7 +14,7 @@ struct SO;
 extern "C" LO *PloNew(int cid, SO *paloParent, int oid, int isplice);
 extern "C" void AddScriptRun(SCRIPT *script, int oid, int field_0x8, int field_0xC);
 extern "C" void *AllocateZeroedFrontMemory(void *);
-extern "C" void SetAloFreezeMode(GUARDSPAWNER *, int);
+extern "C" void SetAloFreezeMode(LO *plo, int freezeMode);
 extern "C" void PostGuardSpawnerLoad(GUARDSPAWNER *spawner)
 {
     int req[2];

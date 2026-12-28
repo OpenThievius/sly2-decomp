@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "types.h"
+struct SO;
 
 /* the physics block (phys.h's PHYS) of a gadget object, up to the two floats LoadGadgetObjFromBrx sets */
 struct GADGETPHYS {
@@ -16,7 +17,7 @@ struct GADGETOBJLOADVIEW {
 };
 
 struct BufferedStream;
-void CSo_LoadFromBrx(struct GADGETOBJLOADVIEW *, struct BufferedStream *);
+void CSo_LoadFromBrx(struct SO *pso, struct BufferedStream *pbis);
 void LoadGadgetObjFromBrx(struct GADGETOBJLOADVIEW *gadget, struct BufferedStream *pbis) {
     CSo_LoadFromBrx(gadget, pbis);
     if (gadget->pphys != 0) {

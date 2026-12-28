@@ -4,7 +4,7 @@
 void InitDl(DL *, int);
 extern "C" {
 void InitSo(SO *);
-void SetAloFreezeMode(SO *, int);
+void SetAloFreezeMode(LO *plo, int freezeMode);
 void EnsureSoOxa(SO *);
 void SetSoNoXpsAll(SO *, int);
 }

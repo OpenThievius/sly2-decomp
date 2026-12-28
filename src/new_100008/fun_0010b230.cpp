@@ -2,7 +2,9 @@
 #include "cref.h"
 #include "refsplice.h"
 struct BASIC;
-extern "C" void func_00142310(BASIC *, VECTOR *, QW, QW, float, float, float, float);
+struct JT;
+struct BYTES8;
+extern "C" void func_00142310(JT *self, BYTES8 *ppair11CC, QW vecLaunch, QW omega, float g11C4, float g11C8, float g11D4, float g11D8);
 extern const ARGTYPES<7> RO_002A3ED8;
 
 extern "C" CRef func_0010B230(BASIC *object, int count, CRef *args)
@@ -18,6 +20,6 @@ extern "C" CRef func_0010B230(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(7, args, &aotyp, &g11C4, &g11C8, &pair11CC, &g11D4, &g11D8, &vecLaunch, &omega);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_00142310(object, &pair11CC, *(QW *)&vecLaunch, *(QW *)&omega, g11C4, g11C8, g11D4, g11D8);
+    func_00142310((JT *)object, (BYTES8 *)&pair11CC, *(QW *)&vecLaunch, *(QW *)&omega, g11C4, g11C8, g11D4, g11D8);
     return ref;
 }

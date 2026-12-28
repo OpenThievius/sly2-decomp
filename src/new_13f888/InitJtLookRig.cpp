@@ -10,9 +10,9 @@
 extern "C" {
 struct SO;
 XF *PxfFindSo(SO *pso, int oid, int dof);
-ACT1 *CreateXfAct1(JT *, XF *, int, int, int, QW);
-QW DecomposeRotateMatrixEuler(MATRIX3Q *);
-void RemoveLookat(void *);
+ACT1 *CreateXfAct1(ALO *palo, XF *pxf, int priority, int xfk, int mode, QW posTarget);
+QW DecomposeRotateMatrixEuler(MATRIX3 *pmat);
+void RemoveLookat(struct LOOKAT *plookat);
 }
 
 /* Starts the player's look rig: the transform PxfFindSo makes for the player (kind 6) is expressed in the root's frame (its world
@@ -34,9 +34,9 @@ extern "C" void InitJtLookRig(JT *self, int oid)
         rotation.row[2] = TransformVectorRowsFirst(world[2], inverse.row[0], inverse.row[1], inverse.row[2]);
         relative.row[2] = rotation.row[2];
         self->matLookRest = relative;
-        QW euler = DecomposeRotateMatrixEuler(&self->matLookRest);
-        ACT1 *plookat = CreateXfAct1(self, pxfLook, 3, 7, 2, euler);
+        QW euler = DecomposeRotateMatrixEuler((MATRIX3 *)&self->matLookRest);
+        ACT1 *plookat = CreateXfAct1((ALO *)self, pxfLook, 3, 7, 2, euler);
         self->plookat = (LOOKAT *)plookat;
-        RemoveLookat(plookat);
+        RemoveLookat((LOOKAT *)plookat);
     }
 }

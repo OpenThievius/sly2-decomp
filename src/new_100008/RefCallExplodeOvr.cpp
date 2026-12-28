@@ -3,14 +3,15 @@
 #include "cref.h"
 #include "refsplice.h"
 struct EXPL;
-extern "C" void SendTwoVectorMessage(EXPL *, unsigned grfexpl, int reference, QW direction, QW position, float scale, float percent);
+struct ALO;
+extern "C" void SendTwoVectorMessage(EXPL *target, unsigned given, ALO *reference, QW direction, QW pos, float scale, float percent);
 extern const ARGTYPES<6> RO_002A3C38;
 
 extern "C" CRef RefCallExplodeOvr(EXPL *expl, int count, CRef *args)
 {
     ARGTYPES<6> aotyp = RO_002A3C38;
     int grfexpl;
-    int reference;
+    ALO *reference;
     VECTOR direction;
     VECTOR position;
     float scale;

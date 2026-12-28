@@ -12,9 +12,9 @@
 #define CLOSE_ENOUGH 0.0001f /* a turn or a distance not worth smoothing */
 
 extern "C" {
-void UpdateCplcy(CPATTACH *, CPDEFI *, JOY *);
+void UpdateCplcy(struct CPLCY *pcplcy, CPDEFI *pcpdefi, JOY *pjoy);
 MATRIX3Q MatMulMatTransMat(MATRIX3Q *, MATRIX3Q *);
-void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(MATRIX3Q *, float *, VECTOR *);
+void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(MATRIX3 *pmat, float *prad, VECTOR *pnormal);
 MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
 float GSmooth__FfffP3SMPPf(float g, float gTarget, float dt, SMP *psmp, float *pdg);
 void SetCmFov(CM *, float);
@@ -48,7 +48,7 @@ extern "C" void UpdateCpattach(CPATTACH *policy, CPDEFI *pcpdefi, JOY *pjoy)
         VECTOR axis;
         float angle;
         turnToTarget = MatMulMatTransMat((MATRIX3Q *)&mat, (MATRIX3Q *)&g_cm.mat);
-        DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(&turnToTarget, &angle, &axis);
+        DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR((MATRIX3 *)&turnToTarget, &angle, &axis);
         if (angle < CLOSE_ENOUGH) {
             rotationNew = *(MATRIX3Q *)&mat;
         } else {

@@ -2,8 +2,8 @@
 #include "goals.h"
 #include "sly2.h"
 
-void AddGuardSgs(void *pguard, s32 sgs);
-void Goal_Init(struct GOAL *pgoal);
+void AddGuardSgs(struct STEPGUARD *pguard, int sgs);
+void Goal_Init(struct GOAL *goal);
 
 void func_0017D2B0(struct GOAL *pgoal) {
     Goal_Init(pgoal);

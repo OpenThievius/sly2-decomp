@@ -6,9 +6,9 @@
 #include "wkr.h"
 struct SW;
 extern "C" {
-extern char g_sw;
+extern SW g_sw;
 LO *PaloFindWkrAbsorber(LO *, int);
-void FreeSwMqList__FP2SWP2MQ(void *, void *);
+void FreeSwMqList__FP2SWP2MQ(SW *psw, XP *pxp);
 }
 extern "C" void func_001F7410(SO *pso)
 {

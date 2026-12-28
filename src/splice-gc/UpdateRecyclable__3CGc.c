@@ -1,7 +1,7 @@
 #include "types.h"
 
 struct Menu;
-void func_001574A0(s32 *);
+void func_001574A0(void *);
 void func_001D9878(struct Menu *);
 extern s32 g_gifsFrame;
 extern struct Menu B_003D9E80;

@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "pzo_hide.h"
 
+
 void *PloFindSwObject_thunk(void *, int, int, void *);
 void func_00183F50(struct LIFTPT *);
 extern char g_sw[];

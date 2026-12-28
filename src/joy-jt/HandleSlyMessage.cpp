@@ -24,7 +24,7 @@ s128 PosLoWorld(LO *plo);
 int func_001F1E20(STEPGUARD *, QW);
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 int PloFindSwObject_thunk(void *, int, int, SLY *);
-void func_001424E0(SLY *, int, int, int);
+void func_001424E0(SLY *pjt, s32 request, s32 ptarget, s32 sidDefault);
 int FindStepGoal(STEPGUARD *, int);
 void GoalAnimLeap_SetState(int, int);
 struct HITFX *SpawnSwHitFx(void *, int, QW, SLY *);

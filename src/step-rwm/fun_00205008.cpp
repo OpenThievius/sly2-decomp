@@ -11,7 +11,7 @@
 #include "xp.h"
 
 extern "C" {
-SO *PsoFromLo(SO *);
+LO *PsoFromLo(LO *plo);
 MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW, QW);
 void PxpAdd(SW *, GEOM *, GEOM *, QW, QW, float, int, int, int, XP **);
 extern SW g_sw;
@@ -27,7 +27,7 @@ static inline QW ProjectOnRows(const MATRIX3Q &rows, QW v)
    grf force an axis (kind 0xB); bits 8, 0x10 and 0x20 ask for it only when the hull moved less than 0.0001 along it (0xA, 0xA, 0xE). */
 extern "C" void func_00205008(STEP *pstep, int grf, SO *pso, QW posPrev, QW normal, QW pos)
 {
-    SO *psoRoot = PsoFromLo(pso);
+    SO *psoRoot = (SO *)PsoFromLo(pso);
     XP **ppxp;
     XP **ppxpPair;
     GEOM *pgeom;

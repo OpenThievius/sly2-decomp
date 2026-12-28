@@ -22,7 +22,7 @@
 
 /* ZONEGUARD, the guard class these functions belong to: stepguard.h */
 
-extern "C" void OnGuardAdd(ZONEGUARD *pguard, void *ppool);
+extern "C" void OnGuardAdd(STEPGUARD *pguard, void *ppool);
 
 extern "C" void func_001BA0B8(ZONEGUARD *pguard, void *ppool)
 {
@@ -32,13 +32,13 @@ extern "C" void func_001BA0B8(ZONEGUARD *pguard, void *ppool)
         plo->Remove();
 }
 
-struct O { int unknown; int cid; };
+struct O { int unknown; BASIC *pbasic; };
 
-extern "C" int CidGetBasic(int);
+extern "C" s32 CidGetBasic(BASIC *pbasic);
 
 /* the pick filter: keeps the stage switches */
 int func_001BA100(void *unused, O *ppick) {
-    return CidGetBasic(ppick->cid) == CID_STGSWITCH;
+    return CidGetBasic(ppick->pbasic) == CID_STGSWITCH;
 }
 
 struct PICK { int unknown; LO *plo; };
@@ -218,23 +218,23 @@ struct ZONESCRIPTBEH : GOAL {
 
 void AddGuardSgs(STEPGUARD *, s32);
 
-void Goal_Init();
+void Goal_Init(GOAL *pgoal);
 
 void InitZoneScriptBeh(ZONESCRIPTBEH *pzs) {
-    Goal_Init();
+    Goal_Init(pzs);
     pzs->state = -1;
     AddGuardSgs(GOAL_GUARD(pzs), 0x25);
 }
 }
 
 extern "C" {
-s32 SetZoneScriptState_1BA598(s32, s32);
+s32 SetZoneScriptState_1BA598(ZONESCRIPTBEH *pzs, s32 state);
 
-void Goal_Activate();
+void Goal_Activate(GOAL *pgoal);
 
-void EnterZoneScriptBeh(s32 zoneScript) {
-    Goal_Activate();
-    SetZoneScriptState_1BA598(zoneScript, 0);
+void EnterZoneScriptBeh(ZONESCRIPTBEH *pzs) {
+    Goal_Activate(pzs);
+    SetZoneScriptState_1BA598(pzs, 0);
 }
 }
 

@@ -17,7 +17,7 @@ struct FX {
 
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
-extern "C" MATRIX3Q *PmatLoWorld(LO *plo);
+extern "C" MATRIX4 *PmatLoWorld(LO *plo);
 extern "C" QW VelocityXfAtPos(void *pxf, int, QW pos);
 extern "C" float SplitVectorAlongAxis(QW vec, QW dir, VECTORMEM *pvecAlong, VECTORMEM *pvecPerp);
 extern "C" float ApproachValueClampingVelocity(float g, float dg, float gGoal, float dt, SMPA *psmpa, float *pdg);
@@ -88,7 +88,7 @@ extern "C" void CalculateJtHangAccel__FP2JT(SLY *psly)
     VECTORMEM omega;
 
     posPivot = PosLoWorld(psly->ploJtcs);
-    matPivot = *PmatLoWorld(psly->ploJtcs);
+    matPivot = *(MATRIX3Q *)PmatLoWorld(psly->ploJtcs);
     velPivot = VelocityXfAtPos(psly->ploJtcs->Slot32(0), 0, posPivot);
     dir = VectorSub(PosLoWorld(psly), posPivot);
     vecToJt = dir;

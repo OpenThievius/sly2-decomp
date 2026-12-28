@@ -2,19 +2,18 @@
 #include "blot.h"
 #include "alloc.h"
 
-struct BIS;
-extern "C" void LoadLoFromBrx(BLOT *, BIS *);
-extern "C" int ReadBufferedS8(BIS *);
-extern "C" float ReadBufferedFloat(BIS *);
-extern "C" unsigned ReadBufferedU32(BIS *);
+extern "C" void LoadLoFromBrx(LO *plo, BufferedStream *pbis);
+extern "C" int ReadBufferedS8(BufferedStream *stream);
+extern "C" float ReadBufferedFloat(BufferedStream *stream);
+extern "C" u32 ReadBufferedU32(BufferedStream *stream);
 extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 extern "C" int ReadBufferedBlock64(void *stream, void *destination);
 extern "C" void AppendSlEntry(void *, void *);
-extern "C" void LoadMovieDictionary(void *, BIS *, void *, void *, void *);
-extern "C" void LoadMovieSprites(void *, BIS *, void *);
+extern "C" void LoadMovieDictionary(void *, BufferedStream *, void *, void *, void *);
+extern "C" void LoadMovieSprites(BLOT *blot, BufferedStream *stream, BLOT *movie);
 extern "C" char B_003E1C70[], B_003E106C[], B_003E1C80[];
 
-extern "C" void LoadBlotFromBrx(BLOT *blot, BIS *stream) {
+extern "C" void LoadBlotFromBrx(BLOT *blot, BufferedStream *stream) {
     blot->labelVisible = 0x310;
     blot->labelAppear = 0x30F;
     blot->labelDisappear = 0x311;

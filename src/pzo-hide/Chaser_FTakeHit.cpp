@@ -4,10 +4,11 @@
 extern "C" {
 void Chaser_SetState(CHASER *, int);
 void bevy_camera_follow_activity(void *mgr, int event, void *arg);
-int func_0017F1D0(CHASER *, int *);
+struct WKR;
+int func_0017F1D0(SOHIT *psohit, WKR *pwkr);
 extern char g_jobmgr;
 
-int Chaser_FTakeHit(CHASER *pchaser, int *pmsg) {
+int Chaser_FTakeHit(CHASER *pchaser, WKR *pmsg) {
     if (pchaser->state == 4) {
         return 0;
     }

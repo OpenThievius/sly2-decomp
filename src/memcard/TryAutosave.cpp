@@ -17,7 +17,7 @@ enum {
 
 extern "C" SW g_sw;
 extern "C" MEMCARDMENU g_memcardmenu;
-extern "C" char g_busymenu[]; /* the busy menu */
+extern "C" MENU g_busymenu; /* the busy menu */
 extern void *g_2deb4c;
 extern "C" {
 int FSwLoadBusy(struct SW *psw);
@@ -26,7 +26,7 @@ struct SAVEPATH;
 void CRef_Destruct(CRef *);
 void MemcardMenu_SetState(MEMCARDMENU *menu, int state);
 void func_001ABCE8(SAVE *save);
-void BusyMenu_Show(void *);
+void BusyMenu_Show(MENU *menu);
 }
 
 /* Saves to the current slot when the world is not loading; the first time the player is told about autosaves instead. */
@@ -41,7 +41,7 @@ extern "C" void TryAutosave(SAVE *save, int force)
                     MemcardMenu_SetState(&g_memcardmenu, CARD_PROMPT_AUTOSAVE_WARNING);
                 } else {
                     func_001ABCE8(save);
-                    BusyMenu_Show(g_busymenu);
+                    BusyMenu_Show(&g_busymenu);
                 }
             }
         }

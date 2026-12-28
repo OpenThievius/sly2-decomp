@@ -9,7 +9,7 @@
 struct SUBTITLE { u8 unknown_0x0[0x8]; LM lmShown; };
 
 extern "C" int WaitSema(int);
-extern "C" void SendGsPacketAndWait(DMACHANNEL *, void *);
+extern "C" void SendGsPacketAndWait(DMACHANNEL *channel, QW *packet);
 extern "C" void RestoreGsBuffers__Fv();
 extern "C" void SwapGsBuffers__Fv();
 extern "C" int FCheckLm__FP2LMf(LM *, float);
@@ -33,16 +33,16 @@ extern "C" void MpegDisplayThread()
     for (;;) {
         g_mpeg.SetPending(0);
         WaitSema(g_mpeg.sema);
-        void *ppacketSubtitle = 0;
+        QW *ppacketSubtitle = 0;
         g_mpeg.SetPending(1);
-        SendGsPacketAndWait(g_2de598, g_mpeg.PbPacket(MOVIE_BUFFER_UPLOAD_PACKET));
+        SendGsPacketAndWait(g_2de598, (QW *)g_mpeg.PbPacket(MOVIE_BUFFER_UPLOAD_PACKET));
         g_mpeg.SetPending(2);
         RestoreGsBuffers__Fv();
         if (g_mpeg.psubtitle != 0) {
             if (FCheckLm__FP2LMf(&g_mpeg.psubtitle->lmShown, g_2dded0.tReal - g_mpeg.tPicture))
-                ppacketSubtitle = g_mpeg.PbPacket(MOVIE_BUFFER_SUBTITLE_PACKET);
+                ppacketSubtitle = (QW *)g_mpeg.PbPacket(MOVIE_BUFFER_SUBTITLE_PACKET);
         }
-        SendGsPacketAndWait(g_2de598, g_mpeg.pbBuffer + MOVIE_BUFFER_DRAW_PACKET);
+        SendGsPacketAndWait(g_2de598, (QW *)(g_mpeg.pbBuffer + MOVIE_BUFFER_DRAW_PACKET));
         if (ppacketSubtitle != 0)
             SendGsPacketAndWait(g_2de598, ppacketSubtitle);
         SwapGsBuffers__Fv();
@@ -50,7 +50,7 @@ extern "C" void MpegDisplayThread()
         if (++cframe % CFRAME_PER_SINGLE != 0)
 #endif
         {
-            SendGsPacketAndWait(g_2de598, g_mpeg.pbBuffer + MOVIE_BUFFER_DRAW_PACKET);
+            SendGsPacketAndWait(g_2de598, (QW *)(g_mpeg.pbBuffer + MOVIE_BUFFER_DRAW_PACKET));
             if (ppacketSubtitle != 0)
                 SendGsPacketAndWait(g_2de598, ppacketSubtitle);
             SwapGsBuffers__Fv();

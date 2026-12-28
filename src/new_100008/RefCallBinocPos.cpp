@@ -3,7 +3,8 @@
 #include "cref.h"
 #include "refsplice.h"
 extern "C" const ARGTYPES<3> RO_002A3E20;
-extern "C" void AddSeqRecordBinocPos(BASIC *, QW position, QW degrees, float);
+struct JSG;
+extern "C" void AddSeqRecordBinocPos(JSG *jsg, QW pos, QW rot, float radFov);
 extern "C" CRef RefCallBinocPos(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<3> aotyp = RO_002A3E20;
@@ -12,6 +13,6 @@ extern "C" CRef RefCallBinocPos(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(3, args, &aotyp, &position, &degrees, &arg2);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddSeqRecordBinocPos(object, *(QW *)&position, *(QW *)&degrees, arg2);
+    AddSeqRecordBinocPos((JSG *)object, *(QW *)&position, *(QW *)&degrees, arg2);
     return ref;
 }

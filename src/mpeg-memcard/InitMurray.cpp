@@ -13,7 +13,8 @@ struct RUNBLEND;
 struct ALO;
 extern "C" void InitRunBlend(RUNBLEND *, ALO *, int);
 extern "C" void func_0020BD78(struct JUMPANIM *pjumpanim);
-extern "C" void CarryThrow_Init(void *, void *);
+struct CARRYTHROW;
+extern "C" void CarryThrow_Init(CARRYTHROW *pcarry, JT *pjtOwner);
 extern "C" void *g_2f7900;
 extern "C" void InitMurray(MURRAY *murray)
 {
@@ -47,7 +48,7 @@ extern "C" void InitMurray(MURRAY *murray)
     tuning->field_0x8 = 1.0f;
     tuning->field_0x4 = 0;
     tuning->field_0xC = 4500.0f;
-    CarryThrow_Init(murray->PvCarry(), murray);
+    CarryThrow_Init((CARRYTHROW *)murray->PvCarry(), (JT *)murray);
     murray->field_0x1000 = 4;
     g_2f7900 = murray;
 }

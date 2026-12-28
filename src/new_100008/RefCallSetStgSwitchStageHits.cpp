@@ -3,7 +3,8 @@
 #include "refsplice.h"
 
 struct BASIC;
-extern "C" void SetStgSwitchStageHits(BASIC *, int);
+struct STGSWITCH;
+extern "C" void SetStgSwitchStageHits(STGSWITCH *pstgswitch, s32 hits);
 
 extern "C" CRef RefCallSetStgSwitchStageHits(BASIC *object, int count, CRef *args)
 {
@@ -12,6 +13,6 @@ extern "C" CRef RefCallSetStgSwitchStageHits(BASIC *object, int count, CRef *arg
     RefSetArgsFromSplice(1, args, aotyp, &hits);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    SetStgSwitchStageHits(object, hits);
+    SetStgSwitchStageHits((STGSWITCH *)object, hits);
     return ref;
 }

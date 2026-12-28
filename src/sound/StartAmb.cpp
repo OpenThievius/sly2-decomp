@@ -2,6 +2,7 @@
 #include "amb.h"
 #include "sndsystem.h"
 #include "sndplay.h"
+struct SW;
 /* a sound of kind 2 is a looping voice that reports back through OnAmbVoiceStarted */
 extern "C" {
 s32 *func_001FD028(SNDSYSTEM *, s32 sfxid);
@@ -10,11 +11,11 @@ void *memset(void *, int, unsigned);
 void func_00232320(SNDPLAY *, void (*)(int, AMB *), AMB *);
 void func_002322F0(SNDPLAY *);
 void SetAmbGrf(AMB *, int, int);
-void *PpoSwFocusBase(void *);
+PO *PpoSwFocusBase(SW *psw);
 void func_001FEED0(SNDSYSTEM *);
 void OnAmbVoiceStarted(int, AMB *);
 extern SNDSYSTEM g_sndsystem;
-extern u8 g_sw[];
+extern SW g_sw;
 extern void *g_2f7900;
 extern void *g_2dd5bc;
 extern void *g_2e1e40;
@@ -62,7 +63,7 @@ extern "C" void StartAmb(AMB *pamb)
         case 0x73: speaker = g_2dd5bc; break;
         case 0x15: speaker = g_2f7900; break;
         }
-        if (speaker == PpoSwFocusBase(g_sw))
+        if (speaker == PpoSwFocusBase(&g_sw))
             func_001FEED0(&g_sndsystem);
     }
 }

@@ -3,7 +3,8 @@
 #include "refsplice.h"
 struct OBJ;
 extern "C" const ARGTYPES<4> RO_002A3E68;
-extern "C" void AddSeqRecordDanceMove(OBJ *, int, int, int, float);
+struct JSG;
+extern "C" void AddSeqRecordDanceMove(JSG *jsg, s32 button, s32 oidCue, s32 oidSubject, f32 time);
 
 extern "C" CRef RefCallDanceMove(OBJ *object, int count, CRef *args)
 {
@@ -15,6 +16,6 @@ extern "C" CRef RefCallDanceMove(OBJ *object, int count, CRef *args)
     RefSetArgsFromSplice(4, args, &aotyp, &arg0, &arg1, &arg2, &arg3);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddSeqRecordDanceMove(object, arg1, arg2, arg3, arg0);
+    AddSeqRecordDanceMove((JSG *)object, arg1, arg2, arg3, arg0);
     return ref;
 }

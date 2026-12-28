@@ -4,8 +4,8 @@
 #include "sly2.h"
 #include "clock.h"
 #include "goal.h"
-extern "C" GOAL *PushStepGoal(STEP *, int);
-extern "C" void SetGuardAlertObject(STEPGUARD *, int);
+extern "C" struct GOAL *PushStepGoal(STEP *pstep, s32 type);
+extern "C" void SetGuardAlertObject(STEPGUARD *pguard, struct BASIC *pbasicAlert);
 extern "C" void func_0017B8B0(GOALB2 *pgoal, int state)
 {
     if (state == pgoal->state)

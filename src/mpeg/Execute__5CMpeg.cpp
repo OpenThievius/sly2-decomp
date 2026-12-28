@@ -9,7 +9,8 @@
 #include "stackframe.h"
 struct CBinaryAsyncStream { char bytes[0x30]; };
 extern "C" {
-int OpenSectorStreamRange(CBinaryAsyncStream *, CFileLocation *);
+struct LOCATION;
+int OpenSectorStreamRange(CBinaryAsyncStream *stream, LOCATION *location);
 void CMpeg_Start(CMpeg *, CBinaryAsyncStream *);
 void Close__18CBinaryAsyncStream(CBinaryAsyncStream *);
 int FJoyButtonPressed(JOY *, int);
@@ -19,7 +20,8 @@ void UpdateJoy__FP3JOY(JOY *);
 void UpdateSave__FP4SAVE(SAVE *);
 CBinaryAsyncStream *__18CBinaryAsyncStreamPv(CBinaryAsyncStream *, int, void *);
 void DestroyStreamReader(void *stream, s32 destructorFlags);
-int sceMpegIsEnd(void *);
+struct MPEGHANDLE;
+s32 sceMpegIsEnd(MPEGHANDLE *handle);
 extern JOY g_joy;
 extern SAVE g_save;
 extern int B_002F68F8;    /* set once RO_002A39A8 has played */
@@ -71,9 +73,9 @@ extern "C" void Execute__5CMpeg(CMpeg *mpeg, MOVIE *movie)
         location.slot = slotScrambled ^ slotKey;
         hasFile = slotScrambled != slotKey;
     }
-    if (hasFile != 0 && OpenSectorStreamRange(&stream, &location) != 0) {
+    if (hasFile != 0 && OpenSectorStreamRange(&stream, (LOCATION *)&location) != 0) {
         CMpeg_Start(mpeg, &stream);
-        while (sceMpegIsEnd(mpeg->sdk) == 0) {
+        while (sceMpegIsEnd((MPEGHANDLE *)mpeg->sdk) == 0) {
             MarkClockTick__FP5CLOCK(&g_2dded0, 1);
             UpdateJoy__FP3JOY(&g_joy);
             if (g_save.pslotCur == 0)

@@ -18,7 +18,8 @@ s32 GrfbtnVjoyPressedWithin(JOY *pjoy, u32 grfbtn, f32 dtWithin);
 struct JMP;
 void SetJmpState(JMP *pjmp, int kind, int param, void *pvBody);
 void SetMurrayState(MURRAY *, int);
-void SetRunBlendU(void *, float);
+struct RUNBL;
+void SetRunBlendU(RUNBL *prunbl, float u);
 struct STEP;
 void SetStepRadTarget(STEP *pstep, float rad);
 struct BINOC;
@@ -70,7 +71,7 @@ void UpdateMurrayCarry(MURRAY *pmurray)
         break;
     case 1:
         SetStepRadTarget(pmurray, pmurray->pjoy->radStick);
-        SetRunBlendU(pmurray->runBlendCarry, pmurray->pjoy->uStick);
+        SetRunBlendU((RUNBL *)pmurray->runBlendCarry, pmurray->pjoy->uStick);
         UpdateRunBlendFootsteps((RUNBLEND *)pmurray->runBlendCarry);
         break;
     case 2:

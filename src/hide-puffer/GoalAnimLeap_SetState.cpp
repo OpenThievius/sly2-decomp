@@ -15,7 +15,7 @@
 
 extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" {
-void ReleaseAct(ACTVAL **);
+void ReleaseAct(ACT **ppact);
 struct ALO;
 struct SO;
 void RecalcSwOxfFilterForObject(SW *world, SO *object);
@@ -60,7 +60,7 @@ extern "C" void GoalAnimLeap_SetState(GOALGRAB *pgoal, int state)
         break;
     }
     if ((u32)pgoal->phase < 2 && (u32)state >= 2) {
-        ReleaseAct(&pgoal->pact);
+        ReleaseAct((ACT **)&pgoal->pact);
         SetXfKind((SO *)pgoal->pstep, pgoal->pstep->pxfLinear, 2);
         SetXfKind((SO *)pgoal->pstep, pgoal->pstep->pxfAngular, 2);
     }

@@ -2,7 +2,7 @@
 #include "guardview.h"
 
 int FIsBasicDerivedFrom(struct BASIC *pbasic, int cidBase);
-s32 func_0020A298(struct STEPGUARDVIEW *, struct LO *, u64);
+int func_0020A298(struct STEPGUARDVIEW *pguard, struct LO *plo, u64 grfsgs);
 extern struct STEPGUARDVIEW *B_002DD648;
 
 s32 func_0020A378(struct STEPGUARDVIEW *pguard, struct LO *plo, u64 grfsgs) {

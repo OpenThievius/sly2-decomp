@@ -11,7 +11,9 @@ extern const float D_002BCC78;
 int func_001409E8(JT *);
 struct LO;
 s128 PosLoWorld(LO *plo);
-void PhitfxSpawn_156548(void *parms, QW pos, void *owner, void **out);
+struct HITFXDEF;
+struct HITFX;
+void PhitfxSpawn_156548(HITFXDEF *pdef, QW pos, LO *ploTarget, HITFX **pphitfx);
 }
 
 static inline float GClamp(float g, float lo, float hi)
@@ -69,6 +71,6 @@ extern "C" void func_00140750(JT *jt)
         }
         }
         if (jt->field_0x10D0 == 1.0f)
-            PhitfxSpawn_156548(jt->hitfxParms, PosLoWorld(jt), jt, 0);
+            PhitfxSpawn_156548((HITFXDEF *)jt->hitfxParms, PosLoWorld(jt), jt, 0);
     }
 }

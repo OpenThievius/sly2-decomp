@@ -241,7 +241,7 @@ extern "C" {
 LO *PloLeaseCloneObject(void *, int);
 struct LO;
 void AttachLo(LO *plo, LO *ploParent, int grf);
-void FadeAloIn(LO *, float);
+void FadeAloIn(SO *palo, float dt);
 }
 
 extern QW g_2a2dd0;
@@ -255,7 +255,7 @@ extern "C" LO *PloSpawnTargetIndicator(SW *psw, void *ptemplate, TGT *ptarget)
     if (plo) {
         AttachLo(plo, 0, 0);
         plo->Remove();
-        FadeAloIn(plo, 0.25f);
+        FadeAloIn((SO *)plo, 0.25f);
         plo->TranslateToPos(ptarget->pos);
         plo->Slot30(RO_002A2D00);
         plo->Slot35(g_2a2dd0);

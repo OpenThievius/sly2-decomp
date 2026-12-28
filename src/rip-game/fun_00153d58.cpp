@@ -7,7 +7,7 @@
 
 extern "C" {
 void InitXfm(LO *);
-void SetAloFreezeMode(LO *, s32);
+void SetAloFreezeMode(LO *plo, int freezeMode);
 void func_00153D58(LO *object) {
     InitXfm(object);
     SetAloFreezeMode(object, 1);

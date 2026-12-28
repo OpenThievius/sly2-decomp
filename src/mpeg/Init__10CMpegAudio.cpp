@@ -2,14 +2,15 @@
 #include "cmpeg.h"
 #include "sdk_api.h"
 extern "C" void snd_PauseAllSoundsInGroup(unsigned int);
-extern "C" void StopStream(void *);
-extern "C" void ResetSubtitle(void *);
+struct SNDSYSTEM;
+extern "C" void StopStream(SNDSYSTEM *stream);
+extern "C" void ResetSubtitle(SUBTITLE *psubtitle);
 extern "C" void snd_StopAllStreams(void);
 extern "C" int snd_FlushSoundCommands(void);
 extern "C" int snd_StreamSafeCheckCDIdle(int);
 extern "C" int snd_GetMasterVolume(int);
-extern "C" char g_sndsystem;
-extern "C" char g_subtitle;
+extern "C" SNDSYSTEM g_sndsystem;
+extern "C" SUBTITLE g_subtitle;
 extern CMpeg g_mpeg;
 
 /* CMpegAudio::state */

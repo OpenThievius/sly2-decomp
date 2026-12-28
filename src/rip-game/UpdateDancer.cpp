@@ -10,12 +10,12 @@
 extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" {
 extern RHYTHM *g_prhythm;
-void UpdateStep(DANCER *);
+void UpdateStep(STEP *pstep);
 s32 FAsegaGone(ASEGA *asega);
 void PlayDancerAnim(DANCER *dancer, void *animation, unsigned flags);
 void PlayDancerMove(DANCER *, int, int, int);
 void JudgeRhythmPress(RHYTHM *, DANCER *);
-QW VelLoFromAsega(DANCER *, ASEGA *, float);
+QW VelLoFromAsega(float t, DANCER *plo, ASEGA *asega);
 }
 /* Goes back to the idle animation when the current one is gone; dances freely while no game runs, and has the presses judged while one does.
    The animation's motion becomes the velocity it aims for. */
@@ -43,7 +43,7 @@ extern "C" void UpdateDancer(DANCER *dancer, float dt)
     }
     ASEGA *animation = dancer->pasega;
     if (animation) {
-        QW velocity = VelLoFromAsega(dancer, animation, animation->tLocal);
+        QW velocity = VelLoFromAsega(animation->tLocal, dancer, animation);
         VECTORQUAD scale;
         scale.q = VectorFromFloat(-1.0f);
         dancer->velGoal = VectorScaleX(velocity, scale.q);

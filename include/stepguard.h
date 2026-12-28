@@ -142,7 +142,7 @@ struct STEPGUARD : STEP {
     /* 0xE98 */ s32 field_0xE98[8]; /* func_0020A518 (a guard method beside AddGuardAimOid: the same append, bounded by 8) */
     /* 0xEB8 */ s32 aoid[8]; /* ResolveGuardAimObjects: object ids to look up; AddGuardAimOid appends one, func_0020A9C0 appends 0x2CC */
     /* 0xED8 */ s32 caoid; /* ResolveGuardAimObjects (a signed loop bound); AddGuardAimOid (bounded by 8, it compares a copy unsigned), func_0020A9C0 */
-    /* 0xEDC */ s32 afound[8]; /* ResolveGuardAimObjects: the objects found; func_0020A9C0 stores PloNew's result and returns the first */
+    /* 0xEDC */ struct LO *afound[8]; /* ResolveGuardAimObjects: the objects found; func_0020A9C0 stores PloNew's result and returns the first */
     /* 0xEFC */ s32 cfound; /* ResolveGuardAimObjects: entries in afound; func_0020A9C0 */
     /* 0xF00 */ struct AIMSTATE *paimstate; /* UpdateGuard (16): while it is set, UpdateGuard waits for its animref to finish */
     /* 0xF04 */ f32 tCooldown; /* a clock time: GoalHit_Activate clears it; func_00175FF0 and GoalNotice_SetState compare the clock with it

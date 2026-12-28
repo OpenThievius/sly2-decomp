@@ -106,13 +106,13 @@ extern "C" GOAL *GoalStack_PgoalFind(GOALSTACK *stack, int cid) {
 }
 
 extern "C" {
-void Goal_Init(void) {
+void Goal_Init(GOAL *pgoal) {
 
 }
 }
 
 extern "C" {
-void Goal_Activate(void) {
+void Goal_Activate(GOAL *pgoal) {
 
 }
 }

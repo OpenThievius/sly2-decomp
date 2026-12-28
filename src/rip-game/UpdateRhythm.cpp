@@ -4,19 +4,20 @@
 #include "rhythm.h"
 #include "smp.h"
 #include "dancer.h"
+#include "sndsystem.h"
 #define EVENT_RHYTHM_CUE 0x34
 
 extern "C" {
 void AddRhythmScore(RHYTHM *, f32);
 f32 GSmooth__FfffP3SMPPf(f32 value, f32 goal, f32 dt, SMP *psmp, f32 *pdvalue);
-f32 MarkClockTickRealOnly__FP5CLOCK(void *);
+f32 MarkClockTickRealOnly__FP5CLOCK(SNDSYSTEM *psnd);
 void PlayDancerMove(DANCER *, s32, s32, s32);
 struct LO;
 void UpdateLo(LO *plo);
 void UpdateRhythmCrowd(RHYTHM *);
 void bevy_camera_follow_activity(void *mgr, int event, void *arg);
 extern char g_jobmgr;
-extern char g_sndsystem;
+extern SNDSYSTEM g_sndsystem;
 
 /* Plays each cue's move when it is due while the game demonstrates; while it judges, announces each cue and counts the ones whose window
    passed without a press as missed. Then follows the score with the crowd. */

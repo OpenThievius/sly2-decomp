@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
 #include "loot.h"
+#include "crfodb.h"
 extern "C" {
-s32 FIsLoInWorld(void *);
+s32 FIsLoInWorld(LO *lo);
 void SetLootState(LOOT *, s32);
 /* A dropped loot disappears; if the guard it came from is still in the world, he carries it again. */
 void ReturnLootToGuard(LOOT *ploot, int unused) {

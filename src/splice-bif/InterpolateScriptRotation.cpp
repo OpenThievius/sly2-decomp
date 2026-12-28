@@ -6,7 +6,7 @@
 struct CFrame;
 extern "C" {
 void MatMulMatTransMat(MATRIX3Q *product, MATRIX3Q *left, MATRIX3Q *right);
-void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(MATRIX3Q *matrix, float *angle, VECTOR *axis);
+void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(MATRIX3 *pmat, float *prad, VECTOR *pnormal);
 MATRIX3Q LoadRotateMatrixRad(QW axis, float angle);
 }
 
@@ -30,7 +30,7 @@ extern "C" CRef InterpolateScriptRotation(int count, CRef *arguments, CFrame *fr
     VECTOR axis;
     float angle;
     MatMulMatTransMat(&between, (MATRIX3Q *)arguments[0].m_tag.m_pmatrix, (MATRIX3Q *)arguments[1].m_tag.m_pmatrix);
-    DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(&between, &angle, &axis);
+    DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR((MATRIX3 *)&between, &angle, &axis);
     CRef result;
     SetIdentityMatrix(&result);
     MATRIX3Q *resultRows = (MATRIX3Q *)result.m_tag.m_pmatrix;

@@ -9,7 +9,7 @@
 #include "crv.h"
 #include "goal.h"
 extern "C" {
-GOAL *PushStepGoal(STEP *, int);
+struct GOAL *PushStepGoal(struct STEP *pstep, s32 type);
 struct LO;
 s128 PosLoWorld(LO *plo);
 void MeasureCrv(CRV *);

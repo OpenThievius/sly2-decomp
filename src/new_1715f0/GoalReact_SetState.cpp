@@ -11,7 +11,7 @@ extern "C" void UnsubscribeLoObject(BASIC *plo, BASIC *ploTarget);
 struct BASIC;
 extern "C" void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
 extern "C" void Goal_Pop(GOAL **ppgoal);
-extern "C" GOAL *PushStepGoal(STEP *pstep, int classId);
+extern "C" struct GOAL *PushStepGoal(struct STEP *pstep, s32 type);
 extern "C" void SetGuardAim(STEPGUARD *pguard, XF *paim, void *pxfLookFrom, QW vecLook);
 extern "C" void Goal_MarkInactive(GOAL *goal);
 extern "C" void GoalReact_SetState(GOALREACT *pgoal, int state)

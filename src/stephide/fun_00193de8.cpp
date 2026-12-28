@@ -5,6 +5,7 @@
 #include "ps2inline.h"
 #include "attach.h"
 #include "attachpole.h"
+struct CONSTR;
 
 /* ATTACH under its own name, so func_00193DE8 keeps its symbol */
 struct CRVFOLLOW : ATTACH {};
@@ -12,9 +13,9 @@ struct CRVFOLLOW : ATTACH {};
 #define POLE_END_MARGIN 50.0f
 extern "C" {
 extern QW g_2a2db0;
-void FindCrvClosestPointFromU(CRV *, QW, float, void *, QW *, QW *, float *, float *);
-void GetPathPosFromS(CRV *, float, QW *, QW *);
-QW *PmatLoWorld(void *);
+void FindCrvClosestPointFromU(CRV *pcrv, QW pos, float u, struct CONSTR *pconstr, QW *pposClosest, QW *pnormTangentClosest, float *pu, float *ps);
+void GetPathPosFromS(CRV *pcrv, QW *ppos, QW *pnormTangent, float s);
+MATRIX4 *PmatLoWorld(LO *plo);
 struct LO;
 s128 PosLoWorld(LO *plo);
 f32 SMinCrv(struct CRV *crv);
@@ -38,14 +39,14 @@ extern "C" void func_00193DE8(CRVFOLLOW *pattach)
         if (ppole->fSwing == 0 && ppole->closed == 0) {
             l.velocity.m_q = pattach->pjt->GetVelocityVec();
             float speed = LaneX(DotProduct(l.velocity.m_q, l.tangent));
-            QW *pmat = PmatLoWorld(pattach->pjt);
-            float speedGoal = -LaneX(DotProduct(TransformVector(pattach->pjt->velGoal, pmat[0], pmat[1], pmat[2]), l.tangent));
+            MATRIX4 *pmat = PmatLoWorld(pattach->pjt);
+            float speedGoal = -LaneX(DotProduct(TransformVector(pattach->pjt->velGoal, pmat->row[0], pmat->row[1], pmat->row[2]), l.tangent));
             if ((speed < -2.0f || speedGoal < 2.0f) && pattach->value < SMinCrv(ppole) + POLE_END_MARGIN) {
                 event = 0x2A;
-                GetPathPosFromS(ppole, SMinCrv(ppole) + POLE_END_MARGIN, &l.pos, 0);
+                GetPathPosFromS(ppole, &l.pos, 0, SMinCrv(ppole) + POLE_END_MARGIN);
             } else if ((speed > 2.0f || speedGoal > -2.0f) && SMaxCrv(ppole) - POLE_END_MARGIN < pattach->value) {
                 event = 0x2A;
-                GetPathPosFromS(ppole, SMaxCrv(ppole) - POLE_END_MARGIN, &l.pos, 0);
+                GetPathPosFromS(ppole, &l.pos, 0, SMaxCrv(ppole) - POLE_END_MARGIN);
                 l.negate.m_q = VectorFromFloat(-1.0f);
                 l.tangent = VectorScaleX(l.tangent, l.negate.m_q);
             }

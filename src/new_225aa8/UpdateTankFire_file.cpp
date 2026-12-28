@@ -171,7 +171,7 @@ union VU_VECTOR { QW q; float v[4]; };
 
 extern "C" ACT *CreateXfAct1(TANK *, XF *, int, int, int, QW);
 
-extern "C" void ReleaseAct(ACT **);
+extern "C" void ReleaseAct(ACT **ppact);
 
 /* starts or stops the act that turns the tank to its pan and tilt */
 extern "C" void func_00226370(TANK *ptank, int fRotAct)

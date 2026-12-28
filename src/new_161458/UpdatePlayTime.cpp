@@ -7,10 +7,11 @@
 #include "clock.h"
 extern "C" {
 extern SW g_sw;
-extern char g_difficulty[];
+struct DIFFICULTY;
+extern DIFFICULTY g_difficulty;
 extern int B_FLT_002E0C20;
 s32 IEpisodeCurrent(void);
-void AddSuck(void *, float);
+void AddSuck(DIFFICULTY *difficulty, f32 fparg0);
 }
 /* Adds the frame's time to a play time kept in the save data (a CRef float at path) */
 extern "C" void UpdatePlayTime(void *pgame)
@@ -36,6 +37,6 @@ extern "C" void UpdatePlayTime(void *pgame)
         float tRamp = pjob->tRampStart;
         pjob->tJob = tJob;
         if (tRamp < tJob)
-            AddSuck(g_difficulty, g_2dded0.dt / (pjob->tRampEnd - tRamp));
+            AddSuck(&g_difficulty, g_2dded0.dt / (pjob->tRampEnd - tRamp));
     }
 }

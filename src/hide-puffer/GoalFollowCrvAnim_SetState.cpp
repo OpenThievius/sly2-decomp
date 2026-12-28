@@ -6,7 +6,7 @@
 extern "C" float g_2be694;
 extern "C" void GoalFollowCrv_SetState(struct GOALFOLLOWCRV *goal, s32 state);
 extern "C" void Goal_Pop(GOAL **);
-extern "C" GOAL *PushStepGoal(STEP *, int);
+extern "C" struct GOAL *PushStepGoal(STEP *pstep, s32 type);
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
 extern "C" void GoalFollowCrvAnim_SetState(GOALFOLLOWCRVANIM *pgoal, int state)

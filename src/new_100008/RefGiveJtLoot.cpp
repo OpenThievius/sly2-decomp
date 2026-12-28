@@ -3,7 +3,8 @@
 #include "refsplice.h"
 
 struct BASIC;
-extern "C" void GiveJtLoot(BASIC *, int);
+struct JT;
+extern "C" void GiveJtLoot(JT *pjt, int idLoot);
 
 extern "C" CRef RefGiveJtLoot(BASIC *object, int count, CRef *args)
 {
@@ -12,6 +13,6 @@ extern "C" CRef RefGiveJtLoot(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(1, args, aotyp, &id);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    GiveJtLoot(object, id);
+    GiveJtLoot((JT *)object, id);
     return ref;
 }

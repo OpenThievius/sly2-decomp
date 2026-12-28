@@ -3,7 +3,8 @@
 #include "refsplice.h"
 
 struct BASIC;
-extern "C" void AddProxySnd(BASIC *, int, int, int, float, float);
+struct PROXY;
+extern "C" void AddProxySnd(PROXY *pproxy, s32 sfxid, s32 sStart, s32 sFull, f32 uVolume, f32 uPitch);
 extern const ARGTYPES<5> RO_002A3A98;
 
 extern "C" CRef func_00101768(BASIC *object, int count, CRef *args)
@@ -17,6 +18,6 @@ extern "C" CRef func_00101768(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(5, args, &aotyp, &sfxid, &sStart, &sFull, &uVolume, &uPitch);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddProxySnd(object, sfxid, sStart, sFull, uVolume, uPitch);
+    AddProxySnd((PROXY *)object, sfxid, sStart, sFull, uVolume, uPitch);
     return ref;
 }

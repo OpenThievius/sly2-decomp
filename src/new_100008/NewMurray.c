@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "factory.h"
 
-void *ConstructMurray(void *);
+struct NEWMURRAY;
+struct NEWMURRAY *ConstructMurray(struct NEWMURRAY *murray);
 
 void *NewMurray(void)
 {

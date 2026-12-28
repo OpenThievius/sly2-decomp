@@ -10,7 +10,7 @@
 #include "xp.h"
 
 extern "C" {
-void AdjustSoNewXp(STEP *, XP *, int);
+void AdjustSoNewXp(struct SO *pso, struct XP *pxp, int ixpd);
 void PxpAdd(SW *, GEOM *, GEOM *, QW, QW, float, int, int, int, XP **);
 extern float D_002C3C60[];
 extern float D_002C3C90;

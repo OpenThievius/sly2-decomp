@@ -2,7 +2,8 @@
 #include "cref.h"
 #include "refsplice.h"
 extern "C" const ARGTYPES<4> RO_002A3CC0;
-extern "C" void AddSeqRecordClimb(BASIC *, int, int fAsync, int, float);
+struct JSG;
+extern "C" void AddSeqRecordClimb(JSG *jsg, int oidTarget, int fAsync, int oidSubject, float dsDone);
 
 extern "C" CRef RefCallClimb(BASIC *object, int count, CRef *args)
 {
@@ -14,6 +15,6 @@ extern "C" CRef RefCallClimb(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(4, args, &aotyp, &arg0, &arg1, &fAsync, &arg2);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddSeqRecordClimb(object, arg0, fAsync, arg2, arg1);
+    AddSeqRecordClimb((JSG *)object, arg0, fAsync, arg2, arg1);
     return ref;
 }

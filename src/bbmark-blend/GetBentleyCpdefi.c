@@ -2,6 +2,8 @@
 #include "bentleyview.h"
 #include "clock.h"
 
+struct JT;
+
 void GetJtCpdefi(void *pbentley, s32 *pgrf);
 void func_0019EA00(void *ppipe, s32 *pgrf);
 
@@ -15,7 +17,7 @@ void GetBentleyCpdefi(struct BENTLEYVIEW *pbentley, s32 *pgrf) {
             pbentley->field_0x1080 = (f32) g_2dded0.t;
         }
     }
-    GetJtCpdefi(pbentley, pgrf);
+    GetJtCpdefi((struct JT *)pbentley, pgrf);
     stateAfter = pbentley->state;
     switch (stateAfter) {
     case 13:

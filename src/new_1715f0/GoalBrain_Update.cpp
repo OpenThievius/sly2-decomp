@@ -32,7 +32,7 @@ s32 func_0017A9C0(struct GOALB0 *pgoal);
 s32 func_0017DE40(struct GOALFLEE *pgoal);
 int func_0017EAE8(GOALSNAPTOPOINT *pgoal);
 s32 Goal_FHasActiveLinked(GOAL *goal);
-int func_00208B38(STEPGUARD *, LO *);
+int func_00208B38(STEPGUARD *self, BASIC *pbasic);
 float func_00208BB0(void *pguard);
 extern SW g_sw;
 

@@ -17,6 +17,7 @@
 #include "emitter_lookat_api.h"
 #include "sdk_api.h"
 #include "jt.h"
+#include "act.h"
 struct JSG;
 #ifndef __mips__
 #endif
@@ -53,7 +54,7 @@ extern "C" s32 CidGetBasic(BASIC *pbasic);
 
 extern "C" void ApplyAseg(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega);
 
-extern "C" void StartJsg(JSG *pjsg, int psoSubject);
+extern "C" void StartJsg(JSG *pjsg, LO *ploSubject);
 
 extern "C" void SeekAsega(ASEGA *pasega, int seek, float dtLocal, float svtLocal);
 
@@ -368,7 +369,7 @@ extern "C" void func_00131B60(ASEGA *pasega, ALO *palo, int cfilter, XFFILTER *a
 }
 
 extern "C" {
-void ActivateAct(ACTASEG *);
+void ActivateAct(struct ACT *pact);
 
 /* an act with a second curve drives an IK limb: the curve is the limb's twist, sampled at the handle's time */
 void ActivateActseg(ACTASEG *actaseg) {
@@ -378,7 +379,7 @@ void ActivateActseg(ACTASEG *actaseg) {
         ((IKLIMB *)actaseg->act.pxf->pxfSource)->ptTwist = &actaseg->pasega->tLocal;
         return;
     }
-    ActivateAct(actaseg);
+    ActivateAct((ACT *)actaseg);
 }
 }
 

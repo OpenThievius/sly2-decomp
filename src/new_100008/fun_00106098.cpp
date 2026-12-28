@@ -2,7 +2,8 @@
 #include "cref.h"
 #include "refsplice.h"
 struct BASIC;
-extern "C" void AddScriptRun(BASIC *, int, int, int);
+struct SCRIPT;
+extern "C" void AddScriptRun(SCRIPT *script, int oid, int field_0x8, int field_0xC);
 extern const ARGTYPES<3> RO_002A3C50;
 
 CRef Thunk_106098(BASIC *object, int count, CRef *args)
@@ -14,6 +15,6 @@ CRef Thunk_106098(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(3, args, &aotyp, &oid, &field_0x8, &field_0xC);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddScriptRun(object, oid, field_0x8, field_0xC);
+    AddScriptRun((SCRIPT *)object, oid, field_0x8, field_0xC);
     return ref;
 }

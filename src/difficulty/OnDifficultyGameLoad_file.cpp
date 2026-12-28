@@ -179,13 +179,13 @@ extern "C" void ChangeSuck__FfP10DIFFICULTY(float suck, DIFFICULTY *pdifficulty)
 
 extern "C" char g_difficulty;
 
-extern "C" char g_sw_154E10;
+extern "C" SW g_sw_154E10;
 
 extern "C" float GetSuck_154E10(void *);
 
 extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
-extern "C" void CpdprizeAttractSwDprizes(void *, int, QW, void *, int);
+extern "C" void CpdprizeAttractSwDprizes(SW *psw, int cid, QW pos, SO *psoSource, int cprize);
 
 // One end of a counter's restart range, interpolated by suck.
 static inline int NSuckLerp(DIFFICULTY *pdiff, int irange, int iend)
@@ -201,7 +201,7 @@ static inline int NSuckLerp(DIFFICULTY *pdiff, int irange, int iend)
 }
 
 // Counts a break, restarting the counters that ran out, and spawns its prizes at pos; a negative cprize means the usual number.
-extern "C" void OnDifficultyBreak(DIFFICULTY *pdiff, QW pos, int cprize, int dPrize, void *pso)
+extern "C" void OnDifficultyBreak(DIFFICULTY *pdiff, QW pos, int cprize, int dPrize, SO *pso)
 {
     if (pdiff->nBreak <= 0) {
         int nLow = NSuckLerp(pdiff, 0, 0);

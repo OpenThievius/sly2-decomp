@@ -10,10 +10,10 @@
 
 extern "C" {
 s128 PosLoWorld(LO *plo);
-MATRIX3Q *PmatLoWorld(LO *);
+MATRIX4 *PmatLoWorld(LO *plo);
 void PredictXfTransform(void *, void *, float, QW *, void *);
 MATRIX3Q MatMulMatTransMat(QW *, MATRIX3Q *);
-void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(MATRIX3Q *, float *, VECTOR *);
+void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(MATRIX3 *pmat, float *prad, VECTOR *pnormal);
 }
 
 /* Takes the pose of the source object, works out the velocity and the turn (with a whole extra one) that bring the effect to where its
@@ -25,7 +25,7 @@ void LaunchMatch__FP5MATCH(MATCH *effect)
     VECTORQUAD scale;
 
     effect->pos = PosLoWorld(effect->source);
-    effect->rotation = *PmatLoWorld(effect->source);
+    effect->rotation = *(MATRIX3Q *)PmatLoWorld(effect->source);
     PredictXfTransform(effect->palo->pxfRoot, 0, effect->dtLifetime, targetFrame, 0);
 
     float perSecond = 1.0f / effect->dtLifetime;
@@ -38,7 +38,7 @@ void LaunchMatch__FP5MATCH(MATCH *effect)
 
     MATRIX3Q turnProduct = MatMulMatTransMat(targetFrame, &effect->rotation);
     turn = turnProduct;
-    DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(&turn, &effect->turnAngle, (VECTOR *)&effect->turnAxis);
+    DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR((MATRIX3 *)&turn, &effect->turnAngle, (VECTOR *)&effect->turnAxis);
 
     float angle = effect->turnAngle;
     if (angle > 0.0f)

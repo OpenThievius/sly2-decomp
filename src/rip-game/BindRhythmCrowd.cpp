@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "sw.h"
 #include "rhythm.h"
 #define FIND_BENEATH 1
 #define FIND_NEAREST 4
@@ -6,8 +7,8 @@
 #define CHEER_LEVELS 3
 
 extern "C" {
-extern char g_sw;
-void *PloFindSwObject_thunk(void *, int, int, void *);
+extern SW g_sw;
+LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 void ReplaceSma(void *, void *, int, int, SMA **);
 int ICheerFromOid(int);
 float GRandInRange(float, float);
@@ -21,7 +22,7 @@ extern "C" void BindRhythmCrowd(RHYTHM *rhythm)
     float half = third * 0.5f;
     for (int index = 0; index < rhythm->ccrowd; index++) {
         RHYTHMCROWD *member = &rhythm->acrowd[index];
-        void *object = PloFindSwObject_thunk(&g_sw, FIND_NEAREST, member->oid, rhythm);
+        LO *object = PloFindSwObject_thunk(&g_sw, FIND_NEAREST, member->oid, rhythm);
         if (!object) continue;
         void *machine = PloFindSwObject_thunk(&g_sw, FIND_BENEATH, OID_CHEER_MACHINE, object);
         if (!machine) continue;

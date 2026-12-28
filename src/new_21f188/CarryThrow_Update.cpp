@@ -21,7 +21,7 @@ float GLimitLm__FP2LMf(LM *, float);
 void CarryThrow_UpdateArc(CARRYTHROW *, int);
 void CarryThrow_SetState(CARRYTHROW *, int);
 float atan2f(float, float);
-float RadYawSo(void *);
+float RadYawSo(struct SO *pso);
 float RadNormalize__Ff(float);
 void ReblendAsegbl(ASEGBL *pasegbl);
 s32 FAsegaGone(ASEGA *asega);

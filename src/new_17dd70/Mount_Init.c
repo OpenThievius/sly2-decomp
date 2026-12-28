@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "mount.h"
 
-void SoHit_Init(struct MOUNT *pmount);
+void SoHit_Init(struct SOHIT *pso);
 void func_0017F3E0(void *pobject, s32 centry, struct ANIMENTRY *aentry);
 extern struct MOUNT *g_2dfb80;
 

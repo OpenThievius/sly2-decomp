@@ -18,7 +18,7 @@ RIP *CreateEffect(SW *, int, RIPG *);
 QW ConvertXfPos(XF *, XF *, QW);
 float GRandInRange(float, float);
 void BuildPerpendicularPair(QW, QW, QW, QW *);
-void LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(MATRIX3Q *, QW);
+MATRIX3 *LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(MATRIX3 *pmatResult, QW eul);
 MATRIX3Q BuildRotateVectorsMatrix(QW, QW);
 extern SW g_sw;
 extern QW g_2a2da0, g_2a2db0, g_2a2dc0;
@@ -53,7 +53,7 @@ extern "C" STUCK *AttachHitMarkEffect(RIP *source, ALO *shown, XF *anchor, QW po
             {
                 MATRIX3Q rotation;
                 MATRIX3Q product;
-                LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(&rotation, euler.q);
+                LoadRotateMatrixEuler__FP6VECTORP7MATRIX3((MATRIX3 *)&rotation, euler.q);
                 turn = rotation;
                 product.row[0] = TransformVectorRowsFirst(turn.row[0], basis[0], basis[1], basis[2]);
                 rotation.row[0] = product.row[0];

@@ -3,7 +3,9 @@
 #include "refsplice.h"
 
 struct BASIC;
-extern "C" void SetJtAttach5(BASIC *, int);
+struct JT;
+struct LO;
+extern "C" void SetJtAttach5(JT *pjt, LO *ptarget);
 
 extern "C" CRef RefCallSetJtAttach5(BASIC *object, int count, CRef *args)
 {
@@ -12,6 +14,6 @@ extern "C" CRef RefCallSetJtAttach5(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(1, args, aotyp, &ptarget);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    SetJtAttach5(object, ptarget);
+    SetJtAttach5((JT *)object, (LO *)ptarget);
     return ref;
 }

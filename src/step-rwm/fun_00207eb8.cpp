@@ -1,6 +1,7 @@
 #include "guard.h"
-extern "C" void ResetAnimref(void *, void *);
-extern "C" void func_00207EB8(void *pguard, unsigned grfAref, int oid, int grf, ANIMREF *aaref)
+#include "stepguard.h"
+extern "C" void ResetAnimref(struct ANIMREF *ref, struct STEPGUARD *pguard);
+extern "C" void func_00207EB8(STEPGUARD *pguard, unsigned grfAref, int oid, int grf, ANIMREF *aaref)
 {
     unsigned mask = 1;
     for (int iaref = 0; iaref < 26; iaref++) {

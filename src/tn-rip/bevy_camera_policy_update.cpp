@@ -17,7 +17,7 @@ struct CPSTATE {
 };
 
 extern "C" {
-void UpdateCplcy(CPPOLICY *, CPDEFI *, JOY *);
+void UpdateCplcy(struct CPLCY *pcplcy, CPDEFI *pcpdefi, JOY *pjoy);
 MATRIX3 *LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(MATRIX3 *, QW);
 VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *, QW);
 void SetCmFov(CM *, float);

@@ -2,7 +2,8 @@
 #include "cref.h"
 #include "refsplice.h"
 struct BASIC;
-extern "C" void EnableAloPart(BASIC *, int alo);
+struct SO;
+extern "C" void EnableAloPart(SO *pso, int alo);
 
 extern "C" CRef func_0010CD80(BASIC *object, int count, CRef *args)
 {
@@ -11,6 +12,6 @@ extern "C" CRef func_0010CD80(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(1, args, aotyp, &alo);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    EnableAloPart(object, alo);
+    EnableAloPart((SO *)object, alo);
     return ref;
 }

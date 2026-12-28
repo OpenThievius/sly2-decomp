@@ -4,7 +4,8 @@
 
 struct BASIC;
 extern "C" const ARGTYPES<2> RO_002A3B10;
-extern "C" void SetSndbankVolumeFactor(BASIC *, int, int, float);
+struct SNDSYSTEM;
+extern "C" void SetSndbankVolumeFactor(SNDSYSTEM *psnd, int ibank, float gVolume, int ifactor);
 
 extern "C" CRef RefCallSetSndbankVolumeFactor(BASIC *object, int count, CRef *args)
 {
@@ -14,6 +15,6 @@ extern "C" CRef RefCallSetSndbankVolumeFactor(BASIC *object, int count, CRef *ar
     RefSetArgsFromSplice(2, args, &aotyp, &ibank, &volume);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    SetSndbankVolumeFactor(object, ibank, 0, volume);
+    SetSndbankVolumeFactor((SNDSYSTEM *)object, ibank, volume, 0);
     return ref;
 }

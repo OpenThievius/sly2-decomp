@@ -4,7 +4,7 @@
 #include "goals.h"
 #include "clock.h"
 #include "goal.h"
-extern "C" GOAL *PushStepGoal(STEP *, int);
+extern "C" struct GOAL *PushStepGoal(struct STEP *pstep, s32 type);
 extern "C" void GoalFollowCrv_SetCrv(GOAL *, void *, int);
 extern "C" void GoalGoto_SetState(GOALGOTO *goal, int newState)
 {

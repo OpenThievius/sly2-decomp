@@ -6,7 +6,8 @@ extern "C" {
 extern int g_language; /* the language: its audio is the track of number g_language + 1 */
 extern int g_2dedbc;
 int sceMpegInit();
-s32 sceMpegCreate(void *, void *, int);
+struct MPEGHANDLE;
+s32 sceMpegCreate(MPEGHANDLE *mpeg, s8 *workArea, s32 workSize);
 void *sceMpegAddStrCallback(void *, int, int, void *, CMpeg *);
 s32 sceMpegAddCallback(void *, int, void *, CMpeg *);
 s32 AcceptMovieDataIntoRing(sceMpeg *, sceMpegCbDataStr *chunk, CMpeg *mpeg);
@@ -56,7 +57,7 @@ extern "C" void CMpeg_Start(CMpeg *mpeg, CBinaryAsyncStream *stream)
     mpeg->qVideo.Init(VIDEO_RING_BYTES, (void *)EE_UNCACHED(mpeg->pbBuffer + MOVIE_BUFFER_VIDEO_RING));
     mpeg->audio.Init();
     sceMpegInit();
-    sceMpegCreate(decoder, mpeg->pbBuffer + MOVIE_BUFFER_DECODER_WORK, DECODER_WORK_BYTES);
+    sceMpegCreate((MPEGHANDLE *)decoder, (s8 *)(mpeg->pbBuffer + MOVIE_BUFFER_DECODER_WORK), DECODER_WORK_BYTES);
     sceMpegAddStrCallback(decoder, STREAM_VIDEO, 0, (void *)AcceptMovieDataIntoRing, mpeg);
     sceMpegAddStrCallback(decoder, STREAM_AUDIO, 0, (void *)PassMovieDataToStream, mpeg);
     sceMpegAddStrCallback(decoder, STREAM_LANGUAGE_AUDIO, 0, (void *)PassMovieDataToStream, mpeg);

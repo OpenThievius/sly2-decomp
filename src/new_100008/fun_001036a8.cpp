@@ -2,15 +2,17 @@
 #include "cref.h"
 #include "refsplice.h"
 
-extern "C" void RemoveGuardSensedObject(void *, int);
+struct STEPGUARD;
+struct LO;
+extern "C" void RemoveGuardSensedObject(STEPGUARD *guard, LO *plo);
 
 extern "C" CRef func_001036A8(void *object, int count, CRef *args)
 {
     int aotyp[1] = {0x2002};
-    int plo;
+    LO *plo;
     RefSetArgsFromSplice(1, args, aotyp, &plo);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    RemoveGuardSensedObject(object, plo);
+    RemoveGuardSensedObject((STEPGUARD *)object, plo);
     return ref;
 }

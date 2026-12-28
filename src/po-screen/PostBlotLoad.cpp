@@ -7,7 +7,7 @@ struct LO;
 extern "C" void PostLoLoad(LO *plo);
 struct LO;
 extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
-extern "C" void SetAloFreezeMode(BLOT *, int);
+extern "C" void SetAloFreezeMode(LO *plo, int freezeMode);
 extern "C" SW g_sw;
 
 extern "C" void PostBlotLoad(BLOT *blot) {

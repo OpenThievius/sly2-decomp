@@ -15,7 +15,7 @@ QW ConvertXfPos(XF *pxfFrom, XF *pxfTo, QW pos);
 QW DecomposeRotateMatrixEuler(const MATRIX3Q &mat);
 MATRIX4 InvertMatrix4Affine(const MATRIX4 &mat);
 MATRIX3Q LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(QW eul);
-VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *pvec, QW value);
+QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 extern MATRIX4 RO_002A2D30;
 }
 MATRIX4 operator*(const MATRIX4 &matLeft, const MATRIX4 &matRight);
@@ -65,7 +65,7 @@ extern "C" void func_001B72B0(MURRAY *const pmurray, XF *pxfRef, const MATRIX4 *
         {
             MATRIX3Q matRot = LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(*(QW *)&eul);
             MATRIX4 *pmatStep = &matStep;
-            __as__6VECTORG9VU_VECTOR((VECTOR *)&pmatStep->row[3], apxf[ipxfAngular]->mat.row[3]);
+            __as__6VECTORG9VU_VECTOR((QW *)&pmatStep->row[3], apxf[ipxfAngular]->mat.row[3]);
             pmatStep->row[0] = matRot.row[0];
             pmatStep->row[1] = matRot.row[1];
             pmatStep->row[2] = matRot.row[2];

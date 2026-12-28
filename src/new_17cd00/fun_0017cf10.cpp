@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "pipe.h"
+#include "crv.h"
 #include "sly2.h"
 #include "stepguard.h"
 #include "goalb9.h"
@@ -8,7 +10,7 @@ struct CRV;
 extern "C" int func_0017D188(GOALB9 *);
 extern "C" void func_0017D058(GOALB9 *, int);
 extern "C" float SWrapCrv(CRV *, float);
-extern "C" void GetJtPipeGoalMat__FP2JTP4PIPEfP7MATRIX3(CRV *pcrv, float s, int fReverse, MATRIX3Q *pmat);
+extern "C" void GetJtPipeGoalMat__FP2JTP4PIPEfP7MATRIX3(PIPE *ppipe, float s, int fReverse, MATRIX3Q *pmat);
 float GSmooth(float, float, float, SMP *, float *);
 extern float g_2dfb7c;
 /* one tick of the goal: moves the guard along its path at its speed until the target parameter is reached, then faces it along the path */
@@ -37,5 +39,5 @@ extern "C" void func_0017CF10(GOALB9 *goal)
         }
     } while (goal->state != statePrev);
     STEPGUARD *pguard = GOAL_GUARD(goal);
-    GetJtPipeGoalMat__FP2JTP4PIPEfP7MATRIX3((CRV *)pguard->ptargetPath, pguard->sPath, pguard->nPath, &pguard->matHeading);
+    GetJtPipeGoalMat__FP2JTP4PIPEfP7MATRIX3((PIPE *)(CRV *)pguard->ptargetPath, pguard->sPath, pguard->nPath, &pguard->matHeading);
 }

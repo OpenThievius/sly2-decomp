@@ -2,7 +2,8 @@
 #include "cref.h"
 #include "refsplice.h"
 extern "C" const ARGTYPES<5> RO_002A3D48;
-extern "C" void AddSeqRecordCrawl(BASIC *, int, int fAsync, int, float, float);
+struct JSG;
+extern "C" void AddSeqRecordCrawl(JSG *jsg, int oidTarget, int fAsync, int oidSubject, float uStick, float dsDone);
 
 extern "C" CRef RefCallCrawl(BASIC *object, int count, CRef *args)
 {
@@ -15,6 +16,6 @@ extern "C" CRef RefCallCrawl(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(5, args, &aotyp, &arg0, &arg1, &arg2, &fAsync, &arg3);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddSeqRecordCrawl(object, arg0, fAsync, arg3, arg1, arg2);
+    AddSeqRecordCrawl((JSG *)object, arg0, fAsync, arg3, arg1, arg2);
     return ref;
 }

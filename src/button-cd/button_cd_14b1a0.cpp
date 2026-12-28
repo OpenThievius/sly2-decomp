@@ -44,7 +44,7 @@ struct MSGARGS {
     LO *plo; /* the object whose sensor entry changes */
 };
 
-s32 FIsGuardInSgs(STEPGUARD *, s32);
+s32 FIsGuardInSgs(STEPGUARD *pguard, s32 sgs);
 
 void HandleStepguardMessage(STEPGUARD *, s32, MSGARGS *);
 
@@ -123,7 +123,7 @@ s32 func_0014B460(void) {
 }
 }
 
-extern "C" GOAL *FindStepGoal(STEPGUARD *, int);
+extern "C" struct GOAL *FindStepGoal(STEPGUARD *pguard, s32 type);
 
 extern "C" void GoalBrain_SetCommand(GOALBRAIN *, GOALCMD *);
 

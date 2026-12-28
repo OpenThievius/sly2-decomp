@@ -2,6 +2,7 @@
 #include "bentleyview.h"
 #include "clock.h"
 
+
 void SetLookRigState(void *plookrig, s32 state);
 
 void SetBentleyAimState(struct BENTLEYVIEW *pbentley, s32 aimState) {

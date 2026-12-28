@@ -12,7 +12,7 @@ int DrawEffectAt(RIP *effect, QW pos, MATRIX3Q *rotation);
 extern "C" {
 QW ConvertCmScreenToWorld(CM *, QW);
 MATRIX3Q MatMulMatTransMat(MATRIX3Q *, MATRIX3Q *);
-void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(MATRIX3Q *, float *, VECTOR *);
+void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(MATRIX3 *pmat, float *prad, VECTOR *pnormal);
 MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
 extern CM g_cm;
 }
@@ -41,7 +41,7 @@ extern "C" void DrawCameraSpaceEffect(SMACK *effect)
     float angle;
     QW pos = ConvertCmScreenToWorld(&g_cm, effect->posCamera);
     toCamera = MatMulMatTransMat(&effect->rotation, (MATRIX3Q *)&g_cm.mat);
-    DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(&toCamera, &angle, &axis.v);
+    DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR((MATRIX3 *)&toCamera, &angle, &axis.v);
     float lifeFraction = (g_2dded0.t - effect->tStart) / effect->dtLifetime;
     turn = LoadRotateMatrixRad(axis.q, angle * lifeFraction);
     spin = LoadRotateMatrixRad(effect->flight->spinAxis, 2.0f * lifeFraction * 3.1415927f);

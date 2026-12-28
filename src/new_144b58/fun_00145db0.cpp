@@ -10,7 +10,7 @@ extern "C" {
 int FIsLoInWorld(LO *);
 struct LO;
 s128 PosLoWorld(LO *plo);
-QW *PmatLoWorld(LO *);
+MATRIX4 *PmatLoWorld(LO *plo);
 void func_00146158(struct GOALPARTNERATTACK *pgoal, s32 state);
 }
 extern QW g_2a2da0;
@@ -50,7 +50,7 @@ extern "C" void func_00145DB0(GOALPARTNERATTACK *pgoal)
         switch (state) {
         case GOALPARTNERATTACKSTATE_Face:
             if (distance < D_002BD344) {
-                if (0.8f < LaneX(DotProduct(*PmatLoWorld((LO *)pgoal->pstep), dir.q)))
+                if (0.8f < LaneX(DotProduct(*(QW *)PmatLoWorld((LO *)pgoal->pstep), dir.q)))
                     func_00146158(pgoal, GOALPARTNERATTACKSTATE_Attack);
             } else if (D_002BD348.gMax < distance) {
                 func_00146158(pgoal, GOALPARTNERATTACKSTATE_Approach);
