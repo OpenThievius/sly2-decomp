@@ -4,9 +4,8 @@
 #include "dmachans.h"
 #include "clock.h"
 #include "lm.h"
+#include "moviesubtitle.h"
 
-/* the movie's subtitle as this thread reads it: the range of time since tPicture in which it shows */
-struct SUBTITLE { u8 unknown_0x0[0x8]; LM lmShown; };
 
 extern "C" int WaitSema(int);
 extern "C" void SendGsPacketAndWait(DMACHANNEL *channel, QW *packet);
@@ -39,7 +38,7 @@ extern "C" void MpegDisplayThread()
         g_mpeg.SetPending(2);
         RestoreGsBuffers__Fv();
         if (g_mpeg.psubtitle != 0) {
-            if (FCheckLm__FP2LMf(&g_mpeg.psubtitle->lmShown, g_2dded0.tReal - g_mpeg.tPicture))
+            if (FCheckLm__FP2LMf(&g_mpeg.psubtitle->lm, g_2dded0.tReal - g_mpeg.tPicture))
                 ppacketSubtitle = (QW *)g_mpeg.PbPacket(MOVIE_BUFFER_SUBTITLE_PACKET);
         }
         SendGsPacketAndWait(g_2de598, (QW *)(g_mpeg.pbBuffer + MOVIE_BUFFER_DRAW_PACKET));

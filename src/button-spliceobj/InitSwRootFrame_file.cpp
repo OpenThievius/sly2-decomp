@@ -14,6 +14,7 @@
 #include "alloc.h"
 #include "timedcall.h"
 #include "new_127e90_api.h"
+#include "cframeptr.h"
 
 extern "C" {
 void CFramePtr_Assign(struct CFrame **pptr, struct CFrame *frame);
@@ -46,8 +47,8 @@ extern "C" void func_001FF830()
     ShutdownCatalog();
 }
 
-struct Entry { CPair *ppair; CFrame *pframe; };
-struct BLOCK { s32 id; s32 cEntry; Entry *aentry; BLOCK *pnext; };
+struct BLOCKENTRY { CPair *ppair; CFrame *pframe; };
+struct BLOCK { s32 id; s32 cEntry; BLOCKENTRY *aentry; BLOCK *pnext; };
 struct WORK16 {
     union {
         ALLOCREQ req;
@@ -89,9 +90,9 @@ void ReadSpliceBlock(SW *psw, int id, BufferedStream *pbis)
         ref.req.cb = TAGK_Nil;
         pblock->cEntry = cEntry;
         work.req.cb = cEntry * 8;
-        pblock->aentry = (Entry *)PvAllocSwImpl__Fi(Aligned(&work.req));
+        pblock->aentry = (BLOCKENTRY *)PvAllocSwImpl__Fi(Aligned(&work.req));
         for (; index < cEntry; index++) {
-            Entry *pentry = &pblock->aentry[index];
+            BLOCKENTRY *pentry = &pblock->aentry[index];
             PpairSerializeIn(&work, pbis);
             if (work.ppair != 0)
                 work.ppair->cref++;
@@ -133,7 +134,7 @@ extern "C" void *PframeFromSpliceBlock(SW *psw, int iblock, LO *plo)
 
 INCLUDE_ASM(0X1FFA68);
 
-struct Block { u8 unknown_0x0[8]; Entry *aentry; };
+struct Block { u8 unknown_0x0[8]; BLOCKENTRY *aentry; };
 
 extern "C" CFrame *PframeNew_1FFA70();
 
@@ -142,20 +143,6 @@ extern "C" void func_00259A88_1FFA70(CFrame *);
 extern "C" CRef RefEval(CPair *, CFrame *);
 
 extern "C" void CFrame_DeletingDestructor(CFrame *pframe, unsigned grf);
-
-inline void ReleaseFrame(CFrame *frame)
-{
-    if (frame != 0) {
-        if (--frame->node.cref == 0)
-            CFrame_DeletingDestructor(frame, 3);
-    }
-}
-
-// A counted pointer to a frame: func_00257058 stores a frame in it and takes a reference; its inline destructor drops it.
-struct CFramePtr {
-    CFrame *pframe;
-    ~CFramePtr() { ReleaseFrame(pframe); }
-};
 
 extern "C" void func_00257058(CFramePtr *, CFrame *);
 

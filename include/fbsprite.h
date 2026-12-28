@@ -125,6 +125,12 @@ enum MovieCharacterKind {
 #define NEUTRAL_ADD 0x7F7F7F7F       /* a slot color that adds nothing: 0x7F is the zero of each byte */
 #define NEUTRAL_MUL 0xFFFFFFFF       /* a slot color that leaves the color as it is */
 
+/* two quadword-aligned temporaries, each a transform or a pair of colours */
+struct SCRATCH {
+    union { AFFINE2D xf; struct { RGBA rgba0; u8 unknown_0x4[12]; RGBA rgba1; u8 unknown_0x14[12]; } colors; } first;
+    union { AFFINE2D xf; struct { RGBA rgba0; u8 unknown_0x4[12]; RGBA rgba1; } colors; } second;
+};
+
 /* one character slot of an instance (RefreshSpriteInstance fills the current transform and colours) */
 struct SLOT {
     /* 0x00 */ RGBA rgbaAdd;

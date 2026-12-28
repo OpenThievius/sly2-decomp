@@ -96,11 +96,17 @@ typedef struct SAVEDATA {
 #endif
 } SAVEDATA;
 
+/* a file's descriptor and the bytes its last call moved */
+typedef struct OpenCardFile {
+    int fd;
+    int byteCount;
+} OpenCardFile;
+
 /* A save slot: the blob and the memory card's directory entry for its file. */
-typedef struct SLOT {
+typedef struct SAVESLOT {
     /* 0x0000 */ SAVEDATA data;
     /* 0x5408 */ MCFILEINFO info;
-} SLOT;
+} SAVESLOT;
 
 /* The save/memory card state machine object (0xFD6C+ bytes; its memory card manager sits at 0xFD5C). */
 typedef struct SAVE {
@@ -113,17 +119,17 @@ typedef struct SAVE {
     /* 0x0018 */ s32 cardType;
     /* 0x001C */ s32 cFree;
     /* 0x0020 */ s32 formatted;
-    /* 0x0024 */ SLOT aslot[SAVE_SLOT_COUNT];
-    /* 0xFD50 */ SLOT *pslotCur;
-    /* 0xFD54 */ SLOT *pslotNewest;
-    /* 0xFD58 */ SLOT *pslotInit;
+    /* 0x0024 */ SAVESLOT aslot[SAVE_SLOT_COUNT];
+    /* 0xFD50 */ SAVESLOT *pslotCur;
+    /* 0xFD54 */ SAVESLOT *pslotNewest;
+    /* 0xFD58 */ SAVESLOT *pslotInit;
     /* 0xFD5C */ MEMCARD mc;
 } SAVE;
 
 #ifdef __cplusplus
 /* Functions that several sources call. */
 extern "C" {
-void BuildSlotFilePath(SAVE *save, SLOT *slot, char *path);
+void BuildSlotFilePath(SAVE *save, SAVESLOT *slot, char *path);
 void SetSaveState(SAVE *save, int state);
 void StartBackgroundJob(MEMCARD *card, MCPMFARG startCallback);
 void WaitForBackgroundJob(MEMCARD *card);

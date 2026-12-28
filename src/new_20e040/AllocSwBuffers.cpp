@@ -30,8 +30,8 @@ extern "C" void AllocSwBuffers(SW *sw)
     req.cbAlign = 0x10;
     SCOPE *pscope = (SCOPE *)AllocateZeroedFrontMemory(&req);
     sw->pscopeDefault = pscope;
-    pscope->field_0x0 = -1;
-    sw->pscopeDefault->field_0x8 = -1;
+    pscope->cloneid = -1;
+    sw->pscopeDefault->oid = -1;
     InitSl(sw->pscopeDefault->sl, SCOPE_NEXT_SIBLING_OFFSET);
     InitZpr__FP3ZPR3ZPKP2LO(&zpr, 0x1400, 0x1800);
     for (; iwindow < 2; iwindow++) {

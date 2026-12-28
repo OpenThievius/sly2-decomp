@@ -13,18 +13,11 @@
 #include "matrix3q.h"
 #include "goals.h"
 #include "asega.h"
+#include "orbit.h"
 
 extern "C" QW ComputePolarOffset(float, float, float);
 
 extern "C" s128 PosLoWorld(LO *plo);
-
-struct ORBIT {
-    /* 0x0 */ JT *pjt;
-    /* 0x4 */ int side;
-    /* 0x8 */ float t;
-    /* 0xC */ int sideActive;
-    /* 0x10 */ void *apaseg[2];
-};
 
 /* With the stick held and a guard focused: 0 or 1, by the side of the line to the guard that the stick points to. Otherwise the active side. */
 extern "C" int bevy_player_p25_1374f0(ORBIT *porbit)

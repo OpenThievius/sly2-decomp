@@ -641,26 +641,26 @@ struct RANGE {
     RANGE(float low, float high) { minimum = low; maximum = high; }
 };
 
-struct AMBREF;
+struct STREAMAMBREF;
 
-extern "C" void func_00259B48_1FE150(AMBREF *, STREAMAMB *);
+extern "C" void func_00259B48_1FE150(STREAMAMBREF *, STREAMAMB *);
 
 extern "C" void func_00259BB0(BASIC **ppref, BASIC *pobject);
 
-struct AMBREF {
+struct STREAMAMBREF {
     STREAMAMB *amb;
-    ~AMBREF()
+    ~STREAMAMBREF()
     {
         if (amb != 0)
             amb->Release();
     }
-    AMBREF(const AMBREF &other) { func_00259BB0((BASIC **)this, (BASIC *)other.amb); }
-    AMBREF &operator=(STREAMAMB *other)
+    STREAMAMBREF(const STREAMAMBREF &other) { func_00259BB0((BASIC **)this, (BASIC *)other.amb); }
+    STREAMAMBREF &operator=(STREAMAMB *other)
     {
         func_00259B48_1FE150(this, other);
         return *this;
     }
-    AMBREF &operator=(const AMBREF &other)
+    STREAMAMBREF &operator=(const STREAMAMBREF &other)
     {
         func_00259B48_1FE150(this, other.amb);
         return *this;
@@ -673,7 +673,7 @@ extern "C" void *g_2f7900;
 
 extern "C" void *g_2e1e40;
 
-extern "C" AMBREF func_001FE478_1FE150(SNDSYSTEM *, int);
+extern "C" STREAMAMBREF func_001FE478_1FE150(SNDSYSTEM *, int);
 
 struct AMB;
 extern "C" void StopAmb(AMB *pamb, float fadeSeconds);
@@ -688,7 +688,7 @@ extern "C" void AddAmbSlotSource(STREAMAMB *, unsigned, void *, float, const RAN
    that was on top is stopped. */
 extern "C" STREAMAMB *QueueStream(SNDSYSTEM *snd, int id)
 {
-    AMBREF taken = func_001FE478_1FE150(snd, id);
+    STREAMAMBREF taken = func_001FE478_1FE150(snd, id);
     STREAMAMB *top = TopStreamAmb(snd);
     if (top != 0)
         StopAmb(top, 0.0f);
@@ -704,7 +704,7 @@ extern "C" STREAMAMB *QueueStream(SNDSYSTEM *snd, int id)
         AddAmbSlotSource(taken.amb, 3, g_2f7900, 1.0f, &range);
         AddAmbSlotSource(taken.amb, 4, g_2e1e40, 1.0f, &range);
     }
-    return (((AMBREF *)snd->queue)[snd->cpamb++] = taken).amb;
+    return (((STREAMAMBREF *)snd->queue)[snd->cpamb++] = taken).amb;
 }
 
 extern "C" STREAMAMB * *func_001FE478_1FE310(STREAMAMB **, SNDSYSTEM *, int);
@@ -1092,10 +1092,10 @@ struct Basic_1FF188 {
 };
 
 struct SND_1FF188 : Basic_1FF188 {
-    AMBREF obj200;
+    STREAMAMBREF obj200;
     u8 unknown_0x204[4];
-    AMBREF array[8];
-    AMBREF obj228;
+    STREAMAMBREF array[8];
+    STREAMAMBREF obj228;
     ~SND_1FF188() {}
 };
 

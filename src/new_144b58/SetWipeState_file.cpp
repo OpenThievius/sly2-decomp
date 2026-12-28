@@ -248,11 +248,11 @@ extern "C" void UpdateWipe(WIPE *pwipe)
     }
 }
 
-struct OBJ { u8 unknown_0x0[0x40]; unsigned tag; };
+struct WIPEASEG { u8 unknown_0x0[0x40]; unsigned tag; };
 
 extern "C" char g_sw_147C20;
 
-extern "C" OBJ *PloFindSwObject_thunk(void *, int, int, void *);
+extern "C" WIPEASEG *PloFindSwObject_thunk(void *, int, int, void *);
 
 struct ASEG;
 extern "C" void ApplyAsegToHandle(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega);
@@ -265,7 +265,7 @@ extern "C" void StartWipe(WIPE *wipe, int oid, int arg)
     wipe->field_0x16C = 1;
     wipe->field_0x168 = 1;
     wipe->field_0x164 = 1;
-    OBJ *obj = PloFindSwObject_thunk(&g_sw_147C20, 1, oid, wipe);
+    WIPEASEG *obj = PloFindSwObject_thunk(&g_sw_147C20, 1, oid, wipe);
     if (obj != 0) {
         unsigned tag = obj->tag;
         if (!(tag & 1))

@@ -10,7 +10,7 @@ enum {
 
 extern "C" {
 extern int g_savedata_3e0ea8;
-int ValidateSaveSlot(SAVE *, SLOT *);
+int ValidateSaveSlot(SAVE *, SAVESLOT *);
 #ifdef VERSION_EU
 void ApplyLanguageFromSave(SAVEDATA *);
 #endif
@@ -24,7 +24,7 @@ void ApplyLanguageFromSave(SAVEDATA *);
 extern "C" void func_001AB630(SAVE *save, int flags)
 {
     if (save->state == MEMORY_CARD_STATE_SLOTS_READ && g_savedata_3e0ea8 != 0) {
-        SLOT *slot = save->aslot;
+        SAVESLOT *slot = save->aslot;
         WaitForBackgroundJob(&save->mc);
         int applyLanguage = flags & VALIDATE_APPLY_LANGUAGE;
         for (int index = SAVE_SLOT_COUNT - 1; index >= 0; index--, slot++)
@@ -40,7 +40,7 @@ extern "C" void func_001AB630(SAVE *save, int flags)
 extern "C" void func_001AB630(SAVE *save)
 {
     if (save->state == MEMORY_CARD_STATE_SLOTS_READ && g_savedata_3e0ea8 != 0) {
-        SLOT *slot = save->aslot;
+        SAVESLOT *slot = save->aslot;
         WaitForBackgroundJob(&save->mc);
         for (int index = SAVE_SLOT_COUNT - 1; index >= 0; index--, slot++)
             ValidateSaveSlot(save, slot);

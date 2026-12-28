@@ -17,6 +17,7 @@
 #include "sw.h"
 #include "vectorops.h"
 #include "vectorquad.h"
+#include "launch.h"
 
 struct SO;
 
@@ -69,22 +70,6 @@ INCLUDE_ASM(0X1D69F0);
 
 extern "C" void InitLo();
 
-
-/* a launcher (InitLaunch sets its defaults): where it aims, how far ahead it leads the target and what it gives the object it launches */
-struct LAUNCH : LO {
-    /* 0x50 */ QW vecTarget;     /* the point aimed at, in the target's frame, or in the world when there is no target */
-    /* 0x60 */ LO *ploTarget;
-    u8 unknown_0x64[0xC];
-    /* 0x70 */ CLQ clqLead;      /* the time to lead the target by, from the distance */
-    u8 unknown_0x7C[0x4];
-    /* 0x80 */ LM lmLead;
-    u8 unknown_0x88[0x8];
-    /* 0x90 */ CLQ clqDistance;  /* the distance to aim for, from the distance to the led target */
-    u8 unknown_0x9C[0x4];
-    /* 0xA0 */ LM lmDistance;
-    /* 0xA8 */ LM lmSpin;        /* a random angular speed */
-    /* 0xB0 */ f32 blend;        /* FCalculateMuzzleVelocity's: how much the shot arcs */
-};
 
 extern "C" void InitLaunch(LAUNCH *plaunch) {
     InitLo();

@@ -5,16 +5,16 @@
 #include "cref.h"
 #include "timedcall.h"
 #include "bytes8.h"
+#include "cframeptr.h"
 #ifdef __mips__
-struct OBJ { virtual void v0(); int pad; };
-typedef void (OBJ::*PMF)(int);
-struct CB { OBJ *plo; BYTES8 pmf; int nArg; CB *pnext; };
+struct SWCBTARGET { virtual void v0(); int pad; };
+typedef void (SWCBTARGET::*PMF)(int);
+struct CB { SWCBTARGET *plo; BYTES8 pmf; int nArg; CB *pnext; };
 #else
 #include "swcb.h"
 #endif
 #include "sw.h"
-struct CFrame { int refs; };
-struct OWNER { CFrame *pframe; };
+struct CALLOWNER { CFrame *pframe; };
 extern "C" {
 int FIsSlEmpty(void *);
 struct SL;
@@ -23,23 +23,14 @@ void RemoveSlEntry(SL *list, void *entry);
 CFrame *PframeNew(void);
 void func_00257058(CFrame **, CFrame *);
 void EvalScriptCall(void *, CPair *, CFrame *, CRef *);
-void CFrame_DeletingDestructor(CFrame *pframe, unsigned grf);
 void CPairPtr_Destructor(CPair **, int);
 void CRef_Destruct(CRef *);
 void UnlinkPairNode(CPair *ppair);
 }
-struct CFramePtr {
-    CFrame *pframe;
-    CFramePtr() {}
-    CFramePtr(const CFramePtr &);
-    ~CFramePtr()
-    {
-        CFrame *pframeOld = pframe;
-        if (pframeOld != 0) {
-            if (--pframeOld->refs == 0)
-                CFrame_DeletingDestructor(pframeOld, 3);
-        }
-    }
+/* a CFramePtr the stack keeps in a 16-byte slot, as the handles of splicehandles.h */
+struct FRAMESLOTPTR : CFramePtr {
+    FRAMESLOTPTR() {}
+    FRAMESLOTPTR(const FRAMESLOTPTR &);
 };
 extern "C" void UpdateSwCallbacks(SW *psw)
 {
@@ -66,12 +57,12 @@ extern "C" void UpdateSwCallbacks(SW *psw)
         TIMEDCALL *pcall = psw->ptimedcallFirst;
         if (pcall == 0 || g_2dded0.t < pcall->tFire)
             break;
-        OWNER *powner = (OWNER *)pcall->powner;
+        CALLOWNER *powner = (CALLOWNER *)pcall->powner;
         pcall->idCall = -1;
         if (powner != 0) {
             EvalScriptCall(powner, pcall->ppair, powner->pframe, 0);
         } else {
-            CFramePtr frame;
+            FRAMESLOTPTR frame;
             func_00257058(&frame.pframe, PframeNew());
             EvalScriptCall(psw, pcall->ppair, frame.pframe, 0);
         }

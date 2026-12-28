@@ -7,20 +7,7 @@
 #include "drawentry.h"
 #include "fbsprite.h"
 #include "shapecharacter.h"
-
-/* a bitmap of a movie: its quadword count and the GIF data */
-struct MOVIEBITMAP { u8 unknown_0x0[0x18]; s32 cqw; void *pqw; };
-/* a bitmap character of a movie: DrawMovieCharacter's kinds 6 (pbitmap) and 7 (its own data) */
-struct BITMAPCHARACTER {
-    s32 idChar;
-    s32 kind;
-    BLOT *pblot;
-    u8 unknown_0xC[0x8];
-    MOVIEBITMAP *pbitmap;
-    s32 field_0x18;
-    s32 field_0x1C; /* kind 6: the draw entry's call; kind 7: the quadword count */
-    void *pqw;
-};
+#include "bitmapcharacter.h"
 
 extern "C" {
 extern VIFS g_2dea28;
@@ -81,7 +68,7 @@ void DrawMovieBitmapCharacter(BITMAPCHARACTER *pcharacter, AFFINE2D *pmatrix, SH
             return;
         break;
     case MOVIE_CHARACTER_BITMAP:
-        if (pcharacter->field_0x1C == 0)
+        if (pcharacter->packetSize == 0)
             return;
         break;
     default:
@@ -106,7 +93,7 @@ void DrawMovieBitmapCharacter(BITMAPCHARACTER *pcharacter, AFFINE2D *pmatrix, SH
     if (pcharacter->kind == MOVIE_CHARACTER_WINDOW)
         AddDirect(&g_2dea28, pcharacter->pbitmap->cqw, pcharacter->pbitmap->pqw);
     else
-        AddDirect(&g_2dea28, pcharacter->field_0x1C, pcharacter->pqw);
+        AddDirect(&g_2dea28, pcharacter->packetSize, pcharacter->pqw);
     PadVif(&g_2dea28);
     *(int *)tag |= (int)((g_2dea28.pbCur - tag) >> 4) - 1;
     *(s64 *)g_2dea28.pbCur = DMA_TAG_RET;
@@ -116,7 +103,7 @@ void DrawMovieBitmapCharacter(BITMAPCHARACTER *pcharacter, AFFINE2D *pmatrix, SH
     pentry->zSort = pparam->base + (float)(pcharacter->pblot->order << 0x12);
     pentry->pqwPacket = (u32 *)EE_PHYSICAL((sptr)tag);
     if (pcharacter->kind == MOVIE_CHARACTER_WINDOW)
-        pentry->nExtra = pcharacter->field_0x1C;
+        pentry->nExtra = pcharacter->packetSize;
     else
         pentry->nExtra = pcharacter->field_0x18;
 }

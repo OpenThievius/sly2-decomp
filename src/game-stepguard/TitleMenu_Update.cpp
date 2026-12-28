@@ -11,7 +11,7 @@ int FJoyButtonPressed(JOY *, int);
 int FJoyButtonPeek(JOY *, int);
 void ClearPadPressedBits(JOY *, int);
 void SetMemoryCardDisplayMode(MEMCARDMENU *, int);
-void StartGameFromSave(SLOT *);
+void StartGameFromSave(SAVESLOT *);
 void StartNewGame(void *pmenu);
 void OpenOptionsMenu(PAUSEITEM *caller);
 int GetLanguageCount();
@@ -51,7 +51,7 @@ extern "C" void TitleMenu_Update(TITLEMENU *menu)
     g_fTitleMenuStarted = 1;
     RumbleUnknown1();
     if (menu->pjoy && FJoyButtonPressed(menu->pjoy, JOYBTN_Start)) {
-        SLOT *slot = g_save.pslotNewest;
+        SAVESLOT *slot = g_save.pslotNewest;
         g_save.pslotCur = slot;
         if (slot != 0) {
             SetMemoryCardDisplayMode(&g_memcardmenu, 1);
@@ -81,7 +81,7 @@ extern "C" void TitleMenu_Update(MENU *menu)
     if (menu->pblot == 0 || menu->pjoy == 0)
         return;
     if (FJoyButtonPressed(menu->pjoy, JOYBTN_Start)) {
-        SLOT *slot = g_save.pslotNewest;
+        SAVESLOT *slot = g_save.pslotNewest;
         g_save.pslotCur = slot;
         if (slot != 0) {
             SetMemoryCardDisplayMode(&g_memcardmenu, 1);

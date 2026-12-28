@@ -368,14 +368,14 @@ extern "C" float UCompletePingpong__FP8PINGPONG(PINGPONG *pingpong)
     return (distance / speed) / ((float)(pingpong->cframe * 2) / speed + pingpong->dtReq);
 }
 
-struct ACTSEG : SAA {
+struct ACTSEGSAA : SAA {
     f32 field_0x50;
     f32 field_0x54;
 };
 
 extern "C" void InitSaa_1EDFA0(SAA *, SAAF *);
 
-extern "C" void CloneActseg__FP6ACTSEGT0(ACTSEG *actseg, SAAF *saaf) {
+extern "C" void CloneActseg__FP6ACTSEGT0(ACTSEGSAA *actseg, SAAF *saaf) {
     InitSaa_1EDFA0(actseg, saaf);
     f32 value50 = saaf->field_0xC;
     f32 value54 = saaf->field_0x10;

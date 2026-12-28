@@ -91,7 +91,7 @@ extern "C" void func_00144640(JTVJOY *self) {
             }
             SEQNODE *pseqnode = self->jt->pseqnode;
             if (pseqnode != 0) {
-                if (*pseqnode->precDrive != 0x24) return;
+                if (pseqnode->precDrive->jsgek != 0x24) return;
             } else {
                 GOALVIEW *pgoal = FindStepGoal(self->jt, GOALCID_FollowCrvVjoy);
                 if (pgoal == 0) return;

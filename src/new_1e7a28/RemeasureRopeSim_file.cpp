@@ -22,6 +22,7 @@
 #include "pathzone.h"
 #include "sw.h"
 #include "globset.h"
+#include "fragmentgeom.h"
 
 /* the excluded ranges of a curve (EnsureCrvExcludedRanges allocates it): BuildCrvExcludedRanges finds the fixed ones and the
    pathzones the curve crosses, UpdateCrvExcludedRanges adds the ones the obstacles in those pathzones cover, PgFindCrvExcludedRange
@@ -61,17 +62,6 @@ void RemeasureRopeSim(struct ROPESIM *prope) {
 }
 }
 
-/* one piece of a rope's mesh (0x20 bytes): the vertices it draws and, for each, its offset from the curve (xyz) with the curve parameter it
-   hangs at (w). InitFragile_file.cpp's FRAGMENTGEOM is the same record, whose last pointer that class uses for its frames */
-struct FRAGMENTGEOM {
-    /* 0x00 */ int cvertex;
-    u8 unknown_0x4[8];
-    /* 0x0C */ VECTOR *avertex;
-    u8 unknown_0x10[0xC];
-    /* 0x1C */ VECTOR *aoffset;
-};
-
-struct FRAGMENTNODE { GLOBREC *pglob; int cgeom; FRAGMENTGEOM *ageom; FRAGMENTNODE *next; };
 
 /* an object drawn along a curve: only what this function reads */
 struct CRVSO : SO {

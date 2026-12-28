@@ -41,7 +41,7 @@ enum WeightKind {
 };
 
 /* a circle warp: a wave that moves vertices around an ellipse as it passes along pos */
-struct WARP {
+struct CIRCLEWARP {
     /* 0x00 */ s32 kind; /* WarpKind */
     /* 0x04 */ s32 id;
     u8 unknown_0x8[8];
@@ -80,7 +80,7 @@ struct WR : LO {
     /* 0x58 */ s32 idNext;     /* AddWrCircleWarp hands out ids from it; AddWrBendWarp counts it up the same way */
     /* 0x5C */ s32 idPending;  /* the circle warp whose state vectors have two words free, -1 for none */
     union {
-        WARP awarp[8];             /* AddWrCircleWarp */
+        CIRCLEWARP awarp[8];             /* AddWrCircleWarp */
         BENDWARP abendwarp[8];     /* AddWrBendWarp */
     };
     /* 0x6E0 */ s32 iwreCur; /* InitOscillator sets -1; AddWrCircleWarp, AddWrBendWarp step it; PwreGetWrCur indexes with it */
@@ -114,14 +114,14 @@ extern "C" void InitOscillator(WR *wr) {
     wr->grfSw = (u32)(flags | WR_FLAG_SET);
 }
 
-struct SL { u8 unknown_0x0[0xC]; void *owner; };
+struct OSCILLATORPART { u8 unknown_0x0[0xC]; void *owner; };
 
-extern "C" void AppendSlEntry(SL *psl, void *pv);
+extern "C" void AppendSlEntry(OSCILLATORPART *psl, void *pv);
 
 // Binds a bend group to the WR.
-extern "C" void AttachPartToOscillator(WR *wr, SL *entry)
+extern "C" void AttachPartToOscillator(WR *wr, OSCILLATORPART *entry)
 {
-    AppendSlEntry((SL *)wr->list, entry);
+    AppendSlEntry((OSCILLATORPART *)wr->list, entry);
     entry->owner = wr;
 }
 
@@ -132,13 +132,13 @@ struct WRGLOB {
     /* 0x8 */ MATRIX4 *pdmat;
 };
 
-union VU_VECTOR { QW q; float v[4]; };
+union QWFLOATS { QW q; float v[4]; };
 
 /* a run of vertices of a bend group: their rest positions and, per warp id, the state vector of each */
 struct WRBSG {
     /* 0x0 */ s32 cpos;
     /* 0x4 */ QW *apos;
-    /* 0x8 */ VU_VECTOR *aavecState[4];
+    /* 0x8 */ QWFLOATS *aavecState[4];
     /* 0x18 */ WRBSG *pwrbsgNext;
 };
 
@@ -264,7 +264,7 @@ void UpdateWrStateVectors(WR *wr)
             QW *position;
             float *weight;
             for (position = positions, weight = weights; position < positionsEnd; position++, weight++) {
-                VU_VECTOR pos;
+                QWFLOATS pos;
                 float g;
                 pos.q = TransformPoint(*position, mat.row[0], mat.row[1], mat.row[2], mat.row[3]);
                 switch (group->weighting) {
@@ -305,10 +305,10 @@ void UpdateWrStateVectors(WR *wr)
                 matWorld = matWorld * *group->pglob->pdmat;
             QW bendWorldPosition = ConvertAloPos(group->plo, 0, bendPosition);
             for (int warpIndex = 0; warpIndex < wr->cwre; warpIndex++) {
-                WARP *warp = &wr->awarp[warpIndex];
-                VU_VECTOR *stateVector = run->aavecState[warp->id];
+                CIRCLEWARP *warp = &wr->awarp[warpIndex];
+                QWFLOATS *stateVector = run->aavecState[warp->id];
                 for (position = positions, weight = weights; position < positionsEnd; position++, stateVector++, weight++) {
-                    VU_VECTOR pos;
+                    QWFLOATS pos;
                     QW vertexPosition = TransformPoint(*position, matWorld.row[0], matWorld.row[1], matWorld.row[2], matWorld.row[3]);
                     pos.q = VectorCopy(vertexPosition);
                     int stateWord; // the next word of the vertex's state vector to fill
@@ -325,7 +325,7 @@ void UpdateWrStateVectors(WR *wr)
                         break;
                     }
                     case WARP_KIND_BEND: {
-                        VU_VECTOR dpos;
+                        QWFLOATS dpos;
                         dpos.q = VectorSub(vertexPosition, bendWorldPosition);
                         stateWord = 0;
                         stateVector->v[stateWord++] = *weight * dpos.v[0];
@@ -444,7 +444,7 @@ static inline void SetMatrixRowXy(MATRIX4 *pmat, int row, const VECTOR &vec)
 }
 
 /* the circle warp's two rows: its axes turned by the angle, and by a quarter turn more */
-static inline void SetCircleRows(WARP *warp, MATRIX4 *positionRows, MATRIX4 *textureRows, float cosine, float sine)
+static inline void SetCircleRows(CIRCLEWARP *warp, MATRIX4 *positionRows, MATRIX4 *textureRows, float cosine, float sine)
 {
     VECTOR dpos;
     VECTOR duv;
@@ -468,7 +468,7 @@ void UpdateWrMatrixes(WR *wr)
     if (wr->fValuesChanged)
         UpdateWrStateVectors(wr);
     for (int warpIndex = 0; warpIndex < wr->cwre; warpIndex++) {
-        WARP *warp = &wr->awarp[warpIndex];
+        CIRCLEWARP *warp = &wr->awarp[warpIndex];
         MATRIX4 *positionRows = &wr->amatDpos[warp->id];
         MATRIX4 *textureRows = &wr->amatDuv[warp->id];
         switch (warp->kind) {
@@ -509,7 +509,7 @@ extern "C" QW g_2a2da0;
 // Adds a circle warp. Two of them share one state vector: the second takes the id the first left pending.
 extern "C" void AddOscillatorWave(WR *wr)
 {
-    WARP *warp = &wr->awarp[wr->cwre++];
+    CIRCLEWARP *warp = &wr->awarp[wr->cwre++];
     wr->iwreCur += 1;
     warp->kind = WARP_KIND_CIRCLE;
     warp->pos = g_2a2da0;
@@ -569,10 +569,10 @@ extern "C" void* GetCurrentOscillatorWobble(void* wr, int access)
     return PwreGetWrCur__FP2WR4ENSK4WREK_22C4F8(wr, access, WREK_BEND);
 }
 
-extern "C" WARP *GetCurrentOscillatorWave_22C518(WR *, s32);
+extern "C" CIRCLEWARP *GetCurrentOscillatorWave_22C518(WR *, s32);
 
 extern "C" void SetOscillatorWavelength(WR *wr, f32 wavelength) {
-    WARP *warp = GetCurrentOscillatorWave_22C518(wr, ENSK_Set);
+    CIRCLEWARP *warp = GetCurrentOscillatorWave_22C518(wr, ENSK_Set);
 
     if (wavelength == 0.0f) {
         warp->frequency = 0.0f;
@@ -581,7 +581,7 @@ extern "C" void SetOscillatorWavelength(WR *wr, f32 wavelength) {
     }
 }
 
-extern "C" WARP *GetCurrentOscillatorWave_22C570(WR *, int);
+extern "C" CIRCLEWARP *GetCurrentOscillatorWave_22C570(WR *, int);
 
 extern "C" f32 GetOscillatorWavelength(WR *wr, f32 *) {
     f32 frequency = GetCurrentOscillatorWave_22C570(wr, ENSK_Set)->frequency;

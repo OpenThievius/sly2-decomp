@@ -7,9 +7,7 @@
 #include "matrix3q.h"
 #include "clock.h"
 #include "util_splice_bif_api.h"
-
-/* Sly's orbit part: the player it moves around the focused guard */
-struct ORBIT { JT *pjt; };
+#include "orbit.h"
 
 struct SMP;
 

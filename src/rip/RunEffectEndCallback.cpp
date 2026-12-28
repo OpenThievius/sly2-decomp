@@ -3,24 +3,24 @@
 #include "clock.h"
 #include "bytes8.h"
 #ifdef __mips__
-struct OBJ { virtual void v0(); int pad; };
-typedef void (OBJ::*PMF)(void *);
+struct ARRIVETARGET { virtual void v0(); int pad; };
+typedef void (ARRIVETARGET::*PMF)(void *);
 
 /* the flight an effect in camera space is given: the function it ends with */
-struct SMACKFLIGHT { u8 unknown_0x0[0x60]; BYTES8 onArrive; };
+struct CALLBACKBLOCK { u8 unknown_0x0[0x60]; BYTES8 onArrive; };
 #else
 #include "dprize.h"
-struct OBJ;
-typedef RIPHUDSPOTPARAM SMACKFLIGHT;
+struct ARRIVETARGET;
+typedef RIPHUDSPOTPARAM CALLBACKBLOCK;
 #endif
-struct SMACK : RIP {
-    /* 0xF0 */ SMACKFLIGHT *flight;
-    /* 0xF4 */ OBJ *receiver; /* the object onArrive is called on */
+struct CALLBACKRIP : RIP {
+    /* 0xF0 */ CALLBACKBLOCK *flight;
+    /* 0xF4 */ ARRIVETARGET *receiver; /* the object onArrive is called on */
     /* 0xF8 */ void *argument;
 };
 
 /* Once its life is over, calls the function its flight ends with and removes the effect. */
-extern "C" void RunEffectEndCallback(SMACK *effect, float dt)
+extern "C" void RunEffectEndCallback(CALLBACKRIP *effect, float dt)
 {
     if (effect->dtLifetime < g_2dded0.t - effect->tStart) {
 #ifdef __mips__

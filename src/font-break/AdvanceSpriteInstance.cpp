@@ -4,11 +4,6 @@
 #include "fbsprite.h"
 /* a colour in a quadword of its own */
 struct RGBAQUAD { RGBA v; u8 unknown_0x4[12]; };
-/* two quadword-aligned temporaries, each a transform or a pair of colours */
-struct SCRATCH {
-    union { AFFINE2D xf; struct { RGBA rgba0; u8 unknown_0x4[12]; RGBA rgba1; u8 unknown_0x14[12]; } colors; } first;
-    union { AFFINE2D xf; struct { RGBA rgba0; u8 unknown_0x4[12]; RGBA rgba1; } colors; } second;
-};
 struct FRAME { AFFINE2D xf; RGBAQUAD outAdd, outMul, rgbaAdd, rgbaMul, rgbaMulSlot; SCRATCH scratch; };
 extern "C" void ClearSle(void *psle);
 extern "C" void ApplySpriteKeySounds(SPRITELABEL *, int, int);

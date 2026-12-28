@@ -13,6 +13,7 @@
 #include "clq.h"
 #include "sdk_api.h"
 #include "util_api.h"
+#include "cm.h"
 
 #define PI 3.1415927f
 #define TWO_PI 6.2831855f
@@ -99,9 +100,6 @@ extern "C" float GSmooth__FfffP3SMPPf(float value, float target, float dt, SMP *
     }
     return position;
 }
-
-// SMP with a limit on how fast the speed itself may change, off at 0.
-struct SMPA { float cruiseSpeed, endSpeed, rampTime, maxAcceleration; };
 
 extern "C" float GSmooth__FfffP3SMPPf_11D1C0(float value, float target, float dt, SMP *smooth, float *speedOut);
 

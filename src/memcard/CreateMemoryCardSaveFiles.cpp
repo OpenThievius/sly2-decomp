@@ -16,7 +16,7 @@ int FUN_0018c1e8(const MOVIE *);
 #define SAVE_ICON_SIZE FUN_0018c1e8(&RO_002A38E8)
 #endif
 int CreateSaveDirectory(SAVE *);
-int InitAndWriteSaveSlot(SAVE *, SLOT *);
+int InitAndWriteSaveSlot(SAVE *, SAVESLOT *);
 s32 DeleteMemcardFile(SAVE *, const char *);
 void SetMemoryCardDisplayMode(MEMCARDMENU *, int);
 extern MEMCARDMENU g_memcardmenu;
@@ -83,7 +83,7 @@ extern "C" int CreateMemoryCardSaveFiles(SAVE *save)
                     goto done;
                 }
             }
-            SLOT *slot = save->aslot;
+            SAVESLOT *slot = save->aslot;
             for (int slotsLeft = SAVE_SLOT_COUNT - 1; slotsLeft >= 0; slotsLeft--) {
                 BuildSlotFilePath(save, slot, path);
                 slot++;

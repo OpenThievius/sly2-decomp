@@ -15,10 +15,9 @@
 #include "cm.h"
 #include "matrix3q.h"
 #include "ro.h"
+#include "bspnode.h"
 
 /* a node of the BSP tree that splits the world into light regions */
-struct BSPNODE { QW plane; BSPNODE *pnodeFront; BSPNODE *pnodeBack; int iregionFront; int iregionBack; };
-
 /* one bit per light of SW::aplight: the lights of the world or of one BSP region */
 union LightSet { QW aqw[2]; u32 agrf[8]; };
 

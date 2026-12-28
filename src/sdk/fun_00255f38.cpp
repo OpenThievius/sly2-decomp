@@ -4,16 +4,15 @@
 #include "gcnode.h"
 extern "C" {
 extern unsigned g_2dd2d4;
-extern struct NODE *B_00452160[];
+extern GCNODE<METHOD_SIZE> *B_00452160[];
 }
 
-/* one slot of g_slotheapMethod (splicesizes.h); a chunk is 0x100 of them, as the heap's creation sets */
-struct NODE { char b[METHOD_SIZE]; };
-static inline void LocateGcNode(NODE *pnode, unsigned *pinode, unsigned *pichunk)
+/* the nodes are the slots of g_slotheapMethod (splicesizes.h); a chunk is 0x100 of them, as the heap's creation sets */
+static inline void LocateGcNode(GCNODE<METHOD_SIZE> *pnode, unsigned *pinode, unsigned *pichunk)
 {
     for (unsigned ichunk = 0; ichunk < g_2dd2d4; ichunk++) {
-        NODE *pvChunk = B_00452160[ichunk];
-        if (pvChunk <= pnode && pnode < (NODE *)((char *)pvChunk + METHOD_SIZE * 0x100)) {
+        GCNODE<METHOD_SIZE> *pvChunk = B_00452160[ichunk];
+        if (pvChunk <= pnode && pnode < (GCNODE<METHOD_SIZE> *)((char *)pvChunk + METHOD_SIZE * 0x100)) {
             *pinode = (unsigned)(pnode - pvChunk);
             *pichunk = ichunk;
             return;
@@ -24,9 +23,9 @@ static inline void LocateGcNode(NODE *pnode, unsigned *pinode, unsigned *pichunk
 }
 
 
-extern "C" void func_00255F38(void *pnode, NODE **ppnodeHead)
+extern "C" void func_00255F38(void *pnode, GCNODE<METHOD_SIZE> **ppnodeHead)
 {
-    NODE *pnodeAddress = (NODE *)pnode;
+    GCNODE<METHOD_SIZE> *pnodeAddress = (GCNODE<METHOD_SIZE> *)pnode;
     unsigned inode;
     unsigned ichunk;
     LocateGcNode(pnodeAddress, &inode, &ichunk);

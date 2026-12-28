@@ -61,9 +61,9 @@ static inline float GEvaluateClq(CLQ *pclq, float g)
 
 static inline void ScaleSmpa(SMPA *psmpa, float scale)
 {
-    psmpa->field_0xC *= scale;
-    psmpa->field_0x0 *= scale;
-    psmpa->field_0x4 *= scale;
+    psmpa->maxAcceleration *= scale;
+    psmpa->cruiseSpeed *= scale;
+    psmpa->endSpeed *= scale;
 }
 
 /* a world position in an object's own frame: relative to its position, then turned by the transpose of its rotation */
@@ -167,7 +167,7 @@ s32 FIgnoreTankIntersection(TANK *ptank, SO *psoOther) {
 }
 }
 
-union VU_VECTOR { QW q; float v[4]; };
+union QWFLOATS { QW q; float v[4]; };
 
 extern "C" ACT *CreateXfAct1(TANK *, XF *, int, int, int, QW);
 
@@ -176,7 +176,7 @@ extern "C" void ReleaseAct(ACT **ppact);
 /* starts or stops the act that turns the tank to its pan and tilt */
 extern "C" void func_00226370(TANK *ptank, int fRotAct)
 {
-    VU_VECTOR euler;
+    QWFLOATS euler;
     if (ptank->fRotAct == fRotAct)
         return;
     ptank->fRotAct = fRotAct;

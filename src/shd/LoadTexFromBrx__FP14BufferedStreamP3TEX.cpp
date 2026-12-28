@@ -1,6 +1,7 @@
 #include "alloc.h"
 #include "bis.h"
 #include "shd.h"
+#include "bmp.h"
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 extern "C" BMP *g_abmp;
 extern "C" CLUT *g_apalette;

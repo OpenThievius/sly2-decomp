@@ -758,7 +758,7 @@ int FBuildUploadBitmapGifs(int, GSB *, GIFS *);
 
 /* A scope of the stack allocator (stackframe.h) and the packet taken in it. The copy constructor is declared and never
    called. */
-struct SFRAME { int unknown_0x0; QW *packet; SFRAME() {} SFRAME(const SFRAME &); };
+struct PACKETSCOPE { int unknown_0x0; QW *packet; PACKETSCOPE() {} PACKETSCOPE(const PACKETSCOPE &); };
 
 extern int B_003DCF98; /* the counts the packet's room is taken from */
 
@@ -768,7 +768,7 @@ extern int B_003DCF9C;
 extern "C" void UploadBitmaps__FiP3GSB(GSB *gsb)
 {
     GIFS gifs;
-    SFRAME frame;
+    PACKETSCOPE frame;
     CStackFrame_Construct(&frame);
     AllocateTempPacketBuffer(&gifs, (B_003DCF9C * 3 + B_003DCF98) * 8 | 4);
     AddDmaCnt__4DMAS(&gifs);

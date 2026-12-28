@@ -12,11 +12,7 @@
 #include "vu.h"
 #include "vu0inline.h"
 #include "act_api.h"
-
-/* the guard's rig: an SO with the transform Sly looks at */
-struct RIGOBJ : SO {
-    /* 0x150 */ XF *pxfLook;
-};
+#include "prizespewer.h"
 
 extern "C" {
 QW ConvertXfPos(XF *from, XF *to, QW position);
@@ -54,7 +50,7 @@ extern "C" void func_0018B460(SLY *psly)
         if (dtLook > 0.0f) {
             TurnStepToLo(psly, psly->field_0x10DC->prig);
             MATRIX4 matRig;
-            PredictXfTransform(psly->field_0x10DC->prig->pxfLook, 0, D_002BF380 < dtLook ? D_002BF380 : dtLook, (float *)&matRig, 0);
+            PredictXfTransform(psly->field_0x10DC->prig->pxf, 0, D_002BF380 < dtLook ? D_002BF380 : dtLook, (float *)&matRig, 0);
             MATRIX4 matCane;
             VECTOR vecAim;
             MATRIX3Q matAim;

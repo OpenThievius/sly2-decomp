@@ -19,7 +19,7 @@
 #include "stgswitch_api.h"
 
 /* the target object (class 0x12: InitTarget sets the kinds of attack it takes, src/break-text/InitTarget_file.cpp) */
-struct TARGET : LO {
+struct ATTACKTARGET : LO {
     u8 unknown_0x50[0x98];
     /* 0xE8 */ s32 grftak;
     /* 0xEC */ f32 sRadius;
@@ -113,16 +113,16 @@ extern "C" void func_0014A4D0(GOALPATROL *pgoal)
                         posTarget.m_q = poxa->posCenter;
                         sRadius = poxa->sRadius;
                     }
-                    TARGET *aptarget[8];
+                    ATTACKTARGET *aptarget[8];
                     int ctarget = CploFindSwObjectsByClass(&g_sw, 1, 0x12, pstg, 8, (LO **)aptarget);
                     int ctargetOn = 0;
                     for (int itarget = 0; itarget < ctarget; itarget++) {
-                        TARGET *ptarget = aptarget[itarget];
+                        ATTACKTARGET *ptarget = aptarget[itarget];
                         if (ptarget->grftak & 0x17E)
                             aptarget[ctargetOn++] = ptarget;
                     }
                     if (ctargetOn != 0) {
-                        TARGET *ptarget = aptarget[NRandInRange(0, ctargetOn - 1)];
+                        ATTACKTARGET *ptarget = aptarget[NRandInRange(0, ctargetOn - 1)];
                         posTarget.m_q = PosLoWorld(ptarget);
                         sRadius = ptarget->sRadius;
                     }

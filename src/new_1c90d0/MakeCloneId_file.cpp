@@ -88,7 +88,7 @@ extern "C" SCOPE *PcnodeFindOrAddClonePath(SCOPE *pcnodeParent, int count, const
 nextLevel:
     pcnode = (SCOPE *)((SL *)pcnodeParent->sl)->pvFirst;
     while (pcnode != 0) {
-        if (pcnode->field_0x0 == acloneid[0]) {
+        if (pcnode->cloneid == acloneid[0]) {
             pcnodeParent = pcnode;
             if (count == 1)
                 return pcnode;
@@ -107,9 +107,9 @@ nextLevel:
         pcnode = &acnode[index];
         InitSl((SL *)pcnode->sl, SCOPE_NEXT_SIBLING_OFFSET);
         int cloneid = acloneid[index];
-        pcnode->field_0x0 = cloneid;
-        pcnode->field_0x8 = OidFromCloneId_1C99D8(cloneid);
-        AppendSlEntry(func_0015E3C0(&g_sw, pcnode->field_0x8), pcnode);
+        pcnode->cloneid = cloneid;
+        pcnode->oid = OidFromCloneId_1C99D8(cloneid);
+        AppendSlEntry(func_0015E3C0(&g_sw, pcnode->oid), pcnode);
         pcnode->pscopeParent = pcnodeLast;
         AppendSlEntry((SL *)pcnodeLast->sl, pcnode);
         pcnodeLast = pcnode;
@@ -309,21 +309,21 @@ extern "C" void LO_SetCloneId(LO *plo, int cloneid, int grf)
     int acloneid[16];
     int icloneid = 16;
     SCOPE *pcnode = plo->pscope;
-    while (pcnode != 0 && pcnode->field_0x0 != -1) {
-        acloneid[--icloneid] = pcnode->field_0x0;
+    while (pcnode != 0 && pcnode->cloneid != -1) {
+        acloneid[--icloneid] = pcnode->cloneid;
         pcnode = pcnode->pscopeParent;
     }
     acloneid[--icloneid] = cloneid;
     SCOPE *pcnodeNew = PcnodeFindOrAddClonePath(g_sw.pscopeDefault, 16 - icloneid, &acloneid[icloneid]);
-    for (pcnode = plo->pscope; pcnode->field_0x0 != -1; pcnode = pcnode->pscopeParent) {
+    for (pcnode = plo->pscope; pcnode->cloneid != -1; pcnode = pcnode->pscopeParent) {
         if (pcnode->plo == plo) {
             pcnode->plo = 0;
             continue;
         }
         break;
     }
-    for (pcnode = pcnodeNew; pcnode->field_0x0 != -1; pcnode = pcnode->pscopeParent) {
-        CLONESET *pcloneset = &g_sw.acloneset[IsetFromCloneId(pcnode->field_0x0)];
+    for (pcnode = pcnodeNew; pcnode->cloneid != -1; pcnode = pcnode->pscopeParent) {
+        CLONESET *pcloneset = &g_sw.acloneset[IsetFromCloneId(pcnode->cloneid)];
         if (pcloneset->cpalo == 1 && pcnode->plo == 0)
             pcnode->plo = plo;
         else
@@ -882,8 +882,8 @@ extern "C" int IsetFromCloneId_1CB658(int);
 extern CLONESET *B_003E1398_1CB658;
 extern "C" CLONEPOOL *PpoolFromLoClone(LO *self) {
     if (self->pscope == 0 || self->pscope->field_0x24 == 0) return 0;
-    int iset = IsetFromCloneId_1CB658(self->pscope->field_0x0);
-    int iclone = IcloneFromCloneId_1CB658(self->pscope->field_0x0);
+    int iset = IsetFromCloneId_1CB658(self->pscope->cloneid);
+    int iclone = IcloneFromCloneId_1CB658(self->pscope->cloneid);
     CLONESET *set = &B_003E1398_1CB658[iset];
     CLONELEASE *please = set->axf;
     please += iclone - set->icloneFree;

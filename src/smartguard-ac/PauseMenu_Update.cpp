@@ -141,7 +141,7 @@ extern "C" void PauseMenu_Update(PAUSEMENU *pmenu)
                 } else if (grfbtn & JOYBTN_Circle) {
                     int slotPage = PauseMenu_SlotPage(pmenu);
                     if (slotPage == SLOTPAGE_Save || slotPage == SLOTPAGE_NewGame) {
-                        SLOT *pslot = &g_save.aslot[ppage->iitemCur];
+                        SAVESLOT *pslot = &g_save.aslot[ppage->iitemCur];
                         float playTime = RefGetGameSaveValue(B_003E0FAC, &pslot->data).m_tag.m_g;
                         if (playTime != 0.0f) {
                             g_save.pslotInit = pslot;

@@ -14,6 +14,7 @@
 #include "zpr.h"
 #include "cstackframe.h"
 #include "cfilelocation.h"
+#include "bspnode.h"
 struct STRINGTABLE;
 struct ALLOC;
 struct SNDSYSTEM;
@@ -334,8 +335,6 @@ void LoadSwStringsFromBrx(SW *psw, BufferedStream *pbis)
 }
 }
 
-struct BSPNODE { VECTOR vec; BSPNODE *pnodeFront; BSPNODE *pnodeBack; int iregionFront; int iregionBack; };
-
 extern "C" u16 ReadBufferedU16(BufferedStream *stream);
 
 extern "C" void LoadSwBspFromBrx(SW *psw, Bis *pbis)
@@ -349,7 +348,7 @@ extern "C" void LoadSwBspFromBrx(SW *psw, Bis *pbis)
     psw->cregion = 0;
     for (int inode = 0; inode < psw->cbspnode; inode++) {
         BSPNODE *pnode = &psw->abspnode[inode];
-        ReadBufferedVector4((BufferedStream *)pbis, &pnode->vec);
+        ReadBufferedVector4((BufferedStream *)pbis, (VECTOR *)&pnode->plane);
         int inodeFront = ReadBufferedS16((BufferedStream *)pbis);
         if (inodeFront >= 0) {
             pnode->pnodeFront = &psw->abspnode[inodeFront];

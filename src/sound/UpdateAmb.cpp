@@ -3,15 +3,15 @@
 
 extern "C" void SetAmbGrf(AMB *pamb, int grfMask, int grfValue);
 
-struct AMBREF {
+struct AMBHOLD {
     AMB *pamb;
-    AMBREF(AMB *target) { pamb = target; pamb->AddRef(); }
-    ~AMBREF() { pamb->Release(); }
+    AMBHOLD(AMB *target) { pamb = target; pamb->AddRef(); }
+    ~AMBHOLD() { pamb->Release(); }
 };
 
 extern "C" void UpdateAmb(AMB *pamb)
 {
-    AMBREF ref(pamb);
+    AMBHOLD ref(pamb);
     if (pamb->grf & AMB_GRF_POSITIONAL)
         pamb->Slot16();
     else

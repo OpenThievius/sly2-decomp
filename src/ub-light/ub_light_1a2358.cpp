@@ -24,7 +24,7 @@
 #include "vectorquad.h"
 #include "break_mat_api.h"
 
-struct Obj {
+struct TARGETHOLDEE {
     u8 unknown_0x0[0xC];
     virtual void v0();
     virtual void v1();
@@ -114,7 +114,7 @@ struct Obj {
     virtual int Target(int);
 };
 
-extern "C" int func_001A2358(Obj **holder, int passthrough)
+extern "C" int func_001A2358(TARGETHOLDEE **holder, int passthrough)
 {
     return (*holder)->Target(passthrough);
 }

@@ -7,6 +7,7 @@
 #include "types.h"
 #include "stringtable.h"
 #include "cmpeg.h"
+#include "binarystream.h"
 
 #define STATIC_INIT_PRIORITY 0xFFFF
 
@@ -48,9 +49,6 @@ void CMpeg::Finish()
     g_2dedbc = DISPLAY_FIELD_MODE_FLIP_IN_VBLANK;
 }
 
-/* the stream the movie is read from: its window is [ibCur, cbEnd) from pbBase */
-struct CBinaryAsyncStream { u8 unknown_0x0[0x1C]; int cbEnd; int pbBase; int ibCur; int fMore; };
-
 extern "C" void FlushCache(int);
 
 extern "C" int sceMpegDemuxPss(void *, int, int);
@@ -63,17 +61,17 @@ extern "C" void ConsumeStreamBytes(CBinaryAsyncStream *, int);
    nothing yet. */
 int FeedMovieDecoder(CMpeg *mpeg, int wait)
 {
-    int available = mpeg->pbas->cbEnd - mpeg->pbas->ibCur;
+    int available = mpeg->pbas->availableBytes - mpeg->pbas->consumedBytes;
     while (available == 0) {
-        if (mpeg->pbas->fMore == 0)
+        if (mpeg->pbas->remainingBytes == 0)
             return MOVIE_FEED_END;
         PumpStreamReader(mpeg->pbas);
-        available = mpeg->pbas->cbEnd - mpeg->pbas->ibCur;
+        available = mpeg->pbas->availableBytes - mpeg->pbas->consumedBytes;
         if (available == 0 && wait == 0)
             return MOVIE_FEED_TAKEN;
     }
     FlushCache(0);
-    int consumed = sceMpegDemuxPss(mpeg->sdk, mpeg->pbas->pbBase + mpeg->pbas->ibCur, available);
+    int consumed = sceMpegDemuxPss(mpeg->sdk, (int)(sptr)mpeg->pbas->availableData + mpeg->pbas->consumedBytes, available);
     ConsumeStreamBytes(mpeg->pbas, consumed);
     if (consumed != 0)
         return MOVIE_FEED_TAKEN;

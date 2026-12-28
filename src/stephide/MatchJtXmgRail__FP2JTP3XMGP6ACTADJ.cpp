@@ -4,20 +4,9 @@
 #include "act_api.h"
 #include "jt.h"
 #include "lsg.h"
+#include "xmg.h"
 
 struct ACTADJ;
-/* what MatchJtXmgRail reads to set an adjustment's offset from the rail the player is attached to */
-struct XMG {
-    u8 unknown_0x0[0x4];
-    /* 0x04 */ s32 fRail;
-    /* 0x08 */ f32 radius; /* of the sphere about posCenter that the place aimed at is clipped to */
-    u8 unknown_0xC[0x4];
-    union {
-        /* 0x10 */ QW posBase; /* the offset is measured from here */
-        /* 0x10 */ f32 ds;     /* how far along the rail from the player to aim */
-    };
-    /* 0x20 */ QW posCenter;
-};
 
 extern "C" {
 extern QW g_2a2dd0;
@@ -57,6 +46,6 @@ void MatchJtXmgRail__FP2JTP3XMGP6ACTADJ(JT *pjt, XMG *pxmg, ACTADJ *pactadj)
     LSG lsg;
     GetPathPosFromS(pcrv, &pos.qw, 0, s);
     pos.qw = ConvertAloPos(0, pjt, pos.qw);
-    if (ClsgClipEdgeToSphere__FP6VECTORfT0T0iP3LSG(pxmg->posCenter, pxmg->radius, pxmg->posBase, pos.qw, 1, &lsg) > 0)
-        SetActadjOffset(pactadj, VectorSub(lsg.apos[1], pxmg->posBase));
+    if (ClsgClipEdgeToSphere__FP6VECTORfT0T0iP3LSG(pxmg->posB, pxmg->radius, pxmg->posA, pos.qw, 1, &lsg) > 0)
+        SetActadjOffset(pactadj, VectorSub(lsg.apos[1], pxmg->posA));
 }

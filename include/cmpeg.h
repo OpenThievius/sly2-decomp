@@ -7,7 +7,8 @@
 #include "types.h"
 
 #ifdef __cplusplus
-struct SUBTITLE;
+struct MOVIESUBTITLE; /* moviesubtitle.h */
+struct SUBTITLE;      /* subtitle.h */
 struct CBinaryAsyncStream;
 struct sceMpeg;
 struct sceMpegCbData;
@@ -89,7 +90,7 @@ struct MOVIE {
 struct CMpeg {
     /* 0x00 */ s32 cmovie;           /* the queue's count: QueueMovie, FPlayQueuedMovies */
     /* 0x04 */ MOVIE amovie[4];      /* the queued movies */
-    /* 0x104 */ SUBTITLE *psubtitle;  /* DrawMpegFrame */
+    /* 0x104 */ MOVIESUBTITLE *psubtitle;  /* DrawMpegFrame */
     /* 0x108 */ s32 fSkippable;       /* RunNextBootQueueEntry sets it for a skippable movie; Execute clears it when the player skips */
     /* 0x10C */ f32 tPicture;         /* Update stamps the time of the last picture */
     /* 0x110 */ u8 *pbBuffer;         /* Execute stores the stack buffer, Update reads its picture area at +0x285A80 */

@@ -8,7 +8,7 @@
 extern "C" SW g_sw;
 #endif
 struct CLIPEDGE { char data[0x180]; };
-struct BSP { u8 unknown_0x0[0xEC]; void *pclip; u8 unknown_0xF0[0x130 - 0xF0]; BSP *pnext; };
+struct BSPVOLUMEVIEW { u8 unknown_0x0[0xEC]; void *pclip; u8 unknown_0xF0[0x130 - 0xF0]; BSPVOLUMEVIEW *pnext; };
 extern "C" {
 struct SW;
 PO *PpoSwFocusBase(SW *psw);
@@ -18,7 +18,7 @@ s32 FIsLoInWorld(LO *lo);
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 struct LO;
 s128 PosLoWorld(LO *plo);
-QW ConvertAloPos(void *, BSP *, QW);
+QW ConvertAloPos(void *, BSPVOLUMEVIEW *, QW);
 int ClsgClipEdgeToBsp(void *, int, QW, QW, int, CLIPEDGE *);
 struct VOLUME;
 int FVolumeContainsPoint(VOLUME *volume, QW pos);
@@ -27,9 +27,9 @@ struct LO;
 int FSensorSightBlocked(SENSOR *psensor, LO *plo);
 extern SW g_sw;
 #ifdef __mips__
-extern BSP *B_003E1480;
+extern BSPVOLUMEVIEW *B_003E1480;
 #else
-#define B_003E1480 (*(BSP * *)&(*(SW *)&g_sw).dlBsp)
+#define B_003E1480 (*(BSPVOLUMEVIEW * *)&(*(SW *)&g_sw).dlBsp)
 #endif
 }
 
@@ -57,10 +57,10 @@ extern "C" int NNextSensorState(SENSOR *psensor, STEP *pobj, int state)
             pos = VectorAdd(PosLoWorld(pobj), pobj->posLocal);
         else
             pos = PosLoWorld(pobj);
-        for (BSP *pbsp = B_003E1480; pbsp; pbsp = pbsp->pnext) {
+        for (BSPVOLUMEVIEW *pbsp = B_003E1480; pbsp; pbsp = pbsp->pnext) {
             QW from = ConvertAloPos(0, pbsp, func_00153E60(psensor));
             QW to = ConvertAloPos(0, pbsp, pos);
-            if (ClsgClipEdgeToBsp((BSP *)pbsp->pclip, 0x7FFFFFFF, from, to, 4, &clip) > 0) {
+            if (ClsgClipEdgeToBsp((BSPVOLUMEVIEW *)pbsp->pclip, 0x7FFFFFFF, from, to, 4, &clip) > 0) {
                 state = 0;
                 goto done;
             }

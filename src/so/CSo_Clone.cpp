@@ -22,7 +22,7 @@ struct XFCHAIN {
 struct XFSET;
 
 /* one 0x70-byte link of an XFSET, bound to one transform */
-struct XFLINK {
+struct XFSETLINK {
     u8 unknown_0x0[0x60];
     /* 0x60 */ XFSET *pset;
     /* 0x64 */ XF *pxf;
@@ -32,7 +32,7 @@ struct XFLINK {
 /* what the transforms of kind 16 share: an array of links */
 struct XFSET {
     /* 0x0 */ s32 clink;
-    /* 0x4 */ XFLINK *alink;
+    /* 0x4 */ XFSETLINK *alink;
     u8 unknown_0x8[0x48];
 };
 
@@ -111,13 +111,13 @@ extern "C" void CSo_Clone(SO *pso, SO *psoBase)
             break;
         }
         case 0x10: {
-            XFLINK *plink = (XFLINK *)pxf->pxfmirror;
+            XFSETLINK *plink = (XFSETLINK *)pxf->pxfmirror;
             XFSET *pset = plink->pset;
             if (plink == pset->alink) {
                 pset = (XFSET *)PvAllocSwCopy(sizeof(XFSET), pset, &req);
-                pset->alink = (XFLINK *)PvAllocSwCopy(pset->clink * sizeof(XFLINK), pset->alink, &req);
+                pset->alink = (XFSETLINK *)PvAllocSwCopy(pset->clink * sizeof(XFSETLINK), pset->alink, &req);
                 for (int ilink = 0; ilink < pset->clink; ilink++) {
-                    XFLINK *plinkNew = &pset->alink[ilink];
+                    XFSETLINK *plinkNew = &pset->alink[ilink];
                     plinkNew->pset = pset;
                     pso->Slot52(psoBase, &plinkNew->pxf);
                     plinkNew->pxf->pxfmirror = (XFMIRROR *)plinkNew;

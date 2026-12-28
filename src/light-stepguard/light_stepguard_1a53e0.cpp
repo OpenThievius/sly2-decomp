@@ -552,14 +552,14 @@ extern "C" int func_001A6260(LO *lo)
 {
     int oid = -1;
     for (SCOPE *pscope = lo->pscope; pscope && pscope->plo == lo; pscope = pscope->pscopeParent)
-        oid = pscope->field_0x8;
+        oid = pscope->oid;
     return oid;
 }
 
 extern "C" int FLoHasOid(LO *lo, int oid) {
     if (lo->oid == oid) return 1;
     for (SCOPE *pscope = lo->pscope; pscope && pscope->plo == lo; pscope = pscope->pscopeParent) {
-        if (pscope->field_0x8 == oid) return 1;
+        if (pscope->oid == oid) return 1;
     }
     return 0;
 }
@@ -835,7 +835,7 @@ void CLo_Clone(LO *plo, LO *ploBase)
             ClearSle(&pscopeClone->pscopeNextSibling);
             ClearSl((SL *)pscopeClone->sl);
             AppendSlEntry((SL *)pscopeClone->pscopeParent->sl, pscopeClone);
-            AppendSlEntry(func_0015E3C0(&g_sw_1A6730, pscopeClone->field_0x8), pscopeClone);
+            AppendSlEntry(func_0015E3C0(&g_sw_1A6730, pscopeClone->oid), pscopeClone);
             pscope = pscope->pscopeParent;
         }
     }

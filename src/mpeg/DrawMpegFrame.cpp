@@ -6,14 +6,14 @@
 #include "gifs_api.h"
 #include "ctextbox.h"
 #include "rgba.h"
+#include "richtext.h"
+#include "moviesubtitle.h"
 struct CFont;
 /* RGBA with the constructors this file uses */
 struct PACKEDRGBA : RGBA {
     PACKEDRGBA() {}
     PACKEDRGBA(unsigned int rgba) { *(unsigned int *)this = rgba; }
 };
-struct CRichText { u8 unknown_0x0[0x170]; };
-struct SUBTITLE { int unknown_0x0; int stringId; };
 extern "C" {
 struct DMAS;
 void AllocStatic__4DMASiP2QW(DMAS *dmas, s32 quadwordCount, QW *memory);

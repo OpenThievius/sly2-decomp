@@ -13,6 +13,7 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "lm.h"
+#include "hitfxsensor.h"
 #ifndef __mips__
 #include "sw.h"
 extern SW g_sw;
@@ -149,13 +150,6 @@ void ReplaceSwHitFx(SW *self, int side, QW pos, void *owner, HITFX **slot) {
 /* The hit-effect sensor: an LO that keeps up to eight hit effects it has seen, and sits in the list g_sw_dlHitfxsensor through the DLE at 0x104
    (InitDl ibDle 0x104). */
 #define SENSOR_HITFX_MAX 8
-struct HITFXSENSOR : LO {
-    u8 unknown_0x50[0x90];
-    /* 0xE0 */ s32 chitfx;        /* SweepHitFxSensor, UpdateHitFxSensor: how many hit effects it holds */
-    /* 0xE4 */ HITFX *aphitfx[SENSOR_HITFX_MAX]; /* the same */
-    /* 0x104 */ DLE dle;         /* its link in g_sw_dlHitfxsensor: CloneHitFxSensor keeps it across CloneXfm */
-};
-
 extern "C" {
 void InitXfm();
 void SetAloFreezeMode(LO *plo, int freezeMode);

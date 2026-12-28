@@ -12,6 +12,8 @@
 #include "cstackframe.h"
 #include "vec.h"
 #include "beacon.h"
+#include "bsp.h"
+#include "plane.h"
 
 #define FACE_FLAG_MARKED 0x4000 // the BSP walk sets it on each face it lists
 #define MAX_FACES 0x4000
@@ -22,10 +24,8 @@ enum BspWalkResult {
     BSP_WALK_FACES = 2    // the faces it meets are listed
 };
 
-union PLANE { QW plane; struct { float x, y, z, w; } parts; };
 /* a face of a shape (geom.h's GEOMSURF) with the mark the BSP walk sets in its flags */
 struct PLN { QW plane; GEOMEDGE *pedge; s32 reserved; s32 grf; s32 pad; };
-struct BSP { BSP *pbspNeg; BSP *pbspPos; PLN *ppln; };
 
 extern "C" {
 struct LO;
@@ -53,7 +53,7 @@ static inline QW PlaneThrough(QW posA, QW posB, QW posC)
 {
     PLANE plane;
     BuildPlane(&plane, posA, posB, posC);
-    return plane.plane;
+    return plane.normal;
 }
 
 /* The corners of the vertical sight quad: the point and the camera, and the same two raised by the scale of D_002C4490 */
@@ -104,7 +104,7 @@ extern "C" void UpdateBeaconHeight(BEACON *beacon)
         planeCopy.m_q = plane;
         QW normal = CrossProduct(edge, planeCopy.m_q);
         normal = ScaleByReciprocalX(normal, SqrtX(SquaredLength(normal)));
-        InitPlaneFromNormalPos(&edgePlanes[corner].plane, normal, corners[corner]);
+        InitPlaneFromNormalPos(&edgePlanes[corner].normal, normal, corners[corner]);
     }
     CStackFrame frame;
     PLN **faces;
@@ -154,10 +154,10 @@ extern "C" void UpdateBeaconHeight(BEACON *beacon)
                 float t = startDistance / (startDistance - endDistance);
                 QW hitPosition = PosBlend(posStart.m_q, posEnd.m_q, t);
                 int inside = 0;
-                if (LaneXMoved(PlaneDistance(edgePlanes[0].plane, hitPosition)) < 0.0f &&
-                    LaneXMoved(PlaneDistance(edgePlanes[1].plane, hitPosition)) < 0.0f &&
-                    LaneXMoved(PlaneDistance(edgePlanes[2].plane, hitPosition)) < 0.0f &&
-                    LaneXMoved(PlaneDistance(edgePlanes[3].plane, hitPosition)) < 0.0f)
+                if (LaneXMoved(PlaneDistance(edgePlanes[0].normal, hitPosition)) < 0.0f &&
+                    LaneXMoved(PlaneDistance(edgePlanes[1].normal, hitPosition)) < 0.0f &&
+                    LaneXMoved(PlaneDistance(edgePlanes[2].normal, hitPosition)) < 0.0f &&
+                    LaneXMoved(PlaneDistance(edgePlanes[3].normal, hitPosition)) < 0.0f)
                     inside = 1;
                 if (inside) {
                     delta = VectorSub(hitPosition, cameraPosition.m_q);

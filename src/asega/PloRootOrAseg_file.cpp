@@ -18,6 +18,7 @@
 #include "sdk_api.h"
 #include "jt.h"
 #include "act.h"
+#include "xffilter.h"
 struct JSG;
 #ifndef __mips__
 #endif
@@ -346,9 +347,6 @@ extern "C" void func_00131B10(ASEGA *pasega, ALO *palo, XF *pxf)
         act = act->pactNext;
     }
 }
-
-/* which transforms of an object: an id and a dof, -1 for any */
-struct XFFILTER { int id; int dof; };
 
 extern "C" void func_00131B10_131B60(ASEGA *, ALO *, XF *);
 

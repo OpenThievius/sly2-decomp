@@ -6,7 +6,7 @@ struct MEMCARDMENU;
 
 extern "C" s32 PollMemoryCard(SAVE *);
 extern "C" s32 CreateSaveDirectory(SAVE *);
-extern "C" s32 WriteSaveSlot(SAVE *, SLOT *);
+extern "C" s32 WriteSaveSlot(SAVE *, SAVESLOT *);
 extern "C" void SetMemoryCardDisplayMode(MEMCARDMENU *, s32);
 extern MEMCARDMENU g_memcardmenu;
 

@@ -4,15 +4,14 @@
 #include "gadgetobj.h"
 #include "sly2.h"
 #include "carrythrow.h"
+#include "jobmgr.h"
 #ifndef __mips__
 #include "sw.h"
 extern SW g_sw;
 #endif
 extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
-/* what bevy_camera_follow_activity takes; UseSlyGadget puts the gadget used in it */
-struct ACT { u8 unknown_0x0[0xC]; int gadget; };
-extern ACT g_jobmgr;
+extern JOBMGR g_jobmgr;
 #ifdef __mips__
 extern float B_003E1BEC;
 #else

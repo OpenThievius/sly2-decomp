@@ -10,7 +10,7 @@ enum {
 
 extern "C" s32 PollMemoryCard(SAVE *);
 extern "C" s32 CreateSaveDirectory(SAVE *);
-extern "C" s32 InitAndWriteSaveSlot(SAVE *, SLOT *);
+extern "C" s32 InitAndWriteSaveSlot(SAVE *, SAVESLOT *);
 extern "C" void SetMemoryCardDisplayMode(MEMCARDMENU *menu, s32 phase);
 extern MEMCARDMENU g_memcardmenu;
 

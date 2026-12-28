@@ -68,7 +68,7 @@ extern "C" void func_00143DE8(JT *pjt, SEQNODE *pseqnodeNew)
     GoalStack_Clear(pjt->pgoalstack());
     if (bevy_player_p15_binoc_active(pjt))
         SetBinocState((BINOC *)pjt->PvBinoc(), BINOCS_Nil);
-    if (pjt->field_0x11B4 != -1 && *pjt->pseqnode->precDrive != 0x1E)
+    if (pjt->field_0x11B4 != -1 && pjt->pseqnode->precDrive->jsgek != 0x1E)
         pjt->SetMode(0);
 }
 

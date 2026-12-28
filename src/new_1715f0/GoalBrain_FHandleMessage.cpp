@@ -17,7 +17,7 @@
 struct HITCMD { int type; char pad4[0xC]; WKR hit; };
 /* the guard's vtable, as far as the entry where STEPGUARD overrides STEP::FLethalHit with a check that takes the hit */
 struct LETHALVTABLE { char pad[0x2B0]; short delta; short index; int (*FIsGuardWkrLethal)(void *, void *); };
-struct GUARDVTABLEVIEW { char pad[0xC]; LETHALVTABLE *pvtable; };
+struct LETHALGUARDVIEW { char pad[0xC]; LETHALVTABLE *pvtable; };
 extern "C" {
 int Goal_FHandleMessage(void *, int, void *);
 void func_001B9DB8(MURRAY *pmurray, QW pos);
@@ -68,7 +68,7 @@ extern "C" int GoalBrain_FHandleMessage(char *pgoal, int nMsg, WKR *phit)
     HITCMD cmd;
     if (nMsg == 0xC) {
         WKR *phitWork = phit;
-        GUARDVTABLEVIEW *pview = (GUARDVTABLEVIEW *)goal->pstep;
+        LETHALGUARDVIEW *pview = (LETHALGUARDVIEW *)goal->pstep;
         if (pview->pvtable->FIsGuardWkrLethal((char *)pview + pview->pvtable->delta, phit)) {
             if (g_2f7900 && phit->psoSource == (SO *)g_2f7900 && phit->grftak == 0x40000 && *(int *)((sptr)phit->psoSource + 0x143C))
                 func_001B9DB8((MURRAY *)g_2f7900, PosLoWorld(goal->pstep));

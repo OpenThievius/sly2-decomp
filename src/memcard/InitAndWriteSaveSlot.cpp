@@ -10,7 +10,7 @@ extern "C" SAVEVARS g_savedata_3e0ea8;
 #endif
 
 /* Resets a slot, keeping the options, and writes it to its file. */
-extern "C" int InitAndWriteSaveSlot(SAVE *save, SLOT *slot)
+extern "C" int InitAndWriteSaveSlot(SAVE *save, SAVESLOT *slot)
 {
     char path[SAVE_PATH_SIZE];
 #ifdef VERSION_EU
@@ -30,7 +30,7 @@ extern "C" int CloseMemoryCardFile(SAVE *, int);
 #define CARD_OPEN_READ 1
 
 /* Writes a slot to its file when the card has no such file yet. */
-extern "C" int CreateMissingSaveSlot(SAVE *save, SLOT *slot)
+extern "C" int CreateMissingSaveSlot(SAVE *save, SAVESLOT *slot)
 {
     char path[SAVE_PATH_SIZE];
     BuildSlotFilePath(save, slot, path);

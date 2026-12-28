@@ -39,18 +39,18 @@ void func_0014B1D8(PATROLGUARD *pguard) {
 }
 
 extern "C" {
-struct MSGARGS {
+struct SENSORMSGARGS {
     STEPGUARD *pguard;
     LO *plo; /* the object whose sensor entry changes */
 };
 
 s32 FIsGuardInSgs(STEPGUARD *pguard, s32 sgs);
 
-void HandleStepguardMessage(STEPGUARD *, s32, MSGARGS *);
+void HandleStepguardMessage(STEPGUARD *, s32, SENSORMSGARGS *);
 
 void SetSensorLoState(SENSOR *, LO *, s32);
 
-void func_0014B218(STEPGUARD *pguard, s32 msgid, MSGARGS *pmsg) {
+void func_0014B218(STEPGUARD *pguard, s32 msgid, SENSORMSGARGS *pmsg) {
     HandleStepguardMessage(pguard, msgid, pmsg);
     if ((FIsGuardInSgs(pguard, 0x24) == 0) && (msgid == 0xB)) {
         STEPGUARD *pguardSender = pmsg->pguard;

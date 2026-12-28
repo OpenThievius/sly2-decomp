@@ -13,6 +13,7 @@
 #include "rgba.h"
 #include "vu0inline.h"
 #include "globset.h"
+#include "fragmentgeom.h"
 
 /* what one frame of a fragment's vertices writes: position, the vertex's place along the axis, two colours */
 struct FRAGMENTVERTEX { VECTOR pos; float uAxis; RGBA rgbaA; RGBA rgbaB; u8 unknown_0x1C[4]; };
@@ -20,8 +21,6 @@ struct FRAGMENTVERTEX { VECTOR pos; float uAxis; RGBA rgbaA; RGBA rgbaB; u8 unkn
 struct FRAGMENTUV { u16 angle __attribute__((packed)); u8 unknown_0x2[4]; } __attribute__((packed));
 /* one kept frame of the object, 0x50 bytes */
 struct FRAGMENTFRAME { f32 t; f32 alpha; f32 angle; u8 unknown_0xC[4]; MATRIX4 mat; };
-struct FRAGMENTGEOM { int cvertex; u8 unknown_0x4[8]; VECTOR *avertex; FRAGMENTUV *auv; RGBA *argbaB; RGBA *argbaA; FRAGMENTVERTEX *aout; };
-struct FRAGMENTNODE { GLOBREC *pglob; int cgeom; FRAGMENTGEOM *ageom; FRAGMENTNODE *next; };
 /* a fragile object: an SO that breaks apart */
 struct FRAGILE : SO {
     /* 0x150 */ f32 dtBreak;      /* how long the break lasts, or the time cframe frames take, a frame lasting FRAME_SECONDS */

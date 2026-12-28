@@ -3,9 +3,9 @@
 #include "step.h"
 #include "stepguard.h"
 /* STEP::Slot82 as a vtable entry */
-struct SLOT { short delta; short index; void (*fn)(void *, int, void *, QW, QW, QW); };
-struct VT { u8 unknown_0x0[0x290]; SLOT slot; };
-struct VOBJ { u8 unknown_0x0[0xC]; VT *vt; };
+struct SLOT82ENTRY { short delta; short index; void (*fn)(void *, int, void *, QW, QW, QW); };
+struct SLOT82VT { u8 unknown_0x0[0x290]; SLOT82ENTRY slot; };
+struct VOBJ { u8 unknown_0x0[0xC]; SLOT82VT *vt; };
 extern "C" {
 extern QW g_2a2da0;
 void func_001F4FA8(void);
@@ -32,7 +32,7 @@ void func_00209C88(STEPGUARD *guard)
         break;
     }
     case 2: {
-        SLOT *slot = &((VOBJ *)guard)->vt->slot;
+        SLOT82ENTRY *slot = &((VOBJ *)guard)->vt->slot;
         char *self = (char *)guard + slot->delta;
         QW pos = PosLoWorld((LO *)guard->ptargetPath);
         QW dir = PmatLoWorld((LO *)guard->ptargetPath)->row[0];
@@ -40,7 +40,7 @@ void func_00209C88(STEPGUARD *guard)
         break;
     }
     case 3: {
-        SLOT *slot = &((VOBJ *)guard)->vt->slot;
+        SLOT82ENTRY *slot = &((VOBJ *)guard)->vt->slot;
         char *self = (char *)guard + slot->delta;
         QW pos = PosLoWorld((LO *)guard->ptargetPath);
         slot->fn(self, 7, guard->ptargetPath, pos, g_2a2da0, *guard->ppos);

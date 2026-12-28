@@ -42,7 +42,7 @@ extern "C" void MatchSwObject(void *psw, LO *plo, SCOPE *pscopeMatch, unsigned g
             for (;;) {
                 if (pscope == 0)
                     return;
-                if (IsetFromCloneId(pscope->field_0x0) == IsetFromCloneId(pscopeMatch->field_0x0))
+                if (IsetFromCloneId(pscope->cloneid) == IsetFromCloneId(pscopeMatch->cloneid))
                     break;
                 if (grffso & 0x800)
                     return;
@@ -174,7 +174,7 @@ extern "C" int CploFindSwObjects(char *psw, int grffso, int oid, LO *ploContext,
     }
     func_0015E3C0((SW *)psw, oid);
     for (SCOPE *pscopeEntry = *(SCOPE **)func_0015E3C0((SW *)psw, oid); pscopeEntry; pscopeEntry = pscopeEntry->pscopeNextOid) {
-        if (pscopeEntry->field_0x8 == oid) {
+        if (pscopeEntry->oid == oid) {
             if (pscopeEntry->plo) {
                 if (pscopeEntry->plo->oid == oid) {
                     int iplo;

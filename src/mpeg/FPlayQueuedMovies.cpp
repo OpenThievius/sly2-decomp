@@ -2,7 +2,7 @@
 #include "types.h"
 #include "cmpeg.h"
 extern "C" unsigned int GetFreeHeapBytes(int);
-extern "C" SUBTITLE *func_001B2820(MOVIE *);
+extern "C" MOVIESUBTITLE *func_001B2820(MOVIE *);
 
 /* where the parts of the movie buffer (CMpeg::pbBuffer) are */
 #define MOVIE_BUFFER_SIZE 0x41FC00

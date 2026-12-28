@@ -53,12 +53,11 @@ struct BASIC {
     virtual struct CLASSINFO *Slot6() SLY2_HOST_TRAP  /*  6: func_00113A30 (LO), func_00113D10 (SO); PeopidFind returns its result (cid at +4) */
 };
 
-/* A search scope, 0x28 bytes: AllocSwBuffers allocates the world's default (SW::pscopeDefault) at that size, sets words 0x0 and
-   0x8 to -1 and initialises a list at 0x18; an LO points at its own (LO::pscope), which PloFindSwObject takes in its place. */
+/* A search scope, 0x28 bytes: AllocSwBuffers allocates the world's default (SW::pscopeDefault) at that size, sets the clone id and the object id to -1 and initialises a list at 0x18; an LO points at its own (LO::pscope), which PloFindSwObject takes in its place. */
 struct SCOPE {
-    /* 0x0 */ s32 field_0x0;           /* AllocSwBuffers sets it to -1 on the world's default scope */
+    /* 0x0 */ s32 cloneid;             /* AllocSwBuffers sets it to -1 on the world's default scope */
     /* 0x4 */ struct SCOPE *pscopeParent; /* the clone path's parent scope: func_001A6260, FLoHasOid (walk it), CLo_Clone, PcnodeFindOrAddClonePath */
-    /* 0x8 */ s32 field_0x8;           /* AllocSwBuffers sets it to -1; FLoHasOid compares it with an object id */
+    /* 0x8 */ s32 oid;                 /* AllocSwBuffers sets it to -1; FLoHasOid compares it with an object id */
     /* 0xC */ struct SCOPE *pscopeNextOid; /* the next scope in its chain of the world's second oid table (SW::field_0x1838,
                                           InitSl ibSle 0xC in Sw_Construct): CploFindSwObjects walks it; CLo_Clone clears it
                                           (ClearSle) on a copied scope before appending it there */

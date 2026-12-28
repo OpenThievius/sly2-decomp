@@ -44,12 +44,13 @@ struct FGFN {
     /* 0xC */ f32 duFogPlusClipBias;   /* duFogBias + 8192 */
 };
 
-/* A smoothing block for GSmoothA (the type its mangled name takes, ApproachValueClampingVelocity); only InitCm writes it, 0x10 bytes */
+/* SMP with a limit on how fast the speed itself may change: a smoothing block for GSmoothA (the type its mangled name takes,
+   ApproachValueClampingVelocity); only InitCm writes it, 0x10 bytes */
 struct SMPA {
-    /* 0x0 */ f32 field_0x0;       /* InitCm: 0.5 */
-    /* 0x4 */ f32 field_0x4;       /* InitCm: 0; UpdateTankFov scales it */
-    /* 0x8 */ f32 field_0x8;       /* InitCm: 0.1 */
-    /* 0xC */ f32 field_0xC;       /* InitCm: 10.0 */
+    /* 0x0 */ f32 cruiseSpeed;     /* InitCm: 0.5 */
+    /* 0x4 */ f32 endSpeed;        /* InitCm: 0; UpdateTankFov scales it */
+    /* 0x8 */ f32 rampTime;        /* InitCm: 0.1 */
+    /* 0xC */ f32 maxAcceleration; /* InitCm: 10.0; ApproachValueClampingVelocity: the limit on how fast the speed itself changes, off at 0 */
 };
 
 /* A policy record's priority: SetCmPolicy and RevokeCmPolicy take one (3CPP in their mangled names), CPR keeps it. The values are

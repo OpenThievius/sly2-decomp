@@ -9,9 +9,9 @@
 #include "vu0inline.h"
 #include "ps2inline.h"
 #include "vectorops.h"
+#include "asegbl.h"
 
 struct SMP;
-struct ASEGBL : ASEG {};
 extern "C" {
 void GetJtHangHeading__FP2JTPf(SLY *, float *);
 float RadNormalize__Ff(float);

@@ -1,11 +1,11 @@
 #include "sly2.h"
 #ifdef __mips__
-struct OWNER { virtual void f0(void *); void g(void *); };
-typedef void (OWNER::*PMF)(void *);
+struct DCBOWNER { virtual void f0(void *); void g(void *); };
+typedef void (DCBOWNER::*PMF)(void *);
 struct ARGS { int oid; PMF pmf; };
 extern "C" void *PloFindSwObject_thunk(void *, int, int, void *);
 extern char g_sw[];
-extern "C" void DcbCallOptionPlo(OWNER *owner, ARGS *args)
+extern "C" void DcbCallOptionPlo(DCBOWNER *owner, ARGS *args)
 {
     void *plo = PloFindSwObject_thunk(g_sw, 4, args->oid, owner);
     (owner->*(args->pmf))(plo);

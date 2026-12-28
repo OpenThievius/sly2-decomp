@@ -9,7 +9,7 @@ extern "C" s32 IntersectRayTriangle(QW direction, QW origin, QW vertex0, QW vert
 
 // steer-ok: retail walks the corners with one pointer; plain QW (or VECTORQW) corners score 34
 /* a vector in memory that converts to its quadword */
-struct VEC
+struct CORNER
 {
     QW m_q;
     operator QW() const { return m_q; }
@@ -31,7 +31,7 @@ static inline float NormalizeOrFallback(QW *presult, QW *pvector, const QW *pfal
 /* whether the segment from posStart to posEnd meets one of the two triangles func_002057E8 builds under the object; *pposHit = where */
 extern "C" int func_00205670(STEP *step, QW posStart, QW posEnd, QW *pposHit)
 {
-    VEC triangles[2][3];
+    CORNER triangles[2][3];
     VECTORQW direction;
     float distance;
     if (step->psoSurface == 0)

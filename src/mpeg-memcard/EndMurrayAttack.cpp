@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "murray.h"
-struct XFFILTER { s32 idFilter; s32 dofFilter; };
+#include "xffilter.h"
 extern "C" {
 void SetMurrayState(MURRAY *, s32);
 struct XFFILTER;

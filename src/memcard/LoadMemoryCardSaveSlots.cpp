@@ -7,7 +7,7 @@ extern "C" {
 int sceMcGetDir(int port, int slot, const char *name, int offset, int maxEntries, void *table);
 int FinishMemoryCardCall(void *, int, int, int *);
 int GetMemoryCardFreeBytes(SAVE *, int *);
-int ReadSaveSlot(SAVE *, SLOT *);
+int ReadSaveSlot(SAVE *, SAVESLOT *);
 }
 extern char RO_002A6BB0[]; /* the save directory */
 
@@ -46,7 +46,7 @@ extern "C" int LoadMemoryCardSaveSlots(SAVE *save)
     }
     int slotIndex = 0;
     if (error == MEMORY_CARD_OK) {
-        SLOT *slot = save->aslot;
+        SAVESLOT *slot = save->aslot;
         do {
             ReadSaveSlot(save, slot);
             slot++;

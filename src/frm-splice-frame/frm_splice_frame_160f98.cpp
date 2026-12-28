@@ -21,13 +21,13 @@ extern SW g_sw;
 #define PREV_FRAME_LEFT (2048 - PREV_FRAME_WIDTH / 2)
 
 #ifdef __mips__
-struct GIFS { u8 unknown_0x0[0x30]; };
+struct GIFSSTORAGE { u8 unknown_0x0[0x30]; };
 #else
 /* a host's GIFS is 0x40 bytes (8-byte pointers and vptr): the constructor writes all of it */
-struct GIFS { u8 unknown_0x0[0x40] __attribute__((aligned(8))); };
+struct GIFSSTORAGE { u8 unknown_0x0[0x40] __attribute__((aligned(8))); };
 #endif
 
-extern "C" GIFS *__4GIFS(GIFS *);
+extern "C" GIFSSTORAGE *__4GIFS(GIFSSTORAGE *);
 
 struct VIFS;
 
@@ -42,11 +42,11 @@ extern "C" void AddDmaEndTag(DMAS *dmas);
 
 extern "C" void EndDmaCnt__4DMAS(DMAS *dmas);
 
-extern "C" void AddPrimPack__4GIFSiiUl(GIFS *, int, int, u64);
+extern "C" void AddPrimPack__4GIFSiiUl(GIFSSTORAGE *, int, int, u64);
 
-extern "C" void EndGifPacket(GIFS *);
+extern "C" void EndGifPacket(GIFSSTORAGE *);
 
-extern "C" void PackAD__4GIFSll(GIFS *, s64, s64);
+extern "C" void PackAD__4GIFSll(GIFSSTORAGE *, s64, s64);
 
 extern "C" void SendGsPacketAndWait(DMACHANNEL *, QW *);
 
@@ -69,7 +69,7 @@ extern "C" void BlendPrevFrame__Fv(void)
     if (g_2deb24 != 0 || B_003E12C8 != 0)
         return;
 
-    GIFS gifs;
+    GIFSSTORAGE gifs;
     QW packet[100];
     __4GIFS(&gifs);
     AllocStatic__4DMASiP2QW((DMAS *)&gifs, 100, packet);
@@ -93,10 +93,10 @@ extern "C" void BlendPrevFrame__Fv(void)
 
     int vTop = (g_2dedb8 & 1) ? 0 : 0x10;
     for (int x = 0; x < PREV_FRAME_WIDTH; x += PREV_FRAME_STRIP_WIDTH) {
-        AddGifUvEntry(&gifs, (x << 4) | 8, vTop);
-        PackXYZF__4GIFSiiii(&gifs, (x + PREV_FRAME_LEFT) << 4, GS_FIELD_TOP_SUBPIXELS, 0, 0);
-        AddGifUvEntry(&gifs, ((x + PREV_FRAME_STRIP_WIDTH) << 4) | 8, vTop + GS_FIELD_HEIGHT * 16);
-        PackXYZF__4GIFSiiii(&gifs, (x + PREV_FRAME_LEFT + PREV_FRAME_STRIP_WIDTH) << 4, GS_FIELD_BOTTOM_SUBPIXELS, 0, 0);
+        AddGifUvEntry((GIFS *)&gifs, (x << 4) | 8, vTop);
+        PackXYZF__4GIFSiiii((GIFS *)&gifs, (x + PREV_FRAME_LEFT) << 4, GS_FIELD_TOP_SUBPIXELS, 0, 0);
+        AddGifUvEntry((GIFS *)&gifs, ((x + PREV_FRAME_STRIP_WIDTH) << 4) | 8, vTop + GS_FIELD_HEIGHT * 16);
+        PackXYZF__4GIFSiiii((GIFS *)&gifs, (x + PREV_FRAME_LEFT + PREV_FRAME_STRIP_WIDTH) << 4, GS_FIELD_BOTTOM_SUBPIXELS, 0, 0);
     }
 
     AddPrimPack__4GIFSiiUl(&gifs, 0, 1, GIF_REG_AD);
@@ -121,7 +121,7 @@ extern s32 g_cinitSlotheapSidebag;
 
 extern s32 g_cinitSlotheapMethod;
 
-extern GIFS g_gifsFrame;
+extern GIFSSTORAGE g_gifsFrame;
 
 extern VIFS g_2dea28;
 

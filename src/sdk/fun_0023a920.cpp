@@ -2,20 +2,20 @@
 #include "types.h"
 #include "ps2inline.h"
 
-struct CallbackEntry {
+struct GpHandler {
     void (*fn)(void *, s32);
     s32 arg;
     u32 gp;
     u32 reserved;
 };
 
-extern CallbackEntry B_0044E708[32];
-extern CallbackEntry *D_002C5A50;
+extern GpHandler B_0044E708[32];
+extern GpHandler *D_002C5A50;
 extern s32 D_002C5A54;
 
 extern "C" u32 func_0023A920(s32 useTable, void *a1) {
-    CallbackEntry *table;
-    CallbackEntry *entry;
+    GpHandler *table;
+    GpHandler *entry;
     s32 count;
     s32 remaining;
 

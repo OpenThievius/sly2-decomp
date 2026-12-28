@@ -8,7 +8,7 @@ extern "C" int WriteMemoryCardSaveHeader(SAVE *, const char *, const char *);
 extern "C" int WriteMemoryCardIcon(SAVE *, const char *);
 
 #ifdef VERSION_EU
-extern "C" int CreateMissingSaveSlot(SAVE *, SLOT *);
+extern "C" int CreateMissingSaveSlot(SAVE *, SAVESLOT *);
 
 /* Makes the save directory and what every save has in it: the file with the game's title, icon.sys, the icon and the slots' files that are
    missing. */

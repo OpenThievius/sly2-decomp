@@ -7,7 +7,7 @@
 #include "joy.h"
 #include "memcard.h"
 #include "stackframe.h"
-struct CBinaryAsyncStream { char bytes[0x30]; };
+#include "binarystream.h"
 extern "C" {
 struct LOCATION;
 int OpenSectorStreamRange(CBinaryAsyncStream *stream, LOCATION *location);

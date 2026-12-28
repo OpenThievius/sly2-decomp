@@ -12,7 +12,7 @@ struct ALO;
 struct ACTADJ;
 
 /* what the heel's XF (kind 6) holds at 0xA8 */
-struct XFLINK {
+struct XMGLINK {
     /* 0x00 */ XF *pxf;
     u8 unknown_0x4[0x9C];
     /* 0xA0 */ QW pos;        /* in pxf's space */
@@ -22,7 +22,7 @@ struct XFLINK {
 };
 struct XFLINKVIEW {
     u8 unknown_0x0[0xA8];
-    /* 0xA8 */ XFLINK *plink;
+    /* 0xA8 */ XMGLINK *plink;
 };
 
 extern "C" {

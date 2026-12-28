@@ -140,10 +140,10 @@ void SetCmPolicy(CM *, CPP, CPLCY *, SO *, void *);
 
 static inline void SetSmpa(SMPA *psmpa, float g0, float g8, float gC)
 {
-    psmpa->field_0x0 = g0;
-    psmpa->field_0xC = gC;
-    psmpa->field_0x8 = g8;
-    psmpa->field_0x4 = 0;
+    psmpa->cruiseSpeed = g0;
+    psmpa->maxAcceleration = gC;
+    psmpa->rampTime = g8;
+    psmpa->endSpeed = 0;
 }
 
 extern "C" void InitCm(CM *pcm)

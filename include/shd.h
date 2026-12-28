@@ -12,12 +12,8 @@ struct MAT;
 
 /* A bitmap record of the shader tables (0x28 bytes, g_abmp's entries) and a palette record (0x20 bytes, g_apalette's): LoadTexFromBrx hands out their addresses;
    FillShaders and func_001EA6C8 read them through their own views. */
-struct BMP {
-    unsigned char unknown_0x0[0x28];
-};
-struct CLUT {
-    unsigned char unknown_0x0[0x20];
-};
+struct BMP;  /* bmp.h */
+struct CLUT;
 
 /* One texture of a shader (0x14 bytes); LoadTexFromBrx reads its first eight bytes from the stream. */
 struct TEX {

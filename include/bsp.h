@@ -2,7 +2,7 @@
 /* BSP, a node of a shape's tree as GEOMBSP::absp (geom.h) keeps them, 0xC bytes, and CBSP, a node of its collision tree (BSPC::pcbsp,
    bspzone.h). ReadFaceTree reads the BSP nodes, PruneBsp copies those a sphere
    reaches, ClsgClipEdgeToBsp and CedgeFindAtPos search them; CloneBspc copies a whole tree and moves its pointers. The static nodes with the
-   same words are 16 bytes apart (BSPNODE, bspnode.h). The names are in
+   same words are 16 bytes apart (STATICBSPNODE, bspnode.h). The names are in
    retail's mangled PruneBsp__FP3BSP... and PcgtPointInCbspQuick__FP4CBSP..., the field names are ours. C and C++. */
 #ifndef SLY2_BSP_H
 #define SLY2_BSP_H

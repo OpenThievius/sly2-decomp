@@ -43,8 +43,6 @@ extern "C" float D_002C3CE8;
 
 extern SW g_sw;
 
-struct SFRAME { void *pv[2]; };
-
 static inline float GMax(float a, float b)
 {
     return a >? b;
@@ -85,8 +83,8 @@ extern "C" void func_00205910(STEP *step, LM *plm, int cpos, QW *apos)
     LoadMatrix(&mat, LoadRotateMatrixRad(g_2a2dc0, step->radHeading), PosLoWorld(step));
     matOriginal = mat;
     VECTOR aposGround[3];
-    SFRAME frame;
-    SFRAME *pframe = &frame; // steered: set before the loop, it gives the frame's address the first spill slot (sp+0x188, not sp+0x18C); honest best 5
+    CSTACKFRAME frame;
+    CSTACKFRAME *pframe = &frame; // steered: set before the loop, it gives the frame's address the first spill slot (sp+0x188, not sp+0x18C); honest best 5
     float radius = -3.402823466e+38f;
     for (int ipos = 0; ipos < cpos; ipos++)
         radius = GMax(LaneX(SqrtX(SquaredLength(apos[ipos]))), radius);

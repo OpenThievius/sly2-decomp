@@ -23,8 +23,8 @@ void func_0012EB48(void *pproxy) {
 }
 }
 
-/* One sound or slot of a proxy (SND is 0x14 bytes, SLOT is its first 0x10): the range in which it is heard, its volume and pitch. */
-struct SLOT { int sfxid; float sStart; float sFull; float uVolume; };
+/* One sound or slot of a proxy (SND is 0x14 bytes, PROXYSFX is its first 0x10): the range in which it is heard, its volume and pitch. */
+struct PROXYSFX { int sfxid; float sStart; float sFull; float uVolume; };
 struct SND { int sfxid; float sStart; float sFull; float uVolume; float uPitch; };
 #define CSND_MAX 8
 #define CSLOT_MAX 8
@@ -37,7 +37,7 @@ struct PROXY : XFM {
     /* 0xE8 */ SND *asnd;
     /* 0xEC */ AMB **apamb;
     /* 0xF0 */ int cslot;
-    /* 0xF4 */ SLOT *aslot;
+    /* 0xF4 */ PROXYSFX *aslot;
 };
 
 extern "C" void *AllocateZeroedBackMemory(ALLOCREQ *);
@@ -55,16 +55,16 @@ extern "C" void func_0012EB78(PROXY *pproxy, void *pbis)
     preq->cb = CSND_MAX * sizeof(SND);
     preq->cbAlign = 0x10;
     pproxy->asnd = (SND *)AllocateZeroedBackMemory(preq);
-    preq->cb = CSLOT_MAX * sizeof(SLOT);
+    preq->cb = CSLOT_MAX * sizeof(PROXYSFX);
     preq->cbAlign = 0x10;
-    pproxy->aslot = (SLOT *)AllocateZeroedBackMemory(preq);
+    pproxy->aslot = (PROXYSFX *)AllocateZeroedBackMemory(preq);
     LoadXfmFromBrx(pproxy, pbis);
     preq->cb = pproxy->csnd * sizeof(SND);
     preq->cbAlign = 0x10;
     pproxy->asnd = (SND *)PvAllocSwCopyImpl__FiPv(preq, pproxy->asnd);
-    preq->cb = pproxy->cslot * sizeof(SLOT);
+    preq->cb = pproxy->cslot * sizeof(PROXYSFX);
     preq->cbAlign = 0x10;
-    pproxy->aslot = (SLOT *)PvAllocSwCopyImpl__FiPv(preq, pproxy->aslot);
+    pproxy->aslot = (PROXYSFX *)PvAllocSwCopyImpl__FiPv(preq, pproxy->aslot);
     CStackFrame_Destructor(&frame, 2);
 }
 
@@ -88,7 +88,7 @@ extern "C" void CloneProxy__FP5PROXYT0(PROXY *pproxy, PROXY *pproxySource)
     STREAMAMB *pamb = g_sndsystem.pambC;
     if (pamb != 0) {
         for (int islot = 0; islot < pproxy->cslot; islot++) {
-            SLOT *pslot = &pproxy->aslot[islot];
+            PROXYSFX *pslot = &pproxy->aslot[islot];
             int islotAmb = func_001FE990(&g_sndsystem, pslot->sfxid);
             AddAmbSlotSource(pamb, islotAmb, pslot->uVolume, pproxy, &pslot->sStart);
         }
@@ -169,7 +169,7 @@ extern "C" void AddProxySnd(PROXY *pproxy, s32 sfxid, s32 sStart, s32 sFull, f32
 extern "C" void AddProxySlotSource(PROXY *pproxy, int sfxid, int sStart, int sFull, float uVolume) {
     int islot = pproxy->cslot;
     if (islot < CSLOT_MAX) {
-        SLOT *pslot = &pproxy->aslot[islot];
+        PROXYSFX *pslot = &pproxy->aslot[islot];
         pproxy->cslot = islot + 1;
         pslot->sfxid = sfxid;
         pslot->sStart = sStart;

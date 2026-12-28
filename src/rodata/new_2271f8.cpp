@@ -1,15 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Typed by hand (make_data_files.py keeps this file)
 // Retail .rodata 0X2A97F0-0X2A987F, listed in config/us/data_files.tsv (link_image.py links it at its address and checks the bytes).
-
-struct GRFCHAR {
-    unsigned int grf;
-    unsigned char ch;
-};
-
-struct GRFTABLE {
-    GRFCHAR entry[16];
-};
+#include "subtitle.h"
 
 // data-ok: typed from func_00227820, retail's bytes at 0X2A97F0
 extern const char D_002A97F0[] = "|";

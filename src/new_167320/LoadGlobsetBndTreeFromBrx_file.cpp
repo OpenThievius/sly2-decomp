@@ -35,6 +35,7 @@
 #include "acr.h"
 #include "cstackframe.h"
 #include "gifs_api.h"
+#include "ro.h"
 /* VIF unpack commands (V4-32) and DMA tag ids, as the packet builders here write them */
 #define VIF_UNPACK_MATRIX 0x6C04C000  /* four quadwords */
 #define VIF_UNPACK_SHADING 0x6C01C008 /* one quadword at 8 */
@@ -659,17 +660,6 @@ extern "C" void UploadGlobPoseMatrices(void *pglobset, GLOBREC *pglob, GLOBINFO 
     g_2dea28.pwCur = (u32 *)pqwOut;
 }
 
-/* the render options an object keeps in SO::field_0x134, 0x30 bytes; cqwBlocks and pstart are used as LIGHTLIST's are */
-struct RO {
-    u8 unknown_0x0[0x14];
-    /* 0x14 */ s32 cqwBlocks;
-    /* 0x18 */ u32 *pstart;
-    u8 unknown_0x1C[0x8];
-    /* 0x24 */ MATRIX4 *pmatBound; /* the bounds are pulled towards its position (func_00167DA0) */
-    /* 0x28 */ s32 cqwExtra;       /* the packet of the globs of kind 2 */
-    /* 0x2C */ u32 *pqwExtra;
-};
-
 /* the matrices of a water-ripple object, which UpdateWrMatrixes writes */
 struct WRMATRICES {
     u8 unknown_0x0[0x6F0];
@@ -753,8 +743,8 @@ extern "C" void RenderGlobset(GLOBSETEXT *pglobset, MATRIX4 *pmatDraw, float uAl
         pos = TransformPoint(pos, pmatDraw->row[0], pmatDraw->row[1], pmatDraw->row[2], pmatDraw->row[3]);
         radius *= GMaxAxisScale((const MATRIX3Q *)pmatDraw);
     }
-    if (pglobset->bits.fClampBound && pro->pmatBound != 0)
-        pos = func_00167DA0(pro->pmatBound, pos, &radius);
+    if (pglobset->bits.fClampBound && pro->pwShadow != 0)
+        pos = func_00167DA0((MATRIX4 *)pro->pwShadow, pos, &radius);
     StartCullSphere(g_cm.anormalFrustrumTranspose, g_cm.rMrd, pos, radius, ((SO *)pglobset->palo)->radius, posCamera);
     WaitCull();
     float uVisible = CullVisible();
@@ -792,8 +782,8 @@ extern "C" void RenderGlobset(GLOBSETEXT *pglobset, MATRIX4 *pmatDraw, float uAl
         CopyAb__FPvT0Ui(&posLocal, psubglob->pos, sizeof(psubglob->pos));
         posGlob = TransformPoint(*(QW *)&posLocal, matGlob.row[0], matGlob.row[1], matGlob.row[2], matGlob.row[3]);
         float radiusGlob = GMaxAxisScale((const MATRIX3Q *)&matGlob) * psubglob->radius;
-        if ((pglobi->grf & 7) == 2 && pro->pmatBound != 0)
-            posGlob = func_00167DA0(pro->pmatBound, posGlob, &radiusGlob);
+        if ((pglobi->grf & 7) == 2 && pro->pwShadow != 0)
+            posGlob = func_00167DA0((MATRIX4 *)pro->pwShadow, posGlob, &radiusGlob);
         float uVisibleGlob;
         QW dpos;
         if (pglobi->aweight == 0) {
@@ -810,13 +800,13 @@ extern "C" void RenderGlobset(GLOBSETEXT *pglobset, MATRIX4 *pmatDraw, float uAl
         }
         u32 *ptagFirst = g_2dea28.pwCur;
         if (pglobi->grf & GLOBE_LIGHTS)
-            AddTag(&g_2dea28, pro->cqwBlocks | DMATAG_REFS, (s32)pro->pstart);
+            AddTag(&g_2dea28, pro->cqwLight | DMATAG_REFS, (s32)pro->pwLight);
         u32 *ptagCnt;
         switch (pglobi->grf & 7) {
         case 2:
-            if (pro->pqwExtra == 0)
+            if (pro->pwShadowStart == 0)
                 continue;
-            AddTag(&g_2dea28, pro->cqwExtra | DMATAG_REFS, (s32)pro->pqwExtra);
+            AddTag(&g_2dea28, pro->cqwShadow | DMATAG_REFS, (s32)pro->pwShadowStart);
             ptagCnt = g_2dea28.pwCur;
             AddTag(&g_2dea28, DMATAG_CNT, 0);
             break;

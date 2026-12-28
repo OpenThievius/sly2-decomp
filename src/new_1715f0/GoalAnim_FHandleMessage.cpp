@@ -8,7 +8,7 @@
 #include "so_api.h"
 /* the guard's vtable, as far as its Slot35 entry */
 struct SLOT35VTABLE { u8 unknown_0x0[0x118]; short delta; short index; void (*fn)(char *, QW); };
-struct GUARDVTABLEVIEW { u8 unknown_0x0[0xC]; SLOT35VTABLE *pvtable; };
+struct SLOT35GUARDVIEW { u8 unknown_0x0[0xC]; SLOT35VTABLE *pvtable; };
 
 /* The data of an animation event message (message 9): who it came from, a float argument and the event id. */
 struct ANIMEVENTMSG {
@@ -50,7 +50,7 @@ int GoalAnim_FHandleMessage(GOALANIM *goal, int message, ANIMEVENTMSG *data) {
                     GOAL_GUARD(goal)->velGoal = VectorScaleX(vel, scale.q);
                     /* Slot35 called by hand, the vtable and the heading rows read before the velocity is turned */
                     STEPGUARD *pguard = GOAL_GUARD(goal);
-                    SLOT35VTABLE *pvtable = ((GUARDVTABLEVIEW *)pguard)->pvtable;
+                    SLOT35VTABLE *pvtable = ((SLOT35GUARDVIEW *)pguard)->pvtable;
                     QW *rows = (QW *)&pguard->matHeading;
                     QW row0 = rows[0];
                     QW row1 = rows[1];

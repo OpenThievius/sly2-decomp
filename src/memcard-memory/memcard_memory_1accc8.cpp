@@ -347,7 +347,7 @@ extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 /* A slot of the new game page: starts a game in an empty one; a slot in use only sounds the refusal. */
 extern "C" void func_001AD250(SLOTITEM *item)
 {
-    SLOT *slot = &g_save.aslot[item->slot];
+    SAVESLOT *slot = &g_save.aslot[item->slot];
     float playTime = RefGetGameSaveValue(B_003E0FAC, &slot->data).m_tag.m_g;
     if (playTime == 0.0f) {
         g_save.pslotCur = slot;
@@ -364,7 +364,7 @@ extern "C" void func_001AD250(SLOTITEM *item)
 /* A slot of the load page: loads its game, or starts one when it is empty. */
 void SlotItem_Load(SLOTITEM *item)
 {
-    SLOT *slot = &g_save.aslot[item->slot];
+    SAVESLOT *slot = &g_save.aslot[item->slot];
     float playTime = RefGetGameSaveValue(B_003E0FAC, &slot->data).m_tag.m_g;
     g_save.pslotCur = slot;
     if (playTime == 0.0f) {
@@ -404,7 +404,7 @@ void func_001AD3E0()
 /* A slot of the save page: saves, after a question when the slot is in use. */
 extern "C" void func_001AD480(SLOTITEM *item)
 {
-    SLOT *slot = &g_save.aslot[item->slot];
+    SAVESLOT *slot = &g_save.aslot[item->slot];
     float playTime = RefGetGameSaveValue(B_003E0FAC, &slot->data).m_tag.m_g;
     g_save.pslotInit = slot;
     if (playTime == 0.0f)
@@ -432,7 +432,7 @@ extern "C" int PauseMenu_SlotPage_1AD538(PAUSEMENU *);
 /* the save variable "dt" of one slot: zero for an empty one */
 static inline float SlotPlayTime(int index)
 {
-    SLOT *slot = &g_save_1AD538.aslot[index];
+    SAVESLOT *slot = &g_save_1AD538.aslot[index];
     return RefGetGameSaveValue_1AD538(g_sw_1AD538.psavepathDt, &slot->data).m_tag.m_g;
 }
 
@@ -590,7 +590,7 @@ extern "C" const char *PchzStringFromId(SW *, int);
 /* the save variable "dt" of one slot: zero for an empty one */
 static inline float SlotPlayTime_1ADA20(int index)
 {
-    SLOT *slot = &g_save.aslot[index];
+    SAVESLOT *slot = &g_save.aslot[index];
     return RefGetGameSaveValue(g_sw.psavepathDt, &slot->data).m_tag.m_g;
 }
 
@@ -655,13 +655,13 @@ extern "C" void func_001ADBB8(char *text)
 SAVEPATH *PsavepathNewStack(const char *first, ...);
 
 /* a number save variable of a slot */
-static inline float GetSaveFloat(SAVEPATH *path, SLOT *slot)
+static inline float GetSaveFloat(SAVEPATH *path, SAVESLOT *slot)
 {
     return RefGetGameSaveValue(path, &slot->data).m_tag.m_g;
 }
 
 /* a whole-number save variable of a slot */
-static inline int GetSaveInt(SAVEPATH *path, SLOT *slot)
+static inline int GetSaveInt(SAVEPATH *path, SAVESLOT *slot)
 {
     return RefGetGameSaveValue(path, &slot->data).m_tag.m_n;
 }
@@ -669,7 +669,7 @@ static inline int GetSaveInt(SAVEPATH *path, SLOT *slot)
 /* The label of a save slot: the episode it reached and its percentage, or for an empty slot the text of the menu page */
 extern "C" void func_001ADC40(char *text, int slotIndex)
 {
-    SLOT *slot = &g_save.aslot[slotIndex];
+    SAVESLOT *slot = &g_save.aslot[slotIndex];
     float playTime = GetSaveFloat(g_sw.psavepathDt, slot);
     if (playTime != 0.0f) {
         CStackFrame frame;

@@ -10,7 +10,7 @@
 #include "vifs_api.h"
 
 /* a scope of the stack allocator (stackframe.h) */
-struct SFRAME { int unknown_0x0; QW *packet; u8 unknown_0x8[8]; };
+struct UPLOADSCOPE { int unknown_0x0; QW *packet; u8 unknown_0x8[8]; };
 extern "C" {
 struct DMAS;
 void AllocateTempPacketBuffer(DMAS *dmas, int quadwordCount);
@@ -68,7 +68,7 @@ extern "C" int PqwVifsBitmapUpload__Fi(ZPR *zpr, int group)
     GIFS gifs;
     int result = 0;
     VIFS vifs;
-    SFRAME frame;
+    UPLOADSCOPE frame;
     QW packetMemory[UPLOAD_PACKET_QUADWORDS];
     u32 packetQuadwords;
     QW *packet;

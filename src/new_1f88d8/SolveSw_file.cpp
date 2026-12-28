@@ -25,6 +25,7 @@
 #include "vectorquad.h"
 #include "cstackframe.h"
 #include "alo_lo_api.h"
+#include "constr.h"
 
 extern "C" void RecalcSwXpAll(SW *);
 
@@ -610,12 +611,6 @@ extern "C" void func_001FA528(SO *pso)
         MarkSoOxaDirty(pso);
     }
 }
-
-/* a constraint on a vector */
-struct CONSTR {
-    /* 0x00 */ QW normal;
-    /* 0x10 */ int ct;
-};
 
 /* ApplyConstr with the normal given in the frame of the transform's parent */
 extern "C" QW ApplyConstrLocal(CONSTR *pconstr, XF *pxf, QW v)

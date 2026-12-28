@@ -30,6 +30,8 @@
 #include "so.h"
 #include "po.h"
 #include "bentley.h"
+#include "matrix3q.h"
+#include "seqnode.h"
 #ifndef __mips__
 #include "sw.h"
 extern "C" char g_sw[];
@@ -128,28 +130,6 @@ enum JSGEK {
     JSGEK_58 = 0x58,
     JSGEK_59 = 0x59,
     JSGEK_5A = 0x5A
-};
-
-/* one record of a sequence's step list: the kind (JSGEK), whether the sequence goes on without waiting for it to finish, then the
-   arguments, whose meaning and type go by the kind */
-struct JSGE {
-    s32 jsgek;
-    s32 fAsync;
-    u8 unknown_0x8[0x8];
-    union {
-        union {
-            s32 n;
-            f32 f;
-        } arg[16];
-        /* the camera and binocular kinds start with a position and three angles in radians; their other arguments follow from arg[8] */
-        struct {
-            QW pos;
-            union {
-                f32 rad[3];
-                QW rot; /* the three angles as one quadword */
-            };
-        } posrot;
-    };
 };
 
 #define RAD_PER_DEG 0.017453294f
@@ -854,56 +834,6 @@ extern "C" void func_001E1B10(JSG *jsg, s32 oidTarget, s32 oidSubject, s32 fAsyn
 
 struct LO;
 struct TN;
-/* a node of a running sequence: it runs the records from precFirst to precLast */
-struct SEQNODE : BASIC {
-    /* 0x10 */ s32 cref; /* the reference count: the node is freed when it reaches 0 */
-    /* 0x14 */ LO *psw; /* the JSG that owns the node */
-    /* 0x18 */ LO *ploCtx; /* the object that ids are searched from */
-    /* 0x1C */ LO *plo1C;
-    /* 0x20 */ LO *plo20; /* the actor the SetActor record names */
-    /* 0x24 */ LO *psubject; /* the object the current record acts on */
-    /* 0x28 */ JSGE *precFirst;
-    /* 0x2C */ JSGE *precLast;
-    /* 0x30 */ JSGE *precCur;
-    /* 0x34 */ float rClock; /* the time the current record started */
-    /* 0x38 */ int fHandsOff;
-    /* 0x3C */ int grfHandsOff;
-    /* 0x40 */ JSGE *precDrive; /* the record that drives the joystick of ploDrive */
-    /* 0x44 */ LO *ploDrive;
-    /* 0x48 */ int fVjoyHold;
-    /* 0x4C */ LO *pasega;
-    /* 0x50 */ LO *pjsg;
-    /* 0x54 */ LO *pjtPose;
-    /* 0x58 */ LO *psma;
-    /* 0x5C */ int fSmaCur;
-    /* 0x60 */ LO *ploShown;
-    /* 0x64 */ LO *ploSw;
-    /* 0x68 */ JSGE *precStream;
-    /* 0x6C */ TN *ptn;
-    /* 0x70 */ int fTnAdded;
-    /* 0x74 */ LO *ploLook;
-    /* 0x78 */ float sCrv78; /* the place of the MoveTo target on the curve the player is attached to */
-    /* 0x7C */ float sCrv7C; /* the place of the Climb target on the pipe's curve */
-    /* 0x80 */ float tCam; /* when the camera move ends */
-    /* 0x84 to 0x9B: the camera move's data, the argument of the camera policy */
-    /* 0x84 */ void *apvCamPose[2]; /* the positions of the two records the move goes between, and what follows them */
-    /* 0x8C */ float dtCamMove;
-    /* 0x90 */ int field_0x90; /* StopSeqnodeCameraMove stores its argument; StartSeqnodeCameraMove sets 1 */
-    /* 0x94 */ int field_0x94; /* arg[13] of the first camera record */
-    /* 0x98 */ SEQNODE *pseqnodeCam; /* the node itself */
-    /* 0x9C */ int fCamMove;
-    /* 0xA0 */ LO *pjtBinoc;
-    /* 0xA4 */ int cattach;
-    /* 0xA8 */ LO *aploAttach[4];
-    /* 0xB8 */ int an1Attach[4];
-    /* 0xC8 */ int an2Attach[4];
-    /* 0xD8 */ LO *ploD8; /* the guard of a guard script that is waited for */
-    /* 0xDC */ LO *ploDC; /* that script */
-    /* 0xE0 */ int fSimpleWalk; /* copied into the walk goals a record starts */
-    /* 0xE4 */ DLE dleJsg; /* its entry in the owning JSG's dlSeqnode */
-    /* 0xEC */ void *pamb;
-};
-
 extern "C" {
 void Seqnode_AddRef(SEQNODE *node) {
     node->cref += 1;
@@ -1032,7 +962,6 @@ extern "C" LO *PloFindSeqnodeObject(SEQNODE *node, int id) {
 /* one beat SetRhythmBeats takes: the time and the button of a DanceMove record */
 struct BEAT { float t; int n; u8 unknown_0x8[0x28]; };
 
-struct MAT3 { QW a, b, c; };
 
 /* the object the ShowSwf and HideSwf records act on */
 struct SWF : LO {
@@ -1102,7 +1031,7 @@ extern "C" void GetSeqnodeObjectPosRad(SEQNODE *, LO *, VECTOR *, float *);
 
 extern "C" void SetStepRadTarget(STEP *pstep, float rad);
 
-extern "C" MAT3 LoadRotateMatrixRad(QW, float);
+extern "C" MATRIX3Q LoadRotateMatrixRad(QW, float);
 
 struct JMP;
 extern "C" void SetJmpState(JMP *pjmp, int kind, int param, void *pvBody);
@@ -1270,9 +1199,9 @@ static inline float TSw(LO *psw)
     return (GrfSw(psw) & 0x100) ? g_2dded0.tReal : g_2dded0.t;
 }
 
-static inline MAT3 MatFromRad(float rad)
+static inline MATRIX3Q MatFromRad(float rad)
 {
-    MAT3 mat = LoadRotateMatrixRad(g_2a2dc0, rad);
+    MATRIX3Q mat = LoadRotateMatrixRad(g_2a2dc0, rad);
     return mat;
 }
 
@@ -1504,7 +1433,7 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
             LO *psubj = pseqnode->psubject;
             psubj->TranslateToPos(*(QW *)&pos);
         }
-        MAT3 matT = MatFromRad(rad);
+        MATRIX3Q matT = MatFromRad(rad);
         LO *psubj = pseqnode->psubject;
         psubj->Slot30(&matT);
         if (FIsBasicDerivedFrom(pseqnode->psubject, CID_JT) != 0) {

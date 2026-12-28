@@ -25,6 +25,7 @@
 #include "rows3.h"
 #include "jt.h"
 #include "stepguard.h"
+#include "constr.h"
 #ifndef __mips__
 #include "sw.h"
 extern "C" s32 g_sw;
@@ -804,7 +805,6 @@ extern "C" void func_001F8BF0(XFREF *ref, s32 arg0, s128 arg1, f32 arg2, f32 arg
     }
 }
 
-struct CONSTR { QW normal; int ct; int unknown_0x14[3]; } __attribute__((aligned(16)));
 
 
 extern CONSTR B_003DD020;
