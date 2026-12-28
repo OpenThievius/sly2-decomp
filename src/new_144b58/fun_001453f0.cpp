@@ -15,9 +15,9 @@ extern "C" {
 struct LO;
 s128 PosLoWorld(LO *plo);
 STEPGUARD *GoalPartnerFollow_PloFindEnemy(GOALPARTNERFOLLOW *pgoal);
-s32 func_001EF0A8(GOAL *goal);
+s32 Goal_FHasActiveLinked(GOAL *goal);
 int func_001459C0(GOALPARTNERFOLLOW *);
-void func_00145B18(GOALPARTNERFOLLOW *, int);
+void GoalPartnerFollow_SetState(GOALPARTNERFOLLOW *, int);
 struct BASIC;
 s32 CidGetBasic(BASIC *pbasic);
 int GoalPartnerAttackSly_FIdle(void *);
@@ -47,7 +47,7 @@ static inline float SXyBetween(QW first, QW second)
 
 extern "C" void func_001453F0(GOALPARTNERFOLLOW *pgoal)
 {
-    func_001EEF98(pgoal);
+    Goal_Update(pgoal);
     JT *ploSelf = (JT *)pgoal->pstep;
     LO *ploLeader = pgoal->ploLeader;
     QW posSelf = PosLoWorld(ploSelf);
@@ -63,39 +63,39 @@ extern "C" void func_001453F0(GOALPARTNERFOLLOW *pgoal)
     } else {
         sEnemy = 3.402823466e+38f;
     }
-    while (!func_001EF0A8(pgoal)) {
+    while (!Goal_FHasActiveLinked(pgoal)) {
         int state = pgoal->state;
         switch (state) {
         case GOALPARTNERFOLLOWSTATE_Follow:
             if (func_001459C0(pgoal)) {
-                func_00145B18(pgoal, GOALPARTNERFOLLOWSTATE_Warp);
+                GoalPartnerFollow_SetState(pgoal, GOALPARTNERFOLLOWSTATE_Warp);
             } else if (FCheckLm(&D_002BD330, sEnemy)) {
                 pgoal->ploTarget = ploEnemy;
-                func_00145B18(pgoal, GOALPARTNERFOLLOWSTATE_Attack);
+                GoalPartnerFollow_SetState(pgoal, GOALPARTNERFOLLOWSTATE_Attack);
             }
             break;
         case GOALPARTNERFOLLOWSTATE_Warp:
             if (((JT *)pgoal->pstep)->jmpState == -1)
-                func_00145B18(pgoal, GOALPARTNERFOLLOWSTATE_Follow);
+                GoalPartnerFollow_SetState(pgoal, GOALPARTNERFOLLOWSTATE_Follow);
             break;
         case GOALPARTNERFOLLOWSTATE_Attack:
             if (func_001459C0(pgoal)) {
-                func_00145B18(pgoal, GOALPARTNERFOLLOWSTATE_Warp);
+                GoalPartnerFollow_SetState(pgoal, GOALPARTNERFOLLOWSTATE_Warp);
             } else if (!FCheckLm(&D_002BD338, sEnemy)) {
-                func_00145B18(pgoal, GOALPARTNERFOLLOWSTATE_Follow);
+                GoalPartnerFollow_SetState(pgoal, GOALPARTNERFOLLOWSTATE_Follow);
             } else {
                 switch (CidGetBasic(pgoal->pstep)) {
                 case CID_MURRAY:
                     if (GoalPartnerAttackMurray_FIdle(pgoal->pgoalChild))
-                        func_00145B18(pgoal, GOALPARTNERFOLLOWSTATE_Follow);
+                        GoalPartnerFollow_SetState(pgoal, GOALPARTNERFOLLOWSTATE_Follow);
                     break;
                 case CID_BENTLEY:
                     if (GoalPartnerAttackBentley_FIdle(pgoal->pgoalChild))
-                        func_00145B18(pgoal, GOALPARTNERFOLLOWSTATE_Follow);
+                        GoalPartnerFollow_SetState(pgoal, GOALPARTNERFOLLOWSTATE_Follow);
                     break;
                 case CID_SLY:
                     if (GoalPartnerAttackSly_FIdle(pgoal->pgoalChild))
-                        func_00145B18(pgoal, GOALPARTNERFOLLOWSTATE_Follow);
+                        GoalPartnerFollow_SetState(pgoal, GOALPARTNERFOLLOWSTATE_Follow);
                     break;
                 }
             }

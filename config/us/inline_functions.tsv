@@ -65,7 +65,7 @@ address	name	size	kind
 0X12BBD0	func_0012BBD0	664	mmi
 0X12C140	bevy_anim_keys_axis_segment	768	mmi
 0X12C768	func_0012C768	768	mmi
-0X12D108	func_0012D108	264	vu
+0X12D108	SetAct1Target	264	vu
 0X12D220	GetActlaRotationGoal__FP5ACTLAfP7MATRIX3P6VECTOR	696	vu
 0X12D508	GetActbankRotationGoal	848	vu
 0X12D958	GetActadjGoal	120	vu
@@ -107,7 +107,7 @@ address	name	size	kind
 0X143220	PredictLoLead	192	vu
 0X143D20	FJtLandsWithin	200	mmi
 0X144640	func_00144640	688	vu
-0X1448F0	func_001448F0	216	vu
+0X1448F0	SetJtVjoyAnchor	216	vu
 0X144BC8	GoalFollowCrvVjoy_FillVjoy	600	vu
 0X1450E0	GoalPartnerFollow_PloFindEnemy	784	vu
 0X1453F0	func_001453F0	952	vu
@@ -159,7 +159,7 @@ address	name	size	kind
 0X154770	func_00154770	408	vu
 0X155660	func_00155660	296	vu
 0X155868	func_00155868	328	vu
-0X155AE0	func_00155AE0	688	vu
+0X155AE0	GoalPostWatch_SetState	688	vu
 0X155D90	func_00155D90	544	vu
 0X155FB0	PosAimAtPlayer	992	vu
 0X156918	FHitFxCoversPos	160	vu
@@ -204,7 +204,7 @@ address	name	size	kind
 0X173588	FInScreenBox	136	mmi
 0X173610	FFindSurfaceAlongUp	344	vu
 0X173768	func_00173768	448	vu
-0X173A68	func_00173A68	688	vu
+0X173A68	UpdateGuardSpawner	688	vu
 0X173D18	func_00173D18	352	vu
 0X173F18	func_00173F18	1400	vu
 0X174BD0	GoalAnim_FHandleMessage	720	vu
@@ -232,8 +232,8 @@ address	name	size	kind
 0X17DA28	GoalGoto_Replan	656	vu
 0X17DE50	func_0017DE50	656	vu
 0X17E0E0	func_0017E0E0	408	vu
-0X17E6B0	func_0017E6B0	472	vu
-0X17E9B0	func_0017E9B0	312	vu
+0X17E6B0	GoalFollowRoute_SetState	472	vu
+0X17E9B0	GoalSnapToPoint_Snap	312	vu
 0X17F1D0	func_0017F1D0	528	vu
 0X17F930	Mount_Update	544	mmi
 0X1801B8	func_001801B8	496	vu
@@ -434,7 +434,7 @@ address	name	size	kind
 0X1CBB58	func_001CBB58	80	vu
 0X1CBBA8	func_001CBBA8	432	vu
 0X1CC2E8	func_001CC2E8	768	vu
-0X1CC5E8	func_001CC5E8	960	vu
+0X1CC5E8	Carry_InitReach	960	vu
 0X1CCC88	func_001CCC88	1040	vu
 0X1CD780	bevy_camera_cm_screen_px_ps2	536	mmi
 0X1CDF88	MoveEffectsAndBounds	488	vu
@@ -551,7 +551,7 @@ address	name	size	kind
 0X204250	AdjustStepNewXp	608	vu
 0X2044B0	AdjustStepXpVelocity	432	vu
 0X2046B0	SetStepRadTargetDir	64	mmi
-0X2046F0	func_002046F0	80	vu
+0X2046F0	TurnStepToLo	80	vu
 0X2048C8	bevy_physics_motor_2048c8	512	mmi
 0X204AC8	AddStepCustomXps	408	vu
 0X204DA8	SetStepGravityRatio__FP4STEPf	144	vu
@@ -610,7 +610,7 @@ address	name	size	kind
 0X225E98	UpdateTankFov	952	vu
 0X226370	func_00226370	136	mmi
 0X227BB8	LoadVolumeFromBrx	216	vu
-0X227C90	func_00227C90	144	vu
+0X227C90	FVolumeContainsPoint	144	vu
 0X228E50	UpdateWater	1160	vu
 0X229468	UGetWaterSubmerged	536	mmi
 0X2297F8	AddSoWaterAcceleration	1384	vu

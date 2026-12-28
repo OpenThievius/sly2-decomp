@@ -7,7 +7,7 @@ extern unsigned B_002DD2C4;
 extern struct NODE *B_00452138[];
 }
 
-/* one slot of B_00452148 (splicesizes.h); a chunk is 0xC8 of them, as the heap's creation sets */
+/* one slot of g_slotheapSidebag (splicesizes.h); a chunk is 0xC8 of them, as the heap's creation sets */
 struct NODE { char b[SIDEBAG_SIZE]; };
 static inline void LocateGcNode(NODE *pnode, unsigned *pinode, unsigned *pichunk)
 {

@@ -7,14 +7,14 @@ extern "C" {
 void EndDmaCnt__4DMAS(GIFS *);
 void AddDmaRefs__4DMASiP2QW(GIFS *, int, QW *);
 void AddDmaCnt__4DMAS(GIFS *);
-extern GIFS B_002DEA00; // the frame's GIF stream
+extern GIFS g_gifsFrame; // the frame's GIF stream
 extern FRM *g_2dea4c;   // the frame being built
 
 // Sends the font's bitmap and palette, once per frame for the frame's own stream, and tells whether it did.
 int AddFontImagesToFrame(CFONT *font, GIFS *gifs)
 {
     int load;
-    if (gifs == &B_002DEA00) {
+    if (gifs == &g_gifsFrame) {
         unsigned fontBit = 1u << font->fontk;
         unsigned loaded = g_2dea4c->grfFontLoaded;
         load = (loaded & fontBit) == 0;

@@ -33,7 +33,7 @@ extern "C" void SweepFrames(void) {
         pnode = pnodeNext;
         if (pnodeDead->links.gen != g_2dd598[0]) {
             UnlinkFrameNode(pnodeDead);
-            FreeSlotheapPv(&B_004520F8, pnodeDead);
+            FreeSlotheapPv(&g_slotheapFrame, pnodeDead);
         }
     }
 }

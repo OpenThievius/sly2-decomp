@@ -4,12 +4,12 @@
 #include "gamesave.h"
 extern "C" {
 void ShowCoinBlot(SW *);
-extern SW B_003DD490;
+extern SW g_sw;
 }
 /* Stores the coin count in the save ("loot/ccoin") and shows the coin counter. The first argument is unused: callers pass the game
-   object (B_002DEB30). */
+   object (g_jobmgr). */
 extern "C" void SetGameCoins(void *pgame, int ccoin)
 {
-    B_003D4A60.SetInt(B_003DD490.psavepathCcoin, ccoin);
-    ShowCoinBlot(&B_003DD490);
+    g_savedata.SetInt(g_sw.psavepathCcoin, ccoin);
+    ShowCoinBlot(&g_sw);
 }

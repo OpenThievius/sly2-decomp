@@ -31,7 +31,7 @@ extern "C" void SweepVarbs(void) {
         pnode = pnodeNext;
         if (pnodeDead->node.gen != g_2dd598[0]) {
             UnlinkVarbNode(pnodeDead);
-            FreeSlotheapPv(&B_004520D0, pnodeDead);
+            FreeSlotheapPv(&g_slotheapVarb, pnodeDead);
         }
     }
 }

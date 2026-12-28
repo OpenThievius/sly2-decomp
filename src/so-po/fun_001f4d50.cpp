@@ -2,7 +2,7 @@
 #include "sw.h"
 #include "so.h"
 #include "oxa.h"
-extern SW B_003DD490;
+extern SW g_sw;
 
 extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 extern "C" {
@@ -14,7 +14,7 @@ void func_001F4D50(SO *pso) {
         u64 grf = poxa->grf;
         if (grf & OXA_GRF_DIRTY) {
             poxa->grf = grf & ~(u64)OXA_GRF_DIRTY;
-            RemoveDlEntry(&B_003DD490.dlOxaDirty, pso->poxa);
+            RemoveDlEntry(&g_sw.dlOxaDirty, pso->poxa);
         }
     }
 }

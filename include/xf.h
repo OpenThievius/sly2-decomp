@@ -31,9 +31,9 @@ struct XF {
     /* 0x98 */ s16 kind;               /* func_001F4898, func_001F4930, ProjectSoTransform, func_001F8F80 (FXfKind* tests) */
     /* 0x9A */ s16 sub;                /* SleepXf */
     /* 0x9C */ s32 id;                 /* func_00131B60 */
-    /* 0xA0 */ struct XF *pxfParent;   /* TranslateSoToPos, func_001CD308, func_001F4898, func_001F4930 */
+    /* 0xA0 */ struct XF *pxfParent;   /* TranslateSoToPos, Carry_PutDown, func_001F4898, func_001F4930 */
     /* 0xA4 */ s32 generation;         /* TranslateSoToPos, UpdateXfmMatWorld */
-    /* 0xA8: by kind. A moving XF keeps when it arrives (GetActvalPositionGoal reads it, func_001C8918 sets it); a mirrored
+    /* 0xA8: by kind. A moving XF keeps when it arrives (GetActvalPositionGoal reads it, Keypad_SetCellState sets it); a mirrored
        one keeps its mirror (LoadXfMirrors). All three reach a certain XF (ACT::pxf, SetXfKind's argument). */
     union {
         f32 tArrive;
@@ -44,8 +44,8 @@ struct XF {
                                           it and wake the XF; LoadAloFromBrx stores it (1000 when the record has none) */
     /* 0xAE */ u16 limitHi;            /* the same: func_001F8808 reads it, func_001F8830 stores it */
     /* 0xB0 */ QW vel;                 /* func_001F4898, func_001F4930, ProjectSoTransform, GetActvalPositionGoal */
-    /* 0xC0 */ QW posGoal;             /* GetActPositionGoal, func_0012DFE0, func_001C8918 */
-    /* 0xD0 */ QW velGoal;             /* GetActPositionGoal, func_001C8918 (a tangent there) */
+    /* 0xC0 */ QW posGoal;             /* GetActPositionGoal, func_0012DFE0, Keypad_SetCellState */
+    /* 0xD0 */ QW velGoal;             /* GetActPositionGoal, Keypad_SetCellState (a tangent there) */
     /* 0xE0 */ QW field_0xE0;          /* LoadAloFromBrx (set to the first goal), SnapAsega (a bezier control point after velGoal); the acr
                                           functions (func_0012B738, func_0012BBD0, func_0012C768) store a key's position here and compare
                                           posGoal with it */

@@ -172,7 +172,7 @@ index	run_order	thunk	address	initializer	kind	constructs	vtable
 171	40	func_001F20E8	0x1F20E8	StaticInitSoSlotheaps	slotheaps		no
 172	39	func_001F8DB8	0x1F8DB8	StaticInitSlotheaps_1f8c40	statics		no
 173	38	func_001FAF50	0x1FAF50	StaticInitSlotheaps_1fae18	slotheaps		no
-174	37	StaticInitDestroySndbank_thunk	0x1FF378	StaticInitDestroySndbank	constructs	func_001FCD38	via func_001FCD38
+174	37	StaticInitDestroySndbank_thunk	0x1FF378	StaticInitDestroySndbank	constructs	SndSystem_Construct	via SndSystem_Construct
 175	36	_GLOBAL__I_button	0x1FF670	button__static_initialization_and_destruction_0	slotheaps		no
 176	35	func_001FF7C8	0x1FF7C8	func_001FF690	slotheaps		no
 177	34	func_001FFCD8	0x1FFCD8	func_001FFBA0	slotheaps		no

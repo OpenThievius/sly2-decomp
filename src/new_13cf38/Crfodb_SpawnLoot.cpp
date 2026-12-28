@@ -3,7 +3,7 @@
 #include "loot.h"
 #include "crfodb.h"
 #include "sw.h"
-extern "C" SW B_003DD490;
+extern "C" SW g_sw;
 int IdlootCrfodb(CRFODB *);
 extern "C" LOOT *PloLeaseCloneObject(void *, int);
 extern "C" void SelectLootDef(LOOT *, int);
@@ -13,7 +13,7 @@ extern "C" void Crfodb_SpawnLoot(CRFODB *pcrfodb, int nUnused)
 {
     SW *psw;
     if (pcrfodb->ploot == 0) {
-        psw = &B_003DD490;
+        psw = &g_sw;
         if (psw->ppool != 0) {
             int idLoot = IdlootCrfodb(pcrfodb);
             if (idLoot != -1) {

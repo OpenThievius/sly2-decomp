@@ -16,7 +16,7 @@ extern "C" void FindTargetIndicatorTemplate(SW *);
 extern "C" void ShutdownSplice__Fv(void *);
 extern "C" void BuildPzgraphAdjacency(PZGRAPH *);
 extern "C" void bevy_camera_follow_activity(void *mgr, int event, void *arg);
-extern "C" char B_003D9E70[], B_002DDF40[], B_002DEB30[];
+extern "C" char g_gc[], g_cm[], g_jobmgr[];
 extern "C" void func_0020E740(SW *sw)
 {
     PrimeSlotheap(&sw->slotheapRipg);
@@ -33,7 +33,7 @@ extern "C" void func_0020E740(SW *sw)
     func_001C10C8(sw);
     func_00210940(sw);
     FindTargetIndicatorTemplate(sw);
-    ShutdownSplice__Fv(B_003D9E70);
+    ShutdownSplice__Fv(g_gc);
     for (;;) {
         UpdateSwCallbacks(sw);
         if (sw->pploPostLoadEnd == sw->pploPostLoadBegin)
@@ -49,6 +49,6 @@ extern "C" void func_0020E740(SW *sw)
     sw->aoptset = 0;
     sw->adcb = 0;
     BuildPzgraphAdjacency(sw->ppzgraph);
-    func_0014D470(B_002DDF40);
-    bevy_camera_follow_activity(B_002DEB30, 4, 0);
+    func_0014D470(g_cm);
+    bevy_camera_follow_activity(g_jobmgr, 4, 0);
 }

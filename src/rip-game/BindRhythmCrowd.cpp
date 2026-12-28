@@ -6,9 +6,9 @@
 #define CHEER_LEVELS 3
 
 extern "C" {
-extern char B_003DD490;
+extern char g_sw;
 void *PloFindSwObject_thunk(void *, int, int, void *);
-void func_001F1448(void *, void *, int, int, SMA **);
+void ReplaceSma(void *, void *, int, int, SMA **);
 int ICheerFromOid(int);
 float GRandInRange(float, float);
 }
@@ -21,11 +21,11 @@ extern "C" void BindRhythmCrowd(RHYTHM *rhythm)
     float half = third * 0.5f;
     for (int index = 0; index < rhythm->ccrowd; index++) {
         RHYTHMCROWD *member = &rhythm->acrowd[index];
-        void *object = PloFindSwObject_thunk(&B_003DD490, FIND_NEAREST, member->oid, rhythm);
+        void *object = PloFindSwObject_thunk(&g_sw, FIND_NEAREST, member->oid, rhythm);
         if (!object) continue;
-        void *machine = PloFindSwObject_thunk(&B_003DD490, FIND_BENEATH, OID_CHEER_MACHINE, object);
+        void *machine = PloFindSwObject_thunk(&g_sw, FIND_BENEATH, OID_CHEER_MACHINE, object);
         if (!machine) continue;
-        func_001F1448(machine, object, member->oidCheer, 0, &member->link);
+        ReplaceSma(machine, object, member->oidCheer, 0, &member->link);
         member->level = ICheerFromOid(member->oidCheer);
         float threshold = rhythm->lmScore.gMax;
         for (int level = 0; level < CHEER_LEVELS - 1; level++) {

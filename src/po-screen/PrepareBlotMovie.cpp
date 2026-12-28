@@ -5,7 +5,7 @@
 #include "cfilelocation.h"
 #ifndef __mips__
 #include "sw.h"
-extern SW B_003DD490;
+extern SW g_sw;
 #endif
 /* a view of the arena at B_003E1C70, for its word 0xC */
 struct ARENAVIEW { u8 unknown_0x0[0xC]; int mark; };
@@ -25,7 +25,7 @@ void LoadMovieSprites(BLOT *, STREAM *, BLOT *);
 #ifdef __mips__
 extern BLOTSTREAM *B_003E106C;
 #else
-#define B_003E106C (*(BLOTSTREAM * *)&B_003DD490.slStream)
+#define B_003E106C (*(BLOTSTREAM * *)&g_sw.slStream)
 #endif
 extern ARENAVIEW B_003E1C70;
 extern int g_2be538;

@@ -52,7 +52,7 @@ extern RHYTHMICON D_002BDB70[BUTTON_ICONS];
 extern float D_002BDBB0;  /* how long before a beat the cursor flies to it */
 extern VECTOR D_002BDBC0; /* the velocity it leaves with */
 extern QW D_002BDBD0;     /* the velocity it lands with */
-extern SNDSYSTEM B_003DD040;
+extern SNDSYSTEM g_sndsystem;
 void func_001A5ED8(void);
 float MarkClockTickRealOnly__FP5CLOCK(SNDSYSTEM *);
 CMOVIETEXT *InitMovieText(CMOVIETEXT *, const char *, float);
@@ -72,7 +72,7 @@ extern "C" void DrawRhythmHud(RHYTHM *rhythm)
     CMOVIETEXT textBeat;
     CMOVIETEXT textCursor;
     func_001A5ED8();
-    float musicTime = MarkClockTickRealOnly__FP5CLOCK(&B_003DD040);
+    float musicTime = MarkClockTickRealOnly__FP5CLOCK(&g_sndsystem);
     int mode = rhythm->mode;
     if (mode < RHYTHM_MODES) {
         if (mode > 0) {

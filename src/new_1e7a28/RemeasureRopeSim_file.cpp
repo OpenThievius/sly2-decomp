@@ -40,7 +40,7 @@ struct CRVEX {
 SLY2_SIZE_CHECK(CRVEX, 0x9C);
 #endif
 
-extern SW B_003DD490;
+extern SW g_sw;
 extern float g_2c367c;
 
 extern "C" f32 SMinCrv(struct CRV *crv);
@@ -78,7 +78,7 @@ struct CRVSO : SO {
     /* 0x150 */ CRV *pcrv;
 };
 
-extern XF D_002C44F0; /* the identity transform */
+extern XF g_xfIdentity; /* the identity transform */
 
 extern "C" void PostSoLoad(SO *);
 
@@ -121,7 +121,7 @@ extern "C" void func_001E9858(CRVSO *pso)
         int iglob = pnode->pglob - pso->globset.aglob;
         GLOBENTRY *pglobi = &pso->globset.aglobi[iglob];
         XF *pxf = pglobi->pxf;
-        pglobi->pxf = &D_002C44F0;
+        pglobi->pxf = &g_xfIdentity;
         func_0016EF00(&pso->globset, iglob);
         for (int igeom = 0; igeom < pnode->cgeom; igeom++) {
             FRAGMENTGEOM *pgeom = &pnode->ageom[igeom];
@@ -149,7 +149,7 @@ extern "C" void func_001E9858(CRVSO *pso)
     }
 }
 
-extern "C" void func_001F3C70(SO *);
+extern "C" void RenderSoSelf(SO *);
 
 extern "C" f32 UMaxCrv(struct CRV *crv);
 
@@ -158,7 +158,7 @@ extern "C" void EvaluateCrvFromU(CRV *pcrv, float u, QW *ppos, QW *pnormTangent)
 /* places every vertex at its offset from the curve, in the frame whose y axis is the curve's tangent */
 extern "C" void func_001E9AC0(CRVSO *pso)
 {
-    func_001F3C70(pso);
+    RenderSoSelf(pso);
     float uMax = UMaxCrv(pso->pcrv);
     QW up = PmatLoWorld(pso)->row[2];
     for (FRAGMENTNODE *pnode = pso->pfragmentFirst; pnode != 0; pnode = pnode->next) {
@@ -181,7 +181,7 @@ extern "C" void func_001E9AC0(CRVSO *pso)
             }
         }
     }
-    func_001F3C70(pso);
+    RenderSoSelf(pso);
 }
 
 extern "C" {
@@ -375,7 +375,7 @@ extern "C" void UpdateCrvExcludedRanges(CRVEX *pranges)
         prangeFirst[crangeMerged - 1].gMax = prangeFirst->gMax + sMax;
     }
     pranges->crange = crangeMerged;
-    pranges->stamp = ++B_003DD490.stamp;
+    pranges->stamp = ++g_sw.stamp;
 }
 
 extern "C" LM *PgFindCrvExcludedRange(CRVEX *pranges, float s)
@@ -393,37 +393,37 @@ extern "C" LM *PgFindCrvExcludedRange(CRVEX *pranges, float s)
 
 extern "C" {
 
-extern s32 B_002DD2E0;
+extern s32 g_cinitSlotheapPair;
 
-extern s32 B_002DD2E4;
+extern s32 g_cinitSlotheapVarb;
 
-extern s32 B_002DD2E8;
+extern s32 g_cinitSlotheapFrame;
 
-extern s32 B_002DD2EC;
+extern s32 g_cinitSlotheapProc;
 
-extern s32 B_002DD2F0;
+extern s32 g_cinitSlotheapSidebag;
 
-extern s32 B_002DD2F4;
+extern s32 g_cinitSlotheapMethod;
 
 void CreateSharedSlotheaps_1ea410(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+        if (++g_cinitSlotheapPair == 1) {
+            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);
         }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapVarb == 1) {
+            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+        if (++g_cinitSlotheapFrame == 1) {
+            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, 0x10);
         }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapProc == 1) {
+            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+        if (++g_cinitSlotheapSidebag == 1) {
+            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+        if (++g_cinitSlotheapMethod == 1) {
+            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

@@ -9,7 +9,7 @@
 #include "sly2.h"
 
 extern "C" const PMFCONSTANT RO_002A4E80;
-extern "C" SW B_003DD490;
+extern "C" SW g_sw;
 extern "C" {
 void UpdateSo(SO *pso);
 void SetButtonButtons(BUTTON *pbutton, int buttons);
@@ -68,7 +68,7 @@ extern "C" void UpdateButton(BUTTON *button)
                     SO *psoOther = pxp->axpd[1 - side].psoRoot;
                     if (pxp->axpd[side].pso == button && FCheckButtonObject(button, psoOther)) {
                         button->ptarget = psoOther;
-                        QueueSwCallbackOnce(&B_003DD490, button, PMF_ARG(RO_002A4E80, RO_002A4E80.value), 0);
+                        QueueSwCallbackOnce(&g_sw, button, PMF_ARG(RO_002A4E80, RO_002A4E80.value), 0);
                         buttons = button->btn.buttons;
                         goto done;
                     }

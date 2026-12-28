@@ -3,7 +3,7 @@
 #include "cmpeg.h"
 #include "ee.h"
 extern "C" {
-extern int B_002E1E54; /* the language: its audio is the track of number B_002E1E54 + 1 */
+extern int g_language; /* the language: its audio is the track of number g_language + 1 */
 extern int g_2dedbc;
 int sceMpegInit();
 s32 sceMpegCreate(void *, void *, int);
@@ -60,8 +60,8 @@ extern "C" void CMpeg_Start(CMpeg *mpeg, CBinaryAsyncStream *stream)
     sceMpegAddStrCallback(decoder, STREAM_VIDEO, 0, (void *)AcceptMovieDataIntoRing, mpeg);
     sceMpegAddStrCallback(decoder, STREAM_AUDIO, 0, (void *)PassMovieDataToStream, mpeg);
     sceMpegAddStrCallback(decoder, STREAM_LANGUAGE_AUDIO, 0, (void *)PassMovieDataToStream, mpeg);
-    sceMpegAddStrCallback(decoder, STREAM_AUDIO, B_002E1E54 + 1, (void *)PassMovieDataToStream, mpeg);
-    sceMpegAddStrCallback(decoder, STREAM_LANGUAGE_AUDIO, B_002E1E54 + 1, (void *)PassMovieDataToStream, mpeg);
+    sceMpegAddStrCallback(decoder, STREAM_AUDIO, g_language + 1, (void *)PassMovieDataToStream, mpeg);
+    sceMpegAddStrCallback(decoder, STREAM_LANGUAGE_AUDIO, g_language + 1, (void *)PassMovieDataToStream, mpeg);
     sceMpegAddCallback(decoder, DECODER_STALL, (void *)FlushMovieToIpu, mpeg);
     sceMpegAddCallback(decoder, DECODER_COLOR_CONVERSION, (void *)FMpegBackground, mpeg);
     sceMpegAddCallback(decoder, DECODER_ERROR, (void *)func_001B3508, mpeg);

@@ -65,7 +65,7 @@ void GetJtCpdefi(JT *pjt, CPDEFI *pcpdefi) {
         }
         float zGoal = GClamp(posFollow[2], z + dzMin, z + dzMax);
         pjt->zCpdefiGoal = zGoal;
-        if (B_002DDF40.fCut != 0 || B_002DDF40.psoCpdefi != pjt) {
+        if (g_cm.fCut != 0 || g_cm.psoCpdefi != pjt) {
             ((f32 *)&pcpdefi->pos)[2] = zGoal;
         } else {
             void *table = pjt->field_0x434 != 0 ? &D_002BCCC8 : &D_002BCCB8;

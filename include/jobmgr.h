@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* JOBMGR, the job manager at B_002DEB30 (0x1C bytes: JobMgr_Construct clears it and sets the three ids to -1). ApplyPendingSave and
+/* JOBMGR, the job manager at g_jobmgr (0x1C bytes: JobMgr_Construct clears it and sets the three ids to -1). ApplyPendingSave and
    RestartAtTaskOid set the ids there, func_00165280 looks oidRestart up as a task and stores its job and its own id. state and gadget are the
    arguments of the events it is told of (bevy_camera_follow_activity takes it first). The name is ours. C and C++. */
 #ifndef SLY2_JOBMGR_H

@@ -4,7 +4,7 @@
 #include "goals.h"
 #include "clock.h"
 #include "goal.h"
-extern "C" GOAL *func_00205438(STEP *, int);
+extern "C" GOAL *PushStepGoal(STEP *, int);
 extern "C" void GoalFollowCrv_SetCrv(GOAL *, void *, int);
 extern "C" void GoalGoto_SetState(GOALGOTO *goal, int newState)
 {
@@ -24,13 +24,13 @@ extern "C" void GoalGoto_SetState(GOALGOTO *goal, int newState)
     case GOALGOTOSTATE_Idle:
         break;
     case GOALGOTOSTATE_Wait: {
-        GOALANIM *hold = (GOALANIM *)func_00205438(GOAL_GUARD(goal), GOALCID_Anim9E);
+        GOALANIM *hold = (GOALANIM *)PushStepGoal(GOAL_GUARD(goal), GOALCID_Anim9E);
         hold->ptarget = goal->ptarget;
         hold->Activate();
         break;
     }
     case GOALGOTOSTATE_FollowRoute: {
-        GOALFOLLOWROUTE *route = (GOALFOLLOWROUTE *)func_00205438(GOAL_GUARD(goal), 0xBE);
+        GOALFOLLOWROUTE *route = (GOALFOLLOWROUTE *)PushStepGoal(GOAL_GUARD(goal), 0xBE);
         route->proute = (ROUTE *)goal->apzlink[0];
         route->Activate();
         break;
@@ -39,7 +39,7 @@ extern "C" void GoalGoto_SetState(GOALGOTO *goal, int newState)
     case GOALGOTOSTATE_FollowToLink: {
         GOALFOLLOWCRVANIM *follow = (GOALFOLLOWCRVANIM *)goal->pgoalChild;
         if (follow == 0) {
-            follow = (GOALFOLLOWCRVANIM *)func_00205438(GOAL_GUARD(goal), GOALCID_FollowCrvAnim);
+            follow = (GOALFOLLOWCRVANIM *)PushStepGoal(GOAL_GUARD(goal), GOALCID_FollowCrvAnim);
             follow->ptarget = goal->ptarget;
             follow->field_0x40 = goal->fStraight;
             if (goal->ptarget != 0 && goal->field_0xAC == 0 && (GOAL_GUARD(goal)->grf & 4) != 0)
@@ -54,7 +54,7 @@ extern "C" void GoalGoto_SetState(GOALGOTO *goal, int newState)
         break;
     }
     case GOALGOTOSTATE_Snap: {
-        GOALSNAPTOPOINT *snap = (GOALSNAPTOPOINT *)func_00205438(GOAL_GUARD(goal), GOALCID_SnapToPoint);
+        GOALSNAPTOPOINT *snap = (GOALSNAPTOPOINT *)PushStepGoal(GOAL_GUARD(goal), GOALCID_SnapToPoint);
         snap->target = goal->targetSnap;
         snap->Activate();
         break;

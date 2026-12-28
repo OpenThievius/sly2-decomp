@@ -9,8 +9,8 @@
 #include "causescope.h"
 #include "cref.h"
 extern "C" {
-extern SW B_003DD490;
-extern SAVE B_002E65E0;
+extern SW g_sw;
+extern SAVE g_save;
 extern const LEVELID RO_002A37E8;
 void ApplyOptionsFromSave(SAVEDATA *psave);
 void ApplyPendingSave();
@@ -40,9 +40,9 @@ extern "C" void bevy_game_app_job_level_loaded(JOBMGR *pjobmgr, int msg)
 {
     switch (msg) {
     case 1:
-        if (FSameLevel(&B_003DD490.loadreq.level, &RO_002A37E8)) {
+        if (FSameLevel(&g_sw.loadreq.level, &RO_002A37E8)) {
             JT *apjt[3];
-            int cjt = CploFindSwObjectsByClass(&B_003DD490, 5, CID_JT, 0, 3, (LO **)apjt);
+            int cjt = CploFindSwObjectsByClass(&g_sw, 5, CID_JT, 0, 3, (LO **)apjt);
             for (int index = 0; index < cjt; index++) {
                 JT *pjt = apjt[index];
                 if (pjt->plootHeld != 0)
@@ -51,18 +51,18 @@ extern "C" void bevy_game_app_job_level_loaded(JOBMGR *pjobmgr, int msg)
         }
         break;
     case 3:
-        if (B_003DD490.loadreq.grf & 1) {
+        if (g_sw.loadreq.grf & 1) {
             JobMgr_Construct(pjobmgr);
-            B_002E65E0.pslotCur = 0;
-        } else if (B_003DD490.loadreq.grf & 0x40) {
+            g_save.pslotCur = 0;
+        } else if (g_sw.loadreq.grf & 0x40) {
             ApplyPendingSave();
         }
 #ifndef VERSION_EU /* PAL does this from LoadSwFromBrx */
-        func_001AB630(&B_002E65E0);
-        if (IEpisodeCurrent() == 0 && B_002E65E0.state == 6 && B_002E65E0.pslotCur == 0 && B_002E65E0.pslotNewest != 0) {
-            if (GetSaveFloat(B_003DD490.psavepathDt, &B_003D4A60) == 0.0f) {
-                if (GetSaveFloat(B_003DD490.psavepathDt, B_002E65E0.pslotNewest) != 0.0f)
-                    ApplyOptionsFromSave((SAVEDATA *)B_002E65E0.pslotNewest);
+        func_001AB630(&g_save);
+        if (IEpisodeCurrent() == 0 && g_save.state == 6 && g_save.pslotCur == 0 && g_save.pslotNewest != 0) {
+            if (GetSaveFloat(g_sw.psavepathDt, &g_savedata) == 0.0f) {
+                if (GetSaveFloat(g_sw.psavepathDt, g_save.pslotNewest) != 0.0f)
+                    ApplyOptionsFromSave((SAVEDATA *)g_save.pslotNewest);
             }
         }
 #endif
@@ -85,18 +85,18 @@ extern "C" void bevy_game_app_job_level_loaded(JOBMGR *pjobmgr, int msg)
             CAUSESCOPE scope(ptask, 1, 0);
             RestoreTaskStateFromSave(ptask);
         }
-        SetSwCurrentJob(&B_003DD490, (JOB *)(PloFindSwObject_thunk(&B_003DD490, 0x105, pjobmgr->oidJob, 0)));
-        SetSwCurrentTask(&B_003DD490, (TASK *)(PloFindSwObject_thunk(&B_003DD490, 0x105, pjobmgr->oidTask, 0)));
-        SetSwRestartTask(&B_003DD490, (TASK *)(PloFindSwObject_thunk(&B_003DD490, 0x105, pjobmgr->oidRestart, 0)));
-        if (B_003DD490.pjobCurrent != 0)
-            StartJob(B_003DD490.pjobCurrent);
-        if (B_003DD490.ptaskCurrent != 0)
-            EnterTask(B_003DD490.ptaskCurrent);
-        if (B_003DD490.loadreq.grf & 4) {
-            if (B_003DD490.ptaskRestart != 0)
-                PostTaskJobEvent(B_003DD490.ptaskRestart);
-            else if (B_003DD490.pjobCurrent != 0)
-                PostTaskJobEvent(B_003DD490.pjobCurrent->ptaskStart);
+        SetSwCurrentJob(&g_sw, (JOB *)(PloFindSwObject_thunk(&g_sw, 0x105, pjobmgr->oidJob, 0)));
+        SetSwCurrentTask(&g_sw, (TASK *)(PloFindSwObject_thunk(&g_sw, 0x105, pjobmgr->oidTask, 0)));
+        SetSwRestartTask(&g_sw, (TASK *)(PloFindSwObject_thunk(&g_sw, 0x105, pjobmgr->oidRestart, 0)));
+        if (g_sw.pjobCurrent != 0)
+            StartJob(g_sw.pjobCurrent);
+        if (g_sw.ptaskCurrent != 0)
+            EnterTask(g_sw.ptaskCurrent);
+        if (g_sw.loadreq.grf & 4) {
+            if (g_sw.ptaskRestart != 0)
+                PostTaskJobEvent(g_sw.ptaskRestart);
+            else if (g_sw.pjobCurrent != 0)
+                PostTaskJobEvent(g_sw.pjobCurrent->ptaskStart);
         }
         for (int index = 0; index < ctask; index++) {
             TASK *ptask = aptask[index];
@@ -107,8 +107,8 @@ extern "C" void bevy_game_app_job_level_loaded(JOBMGR *pjobmgr, int msg)
         break;
     }
     case 16:
-        if (B_003DD490.pjobCurrent == 0)
-            RequestTransition(&B_003DD490, 0, B_003DD490.field_0x3C88, B_003DD490.field_0x3C8C, B_003DD490.field_0x3E38 != 0 ? 0x20 : 0, 0x30A);
+        if (g_sw.pjobCurrent == 0)
+            RequestTransition(&g_sw, 0, g_sw.field_0x3C88, g_sw.field_0x3C8C, g_sw.field_0x3E38 != 0 ? 0x20 : 0, 0x30A);
         break;
     }
 }

@@ -15,7 +15,7 @@ struct STREAMSTART {
 };
 
 extern "C" {
-extern SNDSYSTEM B_003DD040;
+extern SNDSYSTEM g_sndsystem;
 
 void PauseAmb(AMB *);
 void SetAmbGrf(AMB *, int, int);
@@ -28,7 +28,7 @@ void StartStreamAmb(STREAMAMB *pamb)
     CFileLocation location;
     location.kind = 2;
     location.Clear();
-    int ibank = func_001FD080(&B_003DD040, pamb->pstreamRecord);
+    int ibank = func_001FD080(&g_sndsystem, pamb->pstreamRecord);
     if (location.Set((const MOVIE *)pamb->pstreamRecord)) {
         if (location.kind != 2) {
             SetAmbGrf(pamb, 0x1FFF, 0);
@@ -41,7 +41,7 @@ void StartStreamAmb(STREAMAMB *pamb)
             start.volume = (int)(pamb->volAudible * 1024.0f);
             start.ibank = ibank;
             int fNoRef = 0;
-            if (B_003DD040.field_0x10 != 0 && ibank == 2)
+            if (g_sndsystem.field_0x10 != 0 && ibank == 2)
                 fNoRef = ((SNDENT *)pamb->pstreamRecord)->f4C == 0;
             start.fNoRef = fNoRef;
             pamb->fPending = 1;

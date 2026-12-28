@@ -8,7 +8,7 @@ struct SL;
 extern "C" SL *PdlFromSwCid(SW *psw, s32 cid);
 struct SL;
 extern "C" void AppendSlEntry(SL *psl, void *pv);
-extern char D_002D9978[];
+extern char g_vtableSo[];
 extern char D_002D77D8[];
 
 extern "C" RIPG *PripgNew(SW *sw, int kind)
@@ -22,7 +22,7 @@ extern "C" RIPG *PripgNew(SW *sw, int kind)
     NEWSO *pnew = (NEWSO *)pripg;
     pnew->basic.field_0x0 = 0;
     pnew->basic.psidebag = 0;
-    pnew->basic.pvtbl = D_002D9978;
+    pnew->basic.pvtbl = g_vtableSo;
     __7GLOBSET(&pnew->globset);
     pripg->kind = kind;
     pnew->basic.pvtbl = D_002D77D8;

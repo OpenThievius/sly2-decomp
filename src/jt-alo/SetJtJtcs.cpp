@@ -30,8 +30,8 @@ extern "C" void SeekSma(SMA *psma, int oid);
 extern "C" void SetAmbPos(AMB *pamb, QW pos);
 extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" void func_00131A90(ASEGA *pasega, float t);
-extern "C" void func_001F2AD0(SO *pso, GEOM *pgeom);
-extern "C" void func_001F4BF8(SO *pso);
+extern "C" void HideSoGeom(SO *pso, GEOM *pgeom);
+extern "C" void MarkSoOxaDirty(SO *pso);
 
 extern "C" int B_002E1E44;
 extern "C" int B_002E1E48;
@@ -57,7 +57,7 @@ extern "C" void SetJtJtcs(SLY *psly, int jtcs)
 
     int fKeep = jtcs != -1 && jtcsOld != -1 && jtcs == D_002BF448[jtcsOld];
     if (!fKeep)
-        func_001F2AD0(psly, (GEOM *)psly->field_0x1A88);
+        HideSoGeom(psly, (GEOM *)psly->field_0x1A88);
 
     int sfxOld = -1;
     switch (psly->jtcs) {
@@ -65,10 +65,10 @@ extern "C" void SetJtJtcs(SLY *psly, int jtcs)
         break;
     case 1:
         sfxOld = ((JTCSINFO *)psly->ploJtcs)->sfx;
-        func_001F4BF8(psly);
+        MarkSoOxaDirty(psly);
         break;
     case 2:
-        func_001F4BF8(psly);
+        MarkSoOxaDirty(psly);
         break;
     case 0:
         Carry_SetState((CARRYPART *)psly->carry, -1);
@@ -90,17 +90,17 @@ extern "C" void SetJtJtcs(SLY *psly, int jtcs)
         psly->ptarget = 0;
         break;
     case 1:
-        func_001F4BF8(psly);
+        MarkSoOxaDirty(psly);
         break;
     case 2:
-        func_001F4BF8(psly);
+        MarkSoOxaDirty(psly);
         break;
     case 10:
-        func_001F4BF8(psly);
+        MarkSoOxaDirty(psly);
         paseg = psly->apasegHide[0];
         break;
     case 11:
-        func_001F4BF8(psly);
+        MarkSoOxaDirty(psly);
         paseg = psly->apasegHide[1];
         break;
     case 0:
@@ -109,7 +109,7 @@ extern "C" void SetJtJtcs(SLY *psly, int jtcs)
         paseg = psly->pasegCarry;
         sfxNew = 0xF;
         tLocal = paseg->tLength * 0.5f;
-        func_001F4BF8(psly);
+        MarkSoOxaDirty(psly);
         psly->tJtcsNext = g_2dded0.t + 0.1f;
         break;
     case 3: {

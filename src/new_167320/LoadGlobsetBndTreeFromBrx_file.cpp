@@ -76,7 +76,7 @@
 
 #ifndef __mips__
 #include "sw.h"
-extern "C" SW B_003DD490;
+extern "C" SW g_sw;
 #endif
 
 /* GLOBREC::grf */
@@ -233,21 +233,21 @@ extern "C" MATRIX4 InvertMatrix4Affine(const MATRIX4 *);
 
 extern "C" void AttachPartToOscillator(SO *, GLOBLINK *);
 
-extern "C" struct SW B_003DD490;
+extern "C" struct SW g_sw;
 
 MATRIX4 operator*(const MATRIX4 &, const MATRIX4 &);
 
 extern "C" void BindGlobset(GLOBSETEXT *pglobset)
 {
     if (pglobset->field_0x4C != -1)
-        pglobset->field_0x4C = B_003DD490.frame;
+        pglobset->field_0x4C = g_sw.frame;
 
     for (int iglob = 0; iglob < pglobset->cglob; iglob++) {
         GLOBREC *pglob = &pglobset->aglob[iglob];
         GLOBENTRY *pglobi = &pglobset->aglobi[iglob];
         for (int iweight = 0; iweight < pglob->cweight; iweight++) {
             GLOBWEIGHT *pweight = &pglobi->aweight[iweight];
-            SO *pso = (SO *)PloFindSwObject_thunk(&B_003DD490, 4, pweight->oid, pglobset->palo);
+            SO *pso = (SO *)PloFindSwObject_thunk(&g_sw, 4, pweight->oid, pglobset->palo);
             pweight->pso = (s32)(uptr)pso;
             if (pso != 0)
                 pweight->pxf = (XF *)pso->PxfFromRef(pweight->ref);
@@ -270,7 +270,7 @@ extern "C" void BindGlobset(GLOBSETEXT *pglobset)
     }
 
     for (GLOBLINK *pglink = pglobset->plinkFirst; pglink != 0; pglink = pglink->pglinkNext) {
-        SO *pso = (SO *)PloFindSwObject_thunk(&B_003DD490, 4, pglink->oid, pglobset->palo);
+        SO *pso = (SO *)PloFindSwObject_thunk(&g_sw, 4, pglink->oid, pglobset->palo);
         if (pso != 0)
             AttachPartToOscillator(pso, pglink);
     }
@@ -364,7 +364,7 @@ extern "C" s32 Vif1InterruptHandler(void)
     return -1;
 }
 
-extern "C" SW B_003DD490;
+extern "C" SW g_sw;
 
 extern "C" const char RO_0025E090[];
 
@@ -400,7 +400,7 @@ extern "C" void UploadRelightLights(void *vifs)
     AddDmaCnt__4DMAS_167FC0(vifs);
     WriteVifFlushA_167FC0(vifs);
     AddVifBaseOffset__4VIFSii_167FC0(vifs, 0x32, 0);
-    int count = CploFindSwObjectsByClass(&B_003DD490, 0x505, 4, 0, MAX_LIGHTS, (LO **)((void **)lights));
+    int count = CploFindSwObjectsByClass(&g_sw, 0x505, 4, 0, MAX_LIGHTS, (LO **)((void **)lights));
     for (index = 0; index < count; index++) {
         light = lights[index];
         if (light->fDynamic == 0)
@@ -577,7 +577,7 @@ extern "C" void func_001681F8(GLOBSET *pglobset)
             pentry->nExtra = pglob->field_0x8;
         }
     }
-    pglobset->field_0x4C = B_003DD490.frame;
+    pglobset->field_0x4C = g_sw.frame;
 }
 
 /* zero words (VIF nops) until the cursor is cbAlign bytes into a quadword: the data after the next command word is then aligned */
@@ -745,7 +745,7 @@ static inline void AddUnpackWords(VIFS *pvifs, u32 command, const void *pv, int 
 extern "C" void RenderGlobset(GLOBSETEXT *pglobset, MATRIX4 *pmatDraw, float uAlpha, float uAlphaOther, RO *pro)
 {
     GLOBREC *pglob;
-    QW posCamera = B_002DDF40.mat.row[3];
+    QW posCamera = g_cm.mat.row[3];
     MATRIX4 *pmatWorld = &((SO *)pglobset->palo)->pxfRoot->matWorld;
     QW pos = TransformPoint(*(QW *)pglobset->center, pmatWorld->row[0], pmatWorld->row[1], pmatWorld->row[2], pmatWorld->row[3]);
     float radius = pglobset->radius;
@@ -755,13 +755,13 @@ extern "C" void RenderGlobset(GLOBSETEXT *pglobset, MATRIX4 *pmatDraw, float uAl
     }
     if (pglobset->bits.fClampBound && pro->pmatBound != 0)
         pos = func_00167DA0(pro->pmatBound, pos, &radius);
-    StartCullSphere(B_002DDF40.anormalFrustrumTranspose, B_002DDF40.rMrd, pos, radius, ((SO *)pglobset->palo)->radius, posCamera);
+    StartCullSphere(g_cm.anormalFrustrumTranspose, g_cm.rMrd, pos, radius, ((SO *)pglobset->palo)->radius, posCamera);
     WaitCull();
     float uVisible = CullVisible();
     if (uVisible == 0.0f)
         return;
     *(f32 *)pglobset->unknown_0x4 = g_2dded0.t;
-    if (pglobset->field_0x4C != B_003DD490.frame)
+    if (pglobset->field_0x4C != g_sw.frame)
         func_001681F8(pglobset);
     for (int ipsaa = 0; ipsaa < pglobset->cpsaa; ipsaa++) {
         SAA *psaa = pglobset->apsaa[ipsaa];
@@ -770,7 +770,7 @@ extern "C" void RenderGlobset(GLOBSETEXT *pglobset, MATRIX4 *pmatDraw, float uAl
     }
     int fBlotPass = 0;
     if (pglobset->bits.fBlotPass)
-        fBlotPass = B_003DD490.cblotActive == 0;
+        fBlotPass = g_sw.cblotActive == 0;
     for (int iglob = 0; iglob < pglobset->cglob; iglob++) {
         pglob = &pglobset->aglob[iglob];
         GLOBENTRY *pglobi = &pglobset->aglobi[iglob];
@@ -797,7 +797,7 @@ extern "C" void RenderGlobset(GLOBSETEXT *pglobset, MATRIX4 *pmatDraw, float uAl
         float uVisibleGlob;
         QW dpos;
         if (pglobi->aweight == 0) {
-            StartCullSphere(B_002DDF40.anormalFrustrumTranspose, B_002DDF40.rMrd, posGlob, radiusGlob, psubglob->field_0x10, posCamera);
+            StartCullSphere(g_cm.anormalFrustrumTranspose, g_cm.rMrd, posGlob, radiusGlob, psubglob->field_0x10, posCamera);
             WaitCull();
             uVisibleGlob = CullVisible();
             if (uVisibleGlob == 0.0f)
@@ -805,7 +805,7 @@ extern "C" void RenderGlobset(GLOBSETEXT *pglobset, MATRIX4 *pmatDraw, float uAl
             dpos = CullFromCamera();
         } else {
             dpos = VectorSub(posGlob, posCamera);
-            if (!FInsideCmMrd(&B_002DDF40, dpos, &uVisibleGlob, psubglob->field_0x10))
+            if (!FInsideCmMrd(&g_cm, dpos, &uVisibleGlob, psubglob->field_0x10))
                 continue;
         }
         u32 *ptagFirst = g_2dea28.pwCur;
@@ -824,7 +824,7 @@ extern "C" void RenderGlobset(GLOBSETEXT *pglobset, MATRIX4 *pmatDraw, float uAl
             ptagCnt = g_2dea28.pwCur;
             AddTag(&g_2dea28, DMATAG_CNT, 0);
             QW dposCamera = VectorSub(posCamera, posGlob);
-            float radiusNear = radiusGlob + B_002DDF40.sRadiusNearClip;
+            float radiusNear = radiusGlob + g_cm.sRadiusNearClip;
             int fInside = LaneX(DotProduct(dposCamera, dposCamera)) < radiusNear * radiusNear;
             AddUnpackWords(&g_2dea28, 0x6001C012, &fInside, 1);
             break;
@@ -929,7 +929,7 @@ extern "C" void func_00169198(GLOBSET *pglobset, RTALO *prtalo)
     if (prtalo->clight != 0) {
         memset(&lightlist, 0, sizeof(lightlist));
         plightlist = &lightlist;
-        func_001A4AD8(&B_003DD490, prtalo->clight, prtalo->aplight, plightlist);
+        func_001A4AD8(&g_sw, prtalo->clight, prtalo->aplight, plightlist);
     } else {
         plightlist = 0;
     }
@@ -1493,7 +1493,7 @@ extern "C" void LoadGlobFromBrx(GLOBSETEXT *const pglobset, GLOBRECBITS *pglob, 
     } else {
         AllocateTempPacketBuffer(&vifsRefs, 0x800);
         if (FIsBasicDerivedFrom(pglobset->palo, 0x31) && !(pglob->grf & GLOBREC_LINKED) && (u8)(pglob->c0 - 7) >= 2
-            && pglob->f4 == FLT_MAX && B_003DD490.field_0x3E40 == 0) {
+            && pglob->f4 == FLT_MAX && g_sw.field_0x3E40 == 0) {
             pglobi->fMatrixInChain = 1;
             float avec[4];
             avec[0] = 1.0f;
@@ -1509,7 +1509,7 @@ extern "C" void LoadGlobFromBrx(GLOBSETEXT *const pglobset, GLOBRECBITS *pglob, 
 
     FGFN *pfgfn;
     UnpackHelper__4VIFS3UPKiiPiPPUi(&vifs, UPK_V4_32, 1, 9, 0, &pfgfn);
-    BuildCmFgfn__FP2CMfP4FGFN(&B_002DDF40, pload->sFog, pfgfn);
+    BuildCmFgfn__FP2CMfP4FGFN(&g_cm, pload->sFog, pfgfn);
 
     pglob->cweight = pbis->ReadU8();
     pglobi->aweight = (GLOBWEIGHT *)PvAllocSwClearReq(pglob->cweight * sizeof(GLOBWEIGHT));
@@ -2128,7 +2128,7 @@ extern "C" void LoadGlobFromBrx(GLOBSETEXT *const pglobset, GLOBRECBITS *pglob, 
         }
     }
     if (pcolormap != 0)
-        pglobset->field_0x4C = B_003DD490.frame;
+        pglobset->field_0x4C = g_sw.frame;
     pglobi->cqwAfter = B_003DA790;
     func_001EC740_16A000(pglobi->cqwBefore, pglobi->cqwAfter, cqwDetach << 4, qwFrom, qwTo);
 
@@ -2647,7 +2647,7 @@ extern "C" char B_002DF800[];
 #ifdef __mips__
 extern "C" int B_003E12C8;
 #else
-#define B_003E12C8 (B_003DD490.field_0x3E38)
+#define B_003E12C8 (g_sw.field_0x3E38)
 #endif
 
 extern "C" char RO_0025C1C0[];
@@ -2753,18 +2753,18 @@ extern "C" void func_0016D6C8(GIFS *, int, void **);
 
 extern "C" char D_00001C48[];
 
-extern "C" char B_002DEA50[];
+extern "C" char g_afrm[];
 
 extern "C" char B_002DF940[];
 
 extern "C" char B_002DFA80[];
 
-extern "C" SW B_003DD490;
+extern "C" SW g_sw;
 
 #ifdef __mips__
 extern "C" s64 B_003E1330;
 #else
-#define B_003E1330 (*(s64 *)&B_003DD490.gs)
+#define B_003E1330 (*(s64 *)&g_sw.gs)
 #endif
 
 extern "C" char *g_2dea4c;
@@ -2835,8 +2835,8 @@ extern "C" void func_0016DD58(void *vifs, int arg1, int arg2) {
     WriteVifFlushA_16DD58(vifs);
     AddVifMscal__4VIFSPv_16DD58(vifs, D_00001C48);
     WriteVifFlushA_16DD58(vifs);
-    if (B_003DD490.field_0x3E38 != 0) {
-        if (g_2dea4c == B_002DEA50) {
+    if (g_sw.field_0x3E38 != 0) {
+        if (g_2dea4c == g_afrm) {
             AddDmaCallTag_16DD58(vifs, B_002DF940);
         } else {
             AddDmaCallTag_16DD58(vifs, B_002DFA80);
@@ -2937,12 +2937,12 @@ extern "C" void AddDirectPacket_16E380(s32, s32, void *);
 
 extern "C" void func_0016E228_16E380(s32);
 
-extern "C" char B_002DF010[];
+extern "C" char g_gifsClearDepth[];
 
 extern "C" void func_0016E380(s32 dmas) {
     func_0016E228_16E380(dmas);
     if (B_003DCFA0 > 0) {
-        AddDirectPacket_16E380(dmas, 0x25, B_002DF010);
+        AddDirectPacket_16E380(dmas, 0x25, g_gifsClearDepth);
     }
 }
 
@@ -3030,7 +3030,7 @@ extern "C" void LoadGlobSkinnedFromBrx(GLOBSETEXT *pglobset, GLOBREC *pglob, GLO
     AllocateTempPacketBuffer(&vifs, 0x2000);
     AddDmaCnt__4DMAS(&vifs);
     UnpackHelper__4VIFS3UPKiiPiPPUi(&vifs, UPK_V4_32, 1, 9, 0, &pfgfn);
-    BuildCmFgfn__FP2CMfP4FGFN(&B_002DDF40, pload->sFog, pfgfn);
+    BuildCmFgfn__FP2CMfP4FGFN(&g_cm, pload->sFog, pfgfn);
     pglob->cweight = pbis->ReadU8();
     pglobi->aweight = (GLOBWEIGHT *)PvAllocSwClearIn(&req, pglob->cweight * sizeof(GLOBWEIGHT));
     for (; iweight < pglob->cweight; iweight++) {
@@ -3283,40 +3283,40 @@ void func_0016EF00(GLOBSET *pglobset, int isubglob)
 
 extern "C" {
 
-extern s32 B_002DD2E0;
+extern s32 g_cinitSlotheapPair;
 
-extern s32 B_002DD2E4;
+extern s32 g_cinitSlotheapVarb;
 
-extern s32 B_002DD2E8;
+extern s32 g_cinitSlotheapFrame;
 
-extern s32 B_002DD2EC;
+extern s32 g_cinitSlotheapProc;
 
-extern s32 B_002DD2F0;
+extern s32 g_cinitSlotheapSidebag;
 
-extern s32 B_002DD2F4;
+extern s32 g_cinitSlotheapMethod;
 
 extern s32 g_2deb50;
 
 void FrameCopy__static_initialization_and_destruction_0(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {
         g_2deb50 = 0x80101010;
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+        if (++g_cinitSlotheapPair == 1) {
+            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);
         }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapVarb == 1) {
+            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+        if (++g_cinitSlotheapFrame == 1) {
+            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, 0x10);
         }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapProc == 1) {
+            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+        if (++g_cinitSlotheapSidebag == 1) {
+            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+        if (++g_cinitSlotheapMethod == 1) {
+            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

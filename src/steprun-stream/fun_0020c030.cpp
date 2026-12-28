@@ -2,9 +2,9 @@
 #include "slotheaps.h"
 #include "sw.h"
 #include "types.h"
-extern SW B_003DD490;
+extern SW g_sw;
 extern "C" {
 void func_0020C030(void *pv) {
-    FreeSlotheapPv(&B_003DD490.field_0x4648, pv);
+    FreeSlotheapPv(&g_sw.field_0x4648, pv);
 }
 }

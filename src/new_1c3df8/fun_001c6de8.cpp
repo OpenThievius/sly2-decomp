@@ -11,7 +11,7 @@ extern "C" {
 void *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int, QW, QW, int, ALO **, LSG *);
 void bevy_camera_follow_push_out(SW *, QW, QW, int (*)(void *, void *), void *, int *, ALO ***);
 int FFilterDprizeObjects(void *, void *);
-extern SW B_003DD490;
+extern SW g_sw;
 extern QW g_2a2dc0;
 
 // Finds a ground point at pos, among the given objects or those found along the line up from it. With pos inside a shape, the point is
@@ -27,7 +27,7 @@ int func_001C6DE8(QW pos, int cpalo, ALO **apalo, QW *pposOut, float dzDown, flo
     endUp = PointAlongHolder(pos, g_2a2dc0, dzUp);
     endDown = PointAlongHolder(pos, g_2a2dc0, dzDown);
     if (apalo == 0) {
-        bevy_camera_follow_push_out(&B_003DD490, pos, endUp.m_q, FFilterDprizeObjects, 0, &calo, (ALO ***)&apalo);
+        bevy_camera_follow_push_out(&g_sw, pos, endUp.m_q, FFilterDprizeObjects, 0, &calo, (ALO ***)&apalo);
     }
     if (dzUp > 0.0f) {
         if (PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(0, pos, endUp.m_q, calo, apalo, &lsg) != 0 && lsg.as[0] == 0.0f) {

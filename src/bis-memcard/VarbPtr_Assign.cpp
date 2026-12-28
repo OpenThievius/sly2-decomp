@@ -17,7 +17,7 @@ void VarbPtr_Assign(VARB **ppvarb, VARB *pvarb)
             VarbPtr_Destructor(&pvarbOld->pvarbNext, 2);
             CRef_Destruct(&pvarbOld->ref);
             UnlinkVarbNode(pvarbOld);
-            FreeSlotheapPv(&B_004520D0, pvarbOld);
+            FreeSlotheapPv(&g_slotheapVarb, pvarbOld);
         }
     }
     *ppvarb = pvarb;

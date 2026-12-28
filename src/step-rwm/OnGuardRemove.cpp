@@ -8,7 +8,7 @@ extern "C" void func_001CB5D0();
 extern "C" void ClearGuardPathMode(STEPGUARD *);
 extern "C" void ClearGuardSensing(STEPGUARD *);
 extern "C" void SetGuardMode(STEPGUARD *, int);
-extern "C" void func_00208540(STEPGUARD *, int);
+extern "C" void SetGuardAlertObject(STEPGUARD *, int);
 
 extern "C" void OnGuardRemove(STEPGUARD *guard)
 {
@@ -26,7 +26,7 @@ extern "C" void OnGuardRemove(STEPGUARD *guard)
     guard->cploCandidate = 0;
     guard->cploBlocker = 0;
     guard->field_0x390 = 0;
-    func_00208540(guard, 0);
+    SetGuardAlertObject(guard, 0);
     ClearGuardSensing(guard);
     guard->field_0x330 = 0;
     guard->ptargetGoto = 0;

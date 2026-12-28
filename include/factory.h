@@ -25,7 +25,7 @@ typedef struct NEWBASIC {
     /* 0xC */ const void *pvtbl; /* the vtable of the class whose constructor runs: each constructor of the chain stores its own */
 } NEWBASIC;
 
-/* An instance of SO (class 48, 0x150 bytes, vtable 0x2D9978 = D_002D9978) or of a class derived from it: SO's constructor stores
+/* An instance of SO (class 48, 0x150 bytes, vtable 0x2D9978 = g_vtableSo) or of a class derived from it: SO's constructor stores
    its vtable, clears BASIC's two words and constructs the globset at 0x80 (GLOBSET::GLOBSET, out of line). field_0x174 lies
    past SO, in PO's range (po.h, 0x180 bytes): a constructor between SO and the class clears it (14 factories from func_00111628
    to func_00111DE8, ConstructGuard's f174, ConstructSly and ConstructMurray); the factories of SO itself and of classes that do
@@ -52,7 +52,7 @@ typedef struct NEWSO598 {
     /* 0x598 */ s32 field_0x598;
 } NEWSO598;
 
-/* Sub-objects of 0x20 bytes that func_002562A8 constructs (it clears their first two words): one at 0x30 (func_00113840),
+/* Sub-objects of 0x20 bytes that ClearGoalTarget constructs (it clears their first two words): one at 0x30 (func_00113840),
    three at 0x40, 0x60 and 0x80 (func_00113708) */
 typedef struct NEWSUB30 {
     /* 0x0 */ NEWBASIC basic;

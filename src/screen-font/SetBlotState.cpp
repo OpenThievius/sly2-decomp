@@ -6,7 +6,7 @@
 #define ACTIVE_BLOT_MIN_ORDER 0x10 // the blots from here on are counted while they show
 #define CLOCK_RATE_BLOTS 7         // the clock's rate factor the blots that stop the game set
 
-extern SW B_003DD490;
+extern SW g_sw;
 extern int g_2dd318; // how many blots stop the game clock
 extern int g_2be538; // the frame count
 extern "C" {
@@ -23,9 +23,9 @@ void SetBlotState(BLOT *blot, int state)
         return;
     if (blot->order >= ACTIVE_BLOT_MIN_ORDER) {
         if (blot->blots < BLOT_STATE_VISIBLE && state >= BLOT_STATE_VISIBLE)
-            B_003DD490.cblotActive++;
+            g_sw.cblotActive++;
         else if (state < BLOT_STATE_VISIBLE && blot->blots >= BLOT_STATE_VISIBLE)
-            B_003DD490.cblotActive--;
+            g_sw.cblotActive--;
     }
     if (blot->fSlowsClock) {
         if (blot->blots < BLOT_STATE_VISIBLE && state >= BLOT_STATE_VISIBLE) {

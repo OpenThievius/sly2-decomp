@@ -6,14 +6,14 @@ extern "C" {
 struct LO;
 LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 struct SO;
-void func_001F6978(SO *pso, int oid);
+void ShowAloGlob(SO *pso, int oid);
 struct SO;
-void func_001F69F8(SO *pso, s32 oid);
+void HideAloGlob(SO *pso, s32 oid);
 struct SO;
-void func_001F6AC8(SO *pso, int alo);
+void EnableAloPart(SO *pso, int alo);
 struct SO;
-void func_001F6B48(SO *pso, int alo);
-extern SW B_003DD490;
+void DisableAloPart(SO *pso, int alo);
+extern SW g_sw;
 void StepStgSwitch(STGSWITCH *pstg, int oidStage)
 {
     int istageTarget = pstg->istage;
@@ -39,17 +39,17 @@ void StepStgSwitch(STGSWITCH *pstg, int oidStage)
                     STGENT *pent = &pnode->aent[ient];
                     LO *plo = 0;
                     if ((GRFSTGENTK_OBJECT >> pent->kind) & 1) {
-                        plo = PloFindSwObject_thunk(&B_003DD490, 1, pent->arg, pstg);
+                        plo = PloFindSwObject_thunk(&g_sw, 1, pent->arg, pstg);
                         if (plo == 0)
                             continue;
                     }
                     switch (pent->kind) {
                     case STGENTK_AddObject: plo->Add(); break;
                     case STGENTK_RemoveObject: plo->Remove(); break;
-                    case STGENTK_ShowGlob: func_001F6978(pstg, pent->arg); break;
-                    case STGENTK_HideGlob: func_001F69F8(pstg, pent->arg); break;
-                    case STGENTK_EnablePart: func_001F6AC8(pstg, pent->arg); break;
-                    case STGENTK_DisablePart: func_001F6B48(pstg, pent->arg); break;
+                    case STGENTK_ShowGlob: ShowAloGlob(pstg, pent->arg); break;
+                    case STGENTK_HideGlob: HideAloGlob(pstg, pent->arg); break;
+                    case STGENTK_EnablePart: EnableAloPart(pstg, pent->arg); break;
+                    case STGENTK_DisablePart: DisableAloPart(pstg, pent->arg); break;
                     }
                 }
                 istage = pstg->istage;
@@ -63,17 +63,17 @@ void StepStgSwitch(STGSWITCH *pstg, int oidStage)
                     STGENT *pent = &pnode->aent[ient];
                     LO *plo = 0;
                     if ((GRFSTGENTK_OBJECT >> pent->kind) & 1) {
-                        plo = PloFindSwObject_thunk(&B_003DD490, 1, pent->arg, pstg);
+                        plo = PloFindSwObject_thunk(&g_sw, 1, pent->arg, pstg);
                         if (plo == 0)
                             continue;
                     }
                     switch (pent->kind) {
                     case STGENTK_AddObject: plo->Remove(); break;
                     case STGENTK_RemoveObject: plo->Add(); break;
-                    case STGENTK_ShowGlob: func_001F69F8(pstg, pent->arg); break;
-                    case STGENTK_HideGlob: func_001F6978(pstg, pent->arg); break;
-                    case STGENTK_EnablePart: func_001F6B48(pstg, pent->arg); break;
-                    case STGENTK_DisablePart: func_001F6AC8(pstg, pent->arg); break;
+                    case STGENTK_ShowGlob: HideAloGlob(pstg, pent->arg); break;
+                    case STGENTK_HideGlob: ShowAloGlob(pstg, pent->arg); break;
+                    case STGENTK_EnablePart: DisableAloPart(pstg, pent->arg); break;
+                    case STGENTK_DisablePart: EnableAloPart(pstg, pent->arg); break;
                     }
                 }
             } while (istageTarget < pstg->istage);

@@ -4,7 +4,7 @@
 #include "goalpost.h"
 #include "sw.h"
 #include "goals.h"
-extern SW B_003DD490;
+extern SW g_sw;
 extern "C" {
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
@@ -25,10 +25,10 @@ extern "C" void GoalBrain_ChooseNextCommand(GOALBRAIN *pgoal)
     memset(&cmd, 0, sizeof(cmd));
     if (FIsBasicDerivedFrom(((STEPGUARD *)pgoal->pstep), 0x3B) != 0 && ((STEPGUARDPOSTS *)pgoal->pstep)->cpost > 0) {
         cmd.type = GOALCMDK_AnimB4;
-        cmd.args.arg = PpoSwFocusBase(&B_003DD490);
+        cmd.args.arg = PpoSwFocusBase(&g_sw);
     } else if (((STEPGUARD *)pgoal->pstep)->mode == 0x15) {
         cmd.type = GOALCMDK_Flee;
-        cmd.args.arg = PpoSwFocusBase(&B_003DD490);
+        cmd.args.arg = PpoSwFocusBase(&g_sw);
         cmd.args.argf = 3.4028235e38f;
     } else if (func_00177D20(pgoal)) {
         cmd.type = GOALCMDK_B2;
@@ -50,7 +50,7 @@ extern "C" void GoalBrain_ChooseNextCommand(GOALBRAIN *pgoal)
             if (running < GOALCMDK_HitA3) {
                 if (running > GOALCMDK_Script) {
                     cmd.type = GOALCMDK_Search;
-                    cmd.args.arg = SpawnSwHitFx(&B_003DD490, 0, PosLoWorld(((STEPGUARD *)pgoal->pstep)), ((STEPGUARD *)pgoal->pstep));
+                    cmd.args.arg = SpawnSwHitFx(&g_sw, 0, PosLoWorld(((STEPGUARD *)pgoal->pstep)), ((STEPGUARD *)pgoal->pstep));
                 } else
                     cmd.type = GOALCMDK_Idle;
             } else

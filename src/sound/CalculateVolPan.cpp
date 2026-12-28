@@ -19,19 +19,19 @@ PO *PpoSwFocus(SW *);
 float GLimitLm__FP2LMf(LM *, float);
 QW ConvertAloVec(const MATRIX3Q *, const MATRIX3Q *, QW);
 float atan2f(float, float);
-extern SW B_003DD490;
+extern SW g_sw;
 extern LM g_2bbb60;
 }
 
 /* The volume of a sound at `pos` from its distance to the focus object (or the camera), and its pan in degrees around the camera */
 extern "C" void CalculateVolPan(AMB *pamb, QW pos, LM *plm, float *pvol, int *pdeg)
 {
-    PO *ppo = PpoSwFocus(&B_003DD490);
+    PO *ppo = PpoSwFocus(&g_sw);
     QW posListener;
     if (ppo != 0)
         posListener = PosLoWorld(ppo);
     else
-        posListener = B_002DDF40.mat.row[3];
+        posListener = g_cm.mat.row[3];
     QW delta = VectorSub(pos, posListener);
     float distance = LaneXMoved(SqrtX(DotProduct(delta, delta)));
     float vol = GLimitLm__FP2LMf(&g_2bbb60, (plm->gMax - distance) / (plm->gMax - plm->gMin));
@@ -39,7 +39,7 @@ extern "C" void CalculateVolPan(AMB *pamb, QW pos, LM *plm, float *pvol, int *pd
         *pvol = vol;
     if (pdeg != 0) {
         if (vol > 0.0f) {
-            QW local = ConvertAloVec(0, (const MATRIX3Q *)&B_002DDF40.mat, delta);
+            QW local = ConvertAloVec(0, (const MATRIX3Q *)&g_cm.mat, delta);
             float rad = atan2f(-LaneYInGeneralRegister(local), LaneX(local));
             if (plm->gMax < plm->gMin)
                 rad += PI;

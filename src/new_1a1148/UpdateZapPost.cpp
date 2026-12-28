@@ -16,7 +16,7 @@ extern SMP D_002BFAC0;
 float cosf(float);
 float atan2f(float, float);
 struct SO;
-void func_001F4BF8(SO *pso);
+void MarkSoOxaDirty(SO *pso);
 struct STEP;
 void SetStepRadTarget(STEP *pstep, float rad);
 struct JT;
@@ -50,7 +50,7 @@ static inline void UpdateZapFlash(JTZAP *pzap)
         if (dtFlash < dtElapsed) {
             pzap->flash = -1;
             ((JTALPHA *)pzap->pjt)->alpha = 0.0f;
-            func_001F4BF8(pzap->pjt);
+            MarkSoOxaDirty(pzap->pjt);
             return;
         }
         uFade = dtElapsed / dtFlash;

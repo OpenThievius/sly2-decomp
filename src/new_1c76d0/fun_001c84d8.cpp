@@ -13,7 +13,7 @@ extern "C" {
 void EnsureSggAlarm__FP3SGGP5ALARM(int jsg, int alarm);
 s32 FAsegaGone(ASEGA *asega);
 s32 FButtonPressedWithin(struct JOY *pjoy, u32 grfbtn, f32 dt);
-void func_001C8918(KEYPAD *pkeypad, int stateCell);
+void Keypad_SetCellState(KEYPAD *pkeypad, int stateCell);
 extern QW D_002C0FF0[9]; /* the stick's direction for each of the nine cells */
 extern const float D_002C0FE8;
 }
@@ -26,12 +26,12 @@ extern "C" void func_001C84D8(KEYPAD *pkeypad)
         statePrev = pkeypad->stateCell;
         if (FButtonPressedWithin(pkeypad->pjoy, 0x30, 0.0f)) {
             EnsureSggAlarm__FP3SGGP5ALARM(pkeypad->jsg, 0x655);
-            func_001C8918(pkeypad, KEYCELL_Done);
+            Keypad_SetCellState(pkeypad, KEYCELL_Done);
         }
         switch (pkeypad->stateCell) {
         case KEYCELL_Select:
             if (FButtonPressedWithin(pkeypad->pjoy, 0xC0, 0.0f)) {
-                func_001C8918(pkeypad, KEYCELL_Press);
+                Keypad_SetCellState(pkeypad, KEYCELL_Press);
             } else {
                 int cellPrev = pkeypad->icell;
                 float distMin = 3.402823466e+38f;
@@ -49,14 +49,14 @@ extern "C" void func_001C84D8(KEYPAD *pkeypad)
                 }
                 if (cellNearest != cellPrev) {
                     pkeypad->icell = cellNearest;
-                    func_001C8918(pkeypad, KEYCELL_Move);
+                    Keypad_SetCellState(pkeypad, KEYCELL_Move);
                 }
             }
             break;
         case KEYCELL_Move: {
             float t = g_2dded0.t;
             if (pkeypad->pxf->tArrive <= t)
-                func_001C8918(pkeypad, KEYCELL_Select);
+                Keypad_SetCellState(pkeypad, KEYCELL_Select);
             break;
         }
         case KEYCELL_Press:
@@ -66,9 +66,9 @@ extern "C" void func_001C84D8(KEYPAD *pkeypad)
                 pkeypad->codeEntered = codeEntered;
                 if (codeEntered == pkeypad->code) {
                     EnsureSggAlarm__FP3SGGP5ALARM(pkeypad->jsg, 0x655);
-                    func_001C8918(pkeypad, KEYCELL_Done);
+                    Keypad_SetCellState(pkeypad, KEYCELL_Done);
                 } else {
-                    func_001C8918(pkeypad, KEYCELL_Select);
+                    Keypad_SetCellState(pkeypad, KEYCELL_Select);
                 }
             }
             break;

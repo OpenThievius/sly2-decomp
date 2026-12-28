@@ -210,8 +210,8 @@ when retail only sets a register the callee ignores (`PosSpawnerFocus`, `PsmtCho
 not the count. Typing a global (`SW`, `SAVE`, `LM {gMin, gMax}`, `CLOCK {t, dt}`, `SLOTHEAP`) is usually neutral alone and necessary beside the real fix;
 the `D_FLT_` names fail the link check (use `D_<ADDR>`). Counted-pointer handles (`PairHandle`, `CFramePtr`, `SIDEBAGPTR`) with an inline destructor and a
 declared copy constructor reproduce a return in memory and the release block (`bif41_shuffle`, `UpdateSwCallbacks`, `CLo_Clone`); a `CRef` built as an
-argument temporary (`func_001D8B20(CRefS32(n), ...)`) allocates the return slot first (`CreateSwSavePaths`; the `s7` there is `RO_002A8968`'s HIGH, not
-`B_003D4A60`'s, so it is not a control for the single-use hi-only form: corrected 2026-11-19). A name-order lever: `static inline` helpers must be defined before use (`InitMeter`, 27 against 28). `if`/else forms with direct
+argument temporary (`SetSaveValueByName(CRefS32(n), ...)`) allocates the return slot first (`CreateSwSavePaths`; the `s7` there is `RO_002A8968`'s HIGH, not
+`g_savedata`'s, so it is not a control for the single-use hi-only form: corrected 2026-11-19). A name-order lever: `static inline` helpers must be defined before use (`InitMeter`, 27 against 28). `if`/else forms with direct
 stores avoid if-conversion to `movn` (`RefreshOptionItem`) and the ternary gives it where retail has it. `volatile` on an IOP-written return buffer, marked
 `// volatile-ok`, keeps a store out of a `jal` delay slot (`snd_StartSoundSystem`). The g++-generated static initializer
 (`expl__static_initialization_and_destruction_0`) is not written as a function: define the globals with brace initialisers under their retail address names
@@ -266,7 +266,7 @@ second and a third pass: 20 of 29 reached 0, each by a lever the first pass had 
   limits before the first test (`GetJmpLaunchVelocity`). An empty `case 0: break;` in a final switch gives retail's `slti`/`bnez` shape.
 
 Landing a function into a whole file by hand (what `make land` cannot merge): suffix the function's private types, globals and callees with its address
-(`B_002E65E0_1AD538`, the file's own convention), keep the file's declared signature and cast inside, rename the file's own struct when it clashes with a
+(`g_save_1AD538`, the file's own convention), keep the file's declared signature and cast inside, rename the file's own struct when it clashes with a
 header (`TGT`, `CRef`), and run `make_whole_files.py --land ADDR --source FILE [--dry-run]` on the adapted copy; a C whole file becomes C++ by itself.
 `ninja` does not track `sw.h` as a dependency: a cached object hid a `TGT` redefinition in `LoadSwPzgraphFromBrx_file.cpp` for several rounds; after a
 header change run `make elf` on a clean `build/` or touch the whole files that include it. `link_image.py --fresh` after any failed whole-file attempt:
@@ -296,8 +296,8 @@ Measured on the m2c module waves and the CM, CPLCY and RGBA passes (PR #75, #76)
   the policies were classes of their own, reading `cm->cplook` directly. Give each sub-object a class and read through the member.
 - **A wrapper that adds an offset to argument 0 passes `a1` to `a3` through** (`FClipEdgeToPathzone` into `FClipEdgeToCg`): declare the callee with
   every argument the wrapper has, not a one-argument callee.
-- **`#include` of a shared header can silently kill the compile.** A local `struct K30CAM` clashing with `cplcy.h`'s, or a `char B_002DDF40[]` clashing
-  with `cm.h`'s `CM B_002DDF40`, made `ee-gcc` exit 1 with an empty message (`try.py` prints only `compile error`): bisect the includes, then the
+- **`#include` of a shared header can silently kill the compile.** A local `struct K30CAM` clashing with `cplcy.h`'s, or a `char g_cm[]` clashing
+  with `cm.h`'s `CM g_cm`, made `ee-gcc` exit 1 with an empty message (`try.py` prints only `compile error`): bisect the includes, then the
   local declarations of the same name.
 - **A constructor on a shared value type stays out of unions.** Adding `RGBA() {}`, `RGBA(unsigned)` and `RGBA(int, int, int, int)` to `rgba.h` left
   181 of 183 functions that use it at the same score, and broke the two (`RefreshSpriteInstance`, `AdvanceSpriteInstance`) whose frame-steering

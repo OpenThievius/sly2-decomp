@@ -20,8 +20,8 @@ void UpdateSave__FP4SAVE(SAVE *);
 CBinaryAsyncStream *__18CBinaryAsyncStreamPv(CBinaryAsyncStream *, int, void *);
 void DestroyStreamReader(void *stream, s32 destructorFlags);
 int sceMpegIsEnd(void *);
-extern JOY B_002DFC00;
-extern SAVE B_002E65E0;
+extern JOY g_joy;
+extern SAVE g_save;
 extern int B_002F68F8;    /* set once RO_002A39A8 has played */
 extern int D_002C0268;    /* set: every movie can be skipped */
 extern MOVIE RO_002A3968;
@@ -75,9 +75,9 @@ extern "C" void Execute__5CMpeg(CMpeg *mpeg, MOVIE *movie)
         CMpeg_Start(mpeg, &stream);
         while (sceMpegIsEnd(mpeg->sdk) == 0) {
             MarkClockTick__FP5CLOCK(&g_2dded0, 1);
-            UpdateJoy__FP3JOY(&B_002DFC00);
-            if (B_002E65E0.pslotCur == 0)
-                UpdateSave__FP4SAVE(&B_002E65E0);
+            UpdateJoy__FP3JOY(&g_joy);
+            if (g_save.pslotCur == 0)
+                UpdateSave__FP4SAVE(&g_save);
             int skippable = 0;
 #ifdef VERSION_EU
             if (SameMovie(movie, &RO_002A39A8) != 0)
@@ -89,7 +89,7 @@ extern "C" void Execute__5CMpeg(CMpeg *mpeg, MOVIE *movie)
                 skippable = 1;
             if (skippable != 0) {
                 int pressed = 0;
-                if (FJoyButtonPressed(&B_002DFC00, MOVIE_SKIP_BUTTONS, skippable) != 0)
+                if (FJoyButtonPressed(&g_joy, MOVIE_SKIP_BUTTONS, skippable) != 0)
                     pressed = 1;
                 if (pressed != 0) {
                     mpeg->fSkippable = 0;

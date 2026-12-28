@@ -24,10 +24,10 @@ struct SCRIPT;
 void AddScriptGoto(f32 field_0x14, SCRIPT *pscript, int oid, int field_0x10);
 struct XF;
 struct SO;
-XF *func_001F4C58(SO *pso, int oid, int dof);
-void *func_0012DC18(STEPGUARD *, void *, int, int, int, QW);
+XF *PxfFindSo(SO *pso, int oid, int dof);
+void *CreateXfAct1(STEPGUARD *, void *, int, int, int, QW);
 extern SOPROPERTY D_002C3CF8[];
-extern char B_003DD490[];
+extern char g_sw[];
 extern const PMFCONSTANT D_002A8608;
 extern QW RO_002A2DE0;
 }
@@ -47,7 +47,7 @@ extern "C" void PostGuardLoad(STEPGUARD *guard)
     guard->pdamage = pdamage;
     func_0020D1B0(pdamage, guard);
     if (guard->pscope->field_0x24 == 0)
-        QueueSwCallback(B_003DD490, guard, PMF_ARG(D_002A8608, D_002A8608.value), 0);
+        QueueSwCallback(g_sw, guard, PMF_ARG(D_002A8608, D_002A8608.value), 0);
     ROUTINE *routine = (ROUTINE *)PloNew(0x71, 0, 0x2CB, -1);
     guard->field_0x2EC = routine;
     AddScriptGoto(40.0f, (SCRIPT *)routine, -1, -1);
@@ -60,7 +60,7 @@ extern "C" void PostGuardLoad(STEPGUARD *guard)
     if (guard->field_0x3F8) {
         guard->field_0x3F8->Remove();
     }
-    void *found = func_001F4C58(guard, guard->oid, 0xC);
+    void *found = PxfFindSo(guard, guard->oid, 0xC);
     if (found)
-        guard->field_0xFC4 = func_0012DC18(guard, found, 0, 7, 2, RO_002A2DE0);
+        guard->field_0xFC4 = CreateXfAct1(guard, found, 0, 7, 2, RO_002A2DE0);
 }

@@ -26,7 +26,7 @@ extern LM D_FLT_002BDA58;
 extern float D_002BDA60;
 extern float D_FLT_002BDA64;
 void UpdateCplcy(CPCLOSE *, CPDEFI *, JOY *);
-void func_0012D108(LOOKATGOAL *, QW);
+void SetAct1Target(LOOKATGOAL *, QW);
 }
 extern "C" float GRandInRange(float, float);
 
@@ -93,7 +93,7 @@ extern "C" void bevy_camera_looks_update(CPCLOSE *pcpclose, CPDEFI *pcpdefi, JOY
         stored.q = VectorFromFloat(g_2dded0.dt * 0.5f);
         pos = ScaleAddTwoX(posTarget, pcpclose->velLook, stored.q, velocity, stored.q);
     }
-    func_0012D108((LOOKATGOAL *)pcpclose->lookat, pos);
+    SetAct1Target((LOOKATGOAL *)pcpclose->lookat, pos);
     pcpclose->velLook = velocity;
-    SetCmPosMat(&B_002DDF40, &((XF *)pcpclose->xf)->matWorld);
+    SetCmPosMat(&g_cm, &((XF *)pcpclose->xf)->matWorld);
 }

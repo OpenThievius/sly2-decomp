@@ -8,7 +8,7 @@ struct AMB;
 extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
 extern int D_002C3258[];
-extern SW B_003DD490;
+extern SW g_sw;
 struct MENU;
 void Menu_Update(MENU *menu);
 int FJoyButtonPressed(JOY *, int);
@@ -31,7 +31,7 @@ void GadgetMenu_Update(GADGETMENU *menu)
         GadgetMenu_SetPage(menu, -1);
         return;
     }
-    void *pjt = PpoSwFocusBase(&B_003DD490);
+    void *pjt = PpoSwFocusBase(&g_sw);
     if (pjt == 0 || FIsBasicDerivedFrom((BASIC *)pjt, CID_JT) == 0) {
         GadgetMenu_SetPage(menu, -1);
         return;

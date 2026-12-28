@@ -13,7 +13,7 @@
 #include "job.h"
 #ifndef __mips__
 #include "sw.h"
-extern "C" SW B_003DD490[];
+extern "C" SW g_sw[];
 #endif
 
 extern "C" SLI *g_2dd2f8;
@@ -82,31 +82,31 @@ extern "C" void UpdateCodes(CODELIST *list)
 struct SNDSYSTEM;
 struct SW;
 
-extern "C" SNDSYSTEM B_003DD040[];
+extern "C" SNDSYSTEM g_sndsystem[];
 
-extern "C" SW B_003DD490[];
+extern "C" SW g_sw[];
 
 extern "C" void SetSndbankMasterVolume(SNDSYSTEM *self, float gVolume);
 
 extern "C" void RequestTransition(SW *sw, void *level, int spawnId, int spawnParentId, unsigned flags, int blotId);
 
 extern "C" void func_0014C140(s32 grfTransition) {
-    SetSndbankMasterVolume(B_003DD040, 0.0f);
-    RequestTransition(B_003DD490, 0, OID_SPAWN_DEFAULT, -1, grfTransition, -1);
+    SetSndbankMasterVolume(g_sndsystem, 0.0f);
+    RequestTransition(g_sw, 0, OID_SPAWN_DEFAULT, -1, grfTransition, -1);
 }
 
 extern "C" s32 PdescFromEpisode(...);
 
 extern "C" s32 RequestTransition_14C190(s32 *, s32, s32, s32, s32, s32);
 
-extern "C" s32 B_003DD490_14C190;
+extern "C" s32 g_sw_14C190;
 
 extern "C" void OnCodeWarpToEpisode(void) {
     s32 pdesc = PdescFromEpisode();
     if (pdesc == 0) {
         pdesc = PdescFromEpisode(0);
     }
-    RequestTransition_14C190(&B_003DD490_14C190, pdesc, OID_SPAWN_DEFAULT, -1, 0, -1);
+    RequestTransition_14C190(&g_sw_14C190, pdesc, OID_SPAWN_DEFAULT, -1, 0, -1);
 }
 
 INCLUDE_ASM(0X14C1E0);
@@ -126,13 +126,13 @@ s32 SetEmitterUnpositioned_14C200(s32, s32);
 void SetGadgetAcquired(int gadget, int acquired);
 
 #ifdef __mips__
-extern s32 B_003E0EA8;
+extern s32 g_sw_savevars;
 #else
-#define B_003E0EA8 (*(s32 *)&(*(SW *)&B_003DD490).savevars)
+#define g_sw_savevars (*(s32 *)&(*(SW *)&g_sw).savevars)
 #endif
 
 void OnCodeGrantGadgetIf100Percent(void) {
-    if (NPercentCompleteSaveData(&B_003E0EA8, &B_003D4A60) >= 100) {
+    if (NPercentCompleteSaveData(&g_sw_savevars, &g_savedata) >= 100) {
         SetGadgetAcquired(0x1F, 1);
         return;
     }
@@ -162,7 +162,7 @@ void func_0014C258(void) {
 }
 }
 
-extern char B_003DD490_14C2B0[];
+extern char g_sw_14C2B0[];
 
 void SetGadgetAcquired_14C2B0(int, int);
 
@@ -171,7 +171,7 @@ extern "C" void func_0019F0A8(void *);
 extern "C" void OnCodeGrantGadget(int gadget)
 {
     SetGadgetAcquired_14C2B0(gadget, 1);
-    func_0019F0A8(B_003DD490_14C2B0);
+    func_0019F0A8(g_sw_14C2B0);
 }
 
 extern "C" char D_002BD4E0;
@@ -230,37 +230,37 @@ extern "C" void InitCodes(void *list)
 
 extern "C" {
 
-extern s32 B_002DD2E0;
+extern s32 g_cinitSlotheapPair;
 
-extern s32 B_002DD2E4;
+extern s32 g_cinitSlotheapVarb;
 
-extern s32 B_002DD2E8;
+extern s32 g_cinitSlotheapFrame;
 
-extern s32 B_002DD2EC;
+extern s32 g_cinitSlotheapProc;
 
-extern s32 B_002DD2F0;
+extern s32 g_cinitSlotheapSidebag;
 
-extern s32 B_002DD2F4;
+extern s32 g_cinitSlotheapMethod;
 
 void StaticInitSlotheaps_14c3f0(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+        if (++g_cinitSlotheapPair == 1) {
+            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);
         }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapVarb == 1) {
+            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+        if (++g_cinitSlotheapFrame == 1) {
+            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, 0x10);
         }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapProc == 1) {
+            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+        if (++g_cinitSlotheapSidebag == 1) {
+            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+        if (++g_cinitSlotheapMethod == 1) {
+            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

@@ -39,7 +39,7 @@ extern "C" s32 func_0020A818(ALERT *alert, STEPGUARD *guard)
         QW posGuard = PosLoWorld(guard);
         VECTORQUAD zero;
         zero.q = QuadFromFloat(0.0f);
-        if (FInsideCmFrustrum(&B_002DDF40, VectorSub(posGuard, B_002DDF40.mat.row[3]), zero.q) == 0) {
+        if (FInsideCmFrustrum(&g_cm, VectorSub(posGuard, g_cm.mat.row[3]), zero.q) == 0) {
             return 0;
         }
         QW posAlert = PosLoWorld(alert->palo);

@@ -16,9 +16,9 @@ struct RootRecord { LO *plo; };
 
 extern WIPE *g_2dd644;
 
-extern char B_003DD040[];
+extern char g_sndsystem[];
 
-extern SW B_003DD490;
+extern SW g_sw;
 
 extern "C" void AppendDlEntry(DL *pdl, void *pv);
 extern "C" {
@@ -42,10 +42,10 @@ extern "C" void SetWipeState(WIPE *wipe, int wipes)
     switch (wipesOld) {
     case -1:
         g_2dd644 = wipe;
-        func_001FE5B8((SNDSYSTEM *)B_003DD040, 2, 0);
+        func_001FE5B8((SNDSYSTEM *)g_sndsystem, 2, 0);
         SetClockRate(&g_2dded0, 8, 0.0f);
         {
-        SW *psw = &B_003DD490;
+        SW *psw = &g_sw;
         SetHandsOff(psw, 0);
         wipe->Add();
         if (FIsLoInWorld(wipe) == 0) {
@@ -66,8 +66,8 @@ extern "C" void SetWipeState(WIPE *wipe, int wipes)
     case -1:
         g_2dd644 = 0;
         SetClockRate(&g_2dded0, 8, 1.0f);
-        func_001FE5B8((SNDSYSTEM *)B_003DD040, 2, 1);
-        ClearHandsOff(&B_003DD490, 0);
+        func_001FE5B8((SNDSYSTEM *)g_sndsystem, 2, 1);
+        ClearHandsOff(&g_sw, 0);
         wipe->Remove();
         break;
     case 3:
@@ -100,17 +100,17 @@ extern "C" void AddDmaRefs__4DMASiP2QW(DMAS *dmas, int quadwordCount, QW *data);
 struct DMAS;
 extern "C" void AddDmaCnt__4DMAS(DMAS *dmas);
 
-extern "C" GIFS B_002DEA00;
+extern "C" GIFS g_gifsFrame;
 
 extern "C" char B_002DFB00, B_002DFB20;
 
-extern "C" DBUFF B_002DEB80;
+extern "C" DBUFF g_dbuff;
 
 /* pwipe is not read */
 extern "C" void DrawWipeSetup(WIPE *pwipe)
 {
-    GIFS *pgifs = &B_002DEA00;
-    DRAWENV *penv = (&B_002DEB80.env0 + 1);
+    GIFS *pgifs = &g_gifsFrame;
+    DRAWENV *penv = (&g_dbuff.env0 + 1);
     AddPrimPack__4GIFSiiUl(pgifs, 0, 1, 0xE);
     PackAD__4GIFSll(pgifs, 0x4D, (penv->zbuf & 0x1FF) | (penv->frame.ul & 0x3F0000));
     PackAD__4GIFSll(pgifs, 0x48, 0x31001);
@@ -196,15 +196,15 @@ extern "C" void UpdateWipe(WIPE *pwipe)
         pfrm->pqwVifSend = g_2dea34;
 
     DRAWENV *penv = &g_2decd0;
-    EndDmaCnt__4DMAS(&B_002DEA00);
-    AddDmaRefs__4DMASiP2QW(&B_002DEA00, 0x25, B_002DF4B0);
-    AddDmaCnt__4DMAS(&B_002DEA00);
-    AddPrimPack__4GIFSiiUl(&B_002DEA00, 0, 1, 0xE);
-    PackAD__4GIFSll(&B_002DEA00, 0x47, 0x31001);
-    PackAD__4GIFSll(&B_002DEA00, 6, (penv->zbuf & 0x1FF) << 5 | (penv->frame.ul >> 16 & 0x3F) << 14 | 0x6A8000000UL);
-    PackAD__4GIFSll(&B_002DEA00, 0x14, 0x61);
-    PackAD__4GIFSll(&B_002DEA00, 0x3F, 0);
-    PackAD__4GIFSll(&B_002DEA00, 8, (s64)GS_FIELD_HEIGHT << 34 | 0x80000A);
+    EndDmaCnt__4DMAS(&g_gifsFrame);
+    AddDmaRefs__4DMASiP2QW(&g_gifsFrame, 0x25, B_002DF4B0);
+    AddDmaCnt__4DMAS(&g_gifsFrame);
+    AddPrimPack__4GIFSiiUl(&g_gifsFrame, 0, 1, 0xE);
+    PackAD__4GIFSll(&g_gifsFrame, 0x47, 0x31001);
+    PackAD__4GIFSll(&g_gifsFrame, 6, (penv->zbuf & 0x1FF) << 5 | (penv->frame.ul >> 16 & 0x3F) << 14 | 0x6A8000000UL);
+    PackAD__4GIFSll(&g_gifsFrame, 0x14, 0x61);
+    PackAD__4GIFSll(&g_gifsFrame, 0x3F, 0);
+    PackAD__4GIFSll(&g_gifsFrame, 8, (s64)GS_FIELD_HEIGHT << 34 | 0x80000A);
 
     MATRIX4 amat[2];
     u32 imat;
@@ -227,7 +227,7 @@ extern "C" void UpdateWipe(WIPE *pwipe)
             break;
         }
         imat = iquad & 1;
-        AddPrimPack__4GIFSiiUl(&B_002DEA00, 0x14, 3, 0x512);
+        AddPrimPack__4GIFSiiUl(&g_gifsFrame, 0x14, 3, 0x512);
         for (u32 icorner = 0; icorner < 4; icorner++) {
             QW *pposCorner = &D_002BD3B0[icorner];
             VECTORQUAD clip;
@@ -240,17 +240,17 @@ extern "C" void UpdateWipe(WIPE *pwipe)
             clip.v.x = (clip.v.x + 0.5f) * 512.0f + 0.5f;
             clip.v.y = (clip.v.y + 0.5f) * GS_FIELD_HEIGHT + 0.5f;
             Force__FPv(&clip);
-            PackSTQ__4GIFSfff(&B_002DEA00, gInverseW * (D_002BD3F0[icorner].u + D_002BD398[imat].u),
+            PackSTQ__4GIFSfff(&g_gifsFrame, gInverseW * (D_002BD3F0[icorner].u + D_002BD398[imat].u),
                 gInverseW * (D_002BD3F0[icorner].v + D_002BD398[imat].v), gInverseW);
-            PackRGBA__4GIFSUi(&B_002DEA00, 0x80808080);
-            AddGifXyzEntry(&B_002DEA00, ((int)clip.v.x + 0x700) << 4, ((int)clip.v.y + (int)GS_FIELD_TOP) << 4, 0);
+            PackRGBA__4GIFSUi(&g_gifsFrame, 0x80808080);
+            AddGifXyzEntry(&g_gifsFrame, ((int)clip.v.x + 0x700) << 4, ((int)clip.v.y + (int)GS_FIELD_TOP) << 4, 0);
         }
     }
 }
 
 struct OBJ { u8 unknown_0x0[0x40]; unsigned tag; };
 
-extern "C" char B_003DD490_147C20;
+extern "C" char g_sw_147C20;
 
 extern "C" OBJ *PloFindSwObject_thunk(void *, int, int, void *);
 
@@ -265,7 +265,7 @@ extern "C" void StartWipe(WIPE *wipe, int oid, int arg)
     wipe->field_0x16C = 1;
     wipe->field_0x168 = 1;
     wipe->field_0x164 = 1;
-    OBJ *obj = PloFindSwObject_thunk(&B_003DD490_147C20, 1, oid, wipe);
+    OBJ *obj = PloFindSwObject_thunk(&g_sw_147C20, 1, oid, wipe);
     if (obj != 0) {
         unsigned tag = obj->tag;
         if (!(tag & 1))
@@ -279,37 +279,37 @@ extern "C" void StartWipe(WIPE *wipe, int oid, int arg)
 
 extern "C" {
 
-extern s32 B_002DD2E0;
+extern s32 g_cinitSlotheapPair;
 
-extern s32 B_002DD2E4;
+extern s32 g_cinitSlotheapVarb;
 
-extern s32 B_002DD2E8;
+extern s32 g_cinitSlotheapFrame;
 
-extern s32 B_002DD2EC;
+extern s32 g_cinitSlotheapProc;
 
-extern s32 B_002DD2F0;
+extern s32 g_cinitSlotheapSidebag;
 
-extern s32 B_002DD2F4;
+extern s32 g_cinitSlotheapMethod;
 
 void StaticInitSwSlotheaps_2(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+        if (++g_cinitSlotheapPair == 1) {
+            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);
         }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapVarb == 1) {
+            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+        if (++g_cinitSlotheapFrame == 1) {
+            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, 0x10);
         }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapProc == 1) {
+            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+        if (++g_cinitSlotheapSidebag == 1) {
+            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+        if (++g_cinitSlotheapMethod == 1) {
+            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

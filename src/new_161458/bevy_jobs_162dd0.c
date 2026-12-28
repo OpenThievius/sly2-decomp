@@ -5,8 +5,8 @@ struct JOB;
 struct CAMERAFOLLOW;
 
 void bevy_camera_follow_activity(struct CAMERAFOLLOW *pmanager, s32 event, struct JOB *pjob);
-extern struct CAMERAFOLLOW B_002DEB30;
+extern struct CAMERAFOLLOW g_jobmgr;
 
 void bevy_jobs_162dd0(struct JOB *pjob) {
-    bevy_camera_follow_activity(&B_002DEB30, 0x1D, pjob);
+    bevy_camera_follow_activity(&g_jobmgr, 0x1D, pjob);
 }

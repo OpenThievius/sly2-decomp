@@ -20,18 +20,18 @@ int AllocZpr(ZPR *, int);
 void BuildClutTex2__FP4CLUTi(CLUT *, int);
 BMP *PidFindInIdTableA_1ed4e0(int);
 CLUT *PidFindInIdTableB_1ed5d0(int);
-extern int B_003DCFF0;      /* the bitmaps' count */
-extern BMP *B_003DCFF4;
-extern int B_003DCFF8;      /* the palettes' count */
-extern CLUT *B_003DCFFC;
+extern int g_cbmp;      /* the bitmaps' count */
+extern BMP *g_abmp;
+extern int g_cpalette;      /* the palettes' count */
+extern CLUT *g_apalette;
 }
 /* Places a group's palettes and bitmaps in GS memory (one that another record loaded already shares its place) and sets their texture
    registers; with a packet, adds the uploads of those that fit under the limit. Gives whether the packet grew. */
 extern "C" int FBuildUploadBitmapGifs__FiP3GSBP4GIFS(int group, ZPR *zpr, GIFS *gifs)
 {
     u8 *cursorStart = gifs != 0 ? gifs->pbCur : 0;
-    for (int i = 0; i < B_003DCFF8; i++) {
-        CLUT *palette = &B_003DCFFC[i];
+    for (int i = 0; i < g_cpalette; i++) {
+        CLUT *palette = &g_apalette[i];
         if (group == palette->group) {
             CLUT *loaded = PidFindInIdTableB_1ed5d0(palette->oid);
             if (loaded != 0) {
@@ -47,8 +47,8 @@ extern "C" int FBuildUploadBitmapGifs__FiP3GSBP4GIFS(int group, ZPR *zpr, GIFS *
             }
         }
     }
-    for (int i = 0; i < B_003DCFF0; i++) {
-        BMP *bitmap = &B_003DCFF4[i];
+    for (int i = 0; i < g_cbmp; i++) {
+        BMP *bitmap = &g_abmp[i];
         if (group == bitmap->bmpk) {
             BMP *loaded = PidFindInIdTableA_1ed4e0(bitmap->oid);
             if (loaded != 0) {

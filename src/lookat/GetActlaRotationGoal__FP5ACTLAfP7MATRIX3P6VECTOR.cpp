@@ -7,7 +7,7 @@
 #include "vu0inline.h"
 #include "util_splice_bif_api.h"
 extern "C" {
-extern SW B_003DD490;
+extern SW g_sw;
 extern QW g_2a2dd0;
 extern const float D_002A45A8;
 LO *PloFindSwObject_thunk(SW *, int, int, LO *);
@@ -41,13 +41,13 @@ extern "C" void GetActlaRotationGoal__FP5ACTLAfP7MATRIX3P6VECTOR(ACT2 *pactla)
     VECTOR velGoal;
     QW relative;
     if (pactla->ploTarget == 0 && pactla->oidTarget != -1)
-        pactla->ploTarget = PloFindSwObject_thunk(&B_003DD490, 0x104, pactla->oidTarget, (LO *)pactla->act.palo);
+        pactla->ploTarget = PloFindSwObject_thunk(&g_sw, 0x104, pactla->oidTarget, (LO *)pactla->act.palo);
     /* the point looked at: the act's own place until a target is found */
     QW pos = pactla->act.pxf->matWorld.row[3];
     QW origin = pos;
     LO *plo = pactla->ploTarget;
     if (plo == 0)
-        plo = func_001C4AF8(&B_003DD490, pos);
+        plo = func_001C4AF8(&g_sw, pos);
     float distance;
     if (plo != 0) {
         pos = PosLoWorld(plo);

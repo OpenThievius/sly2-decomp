@@ -15,7 +15,7 @@ int func_0017CE30(GOALB8 *);
 void func_0017CD00(GOALB8 *, int);
 float atan2f(float, float);
 struct GUARDHEADING;
-void func_00209818(struct GUARDHEADING *pheading, f32 radTarget);
+void SetGuardHeadingRad(struct GUARDHEADING *pheading, f32 radTarget);
 void SetAsegaSpeed(ASEGA *, float);
 extern float D_FLT_002BE74C; /* how far ahead along the curve the search starts */
 }
@@ -28,7 +28,7 @@ static inline QW ScaleVector(QW v, float scale)
 
 extern "C" void PresetPuffcAccel__FP5PUFFCf(GOALB8 *pgoal)
 {
-    func_001EEF98(pgoal);
+    Goal_Update(pgoal);
     int state;
     do {
         state = pgoal->state;
@@ -45,7 +45,7 @@ extern "C" void PresetPuffcAccel__FP5PUFFCf(GOALB8 *pgoal)
             } else {
                 if (!GOAL_GUARD(pgoal)->nPath)
                     dir.q = ScaleVector(dir.q, -1.0f);
-                func_00209818(&GOAL_GUARD(pgoal)->heading, atan2f(dir.f[1], dir.f[0]));
+                SetGuardHeadingRad(&GOAL_GUARD(pgoal)->heading, atan2f(dir.f[1], dir.f[0]));
                 SetAsegaSpeed((ASEGA *)((GOALANIM *)pgoal->pgoalChild)->panimref->pinst, pgoal->field_0x38);
             }
         }

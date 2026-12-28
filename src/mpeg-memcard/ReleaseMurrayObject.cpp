@@ -35,7 +35,7 @@ extern "C" void ReleaseMurrayObject(MURRAY *pmurray)
     if (FIsBasicDerivedFrom(pso, CID_STEPGUARD) != 0)
         func_00209EE0(pso);
     else
-        func_001F7A68((SO *)pso, 1);
+        SetSoImpactKind((SO *)pso, 1);
     switch (pmurray->state) {
     case MURRAYS_Carry:
         pso->Slot35(bevy_camera_follow_track_heading_weight(pmurray, 0, D_002C09E0));

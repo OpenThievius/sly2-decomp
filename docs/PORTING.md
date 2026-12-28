@@ -191,7 +191,7 @@ checkout. Everything is source-only: `make elf` is the retail image byte for byt
   register, tag or transfer call (22 sites in 15 files) and the open-coded `| 0x20000000` of the CD and IOP handshake functions use them.
   A host redefines each in one place; the sites that keep an address in an `unsigned` field (`SPRBUF`, `DMAS_213300`'s `base`) are still typed
   `unsigned`.
-- **The GS double buffer is one record**, `DBUFF` in `include/gsenv.h` (0x230 bytes at `B_002DEB80`): `B_002DEBD0`, `B_002DEBE0`, `B_002DECC0` and
+- **The GS double buffer is one record**, `DBUFF` in `include/gsenv.h` (0x230 bytes at `g_dbuff`): `B_002DEBD0`, `B_002DEBE0`, `B_002DECC0` and
   `g_2decd0` are `tag0`, `env0`, `env0.tagNext` and `env0 + 1`. `DRAWENV` keeps its 0xF0 stride because the code steps from one environment to
   the other with `+ 1` and `- 1`.
 - **Names the port had to patch around:** `FillScreenRect__FP4RGBAP4GIFSffff` and `GTrunc__Ff` are defined under their retail names, the two stale
@@ -201,7 +201,7 @@ checkout. Everything is source-only: `make elf` is the retail image byte for byt
   splat label linked to 0 before; a host never sees this (it has no linker script), a new table into rodata does.
 - **Still open for the port:** `sceGsSetDefDispEnv` and `sceGsSetDefClear` (near-miss drafts; the port stages them), the 60 units that cast a pointer
   to an int (`width_debt.py --game sly2`: 502 pointer-wide code sites in 249 files; the graphics path first), `g_2dded0` (every plain `extern` of it is C linkage now, but about 30 local type spellings remain and
-  the whole-file generator's suffixed aliases such as `g_2dded0_1EE6D8` have no definition on a host; `B_003D4A60` is one `SAVEDATA` in `gamesave.h`), `TriggerRumbleRumpat` (overloads differing in return type), and data definitions for the first frames (the allocator's state first).
+  the whole-file generator's suffixed aliases such as `g_2dded0_1EE6D8` have no definition on a host; `g_savedata` is one `SAVEDATA` in `gamesave.h`), `TriggerRumbleRumpat` (overloads differing in return type), and data definitions for the first frames (the allocator's state first).
 
 ## Host symbols (2026-11-30, after issue 91)
 
@@ -230,8 +230,8 @@ list's data file, the call graph and `src/`; `make constructor-list-check` keeps
 - **194 only create slot heaps** (`CreateSlotheapSwAlign`, `InitDl`) and **4 also clear static buffers** (`memset`, `InitArena`): no object with a vtable,
   safe to run as they are. `RegisterGlobalObject` (entry 210, the one that runs first) fills the destructor table.
 - **10 build objects** (`kind constructs`), and **6 of them store a vtable**: the camera manager (`CM_Construct`, entry 71), `GIFS` and `VIFS` (real C++
-  constructors, entry 91: this is what builds `B_002DEA00` and `g_2dea28`), the memory card and busy menus (entry 127), the five menus of `StaticInitMenus`
-  (entry 161, with the three `OBJ` globals that get their vtable as data), the sound system (`func_001FCD38`, entry 174) and `Sw_Construct` (entry 186).
+  constructors, entry 91: this is what builds `g_gifsFrame` and `g_2dea28`), the memory card and busy menus (entry 127), the five menus of `StaticInitMenus`
+  (entry 161, with the three `OBJ` globals that get their vtable as data), the sound system (`SndSystem_Construct`, entry 174) and `Sw_Construct` (entry 186).
   `InitDynamicTextStatics` (entry 187, `kind statics`) stores one too, so seven entries in all need a typed object on a host. The other four
   (`InitStaticBitmapA/B`, `CGc_Construct`, `InitWipe`) store none.
 - **Entry 179 has no function**: `src/sprbuf/SaveSprBuf_file.cpp` writes the static initializer as the globals' own C++ initialisers, so a host's own
@@ -278,27 +278,27 @@ The pause menu (part 4) is a real class too: `PAUSEMENU` is a `BASIC` subclass w
 `StaticInitMenus` builds the pause menu on a host with `new` (its class lists `HOST_BASIC_SLOTS` and the five overrides), and `NewEmitter` returns the emitter.
 
 Not host-safe yet: the two other `OBJ` globals of `StaticInitMenus` are still plain records that get their vtable as data, so a host leaves them unconstructed (a null vptr):
-`B_003D9E80` is a meter (`D_002D8668`, `UpdateMeter`, two vtable halves: multiple inheritance) and `B_003DA0C0` a plain `BASIC` (`D_002CA490`, slot 6 `func_001143B0`).
+`B_003D9E80` is a meter (`D_002D8668`, `UpdateMeter`, two vtable halves: multiple inheritance) and `g_hudlabel` a plain `BASIC` (`D_002CA490`, slot 6 `func_001143B0`).
 
 ### Globals named inside another global (2026-12-01, issue 91)
 
 At retail an address inside an object has no name of its own; splat gave one to every address the code touches, so a word could be a global of its own in one source and a
 member of a struct in another. On a host each name is its own object. `config/us/aliased_globals.tsv` (`scripts/aliased_globals.py`; a snapshot, regenerate it with `--write`) lists
 every such pair found in `src/` (container, alias, offset, the sources that name the alias, and the sources that reach it through a host macro): 61 rows, 57 of them words of the world
-(`B_003DD490`: slot heaps, lists and counters named one by one). It is a lower bound: a container whose size the source does not show is not listed.
+(`g_sw`: slot heaps, lists and counters named one by one). It is a lower bound: a container whose size the source does not show is not listed.
 
 Fixed: the thread ids (`THREADIDS`, `include/threadids.h`: `StartupFrame` started the render thread with the id of a variable nobody had written, which is why `FrameRenderLoop` never
-ran), the clock (`g_2ddf0c`, `g_2dded4` and `B_FLT_002DDEE0` are `g_2dded0.tReal`, `.dt` and `.field_0x10`: 22 sources and 7 whole files), the pause menu's pages (`B_003D9ED0.apage[depth - 1]`),
-the memory card menu's state and phase, the shop and job menu words and the memory card's state, and (2026-12-02) every word of the world (`B_003DD490`), the camera manager's two words
-(`B_002DDF40`: `field_0x14`, `mat`), `g_2deb74` (`g_2deb70[1]`) and the SDK's `B_00443844`.
+ran), the clock (`g_2ddf0c`, `g_2dded4` and `B_FLT_002DDEE0` are `g_2dded0.tReal`, `.dt` and `.field_0x10`: 22 sources and 7 whole files), the pause menu's pages (`g_pausemenu.apage[depth - 1]`),
+the memory card menu's state and phase, the shop and job menu words and the memory card's state, and (2026-12-02) every word of the world (`g_sw`), the camera manager's two words
+(`g_cm`: `field_0x14`, `mat`), `g_2deb74` (`g_2deb70[1]`) and the SDK's `B_00443844`.
 
 Two forms, by what the compiler does. Where the typed member scores 0 and keeps the image (60 per-function sources, 31 small C sources now C++ over `SW`, with `extern "C"`), the source reads
-`B_003DD490.slotheapAct`. Where gcc 2.95 schedules the typed access differently (23 per-function sources, the 29 whole files, `sceMcGetInfo`, `shdanim_sm_1ef850`), the source keeps retail's
-wording on MIPS and a host reads the member through a macro (`#ifdef __mips__ extern DL B_003E1444; #else #define B_003E1444 (B_003DD490.dlStepguard) #endif`): the bytes are untouched,
+`g_sw.slotheapAct`. Where gcc 2.95 schedules the typed access differently (23 per-function sources, the 29 whole files, `sceMcGetInfo`, `shdanim_sm_1ef850`), the source keeps retail's
+wording on MIPS and a host reads the member through a macro (`#ifdef __mips__ extern DL g_sw_dlStepguard; #else #define g_sw_dlStepguard (g_sw.dlStepguard) #endif`): the bytes are untouched,
 and the host gets one object. The table lists those apart (`host_macro_sources`). `UpdateVjoy` reads `g_2ddfa0` through a host macro too (its 16-byte-aligned `MATRIX3` is not sly2.h's, so cm.h comes in with that name renamed on a host). Left: the three words of `sceMcGetInfo`'s `B_00450880` (a host macro on `B_00450880[10..12]`: the array form scores 25 on MIPS).
 
 `config/us/suffixed_globals.tsv` (`scripts/suffixed_globals.py`, a snapshot) lists the other half of the same problem: 102 names a source spells with a file address after the retail name
-(`B_003DD490_154E10`, the world as the file at 0x154E10 declares it), 40 objects. At retail the linker puts every spelling at one address; on a host a suffixed name has no definition, or is an
+(`g_sw_154E10`, the world as the file at 0x154E10 declares it), 40 objects. At retail the linker puts every spelling at one address; on a host a suffixed name has no definition, or is an
 object of its own. The port defines each row as an alias of its base name; every base is declared by some source.
 
 ### The camera manager as one layout (2026-12-04, issue 91)

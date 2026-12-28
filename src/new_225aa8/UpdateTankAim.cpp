@@ -12,7 +12,7 @@
 struct AIMLOCALS { MATRIX3Q rotation; MATRIX3Q lookAt; float pan; float tilt; };
 struct SMP;
 extern "C" {
-extern SW B_003DD490;
+extern SW g_sw;
 extern unsigned int D_002C4408[4]; /* src/data/new_225aa8.cpp; GSmooth reads it as an SMP */
 void DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1(MATRIX3Q *, float *, float *);
 float GLimitAbs__Fff(float, float);
@@ -22,7 +22,7 @@ void LoadLookAtMatrix(MATRIX3Q *, QW);
 struct LO;
 s128 PosLoWorld(LO *plo);
 struct LOOKATGOAL;
-void func_0012D108(LOOKATGOAL *plookat, QW pos);
+void SetAct1Target(LOOKATGOAL *plookat, QW pos);
 /* turns the barrel onto the aimed object, or from the sticks, within the pan and tilt limits */
 void UpdateTankAim(TANK *self) {
     if (self->ploAim != 0 && self->fAim != 0) {
@@ -48,7 +48,7 @@ void UpdateTankAim(TANK *self) {
             self->panRate = 0.0f;
         }
         float tiltAccel = stickY * stickY * stickY * scale;
-        if (RefGetGameSaveValue(B_003DD490.psavepathReverseAim, &B_003D4A60).m_tag.m_n == 0) {
+        if (RefGetGameSaveValue(g_sw.psavepathReverseAim, &g_savedata).m_tag.m_n == 0) {
             tiltAccel = -tiltAccel;
         }
         if (tiltAccel * self->tiltRate <= 0.0f) {
@@ -66,7 +66,7 @@ void UpdateTankAim(TANK *self) {
     if (self->fRotAct != 0) {
         union VU_VECTOR { QW q; VECTOR v; } vector;
         vector.q = VectorFromFloats3(0.0f, -self->tilt, self->pan);
-        func_0012D108((LOOKATGOAL *)self->pact, vector.q);
+        SetAct1Target((LOOKATGOAL *)self->pact, vector.q);
     }
 }
 }

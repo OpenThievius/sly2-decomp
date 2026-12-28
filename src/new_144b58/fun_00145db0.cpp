@@ -31,7 +31,7 @@ static inline float NormalizeOrFallback(QW *presult, const QW *pvector, const QW
 
 extern "C" void func_00145DB0(GOALPARTNERATTACK *pgoal)
 {
-    func_001EEF98(pgoal);
+    Goal_Update(pgoal);
     if (pgoal->state == GOALPARTNERATTACKSTATE_Nil)
         return;
     if (((JT *)pgoal->pstep)->zapState != -1 || !FIsLoInWorld(pgoal->ploTarget) || ((JT *)pgoal->ploTarget)->field_0x330 != 0) {

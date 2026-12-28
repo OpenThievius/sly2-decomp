@@ -13,6 +13,6 @@ void func_00257FC8(void) {
     B_002DD2D8 = 0;
     B_002DD2DC = 0;
     g_2dd2d4 = 0;
-    ResetSlotheap(&B_00452170);
+    ResetSlotheap(&g_slotheapMethod);
 }
 }

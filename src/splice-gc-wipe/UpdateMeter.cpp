@@ -16,7 +16,7 @@ extern "C" float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
 extern "C" int GetJtPower(JT *);
 extern "C" PO *PpoSwFocusBase(SW *);
 extern "C" void SeekBlotLabel(float, BLOT *, int);
-extern "C" SW B_003DD490;
+extern "C" SW g_sw;
 extern SMP D_002C3248;
 
 // Follows the character in focus: the shown health and power move toward the character's, and the state follows the change.
@@ -26,7 +26,7 @@ extern "C" void UpdateMeter(METER *meter) {
     }
     JT *previous = meter->pjt;
     meter->pjt = 0;
-    JT *focus = (JT *)PpoSwFocusBase(&B_003DD490);
+    JT *focus = (JT *)PpoSwFocusBase(&g_sw);
     if (focus != 0 && FIsBasicDerivedFrom(focus, CID_JT) != 0) {
         meter->pjt = focus;
     }

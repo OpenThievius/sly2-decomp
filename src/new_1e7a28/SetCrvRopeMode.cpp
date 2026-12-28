@@ -3,7 +3,7 @@
 #include "grfentry.h"
 #include "ropesim.h"
 extern "C" ROPESIM *PattachCrv(CRV *, int);
-extern "C" void func_001A6CA8(CRV *, int);
+extern "C" void SetAloFreezeMode(CRV *, int);
 
 static inline void SetFlags(CRV *pcrv, unsigned mask)
 {
@@ -25,11 +25,11 @@ extern "C" void SetCrvRopeMode(CRV *pcrv, int mode)
 {
     if (mode != -1) {
         PattachCrv(pcrv, 1);
-        func_001A6CA8(pcrv, 0);
+        SetAloFreezeMode(pcrv, 0);
         ClearFlags(pcrv, 0x20u);
         SetFlags(pcrv, 0xCu);
     } else {
-        func_001A6CA8(pcrv, 0);
+        SetAloFreezeMode(pcrv, 0);
         SetFlags(pcrv, 0x20u);
         ClearFlags(pcrv, 0xCu);
     }

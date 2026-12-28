@@ -4,19 +4,19 @@
 #include "grfentry.h"
 #ifndef __mips__
 #include "sw.h"
-extern SW B_003DD490;
+extern SW g_sw;
 #endif
 extern "C" void AppendDlEntry(DL *pdl, void *pv);
 extern "C" {
 #ifdef __mips__
 extern ROGWINDOW B_003E1A78[];
 #else
-#define B_003E1A78 (B_003DD490.arogwindow)
+#define B_003E1A78 (g_sw.arogwindow)
 #endif
 #ifdef __mips__
-extern char B_003DD4BC[];
+extern char g_sw_dlRootNext[];
 #else
-#define B_003DD4BC ((char *)&B_003DD490.dlRootNext)
+#define g_sw_dlRootNext ((char *)&g_sw.dlRootNext)
 #endif
 struct LO;
 s32 FIsLoInWorld(LO *lo);
@@ -41,7 +41,7 @@ extern "C" ROGWINDOW *func_001BEB28(RTALO *alo)
                     *pflag = 1;
                     pso->Add();
                     if (FIsLoInWorld(pso) == 0) {
-                        AppendDlEntry((DL *)B_003DD4BC, (void *)pso->proot);
+                        AppendDlEntry((DL *)g_sw_dlRootNext, (void *)pso->proot);
                         ((ROOT *)pso->prootEntry)->plo->Slot23();
                     }
                 }

@@ -6,7 +6,7 @@
 #include "savevars.h"
 extern "C" {
 int CcluesFound(void);
-extern SW B_003DD490;
+extern SW g_sw;
 }
 /* Stores a clue's found flag in the save and refreshes the world's count of found clues. */
 extern "C" void SetClueFound(int idClue, int fFound)
@@ -18,7 +18,7 @@ extern "C" void SetClueFound(int idClue, int fFound)
         CStackFrame_Destructor(frame, 2);
         return;
     }
-    B_003D4A60.SetBool(path, fFound != 0);
-    B_003DD490.cclueFound = CcluesFound();
+    g_savedata.SetBool(path, fFound != 0);
+    g_sw.cclueFound = CcluesFound();
     CStackFrame_Destructor(frame, 2);
 }

@@ -4,12 +4,12 @@ extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 extern "C" {
 void CGc_UpdateTop(DL *);
 int FFindDlEntry(DL *, void *);
-extern DL B_003D9E70;
+extern DL g_gc;
 
 void CGc_PopScreen(void *screen) {
-    if (FFindDlEntry(&B_003D9E70, screen) != 0) {
-        RemoveDlEntry(&B_003D9E70, screen);
-        CGc_UpdateTop(&B_003D9E70);
+    if (FFindDlEntry(&g_gc, screen) != 0) {
+        RemoveDlEntry(&g_gc, screen);
+        CGc_UpdateTop(&g_gc);
     }
 }
 }

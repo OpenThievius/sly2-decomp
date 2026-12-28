@@ -83,29 +83,29 @@ extern "C" s32 NGuardAlertLevel(STEPGUARD *guard) {
 }
 
 extern "C" {
-void func_001A6CA8(void *, s32);
+void SetAloFreezeMode(void *, s32);
 
 void AddGuardBusyGoal(STEPGUARD *guard) {
     if (guard->busyGoalCount == 0) {
-        func_001A6CA8(guard, 1);
+        SetAloFreezeMode(guard, 1);
     }
     guard->busyGoalCount += 1;
 }
 }
 
-extern "C" void func_001A6CA8_20B478(void *, int);
+extern "C" void SetAloFreezeMode_20B478(void *, int);
 
 extern "C" void RemoveGuardBusyGoal(STEPGUARD *guard)
 {
     int count = guard->busyGoalCount - 1;
     guard->busyGoalCount = count;
     if (count == 0)
-        func_001A6CA8_20B478(guard, 0);
+        SetAloFreezeMode_20B478(guard, 0);
 }
 
 extern "C" void InitLo();
 
-extern "C" void func_001A6CA8_20B4A8(LO *, s32);
+extern "C" void SetAloFreezeMode_20B4A8(LO *, s32);
 
 extern "C" void func_0020B4A8(LO *object) {
     InitLo();
@@ -115,13 +115,13 @@ extern "C" void func_0020B4A8(LO *object) {
     } else {
         object->grfSw = flags | 2;
     }
-    func_001A6CA8_20B4A8(object, 1);
+    SetAloFreezeMode_20B4A8(object, 1);
 }
 
 /* the guard respawner (class unknown): an LO with a count and an array of guards */
 struct PLO : LO { int count; STEPGUARD **array; };
 
-extern "C" char B_003DD490[];
+extern "C" char g_sw[];
 
 struct LO;
 extern "C" void PostLoLoad(LO *plo);
@@ -133,14 +133,14 @@ extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *request);
 extern "C" void PostGuardRespawnerLoad(PLO *plo)
 {
     PostLoLoad(plo);
-    int count = CploFindSwObjectsByClass(B_003DD490, 0x605, CID_STEPGUARD, 0, 0, 0);
+    int count = CploFindSwObjectsByClass(g_sw, 0x605, CID_STEPGUARD, 0, 0, 0);
     ALLOCREQ req;
     req.cb = count << 2;
     req.cbAlign = 0x10;
     plo->count = count;
     STEPGUARD **array = (STEPGUARD **)PvAllocSwImpl__Fi(&req);
     plo->array = array;
-    CploFindSwObjectsByClass(B_003DD490, 0x405, CID_STEPGUARD, 0, plo->count, array);
+    CploFindSwObjectsByClass(g_sw, 0x405, CID_STEPGUARD, 0, plo->count, array);
 }
 
 void *memset(void *, int, unsigned int);
@@ -152,7 +152,7 @@ extern "C" float g_2c3dbc;
 struct LO;
 extern "C" void UpdateLo(LO *plo);
 
-extern "C" void *func_00205458(void *, int);
+extern "C" void *FindStepGoal(void *, int);
 
 extern "C" void GoalBrain_SetCommand(GOALBRAIN *goal, GOALCMD *pcmd);
 
@@ -174,7 +174,7 @@ extern "C" void func_0020B590(PLO *plo)
             case 0:
                 break;
             case 2: {
-                void *goal = func_00205458(guard, GOALCID_Brain);
+                void *goal = FindStepGoal(guard, GOALCID_Brain);
                 if (goal != 0) {
                     GOALCMD command;
                     memset(&command, 0, sizeof(command));
@@ -193,37 +193,37 @@ extern "C" void func_0020B590(PLO *plo)
 
 extern "C" {
 
-extern s32 B_002DD2E0;
+extern s32 g_cinitSlotheapPair;
 
-extern s32 B_002DD2E4;
+extern s32 g_cinitSlotheapVarb;
 
-extern s32 B_002DD2E8;
+extern s32 g_cinitSlotheapFrame;
 
-extern s32 B_002DD2EC;
+extern s32 g_cinitSlotheapProc;
 
-extern s32 B_002DD2F0;
+extern s32 g_cinitSlotheapSidebag;
 
-extern s32 B_002DD2F4;
+extern s32 g_cinitSlotheapMethod;
 
 void func_0020B6E8(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+        if (++g_cinitSlotheapPair == 1) {
+            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);
         }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapVarb == 1) {
+            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+        if (++g_cinitSlotheapFrame == 1) {
+            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, 0x10);
         }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapProc == 1) {
+            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+        if (++g_cinitSlotheapSidebag == 1) {
+            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+        if (++g_cinitSlotheapMethod == 1) {
+            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

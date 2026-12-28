@@ -12,7 +12,7 @@
 extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" {
 struct LO;
-void func_001A58D0(LO *plo, LO *ploParent, int grf);
+void AttachLo(LO *plo, LO *ploParent, int grf);
 struct ALO;
 void SetSoCnstrForce(SO *pso, int cnstr);
 void SetSoCnstrTorque(SO *pso, int cnstr);
@@ -25,7 +25,7 @@ void TiltMatUpright__FP7MATRIX3N20(void *, void *, ROWS3 *);
 ROWS3 ConvertXfMat(XF *pxfFrom, XF *pxfTo, const MATRIX3Q *pmat);
 QW DecomposeRotateMatrixEuler(MATRIX3 *pmat);
 QW ConvertXfPos(XF *pxfFrom, XF *pxfTo, QW pos);
-extern char B_003DD490;
+extern char g_sw;
 extern QW g_2a2dd0;
 extern QW g_2be8f0;
 }
@@ -37,7 +37,7 @@ extern "C" void SetHbskHbsks(HBSK *phbsk, int hbsks)
     if (hbsksOld != hbsks) {
         if (hbsksOld == 2) {
             if (phbsk->fLocked != 0) {
-                func_001A58D0(phbsk, 0, 0xF);
+                AttachLo(phbsk, 0, 0xF);
                 SetXfKind((SO *)phbsk, phbsk->pxfLinear, 1);
                 phbsk->pxfLinear->sub = 0;
                 SetXfKind((SO *)phbsk, phbsk->pxfAngular, 1);
@@ -48,7 +48,7 @@ extern "C" void SetHbskHbsks(HBSK *phbsk, int hbsks)
                 func_001F68A8(phbsk, 0);
             }
             phbsk->HandleSpliceEvent(6, 0, 0, 0, 0);
-            func_00147F40((SW *)&B_003DD490);
+            func_00147F40((SW *)&g_sw);
             phbsk->pjt = 0;
         }
         if (hbsks == 2) {

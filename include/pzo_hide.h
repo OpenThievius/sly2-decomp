@@ -19,7 +19,7 @@
 
 #ifdef __cplusplus
 struct MEMBER {
-    /* 0x0 */ s32 field_0x0;   /* reader: SetJtPipeState (a PIPE's word at 0x190, passed to func_00140C88) */
+    /* 0x0 */ s32 field_0x0;   /* reader: SetJtPipeState (a PIPE's word at 0x190, passed to SetJtOverrideTn) */
     u8 unknown_0x4[4];
     /* 0x8 */ f32 field_0x8;   /* InitCtrlBlock_182c70 (bevy_player_p6_182c70): FLT_MAX; a method of the class, so certain */
     /* 0xC */ s32 field_0xC;  /* reader: UpdateJtPipeLook (tests it for 0 before adding a safe point) */
@@ -113,7 +113,7 @@ struct OIDREF {
 /* a lift point, an ATTACHPT (its constructor func_00184268 calls the AttachPt one; LiftPt_OnGrab hands the grabber to StartMurrayLift) */
 struct LIFTPT {
     struct ATTACHPT attachpt;
-    /* 0x180 */ s32 field_0x180;   /* func_00184380 passes it to func_001A6AF8 */
+    /* 0x180 */ s32 field_0x180;   /* func_00184380 passes it to FSoDescendsFrom */
     /* 0x184 */ struct OIDREF aref[3]; /* func_00184268 clears the ids (-1), func_001842B0 resolves them */
     /* 0x19C */ s32 oidLast;       /* func_00184268 (-1), func_00184380 compares it with the other object's member.field_0x14 */
 };
@@ -277,9 +277,9 @@ struct GRAB {
 #endif
 
 /* the three lists of attachments by kind (OnAdd appends, OnRemove removes) */
-extern struct DL B_003E13F0; /* ATTACHCRV */
-extern struct DL B_003E13FC; /* ATTACHCYL */
-extern struct DL B_003E1408; /* ATTACHFLAT */
+extern struct DL g_sw_dlAttachCrv; /* ATTACHCRV */
+extern struct DL g_sw_dlAttachCyl; /* ATTACHCYL */
+extern struct DL g_sw_dlAttachFlat; /* ATTACHFLAT */
 extern struct DL B_003E1414; /* ATTACHPT */
 extern struct DL B_003E1438; /* ATTACHZONE */
 

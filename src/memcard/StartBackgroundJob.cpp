@@ -42,6 +42,6 @@ void StartBackgroundJob(MEMCARD *card, MCPMFARG startCallback)
     param.priority = MEMCARD_THREAD_PRIORITY;
     int threadId = CreateThread(&param);
     card->threadId = threadId;
-    B_004425D0.memcard = threadId;
+    g_threadids.memcard = threadId;
     func_002355E0(card->threadId, card);
 }

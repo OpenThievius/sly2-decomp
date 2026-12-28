@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "palette.h"
 #include "alloc.h"
-extern "C" int B_003DCFF8;
-extern "C" PALETTE *B_003DCFFC;
+extern "C" int g_cpalette;
+extern "C" PALETTE *g_apalette;
 extern "C" int B_003DCF9C;
 extern "C" int ReadBufferedU16(void *);
 extern "C" void *AllocateZeroedBackMemory(ALLOCREQ *);
@@ -10,17 +10,17 @@ extern "C" void func_001EA8A8(void *, PALETTE *);
 
 extern "C" void func_001EAE40(void *pbis)
 {
-    B_003DCFF8 = ReadBufferedU16(pbis);
+    g_cpalette = ReadBufferedU16(pbis);
     ALLOCREQ request;
-    request.cb = B_003DCFF8 * sizeof(PALETTE);
+    request.cb = g_cpalette * sizeof(PALETTE);
     request.cbAlign = 0x10;
-    B_003DCFFC = (PALETTE *)AllocateZeroedBackMemory(&request);
+    g_apalette = (PALETTE *)AllocateZeroedBackMemory(&request);
     B_003DCF9C = 0;
-    for (int ipalette = 0; ipalette < B_003DCFF8; ipalette++) {
-        func_001EA8A8(pbis, &B_003DCFFC[ipalette]);
-        if (B_003DCFFC[ipalette].kind == 1)
+    for (int ipalette = 0; ipalette < g_cpalette; ipalette++) {
+        func_001EA8A8(pbis, &g_apalette[ipalette]);
+        if (g_apalette[ipalette].kind == 1)
             B_003DCF9C += 1;
     }
-    if (B_003DCF9C < B_003DCFF8 - B_003DCF9C)
-        B_003DCF9C = B_003DCFF8 - B_003DCF9C;
+    if (B_003DCF9C < g_cpalette - B_003DCF9C)
+        B_003DCF9C = g_cpalette - B_003DCF9C;
 }

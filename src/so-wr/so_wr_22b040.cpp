@@ -23,7 +23,7 @@ enum WipeState {
 };
 
 #ifndef __mips__
-extern "C" char B_003DD490[];
+extern "C" char g_sw[];
 #endif
 
 INCLUDE_ASM(0X22B040);
@@ -49,7 +49,7 @@ void* InitWipe(SCREENWIPE* wipe)
     return wipe;
 }
 
-extern "C" char B_003DD490[];
+extern "C" char g_sw[];
 
 extern "C" void SetSwLoadRequest(SW *psw, LOADREQ *preq);
 
@@ -73,7 +73,7 @@ extern "C" void SetWipeWipes(SCREENWIPE *wipe, int newState)
             wipe->blot->Select(BLOT_LABEL_APPEAR);
             break;
         case WIPE_STATE_COVERED:
-            SetSwLoadRequest((SW *)B_003DD490, &wipe->request);
+            SetSwLoadRequest((SW *)g_sw, &wipe->request);
             wipe->hasRequest = 0;
             memset(&wipe->request, 0, sizeof(wipe->request));
             break;
@@ -121,7 +121,7 @@ extern "C" void SetWipeWipes(SCREENWIPE *, int);
 #ifdef __mips__
 extern "C" LEVELID B_003E10D0;
 #else
-#define B_003E10D0 ((*(SW *)&B_003DD490).level)
+#define B_003E10D0 ((*(SW *)&g_sw).level)
 #endif
 
 // Keeps a load request and starts the wipe that will send it out; with no such blot the request goes out at once. A wipe already
@@ -137,10 +137,10 @@ extern "C" void ActivateWipe(SCREENWIPE *wipe, LOADREQ *request, int blotId, int
             request->grf |= LOAD_FLAG_SAME_LEVEL;
         else
             request->grf &= ~LOAD_FLAG_SAME_LEVEL;
-        void *found = PloFindSwObject_thunk((SW *)B_003DD490, 0x405, blotId, 0);
+        void *found = PloFindSwObject_thunk((SW *)g_sw, 0x405, blotId, 0);
         wipe->blot = (BLOT *)found;
         if (found == 0) {
-            SetSwLoadRequest((SW *)B_003DD490, request);
+            SetSwLoadRequest((SW *)g_sw, request);
             return;
         }
         wipe->hasRequest = 1;
@@ -159,11 +159,11 @@ LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 
 s32 SetWipeWipes_22B420(SCREENWIPE *, s32);
 
-extern s32 B_003DD490_22B420;
+extern s32 g_sw_22B420;
 
 // After a level load: finds the blot again in the new level and uncovers the screen.
 void PostLoadWipe(SCREENWIPE *wipe) {
-    void *found = PloFindSwObject_thunk((SW *)&B_003DD490_22B420, 0x405, wipe->blotId, 0);
+    void *found = PloFindSwObject_thunk((SW *)&g_sw_22B420, 0x405, wipe->blotId, 0);
     wipe->blot = (BLOT *)found;
     if ((found == 0) || (wipe->state != WIPE_STATE_COVERED)) {
         SetWipeWipes_22B420(wipe, WIPE_STATE_IDLE);
@@ -200,34 +200,34 @@ extern "C" void RequestTransition(SW *sw, void *level, int spawnId, int spawnPar
 }
 
 extern "C" {
-extern s32 B_002DD2E0;
-extern s32 B_002DD2E4;
-extern s32 B_002DD2E8;
-extern s32 B_002DD2EC;
-extern s32 B_002DD2F0;
-extern s32 B_002DD2F4;
+extern s32 g_cinitSlotheapPair;
+extern s32 g_cinitSlotheapVarb;
+extern s32 g_cinitSlotheapFrame;
+extern s32 g_cinitSlotheapProc;
+extern s32 g_cinitSlotheapSidebag;
+extern s32 g_cinitSlotheapMethod;
 
 // The static initializer: counts this module in as a user of each script node heap; the first user creates the heap.
 void func_0022B5C0(s32 initialize, s32 priority) {
     if ((priority == STATIC_INIT_PRIORITY) && (initialize != 0)) {
         InitWipe((SCREENWIPE *)B_00443740);
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+        if (++g_cinitSlotheapPair == 1) {
+            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);
         }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapVarb == 1) {
+            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+        if (++g_cinitSlotheapFrame == 1) {
+            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, 0x10);
         }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapProc == 1) {
+            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+        if (++g_cinitSlotheapSidebag == 1) {
+            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+        if (++g_cinitSlotheapMethod == 1) {
+            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

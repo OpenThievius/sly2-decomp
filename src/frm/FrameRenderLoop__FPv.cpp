@@ -5,7 +5,7 @@
 #define FRAME_COUNT 2
 #define FRAME_GRF_BLEND_PREVIOUS 1 // FRM::grf
 
-extern FRM B_002DEA50[FRAME_COUNT];
+extern FRM g_afrm[FRAME_COUNT];
 extern unsigned B_002DEB0C; // the next frame to render
 extern FRM *g_2deb14;       // the frame being rendered, or the last one
 extern int g_2deb18;        // the semaphore that counts frames ready to render
@@ -32,7 +32,7 @@ extern "C" void FrameRenderLoop__FPv(void *argument)
     for (;;) {
         g_2deb20 = 1;
         WaitSema(g_2deb18);
-        g_2deb14 = &B_002DEA50[B_002DEB0C];
+        g_2deb14 = &g_afrm[B_002DEB0C];
         g_2deb20 = 0;
         B_002DEB0C += 1;
         if (B_002DEB0C >= FRAME_COUNT)

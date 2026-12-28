@@ -22,7 +22,7 @@ s128 PosLoWorld(LO *plo);
 QW ConvertXfPos(XF *, XF *, QW);
 void *AllocateZeroedFrontMemory(ALLOCREQ *);
 void *memset(void *, int, unsigned);
-extern SW B_003DD490;
+extern SW g_sw;
 extern float D_002C3610;
 extern QW RO_002A2DF0;
 extern QW RO_002A2E00;
@@ -67,7 +67,7 @@ extern "C" void BuildLaserBeams(LASER *plaser)
             SEG *pseg = &pbeam->aseg[iseg];
             pseg->nState = -1;
             if (pseg->oid != -1) {
-                LO *plo = PloFindSwObject_thunk(&B_003DD490, 1, pseg->oid, plaser);
+                LO *plo = PloFindSwObject_thunk(&g_sw, 1, pseg->oid, plaser);
                 if (plo != 0) {
                     if (FIsBasicDerivedFrom(plo, 0xA)) {
                         CRV *pcrv = (CRV *)plo;

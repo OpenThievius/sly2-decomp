@@ -6,17 +6,17 @@
 #include "carrythrow.h"
 #ifndef __mips__
 #include "sw.h"
-extern SW B_003DD490;
+extern SW g_sw;
 #endif
 extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
 /* what bevy_camera_follow_activity takes; UseSlyGadget puts the gadget used in it */
 struct ACT { u8 unknown_0x0[0xC]; int gadget; };
-extern ACT B_002DEB30;
+extern ACT g_jobmgr;
 #ifdef __mips__
 extern float B_003E1BEC;
 #else
-#define B_003E1BEC (*(float *)&B_003DD490.sTimeScale)
+#define B_003E1BEC (*(float *)&g_sw.sTimeScale)
 #endif
 extern float D_002BF3EC;
 extern float D_002BF3F0;
@@ -43,12 +43,12 @@ void StartAttach(ATTACH *pattach, unsigned kind, LO *ptarget, s32 imember);
 struct COUNTEDOBJ;
 void VirtualRefPtr_Assign(COUNTEDOBJ **ppobj, COUNTEDOBJ *pobj);
 void func_00141D38(JT *, int);
-void func_0018D698(LO *, GADGETSLOT *, LO *);
+void SetGadgetSlotLo(LO *, GADGETSLOT *, LO *);
 }
 extern "C" void UseSlyGadget(SLY *psly, int gadget)
 {
-    B_002DEB30.gadget = gadget;
-    bevy_camera_follow_activity(&B_002DEB30, 0x3C, psly);
+    g_jobmgr.gadget = gadget;
+    bevy_camera_follow_activity(&g_jobmgr, 0x3C, psly);
     switch (gadget) {
     case 29: {
         SpendJtGadgetPower(psly, gadget);
@@ -95,7 +95,7 @@ extern "C" void UseSlyGadget(SLY *psly, int gadget)
         pgadget->gadget = pslot->gadget;
         if (FGadgetObjKept((GADGETOBJ *)pgadget)) {
             pgadget->powner = psly;
-            func_0018D698(psly, pslot, (LO *)pgadget);
+            SetGadgetSlotLo(psly, pslot, (LO *)pgadget);
         }
         psly->pgadgetLeased = (GADGETOBJ *)pgadget;
         GrfbtnJtGadget(psly, gadget);

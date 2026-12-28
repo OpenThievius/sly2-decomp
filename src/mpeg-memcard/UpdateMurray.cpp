@@ -35,12 +35,12 @@ void UpdateZapPost(JTZAP *pzap);
 struct JMPSTEER;
 void bevy_player_p18_gadget_glide_steer(JMPSTEER *pjmp);
 struct LOOKATGOAL;
-void func_0012D108(LOOKATGOAL *plookat, QW pos);
+void SetAct1Target(LOOKATGOAL *plookat, QW pos);
 struct JT;
 int func_001430C8(JT *pjt);
 void func_001B90B8(MURRAY *pmurray);
-QW func_00204E38(float t, void *plo, ASEGA *asega);
-extern char B_003DD490;
+QW VelLoFromAsega(float t, void *plo, ASEGA *asega);
+extern char g_sw;
 extern QW D_002C08F0;
 extern float D_FLT_002C08E4;
 extern QW RO_002A2DE0;
@@ -60,7 +60,7 @@ extern "C" void UpdateMurray(MURRAY *pmurray)
         return;
     if (pmurray->field_0x190C != 0 && FAsegaGone(pmurray->field_0x190C) != 0)
         ReleaseAsegaHandle(&pmurray->field_0x190C);
-    BuildJtTargetList(&B_003DD490, pmurray, 0xF8FA);
+    BuildJtTargetList(&g_sw, pmurray, 0xF8FA);
     UpdateMurrayBinoc(pmurray);
     UpdateMurrayActive(pmurray);
     switch (pmurray->state) {
@@ -91,12 +91,12 @@ extern "C" void UpdateMurray(MURRAY *pmurray)
         break;
     case 17: {
         ASEGA *pasega = (ASEGA *)pmurray->field_0x1030;
-        SetVelGoalReversed(pmurray, func_00204E38(pasega->tLocal, pmurray, pasega));
+        SetVelGoalReversed(pmurray, VelLoFromAsega(pasega->tLocal, pmurray, pasega));
         break;
     }
     case 18: {
         ASEGA *pasega = (ASEGA *)pmurray->field_0x1030;
-        QW velocity = func_00204E38(pasega->tLocal, pmurray, pasega);
+        QW velocity = VelLoFromAsega(pasega->tLocal, pmurray, pasega);
         VectorHolder scale = VectorHolderFromFloat(-1.0f);
         pmurray->velGoal = VectorScaleX(velocity, scale.m_q);
         SetAsegaSpeed((ASEGA *)pmurray->field_0x1030, pmurray->pjoy->uStick);
@@ -108,15 +108,15 @@ extern "C" void UpdateMurray(MURRAY *pmurray)
     UpdateZapPost((JTZAP *)pmurray->PvZap());
     if (pmurray->psoDropped != 0 && pmurray->field_0x1434 + 0.1f < g_2dded0.t) {
         OXA *poxaDropped = pmurray->psoDropped->poxa;
-        if (poxaDropped == 0 || FPoxaPairInteracts(&B_003DD490, pmurray->poxa, poxaDropped) == 0)
+        if (poxaDropped == 0 || FPoxaPairInteracts(&g_sw, pmurray->poxa, poxaDropped) == 0)
             pmurray->psoDropped = 0;
         if (pmurray->psoDropped == 0)
-            RecalcSwOxfFilterForObject((SW *)&B_003DD490, pmurray);
+            RecalcSwOxfFilterForObject((SW *)&g_sw, pmurray);
     }
     if (pmurray->field_0x1ACC != 0) {
         if (g_2dded0.t - pmurray->field_0x1AC8 < D_FLT_002C08E4)
-            func_0012D108((LOOKATGOAL *)pmurray->field_0x1ACC, D_002C08F0);
+            SetAct1Target((LOOKATGOAL *)pmurray->field_0x1ACC, D_002C08F0);
         else
-            func_0012D108((LOOKATGOAL *)pmurray->field_0x1ACC, RO_002A2DE0);
+            SetAct1Target((LOOKATGOAL *)pmurray->field_0x1ACC, RO_002A2DE0);
     }
 }

@@ -4,10 +4,10 @@
 #include "step.h"
 extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" {
-void func_00174B28(struct GOALANIM *goal);
+void GoalAnim_Deactivate(struct GOALANIM *goal);
 
 void func_00175090(GOALANIM *pgoal) {
-    func_00174B28(pgoal);
+    GoalAnim_Deactivate(pgoal);
     STEP *pstep = pgoal->pstep;
     SetXfKind(pstep, pstep->pxfLinear, 2);
     if (pgoal->ptarget == 0) {

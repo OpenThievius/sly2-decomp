@@ -49,7 +49,7 @@ int ReadBufferedU8(BufferedStream *stream);
 int ReadBufferedS16(BufferedStream *stream);
 void ReadBufferedVector3(Bis *, void *);
 void *AllocateZeroedFrontMemory(ALLOCREQ *);
-ACTREF *func_0012DD28(ALO *palo, XF *pxf, int priority, ACT *pactRef);
+ACTREF *CreateXfActref(ALO *palo, XF *pxf, int priority, ACT *pactRef);
 }
 
 static inline XF *ReadXf(ALO *palo, Bis *pbis)
@@ -79,8 +79,8 @@ extern "C" void LoadAloIkLimbs(ALO *palo, Bis *pbis)
         plimb->xf0 = ReadXf(palo, pbis);
         ReadBufferedVector3(pbis, &plimb->posTarget);
         InitIkLimb(plimb);
-        func_0012DD28(palo, plimb->pxfUpper, -1, (ACT *)plimb);
-        func_0012DD28(palo, plimb->pxfLower, -1, (ACT *)plimb);
+        CreateXfActref(palo, plimb->pxfUpper, -1, (ACT *)plimb);
+        CreateXfActref(palo, plimb->pxfLower, -1, (ACT *)plimb);
     }
 }
 
@@ -141,7 +141,7 @@ extern "C" void InitIkLimb(IKLIMB *plimb)
     plimb->axisBend = ConvertXfVec(0, plimb->pxfLower->pxfParent, plimb->axisBend);
 }
 
-extern SW B_003DD490;
+extern SW g_sw;
 extern "C" {
 float acosf(float);
 QW ConvertXfVec(XF *, XF *, QW);
@@ -208,43 +208,43 @@ extern "C" void SolveIkLimb(void *, IKLIMB *plimb)
     MATRIX3Q matTwist;
     matTwist = LoadRotateMatrixRad(Normalize(ConvertXfVec(0, plimb->pxfUpper->pxfParent, dirTarget)), plimb->radTwist);
     SetXfMat(plimb->pxfUpper, TransformRows3(*(MATRIX3Q *)&plimb->matUpper, TransformRows3(matSwing, matTwist)));
-    int generation = ++B_003DD490.generation;
+    int generation = ++g_sw.generation;
     plimb->pxfLower->generation = plimb->pxfUpper->generation = generation;
 }
 
 extern "C" {
 
-extern s32 B_002DD2E0;
+extern s32 g_cinitSlotheapPair;
 
-extern s32 B_002DD2E4;
+extern s32 g_cinitSlotheapVarb;
 
-extern s32 B_002DD2E8;
+extern s32 g_cinitSlotheapFrame;
 
-extern s32 B_002DD2EC;
+extern s32 g_cinitSlotheapProc;
 
-extern s32 B_002DD2F0;
+extern s32 g_cinitSlotheapSidebag;
 
-extern s32 B_002DD2F4;
+extern s32 g_cinitSlotheapMethod;
 
 void StaticInitSlotheaps_186ed8(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+        if (++g_cinitSlotheapPair == 1) {
+            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);
         }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapVarb == 1) {
+            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+        if (++g_cinitSlotheapFrame == 1) {
+            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, 0x10);
         }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapProc == 1) {
+            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+        if (++g_cinitSlotheapSidebag == 1) {
+            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+        if (++g_cinitSlotheapMethod == 1) {
+            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

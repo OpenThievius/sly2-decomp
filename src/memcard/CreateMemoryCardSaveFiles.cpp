@@ -19,7 +19,7 @@ int CreateSaveDirectory(SAVE *);
 int InitAndWriteSaveSlot(SAVE *, SLOT *);
 s32 DeleteMemcardFile(SAVE *, const char *);
 void SetMemoryCardDisplayMode(MEMCARDMENU *, int);
-extern MEMCARDMENU B_002E6550;
+extern MEMCARDMENU g_memcardmenu;
 extern const MOVIE RO_002A38E8;    /* where the icon is on the disc */
 extern const char RO_002A6BB0[];   /* the save directory */
 extern const char RO_002A6BC8[];   /* the title file in it */
@@ -96,7 +96,7 @@ extern "C" int CreateMemoryCardSaveFiles(SAVE *save)
         }
     }
     if (error != MEMORY_CARD_OK)
-        SetMemoryCardDisplayMode(&B_002E6550, CARD_MENU_PHASE_FAILED);
+        SetMemoryCardDisplayMode(&g_memcardmenu, CARD_MENU_PHASE_FAILED);
 done:
     return error;
 }

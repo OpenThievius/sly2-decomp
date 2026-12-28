@@ -2,7 +2,7 @@
 /* CM, the camera manager, and CPP, the priority of its policy records. C++ only (include/cplcy.h has CPLCY, the policy classes
    and the C view of CM).
 
-   CM: one static global at 0x2DDF40 (B_002DDF40), built by CM_Construct (0x14D3D8) and torn down by CM_Destruct, which ends in
+   CM: one static global at 0x2DDF40 (g_cm), built by CM_Construct (0x14D3D8) and torn down by CM_Destruct, which ends in
    BASIC_Destruct: a BASIC (lo.h) with its own vtable at 0x2CA4D0 (slots 1 to 6, slot 6 func_00114280). Its methods are the
    functions of retail's file 0x14D470-0x14FAC8 (src/new_14d1d0/new_14d1d0_14d470.cpp). Its policy members, 0x3A0 to 0x618, are
    the objects CM_Construct initialises in turn (InitCpman, InitCptn, InitCplook, InitCplcyCamobj, func_00151208, func_00151610,
@@ -143,7 +143,7 @@ struct CM : BASIC {
     /* 0x624 */ f32 sStereoTarget; /* UpdateCmLast; bevy_camera_cm_14d650: 10.0 */
 };
 
-extern "C" CM B_002DDF40; /* the camera manager */
+extern "C" CM g_cm; /* the camera manager */
 
 #if defined(__mips__)
 typedef char check_CPDEFI_size[(sizeof(CPDEFI) == 0x50) ? 1 : -1];

@@ -7,7 +7,7 @@
 #include "xf.h"
 extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 extern "C" void RemeasureRopeSim(struct ROPESIM *prope);
-extern "C" XF D_002C44F0;
+extern "C" XF g_xfIdentity;
 
 static inline QW TransformPointByMatrix(QW v, const MATRIX4 &matrix)
 {
@@ -41,8 +41,8 @@ extern "C" ROPESIM *ConstructRopeSim(ROPESIM *prope, CRV *pcrv)
     MATRIX4 *pmatWorld = (MATRIX4 *)pcrvRope->PmatWorld();
     for (int icv = 0; icv < prope->pcrv->ccv; icv++)
         prope->apos[icv] = TransformPointByMatrix(prope->pcrv->apos[icv], *pmatWorld);
-    prope->pxfEnd = &D_002C44F0;
-    prope->pxfStart = &D_002C44F0;
+    prope->pxfEnd = &g_xfIdentity;
+    prope->pxfStart = &g_xfIdentity;
     CRV *pcrvEnd = prope->pcrv;
     if (pcrvEnd->ccv > 0) {
         QW *apos = prope->apos;

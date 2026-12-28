@@ -79,7 +79,7 @@ static inline QW VectorScaleXByReference(const QW &v, QW s)
 }
 
 /* vmul.xy: lanes x and y of `first` times those of `second`; lanes z and w of the result are not written. With SumXyInX and SqrtX it
-   is the distance in the xy plane (FSeqnodeRecordDone, GoalGoto_Replan, func_00173A68, AdjustSlyNewXp) */
+   is the distance in the xy plane (FSeqnodeRecordDone, GoalGoto_Replan, UpdateGuardSpawner, AdjustSlyNewXp) */
 static inline QW VectorMultiplyXy(QW first, QW second)
 {
     QW product;
@@ -113,7 +113,7 @@ static inline QW DotProductXy(QW first, QW second)
 
 /* vmul.xy then vaddy.x: x*x + y*y in lane x, the squared length in the xy plane. A pair without ACC or Q between them, allowed as one
    helper by ruling (Theo, 2026-11-12): retail has the two instructions adjacent in all four users (FSeqnodeRecordDone, GoalGoto_Replan,
-   func_00173A68, AdjustSlyNewXp), and as two helpers GCC schedules a load between them (AdjustSlyNewXp: 7 with the pair split, 0
+   UpdateGuardSpawner, AdjustSlyNewXp), and as two helpers GCC schedules a load between them (AdjustSlyNewXp: 7 with the pair split, 0
    with this). Lanes y, z and w of the result are not meaningful. */
 static inline QW SquaredLengthXy(QW v)
 {
@@ -128,7 +128,7 @@ static inline QW SquaredLengthXy(QW v)
    ACC, then vmaddw with vf0's w = 1). Lane w of the result is not written: it keeps what its register held (GCC's choice, as in
    retail, where it is a new register, or that of v or of a row whose value dies there). The rows come first in the operand list, as in
    TransformVector: GCC then allocates retail's registers (ConstructRopeSim 8 to 0 and func_001BCAC0 stays 0; func_001681F8 136 to 128,
-   func_001CC5E8 70 to 69, func_00203E08 35 to 31). func_00169198, func_001CC5E8, BuildLaserBeams */
+   Carry_InitReach 70 to 69, func_00203E08 35 to 31). func_00169198, Carry_InitReach, BuildLaserBeams */
 static inline QW TransformPoint(QW v, QW row0, QW row1, QW row2, QW row3)
 {
     QW point;

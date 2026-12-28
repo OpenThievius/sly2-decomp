@@ -7,7 +7,7 @@
 struct CFrame;
 struct GEOM;
 struct SO;
-extern SW B_003DD490;
+extern SW g_sw;
 extern "C" {
 void IntersectSwBoundingSphere(SW *, QW, int (*)(void *, GEOM *), void *, int *, float, GEOM ***);
 extern "C" CRef RefFromAplo(int cplo, LO **aplo);
@@ -28,7 +28,7 @@ extern "C" CRef *RefOpFindObjectsInBoundingSphere(CRef *pret, int carg, CRef *ar
     else
         radius = aref[1].m_tag.m_g;
     CStackFrame_Construct(&frame);
-    IntersectSwBoundingSphere(&B_003DD490, *(QW *)aref[0].m_tag.m_pvector, 0, 0, &cgeom, radius, &ageom);
+    IntersectSwBoundingSphere(&g_sw, *(QW *)aref[0].m_tag.m_pvector, 0, 0, &cgeom, radius, &ageom);
     ExtractUniqueSosFromGeoms(cgeom, ageom, &cso, &apso);
     {
         CRef refList = RefFromAplo(cso, (LO **)apso);

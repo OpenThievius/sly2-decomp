@@ -10,7 +10,7 @@ struct GEOM;
 struct SO;
 extern "C" GEOM *PpartFindAlo(SO *pso, int alo);
 extern "C" void CloneStepHullGeom(STEP *, void *);
-extern "C" void func_001F2AD0(STEP *, void *);
+extern "C" void HideSoGeom(STEP *, void *);
 extern "C" void GoalStack_AllocGoals(GOALSTACK *);
 extern "C" void PostStepLoad(STEP *pstep)
 {
@@ -23,7 +23,7 @@ extern "C" void PostStepLoad(STEP *pstep)
         pstep->pasegDefault = pgeom;
         if (pgeom != 0) {
             CloneStepHullGeom(pstep, pgeom);
-            func_001F2AD0(pstep, pstep->pasegDefault);
+            HideSoGeom(pstep, pstep->pasegDefault);
         }
     }
     GoalStack_AllocGoals(pstep->pgoalstack());

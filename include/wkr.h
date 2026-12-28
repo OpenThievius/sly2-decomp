@@ -10,7 +10,7 @@
 struct WKR {
     /* 0x0 */ struct SO *psoSource;  /* PaloAbsorbWkr (it skips a record of the same source), func_001F7410, func_001F7950 */
     /* 0x4 */ void *ppartSource;     /* PaloAbsorbWkr compares it like the source; func_001F7410 sets the shape that took the hit */
-    /* 0x8 */ struct LO *ploTarget;  /* PaloAbsorbWkr hands it to func_001A5BF0; func_001F7410 (PaloFindWkrAbsorber's result), func_001F7950 set it */
+    /* 0x8 */ struct LO *ploTarget;  /* PaloAbsorbWkr hands it to PsoFromLo; func_001F7410 (PaloFindWkrAbsorber's result), func_001F7950 set it */
     /* 0xC */ s32 grftak;   /* FIsGuardWkrLethal switches on it (0, 1, 0x80000, 0x100000 are not lethal); func_001F7950 sets 0x20000 or 0x40000;
                                FAbsorbHbskWkr passes its address on */
     /* 0x10 */ s32 damage;  /* FIsGuardWkrLethal tests -damage against the guard's field_0x338; func_001F7950 sets it */

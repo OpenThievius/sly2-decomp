@@ -13,6 +13,6 @@ void ResetFrameHeap(void) {
     B_002DD2A8 = 0;
     B_002DD2AC = 0;
     B_002DD2A4 = 0;
-    ResetSlotheap(&B_004520F8);
+    ResetSlotheap(&g_slotheapFrame);
 }
 }

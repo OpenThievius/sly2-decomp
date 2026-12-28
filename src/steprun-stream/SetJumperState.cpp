@@ -26,7 +26,7 @@ void EndJumperFlight(JUMPER *);
 struct SO;
 void RecalcSwOxfFilterForObject(SW *world, SO *object);
 struct ACTVAL;
-ACTVAL *func_0012DE58(float tGoal, ALO *palo, XF *pxf, int priority, QW posGoal, QW velGoal);
+ACTVAL *CreateXfActval(float tGoal, ALO *palo, XF *pxf, int priority, QW posGoal, QW velGoal);
 }
 extern "C" QW GetSoDvGravity(STEP *);
 extern "C" void SetSoDvGravity(STEP *, QW);
@@ -104,7 +104,7 @@ extern "C" void SetJumperState(JUMPER *pjumper, int js)
             vLand.m_q = ScaleAddX(velocity.m_q, vGrav.m_q, scale.m_q);
             QW pos = ConvertXfPos(0, pjumper->pso->pxfLinear->pxfParent, pjumper->posTarget);
             QW vel = ConvertXfVec(0, pjumper->pso->pxfLinear->pxfParent, vLand.m_q);
-            pjumper->plookat = (LOOKATGOAL *) func_0012DE58(pjumper->tLand, (ALO *)pjumper->pso, pjumper->pso->pxfLinear, 5, pos, vel);
+            pjumper->plookat = (LOOKATGOAL *) CreateXfActval(pjumper->tLand, (ALO *)pjumper->pso, pjumper->pso->pxfLinear, 5, pos, vel);
             pjumper->pso->grfso |= 0x4000000;
             RecalcSwOxfFilterForObject(&D_3DD490, pjumper->pso);
         }

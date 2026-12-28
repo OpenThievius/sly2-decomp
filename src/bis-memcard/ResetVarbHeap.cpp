@@ -14,6 +14,6 @@ void ResetVarbHeap(void)
     B_002DD298 = 0;
     B_002DD29C = 0;
     B_002DD294 = 0;
-    ResetSlotheap(&B_004520D0);
+    ResetSlotheap(&g_slotheapVarb);
 }
 }

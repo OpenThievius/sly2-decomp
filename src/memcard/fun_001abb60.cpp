@@ -8,7 +8,7 @@ extern "C" s32 PollMemoryCard(SAVE *);
 extern "C" s32 CreateSaveDirectory(SAVE *);
 extern "C" s32 WriteSaveSlot(SAVE *, SLOT *);
 extern "C" void SetMemoryCardDisplayMode(MEMCARDMENU *, s32);
-extern MEMCARDMENU B_002E6550;
+extern MEMCARDMENU g_memcardmenu;
 
 /* the card menu's phase (SetMemoryCardDisplayMode) */
 enum {
@@ -25,7 +25,7 @@ extern "C" s32 func_001ABB60(SAVE *save) {
         }
     }
     if (error != 0) {
-        SetMemoryCardDisplayMode(&B_002E6550, CARD_MENU_PHASE_FAILED);
+        SetMemoryCardDisplayMode(&g_memcardmenu, CARD_MENU_PHASE_FAILED);
     }
     return error;
 }

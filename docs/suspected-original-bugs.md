@@ -97,7 +97,7 @@ No check was made that shipped levels reach any of these.
 | `FindClosestScriptCmd` `0x170E90` (`jsg-jt/FindClosestScriptCmd.cpp`) | With no qualifying command, returns an unset record. | High |
 | `BindTextBinocReadout` `0x210FE0` (`po-screen/BindTextBinocReadout.cpp`) | The zoom is unset when the binocular phase is neither 0 nor 1. | High |
 | `func_001430C8` `0x1430C8` (`new_13f888/fun_001430c8.cpp`) | With no look target and look kind 1 or 2, the quadrant is unset. | Medium |
-| `func_001F7A68` `0x1F7A68` (`so-sm/so_sm_1f77c0.cpp`) | For an impact kind outside 0 to 3, the flags and damage written to the shapes are unset. | Medium |
+| `SetSoImpactKind` `0x1F7A68` (`so-sm/so_sm_1f77c0.cpp`) | For an impact kind outside 0 to 3, the flags and damage written to the shapes are unset. | Medium |
 | `ChooseSpawnPosition` `0x15A808` (`dzg-emitter/InitEmitb_file.cpp`) | A mesh emitter with no faces uses an unset face pointer. | High |
 | `func_0012C768` `0x12C768` (`new_12ae28/fun_0012c768.cpp`), and `bevy_anim_keys_axis_segment` | With no keys, the key index is unset but still used for any axis that has a table. | Medium |
 | `DrawFade` `0x15DD48` (`emitter-font/InitFade_file.cpp`) | At or past the end of all three legs, the colours and divisor are unset; `UpdateFade` normally removes the fade first. | Medium |

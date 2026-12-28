@@ -105,10 +105,10 @@ struct SLY : JT {
     /* 0x19AC */ f32 rBounds; /* UpdateJtBounds */
     /* 0x19B0 */ f32 tJtcsNext; /* SetJtJtcs */
     u8 unknown_0x19B4[0xC];
-    /* 0x19C0 to 0x19E0: transforms PostSlyLoad (15) finds in Sly's own XF pool with func_001F4C58 (its pool walks 0x100-byte XFs and
+    /* 0x19C0 to 0x19E0: transforms PostSlyLoad (15) finds in Sly's own XF pool with PxfFindSo (its pool walks 0x100-byte XFs and
        matches the oid at 0x9C and the kind at 0x94: oid and kind given) */
-    /* 0x19C0 */ struct XF *pxfCane; /* oid 0xC, kind 6 (was paloCane: func_001F4C58 returns an XF); SetJtJtcs reads its world position
-                                        (0x70), PostSlyLoad passes it to CreateXfActadj and func_0012DC18 */
+    /* 0x19C0 */ struct XF *pxfCane; /* oid 0xC, kind 6 (was paloCane: PxfFindSo returns an XF); SetJtJtcs reads its world position
+                                        (0x70), PostSlyLoad passes it to CreateXfActadj and CreateXfAct1 */
     /* 0x19C4 */ struct XF *field_0x19C4; /* oid 0xC, kind 1: PostSlyLoad builds alookat[2] on it */
     /* 0x19C8 */ struct XF *field_0x19C8; /* oid 0xD, kind 1: PostSlyLoad builds alookat[1] on it */
     /* 0x19CC */ struct XF *field_0x19CC; /* oid 0x1D, kind 6: PostSlyLoad */
@@ -122,17 +122,17 @@ struct SLY : JT {
                                                of its mask; UpdateJtStand passes [3] and [4] to RebuildJtXmg and FMatchJtXmg as ACTADJs */
     /* 0x19F8 */ struct ACTADJ *plookatBit6; /* PostSlyLoad (CreateXfActadj on pxfCane); SetJtLookats, bit 6 */
     /* 0x19FC */ struct ACTADJ *plookatBit5; /* PostSlyLoad (CreateXfActadj on apartHide[0]'s word 0x58); SetJtLookats, bit 5 */
-    /* 0x1A00 */ void *field_0x1A00; /* PostSlyLoad stores func_0012DC18's act on pxfCane and removes it from the transform (RemoveXfAct);
-                                        UpdateJtHangPose passes it to func_0012D108 */
+    /* 0x1A00 */ void *field_0x1A00; /* PostSlyLoad stores CreateXfAct1's act on pxfCane and removes it from the transform (RemoveXfAct);
+                                        UpdateJtHangPose passes it to SetAct1Target */
     /* 0x1A04 */ SWEEP asweep[4]; /* SetJtJtcs (states 4 to 7) */
     /* 0x1A74 */ struct ASEG *pasegJtcs8;
     /* 0x1A78 */ struct ASEG *pasegJtcs9;
     /* 0x1A7C */ struct ASEG *field_0x1A7C;   /* SetJtState (state 9) */
     /* 0x1A80 */ struct ASEG *field_0x1A80;   /* SetJtState (state 13) */
     /* 0x1A84 */ struct ASEG *pasegThrow; /* PresetSlyAccel (slot 70) and UpdateJtStateTransitions, state 14: TFindAsegLabel looks for label 0x16D in it */
-    /* 0x1A88 */ void *field_0x1A88; /* SetJtJtcs: func_001F2AD0 */
+    /* 0x1A88 */ void *field_0x1A88; /* SetJtJtcs: HideSoGeom */
     u8 unknown_0x1A8C[0x4];
-    /* 0x1A90 */ s32 field_0x1A90;            /* SetJtState passes it to func_001F2A60 on leaving state 9 */
+    /* 0x1A90 */ s32 field_0x1A90;            /* SetJtState passes it to ShowSoGeom on leaving state 9 */
     u8 unknown_0x1A94[0x10];
     /* 0x1AA4 */ f32 field_0x1AA4; /* func_0018A428 (50) */
     /* 0x1AA8 */ struct LO *field_0x1AA8;     /* SetJtState: sent an empty message as the jump state is left */
@@ -185,7 +185,7 @@ struct SLY : JT {
     u8 unknown_0x1F9C[0x4];
     /* 0x1FA0 */ QW rideOffset; /* SetJtRideOffset (slyview.h) */
     union {
-        /* 0x1FB0 */ GADGETSLOT aslotSly[4]; /* the four gadget slots (0xC bytes each, JT::aslot's layout): func_0018D6F8 maps gadgets 0x1A, 0x25, 0x26 and 0x29 to them; HandleSlyMessage (Sly slot 5) reads each slot's plo and passes the slot to func_0018D698 */
+        /* 0x1FB0 */ GADGETSLOT aslotSly[4]; /* the four gadget slots (0xC bytes each, JT::aslot's layout): func_0018D6F8 maps gadgets 0x1A, 0x25, 0x26 and 0x29 to them; HandleSlyMessage (Sly slot 5) reads each slot's plo and passes the slot to SetGadgetSlotLo */
         struct {
             /* 0x1FB0 */ s32 field_0x1FB0; /* InitSly (slot 7) sets 0x1A; four records of 0xC bytes follow, their first word set by it */
             u8 unknown_0x1FB4[0x8];

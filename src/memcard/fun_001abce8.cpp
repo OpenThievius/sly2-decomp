@@ -4,7 +4,7 @@
 #include "memcard.h"
 #include "savevars.h"
 
-extern SW B_003DD490;
+extern SW g_sw;
 
 extern "C" {
 void StoreAudioModeInSave();
@@ -12,7 +12,7 @@ extern MCPMFCONSTANT g_2a6c88;
 /* Snapshots the game into the current slot and starts the autosave job (func_001ABBE0). */
 void func_001ABCE8(SAVE *save) {
     StoreAudioModeInSave();
-    SnapshotSaveData(&B_003DD490.savevars, &save->pslotCur->data);
+    SnapshotSaveData(&g_sw.savevars, &save->pslotCur->data);
     StartBackgroundJob(&save->mc, MCPMF_ARG(g_2a6c88));
 }
 }

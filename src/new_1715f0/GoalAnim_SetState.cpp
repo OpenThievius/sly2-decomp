@@ -15,7 +15,7 @@ extern "C" {
 s32 FIsGuardInSgs(STEPGUARD *, s32);
 void StartAnimref(ANIMREF *, STEPGUARD *, s32, f32);
 void StopAnimref(ANIMREF *);
-void func_001EF038(GOAL *goal);
+void Goal_MarkInactive(GOAL *goal);
 void func_00209788(void *, GOALANIM *);
 struct GUARDHEADING;
 void func_00209790(GUARDHEADING *pheading, struct GOALANIM *pgoal);
@@ -40,7 +40,7 @@ extern "C" void GoalAnim_SetState(GOALANIM *goal, s32 state)
             return;
         }
         case 1:
-            func_001EF038(goal);
+            Goal_MarkInactive(goal);
             if (goal->panimref != 0) {
                 if (goal->panimref->kind == 0 && FIsGuardInSgs(((STEPGUARD *)goal->pstep), 9) != 0) {
                     ANIMREF *animref = goal->panimref;

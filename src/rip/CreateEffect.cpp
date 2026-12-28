@@ -9,14 +9,14 @@ extern "C" {
 RIPG *PripgNew(void *, int);
 RIP *ConstructEffectOfKind(void *, int);
 struct DL;
-extern char B_003DD490[];
+extern char g_sw[];
 }
 
 /* Makes an effect of a kind and adds it to an owner, the world's shared one when none is given; 0 when there is no room. */
 extern "C" RIP *CreateEffect(SW *world, int kind, RIPG *owner)
 {
     if (owner == 0) {
-        owner = PripgNew(B_003DD490, 0);
+        owner = PripgNew(g_sw, 0);
         if (owner == 0)
             return 0;
     }

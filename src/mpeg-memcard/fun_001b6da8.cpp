@@ -17,7 +17,7 @@ ASEGEVENT *PeaFindAsegLabel(ASEG *paseg, int id);
 void RetractAsega(ASEGA *pasega);
 void SeekAsega(ASEGA *pasega, int seek, float dtLocal, float svtLocal);
 }
-extern SW B_003DD490;
+extern SW g_sw;
 extern float D_002C09A8;
 extern QW g_2a2dc0;
 
@@ -37,7 +37,7 @@ extern "C" void func_001B6DA8(MURRAY *pmurray, int state)
     case 0:
         break;
     case -1:
-        FreeSwMqList__FP2SWP2MQ(&B_003DD490, pmurray->field_0x13E4);
+        FreeSwMqList__FP2SWP2MQ(&g_sw, pmurray->field_0x13E4);
         pmurray->field_0x13E4 = 0;
         break;
     case 1: {
@@ -74,7 +74,7 @@ extern "C" void func_001B6DA8(MURRAY *pmurray, int state)
                 PaloAbsorbWkr(&wkr);
             }
         }
-        FreeSwMqList__FP2SWP2MQ(&B_003DD490, pmurray->field_0x13E4);
+        FreeSwMqList__FP2SWP2MQ(&g_sw, pmurray->field_0x13E4);
         pmurray->field_0x13E4 = 0;
         ASEGEVENT *ptLabel = PeaFindAsegLabel(((ASEGA *)pmurray->field_0x1030)->paseg, 0x1A5);
         if (ptLabel)

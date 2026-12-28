@@ -13,7 +13,7 @@
 extern "C" {
 void CopyQuadwords(s128 *destination, s128 *source, s32 count);
 DRAWENTRY *AddDrawEntry(void); // appends an entry to the list
-extern char B_002DF010[];             // the GIF packet that clears the depth buffer (BuildClearGifs)
+extern char g_gifsClearDepth[];             // the GIF packet that clears the depth buffer (BuildClearGifs)
 extern char B_00442210[];             // the GIF packet that sets the dither
 extern DMAS g_2dea28;
 }
@@ -60,7 +60,7 @@ static inline void EndPacket(DMAS *dmas, int *tag) {
 extern "C" void AddBlotSetupPacket(BLOT *blot)
 {
     int *tag = BeginPacket(&g_2dea28, B_00442210);
-    AddClear(&g_2dea28, B_002DF010);
+    AddClear(&g_2dea28, g_gifsClearDepth);
     AddFlushAndPad(&g_2dea28);
     EndPacket(&g_2dea28, tag);
     DRAWENTRY *entry = AddDrawEntry();

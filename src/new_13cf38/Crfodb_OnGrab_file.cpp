@@ -12,7 +12,7 @@
 #include "savevars.h"
 #ifndef __mips__
 #include "sw.h"
-extern SW B_003DD490;
+extern SW g_sw;
 #endif
 
 /* the HUD label shown when the carried loot may not be handed over (PAL's text ids are shifted) */
@@ -23,14 +23,14 @@ extern SW B_003DD490;
 #endif
 
 #ifdef __mips__
-extern int B_003E0F9C;
+extern int g_sw_pjobCurrent;
 #else
-#define B_003E0F9C (*(void * *)&B_003DD490.pjobCurrent)
+#define g_sw_pjobCurrent (*(void * *)&g_sw.pjobCurrent)
 #endif
 
-extern char B_003DA0C0[];
+extern char g_hudlabel[];
 
-extern char B_002DEB30[];
+extern char g_jobmgr[];
 
 extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
@@ -55,15 +55,15 @@ extern "C" void Crfodb_OnGrab(CRFODB *pcrfodb, JT *jt)
     LOOT *plootHeld = jt->plootHeld;
     if (plootHeld == 0 && plootCarried == 0)
         return;
-    if (plootCarried != 0 && B_003E0F9C != 0) {
+    if (plootCarried != 0 && g_sw_pjobCurrent != 0) {
         if (plootCarried->plootdefSel->fAllowed == 0) {
-            ShowHudLabel(B_003DA0C0, CRFODB_REFUSE_LABEL, 15.0f);
+            ShowHudLabel(g_hudlabel, CRFODB_REFUSE_LABEL, 15.0f);
             SetEmitterUnpositioned(NewEmitter(0x36), 0);
             return;
         }
     }
     if (pcrfodb->fAlert != 0 || (plootHeld != 0 && plootHeld->plootdefSel->field_0x14 != pcrfodb->kind)) {
-        bevy_camera_follow_activity(B_002DEB30, 0x32, pcrfodb);
+        bevy_camera_follow_activity(g_jobmgr, 0x32, pcrfodb);
         return;
     }
     if (pcrfodb->ploot != 0)
@@ -95,9 +95,9 @@ extern "C" SAVEPATH *func_002109B8(int irow);
 extern "C" SAVEPATH *PpathConcatStack(SAVEPATH *a, SAVEPATH *b);
 
 #ifdef __mips__
-extern "C" char B_003E0EA8[];
+extern "C" char g_sw_savevars[];
 #else
-#define B_003E0EA8 ((char *)&B_003DD490.savevars)
+#define g_sw_savevars ((char *)&g_sw.savevars)
 #endif
 
 static inline SYMTAB *PsymtabOfSave(char *save) { return &((SAVEVARS *)save)->symtab; }
@@ -109,8 +109,8 @@ extern "C" SAVEPATH *PpathCrfodbLoot(CRFODB *pcrfodb)
     int idLevel = IdCurrentLevel();
     if (idLevel == -1)
         idLevel = 0;
-    asym[0] = SymidFindSymtab(PsymtabOfSave(B_003E0EA8), "booty");
-    asym[1] = SymidFindSymtab(PsymtabOfSave(B_003E0EA8), "aoidAssembly");
+    asym[0] = SymidFindSymtab(PsymtabOfSave(g_sw_savevars), "booty");
+    asym[1] = SymidFindSymtab(PsymtabOfSave(g_sw_savevars), "aoidAssembly");
     asym[2] = pcrfodb->oid;
     path.csym = 3;
     path.asymid = asym;
@@ -122,7 +122,7 @@ extern "C" SAVEPATH *PpathCrfodbLoot(CRFODB *pcrfodb)
 
 static inline int GetSaveInt_13D248(void *path)
 {
-    CRef ref = RefGetGameSaveValue((SAVEPATH *)path, &B_003D4A60);
+    CRef ref = RefGetGameSaveValue((SAVEPATH *)path, &g_savedata);
     return ref.m_tag.m_n;
 }
 
@@ -156,7 +156,7 @@ extern "C" void Crfodb_SetLootId(CRFODB *pcrfodb, int idLoot)
         SetLootState(pcrfodb->ploot, LOOTS_GONE);
     CSTACKFRAME frame;
     CStackFrame_Construct(&frame);
-    B_003D4A60.SetInt(PpathCrfodbLoot(pcrfodb), idLoot);
+    g_savedata.SetInt(PpathCrfodbLoot(pcrfodb), idLoot);
     if (idLoot != -1)
         Crfodb_SpawnLoot(pcrfodb, 0);
     CStackFrame_Destructor(&frame, 2);
@@ -165,37 +165,37 @@ extern "C" void Crfodb_SetLootId(CRFODB *pcrfodb, int idLoot)
 extern "C" {
 
 /* the reference counts of the slot heaps: the first user of each creates it */
-extern s32 B_002DD2E0;
+extern s32 g_cinitSlotheapPair;
 
-extern s32 B_002DD2E4;
+extern s32 g_cinitSlotheapVarb;
 
-extern s32 B_002DD2E8;
+extern s32 g_cinitSlotheapFrame;
 
-extern s32 B_002DD2EC;
+extern s32 g_cinitSlotheapProc;
 
-extern s32 B_002DD2F0;
+extern s32 g_cinitSlotheapSidebag;
 
-extern s32 B_002DD2F4;
+extern s32 g_cinitSlotheapMethod;
 
 void StaticInitSlotheaps_13d400(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+        if (++g_cinitSlotheapPair == 1) {
+            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);
         }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapVarb == 1) {
+            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+        if (++g_cinitSlotheapFrame == 1) {
+            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, 0x10);
         }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapProc == 1) {
+            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+        if (++g_cinitSlotheapSidebag == 1) {
+            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+        if (++g_cinitSlotheapMethod == 1) {
+            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

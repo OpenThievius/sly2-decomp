@@ -583,7 +583,7 @@ extern "C" void func_001A3630();
 extern "C" void func_001A6260();
 extern "C" void func_001A63B0();
 extern "C" void func_001A6C90();
-extern "C" void func_001A6CA8();
+extern "C" void SetAloFreezeMode();
 extern "C" void func_001A6E38();
 extern "C" void func_001A6E70();
 extern "C" void func_001BBA60();
@@ -621,7 +621,7 @@ extern "C" void func_001F4898();
 extern "C" void func_001F4930();
 extern "C" void func_001F6918();
 extern "C" void func_001F6960();
-extern "C" void func_001F7A68();
+extern "C" void SetSoImpactKind();
 extern "C" void func_001F7B40();
 extern "C" void func_001F7B58();
 extern "C" void func_001F7B68();
@@ -772,7 +772,7 @@ void *D_002ACA60[10] = {(void *)18, (void *)1, 0, 0, (void *)RefCallSendLoSplice
 void *D_002ACA88[10] = {(void *)1, (void *)0x122, (void *)56, 0, (void *)forward_D_002B0000, (void *)12, (void *)forward_D_002B0000, (void *)12, 0, 0};
 
 // data-ok: retail's bytes at 0X2ACAB0
-void *D_002ACAB0[10] = {(void *)0x1008, (void *)0x124, (void *)0xffff0000, (void *)func_001A6C90, (void *)0xffff0000, (void *)func_001A6CA8, (void *)0xffff0000, (void *)func_001A6CA8, 0, 0};
+void *D_002ACAB0[10] = {(void *)0x1008, (void *)0x124, (void *)0xffff0000, (void *)func_001A6C90, (void *)0xffff0000, (void *)SetAloFreezeMode, (void *)0xffff0000, (void *)SetAloFreezeMode, 0, 0};
 
 // data-ok: retail's bytes at 0X2ACAD8
 unsigned int D_002ACAD8[10] = {6, 2, 24, 0, 0, 0, 0, 0, 0, 0};
@@ -946,7 +946,7 @@ unsigned int D_002AD320[10] = {2, 146, 144, 0, 144, 0, 144, 0, 0, 0};
 void *D_002AD348[10] = {0, (void *)0x124, (void *)0xffff0000, (void *)func_001F2758, (void *)0xffff0000, (void *)func_001F2768, (void *)0xffff0000, (void *)func_001F2768, 0, 0};
 
 // data-ok: retail's bytes at 0X2AD370
-void *D_002AD370[10] = {(void *)0x1040, (void *)0x124, (void *)0xffff0000, (void *)func_001F7B40, (void *)0xffff0000, (void *)func_001F7A68, (void *)0xffff0000, (void *)func_001F7A68, 0, 0};
+void *D_002AD370[10] = {(void *)0x1040, (void *)0x124, (void *)0xffff0000, (void *)func_001F7B40, (void *)0xffff0000, (void *)SetSoImpactKind, (void *)0xffff0000, (void *)SetSoImpactKind, 0, 0};
 
 // data-ok: retail's bytes at 0X2AD398
 void *D_002AD398[10] = {(void *)5, (void *)0x124, (void *)0xffff0000, (void *)func_001F7B68, (void *)0xffff0000, (void *)func_001F7B58, (void *)0xffff0000, (void *)func_001F7B58, 0, 0};
@@ -6231,7 +6231,7 @@ EOPID D_002ACA60 = {0x12, 1, {}, {pfnMethod: RefCallSendLoSpliceEvent6}, {}, {}}
 EOPID D_002ACA88 = {1, 0x122, {ibGet: 0x38}, {pmfSet: {0, -1, {(void (*)())CallLoSlot42}}}, {pmfLoad: {0, -1, {(void (*)())CallLoSlot42}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2ACAB0
-EOPID D_002ACAB0 = {0x1008, 0x124, {pmfGet: {0, -1, {func_001A6C90}}}, {pmfSet: {0, -1, {func_001A6CA8}}}, {pmfLoad: {0, -1, {func_001A6CA8}}}, {}};
+EOPID D_002ACAB0 = {0x1008, 0x124, {pmfGet: {0, -1, {func_001A6C90}}}, {pmfSet: {0, -1, {SetAloFreezeMode}}}, {pmfLoad: {0, -1, {SetAloFreezeMode}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2ACAD8
 EOPID D_002ACAD8 = {6, 2, {ibGet: 0x18}, {}, {}, {}};
@@ -6399,7 +6399,7 @@ EOPID D_002AD320 = {2, 0x92, {ibGet: 0x90}, {ibSet: 0x90}, {ibLoad: 0x90}, {}};
 EOPID D_002AD348 = {0, 0x124, {pmfGet: {0, -1, {func_001F2758}}}, {pmfSet: {0, -1, {func_001F2768}}}, {pmfLoad: {0, -1, {func_001F2768}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AD370
-EOPID D_002AD370 = {0x1040, 0x124, {pmfGet: {0, -1, {func_001F7B40}}}, {pmfSet: {0, -1, {func_001F7A68}}}, {pmfLoad: {0, -1, {func_001F7A68}}}, {}};
+EOPID D_002AD370 = {0x1040, 0x124, {pmfGet: {0, -1, {func_001F7B40}}}, {pmfSet: {0, -1, {SetSoImpactKind}}}, {pmfLoad: {0, -1, {SetSoImpactKind}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AD398
 EOPID D_002AD398 = {5, 0x124, {pmfGet: {0, -1, {func_001F7B68}}}, {pmfSet: {0, -1, {func_001F7B58}}}, {pmfLoad: {0, -1, {func_001F7B58}}}, {}};

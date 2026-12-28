@@ -3,12 +3,12 @@
 
 void Goal_Deactivate(struct GOALPOSTWATCH *pgoal);
 void RemoveGuardSgs(struct STEPGUARD *guard, s32 sgs);
-void func_00155AE0(struct GOALPOSTWATCH *pgoal, s32 state);
+void GoalPostWatch_SetState(struct GOALPOSTWATCH *pgoal, s32 state);
 
 /* GoalPostWatch_Deactivate */
 void func_001559F8(struct GOALPOSTWATCH *pgoal)
 {
     Goal_Deactivate(pgoal);
-    func_00155AE0(pgoal, -1);
+    GoalPostWatch_SetState(pgoal, -1);
     RemoveGuardSgs(pgoal->pstep, 0x23);
 }

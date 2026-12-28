@@ -81,7 +81,7 @@ extern "C" void UpdateSwCallbacks(SW *psw)
             CPairPtr_Destructor(&ppair->next, 2);
             CRef_Destruct(&ppair->ref);
             UnlinkPairNode(ppair);
-            FreeSlotheapPv(&B_004520A8, ppair);
+            FreeSlotheapPv(&g_slotheapPair, ppair);
         }
         FreeSlotheapPv(&psw->slotheapTimedcall, pcall);
     }

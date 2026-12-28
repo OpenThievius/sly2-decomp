@@ -2,9 +2,9 @@
 #include "jtview.h"
 
 void GoalFollowCrv_Activate(struct GOALFOLLOWCRVVJOY *pgoal);
-void func_001448F0(u8 *pvjoy, QW posGoal);
+void SetJtVjoyAnchor(u8 *pvjoy, QW posGoal);
 
 void GoalFollowCrvVjoy_Activate(struct GOALFOLLOWCRVVJOY *pgoal) {
     GoalFollowCrv_Activate(pgoal);
-    func_001448F0(GOAL_JT(pgoal)->vjoy, pgoal->posGoal);
+    SetJtVjoyAnchor(GOAL_JT(pgoal)->vjoy, pgoal->posGoal);
 }

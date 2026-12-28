@@ -7,13 +7,13 @@ extern "C" {
 int FGuardScriptDone(GOAL *pgoalChild);
 void GoalIdle_SetState(GOALIDLE *, int);
 int func_00209098(STEPGUARD *);
-int func_001EF0A8(GOAL *);
+int Goal_FHasActiveLinked(GOAL *);
 }
 extern "C" void GoalIdle_Update(GOALIDLE *pgoal)
 {
-    func_001EEF98(pgoal);
+    Goal_Update(pgoal);
     int canAlert = func_00209098((STEPGUARD *)pgoal->pstep);
-    while (func_001EF0A8(pgoal) == 0) {
+    while (Goal_FHasActiveLinked(pgoal) == 0) {
         int previousState = pgoal->state;
         switch (previousState) {
         case 1:

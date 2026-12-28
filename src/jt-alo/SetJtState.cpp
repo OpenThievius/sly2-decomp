@@ -73,13 +73,13 @@ void UnsubscribeLoObject(BASIC *plo, BASIC *ploTarget);
 struct BASIC;
 void RemoveXfAct(JT *pjt, void *pxf, void *pact);
 void InsertXfAct(JT *pjt, void *pxf, void *pact);
-void func_00140C88(JT *pjt, void *ptunnel);
+void SetJtOverrideTn(JT *pjt, void *ptunnel);
 void SetJtZapState(JTZAP *pzap, int state);
 void bevy_player_p25_1375d0(ORBIT *porbit, int side);
 int bevy_player_p25_1374f0(ORBIT *porbit);
 void SetAttachSubstate(ATTACH *pattach, int substate);
 void SetJtPipeState(JTPIPE *ppipe, int state);
-void func_001F2A60(JT *pjt, int arg);
+void ShowSoGeom(JT *pjt, int arg);
 s32 FAsegaGone(ASEGA *asega);
 void func_00209EE0(STEPGUARD *guard);
 void bevy_camera_follow_activity(void *mgr, int event, void *arg);
@@ -87,7 +87,7 @@ void CarryThrow_SetState(CARRYTHROW *pcarry, int state);
 struct SO;
 void SetSoCnstrForce(SO *pso, int cnstr);
 int func_001430C8(JT *pjt);
-void func_00142868(JT *pjt, int f);
+void SetJtGlance(JT *pjt, int f);
 void ResetRunBlendFootsteps(RUNBLEND *prunbl);
 QW PosJtHangGrip(JT *pjt);
 void UpdateJtHangPose(SLY *sly);
@@ -107,8 +107,8 @@ void RetractSma(LO *psma);
 void ApplyAseg(ASEG *paseg, JT *pjt, float t, float svt, int grfapl, void *phandle);
 LO *PsmaApplySmEx(SM *psm, JT *pjt, int oid, int grfapl, int grfsmt);
 extern QW g_2a2dd0;
-extern char B_002DEB30[];
-extern SW B_003DD490;
+extern char g_jobmgr[];
+extern SW g_sw;
 extern float D_002BF3E0;
 extern float D_002BF3E4;
 extern float D_002BF3E8;
@@ -225,10 +225,10 @@ extern "C" void SetJtState(SLY *psly, int jtsNew, int jtbsNew)
             XA *pxa = (XA *)psly->phangbody;
             if (pxa != 0) {
                 RemoveSoXa(psly->phangbody->pso, pxa);
-                FreeSwXaList(&B_003DD490, (XA *)psly->phangbody);
+                FreeSwXaList(&g_sw, (XA *)psly->phangbody);
                 psly->phangbody = 0;
             }
-            func_00140C88(psly, 0);
+            SetJtOverrideTn(psly, 0);
             break;
         }
         case 8: {
@@ -254,7 +254,7 @@ extern "C" void SetJtState(SLY *psly, int jtsNew, int jtbsNew)
             break;
         case 9:
             psly->ptarget = 0;
-            func_001F2A60(psly, psly->field_0x1A90);
+            ShowSoGeom(psly, psly->field_0x1A90);
             break;
         case 0:
             SetXfKind(psly, psly->pxfLinear, 2);
@@ -310,7 +310,7 @@ extern "C" void SetJtState(SLY *psly, int jtsNew, int jtbsNew)
             SetSoCnstrForce(psly, 0);
             psly->field_0x1F18->HandleSpliceEvent(6, 0, 0, 0, 0);
             if (psly->ptn == ((SPIREOBJ *)psly->field_0x1F18)->ptn) {
-                func_00140C88(psly, 0);
+                SetJtOverrideTn(psly, 0);
             }
             psly->field_0x1F18 = 0;
             break;
@@ -319,11 +319,11 @@ extern "C" void SetJtState(SLY *psly, int jtsNew, int jtbsNew)
             psly->ploJtcs->HandleSpliceEvent(6, 0, 0, 0, 0);
             UnsubscribeLoObject(psly->ploJtcs, psly);
             psly->ploJtcs = 0;
-            func_00140C88(psly, 0);
+            SetJtOverrideTn(psly, 0);
             break;
         case 0x11:
             psly->field_0x1D30 = 0;
-            bevy_camera_follow_activity(B_002DEB30, 0x38, psly);
+            bevy_camera_follow_activity(g_jobmgr, 0x38, psly);
             break;
         case 0x18:
             psly->field_0x200 = 1.0f;
@@ -378,7 +378,7 @@ extern "C" void SetJtState(SLY *psly, int jtsNew, int jtbsNew)
                 }
             }
             grfLookats = 0x1F;
-            func_00142868(psly, 1);
+            SetJtGlance(psly, 1);
             break;
         }
         case 1:
@@ -442,7 +442,7 @@ extern "C" void SetJtState(SLY *psly, int jtsNew, int jtbsNew)
             SetJtJtcs(psly, 1);
             ClearVectorXyz(&psly->velGoal);
             CalculateJtHangAccel(psly);
-            func_00140C88(psly, ((HANGTARGET *)psly->ploJtcs)->ptn);
+            SetJtOverrideTn(psly, ((HANGTARGET *)psly->ploJtcs)->ptn);
             break;
         }
         case 8:
@@ -558,7 +558,7 @@ extern "C" void SetJtState(SLY *psly, int jtsNew, int jtbsNew)
         case 0x11:
             paseg = psly->field_0x1D34;
             grfapl = 9;
-            bevy_camera_follow_activity(B_002DEB30, 0x37, psly);
+            bevy_camera_follow_activity(g_jobmgr, 0x37, psly);
             break;
         case 0x15:
             Spire_FindClosestPoint(psly->field_0x1F18, PosLoWorld(psly), 0, &psly->ifaceSurface, 0, 0);
@@ -568,7 +568,7 @@ extern "C" void SetJtState(SLY *psly, int jtsNew, int jtbsNew)
             ClearVectorXyz(&psly->velGoal);
             psly->field_0x1F18->HandleSpliceEvent(5, 0, 0, 0, 0);
             if (((SPIREOBJ *)psly->field_0x1F18)->ptn != 0) {
-                func_00140C88(psly, ((SPIREOBJ *)psly->field_0x1F18)->ptn);
+                SetJtOverrideTn(psly, ((SPIREOBJ *)psly->field_0x1F18)->ptn);
             }
             break;
         case 0x16:
@@ -581,7 +581,7 @@ extern "C" void SetJtState(SLY *psly, int jtsNew, int jtbsNew)
             ClearVectorXyz(&psly->velGoal);
             psly->ploJtcs->HandleSpliceEvent(5, 0, 0, 0, 0);
             SubscribeLoObject(psly->ploJtcs, psly);
-            func_00140C88(psly, ((HANGTARGET *)psly->ploJtcs)->ptn);
+            SetJtOverrideTn(psly, ((HANGTARGET *)psly->ploJtcs)->ptn);
             break;
         case 0x18: {
             float zero = 0.0f;

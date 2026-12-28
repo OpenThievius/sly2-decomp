@@ -30,7 +30,7 @@
 #include "carrythrow.h"
 #ifndef __mips__
 #include "sw.h"
-extern SW B_003DD490;
+extern SW g_sw;
 #endif
 
 #include "matrix3q.h"
@@ -82,13 +82,13 @@ extern "C" void SetStepGravityRatio__FP4STEPf(STEP *, float);
 extern "C" void SetStepRadTarget(STEP *, float);
 extern "C" void SetStepRadTargetDir(void *pstep, QW delta);
 extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
-extern "C" ACTVAL *func_0012DE58(float tGoal, ALO *palo, XF *pxf, int priority, QW posGoal, QW velGoal);
-extern "C" void func_0012E460(ACTVAL **);
+extern "C" ACTVAL *CreateXfActval(float tGoal, ALO *palo, XF *pxf, int priority, QW posGoal, QW velGoal);
+extern "C" void ReleaseAct(ACTVAL **);
 struct JTVIEW;
-extern "C" void func_00140C88(struct JTVIEW *pjt, struct TN *ptnNew);
+extern "C" void SetJtOverrideTn(struct JTVIEW *pjt, struct TN *ptnNew);
 extern "C" QW func_0019F3F8(JT *, LANDING *, float);
 extern "C" void func_00204F78(SO *pso, SO *psoOther, int fAdd);
-extern SW B_003DD490;
+extern SW g_sw;
 extern float D_002BF780[6];
 extern float D_002BF798[2];
 extern float D_002BF7A0[2];
@@ -110,14 +110,14 @@ extern "C" void SetJmpBodyState(JMP *pjmp, int jmpbs, void *param)
     case 7: {
         JMPASEGA *pasega = pjmp->pasega;
         pjmp->pasega = 0;
-        RecalcSwOxfFilterForObject(&B_003DD490, (SO *)pasega);
+        RecalcSwOxfFilterForObject(&g_sw, (SO *)pasega);
         break;
     }
     case 6: {
         JMPASEGA *pasega = pjmp->pasega;
         pjmp->pasega = 0;
         if (pjmp->pjt->attachKind != 1) {
-            RecalcSwOxfFilterForObject(&B_003DD490, (SO *)pasega);
+            RecalcSwOxfFilterForObject(&g_sw, (SO *)pasega);
             if (pasega->kind == 1)
                 SetHbskHbsks((HBSK *)pasega, 0);
         }
@@ -151,11 +151,11 @@ extern "C" void SetJmpBodyState(JMP *pjmp, int jmpbs, void *param)
             void *psma = ((SLY *)pjmp->pjt)->field_0x1D28;
             if (psma != 0)
                 SetSmaGoal__FP3SMA3OID((SMA *)psma, 0x5F8);
-            func_00140C88((struct JTVIEW *)pjmp->pjt, 0);
+            SetJtOverrideTn((struct JTVIEW *)pjmp->pjt, 0);
         }
         break;
     case 21: {
-        func_0012E460(&pjmp->pactval);
+        ReleaseAct(&pjmp->pactval);
         JT *pjt = pjmp->pjt;
         SetXfKind((ALO *)pjt, pjt->pxfLinear, 2);
         SetSoNoXpsAll(pjmp->pjt, 0);
@@ -193,7 +193,7 @@ extern "C" void SetJmpBodyState(JMP *pjmp, int jmpbs, void *param)
         paseg = (ASEG *)pjmp->pasegEdge;
         if (pjmp->field_0x174 != 0) {
             SetStepGravityRatio__FP4STEPf(pjmp->pjt, pjmp->field_0x168);
-            func_00140C88((struct JTVIEW *)pjmp->pjt, 0);
+            SetJtOverrideTn((struct JTVIEW *)pjmp->pjt, 0);
             pjmp->field_0x174 = 0;
         }
         break;
@@ -235,7 +235,7 @@ extern "C" void SetJmpBodyState(JMP *pjmp, int jmpbs, void *param)
     case 6: {
         JT *pjt = pjmp->pjt;
         SetXfKind((ALO *)pjt, pjt->pxfLinear, 0x11);
-        RecalcSwOxfFilterForObject(&B_003DD490, (SO *)param);
+        RecalcSwOxfFilterForObject(&g_sw, (SO *)param);
         SetHbskHbsks((HBSK *)param, 1);
         ClearVelocity(pjmp->pjt);
         paseg = ((ASEGA *)pjmp->pjt->field_0x1030)->paseg;
@@ -290,7 +290,7 @@ extern "C" void SetJmpBodyState(JMP *pjmp, int jmpbs, void *param)
     case -1:
         if (pjmp->field_0x174 != 0) {
             SetStepGravityRatio__FP4STEPf(pjmp->pjt, pjmp->field_0x168);
-            func_00140C88((struct JTVIEW *)pjmp->pjt, 0);
+            SetJtOverrideTn((struct JTVIEW *)pjmp->pjt, 0);
             pjmp->field_0x174 = 0;
         }
         pjmp->field_0xBC = 0;
@@ -301,7 +301,7 @@ extern "C" void SetJmpBodyState(JMP *pjmp, int jmpbs, void *param)
         SetStepRadTarget(pjt, pjt->radHeading - D_002BF780[pjmp->field_0x8]);
         pjmp->field_0x28 = 0;
         paseg = (ASEG *)pjmp->pasegGlideStart;
-        func_00140C88((struct JTVIEW *)pjmp->pjt, pjmp->ptnGlide);
+        SetJtOverrideTn((struct JTVIEW *)pjmp->pjt, pjmp->ptnGlide);
         ((float *)pjmp->ptnGlide->pstep)[1] = D_002BF798[0] * 0.5f + D_002BF798[1] * 0.5f;
         void *psma = ((SLY *)pjmp->pjt)->field_0x1D28;
         if (psma != 0)
@@ -340,7 +340,7 @@ extern "C" void SetJmpBodyState(JMP *pjmp, int jmpbs, void *param)
         QW posLand = ConvertXfPos(0, pjmp->pjt->pxfLinear->pxfParent, target);
         QW vecLand = ConvertXfVec(0, pjmp->pjt->pxfLinear->pxfParent, velLand);
         JT *pjtBody = pjmp->pjt;
-        pjmp->pactval = (ACTVAL *)func_0012DE58(tLand, (ALO *)pjtBody, pjtBody->pxfLinear, 5, posLand, vecLand);
+        pjmp->pactval = (ACTVAL *)CreateXfActval(tLand, (ALO *)pjtBody, pjtBody->pxfLinear, 5, posLand, vecLand);
         SetSoNoXpsAll(pjmp->pjt, 1);
         ClearVelocity(pjmp->pjt);
         SetStepRadTargetDir(pjmp->pjt, dir);
@@ -359,7 +359,7 @@ extern "C" void SetJmpBodyState(JMP *pjmp, int jmpbs, void *param)
         pjmp->fStarted = 0;
         break;
     case 18:
-        RecalcSwOxfFilterForObject(&B_003DD490, pjmp->pjt);
+        RecalcSwOxfFilterForObject(&g_sw, pjmp->pjt);
         break;
     }
 
@@ -964,7 +964,7 @@ extern "C" void UpdateJmpBodyState(JMP *pjmp)
 
 struct JMPMEASURE;
 
-/* a glide target: an object of the list at B_003E13E4 */
+/* a glide target: an object of the list at g_sw_dlHbsk */
 struct GLIDETARGET : LO {
     u8 unknown_0x50[0x108];
     /* 0x158 */ f32 dzTop;
@@ -974,7 +974,7 @@ struct GLIDETARGET : LO {
     /* 0x17C */ s32 fDisabled;
 };
 
-/* an object of the list at B_003E1420 */
+/* an object of the list at g_sw_dlCnvo */
 struct LANDTARGET : LO {
     u8 unknown_0x50[0x90];
     /* 0xE0 */ LANDTARGET *plandNext;
@@ -1031,15 +1031,15 @@ struct JMPSTEER {
 };
 
 #ifdef __mips__
-extern "C" GLIDETARGET *B_003E13E4;
+extern "C" GLIDETARGET *g_sw_dlHbsk;
 #else
-#define B_003E13E4 (*(GLIDETARGET **)&B_003DD490.dlHbsk)
+#define g_sw_dlHbsk (*(GLIDETARGET **)&g_sw.dlHbsk)
 #endif
 
 #ifdef __mips__
-extern "C" s32 B_003E1420;
+extern "C" s32 g_sw_dlCnvo;
 #else
-#define B_003E1420 (*(s32 *)&B_003DD490.dlCnvo)
+#define g_sw_dlCnvo (*(s32 *)&g_sw.dlCnvo)
 #endif
 
 extern "C" QW D_002BF890;
@@ -1195,9 +1195,9 @@ void bevy_player_p18_gadget_glide_steer(JMPSTEER *pjmp)
         VECTORQUAD posBest;
         VECTORQUAD velTarget;
         VECTORQUAD velBest;
-        CListWalk walkGlide(&B_003E13E4);
-        CListWalk walkLand(&B_003E1420);
-        for (GLIDETARGET *pglide = B_003E13E4; pglide; pglide = pglide->pglideNext) {
+        CListWalk walkGlide(&g_sw_dlHbsk);
+        CListWalk walkLand(&g_sw_dlCnvo);
+        for (GLIDETARGET *pglide = g_sw_dlHbsk; pglide; pglide = pglide->pglideNext) {
             if (pglide->fDisabled)
                 continue;
             QW pos = PosLoWorld(pglide);
@@ -1232,7 +1232,7 @@ void bevy_player_p18_gadget_glide_steer(JMPSTEER *pjmp)
             scoreBest = score;
         }
 
-        for (LANDTARGET *pland = (LANDTARGET *)B_003E1420; pland; pland = pland->plandNext) {
+        for (LANDTARGET *pland = (LANDTARGET *)g_sw_dlCnvo; pland; pland = pland->plandNext) {
             VECTORQUAD pos;
             pos.q = PosLoWorld(pland);
             if (LaneX(SquaredLengthXy(VectorSub(posJt.q, pos.q))) > D_002BF840 * D_002BF840)
@@ -1492,7 +1492,7 @@ void bevy_player_p18_gadget_glide_steer(JMPSTEER *pjmp)
     if (posJt.v.z > pjmp->zMax)
         pjmp->zMax = posJt.v.z;
     if (pjmp->field_0x174 && pjmp->field_0x16C && pjmp->field_0x170 && pjmp->field_0x16C->tns == TNS_ON && velJt.v.z < D_002BF8A0)
-        func_00140C88((struct JTVIEW *)pjmp->pjt, pjmp->field_0x170);
+        SetJtOverrideTn((struct JTVIEW *)pjmp->pjt, pjmp->field_0x170);
 }
 
 /* the jumper and the edge he hangs from, with the frame of the wall behind it */
@@ -1545,7 +1545,7 @@ extern "C" void func_00199298(MQOWNER *powner)
             }
             plink->pair->pxp = plink->pxp;
         }
-        FreeSwMqList__FP2SWP2MQ(&B_003DD490, pxpFree);
+        FreeSwMqList__FP2SWP2MQ(&g_sw, pxpFree);
     }
 }
 
@@ -1772,7 +1772,7 @@ extern "C" int FCheckJtEdgeGrab__FP2JTP2SOP6VECTOR3XPKPvT2(JMP *pjmp, GEOM *pgeo
 extern "C" s32 bevy_player_p4_144068(JT *pjt);
 extern "C" int FCheckJtEdgeGrab__FP2JTP2SOP6VECTOR3XPKPvT2(JMP *pjmp, GEOM *pgeom, QW pos, int kind, void *pv, QW *pnormal);
 extern "C" CBSP *PcgtPointInCbspQuick__FP4CBSPP6VECTOR(CBSP *pcbsp, CBSP *pcbspMax, QW pos);
-extern "C" SW B_003DD490;
+extern "C" SW g_sw;
 
 extern "C" float D_002BF8A4;          /* how far off the edge the player hangs */
 
@@ -1843,7 +1843,7 @@ extern "C" XP *PxpFindJtBestEdge__FP2JTPiP6VECTOR(JMP *pjmp, int *pixpd, QW *pno
             if (!FCheckJtEdgeGrab__FP2JTP2SOP6VECTOR3XPKPvT2(pjmp, pgeom, (&pxp->axpd[1 - ixpd])->pos, pxp->kind, pv, (QW *)&normal))
                 continue;
             if ((pjmp->pjt->poxa->grf & 2) || (pgeom->pso->poxa->grf & 2))
-                RecalcSwXpMovement(&B_003DD490, 1, &pxp);
+                RecalcSwXpMovement(&g_sw, 1, &pxp);
             if (D_002C3C60[ixpd] * ((VECTOR *)&pxp->velRel)->z > 0.0f)
                 continue;
             VECTORQUAD pos;
@@ -2257,7 +2257,7 @@ extern "C" int FFindJtObstruction(int unused, int pfnFilter, int pvFilter, float
         low = pos0;
         high = pos1;
     }
-    bevy_camera_follow_push_out(&B_003DD490, low, high, pfnFilter, pvFilter, &cgeom, &apso);
+    bevy_camera_follow_push_out(&g_sw, low, high, pfnFilter, pvFilter, &cgeom, &apso);
     float t = 0.0f;
     QW posPrev;
     for (;;) {
@@ -2323,24 +2323,24 @@ extern "C" int func_0019B0A8(OXAFILTER *pfilter, GEOM *pgeom)
 
 /* the world's lists of things a jump can land on */
 #ifdef __mips__
-extern "C" DL B_003E13D8;
-extern "C" DL B_003E13CC;
-extern "C" DL B_003E13B4;
+extern "C" DL g_sw_dlXfmObject;
+extern "C" DL g_sw_dlPipe;
+extern "C" DL g_sw_dlTarget;
 extern "C" DL B_003E142C;
-extern "C" DL B_003E13C0;
-extern "C" DL B_003E13FC;
-extern "C" DL B_003E13F0;
-extern "C" DL B_003E1408;
+extern "C" DL g_sw_dlCrv;
+extern "C" DL g_sw_dlAttachCyl;
+extern "C" DL g_sw_dlAttachCrv;
+extern "C" DL g_sw_dlAttachFlat;
 #else
-extern SW B_003DD490;
-#define B_003E13D8 B_003DD490.dlXfmObject
-#define B_003E13CC B_003DD490.dlPipe
-#define B_003E13B4 B_003DD490.dlTarget
-#define B_003E142C B_003DD490.dlSpire
-#define B_003E13C0 B_003DD490.dlCrv
-#define B_003E13FC B_003DD490.dlAttachCyl
-#define B_003E13F0 B_003DD490.dlAttachCrv
-#define B_003E1408 B_003DD490.dlAttachFlat
+extern SW g_sw;
+#define g_sw_dlXfmObject g_sw.dlXfmObject
+#define g_sw_dlPipe g_sw.dlPipe
+#define g_sw_dlTarget g_sw.dlTarget
+#define B_003E142C g_sw.dlSpire
+#define g_sw_dlCrv g_sw.dlCrv
+#define g_sw_dlAttachCyl g_sw.dlAttachCyl
+#define g_sw_dlAttachCrv g_sw.dlAttachCrv
+#define g_sw_dlAttachFlat g_sw.dlAttachFlat
 #endif
 
 extern "C" float D_002BF8E0, D_002BF8E4, D_002BF8E8, D_002BF8EC, D_002BF8F0, D_002BF8F4, D_002BF8F8, D_002BF8FC;
@@ -2412,7 +2412,7 @@ extern "C" void JtbsChooseJtLanding(JMP *pjmp, LO *ploForce)
     float dtBest = 0.0f;
 
     if (FIsBasicDerivedFrom(pjmp->pjt, CID_SLY)) {
-        for (SPOTTARGET *pobj = (SPOTTARGET *)B_003E13D8.head; pobj; pobj = (SPOTTARGET *)pobj->dleTarget.next) {
+        for (SPOTTARGET *pobj = (SPOTTARGET *)g_sw_dlXfmObject.head; pobj; pobj = (SPOTTARGET *)pobj->dleTarget.next) {
             if (!(pobj->grfTarget & grfTarget))
                 continue;
             pobj->GetIndicatorPos(pjmp->pjt, &posTarget.q, 0, 0.0f);
@@ -2434,7 +2434,7 @@ extern "C" void JtbsChooseJtLanding(JMP *pjmp, LO *ploForce)
             dtBest = dt;
         }
 
-        for (CRVTARGET *pobj = (CRVTARGET *)B_003E13CC.head; pobj; pobj = (CRVTARGET *)pobj->dleTarget.next) {
+        for (CRVTARGET *pobj = (CRVTARGET *)g_sw_dlPipe.head; pobj; pobj = (CRVTARGET *)pobj->dleTarget.next) {
             MJR mjr;
             VECTORQUAD vRail;
             float uKnotBest;
@@ -2480,7 +2480,7 @@ extern "C" void JtbsChooseJtLanding(JMP *pjmp, LO *ploForce)
             sJump = SFromCrvU((CRV *)pobjBest, uJump);
         }
 
-        for (TGTLO *pobj = (TGTLO *)B_003E13B4.head; pobj; pobj = (TGTLO *)pobj->dleList.next) {
+        for (TGTLO *pobj = (TGTLO *)g_sw_dlTarget.head; pobj; pobj = (TGTLO *)pobj->dleList.next) {
             MJT mjt;
             if (pobj != ploForce) {
                 if (ploForce)
@@ -2592,7 +2592,7 @@ extern "C" void JtbsChooseJtLanding(JMP *pjmp, LO *ploForce)
     }
 LCarryDone:
 
-    for (CRVTARGET *pobj = (CRVTARGET *)B_003E13C0.head; pobj; pobj = (CRVTARGET *)pobj->dleTarget.next) {
+    for (CRVTARGET *pobj = (CRVTARGET *)g_sw_dlCrv.head; pobj; pobj = (CRVTARGET *)pobj->dleTarget.next) {
         MJP mjp;
         MJT mjt;
         float sPipeNear;
@@ -2636,7 +2636,7 @@ LCarryDone:
         sJump = sPipeBest;
     }
 
-    for (SPOTTARGET *pobj = (SPOTTARGET *)B_003E13FC.head; pobj; pobj = (SPOTTARGET *)pobj->dleTarget.next) {
+    for (SPOTTARGET *pobj = (SPOTTARGET *)g_sw_dlAttachCyl.head; pobj; pobj = (SPOTTARGET *)pobj->dleTarget.next) {
         MJT mjt;
         VECTORQUAD offset;
         VECTORQUAD vTargetHpnt;
@@ -2677,7 +2677,7 @@ LCarryDone:
         sJump = radHpnt;
     }
 
-    for (CRVTARGET *pobj = (CRVTARGET *)B_003E13F0.head; pobj; pobj = (CRVTARGET *)pobj->dleTarget.next) {
+    for (CRVTARGET *pobj = (CRVTARGET *)g_sw_dlAttachCrv.head; pobj; pobj = (CRVTARGET *)pobj->dleTarget.next) {
         MJT mjt;
         VECTORQUAD vTargetHshape;
         float sHshapeNear;
@@ -2716,7 +2716,7 @@ LCarryDone:
         sJump = sHshapeBest;
     }
 
-    for (SPOTTARGET *pobj = (SPOTTARGET *)B_003E1408.head; pobj; pobj = (SPOTTARGET *)pobj->dleTarget.next) {
+    for (SPOTTARGET *pobj = (SPOTTARGET *)g_sw_dlAttachFlat.head; pobj; pobj = (SPOTTARGET *)pobj->dleTarget.next) {
         if (!(pobj->grfTarget & grfTarget))
             continue;
         pobj->GetIndicatorPos(pjmp->pjt, &posTarget.q, 0, 0.0f);
@@ -3023,14 +3023,14 @@ void AddLoHierarchy(LO *plo);
 
 
 #ifdef __mips__
-extern s32 B_003E1420;
+extern s32 g_sw_dlCnvo;
 #else
-#define B_003E1420 (*(s32 *)&B_003DD490.dlCnvo)
+#define g_sw_dlCnvo (*(s32 *)&g_sw.dlCnvo)
 #endif
 
 void AddCnvo(s32 pcnvo) {
     AddLoHierarchy((LO *)pcnvo);
-    AppendDlEntry((DL *)&B_003E1420, (void *)pcnvo);
+    AppendDlEntry((DL *)&g_sw_dlCnvo, (void *)pcnvo);
 }
 }
 
@@ -3041,7 +3041,7 @@ void RemoveLoHierarchy(LO *plo);
 
 void RemoveCnvo(s32 pcnvo) {
     RemoveLoHierarchy((LO *)pcnvo);
-    RemoveDlEntry((DL *)&B_003E1420, (void *)pcnvo);
+    RemoveDlEntry((DL *)&g_sw_dlCnvo, (void *)pcnvo);
 }
 }
 
@@ -3054,32 +3054,32 @@ extern "C" void CloneCnvo(CNVO *pcnvo) {
 }
 
 extern "C" {
-extern s32 B_002DD2E0;
-extern s32 B_002DD2E4;
-extern s32 B_002DD2E8;
-extern s32 B_002DD2EC;
-extern s32 B_002DD2F0;
-extern s32 B_002DD2F4;
+extern s32 g_cinitSlotheapPair;
+extern s32 g_cinitSlotheapVarb;
+extern s32 g_cinitSlotheapFrame;
+extern s32 g_cinitSlotheapProc;
+extern s32 g_cinitSlotheapSidebag;
+extern s32 g_cinitSlotheapMethod;
 
 void StaticInitSlotheaps_Cnvo(s32 fInit, s32 nEvent) {
     if ((nEvent == 0xFFFF) && (fInit != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+        if (++g_cinitSlotheapPair == 1) {
+            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);
         }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapVarb == 1) {
+            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+        if (++g_cinitSlotheapFrame == 1) {
+            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, 0x10);
         }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapProc == 1) {
+            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+        if (++g_cinitSlotheapSidebag == 1) {
+            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+        if (++g_cinitSlotheapMethod == 1) {
+            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

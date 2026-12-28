@@ -22,7 +22,7 @@ struct GsDrawEnvHalf;
 #define STATIC_INIT_PRIORITY 0xFFFF
 #define SLOT_ALIGNMENT 0x10
 
-extern DBUFF B_002DEB80;
+extern DBUFF g_dbuff;
 
 /* the GS's privileged registers at 0x12000000 (the public register map; sceGsPutDispEnv writes the same addresses): circuit 1's
    DISPFB1 and DISPLAY1 are the ones BlendDisplayOnBufferMismatch writes (it sets PMODE's EN1) */
@@ -68,11 +68,11 @@ void BlendDisplayOnBufferMismatch(void)
 {
     s32 buffer = g_2dedb0 & 1;
     s32 field = g_2dedb8;
-    GsPmode pmode = B_002DEB80.disp[buffer].pmode;
+    GsPmode pmode = g_dbuff.disp[buffer].pmode;
 
     if (field != (s32)((GS_PRIVILEGED_REGISTERS->csr >> GS_CSR_FIELD_SHIFT) & 1)) {
-        GsDisplay display = B_002DEB80.disp[buffer].display;
-        GsDispFb frameBuffer = B_002DEB80.disp[buffer].dispfb;
+        GsDisplay display = g_dbuff.disp[buffer].display;
+        GsDispFb frameBuffer = g_dbuff.disp[buffer].dispfb;
         display.dh -= 1;
         if (field != 0) {
             display.dy += 1;
@@ -181,7 +181,7 @@ s32 VBlankS_Interrupt(s32 cause)
         s32 frameCounter = g_2dedb0 + 1;
         B_002DFB60 = 1;
         g_2dedb0 = frameCounter;
-        sceGsPutDispEnv(&B_002DEB80.disp[frameCounter & 1]);
+        sceGsPutDispEnv(&g_dbuff.disp[frameCounter & 1]);
         break;
     }
     }
@@ -235,13 +235,13 @@ void SwapGsBuffers(void)
     }
     EnterCritSect(&B_002DFB40);
     if (g_2dedb0 & 1)
-        drawenv = &B_002DEB80.env0;
+        drawenv = &g_dbuff.env0;
     else
-        drawenv = &B_002DEB80.env0 + 1;
+        drawenv = &g_dbuff.env0 + 1;
     sceGsSetHalfOffset((GsDrawEnvHalf *)drawenv, GS_DRAWING_OFFSET, GS_DRAWING_OFFSET, B_002DEDB4);
     FlushCache(0);
     g_2dedb0 += 1;
-    sceGsSwapDBuff(&B_002DEB80, g_2dedb0);
+    sceGsSwapDBuff(&g_dbuff, g_2dedb0);
     if (g_2dedbc == DISPLAY_FIELD_MODE_REARM || g_2dedbc == DISPLAY_FIELD_MODE_CORRECT)
         BlendDisplayOnBufferMismatch();
     sceGsSyncPath(0, 0);
@@ -260,15 +260,15 @@ void RestoreGsBuffers(void)
         B_002DFB60 = 0;
         B_002DEDB4 = GsCurrentField() == 0;
         if (g_2dedb0 & 1)
-            drawenv = &B_002DEB80.env0 + 1;
+            drawenv = &g_dbuff.env0 + 1;
         else
-            drawenv = &B_002DEB80.env0;
+            drawenv = &g_dbuff.env0;
         sceGsSetHalfOffset((GsDrawEnvHalf *)drawenv, GS_DRAWING_OFFSET, GS_DRAWING_OFFSET, B_002DEDB4);
         FlushCache(0);
         if (g_2dedb0 & 1)
-            drawenv = &B_002DEB80.env0.tagNext;
+            drawenv = &g_dbuff.env0.tagNext;
         else
-            drawenv = &B_002DEB80.tag0;
+            drawenv = &g_dbuff.tag0;
         sceGsPutDrawEnv(drawenv);
     }
 }
@@ -293,14 +293,14 @@ extern "C" void ResetDisplayBuffers(void)
     g_2dedb8 = field;
     B_002DEDB4 = field == 0;
     if (g_2dedb0 & 1) {
-        drawenv = &B_002DEB80.env0;
+        drawenv = &g_dbuff.env0;
     } else {
-        drawenv = &B_002DEB80.env0 + 1;
+        drawenv = &g_dbuff.env0 + 1;
     }
     sceGsSetHalfOffset((GsDrawEnvHalf *)drawenv, GS_DRAWING_OFFSET, GS_DRAWING_OFFSET, B_002DEDB4);
     FlushCache(0);
     g_2dedb0 += 1;
-    sceGsSwapDBuff(&B_002DEB80, g_2dedb0);
+    sceGsSwapDBuff(&g_dbuff, g_2dedb0);
 }
 
 extern int B_002DFB50; /* the semaphore of a drawn packet */
@@ -420,10 +420,10 @@ extern "C" void BuildFrameTextureGifs(void)
     DRAWENV *current;
     DRAWENV *other;
     if (g_2dedb0 & 1) {
-        current = &B_002DEB80.env0;
+        current = &g_dbuff.env0;
         other = current + 1;
     } else {
-        current = &B_002DEB80.env0 + 1;
+        current = &g_dbuff.env0 + 1;
         other = current - 1;
     }
     GIFS currentGifs;
@@ -454,10 +454,10 @@ extern "C" void BuildDrawEnvGifs(int gifQuadwords, QW *gifPacket, int vifQuadwor
     DRAWENV *environment;
     DRAWENV *otherEnvironment;
     if (g_2dedb0 & 1) {
-        environment = &B_002DEB80.env0 + 1;
+        environment = &g_dbuff.env0 + 1;
         otherEnvironment = environment - 1;
     } else {
-        environment = &B_002DEB80.env0;
+        environment = &g_dbuff.env0;
         otherEnvironment = environment + 1;
     }
     GIFS gifs;
@@ -547,7 +547,7 @@ extern QW B_002DEDC0[];
 
 extern QW B_002DF260[];
 
-extern QW B_002DF010[];
+extern QW g_gifsClearDepth[];
 
 extern QW B_002DF4B0[];
 
@@ -572,10 +572,10 @@ void StartupGs(void)
 {
     InitCritSect(&B_002DFB40);
     sceGsResetGraph(0, 1, GS_VIDEO_MODE, 1);
-    sceGsSetDefDBuff(&B_002DEB80, GS_PSMCT32, DISPLAY_WIDTH, DISPLAY_HEIGHT, 3, GS_PSMZ32, 0);
+    sceGsSetDefDBuff(&g_dbuff, GS_PSMCT32, DISPLAY_WIDTH, DISPLAY_HEIGHT, 3, GS_PSMZ32, 0);
     /* both display environments: circuit 1 off (PMODE EN1), the fixed blend alpha at 0x80 and used (ALP, MMOD) */
     for (int buffer = 0; buffer < 2; buffer++) {
-        GsPmode *pmode = &B_002DEB80.disp[buffer].pmode;
+        GsPmode *pmode = &g_dbuff.disp[buffer].pmode;
         pmode->en1 = 0;
         pmode->alp = 0x80;
         pmode->mmod = 1;
@@ -585,7 +585,7 @@ void StartupGs(void)
     color = OPAQUE_BLACK;
     BuildClearGifs__FP2QWG4RGBAi(B_002DF260, (RGBA *)&color, CLEAR_COLOR_AND_DEPTH);
     color = OPAQUE_BLACK;
-    BuildClearGifs__FP2QWG4RGBAi(B_002DF010, (RGBA *)&color, CLEAR_DEPTH);
+    BuildClearGifs__FP2QWG4RGBAi(g_gifsClearDepth, (RGBA *)&color, CLEAR_DEPTH);
     color = OPAQUE_BLACK;
     BuildClearGifs__FP2QWG4RGBAi(B_002DF4B0, (RGBA *)&color, CLEAR_COLOR);
     BuildFbaGif(2, B_002DF700, 1);
@@ -612,9 +612,9 @@ extern "C" void SendPacketToBothBuffers(QW *packet)
     do {
         QW *drawenv;
         if ((buffer + g_2dedb0) & 1)
-            drawenv = &B_002DEB80.tag0;
+            drawenv = &g_dbuff.tag0;
         else
-            drawenv = &B_002DEB80.env0.tagNext;
+            drawenv = &g_dbuff.env0.tagNext;
         buffer++;
         sceGsPutDrawEnv(drawenv);
         func_00241728(g_2de598, packet);
@@ -791,39 +791,39 @@ extern "C" void func_00170828(GSB *gsb)
 }
 
 
-extern int B_002DD2E0;
+extern int g_cinitSlotheapPair;
 
-extern int B_002DD2E4;
+extern int g_cinitSlotheapVarb;
 
-extern int B_002DD2E8;
+extern int g_cinitSlotheapFrame;
 
-extern int B_002DD2EC;
+extern int g_cinitSlotheapProc;
 
-extern int B_002DD2F0;
+extern int g_cinitSlotheapSidebag;
 
-extern int B_002DD2F4;
+extern int g_cinitSlotheapMethod;
 
 /* The static initializer: counts this file in as a user of each script node heap; the first user creates the heap. */
 extern "C" void StaticInitSlotheaps_170850(int initialize, int priority)
 {
     if ((priority == STATIC_INIT_PRIORITY) && (initialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, SLOT_ALIGNMENT);
+        if (++g_cinitSlotheapPair == 1) {
+            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, SLOT_ALIGNMENT);
         }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, SLOT_ALIGNMENT);
+        if (++g_cinitSlotheapVarb == 1) {
+            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, SLOT_ALIGNMENT);
         }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, SLOT_ALIGNMENT);
+        if (++g_cinitSlotheapFrame == 1) {
+            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, SLOT_ALIGNMENT);
         }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, SLOT_ALIGNMENT);
+        if (++g_cinitSlotheapProc == 1) {
+            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, SLOT_ALIGNMENT);
         }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, SLOT_ALIGNMENT);
+        if (++g_cinitSlotheapSidebag == 1) {
+            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, SLOT_ALIGNMENT);
         }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, SLOT_ALIGNMENT);
+        if (++g_cinitSlotheapMethod == 1) {
+            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, SLOT_ALIGNMENT);
         }
     }
 }

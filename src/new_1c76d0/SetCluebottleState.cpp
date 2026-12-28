@@ -16,7 +16,7 @@ int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 void SetClueFound(int, int);
 void ShowClueBlot(void *);
 void SetDprizeDprizes(DPRIZE *, int);
-extern char B_003DD490[];
+extern char g_sw[];
 }
 extern "C" void SetCluebottleState(DPRIZE *pbottle, int state)
 {
@@ -33,7 +33,7 @@ extern "C" void SetCluebottleState(DPRIZE *pbottle, int state)
             SetEmitterUnpositioned(NewEmitter(0x29), 0);
         }
         state = 2;
-        char *sw = B_003DD490;
+        char *sw = g_sw;
         QW pos = PosLoWorld(pbottle);
         SpawnSwHitFx(sw, 0, pos, pbottle);
         pbottle->HandleSpliceEvent(5, 0, 0, 0, 0);

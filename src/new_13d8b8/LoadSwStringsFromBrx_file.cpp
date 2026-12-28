@@ -114,11 +114,11 @@ extern "C" void CopyAb__FPvT0Ui(void *, void *, unsigned int);
 
 extern "C" LO *PloCloneLo(LO *plo, int paloParent);
 
-extern "C" char B_003DD040[];
+extern "C" char g_sndsystem[];
 
-extern "C" char B_003DD490[];
+extern "C" char g_sw[];
 
-extern "C" char B_002DDF40[];
+extern "C" char g_cm[];
 
 extern "C" char B_002DEDC0[];
 
@@ -152,7 +152,7 @@ static inline void *PvAllocStack(int cb, int cbAlign = 0x10)
 
 #ifdef VERSION_EU
 struct SAVE;
-extern "C" SAVE B_002E65E0;
+extern "C" SAVE g_save;
 extern "C" void func_001AB630(SAVE *, int);
 extern "C" void StoreSwSaveValues(SW *);
 #endif
@@ -184,17 +184,17 @@ extern "C" void LoadSwFromBrx(SW *psw, BufferedStream *pbis)
     LoadSaveVarsFromBis(&psw->savevars, pbis);
     LoadLevelTableFromBrx(psw, pbis);
     CreateSwSavePaths(psw);
-    func_001AB630(&B_002E65E0, psw->loadreq.grf);
-    LoadSndFromBrx(B_003DD040, pbis);
+    func_001AB630(&g_save, psw->loadreq.grf);
+    LoadSndFromBrx(g_sndsystem, pbis);
 #else
-    LoadSndFromBrx(B_003DD040, pbis);
+    LoadSndFromBrx(g_sndsystem, pbis);
     LoadSaveVarsFromBis(&psw->savevars, pbis);
     LoadLevelTableFromBrx(psw, pbis);
 #endif
     LoadSwStringsFromBrx(psw, pbis);
     LoadSwBspFromBrx(psw, (struct Bis *)pbis);
-    LoadOptionsFromBrx__FPvP14BufferedStream(B_003DD490, pbis);
-    LoadOptionsFromBrx__FPvP14BufferedStream(B_002DDF40, pbis);
+    LoadOptionsFromBrx__FPvP14BufferedStream(g_sw, pbis);
+    LoadOptionsFromBrx__FPvP14BufferedStream(g_cm, pbis);
     pbis->AlignPosition(0x10);
     InitSwRootFrame(psw);
 #ifdef VERSION_EU
@@ -290,13 +290,13 @@ extern "C" void LoadSwFromBrx(SW *psw, BufferedStream *pbis)
     }
     ShutdownIdHashTables_1ed448();
     psw->field_0x3F10 = -2;
-    LoadSndBank((SNDSYSTEM *)B_003DD040);
+    LoadSndBank((SNDSYSTEM *)g_sndsystem);
     func_001C9090(&logo, 0);
     StopLoadingLogo(&logo);
 }
 
 extern "C" {
-extern int B_002E1E54;
+extern int g_language;
 extern STRINGTABLE B_003E1C20[];
 extern ALLOC g_2dd590[];
 class BufferedStream;
@@ -311,7 +311,7 @@ void LoadSwStringsFromBrx(SW *psw, BufferedStream *pbis)
     int ilanguage = 0;
     int clanguage = ReadBufferedU8(pbis);
     for (int ilanguageRead = 0; ilanguageRead < clanguage; ilanguageRead++) {
-        if (ReadBufferedU8(pbis) == B_002E1E54)
+        if (ReadBufferedU8(pbis) == g_language)
             ilanguage = ilanguageRead;
     }
     psw->field_0x4640 = ReadBufferedS16(pbis);
@@ -369,37 +369,37 @@ extern "C" void LoadSwBspFromBrx(SW *psw, Bis *pbis)
 
 extern "C" {
 
-extern s32 B_002DD2E0;
+extern s32 g_cinitSlotheapPair;
 
-extern s32 B_002DD2E4;
+extern s32 g_cinitSlotheapVarb;
 
-extern s32 B_002DD2E8;
+extern s32 g_cinitSlotheapFrame;
 
-extern s32 B_002DD2EC;
+extern s32 g_cinitSlotheapProc;
 
-extern s32 B_002DD2F0;
+extern s32 g_cinitSlotheapSidebag;
 
-extern s32 B_002DD2F4;
+extern s32 g_cinitSlotheapMethod;
 
 void func_0013E210(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+        if (++g_cinitSlotheapPair == 1) {
+            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);
         }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapVarb == 1) {
+            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+        if (++g_cinitSlotheapFrame == 1) {
+            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, 0x10);
         }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapProc == 1) {
+            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+        if (++g_cinitSlotheapSidebag == 1) {
+            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+        if (++g_cinitSlotheapMethod == 1) {
+            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

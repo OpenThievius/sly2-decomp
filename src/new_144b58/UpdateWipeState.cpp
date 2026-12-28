@@ -5,7 +5,7 @@ extern "C" {
 s32 FAsegaGone(ASEGA *asega);
 int FStreamPlaying(u8 *pstreams, int hstream);
 void ReleaseAsegaHandle(ASEGA **ppasega);
-extern u8 B_003DD040[];
+extern u8 g_sndsystem[];
 
 void UpdateWipeState(WIPE *pwipe) {
     switch (pwipe->wipes) {
@@ -13,7 +13,7 @@ void UpdateWipeState(WIPE *pwipe) {
         SetWipeState(pwipe, 1);
         return;
     case 3:
-        if (FStreamPlaying(B_003DD040, pwipe->hstream) == 0) {
+        if (FStreamPlaying(g_sndsystem, pwipe->hstream) == 0) {
             SetWipeState(pwipe, 2);
             return;
         }

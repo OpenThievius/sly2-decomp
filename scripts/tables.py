@@ -33,6 +33,12 @@ def manifest(kind='src'):
     return read_tsv(os.path.join(ROOT, kind, 'MANIFEST.tsv'))
 
 
+def renamed_globals():
+    """{name: address} of the globals config/names/own_renames.tsv gave a name that carries no address."""
+    rows = read_tsv(os.path.join(ROOT, 'config', 'names', 'own_renames.tsv'))
+    return {row['new']: int(row['address'], 16) for row in rows if not row['old'].startswith('func_')}
+
+
 def symbol_entries(path):
     """(name, address, comment) of every symbol line of a Splat symbol file, in file order; comment is the text after the `;`.
     The file must exist: a missing symbol file is a setup error, not an empty table."""

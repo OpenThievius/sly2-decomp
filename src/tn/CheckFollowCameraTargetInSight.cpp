@@ -11,7 +11,7 @@
 #include "clock.h"
 #include "vectorquad.h"
 
-#define PAD_SELECT_SCENE 2        // a bit of B_002DFBC4: a scene has the controller
+#define PAD_SELECT_SCENE 2        // a bit of g_grfPadSelect: a scene has the controller
 #define SIGHT_POINTS 5
 #define SHORTEST_LENGTH 0.0001f
 #define DESTROY_STACK_FRAME 2     // CStackFrame_Destructor's flag for an object on the stack
@@ -28,12 +28,12 @@ QW ConvertCmScreenToWorld(CM *, QW);
 int FFindCmClearInterval(int, SO **, QW, QW, float *, float *, float);
 void SetResetFlag__FP2CM(CM *);
 int func_0014F030(void);
-extern int B_002DFBC4;     // the pad select flags
+extern int g_grfPadSelect;     // the pad select flags
 extern int D_002C4118;     // set: no cuts at all
 extern float D_FLT_002C4110; // how long after the last clear sight the next look is taken
 extern float D_FLT_002C4114; // how long without sight before the camera cuts
 extern QW D_002C4290[];      // the points about the focus that are looked for
-extern SW B_003DD490;
+extern SW g_sw;
 extern QW g_2a2dc0;
 extern QW g_2a2da0;
 }
@@ -51,12 +51,12 @@ static inline QW NormalizeOrDefault(QW vector, QW fallback)
 extern "C" void CheckFollowCameraTargetInSight(CPTN *pcptn)
 {
     SO *pso = (SO *)pcptn->active;
-    if (B_002DFBC4 & PAD_SELECT_SCENE) {
+    if (g_grfPadSelect & PAD_SELECT_SCENE) {
         pcptn->tClear = g_2dded0.t;
     } else if ((pcptn->ptn == 0 || pcptn->ptn->fNoSightCut == 0) && D_002C4118 == 0) {
         if (g_2dded0.t - pcptn->tClear < D_FLT_002C4110)
             return;
-        QW *ppos = (QW *)&B_002DDF40; // steered: one pointer local holds the camera address, later the points; keeps both in $s0; honest best 3
+        QW *ppos = (QW *)&g_cm; // steered: one pointer local holds the camera address, later the points; keeps both in $s0; honest best 3
         if (((CM *)ppos)->fCut)
             return;
         VECTORQUAD boxMin;
@@ -88,20 +88,20 @@ extern "C" void CheckFollowCameraTargetInSight(CPTN *pcptn)
         }
         ppos = (QW *)apos;
         CStackFrame_Construct(&frame);
-        bevy_camera_follow_push_out(&B_003DD490, boxMin.q, boxMax.q, (void *)func_0014F030, 0, &cpso, &apso);
+        bevy_camera_follow_push_out(&g_sw, boxMin.q, boxMax.q, (void *)func_0014F030, 0, &cpso, &apso);
         QW *pposCur;
         for (i = 0, pposCur = ppos; i < SIGHT_POINTS; i++, pposCur++) {
             QW pos = *pposCur;
-            screen.q = ConvertCmWorldToScreen(&B_002DDF40, pos);
-            screen.v.z = B_002DDF40.sNearClip;
-            screen.q = ConvertCmScreenToWorld(&B_002DDF40, screen.q);
+            screen.q = ConvertCmWorldToScreen(&g_cm, pos);
+            screen.v.z = g_cm.sNearClip;
+            screen.q = ConvertCmScreenToWorld(&g_cm, screen.q);
             if (FFindCmClearInterval(cpso, apso, *pposCur, screen.q, 0, &uTo, 0.0f) && uTo >= 1.0f) {
                 pcptn->tClear = g_2dded0.t;
                 break;
             }
         }
         if (D_FLT_002C4114 < g_2dded0.t - pcptn->tClear)
-            SetResetFlag__FP2CM(&B_002DDF40);
+            SetResetFlag__FP2CM(&g_cm);
         CStackFrame_Destructor(&frame, DESTROY_STACK_FRAME);
     }
 }

@@ -18,7 +18,7 @@ void bevy_camera_follow_push_out(SW *, QW, QW, int (*)(void *, GEOM *), void *, 
 struct BSP;
 int CsbiIntersectSphereBsp__FP6VECTORfiP3BSPT3P4GEOMiP3SBI(QW posCenter, float radius, GEOM *pgeom, int cbspMax, int cbspPruned, BSP *abspPruned, int csbiMax, SBI *asbi);
 float SplitVectorAlongAxis(QW, QW, QW *, QW *);
-extern SW B_003DD490;
+extern SW g_sw;
 extern QW RO_002A2DE0;
 extern QW g_2a2da0;
 extern QW g_2a2dc0;
@@ -61,7 +61,7 @@ extern "C" void CheckDprizeBounce(DPRIZE *pdprize)
     VECTORQUAD velocity;
     int cgeom;
     GEOM **apgeom;
-    bevy_camera_follow_push_out(&B_003DD490, posLow, posHigh, FFilterDprizeObjects, 0, &cgeom, &apgeom);
+    bevy_camera_follow_push_out(&g_sw, posLow, posHigh, FFilterDprizeObjects, 0, &cgeom, &apgeom);
     for (int igeom = 0; igeom < cgeom; igeom++) {
         GEOM *pgeom = apgeom[igeom];
         if (pgeom->grf & GEOM_SPHERE) {

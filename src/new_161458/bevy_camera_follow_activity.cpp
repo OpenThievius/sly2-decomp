@@ -1,12 +1,12 @@
 #include "sly2.h"
 #include "job.h"
 #include "sw.h"
-extern SW B_003DD490;
-extern char B_002DE578[];
+extern SW g_sw;
+extern char g_difficulty[];
 #ifdef __mips__
 extern TASK *B_003E0F90;
 #else
-#define B_003E0F90 (*(TASK * *)&B_003DD490.dlTask)
+#define B_003E0F90 (*(TASK * *)&g_sw.dlTask)
 #endif
 struct JOBMGR;
 extern "C" void bevy_game_app_job_level_loaded(void *, int, void *);
@@ -17,11 +17,11 @@ extern "C" void OnJobEvent(void *, int, void *);
 extern "C" void bevy_camera_follow_activity(void *mgr, int event, void *arg)
 {
     bevy_game_app_job_level_loaded(mgr, event, arg);
-    OnDifficultyEvent((DIFFICULTY *)B_002DE578, event, arg);
+    OnDifficultyEvent((DIFFICULTY *)g_difficulty, event, arg);
     for (TASK *task = B_003E0F90; task != 0; task = task->ptaskNext) {
-        if (task->job == B_003DD490.pjobCurrent)
+        if (task->job == g_sw.pjobCurrent)
             SendTaskEvent(task, event, arg);
     }
-    if (B_003DD490.pjobCurrent != 0)
-        OnJobEvent(B_003DD490.pjobCurrent, event, arg);
+    if (g_sw.pjobCurrent != 0)
+        OnJobEvent(g_sw.pjobCurrent, event, arg);
 }

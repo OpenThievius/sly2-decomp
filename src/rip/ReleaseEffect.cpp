@@ -3,7 +3,7 @@
 #include "sw.h"
 #include "sly2.h"
 #include "rip.h"
-extern SW B_003DD490;
+extern SW g_sw;
 
 #define MESSAGE_EFFECT_ENDED 8
 
@@ -17,9 +17,9 @@ extern "C" void ReleaseEffect(RIP *effect)
     while (subscriber != 0) {
         subscriber->plo->HandleMessage(MESSAGE_EFFECT_ENDED, effect);
         RIPSUB *next = subscriber->psubNext;
-        FreeSlotheapPv(&B_003DD490.slotheapSubscriber, subscriber);
+        FreeSlotheapPv(&g_sw.slotheapSubscriber, subscriber);
         subscriber = next;
     }
     effect->psub = 0;
-    FreeSlotheapPv(&B_003DD490.slotheapRip, effect);
+    FreeSlotheapPv(&g_sw.slotheapRip, effect);
 }

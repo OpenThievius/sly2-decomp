@@ -5,7 +5,7 @@
 #include "refsplice.h"
 struct LO;
 extern "C" const ARGTYPES<2> RO_002A3B80;
-extern "C" void func_00154038(SENSOR *, LO *plo, int state);
+extern "C" void SetSensorLoState(SENSOR *, LO *plo, int state);
 
 extern "C" CRef func_00104060(STEPGUARD *guard, int count, CRef *args)
 {
@@ -15,6 +15,6 @@ extern "C" CRef func_00104060(STEPGUARD *guard, int count, CRef *args)
     RefSetArgsFromSplice(2, args, &aotyp, &plo, &state);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_00154038(guard->psensor, plo, state);
+    SetSensorLoState(guard->psensor, plo, state);
     return ref;
 }

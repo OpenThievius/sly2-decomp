@@ -3,7 +3,7 @@
 #include "sly2.h"
 #include "sw.h"
 #include "splicenodes.h"
-extern SW B_003DD490;
+extern SW g_sw;
 extern "C" {
 struct Gc;
 void CGc_Collect(Gc *gc);
@@ -13,15 +13,15 @@ extern unsigned B_002DD2B4;
 extern char g_2dd598;
 CProc *PprocNew(void)
 {
-    if (!B_00452120.pslotFree) {
-        if (!B_003DD490.fRootFrame || B_002DD2B4 >= 4) CGc_Collect((Gc *)&g_2dd598);
-        if (!B_00452120.pslotFree) {
-            void *chunk = PvAllocSlotheapImpl(&B_00452120);
-            if (B_002DD2B4) FreeSlotheapPv(&B_00452120, chunk);
+    if (!g_slotheapProc.pslotFree) {
+        if (!g_sw.fRootFrame || B_002DD2B4 >= 4) CGc_Collect((Gc *)&g_2dd598);
+        if (!g_slotheapProc.pslotFree) {
+            void *chunk = PvAllocSlotheapImpl(&g_slotheapProc);
+            if (B_002DD2B4) FreeSlotheapPv(&g_slotheapProc, chunk);
             B_00452110[B_002DD2B4++] = chunk;
         }
     }
-    CProc *pproc = (CProc *)PvAllocSlotheapImpl(&B_00452120);
+    CProc *pproc = (CProc *)PvAllocSlotheapImpl(&g_slotheapProc);
     InitProcNode(pproc);
     pproc->pframe = 0;
     pproc->ppairFormals = 0;

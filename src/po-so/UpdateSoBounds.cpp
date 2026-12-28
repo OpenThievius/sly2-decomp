@@ -9,13 +9,13 @@
 #include "vu0inline.h"
 
 extern "C" {
-void func_001F38A8(struct GEOM *pgeom);
+void UpdateGeomShapeWorld(struct GEOM *pgeom);
 void func_001F4BA8(SO *);
 extern const QW RO_002A2DE0;
 extern const QW RO_002A2DF0;
 extern const QW RO_002A2E00;
 }
-extern SW B_003DD490;
+extern SW g_sw;
 
 /* a point through a matrix */
 static inline QW TransformPointByMatrix(const QW &v, const MATRIX4 &matrix)
@@ -65,7 +65,7 @@ extern "C" void UpdateSoBounds(SO *pso)
     for (pgeom = (GEOM *)pso->poxa->dlGeom.head; pgeom != 0; pgeom = pgeom->pgeomNext) {
         if (pgeom->loadBits.fHidden)
             continue;
-        func_001F38A8(pgeom);
+        UpdateGeomShapeWorld(pgeom);
         if (pgeom->grf & GEOM_SPHERE) {
             float radius = pgeom->radius;
             QW *ppos = &pgeom->pxf->matWorld.row[3];
@@ -111,6 +111,6 @@ extern "C" void UpdateSoBounds(SO *pso)
     }
     pso->poxa->posCenter = center;
     pso->poxa->sRadius = radiusMax;
-    B_003DD490.fAaoxDirty = 1;
+    g_sw.fAaoxDirty = 1;
     func_001F4BA8(pso);
 }

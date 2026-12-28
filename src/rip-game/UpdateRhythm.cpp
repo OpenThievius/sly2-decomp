@@ -15,14 +15,14 @@ struct LO;
 void UpdateLo(LO *plo);
 void UpdateRhythmCrowd(RHYTHM *);
 void bevy_camera_follow_activity(void *mgr, int event, void *arg);
-extern char B_002DEB30;
-extern char B_003DD040;
+extern char g_jobmgr;
+extern char g_sndsystem;
 
 /* Plays each cue's move when it is due while the game demonstrates; while it judges, announces each cue and counts the ones whose window
    passed without a press as missed. Then follows the score with the crowd. */
 void UpdateRhythm(RHYTHM *rhythm) {
     UpdateLo(rhythm);
-    f32 now = MarkClockTickRealOnly__FP5CLOCK(&B_003DD040);
+    f32 now = MarkClockTickRealOnly__FP5CLOCK(&g_sndsystem);
     switch (rhythm->mode) {
     case RHYTHM_DEMONSTRATING:
         for (s32 index = 0; index < rhythm->cnote; index++) {
@@ -40,7 +40,7 @@ void UpdateRhythm(RHYTHM *rhythm) {
             if (cue->fDone != 0) continue;
             if (cue->fAnnounced == 0 && cue->time < now) {
                 rhythm->btnCue = cue->btn;
-                bevy_camera_follow_activity(&B_002DEB30, EVENT_RHYTHM_CUE, rhythm);
+                bevy_camera_follow_activity(&g_jobmgr, EVENT_RHYTHM_CUE, rhythm);
                 cue->fAnnounced = 1;
             }
             if (cue->time + rhythm->windowLate < now) {

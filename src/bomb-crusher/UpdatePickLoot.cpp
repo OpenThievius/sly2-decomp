@@ -1,7 +1,7 @@
 #include "sw.h"
 #include "loot.h"
 #include "clock.h"
-extern SW B_003DD490;
+extern SW g_sw;
 extern "C" void UpdateSo(LOOT *, float);
 extern "C" void ReturnLootToGuard(LOOT *, int);
 extern "C" void DropJtLoot(JT *);
@@ -16,7 +16,7 @@ extern "C" void UpdatePickLoot(LOOT *ploot, float dt)
                 ReturnLootToGuard(ploot, 0);
         }
     } else {
-        if (ploot->plootdefSel->timed != 0 && g_2dded0.t >= ((float)B_003DD490.tEmit))
+        if (ploot->plootdefSel->timed != 0 && g_2dded0.t >= ((float)g_sw.tEmit))
             DropJtLoot(ploot->pjt);
     }
 }

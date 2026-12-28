@@ -67,14 +67,14 @@ struct GEOMBSP {
 #define GEOM_HIDDEN (1ULL << 50)
 
 struct GEOM {
-    /* 0x00 */ struct XF *pxf;          /* the transform the shape follows: func_001F3900, func_001F38A8 */
-    /* 0x04 */ struct SO *pso;          /* its owner: func_001F38A8 passes it to func_001F4BF8; GetBombVictims reads it too */
+    /* 0x00 */ struct XF *pxf;          /* the transform the shape follows: func_001F3900, UpdateGeomShapeWorld */
+    /* 0x04 */ struct SO *pso;          /* its owner: UpdateGeomShapeWorld passes it to MarkSoOxaDirty; GetBombVictims reads it too */
     /* 0x8 */ f32 radius;              /* CloneCloth sets it to the largest vertex length; CSo_LoadFromBrx reads a float into it */
-    /* 0xC */ s32 alo;                  /* PpartFindAlo compares it with the id it is given; func_001F6AC8, func_001F6B48 match it with their argument */
+    /* 0xC */ s32 alo;                  /* PpartFindAlo compares it with the id it is given; EnableAloPart, DisableAloPart match it with their argument */
 #ifdef __cplusplus
     union {
         /* 0x10 */ u64 grf;             /* func_001F3900 tests bit 50; FFilterOxa and ProjectSoTransform read the same word */
-        /* 0x10 */ s16 ashGrf[4];       /* the same word in halves: func_001F7A68 and func_001F7410 read the damage dealt at 0x14 (ashGrf[2], a short) */
+        /* 0x10 */ s16 ashGrf[4];       /* the same word in halves: SetSoImpactKind and func_001F7410 read the damage dealt at 0x14 (ashGrf[2], a short) */
         /* 0x10 */ struct GEOMLVO *plvo; /* the low word: EnsureSogeomLvo allocates it, UpdateStepPhys and func_00203D00 write through it */
         struct {
             u8 unknown_0x10[0x4];
@@ -87,7 +87,7 @@ struct GEOM {
 #else
     /* 0x10 */ u64 grf;
 #endif
-    /* 0x18 */ s32 grftak;              /* the take flags the shape answers to: func_001F7410 passes them to PaloFindWkrAbsorber, func_001F7A68 swaps them
+    /* 0x18 */ s32 grftak;              /* the take flags the shape answers to: func_001F7410 passes them to PaloFindWkrAbsorber, SetSoImpactKind swaps them
                                            between two values, func_001F6BC8 sets them on the shapes whose alo it is given */
     /* 0x1C */ s32 cfixed;             /* CloneCloth copies it and splits the vertex block at it; CSo_LoadFromBrx reads a short into it */
     /* 0x20 */ struct MATRIX4 matWorld; /* func_001F3900 copies the XF's world matrix here */
@@ -104,7 +104,7 @@ struct GEOM {
     };
     union {
         /* 0x78 */ struct GEOMSHAPE shapeLocal; /* the shape in its own space */
-        /* 0x78 */ u8 field_0x78[0x18]; /* func_001F38A8 passes both blocks to TransformGeom with the XF's world matrix */
+        /* 0x78 */ u8 field_0x78[0x18]; /* UpdateGeomShapeWorld passes both blocks to TransformGeom with the XF's world matrix */
     };
     union {
         /* 0x90 */ struct GEOMSHAPE shapeWorld; /* the shape in the world */
@@ -115,7 +115,7 @@ struct GEOM {
     /* 0x78 */ u8 field_0x78[0x18];
     /* 0x90 */ u8 field_0x90[0x18];
 #endif
-    /* 0xA8 */ s32 generationBound;     /* func_001F38A8: the XF generation the two blocks were computed for */
+    /* 0xA8 */ s32 generationBound;     /* UpdateGeomShapeWorld: the XF generation the two blocks were computed for */
     /* 0xAC */ s32 generationMat;       /* func_001F3900: the XF generation matWorld was copied at */
 #ifdef __cplusplus
     VEC WorldPosition(int ipos) const { return shapeWorld.apos[ipos]; } /* a vertex in the world: MarkSoContactsBspBsp */

@@ -9,7 +9,7 @@
 #include "vu0inline.h"
 
 extern "C" {
-extern SW B_003DD490;
+extern SW g_sw;
 extern QW g_2a2dc0;
 void func_001F5990(SO *pso, GEOM *pgeom, int cbsp, void *absp, void *pbspLast, void *ptarget);
 struct BASIC;
@@ -52,6 +52,6 @@ extern "C" void AddStepCustomXps(STEP *pstep, GEOM *pgeomOther, int cbsp, void *
         }
         QW posHit = *pstep->ppos;
         float distance = LaneXMoved(DotProduct(VectorSub(posHit, lsg.apos[0]), normal));
-        PxpAdd(&B_003DD490, pstep->pgeomHull, pgeomOther, posHit, normal, 0xE, 0, 0, distance, ppxpFirst);
+        PxpAdd(&g_sw, pstep->pgeomHull, pgeomOther, posHit, normal, 0xE, 0, 0, distance, ppxpFirst);
     }
 }

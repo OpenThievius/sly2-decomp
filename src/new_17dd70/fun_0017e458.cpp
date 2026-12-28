@@ -10,7 +10,7 @@ s32 func_0017E570(struct GOALFOLLOWROUTE *pgoal);
 int func_0017EAE8(void *);
 int func_0017E5F0(GOALFOLLOWROUTE *);
 void func_0017E580(struct GOALFOLLOWROUTE *pgoal);
-void func_0017E6B0(GOALFOLLOWROUTE *, int);
+void GoalFollowRoute_SetState(GOALFOLLOWROUTE *, int);
 int FGoalAnimDone(void *);
 s32 GoalFollowCrv_FAtEnd(GOALFOLLOWCRV *pgoal);
 }
@@ -20,7 +20,7 @@ extern "C" void func_0017E458(GOALFOLLOWROUTE *pgoal)
     PHYS *pphys;
     LINK *plink;
     PATHZONE *pzone;
-    func_001EEF98(pgoal);
+    Goal_Update(pgoal);
     if (func_0017E570(pgoal))
         return;
     switch (pgoal->state) {
@@ -36,12 +36,12 @@ extern "C" void func_0017E458(GOALFOLLOWROUTE *pgoal)
                 if (func_0017E5F0(pgoal))
                     func_0017E580(pgoal);
                 else
-                    func_0017E6B0(pgoal, 1);
+                    GoalFollowRoute_SetState(pgoal, 1);
             }
             break;
         case 0: {
             if (pgoal->tEnd < g_2dded0.t) {
-                func_0017E6B0(pgoal, 1);
+                GoalFollowRoute_SetState(pgoal, 1);
                 return;
             }
             pphys = pgoal->pstep->pphys;

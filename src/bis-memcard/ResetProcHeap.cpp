@@ -13,6 +13,6 @@ void ResetProcHeap(void) {
     B_002DD2B8 = 0;
     B_002DD2BC = 0;
     B_002DD2B4 = 0;
-    ResetSlotheap(&B_00452120);
+    ResetSlotheap(&g_slotheapProc);
 }
 }

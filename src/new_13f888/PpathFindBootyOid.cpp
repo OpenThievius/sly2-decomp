@@ -11,7 +11,7 @@ void CopyAb(void *destination, void *source, unsigned int count);
 extern "C" {
 int SymidFindSymtab(SYMTAB *symtab, const char *name);
 void *AllocateBackMemory(ALLOCREQ *);
-extern SW B_003DD490;
+extern SW g_sw;
 extern const char RO_002A4D88[];
 extern const char RO_002A4D90[];
 extern const char RO_002A4D98[];
@@ -27,7 +27,7 @@ static inline SYMTAB *SymtabOfSave(SAVEVARS *psavevars)
 // Reads one of the game's save variables.
 static inline CRef ReadGameSaveValue(SAVEPATH *ppath, SAVEDATA *pbBase)
 {
-    return RefGetSaveValue(&B_003DD490.savevars, ppath, pbBase);
+    return RefGetSaveValue(&g_sw.savevars, ppath, pbBase);
 }
 
 static inline ALLOCREQ *Aligned(ALLOCREQ *request)
@@ -44,29 +44,29 @@ extern "C" SAVEPATH *PpathFindBootyOid(int oid)
     SAVEVARLOC locLevel;
     path.csym = 0;
     path.asymid = asym;
-    asym[0] = SymidFindSymtab(SymtabOfSave(&B_003DD490.savevars), RO_002A4D88);
-    asym[2] = SymidFindSymtab(SymtabOfSave(&B_003DD490.savevars), RO_002A4D90);
-    asym[4] = SymidFindSymtab(SymtabOfSave(&B_003DD490.savevars), RO_002A4D98);
-    asym[5] = SymidFindSymtab(SymtabOfSave(&B_003DD490.savevars), RO_002A4DA0);
+    asym[0] = SymidFindSymtab(SymtabOfSave(&g_sw.savevars), RO_002A4D88);
+    asym[2] = SymidFindSymtab(SymtabOfSave(&g_sw.savevars), RO_002A4D90);
+    asym[4] = SymidFindSymtab(SymtabOfSave(&g_sw.savevars), RO_002A4D98);
+    asym[5] = SymidFindSymtab(SymtabOfSave(&g_sw.savevars), RO_002A4DA0);
     path.csym = 1;
-    FFindSaveVar(&B_003DD490.savevars, &path, &locEpisode);
+    FFindSaveVar(&g_sw.savevars, &path, &locEpisode);
     SAVEVARREC *precLevel;
     SAVEVARREC *precBooty;
     for (unsigned irecLevel = locEpisode.prec->irecChild; irecLevel != 0; irecLevel = precLevel->irecNext) {
-        precLevel = &B_003DD490.savevars.arec[irecLevel];
+        precLevel = &g_sw.savevars.arec[irecLevel];
         path.csym = 3;
         asym[1] = precLevel->symid;
-        if (!FFindSaveVar(&B_003DD490.savevars, &path, &locLevel))
+        if (!FFindSaveVar(&g_sw.savevars, &path, &locLevel))
             continue;
         for (unsigned irecBooty = locLevel.prec->irecChild; irecBooty != 0; irecBooty = precBooty->irecNext) {
-            precBooty = &B_003DD490.savevars.arec[irecBooty];
+            precBooty = &g_sw.savevars.arec[irecBooty];
             asym[3] = precBooty->symid;
             CRef ref;
             ref.m_tagk = TAGK_Nil;
             for (int index = 0; index < 15; index++) {
                 asym[6] = index;
                 path.csym = 7;
-                ref = ReadGameSaveValue(&path, &B_003D4A60);
+                ref = ReadGameSaveValue(&path, &g_savedata);
                 if (ref.m_tag.m_n == oid) {
                     ALLOCREQ reqSymid;
                     ALLOCREQ reqPath;

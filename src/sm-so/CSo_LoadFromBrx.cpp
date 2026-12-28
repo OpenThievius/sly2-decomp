@@ -29,7 +29,7 @@ struct CPloSink;
 void LoadSwObjectsFromBrx(LO *ploParent, BufferedStream *pbis, CPloSink *psinkParent);
 struct LO;
 void SetLoGrfzon(LO *plo, int grf);
-extern char D_002C44F0[];
+extern char g_xfIdentity[];
 }
 extern "C" void CSo_LoadFromBrx(SO *pso, BufferedStream *pbis)
 {
@@ -58,7 +58,7 @@ extern "C" void CSo_LoadFromBrx(SO *pso, BufferedStream *pbis)
             ReadMeshFromStream(pbis, &pgeom->shapeLocal);
             GEOMSHAPE *pshapeUsed;
             if (pgeom->pxf == 0) {
-                pgeom->pxf = (XF *)D_002C44F0;
+                pgeom->pxf = (XF *)g_xfIdentity;
                 pgeom->shapeWorld = pgeom->shapeLocal;
                 pshapeUsed = &pgeom->shapeWorld;
             } else {

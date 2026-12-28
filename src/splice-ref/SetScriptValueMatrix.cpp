@@ -2,14 +2,14 @@
 struct SLOTHEAP;
 #include "crefboxes.h"
 
-extern SLOTHEAP B_004521A0;
+extern SLOTHEAP g_slotheapMatrixBox;
 
 // Makes the value a copy of a matrix, in a counted box, and drops what it held.
 CRef *SetScriptValueMatrix(CRef *self, MATRIX *matrix)
 {
     self->Decref();
     self->m_tagk = TAGK_Matrix;
-    MATRIXBOX *box = (MATRIXBOX *)PvAllocSlotheapImpl(&B_004521A0);
+    MATRIXBOX *box = (MATRIXBOX *)PvAllocSlotheapImpl(&g_slotheapMatrixBox);
     box->cref = 0;
     self->m_tag.m_pmatrix = &box->matrix;
     box->cref++;

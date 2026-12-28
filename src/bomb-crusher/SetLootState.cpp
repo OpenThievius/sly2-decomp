@@ -19,8 +19,8 @@ struct LOOTMSG {
     SO *pso;
 };
 
-extern SW B_003DD490;
-extern char B_002DEB30;
+extern SW g_sw;
+extern char g_jobmgr;
 extern "C" {
 extern CLOCK g_2dded0;
 extern QW g_2a2dd0;
@@ -31,13 +31,13 @@ void UnlockLeaseOfPlo(CLONEPOOL *pool, LO *plo);
 struct SO;
 void func_001F6A68(SO *pso);
 struct SO;
-void func_001F6978(SO *pso, int oid);
+void ShowAloGlob(SO *pso, int oid);
 struct SO;
-void func_001F2AD0(SO *pso, GEOM *pgeom);
+void HideSoGeom(SO *pso, GEOM *pgeom);
 struct SO;
-void func_001F6AC8(SO *pso, int alo);
+void EnableAloPart(SO *pso, int alo);
 struct SO;
-void func_001F6B48(SO *pso, int alo);
+void DisableAloPart(SO *pso, int alo);
 void ShowCountdownBlot(SW *psw, float t);
 void HideCountdownBlot(SW *psw);
 struct LO;
@@ -51,7 +51,7 @@ void SetSoCnstrTorque(SO *pso, int cnstr);
 struct SO;
 void SetSoDvGravity(SO *so, QW gravity);
 struct LO;
-void func_001A58D0(LO *plo, LO *ploParent, int grf);
+void AttachLo(LO *plo, LO *ploParent, int grf);
 void SetLoPosMat(LO *plo, XF *pxf);
 struct SO;
 void FadeAloIn(SO *palo, float dt);
@@ -96,14 +96,14 @@ extern "C" void SetLootState(LOOT *ploot, int state)
 {
     if (ploot->state == state)
         return;
-    if (B_003DD490.ppool != 0) {
+    if (g_sw.ppool != 0) {
         int fLeasedOld = ploot->state >= LOOTS_TO_JT;
         int fLeasedNew = state >= LOOTS_TO_JT;
         if (fLeasedOld) {
             if (!fLeasedNew)
-                UnlockLeaseOfPlo((CLONEPOOL *)B_003DD490.ppool, ploot);
+                UnlockLeaseOfPlo((CLONEPOOL *)g_sw.ppool, ploot);
         } else if (fLeasedNew) {
-            LockLeaseOfPlo((CLONEPOOL *)B_003DD490.ppool, ploot);
+            LockLeaseOfPlo((CLONEPOOL *)g_sw.ppool, ploot);
         }
     }
     int stateOld = ploot->state;
@@ -115,18 +115,18 @@ extern "C" void SetLootState(LOOT *ploot, int state)
     case LOOTS_GONE:
         func_001F6A68(ploot);
         for (int iswitch = 0; iswitch < (s32)ploot->plootdefSel->cslot; iswitch++)
-            func_001F6978(ploot, ploot->plootdefSel->aslot[iswitch]);
+            ShowAloGlob(ploot, ploot->plootdefSel->aslot[iswitch]);
         for (int igeom = 0; igeom < ploot->cgeom; igeom++)
-            func_001F2AD0(ploot, &ploot->ageom[igeom]);
+            HideSoGeom(ploot, &ploot->ageom[igeom]);
         if (ploot->plootdefSel->field_0x18 != -1)
-            func_001F6AC8(ploot, ploot->plootdefSel->field_0x18);
+            EnableAloPart(ploot, ploot->plootdefSel->field_0x18);
         break;
     case LOOTS_CARRIED:
         if (ploot->plootdefSel->timed)
-            ShowCountdownBlot(&B_003DD490, ploot->pguard->field_0x18C + 0.99f);
-        ReplaceSwHitFx(&B_003DD490, 1, PosLoWorld(ploot->pguard), ploot->pguard, &ploot->pguard->phitfx);
+            ShowCountdownBlot(&g_sw, ploot->pguard->field_0x18C + 0.99f);
+        ReplaceSwHitFx(&g_sw, 1, PosLoWorld(ploot->pguard), ploot->pguard, &ploot->pguard->phitfx);
         if (state == LOOTS_TO_JT)
-            bevy_camera_follow_activity(&B_002DEB30, 0x2F, ploot);
+            bevy_camera_follow_activity(&g_jobmgr, 0x2F, ploot);
         ploot->pguard->ploot = 0;
         ploot->pguard = 0;
         ploot->HandleSpliceEvent(5, 0, 0, 0, 0);
@@ -145,9 +145,9 @@ extern "C" void SetLootState(LOOT *ploot, int state)
         pjtHeld->psoLootCarry->Remove();
         pjtHeld->plootHeld = 0;
         if (ploot->plootdefSel->field_0x18 != -1)
-            func_001F6AC8(ploot, ploot->plootdefSel->field_0x18);
+            EnableAloPart(ploot, ploot->plootdefSel->field_0x18);
         if (ploot->plootdefSel->timed)
-            HideCountdownBlot(&B_003DD490);
+            HideCountdownBlot(&g_sw);
         break;
     }
     case LOOTS_DROPPED: {
@@ -170,13 +170,13 @@ extern "C" void SetLootState(LOOT *ploot, int state)
     switch (state) {
     case LOOTS_GONE:
         ploot->plootdefSel = 0;
-        func_001A58D0(ploot, 0, 0);
+        AttachLo(ploot, 0, 0);
         ploot->Remove();
         break;
     case LOOTS_CARRIED:
-        ReplaceSwHitFx(&B_003DD490, -1, g_2a2dd0, 0, &ploot->pguard->phitfx);
+        ReplaceSwHitFx(&g_sw, -1, g_2a2dd0, 0, &ploot->pguard->phitfx);
         SetLoPosMat(ploot, (XF *)ploot->pguard->PmatWorld());
-        func_001A58D0(ploot, ploot->pguard->psoParent, 3);
+        AttachLo(ploot, ploot->pguard->psoParent, 3);
         ploot->pguard->ploot = ploot;
         if (stateOld != LOOTS_TO_GUARD) {
             ploot->Remove();
@@ -188,7 +188,7 @@ extern "C" void SetLootState(LOOT *ploot, int state)
     case LOOTS_GIVEN:
         ploot->pjt->psoLootCarry->Add();
         if (ploot->state == LOOTS_TO_JT) {
-            ploot->pmatch = (MATCH *)CreateEffect(&B_003DD490, RIPKIND_DELAYED, 0);
+            ploot->pmatch = (MATCH *)CreateEffect(&g_sw, RIPKIND_DELAYED, 0);
         } else {
             ploot->pmatch = 0;
             ploot->HandleSpliceEvent(6, 0, 0, 0, 0);
@@ -206,14 +206,14 @@ extern "C" void SetLootState(LOOT *ploot, int state)
             ploot->Add();
         }
         SetLoPosMat(ploot, (XF *)ploot->pjt->psoLootCarry->PmatWorld());
-        func_001A58D0(ploot, ploot->pjt->psoLootCarry, 3);
+        AttachLo(ploot, ploot->pjt->psoLootCarry, 3);
         if (ploot->pmatch == 0)
             SetLootState(ploot, LOOTS_HELD);
         break;
     case LOOTS_TO_GUARD:
         SetLoPosMat(ploot, (XF *)ploot->pguard->PmatWorld());
-        func_001A58D0(ploot, ploot->pguard->psoParent, 3);
-        ploot->pmatch = (MATCH *)CreateEffect(&B_003DD490, RIPKIND_DELAYED, 0);
+        AttachLo(ploot, ploot->pguard->psoParent, 3);
+        ploot->pmatch = (MATCH *)CreateEffect(&g_sw, RIPKIND_DELAYED, 0);
         if (ploot->pmatch) {
             ploot->pmatch->Slot1(PosLoWorld(pjt->psoLootCarry), 1.0f, 0);
             AddEffectListener(ploot->pmatch, ploot);
@@ -232,12 +232,12 @@ extern "C" void SetLootState(LOOT *ploot, int state)
     case LOOTS_HELD:
         ploot->pjt->plootHeld = ploot;
         if (ploot->plootdefSel->field_0x18 != -1)
-            func_001F6B48(ploot, ploot->plootdefSel->field_0x18);
+            DisableAloPart(ploot, ploot->plootdefSel->field_0x18);
         break;
     case LOOTS_DROPPED: {
         VECTOR vel;
         VECTOR dw;
-        func_001A58D0(ploot, 0, 3);
+        AttachLo(ploot, 0, 3);
         SetSoCnstrForce(ploot, 0);
         SetSoCnstrTorque(ploot, 0);
         *(QW *)&vel = VectorScaleX(ploot->PmatWorld()->row[0], VectorHolderFromFloat(1000.0f).m_q);
@@ -252,7 +252,7 @@ extern "C" void SetLootState(LOOT *ploot, int state)
         dw.z = dz;
         ploot->Slot36(*(QW *)&dw);
         SetSoDvGravity(ploot, RO_002A4B60);
-        bevy_camera_follow_activity(&B_002DEB30, 0x30, ploot);
+        bevy_camera_follow_activity(&g_jobmgr, 0x30, ploot);
         break;
     }
     }

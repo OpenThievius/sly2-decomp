@@ -14,7 +14,7 @@ ROWS3 *PmatLoWorld(DPRIZE *);
 void SetDprizeDprizes(DPRIZE *, int);
 void func_001C6AB0(struct DPRIZECHARM *pcharm, int unused);
 PO *PpoSwFocusBase(SW *);
-extern SW B_003DD490;
+extern SW g_sw;
 extern void *D_002C0E10[28];
 }
 
@@ -27,12 +27,12 @@ extern "C" void func_001C68F0(DPRIZECHARM *pcharm, int dprizes)
         pcharm->wait = GRandInRange(pcharm->waitMin, pcharm->waitMax);
         break;
     case DPRIZES_COLLECTED: {
-        PO *ppo = PpoSwFocusBase(&B_003DD490);
+        PO *ppo = PpoSwFocusBase(&g_sw);
         if (!ppo->FIsAvailable()) {
             dprizes = pcharm->dprizes;
             break;
         }
-        RIPHUDSPOT *prip = (RIPHUDSPOT *)CreateEffect(&B_003DD490, RIPKIND_CAMERA_SPACE, 0);
+        RIPHUDSPOT *prip = (RIPHUDSPOT *)CreateEffect(&g_sw, RIPKIND_CAMERA_SPACE, 0);
         if (prip) {
             const RIPVTENTRY *pentry = &prip->pvtrip->slot1;
             prip->pdprizeTarget = pcharm;

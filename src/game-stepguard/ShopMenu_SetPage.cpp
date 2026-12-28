@@ -13,7 +13,7 @@ void ClearHandsOff(SW *psw, int grf);
 void SetBlotState(BLOT *, int);
 void SetWantedBlotState(BLOT *, int);
 AMB *NewEmitter(int);
-extern SW B_003DD490;
+extern SW g_sw;
 }
 
 extern "C" void ShopMenu_SetPage(SHOPMENU *shop, int page)
@@ -24,7 +24,7 @@ extern "C" void ShopMenu_SetPage(SHOPMENU *shop, int page)
         return;
     if (shop->mode == SHOPPAGE_None) {
         SetClockRate(&g_2dded0, 0, 0.0f);
-        SetHandsOff(&B_003DD490, 0);
+        SetHandsOff(&g_sw, 0);
         shop->Slot10();
         SetBlotState(shop->pblot, BLOT_STATE_HIDDEN);
     }
@@ -35,7 +35,7 @@ extern "C" void ShopMenu_SetPage(SHOPMENU *shop, int page)
     case SHOPPAGE_None: {
         shop->pblot->Hide();
         SetClockRate(&g_2dded0, 0, 1.0f);
-        ClearHandsOff(&B_003DD490, 0);
+        ClearHandsOff(&g_sw, 0);
         shop->Slot11();
         if (shop->pblot->blots > BLOT_STATE_RELEASED)
             SetWantedBlotState(shop->pblot, WANTED_BLOT_HIDDEN);

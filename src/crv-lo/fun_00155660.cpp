@@ -5,16 +5,16 @@
 #include "goalpost.h"
 
 struct GOAL;
-extern "C" s32 func_001EF0A8(GOAL *goal);
+extern "C" s32 Goal_FHasActiveLinked(GOAL *goal);
 extern "C" void func_00155788(GOALPOSTRUN *, int);
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
 
 extern "C" void GoalPostRun_Update(GOALPOSTRUN *pgoal)
 {
-    func_001EEF98(pgoal);
+    Goal_Update(pgoal);
     int stateOld;
-    while (!func_001EF0A8(pgoal)) {
+    while (!Goal_FHasActiveLinked(pgoal)) {
         stateOld = pgoal->state;
         if (stateOld == 0) {
             GOALB3 *pgoalChild = (GOALB3 *)pgoal->pgoalChild;

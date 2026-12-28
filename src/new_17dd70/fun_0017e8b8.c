@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "goals.h"
 
-void func_0017E9B0(struct GOALSNAPTOPOINT *pgoal);
-void func_001EEF70(struct GOALSNAPTOPOINT *pgoal);
+void GoalSnapToPoint_Snap(struct GOALSNAPTOPOINT *pgoal);
+void Goal_Activate(struct GOALSNAPTOPOINT *pgoal);
 
 void func_0017E8B8(struct GOALSNAPTOPOINT *pgoal) {
-    func_001EEF70(pgoal);
-    func_0017E9B0(pgoal);
+    Goal_Activate(pgoal);
+    GoalSnapToPoint_Snap(pgoal);
 }

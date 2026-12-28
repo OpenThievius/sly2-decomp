@@ -18,5 +18,5 @@ void ProjectSmackTransform(SMACK *effect, float dt)
     EvaluateBezierPos__FfffP6VECTORN63(timeLeft, step, 1.0f, effect->posCamera, effect->velocity, effect->flight->posEnd,
                                        effect->flight->velocityEnd, &effect->posCamera, &effect->velocity, 0);
     effect->posPrev = effect->pos;
-    effect->pos = ConvertCmScreenToWorld(&B_002DDF40, effect->posCamera);
+    effect->pos = ConvertCmScreenToWorld(&g_cm, effect->posCamera);
 }

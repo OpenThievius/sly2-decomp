@@ -34,7 +34,7 @@ enum MURRAYS {
 
 struct MURRAY : JT {
     void *PvCarry() { return (char *)this + 0x1910; } /* Murray's carry part, CarryThrow_Init's second one (JT::PvCarry is the first, at 0x11B0): InitMurray, PostMurrayLoad, GetMurrayCpdefi, HandleMurrayMessage, UpdateMurrayActive and func_001B8450 pass its address */
-    u8 runBlendA[0xB0]; /* reader: InitMurray (7) starts a run blend part here (func_0020B840); SetMurrayCarryState passes it to ResetRunBlendFootsteps */
+    u8 runBlendA[0xB0]; /* reader: InitMurray (7) starts a run blend part here (InitRunBlend); SetMurrayCarryState passes it to ResetRunBlendFootsteps */
     /* 0x13D0 */ s32 state; /* the state: InitMurray (7) sets -1; GetMurrayCpdefi (50), PresetMurrayAccel (70), FInvulnerableMurray (76), NMurrayActionCategory (85), SetMurrayAnimBase (90), FMurrayOnFoot (94), PredictMurrayLead (96) */
     /* 0x13D4 */ f32 tState; /* SetMurrayState stores the clock time when it changes state */
     /* 0x13D8 */ s32 field_0x13D8; /* InitMurray sets -1; NMurrayActionCategory (85) */

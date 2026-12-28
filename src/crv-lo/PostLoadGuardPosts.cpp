@@ -4,7 +4,7 @@
 #include "sw.h"
 #define FIND_NEAREST 4 /* PloFindSwObject: the match nearest the context object */
 extern "C" {
-extern SW B_003DD490;
+extern SW g_sw;
 struct STEPGUARD;
 void PostGuardLoad(STEPGUARD *guard);
 struct LO;
@@ -15,10 +15,10 @@ void PostLoadGuardPosts(STEPGUARDPOSTS *pguard)
     PostGuardLoad(pguard);
     for (; ipost < pguard->cpost; ipost++) {
         POSTPAIR *ppost = &pguard->apost[ipost];
-        ppost->ploA = PloFindSwObject_thunk(&B_003DD490, FIND_NEAREST, ppost->oidA, pguard);
-        ppost->pvolumeA = PloFindSwObject_thunk(&B_003DD490, FIND_NEAREST, ppost->oidVolumeA, pguard);
-        ppost->ploB = PloFindSwObject_thunk(&B_003DD490, FIND_NEAREST, ppost->oidB, pguard);
-        ppost->pvolumeB = PloFindSwObject_thunk(&B_003DD490, FIND_NEAREST, ppost->oidVolumeB, pguard);
+        ppost->ploA = PloFindSwObject_thunk(&g_sw, FIND_NEAREST, ppost->oidA, pguard);
+        ppost->pvolumeA = PloFindSwObject_thunk(&g_sw, FIND_NEAREST, ppost->oidVolumeA, pguard);
+        ppost->ploB = PloFindSwObject_thunk(&g_sw, FIND_NEAREST, ppost->oidB, pguard);
+        ppost->pvolumeB = PloFindSwObject_thunk(&g_sw, FIND_NEAREST, ppost->oidVolumeB, pguard);
     }
 }
 }

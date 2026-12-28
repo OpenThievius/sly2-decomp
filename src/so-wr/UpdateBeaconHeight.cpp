@@ -35,7 +35,7 @@ void bevy_camera_follow_push_out(void *, QW, QW, void *, void *, int *, GEOM ***
 s32 bevy_physics_point_118d08(BSP *, BSP *, s32, QW *, s32 *, PLN ***);
 struct BSPHOLDER;
 int func_0014F030(void* unused, BSPHOLDER* holder);
-extern SW B_003DD490;
+extern SW g_sw;
 extern QW g_2a2dc0;
 extern float D_002C4490;
 }
@@ -87,10 +87,10 @@ static inline QW BeaconPosition(BEACON *beacon)
 // vertical quad from the camera to the beacon, the one with the steepest line of sight sets the height.
 extern "C" void UpdateBeaconHeight(BEACON *beacon)
 {
-    if (beacon->heightCameraSerial == B_002DDF40.cplook.cActivate)
+    if (beacon->heightCameraSerial == g_cm.cplook.cActivate)
         return;
-    beacon->heightCameraSerial = B_002DDF40.cplook.cActivate;
-    VectorHolder cameraPosition = HolderOf(B_002DDF40.mat.row[3]);
+    beacon->heightCameraSerial = g_cm.cplook.cActivate;
+    VectorHolder cameraPosition = HolderOf(g_cm.mat.row[3]);
     VectorHolder position = HolderOf(BeaconPosition(beacon));
     beacon->heightValid = 0;
     beacon->height = 0.0f;
@@ -116,7 +116,7 @@ extern "C" void UpdateBeaconHeight(BEACON *beacon)
     }
     int shapeCount;
     GEOM **shapes;
-    bevy_camera_follow_push_out(&B_003DD490, VectorMiniXyz(cameraPosition.m_q, position.m_q),
+    bevy_camera_follow_push_out(&g_sw, VectorMiniXyz(cameraPosition.m_q, position.m_q),
                                 ScaleAddX(VectorMaxXyz(cameraPosition.m_q, position.m_q), g_2a2dc0, VectorHolderFromMemory(D_002C4490).m_q),
                                 (void *)func_0014F030, 0, &shapeCount, &shapes);
     QW delta = VectorSub(position.m_q, cameraPosition.m_q);

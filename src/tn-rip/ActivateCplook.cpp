@@ -5,7 +5,7 @@
 #include "lm.h"
 #ifndef __mips__
 #include "sw.h"
-extern SW B_003DD490;
+extern SW g_sw;
 #endif
 extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
@@ -14,7 +14,7 @@ extern LM D_002BD960;
 #ifdef __mips__
 extern float B_FLT_003E1BE0;
 #else
-#define B_FLT_003E1BE0 (*(float *)&B_003DD490.field_0x4750)
+#define B_FLT_003E1BE0 (*(float *)&g_sw.field_0x4750)
 #endif
 void ActivateCplcy(CPLOOK *);
 struct AMB;
@@ -38,7 +38,7 @@ extern "C" void ActivateCplook(CPLOOK *pcplook)
     SetEmitterUnpositioned(pambBinoc, 0);
     VirtualRefPtr_Assign((COUNTEDOBJ **)&pcplook->field_0x38, (COUNTEDOBJ *)pambBinoc);
     PauseAmb((AMB *)pcplook->ambience);
-    CM *pcmView = &B_002DDF40;
+    CM *pcmView = &g_cm;
     DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1((MATRIX3 *)&pcmView->mat, &pcplook->radPan, &pcplook->radTilt);
     if (FIsBasicDerivedFrom((BASIC *)pcplook->active, CID_JT)) {
         *(LM *)&pcplook->radPanMin = D_002BD950;
@@ -59,7 +59,7 @@ extern "C" void ActivateCplook(CPLOOK *pcplook)
         pcplook->radTiltMin = GLimitLm__FP2LMf(&D_002BD960, radTilt);
         pcplook->radTiltMax = GLimitLm__FP2LMf(&D_002BD960, pcplook->radTilt);
     }
-    CM *pcm = &B_002DDF40;
+    CM *pcm = &g_cm;
     pcplook->dradPan = 0;
     pcplook->dradTilt = 0;
     pcplook->u = 0;

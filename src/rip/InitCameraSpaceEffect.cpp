@@ -4,7 +4,7 @@
 #include "cm.h"
 
 extern "C" float GRandInRange(float, float);
-extern CM B_002DDF40;
+extern CM g_cm;
 extern QW D_002BBB50;    /* (1, 0, 0, 0): opaque for its whole life */
 extern float D_002C2000; /* its life in seconds */
 
@@ -20,7 +20,7 @@ extern "C" void InitCameraSpaceEffect(SMACK *effect, QW pos, float scale, SO *ta
 {
     InitEffect(effect, pos, scale, target);
     SMACKFLIGHT *flight = effect->flight;
-    effect->posCamera = ConvertCmWorldToScreen(&B_002DDF40, pos);
+    effect->posCamera = ConvertCmWorldToScreen(&g_cm, pos);
     float velocityX = GRandInRange(flight->velocityMin[0], flight->velocityMax[0]);
     float velocityY = GRandInRange(flight->velocityMin[1], flight->velocityMax[1]);
     float velocityZ = GRandInRange(flight->velocityMin[2], flight->velocityMax[2]);

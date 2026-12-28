@@ -35,7 +35,7 @@ void SetSoCnstrForce(SO *pso, int cnstr);
 struct JT;
 int func_001430C8(JT *pjt);
 struct JT;
-void func_00142868(JT *pjt, int fGlance);
+void SetJtGlance(JT *pjt, int fGlance);
 void ResetRunBlendFootsteps(RUNBLEND *prunbl);
 int FGadgetAcquired(int);
 void ChooseMurrayThrowTarget(MURRAY *);
@@ -153,7 +153,7 @@ extern "C" void SetMurrayState(MURRAY *pmurray, int state)
         if (IsmsFindSmOptional__FP2SM3OID(psm, oid) < 0)
             oid = -1;
         fSm = func_001430C8(pmurray);
-        func_00142868(pmurray, 1);
+        SetJtGlance(pmurray, 1);
         break;
     case MURRAYS_Run:
         pasegNew = (ASEG *)((RUNBLEND *)pmurray->runBlendA)->pasegbl;

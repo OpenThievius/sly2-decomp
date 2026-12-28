@@ -1,26 +1,26 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "goals.h"
-extern "C" s32 func_001EF0A8(GOAL *goal);
+extern "C" s32 Goal_FHasActiveLinked(GOAL *goal);
 extern "C" int FGoalAnimDone(GOAL *);
-extern "C" void func_00175488(GOALREACT *, int);
+extern "C" void GoalReact_SetState(GOALREACT *, int);
 extern "C" void func_00175600(GOALREACT *pgoal)
 {
-    func_001EEF98(pgoal);
+    Goal_Update(pgoal);
     for (;;) {
-        if (func_001EF0A8(pgoal) != 0)
+        if (Goal_FHasActiveLinked(pgoal) != 0)
             return;
         int state = pgoal->state;
         switch (state) {
         case 0:
             if (pgoal->fHit != 0)
-                func_00175488(pgoal, 1);
+                GoalReact_SetState(pgoal, 1);
             else if (FGoalAnimDone(pgoal->pgoalChild) != 0)
-                func_00175488(pgoal, -1);
+                GoalReact_SetState(pgoal, -1);
             break;
         case 1:
             if (FGoalAnimDone(pgoal->pgoalChild) != 0)
-                func_00175488(pgoal, -1);
+                GoalReact_SetState(pgoal, -1);
             break;
         }
         if (state == pgoal->state)

@@ -27,11 +27,11 @@ extern "C" void BASIC_Destruct(BASIC *pbasic, int flags)
                     VarbPtr_Destructor(&pvarb->pvarbNext, 2);
                     CRef_Destruct(&pvarb->ref);
                     UnlinkVarbNode(pvarb);
-                    FreeSlotheapPv(&B_004520D0, pvarb);
+                    FreeSlotheapPv(&g_slotheapVarb, pvarb);
                 }
             }
             UnlinkSidebagNode(psidebag);
-            FreeSlotheapPv(&B_00452148, psidebag);
+            FreeSlotheapPv(&g_slotheapSidebag, psidebag);
         }
     }
     CFrame *pframe = pbasic->pframe;

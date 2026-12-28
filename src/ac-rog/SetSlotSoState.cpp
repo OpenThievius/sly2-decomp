@@ -14,8 +14,8 @@
 struct DIFFICULTY;
 struct AMB;
 
-extern SW B_003DD490;
-extern DIFFICULTY B_002DE578;
+extern SW g_sw;
+extern DIFFICULTY g_difficulty;
 extern QW g_2a2da0;
 extern QW g_2a2dd0;
 
@@ -24,7 +24,7 @@ extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
 struct LO;
 void InvalidateXfSegment(LO *plo, XF *pxf);
-void func_0022C818(void *palo, XF *pxf);
+void ResetXfTimeRange(void *palo, XF *pxf);
 float GRandInRange(float, float);
 void SetSlotSoSmp(SLOTSO *, float);
 struct LO;
@@ -66,7 +66,7 @@ extern "C" void SetSlotSoState(SLOTSO *pso, int state)
     switch (state) {
     case SLOTSOS_Idle: {
         pso->Slot35(g_2a2dd0);
-        func_0022C818(pso, pso->pxfAngular);
+        ResetXfTimeRange(pso, pso->pxfAngular);
         float now = g_2dded0.t;
         pso->tNext = now + GRandInRange(pso->field_0x158, pso->field_0x15C);
         break;
@@ -105,7 +105,7 @@ extern "C" void SetSlotSoState(SLOTSO *pso, int state)
             float dtApproach = LaneX(SqrtX(SquaredLength(VectorSub(posFrom.q, posTo.q)))) / pso->field_0x1D0;
             pso->tFade = g_2dded0.t + dtApproach + (SMaxCrv(pso->pcrvFlee) - sClosest) / pso->field_0x1D0 - pso->dtFade;
         } else {
-            LO *ploNearest = func_001C4AF8(&B_003DD490, posFrom.q);
+            LO *ploNearest = func_001C4AF8(&g_sw, posFrom.q);
             posTo.q = posFrom.q;
             posFrom.q = PosLoWorld(ploNearest);
             pso->tFade = g_2dded0.t + 2.0f;
@@ -124,7 +124,7 @@ extern "C" void SetSlotSoState(SLOTSO *pso, int state)
         AMB *pamb = NewEmitter(0x14);
         SetEmitterUnpositioned(pamb, 0);
         SetAmbPos(pamb, PosLoWorld(pso));
-        OnDifficultyBreak(&B_002DE578, ConvertAloPos(pso, 0, pso->posPrize), pso->field_0x230, -100, pso);
+        OnDifficultyBreak(&g_difficulty, ConvertAloPos(pso, 0, pso->posPrize), pso->field_0x230, -100, pso);
         pso->Remove();
         break;
     }

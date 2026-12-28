@@ -38,7 +38,7 @@ struct BINOCRECON {
     /* 0x0 */ s32 state;
     u8 unknown_0x4[0xC];
     /* 0x10 */ QW posCenter;      /* bevy_ui_binoc_recon_202d38: the middle of the view on the screen */
-    /* 0x20 */ QW posEye;         /* bevy_ui_binoc_recon_201f90: the point it tests against each recon volume (func_00227C90) */
+    /* 0x20 */ QW posEye;         /* bevy_ui_binoc_recon_201f90: the point it tests against each recon volume (FVolumeContainsPoint) */
     /* 0x30 */ s32 ctarget;       /* the targets found: fun_00201dc8 stores CploFindSwObjectsByClass's count; ClearReconVisibility, ShowReconLinks, UpdateReconLinkFades, bevy_ui_binoc_recon_202030 walk them */
     /* 0x34 */ RECON *aptarget[16];
     /* 0x74 */ s32 clist;         /* the targets listed on the screen: bevy_ui_binoc_recon_202030 */

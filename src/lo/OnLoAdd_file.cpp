@@ -16,7 +16,7 @@
 #include "sidebag.h"
 #ifndef __mips__
 #include "sw.h"
-extern SW B_003DD490;
+extern SW g_sw;
 #endif
 
 extern "C" {
@@ -31,7 +31,7 @@ void func_00132B08(void) {
 }
 }
 
-extern "C" CLASSINFO D_002BAAE8[];
+extern "C" CLASSINFO g_aclassinfo[];
 
 extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase)
 {
@@ -39,7 +39,7 @@ extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase)
     int result = 0;
     int cid = pclassinfo->cid;
     if (cid >= cidBase) {
-        CLASSINFO *pclassinfoBase = &D_002BAAE8[cidBase];
+        CLASSINFO *pclassinfoBase = &g_aclassinfo[cidBase];
         result = cid < pclassinfoBase->unknown_0x8;
     }
     return result;
@@ -233,7 +233,7 @@ extern "C" CPair **BuildScriptCall(CPair **ppairOut, void *pbasic, unsigned oid,
             CPairPtr_Destructor(&ppair->next, 2);
             CRef_Destruct_132ED8(&ppair->ref);
             UnlinkPairNode(ppair);
-            FreeSlotheapPv(&B_004520A8, ppair);
+            FreeSlotheapPv(&g_slotheapPair, ppair);
         }
     }
     return ppairOut;
@@ -255,10 +255,10 @@ struct TCLIST { TIMEDCALL *phead; };
 #ifdef __mips__
 extern TCLIST B_003E0E80;
 #else
-#define B_003E0E80 (*(TCLIST *)&B_003DD490.ptimedcallFirst)
+#define B_003E0E80 (*(TCLIST *)&g_sw.ptimedcallFirst)
 #endif
 
-extern SW B_003DD490;
+extern SW g_sw;
 
 
 extern "C" void InsertSlEntryAfter(SL *psl, void *pv, void *pvNew);
@@ -269,7 +269,7 @@ extern "C" TIMEDCALL *AddSwTimedCall(SW *psw, void *powner, CPair *ppair, float 
     TIMEDCALL *pcall = (TIMEDCALL *)PvAllocSlotheapImpl(&psw->slotheapTimedcall);
     pcall->powner = powner;
     if (powner == 0)
-        pcall->idCall = ++B_003DD490.idTimedcallLast;
+        pcall->idCall = ++g_sw.idTimedcallLast;
     else
         pcall->idCall = -1;
     pcall->ppair = ppair;
@@ -306,7 +306,7 @@ extern "C" void CancelSwTimedCall(SW *psw, int idCall)
             CPairPtr_Destructor_133130(&ppair->next, 2);
             CRef_Destruct_133130(&ppair->ref);
             UnlinkPairNode_133130(ppair);
-            FreeSlotheapPv(&B_004520A8, ppair);
+            FreeSlotheapPv(&g_slotheapPair, ppair);
         }
         FreeSlotheapPv(&psw->slotheapTimedcall, pcall);
         return;
@@ -321,7 +321,7 @@ extern "C" void CPairPtr_Destructor_1331F8(CPair **, int);
 
 extern "C" void UnlinkPairNode_1331F8(CPair *);
 
-extern "C" SW B_003DD490_1331F8;
+extern "C" SW g_sw_1331F8;
 
 extern "C" int RO_0027A1D8[];
 
@@ -348,7 +348,7 @@ extern "C" void PostScriptMessage(CFrame **pobject, unsigned oid, s32 fQueue, in
     CPair *ppairCall;
     BuildScriptCall_1331F8(&ppairCall, pobject, oid, &refArgs);
     if (fQueue != 0)
-        AddSwTimedCall_1331F8(g_2dded0.t, &B_003DD490_1331F8, pobject, ppairCall);
+        AddSwTimedCall_1331F8(g_2dded0.t, &g_sw_1331F8, pobject, ppairCall);
     else
         EvalScriptCall_1331F8(pobject, ppairCall, *pobject, prefResult);
     CPair *ppair = ppairCall;
@@ -357,7 +357,7 @@ extern "C" void PostScriptMessage(CFrame **pobject, unsigned oid, s32 fQueue, in
             CPairPtr_Destructor_1331F8(&ppair->next, 2);
             CRef_Destruct_1331F8((CREFWORDS *)&ppair->ref);
             UnlinkPairNode_1331F8(ppair);
-            FreeSlotheapPv(&B_004520A8, ppair);
+            FreeSlotheapPv(&g_slotheapPair, ppair);
         }
     }
     CRef_Destruct_1331F8(&refArgs);
@@ -379,7 +379,7 @@ struct SUBSCRIBER { BASIC *plo; int csub; SUBSCRIBER *pnext; };
 #ifdef __mips__
 extern SLOTHEAP B_003E1144;
 #else
-#define B_003E1144 (B_003DD490.slotheapSubscriber)
+#define B_003E1144 (g_sw.slotheapSubscriber)
 #endif
 
 extern "C" void *PvAllocSlotheapImpl_1333C0(SLOTHEAP *);
@@ -451,37 +451,37 @@ extern "C" {
 
 
 /* the reference counts of the slot heaps: the first user of each creates it */
-extern s32 B_002DD2E0;
+extern s32 g_cinitSlotheapPair;
 
-extern s32 B_002DD2E4;
+extern s32 g_cinitSlotheapVarb;
 
-extern s32 B_002DD2E8;
+extern s32 g_cinitSlotheapFrame;
 
-extern s32 B_002DD2EC;
+extern s32 g_cinitSlotheapProc;
 
-extern s32 B_002DD2F0;
+extern s32 g_cinitSlotheapSidebag;
 
-extern s32 B_002DD2F4;
+extern s32 g_cinitSlotheapMethod;
 
 void StaticInitBasic(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+        if (++g_cinitSlotheapPair == 1) {
+            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);
         }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapVarb == 1) {
+            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+        if (++g_cinitSlotheapFrame == 1) {
+            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, 0x10);
         }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapProc == 1) {
+            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+        if (++g_cinitSlotheapSidebag == 1) {
+            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+        if (++g_cinitSlotheapMethod == 1) {
+            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

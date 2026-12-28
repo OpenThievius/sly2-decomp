@@ -17,7 +17,7 @@ void VarbPtr_Destructor(VARB **ppvarb, int grf)
             VarbPtr_Destructor(&varb->pvarbNext, 2);
             CRef_Destruct(&varb->ref);
             UnlinkVarbNode(varb);
-            FreeSlotheapPv(&B_004520D0, varb);
+            FreeSlotheapPv(&g_slotheapVarb, varb);
         }
     }
     if (grf & 1)

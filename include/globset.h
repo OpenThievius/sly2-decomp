@@ -38,21 +38,21 @@ typedef struct GLOBVIEWS {
 
 #define GLOBENTRY_HIDDEN 0x800 /* GLOBENTRY::grf: ShowHideLoGlob sets it to hide the glob */
 
-/* one glob's state, 0x28 bytes each (GLOBSET::aglobi): func_001F5FF8 looks one up by its oid; func_001F6978, func_001F69F8
+/* one glob's state, 0x28 bytes each (GLOBSET::aglobi): func_001F5FF8 looks one up by its oid; ShowAloGlob, HideAloGlob
    (ShowHideLoGlob) and func_001F6A68 clear or set flag 0x800 of grf and bit 50 of its geom's word 0x10 (GEOM::grf);
    LoadGlobsetFromBrx fills oid, pxf and that flag (its own view names the bits of grf) */
 typedef struct GLOBENTRY {
-    /* 0x0 */ s32 oid;             /* LoadGlobsetFromBrx (S32Read), func_001F5FF8, func_001F6978 compare it */
+    /* 0x0 */ s32 oid;             /* LoadGlobsetFromBrx (S32Read), func_001F5FF8, ShowAloGlob compare it */
     /* 0x4 */ struct XF *pxf;      /* LoadGlobsetFromBrx: what the owner's slot 51 (PxfFromRef) returns for the glob's shape id */
     /* 0x8 */ struct MATRIX4 *pmat; /* func_001681F8 multiplies it with the transform's world matrix when it is not null */
-    /* 0xC */ s32 grf;             /* flag 0x800: LoadGlobsetFromBrx (from the stream), func_001F6978, func_001F69F8, func_001F6A68; flag 0x1000:
+    /* 0xC */ s32 grf;             /* flag 0x800: LoadGlobsetFromBrx (from the stream), ShowAloGlob, HideAloGlob, func_001F6A68; flag 0x1000:
                                       func_001681F8 takes the matrix from the glob's DMA chain; bits 3 to 7: the render pass (func_00169198) */
     /* 0x10 */ void *pvDma;        /* the glob's DMA chain: CloneGlobset, func_001681F8 */
     /* 0x14 */ s32 field_0x14;     /* CloneGlobset; func_001681F8 sends it as the first word of the glob's packet */
     /* 0x18 */ struct GLOBWEIGHT *aweight; /* the bones, GLOBREC::cweight of them: UploadGlobPoseMatrices (as GLOBINFO), func_00169198 */
     /* 0x1C */ GLOBVIEWS *pviews;  /* func_00169198 */
     /* 0x20 */ struct SAA *psaa;   /* CloneGlobset: the animated texture, cloned with the glob when its flag 4 is set */
-    /* 0x24 */ struct GEOM *pgeom; /* func_001F6978, func_001F69F8, func_001F6A68; func_001681F8 and func_00169198 read a world position there */
+    /* 0x24 */ struct GEOM *pgeom; /* ShowAloGlob, HideAloGlob, func_001F6A68; func_001681F8 and func_00169198 read a world position there */
 } GLOBENTRY;
 
 typedef struct GLOBSET {
@@ -67,13 +67,13 @@ typedef struct GLOBSET {
     /* 0x24 */ s32 cpsaa;          /* LoadGlobsetFromBrx (U8Read); SetAloScrollingMasterSpeeds, func_001F8038, SetAloEyesClosed and
                                       func_001F8198 walk apsaa this far (Sly 1's GLOBSET::cpsaa: source:sly1-decomp include/glob.h,
                                       AGPL-3.0; name only) */
-    /* 0x28 */ struct SAA **apsaa; /* LoadGlobsetFromBrx fills it with func_001ED7A8's results (SAA *); the four readers above test each
+    /* 0x28 */ struct SAA **apsaa; /* LoadGlobsetFromBrx fills it with LoadSaaFromBrx's results (SAA *); the four readers above test each
                                       with FIsBasicDerivedFrom (0x8E, 0x8F: SAA classes) (Sly 1's GLOBSET::apsaa: source:sly1-decomp
                                       include/glob.h, AGPL-3.0; name only) */
     /* 0x2C */ s32 coid;           /* LoadGlobsetFromBrx (U8Read); SetAloSelectedOid: the count of aoid */
     /* 0x30 */ s32 *aoid;          /* LoadGlobsetFromBrx (S32Read each); SetAloSelectedOid looks the oid up in it */
     /* 0x34 */ s32 selected;       /* LoadGlobsetFromBrx and func_001F8238 set 0; SetAloSelectedOid 0 or -(index in aoid + 3) */
-    /* 0x38 */ s32 cglob;          /* LoadGlobsetFromBrx (S16Read; a skipped glob lowers it); func_001F5FF8, func_001F6978, func_001F69F8,
+    /* 0x38 */ s32 cglob;          /* LoadGlobsetFromBrx (S16Read; a skipped glob lowers it); func_001F5FF8, ShowAloGlob, HideAloGlob,
                                       func_001F6A68 walk aglobi this far */
     /* 0x3C */ struct GLOBREC *aglob;   /* 0x14 bytes each: LoadGlobsetFromBrx and LoadGlobsetBndTreeFromBrx (its own view calls it asubglobi) */
     /* 0x40 */ GLOBENTRY *aglobi;  /* 0x28 bytes each: the same two (the second's view calls it asubglob), the four above */

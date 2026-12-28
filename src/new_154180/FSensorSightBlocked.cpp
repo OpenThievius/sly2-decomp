@@ -11,7 +11,7 @@ struct LSG;
 struct SO;
 
 extern "C" {
-extern char B_003DD490;
+extern char g_sw;
 extern QW D_002BDBF0[1];
 void *AllocateBackMemory(ALLOCREQ *);
 QW ConvertAloPos(LO *from, LO *to, QW position);
@@ -49,7 +49,7 @@ extern "C" int FSensorSightBlocked(SENSOR *psensor, LO *plo)
     void *pfnfilter = (void *)FFilterSensorSight;
     if (psensor->grfSensing & 4)
         pfnfilter = (void *)FFilterSensorBasic;
-    bevy_camera_follow_push_out(&B_003DD490, posMin, posMax, pfnfilter, psensor, &cpso, &apso);
+    bevy_camera_follow_push_out(&g_sw, posMin, posMax, pfnfilter, psensor, &cpso, &apso);
     int ipos = 0;
     int fMore;
     while ((fMore = ipos < 1)) {

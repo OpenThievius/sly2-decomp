@@ -35,13 +35,13 @@ struct PZNODE
 
 SLY2_SIZE_CHECK(PZNODE, 0x8);
 
-extern "C" SW B_003DD490;
+extern "C" SW g_sw;
 
 #define PZNODE_LEAF 0x8000
 
 extern "C" PATHZONE *PpathzoneFindPos(QW pos, s32 fAllowDefault)
 {
-    PZGRAPH *graph = B_003DD490.ppzgraph;
+    PZGRAPH *graph = g_sw.ppzgraph;
     if (graph == 0)
     {
         return 0;
@@ -63,7 +63,7 @@ extern "C" PATHZONE *PpathzoneFindPos(QW pos, s32 fAllowDefault)
     }
     if (fAllowDefault != 0 || graph->cpathzone == 0)
     {
-        return (PATHZONE *)B_003DD490.ploPathzoneDefault;
+        return (PATHZONE *)g_sw.ploPathzoneDefault;
     }
     return 0;
 }
@@ -168,11 +168,11 @@ void HookupPzgraph(PZGRAPH *pgraph)
     LO *aplo[PZLINKS_MAX];
     ALLOCREQ req;
     for (int ipathzone = 0; ipathzone < pgraph->cpathzone; ipathzone++) {
-        PATHZONE *ppathzone = (PATHZONE *)PloFindSwObject_thunk(&B_003DD490, 5, pgraph->aoidPathzone[ipathzone], 0);
+        PATHZONE *ppathzone = (PATHZONE *)PloFindSwObject_thunk(&g_sw, 5, pgraph->aoidPathzone[ipathzone], 0);
         ppathzone->ipathzone = ipathzone;
         pgraph->appathzone[ipathzone] = ppathzone;
     }
-    int cfound = CploFindSwObjectsByClass(&B_003DD490, 0x205, CID_PZLINK, 0, PZLINKS_MAX, aplo);
+    int cfound = CploFindSwObjectsByClass(&g_sw, 0x205, CID_PZLINK, 0, PZLINKS_MAX, aplo);
     int cplink = MinInt(cfound, PZLINKS_MAX);
     pgraph->cplink = cplink;
     ALLOCREQ *preq = &req;
@@ -369,7 +369,7 @@ extern "C" void RemovePathzoneObstacle(PATHZONE *pz, OBSTACLE *pobstacle)
     RemovePathzoneEndpoints_1C1968(pz->cep, pz->aepY, islot);
     pz->cobstacle--;
     pz->cep -= 2;
-    pz->stamp = NextStamp(&B_003DD490);
+    pz->stamp = NextStamp(&g_sw);
 }
 
 extern "C" void *memmove(void *, const void *, unsigned int);
@@ -400,7 +400,7 @@ extern "C" void InsertPathzoneEndpoints(int cep, PZEP *aep, int islot, float gMi
     aep[iepMin].fMin = 1;
 }
 
-extern SW B_003DD490_1C1BA0;
+extern SW g_sw_1C1BA0;
 extern "C" int CobstacleFindPathzoneBox(PATHZONE *, PATHQUERY *, QW, QW, int, OBSTACLE **);
 extern "C" int func_001BD8A8(OBSTACLE *, OBSTACLE *);
 extern "C" void MergeObstacles(int, OBSTACLE **);
@@ -433,7 +433,7 @@ extern "C" void AddPathzoneObstacle(PATHZONE *pathzone, OBSTACLE *obstacle)
     InsertPathzoneEndpoints(pathzone->cep, pathzone->aepY, islot, ((VECTOR *)&obstacle->posMin)->y, ((VECTOR *)&obstacle->posMax)->y);
     obstacle->ppathzone = pathzone;
     pathzone->cep += 2;
-    pathzone->stamp = ++B_003DD490_1C1BA0.stamp;
+    pathzone->stamp = ++g_sw_1C1BA0.stamp;
 }
 
 extern "C" void *PvAllocSwImpl__Fi_1C1D20(ALLOCREQ *);
@@ -498,7 +498,7 @@ extern "C" void FindCrvClosestPointAll(CRV *pcrv, QW pos, CONSTR *pconstr, QW *p
 
 extern "C" s128 PosLoWorld(LO *plo);
 
-extern "C" QW func_001C1EC0(GOALTARGET *target, QW pos) {
+extern "C" QW PosGoalTarget(GOALTARGET *target, QW pos) {
     QW result;
     if (target->pcrv) {
         FindCrvClosestPointAll((CRV *)target->pcrv, pos, (CONSTR *)B_003DD020, &result, 0, 0, 0);
@@ -543,7 +543,7 @@ extern "C" int func_001C1FA0(GOALTARGET *point, LO *lo, float range)
         result = 1;
     } else {
         QW position = *((LoPositionView *)lo)->ppos;
-        QW closest = func_001C1EC0(point, position);
+        QW closest = PosGoalTarget(point, position);
         result = LaneX(SqrtX(SquaredLengthXy(VectorSub(position, closest)))) <= range;
     }
     return result;
@@ -558,28 +558,28 @@ extern "C" void InitPzlink(PZLINK *plink)
     plink->ipzlink = -1;
 }
 
-extern "C" SW B_003DD490_1C2078;
+extern "C" SW g_sw_1C2078;
 
 extern "C" void AddLoHierarchy(void);
 
 extern "C" void AddPzlinkHierarchy(void)
 {
     AddLoHierarchy();
-    int next = B_003DD490_1C2078.pzlinkChange + 1;
-    B_003DD490_1C2078.pzlinkChange = next;
-    B_003DD490_1C2078.ppzgraph->stamp = next;
+    int next = g_sw_1C2078.pzlinkChange + 1;
+    g_sw_1C2078.pzlinkChange = next;
+    g_sw_1C2078.ppzgraph->stamp = next;
 }
 
-extern "C" SW B_003DD490_1C20B0;
+extern "C" SW g_sw_1C20B0;
 
 extern "C" void RemoveLoHierarchy(void);
 
 extern "C" void RemovePzlinkHierarchy(void)
 {
     RemoveLoHierarchy();
-    int next = B_003DD490_1C20B0.pzlinkChange + 1;
-    B_003DD490_1C20B0.pzlinkChange = next;
-    B_003DD490_1C20B0.ppzgraph->stamp = next;
+    int next = g_sw_1C20B0.pzlinkChange + 1;
+    g_sw_1C20B0.pzlinkChange = next;
+    g_sw_1C20B0.ppzgraph->stamp = next;
 }
 
 extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
@@ -845,12 +845,12 @@ int FPzlinkUsable(PZGRAPH *pgraph, PZLINK *plink, STEPGUARD *pstepguard)
 
 extern "C" {
 // The node heaps every module shares, and how many modules have asked for each.
-extern s32 B_002DD2E0; // pairs
-extern s32 B_002DD2E4; // varbs
-extern s32 B_002DD2E8; // frames
-extern s32 B_002DD2EC; // procedures
-extern s32 B_002DD2F0; // sidebags
-extern s32 B_002DD2F4; // methods
+extern s32 g_cinitSlotheapPair; // pairs
+extern s32 g_cinitSlotheapVarb; // varbs
+extern s32 g_cinitSlotheapFrame; // frames
+extern s32 g_cinitSlotheapProc; // procedures
+extern s32 g_cinitSlotheapSidebag; // sidebags
+extern s32 g_cinitSlotheapMethod; // methods
 
 
 #define DEFAULT_INIT_PRIORITY 0xFFFF
@@ -859,23 +859,23 @@ extern s32 B_002DD2F4; // methods
 // The module's static initializer: the first module to run creates the shared node heaps.
 void StaticInitSlotheaps_1c27c8(s32 initialize, s32 priority) {
     if ((priority == DEFAULT_INIT_PRIORITY) && (initialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, NODE_HEAP_ALIGNMENT);
+        if (++g_cinitSlotheapPair == 1) {
+            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, NODE_HEAP_ALIGNMENT);
         }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
+        if (++g_cinitSlotheapVarb == 1) {
+            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, NODE_HEAP_ALIGNMENT);
+        if (++g_cinitSlotheapFrame == 1) {
+            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, NODE_HEAP_ALIGNMENT);
         }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
+        if (++g_cinitSlotheapProc == 1) {
+            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, NODE_HEAP_ALIGNMENT);
+        if (++g_cinitSlotheapSidebag == 1) {
+            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, NODE_HEAP_ALIGNMENT);
         }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, NODE_HEAP_ALIGNMENT);
+        if (++g_cinitSlotheapMethod == 1) {
+            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, NODE_HEAP_ALIGNMENT);
         }
     }
 }

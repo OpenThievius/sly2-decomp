@@ -32,7 +32,7 @@ void CarryThrow_SetState(CARRYTHROW *pcarry, int state);
 struct JT;
 int func_001430C8(JT *pjt);
 struct JT;
-void func_00142868(JT *pjt, int fGlance);
+void SetJtGlance(JT *pjt, int fGlance);
 struct RUNBLEND;
 void ResetRunBlendFootsteps(RUNBLEND *prunbl);
 void SetBinocState(BINOC *binoc, int state);
@@ -141,7 +141,7 @@ extern "C" void SetBentleyState(BENTLEY *pbentley, int state)
         }
         pbentley->velGoal = g_2a2dd0;
         mask = func_001430C8(pbentley);
-        func_00142868(pbentley, 1);
+        SetJtGlance(pbentley, 1);
         break;
     case 1:
         pasegNew = pbentley->pasegRunState1;

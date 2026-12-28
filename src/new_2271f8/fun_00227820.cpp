@@ -5,7 +5,7 @@
 #include "cmovietext.h"
 struct SNDSYSTEM;
 extern "C" {
-extern SNDSYSTEM B_003DD040[];
+extern SNDSYSTEM g_sndsystem[];
 extern const char RO_STR_002A97F0[];
 float FFindLevel(SNDSYSTEM *psnd, int id);
 int CountMovieTextCharacters(CMOVIETEXT *);
@@ -18,13 +18,13 @@ void func_00227820(SUBTITLE *sub, CMOVIETEXT *text);
 void func_00227820(SUBTITLE *sub, CMOVIETEXT *text)
 {
     if (sub->sid == -1) return;
-    float dtText = FFindLevel(B_003DD040, sub->sid) - 0.5f;
+    float dtText = FFindLevel(g_sndsystem, sub->sid) - 0.5f;
     int cch = CountMovieTextCharacters(text);
     int cchShown;
-    if (dtText <= 0.0f || FStreamPlaying(B_003DD040, sub->sid) == 0) {
+    if (dtText <= 0.0f || FStreamPlaying(g_sndsystem, sub->sid) == 0) {
         cchShown = cch;
     } else {
-        float tStream = TStream(B_003DD040);
+        float tStream = TStream(g_sndsystem);
         cchShown = (int)((tStream / dtText) * (float)cch);
     }
     int fCursor;

@@ -10,7 +10,7 @@
 #include "pzo_hide.h"
 #include "vectorquad.h"
 extern "C" {
-extern SW B_003DD490;
+extern SW g_sw;
 extern VECTOR g_2a2da0;
 void func_001F5990(SWARM *swarm, GEOM *other, int a2, void *a3, void *a4, XP **ppxpFirst);
 int ClsgClipEdgeToSphere__FP6VECTORfT0T0iP3LSG(QW, float, QW, QW, int, LSG *);
@@ -42,7 +42,7 @@ void Swarm_AddSoCustomXps(SWARM *swarm, GEOM *other, int a2, void *a3, void *a4,
                 QW normal = dir.q;
                 edgeA.q = VectorFromFloat(-other->radius);
                 QW point = ScaleAddX(center, normal, edgeA.q);
-                PxpAdd(&B_003DD490, &swarm->ageom[swarm->cgeom - 1], other, point, normal, 10, prider, 0, distance - radius, ppxpFirst);
+                PxpAdd(&g_sw, &swarm->ageom[swarm->cgeom - 1], other, point, normal, 10, prider, 0, distance - radius, ppxpFirst);
             }
             else
             {
@@ -67,7 +67,7 @@ void Swarm_AddSoCustomXps(SWARM *swarm, GEOM *other, int a2, void *a3, void *a4,
                         scale.q = VectorFromWord(*(u32 *)&other->radius);
                         QW contact = ScaleAddX(edgeB.q, normal, scale.q);
                         float planeDistance = LaneXMoved(PlaneDistance(normal, edgeB.q));
-                        PxpAdd(&B_003DD490, &swarm->ageom[swarm->cgeom - 1], other, contact, normal, 10, prider, 0, planeDistance - other->radius, ppxpFirst);
+                        PxpAdd(&g_sw, &swarm->ageom[swarm->cgeom - 1], other, contact, normal, 10, prider, 0, planeDistance - other->radius, ppxpFirst);
                         break;
                     }
                 }

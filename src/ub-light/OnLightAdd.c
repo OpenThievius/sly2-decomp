@@ -2,12 +2,12 @@
 #include "light.h"
 
 struct SW;
-extern struct SW B_003DD490;
+extern struct SW g_sw;
 
-void func_001A6178(struct LIGHT *light);
+void AddLoGrfEntry(struct LIGHT *light);
 void AddLightToSw(struct SW *psw, struct LIGHT *light);
 
 void OnLightAdd(struct LIGHT *light) {
-    func_001A6178(light);
-    AddLightToSw(&B_003DD490, light);
+    AddLoGrfEntry(light);
+    AddLightToSw(&g_sw, light);
 }

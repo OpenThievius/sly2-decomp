@@ -3,7 +3,7 @@
 #include "types.h"
 #include "so.h"
 #include "lo.h"
-extern SW B_003DD490;
+extern SW g_sw;
 extern "C" {
 void func_001A5448(LO *, void **, LO ***);
 void InsertDlEntryBefore(void *, LO *, LO *);
@@ -33,7 +33,7 @@ extern "C" void InitLo__FP2LO(LO *plo)
     if (plo->psoParent)
         pscope = plo->psoParent->pscope;
     else
-        pscope = B_003DD490.pscopeDefault;
+        pscope = g_sw.pscopeDefault;
     plo->pscope = pscope;
     func_001A5448(plo->psoParent, &pdl, &ppfirst);
     InsertDlEntryBefore(pdl, *ppfirst, plo);

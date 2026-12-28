@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* DRAWENTRY, a record of the frame's draw list: AddDrawEntry takes the next one of the 0x2000 at B_003B3980 (B_003D4A50 points at the first
+/* DRAWENTRY, a record of the frame's draw list: AddDrawEntry takes the next one of the 0x2000 at g_adrawentry (g_pdrawentryNext points at the first
    free one) and RenderGlobsetTree takes them itself; the list is sorted before it is drawn. The movie drawing functions fill it too. C and C++. */
 #ifndef SLY2_DRAWENTRY_H
 #define SLY2_DRAWENTRY_H

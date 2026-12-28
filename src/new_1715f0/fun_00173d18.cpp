@@ -14,7 +14,7 @@ static inline int FFar(QW from, QW to)
     return D_FLT_002BE5DC < LaneX(SqrtX(SquaredLengthXy(VectorSub(from, to))));
 }
 
-extern "C" void func_00173928(GUARDSPAWNER *pspawner, GUARDSPAWNSLOT *pslot, int kind, unsigned fKeepPoint);
+extern "C" void ReleaseGuardSpawnSlot(GUARDSPAWNER *pspawner, GUARDSPAWNSLOT *pslot, int kind, unsigned fKeepPoint);
 extern "C" void func_00173D18(GUARDSPAWNER *spawner, QW posFocus)
 {
     for (int islot = 0; islot < spawner->cSlotMax; islot++) {
@@ -28,9 +28,9 @@ extern "C" void func_00173D18(GUARDSPAWNER *spawner, QW posFocus)
                 }
             }
         } else if (actor->field_0x330 != 0) {
-            func_00173928(spawner, slot, 1, 0);
+            ReleaseGuardSpawnSlot(spawner, slot, 1, 0);
         } else if (((actor->grfo >> 60) & 1) == 0 || ((slot->ppoint->plo->grfo >> 60) & 1) == 0) {
-            func_00173928(spawner, slot, 0, 0);
+            ReleaseGuardSpawnSlot(spawner, slot, 0, 0);
         } else {
             float seen = *(float *)((char *)actor + 0x84);
             slot->tSpawn = seen < slot->tSpawn ? slot->tSpawn : seen;

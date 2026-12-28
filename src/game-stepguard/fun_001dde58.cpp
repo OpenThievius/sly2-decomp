@@ -4,12 +4,12 @@
 extern "C" {
 char *PchzStringFromId(SW *psw, int id);
 char *strcpy(char *destination, char *source);
-extern JOBMENU B_003DA3C0;
-extern SW B_003DD490;
+extern JOBMENU g_jobmenu;
+extern SW g_sw;
 
 void func_001DDE58(char *pchz) {
-    if (B_003DA3C0.pjobSel != 0) {
-        strcpy(pchz, PchzStringFromId(&B_003DD490, B_003DA3C0.pjobSel->field_0x6C));
+    if (g_jobmenu.pjobSel != 0) {
+        strcpy(pchz, PchzStringFromId(&g_sw, g_jobmenu.pjobSel->field_0x6C));
     }
 }
 }

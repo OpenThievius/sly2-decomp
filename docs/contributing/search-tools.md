@@ -202,7 +202,7 @@ Pilot (2026-11-28, 300 candidates judged per function and tool, one function at 
 | | `tsearch.py` | 0 | 0 | 0 | 6,055 | 5,749 |
 | | `sitesearch.py` | 0 | 0 | 0 | 94 | 94 |
 
-The new tools beat the neighbourhood search on six functions: StoreAudioModeInSave 9 to 0 (`const_local`: `SAVE *const save = &B_003D4A60;` in case 2, the hi-only
+The new tools beat the neighbourhood search on six functions: StoreAudioModeInSave 9 to 0 (`const_local`: `SAVE *const save = &g_savedata;` in case 2, the hi-only
 hoist class of levers.md; try.py says MATCH, its whole file has not been landed), SwarmGroup_LayoutBands 38 to 18 (two `reuse_variable` merges), SRandNearCrv 52 to 41
 (`reuse_variable`, `ternary_assignment`), CMovieText_UpdateFont 38 to 32 (two `move_statement`), func_00167E58 37 to 33 (`commute_operands`), GetAttachCpdefi 56 to 49
 (`empty_case`). Of the neighbourhood's 14 wins, at least six changed what the function computes and could never be a match: a commute that turned

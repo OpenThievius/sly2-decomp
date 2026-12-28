@@ -47,7 +47,7 @@ extern "C" void ActivateFollowCameraController(CPTN *pcptn, SO *pso, TN *ptn)
     }
     pcptn->fReset = 1;
     UpdateStepXfWorld__FP4STEP(pcptn->ptnfn);
-    GetCmCpdefi__FP2CMP2SOfP6CPDEFI(&B_002DDF40, pso, &cpdefi);
+    GetCmCpdefi__FP2CMP2SOfP6CPDEFI(&g_cm, pso, &cpdefi);
     GetTnfnNose__FP4TNFNP6CPDEFIP6VECTORP2TN(pcptn->ptnfn, &cpdefi, &posNose, 0);
     if (pcptn->ptn) {
         if (pcptn->ptn->pcrv) {
@@ -57,16 +57,16 @@ extern "C" void ActivateFollowCameraController(CPTN *pcptn, SO *pso, TN *ptn)
         }
         GetTnfnNose__FP4TNFNP6CPDEFIP6VECTORP2TN(pcptn->ptnfn, &cpdefi, &posNose, pcptn->ptn);
     }
-    const QW &dposNose = B_002DDF40.field_0x2E0;
-    const QW &posCamera = B_002DDF40.mat.row[3];
+    const QW &dposNose = g_cm.field_0x2E0;
+    const QW &posCamera = g_cm.mat.row[3];
     QW posCenter = VectorAdd(posNose, dposNose);
     ConvertOffsetToSpherical(VectorSub(posCamera, posCenter), &pcptn->pan, &pcptn->tilt, &pcptn->rad);
-    pcptn->rad -= B_002DDF40.sNearClip;
+    pcptn->rad -= g_cm.sNearClip;
     pcptn->posEye = VectorAdd(posCenter, ComputeDirectionFromAngles(pcptn->pan, pcptn->tilt, pcptn->rad));
     pcptn->dradSpring = pcptn->ptnfn->panLook;
     pcptn->ftnd = FTND_NONE;
     if (pcptn->ptn && pcptn->ptn->fCut)
-        SetResetFlag__FP2CM(&B_002DDF40);
+        SetResetFlag__FP2CM(&g_cm);
     pcptn->tClear = g_2dded0.t;
     pcptn->tCut = g_2dded0.t;
     pcptn->tManual = g_2dded0.t - D_FLT_002C41DC;
@@ -74,6 +74,6 @@ extern "C" void ActivateFollowCameraController(CPTN *pcptn, SO *pso, TN *ptn)
     if (pcptn->ptn) {
         float radFov = pcptn->ptn->radFov;
         if (radFov != 0.0f)
-            B_002DDF40.radFovTarget = radFov;
+            g_cm.radFovTarget = radFov;
     }
 }

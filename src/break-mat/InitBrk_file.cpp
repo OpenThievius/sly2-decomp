@@ -114,7 +114,7 @@ extern "C" void LoadScaleMatrixVector__FP6VECTORP7MATRIX3T0P7MATRIX4(WATER *pwat
         *pdw = DecomposeRotateMatrix((MATRIX3 *)&dmat);
 }
 
-extern SW B_003DD490;
+extern SW g_sw;
 
 void RemoveSoXa(SO *, XA *);
 
@@ -156,7 +156,7 @@ void UpdateSwXaList(SW *sw, XA **first)
         so2->grfso = g;
         xa = next;
     }
-    FreeSwXaList(&B_003DD490, freeList);
+    FreeSwXaList(&g_sw, freeList);
 }
 
 /* class 0x33 (FIsBasicDerivedFrom): floats at a height of its own */
@@ -195,7 +195,7 @@ extern "C" void SetAmbVolume(AMB *, float);
 
 extern "C" void UpdateSwXaList__FP2SWPP2XA(WATER *, XA **);
 
-extern "C" SW B_003DD490;
+extern "C" SW g_sw;
 
 extern "C" QW g_2a2dc0;
 
@@ -243,7 +243,7 @@ extern "C" void UpdateWater(WATER *pwater, float dt)
         pso->grfso = grfso;
         if (grfso & GRFSO_WAS_IN_WATER)
             continue;
-        pxa = PxaAllocSw(&B_003DD490);
+        pxa = PxaAllocSw(&g_sw);
         pxa->pwater = pwater;
         pxa->pso = pso;
         pxa->pxaNext = pwater->pxaFirst;
@@ -319,7 +319,7 @@ extern "C" void RemoveWater(WATER *water) {
     RemoveSoLoHierarchy((SO *)water);
     for (XA *pxa = water->pxaFirst; pxa != 0; pxa = pxa->pxaNext)
         RemoveSoXa__FP2SOP2XA_229308(pxa->pso, pxa);
-    FreeSwXaList__FP2SWP2XA_229308(&B_003DD490, water->pxaFirst);
+    FreeSwXaList__FP2SWP2XA_229308(&g_sw, water->pxaFirst);
     water->pxaFirst = 0;
 }
 
@@ -347,7 +347,7 @@ extern "C" void HandleWaterMessage(WATER *pwater, int msgid, void *pvMessage)
         if (pxa) {
             pxa->pxaNext = 0;
             RemoveSoXa__FP2SOP2XA_229370(pxa->pso, pxa);
-            FreeSwXaList__FP2SWP2XA_229370(&B_003DD490, pxa);
+            FreeSwXaList__FP2SWP2XA_229370(&g_sw, pxa);
         }
         msg.pso->PostMessage(MSGID_WATER_LEAVE, &msg);
     }
@@ -622,37 +622,37 @@ void FPointInAloParts_thunk(void) {
 
 extern "C" {
 
-extern s32 B_002DD2E0;
+extern s32 g_cinitSlotheapPair;
 
-extern s32 B_002DD2E4;
+extern s32 g_cinitSlotheapVarb;
 
-extern s32 B_002DD2E8;
+extern s32 g_cinitSlotheapFrame;
 
-extern s32 B_002DD2EC;
+extern s32 g_cinitSlotheapProc;
 
-extern s32 B_002DD2F0;
+extern s32 g_cinitSlotheapSidebag;
 
-extern s32 B_002DD2F4;
+extern s32 g_cinitSlotheapMethod;
 
 void func_00229D98(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+        if (++g_cinitSlotheapPair == 1) {
+            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);
         }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapVarb == 1) {
+            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+        if (++g_cinitSlotheapFrame == 1) {
+            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, 0x10);
         }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapProc == 1) {
+            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+        if (++g_cinitSlotheapSidebag == 1) {
+            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+        if (++g_cinitSlotheapMethod == 1) {
+            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

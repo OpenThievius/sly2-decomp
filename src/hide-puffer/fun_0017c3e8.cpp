@@ -19,7 +19,7 @@ extern "C" void GoalFollowCrv_SetCrv(GOALFOLLOWCRV *, CRV *, int);
 extern "C" const float D_FLT_002BE748;
 extern "C" void func_0017C3E8(GOALB3 *pgoal)
 {
-    func_001EEF98(pgoal);
+    Goal_Update(pgoal);
     if (pgoal->state == 0)
         return;
     STEPGUARD *pguard = (STEPGUARD *)pgoal->pstep;

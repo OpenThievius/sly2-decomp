@@ -106,13 +106,13 @@ extern "C" GOAL *GoalStack_PgoalFind(GOALSTACK *stack, int cid) {
 }
 
 extern "C" {
-void func_001EEF68(void) {
+void Goal_Init(void) {
 
 }
 }
 
 extern "C" {
-void func_001EEF70(void) {
+void Goal_Activate(void) {
 
 }
 }
@@ -124,7 +124,7 @@ extern "C" void Goal_Deactivate(GOAL *goal) {
 }
 
 extern "C" {
-void func_001EEF98(GOAL *pgoal) {
+void Goal_Update(GOAL *pgoal) {
 
 }
 }
@@ -141,7 +141,7 @@ void func_001EEFB8(void) {
 
 extern "C" void AddGuardBusyGoal(STEPGUARD *guard);
 
-extern "C" void func_001EEFC0(GOAL *goal) {
+extern "C" void Goal_MarkActive(GOAL *goal) {
     if (goal->fActive == 0) {
         goal->fActive = 1;
         if (FIsBasicDerivedFrom(goal->pstep, CID_STEPGUARD) != 0) {
@@ -155,7 +155,7 @@ extern "C" void func_001EEFC0(GOAL *goal) {
 
 extern "C" void RemoveGuardBusyGoal(STEPGUARD *guard);
 
-extern "C" void func_001EF038(GOAL *goal) {
+extern "C" void Goal_MarkInactive(GOAL *goal) {
     if (goal->fActive != 0) {
         goal->fActive = 0;
         if (FIsBasicDerivedFrom(goal->pstep, CID_STEPGUARD) != 0) {
@@ -167,7 +167,7 @@ extern "C" void func_001EF038(GOAL *goal) {
     }
 }
 
-extern "C" s32 func_001EF0A8(GOAL *goal) {
+extern "C" s32 Goal_FHasActiveLinked(GOAL *goal) {
     return goal->cActiveLinked > 0;
 }
 
@@ -198,7 +198,7 @@ extern "C" void Goal_Pop(GOAL **ppgoal)
 /* BASICVPTR under its own name, so PgoalConstruct keeps its symbol */
 struct OBJ : BASICVPTR {};
 
-extern "C" void func_002562A8(GOALTARGET *);
+extern "C" void ClearGoalTarget(GOALTARGET *);
 
 extern "C" char D_002CC1C0[];
 
@@ -433,9 +433,9 @@ void *PgoalConstruct(int goalk, OBJ *obj, void *result)
         break;
     case GOALCID_Goto:
         INIT_GOAL_MEMORY(obj, 0xD0, D_002CFE20);
-        func_002562A8(&((GOALGOTO *)obj)->target);
-        func_002562A8(&((GOALGOTO *)obj)->targetResolved);
-        func_002562A8(&((GOALGOTO *)obj)->targetSnap);
+        ClearGoalTarget(&((GOALGOTO *)obj)->target);
+        ClearGoalTarget(&((GOALGOTO *)obj)->targetResolved);
+        ClearGoalTarget(&((GOALGOTO *)obj)->targetSnap);
         result = obj;
         break;
     case GOALCID_Flee:
@@ -448,7 +448,7 @@ void *PgoalConstruct(int goalk, OBJ *obj, void *result)
         break;
     case GOALCID_SnapToPoint:
         INIT_GOAL_MEMORY(obj, 0x50, D_002CFC20);
-        func_002562A8(&((GOALSNAPTOPOINT *)obj)->target);
+        ClearGoalTarget(&((GOALSNAPTOPOINT *)obj)->target);
         result = obj;
         break;
     case 0xC0:
@@ -467,12 +467,12 @@ s32 CbGoalMax(void) {
 
 extern "C" {
 // The node heaps every module shares, and how many modules have asked for each.
-extern s32 B_002DD2E0; // pairs
-extern s32 B_002DD2E4; // varbs
-extern s32 B_002DD2E8; // frames
-extern s32 B_002DD2EC; // procedures
-extern s32 B_002DD2F0; // sidebags
-extern s32 B_002DD2F4; // methods
+extern s32 g_cinitSlotheapPair; // pairs
+extern s32 g_cinitSlotheapVarb; // varbs
+extern s32 g_cinitSlotheapFrame; // frames
+extern s32 g_cinitSlotheapProc; // procedures
+extern s32 g_cinitSlotheapSidebag; // sidebags
+extern s32 g_cinitSlotheapMethod; // methods
 
 
 #define DEFAULT_INIT_PRIORITY 0xFFFF
@@ -481,23 +481,23 @@ extern s32 B_002DD2F4; // methods
 // The module's static initializer: the first module to run creates the shared node heaps.
 void StaticInitSkySlotheaps(s32 initialize, s32 priority) {
     if ((priority == DEFAULT_INIT_PRIORITY) && (initialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, NODE_HEAP_ALIGNMENT);
+        if (++g_cinitSlotheapPair == 1) {
+            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, NODE_HEAP_ALIGNMENT);
         }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
+        if (++g_cinitSlotheapVarb == 1) {
+            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, NODE_HEAP_ALIGNMENT);
+        if (++g_cinitSlotheapFrame == 1) {
+            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, NODE_HEAP_ALIGNMENT);
         }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
+        if (++g_cinitSlotheapProc == 1) {
+            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, NODE_HEAP_ALIGNMENT);
+        if (++g_cinitSlotheapSidebag == 1) {
+            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, NODE_HEAP_ALIGNMENT);
         }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, NODE_HEAP_ALIGNMENT);
+        if (++g_cinitSlotheapMethod == 1) {
+            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, NODE_HEAP_ALIGNMENT);
         }
     }
 }

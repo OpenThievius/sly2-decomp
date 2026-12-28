@@ -12,7 +12,7 @@ extern "C" s32 PollMemoryCard(SAVE *);
 extern "C" s32 CreateSaveDirectory(SAVE *);
 extern "C" s32 InitAndWriteSaveSlot(SAVE *, SLOT *);
 extern "C" void SetMemoryCardDisplayMode(MENU *, s32);
-extern MEMCARDMENU B_002E6550;
+extern MEMCARDMENU g_memcardmenu;
 
 /* The erase job: writes a fresh save over the slot picked on the menu. */
 extern "C" s32 func_001ABC68(SAVE *save)
@@ -25,7 +25,7 @@ extern "C" s32 func_001ABC68(SAVE *save)
         }
     }
     if (error != 0) {
-        SetMemoryCardDisplayMode(&B_002E6550, CARD_MENU_PHASE_FAILED);
+        SetMemoryCardDisplayMode(&g_memcardmenu, CARD_MENU_PHASE_FAILED);
     }
     return error;
 }

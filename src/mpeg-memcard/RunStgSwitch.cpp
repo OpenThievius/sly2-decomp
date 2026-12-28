@@ -13,14 +13,14 @@ int FStgSwitchInStageRange(STGSWITCH *);
 s128 PosLoWorld(LO *plo);
 struct HITFX *SpawnSwHitFx(SW *, int, QW, LO *);
 void bevy_camera_follow_activity(void *, int, void *);
-extern SW B_003DD490;
-extern char B_002DEB30[];
+extern SW g_sw;
+extern char g_jobmgr[];
 
 void RunStgSwitch(STGSWITCH *psw)
 {
     if (FStgSwitchDone(psw) != 0)
         return;
-    if (psw->ploHit == (LO *)PpoSwFocusBase(&B_003DD490)) {
+    if (psw->ploHit == (LO *)PpoSwFocusBase(&g_sw)) {
         psw->grfFx = GRFSTGFX_Jolt | GRFSTGFX_Rumble | GRFSTGFX_Break;
     } else if (psw->kind == 0x100 || psw->kind == 0x10000) {
         psw->grfFx = GRFSTGFX_Break;
@@ -40,7 +40,7 @@ void RunStgSwitch(STGSWITCH *psw)
     RunStgSwitchStage(psw, psw->anode - 1);
     RunStgSwitchStage(psw, pnode);
     if (psw->ploHit == 0 || !FIsBasicDerivedFrom(psw->ploHit, CID_STEPGUARD) || FIsBasicDerivedFrom(psw->ploHit, 0x3C) != 0)
-        SpawnSwHitFx(&B_003DD490, 0, PosLoWorld(psw), psw->ploHit);
+        SpawnSwHitFx(&g_sw, 0, PosLoWorld(psw), psw->ploHit);
     if (pnode->fForward > 0) {
         psw->fPending++;
         if (psw->fPending >= pnode->fForward) {
@@ -49,7 +49,7 @@ void RunStgSwitch(STGSWITCH *psw)
             if (psw->istage >= psw->cstage) {
                 psw->PostMessage(0x10, psw);
                 psw->HandleSpliceEvent(5, 0, 0, 0, 0);
-                bevy_camera_follow_activity(B_002DEB30, 0x11, psw);
+                bevy_camera_follow_activity(g_jobmgr, 0x11, psw);
             }
         }
     }

@@ -12,24 +12,24 @@ struct CM;
 extern "C" {
 LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 struct SO;
-void func_001F6978(SO *pso, int oid);
+void ShowAloGlob(SO *pso, int oid);
 struct SO;
-void func_001F69F8(SO *pso, s32 oid);
+void HideAloGlob(SO *pso, s32 oid);
 struct SO;
-void func_001F6AC8(SO *pso, int alo);
+void EnableAloPart(SO *pso, int alo);
 struct SO;
-void func_001F6B48(SO *pso, int alo);
+void DisableAloPart(SO *pso, int alo);
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 void JoltCm(CM *pcm, int nJolt);
 void StartPadRecordPattern(JOY *joy, s32 rumk, f32 duration);
 s128 PosLoWorld(LO *plo);
 void OnDifficultyBreak(DIFFICULTY *pdiff, QW pos, int cprize, int dPrize, void *pso);
 void ApplyTaskStateRequests(void *, int, int, void *);
-extern SW B_003DD490;
-extern CM B_002DDF40[];
-extern JOY B_002DFC00[];
-extern DIFFICULTY B_002DE578[];
-extern char B_002DEB30[];
+extern SW g_sw;
+extern CM g_cm[];
+extern JOY g_joy[];
+extern DIFFICULTY g_difficulty[];
+extern char g_jobmgr[];
 
 void RunStgSwitchStage(STGSWITCH *psw, STGNODE *pnode)
 {
@@ -40,7 +40,7 @@ void RunStgSwitchStage(STGSWITCH *psw, STGNODE *pnode)
             continue;
         LO *plo = 0;
         if ((GRFSTGENTK_OBJECT >> ent->kind) & 1) {
-            plo = PloFindSwObject_thunk(&B_003DD490, 1, ent->arg, psw);
+            plo = PloFindSwObject_thunk(&g_sw, 1, ent->arg, psw);
             if (plo == 0)
                 continue;
         }
@@ -50,10 +50,10 @@ void RunStgSwitchStage(STGSWITCH *psw, STGNODE *pnode)
             break;
         case STGENTK_AddObject: plo->Add(); break;
         case STGENTK_RemoveObject: plo->Remove(); break;
-        case STGENTK_ShowGlob: func_001F6978(psw, ent->arg); break;
-        case STGENTK_HideGlob: func_001F69F8(psw, ent->arg); break;
-        case STGENTK_EnablePart: func_001F6AC8(psw, ent->arg); break;
-        case STGENTK_DisablePart: func_001F6B48(psw, ent->arg); break;
+        case STGENTK_ShowGlob: ShowAloGlob(psw, ent->arg); break;
+        case STGENTK_HideGlob: HideAloGlob(psw, ent->arg); break;
+        case STGENTK_EnablePart: EnableAloPart(psw, ent->arg); break;
+        case STGENTK_DisablePart: DisableAloPart(psw, ent->arg); break;
         case STGENTK_ExplodeObject:
             if (FIsBasicDerivedFrom(plo, 0x1E)) {
                 EXPLSO explso;
@@ -64,11 +64,11 @@ void RunStgSwitchStage(STGSWITCH *psw, STGNODE *pnode)
             break;
         case STGENTK_JoltCamera:
             if (psw->grfFx & GRFSTGFX_Jolt)
-                JoltCm(B_002DDF40, ent->arg);
+                JoltCm(g_cm, ent->arg);
             break;
         case STGENTK_RumblePad:
             if (psw->grfFx & GRFSTGFX_Rumble)
-                StartPadRecordPattern(B_002DFC00, ent->arg, 0.3f);
+                StartPadRecordPattern(g_joy, ent->arg, 0.3f);
             break;
         case STGENTK_DifficultyBreak:
             if (psw->grfFx & GRFSTGFX_Break) {
@@ -77,7 +77,7 @@ void RunStgSwitchStage(STGSWITCH *psw, STGNODE *pnode)
                     pos = PosLoWorld(ploLast);
                 else
                     pos = PosLoWorld(psw);
-                OnDifficultyBreak(B_002DE578, pos, ent->arg, -100, psw);
+                OnDifficultyBreak(g_difficulty, pos, ent->arg, -100, psw);
             }
             break;
         case STGENTK_SpliceEvent: {
@@ -87,7 +87,7 @@ void RunStgSwitchStage(STGSWITCH *psw, STGNODE *pnode)
             break;
         }
         case STGENTK_TaskStates:
-            ApplyTaskStateRequests(B_002DEB30, 1, ent->arg, psw);
+            ApplyTaskStateRequests(g_jobmgr, 1, ent->arg, psw);
             break;
         }
     }

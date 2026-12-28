@@ -10,11 +10,11 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 extern "C" {
-extern SW B_003DD490;
-s32 func_001EF0A8(GOAL *goal);
+extern SW g_sw;
+s32 Goal_FHasActiveLinked(GOAL *goal);
 void GoalGoto_SetState(GOALGOTO *, int);
-void func_0017D8A8(GOALGOTO *);
-void func_002562A8(GOALTARGET *);
+void GoalGoto_FindPath(GOALGOTO *);
+void ClearGoalTarget(GOALTARGET *);
 struct LO;
 s128 PosLoWorld(LO *plo);
 void FindClosestPointOnSegment(QW, QW, QW, VECTOR *, float *, float *);
@@ -34,12 +34,12 @@ extern "C" void GoalGoto_Replan(GOALGOTO *goal)
         return;
     if (!(GOAL_GUARD(goal)->grf & 2))
         return;
-    if (func_001EF0A8(goal))
+    if (Goal_FHasActiveLinked(goal))
         return;
     GoalGoto_SetState(goal, GOALGOTOSTATE_Idle);
-    func_0017D8A8(goal);
+    GoalGoto_FindPath(goal);
     GOALTARGET target;
-    func_002562A8(&target);
+    ClearGoalTarget(&target);
     int state;
     if (goal->cpzlink == 0) {
         target = goal->targetResolved;
@@ -50,8 +50,8 @@ extern "C" void GoalGoto_Replan(GOALGOTO *goal)
         state = GOALGOTOSTATE_FollowToLink;
         if (link->field_0x120 == 0) {
             QW posGuard = PosLoWorld(goal->pstep);
-            QW posStart = func_001C1EC0(&link->atarget[0], posGuard);
-            QW posEnd = func_001C1EC0(&link->atarget[1], posGuard);
+            QW posStart = PosGoalTarget(&link->atarget[0], posGuard);
+            QW posEnd = PosGoalTarget(&link->atarget[1], posGuard);
             VECTOR posClosest;
             float u;
             FindClosestPointOnSegment(posGuard, posStart, posEnd, &posClosest, &u, 0);
@@ -63,7 +63,7 @@ extern "C" void GoalGoto_Replan(GOALGOTO *goal)
         if (state < GOALGOTOSTATE_FollowRoute) {
             CRV *curve = (CRV *)GOAL_GUARD(goal)->pcrv;
             QW posGuard = PosLoWorld(goal->pstep);
-            QW posTarget = func_001C1EC0(&target, posGuard);
+            QW posTarget = PosGoalTarget(&target, posGuard);
             if (goal->fStraight) {
                 curve->ccv = 2;
                 curve->apos[0] = posGuard;
@@ -82,5 +82,5 @@ extern "C" void GoalGoto_Replan(GOALGOTO *goal)
     }
     GoalGoto_SetState(goal, state);
     goal->tReplan = g_2dded0.t;
-    goal->stampPzgraph = B_003DD490.ppzgraph->stamp;
+    goal->stampPzgraph = g_sw.ppzgraph->stamp;
 }

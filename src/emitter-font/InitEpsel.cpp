@@ -2,12 +2,12 @@
 #include "epsel.h"
 #ifndef __mips__
 #include "sw.h"
-extern SW B_003DD490;
+extern SW g_sw;
 #endif
 #ifdef __mips__
 extern EPSEL *B_003E1C04;
 #else
-#define B_003E1C04 B_003DD490.pepsel
+#define B_003E1C04 g_sw.pepsel
 #endif
 void InitLo();
 extern "C" void InitEpsel(EPSEL *pepsel) {

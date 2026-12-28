@@ -16,8 +16,8 @@ extern "C" STEPGUARDSCALE B_003E1A60;
 #else
 /* the world's field, by name where the host layout differs */
 #include "sw.h"
-extern "C" SW B_003DD490;
-#define B_003E1A60 (*(STEPGUARDSCALE *)B_003DD490.field_0x45D0)
+extern "C" SW g_sw;
+#define B_003E1A60 (*(STEPGUARDSCALE *)g_sw.field_0x45D0)
 #endif
 extern "C" float D_002C3D4C;
 extern "C" CLQ D_002C3D50;
@@ -51,7 +51,7 @@ static inline float GLerpLm(LM *plm, float u)
 }
 extern "C" void RenderStepguardSelf(STEPGUARD *pstepguard)
 {
-    CM *pcm = &B_002DDF40;
+    CM *pcm = &g_cm;
     if ((pstepguard->grfoBytes.grfzon & pcm->field_0x14) == 0)
         return;
     func_001F3C10(pstepguard);

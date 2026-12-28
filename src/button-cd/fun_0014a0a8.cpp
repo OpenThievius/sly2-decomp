@@ -6,7 +6,7 @@ extern "C" void PostLoLoad(LO *plo);
 extern "C" {
 /* func_0014A0A8 takes a PATH under this name */
 struct Path : PATH {};
-extern SW B_003DD490;
+extern SW g_sw;
 CRV *PcrvNew(int, int);
 LO *PloFindSwObject_thunk(SW *, int, int, Path *);
 struct LO;
@@ -23,7 +23,7 @@ extern "C" void func_0014A0A8(Path *ppath)
     pcrv->ccv = ppath->cnode;
     for (; inode < ppath->cnode; inode++) {
         PATHNODE *pnode = &ppath->anode[inode];
-        LO *plo = PloFindSwObject_thunk(&B_003DD490, 4, pnode->oid, ppath);
+        LO *plo = PloFindSwObject_thunk(&g_sw, 4, pnode->oid, ppath);
         pnode->plo = plo;
         if (plo) {
             QW *ppos = (QW *)(inode * sizeof(QW) + (sptr)ppath->pcrv->apos);

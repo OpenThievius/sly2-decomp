@@ -7,7 +7,7 @@
 
 struct CGT;
 
-extern SW B_003DD490;
+extern SW g_sw;
 extern int B_002DE240;
 extern "C" PO *PpoSwFocus(SW *psw);
 struct LO;
@@ -23,7 +23,7 @@ extern "C" void SetTnTns__FP2TN3TNS(TN *, int);
 // the tunnel allows it (fAir).
 extern "C" void UpdateCameraZoneState(TN *tunnel, int unused)
 {
-    PO *focus = PpoSwFocus(&B_003DD490);
+    PO *focus = PpoSwFocus(&g_sw);
     if (focus == 0)
         return;
     if (focus != tunnel->psoFocus) {

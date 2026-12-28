@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* PALETTE (0x20 bytes) and MATERIAL (0x28 bytes), the records of the tables at B_003DCFFC and B_003DCFF4 (counts B_003DCFF8 and
-   B_003DCFF0). Local to the src/new_1e7a28 sources: func_001EA568 (rebases pdata of both), func_001EA8A8 (reads one palette
+/* PALETTE (0x20 bytes) and MATERIAL (0x28 bytes), the records of the tables at g_apalette and g_abmp (counts g_cpalette and
+   g_cbmp). Local to the src/new_1e7a28 sources: func_001EA568 (rebases pdata of both), func_001EA8A8 (reads one palette
    from the stream), func_001EAE40 (reads the table), CopyPaletteHeader (copies the first eight bytes). Fields by their readers. C++ only. */
 #ifndef WAVE_C5_PALETTE_H
 #define WAVE_C5_PALETTE_H

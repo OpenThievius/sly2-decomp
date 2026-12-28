@@ -1,0 +1,164 @@
+address	old	new	confidence	evidence
+0x00205438	func_00205438	PushStepGoal	high	wraps GoalStack_Push on the step's goalstack
+0x00205458	func_00205458	FindStepGoal	high	same STEP::goalstack as PushStepGoal; Guard/Step split was from the two C views (second reader; was FindGuardGoal)
+0x0012E460	func_0012E460	ReleaseAct	high	releases any act, not only look-ats: actbank, constraint and ACTVAL handles go through it (second reader; was ReleaseLookatAct)
+0x001A6CA8	func_001A6CA8	SetAloFreezeMode	medium	sets LO freezeMode (value of GetAloFreezeMode) and reinserts the root
+0x001EEF68	func_001EEF68	Goal_Init	high	GOAL vtable slot 7, empty (include/goal.h)
+0x001EEF70	func_001EEF70	Goal_Activate	high	GOAL vtable slot 8, empty
+0x001EEF98	func_001EEF98	Goal_Update	high	GOAL vtable slot 10, empty; subclasses' Update call it first
+0x001A58D0	func_001A58D0	AttachLo	high	plo->SetParent(parent, 0, grf); RefCallAttachLo calls it (SetLoParent is taken by 0x1A5900)
+0x0012DC18	func_0012DC18	CreateXfAct1	medium	pose is wrong (callers pass positions and angles; in this engine a pose is another thing); New+Insert siblings are CreateXfAct<kind>; struct is ACT1 (second reader; was PactAddPoseToXf)
+0x0012DD28	func_0012DD28	CreateXfActref	high	sibling style CreateXfActadj/CreateXfActbank; struct ACTREF (second reader; was PactAddRefToXf)
+0x0012DE58	func_0012DE58	CreateXfActval	high	sibling style CreateXfActadj/CreateXfActbank; struct ACTVAL, cf. SetActvalGoal (second reader; was PactAddMoveToXf)
+0x001F4C58	func_001F4C58	PxfFindSo	high	returns the SO's XF with this id and dof
+0x001F4BF8	func_001F4BF8	MarkSoOxaDirty	high	sets OXA_GRF_DIRTY and queues on dlOxaDirty
+0x002562A8	func_002562A8	ClearGoalTarget	high	clears GOALTARGET curve and object
+0x001EF0A8	func_001EF0A8	Goal_FHasActiveLinked	medium	held is a guess; the code only tests cActiveLinked > 0 (second reader; was FIsGoalHeld)
+0x001EEFC0	func_001EEFC0	Goal_MarkActive	medium	GOAL methods beside it are Goal_Init/Goal_Deactivate/Goal_Update (second reader; was MarkGoalActive)
+0x001EF038	func_001EF038	Goal_MarkInactive	medium	GOAL methods beside it are Goal_* (second reader; was MarkGoalInactive)
+0x00204E38	func_00204E38	VelLoFromAsega	high	velocity output of the ASEGA channel curve of the object at time t
+0x00227C90	func_00227C90	FVolumeContainsPoint	high	sphere test then PcgtPointInCbspQuick
+0x001A6178	func_001A6178	AddLoGrfEntry	medium	AddSwGrfEntry on the game's SW
+0x00140C88	func_00140C88	SetJtOverrideTn	high	swaps the focus JT's ptnOverride, forcing camera zone state
+0x001F1448	func_001F1448	ReplaceSma	medium	retracts *ppsma, applies the SM and stores the new SMA
+0x0012D108	func_0012D108	SetAct1Target	medium	acts on ACT1 (kind 1), not the look-at act (act.h: ACT2); UpdateDysh passes a splatted scale (second reader; was SetLookatTarget)
+0x002046F0	func_002046F0	TurnStepToLo	high	SetStepRadTargetDir toward the object's position
+0x00208540	func_00208540	SetGuardAlertObject	high	moves the guard to the object's ALERT (PalertEnsure, AddAlertGuard)
+0x001F6978	func_001F6978	ShowAloGlob	high	clears HIDDEN on globs of an oid; RefCallShowAloGlob
+0x001F69F8	func_001F69F8	HideAloGlob	high	sets HIDDEN on globs of an oid; RefCallHideAloGlob
+0x001F6AC8	func_001F6AC8	EnableAloPart	high	shows the shapes of a part; RefCallEnableAloPart
+0x001F6B48	func_001F6B48	DisableAloPart	high	hides the shapes of a part; RefCallDisableAloPart
+0x001F2A60	func_001F2A60	ShowSoGeom	high	clears GEOM_HIDDEN and adds the shape to the OXA
+0x001F2AD0	func_001F2AD0	HideSoGeom	high	sets GEOM_HIDDEN and removes the shape from the OXA
+0x001D8B20	func_001D8B20	SetSaveValueByName	high	builds a SAVEPATH from the variadic names, SetSaveValue on the save data
+0x001D8A38	func_001D8A38	GetSaveValueByName	high	builds a SAVEPATH from the variadic names, GetSaveValue
+0x001F3C70	func_001F3C70	RenderSoSelf	high	SO vtable render slot (beside RenderStepguardSelf); RenderSoSelf_thunk forwards to it (second reader; was RenderSoGlobset)
+0x0020B840	func_0020B840	InitRunBlend	medium	sets a RUNBLEND's object, sound and volumes
+0x00209818	func_00209818	SetGuardHeadingRad	high	GUARDHEADING: SetStepRadTarget unless held
+0x00209840	func_00209840	SetGuardHeadingMat	high	GUARDHEADING: copies the matrix into the step unless held
+0x00154038	func_00154038	SetSensorLoState	high	finds the sensor's entry for the object and sets its state
+0x00174920	func_00174920	GoalAnim_Init	high	include/goals.h: GoalAnim Init
+0x00174950	func_00174950	GoalAnim_Activate	high	include/goals.h: GoalAnim Activate
+0x00174B28	func_00174B28	GoalAnim_Deactivate	high	include/goals.h: GoalAnim Deactivate
+0x001C1EC0	func_001C1EC0	PosGoalTarget	high	position of a GOALTARGET: closest curve point, object or fixed
+0x001F37C8	func_001F37C8	SetSoPathzone	high	moves the SO's LINK between PATHZONE lists
+0x0018D698	func_0018D698	SetGadgetSlotLo	high	unsubscribes the old object, stores and subscribes the new
+0x001F7A68	func_001F7A68	SetSoImpactKind	high	so_api.h and body: sets impact kind 0..3
+0x001A5BF0	func_001A5BF0	PsoFromLo	high	the LO itself when an SO, else its parent SO
+0x001A6AF8	func_001A6AF8	FSoDescendsFrom	high	walks psoParent looking for the target
+0x00209518	func_00209518	PasegaFromAnimref	high	ASEGA of an ANIMREF by kind
+0x0020AC28	func_0020AC28	SetGuardAim	medium	stores STEPGUARD::paim; the argument is the aim object (ANIMREF read at 0xB0), not a bare XF (second reader; was SetGuardAimXf)
+0x0020AB68	func_0020AB68	SetGuardAimState	medium	stores STEPGUARD::paimstate; SetGuardAim belongs to 0x20AC28 which stores paim (second reader; was SetGuardAim)
+0x0020AD38	func_0020AD38	InitGuardAim	high	include/guard.h: slot 7 of the aim class
+0x0014AE38	func_0014AE38	GoalPatrol_SetState	high	include/goalpatrol.h: SetState
+0x00155AE0	func_00155AE0	GoalPostWatch_SetState	high	comment in source and goals: SetState
+0x0017C928	func_0017C928	GoalGotoTarget_SetState	high	include/goals.h: SetState
+0x00145B18	func_00145B18	GoalPartnerFollow_SetState	high	include/goals.h names it
+0x00146E18	func_00146E18	GoalPartnerAttack_SetState	high	state switch of GOALPARTNERATTACK
+0x00175488	func_00175488	GoalReact_SetState	high	include/goals.h: SetState
+0x0017B750	func_0017B750	GoalStand_SetState	high	include/goals.h: SetState
+0x0017E278	func_0017E278	GoalFlee_SetState	high	include/goals.h: SetState
+0x0017E6B0	func_0017E6B0	GoalFollowRoute_SetState	high	include/goals.h: SetState
+0x0017E9B0	func_0017E9B0	GoalSnapToPoint_Snap	high	include/goals.h: Snap
+0x0017D8A8	func_0017D8A8	GoalGoto_FindPath	medium	include/goals.h: finds the path to the target
+0x001C8730	func_001C8730	Keypad_SetState	high	include/keypad.h: the state switch
+0x001C8918	func_001C8918	Keypad_SetCellState	high	comment and body: keypad cell state
+0x001FCD38	func_001FCD38	SndSystem_Construct	high	include/sndsystem.h: constructor
+0x001EB678	func_001EB678	InitShdframes	high	fills a SHDFRAMES from a shader
+0x001A2C48	func_001A2C48	GetLanguageSet	medium	count and list of the current LANGUAGESET
+0x001A2C98	func_001A2C98	GetLanguageCount	medium	the count from the same
+0x001A3B38	func_001A3B38	InvalidateSwLights	medium	marks the world stale after a light changed
+0x001F38A8	func_001F38A8	UpdateGeomShapeWorld	medium	not a bound: TransformGeom moves the whole shapeLocal (vertices, normals) into shapeWorld (second reader; was UpdateGeomBounds)
+0x00173928	func_00173928	ReleaseGuardSpawnSlot	high	every path clears actor and point and does cSlot--; it releases, it does not set a state (second reader; was SetGuardSpawnSlotState)
+0x00173A68	func_00173A68	UpdateGuardSpawner	high	include/guardspawner.h: the class's Update
+0x001733F8	func_001733F8	PostGuardSpawnerLoad	high	include/guardspawner.h: PostLoad
+0x0017F090	func_0017F090	SoHit_Init	high	include/sohit.h and decomp_names.md already call this SoHit_Init; matches SoHit_ResetState (second reader; was InitSoHit)
+0x0017F6B0	func_0017F6B0	SoHit_ResetState	high	include/sohit.h names it
+0x001B0078	func_001B0078	PauseMenu_SlotPage	high	returns the SLOTPAGE_ of the menu's current items
+0x001B0B78	func_001B0B78	InitSlotSo	high	include/slotso.h: init of SLOTSO
+0x001CC5E8	func_001CC5E8	Carry_InitReach	medium	does not start a reach: callers are LoadAttach and PostSlyLoad; it stores owner and animation and builds curves; CARRYPART methods are Carry_* (second reader; was StartCarryReach)
+0x001CD308	func_001CD308	Carry_PutDown	high	CARRYPART methods are Carry_Attach/Carry_Detach/Carry_SetState (second reader; was PutDownCarried)
+0x001E6728	func_001E6728	SLimitCrv	high	wraps or clamps s to the curve's range
+0x001ED7A8	func_001ED7A8	LoadSaaFromBrx	medium	creates the class the stream names and loads its record
+0x0013C3B8	func_0013C3B8	AddLootDef	high	RefCallAddLootDef calls it
+0x00142868	func_00142868	SetJtGlance	medium	sets fGlance and resets tGlance
+0x00227788	func_00227788	ResetSubtitle	high	sid -1, default colour, flags 0
+0x0022C818	func_0022C818	ResetXfTimeRange	medium	mostly re-run on existing transforms (SetXfKind, RefreshXfActSegment) to restore the default range (second reader; was InitXfTimeRange)
+0x001448F0	func_001448F0	SetJtVjoyAnchor	medium	moves the anchor and restarts the check timer
+0x001D2150	func_001D2150	UpdateVehicleInput	medium	applies the joystick to heading, speed and guns
+0x001F4FB0	func_001F4FB0	AdjustSoNewXp	medium	empty SO slot overridden by AdjustStepNewXp and AdjustLootNewXp
+0x003DD490	B_003DD490	g_sw	high	the game's one SW (include/sw.h)
+0x002DD2E0	B_002DD2E0	g_cinitSlotheapPair	high	static-init counter of the pair slot heap
+0x002DD2E4	B_002DD2E4	g_cinitSlotheapVarb	high	same, varbs
+0x002DD2E8	B_002DD2E8	g_cinitSlotheapFrame	high	same, frames
+0x002DD2EC	B_002DD2EC	g_cinitSlotheapProc	high	same, procedures
+0x002DD2F0	B_002DD2F0	g_cinitSlotheapSidebag	high	same, sidebags
+0x002DD2F4	B_002DD2F4	g_cinitSlotheapMethod	high	same, methods
+0x004520A8	B_004520A8	g_slotheapPair	high	include/splicesizes.h
+0x004520D0	B_004520D0	g_slotheapVarb	high	include/splicesizes.h
+0x004520F8	B_004520F8	g_slotheapFrame	high	include/splicesizes.h
+0x00452120	B_00452120	g_slotheapProc	high	include/splicesizes.h
+0x00452148	B_00452148	g_slotheapSidebag	high	include/splicesizes.h
+0x00452170	B_00452170	g_slotheapMethod	high	include/splicesizes.h
+0x00452188	B_00452188	g_slotheapVectorBox	high	CRef_Destruct frees TAGK_Vector boxes there
+0x004521A0	B_004521A0	g_slotheapMatrixBox	high	same, TAGK_Matrix
+0x004521B8	B_004521B8	g_slotheapClqBox	high	same, TAGK_Clq
+0x004521D0	B_004521D0	g_slotheapLmBox	high	same, TAGK_Lm
+0x004521E8	B_004521E8	g_slotheapSmpBox	high	same, TAGK_Smp
+0x002DDF40	B_002DDF40	g_cm	high	the camera manager (include/cm.h)
+0x002DEB30	B_002DEB30	g_jobmgr	high	JOBMGR (include/jobmgr.h)
+0x003DD040	B_003DD040	g_sndsystem	high	SNDSYSTEM singleton (include/sndsystem.h)
+0x003D4A60	B_003D4A60	g_savedata	high	SAVEDATA (include/gamesave.h)
+0x002D9978	D_002D9978	g_vtableSo	high	SO's vtable, stored by the constructors
+0x002E65E0	B_002E65E0	g_save	high	SAVE object (MemcardThreadMain, TryAutosave)
+0x002DFC00	B_002DFC00	g_joy	medium	first controller JOY (include/joy.h)
+0x002E0D00	B_002E0D00	g_joyIdle	medium	only B_002DFC00 is InitJoy'd and UpdateJoy'd; this blank JOY is read when input is not routed (g_2dfbc0), it is not a second controller (second reader; was g_joySecond)
+0x003D9ED0	B_003D9ED0	g_pausemenu	high	include/pausemenu.h
+0x002E6550	B_002E6550	g_memcardmenu	high	include/memcardmenu.h
+0x002E65A0	B_002E65A0	g_busymenu	medium	comments: the busy menu
+0x003DA530	B_003DA530	g_titlemenu	high	include/titlemenu.h
+0x003DA150	B_003DA150	g_shopmenu	high	include/shopmenu.h
+0x003DA0F0	B_003DA0F0	g_gadgetmenu	high	include/gadgetmenu.h
+0x003DA3C0	B_003DA3C0	g_jobmenu	high	include/jobmenu.h
+0x003DA0C0	B_003DA0C0	g_hudlabel	medium	InitHudLabel, ShowHudLabel, ClearHudLabel take it
+0x002DE578	B_002DE578	g_difficulty	high	DIFFICULTY
+0x002BCD00	D_002BCD00	g_agadgetdef	high	gadget table (include/shopmenu.h)
+0x002C3288	D_002C3288	g_alootrow	high	loot table (include/shopmenu.h)
+0x002C44F0	D_002C44F0	g_xfIdentity	high	identity XF template
+0x002BAAE8	D_002BAAE8	g_aclassinfo	high	CLASSINFO table by class id (include/classinfo.h)
+0x002E1E54	B_002E1E54	g_language	high	language in use (CMpeg_Start, LoadSwStrings)
+0x002DFBC4	B_002DFBC4	g_grfPadSelect	high	pad-select flags
+0x004425D0	B_004425D0	g_threadids	high	THREADIDS (include/threadids.h)
+0x002F66B0	B_002F66B0	g_mpeg	high	the CMpeg movie player
+0x002DEB80	B_002DEB80	g_dbuff	medium	DBUFF display buffers
+0x002DEA00	B_002DEA00	g_gifsFrame	high	the frame's GIF stream (Open/CloseFrame)
+0x002DEA50	B_002DEA50	g_afrm	high	FRM B_002DEA50[FRAME_COUNT]
+0x002DF010	B_002DF010	g_gifsClearDepth	medium	GIF packet that clears the depth buffer
+0x003B3980	B_003B3980	g_adrawentry	high	the frame's 0x2000 DRAWENTRY records (include/drawentry.h)
+0x003D4A50	B_003D4A50	g_pdrawentryNext	high	next free record of that list
+0x003D9E70	B_003D9E70	g_gc	medium	CGc, the screen list
+0x004435F0	B_004435F0	g_subtitle	medium	SUBTITLE object
+0x002DE570	B_002DE570	g_prhythm	medium	RHYTHM pointer
+0x003DCFE8	B_003DCFE8	g_cshd	high	number of shaders (include/shd.h)
+0x003DCFEC	B_003DCFEC	g_ashd	high	SHD array
+0x003DCFF0	B_003DCFF0	g_cbmp	high	bitmap count
+0x003DCFF4	B_003DCFF4	g_abmp	high	bitmap table
+0x003DCFF8	B_003DCFF8	g_cpalette	high	palette count
+0x003DCFFC	B_003DCFFC	g_apalette	high	palette table
+0x003DD010	B_003DD010	g_apidTableA	medium	id hash table A (AddToIdTableA)
+0x003DD018	B_003DD018	g_apidTableB	medium	the second id hash table
+0x003DD4BC	B_003DD4BC	g_sw_dlRootNext	high	g_sw + 0x2C, SW::dlRootNext
+0x003E0EA8	B_003E0EA8	g_sw_savevars	high	g_sw + 0x3A18, SW::savevars
+0x003E0F9C	B_003E0F9C	g_sw_pjobCurrent	high	g_sw + 0x3B0C
+0x003E13B4	B_003E13B4	g_sw_dlTarget	high	g_sw + 0x3F24
+0x003E13C0	B_003E13C0	g_sw_dlCrv	high	g_sw + 0x3F30
+0x003E13CC	B_003E13CC	g_sw_dlPipe	high	g_sw + 0x3F3C
+0x003E13D8	B_003E13D8	g_sw_dlXfmObject	high	g_sw + 0x3F48
+0x003E13E4	B_003E13E4	g_sw_dlHbsk	high	g_sw + 0x3F54
+0x003E13F0	B_003E13F0	g_sw_dlAttachCrv	high	g_sw + 0x3F60
+0x003E13FC	B_003E13FC	g_sw_dlAttachCyl	high	g_sw + 0x3F6C
+0x003E1408	B_003E1408	g_sw_dlAttachFlat	high	g_sw + 0x3F78
+0x003E1420	B_003E1420	g_sw_dlCnvo	high	g_sw + 0x3F90
+0x003E1444	B_003E1444	g_sw_dlStepguard	high	g_sw + 0x3FB4
+0x003E1468	B_003E1468	g_sw_dlHitfxsensor	high	g_sw + 0x3FD8
+0x003E1A4C	B_003E1A4C	g_sw_dlObstacle	high	g_sw + 0x45BC

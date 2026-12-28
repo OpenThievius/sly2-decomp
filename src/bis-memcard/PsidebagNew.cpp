@@ -3,7 +3,7 @@
 #include "sly2.h"
 #include "sw.h"
 #include "sidebag.h"
-extern SW B_003DD490;
+extern SW g_sw;
 
 /* once a heap has this many chunks, running out of slots starts a collection before another chunk is added */
 static const unsigned CCHUNK_BEFORE_COLLECT = 4;
@@ -17,17 +17,17 @@ extern unsigned B_002DD2C4;
 extern char g_2dd598;
 void *PsidebagNew(void)
 {
-    if (!B_00452148.pslotFree) {
-        if (!B_003DD490.fRootFrame || B_002DD2C4 >= CCHUNK_BEFORE_COLLECT)
+    if (!g_slotheapSidebag.pslotFree) {
+        if (!g_sw.fRootFrame || B_002DD2C4 >= CCHUNK_BEFORE_COLLECT)
             CGc_Collect((Gc *)&g_2dd598);
-        if (!B_00452148.pslotFree) {
-            void *chunk = PvAllocSlotheapImpl(&B_00452148);
+        if (!g_slotheapSidebag.pslotFree) {
+            void *chunk = PvAllocSlotheapImpl(&g_slotheapSidebag);
             if (B_002DD2C4)
-                FreeSlotheapPv(&B_00452148, chunk);
+                FreeSlotheapPv(&g_slotheapSidebag, chunk);
             B_00452138[B_002DD2C4++] = chunk;
         }
     }
-    SIDEBAG *psidebag = (SIDEBAG *)PvAllocSlotheapImpl(&B_00452148);
+    SIDEBAG *psidebag = (SIDEBAG *)PvAllocSlotheapImpl(&g_slotheapSidebag);
     InitSidebagNode(psidebag);
     psidebag->pvarb = 0;
     return psidebag;

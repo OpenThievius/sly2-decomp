@@ -6,7 +6,7 @@
 #include "joy.h"
 #ifndef __mips__
 #include "sw.h"
-extern SW B_003DD490;
+extern SW g_sw;
 #endif
 extern "C" {
 int FBlotLabelPlaying(BLOT *, int);
@@ -18,14 +18,14 @@ void PauseMenu_CancelOption(PAUSEMENU *, PAUSEITEM *);
 void PauseMenu_Close(PAUSEMENU *);
 void PauseMenu_SetState(PAUSEMENU *pmenu, unsigned state);
 s32 UpdateJoyNavY(JOY *self);
-int func_001B0078(PAUSEMENU *);
+int PauseMenu_SlotPage(PAUSEMENU *);
 void func_001D9870();
-extern char B_002E6550[];
-extern SAVE B_002E65E0;
+extern char g_memcardmenu[];
+extern SAVE g_save;
 #ifdef __mips__
 extern SAVEPATH *B_003E0FAC;
 #else
-#define B_003E0FAC (B_003DD490.psavepathDt)
+#define B_003E0FAC (g_sw.psavepathDt)
 #endif
 }
 
@@ -139,13 +139,13 @@ extern "C" void PauseMenu_Update(PAUSEMENU *pmenu)
                         }
                     }
                 } else if (grfbtn & JOYBTN_Circle) {
-                    int slotPage = func_001B0078(pmenu);
+                    int slotPage = PauseMenu_SlotPage(pmenu);
                     if (slotPage == SLOTPAGE_Save || slotPage == SLOTPAGE_NewGame) {
-                        SLOT *pslot = &B_002E65E0.aslot[ppage->iitemCur];
+                        SLOT *pslot = &g_save.aslot[ppage->iitemCur];
                         float playTime = RefGetGameSaveValue(B_003E0FAC, &pslot->data).m_tag.m_g;
                         if (playTime != 0.0f) {
-                            B_002E65E0.pslotInit = pslot;
-                            MemcardMenu_SetState(B_002E6550, CARD_PROMPT_CONFIRM_ERASE);
+                            g_save.pslotInit = pslot;
+                            MemcardMenu_SetState(g_memcardmenu, CARD_PROMPT_CONFIRM_ERASE);
                         }
                     }
                 } else if (ppage != 0) {

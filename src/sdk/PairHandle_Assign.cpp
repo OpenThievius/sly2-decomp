@@ -17,7 +17,7 @@ extern "C" void PairHandle_Assign(CPair **ppair, CPair *pair)
             CPairPtr_Destructor(&old->next, 2);
             CRef_Destruct(&old->ref);
             UnlinkPairNode(old);
-            FreeSlotheapPv(&B_004520A8, old);
+            FreeSlotheapPv(&g_slotheapPair, old);
         }
     }
     *ppair = pair;

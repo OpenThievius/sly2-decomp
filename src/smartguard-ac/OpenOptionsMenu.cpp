@@ -4,8 +4,8 @@
 extern "C" {
 extern PAUSEITEM D_002BFEC8[];
 extern PAUSEITEM B_002F6470[];
-extern PAUSEMENU B_003D9ED0;
-extern char B_003DA530;
+extern PAUSEMENU g_pausemenu;
+extern char g_titlemenu;
 extern PAUSELABELS D_002BFD38;
 int CGc_FFindScreen(void *);
 void func_001AF390(PAUSEMENU *, int, PAUSEITEM *);
@@ -22,10 +22,10 @@ extern "C" void OpenOptionsMenu(PAUSEITEM *caller)
         case 0x3D:
             break;
         case 0x3C:
-            show = CGc_FFindScreen(&B_003DA530) != 0;
+            show = CGc_FFindScreen(&g_titlemenu) != 0;
             break;
         case 0x3E:
-            show = CGc_FFindScreen(&B_003DA530) == 0;
+            show = CGc_FFindScreen(&g_titlemenu) == 0;
             break;
         }
         if (show) {
@@ -34,9 +34,9 @@ extern "C" void OpenOptionsMenu(PAUSEITEM *caller)
         }
     }
     if (caller) {
-        func_001AF390(&B_003D9ED0, (int)(dest - B_002F6470), B_002F6470);
+        func_001AF390(&g_pausemenu, (int)(dest - B_002F6470), B_002F6470);
         caller->grf |= PAUSEITEMF_KeepOpen;
     } else {
-        PauseMenu_Push(&B_003D9ED0, (int)(dest - B_002F6470), B_002F6470, B_003D9ED0.pblot, &D_002BFD38);
+        PauseMenu_Push(&g_pausemenu, (int)(dest - B_002F6470), B_002F6470, g_pausemenu.pblot, &D_002BFD38);
     }
 }

@@ -31,10 +31,10 @@ s32 func_00177D20(struct GOALBRAIN *goal);
 s32 func_0017A9C0(struct GOALB0 *pgoal);
 s32 func_0017DE40(struct GOALFLEE *pgoal);
 int func_0017EAE8(GOALSNAPTOPOINT *pgoal);
-s32 func_001EF0A8(GOAL *goal);
+s32 Goal_FHasActiveLinked(GOAL *goal);
 int func_00208B38(STEPGUARD *, LO *);
 float func_00208BB0(void *pguard);
-extern SW B_003DD490;
+extern SW g_sw;
 
 /* go for the target: flee it when func_00208B38 says so, else an animation goal aimed at it */
 static inline void SetTargetCommand(GOALCMD *pcmd, GOALBRAIN *goal, LO *ptarget)
@@ -50,8 +50,8 @@ static inline void SetTargetCommand(GOALCMD *pcmd, GOALBRAIN *goal, LO *ptarget)
 }
 
 void GoalBrain_Update(GOALBRAIN *goal) {
-    func_001EEF98(goal);
-    while (func_001EF0A8(goal) == 0) {
+    Goal_Update(goal);
+    while (Goal_FHasActiveLinked(goal) == 0) {
         GOALCMD cmdOld(goal->cmd);
         switch (goal->cmd.type) {
         case GOALCMDK_Idle:
@@ -196,7 +196,7 @@ void GoalBrain_Update(GOALBRAIN *goal) {
         case GOALCMDK_Flinch:
         {
             if (FGoalAnimDone((GOALANIM *)goal->pgoalChild)) {
-                HITFX *phitfx = SpawnSwHitFx(&B_003DD490, 0, PosLoWorld(goal->pstep), GOAL_GUARD(goal));
+                HITFX *phitfx = SpawnSwHitFx(&g_sw, 0, PosLoWorld(goal->pstep), GOAL_GUARD(goal));
                 NEWGOALCMD next;
                 next.type = GOALCMDK_Search;
                 next.args.arg = phitfx;

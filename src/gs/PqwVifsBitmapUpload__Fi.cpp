@@ -35,10 +35,10 @@ void AddDmaRet__4DMAS(DMAS *dmas);
 void DMAS_DetachCopyPermanent(VIFS *, int, int, int *);
 extern int B_003DCF98;
 extern int B_003DCF9C;
-extern int B_003DCFF0;      /* the bitmaps' count */
-extern BMP *B_003DCFF4;
-extern int B_003DCFF8;      /* the palettes' count */
-extern CLUT *B_003DCFFC;
+extern int g_cbmp;      /* the bitmaps' count */
+extern BMP *g_abmp;
+extern int g_cpalette;      /* the palettes' count */
+extern CLUT *g_apalette;
 }
 
 /* the GS registers, by the number an A+D write names them with */
@@ -77,8 +77,8 @@ extern "C" int PqwVifsBitmapUpload__Fi(ZPR *zpr, int group)
     AllocateTempPacketBuffer(&vifs, (B_003DCF9C * 3 + B_003DCF98) * 10 + 4);
     AddDmaCnt__4DMAS(&vifs);
     WriteVifFlush(&vifs);
-    for (int index = 0; index < B_003DCFF8; index++) {
-        CLUT *palette = &B_003DCFFC[index];
+    for (int index = 0; index < g_cpalette; index++) {
+        CLUT *palette = &g_apalette[index];
         if (palette->group == group) {
             Reset__4DMAS(&gifs);
             AllocStatic__4DMASiP2QW(&gifs, UPLOAD_PACKET_QUADWORDS, packetMemory);
@@ -91,8 +91,8 @@ extern "C" int PqwVifsBitmapUpload__Fi(ZPR *zpr, int group)
             WriteVifDirectRef(&vifs, palette->cb2, (QW *)palette->pqw2, 0);
         }
     }
-    for (int index = 0; index < B_003DCFF0; index++) {
-        BMP *bitmap = &B_003DCFF4[index];
+    for (int index = 0; index < g_cbmp; index++) {
+        BMP *bitmap = &g_abmp[index];
         if (group == bitmap->bmpk) {
             Reset__4DMAS(&gifs);
             AllocStatic__4DMASiP2QW(&gifs, UPLOAD_PACKET_QUADWORDS, packetMemory);

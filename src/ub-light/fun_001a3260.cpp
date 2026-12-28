@@ -3,7 +3,7 @@
 #include "light.h"
 #include "ps2inline.h"
 #include "matrix3q.h"
-extern SW B_003DD490;
+extern SW g_sw;
 extern QW g_2a2dc0;
 extern "C" {
 struct LO;
@@ -16,7 +16,7 @@ void func_001A3630(struct LIGHT *light, f32 cone);
 extern "C" void func_001A3260(struct SW *psw)
 {
     /* the world's lights (class 4), linked through LO::ploNextCid */
-    LIGHT *plight = (LIGHT *)B_003DD490.aslCid[4].pvFirst;
+    LIGHT *plight = (LIGHT *)g_sw.aslCid[4].pvFirst;
     while (plight && plight->fDynamic != 0)
         plight = (LIGHT *)plight->ploNextCid;
     if (plight)

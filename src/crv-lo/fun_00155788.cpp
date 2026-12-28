@@ -5,7 +5,7 @@
 #include "goals.h"
 #include "goal.h"
 extern "C" {
-GOAL *func_00205438(STEP *, int);
+GOAL *PushStepGoal(STEP *, int);
 }
 
 /* GoalPostRun_SetState */
@@ -20,14 +20,14 @@ extern "C" void func_00155788(GOALPOSTRUN *pgoal, int state)
     pgoal->tState = g_2dded0.t;
     switch (state) {
     case 0: {
-        GOALPOSTWATCH *pwatch = (GOALPOSTWATCH *)func_00205438(GOAL_GUARD(pgoal), 0xB5);
+        GOALPOSTWATCH *pwatch = (GOALPOSTWATCH *)PushStepGoal(GOAL_GUARD(pgoal), 0xB5);
         pwatch->ppost = pgoal->ppost;
         pwatch->ploTarget = pgoal->ptarget;
         pwatch->Activate();
         ((STEPGUARDPOSTS *)pgoal->pstep)->tickPick = GOAL_GUARD(pgoal)->field_0x33C;
         break; }
     case 1: {
-        GOALNOTICE *pnotice = (GOALNOTICE *)func_00205438(GOAL_GUARD(pgoal), GOALCID_Notice);
+        GOALNOTICE *pnotice = (GOALNOTICE *)PushStepGoal(GOAL_GUARD(pgoal), GOALCID_Notice);
         LO *ptarget = pgoal->ptarget;
         pnotice->field_0x40 = state;
         pnotice->ptarget = ptarget;

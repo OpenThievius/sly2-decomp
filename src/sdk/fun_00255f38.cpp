@@ -7,7 +7,7 @@ extern unsigned g_2dd2d4;
 extern struct NODE *B_00452160[];
 }
 
-/* one slot of B_00452170 (splicesizes.h); a chunk is 0x100 of them, as the heap's creation sets */
+/* one slot of g_slotheapMethod (splicesizes.h); a chunk is 0x100 of them, as the heap's creation sets */
 struct NODE { char b[METHOD_SIZE]; };
 static inline void LocateGcNode(NODE *pnode, unsigned *pinode, unsigned *pichunk)
 {

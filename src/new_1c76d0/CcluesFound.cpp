@@ -11,7 +11,7 @@ extern "C" {
 int IdCurrentLevel();
 unsigned *PvFindSaveVar(SAVEVARS *save, SAVEPATH *path, void *defaultValue);
 int SymidFindSymtab(SYMTAB *symtab, const char *name);
-extern SW B_003DD490;
+extern SW g_sw;
 extern const char RO_002A7788[];
 }
 
@@ -29,14 +29,14 @@ extern "C" int CcluesFound()
     CopyAb(asym, plevel->asymid, 6);
     path.csym = 3;
     path.asymid = asym;
-    FFindSaveVar(&B_003DD490.savevars, &path, &level);
+    FFindSaveVar(&g_sw.savevars, &path, &level);
     path.csym = 5;
-    asym[4] = SymidFindSymtab(&B_003DD490.savevars.symtab, RO_002A7788);
+    asym[4] = SymidFindSymtab(&g_sw.savevars.symtab, RO_002A7788);
     unsigned irec = level.prec->irecChild;
     while (irec != 0) {
-        SAVEVARREC *prec = &B_003DD490.savevars.arec[irec];
+        SAVEVARREC *prec = &g_sw.savevars.arec[irec];
         asym[3] = prec->symid;
-        unsigned bits = *PvFindSaveVar(&B_003DD490.savevars, &path, &B_003D4A60);
+        unsigned bits = *PvFindSaveVar(&g_sw.savevars, &path, &g_savedata);
         while (bits != 0) {
             bits &= bits - 1;
             count++;

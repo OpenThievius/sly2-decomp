@@ -148,7 +148,7 @@ void WriteVifStrow(VIFS *vifs, VifStrowData *row);
 void DMAS_DetachCopy(DMAS *dmas, void *allocator, int *quadwordCount, void **quadwords, void **copy);
 void QueueSwCallback(void *, BLOT *, PMFARG, void *);
 extern int D_002C40A4;      // a font's own dictionary is being read
-extern char B_003DD490[];
+extern char g_sw[];
 extern char g_2a2e10[];     // zeros
 extern const CALLBACKBYTES D_002A8B08; // the pointer to BuildBitmapTexturePacket, which builds a bitmap's texture packet
 extern char VU1_ENTRY_650[]; // draws a bitmap
@@ -285,7 +285,7 @@ extern "C" void LoadMovieCharacter(BLOT *const blot, BufferedStream *stream, voi
             DMAS_DetachCopy(&bitmapVifs, (SLOTHEAP *)blot->palloc, &character->data.window.packetQuadwords, 0, (void **)&character->data.window.packet);
         } else {
             DMAS_DetachCopy(&bitmapVifs, (SLOTHEAP *)blot->palloc, &character->data.bitmap.packetQuadwords, 0, (void **)&character->data.bitmap.packet);
-            QueueSwCallback(B_003DD490, blot, PMF_ARG(D_002A8B08, ((const PACKEDCALLBACK *)&D_002A8B08)->value), character);
+            QueueSwCallback(g_sw, blot, PMF_ARG(D_002A8B08, ((const PACKEDCALLBACK *)&D_002A8B08)->value), character);
         }
         break;
     }

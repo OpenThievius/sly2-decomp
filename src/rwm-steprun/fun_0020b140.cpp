@@ -10,7 +10,7 @@ struct LO;
 void PhitfxSpawn_156548(HITFXDEF *pdef, QW pos, LO *ploTarget, HITFX **pphitfx);
 struct LO;
 HITFX *PhitfxSpawn(HITFXDEF *pdef, QW pos, LO *ploTarget);
-extern SW B_003DD490;
+extern SW g_sw;
 extern float D_002C3DB8;
 void func_0020B140(STEPGUARD *guard, LO *target)
 {
@@ -19,7 +19,7 @@ void func_0020B140(STEPGUARD *guard, LO *target)
     if (guard->phitfxdef != 0) {
         PhitfxSpawn_156548(guard->phitfxdef, PosLoWorld(guard), guard, &effect);
     } else {
-        effect = PhitfxSpawn(B_003DD490.phitfxdef2C6, PosLoWorld(guard), guard);
+        effect = PhitfxSpawn(g_sw.phitfxdef2C6, PosLoWorld(guard), guard);
     }
     effect->targetPos = position;
     effect->source = target;

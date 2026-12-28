@@ -13,7 +13,7 @@
 #endif
 #ifndef __mips__
 #include "sw.h"
-extern SW B_003DD490;
+extern SW g_sw;
 #endif
 static inline float Ratio(float value, float low, float high) {
     if (low == high) return 0.0f;
@@ -43,7 +43,7 @@ QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 #ifdef __mips__
 extern float B_003E1BE0;
 #else
-#define B_003E1BE0 (*(float *)&B_003DD490.field_0x4750)
+#define B_003E1BE0 (*(float *)&g_sw.field_0x4750)
 #endif
 extern LM D_002BBB68;
 extern SMP D_002BD9B8, D_002BD9C8, D_002BD9D8, D_002BD9E8, D_002BD9F8;
@@ -90,13 +90,13 @@ void bevy_classes_k30_cam_update(K30CAM *pcpz) {
             placed.mat[1][3] = 0.0f;
             placed.mat[0][3] = 0.0f;
             pmat->mat[3][3] = 1.0f;
-            SetCmPosMat(&B_002DDF40, pmat);
-            SetCmFov(&B_002DDF40, pcpz->previousDistance);
+            SetCmPosMat(&g_cm, pmat);
+            SetCmFov(&g_cm, pcpz->previousDistance);
             DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1((MATRIX3 *)&placed, &pcpz->radPan, &pcpz->radTilt);
             pcpz->distance = GLimitLm__FP2LMf(&g_2bbb60, Ratio(pcpz->previousDistance, pcpz->fovMin, pcpz->fovMax));
         } else {
             float t = 1.0f - pcpz->distance;
-            SetCmFov(&B_002DDF40, (1.0f - t) * pcpz->fovMin + t * pcpz->fovMax);
+            SetCmFov(&g_cm, (1.0f - t) * pcpz->fovMin + t * pcpz->fovMax);
             QW targetOld = pcpz->target;
             QW targetGoal = bevy_classes_k30_cam_1507f8(pcpz);
             pcpz->target = ApproachPointWithRamp(targetOld, targetGoal, &D_002BD9F8, 0, g_2dded0.dt);
@@ -104,7 +104,7 @@ void bevy_classes_k30_cam_update(K30CAM *pcpz) {
             QW positionGoal = bevy_classes_k30_cam_150780(pcpz);
             QW position = ApproachPointWithRamp(positionOld, positionGoal, &D_002BD9F8, 0, g_2dded0.dt);
             pcpz->position = position;
-            SetCmLookAt(&B_002DDF40, pcpz->target, position, 0.0f, 0.0f);
+            SetCmLookAt(&g_cm, pcpz->target, position, 0.0f, 0.0f);
         }
         B_003E1BE0 = g_2dded0.t;
     }

@@ -59,7 +59,7 @@ struct HMETHOD {
         CMethod *pmethod = p;
         if (pmethod != 0 && --pmethod->node.cref == 0) {
             func_00256120(pmethod);
-            FreeSlotheapPv(&B_00452170, pmethod);
+            FreeSlotheapPv(&g_slotheapMethod, pmethod);
         }
     }
 };

@@ -35,15 +35,15 @@ extern "C" VIFS g_2dea28;
 
 extern "C" FRM *g_2dea4c;
 
-extern "C" SW B_003DD490;
+extern "C" SW g_sw;
 
-extern "C" DRAWENTRY B_003B3980[];
+extern "C" DRAWENTRY g_adrawentry[];
 
-extern "C" DRAWENTRY *B_003D4A50;
+extern "C" DRAWENTRY *g_pdrawentryNext;
 
-extern "C" char B_002DEA00[];
+extern "C" char g_gifsFrame[];
 
-extern "C" FRM B_002DEA50;
+extern "C" FRM g_afrm;
 
 extern "C" QW B_002DEDC0[];
 
@@ -77,7 +77,7 @@ extern "C" void FlushRenderRecords(SW *psw)
     int aiStart[28];
     int aiEnd[28];
     CLIPPARAM params[2];
-    int crec = SortRenderRecords((int)(B_003D4A50 - B_003B3980), B_003B3980, aprec, aiStart, aiEnd);
+    int crec = SortRenderRecords((int)(g_pdrawentryNext - g_adrawentry), g_adrawentry, aprec, aiStart, aiEnd);
     QW *pqwCur = (QW *)g_2dea28.pbCur;
     g_2dea4c->pqwVifSend = pqwCur;
     AddDmaCallTag(&g_2dea28, B_002DF800);
@@ -86,9 +86,9 @@ extern "C" void FlushRenderRecords(SW *psw)
     if (psw->fDirectPacket != 0 || aiStart[1] == aiEnd[1]) {
         AddVifDirect__4VIFSiP2QWi(&g_2dea28, 0x25, B_002DEDC0, 0);
     }
-    if (B_003DD490.field_0x3E38 != 0) {
+    if (g_sw.field_0x3E38 != 0) {
         WriteVifFlush(&g_2dea28);
-        if (&B_002DEA50 == g_2dea4c) {
+        if (&g_afrm == g_2dea4c) {
             AddDmaCallTag(&g_2dea28, B_002DF940);
         } else {
             AddDmaCallTag(&g_2dea28, B_002DFA80);
@@ -96,23 +96,23 @@ extern "C" void FlushRenderRecords(SW *psw)
     }
     g_2dea28.AddVifBaseOffset(0, 0);
     params[0].v = *(VECTOR3 *)D_002C1F00;
-    float ratio = (B_002DDF40.sNearClip + B_002DDF40.sFarClip) / (B_002DDF40.sNearClip - B_002DDF40.sFarClip);
-    float scale = B_002DDF40.sNearClip * (1.0f - ratio);
+    float ratio = (g_cm.sNearClip + g_cm.sFarClip) / (g_cm.sNearClip - g_cm.sFarClip);
+    float scale = g_cm.sNearClip * (1.0f - ratio);
     params[0].w = 1.0f / scale;
     params[1].v = *(VECTOR3 *)D_002C1F10;
     params[1].w = -ratio / scale;
     g_2dea28.AddVifUnpack(UPK_V4_32, 2, params, 0);
     g_2dea28.AddVifUnpack(UPK_S_32, 1, &B_002DE5A4, 0xD);
     B_002DE5A4 = 0;
-    if (B_003DD490.field_0x3E38 != 0) {
-        if (g_2dea4c == &B_002DEA50) {
-            bevy_camera_cm_14f768(&B_002DDF40, 1, 0, mat, mat + 4);
+    if (g_sw.field_0x3E38 != 0) {
+        if (g_2dea4c == &g_afrm) {
+            bevy_camera_cm_14f768(&g_cm, 1, 0, mat, mat + 4);
         } else {
-            bevy_camera_cm_14f768(&B_002DDF40, 2, 0, mat, mat + 4);
+            bevy_camera_cm_14f768(&g_cm, 2, 0, mat, mat + 4);
         }
     } else {
-        MATRIX4 *proj = &B_002DDF40.matClip;
-        MATRIX4 *view = &B_002DDF40.mat;
+        MATRIX4 *proj = &g_cm.matClip;
+        MATRIX4 *view = &g_cm.mat;
         mat[0] = proj->row[0];
         mat[1] = proj->row[1];
         mat[2] = proj->row[2];
@@ -149,8 +149,8 @@ extern "C" void FlushRenderRecords(SW *psw)
     if (ipassCurrent != -1) {
         D_002BDD88[ipassCurrent][1](&g_2dea28, typeStart, -1);
     }
-    B_003D4A50 = 0;
-    func_001574A0(B_002DEA00);
+    g_pdrawentryNext = 0;
+    func_001574A0(g_gifsFrame);
     func_001574A0(&g_2dea28);
     if (psw->fGsDirty != 0) {
         psw->fGsDirty = 0;
@@ -159,37 +159,37 @@ extern "C" void FlushRenderRecords(SW *psw)
 }
 
 
-extern s32 B_002DD2E0;
+extern s32 g_cinitSlotheapPair;
 
-extern s32 B_002DD2E4;
+extern s32 g_cinitSlotheapVarb;
 
-extern s32 B_002DD2E8;
+extern s32 g_cinitSlotheapFrame;
 
-extern s32 B_002DD2EC;
+extern s32 g_cinitSlotheapProc;
 
-extern s32 B_002DD2F0;
+extern s32 g_cinitSlotheapSidebag;
 
-extern s32 B_002DD2F4;
+extern s32 g_cinitSlotheapMethod;
 
 void StaticInitSlotheaps_158480(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+        if (++g_cinitSlotheapPair == 1) {
+            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);
         }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapVarb == 1) {
+            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+        if (++g_cinitSlotheapFrame == 1) {
+            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, 0x10);
         }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapProc == 1) {
+            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+        if (++g_cinitSlotheapSidebag == 1) {
+            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+        if (++g_cinitSlotheapMethod == 1) {
+            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

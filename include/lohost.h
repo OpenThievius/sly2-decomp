@@ -39,7 +39,7 @@ LOHOST_ALIAS(void, func_0022FBD8, void *);
 LOHOST_ALIAS(void, func_001A5EE0, void *, void *, float, float, void *);
 LOHOST_ALIAS(void, func_001A6E80, void *, int);
 LOHOST_ALIAS(void, RemoveAloHierarchy, void *);
-LOHOST_ALIAS(void, func_001A6178, void *);
+LOHOST_ALIAS(void, AddLoGrfEntry, void *);
 LOHOST_ALIAS(void, func_00210330, void *);
 LOHOST_ALIAS(void, LO_SetCloneId, void *, u32, int);
 LOHOST_ALIAS(void, func_001CB4E0, void *, void *);
@@ -98,7 +98,7 @@ LOHOST_ALIAS(void, func_001A5ED8, void *);
     virtual void Slot20(void *pcm, float uAlpha, float uAlphaOther, RO *pro) { host_lo_func_001A5EE0(this, pcm, uAlpha, uAlphaOther, pro); } \
     virtual void Slot21(int arg) { host_lo_func_001A6E80(this, arg); }                                                   \
     virtual void RemoveAloHierarchy() { host_lo_RemoveAloHierarchy(this); }                                              \
-    virtual void Slot23() { host_lo_func_001A6178(this); }                                                               \
+    virtual void Slot23() { host_lo_AddLoGrfEntry(this); }                                                               \
     virtual void Slot24() { host_lo_func_00210330(this); }                                                               \
     virtual void SetCloneId(u32 cloneid, int grf) { host_lo_LO_SetCloneId(this, cloneid, grf); }                         \
     virtual void Slot26(void *pv) { host_lo_func_001CB4E0(this, pv); }                                                   \

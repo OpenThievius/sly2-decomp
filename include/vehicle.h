@@ -71,7 +71,7 @@ struct VEHICLEWHEEL {
 struct VEHICLEAXLE {
     /* 0x00 */ s32 oid;          /* PostVehicleLoad */
     /* 0x04 */ struct XF *pxf;   /* PostVehicleLoad: the frame it finds for oid */
-    /* 0x08 */ void *pact;       /* PostVehicleLoad: func_0012DC18's result */
+    /* 0x08 */ void *pact;       /* PostVehicleLoad: CreateXfAct1's result */
 #ifdef __cplusplus
     union {
         /* 0x0C */ struct BYTES8 field_0xC; /* AddVehicleAxle copies the script's eight bytes */
@@ -105,19 +105,19 @@ struct VEHICLE {
     /* 0x4A0 */ f32 sWheelbase;  /* AddVehicleGravityAcceleration (0x1D2E18): the arm of the yaw limit; PostVehicleLoad sets it to the wheels' extent in x */
     /* 0x4A4 */ s32 caxle;       /* PostVehicleLoad */
     /* 0x4A8 */ struct VEHICLEAXLE aaxle[4]; /* PostVehicleLoad */
-    /* 0x4F8 */ s32 cgun;        /* AddVehicleGun, CloneVehicle, func_001D2240, func_001D3FA8, func_001D2150 (five agree) */
+    /* 0x4F8 */ s32 cgun;        /* AddVehicleGun, CloneVehicle, func_001D2240, func_001D3FA8, UpdateVehicleInput (five agree) */
     /* 0x4FC */ struct VEHICLEGUN *apgun[8]; /* the same: the guns, at most 8 */
-    /* 0x51C */ f32 speedMax;    /* InitVehicle sets it; func_001D2150 drives speedGoal to it while the button is held */
+    /* 0x51C */ f32 speedMax;    /* InitVehicle sets it; UpdateVehicleInput drives speedGoal to it while the button is held */
     /* 0x520 */ struct CLQ clqAccel;    /* AddVehicleGravityAcceleration (0x1D2E18): the engine's acceleration by the fraction of speedMax */
     u8 unknown_0x52C[0x4];
     /* 0x530 */ struct LM lmAccel;      /* the same: the limits of that acceleration */
     /* 0x538 */ f32 accelBrake;  /* the same: the acceleration against the direction of travel */
     /* 0x53C */ f32 gripLateral; /* the same: scales the wheels' summed impulse into the grip */
-    /* 0x540 */ f32 heading;     /* func_001D2150, UpdateVehicleAi */
-    /* 0x544 */ f32 headingGoal; /* func_001D2150 (from the stick), UpdateVehicleAi, func_001D2490 (toward a point of the path) */
+    /* 0x540 */ f32 heading;     /* UpdateVehicleInput, UpdateVehicleAi */
+    /* 0x544 */ f32 headingGoal; /* UpdateVehicleInput (from the stick), UpdateVehicleAi, func_001D2490 (toward a point of the path) */
     /* 0x548 */ f32 uSteer;     /* UpdateVehicle: how hard it steers toward headingGoal */
-    /* 0x54C */ f32 aim;         /* func_001D2150, UpdateVehicleAi */
-    /* 0x550 */ f32 speedGoal;   /* func_001D2150, UpdateVehicleAi, func_001D2490 */
+    /* 0x54C */ f32 aim;         /* UpdateVehicleInput, UpdateVehicleAi */
+    /* 0x550 */ f32 speedGoal;   /* UpdateVehicleInput, UpdateVehicleAi, func_001D2490 */
     /* 0x554 */ f32 dradYawGoal; /* AddVehicleGravityAcceleration (0x1D2E18): the yaw rate it steers to */
     /* 0x558 */ f32 uSpeedGoal;  /* the same: the fraction of speedGoal it drives to */
     /* 0x55C */ s32 hpMax;       /* func_001D14C0 copies it to hp; UpdateVehicleHpBlot divides by it */

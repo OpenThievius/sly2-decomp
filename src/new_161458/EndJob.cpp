@@ -7,17 +7,17 @@ void LeaveTaskIfCurrent(struct TASK *task);
 void SetTaskState(TASK *, int);
 void StopJobIfCurrent(struct JOB *pjob);
 void bevy_camera_follow_activity(void *mgr, int event, void *arg);
-extern int B_002DEB30;
-extern SW B_003DD490;
+extern int g_jobmgr;
+extern SW g_sw;
 }
 
 extern "C" void EndJob(JOB *pjob)
 {
     ResetJob(pjob);
     SetTaskState(pjob->ptaskStart, 1);
-    if (B_003DD490.ptaskCurrent != 0 && B_003DD490.ptaskCurrent->job == pjob) {
-        LeaveTaskIfCurrent(B_003DD490.ptaskCurrent);
+    if (g_sw.ptaskCurrent != 0 && g_sw.ptaskCurrent->job == pjob) {
+        LeaveTaskIfCurrent(g_sw.ptaskCurrent);
     }
-    bevy_camera_follow_activity(&B_002DEB30, 0x1F, pjob);
+    bevy_camera_follow_activity(&g_jobmgr, 0x1F, pjob);
     StopJobIfCurrent(pjob);
 }

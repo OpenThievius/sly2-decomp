@@ -56,10 +56,10 @@ extern void *B_003E14BC;
 extern void *B_003E14B0;
 #else
 /* the world's fields, by name where the host layout differs */
-#define B_003E14BC (*(void **)&B_003DD490.field_0x402C)
-#define B_003E14B0 (*(void **)&B_003DD490.phitfxdef)
+#define B_003E14BC (*(void **)&g_sw.field_0x402C)
+#define B_003E14B0 (*(void **)&g_sw.phitfxdef)
 #endif
-extern SW B_003DD490;
+extern SW g_sw;
 extern float D_002BE620;
 /* the exported symbol takes the goal as a char pointer */
 extern "C" int GoalBrain_FHandleMessage(char *pgoal, int nMsg, WKR *phit)
@@ -98,7 +98,7 @@ extern "C" int GoalBrain_FHandleMessage(char *pgoal, int nMsg, WKR *phit)
             phit->damage = 0;
         GOALCMDK kindNow = (GOALCMDK)goal->cmd.type;
         if (GOAL_GUARD(goal)->field_0x4A4 && kindNow != GOALCMDK_HitA3 && kindNow != GOALCMDK_Script && (phit->grftak == 0x4000 || phit->grftak == 0x2000)) {
-            func_001F7A68((SO *)goal->pstep, 0);
+            SetSoImpactKind((SO *)goal->pstep, 0);
             memset(&cmd, 0, sizeof(cmd));
             cmd.type = GOALCMDK_SnapToPoint;
             GoalBrain_SetCommand(goal, (GOALCMD *)&cmd);
@@ -151,7 +151,7 @@ extern "C" int GoalBrain_FHandleMessage(char *pgoal, int nMsg, WKR *phit)
                 STEPGUARD *pguardHit = GOAL_GUARD(goal);
                 int health = pguardHit->field_0x33C + phit->damage;
                 pguardHit->field_0x33C = health > 4 ? health : 5;
-                PhitfxSpawn((HITFXDEF *)B_003DD490.field_0x4028, PosLoWorld(goal->pstep), goal->pstep);
+                PhitfxSpawn((HITFXDEF *)g_sw.field_0x4028, PosLoWorld(goal->pstep), goal->pstep);
                 memset(&cmd, 0, sizeof(cmd));
                 cmd.type = GOALCMDK_Grab;
                 cmd.hit.psoSource = phit->psoSource;

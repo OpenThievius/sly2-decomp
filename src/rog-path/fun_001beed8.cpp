@@ -3,7 +3,7 @@
 #include "jt.h"
 #include "swfind.h"
 extern "C" {
-extern SW B_003DD490;
+extern SW g_sw;
 PO *PpoSwFocusBase(SW *);
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
@@ -24,16 +24,16 @@ extern "C" void *func_001BEED8(int oid)
     LO *plo;
     switch (oid) {
     case 0x2AE: {
-        PO *focus = PpoSwFocusBase(&B_003DD490);
+        PO *focus = PpoSwFocusBase(&g_sw);
         LO *ploContext = Redirect(focus);
-        plo = PloFindSwObject_thunk(&B_003DD490, 1, oid, ploContext);
+        plo = PloFindSwObject_thunk(&g_sw, 1, oid, ploContext);
         break;
     }
     case 0x2AF:
-        plo = PloFindSwObject_thunk(&B_003DD490, 1, 0x2AF, PpoSwFocusBase(&B_003DD490));
+        plo = PloFindSwObject_thunk(&g_sw, 1, 0x2AF, PpoSwFocusBase(&g_sw));
         break;
     default:
-        plo = PloFindSwObject_thunk(&B_003DD490, 0x405, oid, 0);
+        plo = PloFindSwObject_thunk(&g_sw, 0x405, oid, 0);
         break;
     }
     return plo;

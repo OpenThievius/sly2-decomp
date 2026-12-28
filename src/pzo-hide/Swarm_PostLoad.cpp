@@ -9,7 +9,7 @@
 
 extern "C" void AppendDlEntry(DL *pdl, void *pv);
 extern "C" {
-extern SW B_003DD490;
+extern SW g_sw;
 void InitDl__FP2DLi(DL *, s32);
 void *AllocateZeroedFrontMemory(ALLOCREQ *);
 struct SOHIT;
@@ -21,7 +21,7 @@ void Swarm_PostLoad(SWARM *self)
 {
     for (s32 index = 0; index < self->cgroup; index++) {
         SWARMGROUP *group = &self->agroup[index];
-        group->pcrv = (CRV *)PloFindSwObject_thunk(&B_003DD490, 4, group->oid, self);
+        group->pcrv = (CRV *)PloFindSwObject_thunk(&g_sw, 4, group->oid, self);
         if (group->pcrv == 0) {
             index--;
             self->cgroup -= 1;

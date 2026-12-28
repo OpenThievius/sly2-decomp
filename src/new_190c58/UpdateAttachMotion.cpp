@@ -55,7 +55,7 @@ void SolvePlainBlendWeights(JT *pjt, BLENDENTRY *aent, void *pasegbl);
 void func_00205910(JT *pjt, void *, int, void *);
 struct SO;
 ASEGCHN *PchnFindAseg(ASEG *paseg, SO *pso, int dof, int fStripOnly);
-void func_002046F0(void *pstep, void *plo);
+void TurnStepToLo(void *pstep, void *plo);
 void FixStepAngularVelocity__FP4STEP(JT *pjt);
 void RebuildJtXmg__FP2JTP3ALOfT1P6ACTADJP3XMG(JT *pjt, LO *plo, float g, LO *ploOther, ACTADJ *pactadj, XMG *pxmg);
 void MatchJtXmgRail__FP2JTP3XMGP6ACTADJ(JT *pjt, XMG *pxmg, ACTADJ *pactadj);
@@ -375,7 +375,7 @@ extern "C" void UpdateAttachMotion(ATTACH *pattach)
     }
     case 11:
         if (pattach->ptarget) {
-            func_002046F0(pattach->pjt, pattach->ptarget);
+            TurnStepToLo(pattach->pjt, pattach->ptarget);
             FixStepAngularVelocity__FP4STEP(pattach->pjt);
         }
         break;

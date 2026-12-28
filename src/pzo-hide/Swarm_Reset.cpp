@@ -2,7 +2,7 @@
 #include "pzo_hide.h"
 
 struct SOHIT;
-extern "C" void func_0017F6B0(SOHIT *pso);
+extern "C" void SoHit_ResetState(SOHIT *pso);
 extern "C" void ClearDle__FP3DLE(DLE *);
 extern "C" void AppendDlEntry(DL *pdl, void *pv);
 extern "C" void ClearDl__FP2DL(DL *);
@@ -10,7 +10,7 @@ extern "C" void SwarmGroup_PlaceRiders(SWARM *, SWARMGROUP *);
 
 extern "C" void Swarm_Reset(SWARM *swarm)
 {
-    func_0017F6B0(swarm);
+    SoHit_ResetState(swarm);
     SWARMRIDER *rider = (SWARMRIDER *)swarm->dlDead.head;
     while (rider) {
         SWARMRIDER *next = (SWARMRIDER *)rider->dle.next;

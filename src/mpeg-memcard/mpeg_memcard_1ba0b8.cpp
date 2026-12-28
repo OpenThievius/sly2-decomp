@@ -51,7 +51,7 @@ extern "C" s32 FIsGuardInSgs(struct STEPGUARDVIEW *pguard, s32 sgs);
 extern "C" s128 PosLoWorld(LO *plo);
 
 struct VOLUME;
-extern "C" int func_00227C90(VOLUME *, QW);
+extern "C" int FVolumeContainsPoint(VOLUME *, QW);
 
 extern "C" QW ConvertAloPos(LO *from, LO *to, QW position);
 
@@ -69,12 +69,12 @@ extern "C" s32 FAsegaGone(ASEGA *asega);
 extern "C" void func_001BA408(ZONEGUARD *, int);
 
 #ifdef __mips__
-extern "C" DL B_003E1444; /* the world list of guards */
+extern "C" DL g_sw_dlStepguard; /* the world list of guards */
 #else
-#define B_003E1444 (*(DL *)(&B_003DD490 + 0x3FB4))
+#define g_sw_dlStepguard (*(DL *)(&g_sw + 0x3FB4))
 #endif
 
-extern "C" char B_003DD490;
+extern "C" char g_sw;
 
 extern "C" QW D_002C0A80;
 
@@ -100,14 +100,14 @@ extern "C" void func_001BA128(ZONEGUARD *self)
         }
         self->ploLook = 0;
         float nearest = 3.4028235e38f;
-        for (ZONEGUARD *other = (ZONEGUARD *)B_003E1444.head; other != 0; other = (ZONEGUARD *)other->pnext) {
+        for (ZONEGUARD *other = (ZONEGUARD *)g_sw_dlStepguard.head; other != 0; other = (ZONEGUARD *)other->pnext) {
             if (other != self) {
                 if (!FIsGuardInSgs((struct STEPGUARDVIEW *)other, 7)) {
                     float distance = LaneXMoved(SquaredLength(VectorSub(PosLoWorld(self), PosLoWorld(other))));
                     if (nearest < distance) {
                         continue;
                     }
-                    if (func_00227C90((VOLUME *)volume, PosLoWorld(other))) {
+                    if (FVolumeContainsPoint((VOLUME *)volume, PosLoWorld(other))) {
                         self->ploLook = other;
                         nearest = distance;
                     }
@@ -124,10 +124,10 @@ extern "C" void func_001BA128(ZONEGUARD *self)
                 QW posNear = VectorAdd(center, D_002C0A90);
                 QW posFar = VectorAdd(center, D_002C0AA0);
                 CStackFrame_Construct(frame);
-                bevy_camera_follow_push_out(&B_003DD490, posNear, posFar, (void *)func_001BA100, 0, &cpick, (int *)&apick);
+                bevy_camera_follow_push_out(&g_sw, posNear, posFar, (void *)func_001BA100, 0, &cpick, (int *)&apick);
                 for (int index = 0; index < cpick; index++) {
                     PICK *ppick = apick[index];
-                    if (func_00227C90((VOLUME *)volume, PosLoWorld(ppick->plo))) {
+                    if (FVolumeContainsPoint((VOLUME *)volume, PosLoWorld(ppick->plo))) {
                         self->ploLook = ppick->plo;
                         break;
                     }
@@ -169,11 +169,11 @@ extern "C" void ApplyAseg(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLoc
 
 extern "C" s32 FIsGuardInSgs(struct STEPGUARDVIEW *pguard, s32 sgs);
 
-extern "C" struct GOAL *func_00205458(struct STEPGUARDVIEW *pguard, s32 type);
+extern "C" struct GOAL *FindStepGoal(struct STEPGUARDVIEW *pguard, s32 type);
 
-extern "C" void func_0012E460(void *);
+extern "C" void ReleaseAct(void *);
 
-extern "C" int func_0012DC18(void *, XF *, int, int, int, QW);
+extern "C" int CreateXfAct1(void *, XF *, int, int, int, QW);
 
 void SetStepSpinRatio(STEP *, float);
 
@@ -186,11 +186,11 @@ extern "C" void func_001BA408(ZONEGUARD *pguard, int mode)
         RetractAsega((ASEGA *)pguard->pasegaLook);
         pguard->pasegaLook->Slot2();
         pguard->pasegaLook = 0;
-        func_0012E460(&pguard->hLook);
+        ReleaseAct(&pguard->hLook);
         pguard->hLook = 0;
         pguard->ploLook = 0;
         if (FIsGuardInSgs((struct STEPGUARDVIEW *)pguard, 2))
-            ((GOALANIM *)func_00205458((struct STEPGUARDVIEW *)pguard, GOALCID_Anim9E))->ptarget = g_2e1e40;
+            ((GOALANIM *)FindStepGoal((struct STEPGUARDVIEW *)pguard, GOALCID_Anim9E))->ptarget = g_2e1e40;
         SetStepSpinRatio(pguard, 1.0f);
         pguard->modeLook = mode;
     } else {
@@ -200,9 +200,9 @@ extern "C" void func_001BA408(ZONEGUARD *pguard, int mode)
     if (mode == 1) {
         ApplyAseg((ASEG *)pguard->pasegLook, (ALO *)pguard, 0.0f, 1.0f, 1, (ASEGA **)&pguard->pasegaLook);
         pguard->pasegaLook->OnAdd();
-        pguard->hLook = func_0012DC18(pguard, pguard->pxfLook, 5, 8, 3, g_2a2dd0);
+        pguard->hLook = CreateXfAct1(pguard, pguard->pxfLook, 5, 8, 3, g_2a2dd0);
         if (FIsGuardInSgs((struct STEPGUARDVIEW *)pguard, 2)) {
-            ((GOALANIM *)func_00205458((struct STEPGUARDVIEW *)pguard, GOALCID_Anim9E))->ptarget = pguard->ploLook;
+            ((GOALANIM *)FindStepGoal((struct STEPGUARDVIEW *)pguard, GOALCID_Anim9E))->ptarget = pguard->ploLook;
             SetStepSpinRatio(pguard, 4.0f);
         }
     }
@@ -218,10 +218,10 @@ struct ZONESCRIPTBEH : GOAL {
 
 void AddGuardSgs(STEPGUARD *, s32);
 
-void func_001EEF68();
+void Goal_Init();
 
 void InitZoneScriptBeh(ZONESCRIPTBEH *pzs) {
-    func_001EEF68();
+    Goal_Init();
     pzs->state = -1;
     AddGuardSgs(GOAL_GUARD(pzs), 0x25);
 }
@@ -230,10 +230,10 @@ void InitZoneScriptBeh(ZONESCRIPTBEH *pzs) {
 extern "C" {
 s32 SetZoneScriptState_1BA598(s32, s32);
 
-void func_001EEF70();
+void Goal_Activate();
 
 void EnterZoneScriptBeh(s32 zoneScript) {
-    func_001EEF70();
+    Goal_Activate();
     SetZoneScriptState_1BA598(zoneScript, 0);
 }
 }
@@ -260,11 +260,11 @@ static inline float GClamp(float g, float lo, float hi)
 }
 
 
-extern "C" s32 func_001EF0A8(GOAL *goal);
+extern "C" s32 Goal_FHasActiveLinked(GOAL *goal);
 
 extern "C" s128 PosLoWorld(LO *plo);
 
-extern "C" int func_00227C90(VOLUME *, QW);
+extern "C" int FVolumeContainsPoint(VOLUME *, QW);
 
 extern "C" void SetZoneScriptState_1BA608(ZONESCRIPTBEH *, int);
 
@@ -273,16 +273,16 @@ extern "C" LO *g_2e1e40;
 extern "C" void UpdateZoneScriptBeh(ZONESCRIPTBEH *self)
 {
     QW origin;
-    func_001EEF98(self);
-    while (func_001EF0A8(self) == 0) {
+    Goal_Update(self);
+    while (Goal_FHasActiveLinked(self) == 0) {
         int previousState = self->state;
         switch (previousState) {
         case 0:
-            if (func_00227C90((VOLUME *)((ZONEGUARD *)GOAL_GUARD(self))->psensor->field_0xEC, PosLoWorld(g_2e1e40)) == 0)
+            if (FVolumeContainsPoint((VOLUME *)((ZONEGUARD *)GOAL_GUARD(self))->psensor->field_0xEC, PosLoWorld(g_2e1e40)) == 0)
                 SetZoneScriptState_1BA608(self, 1);
             break;
         case 1:
-            if (func_00227C90((VOLUME *)((ZONEGUARD *)GOAL_GUARD(self))->psensor->pvolume, PosLoWorld(g_2e1e40)) != 0)
+            if (FVolumeContainsPoint((VOLUME *)((ZONEGUARD *)GOAL_GUARD(self))->psensor->pvolume, PosLoWorld(g_2e1e40)) != 0)
                 SetZoneScriptState_1BA608(self, 0);
             else if (((ZONEGUARD *)GOAL_GUARD(self))->reach < g_2dded0.t - self->tState)
                 SetZoneScriptState_1BA608(self, 2);
@@ -301,8 +301,8 @@ extern "C" void UpdateZoneScriptBeh(ZONESCRIPTBEH *self)
         float *coefficients = owner->curve;
         float value = owner->curve[0] + distance * (coefficients[1] + distance * coefficients[2]);
         float result = GClamp(value, owner->lowLimit, owner->highLimit);
-        GOALFOLLOWCRVANIM *first = (GOALFOLLOWCRVANIM *)func_00205458((struct STEPGUARDVIEW *)(GOAL_GUARD(self)), GOALCID_FollowCrvAnim);
-        GOALB8 *second = (GOALB8 *)func_00205458((struct STEPGUARDVIEW *)(GOAL_GUARD(self)), 0xB8);
+        GOALFOLLOWCRVANIM *first = (GOALFOLLOWCRVANIM *)FindStepGoal((struct STEPGUARDVIEW *)(GOAL_GUARD(self)), GOALCID_FollowCrvAnim);
+        GOALB8 *second = (GOALB8 *)FindStepGoal((struct STEPGUARDVIEW *)(GOAL_GUARD(self)), 0xB8);
         if (first != 0)
             first->field_0xC4 = result;
         else if (second != 0)
@@ -310,7 +310,7 @@ extern "C" void UpdateZoneScriptBeh(ZONESCRIPTBEH *self)
     }
 }
 
-extern "C" GOAL *func_00205438(STEP *pstep, s32 type);
+extern "C" GOAL *PushStepGoal(STEP *pstep, s32 type);
 
 struct GUARDSCRIPTBEH;
 struct SCRIPTRESUME;
@@ -325,7 +325,7 @@ extern float g_2dded0_1BA828;
 
 extern LO *g_2e1e40_1BA828;
 
-extern char B_002DEB30[];
+extern char g_jobmgr[];
 
 extern "C" void SetZoneScriptState(ZONESCRIPTBEH *pzs, int state)
 {
@@ -337,22 +337,22 @@ extern "C" void SetZoneScriptState(ZONESCRIPTBEH *pzs, int state)
     pzs->tState = g_2dded0_1BA828;
     switch (state) {
     case 0: {
-        GOAL *pobj = func_00205438(GOAL_GUARD(pzs), GOALCID_Script);
+        GOAL *pobj = PushStepGoal(GOAL_GUARD(pzs), GOALCID_Script);
         SetGuardScript((GUARDSCRIPTBEH *)pobj, (SCRIPT *)pzs->pscript, 0, (SCRIPTRESUME *)(((ZONEGUARD *)pzs->pstep)->stateScript));
         pobj->Activate();
         break;
     }
     case 1: {
-        GOALANIM *pobj = (GOALANIM *)func_00205438(GOAL_GUARD(pzs), GOALCID_Anim9E);
+        GOALANIM *pobj = (GOALANIM *)PushStepGoal(GOAL_GUARD(pzs), GOALCID_Anim9E);
         pobj->ptarget = g_2e1e40_1BA828;
         pobj->Activate();
         break;
     }
     case 2: {
-        GOALANIM *pobj = (GOALANIM *)func_00205438(GOAL_GUARD(pzs), GOALCID_Anim);
+        GOALANIM *pobj = (GOALANIM *)PushStepGoal(GOAL_GUARD(pzs), GOALCID_Anim);
         pobj->panimref = &((ZONEGUARD *)pzs->pstep)->animrefLook;
         pobj->Activate();
-        bevy_camera_follow_activity(B_002DEB30, 0x33, pzs->pstep);
+        bevy_camera_follow_activity(g_jobmgr, 0x33, pzs->pstep);
         break;
     }
     }
@@ -360,7 +360,7 @@ extern "C" void SetZoneScriptState(ZONESCRIPTBEH *pzs, int state)
 
 extern "C" void GoalBrain_SetCommand(GOALBRAIN *goal, GOALCMD *pcmd);
 
-extern "C" s32 func_00205458_1BA980(ZONEGUARD *, s32);
+extern "C" s32 FindStepGoal_1BA980(ZONEGUARD *, s32);
 
 extern "C" void *memset(void *, int, unsigned int);
 
@@ -370,44 +370,44 @@ extern "C" void func_001BA980(ZONEGUARD *pguard, LO *ploCommand) {
     pguard->ploCommand = ploCommand;
     memset(&cmd, 0, sizeof(cmd));
     cmd.type = GOALCMDK_AnimAE;
-    s32 pgoalBrain = func_00205458_1BA980(pguard, GOALCID_Brain);
+    s32 pgoalBrain = FindStepGoal_1BA980(pguard, GOALCID_Brain);
     if (pgoalBrain != 0) {
         GoalBrain_SetCommand((GOALBRAIN *)pgoalBrain, &cmd);
     }
 }
 
 extern "C" {
-extern s32 B_002DD2E0;
+extern s32 g_cinitSlotheapPair;
 
-extern s32 B_002DD2E4;
+extern s32 g_cinitSlotheapVarb;
 
-extern s32 B_002DD2E8;
+extern s32 g_cinitSlotheapFrame;
 
-extern s32 B_002DD2EC;
+extern s32 g_cinitSlotheapProc;
 
-extern s32 B_002DD2F0;
+extern s32 g_cinitSlotheapSidebag;
 
-extern s32 B_002DD2F4;
+extern s32 g_cinitSlotheapMethod;
 
 void StaticInitStgSwitch(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+        if (++g_cinitSlotheapPair == 1) {
+            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);
         }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapVarb == 1) {
+            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+        if (++g_cinitSlotheapFrame == 1) {
+            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, 0x10);
         }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapProc == 1) {
+            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+        if (++g_cinitSlotheapSidebag == 1) {
+            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+        if (++g_cinitSlotheapMethod == 1) {
+            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

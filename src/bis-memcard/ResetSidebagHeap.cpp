@@ -16,5 +16,5 @@ extern "C" void ResetSidebagHeap()
     B_002DD2C8 = 0;
     B_002DD2CC = 0;
     B_002DD2C4 = 0;
-    ResetSlotheap(&B_00452148);
+    ResetSlotheap(&g_slotheapSidebag);
 }

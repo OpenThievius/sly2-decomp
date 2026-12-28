@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* VEHICLEGUN, one of a vehicle's guns (VEHICLE::apgun, 0xB0 bytes): the vehicle it belongs to, the Sma it drives, the two button masks
    that fire it and the ammunition slot and cost of a shot. CopyVehicleGun copies the block from 0x14 on (0x9C bytes). Fields from
-   the readers named; func_001D2150 reads sma and the masks on a gun it also passes to FVehicleGunHasAmmo (so it is this class).
+   the readers named; UpdateVehicleInput reads sma and the masks on a gun it also passes to FVehicleGunHasAmmo (so it is this class).
    C++ only. */
 #ifndef SLY2_VEHICLEGUN_H
 #define SLY2_VEHICLEGUN_H
@@ -21,12 +21,12 @@ struct VEHICLEGUN {
     };
     /* 0x18 */ s32 oidSm;         /* PostVehicleLoad */
     /* 0x1C */ struct SM *psm;    /* PostVehicleLoad: the object oidSm names */
-    /* 0x20 */ struct SMA *sma;   /* reader: func_001D2150 (SetSmaGoal 0x67 when it fires, 0x68 on a press) */
-    /* 0x24 */ u32 heldMask;      /* func_001D2150 tests the stick's held buttons against it */
-    /* 0x28 */ s32 pressedMask;   /* func_001D2150 passes it to FButtonPressedWithin */
+    /* 0x20 */ struct SMA *sma;   /* reader: UpdateVehicleInput (SetSmaGoal 0x67 when it fires, 0x68 on a press) */
+    /* 0x24 */ u32 heldMask;      /* UpdateVehicleInput tests the stick's held buttons against it */
+    /* 0x28 */ s32 pressedMask;   /* UpdateVehicleInput passes it to FButtonPressedWithin */
     /* 0x2C */ s32 oidXf;         /* PostVehicleLoad: -1 for none */
     /* 0x30 */ struct XF *pxf;    /* PostVehicleLoad: the frame oidXf names */
-    /* 0x34 */ void *pact;        /* PostVehicleLoad: func_0012DC18's result */
+    /* 0x34 */ void *pact;        /* PostVehicleLoad: CreateXfAct1's result */
     /* 0x38 */ s32 oidMuzzle;     /* PostVehicleLoad: -1 for none */
     /* 0x3C */ struct LO *ploMuzzle; /* PostVehicleLoad: the object oidMuzzle names */
     /* the unions give the names UpdateVehicle reads the bytes by */

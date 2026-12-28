@@ -25,7 +25,7 @@
 
 #define STATIC_INIT_PRIORITY 0xFFFF // the priority g++ gives static constructors without one
 #define SYMTAB_BUCKETS 53           // SYMTAB::bucket
-extern "C" SW B_003DD490;
+extern "C" SW g_sw;
 
 extern "C" const char RO_STR_002A78F8[];
 
@@ -33,7 +33,7 @@ extern "C" int SymidFindSymtab_1D84B0(SYMTAB *, const char *);
 
 void SnapshotSaveData(SAVEVARS *vars, SAVEDATA *data)
 {
-    *data = B_003D4A60;
+    *data = g_savedata;
     const char *name = RO_STR_002A78F8;
     SYMTAB *symtab = &vars->symtab;
     int symid = SymidFindSymtab_1D84B0(symtab, name);
@@ -109,9 +109,9 @@ extern "C" int SymidFindSymtab_1D87C0(SYMTAB *, const char *);
 extern "C" int AtoiPchz(const char *);
 
 #ifdef __mips__
-extern "C" SAVEVARS B_003E0EA8;
+extern "C" SAVEVARS g_sw_savevars;
 #else
-#define B_003E0EA8 (B_003DD490.savevars)
+#define g_sw_savevars (g_sw.savevars)
 #endif
 
 static inline SYMTAB *SymtabOfSave(SAVEVARS *psavevars) { return &psavevars->symtab; }
@@ -160,7 +160,7 @@ extern "C" void BuildSavePath(const char *first, va_list args, SAVEPATH *path) /
     int index = 0;
     if (name != 0) {
         do {
-            int symid = SymidFindSymtab_1D87C0(SymtabOfSave(&B_003E0EA8), name);
+            int symid = SymidFindSymtab_1D87C0(SymtabOfSave(&g_sw_savevars), name);
             if (symid == -1)
                 path->asymid[index] = AtoiPchz(name);
             else
@@ -246,14 +246,14 @@ extern "C" void BuildSavePath_1D8A38(const char *, char *, SAVEPATH *);
 extern "C" void BuildSavePath_1D8A38(const char *, va_list, SAVEPATH *);
 #endif
 
-extern "C" SAVEDATA B_003D4A60_1D8A38;
+extern "C" SAVEDATA g_savedata_1D8A38;
 
 static inline CRef GetSaveValue(SAVEPATH *path, SAVEDATA *data)
 {
-    return RefGetSaveValue(&B_003E0EA8, path, data);
+    return RefGetSaveValue(&g_sw_savevars, path, data);
 }
 
-extern "C" CRef func_001D8A38(const char *first, ...)
+extern "C" CRef GetSaveValueByName(const char *first, ...)
 {
     CRef ref;
     ref.m_tagk = TAGK_Nil;
@@ -267,7 +267,7 @@ extern "C" CRef func_001D8A38(const char *first, ...)
     BuildSavePath_1D8A38(first, args, &path);
     va_end(args);
 #endif
-    ref = GetSaveValue(&path, &B_003D4A60_1D8A38);
+    ref = GetSaveValue(&path, &g_savedata_1D8A38);
     return ref;
 }
 
@@ -281,10 +281,10 @@ extern "C" CRef RefSetSaveValue(SAVEVARS *psavevars, SAVEPATH *ppath, CRef *pref
 
 static inline CRef SetSaveValue(SAVEPATH *path, CRef *pvalue, SAVEDATA *data)
 {
-    return RefSetSaveValue(&B_003E0EA8, path, pvalue, (char *)data);
+    return RefSetSaveValue(&g_sw_savevars, path, pvalue, (char *)data);
 }
 
-extern "C" CRef func_001D8B20(const CRef &value, const char *first, ...)
+extern "C" CRef SetSaveValueByName(const CRef &value, const char *first, ...)
 {
     CRef ref;
     ref.m_tagk = TAGK_Nil;
@@ -298,11 +298,11 @@ extern "C" CRef func_001D8B20(const CRef &value, const char *first, ...)
     BuildSavePath(first, args, &path);
     va_end(args);
 #endif
-    ref = SetSaveValue(&path, (CRef *)&value, &B_003D4A60);
+    ref = SetSaveValue(&path, (CRef *)&value, &g_savedata);
     return ref;
 }
 
-extern "C" SAVEDATA B_003D4A60_1D8C10;
+extern "C" SAVEDATA g_savedata_1D8C10;
 
 #ifdef __mips__
 extern "C" void BuildSavePath_1D8C10(const char *, void *, SAVEPATH *);
@@ -328,7 +328,7 @@ extern "C" void *PvFindSaveVarPath(const char *first, ...)
 #ifndef __mips__
     va_end(args);
 #endif
-    void *var = PvFindSaveVar(&B_003E0EA8, &path, (char *)&B_003D4A60_1D8C10);
+    void *var = PvFindSaveVar(&g_sw_savevars, &path, (char *)&g_savedata_1D8C10);
     return var;
 }
 
@@ -359,7 +359,7 @@ extern "C" void *memset(void *, int, unsigned int);
 
 static inline CRef GetSaveValue_1D8D80(SAVEPATH *ppath, SAVEDATA *pbSave)
 {
-    return RefGetSaveValue(&B_003E0EA8, ppath, pbSave);
+    return RefGetSaveValue(&g_sw_savevars, ppath, pbSave);
 }
 
 static inline void SetGameSaveValue(SAVEPATH *ppath, CRef ref, SAVEDATA *pbSave)
@@ -370,7 +370,7 @@ static inline void SetGameSaveValue(SAVEPATH *ppath, CRef ref, SAVEDATA *pbSave)
 #ifdef VERSION_EU
 #define OPTION_COUNT 10 /* PAL writes the current language instead of keeping the save's */
 /* the language being played */
-extern "C" int B_002E1E54;
+extern "C" int g_language;
 #else
 #define OPTION_COUNT 11
 #endif
@@ -381,18 +381,18 @@ extern "C" void ResetSaveKeepingOptions(SAVEDATA *pbSave, int fKeepOptions)
     CStackFrame_Construct(frame);
     {
 #ifdef VERSION_EU
-    SAVEPATH *apath[10] = { B_003DD490.psavepathNoVibration, B_003DD490.psavepathAutosaveWarned, B_003DD490.psavepathReverseLookAround,
-        B_003DD490.psavepathReverseAim, B_003DD490.psavepathMixerMode, B_003DD490.psavepathMusicVolume, B_003DD490.psavepathEffectsVolume,
-        B_003DD490.psavepathUseHeadset, B_003DD490.psavepathDxScreenCenter, B_003DD490.psavepathDyScreenCenter };
+    SAVEPATH *apath[10] = { g_sw.psavepathNoVibration, g_sw.psavepathAutosaveWarned, g_sw.psavepathReverseLookAround,
+        g_sw.psavepathReverseAim, g_sw.psavepathMixerMode, g_sw.psavepathMusicVolume, g_sw.psavepathEffectsVolume,
+        g_sw.psavepathUseHeadset, g_sw.psavepathDxScreenCenter, g_sw.psavepathDyScreenCenter };
     NilRef aref[10];
 #else
-    SAVEPATH *apath[11] = { B_003DD490.psavepathLang, B_003DD490.psavepathNoVibration, B_003DD490.psavepathAutosaveWarned, B_003DD490.psavepathReverseLookAround,
-        B_003DD490.psavepathReverseAim, B_003DD490.psavepathMixerMode, B_003DD490.psavepathMusicVolume, B_003DD490.psavepathEffectsVolume,
-        B_003DD490.psavepathUseHeadset, B_003DD490.psavepathDxScreenCenter, B_003DD490.psavepathDyScreenCenter };
+    SAVEPATH *apath[11] = { g_sw.psavepathLang, g_sw.psavepathNoVibration, g_sw.psavepathAutosaveWarned, g_sw.psavepathReverseLookAround,
+        g_sw.psavepathReverseAim, g_sw.psavepathMixerMode, g_sw.psavepathMusicVolume, g_sw.psavepathEffectsVolume,
+        g_sw.psavepathUseHeadset, g_sw.psavepathDxScreenCenter, g_sw.psavepathDyScreenCenter };
     NilRef aref[11];
 #endif
     if (fKeepOptions) {
-        if (!FSaveDataMatchesLayout(&B_003E0EA8, pbSave))
+        if (!FSaveDataMatchesLayout(&g_sw_savevars, pbSave))
             fKeepOptions = 0;
         if (fKeepOptions) {
             for (unsigned int index = 0; index < OPTION_COUNT; index++)
@@ -407,8 +407,8 @@ extern "C" void ResetSaveKeepingOptions(SAVEDATA *pbSave, int fKeepOptions)
     }
 #ifdef VERSION_EU
     /* the language being played is kept, whatever fKeepOptions says */
-    if (B_003DD490.psavepathLang != 0)
-        pbSave->SetInt(B_003DD490.psavepathLang, B_002E1E54);
+    if (g_sw.psavepathLang != 0)
+        pbSave->SetInt(g_sw.psavepathLang, g_language);
 #endif
     }
     CStackFrame_Destructor(frame, 2);
@@ -425,11 +425,11 @@ extern "C" void SetSndPlaybackMode(SNDSYSTEM *, s32);
 
 extern "C" void SetSndbankVolumeFactor(SNDSYSTEM *, int, float, int);
 
-extern "C" int func_001A2C98(void);
+extern "C" int GetLanguageCount(void);
 
-extern "C" SNDSYSTEM B_003DD040;
+extern "C" SNDSYSTEM g_sndsystem;
 
-extern "C" DisplayRegs B_002DEB80;
+extern "C" DisplayRegs g_dbuff;
 
 static inline s32 GetSaveInt(SAVEPATH *ppath, SAVEDATA *psave) { return RefGetGameSaveValue(ppath, psave).m_tag.m_n; }
 
@@ -442,11 +442,11 @@ extern "C" s32 B_002CA958;
 /* PAL only: the language option. A language picked in the menu is written into the save first. */
 extern "C" void ApplyLanguageFromSave(SAVEDATA *psave)
 {
-    if (B_003DD490.psavepathLang != 0) {
-        if (func_001A2C98() >= 2) {
+    if (g_sw.psavepathLang != 0) {
+        if (GetLanguageCount() >= 2) {
             if (B_002CA958 != -1)
-                psave->SetInt(B_003DD490.psavepathLang, B_002CA958);
-            func_001A2BD0(GetSaveInt(B_003DD490.psavepathLang, psave));
+                psave->SetInt(g_sw.psavepathLang, B_002CA958);
+            func_001A2BD0(GetSaveInt(g_sw.psavepathLang, psave));
         }
     }
 }
@@ -455,24 +455,24 @@ extern "C" void ApplyLanguageFromSave(SAVEDATA *psave)
 extern "C" void ApplyOptionsFromSave(SAVEDATA *psave)
 {
 #ifndef VERSION_EU
-    if (B_003DD490.psavepathLang != 0) {
-        if (func_001A2C98() >= 2)
-            func_001A2BD0(GetSaveInt(B_003DD490.psavepathLang, psave));
+    if (g_sw.psavepathLang != 0) {
+        if (GetLanguageCount() >= 2)
+            func_001A2BD0(GetSaveInt(g_sw.psavepathLang, psave));
     }
 #endif
-    if (B_003DD490.psavepathMixerMode != 0)
-        SetSndPlaybackMode(&B_003DD040, GetSaveInt(B_003DD490.psavepathMixerMode, psave));
-    if (B_003DD490.psavepathMusicVolume != 0)
-        SetSndbankVolumeFactor(&B_003DD040, 1, 1.0f - GetSaveFloat(B_003DD490.psavepathMusicVolume, psave), 1);
-    if (B_003DD490.psavepathEffectsVolume != 0) {
-        SetSndbankVolumeFactor(&B_003DD040, 0, 1.0f - GetSaveFloat(B_003DD490.psavepathEffectsVolume, psave), 1);
-        SetSndbankVolumeFactor(&B_003DD040, 3, 1.0f - GetSaveFloat(B_003DD490.psavepathEffectsVolume, psave), 1);
+    if (g_sw.psavepathMixerMode != 0)
+        SetSndPlaybackMode(&g_sndsystem, GetSaveInt(g_sw.psavepathMixerMode, psave));
+    if (g_sw.psavepathMusicVolume != 0)
+        SetSndbankVolumeFactor(&g_sndsystem, 1, 1.0f - GetSaveFloat(g_sw.psavepathMusicVolume, psave), 1);
+    if (g_sw.psavepathEffectsVolume != 0) {
+        SetSndbankVolumeFactor(&g_sndsystem, 0, 1.0f - GetSaveFloat(g_sw.psavepathEffectsVolume, psave), 1);
+        SetSndbankVolumeFactor(&g_sndsystem, 3, 1.0f - GetSaveFloat(g_sw.psavepathEffectsVolume, psave), 1);
     }
-    if (B_003DD490.psavepathUseHeadset != 0)
-        B_003DD040.field_0x10 = GetSaveInt(B_003DD490.psavepathUseHeadset, psave);
-    if (B_003DD490.psavepathDxScreenCenter != 0) {
-        f32 dx = GetSaveFloat(B_003DD490.psavepathDxScreenCenter, psave);
-        DisplayRegs *pregs = &B_002DEB80;
+    if (g_sw.psavepathUseHeadset != 0)
+        g_sndsystem.field_0x10 = GetSaveInt(g_sw.psavepathUseHeadset, psave);
+    if (g_sw.psavepathDxScreenCenter != 0) {
+        f32 dx = GetSaveFloat(g_sw.psavepathDxScreenCenter, psave);
+        DisplayRegs *pregs = &g_dbuff;
         s32 dxDisplay = func_0023E1C8(dx + GS_DISPLAY_DX);
         DisplayReg64 display1 = pregs->display1;
         DisplayReg32 display0 = pregs->display0;
@@ -481,9 +481,9 @@ extern "C" void ApplyOptionsFromSave(SAVEDATA *psave)
         pregs->display1 = display1;
         pregs->display0 = display0;
     }
-    if (B_003DD490.psavepathDyScreenCenter != 0) {
-        f32 dy = GetSaveFloat(B_003DD490.psavepathDyScreenCenter, psave);
-        DisplayRegs *pregs = &B_002DEB80;
+    if (g_sw.psavepathDyScreenCenter != 0) {
+        f32 dy = GetSaveFloat(g_sw.psavepathDyScreenCenter, psave);
+        DisplayRegs *pregs = &g_dbuff;
         s32 dyDisplay = func_0023E1C8(dy + GS_DISPLAY_DY);
         DisplayReg64 display1 = pregs->display1;
         DisplayReg32 display0 = pregs->display0;
@@ -498,38 +498,38 @@ extern "C" void ApplyOptionsFromSave(SAVEDATA *psave)
 extern "C" {
 
 // how many modules use each shared node heap
-extern s32 B_002DD2E0;
+extern s32 g_cinitSlotheapPair;
 
-extern s32 B_002DD2E4;
+extern s32 g_cinitSlotheapVarb;
 
-extern s32 B_002DD2E8;
+extern s32 g_cinitSlotheapFrame;
 
-extern s32 B_002DD2EC;
+extern s32 g_cinitSlotheapProc;
 
-extern s32 B_002DD2F0;
+extern s32 g_cinitSlotheapSidebag;
 
-extern s32 B_002DD2F4;
+extern s32 g_cinitSlotheapMethod;
 
 // The module's static initializer: the first module to run creates the shared node heaps.
 void StaticInitSlotheaps_1d9280(s32 initialize, s32 priority) {
     if ((priority == STATIC_INIT_PRIORITY) && (initialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+        if (++g_cinitSlotheapPair == 1) {
+            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);
         }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapVarb == 1) {
+            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+        if (++g_cinitSlotheapFrame == 1) {
+            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, 0x10);
         }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapProc == 1) {
+            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+        if (++g_cinitSlotheapSidebag == 1) {
+            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+        if (++g_cinitSlotheapMethod == 1) {
+            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

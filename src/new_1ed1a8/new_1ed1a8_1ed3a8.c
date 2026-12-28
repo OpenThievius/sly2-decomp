@@ -10,14 +10,14 @@
 extern void *AllocateBackMemory(void *);
 
 #ifdef __mips__
-extern int *B_003DD010;
+extern int *g_apidTableA;
 
-extern int *B_003DD018;
+extern int *g_apidTableB;
 #else
 /* host: the two tables hold entry pointers (the finders return them), pointer-wide on a host; retail's slots are 4 bytes */
-extern s32 **B_003DD010;
+extern s32 **g_apidTableA;
 
-extern s32 **B_003DD018;
+extern s32 **g_apidTableB;
 #endif
 
 extern int B_003DD00C;
@@ -30,35 +30,35 @@ extern void InitIdHashTables_1ed3a8()
 #ifdef __mips__
     req[0] = 0xfff4;
     req[1] = 0x10;
-    B_003DD010 = (int *)AllocateBackMemory(req);
-    memset(B_003DD010, 0, 0xfff4);
+    g_apidTableA = (int *)AllocateBackMemory(req);
+    memset(g_apidTableA, 0, 0xfff4);
     req[0] = 0xfff4;
     req[1] = 0x10;
-    B_003DD018 = (int *)AllocateBackMemory(req);
-    memset(B_003DD018, 0, 0xfff4);
+    g_apidTableB = (int *)AllocateBackMemory(req);
+    memset(g_apidTableB, 0, 0xfff4);
 #else
     /* host: 16381 entry pointers per table (retail: 16381 four-byte slots, 0xfff4 bytes) */
     req[0] = 16381 * sizeof(s32 *);
     req[1] = 0x10;
-    B_003DD010 = (s32 **)AllocateBackMemory(req);
-    memset(B_003DD010, 0, 16381 * sizeof(s32 *));
+    g_apidTableA = (s32 **)AllocateBackMemory(req);
+    memset(g_apidTableA, 0, 16381 * sizeof(s32 *));
     req[0] = 16381 * sizeof(s32 *);
     req[1] = 0x10;
-    B_003DD018 = (s32 **)AllocateBackMemory(req);
-    memset(B_003DD018, 0, 16381 * sizeof(s32 *));
+    g_apidTableB = (s32 **)AllocateBackMemory(req);
+    memset(g_apidTableB, 0, 16381 * sizeof(s32 *));
 #endif
     B_003DD00C = B_003DD014 = 0;
 }
 
 /*
- * Zeroes the two table pointers (B_003DD010, B_003DD018) and the two counts
+ * Zeroes the two table pointers (g_apidTableA, g_apidTableB) and the two counts
  * (B_003DD00C, B_003DD014), typed as InitIdHashTables_1ed3a8 (which
  * allocates them) has them.
  */
 extern void ShutdownIdHashTables_1ed448()
 {
-    B_003DD010 = 0;
-    B_003DD018 = 0;
+    g_apidTableA = 0;
+    g_apidTableB = 0;
     B_003DD00C = B_003DD014 = 0;
 }
 
@@ -66,14 +66,14 @@ extern void ShutdownIdHashTables_1ed448()
 extern void AddToIdTableA_1ed470(s32 *entry)
 {
     s32 index = *entry % 16381;
-    if (B_003DD010[index] == 0) {
-        B_003DD010[index] = entry;
+    if (g_apidTableA[index] == 0) {
+        g_apidTableA[index] = entry;
         return;
     }
 next:
     index = (index + 1) % 16381;
-    if (B_003DD010[index] == 0) {
-        B_003DD010[index] = entry;
+    if (g_apidTableA[index] == 0) {
+        g_apidTableA[index] = entry;
         return;
     }
     goto next;
@@ -84,12 +84,12 @@ next:
 extern s32 *PidFindInIdTableA_1ed4e0(s32 id) {
     s32 index;
     s32 *entry;
-    if (B_003DD010 == 0) {
+    if (g_apidTableA == 0) {
         return NULL;
     }
     index = id % 16381;
     for (;;) {
-        entry = B_003DD010[index];
+        entry = g_apidTableA[index];
         if (entry == NULL || *entry == id) {
             return entry;
         }
@@ -100,26 +100,26 @@ extern s32 *PidFindInIdTableA_1ed4e0(s32 id) {
 extern void AddToIdTableB_1ed560(s32 *entry)
 {
     s32 index = *entry % 16381;
-    if (B_003DD018[index] == 0) {
-        B_003DD018[index] = (int)entry;
+    if (g_apidTableB[index] == 0) {
+        g_apidTableB[index] = (int)entry;
         return;
     }
 next:
     index = (index + 1) % 16381;
-    if (B_003DD018[index] != 0)
+    if (g_apidTableB[index] != 0)
         goto next;
-    B_003DD018[index] = (int)entry;
+    g_apidTableB[index] = (int)entry;
 }
 
 extern s32 *PidFindInIdTableA_1ed5d0(s32 id) {
     s32 index;
     s32 *entry;
-    if (B_003DD018 == 0) {
+    if (g_apidTableB == 0) {
         return NULL;
     }
     index = id % 16381;
     for (;;) {
-        entry = B_003DD018[index];
+        entry = g_apidTableB[index];
         if (entry == NULL || *entry == id) {
             return entry;
         }
@@ -128,37 +128,37 @@ extern s32 *PidFindInIdTableA_1ed5d0(s32 id) {
 }
 
 
-extern s32 B_002DD2E0;
+extern s32 g_cinitSlotheapPair;
 
-extern s32 B_002DD2E4;
+extern s32 g_cinitSlotheapVarb;
 
-extern s32 B_002DD2E8;
+extern s32 g_cinitSlotheapFrame;
 
-extern s32 B_002DD2EC;
+extern s32 g_cinitSlotheapProc;
 
-extern s32 B_002DD2F0;
+extern s32 g_cinitSlotheapSidebag;
 
-extern s32 B_002DD2F4;
+extern s32 g_cinitSlotheapMethod;
 
 void StaticInitSlotheaps_1ed650(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+        if (++g_cinitSlotheapPair == 1) {
+            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);
         }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapVarb == 1) {
+            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+        if (++g_cinitSlotheapFrame == 1) {
+            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, 0x10);
         }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapProc == 1) {
+            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+        if (++g_cinitSlotheapSidebag == 1) {
+            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+        if (++g_cinitSlotheapMethod == 1) {
+            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

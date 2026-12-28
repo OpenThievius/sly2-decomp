@@ -7,10 +7,10 @@
 
 extern "C" {
 void InitXfm(LO *);
-void func_001A6CA8(LO *, s32);
+void SetAloFreezeMode(LO *, s32);
 void func_00153D58(LO *object) {
     InitXfm(object);
-    func_001A6CA8(object, 1);
+    SetAloFreezeMode(object, 1);
     u32 flags = object->grfSw;
     if ((flags ^ LO_FLAGS_IN_PLACE) & LO_FLAGS_IN_PLACE) {
         object->pgrfentry->grf |= LO_FLAG_UPDATED;

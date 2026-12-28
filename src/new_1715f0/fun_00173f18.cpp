@@ -115,7 +115,7 @@ extern "C" GUARDSPAWNPOINT *func_00173F18(GUARDSPAWNER *pspawner, QW posFocus, Q
                     continue;
                 if (sBest < s)
                     continue;
-                int fFlip = LaneX(DotProduct(B_002DDF40.mat.row[0], *(QW *)&normal)) < 0.0f;
+                int fFlip = LaneX(DotProduct(g_cm.mat.row[0], *(QW *)&normal)) < 0.0f;
                 if (!fFlip)
                     *(QW *)&normal = VectorScaleX(*(QW *)&normal, VectorHolderFromFloat(-1.0f).m_q);
                 int ioffset = 0;

@@ -36,7 +36,7 @@ STUB(void, DrawFade) { RAN("DrawFade", self); }
 STUB(void, func_001A5EE0, void *, float, float, void *) { RAN("func_001A5EE0", self); }
 STUB(void, func_001A6E80, int) { RAN("func_001A6E80", self); }
 STUB(void, RemoveAloHierarchy) { RAN("RemoveAloHierarchy", self); }
-STUB(void, func_001A6178) { RAN("func_001A6178", self); }
+STUB(void, AddLoGrfEntry) { RAN("AddLoGrfEntry", self); }
 STUB(void, func_00210330) { RAN("func_00210330", self); }
 STUB(void, LO_SetCloneId, u32, int) { RAN("LO_SetCloneId", self); }
 STUB(void, func_001CB4E0, void *) { RAN("func_001CB4E0", self); }
@@ -101,7 +101,7 @@ int main()
     SLOT(20, "func_001A5EE0", lo->Slot20(0, 0.0f, 0.0f, 0));
     SLOT(21, "func_001A6E80", lo->Slot21(1));
     SLOT(22, "RemoveAloHierarchy", lo->RemoveAloHierarchy());
-    SLOT(23, "func_001A6178", lo->Slot23());
+    SLOT(23, "AddLoGrfEntry", lo->Slot23());
     SLOT(24, "func_00210330", lo->Slot24());
     SLOT(25, "LO_SetCloneId", lo->SetCloneId(1, 1));
     SLOT(26, "func_001CB4E0", lo->Slot26(0));

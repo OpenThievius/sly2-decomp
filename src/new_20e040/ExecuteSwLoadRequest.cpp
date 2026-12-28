@@ -40,7 +40,7 @@ SPAWN *PloFindSpawn(SW *, int, int);
 void ActivateSpawn(SPAWN *);
 PO *PpoSwFocusBase(SW *);
 PO *PpoSwFocus(SW *);
-CRef func_001D8A38(const char *, ...);
+CRef GetSaveValueByName(const char *, ...);
 struct LO;
 LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 struct BASIC;
@@ -53,11 +53,11 @@ void bevy_camera_follow_activity(void *mgr, int event, void *arg);
 void PostLoadWipe(SCREENWIPE *);
 void RunNextBootQueueEntry(BOOTQ *);
 extern CLOCK g_2dded0;
-extern SW B_003DD490;
-extern CM B_002DDF40;
-extern ACT B_002DEB30;
+extern SW g_sw;
+extern CM g_cm;
+extern ACT g_jobmgr;
 extern char B_002F7980[];
-extern char B_002F66B0[];
+extern char g_mpeg[];
 extern SCREENWIPE B_00443740;
 extern BOOTQ B_002E1E88;
 extern PO *g_2e1e40;
@@ -126,12 +126,12 @@ extern "C" void ExecuteSwLoadRequest(SW *psw)
     ShutdownSwForLoad(psw);
     InitClock(&g_2dded0);
     SetPadSelectFlags(8);
-    memset(&B_003DD490, 0, sizeof(SW));
-    memset(&B_003DD490, 0, sizeof(SW));
-    Sw_Construct(&B_003DD490);
-    if (FPlayQueuedMovies((CMpeg *)B_002F66B0))
+    memset(&g_sw, 0, sizeof(SW));
+    memset(&g_sw, 0, sizeof(SW));
+    Sw_Construct(&g_sw);
+    if (FPlayQueuedMovies((CMpeg *)g_mpeg))
         fNewLevel = 1;
-    InitCm(&B_002DDF40);
+    InitCm(&g_cm);
     psw->level = loadreq.level;
     psw->loadreq = loadreq;
     AllocSwBuffers(psw);
@@ -152,7 +152,7 @@ extern "C" void ExecuteSwLoadRequest(SW *psw)
     }
     if (!PpoSwFocusBase(psw) && !PpoSwFocus(psw) && psw->clo > 0) {
         PO *ppo = 0;
-        int oid = func_001D8A38(RO_002A8A88, 0).m_tag.m_n;
+        int oid = GetSaveValueByName(RO_002A8A88, 0).m_tag.m_n;
         if (oid != -1)
             ppo = (PO *)PloFindSwObject_thunk(psw, 5, oid, 0);
         if (!ppo) ppo = g_2e1e40;
@@ -185,9 +185,9 @@ extern "C" void ExecuteSwLoadRequest(SW *psw)
                 SetBlotState(pblot, BLOT_STATE_HIDDEN);
         }
     }
-    UpdateCmLast(&B_002DDF40);
-    SetResetFlag__FP2CM(&B_002DDF40);
-    bevy_camera_follow_activity(&B_002DEB30, 5, 0);
+    UpdateCmLast(&g_cm);
+    SetResetFlag__FP2CM(&g_cm);
+    bevy_camera_follow_activity(&g_jobmgr, 5, 0);
     LeaveFrameBufferMode(2);
     PostLoadWipe(&B_00443740);
     if (!fFile)

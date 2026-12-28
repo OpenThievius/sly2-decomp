@@ -18,11 +18,11 @@ void JobMenu_Reset(struct Menu *menu);
 void MemcardMenu_Reset(MENU *menu);
 void Menu_Reset(MENU *self);
 extern METER B_003D9E80;
-extern PAUSEMENU B_003D9ED0;
+extern PAUSEMENU g_pausemenu;
 extern s32 B_002E1E60;
-extern struct Menu B_003DA0F0, B_003DA150, B_003DA3C0;
-extern HUDLABEL B_003DA0C0;
-extern MENU B_002E6550, B_002E65A0, B_003DA4F0, B_003DA530;
+extern struct Menu g_gadgetmenu, g_shopmenu, g_jobmenu;
+extern HUDLABEL g_hudlabel;
+extern MENU g_memcardmenu, g_busymenu, B_003DA4F0, g_titlemenu;
 }
 
 /* closes every menu on the list, then resets the HUD and menu objects */
@@ -35,15 +35,15 @@ extern "C" void CGc_Shutdown(DL *list)
     }
     g_2dd318 = 0;
     ReleaseMeter(&B_003D9E80);
-    func_001AE970(&B_003D9ED0);
+    func_001AE970(&g_pausemenu);
     func_001A3070(&B_002E1E60);
-    GadgetMenu_Reset(&B_003DA0F0);
-    ShopMenu_Reset(&B_003DA150);
-    InitHudLabel(&B_003DA0C0);
-    JobMenu_Reset(&B_003DA3C0);
-    MemcardMenu_Reset(&B_002E6550);
-    Menu_Reset(&B_002E65A0);
+    GadgetMenu_Reset(&g_gadgetmenu);
+    ShopMenu_Reset(&g_shopmenu);
+    InitHudLabel(&g_hudlabel);
+    JobMenu_Reset(&g_jobmenu);
+    MemcardMenu_Reset(&g_memcardmenu);
+    Menu_Reset(&g_busymenu);
     Menu_Reset(&B_003DA4F0);
-    Menu_Reset(&B_003DA530);
+    Menu_Reset(&g_titlemenu);
     PopDli(&iterator);
 }

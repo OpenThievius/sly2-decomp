@@ -3,12 +3,12 @@
 
 void Goal_Deactivate(struct GOAL *goal);
 void RemoveGuardSgs(struct STEPGUARD *guard, s32 sgs);
-void func_0017E6B0(struct GOALFOLLOWROUTE *pgoal, int newState);
-void func_001EF038(struct GOAL *goal);
+void GoalFollowRoute_SetState(struct GOALFOLLOWROUTE *pgoal, int newState);
+void Goal_MarkInactive(struct GOAL *goal);
 
 void func_0017E410(struct GOALFOLLOWROUTE *pgoal) {
     Goal_Deactivate((struct GOAL *)pgoal);
-    func_0017E6B0(pgoal, -1);
-    func_001EF038((struct GOAL *)pgoal);
+    GoalFollowRoute_SetState(pgoal, -1);
+    Goal_MarkInactive((struct GOAL *)pgoal);
     RemoveGuardSgs(pgoal->pstep, 0x2C);
 }

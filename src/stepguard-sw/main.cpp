@@ -24,9 +24,9 @@ void CloseFrame(void);
 extern "C" {
 extern int B_002E2050, B_002E2054, g_2be538;
 extern WIPE *g_2dd644;
-extern JOY B_002DFC00;
-extern SW B_003DD490;
-extern char B_003D9E70[];
+extern JOY g_joy;
+extern SW g_sw;
+extern char g_gc[];
 }
 #ifdef VERSION_EU
 #include "titlemenu.h"
@@ -44,26 +44,26 @@ int main(int argc, char **argv) { /* host: the argument array is a pointer array
     StartupAll();
     func_001613A8();
     for (;;) {
-        ExecuteSwLoadRequest(&B_003DD490);
-        UpdateJoy(&B_002DFC00);
+        ExecuteSwLoadRequest(&g_sw);
+        UpdateJoy(&g_joy);
         UpdateCd();
-        func_0014D470(&B_002DDF40);
+        func_0014D470(&g_cm);
         MarkClockTick__FP5CLOCK(&g_2dded0, 0);
-        UpdateSw(&B_003DD490);
-        CGc_Update(B_003D9E70);
+        UpdateSw(&g_sw);
+        CGc_Update(g_gc);
         OpenFrame();
         if (g_2dd644 == 0 || FUpdateSwDuringWipe(g_2dd644)) {
-            func_001CDA80(&B_003DD490);
-            FlushRenderRecords(&B_003DD490);
-            ((CGc *)B_003D9E70)->UpdateRecyclable();
+            func_001CDA80(&g_sw);
+            FlushRenderRecords(&g_sw);
+            ((CGc *)g_gc)->UpdateRecyclable();
         }
         if (g_2dd644) UpdateWipe(g_2dd644);
         CloseFrame();
         g_2be538++;
 #ifdef VERSION_EU
-        if (B_003DA530.fLaunchDemo) {
+        if (g_titlemenu.fLaunchDemo) {
             DrainRenderFrames(0);
-            TitleMenu_LaunchDemo(&B_003DA530);
+            TitleMenu_LaunchDemo(&g_titlemenu);
         }
 #endif
     }

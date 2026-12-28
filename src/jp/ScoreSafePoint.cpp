@@ -16,7 +16,7 @@ void IntersectSwBoundingSphere(SW *, QW, int (*)(void *, ALO *), void *, int *, 
 void *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int, QW, QW, int, ALO **, LSG *);
 QW func_0019F3F8(void *, SAFEPT *, float);
 int FFilterOxa(void *, ALO *);
-extern SW B_003DD490;
+extern SW g_sw;
 extern float g_2bf944;
 extern QW D_002BF950[8];
 extern float g_2bf9d0[3];
@@ -51,7 +51,7 @@ extern "C" float ScoreSafePoint(SAFEPOINTLIST *plist, SAFEPT *ppoint, int cplo, 
     QW pos = func_0019F3F8(plist->pjt, ppoint, score);
     if (ppoint->pgeom != 0) {
         CStackFrame_Construct(&frame);
-        IntersectSwBoundingSphere(&B_003DD490, pos, FFilterOxa, plist->pjt->poxa, &calo, g_2bf944, &apalo);
+        IntersectSwBoundingSphere(&g_sw, pos, FFilterOxa, plist->pjt->poxa, &calo, g_2bf944, &apalo);
         start.v = *(VECTOR *)&pos;
         end.v = *(VECTOR *)&pos;
         start.v.z += 125.0f;

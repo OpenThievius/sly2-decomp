@@ -8,7 +8,7 @@
 #include "wkr.h"
 #include "util_splice_bif_api.h"
 #include "hitfx.h"
-extern SW B_003DD490;
+extern SW g_sw;
 extern int D_002C4368[];
 extern float D_002C4338[];
 extern "C" {
@@ -27,7 +27,7 @@ extern "C" void ExplodeGadgetBurst(GADGETOBJ *pgadget, int grftak, int damage, Q
     int cgeom;
     GEOM **ageom;
     CStackFrame_Construct(frame);
-    IntersectSwBoundingSphere(&B_003DD490, origin, (void *)FFilterOxaBasic, pgadget->poxa, radius, &cgeom, &ageom);
+    IntersectSwBoundingSphere(&g_sw, origin, (void *)FFilterOxaBasic, pgadget->poxa, radius, &cgeom, &ageom);
     int cwkr = 0;
     for (unsigned int iring = 0; iring < 11; iring++) {
         for (int ipoint = 0; ipoint < D_002C4368[iring]; ipoint++) {
@@ -44,6 +44,6 @@ extern "C" void ExplodeGadgetBurst(GADGETOBJ *pgadget, int grftak, int damage, Q
     }
     for (int iwkr = 0; iwkr < cwkr; iwkr++)
         PaloAbsorbWkr(&awkr[iwkr]);
-    PhitfxSpawn(B_003DD490.field_0x402C, origin, pgadget)->level = 1;
+    PhitfxSpawn(g_sw.field_0x402C, origin, pgadget)->level = 1;
     CStackFrame_Destructor(frame, 2);
 }

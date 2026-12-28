@@ -14,7 +14,7 @@ extern float g_2dfb7c;
 /* one tick of the goal: moves the guard along its path at its speed until the target parameter is reached, then faces it along the path */
 extern "C" void func_0017CF10(GOALB9 *goal)
 {
-    func_001EEF98(goal);
+    Goal_Update(goal);
     int statePrev;
     do {
         statePrev = goal->state;

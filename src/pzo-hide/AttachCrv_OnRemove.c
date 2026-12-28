@@ -6,5 +6,5 @@ void RemoveDlEntry(struct DL *pdl, void *pv);
 
 void AttachCrv_OnRemove(struct ATTACHCRV *attach) {
     RemoveAloHierarchy(attach);
-    RemoveDlEntry(&B_003E13F0, attach);
+    RemoveDlEntry(&g_sw_dlAttachCrv, attach);
 }

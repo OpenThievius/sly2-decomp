@@ -10,7 +10,7 @@ AMB *NewEmitter(int);
 struct LO;
 void *StartStream(SNDSYSTEM *, int, int);
 void StopStream(SNDSYSTEM *);
-extern SNDSYSTEM B_003DD040;
+extern SNDSYSTEM g_sndsystem;
 }
 
 /* applies the sound actions of one key of a label: start or stop the instance's ambient, start or stop the stream */
@@ -31,10 +31,10 @@ extern "C" void ApplySpriteKeySounds(SPRITELABEL *plabel, int ikey, int iinst)
                 StopAmbRef(&plabel->psprite->insts[iinst].ramb.pamb);
             break;
         case 2:
-            StartStream(&B_003DD040, pkey->aactionRec[iaction].arg, 0);
+            StartStream(&g_sndsystem, pkey->aactionRec[iaction].arg, 0);
             break;
         case 3:
-            StopStream(&B_003DD040);
+            StopStream(&g_sndsystem);
             break;
         }
     }

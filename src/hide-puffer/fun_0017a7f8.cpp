@@ -10,11 +10,11 @@ extern "C" void func_0017A8C8(GOALB0 *, int);
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
 extern "C" HITFX *PhitfxSpawn(BASIC *, QW, STEP *);
-extern "C" SW B_003DD490;
+extern "C" SW g_sw;
 extern "C" float D_FLT_002BE6C0;
 extern "C" void func_0017A7F8(GOALB0 *pgoal)
 {
-    func_001EEF98(pgoal);
+    Goal_Update(pgoal);
     int state;
     do {
         state = pgoal->state;
@@ -28,7 +28,7 @@ extern "C" void func_0017A7F8(GOALB0 *pgoal)
     if (state == 1 || state == 4) {
         if (D_FLT_002BE6C0 < g_2dded0.t - pgoal->tEffect) {
             pgoal->tEffect = g_2dded0.t;
-            HITFX *phitfx = PhitfxSpawn(B_003DD490.phitfxdef, PosLoWorld(pgoal->pstep), pgoal->pstep);
+            HITFX *phitfx = PhitfxSpawn(g_sw.phitfxdef, PosLoWorld(pgoal->pstep), pgoal->pstep);
             phitfx->level = 3;
         }
     }

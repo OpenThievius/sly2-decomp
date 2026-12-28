@@ -4,7 +4,7 @@
 #include "savevars.h"
 static inline int GetSaveInt(SAVEPATH *path)
 {
-    return RefGetGameSaveValue(path, &B_003D4A60).m_tag.m_n;
+    return RefGetGameSaveValue(path, &g_savedata).m_tag.m_n;
 }
 extern "C" int FClueFound(int idClue)
 {

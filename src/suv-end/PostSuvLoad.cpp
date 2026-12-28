@@ -8,7 +8,7 @@ struct LO;
 void *PloFindSwObject_thunk(void *, int, int, void *);
 EMITB *func_002590F0(EMITTER *emitter, s32 ensk);
 void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
-extern char B_003DD490[];
+extern char g_sw[];
 extern char D_002CE4B8[];
 }
 extern "C" void PostSuvLoad(EMITTER *emitter)
@@ -21,9 +21,9 @@ extern "C" void PostSuvLoad(EMITTER *emitter)
         oidCurve = emitter->pemitb->field_0x30;
     memset(apinfo, 0, sizeof(apinfo));
     if (oidReference != -1)
-        apinfo[0] = PloFindSwObject_thunk(B_003DD490, 4, oidReference, emitter);
+        apinfo[0] = PloFindSwObject_thunk(g_sw, 4, oidReference, emitter);
     if (oidCurve != -1) {
-        apinfo[1] = PloFindSwObject_thunk(B_003DD490, 4, oidCurve, emitter);
+        apinfo[1] = PloFindSwObject_thunk(g_sw, 4, oidCurve, emitter);
         apinfo[0] = 0;
     }
     EMITB *emitb = emitter->pemitb;
@@ -34,16 +34,16 @@ extern "C" void PostSuvLoad(EMITTER *emitter)
             int oidB = emitb->params.oidB;
             int oidC = emitb->params.oidC;
             if (oidA != -1)
-                apinfo[2] = PloFindSwObject_thunk(B_003DD490, 4, oidA, emitter);
+                apinfo[2] = PloFindSwObject_thunk(g_sw, 4, oidA, emitter);
             if (oidB != -1)
-                apinfo[3] = PloFindSwObject_thunk(B_003DD490, 4, oidB, emitter);
+                apinfo[3] = PloFindSwObject_thunk(g_sw, 4, oidB, emitter);
             if (oidC != -1)
-                apinfo[4] = PloFindSwObject_thunk(B_003DD490, 4, oidC, emitter);
+                apinfo[4] = PloFindSwObject_thunk(g_sw, 4, oidC, emitter);
         }
     } else {
         int oid = emitb->params.oidSpline;
         if (oid != -1)
-            apinfo[2] = PloFindSwObject_thunk(B_003DD490, 4, oid, emitter);
+            apinfo[2] = PloFindSwObject_thunk(g_sw, 4, oid, emitter);
     }
     if (emitter->pemitb->pinfo == 0)
         emitter->pemitb->pinfo = (EMITBINFO *)D_002CE4B8;

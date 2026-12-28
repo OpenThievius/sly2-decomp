@@ -6,7 +6,7 @@
 #include "cstackframe.h"
 #include "savevars.h"
 #include "timedcall.h"
-extern SW B_003DD490;
+extern SW g_sw;
 struct CFrame;
 struct CPair;
 extern "C" CRef RefSetSaveValue(SAVEVARS *, SAVEPATH *, CRef *, SAVEDATA *);
@@ -18,6 +18,6 @@ extern "C" CRef RefOpSetSaveValue(int carg, CRef *aref, CFrame *pframe)
     CStackFrame frame;
     SAVEPATH path;
     ConvertListToSavePath(aref[0].m_tag.m_ppair, &path);
-    refResult = RefSetSaveValue(&B_003DD490.savevars, &path, &aref[1], &B_003D4A60);
+    refResult = RefSetSaveValue(&g_sw.savevars, &path, &aref[1], &g_savedata);
     return refResult;
 }

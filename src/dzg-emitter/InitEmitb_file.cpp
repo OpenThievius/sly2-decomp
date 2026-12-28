@@ -154,7 +154,7 @@ struct XFM;
 extern "C" void InitXfm(XFM *pxfm);
 struct DL;
 extern "C" void InitDl__FP2DLi(DL *pdl, s32 ibDle);
-extern "C" void func_001A6CA8(EMITTER *, int);
+extern "C" void SetAloFreezeMode(EMITTER *, int);
 
 void InitEmitter(EMITTER *emitter)
 {
@@ -166,7 +166,7 @@ void InitEmitter(EMITTER *emitter)
     emitter->lmRate.gMin = 10.0f;
     emitter->tUnpause = -1.0f;
     InitDl__FP2DLi(&emitter->dlSrc, 0x128);
-    func_001A6CA8(emitter, 0);
+    SetAloFreezeMode(emitter, 0);
     unsigned flags = emitter->grfSw;
     if (((flags ^ LO_FLAGS_IN_PLACE) & LO_FLAGS_IN_PLACE) != 0) {
         emitter->pgrfentry->grf |= LO_FLAG_UPDATED;
@@ -237,10 +237,10 @@ extern "C" void ReadSpawnMesh(EMITMESH *mesh, BufferedStream *stream)
 extern "C" {
 void func_001C4848(SW *, EMITTER *);
 
-extern SW B_003DD490;
+extern SW g_sw;
 
 void AddSwFocusFollower_thunk(EMITTER *emitter) {
-    func_001C4848(&B_003DD490, emitter);
+    func_001C4848(&g_sw, emitter);
 }
 }
 
@@ -249,7 +249,7 @@ struct METHODWORDS { u64 words; } __attribute__((packed));
 
 extern "C" const METHODWORDS D_002A5140; /* ReparentEffectSpawnerToSource */
 extern "C" const float RO_002A5148; /* the largest float: never */
-extern "C" char B_003DD490_159500[];
+extern "C" char g_sw_159500[];
 extern "C" void BindEmitter(EMITTER *);
 extern "C" void QueueSwCallback(char *, EMITTER *, PMFARG, int);
 extern "C" float GRandInRange(float, float);
@@ -258,7 +258,7 @@ extern "C" void HoldEffectSpawnerFor_159500(EMITTER *, float);
 extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 extern "C" LO *PloNew(int cid, SO *paloParent, int oid, int isplice);
 extern "C" void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
-extern "C" void func_001A6CA8_159500(EMITTER *, int);
+extern "C" void SetAloFreezeMode_159500(EMITTER *, int);
 extern "C" MATRIX3Q *PmatLoWorld(LO *);
 struct DL;
 extern "C" void AppendDlEntry(DL *pdl, void *pv);
@@ -270,7 +270,7 @@ extern "C" void StartEffectSpawner(EMITTER *emitter)
 {
     BindEmitter(emitter);
     if (emitter->pemitb->pinfo->plo != 0)
-        QueueSwCallback(B_003DD490_159500, emitter, PMF_ARG(D_002A5140, D_002A5140.words), 0);
+        QueueSwCallback(g_sw_159500, emitter, PMF_ARG(D_002A5140, D_002A5140.words), 0);
     if (emitter->emitk == EMIT_UNSET) {
         if (emitter->uPause != 0.0f || emitter->fPauseIndefinite != 0)
             emitter->emitk = EMIT_BURST_RATE;
@@ -328,7 +328,7 @@ extern "C" void StartEffectSpawner(EMITTER *emitter)
         }
     }
     if (emitter->oidTarget != NO_OID) {
-        EMITTER *target = (EMITTER *)PloFindSwObject_thunk((SW *)B_003DD490_159500, FIND_EVERYWHERE, emitter->oidTarget, 0);
+        EMITTER *target = (EMITTER *)PloFindSwObject_thunk((SW *)g_sw_159500, FIND_EVERYWHERE, emitter->oidTarget, 0);
         if (target == 0) {
             target = (EMITTER *)PloNew(CID_EMITTER, 0, emitter->oidTarget, NO_OID);
             ALLOCREQ request;
@@ -353,7 +353,7 @@ extern "C" void StartEffectSpawner(EMITTER *emitter)
             target->bytesPause = emitter->bytesPause;
             target->cMax = emitter->cMax;
             target->fPauseIndefinite = emitter->fPauseIndefinite;
-            func_001A6CA8_159500(target, 1);
+            SetAloFreezeMode_159500(target, 1);
             target->Slot30(PmatLoWorld(emitter));
         }
         emitter->ensured = 0;
@@ -367,13 +367,13 @@ extern "C" void StartEffectSpawner(EMITTER *emitter)
 }
 
 extern "C" {
-void func_001A58D0(LO *plo, LO *ploParent, int grf);
+void AttachLo(LO *plo, LO *ploParent, int grf);
 
-LO *func_001A5BF0(LO *);
+LO *PsoFromLo(LO *);
 
 /* Makes the emitter a child of the object its record follows. */
 void ReparentEffectSpawnerToSource(EMITTER *emitter) {
-    func_001A58D0(emitter, func_001A5BF0(emitter->pemitb->pinfo->plo), 0);
+    AttachLo(emitter, PsoFromLo(emitter->pemitb->pinfo->plo), 0);
 }
 }
 
@@ -470,7 +470,7 @@ int FIsDlEmpty__FP2DL_159C80(void *);
 struct DL;
 int CPvDl__FP2DL(DL *pdl);
 float GRandInRange(float, float);
-extern CM B_002DDF40;
+extern CM g_cm;
 }
 
 void EmitParticles(int cparticle, EMITB *pemitb, EMITG *pemitg);
@@ -489,16 +489,16 @@ extern "C" void UpdateEffectSpawner(EMITTER *emitter, float dt)
                 continue;
             if (!source->psoParent)
                 goto active;
-            float radius = source->radius * B_002DDF40.rMrd;
-            QW delta = VectorSub(PosLoWorld(source), B_002DDF40.mat.row[3]);
+            float radius = source->radius * g_cm.rMrd;
+            QW delta = VectorSub(PosLoWorld(source), g_cm.mat.row[3]);
             int isNear = LaneX(SquaredLength(delta)) < radius * radius;
             if (isNear)
                 goto active;
         }
         return;
     } else if (emitter->psoParent) {
-        float radius = emitter->radius * B_002DDF40.rMrd;
-        QW delta = VectorSub(PosLoWorld(emitter), B_002DDF40.mat.row[3]);
+        float radius = emitter->radius * g_cm.rMrd;
+        QW delta = VectorSub(PosLoWorld(emitter), g_cm.mat.row[3]);
         int isFar = radius * radius < LaneX(SquaredLength(delta));
         if (isFar)
             return;
@@ -688,7 +688,7 @@ void SetEffectSpawnerTriggered(EMITTER *emitter, s32 triggered) {
 }
 
 extern "C" int D_002BDEB0[]; /* the wading sounds */
-extern "C" SW B_003DD490;
+extern "C" SW g_sw;
 extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 extern "C" void SetAmbVolume(AMB *, float);
 extern "C" void StopAmb(AMB *, float);
@@ -748,7 +748,7 @@ extern "C" void SpawnSurfaceContactEffects(SO *object, WATER *water, float dt, Q
         }
         if (water->ploRipple == 0)
             return;
-        RIP *ripple = CreateEffect(&B_003DD490, RIPKIND_IMPACT, 0);
+        RIP *ripple = CreateEffect(&g_sw, RIPKIND_IMPACT, 0);
         if (ripple == 0)
             return;
         ripple->Slot1(posSurface, scale, 0);
@@ -920,9 +920,9 @@ extern "C" void ChooseSpawnPosition(EMITB *record, int index, int count, VECTOR 
         LO *reference = record->pinfo->plo;
         if (reference != 0) {
             MATRIX3Q *referenceRotation = PmatLoWorld(reference);
-            *(QW *)normal = RowDots(referenceRotation->row[0], referenceRotation->row[1], referenceRotation->row[2], RotateVectorByCamera(start->direction, &B_002DDF40));
+            *(QW *)normal = RowDots(referenceRotation->row[0], referenceRotation->row[1], referenceRotation->row[2], RotateVectorByCamera(start->direction, &g_cm));
         } else {
-            *(QW *)normal = RotateVectorByCamera(start->direction, &B_002DDF40);
+            *(QW *)normal = RotateVectorByCamera(start->direction, &g_cm);
         }
         break;
     }
@@ -1064,7 +1064,7 @@ struct SPAWNEDRIP {
     virtual void ApplyRecord(EMITB *record);
 };
 
-extern SW B_003DD490_15B1B0;
+extern SW g_sw_15B1B0;
 
 extern "C" RIPG *PripgNew(SW *, int);
 extern "C" RIP *CreateEffect(SW *, int, RIPG *);
@@ -1080,7 +1080,7 @@ void EmitRips(EMITB *record, EMITG *groups, int count, VECTOR *positions, VECTOR
     if (groups != 0 && groups->ppripg != 0)
         owner = *groups->ppripg;
     if (owner == 0) {
-        owner = PripgNew(&B_003DD490_15B1B0, record->params.ripgt);
+        owner = PripgNew(&g_sw_15B1B0, record->params.ripgt);
         if (owner == 0)
             return;
         if (groups != 0 && groups->ppripg != 0)
@@ -1092,7 +1092,7 @@ void EmitRips(EMITB *record, EMITG *groups, int count, VECTOR *positions, VECTOR
             return;
     }
     for (int index = 0; index < count; index++) {
-        SPAWNEDRIP *effect = (SPAWNEDRIP *)CreateEffect(&B_003DD490_15B1B0, record->params.kind, owner);
+        SPAWNEDRIP *effect = (SPAWNEDRIP *)CreateEffect(&g_sw_15B1B0, record->params.kind, owner);
         if (effect == 0)
             break;
         effect->Init(*(QW *)&positions[index], GRandInRange(record->params.gMin, record->params.gMax), record->pinfo->field_0x10);
@@ -1127,7 +1127,7 @@ void EmitBlips(EMITB *record, EMITG *groups, int count, VECTOR *positions, VECTO
     if (groups != 0 && groups->ppblipg != 0)
         blipg = *groups->ppblipg;
     if (blipg == 0) {
-        blipg = AcquireParticleSystem(&B_003DD490);
+        blipg = AcquireParticleSystem(&g_sw);
         if (blipg == 0)
             return;
         if (groups != 0 && groups->ppblipg != 0)
@@ -1140,7 +1140,7 @@ void EmitBlips(EMITB *record, EMITG *groups, int count, VECTOR *positions, VECTO
     }
     BLIP *chunk = (BLIP *)blipg->dlBlips.head;
     int index = 0;
-    while (index < count && (chunk != 0 || (chunk = AcquireParticleChunk(&B_003DD490, blipg)) != 0)) {
+    while (index < count && (chunk != 0 || (chunk = AcquireParticleChunk(&g_sw, blipg)) != 0)) {
         BLIPBUF *otherBank = &chunk->buffers[1];
         for (u32 slot = chunk->cblipe; slot < BLIPS_PER_CHUNK && index < count; index++, slot++) {
             VECTOR *pos = &chunk->buffers[0].pos[slot];
@@ -1160,7 +1160,7 @@ void EmitBlips(EMITB *record, EMITG *groups, int count, VECTOR *positions, VECTO
                 LM *spinRange = (LM *)&record->params.blipAngle;
                 row->angle = GRandInRange(spinRange->gMin, spinRange->gMax);
                 if (record->params.payload == 0) {
-                    if (LaneXMoved(DotProduct(B_002DDF40.mat.row[1], *(QW *)velocity)) > 0.0f)
+                    if (LaneXMoved(DotProduct(g_cm.mat.row[1], *(QW *)velocity)) > 0.0f)
                         row->angle = -row->angle;
                 }
                 if (record->params.field_0x34Word != 0)
@@ -1703,7 +1703,7 @@ extern "C" {
 extern VECTOR g_2a2dd0;
 extern VECTOR g_2a2da0_15CAD8;
 extern VECTOR g_2a2dc0;
-extern int B_002DD2E0, B_002DD2E4, B_002DD2E8, B_002DD2EC, B_002DD2F0, B_002DD2F4;
+extern int g_cinitSlotheapPair, g_cinitSlotheapVarb, g_cinitSlotheapFrame, g_cinitSlotheapProc, g_cinitSlotheapSidebag, g_cinitSlotheapMethod;
 }
 // data-ok: .bss in retail (zero), filled by this file's static initializer below
 STARTDEFAULTS B_002DE5B0 = {0, -1, {g_2a2dd0}, g_2a2da0_15CAD8};
@@ -1711,9 +1711,9 @@ STARTDEFAULTS B_002DE5B0 = {0, -1, {g_2a2dd0}, g_2a2da0_15CAD8};
 MOTIONDEFAULTS B_002DE5F0 = {{750.0f, 750.0f, -1.0f, 1.0f}, {0.0f, 0.0f, -1500.0f, 0.0f}, g_2a2dc0, 0.0f, 200, 1.0f, 1.0f, 0, 0, {1.0f, 0.0f, -1.0f, 0.0f}};
 // The counted static objects of the slot heaps' header: the first file to run creates each heap.
 #define SLOTHEAP_INIT(owner, useCount, heap, slotSize, slots) struct owner { owner() { if (++useCount == 1) CreateSlotheapSwAlign((SLOTHEAP *)&heap, slotSize, slots, 0x10); } }; static owner s_##owner;
-SLOTHEAP_INIT(SLOTHEAP_INIT_A8, B_002DD2E0, B_004520A8, PAIR_SIZE, 0x2000)
-SLOTHEAP_INIT(SLOTHEAP_INIT_D0, B_002DD2E4, B_004520D0, VARB_SIZE, 0x800)
-SLOTHEAP_INIT(SLOTHEAP_INIT_F8, B_002DD2E8, B_004520F8, FRAME_SIZE, 0x200)
-SLOTHEAP_INIT(SLOTHEAP_INIT_120, B_002DD2EC, B_00452120, PROC_SIZE, 0x800)
-SLOTHEAP_INIT(SLOTHEAP_INIT_148, B_002DD2F0, B_00452148, SIDEBAG_SIZE, 0xC8)
-SLOTHEAP_INIT(SLOTHEAP_INIT_170, B_002DD2F4, B_00452170, METHOD_SIZE, 0x100)
+SLOTHEAP_INIT(SLOTHEAP_INIT_A8, g_cinitSlotheapPair, g_slotheapPair, PAIR_SIZE, 0x2000)
+SLOTHEAP_INIT(SLOTHEAP_INIT_D0, g_cinitSlotheapVarb, g_slotheapVarb, VARB_SIZE, 0x800)
+SLOTHEAP_INIT(SLOTHEAP_INIT_F8, g_cinitSlotheapFrame, g_slotheapFrame, FRAME_SIZE, 0x200)
+SLOTHEAP_INIT(SLOTHEAP_INIT_120, g_cinitSlotheapProc, g_slotheapProc, PROC_SIZE, 0x800)
+SLOTHEAP_INIT(SLOTHEAP_INIT_148, g_cinitSlotheapSidebag, g_slotheapSidebag, SIDEBAG_SIZE, 0xC8)
+SLOTHEAP_INIT(SLOTHEAP_INIT_170, g_cinitSlotheapMethod, g_slotheapMethod, METHOD_SIZE, 0x100)

@@ -9,7 +9,7 @@ LO *PloLeaseCloneObject(CLONEPOOL *ppool, int fTakeInWorld);
 void LockLeaseOfPlo(CLONEPOOL *pool, LO *plo);
 void ThrowBentleyBomb(BENTLEY *pbentley, int grfGeom);
 void HandleLookRigMessage(LOOKRIG *plookrig, s32 msgid, s32 *pv);
-void func_0018D698(void *, void *, int);
+void SetGadgetSlotLo(void *, void *, int);
 }
 extern "C" void HandleBentleyMessage(BENTLEY *pbentley, int msgid, int *pv)
 {
@@ -36,7 +36,7 @@ extern "C" void HandleBentleyMessage(BENTLEY *pbentley, int msgid, int *pv)
         BENTLEYSLOT *pslot = pbentley->aslot;
         for (int islot = 5; islot >= 0; islot--, pslot++) {
             if (pslot->plo == (LO *)pv)
-                func_0018D698(pbentley, pslot, 0);
+                SetGadgetSlotLo(pbentley, pslot, 0);
         }
         break;
     }

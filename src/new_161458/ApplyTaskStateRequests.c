@@ -14,7 +14,7 @@ struct TASKSTATEREQUEST {
 
 struct LO *PloFindSwObject_thunk(struct SW *psw, s32 grffso, s32 oid, struct LO *ploContext);
 void RequestTaskState(struct TASK *ptask, s32 state, struct JOB *pjob);
-extern struct SW B_003DD490;
+extern struct SW g_sw;
 
 void ApplyTaskStateRequests(void *unused, s32 crequest, struct TASKSTATEREQUEST *arequest, struct JOB *pjob) {
     struct TASK *ptask;
@@ -25,7 +25,7 @@ void ApplyTaskStateRequests(void *unused, s32 crequest, struct TASKSTATEREQUEST 
         prequest = arequest;
         remaining = crequest;
         do {
-            ptask = (struct TASK *)PloFindSwObject_thunk(&B_003DD490, 0x105, prequest->oid, (struct LO *)pjob);
+            ptask = (struct TASK *)PloFindSwObject_thunk(&g_sw, 0x105, prequest->oid, (struct LO *)pjob);
             if (ptask != 0) {
                 RequestTaskState(ptask, prequest->state, pjob);
             }

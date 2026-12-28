@@ -4,7 +4,7 @@
 #include "sw.h"
 #include "savevars.h"
 
-extern SW B_003DD490;
+extern SW g_sw;
 
 #define EPISODE_COUNT 9
 #define FLAG_PERCENT_WEIGHT 26 // what each set flag of RO_002A78F0 counts
@@ -34,7 +34,7 @@ extern "C" int NPercentCompleteSaveData(SAVEVARS *psavevars, unsigned char *pb)
     int total = 0;
     int possible = 0;
     for (int iepisode = 0; iepisode < EPISODE_COUNT; iepisode++) {
-        SAVEPATH *path = B_003DD490.apsavepathEpisodePercent[iepisode];
+        SAVEPATH *path = g_sw.apsavepathEpisodePercent[iepisode];
         int weight = D_002C2DC0[iepisode];
         possible += weight * 100;
         if (path != 0)

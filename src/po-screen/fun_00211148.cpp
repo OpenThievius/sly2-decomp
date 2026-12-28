@@ -4,7 +4,7 @@
 #include "gadgetlist.h"
 
 extern "C" {
-extern SW B_003DD490;
+extern SW g_sw;
 PO *PpoSwFocusBase(SW *);
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 char *func_002026F8(GADGETLIST *);
@@ -13,7 +13,7 @@ char *strcpy(char *, const char *);
 }
 
 extern "C" void func_00211148(char *pchzDest, int igadget) {
-    JT *pjt = (JT *)PpoSwFocusBase(&B_003DD490);
+    JT *pjt = (JT *)PpoSwFocusBase(&g_sw);
     if (pjt == 0 || FIsBasicDerivedFrom(pjt, CID_JT) == 0)
         return;
     const char *name = 0;

@@ -8,7 +8,7 @@ extern "C" int FXfKindHasVelocity(int kind);
 extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" QW ConvertXfVec(XF *, XF *, QW);
 extern "C" void WakeXf(SO *pso, XF *pxf);
-extern "C" void func_001F4BF8(SO *);
+extern "C" void MarkSoOxaDirty(SO *);
 extern "C" void func_001F5078(SO *);
 extern "C" void func_001F8668(SO *alo, s64 hidden);
 
@@ -25,7 +25,7 @@ extern "C" void SetSoVelocityVec(SO *pso, QW velocity)
         QW base = pso->GetVelocityVec();
         pxf->vel = ConvertXfVec(0, pxf->pxfParent, VectorSub(velocity, base));
         WakeXf(pso, pxf);
-        func_001F4BF8(pso);
+        MarkSoOxaDirty(pso);
         func_001F5078(pso);
         func_001F8668(pso, 0);
     }

@@ -8,9 +8,9 @@ struct BTNASH {
     ASHLIST aash[2];
 };
 enum SEEK { SEEK_X };
-extern char B_002DEB30[];
+extern char g_jobmgr[];
 extern "C" {
-extern SW B_003DD490;
+extern SW g_sw;
 struct LO;
 LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 struct ASEGA *PasegaEnsureAseg__FP4ASEGP3ALO4SEEKffi(ASEG *, void *, SEEK, float, float, int);
@@ -31,7 +31,7 @@ extern "C" void RunBtnAsegs(BTN *pbtn, int iash)
             if (pbtn->pbutton->oid == oid)
                 ploTarget = pbtn->pbutton;
             else if (oid != -1)
-                ploTarget = PloFindSwObject_thunk(&B_003DD490, 4, oid, pbtn->pbutton);
+                ploTarget = PloFindSwObject_thunk(&g_sw, 4, oid, pbtn->pbutton);
             else
                 ploTarget = 0;
             if (pbtn->fSeekEnd != 0) {
@@ -44,10 +44,10 @@ extern "C" void RunBtnAsegs(BTN *pbtn, int iash)
             }
         }
     }
-    TriggerRsmg(&B_003DD490, pbtn->crsmg, pbtn->arsmg, pbtn->pbutton, iash == 0);
+    TriggerRsmg(&g_sw, pbtn->crsmg, pbtn->arsmg, pbtn->pbutton, iash == 0);
     if (iash == 0) {
         if (pbtn->pjsg != 0)
             StartJsg(pbtn->pjsg, pbtn->pjsgSubject);
-        ApplyTaskStateRequests(B_002DEB30, pbtn->ctaskreq, pbtn->ataskreq, pbtn->pbutton);
+        ApplyTaskStateRequests(g_jobmgr, pbtn->ctaskreq, pbtn->ataskreq, pbtn->pbutton);
     }
 }

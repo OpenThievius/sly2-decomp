@@ -2,7 +2,7 @@
 #include "slotheaps.h"
 #ifndef __mips__
 #include "sw.h"
-extern SW B_003DD490;
+extern SW g_sw;
 #endif
 #include "ps2inline.h"
 #include "vu0inline.h"
@@ -13,7 +13,7 @@ extern SW B_003DD490;
 #ifdef __mips__
 extern char B_003E12D4;
 #else
-#define B_003E12D4 (*(char *)&B_003DD490.field_0x3E44)
+#define B_003E12D4 (*(char *)&g_sw.field_0x3E44)
 #endif
 extern "C" {
 struct LO;

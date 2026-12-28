@@ -78,6 +78,11 @@ def main():
         labels[int(row['address'], 16)] = (row['name'], f"source:bevy file:{row['file']}")
         globals_count += 1
 
+    renamed = os.path.join(out, '..', 'names', 'own_renames.tsv')
+    if os.path.exists(renamed):
+        for row in read_tsv(renamed):
+            if not row['old'].startswith('func_'):
+                labels[int(row['address'], 16)] = (row['new'], 'source:provisional')
     used = {}
     with open(os.path.join(out, 'sly2_combined_symbol_addrs.txt'), 'w', encoding='utf-8') as f:
         f.write('// Sly 2 (SCUS-97316) names. source:sly1 = Sly 1 decomp names moved by code matching (unverified);\n')

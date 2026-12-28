@@ -26,5 +26,5 @@ extern "C" void StartupFrame()
     g_2deb1c = NewSema(2, 2);
     InitDl__FP2DLi(B_002DEAF0, BLIPG_DLE_OFFSET);
     InitDl__FP2DLi(B_002DEB00, BLIP_DLE_OFFSET);
-    func_002355E0(B_004425D0.render, 0);
+    func_002355E0(g_threadids.render, 0);
 }

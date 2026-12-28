@@ -2,8 +2,8 @@
 #include "bentley.h"
 #include "lsg.h"
 #include "stackframe.h"
-extern "C" char B_002DDF40;
-extern "C" char B_003DD490;
+extern "C" char g_cm;
+extern "C" char g_sw;
 extern "C" QW g_2bc970;
 extern "C" QW g_2bc980;
 struct OXA;
@@ -15,14 +15,14 @@ extern "C" void *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int, QW, QW, int
 
 extern "C" void CalcBentleyBombTarget(BENTLEY *pbentley)
 {
-    QW posNear = ConvertCmScreenToWorld(&B_002DDF40, g_2bc970);
-    QW posFar = ConvertCmScreenToWorld(&B_002DDF40, g_2bc980);
+    QW posNear = ConvertCmScreenToWorld(&g_cm, g_2bc970);
+    QW posFar = ConvertCmScreenToWorld(&g_cm, g_2bc980);
     char frame[0x10];
     LSG lsg;
     int cpso;
     int apso;
     CStackFrame_Construct(frame);
-    bevy_camera_follow_push_out(&B_003DD490, posNear, posFar, (void *)FFilterOxaBasic, pbentley->poxa, &cpso, &apso);
+    bevy_camera_follow_push_out(&g_sw, posNear, posFar, (void *)FFilterOxaBasic, pbentley->poxa, &cpso, &apso);
     if (PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(1, posNear, posFar, cpso, apso, &lsg))
         pbentley->posTarget = lsg.apos[0];
     else

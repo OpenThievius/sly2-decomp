@@ -6,7 +6,7 @@
 #include "wkr.h"
 struct SW;
 extern "C" {
-extern char B_003DD490;
+extern char g_sw;
 LO *PaloFindWkrAbsorber(LO *, int);
 void FreeSwMqList__FP2SWP2MQ(void *, void *);
 }
@@ -32,7 +32,7 @@ extern "C" void func_001F7410(SO *pso)
         if (pso->poxa == 0) return;
     }
     if (pso->poxa != 0) {
-        FreeSwMqList__FP2SWP2MQ(&B_003DD490, pso->poxa->pcontact);
+        FreeSwMqList__FP2SWP2MQ(&g_sw, pso->poxa->pcontact);
         pso->poxa->pcontact = 0;
     }
 }

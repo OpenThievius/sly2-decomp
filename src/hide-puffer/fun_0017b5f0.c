@@ -3,9 +3,9 @@
 #include "sly2.h"
 
 void Goal_Deactivate(struct GOAL *pgoal);
-void func_0017B750(struct GOAL *pgoal, s32 state);
+void GoalStand_SetState(struct GOAL *pgoal, s32 state);
 
 void func_0017B5F0(struct GOAL *pgoal) {
     Goal_Deactivate(pgoal);
-    func_0017B750(pgoal, -1);
+    GoalStand_SetState(pgoal, -1);
 }

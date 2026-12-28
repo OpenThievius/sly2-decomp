@@ -1,7 +1,7 @@
 #include "sohit.h"
-extern "C" void func_0017F090(SOHIT *pso);
+extern "C" void SoHit_Init(SOHIT *pso);
 extern "C" void func_00180188(SOHIT *psohit)
 {
-    func_0017F090(psohit);
+    SoHit_Init(psohit);
     psohit->dhp = 10;
 }

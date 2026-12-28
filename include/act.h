@@ -103,10 +103,10 @@ struct ACTASEG {
 struct ACT1 {
     struct ACT act;
     union {
-        s32 field_0x1C;           /* LoadAloFromBrx, PactNew, func_0012DC18 store a mode or value here */
+        s32 field_0x1C;           /* LoadAloFromBrx, PactNew, CreateXfAct1 store a mode or value here */
         struct XF *pxfSource;     /* func_00186610 keeps the transform it mirrors here, func_00186640 puts it back */
     };
-    /* 0x20 */ QW posTarget;       /* LoadAloFromBrx: the dof value at load time; func_0012DC18 sets it; func_0012D088 (slot 4)
+    /* 0x20 */ QW posTarget;       /* LoadAloFromBrx: the dof value at load time; CreateXfAct1 sets it; func_0012D088 (slot 4)
                                       copies it to XF::posGoal, func_0012D0D8 (slot 5) returns it */
 };
 
@@ -154,7 +154,7 @@ struct ACTADJ {
        SetActadjOffset sets it and moves the transform's goals by the change */
 };
 
-/* an act that follows another one (kind 7: func_0012DD28 makes it, with xfk 0xE when both act on the same transform, else 0xD) */
+/* an act that follows another one (kind 7: CreateXfActref makes it, with xfk 0xE when both act on the same transform, else 0xD) */
 struct ACTREF {
     struct ACT act;
     /* 0x1C */ struct ACT *pactRef;

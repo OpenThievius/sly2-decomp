@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "gadgetobj.h"
 
-extern "C" void func_001A58D0(LO *plo, LO *ploParent, int grf);
+extern "C" void AttachLo(LO *plo, LO *ploParent, int grf);
 
 extern "C" void StickGadgetObj(GADGETOBJ *pgadget, LO *plo)
 {
@@ -12,6 +12,6 @@ extern "C" void StickGadgetObj(GADGETOBJ *pgadget, LO *plo)
     }
     if (plo->oid == 1)
         plo = 0;
-    func_001A58D0(pgadget, plo, 3);
+    AttachLo(pgadget, plo, 3);
     pgadget->SetState(2);
 }

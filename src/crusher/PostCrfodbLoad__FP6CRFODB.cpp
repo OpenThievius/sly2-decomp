@@ -2,9 +2,9 @@
 #include "crfodb.h"
 #include "sw.h"
 extern "C" void func_00183F50();
-extern "C" SW B_003DD490;
+extern "C" SW g_sw;
 void PostCrfodbLoad__FP6CRFODB(CRFODB *pcrfodb)
 {
     func_00183F50();
-    pcrfodb->oid = B_003DD490.oidNext++;
+    pcrfodb->oid = g_sw.oidNext++;
 }

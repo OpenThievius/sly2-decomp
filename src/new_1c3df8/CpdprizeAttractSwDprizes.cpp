@@ -29,7 +29,7 @@ float GRandInRange(float, float);
 QW ComputePolarOffset(float, float, float);
 float DtSolveJumpLaunch(QW, QW, float, float, float, float);
 float RadNormalize__Ff(float);
-extern SW B_003DD490;
+extern SW g_sw;
 extern QW D_002C0D60;
 extern float D_FLT_002C0D70;
 extern float D_FLT_002C0E80;
@@ -150,7 +150,7 @@ extern "C" void CpdprizeAttractSwDprizes(SW *psw, int cid, QW pos, SO *psoSource
     VECTORQUAD posMax;
     posMin.q = ScaleAddX(posZone.q, RO_002A2DE0, VectorHolderFromFloat(-D_FLT_002C0E84).m_q);
     posMax.q = ScaleAddX(posZone.q, RO_002A2DE0, VectorHolderFromFloat(D_FLT_002C0E84).m_q);
-    bevy_camera_follow_push_out(&B_003DD490, posMin.q, posMax.q, FFilterDprizeObjects, 0, &cgeom, &apgeom);
+    bevy_camera_follow_push_out(&g_sw, posMin.q, posMax.q, FFilterDprizeObjects, 0, &cgeom, &apgeom);
     int ipdprize = 0;
     float rad = GRandInRange(-3.1415927f, 3.1415927f);
     float radius = D_FLT_002C0E8C;

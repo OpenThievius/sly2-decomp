@@ -3,10 +3,10 @@
 #include "sly2.h"
 
 void AddGuardSgs(void *pguard, s32 sgs);
-void func_001EEF68(struct GOALB9 *pgoal);
+void Goal_Init(struct GOALB9 *pgoal);
 
 void func_0017CE68(struct GOALB9 *pgoal) {
-    func_001EEF68(pgoal);
+    Goal_Init(pgoal);
     pgoal->state = -1;
     AddGuardSgs(pgoal->pstep, 0x27);
 }

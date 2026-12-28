@@ -30,7 +30,7 @@ struct PairHandle {
                 CPairPtr_Destructor(&held->next, 2);
                 held->ref.Decref();
                 UnlinkPairNode(held);
-                FreeSlotheapPv(&B_004520A8, held);
+                FreeSlotheapPv(&g_slotheapPair, held);
             }
         }
     }

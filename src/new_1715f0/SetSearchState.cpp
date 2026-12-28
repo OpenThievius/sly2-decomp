@@ -5,7 +5,7 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 extern "C" {
-GOAL *func_00205438(STEP *pstep, int classId);
+GOAL *PushStepGoal(STEP *pstep, int classId);
 struct LO;
 s128 PosLoWorld(LO *plo);
 QW func_00172760(GOALSEARCH *goal);
@@ -13,9 +13,9 @@ void func_00172560(GOALSEARCH *goal);
 void func_001728B0(GOALSEARCH *goal);
 void func_00172F10(GOALSEARCH *goal);
 struct GUARDHEADING;
-void func_00209818(struct GUARDHEADING *pheading, f32 radTarget);
+void SetGuardHeadingRad(struct GUARDHEADING *pheading, f32 radTarget);
 float atan2f(float, float);
-void func_002562A8(GOALTARGET *);
+void ClearGoalTarget(GOALTARGET *);
 void SetGoalTarget(GOALGOTO *pgoal, GOALTARGET *ptarget);
 void SetSearchGoal(GOALSEARCH *, GOAL *);
 }
@@ -31,17 +31,17 @@ extern "C" void SetSearchState(GOALSEARCH *goal, int newState)
     goal->tState = g_2dded0.t;
     switch (newState) {
     case 0: {
-        GOALANIM *idle = (GOALANIM *)func_00205438(GOAL_GUARD(goal), GOALCID_Anim);
+        GOALANIM *idle = (GOALANIM *)PushStepGoal(GOAL_GUARD(goal), GOALCID_Anim);
         idle->sgs = 0xC;
         idle->Activate();
         break;
     }
     case 1: {
-        GOALGOTO *go = (GOALGOTO *)func_00205438(GOAL_GUARD(goal), GOALCID_Goto);
+        GOALGOTO *go = (GOALGOTO *)PushStepGoal(GOAL_GUARD(goal), GOALCID_Goto);
         go->fLink = 1;
         QW pos = func_00172760(goal);
         GOALTARGET target;
-        func_002562A8(&target);
+        ClearGoalTarget(&target);
         target.pos = pos;
         SetGoalTarget(go, &target);
         go->Activate();
@@ -54,14 +54,14 @@ extern "C" void SetSearchState(GOALSEARCH *goal, int newState)
         QW offset = VectorSub(posGoal, pos);
         GUARDHEADING *pheading = &GOAL_GUARD(goal)->heading;
         float angle = atan2f(LaneYInGeneralRegister(offset), LaneX(offset));
-        func_00209818(pheading, angle);
-        GOAL *goal9E = func_00205438(GOAL_GUARD(goal), GOALCID_Anim9E);
+        SetGuardHeadingRad(pheading, angle);
+        GOAL *goal9E = PushStepGoal(GOAL_GUARD(goal), GOALCID_Anim9E);
         goal9E->Activate();
         func_00172560(goal);
         break;
     }
     case 3: {
-        GOALGOTO *go = (GOALGOTO *)func_00205438(GOAL_GUARD(goal), GOALCID_Goto);
+        GOALGOTO *go = (GOALGOTO *)PushStepGoal(GOAL_GUARD(goal), GOALCID_Goto);
         go->fLink = 1;
         func_001728B0(goal);
         func_00172F10(goal);
@@ -69,7 +69,7 @@ extern "C" void SetSearchState(GOALSEARCH *goal, int newState)
         break;
     }
     case 4: {
-        GOALANIM *idle = (GOALANIM *)func_00205438(GOAL_GUARD(goal), GOALCID_Anim);
+        GOALANIM *idle = (GOALANIM *)PushStepGoal(GOAL_GUARD(goal), GOALCID_Anim);
         idle->sgs = 0xE;
         idle->Activate();
         SetSearchGoal(goal, 0);
@@ -77,7 +77,7 @@ extern "C" void SetSearchState(GOALSEARCH *goal, int newState)
         break;
     }
     case 5: {
-        GOALANIM *goal9E = (GOALANIM *)func_00205438(GOAL_GUARD(goal), GOALCID_Anim9E);
+        GOALANIM *goal9E = (GOALANIM *)PushStepGoal(GOAL_GUARD(goal), GOALCID_Anim9E);
         goal9E->sgs = 1;
         goal9E->Activate();
         break;

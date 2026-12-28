@@ -13,7 +13,7 @@ struct HITFX *SpawnSwHitFx(SW *, s32, QW, LO *);
 void ThrowMurrayObject(MURRAY *);
 void func_001B6DA8(MURRAY *, s32);
 void func_001B7AE8(MURRAY *);
-extern SW B_003DD490;
+extern SW g_sw;
 extern f32 RO_002C0990[];
 extern f32 RO_002C099C;
 void HandleMurrayMessage(MURRAY *pmurray, s32 msgid, ASEGMSG *pmsg) {
@@ -26,7 +26,7 @@ void HandleMurrayMessage(MURRAY *pmurray, s32 msgid, ASEGMSG *pmsg) {
                 func_001B6DA8(pmurray, 1);
                 break;
             case 0x1A5:
-                SpawnSwHitFx(&B_003DD490, 0, PosLoWorld(pmurray), pmurray);
+                SpawnSwHitFx(&g_sw, 0, PosLoWorld(pmurray), pmurray);
                 break;
             case 0x1EB:
                 switch (pmurray->state) {
@@ -46,7 +46,7 @@ void HandleMurrayMessage(MURRAY *pmurray, s32 msgid, ASEGMSG *pmsg) {
                 break;
             case 0x1C8:
                 if (pmurray->field_0x1450 == 0) {
-                    SpawnSwHitFx(&B_003DD490, 0, PosLoWorld(pmurray), pmurray);
+                    SpawnSwHitFx(&g_sw, 0, PosLoWorld(pmurray), pmurray);
                     SetMurrayLiftState(pmurray, 1);
                 }
                 break;

@@ -6,15 +6,15 @@ extern "C" {
 int func_00209098(void *);
 void func_0017B9C0(GOALB2 *);
 void func_0017B8B0(GOALB2 *, int);
-s32 func_001EF0A8(GOAL *goal);
+s32 Goal_FHasActiveLinked(GOAL *goal);
 s32 FGoalNoticeDone(struct GOALNOTICE *goal);
 }
 extern "C" void func_0017BD78(GOALB2 *pgoal)
 {
-    func_001EEF98(pgoal);
+    Goal_Update(pgoal);
     int fCan = func_00209098((void *)pgoal->pstep);
     func_0017B9C0(pgoal);
-    while (func_001EF0A8(pgoal) == 0) {
+    while (Goal_FHasActiveLinked(pgoal) == 0) {
         int previousState = pgoal->state;
         switch (previousState) {
         case 0:

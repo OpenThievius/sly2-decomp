@@ -35,7 +35,7 @@ extern "C" void InitDl__FP2DLi(DL *, int);
 extern "C" void FitQuadraticCurve(float, float, float, float, CLQ *);
 
 /* The sound system's constructor: empties the object and fits the curves fitA and fitB. */
-extern "C" SNDSYSTEM *func_001FCD38(SNDSYSTEM *psnd)
+extern "C" SNDSYSTEM *SndSystem_Construct(SNDSYSTEM *psnd)
 {
     psnd->field_0x0 = 0;
     psnd->field_0x4 = 0;
@@ -76,21 +76,21 @@ extern "C" int func_00233048(int, s64, s64, s64, s64, s64, s64);
 
 extern "C" s64 TickReadCount(CLOCK *clock);
 
-extern "C" SNDSYSTEM B_003DD040;
+extern "C" SNDSYSTEM g_sndsystem;
 
 extern "C" void InitSndSystem()
 {
     snd_StartSoundSystem(2);
     func_00233048(SNDDRV_ID, 0L, 0L, 0L, 0L, 0L, 0L);
-    B_003DD040.volMaster = 1.0f;
+    g_sndsystem.volMaster = 1.0f;
     for (int ibank = 0; ibank < 4; ibank++) {
-        B_003DD040.mix[ibank] = 1.0f;
+        g_sndsystem.mix[ibank] = 1.0f;
         for (int ifactor = 7; ifactor >= 0; ifactor--)
-            B_003DD040.grid[ifactor][ibank] = 1.0f;
+            g_sndsystem.grid[ifactor][ibank] = 1.0f;
     }
     s64 tick = TickReadCount(&g_2dded0);
-    B_003DD040.now = tick;
-    B_003DD040.prev = tick;
+    g_sndsystem.now = tick;
+    g_sndsystem.prev = tick;
 }
 
 /* the sound driver's answer to command 0xB: the progress, as a float's bits */
@@ -181,7 +181,7 @@ extern "C" int snd_UnloadBank(int bank);
 
 extern "C" int snd_FlushSoundCommands(void);
 
-extern "C" int B_002E1E54;
+extern "C" int g_language;
 
 static inline void *AllocClear(ALLOCREQ *request, int size)
 {
@@ -243,11 +243,11 @@ extern "C" void LoadSndFromBrx(SNDSYSTEM *snd, BufferedStream *stream)
     for (int istream = 0; istream < snd->nstream; istream++) {
         snd->streams[istream] = stream->ReadS16();
     }
-    /* each entry has a track for each language: the one of B_002E1E54 is kept */
+    /* each entry has a track for each language: the one of g_language is kept */
     int ntrack = stream->ReadU8();
     int itrackLanguage = 0;
     for (int itrack = 0; itrack < ntrack; itrack++) {
-        if (stream->ReadU8() == B_002E1E54)
+        if (stream->ReadU8() == g_language)
             itrackLanguage = itrack;
     }
     int cent = stream->ReadS32();
@@ -318,7 +318,7 @@ struct HITFX;
 struct HITFXPARMS;
 extern "C" void ReplaceHitFx(HITFXPARMS *parms, QW pos, void *owner, HITFX **slot);
 
-extern "C" void func_00227788(SUBTITLE *psubtitle);
+extern "C" void ResetSubtitle(SUBTITLE *psubtitle);
 
 extern "C" void ResetSlotheap(void *);
 
@@ -328,7 +328,7 @@ extern "C" void ResetSndbankVolumeFactors_1FD700(void *);
 
 extern "C" QW g_2a2dd0;
 
-extern "C" SUBTITLE B_004435F0;
+extern "C" SUBTITLE g_subtitle;
 
 extern "C" void ResetSnd(SNDSYSTEM *psnd)
 {
@@ -350,7 +350,7 @@ extern "C" void ResetSnd(SNDSYSTEM *psnd)
     psnd->map = 0;
     ReplaceHitFx(0, g_2a2dd0, 0, (HITFX **)&psnd->field_0x74);
     memset(psnd->aw, 0, sizeof(psnd->aw));
-    func_00227788(&B_004435F0);
+    ResetSubtitle(&g_subtitle);
     func_00259B48((BASIC **)&psnd->pambStream, 0);
     psnd->cpamb = 0;
     memset(psnd->words, 0, sizeof(psnd->words));
@@ -461,7 +461,7 @@ struct HitFxTarget {
     f32 z;
 };
 
-extern "C" SW B_003DD490;
+extern "C" SW g_sw;
 
 extern "C" s32 func_001FCF70_1FDA48;
 
@@ -488,11 +488,11 @@ extern "C" void func_001FDA48(SNDSYSTEM *psnd)
     }
     HitFxTarget *target = 0;
     QW position;
-    void *focus = PpoSwFocusBase(&B_003DD490);
+    void *focus = PpoSwFocusBase(&g_sw);
     if (focus != 0) {
         if (FIsBasicDerivedFrom((BASIC *)focus, CID_JT) != 0) {
             if (psnd->progress > 0.5f) {
-                target = (HitFxTarget *)B_003DD490.phitfxdef2C7;
+                target = (HitFxTarget *)g_sw.phitfxdef2C7;
                 position = PosLoWorld((LO *)focus);
                 f32 progress = psnd->progress;
                 CLQ *curveX = &psnd->fitA;
@@ -516,7 +516,7 @@ extern "C" void func_001FDBA8(SNDSYSTEM *self) {
     }
 }
 
-extern SW B_003DD490_1FDC08;
+extern SW g_sw_1FDC08;
 
 extern float g_2ddf10;
 
@@ -533,8 +533,8 @@ void UpdateSndMix(SNDSYSTEM *psm)
         psm->imix = 2;
     } else if (psm->field_0x60 != 0) {
         psm->imix = 0;
-    } else if (PpoSwFocus(&B_003DD490_1FDC08) != 0 && FIsBasicDerivedFrom((BASIC *)PpoSwFocus(&B_003DD490_1FDC08), CID_JT) != 0) {
-        JT *pjt = (JT *)PpoSwFocus(&B_003DD490_1FDC08);
+    } else if (PpoSwFocus(&g_sw_1FDC08) != 0 && FIsBasicDerivedFrom((BASIC *)PpoSwFocus(&g_sw_1FDC08), CID_JT) != 0) {
+        JT *pjt = (JT *)PpoSwFocus(&g_sw_1FDC08);
         int focusMode = pjt->focusMode;
         if (focusMode == 3) {
             psm->imix = 0;
@@ -801,7 +801,7 @@ extern "C" int func_001FD0C0_1FE5F0(SNDSYSTEM *, int);
 
 extern "C" SMA *PsmaFindAlo(void *paloRoot, int oid);
 
-extern "C" SW B_003DD490_1FE5F0;
+extern "C" SW g_sw_1FE5F0;
 
 extern "C" void *StartStream(SNDSYSTEM *stream, int id, int noSubtitle)
 {
@@ -815,10 +815,10 @@ extern "C" void *StartStream(SNDSYSTEM *stream, int id, int noSubtitle)
     stream->elapsed = 0;
     stream->total = 0;
     if (noSubtitle == 0)
-        func_00227728(&B_004435F0, id, psndent->oidObject);
+        func_00227728(&g_subtitle, id, psndent->oidObject);
     if (psndent->oidObject == -1 || psndent->count == 0)
         return stream->pambStream;
-    LO *plo = PloFindSwObjectByClass(&B_003DD490_1FE5F0, 5, psndent->oidObject, 0);
+    LO *plo = PloFindSwObjectByClass(&g_sw_1FE5F0, 5, psndent->oidObject, 0);
     if (plo == 0)
         return stream->pambStream;
     for (int i = 0; i < 6; i++) {
@@ -1069,21 +1069,21 @@ extern "C" void SetAmbSlotVolume_1FF108(s32, s32, f32);
 
 extern "C" s32 func_001FE990_1FF108(SNDSYSTEM *, s32);
 
-extern "C" SNDSYSTEM B_003DD040_1FF108;
+extern "C" SNDSYSTEM g_sndsystem_1FF108;
 
 /* sets the volume and pan of the slot of pambC that plays stream id */
 extern "C" void func_001FF108(f32 volume, s32 unused0, s32 id, s32 pan) {
-    s32 slot = func_001FE990_1FF108(&B_003DD040_1FF108, id);
-    s32 owner = B_003DD040_1FF108.field_0x228;
+    s32 slot = func_001FE990_1FF108(&g_sndsystem_1FF108, id);
+    s32 owner = g_sndsystem_1FF108.field_0x228;
     SetAmbSlotVolume_1FF108(owner, slot, volume);
     SetAmbSlotPan(owner, slot, pan);
 }
 
 extern "C" void BASIC_Destruct(BASIC *pbasic, int flags);
 
-extern "C" void *func_001FCD38_1FF188(void *);
+extern "C" void *SndSystem_Construct_1FF188(void *);
 
-extern "C" int B_002DD2E0, B_002DD2E4, B_002DD2E8, B_002DD2EC, B_002DD2F0, B_002DD2F4;
+extern "C" int g_cinitSlotheapPair, g_cinitSlotheapVarb, g_cinitSlotheapFrame, g_cinitSlotheapProc, g_cinitSlotheapSidebag, g_cinitSlotheapMethod;
 
 
 struct Basic_1FF188 {
@@ -1099,20 +1099,20 @@ struct SND_1FF188 : Basic_1FF188 {
     ~SND_1FF188() {}
 };
 
-extern SND_1FF188 B_003DD040_1FF188;
+extern SND_1FF188 g_sndsystem_1FF188;
 
 extern "C" void StaticInitDestroySndbank(int initialize, int priority) {
     if (priority == 0xFFFF) {
         if (initialize != 0) {
-            func_001FCD38_1FF188(&B_003DD040_1FF188);
-            if (++B_002DD2E0 == 1) CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
-            if (++B_002DD2E4 == 1) CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
-            if (++B_002DD2E8 == 1) CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
-            if (++B_002DD2EC == 1) CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
-            if (++B_002DD2F0 == 1) CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
-            if (++B_002DD2F4 == 1) CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+            SndSystem_Construct_1FF188(&g_sndsystem_1FF188);
+            if (++g_cinitSlotheapPair == 1) CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);
+            if (++g_cinitSlotheapVarb == 1) CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, 0x10);
+            if (++g_cinitSlotheapFrame == 1) CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, 0x10);
+            if (++g_cinitSlotheapProc == 1) CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, 0x10);
+            if (++g_cinitSlotheapSidebag == 1) CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, 0x10);
+            if (++g_cinitSlotheapMethod == 1) CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, 0x10);
         } else {
-            B_003DD040_1FF188.~SND_1FF188();
+            g_sndsystem_1FF188.~SND_1FF188();
         }
     }
 }

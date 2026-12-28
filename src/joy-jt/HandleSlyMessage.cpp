@@ -25,11 +25,11 @@ int func_001F1E20(STEPGUARD *, QW);
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 int PloFindSwObject_thunk(void *, int, int, SLY *);
 void func_001424E0(SLY *, int, int, int);
-int func_00205458(STEPGUARD *, int);
+int FindStepGoal(STEPGUARD *, int);
 void GoalAnimLeap_SetState(int, int);
 struct HITFX *SpawnSwHitFx(void *, int, QW, SLY *);
-void func_0018D698(SLY *, GADGETSLOT *, int);
-extern char B_003DD490[];
+void SetGadgetSlotLo(SLY *, GADGETSLOT *, int);
+extern char g_sw[];
 extern char D_002BF2A0[];
 extern char D_002BF2B8[];
 }
@@ -106,7 +106,7 @@ extern "C" void HandleSlyMessage(SLY *psly, int msg, void *pv)
                 if (psly->field_0x10DC && psly->field_0x1BD4) {
                     int ptarget = func_001F1E20(psly->field_0x10DC, PosLoWorld(psly));
                     if (ptarget && !FIsBasicDerivedFrom((BASIC *)ptarget, 0x5B) && !FIsBasicDerivedFrom((BASIC *)ptarget, 0x5D)) {
-                        int request = PloFindSwObject_thunk(B_003DD490, 1, 0x282, psly);
+                        int request = PloFindSwObject_thunk(g_sw, 1, 0x282, psly);
                         psly->field_0x1BCC = ptarget;
                         func_001424E0(psly, request, ptarget, -1);
                     }
@@ -116,19 +116,19 @@ extern "C" void HandleSlyMessage(SLY *psly, int msg, void *pv)
                 psly->field_0x1D2C = 1;
                 ((VECTORCLEAR *)&psly->velGoal)->Clear();
                 psly->Slot35(psly->velGoal);
-                int leap = func_00205458(psly->field_0x10DC, GOALCID_Grab);
+                int leap = FindStepGoal(psly->field_0x10DC, GOALCID_Grab);
                 if (leap)
                     GoalAnimLeap_SetState(leap, 4);
                 break;
             }
             case 0x174: {
-                int leap = func_00205458(psly->field_0x10DC, GOALCID_Grab);
+                int leap = FindStepGoal(psly->field_0x10DC, GOALCID_Grab);
                 if (leap)
                     GoalAnimLeap_SetState(leap, 6);
                 break;
             }
             case 0x16D:
-                SpawnSwHitFx(B_003DD490, 0, PosLoWorld(psly), psly);
+                SpawnSwHitFx(g_sw, 0, PosLoWorld(psly), psly);
                 break;
             }
         }
@@ -152,7 +152,7 @@ extern "C" void HandleSlyMessage(SLY *psly, int msg, void *pv)
             GADGETSLOT *pslot = psly->aslotSly;
             for (int i = 3; i >= 0; i--, pslot++) {
                 if (pslot->plo == pv)
-                    func_0018D698(psly, pslot, 0);
+                    SetGadgetSlotLo(psly, pslot, 0);
             }
         }
         break;

@@ -28,7 +28,7 @@ QW ComputePolarOffset(float, float, float);
 void SolvePlainBlendWeights(JT *pjt, BLENDENTRY *aent, void *pasegbl);
 void StartBinoc(BINOC *binoc, int mode, void *so, void *blot);
 void UpdateRunBlendFootsteps(RUNBLEND *prunblend);
-void func_002046F0(void *pstep, void *plo);
+void TurnStepToLo(void *pstep, void *plo);
 
 void func_001B5990(MURRAY *pmurray)
 {
@@ -72,10 +72,10 @@ void func_001B5990(MURRAY *pmurray)
 
     switch (stateEnd) {
     case 0:
-        func_002046F0(pmurray, pmurray->field_0x10DC);
+        TurnStepToLo(pmurray, pmurray->field_0x10DC);
         break;
     case 2: {
-        func_002046F0(pmurray, pmurray->field_0x10DC);
+        TurnStepToLo(pmurray, pmurray->field_0x10DC);
         JOY *pjoy = pmurray->pjoy;
         float distance = LaneX(SqrtX(SquaredLengthXy(*(QW *)(pmurray->blendFocus + 0x30))));
         QW velocity = ComputePolarOffset(pjoy->radStick + 3.1415927f,

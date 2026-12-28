@@ -2,7 +2,7 @@
 #include "sw.h"
 #include "so.h"
 #include "oxa.h"
-extern SW B_003DD490;
+extern SW g_sw;
 
 extern "C" void AppendDlEntry(DL *pdl, void *pv);
 extern "C" {
@@ -13,7 +13,7 @@ void func_001F4B58(SO *pso) {
         u64 grf = poxa->grf;
         if ((grf & OXA_GRF_RECALC) == 0) {
             poxa->grf = grf | OXA_GRF_RECALC;
-            AppendDlEntry(&B_003DD490.dlOxaRecalc, pso->poxa);
+            AppendDlEntry(&g_sw.dlOxaRecalc, pso->poxa);
         }
     }
 }

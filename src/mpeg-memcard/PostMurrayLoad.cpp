@@ -17,9 +17,9 @@ struct JT;
 extern "C" void InitJtLookRig(JT *self, int oid);
 struct XF;
 struct SO;
-extern "C" XF *func_001F4C58(SO *pso, int oid, int dof);
+extern "C" XF *PxfFindSo(SO *pso, int oid, int dof);
 struct ACT1;
-extern "C" int func_0012DC18(MURRAY *, void *, int, int, int, QW);
+extern "C" int CreateXfAct1(MURRAY *, void *, int, int, int, QW);
 extern "C" void SetMurrayState(MURRAY *, int);
 
 extern "C" void PostMurrayLoad(MURRAY *murray)
@@ -33,8 +33,8 @@ extern "C" void PostMurrayLoad(MURRAY *murray)
     LoadJumpAnim(murray->part1850, murray);
     CarryThrow_EnsureBlends((CARRYTHROW *)murray->PvCarry());
     InitJtLookRig(murray, 0x16);
-    void *pxf = func_001F4C58(murray, murray->oid, 0xC);
+    void *pxf = PxfFindSo(murray, murray->oid, 0xC);
     if (pxf != 0)
-        murray->field_0x1ACC = func_0012DC18(murray, pxf, 0, 7, 2, RO_002A2DE0);
+        murray->field_0x1ACC = CreateXfAct1(murray, pxf, 0, 7, 2, RO_002A2DE0);
     SetMurrayState(murray, MURRAYS_Stand);
 }

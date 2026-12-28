@@ -3,7 +3,7 @@
 #include "job.h"
 #include "so.h"
 struct SMA;
-extern "C" SW B_003DD490;
+extern "C" SW g_sw;
 extern "C" int IdCurrentLevel(void);
 extern "C" int CploFindSwObjects_thunk(SW *, int, int, void *, int, void **);
 extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
@@ -19,7 +19,7 @@ extern "C" void func_00162250(void *owner, ANIMREC *anim, int state, int play)
     if (anim->nLevelRow != -1 && anim->nLevelRow != IdCurrentLevel())
         return;
     void *object;
-    if (CploFindSwObjects_thunk(&B_003DD490, 0x205, anim->oid, 0, 1, &object) != 1)
+    if (CploFindSwObjects_thunk(&g_sw, 0x205, anim->oid, 0, 1, &object) != 1)
         return;
     if (!FIsBasicDerivedFrom((BASIC *)object, CID_SO))
         return;

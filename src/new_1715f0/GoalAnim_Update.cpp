@@ -3,7 +3,7 @@
 extern "C" void GoalAnim_SetState(GOALANIM *, int);
 extern "C" void GoalAnim_Update(GOALANIM *goal)
 {
-    func_001EEF98(goal);
+    Goal_Update(goal);
     int state;
     do {
         state = goal->state;

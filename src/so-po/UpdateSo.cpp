@@ -10,7 +10,7 @@ s128 PosLoWorld(LO *plo);
 struct PATHZONE;
 PATHZONE *PpathzoneFindPos(QW pos, s32 fAllowDefault);
 struct PATHZONE;
-void func_001F37C8(SO *so, PATHZONE *region);
+void SetSoPathzone(SO *so, PATHZONE *region);
 }
 extern "C" void UpdateSo(SO *pso)
 {
@@ -19,7 +19,7 @@ extern "C" void UpdateSo(SO *pso)
     if (pso->pphys)
         link = pso->pphys->plink;
     if (link) {
-        func_001F37C8(pso, PpathzoneFindPos(PosLoWorld(pso), 1));
+        SetSoPathzone(pso, PpathzoneFindPos(PosLoWorld(pso), 1));
     }
     if (pso->duFade != 0.0f) {
         pso->uFade += g_2dded0.dt * pso->duFade;

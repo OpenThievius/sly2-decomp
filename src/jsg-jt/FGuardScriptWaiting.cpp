@@ -10,7 +10,7 @@ int func_0017D188(void *, PCMD *);
 int GoalGoto_FArrived(void *, PCMD *);
 int FGoalAnimDone(void *, PCMD *);
 struct GUARDHEADING;
-void func_00209818(struct GUARDHEADING *pheading, f32 radTarget);
+void SetGuardHeadingRad(struct GUARDHEADING *pheading, f32 radTarget);
 struct GOAL;
 void Goal_Pop(GOAL **ppgoal);
 }
@@ -42,7 +42,7 @@ extern "C" int FGuardScriptWaiting(GUARDSCRIPTBEH *pbeh)
         PCMD *pcmd = pbeh->pcmd;
         if (GoalGoto_FArrived(pbeh->pgoalChild, pcmd)) {
             pbeh->fWaiting = 0;
-            func_00209818(&((STEPGUARD *)pbeh->pstep)->heading, pbeh->radGoto);
+            SetGuardHeadingRad(&((STEPGUARD *)pbeh->pstep)->heading, pbeh->radGoto);
         }
         break;
     }

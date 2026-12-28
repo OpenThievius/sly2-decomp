@@ -11,11 +11,11 @@ void CPairPtr_Destructor(CPair **ppair, s32 flags);
 void CProc_DeletingDestructor(CProc *pproc, s32 flags);
 void UnlinkPairNode(CPair *ppair);
 void func_00256120(CMethod *pmethod);
-extern SLOTHEAP B_00452188;
-extern SLOTHEAP B_004521A0;
-extern SLOTHEAP B_004521B8;
-extern SLOTHEAP B_004521D0;
-extern SLOTHEAP B_004521E8;
+extern SLOTHEAP g_slotheapVectorBox;
+extern SLOTHEAP g_slotheapMatrixBox;
+extern SLOTHEAP g_slotheapClqBox;
+extern SLOTHEAP g_slotheapLmBox;
+extern SLOTHEAP g_slotheapSmpBox;
 
 void CRef_Destruct(CRef *pref) {
     switch (pref->m_tagk) {
@@ -23,7 +23,7 @@ void CRef_Destruct(CRef *pref) {
         {
             VECTORBOX *pvectorbox = (VECTORBOX *)pref->m_tag.m_pvector;
             if (--pvectorbox->cref == 0) {
-                FreeSlotheapPv(&B_00452188, pvectorbox);
+                FreeSlotheapPv(&g_slotheapVectorBox, pvectorbox);
             }
         }
         break;
@@ -31,7 +31,7 @@ void CRef_Destruct(CRef *pref) {
         {
             MATRIXBOX *pmatrixbox = (MATRIXBOX *)pref->m_tag.m_pmatrix;
             if (--pmatrixbox->cref == 0) {
-                FreeSlotheapPv(&B_004521A0, pmatrixbox);
+                FreeSlotheapPv(&g_slotheapMatrixBox, pmatrixbox);
             }
         }
         break;
@@ -39,7 +39,7 @@ void CRef_Destruct(CRef *pref) {
         {
             CLQBOX *pclqbox = (CLQBOX *)pref->m_tag.m_pclq;
             if (--pclqbox->cref == 0) {
-                FreeSlotheapPv(&B_004521B8, pclqbox);
+                FreeSlotheapPv(&g_slotheapClqBox, pclqbox);
             }
         }
         break;
@@ -47,7 +47,7 @@ void CRef_Destruct(CRef *pref) {
         {
             LMBOX *plm = (LMBOX *)pref->m_tag.m_plm;
             if (--plm->cref == 0) {
-                FreeSlotheapPv(&B_004521D0, plm);
+                FreeSlotheapPv(&g_slotheapLmBox, plm);
             }
         }
         break;
@@ -55,7 +55,7 @@ void CRef_Destruct(CRef *pref) {
         {
             SMPBOX *psmp = (SMPBOX *)pref->m_tag.m_psmp;
             if (--psmp->cref == 0) {
-                FreeSlotheapPv(&B_004521E8, psmp);
+                FreeSlotheapPv(&g_slotheapSmpBox, psmp);
             }
         }
         break;
@@ -66,7 +66,7 @@ void CRef_Destruct(CRef *pref) {
                 CPairPtr_Destructor(&ppair->next, 2);
                 CRef_Destruct(&ppair->ref);
                 UnlinkPairNode(ppair);
-                FreeSlotheapPv(&B_004520A8, ppair);
+                FreeSlotheapPv(&g_slotheapPair, ppair);
             }
         }
         break;
@@ -93,7 +93,7 @@ void CRef_Destruct(CRef *pref) {
             CMethod *pmethod = pref->m_tag.m_pmethod;
             if ((--pmethod->node.cref == 0) && (pmethod != 0)) {
                 func_00256120(pmethod);
-                FreeSlotheapPv(&B_00452170, pmethod);
+                FreeSlotheapPv(&g_slotheapMethod, pmethod);
             }
         }
         break;

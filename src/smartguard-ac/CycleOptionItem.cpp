@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "pausemenu.h"
 
-extern PAUSEMENU B_003D9ED0;
+extern PAUSEMENU g_pausemenu;
 
 /* For an item that cycles through a list of kinds (kept in aitemSub, citemSub long): takes the kind after its own, then applies it. */
 extern "C" void CycleOptionItem(PAUSEITEM *pitem)
@@ -14,6 +14,6 @@ extern "C" void CycleOptionItem(PAUSEITEM *pitem)
             break;
         }
     }
-    PauseMenu_ApplyOption(&B_003D9ED0, pitem);
+    PauseMenu_ApplyOption(&g_pausemenu, pitem);
     pitem->grf |= PAUSEITEMF_KeepOpen;
 }

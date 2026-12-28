@@ -22,7 +22,7 @@ s128 PosLoWorld(LO *plo);
 HIT *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int, QW, QW, int, int, LSG *);
 float RadYawSo(void *);
 void bevy_camera_follow_push_out(void *, QW, QW, void *, void *, int *, int *);
-extern char B_003DD490;
+extern char g_sw;
 extern char FFilterOxaBasic;
 }
 int FCheckLm(LM *, float);
@@ -90,7 +90,7 @@ extern "C" int func_00175D00(GOALNOTICE *pnotice)
         }
     }
     CStackFrame_Construct(frame);
-    bevy_camera_follow_push_out(&B_003DD490, posGuard, posTarget, &FFilterOxaBasic, ((STEPGUARD *)pnotice->pstep)->poxa, &count, &list);
+    bevy_camera_follow_push_out(&g_sw, posGuard, posTarget, &FFilterOxaBasic, ((STEPGUARD *)pnotice->pstep)->poxa, &count, &list);
     HIT *phit = PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(0, posGuard, posTarget, count, list, &lsg);
     if (phit && *phit->pobj->pptarget != (JT *)pnotice->ptarget) {
         CStackFrame_Destructor(frame, 2);

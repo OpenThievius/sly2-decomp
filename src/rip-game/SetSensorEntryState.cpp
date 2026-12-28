@@ -10,7 +10,7 @@
 /* what the splice event of a changed entry is given: the entry, its state and the new one */
 struct SENSOREVENT { SENSORENTRY *entry; s32 *state; s32 *stateNew; };
 extern "C" {
-extern char B_002DEB30;
+extern char g_jobmgr;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 void bevy_camera_follow_activity(void *mgr, int event, void *arg);
 
@@ -31,7 +31,7 @@ void SetSensorEntryState(SENSOR *sensor, SENSORENTRY *entry, int stateNew)
     if (stateNew == SENSOR_STATE_SENSED) {
         SO *watcher = sensor->psoParent;
         if (watcher != 0 && FIsBasicDerivedFrom((BASIC *)watcher, CLASS_ID_STEP) != 0)
-            bevy_camera_follow_activity(&B_002DEB30, EVENT_TARGET_SEEN, watcher);
+            bevy_camera_follow_activity(&g_jobmgr, EVENT_TARGET_SEEN, watcher);
     }
 }
 }

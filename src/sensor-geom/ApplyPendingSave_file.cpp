@@ -17,11 +17,11 @@
 
 struct EPISODEDESC;
 
-extern SW B_003DD490;
+extern SW g_sw;
 
-extern JOBMGR B_002DEB30;
+extern JOBMGR g_jobmgr;
 
-extern char B_003DA530;
+extern char g_titlemenu;
 
 extern char RO_002A3828;
 
@@ -53,10 +53,10 @@ extern "C" void ApplyLanguageFromSave(SAVEDATA *); /* a save's language takes ef
 
 extern "C" void StartGameFromSave(SAVEDATA *psave)
 {
-    float saveDt = GetSaveFloat(B_003DD490.psavepathDt, psave);
-    if (CGc_FFindScreen(&B_003DA530) && saveDt == 0.0f) {
+    float saveDt = GetSaveFloat(g_sw.psavepathDt, psave);
+    if (CGc_FFindScreen(&g_titlemenu) && saveDt == 0.0f) {
         StoreAudioModeInSave();
-        func_001DD888(&B_003DA530);
+        func_001DD888(&g_titlemenu);
         return;
     }
     if (saveDt == 0.0f) {
@@ -64,31 +64,31 @@ extern "C" void StartGameFromSave(SAVEDATA *psave)
 #ifdef VERSION_EU
         ApplyLanguageFromSave(psave);
 #endif
-        B_002DEB30.oidJob = -1;
-        B_002DEB30.oidTask = -1;
-        B_002DEB30.oidRestart = OID_NEW_GAME_RESTART;
-        RequestTransition(&B_003DD490, PdescFromEpisode(0), OID_SPAWN_DEFAULT, -1, 0x48, -1);
+        g_jobmgr.oidJob = -1;
+        g_jobmgr.oidTask = -1;
+        g_jobmgr.oidRestart = OID_NEW_GAME_RESTART;
+        RequestTransition(&g_sw, PdescFromEpisode(0), OID_SPAWN_DEFAULT, -1, 0x48, -1);
         return;
     }
 #ifdef VERSION_EU
     g_2deb4c = psave;
     ApplyLanguageFromSave(psave);
 #endif
-    B_002DEB30.oidJob = -1;
-    B_002DEB30.oidTask = -1;
-    B_002DEB30.oidRestart = -1;
+    g_jobmgr.oidJob = -1;
+    g_jobmgr.oidTask = -1;
+    g_jobmgr.oidRestart = -1;
 #ifndef VERSION_EU
     g_2deb4c = psave;
 #endif
-    int episode = GetSaveInt(B_003DD490.psavepathEpisodeCurrent, psave);
+    int episode = GetSaveInt(g_sw.psavepathEpisodeCurrent, psave);
     void *pdesc = PdescFromEpisode(episode);
-    SAVEPATH *ppath = B_003DD490.apsavepathEpisodePercent[episode];
+    SAVEPATH *ppath = g_sw.apsavepathEpisodePercent[episode];
     int percent = 0;
     if (ppath != 0)
         percent = GetSaveInt(ppath, psave);
     if (percent >= 100 || pdesc == 0)
         pdesc = &RO_002A3828;
-    RequestTransition(&B_003DD490, pdesc, OID_SPAWN_DEFAULT, -1, 0x40, -1);
+    RequestTransition(&g_sw, pdesc, OID_SPAWN_DEFAULT, -1, 0x40, -1);
 }
 
 extern "C" void ApplyOptionsFromSave(SAVEDATA *);
@@ -96,10 +96,10 @@ extern "C" void ApplyOptionsFromSave(SAVEDATA *);
 extern "C" void ApplyPendingSave()
 {
     if (g_2deb4c != 0) {
-        B_003D4A60 = *g_2deb4c;
+        g_savedata = *g_2deb4c;
         g_2deb4c = 0;
         StoreAudioModeInSave();
-        ApplyOptionsFromSave(&B_003D4A60);
+        ApplyOptionsFromSave(&g_savedata);
     }
 }
 
@@ -115,38 +115,38 @@ void RestartBootQueue(void) {
 
 extern "C" {
 
-extern s32 B_002DD2E0;
+extern s32 g_cinitSlotheapPair;
 
-extern s32 B_002DD2E4;
+extern s32 g_cinitSlotheapVarb;
 
-extern s32 B_002DD2E8;
+extern s32 g_cinitSlotheapFrame;
 
-extern s32 B_002DD2EC;
+extern s32 g_cinitSlotheapProc;
 
-extern s32 B_002DD2F0;
+extern s32 g_cinitSlotheapSidebag;
 
-extern s32 B_002DD2F4;
+extern s32 g_cinitSlotheapMethod;
 
 // The static initializer: counts this module in as a user of each script node heap; the first user creates the heap.
 void StaticInitSlotheaps_166118(s32 initialize, s32 priority) {
     if ((priority == STATIC_INIT_PRIORITY) && (initialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+        if (++g_cinitSlotheapPair == 1) {
+            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);
         }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapVarb == 1) {
+            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+        if (++g_cinitSlotheapFrame == 1) {
+            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, 0x10);
         }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapProc == 1) {
+            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+        if (++g_cinitSlotheapSidebag == 1) {
+            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+        if (++g_cinitSlotheapMethod == 1) {
+            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

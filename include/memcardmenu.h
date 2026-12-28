@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* MEMCARDMENU, the memory card menu (retail's B_002E6550, 0x90 bytes before the SAVE at 0x2E65E0): the menu base class' fields
+/* MEMCARDMENU, the memory card menu (g_memcardmenu, 0x90 bytes before the SAVE at 0x2E65E0): the menu base class' fields
    (Menu_Construct, Menu_PostLoad, Menu_ResetState, 0x0 to 0x20 and 0x24 to 0x2C) and the card menu's own state words. Names are
    ours, from the MemcardMenu_* functions: state is MemcardMenu_SetState's (MemcardMenu_KindOfState sorts it), phase and its time
    are SetMemoryCardDisplayMode's, dir and its time MemcardMenu_SetDir's. Several sources used to declare their own prefix of it (a

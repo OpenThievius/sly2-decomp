@@ -71,8 +71,8 @@ extern "C" void GetJtPipeGoalMat__FP2JTP4PIPEfP7MATRIX3(PIPE *ppipe, float s, in
         }
         VECTOR posAhead;
         VECTOR posBehind;
-        GetPathPosFromS(ppipe, func_001E6728(ppipe, sTry + 50.0f), (QW *)&posAhead, 0);
-        GetPathPosFromS(ppipe, func_001E6728(ppipe, sTry - 50.0f), (QW *)&posBehind, 0);
+        GetPathPosFromS(ppipe, SLimitCrv(ppipe, sTry + 50.0f), (QW *)&posAhead, 0);
+        GetPathPosFromS(ppipe, SLimitCrv(ppipe, sTry - 50.0f), (QW *)&posBehind, 0);
         *(QW *)&dir = NormalizeOr(VectorSub(*(QW *)&posAhead, *(QW *)&posBehind), g_2a2dc0);
         if (iTry == 0)
             dirAtS = dir;

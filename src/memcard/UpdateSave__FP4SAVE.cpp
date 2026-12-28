@@ -6,17 +6,17 @@
 #include "sw.h"
 extern "C" {
 int FSwLoadBusy(struct SW *psw);
-extern SW B_003DD490;
+extern SW g_sw;
 extern void *g_2deb4c;
-extern MEMCARDMENU B_002E6550;
+extern MEMCARDMENU g_memcardmenu;
 extern const MCPMFCONSTANT g_2a6ba0; /* PollMemoryCard */
 void StartBackgroundJob(MEMCARD *, MCPMFARG);
 void func_001AB630(SAVE *, int);
 int IsMoviePlaying(void *);
 int func_001B01E8(void *);
 void MemcardMenu_SetState(MEMCARDMENU *, int);
-extern char B_002F66B0[]; /* the movie player */
-extern char B_003D9ED0[]; /* the pause menu */
+extern char g_mpeg[]; /* the movie player */
+extern char g_pausemenu[]; /* the pause menu */
 }
 int FMemcardThreadValid(MEMCARD *);
 
@@ -50,9 +50,9 @@ enum {
    card menu reports, shows the prompt of a state a moment after it was entered. */
 void UpdateSave(SAVE *save)
 {
-    if (FSwLoadBusy(&B_003DD490) != 0) return;
+    if (FSwLoadBusy(&g_sw) != 0) return;
     if (g_2deb4c != 0) return;
-    if (B_002E6550.phase == CARD_MENU_PHASE_FAILED) return;
+    if (g_memcardmenu.phase == CARD_MENU_PHASE_FAILED) return;
     MEMCARD *card = &save->mc;
     if (FMemcardThreadValid(card) != 0) return;
     if (save->state == save->cardState) {
@@ -68,19 +68,19 @@ void UpdateSave(SAVE *save)
         SetSaveState(save, save->cardState);
     }
     if (FMemcardThreadValid(&save->mc) != 0) return;
-    if (IsMoviePlaying(B_002F66B0) != 0) return;
-    if (B_002E6550.phase != CARD_MENU_PHASE_REPORT) return;
+    if (IsMoviePlaying(g_mpeg) != 0) return;
+    if (g_memcardmenu.phase != CARD_MENU_PHASE_REPORT) return;
     if (CARD_PROMPT_DELAY <= g_2dded0.tReal - save->tStamp) {
-        if (func_001B01E8(B_003D9ED0) != 0) {
+        if (func_001B01E8(g_pausemenu) != 0) {
             if (save->state != MEMORY_CARD_STATE_READY)
-                MemcardMenu_SetState(&B_002E6550, CARD_PROMPT_LOAD_NEEDS_CARD);
+                MemcardMenu_SetState(&g_memcardmenu, CARD_PROMPT_LOAD_NEEDS_CARD);
             return;
         }
         switch (save->state) {
-        case MEMORY_CARD_STATE_NO_CARD: MemcardMenu_SetState(&B_002E6550, CARD_PROMPT_NO_CARD); break;
-        case MEMORY_CARD_STATE_UNFORMATTED: MemcardMenu_SetState(&B_002E6550, CARD_PROMPT_UNFORMATTED); break;
-        case MEMORY_CARD_STATE_FORMATTED: MemcardMenu_SetState(&B_002E6550, CARD_PROMPT_NO_SAVE_FILES); break;
-        case MEMORY_CARD_STATE_FULL: MemcardMenu_SetState(&B_002E6550, CARD_PROMPT_CARD_FULL); break;
+        case MEMORY_CARD_STATE_NO_CARD: MemcardMenu_SetState(&g_memcardmenu, CARD_PROMPT_NO_CARD); break;
+        case MEMORY_CARD_STATE_UNFORMATTED: MemcardMenu_SetState(&g_memcardmenu, CARD_PROMPT_UNFORMATTED); break;
+        case MEMORY_CARD_STATE_FORMATTED: MemcardMenu_SetState(&g_memcardmenu, CARD_PROMPT_NO_SAVE_FILES); break;
+        case MEMORY_CARD_STATE_FULL: MemcardMenu_SetState(&g_memcardmenu, CARD_PROMPT_CARD_FULL); break;
         }
     }
 }

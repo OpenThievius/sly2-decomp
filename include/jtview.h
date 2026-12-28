@@ -36,11 +36,11 @@ struct JTVIEW {
     u8 unknown_0xF00[0x14];
     /* 0xF14 */ void *pasegaHandle2;        /* func_00141928 retracts it after pasegaHandle */
     u8 unknown_0xF18[0xB8];
-    /* 0xFD0 */ u8 vjoy[0];                 /* JT::PvVjoy(): GoalFollowCrvVjoy's Activate and Update pass it to func_001448F0 */
+    /* 0xFD0 */ u8 vjoy[0];                 /* JT::PvVjoy(): GoalFollowCrvVjoy's Activate and Update pass it to SetJtVjoyAnchor */
     u8 unknown_0xFD0[0x30];
     /* 0x1000 */ s32 field_0x1000;          /* JT::field_0x1000 (InitMurray sets 4, InitBentley 2); func_001841F0 masks it */
     u8 unknown_0x1004[0x20];
-    /* 0x1024 */ struct TN *ptnOverride;    /* func_00140C88 swaps it, calling SetCameraZoneForcedState on the old and the new */
+    /* 0x1024 */ struct TN *ptnOverride;    /* SetJtOverrideTn swaps it, calling SetCameraZoneForcedState on the old and the new */
     u8 unknown_0x1028[0xB4];
     /* 0x10DC */ sptr field_0x10DC;         /* JT::field_0x10DC, a STEPGUARD address: func_001431D0 takes its goal stack */
     /* 0x10E0 */ s32 fFocusBusy;            /* JT::fFocusBusy: the partner attack goals' Deactivate clear bit 0 */

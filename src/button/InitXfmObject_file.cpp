@@ -13,7 +13,7 @@
 #include "vu0inline.h"
 #ifndef __mips__
 #include "sw.h"
-extern SW B_003DD490;
+extern SW g_sw;
 #endif
 
 /* an XFM followed by its own fields */
@@ -48,17 +48,17 @@ extern "C" void PostXfmObjectLoad(XFMOBJECT *object)
 extern "C" void AppendDlEntry(DL *pdl, void *pv);
 extern "C" {
 
-void func_001A6178();                            /* extern */
+void AddLoGrfEntry();                            /* extern */
 
 #ifdef __mips__
-extern s32 B_003E13D8;
+extern s32 g_sw_dlXfmObject;
 #else
-#define B_003E13D8 (*(s32 *)&B_003DD490.dlXfmObject)
+#define g_sw_dlXfmObject (*(s32 *)&g_sw.dlXfmObject)
 #endif
 
 void AddXfmObject(s32 object) {
-    func_001A6178();
-    AppendDlEntry((DL *)&B_003E13D8, (void *)object);
+    AddLoGrfEntry();
+    AppendDlEntry((DL *)&g_sw_dlXfmObject, (void *)object);
 }
 }
 
@@ -69,7 +69,7 @@ void RemoveAloHierarchy();                       /* extern */
 
 void RemoveXfmObject(s32 object) {
     RemoveAloHierarchy();
-    RemoveDlEntry((DL *)&B_003E13D8, (void *)object);
+    RemoveDlEntry((DL *)&g_sw_dlXfmObject, (void *)object);
 }
 }
 
@@ -94,38 +94,38 @@ extern "C" void func_001FF4F0(void *plo, STEP *pstep, QW *pdelta)
 
 extern "C" {
 
-extern s32 B_002DD2E0;
+extern s32 g_cinitSlotheapPair;
 
-extern s32 B_002DD2E4;
+extern s32 g_cinitSlotheapVarb;
 
-extern s32 B_002DD2E8;
+extern s32 g_cinitSlotheapFrame;
 
-extern s32 B_002DD2EC;
+extern s32 g_cinitSlotheapProc;
 
-extern s32 B_002DD2F0;
+extern s32 g_cinitSlotheapSidebag;
 
-extern s32 B_002DD2F4;
+extern s32 g_cinitSlotheapMethod;
 
 /* The static initializer: counts this module in as a user of each script node heap; the first user creates the heap. */
 void button__static_initialization_and_destruction_0(s32 initialize, s32 priority) {
     if ((priority == STATIC_INIT_PRIORITY) && (initialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, SLOT_ALIGNMENT);
+        if (++g_cinitSlotheapPair == 1) {
+            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, SLOT_ALIGNMENT);
         }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, SLOT_ALIGNMENT);
+        if (++g_cinitSlotheapVarb == 1) {
+            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, SLOT_ALIGNMENT);
         }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, SLOT_ALIGNMENT);
+        if (++g_cinitSlotheapFrame == 1) {
+            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, SLOT_ALIGNMENT);
         }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, SLOT_ALIGNMENT);
+        if (++g_cinitSlotheapProc == 1) {
+            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, SLOT_ALIGNMENT);
         }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, SLOT_ALIGNMENT);
+        if (++g_cinitSlotheapSidebag == 1) {
+            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, SLOT_ALIGNMENT);
         }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, SLOT_ALIGNMENT);
+        if (++g_cinitSlotheapMethod == 1) {
+            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, SLOT_ALIGNMENT);
         }
     }
 }

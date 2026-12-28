@@ -5,7 +5,7 @@
 #include "sw.h"
 #include "matrix3q.h"
 #include "vu0inline.h"
-extern SW B_003DD490;
+extern SW g_sw;
 extern "C" void NormalizeRotateMatrix3__FP7MATRIX3(MATRIX3 *);
 extern "C" void WakeXf(SO *pso, XF *pxf);
 
@@ -41,8 +41,8 @@ extern "C" void RotateSoToMat(SO *pso, const MATRIX3Q *target)
     pxf->mat.mat[0][3] = 0.0f;
     pxf->mat.mat[1][3] = 0.0f;
     pxf->mat.mat[2][3] = 0.0f;
-    B_003DD490.generation++;
-    pso->pxfAngular->generation = B_003DD490.generation;
+    g_sw.generation++;
+    pso->pxfAngular->generation = g_sw.generation;
     pso->UpdateXfWorldHierarchy();
     DiscardSoXps(pso);
     WakeXf(pso, pso->pxfAngular);

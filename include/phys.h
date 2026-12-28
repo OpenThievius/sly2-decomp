@@ -28,7 +28,7 @@ struct PHYS {
     /* 0xD0 */ f32 field_0xD0;  /* reader: CSo_LoadFromBrx (read from the brx stream into the freshly allocated block) */
     /* 0xD4 */ f32 field_0xD4; /* UpdateWater tests this before processing a submerged object */
     /* 0xD8 */ f32 field_0xD8; /* AddSoWaterAcceleration: the object's and the water's are multiplied into the viscosity; func_00228BB0 sets 1.0 */
-    /* 0xDC */ struct LINK *plink; /* the region link: UpdateSo, TranslateSoToPos, func_001F37C8, the Add/Remove hierarchy pair */
+    /* 0xDC */ struct LINK *plink; /* the region link: UpdateSo, TranslateSoToPos, SetSoPathzone, the Add/Remove hierarchy pair */
 };
 
 SLY2_OFFSET_CHECK(PHYS, matTorqueScale, 0x30);

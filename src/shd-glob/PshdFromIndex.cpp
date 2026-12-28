@@ -2,9 +2,9 @@
 #include "shd.h"
 
 extern "C" {
-extern SHD *B_003DCFEC;
+extern SHD *g_ashd;
 
 SHD *PshdFromIndex(int index) {
-    return B_003DCFEC + index;
+    return g_ashd + index;
 }
 }

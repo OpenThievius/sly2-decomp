@@ -31,6 +31,6 @@ extern "C" void ThrowMurrayObject(MURRAY *pmurray)
         QW gravity = GetSoDvGravity(ploThrown);
         QW velocity = VelBallistic(position, target, gravity, time);
         ploThrown->Slot35(velocity);
-        func_001F7A68((SO *)ploThrown, 2);
+        SetSoImpactKind((SO *)ploThrown, 2);
     }
 }

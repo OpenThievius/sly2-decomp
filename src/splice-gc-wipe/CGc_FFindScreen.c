@@ -1,8 +1,8 @@
 #include "types.h"
 
 s32 FFindDlEntry(s32 *, void *);
-extern s32 B_003D9E70;
+extern s32 g_gc;
 
 s32 CGc_FFindScreen(void *screen) {
-    return FFindDlEntry(&B_003D9E70, screen);
+    return FFindDlEntry(&g_gc, screen);
 }

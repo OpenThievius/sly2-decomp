@@ -16,7 +16,7 @@ extern "C" void CFrame_DeletingDestructor(CFrame *pframe, unsigned grf)
             VarbPtr_Destructor(&pvarb->pvarbNext, 2);
             pvarb->ref.Decref();
             UnlinkVarbNode(pvarb);
-            FreeSlotheapPv(&B_004520D0, pvarb);
+            FreeSlotheapPv(&g_slotheapVarb, pvarb);
         }
     }
     CFrame **ppframeBegin = pframe->apframeParent;
@@ -27,5 +27,5 @@ extern "C" void CFrame_DeletingDestructor(CFrame *pframe, unsigned grf)
     }
     UnlinkFrameNode(pframe);
     if (grf & 1)
-        FreeSlotheapPv(&B_004520F8, pframe);
+        FreeSlotheapPv(&g_slotheapFrame, pframe);
 }

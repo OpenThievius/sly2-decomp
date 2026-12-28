@@ -2,7 +2,7 @@
 #include "sw.h"
 extern "C" {
 void InitLo();
-extern SW B_003DD490;
+extern SW g_sw;
 void InitTask(TASK *task) {
     InitLo();
     task->state = -1;
@@ -12,6 +12,6 @@ void InitTask(TASK *task) {
     task->oidSpawn = -1;
     task->levelRow = -1;
     task->field_0xC0 = -1;
-    B_003DD490.ctask++;
+    g_sw.ctask++;
 }
 }

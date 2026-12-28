@@ -16,7 +16,7 @@ extern "C" void func_00141588(JT *pjt, VECTOR *ppos)
     if (pjt->psoSurface != 0) {
         z = pjt->vecWorld.z + pjt->field_0x1048;
     } else {
-        if (pjt->jmpState == 0x14 || B_002DDF40.fCut != 0 || B_002DDF40.psoCpdefi != pjt) {
+        if (pjt->jmpState == 0x14 || g_cm.fCut != 0 || g_cm.psoCpdefi != pjt) {
             ppos->z += (pjt->vecLocal.z + pjt->field_0x1048);
             return;
         }

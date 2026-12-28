@@ -41,14 +41,14 @@ extern "C" SPAWN *PloFindSpawn(SW *psw, int oid, int oidContext)
     return pspawnResult;
 }
 
-extern "C" SW B_003DD490; /* the world */
+extern "C" SW g_sw; /* the world */
 
 
 extern "C" WARP *func_002280D0(SW *)
 {
     WARP *apwarp[0x20];
     WARP *pwarpFound = 0;
-    int cwarp = CploFindSwObjectsByClass(&B_003DD490, 5, 0x1A, 0, 0x20, (LO **)apwarp);
+    int cwarp = CploFindSwObjectsByClass(&g_sw, 5, 0x1A, 0, 0x20, (LO **)apwarp);
     for (int iwarp = 0; iwarp < cwarp; iwarp++) {
         WARP *pwarp = apwarp[iwarp];
         if (pwarp->fLinked != 0) pwarpFound = pwarp;
@@ -69,7 +69,7 @@ extern "C" PO *PpoSwFocusBase(SW *psw);
 
 extern "C" void func_00228170(LO *plo)
 {
-    PO *ppoFocus = PpoSwFocusBase(&B_003DD490);
+    PO *ppoFocus = PpoSwFocusBase(&g_sw);
     if (ppoFocus != 0) {
         ppoFocus->SetPosMatFromLo(plo);
         plo->HandleSpliceEvent(5, 0, 0, 0, 0);
@@ -78,14 +78,14 @@ extern "C" void func_00228170(LO *plo)
 
 extern "C" void InitXfm(XFM *pxfm);
 
-extern "C" void func_001A6CA8(LO *plo, int value);
+extern "C" void SetAloFreezeMode(LO *plo, int value);
 
 extern "C" void InitWarp(WARP *pwarp)
 {
     InitXfm((XFM *)pwarp);
     pwarp->field_0x150 = 0x189;
     pwarp->field_0x154 = -1;
-    func_001A6CA8(pwarp, 0);
+    SetAloFreezeMode(pwarp, 0);
     if (!(pwarp->grfSw & 1)) pwarp->pgrfentry->grf |= 2;
     else pwarp->grfSw |= 2;
 }
@@ -143,16 +143,16 @@ extern "C" void Warp_SetState(WARP *pwarp, int state)
 {
     if (state != pwarp->state) {
         if (state == 4) {
-            func_001A6CA8(pwarp, 1);
-            SetHandsOff(&B_003DD490, 3);
-            B_003DD490.pwarpActive = pwarp;
+            SetAloFreezeMode(pwarp, 1);
+            SetHandsOff(&g_sw, 3);
+            g_sw.pwarpActive = pwarp;
         }
         pwarp->state = state;
         pwarp->tState = g_2dded0.t;
     }
 }
 
-extern "C" u8 B_002DEB30[]; /* the task manager */
+extern "C" u8 g_jobmgr[]; /* the task manager */
 
 
 struct SO;
@@ -174,12 +174,12 @@ void Warp_Start(WARP *pwarp)
     if (pwarp->state != 3) return;
     if (pwarp->fChained != 0) {
         Warp_SetState(pwarp, 0);
-        WARP *pwarpNext = func_002280D0(&B_003DD490);
+        WARP *pwarpNext = func_002280D0(&g_sw);
         if (pwarpNext) Warp_Start_self(pwarpNext);
     } else {
-        ApplyTaskStateRequests(B_002DEB30, pwarp->ctask, (struct TASKSTATEREQUEST *)pwarp->atask, (struct JOB *)pwarp);
-        RevokeCmPolicy(&B_002DDF40, 2, CPP_NONE, &B_002DDF40.cplook, 0, 0);
-        RevokeCmPolicy(&B_002DDF40, 2, CPP_NONE, &B_002DDF40.k30cam, 0, 0);
+        ApplyTaskStateRequests(g_jobmgr, pwarp->ctask, (struct TASKSTATEREQUEST *)pwarp->atask, (struct JOB *)pwarp);
+        RevokeCmPolicy(&g_cm, 2, CPP_NONE, &g_cm.cplook, 0, 0);
+        RevokeCmPolicy(&g_cm, 2, CPP_NONE, &g_cm.k30cam, 0, 0);
         Warp_SetState(pwarp, 4);
         pwarp->tWarp = g_2dded0.t + pwarp->delay;
         pwarp->HandleSpliceEvent(5, 0, 0, 0, 0);
@@ -188,7 +188,7 @@ void Warp_Start(WARP *pwarp)
 
 extern "C" void func_002284E0(WARP *pwarp, int oid, int state)
 {
-    func_00161F10(B_002DEB30, pwarp->atask, 4, &pwarp->ctask, oid, state);
+    func_00161F10(g_jobmgr, pwarp->atask, 4, &pwarp->ctask, oid, state);
 }
 
 struct LEVELID;
@@ -216,7 +216,7 @@ extern "C" void RequestTransition(SW *sw, void *level, int spawnId, int spawnPar
 
 extern "C" void UpdateLo(LO *plo);
 
-extern "C" u8 B_002F66B0[]; /* the movie queue */
+extern "C" u8 g_mpeg[]; /* the movie queue */
 
 extern "C" void UpdateWarp(WARP *pwarp)
 {
@@ -228,8 +228,8 @@ extern "C" void UpdateWarp(WARP *pwarp)
         if (tWarp > 0.0f) {
             if (tWarp <= g_2dded0.t) {
                 for (int idesc = 0; idesc < pwarp->cdesc; idesc++)
-                    QueueMovie((CMpeg *)B_002F66B0, (const MOVIE *)pwarp->adesc[idesc]);
-                RequestTransition(&B_003DD490, (void *)pwarp->desc, pwarp->field_0x150, -1, pwarp->field_0x138 != 0 ? 0x20 : 0, pwarp->field_0x154);
+                    QueueMovie((CMpeg *)g_mpeg, (const MOVIE *)pwarp->adesc[idesc]);
+                RequestTransition(&g_sw, (void *)pwarp->desc, pwarp->field_0x150, -1, pwarp->field_0x138 != 0 ? 0x20 : 0, pwarp->field_0x154);
                 pwarp->tWarp = 0.0f;
             }
         }
@@ -238,7 +238,7 @@ extern "C" void UpdateWarp(WARP *pwarp)
     case 0:
     case 1:
     case 3: {
-        PO *ppoFocus = PpoSwFocusBase(&B_003DD490);
+        PO *ppoFocus = PpoSwFocusBase(&g_sw);
         if (ppoFocus != 0) {
             QW world = PosLoWorld(ppoFocus);
             pos.q = ConvertAloPos(0, pwarp, world);
@@ -282,19 +282,19 @@ extern "C" void ActivateSpawn(SPAWN *pspawn)
     WARP *apwarp[0x20];
     for (int ilink = 0; ilink < pspawn->clink; ilink++) {
         SPAWNLINK *plink = &pspawn->alink[ilink];
-        LO *ploObject = PloFindSwObject_thunk(&B_003DD490, 4, plink->oidObject, pspawn);
+        LO *ploObject = PloFindSwObject_thunk(&g_sw, 4, plink->oidObject, pspawn);
         if (ploObject != 0) {
-            LO *ploSource = PloFindSwObject_thunk(&B_003DD490, 4, plink->oidSource, pspawn);
+            LO *ploSource = PloFindSwObject_thunk(&g_sw, 4, plink->oidSource, pspawn);
             if (ploSource != 0) ploObject->SetPosMatFromLo(ploSource);
         }
     }
-    TriggerRsmg(&B_003DD490, pspawn->crsmg, pspawn->arsmg, pspawn, 1);
-    ApplyTaskStateRequests(B_002DEB30, pspawn->ctask, (struct TASKSTATEREQUEST *)pspawn->atask, (struct JOB *)pspawn);
-    int cwarp = CploFindSwObjectsByClass(&B_003DD490, 5, 0x1A, 0, 0x20, (LO **)apwarp);
+    TriggerRsmg(&g_sw, pspawn->crsmg, pspawn->arsmg, pspawn, 1);
+    ApplyTaskStateRequests(g_jobmgr, pspawn->ctask, (struct TASKSTATEREQUEST *)pspawn->atask, (struct JOB *)pspawn);
+    int cwarp = CploFindSwObjectsByClass(&g_sw, 5, 0x1A, 0, 0x20, (LO **)apwarp);
     for (int iwarp = cwarp - 1; iwarp >= 0; iwarp--) {
         if (apwarp[iwarp]->state != 2) Warp_SetState(apwarp[iwarp], 0);
     }
-    SetResetFlag__FP2CM(&B_002DDF40);
+    SetResetFlag__FP2CM(&g_cm);
     pspawn->HandleSpliceEvent(5, 0, 0, 0, 0);
 }
 
@@ -304,12 +304,12 @@ extern "C" int FAddRsmg__FP4RSMGiPii3OIDN24(void *unused, RSMG *arsmg, int crsmg
 extern "C" void Spawn_AddRsmg(SPAWN *pspawn, int oid1, int oid2, int oid3, int oid4)
 {
     if (oid1 != 0)
-        FAddRsmg__FP4RSMGiPii3OIDN24(&B_003DD490, (RSMG *)pspawn->arsmg, 4, &pspawn->crsmg, oid1, oid2, oid3, oid4);
+        FAddRsmg__FP4RSMGiPii3OIDN24(&g_sw, (RSMG *)pspawn->arsmg, 4, &pspawn->crsmg, oid1, oid2, oid3, oid4);
 }
 
 extern "C" void Spawn_AddTask(SPAWN *pspawn, int oid, int state)
 {
-    func_00161F10(B_002DEB30, pspawn->atask, 4, &pspawn->ctask, oid, state);
+    func_00161F10(g_jobmgr, pspawn->atask, 4, &pspawn->ctask, oid, state);
 }
 
 
@@ -344,27 +344,27 @@ extern "C" void func_002289D0(BRK *pbrk)
 }
 
 
-extern "C" s32 B_002DD2E0;
+extern "C" s32 g_cinitSlotheapPair;
 
-extern "C" s32 B_002DD2E4;
+extern "C" s32 g_cinitSlotheapVarb;
 
-extern "C" s32 B_002DD2E8;
+extern "C" s32 g_cinitSlotheapFrame;
 
-extern "C" s32 B_002DD2EC;
+extern "C" s32 g_cinitSlotheapProc;
 
-extern "C" s32 B_002DD2F0;
+extern "C" s32 g_cinitSlotheapSidebag;
 
-extern "C" s32 B_002DD2F4;
+extern "C" s32 g_cinitSlotheapMethod;
 
 extern "C" void CreateSharedSlotheaps_2289f0(int fInit, int idMask)
 {
     if (idMask == 0xFFFF && fInit != 0) {
-        if (++B_002DD2E0 == 1) CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
-        if (++B_002DD2E4 == 1) CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
-        if (++B_002DD2E8 == 1) CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
-        if (++B_002DD2EC == 1) CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
-        if (++B_002DD2F0 == 1) CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
-        if (++B_002DD2F4 == 1) CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+        if (++g_cinitSlotheapPair == 1) CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);
+        if (++g_cinitSlotheapVarb == 1) CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapFrame == 1) CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, 0x10);
+        if (++g_cinitSlotheapProc == 1) CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapSidebag == 1) CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, 0x10);
+        if (++g_cinitSlotheapMethod == 1) CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, 0x10);
     }
 }
 

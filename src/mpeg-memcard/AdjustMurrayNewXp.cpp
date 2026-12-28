@@ -6,7 +6,7 @@
 extern "C" {
 extern float D_002C0A38;
 extern float D_002C3C60[];
-extern char B_003DD490[];
+extern char g_sw[];
 struct STEP;
 void AdjustStepNewXp(STEP *pstep, XP *pxp, int iside);
 void AdjustJtZapNewXp(void *, void *, int);
@@ -43,8 +43,8 @@ extern "C" void AdjustMurrayNewXp(MURRAY *pmurray, XP *pxp, int iside)
     case MURRAYS_Flop:
         if (pmurray->field_0x13D8 == 1) {
             if (0.7f < D_002C3C60[iside] * pxp->vecNormal.z) {
-                void *pmq = CloneMqList((SW *)B_003DD490, pxp);
-                PrependMqList(B_003DD490, (XP *)pmq, &pmurray->field_0x13E4);
+                void *pmq = CloneMqList((SW *)g_sw, pxp);
+                PrependMqList(g_sw, (XP *)pmq, &pmurray->field_0x13E4);
             }
         }
         break;

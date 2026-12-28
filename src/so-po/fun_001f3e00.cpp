@@ -5,7 +5,7 @@
 #include "sly2.h"
 #ifndef __mips__
 #include "sw.h"
-extern SW B_003DD490;
+extern SW g_sw;
 #endif
 /* SO::Slot49 takes an int; it is called here without one, through a view of the object's table */
 struct VTSLOT49 { u8 unknown_0x0[0x188]; short delta; void (*fn)(void *); };
@@ -18,7 +18,7 @@ void RemoveAloFromRenderTree(SO *pso);
 #ifdef __mips__
 extern char B_003E11AC[];
 #else
-#define B_003E11AC ((char *)&B_003DD490.dlOxaWorld)
+#define B_003E11AC ((char *)&g_sw.dlOxaWorld)
 #endif
 }
 extern "C" void func_001F3E00(SO *palo)

@@ -2,7 +2,7 @@
 #include "subtitle.h"
 
 struct SW;
-extern struct SW B_003DD490;
+extern struct SW g_sw;
 
 char *PchzStringFromId(struct SW *psw, s32 id);
 char *strcpy(char *, const char *);
@@ -15,5 +15,5 @@ void func_002277D0(struct SUBTITLE *psubtitle, char *pchDestination) {
         *pchDestination = 0;
         return;
     }
-    strcpy(pchDestination, PchzStringFromId(&B_003DD490, sid));
+    strcpy(pchDestination, PchzStringFromId(&g_sw, sid));
 }

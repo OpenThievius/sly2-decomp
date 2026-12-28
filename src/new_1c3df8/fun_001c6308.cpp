@@ -16,8 +16,8 @@ struct LO;
 s128 PosLoWorld(LO *plo);
 struct LO;
 QW bevy_camera_follow_track_heading_weight(LO *from, LO *to, QW vector);
-extern SW B_003DD490;
-extern CM B_002DDF40;
+extern SW g_sw;
+extern CM g_cm;
 extern const QW D_002C0D80;
 extern const float D_FLT_002C0D90;
 }
@@ -35,7 +35,7 @@ extern "C" void func_001C6308(DPRIZE *pdprize)
     if (pdprize->field_0x1A0 <= 0.0f)
         return;
     QW heading = bevy_camera_follow_track_heading_weight(pdprize, 0, D_002C0D80);
-    CM *pcm = &B_002DDF40;
+    CM *pcm = &g_cm;
     int fSide = LaneXMoved(DotProduct(heading, pcm->mat.row[1])) < 0.0f;
     if (fSide != pdprize->fGlintSide) {
         if (GRandInRange(0.0f, 1.0f) < pdprize->field_0x1A0) {
@@ -46,7 +46,7 @@ extern "C" void func_001C6308(DPRIZE *pdprize)
                 else
                     pso = (SO *)pdprize->aoidploGlint[2].plo;
                 if (pso != 0) {
-                    GLINT *prip = (GLINT *)CreateEffect(&B_003DD490, RIPKIND_FACING, 0);
+                    GLINT *prip = (GLINT *)CreateEffect(&g_sw, RIPKIND_FACING, 0);
                     if (prip != 0) {
                         pdprize->tGlint = g_2dded0.t;
                         prip->Slot1(PosLoWorld(pso), 1.0f, 0);

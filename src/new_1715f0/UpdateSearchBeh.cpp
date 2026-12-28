@@ -6,16 +6,16 @@
 #include "stepguard.h"
 #include "goals.h"
 extern "C" {
-s32 func_001EF0A8(GOAL *goal);
+s32 Goal_FHasActiveLinked(GOAL *goal);
 s32 FGoalAnimDone(struct GOALANIM *goal);
 int func_00209098(STEPGUARD *pguard);
 struct GUARDHEADING;
-void func_00209818(struct GUARDHEADING *pheading, f32 radTarget);
+void SetGuardHeadingRad(struct GUARDHEADING *pheading, f32 radTarget);
 int func_00172658(GOAL *pgoal);
 QW func_00172760(GOALSEARCH *);
 void func_00172560(GOALSEARCH *);
 void func_00172F10(GOALSEARCH *);
-void func_002562A8(GOALTARGET *ptarget);
+void ClearGoalTarget(GOALTARGET *ptarget);
 void SetGoalTarget(GOALGOTO *pgoal, GOALTARGET *ptarget);
 s32 GoalGoto_FArrived(struct GOALGOTO *pgoal);
 s32 GoalGoto_FBlocked(GOALGOTO *pgoal);
@@ -27,8 +27,8 @@ float atan2f(float, float);
 
 extern "C" void UpdateSearchBeh(GOALSEARCH *search)
 {
-    func_001EEF98(search);
-    while (!func_001EF0A8(search)) {
+    Goal_Update(search);
+    while (!Goal_FHasActiveLinked(search)) {
         int state = search->state;
         switch (state) {
         case 0:
@@ -44,7 +44,7 @@ extern "C" void UpdateSearchBeh(GOALSEARCH *search)
                 } else {
                     QW pos = func_00172760(search);
                     GOALTARGET target;
-                    func_002562A8(&target);
+                    ClearGoalTarget(&target);
                     target.pos = pos;
                     SetGoalTarget((GOALGOTO *)search->pgoalChild, &target);
                 }
@@ -69,7 +69,7 @@ extern "C" void UpdateSearchBeh(GOALSEARCH *search)
             } else {
                 QW offset = VectorSub(func_00172760(search), PosLoWorld(search->pstep));
                 void *pheading = &((STEPGUARD *)search->pstep)->heading;
-                func_00209818((struct GUARDHEADING *)pheading, atan2f(LaneYInGeneralRegister(offset), LaneX(offset)));
+                SetGuardHeadingRad((struct GUARDHEADING *)pheading, atan2f(LaneYInGeneralRegister(offset), LaneX(offset)));
             }
             break;
         case 3:

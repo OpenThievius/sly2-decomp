@@ -33,7 +33,7 @@ struct JTZAP;
 void ZapContinue(JTZAP *zap);
 void CarryThrow_SetState(CARRYTHROW *pcarry, int state);
 void CarryThrow_Launch(CARRYTHROW *pcarry);
-QW func_00204E38(float t, void *plo, ASEGA *asega);
+QW VelLoFromAsega(float t, void *plo, ASEGA *asega);
 struct LO;
 s128 PosLoWorld(LO *plo);
 struct BASIC;
@@ -48,7 +48,7 @@ void SetSwGuardsFrozen(SW *sw, int frozen);
 void SetSwGuardsMode(void *, int);
 struct CLONEPOOL;
 LO *PloLeaseCloneObject(CLONEPOOL *ppool, int fTakeInWorld);
-void func_001A58D0(LO *plo, LO *ploParent, int grf);
+void AttachLo(LO *plo, LO *ploParent, int grf);
 void HitFx_Remove(HITFX *);
 struct CARRYPART;
 struct SO;
@@ -59,7 +59,7 @@ void UnsubscribeLoObject(BASIC *plo, BASIC *ploTarget);
 void GoalStack_HandleMessage(void *, int, void *);
 struct PO;
 void HandlePoMessage(PO *ppo, int msgid, void *pv);
-extern SW B_003DD490;
+extern SW g_sw;
 extern SLY *g_2e1e40;
 extern float g_2bcc94;
 }
@@ -67,7 +67,7 @@ extern float g_2bcc94;
 static inline void RemoveJtHitFx(JT *pjt)
 {
     DLI iterator;
-    PushDli(&iterator, &B_003DD490.dlHitfx);
+    PushDli(&iterator, &g_sw.dlHitfx);
     for (HITFX *pfx = (HITFX *)PvFirst(&iterator); pfx != 0; pfx = (HITFX *)PvStep(&iterator)) {
         if (pfx->level == 4 && pfx->source == (LO *)pjt)
             HitFx_Remove(pfx);
@@ -104,7 +104,7 @@ extern "C" void HandleJtMessage(JT *pjt, int msg, void *pv)
             break;
         switch (pmsg->event) {
         case EVENT_TAKE_VELOCITY: {
-            QW velocity = func_00204E38(pmsg->arg, pjt, sender);
+            QW velocity = VelLoFromAsega(pmsg->arg, pjt, sender);
             VectorHolder scale = VectorHolderFromFloat(-1.0f);
             pjt->velGoal = VectorScaleX(velocity, scale.m_q);
             QW *rows = (QW *)&pjt->matHeading;
@@ -149,17 +149,17 @@ extern "C" void HandleJtMessage(JT *pjt, int msg, void *pv)
                 SpendJtGadgetPower(pjt, pjt->field_0x9BC);
                 switch (pjt->field_0x9BC) {
                 case 14:
-                    SetSwGuardsFrozen(&B_003DD490, 1);
+                    SetSwGuardsFrozen(&g_sw, 1);
                     break;
                 case 21:
-                    SetSwGuardsMode(&B_003DD490, 0x15);
+                    SetSwGuardsMode(&g_sw, 0x15);
                     break;
                 case 23: {
                     void *clone = PloLeaseCloneObject((CLONEPOOL *)g_2e1e40->field_0x2010, 0);
                     if (clone != 0)
-                        func_001A58D0((LO *)clone, 0, 3);
+                        AttachLo((LO *)clone, 0, 3);
                     RemoveJtHitFx(pjt);
-                    B_003DD490.tNoticeNext = g_2dded0.t + g_2bcc94;
+                    g_sw.tNoticeNext = g_2dded0.t + g_2bcc94;
                     break;
                 }
                 }

@@ -12,9 +12,9 @@ struct DMAS;
 extern int B_003D3980;      // the buffer mode, 0 for none
 extern int g_2deb1c;        // the semaphore that counts frames free to build
 extern unsigned B_002DEB10; // the next frame to build
-extern FRM B_002DEA50[FRAME_COUNT];
+extern FRM g_afrm[FRAME_COUNT];
 extern FRM *g_2dea4c;       // the frame being built
-extern char B_002DEA00[];   // its GIF stream
+extern char g_gifsFrame[];   // its GIF stream
 extern char g_2dea28[];     // its VIF stream
 extern char B_002DF740[];   // the packet that sets the drawing environment (BuildAllDrawEnvGifs)
 extern "C" void WaitSema(int);
@@ -30,16 +30,16 @@ void OpenFrame__Fv()
     WaitSema(g_2deb1c);
     unsigned index = B_002DEB10;
     B_002DEB10 = index + 1;
-    g_2dea4c = &B_002DEA50[index];
+    g_2dea4c = &g_afrm[index];
     if (B_002DEB10 >= FRAME_COUNT) B_002DEB10 = 0;
     ClearPendingFrame(g_2dea4c);
     FRM *frame = g_2dea4c;
-    frame->field_0x4C = B_002DDF40.field_0x14;
+    frame->field_0x4C = g_cm.field_0x14;
     frame->grf = FRAME_GRF_BLEND_PREVIOUS;
     frame->grfFontLoaded = 0;
     frame->pqwVifSend = 0;
-    AllocStatic__4DMASiP2QW(B_002DEA00, frame->cqwGifBuffer, frame->pqwGifBuffer);
+    AllocStatic__4DMASiP2QW(g_gifsFrame, frame->cqwGifBuffer, frame->pqwGifBuffer);
     AllocStatic__4DMASiP2QW(g_2dea28, g_2dea4c->cqwVifBuffer, g_2dea4c->pqwVifBuffer);
-    AddDmaRefs__4DMASiP2QW(B_002DEA00, DRAW_ENVIRONMENT_QUADWORDS, (QW *)B_002DF740);
-    AddDmaCnt__4DMAS(B_002DEA00);
+    AddDmaRefs__4DMASiP2QW(g_gifsFrame, DRAW_ENVIRONMENT_QUADWORDS, (QW *)B_002DF740);
+    AddDmaCnt__4DMAS(g_gifsFrame);
 }

@@ -39,7 +39,7 @@ extern float D_002C4100;
 extern float D_002C4104;
 extern QW g_2a2dc0;
 }
-extern SW B_003DD490;
+extern SW g_sw;
 static inline float GMax(float a, float b)
 {
     return a >? b;
@@ -90,7 +90,7 @@ extern "C" void CarryThrow_UpdateArc(CARRYTHROW *pcarry, int fLimitRate)
     int papso;
     QW posMin = VectorMiniXyz(posApex, posEnd);
     QW posMax = VectorMaxXyz(posApex, posEnd);
-    bevy_camera_follow_push_out(&B_003DD490, VectorMiniXyz(posLaunch, posMin), VectorMaxXyz(posLaunch, posMax), (void *)func_0021FB18, pcarry->pso->poxa, &cpso, &papso);
+    bevy_camera_follow_push_out(&g_sw, VectorMiniXyz(posLaunch, posMin), VectorMaxXyz(posLaunch, posMax), (void *)func_0021FB18, pcarry->pso->poxa, &cpso, &papso);
     pcarry->velocity = velocity;
 
     VECTOR aposArc[30];

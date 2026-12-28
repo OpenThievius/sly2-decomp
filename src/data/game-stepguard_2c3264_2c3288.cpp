@@ -12,7 +12,7 @@ typedef struct LOOT {
 } LOOT;
 
 // data-ok: typed from GetLootRowPrice, GetLootRowName and ShopMenu_Update
-LOOT D_002C3288[64] = {
+LOOT g_alootrow[64] = {
     {11, 228, 1114},
     {19, 229, 1115},
     {27, 230, 1116},

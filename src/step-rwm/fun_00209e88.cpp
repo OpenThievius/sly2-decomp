@@ -4,10 +4,10 @@
 extern "C" {
 s32 FIsGuardInSgs(STEPGUARD *, s32);
 void func_0017A8C8(GOAL *, s32);
-GOAL *func_00205458(STEPGUARD *, s32);
+GOAL *FindStepGoal(STEPGUARD *, s32);
 void func_00209E88(STEPGUARD *pguard) {
     if ((FIsGuardInSgs(pguard, 0x16) != 0) || (FIsGuardInSgs(pguard, 0x12) != 0)) {
-        func_0017A8C8(func_00205458(pguard, GOALCID_B0), 1);
+        func_0017A8C8(FindStepGoal(pguard, GOALCID_B0), 1);
     }
 }
 }

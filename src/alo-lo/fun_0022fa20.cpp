@@ -9,7 +9,7 @@ void AddAloToRenderTree(SO *pso);
 void ReinsertSwRoot(SW *, sptr);
 struct SO;
 void RemoveAloFromRenderTree(SO *pso);
-extern SW B_003DD490;
+extern SW g_sw;
 
 void func_0022FA20(SO *pso)
 {
@@ -20,7 +20,7 @@ void func_0022FA20(SO *pso)
             AddAloToRenderTree(pso);
         }
         if (pso->psoParent == 0) {
-            ReinsertSwRoot(&B_003DD490, pso->proot);
+            ReinsertSwRoot(&g_sw, pso->proot);
         }
     }
 }

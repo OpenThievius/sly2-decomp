@@ -49,7 +49,7 @@ struct SO : LO {
 
     /* 0x50 */ s32 cxf;        /* reader: SetSoParent (self and its parent) */
     /* 0x54 */ struct XF *axf; /* readers: SetSoParent (an array of 0x100-byte items: XF's size), func_001F4010 (SO slot 37: multiplies its mat, sets generation) */
-    /* 0x58 */ struct XF *pxfLinear;   /* Carry_Attach, ProjectSoTransform, func_001F8F80, func_001CD308 */
+    /* 0x58 */ struct XF *pxfLinear;   /* Carry_Attach, ProjectSoTransform, func_001F8F80, Carry_PutDown */
     /* 0x5C */ struct XF *pxfAngular;  /* the same functions */
     /* 0x60 */ struct XF *pxfRoot;     /* GetSoCpdefi, func_001F4898, func_001F4930 */
     /* 0x64 */ DL dlChild;             /* InitSo: InitDl(&dlChild, 0x24); func_001CB518, func_001CB5D0, func_001F3CC8 walk it */
@@ -62,7 +62,7 @@ struct SO : LO {
     u8 unknown_0xD8[0x4];
     /* 0xDC */ struct FRAGMENTNODE *pfragmentFirst; /* func_0021BD18 walks the list */
     /* 0xE0 */ s32 cgeom;              /* ProjectSoTransform, RemoveSoGeomFromOxa (elements of 0xB0 bytes) */
-    /* 0xE4 */ struct GEOM *ageom;     /* the same functions, PpartFindAlo, func_001F7A68 (as PART) */
+    /* 0xE4 */ struct GEOM *ageom;     /* the same functions, PpartFindAlo, SetSoImpactKind (as PART) */
     /* 0xE8 */ struct PHYS *pphys;     /* include/phys.h; FIsSoLocked, ProjectSoTransform, TranslateSoToPos, UpdateSo and others */
     /* 0xEC */ struct OXA *poxa;       /* GetSoNoXpsAll, FFilterSensorSight, RecalcSoLocked and others; func_001F7410 and
                                        func_001F7950 read the same object (+0x6C) as PHYS */
@@ -128,7 +128,7 @@ void AddSoGeomsToOxa(SO *pso);
 void DiscardSoXps(SO *pso);
 void RemoveAloFromRenderTree(SO *pso);
 void func_001F2500(SO *pso);
-void func_001F37C8(SO *so, PATHZONE *region);
+void SetSoPathzone(SO *so, PATHZONE *region);
 void func_001F3C10(SO *pso);
 void func_001F4BA8(SO *pso);
 void func_001F6A68(SO *pso);

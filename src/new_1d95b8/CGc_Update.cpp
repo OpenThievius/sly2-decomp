@@ -29,19 +29,19 @@ struct MENU;
 extern "C" void BusyMenu_Update(MENU *menu);
 extern "C" void Menu_Update(MENU *menu);
 extern "C" void TitleMenu_Update(void *);
-extern int B_002DFBC4;
-extern JOY B_002DFC00;
-extern JOY B_002E0D00;
-extern char B_002E6550[];
-extern char B_002E65A0[];
+extern int g_grfPadSelect;
+extern JOY g_joy;
+extern JOY g_joyIdle;
+extern char g_memcardmenu[];
+extern char g_busymenu[];
 extern char B_003D9E80[];
-extern char B_003D9ED0[];
-extern char B_003DA0C0[];
-extern char B_003DA0F0[];
-extern char B_003DA150[];
-extern char B_003DA3C0[];
+extern char g_pausemenu[];
+extern char g_hudlabel[];
+extern char g_gadgetmenu[];
+extern char g_shopmenu[];
+extern char g_jobmenu[];
 extern char B_003DA4F0[];
-extern char B_003DA530[];
+extern char g_titlemenu[];
 extern char B_00443740[];
 extern char B_002DDEC0[];
 extern int g_2dfbc0;
@@ -51,14 +51,14 @@ extern int g_2dfbc0;
 extern "C" void CGc_Update(DL *dl)
 {
     JOY *joy;
-    if (B_002DFBC4 & 8) {
+    if (g_grfPadSelect & 8) {
         if (g_2dded0.rate == 0.0f || g_2dded0.t / g_2dded0.rate > 0.1f)
             ClearPadSelectFlags(8);
     }
     if (g_2dfbc0 & 2)
-        joy = &B_002DFC00;
+        joy = &g_joy;
     else
-        joy = &B_002E0D00;
+        joy = &g_joyIdle;
     if (FJoyButtonPressed(joy, JOYBTN_Start)) {
         if (!OpenPauseMenu(0))
             ForgetPadButtons(joy, JOYBTN_Start);
@@ -70,16 +70,16 @@ extern "C" void CGc_Update(DL *dl)
         if (empty && idle)
             OpenPauseMenu(0);
     }
-    PauseMenu_Update((PAUSEMENU *)B_003D9ED0);
-    ShopMenu_Update((SHOPMENU *)B_003DA150);
-    GadgetMenu_Update((GADGETMENU *)B_003DA0F0);
+    PauseMenu_Update((PAUSEMENU *)g_pausemenu);
+    ShopMenu_Update((SHOPMENU *)g_shopmenu);
+    GadgetMenu_Update((GADGETMENU *)g_gadgetmenu);
     UpdateCodes((CODELIST *)B_002DDEC0);
     UpdateScreenWipe((SCREENWIPE *)B_00443740);
     UpdateMeter((METER *)B_003D9E80);
-    UpdateHudLabel((HUDLABEL *)B_003DA0C0);
-    JobMenu_Update((JOBMENU *)B_003DA3C0);
-    MemcardMenu_Update((MEMCARDMENU *)B_002E6550);
-    BusyMenu_Update((MENU *)B_002E65A0);
+    UpdateHudLabel((HUDLABEL *)g_hudlabel);
+    JobMenu_Update((JOBMENU *)g_jobmenu);
+    MemcardMenu_Update((MEMCARDMENU *)g_memcardmenu);
+    BusyMenu_Update((MENU *)g_busymenu);
     Menu_Update((MENU *)B_003DA4F0);
-    TitleMenu_Update(B_003DA530);
+    TitleMenu_Update(g_titlemenu);
 }

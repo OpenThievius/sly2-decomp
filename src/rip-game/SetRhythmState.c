@@ -7,7 +7,7 @@
 
 void ClearHandsOff(void *, s32);
 void SetHandsOff(void *, s32);
-extern char B_003DD490[];
+extern char g_sw[];
 
 /* Changes what the game is doing and drops its cues; the player has no control while it demonstrates. */
 void SetRhythmState(struct RHYTHM *rhythm, s32 mode) {
@@ -16,13 +16,13 @@ void SetRhythmState(struct RHYTHM *rhythm, s32 mode) {
     previousMode = rhythm->mode;
     if (previousMode != mode) {
         if (previousMode == RHYTHM_DEMONSTRATING) {
-            ClearHandsOff(B_003DD490, HANDS_OFF_ALL);
+            ClearHandsOff(g_sw, HANDS_OFF_ALL);
         }
         rhythm->mode = mode;
         rhythm->tMode = g_2dded0.t;
         rhythm->cnote = 0;
         if (mode == RHYTHM_DEMONSTRATING) {
-            SetHandsOff(B_003DD490, HANDS_OFF_ALL);
+            SetHandsOff(g_sw, HANDS_OFF_ALL);
         }
     }
 }

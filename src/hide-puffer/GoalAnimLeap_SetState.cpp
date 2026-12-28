@@ -15,14 +15,14 @@
 
 extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" {
-void func_0012E460(ACTVAL **);
+void ReleaseAct(ACTVAL **);
 struct ALO;
 struct SO;
 void RecalcSwOxfFilterForObject(SW *world, SO *object);
 void DiscardSoXps(SO *);
 void GoalAnim_SetState(GOALANIM *goal, s32 state);
 void func_0017AA78(GOALGRAB *, LEAD *, QW *, QW *);
-ACTVAL *func_0012DE58(SO *, XF *, int, float, QW, QW);
+ACTVAL *CreateXfActval(SO *, XF *, int, float, QW, QW);
 struct PO;
 PO *PpoSwFocusBase(SW *psw);
 struct JOY;
@@ -34,7 +34,7 @@ struct LO;
 s128 PosLoWorld(LO *plo);
 QW ConvertXfPos(XF *, XF *, QW);
 QW ConvertXfVec(XF *, XF *, QW);
-extern JOY B_002DFC00;
+extern JOY g_joy;
 extern float g_2be6fc;
 extern float g_2be700;
 extern float D_002BE704;
@@ -42,7 +42,7 @@ extern float D_002BE708;
 extern QW g_2a2dc0;
 }
 void SetSoMass(SO *, float);
-extern SW B_003DD490;
+extern SW g_sw;
 
 /* Leaves the old phase (light body, frozen animation), lets go of the target when the leap ends, then enters the new one.
    Phase 0 throws the guard at where the player will be: the horizontal way over the flight time plus an upward speed. */
@@ -60,7 +60,7 @@ extern "C" void GoalAnimLeap_SetState(GOALGRAB *pgoal, int state)
         break;
     }
     if ((u32)pgoal->phase < 2 && (u32)state >= 2) {
-        func_0012E460(&pgoal->pact);
+        ReleaseAct(&pgoal->pact);
         SetXfKind((SO *)pgoal->pstep, pgoal->pstep->pxfLinear, 2);
         SetXfKind((SO *)pgoal->pstep, pgoal->pstep->pxfAngular, 2);
     }
@@ -73,7 +73,7 @@ extern "C" void GoalAnimLeap_SetState(GOALGRAB *pgoal, int state)
         drivenAfter = 1;
     if (drivenBefore != drivenAfter) {
         pgoal->phase = state; /* the filter reads the new phase */
-        RecalcSwOxfFilterForObject(&B_003DD490, pgoal->pstep);
+        RecalcSwOxfFilterForObject(&g_sw, pgoal->pstep);
         DiscardSoXps(pgoal->pstep);
     }
     pgoal->phase = state;
@@ -97,13 +97,13 @@ extern "C" void GoalAnimLeap_SetState(GOALGRAB *pgoal, int state)
             float tLand = g_2dded0.t + g_2be700;
             QW pos = ConvertXfPos(0, pxf->pxfParent, posAim.q);
             QW vec = ConvertXfVec(0, pxf->pxfParent, vecAim.q);
-            pgoal->pact = func_0012DE58(pgoal->pstep, pxf, 0, tLand, pos, vec);
+            pgoal->pact = CreateXfActval(pgoal->pstep, pxf, 0, tLand, pos, vec);
         }
         pgoal->field_0x60 = lead.kind != 0 && ((JT *)pgoal->psoHeld)->field_0x10DC == GOAL_GUARD(pgoal);
         if (GOAL_GUARD(pgoal)->field_0x334) {
-            SO *pfocus = PpoSwFocusBase(&B_003DD490);
+            SO *pfocus = PpoSwFocusBase(&g_sw);
             if (pfocus && pgoal->psoHeld == pfocus)
-                StartPadRecordPattern(&B_002DFC00, 3, 0.15f);
+                StartPadRecordPattern(&g_joy, 3, 0.15f);
         }
         break;
     }

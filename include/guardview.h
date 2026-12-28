@@ -24,7 +24,7 @@ struct STEPVIEW {
     u8 unknown_0x154[0x54];
     /* 0x1A8 */ f32 radHeading;             /* STEP::radHeading: RotateStepToMat copies it into the controller */
     u8 unknown_0x1AC[0x4];
-    /* 0x1B0 */ struct MATRIX3Q matHeading; /* func_00209840 (GUARDHEADING's method) copies a rotation into it; STEP declares these bytes
+    /* 0x1B0 */ struct MATRIX3Q matHeading; /* SetGuardHeadingMat (GUARDHEADING's method) copies a rotation into it; STEP declares these bytes
                                                as unknown */
     u8 unknown_0x1E0[0x24];
     /* 0x204 */ s32 field_0x204;            /* STEP::field_0x204: func_00203FA0 sets it, func_002040F8 tests it */

@@ -1,7 +1,7 @@
 #include "sly2.h"
 #include "xf.h"
 #include "sw.h"
-extern SW B_003DD490;
+extern SW g_sw;
 #include "phys.h"
 #include "so.h"
 extern "C" {
@@ -15,7 +15,7 @@ s128 PosLoWorld(LO *plo);
 struct PATHZONE;
 PATHZONE *PpathzoneFindPos(QW pos, s32 fAllowDefault);
 struct PATHZONE;
-void func_001F37C8(SO *so, PATHZONE *region);
+void SetSoPathzone(SO *so, PATHZONE *region);
 }
 extern "C" void TranslateSoToPos(SO *pso, QW pos)
 {
@@ -55,7 +55,7 @@ extern "C" void TranslateSoToPos(SO *pso, QW pos)
     XF *pxf = pso->pxfLinear;
     __as__6VECTORG9VU_VECTOR(&pxf->mat.row[3], l.inverse.row[3]);
     pxf->mat.mat[3][3] = 1.0f;
-    int gen = ++B_003DD490.generation;
+    int gen = ++g_sw.generation;
     pso->pxfLinear->generation = gen;
     pso->UpdateXfWorldHierarchy();
     DiscardSoXps(pso);
@@ -65,5 +65,5 @@ extern "C" void TranslateSoToPos(SO *pso, QW pos)
     if (pso->pphys != 0)
         pregion = (void *)pso->pphys->plink;
     if (pregion != 0)
-        func_001F37C8(pso, PpathzoneFindPos(PosLoWorld(pso), 1));
+        SetSoPathzone(pso, PpathzoneFindPos(PosLoWorld(pso), 1));
 }

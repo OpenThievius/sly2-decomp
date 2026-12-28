@@ -40,7 +40,7 @@ int ClsgClipEdgeToBsp(BSP *, BSP *pbspMax, QW pos0, QW pos1, int clsgMax, LSG *a
 QW TransformPlane(MATRIX4 *, QW plane);
 void PxpAdd(SW *, GEOM *, GEOM *, QW, QW, int, int, int, float, void **);
 QW *func_002564C0(QW *);
-extern SW B_003DD490;
+extern SW g_sw;
 extern QW g_2a2dc0;
 extern QW D_002C2150[5];
 }
@@ -303,6 +303,6 @@ extern "C" void func_001D3450(VEHICLE *pvehicle, VEHICLEWHEEL *pwheel, GEOM *pge
         QW normal;
         func_002564C0(&normal);
         normal = planeWheel;
-        PxpAdd(&B_003DD490, pvehicle->ageom, pgeomOther, posContact, normal, 10, 0, 0, gLiftBest, ppxpFirst);
+        PxpAdd(&g_sw, pvehicle->ageom, pgeomOther, posContact, normal, 10, 0, 0, gLiftBest, ppxpFirst);
     }
 }

@@ -68,10 +68,10 @@ void StepHubState_1D72A8(HUB *, int);
 s32 UpdateJoyNavX(JOY *self);
 void UpdateSo(SO *pso);
 extern char B_002DE2E0[];
-extern JOY B_002DFC00;
-extern JOY B_002E0D00;
-extern SHOPMENU B_003DA150;
-extern SW B_003DD490_1D72A8;
+extern JOY g_joy;
+extern JOY g_joyIdle;
+extern SHOPMENU g_shopmenu;
+extern SW g_sw_1D72A8;
 extern int g_2dfbc0;
 
 /* while the hub is active: the stick steps the selection, a door's button opens the selected door */
@@ -80,17 +80,17 @@ void UpdateHub(HUB *hub)
     UpdateSo(hub);
     if (hub->state != HUBSTATE_Inactive) {
         if (hub->state == HUBSTATE_Active && hub->sma != 0 && FActiveCplcy(B_002DE2E0) == 0) {
-            JOY *joy = g_2dfbc0 & 2 ? &B_002DFC00 : &B_002E0D00;
+            JOY *joy = g_2dfbc0 & 2 ? &g_joy : &g_joyIdle;
             int nav = UpdateJoyNavX(joy);
             if (nav == 0) {
                 for (int index = 0; index < hub->centry; index++) {
                     HUBENTRY *entry = &hub->entry[index];
                     if (entry->sma == GetSmaCur(hub->sma) && FJoyButtonPressed(joy, entry->button) && entry->oid != -1) {
                         if (entry->oid == HUB_OID_SHOP) {
-                            ShopMenu_SetPage(&B_003DA150, SHOPPAGE_Gadgets);
+                            ShopMenu_SetPage(&g_shopmenu, SHOPPAGE_Gadgets);
                             break;
                         }
-                        LO *found = PloFindSwObject_thunk(&B_003DD490_1D72A8, 4, entry->oid, hub);
+                        LO *found = PloFindSwObject_thunk(&g_sw_1D72A8, 4, entry->oid, hub);
                         if (found != 0) {
                             StartJsg((JSG *)found, 0);
                             break;
@@ -130,7 +130,7 @@ struct NOTIFY_OBJECT : SO {
     virtual void Notify(int message);
 };
 
-extern "C" SW B_003DD490;
+extern "C" SW g_sw;
 
 extern "C" int g_2dfbc0;
 
@@ -150,9 +150,9 @@ extern "C" void bevy_player_p18_gadget_refill(JT *pjt, int fForce);
 
 extern "C" void ResetPadStepRepeat(JOY *joy);
 
-extern "C" CRef func_001D8A38(const char *first, ...);
+extern "C" CRef GetSaveValueByName(const char *first, ...);
 
-extern "C" void func_001F1448(SM *psm, ALO *paloRoot, int oidInitial, int grfapl, SMA **ppsma);
+extern "C" void ReplaceSma(SM *psm, ALO *paloRoot, int oidInitial, int grfapl, SMA **ppsma);
 
 /* enters or leaves the active state; entering it readies the players, tells the objects of class 0x64, removes those of class 0x4F and
    picks the state of the machine to show */
@@ -164,32 +164,32 @@ void SetHubState(HUB *hub, int state)
     if (hub->state == state)
         return;
     if (hub->state == HUBSTATE_Active) {
-        func_001F1448(0, (ALO *)hub, -1, 0, &hub->sma);
+        ReplaceSma(0, (ALO *)hub, -1, 0, &hub->sma);
         hub->HandleSpliceEvent(6, 0, 0, 0, 0);
     }
     hub->state = state;
     if (state != HUBSTATE_Active)
         return;
-    JOB *job = B_003DD490.pjobCurrent;
+    JOB *job = g_sw.pjobCurrent;
     if (job && job->field_0x74 == 0)
         bevy_jobs_162e38(job);
-    int count = CploFindSwObjectsByClass(&B_003DD490, 5, CID_JT, 0, 3, players);
+    int count = CploFindSwObjectsByClass(&g_sw, 5, CID_JT, 0, 3, players);
     for (int index = 0; index < count; index++) {
         LO *player = players[index];
         DeliverJtLoot((JT *)player);
         bevy_player_p18_gadget_refill((JT *)player, 1);
     }
-    count = CploFindSwObjectsByClass(&B_003DD490, 0x105, 0x64, 0, 0x20, (LO **)notified);
+    count = CploFindSwObjectsByClass(&g_sw, 0x105, 0x64, 0, 0x20, (LO **)notified);
     for (int index = 0; index < count; index++)
         notified[index]->Notify(4);
-    count = CploFindSwObjectsByClass(&B_003DD490, 0x105, 0x4F, 0, 0x20, reset);
+    count = CploFindSwObjectsByClass(&g_sw, 0x105, 0x4F, 0, 0x20, reset);
     for (int index = 0; index < count; index++)
         reset[index]->Remove();
     int oid;
     if (hub->sm) {
         int oidSaved;
         {
-            CRef ref = func_001D8A38(RO_002A7878, 0);
+            CRef ref = GetSaveValueByName(RO_002A7878, 0);
             oidSaved = ref.m_tag.m_n;
         }
         if (IsmsFindSmOptional__FP2SM3OID(hub->sm, oidSaved) == -1)
@@ -199,9 +199,9 @@ void SetHubState(HUB *hub, int state)
     } else {
         oid = -1;
     }
-    func_001F1448(hub->sm, (ALO *)hub, oid, 0, &hub->sma);
+    ReplaceSma(hub->sm, (ALO *)hub, oid, 0, &hub->sma);
     StepHubState_1D7480(hub, 0);
-    ResetPadStepRepeat(g_2dfbc0 & 2 ? &B_002DFC00 : &B_002E0D00);
+    ResetPadStepRepeat(g_2dfbc0 & 2 ? &g_joy : &g_joyIdle);
     hub->HandleSpliceEvent(5, 0, 0, 0, 0);
 }
 
@@ -234,7 +234,7 @@ extern "C" int IsmsFindSmRequired__FP2SM3OID(SM *, int);
 
 extern "C" void SetSmaGoal__FP3SMA3OID(SMA *psma, int oid);
 
-extern "C" void func_001F1448_1D77D0(int, HUB *, int, int, SMA **);
+extern "C" void ReplaceSma_1D77D0(int, HUB *, int, int, SMA **);
 
 /* moves the machine to the next allowed state in the direction of step; step 0 keeps the current one if it is allowed, else looks forward */
 extern "C" void StepHubState(HUB *hub, int step)
@@ -260,7 +260,7 @@ extern "C" void StepHubState(HUB *hub, int step)
         if (step == 0) {
             step = 1;
         } else if (isms == ismsStart) {
-            func_001F1448_1D77D0(0, hub, -1, 0, &hub->sma);
+            ReplaceSma_1D77D0(0, hub, -1, 0, &hub->sma);
             return;
         }
     }
@@ -268,37 +268,37 @@ extern "C" void StepHubState(HUB *hub, int step)
 
 extern "C" {
 
-extern s32 B_002DD2E0;
+extern s32 g_cinitSlotheapPair;
 
-extern s32 B_002DD2E4;
+extern s32 g_cinitSlotheapVarb;
 
-extern s32 B_002DD2E8;
+extern s32 g_cinitSlotheapFrame;
 
-extern s32 B_002DD2EC;
+extern s32 g_cinitSlotheapProc;
 
-extern s32 B_002DD2F0;
+extern s32 g_cinitSlotheapSidebag;
 
-extern s32 B_002DD2F4;
+extern s32 g_cinitSlotheapMethod;
 
 void hub__static_initialization_and_destruction_0(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+        if (++g_cinitSlotheapPair == 1) {
+            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);
         }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapVarb == 1) {
+            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+        if (++g_cinitSlotheapFrame == 1) {
+            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, 0x10);
         }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapProc == 1) {
+            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+        if (++g_cinitSlotheapSidebag == 1) {
+            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+        if (++g_cinitSlotheapMethod == 1) {
+            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

@@ -8,7 +8,7 @@ struct JT;
 extern "C" {
 void bevy_player_p18_gadget_refill(JT *, int);
 void StartGameFromSave(SAVEDATA *);
-extern SW B_003DD490;
+extern SW g_sw;
 extern JT *g_2e1e40;
 extern JT *g_2dd5bc;
 extern JT *g_2f7900;
@@ -20,14 +20,14 @@ extern "C" void StartNewGame(void *pmenu)
 #ifdef VERSION_EU
     ((TITLEMENU *)pmenu)->fNewGamePending = 0;
 #endif
-    B_003D4A60.SetFloat(B_003DD490.psavepathDt, 0.0f);
+    g_savedata.SetFloat(g_sw.psavepathDt, 0.0f);
     if (g_2e1e40)
         bevy_player_p18_gadget_refill(g_2e1e40, 1);
     if (g_2dd5bc)
         bevy_player_p18_gadget_refill(g_2dd5bc, 1);
     if (g_2f7900)
         bevy_player_p18_gadget_refill(g_2f7900, 1);
-    StartGameFromSave(&B_003D4A60);
+    StartGameFromSave(&g_savedata);
 }
 
 #ifdef VERSION_EU
@@ -35,12 +35,12 @@ extern "C" void StartNewGame(void *pmenu)
 extern "C" {
 struct LO;
 LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
-void func_001A2C48(int *, int **);
+void GetLanguageSet(int *, int **);
 void *memset(void *, int, unsigned);
 void PauseMenu_Push(PAUSEMENU *, int, PAUSEITEM *, BLOT *, PAUSELABELS *);
 void SelectLanguage(PAUSEITEM *);
-extern int B_002E1E54;
-extern PAUSEMENU B_003D9ED0;
+extern int g_language;
+extern PAUSEMENU g_pausemenu;
 extern PAUSEITEM g_apauseitemLanguage[];
 extern int D_002C35B8[];
 extern PAUSELABELS D_002C35F0;
@@ -59,14 +59,14 @@ extern char *g_apchzDemoArguments[11];
 /* Opens the language page with the language in use first. */
 void TitleMenu_OpenLanguageMenu(TITLEMENU *menu)
 {
-    void *blot = PloFindSwObject_thunk(&B_003DD490, 5, 0x5D6, 0);
+    void *blot = PloFindSwObject_thunk(&g_sw, 5, 0x5D6, 0);
     if (blot != 0) {
         int clanguage;
         int *ailanguage;
-        func_001A2C48(&clanguage, &ailanguage);
+        GetLanguageSet(&clanguage, &ailanguage);
         int ilanguageCur = 0;
         for (int ilanguage = 0; ilanguage < clanguage; ilanguage++) {
-            if (ailanguage[ilanguage] == B_002E1E54) {
+            if (ailanguage[ilanguage] == g_language) {
                 ilanguageCur = ilanguage;
                 break;
             }
@@ -80,7 +80,7 @@ void TitleMenu_OpenLanguageMenu(TITLEMENU *menu)
             item->pfnActivate = SelectLanguage;
             item->kind = kind;
         }
-        PauseMenu_Push(&B_003D9ED0, clanguage, g_apauseitemLanguage, (BLOT *)blot, &D_002C35F0);
+        PauseMenu_Push(&g_pausemenu, clanguage, g_apauseitemLanguage, (BLOT *)blot, &D_002C35F0);
     }
 }
 

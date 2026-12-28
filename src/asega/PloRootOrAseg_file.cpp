@@ -33,9 +33,9 @@ extern "C" LO *PloRootOrAseg(ASEGA *pasega)
 /* what a label event posts */
 struct MSG { ASEGA *pasega; float tLocal; void *pv; };
 
-extern "C" SW B_003DD490;
-extern "C" CM B_002DDF40;
-extern "C" JOY B_002DFC00;
+extern "C" SW g_sw;
+extern "C" CM g_cm;
+extern "C" JOY g_joy;
 
 extern "C" LO *PloRootOrAseg_131290(ASEGA *);
 
@@ -98,19 +98,19 @@ extern "C" void HandleAsegaEvent(ASEGA *pasega, ASEGEVENT *pevt)
     }
     switch (pevt->eatyp) {
     case 0:
-        StartSwAmbSfx(&B_003DD490, ((int *)pevt->pv)[0], ((int *)pevt->pv)[1], ((int *)pevt->pv)[2], ((int *)pevt->pv)[3], pasega->paloRoot, ((float *)pevt->pv)[4], ((float *)pevt->pv)[5], ((float *)pevt->pv)[6], (LO *)PloRootOrAseg_131290(pasega), (sptr)paseg, (AMB **)&pasega->field_0x5C);
+        StartSwAmbSfx(&g_sw, ((int *)pevt->pv)[0], ((int *)pevt->pv)[1], ((int *)pevt->pv)[2], ((int *)pevt->pv)[3], pasega->paloRoot, ((float *)pevt->pv)[4], ((float *)pevt->pv)[5], ((float *)pevt->pv)[6], (LO *)PloRootOrAseg_131290(pasega), (sptr)paseg, (AMB **)&pasega->field_0x5C);
         break;
     case 1:
-        StopSwAmbSfx(&B_003DD490, (sptr)pevt->pv, (sptr)paseg, (AMB **)&pasega->field_0x5C);
+        StopSwAmbSfx(&g_sw, (sptr)pevt->pv, (sptr)paseg, (AMB **)&pasega->field_0x5C);
         break;
     case 2:
-        JoltCm(&B_002DDF40, (sptr)pevt->pv);
+        JoltCm(&g_cm, (sptr)pevt->pv);
         break;
     case 3:
-        StartPadRecordPattern_131290(&B_002DFC00, pevt->pv, pevt->g);
+        StartPadRecordPattern_131290(&g_joy, pevt->pv, pevt->g);
         break;
     case 4: {
-        void *obj = PloFindSwObject_thunk(&B_003DD490, 4, (sptr)pevt->pv, (LO *)PloRootOrAseg_131290(pasega));
+        void *obj = PloFindSwObject_thunk(&g_sw, 4, (sptr)pevt->pv, (LO *)PloRootOrAseg_131290(pasega));
         if (obj != 0) {
             switch (CidGetBasic((BASIC *)obj)) {
             case 0x6D:
@@ -135,7 +135,7 @@ extern "C" void HandleAsegaEvent(ASEGA *pasega, ASEGEVENT *pevt)
         break;
     case 7:
     case 8:
-        ShowHideLo(&B_003DD490, FlipIf(fReverse, pevt->eatyp == 7), (sptr)pevt->pv, PloRootOrAseg_131290(pasega), paseg, pevt->g);
+        ShowHideLo(&g_sw, FlipIf(fReverse, pevt->eatyp == 7), (sptr)pevt->pv, PloRootOrAseg_131290(pasega), paseg, pevt->g);
         break;
     case 11: {
         MSG msg;
@@ -154,27 +154,27 @@ extern "C" void HandleAsegaEvent(ASEGA *pasega, ASEGEVENT *pevt)
     case 17:
     {
         int *an = (int *)pevt->pv; float *ag = (float *)pevt->pv;
-        func_00210538(&B_003DD490, an[0], an[1], an[2], PloRootOrAseg_131290(pasega), paseg, ag[3]);
+        func_00210538(&g_sw, an[0], an[1], an[2], PloRootOrAseg_131290(pasega), paseg, ag[3]);
         break;
     }
     case 13:
     case 14:
-        ShowHideLoGlob(&B_003DD490, FlipIf(fReverse, pevt->eatyp == 13), (sptr)pevt->pv, pevt->n, (ALO *)pasega->paloRoot, (LO *)PloRootOrAseg_131290(pasega), (LO *)paseg);
+        ShowHideLoGlob(&g_sw, FlipIf(fReverse, pevt->eatyp == 13), (sptr)pevt->pv, pevt->n, (ALO *)pasega->paloRoot, (LO *)PloRootOrAseg_131290(pasega), (LO *)paseg);
         break;
     case 15:
     case 16:
-        EnableDisableLoPart(&B_003DD490, FlipIf(fReverse, pevt->eatyp == 15), (sptr)pevt->pv, pevt->n, (ALO *)pasega->paloRoot, (LO *)PloRootOrAseg_131290(pasega), (LO *)paseg);
+        EnableDisableLoPart(&g_sw, FlipIf(fReverse, pevt->eatyp == 15), (sptr)pevt->pv, pevt->n, (ALO *)pasega->paloRoot, (LO *)PloRootOrAseg_131290(pasega), (LO *)paseg);
         break;
     case 18:
-        ShowCountdownBlot(&B_003DD490, pasega->tLocal);
+        ShowCountdownBlot(&g_sw, pasega->tLocal);
         break;
     case 19:
-        HideCountdownBlot(&B_003DD490);
+        HideCountdownBlot(&g_sw);
         break;
     case 20:
     {
         int *an = (int *)pevt->pv; float *ag = (float *)pevt->pv;
-        SetEyesClosedByOid(&B_003DD490, an[0], an[1], PloRootOrAseg_131290(pasega), paseg, ag[2]);
+        SetEyesClosedByOid(&g_sw, an[0], an[1], PloRootOrAseg_131290(pasega), paseg, ag[2]);
         break;
     }
     case 21:
@@ -264,7 +264,7 @@ int FFindDlEntry(DL *pdl, void *pv);
 #ifdef __mips__
 extern s32 B_003E1218;
 #else
-#define B_003E1218 (*(s32 *)&(*(SW *)&B_003DD490).dlAsega)
+#define B_003E1218 (*(s32 *)&(*(SW *)&g_sw).dlAsega)
 #endif
 
 s32 FAsegaGone(ASEGA *asega) {
@@ -278,14 +278,14 @@ extern "C" s32 FAsegaGone_131990(ASEGA *);
 
 extern "C" void SetHandsOff(SW *psw, int grf);
 
-extern "C" SW B_003DD490_131990;
+extern "C" SW g_sw_131990;
 
 extern "C" void SetAsegaHandsOff(ASEGA *asega, s32 handsOff) {
     if (!FAsegaGone_131990(asega) && handsOff != asega->handsOff) {
         if (handsOff != 0) {
-            SetHandsOff(&B_003DD490_131990, 3);
+            SetHandsOff(&g_sw_131990, 3);
         } else {
-            ClearHandsOff(&B_003DD490_131990, 3);
+            ClearHandsOff(&g_sw_131990, 3);
         }
         asega->handsOff = handsOff;
     }
@@ -395,7 +395,7 @@ void DeactivateActseg(ACTASEG *actaseg) {
 
 void SetXfKind_131CD8(ALO *, XF *, int);
 
-extern "C" void func_0022C818(ALO *, XF *);
+extern "C" void ResetXfTimeRange(ALO *, XF *);
 
 extern "C" void GetActsegRotationGoal(ACTASEG *pact)
 {
@@ -406,7 +406,7 @@ extern "C" void GetActsegRotationGoal(ACTASEG *pact)
     } else {
         pact->act.pxf->sub = 0;
         SetXfKind_131CD8(pact->act.palo, pact->act.pxf, 0);
-        func_0022C818(pact->act.palo, pact->act.pxf);
+        ResetXfTimeRange(pact->act.palo, pact->act.pxf);
     }
 }
 
@@ -432,37 +432,37 @@ extern "C" void GetActsegPositionGoal(ACTASEG *pact, void *ppos, void *pvel, flo
 
 extern "C" {
 
-extern s32 B_002DD2E0;
+extern s32 g_cinitSlotheapPair;
 
-extern s32 B_002DD2E4;
+extern s32 g_cinitSlotheapVarb;
 
-extern s32 B_002DD2E8;
+extern s32 g_cinitSlotheapFrame;
 
-extern s32 B_002DD2EC;
+extern s32 g_cinitSlotheapProc;
 
-extern s32 B_002DD2F0;
+extern s32 g_cinitSlotheapSidebag;
 
-extern s32 B_002DD2F4;
+extern s32 g_cinitSlotheapMethod;
 
 void asega__static_initialization_and_destruction_0(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+        if (++g_cinitSlotheapPair == 1) {
+            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);
         }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapVarb == 1) {
+            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+        if (++g_cinitSlotheapFrame == 1) {
+            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, 0x10);
         }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapProc == 1) {
+            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+        if (++g_cinitSlotheapSidebag == 1) {
+            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+        if (++g_cinitSlotheapMethod == 1) {
+            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

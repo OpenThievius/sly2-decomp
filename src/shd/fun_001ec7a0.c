@@ -1,21 +1,21 @@
 #include "m2c_macros.h"
 
-extern s32 B_003DCFE8;
-extern void *B_003DCFEC;
-extern s32 B_003DCFF0;
-extern void *B_003DCFF4;
-extern s32 B_003DCFF8;
-extern void *B_003DCFFC;
+extern s32 g_cshd;
+extern void *g_ashd;
+extern s32 g_cbmp;
+extern void *g_abmp;
+extern s32 g_cpalette;
+extern void *g_apalette;
 extern s32 B_003DD000;
 extern void *B_003DD004;
 
 void func_001EC7A0(void) {
-    B_003DCFE8 = 0;
-    B_003DCFEC = 0;
-    B_003DCFF0 = 0;
-    B_003DCFF4 = 0;
-    B_003DCFF8 = 0;
-    B_003DCFFC = 0;
+    g_cshd = 0;
+    g_ashd = 0;
+    g_cbmp = 0;
+    g_abmp = 0;
+    g_cpalette = 0;
+    g_apalette = 0;
     B_003DD000 = 0;
     B_003DD004 = 0;
 }

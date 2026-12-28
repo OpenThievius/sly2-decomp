@@ -90,7 +90,7 @@ typedef struct SAVEDATA {
 #ifdef __cplusplus
     /* Setters of one save variable (gamesave.h defines them). They never read `this`
        (docs/contributing/exceptions.md, "save-data member helper"). */
-    inline void SetInt(SAVEPATH *path, s32 number); // this-ok: lone lui %hi(B_003D4A60) before the CRef copy
+    inline void SetInt(SAVEPATH *path, s32 number); // this-ok: lone lui %hi(g_savedata) before the CRef copy
     inline void SetBool(SAVEPATH *path, s32 fBool); // this-ok: same
     inline void SetFloat(SAVEPATH *path, f32 number); // this-ok: same
 #endif

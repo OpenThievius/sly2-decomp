@@ -2,8 +2,8 @@
 #include "clock.h"
 #include "sw.h"
 #include "cm.h"
-extern "C" SW B_003DD490;
-extern "C" CM B_002DDF40;
+extern "C" SW g_sw;
+extern "C" CM g_cm;
 extern "C" int IEpisodeCurrent();
 extern "C" void ShowCoinBlot(SW *);
 extern "C" void ShowClueBlot(SW *);
@@ -14,11 +14,11 @@ extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" void func_00140338(JT *pjt)
 {
     if (IEpisodeCurrent() != 0) {
-        ShowCoinBlot(&B_003DD490);
-        if (CploFindSwObjectsByClass(&B_003DD490, 0x605, 0x5F, 0, 0, 0) != 0)
-            ShowClueBlot(&B_003DD490);
+        ShowCoinBlot(&g_sw);
+        if (CploFindSwObjectsByClass(&g_sw, 0x605, 0x5F, 0, 0, 0) != 0)
+            ShowClueBlot(&g_sw);
         SetEmitterUnpositioned(NewEmitter(0x32), 0);
-        B_003DD490.tL3 = g_2dded0.t;
-        B_002DDF40.cplook.cActivate += 1;
+        g_sw.tL3 = g_2dded0.t;
+        g_cm.cplook.cActivate += 1;
     }
 }

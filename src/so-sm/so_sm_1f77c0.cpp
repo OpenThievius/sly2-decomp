@@ -27,7 +27,7 @@
 #include "stepguard.h"
 #ifndef __mips__
 #include "sw.h"
-extern "C" s32 B_003DD490;
+extern "C" s32 g_sw;
 #endif
 
 
@@ -78,7 +78,7 @@ extern "C" void SetAloInteract(SO *alo, unsigned mask, unsigned value)
 
 extern "C" SO *g_2f7900;
 
-extern "C" void func_001F7A68_1F7950(SO *, s64);
+extern "C" void SetSoImpactKind_1F7950(SO *, s64);
 
 extern "C" SO *PaloAbsorbWkr(WKR *);
 
@@ -94,7 +94,7 @@ extern "C" void func_001F7950(SO *pso)
     if (pso->poxa == 0) return;
     int kind = (int)(pso->grfso >> 24) & 3;
     if (kind == 0) return;
-    func_001F7A68_1F7950(pso, 0);
+    SetSoImpactKind_1F7950(pso, 0);
     WKR wkr;
     memset(&wkr, 0, sizeof(WKR));
     wkr.ploTarget = pso;
@@ -115,7 +115,7 @@ extern "C" void func_001F7950(SO *pso)
 // Sets the object's impact kind. For kind 2 its shapes without take flags take 0x10000 and deal the object's own damage; for the other kinds
 // the shapes with 0x10000 lose it and get damage -10
 // grftakNew, grftakOld and damage stay unset when kind is outside 0..3.
-extern "C" void func_001F7A68(SO *pso, s64 kind)
+extern "C" void SetSoImpactKind(SO *pso, s64 kind)
 {
     int grftakNew;
     int damage;
@@ -174,10 +174,10 @@ extern "C" {
 s32 PloFindSwObject_thunk(s32 *, s32, s32, s32);
 s32 PloNew(s32, s32, s32, s32);
 
-extern s32 B_003DD490;
+extern s32 g_sw;
 
 s32 func_001F7B98(s32 pso) {
-    s32 plo = PloFindSwObject_thunk(&B_003DD490, 2, 0x187, pso);
+    s32 plo = PloFindSwObject_thunk(&g_sw, 2, 0x187, pso);
     if (plo == 0) {
         plo = PloNew(0x12, pso, 0x187, -1);
     }
@@ -372,7 +372,7 @@ void func_001F8238(SO *pso) {
 #ifdef __mips__
 extern "C" ALERT *B_003E145C;
 #else
-#define B_003E145C (*(ALERT * *)&(*(SW *)&B_003DD490).dlAlert)
+#define B_003E145C (*(ALERT * *)&(*(SW *)&g_sw).dlAlert)
 #endif
 
 extern "C" ALERT *PalertFind(void *palo)
@@ -521,7 +521,7 @@ struct XFREF {
 #ifdef __mips__
 extern SLOTHEAP B_003E15CC;
 #else
-#define B_003E15CC ((*(SW *)&B_003DD490).field_0x413C)
+#define B_003E15CC ((*(SW *)&g_sw).field_0x413C)
 #endif
 
 extern char D_002CA2C0[];
@@ -574,7 +574,7 @@ extern "C" int FIsBasicDerivedFrom_1F8668(void *, int);
 #ifdef __mips__
 extern int B_003E12EC[];
 #else
-#define B_003E12EC ((int *)&(*(SW *)&B_003DD490).prtbRoot)
+#define B_003E12EC ((int *)&(*(SW *)&g_sw).prtbRoot)
 #endif
 
 extern "C" void func_001F8668(SO *, s64);
@@ -716,18 +716,18 @@ ACT *func_001F8910(XFREF *ref, int kind, int xfk, int priority)
 
 extern "C" ACT *func_001F8910_1F89E0(XFREF *, int, int, int);
 
-extern "C" void func_0012D108(LOOKATGOAL *plookat, QW pos);
+extern "C" void SetAct1Target(LOOKATGOAL *plookat, QW pos);
 
-extern "C" ACT1 *func_0012DC18(ALO *palo, XF *pxf, int priority, int xfk, int mode, QW posTarget);
+extern "C" ACT1 *CreateXfAct1(ALO *palo, XF *pxf, int priority, int xfk, int mode, QW posTarget);
 
 void func_001F89E0(XFREF *ref, int xfk, int prio, QW pos)
 {
     ACT *act = func_001F8910_1F89E0(ref, 1, xfk, prio);
     if (act) {
         act->xfk = xfk;
-        func_0012D108((LOOKATGOAL *)act, pos);
+        SetAct1Target((LOOKATGOAL *)act, pos);
     } else if (xfk != -1) {
-        func_0012DC18((ALO *)ref->alo, ref->xf, prio, xfk, 2, pos);
+        CreateXfAct1((ALO *)ref->alo, ref->xf, prio, xfk, 2, pos);
     }
 }
 
@@ -809,7 +809,7 @@ extern CONSTR B_003DD020;
 
 extern CONSTR g_2a2dc0;
 
-extern int B_002DD2E0, B_002DD2E4, B_002DD2E8, B_002DD2EC, B_002DD2F0, B_002DD2F4;
+extern int g_cinitSlotheapPair, g_cinitSlotheapVarb, g_cinitSlotheapFrame, g_cinitSlotheapProc, g_cinitSlotheapSidebag, g_cinitSlotheapMethod;
 
 
 extern "C" void StaticInitSlotheaps_1f8c40(int fInitialize, int priority)
@@ -822,12 +822,12 @@ extern "C" void StaticInitSlotheaps_1f8c40(int fInitialize, int priority)
             local.normal = g_2a2dc0.normal;
             local.ct = 1;
             *pdefault = local;
-            if (++B_002DD2E0 == 1) CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
-            if (++B_002DD2E4 == 1) CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
-            if (++B_002DD2E8 == 1) CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
-            if (++B_002DD2EC == 1) CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
-            if (++B_002DD2F0 == 1) CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
-            if (++B_002DD2F4 == 1) CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+            if (++g_cinitSlotheapPair == 1) CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);
+            if (++g_cinitSlotheapVarb == 1) CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, 0x10);
+            if (++g_cinitSlotheapFrame == 1) CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, 0x10);
+            if (++g_cinitSlotheapProc == 1) CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, 0x10);
+            if (++g_cinitSlotheapSidebag == 1) CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, 0x10);
+            if (++g_cinitSlotheapMethod == 1) CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

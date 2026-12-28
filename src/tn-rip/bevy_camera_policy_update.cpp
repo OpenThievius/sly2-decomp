@@ -35,7 +35,7 @@ extern "C" void bevy_camera_policy_update(CPPOLICY *self, CPDEFI *pcpdefi, JOY *
     QW blended[2]; /* the position, then the euler angles */
     MATRIX4 placed;
     UpdateCplcy(self, pcpdefi, pjoy);
-    float elapsed = g_2dded0.t - B_002DDF40.tActivateCplcy;
+    float elapsed = g_2dded0.t - g_cm.tActivateCplcy;
     float u = Clamp(elapsed / self->holder->duration, 0.0f, 1.0f);
     VECTOR powers;
     powers.y = u * u;
@@ -68,6 +68,6 @@ extern "C" void bevy_camera_policy_update(CPPOLICY *self, CPDEFI *pcpdefi, JOY *
     placed.mat[1][3] = 0.0f;
     placed.mat[0][3] = 0.0f;
     pmat->mat[3][3] = 1.0f;
-    SetCmPosMat(&B_002DDF40, pmat);
-    SetCmFov(&B_002DDF40, radFov);
+    SetCmPosMat(&g_cm, pmat);
+    SetCmFov(&g_cm, radFov);
 }

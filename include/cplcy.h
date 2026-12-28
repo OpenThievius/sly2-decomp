@@ -60,7 +60,7 @@ struct CPLCY {
     virtual void Set(void *pv) CPHOST_CPLCY_SET                   /* 4: SetCplcy; SetCmPolicy passes the new record's data */
     virtual void Revoke(void *pv) CPHOST_CPLCY_REVOKE                /* 5: RevokeCplcy; RevokeCmPolicy passes each revoked record's data */
     virtual void Update(CPDEFI *pcpdefi, JOY *pjoy) CPHOST_CPLCY_UPDATE /* 6: UpdateCplcy; UpdateCmLast passes the focus's CPDEFI (or 0) and a
-                                                     controller: B_002DFC00 or B_002E0D00 by g_2dfbc0 (both JOYs, joy.h) */
+                                                     controller: g_joy or g_joyIdle by g_2dfbc0 (both JOYs, joy.h) */
     virtual void Reset() CPHOST_CPLCY_RESET                         /* 7: ResetCplcy; bevy_camera_cm_14d650 calls it on every record */
 };
 #define CPLCY_BASE : CPLCY
@@ -179,7 +179,7 @@ struct CPCLOSE CPLCY_BASE {
     CPLCY_C_HEADER
     CPHOST_SLOTS_CPCLOSE
     /* 0x10 */ s32 xf;    /* bevy_camera_looks_activate (the class's own activate, slot 2) stores its third argument, the transform it aims */
-    /* 0x14 */ s32 lookat; /* func_0012E460 frees it; bevy_camera_looks_activate stores it */
+    /* 0x14 */ s32 lookat; /* ReleaseAct frees it; bevy_camera_looks_activate stores it */
     /* 0x18 */ f32 tJiggle; /* bevy_camera_looks_activate sets it to -1; bevy_camera_looks_update: when the next posJiggle is drawn */
     u8 unknown_0x1C[0x4];
     /* 0x20 */ QW posJiggle; /* bevy_camera_looks_update: the random target the look-at springs toward (x is 0) */

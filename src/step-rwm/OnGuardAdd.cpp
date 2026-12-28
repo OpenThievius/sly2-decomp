@@ -23,9 +23,9 @@ struct SENSOR;
 struct LO;
 void func_00153EF8(SENSOR *sensor, void *excluded, LO *object);
 void func_001F1A40(STEPGUARD *);
-GOAL *func_00205438(STEP *, int);
+GOAL *PushStepGoal(STEP *, int);
 struct LO;
-void func_001A58D0(LO *plo, LO *ploParent, int grf);
+void AttachLo(LO *plo, LO *ploParent, int grf);
 extern LO *g_2e1e40, *g_2f7900, *g_2dd5bc;
 extern STEPGUARD *B_002DD648;
 }
@@ -68,8 +68,8 @@ extern "C" void OnGuardAdd(STEPGUARD *pguard, void *ppool)
     }
     if (pguard->field_0xFEC)
         pguard->field_0xFEC->Remove();
-    func_00205438(pguard, GOALCID_Brain)->Activate();
-    func_001A58D0(pguard->psensor, pguard, 0xF);
+    PushStepGoal(pguard, GOALCID_Brain)->Activate();
+    AttachLo(pguard->psensor, pguard, 0xF);
     pguard->psensor->powner = pguard;
     pguard->psensor->poxa = pguard->poxa;
 }

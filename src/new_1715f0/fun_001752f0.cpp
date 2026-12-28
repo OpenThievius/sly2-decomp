@@ -6,11 +6,11 @@
 extern "C" int GoalAnim_FHandleMessage(GOALTRACK *, int, int *);
 struct ASEGA;
 struct ANIMREF;
-extern "C" ASEGA *func_00209518(ANIMREF *pref);
+extern "C" ASEGA *PasegaFromAnimref(ANIMREF *pref);
 extern "C" void EndJumperFlight(void *);
 extern "C" int func_001752F0(GOALTRACK *pgoal, int nMsg, int *pmsg)
 {
-    if (nMsg == 9 && pgoal->panimref != 0 && func_00209518(pgoal->panimref) == ((ASEGMSG *)pmsg)->pasega) {
+    if (nMsg == 9 && pgoal->panimref != 0 && PasegaFromAnimref(pgoal->panimref) == ((ASEGMSG *)pmsg)->pasega) {
         switch (((ASEGMSG *)pmsg)->event) {
         case 0x2D:
             ((STEPGUARD *)pgoal->pstep)->fFlag = 1;

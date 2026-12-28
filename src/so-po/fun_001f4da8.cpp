@@ -2,7 +2,7 @@
 #include "xp.h"
 extern "C" void func_001F5078(void);
 extern "C" void FreeSwMqList__FP2SWP2MQ(void *, XP *);
-extern "C" char B_003DD490;
+extern "C" char g_sw;
 
 extern "C" void func_001F4DA8(SO *a, SO *b, XP **link)
 {
@@ -20,6 +20,6 @@ extern "C" void func_001F4DA8(SO *a, SO *b, XP **link)
     }
     if (freed != 0) {
         func_001F5078();
-        FreeSwMqList__FP2SWP2MQ(&B_003DD490, freed);
+        FreeSwMqList__FP2SWP2MQ(&g_sw, freed);
     }
 }

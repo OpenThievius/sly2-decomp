@@ -72,12 +72,12 @@ struct SCREENTEXTBOX : CTextBox {
 
 extern "C" void bevy_camera_cm_screen_px_ps2(QW posWorld, float scale, char *pchz, RGBA *prgbaBack, RGBA *prgba)
 {
-    QW posScreen = ConvertCmWorldToScreen(&B_002DDF40, posWorld);
+    QW posScreen = ConvertCmWorldToScreen(&g_cm, posWorld);
     float depth = LaneZInGeneralRegister(posScreen);
-    if (depth < B_002DDF40.sNearClip)
+    if (depth < g_cm.sNearClip)
         return;
     CMOVIETEXT text;
-    InitMovieText(&text, pchz, GLimitLm__FP2LMf(&D_002C1F28, scale * (D_002C1F20 / (B_002DDF40.xScreenRange * depth))));
+    InitMovieText(&text, pchz, GLimitLm__FP2LMf(&D_002C1F28, scale * (D_002C1F20 / (g_cm.xScreenRange * depth))));
     SCREENTEXTBOX textBox(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT, 0xFF808080);
     float dxText;
     float dyText;
@@ -94,11 +94,11 @@ extern "C" void bevy_camera_cm_screen_px_ps2(QW posWorld, float scale, char *pch
     CMovieText_Draw(&text, &textBox, 6);
 }
 
-extern "C" DRAWENTRY *B_003D4A50;
+extern "C" DRAWENTRY *g_pdrawentryNext;
 
 extern "C" DRAWENTRY *AddDrawEntry(void) {
-    memset(&B_003D4A50->pqwPacket, 0, 8);
-    return B_003D4A50++;
+    memset(&g_pdrawentryNext->pqwPacket, 0, 8);
+    return g_pdrawentryNext++;
 }
 
 extern "C" int CploFindSwObjectsByClass(SW *, int, int, void *, int, SO **);
@@ -128,13 +128,13 @@ extern "C" void GadgetMenu_DrawSlotLabels(void *);
 
 extern "C" void func_001574A0(void *);
 
-extern char B_003B3980[];
+extern char g_adrawentry[];
 
-extern char *B_003D4A50_1CDA80;
+extern char *g_pdrawentryNext_1CDA80;
 
-extern char B_003DA0F0[];
+extern char g_gadgetmenu[];
 
-extern char B_002DEA00[];
+extern char g_gifsFrame[];
 
 extern char g_2dea28[];
 
@@ -142,7 +142,7 @@ extern "C" void func_001CDA80(SW *sw)
 {
     func_001A3EE8(sw);
     sw->field_0x3D60 += 1;
-    B_003D4A50_1CDA80 = B_003B3980;
+    g_pdrawentryNext_1CDA80 = g_adrawentry;
     if (sw->frame != sw->frameLast) {
         sw->frameLast = sw->frame;
         func_001CD9E0_1CDA80(sw);
@@ -155,44 +155,44 @@ extern "C" void func_001CDA80(SW *sw)
             pgrfentry->plo->Slot19();
     }
     sw->pigrfentryRunning = 0;
-    GadgetMenu_DrawSlotLabels(B_003DA0F0);
-    func_001574A0(B_002DEA00);
+    GadgetMenu_DrawSlotLabels(g_gadgetmenu);
+    func_001574A0(g_gifsFrame);
     func_001574A0(g_2dea28);
 }
 
 extern "C" {
 
-extern s32 B_002DD2E0;
+extern s32 g_cinitSlotheapPair;
 
-extern s32 B_002DD2E4;
+extern s32 g_cinitSlotheapVarb;
 
-extern s32 B_002DD2E8;
+extern s32 g_cinitSlotheapFrame;
 
-extern s32 B_002DD2EC;
+extern s32 g_cinitSlotheapProc;
 
-extern s32 B_002DD2F0;
+extern s32 g_cinitSlotheapSidebag;
 
-extern s32 B_002DD2F4;
+extern s32 g_cinitSlotheapMethod;
 
 void StaticInitSlotheaps_1cdb78(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+        if (++g_cinitSlotheapPair == 1) {
+            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);
         }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapVarb == 1) {
+            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+        if (++g_cinitSlotheapFrame == 1) {
+            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, 0x10);
         }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapProc == 1) {
+            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+        if (++g_cinitSlotheapSidebag == 1) {
+            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+        if (++g_cinitSlotheapMethod == 1) {
+            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

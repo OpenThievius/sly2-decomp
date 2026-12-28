@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* SHOPMENU, the shop menu object (retail's B_003DA150, constructed by ShopMenu_Construct on top of Menu_Construct): a MENU, and
-   GADGETDEF, one 0x20-byte row of the gadget table D_002BCD00, LOOTROW, one 12-byte row of the loot table D_002C3288. Fields
+/* SHOPMENU, the shop menu object (g_shopmenu, constructed by ShopMenu_Construct on top of Menu_Construct): a MENU, and
+   GADGETDEF, one 0x20-byte row of the gadget table g_agadgetdef, LOOTROW, one 12-byte row of the loot table g_alootrow. Fields
    from the shop functions of src/game-stepguard/ (ShopMenu_BuildList, _InitPage, _Update, _Select, _IrowEnd, _UpdateBlot,
    _SetPage, _SetDirection, GetShopRowName, GetShopRowPrice, func_001DCAB0; GetLootRowName, GetLootRowPrice, GetGadgetMenuText
    for the tables). C++. */
@@ -13,7 +13,7 @@
 #define CLOOTROW 0x40   /* rows of the loot table */
 #define CSHOPROW 0x40   /* rows of the shop's list */
 
-/* a row of the gadget table (D_002BCD00) */
+/* a row of the gadget table (g_agadgetdef) */
 struct GADGETDEF {
     /* 0x00 */ s32 slotState;   /* UpdateJtGadgets: the state SetJtGadgetSlotState puts the slot in when the gadget is used */
     /* 0x04 */ s32 type;        /* ShopMenu_UpdateBlot: 7, 8 and 9 pick the row's label (the table was read as D_002BCD04) */
@@ -25,7 +25,7 @@ struct GADGETDEF {
     /* 0x1C */ s32 sidHint;     /* GetGadgetMenuText: the string id of its button hint, a format with three %s for the slot's name */
 };
 
-/* a row of the loot table D_002C3288 (0xC bytes, 0x40 rows, indexed by a loot id): the sale price and the string id of the name */
+/* a row of the loot table g_alootrow (0xC bytes, 0x40 rows, indexed by a loot id): the sale price and the string id of the name */
 struct LOOTROW {
     /* 0x0 */ s32 price;         /* GetLootRowPrice; ShopMenu_Update adds it to the coins on a sale; func_001DCAB0 shows it */
     /* 0x4 */ s32 sidName;       /* GetLootRowName: -1 for none */

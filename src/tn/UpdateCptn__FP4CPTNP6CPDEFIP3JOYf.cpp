@@ -77,9 +77,9 @@ void DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1(MATRIX3 *, float *, float *);
 void SetCmLookAt(CM *, QW, QW, float, float);
 void GetTnfnNose__FP4TNFNP6CPDEFIP6VECTORP2TN(TNFN *, CPDEFI *, VECTOR *, TN *);
 
-extern CM B_002DDF40;
+extern CM g_cm;
 extern QW B_002DE220;
-extern JOBMGR B_002DEB30;
+extern JOBMGR g_jobmgr;
 extern QW g_2a2da0;
 extern QW g_2a2dc0;
 extern QW g_2a2dd0;
@@ -197,7 +197,7 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
     UpdateCameraZoneRailPosition(pcptn, pcpdefi);
     GetTnfnNose__FP4TNFNP6CPDEFIP6VECTORP2TN(pcptn->ptnfn, pcpdefi, &posNose, ptn);
     if (pjt && pjt->attachMode == ATTACH_MODE_SPRING)
-        SpringCm__FfffP2CMP6VECTORP6VECTORP6VECTOR(&B_002DDF40, (QW *)&B_002DDF40.field_0x2E0, &B_002DDF40.field_0x2F0,
+        SpringCm__FfffP2CMP6VECTORP6VECTORP6VECTOR(&g_cm, (QW *)&g_cm.field_0x2E0, &g_cm.field_0x2F0,
                                                    VectorSub(pjt->field_0x500, *(QW *)&posNose), 8.0f, -6.0f);
     posTarget.q = VectorAdd(*(QW *)&posNose, B_002DE220);
     if (ptn && ptn->paloLook)
@@ -226,11 +226,11 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
     }
     if (pcptn->fReset)
         pcptn->ftnd = FTND_FREE;
-    if (B_002DDF40.fCut) {
-        if (B_002DDF40.fCut == CUT_TO_ANGLES) {
+    if (g_cm.fCut) {
+        if (g_cm.fCut == CUT_TO_ANGLES) {
             pcptn->ftnd = FTND_FREE;
-            pcptn->pan = B_002DDF40.field_0x304;
-            float tiltCut = B_002DDF40.field_0x308 - atanf(pcptn->ptnfn->panLook * B_002DDF40.yScreenRange);
+            pcptn->pan = g_cm.field_0x304;
+            float tiltCut = g_cm.field_0x308 - atanf(pcptn->ptnfn->panLook * g_cm.yScreenRange);
             pcptn->tilt = GLimitLm__FP2LMf(&D_002C41B0, tiltCut);
         } else if (!(grftnd & FTND_BOTH)) {
             pcptn->ftnd = FTND_FREE;
@@ -299,9 +299,9 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
             pan = RadNormalize__Ff(pan + pcptn->dpan * dtReal);
             tilt = RadNormalize__Ff(tilt + pcptn->dtilt * dtReal);
             tilt = GLimitLm__FP2LMf(&D_002C41B0, tilt);
-            if (MANUAL_ACTIVITY_INTERVAL < g_2dded0.field_0x14 - B_002DEB30.tActivity) {
-                B_002DEB30.tActivity = g_2dded0.field_0x14;
-                bevy_camera_follow_activity(&B_002DEB30, 6, 0);
+            if (MANUAL_ACTIVITY_INTERVAL < g_2dded0.field_0x14 - g_jobmgr.tActivity) {
+                g_jobmgr.tActivity = g_2dded0.field_0x14;
+                bevy_camera_follow_activity(&g_jobmgr, 6, 0);
             }
         }
         pcptn->ftnd = FTND_FREE;
@@ -312,7 +312,7 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
         dposT.v.y = pjoy->yStick;
         dposT.v.z = 0.0f;
         QW dir = NormalizeOrDefault(dposT.q, g_2a2da0);
-        posT.q = VectorSub(posTarget.q, B_002DDF40.mat.row[3]);
+        posT.q = VectorSub(posTarget.q, g_cm.mat.row[3]);
         dposT.q = dir;
         posT.v.z *= 0.3f;
         float distCam = Normalize(&posT.q, &g_2a2da0);
@@ -515,7 +515,7 @@ done:
         }
         break;
     }
-    if (B_002DDF40.fCut) {
+    if (g_cm.fCut) {
         pcptn->vrad = pcptn->vtilt = 0.0f;
     } else {
         float gDamp = pcptn->ptnfn->gDamp * D_002C426C * g_2dded0.dt + 1.0f;
@@ -528,24 +528,24 @@ done:
     dposT.q = ComputeDirectionFromAngles(panEye, tiltEye, radEye);
     posT.q = VectorAdd(posTarget.q, dposT.q);
     if (!ptn || !ptn->fNoSightCut) {
-        if (B_002DDF40.fCut)
+        if (g_cm.fCut)
             FindCptnClearEyePosition(pcptn, posTarget.q, posT.q, &posT.v);
         else if (!D_002C4118)
-            posT.q = ClipCmEye(&B_002DDF40, pcptn->posEye, posT.q);
+            posT.q = ClipCmEye(&g_cm, pcptn->posEye, posT.q);
     }
     dposT.q = VectorSub(posT.q, posTarget.q);
     ConvertOffsetToSpherical(dposT.q, &panEye, &tiltEye, &radEye);
     pcptn->posEye = posT.q;
-    vecT.q = VectorFromFloat((radEye + B_002DDF40.sNearClip) / radEye);
+    vecT.q = VectorFromFloat((radEye + g_cm.sNearClip) / radEye);
     posT.q = VectorAdd(posTarget.q, VectorScaleX(dposT.q, vecT.q));
-    float panOffset = atanf(tiltLook * B_002DDF40.xScreenRange);
-    float tiltOffset = -atanf(panLook * B_002DDF40.yScreenRange);
+    float panOffset = atanf(tiltLook * g_cm.xScreenRange);
+    float tiltOffset = -atanf(panLook * g_cm.yScreenRange);
     if (pcptn->fReset) {
-        if (B_002DDF40.fCut) {
+        if (g_cm.fCut) {
             pcptn->dpanLook = pcptn->dtiltLook = 0.0f;
         } else {
             ConvertOffsetToCylindrical(dposT.q, 0, &radCyl, &zCyl);
-            DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1((MATRIX3 *)&B_002DDF40.mat, &panCm, &tiltCm);
+            DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1((MATRIX3 *)&g_cm.mat, &panCm, &tiltCm);
             float panEyeCm = RadNormalize__Ff(panEye + PI + panOffset);
             float tiltEyeCm = RadNormalize__Ff(atan2f(-zCyl, radCyl) + tiltOffset);
             pcptn->dpanLook = RadNormalize__Ff(panCm - panEyeCm);
@@ -558,7 +558,7 @@ done:
         pcptn->dpanLook = pcptn->dpanLook + pcptn->vpanLook * g_2dded0.dt;
         pcptn->dtiltLook = pcptn->dtiltLook + pcptn->vtiltLook * g_2dded0.dt;
     }
-    SetCmLookAt(&B_002DDF40, posT.q, posTarget.q, panOffset + pcptn->dpanLook, tiltOffset + pcptn->dtiltLook);
+    SetCmLookAt(&g_cm, posT.q, posTarget.q, panOffset + pcptn->dpanLook, tiltOffset + pcptn->dtiltLook);
     pcptn->dradSpring = panLook;
     pcptn->pan = panEye;
     pcptn->tilt = tiltEye;

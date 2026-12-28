@@ -6,7 +6,7 @@
 #include "sly2.h"
 #include "basicvptr.h"
 #include "slotheaps.h"
-extern SW B_003DD490;
+extern SW g_sw;
 
 
 static inline float GFromClq(CLQ *pclq, float g) { return pclq->g0 + g * (pclq->g1 + g * pclq->g2); }
@@ -29,7 +29,7 @@ struct ASEGALOCK {
 /* the handle comes from a slot heap, not from new, so its vtable pointer is set here */
 extern "C" void AppendDlEntry(DL *pdl, void *pv);
 extern "C" {
-extern char B_002DE578[];
+extern char g_difficulty[];
 extern void *D_002CAF48[]; /* the handle's vtable */
 extern void *D_002CAF08[]; /* the act kind 0's vtable */
 float GetSuck(void *);
@@ -49,7 +49,7 @@ void UpdateAsegaIeaCur__FP5ASEGA(ASEGA *);
 }
 extern "C" void ApplyAseg(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega)
 {
-    ASEGA *pasega = (ASEGA *)PvAllocSlotheapImpl(&B_003DD490.slotheapAsega);
+    ASEGA *pasega = (ASEGA *)PvAllocSlotheapImpl(&g_sw.slotheapAsega);
     memset(pasega, 0, sizeof(*pasega));
     pasega->pframe = 0;
     pasega->psidebag = 0;
@@ -60,10 +60,10 @@ extern "C" void ApplyAseg(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLoc
     pasega->tLocal = tLocal;
     pasega->grfapl = grfapl;
     pasega->svtMaster = paseg->svtMaster;
-    float suck = GetSuck(B_002DE578);
+    float suck = GetSuck(g_difficulty);
     pasega->factor = GLimitLm(&paseg->lmSpeed, GFromClq(&paseg->clqSpeed, suck));
     SetAsegaSpeed(pasega, svtLocal);
-    AppendDlEntry(&B_003DD490.dlAsega, pasega);
+    AppendDlEntry(&g_sw.dlAsega, pasega);
     AppendDlEntry(&paseg->dlAsega, pasega);
     pasega->OnAdd();
     ASEGALOCK lock(pasega);

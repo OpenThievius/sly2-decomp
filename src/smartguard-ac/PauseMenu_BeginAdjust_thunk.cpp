@@ -2,9 +2,9 @@
 
 extern "C" {
 void func_001AF6A0(PAUSEMENU *pmenu);
-extern PAUSEMENU B_003D9ED0;
+extern PAUSEMENU g_pausemenu;
 
 void PauseMenu_BeginAdjust_thunk(void) {
-    func_001AF6A0(&B_003D9ED0);
+    func_001AF6A0(&g_pausemenu);
 }
 }

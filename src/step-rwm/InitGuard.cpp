@@ -9,7 +9,7 @@ extern "C" void func_00205E70(void);
 struct LO;
 struct SO;
 extern "C" LO *PloNew(int cid, SO *paloParent, int oid, int isplice);
-extern "C" void func_001A6CA8(SENSOR *, int);
+extern "C" void SetAloFreezeMode(SENSOR *, int);
 extern "C" void ResetGuardAnimrefArrays(STEPGUARD *);
 struct GUARDHEADING;
 struct STEP;
@@ -20,7 +20,7 @@ extern "C" void InitGuard(STEPGUARD *pguard)
     InitStep(pguard);
     func_00205E70();
     pguard->psensor = (SENSOR *)PloNew(0x10, 0, 0x288, -1);
-    func_001A6CA8(pguard->psensor, 2);
+    SetAloFreezeMode(pguard->psensor, 2);
     SENSOR *psensor = pguard->psensor;
     s32 grf = psensor->grfSw;
     if (!(grf & 1))

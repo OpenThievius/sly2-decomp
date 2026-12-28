@@ -12,12 +12,12 @@ typedef struct NEWMURRAY {
 
 void *InitJumper(void *);
 extern u8 D_002D44C8; /* MURRAY's vtable */
-extern u8 D_002D9978; /* SO's vtable */
+extern u8 g_vtableSo; /* SO's vtable */
 
 NEWMURRAY *ConstructMurray(NEWMURRAY *murray) {
     murray->so.basic.field_0x0 = 0;
     murray->so.basic.psidebag = 0;
-    murray->so.basic.pvtbl = &D_002D9978;
+    murray->so.basic.pvtbl = &g_vtableSo;
     __7GLOBSET(&murray->so.globset);
     murray->so.field_0x174 = 0;
     murray->so.basic.pvtbl = &D_002D44C8;

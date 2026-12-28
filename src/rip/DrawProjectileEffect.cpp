@@ -6,7 +6,7 @@
 #include "cm.h"
 #include "ripkinds.h"
 extern "C" QW g_2a2dc0; /* the world's up */
-extern CM B_002DDF40;
+extern CM g_cm;
 int DrawEffectAt(RIP *effect, QW pos, MATRIX3Q *rotation);
 extern "C" MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW, QW);
 
@@ -16,7 +16,7 @@ extern "C" void DrawProjectileEffect(FLYING *effect)
     MATRIX3Q rotation;
     QW up;
     if (effect->facesCamera != 0) {
-        up = VectorScaleX(B_002DDF40.mat.row[0], VectorHolderFromFloat(-1.0f).m_q);
+        up = VectorScaleX(g_cm.mat.row[0], VectorHolderFromFloat(-1.0f).m_q);
     } else {
         up = g_2a2dc0;
     }

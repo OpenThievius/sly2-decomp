@@ -11,11 +11,11 @@
 #include "act.h"
 #ifndef __mips__
 #include "sw.h"
-extern SW B_003DD490;
+extern SW g_sw;
 #endif
 
 extern "C" {
-s32 func_001EF0A8(GOAL *goal);
+s32 Goal_FHasActiveLinked(GOAL *goal);
 int func_00209098(STEPGUARD *);
 int func_00176060(GOALNOTICE *);
 int func_00175FF0(struct GOALNOTICE *notice);
@@ -24,7 +24,7 @@ void GoalNotice_SetState(GOALNOTICE *, int);
 struct LO;
 s128 PosLoWorld(LO *plo);
 PATHZONE *PpathzoneFindPos(QW, int);
-void func_002562A8(GOALTARGET *);
+void ClearGoalTarget(GOALTARGET *);
 void SetGoalTarget(GOAL *, GOALTARGET *);
 int FGoalReactDone(GOAL *);
 int FGoalAnimDone(GOAL *);
@@ -36,7 +36,7 @@ extern float D_FLT_002BE614;
 #ifdef __mips__
 extern float B_FLT_003E1BE8;
 #else
-#define B_FLT_003E1BE8 (*(float *)&B_003DD490.tNoticeNext)
+#define B_FLT_003E1BE8 (*(float *)&g_sw.tNoticeNext)
 #endif
 
 static inline PATHZONE *ZoneOf(STEPGUARD *pguard)
@@ -59,14 +59,14 @@ static inline int FMoved(QW current, QW last)
 extern "C" void GoalNotice_Update(GOALNOTICE *pgoal)
 {
     GOALTARGET target;
-    func_001EEF98(pgoal);
+    Goal_Update(pgoal);
     int state;
     do {
         state = pgoal->state;
         switch (state) {
         case 0:
         case 3:
-            if (!func_001EF0A8(pgoal)) {
+            if (!Goal_FHasActiveLinked(pgoal)) {
                 if (func_00209098((STEPGUARD *)pgoal->pstep)) {
                     GoalNotice_SetState(pgoal, 5);
                 } else if (func_00176060(pgoal)) {
@@ -93,7 +93,7 @@ extern "C" void GoalNotice_Update(GOALNOTICE *pgoal)
                             } else if (pgoal->pzone != pzone || FMoved(pos, pgoal->posLast)) {
                                 pgoal->pzone = pzone;
                                 pgoal->posLast = pos;
-                                func_002562A8(&target);
+                                ClearGoalTarget(&target);
                                 target.pos = pos;
                                 SetGoalTarget(pgoal->pgoalChild, &target);
                             }
@@ -109,7 +109,7 @@ extern "C" void GoalNotice_Update(GOALNOTICE *pgoal)
         case 1:
             if (func_00209098((STEPGUARD *)pgoal->pstep)) {
                 GoalNotice_SetState(pgoal, 5);
-            } else if (!func_001EF0A8(pgoal)) {
+            } else if (!Goal_FHasActiveLinked(pgoal)) {
                 if (FGoalReactDone(pgoal->pgoalChild))
                     GoalNotice_SetState(pgoal, 0);
             }
@@ -117,17 +117,17 @@ extern "C" void GoalNotice_Update(GOALNOTICE *pgoal)
         case 2:
             if (func_00209098((STEPGUARD *)pgoal->pstep)) {
                 GoalNotice_SetState(pgoal, 5);
-            } else if (!func_001EF0A8(pgoal)) {
+            } else if (!Goal_FHasActiveLinked(pgoal)) {
                 if (func_0017B7F8(pgoal->pgoalChild))
                     GoalNotice_SetState(pgoal, 0);
             }
             break;
         case 4:
-            if (func_001EF0A8(pgoal) == 0 && FGoalAnimDone(pgoal->pgoalChild) != 0)
+            if (Goal_FHasActiveLinked(pgoal) == 0 && FGoalAnimDone(pgoal->pgoalChild) != 0)
                 GoalNotice_SetState(pgoal, -1);
             break;
         case 5:
-            if (func_001EF0A8(pgoal) == 0 && func_00209098((STEPGUARD *)pgoal->pstep) == 0)
+            if (Goal_FHasActiveLinked(pgoal) == 0 && func_00209098((STEPGUARD *)pgoal->pstep) == 0)
                 GoalNotice_SetState(pgoal, 3);
             break;
         }

@@ -7,7 +7,7 @@
 
 struct XP;
 
-extern SW B_003DD490;
+extern SW g_sw;
 extern "C" {
 void func_001F4F10(SO *);
 int FStgSwitchDone(STGSWITCH *);
@@ -45,7 +45,7 @@ extern "C" void func_001BB250(STGSWITCH *pstg)
                 }
                 pstg->Slot54(pox->pso);
                 pox->pso->Slot54(pstg);
-                FreeSwMqList__FP2SWP2MQ(&B_003DD490, pox->pxp);
+                FreeSwMqList__FP2SWP2MQ(&g_sw, pox->pxp);
                 pox->pair->pxp = 0;
                 pox->pxp = 0;
                 break;

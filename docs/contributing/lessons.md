@@ -134,7 +134,7 @@ another project and not measured here are marked *unverified*.
   shared declaration would land four). A registry source without its SPDX line loses it in `src/`: fix the registry copy. `data/matching/include/` is the
   copy `try.py` compiles against: edit `include/`, then copy. Check a converted data piece against retail on its own (the linked section against the
   bytes at its address): one build shows every bad conversion, the image diff only the first shift.
-- **The early `%hi` before a save call** (`%hi(B_003D4A60)` kept in a saved register across it; SetGameCoins and three more): CSE1 reuses the `high` when
+- **The early `%hi` before a save call** (`%hi(g_savedata)` kept in a saved register across it; SetGameCoins and three more): CSE1 reuses the `high` when
   a second use exists. The only wording that gives 0 is a dead helper parameter, which is not allowed; open: a real second use of the table.
 
 ## 6. Waves, workers and landing

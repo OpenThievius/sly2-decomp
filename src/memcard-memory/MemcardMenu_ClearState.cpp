@@ -3,7 +3,7 @@
 #include "blot.h"
 #ifdef VERSION_EU
 #include "titlemenu.h"
-extern "C" TITLEMENU B_003DA530;
+extern "C" TITLEMENU g_titlemenu;
 #endif
 
 /* the card menu's state: the prompt it shows, by the id of its text */
@@ -19,7 +19,7 @@ void MemcardMenu_ClearState(MEMCARDMENU *menu) {
         menu->pblot->Hide();
     }
 #ifdef VERSION_EU
-    B_003DA530.fNewGamePending = 0;
+    g_titlemenu.fNewGamePending = 0;
 #endif
 }
 }

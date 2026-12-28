@@ -4,13 +4,13 @@
 #include "sw.h"
 extern "C" {
 void QueueSwCallback(SW *psw, SOHIT *pso, PMFARG, void *pother);
-extern SW B_003DD490;
+extern SW g_sw;
 extern const PMFCONSTANT D_002A5630;
 void func_0017F5B0(SOHIT *pso, void *pother) {
     if (pso->fTouchQueued == 0) {
         PMFARG pmf = PMF_ARG(D_002A5630, D_002A5630.value);
         pso->fTouchQueued = 1;
-        QueueSwCallback(&B_003DD490, pso, pmf, pother);
+        QueueSwCallback(&g_sw, pso, pmf, pother);
     }
 }
 }

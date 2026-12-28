@@ -4,13 +4,13 @@
 #define FLT_MAX 3.402823466e+38f
 
 struct SOHIT;
-extern "C" void func_0017F090(SOHIT *pso);
+extern "C" void SoHit_Init(SOHIT *pso);
 extern "C" void func_001813C0(CHASER *, float);
 extern "C" void func_001813F0(CHASER *, float);
 extern "C" void func_0017F3E0(void *unused, int count, ANIMENTRY *pentry);
 extern "C" void Chaser_Init(CHASER *pchaser)
 {
-    func_0017F090(pchaser);
+    SoHit_Init(pchaser);
     pchaser->clqRemaining.g0 = 1.0f;
     pchaser->clqTurn.g0 = 1.0f;
     pchaser->clqYaw.g1 = 1.0f;

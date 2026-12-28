@@ -44,7 +44,7 @@ struct GADGETSLOT {
         /* 0x4 */ s32 state;    /* in JT::aslot: SetJtGadgetSlotState, EquipJtGadget, UpdateJtGadgets */
     };
     union {
-        /* 0x8 */ struct LO *plo; /* UseSlyGadget tests it and attaches to it; func_0018D698 subscribes to it */
+        /* 0x8 */ struct LO *plo; /* UseSlyGadget tests it and attaches to it; SetGadgetSlotLo subscribes to it */
         /* 0x8 */ f32 tState;     /* in JT::aslot: SetJtGadgetSlotState, EquipJtGadget: the clock when the state last changed */
     };
 };
@@ -87,9 +87,9 @@ struct JT : STEP {
     void *PvZap() { return &zap; }                       /* InitJtZap's part: a member on a host, whose JT layout is not retail's */
 #endif
     void *PvBinoc() { return (char *)this + 0xF00; }     /* the binoculars */
-    void *PvAttachCarry() { return (char *)this + 0x900; } /* in the attachment: func_001CD308 and func_001CC9A8 take it (its object is pcarried, 0x9A0) */
+    void *PvAttachCarry() { return (char *)this + 0x900; } /* in the attachment: Carry_PutDown and func_001CC9A8 take it (its object is pcarried, 0x9A0) */
     void *PvVjoy() { return (char *)this + 0xFD0; }      /* the virtual joystick InitJt starts with func_00144638: UpdateJt passes it to
-                                                           func_00144640 and func_001449C8, GoalFollowCrvVjoy steers it (func_001448F0) */
+                                                           func_00144640 and func_001449C8, GoalFollowCrvVjoy steers it (SetJtVjoyAnchor) */
     void *PvCarry() { return (char *)this + 0x11B0; }    /* CarryThrow_Init's part */
     void *PvBinocHud() { return (char *)this + 0xF24; } /* the binoculars' hud (BINOCHUD at BINOC + 0x24): SetReconTargetDone passes it to func_0019D948 */
     /* The JMP InitJt starts at 0x2C0 (jmp.h JMP, whose fields InitJmp and the jump's own functions read or set: certain) */
@@ -176,7 +176,7 @@ struct JT : STEP {
     /* 0x984 */ struct LO *ploCarryTarget; /* CARRYPART::plo (func_001CC9A8) and ATTACH::carryTarget (StartAttach): two readers */
     u8 unknown_0x988[0x8];
     /* 0x990 */ s32 field_0x990; /* CARRYPART::field_0x90: Carry_Init sets -1 */
-    /* 0x994 */ void *pactCarryA; /* CARRYPART::act94: Carry_Attach, Carry_Detach, func_001CD308 release the three acts together */
+    /* 0x994 */ void *pactCarryA; /* CARRYPART::act94: Carry_Attach, Carry_Detach, Carry_PutDown release the three acts together */
     /* 0x998 */ void *pactCarryB; /* CARRYPART::act98 */
     /* 0x99C */ void *pactCarryC; /* CARRYPART::act9C */
     /* 0x9A0 */ struct SO *pcarried; /* in the attachment: func_00211420, after testing the object is class 52 */
@@ -277,7 +277,7 @@ struct JT : STEP {
     /* 0x1010 */ QW posOffset; /* SetJtPipeState (new_19e110_19e950, the pipe part's function) stores the pipe position minus the foot's;
                                   UpdateJmpBodyState (state 17) eases it toward zero with ApproachPointWithRamp (two readers; name: new_19e110_19e950's JTPOSOFFSET) */
     /* 0x1020 */ f32 field_0x1020; /* InitJt sets 100 */
-    /* 0x1024 */ struct TN *ptn; /* SetAttachSubstate: the tunnel func_00140C88 put the player in */
+    /* 0x1024 */ struct TN *ptn; /* SetAttachSubstate: the tunnel SetJtOverrideTn put the player in */
     /* 0x1028 */ struct SM *psm; /* SetJtJtcs: IsmsFindSmOptional */
     /* 0x102C */ struct SM *field_0x102C; /* SetBentleyState (state 9), SetMurrayState (state 16): the state machine that state plays */
     /* 0x1030 */ void *field_0x1030; /* JT_StartPose (which calls slot 88, so holds a JT); PresetJtAccelPipe reads a clock pointer at +0x14 and a float at +0x1C through its local JTWORLD, so the pointee's type is not settled */
@@ -317,7 +317,7 @@ struct JT : STEP {
     /* 0x10D8 */ f32 uFadeScaleOther; /* the same, for RenderGlobset's second alpha */
     /* 0x10DC */ struct STEPGUARD *field_0x10DC; /* the focused guard: SetJtFocus (JT slot 95) stores pguardNear in it, func_00208E70 compares it with
                                                   a STEPGUARD, ChooseJtCaneSwing and func_001431D0 take its goal stack, HandleSlyMessage passes it to
-                                                  func_001F1E20 (STEPGUARD *) and func_00205458 (STEPGUARD *) */
+                                                  func_001F1E20 (STEPGUARD *) and FindStepGoal (STEPGUARD *) */
     /* 0x10E0 */ s32 fFocusBusy; /* UpdateJtFocus (which calls slot 95, so holds a JT) */
     /* 0x10E4 */ s32 focusKind; /* InitJt sets -1; UpdateBinocHud */
     /* 0x10E8 */ struct STEPGUARD *pguardBest; /* SetJtFocus (JT slot 95) stores pguardBest in it */
@@ -340,8 +340,8 @@ struct JT : STEP {
     /* 0x113C */ f32 dtGlanceMax;
     /* 0x1140 */ f32 dtGlanceWaitMin; /* the same for the time between glances; InitJt sets 3 and 5 */
     /* 0x1144 */ f32 dtGlanceWaitMax;
-    /* 0x1148 */ s32 fGlance; /* func_00142868 sets it; ScheduleJtGlance picks the delay range by it; SetJtLookTarget sets it */
-    /* 0x114C */ f32 tGlance; /* func_00142868 sets T_GLANCE_NONE; ScheduleJtGlance sets the next time; SetJtLookTarget tests for it */
+    /* 0x1148 */ s32 fGlance; /* SetJtGlance sets it; ScheduleJtGlance picks the delay range by it; SetJtLookTarget sets it */
+    /* 0x114C */ f32 tGlance; /* SetJtGlance sets T_GLANCE_NONE; ScheduleJtGlance sets the next time; SetJtLookTarget tests for it */
     /* 0x1150 */ MATRIX3Q matLookRest; /* InitJtLookRig: the look transform's rotation in the root's frame; UpdateJtLookRig */
     /* 0x1180 */ GADGETSLOT aslot[3]; /* LoadJtGadgetSlots (called by PostJtLoad, slot 15; calls slot 103) */
     /* 0x11A4 */ struct SO *psoLootCarry; /* SetLootState: the object a loot Jt carries hangs on */
@@ -573,7 +573,7 @@ void InitJtLookRig(JT *self, int oid);
 void ScheduleJtGlance(JT *pjt);
 void UpdateJtLootSave(JT *self, int mode, CRFODB *pcrfodb);
 int func_001423A0(JT *pjt);
-void func_00142868(JT *pjt, int fGlance);
+void SetJtGlance(JT *pjt, int fGlance);
 int func_001430C8(JT *pjt);
 SAVEPATH *func_00143AF0(JT *self, int idLoot);
 void func_00171D58(void *self, LO *plo);

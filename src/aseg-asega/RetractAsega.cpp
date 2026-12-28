@@ -2,7 +2,7 @@
 #include "sw.h"
 #include "asega.h"
 #include "sly2.h"
-extern SW B_003DD490;
+extern SW g_sw;
 
 extern "C" s32 FAsegaGone(ASEGA *asega);
 extern "C" void SetAsegaHandsOff(ASEGA *, int);
@@ -28,7 +28,7 @@ extern "C" void RetractAsega(ASEGA *pasega)
         pasega->ieaRetract++;
     }
     SetAsegaHandsOff(pasega, 0);
-    RemoveDlEntry(&B_003DD490.dlAsega, pasega);
+    RemoveDlEntry(&g_sw.dlAsega, pasega);
     RemoveDlEntry(&pasega->paseg->dlAsega, pasega);
     ACTASEG *pact = pasega->pactFirst;
     while (pact) {

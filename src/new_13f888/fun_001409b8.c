@@ -4,8 +4,8 @@
 struct SW;
 
 s32 FSwHandsOff(struct SW *psw);
-extern struct SW B_003DD490;
+extern struct SW g_sw;
 
 s32 func_001409B8(void) {
-    return (FSwHandsOff(&B_003DD490) != 0) ? 0 : -1;
+    return (FSwHandsOff(&g_sw) != 0) ? 0 : -1;
 }

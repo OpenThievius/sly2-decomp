@@ -10,10 +10,10 @@ extern const float D_FLT_002C3D94;
 void GetJtFocusScore(JT *, STEPGUARD *, STEPGUARD **, float *, float *);
 u64 GrfsgsFromSgs(int);
 int FIsGuardInSgs(STEPGUARD *, int);
-GOAL *func_00205458(STEPGUARD *, int);
+GOAL *FindStepGoal(STEPGUARD *, int);
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
-int func_00227C90(VOLUME *, QW);
+int FVolumeContainsPoint(VOLUME *, QW);
 struct LO;
 s128 PosLoWorld(LO *plo);
 }
@@ -32,11 +32,11 @@ extern "C" int func_00208E70(STEPGUARD *pguard, JT *pjt, float *pscore)
             if (FIsGuardInSgs(pguard, 0x1D)) {
                 pheld = pguard->pbasicAlert;
             } else if (FIsGuardInSgs(pguard, 5)) {
-                pheld = (BASIC *)((GOALHIT *)func_00205458(pguard, GOALCID_HitA1))->args.arg;
+                pheld = (BASIC *)((GOALHIT *)FindStepGoal(pguard, GOALCID_HitA1))->args.arg;
             } else if (FIsGuardInSgs(pguard, 6)) {
-                pheld = (BASIC *)((GOALHIT *)func_00205458(pguard, GOALCID_HitA2))->args.arg;
+                pheld = (BASIC *)((GOALHIT *)FindStepGoal(pguard, GOALCID_HitA2))->args.arg;
             } else if (FIsGuardInSgs(pguard, 0x17)) {
-                pheld = ((GOALGRAB *)func_00205458(pguard, GOALCID_Grab))->psoHeld;
+                pheld = ((GOALGRAB *)FindStepGoal(pguard, GOALCID_Grab))->psoHeld;
                 if (pheld == pjt)
                     *pscore = *pscore + D_FLT_002C3D90;
             } else {
@@ -55,7 +55,7 @@ extern "C" int func_00208E70(STEPGUARD *pguard, JT *pjt, float *pscore)
         else
             pvolume = pguard->field_0x3F4;
         if (pvolume != 0 && ((int)(pvolume->grfo >> 60) & 1) != 0) {
-            if (func_00227C90((VOLUME *)pvolume, PosLoWorld(pjt)))
+            if (FVolumeContainsPoint((VOLUME *)pvolume, PosLoWorld(pjt)))
                 return 3;
         }
     }

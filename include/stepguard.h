@@ -80,7 +80,7 @@ struct STEPGUARD : STEP {
     /* 0x37C */ s32 field_0x37C; /* func_00208E70: gates alert level 1 */
     /* 0x380 */ LM field_0x380; /* func_00208E70 passes its address to FCheckLm for level 1 */
     /* 0x388 */ f32 field_0x388; /* func_00208E70: alert level 1 range */
-    /* 0x38C */ struct BASIC *pbasicAlert; /* func_00208540 (the object its alert is made for), func_00208E70, GoalBrain_Update */
+    /* 0x38C */ struct BASIC *pbasicAlert; /* SetGuardAlertObject (the object its alert is made for), func_00208E70, GoalBrain_Update */
     /* 0x390 */ struct LO *field_0x390; /* the object the guard keeps picking while it is active (grfo bit 60): func_002082D0 and
                                              func_0014B290 read its grfo and return it; OnGuardRemove (27) clears it */
     /* 0x394 */ s32 cgroup; /* UpdateGuardSensor */
@@ -90,7 +90,7 @@ struct STEPGUARD : STEP {
     /* 0x3AC */ s32 aignoredClass[5]; /* RemoveGuardIgnoredClass, func_002089F0 (they agree: the list after cignoredClass; five words up to cclassFilter) */
     /* 0x3C0 */ s32 cclassFilter; /* ClearGuardClassFilters */
     /* 0x3C4 */ s32 aclassFilter[2]; /* RemoveGuardClassFilter, AddGuardClassFilter (they agree; AddGuardClassFilter stops at two) */
-    /* 0x3CC */ struct ALERT *palert; /* func_00208540: PalertEnsure's result (UpdateGuardSensor) */
+    /* 0x3CC */ struct ALERT *palert; /* SetGuardAlertObject: PalertEnsure's result (UpdateGuardSensor) */
     /* 0x3D0 */ s32 blocked; /* func_0020A298 */
     /* 0x3D4 */ s32 field_0x3D4; /* func_00176060 (certain guard code: it hands palert of the same guard to func_0020A7E0 unless this is set) */
     /* 0x3D8 */ s32 cprize; /* InitGuard stores -1; GoalKnockDown_Activate passes it to OnDifficultyBreak (cprize), counting the
@@ -146,12 +146,12 @@ struct STEPGUARD : STEP {
     /* 0xEFC */ s32 cfound; /* ResolveGuardAimObjects: entries in afound; func_0020A9C0 */
     /* 0xF00 */ struct AIMSTATE *paimstate; /* UpdateGuard (16): while it is set, UpdateGuard waits for its animref to finish */
     /* 0xF04 */ f32 tCooldown; /* a clock time: GoalHit_Activate clears it; func_00175FF0 and GoalNotice_SetState compare the clock with it
-                                (lwc1), func_00155AE0 sets it to the clock plus a random wait or to FLT_MAX */
-    /* 0xF08 */ struct XF *paim; /* func_0020AC28: the aim transform */
-    /* 0xF0C */ void *pact; /* func_0020AC28: what func_0012DC18 returned for it; func_0012E460 gets its address */
-    /* 0xF10 */ struct XF *field_0xF10; /* func_0020AC28: its third argument */
+                                (lwc1), GoalPostWatch_SetState sets it to the clock plus a random wait or to FLT_MAX */
+    /* 0xF08 */ struct XF *paim; /* SetGuardAim: the aim transform */
+    /* 0xF0C */ void *pact; /* SetGuardAim: what CreateXfAct1 returned for it; ReleaseAct gets its address */
+    /* 0xF10 */ struct XF *field_0xF10; /* SetGuardAim: its third argument */
     u8 unknown_0xF14[0xC];
-    /* 0xF20 */ QW vecLook; /* func_0020AC28: its fourth argument */
+    /* 0xF20 */ QW vecLook; /* SetGuardAim: its fourth argument */
     /* 0xF30 */ s32 field_0xF30; /* func_0020A818 (PsenseFindNotice passes it the guard): while 0 it looks for another guard of the
                                     knowledge with fFlag set; one reader */
     /* 0xF34 */ s32 field_0xF34; /* func_0020A818: while 0 it checks the guard against the camera frustum; one reader */
@@ -162,7 +162,7 @@ struct STEPGUARD : STEP {
     /* 0xF48 */ LM lmDistance; /* func_00175D00 passes its address to FCheckLm (an embedded LM, 8 bytes): the sight distance range; one reader */
     /* 0xF50 */ LM lmYaw; /* func_00175D00 (FCheckLm): the yaw range */
     /* 0xF58 */ LM lmPitch; /* func_00175D00 (FCheckLm): the pitch range */
-    /* 0xF60 */ s32 field_0xF60; /* func_0017B750 */
+    /* 0xF60 */ s32 field_0xF60; /* GoalStand_SetState */
     /* 0xF64 */ struct SENSOR *psensor; /* OnGuardAdd (26), func_00208BE0 (89), CloneGuard (41) */
     /* 0xF68 */ struct LO *ptargetGoto; /* SetGuardGotoTarget; GoalBrain_SetCommand (command 16) hands it to the goto-target goal, which reads its position */
     u8 unknown_0xF6C[0x4];
@@ -179,7 +179,7 @@ struct STEPGUARD : STEP {
     /* 0xFAC */ struct LO *aploBlocker[4]; /* SetGuardRefLists, func_0017B9C0 (PosLoWorld of each): two readers agree */
     /* 0xFBC */ s32 mode; /* SetGuardMode, GoalBrain_ChooseNextCommand, SetSwGuardsFrozen */
     /* 0xFC0 */ f32 tMode; /* SetGuardMode */
-    /* 0xFC4 */ void *field_0xFC4; /* PostGuardLoad (15) stores func_0012DC18's act (an ACT1); SetGuardMode, GoalNotice_Update and StartSwAmbSfx read it */
+    /* 0xFC4 */ void *field_0xFC4; /* PostGuardLoad (15) stores CreateXfAct1's act (an ACT1); SetGuardMode, GoalNotice_Update and StartSwAmbSfx read it */
     /* 0xFC8 */ s32 field_0xFC8; /* func_00209098 (GoalIdle_Update passes the guard) */
     /* 0xFCC */ s32 field_0xFCC; /* OnGuardRemove (27) clears it; func_00174FF8 copies it to its goal when nonzero */
     /* 0xFD0 */ GUARDHEADING heading; /* GrfGuardCustomXps (85) reads its first word; OnGuardAdd, CloneGuard and UpdateGuard pass its address */
@@ -206,16 +206,16 @@ struct STEPGUARD : STEP {
    holds func_001BA408 (its look mode), func_001BA980 (it sets the zone command) and the zone script goal (UpdateZoneScriptBeh,
    SetZoneScriptState). The name comes from that goal (ZONESCRIPTBEH, mpeg_memcard_1ba0b8.cpp). guardview.h has its C view. */
 struct ZONEGUARD : STEPGUARD {
-    /* 0x1010 */ LO *pvolumeA;       /* func_001BA128 (slot 16): the volume (func_00227C90) a guard in sgs 9 looks for other guards in */
+    /* 0x1010 */ LO *pvolumeA;       /* func_001BA128 (slot 16): the volume (FVolumeContainsPoint) a guard in sgs 9 looks for other guards in */
     /* 0x1014 */ LO *pvolumeB;       /* func_001BA128 (16): the same in sgs 2 */
     /* 0x1018 */ s32 modeLook;       /* func_001BA408: 0 or 1 */
     /* 0x101C */ f32 tModeLook;      /* func_001BA408: the clock at the last change */
     /* 0x1020 */ void *pasegLook;    /* func_001BA408 passes it to ApplyAseg, func_001BA018 (15) to PeaFindAsegLabel and PredictAsegEffect */
     /* 0x1024 */ BASIC *pasegaLook;  /* func_001BA408: ApplyAseg's out-argument; it retracts and releases it */
     /* 0x1028 */ LO *ploLook;        /* func_001BA408 clears it and copies it to goal 0x9E's target */
-    /* 0x102C */ s32 hLook;          /* func_001BA408: the look-at act (func_0012DC18's result, released by func_0012E460) */
+    /* 0x102C */ s32 hLook;          /* func_001BA408: the look-at act (CreateXfAct1's result, released by ReleaseAct) */
     /* 0x1030 */ struct XF *pxfPredict; /* func_001BA018 (15) hands it to PredictAsegEffect */
-    /* 0x1034 */ struct XF *pxfLook; /* func_001BA408 hands it to func_0012DC18 (its transform argument); func_001BA018 (15) reads its parent
+    /* 0x1034 */ struct XF *pxfLook; /* func_001BA408 hands it to CreateXfAct1 (its transform argument); func_001BA018 (15) reads its parent
                                         and matrix (two readers agree: an XF) */
     u8 unknown_0x1038[0x8];
     /* 0x1040 */ QW vecLook;         /* func_001BA018 (15): the predicted position minus pxfLook's */

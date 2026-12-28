@@ -35,7 +35,7 @@ void EvaluateCrvFromU(CRV *pcrv, float u, QW *ppos, QW *pdpos);
 MATRIX4 *PmatLoWorld(LO *plo);
 AMB *NewEmitter(s32 sfxid);
 void VirtualRefPtr_Assign(void **ppv, void *pv);
-void func_002046F0(void *pstep, void *plo);
+void TurnStepToLo(void *pstep, void *plo);
 void FixStepAngularVelocity__FP4STEP(STEP *pstep);
 void SetCmPolicy__FP2CM3CPPP5CPLCYP2SOPv(CM *pcm, int cpp, void *pcplcy, SO *pso, void *pv);
 void RevokeCmPolicy__FP2CMi3CPPP5CPLCYP2SOPv(CM *pcm, int grf, int cpp, void *pcplcy, SO *pso, void *pv);
@@ -44,7 +44,7 @@ void Carry_SetState(CARRYPART *pcarry, int state);
 void Carry_Detach(CARRYPART *pcarry);
 void StopAmb(AMB *pamb, float dt);
 struct JTVIEW;
-void func_00140C88(struct JTVIEW *pjt, struct TN *ptnNew);
+void SetJtOverrideTn(struct JTVIEW *pjt, struct TN *ptnNew);
 QW ConvertAloPos(LO *ploFrom, LO *ploTo, QW pos);
 struct RUNBLEND;
 void ResetRunBlendFootsteps(RUNBLEND *prunbl);
@@ -52,7 +52,7 @@ void RetractAsegaHandle(ASEGA **ppasega);
 void RetractSmaRef(SMA **ppsma);
 struct ALO;
 void ApplyAsegToHandle(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega);
-void func_001F1448(SM *psm, ALO *paloRoot, int oidInitial, int grfapl, SMA **ppsma);
+void ReplaceSma(SM *psm, ALO *paloRoot, int oidInitial, int grfapl, SMA **ppsma);
 struct SLYVIEW;
 void SetJtLookats(struct SLYVIEW *self, s32 grfLookat);
 void SetJtJtcs(SLY *psly, int jtcs);
@@ -63,7 +63,7 @@ extern QW g_2a2dd0;
 extern float D_FLT_002BF63C;
 extern float D_FLT_002BF640;
 extern QW D_002BF650;
-extern CM B_002DDF40;
+extern CM g_cm;
 extern MURRAY *g_2f7900;
 }
 
@@ -157,7 +157,7 @@ extern "C" void SetAttachSubstate(ATTACH *pattach, int substate)
             break;
         case 0xC:
             if (pattach->ptarget != 0)
-                func_002046F0(pattach->pjt, pattach->ptarget);
+                TurnStepToLo(pattach->pjt, pattach->ptarget);
             FixStepAngularVelocity__FP4STEP(pattach->pjt);
             break;
         }
@@ -181,7 +181,7 @@ extern "C" void SetAttachSubstate(ATTACH *pattach, int substate)
                 pattach->pjt->Slot35(g_2a2dd0);
                 pattach->pjt->Slot36(g_2a2dd0);
             }
-            SetCmPolicy__FP2CM3CPPP5CPLCYP2SOPv(&B_002DDF40, 0xA, &B_002DDF40.cpclose, pattach->pjt, pattach->pjt->pcplcy);
+            SetCmPolicy__FP2CM3CPPP5CPLCYP2SOPv(&g_cm, 0xA, &g_cm.cpclose, pattach->pjt, pattach->pjt->pcplcy);
             break;
         }
         }
@@ -193,7 +193,7 @@ extern "C" void SetAttachSubstate(ATTACH *pattach, int substate)
         case 10:
             break;
         default:
-            RevokeCmPolicy__FP2CMi3CPPP5CPLCYP2SOPv(&B_002DDF40, 2, 0xA, &B_002DDF40.cpclose, 0, 0);
+            RevokeCmPolicy__FP2CMi3CPPP5CPLCYP2SOPv(&g_cm, 2, 0xA, &g_cm.cpclose, 0, 0);
             break;
         }
         break;
@@ -252,9 +252,9 @@ extern "C" void SetAttachSubstate(ATTACH *pattach, int substate)
         TN *ptn = pattach->pjt->ptn;
         if (ptn != 0) {
             if (ptn == pattach->ptn)
-                func_00140C88((struct JTVIEW *)pattach->pjt, 0);
+                SetJtOverrideTn((struct JTVIEW *)pattach->pjt, 0);
             else if (ptn == *(TN **)pattach->imember)
-                func_00140C88((struct JTVIEW *)pattach->pjt, 0);
+                SetJtOverrideTn((struct JTVIEW *)pattach->pjt, 0);
         }
         pattach->pjt->field_0x1038 = -1;
         pattach->kind = -1;
@@ -344,30 +344,30 @@ extern "C" void SetAttachSubstate(ATTACH *pattach, int substate)
                     LO *plo = pattach->ptarget;
                     TN *ptn = *(TN **)((char *)plo + 0x190);
                     if (ptn != 0) {
-                        func_00140C88((struct JTVIEW *)pattach->pjt, ptn);
+                        SetJtOverrideTn((struct JTVIEW *)pattach->pjt, ptn);
                     } else {
                         ResetJtDynamicTunnel__FP2JT(pattach);
                         pattach->ptn->pcrv = (CRV *)plo;
-                        func_00140C88((struct JTVIEW *)pattach->pjt, pattach->ptn);
+                        SetJtOverrideTn((struct JTVIEW *)pattach->pjt, pattach->ptn);
                     }
                 } else if (FIsBasicDerivedFrom(pattach->ptarget, 0x22) != 0) {
                     LO *plo = pattach->ptarget;
                     TN *ptn = *(TN **)((char *)plo + 0xE0);
                     if (ptn != 0) {
-                        func_00140C88((struct JTVIEW *)pattach->pjt, ptn);
+                        SetJtOverrideTn((struct JTVIEW *)pattach->pjt, ptn);
                     } else {
                         ResetJtDynamicTunnel__FP2JT(pattach);
                         pattach->ptn->fFakeCylinder = 1;
                         TN *ptnFake = pattach->ptn;
                         ptnFake->posFake = ConvertAloPos(0, pattach->ptn, PosLoWorld(plo));
                         pattach->ptn->sRadFake = *(float *)((char *)plo + 0x10C);
-                        func_00140C88((struct JTVIEW *)pattach->pjt, pattach->ptn);
+                        SetJtOverrideTn((struct JTVIEW *)pattach->pjt, pattach->ptn);
                     }
                 } else if (FIsBasicDerivedFrom(pattach->ptarget, 0x26) != 0) {
                     LO *plo = pattach->ptarget;
                     TN *ptn = *(TN **)((char *)plo + 0xE0);
                     if (ptn != 0) {
-                        func_00140C88((struct JTVIEW *)pattach->pjt, ptn);
+                        SetJtOverrideTn((struct JTVIEW *)pattach->pjt, ptn);
                     } else {
                         ResetJtDynamicTunnel__FP2JT(pattach);
                         MATRIX4 *pmat = PmatLoWorld(plo);
@@ -376,7 +376,7 @@ extern "C" void SetAttachSubstate(ATTACH *pattach, int substate)
                         StoreLaneXWord((float *)pattach->ptn->pstep + 4, dir);
                         ((float *)pattach->ptn->pstep)[8] = LaneYInGeneralRegister(dir);
                         ((float *)pattach->ptn->pstep)[12] = LaneZInGeneralRegister(dir);
-                        func_00140C88((struct JTVIEW *)pattach->pjt, pattach->ptn);
+                        SetJtOverrideTn((struct JTVIEW *)pattach->pjt, pattach->ptn);
                     }
                 }
             }
@@ -452,7 +452,7 @@ extern "C" void SetAttachSubstate(ATTACH *pattach, int substate)
         RetractAsegaHandle((ASEGA **)&pattach->pjt->field_0x1030);
         RetractSmaRef((SMA **)&pattach->pjt->field_0x1034);
         ApplyAsegToHandle(paseg, (ALO *)pattach->pjt, t, svt, grfapl, (ASEGA **)&pattach->pjt->field_0x1030);
-        func_001F1448(psm, (ALO *)pattach->pjt, -1, grfapl, (SMA **)&pattach->pjt->field_0x1034);
+        ReplaceSma(psm, (ALO *)pattach->pjt, -1, grfapl, (SMA **)&pattach->pjt->field_0x1034);
         pattach->pjt->Slot90();
         if (FIsBasicDerivedFrom((LO *)pattach->pjt, CID_SLY) != 0)
             SetJtLookats((struct SLYVIEW *)pattach->pjt, grfLookats);

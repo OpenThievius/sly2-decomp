@@ -34,13 +34,13 @@ MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW vecY, QW vecZ);
 void GetJtPipeGoalMat__FP2JTP4PIPEfP7MATRIX3(JT *pjt, float u, PIPE *ppipe, MATRIX3Q *pmat);
 int FFindSurfaceAlongUp(float sStart, float sEnd, QW *ppos, s64 fSteepOk, void *pfnFilter);
 void func_0017A468(GOALJUMP *pgoal);
-void func_00174950(GOALANIM *goal);
-void func_001EEFC0(GOAL *goal);
+void GoalAnim_Activate(GOALANIM *goal);
+void Goal_MarkActive(GOAL *goal);
 struct GUARDHEADING;
-void func_00209818(struct GUARDHEADING *pheading, f32 radTarget);
+void SetGuardHeadingRad(struct GUARDHEADING *pheading, f32 radTarget);
 struct GUARDHEADING;
 struct MATRIX3Q;
-void func_00209840(struct GUARDHEADING *pheading, struct MATRIX3Q *pmat);
+void SetGuardHeadingMat(struct GUARDHEADING *pheading, struct MATRIX3Q *pmat);
 void SetJumperTarget(JUMPER *pjumper, QW pos);
 extern QW g_2a2dc0;
 extern float g_2be6b8[2];
@@ -98,7 +98,7 @@ void GoalJump_Activate(GOALJUMP *pgoal)
         }
     }
     ((STEPGUARD *)pgoal->pstep)->grfsgs |= grfsgsAdd;
-    func_00174950(pgoal);
+    GoalAnim_Activate(pgoal);
     ((STEPGUARD *)pgoal->pstep)->grfsgs &= ~grfsgsAdd;
     ((STEPGUARD *)pgoal->pstep)->grfsgs |= grfsgsSaved;
     if (pgoal->panimref != 0) {
@@ -108,14 +108,14 @@ void GoalJump_Activate(GOALJUMP *pgoal)
         case 3: {
             QW pos = pgoal->posTarget;
             QW dir = VectorSubFrom(pos, PosLoWorld(pgoal->pstep));
-            func_00209818(&((STEPGUARD *)pgoal->pstep)->heading, atan2f(LaneYInGeneralRegister(dir), LaneX(dir)));
+            SetGuardHeadingRad(&((STEPGUARD *)pgoal->pstep)->heading, atan2f(LaneYInGeneralRegister(dir), LaneX(dir)));
             break;
         }
         case 2: {
             QW pos = pgoal->posTarget;
             QW dir = VectorSubFrom(pos, PosLoWorld(pgoal->pstep));
             MATRIX3Q mat = BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(PmatLoWorld((LO *)((STEPGUARD *)pgoal->pstep)->ptargetPath)->row[0], dir);
-            func_00209840(&((STEPGUARD *)pgoal->pstep)->heading, &mat);
+            SetGuardHeadingMat(&((STEPGUARD *)pgoal->pstep)->heading, &mat);
             break;
         }
         }
@@ -124,6 +124,6 @@ void GoalJump_Activate(GOALJUMP *pgoal)
         ((JUMPER *)pgoal->panimref->pinst)->fFacing = pgoal->fFacing;
         SetJumperTarget((JUMPER *)pgoal->panimref->pinst, pgoal->posTarget);
     }
-    func_001EEFC0(pgoal);
+    Goal_MarkActive(pgoal);
 }
 }

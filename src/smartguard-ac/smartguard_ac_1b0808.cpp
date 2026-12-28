@@ -26,34 +26,34 @@ enum {
 };
 #ifndef __mips__
 #include "sw.h"
-extern "C" SW B_003DD490;
+extern "C" SW g_sw;
 #endif
 
 extern "C" void JobMenu_SetPage(JOBMENU *, s32);
 
 extern "C" void bevy_camera_follow_activity(void *mgr, int event, void *arg);
 
-extern "C" s32 B_002DEB30;
+extern "C" s32 g_jobmgr;
 
-extern "C" JOBMENU B_003DA3C0;
+extern "C" JOBMENU g_jobmenu;
 
 #ifdef __mips__
-extern "C" s32 B_003E0F9C;
+extern "C" s32 g_sw_pjobCurrent;
 #else
-#define B_003E0F9C (*(void * *)&B_003DD490.pjobCurrent)
+#define g_sw_pjobCurrent (*(void * *)&g_sw.pjobCurrent)
 #endif
 
 extern "C" void func_001B0808(void) {
-    bevy_camera_follow_activity(&B_002DEB30, 0x2B, 0);
-    JobMenu_SetPage(&B_003DA3C0, B_003E0F9C != 0);
+    bevy_camera_follow_activity(&g_jobmgr, 0x2B, 0);
+    JobMenu_SetPage(&g_jobmenu, g_sw_pjobCurrent != 0);
 }
 
-extern "C" SAVE B_002E65E0;
+extern "C" SAVE g_save;
 
 /* Gives one of two ids, by whether a save slot is in use. */
 extern "C" void func_001B0848(int *out)
 {
-    if (B_002E65E0.pslotCur)
+    if (g_save.pslotCur)
         *out = 0x47;
     else
         *out = 0x46;
@@ -61,16 +61,16 @@ extern "C" void func_001B0848(int *out)
 
 #include "cref.h"
 
-extern char B_002DEB30_1B0878[];
+extern char g_jobmgr_1B0878[];
 
-extern SAVE B_002E65E0_1B0878;
+extern SAVE g_save_1B0878;
 
-extern MEMCARDMENU B_002E6550;
+extern MEMCARDMENU g_memcardmenu;
 
 #ifdef __mips__
 extern SAVEPATH *B_003E0FE4;
 #else
-#define B_003E0FE4 (B_003DD490.psavepathAutosaveWarned)
+#define B_003E0FE4 (g_sw.psavepathAutosaveWarned)
 #endif
 
 
@@ -86,20 +86,20 @@ extern "C" void func_001ABD40(SAVE *save);
    else only restarts the boot queue. */
 extern "C" void func_001B0878(PAUSEITEM *pitem)
 {
-    bevy_camera_follow_activity_1B0878(B_002DEB30_1B0878, 0x2D, 0);
-    bevy_camera_follow_activity_1B0878(B_002DEB30_1B0878, 0x2E, 0);
-    if (B_002E65E0_1B0878.pslotCur != 0) {
-        B_002E6550.mode = AFTER_SAVE_RESTART_BOOT_QUEUE;
+    bevy_camera_follow_activity_1B0878(g_jobmgr_1B0878, 0x2D, 0);
+    bevy_camera_follow_activity_1B0878(g_jobmgr_1B0878, 0x2E, 0);
+    if (g_save_1B0878.pslotCur != 0) {
+        g_memcardmenu.mode = AFTER_SAVE_RESTART_BOOT_QUEUE;
         int fWarned;
         {
-            CRef ref = RefGetGameSaveValue(B_003E0FE4, &B_003D4A60);
+            CRef ref = RefGetGameSaveValue(B_003E0FE4, &g_savedata);
             fWarned = ref.m_tag.m_bool;
         }
         if (fWarned == 0) {
-            MemcardMenu_SetState(&B_002E6550, CARD_PROMPT_AUTOSAVE_WARNING);
+            MemcardMenu_SetState(&g_memcardmenu, CARD_PROMPT_AUTOSAVE_WARNING);
         } else {
-            MemcardMenu_SetState(&B_002E6550, CARD_PROMPT_SAVING);
-            func_001ABD40(&B_002E65E0_1B0878);
+            MemcardMenu_SetState(&g_memcardmenu, CARD_PROMPT_SAVING);
+            func_001ABD40(&g_save_1B0878);
         }
     } else {
         RestartBootQueue();
@@ -108,9 +108,9 @@ extern "C" void func_001B0878(PAUSEITEM *pitem)
         pitem->grf |= PAUSEITEMF_KeepOpen;
 }
 
-extern "C" char B_002DEB30_1B0970;
+extern "C" char g_jobmgr_1B0970;
 
-extern "C" int B_003E0F9C_1B0970;
+extern "C" int g_sw_pjobCurrent_1B0970;
 
 extern "C" void bevy_camera_follow_activity_1B0970(void *, int, int);
 
@@ -118,22 +118,22 @@ extern "C" void bevy_jobs_162e38(int);
 
 extern "C" void func_001B0970(void)
 {
-    bevy_camera_follow_activity_1B0970(&B_002DEB30_1B0970, 0x2A, 0);
-    bevy_jobs_162e38(B_003E0F9C_1B0970);
+    bevy_camera_follow_activity_1B0970(&g_jobmgr_1B0970, 0x2A, 0);
+    bevy_jobs_162e38(g_sw_pjobCurrent_1B0970);
 }
 
 extern "C" void RequestTransition(SW *sw, void *level, int spawnId, int spawnParentId, unsigned flags, int blotId);
 
 extern "C" void bevy_jobs_162e38_1B09A8(JOB *);
 
-extern "C" SW B_003DD490;
+extern "C" SW g_sw;
 
 extern "C" char RO_002A3928[];
 
 extern "C" void func_001B09A8(PAUSEITEM *pitem) {
-    RequestTransition(&B_003DD490, RO_002A3928, OID_SPAWN_DEFAULT, -1, 0x80, -1);
-    if (B_003DD490.pjobCurrent != 0) {
-        bevy_jobs_162e38_1B09A8(B_003DD490.pjobCurrent);
+    RequestTransition(&g_sw, RO_002A3928, OID_SPAWN_DEFAULT, -1, 0x80, -1);
+    if (g_sw.pjobCurrent != 0) {
+        bevy_jobs_162e38_1B09A8(g_sw.pjobCurrent);
     }
     if (pitem != 0) {
         pitem->grf |= PAUSEITEMF_KeepOpen;
@@ -142,38 +142,38 @@ extern "C" void func_001B09A8(PAUSEITEM *pitem) {
 
 extern "C" {
 
-extern s32 B_002DD2E0;
+extern s32 g_cinitSlotheapPair;
 
-extern s32 B_002DD2E4;
+extern s32 g_cinitSlotheapVarb;
 
-extern s32 B_002DD2E8;
+extern s32 g_cinitSlotheapFrame;
 
-extern s32 B_002DD2EC;
+extern s32 g_cinitSlotheapProc;
 
-extern s32 B_002DD2F0;
+extern s32 g_cinitSlotheapSidebag;
 
-extern s32 B_002DD2F4;
+extern s32 g_cinitSlotheapMethod;
 
 /* The static initializer: counts this file in as a user of each script node heap; the first user creates the heap. */
 void StaticInitSlotheaps_1b0a20(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+        if (++g_cinitSlotheapPair == 1) {
+            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);
         }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapVarb == 1) {
+            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+        if (++g_cinitSlotheapFrame == 1) {
+            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, 0x10);
         }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapProc == 1) {
+            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+        if (++g_cinitSlotheapSidebag == 1) {
+            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+        if (++g_cinitSlotheapMethod == 1) {
+            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

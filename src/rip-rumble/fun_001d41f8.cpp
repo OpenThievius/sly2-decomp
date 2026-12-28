@@ -10,7 +10,7 @@
 #include "vectorquad.h"
 
 struct SMP;
-extern SW B_003DD490;
+extern SW g_sw;
 
 
 extern "C" {
@@ -26,7 +26,7 @@ float RadNormalize__Ff(float);
 MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
 void UpdateAloXfWorld(SO *pso);
 struct SO;
-void func_001F3C70(SO *pso);
+void RenderSoSelf(SO *pso);
 QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 }
 
@@ -97,9 +97,9 @@ extern "C" void func_001D41F8(VEHICLE *vehicle)
         local->mat[1][3] = 0.0f;
         local->mat[0][3] = 0.0f;
         local->mat[3][3] = 1.0f;
-        int generation = ++B_003DD490.generation;
+        int generation = ++g_sw.generation;
         wheel->pxf->generation = generation;
     }
     UpdateAloXfWorld(vehicle);
-    func_001F3C70(vehicle);
+    RenderSoSelf(vehicle);
 }

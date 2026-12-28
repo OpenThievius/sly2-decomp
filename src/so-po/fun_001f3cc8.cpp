@@ -5,7 +5,7 @@
 #include "ro.h"
 extern "C" void func_001A4478(void *, void *, void *);
 extern "C" void RenderGlobset(void *, void *, float, float, void *);
-extern "C" char B_003DD490;
+extern "C" char g_sw;
 
 extern "C" void func_001F3CC8(SO *pso, void *pcm, void *pro, float uAlpha, float uAlphaOther)
 {
@@ -13,7 +13,7 @@ extern "C" void func_001F3CC8(SO *pso, void *pcm, void *pro, float uAlpha, float
     if (pro == 0 && pso->field_0x134 != 0) {
         copy.ro = *pso->field_0x134;
         pro = &copy.ro;
-        func_001A4478(&B_003DD490, pcm, &copy.ro);
+        func_001A4478(&g_sw, pcm, &copy.ro);
     }
     RenderGlobset(&pso->globset, pcm, uAlpha, uAlphaOther, pro);
     for (LO *pchild = (LO *)pso->dlChild.head; pchild != pso->ploChildEnd; pchild = pchild->ploNext)

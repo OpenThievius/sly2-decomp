@@ -2,11 +2,11 @@
 #include "goals.h"
 extern "C" {
 void GoalGotoPos_SetPos(GOALGOTOPOS *, QW);
-void func_001EEF70(GOAL *);
-GOAL *func_00205438(STEP *, int);
+void Goal_Activate(GOAL *);
+GOAL *PushStepGoal(STEP *, int);
 void func_00144E68(GOALGOTOPOS *pgoal) {
-    func_001EEF70(pgoal);
-    GOALFOLLOWCRVVJOY *pgoalFollow = (GOALFOLLOWCRVVJOY *)func_00205438(pgoal->pstep, GOALCID_FollowCrvVjoy);
+    Goal_Activate(pgoal);
+    GOALFOLLOWCRVVJOY *pgoalFollow = (GOALFOLLOWCRVVJOY *)PushStepGoal(pgoal->pstep, GOALCID_FollowCrvVjoy);
     pgoalFollow->field_0x40 = pgoal->fSimple;
     pgoalFollow->field_0x64 = pgoal->field_0x34;
     pgoalFollow->field_0xCC = pgoal->field_0x38;

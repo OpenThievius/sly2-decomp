@@ -25,10 +25,10 @@ struct BENTLEYSLOT {
 #define CID_BENTLEY 0x37 /* BENTLEY's class in the class table */
 
 struct BENTLEY : JT {
-    void *PvBlendState1() { return (char *)this + 0x1320; } /* the run blend InitBentley starts for state 1 (func_0020B840, 0x73): SetBentleyState resets its footsteps (ResetRunBlendFootsteps) */
+    void *PvBlendState1() { return (char *)this + 0x1320; } /* the run blend InitBentley starts for state 1 (InitRunBlend, 0x73): SetBentleyState resets its footsteps (ResetRunBlendFootsteps) */
     void *PvBlendState7() { return (char *)this + 0x1600; } /* the same for state 7 */
     void *PvLookRig() { return &lookrig; } /* UpdateBentleyAim, HandleBentleyMessage and SetBentleyAimState pass its address */
-    /* The run blend for state 1 InitBentley starts at 0x1320 (func_0020B840, PostStepLoadRun): its fields flat, as jt.h does for
+    /* The run blend for state 1 InitBentley starts at 0x1320 (InitRunBlend, PostStepLoadRun): its fields flat, as jt.h does for
        JT's parts, until the run blend has a type of its own */
     u8 unknown_0x1320[0x4];
     /* 0x1324 */ struct ASEG *pasegRunState1; /* SetBentleyState (Bentley's own function) applies it in state 1 and reads its length */

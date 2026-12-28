@@ -11,7 +11,7 @@
 #include "splicenodes.h"
 #include "sw.h"
 #ifndef __mips__
-extern SW B_003DD490;
+extern SW g_sw;
 #endif
 
 /* The collector: its generation, which a node it has reached carries, and the stacks of reached nodes whose own references are still to be
@@ -166,11 +166,11 @@ extern SIDEBAG *B_002DD2CC;
 #ifdef __mips__
 extern TIMEDCALL *B_003E0E80;
 #else
-#define B_003E0E80 (*(TIMEDCALL * *)&B_003DD490.ptimedcallFirst)
+#define B_003E0E80 (*(TIMEDCALL * *)&g_sw.ptimedcallFirst)
 #endif
-extern SLOTHEAP B_004520A8_1286E0;
-extern SLOTHEAP B_004520F8_1286E0;
-extern SLOTHEAP B_00452120_1286E0;
+extern SLOTHEAP g_slotheapPair_1286E0;
+extern SLOTHEAP g_slotheapFrame_1286E0;
+extern SLOTHEAP g_slotheapProc_1286E0;
 extern CFrame *B_004520E8[];
 extern SIDEBAG *B_00452138[];
 extern Gc g_2dd598_1286E0;
@@ -213,11 +213,11 @@ extern "C" void CGc_Collect(Gc *gc)
     func_00257500();
     func_00257508();
     CStackFrame_Construct(&frame);
-    gc->aframe = (CFrame **)PvAllocStack(B_004520F8_1286E0.cslotUsed * (int)sizeof(CFrame *));
+    gc->aframe = (CFrame **)PvAllocStack(g_slotheapFrame_1286E0.cslotUsed * (int)sizeof(CFrame *));
     gc->cframe = 0;
-    gc->apair = (CPair **)PvAllocStack(B_004520A8_1286E0.cslotUsed * (int)sizeof(CPair *));
+    gc->apair = (CPair **)PvAllocStack(g_slotheapPair_1286E0.cslotUsed * (int)sizeof(CPair *));
     gc->cpair = 0;
-    gc->aproc = (CProc **)PvAllocStack(B_00452120_1286E0.cslotUsed * (int)sizeof(CProc *));
+    gc->aproc = (CProc **)PvAllocStack(g_slotheapProc_1286E0.cslotUsed * (int)sizeof(CProc *));
     gc->cproc = 0;
     for (CFrame *node = B_002DD2AC; node;) {
         if (node->node.gen != g_2dd598_1286E0.gen) {
@@ -258,40 +258,40 @@ extern "C" {
 s32 *CGc_Construct(s32 *arg0);
 
 
-extern s32 B_002DD2E0;
+extern s32 g_cinitSlotheapPair;
 
-extern s32 B_002DD2E4;
+extern s32 g_cinitSlotheapVarb;
 
-extern s32 B_002DD2E8;
+extern s32 g_cinitSlotheapFrame;
 
-extern s32 B_002DD2EC;
+extern s32 g_cinitSlotheapProc;
 
-extern s32 B_002DD2F0;
+extern s32 g_cinitSlotheapSidebag;
 
-extern s32 B_002DD2F4;
+extern s32 g_cinitSlotheapMethod;
 
 extern s32 g_2dd598_128A00;
 
 void gc__static_initialization_and_destruction_0(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {
         CGc_Construct(&g_2dd598_128A00);
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+        if (++g_cinitSlotheapPair == 1) {
+            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);
         }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapVarb == 1) {
+            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+        if (++g_cinitSlotheapFrame == 1) {
+            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, 0x10);
         }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapProc == 1) {
+            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+        if (++g_cinitSlotheapSidebag == 1) {
+            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+        if (++g_cinitSlotheapMethod == 1) {
+            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

@@ -16,8 +16,8 @@ f32 MarkClockTickRealOnly__FP5CLOCK(SNDSYSTEM *psnd);
 void PlayDancerMove(DANCER *, int, int, int);
 void bevy_camera_follow_activity(void *, int, void *);
 f32 func_00153638(void *rhythm, f32 accuracy);
-extern char B_002DEB30[];
-extern SNDSYSTEM B_003DD040;
+extern char g_jobmgr[];
+extern SNDSYSTEM g_sndsystem;
 
 /* Judges a dancer's press against its first cue that is not over: too early, a second press, the wrong button, or a hit scored by how close it
    came, which also marks the beat on the track. */
@@ -30,8 +30,8 @@ void JudgeRhythmPress(RHYTHM *rhythm, DANCER *dancer) {
             RHYTHMNOTE *cue = &rhythm->anote[index];
             if (cue->pdancer == dancer) {
                 if (cue->fDone == 0) {
-                    bevy_camera_follow_activity(B_002DEB30, EVENT_RHYTHM_PRESS, rhythm);
-                    if (MarkClockTickRealOnly__FP5CLOCK(&B_003DD040) < cue->time - rhythm->windowEarly) {
+                    bevy_camera_follow_activity(g_jobmgr, EVENT_RHYTHM_PRESS, rhythm);
+                    if (MarkClockTickRealOnly__FP5CLOCK(&g_sndsystem) < cue->time - rhythm->windowEarly) {
                         PlayDancerMove(dancer, ANY_BUTTON, NO_OID, STEP_WRONG);
                         AddRhythmScore(rhythm, rhythm->scoreTooEarly);
                         return;

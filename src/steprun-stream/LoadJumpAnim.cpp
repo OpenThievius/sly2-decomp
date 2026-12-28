@@ -10,14 +10,14 @@ extern "C" {
 ASEGCHN *PchnFindAseg(ASEG *paseg, SO *pso, int dof, int fStripOnly);
 ASEGEVENT *PeaFindAsegLabel(ASEG *paseg, int id);
 void *PloFindSwObject_thunk(void *, int, int, int);
-extern char B_003DD490;
+extern char g_sw;
 
 /* finds the jump's animation and works out, from its labels and its curve, when it leaves the ground and lands, how far it goes and the gravity */
 void LoadJumpAnim(JUMPANIM *pjumpanim, int owner) {
     VECTOR positions[3];
     if (pjumpanim->fLoaded == 0 &&
         (pjumpanim->pobject != 0 ||
-         (pjumpanim->pobject = PloFindSwObject_thunk(&B_003DD490, 4, pjumpanim->field_0x0, owner), pjumpanim->pobject != 0))) {
+         (pjumpanim->pobject = PloFindSwObject_thunk(&g_sw, 4, pjumpanim->field_0x0, owner), pjumpanim->pobject != 0))) {
         ASEGEVENT *plabelStart = PeaFindAsegLabel((ASEG *)pjumpanim->pobject, 0x22);
         if (plabelStart != 0) {
             ASEGEVENT *plabelSeek2 = PeaFindAsegLabel((ASEG *)pjumpanim->pobject, 0x23);

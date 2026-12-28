@@ -3,7 +3,7 @@
 #include "sw.h"
 #define HUDBLOT_COUNT 4
 
-extern SW B_003DD490;
+extern SW g_sw;
 extern "C" int D_002C3E70[];
 extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 extern "C" void SetBlotTransform(LO *, float *);
@@ -16,7 +16,7 @@ extern "C" void InitSwHudBlots(SW *psw)
     transform[3] = 1.0f;
     transform[0] = 1.0f;
     for (int iblot = 0; iblot < HUDBLOT_COUNT; iblot++) {
-        LO *pblot = PloFindSwObject_thunk(&B_003DD490, 0x405, D_002C3E70[iblot], 0);
+        LO *pblot = PloFindSwObject_thunk(&g_sw, 0x405, D_002C3E70[iblot], 0);
         if (pblot) {
             SetBlotTransform(pblot, transform);
             psw->ahudblot[iblot].plo = pblot;

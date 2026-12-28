@@ -53,7 +53,7 @@ extern "C" s128 PosLoWorld(LO *plo);
 
 extern "C" LO *func_001C4AF8(SW *psw, QW pos);
 
-extern "C" SW B_003DD490;
+extern "C" SW g_sw;
 
 /* Turns toward a player within range and returns SLOTSOS_Alert, else the current state; past the inner radius only a moving player
    is noticed */
@@ -61,7 +61,7 @@ extern "C" int SenseSlotSoTargetState(SLOTSO *pso)
 {
     int state = pso->state;
     QW selfPos = PosLoWorld(pso);
-    LO *ptarget = func_001C4AF8(&B_003DD490, selfPos);
+    LO *ptarget = func_001C4AF8(&g_sw, selfPos);
     if (ptarget == 0)
         return state;
     QW targetPos = PosLoWorld(ptarget);
@@ -121,10 +121,10 @@ extern "C" void func_001B1B18(SLOTSO *pso, s32 state, s32 oid, s32 def) {
 
 extern "C" LO *PloFindSwObject_thunk(SW *, int, int, LO *);
 
-extern "C" SW B_003DD490;
+extern "C" SW g_sw;
 
 extern "C" LO *func_001B1B98(LO *plo, s32 oid) {
-    LO *found = PloFindSwObject_thunk(&B_003DD490, 1, oid, plo);
+    LO *found = PloFindSwObject_thunk(&g_sw, 1, oid, plo);
     if (found != 0) {
         found->Remove();
     }
@@ -144,32 +144,32 @@ extern "C" void ResolveSlotSoAsegs(SLOTSO *pso) {
 }
 
 extern "C" {
-extern s32 B_002DD2E0;
-extern s32 B_002DD2E4;
-extern s32 B_002DD2E8;
-extern s32 B_002DD2EC;
-extern s32 B_002DD2F0;
-extern s32 B_002DD2F4;
+extern s32 g_cinitSlotheapPair;
+extern s32 g_cinitSlotheapVarb;
+extern s32 g_cinitSlotheapFrame;
+extern s32 g_cinitSlotheapProc;
+extern s32 g_cinitSlotheapSidebag;
+extern s32 g_cinitSlotheapMethod;
 
 void StaticInitSlotheaps_1b1c60(s32 fInit, s32 priority) {
     if ((priority == 0xFFFF) && (fInit != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+        if (++g_cinitSlotheapPair == 1) {
+            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);
         }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapVarb == 1) {
+            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+        if (++g_cinitSlotheapFrame == 1) {
+            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, 0x10);
         }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapProc == 1) {
+            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+        if (++g_cinitSlotheapSidebag == 1) {
+            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+        if (++g_cinitSlotheapMethod == 1) {
+            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

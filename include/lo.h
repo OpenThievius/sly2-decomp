@@ -90,7 +90,7 @@ struct LO : BASIC {
     virtual void Init() SLY2_HOST_TRAP                /*  7: InitLo, InitSo */
     virtual void Add() SLY2_HOST_TRAP                 /*  8: AddLo; InstantiateClone calls it without arguments */
     virtual void Remove() SLY2_HOST_TRAP              /*  9: RemoveLo; called without arguments (UpdateSo, InitFragile) */
-    virtual void SetParent(struct LO *ploParent, void *pv, int grf) SLY2_HOST_TRAP /* 10: SetLoParent, SetSoParent; func_001CD308 and
+    virtual void SetParent(struct LO *ploParent, void *pv, int grf) SLY2_HOST_TRAP /* 10: SetLoParent, SetSoParent; Carry_PutDown and
                                            Carry_Attach pass a pointer second */
     virtual void AddHierarchy() SLY2_HOST_TRAP        /* 11: AddLoHierarchy, AddSoLoHierarchy */
     virtual void RemoveHierarchy() SLY2_HOST_TRAP     /* 12: RemoveLoHierarchy */
@@ -115,7 +115,7 @@ struct LO : BASIC {
     virtual void TranslateToPos(QW pos) SLY2_HOST_TRAP /* 29: TranslateSoToPos (SO); func_001B0D90 passes a quadword */
     virtual void Slot30(void *pv) SLY2_HOST_TRAP
     virtual struct MATRIX4 *PmatWorld() SLY2_HOST_TRAP /* 31: LO_PmatWorld, PmatWorldSo; Carry_Attach copies four quadwords from it */
-    virtual void *Slot32(void *pmat) SLY2_HOST_TRAP   /* 32: func_001A6B30, func_001F3FB0; func_001CD308 passes a matrix buffer, keeps the result as an XF */
+    virtual void *Slot32(void *pmat) SLY2_HOST_TRAP   /* 32: func_001A6B30, func_001F3FB0; Carry_PutDown passes a matrix buffer, keeps the result as an XF */
     virtual QW GetVelocityVec() SLY2_HOST_TRAP        /* 33: GetSoVelocityVec (SO); MatchSoOtherObject, func_001F7950 keep the quadword */
     virtual QW Slot34() SLY2_HOST_TRAP                /* 34: MatchSoOtherObject */
     virtual void Slot35(QW vec) SLY2_HOST_TRAP        /* 35: MatchSoOtherObject passes slot 33's result */

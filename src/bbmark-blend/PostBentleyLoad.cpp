@@ -4,7 +4,7 @@ struct JT;
 extern "C" void PostJtLoad(JT *self);
 struct XF;
 struct SO;
-extern "C" XF *func_001F4C58(SO *pso, int oid, int dof);
+extern "C" XF *PxfFindSo(SO *pso, int oid, int dof);
 extern "C" void BuildPlainBlend(BENTLEY *, void *, void *);
 extern "C" void PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL(void *);
 extern "C" void InitLookRig(void *, BENTLEY *, QW, float, float);
@@ -15,7 +15,7 @@ extern QW D_002BC920;
 extern "C" void PostBentleyLoad(BENTLEY *pbentley)
 {
     PostJtLoad(pbentley);
-    pbentley->field_0x10B8 = func_001F4C58(pbentley, 0xB, 1);
+    pbentley->field_0x10B8 = PxfFindSo(pbentley, 0xB, 1);
     BuildPlainBlend(pbentley, pbentley->aentryBlendA, &pbentley->pasegBlendA);
     BuildPlainBlend(pbentley, pbentley->aentryBlendB, &pbentley->pasegBlendB);
     PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL(pbentley->PvBlendState1());

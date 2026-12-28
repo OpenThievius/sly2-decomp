@@ -2,25 +2,25 @@
 #include "types.h"
 #include "palette.h"
 #include "rgba.h"
-extern "C" int B_003DCFF8;
-extern "C" PALETTE *B_003DCFFC;
-extern "C" int B_003DCFF0;
-extern "C" MATERIAL *B_003DCFF4;
+extern "C" int g_cpalette;
+extern "C" PALETTE *g_apalette;
+extern "C" int g_cbmp;
+extern "C" MATERIAL *g_abmp;
 extern "C" void FilterColorRgba8_1ed278(RGBA *);
 
 extern "C" void func_001EA568(int dpv)
 {
-    for (int ipalette = 0; ipalette < B_003DCFF8; ipalette++) {
-        PALETTE *ppalette = &B_003DCFFC[ipalette];
+    for (int ipalette = 0; ipalette < g_cpalette; ipalette++) {
+        PALETTE *ppalette = &g_apalette[ipalette];
         if (ppalette->kind == 1) {
             ppalette->pdata = (unsigned *)(dpv + (sptr)ppalette->pdata);
             for (unsigned *pdwColor = ppalette->pdata; pdwColor < ppalette->pdata + ppalette->cword; pdwColor++)
                 FilterColorRgba8_1ed278((RGBA *)pdwColor);
         }
     }
-    if (B_003DCFF0 > 0) {
-        int cmaterial = B_003DCFF0;
-        MATERIAL *pmaterial = B_003DCFF4;
+    if (g_cbmp > 0) {
+        int cmaterial = g_cbmp;
+        MATERIAL *pmaterial = g_abmp;
         do {
             cmaterial--;
             if (pmaterial->kind == 1)

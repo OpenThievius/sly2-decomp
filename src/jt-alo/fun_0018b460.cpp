@@ -22,7 +22,7 @@ extern "C" {
 QW ConvertXfPos(XF *from, XF *to, QW position);
 QW ConvertXfVec(XF *from, XF *to, QW vector);
 void PredictXfTransform(void *pxfFirst, void *pxfLast, float dt, float *pmat, float *pmatRate);
-void func_002046F0(void *pstep, void *plo);
+void TurnStepToLo(void *pstep, void *plo);
 float atan2f(float y, float x);
 MATRIX3 *LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(MATRIX3 *pmatResult, QW eul);
 QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
@@ -52,7 +52,7 @@ extern "C" void func_0018B460(SLY *psly)
     float dtLook = (psly->tLookLabel - pasega->tLocal) / pasega->svtLocal;
     if (psly->field_0x10DC && psly->field_0x10DC->prig) {
         if (dtLook > 0.0f) {
-            func_002046F0(psly, psly->field_0x10DC->prig);
+            TurnStepToLo(psly, psly->field_0x10DC->prig);
             MATRIX4 matRig;
             PredictXfTransform(psly->field_0x10DC->prig->pxfLook, 0, D_002BF380 < dtLook ? D_002BF380 : dtLook, (float *)&matRig, 0);
             MATRIX4 matCane;

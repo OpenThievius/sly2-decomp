@@ -33,7 +33,7 @@ extern "C" void SweepProcs(void) {
         pnode = pnodeNext;
         if (pnodeDead->links.gen != g_2dd598[0]) {
             UnlinkProcNode(pnodeDead);
-            FreeSlotheapPv(&B_00452120, pnodeDead);
+            FreeSlotheapPv(&g_slotheapProc, pnodeDead);
         }
     }
 }

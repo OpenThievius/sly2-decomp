@@ -9,7 +9,7 @@
 struct SO;
 extern "C" void func_001F4F10(SO *pso);
 extern "C" void FreeSwMqList__FP2SWP2MQ(SW *, XP *);
-extern "C" SW B_003DD490;
+extern "C" SW g_sw;
 #define UNBOUNDED 3.4028235e38f /* the largest float */
 extern "C" void AdjustStepXps(STEP *step)
 {
@@ -54,5 +54,5 @@ extern "C" void AdjustStepXps(STEP *step)
         link->pair->pxp = link->pxp;
         link = link->next;
     }
-    FreeSwMqList__FP2SWP2MQ(&B_003DD490, removed);
+    FreeSwMqList__FP2SWP2MQ(&g_sw, removed);
 }

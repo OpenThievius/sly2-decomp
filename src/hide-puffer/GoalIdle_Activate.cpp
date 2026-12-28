@@ -2,7 +2,7 @@
 #include "stepguard.h"
 #include "goals.h"
 
-extern "C" void func_001EEF70(GOAL *);
+extern "C" void Goal_Activate(GOAL *);
 extern "C" void GoalIdle_SetState(GOALIDLE *, int);
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
@@ -10,7 +10,7 @@ extern "C" void FindClosestScriptCmd(void *, QW, void *);
 extern "C" int func_00209098(STEPGUARD *);
 extern "C" void GoalIdle_Activate(GOALIDLE *pgoal)
 {
-    func_001EEF70(pgoal);
+    Goal_Activate(pgoal);
     STEPGUARD *pguard = (STEPGUARD *)pgoal->pstep;
     if (pguard->field_0x2E8 != 0) {
         pgoal->pscript = (void *)pguard->field_0x2E8;

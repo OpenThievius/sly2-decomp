@@ -5,7 +5,7 @@
 struct TARGETVIEW { LO *plo; s32 imember; float dist; u8 unknown_0xC[0x30 - 0xC]; };
 /* an object of class 0x26: the attach kind it asks for */
 struct TARGETKINDVIEW : LO { u8 unknown_0x50[0xBC]; s32 kind; };
-extern SW B_003DD490;
+extern SW g_sw;
 extern SLY *g_2e1e40; /* the player */
 extern float D_FLT_002BF660; /* the farthest a candidate may be */
 extern "C" {
@@ -15,9 +15,9 @@ int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 /* Attaches the player to the first candidate, within reach, whose class has an attach kind. */
 extern "C" int FAttachGroundTarget(ATTACH *pattach, int arg1, int arg2)
 {
-    int ctarget = B_003DD490.ctgt;
+    int ctarget = g_sw.ctgt;
     for (int itarget = 0; itarget < ctarget; itarget++) {
-        TARGETVIEW *ptarget = (TARGETVIEW *)&B_003DD490.atgt[itarget];
+        TARGETVIEW *ptarget = (TARGETVIEW *)&g_sw.atgt[itarget];
         if (ptarget->dist > D_FLT_002BF660)
             break;
         LO *plo = ptarget->plo;

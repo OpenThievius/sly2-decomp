@@ -31,8 +31,8 @@ float GetSuck(DIFFICULTY *);
 int CploFindSwObjectsByClass(SW *, int, int, int, int, SO **);
 float atan2f(float, float);
 float RadNormalize__Ff(float);
-extern DIFFICULTY B_002DE578;
-extern SW B_003DD490;
+extern DIFFICULTY g_difficulty;
+extern SW g_sw;
 extern float D_FLT_002BE820;
 extern float D_FLT_002BE824;
 extern float D_002BE828;
@@ -154,13 +154,13 @@ extern "C" void Chaser_Update(CHASER *pchaser)
         direction.q = NormalizeOr(VectorSub(ScaleAddX(posClosest.q, tangent.q, VectorHolderFromValue(D_002BE828).m_q), pos), g_2a2dd0);
         float sRemaining = SMaxCrv(pchaser->pcrv) - pchaser->sCrv;
         float angle = RadHeading(bevy_camera_follow_track_heading_weight(0, pchaser, direction.q));
-        float suck = GetSuck(&B_002DE578);
+        float suck = GetSuck(&g_difficulty);
         float speed = GLimitLm(&g_2bbb60, GEvaluateClq(&pchaser->clqRemaining, sRemaining))
             * GLimitLm(&g_2bbb60, GEvaluateClq(&pchaser->clqTurn, angle))
             * GLimitLm(&g_2bbb60, GEvaluateClq(&D_FLT_002BE830, suck)) * pchaser->field_0x338;
         QW velocity = VectorScaleX(direction.q, VectorHolderFromFloat(speed).m_q);
         SO *apso[CHASERS_MAX];
-        int cpso = CploFindSwObjectsByClass(&B_003DD490, 0x105, CID_CHASER, 0, CHASERS_MAX, apso);
+        int cpso = CploFindSwObjectsByClass(&g_sw, 0x105, CID_CHASER, 0, CHASERS_MAX, apso);
         for (int ipso = 0; ipso < cpso; ipso++) {
             SO *pso = apso[ipso];
             if (pso != pchaser && pso->poxa != pchaser->poxa) {

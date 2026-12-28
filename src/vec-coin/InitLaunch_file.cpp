@@ -111,9 +111,9 @@ struct LAUNCHMISSILE : BOMB {
     /* 0x260 */ f32 speed;
 };
 
-extern SW B_003DD490;
+extern SW g_sw;
 
-extern "C" XF D_002C44F0;
+extern "C" XF g_xfIdentity;
 
 extern "C" QW g_2a2da0; // the x axis
 
@@ -131,7 +131,7 @@ extern "C" void SetSoCnstrForce(SO *, int);
 
 extern "C" void SetSoCnstrTorque(SO *, int);
 
-extern "C" void func_001A58D0(LO *plo, LO *ploParent, int grf);
+extern "C" void AttachLo(LO *plo, LO *ploParent, int grf);
 
 extern "C" void func_001F4898(SO *pso, QW velocity);
 
@@ -233,7 +233,7 @@ extern "C" void LaunchSoAtTarget(LAUNCH *plaunch, SO *pso)
     if (plaunch->ploTarget != 0) {
         pxf = (XF *)plaunch->ploTarget->Slot32(&matAdjust);
     } else {
-        pxf = &D_002C44F0;
+        pxf = &g_xfIdentity;
         LoadIdentity(&matAdjust);
     }
     VectorHolder dpos = HolderOf(TransformMatrix4(pxf->matWorld * matAdjust, plaunch->vecTarget)) - pos;
@@ -249,12 +249,12 @@ extern "C" void LaunchSoAtTarget(LAUNCH *plaunch, SO *pso)
     posTarget = PosAlong(posTarget, dpos, distanceAim);
     if (FIsBasicDerivedFrom(pso, 0x4F)) {
         InferExpl((BOMB *)pso, (BOMB *)plaunch);
-        RecalcSwOxfFilterForObject(&B_003DD490, pso);
+        RecalcSwOxfFilterForObject(&g_sw, pso);
     }
     pso->Add();
     SetSoCnstrForce(pso, 0);
     SetSoCnstrTorque(pso, 0);
-    func_001A58D0(pso, 0, 3);
+    AttachLo(pso, 0, 3);
     if (FIsBasicDerivedFrom(pso, 0x52)) {
         func_001F4898(pso, VectorHolderFromFloats3(((LAUNCHMISSILE *)pso)->speed, 0.0f, 0.0f).m_q);
     } else if (FIsBasicDerivedFrom(pso, 0x51)) {
@@ -284,38 +284,38 @@ extern "C" void LaunchSoAtTarget(LAUNCH *plaunch, SO *pso)
 #define NODE_HEAP_ALIGNMENT 0x10
 
 extern "C" {
-extern s32 B_002DD2E0;
+extern s32 g_cinitSlotheapPair;
 
-extern s32 B_002DD2E4;
+extern s32 g_cinitSlotheapVarb;
 
-extern s32 B_002DD2E8;
+extern s32 g_cinitSlotheapFrame;
 
-extern s32 B_002DD2EC;
+extern s32 g_cinitSlotheapProc;
 
-extern s32 B_002DD2F0;
+extern s32 g_cinitSlotheapSidebag;
 
-extern s32 B_002DD2F4;
+extern s32 g_cinitSlotheapMethod;
 
 // The static initializer: counts this module in as a user of each script node heap; the first user creates the heap.
 void StaticInitSlotheaps_1d70e0(s32 initialize, s32 priority) {
     if ((priority == DEFAULT_INIT_PRIORITY) && (initialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, NODE_HEAP_ALIGNMENT);
+        if (++g_cinitSlotheapPair == 1) {
+            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, NODE_HEAP_ALIGNMENT);
         }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
+        if (++g_cinitSlotheapVarb == 1) {
+            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, NODE_HEAP_ALIGNMENT);
+        if (++g_cinitSlotheapFrame == 1) {
+            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, NODE_HEAP_ALIGNMENT);
         }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
+        if (++g_cinitSlotheapProc == 1) {
+            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, NODE_HEAP_ALIGNMENT);
+        if (++g_cinitSlotheapSidebag == 1) {
+            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, NODE_HEAP_ALIGNMENT);
         }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, NODE_HEAP_ALIGNMENT);
+        if (++g_cinitSlotheapMethod == 1) {
+            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, NODE_HEAP_ALIGNMENT);
         }
     }
 }

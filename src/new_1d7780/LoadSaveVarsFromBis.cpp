@@ -31,5 +31,5 @@ extern "C" void LoadSaveVarsFromBis(SAVEVARS *vars, Bis *bis)
     req.cbAlign = 0x10;
     vars->arec = (SAVEVARREC *)PvAllocSwImpl__Fi(&req);
     ReadBufferedStreamBytes(bis, crec * sizeof(SAVEVARREC), vars->arec);
-    ValidateSaveData(vars, &B_003D4A60);
+    ValidateSaveData(vars, &g_savedata);
 }

@@ -21,7 +21,7 @@ extern "C" void StartBinoc(BINOC *binoc, int mode, void *so, void *blot);
 extern "C" s32 FAsegaGone(ASEGA *asega);
 extern "C" void SetJtPipeState(JTPIPE *ppipe, int state);
 struct CRV;
-extern "C" float func_001E6728(CRV *pcrv, float s);
+extern "C" float SLimitCrv(CRV *pcrv, float s);
 extern "C" void GetPathPosFromS(float, PIPE *, QW *, int);
 extern "C" QW bevy_player_p14_1c4768(JOY *, QW);
 extern "C" void bevy_player_p14_19e110(JTPIPE *, LM *);
@@ -29,7 +29,7 @@ float GSmooth(float, float, float, SMP *, float *);
 float GModPositive(float, float);
 struct CRV;
 extern "C" f32 SMaxCrv(struct CRV *crv);
-extern "C" void func_001F4BF8(SO *pso);
+extern "C" void MarkSoOxaDirty(SO *pso);
 extern "C" void ReblendAsegbl(ASEGBL *pasegbl);
 
 /* v scaled to unit length, or `fallback` when v is shorter than 0.0001 */
@@ -90,8 +90,8 @@ extern "C" void UpdateJtActivePipe(JTPIPE *ppipe)
     if (stateNow == JTPIPES_Mount || stateNow == JTPIPES_Turn)
         return;
 
-    GetPathPosFromS(func_001E6728(ppipe->ppath, ppipe->s + 50.0f), ppipe->ppath, &l.posAhead, 0);
-    GetPathPosFromS(func_001E6728(ppipe->ppath, ppipe->s - 50.0f), ppipe->ppath, &l.posBehind, 0);
+    GetPathPosFromS(SLimitCrv(ppipe->ppath, ppipe->s + 50.0f), ppipe->ppath, &l.posAhead, 0);
+    GetPathPosFromS(SLimitCrv(ppipe->ppath, ppipe->s - 50.0f), ppipe->ppath, &l.posBehind, 0);
     QW tangent = GeneralFromVector(NormalizeOr(VectorSub(l.posAhead, l.posBehind), g_2a2dc0));
     float zTangent = LaneZInGeneralRegister(tangent);
     /* on a steep stretch the player faces up the pipe: turn around if he does not */
@@ -179,7 +179,7 @@ extern "C" void UpdateJtActivePipe(JTPIPE *ppipe)
     ppipe->sv = -svTarget;
     if (svTarget != 0.0f) {
         ppipe->s = ppipe->s + ppipe->sv * g_2dded0.dt;
-        func_001F4BF8(ppipe->pjt);
+        MarkSoOxaDirty(ppipe->pjt);
     }
     if (ppipe->ppath->closed != 0)
         ppipe->s = GModPositive(ppipe->s, SMaxCrv(ppipe->ppath));

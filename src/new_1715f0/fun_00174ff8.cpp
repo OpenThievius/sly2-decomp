@@ -3,17 +3,17 @@
 #include "stepguard.h"
 #include "goals.h"
 extern "C" QW g_2a2dd0;
-extern "C" void func_00174950(GOALANIM *);
+extern "C" void GoalAnim_Activate(GOALANIM *);
 extern "C" int FIsGuardInSgs(STEPGUARD *, int);
 struct AIMSTATE;
-extern "C" void func_0020AB68(STEPGUARD *pguard, AIMSTATE *paimstate, int lookFrom, QW vecLook);
+extern "C" void SetGuardAimState(STEPGUARD *pguard, AIMSTATE *paimstate, int lookFrom, QW vecLook);
 extern "C" void ResetSensorStates(SENSOR *);
 extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" void func_00174FF8(GOALANIM *pgoal)
 {
-    func_00174950(pgoal);
+    GoalAnim_Activate(pgoal);
     if (FIsGuardInSgs(((STEPGUARD *)pgoal->pstep), 1)) {
-        func_0020AB68(((STEPGUARD *)pgoal->pstep), 0, 0, g_2a2dd0);
+        SetGuardAimState(((STEPGUARD *)pgoal->pstep), 0, 0, g_2a2dd0);
         ResetSensorStates(((STEPGUARD *)pgoal->pstep)->psensor);
         LO *ptarget = (LO *)((STEPGUARD *)pgoal->pstep)->field_0xFCC;
         if (ptarget != 0)

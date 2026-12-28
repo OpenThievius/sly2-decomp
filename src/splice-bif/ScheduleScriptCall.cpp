@@ -12,7 +12,7 @@ CRef *SetScriptValueFunction(CRef *, CProc *);
 CRef *SetScriptValueInt(CRef *, int);
 extern "C" CRef CRef_RefCoerceF32(CRef *);
 TIMEDCALL *AddSwTimedCall(SW *, void *, CPair *, float);
-extern SW B_003DD490;
+extern SW g_sw;
 }
 
 // Script built-in: has the world call the procedure arguments[1] arguments[0] seconds from now, on the values of the list arguments[2]. Returns
@@ -44,7 +44,7 @@ extern "C" CRef ScheduleScriptCall(int count, CRef *arguments, CFrame *frame)
             quote->next->ref = argument->ref;
         }
     }
-    SW *world = &B_003DD490;
+    SW *world = &g_sw;
     float now = g_2dded0.t;
     TIMEDCALL *timedCall = AddSwTimedCall(world, 0, call.p, now + CRef_RefCoerceF32(&arguments[0]).m_tag.m_g);
     SetScriptValueInt(&result, timedCall->idCall);

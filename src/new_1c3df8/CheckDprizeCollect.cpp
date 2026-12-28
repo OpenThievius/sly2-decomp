@@ -4,7 +4,7 @@
 #include "clock.h"
 
 extern "C" {
-extern SW B_003DD490;
+extern SW g_sw;
 int func_001C4BD8(SW *psw, int cpmagnetMax, void **apmagnet);
 int func_001C5B20(DPRIZE *pdprize, void *pmagnet);
 struct BASIC;
@@ -20,7 +20,7 @@ extern "C" void CheckDprizeCollect(DPRIZE *pdprize)
         return;
     }
     void *apmagnet[16];
-    int cpmagnet = func_001C4BD8(&B_003DD490, 16, apmagnet);
+    int cpmagnet = func_001C4BD8(&g_sw, 16, apmagnet);
     for (int ipmagnet = 0; ipmagnet < cpmagnet; ipmagnet++) {
         if (ipmagnet > 0 && !FIsBasicDerivedFrom(pdprize, 0x5B))
             break;

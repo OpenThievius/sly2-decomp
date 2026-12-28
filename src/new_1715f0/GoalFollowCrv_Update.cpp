@@ -26,7 +26,7 @@ extern char B_003DD020[];
 void GoalFollowCrv_Update(GOALFOLLOWCRV *goal) {
     float closest;
     QW pos;
-    func_001EEF98(goal);
+    Goal_Update(goal);
     GoalFollowCrv_Steer(goal);
     pos = PosLoWorld(goal->pstep);
     unsigned statePrevious;

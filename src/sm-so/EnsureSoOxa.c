@@ -3,7 +3,7 @@
 
 void RecalcSwOxfFilterForObject(void *, struct SOVIEW *);
 struct SOVIEW *func_001F2798(struct SOVIEW *);
-extern char B_003DD490;
+extern char g_sw;
 
 void EnsureSoOxa(struct SOVIEW *pso) {
     struct SOVIEW *psoRoot;
@@ -14,7 +14,7 @@ void EnsureSoOxa(struct SOVIEW *pso) {
         if (psoRoot->poxa == 0) {
             vt = psoRoot->vt;
             psoRoot->poxa = vt->pfnPoxaAlloc((char *)psoRoot + vt->deltaPoxaAlloc);
-            RecalcSwOxfFilterForObject(&B_003DD490, psoRoot);
+            RecalcSwOxfFilterForObject(&g_sw, psoRoot);
         }
         pso->poxa = psoRoot->poxa;
     }

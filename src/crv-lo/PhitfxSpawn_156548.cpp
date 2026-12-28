@@ -4,7 +4,7 @@
 #include "hitfx.h"
 #include "basicvptr.h"
 #include "slotheaps.h"
-extern "C" SW B_003DD490;
+extern "C" SW g_sw;
 extern "C" char D_002CE2B8;
 #include "basichold.h"
 struct DL;
@@ -13,7 +13,7 @@ struct CFrame;
 extern "C" void CFramePtr_Assign(struct CFrame **pptr, struct CFrame *frame);
 extern "C" void PhitfxSpawn_156548(HITFXDEF *pdef, QW pos, LO *ploTarget, HITFX **pphitfx)
 {
-    HITFX *phitfx = (HITFX *)PvAllocSlotheapImpl(&B_003DD490.slotheapHitfx);
+    HITFX *phitfx = (HITFX *)PvAllocSlotheapImpl(&g_sw.slotheapHitfx);
     memset(phitfx, 0, sizeof(HITFX));
     ((BASICVPTR *)phitfx)->vtable = &D_002CE2B8;
     phitfx->pframe = 0;
@@ -22,10 +22,10 @@ extern "C" void PhitfxSpawn_156548(HITFXDEF *pdef, QW pos, LO *ploTarget, HITFX 
     phitfx->pos = pos;
     phitfx->targetPos = pos;
     phitfx->ploTarget = ploTarget;
-    phitfx->id = ++B_003DD490.idHitfxLast;
+    phitfx->id = ++g_sw.idHitfxLast;
     phitfx->tStart = g_2dded0.t;
     phitfx->level = pdef->field_0x64;
-    AppendDlEntry(&B_003DD490.dlHitfx, phitfx);
+    AppendDlEntry(&g_sw.dlHitfx, phitfx);
     phitfx->OnAdd();
     BASICHOLD hold(phitfx);
     CFramePtr_Assign(&phitfx->pframe, pdef->pframe);

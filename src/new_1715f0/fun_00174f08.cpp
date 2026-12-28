@@ -10,7 +10,7 @@ extern "C" {
 void func_001EEFB8(GOALANIM *pgoal);
 void func_00209618(ANIMREF *panimref, STEP *pstep);
 struct GUARDHEADING;
-void func_00209818(struct GUARDHEADING *pheading, f32 radTarget);
+void SetGuardHeadingRad(struct GUARDHEADING *pheading, f32 radTarget);
 struct LO;
 s128 PosLoWorld(LO *plo);
 float atan2f(float y, float x);
@@ -27,7 +27,7 @@ void func_00174F08(GOALANIM *pgoal)
     if (pgoal->ptarget != 0) {
         QW posTarget = PosLoWorld(pgoal->ptarget);
         QW dir = VectorSub(posTarget, PosLoWorld(pgoal->pstep));
-        func_00209818(&((STEPGUARD *)pgoal->pstep)->heading, atan2f(LaneYInGeneralRegister(dir), LaneX(dir)));
+        SetGuardHeadingRad(&((STEPGUARD *)pgoal->pstep)->heading, atan2f(LaneYInGeneralRegister(dir), LaneX(dir)));
     }
 }
 }

@@ -205,7 +205,7 @@ extern "C" float GRandInRange(float gMin, float gMax);
 
 extern "C" void SleepSo(SO *pso);
 
-extern "C" SW B_003DD490;
+extern "C" SW g_sw;
 
 /* how far a speed carries in a time step */
 // steer-ok: the arguments load dt before the speed, as retail; speed * dt in place scores 4
@@ -345,8 +345,8 @@ extern "C" void SolveSwGroup(SW *psw, int grf, int cso, SO **apso, int cxp, XP *
         if (iso >= cso) {
             for (iso = 0; iso < cso; iso++)
                 SleepSo(apso[iso]);
-            RecalcSwXpPos(&B_003DD490, cxp, axp);
-            RecalcSwXpMovement(&B_003DD490, cxp, axp);
+            RecalcSwXpPos(&g_sw, cxp, axp);
+            RecalcSwXpMovement(&g_sw, cxp, axp);
         }
     } else {
         for (iso = 0; iso < cso; iso++)
@@ -433,7 +433,7 @@ extern "C" QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 
 extern "C" void NormalizeRotateMatrix3__FP7MATRIX3(MATRIX3Q *);
 
-extern "C" void func_001F38A8(struct GEOM *pgeom);
+extern "C" void UpdateGeomShapeWorld(struct GEOM *pgeom);
 
 extern "C" void func_001F4D50(SO *);
 
@@ -452,7 +452,7 @@ extern "C" void SleepSo(SO *pso)
     QW posNew = ScaleAddX(pos, pxfLinear->vel, scale.q);
     __as__6VECTORG9VU_VECTOR(&pxfLinear->mat.row[3], posNew);
     pxfLinear->mat.mat[3][3] = 1.0f;
-    StampXf(&B_003DD490, pxfLinear);
+    StampXf(&g_sw, pxfLinear);
     ClearXyz(pvelLinear);
     scale.q = VectorFromFloat(g_2dded0.dt * -0.5f);
     MATRIX3Q product;
@@ -461,14 +461,14 @@ extern "C" void SleepSo(SO *pso)
     mat = product;
     NormalizeRotateMatrix3__FP7MATRIX3(&mat);
     SetXfRotation(pxfAngular, mat);
-    StampXf(&B_003DD490, pxfAngular);
+    StampXf(&g_sw, pxfAngular);
     ClearXyz(pvelAngular);
     pso->UpdateXfWorldHierarchy();
     func_001F3900(pso);
     if (pso->poxa != 0) {
         for (GEOM *pgeom = (GEOM *)pso->poxa->dlGeom.head; pgeom != 0; pgeom = pgeom->pgeomNext) {
             if (!(pgeom->grf & GEOM_HIDDEN))
-                func_001F38A8(pgeom);
+                UpdateGeomShapeWorld(pgeom);
         }
     }
     func_001F4D50(pso);
@@ -478,7 +478,7 @@ extern "C" void WakeXf(SO *pso, XF *pxf);
 
 extern "C" QW ConvertXfVec(XF *, XF *, QW);
 
-extern "C" void func_001F4BF8(SO *);
+extern "C" void MarkSoOxaDirty(SO *);
 
 /* FSameXyz again, reading x through LaneXMoved */
 static inline int FSameXyzMoved(QW first, QW second)
@@ -521,11 +521,11 @@ extern "C" void bevy_physics_driver_1f9e70(SO *pso)
         dw = VectorZero();
     }
     if (changed != 0) {
-        func_001F4BF8(pso);
+        MarkSoOxaDirty(pso);
         if (!FSameXyzMoved(g_2a2dd0, dv)) {
             __as__6VECTORG9VU_VECTOR(&pxfLinear->mat.row[3], ScaleAddX(pxfLinear->mat.row[3], dv, VectorHolderFromFloat(g_2dded0.dt * 0.5f).m_q));
             pxfLinear->mat.mat[3][3] = 1.0f;
-            StampXf(&B_003DD490, pxfLinear);
+            StampXf(&g_sw, pxfLinear);
         }
         if (!FSameXyzMoved(g_2a2dd0, dw)) {
             MATRIX3Q combined;
@@ -535,7 +535,7 @@ extern "C" void bevy_physics_driver_1f9e70(SO *pso)
             combined = product;
             NormalizeRotateMatrix3__FP7MATRIX3(&combined);
             SetXfRotation(pxfAngular, combined);
-            StampXf(&B_003DD490, pxfAngular);
+            StampXf(&g_sw, pxfAngular);
         }
         pso->UpdateXfWorldHierarchy();
     }
@@ -553,7 +553,7 @@ extern "C" void func_001FA328(SO *pso)
             pdv->y = 0;
             pdv->x = 0;
             pxf->vel = VectorAdd(pxf->vel, dv);
-            func_001F4BF8(pso);
+            MarkSoOxaDirty(pso);
         }
         if (!FSameXyz(g_2a2dd0, pso->drotPending)) {
             XF *pxf = pso->pxfAngular;
@@ -564,7 +564,7 @@ extern "C" void func_001FA328(SO *pso)
             pdv->y = 0;
             pdv->x = 0;
             pxf->vel = VectorAdd(pxf->vel, dv);
-            func_001F4BF8(pso);
+            MarkSoOxaDirty(pso);
         }
     }
 }
@@ -584,7 +584,7 @@ extern "C" void func_001FA528(SO *pso)
         ClearXyz(pdpos);
         __as__6VECTORG9VU_VECTOR(&pxf->mat.row[3], VectorAdd(pxf->mat.row[3], moved));
         pxf->mat.mat[3][3] = 1.0f;
-        StampXf(&B_003DD490, pxf);
+        StampXf(&g_sw, pxf);
     }
     if (!FSameXyz(g_2a2dd0, pso->drotPending)) {
         XF *pxf = pso->pxfAngular;
@@ -603,11 +603,11 @@ extern "C" void func_001FA528(SO *pso)
         pxf->mat.mat[1][3] = 0.0f;
         pxf->mat.mat[2][3] = 0.0f;
         pxf->mat.mat[0][3] = 0.0f;
-        StampXf(&B_003DD490, pxf);
+        StampXf(&g_sw, pxf);
     }
     if (changed != 0) {
         pso->UpdateXfWorldHierarchy();
-        func_001F4BF8(pso);
+        MarkSoOxaDirty(pso);
     }
 }
 
@@ -770,37 +770,37 @@ extern "C" void func_001FADD0(SO *pso, QW *avel, QW pos, VECTOR *pvelocity)
 
 extern "C" {
 
-extern s32 B_002DD2E0;
+extern s32 g_cinitSlotheapPair;
 
-extern s32 B_002DD2E4;
+extern s32 g_cinitSlotheapVarb;
 
-extern s32 B_002DD2E8;
+extern s32 g_cinitSlotheapFrame;
 
-extern s32 B_002DD2EC;
+extern s32 g_cinitSlotheapProc;
 
-extern s32 B_002DD2F0;
+extern s32 g_cinitSlotheapSidebag;
 
-extern s32 B_002DD2F4;
+extern s32 g_cinitSlotheapMethod;
 
 void StaticInitSlotheaps_1fae18(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+        if (++g_cinitSlotheapPair == 1) {
+            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);
         }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapVarb == 1) {
+            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+        if (++g_cinitSlotheapFrame == 1) {
+            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, 0x10);
         }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapProc == 1) {
+            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+        if (++g_cinitSlotheapSidebag == 1) {
+            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+        if (++g_cinitSlotheapMethod == 1) {
+            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

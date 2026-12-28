@@ -5,7 +5,7 @@
    parents' fields repeated through their *_FIELDS macros after GOAL_FIELDS, GOAL's 0x30 bytes.
 
    Each class is identified by its class id in retail's class table (0x2BAAE8, config/recovered/class_diff.tsv): the id is what
-   func_00205438 and GoalStack_PgoalFind take, and the class's vtable names its methods (slot 7 Init, 8 Activate, 9 Deactivate,
+   PushStepGoal and GoalStack_PgoalFind take, and the class's vtable names its methods (slot 7 Init, 8 Activate, 9 Deactivate,
    10 Update, 13 FHandleMessage). The table also gives the parent and the size. Class names follow the recovered names of the
    methods (config/recovered/decomp_names.md) where there are some, else the class id. A field is listed with its readers: a
    method of the class (certain), or two functions that agree, or a function that gets the goal by class id (certain). */
@@ -95,7 +95,7 @@ enum GOALCMDK {
     GOALCMDK_SnapToPoint = 19
 };
 
-/* the class ids of the goals func_00205438 and func_00205458 take */
+/* the class ids of the goals PushStepGoal and FindStepGoal take */
 enum GOALCID {
     GOALCID_Brain = 0x9C,
     GOALCID_Anim = 0x9D,
@@ -167,15 +167,15 @@ struct GOAL { GOAL_FIELDS };
     /* 0xA4 */ f32 tRetry;          /* GoalBrain_SetCommand (command 17), GoalBrain_Update */
 GOAL_CLASS(GOALBRAIN, GOAL, GOALBRAIN_FIELDS)
 
-/* 0x9D (157) GoalAnim, 0x50 bytes: Init func_00174920, Activate func_00174950, Deactivate func_00174B28, GoalAnim_Update,
+/* 0x9D (157) GoalAnim, 0x50 bytes: Init GoalAnim_Init, Activate GoalAnim_Activate, Deactivate GoalAnim_Deactivate, GoalAnim_Update,
    GoalAnim_FHandleMessage, GoalAnim_SetState, FGoalAnimDone. The parent of the animation goals below. */
 #define GOALANIM_FIELDS \
     /* 0x30 */ s32 state;           /* GoalAnim_SetState; FGoalAnimDone (state 1) */ \
     /* 0x34 */ f32 tState;          /* GoalAnim_SetState */ \
     /* 0x38 */ struct LO *ptarget;  /* what it looks at: func_00175258 reads its position, func_00175090 tests it; the brain's commands
                                        3, 13, 14, 17 and GoalReact, GoalStand, GoalFollowCrvAnim, GoalFlee set it */ \
-    /* 0x3C */ s32 sgs;             /* func_00174950 adds it to the guard's sgs, func_00174B28 removes it; each Init sets its own */ \
-    /* 0x40 */ struct ANIMREF *panimref; /* func_00174950 takes PguardanimCurrent's entry when it is 0; func_001796D0 points it into
+    /* 0x3C */ s32 sgs;             /* GoalAnim_Activate adds it to the guard's sgs, GoalAnim_Deactivate removes it; each Init sets its own */ \
+    /* 0x40 */ struct ANIMREF *panimref; /* GoalAnim_Activate takes PguardanimCurrent's entry when it is 0; func_001796D0 points it into
                                             the guard's aarefB; GoalAnim_Update */ \
     u8 unknown_0x44[0xC];
 GOAL_CLASS(GOALANIM, GOAL, GOALANIM_FIELDS)
@@ -196,17 +196,17 @@ GOAL_CLASS(GOALTRACK, GOALANIM, GOALTRACK_FIELDS)
     /* 0x50 */ struct GOALCMDARGS args; /* the command's arguments: arg is the object that hit (GoalHit_Activate, func_001796D0; func_00208E70
                                            reads it as the object 0xA1 and 0xA2 hold), grfHit, vecVelocity */ \
     /* 0xB0 */ f32 tJolt;           /* GoalHit_Activate sets it 0.05 after a rumble; GoalHit_Update jolts the camera when it passes */ \
-    /* 0xB4 */ f32 tLimit;          /* GoalHit_Activate; GoalHit_Update calls func_001F7A68 when it passes */ \
+    /* 0xB4 */ f32 tLimit;          /* GoalHit_Activate; GoalHit_Update calls SetSoImpactKind when it passes */ \
     u8 unknown_0xB8[0x8];
 GOAL_CLASS(GOALHIT, GOALANIM, GOALHIT_FIELDS)
 
 /* 0xA4 (164) GoalReact, 0x50 bytes: Init func_001753D8, Activate func_00175410, Deactivate func_00175448, Update func_00175600,
-   FHandleMessage func_001756C0, SetState func_00175488, FGoalReactDone */
+   FHandleMessage func_001756C0, SetState GoalReact_SetState, FGoalReactDone */
 #define GOALREACT_FIELDS \
-    /* 0x30 */ struct LO *ptarget;  /* func_00175488 subscribes to it; func_001756C0 compares the message's object with it */ \
-    /* 0x34 */ s32 state;           /* func_00175488, FGoalReactDone */ \
-    /* 0x38 */ f32 tState;          /* func_00175488 */ \
-    /* 0x3C */ struct XF *pxf;      /* func_00175488: the aim transform it hands to func_0020AC28 (it tests its pxfParent) */ \
+    /* 0x30 */ struct LO *ptarget;  /* GoalReact_SetState subscribes to it; func_001756C0 compares the message's object with it */ \
+    /* 0x34 */ s32 state;           /* GoalReact_SetState, FGoalReactDone */ \
+    /* 0x38 */ f32 tState;          /* GoalReact_SetState */ \
+    /* 0x3C */ struct XF *pxf;      /* GoalReact_SetState: the aim transform it hands to SetGuardAim (it tests its pxfParent) */ \
     /* 0x40 */ s32 fHit;            /* func_001756C0 sets it on message 0xB from the guard */ \
     u8 unknown_0x44[0xC];
 GOAL_CLASS(GOALREACT, GOAL, GOALREACT_FIELDS)
@@ -221,7 +221,7 @@ struct GOALREACTRANGE {
 /* 0xA5 (165) GoalNotice, 0x60 bytes: Init func_00175758, Activate func_00175790, Deactivate func_001757D0, GoalNotice_Update,
    GoalNotice_SetState, FGoalNoticeDone. The brain's command 4 and GoalPicked start it (turn to an object). */
 #define GOALNOTICE_FIELDS \
-    /* 0x30 */ struct LO *ptarget;  /* func_00175790 hands it to func_00208540 (the guard's alert object); GoalBrain_SetCommand,
+    /* 0x30 */ struct LO *ptarget;  /* func_00175790 hands it to SetGuardAlertObject (the guard's alert object); GoalBrain_SetCommand,
                                        func_0017B8B0 set it */ \
     /* 0x34 */ s32 state;           /* GoalNotice_SetState, FGoalNoticeDone */ \
     /* 0x38 */ f32 tState;          /* GoalNotice_SetState (a method of the class): the clock at the last change */ \
@@ -254,7 +254,7 @@ GOAL_CLASS(GOALNOTICE, GOAL, GOALNOTICE_FIELDS)
     /* 0x70 */ f32 distCurve;       /* GoalFollowCrv_Steer: the actor's distance from the curve in the xy plane */ \
     u8 unknown_0x74[0xC]; \
     /* 0x80 */ QW posGoal;          /* the point it steers at: GoalFollowCrv_Activate, GoalFollowCrv_Update; GoalFollowCrvVjoy's Activate and
-                                       Update hand it to func_001448F0 */ \
+                                       Update hand it to SetJtVjoyAnchor */ \
     /* 0x90 */ QW velGoal;          /* GoalFollowCrv_Steer: the velocity of posGoal */ \
     /* 0xA0 */ s32 fSnap;           /* GoalFollowCrv_Steer: start posGoal on the curve instead of easing it there; GoalFollowCrv_Init sets 1 */ \
     u8 unknown_0xA4[0xC]; \
@@ -333,22 +333,22 @@ GOAL_CLASS(GOALSEARCH, GOAL, GOALSEARCH_FIELDS)
 #define GOALJUMP_PIPE s32 fFacing;
 #endif
 /* 0xAC (172) GoalJump, 0xA0 bytes: Init func_00179F70, GoalJump_Activate, Deactivate func_0017A3D0, Update func_0017A400 (GoalAnim's
-   slots 11 to 13). func_0017E9B0 starts it with a point. */
+   slots 11 to 13). GoalSnapToPoint_Snap starts it with a point. */
 #define GOALJUMP_FIELDS \
-    /* 0x50 */ QW posTarget;        /* GoalJump_Activate; func_0017E9B0 sets it */ \
+    /* 0x50 */ QW posTarget;        /* GoalJump_Activate; GoalSnapToPoint_Snap sets it */ \
     /* 0x60 */ struct LO *ploTarget; /* GoalJump_Activate */ \
     /* 0x64 */ GOALJUMP_PIPE        /* GoalJump_Activate: the pipe of a JT target, else a facing flag (copied to the jumper) */ \
-    /* 0x68 */ s32 fTrackTarget;    /* GoalJump_Activate copies it to the jumper; func_0017E9B0 sets 1 */ \
+    /* 0x68 */ s32 fTrackTarget;    /* GoalJump_Activate copies it to the jumper; GoalSnapToPoint_Snap sets 1 */ \
     /* 0x6C */ s32 fMatrix;         /* GoalJump_Activate sets it with mat; func_0017A400 tests it */ \
-    /* 0x70 */ struct MATRIX3Q mat; /* GoalJump_Activate; func_0017A400 hands it to func_00209840 */
+    /* 0x70 */ struct MATRIX3Q mat; /* GoalJump_Activate; func_0017A400 hands it to SetGuardHeadingMat */
 GOAL_CLASS(GOALJUMP, GOALANIM, GOALJUMP_FIELDS)
 
 /* 0xAD (173) GoalStand, 0x40 bytes: Init func_0017B590, Activate func_0017B5C0, Deactivate func_0017B5F0, Update func_0017B620,
-   FHandleMessage func_0017B690, SetState func_0017B750, done func_0017B7F8. State 0 stands in an animation goal (0x9D). */
+   FHandleMessage func_0017B690, SetState GoalStand_SetState, done func_0017B7F8. State 0 stands in an animation goal (0x9D). */
 #define GOALSTAND_FIELDS \
-    /* 0x30 */ s32 state;           /* func_0017B590 writes -1; func_0017B750, func_0017B620, func_0017B7F8 */ \
-    /* 0x34 */ f32 tState;          /* func_0017B750 stores the clock on every state change */ \
-    /* 0x38 */ struct LO *ptarget;  /* func_0017B750 hands it to the animation goal's ptarget */ \
+    /* 0x30 */ s32 state;           /* func_0017B590 writes -1; GoalStand_SetState, func_0017B620, func_0017B7F8 */ \
+    /* 0x34 */ f32 tState;          /* GoalStand_SetState stores the clock on every state change */ \
+    /* 0x38 */ struct LO *ptarget;  /* GoalStand_SetState hands it to the animation goal's ptarget */ \
     u8 unknown_0x3C[0x4];
 GOAL_CLASS(GOALSTAND, GOAL, GOALSTAND_FIELDS)
 
@@ -367,7 +367,7 @@ GOAL_CLASS(GOALFLINCH, GOALANIM, GOALFLINCH_FIELDS)
     /* 0x30 */ s32 state;           /* func_0017A6F8 writes -1; func_0017A8C8, func_0017A9C0 */ \
     /* 0x34 */ f32 tState;          /* func_0017A8C8 */ \
     /* 0x38 */ f32 tEffect;         /* func_0017A7F8 (Update): the clock when it last spawned the hit effect */ \
-    /* 0x3C */ void *phitter;       /* func_0017A730 hands it to func_00154038; GoalBrain_SetCommand (command 6) sets it */
+    /* 0x3C */ void *phitter;       /* func_0017A730 hands it to SetSensorLoState; GoalBrain_SetCommand (command 6) sets it */
 GOAL_CLASS(GOALB0, GOAL, GOALB0_FIELDS)
 
 /* 0xB1 (177) GoalGrab, 0x70 bytes: GoalGrab_Init, GoalGrab_Activate, GoalAnimLeap_Deactivate, Update func_0017AC90, slot 12
@@ -378,7 +378,7 @@ GOAL_CLASS(GOALB0, GOAL, GOALB0_FIELDS)
     /* 0x54 */ f32 tPhase;          /* GoalAnimLeap_SetState records the current clock */ \
     /* 0x58 */ s32 chit;            /* GoalAnimLeap_FHandleMessage counts the hits; CHitClingingGuard returns it */ \
     /* 0x5C */ struct SO *psoHeld;  /* GoalBrain_SetCommand (command 7) sets it; func_00206380 compares its poxa; func_00208E70;
-                                       GoalGrab_Activate hands it to func_00154038 */ \
+                                       GoalGrab_Activate hands it to SetSensorLoState */ \
     /* 0x60 */ s32 field_0x60;      /* func_001431D0 clears it (a function that gets the goal by class id) */ \
     /* 0x64 */ struct ACTVAL *pact; /* GoalAnimLeap_SetState and func_0017ABC8 maintain the transform act */ \
     u8 unknown_0x68[0x8];
@@ -404,16 +404,16 @@ GOAL_CLASS(GOALB2, GOAL, GOALB2_FIELDS)
 GOAL_CLASS(GOALB3, GOAL, GOALB3_FIELDS)
 
 /* 0xB7 (183) GoalGotoTarget, 0x70 bytes: Init func_0017C638, Activate func_0017C6A0, Deactivate func_0017C670, Update func_0017C6D0,
-   SetState func_0017C928: goes to an object (state 0), or to a point relative to it (1), or alerts at it (2). The brain's command
+   SetState GoalGotoTarget_SetState: goes to an object (state 0), or to a point relative to it (1), or alerts at it (2). The brain's command
    16 starts it with the guard's goto target (SetGuardGotoTarget updates the running one). */
 #define GOALGOTOTARGET_FIELDS \
-    /* 0x30 */ struct LO *ptarget;  /* func_0017C928: PosLoWorld and ConvertAloPos take it; SetGuardGotoTarget, GoalBrain_SetCommand set it */ \
+    /* 0x30 */ struct LO *ptarget;  /* GoalGotoTarget_SetState: PosLoWorld and ConvertAloPos take it; SetGuardGotoTarget, GoalBrain_SetCommand set it */ \
     u8 unknown_0x34[0xC]; \
-    /* 0x40 */ QW offset;           /* func_0017C928 converts it with ConvertAloPos; SetGuardGotoTarget, GoalBrain_SetCommand set it */ \
-    /* 0x50 */ s32 state;           /* func_0017C638 writes -1; func_0017C928 */ \
-    /* 0x54 */ f32 tState;          /* func_0017C928 */ \
+    /* 0x40 */ QW offset;           /* GoalGotoTarget_SetState converts it with ConvertAloPos; SetGuardGotoTarget, GoalBrain_SetCommand set it */ \
+    /* 0x50 */ s32 state;           /* func_0017C638 writes -1; GoalGotoTarget_SetState */ \
+    /* 0x54 */ f32 tState;          /* GoalGotoTarget_SetState */ \
     u8 unknown_0x58[0x8]; \
-    /* 0x60 */ QW pos;              /* func_0017C928 */
+    /* 0x60 */ QW pos;              /* GoalGotoTarget_SetState */
 GOAL_CLASS(GOALGOTOTARGET, GOAL, GOALGOTOTARGET_FIELDS)
 
 /* 0xB8 (184), 0x40 bytes, no recovered name: Init func_0017CAC8, Activate func_0017CB10, Deactivate func_0017CB40, SetState
@@ -437,33 +437,33 @@ enum GOALGOTOSTATE {
 };
 
 /* 0xBA (186) GoalGoto, 0xD0 bytes: Init func_0017D360, Activate func_0017D3B0, Deactivate func_0017D408, Update func_0017D6C8,
-   GoalGoto_SetState, func_0017D8A8 (finds the path), GoalGoto_FArrived */
+   GoalGoto_SetState, GoalGoto_FindPath (finds the path), GoalGoto_FArrived */
 #define GOALGOTO_FIELDS \
     /* 0x30 */ s32 state;           /* GoalGoto_Init writes -1; GoalGoto_SetState, GoalGoto_FArrived, GoalGoto_FBlocked (states 1 and 2 follow the curve) */ \
     /* 0x34 */ f32 tState;          /* GoalGoto_SetState: the clock at the last state change */ \
-    /* 0x38 */ s32 field_0x38;      /* GoalGoto_Activate adds it to the guard's sgs unless -1, GoalGoto_Deactivate removes it; GoalGoto_Init writes -1; func_0017E278, func_0017C928 set 0x1C */ \
+    /* 0x38 */ s32 field_0x38;      /* GoalGoto_Activate adds it to the guard's sgs unless -1, GoalGoto_Deactivate removes it; GoalGoto_Init writes -1; GoalFlee_SetState, GoalGotoTarget_SetState set 0x1C */ \
     u8 unknown_0x3C[0x4]; \
-    /* 0x40 */ struct GOALTARGET target;   /* SetGoalTarget; func_0017D8A8 resolves it */ \
-    /* 0x60 */ struct GOALTARGET targetResolved; /* func_0017D8A8: target, or the near end of the path */ \
+    /* 0x40 */ struct GOALTARGET target;   /* SetGoalTarget; GoalGoto_FindPath resolves it */ \
+    /* 0x60 */ struct GOALTARGET targetResolved; /* GoalGoto_FindPath: target, or the near end of the path */ \
     /* 0x80 */ struct GOALTARGET targetSnap; /* GoalGoto_SetState (state 5) copies it to the snap goal's target */ \
     /* 0xA0 */ f32 tReplan;         /* the clock at the last GoalGoto_Replan; GoalGoto_Init and SetGoalTarget write -FLT_MAX */ \
     /* 0xA4 */ s32 stampPzgraph;    /* the path graph's stamp at the last plan: GoalGoto_Update plans again when it changes */ \
-    /* 0xA8 */ struct LO *ptarget;  /* func_0017C928; GoalGoto_SetState hands it to the animation and follow goals */ \
-    /* 0xAC */ s32 field_0xAC;      /* func_0017C928 sets 1; GoalGoto_SetState tests it */ \
+    /* 0xA8 */ struct LO *ptarget;  /* GoalGotoTarget_SetState; GoalGoto_SetState hands it to the animation and follow goals */ \
+    /* 0xAC */ s32 field_0xAC;      /* GoalGotoTarget_SetState sets 1; GoalGoto_SetState tests it */ \
     /* 0xB0 */ f32 field_0xB0;     /* reader: ExecuteGuardScriptCmd stores the command's float */ \
-    /* 0xB4 */ s32 cpzlink;         /* func_0017D8A8: the path's links */ \
-    /* 0xB8 */ struct PZLINK *apzlink[1]; /* func_0017D8A8; GoalGoto_SetState hands the first word to the route goal */ \
-    /* 0xBC */ s32 fStraight;       /* func_0017D8A8: no path search; GoalGoto_SetState copies it to the follow goal */ \
-    /* 0xC0 */ s32 fLink;           /* func_0017D8A8: a partial path is fine; SetSearchState, func_0017C928, func_0017E278 set 1 */ \
+    /* 0xB4 */ s32 cpzlink;         /* GoalGoto_FindPath: the path's links */ \
+    /* 0xB8 */ struct PZLINK *apzlink[1]; /* GoalGoto_FindPath; GoalGoto_SetState hands the first word to the route goal */ \
+    /* 0xBC */ s32 fStraight;       /* GoalGoto_FindPath: no path search; GoalGoto_SetState copies it to the follow goal */ \
+    /* 0xC0 */ s32 fLink;           /* GoalGoto_FindPath: a partial path is fine; SetSearchState, GoalGotoTarget_SetState, GoalFlee_SetState set 1 */ \
     u8 unknown_0xC4[0xC];
 GOAL_CLASS(GOALGOTO, GOAL, GOALGOTO_FIELDS)
 
 /* 0xBD (189) GoalFlee, 0x50 bytes: Init func_0017DD70, Activate func_0017DDA8, Deactivate func_0017DDE8, Update func_0017DE50,
-   SetState func_0017E278, done func_0017DE40. The brain's command 18 starts it. */
+   SetState GoalFlee_SetState, done func_0017DE40. The brain's command 18 starts it. */
 #define GOALFLEE_FIELDS \
     /* 0x30 */ s32 state;           /* -1 before Activate, 0 idle, 1 run, 2 alert (SetState); func_0017DE40 tests -1 */ \
     /* 0x34 */ f32 tState;          /* the clock at the last state change (SetState) */ \
-    /* 0x38 */ struct LO *ptarget;  /* func_0017DDA8 hands it to func_00208540 (the guard's alert object); SetState gives it to the
+    /* 0x38 */ struct LO *ptarget;  /* func_0017DDA8 hands it to SetGuardAlertObject (the guard's alert object); SetState gives it to the
                                        idle goal; GoalBrain_SetCommand (command 18) sets it */ \
     /* 0x3C */ f32 tTarget;         /* func_0017E0E0 records the time when it selects a flee target */ \
     /* 0x40 */ f32 field_0x40;      /* GoalBrain_SetCommand (command 18): the command's float */ \
@@ -471,7 +471,7 @@ GOAL_CLASS(GOALGOTO, GOAL, GOALGOTO_FIELDS)
 GOAL_CLASS(GOALFLEE, GOAL, GOALFLEE_FIELDS)
 
 /* 0xBE (190) GoalFollowRoute, 0x50 bytes: Init func_0017E3A0, Activate func_0017E3D8, Deactivate func_0017E410, Update func_0017E458,
-   done func_0017E570, NextWaypoint func_0017E580, SetState func_0017E6B0 */
+   done func_0017E570, NextWaypoint func_0017E580, SetState GoalFollowRoute_SetState */
 #define GOALFOLLOWROUTE_FIELDS \
     /* 0x30 */ struct ROUTE *proute; /* NextWaypoint, SetState */ \
     /* 0x34 */ s32 index;           /* the waypoint being walked to (NextWaypoint increments it) */ \
@@ -482,9 +482,9 @@ GOAL_CLASS(GOALFLEE, GOAL, GOALFLEE_FIELDS)
 GOAL_CLASS(GOALFOLLOWROUTE, GOAL, GOALFOLLOWROUTE_FIELDS)
 
 /* 0xBF (191) GoalSnapToPoint, 0x50 bytes: Init func_0017E888, Activate func_0017E8B8, Deactivate func_0017E8E8, Update func_0017E918,
-   Snap func_0017E9B0. GoalFollowRoute_SetState and the brain's command 19 start it with a point. */
+   Snap GoalSnapToPoint_Snap. GoalFollowRoute_SetState and the brain's command 19 start it with a point. */
 #define GOALSNAPTOPOINT_FIELDS \
-    /* 0x30 */ struct GOALTARGET target; /* func_0017E9B0 resolves it (func_001C1EC0) and snaps the guard to the surface below */
+    /* 0x30 */ struct GOALTARGET target; /* GoalSnapToPoint_Snap resolves it (PosGoalTarget) and snaps the guard to the surface below */
 GOAL_CLASS(GOALSNAPTOPOINT, GOAL, GOALSNAPTOPOINT_FIELDS)
 
 /* 0xC0 (192) GoalFollowCurve, 0x60 bytes: Init func_0017EB48, Activate func_0017EB88, Deactivate func_0017EC80, Update func_0017ECB0,
@@ -512,7 +512,7 @@ GOAL_CLASS(GOALFOLLOWCURVE, GOAL, GOALFOLLOWCURVE_FIELDS)
 GOAL_CLASS(GOALGOTOPOS, GOAL, GOALGOTOPOS_FIELDS)
 
 /* 0xC2 (194) GoalPartnerFollow, 0xA0 bytes: a partner (a JT: GOAL_JT) follows the leader. Init GoalPartnerFollow_Init, Activate
-   func_00145080, Deactivate func_001450B0, Update GoalPartnerFollow_Update; GoalPartnerFollow_SetState (func_00145B18) */
+   func_00145080, Deactivate func_001450B0, Update GoalPartnerFollow_Update; GoalPartnerFollow_SetState */
 #define GOALPARTNERFOLLOW_FIELDS \
     /* 0x30 */ struct LO *ploLeader; /* the leader it follows: GoalPartnerFollow_PpathzoneTarget, GoalPartnerFollow_SetState */ \
     u8 unknown_0x34[0xC]; \

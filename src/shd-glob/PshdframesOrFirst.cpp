@@ -2,14 +2,14 @@
 #include "shd_glob_api.h"
 #ifndef __mips__
 #include "sw.h"
-extern SW B_003DD490;
+extern SW g_sw;
 #endif
 extern "C" {
 
 #ifdef __mips__
-extern SHDFRAMES *B_003E1590; // B_003DD490.slShdframes.pvFirst
+extern SHDFRAMES *B_003E1590; // g_sw.slShdframes.pvFirst
 #else
-#define B_003E1590 (*(SHDFRAMES **)&B_003DD490.slShdframes)
+#define B_003E1590 (*(SHDFRAMES **)&g_sw.slShdframes)
 #endif
 
 SHDFRAMES *PshdframesOrFirst(int oid) {

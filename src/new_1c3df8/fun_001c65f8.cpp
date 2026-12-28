@@ -17,9 +17,9 @@ void ShowCoinBlot(SW *);
 void bevy_camera_follow_activity(void *mgr, int event, void *arg);
 void SetDprizeDprizes(DPRIZE *, int);
 void func_001C67A0(void *pdprize, s32 unused);
-extern SW B_003DD490;
+extern SW g_sw;
 extern void *D_002C0DA0[28];
-extern char B_002DEB30;
+extern char g_jobmgr;
 }
 
 // SetDprizeCoinDprizes
@@ -31,7 +31,7 @@ extern "C" void func_001C65F8(DPRIZECOIN *pcoin, int dprizes)
         pcoin->wait = GRandInRange(pcoin->waitMin, pcoin->waitMax);
         break;
     case DPRIZES_COLLECTED: {
-        RIPHUDSPOT *prip = (RIPHUDSPOT *)CreateEffect(&B_003DD490, RIPKIND_CAMERA_SPACE, 0);
+        RIPHUDSPOT *prip = (RIPHUDSPOT *)CreateEffect(&g_sw, RIPKIND_CAMERA_SPACE, 0);
         if (prip) {
             const RIPVTENTRY *pentry = &prip->pvtrip->slot1;
             prip->pdprizeTarget = pcoin;
@@ -52,8 +52,8 @@ extern "C" void func_001C65F8(DPRIZECOIN *pcoin, int dprizes)
         NotifyDprizeSink(pcoin->aoidploB[1].plo, pcoin);
         dprizes = DPRIZES_HIDDEN;
         pcoin->HandleSpliceEvent(5, 0, 0, 0, 0);
-        ShowCoinBlot(&B_003DD490);
-        bevy_camera_follow_activity(&B_002DEB30, 0x12, pcoin);
+        ShowCoinBlot(&g_sw);
+        bevy_camera_follow_activity(&g_jobmgr, 0x12, pcoin);
         break;
     }
     }

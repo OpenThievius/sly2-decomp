@@ -9,18 +9,18 @@
 
 extern "C" {
 struct SO;
-XF *func_001F4C58(SO *pso, int oid, int dof);
-ACT1 *func_0012DC18(JT *, XF *, int, int, int, QW);
+XF *PxfFindSo(SO *pso, int oid, int dof);
+ACT1 *CreateXfAct1(JT *, XF *, int, int, int, QW);
 QW DecomposeRotateMatrixEuler(MATRIX3Q *);
 void RemoveLookat(void *);
 }
 
-/* Starts the player's look rig: the transform func_001F4C58 makes for the player (kind 6) is expressed in the root's frame (its world
+/* Starts the player's look rig: the transform PxfFindSo makes for the player (kind 6) is expressed in the root's frame (its world
    rotation through the inverse of the root's), the result is kept (JT::matLookRest) and its Euler angles become the target of a look-at act
    on that transform (JT::plookat); the act is removed again at once. */
 extern "C" void InitJtLookRig(JT *self, int oid)
 {
-    XF *pxfLook = func_001F4C58(self, oid, 6);
+    XF *pxfLook = PxfFindSo(self, oid, 6);
     if (pxfLook != 0) {
         MATRIX3Q relative;
         MATRIX3Q inverse;
@@ -35,7 +35,7 @@ extern "C" void InitJtLookRig(JT *self, int oid)
         relative.row[2] = rotation.row[2];
         self->matLookRest = relative;
         QW euler = DecomposeRotateMatrixEuler(&self->matLookRest);
-        ACT1 *plookat = func_0012DC18(self, pxfLook, 3, 7, 2, euler);
+        ACT1 *plookat = CreateXfAct1(self, pxfLook, 3, 7, 2, euler);
         self->plookat = (LOOKAT *)plookat;
         RemoveLookat(plookat);
     }

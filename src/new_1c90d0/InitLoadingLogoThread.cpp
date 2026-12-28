@@ -20,9 +20,9 @@ extern "C" void InitLoadingLogoThread()
     param.globalPointer = B_002E5270;
     param.priority = 4;
     param.entry = (void *)LoadingLogoThread;
-    B_004425D0.logo = CreateThread(&param);
+    g_threadids.logo = CreateThread(&param);
     B_003D3A3C = NewSema(0, 1);
     B_003D3A40 = NewSema(0, 1);
     B_003D3A44 = NewSema(0, 1);
-    func_002355E0(B_004425D0.logo, 0);
+    func_002355E0(g_threadids.logo, 0);
 }

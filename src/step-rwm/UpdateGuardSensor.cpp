@@ -20,7 +20,7 @@ void qsort(void *, int, int, int (*)(const void *, const void *));
 int func_002068D8(const void *, const void *);
 extern u64 B_003DD480;
 extern int B_003DD488;
-extern char B_003DD490;
+extern char g_sw;
 extern float D_FLT_002C3D04;
 extern float D_FLT_002C3D08;
 extern float D_FLT_002C3D0C;
@@ -48,7 +48,7 @@ extern "C" void UpdateGuardSensor(STEPGUARD *guard)
         int count = 0;
         for (int icid = 0; icid < guard->cgroup; icid++) {
             int *pcid = &guard->agroup[icid];
-            int cplo = CploFindSwObjectsByClass(&B_003DD490, 0x505, *pcid, 0, 0x100, aplo);
+            int cplo = CploFindSwObjectsByClass(&g_sw, 0x505, *pcid, 0, 0x100, aplo);
             for (int iplo = 0; iplo < cplo; iplo++) {
                 LO *other = aplo[iplo];
                 if (other == guard)

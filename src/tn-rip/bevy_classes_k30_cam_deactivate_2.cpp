@@ -11,7 +11,7 @@ void bevy_classes_k30_cam_deactivate_2(K30CAM *pcpz, void *pso, void *pv)
     pcpz->field_0x14 = 0;
     pcpz->active = 0;
     pcpz->minDistance = -1.0f;
-    SetResetFlag__FP2CM(&B_002DDF40);
+    SetResetFlag__FP2CM(&g_cm);
     DeactivateCplcy(pcpz, pso, pv);
 }
 }

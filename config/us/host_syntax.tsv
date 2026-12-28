@@ -186,6 +186,7 @@ src/blip/ProjectBlipgTransform__FP5BLIPGfi.cpp	fail	expected expression
 src/blip/RemoveBlip__FP4BLIP.c	ok	
 src/blip/StepMovingParticles.cpp	ok	
 src/blip/UpdateParticleSystem.c	ok	
+src/bomb-crusher/AddLootDef.c	ok	
 src/bomb-crusher/AdjustLootNewXp.cpp	ok	
 src/bomb-crusher/Bomb_OnPoolClaim_file.cpp	ok	
 src/bomb-crusher/DetonateBomb.cpp	ok	
@@ -204,7 +205,6 @@ src/bomb-crusher/SetLootState.cpp	ok
 src/bomb-crusher/SortUniquePso.cpp	ok	
 src/bomb-crusher/UpdatePickLoot.cpp	ok	
 src/bomb-crusher/fun_0013bf30.c	ok	
-src/bomb-crusher/fun_0013c3b8.c	ok	
 src/bomb-crusher/fun_0013c440.c	ok	
 src/bomb-crusher/fun_0013c448.cpp	ok	
 src/bomb/AddBombCustomXps.cpp	ok	
@@ -218,7 +218,7 @@ src/bomb/fun_0013aeb0.cpp	fail	cast from pointer to smaller type 'int' loses inf
 src/bomb/fun_0013b1c8.cpp	ok	
 src/bomb/fun_0013b250.cpp	ok	
 src/bq/Init_file.cpp	ok	
-src/break-mat/InitBrk_file.cpp	fail	declaration of 'B_003DD490' has a different language linkage
+src/break-mat/InitBrk_file.cpp	fail	declaration of 'g_sw' has a different language linkage
 src/break-text/InitTarget_file.cpp	ok	
 src/break-text/break_text_21c820.cpp	fail	expected expression
 src/break/InitFragile_file.cpp	ok	
@@ -228,6 +228,7 @@ src/bsp/PcgtPointInCbspQuick_file.cpp	ok
 src/button-alarm/AddBtnAseg.c	ok	
 src/button-alarm/AddBtnOffAseg.c	ok	
 src/button-cd/CancelSwCallbacks.cpp	ok	
+src/button-cd/GoalPatrol_SetState.cpp	ok	
 src/button-cd/QueueSwCallback.cpp	ok	
 src/button-cd/QueueSwCallbackOnce.c	ok	
 src/button-cd/StaticInitSlotheaps_149eb0.c	ok	
@@ -246,7 +247,6 @@ src/button-cd/fun_0014a4d0.cpp	ok
 src/button-cd/fun_0014aa30.cpp	ok	
 src/button-cd/fun_0014ad70.cpp	ok	
 src/button-cd/fun_0014ae18.c	ok	
-src/button-cd/fun_0014ae38.cpp	ok	
 src/button-po/AddSwGrfEntry.cpp	ok	
 src/button-po/EnableDisableLoPart.cpp	ok	
 src/button-po/IEpisodeCurrent.cpp	ok	
@@ -304,6 +304,7 @@ src/crusher/InitCrfodb__FP6CRFODB.cpp	ok
 src/crusher/PostCrfodbLoad__FP6CRFODB.cpp	ok	
 src/crv-lo/AddGuardPost.cpp	ok	
 src/crv-lo/FHitFxGone.cpp	ok	
+src/crv-lo/GoalPostWatch_SetState.cpp	ok	
 src/crv-lo/HitFx_AddRef.c	ok	
 src/crv-lo/HitFx_CheckExpiry.c	ok	
 src/crv-lo/HitFx_GIntensity.cpp	ok	
@@ -323,7 +324,6 @@ src/crv-lo/fun_001559b0.cpp	ok
 src/crv-lo/fun_001559f8.c	ok	
 src/crv-lo/fun_00155a38.c	ok	
 src/crv-lo/fun_00155a68.cpp	ok	
-src/crv-lo/fun_00155ae0.cpp	ok	
 src/crv-lo/fun_001564e8.cpp	ok	
 src/crv-lo/guardposts_file.cpp	ok	
 src/crv/FindCrvcClosestPointFromU.cpp	ok	
@@ -362,6 +362,7 @@ src/emitter-lookat/EvaluateAcgb.cpp	ok
 src/emitter-lookat/FActDrivesXf.cpp	ok	
 src/emitter-lookat/FLookatInList.cpp	ok	
 src/emitter-lookat/RemoveLookat.c	ok	
+src/emitter-lookat/SetAct1Target.cpp	ok	
 src/emitter-lookat/fun_0012ce50.cpp	ok	
 src/emitter-lookat/fun_0012ce70.cpp	ok	
 src/emitter-lookat/fun_0012ced8.c	ok	
@@ -370,7 +371,6 @@ src/emitter-lookat/fun_0012cf28.c	ok
 src/emitter-lookat/fun_0012cf30.c	ok	
 src/emitter-lookat/fun_0012d088.cpp	ok	
 src/emitter-lookat/fun_0012d0d8.cpp	ok	
-src/emitter-lookat/fun_0012d108.cpp	ok	
 src/emitter-lookat/fun_0012d210.cpp	ok	
 src/emitter/CopyEffectSpawner.c	ok	
 src/emitter/ExplodeExploExplso__FP5EXPLOP6EXPLSO.c	ok	
@@ -571,6 +571,7 @@ src/hide-puffer/GoalAnimLeap_Update.cpp	fail	cast from pointer to smaller type '
 src/hide-puffer/GoalFlinch_SetState.cpp	ok	
 src/hide-puffer/GoalFollowCrvAnim_SetState.cpp	ok	
 src/hide-puffer/GoalFollowCrvAnim_Update.cpp	ok	
+src/hide-puffer/GoalGotoTarget_SetState.cpp	ok	
 src/hide-puffer/GoalGrab_Activate.cpp	ok	
 src/hide-puffer/GoalGrab_Init.cpp	ok	
 src/hide-puffer/GoalHit_Activate.cpp	ok	
@@ -583,6 +584,7 @@ src/hide-puffer/GoalIdle_SetState.cpp	ok
 src/hide-puffer/GoalIdle_Update.cpp	ok	
 src/hide-puffer/GoalJump_Activate.cpp	ok	
 src/hide-puffer/GoalKnockDown_Activate.cpp	ok	
+src/hide-puffer/GoalStand_SetState.cpp	ok	
 src/hide-puffer/fun_001792e8.cpp	ok	
 src/hide-puffer/fun_001796a0.cpp	ok	
 src/hide-puffer/fun_001796d0.cpp	ok	
@@ -615,7 +617,6 @@ src/hide-puffer/fun_0017b5c0.c	ok
 src/hide-puffer/fun_0017b5f0.c	ok	
 src/hide-puffer/fun_0017b620.c	ok	
 src/hide-puffer/fun_0017b690.cpp	ok	
-src/hide-puffer/fun_0017b750.cpp	ok	
 src/hide-puffer/fun_0017b7f8.c	ok	
 src/hide-puffer/fun_0017b808.cpp	ok	
 src/hide-puffer/fun_0017b840.c	ok	
@@ -633,7 +634,6 @@ src/hide-puffer/fun_0017c638.c	ok
 src/hide-puffer/fun_0017c670.c	ok	
 src/hide-puffer/fun_0017c6a0.c	ok	
 src/hide-puffer/fun_0017c6d0.cpp	ok	
-src/hide-puffer/fun_0017c928.cpp	ok	
 src/hide-puffer/fun_0017cac8.cpp	ok	
 src/hide-puffer/fun_0017cb10.c	ok	
 src/hide-puffer/fun_0017cb40.c	ok	
@@ -722,6 +722,7 @@ src/jt-alo/PchzSlySaveRoot.cpp	ok
 src/jt-alo/PredictSlyLead.cpp	ok	
 src/jt-alo/ProjectJtTransform.cpp	ok	
 src/jt-alo/ReleaseSlyGadget.cpp	ok	
+src/jt-alo/SetGadgetSlotLo.c	ok	
 src/jt-alo/SetJtJtcs.cpp	ok	
 src/jt-alo/SetJtLookats.c	ok	
 src/jt-alo/SetJtRideOffset.c	ok	
@@ -743,7 +744,6 @@ src/jt-alo/fun_0018b460.cpp	ok
 src/jt-alo/fun_0018d500.cpp	ok	
 src/jt-alo/fun_0018d568.cpp	ok	
 src/jt-alo/fun_0018d620.cpp	ok	
-src/jt-alo/fun_0018d698.c	ok	
 src/jt-alo/fun_0018d6f8.cpp	ok	
 src/jt-alo/fun_0018de18.cpp	ok	
 src/jt-alo/fun_0018e1e0.cpp	ok	
@@ -757,14 +757,14 @@ src/light-bomb/CBomb_PostLoad.cpp	ok
 src/light-rip/fun_001ce9b8.c	ok	
 src/light-stepguard/FBootQueueHasEntries.c	ok	
 src/light-stepguard/InitLo.cpp	ok	
+src/light-stepguard/InvalidateSwLights.cpp	ok	
 src/light-stepguard/PentryAddBootQueue_file.cpp	ok	
 src/light-stepguard/RebuildLight.cpp	ok	
 src/light-stepguard/RemoveLightFromSw_file.cpp	fail	cast from pointer to smaller type 'int' loses information
 src/light-stepguard/RunNextBootQueueEntry.cpp	ok	
 src/light-stepguard/StartBootQueue.cpp	ok	
-src/light-stepguard/fun_001a3b38.cpp	ok	
 src/light-stepguard/fun_001a53a0.cpp	ok	
-src/light-stepguard/light_stepguard_1a53e0.cpp	fail	declaration of 'B_003DD490' has a different language linkage
+src/light-stepguard/light_stepguard_1a53e0.cpp	fail	declaration of 'g_sw' has a different language linkage
 src/light/ConvertAngleStrength__FffffPfT4.cpp	ok	
 src/light/FitLinearFunction__FffffPfT4.cpp	ok	
 src/light/FitRecipFunction__FffffPfT4.cpp	ok	
@@ -1793,8 +1793,11 @@ src/new_12ae28/fun_0012c768.cpp	ok
 src/new_12ae28/fun_0012ca68.cpp	ok	
 src/new_12ae28/new_12ae28_12b0e8.cpp	ok	
 src/new_12d508/ActivateActadj.cpp	ok	
+src/new_12d508/CreateXfAct1.cpp	ok	
 src/new_12d508/CreateXfActadj.cpp	ok	
 src/new_12d508/CreateXfActbank.cpp	ok	
+src/new_12d508/CreateXfActref.cpp	ok	
+src/new_12d508/CreateXfActval.cpp	ok	
 src/new_12d508/DeactivateActadj.cpp	ok	
 src/new_12d508/GetActadjGoal.cpp	ok	
 src/new_12d508/GetActadjPositionGoal.cpp	ok	
@@ -1802,10 +1805,7 @@ src/new_12d508/GetActbankRotationGoal.cpp	ok
 src/new_12d508/PactNewForXf.cpp	ok	
 src/new_12d508/ReselectActadj.cpp	ok	
 src/new_12d508/SetActadjOffset.cpp	ok	
-src/new_12d508/fun_0012dc18.cpp	ok	
-src/new_12d508/fun_0012dd28.cpp	ok	
 src/new_12d508/fun_0012ddb0.cpp	ok	
-src/new_12d508/fun_0012de58.cpp	ok	
 src/new_12d508/fun_0012def0.cpp	ok	
 src/new_12d508/fun_0012dfe0.cpp	ok	
 src/new_12d508/fun_0012e010.cpp	ok	
@@ -1849,9 +1849,11 @@ src/new_13f888/SetJtAttach5.cpp	ok
 src/new_13f888/SetJtAttach9.cpp	ok	
 src/new_13f888/SetJtFocus.cpp	ok	
 src/new_13f888/SetJtGadgetSlotState.cpp	ok	
+src/new_13f888/SetJtGlance.cpp	ok	
 src/new_13f888/SetJtLookLimits.cpp	ok	
 src/new_13f888/SetJtLookTarget.cpp	ok	
 src/new_13f888/SetJtLookTargetHeld.cpp	ok	
+src/new_13f888/SetJtOverrideTn.c	ok	
 src/new_13f888/SpendJtGadgetPower.cpp	ok	
 src/new_13f888/StartJtCarry.cpp	ok	
 src/new_13f888/UpdateJt.cpp	ok	
@@ -1865,7 +1867,6 @@ src/new_13f888/fun_00140750.cpp	ok
 src/new_13f888/fun_001409b8.c	ok	
 src/new_13f888/fun_001409e8.cpp	ok	
 src/new_13f888/fun_00140c30.cpp	ok	
-src/new_13f888/fun_00140c88.c	ok	
 src/new_13f888/fun_00140d00.cpp	ok	
 src/new_13f888/fun_00140d70.c	ok	
 src/new_13f888/fun_00140eb0.c	ok	
@@ -1888,7 +1889,6 @@ src/new_13f888/fun_001424d0.c	ok
 src/new_13f888/fun_001424e0.c	ok	
 src/new_13f888/fun_00142530.c	ok	
 src/new_13f888/fun_00142540.cpp	ok	
-src/new_13f888/fun_00142868.cpp	ok	
 src/new_13f888/fun_001430c8.cpp	ok	
 src/new_13f888/fun_001431d0.c	ok	
 src/new_13f888/fun_00143af0.cpp	ok	
@@ -1905,6 +1905,7 @@ src/new_144b58/GoalPartnerAttackMurray_FIdle.c	ok
 src/new_144b58/GoalPartnerAttackSly_FIdle.c	ok	
 src/new_144b58/GoalPartnerFollow_PloFindEnemy.cpp	ok	
 src/new_144b58/GoalPartnerFollow_PpathzoneTarget.cpp	ok	
+src/new_144b58/GoalPartnerFollow_SetState.cpp	ok	
 src/new_144b58/HandleWipeMessage.cpp	ok	
 src/new_144b58/InitWipe.cpp	ok	
 src/new_144b58/PostWipeLoad.cpp	ok	
@@ -1921,7 +1922,6 @@ src/new_144b58/fun_001450b0.c	ok
 src/new_144b58/fun_001453f0.cpp	fail	expected expression
 src/new_144b58/fun_001457a8.cpp	ok	
 src/new_144b58/fun_001459c0.cpp	ok	
-src/new_144b58/fun_00145b18.cpp	ok	
 src/new_144b58/fun_00145cd0.cpp	ok	
 src/new_144b58/fun_00145d00.cpp	ok	
 src/new_144b58/fun_00145d68.c	ok	
@@ -2028,7 +2028,10 @@ src/new_1715f0/FGoalAnimDone.c	ok
 src/new_1715f0/FGoalNoticeDone.c	ok	
 src/new_1715f0/FGoalReactDone.c	ok	
 src/new_1715f0/FInScreenBox.cpp	ok	
+src/new_1715f0/GoalAnim_Activate.cpp	ok	
+src/new_1715f0/GoalAnim_Deactivate.c	ok	
 src/new_1715f0/GoalAnim_FHandleMessage.cpp	ok	
+src/new_1715f0/GoalAnim_Init.cpp	ok	
 src/new_1715f0/GoalAnim_SetState.cpp	ok	
 src/new_1715f0/GoalAnim_Update.cpp	ok	
 src/new_1715f0/GoalBrain_AbsorbDamage.cpp	ok	
@@ -2050,10 +2053,14 @@ src/new_1715f0/GoalFollowCrv_Steer.cpp	fail	expected expression
 src/new_1715f0/GoalFollowCrv_Update.cpp	ok	
 src/new_1715f0/GoalNotice_SetState.cpp	ok	
 src/new_1715f0/GoalNotice_Update.cpp	ok	
+src/new_1715f0/GoalReact_SetState.cpp	ok	
 src/new_1715f0/PosSpawnerFocus.cpp	ok	
+src/new_1715f0/PostGuardSpawnerLoad.cpp	ok	
 src/new_1715f0/PsenseFindNotice.cpp	fail	cast from pointer to smaller type 'unsigned int' loses information
+src/new_1715f0/ReleaseGuardSpawnSlot.cpp	ok	
 src/new_1715f0/SetSearchGoal.cpp	ok	
 src/new_1715f0/SetSearchState.cpp	ok	
+src/new_1715f0/UpdateGuardSpawner.cpp	ok	
 src/new_1715f0/UpdateSearchBeh.cpp	ok	
 src/new_1715f0/fun_00171f58.cpp	ok	
 src/new_1715f0/fun_00171fa0.c	ok	
@@ -2065,17 +2072,11 @@ src/new_1715f0/fun_00172760.cpp	ok
 src/new_1715f0/fun_001728b0.cpp	ok	
 src/new_1715f0/fun_00173158.cpp	ok	
 src/new_1715f0/fun_001731b8.cpp	ok	
-src/new_1715f0/fun_001733f8.cpp	ok	
 src/new_1715f0/fun_00173768.cpp	ok	
-src/new_1715f0/fun_00173928.cpp	ok	
-src/new_1715f0/fun_00173a68.cpp	ok	
 src/new_1715f0/fun_00173d18.cpp	ok	
 src/new_1715f0/fun_00173e78.cpp	ok	
 src/new_1715f0/fun_00173f18.cpp	fail	cast from pointer to smaller type 'int' loses information
 src/new_1715f0/fun_00174898.cpp	ok	
-src/new_1715f0/fun_00174920.cpp	ok	
-src/new_1715f0/fun_00174950.cpp	ok	
-src/new_1715f0/fun_00174b28.c	ok	
 src/new_1715f0/fun_00174ea0.cpp	ok	
 src/new_1715f0/fun_00174f08.cpp	ok	
 src/new_1715f0/fun_00174fc8.cpp	ok	
@@ -2090,7 +2091,6 @@ src/new_1715f0/fun_001752f0.cpp	ok
 src/new_1715f0/fun_001753d8.cpp	ok	
 src/new_1715f0/fun_00175410.c	ok	
 src/new_1715f0/fun_00175448.c	ok	
-src/new_1715f0/fun_00175488.cpp	ok	
 src/new_1715f0/fun_00175600.cpp	ok	
 src/new_1715f0/fun_001756c0.c	ok	
 src/new_1715f0/fun_00175758.cpp	ok	
@@ -2108,6 +2108,7 @@ src/new_17cd00/GoalGoto_Activate.c	ok
 src/new_17cd00/GoalGoto_Deactivate.c	ok	
 src/new_17cd00/GoalGoto_FArrived.c	ok	
 src/new_17cd00/GoalGoto_FBlocked.cpp	ok	
+src/new_17cd00/GoalGoto_FindPath.cpp	ok	
 src/new_17cd00/GoalGoto_Init.cpp	ok	
 src/new_17cd00/GoalGoto_Replan.cpp	ok	
 src/new_17cd00/GoalGoto_SetState.cpp	ok	
@@ -2129,7 +2130,9 @@ src/new_17cd00/fun_0017d2b0.c	ok
 src/new_17cd00/fun_0017d2e0.cpp	ok	
 src/new_17cd00/fun_0017d330.c	ok	
 src/new_17cd00/fun_0017d608.cpp	ok	
-src/new_17cd00/fun_0017d8a8.cpp	ok	
+src/new_17dd70/GoalFlee_SetState.cpp	ok	
+src/new_17dd70/GoalFollowRoute_SetState.cpp	ok	
+src/new_17dd70/GoalSnapToPoint_Snap.cpp	ok	
 src/new_17dd70/Mount_AccelToward.cpp	ok	
 src/new_17dd70/Mount_FTakeHit.cpp	ok	
 src/new_17dd70/Mount_Init.c	ok	
@@ -2139,14 +2142,15 @@ src/new_17dd70/Mount_Reset.c	ok
 src/new_17dd70/Mount_ResetState.c	ok	
 src/new_17dd70/Mount_SetState.cpp	ok	
 src/new_17dd70/Mount_Update.cpp	ok	
+src/new_17dd70/SoHit_Init.cpp	ok	
 src/new_17dd70/SoHit_Kill.cpp	ok	
+src/new_17dd70/SoHit_ResetState.cpp	ok	
 src/new_17dd70/fun_0017dd70.cpp	ok	
 src/new_17dd70/fun_0017dda8.c	ok	
 src/new_17dd70/fun_0017dde8.cpp	ok	
 src/new_17dd70/fun_0017de40.c	ok	
 src/new_17dd70/fun_0017de50.cpp	ok	
 src/new_17dd70/fun_0017e0e0.cpp	ok	
-src/new_17dd70/fun_0017e278.cpp	ok	
 src/new_17dd70/fun_0017e3a0.c	ok	
 src/new_17dd70/fun_0017e3d8.c	ok	
 src/new_17dd70/fun_0017e410.c	ok	
@@ -2155,19 +2159,16 @@ src/new_17dd70/fun_0017e570.c	ok
 src/new_17dd70/fun_0017e580.c	ok	
 src/new_17dd70/fun_0017e5f0.cpp	ok	
 src/new_17dd70/fun_0017e628.cpp	ok	
-src/new_17dd70/fun_0017e6b0.cpp	ok	
 src/new_17dd70/fun_0017e888.c	ok	
 src/new_17dd70/fun_0017e8b8.c	ok	
 src/new_17dd70/fun_0017e8e8.c	ok	
 src/new_17dd70/fun_0017e918.cpp	ok	
-src/new_17dd70/fun_0017e9b0.cpp	ok	
 src/new_17dd70/fun_0017eae8.cpp	ok	
 src/new_17dd70/fun_0017eb48.c	ok	
 src/new_17dd70/fun_0017eb88.cpp	ok	
 src/new_17dd70/fun_0017ec80.c	ok	
 src/new_17dd70/fun_0017ecb0.c	ok	
 src/new_17dd70/fun_0017ecf0.cpp	ok	
-src/new_17dd70/fun_0017f090.cpp	ok	
 src/new_17dd70/fun_0017f110.c	ok	
 src/new_17dd70/fun_0017f138.cpp	ok	
 src/new_17dd70/fun_0017f170.cpp	ok	
@@ -2178,7 +2179,6 @@ src/new_17dd70/fun_0017f408.c	ok
 src/new_17dd70/fun_0017f4c0.cpp	ok	
 src/new_17dd70/fun_0017f550.cpp	ok	
 src/new_17dd70/fun_0017f5b0.cpp	ok	
-src/new_17dd70/fun_0017f6b0.cpp	ok	
 src/new_17dd70/fun_0017f770.cpp	ok	
 src/new_17dd70/new_17dd70_17ee78.cpp	ok	
 src/new_1800d8/Mount_SetStateAnim.cpp	ok	
@@ -2321,6 +2321,7 @@ src/new_1c3df8/new_1c3df8_1c4bd8.cpp	ok
 src/new_1c76d0/CcluesFound.cpp	ok	
 src/new_1c76d0/FClueFound.cpp	ok	
 src/new_1c76d0/FVaultOpen.cpp	ok	
+src/new_1c76d0/Keypad_SetState.cpp	ok	
 src/new_1c76d0/LoadCoinFromBrx.cpp	ok	
 src/new_1c76d0/PostClueLoad.cpp	ok	
 src/new_1c76d0/PpathClueFlag.cpp	ok	
@@ -2342,10 +2343,10 @@ src/new_1c76d0/fun_001c8280.cpp	ok
 src/new_1c76d0/fun_001c82f0.c	ok	
 src/new_1c76d0/fun_001c8350.cpp	ok	
 src/new_1c76d0/fun_001c84d8.cpp	ok	
-src/new_1c76d0/fun_001c8730.cpp	ok	
 src/new_1c76d0/new_1c76d0_1c8918.cpp	ok	
 src/new_1c90d0/Carry_Attach_file.cpp	ok	
 src/new_1c90d0/Carry_Init.cpp	ok	
+src/new_1c90d0/Carry_InitReach.cpp	ok	
 src/new_1c90d0/Carry_SDistEndCurves.cpp	ok	
 src/new_1c90d0/Carry_SDistStartCurves.cpp	ok	
 src/new_1c90d0/Carry_SetState.cpp	ok	
@@ -2360,7 +2361,6 @@ src/new_1c90d0/fun_001cb908.cpp	ok
 src/new_1c90d0/fun_001cc168.cpp	ok	
 src/new_1c90d0/fun_001cc1f8.cpp	ok	
 src/new_1c90d0/fun_001cc2e8.cpp	ok	
-src/new_1c90d0/fun_001cc5e8.cpp	ok	
 src/new_1c90d0/fun_001cc9a8.c	ok	
 src/new_1c90d0/fun_001cca40.cpp	ok	
 src/new_1c90d0/fun_001ccc88.cpp	fail	expected expression
@@ -2467,8 +2467,8 @@ src/new_204250/AdjustStepXps.cpp	ok
 src/new_204250/RadYawSo.c	ok	
 src/new_204250/SetStepRadTarget.cpp	ok	
 src/new_204250/SetStepRadTargetDir.cpp	ok	
+src/new_204250/TurnStepToLo.cpp	ok	
 src/new_204250/bevy_physics_motor_2048c8.cpp	ok	
-src/new_204250/fun_002046f0.cpp	ok	
 src/new_204250/fun_00204c60.c	ok	
 src/new_20e040/AllocSwBuffers.cpp	ok	
 src/new_20e040/ClearHandsOff.cpp	ok	
@@ -2516,9 +2516,9 @@ src/new_225aa8/UpdateTankFire_file.cpp	fail	expected expression
 src/new_225aa8/new_225aa8_226550.cpp	ok	
 src/new_225aa8/new_225aa8_226ab8.c	ok	
 src/new_2271f8/PloFindSpawn_file.cpp	ok	
+src/new_2271f8/ResetSubtitle.cpp	ok	
 src/new_2271f8/fun_002275b8.cpp	ok	
 src/new_2271f8/fun_00227728.cpp	ok	
-src/new_2271f8/fun_00227788.cpp	ok	
 src/new_2271f8/fun_002277d0.c	ok	
 src/new_2271f8/fun_00227820.cpp	ok	
 src/new_2271f8/new_2271f8_227350.cpp	ok	
@@ -2743,6 +2743,7 @@ src/rip-game/ResolveDancerMoves.cpp	ok
 src/rip-game/SetRhythmBeats.cpp	ok	
 src/rip-game/SetRhythmState.c	ok	
 src/rip-game/SetSensorEntryState.cpp	ok	
+src/rip-game/SetSensorLoState.cpp	ok	
 src/rip-game/UpdateDancer.cpp	ok	
 src/rip-game/UpdateRhythm.cpp	ok	
 src/rip-game/UpdateRhythmCrowd.cpp	ok	
@@ -2754,7 +2755,6 @@ src/rip-game/fun_00153db0.c	ok
 src/rip-game/fun_00153de0.cpp	ok	
 src/rip-game/fun_00153e60.cpp	ok	
 src/rip-game/fun_00153ef8.cpp	ok	
-src/rip-game/fun_00154038.cpp	ok	
 src/rip-game/rip_game_1539a8.c	ok	
 src/rip-game/rip_game_153b08.cpp	ok	
 src/rip-rumble/AddVehicleAxle.cpp	ok	
@@ -2776,9 +2776,9 @@ src/rip-rumble/UpdateVehicle.cpp	ok
 src/rip-rumble/UpdateVehicleAi.cpp	ok	
 src/rip-rumble/UpdateVehicleBounds.c	ok	
 src/rip-rumble/UpdateVehicleHpBlot.c	ok	
+src/rip-rumble/UpdateVehicleInput.cpp	ok	
 src/rip-rumble/fun_001d14c0.c	ok	
 src/rip-rumble/fun_001d1910.c	ok	
-src/rip-rumble/fun_001d2150.cpp	ok	
 src/rip-rumble/fun_001d2240.cpp	ok	
 src/rip-rumble/fun_001d22d0.cpp	ok	
 src/rip-rumble/fun_001d2420.cpp	ok	
@@ -2870,24 +2870,24 @@ src/rwm-steprun/ClearGuardAimObjects.cpp	ok
 src/rwm-steprun/ClearGuardPathMode_file.cpp	ok	
 src/rwm-steprun/CloneGuardAim.c	ok	
 src/rwm-steprun/GrfGuardCustomXps.cpp	ok	
+src/rwm-steprun/InitGuardAim.cpp	ok	
+src/rwm-steprun/InitRunBlend.cpp	ok	
 src/rwm-steprun/PostGuardAimLoad.cpp	ok	
 src/rwm-steprun/RemoveAlertGuard.c	ok	
 src/rwm-steprun/ResolveGuardAimObjects.cpp	ok	
 src/rwm-steprun/SetAlertState.cpp	ok	
+src/rwm-steprun/SetGuardAim.cpp	ok	
 src/rwm-steprun/SetGuardAimOids.cpp	ok	
+src/rwm-steprun/SetGuardAimState.cpp	ok	
 src/rwm-steprun/fun_0020a7e0.cpp	ok	
 src/rwm-steprun/fun_0020a818.cpp	fail	use of undeclared identifier 'fabsf'
 src/rwm-steprun/fun_0020a9c0.cpp	ok	
-src/rwm-steprun/fun_0020ab68.cpp	ok	
-src/rwm-steprun/fun_0020ac28.cpp	ok	
 src/rwm-steprun/fun_0020acc0.cpp	ok	
-src/rwm-steprun/fun_0020ad38.cpp	ok	
 src/rwm-steprun/fun_0020af38.c	ok	
 src/rwm-steprun/fun_0020af88.c	ok	
 src/rwm-steprun/fun_0020aff0.cpp	ok	
 src/rwm-steprun/fun_0020b060.c	ok	
 src/rwm-steprun/fun_0020b140.cpp	ok	
-src/rwm-steprun/fun_0020b840.cpp	ok	
 src/rwm/GetAlertPan.cpp	ok	
 src/rwm/NewSema_file.cpp	ok	
 src/screen-font/AddBlotSetupPacket.cpp	ok	
@@ -2932,9 +2932,11 @@ src/screen-font/UpdateMovieCharacter.cpp	ok
 src/screen/FReleaseGadgetObj.cpp	ok	
 src/screen/SetWantedBlotState.cpp	ok	
 src/sdk/AtoiPchz.cpp	ok	
+src/sdk/ClearGoalTarget.cpp	ok	
 src/sdk/ConstructGuard.cpp	ok	
 src/sdk/ConstructMurray.c	ok	
 src/sdk/ConstructSly.c	ok	
+src/sdk/DisableDmac.c	ok	
 src/sdk/EnableIntc.c	ok	
 src/sdk/HashTable_Clear.cpp	ok	
 src/sdk/HashTable_Clear_thunk.cpp	ok	
@@ -2943,10 +2945,12 @@ src/sdk/HashTable_Resize.cpp	ok
 src/sdk/InitAlarm.c	ok	
 src/sdk/InitExecPS2.cpp	ok	
 src/sdk/InitFrameNode.cpp	ok	
-src/sdk/sceIpuInit.cpp	ok	
 src/sdk/InitProcNode.cpp	ok	
 src/sdk/InitSidebagNode.cpp	ok	
+src/sdk/InitTLB.cpp	ok	
+src/sdk/InitTLB32MB.c	fail	unknown register name '$25' in asm
 src/sdk/InitVarbNode.cpp	ok	
+src/sdk/IsT10K.cpp	ok	
 src/sdk/LinkFrameNode.cpp	ok	
 src/sdk/LinkPairNode.cpp	ok	
 src/sdk/LinkProcNode.cpp	ok	
@@ -2958,7 +2962,6 @@ src/sdk/PatchIsNeeded.c	ok
 src/sdk/PowF_245b58.c	ok	
 src/sdk/PpairNew.cpp	ok	
 src/sdk/RegisterGlobalObject.cpp	ok	
-src/sdk/sceMpegDemuxPss.cpp	ok	
 src/sdk/StricmpPchz.c	ok	
 src/sdk/UnlinkFrameNode.cpp	ok	
 src/sdk/UnlinkPairNode.cpp	ok	
@@ -2970,6 +2973,8 @@ src/sdk/Vector_Clear.cpp	ok
 src/sdk/Vector_Init.cpp	ok	
 src/sdk/Vector_Load.cpp	ok	
 src/sdk/Vector_NotifyAdd.cpp	ok	
+src/sdk/_ErrMessage.c	ok	
+src/sdk/_Error.cpp	ok	
 src/sdk/__adddf3.cpp	ok	
 src/sdk/__default_terminate.cpp	ok	
 src/sdk/__divdi3.c	ok	
@@ -3009,6 +3014,18 @@ src/sdk/__throw_type_match.cpp	ok
 src/sdk/__udivdi3.c	ok	
 src/sdk/__umoddi3.c	ok	
 src/sdk/__unwinding_cleanup.cpp	ok	
+src/sdk/_alalcAlloc.cpp	ok	
+src/sdk/_alalcInit.cpp	ok	
+src/sdk/_lf_bind.cpp	ok	
+src/sdk/_motionVectors.c	ok	
+src/sdk/_sceFsWaitS.cpp	ok	
+src/sdk/_sceRpcFreePacket.cpp	ok	
+src/sdk/_sceRpcGetFPacket.c	ok	
+src/sdk/_sceRpcGetFPacket2.cpp	ok	
+src/sdk/_sceRpcGetPacket.c	ok	
+src/sdk/_sceSifLoadModuleBuffer.cpp	ok	
+src/sdk/_sceSifSendCmd.cpp	fail	cast from pointer to smaller type 'int' loses information
+src/sdk/_search_svdata.cpp	ok	
 src/sdk/acosf.cpp	ok	
 src/sdk/asinf.cpp	ok	
 src/sdk/atan2f.cpp	ok	
@@ -3016,10 +3033,11 @@ src/sdk/atanf.c	ok
 src/sdk/checkModelVersion.cpp	ok	
 src/sdk/copy_reg.cpp	ok	
 src/sdk/cosf.c	ok	
+src/sdk/deci2Putchar.c	ok	
 src/sdk/dpcmp.cpp	ok	
 src/sdk/eh_context_initialize.cpp	ok	
 src/sdk/eh_context_static.cpp	ok	
-src/sdk/Exit.c	ok	
+src/sdk/exit.c	ok	
 src/sdk/fabs.cpp	ok	
 src/sdk/fabsf.c	ok	
 src/sdk/find_exception_handler.c	ok	
@@ -3047,16 +3065,11 @@ src/sdk/fun_002345b8.c	ok
 src/sdk/fun_00234f48.c	ok	
 src/sdk/fun_00235078.c	ok	
 src/sdk/fun_00235110.c	ok	
-src/sdk/DisableDmac.c	ok	
 src/sdk/fun_00235248.c	ok	
-src/sdk/topThread.c	ok	
 src/sdk/fun_00235388.cpp	ok	
 src/sdk/fun_00235518.c	ok	
 src/sdk/fun_002355e0.c	fail	call to undeclared function 'StoreZeroQuadword'; ISO C99 and later do not support implicit function declaratio
 src/sdk/fun_00235758.cpp	ok	
-src/sdk/kputchar.c	ok	
-src/sdk/deci2Putchar.c	ok	
-src/sdk/serialPutchar.c	ok	
 src/sdk/fun_002358a0.c	ok	
 src/sdk/fun_00235930.c	ok	
 src/sdk/fun_00235b08.c	ok	
@@ -3065,25 +3078,15 @@ src/sdk/fun_002368a0.cpp	ok
 src/sdk/fun_002368c8.c	ok	
 src/sdk/fun_00236918.c	ok	
 src/sdk/fun_00236960.cpp	ok	
-src/sdk/kprintf.cpp	ok	
-src/sdk/sceSifExitRpc.cpp	ok	
-src/sdk/_sceRpcGetPacket.c	ok	
-src/sdk/_sceRpcFreePacket.cpp	ok	
-src/sdk/_sceRpcGetFPacket.c	ok	
-src/sdk/_sceRpcGetFPacket2.cpp	ok	
 src/sdk/fun_00236d60.c	ok	
 src/sdk/fun_00236e30.cpp	ok	
 src/sdk/fun_00236e70.c	ok	
-src/sdk/_search_svdata.cpp	ok	
 src/sdk/fun_00236f98.cpp	ok	
 src/sdk/fun_00236fd8.c	ok	
 src/sdk/fun_002374e0.cpp	ok	
-src/sdk/new_iob.c	ok	
 src/sdk/fun_002375e0.c	ok	
-src/sdk/get_iob.cpp	ok	
 src/sdk/fun_00237740.cpp	fail	cast from pointer to smaller type 'u32' (aka 'unsigned int') loses information
 src/sdk/fun_00237af8.cpp	ok	
-src/sdk/_sceFsWaitS.cpp	ok	
 src/sdk/fun_00237b80.c	ok	
 src/sdk/fun_00237bd8.cpp	fail	cast from pointer to smaller type 'u32' (aka 'unsigned int') loses information
 src/sdk/fun_00237de0.c	ok	
@@ -3092,9 +3095,7 @@ src/sdk/fun_00238528.cpp	fail	cast from pointer to smaller type 'u32' (aka 'unsi
 src/sdk/fun_00238c58.cpp	ok	
 src/sdk/fun_00238cc8.cpp	ok	
 src/sdk/fun_00238d40.cpp	ok	
-src/sdk/_lf_bind.cpp	ok	
 src/sdk/fun_00238e70.c	ok	
-src/sdk/_sceSifLoadModuleBuffer.cpp	ok	
 src/sdk/fun_00239198.cpp	ok	
 src/sdk/fun_002394b8.c	ok	
 src/sdk/fun_002395b0.cpp	ok	
@@ -3123,19 +3124,12 @@ src/sdk/fun_0023a7f8.c	fail	incompatible function pointer types passing 'int (vo
 src/sdk/fun_0023a8e8.c	ok	
 src/sdk/fun_0023a920.cpp	ok	
 src/sdk/fun_0023a9c8.cpp	ok	
-src/sdk/kputs.cpp	ok	
 src/sdk/fun_0023aac8.cpp	ok	
 src/sdk/fun_0023aaf0.c	ok	
-src/sdk/sceSifExitCmd.cpp	ok	
 src/sdk/fun_0023ada8.c	ok	
 src/sdk/fun_0023ae20.c	ok	
-src/sdk/_sceSifSendCmd.cpp	fail	cast from pointer to smaller type 'int' loses information
-src/sdk/sceSifSendCmd.c	ok	
-src/sdk/isceSifSendCmd.c	ok	
 src/sdk/fun_0023b028.c	ok	
 src/sdk/fun_0023b290.cpp	ok	
-src/sdk/InitTLB.cpp	ok	
-src/sdk/InitTLB32MB.c	fail	unknown register name '$25' in asm
 src/sdk/fun_0023b728.c	ok	
 src/sdk/fun_0023c820.c	ok	
 src/sdk/fun_0023d338.c	ok	
@@ -3178,7 +3172,6 @@ src/sdk/fun_00241b18.c	ok
 src/sdk/fun_00241bb8.c	ok	
 src/sdk/fun_00241c10.cpp	ok	
 src/sdk/fun_00241c98.cpp	ok	
-src/sdk/sceCdNcmdDiskReady.cpp	ok	
 src/sdk/fun_00241f28.cpp	ok	
 src/sdk/fun_00241f98.cpp	ok	
 src/sdk/fun_002425f0.cpp	ok	
@@ -3189,9 +3182,6 @@ src/sdk/fun_00242f70.c	ok
 src/sdk/fun_00243270.cpp	ok	
 src/sdk/fun_00243388.cpp	ok	
 src/sdk/fun_00243458.cpp	ok	
-src/sdk/scePadGetButtonMask.cpp	ok	
-src/sdk/scePadSetButtonInfo.cpp	ok	
-src/sdk/scePadGetModVersion.cpp	ok	
 src/sdk/fun_00243ed8.c	ok	
 src/sdk/fun_00249c60.c	ok	
 src/sdk/fun_00249c80.cpp	ok	
@@ -3202,7 +3192,6 @@ src/sdk/fun_0024a0e8.c	ok
 src/sdk/fun_0024a738.cpp	ok	
 src/sdk/fun_0024a780.cpp	ok	
 src/sdk/fun_0024a7b0.cpp	ok	
-src/sdk/IsT10K.cpp	ok	
 src/sdk/fun_0024a908.c	ok	
 src/sdk/fun_0024ac10.c	ok	
 src/sdk/fun_0024acd8.c	ok	
@@ -3216,10 +3205,8 @@ src/sdk/fun_0024b6e8.cpp	ok
 src/sdk/fun_0024b760.cpp	ok	
 src/sdk/fun_0024b7a8.cpp	ok	
 src/sdk/fun_0024b828.cpp	ok	
-src/sdk/_alalcInit.cpp	ok	
 src/sdk/fun_0024b910.cpp	ok	
 src/sdk/fun_0024b920.cpp	ok	
-src/sdk/_alalcAlloc.cpp	ok	
 src/sdk/fun_0024b9a0.cpp	ok	
 src/sdk/fun_0024b9c8.cpp	ok	
 src/sdk/fun_0024b9f0.cpp	ok	
@@ -3233,10 +3220,8 @@ src/sdk/fun_0024cd70.c	ok
 src/sdk/fun_0024cf40.cpp	ok	
 src/sdk/fun_0024d5e8.cpp	ok	
 src/sdk/fun_0024f390.c	ok	
-src/sdk/_ErrMessage.c	ok	
 src/sdk/fun_0024f8d0.cpp	ok	
 src/sdk/fun_0024f970.cpp	ok	
-src/sdk/_Error.cpp	ok	
 src/sdk/fun_0024fa90.cpp	ok	
 src/sdk/fun_0024fad0.cpp	ok	
 src/sdk/fun_0024fc58.cpp	ok	
@@ -3246,7 +3231,6 @@ src/sdk/fun_00250a38.c	ok
 src/sdk/fun_00250c58.cpp	ok	
 src/sdk/fun_00250e98.cpp	ok	
 src/sdk/fun_002511c8.cpp	ok	
-src/sdk/_motionVectors.c	ok	
 src/sdk/fun_00251790.cpp	ok	
 src/sdk/fun_00251ce8.cpp	ok	
 src/sdk/fun_00251e60.cpp	ok	
@@ -3277,16 +3261,12 @@ src/sdk/fun_00254708.cpp	ok
 src/sdk/fun_002547a0.c	ok	
 src/sdk/fun_00254898.c	ok	
 src/sdk/fun_00254910.c	ok	
-src/sdk/sceIpuStopDMA.c	ok	
-src/sdk/sceIpuRestartDMA.c	ok	
-src/sdk/sceIpuSync.c	ok	
 src/sdk/fun_00254c28.c	ok	
 src/sdk/fun_00254ed8.c	ok	
 src/sdk/fun_002550a0.cpp	ok	
 src/sdk/fun_00255f38.cpp	ok	
 src/sdk/fun_002560c8.cpp	ok	
 src/sdk/fun_00256120.cpp	ok	
-src/sdk/fun_002562a8.cpp	ok	
 src/sdk/fun_002562b8.c	ok	
 src/sdk/fun_002562f0.c	ok	
 src/sdk/fun_00256328.cpp	ok	
@@ -3296,11 +3276,17 @@ src/sdk/fun_002564c0.c	ok
 src/sdk/fun_00256528.cpp	ok	
 src/sdk/fun_002566b0.cpp	ok	
 src/sdk/fun_00256af0.cpp	ok	
+src/sdk/get_iob.cpp	ok	
 src/sdk/get_reg_addr.c	ok	
+src/sdk/isceSifSendCmd.c	ok	
+src/sdk/kprintf.cpp	ok	
+src/sdk/kputchar.c	ok	
+src/sdk/kputs.cpp	ok	
 src/sdk/logf.cpp	ok	
 src/sdk/matherr.cpp	ok	
 src/sdk/memclr.cpp	ok	
 src/sdk/new_eh_context.cpp	ok	
+src/sdk/new_iob.c	ok	
 src/sdk/next_stack_level.cpp	ok	
 src/sdk/old_find_exception_handler.cpp	ok	
 src/sdk/pow.cpp	ok	
@@ -3314,6 +3300,7 @@ src/sdk/sceCdGetError.c	ok
 src/sdk/sceCdGetReadPos.c	ok	
 src/sdk/sceCdInit.cpp	ok	
 src/sdk/sceCdMmode.c	ok	
+src/sdk/sceCdNcmdDiskReady.cpp	ok	
 src/sdk/sceCdRead.c	ok	
 src/sdk/sceCdSync.cpp	ok	
 src/sdk/sceClose.cpp	fail	cast from pointer to smaller type 'u32' (aka 'unsigned int') loses information
@@ -3335,6 +3322,10 @@ src/sdk/sceGsSwapDBuff.cpp	ok
 src/sdk/sceGsSyncPath.cpp	ok	
 src/sdk/sceGszbufaddr.c	ok	
 src/sdk/sceIoctl.cpp	fail	cast from pointer to smaller type 'u32' (aka 'unsigned int') loses information
+src/sdk/sceIpuInit.cpp	ok	
+src/sdk/sceIpuRestartDMA.c	ok	
+src/sdk/sceIpuStopDMA.c	ok	
+src/sdk/sceIpuSync.c	ok	
 src/sdk/sceMcClose.cpp	ok	
 src/sdk/sceMcDelete.cpp	ok	
 src/sdk/sceMcFormat.cpp	ok	
@@ -3350,10 +3341,13 @@ src/sdk/sceMcWrite.c	ok
 src/sdk/sceMpegAddCallback.c	ok	
 src/sdk/sceMpegAddStrCallback.c	ok	
 src/sdk/sceMpegCreate.cpp	ok	
+src/sdk/sceMpegDemuxPss.cpp	ok	
 src/sdk/sceMpegGetPicture.cpp	ok	
 src/sdk/sceMpegInit.c	ok	
 src/sdk/sceMpegIsEnd.cpp	ok	
 src/sdk/scePadEnterPressMode.cpp	ok	
+src/sdk/scePadGetButtonMask.cpp	ok	
+src/sdk/scePadGetModVersion.cpp	ok	
 src/sdk/scePadGetState.cpp	ok	
 src/sdk/scePadInfoAct.cpp	ok	
 src/sdk/scePadInfoMode.cpp	ok	
@@ -3363,17 +3357,22 @@ src/sdk/scePadPortOpen.cpp	ok
 src/sdk/scePadRead.cpp	ok	
 src/sdk/scePadSetActAlign.cpp	ok	
 src/sdk/scePadSetActDirect.cpp	ok	
+src/sdk/scePadSetButtonInfo.cpp	ok	
 src/sdk/scePadSetMainMode.cpp	ok	
 src/sdk/sceRead.cpp	fail	cast from pointer to smaller type 'u32' (aka 'unsigned int') loses information
 src/sdk/sceScfGetLanguage.cpp	ok	
 src/sdk/sceSifBindRpc.cpp	ok	
 src/sdk/sceSifCallRpc.c	ok	
 src/sdk/sceSifCheckStatRpc.cpp	ok	
+src/sdk/sceSifExitCmd.cpp	ok	
+src/sdk/sceSifExitRpc.cpp	ok	
 src/sdk/sceSifInitRpc.c	ok	
 src/sdk/sceSifLoadFileReset.cpp	ok	
 src/sdk/sceSifLoadModule.cpp	ok	
 src/sdk/sceSifRebootIop.cpp	ok	
+src/sdk/sceSifSendCmd.c	ok	
 src/sdk/sceSifSyncIop.c	ok	
+src/sdk/serialPutchar.c	ok	
 src/sdk/sinf.c	ok	
 src/sdk/snd_AutoVol.cpp	ok	
 src/sdk/snd_BankLoadByLoc.cpp	ok	
@@ -3404,6 +3403,7 @@ src/sdk/snd_UnloadBank.cpp	ok
 src/sdk/sqrtf.cpp	ok	
 src/sdk/tanf.c	ok	
 src/sdk/throw_helper.c	ok	
+src/sdk/topThread.c	ok	
 src/sensor-bbmark/PoxaAllocSw_file.cpp	ok	
 src/sensor-geom/AddTaskAnim.cpp	ok	
 src/sensor-geom/AddTaskToggle.cpp	ok	
@@ -3452,11 +3452,11 @@ src/shd-glob/PshdFromIndex.cpp	ok
 src/shd-glob/PshdframesFromOid.cpp	ok	
 src/shd-glob/PshdframesOrFirst.cpp	ok	
 src/shd/FillShaders__Fi.cpp	ok	
+src/shd/InitShdframes.cpp	ok	
 src/shd/LoadShadersFromBrx.cpp	ok	
 src/shd/LoadShdFromBrx.cpp	ok	
 src/shd/LoadTexFromBrx__FP14BufferedStreamP3TEX.cpp	ok	
 src/shd/PshdFindShader__F3OID.cpp	ok	
-src/shd/fun_001eb678.cpp	ok	
 src/shd/fun_001ec688.cpp	ok	
 src/shd/fun_001ec6d0.cpp	ok	
 src/shd/fun_001ec718.c	ok	
@@ -3473,11 +3473,13 @@ src/sm-so/AddSoGeomsToOxa.cpp	ok
 src/sm-so/AddSoLoHierarchy.cpp	ok	
 src/sm-so/CSo_LoadFromBrx.cpp	ok	
 src/sm-so/EnsureSoOxa.c	ok	
+src/sm-so/HideSoGeom.cpp	ok	
 src/sm-so/InitSo.cpp	ok	
 src/sm-so/RemoveSoGeomFromOxa.cpp	ok	
 src/sm-so/RemoveSoGeomsFromOxa.cpp	ok	
 src/sm-so/RemoveSoLoHierarchy.cpp	ok	
 src/sm-so/SetSoParent.cpp	ok	
+src/sm-so/ShowSoGeom.cpp	ok	
 src/sm-so/UpdateSoRoot.cpp	ok	
 src/sm-so/fun_001f1768.cpp	ok	
 src/sm-so/fun_001f17b0.cpp	ok	
@@ -3486,8 +3488,6 @@ src/sm-so/fun_001f2468.cpp	ok
 src/sm-so/fun_001f2500.cpp	ok	
 src/sm-so/fun_001f26a8.cpp	ok	
 src/sm-so/fun_001f2798.cpp	ok	
-src/sm-so/fun_001f2a60.cpp	ok	
-src/sm-so/fun_001f2ad0.cpp	ok	
 src/sm-so/fun_001f2fe0.cpp	ok	
 src/sm-so/fun_001f3078.cpp	ok	
 src/sm-so/fun_001f3118.cpp	ok	
@@ -3495,6 +3495,7 @@ src/sm-so/fun_001f3590.cpp	ok
 src/sm-so/sm_so_1f1900.cpp	ok	
 src/smartguard-ac/CycleOptionItem.cpp	ok	
 src/smartguard-ac/FAbsorbSlotSoWkr.cpp	ok	
+src/smartguard-ac/InitSlotSo.cpp	ok	
 src/smartguard-ac/OpenOptionsMenu.cpp	ok	
 src/smartguard-ac/OpenPauseMenu.cpp	ok	
 src/smartguard-ac/PauseMenu_AdjustOption.cpp	ok	
@@ -3509,6 +3510,7 @@ src/smartguard-ac/PauseMenu_PopPage_thunk.cpp	ok
 src/smartguard-ac/PauseMenu_Push.cpp	ok	
 src/smartguard-ac/PauseMenu_SetState.cpp	ok	
 src/smartguard-ac/PauseMenu_Show.cpp	ok	
+src/smartguard-ac/PauseMenu_SlotPage.cpp	ok	
 src/smartguard-ac/PauseMenu_Update.cpp	ok	
 src/smartguard-ac/ProjectSlotSoTransform.cpp	ok	
 src/smartguard-ac/RefreshOptionItem.cpp	ok	
@@ -3517,14 +3519,12 @@ src/smartguard-ac/fun_001af388.c	ok
 src/smartguard-ac/fun_001af390.cpp	ok	
 src/smartguard-ac/fun_001af490.cpp	ok	
 src/smartguard-ac/fun_001af6a0.cpp	ok	
-src/smartguard-ac/fun_001b0078.cpp	ok	
 src/smartguard-ac/fun_001b0108.cpp	ok	
 src/smartguard-ac/fun_001b0160.cpp	ok	
 src/smartguard-ac/fun_001b01e8.cpp	ok	
 src/smartguard-ac/fun_001b0688.cpp	ok	
 src/smartguard-ac/fun_001b06d8.cpp	ok	
 src/smartguard-ac/fun_001b0740.cpp	ok	
-src/smartguard-ac/fun_001b0b78.cpp	ok	
 src/smartguard-ac/fun_001b0c68.cpp	ok	
 src/smartguard-ac/fun_001b0ca8.cpp	ok	
 src/smartguard-ac/fun_001b0d08.c	ok	
@@ -3532,26 +3532,29 @@ src/smartguard-ac/fun_001b0d60.c	ok
 src/smartguard-ac/fun_001b0d90.cpp	ok	
 src/smartguard-ac/smartguard_ac_1b0808.cpp	ok	
 src/smartguard/PauseMenu_Freeze.cpp	ok	
+src/so-po/AdjustSoNewXp.c	ok	
 src/so-po/DiscardSoXps.cpp	ok	
 src/so-po/FIgnoreSoIntersection.cpp	ok	
 src/so-po/GetSoAngularVelocityVec.cpp	ok	
 src/so-po/GetSoVelocityVec.cpp	ok	
+src/so-po/MarkSoOxaDirty.cpp	ok	
 src/so-po/MatchSoOtherObject.cpp	ok	
 src/so-po/PmatWorldSo.cpp	ok	
 src/so-po/PostSoLoad.cpp	ok	
 src/so-po/ProjectSoTransform.cpp	ok	
+src/so-po/PxfFindSo.cpp	ok	
+src/so-po/RenderSoSelf.cpp	ok	
 src/so-po/RotateSoToMat.cpp	ok	
 src/so-po/SetSoAngularVelocityVec.cpp	ok	
+src/so-po/SetSoPathzone.cpp	ok	
 src/so-po/SetSoVelocityVec.cpp	ok	
 src/so-po/TranslateSoToPos.cpp	ok	
+src/so-po/UpdateGeomShapeWorld.c	ok	
 src/so-po/UpdateSo.cpp	ok	
-src/so-po/fun_001f37c8.cpp	ok	
 src/so-po/fun_001f3868.c	ok	
-src/so-po/fun_001f38a8.c	ok	
 src/so-po/fun_001f3900.cpp	ok	
 src/so-po/fun_001f3b28.cpp	ok	
 src/so-po/fun_001f3c10.cpp	ok	
-src/so-po/fun_001f3c70.cpp	ok	
 src/so-po/fun_001f3cc8.cpp	ok	
 src/so-po/fun_001f3e00.cpp	ok	
 src/so-po/fun_001f3ea8.cpp	ok	
@@ -3564,14 +3567,11 @@ src/so-po/fun_001f4930.cpp	ok
 src/so-po/fun_001f4a80.cpp	ok	
 src/so-po/fun_001f4b58.cpp	ok	
 src/so-po/fun_001f4ba8.cpp	ok	
-src/so-po/fun_001f4bf8.cpp	ok	
-src/so-po/fun_001f4c58.cpp	ok	
 src/so-po/fun_001f4ca0.cpp	ok	
 src/so-po/fun_001f4d50.cpp	ok	
 src/so-po/fun_001f4da8.cpp	ok	
 src/so-po/fun_001f4f10.cpp	ok	
 src/so-po/fun_001f4fa8.c	ok	
-src/so-po/fun_001f4fb0.c	ok	
 src/so-po/fun_001f4fb8.c	ok	
 src/so-po/fun_001f4fc0.c	ok	
 src/so-sm/CloneCloth.cpp	ok	
@@ -3595,25 +3595,25 @@ src/so/AccelSoTowardPosSpring.cpp	ok
 src/so/AdjustSoMomint__FP2SOf.cpp	fail	expected function body after function declarator
 src/so/CSo_Clone.cpp	ok	
 src/so/CloneAloHierarchy.cpp	ok	
+src/so/DisableAloPart.cpp	ok	
+src/so/EnableAloPart.cpp	ok	
 src/so/EnsureSogeomLvo.cpp	ok	
 src/so/GetSoCpdefi__FP2SOfP6CPDEFI.cpp	ok	
 src/so/GetSoNoXpsAll.cpp	ok	
+src/so/HideAloGlob.cpp	ok	
 src/so/PasegaFindAlo.cpp	ok	
 src/so/PpartFindAlo.cpp	ok	
 src/so/PsmaFindAlo.cpp	ok	
 src/so/SetSoMass__FP2SOf.c	ok	
 src/so/SetSoNoXpsAll.cpp	ok	
+src/so/ShowAloGlob.cpp	ok	
 src/so/fun_001f5988.c	ok	
 src/so/fun_001f5990.c	ok	
 src/so/fun_001f5998.c	ok	
 src/so/fun_001f5ff8.cpp	ok	
 src/so/fun_001f68a8.cpp	ok	
 src/so/fun_001f6918.cpp	ok	
-src/so/fun_001f6978.cpp	ok	
-src/so/fun_001f69f8.cpp	ok	
 src/so/fun_001f6a68.cpp	ok	
-src/so/fun_001f6ac8.cpp	ok	
-src/so/fun_001f6b48.cpp	ok	
 src/so/fun_001f6bc8.cpp	ok	
 src/sound/ActivateAmb.cpp	ok	
 src/sound/CalculateVolPan.cpp	ok	
@@ -3804,6 +3804,7 @@ src/splice-ref-crv/InvalidateCrvCache.c	ok
 src/splice-ref-crv/LoadCrvFromBrx.cpp	ok	
 src/splice-ref-crv/MeasureCrv.cpp	ok	
 src/splice-ref-crv/SFromCrvU.cpp	ok	
+src/splice-ref-crv/SLimitCrv.cpp	ok	
 src/splice-ref-crv/SMaxCrv.c	ok	
 src/splice-ref-crv/SMinCrv.c	ok	
 src/splice-ref-crv/SWrapCrv.cpp	ok	
@@ -3812,7 +3813,6 @@ src/splice-ref-crv/UMaxCrv.c	ok
 src/splice-ref-crv/UMinCrv.c	ok	
 src/splice-ref-crv/UWrapCrv.cpp	ok	
 src/splice-ref-crv/fun_001e6340.cpp	ok	
-src/splice-ref-crv/fun_001e6728.cpp	ok	
 src/splice-ref-splice-sidebag/CRef_AddRef.cpp	ok	
 src/splice-ref-splice-sidebag/CRef_Destruct.cpp	ok	
 src/splice-ref-splice-sidebag/CRef_RefClone.cpp	ok	
@@ -3901,6 +3901,7 @@ src/step-rwm/FIsGuardPriorityClass.cpp	ok
 src/step-rwm/FIsGuardSpecialClass.cpp	ok	
 src/step-rwm/FIsGuardWkrLethal.cpp	ok	
 src/step-rwm/FIsSgsInGrfsgs.cpp	ok	
+src/step-rwm/FindStepGoal.c	ok	
 src/step-rwm/GrfsgsFromAsgs.cpp	ok	
 src/step-rwm/GrfsgsFromRef.cpp	ok	
 src/step-rwm/GrfsgsFromSgs.cpp	ok	
@@ -3911,6 +3912,7 @@ src/step-rwm/InitGuard.cpp	ok
 src/step-rwm/NCompareHitfxForGuard.cpp	ok	
 src/step-rwm/OnGuardAdd.cpp	ok	
 src/step-rwm/OnGuardRemove.cpp	ok	
+src/step-rwm/PasegaFromAnimref.cpp	ok	
 src/step-rwm/PguardanimBestMatch.cpp	ok	
 src/step-rwm/PguardanimCurrent.cpp	ok	
 src/step-rwm/PguardanimEnsure.cpp	ok	
@@ -3918,6 +3920,7 @@ src/step-rwm/PguardanimFind.cpp	ok
 src/step-rwm/PhitfxChooseForGuard.cpp	ok	
 src/step-rwm/PostGuardLoad.cpp	ok	
 src/step-rwm/PostGuardStunCommand.cpp	ok	
+src/step-rwm/PushStepGoal.c	ok	
 src/step-rwm/ReleaseAloSmKinds.cpp	ok	
 src/step-rwm/RemoveGuardClassFilter.cpp	ok	
 src/step-rwm/RemoveGuardIgnoredClass.cpp	ok	
@@ -3930,8 +3933,11 @@ src/step-rwm/ResetAnimref.c	ok
 src/step-rwm/ResetAnimrefArray.cpp	ok	
 src/step-rwm/ResetGuardAnimrefArrays.c	ok	
 src/step-rwm/RetainAloSmKinds.cpp	ok	
+src/step-rwm/SetGuardAlertObject.c	ok	
 src/step-rwm/SetGuardGotoTarget.c	ok	
 src/step-rwm/SetGuardGrfsgs.c	ok	
+src/step-rwm/SetGuardHeadingMat.c	ok	
+src/step-rwm/SetGuardHeadingRad.c	ok	
 src/step-rwm/SetGuardMode.cpp	ok	
 src/step-rwm/SetGuardRefLists.cpp	ok	
 src/step-rwm/StartAnimref.cpp	ok	
@@ -3941,13 +3947,11 @@ src/step-rwm/UpdateGuardModeTimeout.cpp	ok
 src/step-rwm/UpdateGuardSensor.cpp	ok	
 src/step-rwm/UseGuardAnimation.c	ok	
 src/step-rwm/UseGuardAnimationImmediate.c	ok	
-src/step-rwm/fun_00204e38.cpp	ok	
+src/step-rwm/VelLoFromAsega.cpp	ok	
 src/step-rwm/fun_00204ed8.cpp	ok	
 src/step-rwm/fun_00204f78.cpp	ok	
 src/step-rwm/fun_00205008.cpp	ok	
 src/step-rwm/fun_002052e0.cpp	ok	
-src/step-rwm/fun_00205438.c	ok	
-src/step-rwm/fun_00205458.c	ok	
 src/step-rwm/fun_00205670.cpp	ok	
 src/step-rwm/fun_002057e8.cpp	ok	
 src/step-rwm/fun_00205e70.c	ok	
@@ -3969,7 +3973,6 @@ src/step-rwm/fun_00208038.cpp	ok
 src/step-rwm/fun_00208058.cpp	ok	
 src/step-rwm/fun_00208078.cpp	ok	
 src/step-rwm/fun_002082d0.cpp	ok	
-src/step-rwm/fun_00208540.c	ok	
 src/step-rwm/fun_002087c8.cpp	ok	
 src/step-rwm/fun_002089f0.cpp	ok	
 src/step-rwm/fun_00208b38.cpp	ok	
@@ -3978,7 +3981,6 @@ src/step-rwm/fun_00208be0.cpp	ok
 src/step-rwm/fun_00208d70.cpp	ok	
 src/step-rwm/fun_00208e70.cpp	ok	
 src/step-rwm/fun_00209098.cpp	ok	
-src/step-rwm/fun_00209518.cpp	ok	
 src/step-rwm/fun_00209618.cpp	ok	
 src/step-rwm/fun_00209768.c	ok	
 src/step-rwm/fun_00209770.c	ok	
@@ -3988,8 +3990,6 @@ src/step-rwm/fun_00209790.cpp	ok
 src/step-rwm/fun_002097c8.c	ok	
 src/step-rwm/fun_002097d8.c	ok	
 src/step-rwm/fun_002097e0.cpp	ok	
-src/step-rwm/fun_00209818.c	ok	
-src/step-rwm/fun_00209840.c	ok	
 src/step-rwm/fun_00209a88.cpp	ok	
 src/step-rwm/fun_00209c88.cpp	ok	
 src/step-rwm/fun_00209e88.cpp	ok	
@@ -4221,6 +4221,8 @@ src/tn/UpdateCptn__FP4CPTNP6CPDEFIP3JOYf.cpp	ok
 src/transition-jp/WarpJtToSafePoint.cpp	ok	
 src/transition/WarpJtToPoint.cpp	ok	
 src/ub-light/AdjustJtZapNewXp.cpp	ok	
+src/ub-light/GetLanguageCount.cpp	ok	
+src/ub-light/GetLanguageSet.cpp	ok	
 src/ub-light/InitLight.cpp	ok	
 src/ub-light/JT_FInvulnerable.cpp	ok	
 src/ub-light/OnLightAdd.c	ok	
@@ -4240,8 +4242,6 @@ src/ub-light/fun_001a2028.cpp	ok
 src/ub-light/fun_001a2080.cpp	ok	
 src/ub-light/fun_001a2bd0.cpp	ok	
 src/ub-light/fun_001a2c20.c	ok	
-src/ub-light/fun_001a2c48.cpp	ok	
-src/ub-light/fun_001a2c98.cpp	ok	
 src/ub-light/fun_001a3260.cpp	ok	
 src/ub-light/fun_001a3430.c	ok	
 src/ub-light/fun_001a3460.c	ok	
@@ -4256,6 +4256,8 @@ src/unsorted/__eh_rtime_match.cpp	ok
 src/unsorted/__empty.cpp	ok	
 src/unsorted/__get_eh_table_language.c	ok	
 src/unsorted/__get_eh_table_version.c	ok	
+src/unsorted/_sceCd_cd_callback.cpp	ok	
+src/unsorted/_set_sreg.c	ok	
 src/unsorted/fun_00100228.cpp	ok	
 src/unsorted/fun_00120370.cpp	ok	
 src/unsorted/fun_00120820.cpp	ok	
@@ -4351,11 +4353,9 @@ src/unsorted/fun_00239738.cpp	ok
 src/unsorted/fun_00239898.cpp	ok	
 src/unsorted/fun_00239920.cpp	ok	
 src/unsorted/fun_00239aa8.cpp	ok	
-src/unsorted/_set_sreg.c	ok	
 src/unsorted/fun_0023aab8.c	ok	
 src/unsorted/fun_0023b238.cpp	ok	
 src/unsorted/fun_0023e618.cpp	ok	
-src/unsorted/_sceCd_cd_callback.cpp	ok	
 src/unsorted/fun_00244110.c	ok	
 src/unsorted/fun_00244518.c	ok	
 src/unsorted/fun_0024cc90.c	ok	
@@ -4423,4 +4423,4 @@ src/wipe/Menu_Construct.cpp	ok
 src/wr-vec/BuildXfLocalMatrix.cpp	ok	
 src/wr-vec/GetXfDofValue.cpp	ok	
 src/wr-vec/InvalidateXfSegment.cpp	ok	
-src/wr-vec/fun_0022c818.cpp	ok	
+src/wr-vec/ResetXfTimeRange.cpp	ok	

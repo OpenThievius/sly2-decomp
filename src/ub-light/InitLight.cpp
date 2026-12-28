@@ -1,7 +1,7 @@
 #include "light.h"
 #include "sw.h"
 extern "C" void InitXfm(LIGHT *);
-extern "C" void func_001A6CA8(LIGHT *, int);
+extern "C" void SetAloFreezeMode(LIGHT *, int);
 extern "C" void InitLight(LIGHT *light)
 {
     InitXfm(light);
@@ -12,7 +12,7 @@ extern "C" void InitLight(LIGHT *light)
     light->rangeB = 2000.0f;
     light->cone = 240.0f;
     light->field_0x158 = 1;
-    func_001A6CA8(light, 1);
+    SetAloFreezeMode(light, 1);
     int flags = light->grfSw;
     if (!(flags & 1))
         *(s32 *)&light->pgrfentry->grf &= ~0x20;

@@ -4,7 +4,7 @@
 #include "jt.h"
 #include "clock.h"
 extern "C" {
-extern "C" CRef func_001D8B20(const CRef &value, const char *first, ...);
+extern "C" CRef SetSaveValueByName(const CRef &value, const char *first, ...);
 int sprintf(char *, const char *, ...);
 extern const char RO_002A4D50[];
 extern const char RO_002A4D58[];
@@ -28,7 +28,7 @@ extern "C" void EquipJtGadget(JT *jt, unsigned slot, int gadget)
             sprintf(name, RO_002A4D50, index);
             int gadgetSaved = pslotSave->gadget;
             pslotSave++;
-            func_001D8B20(CRef(gadgetSaved, TAGK_S32), jt->Slot103(), RO_002A4D58, name, 0);
+            SetSaveValueByName(CRef(gadgetSaved, TAGK_S32), jt->Slot103(), RO_002A4D58, name, 0);
         }
         jt->Slot105();
     }

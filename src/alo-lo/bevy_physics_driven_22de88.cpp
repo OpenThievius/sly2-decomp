@@ -23,7 +23,7 @@ union GOALVECTOR { QW q; VECTOR v; s32 word[4]; };
 extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 
 extern "C" {
-extern SW B_003DD490;
+extern SW g_sw;
 extern QW g_2a2dd0; /* the zero vector */
 extern QW g_2a2da0; /* the x axis */
 extern SMP D_002C45F0;
@@ -219,7 +219,7 @@ extern "C" void bevy_physics_driven_22de88(ALO *palo)
                     QW pos = pxf->mat.row[3];
                     SetPosition(pxf->mat, AddScaled(pos, Scale(dt * 0.5f), VectorAdd(velocity, pxf->vel)));
                     pxf->vel = velocity;
-                    pxf->generation = Bump(&B_003DD490);
+                    pxf->generation = Bump(&g_sw);
                 } else {
                     VECTOR *pvel = (VECTOR *)&pxf->vel;
                     pvel->z = 0.0f;
@@ -243,7 +243,7 @@ extern "C" void bevy_physics_driven_22de88(ALO *palo)
                     NormalizeRotateMatrix3__FP7MATRIX3(&rotation);
                     SetRotation(pxf->mat, rotation);
                     pxf->vel = velocity;
-                    pxf->generation = Bump(&B_003DD490);
+                    pxf->generation = Bump(&g_sw);
                 } else {
                     VECTOR *pvel = (VECTOR *)&pxf->vel;
                     pvel->z = 0.0f;
@@ -265,7 +265,7 @@ extern "C" void bevy_physics_driven_22de88(ALO *palo)
                 float *prad = (float *)&pxf->field_0xE0;
                 *prad = RadNormalize__Ff(*prad + g_2dded0.dt * *(float *)&pxf->velGoal);
                 SetRotation(pxf->mat, LoadRotateMatrixRad(pxf->posGoal, *prad));
-                pxf->generation = Bump(&B_003DD490);
+                pxf->generation = Bump(&g_sw);
             }
             break;
         case 4:
@@ -283,7 +283,7 @@ extern "C" void bevy_physics_driven_22de88(ALO *palo)
                 QW goal = GoalNow(pxf).m_q;
                 pxf->mat = BuildXfLocalMatrix(pxf, goal);
             }
-            pxf->generation = Bump(&B_003DD490);
+            pxf->generation = Bump(&g_sw);
             if (pxf->kind == 6 && pxf->sub == 2)
                 SetXfKind(palo, pxf, 10);
             fRest = 0;
@@ -468,7 +468,7 @@ extern "C" void bevy_physics_driven_22de88(ALO *palo)
             }
         moved:
             fRest = 0;
-            pxf->generation = Bump(&B_003DD490);
+            pxf->generation = Bump(&g_sw);
             break;
         case 13:
             SolveIkLimb(palo, pxf->pxfSource);
@@ -494,7 +494,7 @@ extern "C" void bevy_physics_driven_22de88(ALO *palo)
             fRest = 0;
             SetPosition(pxf->mat, pos.q);
             pxf->vel = velocity.q;
-            pxf->generation = Bump(&B_003DD490);
+            pxf->generation = Bump(&g_sw);
             break;
         }
         case 18:
@@ -565,7 +565,7 @@ extern "C" void bevy_physics_driven_22de88(ALO *palo)
             }
             }
             fRest = 0;
-            pxf->generation = Bump(&B_003DD490);
+            pxf->generation = Bump(&g_sw);
             break;
         }
         UpdateWorld(pxf);

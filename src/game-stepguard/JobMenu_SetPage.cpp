@@ -3,7 +3,7 @@
 #include "jobmenu.h"
 #include "blot.h"
 #include "clock.h"
-extern SW B_003DD490;
+extern SW g_sw;
 extern "C" {
 void SetHandsOff(SW *psw, int grf);
 void ClearHandsOff(SW *psw, int grf);
@@ -17,7 +17,7 @@ void JobMenu_SetPage(JOBMENU *menu, int page)
     if (page == menu->page)
         return;
     if (menu->page == JOBPAGE_None) {
-        SetHandsOff(&B_003DD490, 0);
+        SetHandsOff(&g_sw, 0);
         menu->Slot10();
     }
     int pagePrev = menu->page;
@@ -25,7 +25,7 @@ void JobMenu_SetPage(JOBMENU *menu, int page)
     menu->tPage = g_2dded0.tReal;
     switch (page) {
     case JOBPAGE_None:
-        ClearHandsOff(&B_003DD490, 0);
+        ClearHandsOff(&g_sw, 0);
         menu->Slot11();
         if (menu->pblot->blots > BLOT_STATE_RELEASED)
             SetWantedBlotState(menu->pblot, WANTED_BLOT_HIDDEN);
@@ -49,7 +49,7 @@ void JobMenu_SetPage(JOBMENU *menu, int page)
         if (menu->isel >= 0 && menu->isel < menu->cent)
             menu->pjobSel = menu->aent[menu->isel].pjob;
         else
-            menu->pjobSel = B_003DD490.pjobCurrent;
+            menu->pjobSel = g_sw.pjobCurrent;
         menu->fFromJobs = pagePrev == JOBPAGE_Jobs;
         menu->crowMax = 4;
         menu->pblot->labelVisible = 0x4E6;

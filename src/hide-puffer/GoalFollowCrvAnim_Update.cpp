@@ -18,7 +18,7 @@ extern "C" void SetAsegaSpeed(ASEGA *, float);
 extern "C" void SetDirAnimDirection(DIRANIM *, QW);
 extern "C" float atan2f(float, float);
 struct GUARDHEADING;
-extern "C" void func_00209818(struct GUARDHEADING *pheading, f32 radTarget);
+extern "C" void SetGuardHeadingRad(struct GUARDHEADING *pheading, f32 radTarget);
 extern CLQ D_FLT_002BE6A0;
 extern float D_FLT_002BE6B0;
 extern LM g_2bbb60;
@@ -79,7 +79,7 @@ extern "C" void GoalFollowCrvAnim_Update(GOALFOLLOWCRVANIM *pgoal)
         switch (panimref->kind) {
         case 0:
             SetAsegaSpeed((ASEGA *)panimref->pinst, pgoal->field_0xC4 * svt);
-            func_00209818(&((STEPGUARD *)pgoal->pstep)->heading, atan2f(LaneYInGeneralRegister(flat), LaneX(flat)));
+            SetGuardHeadingRad(&((STEPGUARD *)pgoal->pstep)->heading, atan2f(LaneYInGeneralRegister(flat), LaneX(flat)));
             break;
         case 3: {
             ROWS3 *pmat = PmatLoWorld((STEPGUARD *)pgoal->pstep);

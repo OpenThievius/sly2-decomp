@@ -10,7 +10,7 @@ extern "C" int g_2c2d8c;
 
 static inline int ReadSave(SAVEPATH *path)
 {
-    return RefGetGameSaveValue(path, &B_003D4A60).m_tag.m_n;
+    return RefGetGameSaveValue(path, &g_savedata).m_tag.m_n;
 }
 
 /* rumble's setting (g_2c2d8c) */

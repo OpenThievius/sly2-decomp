@@ -3,7 +3,7 @@
 #include "types.h"
 #include "dl.h"
 #include "guard.h"
-extern SW B_003DD490;
+extern SW g_sw;
 extern "C" void AppendDlEntry(DL *pdl, void *pv);
 extern "C" {
 
@@ -14,7 +14,7 @@ struct ALERT *InitAlert(struct ALERT *palert, struct LO *palo) {
     palert->radCone = 2.0f;
     palert->field_0x10 = -1;
     palert->field_0x8 = -1;
-    AppendDlEntry(&B_003DD490.dlAlert, palert);
+    AppendDlEntry(&g_sw.dlAlert, palert);
     return palert;
 }
 }

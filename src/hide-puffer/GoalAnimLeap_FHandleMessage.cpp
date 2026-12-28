@@ -20,7 +20,7 @@ struct ANIMEVENTMSG;
 extern "C" int GoalAnim_FHandleMessage(GOALANIM *goal, int message, ANIMEVENTMSG *data);
 struct ASEGA;
 struct ANIMREF;
-extern "C" ASEGA *func_00209518(ANIMREF *pref);
+extern "C" ASEGA *PasegaFromAnimref(ANIMREF *pref);
 struct ANIMREF;
 extern "C" int FDoneAnimref(ANIMREF *ref);
 struct ANIMREF;
@@ -33,7 +33,7 @@ extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContex
 extern "C" HITFX *PhitfxSpawn(HITFXDEF *pdef, QW pos, LO *ploTarget);
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
-extern SW B_003DD490;
+extern SW g_sw;
 extern "C" int GoalAnimLeap_FHandleMessage(GOALGRAB *pgoal, int message, void *pargs)
 {
     int chit, ilabel, total;
@@ -45,7 +45,7 @@ extern "C" int GoalAnimLeap_FHandleMessage(GOALGRAB *pgoal, int message, void *p
     case 9:
         if (pgoal->panimref == 0)
             return 0;
-        if (func_00209518(pgoal->panimref) != ((ASEGMSG *)pargs)->pasega)
+        if (PasegaFromAnimref(pgoal->panimref) != ((ASEGMSG *)pargs)->pasega)
             return 0;
         if (((ASEGMSG *)pargs)->event == 0x3D) {
             pgoal->chit = 0;
@@ -82,7 +82,7 @@ extern "C" int GoalAnimLeap_FHandleMessage(GOALGRAB *pgoal, int message, void *p
     }
     SeekAsega((ASEGA *)pgoal->panimref->pinst, 0, seek, 1.0f);
     GoalAnimLeap_SetState(pgoal, 0);
-    pexpl = (EXPL *)PloFindSwObject_thunk(&B_003DD490, 5, D_002BE6E8[ilabel], 0);
+    pexpl = (EXPL *)PloFindSwObject_thunk(&g_sw, 5, D_002BE6E8[ilabel], 0);
     if (pexpl) {
         EXPLSO explso;
         memset(&explso, 0, sizeof(explso));
@@ -92,7 +92,7 @@ extern "C" int GoalAnimLeap_FHandleMessage(GOALGRAB *pgoal, int message, void *p
     }
     total = ((STEPGUARD *)pgoal->pstep)->field_0x33C + ((MSGHIT *)pargs)->cHit;
     ((STEPGUARD *)pgoal->pstep)->field_0x33C = total > 4 ? total : 5;
-    PhitfxSpawn((HITFXDEF *)B_003DD490.field_0x4028, PosLoWorld(pgoal->pstep), pgoal->pstep);
+    PhitfxSpawn((HITFXDEF *)g_sw.field_0x4028, PosLoWorld(pgoal->pstep), pgoal->pstep);
     return 1;
 notHandled:
     return 0;

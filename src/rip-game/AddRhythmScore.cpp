@@ -6,8 +6,8 @@
 
 void *memmove(void *, const void *, unsigned int);
 extern "C" {
-extern char B_002DE578; /* the difficulty */
-extern char B_002DEB30; /* the manager of the game's events */
+extern char g_difficulty; /* the difficulty */
+extern char g_jobmgr; /* the manager of the game's events */
 extern CLQ D_002BDBE0;  /* how much a bad score counts, by how badly the player does */
 extern LM g_2bbb60;     /* 0 to 1 */
 float GetSuck(void *);
@@ -20,7 +20,7 @@ float GLimitLm(LM *, float);
 extern "C" void AddRhythmScore(RHYTHM *rhythm, float score)
 {
     if (score < 0.0f) {
-        float suck = GetSuck(&B_002DE578);
+        float suck = GetSuck(&g_difficulty);
         float scale = D_002BDBE0.g0 + suck * (D_002BDBE0.g1 + suck * D_002BDBE0.g2);
         float low = g_2bbb60.gMin;
         float high = g_2bbb60.gMax;
@@ -42,5 +42,5 @@ extern "C" void AddRhythmScore(RHYTHM *rhythm, float score)
     }
     *slot = GLimitLm(&rhythm->lmScore, score);
     rhythm->mean = GMeanRhythmScore(rhythm);
-    bevy_camera_follow_activity(&B_002DEB30, EVENT_RHYTHM_SCORE, rhythm);
+    bevy_camera_follow_activity(&g_jobmgr, EVENT_RHYTHM_SCORE, rhythm);
 }

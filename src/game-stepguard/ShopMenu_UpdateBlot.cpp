@@ -11,7 +11,7 @@ void PlayBlotSpriteLabel(BLOT *, int);
 void PlayBlotSpriteLabelAtDepth(BLOT *, int, int);
 void SetBlotLabelTransform(BLOT *, int, void *);
 extern int B_003DA570;
-extern GADGETDEF D_002BCD00[];
+extern GADGETDEF g_agadgetdef[];
 extern int D_002C3588[];
 extern float RO_002C35B0;
 }
@@ -42,7 +42,7 @@ extern "C" void ShopMenu_UpdateBlot(SHOPMENU *menu)
             switch (menu->mode) {
             case SHOPPAGE_Gadgets:
                 if (prow->id != -1) {
-                    switch (D_002BCD00[prow->id].type) {
+                    switch (g_agadgetdef[prow->id].type) {
                     case 7: prow->label = 0x456; break;
                     case 9: prow->label = 0x458; break;
                     case 8: prow->label = 0x457; break;

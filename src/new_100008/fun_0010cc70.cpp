@@ -2,7 +2,7 @@
 #include "cref.h"
 #include "refsplice.h"
 struct BASIC;
-extern "C" void func_001F6978(BASIC *, int oid);
+extern "C" void ShowAloGlob(BASIC *, int oid);
 
 extern "C" CRef func_0010CC70(BASIC *object, int count, CRef *args)
 {
@@ -11,6 +11,6 @@ extern "C" CRef func_0010CC70(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(1, args, aotyp, &oid);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_001F6978(object, oid);
+    ShowAloGlob(object, oid);
     return ref;
 }

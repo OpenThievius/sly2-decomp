@@ -4,13 +4,13 @@
 #include "savevars.h"
 struct JOBMGR;
 extern "C" {
-extern "C" CRef func_001D8B20(const CRef &value, const char *first, ...);
+extern "C" CRef SetSaveValueByName(const CRef &value, const char *first, ...);
 int IdCurrentLevel(void);
 int IEpisodeCurrent(void);
 int NEpisodeBest(void);
 void bevy_camera_follow_activity(void *mgr, int event, void *arg);
-extern JOBMGR B_002DEB30;
-extern int B_002E1E54;
+extern JOBMGR g_jobmgr;
+extern int g_language;
 extern const char RO_002A8968[], RO_002A8970[], RO_002A8980[], RO_002A8990[], RO_002A8998[], RO_002A89A0[], RO_002A89A8[], RO_002A89B0[], RO_002A89C0[], RO_002A89D0[], RO_002A89E0[], RO_002A89F0[], RO_002A8A00[], RO_002A8A10[], RO_002A8A20[], RO_002A8A38[], RO_002A8A48[], RO_002A8A58[], RO_002A8A60[], RO_002A8A78[];
 extern const char *RO_002A39E8[];
 }
@@ -50,11 +50,11 @@ extern "C" void CreateSwSavePaths(SW *psw)
 extern "C" void StoreSwSaveValues(SW *psw)
 {
 #endif
-    B_003D4A60.SetInt(psw->psavepathLang, B_002E1E54);
-    B_003D4A60.SetInt(psw->psavepathWidCurrent, IdCurrentLevel());
-    B_003D4A60.SetInt(psw->psavepathEpisodeCurrent, IEpisodeCurrent());
+    g_savedata.SetInt(psw->psavepathLang, g_language);
+    g_savedata.SetInt(psw->psavepathWidCurrent, IdCurrentLevel());
+    g_savedata.SetInt(psw->psavepathEpisodeCurrent, IEpisodeCurrent());
     if (IEpisodeCurrent() > NEpisodeBest()) {
-        func_001D8B20(CRefS32(IEpisodeCurrent()), RO_002A8A78, 0);
+        SetSaveValueByName(CRefS32(IEpisodeCurrent()), RO_002A8A78, 0);
     }
-    bevy_camera_follow_activity(&B_002DEB30, 3, 0);
+    bevy_camera_follow_activity(&g_jobmgr, 3, 0);
 }

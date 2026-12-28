@@ -25,7 +25,7 @@ struct LIGHT : LO {
     u8 unknown_0x54[0x4C];
     /* 0xA0 */ QW field_0xA0;            /* func_001A4478: the direction a directional light (mode 0) shines in */
     u8 unknown_0xB0[0x30];
-    /* 0xE0 */ s32 mode;                 /* RebuildLight (switch), SetLightKind, func_001A3B38 */
+    /* 0xE0 */ s32 mode;                 /* RebuildLight (switch), SetLightKind, InvalidateSwLights */
     /* 0xE4 */ s32 generation;           /* func_001A3460 raises it to the XF's generation and rebuilds */
     u8 unknown_0xE8[0x8];
     /* 0xF0 */ VECTOR hsv;               /* RebuildLight, SetLightHighlightColor */
@@ -50,8 +50,8 @@ struct LIGHT : LO {
     /* 0x150 */ float strength;          /* RebuildLight, func_001A3610 */
     /* 0x154 */ float cone;              /* RebuildLight, func_001A3630 */
     /* 0x158 */ s32 field_0x158;         /* InitLight (the constructor, slot 7) sets 1 */
-    /* 0x15C */ s32 fExcludeDynamicObjects; /* SetLightFExcludeDynamicObjects; func_001A3B38 */
-    /* 0x160 */ s32 fDynamic;            /* SetLightDynamic; func_001A3B38, func_001A3260 (finds a light that is not dynamic) */
+    /* 0x15C */ s32 fExcludeDynamicObjects; /* SetLightFExcludeDynamicObjects; InvalidateSwLights */
+    /* 0x160 */ s32 fDynamic;            /* SetLightDynamic; InvalidateSwLights, func_001A3260 (finds a light that is not dynamic) */
     /* 0x164 */ float rangeA;            /* RebuildLight; SetLightFallOff copies the pair (rangeA, rangeB) */
     /* 0x168 */ float rangeB;
 };

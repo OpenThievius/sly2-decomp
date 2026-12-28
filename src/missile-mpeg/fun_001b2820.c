@@ -11,7 +11,7 @@ struct SUBTITLE {
 };
 #define SUBTITLE_COUNT 8
 
-extern s32 B_002E1E54;                               /* the language in use (CMpeg_Start's audio track - 1) */
+extern s32 g_language;                               /* the language in use (CMpeg_Start's audio track - 1) */
 extern struct SUBTITLE g_asubtitle[SUBTITLE_COUNT];  /* 0x2C7548 */
 
 /* the same movie: the same record, or records with the same key (field_0x8 under field_0x38). It compares two table fields through their
@@ -29,7 +29,7 @@ struct SUBTITLE *func_001B2820(struct MOVIE *pmovie)
 {
     u32 isubtitle;
 
-    if (B_002E1E54 == 0)
+    if (g_language == 0)
         return 0;
     for (isubtitle = 0; isubtitle < SUBTITLE_COUNT; isubtitle++) {
         struct SUBTITLE *psubtitle = &g_asubtitle[isubtitle];

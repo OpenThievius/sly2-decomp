@@ -15,7 +15,7 @@ static inline QW TransformPosition(const MATRIX4 *pmat, QW pos)
 extern "C" CRef *RefOpNearClipCenter(CRef *prefReturn)
 {
     VECTOR posLocal; /* in camera space */
-    *(QW *)&posLocal = VectorFromFloats3(B_002DDF40.sNearClip, 0.0f, 0.0f);
-    ConstructScriptValueVectorByValue(prefReturn, TransformPosition(&B_002DDF40.mat, *(QW *)&posLocal));
+    *(QW *)&posLocal = VectorFromFloats3(g_cm.sNearClip, 0.0f, 0.0f);
+    ConstructScriptValueVectorByValue(prefReturn, TransformPosition(&g_cm.mat, *(QW *)&posLocal));
     return prefReturn;
 }

@@ -11,7 +11,7 @@ extern "C" void InitSl(void *, int);
 extern "C" void InitZpr__FP3ZPR3ZPKP2LO(ZPR *, int, int);
 extern "C" void func_001BE398(ROGWINDOW *, ZPR *);
 extern "C" void bevy_camera_follow_activity(void *mgr, int event, void *arg);
-extern "C" ACT B_002DEB30;
+extern "C" ACT g_jobmgr;
 extern "C" void AllocSwBuffers(SW *sw)
 {
     ALLOCREQ req;
@@ -40,5 +40,5 @@ extern "C" void AllocSwBuffers(SW *sw)
     }
     if (sw->loadreq.grf & 0x20)
         sw->field_0x3E38 = 1;
-    bevy_camera_follow_activity(&B_002DEB30, 2, 0);
+    bevy_camera_follow_activity(&g_jobmgr, 2, 0);
 }

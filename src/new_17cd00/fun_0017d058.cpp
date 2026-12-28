@@ -5,7 +5,7 @@
 #include "clock.h"
 #include "goals.h"
 #include "goal.h"
-extern "C" GOAL *func_00205438(STEP *, int);
+extern "C" GOAL *PushStepGoal(STEP *, int);
 extern "C" void func_0017D058(GOALB9 *pgoal, int state)
 {
     if (state == pgoal->state)
@@ -15,13 +15,13 @@ extern "C" void func_0017D058(GOALB9 *pgoal, int state)
     pgoal->tState = g_2dded0.t;
     if (state != 0) {
         if (state == 1) {
-            GOALANIM *panim = (GOALANIM *)func_00205438(GOAL_GUARD(pgoal), GOALCID_Anim);
+            GOALANIM *panim = (GOALANIM *)PushStepGoal(GOAL_GUARD(pgoal), GOALCID_Anim);
             panim->sgs = 2;
             panim->Activate();
             pgoal->svPath = 0.0f;
         }
     } else {
-        GOALANIM *panim = (GOALANIM *)func_00205438(GOAL_GUARD(pgoal), GOALCID_Anim);
+        GOALANIM *panim = (GOALANIM *)PushStepGoal(GOAL_GUARD(pgoal), GOALCID_Anim);
         panim->sgs = 9;
         panim->Activate();
     }

@@ -6,16 +6,16 @@
 #include "jobmgr.h"
 #include "causescope.h"
 extern "C" {
-extern SW B_003DD490;
+extern SW g_sw;
 extern const char RO_002A5238[]; // "oidPoCurrent"
 extern "C" void OrderTasks(int *, TASK ***);
 TASK *PloFindSwObject_thunk(SW *, int, int, void *);
 void SetTaskState(TASK *, int);
-extern "C" CRef func_001D8B20(const CRef &value, const char *first, ...);
+extern "C" CRef SetSaveValueByName(const CRef &value, const char *first, ...);
 }
 extern "C" void func_00165280(JOBMGR *self)
 {
-    if (!(B_003DD490.loadreq.grf & 8))
+    if (!(g_sw.loadreq.grf & 8))
         return;
     CSTACKFRAME frame;
     int ctask;
@@ -27,7 +27,7 @@ extern "C" void func_00165280(JOBMGR *self)
         CAUSESCOPE hold(ptask, 3, 0);
         RestoreTaskStateFromSave(ptask);
     }
-    TASK *ptaskRestart = PloFindSwObject_thunk(&B_003DD490, 0x105, self->oidRestart, 0);
+    TASK *ptaskRestart = PloFindSwObject_thunk(&g_sw, 0x105, self->oidRestart, 0);
     self->oidJob = ptaskRestart->job->oid;
     self->oidTask = ptaskRestart->oid;
     {
@@ -35,16 +35,16 @@ extern "C" void func_00165280(JOBMGR *self)
     SetTaskState(ptaskRestart, 1);
     int oidPo = ptaskRestart->field_0xC0;
     if (oidPo != -1) {
-        func_001D8B20(CRef(oidPo, TAGK_S32), RO_002A5238, 0);
+        SetSaveValueByName(CRef(oidPo, TAGK_S32), RO_002A5238, 0);
     }
     for (int index = 0; index < ctask; index++) {
         TASK *ptask = aptask[index];
         CAUSESCOPE hold(ptask, 3, 0);
         ApplyTaskState(ptask, -1);
     }
-    B_003DD490.loadreq.field_0x44 = ptaskRestart->oidSpawn;
-    B_003DD490.loadreq.field_0x48 = -1;
-    B_003DD490.loadreq.grf = (B_003DD490.loadreq.grf & ~8) | 4;
+    g_sw.loadreq.field_0x44 = ptaskRestart->oidSpawn;
+    g_sw.loadreq.field_0x48 = -1;
+    g_sw.loadreq.grf = (g_sw.loadreq.grf & ~8) | 4;
     }
     CStackFrame_Destructor(&frame, 2);
 }

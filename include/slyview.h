@@ -14,7 +14,7 @@ struct LO;
 struct GADGETSLOTVIEW {
     /* 0x0 */ s32 gadget;
     /* 0x4 */ void *ppool;
-    /* 0x8 */ struct LO *plo; /* func_0018D698 subscribes to it and unsubscribes from the old one */
+    /* 0x8 */ struct LO *plo; /* SetGadgetSlotLo subscribes to it and unsubscribes from the old one */
 };
 
 struct SLYVIEW {

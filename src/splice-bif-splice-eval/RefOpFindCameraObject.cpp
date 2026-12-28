@@ -7,6 +7,6 @@ extern "C" CRef RefOpFindCameraObject()
 {
     CRef ref;
     ref.m_tagk = TAGK_Nil;
-    SetScriptValueObject(&ref, (BASIC *)&B_002DDF40);
+    SetScriptValueObject(&ref, (BASIC *)&g_cm);
     return ref;
 }

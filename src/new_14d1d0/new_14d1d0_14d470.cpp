@@ -42,11 +42,11 @@ void func_0014D470(void *pv) {
 
 struct JOY;
 
-extern "C" JOY B_002DFC00;
+extern "C" JOY g_joy;
 
-extern "C" JOY B_002E0D00; /* the second controller: bit 0 of g_2dfbc0 picks B_002DFC00, else this one */
+extern "C" JOY g_joyIdle; /* the second controller: bit 0 of g_2dfbc0 picks g_joy, else this one */
 
-extern "C" SW B_003DD490;
+extern "C" SW g_sw;
 
 extern "C" char D_002BD810[];
 
@@ -91,7 +91,7 @@ extern "C" void UpdateCmLast(CM *pcm)
                 pcpdefi = 0;
                 psoDone = 0;
             }
-            pcplcy->Update(pcpdefi, (g_2dfbc0 & 1) ? &B_002DFC00 : &B_002E0D00);
+            pcplcy->Update(pcpdefi, (g_2dfbc0 & 1) ? &g_joy : &g_joyIdle);
             pcplcyPrev = pcplcy;
         }
     }
@@ -106,7 +106,7 @@ extern "C" void UpdateCmLast(CM *pcm)
         }
     }
     pcm->fCut = 0;
-    if (B_003DD490.field_0x3E38 != 0)
+    if (g_sw.field_0x3E38 != 0)
         pcm->sStereo = GSmooth__FfffP3SMPPf_14D478(pcm->sStereo, pcm->sStereoTarget, g_2dded0.field_0x10, D_002BD810, 0);
 }
 
@@ -445,7 +445,7 @@ extern "C" void func_0014E078(CM *pcm)
 {
     BSPZONE *apregion[0x20];
     QW posCm = pcm->mat.row[3];
-    int cpregion = CploFindSwObjectsByClass(&B_003DD490, CID_BSPZONE, 5, 0, 0x20, (LO **)apregion);
+    int cpregion = CploFindSwObjectsByClass(&g_sw, CID_BSPZONE, 5, 0, 0x20, (LO **)apregion);
     for (int ipregion = 0; ipregion < cpregion; ipregion++)
         func_002273F0(apregion[ipregion], posCm);
     qsort(apregion, cpregion, 4, (int (*)(const void *, const void *))func_0014E000);
@@ -858,7 +858,7 @@ extern "C" QW ClipCmEye(CM *pcm, QW pos, QW posNext)
     CStackFrame frame;
     int cpso;
     SO **apso;
-    bevy_camera_follow_push_out(&B_003DD490, posMin, posMax, (void *)func_0014F030_14F110, 0, &cpso, &apso);
+    bevy_camera_follow_push_out(&g_sw, posMin, posMax, (void *)func_0014F030_14F110, 0, &cpso, &apso);
     float speed = LaneX(SqrtX(DotProduct(velocity, velocity)));
     velocity = SquishCmEye_14F110(pcm, cpso, apso, SvSquishCmEyeConstraint_14F110, D_FLT_002BD8D8, speed + D_FLT_002BD8DC, pos, velocity);
     return StepPosition(pos, velocity, g_2dded0);
@@ -1087,17 +1087,17 @@ extern "C" int FInsideCmMrd(CM *pcm, QW offset, float *pt, float radius)
 }
 
 extern "C" {
-extern s32 B_002DD2E0;
+extern s32 g_cinitSlotheapPair;
 
-extern s32 B_002DD2E4;
+extern s32 g_cinitSlotheapVarb;
 
-extern s32 B_002DD2E8;
+extern s32 g_cinitSlotheapFrame;
 
-extern s32 B_002DD2EC;
+extern s32 g_cinitSlotheapProc;
 
-extern s32 B_002DD2F0;
+extern s32 g_cinitSlotheapSidebag;
 
-extern s32 B_002DD2F4;
+extern s32 g_cinitSlotheapMethod;
 
 CM *CM_Construct(CM *);
 
@@ -1106,27 +1106,27 @@ void CM_Destruct(CM *, s32);
 void cm__static_initialization_and_destruction_0(s32 initialize, s32 priority) {
     if (priority == 0xFFFF) {
         if (initialize != 0) {
-            CM_Construct(&B_002DDF40);
-            if (++B_002DD2E0 == 1) {
-                CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+            CM_Construct(&g_cm);
+            if (++g_cinitSlotheapPair == 1) {
+                CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);
             }
-            if (++B_002DD2E4 == 1) {
-                CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+            if (++g_cinitSlotheapVarb == 1) {
+                CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, 0x10);
             }
-            if (++B_002DD2E8 == 1) {
-                CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+            if (++g_cinitSlotheapFrame == 1) {
+                CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, 0x10);
             }
-            if (++B_002DD2EC == 1) {
-                CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+            if (++g_cinitSlotheapProc == 1) {
+                CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, 0x10);
             }
-            if (++B_002DD2F0 == 1) {
-                CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+            if (++g_cinitSlotheapSidebag == 1) {
+                CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, 0x10);
             }
-            if (++B_002DD2F4 == 1) {
-                CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+            if (++g_cinitSlotheapMethod == 1) {
+                CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, 0x10);
             }
         } else {
-            CM_Destruct(&B_002DDF40, 2);
+            CM_Destruct(&g_cm, 2);
         }
     }
 }

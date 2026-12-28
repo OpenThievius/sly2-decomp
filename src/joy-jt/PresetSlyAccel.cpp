@@ -22,7 +22,7 @@ void PresetStepAccel(STEP *pstep);
 void bevy_player_p18_gadget_glide_force(JMP *pjmp);
 void PresetJtAccelZap(JTZAP *pzap);
 void PresetJtOrbitAccel(ORBIT *porbit);
-QW func_00204E38(void *plo, ASEGA *pasega, float t);
+QW VelLoFromAsega(void *plo, ASEGA *pasega, float t);
 void AddSoAcceleration(SO *, QW);
 MATRIX3Q *PmatLoWorld(LO *);
 float SplitVectorAlongAxis(QW vector, QW axis, QW *palong, QW *pacross);
@@ -83,7 +83,7 @@ extern "C" void PresetSlyAccel(SLY *self)
         VECTOR velocityGoal;
         *(QW *)&velocity = self->GetVelocityVec();
         ASEGA *pasega = (ASEGA *)self->field_0x1030;
-        *(QW *)&velocityGoal = func_00204E38(self, pasega, pasega->tLocal);
+        *(QW *)&velocityGoal = VelLoFromAsega(self, pasega, pasega->tLocal);
         if (TFindAsegLabel(self->pasegThrow, (OID)0x16D) > ((ASEGA *)self->field_0x1030)->tLocal) {
             QW gravity = self->pphys->dvGravity;
             VectorHolder scale = VectorHolderFromFloat(-1.0f);

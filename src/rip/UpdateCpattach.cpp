@@ -42,12 +42,12 @@ extern "C" void UpdateCpattach(CPATTACH *policy)
     UpdateCplcy(policy);
     TANK *tank = (TANK *)policy->active; /* CPLCY::active holds the object ActivateCplcy was given */
     MATRIX4 mat = *tank->field_0x1D0->PmatWorld();
-    if (B_002DDF40.fCut == 0 && tank->field_0x1D4 != 0) {
+    if (g_cm.fCut == 0 && tank->field_0x1D4 != 0) {
         MATRIX3Q turnToTarget;
         MATRIX3Q rotationNew;
         VECTOR axis;
         float angle;
-        turnToTarget = MatMulMatTransMat((MATRIX3Q *)&mat, (MATRIX3Q *)&B_002DDF40.mat);
+        turnToTarget = MatMulMatTransMat((MATRIX3Q *)&mat, (MATRIX3Q *)&g_cm.mat);
         DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(&turnToTarget, &angle, &axis);
         if (angle < CLOSE_ENOUGH) {
             rotationNew = *(MATRIX3Q *)&mat;
@@ -57,7 +57,7 @@ extern "C" void UpdateCpattach(CPATTACH *policy)
         }
 
         QW pos = mat.row[3];
-        QW offset = VectorSub(B_002DDF40.mat.row[3], pos);
+        QW offset = VectorSub(g_cm.mat.row[3], pos);
         float distance = LaneX(SqrtX(DotProduct(offset, offset)));
         QW posNew;
         if (distance < CLOSE_ENOUGH) {
@@ -73,9 +73,9 @@ extern "C" void UpdateCpattach(CPATTACH *policy)
         mat.mat[1][3] = 0.0f;
         mat.mat[0][3] = 0.0f;
     }
-    SetCmPosMat(&B_002DDF40, &mat);
-    if (B_002DDF40.radFovTarget != B_002DDF40.radFov)
-        B_002DDF40.radFovTarget = tank->skill; /* the field of view is read from TANK::skill */
+    SetCmPosMat(&g_cm, &mat);
+    if (g_cm.radFovTarget != g_cm.radFov)
+        g_cm.radFovTarget = tank->skill; /* the field of view is read from TANK::skill */
     else
-        SetCmFov(&B_002DDF40, tank->skill);
+        SetCmFov(&g_cm, tank->skill);
 }

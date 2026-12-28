@@ -19,7 +19,7 @@ int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 HITFX *PhitfxSpawn(int, QW, void *);
 struct LO;
 s128 PosLoWorld(LO *plo);
-extern SW B_003DD490;
+extern SW g_sw;
 extern int D_002BC9E0;
 extern QW g_2a2dc0;
 extern float RO_002A4B1C;
@@ -75,7 +75,7 @@ void DetonateBomb(BOMB *self) {
                     pvSource = (*ppv == pvAttacker) ? (void *)self : *ppv;
                 }
             }
-            PhitfxSpawn(B_003DD490.field_0x402C, PosLoWorld(self), pvSource)->level = 1;
+            PhitfxSpawn(g_sw.field_0x402C, PosLoWorld(self), pvSource)->level = 1;
         }
         self->Remove();
         self->field_0x174 = 0;

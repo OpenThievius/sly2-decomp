@@ -13,7 +13,7 @@ struct AMB;
 AMB *NewEmitter(s32 sfxid);
 struct AMB;
 struct LO;
-extern GADGETDEF D_002BCD00[];
+extern GADGETDEF g_agadgetdef[];
 extern int D_002C3258[];
 void UpdateJtGadgets(JT *self)
 {
@@ -27,11 +27,11 @@ void UpdateJtGadgets(JT *self)
                 if (FButtonPressedWithin(self->pjoy, button, 0.15f)) {
                     if (!self->FCanUseGadget(gadget)) {
                         SetEmitterUnpositioned(NewEmitter(EMITTER_GADGET_REFUSED), 0);
-                    } else if (GetJtPower(self) < D_002BCD00[gadget].power) {
+                    } else if (GetJtPower(self) < g_agadgetdef[gadget].power) {
                         SetEmitterUnpositioned(NewEmitter(EMITTER_GADGET_REFUSED), 0);
                         self->tPowerUse = g_2dded0.t;
                     } else {
-                        SetJtGadgetSlotState(self, slot, D_002BCD00[gadget].slotState);
+                        SetJtGadgetSlotState(self, slot, g_agadgetdef[gadget].slotState);
                     }
                 }
                 break;

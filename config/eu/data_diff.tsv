@@ -1334,7 +1334,7 @@ section	us_address	name	other_address	size	status	changed_bytes	moved_address_by
 .data	0x2c0da0	D_002C0DA0	0x2c8140	112	relocated	0	4
 .data	0x2c0e10	D_002C0E10	0x2c81b0	112	relocated	0	4
 .data	0x2c3268	D_002C3268	0x2ca608	12	relocated	0	12
-.data	0x2c3288	D_002C3288	0x2ca628	768	changed	256	0
+.data	0x2c3288	g_alootrow	0x2ca628	768	changed	256	0
 .data	0x2c3610	D_002C3610	0x2ca9c0	16	changed	132	0
 .data	0x2c40a0	D_002C40A0	0x2cb4d0	4	relocated	0	4
 .data	0x2c40b0	g_2c40b0	0x2cb4e0	4	changed	4	0

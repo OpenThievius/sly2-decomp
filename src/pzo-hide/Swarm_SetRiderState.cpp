@@ -4,7 +4,7 @@
 extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 extern "C" void AppendDlEntry(DL *pdl, void *pv);
 extern "C" void bevy_camera_follow_activity(void *, int, void *);
-extern "C" char B_002DEB30[];
+extern "C" char g_jobmgr[];
 
 extern "C" void Swarm_SetRiderState(SWARM *swarm, SWARMRIDER *rider, int state)
 {
@@ -17,7 +17,7 @@ extern "C" void Swarm_SetRiderState(SWARM *swarm, SWARMRIDER *rider, int state)
             RemoveDlEntry(&group->dl, rider);
             AppendDlEntry(&swarm->dlDead, rider);
             if (group->alive == 0)
-                bevy_camera_follow_activity(B_002DEB30, 0x3A, swarm);
+                bevy_camera_follow_activity(g_jobmgr, 0x3A, swarm);
             SwarmGroup_LayoutBands(swarm, group);
         }
     }

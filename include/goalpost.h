@@ -27,7 +27,7 @@ struct POSTPAIR {
 #define GOALPOSTRUN_FIELDS \
     /* 0x30 */ s32 state;           /* SetState (-1 before the first); Activate, Deactivate, Update */ \
     /* 0x34 */ f32 tState;          /* SetState */ \
-    /* 0x38 */ struct LO *ptarget;  /* Activate hands it to func_00208540; SetState gives it to goal 0xA5 */ \
+    /* 0x38 */ struct LO *ptarget;  /* Activate hands it to SetGuardAlertObject; SetState gives it to goal 0xA5 */ \
     /* 0x3C */ struct POSTPAIR *ppost; /* Activate stores PpostPick's result; SetState gives it to goal 0xB5 and marks it used */
 GOAL_CLASS(GOALPOSTRUN, GOAL, GOALPOSTRUN_FIELDS)
 

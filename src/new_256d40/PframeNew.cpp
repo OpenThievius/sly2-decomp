@@ -3,7 +3,7 @@
 #include "sly2.h"
 #include "sw.h"
 #include "splicenodes.h"
-extern SW B_003DD490;
+extern SW g_sw;
 extern "C" {
 struct Gc;
 void CGc_Collect(Gc *gc);
@@ -15,17 +15,17 @@ extern char g_2dd598;
    is still none, it takes a slot, records it there and, unless it is the first, frees it again. */
 void *PframeNew(void)
 {
-    if (!B_004520F8.pslotFree) {
-        if (!B_003DD490.fRootFrame || B_002DD2A4 >= 4)
+    if (!g_slotheapFrame.pslotFree) {
+        if (!g_sw.fRootFrame || B_002DD2A4 >= 4)
             CGc_Collect((Gc *)&g_2dd598);
-        if (!B_004520F8.pslotFree) {
-            void *slot = PvAllocSlotheapImpl(&B_004520F8);
+        if (!g_slotheapFrame.pslotFree) {
+            void *slot = PvAllocSlotheapImpl(&g_slotheapFrame);
             if (B_002DD2A4)
-                FreeSlotheapPv(&B_004520F8, slot);
+                FreeSlotheapPv(&g_slotheapFrame, slot);
             B_004520E8[B_002DD2A4++] = slot;
         }
     }
-    CFrame *pframe = (CFrame *)PvAllocSlotheapImpl(&B_004520F8);
+    CFrame *pframe = (CFrame *)PvAllocSlotheapImpl(&g_slotheapFrame);
     InitFrameNode(pframe);
     CFrame **ppframeParent = pframe->apframeParent;
     int iframe = 4;

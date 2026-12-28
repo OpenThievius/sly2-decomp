@@ -23,7 +23,7 @@
 #include "sdk_api.h"
 #ifndef __mips__
 #include "sw.h"
-extern "C" SW B_003DD490;
+extern "C" SW g_sw;
 #endif
 
 extern "C" {
@@ -35,7 +35,7 @@ struct SO;
 ASEGCHN *PchnFindAseg(ASEG *paseg, SO *pso, int dof, int fStripOnly);
 }
 
-extern "C" SW B_003DD490;
+extern "C" SW g_sw;
 
 extern "C" void func_001DEDB0(LASER *plaser)
 {
@@ -44,7 +44,7 @@ extern "C" void func_001DEDB0(LASER *plaser)
         LO *plo = pfx->plo;
         if (plo == 0)
             continue;
-        CploFindSwObjectsByClass(&B_003DD490, 2, 0x6D, plo, 1, (LO **)&pfx->paseg);
+        CploFindSwObjectsByClass(&g_sw, 2, 0x6D, plo, 1, (LO **)&pfx->paseg);
         ASEG *paseg = pfx->paseg;
         if (paseg == 0)
             continue;
@@ -89,8 +89,8 @@ extern "C" void NotifyLaserXpEnded(LASER *plaser, void *psoOther)
             }
         }
     }
-    FreeSwMqList__FP2SWP2MQ(&B_003DD490, pxpFree);
-    QueueSwCallbackOnce(&B_003DD490, plaser, PMF_ARG(RO_002A7AC0, RO_002A7AC0.value), 0);
+    FreeSwMqList__FP2SWP2MQ(&g_sw, pxpFree);
+    QueueSwCallbackOnce(&g_sw, plaser, PMF_ARG(RO_002A7AC0, RO_002A7AC0.value), 0);
 }
 
 struct CRV;
@@ -158,8 +158,8 @@ extern "C" void AddLaserCustomXps(LASER *plaser, GEOM *pgeomOther, int cbsp, voi
             VectorHolder posContact = HolderOf(*(QW *)&posHit);
             float sAlong = LaneXInGeneralRegister(Length(posStart - posContact).m_q);
             VectorHolder normal = UnitHolder(posEnd - posStart);
-            PxpAdd(&B_003DD490, plaser->ageom, pgeomOther, posContact.m_q, normal.m_q, 0.0f, 0xA, *(int *)&sAlong, 0, &pbeam->pxpFirst);
-            QueueSwCallbackOnce(&B_003DD490, plaser, PMF_ARG(RO_002A7AC0, RO_002A7AC0.value), 0);
+            PxpAdd(&g_sw, plaser->ageom, pgeomOther, posContact.m_q, normal.m_q, 0.0f, 0xA, *(int *)&sAlong, 0, &pbeam->pxpFirst);
+            QueueSwCallbackOnce(&g_sw, plaser, PMF_ARG(RO_002A7AC0, RO_002A7AC0.value), 0);
         }
     }
 }
@@ -219,7 +219,7 @@ extern "C" void AppendDlEntry(DL *pdl, void *pv);
 #ifdef __mips__
 extern "C" char B_003E11C4[];
 #else
-#define B_003E11C4 ((char *)&B_003DD490.dlOxaDirty)
+#define B_003E11C4 ((char *)&g_sw.dlOxaDirty)
 #endif
 
 void AdvanceLaserBeams(LASER *plaser)
@@ -264,7 +264,7 @@ struct LASERBEAMLOS {
 
 extern "C" QW g_2a2dc0;
 
-extern "C" void func_001F3C70(SO *pso);
+extern "C" void RenderSoSelf(SO *pso);
 
 extern "C" int FInsideCmFrustrum(CM *, QW, QW);
 
@@ -282,11 +282,11 @@ extern "C" QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 
 extern "C" void RenderLaserSelf(LASER *laser)
 {
-    func_001F3C70(laser);
+    RenderSoSelf(laser);
     OXA *poxa = laser->poxa;
     if (poxa == 0)
         return;
-    if (!FInsideCmFrustrum(&B_002DDF40, VectorSub(poxa->posCenter, B_002DDF40.mat.row[3]), VectorHolderLoadWord((u32 *)&poxa->sRadius).m_q))
+    if (!FInsideCmFrustrum(&g_cm, VectorSub(poxa->posCenter, g_cm.mat.row[3]), VectorHolderLoadWord((u32 *)&poxa->sRadius).m_q))
         return;
     LASERBEAMLOS *plos = (LASERBEAMLOS *)laser;
     for (int ibeam = 0; ibeam < laser->cbeam; ibeam++) {
@@ -371,33 +371,33 @@ extern "C" void AddLaserBeam(LASER *plaser, int oid0, int kind0, int oid1, int k
 extern "C" {
 
 /* the reference counts of the six static slot heaps */
-extern s32 B_002DD2E0;
-extern s32 B_002DD2E4;
-extern s32 B_002DD2E8;
-extern s32 B_002DD2EC;
-extern s32 B_002DD2F0;
-extern s32 B_002DD2F4;
+extern s32 g_cinitSlotheapPair;
+extern s32 g_cinitSlotheapVarb;
+extern s32 g_cinitSlotheapFrame;
+extern s32 g_cinitSlotheapProc;
+extern s32 g_cinitSlotheapSidebag;
+extern s32 g_cinitSlotheapMethod;
 
 
 void StaticInitSlotheaps_1df980(s32 fInitialize, s32 priority) {
     if ((priority == 0xFFFF) && (fInitialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+        if (++g_cinitSlotheapPair == 1) {
+            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);
         }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapVarb == 1) {
+            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+        if (++g_cinitSlotheapFrame == 1) {
+            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, 0x10);
         }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapProc == 1) {
+            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+        if (++g_cinitSlotheapSidebag == 1) {
+            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+        if (++g_cinitSlotheapMethod == 1) {
+            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

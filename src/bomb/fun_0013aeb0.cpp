@@ -20,7 +20,7 @@ int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 int func_001C4098(SO *);
 int func_0013B1C8(SO *, LO *);
 void QueueSwCallback(SW *, void *, PMFARG, int);
-extern SW B_003DD490;
+extern SW g_sw;
 extern const PMFCONSTANT D_002A4B10; /* the method a sticky bomb queues for the object it sticks to */
 extern QW g_2a2da0;
 }
@@ -91,7 +91,7 @@ extern "C" void func_0013AEB0(BOMB *pbomb)
         break;
     case 1: {
         int fNotSelf = pbomb != pxpBest->axpd[0].psoRoot;
-        QueueSwCallback(&B_003DD490, pbomb, PMF_ARG(D_002A4B10, D_002A4B10.value), (int)pxpBest->axpd[1 - fNotSelf].pso);
+        QueueSwCallback(&g_sw, pbomb, PMF_ARG(D_002A4B10, D_002A4B10.value), (int)pxpBest->axpd[1 - fNotSelf].pso);
         break;
     }
     }

@@ -10,7 +10,7 @@
 #include "stackframe.h"
 #ifndef __mips__
 #include "sw.h"
-extern SW B_003DD490;
+extern SW g_sw;
 #endif
 
 struct BSP;
@@ -23,7 +23,7 @@ struct VOLUMEGEOM {
     void *averts;
 };
 
-/* A volume with a BSP tree, an XFM: LoadVolumeFromBrx reads it, func_00227C90 and func_00227D20 test a point and a sphere against it. */
+/* A volume with a BSP tree, an XFM: LoadVolumeFromBrx reads it, FVolumeContainsPoint and func_00227D20 test a point and a sphere against it. */
 struct VOLUME : XFM {
     /* 0xE0 */ u8 unknown_0xE0[0x4];
     /* 0xE4 */ s32 cnode;
@@ -71,7 +71,7 @@ extern "C" void LoadVolumeFromBrx(VOLUME *pvolume, BufferedStream *pbis)
     }
 }
 
-extern "C" int func_00227C90(VOLUME *volume, QW pos)
+extern "C" int FVolumeContainsPoint(VOLUME *volume, QW pos)
 {
     QW local = ConvertAloPos(0, volume, pos);
     float distance = LaneXMoved(SquaredLength(VectorSub(local, volume->center)));
@@ -88,7 +88,7 @@ extern "C" s32 PruneBsp__FP3BSPP6VECTORfPP3BSP(BSP *pbsp, BSP *pbspMax, QW pos, 
 extern "C" int func_00227D20(VOLUME *pvolume, QW pos, float radius)
 {
     if (radius <= 1.0f) {
-        return func_00227C90(pvolume, pos);
+        return FVolumeContainsPoint(pvolume, pos);
     }
     int fInside = 0;
     char frame[0x10];
@@ -113,16 +113,16 @@ extern "C" void AppendDlEntry(DL *pdl, void *pv);
 extern "C" {
 struct DL;
 
-void func_001A6178(LO *plo);
+void AddLoGrfEntry(LO *plo);
 
 #ifdef __mips__
 extern s32 B_003E1480;
 #else
-#define B_003E1480 (*(s32 *)&B_003DD490.dlBsp)
+#define B_003E1480 (*(s32 *)&g_sw.dlBsp)
 #endif
 
 void func_00227E20(s32 object) {
-    func_001A6178((LO *)object);
+    AddLoGrfEntry((LO *)object);
     AppendDlEntry((DL *)&B_003E1480, (void *)object);
 }
 }
@@ -139,32 +139,32 @@ void func_00227E58(s32 object) {
 }
 
 extern "C" {
-extern s32 B_002DD2E0;
-extern s32 B_002DD2E4;
-extern s32 B_002DD2E8;
-extern s32 B_002DD2EC;
-extern s32 B_002DD2F0;
-extern s32 B_002DD2F4;
+extern s32 g_cinitSlotheapPair;
+extern s32 g_cinitSlotheapVarb;
+extern s32 g_cinitSlotheapFrame;
+extern s32 g_cinitSlotheapProc;
+extern s32 g_cinitSlotheapSidebag;
+extern s32 g_cinitSlotheapMethod;
 
 void StaticInitSlotheaps_227e90(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+        if (++g_cinitSlotheapPair == 1) {
+            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);
         }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapVarb == 1) {
+            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+        if (++g_cinitSlotheapFrame == 1) {
+            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, 0x10);
         }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapProc == 1) {
+            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+        if (++g_cinitSlotheapSidebag == 1) {
+            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+        if (++g_cinitSlotheapMethod == 1) {
+            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

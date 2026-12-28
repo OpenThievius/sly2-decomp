@@ -3,7 +3,7 @@
 extern "C" void InitJt(JT *);
 struct RUNBLEND;
 struct ALO;
-extern "C" void func_0020B840(RUNBLEND *, ALO *, int);
+extern "C" void InitRunBlend(RUNBLEND *, ALO *, int);
 extern "C" void bevy_player_p25_default(void *, void *);
 extern "C" void Carry_Init(void *);
 extern "C" void SetStepSpinRatio__FP4STEPf(STEP *, float);
@@ -17,8 +17,8 @@ extern "C" void InitSly(SLY *sly)
     sly->jts = -1;
     sly->jtcs = -1;
     sly->field_0x18D0 = -1;
-    func_0020B840((RUNBLEND *)sly->PvPart1320(), (ALO *)sly, 0x6F);
-    func_0020B840((RUNBLEND *)sly->PvPart1C30(), (ALO *)sly, 0x6F);
+    InitRunBlend((RUNBLEND *)sly->PvPart1320(), (ALO *)sly, 0x6F);
+    InitRunBlend((RUNBLEND *)sly->PvPart1C30(), (ALO *)sly, 0x6F);
     TAIL10A8 *tail = (TAIL10A8 *)&sly->field_0x10A8;
     sly->field_0x1098 = -100.0f;
     sly->field_0x109C = 100.0f;

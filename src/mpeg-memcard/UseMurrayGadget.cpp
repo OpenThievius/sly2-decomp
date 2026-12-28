@@ -3,7 +3,7 @@
 #include "act.h"
 #include "sly2.h"
 extern "C" {
-extern ACT B_002DEB30;
+extern ACT g_jobmgr;
 extern "C" void bevy_camera_follow_activity(void *mgr, int event, void *arg);
 struct JT;
 void SpendJtGadgetPower(JT *jt, int gadget);
@@ -14,8 +14,8 @@ void func_001B8D30(MURRAY *pmurray, int state);
 }
 extern "C" void UseMurrayGadget(MURRAY *pmurray, int gadget)
 {
-    B_002DEB30.priority = gadget;
-    bevy_camera_follow_activity(&B_002DEB30, 0x3C, pmurray);
+    g_jobmgr.priority = gadget;
+    bevy_camera_follow_activity(&g_jobmgr, 0x3C, pmurray);
     switch (gadget) {
     case 0x14:
         SpendJtGadgetPower(pmurray, gadget);

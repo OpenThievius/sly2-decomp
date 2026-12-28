@@ -18,10 +18,14 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import tables  # noqa: E402
+
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 OUTPUT = os.path.join(ROOT, 'config', 'us', 'suffixed_globals.tsv')
 FIELDS = ['alias', 'base', 'address', 'file_address', 'sources', 'base_declared_in']
-SUFFIXED = re.compile(r'\b((?:B|D|RO)_[0-9A-F]{8}|g_[0-9a-f]{6})_([0-9A-F]{5,6})\b')
+BASE = r'(?:B|D|RO)_[0-9A-F]{8}|g_[0-9a-f]{6}|' + '|'.join(sorted(tables.renamed_globals(), key=len, reverse=True))
+SUFFIXED = re.compile(r'\b(' + BASE + r')_([0-9A-F]{5,6})\b')
 
 
 def build():
@@ -36,13 +40,14 @@ def build():
         relative = os.path.relpath(path, ROOT)
         for match in SUFFIXED.finditer(text):
             uses[match.group(0)].add(relative)
-        for match in re.finditer(r'\b((?:B|D|RO)_[0-9A-F]{8}|g_[0-9a-f]{6})\b(?!_[0-9A-F])', text):
+        for match in re.finditer(r'\b(' + BASE + r')\b(?!_[0-9A-F])', text):
             plain[match.group(1)].add(relative)
     rows = []
     for alias in sorted(uses):
         match = SUFFIXED.fullmatch(alias)
         base, suffix = match.group(1), match.group(2)
-        address = base[-8:] if base[0] != 'g' else base[2:]
+        named = tables.renamed_globals().get(base)
+        address = f'{named:X}' if named else base[-8:] if base[0] != 'g' else base[2:]
         rows.append({'alias': alias, 'base': base, 'address': '0x' + address.upper().lstrip('0'), 'file_address': '0x' + suffix,
                      'sources': ';'.join(sorted(uses[alias])), 'base_declared_in': ';'.join(sorted(plain.get(base, ())))[:300]})
     return rows

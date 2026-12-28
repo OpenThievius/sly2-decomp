@@ -2,7 +2,7 @@
 #include "clock.h"
 #include "murray.h"
 struct SW;
-extern "C" SW B_003DD490;
+extern "C" SW g_sw;
 extern "C" int D_002C0908[][5];
 extern "C" int D_002C0948[][5];
 extern "C" const float RO_002C0900;
@@ -19,7 +19,7 @@ extern "C" void SetSmaGoal__FP3SMA3OID(SMA *psma, int oid);
 
 extern "C" void UpdateMurrayMash(MURRAY *pmurray)
 {
-    if (PpoSwFocusBase(&B_003DD490) == pmurray && FSwHandsOff(&B_003DD490) == 0) {
+    if (PpoSwFocusBase(&g_sw) == pmurray && FSwHandsOff(&g_sw) == 0) {
         int oidGoal = GetSmaCur((SMA *)pmurray->field_0x1034);
         if (oidGoal == GetSmaGoal((SMA *)pmurray->field_0x1034) && oidGoal < 0x1D0 && oidGoal >= 0x1CB) {
             pmurray->tMashLeft -= g_2dded0.dt;

@@ -13,6 +13,6 @@ void ResetPairHeap(void) {
     B_002DD288 = 0;
     B_002DD28C = 0;
     B_002DD284 = 0;
-    ResetSlotheap(&B_004520A8);
+    ResetSlotheap(&g_slotheapPair);
 }
 }

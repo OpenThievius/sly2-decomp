@@ -2,7 +2,7 @@
 #include "slotheaps.h"
 #include "sly2.h"
 #include "sw.h"
-extern SW B_003DD490;
+extern SW g_sw;
 extern "C" {
 struct Gc;
 void CGc_Collect(Gc *gc);
@@ -12,15 +12,15 @@ extern unsigned g_2dd2d4;
 extern char g_2dd598;
 void *PmethodNew(void)
 {
-    if (!B_00452170.pslotFree) {
-        if (!B_003DD490.fRootFrame || g_2dd2d4 >= 4) CGc_Collect((Gc *)&g_2dd598);
-        if (!B_00452170.pslotFree) {
-            void *chunk = PvAllocSlotheapImpl(&B_00452170);
-            if (g_2dd2d4) FreeSlotheapPv(&B_00452170, chunk);
+    if (!g_slotheapMethod.pslotFree) {
+        if (!g_sw.fRootFrame || g_2dd2d4 >= 4) CGc_Collect((Gc *)&g_2dd598);
+        if (!g_slotheapMethod.pslotFree) {
+            void *chunk = PvAllocSlotheapImpl(&g_slotheapMethod);
+            if (g_2dd2d4) FreeSlotheapPv(&g_slotheapMethod, chunk);
             B_00452160[g_2dd2d4++] = chunk;
         }
     }
-    void *pmethod = PvAllocSlotheapImpl(&B_00452170);
+    void *pmethod = PvAllocSlotheapImpl(&g_slotheapMethod);
     func_002560C8(pmethod);
     return pmethod;
 }

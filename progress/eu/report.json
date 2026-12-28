@@ -1098,7 +1098,7 @@
      "address": "768"
     },
     {
-     "name": "func_0012E460",
+     "name": "ReleaseAct",
      "size": "72",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -4050,7 +4050,7 @@
      "address": "3456"
     },
     {
-     "name": "func_0013C3B8",
+     "name": "AddLootDef",
      "size": "136",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -5216,7 +5216,7 @@
      "address": "6616"
     },
     {
-     "name": "func_0014AE38",
+     "name": "GoalPatrol_SetState",
      "size": "872",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -5737,7 +5737,7 @@
      "address": "168"
     },
     {
-     "name": "func_001A6CA8",
+     "name": "SetAloFreezeMode",
      "size": "124",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -7679,7 +7679,7 @@
      "address": "2000"
     },
     {
-     "name": "func_00155AE0",
+     "name": "GoalPostWatch_SetState",
      "size": "688",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -9303,7 +9303,7 @@
      "address": "824"
     },
     {
-     "name": "func_0012D108",
+     "name": "SetAct1Target",
      "size": "260",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -12946,7 +12946,7 @@
      "address": "10160"
     },
     {
-     "name": "func_0017B750",
+     "name": "GoalStand_SetState",
      "size": "164",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -13072,7 +13072,7 @@
      "address": "14320"
     },
     {
-     "name": "func_0017C928",
+     "name": "GoalGotoTarget_SetState",
      "size": "412",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -14655,7 +14655,7 @@
      "address": "13288"
     },
     {
-     "name": "func_0018D698",
+     "name": "SetGadgetSlotLo",
      "size": "96",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -15358,7 +15358,7 @@
      "address": "0"
     },
     {
-     "name": "func_001A3B38",
+     "name": "InvalidateSwLights",
      "size": "72",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -15561,7 +15561,7 @@
      "address": "7904"
     },
     {
-     "name": "func_001A58D0",
+     "name": "AttachLo",
      "size": "48",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -26303,7 +26303,7 @@
      "address": "1704"
     },
     {
-     "name": "func_0012DC18",
+     "name": "CreateXfAct1",
      "size": "136",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -26317,7 +26317,7 @@
      "address": "1944"
     },
     {
-     "name": "func_0012DD28",
+     "name": "CreateXfActref",
      "size": "132",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -26331,7 +26331,7 @@
      "address": "2216"
     },
     {
-     "name": "func_0012DE58",
+     "name": "CreateXfActval",
      "size": "148",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -26980,7 +26980,7 @@
      "address": "5032"
     },
     {
-     "name": "func_00140C88",
+     "name": "SetJtOverrideTn",
      "size": "116",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -27281,7 +27281,7 @@
      "address": "12248"
     },
     {
-     "name": "func_00142868",
+     "name": "SetJtGlance",
      "size": "20",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -27582,7 +27582,7 @@
      "address": "19896"
     },
     {
-     "name": "func_001448F0",
+     "name": "SetJtVjoyAnchor",
      "size": "216",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -27751,7 +27751,7 @@
      "address": "3920"
     },
     {
-     "name": "func_00145B18",
+     "name": "GoalPartnerFollow_SetState",
      "size": "436",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -27898,7 +27898,7 @@
      "address": "8128"
     },
     {
-     "name": "func_00146E18",
+     "name": "GoalPartnerAttack_SetState",
      "size": "124",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -30035,7 +30035,7 @@
      "address": "7640"
     },
     {
-     "name": "func_001733F8",
+     "name": "PostGuardSpawnerLoad",
      "size": "396",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -30063,7 +30063,7 @@
      "address": "8568"
     },
     {
-     "name": "func_00173928",
+     "name": "ReleaseGuardSpawnSlot",
      "size": "240",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -30077,7 +30077,7 @@
      "address": "9256"
     },
     {
-     "name": "func_00173A68",
+     "name": "UpdateGuardSpawner",
      "size": "688",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -30140,14 +30140,14 @@
      "address": "12968"
     },
     {
-     "name": "func_00174920",
+     "name": "GoalAnim_Init",
      "size": "48",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "13104"
     },
     {
-     "name": "func_00174950",
+     "name": "GoalAnim_Activate",
      "size": "108",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -30161,7 +30161,7 @@
      "address": "13264"
     },
     {
-     "name": "func_00174B28",
+     "name": "GoalAnim_Deactivate",
      "size": "60",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -30287,7 +30287,7 @@
      "address": "15960"
     },
     {
-     "name": "func_00175488",
+     "name": "GoalReact_SetState",
      "size": "376",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -30715,7 +30715,7 @@
      "address": "2504"
     },
     {
-     "name": "func_0017D8A8",
+     "name": "GoalGoto_FindPath",
      "size": "380",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -30821,7 +30821,7 @@
      "address": "880"
     },
     {
-     "name": "func_0017E278",
+     "name": "GoalFlee_SetState",
      "size": "296",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -30884,7 +30884,7 @@
      "address": "2232"
     },
     {
-     "name": "func_0017E6B0",
+     "name": "GoalFollowRoute_SetState",
      "size": "472",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -30919,7 +30919,7 @@
      "address": "2984"
     },
     {
-     "name": "func_0017E9B0",
+     "name": "GoalSnapToPoint_Snap",
      "size": "308",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -30996,7 +30996,7 @@
      "address": "4864"
     },
     {
-     "name": "func_0017F090",
+     "name": "SoHit_Init",
      "size": "124",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -31080,7 +31080,7 @@
      "address": "6280"
     },
     {
-     "name": "func_0017F6B0",
+     "name": "SoHit_ResetState",
      "size": "72",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -32394,7 +32394,7 @@
      "address": "2112"
     },
     {
-     "name": "func_001A6AF8",
+     "name": "FSoDescendsFrom",
      "size": "56",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -32937,7 +32937,7 @@
      "address": "5120"
     },
     {
-     "name": "func_001C1EC0",
+     "name": "PosGoalTarget",
      "size": "104",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -33913,14 +33913,14 @@
      "address": "3592"
     },
     {
-     "name": "func_001C8730",
+     "name": "Keypad_SetState",
      "size": "488",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "4192"
     },
     {
-     "name": "func_001C8918",
+     "name": "Keypad_SetCellState",
      "size": "472",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -34432,7 +34432,7 @@
      "address": "12824"
     },
     {
-     "name": "func_001CC5E8",
+     "name": "Carry_InitReach",
      "size": "956",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -34488,7 +34488,7 @@
      "address": "16880"
     },
     {
-     "name": "func_001CD308",
+     "name": "Carry_PutDown",
      "size": "400",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -35018,14 +35018,14 @@
      "address": "4648"
     },
     {
-     "name": "func_001D8A38",
+     "name": "GetSaveValueByName",
      "size": "228",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "4792"
     },
     {
-     "name": "func_001D8B20",
+     "name": "SetSaveValueByName",
      "size": "240",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -35561,7 +35561,7 @@
      "address": "1504"
     },
     {
-     "name": "func_001ED7A8",
+     "name": "LoadSaaFromBrx",
      "size": "164",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -36088,7 +36088,7 @@
      "address": "3568"
     },
     {
-     "name": "func_001FCD38",
+     "name": "SndSystem_Construct",
      "size": "356",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -36725,7 +36725,7 @@
      "address": "1120"
     },
     {
-     "name": "func_002046F0",
+     "name": "TurnStepToLo",
      "size": "76",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -37544,7 +37544,7 @@
      "address": "1328"
     },
     {
-     "name": "func_00227788",
+     "name": "ResetSubtitle",
      "size": "72",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -37593,7 +37593,7 @@
      "address": "2496"
     },
     {
-     "name": "func_00227C90",
+     "name": "FVolumeContainsPoint",
      "size": "144",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -40534,7 +40534,7 @@
      "address": "9224"
     },
     {
-     "name": "func_00154038",
+     "name": "SetSensorLoState",
      "size": "68",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -40647,7 +40647,7 @@
      "address": "1936"
     },
     {
-     "name": "func_001D2150",
+     "name": "UpdateVehicleInput",
      "size": "240",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -41941,14 +41941,14 @@
      "address": "1064"
     },
     {
-     "name": "func_0020AB68",
+     "name": "SetGuardAimState",
      "size": "192",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "1080"
     },
     {
-     "name": "func_0020AC28",
+     "name": "SetGuardAim",
      "size": "152",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -41962,7 +41962,7 @@
      "address": "1424"
     },
     {
-     "name": "func_0020AD38",
+     "name": "InitGuardAim",
      "size": "176",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -42109,7 +42109,7 @@
      "address": "4336"
     },
     {
-     "name": "func_0020B840",
+     "name": "InitRunBlend",
      "size": "40",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -46067,7 +46067,7 @@
      "address": "149688"
     },
     {
-     "name": "func_002562A8",
+     "name": "ClearGoalTarget",
      "size": "12",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -47080,7 +47080,7 @@
      "address": "328"
     },
     {
-     "name": "func_001EB678",
+     "name": "InitShdframes",
      "size": "204",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -47403,14 +47403,14 @@
      "address": "984"
     },
     {
-     "name": "func_001EEF68",
+     "name": "Goal_Init",
      "size": "8",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "1120"
     },
     {
-     "name": "func_001EEF70",
+     "name": "Goal_Activate",
      "size": "8",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -47424,7 +47424,7 @@
      "address": "1136"
     },
     {
-     "name": "func_001EEF98",
+     "name": "Goal_Update",
      "size": "8",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -47445,21 +47445,21 @@
      "address": "1200"
     },
     {
-     "name": "func_001EEFC0",
+     "name": "Goal_MarkActive",
      "size": "120",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "1208"
     },
     {
-     "name": "func_001EF038",
+     "name": "Goal_MarkInactive",
      "size": "112",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "1328"
     },
     {
-     "name": "func_001EF0A8",
+     "name": "Goal_FHasActiveLinked",
      "size": "12",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -48113,7 +48113,7 @@
      "address": "3192"
     },
     {
-     "name": "func_001F1448",
+     "name": "ReplaceSma",
      "size": "172",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -48323,14 +48323,14 @@
      "address": "8704"
     },
     {
-     "name": "func_001F2A60",
+     "name": "ShowSoGeom",
      "size": "108",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "9008"
     },
     {
-     "name": "func_001F2AD0",
+     "name": "HideSoGeom",
      "size": "80",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -48683,7 +48683,7 @@
      "address": "5592"
     },
     {
-     "name": "func_001B0078",
+     "name": "PauseMenu_SlotPage",
      "size": "144",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -48816,7 +48816,7 @@
      "address": "8560"
     },
     {
-     "name": "func_001B0B78",
+     "name": "InitSlotSo",
      "size": "240",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -48983,7 +48983,7 @@
      "address": "56"
     },
     {
-     "name": "func_001F37C8",
+     "name": "SetSoPathzone",
      "size": "160",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -48997,7 +48997,7 @@
      "address": "448"
     },
     {
-     "name": "func_001F38A8",
+     "name": "UpdateGeomShapeWorld",
      "size": "84",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -49032,7 +49032,7 @@
      "address": "1384"
     },
     {
-     "name": "func_001F3C70",
+     "name": "RenderSoSelf",
      "size": "88",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -49179,14 +49179,14 @@
      "address": "5376"
     },
     {
-     "name": "func_001F4BF8",
+     "name": "MarkSoOxaDirty",
      "size": "92",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "5456"
     },
     {
-     "name": "func_001F4C58",
+     "name": "PxfFindSo",
      "size": "68",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -49235,7 +49235,7 @@
      "address": "6400"
     },
     {
-     "name": "func_001F4FB0",
+     "name": "AdjustSoNewXp",
      "size": "8",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -49383,7 +49383,7 @@
      "address": "2648"
     },
     {
-     "name": "func_001F7A68",
+     "name": "SetSoImpactKind",
      "size": "212",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -50035,14 +50035,14 @@
      "address": "4208"
     },
     {
-     "name": "func_001F6978",
+     "name": "ShowAloGlob",
      "size": "128",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "4232"
     },
     {
-     "name": "func_001F69F8",
+     "name": "HideAloGlob",
      "size": "104",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -50056,14 +50056,14 @@
      "address": "4472"
     },
     {
-     "name": "func_001F6AC8",
+     "name": "EnableAloPart",
      "size": "124",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "4568"
     },
     {
-     "name": "func_001F6B48",
+     "name": "DisableAloPart",
      "size": "124",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -53461,7 +53461,7 @@
      "address": "23528"
     },
     {
-     "name": "func_001E6728",
+     "name": "SLimitCrv",
      "size": "140",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -54434,7 +54434,7 @@
    ],
    "functions": [
     {
-     "name": "func_00204E38",
+     "name": "VelLoFromAsega",
      "size": "160",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -54469,14 +54469,14 @@
      "address": "1192"
     },
     {
-     "name": "func_00205438",
+     "name": "PushStepGoal",
      "size": "28",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "1536"
     },
     {
-     "name": "func_00205458",
+     "name": "FindStepGoal",
      "size": "28",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -54938,7 +54938,7 @@
      "address": "14080"
     },
     {
-     "name": "func_00208540",
+     "name": "SetGuardAlertObject",
      "size": "112",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -55127,7 +55127,7 @@
      "address": "17912"
     },
     {
-     "name": "func_00209518",
+     "name": "PasegaFromAnimref",
      "size": "116",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -55204,14 +55204,14 @@
      "address": "18856"
     },
     {
-     "name": "func_00209818",
+     "name": "SetGuardHeadingRad",
      "size": "40",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "18912"
     },
     {
-     "name": "func_00209840",
+     "name": "SetGuardHeadingMat",
      "size": "48",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -55831,7 +55831,7 @@
    ],
    "functions": [
     {
-     "name": "func_001A5BF0",
+     "name": "PsoFromLo",
      "size": "52",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -55971,7 +55971,7 @@
      "address": "1376"
     },
     {
-     "name": "func_001A6178",
+     "name": "AddLoGrfEntry",
      "size": "36",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -59835,14 +59835,14 @@
      "address": "3192"
     },
     {
-     "name": "func_001A2C48",
+     "name": "GetLanguageSet",
      "size": "76",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "3232"
     },
     {
-     "name": "func_001A2C98",
+     "name": "GetLanguageCount",
      "size": "36",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -61494,7 +61494,7 @@
      "address": "520"
     },
     {
-     "name": "func_0022C818",
+     "name": "ResetXfTimeRange",
      "size": "36",
      "fuzzy_match_percent": 100.0,
      "metadata": {},

@@ -24,6 +24,6 @@ extern "C" void func_001B7AE8(MURRAY *pmurray)
         QW velocity = bevy_camera_follow_track_heading_weight(pmurray, 0, D_002C09D0);
         ploThrown->Slot35(velocity);
         ploThrown->Slot36(g_2a2dd0);
-        func_001F7A68((SO *)ploThrown, 3);
+        SetSoImpactKind((SO *)ploThrown, 3);
     }
 }

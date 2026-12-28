@@ -16,7 +16,7 @@ extern "C" PALH *CopyPaletteHeader(PALH *dst, PALH *src);
 extern "C" BMPH *CopyBmpHeader(BMPH *dst, BMPH *src);
 inline PALH::PALH(const PALH &src) { CopyPaletteHeader(this, (PALH *)&src); }
 inline BMPH::BMPH(const BMPH &src) { CopyBmpHeader(this, (BMPH *)&src); }
-extern int B_002DD2E0, B_002DD2E4, B_002DD2E8, B_002DD2EC, B_002DD2F0, B_002DD2F4;
+extern int g_cinitSlotheapPair, g_cinitSlotheapVarb, g_cinitSlotheapFrame, g_cinitSlotheapProc, g_cinitSlotheapSidebag, g_cinitSlotheapMethod;
 #define NODE_HEAP_ALIGNMENT 0x10
 #define SLOTHEAP_INIT(cls, users, heap, slotSize, slotCount) struct cls { cls() { if (++users == 1) CreateSlotheapSwAlign((SLOTHEAP *)&heap, slotSize, slotCount, NODE_HEAP_ALIGNMENT); } }; static cls s_##cls;
 extern PALH RO_0029A8C0; extern BMPH RO_002A28D0;
@@ -280,10 +280,10 @@ const RGBA RO_002A2900[256] = {
 };
 PALH B_002DD548(RO_0029A8C0);
 BMPH B_002DD568(RO_002A28D0);
-SLOTHEAP_INIT(SH0, B_002DD2E0, B_004520A8, PAIR_SIZE, 0x2000)
-SLOTHEAP_INIT(SH1, B_002DD2E4, B_004520D0, VARB_SIZE, 0x800)
-SLOTHEAP_INIT(SH2, B_002DD2E8, B_004520F8, FRAME_SIZE, 0x200)
-SLOTHEAP_INIT(SH3, B_002DD2EC, B_00452120, PROC_SIZE, 0x800)
-SLOTHEAP_INIT(SH4, B_002DD2F0, B_00452148, SIDEBAG_SIZE, 0xC8)
-SLOTHEAP_INIT(SH5, B_002DD2F4, B_00452170, METHOD_SIZE, 0x100)
+SLOTHEAP_INIT(SH0, g_cinitSlotheapPair, g_slotheapPair, PAIR_SIZE, 0x2000)
+SLOTHEAP_INIT(SH1, g_cinitSlotheapVarb, g_slotheapVarb, VARB_SIZE, 0x800)
+SLOTHEAP_INIT(SH2, g_cinitSlotheapFrame, g_slotheapFrame, FRAME_SIZE, 0x200)
+SLOTHEAP_INIT(SH3, g_cinitSlotheapProc, g_slotheapProc, PROC_SIZE, 0x800)
+SLOTHEAP_INIT(SH4, g_cinitSlotheapSidebag, g_slotheapSidebag, SIDEBAG_SIZE, 0xC8)
+SLOTHEAP_INIT(SH5, g_cinitSlotheapMethod, g_slotheapMethod, METHOD_SIZE, 0x100)
 

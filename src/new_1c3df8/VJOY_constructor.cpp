@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sw.h"
 #include "joy.h"
-extern SW B_003DD490;
+extern SW g_sw;
 extern "C" {
 void AppendSlEntry(void *, JOY *);
 extern char D_002CA240;
@@ -13,7 +13,7 @@ JOY *VJOY_constructor(JOY *pjoy, s32 ppo) {
     ResetVjoy(pjoy);
     pjoy->vjoym = -1;
     pjoy->field_0x7C = ppo;
-    AppendSlEntry(&B_003DD490.pvjoyFirst, pjoy);
+    AppendSlEntry(&g_sw.pvjoyFirst, pjoy);
     return pjoy;
 }
 }

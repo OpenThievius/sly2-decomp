@@ -19,7 +19,7 @@ struct SO;
 #endif
 
 /* One of the 7 points PostJtLoadZap copies from D_002BFA30 (0x54 bytes): an oid it looks up as a kind 6 object of the player, the
-   object it finds (func_001F4C58, which other users store as an XF) and a float (30.0 or 60.0 in the table; reader unknown) */
+   object it finds (PxfFindSo, which other users store as an XF) and a float (30.0 or 60.0 in the table; reader unknown) */
 struct ZAPPOINT {
     /* 0x0 */ s32 oid;
     /* 0x4 */ f32 field_0x4;

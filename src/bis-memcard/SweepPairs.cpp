@@ -30,7 +30,7 @@ extern "C" void SweepPairs(void) {
         pnode = pnodeNext;
         if (pnodeDead->links.gen != g_2dd598[0]) {
             UnlinkPairNode(pnodeDead);
-            FreeSlotheapPv(&B_004520A8, pnodeDead);
+            FreeSlotheapPv(&g_slotheapPair, pnodeDead);
         }
     }
 }

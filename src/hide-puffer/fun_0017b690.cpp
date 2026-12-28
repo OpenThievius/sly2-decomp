@@ -4,12 +4,12 @@
 #include "goal.h"
 #include "stepguard.h"
 #include "goals.h"
-extern "C" ASEGA *func_00209518(ANIMREF *pref);
+extern "C" ASEGA *PasegaFromAnimref(ANIMREF *pref);
 extern "C" s32 Goal_FHandleMessage(void *pgoal, int msgid, void *pv);
 extern "C" int func_0017B690(GOALSTAND *pgoal, int message, ASEGMSG *pmsg)
 {
     if (message == 9 && pgoal->state == 0 && ((GOALANIM *)pgoal->pgoalChild)->panimref != 0 &&
-        func_00209518(((GOALANIM *)pgoal->pgoalChild)->panimref) == pmsg->pasega) {
+        PasegaFromAnimref(((GOALANIM *)pgoal->pgoalChild)->panimref) == pmsg->pasega) {
         switch (pmsg->event) {
         case 0x31:
             ((STEPGUARD *)pgoal->pstep)->field_0xF60 = 1;

@@ -2,19 +2,19 @@
 #include "clock.h"
 #include "jtview.h"
 
-void func_001EEFC0(struct GOALPARTNERATTACK *pgoal);
-void func_001EF038(struct GOALPARTNERATTACK *pgoal);
+void Goal_MarkActive(struct GOALPARTNERATTACK *pgoal);
+void Goal_MarkInactive(struct GOALPARTNERATTACK *pgoal);
 
 void func_00146158(struct GOALPARTNERATTACK *pgoal, s32 state) {
     s32 stateOld = pgoal->state;
     if (state != stateOld) {
         if (stateOld == GOALPARTNERATTACKSTATE_Attack) {
-            func_001EF038(pgoal);
+            Goal_MarkInactive(pgoal);
         }
         pgoal->state = state;
         pgoal->tState = g_2dded0.t;
         if (state == GOALPARTNERATTACKSTATE_Attack) {
-            func_001EEFC0(pgoal);
+            Goal_MarkActive(pgoal);
         }
     }
 }

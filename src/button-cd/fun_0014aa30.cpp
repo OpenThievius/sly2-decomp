@@ -13,8 +13,8 @@ s128 PosLoWorld(LO *plo);
 void FindCrvClosestPointAll(void *, QW, void *, QW *, void *, void *, float *);
 }
 int FCheckLm(LM *, float);
-extern "C" SW B_003DD490;
-extern "C" CM B_002DDF40;
+extern "C" SW g_sw;
+extern "C" CM g_cm;
 extern "C" LM D_002BD480;
 extern "C" LM D_002BD488;
 extern "C" LM D_002BD490;
@@ -32,7 +32,7 @@ extern "C" int func_0014AA30(GOALPATROL *pgoal)
     float sPlayer;
     int iBest = -1;
     float gBest = -1.0f;
-    PO *ppo = PpoSwFocusBase(&B_003DD490);
+    PO *ppo = PpoSwFocusBase(&g_sw);
     PATH *ppath = pgoal->ppath;
     FindCrvClosestPointAll(ppath->pcrv, PosLoWorld(ppo), 0, 0, 0, 0, &sPlayer);
     for (int i = 0; i < pgoal->ppath->cnode; i++) {
@@ -49,7 +49,7 @@ extern "C" int func_0014AA30(GOALPATROL *pgoal)
             gDist = 1.0f - GFracLm(&D_002BD488, ds);
         else
             gDist = 0.0f;
-        *(QW *)&posScreen = ConvertCmWorldToScreen(&B_002DDF40, pgoal->ppath->pcrv->apos[i]);
+        *(QW *)&posScreen = ConvertCmWorldToScreen(&g_cm, pgoal->ppath->pcrv->apos[i]);
         float gDepth;
         if (FCheckLm(&D_002BD490, posScreen.z))
             gDepth = GFracLm(&D_002BD490, posScreen.z);

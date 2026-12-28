@@ -35,16 +35,16 @@ int FSwHandsOff(SW *);
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 struct STEPGUARDVIEW;
-void func_00208540(struct STEPGUARDVIEW *pguard, struct BASIC *pbasicAlert);
+void SetGuardAlertObject(struct STEPGUARDVIEW *pguard, struct BASIC *pbasicAlert);
 int CploFindSwObjectsByClass(SW *psw, int grffso, int cid, LO *ploContext, int cploMax, LO **aplo);
 QW ComputeDirectionFromAngles(float, float, float);
 QW ComputePolarOffset(float, float, float);
 float atan2f(float, float);
-extern SW B_003DD490;
+extern SW g_sw;
 #ifdef __mips__
 extern DL B_003E1450; /* the list at SW+0x3FC0 */
 #else
-#define B_003E1450 (B_003DD490.field_0x3FC0)
+#define B_003E1450 (g_sw.field_0x3FC0)
 #endif
 extern float g_2bd460;
 extern LM g_2bd468;
@@ -73,7 +73,7 @@ static inline VectorHolder Difference(QW first, QW second)
    (in jmpState 0x11 the object goes to the top of the player's hull). */
 extern "C" void func_0014A4D0(GOALPATROL *pgoal)
 {
-    JT *pfocus = (JT *)PpoSwFocusBase(&B_003DD490);
+    JT *pfocus = (JT *)PpoSwFocusBase(&g_sw);
     VectorHolder posFocus;
     posFocus.m_q = PosLoWorld(pfocus);
     VectorHolder posGuard;
@@ -85,7 +85,7 @@ extern "C" void func_0014A4D0(GOALPATROL *pgoal)
     if (fMoving)
         pgoal->tActivate = g_2dded0.t;
     float dt = g_2dded0.t - pgoal->tActivate;
-    if (GRandInRange(g_2bd468.gMin, g_2bd468.gMax) < dt && !FSwHandsOff(&B_003DD490)) {
+    if (GRandInRange(g_2bd468.gMin, g_2bd468.gMax) < dt && !FSwHandsOff(&g_sw)) {
         if (FIsBasicDerivedFrom(pfocus, CID_JT) && pfocus->jmpState == 0x11) {
             GEOM *pgeom = pfocus->pgeomHull;
             posAim = PosLoWorld(pfocus);
@@ -96,7 +96,7 @@ extern "C" void func_0014A4D0(GOALPATROL *pgoal)
             }
             goto aim;
         }
-        func_00208540((struct STEPGUARDVIEW *)pgoal->pstep, pfocus);
+        SetGuardAlertObject((struct STEPGUARDVIEW *)pgoal->pstep, pfocus);
         return;
     }
     {
@@ -114,7 +114,7 @@ extern "C" void func_0014A4D0(GOALPATROL *pgoal)
                         sRadius = poxa->sRadius;
                     }
                     TARGET *aptarget[8];
-                    int ctarget = CploFindSwObjectsByClass(&B_003DD490, 1, 0x12, pstg, 8, (LO **)aptarget);
+                    int ctarget = CploFindSwObjectsByClass(&g_sw, 1, 0x12, pstg, 8, (LO **)aptarget);
                     int ctargetOn = 0;
                     for (int itarget = 0; itarget < ctarget; itarget++) {
                         TARGET *ptarget = aptarget[itarget];
@@ -161,5 +161,5 @@ extern "C" void func_0014A4D0(GOALPATROL *pgoal)
 aim:
     PATROLGUARD *pguard = (PATROLGUARD *)pgoal->pstep;
     pguard->ploLookAt->TranslateToPos(posAim);
-    func_00208540((struct STEPGUARDVIEW *)pgoal->pstep, ((PATROLGUARD *)pgoal->pstep)->ploLookAt);
+    SetGuardAlertObject((struct STEPGUARDVIEW *)pgoal->pstep, ((PATROLGUARD *)pgoal->pstep)->ploLookAt);
 }

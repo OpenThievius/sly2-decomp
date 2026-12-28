@@ -18,8 +18,8 @@ s32 PollMemoryCard(SAVE *);
 void MemcardMenu_SetState(struct MEMCARDMENU *, s32);
 s32 WriteSaveSlot(SAVE *, SLOT *);
 void SetMemoryCardDisplayMode(struct MEMCARDMENU *, s32);
-extern struct MEMCARDMENU B_002E6550;
-extern u8 B_002E65A0[]; /* the busy menu */
+extern struct MEMCARDMENU g_memcardmenu;
+extern u8 g_busymenu[]; /* the busy menu */
 
 /* The autosave job: writes the current slot. */
 s32 func_001ABBE0(SAVE *save) {
@@ -27,9 +27,9 @@ s32 func_001ABBE0(SAVE *save) {
 
     error = PollMemoryCard(save);
     if ((error != 0) || (error = WriteSaveSlot(save, save->pslotCur), (error != 0))) {
-        SetMemoryCardDisplayMode(&B_002E6550, CARD_MENU_PHASE_FAILED);
-        MemcardMenu_SetState(&B_002E6550, CARD_PROMPT_AUTOSAVE_FAILED);
-        BusyMenu_Hide(B_002E65A0);
+        SetMemoryCardDisplayMode(&g_memcardmenu, CARD_MENU_PHASE_FAILED);
+        MemcardMenu_SetState(&g_memcardmenu, CARD_PROMPT_AUTOSAVE_FAILED);
+        BusyMenu_Hide(g_busymenu);
     }
     return error;
 }

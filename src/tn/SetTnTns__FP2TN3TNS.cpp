@@ -18,12 +18,12 @@ void SetTnTns(TN *tn, TNS tns)
         return;
     switch (tns) {
     case TNS_ON:
-        SetCmPolicy(&B_002DDF40, (CPP)(tn->pri + CPP_TUNNEL_PRI0), &B_002DDF40.cptn, tn->psoFocus, tn);
+        SetCmPolicy(&g_cm, (CPP)(tn->pri + CPP_TUNNEL_PRI0), &g_cm.cptn, tn->psoFocus, tn);
         tn->HandleSpliceEvent(SPLICE_EVENT_ACTIVATED, 1, 0, 0, 0);
         tn->tns = tns;
         break;
     case TNS_OFF:
-        RevokeCmPolicy(&B_002DDF40, 8, CPP_NONE, 0, 0, tn);
+        RevokeCmPolicy(&g_cm, 8, CPP_NONE, 0, 0, tn);
         tn->HandleSpliceEvent(SPLICE_EVENT_DEACTIVATED, 1, 0, 0, 0);
     default:
         tn->tns = tns;

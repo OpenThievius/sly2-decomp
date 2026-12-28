@@ -33,7 +33,7 @@ extern "C" void func_00257C18(void) {
         pnode = pnodeNext;
         if (pnodeDead->links.gen != g_2dd598[0]) {
             func_00256120(pnodeDead);
-            FreeSlotheapPv(&B_00452170, pnodeDead);
+            FreeSlotheapPv(&g_slotheapMethod, pnodeDead);
         }
     }
 }

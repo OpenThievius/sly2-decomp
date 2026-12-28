@@ -4,7 +4,7 @@
 #include "goals.h"
 #include "dl.h"
 #include "clock.h"
-extern SW B_003DD490;
+extern SW g_sw;
 extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 extern "C" {
 struct SO;
@@ -12,7 +12,7 @@ void func_001F3E00(SO *palo);
 
 void RemoveStepguardHierarchy(STEPGUARD *pguard) {
     func_001F3E00(pguard);
-    RemoveDlEntry(&B_003DD490.dlStepguard, pguard);
+    RemoveDlEntry(&g_sw.dlStepguard, pguard);
     pguard->field_0xFF8 = g_2dded0.t;
 }
 

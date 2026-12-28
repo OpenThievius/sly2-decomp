@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* GOALPATROL: a guard goal that walks a path of nodes and watches for notices (it sets the guard's goals 0x9E watch, 0xA7 follow the
    curve, 0xAC jump, 0xA4 react). Its functions sit at 0x14A178 to 0x14AE38 (Init func_0014A1B0, Activate func_0014A200, Deactivate
-   func_0014A248, Update func_0014A2A0, SetState func_0014AE38). Same form as goalpost.h's GOALPOSTWATCH, whose NOTICE it uses. C and C++ (GOAL_CLASS: goals.h) */
+   func_0014A248, Update func_0014A2A0, SetState GoalPatrol_SetState). Same form as goalpost.h's GOALPOSTWATCH, whose NOTICE it uses. C and C++ (GOAL_CLASS: goals.h) */
 #ifndef SLY2_GOALPATROL_H
 #define SLY2_GOALPATROL_H
 #include "goalpost.h"
@@ -19,7 +19,7 @@ enum PATHNODEK {
 struct PATHNODE {
     s32 kind;
     s32 oid;       /* the id func_0014A0A8 finds the node's object by */
-    /* 0x8 */ struct LO *plo; /* the object the guard walks to: func_0014AE18 returns it, func_0014AE38 turns to its position */
+    /* 0x8 */ struct LO *plo; /* the object the guard walks to: func_0014AE18 returns it, GoalPatrol_SetState turns to its position */
 };
 
 /* a path (the object PostLoLoad is run on by func_0014A0A8): its node array at 0x58 */

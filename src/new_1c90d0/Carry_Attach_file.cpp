@@ -13,7 +13,7 @@
 #include "carrypart.h"
 #include "rows3.h"
 
-extern "C" void func_0012E460(void *);
+extern "C" void ReleaseAct(void *);
 
 struct JT;
 extern "C" CARRYANCHOR *func_001CCA40(JT *pjt, LO *ploContext);
@@ -35,7 +35,7 @@ extern "C" QW GetXfDofValue(void *, void *);
 
 struct ACT1;
 struct ALO;
-extern "C" ACT1 *func_0012DC18(ALO *palo, XF *pxf, int priority, int xfk, int mode, QW posTarget);
+extern "C" ACT1 *CreateXfAct1(ALO *palo, XF *pxf, int priority, int xfk, int mode, QW posTarget);
 
 extern "C" void FadeAloIn(SO *, float);
 
@@ -43,9 +43,9 @@ extern "C" void FadeAloIn(SO *, float);
 extern "C" void Carry_Attach(CARRYPART *pcarry, SO *so)
 {
     if (so == pcarry->attached) return;
-    func_0012E460(&pcarry->act94);
-    func_0012E460(&pcarry->act98);
-    func_0012E460(&pcarry->act9C);
+    ReleaseAct(&pcarry->act94);
+    ReleaseAct(&pcarry->act98);
+    ReleaseAct(&pcarry->act9C);
     MATRIX4 matSource;
     LO *source = pcarry->source;
     void *xfSource = source->Slot32(&matSource);
@@ -63,21 +63,21 @@ extern "C" void Carry_Attach(CARRYPART *pcarry, SO *so)
         SetSoCnstrTorque(so, 1);
     }
     void *xf = so->pxfLinear;
-    pcarry->act98 = func_0012DC18((ALO *)so, (XF *)xf, 5, 0, 2, GetXfDofValue(xf, xf));
+    pcarry->act98 = CreateXfAct1((ALO *)so, (XF *)xf, 5, 0, 2, GetXfDofValue(xf, xf));
     xf = so->pxfAngular;
-    pcarry->act9C = func_0012DC18((ALO *)so, (XF *)xf, 5, 0, 2, GetXfDofValue(xf, xf));
+    pcarry->act9C = CreateXfAct1((ALO *)so, (XF *)xf, 5, 0, 2, GetXfDofValue(xf, xf));
     FadeAloIn(so, 0.25f);
     pcarry->attached = so;
 }
 
 extern "C" {
-void func_0012E460_1CD2C0(void *);
+void ReleaseAct_1CD2C0(void *);
 
 void Carry_Detach(CARRYPART *pcarry) {
     if (pcarry->attached != 0) {
-        func_0012E460_1CD2C0(&pcarry->act94);
-        func_0012E460_1CD2C0(&pcarry->act98);
-        func_0012E460_1CD2C0(&pcarry->act9C);
+        ReleaseAct_1CD2C0(&pcarry->act94);
+        ReleaseAct_1CD2C0(&pcarry->act98);
+        ReleaseAct_1CD2C0(&pcarry->act9C);
         pcarry->attached = 0;
     }
 }
@@ -85,7 +85,7 @@ void Carry_Detach(CARRYPART *pcarry) {
 
 extern "C" void Carry_SetState(CARRYPART *, int);
 
-extern "C" void func_001A58D0(LO *, LO *, int);
+extern "C" void AttachLo(LO *, LO *, int);
 
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
@@ -93,7 +93,7 @@ extern "C" s128 PosLoWorld(LO *plo);
 extern "C" QW ConvertXfPos(XF *pxfFrom, XF *pxfTo, QW pos);
 
 struct ACTVAL;
-extern "C" ACTVAL *func_0012DE58(float tGoal, ALO *palo, XF *pxf, int priority, QW posGoal, QW velGoal);
+extern "C" ACTVAL *CreateXfActval(float tGoal, ALO *palo, XF *pxf, int priority, QW posGoal, QW velGoal);
 
 extern "C" ROWS3 *PmatLoWorld(LO *);
 
@@ -101,73 +101,73 @@ extern "C" ROWS3 ConvertXfMat(XF *pxfFrom, XF *pxfTo, const MATRIX3Q *pmat);
 
 extern "C" QW DecomposeRotateMatrixEuler(ROWS3);
 
-extern "C" void *func_0012DC18_1CD308(SO *, XF *, int, int, int, QW);
+extern "C" void *CreateXfAct1_1CD308(SO *, XF *, int, int, int, QW);
 
 extern "C" float g_2c1ef4;
 
 extern "C" QW g_2a2dd0;
 
 /* Puts the carried object down: gives it target's parent, or none, and starts acts that move it to target's position and rotation */
-extern "C" void func_001CD308(CARRYPART *pcarry, LO *target)
+extern "C" void Carry_PutDown(CARRYPART *pcarry, LO *target)
 {
     if (!pcarry->attached) return;
     Carry_SetState(pcarry, -1);
-    func_0012E460(&pcarry->act94);
-    func_0012E460(&pcarry->act98);
-    func_0012E460(&pcarry->act9C);
+    ReleaseAct(&pcarry->act94);
+    ReleaseAct(&pcarry->act98);
+    ReleaseAct(&pcarry->act9C);
     if (target->psoParent) {
         MATRIX4 matXf;
         void *xf = target->Slot32(&matXf);
         SO *attached = pcarry->attached;
         attached->SetParent(target->psoParent, xf, 0xF);
     } else {
-        func_001A58D0(pcarry->attached, 0, 0xF);
+        AttachLo(pcarry->attached, 0, 0xF);
     }
     XF *xfNode = pcarry->attached->pxfLinear;
     QW local = ConvertXfPos(0, xfNode->pxfParent, PosLoWorld(target));
-    pcarry->act94 = func_0012DE58(g_2dded0.t + g_2c1ef4, (ALO *)pcarry->attached, xfNode, 5, local, g_2a2dd0);
+    pcarry->act94 = CreateXfActval(g_2dded0.t + g_2c1ef4, (ALO *)pcarry->attached, xfNode, 5, local, g_2a2dd0);
     xfNode = pcarry->attached->pxfAngular;
     ROWS3 matLocal;
     matLocal = ConvertXfMat(0, xfNode->pxfParent, (const MATRIX3Q *)PmatLoWorld(target));
     QW euler = DecomposeRotateMatrixEuler(matLocal);
-    pcarry->act9C = func_0012DC18_1CD308(pcarry->attached, xfNode, 5, 7, 2, euler);
+    pcarry->act9C = CreateXfAct1_1CD308(pcarry->attached, xfNode, 5, 7, 2, euler);
     pcarry->plo = pcarry->attached;
     Carry_SetState(pcarry, 1);
     pcarry->attached = 0;
 }
 
 extern "C" {
-extern s32 B_002DD2E0;
+extern s32 g_cinitSlotheapPair;
 
-extern s32 B_002DD2E4;
+extern s32 g_cinitSlotheapVarb;
 
-extern s32 B_002DD2E8;
+extern s32 g_cinitSlotheapFrame;
 
-extern s32 B_002DD2EC;
+extern s32 g_cinitSlotheapProc;
 
-extern s32 B_002DD2F0;
+extern s32 g_cinitSlotheapSidebag;
 
-extern s32 B_002DD2F4;
+extern s32 g_cinitSlotheapMethod;
 
 void StaticInitSlotheaps_1cd498(s32 fInitialize, s32 priority) {
     if ((priority == 0xFFFF) && (fInitialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+        if (++g_cinitSlotheapPair == 1) {
+            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);
         }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapVarb == 1) {
+            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+        if (++g_cinitSlotheapFrame == 1) {
+            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, 0x10);
         }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapProc == 1) {
+            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+        if (++g_cinitSlotheapSidebag == 1) {
+            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+        if (++g_cinitSlotheapMethod == 1) {
+            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

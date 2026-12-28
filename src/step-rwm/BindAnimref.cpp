@@ -4,7 +4,7 @@
 #include "stepguard.h"
 #include "sw.h"
 #include "asega.h"
-extern SW B_003DD490;
+extern SW g_sw;
 extern "C" {
 void LoadDirAnimSet(void *pdiranims);
 void LoadJumpAnim(void *pjumpanim, LO *ploOwner);
@@ -26,7 +26,7 @@ extern "C" void BindAnimref(ANIMREF *ref, STEPGUARD *owner)
         LoadJumpAnim(ref->pdata, owner);
         return;
     }
-    LO *plo = PloFindSwObject_thunk(&B_003DD490, 4, ref->oid, owner);
+    LO *plo = PloFindSwObject_thunk(&g_sw, 4, ref->oid, owner);
     if (plo != 0) {
         switch (CidGetBasic(plo)) {
         case 0x6D:

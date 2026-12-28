@@ -9,18 +9,18 @@
 #include "targetlist.h"
 #ifndef __mips__
 #include "sw.h"
-extern SW B_003DD490;
+extern SW g_sw;
 #endif
 
 extern "C" {
 
 void InitXfm(XFM *);
 
-void func_001A6CA8(void *, s32);
+void SetAloFreezeMode(void *, s32);
 
 void InitTarget(TGTXFM *ptarget) {
     InitXfm(ptarget);
-    func_001A6CA8(ptarget, 3);
+    SetAloFreezeMode(ptarget, 3);
     ptarget->grf = 0x17E;
     ptarget->field_0xEC = 25.0f;
     ptarget->field_0xF4 = -1;
@@ -45,14 +45,14 @@ void RemoveAloHierarchy(LO *plo);
 
 
 #ifdef __mips__
-extern DL B_003E13B4;
+extern DL g_sw_dlTarget;
 #else
-#define B_003E13B4 (B_003DD490.dlTarget)
+#define g_sw_dlTarget (g_sw.dlTarget)
 #endif
 
 void RemoveTarget(TGTXFM *ptarget) {
     RemoveAloHierarchy(ptarget);
-    RemoveDlEntry(&B_003E13B4, ptarget);
+    RemoveDlEntry(&g_sw_dlTarget, ptarget);
 }
 }
 
@@ -60,11 +60,11 @@ extern "C" void AppendDlEntry(DL *pdl, void *pv);
 extern "C" {
 
 struct LO;
-void func_001A6178(LO *plo);
+void AddLoGrfEntry(LO *plo);
 
 void AddTarget(TGTXFM *ptarget) {
-    func_001A6178(ptarget);
-    AppendDlEntry(&B_003E13B4, ptarget);
+    AddLoGrfEntry(ptarget);
+    AppendDlEntry(&g_sw_dlTarget, ptarget);
 }
 }
 
@@ -90,7 +90,7 @@ extern "C" {
 #ifdef __mips__
 extern DL B_003E1474;
 #else
-#define B_003E1474 (B_003DD490.field_0x3FE4)
+#define B_003E1474 (g_sw.field_0x3FE4)
 #endif
 
 void func_0021D428(LOOKSPOT *plookspot) {
@@ -101,7 +101,7 @@ void func_0021D428(LOOKSPOT *plookspot) {
 
 extern "C" {
 void func_0021D460(LOOKSPOT *plookspot) {
-    func_001A6178(plookspot);
+    AddLoGrfEntry(plookspot);
     AppendDlEntry(&B_003E1474, plookspot);
 }
 }
@@ -116,12 +116,12 @@ extern "C" void func_0021D498(LOOKSPOT *plookspot) {
 
 extern "C" {
 // The node heaps every module shares, and how many modules have asked for each.
-extern s32 B_002DD2E0; // pairs
-extern s32 B_002DD2E4; // varbs
-extern s32 B_002DD2E8; // frames
-extern s32 B_002DD2EC; // procedures
-extern s32 B_002DD2F0; // sidebags
-extern s32 B_002DD2F4; // methods
+extern s32 g_cinitSlotheapPair; // pairs
+extern s32 g_cinitSlotheapVarb; // varbs
+extern s32 g_cinitSlotheapFrame; // frames
+extern s32 g_cinitSlotheapProc; // procedures
+extern s32 g_cinitSlotheapSidebag; // sidebags
+extern s32 g_cinitSlotheapMethod; // methods
 
 
 #define DEFAULT_INIT_PRIORITY 0xFFFF
@@ -130,23 +130,23 @@ extern s32 B_002DD2F4; // methods
 // The module's static initializer: the first module to run creates the shared node heaps.
 void func_0021D4E0(s32 initialize, s32 priority) {
     if ((priority == DEFAULT_INIT_PRIORITY) && (initialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, NODE_HEAP_ALIGNMENT);
+        if (++g_cinitSlotheapPair == 1) {
+            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, NODE_HEAP_ALIGNMENT);
         }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
+        if (++g_cinitSlotheapVarb == 1) {
+            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, NODE_HEAP_ALIGNMENT);
+        if (++g_cinitSlotheapFrame == 1) {
+            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, NODE_HEAP_ALIGNMENT);
         }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
+        if (++g_cinitSlotheapProc == 1) {
+            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, NODE_HEAP_ALIGNMENT);
+        if (++g_cinitSlotheapSidebag == 1) {
+            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, NODE_HEAP_ALIGNMENT);
         }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, NODE_HEAP_ALIGNMENT);
+        if (++g_cinitSlotheapMethod == 1) {
+            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, NODE_HEAP_ALIGNMENT);
         }
     }
 }

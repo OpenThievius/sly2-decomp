@@ -4,9 +4,9 @@
 
 void GoalHit_Deactivate(struct GOAL *pgoal);
 void RecalcSwOxfFilterForObject(void *pworld, void *pobject);
-extern u8 B_003DD490[];
+extern u8 g_sw[];
 
 void func_00179A20(struct GOAL *pgoal) {
     GoalHit_Deactivate(pgoal);
-    RecalcSwOxfFilterForObject(B_003DD490, pgoal->pstep);
+    RecalcSwOxfFilterForObject(g_sw, pgoal->pstep);
 }

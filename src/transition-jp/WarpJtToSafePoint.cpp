@@ -10,8 +10,8 @@
 #include "fade.h"
 #include "new_204250_api.h"
 
-extern CM B_002DDF40;
-extern SW B_003DD490;
+extern CM g_cm;
+extern SW g_sw;
 extern f32 D_FLT_002BF940;
 
 struct JMP;
@@ -37,7 +37,7 @@ extern "C" void WarpJtToSafePoint(JT *pjt, SAFEPT *ppoint)
     if (ppoint == 0) {
         FindBestSafePoint(pjt->PvPart9E0(), &point);
         ppoint = &point;
-        if (pjt == PpoSwFocusBase(&B_003DD490)) {
+        if (pjt == PpoSwFocusBase(&g_sw)) {
             launch = func_0019F3F8(pjt, &point, 0.0f);
             QW toLaunch = VectorSub(launch, pjt->pxfLinear->matWorld.row[3]);
             float dtLaunch = DtSolveJumpLaunch(toLaunch, pjt->pphys->dvGravity, 1000.0f, -1000.0f, 1.0f, -1.0f);
@@ -46,19 +46,19 @@ extern "C" void WarpJtToSafePoint(JT *pjt, SAFEPT *ppoint)
                 s32 saved9E4 = pjt->field_0x9E4;
                 pjt->TranslateToPos(offset);
                 pjt->field_0x9E4 = saved9E4;
-                SetStepRadTargetDir(pjt, B_002DDF40.mat.row[0]);
+                SetStepRadTargetDir(pjt, g_cm.mat.row[0]);
                 pjt->Slot30(&pjt->matHeading);
-                SetResetFlag__FP2CM(&B_002DDF40);
+                SetResetFlag__FP2CM(&g_cm);
                 SetJmpState((JMP *)pjt->PvJmp(), 0xB, 0, 0);
                 if (point.pmember != 0 &&
                     (FIsBasicDerivedFrom(point.plo, 0x13) || FIsBasicDerivedFrom(point.plo, 0xB) ||
                      FIsBasicDerivedFrom(point.plo, 0xD) || FIsBasicDerivedFrom(point.plo, 0x27) ||
                      FIsBasicDerivedFrom(point.plo, 0xC) || FIsBasicDerivedFrom(point.plo, 0x22) ||
                      FIsBasicDerivedFrom(point.plo, 0x26))) {
-                    func_00148300(&B_003DD490, point.plo);
+                    func_00148300(&g_sw, point.plo);
                     JtbsChooseJtLanding(pjt->PvJmp(), point.plo);
                 }
-                StartFade(B_003DD490.pfade);
+                StartFade(g_sw.pfade);
                 return;
             }
         }

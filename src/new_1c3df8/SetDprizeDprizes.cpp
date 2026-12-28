@@ -11,7 +11,7 @@ struct SMA;
 void SkipSma(SMA *psma, float dt);
 void UnlockLeaseOfPlo(int, void *);
 struct LO;
-void func_001A58D0(LO *plo, LO *ploParent, int grf);
+void AttachLo(LO *plo, LO *ploParent, int grf);
 extern QW D_002C0D60;
 extern QW g_2a2dd0;
 }
@@ -22,7 +22,7 @@ extern "C" void SetDprizeDprizes(DPRIZE *pdprize, int state)
     if (pdprize->dprizes == state)
         return;
     if (state != DPRIZES_IDLE && state != DPRIZES_EXPIRING)
-        func_001A58D0(pdprize, 0, 0);
+        AttachLo(pdprize, 0, 0);
     int dprizesOld = pdprize->dprizes;
     if (dprizesOld == DPRIZES_NONE || dprizesOld == DPRIZES_HIDDEN) {
         XF *pxf = pdprize->pxfLinear;

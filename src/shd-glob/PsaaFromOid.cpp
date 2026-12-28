@@ -1,14 +1,14 @@
 #include "dl.h"
 #include "sw.h"
 #include "saa.h"
-extern SW B_003DD490;
+extern SW g_sw;
 extern "C" {
 SAA *PsaaFromOid(int oid)
 {
-    CListWalk walk(&B_003DD490.slSaa);
+    CListWalk walk(&g_sw.slSaa);
     if (oid == -1)
         return 0;
-    SAA *psaa = (SAA *)B_003DD490.slSaa.pvFirst;
+    SAA *psaa = (SAA *)g_sw.slSaa.pvFirst;
     while (psaa && psaa->owner == 0) {
         if (psaa->oid == oid)
             return psaa;

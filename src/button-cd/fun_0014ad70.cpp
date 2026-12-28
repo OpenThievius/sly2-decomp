@@ -1,5 +1,5 @@
 #include "goalpatrol.h"
-extern "C" void func_0014AE38(GOALPATROL *, int);
+extern "C" void GoalPatrol_SetState(GOALPATROL *, int);
 extern "C" void func_0014AD70(GOALPATROL *pgoal)
 {
     int inodeCur = pgoal->inodeCur;
@@ -14,10 +14,10 @@ extern "C" void func_0014AD70(GOALPATROL *pgoal)
     }
     switch (kind) {
     case PATHNODEK_Walk:
-        func_0014AE38(pgoal, GOALPATROLSTATE_Walk);
+        GoalPatrol_SetState(pgoal, GOALPATROLSTATE_Walk);
         break;
     case PATHNODEK_Jump:
-        func_0014AE38(pgoal, GOALPATROLSTATE_Jump);
+        GoalPatrol_SetState(pgoal, GOALPATROLSTATE_Jump);
         break;
     }
 }

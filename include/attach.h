@@ -36,14 +36,14 @@ struct ATTACH {
         /* 0x170 */ QW vecBlendA;
         /* 0x170 */ struct ASEG *apasegBlendA[4]; /* the same: SetAttachSubstate plays the four segments */
     };
-    /* 0x180 */ u8 runA[0x4];     /* InitAttach and LoadAttach take its address (func_0020B840, PostStepLoadRun) */
+    /* 0x180 */ u8 runA[0x4];     /* InitAttach and LoadAttach take its address (InitRunBlend, PostStepLoadRun) */
     /* 0x184 */ struct ASEG *pasegRunA; /* SetAttachSubstate (substate 4, kind 1) */
     u8 unknown_0x188[0xA8];
     /* 0x230 */ struct SM *psmRope;         /* SetAttachSubstate (kind 1), played as an SM */
     /* 0x234 */ struct ASEG *pasegRopeHang; /* the same (kind 4) */
     /* 0x238 */ struct ASEG *pasegPole;     /* the same (kind 3) */
     u8 unknown_0x23C[0x4];
-    /* 0x240 */ u8 runB[0x4];    /* InitAttach and LoadAttach take its address (func_0020B840, PostStepLoadRun) */
+    /* 0x240 */ u8 runB[0x4];    /* InitAttach and LoadAttach take its address (InitRunBlend, PostStepLoadRun) */
     /* 0x244 */ struct ASEG *pasegRunB; /* SetAttachSubstate (substate 4, kind 3) */
     u8 unknown_0x248[0x18];
     /* 0x260 */ f32 field_0x260; /* GetAttachRopeSlide passes this as the second SMP value to GSmooth */
@@ -66,7 +66,7 @@ struct ATTACH {
         /* 0x430 */ QW vecBlendB;
         /* 0x430 */ struct ASEG *apasegBlendB[4]; /* the same: SetAttachSubstate plays the first (substate 10) */
     };
-    /* 0x440 */ u8 carry[0x30];   /* InitAttach: Carry_Init; StartAttach: Carry_SetState; LoadAttach: func_001CC5E8 */
+    /* 0x440 */ u8 carry[0x30];   /* InitAttach: Carry_Init; StartAttach: Carry_SetState; LoadAttach: Carry_InitReach */
     /* 0x470 */ struct ASEG *pasegCarry; /* SetAttachSubstate (kinds 5 and 9): in the carry */
     u8 unknown_0x474[0x50];
     /* 0x4C4 */ LO *carryTarget;  /* StartAttach: the target of a kind 5 or 9 attach, handed to the carry */

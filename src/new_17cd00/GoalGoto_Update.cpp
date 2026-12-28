@@ -6,10 +6,10 @@
 #include "sw.h"
 #include "goals.h"
 #include "clock.h"
-extern "C" SW B_003DD490;
+extern "C" SW g_sw;
 extern "C" float D_FLT_002BE75C;
 extern "C" float D_FLT_002BE758;
-extern "C" s32 func_001EF0A8(GOAL *goal);
+extern "C" s32 Goal_FHasActiveLinked(GOAL *goal);
 extern "C" int GoalFollowCrv_FAtEnd(GOALFOLLOWCRV *);
 extern "C" void GoalGoto_SetState(GOALGOTO *, int);
 extern "C" int func_001792E8(GOALFOLLOWCRVANIM *);
@@ -22,10 +22,10 @@ extern "C" void GoalGoto_Replan(GOALGOTO *);
 extern "C" void GoalGoto_Update(GOALGOTO *goal)
 {
     int previous;
-    func_001EEF98(goal);
+    Goal_Update(goal);
     if ((GOAL_GUARD(goal)->grf & 2) == 0)
         return;
-    while (!func_001EF0A8(goal)) {
+    while (!Goal_FHasActiveLinked(goal)) {
         previous = goal->state;
         switch (previous) {
         case GOALGOTOSTATE_FollowPath:
@@ -33,7 +33,7 @@ extern "C" void GoalGoto_Update(GOALGOTO *goal)
             GOALFOLLOWCRVANIM *follow = (GOALFOLLOWCRVANIM *)goal->pgoalChild;
             if (previous == GOALGOTOSTATE_FollowToLink && GoalFollowCrv_FAtEnd(follow)) {
                 GoalGoto_SetState(goal, GOALGOTOSTATE_FollowRoute);
-            } else if (g_2dded0.t - goal->tReplan > D_FLT_002BE758 || goal->stampPzgraph != B_003DD490.ppzgraph->stamp) {
+            } else if (g_2dded0.t - goal->tReplan > D_FLT_002BE758 || goal->stampPzgraph != g_sw.ppzgraph->stamp) {
                 GoalGoto_Replan(goal);
             } else if (func_001792E8(follow)) {
                 float ahead = follow->s + D_FLT_002BE75C;

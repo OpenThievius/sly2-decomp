@@ -1,9 +1,9 @@
 #include "pausemenu.h"
 
 extern "C" {
-extern PAUSEMENU B_003D9ED0;
+extern PAUSEMENU g_pausemenu;
 
 void PauseMenu_Close_thunk(void) {
-    PauseMenu_Close(&B_003D9ED0);
+    PauseMenu_Close(&g_pausemenu);
 }
 }

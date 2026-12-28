@@ -10,7 +10,7 @@ extern "C" void func_00210ED0(char *out, SAVEPATH **pkey)
     SAVEPATH *key = *pkey;
     if (key && key->csym) {
         const char *format = RO_002A8AA0;
-        int value = RefGetGameSaveValue(key, &B_003D4A60).m_tag.m_n;
+        int value = RefGetGameSaveValue(key, &g_savedata).m_tag.m_n;
         sprintf(out, format, value);
     }
 }

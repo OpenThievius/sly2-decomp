@@ -5,7 +5,7 @@ extern "C" {
 void Chaser_SetState(CHASER *, int);
 void bevy_camera_follow_activity(void *mgr, int event, void *arg);
 int func_0017F1D0(CHASER *, int *);
-extern char B_002DEB30;
+extern char g_jobmgr;
 
 int Chaser_FTakeHit(CHASER *pchaser, int *pmsg) {
     if (pchaser->state == 4) {
@@ -17,7 +17,7 @@ int Chaser_FTakeHit(CHASER *pchaser, int *pmsg) {
     int health = pchaser->hp;
     if (health >= 0) {
         if (health <= 0) {
-            bevy_camera_follow_activity(&B_002DEB30, 0x18, pchaser);
+            bevy_camera_follow_activity(&g_jobmgr, 0x18, pchaser);
         }
         Chaser_SetState(pchaser, 4);
     }

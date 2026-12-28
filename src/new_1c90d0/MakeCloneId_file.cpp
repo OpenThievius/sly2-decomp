@@ -24,7 +24,7 @@
 #include "so_api.h"
 #ifndef __mips__
 #include "sw.h"
-extern "C" SW B_003DD490;
+extern "C" SW g_sw;
 #endif
 
 extern "C" {
@@ -52,7 +52,7 @@ extern "C" s32 IsetFromCloneId_1C9968(s32 cloneid);
 #ifdef __mips__
 extern "C" CLONESET *B_003E1398;
 #else
-#define B_003E1398 (B_003DD490.acloneset)
+#define B_003E1398 (g_sw.acloneset)
 #endif
 
 extern "C" s32 OidFromCloneId(s32 cloneid) {
@@ -79,7 +79,7 @@ extern "C" SL *func_0015E3C0(SW *psw, int oid);
 
 extern "C" void AppendSlEntry(SL *psl, void *pv);
 
-extern "C" SW B_003DD490;
+extern "C" SW g_sw;
 
 /* Follows the path of clone ids down from pcnodeParent as far as it exists, adds the missing nodes and returns the last one */
 extern "C" SCOPE *PcnodeFindOrAddClonePath(SCOPE *pcnodeParent, int count, const int *acloneid)
@@ -109,7 +109,7 @@ nextLevel:
         int cloneid = acloneid[index];
         pcnode->field_0x0 = cloneid;
         pcnode->field_0x8 = OidFromCloneId_1C99D8(cloneid);
-        AppendSlEntry(func_0015E3C0(&B_003DD490, pcnode->field_0x8), pcnode);
+        AppendSlEntry(func_0015E3C0(&g_sw, pcnode->field_0x8), pcnode);
         pcnode->pscopeParent = pcnodeLast;
         AppendSlEntry((SL *)pcnodeLast->sl, pcnode);
         pcnodeLast = pcnode;
@@ -314,7 +314,7 @@ extern "C" void LO_SetCloneId(LO *plo, int cloneid, int grf)
         pcnode = pcnode->pscopeParent;
     }
     acloneid[--icloneid] = cloneid;
-    SCOPE *pcnodeNew = PcnodeFindOrAddClonePath(B_003DD490.pscopeDefault, 16 - icloneid, &acloneid[icloneid]);
+    SCOPE *pcnodeNew = PcnodeFindOrAddClonePath(g_sw.pscopeDefault, 16 - icloneid, &acloneid[icloneid]);
     for (pcnode = plo->pscope; pcnode->field_0x0 != -1; pcnode = pcnode->pscopeParent) {
         if (pcnode->plo == plo) {
             pcnode->plo = 0;
@@ -323,7 +323,7 @@ extern "C" void LO_SetCloneId(LO *plo, int cloneid, int grf)
         break;
     }
     for (pcnode = pcnodeNew; pcnode->field_0x0 != -1; pcnode = pcnode->pscopeParent) {
-        CLONESET *pcloneset = &B_003DD490.acloneset[IsetFromCloneId(pcnode->field_0x0)];
+        CLONESET *pcloneset = &g_sw.acloneset[IsetFromCloneId(pcnode->field_0x0)];
         if (pcloneset->cpalo == 1 && pcnode->plo == 0)
             pcnode->plo = plo;
         else
@@ -432,12 +432,12 @@ extern "C" void InitCloneSets(SW *sw) {
 extern "C" {
 void InitXfm(XFM *pxfm);
 
-void func_001A6CA8(LO *plo, s32 arg);
+void SetAloFreezeMode(LO *plo, s32 arg);
 
 // the pool's Init
 void func_001CA788(CLONEPOOL *ppool) {
     InitXfm(ppool);
-    func_001A6CA8(ppool, 0);
+    SetAloFreezeMode(ppool, 0);
 }
 }
 
@@ -489,14 +489,14 @@ void ClonePool_AcquireLeaseCallback(CLONEPOOL *ppool) {
 
 extern "C" void QueueSwCallbackOnce(SW *, CLONEPOOL *, PMFARG, int);
 
-extern "C" void func_001A6178(LO *plo);
+extern "C" void AddLoGrfEntry(LO *plo);
 
 extern "C" const PMFCONSTANT D_002A77C0; /* a pointer to ClonePool_AcquireLeaseCallback */
 
 extern "C" void ClonePool_AddLoGrfEntry(CLONEPOOL *ppool) {
-    func_001A6178(ppool);
+    AddLoGrfEntry(ppool);
     if (ppool->fixed == 0) {
-        QueueSwCallbackOnce(&B_003DD490, ppool, PMF_ARG(D_002A77C0, D_002A77C0.value), 0);
+        QueueSwCallbackOnce(&g_sw, ppool, PMF_ARG(D_002A77C0, D_002A77C0.value), 0);
     }
 }
 
@@ -555,7 +555,7 @@ extern "C" int IcloneFromLease(CLONEPOOL *ppool, CLONELEASE *please);
 
 extern "C" MATRIX4 InvertMatrix4Affine(void *pmat);
 
-extern "C" void func_001A58D0(LO *plo, LO *ploParent, int grf);
+extern "C" void AttachLo(LO *plo, LO *ploParent, int grf);
 
 extern "C" QW g_2a2dd0;
 
@@ -612,7 +612,7 @@ extern "C" void ReleaseLease(CLONEPOOL *ppool, CLONELEASE *please)
         plo->HandleSpliceEvent(0xF, 0, 1, (sptr)args, 0);
         plo->Remove();
         plo->Slot37(&mat);
-        func_001A58D0(plo, 0, 0);
+        AttachLo(plo, 0, 0);
         if (FIsBasicDerivedFrom(plo, CID_SO)) {
             CLONEMAT *pclonemat = &ppool->set->amat[iplo];
             SO *pso = (SO *)plo;
@@ -700,8 +700,8 @@ CLONELEASE *PleaseAcquire(CLONEPOOL *ppool, s32 gradeMin)
     LO *ploPool = ppool;
     *(MATRIX4 *)please->mat = ppool->matLocal;
     int iclone = IcloneFromLease(ppool, please);
-    int cloneid = MakeCloneId(ppool->set - B_003DD490.acloneset, iclone);
-    SCOPE *pscope = PcnodeFindOrAddClonePath(B_003DD490.pscopeDefault, 1, &cloneid);
+    int cloneid = MakeCloneId(ppool->set - g_sw.acloneset, iclone);
+    SCOPE *pscope = PcnodeFindOrAddClonePath(g_sw.pscopeDefault, 1, &cloneid);
     for (int ioption = 0; ioption < ppool->coption; ioption++) {
         CLONEOPTION *poption = &ppool->aoption[ioption];
         LO *plo;
@@ -711,7 +711,7 @@ CLONELEASE *PleaseAcquire(CLONEPOOL *ppool, s32 gradeMin)
             plo = pscope->plo;
             if (plo == 0)
                 continue;
-        } else if (CploFindSwObjects(&B_003DD490, 0xA05, poption->kind, 0, pscope, 1, &plo) != 1)
+        } else if (CploFindSwObjects(&g_sw, 0xA05, poption->kind, 0, pscope, 1, &plo) != 1)
             continue;
         poption->plo = plo;
         OPTIONSTREAM stream;
@@ -837,19 +837,19 @@ extern "C" QW PosLoWorld_1CB518(void *);
 struct PATHZONE;
 extern "C" PATHZONE *PpathzoneFindPos(QW pos, s32 fAllowDefault);
 struct PATHZONE;
-extern "C" void func_001F37C8(SO *so, PATHZONE *region);
+extern "C" void SetSoPathzone(SO *so, PATHZONE *region);
 
 extern "C" void func_001CB518(SO *so, void *pool)
 {
     func_001CB4E0_1CB518(so, pool);
-    func_001F7A68((SO *)so, 0);
+    SetSoImpactKind((SO *)so, 0);
     so->globset.field_0x4C = -1;
     LINK *link = 0;
     if (so->pphys != 0)
         link = so->pphys->plink;
     if (link != 0) {
         QW pos = PosLoWorld_1CB518(so);
-        func_001F37C8(so, PpathzoneFindPos(pos, 1));
+        SetSoPathzone(so, PpathzoneFindPos(pos, 1));
     }
     for (LO *child = (LO *)so->dlChild.head; child != 0; child = child->ploNext)
         child->Slot26(pool);
@@ -863,7 +863,7 @@ void func_001CB5C8(void) {
 
 void func_001CB5C8_1CB5D0();
 
-void func_001F37C8_1CB5D0(void *, int);
+void SetSoPathzone_1CB5D0(void *, int);
 
 extern "C" void func_001CB5D0(SO *so, void *pool)
 {
@@ -872,7 +872,7 @@ extern "C" void func_001CB5D0(SO *so, void *pool)
     if (so->pphys != 0)
         link = so->pphys->plink;
     if (link != 0)
-        func_001F37C8_1CB5D0(so, 0);
+        SetSoPathzone_1CB5D0(so, 0);
     for (LO *child = (LO *)so->dlChild.head; child != 0; child = child->ploNext)
         child->Slot27(pool);
 }
@@ -894,18 +894,18 @@ extern "C" void ReleaseLease(CLONEPOOL *, CLONELEASE *);
 extern "C" int FFindDlEntry(DL *pdl, void *pv);
 extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 #ifdef __mips__
-extern "C" DL B_003DD4BC;
+extern "C" DL g_sw_dlRootNext;
 #else
-#define B_003DD4BC (*(DL *)&(*(SW *)&B_003DD490).dlRootNext)
+#define g_sw_dlRootNext (*(DL *)&(*(SW *)&g_sw).dlRootNext)
 #endif
 extern "C" void ClonePool_RemoveLoGrfEntry(CLONEPOOL *ppool)
 {
     while (ppool->head != 0)
         ReleaseLease(ppool, ppool->head);
-    if (FFindDlEntry(&B_003DD4BC, ppool->prootEntry) != 0) {
+    if (FFindDlEntry(&g_sw_dlRootNext, ppool->prootEntry) != 0) {
         LO *plo = ((ROOT *)ppool->prootEntry)->plo;
         plo->RemoveAloHierarchy();
-        RemoveDlEntry(&B_003DD4BC, ppool->prootEntry);
+        RemoveDlEntry(&g_sw_dlRootNext, ppool->prootEntry);
     }
 }
 
@@ -920,37 +920,37 @@ extern "C" int func_001CB770(SW *sw, int idSet) {
 
 extern "C" {
 
-extern s32 B_002DD2E0;
+extern s32 g_cinitSlotheapPair;
 
-extern s32 B_002DD2E4;
+extern s32 g_cinitSlotheapVarb;
 
-extern s32 B_002DD2E8;
+extern s32 g_cinitSlotheapFrame;
 
-extern s32 B_002DD2EC;
+extern s32 g_cinitSlotheapProc;
 
-extern s32 B_002DD2F0;
+extern s32 g_cinitSlotheapSidebag;
 
-extern s32 B_002DD2F4;
+extern s32 g_cinitSlotheapMethod;
 
 void func_001CB7B0(s32 fInitialize, s32 priority) {
     if ((priority == 0xFFFF) && (fInitialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+        if (++g_cinitSlotheapPair == 1) {
+            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);
         }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapVarb == 1) {
+            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+        if (++g_cinitSlotheapFrame == 1) {
+            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, 0x10);
         }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapProc == 1) {
+            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+        if (++g_cinitSlotheapSidebag == 1) {
+            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+        if (++g_cinitSlotheapMethod == 1) {
+            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

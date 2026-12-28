@@ -9,7 +9,7 @@ struct ASEGA;
 struct ASEGMSG {
     /* 0x0 */ struct ASEGA *pasega; /* the sender */
     union {
-        /* 0x4 */ f32 arg;          /* the velocity events hand it to func_00204E38 */
+        /* 0x4 */ f32 arg;          /* the velocity events hand it to VelLoFromAsega */
         /* 0x4 */ s32 eventPrevious; /* message 10: HandleMurrayMessage */
     };
     /* 0x8 */ s32 event;

@@ -2,7 +2,7 @@
 // Typed by hand (make_data_files.py keeps this file)
 // Retail .data 0X2BCD00-0X2BD260: the gadget table, 0x2B rows of GADGETDEF (include/shopmenu.h, 0x20 bytes). Splat cut it at 0X2BCD04
 // (piece data/game-stepguard) because ShopMenu_UpdateBlot reads the `type` column through %hi/%lo(D_002BCD04); row 0 starts at
-// 0X2BCD00, the last word of piece data/new_13f888. Readers, all indexing it as 0x20-byte rows from D_002BCD00: ShopMenu_UpdateBlot (+0x4),
+// 0X2BCD00, the last word of piece data/new_13f888. Readers, all indexing it as 0x20-byte rows from g_agadgetdef: ShopMenu_UpdateBlot (+0x4),
 // ShopMenu_Update, GetShopRowPrice and func_001DCAB0 (+0x8), FGadgetOnSale (+0x10), GetShopRowName (+0x14), GetGadgetMenuText (+0x14,
 // +0x18, +0x1C); outside the shop UpdateJtGadgets reads +0x0 (the slot state it passes to SetJtGadgetSlotState) and +0xC (the power it
 // compares with GetJtPower), SpendJtGadgetPower +0xC (the power it subtracts) and SetMeterState +0xC (shown when above 0). The header
@@ -11,7 +11,7 @@
 #include "shopmenu.h"
 
 // data-ok: typed from ShopMenu_UpdateBlot, GetShopRowPrice, GetGadgetMenuText, FGadgetOnSale, UpdateJtGadgets (0x20-byte rows), retail's bytes at 0X2BCD00
-GADGETDEF D_002BCD00[0x2B] = {
+GADGETDEF g_agadgetdef[0x2B] = {
     {-1, 0, 0, 0, 0, 0, 0, 0},
     {-1, 0, 0, 0, 0, 0, 0, 0},
     {-1, 0, 0, 0, 0, 0, 0, 0},

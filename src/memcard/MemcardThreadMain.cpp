@@ -6,15 +6,15 @@ extern void ExitDeleteThread();
 extern int SignalSema(int);
 extern int WaitSema(int);
 extern void *memset(void *, int, unsigned);
-extern char B_002E65E0[];
+extern char g_save[];
 
-/* The card thread: runs the job (a member function of the SAVE at B_002E65E0), keeps its result in busy and ends. */
+/* The card thread: runs the job (a member function of the SAVE at g_save), keeps its result in busy and ends. */
 void MemcardThreadMain(MEMCARD *card) {
     WaitSema(card->semaphoreId);
-    card->busy = card->pmf.pfn(card->pmf.delta + B_002E65E0);
+    card->busy = card->pmf.pfn(card->pmf.delta + g_save);
     memset(&card->pmf, 0, sizeof card->pmf);
     card->threadId = -1;
-    B_004425D0.memcard = -1;
+    g_threadids.memcard = -1;
     SignalSema(card->semaphoreId);
     ExitDeleteThread();
 }

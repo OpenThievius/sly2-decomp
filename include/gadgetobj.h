@@ -50,13 +50,13 @@ struct GADGETOBJ {
     /* 0x15C */ s32 gadget;      /* the gadget it is for: UseBentleyGadget and HandleBentleyMessage set it from the slot; FGadgetObjKept tests
                                     7 and 0xB; FGadgetObjCanStick, FGadgetObjIsKindB, StickGadgetObj, ReleaseGadgetObj test it */
     /* 0x160 */ struct LO *ploTarget; /* SetGadgetObjState: for gadget 0x29, the nearest object of class 0x38 when it is thrown (the player if none) */
-    /* 0x164 */ struct SM *psm;  /* the state machine AddGadgetObjLoHierarchy applies to the object (func_001F1448) when it is set */
+    /* 0x164 */ struct SM *psm;  /* the state machine AddGadgetObjLoHierarchy applies to the object (ReplaceSma) when it is set */
     /* 0x168 */ struct SMA *psma; /* the animation that application made: AddGadgetObjLoHierarchy keeps it, RemoveGadgetObjLoHierarchy retracts it */
     /* 0x16C */ void *powner;    /* UseBentleyGadget, UseSlyGadget and ReleaseBentleyGadget store the player in it for a kept object */
     /* 0x170 */ f32 field_0x170; /* InitGadgetObj sets 3000.0 */
     /* 0x174 */ s32 field_0x174; /* DetonateGadgetObj passes it to ExplodeGadgetBurst as its second word */
     /* 0x178 */ s32 field_0x178; /* InitGadgetObj sets -10; DetonateGadgetObj passes it to ExplodeGadgetBurst as its third word */
-    /* 0x17C */ struct ACTVAL *pactAngular; /* SetGadgetObjState: the act func_0012DC18 makes on pxfAngular; func_0012E460 drops it */
+    /* 0x17C */ struct ACTVAL *pactAngular; /* SetGadgetObjState: the act CreateXfAct1 makes on pxfAngular; ReleaseAct drops it */
     /* 0x180 */ struct ACTVAL *pactLinear;  /* the same on pxfLinear */
     u8 unknown_0x184[0xC];
     /* 0x190 */ QW normal;       /* HandleGadgetObjXps stores the contact's normal, away from what the object touched; SetGadgetObjState aligns a stuck object of kind B with it */

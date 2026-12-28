@@ -8,8 +8,8 @@ void EnsureSoOxa(SO *);
 struct DL;
 int FFindDlEntry(DL *pdl, void *pv);
 struct DL;
-void func_001F4BF8(SO *);
-void func_001F38A8(struct GEOM *pgeom);
+void MarkSoOxaDirty(SO *);
+void UpdateGeomShapeWorld(struct GEOM *pgeom);
 void func_001F5078(SO *);
 }
 
@@ -24,8 +24,8 @@ extern "C" void AddSoGeomToOxa(SO *pso, GEOM *pgeom)
     XF *pxf = pgeom->pxf;
     pgeom->matWorld = pxf->matWorld;
     pgeom->generationMat = pxf->generation;
-    func_001F4BF8(pso);
-    func_001F38A8(pgeom);
+    MarkSoOxaDirty(pso);
+    UpdateGeomShapeWorld(pgeom);
     if (!pso->FIsLocked()) {
         func_001F5078(pso);
     }

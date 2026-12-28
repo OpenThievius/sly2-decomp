@@ -8,7 +8,7 @@
 
 #define ONE_OVER_FONT_GLYPH_UNITS 0.01953125f
 
-extern SW B_003DD490;
+extern SW g_sw;
 
 // Constructs the text a movie's text character shows.
 extern "C" CMOVIETEXT *InitCharacterMovieText(CMOVIETEXT *movieText, int text, TEXTCHARACTER *character, char *drawContext)
@@ -29,10 +29,10 @@ extern "C" CMOVIETEXT *InitCharacterMovieText(CMOVIETEXT *movieText, int text, T
     float lineHeight = character->lineHeight;
     movieText->lineHeight = lineHeight;
     movieText->glyphScale = lineHeight * ONE_OVER_FONT_GLYPH_UNITS;
-    u8 *font = ((MOVIEFONTSET *)B_003DD490.pfont)->characters;
+    u8 *font = ((MOVIEFONTSET *)g_sw.pfont)->characters;
     movieText->baseFont = (MOVIEFONT *)font;
     movieText->font = (MOVIEFONT *)font;
-    movieText->markupFont = (MOVIEFONT *)(((MOVIEFONTSET *)B_003DD490.pfont)->characters + MOVIE_CHARACTER_BYTES);
+    movieText->markupFont = (MOVIEFONT *)(((MOVIEFONTSET *)g_sw.pfont)->characters + MOVIE_CHARACTER_BYTES);
     movieText->baseColorWord = character->color;
     movieText->baseAddColor.q = param.addColor;
     movieText->baseMulColor.q = param.mulColor;

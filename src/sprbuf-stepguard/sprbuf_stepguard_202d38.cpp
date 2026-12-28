@@ -25,7 +25,7 @@ struct RECONBLOT : BLOT {
     /* 0x110 */ s32 asid[5];
 };
 
-extern CM B_002DDF40;
+extern CM g_cm;
 
 extern SLY *g_2e1e40;
 
@@ -78,9 +78,9 @@ extern "C" void bevy_ui_binoc_recon_202d38(BINOCRECON *pbinocrecon)
     }
     if (pbinocrecon->precon != 0) {
         QW pos = PosLoWorld(pbinocrecon->precon);
-        QW posTop = VectorAdd(pos, VectorScaleX(MatrixUp(B_002DDF40.mat), VectorHolderFromMemory(pbinocrecon->precon->radiusDefault).m_q));
-        QW scr = ConvertCmWorldToScreen(&B_002DDF40, pos);
-        QW scrTop = ConvertCmWorldToScreen(&B_002DDF40, posTop);
+        QW posTop = VectorAdd(pos, VectorScaleX(MatrixUp(g_cm.mat), VectorHolderFromMemory(pbinocrecon->precon->radiusDefault).m_q));
+        QW scr = ConvertCmWorldToScreen(&g_cm, pos);
+        QW scrTop = ConvertCmWorldToScreen(&g_cm, posTop);
         VectorHolder screen = VectorHolderFromFloats3(LaneX(scr) * 320.0f + 320.0f, LaneYInGeneralRegister(scr) * -SCREEN_CENTER_Y + SCREEN_CENTER_Y, LaneZInGeneralRegister(scr));
         float dCenter = LaneXMoved(SqrtX(SquaredLengthXy(VectorSub(screen.m_q, pbinocrecon->posCenter))));
         VectorHolder screenTop = VectorHolderFromFloats3(LaneX(scrTop) * 320.0f + 320.0f, LaneYInGeneralRegister(scrTop) * -SCREEN_CENTER_Y + SCREEN_CENTER_Y, LaneZInGeneralRegister(scrTop));
@@ -229,11 +229,11 @@ extern "C" void bevy_ui_binoc_recon_202d38(BINOCRECON *pbinocrecon)
     case 4:
     case 5:
     case 6:
-        if (!FActiveCplcy(&B_002DDF40.cpman) && FButtonPressedWithin(g_2e1e40->pjoy, 0xA, 0.0f))
+        if (!FActiveCplcy(&g_cm.cpman) && FButtonPressedWithin(g_2e1e40->pjoy, 0xA, 0.0f))
             bevy_ui_binoc_recon_202768(pbinocrecon, 8);
         break;
     case 7:
-        if (!FActiveCplcy(&B_002DDF40.cpman) && FButtonPressedWithin(g_2e1e40->pjoy, 0xFA, 0.0f))
+        if (!FActiveCplcy(&g_cm.cpman) && FButtonPressedWithin(g_2e1e40->pjoy, 0xFA, 0.0f))
             bevy_ui_binoc_recon_202768(pbinocrecon, 8);
         break;
     }
@@ -289,7 +289,7 @@ extern "C" void HandleLoMessage();
 struct SW;
 extern "C" PO *PpoSwFocusBase(SW *psw);
 
-extern "C" s32 B_003DD490;
+extern "C" s32 g_sw;
 
 extern "C" void func_00203670(s32 plo, s32 msgid) {
     BINOCRECON *pbinocrecon;
@@ -297,7 +297,7 @@ extern "C" void func_00203670(s32 plo, s32 msgid) {
 
     HandleLoMessage();
     if (msgid == 0x11) {
-        pjt = (JT *)PpoSwFocusBase((SW *)&B_003DD490);
+        pjt = (JT *)PpoSwFocusBase((SW *)&g_sw);
         if ((pjt != 0) && (FIsBasicDerivedFrom(pjt, CID_JT) != 0)) {
             /* the word jt.h calls pgadgetlist is read as a BINOCRECON here */
             pbinocrecon = (BINOCRECON *)pjt->pgadgetlist;
@@ -309,7 +309,7 @@ extern "C" void func_00203670(s32 plo, s32 msgid) {
     }
 }
 
-extern int B_003DD490_2036E8;
+extern int g_sw_2036E8;
 
 extern "C" void RequestTaskState(TASK *, int, RECON *);
 
@@ -321,7 +321,7 @@ extern "C" void SetReconTargetDone(RECON *precon, int fDone)
 {
     if (precon->ptask != 0) {
         RequestTaskState(precon->ptask, 2, precon);
-        char *ppo = PpoSwFocusBase_2036E8(&B_003DD490_2036E8);
+        char *ppo = PpoSwFocusBase_2036E8(&g_sw_2036E8);
         if (ppo != 0 && FIsBasicDerivedFrom_2036E8(ppo, CID_JT))
             func_0019D948((BINOCHUD *)((JT *)ppo)->PvBinocHud());
     } else {
@@ -351,37 +351,37 @@ extern "C" int FReconTargetPickable(RECON *precon)
 }
 
 extern "C" {
-extern s32 B_002DD2E0;
+extern s32 g_cinitSlotheapPair;
 
-extern s32 B_002DD2E4;
+extern s32 g_cinitSlotheapVarb;
 
-extern s32 B_002DD2E8;
+extern s32 g_cinitSlotheapFrame;
 
-extern s32 B_002DD2EC;
+extern s32 g_cinitSlotheapProc;
 
-extern s32 B_002DD2F0;
+extern s32 g_cinitSlotheapSidebag;
 
-extern s32 B_002DD2F4;
+extern s32 g_cinitSlotheapMethod;
 
 void StaticInitStepSlotheaps(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+        if (++g_cinitSlotheapPair == 1) {
+            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);
         }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapVarb == 1) {
+            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+        if (++g_cinitSlotheapFrame == 1) {
+            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, 0x10);
         }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapProc == 1) {
+            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+        if (++g_cinitSlotheapSidebag == 1) {
+            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+        if (++g_cinitSlotheapMethod == 1) {
+            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

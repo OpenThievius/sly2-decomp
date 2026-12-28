@@ -53,7 +53,7 @@ jump.c's first pass deletes every jump into a block that a plain form makes, bef
 
 ## 4. The %hi kept across a call: mechanism and an experiment
 
-Our open case (lessons.md section 5): `%hi(B_003D4A60)` sits in a saved register across the save call (SetGameCoins, SetClueFound, StoreAudioModeInSave, UpdateJtLootSave, CreateSwSavePaths, UpdateCmLast; NEAR scores 9, 12, 11, 13, 47, 37 in nonmatching/MANIFEST.tsv). Retail computes `lui` early and adds `%lo` after the copy; ours computes the full address, or both halves late.
+Our open case (lessons.md section 5): `%hi(g_savedata)` sits in a saved register across the save call (SetGameCoins, SetClueFound, StoreAudioModeInSave, UpdateJtLootSave, CreateSwSavePaths, UpdateCmLast; NEAR scores 9, 12, 11, 13, 47, 37 in nonmatching/MANIFEST.tsv). Retail computes `lui` early and adds `%lo` after the copy; ours computes the full address, or both halves late.
 
 Mechanism, from `sly1:func_00140968` (RefreshDiscStatus, `if (g != s) g = s; return g == 0x14;`, matched there by this):
 1. cse blocks end only at a `CODE_LABEL`; the arm of a plain `if` is in the compare's block, so its `%hi` becomes the compare's pseudo before gcse. One occurrence, PRE does nothing.

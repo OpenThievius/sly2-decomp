@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* JOY, a controller: what PO::pjoy points at (include/po.h only forward-declares it), and the global one at 0x2DFC00 (B_002DFC00).
+/* JOY, a controller: what PO::pjoy points at (include/po.h only forward-declares it), and the global one at 0x2DFC00 (g_joy).
    Goal_FillVjoy writes the stick of the one a goal fills (GOAL::FillVjoy). A field is read by two functions that agree, or by a
    method of the player (the object is then PO::pjoy). C and C++.
    VJOY_constructor and SetVjoyMode are the class's own constructor and mode setter, so one function each is enough for the fields
@@ -93,7 +93,7 @@ struct JOY {
     /* 0x10A8 */ f32 dyStickLeft;
     /* 0x10AC */ f32 dxStickRight;
     /* 0x10B0 */ f32 dyStickRight;
-    /* 0x10B4 */ u32 grfbtnLatest; /* of B_002DFC00: UpdateJt tests 0x108 before ClearPadPressedBits; _MatchCodes reads it; FReadJoy sets it */
+    /* 0x10B4 */ u32 grfbtnLatest; /* of g_joy: UpdateJt tests 0x108 before ClearPadPressedBits; _MatchCodes reads it; FReadJoy sets it */
     /* 0x10B8 */ s32 grfbtnPressed; /* the buttons that went down since they were consumed: FReadJoy sets, FJoyButtonPeek reads, ClearPadPressedBits clears */
     /* 0x10BC */ s32 grfbtnHeld;    /* the buttons held since the last read: FReadJoy, ClearPadPressedBits (0xFFFF when SetJoyJoys resets it) */
     /* 0x10C0 */ u8 pressure[0xC];  /* the pressure bytes of a kind-4 pad: FReadJoy copies them, SetJoyJoys clears them */

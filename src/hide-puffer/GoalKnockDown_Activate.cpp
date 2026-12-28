@@ -4,9 +4,9 @@
 #include "sw.h"
 struct CAMERAFOLLOW;
 struct DIFFICULTY;
-extern SW B_003DD490;
-extern CAMERAFOLLOW B_002DEB30;
-extern DIFFICULTY B_002DE578;
+extern SW g_sw;
+extern CAMERAFOLLOW g_jobmgr;
+extern DIFFICULTY g_difficulty;
 extern "C" {
 int func_001F78A0(unsigned mask);
 void GoalHit_Activate(GOALHIT *pgoal);
@@ -33,10 +33,10 @@ extern "C" void GoalKnockDown_Activate(GOALHIT *pgoal)
     GoalHit_Activate(pgoal);
     if (GOAL_GUARD(pgoal)->field_0x330 == 0) {
         GOAL_GUARD(pgoal)->field_0x330 = 1;
-        if (pgoal->args.arg == PpoSwFocusBase(&B_003DD490))
-            bevy_camera_follow_activity(&B_002DEB30, 0x18, pgoal->pstep);
+        if (pgoal->args.arg == PpoSwFocusBase(&g_sw))
+            bevy_camera_follow_activity(&g_jobmgr, 0x18, pgoal->pstep);
         else
-            bevy_camera_follow_activity(&B_002DEB30, 0x17, pgoal->pstep);
+            bevy_camera_follow_activity(&g_jobmgr, 0x17, pgoal->pstep);
         int cprize;
         if (GOAL_GUARD(pgoal)->cprize >= 0) {
             cprize = GOAL_GUARD(pgoal)->cprize;
@@ -52,8 +52,8 @@ extern "C" void GoalKnockDown_Activate(GOALHIT *pgoal)
         QW posPrize;
         GetGuardPrizePos(GOAL_GUARD(pgoal), &posPrize);
         QW posWorld = ConvertAloPos(pgoal->pstep, 0, posPrize);
-        OnDifficultyBreak(&B_002DE578, posWorld, cprize, GOAL_GUARD(pgoal)->dPrize, pgoal->pstep);
-        RecalcSwOxfFilterForObject(&B_003DD490, pgoal->pstep);
+        OnDifficultyBreak(&g_difficulty, posWorld, cprize, GOAL_GUARD(pgoal)->dPrize, pgoal->pstep);
+        RecalcSwOxfFilterForObject(&g_sw, pgoal->pstep);
         ResetSensorStates(GOAL_GUARD(pgoal)->psensor);
     }
 }

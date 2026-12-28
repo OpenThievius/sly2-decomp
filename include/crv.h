@@ -2,7 +2,7 @@
 /* CRV, a curve (the object InitCrv, CloneCrv, MeasureCrv work on): class 10 of retail's class table (0x190 bytes), an LO subclass
    (ConstructRopeSim calls its slot 31, LO's PmatWorld). Fields: crvk (the kind: FindCrvClosestPointFromU, LoadCrvFromBrx, SFromCrvU,
    UFromCrvS), closed (func_001CBA68, func_001CBAC0, UWrapCrv; pzo_hide.h's AttachCrv_FGetWrapRange and AttachCrv_GetParam read the same
-   word), ccv (the control-point count: ConstructRopeSim, func_0017C3E8, func_00155AE0), au and as (the u and s of each control point:
+   word), ccv (the control-point count: ConstructRopeSim, func_0017C3E8, GoalPostWatch_SetState), au and as (the u and s of each control point:
    UMinCrv, UMaxCrv, UWrapCrv; SMinCrv, SMaxCrv), apos (the point array: the same three as ccv, plus func_0014AA30), field_0x148 and
    icvHint (InitCrv and InvalidateCrvCache both write them), pattach (PattachCrv makes it, CloneCrv drops it, func_001E6340
    updates it). InitCrv, UWrapCrv and the other readers named here are methods of the curve. C and C++. */
@@ -70,7 +70,7 @@ f32 UWrapCrv(CRV *crv, f32 u);
 #ifdef __cplusplus
 /* Functions that several sources call. */
 extern "C" {
-float func_001E6728(CRV *pcrv, float s);
+float SLimitCrv(CRV *pcrv, float s);
 }
 #endif
 

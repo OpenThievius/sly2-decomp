@@ -1,7 +1,7 @@
 #include "sw.h"
 #include "sly2.h"
 #include "rgba.h"
-extern SW B_003DD490;
+extern SW g_sw;
 extern "C" {
 void PackColorBytes(VECTOR *, int, RGBA *);
 void UnpackColorBytes(RGBA *, VECTOR *);
@@ -10,7 +10,7 @@ void UnpackColorBytes(RGBA *, VECTOR *);
 void FilterColorRgba8_1ed278(RGBA *prgba)
 {
     VECTOR vec;
-    if (B_003DD490.field_0x3E38 != 0) {
+    if (g_sw.field_0x3E38 != 0) {
         RGBA copy = *prgba;
         UnpackColorBytes(&copy, &vec);
         GreyColor_1ed2d8(&vec);

@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* The object func_002562B8 and func_002562F0 take: an owner at 0x20 (the object func_001F4BF8 re-queues) and a block of target
+/* The object func_002562B8 and func_002562F0 take: an owner at 0x20 (the object MarkSoOxaDirty re-queues) and a block of target
    values at 0x24 (a float at 0x8, a halfword at 0x14). Layout from those two; what the object is stays open. C and C++. */
 #ifndef SLY2_TARGETHOLDER_H
 #define SLY2_TARGETHOLDER_H

@@ -4,12 +4,12 @@
 #include "ro.h"
 #ifndef __mips__
 #include "sw.h"
-extern SW B_003DD490;
+extern SW g_sw;
 #endif
 #ifdef __mips__
 extern char B_003E12D4[];
 #else
-#define B_003E12D4 ((char *)&B_003DD490.field_0x3E44)
+#define B_003E12D4 ((char *)&g_sw.field_0x3E44)
 #endif
 struct BASIC;
 extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);

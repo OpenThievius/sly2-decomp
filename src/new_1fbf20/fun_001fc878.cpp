@@ -2,7 +2,7 @@
 #include "amb.h"
 #include "sndsystem.h"
 #include "sdk_api.h"
-extern SNDSYSTEM B_003DD040;
+extern SNDSYSTEM g_sndsystem;
 extern "C" {
 void func_002330D0(int, int, int, int, int, int, int, void *, s64);
 void func_001FCC30(int result, s64 handle);
@@ -23,6 +23,6 @@ extern "C" void func_001FC878(AMB *pamb)
             SetAmbGrf(pamb, 0x400, 0);
         }
         if ((pamb->grf & 0x800) && pamb->cPause < 1)
-            pamb->played += B_003DD040.now - B_003DD040.prev;
+            pamb->played += g_sndsystem.now - g_sndsystem.prev;
     }
 }

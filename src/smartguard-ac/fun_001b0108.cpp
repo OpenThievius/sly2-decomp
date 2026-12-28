@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "pausemenu.h"
 extern "C" {
-s32 func_001B0078(PAUSEMENU *pmenu);
+s32 PauseMenu_SlotPage(PAUSEMENU *pmenu);
 
 /* Whether the menu shows a slot page. */
 s32 func_001B0108(PAUSEMENU *pmenu) {
-    switch (func_001B0078(pmenu)) {
+    switch (PauseMenu_SlotPage(pmenu)) {
     case SLOTPAGE_Save:
     case SLOTPAGE_NewGame:
     case SLOTPAGE_Load:

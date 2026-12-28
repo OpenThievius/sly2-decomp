@@ -23,12 +23,15 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import tables  # noqa: E402
+
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 OUTPUT = os.path.join(ROOT, 'config', 'us', 'aliased_globals.tsv')
 FIELDS = ['container', 'container_bytes', 'container_source', 'alias', 'offset', 'alias_sources', 'host_macro_sources']
 SCALAR_SIZES = {'int': 4, 's32': 4, 'u32': 4, 'unsigned': 4, 'float': 4, 'f32': 4, 'long': 8, 's64': 8, 'u64': 8, 'short': 2, 's16': 2, 'u16': 2,
                 'char': 1, 's8': 1, 'u8': 1, 'QW': 16}
-GLOBAL_NAME = r'(?:(?:B|D|RO)_(?:[A-Z]+_)?[0-9A-Fa-f]{8}|g_[0-9a-f]{6})'
+GLOBAL_NAME = r'(?:(?:B|D|RO)_(?:[A-Z]+_)?[0-9A-Fa-f]{8}|g_[0-9a-f]{6}|' + '|'.join(sorted(tables.renamed_globals(), key=len, reverse=True)) + r')'
 DECLARATION = re.compile(rf'^\s*(?:extern\s+(?:"C"\s+)?)?(?:const\s+)?(?:struct\s+)?([A-Za-z_]\w*)\s*(\*)?\s*({GLOBAL_NAME})\s*(\[[^\]]*\])?\s*;', re.M)
 
 
@@ -38,6 +41,8 @@ def read(path):
 
 
 def address_of(name):
+    if name in tables.renamed_globals():
+        return tables.renamed_globals()[name]
     match = re.search(r'([0-9A-Fa-f]{8})$', name)
     return int(match.group(1), 16) if match else int(name[2:], 16)
 

@@ -8,7 +8,7 @@
 #define PAD_ROUTING_SCREENS 4
 #define PAD_BUTTONS_ALL 0xFFFF
 
-extern int B_002DFBC4; // the pad-select flags
+extern int g_grfPadSelect; // the pad-select flags
 extern int B_002E0CBC; // the main controller's JOY::grfbtnHeld
 extern int g_2dfbc0;   // the routing
 
@@ -16,7 +16,7 @@ extern int g_2dfbc0;   // the routing
 // that none reads as newly pressed when he gets it back.
 void UpdateGrfjoytFromGrfusr(void)
 {
-    int flags = B_002DFBC4;
+    int flags = g_grfPadSelect;
     if (flags & 0x10)
         g_2dfbc0 = PAD_ROUTING_CAMERA | PAD_ROUTING_SCREENS;
     else if (flags & PAD_SELECT_NONE_MASK)

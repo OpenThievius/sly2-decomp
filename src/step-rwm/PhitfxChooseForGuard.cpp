@@ -5,7 +5,7 @@
 #include "hitfx.h"
 #include "stepguard.h"
 #include "clock.h"
-extern SW B_003DD490;
+extern SW g_sw;
 extern "C" {
 int NCompareHitfxForGuard(STEPGUARD *, HITFX *, HITFX *);
 SENSORENTRY *PentryFindSensorLo(SENSOR *, LO *);
@@ -14,11 +14,11 @@ extern float D_002C3DB0;
 }
 extern "C" HITFX *PhitfxChooseForGuard(STEPGUARD *pguard, HITFX *phitfxCurrent)
 {
-    CListWalk walk(&B_003DD490.dlHitfx);
+    CListWalk walk(&g_sw.dlHitfx);
     if (func_00208D70(pguard) == 0)
         return phitfxCurrent;
     HITFX *pbest = phitfxCurrent;
-    for (HITFX *phitfx = (HITFX *)B_003DD490.dlHitfx.head; phitfx != 0; phitfx = phitfx->pnext) {
+    for (HITFX *phitfx = (HITFX *)g_sw.dlHitfx.head; phitfx != 0; phitfx = phitfx->pnext) {
         if (pguard->Slot89(phitfx) != 0) {
             if (pbest == 0 || NCompareHitfxForGuard(pguard, phitfx, pbest) < 0)
                 pbest = phitfx;

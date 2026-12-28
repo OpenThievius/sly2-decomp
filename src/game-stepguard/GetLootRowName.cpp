@@ -1,34 +1,34 @@
 #include "cref.h"
 #include "shopmenu.h"
-extern SHOPMENU B_003DA150;
+extern SHOPMENU g_shopmenu;
 #include "sw.h"
-extern SW B_003DD490;
-extern LOOTROW D_002C3288[];
+extern SW g_sw;
+extern LOOTROW g_alootrow[];
 extern "C" const char RO_002A79A0[];
 extern "C" const char RO_002A79D0[];
 extern "C" const char RO_002A79D8[];
 extern "C" const char RO_002A7A30[];
 extern "C" int sprintf(char *, const char *, ...);
 extern "C" char *strcpy(char *, const char *);
-extern "C" CRef func_001D8A38(const char *first, ...);
+extern "C" CRef GetSaveValueByName(const char *first, ...);
 extern "C" const char *PchzStringFromId(void *, int);
 
 extern "C" void GetLootRowName(char *pchz, int irow)
 {
     int sid = -1;
     int cloot = 0;
-    unsigned loot = B_003DA150.arow[B_003DA150.ifirst + irow].id;
+    unsigned loot = g_shopmenu.arow[g_shopmenu.ifirst + irow].id;
     if (loot < CLOOTROW) {
         CRef ref;
         ref.m_tagk = TAGK_Nil;
         char achzIndex[0x20];
         sprintf(achzIndex, RO_002A79A0, loot);
-        ref = func_001D8A38(RO_002A79D0, RO_002A79D8, achzIndex, 0);
-        sid = D_002C3288[loot].sidName;
+        ref = GetSaveValueByName(RO_002A79D0, RO_002A79D8, achzIndex, 0);
+        sid = g_alootrow[loot].sidName;
         cloot = ref.m_tag.m_n;
     }
     if (sid != -1) {
-        strcpy(pchz, PchzStringFromId(&B_003DD490, sid));
+        strcpy(pchz, PchzStringFromId(&g_sw, sid));
         if (cloot > 1)
             sprintf(pchz, RO_002A7A30, pchz, cloot);
     } else {

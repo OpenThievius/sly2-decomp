@@ -6,7 +6,7 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 
-extern CM B_002DDF40;          /* the camera manager */
+extern CM g_cm;          /* the camera manager */
 extern float D_002BD450[4];    /* [0]: how far a point may move before the pass restarts */
 
 extern "C" void AppendDlEntry(DL *pdl, void *pv);
@@ -25,8 +25,8 @@ int FFindDlEntry(DL *pdl, void *pv);
    or the focus object has moved too far since it began, or the camera's zones changed. */
 extern "C" void func_00147F40(SW *psw)
 {
-    QW posCamera = B_002DDF40.mat.row[3];
-    s32 grfzone = B_002DDF40.field_0x14;
+    QW posCamera = g_cm.mat.row[3];
+    s32 grfzone = g_cm.field_0x14;
     QW posFocus;
     DLI dli;
     int fActive;

@@ -86,10 +86,10 @@ extern "C" void DrawBlipg(BLIPG *pblipg)
                 else
                     mat = RO_002A2D00;
             }
-            QW offset = VectorSub(VectorAdd(TransformVector(pblipg->center, mat.row[0], mat.row[1], mat.row[2]), pos), B_002DDF40.mat.row[3]);
-            if (FInsideCmFrustrum(&B_002DDF40, offset, VectorHolderLoadWord((u32 *)&pblipg->radius).m_q)) {
+            QW offset = VectorSub(VectorAdd(TransformVector(pblipg->center, mat.row[0], mat.row[1], mat.row[2]), pos), g_cm.mat.row[3]);
+            if (FInsideCmFrustrum(&g_cm, offset, VectorHolderLoadWord((u32 *)&pblipg->radius).m_q)) {
                 float t;
-                if (FInsideCmMrd(&B_002DDF40, offset, &t, pemitter->radius)) {
+                if (FInsideCmMrd(&g_cm, offset, &t, pemitter->radius)) {
                     __as__6VECTORG9VU_VECTOR((VECTOR *)&pinst->row[3], pos);
                     cinst++;
                     pinst->row[0] = mat.row[0];
@@ -104,7 +104,7 @@ extern "C" void DrawBlipg(BLIPG *pblipg)
             }
         }
     } else {
-        if (!FInsideCmFrustrum(&B_002DDF40, VectorSub(pblipg->center, B_002DDF40.mat.row[3]), VectorHolderLoadWord((u32 *)&pblipg->radius).m_q)) {
+        if (!FInsideCmFrustrum(&g_cm, VectorSub(pblipg->center, g_cm.mat.row[3]), VectorHolderLoadWord((u32 *)&pblipg->radius).m_q)) {
             CStackFrame_Destructor(&frame, 2);
             return;
         }
@@ -166,8 +166,8 @@ void func_0013A688(BLIPG *pblipg)
     float *pqwConstants;
     unsigned *pqwCounts;
     g_2dea28.UnpackHelper(UPK_V4_32, 1, 5, 0, (unsigned **)&pqwConstants);
-    pqwConstants[0] = B_002DDF40.matProj.mat[0][0];
-    pqwConstants[1] = B_002DDF40.matProj.mat[1][1];
+    pqwConstants[0] = g_cm.matProj.mat[0][0];
+    pqwConstants[1] = g_cm.matProj.mat[1][1];
     pqwConstants[2] = pblipg->field_0x440;
     pqwConstants[3] = g_2dded0.t;
     g_2dea28.UnpackHelper(UPK_V4_32, 1, 6, 0, &pqwCounts);
@@ -207,37 +207,37 @@ void func_0013A858(VIFS *pvifs) {
 
 extern "C" {
 
-extern s32 B_002DD2E0;
+extern s32 g_cinitSlotheapPair;
 
-extern s32 B_002DD2E4;
+extern s32 g_cinitSlotheapVarb;
 
-extern s32 B_002DD2E8;
+extern s32 g_cinitSlotheapFrame;
 
-extern s32 B_002DD2EC;
+extern s32 g_cinitSlotheapProc;
 
-extern s32 B_002DD2F0;
+extern s32 g_cinitSlotheapSidebag;
 
-extern s32 B_002DD2F4;
+extern s32 g_cinitSlotheapMethod;
 
 void blip__static_initialization_and_destruction_0(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+        if (++g_cinitSlotheapPair == 1) {
+            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);
         }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapVarb == 1) {
+            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+        if (++g_cinitSlotheapFrame == 1) {
+            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, 0x10);
         }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapProc == 1) {
+            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+        if (++g_cinitSlotheapSidebag == 1) {
+            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+        if (++g_cinitSlotheapMethod == 1) {
+            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

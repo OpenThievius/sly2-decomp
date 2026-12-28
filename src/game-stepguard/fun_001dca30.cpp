@@ -5,12 +5,12 @@
 extern "C" {
 char *PchzStringFromId(SW *psw, int id);
 char *strcpy(char *destination, char *source);
-extern SHOPMENU B_003DA150;
-extern SW B_003DD490;
+extern SHOPMENU g_shopmenu;
+extern SW g_sw;
 
 void func_001DCA30(char *pchz) {
     s32 sid;
-    switch (B_003DA150.dialogKind) {
+    switch (g_shopmenu.dialogKind) {
     case MENUDIALOG_None: sid = 0xDE + TEXT_ID_SHIFT; break;
     case MENUDIALOG_Question: sid = 0xDF + TEXT_ID_SHIFT; break;
     case MENUDIALOG_Notice: sid = 0xE0 + TEXT_ID_SHIFT; break;
@@ -18,6 +18,6 @@ void func_001DCA30(char *pchz) {
         *pchz = 0;
         return;
     }
-    strcpy(pchz, PchzStringFromId(&B_003DD490, sid));
+    strcpy(pchz, PchzStringFromId(&g_sw, sid));
 }
 }

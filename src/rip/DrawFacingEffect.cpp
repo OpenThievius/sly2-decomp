@@ -56,12 +56,12 @@ extern "C" void DrawFacingEffect(GLINT *effect, CM *camera)
     MATRIX3Q roll;
     MATRIX3Q rotation;
     MATRIX4 world;
-    QW toCamera = VectorSub(B_002DDF40.mat.row[3], effect->pos);
+    QW toCamera = VectorSub(g_cm.mat.row[3], effect->pos);
     float lifeFraction = (g_2dded0.t - effect->tStart) / effect->dtLifetime;
     float distance = LaneX(SqrtX(SquaredLength(toCamera))) * 0.001f;
     float size = effect->radius.At(lifeFraction) * GLimitLm(&D_002C1FC0, D_002C1FB0.At(distance));
     QW fromCamera = VectorScaleX(toCamera, VectorHolderFromFloat(-1.0f).m_q);
-    if (!FInsideCmFrustrum(&B_002DDF40, fromCamera, VectorHolderMoveFloat(size * 100.0f).m_q)) {
+    if (!FInsideCmFrustrum(&g_cm, fromCamera, VectorHolderMoveFloat(size * 100.0f).m_q)) {
         RemoveRip(effect);
         return;
     }

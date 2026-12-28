@@ -5,17 +5,17 @@
 #include "sly2.h"
 #ifndef __mips__
 #include "sw.h"
-extern SW B_003DD490;
+extern SW g_sw;
 #endif
 struct LO;
-extern "C" void func_001A6178(LO *plo);
+extern "C" void AddLoGrfEntry(LO *plo);
 extern "C" void AddAloToRenderTree(SO *);
 extern "C" int FFindDlEntry(void *, void *);
 extern "C" void AppendDlEntry(DL *pdl, void *pv);
 #ifdef __mips__
 extern "C" char B_003E11AC;
 #else
-#define B_003E11AC (*(char *)&B_003DD490.dlOxaWorld)
+#define B_003E11AC (*(char *)&g_sw.dlOxaWorld)
 #endif
 /* SO::Slot49 takes an int; it is called here without one (as by func_001F3E00), through a view of the object's table */
 struct VTSLOT49 { u8 unknown_0x0[0x188]; short delta; void (*fn)(void *); };
@@ -24,7 +24,7 @@ struct SOVIEW { u8 unknown_0x0[0xC]; VTSLOT49 *vptr; };
 extern "C" void func_001F3EA8(SO *self)
 {
     CListWalk walk(&self->dlChild);
-    func_001A6178(self);
+    AddLoGrfEntry(self);
     if ((self->grfso & (1UL << 35)) != 0) {
         int grf = self->grfSw;
         int isEntry = !(grf & 1);

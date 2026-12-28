@@ -31,21 +31,21 @@ extern "C" NOTICE *PsenseFindNotice(STEPGUARD *pguard, PO *ptarget, void *pknowl
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
 
-extern "C" void func_00155AE0(GOALPOSTWATCH *, int);
+extern "C" void GoalPostWatch_SetState(GOALPOSTWATCH *, int);
 
 extern "C" LO *func_00155A68(GOALPOSTWATCH *);
 
 
 struct GOAL;
-extern "C" s32 func_001EF0A8(GOAL *goal);
+extern "C" s32 Goal_FHasActiveLinked(GOAL *goal);
 
 extern QW g_2a2dd0;
 
 /* GoalPostWatch_Update */
 extern "C" void func_00155D90(GOALPOSTWATCH *self)
 {
-    func_001EEF98(self);
-    while (func_001EF0A8(self) == 0) {
+    Goal_Update(self);
+    while (Goal_FHasActiveLinked(self) == 0) {
         int stateOld = self->state;
         switch (stateOld) {
         case 0:
@@ -56,19 +56,19 @@ extern "C" void func_00155D90(GOALPOSTWATCH *self)
                 self->pstep->Slot35(g_2a2dd0);
                 self->pstep->Slot36(g_2a2dd0);
                 self->tAnim = g_2dded0.t;
-                func_00155AE0(self, 1);
+                GoalPostWatch_SetState(self, 1);
             }
             break;
         case 2:
             if (GoalFollowCrv_FAtEnd((GOALFOLLOWCRV *)self->pgoalChild) != 0)
-                func_00155AE0(self, 1);
+                GoalPostWatch_SetState(self, 1);
             break;
         case 1:
             if (g_2dded0.t - self->tAnim > 2.5f) {
                 if (g_2dded0.t - self->tState > 0.1f) {
                     self->pnotice = PsenseFindNotice((STEPGUARD *)self->pstep, (PO *)self->ploTarget, 0);
                     if (self->pnotice != 0)
-                        func_00155AE0(self, 3);
+                        GoalPostWatch_SetState(self, 3);
                 }
             }
             break;
@@ -81,7 +81,7 @@ extern "C" void func_00155D90(GOALPOSTWATCH *self)
                     self->ploPost = ploChosen;
                     next = 2;
                 }
-                func_00155AE0(self, next);
+                GoalPostWatch_SetState(self, next);
             }
             break;
         }
@@ -112,9 +112,9 @@ extern "C" QW ComputeDirectionFromAngles(float radPan, float radTilt, float sRad
 
 extern "C" SO *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int grf, QW start, QW end, int cpso, SO **apso, LSG *plsg);
 
-extern "C" SW B_003DD490;
+extern "C" SW g_sw;
 
-extern "C" DIFFICULTY B_002DE578;
+extern "C" DIFFICULTY g_difficulty;
 
 extern QW g_2a2dc0; /* up */
 
@@ -181,9 +181,9 @@ static inline int FCutLine(void *psoHit, const LSG &lsg, QW *pposEnd)
 /* where to aim from pos to hit the player: ahead of him, turned to the side that is clear of objects */
 extern "C" QW PosAimAtPlayer(BASIC *, QW pos)
 {
-    PO *ppo = PpoSwFocusBase(&B_003DD490);
+    PO *ppo = PpoSwFocusBase(&g_sw);
     float sDistance = Length(VectorSub(PosLoWorld(ppo), pos));
-    float suck = GetSuck(&B_002DE578);
+    float suck = GetSuck(&g_difficulty);
     QW posPlayer = ScaleAddX(PosLoWorld(ppo), g_2a2dc0, VectorHolderFromFloat(50.0f).m_q);
     QW velocity = ppo->GetVelocityVec();
     VECTOR offset;
@@ -221,37 +221,37 @@ extern "C" QW PosAimAtPlayer(BASIC *, QW pos)
 }
 
 
-extern s32 B_002DD2E0;
+extern s32 g_cinitSlotheapPair;
 
-extern s32 B_002DD2E4;
+extern s32 g_cinitSlotheapVarb;
 
-extern s32 B_002DD2E8;
+extern s32 g_cinitSlotheapFrame;
 
-extern s32 B_002DD2EC;
+extern s32 g_cinitSlotheapProc;
 
-extern s32 B_002DD2F0;
+extern s32 g_cinitSlotheapSidebag;
 
-extern s32 B_002DD2F4;
+extern s32 g_cinitSlotheapMethod;
 
 void guardposts__static_initialization_and_destruction_0(s32 fInit, s32 priority) {
     if ((priority == 0xFFFF) && (fInit != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+        if (++g_cinitSlotheapPair == 1) {
+            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);
         }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapVarb == 1) {
+            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+        if (++g_cinitSlotheapFrame == 1) {
+            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, 0x10);
         }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapProc == 1) {
+            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+        if (++g_cinitSlotheapSidebag == 1) {
+            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+        if (++g_cinitSlotheapMethod == 1) {
+            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

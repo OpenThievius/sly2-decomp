@@ -1,13 +1,13 @@
 #include "goalpatrol.h"
 extern "C" {
 void AddGuardSgs(STEP *, int);
-void func_001EEF68(GOAL *);
+void Goal_Init(GOAL *);
 void func_001FEE90(void *);
-extern char B_003DD040;
+extern char g_sndsystem;
 }
 extern "C" void func_0014A1B0(GOALPATROL *pgoal) {
-    func_001EEF68(pgoal);
-    func_001FEE90(&B_003DD040);
+    Goal_Init(pgoal);
+    func_001FEE90(&g_sndsystem);
     AddGuardSgs(pgoal->pstep, 0x24);
     pgoal->state = GOALPATROLSTATE_Nil;
     pgoal->inodeTarget = -1;

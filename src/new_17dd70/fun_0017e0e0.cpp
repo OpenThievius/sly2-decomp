@@ -16,12 +16,12 @@ struct LO;
 s128 PosLoWorld(LO *plo);
 float atan2f(float, float);
 QW ComputePolarOffset(float, float, float);
-void func_002562A8(GOALTARGET *);
+void ClearGoalTarget(GOALTARGET *);
 void SetGoalTarget(GOALGOTO *pgoal, GOALTARGET *ptarget);
 }
 extern "C" float g_2be76c;
-/* a GOALTARGET that func_002562A8 initializes */
-struct GOALTARGETLOCAL : GOALTARGET { GOALTARGETLOCAL() { func_002562A8(this); } };
+/* a GOALTARGET that ClearGoalTarget initializes */
+struct GOALTARGETLOCAL : GOALTARGET { GOALTARGETLOCAL() { ClearGoalTarget(this); } };
 extern "C" float D_002BE770[16];
 
 extern "C" void func_0017E0E0(GOALFLEE *pgoal)
@@ -40,7 +40,7 @@ extern "C" void func_0017E0E0(GOALFLEE *pgoal)
     if (plink)
         ppathzone = plink->zone;
     float radAway = atan2f(LaneYInGeneralRegister(dpos), LaneX(dpos));
-    QW posBest = func_001C1EC0(&pgoto->target, posSelf);
+    QW posBest = PosGoalTarget(&pgoto->target, posSelf);
     float dBest = 0.0f;
     for (unsigned int i = 0; i < 16; i++) {
         QW posProbe = VectorAdd(posSelf, ComputePolarOffset(radAway + D_002BE770[i], g_2be76c, 0.0f));

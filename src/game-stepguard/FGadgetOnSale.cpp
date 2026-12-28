@@ -2,10 +2,10 @@
 #include "shopmenu.h"
 extern "C" {
 int NEpisodeBest(void);
-extern GADGETDEF D_002BCD00[];
+extern GADGETDEF g_agadgetdef[];
 
 int FGadgetOnSale(int gadget) {
-    GADGETDEF *pgadgetdef = &D_002BCD00[gadget];
+    GADGETDEF *pgadgetdef = &g_agadgetdef[gadget];
     if (pgadgetdef->episodeMin == -1) {
         return 0;
     }

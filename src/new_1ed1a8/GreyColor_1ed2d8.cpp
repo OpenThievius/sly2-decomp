@@ -7,8 +7,8 @@
 #ifdef __mips__
 extern int B_003E12C8;
 #else
-extern SW B_003DD490;
-#define B_003E12C8 (B_003DD490.field_0x3E38)
+extern SW g_sw;
+#define B_003E12C8 (g_sw.field_0x3E38)
 #endif
 extern LM g_2bbb60;
 extern float D_FLT_002C3690, D_FLT_002C3694, D_FLT_002C3698;

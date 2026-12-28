@@ -6,7 +6,7 @@ extern "C" {
 s32 FTaskRunning(TASK *);
 s32 FJobRunning(JOB *);
 extern "C" void bevy_camera_follow_activity(void *mgr, int event, void *arg);
-extern JOBMGR B_002DEB30;
+extern JOBMGR g_jobmgr;
 }
 
 extern "C" void RefuseTaskState(TASK *task, s32 state) {
@@ -15,8 +15,8 @@ extern "C" void RefuseTaskState(TASK *task, s32 state) {
     s32 refused = state;
     args[0] = &refused;
     if (FTaskRunning(task)) {
-        B_002DEB30.state = refused;
-        bevy_camera_follow_activity(&B_002DEB30, 0x27, task);
+        g_jobmgr.state = refused;
+        bevy_camera_follow_activity(&g_jobmgr, 0x27, task);
         task->HandleSpliceEvent(TASKSE_Refused, 0, 1, (sptr)args, 0);
     }
     JOB *job = task->job;

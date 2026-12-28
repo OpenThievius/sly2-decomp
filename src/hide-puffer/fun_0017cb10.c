@@ -3,9 +3,9 @@
 #include "sly2.h"
 
 void func_0017CD00(struct GOAL *pgoal, s32 state);
-void func_001EEF70(struct GOAL *pgoal);
+void Goal_Activate(struct GOAL *pgoal);
 
 void func_0017CB10(struct GOAL *pgoal) {
-    func_001EEF70(pgoal);
+    Goal_Activate(pgoal);
     func_0017CD00(pgoal, 0);
 }

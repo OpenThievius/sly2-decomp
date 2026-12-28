@@ -6,7 +6,7 @@
 struct GEOM;
 
 extern "C" {
-void func_001F38A8(struct GEOM *pgeom);
+void UpdateGeomShapeWorld(struct GEOM *pgeom);
 }
 
 #endif

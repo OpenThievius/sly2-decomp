@@ -3,7 +3,7 @@
 #include "sly2.h"
 #include "rip.h"
 #include "oxa.h"
-extern SW B_003DD490;
+extern SW g_sw;
 
 extern "C" {
 struct SO;
@@ -17,6 +17,6 @@ extern "C" void CopyBoundsToContactRecord(RIPG *owner)
     *(QW *)owner->poxa->aMax = owner->boundsMax;
     owner->poxa->posCenter = owner->boundsCenter;
     owner->poxa->sRadius = owner->boundsRadius;
-    B_003DD490.fAaoxDirty = 1;
+    g_sw.fAaoxDirty = 1;
     func_001F4BA8(owner);
 }

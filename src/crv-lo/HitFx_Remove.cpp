@@ -2,7 +2,7 @@
 #include "hitfx.h"
 #ifndef __mips__
 #include "sw.h"
-extern SW B_003DD490;
+extern SW g_sw;
 #endif
 #include "basichold.h"
 extern "C" s32 FHitFxGone(void *pfx);
@@ -11,7 +11,7 @@ extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 #ifdef __mips__
 extern char B_003E148C;
 #else
-#define B_003E148C (*(char *)&B_003DD490.dlHitfx)
+#define B_003E148C (*(char *)&g_sw.dlHitfx)
 #endif
 extern "C" void HitFx_Remove(HITFX *phitfx)
 {

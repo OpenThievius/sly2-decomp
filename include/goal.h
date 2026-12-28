@@ -12,23 +12,23 @@ struct STEP;
 struct JOY;
 
 struct GOAL : BASIC {
-    virtual void Init();                /*  7: func_001EEF68 (empty); GoalBrain_Init */
-    virtual void Activate();            /*  8: func_001EEF70 (empty); GoalBrain_Activate, GoalHit_Activate */
+    virtual void Init();                /*  7: Goal_Init (empty); GoalBrain_Init */
+    virtual void Activate();            /*  8: Goal_Activate (empty); GoalBrain_Activate, GoalHit_Activate */
     virtual void Deactivate();          /*  9: Goal_Deactivate */
-    virtual void Update();              /* 10: func_001EEF98 (empty); GoalBrain_Update, GoalHit_Update */
+    virtual void Update();              /* 10: Goal_Update (empty); GoalBrain_Update, GoalHit_Update */
     virtual void Slot11();              /* 11: func_001EEFB8 (empty) */
     virtual void Slot12();              /* 12: func_001EEFA0 */
     virtual int FHandleMessage(int arg1, int arg2);      /* 13: Goal_FHandleMessage; GoalStack_HandleMessage calls it with two ints */
     virtual void FillVjoy(struct JOY *pjoy); /* 14: Goal_FillVjoy; UpdateJt calls the top goal's with the player's controller */
     /* 0x10 */ struct STEP *pstep;      /* the actor: Goal_FillVjoy (14) reads its heading (STEP 0x1A8), func_001EEFA0 (12) its 0x204 */
     /* 0x14 */ struct GOAL *plink;   /* the goals this one counts itself into while it is active, each linked through its own plink:
-                                       func_001EEFC0 and func_001EF038 walk the chain (two readers that agree). The nodes are goals: their
+                                       Goal_MarkActive and Goal_MarkInactive walk the chain (two readers that agree). The nodes are goals: their
                                        link is GOAL's 0x14 and their count GOAL's 0x20 (cActiveLinked) */
     /* 0x18 */ struct GOAL *pgoalChild; /* Goal_Deactivate (9) pops it; GoalGotoPos_SetPos and others read it */
-    /* 0x1C */ s32 fActive;             /* func_001EEFC0 sets it (once), func_001EF038 clears it */
-    /* 0x20 */ s32 cActiveLinked;     /* how many active goals count themselves into this one: func_001EEFC0 adds 1 along the plink chain,
-                                       func_001EF038 subtracts 1; func_001EF0A8 tests it (> 0), called on the goal itself by the subclasses'
-                                       Update methods right after GOAL's (func_001EEF98) */
+    /* 0x1C */ s32 fActive;             /* Goal_MarkActive sets it (once), Goal_MarkInactive clears it */
+    /* 0x20 */ s32 cActiveLinked;     /* how many active goals count themselves into this one: Goal_MarkActive adds 1 along the plink chain,
+                                       Goal_MarkInactive subtracts 1; Goal_FHasActiveLinked tests it (> 0), called on the goal itself by the subclasses'
+                                       Update methods right after GOAL's (Goal_Update) */
     u8 unknown_0x24[0xC];
 };
 
@@ -44,7 +44,7 @@ SLY2_OFFSET_CHECK(GOAL, cActiveLinked, 0x20);
 /* Functions that several sources call. */
 extern "C" {
 void Goal_Pop(GOAL **ppgoal);
-void func_001EEF98(GOAL *pgoal); /* GOAL's Update, which does nothing: subclasses' Update methods call it first */
+void Goal_Update(GOAL *pgoal); /* GOAL's Update, which does nothing: subclasses' Update methods call it first */
 }
 #endif
 

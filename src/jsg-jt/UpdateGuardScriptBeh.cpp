@@ -3,7 +3,7 @@
 extern "C" {
 int FGuardScriptWaiting(GUARDSCRIPTBEH *);
 void UpdateGuardScriptBeh(GUARDSCRIPTBEH *self) {
-    func_001EEF98(self);
+    Goal_Update(self);
     if (self->pcmd != 0) {
         do {
             if (FGuardScriptWaiting(self) != 0)

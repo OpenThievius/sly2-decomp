@@ -122,7 +122,7 @@ struct ASEGA : BASIC {
     /* 0x38 */ struct PARTLINK *plink; /* ApplyAseg */
     /* 0x3C */ s32 grfapl;     /* ApplyAseg */
     /* 0x40 */ f32 svtLocal;   /* the playing rate: SeekAsega (svt * svtMaster * factor); ApplyAseg tests its sign; SnapAsega passes it to
-                                  each link; UpdateAsega advances tLocal by it; func_00204E38, func_00204ED8 pass it to the curve */
+                                  each link; UpdateAsega advances tLocal by it; VelLoFromAsega, func_00204ED8 pass it to the curve */
     /* 0x44 */ f32 svt;        /* SeekAsega */
     /* 0x48 */ f32 svtMaster;  /* SeekAsega, ApplyAseg */
     /* 0x4C */ f32 factor;     /* SeekAsega; ApplyAseg stores the limited clqSpeed there */

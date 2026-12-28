@@ -13,7 +13,7 @@
 #include "guardscriptbeh.h"
 #include "script.h"
 
-extern "C" SW B_003DD490;
+extern "C" SW g_sw;
 
 struct LO;
 extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
@@ -21,7 +21,7 @@ extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContex
 LO *PloFindScriptObject(GUARDSCRIPTBEH *script, int oid)
 {
     int flags = script->context ? 4 : 5;
-    return (LO *)PloFindSwObject_thunk(&B_003DD490, flags, oid, (LO *)script->context);
+    return (LO *)PloFindSwObject_thunk(&g_sw, flags, oid, (LO *)script->context);
 }
 
 extern "C" void ApplyAseg(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega);
@@ -53,15 +53,15 @@ extern "C" void func_0017CDB8(GOALB8 *pgoal, int fMax);
 struct GOALB9;
 extern "C" void func_0017D110(GOALB9 *pgoal, s32 fMax);
 
-extern "C" void func_001EEFC0(GOAL *goal);
+extern "C" void Goal_MarkActive(GOAL *goal);
 
-extern "C" void func_001EF038(GOAL *goal);
+extern "C" void Goal_MarkInactive(GOAL *goal);
 
-extern "C" GOAL *func_00205438(STEP *, int);
+extern "C" GOAL *PushStepGoal(STEP *, int);
 
-extern "C" void func_002562A8(GOALTARGET *ptarget);
+extern "C" void ClearGoalTarget(GOALTARGET *ptarget);
 
-static inline void InitGoalTarget(GOALTARGET *ptarget) { func_002562A8(ptarget); }
+static inline void InitGoalTarget(GOALTARGET *ptarget) { ClearGoalTarget(ptarget); }
 
 extern "C" void ExecuteGuardScriptCmd(GUARDSCRIPTBEH *self, PCMD *cmd) {
     VECTOR position;
@@ -93,15 +93,15 @@ extern "C" void ExecuteGuardScriptCmd(GUARDSCRIPTBEH *self, PCMD *cmd) {
         STEPGUARD *pguard = (STEPGUARD *)self->pstep;
         switch (pguard->modePath) {
         case 2: {
-            func_00205438(pguard, 0xBB)->Activate();
+            PushStepGoal(pguard, 0xBB)->Activate();
             break;
         }
         case 3: {
-            func_00205438(pguard, 0xBC)->Activate();
+            PushStepGoal(pguard, 0xBC)->Activate();
             break;
         }
         case -1: {
-            func_00205438(pguard, GOALCID_Anim9E)->Activate();
+            PushStepGoal(pguard, GOALCID_Anim9E)->Activate();
             break;
         }
         }
@@ -115,7 +115,7 @@ extern "C" void ExecuteGuardScriptCmd(GUARDSCRIPTBEH *self, PCMD *cmd) {
             int mode = pguard->modePath;
             switch (mode) {
             case -1: {
-                GOALFOLLOWCURVE *obj = (GOALFOLLOWCURVE *)func_00205438(pguard, 0xC0);
+                GOALFOLLOWCURVE *obj = (GOALFOLLOWCURVE *)PushStepGoal(pguard, 0xC0);
                 obj->pcrv = plo;
                 obj->fForward = ((PCMDRUN *)cmd)->field_0x8;
                 obj->field_0x58 = self->flag;
@@ -129,13 +129,13 @@ extern "C" void ExecuteGuardScriptCmd(GUARDSCRIPTBEH *self, PCMD *cmd) {
                 break;
             }
             case 0: {
-                GOAL *obj = func_00205438(pguard, 0xB8);
+                GOAL *obj = PushStepGoal(pguard, 0xB8);
                 func_0017CDB8((GOALB8 *)obj, ((PCMDRUN *)self->pcmd)->field_0x8);
                 obj->Activate();
                 break;
             }
             case 1: {
-                GOAL *obj = func_00205438(pguard, 0xB9);
+                GOAL *obj = PushStepGoal(pguard, 0xB9);
                 func_0017D110((GOALB9 *)obj, ((PCMDRUN *)self->pcmd)->field_0x8);
                 obj->Activate();
                 break;
@@ -165,7 +165,7 @@ extern "C" void ExecuteGuardScriptCmd(GUARDSCRIPTBEH *self, PCMD *cmd) {
         STEPGUARD *pguard = (STEPGUARD *)self->pstep;
         int mode = pguard->modePath;
         if (mode == -1) {
-            GOALGOTO *obj = (GOALGOTO *)func_00205438(pguard, GOALCID_Goto);
+            GOALGOTO *obj = (GOALGOTO *)PushStepGoal(pguard, GOALCID_Goto);
             SetGoalTarget(obj, &target);
             int other = ((PCMDGOTO *)cmd)->field_0x10;
             if (other != mode) obj->ptarget = PloFindScriptObject_1715F0(self, other);
@@ -185,14 +185,14 @@ extern "C" void ExecuteGuardScriptCmd(GUARDSCRIPTBEH *self, PCMD *cmd) {
         break;
     }
     case 11:
-        func_001EEFC0(self);
+        Goal_MarkActive(self);
         break;
     case 12:
-        func_001EF038(self);
+        Goal_MarkInactive(self);
         break;
     case PCMDK_Leap: {
         LO *plo = PloFindScriptObject_1715F0(self, self->pcmd->oid);
-        GOALJUMP *obj = (GOALJUMP *)func_00205438(self->pstep, GOALCID_Jump);
+        GOALJUMP *obj = (GOALJUMP *)PushStepGoal(self->pstep, GOALCID_Jump);
         obj->ploTarget = plo;
         obj->fTrackTarget = 1;
         obj->fFacing = ((PCMDVALUE *)cmd)->value;
@@ -208,7 +208,7 @@ extern "C" void ExecuteGuardScriptCmd(GUARDSCRIPTBEH *self, PCMD *cmd) {
         BindAnimref(animref, (STEPGUARD *)self->pstep);
         STEPGUARD *pguard = (STEPGUARD *)self->pstep;
         if (pguard->modePath == -1) {
-            GOALANIM *obj = (GOALANIM *)func_00205438(pguard, GOALCID_Anim);
+            GOALANIM *obj = (GOALANIM *)PushStepGoal(pguard, GOALCID_Anim);
             obj->panimref = animref;
             obj->Activate();
             self->fWaiting = 1;
@@ -285,14 +285,14 @@ void JumpGuardScript(GUARDSCRIPTBEH *script, s32 label) {
 
 extern "C" void *memset_171CF8(void *dest, int value, unsigned int size);
 
-extern "C" void *func_00205458(void *guard, int id);
+extern "C" void *FindStepGoal(void *guard, int id);
 
 extern "C" void GoalBrain_SetCommand(GOALBRAIN *goal, GOALCMD *pcmd);
 
 extern "C" void func_00171CF8(void *guard, s32 commandArgument) {
     GOALCMD command;
 
-    GOALBRAIN *behavior = (GOALBRAIN *)func_00205458(guard, GOALCID_Brain);
+    GOALBRAIN *behavior = (GOALBRAIN *)FindStepGoal(guard, GOALCID_Brain);
     if (behavior != 0) {
         memset_171CF8(&command, 0, sizeof(command));
         command.type = GOALCMDK_Script;
@@ -301,7 +301,7 @@ extern "C" void func_00171CF8(void *guard, s32 commandArgument) {
     }
 }
 
-extern "C" int func_00205458_171D58(void *self, int kind);
+extern "C" int FindStepGoal_171D58(void *self, int kind);
 
 extern "C" void GoalBrain_SetCommand_171D58(int brain, void *command);
 
@@ -309,7 +309,7 @@ extern "C" void *memset_171D58(void *, int, unsigned);
 
 extern "C" void func_00171D58(void *self, LO *plo) {
     GOALCMD command;
-    int brain = func_00205458_171D58(self, GOALCID_Brain);
+    int brain = FindStepGoal_171D58(self, GOALCID_Brain);
     if (brain != 0) {
         memset_171D58(&command, 0, sizeof(command));
         command.type = GOALCMDK_Idle;
@@ -317,10 +317,10 @@ extern "C" void func_00171D58(void *self, LO *plo) {
     }
 }
 
-extern "C" GOALBRAIN *func_00205458_171DA8(s32, s32);
+extern "C" GOALBRAIN *FindStepGoal_171DA8(s32, s32);
 
 extern "C" s32 func_00171DA8(s32 guard, void *commandArgument) {
-    GOALBRAIN *brain = func_00205458_171DA8(guard, GOALCID_Brain);
+    GOALBRAIN *brain = FindStepGoal_171DA8(guard, GOALCID_Brain);
     s32 isMatch = 0;
     if (brain != 0) {
         if (brain->cmd.type == GOALCMDK_Script) {
@@ -332,32 +332,32 @@ extern "C" s32 func_00171DA8(s32 guard, void *commandArgument) {
 
 extern "C" {
 
-extern s32 B_002DD2E0;
-extern s32 B_002DD2E4;
-extern s32 B_002DD2E8;
-extern s32 B_002DD2EC;
-extern s32 B_002DD2F0;
-extern s32 B_002DD2F4;
+extern s32 g_cinitSlotheapPair;
+extern s32 g_cinitSlotheapVarb;
+extern s32 g_cinitSlotheapFrame;
+extern s32 g_cinitSlotheapProc;
+extern s32 g_cinitSlotheapSidebag;
+extern s32 g_cinitSlotheapMethod;
 
 void StaticInitGuardPools_171e00(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+        if (++g_cinitSlotheapPair == 1) {
+            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);
         }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapVarb == 1) {
+            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+        if (++g_cinitSlotheapFrame == 1) {
+            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, 0x10);
         }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapProc == 1) {
+            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+        if (++g_cinitSlotheapSidebag == 1) {
+            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+        if (++g_cinitSlotheapMethod == 1) {
+            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

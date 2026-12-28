@@ -7,7 +7,7 @@ extern "C" {
 void InvertMatrix4Affine(MATRIX4 *, const MATRIX4 *);
 void __ml__FRC7MATRIX4T0(MATRIX4 *, const MATRIX4 &, const MATRIX4 &);
 struct SO;
-void func_001F4BF8(SO *pso);
+void MarkSoOxaDirty(SO *pso);
 }
 extern "C" void func_00203D00(STEP *pstep, GEOM *pgeomSource, int fRecompute)
 {
@@ -32,6 +32,6 @@ extern "C" void func_00203D00(STEP *pstep, GEOM *pgeomSource, int fRecompute)
         }
         GEOM *pgeomHull = pstep->pgeomHull;
         memset(pgeomHull->plvo->avel, 0, pgeomHull->shapeLocal.cpos * sizeof(QW));
-        func_001F4BF8(pstep);
+        MarkSoOxaDirty(pstep);
     }
 }

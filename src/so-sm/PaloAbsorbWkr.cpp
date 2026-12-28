@@ -8,24 +8,24 @@
 #include "slotheaps.h"
 #ifndef __mips__
 #include "sw.h"
-extern SW B_003DD490;
+extern SW g_sw;
 #endif
 
 
 extern "C" void AppendDlEntry(DL *pdl, void *pv);
 extern "C" {
-SO *func_001A5BF0(LO *);
+SO *PsoFromLo(LO *);
 int GrficFromAlo(SO *, int);
 void ClearDle__FP3DLE(DLE *);
 #ifdef __mips__
 extern SLOTHEAP B_003E15A8;
 #else
-#define B_003E15A8 (B_003DD490.slotheapWkr)
+#define B_003E15A8 (g_sw.slotheapWkr)
 #endif
 #ifdef __mips__
 extern DL B_003E15C0;
 #else
-#define B_003E15C0 (B_003DD490.dlWkr)
+#define B_003E15C0 (g_sw.dlWkr)
 #endif
 
 }
@@ -44,7 +44,7 @@ SO *PaloAbsorbWkr(WKR *pwkr)
     CListWalk walk(&B_003E15C0);
     void *aargMessage[3];
     void *aargSplice[2];
-    SO *palo = func_001A5BF0(pwkr->ploTarget);
+    SO *palo = PsoFromLo(pwkr->ploTarget);
     while (palo != 0) {
         WKR *pwkrOther = (WKR *)B_003E15C0.head;
         while (pwkrOther != 0) {

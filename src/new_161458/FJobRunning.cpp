@@ -1,7 +1,7 @@
 #include "job.h"
 extern "C" {
 int FSwLoadBusy(void *);
-extern char B_003DD490;
+extern char g_sw;
 int FJobRunning(JOB *pjob)
 {
     if (pjob->disabled == 0) {
@@ -10,7 +10,7 @@ int FJobRunning(JOB *pjob)
             return 0;
         if (cause == 3)
             return 0;
-        return FSwLoadBusy(&B_003DD490) == 0;
+        return FSwLoadBusy(&g_sw) == 0;
     }
     return 0;
 }

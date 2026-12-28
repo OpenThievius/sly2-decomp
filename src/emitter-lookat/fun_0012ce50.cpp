@@ -2,12 +2,12 @@
 #include "sw.h"
 #include "types.h"
 #include "slotheaps.h"
-extern SW B_003DD490;
+extern SW g_sw;
 extern "C" {
 
 struct SLOTHEAP;
 
 struct PARTLINK *func_0012CE50(int cb) {
-    return (struct PARTLINK *)PvAllocSlotheapImpl(&B_003DD490.field_0x3DC4);
+    return (struct PARTLINK *)PvAllocSlotheapImpl(&g_sw.field_0x3DC4);
 }
 }

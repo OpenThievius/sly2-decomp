@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* TITLEMENU, the title screen's menu (retail's B_003DA530): a MENU (menu.h) with no fields of its own on US. PAL adds two requests the
+/* TITLEMENU, the title screen's menu (g_titlemenu): a MENU (menu.h) with no fields of its own on US. PAL adds two requests the
    menu waits on, and asks for the language before the title when there is a choice and no save. Names are ours, from what PAL's
    functions do (the PAL addresses are given: US has no counterpart). C++ only. */
 #ifndef SLY2_TITLEMENU_H
@@ -18,7 +18,7 @@ struct TITLEMENU : MENU {
 SLY2_SIZE_CHECK(TITLEMENU, 0x50);
 #endif
 
-extern "C" TITLEMENU B_003DA530;
+extern "C" TITLEMENU g_titlemenu;
 
 #ifdef VERSION_EU
 extern "C" {

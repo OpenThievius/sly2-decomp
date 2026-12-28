@@ -11,12 +11,12 @@ struct SM;
 struct SMA;
 
 struct PrizeSpewer : SO {
-    /* 0x150 */ struct XF *pxf;        /* RenderPrizeSpewer draws the prize at its +0x40; SetPrizeSpewerObject sets it (func_001F4C58) */
+    /* 0x150 */ struct XF *pxf;        /* RenderPrizeSpewer draws the prize at its +0x40; SetPrizeSpewerObject sets it (PxfFindSo) */
     /* 0x154 */ void *ploTemplate; /* SetPrizeSpewerObject, ClearPrizeSpewer */
     /* 0x158 */ void *ploPrize;    /* SetPrizeSpewerObject, ClearPrizeSpewer, RenderPrizeSpewer */
     u8 unknown_0x15C[0xC];         /* loaded properties 0x15C, 0x160, 0x164 of D_002C0CB0 */
     /* 0x168 */ struct SM *psm;    /* loaded property; PostPrizeSpewerLoad applies it to the spewer */
-    /* 0x16C */ struct SMA *psma;  /* PostPrizeSpewerLoad: what func_001F1448 stores the applied animation in */
+    /* 0x16C */ struct SMA *psma;  /* PostPrizeSpewerLoad: what ReplaceSma stores the applied animation in */
 };
 
 /* what STEPGUARD::prig points at (stepguard.h only declares the name): SetPrizeSpewerObject takes it, func_001F17F8 plays its psma */

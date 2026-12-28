@@ -7,7 +7,7 @@
 struct SW;
 struct SO;
 struct GEOM;
-extern SW B_003DD490;
+extern SW g_sw;
 extern "C" {
 extern QW g_2a2dc0;
 struct OXA;
@@ -29,7 +29,7 @@ extern "C" int FFindSurfaceAlongUp(float sStart, float sEnd, QW *ppos, s64 fStee
     LSG lsg;
     int cpso;
     GEOM **apgeom;
-    bevy_camera_follow_push_out(&B_003DD490, posStart, posEnd, pfnFilter, 0, &cpso, &apgeom);
+    bevy_camera_follow_push_out(&g_sw, posStart, posEnd, pfnFilter, 0, &cpso, &apgeom);
     SO *pso = PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(1, posStart, posEnd, cpso, apgeom, &lsg);
     if (pso == 0 || lsg.as[0] == 0.0f || (fSteepOk == 0 && ((VECTOR *)&lsg.anormal[0])->z < 0.7f)) {
         CStackFrame_Destructor(&frame, 2);

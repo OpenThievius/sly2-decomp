@@ -19,7 +19,7 @@ typedef struct TlbMap {
 
 extern TlbMap D_002C6098;
 int kprintf(const char *format, ...);
-void ExitProgram(int status) __asm__("Exit");
+void ExitProgram(int status) __asm__("exit");
 void RFU086_WaitEvnetFlag(int index, int word0, int word1, int word2, int word3);
 int InitTLB32MB(void)
 {

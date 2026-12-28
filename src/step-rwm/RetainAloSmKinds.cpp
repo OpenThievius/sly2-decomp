@@ -5,8 +5,8 @@
 extern "C" int func_001FD0C0(void *pmgr, unsigned index);
 extern "C" SM *PloFindSwObject_thunk(void *, int, int, void *);
 extern "C" void PsmaApplySmInternal_thunk(SM *, ALO *, int, int, SMA **);
-extern "C" char B_003DD490;
-extern "C" char B_003DD040;
+extern "C" char g_sw;
+extern "C" char g_sndsystem;
 
 extern "C" void RetainAloSmKinds(ALO *alo, unsigned grf)
 {
@@ -21,8 +21,8 @@ extern "C" void RetainAloSmKinds(ALO *alo, unsigned grf)
             continue;
         if (++refs[kind] >= 2)
             continue;
-        int oid = func_001FD0C0(&B_003DD040, kind);
-        SM *sm = PloFindSwObject_thunk(&B_003DD490, 4, oid, alo);
+        int oid = func_001FD0C0(&g_sndsystem, kind);
+        SM *sm = PloFindSwObject_thunk(&g_sw, 4, oid, alo);
         if (sm == 0)
             continue;
         SMA *sma = PsmaFindSm__FP2SMP3ALO(sm, alo);

@@ -72,7 +72,7 @@ struct JUMPER {
     /* 0x5C */ s32 fFacing;         /* GoalJump_Activate copies its goal's fFacing */
     /* 0x60 */ s32 fTrackTarget;    /* SetJumperTarget follows the target in flight while it is set, UpdateJumper tests it, func_001751F0 sets it; EndJumperFlight clears it */
     /* 0x64 */ s32 fFar;           /* SetJumperState (state 1) picks the wider guided-launch limits while it is set */
-    /* 0x68 */ struct LOOKATGOAL *plookat; /* SetJumperTarget moves its position; EndJumperFlight frees it (func_0012E460 takes its address) */
+    /* 0x68 */ struct LOOKATGOAL *plookat; /* SetJumperTarget moves its position; EndJumperFlight frees it (ReleaseAct takes its address) */
     u8 unknown_0x6C[0x4];
 };
 #ifdef __cplusplus
@@ -92,12 +92,12 @@ struct GUARDANIM {
 /* MATRIX3Q: matrix3q.h */
 
 /* a guard's heading controller, 0x10 bytes embedded at STEPGUARD 0xFD0. While fHold is 0 it applies the guard's heading to its
-   STEP (func_00209818 sets the target radian, func_00209840 copies a rotation matrix in) */
+   STEP (SetGuardHeadingRad sets the target radian, SetGuardHeadingMat copies a rotation matrix in) */
 struct GUARDHEADING {
     /* 0x0 */ void *field_0x0;    /* GrfGuardCustomXps (85) reads it */
-    /* 0x4 */ s32 fHold;          /* func_002097C8 sets 1, func_002097D8 clears it; func_00209818 and func_00209840 act only at 0 */
+    /* 0x4 */ s32 fHold;          /* func_002097C8 sets 1, func_002097D8 clears it; SetGuardHeadingRad and SetGuardHeadingMat act only at 0 */
     /* 0x8 */ s32 field_0x8;      /* func_00209778 clears it (with the two words before it) */
-    /* 0xC */ struct STEP *pstep; /* func_00209768 and func_00209770 set it (CloneGuard passes the guard); func_00209818, func_00209840 */
+    /* 0xC */ struct STEP *pstep; /* func_00209768 and func_00209770 set it (CloneGuard passes the guard); SetGuardHeadingRad, SetGuardHeadingMat */
 };
 
 /* a guard's home record (OnGuardAdd fills it from the guard's start position and heading) */
@@ -116,30 +116,30 @@ struct FALLCHECK {
 };
 
 /* a guard's aim object (STEPGUARD::paimstate): a LO that plays an animation at a target for the guard. Its methods: the init
-   func_0020AD38 (slot 7), PostGuardAimLoad (15), CloneGuardAim (41). UpdateGuard waits for its animation reference to finish. */
+   InitGuardAim (slot 7), PostGuardAimLoad (15), CloneGuardAim (41). UpdateGuard waits for its animation reference to finish. */
 #ifdef __cplusplus
 struct AIMSTATE : LO {
 #else
 struct AIMSTATE {
     u8 unknown_0x0[0x50];
 #endif
-    /* 0x50 */ s32 field_0x50;   /* func_0020AD38 sets 0 */
-    /* 0x54 */ f32 field_0x54;   /* func_0020AD38 sets 300 */
-    /* 0x58 */ f32 field_0x58;   /* func_0020AD38 sets -5000 */
-    /* 0x5C */ f32 field_0x5C;   /* func_0020AD38 sets 5000 */
-    /* 0x60 */ f32 field_0x60;   /* func_0020AD38 sets 0.2 */
-    /* 0x64 */ f32 field_0x64;   /* func_0020AD38 sets 0.5 */
-    /* 0x68 */ f32 radLimit;     /* func_0020AD38 sets 0.17453295, ten degrees in radians */
-    /* 0x6C */ f32 field_0x6C;   /* func_0020AD38 sets a rodata float */
+    /* 0x50 */ s32 field_0x50;   /* InitGuardAim sets 0 */
+    /* 0x54 */ f32 field_0x54;   /* InitGuardAim sets 300 */
+    /* 0x58 */ f32 field_0x58;   /* InitGuardAim sets -5000 */
+    /* 0x5C */ f32 field_0x5C;   /* InitGuardAim sets 5000 */
+    /* 0x60 */ f32 field_0x60;   /* InitGuardAim sets 0.2 */
+    /* 0x64 */ f32 field_0x64;   /* InitGuardAim sets 0.5 */
+    /* 0x68 */ f32 radLimit;     /* InitGuardAim sets 0.17453295, ten degrees in radians */
+    /* 0x6C */ f32 field_0x6C;   /* InitGuardAim sets a rodata float */
     u8 unknown_0x70[0xC];
-    /* 0x7C */ s32 oidA;         /* SetGuardAimOids stores its first id, func_0020AD38 sets -1, PostGuardAimLoad resolves it (a transform of the guard) */
+    /* 0x7C */ s32 oidA;         /* SetGuardAimOids stores its first id, InitGuardAim sets -1, PostGuardAimLoad resolves it (a transform of the guard) */
     /* 0x80 */ s32 oidB;         /* SetGuardAimOids' second id (a second transform of the guard) */
     /* 0x84 */ s32 oidLabel;     /* SetGuardAimOids' third id: PostGuardAimLoad looks it up as a label of the animation (PeaFindAsegLabel) */
     u8 unknown_0x88[0x8];
     /* 0x90 */ QW vecRest;       /* PostGuardAimLoad: the rest vector PredictAsegEffect computes */
     /* 0xA0 */ struct XF *pxfA;       /* PostGuardAimLoad: the guard's transform for oidA */
     /* 0xA4 */ struct XF *pxfB;       /* PostGuardAimLoad: the guard's transform for oidB */
-    /* 0xA8 */ s32 field_0xA8;   /* func_0020AD38 sets 1 */
+    /* 0xA8 */ s32 field_0xA8;   /* InitGuardAim sets 1 */
     /* 0xAC */ struct STEPGUARD *pguard; /* PostGuardAimLoad: the nearest ancestor of class 0x38; the init, func_0020AF38, func_0020AF88, func_0020AFF0 and func_0020B060 pass it to ResetAnimref and BindAnimref as the owner */
     /* 0xB0 */ struct ANIMREF animref; /* ResetAnimref, BindAnimref, CloneAnimref take its address */
     /* 0xC0 */ struct ANIMREF *panimref; /* UpdateGuard; PostGuardAimLoad points it at animref unless the id is 0x2CC; func_0020C7D8 clears it */
@@ -181,7 +181,7 @@ struct SENSOR {
 #endif
     /* 0xE0 */ void *powner;     /* OnGuardAdd (26): the guard */
     /* 0xE4 */ struct OXA *poxa; /* OnGuardAdd (26): the guard's poxa */
-    /* 0xE8 */ void *pvolume;    /* func_00259D38 sets it; func_00208BE0 tests its grfo bit 60 and hands it to func_00227C90 */
+    /* 0xE8 */ void *pvolume;    /* func_00259D38 sets it; func_00208BE0 tests its grfo bit 60 and hands it to FVolumeContainsPoint */
     /* 0xEC */ s32 field_0xEC;   /* func_00259D48 sets it, func_00259D70 returns it */
     /* 0xF0 */ s32 fForce;       /* NNextSensorState: it senses the object at once; OnGuardRemove clears both */
     /* 0xF4 */ s32 fSuppress;    /* NNextSensorState: it senses nothing */

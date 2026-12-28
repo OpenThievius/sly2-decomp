@@ -5,7 +5,7 @@
 #include "sw.h"
 #include "splicebuiltins.h"
 struct CFrame;
-extern SW B_003DD490;
+extern SW g_sw;
 extern "C" {
 struct LO;
 LO *PloFindSwObject(SW *psw, int grffso, int oid, LO *ploContext, void *pownerContext);
@@ -30,7 +30,7 @@ extern "C" CRef func_001242B8(int carg, CRef *aref, CFrame *pframe)
     while (ppairId != 0) {
         PairHandle item(PpairNew());
         CRef *prefItem = &item.p->ref;
-        SW *psw = &B_003DD490;
+        SW *psw = &g_sw;
         int grffso = 5;
         if (ploContext != 0)
             grffso = 1;

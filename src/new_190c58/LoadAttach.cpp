@@ -7,7 +7,7 @@ extern "C" void SetCameraZoneForcedState(TN *ptn, int value);
 extern "C" void BuildPlainBlend(SLY *pjt, u8 *pblend, QW *pvec);
 extern "C" void PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL(RUNBLEND *prun);
 extern "C" void EnsureAsegBlendDynamic(SLY *pjt, int, int, u8 *pasegblA, int, int, int, u8 *pasegblB);
-extern "C" void func_001CC5E8(CARRYPART *pcarry, JT *pjt, void *ppasega);
+extern "C" void Carry_InitReach(CARRYPART *pcarry, JT *pjt, void *ppasega);
 
 extern "C" void LoadAttach(ATTACH *pattach)
 {
@@ -21,5 +21,5 @@ extern "C" void LoadAttach(ATTACH *pattach)
     PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL((RUNBLEND *)pattach->runB);
     EnsureAsegBlendDynamic(pattach->pjt, 0xC, 3, pattach->asegblA, 0, 0, 0, pattach->asegblB);
     SLY *pjt = pattach->pjt;
-    func_001CC5E8((CARRYPART *)pattach->carry, pjt, &pjt->field_0x1030);
+    Carry_InitReach((CARRYPART *)pattach->carry, pjt, &pjt->field_0x1030);
 }

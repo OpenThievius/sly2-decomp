@@ -7,7 +7,7 @@
 extern "C" {
 struct SO;
 void RecalcSwOxfFilterForObject(SW *world, SO *object);
-extern SW B_003DD490;
+extern SW g_sw;
 extern float g_2a5654;
 }
 
@@ -17,7 +17,7 @@ extern "C" void func_00180478(SOHITTURNER *psohit, SO *psoIgnore)
     if (psoIgnore != psohit->psoIgnore) {
         psohit->psoIgnore = psoIgnore;
         if (psohit->poxa->owner == psohit) {
-            RecalcSwOxfFilterForObject(&B_003DD490, psohit);
+            RecalcSwOxfFilterForObject(&g_sw, psohit);
         }
     }
     float dtTouch = psohit->dtTouch;

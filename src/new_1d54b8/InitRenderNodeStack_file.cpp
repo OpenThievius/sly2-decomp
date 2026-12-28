@@ -107,11 +107,11 @@ extern "C" MATRIX4 InvertMatrix4Affine(const MATRIX4 &);
 
 extern "C" VIFS g_2dea28;
 
-extern "C" SW B_003DD490;
+extern "C" SW g_sw;
 
-extern "C" DRAWENTRY *B_003D4A50;
+extern "C" DRAWENTRY *g_pdrawentryNext;
 
-extern "C" DRAWENTRY B_003B3980[0x2000];
+extern "C" DRAWENTRY g_adrawentry[0x2000];
 
 // A DMA cnt tag: cqw quadwords of data follow in the stream.
 static inline void AddDmaCnt(VIFS *pvifs, int cqw)
@@ -251,12 +251,12 @@ extern "C" void RenderGlobsetTree(void *pstack, GLOBSET *pglobset)
             psaa->Update();
         }
     }
-    if (pglobset->field_0x4C != B_003DD490.frame) {
+    if (pglobset->field_0x4C != g_sw.frame) {
         func_001681F8(pglobset);
     }
     cploDeferred = 0;
     PushRenderNode(pstack, (u32)pglobset->abndnode);
-    int grfPass = B_002DDF40.field_0x14;
+    int grfPass = g_cm.field_0x14;
     RTB *prtb;
     while ((prtb = PopRenderNode(pstack)) != 0) {
         for (u32 irte = 0; irte < 4; irte++) {
@@ -265,10 +265,10 @@ extern "C" void RenderGlobsetTree(void *pstack, GLOBSET *pglobset)
             if (kindEntry == -1) {
                 continue;
             }
-            LoadCullSphere(&B_002DDF40, prte->radius, ((const VectorHolder *)prte)->m_q, prte->sRadius);
+            LoadCullSphere(&g_cm, prte->radius, ((const VectorHolder *)prte)->m_q, prte->sRadius);
             do { } while (0);  // steered: the frustum rows get their own base address, apart from the MRD ratio's; honest best 5
-            LoadCullCamera(*(const QW *)&B_002DDF40.anormalFrustrumTranspose[0], *(const QW *)&B_002DDF40.anormalFrustrumTranspose[1],
-                           *(const QW *)&B_002DDF40.anormalFrustrumTranspose[2], B_002DDF40.mat.row[3]);
+            LoadCullCamera(*(const QW *)&g_cm.anormalFrustrumTranspose[0], *(const QW *)&g_cm.anormalFrustrumTranspose[1],
+                           *(const QW *)&g_cm.anormalFrustrumTranspose[2], g_cm.mat.row[3]);
             RunCull();
             if ((prte->bits.grf & grfPass) == 0) {
                 continue;
@@ -293,10 +293,10 @@ extern "C" void RenderGlobsetTree(void *pstack, GLOBSET *pglobset)
                 if ((word & (1L << 50)) != 0) {
                     break;
                 }
-                if (B_003D4A50 - B_003B3980 >= sizeof(B_003B3980) / sizeof(B_003B3980[0])) {
+                if (g_pdrawentryNext - g_adrawentry >= sizeof(g_adrawentry) / sizeof(g_adrawentry[0])) {
                     break;
                 }
-                DRAWENTRY *pdrawentry = B_003D4A50++;
+                DRAWENTRY *pdrawentry = g_pdrawentryNext++;
                 int kind = RteRecordKind(word);
                 pdrawentry->kind = kind;
                 StoreLaneXWordMoved(&pdrawentry->zSort, SquaredLength(posView));
@@ -336,10 +336,10 @@ extern "C" void RenderGlobsetTree(void *pstack, GLOBSET *pglobset)
                 if (prte->bits.fHidden) {
                     break;
                 }
-                if (B_003D4A50 - B_003B3980 >= sizeof(B_003B3980) / sizeof(B_003B3980[0])) {
+                if (g_pdrawentryNext - g_adrawentry >= sizeof(g_adrawentry) / sizeof(g_adrawentry[0])) {
                     break;
                 }
-                DRAWENTRY *pdrawentry = B_003D4A50++;
+                DRAWENTRY *pdrawentry = g_pdrawentryNext++;
                 pdrawentry->kind = RteRecordKind(prte->word);
                 if (uVisible < 1.0f) {
                     switch (RteRecordKind(prte->word)) {
@@ -390,7 +390,7 @@ extern "C" void RenderGlobsetTree(void *pstack, GLOBSET *pglobset)
                 AddUnpack(&g_2dea28, 8, &vecFade, 1);
                 int kind = RteRecordKind(prte->word);
                 if (kind == 7 || kind == 8) {
-                    float sRadius = prte->radius + B_002DDF40.sRadiusNearClip;
+                    float sRadius = prte->radius + g_cm.sRadiusNearClip;
                     float sDistance = LaneXMoved(SquaredLength(posView));
                     int fInside = sDistance < sRadius * sRadius;
                     AddUnpackWords(&g_2dea28, 0x6001C012, &fInside, 1);
@@ -430,7 +430,7 @@ void RemoveAloFromRenderTree(SO *pso) {
 }
 }
 
-extern "C" SW B_003DD490;
+extern "C" SW g_sw;
 
 extern "C" float GMaxAxisScale(MATRIX4 *pmat);
 
@@ -452,7 +452,7 @@ extern "C" void AddAloToRenderTree(SO *pso)
     QW posCenter = TransformPoint(center, row0, row1, row2, row3);
     mat.row[3] = row3;
     float scale = GMaxAxisScale(&mat);
-    RTE *prte = AddSphereToRenderTree_1D6378(scale * pso->globset.radius, pso->radius, &B_003DD490, posCenter, pso->grfoBytes.grfzon);
+    RTE *prte = AddSphereToRenderTree_1D6378(scale * pso->globset.radius, pso->radius, &g_sw, posCenter, pso->grfoBytes.grfzon);
     pso->prte = prte;
     if (prte != 0) {
         prte->bits.kind = 4;
@@ -550,37 +550,37 @@ extern "C" RTE *AddSphereToRenderTree(SW *psw, QW pos, int grf, float radius, fl
 
 extern "C" {
 
-extern s32 B_002DD2E0;
+extern s32 g_cinitSlotheapPair;
 
-extern s32 B_002DD2E4;
+extern s32 g_cinitSlotheapVarb;
 
-extern s32 B_002DD2E8;
+extern s32 g_cinitSlotheapFrame;
 
-extern s32 B_002DD2EC;
+extern s32 g_cinitSlotheapProc;
 
-extern s32 B_002DD2F0;
+extern s32 g_cinitSlotheapSidebag;
 
-extern s32 B_002DD2F4;
+extern s32 g_cinitSlotheapMethod;
 
 void StaticInitSlotheaps_1d66f0(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+        if (++g_cinitSlotheapPair == 1) {
+            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);
         }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapVarb == 1) {
+            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+        if (++g_cinitSlotheapFrame == 1) {
+            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, 0x10);
         }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapProc == 1) {
+            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+        if (++g_cinitSlotheapSidebag == 1) {
+            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+        if (++g_cinitSlotheapMethod == 1) {
+            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

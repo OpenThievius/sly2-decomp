@@ -19,13 +19,13 @@ void UpdateSo(SO *);
 float atan2f(float, float);
 void SetSmaGoal__FP3SMA3OID(SMA *, int);
 void UpdateVehicleAi(VEHICLE *);
-void func_001D2150(VEHICLE *);
+void UpdateVehicleInput(VEHICLE *);
 float RadNormalize__Ff(float);
 QW ComputePolarOffset(float, float, float);
 QW ConvertXfVec(XF *, XF *, QW);
 float GLimitLm__FP2LMf(LM *, float);
 struct LOOKATGOAL;
-void func_0012D108(LOOKATGOAL *plookat, QW pos);
+void SetAct1Target(LOOKATGOAL *plookat, QW pos);
 float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
 struct LO;
 s128 PosLoWorld(LO *plo);
@@ -76,7 +76,7 @@ extern "C" void UpdateVehicle(VEHICLE *pvehicle)
         pvehicle->headingGoal = pvehicle->heading;
         break;
     case VEHICLESTATE_Driven:
-        func_001D2150(pvehicle);
+        UpdateVehicleInput(pvehicle);
         break;
     case VEHICLESTATE_Ai:
         UpdateVehicleAi(pvehicle);
@@ -99,7 +99,7 @@ extern "C" void UpdateVehicle(VEHICLE *pvehicle)
         float rad = GLimitLm__FP2LMf(&paxle->lmTurn, atan2f(LaneYInGeneralRegister(dir), LaneX(dir)));
         VECTORQW angles;
         angles.q = VectorFromFloats3(0.0f, 0.0f, rad);
-        func_0012D108((LOOKATGOAL *)paxle->pact, angles.q);
+        SetAct1Target((LOOKATGOAL *)paxle->pact, angles.q);
     }
 
     for (int iwheel = 0; iwheel < pvehicle->cwheel; iwheel++) {
@@ -160,7 +160,7 @@ extern "C" void UpdateVehicle(VEHICLE *pvehicle)
         ACT *pact = (ACT *)pgun->pact;
         VectorHolder angles;
         angles = VectorHolderFromFloats3(0.0f, -pgun->rad, 0.0f);
-        func_0012D108((LOOKATGOAL *)pact, angles.m_q);
+        SetAct1Target((LOOKATGOAL *)pact, angles.m_q);
     }
 
     if (pvehicle->pamb != 0) {

@@ -10,7 +10,7 @@
 
 #include "crefboxes.h"
 
-extern "C" SLOTHEAP B_00452188, B_004521A0, B_004521B8, B_004521D0, B_004521E8;
+extern "C" SLOTHEAP g_slotheapVectorBox, g_slotheapMatrixBox, g_slotheapClqBox, g_slotheapLmBox, g_slotheapSmpBox;
 
 // Sets the tag and gives a boxed kind a fresh box (crefboxes.h) from its slot heap, with a count of one; the other kinds get an empty
 // payload.
@@ -19,35 +19,35 @@ void CRef::SetTag(TAGK tagk)
     m_tagk = tagk;
     switch (tagk) {
     case TAGK_Vector: {
-        VECTORBOX *pbox = (VECTORBOX *)PvAllocSlotheapImpl(&B_00452188);
+        VECTORBOX *pbox = (VECTORBOX *)PvAllocSlotheapImpl(&g_slotheapVectorBox);
         pbox->cref = 0;
         m_tag.m_pvector = &pbox->vector;
         pbox->cref += 1;
         break;
     }
     case TAGK_Matrix: {
-        MATRIXBOX *pbox = (MATRIXBOX *)PvAllocSlotheapImpl(&B_004521A0);
+        MATRIXBOX *pbox = (MATRIXBOX *)PvAllocSlotheapImpl(&g_slotheapMatrixBox);
         pbox->cref = 0;
         m_tag.m_pmatrix = &pbox->matrix;
         pbox->cref += 1;
         break;
     }
     case TAGK_Clq: {
-        CLQBOX *pbox = (CLQBOX *)PvAllocSlotheapImpl(&B_004521B8);
+        CLQBOX *pbox = (CLQBOX *)PvAllocSlotheapImpl(&g_slotheapClqBox);
         pbox->cref = 0;
         m_tag.m_pclq = &pbox->clq;
         pbox->cref += 1;
         break;
     }
     case TAGK_Lm: {
-        LMBOX *pbox = (LMBOX *)PvAllocSlotheapImpl(&B_004521D0);
+        LMBOX *pbox = (LMBOX *)PvAllocSlotheapImpl(&g_slotheapLmBox);
         pbox->cref = 0;
         m_tag.m_plm = &pbox->lm;
         pbox->cref += 1;
         break;
     }
     case TAGK_Smp: {
-        SMPBOX *pbox = (SMPBOX *)PvAllocSlotheapImpl(&B_004521E8);
+        SMPBOX *pbox = (SMPBOX *)PvAllocSlotheapImpl(&g_slotheapSmpBox);
         pbox->cref = 0;
         m_tag.m_psmp = &pbox->smp;
         pbox->cref += 1;
@@ -62,17 +62,17 @@ void CRef::SetTag(TAGK tagk)
 
 extern "C" {
 
-extern s32 B_002DD2E0;
+extern s32 g_cinitSlotheapPair;
 
-extern s32 B_002DD2E4;
+extern s32 g_cinitSlotheapVarb;
 
-extern s32 B_002DD2E8;
+extern s32 g_cinitSlotheapFrame;
 
-extern s32 B_002DD2EC;
+extern s32 g_cinitSlotheapProc;
 
-extern s32 B_002DD2F0;
+extern s32 g_cinitSlotheapSidebag;
 
-extern s32 B_002DD2F4;
+extern s32 g_cinitSlotheapMethod;
 
 extern s32 B_002DD300;
 
@@ -84,50 +84,50 @@ extern s32 B_002DD30C;
 
 extern s32 B_002DD310;
 
-extern struct SLOTHEAP B_00452188;
+extern struct SLOTHEAP g_slotheapVectorBox;
 
-extern struct SLOTHEAP B_004521A0;
+extern struct SLOTHEAP g_slotheapMatrixBox;
 
-extern struct SLOTHEAP B_004521B8;
+extern struct SLOTHEAP g_slotheapClqBox;
 
-extern struct SLOTHEAP B_004521D0;
+extern struct SLOTHEAP g_slotheapLmBox;
 
-extern struct SLOTHEAP B_004521E8;
+extern struct SLOTHEAP g_slotheapSmpBox;
 
 void StaticInitializeRefSlotheaps(s32 fInit, s32 nEvent) {
     if ((nEvent == 0xFFFF) && (fInit != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+        if (++g_cinitSlotheapPair == 1) {
+            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);
         }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapVarb == 1) {
+            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+        if (++g_cinitSlotheapFrame == 1) {
+            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, 0x10);
         }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapProc == 1) {
+            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+        if (++g_cinitSlotheapSidebag == 1) {
+            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+        if (++g_cinitSlotheapMethod == 1) {
+            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, 0x10);
         }
         if (++B_002DD300 == 1) {
-            CreateSlotheapSwAlign(&B_00452188, sizeof(VECTORBOX), 0x100, 0x10);
+            CreateSlotheapSwAlign(&g_slotheapVectorBox, sizeof(VECTORBOX), 0x100, 0x10);
         }
         if (++B_002DD304 == 1) {
-            CreateSlotheapSwAlign(&B_004521A0, sizeof(MATRIXBOX), 0x100, 0x10);
+            CreateSlotheapSwAlign(&g_slotheapMatrixBox, sizeof(MATRIXBOX), 0x100, 0x10);
         }
         if (++B_002DD308 == 1) {
-            CreateSlotheapSwAlign(&B_004521B8, sizeof(CLQBOX), 0x40, 0x10);
+            CreateSlotheapSwAlign(&g_slotheapClqBox, sizeof(CLQBOX), 0x40, 0x10);
         }
         if (++B_002DD30C == 1) {
-            CreateSlotheapSwAlign(&B_004521D0, sizeof(LMBOX), 0x40, 0x10);
+            CreateSlotheapSwAlign(&g_slotheapLmBox, sizeof(LMBOX), 0x40, 0x10);
         }
         if (++B_002DD310 == 1) {
-            CreateSlotheapSwAlign(&B_004521E8, sizeof(SMPBOX), 0x20, 0x10);
+            CreateSlotheapSwAlign(&g_slotheapSmpBox, sizeof(SMPBOX), 0x20, 0x10);
         }
     }
 }

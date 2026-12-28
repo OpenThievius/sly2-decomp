@@ -25,7 +25,7 @@ void func_001CC1F8(CARRYPART *, QW, float *, int, float);
 void func_001CC168(CARRYPART *, QW, float *, int, float);
 MATRIX3Q ConvertXfMat(XF *pxfFrom, XF *pxfTo, const MATRIX3Q *pmat);
 QW DecomposeRotateMatrixEuler(QW *);
-void func_0012D108(LOOKATGOAL *plookat, QW pos);
+void SetAct1Target(LOOKATGOAL *plookat, QW pos);
 void SeekAsega(ASEGA *, int, float, float);
 void ReblendAsegbl(ASEGBL *pasegbl);
 void SetStepRadTargetDir(void *, QW);
@@ -79,7 +79,7 @@ extern "C" void func_001CC2E8(CARRYPART *pcarry)
         rot2[0] = inParent.row[0];
         rot2[1] = inParent.row[1];
         rot2[2] = inParent.row[2];
-        func_0012D108((LOOKATGOAL *)pcarry->actLook, DecomposeRotateMatrixEuler(rot2));
+        SetAct1Target((LOOKATGOAL *)pcarry->actLook, DecomposeRotateMatrixEuler(rot2));
     } else {
         MinimizeRange__FPFPvf_fPvffffPfT6(Carry_SDistStartCurves, &probe, &u, &sDist, 0.5f, 0.1f, 0.0f, 1.0f);
         func_001CC168(pcarry, probe.posFlat, &gBlend, 0, u);

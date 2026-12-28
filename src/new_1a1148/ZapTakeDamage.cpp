@@ -36,9 +36,9 @@ struct HITFX;
 struct HITFXDEF;
 struct LO;
 HITFX *PhitfxSpawn(HITFXDEF *pdef, QW pos, LO *ploTarget);
-extern DIFFICULTY B_002DE578;
-extern char B_002DEB30[];
-extern SW B_003DD490;
+extern DIFFICULTY g_difficulty;
+extern char g_jobmgr[];
+extern SW g_sw;
 extern QW D_002BFB10;
 extern QW g_2a2dd0;
 extern const PMFCONSTANT D_002A6768;
@@ -72,7 +72,7 @@ extern "C" int ZapTakeDamage(JTZAP *pzap, ZPD *pzpd)
         else if (pzap->flash == 1)
             dhealth = 0;
         else
-            dhealth = SFromCrvlU__FP4CRVLf(&B_002DE578, pzpd->dhealth);
+            dhealth = SFromCrvlU__FP4CRVLf(&g_difficulty, pzpd->dhealth);
         if (pzpd->grftak == 0x100000) {
             if (*pzap->phealth + dhealth > 0) {
                 if (pzap->flash != 1) {
@@ -82,7 +82,7 @@ extern "C" int ZapTakeDamage(JTZAP *pzap, ZPD *pzpd)
                 *pzap->phealth += dhealth;
                 if (pzap->pasegHit)
                     ApplyAsegToHandle(pzap->pasegHit, pzap->pjt, 1, &pzap->pasegaHandle, 0.0f, 1.0f);
-                PhitfxSpawn(B_003DD490.phitfxdef2C8, PosLoWorld(pzap->pjt), pzap->pjt);
+                PhitfxSpawn(g_sw.phitfxdef2C8, PosLoWorld(pzap->pjt), pzap->pjt);
                 return 1;
             }
             zpd = *pzpd;
@@ -99,7 +99,7 @@ extern "C" int ZapTakeDamage(JTZAP *pzap, ZPD *pzpd)
     pzap->pjt->SetMode(3);
     if (pzap->pjt->plootHeld && (pzap->pjt->plootHeld->plootdefSel->fDropOnHit || *pzap->phealth + dhealth <= 0))
         DropJtLoot(pzap->pjt);
-    bevy_camera_follow_activity(B_002DEB30, 0xF, pzpd->ptarget);
+    bevy_camera_follow_activity(g_jobmgr, 0xF, pzpd->ptarget);
     pzap->zpd = *pzpd;
     pzap->zpd.dhealth = dhealth;
     SetZapContinuation(pzap, PMF_ARG(D_002A6768, D_002A6768.value));
@@ -172,6 +172,6 @@ extern "C" int ZapTakeDamage(JTZAP *pzap, ZPD *pzpd)
         SetZapContinuation(pzap, PMF_ARG(D_002A6770, D_002A6770.value));
         break;
     }
-    PhitfxSpawn(B_003DD490.phitfxdef2C8, PosLoWorld(pzap->pjt), pzap->pjt);
+    PhitfxSpawn(g_sw.phitfxdef2C8, PosLoWorld(pzap->pjt), pzap->pjt);
     return 1;
 }

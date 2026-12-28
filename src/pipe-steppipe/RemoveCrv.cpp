@@ -3,7 +3,7 @@
 #include "crv.h"
 #include "dl.h"
 
-extern SW B_003DD490;
+extern SW g_sw;
 
 extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 extern "C" {
@@ -12,6 +12,6 @@ void RemoveAloHierarchy(LO *plo);
 
 void RemoveCrv(struct CRV *crv) {
     RemoveAloHierarchy(crv);
-    RemoveDlEntry(&B_003DD490.dlCrv, crv);
+    RemoveDlEntry(&g_sw.dlCrv, crv);
 }
 }

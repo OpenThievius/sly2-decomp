@@ -7,7 +7,7 @@ void SetGuardGrfsgs(STEPGUARD *, u64);
 int FIsSgsInGrfsgs(s64 grfsgs, int sgs);
 u64 GrfsgsFromSgs(int);
 extern "C" void bevy_camera_follow_activity(void *mgr, int event, void *arg);
-extern char B_002DEB30[];
+extern char g_jobmgr[];
 extern ENTRY D_002C3D98[];
 }
 extern "C" void AddGuardSgs(STEPGUARD *pguard, int sgs)
@@ -21,6 +21,6 @@ extern "C" void AddGuardSgs(STEPGUARD *pguard, int sgs)
     pguard->HandleSpliceEvent(7, 0, 2, (sptr)argv, 0);
     for (unsigned index = 0; index < 2; index++) {
         if (FIsSgsInGrfsgs(grfNew, D_002C3D98[index].sgs))
-            bevy_camera_follow_activity(B_002DEB30, D_002C3D98[index].activity, pguard);
+            bevy_camera_follow_activity(g_jobmgr, D_002C3D98[index].activity, pguard);
     }
 }

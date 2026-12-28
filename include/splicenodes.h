@@ -5,14 +5,14 @@
    lists every field its readers show, pointers as pointers, so its host size is right. The pair, varb and sidebag are timedcall.h's
    and sidebag.h's; the method, the frame and the procedure are here:
 
-   - CMethod, 0x14 bytes, heap B_00452170 (PmethodNew 0x259C18; 0x2560C8 sets the count and links it, 0x256120 unlinks it, CRef_Destruct drops
+   - CMethod, 0x14 bytes, heap g_slotheapMethod (PmethodNew 0x259C18; 0x2560C8 sets the count and links it, 0x256120 unlinks it, CRef_Destruct drops
      the count): RefGetPeopid (0x1FFD98) fills the object at 0x8, the method's function at 0xC and its argument count at 0x10 from an
      option record of grf 1 (eopid.h: set.pfnMethod, load.cArg).
-   - CProc, 0x1C bytes, heap B_00452120 (PprocNew clears 0x8, 0x14 and 0x18): RefEvalLambda (0x127068) sets the frame at 0x8
+   - CProc, 0x1C bytes, heap g_slotheapProc (PprocNew clears 0x8, 0x14 and 0x18): RefEvalLambda (0x127068) sets the frame at 0x8
      (CFramePtr_Assign), the formals at 0x14 and the code at 0x18 (PairHandle_Assign), the count of required arguments at 0xC and
      whether the last formal takes the rest at 0x10; CProc_DeletingDestructor releases 0x18, 0x14 and 0x8.
 
-   - CFrame, 0x28 bytes, heap B_004520F8 (PframeNew 0x256DD0: InitFrameNode sets the count and links it, then it clears the four parents
+   - CFrame, 0x28 bytes, heap g_slotheapFrame (PframeNew 0x256DD0: InitFrameNode sets the count and links it, then it clears the four parents
      and the first varb; the slot comes zeroed from PvAllocSlotheapImpl's memset, so the count of parents and the two flags start at 0).
      CFrame_AddParent (0x127B40) bumps the count of parents at 0x8 and assigns the parent at 0xC + 4 * count, CFrame_RemoveParent
      (0x127B70) and PframeClone (0x127E90) walk them; CFrame_RefAddBinding (0x127C00) pushes a varb on the list at 0x1C, which

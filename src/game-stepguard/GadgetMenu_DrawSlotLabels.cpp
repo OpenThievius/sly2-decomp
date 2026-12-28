@@ -15,7 +15,7 @@ struct PO;
 PO *PpoSwFocusBase(SW *psw);
 CMOVIETEXT *InitMovieText(CMOVIETEXT *, const char *, float);
 void CMovieText_Draw(CMOVIETEXT *, CTextBox *, int);
-extern SW B_003DD490;
+extern SW g_sw;
 extern const char *D_002C3268[];
 extern float D_002C3264;
 }
@@ -41,7 +41,7 @@ extern "C" void GadgetMenu_DrawSlotLabels(GADGETMENU *self)
 {
     if (self->pblot == 0 || IsBlotMovieDrawn(self->pblot) == 0)
         return;
-    JT *pfocus = (JT *)PpoSwFocusBase(&B_003DD490);
+    JT *pfocus = (JT *)PpoSwFocusBase(&g_sw);
     if (pfocus == 0 || FIsBasicDerivedFrom(pfocus, CID_JT) == 0)
         return;
     for (int ientry = 0; ientry < self->cgme; ientry++) {

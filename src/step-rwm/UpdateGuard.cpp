@@ -10,7 +10,7 @@ extern "C" void UpdateGuardSensor(STEPGUARD *);
 struct ANIMREF;
 extern "C" int FDoneAnimref(ANIMREF *ref);
 struct AIMSTATE;
-extern "C" void func_0020AB68(STEPGUARD *pguard, AIMSTATE *paimstate, int lookFrom, QW vecLook);
+extern "C" void SetGuardAimState(STEPGUARD *pguard, AIMSTATE *paimstate, int lookFrom, QW vecLook);
 extern "C" void func_0020ACC0(STEPGUARD *);
 extern "C" void UpdateFallCheck(FALLCHECK *);
 extern "C" void UpdateGuardDamage(GUARDDAMAGE *);
@@ -27,7 +27,7 @@ extern "C" void UpdateGuard(STEPGUARD *pguard)
     UpdateGuardModeTimeout(pguard);
     UpdateGuardSensor(pguard);
     if (pguard->paimstate != 0 && FDoneAnimref(pguard->paimstate->panimref))
-        func_0020AB68(pguard, 0, 0, g_2a2dd0);
+        SetGuardAimState(pguard, 0, 0, g_2a2dd0);
     if (pguard->pact != 0)
         func_0020ACC0(pguard);
     if (pguard->fActionDone != 0)

@@ -64,7 +64,7 @@ extern "C" QW bevy_camera_follow_track_heading_weight(LO *from, LO *to, QW vecto
 
 extern "C" void func_00136530(BENTLEY *, int);
 
-extern "C" void func_001A58D0(LO *, LO *, int);
+extern "C" void AttachLo(LO *, LO *, int);
 
 /* Throws the carried object with the arc's velocity; Bentley only if he is in state 8 */
 extern "C" void CarryThrow_Launch(CARRYTHROW *pcarry)
@@ -75,7 +75,7 @@ extern "C" void CarryThrow_Launch(CARRYTHROW *pcarry)
             goto done;
         func_00136530((BENTLEY *)pso, 1);
     } else {
-        func_001A58D0(pso, 0, 3);
+        AttachLo(pso, 0, 3);
         SetSoCnstrForce(pcarry->pso, 0);
         SetSoCnstrTorque(pcarry->pso, 0);
     }
@@ -123,7 +123,7 @@ extern "C" BENTLEY *g_2dd5bc;
 
 extern "C" CLOCK g_2dded0;
 
-extern "C" SW B_003DD490;
+extern "C" SW g_sw;
 
 extern "C" QW g_2a2dd0;
 
@@ -175,7 +175,7 @@ extern "C" void CarryThrow_SetState(CARRYTHROW *pcarry, int state)
     int statePrev = pcarry->state;
     pcarry->state = state;
     pcarry->tState = g_2dded0.t;
-    RecalcSwOxfFilterForObject(&B_003DD490, pcarry->pjtOwner);
+    RecalcSwOxfFilterForObject(&g_sw, pcarry->pjtOwner);
     switch (pcarry->state) {
     case CARRYTHROWS_Nil:
         SetStepRadTarget((STEP *)pcarry->pjtOwner, RadYawSo(pcarry->pjtOwner));
@@ -207,7 +207,7 @@ extern "C" void CarryThrow_SetState(CARRYTHROW *pcarry, int state)
                 if (FIsBasicDerivedFrom(pso, 0x64)) {
                     ((GADGETOBJ *)pcarry->pso)->SetState(4);
                 } else {
-                    func_001A58D0(pcarry->pso, 0, 0xF);
+                    AttachLo(pcarry->pso, 0, 0xF);
                     FadeAloOut(0.25f, pcarry->pso);
                 }
             }
@@ -269,54 +269,54 @@ extern "C" void CarryThrow_SetState(CARRYTHROW *pcarry, int state)
     RetractSmaRef((SMA **)&pcarry->pjtOwner->field_0x1034);
     ApplyAsegToHandle((ASEG *)paseg, (ALO *)pcarry->pjtOwner, 0.0f, 1.0f, grfapl, (ASEGA **)&pcarry->pjtOwner->field_0x1030);
     pcarry->pjtOwner->Slot90();
-    RecalcSwOxfFilterForObject(&B_003DD490, pcarry->pjtOwner);
+    RecalcSwOxfFilterForObject(&g_sw, pcarry->pjtOwner);
 }
 
 extern "C" {
 
-extern s32 B_002DD2E0;
+extern s32 g_cinitSlotheapPair;
 
-extern s32 B_002DD2E4;
+extern s32 g_cinitSlotheapVarb;
 
-extern s32 B_002DD2E8;
+extern s32 g_cinitSlotheapFrame;
 
-extern s32 B_002DD2EC;
+extern s32 g_cinitSlotheapProc;
 
-extern s32 B_002DD2F0;
+extern s32 g_cinitSlotheapSidebag;
 
-extern s32 B_002DD2F4;
+extern s32 g_cinitSlotheapMethod;
 
 void func_00220BE8(s32 initializeP, s32 priority) {
     if ((priority == 0xFFFF) && (initializeP != 0)) {
-        s32 count = B_002DD2E0 + 1;
-        B_002DD2E0 = count;
+        s32 count = g_cinitSlotheapPair + 1;
+        g_cinitSlotheapPair = count;
         if (count == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);
         }
-        count = B_002DD2E4 + 1;
-        B_002DD2E4 = count;
+        count = g_cinitSlotheapVarb + 1;
+        g_cinitSlotheapVarb = count;
         if (count == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, 0x10);
         }
-        count = B_002DD2E8 + 1;
-        B_002DD2E8 = count;
+        count = g_cinitSlotheapFrame + 1;
+        g_cinitSlotheapFrame = count;
         if (count == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, 0x10);
         }
-        count = B_002DD2EC + 1;
-        B_002DD2EC = count;
+        count = g_cinitSlotheapProc + 1;
+        g_cinitSlotheapProc = count;
         if (count == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, 0x10);
         }
-        count = B_002DD2F0 + 1;
-        B_002DD2F0 = count;
+        count = g_cinitSlotheapSidebag + 1;
+        g_cinitSlotheapSidebag = count;
         if (count == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        count = B_002DD2F4 + 1;
-        B_002DD2F4 = count;
+        count = g_cinitSlotheapMethod + 1;
+        g_cinitSlotheapMethod = count;
         if (count == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

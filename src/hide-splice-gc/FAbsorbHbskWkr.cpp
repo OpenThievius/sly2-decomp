@@ -4,7 +4,7 @@
 #include "jt.h"
 #include "binoc.h"
 extern "C" int FAbsorbSoWkr(SO *, WKR *);
-extern "C" char B_003DD490;
+extern "C" char g_sw;
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
 extern "C" struct HITFX *SpawnSwHitFx(void *, int, QW, HBSK *);
@@ -16,7 +16,7 @@ extern "C" int FAbsorbHbskWkr(HBSK *phbsk, WKR *pwkr)
         return 0;
     if (phbsk->hbsks != 3) {
         if ((pwkr->flags & 8) != 0) {
-            SpawnSwHitFx(&B_003DD490, 0, PosLoWorld(phbsk), phbsk);
+            SpawnSwHitFx(&g_sw, 0, PosLoWorld(phbsk), phbsk);
             JT *pjt = phbsk->pjt;
             if (pjt != 0) {
                 SetBinocState(pjt->PvBinoc(), BINOCS_Nil);

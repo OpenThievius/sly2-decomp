@@ -12,13 +12,13 @@ SENSORENTRY *PentryFindSensorLo(SENSOR *psensor, LO *plo);
 struct LO;
 s128 PosLoWorld(LO *plo);
 int FHitFxCoversPos(HITFX *, QW);
-int func_00227C90(VOLUME *, QW);
+int FVolumeContainsPoint(VOLUME *, QW);
 void bevy_camera_follow_push_out(void *, QW, QW, void *, OXA *, int *, int *);
 void *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int, QW, QW, int, int, int);
 struct OXA;
 struct GEOM;
 s32 FFilterOxaBasic(OXA *poxaIgnore, GEOM *pgeom);
-extern char B_003DD490[];
+extern char g_sw[];
 }
 extern "C" int func_00208BE0(STEPGUARD *guard, HITFX *phitfx)
 {
@@ -43,10 +43,10 @@ extern "C" int func_00208BE0(STEPGUARD *guard, HITFX *phitfx)
     LO *pvolume = (LO *)guard->psensor->pvolume;
     if (pvolume == 0) return 0;
     if (((pvolume->grfo >> 60) & 1) == 0) return 0;
-    if (func_00227C90((VOLUME *)pvolume, posHitfx) == 0) return 0;
+    if (FVolumeContainsPoint((VOLUME *)pvolume, posHitfx) == 0) return 0;
     struct { char frame[4]; int cpso; int apso; } l;
     CStackFrame_Construct(&l);
-    bevy_camera_follow_push_out(B_003DD490, posGuard, posHitfx, (void *)FFilterOxaBasic, guard->poxa, &l.cpso, &l.apso);
+    bevy_camera_follow_push_out(g_sw, posGuard, posHitfx, (void *)FFilterOxaBasic, guard->poxa, &l.cpso, &l.apso);
     if (PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(0, posGuard, posHitfx, l.cpso, l.apso, 0) != 0) {
         CStackFrame_Destructor(&l, 2);
         return 0;

@@ -9,12 +9,12 @@ struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 int FIsGuardInSgs(STEPGUARD *, int);
 int FIsGuardSpecialClass(STEPGUARD *);
-GOALA9 *func_00205458(STEPGUARD *, int);
+GOALA9 *FindStepGoal(STEPGUARD *, int);
 int FCanSetGuardMode(STEPGUARD *guard, int mode)
 {
     if (mode == -1) return 1;
     if (FIsGuardInSgs(guard, 7) != 0) return 0;
-    GOALA9 *pgoal = func_00205458(guard, GOALCID_Script);
+    GOALA9 *pgoal = FindStepGoal(guard, GOALCID_Script);
     if (pgoal != 0 && pgoal->field_0x4C != 0) return 0;
     switch (mode - 8) {
     case 0:

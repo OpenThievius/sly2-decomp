@@ -2,9 +2,9 @@
 #include "jtview.h"
 
 void Goal_Deactivate(struct GOALPARTNERFOLLOW *pgoal);
-void func_00145B18(struct GOALPARTNERFOLLOW *pgoal, s32 state);
+void GoalPartnerFollow_SetState(struct GOALPARTNERFOLLOW *pgoal, s32 state);
 
 void func_001450B0(struct GOALPARTNERFOLLOW *pgoal) {
     Goal_Deactivate(pgoal);
-    func_00145B18(pgoal, GOALPARTNERFOLLOWSTATE_Nil);
+    GoalPartnerFollow_SetState(pgoal, GOALPARTNERFOLLOWSTATE_Nil);
 }

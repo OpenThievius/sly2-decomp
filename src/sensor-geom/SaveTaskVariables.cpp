@@ -12,23 +12,23 @@ extern "C" void SaveTaskVariables(TASK *task)
         return;
     SAVEPATH *pathEnter = &task->pathEnter;
     if (pathEnter->csym != 0) {
-        B_003D4A60.SetInt(pathEnter, task->cEnter);
+        g_savedata.SetInt(pathEnter, task->cEnter);
     }
     SAVEPATH *pathComplete = &task->pathComplete;
     if (pathComplete->csym != 0) {
-        B_003D4A60.SetInt(pathComplete, task->cComplete);
+        g_savedata.SetInt(pathComplete, task->cComplete);
     }
     SAVEPATH *pathSave = &task->pathSave;
     if (pathSave->csym != 0) {
-        B_003D4A60.SetBool(pathSave, FTaskComplete(task) != 0);
+        g_savedata.SetBool(pathSave, FTaskComplete(task) != 0);
     }
     SAVEPATH *pathState = &task->pathState;
     if (pathState->csym != 0) {
-        B_003D4A60.SetInt(pathState, task->state);
+        g_savedata.SetInt(pathState, task->state);
     }
     SAVEPATH *pathForced = &task->pathForced;
     if (pathForced->csym != 0) {
-        B_003D4A60.SetBool(pathForced, 0);
+        g_savedata.SetBool(pathForced, 0);
     }
     if (task->job != 0)
         SaveJobVariables(task->job);

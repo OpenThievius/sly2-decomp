@@ -4,7 +4,7 @@
 struct SW;
 extern "C" {
 int FSwLoadBusy(struct SW *psw);
-extern SW B_003DD490;
+extern SW g_sw;
 
 s32 FTaskRunning(TASK *task) {
     if (task->field_0x50 != 0) {
@@ -17,6 +17,6 @@ s32 FTaskRunning(TASK *task) {
     if (cause == 3) {
         return 0;
     }
-    return FSwLoadBusy(&B_003DD490) == 0;
+    return FSwLoadBusy(&g_sw) == 0;
 }
 }

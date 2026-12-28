@@ -13,7 +13,7 @@
 #include "stepguard.h"
 #ifndef __mips__
 #include "sw.h"
-extern SW B_003DD490;
+extern SW g_sw;
 #endif
 
 /* The difficulty adapts to "suck", how badly the player is doing, from 0 to 1. A DIFFICULTY's parameters: */
@@ -61,9 +61,9 @@ extern "C" void func_00154A80(DIFFICULTY *difficulty)
 #include "job.h"
 
 #ifdef __mips__
-extern JOB *B_003E0F9C; // B_003DD490.pjobCurrent
+extern JOB *g_sw_pjobCurrent; // g_sw.pjobCurrent
 #else
-#define B_003E0F9C (*(JOB * *)&B_003DD490.pjobCurrent)
+#define g_sw_pjobCurrent (*(JOB * *)&g_sw.pjobCurrent)
 #endif
 
 extern "C" {
@@ -76,18 +76,18 @@ void AddSuck(DIFFICULTY *, f32);
 }
 
 #ifdef __mips__
-extern "C" SAVEVARS B_003E0EA8;
+extern "C" SAVEVARS g_sw_savevars;
 #else
-#define B_003E0EA8 (B_003DD490.savevars)
+#define g_sw_savevars (g_sw.savevars)
 #endif
 static inline CRef GetGameSaveValueAt(SAVEPATH *ppath, SAVEDATA *pbBase)
 {
-    return RefGetSaveValue(&B_003E0EA8, ppath, pbBase);
+    return RefGetSaveValue(&g_sw_savevars, ppath, pbBase);
 }
 
 static inline void StoreSaveValue(SAVEPATH *path, const CRef &value)
 {
-    RefSetGameSaveValue(path, value, &B_003D4A60);
+    RefSetGameSaveValue(path, value, &g_savedata);
 }
 
 /* the events OnDifficultyEvent handles (bevy_camera_follow_activity passes on every event it gets) */
@@ -109,19 +109,19 @@ extern "C" void OnDifficultyEvent(DIFFICULTY *difficulty, int event, void *sende
         break;
     case DIFFICULTY_EVENT_JOB_STOPPED: {
         {
-            CRef middle = GetGameSaveValueAt(difficulty->pathSuckMiddle, &B_003D4A60);
+            CRef middle = GetGameSaveValueAt(difficulty->pathSuckMiddle, &g_savedata);
             StoreSaveValue(difficulty->pathSuckOld, middle);
         }
         {
-            CRef newest = GetGameSaveValueAt(difficulty->pathSuckNew, &B_003D4A60);
+            CRef newest = GetGameSaveValueAt(difficulty->pathSuckNew, &g_savedata);
             StoreSaveValue(difficulty->pathSuckMiddle, newest);
         }
-        B_003D4A60.SetFloat(difficulty->pathSuckNew, *(float *)((JOB *)sender)->saveVar);
+        g_savedata.SetFloat(difficulty->pathSuckNew, *(float *)((JOB *)sender)->saveVar);
         break;
     }
     case DIFFICULTY_EVENT_TASK_STATE_CHANGED: {
         TASK *task = (TASK *)sender;
-        if (B_003E0F9C == task->job && task->state == TASK_STATE_COMPLETE && task->cComplete == 1)
+        if (g_sw_pjobCurrent == task->job && task->state == TASK_STATE_COMPLETE && task->cComplete == 1)
             AddSuck(difficulty, difficulty->pparams->gSuckTaskComplete);
         break;
     }
@@ -134,7 +134,7 @@ extern "C" void OnDifficultyEvent(DIFFICULTY *difficulty, int event, void *sende
 
 static inline float SuckFromSave(SAVEPATH *path)
 {
-    CRef ref = RefGetGameSaveValue(path, &B_003D4A60);
+    CRef ref = RefGetGameSaveValue(path, &g_savedata);
     return ref.m_tag.m_g;
 }
 
@@ -142,8 +142,8 @@ static inline float SuckFromSave(SAVEPATH *path)
 extern "C" float GetSuck(DIFFICULTY *pdiff)
 {
     float suck;
-    if (B_003E0F9C != 0) {
-        suck = *(float *)B_003E0F9C->saveVar;
+    if (g_sw_pjobCurrent != 0) {
+        suck = *(float *)g_sw_pjobCurrent->saveVar;
     } else if (pdiff->pathSuckOld != 0 && pdiff->pathSuckMiddle != 0 && pdiff->pathSuckNew != 0) {
         float oldest = SuckFromSave(pdiff->pathSuckOld);
         float middle = SuckFromSave(pdiff->pathSuckMiddle);
@@ -168,18 +168,18 @@ void AddSuck(DIFFICULTY *difficulty, f32 fparg0) {
 
 extern "C" float GLimitLm__FP2LMf(LM *, float);
 
-extern SW B_003DD490;
+extern SW g_sw;
 
 extern "C" void ChangeSuck__FfP10DIFFICULTY(float suck, DIFFICULTY *pdifficulty) {
-    SW *pgame = &B_003DD490;
+    SW *pgame = &g_sw;
     if (pgame->pjobCurrent != 0) {
         *(float *)pgame->pjobCurrent->saveVar = GLimitLm__FP2LMf(&pdifficulty->pparams->lm, suck);
     }
 }
 
-extern "C" char B_002DE578;
+extern "C" char g_difficulty;
 
-extern "C" char B_003DD490_154E10;
+extern "C" char g_sw_154E10;
 
 extern "C" float GetSuck_154E10(void *);
 
@@ -190,7 +190,7 @@ extern "C" void CpdprizeAttractSwDprizes(void *, int, QW, void *, int);
 // One end of a counter's restart range, interpolated by suck.
 static inline int NSuckLerp(DIFFICULTY *pdiff, int irange, int iend)
 {
-    float suck = GetSuck_154E10(&B_002DE578);
+    float suck = GetSuck_154E10(&g_difficulty);
     int nAtSuck0 = pdiff->pparams->arange[irange].nAtSuck0[iend];
     int nAtSuck1 = pdiff->pparams->arange[irange].nAtSuck1[iend];
     if (nAtSuck0 == nAtSuck1)
@@ -223,9 +223,9 @@ extern "C" void OnDifficultyBreak(DIFFICULTY *pdiff, QW pos, int cprize, int dPr
             cprize = NRandInRange(pdiff->pparams->cBreakMinLow, pdiff->pparams->cBreakMaxLow);
     }
     if (cprize > 0)
-        CpdprizeAttractSwDprizes(&B_003DD490_154E10, 0x5B, pos, pso, cprize);
+        CpdprizeAttractSwDprizes(&g_sw_154E10, 0x5B, pos, pso, cprize);
     if (pdiff->nPrize <= 0)
-        CpdprizeAttractSwDprizes(&B_003DD490_154E10, 0x5D, pos, pso, 1);
+        CpdprizeAttractSwDprizes(&g_sw_154E10, 0x5D, pos, pso, 1);
 }
 
 struct CurveData {
@@ -251,38 +251,38 @@ extern "C" s32 SFromCrvlU__FP4CRVLf(Crvl *crvl, s32 length) {
 #define NODE_HEAP_ALIGNMENT 0x10
 
 extern "C" {
-extern s32 B_002DD2E0;
+extern s32 g_cinitSlotheapPair;
 
-extern s32 B_002DD2E4;
+extern s32 g_cinitSlotheapVarb;
 
-extern s32 B_002DD2E8;
+extern s32 g_cinitSlotheapFrame;
 
-extern s32 B_002DD2EC;
+extern s32 g_cinitSlotheapProc;
 
-extern s32 B_002DD2F0;
+extern s32 g_cinitSlotheapSidebag;
 
-extern s32 B_002DD2F4;
+extern s32 g_cinitSlotheapMethod;
 
 // The static initializer: counts this module in as a user of each script node heap; the first user creates the heap.
 void difficulty__static_initialization_and_destruction_0(s32 initialize, s32 priority) {
     if ((priority == DEFAULT_INIT_PRIORITY) && (initialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, NODE_HEAP_ALIGNMENT);
+        if (++g_cinitSlotheapPair == 1) {
+            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, NODE_HEAP_ALIGNMENT);
         }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
+        if (++g_cinitSlotheapVarb == 1) {
+            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, NODE_HEAP_ALIGNMENT);
+        if (++g_cinitSlotheapFrame == 1) {
+            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, NODE_HEAP_ALIGNMENT);
         }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
+        if (++g_cinitSlotheapProc == 1) {
+            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, NODE_HEAP_ALIGNMENT);
+        if (++g_cinitSlotheapSidebag == 1) {
+            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, NODE_HEAP_ALIGNMENT);
         }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, NODE_HEAP_ALIGNMENT);
+        if (++g_cinitSlotheapMethod == 1) {
+            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, NODE_HEAP_ALIGNMENT);
         }
     }
 }

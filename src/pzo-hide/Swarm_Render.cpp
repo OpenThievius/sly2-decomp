@@ -8,7 +8,7 @@
 extern "C" {
 extern QW g_2a2dc0;
 struct SO;
-void func_001F3C70(SO *pso);
+void RenderSoSelf(SO *pso);
 void func_001A5EE8(LO *, MATRIX4 *, float, float);
 MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW, QW);
 MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
@@ -29,7 +29,7 @@ static inline MATRIX3Q MultiplyRotations(const MATRIX3Q &left, const MATRIX3Q &r
 
 extern "C" void Swarm_Render(SWARM *pswarm)
 {
-    func_001F3C70(pswarm);
+    RenderSoSelf(pswarm);
     if (pswarm->ploRender == 0)
         return;
     for (int igroup = 0; igroup < pswarm->cgroup; igroup++) {

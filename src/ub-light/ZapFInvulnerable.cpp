@@ -3,7 +3,7 @@
 #include "sw.h"
 
 extern int g_2e1e00;
-extern SW B_003DD490;
+extern SW g_sw;
 extern "C" int FSwHandsOff(SW *);
 
 /* Whether a hit of kind grftak does nothing: the player's flag, the zap state it is in, a flash, or a stage that has taken the hands off */
@@ -43,7 +43,7 @@ extern "C" int ZapFInvulnerable(JTZAP *pzap, int grftak)
             return 0;
         }
     }
-    if (pzap->state != -1 || pzap->flash == 1 || (g_2e1e00 & 1) || FSwHandsOff(&B_003DD490))
+    if (pzap->state != -1 || pzap->flash == 1 || (g_2e1e00 & 1) || FSwHandsOff(&g_sw))
         return 1;
     return 0;
 }

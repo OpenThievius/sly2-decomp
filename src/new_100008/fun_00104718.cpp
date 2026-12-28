@@ -4,12 +4,12 @@
 #include "refsplice.h"
 struct VOLUME;
 struct BASIC;
-extern "C" int func_00227C90(VOLUME *, QW pos);
+extern "C" int FVolumeContainsPoint(VOLUME *, QW pos);
 extern "C" CRef func_00104718(VOLUME *volume, int count, CRef *args)
 {
     int aotyp[1] = {0x2};
     VECTOR pos;
     CRef ref = RefSetArgsFromSplice(1, args, aotyp, &pos);
-    ref.SetBool(func_00227C90(volume, *(QW *)&pos) != 0);
+    ref.SetBool(FVolumeContainsPoint(volume, *(QW *)&pos) != 0);
     return ref;
 }

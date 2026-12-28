@@ -6,7 +6,7 @@ void *PseqnodeNew(JSG *, void *, void *);
 void RunSeqnode(void *);
 int FIsDlEmpty__FP2DL(DL *);
 void StopJsg(JSG *);
-void func_001A6CA8(JSG *, int);
+void SetAloFreezeMode(JSG *, int);
 }
 
 extern "C" void StartJsg(JSG *pjsg, int psoSubject)
@@ -34,7 +34,7 @@ extern "C" void StartJsg(JSG *pjsg, int psoSubject)
     if (((grf ^ 1) & 1) != 0)
         grf = pjsg->pgrfentry->grf;
     if ((grf & 2) == 0) {
-        func_001A6CA8(pjsg, 1);
+        SetAloFreezeMode(pjsg, 1);
         unsigned grf2 = pjsg->grfSw;
         if (((grf2 ^ 1) & 1) != 0)
             pjsg->pgrfentry->grf |= 2;

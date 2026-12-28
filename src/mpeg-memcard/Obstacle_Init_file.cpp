@@ -19,7 +19,7 @@
 #include "stackframe.h"
 #ifndef __mips__
 #include "sw.h"
-extern SW B_003DD490;
+extern SW g_sw;
 #endif
 
 /* OBSTACLE::convk: a convex outline, and one that is convex but wound the other way until Obstacle_PostLoad reverses it */
@@ -82,14 +82,14 @@ s32 AddLoHierarchy();                           /* extern */
 
 
 #ifdef __mips__
-extern s32 B_003E1A4C;
+extern s32 g_sw_dlObstacle;
 #else
-#define B_003E1A4C (*(s32 *)&B_003DD490.dlObstacle)
+#define g_sw_dlObstacle (*(s32 *)&g_sw.dlObstacle)
 #endif
 
 void Obstacle_AddLoHierarchy(s32 obstacle) {
     AddLoHierarchy();
-    AppendDlEntry((DL *)&B_003E1A4C, (void *)obstacle);
+    AppendDlEntry((DL *)&g_sw_dlObstacle, (void *)obstacle);
 }
 }
 
@@ -110,8 +110,8 @@ extern "C" void Obstacle_RemoveLoHierarchy(OBSTACLE *obstacle) {
         ObstacleGroup_Dissolve_1BC198(group);
     }
     Obstacle_RemoveFromPathzone_1BC198(obstacle);
-    if (FFindDlEntry((DL *)&B_003E1A4C, obstacle) != 0) {
-        RemoveDlEntry((DL *)&B_003E1A4C, obstacle);
+    if (FFindDlEntry((DL *)&g_sw_dlObstacle, obstacle) != 0) {
+        RemoveDlEntry((DL *)&g_sw_dlObstacle, obstacle);
     }
 }
 
@@ -561,12 +561,12 @@ void Obstacle_RemoveFromPathzone(OBSTACLE *obstacle) {
 }
 }
 
-extern "C" char B_003E1A4C_1BD218[];
+extern "C" char g_sw_dlObstacle_1BD218[];
 
 #ifdef __mips__
 extern "C" char B_003E1A40[];
 #else
-#define B_003E1A40 ((char *)&B_003DD490.dlObstacleGroup)
+#define B_003E1A40 ((char *)&g_sw.dlObstacleGroup)
 #endif
 
 void RemoveDlEntry_1BD218(DL *, void *);
@@ -583,8 +583,8 @@ void ObstacleGroup_Dissolve(OBSTACLE *group)
     for (OBSTACLE *member = (OBSTACLE *)PvStep(&iterator); member != 0; member = (OBSTACLE *)PvStep(&iterator)) {
         RemoveDlEntry_1BD218(&group->members, member);
         member->group = 0;
-        if (!FFindDlEntry_1BD218(B_003E1A4C_1BD218, member))
-            AppendDlEntry_1BD218(B_003E1A4C_1BD218, member);
+        if (!FFindDlEntry_1BD218(g_sw_dlObstacle_1BD218, member))
+            AppendDlEntry_1BD218(g_sw_dlObstacle_1BD218, member);
     }
     group->Remove();
     AppendDlEntry_1BD218(B_003E1A40, group);
@@ -904,8 +904,8 @@ extern "C" void Obstacle_JoinGroup(OBSTACLE *obstacle, OBSTACLE *group) {
     obstacle->group = group;
     AppendDlEntry_1BDE18(&group->members, obstacle);
     Obstacle_RemoveFromPathzone_1BDE18(obstacle);
-    if (FFindDlEntry_1BDE18(&B_003E1A4C, obstacle) != 0) {
-        RemoveDlEntry_1BDE18(&B_003E1A4C, obstacle);
+    if (FFindDlEntry_1BDE18(&g_sw_dlObstacle, obstacle) != 0) {
+        RemoveDlEntry_1BDE18(&g_sw_dlObstacle, obstacle);
     }
 }
 
@@ -990,46 +990,46 @@ extern "C" void RemoveDlEntry_1BE1E8(s32 *, s32);
 extern "C" void AssignObstaclesToPathzones(void) {
     s32 obstacle;
 
-    while (FIsDlEmpty__FP2DL((DL *)&B_003E1A4C) == 0) {
-        obstacle = B_003E1A4C;
-        RemoveDlEntry_1BE1E8(&B_003E1A4C, obstacle);
+    while (FIsDlEmpty__FP2DL((DL *)&g_sw_dlObstacle) == 0) {
+        obstacle = g_sw_dlObstacle;
+        RemoveDlEntry_1BE1E8(&g_sw_dlObstacle, obstacle);
         Obstacle_AddToPathzone(obstacle);
     }
 }
 
 extern "C" {
 
-extern s32 B_002DD2E0;
+extern s32 g_cinitSlotheapPair;
 
-extern s32 B_002DD2E4;
+extern s32 g_cinitSlotheapVarb;
 
-extern s32 B_002DD2E8;
+extern s32 g_cinitSlotheapFrame;
 
-extern s32 B_002DD2EC;
+extern s32 g_cinitSlotheapProc;
 
-extern s32 B_002DD2F0;
+extern s32 g_cinitSlotheapSidebag;
 
-extern s32 B_002DD2F4;
+extern s32 g_cinitSlotheapMethod;
 
 void CreateSharedSlotheaps_1be240(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+        if (++g_cinitSlotheapPair == 1) {
+            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);
         }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapVarb == 1) {
+            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+        if (++g_cinitSlotheapFrame == 1) {
+            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, 0x10);
         }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapProc == 1) {
+            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+        if (++g_cinitSlotheapSidebag == 1) {
+            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+        if (++g_cinitSlotheapMethod == 1) {
+            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

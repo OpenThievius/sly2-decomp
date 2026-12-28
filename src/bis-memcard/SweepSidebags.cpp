@@ -31,7 +31,7 @@ extern "C" void SweepSidebags(void) {
         pnode = pnodeNext;
         if (pnodeDead->node.gen != g_2dd598[0]) {
             UnlinkSidebagNode(pnodeDead);
-            FreeSlotheapPv(&B_00452148, pnodeDead);
+            FreeSlotheapPv(&g_slotheapSidebag, pnodeDead);
         }
     }
 }

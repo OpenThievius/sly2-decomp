@@ -35,7 +35,7 @@ extern "C" void InitBarrier(BARRIER *pbarrier)
     pbarrier->grfso |= 0x400000000UL;
 }
 
-extern "C" SW B_003DD490;
+extern "C" SW g_sw;
 
 extern "C" void PostSoLoad(SO *pso);
 
@@ -45,7 +45,7 @@ extern "C" void PostBarrierLoad(BARRIER *pbarrier)
 {
     PostSoLoad(pbarrier);
     if (pbarrier->pphys != 0)
-        RecalcSwOxfFilterForObject(&B_003DD490, pbarrier);
+        RecalcSwOxfFilterForObject(&g_sw, pbarrier);
 }
 
 struct LO;
@@ -84,17 +84,17 @@ struct Continuation { s64 value; } __attribute__((packed));
 
 extern "C" void QueueSwCallbackOnce(s32 *, BARRIER *, PMFARG, s32);
 
-extern "C" void func_001F4FB0();
+extern "C" void AdjustSoNewXp();
 
-extern "C" s32 B_003DD490_132238;
+extern "C" s32 g_sw_132238;
 
 extern "C" Continuation RO_002A4790;
 
 extern "C" void AdjustBarrierNewXp(BARRIER *pbarrier) {
-    func_001F4FB0();
+    AdjustSoNewXp();
     CFrame *pframe = pbarrier->pframe;
     if ((pframe != 0) && (pframe->PrefFindBinding(5, 1) != 0)) {
-        QueueSwCallbackOnce(&B_003DD490_132238, pbarrier, PMF_ARG(RO_002A4790, RO_002A4790.value), 0);
+        QueueSwCallbackOnce(&g_sw_132238, pbarrier, PMF_ARG(RO_002A4790, RO_002A4790.value), 0);
     }
 }
 
@@ -146,17 +146,17 @@ extern "C" void AddBarrierClass(BARRIER *pbarrier, s32 cid)
 
 extern "C" {
 
-extern s32 B_002DD2E0;
+extern s32 g_cinitSlotheapPair;
 
-extern s32 B_002DD2E4;
+extern s32 g_cinitSlotheapVarb;
 
-extern s32 B_002DD2E8;
+extern s32 g_cinitSlotheapFrame;
 
-extern s32 B_002DD2EC;
+extern s32 g_cinitSlotheapProc;
 
-extern s32 B_002DD2F0;
+extern s32 g_cinitSlotheapSidebag;
 
-extern s32 B_002DD2F4;
+extern s32 g_cinitSlotheapMethod;
 
 #define STATIC_INIT_PRIORITY 0xFFFF
 #define NODE_HEAP_ALIGNMENT 0x10
@@ -164,23 +164,23 @@ extern s32 B_002DD2F4;
 // The static initializer: counts this file in as a user of each script node heap; the first user creates the heap.
 void barrier__static_initialization_and_destruction_0(s32 initialize, s32 priority) {
     if ((priority == STATIC_INIT_PRIORITY) && (initialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, NODE_HEAP_ALIGNMENT);
+        if (++g_cinitSlotheapPair == 1) {
+            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, NODE_HEAP_ALIGNMENT);
         }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
+        if (++g_cinitSlotheapVarb == 1) {
+            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, NODE_HEAP_ALIGNMENT);
+        if (++g_cinitSlotheapFrame == 1) {
+            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, NODE_HEAP_ALIGNMENT);
         }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
+        if (++g_cinitSlotheapProc == 1) {
+            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
         }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, NODE_HEAP_ALIGNMENT);
+        if (++g_cinitSlotheapSidebag == 1) {
+            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, NODE_HEAP_ALIGNMENT);
         }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, NODE_HEAP_ALIGNMENT);
+        if (++g_cinitSlotheapMethod == 1) {
+            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, NODE_HEAP_ALIGNMENT);
         }
     }
 }

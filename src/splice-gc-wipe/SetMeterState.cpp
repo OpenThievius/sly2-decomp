@@ -12,7 +12,7 @@
 #define BENTLEY_GADGET_ROWS 9
 #define MURRAY_GADGET_ROWS 8
 
-extern GADGETDEF D_002BCD00[];
+extern GADGETDEF g_agadgetdef[];
 extern GADGETMENUENTRY D_002C2DE8[];
 extern GADGETMENUENTRY D_002C3028[];
 extern GADGETMENUENTRY D_002C3148[];
@@ -53,7 +53,7 @@ extern "C" void SetMeterState(METER *meter, unsigned state)
         for (int index = 0; index < count; entry++, index++) {
             int gadget = entry->id;
             if (FGadgetAcquired(gadget)) {
-                GADGETDEF definition = D_002BCD00[gadget];
+                GADGETDEF definition = g_agadgetdef[gadget];
                 if (definition.power > 0) { found = 1; break; }
             }
         }

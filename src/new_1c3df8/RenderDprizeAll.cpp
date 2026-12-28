@@ -2,7 +2,7 @@
 #include "dprize.h"
 
 struct SO;
-extern "C" void func_001F3C70(SO *pso);
+extern "C" void RenderSoSelf(SO *pso);
 struct LO;
 struct MATRIX4;
 extern "C" void func_001A5EE8(LO *lo, MATRIX4 *world, float uAlpha, float uAlphaOther);
@@ -33,10 +33,10 @@ extern "C" void RenderDprizeAll(DPRIZE *pdprize)
                 matCopy = matBuilt;
                 func_001A5EE8(pdprize, &matCopy, pdprize->uFade, pdprize->uFade);
             } else {
-                func_001F3C70(pdprize);
+                RenderSoSelf(pdprize);
             }
         } else {
-            func_001F3C70(pdprize);
+            RenderSoSelf(pdprize);
         }
     }
 }

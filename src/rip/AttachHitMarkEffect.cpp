@@ -20,7 +20,7 @@ float GRandInRange(float, float);
 void BuildPerpendicularPair(QW, QW, QW, QW *);
 void LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(MATRIX3Q *, QW);
 MATRIX3Q BuildRotateVectorsMatrix(QW, QW);
-extern SW B_003DD490;
+extern SW g_sw;
 extern QW g_2a2da0, g_2a2db0, g_2a2dc0;
 }
 
@@ -34,7 +34,7 @@ extern "C" STUCK *AttachHitMarkEffect(RIP *source, ALO *shown, XF *anchor, QW po
     VECTORQUAD euler;
     MATRIX3Q turn;
     if (shown != 0) {
-        mark = (STUCK *)CreateEffect(&B_003DD490, RIPKIND_HIT_MARK, 0);
+        mark = (STUCK *)CreateEffect(&g_sw, RIPKIND_HIT_MARK, 0);
         if (mark != 0) {
             float zero = 0.0f;
             posLocal.q = ConvertXfPos(0, anchor, pos);

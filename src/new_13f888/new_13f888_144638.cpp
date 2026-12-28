@@ -24,7 +24,7 @@ extern "C" void func_00144638(s32 *destination, s32 value) {
 /* the part JT::PvVjoy() points at */
 struct JTVJOY { JT *jt; u8 unknown_0x4[0x10 - 4]; QW posAnchor; float distanceAnchor; float tCheck; int fWarping; };
 
-/* what func_00205458 returns, as far as it is read here */
+/* what FindStepGoal returns, as far as it is read here */
 struct GOALVIEW { u8 unknown_0x0[0x4C]; int field_0x4C; };
 
 extern "C" int bevy_player_p4_144068(JT *);
@@ -34,7 +34,7 @@ extern "C" s32 FSwHandsOff(SW *psw);
 
 extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
-extern "C" GOALVIEW *func_00205458(void *, int);
+extern "C" GOALVIEW *FindStepGoal(void *, int);
 
 extern "C" void bevy_camera_follow_activity(void *, int, void *);
 
@@ -49,9 +49,9 @@ extern "C" int func_0017D608(QW *ppos);
 
 extern "C" void WarpJtToPoint(JT *, QW);
 
-extern "C" char B_002DEB30[];
+extern "C" char g_jobmgr[];
 
-extern "C" SW B_003DD490;
+extern "C" SW g_sw;
 
 extern "C" const float D_002BD2D0;
 
@@ -69,17 +69,17 @@ extern "C" void func_00144640(JTVJOY *self) {
         if (g_2dded0.t < self->tCheck) {
         } else {
             self->tCheck = g_2dded0.t + D_002BD2D0;
-            if (FSwHandsOff(&B_003DD490) != 0) {
+            if (FSwHandsOff(&g_sw) != 0) {
                 int fFaded = 0;
                 for (OX *pox = self->jt->poxa->first; pox != 0; pox = pox->next) {
                     for (XP *pxp = pox->pxp; pxp != 0; pxp = pxp->pxpNext) {
                         int ixpdSelf = ((void *)self->jt != pxp->axpd[0].psoRoot);
                         void *psoOther = pxp->axpd[1 - ixpdSelf].psoRoot;
                         if (FIsBasicDerivedFrom((BASIC *)psoOther, CID_STEPGUARD) != 0) {
-                            GOALVIEW *pgoal = func_00205458((struct STEPGUARDVIEW *)psoOther, GOALCID_Script);
+                            GOALVIEW *pgoal = FindStepGoal((struct STEPGUARDVIEW *)psoOther, GOALCID_Script);
                             if (pgoal == 0 || pgoal->field_0x4C == 0) {
                                 if (((SO *)psoOther)->duFade >= 0.0f) {
-                                    bevy_camera_follow_activity(B_002DEB30, 0x17, psoOther);
+                                    bevy_camera_follow_activity(g_jobmgr, 0x17, psoOther);
                                 }
                                 fFaded = 1;
                                 FadeAloOut(psoOther, 0.5f);
@@ -93,7 +93,7 @@ extern "C" void func_00144640(JTVJOY *self) {
             if (pseqnode != 0) {
                 if (*pseqnode->precDrive != 0x24) return;
             } else {
-                GOALVIEW *pgoal = func_00205458(self->jt, GOALCID_FollowCrvVjoy);
+                GOALVIEW *pgoal = FindStepGoal(self->jt, GOALCID_FollowCrvVjoy);
                 if (pgoal == 0) return;
                 if (pgoal->field_0x4C >= 2) return;
                 if (pgoal->field_0x4C < 0) return;
@@ -119,7 +119,7 @@ extern "C" void func_00144640(JTVJOY *self) {
 }
 
 /* Unless warping, or posNew is within D_002BD2D8 of the anchor, moves the anchor there and restarts the check timer. */
-extern "C" void func_001448F0(JTVJOY *self, QW posNew) {
+extern "C" void SetJtVjoyAnchor(JTVJOY *self, QW posNew) {
     if (self->fWarping == 0) {
         QW moved = SqrtX(SquaredLength(VectorSub(self->posAnchor, posNew)));
         int tooClose = LaneX(moved) < D_002BD2D8;
@@ -139,37 +139,37 @@ extern "C" s32 func_001449C8(JTVJOY *self) {
 }
 
 
-extern s32 B_002DD2E0;
+extern s32 g_cinitSlotheapPair;
 
-extern s32 B_002DD2E4;
+extern s32 g_cinitSlotheapVarb;
 
-extern s32 B_002DD2E8;
+extern s32 g_cinitSlotheapFrame;
 
-extern s32 B_002DD2EC;
+extern s32 g_cinitSlotheapProc;
 
-extern s32 B_002DD2F0;
+extern s32 g_cinitSlotheapSidebag;
 
-extern s32 B_002DD2F4;
+extern s32 g_cinitSlotheapMethod;
 
 void StaticInitSlotheaps_1449d0(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+        if (++g_cinitSlotheapPair == 1) {
+            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);
         }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapVarb == 1) {
+            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+        if (++g_cinitSlotheapFrame == 1) {
+            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, 0x10);
         }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapProc == 1) {
+            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+        if (++g_cinitSlotheapSidebag == 1) {
+            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+        if (++g_cinitSlotheapMethod == 1) {
+            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

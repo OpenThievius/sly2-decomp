@@ -9,7 +9,7 @@
 #include "carrypart.h"
 #include "matrix3q.h"
 extern "C" {
-void func_0012E460(int *);
+void ReleaseAct(int *);
 float TFindAsegLabel__FP4ASEG3OID(ASEG *, int);
 struct ALO;
 void PredictAsegEffect(ASEG *paseg, ALO *paloRoot, float t, float svt, XF *pxfLeaf, XF *pxfBasis, MATRIX4 *pmat, MATRIX4 *pmatRate);
@@ -22,18 +22,18 @@ struct MATRIX4;
 MATRIX4 ConvertAloMat(LO *paloFrom, LO *paloTo, MATRIX4 *pmat);
 MATRIX4 InvertMatrix4Affine(MATRIX4 *);
 struct LO;
-void func_001A58D0(LO *plo, LO *ploParent, int grf);
+void AttachLo(LO *plo, LO *ploParent, int grf);
 float DtSolveJumpLaunch(QW, QW, float, float, float, float);
 void SetAsegaSpeed(ASEGA *, float);
 QW ConvertXfPos(XF *pxfFrom, XF *pxfTo, QW pos);
 QW ConvertXfVec(XF *pxfFrom, XF *pxfTo, QW vec);
 struct ACTVAL;
-ACTVAL *func_0012DE58(float tGoal, ALO *palo, XF *pxf, int priority, QW posGoal, QW velGoal);
+ACTVAL *CreateXfActval(float tGoal, ALO *palo, XF *pxf, int priority, QW posGoal, QW velGoal);
 MATRIX3Q ConvertXfMat(XF *pxfFrom, XF *pxfTo, const MATRIX3Q *pmat);
 struct MATRIX3;
 QW DecomposeRotateMatrixEuler(MATRIX3 *pmat);
 struct ACT1;
-ACT1 *func_0012DC18(ALO *palo, XF *pxf, int priority, int xfk, int mode, QW posTarget);
+ACT1 *CreateXfAct1(ALO *palo, XF *pxf, int priority, int xfk, int mode, QW posTarget);
 void SetSoNoXpsAll(SO *, int);
 extern QW D_002C1EE0;
 extern float g_2c1ef0;
@@ -54,9 +54,9 @@ extern "C" void func_001CCC88(CARRYPART *pcarry, SO *pso)
     MATRIX4 matEffect;
     MATRIX4 matAlo;
     MATRIX4 matLaunch;
-    func_0012E460((int *)&pcarry->act94);
-    func_0012E460((int *)&pcarry->act98);
-    func_0012E460((int *)&pcarry->act9C);
+    ReleaseAct((int *)&pcarry->act94);
+    ReleaseAct((int *)&pcarry->act98);
+    ReleaseAct((int *)&pcarry->act9C);
     ASEGA *pasega = (ASEGA *)pcarry->pjt->field_0x1030;
     ASEG *paseg = pasega->paseg;
     float tLabel = TFindAsegLabel__FP4ASEG3OID(paseg, 0x1C7);
@@ -78,7 +78,7 @@ extern "C" void func_001CCC88(CARRYPART *pcarry, SO *pso)
         matAnchor = ConvertAloMat(0, pso, panchor->PmatWorld());
         matLaunch = matLaunch * InvertMatrix4Affine(&matAnchor);
     }
-    func_001A58D0(pso, 0, 0xF);
+    AttachLo(pso, 0, 0xF);
     QW dvGravity = *(pso->pphys ? &pso->pphys->dvGravity : &D_002C1EE0);
     QW posLaunch = matLaunch.row[3];
     QW dpos = VectorSub(posLaunch, PosLoWorld(pso));
@@ -93,10 +93,10 @@ extern "C" void func_001CCC88(CARRYPART *pcarry, SO *pso)
     float tDone = g_2dded0.t + dtLabel;
     QW pos = ConvertXfPos(0, pso->pxfLinear->pxfParent, matLaunch.row[3]);
     QW vel = ConvertXfVec(0, pso->pxfLinear->pxfParent, vEnd);
-    pcarry->act94 = func_0012DE58(tDone, (ALO *)pso, pso->pxfLinear, 5, pos, vel);
+    pcarry->act94 = CreateXfActval(tDone, (ALO *)pso, pso->pxfLinear, 5, pos, vel);
     MATRIX3Q matRot;
     matRot = ConvertXfMat(0, pso->pxfAngular->pxfParent, (const MATRIX3Q *)&matLaunch);
-    pcarry->act9C = func_0012DC18((ALO *)pso, pso->pxfAngular, 5, 9, 2, DecomposeRotateMatrixEuler((MATRIX3 *)&matRot));
+    pcarry->act9C = CreateXfAct1((ALO *)pso, pso->pxfAngular, 5, 9, 2, DecomposeRotateMatrixEuler((MATRIX3 *)&matRot));
     if (pso->pxfAngular->pactFirst == pcarry->act9C)
         pso->pxfAngular->tArrive = tDone;
     SetSoNoXpsAll(pso, 1);

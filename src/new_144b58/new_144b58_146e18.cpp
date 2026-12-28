@@ -18,21 +18,21 @@ struct GOALMURRAYHOLD : GOAL {
 };
 
 extern "C" {
-void func_001EEFC0(GOAL *goal);
-void func_001EF038(GOAL *goal);
-void func_00146E18(GOALPARTNERATTACK *pgoal, int state) {
+void Goal_MarkActive(GOAL *goal);
+void Goal_MarkInactive(GOAL *goal);
+void GoalPartnerAttack_SetState(GOALPARTNERATTACK *pgoal, int state) {
     int stateOld = pgoal->state;
     if (state != stateOld) {
         if (stateOld <= GOALPARTNERATTACKSTATE_JumpAttack) {
             if (stateOld >= GOALPARTNERATTACKSTATE_Attack) {
-                func_001EF038(pgoal);
+                Goal_MarkInactive(pgoal);
             }
         }
         pgoal->state = state;
         pgoal->tState = g_2dded0.t;
         if (state <= GOALPARTNERATTACKSTATE_JumpAttack) {
             if (state >= GOALPARTNERATTACKSTATE_Attack) {
-                func_001EEFC0(pgoal);
+                Goal_MarkActive(pgoal);
             }
         }
     }
@@ -44,10 +44,10 @@ void SetMurrayState(MURRAY *pmurray, int state);
 
 void func_001B8D30(MURRAY *pmurray, int state);
 
-void func_001EEF70(GOAL *);
+void Goal_Activate(GOAL *);
 
 void func_00146E98(GOALMURRAYHOLD *self) {
-    func_001EEF70(self);
+    Goal_Activate(self);
     ((MURRAY *)self->pstep)->field_0x1AC0 = 1;
     SetMurrayState((MURRAY *)self->pstep, 0xC);
     func_001B8D30((MURRAY *)self->pstep, 0);
@@ -94,7 +94,7 @@ struct GOALMURRAYAI : GOAL {
 
 extern "C" void GoalMurrayAi_Update(GOALMURRAYAI *pgoal)
 {
-    func_001EEF98(pgoal);
+    Goal_Update(pgoal);
     switch (((MURRAY *)pgoal->pstep)->field_0x1840) {
     case 0:
         if (g_2e1e40) {
@@ -123,37 +123,37 @@ extern "C" void GoalMurrayAi_Update(GOALMURRAYAI *pgoal)
 
 extern "C" {
 
-extern s32 B_002DD2E0;
+extern s32 g_cinitSlotheapPair;
 
-extern s32 B_002DD2E4;
+extern s32 g_cinitSlotheapVarb;
 
-extern s32 B_002DD2E8;
+extern s32 g_cinitSlotheapFrame;
 
-extern s32 B_002DD2EC;
+extern s32 g_cinitSlotheapProc;
 
-extern s32 B_002DD2F0;
+extern s32 g_cinitSlotheapSidebag;
 
-extern s32 B_002DD2F4;
+extern s32 g_cinitSlotheapMethod;
 
 void StaticInitSwSlotheaps(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
+        if (++g_cinitSlotheapPair == 1) {
+            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);
         }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapVarb == 1) {
+            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+        if (++g_cinitSlotheapFrame == 1) {
+            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, 0x10);
         }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapProc == 1) {
+            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+        if (++g_cinitSlotheapSidebag == 1) {
+            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+        if (++g_cinitSlotheapMethod == 1) {
+            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

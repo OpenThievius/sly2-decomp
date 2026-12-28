@@ -31,7 +31,7 @@ struct STEP : PO {
     /* 0x1A4 */ s32 fLock; /* func_001750E0; UpdateStep switches on it (0 steers toward radHeading, 1 and -1 run at full speed) */
     /* 0x1A8 */ f32 radHeading; /* ChooseJtSweepTarget, UpdateBinocHud (two readers); UpdateStep steers toward it */
     u8 unknown_0x1AC[0x4];
-    /* 0x1B0 */ MATRIX3Q matHeading; /* SetStepRadTarget stores the rotation about the up axis; func_00209840 (GUARDHEADING) copies one in */
+    /* 0x1B0 */ MATRIX3Q matHeading; /* SetStepRadTarget stores the rotation about the up axis; SetGuardHeadingMat (GUARDHEADING) copies one in */
     /* 0x1E0 */ QW velLock; /* while fLock is 1, PresetStepAccel (slot 70) accelerates the linear velocity toward it; CarryThrow_SetState (on the JT)
                                and func_00209618 (on a guard) store it, the first setting fLock to 1 with it */
     /* 0x1F0 */ f32 spinRatio; /* SetStepSpinRatio stores its ratio here (InitStep passes 1) */

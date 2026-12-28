@@ -21,13 +21,13 @@ float RadNormalize__Ff(float);
 float atan2f(float, float);
 extern QW g_2a2dc0;
 #ifdef __mips__
-extern TGTXFM *B_003E13B4;
+extern TGTXFM *g_sw_dlTarget;
 #else
 #include "sw.h"
-extern SW B_003DD490;
-#define B_003E13B4 (*(TGTXFM **)&B_003DD490.dlTarget)
+extern SW g_sw;
+#define g_sw_dlTarget (*(TGTXFM **)&g_sw.dlTarget)
 #endif
-extern SW B_003DD490;
+extern SW g_sw;
 extern float D_002BF4B8;
 }
 
@@ -57,7 +57,7 @@ extern "C" void ChooseJtAttackTarget__FP2JTiP6VECTORffPP6TARGETT2(JT *jt, int gr
     dposOffset.q = ConvertAloPos(jt, 0, *poffset);
     posAim.q = VectorAdd(TransformVector(*poffset, heading.row[0], heading.row[1], heading.row[2]), posLead.q);
     posAimOrigin.q = VectorSub(posAim.q, dposOffset.q);
-    for (TGTXFM *ptgtxfm = B_003E13B4; ptgtxfm; ptgtxfm = (TGTXFM *)ptgtxfm->dleList.next) {
+    for (TGTXFM *ptgtxfm = g_sw_dlTarget; ptgtxfm; ptgtxfm = (TGTXFM *)ptgtxfm->dleList.next) {
         if (!(ptgtxfm->grf & grf))
             continue;
         struct { MATRIX4 local; float closest[2]; } m;
@@ -66,7 +66,7 @@ extern "C" void ChooseJtAttackTarget__FP2JTiP6VECTORffPP6TARGETT2(JT *jt, int gr
         PredictXfTransform(xf, 0, dt, &pred, 0);
         QW posTargetLead = TransformPoint(m.local.row[3], pred.row[0], pred.row[1], pred.row[2], pred.row[3]);
         FindClosestPointOnSegment(posAim.q, posTarget.q, posTargetLead, 0, &m.closest[0], &m.closest[1]);
-        if (PloFindSwObjectByClass(&B_003DD490, 3, 0x33, ptgtxfm))
+        if (PloFindSwObjectByClass(&g_sw, 3, 0x33, ptgtxfm))
             m.closest[1] += D_002BF4B8;
         if (m.closest[1] < sBest) {
             VECTORQUAD dpos;

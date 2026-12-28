@@ -6,7 +6,7 @@
 #include "cstackframe.h"
 #include "savevars.h"
 #include "timedcall.h"
-extern SW B_003DD490;
+extern SW g_sw;
 struct CFrame;
 struct CPair;
 extern "C" CRef bevy_audio_bif_stop_sound(int carg, CRef *aref, CFrame *pframe)
@@ -16,6 +16,6 @@ extern "C" CRef bevy_audio_bif_stop_sound(int carg, CRef *aref, CFrame *pframe)
     CStackFrame frame;
     SAVEPATH path;
     ConvertListToSavePath(aref[0].m_tag.m_ppair, &path);
-    refResult = RefGetSaveValue(&B_003DD490.savevars, &path, &B_003D4A60);
+    refResult = RefGetSaveValue(&g_sw.savevars, &path, &g_savedata);
     return refResult;
 }

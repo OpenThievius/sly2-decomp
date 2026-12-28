@@ -10,7 +10,7 @@ extern "C" {
 extern const QW D_002C41C0;
 extern const BYTES8 D_002C41D0;
 void InitXfm(void *);
-void func_001A6CA8(void *, int);
+void SetAloFreezeMode(void *, int);
 void InitCameraZone(TN *ptn)
 {
     InitXfm(ptn);
@@ -24,7 +24,7 @@ void InitCameraZone(TN *ptn)
     *(BYTES8 *)&ptn->lmLook = D_002C41D0;
     ptn->tnsOverride = TN_NO_OVERRIDE;
     ptn->flags = FTND_FORWARD | FTND_REVERSE | FTND_FREE;
-    func_001A6CA8(ptn, 1);
+    SetAloFreezeMode(ptn, 1);
     if (!(ptn->grfSw & 1))
         ptn->pgrfentry->grf |= OBJECT_FLAG_SET;
     else

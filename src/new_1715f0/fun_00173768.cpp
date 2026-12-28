@@ -5,7 +5,7 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 
-extern CM B_002DDF40;
+extern CM g_cm;
 extern "C" const float RO_002BE5B8, RO_002BE5BC, RO_002BE5C0, RO_002BE5C4, RO_002BE5C8;
 extern "C" int FInScreenBox(QW, float);
 extern "C" int PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int, QW, QW, int, int, int);
@@ -19,11 +19,11 @@ extern "C" int func_00173768(GUARDSPAWNER *spawner, QW pos, int cpso, int apso, 
 {
     VECTORQUAD target;
     QW posCm;
-    *(VECTOR *)&posCm = *PposCm(&B_002DDF40);
+    *(VECTOR *)&posCm = *PposCm(&g_cm);
     QW offset = VectorSubByReference(pos, posCm);
     if (radius * RO_002BE5B8 < LaneX(SqrtX(DotProductByReference(offset, offset))))
         return 0;
-    QW screen = ConvertCmWorldToScreen(&B_002DDF40, pos);
+    QW screen = ConvertCmWorldToScreen(&g_cm, pos);
     float depth = LaneZInGeneralRegister(screen);
     if (depth < RO_002BE5BC)
         return 0;

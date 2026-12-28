@@ -7,7 +7,7 @@
 #include "ammopickup.h"
 #include "clq.h"
 
-extern SW B_003DD490;
+extern SW g_sw;
 extern "C" {
 extern const float RO_FLT_002A7810;
 extern CLQ g_2c20c0;
@@ -19,7 +19,7 @@ LO *func_001D22D0(VEHICLE *vehicle)
     LO *found[16];
     LO *best = 0;
     QW posSelf = PosLoWorld(vehicle);
-    int count = CploFindSwObjectsByClass(&B_003DD490, 0x105, 0x6C, 0, 0x10, found);
+    int count = CploFindSwObjectsByClass(&g_sw, 0x105, 0x6C, 0, 0x10, found);
     float bestScore = RO_FLT_002A7810;
     for (int index = 0; index < count; index++) {
         LO *object = found[index];

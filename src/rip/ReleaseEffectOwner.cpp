@@ -7,7 +7,7 @@
 
 #define CLASS_ID_RIPG 0x57
 
-extern SW B_003DD490;
+extern SW g_sw;
 struct SO;
 extern "C" void RemoveSoLoHierarchy(SO *pso);
 struct LO;
@@ -26,17 +26,17 @@ extern "C" void ReleaseEffectOwner(RIPG *owner)
     PushDli(&iterator, &owner->rips);
     for (RIP *effect = (RIP *)PvStep(&iterator); effect != 0; effect = (RIP *)PvStep(&iterator))
         RemoveRip(effect);
-    if ((PRIPG *)owner == B_003DD490.pripgCached)
-        B_003DD490.pripgCached = 0;
+    if ((PRIPG *)owner == g_sw.pripgCached)
+        g_sw.pripgCached = 0;
     RemoveSoLoHierarchy(owner);
     if (owner->poxa != 0) {
-        FreeSwPoxa(&B_003DD490, owner->poxa);
+        FreeSwPoxa(&g_sw, owner->poxa);
         owner->poxa = 0;
     }
     func_001A57A8(owner);
-    RemoveSlEntry(PdlFromSwCid(&B_003DD490, CLASS_ID_RIPG), owner);
+    RemoveSlEntry(PdlFromSwCid(&g_sw, CLASS_ID_RIPG), owner);
     if (owner->psoParent == 0)
         func_001A53E0(owner);
-    FreeSlotheapPv(&B_003DD490.slotheapRipg, owner);
+    FreeSlotheapPv(&g_sw.slotheapRipg, owner);
     PopDli(&iterator);
 }

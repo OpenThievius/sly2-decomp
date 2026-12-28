@@ -4,8 +4,8 @@
 struct DIFFICULTY;
 
 void func_00154A80(struct DIFFICULTY *pdifficulty);
-extern struct DIFFICULTY B_002DE578;
+extern struct DIFFICULTY g_difficulty;
 
 void ClearDifficultySuckPaths_thunk(void *pdifficulty) {
-    func_00154A80(&B_002DE578);
+    func_00154A80(&g_difficulty);
 }

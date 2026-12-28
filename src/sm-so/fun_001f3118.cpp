@@ -3,7 +3,7 @@
 #include "sly2.h"
 #include "so.h"
 extern "C" void ReinsertSwRoot(void *, int);
-extern char B_003DD490;
+extern char g_sw;
 extern "C" void func_001F3118(SO *pso, float radius)
 {
     CListWalk walk(&pso->dlChild);
@@ -13,7 +13,7 @@ extern "C" void func_001F3118(SO *pso, float radius)
         AddAloToRenderTree(pso);
     }
     if (pso->psoParent == 0 && ((unsigned)(pso->grfo >> 60) & 1)) {
-        ReinsertSwRoot(&B_003DD490, pso->proot);
+        ReinsertSwRoot(&g_sw, pso->proot);
     }
     for (LO *plo = (LO *)pso->dlChild.head; plo; plo = plo->ploNext) {
         if (radius < plo->radius) {

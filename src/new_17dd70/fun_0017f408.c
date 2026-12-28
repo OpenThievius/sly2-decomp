@@ -7,7 +7,7 @@ struct SW;
 
 int FIsBasicDerivedFrom(struct BASIC *pbasic, int cidBase);
 struct LO *PloFindSwObject_thunk(struct SW *psw, s32 grffso, s32 oid, struct LO *ploContext);
-extern struct SW B_003DD490;
+extern struct SW g_sw;
 
 /* ResolveOidEntries: finds the object of each entry's oid in the world and keeps it as the animation (class 0x6D) or the SM (class 0x6F) */
 void func_0017F408(struct LO *ploContext, s32 centry, struct ANIMENTRY *aentry) {
@@ -20,7 +20,7 @@ void func_0017F408(struct LO *ploContext, s32 centry, struct ANIMENTRY *aentry) 
         cremaining = centry;
         do {
             if (pentry->oid != -1) {
-                plo = PloFindSwObject_thunk(&B_003DD490, 4, pentry->oid, ploContext);
+                plo = PloFindSwObject_thunk(&g_sw, 4, pentry->oid, ploContext);
                 if (plo != 0) {
                     if (FIsBasicDerivedFrom((struct BASIC *)plo, 0x6D) != 0) {
                         pentry->aseg = plo;

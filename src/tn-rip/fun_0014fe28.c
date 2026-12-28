@@ -2,10 +2,10 @@
 #include "cplcy.h"
 
 void SetCmFov(struct CM *, f32);
-extern struct CM B_002DDF40;
+extern struct CM g_cm;
 
 void func_0014FE28(struct CPLOOK *look) {
     look->u = 0;
     look->du = 0;
-    SetCmFov(&B_002DDF40, look->fovMin);
+    SetCmFov(&g_cm, look->fovMin);
 }

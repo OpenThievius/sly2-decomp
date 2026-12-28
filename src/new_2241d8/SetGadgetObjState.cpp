@@ -11,8 +11,8 @@
 #include "stepguard.h"
 
 extern "C" {
-void func_0012E460(ACTVAL **);
-ACTVAL *func_0012DC18(SO *, XF *, int, int, int, QW);
+void ReleaseAct(ACTVAL **);
+ACTVAL *CreateXfAct1(SO *, XF *, int, int, int, QW);
 void RecalcSwOxfFilterForObject(SW *, SO *);
 void SetSoCnstrForce(SO *, int);
 void SetSoCnstrTorque(SO *, int);
@@ -20,13 +20,13 @@ QW DecomposeRotateMatrixEuler(MATRIX3 *pmat);
 s32 FGadgetObjIsKindB(struct GADGETOBJ *pgadget);
 QW ConvertXfVec(XF *, XF *, QW);
 MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW, QW);
-void func_001A58D0(LO *plo, LO *ploParent, int grf);
+void AttachLo(LO *plo, LO *ploParent, int grf);
 int CploFindSwObjectsByClass(SW *psw, int grffso, int cid, LO *ploContext, int cploMax, LO **aplo);
 struct LO;
 s128 PosLoWorld(LO *plo);
 void FadeAloOut(LO *, float);
 void SetSmaGoalIfReachable(SMA *, int);
-extern SW B_003DD490;
+extern SW g_sw;
 extern LO *g_2e1e40;     /* the player */
 extern int D_002C4398[]; /* the animation goal of each state */
 extern QW g_2a2dc0;      /* up */
@@ -53,10 +53,10 @@ extern "C" void SetGadgetObjState(GADGETOBJ *pgadget, int state)
     pgadget->state = state;
     pgadget->field_0x154 = g_2dded0.t;
     pgadget->field_0x158 = -1;
-    func_0012E460(&pgadget->pactLinear);
-    func_0012E460(&pgadget->pactAngular);
+    ReleaseAct(&pgadget->pactLinear);
+    ReleaseAct(&pgadget->pactAngular);
     if (statePrev == 0 || statePrev == 4)
-        RecalcSwOxfFilterForObject(&B_003DD490, pgadget);
+        RecalcSwOxfFilterForObject(&g_sw, pgadget);
     switch (pgadget->state) {
     case 0: {
         SetSoCnstrForce(pgadget, 0);
@@ -65,9 +65,9 @@ extern "C" void SetGadgetObjState(GADGETOBJ *pgadget, int state)
         ClearVelocity(pgadget->pxfAngular);
         QW pos = pgadget->pxfLinear->mat.row[3];
         QW euler = DecomposeRotateMatrixEuler((MATRIX3 *)&pgadget->pxfAngular->mat);
-        pgadget->pactLinear = func_0012DC18(pgadget, pgadget->pxfLinear, 0, 7, 2, pos);
-        pgadget->pactAngular = func_0012DC18(pgadget, pgadget->pxfAngular, 0, 7, 2, euler);
-        RecalcSwOxfFilterForObject(&B_003DD490, pgadget);
+        pgadget->pactLinear = CreateXfAct1(pgadget, pgadget->pxfLinear, 0, 7, 2, pos);
+        pgadget->pactAngular = CreateXfAct1(pgadget, pgadget->pxfAngular, 0, 7, 2, euler);
+        RecalcSwOxfFilterForObject(&g_sw, pgadget);
         break;
     }
     case 2:
@@ -80,18 +80,18 @@ extern "C" void SetGadgetObjState(GADGETOBJ *pgadget, int state)
             QW up = Normalize(ConvertXfVec(0, pgadget->pxfAngular->pxfParent, g_2a2dc0));
             MATRIX3Q mat;
             mat = BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(normal, up);
-            pgadget->pactAngular = func_0012DC18(pgadget, pgadget->pxfAngular, 0, 7, 2, DecomposeRotateMatrixEuler((MATRIX3 *)&mat));
+            pgadget->pactAngular = CreateXfAct1(pgadget, pgadget->pxfAngular, 0, 7, 2, DecomposeRotateMatrixEuler((MATRIX3 *)&mat));
         }
         break;
     case 1:
-        func_001A58D0(pgadget, 0, 0xF);
+        AttachLo(pgadget, 0, 0xF);
         SetSoCnstrForce(pgadget, 0);
         if (pgadget->gadget != 0x29) {
             SetSoCnstrTorque(pgadget, 0);
         } else {
             SetSoCnstrTorque(pgadget, 1);
             LO *aplo[32];
-            int cplo = CploFindSwObjectsByClass(&B_003DD490, 0x105, CID_STEPGUARD, 0, 32, aplo);
+            int cplo = CploFindSwObjectsByClass(&g_sw, 0x105, CID_STEPGUARD, 0, 32, aplo);
             LO *ploBest = g_2e1e40;
             float sBest = 3.4028235e38f;
             for (int iplo = 0; iplo < cplo; iplo++) {
@@ -109,7 +109,7 @@ extern "C" void SetGadgetObjState(GADGETOBJ *pgadget, int state)
         }
         break;
     case 4:
-        RecalcSwOxfFilterForObject(&B_003DD490, pgadget);
+        RecalcSwOxfFilterForObject(&g_sw, pgadget);
         FadeAloOut(pgadget, 0.25f);
         break;
     }

@@ -2,9 +2,9 @@
 #include "goals.h"
 
 void SetSearchState(struct GOALSEARCH *goal, s32 state);
-void func_001EEF70(void);
+void Goal_Activate(void);
 
 void func_00171FA0(struct GOALSEARCH *goal) {
-    func_001EEF70();
+    Goal_Activate();
     SetSearchState(goal, 0);
 }

@@ -55,7 +55,7 @@ extern "C" void Camobj_PostLoLoad(CAMOBJ *camobj) {
     PostLoLoad(camobj);
     camobj->fActive = 1;
     if ((int)(camobj->grfo >> 0x3C) & 1) {
-        SetCmPolicy(&B_002DDF40, CPP_CAMOBJ, &B_002DDF40.cplcyCamobj, 0, camobj);
+        SetCmPolicy(&g_cm, CPP_CAMOBJ, &g_cm.cplcyCamobj, 0, camobj);
     }
 }
 
@@ -65,7 +65,7 @@ extern "C" void AddLoHierarchy(LO *plo);
 extern "C" void Camobj_AddLoHierarchy(CAMOBJ *camobj) {
     AddLoHierarchy(camobj);
     if (camobj->fActive != 0) {
-        SetCmPolicy(&B_002DDF40, CPP_CAMOBJ, &B_002DDF40.cplcyCamobj, 0, camobj);
+        SetCmPolicy(&g_cm, CPP_CAMOBJ, &g_cm.cplcyCamobj, 0, camobj);
     }
 }
 
@@ -75,7 +75,7 @@ extern "C" void Camobj_RemoveLoHierarchy(CAMOBJ *camobj)
 {
     RemoveLoHierarchy();
     if (camobj->fActive != 0) {
-        RevokeCmPolicy(&B_002DDF40, 0xF, CPP_CAMOBJ, &B_002DDF40.cplcyCamobj, 0, camobj);
+        RevokeCmPolicy(&g_cm, 0xF, CPP_CAMOBJ, &g_cm.cplcyCamobj, 0, camobj);
     }
 }
 
@@ -122,7 +122,7 @@ extern "C" void bevy_classes_k30_cam_activate(CPLCYCAMOBJ *self, s32 pso, CAMOBJ
     self->pcamobj = camobj;
     f32 fov = camobj->fov;
     if (fov != 0.0f) {
-        SetCmFov(&B_002DDF40, fov);
+        SetCmFov(&g_cm, fov);
     }
 }
 
@@ -132,12 +132,12 @@ void DeactivateCplcy(void *, s32, void *);       /* extern */
 
 void SetResetFlag__FP2CM_12E7F0(s32 *);             /* extern */
 
-extern s32 B_002DDF40_12E7F0;
+extern s32 g_cm_12E7F0;
 
 void bevy_classes_k30_cam_deactivate(CPLCYCAMOBJ *self, s32 pso, CAMOBJ *camobj) {
     if (self->pcamobj == camobj) {
         if (camobj->fReset != 0) {
-            SetResetFlag__FP2CM_12E7F0(&B_002DDF40_12E7F0);
+            SetResetFlag__FP2CM_12E7F0(&g_cm_12E7F0);
         }
         self->pcamobj = 0;
     }
@@ -180,7 +180,7 @@ extern "C" void CplcyCamobj_Update(CPLCYCAMOBJ *self)
     if (camobj->target) {
         QW eye = PosLoWorld(camobj);
         QW tgt = PosLoWorld((LO *)camobj->target);
-        SetCmLookAt(&B_002DDF40, eye, tgt, 0.0f, 0.0f);
+        SetCmLookAt(&g_cm, eye, tgt, 0.0f, 0.0f);
     } else {
         QW *worldMatrix = PmatLoWorld(camobj);
         CameraRows rows;
@@ -208,11 +208,11 @@ extern "C" void CplcyCamobj_Update(CPLCYCAMOBJ *self)
         ((int *)&rows.mat.row[2])[-1] = 0;
         ((int *)&rows.mat.row[1])[-1] = 0;
         ((float *)&mat->row[3])[3] = 1.0f;
-        SetCmPosMat(&B_002DDF40, mat);
+        SetCmPosMat(&g_cm, mat);
     }
     if (camobj->cFovUsers > 0) {
         float fov = GClamp(2.0f * atanf(HALF_FILM_WIDTH / camobj->focal), MINIMUM_FOV, MAXIMUM_FOV);
-        SetCmFov(&B_002DDF40, fov);
+        SetCmFov(&g_cm, fov);
     }
 }
 
@@ -221,38 +221,38 @@ extern "C" void CplcyCamobj_Update(CPLCYCAMOBJ *self)
 
 extern "C" {
 
-extern s32 B_002DD2E0;
+extern s32 g_cinitSlotheapPair;
 
-extern s32 B_002DD2E4;
+extern s32 g_cinitSlotheapVarb;
 
-extern s32 B_002DD2E8;
+extern s32 g_cinitSlotheapFrame;
 
-extern s32 B_002DD2EC;
+extern s32 g_cinitSlotheapProc;
 
-extern s32 B_002DD2F0;
+extern s32 g_cinitSlotheapSidebag;
 
-extern s32 B_002DD2F4;
+extern s32 g_cinitSlotheapMethod;
 
 /* The static initializer: counts this module in as a user of each script node heap; the first user creates the heap. */
 void func_0012E9F0(s32 initialize, s32 priority) {
     if ((priority == STATIC_INIT_PRIORITY) && (initialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, SLOT_ALIGNMENT);
+        if (++g_cinitSlotheapPair == 1) {
+            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, SLOT_ALIGNMENT);
         }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, SLOT_ALIGNMENT);
+        if (++g_cinitSlotheapVarb == 1) {
+            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, SLOT_ALIGNMENT);
         }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, SLOT_ALIGNMENT);
+        if (++g_cinitSlotheapFrame == 1) {
+            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, SLOT_ALIGNMENT);
         }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, SLOT_ALIGNMENT);
+        if (++g_cinitSlotheapProc == 1) {
+            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, SLOT_ALIGNMENT);
         }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, SLOT_ALIGNMENT);
+        if (++g_cinitSlotheapSidebag == 1) {
+            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, SLOT_ALIGNMENT);
         }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, SLOT_ALIGNMENT);
+        if (++g_cinitSlotheapMethod == 1) {
+            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, SLOT_ALIGNMENT);
         }
     }
 }

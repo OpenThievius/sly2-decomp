@@ -1,7 +1,7 @@
 #include "sly2.h"
 #include "sw.h"
 #include "job.h"
-extern "C" SW B_003DD490;
+extern "C" SW g_sw;
 extern "C" int FJobRunning(JOB *);
 extern "C" int FSwLoadBusy(struct SW *psw);
 extern "C" void bevy_jobs_162dd0(struct JOB *pjob);
@@ -27,7 +27,7 @@ extern "C" void OnJobEvent(JOB *job, int event, int arg)
             }
         }
     } else {
-        if (event == 0x10 && job->disabled != 0 && FSwLoadBusy(&B_003DD490) == 0)
+        if (event == 0x10 && job->disabled != 0 && FSwLoadBusy(&g_sw) == 0)
             bevy_jobs_162df8(job);
     }
 }

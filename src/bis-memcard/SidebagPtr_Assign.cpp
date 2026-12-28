@@ -18,11 +18,11 @@ extern "C" void SidebagPtr_Assign(SIDEBAG **ppsidebag, SIDEBAG *psidebag)
                     VarbPtr_Destructor(&pvarb->pvarbNext, 2);
                     pvarb->ref.Decref();
                     UnlinkVarbNode(pvarb);
-                    FreeSlotheapPv(&B_004520D0, pvarb);
+                    FreeSlotheapPv(&g_slotheapVarb, pvarb);
                 }
             }
             UnlinkSidebagNode(psidebagOld);
-            FreeSlotheapPv(&B_00452148, psidebagOld);
+            FreeSlotheapPv(&g_slotheapSidebag, psidebagOld);
         }
     }
     *ppsidebag = psidebag;

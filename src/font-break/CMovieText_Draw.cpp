@@ -16,7 +16,7 @@ void CMovieText_BuildGsMatrix(CMOVIETEXT *, float *, float *);
 void CMovieText_DrawGlyphs(CMOVIETEXT *, float *, SHAPEPARAM *);
 void CopyQuadwords(s128 *destination, s128 *source, s32 count);
 DRAWENTRY *AddDrawEntry();
-extern char B_002DF010[];
+extern char g_gifsClearDepth[];
 extern char B_00442210[];
 extern QW g_2a2e10;
 extern QW g_2a2e20;
@@ -72,7 +72,7 @@ void CMovieText_Draw(CMOVIETEXT *pmt, CTextBox *ptextbox, int order)
         SkipDmaTag(&g_2dea28);
         AddFlush(&g_2dea28);
         AddDirect(&g_2dea28, B_00442210, 3);
-        AddDirect(&g_2dea28, B_002DF010, 0x25);
+        AddDirect(&g_2dea28, g_gifsClearDepth, 0x25);
         AddFlush(&g_2dea28);
         PadEnd(&g_2dea28);
         *tag = *tag | (int)((((sptr)g_2dea28.pwCur - (sptr)tag) >> 4) - 1);

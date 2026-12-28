@@ -150,7 +150,7 @@ Findings:
   `vmadda`) stays in one helper with the instruction that reads ACC into a VU0 register, as `SquaredLength` and `SqrtX` already did. No
   ACC value crosses a helper boundary. This is how "one such instruction each" reads for a chain.
 - **Ruling (Theo, 2026-11-12): `SquaredLengthXy`, a pair without ACC or Q, is allowed as one helper.** `vmul.xy` then `vaddy.x` (x*x +
-  y*y in lane x) are adjacent in all four retail users (FSeqnodeRecordDone, GoalGoto_Replan, func_00173A68, AdjustSlyNewXp); as two
+  y*y in lane x) are adjacent in all four retail users (FSeqnodeRecordDone, GoalGoto_Replan, UpdateGuardSpawner, AdjustSlyNewXp); as two
   helpers GCC schedules a load between them (AdjustSlyNewXp scores 7 split, 0 with the pair). The ground for a pair is the same as for a
   chain: retail always has the instructions together, and splitting them is what moves the bytes. A new pair needs the same evidence
   (adjacent in every retail user, measured on more than one function).

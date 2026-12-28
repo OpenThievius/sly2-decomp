@@ -11,13 +11,13 @@ extern "C" void OnPoActive(PO *ppo, int fActive)
         if (ppo->ptn != 0) {
             SetCameraZoneForcedState(ppo->ptn, 1);
         } else {
-            SetCmPolicy(&B_002DDF40, CPP_DEFAULT, &B_002DDF40.cptn, ppo, 0);
+            SetCmPolicy(&g_cm, CPP_DEFAULT, &g_cm.cptn, ppo, 0);
         }
     } else {
         if (ppo->ptn != 0) {
             SetCameraZoneForcedState(ppo->ptn, 0);
         } else {
-            RevokeCmPolicy(&B_002DDF40, 0xf, CPP_DEFAULT, &B_002DDF40.cptn, ppo, 0);
+            RevokeCmPolicy(&g_cm, 0xf, CPP_DEFAULT, &g_cm.cptn, ppo, 0);
         }
     }
 }

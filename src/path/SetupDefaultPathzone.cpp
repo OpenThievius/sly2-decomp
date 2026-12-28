@@ -8,7 +8,7 @@ struct CGVDEF { VECTOR pos; int ccgv; int aicgv[3]; };
 struct CGFDEF { int aicgv[3]; };
 extern CGVDEF D_002C0C10[];
 extern CGFDEF D_002C0C90[];
-extern SW B_003DD490;
+extern SW g_sw;
 extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 void HookupCg(CG *);
@@ -58,5 +58,5 @@ extern "C" void SetupDefaultPathzone(PATHZONE *ppathzone)
     pcge->xNormal = component;
     pcge->yNormal = -component;
     HookupCg(&ppathzone->cg);
-    ppathzone->stamp = ++B_003DD490.stamp;
+    ppathzone->stamp = ++g_sw.stamp;
 }

@@ -59,7 +59,7 @@ OPTSET *func_00210120(SW *psw);
 DCB *func_001A5D58(LO *plo);
 void DcbSetOptionPlo(LO *plo, OPTSET *poptset);
 void DcbCallOptionPlo(LO *plo, void *pv);
-extern SW B_003DD490;
+extern SW g_sw;
 }
 
 static inline void *PvAllocSwClear(int cb, int cbAlign = 0x10)
@@ -184,7 +184,7 @@ extern "C" void LoadOptionFromBrx(BASIC *const pbasic, EOPID *peopid, unsigned i
             case 2:
                 if (grfopt & 0x80) {
                     int oid = pbis->ReadS32();
-                    OPTSET *poptset = func_00210120(&B_003DD490);
+                    OPTSET *poptset = func_00210120(&g_sw);
                     poptset->oid = oid;
                     poptset->ib = (char *)pv - (char *)pbasic;
                     DCB *pdcb = func_001A5D58(plo);
@@ -335,7 +335,7 @@ extern "C" void LoadOptionFromBrx(BASIC *const pbasic, EOPID *peopid, unsigned i
             case 2:
                 if (grfopt & 0x100) {
                     int oid = pbis->ReadS32();
-                    OPTCALL *poptcall = (OPTCALL *)func_00210120(&B_003DD490);
+                    OPTCALL *poptcall = (OPTCALL *)func_00210120(&g_sw);
                     poptcall->oid = oid;
                     poptcall->pmf = peopid->pmfSetAlt;
                     DCB *pdcb = func_001A5D58(plo);

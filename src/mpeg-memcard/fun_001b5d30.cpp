@@ -9,7 +9,7 @@ void ResetRunBlendFootsteps(RUNBLEND *prunbl);
 void RetractAsegaHandle(ASEGA **ppasega);
 void RetractSmaRef(SMA **ppsma);
 void ApplyAsegToHandle(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega);
-void func_001F1448(SM *psm, ALO *paloRoot, int oidInitial, int grfapl, SMA **ppsma);
+void ReplaceSma(SM *psm, ALO *paloRoot, int oidInitial, int grfapl, SMA **ppsma);
 extern QW g_2a2dd0;
 }
 
@@ -46,5 +46,5 @@ extern "C" void func_001B5D30(MURRAY *pmurray, int focus)
     RetractAsegaHandle((ASEGA **)&pmurray->field_0x1030);
     RetractSmaRef((SMA **)&pmurray->field_0x1034);
     ApplyAsegToHandle(paseg, (ALO *)pmurray, 0.0f, 1.0f, grfapl, (ASEGA **)&pmurray->field_0x1030);
-    func_001F1448((SM *)psm, (ALO *)pmurray, -1, grfapl, (SMA **)&pmurray->field_0x1034);
+    ReplaceSma((SM *)psm, (ALO *)pmurray, -1, grfapl, (SMA **)&pmurray->field_0x1034);
 }

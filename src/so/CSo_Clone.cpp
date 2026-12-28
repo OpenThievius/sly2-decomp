@@ -49,7 +49,7 @@ void CloneGeom(GEOMSHAPE *source, MATRIX4 *transform, GEOMSHAPE *clone);
 void CloneBspc__FP4GEOMP4BSPCT0T1(void *pbspcBase, GEOMSHAPE *pgeomBase, void *pbspc, GEOMSHAPE *pgeom);
 void AddSoGeomsToOxa(SO *pso);
 void func_001F2500(SO *pso);
-extern XF D_002C44F0;
+extern XF g_xfIdentity;
 }
 
 #define XFCHAIN_BYTES 0xE0 // what is copied for one XFCHAIN
@@ -105,7 +105,7 @@ extern "C" void CSo_Clone(SO *pso, SO *psoBase)
             XFMIRROR *pmirrorSource = pxf->pxfmirror;
             XFMIRROR *pmirror = (XFMIRROR *)PvAllocSwCopy(sizeof(XFMIRROR), pmirrorSource, &req);
             pxf->pxfmirror = pmirror;
-            if (pmirror->pxfSource != &D_002C44F0)
+            if (pmirror->pxfSource != &g_xfIdentity)
                 pso->Slot52(psoBase, &pmirror->pxfSource);
             pso->Slot52(psoBase, &pmirror->pxfTarget);
             break;

@@ -4,7 +4,7 @@
 extern "C" {
 int FGadgetAcquired(int);
 int FGadgetOnSale(int);
-CRef func_001D8A38(const char *first, ...);
+CRef GetSaveValueByName(const char *first, ...);
 int sprintf(char *, const char *, ...);
 extern const char RO_002A79A0[];
 extern const char RO_002A79D0[];
@@ -34,7 +34,7 @@ void ShopMenu_BuildList(SHOPMENU *menu)
             char name[0x20];
             ref.m_tagk = TAGK_Nil;
             sprintf(name, RO_002A79A0, loot);
-            ref = func_001D8A38(RO_002A79D0, RO_002A79D8, name, 0);
+            ref = GetSaveValueByName(RO_002A79D0, RO_002A79D8, name, 0);
             if (ref.m_tag.m_n == 0)
                 continue;
             unsigned int count = menu->count;

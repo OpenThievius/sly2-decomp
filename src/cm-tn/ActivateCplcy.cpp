@@ -3,6 +3,6 @@
 extern "C" void ActivateCplcy(CPLCY *self, int fActive)
 {
     self->active = fActive;
-    self->savedNearClip = B_002DDF40.sNearClip;
-    self->savedRadFovTarget = B_002DDF40.radFovTarget;
+    self->savedNearClip = g_cm.sNearClip;
+    self->savedRadFovTarget = g_cm.radFovTarget;
 }

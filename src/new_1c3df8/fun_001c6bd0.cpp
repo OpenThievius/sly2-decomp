@@ -1,13 +1,13 @@
 #include "dprize.h"
 #include "clock.h"
 struct LO;
-extern "C" void func_001A58D0(LO *plo, LO *ploParent, int grf);
+extern "C" void AttachLo(LO *plo, LO *ploParent, int grf);
 extern "C" const char RO_002A2D00[];
 extern "C" const float g_2a7758;
 extern "C" void func_001C6BD0(DPRIZE *pdprize, QW pos, QW vel, float dtDelay, float dtLife)
 {
     pdprize->Add();
-    func_001A58D0(pdprize, 0, 0);
+    AttachLo(pdprize, 0, 0);
     pdprize->TranslateToPos(pos);
     pdprize->Slot30((void *)RO_002A2D00);
     VECTOR *pvLinear = (VECTOR *)&pdprize->pxfLinear->vel;

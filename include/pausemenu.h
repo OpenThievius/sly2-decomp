@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* PAUSEMENU: the pause menu object (retail's B_003D9ED0): a BASIC (the controller at 0x10) with a stack of pages. Shared by the
+/* PAUSEMENU: the pause menu object (g_pausemenu): a BASIC (the controller at 0x10) with a stack of pages. Shared by the
    module's sources (src/smartguard-ac). C++ only. Names are ours, from what PauseMenu_* and func_001AF390 do. Page n of the
    stack lives at 0x28 + 0x1C * n; a push increments depth, a pop decrements it. A page's blot is a BLOT (blot.h):
    PauseMenu_SetState selects its labels through the blot's select slot and PauseMenu_Update hides it through the hide slot, as
@@ -53,7 +53,7 @@ enum PAUSESTATE {
     PAUSESTATE_AdjustBegin = 11
 };
 
-/* the slot pages, by the id of the title's text (func_001B0078) */
+/* the slot pages, by the id of the title's text (PauseMenu_SlotPage) */
 enum SLOTPAGE {
     SLOTPAGE_Save = 0x19,
     SLOTPAGE_NewGame = 0x1E,

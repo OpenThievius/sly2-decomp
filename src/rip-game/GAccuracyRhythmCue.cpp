@@ -2,7 +2,7 @@
 #include "rhythm.h"
 #include "clq.h"
 extern "C" {
-extern char B_003DD040[];
+extern char g_sndsystem[];
 extern LM g_2bbb60;
 float MarkClockTickRealOnly__FP5CLOCK(void *);
 }
@@ -10,7 +10,7 @@ float MarkClockTickRealOnly__FP5CLOCK(void *);
 /* How close to a cue the music is now: 1 on it, 0 at the edge of the window before or after it. */
 extern "C" float GAccuracyRhythmCue(RHYTHM *rhythm, RHYTHMNOTE *cue)
 {
-    float musicTime = MarkClockTickRealOnly__FP5CLOCK(B_003DD040);
+    float musicTime = MarkClockTickRealOnly__FP5CLOCK(g_sndsystem);
     float cueTime = cue->time;
     float ratio;
     if (musicTime < cueTime) {

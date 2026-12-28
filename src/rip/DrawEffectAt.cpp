@@ -37,13 +37,13 @@ int DrawEffectAt(RIP *effect, QW pos, MATRIX3Q *rotation)
     float lifeFraction = (g_2dded0.t - effect->tStart) / lifetime;
     float opacity = GLimitLm(&g_2bbb60, effect->scale.At(lifeFraction));
     float size = effect->radius.At(lifeFraction);
-    QW offset = VectorSub(pos, B_002DDF40.mat.row[3]);
+    QW offset = VectorSub(pos, g_cm.mat.row[3]);
     union { QW q; float f[4]; } extent;
     extent.q = QuadFromFloat(size * 100.0f);
-    if (!FInsideCmFrustrum(&B_002DDF40, offset, extent.q))
+    if (!FInsideCmFrustrum(&g_cm, offset, extent.q))
         return 1;
     float distanceFade;
-    if (!FInsideCmMrd(&B_002DDF40, offset, &distanceFade, effect->palo->radius))
+    if (!FInsideCmMrd(&g_cm, offset, &distanceFade, effect->palo->radius))
         return 0;
     if (opacity < 0.0001f && size < 0.0001f)
         return 1;

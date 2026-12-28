@@ -12,11 +12,11 @@ import aliased_globals  # noqa: E402
 class AliasedGlobalScanTests(unittest.TestCase):
     def test_the_thread_ids_are_no_longer_aliased(self):
         rows = aliased_globals.build()
-        self.assertFalse([row for row in rows if row['container'] == 'B_004425D0'])
+        self.assertFalse([row for row in rows if row['container'] == 'g_threadids'])
         self.assertFalse([row for row in rows if row['alias'] in ('g_2ddf0c', 'g_2dded4')])
 
     def test_no_world_field_is_read_as_a_separate_global_on_a_host(self):
-        rows = [row for row in aliased_globals.build() if row['container'] == 'B_003DD490']
+        rows = [row for row in aliased_globals.build() if row['container'] == 'g_sw']
         self.assertFalse([row['alias'] for row in rows if row['alias_sources']])
         self.assertTrue([row for row in rows if row['host_macro_sources']])
 

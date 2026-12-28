@@ -17,19 +17,19 @@ struct SOLISTED {
     /* 0x174 */ DLE dle;
 };
 
-extern SW B_003DD490;
+extern SW g_sw;
 #ifdef __mips__
-extern DL B_003E13B4, B_003E13C0, B_003E13CC, B_003E13D8, B_003E13E4, B_003E13F0, B_003E13FC, B_003E1408, B_003E1450;
+extern DL g_sw_dlTarget, g_sw_dlCrv, g_sw_dlPipe, g_sw_dlXfmObject, g_sw_dlHbsk, g_sw_dlAttachCrv, g_sw_dlAttachCyl, g_sw_dlAttachFlat, B_003E1450;
 #else
-#define B_003E13B4 (B_003DD490.dlTarget)
-#define B_003E13C0 (B_003DD490.dlCrv)
-#define B_003E13CC (B_003DD490.dlPipe)
-#define B_003E13D8 (B_003DD490.dlXfmObject)
-#define B_003E13E4 (B_003DD490.dlHbsk)
-#define B_003E13F0 (B_003DD490.dlAttachCrv)
-#define B_003E13FC (B_003DD490.dlAttachCyl)
-#define B_003E1408 (B_003DD490.dlAttachFlat)
-#define B_003E1450 (B_003DD490.field_0x3FC0)
+#define g_sw_dlTarget (g_sw.dlTarget)
+#define g_sw_dlCrv (g_sw.dlCrv)
+#define g_sw_dlPipe (g_sw.dlPipe)
+#define g_sw_dlXfmObject (g_sw.dlXfmObject)
+#define g_sw_dlHbsk (g_sw.dlHbsk)
+#define g_sw_dlAttachCrv (g_sw.dlAttachCrv)
+#define g_sw_dlAttachCyl (g_sw.dlAttachCyl)
+#define g_sw_dlAttachFlat (g_sw.dlAttachFlat)
+#define B_003E1450 (g_sw.field_0x3FC0)
 #endif
 
 extern "C" {
@@ -79,7 +79,7 @@ extern "C" void func_001728B0(GOALSEARCH *pgoal)
     search.radOrigin = RadYawSo((struct SOVIEW *)pgoal->pstep);
     search.ccand = 0;
 
-    for (TGTOBJB *pcyl = (TGTOBJB *)B_003E13FC.head; pcyl; pcyl = (TGTOBJB *)pcyl->dleTarget.next) {
+    for (TGTOBJB *pcyl = (TGTOBJB *)g_sw_dlAttachCyl.head; pcyl; pcyl = (TGTOBJB *)pcyl->dleTarget.next) {
         QW pos = PosLoWorld((LO *)pcyl);
         VECTORQUAD dpos;
         dpos.q = VectorSub(search.posOrigin, pos);
@@ -96,31 +96,31 @@ extern "C" void func_001728B0(GOALSEARCH *pgoal)
         search.posCand = ScaleAddX(pos, normal, radius);
         FAddSearchCand(&search);
     }
-    for (TGTOBJA *p = (TGTOBJA *)B_003E13F0.head; p; p = (TGTOBJA *)p->dleTarget.next) {
+    for (TGTOBJA *p = (TGTOBJA *)g_sw_dlAttachCrv.head; p; p = (TGTOBJA *)p->dleTarget.next) {
         FindCrvClosestPointAll(p, search.posOrigin, 0, &search.posCand, 0, 0, 0);
         FAddSearchCand(&search);
     }
-    for (TGTOBJB *p = (TGTOBJB *)B_003E1408.head; p; p = (TGTOBJB *)p->dleTarget.next) {
+    for (TGTOBJB *p = (TGTOBJB *)g_sw_dlAttachFlat.head; p; p = (TGTOBJB *)p->dleTarget.next) {
         search.posCand = PosLoWorld((LO *)p);
         FAddSearchCand(&search);
     }
-    for (HBSK *p = (HBSK *)B_003E13E4.head; p; p = (HBSK *)p->dle.next) {
+    for (HBSK *p = (HBSK *)g_sw_dlHbsk.head; p; p = (HBSK *)p->dle.next) {
         search.posCand = PosLoWorld(p);
         FAddSearchCand(&search);
     }
-    for (TGTOBJA *p = (TGTOBJA *)B_003E13C0.head; p; p = (TGTOBJA *)p->dleTarget.next) {
+    for (TGTOBJA *p = (TGTOBJA *)g_sw_dlCrv.head; p; p = (TGTOBJA *)p->dleTarget.next) {
         FindCrvClosestPointAll(p, search.posOrigin, 0, &search.posCand, 0, 0, 0);
         FAddSearchCand(&search);
     }
-    for (TGTOBJB *p = (TGTOBJB *)B_003E13D8.head; p; p = (TGTOBJB *)p->dleTarget.next) {
+    for (TGTOBJB *p = (TGTOBJB *)g_sw_dlXfmObject.head; p; p = (TGTOBJB *)p->dleTarget.next) {
         search.posCand = PosLoWorld((LO *)p);
         FAddSearchCand(&search);
     }
-    for (TGTOBJA *p = (TGTOBJA *)B_003E13CC.head; p; p = (TGTOBJA *)p->dleTarget.next) {
+    for (TGTOBJA *p = (TGTOBJA *)g_sw_dlPipe.head; p; p = (TGTOBJA *)p->dleTarget.next) {
         FindCrvClosestPointAll(p, search.posOrigin, 0, &search.posCand, 0, 0, 0);
         FAddSearchCand(&search);
     }
-    for (TGTXFM *p = (TGTXFM *)B_003E13B4.head; p; p = (TGTXFM *)p->dleList.next) {
+    for (TGTXFM *p = (TGTXFM *)g_sw_dlTarget.head; p; p = (TGTXFM *)p->dleList.next) {
         if ((p->grf & 1) && FIsBasicDerivedFrom(p, 0x13)) {
             search.posCand = PosLoWorld(p);
             FAddSearchCand(&search);
@@ -128,19 +128,19 @@ extern "C" void func_001728B0(GOALSEARCH *pgoal)
     }
 
     LO *aplo[256];
-    int cplo = CploFindSwObjectsByClass(&B_003DD490, 0x505, 0x23, 0, 256, aplo);
+    int cplo = CploFindSwObjectsByClass(&g_sw, 0x505, 0x23, 0, 256, aplo);
     for (int iplo = 0; iplo < cplo; iplo++) {
         search.posCand = PosLoWorld(aplo[iplo]);
         FAddSearchCand(&search);
     }
     LO *aploB[32];
-    cplo = CploFindSwObjectsByClass(&B_003DD490, 0x505, 0x67, 0, 32, aploB);
+    cplo = CploFindSwObjectsByClass(&g_sw, 0x505, 0x67, 0, 32, aploB);
     for (int iplo = 0; iplo < cplo; iplo++) {
         search.posCand = PosLoWorld(aploB[iplo]);
         FAddSearchCand(&search);
     }
     LO *aploC[128];
-    cplo = CploFindSwObjectsByClass(&B_003DD490, 0x505, 0x1B, 0, 128, aploC);
+    cplo = CploFindSwObjectsByClass(&g_sw, 0x505, 0x1B, 0, 128, aploC);
     for (int iplo = 0; iplo < cplo; iplo++) {
         search.posCand = PosLoWorld(aploC[iplo]);
         FAddSearchCand(&search);

@@ -5,7 +5,7 @@
 
 extern "C" {
 void *memmove(void *, const void *, unsigned int);
-extern char B_003DD040;
+extern char g_sndsystem;
 float MarkClockTickRealOnly__FP5CLOCK(void *);
 
 /* Queues a cue for a dancer: the move for `button` at `time`. A full queue drops its oldest cue. */
@@ -25,7 +25,7 @@ void QueueRhythmCue(RHYTHM *rhythm, DANCER *dancer, int button, int oid, float t
     cue->btn = button;
     cue->oid = oid;
     cue->time = time;
-    cue->tQueued = MarkClockTickRealOnly__FP5CLOCK(&B_003DD040);
+    cue->tQueued = MarkClockTickRealOnly__FP5CLOCK(&g_sndsystem);
     cue->fPlayed = 0;
     cue->fAnnounced = 0;
     cue->fHit = 0;

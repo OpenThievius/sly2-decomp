@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* SW, the world: class 1 of retail's class table (0x2BAAE8, config/recovered/class_diff.tsv), 0x4790 bytes, derived from the
-   root class (include/lo.h BASIC). The game keeps one, a static global at 0x3DD490 (B_003DD490), and passes its address to the
+   root class (include/lo.h BASIC). The game keeps one, a static global at 0x3DD490 (g_sw), and passes its address to the
    *Sw* functions. Sly 1's SW derives from LO; Sly 2's does not, and its layout is its own: every field below comes from Sly 2's
    code.
 
@@ -148,7 +148,7 @@ struct SW : BASIC {
     /* 0x1838 */ SL field_0x1838[0x200]; /* Sw_Construct: InitSl ibSle 0xC on each */
     /* 0x3038 */ SL aslCid[199]; /* one list of objects per class id, linked through LO::ploNextCid (InitSl ibSle 0x20): PdlFromSwCid,
                                     Sw_Construct, func_002102A0 */
-    /* 0x398C */ SLOTHEAP slotheapRoot; /* the root slots (LO::proot): func_001A53A0 allocates one, func_001A53E0 frees it (B_003E0E1C, B_003DD4BC +
+    /* 0x398C */ SLOTHEAP slotheapRoot; /* the root slots (LO::proot): func_001A53A0 allocates one, func_001A53E0 frees it (B_003E0E1C, g_sw_dlRootNext +
                                           0x3960); Sw_Construct: slots of 0x14 bytes, 0x100 per block */
     /* 0x39A4 */ void *field_0x39A4; /* RetractSwRoot: set to the root it moves when null */
     /* 0x39A8 */ s32 grfzonPass;  /* func_00147F40: the camera's zone mask (CM::field_0x14) at the last restart of the root pass */
@@ -169,7 +169,7 @@ struct SW : BASIC {
     /* 0x39F8 */ s32 ibSleTimedcall;               /* the SL's link offset, 0x10 (Sw_Construct-proven) */
     /* 0x39FC */ SLOTHEAP slotheapTimedcall; /* their slot heap, func_00133130 */
     /* 0x3A14 */ s32 fRootFrame; /* InitSwRootFrame sets 1, ClearSwRootFrameFlag clears it */
-    /* 0x3A18 */ struct SAVEVARS savevars; /* the save variables: record count, records, symbol table. Read through B_003E0EA8 by CcluesFound,
+    /* 0x3A18 */ struct SAVEVARS savevars; /* the save variables: record count, records, symbol table. Read through g_sw_savevars by CcluesFound,
                                       PpathClueFlag, PpathVaultFlag, PostJobLoad, RefGetSaveValue, SnapshotSaveData and others */
     /* 0x3AFC */ s32 ctask; /* objects of class 0x85: func_00161660, func_001620B0, func_00162250, func_00165C98 */
     /* 0x3B00 */ DL dlTask; /* the active tasks: ApplyTaskState (AppendDlEntry, RemoveDlEntry), bevy_camera_follow_activity walks it (B_003E0F90);
@@ -287,22 +287,22 @@ struct SW : BASIC {
     /* 0x3F18 */ s32 cgrfentryDead; /* RemoveSwGrfEntry counts them; AddSwGrfEntry compacts the table when they pass a tenth */
     /* 0x3F1C */ s32 *pigrfentryRunning; /* the loop index of the walk in progress, which AddSwGrfEntry fixes up (SolveSw, func_001CDA80) */
     /* 0x3F20 */ GRFENTRY *agrfentry; /* AddSwGrfEntry, SolveSw, func_001CDA80 */
-    /* 0x3F24 */ DL dlTarget; /* the targets: InitTarget_file adds and removes them, BuildJtTargetList walks them (B_003E13B4, TGTLO::dleList); Sw_Construct: InitDl ibDle 0xE0 */
-    /* 0x3F30 */ DL dlCrv; /* AddCrv and RemoveCrv; BuildJtTargetList walks it for grf 2 (B_003E13C0); Sw_Construct: InitDl ibDle 0x1B4 */
-    /* 0x3F3C */ DL dlPipe; /* Pipe_AddLoGrfEntry and Pipe_RemoveLoGrfEntry; BuildJtTargetList walks it for grf 0x200 (B_003E13CC); Sw_Construct: InitDl ibDle 0x1B4 */
-    /* 0x3F48 */ DL dlXfmObject; /* AddXfmObject and RemoveXfmObject; BuildJtTargetList walks it for grf 0x400 (B_003E13D8); Sw_Construct: InitDl ibDle 0x104 */
-    /* 0x3F54 */ DL dlHbsk; /* OnHbskAdd and OnHbskRemove (B_003E13E4); Sw_Construct: InitDl ibDle 0x174 */
-    /* 0x3F60 */ DL dlAttachCrv; /* AttachCrv_OnAdd and AttachCrv_OnRemove; BuildJtTargetList walks it for grf 8 (B_003E13F0); Sw_Construct: InitDl ibDle 0x1B4 */
-    /* 0x3F6C */ DL dlAttachCyl; /* AttachCyl_OnAdd and AttachCyl_OnRemove; BuildJtTargetList walks it for grf 0x10 (B_003E13FC); Sw_Construct: InitDl ibDle 0x104 */
-    /* 0x3F78 */ DL dlAttachFlat; /* AttachFlat_OnAdd and AttachFlat_OnRemove; BuildJtTargetList walks it for grf 0x20 (B_003E1408); Sw_Construct: InitDl ibDle 0x104 */
+    /* 0x3F24 */ DL dlTarget; /* the targets: InitTarget_file adds and removes them, BuildJtTargetList walks them (g_sw_dlTarget, TGTLO::dleList); Sw_Construct: InitDl ibDle 0xE0 */
+    /* 0x3F30 */ DL dlCrv; /* AddCrv and RemoveCrv; BuildJtTargetList walks it for grf 2 (g_sw_dlCrv); Sw_Construct: InitDl ibDle 0x1B4 */
+    /* 0x3F3C */ DL dlPipe; /* Pipe_AddLoGrfEntry and Pipe_RemoveLoGrfEntry; BuildJtTargetList walks it for grf 0x200 (g_sw_dlPipe); Sw_Construct: InitDl ibDle 0x1B4 */
+    /* 0x3F48 */ DL dlXfmObject; /* AddXfmObject and RemoveXfmObject; BuildJtTargetList walks it for grf 0x400 (g_sw_dlXfmObject); Sw_Construct: InitDl ibDle 0x104 */
+    /* 0x3F54 */ DL dlHbsk; /* OnHbskAdd and OnHbskRemove (g_sw_dlHbsk); Sw_Construct: InitDl ibDle 0x174 */
+    /* 0x3F60 */ DL dlAttachCrv; /* AttachCrv_OnAdd and AttachCrv_OnRemove; BuildJtTargetList walks it for grf 8 (g_sw_dlAttachCrv); Sw_Construct: InitDl ibDle 0x1B4 */
+    /* 0x3F6C */ DL dlAttachCyl; /* AttachCyl_OnAdd and AttachCyl_OnRemove; BuildJtTargetList walks it for grf 0x10 (g_sw_dlAttachCyl); Sw_Construct: InitDl ibDle 0x104 */
+    /* 0x3F78 */ DL dlAttachFlat; /* AttachFlat_OnAdd and AttachFlat_OnRemove; BuildJtTargetList walks it for grf 0x20 (g_sw_dlAttachFlat); Sw_Construct: InitDl ibDle 0x104 */
     /* 0x3F84 */ DL dlAttachPt; /* AttachPt_OnAdd and AttachPt_OnRemove; BuildJtTargetList walks it for grf 0x80 (B_003E1414); Sw_Construct: InitDl ibDle 0x104 */
-    /* 0x3F90 */ DL dlCnvo; /* AddCnvo and RemoveCnvo (B_003E1420); Sw_Construct: InitDl ibDle 0xE0 */
+    /* 0x3F90 */ DL dlCnvo; /* AddCnvo and RemoveCnvo (g_sw_dlCnvo); Sw_Construct: InitDl ibDle 0xE0 */
     /* 0x3F9C */ DL dlSpire; /* Spire_AddLoHierarchy and Spire_RemoveLoHierarchy (B_003E142C); Sw_Construct: InitDl ibDle 0x100 */
     /* 0x3FA8 */ DL dlAttachZone; /* AttachZone_OnAdd and AttachZone_OnRemove; BuildJtTargetList walks it for grf 4 (B_003E1438); Sw_Construct: InitDl ibDle 0x154 */
-    /* 0x3FB4 */ DL dlStepguard; /* the guards: AddStepguardHierarchy and RemoveStepguardHierarchy; func_001409E8, UpdateJtFocus and ForgetJtGuards walk them (B_003E1444); Sw_Construct: InitDl ibDle 0xFE0 */
+    /* 0x3FB4 */ DL dlStepguard; /* the guards: AddStepguardHierarchy and RemoveStepguardHierarchy; func_001409E8, UpdateJtFocus and ForgetJtGuards walk them (g_sw_dlStepguard); Sw_Construct: InitDl ibDle 0xFE0 */
     /* 0x3FC0 */ DL field_0x3FC0; /* Sw_Construct: InitDl ibDle 0x174; func_001BADB8 appends, func_001BAD80 removes (B_003E1450) */
     /* 0x3FCC */ DL dlAlert; /* InitAlert appends each ALERT, so_sm_1f77c0 walks them (B_003E145C); Sw_Construct: InitDl ibDle 0x20 */
-    /* 0x3FD8 */ DL dlHitfxsensor; /* the hit-effect sensors: SpawnSwHitFx_file adds and removes them, func_001409E8 walks them (B_003E1468); Sw_Construct: InitDl ibDle 0x104 */
+    /* 0x3FD8 */ DL dlHitfxsensor; /* the hit-effect sensors: SpawnSwHitFx_file adds and removes them, func_001409E8 walks them (g_sw_dlHitfxsensor); Sw_Construct: InitDl ibDle 0x104 */
     /* 0x3FE4 */ DL field_0x3FE4; /* Sw_Construct: InitDl ibDle 0xE0; func_0021D460 appends, func_0021D428 removes (B_003E1474) */
     /* 0x3FF0 */ DL dlBsp; /* func_00227E20 and func_00227E58 add and remove each BSP, NNextSensorState walks them (B_003E1480); Sw_Construct: InitDl ibDle 0x130 */
     /* 0x3FFC */ DL dlHitfx; /* func_00156548 */
@@ -340,7 +340,7 @@ struct SW : BASIC {
     /* 0x4570 */ u8 setLightsGlobal[0x20];  /* func_001A3EE8 clears it before it re-adds the lights */
     /* 0x4590 */ u32 grfLightSlotFree[8];   /* RemoveLightFromSw sets the bit of a freed light slot */
     /* 0x45B0 */ DL dlObstacleGroup; /* the obstacle groups: Obstacle_Init_file appends each (B_003E1A40); Sw_Construct: InitDl ibDle 0x1D0 */
-    /* 0x45BC */ DL dlObstacle; /* the obstacles: Obstacle_Init_file appends, finds, removes and empties them (B_003E1A4C); Sw_Construct: InitDl ibDle 0x1E0 */
+    /* 0x45BC */ DL dlObstacle; /* the obstacles: Obstacle_Init_file appends, finds, removes and empties them (g_sw_dlObstacle); Sw_Construct: InitDl ibDle 0x1E0 */
     /* 0x45C8 */ struct LO *ploPathzoneDefault; /* func_001C10C8 creates the default pathzone (PloNew class 0x11) and keeps it here until the graph exists;
                                                   CPathZone_LoadFromBrx stores the zone of kind 0x2CA */
     /* 0x45CC */ struct PZGRAPH *ppzgraph; /* AddSoLoHierarchy */
@@ -367,7 +367,7 @@ struct SW : BASIC {
     /* 0x4758 */ f32 tNoticeNext; /* HandleJtMessage sets it to the clock plus g_2bcc94 (Ghidra, as DAT_003e1be8); GoalNotice_Update acts only
                                      once the clock has reached it (B_FLT_003E1BE8): two readers agree */
     /* 0x475C */ f32 sTimeScale; /* StartSwAmbSfx adds it to the pitch */
-    /* 0x4760 */ s32 serialClueNext; /* PostClueLoad hands out the next clue serial number from it (B_003DD490, post-increment) */
+    /* 0x4760 */ s32 serialClueNext; /* PostClueLoad hands out the next clue serial number from it (g_sw, post-increment) */
     /* 0x4764 */ s32 cclueFound; /* InitSwHudBlots stores CcluesFound(); func_001C8AF0, BindTextCounts */
     /* 0x4768 */ s32 cclueMax; /* the clues to find: InitSwHudBlots stores func_001C7D00()'s result, func_001C8AF0 compares cclueFound with it,
                                  BindTextCounts prints both ("%d/%d") */

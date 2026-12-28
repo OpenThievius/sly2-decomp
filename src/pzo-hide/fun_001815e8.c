@@ -12,7 +12,7 @@ void bevy_camera_follow_activity(void *mgr, int event, void *arg);
 struct SOHIT;
 void func_0017F4C0(struct SOHIT *psohit, struct ANIMENTRY *pentry);
 void func_00181728(struct GRAB *grab);
-extern char B_002DEB30;
+extern char g_jobmgr;
 
 void func_001815E8(struct GRAB *grab, s32 state) {
     struct ANIMENTRY *pentry;
@@ -29,7 +29,7 @@ void func_001815E8(struct GRAB *grab, s32 state) {
             Mount_SetState(grab->pmount, 3);
             break;
         case 2:
-            bevy_camera_follow_activity(&B_002DEB30, 0x39, grab);
+            bevy_camera_follow_activity(&g_jobmgr, 0x39, grab);
             break;
         }
         if (state != -1) {
