@@ -1,8 +1,7 @@
 # Toolchain
 
 The compiler and the assembler are proprietary. They are never committed; `setup.sh` downloads them into the git-ignored `tools/` (pinned
-commits and SHA-256), except Sony's 991111b compiler for the SDK range, which it does not fetch: it goes in
-`tools/compilers/ee-gcc2.9-991111b/` (or `work/toolchains/`) by hand. Linux x86-64 and macOS arm64 only; on Windows use WSL or Docker.
+commits and SHA-256). Linux x86-64 and macOS arm64 only; on Windows use WSL or Docker.
 
 | Step | Tool | Where |
 | :--- | :--- | :--- |
@@ -33,5 +32,5 @@ Why these, and how each was identified: [build/compiler-identification.md](build
 
 ## Setup
 
-`./setup.sh --sly2 /path/to/SCUS_973.16` checks your executable and installs the tools above (991111b aside); `make elf` then rebuilds the image
+`./setup.sh --sly2 /path/to/SCUS_973.16` checks your executable and installs the tools above; `make elf` then rebuilds the image
 ([build/building.md](build/building.md)). `python3 scripts/matching/try.py` needs only the compiler, the assembler, wibo and your executable.

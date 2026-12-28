@@ -1,6 +1,6 @@
 # `tools/`: local toolchain (not tracked)
 
-`../setup.sh` installs what is here, except Sony's 991111b compiler ([docs/TOOLCHAIN.md](../docs/TOOLCHAIN.md)). Git ignores this folder except this README.
+`../setup.sh` installs what is here ([docs/TOOLCHAIN.md](../docs/TOOLCHAIN.md)). Git ignores this folder except this README.
 
 | Path | What |
 | :--- | :--- |

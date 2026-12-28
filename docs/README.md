@@ -9,7 +9,7 @@ Then [CONTRIBUTING.md](../CONTRIBUTING.md) and [AGENTS.md](../AGENTS.md).
 Where the project stands (2026-12-25): every counted US function and all data match ([README.md](../README.md) table). Open work:
 readable code, module by module (names from sly1-decomp, `config/names/sly1_renames.tsv`), what PAL does not yet
 reproduce (3 functions, `config/eu/function_diff.tsv`: `LoadSwFromBrx` differs, two have no PAL pair; and data,
-`config/eu/data_diff.tsv`), and cleaner forms for the `// steered:` matches (`config/matching/steered.tsv`, 20 rows).
+`config/eu/data_diff.tsv`), and cleaner forms for the `// steered:` matches (`config/matching/steered.tsv`).
 
 | Page | Read it when |
 | :--- | :--- |
