@@ -1,6 +1,6 @@
 #include "sly.h"
 extern "C" void func_002046F0(void *pstep, void *plo);
-int FFaceSlyAimTarget(SLY *self)
+extern "C" int FFaceSlyAimTarget(SLY *self)
 {
     TARGET *target = self->ptarget;
     if (target) {

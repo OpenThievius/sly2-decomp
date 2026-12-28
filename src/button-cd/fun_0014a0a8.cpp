@@ -2,7 +2,7 @@
 #include "crv.h"
 #include "goalpatrol.h"
 #include "sw.h"
-void PostLoLoad(LO *plo);
+extern "C" void PostLoLoad(LO *plo);
 extern "C" {
 /* func_0014A0A8 takes a PATH under this name */
 struct Path : PATH {};
@@ -14,7 +14,7 @@ s128 PosLoWorld(LO *plo);
 void MeasureCrv(CRV *);
 }
 
-void func_0014A0A8(Path *ppath)
+extern "C" void func_0014A0A8(Path *ppath)
 {
     int inode = 0;
     PostLoLoad((LO *)ppath);

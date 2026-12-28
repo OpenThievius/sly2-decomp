@@ -63,7 +63,7 @@ extern "C" BOOTENTRY *PentryAddBootQueue_1A50F8(BOOTQ *, s32);
 extern "C" int func_001A2C98();
 #endif
 
-void AddBootQueueCardCheck(void* pbootq)
+extern "C" void AddBootQueueCardCheck(void* pbootq)
 {
 #ifdef VERSION_EU
     if (func_001A2C98() < 2) /* with several languages TitleMenu_Update opens the card menu itself */

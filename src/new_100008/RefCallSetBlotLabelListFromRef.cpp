@@ -5,7 +5,7 @@
 struct BASIC;
 extern "C" int SetBlotLabelListFromRef(BASIC *, CRef *);
 
-CRef RefCallSetBlotLabelListFromRef(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallSetBlotLabelListFromRef(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {0x8010};
     CRef list;

@@ -7,7 +7,7 @@ struct BASIC;
 extern "C" void func_001F8A78(BASIC *, int, int, QW);
 extern const ARGTYPES<3> RO_002A3F90;
 
-CRef RefCallXfRefSetGoalPointWorld(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallXfRefSetGoalPointWorld(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<3> aotyp = RO_002A3F90;
     int xfk, priority;

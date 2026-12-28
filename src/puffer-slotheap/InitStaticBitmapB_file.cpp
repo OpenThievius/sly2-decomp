@@ -12,7 +12,7 @@ struct RGBA {
 };
 struct PALH { char data[0x20]; PALH(const PALH &src); };
 struct BMPH { char data[0x20]; BMPH(const BMPH &src); };
-PALH *CopyPaletteHeader(PALH *dst, PALH *src);
+extern "C" PALH *CopyPaletteHeader(PALH *dst, PALH *src);
 extern "C" BMPH *CopyBmpHeader(BMPH *dst, BMPH *src);
 inline PALH::PALH(const PALH &src) { CopyPaletteHeader(this, (PALH *)&src); }
 inline BMPH::BMPH(const BMPH &src) { CopyBmpHeader(this, (BMPH *)&src); }

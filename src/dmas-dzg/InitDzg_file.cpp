@@ -39,7 +39,7 @@ extern "C" DZG *InitDzg(DZG *pdzg, int cxp, int axp, int cso, int apso)
     return pdzg;
 }
 
-void AppendDlEntry(DL *pdl, void *pv);
+extern "C" void AppendDlEntry(DL *pdl, void *pv);
 
 /* Fills the new inequality's row entry for every earlier inequality that has a row: the dot product of the impulse (arg 3, XPARG) with
    the direction of its contact for that index, stored at index cdz; then lists the new one as uncategorised and counts it. */
@@ -123,13 +123,13 @@ DZCONTACT *func_00158958(DZG *pdzg, DZ *pdz) {
 }
 }
 
-void AppendDlEntry(DL *pdl, void *pv);
+extern "C" void AppendDlEntry(DL *pdl, void *pv);
 
 extern "C" void EnforceDzgDz__FP3DZGP2DZ_158988(DZG *, DZ *);
 
 extern "C" void FillDzgDz(DZG *, s32, DZ *, DZCONTACT *);
 
-void RemoveDlEntry(DL *pdl, void *pv);
+extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 
 extern "C" DZCONTACT *func_00158958_158988(DZG *, DZ *);
 
@@ -271,7 +271,7 @@ static inline void AddScaled(QW *pvalue, const float &scale, const QW &step)
 }
 
 /* adds each contact's impulse, scaled by the solution of its inequality, to the velocities of the two objects, then limits them */
-void ApplyDzg(DZG *pdzg, float sdvMax, float sdwMax)
+extern "C" void ApplyDzg(DZG *pdzg, float sdvMax, float sdwMax)
 {
     CStackFrame frame;
     SO *pso;

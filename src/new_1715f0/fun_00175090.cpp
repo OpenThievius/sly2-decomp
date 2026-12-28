@@ -2,7 +2,7 @@
 #include "stepguard.h"
 #include "goals.h"
 #include "step.h"
-void SetXfKind(SO *pso, XF *pxf, int kind);
+extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" {
 void func_00174B28(struct GOALANIM *goal);
 

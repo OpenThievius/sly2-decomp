@@ -35,7 +35,7 @@ void SetFallCheckState(FALLCHECK *pfallcheck, int state)
 
 void SetFallCheckState_20D178(FALLCHECK *, int);
 
-void DisableFallCheck(FALLCHECK *pfallcheck)
+extern "C" void DisableFallCheck(FALLCHECK *pfallcheck)
 {
     pfallcheck->fEnabled = 0;
     SetFallCheckState_20D178(pfallcheck, 0);
@@ -45,7 +45,7 @@ extern "C" void EnableFallCheck(FALLCHECK *pfallcheck) {
     pfallcheck->fEnabled = 1;
 }
 
-void func_0020D1B0(GUARDDAMAGE *pdamage, STEPGUARD *pguard)
+extern "C" void func_0020D1B0(GUARDDAMAGE *pdamage, STEPGUARD *pguard)
 {
     pdamage->pguard = pguard;
     pdamage->state = -1;
@@ -54,7 +54,7 @@ void func_0020D1B0(GUARDDAMAGE *pdamage, STEPGUARD *pguard)
 
 extern "C" void SetGuardDamageState_20D1C8(GUARDDAMAGE *, int);
 
-void func_0020D1C8(GUARDDAMAGE *pdamage)
+extern "C" void func_0020D1C8(GUARDDAMAGE *pdamage)
 {
     pdamage->state = -1;
     pdamage->fActive = 1;
@@ -68,7 +68,7 @@ extern "C" void SetGuardDamageState(GUARDDAMAGE *, int);
 
 extern "C" float D_002C3E58;
 
-void UpdateGuardDamage(GUARDDAMAGE *pdamage)
+extern "C" void UpdateGuardDamage(GUARDDAMAGE *pdamage)
 {
     if (pdamage->fActive == 0)
         return;

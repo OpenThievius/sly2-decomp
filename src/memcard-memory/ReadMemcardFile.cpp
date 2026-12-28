@@ -12,9 +12,9 @@ enum {
 
 /* a file's descriptor and the bytes its last call moved */
 struct OpenCardFile { int fd; int bytesRead; };
-int OpenMemoryCardFile(SAVE *, const char *, int, int *);
-int ReadMemoryCardFile(SAVE *, int, void *, int, int *);
-int CloseMemoryCardFile(SAVE *, int);
+extern "C" int OpenMemoryCardFile(SAVE *, const char *, int, int *);
+extern "C" int ReadMemoryCardFile(SAVE *, int, void *, int, int *);
+extern "C" int CloseMemoryCardFile(SAVE *, int);
 
 /* Reads a file of the card, which must hold byteCount bytes. */
 int ReadMemcardFile(SAVE *save, const char *path, void *buffer, int byteCount)

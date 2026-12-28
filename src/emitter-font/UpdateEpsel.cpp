@@ -8,7 +8,7 @@
 #include "job.h"
 struct EPISODEDESC;
 struct AMB;
-void SetEmitterUnpositioned(AMB *pamb, LO *palo);
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
 int CGc_FFindScreen(void *);
 int FBlotLabelPlaying(BLOT *, int);

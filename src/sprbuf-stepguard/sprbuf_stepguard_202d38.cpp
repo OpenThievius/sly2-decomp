@@ -58,7 +58,7 @@ static inline float GMin(float a, float b) { return a <? b; }
 
 static inline float GMax(float a, float b) { return a >? b; }
 
-void bevy_ui_binoc_recon_202d38(BINOCRECON *pbinocrecon)
+extern "C" void bevy_ui_binoc_recon_202d38(BINOCRECON *pbinocrecon)
 {
     if (pbinocrecon->pblotA == 0 || pbinocrecon->pblotB == 0)
         return;
@@ -268,8 +268,8 @@ extern "C" void func_002035A8(RECON *precon)
     }
 }
 
-void PostLoLoad(LO *plo);
-void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
+extern "C" void PostLoLoad(LO *plo);
+extern "C" void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
 extern "C" {
 
 

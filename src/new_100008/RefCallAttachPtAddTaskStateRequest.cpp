@@ -4,7 +4,7 @@
 extern "C" void AttachPt_FAddTaskStateRequest(BASIC *, int, int);
 extern const ARGTYPES<2> RO_002A3C08;
 
-CRef RefCallAttachPtAddTaskStateRequest(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallAttachPtAddTaskStateRequest(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3C08;
     int arg0;

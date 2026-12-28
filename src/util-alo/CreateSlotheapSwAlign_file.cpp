@@ -104,6 +104,6 @@ void StaticInitSlotheaps_11ce08(s32 initialize, s32 priority) {
     }
 }
 
-void StaticInitSlotheaps_11ce08_thunk(void) {
+extern "C" void StaticInitSlotheaps_11ce08_thunk(void) {
     StaticInitSlotheaps_11ce08(1, STATIC_INIT_PRIORITY);
 }

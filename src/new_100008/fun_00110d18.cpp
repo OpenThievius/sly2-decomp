@@ -24,7 +24,7 @@ struct CObject110D18 : CPrimaryBody110D18, CSecondary110D18 {
     u8 unknown_0x1B4[0xC];
     virtual void Virtual0();
 };
-void *func_00110D18(void)
+extern "C" void *func_00110D18(void)
 {
     return new CObject110D18;
 }

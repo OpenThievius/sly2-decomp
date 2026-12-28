@@ -2,7 +2,7 @@
 #include "so.h"
 struct LO;
 extern "C" void SetLoPosMatFromLo(LO *plo, LO *ploSource);
-void MatchSoOtherObject(SO *pso, LO *plo)
+extern "C" void MatchSoOtherObject(SO *pso, LO *plo)
 {
     SetLoPosMatFromLo(pso, plo);
     if (pso->pphys) {

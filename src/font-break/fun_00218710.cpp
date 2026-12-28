@@ -1,5 +1,5 @@
 #include "fbsprite.h"
-int func_00218710(SPRITE *sprite)
+extern "C" int func_00218710(SPRITE *sprite)
 {
     SPRITEINST *inst = sprite->insts;
     if (inst->ilabel != 0) {

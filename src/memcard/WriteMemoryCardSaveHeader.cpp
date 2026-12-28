@@ -23,9 +23,9 @@ void ConvertAsciiToSjis(const char *src, unsigned short *dest);
 char *strcpy(char *destination, const char *source);
 int sprintf(char *, const char *, ...);
 }
-int CreateMemoryCardFile(SAVE *save, const char *path, void *buffer, int byteCount);
+extern "C" int CreateMemoryCardFile(SAVE *save, const char *path, void *buffer, int byteCount);
 /* Writes icon.sys, which tells the console's browser how to show the save: its title, background, lights and icon files. */
-int WriteMemoryCardSaveHeader(SAVE *save, const char *directory, const char *title)
+extern "C" int WriteMemoryCardSaveHeader(SAVE *save, const char *directory, const char *title)
 {
     ICONSYS icon;
     char path[SAVE_PATH_SIZE];

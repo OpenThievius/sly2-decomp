@@ -6,7 +6,7 @@ extern GADGETDEF D_002BCD00[];
 extern SW B_003DD490;
 extern "C" char *PchzStringFromId__FP2SWi(void *, int);
 extern "C" char *strcpy(char *destination, char *source);
-void GetShopRowName(char *out, int row)
+extern "C" void GetShopRowName(char *out, int row)
 {
     unsigned gadget = B_003DA150.arow[B_003DA150.ifirst + row].id;
     int sid = -1;

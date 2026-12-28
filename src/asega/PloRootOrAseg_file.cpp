@@ -193,9 +193,9 @@ extern "C" void HandleAsegaEvent(ASEGA *pasega, ASEGEVENT *pevt)
     }
 }
 
-void PostLoMessage(ASEGA *, int, void *);
+extern "C" void PostLoMessage(ASEGA *, int, void *);
 
-void SendAsegaMessage(ASEGA *pasega, int msgid, void *pv)
+extern "C" void SendAsegaMessage(ASEGA *pasega, int msgid, void *pv)
 {
     BASICHOLD hold(pasega);
     LO *paloRoot = pasega->paloRoot;
@@ -316,7 +316,7 @@ void SetAsegaPriority(ASEGA *asega, int priority) {
 
 extern "C" s32 FActDrivesXf(ACT *);
 
-void SetXfKind(SO *pso, XF *pxf, int kind);
+extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 
 extern "C" void func_00131A90(ASEGA *asega, f32 tArrive) {
     XF *xf;
@@ -395,9 +395,9 @@ void DeactivateActseg(ACTASEG *actaseg) {
 
 void SetXfKind_131CD8(ALO *, XF *, int);
 
-void func_0022C818(ALO *, XF *);
+extern "C" void func_0022C818(ALO *, XF *);
 
-void GetActsegRotationGoal(ACTASEG *pact)
+extern "C" void GetActsegRotationGoal(ACTASEG *pact)
 {
     if (pact->panim != 0) {
         pact->act.pxf->ptMin = &pact->pasega->tLocal;
@@ -414,7 +414,7 @@ extern "C" int FWrapAsegaTime_131D68(ASEGA *, float *, float *);
 
 extern "C" void func_0012CF30(ACTASEG *, void *, void *);
 
-void GetActsegPositionGoal(ACTASEG *pact, void *ppos, void *pvel, float dt)
+extern "C" void GetActsegPositionGoal(ACTASEG *pact, void *ppos, void *pvel, float dt)
 {
     if (pact->panim) {
         float tLocal, svtThere;

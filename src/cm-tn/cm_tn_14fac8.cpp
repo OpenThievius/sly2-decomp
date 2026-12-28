@@ -8,9 +8,9 @@
 #include "types.h"
 #include "m2c_macros.h"
 
-void InitGuard(STEPGUARD *);
+extern "C" void InitGuard(STEPGUARD *);
 
-void func_0014FAC8(STEPGUARD *self)
+extern "C" void func_0014FAC8(STEPGUARD *self)
 {
     InitGuard(self);
     self->field_0x4A4 = 1;

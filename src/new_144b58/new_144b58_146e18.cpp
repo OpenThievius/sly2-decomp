@@ -54,9 +54,9 @@ void func_00146E98(GOALMURRAYHOLD *self) {
 }
 }
 
-void Goal_Deactivate(GOALMURRAYHOLD *);
+extern "C" void Goal_Deactivate(GOALMURRAYHOLD *);
 
-void func_00146EE0(GOALMURRAYHOLD *self)
+extern "C" void func_00146EE0(GOALMURRAYHOLD *self)
 {
     Goal_Deactivate(self);
     ((MURRAY *)self->pstep)->field_0x1AC0 = 0;

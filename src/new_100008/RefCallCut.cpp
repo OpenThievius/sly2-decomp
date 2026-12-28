@@ -4,7 +4,7 @@
 extern "C" void AddSeqRecordCut(BASIC *, int, int, int);
 extern "C" const ARGTYPES<3> RO_002A3C50;
 
-CRef RefCallCut(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallCut(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<3> aotyp = RO_002A3C50;
     int arg0;

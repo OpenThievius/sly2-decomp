@@ -6,7 +6,7 @@ struct BASIC;
 extern "C" void UseGuardAnimation(BASIC *, CRef *, int, int);
 extern const ARGTYPES<3> RO_002A3B20;
 
-CRef RefCallUseGuardAnimation(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallUseGuardAnimation(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<3> aotyp = RO_002A3B20;
     CRef list;

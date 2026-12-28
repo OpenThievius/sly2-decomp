@@ -2,7 +2,7 @@
 extern "C" PAUSEITEM D_002BFDA8[], D_002BFE08[], D_002BFE68[];
 extern "C" int CGc_FFindScreen(void *);
 /* The slot page the menu shows (SLOTPAGE_*), -1 for none. */
-int func_001B0078(PAUSEMENU *pmenu)
+extern "C" int func_001B0078(PAUSEMENU *pmenu)
 {
     if (CGc_FFindScreen(pmenu) == 0)
         return -1;

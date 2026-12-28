@@ -9,7 +9,7 @@ extern SW B_003DD490;
 struct LO;
 extern "C" LO *PloFindSwObject(SW *psw, int grffso, int oid, LO *ploContext, void *pownerContext);
 
-CRef RefOpFindNearestObject(int carg, CRef *aref, void *pframe)
+extern "C" CRef RefOpFindNearestObject(int carg, CRef *aref, void *pframe)
 {
     CRef refResult;
     LO *ploContext = (LO *)aref[1].m_tag.m_pbasic;

@@ -13,7 +13,7 @@ extern const char RO_002A7770[];
 extern const char RO_002A7778[];
 }
 
-void SetCoinState(COIN *coin, int state)
+extern "C" void SetCoinState(COIN *coin, int state)
 {
     if (coin->dprizes == state) return;
     switch (state) {

@@ -7,7 +7,7 @@ extern SW B_003DD490;
 extern "C" int FSwHandsOff(SW *);
 
 /* Whether a hit of kind grftak does nothing: the player's flag, the zap state it is in, a flash, or a stage that has taken the hands off */
-int ZapFInvulnerable(JTZAP *pzap, int grftak)
+extern "C" int ZapFInvulnerable(JTZAP *pzap, int grftak)
 {
     if (pzap->pjt->fInvulnerable != 0)
         return 1;

@@ -4,7 +4,7 @@
 
 extern "C" void RemoveGuardSensedObject(void *, int);
 
-CRef func_001036A8(void *object, int count, CRef *args)
+extern "C" CRef func_001036A8(void *object, int count, CRef *args)
 {
     int aotyp[1] = {0x2002};
     int plo;

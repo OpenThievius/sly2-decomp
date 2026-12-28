@@ -3,7 +3,7 @@
 #include "refsplice.h"
 extern "C" const ARGTYPES<2> RO_002A3D88;
 extern "C" void AddSeqRecordJolt(BASIC *, int, int fAsync);
-CRef RefCallJolt(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallJolt(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3D88;
     int arg0;

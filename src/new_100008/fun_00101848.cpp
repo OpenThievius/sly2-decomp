@@ -6,7 +6,7 @@ struct BASIC;
 extern "C" void AddProxySlotSource(BASIC *, int, int, int, float);
 extern const ARGTYPES<4> RO_002A3AB0;
 
-CRef func_00101848(BASIC *object, int count, CRef *args)
+extern "C" CRef func_00101848(BASIC *object, int count, CRef *args)
 {
     int sfxid;
     int sStart;

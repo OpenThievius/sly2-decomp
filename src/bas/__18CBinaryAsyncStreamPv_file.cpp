@@ -101,9 +101,9 @@ s32 FSpooling__18CBinaryAsyncStream_132688(CBinaryAsyncStream *);
 
 void FinishSpooling__18CBinaryAsyncStream(CBinaryAsyncStream *);
 
-s32 sceCdSync(s32);
+extern "C" s32 sceCdSync(s32);
 
-s32 sceClose(s32);
+extern "C" s32 sceClose(s32);
 
 void Close__18CBinaryAsyncStream(CBinaryAsyncStream *stream) {
     s32 file;
@@ -212,7 +212,7 @@ void FinishSpooling__18CBinaryAsyncStream_132930(s32 *);
 s32 StartSpooling__18CBinaryAsyncStream_132930(s32 *);
 
 // Keeps the stream reading ahead. The stream's first word is its mode.
-void PumpStreamReader(s32 *stream) {
+extern "C" void PumpStreamReader(s32 *stream) {
     s32 mode = *stream;
 
     switch (mode) {
@@ -228,7 +228,7 @@ void PumpStreamReader(s32 *stream) {
 }
 
 // Counts bytes the consumer has taken.
-void ConsumeStreamBytes(CBinaryAsyncStream *stream, s32 count) {
+extern "C" void ConsumeStreamBytes(CBinaryAsyncStream *stream, s32 count) {
     stream->consumedBytes += count;
 }
 
@@ -267,6 +267,6 @@ void StaticInitSlotheaps_1329a8(s32 initialize, s32 priority) {
 
 s32 StaticInitSlotheaps_1329a8_132AE0(s32, s32);
 
-void StaticInitSlotheaps_1329a8_thunk(void) {
+extern "C" void StaticInitSlotheaps_1329a8_thunk(void) {
     StaticInitSlotheaps_1329a8_132AE0(1, STATIC_INIT_PRIORITY);
 }

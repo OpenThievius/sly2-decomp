@@ -41,7 +41,7 @@ extern "C" int CploFindSwObjectsByClass_19F170(SW *, int, int, int, int, STEPGUA
 
 extern "C" void SetGuardMode(STEPGUARD *, int);
 
-void SetSwGuardsFrozen(SW *sw, int frozen)
+extern "C" void SetSwGuardsFrozen(SW *sw, int frozen)
 {
     STEPGUARD *aguard[32];
     sw->fGuardsFrozen = frozen;

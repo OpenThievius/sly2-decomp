@@ -6,7 +6,7 @@ struct BASIC;
 extern "C" const ARGTYPES<2> RO_002A3C70;
 extern "C" void AddSeqRecordRemoveGeom(BASIC *, int, int);
 
-CRef RefCallRemoveGeom(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallRemoveGeom(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3C70;
     int arg0;

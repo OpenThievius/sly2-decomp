@@ -6,7 +6,7 @@ extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 extern "C" SAA *PsaaFromOid(int oid);
 extern "C" void SetAloEyesClosed(SO *alo, float closed);
 extern "C" void SetEyesClosed__FP4EYESf(EYES *, float);
-void SetEyesClosedByOid(void *psw, int oidAlo, int oidEyes, void *ploContext, void *ploUnused, float u)
+extern "C" void SetEyesClosedByOid(void *psw, int oidAlo, int oidEyes, void *ploContext, void *ploUnused, float u)
 {
     SO *palo = 0;
     SAA *peyes = 0;

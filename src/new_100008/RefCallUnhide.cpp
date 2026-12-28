@@ -5,7 +5,7 @@
 struct BASIC;
 extern "C" void AddSeqRecordUnhide(BASIC *, int);
 
-CRef RefCallUnhide(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallUnhide(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {6};
     int oid;

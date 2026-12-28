@@ -20,7 +20,7 @@ s32 func_001EF0A8(GOAL *goal);
 int func_00209098(STEPGUARD *);
 extern SW B_003DD490;
 }
-void func_0014A2A0(GOALPATROL *pgoal)
+extern "C" void func_0014A2A0(GOALPATROL *pgoal)
 {
     func_001EEF98(pgoal);
     func_0014A4D0(pgoal);

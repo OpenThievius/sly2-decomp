@@ -25,7 +25,7 @@
 extern "C" void CloneAct(void *);
 
 /* clones the act, keeping the transform that its own transform mirrors */
-void func_00186610(ACT1 *pact)
+extern "C" void func_00186610(ACT1 *pact)
 {
     CloneAct(pact);
     pact->pxfSource = pact->act.pxf->pxfSource;

@@ -53,7 +53,7 @@ extern "C" void HandleDirAnimMessage(DIRANIM *pdiranim, s32 msgid, ASEGMSG *pmes
 
 extern "C" ASEGEVENT *PeaFindAsegLabel(ASEG *, int);
 
-void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
+extern "C" void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
 
 extern float D_002C3DE4;
 

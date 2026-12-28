@@ -6,7 +6,7 @@
 #include "so.h"
 #include "xf.h"
 #include "carrythrow.h"
-void SetXfKind(SO *pso, XF *pxf, int kind);
+extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" {
 extern QW g_2a2dd0;
 extern MURRAY *g_2f7900;

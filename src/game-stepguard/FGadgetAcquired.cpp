@@ -5,7 +5,7 @@ extern char RO_002A79A0[], RO_002A79A8[], RO_002A79B8[];
 extern "C" {
 int sprintf(char *, const char *, ...);
 }
-int FGadgetAcquired(int gadget)
+extern "C" int FGadgetAcquired(int gadget)
 {
     if (gadget == -1)
         return 0;

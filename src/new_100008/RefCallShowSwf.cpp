@@ -6,7 +6,7 @@ struct BASIC;
 extern "C" void AddSeqRecordShowSwf(BASIC *, int, int, int fAsync);
 extern "C" const ARGTYPES<3> RO_002A3C88;
 
-CRef RefCallShowSwf(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallShowSwf(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<3> aotyp = RO_002A3C88;
     int arg0;

@@ -37,7 +37,7 @@ MATRIX3Q ConvertLoMat(LO *, LO *, MATRIX3Q *);
 struct BOUNCEHIT : GEOM {};
 
 /* A tumbling effect that hits anything but a character ends there as a hit mark. */
-int HandleTumblingEffectImpact(LEAF *effect, BOUNCEHIT *shape, QW pos, QW normal)
+extern "C" int HandleTumblingEffectImpact(LEAF *effect, BOUNCEHIT *shape, QW pos, QW normal)
 {
     if (FIsBasicDerivedFrom(shape->pso, CLASS_ID_STEP))
         return 0;
@@ -98,7 +98,7 @@ extern "C" void EndEffectWithImpact(DROPLET *effect, int insideTarget)
 }
 
 /* A rising effect: a third of the size, a fifth of the fall's acceleration upwards, and a strong damping. */
-void InitRisingEffect(RIP *effect, QW pos, float radius, SO *target)
+extern "C" void InitRisingEffect(RIP *effect, QW pos, float radius, SO *target)
 {
     InitEffect(effect, pos, radius, target);
     effect->radius.c0 = 0.33f;
@@ -155,7 +155,7 @@ extern "C" void MoveDriftingEffect(RIP *effect, float dt)
 void EndEffect_1D10E8(RIP *effect, int insideTarget);
 
 /* A rising effect ends when it leaves its target: the water it rises in. */
-void EndEffectWithImpactOnExit(RIP *effect, int insideTarget)
+extern "C" void EndEffectWithImpactOnExit(RIP *effect, int insideTarget)
 {
     EndEffect_1D10E8(effect, insideTarget == 0);
 }
@@ -175,7 +175,7 @@ extern "C" void ResolveEffectTarget(REMIT *effect, EMITB *record) {
 extern "C" void UpdateRip__FP3RIPf(RIP *, float);
 
 /* Sends the target the messages due at its rate, each with the place the effect has reached. */
-void SendEffectMessagesAtRate(REMIT *effect, float dt)
+extern "C" void SendEffectMessagesAtRate(REMIT *effect, float dt)
 {
     UpdateRip__FP3RIPf(effect, dt);
     if (effect->target != 0) {

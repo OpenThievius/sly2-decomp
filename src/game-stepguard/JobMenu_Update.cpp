@@ -14,7 +14,7 @@ void Menu_UpdateStick(MENU *pthis);
 void JobMenu_UpdateBlot(JOBMENU *);
 }
 
-void JobMenu_Update(JOBMENU *job)
+extern "C" void JobMenu_Update(JOBMENU *job)
 {
     Menu_Update(job);
     if (job->page == JOBPAGE_None || job->pjoy == 0)

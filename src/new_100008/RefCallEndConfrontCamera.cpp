@@ -5,7 +5,7 @@
 struct JSG;
 extern "C" const ARGTYPES<5> RO_002A3DF8;
 extern "C" void AddSeqRecordEndConfrontCamera(JSG *, QW position, QW degrees, int field40, int field44, float field30);
-CRef RefCallEndConfrontCamera(JSG *jsg, int count, CRef *args)
+extern "C" CRef RefCallEndConfrontCamera(JSG *jsg, int count, CRef *args)
 {
     ARGTYPES<5> aotyp = RO_002A3DF8;
     VECTOR position, degrees;

@@ -2,7 +2,7 @@
 #include "tft.h"
 
 // Widens the argument to 64 bits; for d and i, makes a negative one positive in place. Tells whether it was negative.
-int ExtractIntegerSign(TFT *format, u64 *argument)
+extern "C" int ExtractIntegerSign(TFT *format, u64 *argument)
 {
     int negative = 0;
     switch (format->cbArg) {

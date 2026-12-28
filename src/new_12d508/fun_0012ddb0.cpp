@@ -5,7 +5,7 @@
 extern "C" ACT *PactNewForXf(int kind, ALO *palo, XF *pxf, int priority, int xfk);
 extern "C" void InsertXfAct(ALO *, XF *, ACT *);
 
-ACTREL *func_0012DDB0(ALO *palo, XF *pxf, int priority, int xfk, XF *pxfTarget, MATRIX4 *pmat)
+extern "C" ACTREL *func_0012DDB0(ALO *palo, XF *pxf, int priority, int xfk, XF *pxfTarget, MATRIX4 *pmat)
 {
     ACTREL *pact = (ACTREL *)PactNewForXf(6, palo, pxf, priority, xfk);
     pact->pxfTarget = pxfTarget;

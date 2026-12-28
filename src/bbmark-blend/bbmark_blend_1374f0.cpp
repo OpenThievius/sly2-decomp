@@ -122,6 +122,6 @@ void StaticInitSlotheaps_137780(s32 initialize, s32 priority) {
     }
 }
 
-void func_001378B8(void) {
+extern "C" void func_001378B8(void) {
     StaticInitSlotheaps_137780(1, 0xFFFF);
 }

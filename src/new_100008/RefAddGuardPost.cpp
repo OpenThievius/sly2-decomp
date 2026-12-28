@@ -5,7 +5,7 @@ struct OBJ;
 extern "C" const ARGTYPES<4> RO_002A4048;
 extern "C" void AddGuardPost(OBJ *, int oidA, int oidVolumeA, int oidB, int oidVolumeB);
 
-CRef RefAddGuardPost(OBJ *object, int count, CRef *args)
+extern "C" CRef RefAddGuardPost(OBJ *object, int count, CRef *args)
 {
     ARGTYPES<4> aotyp = RO_002A4048;
     int oidA;

@@ -6,7 +6,7 @@ struct BASIC;
 extern "C" const ARGTYPES<2> RO_002A3A80;
 extern "C" void SetAmbRange(BASIC *, float, float);
 
-CRef RefCallSetAmbRange(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallSetAmbRange(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3A80;
     float lmMin;

@@ -33,7 +33,7 @@ static inline float GClamp(float g, float gMin, float gMax)
     return g;
 }
 
-void GetAttachCpdefi(ATTACH *pattach, CPDEFI *pcpdefi)
+extern "C" void GetAttachCpdefi(ATTACH *pattach, CPDEFI *pcpdefi)
 {
     if (pattach->kind != 0)
         return;

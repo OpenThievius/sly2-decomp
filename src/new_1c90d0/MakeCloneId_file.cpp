@@ -454,7 +454,7 @@ extern "C" void CFrame_DeletingDestructor(CFrame *pframe, unsigned grf);
 
 extern "C" void func_00259A88(CFrame *);
 
-void func_001CA7B8(XFMOPTIONS *pool, XFMOPTIONS *poolBase)
+extern "C" void func_001CA7B8(XFMOPTIONS *pool, XFMOPTIONS *poolBase)
 {
     union { ALLOCREQ req; CFrame *clone; } scratch;
     CloneXfm(pool, poolBase);
@@ -632,7 +632,7 @@ extern "C" int NGradeLease_1CADE0(CLONEPOOL *, CLONELEASE *);
 
 extern "C" CLONELEASE *PleaseFromIclone_1CADE0(CLONEPOOL *, int);
 
-CLONELEASE *PleaseFindBest(CLONEPOOL *pool, int gradeMin)
+extern "C" CLONELEASE *PleaseFindBest(CLONEPOOL *pool, int gradeMin)
 {
     CLONELEASE *best;
     if (pool->fixed == 0 && pool->head != 0) {
@@ -685,7 +685,7 @@ extern "C" void ReleaseLease(CLONEPOOL *, CLONELEASE *);
 
 extern "C" CLONELEASE *PleaseAcquire(CLONEPOOL *ppool, s32 gradeMin);
 
-CLONELEASE *PleaseFindBest(CLONEPOOL *, int);
+extern "C" CLONELEASE *PleaseFindBest(CLONEPOOL *, int);
 
 CLONELEASE *PleaseAcquire(CLONEPOOL *ppool, s32 gradeMin)
 {
@@ -757,7 +757,7 @@ extern "C" LO *PloLeaseCloneObject(CLONEPOOL *ppool, int fTakeInWorld) {
 
 extern "C" CLONELEASE *PleaseFindBest_1CB2C0(CLONEPOOL *, int);
 
-int FCanLease(CLONEPOOL *ppool) {
+extern "C" int FCanLease(CLONEPOOL *ppool) {
     return PleaseFindBest_1CB2C0(ppool, 2) != 0;
 }
 
@@ -819,7 +819,7 @@ extern "C" void LockLeaseOfPlo(CLONEPOOL *pool, LO *plo)
 }
 
 extern "C" CLONELEASE *PleaseFromPlo_1CB4B8(CLONEPOOL *, LO *);
-void UnlockLeaseOfPlo(CLONEPOOL *pool, LO *plo) {
+extern "C" void UnlockLeaseOfPlo(CLONEPOOL *pool, LO *plo) {
     CLONELEASE *please = PleaseFromPlo_1CB4B8(pool, plo);
     if (please) please->pinned = 0;
 }
@@ -865,7 +865,7 @@ void func_001CB5C8_1CB5D0();
 
 void func_001F37C8_1CB5D0(void *, int);
 
-void func_001CB5D0(SO *so, void *pool)
+extern "C" void func_001CB5D0(SO *so, void *pool)
 {
     func_001CB5C8_1CB5D0();
     LINK *link = 0;
@@ -892,13 +892,13 @@ extern "C" CLONEPOOL *PpoolFromLoClone(LO *self) {
 
 extern "C" void ReleaseLease(CLONEPOOL *, CLONELEASE *);
 extern "C" int FFindDlEntry(DL *pdl, void *pv);
-void RemoveDlEntry(DL *pdl, void *pv);
+extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 #ifdef __mips__
 extern "C" DL B_003DD4BC;
 #else
 #define B_003DD4BC (*(DL *)&(*(SW *)&B_003DD490).dlRootNext)
 #endif
-void ClonePool_RemoveLoGrfEntry(CLONEPOOL *ppool)
+extern "C" void ClonePool_RemoveLoGrfEntry(CLONEPOOL *ppool)
 {
     while (ppool->head != 0)
         ReleaseLease(ppool, ppool->head);

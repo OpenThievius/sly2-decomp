@@ -3,8 +3,8 @@
 struct ALO;
 #include "xf.h"
 struct SO;
-void SetXfKind(SO *pso, XF *pxf, int kind);
-void SleepXf(ALO *palo, XF *pxf)
+extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
+extern "C" void SleepXf(ALO *palo, XF *pxf)
 {
     switch (pxf->kind) {
     case 7:

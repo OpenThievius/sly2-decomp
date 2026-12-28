@@ -3,7 +3,7 @@
 #include "refsplice.h"
 extern "C" void AddStgActionHideGlob(BASIC *, int);
 
-CRef RefCallAddStgActionHideGlob(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallAddStgActionHideGlob(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {6};
     int oid;

@@ -15,7 +15,7 @@ extern GADGETDEF D_002BCD00[];
 extern int D_002C3588[];
 extern float RO_002C35B0;
 }
-void ShopMenu_UpdateBlot(SHOPMENU *menu)
+extern "C" void ShopMenu_UpdateBlot(SHOPMENU *menu)
 {
     if (menu->pblot->blots != BLOT_STATE_VISIBLE) return;
     AFFINE2D xf;

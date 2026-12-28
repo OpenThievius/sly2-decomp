@@ -11,7 +11,7 @@ char *PchzStringFromId(SW *psw, int id);
 char *strcpy(char *destination, const char *source);
 }
 
-void func_002111F0(char *pchzDest, int igadget) {
+extern "C" void func_002111F0(char *pchzDest, int igadget) {
     JT *pjt = (JT *)PpoSwFocusBase(&B_003DD490);
     if (pjt == 0 || FIsBasicDerivedFrom(pjt, CID_JT) == 0)
         return;

@@ -5,7 +5,7 @@
 
 extern SW B_003DD490;
 
-void AppendDlEntry(DL *pdl, void *pv);
+extern "C" void AppendDlEntry(DL *pdl, void *pv);
 extern "C" {
 struct LO;
 void func_001A6178(LO *plo);

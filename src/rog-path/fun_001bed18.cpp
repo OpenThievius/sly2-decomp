@@ -1,6 +1,6 @@
 #include "rtalo.h"
 #include "sly2.h"
-void func_001BED18(RTALO *alo)
+extern "C" void func_001BED18(RTALO *alo)
 {
     ROGWINDOW *pwindow = alo->pwindow;
     if (pwindow) {

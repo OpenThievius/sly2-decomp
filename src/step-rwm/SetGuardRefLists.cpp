@@ -2,7 +2,7 @@
 #include "stepguard.h"
 extern "C" CRef func_002013D8(CRef *, int, int, int *, int *);
 
-void SetGuardRefLists(STEPGUARD *guard, CRef *candidates, CRef *blockers)
+extern "C" void SetGuardRefLists(STEPGUARD *guard, CRef *candidates, CRef *blockers)
 {
     CRef holder;
     holder.m_tagk = TAGK_Nil;

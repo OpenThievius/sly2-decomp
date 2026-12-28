@@ -2,7 +2,7 @@
 #include "acr.h"
 #include "acr_api.h"
 #include "memory_bez_api.h"
-void func_0012C440(ACRAXIS *acr, VECTOR *pos, VECTOR *vel, float t, float svt)
+extern "C" void func_0012C440(ACRAXIS *acr, VECTOR *pos, VECTOR *vel, float t, float svt)
 {
     if (pos)
         *pos = *(VECTOR *)acr->adefault;

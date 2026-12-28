@@ -5,7 +5,7 @@ struct SO;
 extern "C" void PostSoLoad(SO *pso);
 struct CRV;
 extern "C" CRV *PcrvNew(int oid, int ccv);
-void SetXfKind(SO *pso, XF *pxf, int kind);
+extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 struct GEOM;
 struct SO;
 extern "C" GEOM *PpartFindAlo(SO *pso, int alo);

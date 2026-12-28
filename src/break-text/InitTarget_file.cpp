@@ -27,7 +27,7 @@ void InitTarget(TGTXFM *ptarget) {
 }
 }
 
-void PostLoLoad(LO *plo);
+extern "C" void PostLoLoad(LO *plo);
 
 extern "C" f32 RO_002C40C0;
 
@@ -38,7 +38,7 @@ extern "C" void func_0021D2C8(TGTXFM *ptarget) {
     }
 }
 
-void RemoveDlEntry(DL *pdl, void *pv);
+extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 extern "C" {
 struct LO;
 void RemoveAloHierarchy(LO *plo);
@@ -56,7 +56,7 @@ void RemoveTarget(TGTXFM *ptarget) {
 }
 }
 
-void AppendDlEntry(DL *pdl, void *pv);
+extern "C" void AppendDlEntry(DL *pdl, void *pv);
 extern "C" {
 
 struct LO;

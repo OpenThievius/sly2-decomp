@@ -10,7 +10,7 @@ extern char RO_002A4DB0[];
 SAVEPATH *func_00143AF0(JT *self, int idLoot);
 void GiveJtLoot(JT *pjt, int idLoot);
 }
-void func_00143BD8(JT *jt)
+extern "C" void func_00143BD8(JT *jt)
 {
     int id = func_001D8A38(jt->Slot103(), RO_002A4DB0, 0).m_tag.m_n;
     if (id != -1 && id != 0) {

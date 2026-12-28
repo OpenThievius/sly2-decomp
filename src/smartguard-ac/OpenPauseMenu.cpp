@@ -23,7 +23,7 @@ int IEpisodeCurrent();
 s32 CidGetBasic(BASIC *pbasic);
 }
 /* Pushes the pause menu's first page with the items that apply now; 0 when the menu cannot open. */
-int OpenPauseMenu(PAUSEITEM *pitemCaller)
+extern "C" int OpenPauseMenu(PAUSEITEM *pitemCaller)
 {
     if (B_003D9ED0.pblot == 0) return 0;
     if (FSwLoadBusy(&B_003DD490) != 0) return 0;

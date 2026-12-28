@@ -37,7 +37,7 @@ extern "C" void func_001942F0(ATTACH *pattach);
 
 extern "C" void UpdateJtPipeLook(JTPIPE *pjtpipe);
 
-void UpdateJtSafePoints(SLY *self)
+extern "C" void UpdateJtSafePoints(SLY *self)
 {
     VECTOR vecZero = g_2a2dd0;
     switch (self->jts) {

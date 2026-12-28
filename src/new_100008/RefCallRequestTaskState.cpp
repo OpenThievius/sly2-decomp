@@ -6,7 +6,7 @@ struct BASIC;
 extern "C" void RequestTaskState(BASIC *, int, int);
 extern const ARGTYPES<2> RO_002A4000;
 
-CRef RefCallRequestTaskState(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallRequestTaskState(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A4000;
     int request;

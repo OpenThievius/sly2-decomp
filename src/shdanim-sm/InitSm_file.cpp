@@ -214,7 +214,7 @@ extern "C" void CSm_LoadFromBrx(SM *psm, BufferedStream *pbis)
 struct SW;
 extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 
-void PostLoLoad(LO *plo);
+extern "C" void PostLoLoad(LO *plo);
 
 extern "C" struct SMA *PsmaApplySm_1F00C8(SM *, LO *, s32, s32);
 
@@ -256,7 +256,7 @@ extern "C" SMAHEAP B_003E126C;
 
 extern "C" char D_002D9768[];
 
-void AppendDlEntry(DL *pdl, void *pv);
+extern "C" void AppendDlEntry(DL *pdl, void *pv);
 
 struct CFrame;
 extern "C" void CFramePtr_Assign(struct CFrame **pptr, struct CFrame *frame);
@@ -302,7 +302,7 @@ void PsmaApplySmInternal(SM *psm, ALO *paloRoot, int oidInitial, int grfapl, uns
 
 void PsmaApplySmInternal_1F0380(SM*, ALO*, int, int, unsigned, SMA**);
 
-SMA* PsmaApplySm(SM* psm, ALO* paloRoot, int oidInitial, int grfapl)
+extern "C" SMA* PsmaApplySm(SM* psm, ALO* paloRoot, int oidInitial, int grfapl)
 {
     SMA* psma;
     PsmaApplySmInternal_1F0380(psm, paloRoot, oidInitial, grfapl, 4, &psma);
@@ -311,7 +311,7 @@ SMA* PsmaApplySm(SM* psm, ALO* paloRoot, int oidInitial, int grfapl)
 
 void PsmaApplySmInternal_1F03A8(SM*, ALO*, int, int, unsigned, SMA**);
 
-SMA* PsmaApplySmEx(SM* psm, ALO* paloRoot, int oidInitial, int grfapl, unsigned mask)
+extern "C" SMA* PsmaApplySmEx(SM* psm, ALO* paloRoot, int oidInitial, int grfapl, unsigned mask)
 {
     SMA* psma;
     PsmaApplySmInternal_1F03A8(psm, paloRoot, oidInitial, grfapl, mask, &psma);
@@ -402,11 +402,11 @@ extern "C" int FSmaRetracted_1F0598(SMA *);
 extern "C" void RetractAsega(ASEGA *);
 
 struct DL;
-void RemoveDlEntry(DL *pdl, void *pv);
+extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 
 extern DL B_003E126C_1F0598;
 
-void RetractSma(SMA *psma)
+extern "C" void RetractSma(SMA *psma)
 {
     if (FSmaRetracted_1F0598(psma) == 0) {
         ASEGA *pasega = psma->pasega;
@@ -469,7 +469,7 @@ extern "C" SMT *PsmtChooseSmTowards_1F0730(SM *, unsigned, int, int, int);
 
 extern "C" void SetSmaGoal__FP3SMA3OID_1F0730(SMA *, int);
 
-void SetSmaGoalIfReachable(SMA *psma, int oid)
+extern "C" void SetSmaGoalIfReachable(SMA *psma, int oid)
 {
     if (FSmaRetracted_1F0730(psma) == 0) {
         if (oid != -1) {
@@ -554,7 +554,7 @@ extern "C" void SnapSmaTransition_1F0948(SMA *);
 
 extern "C" void ChooseSmaTransition_1F0948(SMA *, int);
 
-void SnapSmaToGoal(SMA *psma, int oid)
+extern "C" void SnapSmaToGoal(SMA *psma, int oid)
 {
     if (FSmaRetracted_1F0948(psma) == 0) {
         BASICHOLD hold(psma);
@@ -574,7 +574,7 @@ extern "C" void NotifySmaSpliceOnEnterState_1F09D8(SMA *, int, int);
 
 extern "C" void ChooseSmaTransition_1F09D8(SMA *, int);
 
-void SeekSma(SMA *psma, int oid)
+extern "C" void SeekSma(SMA *psma, int oid)
 {
     if (FSmaRetracted_1F09D8(psma) == 0) {
         BASICHOLD hold(psma);
@@ -771,7 +771,7 @@ extern "C" void EndSmaTransition(SMA *psma)
 
 extern "C" void PostLoMessage(LO *plo, int msgid, void *pv);
 
-void SendSmaMessage(SMA *psma, int msg, int arg)
+extern "C" void SendSmaMessage(SMA *psma, int msg, int arg)
 {
     BASICHOLD hold(psma);
     if (psma->paloRoot)
@@ -915,7 +915,7 @@ extern "C" void RetractSma_1F1448(SMA *);
 
 extern "C" SMA *PsmaApplySm_1F1448(SM *, ALO *, int, int);
 
-void func_001F1448(SM *psm, ALO *paloRoot, int oidInitial, int grfapl, SMA **ppsma)
+extern "C" void func_001F1448(SM *psm, ALO *paloRoot, int oidInitial, int grfapl, SMA **ppsma)
 {
     if (*ppsma) {
         RetractSma_1F1448(*ppsma);
@@ -933,7 +933,7 @@ extern "C" void RetractSma_1F14F8(SMA *);
 
 extern "C" SMA *PsmaApplySmEx_1F14F8(SM *, ALO *, int, int, int);
 
-void func_001F14F8(SM *psm, ALO *paloRoot, int oidInitial, int grfapl, int mask, SMA **ppsma)
+extern "C" void func_001F14F8(SM *psm, ALO *paloRoot, int oidInitial, int grfapl, int mask, SMA **ppsma)
 {
     if (*ppsma) {
         RetractSma_1F14F8(*ppsma);

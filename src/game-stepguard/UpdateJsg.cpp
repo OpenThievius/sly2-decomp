@@ -10,7 +10,7 @@ void StopJsg(JSG *);
 
 extern float g_2ddf10; /* g_2dded0.dtReal */
 
-void UpdateJsg(JSG *pjsg, float dt)
+extern "C" void UpdateJsg(JSG *pjsg, float dt)
 {
     UpdateLo(pjsg);
     if (pjsg->fRunning == 0)

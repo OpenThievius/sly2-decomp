@@ -9,7 +9,7 @@ void StopJsg(JSG *);
 void func_001A6CA8(JSG *, int);
 }
 
-void StartJsg(JSG *pjsg, int psoSubject)
+extern "C" void StartJsg(JSG *pjsg, int psoSubject)
 {
     if (pjsg->fRunning != 0)
         return;

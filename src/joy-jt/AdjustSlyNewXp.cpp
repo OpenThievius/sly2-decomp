@@ -14,7 +14,7 @@ void func_0019E9C8(void *, XP *, int);
 extern float D_002BF298;
 extern float D_002BF29C;
 }
-void AdjustSlyNewXp(SLY *sly, XP *pxp, int iside)
+extern "C" void AdjustSlyNewXp(SLY *sly, XP *pxp, int iside)
 {
     AdjustStepNewXp(sly, pxp, iside);
     switch (sly->jts) {

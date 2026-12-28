@@ -7,7 +7,7 @@ enum {
 };
 
 /* Sorts a card call's immediate result: 0 means it was queued and must be waited for, a positive value is an answer already. */
-int ClassifyMemoryCardCallResult(int result)
+extern "C" int ClassifyMemoryCardCallResult(int result)
 {
     if (result == 0) return MEMORY_CARD_PENDING;
     if (result > 0) return MEMORY_CARD_IMMEDIATE;

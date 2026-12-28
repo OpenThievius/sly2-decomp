@@ -9,7 +9,7 @@ extern "C" const SGSTABLE RO_002A55A0;
 extern "C" void Goal_Pop(GOAL **ppgoal);
 extern "C" void func_001EF038(GOAL *goal);
 extern "C" GOAL *func_00205438(STEP *, int);
-void func_0017A8C8(GOALB0 *pgoal, int state)
+extern "C" void func_0017A8C8(GOALB0 *pgoal, int state)
 {
     if (pgoal->state == state)
         return;

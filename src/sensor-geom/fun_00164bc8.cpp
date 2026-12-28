@@ -2,7 +2,7 @@
 #include "job.h"
 #include "causescope.h"
 extern "C" void ForceTaskState(TASK *, int, int);
-void func_00164BC8(TASK *task)
+extern "C" void func_00164BC8(TASK *task)
 {
     CAUSESCOPE scope(task, 4, 0);
     ForceTaskState(task, 2, 0);

@@ -102,7 +102,7 @@ void ClearDl(DL *);
 
 void ClearDle(DLE *);
 
-void AppendDlEntry(DL *pdl, void *pv);
+extern "C" void AppendDlEntry(DL *pdl, void *pv);
 
 void ClearDzgSolution(DZG *dzg)
 {
@@ -125,7 +125,7 @@ extern "C" const float RO_002A4124;
 
 extern "C" void AppendDlEntry_11A770(DL *, DZ *);
 
-void RemoveDlEntry(DL *pdl, void *pv);
+extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 
 extern "C" void CroutDecomp__FiPfT1_11A770(int, float *, float *);
 
@@ -313,7 +313,7 @@ static inline void *PvAllocStack(int cb)
     return AllocateBackMemory_11AD30(&req);
 }
 
-void SolveInequalities(int cdz, const float *aag, const float *ag, float *agSoln, float sfMax)
+extern "C" void SolveInequalities(int cdz, const float *aag, const float *ag, float *agSoln, float sfMax)
 {
     CSTACKFRAME frame;
     CStackFrame_Construct(&frame);

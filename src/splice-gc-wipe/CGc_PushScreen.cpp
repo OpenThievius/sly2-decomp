@@ -1,6 +1,6 @@
 #include "dl.h"
 
-void RemoveDlEntry(DL *pdl, void *pv);
+extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 extern "C" {
 void CGc_UpdateTop(DL *);
 int FFindDlEntry(DL *, void *);

@@ -13,7 +13,7 @@ extern "C" void SetSoCnstrForce(SO *pso, int cnstr);
 struct SO;
 extern "C" void SetSoCnstrTorque(SO *pso, int cnstr);
 /* Sticks the bomb to an object. */
-void func_0013B250(BOMB *pbomb, LO *plo)
+extern "C" void func_0013B250(BOMB *pbomb, LO *plo)
 {
     pbomb->field_0x1E8 = plo;
     func_001A58D0(pbomb, plo->oid == 1 ? 0 : plo, 3);

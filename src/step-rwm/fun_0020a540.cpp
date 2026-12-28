@@ -5,7 +5,7 @@
 extern "C" GOALBRAIN *GoalStack_PgoalFind(GOALSTACK *, int);
 extern "C" void GoalBrain_SetCommand(GOALBRAIN *, GOALCMD *);
 
-void func_0020A540(STEPGUARD *pguard, int variant)
+extern "C" void func_0020A540(STEPGUARD *pguard, int variant)
 {
     if (pguard->field_0x2E8 == variant)
         return;

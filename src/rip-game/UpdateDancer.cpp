@@ -7,7 +7,7 @@
 #include "vectorquad.h"
 #define XF_KIND_IDLE 1
 
-void SetXfKind(SO *pso, XF *pxf, int kind);
+extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" {
 extern RHYTHM *B_002DE570;
 void UpdateStep(DANCER *, float);
@@ -19,7 +19,7 @@ QW func_00204E38(DANCER *, ASEGA *, float);
 }
 /* Goes back to the idle animation when the current one is gone; dances freely while no game runs, and has the presses judged while one does.
    The animation's motion becomes the velocity it aims for. */
-void UpdateDancer(DANCER *dancer, float dt)
+extern "C" void UpdateDancer(DANCER *dancer, float dt)
 {
     UpdateStep(dancer, dt);
     ASEGA *current = dancer->pasega;

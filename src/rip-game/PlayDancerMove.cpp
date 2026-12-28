@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "dancer.h"
 #include "joy.h"
-void SetXfKind(SO *pso, XF *pxf, int kind);
+extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" {
 LO *PaloFindDancerAnim(DANCER *dancer, s32 oid);
 void PlayDancerAnim(DANCER *dancer, void *animation, unsigned flags);

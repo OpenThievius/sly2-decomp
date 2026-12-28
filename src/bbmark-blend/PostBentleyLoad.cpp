@@ -12,7 +12,7 @@ struct JT;
 extern "C" void InitJtLookRig(JT *self, int oid);
 extern "C" void SetBentleyState(BENTLEY *, int);
 extern QW D_002BC920;
-void PostBentleyLoad(BENTLEY *pbentley)
+extern "C" void PostBentleyLoad(BENTLEY *pbentley)
 {
     PostJtLoad(pbentley);
     pbentley->field_0x10B8 = func_001F4C58(pbentley, 0xB, 1);

@@ -6,7 +6,7 @@ struct BASIC;
 extern "C" void func_001816C0(BASIC *, int, int, int);
 extern const ARGTYPES<3> RO_002A40A8;
 
-CRef RefGrab_SetStateAnim(BASIC *object, int count, CRef *args)
+extern "C" CRef RefGrab_SetStateAnim(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<3> aotyp = RO_002A40A8;
     int index;

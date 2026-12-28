@@ -16,7 +16,7 @@ extern const char RO_002A7788[];
 }
 
 /* Counts the clues found in the current level: the bits set in the saved words of its clue records. */
-int CcluesFound()
+extern "C" int CcluesFound()
 {
     int idLevel = IdCurrentLevel();
     if (idLevel == -1)

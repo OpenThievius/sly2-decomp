@@ -17,7 +17,7 @@ extern float D_002C0D7C;
 // Collects the prize when it is near the magnet's object: at once inside the magnet's radius, else when the prize's sphere
 // meets one of the object's shapes. Shapes with flag bit 50 are skipped. Nothing beyond D_002C0D7C is tested. Returns 1 when the
 // prize was collected.
-int func_001C5B20(DPRIZE *pdprize, MAGNET *pmagnet)
+extern "C" int func_001C5B20(DPRIZE *pdprize, MAGNET *pmagnet)
 {
     SBI sbi;
     if (pmagnet->field_0x0 == 0)

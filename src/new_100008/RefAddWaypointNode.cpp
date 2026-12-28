@@ -3,7 +3,7 @@
 #include "refsplice.h"
 extern "C" const ARGTYPES<2> RO_002A4070;
 extern "C" void func_0014A178(BASIC *, int kind, int);
-CRef RefAddWaypointNode(BASIC *object, int count, CRef *args)
+extern "C" CRef RefAddWaypointNode(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A4070;
     int kind;

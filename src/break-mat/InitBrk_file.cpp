@@ -187,7 +187,7 @@ extern "C" int ClsgClipEdgeToObjects(QW pos0, QW pos1, int cgeom, GEOM **apgeom,
 
 extern "C" AMB *NewEmitter(int);
 
-void SetEmitterUnpositioned(AMB *pamb, LO *palo);
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 
 extern "C" void SetAmbRange(AMB *, float, float);
 
@@ -303,7 +303,7 @@ extern "C" void UpdateWater(WATER *pwater, float dt)
     UpdateSwXaList__FP2SWPP2XA(pwater, &pwater->pxaFirst);
 }
 
-void AddWaterExternalAccelerations(void *water, XA *xa, float dt)
+extern "C" void AddWaterExternalAccelerations(void *water, XA *xa, float dt)
 {
     SO *pso = xa->pso;
     pso->Slot72(water, dt);
@@ -531,7 +531,7 @@ static inline void AddSoConstrainedAcceleration(SO *pso, const QW &dv, QW scale)
 
 #define QUAD(vector) (*(QW *)&(vector))
 
-void AddSoWaterAcceleration(SO *pso, WATER *pwater)
+extern "C" void AddSoWaterAcceleration(SO *pso, WATER *pwater)
 {
     VECTOR posSurface;
     VECTOR normal;

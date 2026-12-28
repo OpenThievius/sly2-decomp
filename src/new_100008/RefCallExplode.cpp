@@ -4,7 +4,7 @@
 extern "C" const ARGTYPES<4> RO_002A3DA0;
 extern "C" void AddSeqRecordExplode(BASIC *, int, int, int, float);
 
-CRef RefCallExplode(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallExplode(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<4> aotyp = RO_002A3DA0;
     int arg0;

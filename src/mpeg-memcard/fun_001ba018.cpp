@@ -12,7 +12,7 @@ extern "C" void PredictAsegEffect(float, float, void *, ZONEGUARD *, void *, XF 
 extern "C" float SetSoMass__FP2SOf(ZONEGUARD *, float);
 extern SOPROPERTY D_002C0A50[];
 
-void func_001BA018(ZONEGUARD *pguard)
+extern "C" void func_001BA018(ZONEGUARD *pguard)
 {
     QW arow[4];
     PostGuardLoad(pguard);

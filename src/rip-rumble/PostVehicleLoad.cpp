@@ -34,7 +34,7 @@ static inline float GMax(float first, float second) { return first >? second; }
 static inline float GMax(float first, float second) { return first > second ? first : second; } /* host: clang has no >? */
 #endif
 
-void PostVehicleLoad(VEHICLE *pvehicle)
+extern "C" void PostVehicleLoad(VEHICLE *pvehicle)
 {
     QW posMax = VectorZero();
     QW posMin = GeneralFromVector(posMax);

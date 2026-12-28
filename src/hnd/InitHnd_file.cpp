@@ -31,11 +31,11 @@ void InitHnd__FP3HND(HND *hnd) {
 }
 
 struct LO;
-QW PosLoWorld(LO *plo);
+extern "C" QW PosLoWorld(LO *plo);
 
 extern f32 g_2be910;
 
-void func_00184F98(s32 pmember, s32 joint, VECTORQUAD *position) {
+extern "C" void func_00184F98(s32 pmember, s32 joint, VECTORQUAD *position) {
     position->q = PosLoWorld((LO *)pmember);
     position->v.z += g_2be910;
 }

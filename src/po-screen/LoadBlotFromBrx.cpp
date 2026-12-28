@@ -14,7 +14,7 @@ extern "C" void LoadMovieDictionary(void *, BIS *, void *, void *, void *);
 extern "C" void LoadMovieSprites(void *, BIS *, void *);
 extern "C" char B_003E1C70[], B_003E106C[], B_003E1C80[];
 
-void LoadBlotFromBrx(BLOT *blot, BIS *stream) {
+extern "C" void LoadBlotFromBrx(BLOT *blot, BIS *stream) {
     blot->labelVisible = 0x310;
     blot->labelAppear = 0x30F;
     blot->labelDisappear = 0x311;

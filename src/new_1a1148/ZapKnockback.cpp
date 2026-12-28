@@ -26,7 +26,7 @@ extern QW D_002BFAF0;
 extern QW g_2a2da0;
 extern QW g_2a2dc0;
 }
-QW bevy_camera_follow_track_heading_weight(void *, void *, QW);
+extern "C" QW bevy_camera_follow_track_heading_weight(void *, void *, QW);
 
 /* v scaled to unit length, or fallback when it is too short */
 static inline QW NormalizeOr(QW v, QW fallback)

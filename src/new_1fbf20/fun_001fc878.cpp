@@ -8,8 +8,8 @@ void func_002330D0(int, int, int, int, int, int, int, void *, s64);
 void func_001FCC30(int result, s64 handle);
 void OnAmbVoicePolled(s32 finished, s64 arg);
 }
-void SetAmbGrf(AMB *, int, int);
-void func_001FC878(AMB *pamb)
+extern "C" void SetAmbGrf(AMB *, int, int);
+extern "C" void func_001FC878(AMB *pamb)
 {
     if (pamb->grf & 0x1000) {
         pamb->AddRef();

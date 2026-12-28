@@ -4,7 +4,7 @@
 
 extern "C" void AddGuardPriorityClass(void *, int);
 
-CRef func_00103520(void *object, int count, CRef *args)
+extern "C" CRef func_00103520(void *object, int count, CRef *args)
 {
     int aotyp[1] = {7};
     int cid;

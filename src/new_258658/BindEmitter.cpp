@@ -3,7 +3,7 @@
 int memcmp(const void *, const void *, unsigned int);
 #include "alloc.h"
 #include "emitter.h"
-void PostLoLoad(LO *plo);
+extern "C" void PostLoLoad(LO *plo);
 extern "C" {
 struct LO;
 void *PloFindSwObject_thunk(void *, int, int, void *);
@@ -12,7 +12,7 @@ void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
 extern char B_003DD490[];
 extern EMITBINFO D_002CE4A0;
 }
-void BindEmitter(EMITTER *emitter)
+extern "C" void BindEmitter(EMITTER *emitter)
 {
     void *apobj[5]; /* the objects an EMITBINFO holds */
     PostLoLoad(emitter);

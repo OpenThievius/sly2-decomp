@@ -146,7 +146,7 @@ wrap:
     qsort(list, psw->ctgt, sizeof(TGT), (int (*)(const void *, const void *))func_00194F48);
 }
 
-float GRandInRange(float, float);
+extern "C" float GRandInRange(float, float);
 
 void OnEmitterValuesChanged(EMITTER *);
 
@@ -156,7 +156,7 @@ static inline float GRandInLm(LM *plm) { return GRandInRange(plm->gMin, plm->gMa
 
 /* draws blips on every ranked target: each frame a number of them from the emitter's rate, at most ten, on a random point of the target
    and moving along its normal */
-void EmitTargetSparkles(SW *psw, JT *pjt, int ctgt, TGT *atgt)
+extern "C" void EmitTargetSparkles(SW *psw, JT *pjt, int ctgt, TGT *atgt)
 {
     EMITTER *pemitter = pjt->pemitterTarget;
     if (pemitter == 0)
@@ -264,7 +264,7 @@ extern "C" LO *PloSpawnTargetIndicator(SW *psw, void *ptemplate, TGT *ptarget)
     return plo;
 }
 
-void FindTargetIndicatorTemplate(SW *psw)
+extern "C" void FindTargetIndicatorTemplate(SW *psw)
 {
     psw->ploIndicatorTemplate = PloFindSwObject_thunk(psw, 0x405, 0x624, 0);
 }

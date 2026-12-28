@@ -8,7 +8,7 @@ extern volatile int D_002C6754;  // volatile-ok: CD state shared with the interr
 extern volatile int D_002C6760;  // volatile-ok: CD state shared with the interrupt
 extern volatile int D_004502C0;  // volatile-ok: CD state shared with the interrupt
 extern "C" s32 iSignalSema(int);
-void func_002418D0(int *cause)
+extern "C" void func_002418D0(int *cause)
 {
     D_002C67A0 = *cause;
     D_002C67A4 = D_002C67A0;

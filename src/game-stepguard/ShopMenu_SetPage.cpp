@@ -5,7 +5,7 @@
 struct AMB;
 struct LO;
 
-void SetEmitterUnpositioned(AMB *pamb, LO *palo);
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
 void SetClockRate(CLOCK *, int, float);
 void SetHandsOff(SW *psw, int grf);
@@ -16,7 +16,7 @@ AMB *NewEmitter(int);
 extern SW B_003DD490;
 }
 
-void ShopMenu_SetPage(SHOPMENU *shop, int page)
+extern "C" void ShopMenu_SetPage(SHOPMENU *shop, int page)
 {
     if (!shop->pblot)
         page = SHOPPAGE_None;

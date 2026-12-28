@@ -7,7 +7,7 @@ struct OBJ { u8 unknown_0x0[0xC]; VT *vptr; };
 extern "C" u64 GrfsgsFromSgs(int);
 extern "C" int func_002040F8(STEPGUARD *);
 
-int GrfGuardCustomXps(STEPGUARD *pguard)
+extern "C" int GrfGuardCustomXps(STEPGUARD *pguard)
 {
     if (pguard->grfsgs & GrfsgsFromSgs(0x14))
         return 1;

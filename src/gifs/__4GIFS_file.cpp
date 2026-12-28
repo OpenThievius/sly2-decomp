@@ -77,7 +77,7 @@ void GIFS::CheckReg(int, int) {
 }
 
 /* Adds a whole tag of loopCount loops; the caller adds the data. */
-void GIFS_AddPrimTag(GIFS *gifs, s64 prim, int loopCount, s64 registerCount, u64 registers, unsigned endOfPacket)
+extern "C" void GIFS_AddPrimTag(GIFS *gifs, s64 prim, int loopCount, s64 registerCount, u64 registers, unsigned endOfPacket)
 {
     gifs->EndPrim(0);
     u64 *tag = gifs->pdwCur;

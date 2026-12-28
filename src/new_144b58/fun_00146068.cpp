@@ -10,7 +10,7 @@ void Goal_FillVjoy(GOAL *goal, JOY *vjoy);
 QW PosLoWorld(LO *plo);
 float atan2f(float, float);
 }
-void func_00146068(GOALPARTNERATTACK *pgoal, JOY *pvjoy)
+extern "C" void func_00146068(GOALPARTNERATTACK *pgoal, JOY *pvjoy)
 {
     Goal_FillVjoy(pgoal, pvjoy);
     int state = pgoal->state;

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "goalpost.h"
-void AddGuardPost(STEPGUARDPOSTS *pguard, int oidA, int oidVolumeA, int oidB, int oidVolumeB)
+extern "C" void AddGuardPost(STEPGUARDPOSTS *pguard, int oidA, int oidVolumeA, int oidB, int oidVolumeB)
 {
     int ipost = pguard->cpost;
     pguard->cpost = ipost + 1;

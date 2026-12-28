@@ -1,5 +1,5 @@
 #include "jtzap.h"
-void InitJtZap(JTZAP *self, JT *pjt)
+extern "C" void InitJtZap(JTZAP *self, JT *pjt)
 {
     self->pjt = pjt;
     self->state = -1;

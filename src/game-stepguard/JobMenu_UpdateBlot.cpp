@@ -7,7 +7,7 @@ s32 FEndTaskComplete(struct JOB *pjob);
 int FTaskComplete(TASK *);
 }
 
-void JobMenu_UpdateBlot(JOBMENU *pjobmenu)
+extern "C" void JobMenu_UpdateBlot(JOBMENU *pjobmenu)
 {
     if (pjobmenu->pblot->blots != BLOT_STATE_VISIBLE)
         return;

@@ -15,7 +15,7 @@ extern JT *g_2f7900;
 }
 
 /* Starts a new game: clears the saved play time, refills the gadgets of the three players and starts from the save data. */
-void StartNewGame(void *pmenu)
+extern "C" void StartNewGame(void *pmenu)
 {
 #ifdef VERSION_EU
     ((TITLEMENU *)pmenu)->fNewGamePending = 0;

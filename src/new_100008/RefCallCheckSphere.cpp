@@ -4,7 +4,7 @@
 #include "refsplice.h"
 extern "C" const ARGTYPES<2> RO_002A3BB8;
 extern "C" int func_00227D20(BASIC *, QW, float);
-CRef RefCallCheckSphere(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallCheckSphere(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3BB8;
     VECTOR position;

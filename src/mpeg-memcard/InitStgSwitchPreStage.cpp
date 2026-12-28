@@ -3,7 +3,7 @@
 #include "alloc.h"
 extern "C" void *AllocateBackMemory(ALLOCREQ *);
 
-void InitStgSwitchPreStage(STGSWITCH *pswitch) {
+extern "C" void InitStgSwitchPreStage(STGSWITCH *pswitch) {
     pswitch->istage = -1;
     STGNODE *pnode = pswitch->anode - 1;
     pnode->id = -1;

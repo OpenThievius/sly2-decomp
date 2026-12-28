@@ -7,10 +7,10 @@
 #include "xp.h"
 extern "C" SW B_003DD490;
 extern "C" const PMFCONSTANT D_002A4B58;
-void func_001F4FB0(SO *, XP *, int);
+extern "C" void func_001F4FB0(SO *, XP *, int);
 extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
-void QueueSwCallbackOnce(void *, SO *, PMFARG, int);
-void AdjustLootNewXp(LOOT *ploot, XP *pxp, int iside)
+extern "C" void QueueSwCallbackOnce(void *, SO *, PMFARG, int);
+extern "C" void AdjustLootNewXp(LOOT *ploot, XP *pxp, int iside)
 {
     func_001F4FB0(ploot, pxp, iside);
     if (ploot->state == LOOTS_DROPPED) {

@@ -16,7 +16,7 @@ extern "C" char B_002DFC00[];
 extern "C" SW B_003DD490;
 extern "C" s32 g_2dd318;
 
-void bevy_jobs_restart_current(RESTARTBLOT *blot) {
+extern "C" void bevy_jobs_restart_current(RESTARTBLOT *blot) {
     if (func_002121C8(blot) != 0)
         return;
     UpdateBlotMovie(blot);

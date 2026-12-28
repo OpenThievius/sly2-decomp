@@ -8,14 +8,14 @@ enum {
     CARD_MENU_PHASE_FAILED = 3
 };
 
-s32 PollMemoryCard(SAVE *);
-s32 CreateSaveDirectory(SAVE *);
-s32 InitAndWriteSaveSlot(SAVE *, SLOT *);
-void SetMemoryCardDisplayMode(MENU *, s32);
+extern "C" s32 PollMemoryCard(SAVE *);
+extern "C" s32 CreateSaveDirectory(SAVE *);
+extern "C" s32 InitAndWriteSaveSlot(SAVE *, SLOT *);
+extern "C" void SetMemoryCardDisplayMode(MENU *, s32);
 extern MEMCARDMENU B_002E6550;
 
 /* The erase job: writes a fresh save over the slot picked on the menu. */
-s32 func_001ABC68(SAVE *save)
+extern "C" s32 func_001ABC68(SAVE *save)
 {
     s32 error = PollMemoryCard(save);
     if (error == 0) {

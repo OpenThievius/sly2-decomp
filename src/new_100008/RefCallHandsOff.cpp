@@ -4,7 +4,7 @@
 extern "C" void AddSeqRecordHandsOff(BASIC *, int, int);
 extern "C" const ARGTYPES<2> RO_002A3CB0;
 
-CRef RefCallHandsOff(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallHandsOff(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3CB0;
     int arg0;

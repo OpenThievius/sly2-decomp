@@ -10,7 +10,7 @@ MATRIX3Q ConvertXfMat(XF *pxfFrom, XF *pxfTo, const MATRIX3Q *pmat);
 }
 
 /* Draws the hit mark where the object it is on has carried it. */
-void DrawHitMarkEffect(STUCK *effect)
+extern "C" void DrawHitMarkEffect(STUCK *effect)
 {
     QW pos = ConvertXfPos(effect->anchor, 0, effect->pos);
     MATRIX3Q rotation;

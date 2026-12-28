@@ -9,7 +9,7 @@ extern "C" void PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL(RUNBLEND *prun);
 extern "C" void EnsureAsegBlendDynamic(SLY *pjt, int, int, u8 *pasegblA, int, int, int, u8 *pasegblB);
 extern "C" void func_001CC5E8(CARRYPART *pcarry, JT *pjt, void *ppasega);
 
-void LoadAttach(ATTACH *pattach)
+extern "C" void LoadAttach(ATTACH *pattach)
 {
     TN *ptn = (TN *)PloNew(0xF, 0, 0x148, -1);
     pattach->ptn = ptn;

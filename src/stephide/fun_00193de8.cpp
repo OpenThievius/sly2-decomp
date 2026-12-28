@@ -23,7 +23,7 @@ f32 SMaxCrv(struct CRV *crv);
 
 /* Hands the player the place on what he is attached to (Slot82); near an end of a fixed pole, depending on his speed and goal
    velocity along it, holds him POLE_END_MARGIN inside that end. */
-void func_00193DE8(CRVFOLLOW *pattach)
+extern "C" void func_00193DE8(CRVFOLLOW *pattach)
 {
     struct { QW pos; QW tangent; VectorHolder velocity; VectorHolder negate; } l;
     switch (pattach->kind) {

@@ -4,7 +4,7 @@
 extern "C" void func_001A58D0(BASIC *, int ploParent, int grf);
 extern const ARGTYPES<2> RO_002A3A68;
 
-CRef RefCallAttachLo(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallAttachLo(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3A68;
     int ploParent;

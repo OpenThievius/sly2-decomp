@@ -46,7 +46,7 @@ struct CAMOBJ : LO {
     /* 0x130 */ f32 fov; /* the field of view set when the policy activates, unless 0 */
 };
 
-void PostLoLoad(LO *plo);
+extern "C" void PostLoLoad(LO *plo);
 
 void SetCmPolicy(CM *, CPP, CPLCY *, SO *, void *);
 void RevokeCmPolicy(CM *, int, CPP, CPLCY *, SO *, void *);

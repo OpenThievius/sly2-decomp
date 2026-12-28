@@ -6,7 +6,7 @@ struct BASIC;
 extern "C" void StartWipe(BASIC *, int, int);
 extern const ARGTYPES<2> RO_002A3F88;
 
-CRef RefCallStartWipe(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallStartWipe(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3F88;
     int oid;

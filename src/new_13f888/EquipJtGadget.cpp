@@ -9,7 +9,7 @@ int sprintf(char *, const char *, ...);
 extern const char RO_002A4D50[];
 extern const char RO_002A4D58[];
 }
-void EquipJtGadget(JT *jt, unsigned slot, int gadget)
+extern "C" void EquipJtGadget(JT *jt, unsigned slot, int gadget)
 {
     if (slot < 3) {
         GADGETSLOT *pslot = &jt->aslot[slot];

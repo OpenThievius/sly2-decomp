@@ -6,7 +6,7 @@ struct BASIC;
 extern "C" void func_001D4CE0(BASIC *, int, int, float);
 extern const ARGTYPES<3> RO_002A40E8;
 
-CRef RefSetVehicleAmmoType(BASIC *object, int count, CRef *args)
+extern "C" CRef RefSetVehicleAmmoType(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<3> aotyp = RO_002A40E8;
     int index;

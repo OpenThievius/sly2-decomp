@@ -6,7 +6,7 @@ struct BASIC;
 extern "C" void func_001F6BC8(BASIC *, int, int);
 extern const ARGTYPES<2> RO_002A3A70;
 
-CRef RefCallSetAloPartGrftak(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallSetAloPartGrftak(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3A70;
     int oid;

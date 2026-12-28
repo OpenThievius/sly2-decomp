@@ -59,7 +59,7 @@ extern "C" WARP *func_002280D0(SW *)
 struct XFM;
 extern "C" void LoadXfmFromBrx(XFM *pxfm, void *pbis);
 
-void func_00228140(LO *plo, BufferedStream *pbis)
+extern "C" void func_00228140(LO *plo, BufferedStream *pbis)
 {
     LoadXfmFromBrx((XFM *)plo, pbis);
     pbis->SkipBlock();
@@ -267,7 +267,7 @@ extern "C" void UpdateWarp(WARP *pwarp)
     }
 }
 
-void func_00228720(LO *plo, BufferedStream *pbis)
+extern "C" void func_00228720(LO *plo, BufferedStream *pbis)
 {
     LoadXfmFromBrx((XFM *)plo, pbis);
     pbis->SkipBlock();
@@ -324,7 +324,7 @@ void AddBrkTouchObject(BRK *pbrk, OID oid, int data)
     }
 }
 
-void AddBrkTouchClass(BRK *pbrk, int cid)
+extern "C" void AddBrkTouchClass(BRK *pbrk, int cid)
 {
     unsigned ccid = pbrk->ccid;
     if (ccid < 4) {
@@ -333,12 +333,12 @@ void AddBrkTouchClass(BRK *pbrk, int cid)
     }
 }
 
-void func_002289B0(BRK *pbrk)
+extern "C" void func_002289B0(BRK *pbrk)
 {
     AddBrkTouchClass(pbrk, 0x189);
 }
 
-void func_002289D0(BRK *pbrk)
+extern "C" void func_002289D0(BRK *pbrk)
 {
     AddBrkTouchClass(pbrk, 0x18A);
 }

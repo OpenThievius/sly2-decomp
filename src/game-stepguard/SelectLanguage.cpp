@@ -11,7 +11,7 @@ extern "C" SW B_003DD490;
 struct LANGUAGEMENU;
 
 /* The argument is the PAUSEITEM chosen on the language page; its citemSub is the language. */
-void SelectLanguage(LANGUAGEMENU *menu)
+extern "C" void SelectLanguage(LANGUAGEMENU *menu)
 {
     PAUSEITEM *item = (PAUSEITEM *)menu;
 #ifdef VERSION_EU

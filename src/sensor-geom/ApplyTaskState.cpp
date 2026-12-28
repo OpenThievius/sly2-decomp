@@ -4,8 +4,8 @@
 #include "job.h"
 #include "jobmgr.h"
 extern SW B_003DD490;
-void AppendDlEntry(DL *pdl, void *pv);
-void RemoveDlEntry(DL *pdl, void *pv);
+extern "C" void AppendDlEntry(DL *pdl, void *pv);
+extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 extern "C" {
 void ApplyTaskAnims(TASK *, int, int, ANIMREC *, int);
 struct TASKTOGGLE;

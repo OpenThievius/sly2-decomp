@@ -8,7 +8,7 @@ extern "C" void DropJtLoot(JT *);
 extern "C" LO *PloLeaseCloneObject(void *, int);
 extern "C" void SelectLootDef(LOOT *, int);
 extern "C" void SetLootState(LOOT *, int);
-void GiveJtLoot(JT *pjt, int idLoot)
+extern "C" void GiveJtLoot(JT *pjt, int idLoot)
 {
     LOOT *held = pjt->plootHeld;
     if (held == 0 || LootId(held) != idLoot) {

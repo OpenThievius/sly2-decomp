@@ -4,7 +4,7 @@
 
 struct SO;
 extern "C" void func_001F5078(SO *pso);
-void func_00209790(GUARDHEADING *pheading, struct GOALANIM *pgoal)
+extern "C" void func_00209790(GUARDHEADING *pheading, struct GOALANIM *pgoal)
 {
     pheading->field_0x0 = 0;
     s32 *word = (s32 *)&pheading->pstep->velGoal;

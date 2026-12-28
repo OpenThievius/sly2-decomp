@@ -4,7 +4,7 @@
 extern "C" void *AllocateZeroedBackMemory(ALLOCREQ *);
 extern "C" void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
 extern "C" void LoadLoFromBrx(PATH *, void *);
-void func_0014A008(PATH *ppath, void *pbis)
+extern "C" void func_0014A008(PATH *ppath, void *pbis)
 {
     CSTACKFRAME frame;
     CStackFrame_Construct(&frame);

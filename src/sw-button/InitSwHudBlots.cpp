@@ -9,7 +9,7 @@ extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContex
 extern "C" void SetBlotTransform(LO *, float *);
 extern "C" int CcluesFound();
 extern "C" int func_001C7D00();
-void InitSwHudBlots(SW *psw)
+extern "C" void InitSwHudBlots(SW *psw)
 {
     float transform[8];
     memset(transform, 0, sizeof(transform));

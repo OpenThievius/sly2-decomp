@@ -7,7 +7,7 @@ struct AMB;
 extern "C" AMB *NewEmitter(s32 sfxid);
 struct AMB;
 struct LO;
-void SetEmitterUnpositioned(AMB *pamb, LO *palo);
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" void Menu_SetDialog(MENU *self, int kind, int arg)
 {
     self->dialogArg = arg;

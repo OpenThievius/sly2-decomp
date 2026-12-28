@@ -4,7 +4,7 @@
 extern "C" const ARGTYPES<4> RO_002A3CC0;
 extern "C" void AddSeqRecordClimb(BASIC *, int, int fAsync, int, float);
 
-CRef RefCallClimb(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallClimb(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<4> aotyp = RO_002A3CC0;
     int arg0;

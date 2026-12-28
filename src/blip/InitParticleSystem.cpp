@@ -8,7 +8,7 @@ extern "C" void func_001A6CA8(BLIPG *, int);
 #define LO_FLAGS_IN_PLACE 1 /* grfSw holds the flags itself; else entry points at them */
 #define LO_FLAGS_BLIPG 0xE
 
-void InitParticleSystem(BLIPG *blipg)
+extern "C" void InitParticleSystem(BLIPG *blipg)
 {
     InitXfm(blipg);
     InitDl__FP2DLi(&blipg->dlBlips, BLIP_DLE_OFFSET);

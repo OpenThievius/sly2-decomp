@@ -5,7 +5,7 @@ struct OBJ;
 extern "C" const ARGTYPES<4> RO_002A3FD8;
 extern "C" void AddJobToggle(OBJ *, int oid, int state, int oidParent, int levelRow);
 
-CRef RefCallAddJobToggle(OBJ *object, int count, CRef *args)
+extern "C" CRef RefCallAddJobToggle(OBJ *object, int count, CRef *args)
 {
     ARGTYPES<4> aotyp = RO_002A3FD8;
     int oid;

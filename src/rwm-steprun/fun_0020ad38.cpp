@@ -4,7 +4,7 @@
 extern "C" void InitLo(LO *);
 extern "C" void ResetAnimref(ANIMREF *, STEPGUARD *);
 extern "C" const float RO_FLT_002A88C8;
-void func_0020AD38(AIMSTATE *paim) {
+extern "C" void func_0020AD38(AIMSTATE *paim) {
     InitLo(paim);
     paim->field_0x50 = 0;
     paim->field_0x54 = 300.0f;

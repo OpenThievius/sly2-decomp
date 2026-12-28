@@ -31,9 +31,9 @@ extern "C" s32 B_003DD490;
 #endif
 
 
-void RemoveDlEntry(DL *pdl, void *pv);
+extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 
-void ExpireSwWkrs(SW *psw)
+extern "C" void ExpireSwWkrs(SW *psw)
 {
     DLI dli;
     PushDli(&dli, &psw->dlWkr);
@@ -57,7 +57,7 @@ extern "C" int func_001F78A0(unsigned mask)
     return index;
 }
 
-int GrficFromAlo(SO *palo, int grftak)
+extern "C" int GrficFromAlo(SO *palo, int grftak)
 {
     const unsigned char *ainteract = palo->ainteract;
     int grfic = 0;
@@ -82,11 +82,11 @@ extern "C" void func_001F7A68_1F7950(SO *, s64);
 
 extern "C" SO *PaloAbsorbWkr(WKR *);
 
-QW PosLoWorld(LO *plo);
+extern "C" QW PosLoWorld(LO *plo);
 
 extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
-void func_001F7950(SO *pso)
+extern "C" void func_001F7950(SO *pso)
 {
     if (pso->poxa == 0) return;
     if (pso->poxa->pcontact != 0)
@@ -146,12 +146,12 @@ extern "C" void func_001F7A68(SO *pso, s64 kind)
 }
 
 // GetSoImpactKind
-int func_001F7B40(SO *pso)
+extern "C" int func_001F7B40(SO *pso)
 {
     return (int)(pso->grfso >> 24) & 3;
 }
 
-void func_001F7B58(SO *pso, int damage)
+extern "C" void func_001F7B58(SO *pso, int damage)
 {
     pso->bGrfso[0] = -damage;
 }
@@ -161,7 +161,7 @@ extern "C" int func_001F7B68(SO *pso)
     return -pso->bGrfso[0];
 }
 
-void func_001F7B78(SO *pso, int damage) {
+extern "C" void func_001F7B78(SO *pso, int damage) {
     pso->bGrfso[1] = -damage;
 }
 
@@ -246,7 +246,7 @@ extern "C" void SetAloFadeRate(SO *pso, f32 duFade) {
     pso->duFade = duFade;
 }
 
-int CpartCollectAlo(SO *palo, int (*pfn)(void *, GEOM *), void *pv, GEOM **appart)
+extern "C" int CpartCollectAlo(SO *palo, int (*pfn)(void *, GEOM *), void *pv, GEOM **appart)
 {
     int cppart = 0;
     for (int ipart = 0; ipart < palo->cgeom; ipart++) {
@@ -259,13 +259,13 @@ int CpartCollectAlo(SO *palo, int (*pfn)(void *, GEOM *), void *pv, GEOM **appar
     return cppart;
 }
 
-void func_001F7EC8(SO *pso, int kind)
+extern "C" void func_001F7EC8(SO *pso, int kind)
 {
     pso->grfso = (pso->grfso & ~0xF0000UL) | ((kind & 0xF) << 16);
 }
 
 // GetSoSphereKind
-int func_001F7EF0(SO *pso)
+extern "C" int func_001F7EF0(SO *pso)
 {
     int kind = (int)pso->grfso;
     kind <<= 0xC;
@@ -278,7 +278,7 @@ int GetSoNoSafePoint(SO *pso)
     return (int)(pso->grfso >> 29) & 1;
 }
 
-void func_001F7F20(SO *pso, int fNoSafePoint)
+extern "C" void func_001F7F20(SO *pso, int fNoSafePoint)
 {
     pso->grfso = (pso->grfso & ~0x20000000UL) | ((fNoSafePoint & 1) << 29);
 }
@@ -300,7 +300,7 @@ extern "C" int FIsBasicDerivedFrom_1F7FA0(BASIC *, int);
 
 void SetScrollerMasterSpeeds(SCROLLER *, float, float);
 
-void SetAloScrollingMasterSpeeds(SO *alo, float du, float dv)
+extern "C" void SetAloScrollingMasterSpeeds(SO *alo, float du, float dv)
 {
     for (int ipsaa = 0; ipsaa < alo->globset.cpsaa; ipsaa++) {
         SAA *psaa = alo->globset.apsaa[ipsaa];
@@ -313,7 +313,7 @@ extern "C" int FIsBasicDerivedFrom_1F8038(BASIC *, int);
 
 extern "C" void SetSaiDuDv(SAA *sai, float du, float dv);
 
-void func_001F8038(SO *alo, float du, float dv)
+extern "C" void func_001F8038(SO *alo, float du, float dv)
 {
     for (int ipsaa = 0; ipsaa < alo->globset.cpsaa; ipsaa++) {
         SAA *psaa = alo->globset.apsaa[ipsaa];
@@ -412,7 +412,7 @@ extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *request);
 
 extern "C" int FIsBasicDerivedFrom_1F8300(void *, int);
 
-LINK *func_001F8300(SO *palo)
+extern "C" LINK *func_001F8300(SO *palo)
 {
     if (palo->pphys == 0)
         return 0;
@@ -496,7 +496,7 @@ extern "C" void func_001F84D0(SO *pso, int flag)
     pso->grfso = (pso->grfso & ~(1UL << 33)) | ((u64)(flag & 1) << 33);
 }
 
-u64 func_001F8500(SO *pso)
+extern "C" u64 func_001F8500(SO *pso)
 {
     u64 grfso = pso->grfso;
     return (grfso >> 33) & 1;
@@ -529,7 +529,7 @@ extern char D_002CA2C0[];
 
 void *memset(void *, int, unsigned int);
 
-XFREF *func_001F8510(SO *alo, int id, int dof)
+extern "C" XFREF *func_001F8510(SO *alo, int id, int dof)
 {
     for (int index = 0; index < alo->cxf; index++) {
         XF *pxf = &alo->axf[index];
@@ -658,7 +658,7 @@ extern "C" float func_001F8870(XFREF *ref)
 
 extern "C" void WakeXf_1F8898(SO *alo, XF *xf, float limit);
 
-void func_001F8898(XFREF *ref, float limit)
+extern "C" void func_001F8898(XFREF *ref, float limit)
 {
     float scaled = limit * 1000.0f;
 
@@ -683,7 +683,7 @@ extern "C" void FreeAct(void *pact);
 
 extern "C" void ResortXfActList(ALO *palo, XF *pxf);
 
-void SetXfKind(SO *pso, XF *pxf, int kind);
+extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 
 extern "C" void WakeXf_1F8910(SO *, XF *);
 
@@ -757,7 +757,7 @@ extern "C" void func_001F8AD8(XFREF *ref, int xfk, int priority, const MATRIX3Q 
 
 extern "C" ACT *func_001F8910_1F8B58(XFREF *, int, int, int);
 
-void func_001F8B58(XFREF *ref, int xfk, int prio, float ga, float gb)
+extern "C" void func_001F8B58(XFREF *ref, int xfk, int prio, float ga, float gb)
 {
     ACT4 *act = (ACT4 *)func_001F8910_1F8B58(ref, 4, xfk, prio);
     if (act) {

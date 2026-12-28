@@ -6,7 +6,7 @@
 struct BASIC;
 extern "C" void SetJtRideOffset(BASIC *, QW);
 
-CRef RefSetJtRideOffset(BASIC *object, int count, CRef *args)
+extern "C" CRef RefSetJtRideOffset(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {2};
     VECTOR offset;

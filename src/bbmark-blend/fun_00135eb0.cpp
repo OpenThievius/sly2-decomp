@@ -6,7 +6,7 @@ extern "C" void AddSafePointOnGeom(void *plist, GEOM *pgeom, QW pos);
 extern "C" void func_001942F0(void *);
 extern "C" void UpdateJtPipeLook(void *);
 
-void func_00135EB0(BENTLEY *pbentley)
+extern "C" void func_00135EB0(BENTLEY *pbentley)
 {
     switch (pbentley->state) {
     case 0: case 1: case 5: case 6: case 7: case 11: case 12: case 14: {

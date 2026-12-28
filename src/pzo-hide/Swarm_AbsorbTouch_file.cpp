@@ -26,7 +26,7 @@ extern "C" QW g_2a2dd0;
 
 void *memset(void *, int, unsigned int);
 
-void Swarm_AbsorbTouch(SWARM *pswarm, void *plo)
+extern "C" void Swarm_AbsorbTouch(SWARM *pswarm, void *plo)
 {
     if (plo != 0 && pswarm->dhp != 0) {
         SWARMRIDER *prider = Swarm_PriderNearest(pswarm, PosLoWorld((LO *)plo));

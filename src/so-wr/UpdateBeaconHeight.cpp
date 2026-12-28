@@ -39,8 +39,8 @@ extern SW B_003DD490;
 extern QW g_2a2dc0;
 extern float D_002C4490;
 }
-void BuildPlane(PLANE *, QW, QW, QW);
-void InitPlaneFromNormalPos(PLANE *, QW, QW);
+extern "C" void BuildPlane(PLANE *, QW, QW, QW);
+extern "C" void InitPlaneFromNormalPos(PLANE *, QW, QW);
 
 /* A position raised along the world up */
 static inline QW Raised(QW position)

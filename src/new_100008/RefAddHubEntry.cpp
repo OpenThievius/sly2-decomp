@@ -4,7 +4,7 @@
 extern "C" void AddHubEntry(BASIC *, int sma, int button, int oid);
 extern const ARGTYPES<3> RO_002A4038;
 
-CRef RefAddHubEntry(BASIC *object, int count, CRef *args)
+extern "C" CRef RefAddHubEntry(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<3> aotyp = RO_002A4038;
     int sma;

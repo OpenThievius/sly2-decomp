@@ -8,7 +8,7 @@ extern "C" QW PosLoWorld(LO *plo);
 /* HITFX under its own name, so NCompareHitfxForGuard keeps its symbol */
 struct Hitfx : HITFX {};
 
-int NCompareHitfxForGuard(void *guard, Hitfx *a, Hitfx *b)
+extern "C" int NCompareHitfxForGuard(void *guard, Hitfx *a, Hitfx *b)
 {
     int difference = a->pdef->fSense - b->pdef->fSense;
     if (difference != 0) return difference;

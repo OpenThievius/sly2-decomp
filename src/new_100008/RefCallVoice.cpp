@@ -6,7 +6,7 @@ struct BASIC;
 extern "C" void AddSeqRecordVoice(BASIC *, int, int, int fAsync);
 extern "C" const ARGTYPES<3> RO_002A3E48;
 
-CRef RefCallVoice(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallVoice(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<3> aotyp = RO_002A3E48;
     int arg0;

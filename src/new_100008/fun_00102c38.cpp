@@ -6,7 +6,7 @@ struct BASIC;
 extern "C" void func_00207C48(BASIC *, CRef *, int, int, int, int);
 extern const ARGTYPES<5> RO_002A3B30;
 
-CRef func_00102C38(BASIC *object, int count, CRef *args)
+extern "C" CRef func_00102C38(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<5> aotyp = RO_002A3B30;
     CRef list;

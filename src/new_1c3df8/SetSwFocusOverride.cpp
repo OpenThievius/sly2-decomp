@@ -3,7 +3,7 @@
 #include "sw.h"
 extern "C" PO *PpoSwFocus(SW *);
 
-void SetSwFocusOverride(SW *psw, PO *ppo)
+extern "C" void SetSwFocusOverride(SW *psw, PO *ppo)
 {
     PO *ppoOld = PpoSwFocus(psw);
     PO *ppoNew = ppo;

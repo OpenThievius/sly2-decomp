@@ -18,7 +18,7 @@ static inline void SetVectorXyz(VECTOR *pvec, float x, float y, float z)
 }
 
 /* Changes a transform's kind: a kind that gains a velocity starts with its local rate, read out of the rate matrix by degree of freedom. */
-void SetXfKind(SO *pso, XF *pxf, int kind)
+extern "C" void SetXfKind(SO *pso, XF *pxf, int kind)
 {
     if (kind == pxf->kind)
         return;

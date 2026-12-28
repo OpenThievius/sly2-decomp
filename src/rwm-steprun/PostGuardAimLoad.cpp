@@ -5,7 +5,7 @@
 #include "xf.h"
 #include "stepguard.h"
 #include "asega.h"
-void PostLoLoad(LO *plo);
+extern "C" void PostLoLoad(LO *plo);
 extern "C" {
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
@@ -14,7 +14,7 @@ XF *func_001F4C58(SO *pso, int oid, int dof);
 ASEGEVENT *PeaFindAsegLabel(ASEG *, int);
 void PredictAsegEffect(float, void *, void *, void *, void *, float, void *, int);
 }
-void PostGuardAimLoad(AIMSTATE *paim)
+extern "C" void PostGuardAimLoad(AIMSTATE *paim)
 {
     PostLoLoad(paim);
     SO *pguard = paim->psoParent;

@@ -4,7 +4,7 @@
 extern "C" void AddSeqRecordAddTaskRequest(BASIC *, int, int);
 extern "C" const ARGTYPES<2> RO_002A3C08;
 
-CRef RefCallAddTaskRequest(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallAddTaskRequest(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3C08;
     int arg0;

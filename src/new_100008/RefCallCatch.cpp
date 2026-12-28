@@ -4,7 +4,7 @@
 extern "C" const ARGTYPES<4> RO_002A3CE0;
 extern "C" void AddSeqRecordCatch(BASIC *, int, int, int, int);
 
-CRef RefCallCatch(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallCatch(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<4> aotyp = RO_002A3CE0;
     int arg0;

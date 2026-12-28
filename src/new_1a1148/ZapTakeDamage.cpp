@@ -16,7 +16,7 @@
 struct DIFFICULTY;
 struct AMB;
 
-void SetEmitterUnpositioned(AMB *pamb, LO *palo);
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
 int func_001A2358(JTZAP *pzap, ZPD *pzpd);
 int SFromCrvlU__FP4CRVLf(DIFFICULTY *pdiff, int u);

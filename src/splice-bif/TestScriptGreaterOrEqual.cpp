@@ -11,7 +11,7 @@ enum ScriptComparison {
 extern "C" CRef CompareScriptNumbers(CRef *, int);
 
 // Script built-in: whether the first number is >= the second.
-CRef TestScriptGreaterOrEqual(int count, CRef *arguments, CFrame *frame)
+extern "C" CRef TestScriptGreaterOrEqual(int count, CRef *arguments, CFrame *frame)
 {
     return CompareScriptNumbers(arguments, SCRIPT_COMPARE_GREATER_OR_EQUAL);
 }

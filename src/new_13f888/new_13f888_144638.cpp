@@ -17,7 +17,7 @@
 #include "goals.h"
 #include "stepguard.h"
 
-void func_00144638(s32 *destination, s32 value) {
+extern "C" void func_00144638(s32 *destination, s32 value) {
     *destination = value;
 }
 
@@ -119,7 +119,7 @@ extern "C" void func_00144640(JTVJOY *self) {
 }
 
 /* Unless warping, or posNew is within D_002BD2D8 of the anchor, moves the anchor there and restarts the check timer. */
-void func_001448F0(JTVJOY *self, QW posNew) {
+extern "C" void func_001448F0(JTVJOY *self, QW posNew) {
     if (self->fWarping == 0) {
         QW moved = SqrtX(SquaredLength(VectorSub(self->posAnchor, posNew)));
         int tooClose = LaneX(moved) < D_002BD2D8;
@@ -134,7 +134,7 @@ void func_001448F0(JTVJOY *self, QW posNew) {
 }
 
 /* Set from the warp until the jump it leaves the player in has ended; UpdateJt leaves the vjoy alone meanwhile. */
-s32 func_001449C8(JTVJOY *self) {
+extern "C" s32 func_001449C8(JTVJOY *self) {
     return self->fWarping;
 }
 
@@ -174,6 +174,6 @@ void StaticInitSlotheaps_1449d0(s32 initialize, s32 priority) {
     }
 }
 
-void GlobalCtorSlotheaps_144b08(void) {
+extern "C" void GlobalCtorSlotheaps_144b08(void) {
     StaticInitSlotheaps_1449d0(1, 0xFFFF);
 }

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "stepguard.h"
-void AddGuardAimOid(STEPGUARD *pguard, int oid)
+extern "C" void AddGuardAimOid(STEPGUARD *pguard, int oid)
 {
     if (oid != -1) {
         unsigned count = pguard->caoid;

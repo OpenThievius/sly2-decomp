@@ -4,7 +4,7 @@ extern "C" int FIgnoreSoIntersection(void *, void *);
 extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 extern "C" int IMax(int, int);
 
-int FIgnoreHbskIntersection(void *phbsk, void *pother)
+extern "C" int FIgnoreHbskIntersection(void *phbsk, void *pother)
 {
     int ignore = FIgnoreSoIntersection(phbsk, pother);
     if (FIsBasicDerivedFrom((BASIC *)pother, CID_JT) != 0) {

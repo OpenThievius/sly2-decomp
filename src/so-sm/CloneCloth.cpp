@@ -18,7 +18,7 @@ MATRIX4 InvertMatrix4Affine(const MATRIX4 *);
 MATRIX4 operator*(const MATRIX4 &, const MATRIX4 &);
 void CopyAb(void *, void *, unsigned int);
 void CloneBspc(GEOM *, BSPC *, GEOM *, BSPC *);
-void CloneCloth(CLOTH *source, XF *pxf, int cadd, CLOTH *dest)
+extern "C" void CloneCloth(CLOTH *source, XF *pxf, int cadd, CLOTH *dest)
 {
     MATRIX4 matrix;
     GEOMSHAPE local;

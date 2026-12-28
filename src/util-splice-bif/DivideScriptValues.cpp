@@ -48,7 +48,7 @@ static inline void DivideRange(LM *range, float divisor)
 
 // Script built-in: arguments[0] (a number, vector, matrix, quadratic or range) divided by each number of the list arguments[1]. An int stays one
 // as long as every divisor is an int.
-CRef DivideScriptValues(int count, CRef *arguments)
+extern "C" CRef DivideScriptValues(int count, CRef *arguments)
 {
     CRef result;
     result.m_tagk = TAGK_Nil;

@@ -13,7 +13,7 @@ struct BufferedStream;
 
 extern "C" void InitXfm(XFM *pxfm);
 
-void func_00227350(BSPZONE *pzone)
+extern "C" void func_00227350(BSPZONE *pzone)
 {
     InitXfm(pzone);
     pzone->state = -1;
@@ -88,6 +88,6 @@ void StaticInitSlotheaps_227460(s32 initialize, s32 priority) {
 }
 }
 
-void func_00227598(void) {
+extern "C" void func_00227598(void) {
     StaticInitSlotheaps_227460(1, 0xFFFF);
 }

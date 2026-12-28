@@ -14,7 +14,7 @@ int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 char *PchzStringFromId(SW *, int);
 char *strcpy(char *destination, const char *source);
 }
-void func_00211420(char *pchzDest)
+extern "C" void func_00211420(char *pchzDest)
 {
     int sid = -1;
     JT *pjt = (JT *)PpoSwFocusBase(&B_003DD490);

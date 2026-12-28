@@ -4,7 +4,7 @@
 extern "C" BASIC *PasegaEnsureAseg__FP4ASEGP3ALO4SEEKffi(BASIC *, int paloRoot, int seek, float tLocal, float svtLocal, int grfapl);
 extern "C" const ARGTYPES<5> RO_002A3AE0;
 
-CRef RefCallPasegaEnsureAseg(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallPasegaEnsureAseg(BASIC *object, int count, CRef *args)
 {
     int paloRoot;
     int seek;

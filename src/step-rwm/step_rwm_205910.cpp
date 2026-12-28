@@ -128,11 +128,11 @@ extern "C" void func_00205910(STEP *step, LM *plm, int cpos, QW *apos)
     CStackFrame_Destructor(pframe, 2);
 }
 
-s32 func_00205D08(void) {
+extern "C" s32 func_00205D08(void) {
     return 0;
 }
 
-void func_00205D10(void) {
+extern "C" void func_00205D10(void) {
 
 }
 
@@ -172,6 +172,6 @@ void guard__static_initialization_and_destruction_0(s32 initialize, s32 priority
     }
 }
 
-void func_00205E50(void) {
+extern "C" void func_00205E50(void) {
     guard__static_initialization_and_destruction_0(1, 0xFFFF);
 }

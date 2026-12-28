@@ -3,7 +3,7 @@
 #include "murray.h"
 extern "C" void SetMurrayState(void *pmurray, int state);
 
-void func_001B9880(void *pmurray)
+extern "C" void func_001B9880(void *pmurray)
 {
     SetMurrayState(pmurray, MURRAYS_CarryThrow);
 }

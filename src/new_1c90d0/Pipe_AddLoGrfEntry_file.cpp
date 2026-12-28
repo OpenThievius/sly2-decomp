@@ -21,7 +21,7 @@
 extern SW B_003DD490;
 #endif
 
-void AppendDlEntry(DL *pdl, void *pv);
+extern "C" void AppendDlEntry(DL *pdl, void *pv);
 extern "C" {
 void func_001A6178(LO *plo);
 
@@ -37,7 +37,7 @@ void Pipe_AddLoGrfEntry(LO *plo) {
 }
 }
 
-void RemoveDlEntry(DL *pdl, void *pv);
+extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 extern "C" {
 void RemoveAloHierarchy(LO *plo);
 
@@ -75,7 +75,7 @@ extern "C" float SMaxCrv_1CBAC0(CRV *);
 /* how far from either end of an open pipe the closest point is kept */
 #define PIPE_END_MARGIN 50.0f
 
-void func_001CBAC0(CRV *pcrv, JT *pjt, float *ps)
+extern "C" void func_001CBAC0(CRV *pcrv, JT *pjt, float *ps)
 {
     QW posClosest;
     FindCrvClosestPointAll(pcrv, *pjt->ppos, 0, &posClosest, 0, 0, ps);

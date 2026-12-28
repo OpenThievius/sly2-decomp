@@ -8,7 +8,7 @@ struct BASIC;
 extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 struct LO;
 extern "C" void SetStgSwitchHitter(STGSWITCH *pstgswitch, LO *plo, int kind);
-int func_001BADF0(STGSWITCH *pstg, CONTACT *pcontact)
+extern "C" int func_001BADF0(STGSWITCH *pstg, CONTACT *pcontact)
 {
     if (FStgSwitchDone(pstg))
         return 0;

@@ -42,7 +42,7 @@ extern char B_003DD490;
 
 extern "C" s32 FFindDlEntry(void *, sptr);
 
-void RemoveDlEntry(DL *pdl, void *pv);
+extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 
 extern "C" void RemoveSwRoot(SW *psw, DLE *proot);
 
@@ -63,7 +63,7 @@ extern "C" char B_003DD4A0;
 #define B_003DD4A0 (*(char *)&(*(SW *)&B_003DD490).field_0x10)
 #endif
 
-void func_001A5448(char *self, char **first, char **second)
+extern "C" void func_001A5448(char *self, char **first, char **second)
 {
 #ifdef __mips__
     if (self) {
@@ -99,7 +99,7 @@ extern "C" void func_00148300_1A5478(void *, void *);
 
 extern char B_003DD490;
 
-void AddLo(LO *plo)
+extern "C" void AddLo(LO *plo)
 {
     if ((plo->grfo & LO_GRFO_REMOVED) == 0)
         return;
@@ -135,7 +135,7 @@ extern "C" int FIsLoInWorld_1A5630(LO *);
 
 extern "C" void RemoveDlEntry_1A5630(void *, void *);
 
-void AppendDlEntry(DL *pdl, void *pv);
+extern "C" void AppendDlEntry(DL *pdl, void *pv);
 
 extern "C" void RemoveSwRoot_1A5630(void *, sptr);
 
@@ -145,7 +145,7 @@ extern char B_003DD4BC_1A5630;
 
 extern char B_003DD490;
 
-void RemoveLo(LO *plo)
+extern "C" void RemoveLo(LO *plo)
 {
     if ((plo->grfo & LO_GRFO_REMOVED) != 0)
         return;
@@ -209,7 +209,7 @@ extern "C" void RemoveLoHierarchy(LO *plo)
     plo->PostMessage(1, plo);
 }
 
-void func_001A58D0(LO *plo, LO *ploParent, int grf)
+extern "C" void func_001A58D0(LO *plo, LO *ploParent, int grf)
 {
     plo->SetParent(ploParent, 0, grf);
 }
@@ -308,7 +308,7 @@ s32 CReturnZeroLo(void) {
 
 extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
-LO *func_001A5BF0(LO *plo)
+extern "C" LO *func_001A5BF0(LO *plo)
 {
     if (FIsBasicDerivedFrom(plo, CID_SO))
         return plo;
@@ -329,7 +329,7 @@ extern "C" void func_001A6CA8_1A5C48(LO *, int);
 
 extern "C" const float RO_FLT_002A6A40;
 
-void PostLoLoad(LO *plo) {
+extern "C" void PostLoLoad(LO *plo) {
     func_001A5D98(plo);
     plo->HandleSpliceEvent(0, 1, 0, 0, 0);
     CFrame *pframe = plo->pframe;
@@ -387,7 +387,7 @@ void func_001A5D98(LO *plo)
     }
 }
 
-void UpdateLo(LO *plo) {
+extern "C" void UpdateLo(LO *plo) {
     if (plo->tUpdate <= g_2dded0.t) {
         plo->HandleSpliceEvent(1, 1, 0, 0, 0);
     }
@@ -548,7 +548,7 @@ extern "C" void HandleLoSpliceEvent(LO *plo, s32 event) {
 }
 
 /* The field_0x8 of the outermost scope in LO::pscope's chain that belongs to the object, -1 when none does. */
-int func_001A6260(LO *lo)
+extern "C" int func_001A6260(LO *lo)
 {
     int oid = -1;
     for (SCOPE *pscope = lo->pscope; pscope && pscope->plo == lo; pscope = pscope->pscopeParent)
@@ -597,7 +597,7 @@ extern "C" QW GetLoEulerDegrees(LO *plo)
 
 extern "C" MATRIX3 *LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(MATRIX3 *pmatResult, QW eul);
 
-void func_001A63B0(LO *plo, QW vec)
+extern "C" void func_001A63B0(LO *plo, QW vec)
 {
     struct { MATRIX3Q copy; QW angles; MATRIX3Q mat; } rotation; /* angles is never read */
     float x = LaneX(vec) * RADIANS_PER_DEGREE;
@@ -630,7 +630,7 @@ extern "C" void func_001F69F8(SO *pso, s32 oid);
 
 extern "C" char B_003DD490;
 
-void SetSoProperties(SO *pso, int cproperty, const SOPROPERTY *aproperty)
+extern "C" void SetSoProperties(SO *pso, int cproperty, const SOPROPERTY *aproperty)
 {
     for (int iproperty = 0; iproperty < cproperty;) {
         const SOPROPERTY *pproperty = &aproperty[iproperty];
@@ -686,7 +686,7 @@ void SetSoProperties(SO *pso, int cproperty, const SOPROPERTY *aproperty)
     }
 }
 
-void SetLoGrfField(LO *plo, unsigned bits)
+extern "C" void SetLoGrfField(LO *plo, unsigned bits)
 {
     unsigned grfSw = plo->grfSw;
     if (!(grfSw & 1)) {
@@ -696,7 +696,7 @@ void SetLoGrfField(LO *plo, unsigned bits)
     plo->grfSw = grfSw | bits;
 }
 
-void ClearLoGrfField(LO *plo, unsigned bits)
+extern "C" void ClearLoGrfField(LO *plo, unsigned bits)
 {
     unsigned grfSw = plo->grfSw;
     if (!(grfSw & 1)) {
@@ -844,13 +844,13 @@ void CLo_Clone(LO *plo, LO *ploBase)
     CopyAb__FPvT0Ui((char *)plo + sizeof(LO), (char *)ploBase + sizeof(LO), pcls->cb - sizeof(LO));
 }
 
-void CloneLoVirtual(LO *self, LO *argument)
+extern "C" void CloneLoVirtual(LO *self, LO *argument)
 {
     self->Slot41((SO *)argument);
 }
 
 /* Whether psoTarget is pso or one of its parents. */
-int func_001A6AF8(SO *pso, SO *psoTarget)
+extern "C" int func_001A6AF8(SO *pso, SO *psoTarget)
 {
     while (pso != 0 && pso != psoTarget)
         pso = pso->psoParent;
@@ -883,11 +883,11 @@ void SetLoPosMatFromLo(LO *plo, LO *ploSource) {
 }
 }
 
-void SetLoPosMatFromXf(int object, int transform);
+extern "C" void SetLoPosMatFromXf(int object, int transform);
 
 void SetLoPosMat_1A6BC8(int object, int matrix);
 
-void SetLoPosMatFromXf(int object, int transform)
+extern "C" void SetLoPosMatFromXf(int object, int transform)
 {
     SetLoPosMat_1A6BC8(object, transform + 0x40);
 }
@@ -961,12 +961,12 @@ extern "C" void func_001A6DC8(SO *lo, s32 value) {
     }
 }
 
-void func_001A6E38(LO *plo, int flag)
+extern "C" void func_001A6E38(LO *plo, int flag)
 {
     plo->grfo = (plo->grfo & ~(1UL << 58)) | ((u64)(flag & 1) << 58);
 }
 
-int func_001A6E70(LO *plo)
+extern "C" int func_001A6E70(LO *plo)
 {
     return (int)(plo->grfo >> 58) & 1;
 }
@@ -1085,7 +1085,7 @@ extern "C" MATRIX4 InvertMatrix4Affine_1A71B0(MATRIX4 *);
 
 extern "C" MATRIX4 c1A71B0__ml__FRC7MATRIX4T0(const MATRIX4 &, const MATRIX4 &);
 
-MATRIX4 ConvertAloMat(LO *paloFrom, LO *paloTo, MATRIX4 *pmat)
+extern "C" MATRIX4 ConvertAloMat(LO *paloFrom, LO *paloTo, MATRIX4 *pmat)
 {
     MATRIX4 matCur;
     if (paloFrom) {

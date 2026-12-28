@@ -6,7 +6,7 @@
 #define TRANSFORM_ALLOCATION_FLAGS 0x1F
 
 // Sets the transform of the sprite that has the label.
-void SetBlotLabelTransform(BLOT *blot, int label, QW *source)
+extern "C" void SetBlotLabelTransform(BLOT *blot, int label, QW *source)
 {
     for (int spriteIndex = 0; spriteIndex < blot->csprite; spriteIndex++) {
         SPRITE *sprite = &((SPRITE *)blot->asprite)[spriteIndex];

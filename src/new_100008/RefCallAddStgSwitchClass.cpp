@@ -4,7 +4,7 @@
 extern "C" void AddStgSwitchClass(BASIC *, int cid, int);
 extern const ARGTYPES<2> RO_002A3F60;
 
-CRef RefCallAddStgSwitchClass(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallAddStgSwitchClass(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3F60;
     int cid;

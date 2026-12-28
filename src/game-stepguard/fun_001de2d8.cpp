@@ -4,7 +4,7 @@ extern "C" int FLoHasOid(void *, int);
 extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 extern "C" int IMax(int, int);
 
-int func_001DE2D8(LASER *plaser, void *plo)
+extern "C" int func_001DE2D8(LASER *plaser, void *plo)
 {
     int result = 1;
     for (int index = 0; index < plaser->coid; index++) {

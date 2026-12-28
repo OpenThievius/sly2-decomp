@@ -5,7 +5,7 @@
 struct BASIC;
 extern "C" void StickGadgetObj(BASIC *, int);
 
-CRef RefCallStickGadgetObj(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallStickGadgetObj(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {0x2030};
     int plo;

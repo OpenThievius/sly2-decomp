@@ -2,7 +2,7 @@
 #include "streamamb.h"
 #include "lm.h"
 extern "C" void SetAmbGrf(AMB *, int, int);
-void AddAmbSlotSource(STREAMAMB *amb, unsigned slot, LO *palo, const LM *range, float vol)
+extern "C" void AddAmbSlotSource(STREAMAMB *amb, unsigned slot, LO *palo, const LM *range, float vol)
 {
     if (slot < 6) {
         if (amb->count[slot] < 8) {

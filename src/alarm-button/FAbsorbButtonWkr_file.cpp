@@ -24,7 +24,7 @@ extern "C" int FCheckButtonObject_148F20(BUTTON *, LO *);
 
 extern "C" void SetButtonButtons_148F20(BUTTON *, int);
 
-int FAbsorbButtonWkr(BUTTON *pbutton, WKR *pwkr)
+extern "C" int FAbsorbButtonWkr(BUTTON *pbutton, WKR *pwkr)
 {
     int fAbsorbed = FAbsorbSoWkr(pbutton, pwkr);
     if (fAbsorbed != 0 && (pwkr->flags & 4) == 0) {
@@ -91,7 +91,7 @@ void UntriggerButton(BUTTON *pbutton) {
 
 extern "C" int FIsBasicDerivedFrom_149100(LO *, int);
 
-int FCheckButtonObject(BUTTON *pbutton, LO *pobject)
+extern "C" int FCheckButtonObject(BUTTON *pbutton, LO *pobject)
 {
     if (pbutton->cploPush > 0) {
         int iplo;
@@ -128,7 +128,7 @@ void AddButtonOffAseg(BUTTON *pbutton, s32 oid, s32 nArg) {
 }
 }
 
-void func_00149220(BUTTON *pbutton, LO *plo)
+extern "C" void func_00149220(BUTTON *pbutton, LO *plo)
 {
     unsigned cplo = pbutton->cploPush;
     if (cplo < 8) {
@@ -137,7 +137,7 @@ void func_00149220(BUTTON *pbutton, LO *plo)
     }
 }
 
-void func_00149248(BUTTON *pbutton, int cid)
+extern "C" void func_00149248(BUTTON *pbutton, int cid)
 {
     unsigned ccid = pbutton->ccidPush;
     if (ccid < 8) {
@@ -208,7 +208,7 @@ extern "C" void InitVolbtn(VOLBTN *button) {
     button->grfSw = grf | 2;
 }
 
-void LoadVolumeFromBrx(void *pvolbtn, void *pbis);
+extern "C" void LoadVolumeFromBrx(void *pvolbtn, void *pbis);
 
 void InitBtn_149358(BTN *pbtn, VOLBTN *pvolbtn);
 
@@ -220,7 +220,7 @@ void LoadVolbtnFromBrx__FP6VOLBTNP14BufferedStream(VOLBTN *pvolbtn, void *pbis)
         pvolbtn->btn.field_0xA4 = 1;
 }
 
-void PostLoLoad(LO *plo);
+extern "C" void PostLoLoad(LO *plo);
 
 extern "C" void PostBtnLoad(BTN *);
 
@@ -228,7 +228,7 @@ extern "C" void SetVolbtnButtons_149398(VOLBTN *, int);
 
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 
-void CVolbtn_PostLoad(VOLBTN *pvolbtn) {
+extern "C" void CVolbtn_PostLoad(VOLBTN *pvolbtn) {
     ALLOCREQ req;
 
     PostLoLoad(pvolbtn);
@@ -368,7 +368,7 @@ void AddVolbtnOffAseg(VOLBTN *pvolbtn, s32 oid, s32 nArg) {
 }
 }
 
-void func_001497B8(VOLBTN *pvolbtn, LO *plo)
+extern "C" void func_001497B8(VOLBTN *pvolbtn, LO *plo)
 {
     unsigned cplo = pvolbtn->cploPush;
     if (cplo < 8) {
@@ -377,7 +377,7 @@ void func_001497B8(VOLBTN *pvolbtn, LO *plo)
     }
 }
 
-void func_001497E0(VOLBTN *pvolbtn, int cid)
+extern "C" void func_001497E0(VOLBTN *pvolbtn, int cid)
 {
     unsigned ccid = pvolbtn->ccidPush;
     if (ccid < 4) {

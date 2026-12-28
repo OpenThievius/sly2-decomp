@@ -28,7 +28,7 @@ extern float D_FLT_002BDA64;
 void UpdateCplcy(CPCLOSE *, CPDEFI *, JOY *);
 void func_0012D108(LOOKATGOAL *, QW);
 }
-float GRandInRange(float, float);
+extern "C" float GRandInRange(float, float);
 
 static inline float GEvaluateClq(CLQ *pclq, float g)
 {

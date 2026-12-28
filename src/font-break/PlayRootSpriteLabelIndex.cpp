@@ -3,7 +3,7 @@
 extern char RO_002A3A10[];
 extern "C" void StartSpriteInstance(float, SPRITE *, int, int, void *, unsigned *, unsigned *);
 
-void PlayRootSpriteLabelIndex(SPRITE *psprite, int ilabel)
+extern "C" void PlayRootSpriteLabelIndex(SPRITE *psprite, int ilabel)
 {
     if (psprite->fRoot) {
         if (psprite->insts->ilabel >= 0)

@@ -3,7 +3,7 @@
 
 extern "C" void func_001A58D0(LO *plo, LO *ploParent, int grf);
 
-void StickGadgetObj(GADGETOBJ *pgadget, LO *plo)
+extern "C" void StickGadgetObj(GADGETOBJ *pgadget, LO *plo)
 {
     int gadget = pgadget->gadget;
     if (gadget == 0x1A || gadget == 0x29) {

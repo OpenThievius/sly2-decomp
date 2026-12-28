@@ -19,7 +19,7 @@ extern "C" void func_00232FE8(int, int);
 
 /* Copies a piece of audio to the IOP and waits for it to arrive. Audio in channel blocks goes to the start of the buffer, and the
    IOP is told (func_00232FE8) which channel's block it is. */
-int CQueueOutputIop_SendToIop(QUEUE *queue, int byteCount, void *source)
+extern "C" int CQueueOutputIop_SendToIop(QUEUE *queue, int byteCount, void *source)
 {
     int destinationOffset = 0;
     if (queue->wfmt != AUDIO_FORMAT_CHANNEL_BLOCKS)

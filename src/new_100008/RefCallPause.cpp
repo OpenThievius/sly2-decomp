@@ -4,7 +4,7 @@
 extern "C" void AddSeqRecordPause(BASIC *, int, int, float);
 extern "C" const ARGTYPES<3> RO_002A3CF0;
 
-CRef RefCallPause(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallPause(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<3> aotyp = RO_002A3CF0;
     float arg0;

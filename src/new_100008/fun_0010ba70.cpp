@@ -5,7 +5,7 @@ struct OBJ;
 extern "C" const ARGTYPES<4> RO_002A3BF8;
 extern "C" void Spawn_AddRsmg(OBJ *, int oid1, int oid2, int oid3, int oid4);
 
-CRef func_0010BA70(OBJ *object, int count, CRef *args)
+extern "C" CRef func_0010BA70(OBJ *object, int count, CRef *args)
 {
     ARGTYPES<4> aotyp = RO_002A3BF8;
     int oid1;

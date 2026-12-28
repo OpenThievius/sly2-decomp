@@ -10,7 +10,7 @@ struct LO;
 struct SW;
 LO *PloFindSwObjectByClass(SW *psw, int grffso, int cid, LO *ploContext);
 }
-void PostDprizeLoad(DPRIZE *pdprize)
+extern "C" void PostDprizeLoad(DPRIZE *pdprize)
 {
     PostSoLoad(pdprize);
     LO *ploShadow = PloFindSwObjectByClass(&B_003DD490, 1, 0x12, pdprize);

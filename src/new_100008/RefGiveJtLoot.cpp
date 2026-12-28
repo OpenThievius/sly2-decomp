@@ -5,7 +5,7 @@
 struct BASIC;
 extern "C" void GiveJtLoot(BASIC *, int);
 
-CRef RefGiveJtLoot(BASIC *object, int count, CRef *args)
+extern "C" CRef RefGiveJtLoot(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {6};
     int id;

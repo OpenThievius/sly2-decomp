@@ -5,7 +5,7 @@
 struct BASIC;
 extern "C" void AddSeqRecordSetPlayer(BASIC *, int);
 
-CRef RefCallSetPlayer(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallSetPlayer(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {6};
     int oid;

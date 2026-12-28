@@ -3,7 +3,7 @@
 #include "asega.h"
 #include "xf.h"
 
-ASEGCHN *PchnFindAseg(ASEG *paseg, SO *pso, int dof, int fStripOnly)
+extern "C" ASEGCHN *PchnFindAseg(ASEG *paseg, SO *pso, int dof, int fStripOnly)
 {
     for (int ichn = 0; ichn < paseg->cchn; ichn++) {
         ASEGCHN *pchn = &paseg->achn[ichn];

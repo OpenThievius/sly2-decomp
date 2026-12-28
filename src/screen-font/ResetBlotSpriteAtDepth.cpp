@@ -3,7 +3,7 @@
 #include "blot.h"
 
 // Puts the sprites that have the label, placed at a depth id, back on their first label.
-void ResetBlotSpriteAtDepth(BLOT *blot, int label, int depthId)
+extern "C" void ResetBlotSpriteAtDepth(BLOT *blot, int label, int depthId)
 {
     for (int spriteIndex = 0; spriteIndex < blot->csprite; spriteIndex++) {
         SPRITE *sprite = &((SPRITE *)blot->asprite)[spriteIndex];

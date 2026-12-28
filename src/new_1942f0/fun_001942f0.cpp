@@ -17,7 +17,7 @@ extern "C" s128 PosLoWorld(LO *plo);
 extern "C" float atan2f(float, float);
 extern "C" void AddSafePointOnMember(void *, int, float);
 extern "C" void AddSafePointOnGeom(void *plist, GEOM *pgeom, QW pos);
-void func_001942F0(ATTACH *pattach)
+extern "C" void func_001942F0(ATTACH *pattach)
 {
     switch (pattach->kind) {
     case 3:

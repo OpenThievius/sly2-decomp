@@ -13,7 +13,7 @@
 #include "lead.h"
 #include "asega.h"
 
-void SetXfKind(SO *pso, XF *pxf, int kind);
+extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" {
 void func_0012E460(ACTVAL **);
 struct ALO;

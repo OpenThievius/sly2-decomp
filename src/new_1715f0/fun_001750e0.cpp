@@ -4,11 +4,11 @@
 #include "goals.h"
 #include "asegmsg.h"
 extern "C" int GoalAnim_FHandleMessage(GOALANIM *, int, int *);
-void SetXfKind(SO *pso, XF *pxf, int kind);
+extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 struct ASEGA;
 struct ANIMREF;
 extern "C" ASEGA *func_00209518(ANIMREF *pref);
-int func_001750E0(GOALANIM *pgoal, int nMsg, int *pmsg)
+extern "C" int func_001750E0(GOALANIM *pgoal, int nMsg, int *pmsg)
 {
     if (nMsg == 9 && pgoal->panimref != 0 && func_00209518(pgoal->panimref) == ((ASEGMSG *)pmsg)->pasega) {
         switch (((ASEGMSG *)pmsg)->event) {

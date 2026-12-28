@@ -4,7 +4,7 @@
 extern "C" void ForceTaskState(BASIC *, int request, int causeArg);
 extern const ARGTYPES<2> RO_002A4000;
 
-CRef RefCallForceTaskState(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallForceTaskState(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A4000;
     int request;

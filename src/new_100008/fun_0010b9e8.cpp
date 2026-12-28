@@ -4,7 +4,7 @@
 struct BASIC;
 extern "C" void AddBrkTouchClass(BASIC *, int cid);
 
-CRef func_0010B9E8(BASIC *object, int count, CRef *args)
+extern "C" CRef func_0010B9E8(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {0x6};
     int cid;

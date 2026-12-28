@@ -4,7 +4,7 @@
 extern "C" void func_001E1A90(BASIC *, int, int, int fAsync);
 extern const ARGTYPES<3> RO_002A3C88;
 
-CRef RefCallAddSeqRecord58(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallAddSeqRecord58(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<3> aotyp = RO_002A3C88;
     int arg0;

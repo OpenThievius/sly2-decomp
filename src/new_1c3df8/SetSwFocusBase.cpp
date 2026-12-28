@@ -13,7 +13,7 @@ void UpdateSwTargetList(SW *psw, JT *pjt, int ctgt, TGT *atgt);
 void func_001C48C0(SW *);
 extern const char RO_002A76F8[];
 }
-void SetSwFocusBase(SW *psw, PO *ppo)
+extern "C" void SetSwFocusBase(SW *psw, PO *ppo)
 {
     PO *ppoOld = PpoSwFocus(psw);
     PO *ppoNew = psw->ppoFocusOverride;

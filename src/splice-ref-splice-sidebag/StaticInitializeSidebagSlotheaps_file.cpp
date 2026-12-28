@@ -178,6 +178,6 @@ void StaticInitializeSidebagSlotheaps(s32 initialize, s32 priority) {
     }
 }
 
-void StaticInitializeSidebagSlotheaps_thunk(void) {
+extern "C" void StaticInitializeSidebagSlotheaps_thunk(void) {
     StaticInitializeSidebagSlotheaps(1, 0xFFFF);
 }

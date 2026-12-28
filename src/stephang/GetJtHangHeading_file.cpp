@@ -28,7 +28,7 @@ extern "C" QW g_2a2dc0;
 /* what SLY::ploJtcs points at, as this function reads it: a bounding radius at +0x134 */
 struct JtcsRadius { u8 unknown_0x0[0x134]; f32 radius; };
 
-QW PosJtHangGrip(JT *pjt)
+extern "C" QW PosJtHangGrip(JT *pjt)
 {
     SLY *psly = (SLY *)pjt;
     QW position = PosLoWorld(psly->ploJtcs);
@@ -44,7 +44,7 @@ extern "C" void SolveIkLimb(SLY *, void *);
 
 extern "C" QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 
-QW PosJtHangGrip(JT *);
+extern "C" QW PosJtHangGrip(JT *);
 
 MATRIX4 operator*(const MATRIX4 &, const MATRIX4 &);
 

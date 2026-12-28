@@ -19,7 +19,7 @@
 #include "plane.h"
 
 /* sets the three points of his own frame that UpdateJtSurfaceWalk puts onto the surface */
-void func_00185E30(SLY *psly, QW pos0, QW pos1, QW pos2)
+extern "C" void func_00185E30(SLY *psly, QW pos0, QW pos1, QW pos2)
 {
     *(QW *)&psly->aposSurfaceCheck[0] = pos0;
     *(QW *)&psly->aposSurfaceCheck[1] = pos1;

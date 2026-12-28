@@ -10,7 +10,7 @@ extern SW B_003DD490;
 /* SO::Slot49 takes an int; it is called here without one, through a view of the object's table */
 struct VTSLOT49 { u8 unknown_0x0[0x188]; short delta; void (*fn)(void *); };
 struct SOVIEW { u8 unknown_0x0[0xC]; VTSLOT49 *vptr; };
-void RemoveDlEntry(DL *pdl, void *pv);
+extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 extern "C" {
 struct LO;
 void RemoveAloHierarchy(LO *plo);

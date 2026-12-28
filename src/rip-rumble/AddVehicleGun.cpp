@@ -2,7 +2,7 @@
 extern "C" void *__builtin_new(unsigned int);
 extern "C" char D_002C94A0;
 
-void AddVehicleGun(VEHICLE *vehicle, int oid, int oidSm, int oidXf, int oidMuzzle)
+extern "C" void AddVehicleGun(VEHICLE *vehicle, int oid, int oidSm, int oidXf, int oidMuzzle)
 {
     if ((u32)vehicle->cgun < sizeof(vehicle->apgun) / sizeof(vehicle->apgun[0])) {
         VEHICLEGUN *gun = (VEHICLEGUN *)__builtin_new(sizeof(VEHICLEGUN));

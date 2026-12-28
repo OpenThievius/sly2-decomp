@@ -42,7 +42,7 @@ void FindClosestPointsOnSegments(QW, QW, QW, QW, float *, float *, VECTOR *);
 void SetJtState(SLY *psly, int jtsNew, int jtbsNew);
 void UpdateJtBalance(SLY *);
 }
-void UpdateJt(JT *, float);
+extern "C" void UpdateJt(JT *, float);
 void UpdateJtStand(JT *);
 void RebuildJtXmg(JT *, ALO *, float, ALO *, ACTADJ *, XMG *);
 

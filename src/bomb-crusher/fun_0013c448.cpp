@@ -1,6 +1,6 @@
 #include "loot.h"
 /* appends a slot to the selected definition while it has room */
-void func_0013C448(LOOT *ploot, int slot)
+extern "C" void func_0013C448(LOOT *ploot, int slot)
 {
     LOOTDEF *plootdef = ploot->plootdefSel;
     unsigned cslot = plootdef->cslot;

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "murray.h"
 
-int GetMurrayMode(MURRAY *pmurray)
+extern "C" int GetMurrayMode(MURRAY *pmurray)
 {
     switch (pmurray->state) {
     case MURRAYS_Stand: return 0;

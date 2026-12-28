@@ -8,11 +8,11 @@
 #include "so_api.h"
 struct CMOBJ;
 extern CMOBJ B_002DDF40;
-void GoalAnim_Update(GOAL *);
+extern "C" void GoalAnim_Update(GOAL *);
 struct LO;
-s128 PosLoWorld(LO *plo);
-void JoltCm(CMOBJ *, int);
-void GoalHit_Update(GOALHIT *pgoal)
+extern "C" s128 PosLoWorld(LO *plo);
+extern "C" void JoltCm(CMOBJ *, int);
+extern "C" void GoalHit_Update(GOALHIT *pgoal)
 {
     GoalAnim_Update(pgoal);
     STEPGUARD *pguard = (STEPGUARD *)pgoal->pstep;

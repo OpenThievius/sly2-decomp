@@ -6,7 +6,7 @@ struct BASIC;
 extern "C" void AddSeqRecordRemoveObject(BASIC *, float, int, int fAsync);
 extern "C" const ARGTYPES<3> RO_002A3D78;
 
-CRef RefCallRemoveObject(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallRemoveObject(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<3> aotyp = RO_002A3D78;
     int arg0;

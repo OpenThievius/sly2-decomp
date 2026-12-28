@@ -12,7 +12,7 @@ void CheckDprizeCollect(DPRIZE *);
 extern float D_002C0D50;
 }
 
-void UpdateDprize(DPRIZE *pdprize, float dt)
+extern "C" void UpdateDprize(DPRIZE *pdprize, float dt)
 {
     UpdateSo(pdprize, dt);
     func_001C6308(pdprize);

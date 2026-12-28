@@ -41,7 +41,7 @@ struct TARMISS : MISSILE {
     /* 0x280 */ QW velArrive;    /* PresetTarmissAccel: the velocity it should arrive with */
 };
 
-void InitBomb();
+extern "C" void InitBomb();
 
 void InitMissile(MISSILE *missile) {
     InitBomb();
@@ -50,24 +50,24 @@ void InitMissile(MISSILE *missile) {
     missile->gain = 1.0f;
 }
 
-s32 CSo_LoadFromBrx();
+extern "C" s32 CSo_LoadFromBrx();
 
-void SetSoProperties(s32, s32, s32 *);
+extern "C" void SetSoProperties(s32, s32, s32 *);
 
 extern s32 D_002C0258;
 
-void func_001B1E00(s32 object) {
+extern "C" void func_001B1E00(s32 object) {
     CSo_LoadFromBrx();
     SetSoProperties(object, 1, &D_002C0258);
 }
 
-void RemoveSoLoHierarchy(void *);
+extern "C" void RemoveSoLoHierarchy(void *);
 
 void ApplyAsegToHandle(int, void *, int, void *, float, float);
 
 void func_0012E460(void *);
 
-void func_001B1E38(MISSILE *pmissile)
+extern "C" void func_001B1E38(MISSILE *pmissile)
 {
     RemoveSoLoHierarchy(pmissile);
     ApplyAsegToHandle(0, pmissile, 0, &pmissile->pasega, 0.0f, 1.0f);
@@ -76,7 +76,7 @@ void func_001B1E38(MISSILE *pmissile)
 
 extern "C" void ApplyAsegToHandle(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega);
 
-void FireMissile(MISSILE *pmissile, LO *target, VECTOR *pposTarget)
+extern "C" void FireMissile(MISSILE *pmissile, LO *target, VECTOR *pposTarget)
 {
     VECTOR posTarget = *pposTarget;
     pmissile->target = target;
@@ -89,9 +89,9 @@ void FireMissile(MISSILE *pmissile, LO *target, VECTOR *pposTarget)
 struct LOOKAT;
 void func_0012E460(LOOKAT **pplookat);
 
-s32 func_0013B250();
+extern "C" s32 func_0013B250();
 
-void StickTrigBomb(MISSILE *pmissile) {
+extern "C" void StickTrigBomb(MISSILE *pmissile) {
     func_0013B250();
     func_0012E460(&pmissile->actbank);
 }
@@ -102,7 +102,7 @@ extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
 extern "C" int IMax(int, int);
 
-int func_001B1F40(BOMB *pbomb, LO *plo)
+extern "C" int func_001B1F40(BOMB *pbomb, LO *plo)
 {
     int fIgnore = FIgnoreBombIntersection(pbomb, plo);
     for (int ioid = 0; ioid < pbomb->coid; ioid++) {
@@ -116,7 +116,7 @@ int func_001B1F40(BOMB *pbomb, LO *plo)
     return fIgnore;
 }
 
-void AddTrigBombOid(BOMB *pbomb, int oid)
+extern "C" void AddTrigBombOid(BOMB *pbomb, int oid)
 {
     unsigned coid = pbomb->coid;
     if (coid < 4) {
@@ -125,7 +125,7 @@ void AddTrigBombOid(BOMB *pbomb, int oid)
     }
 }
 
-void AddTrigBombCid(BOMB *pbomb, int cid) {
+extern "C" void AddTrigBombCid(BOMB *pbomb, int cid) {
     unsigned ccid = pbomb->ccid;
     if (ccid < 4) {
         pbomb->acid[ccid] = cid;
@@ -174,7 +174,7 @@ extern "C" void PresetGroundmissAccel(GROUNDMISS *pgm)
 
 void InitMissile();
 
-void InitTarmiss(TARMISS *tarmiss) {
+extern "C" void InitTarmiss(TARMISS *tarmiss) {
     InitMissile();
     tarmiss->field_0x274 = 1500.0f;
 }
@@ -264,7 +264,7 @@ static inline int NearVector(QW p, QW q)
     return result;
 }
 
-void PresetTarmissAccel(TARMISS *ptarmiss)
+extern "C" void PresetTarmissAccel(TARMISS *ptarmiss)
 {
     if (ptarmiss->field_0x1E8 != 0)
         return;
@@ -327,6 +327,6 @@ void StaticInitSlotheaps_1b26c8(s32 initialize, s32 priority) {
     }
 }
 
-void GlobalCtorSlotheaps_1b2800(void) {
+extern "C" void GlobalCtorSlotheaps_1b2800(void) {
     StaticInitSlotheaps_1b26c8(1, 0xFFFF);
 }

@@ -26,7 +26,7 @@ void JT_TranslateToPos(JT *pjt) {
 
 extern "C" int FFindSurfaceAlongUp(float sStart, float sEnd, QW *ppos, s64 fSteepOk, void *pfnFilter);
 
-QW PosLoWorld(LO *plo);
+extern "C" QW PosLoWorld(LO *plo);
 
 extern "C" int FJtLandsWithin(JT *pjt, float dt)
 {
@@ -49,7 +49,7 @@ extern "C" int bevy_player_p15_binoc_active(JT *pjt);
 
 extern "C" void SetBinocState(BINOC *binoc, int state);
 
-void func_00143DE8(JT *pjt, SEQNODE *pseqnodeNew)
+extern "C" void func_00143DE8(JT *pjt, SEQNODE *pseqnodeNew)
 {
     SEQNODE *pseqnodeOld = pjt->pseqnode;
     if (pseqnodeNew == pseqnodeOld)
@@ -144,7 +144,7 @@ extern "C" void *PvFindSaveVarPath(const char *first, ...);
 
 extern "C" void SetJtHealth(JT *pjt, s32 health);
 
-void SetJtPower(JT *pjt, int nPower);
+extern "C" void SetJtPower(JT *pjt, int nPower);
 
 extern "C" void bevy_player_p18_gadget_refill(JT *pjt, int fForce)
 {
@@ -171,7 +171,7 @@ extern "C" int GetJtPower(JT *pjt) {
     return *pnPower;
 }
 
-void SetJtPower(JT *pjt, int nPower)
+extern "C" void SetJtPower(JT *pjt, int nPower)
 {
     int *pnPower = pjt->pnPower;
     if (pnPower) {

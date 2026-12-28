@@ -13,7 +13,7 @@ s128 PosLoWorld(LO *plo);
 int FPosFreeInPathzone(PATHZONE *, QW, int);
 int FFindSurfaceAlongUp(float sStart, float sEnd, QW *ppos, s64 fSteepOk, void *pfnFilter);
 }
-int func_001459C0(GOALPARTNERFOLLOW *pgoal)
+extern "C" int func_001459C0(GOALPARTNERFOLLOW *pgoal)
 {
     PATHZONE *pzone = GoalPartnerFollow_PpathzoneTarget(pgoal);
     if (pzone == 0)

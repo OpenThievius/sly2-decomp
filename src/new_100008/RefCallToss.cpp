@@ -6,7 +6,7 @@ struct BASIC;
 extern "C" void AddSeqRecordToss(BASIC *, int, int, int);
 extern "C" const ARGTYPES<3> RO_002A3B88;
 
-CRef RefCallToss(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallToss(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<3> aotyp = RO_002A3B88;
     int arg0;

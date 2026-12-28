@@ -13,7 +13,7 @@
 // by the square of the animation's rate, and a guided jump aims a look-at at the predicted landing.
 struct SW;
 extern SW D_3DD490;
-void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
+extern "C" void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
 extern "C" {
 struct ALO;
 void ApplyAsegToHandle(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega);
@@ -28,15 +28,15 @@ void RecalcSwOxfFilterForObject(SW *world, SO *object);
 struct ACTVAL;
 ACTVAL *func_0012DE58(float tGoal, ALO *palo, XF *pxf, int priority, QW posGoal, QW velGoal);
 }
-QW GetSoDvGravity(STEP *);
-void SetSoDvGravity(STEP *, QW);
-float DtSolveJumpLaunch(QW, QW, float, float, float, float);
-void SeekAsega(ASEGA *, int, float, float);
+extern "C" QW GetSoDvGravity(STEP *);
+extern "C" void SetSoDvGravity(STEP *, QW);
+extern "C" float DtSolveJumpLaunch(QW, QW, float, float, float, float);
+extern "C" void SeekAsega(ASEGA *, int, float, float);
 void SetGuardPathTarget(STEP *, LO *, int);
-QW ConvertXfPos(int, void *, QW);
-QW ConvertXfVec(int, void *, QW);
+extern "C" QW ConvertXfPos(int, void *, QW);
+extern "C" QW ConvertXfVec(int, void *, QW);
 
-void SetJumperState(JUMPER *pjumper, int js)
+extern "C" void SetJumperState(JUMPER *pjumper, int js)
 {
     if (js == pjumper->state)
         return;

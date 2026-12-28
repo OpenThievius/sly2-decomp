@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "bentley.h"
 #include "sly2.h"
-void SetBentleyState(BENTLEY *, int);
-void func_001367D8(BENTLEY *pbentley)
+extern "C" void SetBentleyState(BENTLEY *, int);
+extern "C" void func_001367D8(BENTLEY *pbentley)
 {
     int state;
     do {

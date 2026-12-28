@@ -2,7 +2,7 @@
 #include "vehicle.h"
 #include "blot.h"
 #include "clock.h"
-void SetEmitterUnpositioned(AMB *pamb, LO *palo);
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
 void PlayBlotSpriteLabel(BLOT *, int);
 void UpdateVehicleHpBlot(struct VEHICLE *vehicle);
@@ -19,7 +19,7 @@ void SetSmaGoalIfReachable(SMA *, int);
 extern int D_002C2208[];
 }
 
-void SetVehicleState(VEHICLE *vehicle, int state)
+extern "C" void SetVehicleState(VEHICLE *vehicle, int state)
 {
     if (state == vehicle->state)
         return;

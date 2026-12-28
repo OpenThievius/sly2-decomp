@@ -26,7 +26,7 @@ extern "C" AMB *NewEmitter(s32 sfxid);
 
 struct AMB;
 struct LO;
-void SetEmitterUnpositioned(AMB *pamb, LO *palo);
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 
 extern "C" void UnmarkAll__10CSplotheap(void *);
 
@@ -166,9 +166,9 @@ extern char B_003DD490_14C2B0[];
 
 void SetGadgetAcquired_14C2B0(int, int);
 
-void func_0019F0A8(void *);
+extern "C" void func_0019F0A8(void *);
 
-void OnCodeGrantGadget(int gadget)
+extern "C" void OnCodeGrantGadget(int gadget)
 {
     SetGadgetAcquired_14C2B0(gadget, 1);
     func_0019F0A8(B_003DD490_14C2B0);
@@ -208,7 +208,7 @@ extern "C" void InitSl(SL *psl, s32 ibSle);
 
 extern "C" void AddCode(CODELIST *plist, CODE *pcode);
 
-void InitCodes(void *list)
+extern "C" void InitCodes(void *list)
 {
     InitSl((SL *)list, (sptr)&((CODE *)0)->next);
     AddCode((CODELIST *)list, (CODE *)&D_002BD4E0);

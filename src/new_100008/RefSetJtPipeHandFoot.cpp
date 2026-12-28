@@ -7,7 +7,7 @@
 extern "C" const ARGTYPES<2> RO_002A3EF8;
 extern "C" void SetJtPipeHandFoot(void *, QW, QW);
 
-CRef RefSetJtPipeHandFoot(JT *object, int count, CRef *args)
+extern "C" CRef RefSetJtPipeHandFoot(JT *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3EF8;
     VECTOR foot, hand;

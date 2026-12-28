@@ -4,13 +4,13 @@
 #include "screen.h"
 
 struct LO;
-void PostLoLoad(LO *plo);
+extern "C" void PostLoLoad(LO *plo);
 struct LO;
 extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 extern "C" void func_001A6CA8(BLOT *, int);
 extern "C" SW B_003DD490;
 
-void PostBlotLoad(BLOT *blot) {
+extern "C" void PostBlotLoad(BLOT *blot) {
     PostLoLoad(blot);
     if (blot->field_0xBC != 0 && B_003DD490.pfont == 0)
         B_003DD490.pfont = PloFindSwObject_thunk(&B_003DD490, 0x405, 0x374, blot);

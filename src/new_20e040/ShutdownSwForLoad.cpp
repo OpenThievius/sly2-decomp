@@ -22,7 +22,7 @@ struct STEPGUARD;
 extern "C" STEPGUARD *B_002DD648;
 extern "C" int B_002DE570, g_2dfb80, B_002DFBC4, B_003E1C40, B_003E1C44, B_003E1C48, B_003E1C4C, B_003E1C50, B_003DD48C;
 extern "C" void *g_2e1e40, *g_2f7900, *g_2dd5bc, *B_003D4A54;
-void ShutdownSwForLoad(SW *sw)
+extern "C" void ShutdownSwForLoad(SW *sw)
 {
     bevy_camera_follow_activity(B_002DEB30, 1, 0);
     JOB *pjob = sw->pjobPending;

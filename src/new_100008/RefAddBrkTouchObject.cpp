@@ -3,7 +3,7 @@
 #include "refsplice.h"
 extern "C" const ARGTYPES<2> RO_002A3C70;
 extern "C" void AddBrkTouchObject__FP3BRK3OID(BASIC *, int oid, int data);
-CRef RefAddBrkTouchObject(BASIC *object, int count, CRef *args)
+extern "C" CRef RefAddBrkTouchObject(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3C70;
     int oid;

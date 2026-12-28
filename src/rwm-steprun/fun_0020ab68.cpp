@@ -7,7 +7,7 @@ extern "C" void StartAnimref(ANIMREF *, STEPGUARD *, int, float);
 extern "C" float GRandInRange(float, float);
 extern "C" void func_0020AC28(STEPGUARD *, AIMSTATE *, int, QW);
 extern "C" const float RO_FLT_002A88C4;
-void func_0020AB68(STEPGUARD *pguard, AIMSTATE *paimstate, int lookFrom, QW vecLook) {
+extern "C" void func_0020AB68(STEPGUARD *pguard, AIMSTATE *paimstate, int lookFrom, QW vecLook) {
     if (pguard->paimstate) {
         StopAnimref(pguard->paimstate->panimref);
         AIMSTATE *paimstateOld = pguard->paimstate;

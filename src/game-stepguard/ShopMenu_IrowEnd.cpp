@@ -2,7 +2,7 @@
 extern int g_crowShop_2C35B4;
 extern int g_fShopArrowsTakeRow_3DA570;
 
-int ShopMenu_IrowEnd(int pshop)
+extern "C" int ShopMenu_IrowEnd(int pshop)
 {
     SHOPMENU *shop = (SHOPMENU *)pshop;
     int irowEnd = shop->ifirst + g_crowShop_2C35B4;

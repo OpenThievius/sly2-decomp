@@ -5,7 +5,7 @@
 struct BASIC;
 extern "C" void StopBlotSpriteLabel(BASIC *, int);
 
-CRef RefCallRewindBlotLabel(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallRewindBlotLabel(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {6};
     int label;

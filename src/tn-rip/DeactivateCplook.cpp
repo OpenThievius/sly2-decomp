@@ -7,7 +7,7 @@ void bevy_camera_cm_14d8d8(CM *pcm, float arg0, float arg1);
 void DeactivateCplcy(void *, void *, void *);
 }
 
-void DeactivateCplook(CPLOOK *look, void *soFocus, void *pv)
+extern "C" void DeactivateCplook(CPLOOK *look, void *soFocus, void *pv)
 {
     ReleaseAmbRef(&look->ambience, 0.0f);
     ReleaseAmbRef(&look->field_0x38, 0.5f);

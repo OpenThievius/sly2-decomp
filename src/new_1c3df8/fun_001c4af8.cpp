@@ -5,7 +5,7 @@
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
 extern const float RO_002A7708;
-LO *func_001C4AF8(SW *psw, QW pos)
+extern "C" LO *func_001C4AF8(SW *psw, QW pos)
 {
     LO *ploNearest = 0;
     float sSqNearest = RO_002A7708;

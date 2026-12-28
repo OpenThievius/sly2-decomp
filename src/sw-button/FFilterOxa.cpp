@@ -3,7 +3,7 @@
 #include "oxa.h"
 #include "geom.h"
 extern "C" int IMax(int, int);
-int FFilterOxa(OXA *poxaIgnore, GEOM *pgeom)
+extern "C" int FFilterOxa(OXA *poxaIgnore, GEOM *pgeom)
 {
     OXA *poxa = pgeom->pso->poxa;
     if (pgeom->grf & (1ULL << 48)) return 0;

@@ -3,7 +3,7 @@
 extern LM D_002C4400;
 struct PO;
 extern "C" void InitPo(PO *ppo);
-void InitTank(TANK *ptank)
+extern "C" void InitTank(TANK *ptank)
 {
     InitPo(ptank);
     ptank->lmSkill = D_002C4400;

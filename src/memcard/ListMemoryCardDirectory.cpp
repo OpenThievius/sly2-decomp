@@ -30,7 +30,7 @@ enum {
 struct CardDirectoryEntry { char bytes[0x40]; };
 
 /* Lists the files a pattern names, or with no pattern the next ones of the last listing. */
-int ListMemoryCardDirectory(SAVE *save, const char *pattern, int maxCount, MCFILEINFO *infos, int *foundCount)
+extern "C" int ListMemoryCardDirectory(SAVE *save, const char *pattern, int maxCount, MCFILEINFO *infos, int *foundCount)
 {
     if (maxCount >= CARD_DIRECTORY_MAX_ENTRIES + 1)
         return MEMORY_CARD_TOO_MANY_ENTRIES;

@@ -6,7 +6,7 @@ extern "C" int CploFindSwObjectsByClass(SW *, int, int, int, int, SO **);
 struct LO;
 extern "C" void SetLoGrfzon(LO *plo, int grf);
 
-void func_0020E2B0(SW *psw)
+extern "C" void func_0020E2B0(SW *psw)
 {
     SO *apso[16];
     int count = CploFindSwObjectsByClass(psw, 5, 0x31, 0, 16, apso);

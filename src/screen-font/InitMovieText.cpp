@@ -17,7 +17,7 @@ extern "C" QW g_2a2e10; // zeros
 extern "C" QW g_2a2e20; // ones
 
 // Constructs a text that stands on its own, at a glyph scale.
-CMOVIETEXT *InitMovieText(CMOVIETEXT *movieText, int text, float scale)
+extern "C" CMOVIETEXT *InitMovieText(CMOVIETEXT *movieText, int text, float scale)
 {
     movieText->text = (u8 *)text;
     movieText->scaleX = 1.0f;

@@ -37,9 +37,9 @@ void ClearSwRootFrameFlag(SW *psw) {
 
 void CFramePtr_Assign_1FF830(void*, void*);
 
-void ShutdownCatalog();
+extern "C" void ShutdownCatalog();
 
-void func_001FF830()
+extern "C" void func_001FF830()
 {
     void* unset;
     CFramePtr_Assign_1FF830(unset, 0);

@@ -56,11 +56,11 @@ void MemcardMenu_SetDir(MEMCARDMENU *p, s32) { RAN("MemcardMenu_SetDir", p); }
 void GadgetMenu_Reset(MENU *p) { RAN("GadgetMenu_Reset", p); }
 void GadgetMenu_InitPage(GADGETMENU *p) { p->page = -1; }
 void Menu52D_SetDirection(MENU *p, int) { RAN("Menu52D_SetDirection", p); }
-}
-void PostLoMessage(LO *p, int, void *) { RAN("PostLoMessage", p); }
 void BusyMenu_Update(MENU *p) { RAN("BusyMenu_Update", p); }
 void TitleMenu_Update(MENU *p) { RAN("TitleMenu_Update", p); }
 void JobMenu_Update(JOBMENU *p) { RAN("JobMenu_Update", p); }
+void PostLoMessage(LO *p, int, void *) { RAN("PostLoMessage", p); }
+}
 
 //BRANCH busy
 //BRANCH shop

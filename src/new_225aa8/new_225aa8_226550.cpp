@@ -45,7 +45,7 @@ extern char B_003DD040[];
 extern char g_2dd598[];
 
 /* one frame of the world */
-void UpdateSw(SW *psw)
+extern "C" void UpdateSw(SW *psw)
 {
     DLI iteratorAsega;
     DLI iteratorHitfx;
@@ -159,6 +159,6 @@ void StaticInitSlotheaps_226960(s32 initializeP, s32 priority) {
 }
 }
 
-void func_00226A98(void) {
+extern "C" void func_00226A98(void) {
     StaticInitSlotheaps_226960(1, 0xFFFF);
 }

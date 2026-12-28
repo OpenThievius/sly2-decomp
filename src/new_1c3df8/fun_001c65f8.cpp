@@ -5,7 +5,7 @@
 #include "ripkinds.h"
 
 struct AMB;
-void SetEmitterUnpositioned(AMB *pamb, LO *palo);
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
 float GRandInRange(float, float);
 RIP *CreateEffect(SW *, int, RIPG *);
@@ -23,7 +23,7 @@ extern char B_002DEB30;
 }
 
 // SetDprizeCoinDprizes
-void func_001C65F8(DPRIZECOIN *pcoin, int dprizes)
+extern "C" void func_001C65F8(DPRIZECOIN *pcoin, int dprizes)
 {
     if (pcoin->dprizes == dprizes) return;
     switch (dprizes) {

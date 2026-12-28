@@ -1,4 +1,4 @@
-int FXfKindHasVelocity(int kind)
+extern "C" int FXfKindHasVelocity(int kind)
 {
     switch (kind) {
     case 1:

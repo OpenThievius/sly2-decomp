@@ -6,7 +6,7 @@
 struct DL;
 extern "C" int FFindDlEntry(DL *pdl, void *pv);
 struct DL;
-void RemoveDlEntry(DL *pdl, void *pv);
+extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 extern "C" int FIsDlEmpty__FP2DL(DL *);
 struct LO;
 extern "C" void RemoveSafePointsOfLo(void *sw, LO *lo, GEOM *geom);

@@ -1,5 +1,5 @@
 struct Pair { int first; int second; };
-int func_00161F10(int unused, Pair *apair, int cpairMax, int *pcpair, int first, int second)
+extern "C" int func_00161F10(int unused, Pair *apair, int cpairMax, int *pcpair, int first, int second)
 {
     int ipair = *pcpair;
     int cpair = ipair + 1;

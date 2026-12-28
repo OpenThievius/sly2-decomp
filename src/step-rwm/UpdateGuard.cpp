@@ -19,7 +19,7 @@ extern "C" s32 FAsegaGone(ASEGA *asega);
 extern "C" void ReleaseAsegaHandle(ASEGA **);
 extern "C" QW g_2a2dd0;
 
-void UpdateGuard(STEPGUARD *pguard)
+extern "C" void UpdateGuard(STEPGUARD *pguard)
 {
     UpdateStep(pguard);
     if (((pguard->grfo >> 60) & 1) == 0 || pguard->mode == 0xE)

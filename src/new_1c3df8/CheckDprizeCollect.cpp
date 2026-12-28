@@ -11,7 +11,7 @@ struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 }
 
-void CheckDprizeCollect(DPRIZE *pdprize)
+extern "C" void CheckDprizeCollect(DPRIZE *pdprize)
 {
     if (pdprize->collectable == 0)
         return;

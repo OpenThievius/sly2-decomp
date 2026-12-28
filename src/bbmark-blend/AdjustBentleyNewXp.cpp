@@ -3,10 +3,10 @@
 #include "geom.h"
 #include "xp.h"
 #include "bentley.h"
-void AdjustJtZapNewXp(void *, XP *);
-void func_0019E9C8(void *, XP *);
-void AdjustStepNewXp(BENTLEY *, XP *, int);
-void AdjustBentleyNewXp(BENTLEY *pbentley, XP *pxp, int ixpd)
+extern "C" void AdjustJtZapNewXp(void *, XP *);
+extern "C" void func_0019E9C8(void *, XP *);
+extern "C" void AdjustStepNewXp(BENTLEY *, XP *, int);
+extern "C" void AdjustBentleyNewXp(BENTLEY *pbentley, XP *pxp, int ixpd)
 {
     if ((pxp->axpd[ixpd].pgeom->grf & (1UL << 48)) == 0) {
         switch (pbentley->state) {

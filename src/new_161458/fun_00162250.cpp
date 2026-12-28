@@ -10,7 +10,7 @@ extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 extern "C" SMA *PsmaFindAlo(void *, int);
 extern "C" void SnapSmaToGoal(SMA *, int);
 extern "C" void SetSmaGoal__FP3SMA3OID(SMA *, int);
-void func_00162250(void *owner, ANIMREC *anim, int state, int play)
+extern "C" void func_00162250(void *owner, ANIMREC *anim, int state, int play)
 {
     if (anim->nState != -1 && anim->nState != state)
         return;

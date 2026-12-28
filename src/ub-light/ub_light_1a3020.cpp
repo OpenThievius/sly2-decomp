@@ -92,7 +92,7 @@ extern "C" void func_001A3078(Obj_1A30D0 **slot)
     }
 }
 
-void func_001A30D0(Obj_1A30D0 **holder)
+extern "C" void func_001A30D0(Obj_1A30D0 **holder)
 {
     Obj_1A30D0 *obj = *holder;
     if (obj)

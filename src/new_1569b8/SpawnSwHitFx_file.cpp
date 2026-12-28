@@ -173,7 +173,7 @@ void InitHitFxSensor(HITFXSENSOR *sensor) {
 
 extern "C" void AddLoHierarchy(LO *plo);
 
-void AppendDlEntry(DL *pdl, void *pv);
+extern "C" void AppendDlEntry(DL *pdl, void *pv);
 
 #ifdef __mips__
 extern s32 B_003E1468;
@@ -186,7 +186,7 @@ extern "C" void AddHitFxSensorHierarchy(HITFXSENSOR *sensor) {
     AppendDlEntry((DL *)&B_003E1468, (void *)sensor);
 }
 
-void RemoveDlEntry(DL *pdl, void *pv);
+extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 
 extern "C" void RemoveLoHierarchy(LO *plo);
 
@@ -322,6 +322,6 @@ void hitfx__static_initialization_and_destruction_0(s32 initialize, s32 priority
 
 s32 hitfx__static_initialization_and_destruction_0_1571E0(s32, s32);
 
-void func_001571E0(void) {
+extern "C" void func_001571E0(void) {
     hitfx__static_initialization_and_destruction_0_1571E0(1, 0xFFFF);
 }

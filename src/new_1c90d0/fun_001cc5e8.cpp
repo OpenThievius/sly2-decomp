@@ -12,7 +12,7 @@ struct LO;
 struct SO;
 extern "C" LO *PloNew(int cid, SO *paloParent, int oid, int isplice);
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
-void MeasureCrv(CRV *);
+extern "C" void MeasureCrv(CRV *);
 extern "C" void PredictAsegEffect(float, float, ASEG *, JT *, XF *, XF *, MATRIX4 *, int);
 extern "C" void EnsureAsegBlendDynamic(JT *, int, int, void *, int, int, int, void *);
 MATRIX4 operator*(const MATRIX4 &, const MATRIX4 &);
@@ -99,7 +99,7 @@ static inline void BuildReachCurves(CARRYPART *pcarry)
 }
 
 /* Starts a reach: builds the hand's curves for the two animations */
-void func_001CC5E8(CARRYPART *pcarry, JT *pjt, void *ppasega)
+extern "C" void func_001CC5E8(CARRYPART *pcarry, JT *pjt, void *ppasega)
 {
     pcarry->pjt = pjt;
     pcarry->ppasega = (ASEGA **)ppasega;

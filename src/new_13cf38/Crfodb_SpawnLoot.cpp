@@ -5,9 +5,9 @@
 #include "sw.h"
 extern "C" SW B_003DD490;
 int IdlootCrfodb(CRFODB *);
-LOOT *PloLeaseCloneObject(void *, int);
-void SelectLootDef(LOOT *, int);
-void SetLootState(LOOT *, int);
+extern "C" LOOT *PloLeaseCloneObject(void *, int);
+extern "C" void SelectLootDef(LOOT *, int);
+extern "C" void SetLootState(LOOT *, int);
 /* A callback the world runs; the argument is never read. */
 extern "C" void Crfodb_SpawnLoot(CRFODB *pcrfodb, int nUnused)
 {

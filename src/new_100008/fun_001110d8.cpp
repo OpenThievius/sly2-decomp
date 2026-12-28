@@ -23,7 +23,7 @@ struct CObject1110D8 : CPrimary1110D8 {
         }
     }
 };
-void *func_001110D8(void)
+extern "C" void *func_001110D8(void)
 {
     return new CObject1110D8;
 }

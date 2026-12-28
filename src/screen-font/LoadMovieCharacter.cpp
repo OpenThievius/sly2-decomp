@@ -164,7 +164,7 @@ static inline void *PvAllocStackClear(int byteCount)
 }
 
 // Reads one character of a movie's dictionary. A bitmap or a shape ends as the VIF packet that draws it.
-void LoadMovieCharacter(BLOT *const blot, BufferedStream *stream, void *owner, int characterCount, char *characters)
+extern "C" void LoadMovieCharacter(BLOT *const blot, BufferedStream *stream, void *owner, int characterCount, char *characters)
 {
     CStackFrame stackFrame;
     SPRITEROTATION rotation;

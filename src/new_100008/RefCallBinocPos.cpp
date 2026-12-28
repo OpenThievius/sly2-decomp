@@ -4,7 +4,7 @@
 #include "refsplice.h"
 extern "C" const ARGTYPES<3> RO_002A3E20;
 extern "C" void AddSeqRecordBinocPos(BASIC *, QW position, QW degrees, float);
-CRef RefCallBinocPos(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallBinocPos(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<3> aotyp = RO_002A3E20;
     VECTOR position, degrees;

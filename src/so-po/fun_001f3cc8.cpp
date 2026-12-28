@@ -7,7 +7,7 @@ extern "C" void func_001A4478(void *, void *, void *);
 extern "C" void RenderGlobset(void *, void *, float, float, void *);
 extern "C" char B_003DD490;
 
-void func_001F3CC8(SO *pso, void *pcm, void *pro, float uAlpha, float uAlphaOther)
+extern "C" void func_001F3CC8(SO *pso, void *pcm, void *pro, float uAlpha, float uAlphaOther)
 {
     struct { RO ro; char extra[0x10]; } copy;
     if (pro == 0 && pso->field_0x134 != 0) {

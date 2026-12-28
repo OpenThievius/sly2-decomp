@@ -9,7 +9,7 @@ void func_0017B8B0(GOALB2 *, int);
 s32 func_001EF0A8(GOAL *goal);
 s32 FGoalNoticeDone(struct GOALNOTICE *goal);
 }
-void func_0017BD78(GOALB2 *pgoal)
+extern "C" void func_0017BD78(GOALB2 *pgoal)
 {
     func_001EEF98(pgoal);
     int fCan = func_00209098((void *)pgoal->pstep);

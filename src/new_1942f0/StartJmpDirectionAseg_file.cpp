@@ -81,7 +81,7 @@ extern "C" void SetSoNoXpsAll(SO *, int);
 extern "C" void SetStepGravityRatio__FP4STEPf(STEP *, float);
 extern "C" void SetStepRadTarget(STEP *, float);
 extern "C" void SetStepRadTargetDir(void *pstep, QW delta);
-void SetXfKind(SO *pso, XF *pxf, int kind);
+extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" ACTVAL *func_0012DE58(float tGoal, ALO *palo, XF *pxf, int priority, QW posGoal, QW velGoal);
 extern "C" void func_0012E460(ACTVAL **);
 struct JTVIEW;
@@ -373,7 +373,7 @@ extern "C" void SetJmpBodyState(JMP *pjmp, int jmpbs, void *param)
     }
 }
 
-float DtSolveJumpLaunch(QW velocity, QW gravity, float lowX, float highX, float lowY, float highY)
+extern "C" float DtSolveJumpLaunch(QW velocity, QW gravity, float lowX, float highX, float lowY, float highY)
 {
     float roots[4];
     float roots2[4];
@@ -1516,7 +1516,7 @@ struct MQOWNER; /* the JMP (include/jmp.h), under the name the symbol was record
 
 extern "C" void FreeSwMqList__FP2SWP2MQ(SW *, XP *);
 
-void func_00199298(MQOWNER *powner)
+extern "C" void func_00199298(MQOWNER *powner)
 {
     JMP *pjmp = (JMP *)powner;
     if (pjmp->state != 17)
@@ -1862,7 +1862,7 @@ extern "C" XP *PxpFindJtBestEdge__FP2JTPiP6VECTOR(JMP *pjmp, int *pixpd, QW *pno
     return pxpBest;
 }
 
-void SolveInequalities(int c, const float *aag, const float *ag, float *agSoln, float sfMax);
+extern "C" void SolveInequalities(int c, const float *aag, const float *ag, float *agSoln, float sfMax);
 
 static inline void *PvAllocStack_19A098(int cb)
 {
@@ -3017,7 +3017,7 @@ void InitCnvo__FP4CNVO(struct CNVO *pcnvo) {
 }
 }
 
-void AppendDlEntry(DL *pdl, void *pv);
+extern "C" void AppendDlEntry(DL *pdl, void *pv);
 extern "C" {
 void AddLoHierarchy(LO *plo);
 
@@ -3034,7 +3034,7 @@ void AddCnvo(s32 pcnvo) {
 }
 }
 
-void RemoveDlEntry(DL *pdl, void *pv);
+extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 extern "C" {
 
 void RemoveLoHierarchy(LO *plo);

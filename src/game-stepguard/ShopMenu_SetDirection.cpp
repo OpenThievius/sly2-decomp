@@ -3,7 +3,7 @@
 #include "clock.h"
 struct AMB;
 struct LO;
-void SetEmitterUnpositioned(AMB *pamb, LO *palo);
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
 void ShopMenu_SetPage(SHOPMENU *, int);
 AMB *NewEmitter(int);

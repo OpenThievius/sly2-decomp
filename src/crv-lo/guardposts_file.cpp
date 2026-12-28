@@ -42,7 +42,7 @@ extern "C" s32 func_001EF0A8(GOAL *goal);
 extern QW g_2a2dd0;
 
 /* GoalPostWatch_Update */
-void func_00155D90(GOALPOSTWATCH *self)
+extern "C" void func_00155D90(GOALPOSTWATCH *self)
 {
     func_001EEF98(self);
     while (func_001EF0A8(self) == 0) {
@@ -92,7 +92,7 @@ void func_00155D90(GOALPOSTWATCH *self)
 
 struct DIFFICULTY;
 
-void func_001B44D8(int *pcgeom, GEOM ***papgeom);
+extern "C" void func_001B44D8(int *pcgeom, GEOM ***papgeom);
 
 extern "C" VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *pvector, VU_VECTOR vuv);
 
@@ -256,6 +256,6 @@ void guardposts__static_initialization_and_destruction_0(s32 fInit, s32 priority
     }
 }
 
-void guardposts__static_initialization_and_destruction_0_thunk(void) {
+extern "C" void guardposts__static_initialization_and_destruction_0_thunk(void) {
     guardposts__static_initialization_and_destruction_0(1, 0xFFFF);
 }

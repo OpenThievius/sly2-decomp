@@ -26,7 +26,7 @@ extern "C" void RenderGlobsetTree(void *pstack, GLOBSET *pglobset);
 
 extern "C" void RenderGlobset(void *, int, int, float, float);
 
-void func_001B4478(SO *pso) {
+extern "C" void func_001B4478(SO *pso) {
     char renderNodeStack[0x410];
 
     if (pso->globset.abndnode != 0) {
@@ -45,7 +45,7 @@ extern SO *B_003E0714;
 #define B_003E0714 (*(SO * *)&B_003DD490.aslCid[49])
 #endif
 
-void func_001B44D8(int *pcgeom, GEOM ***papgeom)
+extern "C" void func_001B44D8(int *pcgeom, GEOM ***papgeom)
 {
     SO *pso;
     int cgeomMax = 0;

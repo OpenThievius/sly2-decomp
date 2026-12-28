@@ -24,7 +24,7 @@ struct CObject110D60 : CPrimaryBody110D60, CSecondary110D60 {
     u8 unknown_0x1B4[0x1C];
     virtual void Virtual0();
 };
-void *func_00110D60(void)
+extern "C" void *func_00110D60(void)
 {
     return new CObject110D60;
 }

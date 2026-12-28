@@ -5,7 +5,7 @@
 #include "so.h"
 #include "grfentry.h"
 
-void func_001F3078(SO *pso, unsigned mask)
+extern "C" void func_001F3078(SO *pso, unsigned mask)
 {
     CListWalk walk(&pso->dlChild);
     if (!(pso->grfSw & 1))

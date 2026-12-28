@@ -7,7 +7,7 @@ extern PMFCONSTANT D_002A8278;
 extern "C" void QueueSwCallbackOnce(char *, SO *, PMFARG, int);
 #define PM PMF_ARG(D_002A8278, D_002A8278.value)
 
-void func_001F4F10(SO *pso)
+extern "C" void func_001F4F10(SO *pso)
 {
     OXA *poxa = pso->poxa;
     if (poxa->pcontact != 0) {

@@ -14,7 +14,7 @@ extern char D_002C43D0[];
 extern char D_002C43E0[];
 }
 /* cancels the gravity on an object and pulls it toward a position with a spring */
-void func_002255C8(LO2255C8 *self, PROP2255C8 *prop)
+extern "C" void func_002255C8(LO2255C8 *self, PROP2255C8 *prop)
 {
     SO *pso = prop->pso;
     QW dvGravity = pso->pphys->dvGravity;

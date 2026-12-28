@@ -8,7 +8,7 @@ void CopyAb__FPvT0Ui(void *, void *, unsigned);
 void LoadLoFromBrx(JSG *, void *);
 }
 
-void CSeq_LoadFromBrx(JSG *pjsg, void *pbis)
+extern "C" void CSeq_LoadFromBrx(JSG *pjsg, void *pbis)
 {
     CSTACKFRAME frame;
     CStackFrame_Construct(&frame);

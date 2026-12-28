@@ -49,7 +49,7 @@ extern "C" s32 FIgnoreBombIntersection(BOMB *bomb, BOMB *other) {
 }
 
 
-void RecalcSwOxfFilterForObject(s32 *, BOMB *);
+extern "C" void RecalcSwOxfFilterForObject(s32 *, BOMB *);
 
 extern s32 B_003DD490;
 
@@ -98,6 +98,6 @@ void bomb__static_initialization_and_destruction_0(s32 initialize, s32 priority)
 
 void bomb__static_initialization_and_destruction_0(s32, s32);
 
-void func_0013BDD0(void) {
+extern "C" void func_0013BDD0(void) {
     bomb__static_initialization_and_destruction_0(1, 0xFFFF);
 }

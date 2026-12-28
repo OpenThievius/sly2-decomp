@@ -257,9 +257,9 @@ extern "C" void func_0022D670(void *);
 
 extern "C" void func_0022D698(void *);
 
-void LoadSwObjectsFromBrx(void *, void *, PLOARRAY *);
+extern "C" void LoadSwObjectsFromBrx(void *, void *, PLOARRAY *);
 
-void LoadPloarrayFromBrx(XFM *pxfm, void *pbis, PLOARRAY *pploarray)
+extern "C" void LoadPloarrayFromBrx(XFM *pxfm, void *pbis, PLOARRAY *pploarray)
 {
     func_0022D670(pxfm->pxf);
     LoadSwObjectsFromBrx(pxfm->psoParent, pbis, pploarray);

@@ -3,7 +3,7 @@
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
 extern "C" int FFindSurfaceAlongUp(float sStart, float sEnd, QW *ppos, s64 fSteepOk, void *pfnFilter);
-int func_0014A478(GOALPATROL *pgoal) {
+extern "C" int func_0014A478(GOALPATROL *pgoal) {
     STEPGUARD *pguard = GOAL_GUARD(pgoal);
     if (pguard->psoSurface != 0) {
         return 0;

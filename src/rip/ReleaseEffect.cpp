@@ -8,7 +8,7 @@ extern SW B_003DD490;
 #define MESSAGE_EFFECT_ENDED 8
 
 /* Gives up one use of the effect. The last one releases it: its own release function runs, each subscriber is told and its slots are freed. */
-void ReleaseEffect(RIP *effect)
+extern "C" void ReleaseEffect(RIP *effect)
 {
     if (--effect->cref != 0)
         return;

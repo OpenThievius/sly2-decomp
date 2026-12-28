@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "gadgetobj.h"
 
-int FGadgetObjCanStick(GADGETOBJ *pgadget) {
+extern "C" int FGadgetObjCanStick(GADGETOBJ *pgadget) {
     switch (pgadget->gadget) {
     case 0x4:
         return pgadget->state == 1;

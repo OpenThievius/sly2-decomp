@@ -5,11 +5,11 @@
 extern "C" {
 void StopAmb(AMB *, float);
 }
-QW ConvertAloPos(LO *, int, QW);
-void CalculateVolPan(AMB *, QW, void *, float *, int *);
-void SetAmbPan(AMB *, int);
-void SetAmbGrf(AMB *, int, int);
-void UpdateAmbPositional(AMB *pamb)
+extern "C" QW ConvertAloPos(LO *, int, QW);
+extern "C" void CalculateVolPan(AMB *, QW, void *, float *, int *);
+extern "C" void SetAmbPan(AMB *, int);
+extern "C" void SetAmbGrf(AMB *, int, int);
+extern "C" void UpdateAmbPositional(AMB *pamb)
 {
     LO *palo = pamb->palo;
     if (palo != 0 && ((palo->grfo >> 60) & 1) == 0) {

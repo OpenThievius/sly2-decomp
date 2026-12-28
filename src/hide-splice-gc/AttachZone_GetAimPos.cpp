@@ -10,7 +10,7 @@ QW PosLoWorld(LO *plo);
 extern float g_2be908;
 extern int g_2dfb84;
 }
-void AttachZone_GetAimPos(ATTACHZONE *pzone, int unused, QW *ppos)
+extern "C" void AttachZone_GetAimPos(ATTACHZONE *pzone, int unused, QW *ppos)
 {
     if (ppos) {
         VECTOR *pvec = (VECTOR *)ppos;

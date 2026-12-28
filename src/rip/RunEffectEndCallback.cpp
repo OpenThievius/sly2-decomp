@@ -20,7 +20,7 @@ struct SMACK : RIP {
 };
 
 /* Once its life is over, calls the function its flight ends with and removes the effect. */
-void RunEffectEndCallback(SMACK *effect, float dt)
+extern "C" void RunEffectEndCallback(SMACK *effect, float dt)
 {
     if (effect->dtLifetime < g_2dded0.t - effect->tStart) {
 #ifdef __mips__

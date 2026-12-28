@@ -10,7 +10,7 @@ struct SAVEPATH;
 struct SAVEDATA;
 extern "C" int sprintf(char *, const char *, ...);
 
-void FormatEpselTime(char *out)
+extern "C" void FormatEpselTime(char *out)
 {
     EPSEL *pepsel = B_003DD490.pepsel;
     if (pepsel) {

@@ -7,9 +7,9 @@
 
 extern char D_002DA9D0[];
 extern "C" void ApplyAsegToHandle(float, float, ASEG *, ALO *, int, ASEGA **);
-void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
+extern "C" void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
 
-void StartDirAnim(DIRANIMS *pdiranims, ALO *palo, int grfapl, DIRANIM *pdiranim)
+extern "C" void StartDirAnim(DIRANIMS *pdiranims, ALO *palo, int grfapl, DIRANIM *pdiranim)
 {
     memset(pdiranim, 0, 0x40);
     memset(pdiranim, 0, 0x40);

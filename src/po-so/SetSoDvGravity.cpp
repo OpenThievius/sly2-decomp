@@ -2,7 +2,7 @@
 #include "xf.h"
 #include "so.h"
 #include "phys.h"
-void SetXfKind(SO *pso, XF *pxf, int kind);
+extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" void func_001F5078(SO *);
 extern "C" void SetSoDvGravity(SO *so, QW gravity)
 {

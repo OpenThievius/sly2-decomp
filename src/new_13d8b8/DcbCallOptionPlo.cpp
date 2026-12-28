@@ -5,7 +5,7 @@ typedef void (OWNER::*PMF)(void *);
 struct ARGS { int oid; PMF pmf; };
 extern "C" void *PloFindSwObject_thunk(void *, int, int, void *);
 extern char B_003DD490[];
-void DcbCallOptionPlo(OWNER *owner, ARGS *args)
+extern "C" void DcbCallOptionPlo(OWNER *owner, ARGS *args)
 {
     void *plo = PloFindSwObject_thunk(B_003DD490, 4, args->oid, owner);
     (owner->*(args->pmf))(plo);
@@ -17,7 +17,7 @@ void DcbCallOptionPlo(OWNER *owner, ARGS *args)
 struct ARGS { int oid; PMF pmf; };
 extern "C" void *PloFindSwObject_thunk(void *, int, int, void *);
 extern char B_003DD490[];
-void DcbCallOptionPlo(void *owner, ARGS *args)
+extern "C" void DcbCallOptionPlo(void *owner, ARGS *args)
 {
     void *plo = PloFindSwObject_thunk(B_003DD490, 4, args->oid, owner);
     ((void (*)(void *, void *))PfnFromPmf(&args->pmf))(PvThisFromPmf(&args->pmf, owner), plo);

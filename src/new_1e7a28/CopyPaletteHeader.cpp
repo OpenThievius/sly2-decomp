@@ -5,7 +5,7 @@ struct PALETTEHEADER { BYTES8 h0; BYTES8 h1; };
 #include "palette.h"
 #include "rgba.h"
 extern "C" void FilterColorRgba8_1ed278(RGBA *);
-PALETTE *CopyPaletteHeader(PALETTE *ppaletteDst, PALETTE *ppaletteSrc)
+extern "C" PALETTE *CopyPaletteHeader(PALETTE *ppaletteDst, PALETTE *ppaletteSrc)
 {
     PALETTEHEADER *pheaderDst = (PALETTEHEADER *)ppaletteDst;
     PALETTEHEADER *pheaderSrc = (PALETTEHEADER *)ppaletteSrc;

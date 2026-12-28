@@ -4,7 +4,7 @@
 struct BASIC;
 extern "C" const ARGTYPES<2> RO_002A3B98;
 extern "C" void func_0020AF38(BASIC *, int pdata, int grf);
-CRef func_00104408(BASIC *object, int count, CRef *args)
+extern "C" CRef func_00104408(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3B98;
     int pdata;

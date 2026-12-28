@@ -2,7 +2,7 @@
 #include "stepguard.h"
 #include "goal.h"
 #include "goals.h"
-int func_0017CE30(GOALB8 *pgoal)
+extern "C" int func_0017CE30(GOALB8 *pgoal)
 {
     return __builtin_fabsf(GOAL_GUARD(pgoal)->sPath - pgoal->sTarget) < 50.0f;
 }

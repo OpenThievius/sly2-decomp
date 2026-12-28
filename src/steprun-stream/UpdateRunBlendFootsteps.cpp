@@ -3,7 +3,7 @@
 extern "C" float GModPositive__Fff(float, float);
 struct AMB;
 extern "C" AMB *NewEmitter(s32 sfxid);
-void SetEmitterUnpositioned(AMB *pamb, LO *palo);
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
 extern "C" void SetAmbPos(void *, QW);

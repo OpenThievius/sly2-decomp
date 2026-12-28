@@ -12,7 +12,7 @@ void func_001AF390(PAUSEMENU *, int, PAUSEITEM *);
 }
 /* Copies the options that apply here (some only on the title screen, some only off it) and shows them: as a sub-page of the item
    that asked, else as a new page. */
-void OpenOptionsMenu(PAUSEITEM *caller)
+extern "C" void OpenOptionsMenu(PAUSEITEM *caller)
 {
     PAUSEITEM *source = D_002BFEC8;
     PAUSEITEM *dest = B_002F6470;

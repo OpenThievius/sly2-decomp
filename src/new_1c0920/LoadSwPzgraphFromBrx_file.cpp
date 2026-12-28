@@ -359,7 +359,7 @@ extern "C" void RemovePathzoneEndpoints_1C1968(int, PZEP *, int);
 
 static inline int NextStamp(SW *sw) { return ++sw->stamp; }
 
-void RemovePathzoneObstacle(PATHZONE *pz, OBSTACLE *pobstacle)
+extern "C" void RemovePathzoneObstacle(PATHZONE *pz, OBSTACLE *pobstacle)
 {
     int islot = 0;
     while (islot < pz->cslot && pz->aslot[islot] != pobstacle)
@@ -598,7 +598,7 @@ extern "C" void func_001C20E8(PZLINK *plink, void *pobject) {
     }
 }
 
-void func_001C2148(PZLINK *plink, QW value) {
+extern "C" void func_001C2148(PZLINK *plink, QW value) {
     unsigned n = plink->ctarget;
     if (n < 6) {
         GOALTARGET *slot = &plink->atarget[n];
@@ -607,7 +607,7 @@ void func_001C2148(PZLINK *plink, QW value) {
     }
 }
 
-void PostLoLoad(LO *plo);
+extern "C" void PostLoLoad(LO *plo);
 extern "C" PATHZONE *PpathzoneFindPos(QW, int);
 extern "C" QW func_001C1F28_1C2170(GOALTARGET *);
 
@@ -657,9 +657,9 @@ extern "C" VU_VECTOR PosLoWorld_1C21D8(void *);
 
 extern "C" PATHZONE *PpathzoneFindPos_1C21D8(VU_VECTOR, s32);
 
-void AppendDlEntry(DL *pdl, void *pv);
+extern "C" void AppendDlEntry(DL *pdl, void *pv);
 
-void RemoveDlEntry(DL *pdl, void *pv);
+extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 
 extern "C" void InsertDlEntryBefore(DL *, void *, void *);
 

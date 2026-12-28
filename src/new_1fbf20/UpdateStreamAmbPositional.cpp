@@ -5,11 +5,11 @@
 extern "C" {
 int FFloatsNear__Ffff(float, float, float);
 }
-s128 PosLoWorld(LO *plo);
-void UpdateAmbPositional(AMB *);
-void CalculateVolPan(AMB *, QW, void *, float *, int *);
-void SetAmbSlotPan(AMB *, int, int);
-void SetAmbSlotVolume(AMB *, int, float);
+extern "C" s128 PosLoWorld(LO *plo);
+extern "C" void UpdateAmbPositional(AMB *);
+extern "C" void CalculateVolPan(AMB *, QW, void *, float *, int *);
+extern "C" void SetAmbSlotPan(AMB *, int, int);
+extern "C" void SetAmbSlotVolume(AMB *, int, float);
 extern QW g_2a2dd0;
 #include "ps2inline.h"
 
@@ -27,7 +27,7 @@ static inline int FNearPos(QW pos, QW posOther)
     return fNear;
 }
 
-void UpdateStreamAmbPositional(STREAMAMB *pamb)
+extern "C" void UpdateStreamAmbPositional(STREAMAMB *pamb)
 {
     /* without an object, a position equal to g_2a2dd0 is not converted or updated */
     if (pamb->palo != 0 || !FNearPos(pamb->pos, g_2a2dd0))

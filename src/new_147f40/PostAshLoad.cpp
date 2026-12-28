@@ -6,7 +6,7 @@ extern "C" SW B_003DD490;
 struct ASHLISTLOADED : ASHLIST {};
 
 /* replaces each entry's object id with the object, taken out of the world */
-void PostAshLoad(ASHLISTLOADED *pashlist, void *pvContext)
+extern "C" void PostAshLoad(ASHLISTLOADED *pashlist, void *pvContext)
 {
     for (int ientry = 0; ientry < (s32)pashlist->count; ientry++) {
         ASHENTRY *pentry = &pashlist->aentry[ientry];

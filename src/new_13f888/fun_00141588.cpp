@@ -5,7 +5,7 @@
 extern "C" void func_0019E9D8(void *);
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
-void func_00141588(JT *pjt, VECTOR *ppos)
+extern "C" void func_00141588(JT *pjt, VECTOR *ppos)
 {
     if (pjt->field_0xF54 != -1) {
         func_0019E9D8(&pjt->field_0xF50);

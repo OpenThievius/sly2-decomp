@@ -6,7 +6,7 @@ struct BASIC;
 extern "C" const ARGTYPES<2> RO_002A3ED0;
 extern "C" void SetJtLookTargetHeld(BASIC *, int, int);
 
-CRef RefSetJtLookTargetHeld(BASIC *object, int count, CRef *args)
+extern "C" CRef RefSetJtLookTargetHeld(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3ED0;
     int arg0;

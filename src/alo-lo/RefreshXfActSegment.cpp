@@ -4,7 +4,7 @@
 #include "xf.h"
 
 extern "C" void func_0022C818(void *palo, XF *pxf);
-void SetXfKind(SO *pso, XF *pxf, int kind);
+extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 
 extern "C" void RefreshXfActSegment(ALO *palo, XF *pxf) {
     float value = *pxf->ptMin;

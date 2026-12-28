@@ -515,7 +515,7 @@ void AddJsgKind2C(JSG *jsg, int oidObject, int fAsync, float dt)
     record->arg[1].f = dt;
 }
 
-void AddSeqRecordRemoveObject(JSG *jsg, int oidObject, int fAsync, float dt)
+extern "C" void AddSeqRecordRemoveObject(JSG *jsg, int oidObject, int fAsync, float dt)
 {
     JSGE *record = PjsgeAllocJsg(jsg, JSGEK_RemoveObject, fAsync);
     record->arg[0].n = oidObject;
@@ -598,7 +598,7 @@ extern "C" void AddSeqRecordStopSoundEffect(JSG *jsg, int arg0)
     record->arg[0].n = arg0;
 }
 
-void AddSeqRecordConfrontCamera(JSG *pjsg, QW position, QW degrees, int arg13, float radFov, float dt)
+extern "C" void AddSeqRecordConfrontCamera(JSG *pjsg, QW position, QW degrees, int arg13, float radFov, float dt)
 {
     JSGE *pjsge = PjsgeAllocJsg(pjsg, JSGEK_ConfrontCamera, 1);
     pjsge->arg[13].n = arg13;
@@ -610,7 +610,7 @@ void AddSeqRecordConfrontCamera(JSG *pjsg, QW position, QW degrees, int arg13, f
     pjsge->posrot.rad[2] = LaneZInGeneralRegister(degrees) * RAD_PER_DEG;
 }
 
-void AddSeqRecordEndConfrontCamera(JSG *pjsg, QW position, QW degrees, int fStop, int arg13, float radFov)
+extern "C" void AddSeqRecordEndConfrontCamera(JSG *pjsg, QW position, QW degrees, int fStop, int arg13, float radFov)
 {
     JSGE *pjsge = PjsgeAllocJsg(pjsg, JSGEK_EndConfrontCamera, 1);
     pjsge->arg[13].n = arg13;
@@ -719,7 +719,7 @@ extern "C" void AddSeqRecordGesture(JSG *jsg, s32 oidSubject, s32 arg1, s32 arg2
     record->arg[2].n = arg2;
 }
 
-void AddSeqRecordEndGesture(JSG *jsg, s32 oidSubject, s32 arg1, s32 arg2)
+extern "C" void AddSeqRecordEndGesture(JSG *jsg, s32 oidSubject, s32 arg1, s32 arg2)
 {
     JSGE *record = PjsgeAllocJsg(jsg, JSGEK_EndGesture, 1);
     record->arg[0].n = oidSubject;
@@ -2613,7 +2613,7 @@ extern "C" float g_2bbb60[2];
 
 extern "C" float g_2c3640;
 
-void UpdateSeqnodeVjoy(SEQNODE *pseqnode, JOY *pvjoy)
+extern "C" void UpdateSeqnodeVjoy(SEQNODE *pseqnode, JOY *pvjoy)
 {
     struct { QW q0; QW q1; QW q2; QW q3; } l;
     JSGE *prec = pseqnode->precDrive;
@@ -3091,7 +3091,7 @@ struct SeqnodeScope {
 
 extern "C" int FSeqnodeStopped_1E5628(SEQNODE_1E5628 *);
 
-void RemoveDlEntry(DL *pdl, void *pv);
+extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 
 extern "C" void ReleaseSeqnodeAnim_1E5628(SEQNODE_1E5628 *);
 

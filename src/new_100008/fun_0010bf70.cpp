@@ -4,7 +4,7 @@
 struct BASIC;
 extern "C" BASIC *func_001C4AF8(BASIC *, QW pos);
 
-CRef func_0010BF70(BASIC *object, int count, CRef *args)
+extern "C" CRef func_0010BF70(BASIC *object, int count, CRef *args)
 {
     VECTOR pos;
     int aotyp[1] = {0x2};

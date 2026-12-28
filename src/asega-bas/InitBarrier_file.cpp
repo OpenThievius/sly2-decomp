@@ -57,7 +57,7 @@ extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 extern "C" int FIgnoreSoIntersection(SO *a, SO *b);
 
 // How the barrier treats an intersection with the other object, as a code chosen by whether its lists name the object.
-int FIgnoreBarrierIntersection(BARRIER *pbarrier, SO *psoOther)
+extern "C" int FIgnoreBarrierIntersection(BARRIER *pbarrier, SO *psoOther)
 {
     int fMatched = 0;
     for (int ioid = 0; ioid < pbarrier->coid; ioid++) {
@@ -126,7 +126,7 @@ done:
     }
 }
 
-void AddBarrierObject(BARRIER *pbarrier, s32 oid)
+extern "C" void AddBarrierObject(BARRIER *pbarrier, s32 oid)
 {
     unsigned coid = pbarrier->coid;
     if (coid < BARRIER_LIST_MAX) {
@@ -135,7 +135,7 @@ void AddBarrierObject(BARRIER *pbarrier, s32 oid)
     }
 }
 
-void AddBarrierClass(BARRIER *pbarrier, s32 cid)
+extern "C" void AddBarrierClass(BARRIER *pbarrier, s32 cid)
 {
     unsigned ccid = pbarrier->ccid;
     if (ccid < BARRIER_LIST_MAX) {

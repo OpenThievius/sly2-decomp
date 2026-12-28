@@ -14,7 +14,7 @@ struct RECONBLOTVIEW {
     /* 0xF4 */ RECON *precon;
 };
 
-void SetEmitterUnpositioned(AMB *pamb, LO *palo);
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
 void ClearHandsOff(SW *psw, int grf);
 void ClearReconVisibility(BINOCRECON *pbinocrecon);

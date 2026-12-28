@@ -20,7 +20,7 @@ extern char B_003DD040[];
 
 extern SW B_003DD490;
 
-void AppendDlEntry(DL *pdl, void *pv);
+extern "C" void AppendDlEntry(DL *pdl, void *pv);
 extern "C" {
 struct SNDSYSTEM;
 void func_001FE5B8(SNDSYSTEM *psnd, unsigned mask, int on);
@@ -138,7 +138,7 @@ extern "C" void DrawWipeSetup(WIPE *pwipe)
     AddGifXyzEntry(pgifs, 0x9000, (GS_FIELD_TOP + GS_FIELD_HEIGHT) * GS_SUBPIXELS, 0);
 }
 
-int FUpdateSwDuringWipe(WIPE *pwipe)
+extern "C" int FUpdateSwDuringWipe(WIPE *pwipe)
 {
     int wipes = pwipe->wipes;
     if (wipes < 4) {
@@ -177,7 +177,7 @@ extern "C" WIPEUV D_002BD3F0[4];
 
 extern "C" MATRIX4 D_002BD410;
 
-void UpdateWipe(WIPE *pwipe)
+extern "C" void UpdateWipe(WIPE *pwipe)
 {
     int wipes = pwipe->wipes;
     if (wipes != 1) {
@@ -259,7 +259,7 @@ extern "C" void ApplyAsegToHandle(ASEG *paseg, ALO *paloRoot, float tLocal, floa
 
 extern "C" void SetWipeState_147C20(WIPE *, int);
 
-void StartWipe(WIPE *wipe, int oid, int arg)
+extern "C" void StartWipe(WIPE *wipe, int oid, int arg)
 {
     wipe->hstream = arg;
     wipe->field_0x16C = 1;

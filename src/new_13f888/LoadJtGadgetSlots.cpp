@@ -5,7 +5,7 @@ extern "C" const char RO_002A4D58[];
 extern "C" int sprintf(char *, const char *, ...);
 extern "C" CRef func_001D8A38(const char *first, ...);
 
-void LoadJtGadgetSlots(JT *jt)
+extern "C" void LoadJtGadgetSlots(JT *jt)
 {
     GADGETSLOT *aslot = jt->aslot;
     for (int index = 0; index < 3; index++) {

@@ -8,7 +8,7 @@
 extern "C" QW ConvertXfPos(XF *, XF *, QW);
 extern "C" MATRIX3Q BuildRotateVectorsMatrix(QW, QW);
 extern "C" QW DecomposeRotateMatrixEuler(MATRIX3Q *);
-void func_0020ACC0(STEPGUARD *pguard)
+extern "C" void func_0020ACC0(STEPGUARD *pguard)
 {
     QW posLook = ConvertXfPos(pguard->field_0xF10, pguard->paim->pxfParent->pxfParent, pguard->vecLook);
     QW dpos = VectorSub(posLook, pguard->paim->pxfParent->mat.row[3]);

@@ -3,7 +3,7 @@
 #include "lo.h"
 #include "refsplice.h"
 
-CRef func_00100A00(LO *object, int count, CRef *args)
+extern "C" CRef func_00100A00(LO *object, int count, CRef *args)
 {
     int aotyp[1] = {0x2002};
     LO *lo;

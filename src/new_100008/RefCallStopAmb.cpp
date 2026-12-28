@@ -5,7 +5,7 @@
 struct BASIC;
 extern "C" void StopAmb(BASIC *, float);
 
-CRef RefCallStopAmb(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallStopAmb(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {1};
     float arg0;

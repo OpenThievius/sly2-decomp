@@ -26,7 +26,7 @@ struct CObject112100 : CRefHolder112100, CSecondary112100 {
     u8 unknown_0x174[0x1A0 - 0x174];
     virtual void Virtual0();
 };
-void *func_00112100(void)
+extern "C" void *func_00112100(void)
 {
     return new CObject112100;
 }

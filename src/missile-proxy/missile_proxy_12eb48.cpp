@@ -69,7 +69,7 @@ extern "C" void func_0012EB78(PROXY *pproxy, void *pbis)
     CStackFrame_Destructor(&frame, 2);
 }
 
-void PostLoLoad(LO *plo);
+extern "C" void PostLoLoad(LO *plo);
 
 extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 
@@ -101,7 +101,7 @@ extern "C" void func_001A6178(LO *plo);
 extern "C" AMB *NewEmitter(int);
 
 struct AMB;
-void SetEmitterUnpositioned(AMB *pamb, LO *palo);
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 
 extern "C" void SetAmbRange(AMB *, float, float);
 

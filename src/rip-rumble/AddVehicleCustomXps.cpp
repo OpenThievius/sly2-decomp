@@ -6,7 +6,7 @@
 extern "C" void func_001F5990(VEHICLE *vehicle, GEOM *geom, int cbsp, void *absp, void *pbspLast);
 extern "C" void func_001D3450(VEHICLE *vehicle, VEHICLEWHEEL *wheel, GEOM *geom, int cbsp, void *absp, void *pbspLast, void **ppxps);
 
-void AddVehicleCustomXps(VEHICLE *vehicle, GEOM *geom, int cbsp, void *absp, void *pbspLast)
+extern "C" void AddVehicleCustomXps(VEHICLE *vehicle, GEOM *geom, int cbsp, void *absp, void *pbspLast)
 {
     func_001F5990(vehicle, geom, cbsp, absp, pbspLast);
     SO *psoOther = geom->pso->poxa->owner;

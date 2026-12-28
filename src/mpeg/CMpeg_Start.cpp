@@ -48,7 +48,7 @@ enum {
 #define MOVIE_BUFFER_VIDEO_RING 0x245A80
 
 /* Sets a movie up from its open stream: the video ring, the audio, the decoder and its callbacks; then fills the rings. */
-void CMpeg_Start(CMpeg *mpeg, CBinaryAsyncStream *stream)
+extern "C" void CMpeg_Start(CMpeg *mpeg, CBinaryAsyncStream *stream)
 {
     mpeg->pbas = stream;
     mpeg->tPicture = 0;

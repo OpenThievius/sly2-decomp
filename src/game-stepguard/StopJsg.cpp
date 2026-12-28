@@ -7,7 +7,7 @@ void func_001E0120(struct JSG *jsg);
 void func_001A6CA8(JSG *, int);
 }
 
-void StopJsg(JSG *pjsg)
+extern "C" void StopJsg(JSG *pjsg)
 {
     if (pjsg->fRunning == 0)
         return;

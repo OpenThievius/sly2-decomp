@@ -10,7 +10,7 @@ extern "C" const char RO_002A7A70[];
 extern "C" char *strcpy(char *, const char *);
 extern "C" char *strcat(char *, const char *);
 extern "C" int func_001A2C98();
-const char *PchzStringFromId(void *, int);
+extern "C" const char *PchzStringFromId(void *, int);
 
 #ifdef VERSION_EU
 #include "blot.h"

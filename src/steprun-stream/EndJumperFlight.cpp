@@ -4,7 +4,7 @@
 #include "xf.h"
 struct SW;
 extern SW B_003DD490;
-void SetXfKind(SO *pso, XF *pxf, int kind);
+extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" {
 void RecalcSwOxfFilterForObject(SW *, SO *);
 void func_0012E460(LOOKATGOAL **pplookat);

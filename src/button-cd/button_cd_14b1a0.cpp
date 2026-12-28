@@ -16,9 +16,9 @@
 
 extern STEPGUARD *B_002DD648;
 
-void InitGuard(STEPGUARD *);
+extern "C" void InitGuard(STEPGUARD *);
 
-void func_0014B1A0(STEPGUARD *self)
+extern "C" void func_0014B1A0(STEPGUARD *self)
 {
     InitGuard(self);
     B_002DD648 = self;
@@ -127,7 +127,7 @@ extern "C" GOAL *func_00205458(STEPGUARD *, int);
 
 extern "C" void GoalBrain_SetCommand(GOALBRAIN *, GOALCMD *);
 
-void func_0014B468(STEPGUARD *pguard, LO *plo)
+extern "C" void func_0014B468(STEPGUARD *pguard, LO *plo)
 {
     GOALCMD cmd;
     memset(&cmd, 0, sizeof(cmd));

@@ -46,7 +46,7 @@ void OnDifficultyGameLoad(DIFFICULTY *difficulty)
     memset(difficulty, 0, sizeof(DIFFICULTY));
 }
 
-void func_00154A80(DIFFICULTY *difficulty)
+extern "C" void func_00154A80(DIFFICULTY *difficulty)
 {
     difficulty->pathSuckOld = 0;
     difficulty->pathSuckMiddle = 0;

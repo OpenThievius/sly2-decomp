@@ -4,7 +4,7 @@
 extern "C" int FInvulnerableJt(JT *, int);
 struct ATTACH;
 extern "C" int func_00194640(ATTACH *, int);
-int FInvulnerableMurray(MURRAY *pmurray, int grftak)
+extern "C" int FInvulnerableMurray(MURRAY *pmurray, int grftak)
 {
     switch (pmurray->state) {
     case MURRAYS_Pipe:

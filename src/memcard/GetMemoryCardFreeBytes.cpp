@@ -20,7 +20,7 @@ enum {
 extern "C" int sceMcGetInfo(int, int, int *, int *, int *);
 extern "C" int FinishMemoryCardCall(void *, int, int, int *);
 /* Asks the card for its free space, in bytes: 0 when the card gives no answer or is not formatted. */
-int GetMemoryCardFreeBytes(SAVE *save, int *freeBytes)
+extern "C" int GetMemoryCardFreeBytes(SAVE *save, int *freeBytes)
 {
     MEMCARD *card = &save->mc;
     int callResult = sceMcGetInfo(save->port, save->slot, &save->cardType, &save->cFree, &save->formatted);

@@ -5,7 +5,7 @@ struct BASIC;
 extern const ARGTYPES<2> RO_002A3B70;
 extern "C" void SetGuardRefLists(BASIC *, CRef *candidates, CRef *blockers);
 
-CRef func_00103B38(BASIC *object, int count, CRef *args)
+extern "C" CRef func_00103B38(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3B70;
     CRef candidates;

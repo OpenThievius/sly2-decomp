@@ -2,7 +2,7 @@
 #include "fade.h"
 #include "sw.h"
 extern "C" FADE *PloNew(int, int, int, int);
-void func_0020E338(SW *psw)
+extern "C" void func_0020E338(SW *psw)
 {
     psw->pfade = PloNew(0x74, 0, -1, -1);
     psw->pfade->d2 = 0.1f;

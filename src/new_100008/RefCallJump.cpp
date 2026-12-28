@@ -4,7 +4,7 @@
 extern "C" const ARGTYPES<5> RO_002A3D60;
 extern "C" void AddSeqRecordJump(BASIC *, int, int, int, int fAsync, int);
 
-CRef RefCallJump(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallJump(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<5> aotyp = RO_002A3D60;
     int arg0;

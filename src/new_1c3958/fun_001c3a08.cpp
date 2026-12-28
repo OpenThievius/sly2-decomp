@@ -10,7 +10,7 @@ void GetPathPosFromS(PIPE *ppipe, VECTOR *ppos, VECTOR *pnormTangent, float s);
 extern float g_2c0d04;
 }
 
-void func_001C3A08(PIPE *ppipe, int unused, QW *pposOut, float s)
+extern "C" void func_001C3A08(PIPE *ppipe, int unused, QW *pposOut, float s)
 {
     MATRIX3Q mat;
     VECTOR pos;

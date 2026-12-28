@@ -11,7 +11,7 @@ int DrawEffectAt(RIP *effect, QW pos, MATRIX3Q *rotation);
 extern "C" MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW, QW);
 
 /* Draws the effect along its velocity, its up towards the camera when it faces it. */
-void DrawProjectileEffect(FLYING *effect)
+extern "C" void DrawProjectileEffect(FLYING *effect)
 {
     MATRIX3Q rotation;
     QW up;

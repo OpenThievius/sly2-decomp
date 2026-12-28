@@ -20,7 +20,7 @@ extern SNDSYSTEM B_003DD040;
 extern SW B_003DD490;
 }
 
-void func_001C8730(KEYPAD *pkeypad, int state)
+extern "C" void func_001C8730(KEYPAD *pkeypad, int state)
 {
     if (state == pkeypad->state) return;
     if (pkeypad->stream != 0) {

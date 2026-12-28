@@ -63,7 +63,7 @@ static inline void UpdateZapFlash(JTZAP *pzap)
     ((JTALPHA *)pzap->pjt)->alpha = alpha * pulse;
 }
 
-void UpdateZapPost(JTZAP *pzap)
+extern "C" void UpdateZapPost(JTZAP *pzap)
 {
     if (pzap->flash != -1)
         UpdateZapFlash(pzap);

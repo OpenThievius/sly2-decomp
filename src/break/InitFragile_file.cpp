@@ -55,7 +55,7 @@ extern "C" void AddSoLoHierarchy(SO *pso);
 
 extern "C" void func_0021BC08(FRAGILE *);
 
-void func_0021BBD0(FRAGILE *so)
+extern "C" void func_0021BBD0(FRAGILE *so)
 {
     AddSoLoHierarchy(so);
     if (so->aframe) func_0021BC08(so);
@@ -161,7 +161,7 @@ extern "C" void func_0021BD18(FRAGILE *self)
 struct LO;
 extern "C" void UpdateLo(LO *plo);
 
-void func_0021C0D8(FRAGILE *pfragile)
+extern "C" void func_0021C0D8(FRAGILE *pfragile)
 {
     UpdateLo(pfragile);
     float du = pfragile->duFade;

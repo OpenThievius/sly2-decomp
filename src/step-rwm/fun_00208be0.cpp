@@ -20,7 +20,7 @@ struct GEOM;
 s32 FFilterOxaBasic(OXA *poxaIgnore, GEOM *pgeom);
 extern char B_003DD490[];
 }
-int func_00208BE0(STEPGUARD *guard, HITFX *phitfx)
+extern "C" int func_00208BE0(STEPGUARD *guard, HITFX *phitfx)
 {
     if (func_00208D70(guard) == 0) return 0;
     if (phitfx->level < guard->field_0xE68) return 0;

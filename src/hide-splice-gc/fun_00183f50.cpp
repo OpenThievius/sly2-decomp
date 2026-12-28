@@ -1,7 +1,7 @@
 #include "types.h"
 #include "pzo_hide.h"
 
-void PostLoLoad(LO *plo);
+extern "C" void PostLoLoad(LO *plo);
 extern "C" {
 extern f32 RO_002BE900;
 

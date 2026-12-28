@@ -1,6 +1,6 @@
 #include "types.h"
 #include "sw.h"
-void RemoveDlEntry(DL *pdl, void *pv);
+extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 extern "C" {
 struct DL;
 int FFindDlEntry(DL *pdl, void *pv);

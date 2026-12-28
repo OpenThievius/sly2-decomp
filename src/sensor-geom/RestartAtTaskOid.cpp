@@ -9,7 +9,7 @@ extern "C" TASK *PloFindSwObject_thunk(SW *, int, int, int);
 extern "C" void SetSwRestartTask(SW *, TASK *);
 extern "C" void RestartAtTask(TASK *);
 extern "C" void RequestTransition(SW *sw, void *level, int spawnId, int spawnParentId, unsigned flags, int blotId);
-void RestartAtTaskOid(void *unused, void *level, int oid)
+extern "C" void RestartAtTaskOid(void *unused, void *level, int oid)
 {
     TASK *task = PloFindSwObject_thunk(&B_003DD490, 0x105, oid, 0);
     if (task) {

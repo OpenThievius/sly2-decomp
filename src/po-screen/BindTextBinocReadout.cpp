@@ -22,7 +22,7 @@ int sprintf(char *, const char *, ...);
 double fptodp(float);
 }
 
-void BindTextBinocReadout(char *pchzDest)
+extern "C" void BindTextBinocReadout(char *pchzDest)
 {
     JT *pjt = (JT *)PpoSwFocusBase(&B_003DD490);
     if (pjt == 0)

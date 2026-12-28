@@ -3,7 +3,7 @@
 #include "refsplice.h"
 extern "C" void AddSeqRecordCallSplice(BASIC *, int);
 
-CRef RefCallCallSplice(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallCallSplice(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {6};
     int oid;

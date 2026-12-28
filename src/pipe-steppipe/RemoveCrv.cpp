@@ -5,7 +5,7 @@
 
 extern SW B_003DD490;
 
-void RemoveDlEntry(DL *pdl, void *pv);
+extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 extern "C" {
 struct LO;
 void RemoveAloHierarchy(LO *plo);

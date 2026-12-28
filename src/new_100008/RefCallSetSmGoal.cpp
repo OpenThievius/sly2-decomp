@@ -6,7 +6,7 @@ struct BASIC;
 extern "C" const ARGTYPES<5> RO_002A3C98;
 extern "C" void AddSeqRecordSetSmGoal(BASIC *, int, int, int, int fAsync, int);
 
-CRef RefCallSetSmGoal(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallSetSmGoal(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<5> aotyp = RO_002A3C98;
     int arg0;

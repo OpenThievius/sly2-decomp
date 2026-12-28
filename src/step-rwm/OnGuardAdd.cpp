@@ -29,7 +29,7 @@ void func_001A58D0(LO *plo, LO *ploParent, int grf);
 extern LO *g_2e1e40, *g_2f7900, *g_2dd5bc;
 extern STEPGUARD *B_002DD648;
 }
-void OnGuardAdd(STEPGUARD *pguard, void *ppool)
+extern "C" void OnGuardAdd(STEPGUARD *pguard, void *ppool)
 {
     func_001CB518(pguard, ppool);
     void *pposHome = &pguard->posHome;

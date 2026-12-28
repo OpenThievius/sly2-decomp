@@ -22,7 +22,7 @@ void ClearSle(void *psle) {
 }
 }
 
-void ClearSl(SL *psl)
+extern "C" void ClearSl(SL *psl)
 {
     psl->pvLast = 0;
     psl->pvFirst = 0;
@@ -72,7 +72,7 @@ extern "C" void InsertSlEntryAfter(SL *psl, void *pv, void *pvNew) {
 
 extern "C" SLI *g_2dd2f8;
 
-void RemoveSlEntry(SL *list, void *entry)
+extern "C" void RemoveSlEntry(SL *list, void *entry)
 {
     char **removed = (char **)((char *)entry + list->ibSle);
     char **ppvLink = (char **)list;
@@ -96,7 +96,7 @@ void RemoveSlEntry(SL *list, void *entry)
     *removed = 0;
 }
 
-int FFindSlEntry(SL *list, char *pv)
+extern "C" int FFindSlEntry(SL *list, char *pv)
 {
     int found = 0;
     if (*(int *)(pv + list->ibSle) != 0 || list->pvLast == pv)
@@ -129,7 +129,7 @@ extern "C" void ClearDle__FP3DLE(DLE *pdle)
     pdle->next = 0;
 }
 
-void AppendDlEntry(DL *pdl, void *pv)
+extern "C" void AppendDlEntry(DL *pdl, void *pv)
 {
     int ibDle = pdl->ibDle;
     char *pvTail = (char *)pdl->tail;
@@ -187,7 +187,7 @@ extern "C" void InsertDlEntryBefore(DL *pdl, void *pvBefore, void *pv)
 
 extern DLI *g_2dd2fc;
 
-void RemoveDlEntry(DL *pdl, void *pv)
+extern "C" void RemoveDlEntry(DL *pdl, void *pv)
 {
     DLE *pdle = (DLE *)((char *)pv + pdl->ibDle);
     for (DLI *pdli = g_2dd2fc; pdli != 0; pdli = pdli->m_pdliNext) {
@@ -210,7 +210,7 @@ void RemoveDlEntry(DL *pdl, void *pv)
     pdle->prev = 0;
 }
 
-int FFindDlEntry(DL *pdl, void *pv)
+extern "C" int FFindDlEntry(DL *pdl, void *pv)
 {
     int found = 0;
     if (((DLE *)((char *)pv + pdl->ibDle))->next != 0 || pdl->tail == pv)

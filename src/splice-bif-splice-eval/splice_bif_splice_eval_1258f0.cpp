@@ -136,77 +136,77 @@ extern "C" CRef RefOpNil_125d30(int carg, CRef *aref, CFrame *pframe)
     return refResult;
 }
 
-CRef RefOpNil_125d70(int carg, CRef *aref, CFrame *pframe)
+extern "C" CRef RefOpNil_125d70(int carg, CRef *aref, CFrame *pframe)
 {
     CRef refResult;
     refResult.m_tagk = TAGK_Nil;
     return refResult;
 }
 
-CRef RefOpNil_125db0(int carg, CRef *aref, CFrame *pframe)
+extern "C" CRef RefOpNil_125db0(int carg, CRef *aref, CFrame *pframe)
 {
     CRef refResult;
     refResult.m_tagk = TAGK_Nil;
     return refResult;
 }
 
-CRef RefOpNil_125df0(int carg, CRef *aref, CFrame *pframe)
+extern "C" CRef RefOpNil_125df0(int carg, CRef *aref, CFrame *pframe)
 {
     CRef refResult;
     refResult.m_tagk = TAGK_Nil;
     return refResult;
 }
 
-CRef RefOpNil_125e30(int carg, CRef *aref, CFrame *pframe)
+extern "C" CRef RefOpNil_125e30(int carg, CRef *aref, CFrame *pframe)
 {
     CRef refResult;
     refResult.m_tagk = TAGK_Nil;
     return refResult;
 }
 
-CRef RefOpNil_125e70(int carg, CRef *aref, CFrame *pframe)
+extern "C" CRef RefOpNil_125e70(int carg, CRef *aref, CFrame *pframe)
 {
     CRef refResult;
     refResult.m_tagk = TAGK_Nil;
     return refResult;
 }
 
-CRef bevy_audio_bif_set_music_register(int carg, CRef *aref, CFrame *pframe)
+extern "C" CRef bevy_audio_bif_set_music_register(int carg, CRef *aref, CFrame *pframe)
 {
     CRef refResult;
     refResult.m_tagk = TAGK_Nil;
     return refResult;
 }
 
-CRef RefOpNil_125ef0(int carg, CRef *aref, CFrame *pframe)
+extern "C" CRef RefOpNil_125ef0(int carg, CRef *aref, CFrame *pframe)
 {
     CRef refResult;
     refResult.m_tagk = TAGK_Nil;
     return refResult;
 }
 
-CRef RefOpNil_125f30(int carg, CRef *aref, CFrame *pframe)
+extern "C" CRef RefOpNil_125f30(int carg, CRef *aref, CFrame *pframe)
 {
     CRef refResult;
     refResult.m_tagk = TAGK_Nil;
     return refResult;
 }
 
-CRef RefOpNil_125f70(int carg, CRef *aref, CFrame *pframe)
+extern "C" CRef RefOpNil_125f70(int carg, CRef *aref, CFrame *pframe)
 {
     CRef refResult;
     refResult.m_tagk = TAGK_Nil;
     return refResult;
 }
 
-CRef RefOpNil_125fb0(int carg, CRef *aref, CFrame *pframe)
+extern "C" CRef RefOpNil_125fb0(int carg, CRef *aref, CFrame *pframe)
 {
     CRef refResult;
     refResult.m_tagk = TAGK_Nil;
     return refResult;
 }
 
-CRef RefOpNil_125ff0(int carg, CRef *aref, CFrame *pframe)
+extern "C" CRef RefOpNil_125ff0(int carg, CRef *aref, CFrame *pframe)
 {
     CRef refResult;
     refResult.m_tagk = TAGK_Nil;

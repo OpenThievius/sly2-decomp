@@ -5,7 +5,7 @@
 #include "guard.h"
 struct BASIC;
 extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
-int FFilterSensorSight(SENSOR *psensor, GEOM *pgeom)
+extern "C" int FFilterSensorSight(SENSOR *psensor, GEOM *pgeom)
 {
     if ((pgeom->grf & (1UL << 48)) != 0)
         return 0;

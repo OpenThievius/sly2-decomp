@@ -9,7 +9,7 @@ void SetAmbGrf(AMB *, int, int);
 extern QW g_2a2dd0;
 
 static inline bool FAmbStarting(AMB *pamb) { return pamb->fPending != 0 || (pamb->grf & AMB_GRF_START) != 0; }
-void func_001FB0C0(AMB *pamb)
+extern "C" void func_001FB0C0(AMB *pamb)
 {
     int fReplay = 0;
     if (pamb->voice == 0)

@@ -8,7 +8,7 @@
 #include "sw.h"
 extern SW B_003DD490;
 #endif
-void SetEmitterUnpositioned(AMB *pamb, LO *palo);
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
 /* what bevy_camera_follow_activity takes; UseSlyGadget puts the gadget used in it */
 struct ACT { u8 unknown_0x0[0xC]; int gadget; };

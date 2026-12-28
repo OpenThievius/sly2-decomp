@@ -4,7 +4,7 @@
 #include "refsplice.h"
 extern "C" BASIC *PhitfxSpawn(BASIC *, QW, int);
 extern const ARGTYPES<2> RO_002A3F68;
-CRef RefCallPhitfxSpawn(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallPhitfxSpawn(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3F68;
     VECTOR position;

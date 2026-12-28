@@ -21,8 +21,8 @@
 #include "slypart.h"
 #include "new_204250_api.h"
 
-void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
-void SetEmitterUnpositioned(AMB *pamb, LO *palo);
+extern "C" void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 struct LO;

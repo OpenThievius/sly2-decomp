@@ -3,7 +3,7 @@
 /* JOBBLOT under the name the symbol of JobBlot_AddOptionalJob carries */
 struct Blot : JOBBLOT {};
 
-void JobBlot_AddOptionalJob(Blot *blot, int job)
+extern "C" void JobBlot_AddOptionalJob(Blot *blot, int job)
 {
     unsigned ctask = blot->ctaskOptional;
     if (ctask < 16) {

@@ -13,7 +13,7 @@ extern CallbackEntry B_0044E708[32];
 extern CallbackEntry *D_002C5A50;
 extern s32 D_002C5A54;
 
-u32 func_0023A920(s32 useTable, void *a1) {
+extern "C" u32 func_0023A920(s32 useTable, void *a1) {
     CallbackEntry *table;
     CallbackEntry *entry;
     s32 count;

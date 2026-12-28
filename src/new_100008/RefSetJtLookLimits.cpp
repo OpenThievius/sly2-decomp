@@ -7,7 +7,7 @@ struct BASIC;
 extern "C" const ARGTYPES<3> RO_002A3EC0;
 extern "C" void SetJtLookLimits(BASIC *, VECTOR *, VECTOR *, VECTOR *);
 
-CRef RefSetJtLookLimits(BASIC *object, int count, CRef *args)
+extern "C" CRef RefSetJtLookLimits(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<3> aotyp = RO_002A3EC0;
     VECTOR plmPan, plmTilt, plmRoll;

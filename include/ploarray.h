@@ -24,7 +24,7 @@ struct PLOARRAY {
 SLY2_SIZE_CHECK(PLOARRAY, 0x10);
 #else
 struct PLOARRAY;
-void AppendPloarray(PLOARRAY *pploarray, int cplo, LO **aplo);
+extern "C" void AppendPloarray(PLOARRAY *pploarray, int cplo, LO **aplo);
 
 struct PLOARRAY : CPloSink {
     s32 cploMax;

@@ -38,7 +38,7 @@ static inline float GLimit(float g, float gMin, float gMax)
 
 /* one ray of a gadget's blast: the absorber of what it hits first gets a weapon record in awkr, once per object, and its root,
    if it has physics, is pushed along the ray */
-void AddGadgetBurstWkr(SO *psoSource, int grftak, int damage, QW posStart, QW posEnd, int cpso, SO **apso, int cwkrMax, int *pcwkr, WKR *awkr)
+extern "C" void AddGadgetBurstWkr(SO *psoSource, int grftak, int damage, QW posStart, QW posEnd, int cpso, SO **apso, int cwkrMax, int *pcwkr, WKR *awkr)
 {
     LSG lsg;
     GEOM *pgeomHit = PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(0, posStart, posEnd, cpso, apso, &lsg);

@@ -6,7 +6,7 @@ struct BASIC;
 extern "C" void ShowHudLabel(BASIC *, int, float);
 extern const ARGTYPES<2> RO_002A4030;
 
-CRef RefShowHudLabel(BASIC *object, int count, CRef *args)
+extern "C" CRef RefShowHudLabel(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A4030;
     int id;

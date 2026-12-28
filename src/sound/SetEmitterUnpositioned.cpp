@@ -8,7 +8,7 @@ void SetAmbGrf(AMB *, int, int);
 }
 extern QW g_2a2dd0;
 
-void SetEmitterUnpositioned(AMB *pamb, LO *palo)
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo)
 {
     pamb->palo = palo;
     if (palo != 0) {

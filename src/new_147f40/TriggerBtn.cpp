@@ -3,7 +3,7 @@
 #include "button.h"
 struct AMB;
 extern "C" AMB *NewEmitter(s32 sfxid);
-void SetEmitterUnpositioned(AMB *pamb, LO *palo);
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 void SetBtnButtons__FP3BTN7BUTTONS(BTN *, int);
 void TriggerBtn(BTN *pbtn)
 {

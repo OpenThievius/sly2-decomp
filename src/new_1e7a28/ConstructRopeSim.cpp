@@ -14,7 +14,7 @@ static inline QW TransformPointByMatrix(QW v, const MATRIX4 &matrix)
     return TransformPoint(v, matrix.row[0], matrix.row[1], matrix.row[2], matrix.row[3]);
 }
 
-ROPESIM *ConstructRopeSim(ROPESIM *prope, CRV *pcrv)
+extern "C" ROPESIM *ConstructRopeSim(ROPESIM *prope, CRV *pcrv)
 {
     prope->pcrv = pcrv;
     prope->mode = -1;

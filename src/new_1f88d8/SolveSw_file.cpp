@@ -44,7 +44,7 @@ enum {
 #define TWO_PI 6.2831855f
 #define UNBOUNDED 3.402823466e+38f /* the largest float */
 
-void SolveSw(SW *psw)
+extern "C" void SolveSw(SW *psw)
 {
     int index;
     RecalcSwXpAll(psw);
@@ -80,7 +80,7 @@ extern "C" void func_001F8E90(SW *psw, SO *pso, int *pcso, SO **apso)
     }
 }
 
-int FXfKindStatic(int);
+extern "C" int FXfKindStatic(int);
 
 void func_001F8E90(SW *, SO *, int *, SO **);
 
@@ -361,7 +361,7 @@ extern "C" int FFloatsNear__Ffff(float, float, float);
 struct CONSTR;
 extern "C" QW ApplyConstrLocal(CONSTR *pconstr, XF *pxf, QW v);
 
-void AddSoAcceleration(SO *, QW);
+extern "C" void AddSoAcceleration(SO *, QW);
 
 void UpdateSoDriven(SO *);
 
@@ -376,7 +376,7 @@ static inline int FSameXyz(QW first, QW second)
     return same;
 }
 
-void AddSoGravityAcceleration(SO *pso)
+extern "C" void AddSoGravityAcceleration(SO *pso)
 {
     QW gravity = pso->pphys->dvGravity;
     QW zero = g_2a2dd0;
@@ -668,7 +668,7 @@ extern "C" QW ApplyConstr(CONSTR *pconstr, QW v)
     return v;
 }
 
-QW DvFromImpulse(SO *so, QW impulse)
+extern "C" QW DvFromImpulse(SO *so, QW impulse)
 {
     VectorHolder scale = VectorHolderFromMemory(so->pphys->field_0xD0);
     QW dv = ScaleByReciprocalX(impulse, scale.m_q);
@@ -680,7 +680,7 @@ extern "C" s128 PosLoWorld(LO *plo);
 
 QW DwFromTorque(SO *, QW);
 
-QW DwFromImpulseAtPos(SO *pso, QW pos, QW impulse)
+extern "C" QW DwFromImpulseAtPos(SO *pso, QW pos, QW impulse)
 {
     QW offset = VectorSub(pos, PosLoWorld(pso));
     return DwFromTorque(pso, CrossProduct(offset, impulse));
@@ -707,7 +707,7 @@ extern "C" QW VecVelocityAtPos(SO *pso, QW *avel, QW pos)
     return VectorAdd(avel[0], turning);
 }
 
-void AddSoImpulseAtPos(SO *pso, QW pos, QW impulse)
+extern "C" void AddSoImpulseAtPos(SO *pso, QW pos, QW impulse)
 {
     QW dv = DvFromImpulse(pso, impulse);
     QW dw = DwFromImpulseAtPos(pso, pos, impulse);
@@ -719,7 +719,7 @@ void AddSoImpulseAtPos(SO *pso, QW pos, QW impulse)
     pxfAngular->accelQ = VectorAdd(beforeAngular, ConvertXfVec(0, pxfAngular->pxfParent, dw));
 }
 
-void AddSoAcceleration(SO *pso, QW dv)
+extern "C" void AddSoAcceleration(SO *pso, QW dv)
 {
     if (FXfKindDynamic(pso->pxfLinear->kind)) {
         XF *pxf = pso->pxfLinear;
@@ -729,7 +729,7 @@ void AddSoAcceleration(SO *pso, QW dv)
     }
 }
 
-void AddSoAngularAcceleration(SO *pso, QW dw)
+extern "C" void AddSoAngularAcceleration(SO *pso, QW dw)
 {
     if (FXfKindDynamic(pso->pxfAngular->kind)) {
         XF *pxf = pso->pxfAngular;
@@ -739,7 +739,7 @@ void AddSoAngularAcceleration(SO *pso, QW dw)
     }
 }
 
-void AdjustSoXpVelocity(SO *pso, int, XPARG *pxp, int, int ixpd)
+extern "C" void AdjustSoXpVelocity(SO *pso, int, XPARG *pxp, int, int ixpd)
 {
     PHYS *pphys = pso->pphys;
     if (pphys != 0) {

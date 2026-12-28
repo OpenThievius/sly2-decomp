@@ -2,7 +2,7 @@
 #include "emitter.h"
 int memcmp(const void *, const void *, unsigned int);
 #include "alloc.h"
-void PostLoLoad(LO *plo);
+extern "C" void PostLoLoad(LO *plo);
 extern "C" {
 struct LO;
 void *PloFindSwObject_thunk(void *, int, int, void *);
@@ -11,7 +11,7 @@ void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
 extern char B_003DD490[];
 extern char D_002CE4B8[];
 }
-void PostSuvLoad(EMITTER *emitter)
+extern "C" void PostSuvLoad(EMITTER *emitter)
 {
     void *apinfo[5];
     PostLoLoad(emitter);

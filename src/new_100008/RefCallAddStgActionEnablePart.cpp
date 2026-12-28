@@ -3,7 +3,7 @@
 #include "refsplice.h"
 extern "C" void AddStgActionEnablePart(BASIC *, int);
 
-CRef RefCallAddStgActionEnablePart(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallAddStgActionEnablePart(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {6};
     int oid;

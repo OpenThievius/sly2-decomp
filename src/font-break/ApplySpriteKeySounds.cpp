@@ -4,7 +4,7 @@
 #include "amb.h"
 #include "sndsystem.h"
 
-void SetEmitterUnpositioned(AMB *pamb, LO *palo);
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
 AMB *NewEmitter(int);
 struct LO;

@@ -19,7 +19,7 @@ s128 PosLoWorld(LO *plo);
 void *SpawnSwHitFx(SW *, int, QW, void *);
 void GoalBrain_SetCommand(GOALBRAIN *, GOALCMD *);
 }
-void GoalBrain_ChooseNextCommand(GOALBRAIN *pgoal)
+extern "C" void GoalBrain_ChooseNextCommand(GOALBRAIN *pgoal)
 {
     GOALCMD cmd;
     memset(&cmd, 0, sizeof(cmd));

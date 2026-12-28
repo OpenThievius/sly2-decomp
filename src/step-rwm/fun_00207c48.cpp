@@ -8,7 +8,7 @@ extern "C" ANIMREF *PguardanimEnsure(STEPGUARD *, int);
 extern "C" DIRANIMS *func_0020CA00(int);
 extern "C" void func_0020C7D8(DIRANIMS *);
 
-void func_00207C48(STEPGUARD *guard, CRef *ref, int oid0, int oid1, int oid2, int oid3)
+extern "C" void func_00207C48(STEPGUARD *guard, CRef *ref, int oid0, int oid1, int oid2, int oid3)
 {
     ANIMREF *anim = PguardanimEnsure(guard, GrfsgsFromRef(ref));
     anim->kind = 3;

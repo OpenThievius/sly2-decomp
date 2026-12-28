@@ -3,7 +3,7 @@
 #include "refsplice.h"
 extern "C" void AddStgActionDisablePart(BASIC *, int);
 
-CRef RefCallAddStgActionDisablePart(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallAddStgActionDisablePart(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {6};
     int oid;

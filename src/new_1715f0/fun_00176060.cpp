@@ -2,7 +2,7 @@
 #include "stepguard.h"
 #include "goals.h"
 extern "C" int func_0020A7E0(ALERT *);
-int func_00176060(GOALNOTICE *pnotice)
+extern "C" int func_00176060(GOALNOTICE *pnotice)
 {
     int result;
     if (pnotice->field_0x40) {

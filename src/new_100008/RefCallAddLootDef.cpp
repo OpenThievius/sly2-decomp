@@ -4,7 +4,7 @@
 extern "C" void func_0013C3B8(BASIC *, int id, int value4, int value14);
 extern const ARGTYPES<3> RO_002A3F78;
 
-CRef RefCallAddLootDef(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallAddLootDef(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<3> aotyp = RO_002A3F78;
     int id;

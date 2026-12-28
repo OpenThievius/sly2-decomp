@@ -32,12 +32,12 @@ struct BufferedStream;
 
 extern CLASSINFO D_002BAAE8[];
 
-unsigned short ReadBufferedU16(BufferedStream *);
+extern "C" unsigned short ReadBufferedU16(BufferedStream *);
 
 extern "C" void ReadBufferedStreamBytes(BufferedStream *, int, void *);
 
 /* loads the node of the class the stream names, and its record */
-SAA *func_001ED7A8(SAA *owner, BufferedStream *stream)
+extern "C" SAA *func_001ED7A8(SAA *owner, BufferedStream *stream)
 {
     int cid = (int)ReadBufferedU16(stream);
     if (cid == -1) return 0;
@@ -201,7 +201,7 @@ extern "C" void SetSaiIframe(SAA *sai, int iframe)
 }
 
 /* the texture offset is kept as two 12-bit fractions */
-void SetSaiDuDv(SAA *sai, float du, float dv)
+extern "C" void SetSaiDuDv(SAA *sai, float du, float dv)
 {
     if (FIsSlEmpty(&sai->sl)) return;
     int duFixed = (int)(du * UV_FIXED_ONE + 0.5f) & 0xFFF;

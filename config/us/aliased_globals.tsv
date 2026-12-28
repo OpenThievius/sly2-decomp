@@ -1,7 +1,5 @@
 container	container_bytes	container_source	alias	offset	alias_sources	host_macro_sources
-g_2dded0	64	memcard/SetSaveState.cpp	B_FLT_002DDEE0	0x10	new_14d1d0/new_14d1d0_14d470.cpp	
-g_2dded0	64	memcard/SetSaveState.cpp	B_FLT_002DDEEC	0x1C	jt-alo/FJtAllowsGadget.cpp	
-B_002DDF40	160	sprbuf-stepguard/UpdateReconLinkFades.cpp	g_2ddfa0	0x60	stepguard-jsg/AddJsgContext_file.cpp	new_1c3df8/UpdateVjoy.cpp;shdanim-sm/shdanim_sm_1ef850.cpp
+B_003DA530	80	memcard-memory/MemcardMenu_ClearState.cpp	B_003DA570	0x40	game-stepguard/ShopMenu_UpdateBlot.cpp	
 B_003DD490	18320	ac-rog/SetSlotSoSmp_file.cpp	B_003DD4A0	0x10		light-stepguard/light_stepguard_1a53e0.cpp
 B_003DD490	18320	ac-rog/SetSlotSoSmp_file.cpp	B_003DD4BC	0x2C		light-stepguard/light_stepguard_1a53e0.cpp;new_1c90d0/MakeCloneId_file.cpp;rog-path/fun_001beb28.cpp
 B_003DD490	18320	ac-rog/SetSlotSoSmp_file.cpp	B_003E0714	0x3284		mpeg-memcard/mpeg_memcard_1b4438.cpp
@@ -28,20 +26,23 @@ B_003DD490	18320	ac-rog/SetSlotSoSmp_file.cpp	B_003E1330	0x3EA0		new_167320/Load
 B_003DD490	18320	ac-rog/SetSlotSoSmp_file.cpp	B_003E133C	0x3EAC		stepguard-jsg/AddJsgContext_file.cpp
 B_003DD490	18320	ac-rog/SetSlotSoSmp_file.cpp	B_003E1398	0x3F08		new_1c90d0/MakeCloneId_file.cpp
 B_003DD490	18320	ac-rog/SetSlotSoSmp_file.cpp	B_003E139C	0x3F0C		emitter-font/PdlFromSwOid_file.cpp
-B_003DD490	18320	ac-rog/SetSlotSoSmp_file.cpp	B_003E13B4	0x3F24		break-text/InitTarget_file.cpp;new_1942f0/BuildJtTargetList.cpp
-B_003DD490	18320	ac-rog/SetSlotSoSmp_file.cpp	B_003E13C0	0x3F30		new_1942f0/BuildJtTargetList.cpp
-B_003DD490	18320	ac-rog/SetSlotSoSmp_file.cpp	B_003E13CC	0x3F3C		new_1942f0/BuildJtTargetList.cpp;new_1c90d0/Pipe_AddLoGrfEntry_file.cpp
-B_003DD490	18320	ac-rog/SetSlotSoSmp_file.cpp	B_003E13D8	0x3F48		button/InitXfmObject_file.cpp;new_1942f0/BuildJtTargetList.cpp
-B_003DD490	18320	ac-rog/SetSlotSoSmp_file.cpp	B_003E13F0	0x3F60		new_1942f0/BuildJtTargetList.cpp
-B_003DD490	18320	ac-rog/SetSlotSoSmp_file.cpp	B_003E13FC	0x3F6C		new_1942f0/BuildJtTargetList.cpp
-B_003DD490	18320	ac-rog/SetSlotSoSmp_file.cpp	B_003E1408	0x3F78		new_1942f0/BuildJtTargetList.cpp
+B_003DD490	18320	ac-rog/SetSlotSoSmp_file.cpp	B_003E13B4	0x3F24		bomb/UpdateBombCustomXps.cpp;break-text/InitTarget_file.cpp;mpeg-memcard/ChooseMurrayThrowTarget.cpp;new_1942f0/BuildJtTargetList.cpp;new_1942f0/StartJmpDirectionAseg_file.cpp;stepcane/ChooseJtAttackTarget__FP2JTiP6VECTORffPP6TARGETT2.cpp
+B_003DD490	18320	ac-rog/SetSlotSoSmp_file.cpp	B_003E13C0	0x3F30		new_1942f0/BuildJtTargetList.cpp;new_1942f0/StartJmpDirectionAseg_file.cpp
+B_003DD490	18320	ac-rog/SetSlotSoSmp_file.cpp	B_003E13CC	0x3F3C		new_1942f0/BuildJtTargetList.cpp;new_1942f0/StartJmpDirectionAseg_file.cpp;new_1c90d0/Pipe_AddLoGrfEntry_file.cpp
+B_003DD490	18320	ac-rog/SetSlotSoSmp_file.cpp	B_003E13D8	0x3F48		button/InitXfmObject_file.cpp;new_1942f0/BuildJtTargetList.cpp;new_1942f0/StartJmpDirectionAseg_file.cpp
+B_003DD490	18320	ac-rog/SetSlotSoSmp_file.cpp	B_003E13E4	0x3F54		new_1942f0/StartJmpDirectionAseg_file.cpp
+B_003DD490	18320	ac-rog/SetSlotSoSmp_file.cpp	B_003E13F0	0x3F60		new_1942f0/BuildJtTargetList.cpp;new_1942f0/StartJmpDirectionAseg_file.cpp
+B_003DD490	18320	ac-rog/SetSlotSoSmp_file.cpp	B_003E13FC	0x3F6C		new_1942f0/BuildJtTargetList.cpp;new_1942f0/StartJmpDirectionAseg_file.cpp
+B_003DD490	18320	ac-rog/SetSlotSoSmp_file.cpp	B_003E1408	0x3F78		new_1942f0/BuildJtTargetList.cpp;new_1942f0/StartJmpDirectionAseg_file.cpp
 B_003DD490	18320	ac-rog/SetSlotSoSmp_file.cpp	B_003E1414	0x3F84		new_1942f0/BuildJtTargetList.cpp
 B_003DD490	18320	ac-rog/SetSlotSoSmp_file.cpp	B_003E1420	0x3F90		new_1942f0/StartJmpDirectionAseg_file.cpp
+B_003DD490	18320	ac-rog/SetSlotSoSmp_file.cpp	B_003E142C	0x3F9C		new_1942f0/StartJmpDirectionAseg_file.cpp
 B_003DD490	18320	ac-rog/SetSlotSoSmp_file.cpp	B_003E1438	0x3FA8		new_1942f0/BuildJtTargetList.cpp
 B_003DD490	18320	ac-rog/SetSlotSoSmp_file.cpp	B_003E1444	0x3FB4		mpeg-memcard/mpeg_memcard_1ba0b8.cpp;new_13f888/fun_001409e8.cpp;new_190c58/ForgetJtGuards.cpp
+B_003DD490	18320	ac-rog/SetSlotSoSmp_file.cpp	B_003E1450	0x3FC0		button-cd/fun_0014a4d0.cpp
 B_003DD490	18320	ac-rog/SetSlotSoSmp_file.cpp	B_003E145C	0x3FCC		so-sm/so_sm_1f77c0.cpp
 B_003DD490	18320	ac-rog/SetSlotSoSmp_file.cpp	B_003E1468	0x3FD8		new_13f888/fun_001409e8.cpp;new_1569b8/SpawnSwHitFx_file.cpp
-B_003DD490	18320	ac-rog/SetSlotSoSmp_file.cpp	B_003E1474	0x3FE4		break-text/InitTarget_file.cpp
+B_003DD490	18320	ac-rog/SetSlotSoSmp_file.cpp	B_003E1474	0x3FE4		break-text/InitTarget_file.cpp;new_13f888/UpdateJtLookRig.cpp
 B_003DD490	18320	ac-rog/SetSlotSoSmp_file.cpp	B_003E1480	0x3FF0		new_154180/NNextSensorState.cpp;new_2271f8/new_2271f8_227bb8.cpp
 B_003DD490	18320	ac-rog/SetSlotSoSmp_file.cpp	B_003E148C	0x3FFC		crv-lo/HitFx_Remove.cpp;new_1569b8/SpawnSwHitFx_file.cpp
 B_003DD490	18320	ac-rog/SetSlotSoSmp_file.cpp	B_003E14B0	0x4020		new_1715f0/GoalBrain_FHandleMessage.cpp
@@ -60,6 +61,6 @@ B_003DD490	18320	ac-rog/SetSlotSoSmp_file.cpp	B_FLT_003E1BE0	0x4750		tn-rip/Acti
 B_003DD490	18320	ac-rog/SetSlotSoSmp_file.cpp	B_FLT_003E1BE8	0x4758		new_1715f0/GoalNotice_Update.cpp
 B_003DD490	18320	ac-rog/SetSlotSoSmp_file.cpp	g_3e1bec	0x475C		jt-alo/ReleaseSlyGadget.cpp;jt-alo/UseSlyGadget.cpp
 B_003DD490	18320	ac-rog/SetSlotSoSmp_file.cpp	B_003E1C04	0x4774		emitter-font/InitEpsel.cpp
-B_00450880	68	sdk/sceMcClose.cpp	B_004508A8	0x28		sdk/sceMcGetInfo.c
-B_00450880	68	sdk/sceMcClose.cpp	B_004508AC	0x2C		sdk/sceMcGetInfo.c
-B_00450880	68	sdk/sceMcClose.cpp	B_004508B0	0x30		sdk/sceMcGetInfo.c
+B_00450880	52	sdk/sceMcGetInfo.c	B_004508A8	0x28		sdk/sceMcGetInfo.c
+B_00450880	52	sdk/sceMcGetInfo.c	B_004508AC	0x2C		sdk/sceMcGetInfo.c
+B_00450880	52	sdk/sceMcGetInfo.c	B_004508B0	0x30		sdk/sceMcGetInfo.c

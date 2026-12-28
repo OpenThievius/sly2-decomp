@@ -5,7 +5,7 @@
 struct BASIC;
 extern "C" void func_001F6978(BASIC *, int);
 
-CRef RefCallShowAloGlob(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallShowAloGlob(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {6};
     int oid;

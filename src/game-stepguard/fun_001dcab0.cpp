@@ -11,9 +11,9 @@ extern LOOTROW D_002C3288[];
 extern "C" const char RO_002A7A38[];
 extern "C" int sprintf(char *, const char *, ...);
 extern "C" char *strcpy(char *, const char *);
-const char *PchzStringFromId(void *, int);
+extern "C" const char *PchzStringFromId(void *, int);
 
-void func_001DCAB0(char *pchz)
+extern "C" void func_001DCAB0(char *pchz)
 {
     if (B_003DA150.dialogKind != MENUDIALOG_None) {
         strcpy(pchz, PchzStringFromId(&B_003DD490, B_003DA150.dialogArg));

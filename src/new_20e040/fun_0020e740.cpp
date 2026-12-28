@@ -17,7 +17,7 @@ extern "C" void ShutdownSplice__Fv(void *);
 extern "C" void BuildPzgraphAdjacency(PZGRAPH *);
 extern "C" void bevy_camera_follow_activity(void *mgr, int event, void *arg);
 extern "C" char B_003D9E70[], B_002DDF40[], B_002DEB30[];
-void func_0020E740(SW *sw)
+extern "C" void func_0020E740(SW *sw)
 {
     PrimeSlotheap(&sw->slotheapRipg);
     PrimeSlotheap(&sw->slotheapRip);

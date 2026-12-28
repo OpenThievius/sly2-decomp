@@ -5,7 +5,7 @@
 extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 extern "C" u64 func_001EA6C8(TEX *ptex, int iframe, int ipalette);
 
-void func_001EB678(SHD *pshd, SHDFRAMES *pframes)
+extern "C" void func_001EB678(SHD *pshd, SHDFRAMES *pframes)
 {
     ALLOCREQ allocreq;
     pframes->oid = pshd->oid;

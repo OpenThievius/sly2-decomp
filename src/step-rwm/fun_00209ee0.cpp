@@ -8,7 +8,7 @@ extern "C" GOAL *func_00205458(STEPGUARD *, int);
 extern "C" void func_0017A8C8(GOALB0 *, int);
 extern "C" void GoalAnimLeap_SetState(GOALGRAB *, int);
 extern "C" float D_002C3DA8;
-void func_00209EE0(STEPGUARD *guard)
+extern "C" void func_00209EE0(STEPGUARD *guard)
 {
     if (FIsGuardInSgs(guard, 0x12) || FIsGuardInSgs(guard, 0x13)) {
         func_0017A8C8((GOALB0 *)func_00205458(guard, GOALCID_B0), 2);

@@ -4,7 +4,7 @@
 extern "C" void AddSeqRecordEndGesture(BASIC *, int, int, int);
 extern const ARGTYPES<3> RO_002A3E58;
 
-CRef RefCallEndGesture(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallEndGesture(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<3> aotyp = RO_002A3E58;
     int arg0;

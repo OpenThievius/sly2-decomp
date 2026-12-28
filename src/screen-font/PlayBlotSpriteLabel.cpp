@@ -3,7 +3,7 @@
 #include "blot.h"
 
 // Plays a label: at once when its sprite is playing, else when the sprite next starts.
-void PlayBlotSpriteLabel(BLOT *blot, int label)
+extern "C" void PlayBlotSpriteLabel(BLOT *blot, int label)
 {
     if (label == -1) return;
     for (int spriteIndex = 0; spriteIndex < blot->csprite; spriteIndex++) {

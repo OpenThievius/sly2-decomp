@@ -1,5 +1,5 @@
 #include "guard.h"
-void func_0020CE28(void* pvFallcheck, int pguard)
+extern "C" void func_0020CE28(void* pvFallcheck, int pguard)
 {
     FALLCHECK *pfallcheck = (FALLCHECK *)pvFallcheck;
     pfallcheck->pguard = (STEPGUARD *)pguard;

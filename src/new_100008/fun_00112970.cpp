@@ -11,7 +11,7 @@ struct FADEHOST : FADE {
     LOHOST_SLOTS_FADE
 };
 #endif
-NEWBASIC *func_00112970()
+extern "C" NEWBASIC *func_00112970()
 {
 #ifdef __mips__
     NEWBASIC *pobject = (NEWBASIC *)__builtin_new(0x70);

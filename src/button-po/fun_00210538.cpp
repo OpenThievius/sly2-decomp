@@ -2,7 +2,7 @@
 #include "sw.h"
 #include "swfind.h"
 #include "expl.h"
-void func_00210538(SW *psw, int oid, int oidTarget, int oidExtra, LO *ploContext, LO *ploUnused, float g)
+extern "C" void func_00210538(SW *psw, int oid, int oidTarget, int oidExtra, LO *ploContext, LO *ploUnused, float g)
 {
     EXPL *pexpl = (EXPL *)PloFindSwObject_thunk(psw, 4, oid, ploContext);
     if (!pexpl)

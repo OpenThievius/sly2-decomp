@@ -8,7 +8,7 @@ struct ASEG;
 extern "C" void ApplyAsegToHandle(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega);
 struct SM;
 extern "C" void func_001F1448(SM *psm, ALO *paloRoot, int oidInitial, int grfapl, SMA **ppsma);
-void func_0017F4C0(SOHIT *psohit, ANIMENTRY *pentry)
+extern "C" void func_0017F4C0(SOHIT *psohit, ANIMENTRY *pentry)
 {
     RetractSmaRef((SMA **)&psohit->hSma);
     RetractAsegaHandle((ASEGA **)&psohit->hAsega);

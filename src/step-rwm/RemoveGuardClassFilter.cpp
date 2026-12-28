@@ -2,7 +2,7 @@
 #include "sly2.h"
 #include "stepguard.h"
 void *memmove(void *, const void *, unsigned int);
-void RemoveGuardClassFilter(STEPGUARD *guard, int cid)
+extern "C" void RemoveGuardClassFilter(STEPGUARD *guard, int cid)
 {
     for (int index = 0; index < guard->cclassFilter; index++) {
         int *list = guard->aclassFilter;

@@ -30,7 +30,7 @@ struct LO;
 void func_00148300(SW *psw, LO *plo);
 }
 
-void WarpJtToSafePoint(JT *pjt, SAFEPT *ppoint)
+extern "C" void WarpJtToSafePoint(JT *pjt, SAFEPT *ppoint)
 {
     SAFEPT point;
     QW launch;

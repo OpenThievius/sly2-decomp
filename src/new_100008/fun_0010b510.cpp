@@ -4,7 +4,7 @@
 struct BASIC;
 extern "C" void func_0018DE18(BASIC *, int);
 
-CRef func_0010B510(BASIC *object, int count, CRef *args)
+extern "C" CRef func_0010B510(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {0x2012};
     int arg;

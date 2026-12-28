@@ -12,12 +12,12 @@ enum {
 
 /* a file's descriptor and the bytes its last call moved */
 struct OpenCardFile { int fd; int bytesWritten; };
-int OpenMemoryCardFile(SAVE *, const char *, int, int *);
-int WriteMemoryCardFile(SAVE *, int, void *, int, int *);
-int CloseMemoryCardFile(SAVE *, int);
+extern "C" int OpenMemoryCardFile(SAVE *, const char *, int, int *);
+extern "C" int WriteMemoryCardFile(SAVE *, int, void *, int, int *);
+extern "C" int CloseMemoryCardFile(SAVE *, int);
 
 /* Creates a file of the card and writes the whole of it. */
-int CreateMemoryCardFile(SAVE *save, const char *path, void *buffer, int byteCount)
+extern "C" int CreateMemoryCardFile(SAVE *save, const char *path, void *buffer, int byteCount)
 {
     OpenCardFile file;
     file.fd = -1;

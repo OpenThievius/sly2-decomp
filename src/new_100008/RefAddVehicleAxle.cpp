@@ -5,7 +5,7 @@
 extern "C" void AddVehicleAxle(BASIC *, int, BYTES8 *);
 extern const ARGTYPES<2> RO_002A40D8;
 
-CRef RefAddVehicleAxle(BASIC *object, int count, CRef *args)
+extern "C" CRef RefAddVehicleAxle(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A40D8;
     BYTES8 range;

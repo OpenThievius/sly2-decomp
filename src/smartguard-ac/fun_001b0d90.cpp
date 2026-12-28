@@ -6,7 +6,7 @@ extern "C" void SetSlotSoState(SLOTSO *, int);
 extern "C" f32 UMinCrv(struct CRV *crv);
 extern "C" float bevy_player_p5_target_1e77e8(CRV *);
 extern "C" void EvaluateCrvFromU(CRV *pcrv, float u, QW *ppos, QW *pnormTangent);
-void func_001B0D90(SLOTSO *pso)
+extern "C" void func_001B0D90(SLOTSO *pso)
 {
     SetSlotSoSmp(pso, 1.0f);
     if (pso->pcrvWander != 0) {

@@ -3,7 +3,7 @@
 /* JTPIPE under its own name, so InitJtPipe keeps its symbol */
 struct JtPipe : JTPIPE {};
 
-void InitJtPipe(JtPipe *pipe, int pjt)
+extern "C" void InitJtPipe(JtPipe *pipe, int pjt)
 {
     VECTOR *pposFoot = (VECTOR *)&pipe->foot;
     VECTOR *pposHand = (VECTOR *)&pipe->hand;

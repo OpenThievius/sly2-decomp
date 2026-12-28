@@ -10,7 +10,7 @@ extern "C" s128 PosLoWorld(LO *plo);
 extern "C" struct HITFX *SpawnSwHitFx(void *, int, QW, HBSK *);
 extern "C" void SetBinocState(void *, int);
 extern "C" void SetHbskHbsks(HBSK *, int);
-int FAbsorbHbskWkr(HBSK *phbsk, WKR *pwkr)
+extern "C" int FAbsorbHbskWkr(HBSK *phbsk, WKR *pwkr)
 {
     if (FAbsorbSoWkr(phbsk, pwkr) == 0)
         return 0;

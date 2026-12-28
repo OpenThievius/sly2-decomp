@@ -5,7 +5,7 @@ extern "C" void SwarmGroup_LayoutBands(SWARM *, SWARMGROUP *);
 struct CRV;
 extern "C" f32 SMaxCrv(struct CRV *crv);
 extern "C" void Swarm_SetRiderState(SWARM *, SWARMRIDER *, int);
-void SwarmGroup_PlaceRiders(SWARM *pswarm, SWARMGROUP *pgroup)
+extern "C" void SwarmGroup_PlaceRiders(SWARM *pswarm, SWARMGROUP *pgroup)
 {
     int irider = 0;
     SwarmGroup_LayoutBands(pswarm, pgroup);

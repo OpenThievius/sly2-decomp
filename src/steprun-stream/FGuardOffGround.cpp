@@ -12,7 +12,7 @@ extern QW D_002C3E00[5];
 extern float g_2c3e50;
 extern float g_2c3e54;
 }
-int FGuardOffGround(FALLCHECK *pfallcheck)
+extern "C" int FGuardOffGround(FALLCHECK *pfallcheck)
 {
     STEPGUARD *pguard = pfallcheck->pguard;
     if (pguard->psoSurface == 0 && pguard->modePath == -1 && pguard->field_0x4A0 != 0 && !FIsGuardInSgs(pguard, 0x13)) {

@@ -20,7 +20,7 @@ extern "C" SW B_003DD490;
 
 extern "C" void *g_2e1e40;
 
-void func_001F1900(STEPGUARD *pguard)
+extern "C" void func_001F1900(STEPGUARD *pguard)
 {
     if (!pguard->prig)
         return;
@@ -190,7 +190,7 @@ extern "C" void func_001F17F8_1F1E20(STEPGUARD *, int);
 
 extern "C" void func_001F1CF8_1F1E20(STEPGUARD *);
 
-LO *func_001F1E20(STEPGUARD *pguard, QW pos)
+extern "C" LO *func_001F1E20(STEPGUARD *pguard, QW pos)
 {
     if (pguard->iguardactCur >= pguard->cguardact)
         return 0;

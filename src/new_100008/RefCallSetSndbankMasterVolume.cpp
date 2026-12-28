@@ -4,7 +4,7 @@
 
 extern "C" void SetSndbankMasterVolume(void *, float);
 
-CRef RefCallSetSndbankMasterVolume(void *object, int count, CRef *args)
+extern "C" CRef RefCallSetSndbankMasterVolume(void *object, int count, CRef *args)
 {
     int aotyp[1] = {1};
     float volume;

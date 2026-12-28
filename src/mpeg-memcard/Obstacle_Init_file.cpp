@@ -61,7 +61,7 @@ extern "C" void CloneCrv(OBSTACLE *, OBSTACLE *);
 
 extern "C" void *AllocateZeroedFrontMemory_1BC0D0(ALLOCREQ *);
 
-void Obstacle_Clone(OBSTACLE *pobstacle, OBSTACLE *pbase)
+extern "C" void Obstacle_Clone(OBSTACLE *pobstacle, OBSTACLE *pbase)
 {
     QB linkSaved = pobstacle->link;
     QB stateSaved = pobstacle->state;
@@ -76,7 +76,7 @@ void Obstacle_Clone(OBSTACLE *pobstacle, OBSTACLE *pbase)
     pobstacle->pplanes = AllocateZeroedFrontMemory_1BC0D0(preq);
 }
 
-void AppendDlEntry(DL *pdl, void *pv);
+extern "C" void AppendDlEntry(DL *pdl, void *pv);
 extern "C" {
 s32 AddLoHierarchy();                           /* extern */
 
@@ -99,7 +99,7 @@ extern "C" void ObstacleGroup_Dissolve_1BC198(OBSTACLE *);
 
 extern "C" void Obstacle_RemoveFromPathzone_1BC198(OBSTACLE *);
 
-void RemoveDlEntry(DL *pdl, void *pv);
+extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 
 extern "C" void RemoveLoHierarchy(LO *plo);
 
@@ -211,7 +211,7 @@ extern "C" int Obstacle_IposWrap(OBSTACLE *p, int ipos)
     return iposWrapped;
 }
 
-void PostLoLoad(LO *plo);
+extern "C" void PostLoLoad(LO *plo);
 
 extern "C" f32 UMaxCrv(struct CRV *crv);
 
@@ -653,7 +653,7 @@ extern "C" f32 SMaxCrv(struct CRV *crv);
 extern "C" int ClsgClipEdgeToObstacle_1BD560(OBSTACLE *, QW, QW, int, LSG *);
 
 // Steps along the curve from sStart until a step crosses the obstacle: returns -1 and the hit, or 3 if the walk ends first.
-int func_001BD560(OBSTACLE *pobs, CRV *pcrv, float sStart, int fForward, VECTOR *pposHit, float *psHit)
+extern "C" int func_001BD560(OBSTACLE *pobs, CRV *pcrv, float sStart, int fForward, VECTOR *pposHit, float *psHit)
 {
     VECTOR posPrev;
     VECTOR pos;

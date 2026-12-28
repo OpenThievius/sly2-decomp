@@ -28,7 +28,7 @@ extern HITFXSENSOR *B_003E1468;
 #else
 #define B_003E1468 (*(HITFXSENSOR * *)&B_003DD490.dlHitfxsensor)
 #endif
-int func_001409E8(JT *jt)
+extern "C" int func_001409E8(JT *jt)
 {
     CListWalk walk(&B_003E1444);
     if (bevy_player_p15_binoc_active(jt))

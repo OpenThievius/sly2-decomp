@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "stepguard.h"
-void func_0020A518(STEPGUARD *owner, int value)
+extern "C" void func_0020A518(STEPGUARD *owner, int value)
 {
     unsigned count = owner->field_0xE94;
     if (count < 8) {

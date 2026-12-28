@@ -76,7 +76,7 @@ static inline void *PvAllocStackClear(int cb, int cbAlign = 0x10)
     req.cbAlign = cbAlign;
     return AllocateZeroedBackMemory(&req);
 }
-void LoadOptionFromBrx(BASIC *const pbasic, EOPID *peopid, unsigned int grfopt, BufferedStream *pbis)
+extern "C" void LoadOptionFromBrx(BASIC *const pbasic, EOPID *peopid, unsigned int grfopt, BufferedStream *pbis)
 {
     LO *plo = (LO *)pbasic;
     if (grfopt & 0x401) {

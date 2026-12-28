@@ -39,7 +39,7 @@ void RumbleUnknown1();
 
 /* The language menu is TitleMenu_OpenLanguageMenu; a new game goes through the memory card menu when there are languages to choose from, and
    the four shoulder buttons held together ask for the demo. */
-void TitleMenu_Update(TITLEMENU *menu)
+extern "C" void TitleMenu_Update(TITLEMENU *menu)
 {
     Menu_Update(menu);
     if (menu->pblot == 0 || menu->fNewGamePending || B_002E65E0.state == 5)
@@ -75,7 +75,7 @@ void TitleMenu_Update(TITLEMENU *menu)
     }
 }
 #else
-void TitleMenu_Update(MENU *menu)
+extern "C" void TitleMenu_Update(MENU *menu)
 {
     Menu_Update(menu);
     if (menu->pblot == 0 || menu->pjoy == 0)

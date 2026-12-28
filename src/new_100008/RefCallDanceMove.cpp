@@ -5,7 +5,7 @@ struct OBJ;
 extern "C" const ARGTYPES<4> RO_002A3E68;
 extern "C" void AddSeqRecordDanceMove(OBJ *, int, int, int, float);
 
-CRef RefCallDanceMove(OBJ *object, int count, CRef *args)
+extern "C" CRef RefCallDanceMove(OBJ *object, int count, CRef *args)
 {
     ARGTYPES<4> aotyp = RO_002A3E68;
     float arg0;

@@ -6,7 +6,7 @@ SO *func_001A5BF0(SO *);
 void UpdateSwPox(void *, void *, void *, int);
 void func_001F4BF8(SO *pso);
 }
-void func_00204F78(SO *pso, SO *psoOther, int fAdd)
+extern "C" void func_00204F78(SO *pso, SO *psoOther, int fAdd)
 {
     SO *ancestor = func_001A5BF0(psoOther);
     while (ancestor && !ancestor->poxa)

@@ -215,6 +215,6 @@ void func_0022AEE8(s32 initialize, s32 priority) {
     }
 }
 
-void func_0022B020(void) {
+extern "C" void func_0022B020(void) {
     func_0022AEE8(1, STATIC_INIT_PRIORITY);
 }

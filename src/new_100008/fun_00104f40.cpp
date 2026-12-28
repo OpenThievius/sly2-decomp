@@ -4,7 +4,7 @@
 struct BASIC;
 extern "C" const ARGTYPES<2> RO_002A3B98;
 extern "C" void AddButtonAseg(BASIC *, int oid, int nArg);
-CRef func_00104F40(BASIC *object, int count, CRef *args)
+extern "C" CRef func_00104F40(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3B98;
     int oid;

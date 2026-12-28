@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
-void func_00254C28(int);
+extern "C" void func_00254C28(int);
 extern volatile QW D_002C8550[]; // volatile-ok: IPU quantiser matrix, each quadword read and stored to the IPU input FIFO (0x10007010) as retail does, ruled by Theo 2026-12-05
 extern QW D_002C85A0[];
 
-void InitIpu(void)
+extern "C" void InitIpu(void)
 {
     func_00254C28(1);
     *(volatile s32 *)0x10002010 = 0x40000000;

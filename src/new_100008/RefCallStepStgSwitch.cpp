@@ -5,7 +5,7 @@
 struct BASIC;
 extern "C" void StepStgSwitch(BASIC *, int);
 
-CRef RefCallStepStgSwitch(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallStepStgSwitch(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {6};
     int oidStage;

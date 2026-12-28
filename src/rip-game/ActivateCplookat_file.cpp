@@ -13,10 +13,10 @@
 #include "ps2inline.h"
 #include "vectorquad.h"
 
-void ActivateCplcy();
+extern "C" void ActivateCplcy();
 
 /* Gives the policy the two objects it frames. */
-void ActivateCplookat(struct CPLOOKAT *policy, s32 second, s32 first) {
+extern "C" void ActivateCplookat(struct CPLOOKAT *policy, s32 second, s32 first) {
     ActivateCplcy();
     policy->field_0x14 = second;
     policy->field_0x10 = first;
@@ -142,6 +142,6 @@ void func_00151F70(s32 initialize, s32 priority) {
     }
 }
 
-void func_001520A8(void) {
+extern "C" void func_001520A8(void) {
     func_00151F70(1, 0xFFFF);
 }

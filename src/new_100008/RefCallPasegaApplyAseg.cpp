@@ -4,7 +4,7 @@
 extern "C" BASIC *PasegaApplyAseg(BASIC *, int paloRoot, float tLocal, float svtLocal, int grfapl);
 extern "C" const ARGTYPES<4> RO_002A3AC0;
 
-CRef RefCallPasegaApplyAseg(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallPasegaApplyAseg(BASIC *object, int count, CRef *args)
 {
     int paloRoot;
     float tLocal;

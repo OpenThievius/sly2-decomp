@@ -13,7 +13,7 @@ struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 }
 /* Attaches the player to the first candidate, within reach, whose class has an attach kind. */
-int FAttachGroundTarget(ATTACH *pattach, int arg1, int arg2)
+extern "C" int FAttachGroundTarget(ATTACH *pattach, int arg1, int arg2)
 {
     int ctarget = B_003DD490.ctgt;
     for (int itarget = 0; itarget < ctarget; itarget++) {

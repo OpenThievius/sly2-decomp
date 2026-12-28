@@ -78,7 +78,7 @@ extern "C" s64 TickReadCount(CLOCK *clock);
 
 extern "C" SNDSYSTEM B_003DD040;
 
-void InitSndSystem()
+extern "C" void InitSndSystem()
 {
     snd_StartSoundSystem(2);
     func_00233048(SNDDRV_ID, 0L, 0L, 0L, 0L, 0L, 0L);
@@ -292,7 +292,7 @@ extern "C" void snd_ResolveBankXREFS();
 
 extern "C" int func_002322A0(int, int);
 
-void LoadSndBank(SNDSYSTEM *snd)
+extern "C" void LoadSndBank(SNDSYSTEM *snd)
 {
     if (snd->bank == 0) {
         CFileLocation location;
@@ -524,7 +524,7 @@ extern "C" PO *PpoSwFocus(SW *psw);
 
 extern "C" float GSmooth__FfffP3SMPPf(float, float, float, CLQ *, float *);
 
-void SetAmbSlotVolume(AMB *, int, float);
+extern "C" void SetAmbSlotVolume(AMB *, int, float);
 
 void UpdateSndMix(SNDSYSTEM *psm)
 {
@@ -718,7 +718,7 @@ static inline void ReleaseRef(STREAMAMB **ref) {
         (*ref)->Release();
 }
 
-void DequeueStream(SNDSYSTEM *snd, int id)
+extern "C" void DequeueStream(SNDSYSTEM *snd, int id)
 {
     STREAMAMB *taken;
     func_001FE478_1FE310(&taken, snd, id);
@@ -773,7 +773,7 @@ void **func_001FE478(void **out, SNDSYSTEM *stream, int id)
     return out;
 }
 
-void func_001FE5B8(SNDSYSTEM *psnd, unsigned mask, int on)
+extern "C" void func_001FE5B8(SNDSYSTEM *psnd, unsigned mask, int on)
 {
     if (on) psnd->field_0x68 |= mask;
     else psnd->field_0x68 &= ~mask;
@@ -841,7 +841,7 @@ extern "C" void StopAmb_1FE738(void *, float);
 
 extern "C" void func_00259B48_1FE738(void *, void *);
 
-void StopStream(SNDSYSTEM *stream)
+extern "C" void StopStream(SNDSYSTEM *stream)
 {
     if (stream->pambStream == 0)
         return;
@@ -886,7 +886,7 @@ extern "C" int FStreamPlaying(SNDSYSTEM *psnd, int id)
     return 0;
 }
 
-float TStream(SNDSYSTEM *psnd)
+extern "C" float TStream(SNDSYSTEM *psnd)
 {
     if (psnd->pambStream == 0)
         return 0.0f;

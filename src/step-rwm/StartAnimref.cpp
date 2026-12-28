@@ -12,7 +12,7 @@ void StartJumpAnim(struct JUMPANIM *pjumpanim, struct STEP *pso, s32 field_0x3C,
 void StartDirAnim(DIRANIMS *pdiranims, void *palo, int grfapl, DIRANIM *pdiranim);
 }
 
-void StartAnimref(float gStart, ANIMREF *ref, STEPGUARD *owner, int grf)
+extern "C" void StartAnimref(float gStart, ANIMREF *ref, STEPGUARD *owner, int grf)
 {
     switch (ref->kind) {
     case 0:

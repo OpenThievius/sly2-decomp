@@ -3,7 +3,7 @@
 extern "C" int FGoalAnimDone(void *);
 
 /* whether GoalSnapToPoint is done */
-int func_0017EAE8(GOALSNAPTOPOINT *pgoal) {
+extern "C" int func_0017EAE8(GOALSNAPTOPOINT *pgoal) {
     if ((GOAL_GUARD(pgoal)->grf & 1) != 0) {
         if (FGoalAnimDone(pgoal->pgoalChild) == 0) {
             return 0;

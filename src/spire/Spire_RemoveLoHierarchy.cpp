@@ -2,7 +2,7 @@
 #include "sw.h"
 #include "spire.h"
 extern SW B_003DD490;
-void RemoveDlEntry(DL *pdl, void *pv);
+extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 extern "C" {
 void RemoveLoHierarchy(SPIRE *pspire);
 struct DL;

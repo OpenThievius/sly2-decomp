@@ -4,7 +4,7 @@
 #include "pmfarg.h"
 extern const PMFCONSTANT RO_002A7630;
 extern char B_003DD490[];
-void QueueSwCallbackOnce(void *, void *, PMFARG, int);
+extern "C" void QueueSwCallbackOnce(void *, void *, PMFARG, int);
 
 void SetStgSwitchHitter(STGSWITCH *pstgswitch, LO *plo, int kind)
 {

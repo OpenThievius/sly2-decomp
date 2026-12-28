@@ -26,7 +26,7 @@ extern MENU B_002E6550, B_002E65A0, B_003DA4F0, B_003DA530;
 }
 
 /* closes every menu on the list, then resets the HUD and menu objects */
-void CGc_Shutdown(DL *list)
+extern "C" void CGc_Shutdown(DL *list)
 {
     DLI iterator;
     PushDli(&iterator, list);

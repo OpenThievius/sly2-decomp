@@ -110,7 +110,7 @@ extern "C" void UpdateCmLast(CM *pcm)
         pcm->sStereo = GSmooth__FfffP3SMPPf_14D478(pcm->sStereo, pcm->sStereoTarget, g_2dded0.field_0x10, D_002BD810, 0);
 }
 
-void bevy_camera_cm_14d650(CM *pcm)
+extern "C" void bevy_camera_cm_14d650(CM *pcm)
 {
     for (int icpr = 0; icpr < pcm->ccpr; icpr++)
         pcm->acpr[icpr].pcplcy->Reset();
@@ -961,7 +961,7 @@ extern "C" void SetCmFov(CM *pcm, f32 radFov)
     }
 }
 
-void func_0014F5F8(CM *pcm, f32 radFovTarget)
+extern "C" void func_0014F5F8(CM *pcm, f32 radFovTarget)
 {
     CPLCY *pcplcy = pcm->acpr[0].pcplcy;
     pcm->radFovTarget = radFovTarget;
@@ -977,7 +977,7 @@ extern "C" void SetCmNearClip(CM *pcm, f32 sNearClip)
 }
 
 /* sets the near clip, and saves it in the current policy */
-void bevy_camera_cm_14f630(CM *pcm, float sNearClip)
+extern "C" void bevy_camera_cm_14f630(CM *pcm, float sNearClip)
 {
     SetCmNearClip(pcm, sNearClip);
     CPLCY *pcplcy = pcm->acpr[0].pcplcy;
@@ -1025,7 +1025,7 @@ extern "C" void SetCmMrdRatio(CM *pcm, f32 rMrdRatio)
     RecalcCmFrustrum(pcm);
 }
 
-void JoltCm(CM *pcm, int nJolt)
+extern "C" void JoltCm(CM *pcm, int nJolt)
 {
     pcm->tJolt = g_2dded0.t;
     pcm->nJolt = nJolt;

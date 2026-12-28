@@ -9,8 +9,8 @@
 extern CM B_002DDF40;          /* the camera manager */
 extern float D_002BD450[4];    /* [0]: how far a point may move before the pass restarts */
 
-void AppendDlEntry(DL *pdl, void *pv);
-void RemoveDlEntry(DL *pdl, void *pv);
+extern "C" void AppendDlEntry(DL *pdl, void *pv);
+extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 extern "C" {
 PO *PpoSwFocusBase(SW *psw);
 struct LO;

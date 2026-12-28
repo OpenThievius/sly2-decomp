@@ -3,7 +3,7 @@
 #include "refsplice.h"
 extern "C" void DetonateGadgetObj(BASIC *, float radius);
 
-CRef RefCallDetonateGadgetObj(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallDetonateGadgetObj(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {1};
     float radius;

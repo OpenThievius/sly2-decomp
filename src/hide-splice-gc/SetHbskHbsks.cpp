@@ -9,7 +9,7 @@
 #include "rows3.h"
 #include "jt.h"
 
-void SetXfKind(SO *pso, XF *pxf, int kind);
+extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" {
 struct LO;
 void func_001A58D0(LO *plo, LO *ploParent, int grf);
@@ -30,7 +30,7 @@ extern QW g_2a2dd0;
 extern QW g_2be8f0;
 }
 
-void SetHbskHbsks(HBSK *phbsk, int hbsks)
+extern "C" void SetHbskHbsks(HBSK *phbsk, int hbsks)
 {
     ROWS3 mat;
     int hbsksOld = phbsk->hbsks;

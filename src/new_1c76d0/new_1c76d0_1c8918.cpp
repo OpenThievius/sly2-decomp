@@ -10,7 +10,7 @@
 #include "xf.h"
 #include "clock.h"
 
-void SetXfKind(SO *pso, XF *pxf, int kind);
+extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" {
 struct ASEGA;
 void ReleaseAsegaHandle(ASEGA **ppasega);

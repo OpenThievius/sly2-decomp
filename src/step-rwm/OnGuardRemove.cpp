@@ -5,12 +5,12 @@ extern "C" const float RO_002A8610;
 extern "C" int D_002C3CF0;
 void *memset(void *, int, unsigned int);
 extern "C" void func_001CB5D0();
-void ClearGuardPathMode(STEPGUARD *);
-void ClearGuardSensing(STEPGUARD *);
-void SetGuardMode(STEPGUARD *, int);
+extern "C" void ClearGuardPathMode(STEPGUARD *);
+extern "C" void ClearGuardSensing(STEPGUARD *);
+extern "C" void SetGuardMode(STEPGUARD *, int);
 extern "C" void func_00208540(STEPGUARD *, int);
 
-void OnGuardRemove(STEPGUARD *guard)
+extern "C" void OnGuardRemove(STEPGUARD *guard)
 {
     func_001CB5D0();
     ClearGuardPathMode(guard);

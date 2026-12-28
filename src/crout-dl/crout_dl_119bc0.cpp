@@ -23,7 +23,7 @@ struct CURSORHOLDER {
     u8 field_0x34; /* reader: func_00119BD0 passes its address as the list */
 };
 
-void func_00119BD0(CURSORHOLDER *self, void *owner)
+extern "C" void func_00119BD0(CURSORHOLDER *self, void *owner)
 {
     Vector_Init(self, owner);
     func_00256528(&self->field_0x34, self, (void *)func_00119BC8);

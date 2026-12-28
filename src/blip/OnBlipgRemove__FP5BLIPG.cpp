@@ -9,7 +9,7 @@ extern "C" void func_001A57A8(LO *lo);
 struct LO;
 extern "C" void func_001A53E0(LO *lo);
 struct DL;
-void AppendDlEntry(DL *pdl, void *pv);
+extern "C" void AppendDlEntry(DL *pdl, void *pv);
 
 /* Takes a particle system out of the world: detaches its chunks and queues it for deletion. */
 void OnBlipgRemove(BLIPG *blipg)

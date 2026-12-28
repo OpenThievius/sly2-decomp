@@ -14,7 +14,7 @@ static inline ALLOCREQ *Aligned(ALLOCREQ *preq)
 }
 /* Loads into scratch arrays of the largest size, then copies what was used into the world's memory. anode[-1] is a stage
    of its own, so the array is allocated and copied from one node before anode. */
-void LoadStgSwitchFromBrx(STGSWITCH *pstgsw, void *pbis)
+extern "C" void LoadStgSwitchFromBrx(STGSWITCH *pstgsw, void *pbis)
 {
     CSTACKFRAME frame;
     CStackFrame_Construct(&frame);

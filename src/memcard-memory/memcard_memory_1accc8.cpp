@@ -342,7 +342,7 @@ extern "C" void StartGameFromSave(void *);
 struct AMB;
 extern "C" AMB *NewEmitter(s32 sfxid);
 
-void SetEmitterUnpositioned(AMB *pamb, LO *palo);
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 
 /* A slot of the new game page: starts a game in an empty one; a slot in use only sounds the refusal. */
 extern "C" void func_001AD250(SLOTITEM *item)
@@ -572,7 +572,7 @@ extern "C" int NPercentCompleteSaveData(char *, SAVEDATA *);
 extern "C" int sprintf(char *, const char *, ...);
 
 /* The current game's episode and percentage; nothing on the title screen. */
-void FormatCompletion(char *text)
+extern "C" void FormatCompletion(char *text)
 {
     if (CGc_FFindScreen(&B_003DA530) == 0)
         sprintf(text, RO_002A6EC8, PchzStringFromId_1AD980(&B_003DD490_1AD980, SidEpisodeName(NEpisodeBest())),
@@ -585,7 +585,7 @@ extern "C" int func_001B0078(PAUSEMENU *);
 
 extern "C" char *strcpy(char *, const char *);
 
-const char *PchzStringFromId(SW *, int);
+extern "C" const char *PchzStringFromId(SW *, int);
 
 /* the save variable "dt" of one slot: zero for an empty one */
 static inline float SlotPlayTime_1ADA20(int index)
@@ -595,7 +595,7 @@ static inline float SlotPlayTime_1ADA20(int index)
 }
 
 /* The prompt for the slot the menu's top page points at: one text per page kind, chosen by whether the slot holds a game */
-void func_001ADA20(char *text)
+extern "C" void func_001ADA20(char *text)
 {
     if (func_001B0108(&B_003D9ED0) == 0)
         return;
@@ -639,7 +639,7 @@ char *PchzStringFromId_1ADBB8(SW *, int);
 extern "C" char *strcpy_1ADBB8(char *, const char *);
 
 /* Text 0x40 and an end string, on a slot page only. */
-void func_001ADBB8(char *text)
+extern "C" void func_001ADBB8(char *text)
 {
     int pageKind = func_001B0078_1ADBB8(&B_003D9ED0_1ADBB8);
     switch (pageKind) {
@@ -720,7 +720,7 @@ void Menu_Reset(MENU *);
 void Menu_ResetState(MENU *);
 MENU *Menu_Construct(MENU *);
 }
-void BusyMenu_Update(MENU *);
+extern "C" void BusyMenu_Update(MENU *);
 
 struct BUSYMENU : MENU {
     HOST_MENU_SHARED_SLOTS
@@ -739,13 +739,13 @@ extern "C" MENU *BusyMenu_Construct(MENU *menu) {
 }
 #endif
 
-void BusyMenu_Show(MENU *menu)
+extern "C" void BusyMenu_Show(MENU *menu)
 {
     if (menu->pblot)
         menu->pblot->Select(-1);
 }
 
-void BusyMenu_Hide(MENU *menu)
+extern "C" void BusyMenu_Hide(MENU *menu)
 {
     if (menu->pblot)
         menu->pblot->Hide();
@@ -767,7 +767,7 @@ extern "C" void BusyMenu_Hide_1ADEE8(MENU *);
 int FMemcardThreadValid(MEMCARD *);
 
 /* Hides the menu once the card's thread is done, but not before it has shown for a second. */
-void BusyMenu_Update(MENU *menu)
+extern "C" void BusyMenu_Update(MENU *menu)
 {
     Menu_Update(menu);
     BLOT *blot = menu->pblot;

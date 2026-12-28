@@ -12,7 +12,7 @@ float RadNormalize(float);
 extern "C" CLQ D_002C3C80;
 extern "C" LM g_2bbb60;
 
-void UpdateStep(STEP *pstep)
+extern "C" void UpdateStep(STEP *pstep)
 {
     UpdateSo(pstep);
     UpdateStepPhys(pstep);

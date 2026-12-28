@@ -20,9 +20,9 @@ extern "C" s128 PosLoWorld(LO *plo);
 
 extern "C" int FFindDlEntry(DL *, void *);
 
-void AppendDlEntry(DL *pdl, void *pv);
+extern "C" void AppendDlEntry(DL *pdl, void *pv);
 
-void RemoveDlEntry(DL *pdl, void *pv);
+extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 
 extern "C" void func_00148300(SW *, LO *);
 
@@ -108,6 +108,6 @@ void StaticInitSwSlotheaps_3(s32 initialize, s32 priority) {
     }
 }
 
-void StaticInitSwSlotheaps_3_thunk(void) {
+extern "C" void StaticInitSwSlotheaps_3_thunk(void) {
     StaticInitSwSlotheaps_3(1, 0xFFFF);
 }

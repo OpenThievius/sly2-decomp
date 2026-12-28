@@ -2,8 +2,8 @@
 #include "stepguard.h"
 #include "goals.h"
 #include "sly2.h"
-s32 GoalFollowCrv_FBlocked(GOAL *pgoalFollow);
-s32 GoalGoto_FBlocked(GOALGOTO *pgoal)
+extern "C" s32 GoalFollowCrv_FBlocked(GOAL *pgoalFollow);
+extern "C" s32 GoalGoto_FBlocked(GOALGOTO *pgoal)
 {
     switch (pgoal->state) {
     case GOALGOTOSTATE_FollowPath:

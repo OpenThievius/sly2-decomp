@@ -3,7 +3,7 @@
 #include "refsplice.h"
 extern "C" void JoltCm(void *, int nJolt);
 
-CRef RefCallJoltCm(void *self, int count, CRef *args)
+extern "C" CRef RefCallJoltCm(void *self, int count, CRef *args)
 {
     int aotyp[1] = {0x1004};
     int nJolt;

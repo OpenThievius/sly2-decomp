@@ -19,7 +19,7 @@ extern void *D_002C0E10[28];
 }
 
 // SetDprizeCharmDprizes: a charm is collected only while the player is available, and heals it
-void func_001C68F0(DPRIZECHARM *pcharm, int dprizes)
+extern "C" void func_001C68F0(DPRIZECHARM *pcharm, int dprizes)
 {
     if (pcharm->dprizes == dprizes) return;
     switch (dprizes) {

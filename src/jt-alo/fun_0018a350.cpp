@@ -6,7 +6,7 @@ void func_00141588(SLY *, QW *);
 struct LO;
 s128 PosLoWorld(LO *plo);
 }
-void func_0018A350(SLY *psly, QW *ppos)
+extern "C" void func_0018A350(SLY *psly, QW *ppos)
 {
     switch (psly->jts) {
     case 3:

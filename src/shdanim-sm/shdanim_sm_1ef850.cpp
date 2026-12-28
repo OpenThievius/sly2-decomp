@@ -41,7 +41,7 @@ extern MATRIX4 g_2ddfa0;
 #define g_2ddfa0 (B_002DDF40.mat)
 #endif
 
-void bevy_gfx_screen_C2d9500_v15(PO *ppo, float dt)
+extern "C" void bevy_gfx_screen_C2d9500_v15(PO *ppo, float dt)
 {
     UpdateSo(ppo, dt);
     VECTORQUAD pos;

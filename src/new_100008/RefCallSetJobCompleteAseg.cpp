@@ -6,7 +6,7 @@ struct BASIC;
 extern "C" void SetJobCompleteAseg(BASIC *, int, int, int);
 extern const ARGTYPES<3> RO_002A3B88;
 
-CRef RefCallSetJobCompleteAseg(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallSetJobCompleteAseg(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<3> aotyp = RO_002A3B88;
     int arg0;

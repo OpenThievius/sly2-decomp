@@ -6,7 +6,7 @@ struct BASIC;
 extern "C" void SetAloInteract(BASIC *, int, int);
 extern const ARGTYPES<2> RO_002A3A78;
 
-CRef RefCallSetAloInteract(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallSetAloInteract(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3A78;
     int mask;

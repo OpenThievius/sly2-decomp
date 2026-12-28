@@ -5,7 +5,7 @@ extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 extern "C" int D_002BC9D0[4];
 
 /* Whether neither the object nor any of its parents is of one of the four classes of D_002BC9D0. */
-int func_0013B1C8(int arg0, LO *plo)
+extern "C" int func_0013B1C8(int arg0, LO *plo)
 {
     while (plo) {
         for (unsigned icid = 0; icid < 4; icid++) {

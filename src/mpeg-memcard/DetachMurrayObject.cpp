@@ -4,7 +4,7 @@
 #include "clock.h"
 struct XF;
 extern "C" void func_0012E460(void *);
-void SetXfKind(SO *pso, XF *pxf, int kind);
+extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" void SetSoNoXpsAll(SO *, int);
 struct LO;
 extern "C" void func_001A58D0(LO *plo, LO *ploParent, int grf);

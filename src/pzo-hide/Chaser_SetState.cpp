@@ -2,7 +2,7 @@
 #include "pzo_hide.h"
 extern "C" void func_0017F4C0(SOHIT *, ANIMENTRY *);
 
-void Chaser_SetState(CHASER *chaser, int state)
+extern "C" void Chaser_SetState(CHASER *chaser, int state)
 {
     int stateOld = chaser->state;
     if (stateOld == state)

@@ -5,7 +5,7 @@ struct BASIC;
 extern "C" void SetVolbtnRsmg(BASIC *, int, int, int, int);
 extern const struct B16 { char b[16]; } RO_002A3BF8;
 
-CRef func_00105440(BASIC *object, int count, CRef *args)
+extern "C" CRef func_00105440(BASIC *object, int count, CRef *args)
 {
     int a;
     int b;

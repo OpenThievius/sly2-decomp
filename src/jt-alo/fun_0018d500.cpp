@@ -4,7 +4,7 @@
 extern "C" int FActiveCplcy(void *);
 extern char B_002DE2E0[];
 
-int func_0018D500(JT *pjt)
+extern "C" int func_0018D500(JT *pjt)
 {
     int result = 1;
     if (pjt->binocState == 1) {

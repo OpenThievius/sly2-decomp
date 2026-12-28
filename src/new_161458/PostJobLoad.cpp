@@ -5,7 +5,7 @@
 #include "job.h"
 extern SW B_003DD490;
 struct LO;
-void PostLoLoad(LO *plo);
+extern "C" void PostLoLoad(LO *plo);
 extern "C" s32 FIsCurrentJob(struct JOB *p);
 extern "C" int FJobRunning(JOB *);
 struct TASKTOGGLE;
@@ -14,7 +14,7 @@ extern "C" void ApplyTaskAnims(JOB *pjob, s32 state, s32 canim, ANIMREC *aanim, 
 extern "C" int PvFindSaveVar(void *, void *, SAVEDATA *);
 struct LO;
 extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
-void PostJobLoad(JOB *job)
+extern "C" void PostJobLoad(JOB *job)
 {
     PostLoLoad(job);
     if (!FIsCurrentJob(job) && FJobRunning(job)) {

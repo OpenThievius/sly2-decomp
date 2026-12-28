@@ -53,9 +53,9 @@ void ChooseJtSmashTarget(JT *pjt);
 void FixStepAngularVelocity(STEP *pstep);
 float TFindAsegLabel(ASEG *paseg, OID oid);
 
-void SetXfKind(SO *pso, XF *pxf, int kind);
-void SetEmitterUnpositioned(AMB *pamb, LO *palo);
-void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
+extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
+extern "C" void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
 extern "C" {
 QW ComputePolarOffset(float rad, float sXY, float sZ);
 QW PosLoWorld(LO *plo);

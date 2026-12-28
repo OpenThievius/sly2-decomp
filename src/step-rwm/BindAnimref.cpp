@@ -16,7 +16,7 @@ void *func_0020C010(u32 cb);
 void func_0020BD78(JUMPANIM *);
 }
 
-void BindAnimref(ANIMREF *ref, STEPGUARD *owner)
+extern "C" void BindAnimref(ANIMREF *ref, STEPGUARD *owner)
 {
     switch (ref->kind) {
     case 3:

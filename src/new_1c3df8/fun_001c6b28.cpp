@@ -2,7 +2,7 @@
 #include "dprize.h"
 
 struct AMB;
-void SetEmitterUnpositioned(AMB *pamb, LO *palo);
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
 struct AMB;
 AMB *NewEmitter(s32 sfxid);
@@ -11,7 +11,7 @@ void SetDprizeDprizes(DPRIZE *, int);
 }
 
 // SetDprizeKeyDprizes: collecting the key asks its task for state 2
-void func_001C6B28(DPRIZEKEY *pkey, int dprizes)
+extern "C" void func_001C6B28(DPRIZEKEY *pkey, int dprizes)
 {
     if (pkey->dprizes != dprizes) {
         if (dprizes == DPRIZES_COLLECTED) {

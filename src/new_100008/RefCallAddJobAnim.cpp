@@ -5,7 +5,7 @@ struct OBJ;
 extern "C" const ARGTYPES<5> RO_002A3FE8;
 extern "C" void AddJobAnim(OBJ *, int state, int oid, int oidSel, int oidAnim, int levelRow);
 
-CRef RefCallAddJobAnim(OBJ *object, int count, CRef *args)
+extern "C" CRef RefCallAddJobAnim(OBJ *object, int count, CRef *args)
 {
     ARGTYPES<5> aotyp = RO_002A3FE8;
     int state;

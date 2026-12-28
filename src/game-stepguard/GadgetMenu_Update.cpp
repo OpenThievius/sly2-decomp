@@ -5,7 +5,7 @@
 #include "jt.h"
 struct AMB;
 
-void SetEmitterUnpositioned(AMB *pamb, LO *palo);
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
 extern int D_002C3258[];
 extern SW B_003DD490;

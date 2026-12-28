@@ -25,7 +25,7 @@ extern "C" CLOCK g_2dded0;
 #endif
 
 /* The movie's display thread: for each decoded picture it uploads it, draws it with its subtitle and shows it for the fields it lasts. */
-void MpegDisplayThread()
+extern "C" void MpegDisplayThread()
 {
 #ifdef VERSION_EU
     int cframe = 0;

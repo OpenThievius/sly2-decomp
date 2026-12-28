@@ -3,7 +3,7 @@
 extern "C" void InitCrv(void *);
 extern "C" void bevy_player_p6_182c70(struct MEMBER *member);
 
-void AttachCrv_Init(ATTACHCRV *attach)
+extern "C" void AttachCrv_Init(ATTACHCRV *attach)
 {
     InitCrv(attach);
     bevy_player_p6_182c70(&attach->member);

@@ -3,7 +3,7 @@
 #include "goals.h"
 extern "C" void func_001EEF68(GOALREACT *);
 extern "C" void AddGuardSgs(void *, int);
-void func_001753D8(GOALREACT *pgoal)
+extern "C" void func_001753D8(GOALREACT *pgoal)
 {
     func_001EEF68(pgoal);
     AddGuardSgs(pgoal->pstep, 0x18);

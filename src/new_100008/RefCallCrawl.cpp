@@ -4,7 +4,7 @@
 extern "C" const ARGTYPES<5> RO_002A3D48;
 extern "C" void AddSeqRecordCrawl(BASIC *, int, int fAsync, int, float, float);
 
-CRef RefCallCrawl(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallCrawl(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<5> aotyp = RO_002A3D48;
     int arg0;

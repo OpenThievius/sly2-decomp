@@ -7,7 +7,7 @@ extern "C" char D_002BE810[];
 extern "C" MATRIX3Q LoadRotateMatrixRad(float, QW);
 extern "C" void AccelSoTowardMatSmooth__FP2SOfP7MATRIX3P3SMP(MOUNT *, MATRIX3Q *, void *);
 extern "C" void AccelSoTowardPosSpring(MOUNT *, QW, void *, QW, void *);
-void Mount_AccelToward(MOUNT *mount)
+extern "C" void Mount_AccelToward(MOUNT *mount)
 {
     if (mount->state != 3) {
         MATRIX3Q copy;

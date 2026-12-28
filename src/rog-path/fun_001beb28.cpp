@@ -6,7 +6,7 @@
 #include "sw.h"
 extern SW B_003DD490;
 #endif
-void AppendDlEntry(DL *pdl, void *pv);
+extern "C" void AppendDlEntry(DL *pdl, void *pv);
 extern "C" {
 #ifdef __mips__
 extern ROGWINDOW B_003E1A78[];
@@ -21,7 +21,7 @@ extern char B_003DD4BC[];
 struct LO;
 s32 FIsLoInWorld(LO *lo);
 }
-ROGWINDOW *func_001BEB28(RTALO *alo)
+extern "C" ROGWINDOW *func_001BEB28(RTALO *alo)
 {
     if (alo->pwindow == 0) {
         for (unsigned iwindow = 0; iwindow < 2; iwindow++) {

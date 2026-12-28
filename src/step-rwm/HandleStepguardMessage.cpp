@@ -8,7 +8,7 @@ extern "C" void HandlePoMessage(PO *ppo, int msgid, void *pv);
 extern "C" void SetGuardDamageSource(GUARDDAMAGE *, SRC_DAMAGE *);
 extern "C" void GoalStack_HandleMessage(GOALSTACK *, int, MSGARGS *);
 
-void HandleStepguardMessage(STEPGUARD *pstepguard, int msg, MSGARGS *pargs)
+extern "C" void HandleStepguardMessage(STEPGUARD *pstepguard, int msg, MSGARGS *pargs)
 {
     HandlePoMessage(pstepguard, msg, pargs);
     switch (msg) {

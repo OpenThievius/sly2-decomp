@@ -1,5 +1,5 @@
 #include "fbsprite.h"
-void func_002185D0(SPRITE *sprite)
+extern "C" void func_002185D0(SPRITE *sprite)
 {
     if (sprite->fRoot) func_002185F8(sprite, 0, 0);
 }

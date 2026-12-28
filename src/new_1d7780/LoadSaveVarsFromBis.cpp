@@ -14,7 +14,7 @@ void ReadBufferedStreamBytes(Bis *, int, void *);
 void ValidateSaveData(SAVEVARS *, SAVEDATA *);
 }
 
-void LoadSaveVarsFromBis(SAVEVARS *vars, Bis *bis)
+extern "C" void LoadSaveVarsFromBis(SAVEVARS *vars, Bis *bis)
 {
     int csym = ReadBufferedU16(bis);
     InitSymtab(&vars->symtab, csym);

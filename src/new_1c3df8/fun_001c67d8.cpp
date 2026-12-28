@@ -2,7 +2,7 @@
 extern "C" void InitDprize(DPRIZE *);
 
 // InitDprizeCharm
-void func_001C67D8(DPRIZECHARM *pcharm)
+extern "C" void func_001C67D8(DPRIZECHARM *pcharm)
 {
     InitDprize(pcharm);
     pcharm->field_0x1D8 = 45.0f;

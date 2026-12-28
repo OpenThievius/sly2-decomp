@@ -15,7 +15,7 @@ static inline float GLimitLm(LM *plm, float g)
         g = gMax;
     return g;
 }
-void SetEmitterUnpositioned(AMB *pamb, LO *palo);
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
 extern CLQ D_FLT_002C3EA0;
 extern LM D_FLT_002C3EB0;

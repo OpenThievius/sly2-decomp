@@ -48,9 +48,9 @@ extern QW RO_002A2DE0;
 extern QW g_2a2da0;
 extern QW g_2a2dc0;
 }
-void func_001C6BD0(DPRIZE *, QW, QW, float, float);
+extern "C" void func_001C6BD0(DPRIZE *, QW, QW, float, float);
 int func_001C6CE8(SW *, int, int, DPRIZE **);
-int func_001C6DE8(QW, float, float, float, int, GEOM **, QW *);
+extern "C" int func_001C6DE8(QW, float, float, float, int, GEOM **, QW *);
 
 static inline void *PvAllocStack(int cb)
 {

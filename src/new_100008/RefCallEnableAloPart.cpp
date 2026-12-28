@@ -3,7 +3,7 @@
 #include "refsplice.h"
 extern "C" void func_001F6AC8(BASIC *, int alo);
 
-CRef RefCallEnableAloPart(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallEnableAloPart(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {6};
     int alo;

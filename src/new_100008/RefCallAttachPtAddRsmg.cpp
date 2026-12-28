@@ -4,7 +4,7 @@
 extern "C" void AttachPt_FAddRsmg(BASIC *, int, int, int);
 extern const ARGTYPES<3> RO_002A3B88;
 
-CRef RefCallAttachPtAddRsmg(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallAttachPtAddRsmg(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<3> aotyp = RO_002A3B88;
     int arg0;

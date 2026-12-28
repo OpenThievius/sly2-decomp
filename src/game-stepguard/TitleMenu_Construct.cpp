@@ -27,7 +27,7 @@ void Menu_Reset(MENU *);
 void TitleMenu_SetDirection(MENU *, s32);
 void Menu_ResetState(MENU *);
 }
-void TitleMenu_Update(MENU *);
+extern "C" void TitleMenu_Update(MENU *);
 
 /* A host's TitleMenu: a real class, its vtable emitted by the compiler (src/data holds retail's). TitleMenu_Update still reads the memory card and
    pause menus through the flat PAUSEMENU, which a host cannot use until that class is typed. */

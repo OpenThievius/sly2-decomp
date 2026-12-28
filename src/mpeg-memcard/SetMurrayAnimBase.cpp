@@ -8,7 +8,7 @@ struct JMP;
 extern "C" void *func_0019C870(JMP *pjmp, int *pgrf);
 extern "C" void func_00203D00(STEP *pstep, GEOM *pgeomSource, int fRecompute);
 
-void SetMurrayAnimBase(MURRAY *self)
+extern "C" void SetMurrayAnimBase(MURRAY *self)
 {
     int secondary = 0;
     GEOM *paseg;

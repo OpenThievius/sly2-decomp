@@ -4,7 +4,7 @@
 extern "C" const ARGTYPES<4> RO_002A3C78;
 extern "C" void AddSeqRecordCallAnimation(BASIC *, int, int, int fAsync, int);
 
-CRef RefCallCallAnimation(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallCallAnimation(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<4> aotyp = RO_002A3C78;
     int arg0;

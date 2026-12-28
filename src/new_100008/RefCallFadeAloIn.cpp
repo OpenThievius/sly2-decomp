@@ -3,7 +3,7 @@
 #include "refsplice.h"
 extern "C" void FadeAloIn(BASIC *, float dt);
 
-CRef RefCallFadeAloIn(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallFadeAloIn(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {1};
     float dt;

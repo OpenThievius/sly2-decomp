@@ -12,7 +12,7 @@ extern "C" int FFindPathzoneCrv(void *, QW, QW, CRV *);
 extern "C" void MeasureCrv(CRV *);
 extern "C" void GoalFollowCrv_SetCrv(GOALFOLLOWCRV *, CRV *, int);
 
-void GoalGotoPos_SetPos(GOALGOTOPOS *pgoal, QW posGoal)
+extern "C" void GoalGotoPos_SetPos(GOALGOTOPOS *pgoal, QW posGoal)
 {
     pgoal->posGoal = posGoal;
     if (pgoal->pgoalChild == 0)

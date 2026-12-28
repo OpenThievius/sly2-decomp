@@ -6,7 +6,7 @@
 #include "geom.h"
 #include "step.h"
 extern "C" void FindClosestPointOnSegment(QW pos, QW posA, QW posB, VECTOR *pposClosest, float *pu, float *pdist);
-long bevy_physics_motor_2048c8(STEP *pstep, QW pos, GEOM *pgeom, GEOMSURF *psurfStart)
+extern "C" long bevy_physics_motor_2048c8(STEP *pstep, QW pos, GEOM *pgeom, GEOMSURF *psurfStart)
 {
     struct Locals { GEOMSURF *apsurf[0x20]; VECTOR posClosest; float dist; } l;
     float reach = pstep->zHullLowest - pstep->vecLocal.z;

@@ -10,7 +10,7 @@ struct ASEGBL;
 extern "C" void ReblendAsegbl(ASEGBL *pasegbl);
 extern "C" SVT *func_0020BB48(RUNBL *);
 extern "C" QW CalculateBlrunV(RUNBLEND *);
-void SetRunBlendU(RUNBL *prunbl, float u)
+extern "C" void SetRunBlendU(RUNBL *prunbl, float u)
 {
     if (prunbl->abl[1].paseg == 0) {
         prunbl->abl[1].w = 0.0f;

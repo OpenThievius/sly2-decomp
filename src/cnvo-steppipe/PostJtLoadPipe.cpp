@@ -9,7 +9,7 @@ struct SO;
 ASEGCHN *PchnFindAseg(ASEG *paseg, SO *pso, int dof, int fStripOnly);
 void EnsureAsegBlendDynamic(void *, int, int, void *, int, void *, void *, void *);
 }
-void PostJtLoadPipe(JTPIPEBLEND *ppipe)
+extern "C" void PostJtLoadPipe(JTPIPEBLEND *ppipe)
 {
     float posStart[4];
     float posEnd[4];

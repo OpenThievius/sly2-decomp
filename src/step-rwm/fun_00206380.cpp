@@ -8,7 +8,7 @@ extern "C" int FIgnoreSoIntersection(SO *a, SO *b);
 extern "C" int FIsGuardInSgs(STEPGUARD *, int);
 extern "C" GOAL *GoalStack_PgoalFind(GOALSTACK *, int);
 extern "C" int IMax(int, int);
-int func_00206380(STEPGUARD *pguard, SO *pso)
+extern "C" int func_00206380(STEPGUARD *pguard, SO *pso)
 {
     int result = FIgnoreSoIntersection(pguard, pso);
     if (FIsGuardInSgs(pguard, 7)) {

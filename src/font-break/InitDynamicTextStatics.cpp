@@ -125,7 +125,7 @@ extern const DYNTEXT RO_002A9210;
 extern const DYNTEXT RO_002A9220;
 extern const DYNTEXT RO_002A9230;
 
-void InitDynamicTextStatics(int init, int prio)
+extern "C" void InitDynamicTextStatics(int init, int prio)
 {
     if (prio == 0xFFFF && init) {
         InitArena(&B_003E1C70, 0x60000, B_003E21A0);

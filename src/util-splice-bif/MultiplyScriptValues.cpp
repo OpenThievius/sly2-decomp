@@ -65,7 +65,7 @@ static inline void MultiplyQuadratic(CLQ *quadratic, float factor)
 
 // Script built-in: arguments[0] times each value of the list arguments[1]. A number multiplies numbers, vectors, matrices, quadratics and ranges, in
 // either order; a matrix also multiplies points and matrices. A product of ints stays an int.
-CRef MultiplyScriptValues(int count, CRef *arguments)
+extern "C" CRef MultiplyScriptValues(int count, CRef *arguments)
 {
     CRef result;
     result.m_tagk = TAGK_Nil;

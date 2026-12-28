@@ -1,5 +1,5 @@
 #include "guard.h"
-void func_0020CE40(FALLCHECK *pfallcheck)
+extern "C" void func_0020CE40(FALLCHECK *pfallcheck)
 {
     pfallcheck->state = -1;
     pfallcheck->fEnabled = 1;

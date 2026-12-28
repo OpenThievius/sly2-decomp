@@ -10,11 +10,11 @@
 
 extern SW B_003DD490;
 extern "C" const PMFCONSTANT RO_002A7840;
-void func_001F4FB0(SO *, XP *, int);
+extern "C" void func_001F4FB0(SO *, XP *, int);
 extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
-void QueueSwCallbackOnce(void *, SO *, PMFARG, sptr);
+extern "C" void QueueSwCallbackOnce(void *, SO *, PMFARG, sptr);
 
-void AdjustVehicleNewXp(SO *pvehicle, XP *pcontact, int side)
+extern "C" void AdjustVehicleNewXp(SO *pvehicle, XP *pcontact, int side)
 {
     func_001F4FB0(pvehicle, pcontact, side);
     SO *plo = pcontact->axpd[1 - side].psoRoot;

@@ -240,7 +240,7 @@ static inline int RteKind(s64 word) { return (int)((word << 28) >> 60); }
 
 static inline int RteRecordKind(s64 word) { return (int)((word << 14) >> 58); }
 
-void RenderGlobsetTree(void *pstack, GLOBSET *pglobset)
+extern "C" void RenderGlobsetTree(void *pstack, GLOBSET *pglobset)
 {
     LO *aploDeferred[0x200];
     int cploDeferred;
@@ -469,7 +469,7 @@ extern "C" void AddAloToRenderTree(SO *pso)
 extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 
 // A new node with all four entries free.
-RTB *AllocRenderTreeNode()
+extern "C" RTB *AllocRenderTreeNode(SW *)
 {
     ALLOCREQ request;
     request.cb = 0x80;
@@ -478,8 +478,6 @@ RTB *AllocRenderTreeNode()
     node->arte[0].bits.kind = node->arte[1].bits.kind = node->arte[2].bits.kind = node->arte[3].bits.kind = -1;
     return node;
 }
-
-extern "C" RTB *AllocRenderTreeNode(SW *);
 
 extern "C" float g_2a7870;
 

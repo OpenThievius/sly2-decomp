@@ -4,7 +4,7 @@
 extern "C" void func_001BBD48(BASIC *, int, int);
 extern const ARGTYPES<2> RO_002A3C08;
 
-CRef RefCallAddStgActionPostJob(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallAddStgActionPostJob(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3C08;
     int arg0;

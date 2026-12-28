@@ -35,7 +35,7 @@ void snd_SetMasterVolume(int a0, int a1);
 int snd_StreamSafeCdSync(int);
 }
 
-AlarmSlot *func_00239EF0(AlarmSlot *node);
+extern "C" AlarmSlot *func_00239EF0(AlarmSlot *node);
 
 #ifdef __cplusplus
 /* Functions that several sources call. */

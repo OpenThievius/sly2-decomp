@@ -6,7 +6,7 @@ struct BASIC;
 extern "C" const ARGTYPES<2> RO_002A3EB8;
 extern "C" void func_001424E0(BASIC *, int, int, int);
 
-CRef RefCallSetJtAttachC_1424e0(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallSetJtAttachC_1424e0(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3EB8;
     int request;

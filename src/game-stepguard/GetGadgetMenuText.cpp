@@ -14,9 +14,9 @@ extern "C" char *strcpy(char *, const char *);
 struct PO;
 extern "C" PO *PpoSwFocusBase(SW *psw);
 extern "C" int IslotJtGadget(void *, int);
-const char *PchzStringFromId(void *, int);
+extern "C" const char *PchzStringFromId(void *, int);
 
-void GetGadgetMenuText(char *pchz)
+extern "C" void GetGadgetMenuText(char *pchz)
 {
     char achzHint[0x100];
     const char *pchzDesc;

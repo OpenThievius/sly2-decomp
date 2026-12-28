@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "pzo_hide.h"
 
-void RemoveDlEntry(DL *pdl, void *pv);
-void AppendDlEntry(DL *pdl, void *pv);
+extern "C" void RemoveDlEntry(DL *pdl, void *pv);
+extern "C" void AppendDlEntry(DL *pdl, void *pv);
 extern "C" void bevy_camera_follow_activity(void *, int, void *);
 extern "C" char B_002DEB30[];
 
-void Swarm_SetRiderState(SWARM *swarm, SWARMRIDER *rider, int state)
+extern "C" void Swarm_SetRiderState(SWARM *swarm, SWARMRIDER *rider, int state)
 {
     if (state != rider->state) {
         rider->state = state;

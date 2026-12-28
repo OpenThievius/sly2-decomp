@@ -1,5 +1,5 @@
 #include "blot.h"
-void JobBlot_AddRequiredJob(JOBBLOT *blot, int job)
+extern "C" void JobBlot_AddRequiredJob(JOBBLOT *blot, int job)
 {
     unsigned ctask = blot->ctaskRequired;
     if (ctask < 16) {

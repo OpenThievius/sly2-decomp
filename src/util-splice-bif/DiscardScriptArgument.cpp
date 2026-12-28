@@ -2,7 +2,7 @@
 #include "cref.h"
 
 // Script built-in: does nothing. No value.
-CRef *DiscardScriptArgument(CRef *result)
+extern "C" CRef *DiscardScriptArgument(CRef *result)
 {
     CRef unused;
     unused.m_tagk = TAGK_Nil;

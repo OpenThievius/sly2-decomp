@@ -116,7 +116,7 @@ void CloneBspc(GEOMBSP *src, BSPC *srcBspc, GEOMBSP *dst, BSPC *dstBspc)
 
 struct PLANE_119308 { float x, y, z; int w; };
 
-void BuildPlane(PLANE_119308 *pplane, QW pos0, QW pos1, QW pos2)
+extern "C" void BuildPlane(PLANE_119308 *pplane, QW pos0, QW pos1, QW pos2)
 {
     VECTORQUAD normal;
     QW edge0 = VectorSub(pos1, pos0);

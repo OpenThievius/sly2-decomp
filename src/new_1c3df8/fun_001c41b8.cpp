@@ -2,7 +2,7 @@
 #include "lo.h"
 #include "cref.h"
 
-int func_001C41B8(BASIC *pbasic)
+extern "C" int func_001C41B8(BASIC *pbasic)
 {
     int fResult = 1;
     CRef ref;

@@ -4,7 +4,7 @@
 extern "C" float D_FLT_002BE884;
 extern "C" void Swarm_SetRiderState(void *, void *, int);
 
-void Swarm_UpdateRiderState(void *pswarm, void *prider)
+extern "C" void Swarm_UpdateRiderState(void *pswarm, void *prider)
 {
     SWARMRIDER *rider = (SWARMRIDER *)prider;
     int state;

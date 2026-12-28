@@ -32,7 +32,7 @@ extern JOY B_002DFC00;
 extern char B_003DA0F0;
 }
 
-void UpdateJt(JT *pjt, float dt)
+extern "C" void UpdateJt(JT *pjt, float dt)
 {
     UpdateStep((STEP *)pjt);
     UpdateJtGadgets(pjt);

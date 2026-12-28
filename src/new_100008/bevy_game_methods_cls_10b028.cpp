@@ -3,7 +3,7 @@
 #include "jt.h"
 #include "refsplice.h"
 
-CRef bevy_game_methods_cls_10b028(JT *object, int count, CRef *args)
+extern "C" CRef bevy_game_methods_cls_10b028(JT *object, int count, CRef *args)
 {
     int aotyp[1] = {0x1057};
     int mode;

@@ -414,7 +414,7 @@ extern "C" void func_001A4478(SW *psw, MATRIX4 *pmat, RO *pro)
 
 extern "C" void RebuildLight(LIGHT *light);
 
-void func_001A4AD8(void *unused, int clight, LIGHT **pplight, LIGHTLIST *plist)
+extern "C" void func_001A4AD8(void *unused, int clight, LIGHT **pplight, LIGHTLIST *plist)
 {
     int ilight = 0;
     plist->pstart = g_2dea28.pwCur;

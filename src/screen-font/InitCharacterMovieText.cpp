@@ -11,7 +11,7 @@
 extern SW B_003DD490;
 
 // Constructs the text a movie's text character shows.
-CMOVIETEXT *InitCharacterMovieText(CMOVIETEXT *movieText, int text, TEXTCHARACTER *character, char *drawContext)
+extern "C" CMOVIETEXT *InitCharacterMovieText(CMOVIETEXT *movieText, int text, TEXTCHARACTER *character, char *drawContext)
 {
     SHAPEPARAM param = *(SHAPEPARAM *)drawContext;
     movieText->text = (u8 *)text;

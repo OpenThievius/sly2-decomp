@@ -3,7 +3,7 @@
 #include "murray.h"
 #include "clock.h"
 #include "runblend.h"
-void SetXfKind(SO *pso, XF *pxf, int kind);
+extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" {
 void ResetRunBlendFootsteps(RUNBLEND *prunbl);
 void RetractAsegaHandle(ASEGA **ppasega);

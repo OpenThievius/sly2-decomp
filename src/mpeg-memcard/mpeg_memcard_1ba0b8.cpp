@@ -34,7 +34,7 @@ extern "C" void func_001BA0B8(ZONEGUARD *pguard)
 
 struct O { int unknown; int cid; };
 
-int CidGetBasic(int);
+extern "C" int CidGetBasic(int);
 
 /* the pick filter: keeps the stage switches */
 int func_001BA100(void *unused, O *ppick) {

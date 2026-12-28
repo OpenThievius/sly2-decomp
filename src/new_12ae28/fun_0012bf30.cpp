@@ -4,7 +4,7 @@
 #include "acr.h"
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 
-void func_0012BF30(ACRAXIS *pacr, BufferedStream *pbis)
+extern "C" void func_0012BF30(ACRAXIS *pacr, BufferedStream *pbis)
 {
     int ikey;
     pbis->ReadVector3((VECTOR *)pacr->adefault);

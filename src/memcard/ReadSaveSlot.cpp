@@ -20,7 +20,7 @@ enum {
 };
 
 /* Reads a slot's file when it is an ordinary file of a save's size. */
-int ReadSaveSlot(SAVE *save, SLOT *slot)
+extern "C" int ReadSaveSlot(SAVE *save, SLOT *slot)
 {
     char path[SAVE_PATH_SIZE];
     memset(slot, 0, sizeof(SLOT));

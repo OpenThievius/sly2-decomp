@@ -2,7 +2,7 @@
 #include "slotso.h"
 #include "xf.h"
 #include "bis.h"
-void SetXfKind(SO *pso, XF *pxf, int kind);
+extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" {
 void CSo_LoadFromBrx(SO *pso, BufferedStream *pbis);
 void ResolveSlotSoAsegs(SLOTSO *pso);

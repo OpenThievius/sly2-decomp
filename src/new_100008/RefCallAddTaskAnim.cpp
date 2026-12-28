@@ -4,7 +4,7 @@
 extern "C" void AddTaskAnim(BASIC *, int state, int oid, int oidSel, int oidAnim, int fGated, int levelRow);
 extern const ARGTYPES<6> RO_002A4018;
 
-CRef RefCallAddTaskAnim(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallAddTaskAnim(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<6> aotyp = RO_002A4018;
     int state;

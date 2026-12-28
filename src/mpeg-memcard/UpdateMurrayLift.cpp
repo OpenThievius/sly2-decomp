@@ -4,7 +4,7 @@
 #include "carry.h"
 extern "C" void SetMurrayState(MURRAY *, int);
 extern "C" s32 FAsegaGone(ASEGA *asega);
-void UpdateMurrayLift(MURRAY *pmurray)
+extern "C" void UpdateMurrayLift(MURRAY *pmurray)
 {
     int liftState;
     for (;;) {

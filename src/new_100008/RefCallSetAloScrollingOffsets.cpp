@@ -6,7 +6,7 @@ struct BASIC;
 extern "C" void func_001F8038(BASIC *, float, float);
 extern const ARGTYPES<2> RO_002A3A80;
 
-CRef RefCallSetAloScrollingOffsets(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallSetAloScrollingOffsets(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3A80;
     float du;

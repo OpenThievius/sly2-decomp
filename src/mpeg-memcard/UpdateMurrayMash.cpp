@@ -17,7 +17,7 @@ struct JOY;
 extern "C" s32 FButtonPressedWithin(struct JOY *pjoy, u32 grfbtn, f32 dt);
 extern "C" void SetSmaGoal__FP3SMA3OID(SMA *psma, int oid);
 
-void UpdateMurrayMash(MURRAY *pmurray)
+extern "C" void UpdateMurrayMash(MURRAY *pmurray)
 {
     if (PpoSwFocusBase(&B_003DD490) == pmurray && FSwHandsOff(&B_003DD490) == 0) {
         int oidGoal = GetSmaCur((SMA *)pmurray->field_0x1034);

@@ -19,8 +19,8 @@ extern DIFFICULTY B_002DE578;
 extern QW g_2a2da0;
 extern QW g_2a2dd0;
 
-void SetXfKind(SO *pso, XF *pxf, int kind);
-void SetEmitterUnpositioned(AMB *pamb, LO *palo);
+extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
 struct LO;
 void InvalidateXfSegment(LO *plo, XF *pxf);

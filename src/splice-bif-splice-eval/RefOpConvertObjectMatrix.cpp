@@ -4,7 +4,7 @@ struct CFrame;
 struct LO;
 extern "C" MATRIX4 ConvertAloMat(LO *paloFrom, LO *paloTo, MATRIX4 *pmat);
 
-CRef RefOpConvertObjectMatrix(int carg, CRef *aref, CFrame *pframe)
+extern "C" CRef RefOpConvertObjectMatrix(int carg, CRef *aref, CFrame *pframe)
 {
     CRef refResult;
     refResult.SetTag(TAGK_Matrix);

@@ -4,7 +4,7 @@
 #include "types.h"
 #include "pzo_hide.h"
 
-void PostLoLoad(LO *plo);
+extern "C" void PostLoLoad(LO *plo);
 extern "C" {
 struct LO;
 QW PosLoWorld(LO *plo);
@@ -12,7 +12,7 @@ QW ConvertAloPos(void *plo, int index, QW point);
 extern float D_FLT_002BE904;
 }
 
-void func_001843F0(ATTACHZONE *pzone)
+extern "C" void func_001843F0(ATTACHZONE *pzone)
 {
     PostLoLoad((LO *)pzone);
     if (pzone->radius == 1e10f) {

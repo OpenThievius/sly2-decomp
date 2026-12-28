@@ -9,7 +9,7 @@ extern "C" void FindCrvClosestPointFromS(CRV *pcrv, QW pos, float s, CONSTR *pco
 extern "C" void FindCrvClosestPointAll(CRV *pcrv, QW pos, CONSTR *pconstr, QW *pposClosest, QW *pnormTangentClosest, float *pu, float *ps);
 extern "C" GOAL *func_00205438(STEP *, int);
 extern "C" void func_0017ECF0(GOALFOLLOWCURVE *, int);
-void func_0017EB88(GOALFOLLOWCURVE *pgoal)
+extern "C" void func_0017EB88(GOALFOLLOWCURVE *pgoal)
 {
     func_001EEF70();
     QW posGuard;

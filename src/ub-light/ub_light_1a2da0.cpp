@@ -21,7 +21,7 @@ extern "C" {
 void func_001A2C48(int *, int **);
 }
 
-void func_001A2DA0(int nScfLanguage)
+extern "C" void func_001A2DA0(int nScfLanguage)
 {
     int clanguage;
     int *ailanguage;

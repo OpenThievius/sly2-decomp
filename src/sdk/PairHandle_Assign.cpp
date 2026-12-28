@@ -7,7 +7,7 @@ struct CRef;
 void CRef_Destruct(CRef *pref);
 void UnlinkPairNode(CPair *);
 }
-void PairHandle_Assign(CPair **ppair, CPair *pair)
+extern "C" void PairHandle_Assign(CPair **ppair, CPair *pair)
 {
     if (pair != 0)
         pair->cref++;

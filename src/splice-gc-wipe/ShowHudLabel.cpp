@@ -4,7 +4,7 @@
 extern "C" void ClearHudLabel(HUDLABEL *, int);
 
 // Shows the label for tHold, or queues it behind the one being shown.
-void ShowHudLabel(HUDLABEL *phudlabel, int label, float tHold) {
+extern "C" void ShowHudLabel(HUDLABEL *phudlabel, int label, float tHold) {
     if (label == -1) {
         ClearHudLabel(phudlabel, -1);
         return;

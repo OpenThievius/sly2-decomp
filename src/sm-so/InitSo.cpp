@@ -4,7 +4,7 @@ extern "C" void InitLo(SO *);
 extern "C" void func_001A6CA8(SO *, int);
 void InitDl(DL *, int);
 extern float D_FLT_002C3B90;
-void InitSo(SO *so)
+extern "C" void InitSo(SO *so)
 {
     InitLo(so);
     func_001A6CA8(so, 0);

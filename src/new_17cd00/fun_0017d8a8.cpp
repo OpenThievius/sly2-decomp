@@ -14,7 +14,7 @@ PATHZONE *PpathzoneFindPos(QW, int);
 int CpzlinkFindPath(void *, void *, QW, int, int, PZLINK **);
 int FFindPathzoneClosestPoint(PATHZONE *, QW, QW *, int);
 }
-void func_0017D8A8(GOALGOTO *goal)
+extern "C" void func_0017D8A8(GOALGOTO *goal)
 {
     goal->cpzlink = 0;
     goal->targetResolved = goal->target;

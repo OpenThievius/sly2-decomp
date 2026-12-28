@@ -366,7 +366,7 @@ extern "C" QW __ml__FRC7MATRIX4G10VU_VECTOR4(const MATRIX4 &matrix, QW v)
 
 void bevy_splice_bif_transpose(s32, s32, s32, s32); /* extern */
 
-s32 TransposeMatrix4(s32 dest, s32 source) {
+extern "C" s32 TransposeMatrix4(s32 dest, s32 source) {
     bevy_splice_bif_transpose(4, 4, source, dest);
     return dest;
 }
@@ -615,6 +615,6 @@ void StaticInitSlotheaps_11cb50(s32 initialize, s32 priority) {
     }
 }
 
-void func_0011CC88(void) {
+extern "C" void func_0011CC88(void) {
     StaticInitSlotheaps_11cb50(1, 0xFFFF);
 }

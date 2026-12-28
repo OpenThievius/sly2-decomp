@@ -30,7 +30,7 @@ struct SNDSYSTEM;
 
 extern "C" void InitBinocHud_19CBF8(BINOCHUD *, BINOC *);
 
-void bevy_player_p15_binoc_default(BINOC *self, JT *pjt)
+extern "C" void bevy_player_p15_binoc_default(BINOC *self, JT *pjt)
 {
     self->pjt = pjt;
     self->state = BINOCS_Nil;
@@ -235,7 +235,7 @@ extern "C" void UpdateBinocHud_19D330(BINOCHUD *);
 extern CM B_002DDF40;
 extern "C" QW g_2a2dd0;
 
-void UpdateBinoc(BINOC *binoc)
+extern "C" void UpdateBinoc(BINOC *binoc)
 {
     int state;
     do {

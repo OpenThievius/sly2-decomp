@@ -3,7 +3,7 @@
 #include "alloc.h"
 #include "acr.h"
 void *PvAllocSwImpl(ALLOCREQ *);
-void func_0012C570(ACRAXIS *acr, BufferedStream *pbis)
+extern "C" void func_0012C570(ACRAXIS *acr, BufferedStream *pbis)
 {
     int ikey;
     pbis->ReadVector3((VECTOR *)acr->adefault);

@@ -5,7 +5,7 @@
 #define HUDBLOT_COUNT 4
 
 struct SMPA20F7E0;
-void SetEmitterUnpositioned(AMB *pamb, LO *palo);
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
 int IsBlotMovieDrawn(SPRITEMOVIE *);
 float ApproachValueClampingVelocity(float, float, float, float, SMPA20F7E0 *, float *);

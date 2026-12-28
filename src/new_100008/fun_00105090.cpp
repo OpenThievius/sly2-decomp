@@ -5,7 +5,7 @@ struct BASIC;
 extern "C" void SetButtonRsmg(BASIC *, int fOnTrigger, int oidRoot, int oidSM, int oidGoal);
 extern const ARGTYPES<4> RO_002A3BF8;
 
-CRef func_00105090(BASIC *object, int count, CRef *args)
+extern "C" CRef func_00105090(BASIC *object, int count, CRef *args)
 {
     int fOnTrigger;
     int oidRoot;

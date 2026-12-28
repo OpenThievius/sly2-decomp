@@ -1,5 +1,5 @@
 #include "job.h"
-void AddJobFailEvent(JOB *job, int event)
+extern "C" void AddJobFailEvent(JOB *job, int event)
 {
     int count = job->cevFail;
     if (count < JOB_ENTRY_MAX) {

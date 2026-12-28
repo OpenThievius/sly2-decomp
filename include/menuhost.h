@@ -22,7 +22,7 @@ void func_001D98A8(void);
 void CGc_PushScreen(void *);
 void CGc_PopScreen(void *);
 }
-void PostLoMessage(LO *, int, void *);
+extern "C" void PostLoMessage(LO *, int, void *);
 
 /* slots 1 to 6, which every BASIC-derived object's retail table starts with (a menu's slot 6 is func_00113A10; a plain BASIC's is func_001143B0) */
 #define HOST_BASIC_SLOTS                                                                                                 \

@@ -10,7 +10,7 @@ extern "C" s128 PosLoWorld(LO *plo);
 extern "C" int FFindPathzoneCrv(void *, QW, QW, void *);
 extern "C" void func_0017C550(void *, int);
 
-void func_0017BF08(void *pgoal)
+extern "C" void func_0017BF08(void *pgoal)
 {
     func_001EEF70(pgoal);
     STEPGUARD *pguard = (STEPGUARD *)((GOALB3 *)pgoal)->pstep;

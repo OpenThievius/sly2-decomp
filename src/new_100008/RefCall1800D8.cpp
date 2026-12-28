@@ -4,7 +4,7 @@
 extern "C" void Mount_SetStateAnim(BASIC *, int index, int oid, int flags);
 extern const ARGTYPES<3> RO_002A4078;
 
-CRef RefCall1800D8(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCall1800D8(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<3> aotyp = RO_002A4078;
     int index;

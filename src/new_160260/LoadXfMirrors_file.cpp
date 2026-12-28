@@ -26,7 +26,7 @@ extern "C" int ReadBufferedS16(Bis *);
 
 extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 
-void SetXfKind(SO *pso, XF *pxf, int kind);
+extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 
 static inline XF *ReadXf(SO *palo, Bis *pbis)
 {

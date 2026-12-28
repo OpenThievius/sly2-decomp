@@ -3,7 +3,7 @@
 #include "refsplice.h"
 extern "C" void AddGuardAimOid(void *, int oid);
 
-CRef RefCallAddGuardAimOid(void *object, int count, CRef *args)
+extern "C" CRef RefCallAddGuardAimOid(void *object, int count, CRef *args)
 {
     int aotyp[1] = {6};
     int oid;

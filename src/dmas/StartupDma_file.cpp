@@ -73,7 +73,7 @@ extern "C" void Reset__4DMAS(DMAS *dmas) {
     dmas->pbCur = dmas->pbBase;
 }
 
-void *AllocateBackMemory(void *, int);
+extern "C" void *AllocateBackMemory(void *, int);
 
 // Takes the buffer from the stack allocator.
 void AllocateTempPacketBuffer(DMAS *dmas, int quadwordCount)
@@ -134,7 +134,7 @@ extern "C" void Clear__4DMAS_1573F8(DMAS *);
 extern "C" void *PvAllocCopyImpl(void *, int, void *, int);
 
 // Detach, with a copy of the finished buffer in the given allocator's memory.
-void DMAS_DetachCopy(DMAS *dmas, void *allocator, int *quadwordCount, void **quadwords, void **copy)
+extern "C" void DMAS_DetachCopy(DMAS *dmas, void *allocator, int *quadwordCount, void **quadwords, void **copy)
 {
     EndDmaCnt__4DMAS_1573F8(dmas);
     func_001574A0_1573F8(dmas);

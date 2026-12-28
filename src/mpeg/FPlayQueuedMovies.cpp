@@ -8,7 +8,7 @@ extern "C" SUBTITLE *func_001B2820(MOVIE *);
 #define MOVIE_BUFFER_SIZE 0x41FC00
 
 /* Plays the queued movies and empties the queue; without the memory for a movie they are dropped. */
-int FPlayQueuedMovies(CMpeg *mpeg)
+extern "C" int FPlayQueuedMovies(CMpeg *mpeg)
 {
     if (mpeg->cmovie <= 0)
         return 0;

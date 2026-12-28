@@ -3,7 +3,7 @@
 #include "fbsprite.h"
 #include "font_break_api.h"
 struct STARTARGS { AFFINE2D composed; QW add; QW mul; };
-void StartSpriteInstance(float t, SPRITE *psprite, int ilabel, int iinst, AFFINE2D *pxf, RGBA *padd, RGBA *pmul)
+extern "C" void StartSpriteInstance(float t, SPRITE *psprite, int ilabel, int iinst, AFFINE2D *pxf, RGBA *padd, RGBA *pmul)
 {
     SPRITEINST *pinst = psprite->insts + iinst;
     pinst->ilabel = ilabel;

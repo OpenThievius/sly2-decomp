@@ -15,7 +15,7 @@
 
 INCLUDE_ASM(0X11E198);
 
-void ComputeSinCos(float angle, float *sine, float *cosine);
+extern "C" void ComputeSinCos(float angle, float *sine, float *cosine);
 extern "C" {
 float acosf(float);
 float atan2f(float, float);
@@ -472,6 +472,6 @@ void bif__static_initialization_and_destruction_0(s32 isInitializing, s32 priori
     }
 }
 
-void bif__GLOBAL__I_slotheaps(void) {
+extern "C" void bif__GLOBAL__I_slotheaps(void) {
     bif__static_initialization_and_destruction_0(1, STATIC_INIT_PRIORITY);
 }

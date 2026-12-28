@@ -5,9 +5,9 @@
 extern "C" const float D_002C3D40;
 extern "C" const float D_002C3D44;
 extern "C" const float D_002C3D48;
-void SetGuardMode(STEPGUARD *, int);
+extern "C" void SetGuardMode(STEPGUARD *, int);
 
-void UpdateGuardModeTimeout(STEPGUARD *guard)
+extern "C" void UpdateGuardModeTimeout(STEPGUARD *guard)
 {
     switch (guard->mode) {
     case 8:

@@ -34,7 +34,7 @@ extern "C" void EndGifPacket(GIFS *);
 extern "C" void DMAS_DetachCopy(GIFS *, void *, int *, int, int *);
 
 // Builds the packet that sets a bitmap character's texture, the first frame of its shader.
-void BuildBitmapTexturePacket(BLOT *blot, BITMAPCHARACTER *character)
+extern "C" void BuildBitmapTexturePacket(BLOT *blot, BITMAPCHARACTER *character)
 {
     CSTACKFRAME stackFrame;
     CStackFrame_Construct(&stackFrame);

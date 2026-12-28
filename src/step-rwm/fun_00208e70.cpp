@@ -19,7 +19,7 @@ s128 PosLoWorld(LO *plo);
 }
 struct LM;
 int FCheckLm(LM *, float);
-int func_00208E70(STEPGUARD *pguard, JT *pjt, float *pscore)
+extern "C" int func_00208E70(STEPGUARD *pguard, JT *pjt, float *pscore)
 {
     float distance;
     float dz;

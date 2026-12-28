@@ -4,7 +4,7 @@
 struct Blot : BLOT {};
 
 extern "C" void InitLo(Blot *);
-void PromptBlot_Init(Blot *blot)
+extern "C" void PromptBlot_Init(Blot *blot)
 {
     InitLo(blot);
     blot->fSlowsClock = 1;

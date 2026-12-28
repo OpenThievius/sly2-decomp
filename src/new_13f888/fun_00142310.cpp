@@ -2,7 +2,7 @@
 #include "sly2.h"
 #include "bytes8.h"
 #include "jt.h"
-void func_00142310(JT *self, BYTES8 *ppair11CC, QW vecLaunch, QW omega, float g11C4, float g11C8, float g11D4, float g11D8)
+extern "C" void func_00142310(JT *self, BYTES8 *ppair11CC, QW vecLaunch, QW omega, float g11C4, float g11C8, float g11D4, float g11D8)
 {
     self->field_0x11C4 = g11C4;
     self->field_0x11C8 = g11C8;

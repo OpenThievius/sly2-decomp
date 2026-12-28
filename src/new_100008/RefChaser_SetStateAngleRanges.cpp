@@ -7,7 +7,7 @@ struct BASIC;
 extern "C" void Chaser_SetStateAngleRanges(BASIC *, int state, BYTES8 *angleMin, BYTES8 *angleMax);
 extern "C" const ARGTYPES<3> RO_002A4098;
 
-CRef RefChaser_SetStateAngleRanges(BASIC *object, int count, CRef *args)
+extern "C" CRef RefChaser_SetStateAngleRanges(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<3> aotyp = RO_002A4098;
     BYTES8 angleMin;

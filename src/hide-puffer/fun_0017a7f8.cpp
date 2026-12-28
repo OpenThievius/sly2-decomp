@@ -12,7 +12,7 @@ extern "C" s128 PosLoWorld(LO *plo);
 extern "C" HITFX *PhitfxSpawn(BASIC *, QW, STEP *);
 extern "C" SW B_003DD490;
 extern "C" float D_FLT_002BE6C0;
-void func_0017A7F8(GOALB0 *pgoal)
+extern "C" void func_0017A7F8(GOALB0 *pgoal)
 {
     func_001EEF98(pgoal);
     int state;

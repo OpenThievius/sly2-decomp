@@ -88,7 +88,7 @@ static inline int SetLocation(CFileLocation *ploc, int hash, int slot)
     return slot != 0;
 }
 
-void ExecuteSwLoadRequest(SW *psw)
+extern "C" void ExecuteSwLoadRequest(SW *psw)
 {
     if (psw->fLoadPending == 0)
         return;

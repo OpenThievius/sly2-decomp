@@ -6,7 +6,7 @@ struct OBJ;
 extern "C" const ARGTYPES<4> RO_002A3E10;
 extern "C" void AddSeqRecordShowBinoc(OBJ *, int, int, int, int fAsync);
 
-CRef RefCallShowBinoc(OBJ *object, int count, CRef *args)
+extern "C" CRef RefCallShowBinoc(OBJ *object, int count, CRef *args)
 {
     ARGTYPES<4> aotyp = RO_002A3E10;
     int arg0;

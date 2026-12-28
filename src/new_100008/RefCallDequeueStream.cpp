@@ -3,7 +3,7 @@
 #include "refsplice.h"
 extern "C" void DequeueStream(BASIC *, int id);
 
-CRef RefCallDequeueStream(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallDequeueStream(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {0x13};
     int id;

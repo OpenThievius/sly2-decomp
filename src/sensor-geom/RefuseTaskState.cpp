@@ -9,7 +9,7 @@ extern "C" void bevy_camera_follow_activity(void *mgr, int event, void *arg);
 extern JOBMGR B_002DEB30;
 }
 
-void RefuseTaskState(TASK *task, s32 state) {
+extern "C" void RefuseTaskState(TASK *task, s32 state) {
     void *args[1];
 
     s32 refused = state;

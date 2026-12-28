@@ -3,7 +3,7 @@
 struct STEPGUARD;
 extern "C" void ResetAnimref(ANIMREF *, STEPGUARD *);
 extern "C" void BindAnimref(ANIMREF *, STEPGUARD *);
-void func_00207F50(STEPGUARD *guard, unsigned grfAref, int oid, int grf, ANIMREF *aaref)
+extern "C" void func_00207F50(STEPGUARD *guard, unsigned grfAref, int oid, int grf, ANIMREF *aaref)
 {
     unsigned mask = 1;
     for (int iaref = 0; iaref < 26; iaref++) {

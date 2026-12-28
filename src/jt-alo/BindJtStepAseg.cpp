@@ -10,7 +10,7 @@ extern "C" void *func_0019C870(JMP *pjmp, int *pgrf);
 struct STEP;
 struct GEOM;
 extern "C" void func_00203D00(STEP *pstep, GEOM *pgeomSource, int fRecompute);
-void BindJtStepAseg(SLY *self) {
+extern "C" void BindJtStepAseg(SLY *self) {
     int secondary = 0;
     void *paseg;
     switch (self->jts) {

@@ -5,7 +5,7 @@
 #include "tasktoggle.h"
 extern "C" SW B_003DD490;
 struct LO;
-void PostLoLoad(LO *plo);
+extern "C" void PostLoLoad(LO *plo);
 struct SL;
 extern "C" void AppendSlEntry(SL *psl, void *pv);
 extern "C" s32 FIsCurrentTask(struct TASK *p);

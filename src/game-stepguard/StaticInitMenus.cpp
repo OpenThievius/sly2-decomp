@@ -59,7 +59,7 @@ struct PAUSEMENUHOST : PAUSEMENU {
 };
 #endif
 
-void StaticInitMenus(int init, int priority)
+extern "C" void StaticInitMenus(int init, int priority)
 {
     if (priority != 0xFFFF)
         return;

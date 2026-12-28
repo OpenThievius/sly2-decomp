@@ -5,7 +5,7 @@
 struct BASIC;
 extern "C" void AddSeqRecordSeek(BASIC *, int);
 
-CRef RefCallSeek(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallSeek(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {6};
     int oid;

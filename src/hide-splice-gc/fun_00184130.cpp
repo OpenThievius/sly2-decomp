@@ -9,7 +9,7 @@ extern "C" void TriggerRsmg(void *, int, RSMG *, void *, int);
 extern "C" void ApplyTaskStateRequests(void *, int, void *, void *);
 extern "C" void StartJsg(int, int);
 
-void func_00184130(OBJ *self, int ploGrab)
+extern "C" void func_00184130(OBJ *self, int ploGrab)
 {
     ATTACHPT *pattach = (ATTACHPT *)self;
     pattach->ploGrab = (void *)ploGrab;

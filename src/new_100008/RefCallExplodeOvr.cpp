@@ -6,7 +6,7 @@ struct EXPL;
 extern "C" void SendTwoVectorMessage(EXPL *, unsigned grfexpl, int reference, QW direction, QW position, float scale, float percent);
 extern const ARGTYPES<6> RO_002A3C38;
 
-CRef RefCallExplodeOvr(EXPL *expl, int count, CRef *args)
+extern "C" CRef RefCallExplodeOvr(EXPL *expl, int count, CRef *args)
 {
     ARGTYPES<6> aotyp = RO_002A3C38;
     int grfexpl;

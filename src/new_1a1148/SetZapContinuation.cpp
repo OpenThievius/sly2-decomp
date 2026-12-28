@@ -2,13 +2,13 @@
 #include "jtzap.h"
 #include "pmfarg.h"
 #ifdef __mips__
-void SetZapContinuation(JTZAP *zap, BYTES8 continuation)
+extern "C" void SetZapContinuation(JTZAP *zap, BYTES8 continuation)
 {
     zap->continuation = continuation;
 }
 #else
 // On a host the callback arrives as the address of its constant (PMFARG).
-void SetZapContinuation(JTZAP *zap, PMFARG continuation)
+extern "C" void SetZapContinuation(JTZAP *zap, PMFARG continuation)
 {
     zap->pcontinuation = (const PMF *)continuation;
 }

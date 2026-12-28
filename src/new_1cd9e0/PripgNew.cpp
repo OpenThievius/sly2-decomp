@@ -11,7 +11,7 @@ extern "C" void AppendSlEntry(SL *psl, void *pv);
 extern char D_002D9978[];
 extern char D_002D77D8[];
 
-RIPG *PripgNew(SW *sw, int kind)
+extern "C" RIPG *PripgNew(SW *sw, int kind)
 {
     if (kind == 0 && sw->pripgCached != 0)
         return (RIPG *)sw->pripgCached;

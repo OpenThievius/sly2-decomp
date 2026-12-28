@@ -3,7 +3,7 @@
 #include "asegmsg.h"
 extern "C" void HandleLoMessage(WIPE *, int, ASEGMSG *);
 
-void HandleWipeMessage(WIPE *wipe, int msgid, ASEGMSG *pmsg)
+extern "C" void HandleWipeMessage(WIPE *wipe, int msgid, ASEGMSG *pmsg)
 {
     HandleLoMessage(wipe, msgid, pmsg);
     if (msgid != 9) return;

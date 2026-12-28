@@ -14,7 +14,7 @@ struct CONSTR;
 
 extern "C" void func_00204F78(SO *pso, SO *psoOther, int fAdd);
 
-void ClearGuardPathMode(STEPGUARD *pguard)
+extern "C" void ClearGuardPathMode(STEPGUARD *pguard)
 {
     switch (pguard->modePath) {
     case 0:
@@ -95,7 +95,7 @@ void AddGuardBusyGoal(STEPGUARD *guard) {
 
 extern "C" void func_001A6CA8_20B478(void *, int);
 
-void RemoveGuardBusyGoal(STEPGUARD *guard)
+extern "C" void RemoveGuardBusyGoal(STEPGUARD *guard)
 {
     int count = guard->busyGoalCount - 1;
     guard->busyGoalCount = count;
@@ -124,13 +124,13 @@ struct PLO : LO { int count; STEPGUARD **array; };
 extern "C" char B_003DD490[];
 
 struct LO;
-void PostLoLoad(LO *plo);
+extern "C" void PostLoLoad(LO *plo);
 
 extern "C" int CploFindSwObjectsByClass(void *, int, int, int, int, void *);
 
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *request);
 
-void PostGuardRespawnerLoad(PLO *plo)
+extern "C" void PostGuardRespawnerLoad(PLO *plo)
 {
     PostLoLoad(plo);
     int count = CploFindSwObjectsByClass(B_003DD490, 0x605, CID_STEPGUARD, 0, 0, 0);

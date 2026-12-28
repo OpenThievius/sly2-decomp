@@ -12,7 +12,7 @@ extern "C" void SkipBufferedStreamBytes(void *stream, int byteCount);
 extern "C" void func_001EA568(void *);
 extern "C" void UploadBitmaps__FiP3GSB(GSB *gsb);
 extern "C" void func_00170828(GSB *gsb);
-void func_0020F640(void *gsb, CBIS *pbis)
+extern "C" void func_0020F640(void *gsb, CBIS *pbis)
 {
     AlignBufferedStreamPosition(pbis, 0x10);
     if (B_003E1C54) {

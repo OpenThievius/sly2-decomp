@@ -40,7 +40,7 @@ extern "C" ACT1 *func_0012DC18(ALO *palo, XF *pxf, int priority, int xfk, int mo
 extern "C" void FadeAloIn(SO *, float);
 
 /* Takes so in hand: releases the part's acts, parents so to the player at the source object's transform and fades it in */
-void Carry_Attach(CARRYPART *pcarry, SO *so)
+extern "C" void Carry_Attach(CARRYPART *pcarry, SO *so)
 {
     if (so == pcarry->attached) return;
     func_0012E460(&pcarry->act94);
@@ -108,7 +108,7 @@ extern "C" float g_2c1ef4;
 extern "C" QW g_2a2dd0;
 
 /* Puts the carried object down: gives it target's parent, or none, and starts acts that move it to target's position and rotation */
-void func_001CD308(CARRYPART *pcarry, LO *target)
+extern "C" void func_001CD308(CARRYPART *pcarry, LO *target)
 {
     if (!pcarry->attached) return;
     Carry_SetState(pcarry, -1);

@@ -36,13 +36,13 @@ struct PIPECONSTRAINT {
     /* 0x98 */ s32 field_0x98;
 };
 
-void func_0019E9C8(void* pipe, PIPECONSTRAINT *record)
+extern "C" void func_0019E9C8(void* pipe, PIPECONSTRAINT *record)
 {
     record->field_0x94 = 0;
     record->field_0x98 = 0;
 }
 
-void func_0019E9D8(JTPIPE *self, QW *ppos)
+extern "C" void func_0019E9D8(JTPIPE *self, QW *ppos)
 {
     GetPathPosFromS(self->ppath, ppos, 0, self->s);
 }
@@ -83,7 +83,7 @@ extern "C" void SetJtPipeHandFoot(JTPIPE *ppipe, QW foot, QW hand)
 }
 
 struct BASIC;
-void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
+extern "C" void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
 
 struct BASIC;
 extern "C" void UnsubscribeLoObject(BASIC *plo, BASIC *ploTarget);
@@ -101,7 +101,7 @@ extern "C" void func_00140C88(JT *, int);
 
 extern "C" AMB *NewEmitter(s32 sfxid);
 
-void SetEmitterUnpositioned(AMB *pamb, LO *palo);
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 
 extern "C" void SetAmbPos(AMB *pamb, QW pos);
 

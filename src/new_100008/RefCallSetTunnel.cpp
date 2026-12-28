@@ -6,7 +6,7 @@ struct BASIC;
 extern "C" void AddSeqRecordSetTunnel(BASIC *, int, int);
 extern "C" const ARGTYPES<2> RO_002A3C70;
 
-CRef RefCallSetTunnel(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallSetTunnel(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3C70;
     int arg0;

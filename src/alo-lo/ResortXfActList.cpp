@@ -3,7 +3,7 @@
 #include "act.h"
 struct ALO;
 extern "C" void InvalidateXfSegment(LO *plo, XF *pxf);
-void ResortXfActList(ALO *palo, XF *pxf)
+extern "C" void ResortXfActList(ALO *palo, XF *pxf)
 {
     ACT *apact[16];
     int cpact = 0;

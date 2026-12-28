@@ -13,7 +13,7 @@ static const float PI = 3.1415927f;
 static const float DEG_PER_RAD = 57.295776f;
 
 struct LO;
-s128 PosLoWorld(LO *plo);
+extern "C" s128 PosLoWorld(LO *plo);
 extern "C" {
 PO *PpoSwFocus(SW *);
 float GLimitLm__FP2LMf(LM *, float);

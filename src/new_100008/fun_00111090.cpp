@@ -24,7 +24,7 @@ struct CObject111090 : CPrimaryBody111090, CSecondary111090 {
     u8 unknown_0x154[0xC];
     virtual void Virtual0();
 };
-void *func_00111090(void)
+extern "C" void *func_00111090(void)
 {
     return new CObject111090;
 }

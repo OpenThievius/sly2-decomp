@@ -4,7 +4,7 @@
 extern "C" void AddDancerMove(BASIC *, int button, int hitOid, int hitFlags, int wrongOid, int missedOid);
 extern "C" const ARGTYPES<5> RO_002A4058;
 
-CRef RefAddDancerMove(BASIC *object, int count, CRef *args)
+extern "C" CRef RefAddDancerMove(BASIC *object, int count, CRef *args)
 {
     int button;
     int hitOid;

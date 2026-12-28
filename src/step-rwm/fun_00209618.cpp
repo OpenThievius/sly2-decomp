@@ -8,11 +8,11 @@
 /* what STEPGUARD::field_0xFC4 points at: a pointer to the velocity scale */
 struct GuardMotionScale { u8 unknown_0x0[0x8]; f32 *pvalue; };
 extern "C" QW g_2a2dd0;
-void UpdateJumper(JUMPER *pjumper);
+extern "C" void UpdateJumper(JUMPER *pjumper);
 extern "C" QW func_00204E38(void *plo, ASEGA *pasega, float t);
 extern "C" QW func_00204ED8(void *plo, ASEGA *pasega, float t);
 
-void func_00209618(ANIMREF *ref, STEPGUARD *guard)
+extern "C" void func_00209618(ANIMREF *ref, STEPGUARD *guard)
 {
     VectorHolder scale;
     QW vel = g_2a2dd0;

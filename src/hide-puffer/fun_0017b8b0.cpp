@@ -6,7 +6,7 @@
 #include "goal.h"
 extern "C" GOAL *func_00205438(STEP *, int);
 extern "C" void func_00208540(STEPGUARD *, int);
-void func_0017B8B0(GOALB2 *pgoal, int state)
+extern "C" void func_0017B8B0(GOALB2 *pgoal, int state)
 {
     if (state == pgoal->state)
         return;

@@ -1,6 +1,6 @@
 #include "pzo_hide.h"
 
-void func_001816C0(char *self, unsigned state, int oid, int flags)
+extern "C" void func_001816C0(char *self, unsigned state, int oid, int flags)
 {
     if (state < 3) {
         GRAB *grab = (GRAB *)self;

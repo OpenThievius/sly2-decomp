@@ -5,7 +5,7 @@
 struct CFrame;
 
 /* The item of the list in the first argument at the index in the second, counted from 0. */
-CRef RefOpNth(int carg, CRef *aref, CFrame *pframe)
+extern "C" CRef RefOpNth(int carg, CRef *aref, CFrame *pframe)
 {
     CRef refResult;
     refResult.SetTag(SCRIPT_TAG_EMPTY_LIST);

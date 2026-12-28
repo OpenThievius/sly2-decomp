@@ -39,7 +39,7 @@ extern "C" char *PchzAllocCopyImpl(void *allocator, const char *source, s32 tag)
 
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 
-void *PvAllocSwAlign16(void *, int cb)
+extern "C" void *PvAllocSwAlign16(void *, int cb)
 {
     ALLOCREQ req;
     req.cb = cb;
@@ -52,7 +52,7 @@ struct ALLOCTAG : ALLOCATOR {
     int tag;
 };
 
-void func_00116A58(ALLOCTAG *allocator, int unused, int cb, int tagFallback)
+extern "C" void func_00116A58(ALLOCTAG *allocator, int unused, int cb, int tagFallback)
 {
     int tag = allocator->tag;
     if (tag == -1)
@@ -70,7 +70,7 @@ extern char D_002CA550[];
 
 struct Arena { void *vt; int cb; void *base; int used; };
 
-Arena *InitArena(Arena *arena, int cb, void *base)
+extern "C" Arena *InitArena(Arena *arena, int cb, void *base)
 {
     arena->vt = D_002CA550;
     arena->cb = cb;
@@ -89,7 +89,7 @@ extern "C" void *PvAllocGlobalImpl__Fi(Arena *arena, int cb)
     return (char *)arena->base + used;
 }
 
-void func_00116AF8(ALLOCATOR *allocator, int unused, int cb, int tag)
+extern "C" void func_00116AF8(ALLOCATOR *allocator, int unused, int cb, int tag)
 {
     allocator->PvAlloc(cb, tag);
 }

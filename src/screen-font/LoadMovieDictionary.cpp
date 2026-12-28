@@ -13,7 +13,7 @@ extern void *PvAllocSlotheapClearImpl__FP8SLOTHEAP(SLOTHEAP *, int, int);
 extern "C" void LoadMovieCharacter(BLOT *, BufferedStream *, void *, int, void *);
 
 // Reads a dictionary of movie characters; their numbers start at 1.
-void LoadMovieDictionary(BLOT *blot, BufferedStream *stream, void *owner, int *count, void **characters)
+extern "C" void LoadMovieDictionary(BLOT *blot, BufferedStream *stream, void *owner, int *count, void **characters)
 {
     *count = stream->ReadU16();
     int tag = D_002C40A4 ? SLOTHEAP_TAG_FONT : SLOTHEAP_TAG_MOVIE;

@@ -174,7 +174,7 @@ extern "C" ACT *func_0012DC18(TANK *, XF *, int, int, int, QW);
 extern "C" void func_0012E460(ACT **);
 
 /* starts or stops the act that turns the tank to its pan and tilt */
-void func_00226370(TANK *ptank, int fRotAct)
+extern "C" void func_00226370(TANK *ptank, int fRotAct)
 {
     VU_VECTOR euler;
     if (ptank->fRotAct == fRotAct)

@@ -4,7 +4,7 @@ extern "C" void ClonePo(VEHICLE *, VEHICLE *);
 extern "C" void CopyVehicleGun(VEHICLEGUN *, VEHICLEGUN *);
 extern "C" char D_002C94A0;
 
-void CloneVehicle(VEHICLE *vehicle, VEHICLE *base)
+extern "C" void CloneVehicle(VEHICLE *vehicle, VEHICLE *base)
 {
     ClonePo(vehicle, base);
     for (int index = 0; index < vehicle->cgun; index++) {

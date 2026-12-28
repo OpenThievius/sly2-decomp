@@ -37,7 +37,7 @@ ASEGCHN *PchnFindAseg(ASEG *paseg, SO *pso, int dof, int fStripOnly);
 
 extern "C" SW B_003DD490;
 
-void func_001DEDB0(LASER *plaser)
+extern "C" void func_001DEDB0(LASER *plaser)
 {
     for (unsigned iend = 0; iend < 2; iend++) {
         LASERFX *pfx = &plaser->afx[iend];
@@ -64,13 +64,13 @@ void func_001DEDB0(LASER *plaser)
 
 extern "C" const PMFCONSTANT RO_002A7AC0;
 
-void func_001F5988(LASER *, void *);
+extern "C" void func_001F5988(LASER *, void *);
 
 extern "C" void FreeSwMqList__FP2SWP2MQ(SW *, XP *); /* FreeSwMqList(SW *, XP *): the symbol names the contact record MQ */
 
-void QueueSwCallbackOnce(void *, LASER *, PMFARG, int);
+extern "C" void QueueSwCallbackOnce(void *, LASER *, PMFARG, int);
 
-void NotifyLaserXpEnded(LASER *plaser, void *psoOther)
+extern "C" void NotifyLaserXpEnded(LASER *plaser, void *psoOther)
 {
     XP *pxpFree = 0;
     func_001F5988(plaser, psoOther);
@@ -134,7 +134,7 @@ extern "C" int func_00205670(STEP *step, QW posStart, QW posEnd, QW *pposHit);
 extern "C" void PxpAdd(SW *, GEOM *, GEOM *, QW, QW, float, int, int, int, XP **);
 
 /* The laser's own contacts: adds one to each beam that hits the other shape, at the distance along the beam */
-void AddLaserCustomXps(LASER *plaser, GEOM *pgeomOther, int cbsp, void *absp, void *pbspLast, XP **ppxpFirst)
+extern "C" void AddLaserCustomXps(LASER *plaser, GEOM *pgeomOther, int cbsp, void *absp, void *pbspLast, XP **ppxpFirst)
 {
     func_001F5990(plaser, pgeomOther, cbsp, absp, pbspLast, ppxpFirst);
     for (int ibeam = 0; ibeam < plaser->cbeam; ibeam++) {
@@ -170,7 +170,7 @@ SO *PaloAbsorbWkr(WKR *pwkr);
 void *memset(void *, int, unsigned);
 }
 
-void ClipLaserBeams(LASER *plaser, int unused)
+extern "C" void ClipLaserBeams(LASER *plaser, int unused)
 {
     for (int ibeam = 0; ibeam < plaser->cbeam; ibeam++) {
         BEAM *pbeam = &plaser->abeam[ibeam];
@@ -214,7 +214,7 @@ extern "C" void UpdateLaser(LASER *plaser) {
 extern "C" void GetLaserBeamPoints(LASER *, BEAM *, QW *, float *);
 
 struct DL;
-void AppendDlEntry(DL *pdl, void *pv);
+extern "C" void AppendDlEntry(DL *pdl, void *pv);
 
 #ifdef __mips__
 extern "C" char B_003E11C4[];

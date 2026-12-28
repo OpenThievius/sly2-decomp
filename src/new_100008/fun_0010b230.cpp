@@ -5,7 +5,7 @@ struct BASIC;
 extern "C" void func_00142310(BASIC *, VECTOR *, QW, QW, float, float, float, float);
 extern const ARGTYPES<7> RO_002A3ED8;
 
-CRef func_0010B230(BASIC *object, int count, CRef *args)
+extern "C" CRef func_0010B230(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<7> aotyp = RO_002A3ED8;
     VECTOR pair11CC;

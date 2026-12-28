@@ -6,7 +6,7 @@ struct BASIC;
 extern "C" const ARGTYPES<2> RO_002A3F00;
 extern "C" void EquipJtGadget(BASIC *, int, int);
 
-CRef RefEquipJtGadget(BASIC *object, int count, CRef *args)
+extern "C" CRef RefEquipJtGadget(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3F00;
     int islot;

@@ -13,7 +13,7 @@
 
 void CopyAb__FPvT0Ui(void *, void *, u32);
 
-void CopyVehicleGun(VEHICLEGUN *gun, VEHICLEGUN *gunBase) {
+extern "C" void CopyVehicleGun(VEHICLEGUN *gun, VEHICLEGUN *gunBase) {
     CopyAb__FPvT0Ui(gun->field_0x14, gunBase->field_0x14, sizeof(VEHICLEGUN) - 0x14);
 }
 
@@ -46,21 +46,21 @@ extern "C" void func_001D4E68(AMMOPICKUP *object) {
     object->grfSw = flags | 2;
 }
 
-void PostSoLoad(SO *);
+extern "C" void PostSoLoad(SO *);
 
 extern "C" void SetAmmopickupState(AMMOPICKUP *, s32);
 
-void func_001F1448(SM *psm, SO *root, s32 oid, s32 grf, SMA **ppsma);
+extern "C" void func_001F1448(SM *psm, SO *root, s32 oid, s32 grf, SMA **ppsma);
 
-void PostAmmopickupLoad(AMMOPICKUP *object) {
+extern "C" void PostAmmopickupLoad(AMMOPICKUP *object) {
     PostSoLoad(object);
     func_001F1448(object->psm, object, -1, 0, &object->psma);
     SetAmmopickupState(object, 0);
 }
 
-void func_001CB518(SO *so, void *pool);
+extern "C" void func_001CB518(SO *so, void *pool);
 
-void OnAmmopickupPoolClaim(AMMOPICKUP *object, void *pool) {
+extern "C" void OnAmmopickupPoolClaim(AMMOPICKUP *object, void *pool) {
     func_001CB518(object, pool);
     SetAmmopickupState(object, -1);
     SetAmmopickupState(object, 0);
@@ -138,6 +138,6 @@ void StaticInitSlotheaps_1d4ff8(s32 initializeP, s32 priority) {
 
 void StaticInitSlotheaps_1d4ff8(s32, s32);
 
-void StaticInitSlotheaps_thunk_1d5130(void) {
+extern "C" void StaticInitSlotheaps_thunk_1d5130(void) {
     StaticInitSlotheaps_1d4ff8(1, 0xFFFF);
 }

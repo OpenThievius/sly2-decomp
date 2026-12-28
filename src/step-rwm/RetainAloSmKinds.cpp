@@ -8,7 +8,7 @@ extern "C" void PsmaApplySmInternal_thunk(SM *, ALO *, int, int, SMA **);
 extern "C" char B_003DD490;
 extern "C" char B_003DD040;
 
-void RetainAloSmKinds(ALO *alo, unsigned grf)
+extern "C" void RetainAloSmKinds(ALO *alo, unsigned grf)
 {
     int *refs = alo->arefSmKind;
     for (int kind = 0; kind < 6; kind++) {

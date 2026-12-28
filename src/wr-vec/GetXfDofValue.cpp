@@ -5,7 +5,7 @@
 #include "vectorquad.h"
 extern "C" QW DecomposeRotateMatrixEuler(float *);
 /* Reads the value of the transform's degree of freedom (XF::dof) out of a matrix; `result` is returned for a dof that has none. */
-QW GetXfDofValue(XF *pxf, float *mat, QW result) {
+extern "C" QW GetXfDofValue(XF *pxf, float *mat, QW result) {
     VECTORQUAD frame;
     float y, x, z;
     switch (pxf->dof) {

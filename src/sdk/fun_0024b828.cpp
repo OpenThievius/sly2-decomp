@@ -7,7 +7,7 @@ void func_0024FA38(MPEGDEC *, const char *);
 int func_00250C58(MPEGDEC *);
 }
 
-int func_0024B828(MPEGDEC *pmpeg)
+extern "C" int func_0024B828(MPEGDEC *pmpeg)
 {
     MPEGPICTURE *ppic;
     if (pmpeg->pictureStructure == 3) {

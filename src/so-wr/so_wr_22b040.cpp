@@ -86,7 +86,7 @@ extern "C" int FBlotLabelPlaying(BLOT *, int);
 extern "C" void SetWipeWipes_22B198(SCREENWIPE *, int);
 
 // Moves the wipe on once its blot has stopped playing: covering to covered, uncovering to idle.
-void UpdateScreenWipe(SCREENWIPE *wipe)
+extern "C" void UpdateScreenWipe(SCREENWIPE *wipe)
 {
     int state = wipe->state;
     switch (state) {
@@ -183,7 +183,7 @@ void ActivateWipe(char *, TRANS *, int, int);
 void SetSwLoadRequest_22B490(SW *, TRANS *);
 
 // Asks for a level (the current one when none is given) at a spawn point, behind a wipe when a blot is given for it.
-void RequestTransition(SW *sw, void *level, int spawnId, int spawnParentId, unsigned flags, int blotId)
+extern "C" void RequestTransition(SW *sw, void *level, int spawnId, int spawnParentId, unsigned flags, int blotId)
 {
     LEVELID *current = &sw->level;
     TRANS request;

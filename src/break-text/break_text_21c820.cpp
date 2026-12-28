@@ -24,7 +24,7 @@
    goal time back to it. Both copy the time as a word, not as a float. */
 extern "C" void CloneAct(ACTVAL *, int, int, XF *);
 
-void func_0021C820(ACTVAL *pactDest, int pactSource, int palo, XF *pxf)
+extern "C" void func_0021C820(ACTVAL *pactDest, int pactSource, int palo, XF *pxf)
 {
     CloneAct(pactDest, pactSource, palo, pxf);
     *(s32 *)&pactDest->tGoal = *(s32 *)&pxf->tArrive;

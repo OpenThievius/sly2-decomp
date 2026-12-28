@@ -3,7 +3,7 @@
 #include "sohitturner.h"
 /* the symbol names a DIALOG; the object is an SOHITTURNER */
 struct DIALOG;
-int FIgnoreSoIntersection(DIALOG *, SO *);
+extern "C" int FIgnoreSoIntersection(DIALOG *, SO *);
 int UntriggerDialog(DIALOG *pdialog, SO *psoOther)
 {
     SO *psoIgnore = ((SOHITTURNER *)pdialog)->psoIgnore;

@@ -45,7 +45,7 @@ static inline QW Flatten(QW v)
 
 /* PresetSlyAccel: the step's or gravity's acceleration, then the one the state adds: the part's own function, the animation's
    velocity (state 14) or a friction that turns the velocity with the body (state 24) */
-void PresetSlyAccel(SLY *self)
+extern "C" void PresetSlyAccel(SLY *self)
 {
     switch (self->jts) {
     case 3:

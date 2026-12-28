@@ -5,7 +5,7 @@
 struct BASIC;
 extern "C" void AddSeqRecordSetActor(BASIC *, int);
 
-CRef RefCallSetActor(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallSetActor(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {6};
     int oid;

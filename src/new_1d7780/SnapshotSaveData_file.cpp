@@ -74,7 +74,7 @@ extern "C" int NHashPchz(unsigned char *pchz) {
 
 extern "C" unsigned NHashPchz_1D8690(const char *);
 
-void AddSymtabEntry(SYMTAB *psymtab, const char *pchz, int symid)
+extern "C" void AddSymtabEntry(SYMTAB *psymtab, const char *pchz, int symid)
 {
     unsigned nHash = NHashPchz_1D8690(pchz);
     SYMENTRY **ppentryBucket = &psymtab->bucket[nHash % SYMTAB_BUCKETS];
@@ -312,7 +312,7 @@ extern "C" void BuildSavePath_1D8C10(const char *, va_list, SAVEPATH *);
 
 extern "C" char *PvFindSaveVar(SAVEVARS *psavevars, SAVEPATH *ppath, char *pbBase);
 
-void *PvFindSaveVarPath(const char *first, ...)
+extern "C" void *PvFindSaveVarPath(const char *first, ...)
 {
     CRef ref;
     ref.m_tagk = TAGK_Nil;

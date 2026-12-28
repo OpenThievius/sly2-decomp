@@ -20,7 +20,7 @@ struct SL;
 extern "C" void RemoveSlEntry(SL *list, void *entry);
 
 /* Takes an effect owner out of the world: its effects, its contact record and its entry in the class list, then frees its slot. */
-void ReleaseEffectOwner(RIPG *owner)
+extern "C" void ReleaseEffectOwner(RIPG *owner)
 {
     DLI iterator;
     PushDli(&iterator, &owner->rips);

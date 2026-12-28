@@ -5,7 +5,7 @@
 struct BASIC;
 extern "C" void SetJtAttach5(BASIC *, int);
 
-CRef RefCallSetJtAttach5(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallSetJtAttach5(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {0x2002};
     int ptarget;

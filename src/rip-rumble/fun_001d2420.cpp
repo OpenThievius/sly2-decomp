@@ -5,7 +5,7 @@
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
 /* rewinds the path and puts its points at the vehicle's height */
-void func_001D2420(VEHICLE *pvehicle)
+extern "C" void func_001D2420(VEHICLE *pvehicle)
 {
     pvehicle->sPath = 0.0f;
     QW pos = PosLoWorld(pvehicle);

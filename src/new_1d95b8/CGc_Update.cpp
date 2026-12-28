@@ -48,7 +48,7 @@ extern int g_2dfbc0;
 
 /* Opens the pause menu on Start, or by itself (bit 1 of g_2dfbc0, clock past 5 seconds, dl empty, controller in state 1), then
    updates the menus and the HUD. */
-void CGc_Update(DL *dl)
+extern "C" void CGc_Update(DL *dl)
 {
     JOY *joy;
     if (B_002DFBC4 & 8) {

@@ -7,7 +7,7 @@ struct BASIC;
 extern "C" const ARGTYPES<6> RO_002A3FC0;
 extern "C" void func_001F8BF0(BASIC *, int, QW, float, float, float, float);
 
-CRef RefCallXfRefSetKind16Params(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallXfRefSetKind16Params(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<6> aotyp = RO_002A3FC0;
     int value;

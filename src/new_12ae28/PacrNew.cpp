@@ -8,7 +8,7 @@ extern "C" char D_002CA928;
 extern "C" char D_002CA900;
 extern "C" char D_002CB5A8;
 
-void *PacrNew(int acvk)
+extern "C" void *PacrNew(int acvk)
 {
     ALLOCREQ allocreq;
     void **pobject;

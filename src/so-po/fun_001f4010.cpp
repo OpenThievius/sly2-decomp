@@ -10,7 +10,7 @@ void RefreshAloIkLimbLengths(SO *);
 }
 
 /* transforms the object's first XF by `matrix` and updates what hangs from it */
-void func_001F4010(SO *pso, const MATRIX4 &matrix)
+extern "C" void func_001F4010(SO *pso, const MATRIX4 &matrix)
 {
     XF *pxf = pso->axf;
     pxf->mat = __ml__FRC7MATRIX4T0(matrix, pxf->mat);

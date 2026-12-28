@@ -14,7 +14,7 @@ static inline void SetRgba(RGBA *prgba, unsigned char r, unsigned char g, unsign
 }
 
 /* FilterColorRgba8 for a 16-bit colour, which it widens to 8 bits a channel and narrows again */
-void FilterColorRgba5551_1ed1a8(RGBA5551 *pcolor)
+extern "C" void FilterColorRgba5551_1ed1a8(RGBA5551 *pcolor)
 {
     RGBA rgba;
     RGBA filtered;

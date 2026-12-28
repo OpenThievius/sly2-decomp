@@ -4,7 +4,7 @@
 
 extern "C" void RemoveGuardIgnoredClass(void *, int);
 
-CRef func_00103830(void *object, int count, CRef *args)
+extern "C" CRef func_00103830(void *object, int count, CRef *args)
 {
     int aotyp[1] = {7};
     int cid;

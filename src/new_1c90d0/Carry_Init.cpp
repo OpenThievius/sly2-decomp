@@ -2,7 +2,7 @@
 #include "carrypart.h"
 #include "carrythrow.h"
 
-void Carry_Init(CARRYPART *pcarry)
+extern "C" void Carry_Init(CARRYPART *pcarry)
 {
     pcarry->state = CARRYTHROWS_Nil;
     pcarry->kind = CARRYKIND_NONE;

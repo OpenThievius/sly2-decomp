@@ -3,7 +3,7 @@
 #include "refsplice.h"
 extern "C" const ARGTYPES<2> RO_002A3C70;
 extern "C" void AddSeqRecordAddPhys(BASIC *, int, int);
-CRef RefCallAddPhys(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallAddPhys(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3C70;
     int arg0;

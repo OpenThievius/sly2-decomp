@@ -5,7 +5,7 @@
 struct BASIC;
 extern "C" void AddSeqRecordSetClockSpeed(BASIC *, float);
 
-CRef RefCallSetClockSpeed(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallSetClockSpeed(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {1};
     float speed;

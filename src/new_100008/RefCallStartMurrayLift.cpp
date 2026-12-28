@@ -5,7 +5,7 @@
 struct BASIC;
 extern "C" void StartMurrayLift(BASIC *, int);
 
-CRef RefCallStartMurrayLift(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallStartMurrayLift(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {0x2024};
     int plo;

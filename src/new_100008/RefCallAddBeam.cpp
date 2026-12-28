@@ -4,7 +4,7 @@
 extern "C" void AddLaserBeam(BASIC *, int oid0, int mode0, int oid1, int mode1, float u0, float speed0, float period0, float u1, float speed1, float period1);
 extern const ARGTYPES<10> RO_002A3C10;
 
-CRef RefCallAddBeam(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallAddBeam(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<10> aotyp = RO_002A3C10;
     int oid0;

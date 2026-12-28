@@ -5,8 +5,8 @@
 #include "blot.h"
 #include "amb.h"
 struct SMA;
-void SetEmitterUnpositioned(AMB *pamb, LO *palo);
-void SetXfKind(SO *pso, XF *pxf, int kind);
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
+extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" {
 extern char B_002DEB30;
 extern QW g_2a2dd0;

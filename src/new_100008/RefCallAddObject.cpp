@@ -4,7 +4,7 @@
 extern "C" void AddSeqRecordAddObject(BASIC *, float, int, int);
 extern "C" const ARGTYPES<3> RO_002A3D78;
 
-CRef RefCallAddObject(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallAddObject(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<3> aotyp = RO_002A3D78;
     int arg0;

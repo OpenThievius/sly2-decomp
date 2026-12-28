@@ -119,7 +119,7 @@ struct SL { u8 unknown_0x0[0xC]; void *owner; };
 extern "C" void AppendSlEntry(SL *psl, void *pv);
 
 // Binds a bend group to the WR.
-void AttachPartToOscillator(WR *wr, SL *entry)
+extern "C" void AttachPartToOscillator(WR *wr, SL *entry)
 {
     AppendSlEntry((SL *)wr->list, entry);
     entry->owner = wr;
@@ -399,10 +399,6 @@ float GFromOnz(ONZ *noise)
     return noise->low + fraction * (noise->high - noise->low);
 }
 
-/* WR under the name the symbols of UpdateWrMatrixes and UpdateWrStateVectors carry */
-struct WR_22C028 : WR {
-};
-
 /* a rotation read back by its floats */
 union MATRIX4ROWS { MATRIX3Q rows; f32 mat[3][4]; };
 
@@ -414,7 +410,7 @@ extern "C" void ComputeSinCos(float rad, float *pgSin, float *pgCos);
 
 extern "C" MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
 
-void UpdateWrStateVectors(WR_22C028 *);
+void UpdateWrStateVectors(WR *);
 
 float GFromOnz(ONZ *);
 
@@ -464,7 +460,7 @@ static inline void SetCircleRows(WARP *warp, MATRIX4 *positionRows, MATRIX4 *tex
 }
 
 // Once per clock tick: turns the warps into the matrix rows that, times a vertex's state vector, give its offset.
-void UpdateWrMatrixes(WR_22C028 *wr)
+void UpdateWrMatrixes(WR *wr)
 {
     UpdateLo(wr);
     if (g_2dded0.t == wr->updateTime)
@@ -561,14 +557,14 @@ void *PwreGetWrCur(WR *wr, ENSK access, WREK kind)
 
 extern "C" void* PwreGetWrCur_22C4D8(void* wr, int access, int kind);
 
-void* GetCurrentOscillatorWave(void* wr, int access)
+extern "C" void* GetCurrentOscillatorWave(void* wr, int access)
 {
     return PwreGetWrCur_22C4D8(wr, access, WREK_CIRCLE);
 }
 
 extern "C" void *PwreGetWrCur__FP2WR4ENSK4WREK_22C4F8(void* wr, int access, int kind);
 
-void* GetCurrentOscillatorWobble(void* wr, int access)
+extern "C" void* GetCurrentOscillatorWobble(void* wr, int access)
 {
     return PwreGetWrCur__FP2WR4ENSK4WREK_22C4F8(wr, access, WREK_BEND);
 }

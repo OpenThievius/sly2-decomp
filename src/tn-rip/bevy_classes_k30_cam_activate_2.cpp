@@ -7,7 +7,7 @@
 extern SW B_003DD490;
 #endif
 struct AMB;
-void SetEmitterUnpositioned(AMB *pamb, LO *palo);
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
 #ifdef __mips__
 extern float g_3e1be0;

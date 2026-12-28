@@ -9,7 +9,7 @@ void SetAmbGrf(AMB *, int, int);
 }
 extern QW g_2a2dd0;
 
-void SetAmbPos(AMB *pamb, QW pos)
+extern "C" void SetAmbPos(AMB *pamb, QW pos)
 {
     pamb->pos = pos;
     if (!Near3(g_2a2dd0, pos)) {

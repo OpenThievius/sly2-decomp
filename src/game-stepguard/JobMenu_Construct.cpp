@@ -29,7 +29,7 @@ void JobMenu_Reset(MENU *);
 void JobMenu_SetDirection(JOBMENU *, int);
 void JobMenu_InitPage(JOBMENU *);
 }
-void JobMenu_Update(JOBMENU *);
+extern "C" void JobMenu_Update(JOBMENU *);
 
 /* A host's JobMenu: a real class, its vtable emitted by the compiler (src/data holds retail's). */
 struct JobMenuHOST : JOBMENU {

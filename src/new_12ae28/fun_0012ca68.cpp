@@ -1,7 +1,7 @@
 #include "sly2.h"
 #include "acr.h"
 #include "memory_bez_api.h"
-void func_0012CA68(ACRAXIS *acr, VECTOR *pos, VECTOR *vel, float t, float svt)
+extern "C" void func_0012CA68(ACRAXIS *acr, VECTOR *pos, VECTOR *vel, float t, float svt)
 {
     if (pos)
         *pos = *(VECTOR *)acr->adefault;

@@ -5,7 +5,7 @@
 struct BASIC;
 extern "C" void PlayBlotSpriteLabel(BASIC *, int);
 
-CRef RefCallStartBlotLabel(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallStartBlotLabel(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {6};
     int label;

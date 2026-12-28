@@ -5,7 +5,7 @@ struct MEMBEROWNER {
     f32 offset;
 };
 extern "C" float D_002BF660;
-void func_00184238(MEMBEROWNER *self, float *out)
+extern "C" void func_00184238(MEMBEROWNER *self, float *out)
 {
     *out -= self->offset - (D_002BF660 - 150.0f);
 }

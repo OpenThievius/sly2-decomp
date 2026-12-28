@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "stepguard.h"
-void AddGuardPriorityClass(STEPGUARD *guard, int cid)
+extern "C" void AddGuardPriorityClass(STEPGUARD *guard, int cid)
 {
     unsigned count = guard->cgroup;
     if (count < 3) {

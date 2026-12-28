@@ -5,7 +5,7 @@
 struct CGC { MENU *pmenuTop; u8 unknown_0x4[8]; MENU *pmenuFocus; };
 extern JOY B_002DFC00;
 /* Moves the focus and the controller to the menu on top of the list. */
-void CGc_UpdateTop(CGC *pgc)
+extern "C" void CGc_UpdateTop(CGC *pgc)
 {
     MENU *pmenuNew = pgc->pmenuTop;
     if (pmenuNew == pgc->pmenuFocus)

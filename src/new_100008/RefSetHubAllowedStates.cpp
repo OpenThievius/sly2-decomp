@@ -5,7 +5,7 @@
 struct BASIC;
 extern "C" void SetHubAllowedStates(BASIC *, CRef *);
 
-CRef RefSetHubAllowedStates(BASIC *object, int count, CRef *args)
+extern "C" CRef RefSetHubAllowedStates(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {0x8006};
     CRef states;

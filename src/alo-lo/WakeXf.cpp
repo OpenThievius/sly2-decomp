@@ -2,7 +2,7 @@
 #include "alo.h"
 #include "xf.h"
 
-void SetXfKind(SO *pso, XF *pxf, int kind);
+extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" void WakeXf(SO *pso, XF *pxf)
 {
     switch (pxf->kind) {

@@ -925,7 +925,7 @@ extern "C" void PrependMqList(void *unused, XP *pList, XP **ppHead)
 }
 
 
-XP *CloneMqList(SW *psw, XP *src)
+extern "C" XP *CloneMqList(SW *psw, XP *src)
 {
     if (src == 0) return 0;
     XP *head = 0;

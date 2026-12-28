@@ -11,7 +11,7 @@ struct SAVEDATA;
 extern "C" int FGadgetAcquired(int);
 extern "C" int sprintf(char *, const char *, ...);
 
-void FormatEpselPercent(char *out)
+extern "C" void FormatEpselPercent(char *out)
 {
     EPSEL *pepsel = B_003DD490.pepsel;
     if (pepsel) {

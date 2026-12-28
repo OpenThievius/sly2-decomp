@@ -5,7 +5,7 @@ struct SW;
 extern SW B_003DD490;
 extern "C" int PloFindSwObject_thunk(SW *, int, int, STEPGUARD *);
 
-void ResolveGuardAimObjects(STEPGUARD *pguard)
+extern "C" void ResolveGuardAimObjects(STEPGUARD *pguard)
 {
     pguard->cfound = 0;
     for (int index = 0; index < pguard->caoid; index++) {

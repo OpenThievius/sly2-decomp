@@ -6,7 +6,7 @@ enum OID { OID_NONE };
 extern "C" s32 FButtonPressedWithin(struct JOY *pjoy, u32 grfbtn, f32 dt);
 void SetSmaGoal(SMA *, OID);
 
-void func_001D2150(VEHICLE *vehicle)
+extern "C" void func_001D2150(VEHICLE *vehicle)
 {
     JOY *joy = vehicle->pjoy;
     float stick = joy->radStick;

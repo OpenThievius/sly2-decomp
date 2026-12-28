@@ -12,7 +12,7 @@ extern const char RO_002A79B8[];
 extern JOBMGR B_002DEB30;
 }
 
-void SetGadgetAcquired(int gadget, int acquired)
+extern "C" void SetGadgetAcquired(int gadget, int acquired)
 {
     CRef ref;
     char name[0x20];

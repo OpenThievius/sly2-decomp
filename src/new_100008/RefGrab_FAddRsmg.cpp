@@ -6,7 +6,7 @@ struct BASIC;
 extern "C" void func_001816E8(BASIC *, int, int, int, int);
 extern "C" const ARGTYPES<4> RO_002A3BF8;
 
-CRef RefGrab_FAddRsmg(BASIC *object, int count, CRef *args)
+extern "C" CRef RefGrab_FAddRsmg(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<4> aotyp = RO_002A3BF8;
     int fOnTrigger;

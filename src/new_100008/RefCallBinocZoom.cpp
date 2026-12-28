@@ -3,7 +3,7 @@
 #include "refsplice.h"
 extern "C" const ARGTYPES<2> RO_002A3E30;
 extern "C" void AddSeqRecordBinocZoom(BASIC *, int fAsync, float);
-CRef RefCallBinocZoom(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallBinocZoom(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3E30;
     float arg0;

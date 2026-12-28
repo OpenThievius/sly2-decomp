@@ -24,7 +24,7 @@ extern QW RO_002A2DE0;
 extern QW D_002C3D30;
 }
 
-void SetGuardMode(STEPGUARD *pguard, int mode)
+extern "C" void SetGuardMode(STEPGUARD *pguard, int mode)
 {
     if (mode == pguard->mode) return;
     if (!FCanSetGuardMode(pguard, mode)) return;

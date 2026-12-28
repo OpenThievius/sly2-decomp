@@ -7,7 +7,7 @@ struct BASIC;
 extern "C" const ARGTYPES<2> RO_002A3B78;
 extern "C" void func_00142540(BASIC *, int, QW);
 
-CRef RefCallSetJtScriptGoal(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallSetJtScriptGoal(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3B78;
     int ploLeader;

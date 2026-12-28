@@ -6,7 +6,7 @@ struct OBJ;
 extern "C" const ARGTYPES<4> RO_002A3FB0;
 extern "C" void func_001F8B58(OBJ *, int, int, float, float);
 
-CRef RefCallXfRefSetGoalRange(OBJ *object, int count, CRef *args)
+extern "C" CRef RefCallXfRefSetGoalRange(OBJ *object, int count, CRef *args)
 {
     ARGTYPES<4> aotyp = RO_002A3FB0;
     int xfk;

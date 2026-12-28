@@ -62,7 +62,7 @@ extern void *B_003E14B0;
 extern SW B_003DD490;
 extern float D_002BE620;
 /* the exported symbol takes the goal as a char pointer */
-int GoalBrain_FHandleMessage(char *pgoal, int nMsg, WKR *phit)
+extern "C" int GoalBrain_FHandleMessage(char *pgoal, int nMsg, WKR *phit)
 {
     GOALBRAIN *goal = (GOALBRAIN *)pgoal;
     HITCMD cmd;

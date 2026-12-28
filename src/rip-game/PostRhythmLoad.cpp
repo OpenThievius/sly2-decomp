@@ -4,7 +4,7 @@
 struct RHYTHM;
 
 struct LO;
-void PostLoLoad(LO *plo);
+extern "C" void PostLoLoad(LO *plo);
 extern "C" {
 void QueueSwCallback(char *, RHYTHM *, PMFARG, int);
 extern char B_003DD490[];

@@ -141,7 +141,7 @@ void PumpCd__14BufferedStream(BufferedFileStream *stream)
     } while (stream->nextCount == 0 && stream->cbLeft > 0);
 }
 
-s32 sceRead(s32, sptr, s32);
+extern "C" s32 sceRead(s32, sptr, s32);
 
 void BufferedFileStream_PumpFile(BufferedFileStream *stream) {
     sptr buffer = stream->pbBuffer;
@@ -153,7 +153,7 @@ void BufferedFileStream_PumpFile(BufferedFileStream *stream);
 
 void PumpCd__14BufferedStream(BufferedFileStream *stream);
 
-void BufferedFileStream_Pump(BufferedFileStream *stream)
+extern "C" void BufferedFileStream_Pump(BufferedFileStream *stream)
 {
     if (stream->fd >= 0) {
         BufferedFileStream_PumpFile(stream);
@@ -167,11 +167,11 @@ void BufferedFileStream_Pump(BufferedFileStream *stream)
     stream->nextCount = 0;
 }
 
-void CloseBufferedStream(void *);
+extern "C" void CloseBufferedStream(void *);
 
-s32 sceCdBreak();
+extern "C" s32 sceCdBreak();
 
-s32 sceClose(s32);
+extern "C" s32 sceClose(s32);
 
 void BufferedFileStream_Close(BufferedFileStream *stream) {
     s32 handle = stream->fd;
@@ -259,6 +259,6 @@ void bis__static_initialization_and_destruction_0(s32 fConstruct, s32 priority) 
     }
 }
 
-void _GLOBAL_I_bis(void) {
+extern "C" void _GLOBAL_I_bis(void) {
     bis__static_initialization_and_destruction_0(1, 0xFFFF);
 }

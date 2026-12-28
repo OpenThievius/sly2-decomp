@@ -8,7 +8,7 @@
 
 extern "C" int WaitSema(int);
 extern "C" int SignalSema(int);
-void SendRenderFrameToDma(FRM *, int);
+extern "C" void SendRenderFrameToDma(FRM *, int);
 void BlendPrevFrame__Fv();
 void SwapGsBuffers__Fv();
 void ClearPendingFrame__FP3FRM(FRM *);

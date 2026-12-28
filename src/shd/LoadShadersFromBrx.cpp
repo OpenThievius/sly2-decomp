@@ -24,7 +24,7 @@ extern int B_003DCFE8; /* the number of shaders */
 extern SHD *B_003DCFEC;
 extern unsigned int B_003DCFA0;
 extern void *B_003DCFA8[];
-void LoadShadersFromBrx(void *gsb, void *zpr, BufferedStream *pbis) {
+extern "C" void LoadShadersFromBrx(void *gsb, void *zpr, BufferedStream *pbis) {
     ALLOCREQ request;
     func_001EAE40(pbis);
     LoadBitmapsFromBrx(pbis);

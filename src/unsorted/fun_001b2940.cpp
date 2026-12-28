@@ -9,7 +9,7 @@ extern "C" void MpegDisplayThread();
 extern CMpeg B_002F66B0;
 extern char B_002E5270[];
 extern char B_002F6900[];
-void func_001B2940()
+extern "C" void func_001B2940()
 {
     THREADPARAM param;
     B_002F66B0.sema = NewSema(0, 1);

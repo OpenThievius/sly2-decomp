@@ -9,7 +9,7 @@ extern "C" XF *func_001F4C58(SO *pso, int oid, int dof);
 extern "C" void *PloFindSwObject_thunk(void *, int, int, SO *);
 extern "C" void *func_0012DC18(SO *, void *, int, int, int, QW);
 extern "C" void *PsmaApplySm(void *, SO *, int, int);
-void func_0017F770(MOUNT *pso)
+extern "C" void func_0017F770(MOUNT *pso)
 {
     for (int irec = 0; irec < pso->crec; ++irec) {
         MOUNTREC *prec = &pso->arec[irec];

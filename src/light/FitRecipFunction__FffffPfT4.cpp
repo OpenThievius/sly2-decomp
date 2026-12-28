@@ -1,4 +1,4 @@
-int FFloatsNear(float, float, float);
+extern "C" int FFloatsNear(float, float, float);
 
 /* The curve y = du + ru / x through two points; flat at y0 when x0 and x1 coincide or either is 0 */
 void FitRecipFunction(float x0, float y0, float x1, float y1, float *pdu, float *pru)

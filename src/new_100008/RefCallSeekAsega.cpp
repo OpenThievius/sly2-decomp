@@ -6,7 +6,7 @@ struct BASIC;
 extern "C" void SeekAsega(BASIC *, int, float, float);
 extern const ARGTYPES<3> RO_002A3AF8;
 
-CRef RefCallSeekAsega(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallSeekAsega(BASIC *object, int count, CRef *args)
 {
     int seek;
     float dtLocal;

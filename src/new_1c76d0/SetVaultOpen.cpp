@@ -10,7 +10,7 @@ static inline int GetSaveInt(SAVEPATH *path)
     return RefGetGameSaveValue(path, &B_003D4A60).m_tag.m_n;
 }
 
-void SetVaultOpen(int open)
+extern "C" void SetVaultOpen(int open)
 {
     char frame[16];
     CStackFrame_Construct(frame);

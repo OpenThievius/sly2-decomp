@@ -43,7 +43,7 @@ void SetSmaGoal(SMA *, int);
 
 extern "C" void SetSmaGoal__FP3SMA3OID_1B9C00(SMA *, int);
 
-void StartMurrayMash(MURRAY *murray, SMA *partner, int oid, int level, int snap)
+extern "C" void StartMurrayMash(MURRAY *murray, SMA *partner, int oid, int level, int snap)
 {
     murray->psmaPartner = partner;
     murray->iMashLevel = level;
@@ -70,7 +70,7 @@ extern "C" void func_001B9CA0(STEPGUARD *pguard, s32 fActivate) {
     }
 }
 
-void StartMurrayFlop(MURRAY *self) {
+extern "C" void StartMurrayFlop(MURRAY *self) {
     self->field_0x13E8 = 0;
     SetMurrayState(self, MURRAYS_Flop);
 }

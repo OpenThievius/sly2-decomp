@@ -5,7 +5,7 @@
 extern "C" void SetCameraZoneForcedState(TN *, int);
 void SetCmPolicy(CM *, CPP, CPLCY *, SO *, void *);
 void RevokeCmPolicy(CM *, int, CPP, CPLCY *, SO *, void *);
-void OnPoActive(PO *ppo, int fActive)
+extern "C" void OnPoActive(PO *ppo, int fActive)
 {
     if (fActive != 0) {
         if (ppo->ptn != 0) {

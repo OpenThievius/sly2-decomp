@@ -2,7 +2,7 @@
 #include "stepguard.h"
 #include "goals.h"
 #include "sly2.h"
-int func_0017B578(GOALGRAB *pgoal)
+extern "C" int func_0017B578(GOALGRAB *pgoal)
 {
     if (pgoal->phase == 3)
         return 7;

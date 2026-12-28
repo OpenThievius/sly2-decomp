@@ -6,7 +6,7 @@ void InitCrv(CRV *);
 struct MEMBER;
 void bevy_player_p6_182c70(struct MEMBER *member);
 }
-void func_001CB908(CRV13 *ppipe)
+extern "C" void func_001CB908(CRV13 *ppipe)
 {
     InitCrv(ppipe);
     bevy_player_p6_182c70(&ppipe->member);

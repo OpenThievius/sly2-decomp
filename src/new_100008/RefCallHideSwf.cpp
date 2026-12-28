@@ -3,7 +3,7 @@
 #include "refsplice.h"
 extern "C" void AddSeqRecordHideSwf(BASIC *, int);
 
-CRef RefCallHideSwf(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallHideSwf(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {6};
     int oid;

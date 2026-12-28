@@ -5,7 +5,7 @@
 struct BASIC;
 extern "C" void func_001C8AF0(BASIC *, BASIC *);
 
-CRef RefStartKeypad(BASIC *object, int count, CRef *args)
+extern "C" CRef RefStartKeypad(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {0x2034};
     BASIC *thief;

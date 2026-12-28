@@ -5,7 +5,7 @@ extern "C" void GetJtCpdefi(MURRAY *, unsigned *);
 extern "C" void func_00220388(void *, unsigned *);
 extern "C" void func_0019EA00(void *, unsigned *);
 
-void GetMurrayCpdefi(MURRAY *murray, unsigned *flags)
+extern "C" void GetMurrayCpdefi(MURRAY *murray, unsigned *flags)
 {
     if (murray->state != MURRAYS_Stand) {
         if (murray->state != 0x10) {

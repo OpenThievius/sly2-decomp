@@ -61,7 +61,7 @@ extern void (*D_002BFCE0[])(void);
 #define STARTUP_CPROPS 0x2B0
 #endif
 
-void StartupAll(void)
+extern "C" void StartupAll(void)
 {
     CPROG prog;
     RGBA rgbaDone;

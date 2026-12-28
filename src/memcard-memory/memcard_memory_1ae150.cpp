@@ -194,7 +194,7 @@ void free(void) {
 
 void *AllocateZeroedFrontMemory_1AE4F8(ALLOCREQ *request);
 
-void *__builtin_new(unsigned size)
+extern "C" void *__builtin_new(unsigned size)
 {
     ALLOCREQ request;
     request.cb = size;

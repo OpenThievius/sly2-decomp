@@ -4,7 +4,7 @@
 struct BASIC;
 extern "C" const ARGTYPES<2> RO_002A3C08;
 extern "C" void Spawn_AddTask(BASIC *, int oid, int state);
-CRef func_0010BB38(BASIC *object, int count, CRef *args)
+extern "C" CRef func_0010BB38(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3C08;
     int oid;

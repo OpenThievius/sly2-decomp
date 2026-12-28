@@ -21,7 +21,7 @@ void ApplyLanguageFromSave(SAVEDATA *);
 
 /* Once the card's slots are read and g_savedata_3e0ea8 is set, validates the slots and moves on to the ready state; the flag asks for the
    newest slot's language too. */
-void func_001AB630(SAVE *save, int flags)
+extern "C" void func_001AB630(SAVE *save, int flags)
 {
     if (save->state == MEMORY_CARD_STATE_SLOTS_READ && g_savedata_3e0ea8 != 0) {
         SLOT *slot = save->aslot;
@@ -37,7 +37,7 @@ void func_001AB630(SAVE *save, int flags)
 }
 #else
 /* Once the card's slots are read and g_savedata_3e0ea8 is set, validates the slots and moves on to the ready state. */
-void func_001AB630(SAVE *save)
+extern "C" void func_001AB630(SAVE *save)
 {
     if (save->state == MEMORY_CARD_STATE_SLOTS_READ && g_savedata_3e0ea8 != 0) {
         SLOT *slot = save->aslot;

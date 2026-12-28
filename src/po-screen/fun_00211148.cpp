@@ -12,7 +12,7 @@ char *func_00202730(GADGETLIST *);
 char *strcpy(char *, const char *);
 }
 
-void func_00211148(char *pchzDest, int igadget) {
+extern "C" void func_00211148(char *pchzDest, int igadget) {
     JT *pjt = (JT *)PpoSwFocusBase(&B_003DD490);
     if (pjt == 0 || FIsBasicDerivedFrom(pjt, CID_JT) == 0)
         return;

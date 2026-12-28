@@ -4,7 +4,7 @@
 
 extern "C" void AddGuardClassFilter(void *, int);
 
-CRef func_00103930(void *object, int count, CRef *args)
+extern "C" CRef func_00103930(void *object, int count, CRef *args)
 {
     int aotyp[1] = {7};
     int cid;

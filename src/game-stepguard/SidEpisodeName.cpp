@@ -1,7 +1,7 @@
 #include "types.h"
 #include "textid.h"
 
-s32 SidEpisodeName(u32 episode) {
+extern "C" s32 SidEpisodeName(u32 episode) {
     s32 sid = -1;
     switch (episode) {
     case 0:

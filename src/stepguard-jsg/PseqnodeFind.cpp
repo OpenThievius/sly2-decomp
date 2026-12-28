@@ -18,7 +18,7 @@ struct SEQNODE {
     /* 0xE4 */ SEQNODE *next;     /* the link of JSG::dlSeqnode */
 };
 
-SEQNODE *PseqnodeFind(JSG *pjsg, int key, SEQNODE *pseqnodeSkip) {
+extern "C" SEQNODE *PseqnodeFind(JSG *pjsg, int key, SEQNODE *pseqnodeSkip) {
     CListWalk walk(&pjsg->dlSeqnode);
     for (SEQNODE *pseqnode = (SEQNODE *)pjsg->dlSeqnode.head; pseqnode != 0; pseqnode = pseqnode->next) {
         if (pseqnode != pseqnodeSkip && pseqnode->precFirst->key == key)

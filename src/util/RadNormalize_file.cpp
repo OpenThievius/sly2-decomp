@@ -188,7 +188,7 @@ static inline float GMax(float a, float b) { return a > b ? a : b; } /* host: GC
 #endif
 
 // Whether two values differ by less than the tolerance, relative to the first one when it is above 1.
-int FFloatsNear(float a, float b, float tolerance)
+extern "C" int FFloatsNear(float a, float b, float tolerance)
 {
     return __builtin_fabsf(a - b) / GMax(1.0f, __builtin_fabsf(a)) < tolerance;
 }
@@ -371,7 +371,7 @@ extern "C" float RadNormalize__Ff_11D978(float);
 extern "C" float GLimitAbs__Fff_11D978(float, float);
 
 // Limits an angle to a range of angles (low, high).
-float ClampAngleToRange(float *range, float angle) {
+extern "C" float ClampAngleToRange(float *range, float angle) {
     float low = range[0];
     float high = range[1];
     float center = (high + low) * 0.5f;

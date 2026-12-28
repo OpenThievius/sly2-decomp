@@ -21,7 +21,7 @@ extern const float RO_002BE764;
 extern const float RO_002BE768;
 }
 
-void func_0017DE50(GOALFLEE *pgoal)
+extern "C" void func_0017DE50(GOALFLEE *pgoal)
 {
     func_001EEF98(pgoal);
     for (;;) {

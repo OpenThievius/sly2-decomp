@@ -5,7 +5,7 @@
 #include "clock.h"
 #include "goal.h"
 extern "C" GOAL *func_00205438(STEP *, int);
-void func_0017B750(GOALSTAND *pgoal, int state)
+extern "C" void func_0017B750(GOALSTAND *pgoal, int state)
 {
     if (state == pgoal->state)
         return;

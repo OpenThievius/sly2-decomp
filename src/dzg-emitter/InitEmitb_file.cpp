@@ -261,7 +261,7 @@ extern "C" void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
 extern "C" void func_001A6CA8_159500(EMITTER *, int);
 extern "C" MATRIX3Q *PmatLoWorld(LO *);
 struct DL;
-void AppendDlEntry(DL *pdl, void *pv);
+extern "C" void AppendDlEntry(DL *pdl, void *pv);
 
 /* Once the level is loaded: finds what the record names, chooses when to emit if the level did not say, starts the rate or the first pause, and
    scales the rate by the size of the box. An emitter with a target feeds that emitter, which is made as a copy of this one when it does not
@@ -380,7 +380,7 @@ void ReparentEffectSpawnerToSource(EMITTER *emitter) {
 extern "C" void UnsubscribeLoObject(void *, void *);
 
 /* Forgets a group of effects or particles that ended. */
-void ReleaseEndedSpawnerOwners(EMITTER *emitter, int message, void *sender) {
+extern "C" void ReleaseEndedSpawnerOwners(EMITTER *emitter, int message, void *sender) {
     if (message == MESSAGE_OBJECT_REMOVED) {
         if (sender == emitter->pripg) {
             UnsubscribeLoObject(sender, emitter);
@@ -693,7 +693,7 @@ extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 extern "C" void SetAmbVolume(AMB *, float);
 extern "C" void StopAmb(AMB *, float);
 extern "C" AMB *NewEmitter(int);
-void SetEmitterUnpositioned(AMB *pamb, LO *palo);
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" void SetAmbRange(AMB *, float, float);
 extern "C" void VirtualRefPtr_Assign(AMB **, AMB *);
 extern "C" RIP *CreateEffect(SW *, int, RIPG *);
@@ -993,9 +993,6 @@ void CalculateEmitvx(int wantedPerRing, LM *tiltRange, int count, EMITVX *rings)
     rings->panMin = GRandInRange(0.0f, TWO_PI);
 }
 
-/* EMITVX again, under the name ComputeSpawnRingDirection's symbol carries */
-struct EMITVX_15AF08 { int perRing; float tiltStep; float panStep; float tiltMin; float panMin; };
-
 extern "C" float RadNormalize__Ff_15AF08(float);
 extern "C" QW ComputeDirectionFromAngles_15AF08(float, float, float);
 extern "C" void BuildPerpendicularPair_15AF08(QW, QW, QW, QW *);
@@ -1005,7 +1002,7 @@ extern QW g_2a2da0;
 extern QW g_2a2db0;
 
 /* The velocity of particle `index`: its place on the rings, moved by up to half a step times the spread, at a random speed, about `direction`. */
-void ComputeSpawnRingDirection(EMITVX_15AF08 *rings, float spread, float axisScale, LM *speedRange, QW *direction, int index, QW *velocity)
+void ComputeSpawnRingDirection(EMITVX *rings, float spread, float axisScale, LM *speedRange, QW *direction, int index, QW *velocity)
 {
     VECTORQUAD sphere;
     QW basis[2];
@@ -1032,7 +1029,7 @@ void ComputeSpawnRingDirection(EMITVX_15AF08 *rings, float spread, float axisSca
 void ChooseEmitvVelocityAge(EMITV *motion, EMITVX *rings, EMITO *start, int index,
                            VECTOR *pos, VECTOR *normal, VECTOR *velocity, float *birthTime, float *deathTime)
 {
-    ComputeSpawnRingDirection((EMITVX_15AF08 *)rings, motion->spread, motion->speed,
+    ComputeSpawnRingDirection(rings, motion->spread, motion->speed,
                                                (LM *)motion, (QW *)normal, index, (QW *)velocity);
     float now = g_2dded0.t;
     float age = GRandInRange(motion->birth.gMin, motion->birth.gMax);
@@ -1072,7 +1069,7 @@ extern SW B_003DD490_15B1B0;
 extern "C" RIPG *PripgNew(SW *, int);
 extern "C" RIP *CreateEffect(SW *, int, RIPG *);
 extern "C" void CopyEffectOwnerMargin(struct RIPG *owner, struct EMITB *record);
-void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
+extern "C" void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
 extern "C" MATRIX3Q *PmatLoWorld_15B1B0(LO *);
 extern "C" int FIsDlEmpty__FP2DL(DL *);
 
@@ -1445,12 +1442,12 @@ extern "C" void LoadPloarrayFromBrx(XFM *pxfm, void *pbis, PLOARRAY *pploarray);
 extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
-void LoadGroupMembers(EXPLG *pexplg, void *pbis) __asm__("LoadGroupMembers");
+extern "C" void LoadGroupMembers(EXPLG *pexplg, void *pbis) __asm__("LoadGroupMembers");
 
 #define LO_FLAG_IN_GROUP 0x200000000000000UL
 
 /* Reads a group from the level file and keeps the explosions among its objects; the others are taken out of the world. */
-void LoadGroupMembers(EXPLG *group, void *stream)
+extern "C" void LoadGroupMembers(EXPLG *group, void *stream)
 {
     char frame[16];
     PLOARRAY objects;
@@ -1591,7 +1588,7 @@ struct AMB;
 extern LM D_002BDEC0; /* the limits of what a message's scale does to the speed */
 
 extern "C" AMB *NewEmitter(int sfx);
-void SetEmitterUnpositioned(AMB *pamb, LO *palo);
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" void SetAmbPos(AMB *pamb, QW pos);
 extern "C" void SetAmbRange(AMB *pamb, float lmMin, float lmMax);
 extern "C" void SetAmbVolume(AMB *pamb, float uVolume);

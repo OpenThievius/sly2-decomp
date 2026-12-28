@@ -4,7 +4,7 @@
 struct Obj;
 
 /* the exported symbol names its parameter type Obj; it is the search goal */
-QW func_00172760(Obj *pobj)
+extern "C" QW func_00172760(Obj *pobj)
 {
     GOALSEARCH *goal = (GOALSEARCH *)pobj;
     HITFX *phitfx = (HITFX *)goal->pgoalSearch;

@@ -9,7 +9,7 @@ extern XF *B_004437A8[];
 #define XFREF_Parent 0x1000
 #define XFREF_Pushed 0x2000 /* the transform on top of the stack func_0022D670 pushes to */
 
-XF *PxfFromRef(unsigned ref, ALO *parent, ALO *alo)
+extern "C" XF *PxfFromRef(unsigned ref, ALO *parent, ALO *alo)
 {
     XF *result = 0;
     switch ((int)(ref & XFREF_KIND_MASK)) {

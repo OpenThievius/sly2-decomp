@@ -26,7 +26,7 @@ extern "C" CRef RefGetPeopid(BASIC *pbasic, EOPID *peopid);
 
 extern "C" void CRef_Destruct(CRef *pref);
 
-CRef RefGetOption(BASIC *pbasic, int optid)
+extern "C" CRef RefGetOption(BASIC *pbasic, int optid)
 {
     if (optid < 0x4D1) {
         void *peopid = PeopidFind(pbasic, optid);
@@ -86,7 +86,7 @@ extern "C" CPair *PpairNew(void);
 
 extern "C" CRef *ConstructScriptValueChain(CRef *self, CPair *pair);
 
-CRef *RefSetArgListFromPvs(CRef *prefResult, int cpv, const int *aotyp, void **apv)
+extern "C" CRef *RefSetArgListFromPvs(CRef *prefResult, int cpv, const int *aotyp, void **apv)
 {
     if (cpv == 0) {
         prefResult->SetTag(SCRIPT_TAG_EMPTY_LIST);
@@ -234,7 +234,7 @@ struct LIST { int carg; CPair *first; };
 
 extern "C" CRef RefSetArgsFromSplice__FiP4CRefP4OTYPe_2013D8(int, CRef *, int *, ...);
 
-CRef *func_002013D8(CRef *prefResult, LIST *plist, int otyp, int unused, int *pcArg, int *apvArg)
+extern "C" CRef *func_002013D8(CRef *prefResult, LIST *plist, int otyp, int unused, int *pcArg, int *apvArg)
 {
     if (plist->carg == 0) {
         *pcArg = 0;

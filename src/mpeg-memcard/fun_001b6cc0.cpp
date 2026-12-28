@@ -7,7 +7,7 @@ extern "C" void AddSoAcceleration(SO *, QW);
 extern QW g_2a2dc0;
 extern float D_002C09A4;
 
-void func_001B6CC0(MURRAY *pmurray)
+extern "C" void func_001B6CC0(MURRAY *pmurray)
 {
     switch (pmurray->field_0x13D8) {
     case 0: {

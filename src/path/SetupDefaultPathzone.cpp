@@ -14,7 +14,7 @@ extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 void HookupCg(CG *);
 
 /* builds the default graph: the vertices of D_002C0C10 with their edge lists, the two faces of D_002C0C90 and one BSP line between them */
-void SetupDefaultPathzone(PATHZONE *ppathzone)
+extern "C" void SetupDefaultPathzone(PATHZONE *ppathzone)
 {
     ALLOCREQ req;
     int i;

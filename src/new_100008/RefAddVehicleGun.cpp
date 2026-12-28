@@ -5,7 +5,7 @@
 extern "C" void AddVehicleGun(BASIC *, int, int oidSm, int oidXf, int oidMuzzle);
 extern "C" const ARGTYPES<4> RO_002A4048;
 
-CRef RefAddVehicleGun(BASIC *object, int count, CRef *args)
+extern "C" CRef RefAddVehicleGun(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<4> aotyp = RO_002A4048;
     int arg0;

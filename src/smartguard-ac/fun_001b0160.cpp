@@ -3,7 +3,7 @@
 extern PAUSEITEM D_002BFDA8[];
 extern "C" int CGc_FFindScreen(void *);
 /* Whether the new game slot page is showing, or is the one about to appear. */
-int func_001B0160(PAUSEMENU *pmenu)
+extern "C" int func_001B0160(PAUSEMENU *pmenu)
 {
     if (!CGc_FFindScreen(pmenu)) return 0;
     int depth = pmenu->depth;

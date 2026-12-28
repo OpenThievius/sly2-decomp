@@ -9,7 +9,7 @@
 
 extern "C" void InitGuard(STEPGUARD *);
 
-void func_0016F148(STEPGUARD *pguard)
+extern "C" void func_0016F148(STEPGUARD *pguard)
 {
     InitGuard(pguard);
     pguard->field_0xE78 = 1;

@@ -6,7 +6,7 @@ extern "C" char B_003DD490[];
 extern "C" void func_001F5990(void *);
 extern "C" void PxpAdd(void *, void *, void *, QW, QW, float, int, void *, void *, void *);
 
-void AddBombCustomXps(BOMB *bomb, GEOM *other, int arg2, void *arg3, void *arg4, void *ppxpFirst)
+extern "C" void AddBombCustomXps(BOMB *bomb, GEOM *other, int arg2, void *arg3, void *arg4, void *ppxpFirst)
 {
     func_001F5990(bomb);
     if (bomb->fCustom == 0) return;

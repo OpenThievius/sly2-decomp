@@ -1,7 +1,7 @@
 #include "dprize.h"
 #include "clue.h"
 struct AMB;
-void SetEmitterUnpositioned(AMB *pamb, LO *palo);
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
 struct AMB;
 AMB *NewEmitter(s32 sfxid);
@@ -18,7 +18,7 @@ void ShowClueBlot(void *);
 void SetDprizeDprizes(DPRIZE *, int);
 extern char B_003DD490[];
 }
-void SetCluebottleState(DPRIZE *pbottle, int state)
+extern "C" void SetCluebottleState(DPRIZE *pbottle, int state)
 {
     if (state == pbottle->dprizes)
         return;

@@ -3,7 +3,7 @@
 #include "refsplice.h"
 extern "C" void Crfodb_SetLootId(BASIC *, int idLoot);
 
-CRef RefCallCrfodbSetLootId(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallCrfodbSetLootId(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {6};
     int idLoot;

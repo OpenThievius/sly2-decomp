@@ -354,7 +354,7 @@ void iFlushCache(int which);
 #define VIF1_FBRST ((volatile u32 *)0x10003C10)
 #define VIF_FBRST_STC 8
 
-s32 Vif1InterruptHandler(void)
+extern "C" s32 Vif1InterruptHandler(void)
 {
     func_00167E58((char *)(VU1_DATA_MEMORY + 0x320));
     iFlushCache(0);
@@ -3126,7 +3126,7 @@ extern char RO_0025B880[];
 
 extern char RO_0025C1B0[];
 
-void func_0016EA20(VIFS *pvifs)
+extern "C" void func_0016EA20(VIFS *pvifs)
 {
     EnsureVu1Code(pvifs, RO_0025B880, RO_0025C1B0);
 }

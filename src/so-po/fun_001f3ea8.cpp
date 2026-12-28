@@ -11,7 +11,7 @@ struct LO;
 extern "C" void func_001A6178(LO *plo);
 extern "C" void AddAloToRenderTree(SO *);
 extern "C" int FFindDlEntry(void *, void *);
-void AppendDlEntry(DL *pdl, void *pv);
+extern "C" void AppendDlEntry(DL *pdl, void *pv);
 #ifdef __mips__
 extern "C" char B_003E11AC;
 #else
@@ -21,7 +21,7 @@ extern "C" char B_003E11AC;
 struct VTSLOT49 { u8 unknown_0x0[0x188]; short delta; void (*fn)(void *); };
 struct SOVIEW { u8 unknown_0x0[0xC]; VTSLOT49 *vptr; };
 
-void func_001F3EA8(SO *self)
+extern "C" void func_001F3EA8(SO *self)
 {
     CListWalk walk(&self->dlChild);
     func_001A6178(self);

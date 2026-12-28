@@ -5,7 +5,7 @@
 struct VT { u8 unknown_0x0[0x198]; short delta; short index; void (*fn)(void *, int); };
 struct OBJ { u8 unknown_0x0[0xC]; VT *vptr; };
 
-CRef RefCallVirtual198(OBJ *object, int count, CRef *args)
+extern "C" CRef RefCallVirtual198(OBJ *object, int count, CRef *args)
 {
     int aotyp[1] = {0x2002};
     int arg0;

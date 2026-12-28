@@ -33,7 +33,7 @@ void InitXfmObject(XFMOBJECT *object) {
 }
 }
 
-void PostLoLoad(LO *plo);
+extern "C" void PostLoLoad(LO *plo);
 
 extern "C" f32 RO_002C3C58;
 
@@ -45,7 +45,7 @@ extern "C" void PostXfmObjectLoad(XFMOBJECT *object)
     }
 }
 
-void AppendDlEntry(DL *pdl, void *pv);
+extern "C" void AppendDlEntry(DL *pdl, void *pv);
 extern "C" {
 
 void func_001A6178();                            /* extern */
@@ -62,7 +62,7 @@ void AddXfmObject(s32 object) {
 }
 }
 
-void RemoveDlEntry(DL *pdl, void *pv);
+extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 extern "C" {
 void RemoveAloHierarchy();                       /* extern */
 

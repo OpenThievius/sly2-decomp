@@ -1,7 +1,7 @@
 #include "sly2.h"
 #include "lookrig.h"
-void EnsureAsegBlendDynamic(void *, int, int, void *, int, int *, int *, void *);
-void InitLookRig(float gUnused, float zStart, LOOKRIG *plookrig, JT *pjt, QW vecLook)
+extern "C" void EnsureAsegBlendDynamic(void *, int, int, void *, int, int *, int *, void *);
+extern "C" void InitLookRig(float gUnused, float zStart, LOOKRIG *plookrig, JT *pjt, QW vecLook)
 {
     plookrig->pjt = pjt;
     plookrig->vecTarget = vecLook;

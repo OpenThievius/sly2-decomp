@@ -114,7 +114,7 @@ struct Obj {
     virtual int Target(int);
 };
 
-int func_001A2358(Obj **holder, int passthrough)
+extern "C" int func_001A2358(Obj **holder, int passthrough)
 {
     return (*holder)->Target(passthrough);
 }
@@ -123,7 +123,7 @@ extern "C" void SetAloEyesClosed(SO *alo, float closed);
 
 extern "C" void func_00140EB0(void *pvArgument);
 
-void JT_Die(JT *self)
+extern "C" void JT_Die(JT *self)
 {
     SetAloEyesClosed((SO *)self, 1.0f);
     func_00140EB0(self);
@@ -173,7 +173,7 @@ static inline VECTOR *PposFromMat(MATRIX4 *pmat)
     return (VECTOR *)&pmat->row[3];
 }
 
-void UpdateJtWater(JT *pjt)
+extern "C" void UpdateJtWater(JT *pjt)
 {
     VECTORQUAD posSurface;
     int inside;

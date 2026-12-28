@@ -4,7 +4,7 @@
 extern "C" void Goal_Pop(GOAL **ppgoal);
 extern "C" GOAL *func_00205438(STEP *, int);
 extern "C" void GoalFollowCrv_SetCrv(GOALFOLLOWCRV *, CRV *, int);
-void func_0017C550(GOALB3 *pgoal, int state)
+extern "C" void func_0017C550(GOALB3 *pgoal, int state)
 {
     if (state == pgoal->state)
         return;

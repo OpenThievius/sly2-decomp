@@ -20,7 +20,7 @@ extern void *g_2dd5bc;
 extern void *g_2e1e40;
 }
 
-void StartAmb(AMB *pamb)
+extern "C" void StartAmb(AMB *pamb)
 {
     s32 *pkind = func_001FD028(&B_003DD040, pamb->sfxid);
     if (pkind == 0 || B_003DD040.bank == 0) {

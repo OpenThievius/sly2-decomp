@@ -9,7 +9,7 @@ struct BASIC;
 extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 extern "C" void *PloFindSwObject_thunk(void *, int, int, void *);
 extern "C" int CploFindSwObjectsByClass(void *, int, int, void *, int, RECON **);
-void func_00201DC8(BINOCRECON *pbinocrecon)
+extern "C" void func_00201DC8(BINOCRECON *pbinocrecon)
 {
     if (FIsBasicDerivedFrom(pbinocrecon->pbinoc->pjt, CID_SLY)) {
         pbinocrecon->pblotA = (BLOT *)PloFindSwObject_thunk(B_003DD490, 0x405, 0x362, 0);

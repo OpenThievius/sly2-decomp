@@ -7,7 +7,7 @@
 #include "sw.h"
 extern SW B_003DD490;
 #endif
-void SetEmitterUnpositioned(AMB *pamb, LO *palo);
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
 extern const LM D_002BD950, D_002BD958, D_002BD968, D_002BD970;
 extern LM D_002BD960;

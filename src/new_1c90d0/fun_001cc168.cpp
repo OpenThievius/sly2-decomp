@@ -8,7 +8,7 @@ void FindClosestPointOnSegment(QW pos, QW lineStart, QW lineEnd, QW *closestOut,
 }
 
 /* The point nearest pos of the segment between the two animations' start curves at u */
-void func_001CC168(CARRYPART *pcarry, float u, QW pos, float *pu, float *ps)
+extern "C" void func_001CC168(CARRYPART *pcarry, float u, QW pos, float *pu, float *ps)
 {
     QW posA;
     QW posB;

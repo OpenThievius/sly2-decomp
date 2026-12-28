@@ -3,7 +3,7 @@
 #include "refsplice.h"
 extern "C" const ARGTYPES<2> RO_002A3B18;
 extern "C" void AddSeqRecordBinocFocus(BASIC *, int, int fAsync);
-CRef RefCallBinocFocus(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallBinocFocus(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3B18;
     int arg0;

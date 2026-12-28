@@ -3,10 +3,10 @@
 #include "tn.h"
 #include "sw.h"
 extern SW B_003DD490;
-void SetCameraZoneForcedState(TN *, int);
-void func_001A58D0(TN *, int, int);
-PO *PpoSwFocus(SW *);
-void func_001C4130(PO *ppo, TN *ptn)
+extern "C" void SetCameraZoneForcedState(TN *, int);
+extern "C" void func_001A58D0(TN *, int, int);
+extern "C" PO *PpoSwFocus(SW *);
+extern "C" void func_001C4130(PO *ppo, TN *ptn)
 {
     if (ptn == ppo->ptn) return;
     if (ppo->ptn != 0)

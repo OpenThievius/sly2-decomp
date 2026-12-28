@@ -5,7 +5,7 @@ struct OBJ;
 extern "C" const ARGTYPES<4> RO_002A3F40;
 extern "C" void AddWrBendNoise(OBJ *, float amplitude, float frequency, float phase, float randomness);
 
-CRef RefAddWrBendNoise(OBJ *object, int count, CRef *args)
+extern "C" CRef RefAddWrBendNoise(OBJ *object, int count, CRef *args)
 {
     ARGTYPES<4> aotyp = RO_002A3F40;
     float amplitude;

@@ -69,7 +69,7 @@ extern "C" void *RefEnsureOption__FP5BASICiP4CRef_132BC8(void *, int, int, void 
 
 extern "C" void CRef_Destruct(CRef *pref);
 
-void EnsureOptionBool(int object, int oid, int value) {
+extern "C" void EnsureOptionBool(int object, int oid, int value) {
     CREFWORDS option;
     char ref[0x10];
 
@@ -97,7 +97,7 @@ extern "C" void EnsureOptionInt(void *object, s32 oid, s32 value) {
 
 extern "C" void *RefEnsureOption__FP5BASICiP4CRef_132C78(void *, char *, int, void *);
 
-void EnsureOptionFloat(char *object, int oid, float value) {
+extern "C" void EnsureOptionFloat(char *object, int oid, float value) {
     CREFWORDS option;
     char ref[0x10];
 
@@ -142,7 +142,7 @@ extern "C" void EnsureOptionLm(s32 object, s32 oid, s32 value) {
 
 extern "C" void *RefEnsureOption__FP5BASICiP4CRef_132D88(void *, void *, int, CREFWORDS *);
 
-void EnsureOptionInt_132d88(void *object, int oid, int value) {
+extern "C" void EnsureOptionInt_132d88(void *object, int oid, int value) {
     CREFWORDS option;
     CREFWORDS ref;
     option.tagk = TAGK_S32;
@@ -172,7 +172,7 @@ extern "C" CRef *ConstructScriptValueObject(CRef *self, BASIC *object);
 
 extern "C" void *RefEnsureOption__FP5BASICiP4CRef_132E40(void *, int, int, void *);
 
-void func_00132E40(int object, int oid) {
+extern "C" void func_00132E40(int object, int oid) {
     char option[0x10];
     char ref[0x10];
 
@@ -263,7 +263,7 @@ extern SW B_003DD490;
 
 extern "C" void InsertSlEntryAfter(SL *psl, void *pv, void *pvNew);
 
-TIMEDCALL *AddSwTimedCall(SW *psw, void *powner, CPair *ppair, float tFire)
+extern "C" TIMEDCALL *AddSwTimedCall(SW *psw, void *powner, CPair *ppair, float tFire)
 {
     ppair->cref++;
     TIMEDCALL *pcall = (TIMEDCALL *)PvAllocSlotheapImpl(&psw->slotheapTimedcall);
@@ -384,7 +384,7 @@ extern SLOTHEAP B_003E1144;
 
 extern "C" void *PvAllocSlotheapImpl_1333C0(SLOTHEAP *);
 
-void SubscribeLoObject(BASIC *plo, BASIC *ploTarget)
+extern "C" void SubscribeLoObject(BASIC *plo, BASIC *ploTarget)
 {
     SUBSCRIBER *psub;
     for (psub = plo->psubFirst; psub != 0; psub = psub->pnext) {
@@ -430,7 +430,7 @@ extern "C" void Basic_FreeSubscribers(BASIC *basic) {
     basic->psubFirst = 0;
 }
 
-void PostLoMessage(LO *plo, int msgid, void *pv)
+extern "C" void PostLoMessage(LO *plo, int msgid, void *pv)
 {
     plo->HandleMessage(msgid, pv);
     SUBSCRIBER *psub = plo->psubFirst;

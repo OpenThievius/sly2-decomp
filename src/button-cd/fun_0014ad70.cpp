@@ -1,6 +1,6 @@
 #include "goalpatrol.h"
 extern "C" void func_0014AE38(GOALPATROL *, int);
-void func_0014AD70(GOALPATROL *pgoal)
+extern "C" void func_0014AD70(GOALPATROL *pgoal)
 {
     int inodeCur = pgoal->inodeCur;
     int kind;

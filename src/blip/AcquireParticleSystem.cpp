@@ -16,7 +16,7 @@ void AppendSlEntry(SL *psl, void *pv);
 }
 
 /* Takes a cleared particle system from its slot heap, puts it on its class's list and initializes it; 0 when no slot is free. */
-BLIPG *AcquireParticleSystem(SW *world)
+extern "C" BLIPG *AcquireParticleSystem(SW *world)
 {
     if (world->slotheapBlipg.pslotFree == 0) {
         if (world->slotheapBlipg.pblockCur != 0)

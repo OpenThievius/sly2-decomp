@@ -43,7 +43,7 @@ void RenderPrizeSpewer(PrizeSpewer *pspewer) {
 
 }
 
-void ClearPrizeSpewer(PrizeSpewer *pspewer)
+extern "C" void ClearPrizeSpewer(PrizeSpewer *pspewer)
 {
     pspewer->ploPrize = 0;
     pspewer->ploTemplate = 0;
@@ -61,7 +61,7 @@ extern "C" void SelectCoinLootDef(COIN *coin, int id);
 struct SO;
 extern "C" XF *func_001F4C58(SO *pso, int oid, int dof);
 
-int SetPrizeSpewerObject(PrizeSpewer *pspewer, void *pobject, int idLoot, int oidSpawn)
+extern "C" int SetPrizeSpewerObject(PrizeSpewer *pspewer, void *pobject, int idLoot, int oidSpawn)
 {
     if (pspewer->ploPrize != 0)
         return PRIZE_SPEWER_FULL;
@@ -123,7 +123,7 @@ extern "C" QW VelBallistic(QW position, QW target, QW gravity, float time);
 
 extern "C" void func_001C6BD0(DPRIZE *pdprize, QW pos, QW vel, float dtDelay, float dtLife);
 
-void ClearPrizeSpewer(PrizeSpewer *);
+extern "C" void ClearPrizeSpewer(PrizeSpewer *);
 
 /* a random value in a range */
 // steer-ok: retail reads both ends through the range's address; GRandInRange on the two fields directly scores 95

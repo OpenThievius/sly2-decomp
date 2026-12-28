@@ -1,7 +1,7 @@
 #include "types.h"
 #include "pzo_hide.h"
 struct TN;
-void PostLoLoad(LO *plo);
+extern "C" void PostLoLoad(LO *plo);
 extern "C" {
 void SetCameraZoneForcedState(TN *, int);
 extern f32 RO_002BE8C0;

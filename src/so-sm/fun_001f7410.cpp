@@ -10,7 +10,7 @@ extern char B_003DD490;
 LO *PaloFindWkrAbsorber(LO *, int);
 void FreeSwMqList__FP2SWP2MQ(void *, void *);
 }
-void func_001F7410(SO *pso)
+extern "C" void func_001F7410(SO *pso)
 {
     for (XP *pxp = pso->poxa->pcontact; pxp != 0; pxp = pxp->pxpNext) {
         int ixpd = pxp->axpd[0].psoRoot != pso;

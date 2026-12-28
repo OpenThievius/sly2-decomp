@@ -4,7 +4,7 @@
 extern "C" const ARGTYPES<6> RO_002A3D30;
 extern "C" void func_001E0D38(BASIC *, int, float, int, float, int, int);
 
-CRef RefAddJsgEvent28(BASIC *object, int count, CRef *args)
+extern "C" CRef RefAddJsgEvent28(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<6> aotyp = RO_002A3D30;
     int arg0;

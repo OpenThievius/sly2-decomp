@@ -4,7 +4,7 @@
 #include "goals.h"
 extern "C" int FGoalAnimDone(void *);
 extern "C" void func_0017E9B0(GOALSNAPTOPOINT *);
-void func_0017E918(GOALSNAPTOPOINT *pgoal)
+extern "C" void func_0017E918(GOALSNAPTOPOINT *pgoal)
 {
     func_001EEF98(pgoal);
     STEPGUARD *pguard = GOAL_GUARD(pgoal);

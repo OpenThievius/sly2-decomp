@@ -1,7 +1,7 @@
 #include "m2c_macros.h"
 
 // The radix a conversion letter writes an integer in.
-s32 GetConversionRadix(s32 conversion) {
+extern "C" s32 GetConversionRadix(s32 conversion) {
     switch (conversion & 0xFF) {
     case 'd':
     case 'i':

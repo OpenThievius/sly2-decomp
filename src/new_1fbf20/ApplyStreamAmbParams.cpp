@@ -1,6 +1,6 @@
 #include "streamamb.h"
 #include "sdk_api.h"
-void ApplyStreamAmbParams(STREAMAMB *pamb)
+extern "C" void ApplyStreamAmbParams(STREAMAMB *pamb)
 {
     unsigned grf = pamb->grf;
     if (grf & 0x70) {

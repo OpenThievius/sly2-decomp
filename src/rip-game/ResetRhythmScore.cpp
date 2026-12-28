@@ -2,7 +2,7 @@
 #include "rhythm.h"
 
 /* Forgets every score: the history, its mean and the smoothed mean. */
-void ResetRhythmScore(void *game)
+extern "C" void ResetRhythmScore(void *game)
 {
     RHYTHM *rhythm = (RHYTHM *)game;
     rhythm->cscore = 0;

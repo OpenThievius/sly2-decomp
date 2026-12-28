@@ -10,7 +10,7 @@ extern "C" void bevy_player_p18_gadget_glide_force(void *);
 void PresetJtAccelHide(JT *);
 extern "C" void PresetJtAccelZap(void *);
 extern "C" void func_001B6CC0(MURRAY *);
-void PresetMurrayAccel(MURRAY *self) {
+extern "C" void PresetMurrayAccel(MURRAY *self) {
     if (self->state == MURRAYS_Pipe) {
         AddSoGravityAcceleration(self);
     } else {

@@ -28,7 +28,7 @@ extern "C" AMB *NewEmitter(int sfx);
 extern "C" s128 PosLoWorld(LO *plo);
 extern "C" void SeekSma(SMA *psma, int oid);
 extern "C" void SetAmbPos(AMB *pamb, QW pos);
-void SetEmitterUnpositioned(AMB *pamb, LO *palo);
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" void func_00131A90(ASEGA *pasega, float t);
 extern "C" void func_001F2AD0(SO *pso, GEOM *pgeom);
 extern "C" void func_001F4BF8(SO *pso);

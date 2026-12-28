@@ -13,7 +13,7 @@ struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
 extern "C" QW ConvertXfVec(XF *pxfFrom, XF *pxfTo, QW vec);
 
-void AccelSoTowardPosSpring(SO *pso, QW posTarget, CLQ *pclqPos, QW vTarget, CLQ *pclqV)
+extern "C" void AccelSoTowardPosSpring(SO *pso, QW posTarget, CLQ *pclqPos, QW vTarget, CLQ *pclqV)
 {
     XF *pxf = pso->pxfLinear;
     if (pclqPos != 0) {

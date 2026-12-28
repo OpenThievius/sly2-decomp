@@ -4,7 +4,7 @@
 
 extern "C" void AddGuardSensedObject_thunk(void *, int);
 
-CRef func_00103498(void *object, int count, CRef *args)
+extern "C" CRef func_00103498(void *object, int count, CRef *args)
 {
     int aotyp[1] = {0x2002};
     int plo;

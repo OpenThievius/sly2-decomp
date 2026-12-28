@@ -3,7 +3,7 @@
 extern "C" void GetJtCpdefi(JT *, int *);
 extern "C" void func_0019EA00(void *, int *);
 
-void func_0018A428(SLY *psly, int *cpdefi)
+extern "C" void func_0018A428(SLY *psly, int *cpdefi)
 {
     if (psly->jts != 0 && psly->jts != 0x12 && psly->field_0x4CC != 0 && psly->field_0xF54 != 1)
         psly->field_0x1AA4 = g_2dded0.t;

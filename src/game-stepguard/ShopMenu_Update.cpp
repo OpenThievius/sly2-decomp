@@ -8,7 +8,7 @@
 struct AMB;
 struct LO;
 
-void SetEmitterUnpositioned(AMB *pamb, LO *palo);
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
 int FJoyButtonPressed(JOY *, int);
 void Menu_SetDialog(MENU *, int, int);

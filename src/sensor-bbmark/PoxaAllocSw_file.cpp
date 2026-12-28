@@ -22,11 +22,11 @@ struct DL;
 extern "C" void InitDl__FP2DLi(DL *pdl, s32 ibDle);
 
 struct DL;
-void AppendDlEntry(DL *pdl, void *pv);
+extern "C" void AppendDlEntry(DL *pdl, void *pv);
 
 extern "C" int FFindDlEntry(DL *pdl, void *pv);
 
-void *PoxaAllocSw(SW *psw, SO *pso)
+extern "C" void *PoxaAllocSw(SW *psw, SO *pso)
 {
     OXA *poxa = (OXA *)PvAllocSlotheapImpl(&psw->slotheapOxa);
     InitDl__FP2DLi(&poxa->dlGeom, GEOM_NEXT_OFFSET);
@@ -55,7 +55,7 @@ extern "C" OX *PoxExtractFromPoxa(SW *, OXA *, OXA *);
 
 extern "C" void func_001F5078(SO *);
 
-void RemoveDlEntry(DL *pdl, void *pv);
+extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 
 extern "C" void *memmove(void *, const void *, unsigned int);
 

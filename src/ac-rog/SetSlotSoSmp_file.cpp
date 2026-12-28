@@ -40,7 +40,7 @@ extern "C" float atan2f(float, float);
 
 float RadNormalize(float);
 
-int FSlotSoFacingHeading(SLOTSO *pso)
+extern "C" int FSlotSoFacingHeading(SLOTSO *pso)
 {
     MATRIX4 *pmat = pso->PmatWorld();
     float rad = atan2f(pmat->mat[0][1], pso->PmatWorld()->mat[0][0]);

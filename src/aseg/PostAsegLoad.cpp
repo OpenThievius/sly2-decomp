@@ -3,7 +3,7 @@
 #include "pmfarg.h"
 #include "sw.h"
 
-void PostLoLoad(LO *plo);
+extern "C" void PostLoLoad(LO *plo);
 extern "C" {
 void QueueSwCallback(SW *, ASEG *, PMFARG, void *);
 extern SW B_003DD490;

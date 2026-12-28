@@ -6,7 +6,7 @@ struct BASIC;
 
 extern "C" const ARGTYPES<2> RO_002A3B80;
 extern "C" int NNextSensorState(BASIC *, STEP *pobj, int state);
-CRef func_00104188(BASIC *object, int count, CRef *args)
+extern "C" CRef func_00104188(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3B80;
     STEP *pobj;

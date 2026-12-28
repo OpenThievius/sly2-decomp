@@ -12,7 +12,7 @@ extern SW B_003DD490;
 #endif
 
 
-void AppendDlEntry(DL *pdl, void *pv);
+extern "C" void AppendDlEntry(DL *pdl, void *pv);
 extern "C" {
 SO *func_001A5BF0(LO *);
 int GrficFromAlo(SO *, int);

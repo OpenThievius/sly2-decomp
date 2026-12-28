@@ -7,7 +7,7 @@ extern "C" void func_001EEF70(GOAL *);
 extern "C" GOAL *func_00205438(STEP *, int);
 extern "C" QW *PmatLoWorld(void *);
 extern "C" MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW, QW);
-void func_0017D1F0(GOAL *pgoal)
+extern "C" void func_0017D1F0(GOAL *pgoal)
 {
     func_001EEF70(pgoal);
     GOALANIM *panim = (GOALANIM *)func_00205438(GOAL_GUARD(pgoal), GOALCID_Anim);

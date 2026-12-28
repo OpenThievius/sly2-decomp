@@ -6,7 +6,7 @@ extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 extern "C" void InitSpawnRecord(void *);
 struct XFM;
 extern "C" void LoadXfmFromBrx(XFM *pxfm, void *pbis);
-void ReadSpawnMesh(EMITMESH *, BufferedStream *);
+extern "C" void ReadSpawnMesh(EMITMESH *, BufferedStream *);
 extern "C" void LoadEmitblipColorsFromBrx(EMITTER *, BufferedStream *);
 
 /* Gives the emitter a new emit block and reads it from the stream. */

@@ -4,7 +4,7 @@
 struct CFrame;
 
 // Script built-in: an angle in radians wrapped into one turn.
-CRef WrapScriptAngle(int count, CRef *arguments, CFrame *frame)
+extern "C" CRef WrapScriptAngle(int count, CRef *arguments, CFrame *frame)
 {
     return CallScriptMathFunction(arguments, SCRIPT_MATH_WRAP_ANGLE);
 }

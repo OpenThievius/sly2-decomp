@@ -80,7 +80,7 @@ static inline void *PvAllocSwCopy(int cb, void *pv)
     return PvAllocSwCopyImpl__FiPv(&req, pv);
 }
 
-void EnsureAsegBlendDynamic(ALO *paloRoot, int cbBl, int cbl, void *abl, int cmrsgc, const int *aibMrsg, const int *acmrsg,
+extern "C" void EnsureAsegBlendDynamic(ALO *paloRoot, int cbBl, int cbl, void *abl, int cmrsgc, const int *aibMrsg, const int *acmrsg,
     ASEGBL **ppasegbl)
 {
     ASEGBLENTRY *pbl;
@@ -470,7 +470,7 @@ extern "C" void EvaluateAcsb__FP4ACSBP3ALOfiP7MATRIX3(BLENDANIMR *pacsb, XF *pxf
 
 extern VECTOR g_2a2dd0;
 
-void EvaluateAcpbl(BLENDANIMP *pacpbl, VECTOR *ppos, VECTOR *pvel, float t, float svt)
+extern "C" void EvaluateAcpbl(BLENDANIMP *pacpbl, VECTOR *ppos, VECTOR *pvel, float t, float svt)
 {
     VECTOR pos, vel, posEntry, velEntry;
     float tSection;

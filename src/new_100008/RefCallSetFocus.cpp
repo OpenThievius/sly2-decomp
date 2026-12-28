@@ -6,7 +6,7 @@ struct BASIC;
 extern "C" void AddSeqRecordSetFocus(BASIC *, int, int);
 extern "C" const ARGTYPES<2> RO_002A3C70;
 
-CRef RefCallSetFocus(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallSetFocus(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3C70;
     int arg0;

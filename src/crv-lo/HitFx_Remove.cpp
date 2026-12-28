@@ -7,7 +7,7 @@ extern SW B_003DD490;
 #include "basichold.h"
 extern "C" s32 FHitFxGone(void *pfx);
 struct DL;
-void RemoveDlEntry(DL *pdl, void *pv);
+extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 #ifdef __mips__
 extern char B_003E148C;
 #else

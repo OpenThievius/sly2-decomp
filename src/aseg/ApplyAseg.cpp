@@ -27,7 +27,7 @@ struct ASEGALOCK {
     ~ASEGALOCK() { p->Slot2(); }
 };
 /* the handle comes from a slot heap, not from new, so its vtable pointer is set here */
-void AppendDlEntry(DL *pdl, void *pv);
+extern "C" void AppendDlEntry(DL *pdl, void *pv);
 extern "C" {
 extern char B_002DE578[];
 extern void *D_002CAF48[]; /* the handle's vtable */

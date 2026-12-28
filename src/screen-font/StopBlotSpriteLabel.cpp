@@ -3,7 +3,7 @@
 #include "blot.h"
 
 // Stops a label: puts its sprite back on the first label when it is playing, else drops the label it was to start on.
-void StopBlotSpriteLabel(BLOT *blot, int label)
+extern "C" void StopBlotSpriteLabel(BLOT *blot, int label)
 {
     for (int spriteIndex = 0; spriteIndex < blot->csprite; spriteIndex++) {
         SPRITE *sprite = &((SPRITE *)blot->asprite)[spriteIndex];

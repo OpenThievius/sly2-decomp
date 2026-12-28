@@ -97,7 +97,7 @@ static inline void ReleaseVarb(VARB *pvarb)
     }
 }
 
-HS *PsidebagClone(HS *result, SIDEBAG *src, u64 arg)
+extern "C" HS *PsidebagClone(HS *result, SIDEBAG *src, u64 arg)
 {
     HS sidebag;
     VARBHANDLE clone;

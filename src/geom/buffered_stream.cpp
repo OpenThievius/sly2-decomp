@@ -32,7 +32,7 @@
 #define BUFFERED_STREAM_DESTROY_FREE 1
 #define STATIC_INIT_PRIORITY 0xFFFF // the priority g++ gives static constructors without one
 
-void CloseBufferedStream(void *object) {
+extern "C" void CloseBufferedStream(void *object) {
     BufferedStream *stream = (BufferedStream *)object;
     stream->next = 0;
     stream->cursor = 0;
@@ -63,7 +63,7 @@ extern "C" void FillBufferedStream_117898(BufferedStream *);
 extern "C" void CopyAb__FPvT0Ui(void *, void *, unsigned int);
 
 // Copies (or, with no destination, skips) up to byteCount bytes, and gives how many were read.
-int ReadBufferedStreamData(BufferedStream *stream, int byteCount, void *destination)
+extern "C" int ReadBufferedStreamData(BufferedStream *stream, int byteCount, void *destination)
 {
     int bytesLeft = byteCount;
     if (stream->remaining < 0) {
@@ -109,7 +109,7 @@ extern "C" void AlignBufferedStreamPosition(BufferedStream *stream, int alignmen
 
 extern "C" void ReadBufferedStreamBytes_1179B8(void *stream, int byteCount, int destination);
 
-void SkipBufferedStreamBytes(void *stream, int byteCount)
+extern "C" void SkipBufferedStreamBytes(void *stream, int byteCount)
 {
     ReadBufferedStreamBytes_1179B8(stream, byteCount, 0);
 }
@@ -455,7 +455,7 @@ extern "C" char D_002BBAF0; // the face of a node that names none
 struct Mesh : GEOMSHAPE {};
 struct FaceTree : GEOMBSP {};
 
-void ReadFaceTree(BufferedStream *stream, Mesh *mesh, FaceTree *tree)
+extern "C" void ReadFaceTree(BufferedStream *stream, Mesh *mesh, FaceTree *tree)
 {
     tree->cbsp = stream->ReadU32();
     tree->field_0x4 = stream->ReadU32();
@@ -489,7 +489,7 @@ struct ALLOC { virtual char *Alloc(int byteCount, int argument); };
 extern "C" void ReadBufferedStreamBytes_118380(BufferedStream *, int, char *);
 
 // A 16-bit length and that many bytes, NUL-terminated in a new block; an empty string gives no block.
-void ReadBufferedString(BufferedStream *stream, char **result, ALLOC *allocator, int argument)
+extern "C" void ReadBufferedString(BufferedStream *stream, char **result, ALLOC *allocator, int argument)
 {
     int length = stream->ReadU16();
     if (length == 0) {
@@ -567,7 +567,7 @@ void BufferedMemoryStream::Refill()
 }
 #endif
 
-void OpenBufferedMemoryStream(BufferedMemoryStream *stream, int size, u8 *data, int flags)
+extern "C" void OpenBufferedMemoryStream(BufferedMemoryStream *stream, int size, u8 *data, int flags)
 {
     stream->sourceSize = size;
     stream->source = data;

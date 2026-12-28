@@ -109,7 +109,7 @@ extern "C" int func_00227D20(VOLUME *pvolume, QW pos, float radius)
     return fInside;
 }
 
-void AppendDlEntry(DL *pdl, void *pv);
+extern "C" void AppendDlEntry(DL *pdl, void *pv);
 extern "C" {
 struct DL;
 
@@ -127,7 +127,7 @@ void func_00227E20(s32 object) {
 }
 }
 
-void RemoveDlEntry(DL *pdl, void *pv);
+extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 extern "C" {
 void RemoveAloHierarchy(LO *plo);
 

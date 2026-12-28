@@ -23,7 +23,7 @@ extern "C" ASEGCHN *PchnFindAseg(ASEG *paseg, SO *pso, int dof, int fStripOnly);
 
 extern "C" void EnsureAsegBlendDynamic(void *, int, int, void *, int, void *, void *, void *);
 
-void BuildPlainBlend(void *palo, ENT *aent, int *ppasegbl)
+extern "C" void BuildPlainBlend(void *palo, ENT *aent, int *ppasegbl)
 {
     struct { QW start; QW end; } ends;
     ENT *pent = aent;
@@ -245,6 +245,6 @@ void StaticInitSlotheaps_1a09c0(s32 initialize, s32 priority) {
     }
 }
 
-void GlobalCtorSlotheaps_1a0af8(void) {
+extern "C" void GlobalCtorSlotheaps_1a0af8(void) {
     StaticInitSlotheaps_1a09c0(1, 0xFFFF);
 }

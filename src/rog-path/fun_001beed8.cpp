@@ -19,7 +19,7 @@ static inline LO *Redirect(PO *focus)
     return focus;
 }
 
-void *func_001BEED8(int oid)
+extern "C" void *func_001BEED8(int oid)
 {
     LO *plo;
     switch (oid) {

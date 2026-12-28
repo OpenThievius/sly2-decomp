@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly.h"
 
-int func_0018D620(SLY *psly)
+extern "C" int func_0018D620(SLY *psly)
 {
     switch (psly->jts) {
     case 0: return 0;

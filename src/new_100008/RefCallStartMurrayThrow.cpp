@@ -5,7 +5,7 @@
 struct BASIC;
 extern "C" void StartMurrayThrow(BASIC *, int);
 
-CRef RefCallStartMurrayThrow(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallStartMurrayThrow(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {0x2002};
     int plo;

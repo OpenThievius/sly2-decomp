@@ -138,7 +138,7 @@ extern char B_002DEA00[];
 
 extern char g_2dea28[];
 
-void func_001CDA80(SW *sw)
+extern "C" void func_001CDA80(SW *sw)
 {
     func_001A3EE8(sw);
     sw->field_0x3D60 += 1;

@@ -104,6 +104,6 @@ void StaticInitSensorSight(s32 initialize, s32 priority) {
     }
 }
 
-void GlobalCtorSensorSight(void) {
+extern "C" void GlobalCtorSensorSight(void) {
     StaticInitSensorSight(1, 0xFFFF);
 }

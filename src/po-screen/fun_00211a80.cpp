@@ -12,7 +12,7 @@ void AddVifDirect__4VIFSiP2QWi(VIFS *vifs, s32 quadwordCount, QW *data, s32 inte
 void EndDmaCnt__4DMAS(DMAS *dmas);
 extern char RO_0025AFA0[], RO_0025B870[], B_002DF800[], B_004421A0[], B_004424B0[], B_004424D0[], B_004424F0[], B_00442520[], B_004425A0[], B_00442560[], B_00442240[], VU1_ENTRY_C0[], VU1_ENTRY_100[];
 }
-void func_00211A80(void *vifs)
+extern "C" void func_00211A80(void *vifs)
 {
     EnsureVu1Code__FP4VIFSPvT1(vifs, RO_0025AFA0, RO_0025B870);
     AddDmaCnt__4DMAS((DMAS *)vifs);

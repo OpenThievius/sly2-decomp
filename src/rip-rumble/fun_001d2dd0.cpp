@@ -7,7 +7,7 @@
 struct CANDIDATELIST; /* the type this function's symbol names: the list is a VEHICLEWHEEL */
 
 /* the wheel's contact with the largest gScale, or 0 */
-XP *func_001D2DD0(void *self, CANDIDATELIST *list) {
+extern "C" XP *func_001D2DD0(void *self, CANDIDATELIST *list) {
     VEHICLEWHEEL *wheel = (VEHICLEWHEEL *)list;
     float gScaleBest = -3.4028235e38f;
     XP *pxpBest = 0;

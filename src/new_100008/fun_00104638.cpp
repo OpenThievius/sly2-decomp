@@ -5,7 +5,7 @@ struct BASIC;
 extern "C" void func_0020B060(BASIC *, int id, float g0, float g1, float g2, float g3);
 extern const ARGTYPES<5> RO_002A3BA0;
 
-CRef func_00104638(BASIC *object, int count, CRef *args)
+extern "C" CRef func_00104638(BASIC *object, int count, CRef *args)
 {
     int id;
     float g0;

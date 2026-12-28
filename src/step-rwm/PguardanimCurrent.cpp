@@ -4,7 +4,7 @@
 
 extern "C" GUARDANIM *PguardanimBestMatch(STEPGUARD *pguard, u64 grf);
 
-GUARDANIM *PguardanimCurrent(STEPGUARD *pstepguard)
+extern "C" GUARDANIM *PguardanimCurrent(STEPGUARD *pstepguard)
 {
     return PguardanimBestMatch(pstepguard, pstepguard->grfsgs);
 }

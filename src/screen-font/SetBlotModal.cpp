@@ -2,8 +2,8 @@
 #include "types.h"
 #include "blot.h"
 extern SW B_003DD490;
-void AppendDlEntry(DL *pdl, void *pv);
-void RemoveDlEntry(DL *pdl, void *pv);
+extern "C" void AppendDlEntry(DL *pdl, void *pv);
+extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 extern "C" {
 struct DL;
 struct DL;

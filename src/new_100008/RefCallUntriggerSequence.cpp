@@ -5,7 +5,7 @@
 struct BASIC;
 extern "C" void AddSeqRecordUntriggerSequence(BASIC *, int);
 
-CRef RefCallUntriggerSequence(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallUntriggerSequence(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {6};
     int oid;

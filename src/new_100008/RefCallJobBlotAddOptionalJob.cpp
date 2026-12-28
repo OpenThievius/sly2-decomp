@@ -3,7 +3,7 @@
 #include "refsplice.h"
 extern "C" void JobBlot_AddOptionalJob(BASIC *, int job);
 
-CRef RefCallJobBlotAddOptionalJob(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallJobBlotAddOptionalJob(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {6};
     int job;

@@ -3,7 +3,7 @@
 extern PAUSEITEM D_002BFE08[];
 extern "C" int CGc_FFindScreen(void *);
 /* Whether the load slot page is showing, or is the one about to appear. */
-int func_001B01E8(PAUSEMENU *pmenu)
+extern "C" int func_001B01E8(PAUSEMENU *pmenu)
 {
     if (!CGc_FFindScreen(pmenu)) return 0;
     int depth = pmenu->depth;

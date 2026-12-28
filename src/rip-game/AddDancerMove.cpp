@@ -4,7 +4,7 @@
 #define DANCER_MOVES_MAX 8U
 
 /* Gives the dancer a move for a button: its three steps are the dance done right, a wrong press and a missed cue. */
-void AddDancerMove(DANCER *dancer, s32 button, s32 hitOid, s32 hitFlags, s32 wrongOid, s32 missedOid) {
+extern "C" void AddDancerMove(DANCER *dancer, s32 button, s32 hitOid, s32 hitFlags, s32 wrongOid, s32 missedOid) {
     s32 moveCount = dancer->cmove;
     if ((u32)moveCount < DANCER_MOVES_MAX) {
         dancer->cmove = moveCount + 1;

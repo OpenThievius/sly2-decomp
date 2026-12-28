@@ -7,7 +7,7 @@ extern "C" int FSwLoadBusy(struct SW *psw);
 extern "C" void bevy_jobs_162dd0(struct JOB *pjob);
 extern "C" void bevy_jobs_162e38(JOB *);
 extern "C" void bevy_jobs_162df8(struct JOB *pjob);
-void OnJobEvent(JOB *job, int event, int arg)
+extern "C" void OnJobEvent(JOB *job, int event, int arg)
 {
     if (FJobRunning(job)) {
         void *args[2];

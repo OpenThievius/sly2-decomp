@@ -23,7 +23,7 @@ extern "C" void CopyAb__FPvT0Ui(void *, void *, unsigned);
 
 static inline int GMaxI(int a, int b) { return a >= b ? a : b; }
 
-void AppendPloarray(PLOARRAY *pploarray, int cplo, LO **aplo)
+extern "C" void AppendPloarray(PLOARRAY *pploarray, int cplo, LO **aplo)
 {
     if (pploarray->cploMax < pploarray->cplo + cplo) {
         int cploMax = pploarray->cploMax;

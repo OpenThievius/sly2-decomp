@@ -2,7 +2,7 @@
 #include "so.h"
 #include "oxa.h"
 #include "geom.h"
-void AppendDlEntry(DL *pdl, void *pv);
+extern "C" void AppendDlEntry(DL *pdl, void *pv);
 extern "C" {
 void EnsureSoOxa(SO *);
 struct DL;

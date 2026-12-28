@@ -5,7 +5,7 @@
 struct BASIC;
 extern "C" BASIC *SpawnSwHitFx(BASIC *, int kind, QW pos, int);
 extern const ARGTYPES<3> RO_002A3F20;
-CRef func_0010BFF8(BASIC *object, int count, CRef *args)
+extern "C" CRef func_0010BFF8(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<3> aotyp = RO_002A3F20;
     int kind, arg;

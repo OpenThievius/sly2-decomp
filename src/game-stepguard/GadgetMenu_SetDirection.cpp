@@ -11,7 +11,7 @@
 struct AMB;
 struct LO;
 
-void SetEmitterUnpositioned(AMB *pamb, LO *palo);
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
 int ClsgClipEdgeToSphere__FP6VECTORfT0T0iP3LSG(QW, float, QW, QW, int, LSG *);
 void FindClosestPointOnSegment(QW, QW, QW, QW *, float *, float *);

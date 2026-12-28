@@ -3,7 +3,7 @@
 #include "act.h"
 extern "C" void EvaluateBezierPos__FfffP6VECTORN63(float, float, float, QW, QW, QW, QW, QW *, QW *, QW *);
 
-void GetActvalPositionGoal(ACTVAL *pact, float dt, QW *pvecPos, QW *pvecVel)
+extern "C" void GetActvalPositionGoal(ACTVAL *pact, float dt, QW *pvecPos, QW *pvecVel)
 {
     XF *pxf = pact->act.pxf;
     float tEnd = pxf->tArrive;

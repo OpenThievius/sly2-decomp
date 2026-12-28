@@ -22,8 +22,8 @@ s128 PosLoWorld(LO *plo);
 void CroutDecomp__FiPfT1(int c, float *amat, float *afactor);
 void CroutSolve__FiPfN21(int c, float *afactor, float *ab, float *ax);
 }
-QW DvFromImpulse(SO *pso, QW impulse);
-QW DwFromImpulseAtPos(SO *pso, QW pos, QW impulse);
+extern "C" QW DvFromImpulse(SO *pso, QW impulse);
+extern "C" QW DwFromImpulseAtPos(SO *pso, QW pos, QW impulse);
 
 /* the forces on both objects (afx) that change the velocity between them at ppos by pdv: solves the 3x3 response to unit impulses */
 extern "C" void AnticipateJtForce__FP2JTP2SOP6VECTORT2P2FX(JT *pjt, SO *psoOther, VECTORMEM *ppos, VECTORMEM *pdv, FX *afx)
