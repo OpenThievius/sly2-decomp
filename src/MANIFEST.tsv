@@ -5944,7 +5944,7 @@ address	name	size	file	whole_file	symbol	layer
 0X2397E8	InitExecPS2	172	sdk/InitExecPS2.cpp			platform
 0X239898	func_00239898	48	unsorted/fun_00239898.cpp			platform
 0X2398C8	func_002398C8	8	sdk/fun_002398c8.c			platform
-0X2398D0	exit	40	sdk/exit.c			platform
+0X2398D0	Exit	40	sdk/Exit.c			platform
 0X239920	func_00239920	56	unsorted/fun_00239920.cpp			platform
 0X239968	InitAlarm	212	sdk/InitAlarm.c			platform
 0X239AA8	func_00239AA8	8	unsorted/fun_00239aa8.cpp			platform
