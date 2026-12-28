@@ -9,6 +9,7 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "stepguard.h"
+#include "vectorops.h"
 
 extern "C" {
 void ReleaseAct(ACT **ppact);
@@ -30,11 +31,6 @@ extern SW g_sw;
 extern LO *g_2e1e40;     /* the player */
 extern int D_002C4398[]; /* the animation goal of each state */
 extern QW g_2a2dc0;      /* up */
-}
-
-static inline QW Normalize(QW v)
-{
-    return ScaleByReciprocalX(v, SqrtX(DotProduct(v, v)));
 }
 
 static inline void ClearVelocity(XF *pxf)

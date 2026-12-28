@@ -14,6 +14,9 @@
 #include "util_api.h"
 #include "jt.h"
 #include "util_splice_bif_api.h"
+#include "gmath.h"
+void GetTnfnNose(TNFN *step, CPDEFI *definition, VECTOR *nose, TN *tunnel);
+float GLimitAbs(float value, float limit);
 
 #define PI 3.1415927f
 #define HALF_PI 1.5707964f
@@ -54,7 +57,7 @@ void SpringCm__FfffP2CMP6VECTORP6VECTORP6VECTOR(CM *pcm, QW *ppos, VECTOR *pvel,
 float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
 void ComputeCameraZoneRailCoordinates(TN *tunnel, QW position, QW *localPosition, QW *direction);
 float RadNormalize__Ff(float);
-float GLimitAbs__Fff(float, float);
+
 void CalculateTnPos__FP2TNP6VECTORffP3CLQP2LM4FTNDT1(TN *, float *, float, float, CLQ *, LM *, int, VECTOR *);
 float atanf(float);
 float atan2f(float, float);
@@ -63,19 +66,16 @@ struct LO;
 s128 PosLoWorld(LO *plo);
 struct AMB;
 AMB *NewEmitter(s32 sfxid);
-struct AMB;
-struct LO;
 float ApproachAngleClampingVelocity(float, float, float, float, SMPA *, float *);
 void bevy_camera_follow_activity(JOBMGR *mgr, int event, void *arg);
 MATRIX4 *PmatLoWorld(LO *plo);
-struct LO;
 QW bevy_camera_follow_track_heading_weight(LO *from, LO *to, QW vector);
 QW ComputeDirectionFromAngles(float, float, float);
 void FindCptnClearEyePosition(CPTN *, QW, QW, VECTOR *);
 QW ClipCmEye(CM *, QW, QW);
 void DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1(MATRIX3 *, float *, float *);
 void SetCmLookAt(CM *, QW, QW, float, float);
-void GetTnfnNose__FP4TNFNP6CPDEFIP6VECTORP2TN(TNFN *, CPDEFI *, VECTOR *, TN *);
+
 
 extern CM g_cm;
 extern QW B_002DE220;
@@ -119,15 +119,6 @@ static inline QW NormalizeOrDefault(QW vector, QW fallback)
     if (LaneX(length) < SHORTEST_LENGTH)
         return fallback;
     return ScaleByReciprocalX(vector, length);
-}
-
-static inline float Limit(float g, float gMin, float gMax)
-{
-    if (g < gMin)
-        return gMin;
-    if (gMax < g)
-        return gMax;
-    return g;
 }
 
 /* scales a vector to length 1 in place (the fallback when it is too short) and returns the length it had */
@@ -195,7 +186,7 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
         fPullBack = 0;
     }
     UpdateCameraZoneRailPosition(pcptn, pcpdefi);
-    GetTnfnNose__FP4TNFNP6CPDEFIP6VECTORP2TN(pcptn->ptnfn, pcpdefi, &posNose, ptn);
+    GetTnfnNose(pcptn->ptnfn, pcpdefi, &posNose, ptn);
     if (pjt && pjt->attachMode == ATTACH_MODE_SPRING)
         SpringCm__FfffP2CMP6VECTORP6VECTORP6VECTOR(&g_cm, (QW *)&g_cm.field_0x2E0, &g_cm.field_0x2F0,
                                                    VectorSub(pjt->field_0x500, *(QW *)&posNose), 8.0f, -6.0f);
@@ -210,7 +201,7 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
         if (ptn->fCylinder) {
             ConvertOffsetToCylindrical(dpos.q, &dpos.v.x, &dpos.v.y, &dpos.v.z);
             if (!pcptn->fReset)
-                dpos.v.x += GLimitAbs__Fff(RadNormalize__Ff(pcptn->panCylinder - dpos.v.x), ptn->dpanMax);
+                dpos.v.x += GLimitAbs(RadNormalize__Ff(pcptn->panCylinder - dpos.v.x), ptn->dpanMax);
             pcptn->panCylinder = dpos.v.x;
         }
         if (grftnd & FTND_FORWARD) {
@@ -259,7 +250,7 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
         dposT.q = VectorSub(PosLoWorld(ptn->paloLook), pcpdefi->pos);
         dposT.v.z = 0.0f;
         float dist = Normalize(&dposT.q, &g_2a2dd0);
-        float g = Limit(EvaluateClq((CLQ *)&ptn->clqLook, dist), ptn->lmLook.gMin, ptn->lmLook.gMax);
+        float g = GLimit(EvaluateClq((CLQ *)&ptn->clqLook, dist), ptn->lmLook.gMin, ptn->lmLook.gMax);
         posT.q = VectorFromFloat(g);
         dpos.q = VectorScaleX(dposT.q, posT.q);
     } else {
@@ -289,8 +280,8 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
             float ddMax = D_002C41EC * dtReal;
             float dpanGoal = x * __builtin_fabsf(x) * D_002C41E4;
             float dtiltGoal = y * __builtin_fabsf(y) * D_002C41E8;
-            pcptn->dpan = Limit(dpanGoal, pcptn->dpan - ddMax, pcptn->dpan + ddMax);
-            pcptn->dtilt = Limit(dtiltGoal, pcptn->dtilt - ddMax, pcptn->dtilt + ddMax);
+            pcptn->dpan = GLimit(dpanGoal, pcptn->dpan - ddMax, pcptn->dpan + ddMax);
+            pcptn->dtilt = GLimit(dtiltGoal, pcptn->dtilt - ddMax, pcptn->dtilt + ddMax);
             float angle = atan2f(__builtin_fabsf(pjoy->yStickRight), __builtin_fabsf(pjoy->xStickRight));
             if (angle < NUDGE_CONE_NARROW)
                 pcptn->dtilt = 0.0f;
@@ -329,9 +320,9 @@ void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt)
         }
         QW axis = NormalizeOrDefault(vecT.q, g_2a2da0);
         vecT.q = axis;
-        float dpanAuto = GLimitAbs__Fff(LaneX(DotProduct(dpos.q, axis)) / distCam, D_002C41E0) * pcptn->gSmooth;
-        dpanAuto *= Limit(EvaluateClq(&D_002C41F0, dposT.v.y), D_002C4200.gMin, D_002C4200.gMax);
-        dpanAuto *= Limit(EvaluateClq(&D_002C4220, g_2dded0.t - pcptn->tManual), g_2bbb60.gMin, g_2bbb60.gMax);
+        float dpanAuto = GLimitAbs(LaneX(DotProduct(dpos.q, axis)) / distCam, D_002C41E0) * pcptn->gSmooth;
+        dpanAuto *= GLimit(EvaluateClq(&D_002C41F0, dposT.v.y), D_002C4200.gMin, D_002C4200.gMax);
+        dpanAuto *= GLimit(EvaluateClq(&D_002C4220, g_2dded0.t - pcptn->tManual), g_2bbb60.gMin, g_2bbb60.gMax);
         float panAuto = RadNormalize__Ff(pan + dpanAuto * g_2dded0.dt);
         float gSpeed = fmin2(1.0f, LaneX(SqrtX(SquaredLengthXy(dpos.q))) * (1.0f / FULL_FOLLOW_SPEED));
         float tiltAuto;

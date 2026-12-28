@@ -9,6 +9,7 @@
 #include "vu0inline.h"
 #include "vectorquad.h"
 #include "diranim.h"
+#include "vectorops.h"
 
 extern "C" void GoalFollowCrv_Update(GOALFOLLOWCRV *goal);
 struct LO;
@@ -26,35 +27,10 @@ extern QW g_2a2dc0;
 extern QW g_2a2dd0;
 extern float g_2be694;
 
-static inline float GLimitLm(LM *plm, float g)
-{
-    float lo = plm->gMin;
-    float hi = plm->gMax;
-    if (g < lo)
-        return lo;
-    if (hi < g)
-        return hi;
-    return g;
-}
-
-static inline float GEvaluateClq(CLQ *pclq, float u)
-{
-    return pclq->g0 + u * (pclq->g1 + u * pclq->g2);
-}
-
-/* The unit vector along `v`, or `fallback` when `v` is too short to have a direction */
-static inline QW NormalizeOr(QW v, QW fallback)
-{
-    QW magnitude = SqrtX(SquaredLength(v));
-    if (LaneX(magnitude) < 0.0001f)
-        return fallback;
-    return ScaleByReciprocalX(v, magnitude);
-}
-
 /* That unit vector times lane x of `scale` */
 static inline QW ScaledUnitOr(QW v, QW fallback, QW scale)
 {
-    return VectorScaleX(NormalizeOr(v, fallback), scale);
+    return VectorScaleX(UnitVectorOr(v, fallback), scale);
 }
 
 /* A vector of length `length` along `v`, or along `fallback` when `v` is too short to have a direction */
@@ -74,7 +50,7 @@ extern "C" void GoalFollowCrvAnim_Update(GOALFOLLOWCRVANIM *pgoal)
         QW up = g_2a2dc0;
         QW flat = VectorSub(delta, VectorScaleX(up, DotProduct(delta, up)));
         float dist = LaneX(SqrtX(SquaredLengthXy(flat)));
-        float svt = GLimitLm(&g_2bbb60, GEvaluateClq(&D_FLT_002BE6A0, dist));
+        float svt = GLimitToLm(&g_2bbb60, GEvaluateClq(&D_FLT_002BE6A0, dist));
         ANIMREF *panimref = ((GOALANIM *)pgoal->pgoalChild)->panimref;
         switch (panimref->kind) {
         case 0:

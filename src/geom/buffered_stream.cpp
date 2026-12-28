@@ -2,8 +2,7 @@
 // The buffered stream reader: reset, refill, LZ-style unpacking and the typed readers (integers, floats, vectors, matrices,
 // meshes, face trees, strings, blocks). Retail 0X1177F0-0X118668: one source file, its end from the constructor list
 // (config/us/whole_files.tsv). Function names: source:sly1-decomp buffered_stream (config/names/sly1_renames.tsv).
-#include "slotheaps.h"
-#include "splicesizes.h"
+#include "nodeheaps.h"
 #include "sly2.h"
 #include "m2c_macros.h"
 #include "types.h"
@@ -576,38 +575,9 @@ extern "C" void OpenBufferedMemoryStream(BufferedMemoryStream *stream, int size,
 
 // The file's static initializer: counts this file in as a user of each script node heap; the first user creates the heap.
 extern "C" {
-extern s32 g_cinitSlotheapPair;
-
-extern s32 g_cinitSlotheapVarb;
-
-extern s32 g_cinitSlotheapFrame;
-
-extern s32 g_cinitSlotheapProc;
-
-extern s32 g_cinitSlotheapSidebag;
-
-extern s32 g_cinitSlotheapMethod;
-
 void CreateSharedSlotheaps_118510(s32 initialize, s32 priority) {
     if ((priority == STATIC_INIT_PRIORITY) && (initialize != 0)) {
-        if (++g_cinitSlotheapPair == 1) {
-            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);
-        }
-        if (++g_cinitSlotheapVarb == 1) {
-            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, 0x10);
-        }
-        if (++g_cinitSlotheapFrame == 1) {
-            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, 0x10);
-        }
-        if (++g_cinitSlotheapProc == 1) {
-            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, 0x10);
-        }
-        if (++g_cinitSlotheapSidebag == 1) {
-            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, 0x10);
-        }
-        if (++g_cinitSlotheapMethod == 1) {
-            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, 0x10);
-        }
+        UseNodeSlotheaps();
     }
 }
 }

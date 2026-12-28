@@ -6,6 +6,7 @@ struct BufferedStream;
 #include "so.h"
 #include "sw.h"
 #include "geom.h"
+void AdjustSoMomint(SO *so, float scale);
 extern "C" {
 u32 ReadBufferedU32(BufferedStream *stream);
 int ReadBufferedS8(BufferedStream *stream);
@@ -22,7 +23,7 @@ void ReadBufferedRotation3(Bis *, void *);
 struct MATRIX4;
 void CloneGeom(GEOMSHAPE *source, MATRIX4 *transform, GEOMSHAPE *clone);
 void AddSoGeomsToOxa(SO *);
-void AdjustSoMomint__FP2SOf(SO *, float);
+
 void LoadOptionsFromBrx__FPvP14BufferedStream(BASIC *pvObject, BufferedStream *pbis);
 void UpdateSoRo(SO *);
 struct CPloSink;
@@ -85,7 +86,7 @@ extern "C" void CSo_LoadFromBrx(SO *pso, BufferedStream *pbis)
         pso->pphys = pphys;
         pphys->field_0xD0 = ReadBufferedFloat(pbis);
         ReadBufferedRotation3((Bis *)pbis, pphys);
-        AdjustSoMomint__FP2SOf(pso, 1.0f);
+        AdjustSoMomint(pso, 1.0f);
         pso->Slot64();
     }
     LoadOptionsFromBrx__FPvP14BufferedStream(pso, pbis);

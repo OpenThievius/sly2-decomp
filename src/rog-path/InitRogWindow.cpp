@@ -6,6 +6,7 @@
 #include "gstex0.h"
 #include "gsreg.h"
 #include "gifs_api.h"
+unsigned NLog2(unsigned value);
 
 /* the middle of the GS's primitive coordinates, in pixels */
 #define GS_CENTRE 0x800
@@ -16,7 +17,7 @@ void AddPrimPack__4GIFSiiUl(GIFS *, int, int, u64);
 void PackAD__4GIFSll(GIFS *, s64, s64);
 void DMAS_DetachCopyPermanent(DMAS *, int *, void **, void **);
 int AllocZpr(ZPR *, int);
-unsigned NLog2__FUi(unsigned);
+
 }
 
 /* the buffer width field of FRAME and TEX0: units of 64 pixels, at least one */
@@ -45,8 +46,8 @@ extern "C" void InitRogWindow(ROGWINDOW *window, ZPR *zpr)
     tex0->tbp0 = block;
     tex0->tbw = bufferWidth;
     tex0->psm = 0;
-    tex0->tw = NLog2__FUi(window->width);
-    tex0->th = NLog2__FUi(window->height);
+    tex0->tw = NLog2(window->width);
+    tex0->th = NLog2(window->height);
     tex0->tcc = 1;
     int framePage = block >> 5;
     int depthPage = ((s32)(sptr)zpr->field_0x8 - 0x100) >> 5;

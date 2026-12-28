@@ -3,6 +3,7 @@
 #include "lsg.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "gmath.h"
 extern "C" {
 extern QW g_2a2da0;
 void InitPlaneFromNormalPos(QW *plane, QW normal, QW pos);
@@ -17,14 +18,6 @@ static inline void NormalizeOrFallback(QW *presult, QW vector, QW fallback)
     else
         *presult = ScaleByReciprocalX(vector, length);
 }
-
-#ifdef __mips__
-static inline float GMin(float a, float b) { return a <? b; }
-static inline float GMax(float a, float b) { return a >? b; }
-#else
-static inline float GMin(float a, float b) { return a < b ? a : b; } /* host: GCC 2.95 has no <? and >? on clang */
-static inline float GMax(float a, float b) { return a > b ? a : b; }
-#endif
 
 /* Clips the edge from a to b to the sphere around `center`: fills the first LSG of `out` with the parameters, points and tangent planes of
    the two crossings. Returns the number of segments, 1 or 0 */

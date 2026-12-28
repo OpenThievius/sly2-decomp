@@ -20,6 +20,7 @@
 #include "matrix3q.h"
 #include "slypart.h"
 #include "new_204250_api.h"
+void FixStepAngularVelocity(STEP *pstep);
 
 extern "C" void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
 extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
@@ -37,7 +38,7 @@ MATRIX4 *PmatLoWorld(LO *plo);
 AMB *NewEmitter(s32 sfxid);
 void VirtualRefPtr_Assign(void **ppv, void *pv);
 void TurnStepToLo(void *pstep, void *plo);
-void FixStepAngularVelocity__FP4STEP(STEP *pstep);
+
 void SetCmPolicy__FP2CM3CPPP5CPLCYP2SOPv(CM *pcm, int cpp, void *pcplcy, SO *pso, void *pv);
 void RevokeCmPolicy__FP2CMi3CPPP5CPLCYP2SOPv(CM *pcm, int grf, int cpp, void *pcplcy, SO *pso, void *pv);
 struct CARRYPART;
@@ -159,7 +160,7 @@ extern "C" void SetAttachSubstate(ATTACH *pattach, int substate)
         case 0xC:
             if (pattach->ptarget != 0)
                 TurnStepToLo(pattach->pjt, pattach->ptarget);
-            FixStepAngularVelocity__FP4STEP(pattach->pjt);
+            FixStepAngularVelocity(pattach->pjt);
             break;
         }
         pattach->field_0x2C = -1;

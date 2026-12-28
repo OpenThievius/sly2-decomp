@@ -10,6 +10,7 @@
 #include "lm.h"
 #include "vu0inline.h"
 #include "ps2inline.h"
+float GLimitLm(LM *range, float value);
 
 extern "C" {
 struct LO;
@@ -17,7 +18,7 @@ s128 PosLoWorld(LO *plo);
 int FGadgetAcquired(int);
 QW ComputePolarOffset(float rad, float sXY, float sZ);
 void ConvertOffsetToCylindrical(QW vec, float *prad, float *psXY, float *psZ);
-float GLimitLm__FP2LMf(LM *, float);
+
 void CarryThrow_UpdateArc(CARRYTHROW *, int);
 void CarryThrow_SetState(CARRYTHROW *, int);
 float atan2f(float, float);
@@ -87,7 +88,7 @@ extern "C" void CarryThrow_Update(CARRYTHROW *pcarry)
             float dz = offset.f[2];
             offset.q = VectorAdd(offsetFlat, ComputePolarOffset(pjoy->radStick, pjoy->uStick * g_2dded0.dt * pcarry->svAim, dz));
             ConvertOffsetToCylindrical(offset.q, &radAim, &sAim, 0);
-            sAim = GLimitLm__FP2LMf(&lmReach, sAim);
+            sAim = GLimitLm(&lmReach, sAim);
             offset.q = ComputePolarOffset(radAim, sAim, dz);
             pcarry->cameraAnchor.q = VectorAdd(posOwner, offset.q);
         }

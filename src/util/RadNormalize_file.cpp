@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Retail 0X11CF60-0X11E198: one source file, its end from the constructor list (config/us/whole_files.tsv).
 // Scalar math: angles, smoothing toward a target, random numbers, quadratics, ranges and colors.
-#include "slotheaps.h"
-#include "splicesizes.h"
+#include "nodeheaps.h"
 #include "types.h"
 #include "sly2.h"
 #include "m2c_macros.h"
@@ -14,6 +13,7 @@
 #include "sdk_api.h"
 #include "util_api.h"
 #include "cm.h"
+#include "gmath.h"
 
 #define PI 3.1415927f
 #define TWO_PI 6.2831855f
@@ -179,12 +179,6 @@ float GRandInRange(float low, float high) {
 }
 }
 
-#ifdef __mips__
-static inline float GMax(float a, float b) { return a >? b; }
-#else
-static inline float GMax(float a, float b) { return a > b ? a : b; } /* host: GCC 2.95 has no >? on clang */
-#endif
-
 // Whether two values differ by less than the tolerance, relative to the first one when it is above 1.
 extern "C" int FFloatsNear(float a, float b, float tolerance)
 {
@@ -226,15 +220,6 @@ void RemapQuadraticParameter(CLQ *source, CLQ *dest, f32 scale, f32 offset) {
 }
 }
 
-static inline float GClamp(float value, float low, float high)
-{
-    if (value < low)
-        return low;
-    if (high < value)
-        return high;
-    return value;
-}
-
 // The sine and cosine of an angle, brought within a quarter turn first.
 extern "C" void ComputeSinCos(float angle, float *sineOut, float *cosineOut)
 {
@@ -257,7 +242,7 @@ extern "C" void ComputeSinCos(float angle, float *sineOut, float *cosineOut)
     sine = sine + angle * -0.00019807414f;
     angle *= angleSquared;
     sine = sine + angle * 2.601887e-06f;
-    sine = GClamp(sine, -1.0f, 1.0f);
+    sine = GLimit(sine, -1.0f, 1.0f);
     float cosineSquared = 1.0f - sine * sine;
     // The cosine comes from the clamped sine, its sign from whether an odd number of half turns was taken out.
     float cosine = Sqrt(cosineSquared);
@@ -403,7 +388,7 @@ typedef float (*Objective)(void *, float);
 extern "C" void MinimizeRange__FPFPvf_fPvffffPfT6(Objective function, void *context, float start, float step,
                                                    float low, float high, float *outX, float *outY) {
     Bracket bracket;
-    start = GClamp(start, low, high);
+    start = GLimit(start, low, high);
     bracket.left.x = MaxOf(low, start - step);
     bracket.left.y = function(context, bracket.left.x);
     bracket.middle.x = start;
@@ -483,9 +468,9 @@ extern "C" float floorf(float);
 // Hue in degrees, saturation and value in 0 to 1, to red, green and blue in 0 to 1.
 void ConvertHsvToRgb(VECTOR *hsv, VECTOR *rgb)
 {
-    float hue = hsv->x >= 0.0f ? GClamp(hsv->x, 0.0f, FULL_CIRCLE_DEGREES) : -1.0f;
-    float saturation = GClamp(hsv->y, 0.0f, 1.0f);
-    float value = GClamp(hsv->z, 0.0f, 1.0f);
+    float hue = hsv->x >= 0.0f ? GLimit(hsv->x, 0.0f, FULL_CIRCLE_DEGREES) : -1.0f;
+    float saturation = GLimit(hsv->y, 0.0f, 1.0f);
+    float value = GLimit(hsv->z, 0.0f, 1.0f);
     if (saturation == 0.0f) {
         rgb->x = value;
         rgb->y = value;
@@ -541,38 +526,13 @@ INCLUDE_ASM(0X11E020);
 
 extern "C" {
 // The node heaps every module shares, and how many modules have asked for each.
-extern s32 g_cinitSlotheapPair; // pairs
-extern s32 g_cinitSlotheapVarb; // varbs
-extern s32 g_cinitSlotheapFrame; // frames
-extern s32 g_cinitSlotheapProc; // procedures
-extern s32 g_cinitSlotheapSidebag; // sidebags
-extern s32 g_cinitSlotheapMethod; // methods
-
 
 #define STATIC_INIT_PRIORITY 0xFFFF
-#define NODE_HEAP_ALIGNMENT 0x10
 
 // The static initializer: counts this file in as a user of each script node heap; the first user creates the heap.
 void StaticInitSlotheaps_11e040(s32 initialize, s32 priority) {
     if ((priority == STATIC_INIT_PRIORITY) && (initialize != 0)) {
-        if (++g_cinitSlotheapPair == 1) {
-            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, NODE_HEAP_ALIGNMENT);
-        }
-        if (++g_cinitSlotheapVarb == 1) {
-            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
-        }
-        if (++g_cinitSlotheapFrame == 1) {
-            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, NODE_HEAP_ALIGNMENT);
-        }
-        if (++g_cinitSlotheapProc == 1) {
-            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
-        }
-        if (++g_cinitSlotheapSidebag == 1) {
-            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, NODE_HEAP_ALIGNMENT);
-        }
-        if (++g_cinitSlotheapMethod == 1) {
-            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, NODE_HEAP_ALIGNMENT);
-        }
+        UseNodeSlotheaps();
     }
 }
 }

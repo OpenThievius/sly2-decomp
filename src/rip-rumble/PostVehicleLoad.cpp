@@ -7,6 +7,7 @@
 #include "vehicle.h"
 #include "vehiclegun.h"
 #include "moveab.h"
+#include "gmath.h"
 struct ACT1;
 
 struct SM;
@@ -28,12 +29,6 @@ void ResetVehicle(struct VEHICLE *vehicle);
 extern SW g_sw;
 extern QW g_2a2dc0, g_2a2dd0;
 }
-
-#ifdef __mips__
-static inline float GMax(float first, float second) { return first >? second; }
-#else
-static inline float GMax(float first, float second) { return first > second ? first : second; } /* host: clang has no >? */
-#endif
 
 extern "C" void PostVehicleLoad(VEHICLE *pvehicle)
 {

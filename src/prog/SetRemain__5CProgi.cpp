@@ -1,7 +1,8 @@
 #include "types.h"
 #include "cprog.h"
+void ClearFrameBuffers(void);
 extern "C" {
-void ClearFrameBuffers__Fv(void);
+
 void Draw__5CProg(CPROG *);
 void SetRemain__5CProgi(CPROG *prog, int remain)
 {
@@ -9,7 +10,7 @@ void SetRemain__5CProgi(CPROG *prog, int remain)
         if (prog->total == 0) {
             prog->total = remain;
             prog->max = remain * 2;
-            ClearFrameBuffers__Fv();
+            ClearFrameBuffers();
             prog->remaining = remain;
         } else {
             if (prog->remaining == remain)

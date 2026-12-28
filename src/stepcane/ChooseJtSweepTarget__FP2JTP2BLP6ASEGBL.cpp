@@ -3,18 +3,11 @@
 #include "vectorquad.h"
 #include "new_204250_api.h"
 #include "asegbl.h"
+#include "gmath.h"
 extern "C" void ReblendAsegbl(ASEGBL *pasegbl);
-extern "C" void FixStepAngularVelocity__FP4STEP(void *);
+void FixStepAngularVelocity(STEP *pstep);
 extern "C" void ChooseJtAttackTarget__FP2JTiP6VECTORffPP6TARGETT2(JT *, int, QW *, float, float, TARGET **, QW *, float);
 extern "C" char D_002BF4C0[];
-static inline float GClamp(float g, float lo, float hi)
-{
-    if (g < lo)
-        return lo;
-    if (hi < g)
-        return hi;
-    return g;
-}
 // The cane sweep: looks for a target, blends the two sweep animations by its height and, in state 0, turns to it.
 extern "C" void ChooseJtSweepTarget__FP2JTP2BLP6ASEGBL(SLY *pjt, BL *pbl, ASEGBL *pasegbl)
 {
@@ -23,7 +16,7 @@ extern "C" void ChooseJtSweepTarget__FP2JTP2BLP6ASEGBL(SLY *pjt, BL *pbl, ASEGBL
     ChooseJtAttackTarget__FP2JTiP6VECTORffPP6TARGETT2(pjt, 2, (QW *)D_002BF4C0, pjt->radHeading, 0.15f, &found.ptarget, &found.vecDir.q, radMax);
     float blend;
     if (found.ptarget != 0)
-        blend = GClamp((found.vecDir.v.z - -50.0f) * (1.0f / 110.0f), 0.0f, 1.0f);
+        blend = GLimit((found.vecDir.v.z - -50.0f) * (1.0f / 110.0f), 0.0f, 1.0f);
     else
         blend = 1.0f;
     pbl->aw[3] = blend;
@@ -32,6 +25,6 @@ extern "C" void ChooseJtSweepTarget__FP2JTP2BLP6ASEGBL(SLY *pjt, BL *pbl, ASEGBL
     pjt->ptarget = found.ptarget;
     if (found.ptarget != 0 && pjt->jts == 0) {
         SetStepRadTargetDir(pjt, found.vecDir.q);
-        FixStepAngularVelocity__FP4STEP(pjt);
+        FixStepAngularVelocity(pjt);
     }
 }

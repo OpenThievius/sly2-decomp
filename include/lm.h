@@ -10,4 +10,16 @@ struct LM {
         struct { f32 gMin, gMax; };
     };
 };
+
+/* g held within the range */
+static inline float GLimitToLm(const struct LM *plm, float g)
+{
+    float gMin = plm->gMin;
+    float gMax = plm->gMax;
+    if (g < gMin)
+        return gMin;
+    if (gMax < g)
+        return gMax;
+    return g;
+}
 #endif

@@ -1,7 +1,7 @@
 #include "sly2.h"
 #include "runblend.h"
 #include "amb.h"
-extern "C" float GModPositive__Fff(float, float);
+float GModPositive(float value, float modulus);
 struct AMB;
 extern "C" AMB *NewEmitter(s32 sfxid);
 extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
@@ -18,7 +18,7 @@ extern "C" void UpdateRunBlendFootsteps(RUNBLEND *prunblend)
     for (int index = 0; index < 2; index++) {
         ASEGBL *pasegbl = prunblend->pasegbl;
         MRSG *pmrsg = pasegbl->pamrsgc[index].amrsg;
-        int fOn = pmrsg->gLength <= GModPositive__Fff(tLocal - pmrsg->gStart, pasegbl->tLength);
+        int fOn = pmrsg->gLength <= GModPositive(tLocal - pmrsg->gStart, pasegbl->tLength);
         if (fOn != prunblend->afDown[index]) {
             if (fOn == 0) {
                 float uBlend = prunblend->abl[1].w;

@@ -9,18 +9,20 @@
 #include "cplcy.h"
 #include "emitter_font_api.h"
 #include "util_splice_bif_api.h"
+void UpdateStepXfWorld(TNFN *step);
+void SetResetFlag(CM *pcm);
 struct CONSTR;
 struct CRV;
 
 extern "C" {
 void ActivateCplcy(CPLCY *pcplcy, SO *pso, void *pv); // the base policy does not read pv
-void UpdateStepXfWorld__FP4STEP(TNFN *ptnfn);
+
 void GetCmCpdefi__FP2CMP2SOfP6CPDEFI(CM *pcm, SO *pso, CPDEFI *pcpdefi);
 void GetTnfnNose__FP4TNFNP6CPDEFIP6VECTORP2TN(TNFN *ptnfn, CPDEFI *pcpdefi, QW *pposNose, TN *ptn);
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 void FindCrvClosestPointAll(CRV *pcrv, QW pos, CONSTR *pconstr, QW *pposClosest, QW *pnormTangentClosest, float *pu, float *psClosest);
 QW ComputeDirectionFromAngles(float radPan, float radTilt, float sRadius);
-void SetResetFlag__FP2CM(CM *pcm);
+
 extern TNFN D_002C4120; /* the steering used without a tunnel */
 extern float D_FLT_002C41DC;
 }
@@ -48,7 +50,7 @@ extern "C" void ActivateFollowCameraController(CPTN *pcptn, SO *pso, TN *ptn)
         pcptn->ptnfn = pstepBest;
     }
     pcptn->fReset = 1;
-    UpdateStepXfWorld__FP4STEP(pcptn->ptnfn);
+    UpdateStepXfWorld(pcptn->ptnfn);
     GetCmCpdefi__FP2CMP2SOfP6CPDEFI(&g_cm, pso, &cpdefi);
     GetTnfnNose__FP4TNFNP6CPDEFIP6VECTORP2TN(pcptn->ptnfn, &cpdefi, &posNose, 0);
     if (pcptn->ptn) {
@@ -68,7 +70,7 @@ extern "C" void ActivateFollowCameraController(CPTN *pcptn, SO *pso, TN *ptn)
     pcptn->dradSpring = pcptn->ptnfn->panLook;
     pcptn->ftnd = FTND_NONE;
     if (pcptn->ptn && pcptn->ptn->fCut)
-        SetResetFlag__FP2CM(&g_cm);
+        SetResetFlag(&g_cm);
     pcptn->tClear = g_2dded0.t;
     pcptn->tCut = g_2dded0.t;
     pcptn->tManual = g_2dded0.t - D_FLT_002C41DC;

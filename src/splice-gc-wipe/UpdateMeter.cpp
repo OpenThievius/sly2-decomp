@@ -9,7 +9,7 @@
 #include "meter.h"
 struct SMP;
 extern "C" int FBlotLabelPlaying(BLOT *, int);
-extern "C" int FFloatsNear__Ffff(float, float, float);
+extern "C" int FFloatsNear(float a, float b, float tolerance);
 struct BASIC;
 extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 extern "C" float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
@@ -75,7 +75,7 @@ extern "C" void UpdateMeter(METER *meter) {
             SetMeterState(meter, METERSTATE_Damage);
         } else if (shown < goal) {
             SetMeterState(meter, METERSTATE_FollowHealth);
-        } else if (FFloatsNear__Ffff(meter->power, power, 0.0001f) == 0) {
+        } else if (FFloatsNear(meter->power, power, 0.0001f) == 0) {
             SetMeterState(meter, METERSTATE_FollowPower);
         } else if (meter->pjt->focusMode == 4) {
             SetMeterState(meter, METERSTATE_FocusMode4);
@@ -121,7 +121,7 @@ extern "C" void UpdateMeter(METER *meter) {
             meter->health = GSmooth__FfffP3SMPPf(shown, goal, g_2dded0.dt, &D_002C3248, 0);
         }
         SeekBlotLabel(1.0f - meter->health, meter->pblot, METER_SPRITE_HEALTH);
-        if (FFloatsNear__Ffff(meter->health, meter->healthGoal, 0.0001f) != 0) {
+        if (FFloatsNear(meter->health, meter->healthGoal, 0.0001f) != 0) {
             SetMeterState(meter, METERSTATE_Shown);
         }
         break;
@@ -136,7 +136,7 @@ extern "C" void UpdateMeter(METER *meter) {
             meter->power = GSmooth__FfffP3SMPPf(shown, goal, g_2dded0.dt, &D_002C3248, 0);
         }
         SeekBlotLabel(1.0f - meter->power, meter->pblot, METER_SPRITE_POWER);
-        if (FFloatsNear__Ffff(meter->power, meter->powerGoal, 0.0001f) != 0) {
+        if (FFloatsNear(meter->power, meter->powerGoal, 0.0001f) != 0) {
             SetMeterState(meter, METERSTATE_Shown);
         }
         break;

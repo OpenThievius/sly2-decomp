@@ -7,6 +7,7 @@
 #include "sw.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "vectorops.h"
 
 extern "C" {
 void UpdateGeomShapeWorld(struct GEOM *pgeom);
@@ -16,12 +17,6 @@ extern const QW RO_002A2DF0;
 extern const QW RO_002A2E00;
 }
 extern SW g_sw;
-
-/* a point through a matrix */
-static inline QW TransformPointByMatrix(const QW &v, const MATRIX4 &matrix)
-{
-    return TransformPoint(v, matrix.row[0], matrix.row[1], matrix.row[2], matrix.row[3]);
-}
 
 /* a position moved by the same distance along each axis */
 static inline QW OffsetPos(QW pos, float distance)

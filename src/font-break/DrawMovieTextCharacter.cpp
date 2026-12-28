@@ -8,6 +8,7 @@
 #include "dyntext.h"
 #include "fbsprite.h"
 #include "shapecharacter.h"
+float GModPositive(float value, float modulus);
 struct TEXT8 { s64 v; };
 extern "C" {
 extern SW g_sw;
@@ -28,7 +29,7 @@ void RewindMovieText(CMOVIETEXT *, u8 *);
 unsigned char ReadMovieTextChar(CMOVIETEXT *text);
 void SetMovieTextBaseColor(CMOVIETEXT *text, const RGBA *color);
 void CMovieText_DrawAffine(CMOVIETEXT *, AFFINE2D *, SHAPEPARAM *);
-float GModPositive__Fff(float, float);
+
 void SetHudLabelState(HUDLABEL *, int);
 }
 static inline float GMax(float a, float b) { return a > b ? a : b; }
@@ -93,7 +94,7 @@ extern "C" void DrawMovieTextCharacter(TEXTCHARACTER *pchar, AFFINE2D *pxf, SHAP
             } else {
                 elapsed -= D_002C40B8;
                 float period = span * 0.01f;
-                float phase = GModPositive__Fff(elapsed, period);
+                float phase = GModPositive(elapsed, period);
                 if (g_hudlabel.tHold >= 0.0f) {
                     float over = span - pchar->width * scale;
                     float end = (span + GMax(over, 0.0f) + gap) * 0.01f;

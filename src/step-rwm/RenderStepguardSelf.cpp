@@ -31,20 +31,6 @@ extern "C" QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 extern "C" MATRIX4 InvertMatrix4Affine(const MATRIX4 *);
 extern "C" MATRIX4 MultiplyMatrix4(const MATRIX4 &, const MATRIX4 &) asm("__ml__FRC7MATRIX4T0");
 extern "C" float sinf(float);
-static inline float Quadratic(CLQ *pcoeffs, float u)
-{
-    return pcoeffs->g0 + u * (pcoeffs->g1 + u * pcoeffs->g2);
-}
-static inline float GLimitLm(LM *plm, float g)
-{
-    float lo = plm->gMin;
-    float hi = plm->gMax;
-    if (g < lo)
-        g = lo;
-    else if (hi < g)
-        g = hi;
-    return g;
-}
 static inline float GLerpLm(LM *plm, float u)
 {
     return (1.0f - u) * plm->gMin + u * plm->gMax;
@@ -66,14 +52,14 @@ extern "C" void RenderStepguardSelf(STEPGUARD *pstepguard)
     matScale.mat[1][1] = 1.0f;
     matScale.mat[0][0] = 1.0f;
     float sCamera = LaneX(SqrtX(SquaredLength(VectorSub(PosLoWorld(pstepguard), pcm->mat.row[3]))));
-    float scale = GLimitLm(&B_003E1A60.lm, Quadratic(&B_003E1A60.curve, sCamera));
+    float scale = GLimitToLm(&B_003E1A60.lm, GEvaluateClq(&B_003E1A60.curve, sCamera));
     float scaleXy = scale;
     float scaleZ = scale;
     const float dtWobble = 0.85f;
     float dt = g_2dded0.t - pstepguard->field_0x360;
     if (dt < dtWobble) {
         float uSine = (sinf(dt * D_002C3D4C) + 1.0f) * 0.5f;
-        float wobble = GLerpLm(&D_002C3D60, uSine) * GLimitLm(&g_2bbb60, Quadratic(&D_002C3D50, dt / dtWobble));
+        float wobble = GLerpLm(&D_002C3D60, uSine) * GLimitToLm(&g_2bbb60, GEvaluateClq(&D_002C3D50, dt / dtWobble));
         scaleXy = 1.0f - wobble;
         scaleZ = wobble + 1.0f;
     }

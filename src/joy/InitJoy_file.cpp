@@ -2,8 +2,7 @@
 // Retail 0X187150-0X188488: one source file, its end from the constructor list (config/us/whole_files.tsv).
 // The controller: its connection state machine, the reading of its buttons and sticks, and the repeating menu steps.
 // Mode, step and button names: source:sly1-decomp pad_input.
-#include "slotheaps.h"
-#include "splicesizes.h"
+#include "nodeheaps.h"
 #include "types.h"
 #include "include_asm.h"
 #include "joy.h"
@@ -13,6 +12,7 @@
 #include "sly2.h"
 #include "clq.h"
 #include "sdk_api.h"
+#include "gmath.h"
 struct JOBMGR;
 struct SW;
 struct PO;
@@ -306,15 +306,6 @@ extern "C" void SetPadConnectionState(JOY *joy, s32 mode, s32 step) {
 /* the four directions a stick's limits are kept for, as x and y */
 extern float D_FLT_002BE950[4][2];
 
-static inline float Clamp(float value, float low, float high)
-{
-    if (value < low)
-        return low;
-    if (high < value)
-        return high;
-    return value;
-}
-
 /* A stick's two bytes as a deflection: its x and y on the unit circle times how far it is pushed (*magnitudeOut, 0 to 1), measured against the
    largest deflection seen in each of four directions (reaches, widened here), past a dead zone. The stick counts as centered until a
    read after the first finds it moved or out of the middle (*active) */
@@ -353,7 +344,7 @@ extern "C" void ReadAnalogStick(JOY *joy, u8 rawX, u8 rawY, float *xOut, float *
             furthest = response;
     }
 
-    response = Clamp((furthest - STICK_DEAD_ZONE) * 2.0f, 0.0f, 1.0f);
+    response = GLimit((furthest - STICK_DEAD_ZONE) * 2.0f, 0.0f, 1.0f);
     *magnitudeOut = response;
     length = Sqrt(x * x + y * y);
     if (length > STICK_SHORTEST_LENGTH) {
@@ -523,7 +514,7 @@ extern "C" s32 UpdateJoyNavX(JOY *self)
         if (stillHeld == 0) {
             self->dirNavX = 0;
         } else if (self->tNavX <= g_2dded0.tReal) {
-            float interval = Clamp(2.0f * self->dtNavX * (1.0f / 3.0f), STEP_SHORTEST_INTERVAL, STEP_LONGEST_INTERVAL);
+            float interval = GLimit(2.0f * self->dtNavX * (1.0f / 3.0f), STEP_SHORTEST_INTERVAL, STEP_LONGEST_INTERVAL);
             self->dtNavX = interval;
             self->tNavX = g_2dded0.tReal + interval;
         } else {
@@ -573,7 +564,7 @@ extern "C" s32 UpdateJoyNavY(JOY *self)
         if (stillHeld == 0) {
             self->dirNavY = 0;
         } else if (self->tNavY <= g_2dded0.tReal) {
-            float interval = Clamp(2.0f * self->dtNavY * (1.0f / 3.0f), STEP_SHORTEST_INTERVAL, STEP_LONGEST_INTERVAL);
+            float interval = GLimit(2.0f * self->dtNavY * (1.0f / 3.0f), STEP_SHORTEST_INTERVAL, STEP_LONGEST_INTERVAL);
             self->dtNavY = interval;
             self->tNavY = g_2dded0.tReal + interval;
         } else {
@@ -586,34 +577,10 @@ extern "C" s32 UpdateJoyNavY(JOY *self)
 INCLUDE_ASM(0X188328);
 
 extern "C" {
-extern s32 g_cinitSlotheapPair;
-extern s32 g_cinitSlotheapVarb;
-extern s32 g_cinitSlotheapFrame;
-extern s32 g_cinitSlotheapProc;
-extern s32 g_cinitSlotheapSidebag;
-extern s32 g_cinitSlotheapMethod;
-
 // The module's static initializer: the first module to run creates the shared node heaps.
 void func_00188330(s32 initialize, s32 priority) {
     if ((priority == STATIC_INIT_PRIORITY) && (initialize != 0)) {
-        if (++g_cinitSlotheapPair == 1) {
-            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);
-        }
-        if (++g_cinitSlotheapVarb == 1) {
-            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, 0x10);
-        }
-        if (++g_cinitSlotheapFrame == 1) {
-            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, 0x10);
-        }
-        if (++g_cinitSlotheapProc == 1) {
-            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, 0x10);
-        }
-        if (++g_cinitSlotheapSidebag == 1) {
-            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, 0x10);
-        }
-        if (++g_cinitSlotheapMethod == 1) {
-            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, 0x10);
-        }
+        UseNodeSlotheaps();
     }
 }
 }

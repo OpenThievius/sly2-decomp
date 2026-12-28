@@ -8,6 +8,7 @@
 #include "matrix3q.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+float GLimitLm(LM *range, float value);
 
 static const float PI = 3.1415927f;
 static const float DEG_PER_RAD = 57.295776f;
@@ -16,7 +17,7 @@ struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
 extern "C" {
 PO *PpoSwFocus(SW *);
-float GLimitLm__FP2LMf(LM *, float);
+
 QW ConvertAloVec(const MATRIX3Q *, const MATRIX3Q *, QW);
 float atan2f(float, float);
 extern SW g_sw;
@@ -34,7 +35,7 @@ extern "C" void CalculateVolPan(AMB *pamb, QW pos, LM *plm, float *pvol, int *pd
         posListener = g_cm.mat.row[3];
     QW delta = VectorSub(pos, posListener);
     float distance = LaneXMoved(SqrtX(DotProduct(delta, delta)));
-    float vol = GLimitLm__FP2LMf(&g_2bbb60, (plm->gMax - distance) / (plm->gMax - plm->gMin));
+    float vol = GLimitLm(&g_2bbb60, (plm->gMax - distance) / (plm->gMax - plm->gMin));
     if (pvol != 0)
         *pvol = vol;
     if (pdeg != 0) {

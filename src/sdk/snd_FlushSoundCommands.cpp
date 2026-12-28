@@ -2,6 +2,7 @@
 #include "types.h"
 #include "sndcall.h"
 #include "sdk_api.h"
+int snd_GotReturns();
 extern "C" {
 extern char *D_002C4640;
 extern int D_002C4654;
@@ -19,13 +20,13 @@ extern SndCall D_002C4690;
 extern int D_002C4684;
 extern int D_002C4658;
 extern void (*D_002C4650)(int);
-int snd_GotReturns__Fv(void);
+
 void FlushCache(int);
 void snd_SendCurrentBatch__Fv(void);
 
 int snd_FlushSoundCommands(void) {
     if (D_002C4640 != 0) {
-        if (snd_GotReturns__Fv() != 0) {
+        if (snd_GotReturns() != 0) {
             if (D_002C465C != 0) {
                 if (D_002C46A4 != 0) {
                     D_002C46A4(B_00443840[1], D_002C46A8);

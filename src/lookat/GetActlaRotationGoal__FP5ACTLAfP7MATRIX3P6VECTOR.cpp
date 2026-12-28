@@ -6,6 +6,8 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "util_splice_bif_api.h"
+#include "lm.h"
+#include "clq.h"
 extern "C" {
 extern SW g_sw;
 extern QW g_2a2dd0;
@@ -16,22 +18,6 @@ struct LO;
 s128 PosLoWorld(LO *plo);
 QW ConvertXfVec(XF *, XF *, QW);
 void ResortXfActList(ALO *, XF *);
-}
-
-static inline float GEvaluateClq(CLQ *pclq, float g)
-{
-    return pclq->g0 + g * (pclq->g1 + g * pclq->g2);
-}
-
-static inline float GLimitLm(LM *plm, float g)
-{
-    float lo = plm->gMin;
-    float hi = plm->gMax;
-    if (g < lo)
-        return lo;
-    if (hi < g)
-        return hi;
-    return g;
 }
 
 // The goal of a look-at act: toward its target while that is within sLookat, else its rest position.
@@ -73,8 +59,8 @@ extern "C" void GetActlaRotationGoal__FP5ACTLAfP7MATRIX3P6VECTOR(ACT2 *pactla)
     } else {
         float pan, tilt;
         GetVectorAngles(ConvertXfVec(0, pactla->act.pxf->pxfParent, relative), &pan, &tilt);
-        pan = GLimitLm(&pactla->lmPan, GEvaluateClq(&pactla->clqPan, pan));
-        tilt = GLimitLm(&pactla->lmTilt, GEvaluateClq(&pactla->clqTilt, tilt));
+        pan = GLimitToLm(&pactla->lmPan, GEvaluateClq(&pactla->clqPan, pan));
+        tilt = GLimitToLm(&pactla->lmTilt, GEvaluateClq(&pactla->clqTilt, tilt));
         posGoal.x = 0.0f;
         posGoal.y = -tilt;
         posGoal.z = pan;

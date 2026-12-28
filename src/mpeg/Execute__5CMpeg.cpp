@@ -8,6 +8,7 @@
 #include "memcard.h"
 #include "stackframe.h"
 #include "binarystream.h"
+void UpdateSave(SAVE *save);
 extern "C" {
 struct LOCATION;
 int OpenSectorStreamRange(CBinaryAsyncStream *stream, LOCATION *location);
@@ -17,7 +18,7 @@ int FJoyButtonPressed(JOY *, int);
 void *AllocateZeroedBackMemory(ALLOCREQ *);
 void UpdateCd__Fv();
 void UpdateJoy__FP3JOY(JOY *);
-void UpdateSave__FP4SAVE(SAVE *);
+
 CBinaryAsyncStream *__18CBinaryAsyncStreamPv(CBinaryAsyncStream *, int, void *);
 void DestroyStreamReader(void *stream, s32 destructorFlags);
 struct MPEGHANDLE;
@@ -79,7 +80,7 @@ extern "C" void Execute__5CMpeg(CMpeg *mpeg, MOVIE *movie)
             MarkClockTick__FP5CLOCK(&g_2dded0, 1);
             UpdateJoy__FP3JOY(&g_joy);
             if (g_save.pslotCur == 0)
-                UpdateSave__FP4SAVE(&g_save);
+                UpdateSave(&g_save);
             int skippable = 0;
 #ifdef VERSION_EU
             if (SameMovie(movie, &RO_002A39A8) != 0)

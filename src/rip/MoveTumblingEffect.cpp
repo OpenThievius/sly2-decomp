@@ -7,6 +7,7 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "vectorops.h"
+#include "lm.h"
 
 extern "C" {
 extern CLQ g_2c2010;       /* how fast it flips, by its speed along its first axis */
@@ -17,22 +18,6 @@ extern QW g_2a2da0;
 MATRIX3Q LoadRotateMatrixRad(QW, float);
 float SplitVectorAlongAxis(QW vector, QW glideAxis, QW *palong, QW *pacross);
 void MoveEffect(RIP *rip);
-}
-
-static inline float GLimitLm(LM *range, float g)
-{
-    float low = range->gMin;
-    float high = range->gMax;
-    if (g < low)
-        return low;
-    if (high < g)
-        return high;
-    return g;
-}
-
-static inline float GEvaluateClq(CLQ *curve, float u)
-{
-    return curve->g0 + u * (curve->g1 + u * curve->g2);
 }
 
 /* the rows of mat each rotated by the three rows of rotation, into out */
@@ -54,7 +39,7 @@ extern "C" void MoveTumblingEffect(RIP *effect, float dt)
     QW glideAxis = effect->rotation.row[0];
     QW flipAxis = effect->rotation.row[1];
     float glideSpeed = LaneXMoved(DotProduct(effect->velocity, glideAxis));
-    float flipRate = GLimitLm(&g_2c2020, GEvaluateClq(&g_2c2010, glideSpeed));
+    float flipRate = GLimitToLm(&g_2c2020, GEvaluateClq(&g_2c2010, glideSpeed));
     MATRIX3Q rotation = LoadRotateMatrixRad(flipAxis, flipRate * g_2dded0.dt);
     effect->velocity = TransformVectorRowsFirst(effect->velocity, rotation.row[0], rotation.row[1], rotation.row[2]);
     {

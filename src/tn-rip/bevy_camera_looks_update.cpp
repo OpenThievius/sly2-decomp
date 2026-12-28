@@ -14,6 +14,7 @@
 #include "vu0inline.h"
 #include "vectorquad.h"
 #include "cm.h"
+#include "lm.h"
 
 extern "C" {
 extern CLQ D_FLT_002BDA10;
@@ -29,22 +30,6 @@ void UpdateCplcy(struct CPLCY *pcplcy, struct CPDEFI *pcpdefi, struct JOY *pjoy)
 void SetAct1Target(LOOKATGOAL *, QW);
 }
 extern "C" float GRandInRange(float, float);
-
-static inline float GEvaluateClq(CLQ *pclq, float g)
-{
-    return pclq->g0 + g * (pclq->g1 + g * pclq->g2);
-}
-
-static inline float GLimitLm(LM *plm, float g)
-{
-    float gMin = plm->gMin;
-    float gMax = plm->gMax;
-    if (g < gMin)
-        return gMin;
-    if (gMax < g)
-        return gMax;
-    return g;
-}
 
 static inline float GRandInLm(LM *plm)
 {
@@ -63,8 +48,8 @@ extern "C" void bevy_camera_looks_update(CPCLOSE *pcpclose, CPDEFI *pcpdefi, JOY
     if (pjoy->uStickRight > 0.0f) {
         float signPan = pjoy->xStickRight > 0.0f ? -1.0f : 1.0f;
         float signTilt = pjoy->yStickRight > 0.0f ? 1.0f : -1.0f;
-        float pan = signPan * GLimitLm(&D_FLT_002BDA20, GEvaluateClq(&D_FLT_002BDA10, fabsf(pjoy->xStickRight)));
-        float tilt = signTilt * GLimitLm(&D_FLT_002BDA40, GEvaluateClq(&D_FLT_002BDA30, fabsf(pjoy->yStickRight)));
+        float pan = signPan * GLimitToLm(&D_FLT_002BDA20, GEvaluateClq(&D_FLT_002BDA10, fabsf(pjoy->xStickRight)));
+        float tilt = signTilt * GLimitToLm(&D_FLT_002BDA40, GEvaluateClq(&D_FLT_002BDA30, fabsf(pjoy->yStickRight)));
         velocity = VectorZero();
         stored.q = VectorFromFloats3(0.0f, tilt, pan);
         pos = stored.q;

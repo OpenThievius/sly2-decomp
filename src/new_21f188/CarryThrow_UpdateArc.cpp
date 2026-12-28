@@ -14,18 +14,17 @@
 #include "vectorops.h"
 #include "ps2inline.h"
 #include "cstackframe.h"
+#include "gmath.h"
 
 extern "C" {
 struct LO;
 QW ConvertAloPos(LO *from, LO *to, QW position);
-struct LO;
 s128 PosLoWorld(LO *plo);
 QW FCalculateMuzzleVelocity__FP6VECTORT0fT0P2SO(QW, QW, float, QW);
 int FGadgetAcquired(int);
 void bevy_camera_follow_push_out(void *, QW, QW, void *, void *, int *, int *);
 int func_0021FB18(OXA *, GEOM *);
 int PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int, QW, QW, int, int, LSG *);
-int CSolveQuadratic__FfffPf(float, float, float, float *);
 MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW, QW);
 void SetFragileNodeCenters(void *, QW);
 QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
@@ -39,25 +38,8 @@ extern float D_002C4100;
 extern float D_002C4104;
 extern QW g_2a2dc0;
 }
+int CSolveQuadratic(float a, float b, float c, float *roots);
 extern SW g_sw;
-static inline float GMax(float a, float b)
-{
-    return a >? b;
-}
-
-static inline float GClamp(float g, float lo, float hi)
-{
-    if (g < lo)
-        return lo;
-    if (hi < g)
-        return hi;
-    return g;
-}
-
-static inline float EvaluateClq(const CLQ *pclq, float g)
-{
-    return pclq->g0 + g * (pclq->g1 + g * pclq->g2);
-}
 
 /* the distance between two points */
 static inline float SDistance(QW posA, QW posB)
@@ -79,8 +61,8 @@ extern "C" void CarryThrow_UpdateArc(CARRYTHROW *pcarry, int fLimitRate)
     QW posLaunch = ConvertAloPos(pcarry->pjtOwner, 0, pcarry->vecLaunch.q);
     QW posAim = pcarry->cameraAnchor.q;
     QW gravity = pcarry->pso->pphys->dvGravity;
-    float uDistance = GClamp((LaneX(SqrtX(SquaredLengthXy(VectorSub(posAim, PosLoWorld(pcarry->pjtOwner))))) - pcarry->lmReach.gMin) / (pcarry->lmReach.gMax - pcarry->lmReach.gMin), 0.0f, 1.0f);
-    QW velocity = FCalculateMuzzleVelocity__FP6VECTORT0fT0P2SO(posLaunch, pcarry->cameraAnchor.q, EvaluateClq(&D_002C40F0, uDistance), gravity);
+    float uDistance = GLimit((LaneX(SqrtX(SquaredLengthXy(VectorSub(posAim, PosLoWorld(pcarry->pjtOwner))))) - pcarry->lmReach.gMin) / (pcarry->lmReach.gMax - pcarry->lmReach.gMin), 0.0f, 1.0f);
+    QW velocity = FCalculateMuzzleVelocity__FP6VECTORT0fT0P2SO(posLaunch, pcarry->cameraAnchor.q, GEvaluateClq(&D_002C40F0, uDistance), gravity);
     float zVelocity = LaneZInGeneralRegister(velocity);
     QW posApex = PosBallistic(posLaunch, gravity, velocity, GMax(-zVelocity / LaneZInGeneralRegister(gravity), 0.0f));
     float dtArc = FGadgetAcquired(0x24) ? D_002C40E4 * pcarry->dtArcMax : pcarry->dtArcMax;
@@ -104,7 +86,7 @@ extern "C" void CarryThrow_UpdateArc(CARRYTHROW *pcarry, int fLimitRate)
         LSG lsg;
         if (PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(1, posPrev, pos, cpso, papso, &lsg)) {
             float at[2];
-            int ct = CSolveQuadratic__FfffPf(LaneZInGeneralRegister(gravity) * 0.5f, LaneZInGeneralRegister(velocity), LaneZInGeneralRegister(posLaunch) - ((VECTOR *)&lsg.apos[0])->z, at);
+            int ct = CSolveQuadratic(LaneZInGeneralRegister(gravity) * 0.5f, LaneZInGeneralRegister(velocity), LaneZInGeneralRegister(posLaunch) - ((VECTOR *)&lsg.apos[0])->z, at);
             float tHit = 0.0f;
             float sHit = 3.402823466e+38f;
             for (int it = 0; it < ct; it++) {
@@ -125,7 +107,7 @@ extern "C" void CarryThrow_UpdateArc(CARRYTHROW *pcarry, int fLimitRate)
 
     {
         float dtLimit = D_002C4100 * g_2dded0.dt;
-        pcarry->tArc = GClamp(t, pcarry->tArc - dtLimit, pcarry->tArc + dtLimit);
+        pcarry->tArc = GLimit(t, pcarry->tArc - dtLimit, pcarry->tArc + dtLimit);
     }
     t = pcarry->tArc;
     ipos = 0;
@@ -177,7 +159,7 @@ extern "C" void CarryThrow_UpdateArc(CARRYTHROW *pcarry, int fLimitRate)
     offset.q = VectorSub(posTarget, PosLoWorld(pcarry->pjtOwner));
     float radTarget = atan2f(offset.f[1], offset.f[0]);
     float gAim = RadNormalize__Ff(radTarget - RadYawSo(pcarry->pjtOwner)) / pcarry->radAimMax;
-    gAim = GClamp(gAim, -1.0f, 1.0f);
+    gAim = GLimit(gAim, -1.0f, 1.0f);
     float uAim = gAim * 0.5f + 0.5f;
 
     if (fLimitRate) {
@@ -189,8 +171,8 @@ extern "C" void CarryThrow_UpdateArc(CARRYTHROW *pcarry, int fLimitRate)
             uAimPrev = pcarry->agAim[3] / (1.0f - uDistancePrev);
         float dt = g_2dded0.dt;
         float duLimit = D_002C4104 * dt;
-        uDistance = GClamp(uDistance, uDistancePrev - duLimit, uDistancePrev + duLimit);
-        uAim = GClamp(uAim, uAimPrev - duLimit, uAimPrev + duLimit);
+        uDistance = GLimit(uDistance, uDistancePrev - duLimit, uDistancePrev + duLimit);
+        uAim = GLimit(uAim, uAimPrev - duLimit, uAimPrev + duLimit);
     }
     pcarry->agAim[0] = (1.0f - uAim) * (1.0f - uDistance);
     pcarry->agAim[3] = uAim * (1.0f - uDistance);

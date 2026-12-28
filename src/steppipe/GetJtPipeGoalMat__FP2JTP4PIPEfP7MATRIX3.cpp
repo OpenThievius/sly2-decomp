@@ -9,12 +9,13 @@
 #include "vu0inline.h"
 #include "util_splice_bif_api.h"
 #include "splice_ref_crv_api.h"
+float GModPositive(float value, float modulus);
 
 extern "C" {
 f32 SMinCrv(struct CRV *crv);
 f32 SMaxCrv(struct CRV *crv);
 void EvaluateCrvFromU(CRV *, float, QW *, QW *);
-float GModPositive__Fff(float, float);
+
 extern "C" void GetPathPosFromS(struct CRV *pcrv, QW *ppos, QW *pnormTangent, f32 s);
 MATRIX3Q BuildRotateVectorsMatrix(QW, QW);
 struct LO;
@@ -67,7 +68,7 @@ extern "C" void GetJtPipeGoalMat__FP2JTP4PIPEfP7MATRIX3(PIPE *ppipe, float s, in
             if (sMax < s)
                 continue;
         } else {
-            sTry = sMin + GModPositive__Fff(sTry - sMin, sMax - sMin);
+            sTry = sMin + GModPositive(sTry - sMin, sMax - sMin);
         }
         VECTOR posAhead;
         VECTOR posBehind;

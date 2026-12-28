@@ -10,6 +10,7 @@
 #include "tn.h"
 #include "clock.h"
 #include "vectorquad.h"
+void SetResetFlag(CM *pcm);
 
 #define PAD_SELECT_SCENE 2        // a bit of g_grfPadSelect: a scene has the controller
 #define SIGHT_POINTS 5
@@ -26,7 +27,7 @@ void CStackFrame_Destructor(CSTACKFRAME *, int);
 void bevy_camera_follow_push_out(SW *, QW, QW, void *, void *, int *, SO ***);
 QW ConvertCmScreenToWorld(CM *, QW);
 int FFindCmClearInterval(int, SO **, QW, QW, float *, float *, float);
-void SetResetFlag__FP2CM(CM *);
+
 extern "C" int func_0014F030(void* unused, struct BSPHOLDER* holder);
 extern int g_grfPadSelect;     // the pad select flags
 extern int D_002C4118;     // set: no cuts at all
@@ -101,7 +102,7 @@ extern "C" void CheckFollowCameraTargetInSight(CPTN *pcptn)
             }
         }
         if (D_FLT_002C4114 < g_2dded0.t - pcptn->tClear)
-            SetResetFlag__FP2CM(&g_cm);
+            SetResetFlag(&g_cm);
         CStackFrame_Destructor(&frame, DESTROY_STACK_FRAME);
     }
 }

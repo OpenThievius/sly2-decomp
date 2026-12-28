@@ -8,7 +8,7 @@
 extern "C" void ChooseJtAttackTarget__FP2JTiP6VECTORffPP6TARGETT2(JT *, float, int, QW *, float, float, TARGET **, QW *);
 struct STEP;
 extern "C" void SetStepRadTarget(STEP *pstep, float rad);
-extern "C" void FixStepAngularVelocity__FP4STEP(JT *);
+void FixStepAngularVelocity(STEP *pstep);
 extern "C" float atan2f(float, float);
 extern char D_002BF4D0[];
 
@@ -29,5 +29,5 @@ extern "C" void ChooseJtRushTarget__FP2JT(SLY *pjt)
         rushAngle = atan2f(found.dir.v.y, found.dir.v.x);
     }
     SetStepRadTarget(pjt, rushAngle);
-    FixStepAngularVelocity__FP4STEP(pjt);
+    FixStepAngularVelocity(pjt);
 }

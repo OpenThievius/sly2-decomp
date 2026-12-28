@@ -9,9 +9,10 @@ extern EPSEL *B_003E1C04;
 #else
 #define B_003E1C04 g_sw.pepsel
 #endif
-void InitLo();
+struct LO;
+extern "C" void InitLo(LO *);
 extern "C" void InitEpsel(EPSEL *pepsel) {
-    InitLo();
+    InitLo((LO *)pepsel);
     pepsel->episode = -1;
     pepsel->episodeNext = -1;
     pepsel->mode = -1;

@@ -11,10 +11,6 @@ extern float RO_002A4E30;
 extern CLQ RO_002BD300;
 extern CLQ RO_002BD310;
 extern CLQ RO_002BD320;
-static inline float GEvaluateClq(const CLQ *pclq, float g)
-{
-    return pclq->g0 + g * (pclq->g1 + g * pclq->g2);
-}
 extern "C" int FIsGuardInSgs(void *, int);
 extern "C" u64 GrfsgsFromSgs(int);
 struct LO;

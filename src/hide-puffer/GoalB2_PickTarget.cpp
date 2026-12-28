@@ -7,6 +7,7 @@
 #include "goals.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "gmath.h"
 
 extern "C" {
 struct LO;
@@ -17,20 +18,6 @@ extern LM D_002BE710;
 extern CLQ D_002BE720;
 extern CLQ D_002BE730;
 extern LM D_002BE740;
-}
-
-static inline float GEvaluateClq(CLQ *pclq, float g)
-{
-    return pclq->g0 + g * (pclq->g1 + g * pclq->g2);
-}
-
-static inline float GLimit(float g, float gMin, float gMax)
-{
-    if (g < gMin)
-        return gMin;
-    if (gMax < g)
-        return gMax;
-    return g;
 }
 
 static inline float DistanceBetween(QW posA, QW posB)

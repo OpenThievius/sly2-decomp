@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Draws the beacon over an object of the level: a base, a beam and a head, with its text above.
 // Retail 0X22A908-0X22B040: one source file, its end from the constructor list (config/us/whole_files.tsv).
-#include "slotheaps.h"
-#include "splicesizes.h"
+#include "nodeheaps.h"
 #include "sly2.h"
 #include "so.h"
 #include "alo.h"
@@ -74,26 +73,10 @@ extern "C" f32 D_002C44D8;
 
 static inline float Max(float a, float b) { return a > b ? a : b; }
 
-static inline float EvaluateClq(const CLQ *pclq, float u)
-{
-    return pclq->g0 + u * (pclq->g1 + u * pclq->g2);
-}
-
-static inline float GLimitLm(const LM *plm, float g)
-{
-    float gMin = plm->gMin;
-    float gMax = plm->gMax;
-    if (g < gMin)
-        return gMin;
-    if (gMax < g)
-        return gMax;
-    return g;
-}
-
 /* g held between 0 and 1 (g_2bbb60) */
 static inline float LimitUnit(float g)
 {
-    return GLimitLm(&g_2bbb60, g);
+    return GLimitToLm(&g_2bbb60, g);
 }
 
 static inline void ScaleMatrix3(MATRIX3Q *pmatOut, const MATRIX3Q *pmat, QW quadScale)
@@ -110,9 +93,9 @@ extern "C" void DrawBeacon(BEACON *beacon)
 {
     RenderSoSelf(beacon);
     float fadeTime = Max(g_sw.field_0x4750 + D_002C4494, g_sw.tL3 + D_002C4498);
-    float glow = LimitUnit(EvaluateClq(&D_002C44A0, g_2dded0.t - fadeTime));
+    float glow = LimitUnit(GEvaluateClq(&D_002C44A0, g_2dded0.t - fadeTime));
     fadeTime = g_sw.field_0x4750 + D_002C449C;
-    float textAlpha = LimitUnit(EvaluateClq(&D_002C44B0, g_2dded0.t - fadeTime));
+    float textAlpha = LimitUnit(GEvaluateClq(&D_002C44B0, g_2dded0.t - fadeTime));
     switch (beacon->kind) {
     case BEACON_KIND_NO_JOB:
         if (g_sw.pjobCurrent)
@@ -135,7 +118,7 @@ extern "C" void DrawBeacon(BEACON *beacon)
         QW topPosition = ScaleAddX(pos, g_2a2dc0, VectorHolderFromMemory(beacon->height).m_q);
         float distance;
         FindClosestPointOnSegment(cameraPosition, pos, topPosition, 0, 0, &distance);
-        float scale = GLimitLm(&D_002C44D0, EvaluateClq(&D_002C44C0, distance));
+        float scale = GLimitToLm(&D_002C44D0, GEvaluateClq(&D_002C44C0, distance));
         QW headPosition = ScaleAddX(topPosition, g_2a2dc0, VectorHolderFromFloat(scale * D_002C44D8).m_q);
         MATRIX4 mat;
         if (beacon->head) {
@@ -184,34 +167,10 @@ extern "C" void DrawBeacon(BEACON *beacon)
     }
 }
 
-extern s32 g_cinitSlotheapPair;
-extern s32 g_cinitSlotheapVarb;
-extern s32 g_cinitSlotheapFrame;
-extern s32 g_cinitSlotheapProc;
-extern s32 g_cinitSlotheapSidebag;
-extern s32 g_cinitSlotheapMethod;
-
 // The static initializer: counts this module in as a user of each script node heap; the first user creates the heap.
 void func_0022AEE8(s32 initialize, s32 priority) {
     if ((priority == STATIC_INIT_PRIORITY) && (initialize != 0)) {
-        if (++g_cinitSlotheapPair == 1) {
-            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);
-        }
-        if (++g_cinitSlotheapVarb == 1) {
-            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, 0x10);
-        }
-        if (++g_cinitSlotheapFrame == 1) {
-            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, 0x10);
-        }
-        if (++g_cinitSlotheapProc == 1) {
-            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, 0x10);
-        }
-        if (++g_cinitSlotheapSidebag == 1) {
-            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, 0x10);
-        }
-        if (++g_cinitSlotheapMethod == 1) {
-            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, 0x10);
-        }
+        UseNodeSlotheaps();
     }
 }
 

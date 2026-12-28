@@ -11,6 +11,7 @@
 #include "stepguard.h"
 #include "sw.h"
 #include "vu0inline.h"
+#include "lm.h"
 
 extern "C" {
 extern SW g_sw;
@@ -35,22 +36,6 @@ void bevy_camera_follow_activity(void *mgr, int event, void *arg);
 extern float D_FLT_002C43B0;
 extern CLQ D_FLT_002C43C0;
 
-static inline float GEvaluateClq(CLQ *pclq, float u)
-{
-    return pclq->g0 + u * (pclq->g1 + u * pclq->g2);
-}
-
-static inline float GLimitLm(LM *plm, float g)
-{
-    float lo = plm->gMin;
-    float hi = plm->gMax;
-    if (g < lo)
-        return lo;
-    if (hi < g)
-        return hi;
-    return g;
-}
-
 extern "C" void UpdateDysh(DYSH *pdysh)
 {
     UpdateGadgetObj(pdysh);
@@ -74,7 +59,7 @@ extern "C" void UpdateDysh(DYSH *pdysh)
                             GoalStun_SetState(pgoal, 4);
                     }
                     if (pdysh->pguard->field_0xFC4 != 0) {
-                        float scale = GLimitLm(&g_2bbb60, GEvaluateClq(&D_FLT_002C43C0, (g_2dded0.t - pdysh->field_0x154) / D_FLT_002C43B0));
+                        float scale = GLimitToLm(&g_2bbb60, GEvaluateClq(&D_FLT_002C43C0, (g_2dded0.t - pdysh->field_0x154) / D_FLT_002C43B0));
                         SetAct1Target((LOOKATGOAL *)pdysh->pguard->field_0xFC4, SplatLowWord(QuadFromFloat(scale)));
                     }
                     if (D_FLT_002C43B0 < g_2dded0.t - pdysh->field_0x154) {

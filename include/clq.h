@@ -14,4 +14,10 @@ struct CLQ {
     f32 g0, g1, g2;
 };
 
+/* the quadratic's value at g */
+static inline float GEvaluateClq(const struct CLQ *pclq, float g)
+{
+    return pclq->g0 + g * (pclq->g1 + g * pclq->g2);
+}
+
 #endif

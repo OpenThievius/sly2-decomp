@@ -13,6 +13,8 @@
 #include "clq.h"
 #include "vectorops.h"
 #include "constr.h"
+#include "lm.h"
+#include "gmath.h"
 
 /* a LINK on its pathzone's list (PATHZONE::dlItem) */
 struct LINKENTRY : LINK {
@@ -46,36 +48,6 @@ extern LM g_2bbb60;
 extern VectorHolder g_2a2da0;
 extern QW g_2a2dc0;
 extern QW g_2a2dd0;
-}
-
-static inline float GEvaluateClq(CLQ *pclq, float g)
-{
-    return pclq->g0 + g * (pclq->g1 + g * pclq->g2);
-}
-
-static inline float GLimit(float g, float gMin, float gMax)
-{
-    if (g < gMin)
-        return gMin;
-    if (gMax < g)
-        return gMax;
-    return g;
-}
-
-static inline float GLimitLm(LM *plm, float g)
-{
-    float gMin = plm->gMin;
-    float gMax = plm->gMax;
-    if (g < gMin)
-        return gMin;
-    if (gMax < g)
-        return gMax;
-    return g;
-}
-
-static inline float GMax(float a, float b)
-{
-    return a >? b;
 }
 
 /* v without its part along the up axis */
@@ -141,7 +113,7 @@ extern "C" void GoalFollowCrv_Steer(GOALFOLLOWCRV *goal)
     }
     tangent.q = NormalizeOr(Flatten(tangent.q), g_2a2da0).m_q;
     goal->distCurve = LaneX(SqrtX(SquaredLengthXy(VectorSub(posClosest.q, pos.m_q))));
-    float dsForward = GLimitLm(&D_FLT_002BE650, GEvaluateClq(&D_FLT_002BE640, goal->distCurve));
+    float dsForward = GLimitToLm(&D_FLT_002BE650, GEvaluateClq(&D_FLT_002BE640, goal->distCurve));
     float ds = fReverse ? -dsForward : dsForward;
 
     float speed;
@@ -224,7 +196,7 @@ extern "C" void GoalFollowCrv_Steer(GOALFOLLOWCRV *goal)
             if (gap < D_FLT_002BE670) {
                 turn = Fade(gap, D_FLT_002BE670);
                 QW direction = NormalizeOr(deltaFlat, g_2a2da0).m_q;
-                turn *= GLimitLm(&g_2bbb60, GEvaluateClq(&D_FLT_002BE680, LaneX(DotProductSharingOnes(direction, goal->pstep->matHeading.row[0]))));
+                turn *= GLimitToLm(&g_2bbb60, GEvaluateClq(&D_FLT_002BE680, LaneX(DotProductSharingOnes(direction, goal->pstep->matHeading.row[0]))));
                 if (turn != 0.0f) {
                     VECTORQW side;
                     side.q = CrossProduct(g_2a2dc0, velGoal.q);

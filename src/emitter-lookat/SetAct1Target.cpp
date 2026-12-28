@@ -6,13 +6,13 @@
 #include "xf.h"
 
 extern "C" {
-int FFloatsNear__Ffff(float, float, float);
+int FFloatsNear(float a, float b, float tolerance);
 struct SO;
 void WakeXf(SO *pso, XF *pxf);
 }
 extern QW g_2a2dd0;
 
-static inline int Near(float first, float second) { return FFloatsNear__Ffff(first, second, 0.0001f); }
+static inline int Near(float first, float second) { return FFloatsNear(first, second, 0.0001f); }
 
 /* x, y and z of two vectors within 0.0001 of each other */
 static inline int VectorsNear(QW first, QW second)

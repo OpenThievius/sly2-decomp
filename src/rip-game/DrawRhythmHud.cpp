@@ -7,6 +7,7 @@
 #include "sndsystem.h"
 #include "screen.h"
 #include "cmovietext.h"
+#include "gmath.h"
 
 #define RHYTHM_MODES 3
 #define BUTTON_ICONS 4
@@ -58,11 +59,6 @@ float MarkClockTickRealOnly__FP5CLOCK(SNDSYSTEM *);
 CMOVIETEXT *InitMovieText(CMOVIETEXT *, const char *, float);
 void CMovieText_Draw(CMOVIETEXT *, CTextBox *, int);
 void EvaluateBezierPos__FfffP6VECTORN63(float dtTotal, float dtElapsed, float timeScale, QW pos0, QW velocity0, QW pos1, QW velocity1, QW *pos, QW *velocity, QW *acceleration);
-}
-
-static inline float GMax(float first, float second)
-{
-    return first >? second;
 }
 
 /* Draws the rhythm minigame's track: a mark for each beat still to come, the four button icons of a beat that is due (its own button bright), and the

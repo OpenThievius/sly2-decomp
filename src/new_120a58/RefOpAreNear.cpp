@@ -1,7 +1,7 @@
 #include "sly2.h"
 #include "cref.h"
 struct CFrame;
-extern "C" int FFloatsNear__Ffff(float, float, float);
+extern "C" int FFloatsNear(float a, float b, float tolerance);
 
 // Whether the first two numbers are within the third of each other.
 extern "C" CRef *RefOpAreNear(CRef *result, int count, CRef *args, CFrame *frame)
@@ -14,7 +14,7 @@ extern "C" CRef *RefOpAreNear(CRef *result, int count, CRef *args, CFrame *frame
             values[index] = args[index].m_tag.m_g;
         }
     }
-    int near = FFloatsNear__Ffff(values[0], values[1], values[2]);
+    int near = FFloatsNear(values[0], values[1], values[2]);
     result->m_tagk = TAGK_Bool;
     result->m_tag.m_n = near != 0;
     return result;

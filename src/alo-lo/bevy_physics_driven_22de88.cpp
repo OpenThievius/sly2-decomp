@@ -37,7 +37,7 @@ extern float D_002C4628;
 extern float D_002C462C;
 extern float D_002C4630;
 
-int FFloatsNear__Ffff(float, float, float);
+int FFloatsNear(float a, float b, float tolerance);
 float RadNormalize__Ff(float);
 float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
 QW GetXfDofValue(XF *, XF *);
@@ -57,7 +57,7 @@ void UpdateXfSegNode(ALO *, XF *);
 
 static inline int Bump(SW *psw) { int next = psw->generation + 1; psw->generation = next; return next; }
 
-static inline int Near(float a, float b) { return FFloatsNear__Ffff(a, b, 0.0001f); }
+static inline int Near(float a, float b) { return FFloatsNear(a, b, 0.0001f); }
 static inline int Near3(QW p, QW q)
 {
     return Near(LaneX(p), LaneX(q)) && Near(LaneYInGeneralRegister(p), LaneYInGeneralRegister(q)) &&

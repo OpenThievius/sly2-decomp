@@ -8,6 +8,8 @@
 #include "sw.h"
 #include "cref.h"
 #include "clock.h"
+float GLimitAbs(float value, float limit);
+float GLimitLm(LM *range, float value);
 /* one aggregate: the order of its members is the order of the stack slots */
 struct AIMLOCALS { MATRIX3Q rotation; MATRIX3Q lookAt; float pan; float tilt; };
 struct SMP;
@@ -15,8 +17,8 @@ extern "C" {
 extern SW g_sw;
 extern unsigned int D_002C4408[4]; /* src/data/new_225aa8.cpp; GSmooth reads it as an SMP */
 void DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1(MATRIX3 *mat, float *pan, float *tilt);
-float GLimitAbs__Fff(float, float);
-float GLimitLm__FP2LMf(LM *, float);
+
+
 float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
 void LoadLookAtMatrix(MATRIX3Q *, QW);
 struct LO;
@@ -38,8 +40,8 @@ void UpdateTankAim(TANK *self) {
         self->tiltRate = l.tilt - self->tilt;
         self->tilt = l.tilt;
     } else if (self->pjoy != 0) {
-        float stickX = GLimitAbs__Fff(self->pstick()->xLeft + self->pstick()->xRight, 1.0f);
-        float stickY = GLimitAbs__Fff(self->pstick()->yLeft, 1.0f);
+        float stickX = GLimitAbs(self->pstick()->xLeft + self->pstick()->xRight, 1.0f);
+        float stickY = GLimitAbs(self->pstick()->yLeft, 1.0f);
         float skill = self->skill;
         float scale = (((1.0f - skill) * 0.5f) + skill) * 10.0f;
         float panAccel = -stickX * stickX * stickX * scale;
@@ -56,13 +58,13 @@ void UpdateTankAim(TANK *self) {
         }
         self->panRate = GSmooth__FfffP3SMPPf(self->panRate, 0.0f, g_2dded0.dt, (SMP *)D_002C4408, 0);
         self->tiltRate = GSmooth__FfffP3SMPPf(self->tiltRate, 0.0f, g_2dded0.dt, (SMP *)D_002C4408, 0);
-        self->panRate = GLimitAbs__Fff(self->panRate + panAccel * g_2dded0.dt, limit * 0.9f);
-        self->tiltRate = GLimitAbs__Fff(self->tiltRate + tiltAccel * g_2dded0.dt, limit * 0.8f);
+        self->panRate = GLimitAbs(self->panRate + panAccel * g_2dded0.dt, limit * 0.9f);
+        self->tiltRate = GLimitAbs(self->tiltRate + tiltAccel * g_2dded0.dt, limit * 0.8f);
         self->pan += self->panRate * g_2dded0.dt;
         self->tilt += self->tiltRate * g_2dded0.dt;
     }
-    self->pan = GLimitLm__FP2LMf(&self->lmPan, self->pan);
-    self->tilt = GLimitLm__FP2LMf(&self->lmTilt, self->tilt);
+    self->pan = GLimitLm(&self->lmPan, self->pan);
+    self->tilt = GLimitLm(&self->lmTilt, self->tilt);
     if (self->fRotAct != 0) {
         union VU_VECTOR { QW q; VECTOR v; } vector;
         vector.q = VectorFromFloats3(0.0f, -self->tilt, self->pan);

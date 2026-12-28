@@ -28,7 +28,7 @@ g_dbuff	local	new_1d7780/SnapshotSaveData_file.cpp	DBUFF	frm-splice-frame/frm_sp
 g_gc	scalar	splice-gc-wipe/CGc_FFindScreen.c	DL	game-stepguard/StaticInitMenus.cpp;new_20e040/ShutdownSwForLoad.cpp;splice-gc-wipe/CGc_PopScreen.cpp;splice-gc-wipe/CGc_PushScreen.cpp;stepguard-sw/main.cpp
 g_gifsFrame	local	frm-splice-frame/frm_splice_frame_160f98.cpp	DMAS	frm/OpenFrame__Fv.cpp
 g_gifsFrame	scalar	splice-gc/UpdateRecyclable__3CGc.c	DMAS	frm/OpenFrame__Fv.cpp
-g_jobmgr	scalar	light-stepguard/light_stepguard_1a53e0.cpp;new_161458/EndJob.cpp;smartguard-ac/smartguard_ac_1b0808.cpp	ACT	mpeg-memcard/UseMurrayGadget.cpp;new_20e040/AllocSwBuffers.cpp;new_20e040/ExecuteSwLoadRequest.cpp
+g_jobmgr	scalar	light-stepguard/light_stepguard_1a53e0.cpp	ACT	mpeg-memcard/UseMurrayGadget.cpp;new_20e040/AllocSwBuffers.cpp;new_20e040/ExecuteSwLoadRequest.cpp
 g_slotheapClqBox	scalar	cat/StartupCatalog_file.c	SLOTHEAP	splice-ref-splice-sidebag/CRef_Destruct.cpp;splice-ref-splice-sidebag/SetTag_file.cpp;splice-ref/ConstructScriptValueQuadratic.c;splice-ref/SetScriptValueQuadratic.cpp
 g_slotheapLmBox	scalar	cat/StartupCatalog_file.c	SLOTHEAP	splice-ref-splice-sidebag/CRef_Destruct.cpp;splice-ref-splice-sidebag/SetTag_file.cpp;splice-ref/ConstructScriptValuePair.cpp;splice-ref/SetScriptValuePair.cpp
 g_slotheapMatrixBox	scalar	cat/StartupCatalog_file.c	SLOTHEAP	splice-ref-splice-sidebag/CRef_Destruct.cpp;splice-ref-splice-sidebag/SetTag_file.cpp;splice-ref/ConstructScriptValueMatrix.c;splice-ref/SetScriptValueMatrix.cpp

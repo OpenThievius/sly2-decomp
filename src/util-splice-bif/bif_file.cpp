@@ -2,8 +2,7 @@
 // Retail 0X11E198-0X11F440: one source file, its end from the constructor list (config/us/whole_files.tsv).
 // Vector geometry (polar and spherical offsets, angles, projections, closest points, smoothing), then the static initializer that creates the
 // script values' slot heaps.
-#include "slotheaps.h"
-#include "splicesizes.h"
+#include "nodeheaps.h"
 #include "m2c_macros.h"
 #include "include_asm.h"
 #include "vu0inline.h"
@@ -12,6 +11,7 @@
 #include "types.h"
 #include "smp.h"
 #include "vectorops.h"
+#include "gmath.h"
 
 INCLUDE_ASM(0X11E198);
 
@@ -61,11 +61,6 @@ extern "C" float SplitVectorAlongAxis(QW vector, QW axis, QW *alongOut, QW *acro
     return LaneX(dot);
 }
 
-static inline QW NormalizeVector(QW vector)
-{
-    return ScaleByReciprocalX(vector, SqrtX(DotProduct(vector, vector)));
-}
-
 /* two unit vectors at right angles to `normal` and to each other: normals[0] is reference x normal (alternateReference x normal when the
    reference is almost parallel to the normal), normals[1] is normal x normals[0] */
 extern "C" void BuildPerpendicularPair(QW normal, QW reference, QW alternateReference, QW *normals)
@@ -74,8 +69,8 @@ extern "C" void BuildPerpendicularPair(QW normal, QW reference, QW alternateRefe
     if (LaneXMoved(DotProduct(side, side)) < NEARLY_ZERO_LENGTH)
         side = CrossProduct(alternateReference, normal);
     QW up = CrossProduct(normal, side);
-    normals[0] = NormalizeVector(side);
-    normals[1] = NormalizeVector(up);
+    normals[0] = Normalize(side);
+    normals[1] = Normalize(up);
 }
 
 /* (x, y, z) as a quadword, also written to `vector` */
@@ -161,15 +156,6 @@ extern "C" void FindClosestLineParams(QW posA0, QW posA1, QW posB0, QW posB1, fl
     *normalOut = normal;
 }
 
-static inline float LimitFloat(float value, float minimum, float maximum)
-{
-    if (value < minimum)
-        return minimum;
-    if (maximum < value)
-        return maximum;
-    return value;
-}
-
 /* *vector becomes a unit vector, or the fallback when it is shorter than 0.0001; returns its length in lane x */
 static inline QW NormalizeOrFallback(QW *vector, const QW *fallback)
 {
@@ -186,8 +172,8 @@ static inline QW NormalizeOrFallback(QW *vector, const QW *fallback)
 extern "C" void FindClosestPointsOnSegments(QW posA0, QW posA1, QW posB0, QW posB1, float *parameters, float *distanceOut, QW *normalOut)
 {
     FindClosestLineParams(posA0, posA1, posB0, posB1, parameters, distanceOut, normalOut);
-    parameters[0] = LimitFloat(parameters[0], 0.0f, 1.0f);
-    parameters[1] = LimitFloat(parameters[1], 0.0f, 1.0f);
+    parameters[0] = GLimit(parameters[0], 0.0f, 1.0f);
+    parameters[1] = GLimit(parameters[1], 0.0f, 1.0f);
     *normalOut = BlendFourX(VectorHolderFromFloat(parameters[0] - 1.0f).m_q, posA0, VectorHolderFromFloat(-parameters[0]).m_q, posA1,
                           VectorHolderFromFloat(1.0f - parameters[1]).m_q, posB0, VectorHolderFromFloat(parameters[1]).m_q, posB1);
     QW length = NormalizeOrFallback(normalOut, &g_2a2da0);
@@ -323,7 +309,7 @@ extern "C" void FindClosestPointOnSegment(QW pos, QW lineStart, QW lineEnd, QW *
     float numerator = LaneXMoved(products);
     float denominator = LaneXMoved(squares);
     float u = numerator / denominator;
-    u = LimitFloat(u, 0.0f, 1.0f);
+    u = GLimit(u, 0.0f, 1.0f);
     if (parameterOut != 0)
         *parameterOut = u;
     if (closestOut != 0 || distanceOut != 0) {
@@ -437,38 +423,13 @@ extern "C" QW ComputeVertexMaximum(int count, QW *verts) {
 
 
 /* how many modules' static initializers have run for each heap below: the first one creates it */
-extern s32 g_cinitSlotheapPair;
-extern s32 g_cinitSlotheapVarb;
-extern s32 g_cinitSlotheapFrame;
-extern s32 g_cinitSlotheapProc;
-extern s32 g_cinitSlotheapSidebag;
-extern s32 g_cinitSlotheapMethod;
-
 /* the slot heaps of the script values' nodes (splicenodes.h): pairs, varbs, frames, procedures, sidebags and methods */
 
 #define STATIC_INIT_PRIORITY 0xFFFF
-#define SLOT_ALIGNMENT 0x10
 
 void bif__static_initialization_and_destruction_0(s32 isInitializing, s32 priority) {
     if ((priority == STATIC_INIT_PRIORITY) && (isInitializing != 0)) {
-        if (++g_cinitSlotheapPair == 1) {
-            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, SLOT_ALIGNMENT);
-        }
-        if (++g_cinitSlotheapVarb == 1) {
-            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, SLOT_ALIGNMENT);
-        }
-        if (++g_cinitSlotheapFrame == 1) {
-            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, SLOT_ALIGNMENT);
-        }
-        if (++g_cinitSlotheapProc == 1) {
-            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, SLOT_ALIGNMENT);
-        }
-        if (++g_cinitSlotheapSidebag == 1) {
-            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, SLOT_ALIGNMENT);
-        }
-        if (++g_cinitSlotheapMethod == 1) {
-            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, SLOT_ALIGNMENT);
-        }
+        UseNodeSlotheaps();
     }
 }
 

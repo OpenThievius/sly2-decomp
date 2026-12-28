@@ -9,6 +9,7 @@
 #include "vu.h"
 #include "vu0inline.h"
 #include "vectorquad.h"
+#include "vectorops.h"
 
 struct SMP;
 
@@ -38,15 +39,6 @@ static inline QW Rotate(VU_VALUE v, const MATRIX3Q &mat)
     return TransformVector(v.m_q, mat.row[0], mat.row[1], mat.row[2]);
 }
 
-/* the direction of v, or vecDefault when v is too short to have one */
-static inline QW NormalizeOr(QW v, QW vecDefault)
-{
-    QW length = SqrtX(SquaredLength(v));
-    if (LaneX(length) < 0.0001f)
-        return vecDefault;
-    return ScaleByReciprocalX(v, length);
-}
-
 extern "C" void UpdateJtRide(SLY *psly)
 {
     MATRIX4 mat = *psly->ploJtcs->PmatWorld();
@@ -63,7 +55,7 @@ extern "C" void UpdateJtRide(SLY *psly)
     psly->Slot35(velocity.q);
     QW dirStick = Rotate(VU_VALUE(VectorFromFloats3(0.0f, -psly->pjoy->xLeft, psly->pjoy->yLeft)), g_2ddfa0);
     QW dirRide = bevy_camera_follow_track_heading_weight(0, psly->ploJtcs, dirStick);
-    QW dir = NormalizeOr(dirRide, Scale(g_2a2dc0, VU_VALUE(minusOne)));
+    QW dir = UnitVectorOr(dirRide, Scale(g_2a2dc0, VU_VALUE(minusOne)));
     float uRide = LaneYInGeneralRegister(dir);
     float uRight = (uRide > 0.0f ? uRide : 0.0f);
     float uLeft = (-uRide > 0.0f ? -uRide : 0.0f);

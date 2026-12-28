@@ -3,6 +3,7 @@
 #include "dmachans.h"
 #include "gifs.h"
 #include "sly2.h"
+void BuildImageGifs(int block, int bufferWidth, int pixelFormat, int width, int height, int quadwordCount, GIFS *gifs);
 extern SW g_sw;
 struct CLR {
     int rgba;
@@ -15,16 +16,14 @@ static inline int ScaleAlpha(float scale, float alpha) { return (int)(scale * al
 extern "C" {
 struct DMAS;
 void AllocStatic__4DMASiP2QW(DMAS *dmas, s32 quadwordCount, QW *memory);
-struct DMAS;
 void AddDmaCnt__4DMAS(DMAS *dmas);
 void AddDmaRefs__4DMASiP2QW(DMAS *dmas, int quadwordCount, QW *data);
 void AddPrimPack__4GIFSiiUl(GIFS *, int, int, u64);
 void PackAD__4GIFSll(GIFS *, s64, s64);
 void EndGifPacket(GIFS *);
-struct DMAS;
 void AddDmaEndTag(DMAS *dmas);
 void DetachPacketBuffer(DMAS *dmas, u32 *quadwordCount, QW **quadwords);
-void BuildImageGifs__FiiiiiiP4GIFS(int, int, int, int, int, int, GIFS *);
+
 void ConvertHsv255ToRgb255(QW *userHsv, float *userRgb);
 struct DMACHANNEL;
 void SendGsPacketAndWait(DMACHANNEL *channel, QW *packet);
@@ -82,7 +81,7 @@ void UploadSwClut(SW *self, int arg1)
         QW *handle;
         AllocStatic__4DMASiP2QW(&gifs, 0x80, buffer);
         AddDmaCnt__4DMAS(&gifs);
-        BuildImageGifs__FiiiiiiP4GIFS((int)((self->gs >> 37) & 0x3FFF), 1, 0, 0x10, 0x10, 0x40, &gifs);
+        BuildImageGifs((int)((self->gs >> 37) & 0x3FFF), 1, 0, 0x10, 0x10, 0x40, &gifs);
         AddDmaRefs__4DMASiP2QW(&gifs, 0x40, (QW *)palette);
         AddPrimPack__4GIFSiiUl(&gifs, 0, 1, 0xE);
         PackAD__4GIFSll(&gifs, 0x3F, 0);

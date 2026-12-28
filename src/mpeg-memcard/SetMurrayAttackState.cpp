@@ -8,6 +8,7 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "murray.h"
+void FixStepAngularVelocity(STEP *pstep);
 
 extern "C" {
 struct LO;
@@ -18,7 +19,7 @@ void RetractAsegaHandle(ASEGA **);
 struct SMA;
 void RetractSmaRef(SMA **ppsma);
 void SetStepRadTarget(STEP *, float);
-void FixStepAngularVelocity__FP4STEP(STEP *);
+
 struct ALO;
 void ApplyAsegToHandle(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega);
 ASEGEVENT *PeaFindAsegLabel(ASEG *paseg, int id);
@@ -53,7 +54,7 @@ extern "C" void SetMurrayAttackState(MURRAY *murray, int attack)
         float rad = atan2f(LaneYInGeneralRegister(offset), LaneX(offset));
         if (__builtin_fabsf(RadNormalize__Ff(rad - murray->radHeading)) < RO_002C09F0) {
             SetStepRadTarget(murray, rad);
-            FixStepAngularVelocity__FP4STEP(murray);
+            FixStepAngularVelocity(murray);
         }
     }
     float tLabel = 0.0f;

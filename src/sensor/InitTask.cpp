@@ -1,7 +1,7 @@
 #include "job.h"
 #include "sw.h"
 extern "C" {
-void InitLo();
+extern "C" void InitLo();
 extern SW g_sw;
 void InitTask(TASK *task) {
     InitLo();

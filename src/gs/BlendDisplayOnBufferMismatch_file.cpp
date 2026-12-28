@@ -2,8 +2,7 @@
 // Retail 0X16F2D0-0X1709A8: one source file, its end from the constructor list (config/us/whole_files.tsv).
 // The display (the two buffers and their flip, the interrupt handlers, the clear packets), the allocator of GS memory (ZPR) and
 // the upload of bitmaps.
-#include "slotheaps.h"
-#include "splicesizes.h"
+#include "nodeheaps.h"
 #include "types.h"
 #include "dmachans.h"
 #include "ps2inline.h"
@@ -20,7 +19,6 @@
 struct GsDrawEnvHalf;
 
 #define STATIC_INIT_PRIORITY 0xFFFF
-#define SLOT_ALIGNMENT 0x10
 
 extern DBUFF g_dbuff;
 
@@ -791,40 +789,11 @@ extern "C" void PlaceBitmaps(GSB *gsb)
 }
 
 
-extern int g_cinitSlotheapPair;
-
-extern int g_cinitSlotheapVarb;
-
-extern int g_cinitSlotheapFrame;
-
-extern int g_cinitSlotheapProc;
-
-extern int g_cinitSlotheapSidebag;
-
-extern int g_cinitSlotheapMethod;
-
 /* The static initializer: counts this file in as a user of each script node heap; the first user creates the heap. */
 extern "C" void StaticInitSlotheaps_170850(int initialize, int priority)
 {
     if ((priority == STATIC_INIT_PRIORITY) && (initialize != 0)) {
-        if (++g_cinitSlotheapPair == 1) {
-            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, SLOT_ALIGNMENT);
-        }
-        if (++g_cinitSlotheapVarb == 1) {
-            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, SLOT_ALIGNMENT);
-        }
-        if (++g_cinitSlotheapFrame == 1) {
-            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, SLOT_ALIGNMENT);
-        }
-        if (++g_cinitSlotheapProc == 1) {
-            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, SLOT_ALIGNMENT);
-        }
-        if (++g_cinitSlotheapSidebag == 1) {
-            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, SLOT_ALIGNMENT);
-        }
-        if (++g_cinitSlotheapMethod == 1) {
-            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, SLOT_ALIGNMENT);
-        }
+        UseNodeSlotheaps();
     }
 }
 

@@ -7,6 +7,8 @@
 #include "goals.h"
 #include "lsg.h"
 #include "pathzone.h"
+float GLimitAbs(float value, float limit);
+float GLimitLm(LM *range, float value);
 /* the act in STEPGUARD::field_0xFC4, of which this function reads only the float at 0x20 as a scale */
 struct ACT_17BFF8 {
     u8 unknown_0x0[0x20];
@@ -17,8 +19,8 @@ struct LO;
 s128 PosLoWorld(LO *plo);
 void ConvertOffsetToCylindrical(QW, float *, float *, float *);
 float RadNormalize__Ff(float);
-float GLimitAbs__Fff(float, float);
-float GLimitLm__FP2LMf(LM *, float);
+
+
 int FCheckLm__FP2LMf(LM *, float);
 QW ComputePolarOffset(float, float, float);
 int ClsgClipEdgeToPathzoneObstacles(PATHZONE *ppathzone, QW pos1, QW pos2, int clsgMax, LSG *alsg);
@@ -53,8 +55,8 @@ extern "C" QW GoalAlertStand_PosFindStand(GOAL *pgoal, PATHZONE *ppathzone, QW p
     STEPGUARD *pguardNow = (STEPGUARD *)pgoal->pstep;
     ALERT *palert = pguardNow->palert;
     ConvertOffsetToCylindrical(VectorSub(PosLoWorld(pguardNow), posTarget), &radYaw, &radPitch, 0);
-    float radAim = radHeading + GLimitAbs__Fff(RadNormalize__Ff(radYaw - radHeading), palert->field_0x14);
-    QW dir = ComputePolarOffset(radAim, GLimitLm__FP2LMf(&lmTurn, radPitch), 0.0f);
+    float radAim = radHeading + GLimitAbs(RadNormalize__Ff(radYaw - radHeading), palert->field_0x14);
+    QW dir = ComputePolarOffset(radAim, GLimitLm(&lmTurn, radPitch), 0.0f);
     if (FSnapPosToPathzone(ppathzone, VectorAdd(posTarget, dir), &posResult.q) != 0) {
         ConvertOffsetToCylindrical(VectorSub(posResult.q, posTarget), &radYaw2, &radPitch2, 0);
         if (__builtin_fabsf(RadNormalize__Ff(radYaw2 - radHeading)) < palert->radCone && FCheckLm__FP2LMf(&lmTilt, radPitch2))

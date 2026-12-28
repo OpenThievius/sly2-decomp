@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "tft.h"
 #include "ostrm.h"
+void UpperizePchz(char *string);
 #define FLOAT_TEXT_SIZE 0x1C0
 #define FLOAT_DIGITS_SIZE 0x1B5
 #define DEFAULT_PRECISION 6
 
 extern "C" {
 int FormatFloatDigits(char *buffer, int size, TFT *format, double value);
-void UpperizePchz__FPc(char *text);
+
 int strlen(const char *);
 extern unsigned short RO_002A9460; // "-"
 extern unsigned short RO_002A9468; // "+"
@@ -40,7 +41,7 @@ void FormatFloatArg(TFT *format, OSTRM *stream, double value)
     int digitCount = FormatFloatDigits(digits, FLOAT_DIGITS_SIZE, format, value);
     digits[digitCount] = 0;
     if (format->fUpper)
-        UpperizePchz__FPc(digits);
+        UpperizePchz(digits);
     int length = signLength + digitCount;
     int leftPadding = 0;
     int rightPadding = 0;

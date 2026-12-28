@@ -4,8 +4,7 @@
 #ifndef __mips__
 #include <stdarg.h> /* host: the printf family passes its arguments on as a va_list and WriteTft reads them with va_arg; the console build walks 8-byte slots from __builtin_next_arg */
 #endif
-#include "slotheaps.h"
-#include "splicesizes.h"
+#include "nodeheaps.h"
 #include "sly2.h"
 #include "types.h"
 #include "ostrm.h"
@@ -22,7 +21,7 @@
 
 extern "C" void FormatFloatArg_21E718(TFT *format, OSTRM *stream, double value);
 
-extern "C" void WriteTftPchz__FP3TFTP5OSTRMPc_21E718(TFT *format, OSTRM *stream, char *text);
+extern "C" void WriteTftPchz__FP3TFTP5OSTRMPc(TFT *format, OSTRM *stream, char *text);
 
 extern "C" void FormatIntegerArg_21E718(TFT *format, OSTRM *stream, u64 value);
 
@@ -64,9 +63,9 @@ void FormatConversionArg(TFT *format, OSTRM *stream, va_list *arguments, char *s
 #ifdef __mips__
         char *slot = *arguments;
         *arguments = slot + ARGUMENT_SLOT_SIZE;
-        WriteTftPchz__FP3TFTP5OSTRMPc_21E718(format, stream, *(char **)slot);
+        WriteTftPchz__FP3TFTP5OSTRMPc(format, stream, *(char **)slot);
 #else
-        WriteTftPchz__FP3TFTP5OSTRMPc_21E718(format, stream, va_arg(*arguments, char *));
+        WriteTftPchz__FP3TFTP5OSTRMPc(format, stream, va_arg(*arguments, char *));
 #endif
         return;
     }
@@ -352,38 +351,13 @@ void UpperizePchz(char *string) {
 
 extern "C" {
 // The node heaps every module shares, and how many modules have asked for each.
-extern s32 g_cinitSlotheapPair; // pairs
-extern s32 g_cinitSlotheapVarb; // varbs
-extern s32 g_cinitSlotheapFrame; // frames
-extern s32 g_cinitSlotheapProc; // procedures
-extern s32 g_cinitSlotheapSidebag; // sidebags
-extern s32 g_cinitSlotheapMethod; // methods
-
 
 #define DEFAULT_INIT_PRIORITY 0xFFFF
-#define NODE_HEAP_ALIGNMENT 0x10
 
 // The module's static initializer: the first module to run creates the shared node heaps.
 void func_0021EE78(s32 initialize, s32 priority) {
     if ((priority == DEFAULT_INIT_PRIORITY) && (initialize != 0)) {
-        if (++g_cinitSlotheapPair == 1) {
-            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, NODE_HEAP_ALIGNMENT);
-        }
-        if (++g_cinitSlotheapVarb == 1) {
-            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
-        }
-        if (++g_cinitSlotheapFrame == 1) {
-            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, NODE_HEAP_ALIGNMENT);
-        }
-        if (++g_cinitSlotheapProc == 1) {
-            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
-        }
-        if (++g_cinitSlotheapSidebag == 1) {
-            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, NODE_HEAP_ALIGNMENT);
-        }
-        if (++g_cinitSlotheapMethod == 1) {
-            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, NODE_HEAP_ALIGNMENT);
-        }
+        UseNodeSlotheaps();
     }
 }
 }

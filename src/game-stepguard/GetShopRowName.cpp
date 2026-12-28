@@ -4,7 +4,7 @@ extern SHOPMENU g_shopmenu;
 extern GADGETDEF g_agadgetdef[];
 #include "sw.h"
 extern SW g_sw;
-extern "C" char *PchzStringFromId__FP2SWi(void *, int);
+extern "C" char *PchzStringFromId(SW *psw, int id);
 extern "C" char *strcpy(char *destination, const char *source);
 extern "C" void GetShopRowName(char *out, int row)
 {
@@ -13,7 +13,7 @@ extern "C" void GetShopRowName(char *out, int row)
     if (gadget < CGADGETDEF)
         sid = g_agadgetdef[gadget].sidName;
     if (sid != -1)
-        strcpy(out, PchzStringFromId__FP2SWi(&g_sw, sid));
+        strcpy(out, PchzStringFromId(&g_sw, sid));
     else
         out[0] = 0;
 }

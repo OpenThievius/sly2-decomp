@@ -262,7 +262,6 @@ extern "C" LO *PloNew(int cid, SO *paloParent, int oid, int isplice);
 extern "C" void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
 extern "C" void SetAloFreezeMode_159500(EMITTER *, int);
 extern "C" MATRIX3Q *PmatLoWorld(LO *);
-struct DL;
 extern "C" void AppendDlEntry(DL *pdl, void *pv);
 
 /* Once the level is loaded: finds what the record names, chooses when to emit if the level did not say, starts the rate or the first pause, and
@@ -404,7 +403,7 @@ EMITTER *MarkEffectSpawnerChanged(EMITTER *emitter, s32 value) {
 }
 
 extern "C" s128 PosLoWorld(LO *plo);
-extern "C" f32 GModPositive__Fff(f32, f32);
+float GModPositive(float value, float modulus);
 
 /* Keeps the particles of an emitter with a box around what it follows: one that left the box on one side comes back in on the other. */
 extern "C" void WrapSpawnerParticlesIntoBox(EMITTER *emitter)
@@ -441,15 +440,15 @@ extern "C" void WrapSpawnerParticlesIntoBox(EMITTER *emitter)
                     for (s32 index = 0; index < chunk->cblipe; index++) {
                             particle = &positions[index];
                             if (particle->x < boxMin.x || boxMax.x < particle->x) {
-                                shift.x = (boxMin.x + GModPositive__Fff(particle->x - boxMin.x, size.x)) - particle->x;
+                                shift.x = (boxMin.x + GModPositive(particle->x - boxMin.x, size.x)) - particle->x;
                                 particle->x += shift.x;
                             }
                             if (particle->y < boxMin.y || boxMax.y < particle->y) {
-                                shift.y = (boxMin.y + GModPositive__Fff(particle->y - boxMin.y, size.y)) - particle->y;
+                                shift.y = (boxMin.y + GModPositive(particle->y - boxMin.y, size.y)) - particle->y;
                                 particle->y += shift.y;
                             }
                             if (particle->z < boxMin.z || boxMax.z < particle->z) {
-                                shift.z = (boxMin.z + GModPositive__Fff(particle->z - boxMin.z, size.z)) - particle->z;
+                                shift.z = (boxMin.z + GModPositive(particle->z - boxMin.z, size.z)) - particle->z;
                                 particle->z += shift.z;
                             }
                     }
@@ -469,7 +468,6 @@ void UpdateLo(LO *plo);
 s128 PosLoWorld(LO *plo);
 s32 FIsLoInWorld(LO *lo);
 int FIsDlEmpty__FP2DL_159C80(void *);
-struct DL;
 int CPvDl__FP2DL(DL *pdl);
 float GRandInRange(float, float);
 extern CM g_cm;
@@ -1247,7 +1245,7 @@ void OriginateParticles(int count, EMITB *record, EMITGEN *group)
     }
 }
 
-extern "C" int FFloatsNear__Ffff(float, float, float);
+extern "C" int FFloatsNear(float a, float b, float tolerance);
 extern "C" void PredictXfTransform(void *pxfFirst, void *pxfLast, float dt, float *pmat, float *pmatRate);
 
 void OriginateParticles(int, EMITB *, EMITGEN *);
@@ -1280,7 +1278,7 @@ void OriginateSplineSinkParticles(int count, EMITB *record, EMITGEN &starts, EMI
         float deathTime = starts.deathTimes[index];
         float timeLeft = deathTime - g_2dded0.t;
         int motionKind = endEmitter->pemitb->emitvk;
-        if (!FFloatsNear__Ffff(timeLeft, lastTimeLeft, 0.0001f)) {
+        if (!FFloatsNear(timeLeft, lastTimeLeft, 0.0001f)) {
             lastTimeLeft = timeLeft;
             PredictXfTransform(transform, 0, timeLeft, (float *)&posMatrix, 0);
             posMatrix = posMatrix * restMatrix;
@@ -1436,10 +1434,8 @@ struct EXPLG : EXPL {
     /* 0xE4 */ LO **apexpl; /* LoadGroupMembers, CopyGroupMembers: the objects themselves (EXPLs, cloned with the group) */
 };
 
-struct XFM;
 extern "C" void LoadXfmFromBrx(XFM *pxfm, void *pbis);
 extern "C" PLOARRAY *InitPloarray(PLOARRAY *);
-struct XFM;
 extern "C" void LoadPloarrayFromBrx(XFM *pxfm, void *pbis, PLOARRAY *pploarray);
 extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
@@ -1481,7 +1477,6 @@ s32 func_0015C310(EMITTER *emitter, EMITB **out) {
 }
 }
 
-struct XFM;
 extern "C" void CloneXfm(XFM *pxfmNew, XFM *pxfmSrc);
 extern "C" void *PvAllocSwCopyImpl__FiPv_15C320(ALLOCREQ *, void *);
 extern "C" LO *PloCloneLo(LO *, void *);

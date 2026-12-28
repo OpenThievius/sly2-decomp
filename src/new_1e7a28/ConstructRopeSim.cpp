@@ -5,14 +5,10 @@
 #include "crv.h"
 #include "ropesim.h"
 #include "xf.h"
+#include "vectorops.h"
 extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 extern "C" void RemeasureRopeSim(struct ROPESIM *prope);
 extern "C" XF g_xfIdentity;
-
-static inline QW TransformPointByMatrix(QW v, const MATRIX4 &matrix)
-{
-    return TransformPoint(v, matrix.row[0], matrix.row[1], matrix.row[2], matrix.row[3]);
-}
 
 extern "C" ROPESIM *ConstructRopeSim(ROPESIM *prope, CRV *pcrv)
 {

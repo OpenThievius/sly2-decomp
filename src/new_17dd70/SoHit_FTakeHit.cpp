@@ -7,6 +7,7 @@
 #include "wkr.h"
 #include "clq.h"
 #include "util_splice_bif_api.h"
+#include "gmath.h"
 
 extern "C" {
 struct LO;
@@ -27,20 +28,6 @@ static inline VectorHolder NormalizeOrFallback(QW vector, QW fallback)
     VectorHolder unit;
     unit.m_q = length;
     return unit;
-}
-
-static inline float GEvaluateClq(CLQ *pclq, float g)
-{
-    return pclq->g0 + g * (pclq->g1 + g * pclq->g2);
-}
-
-static inline float GLimit(float g, float gMin, float gMax)
-{
-    if (g < gMin)
-        return gMin;
-    if (gMax < g)
-        return gMax;
-    return g;
 }
 
 extern "C" int SoHit_FTakeHit(SOHIT *psohit, WKR *pwkr)

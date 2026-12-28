@@ -13,6 +13,7 @@
 #include "attachpole.h"
 #include "hbsk.h"
 #include "xmg.h"
+void FixStepAngularVelocity(STEP *pstep);
 struct BLENDENTRY;
 struct CARRYPART;
 struct JMP;
@@ -56,7 +57,7 @@ void AlignStepToGround(JT *pjt, void *, int, void *);
 struct SO;
 ASEGCHN *PchnFindAseg(ASEG *paseg, SO *pso, int dof, int fStripOnly);
 void TurnStepToLo(void *pstep, void *plo);
-void FixStepAngularVelocity__FP4STEP(JT *pjt);
+
 void RebuildJtXmg__FP2JTP3ALOfT1P6ACTADJP3XMG(JT *pjt, LO *plo, float g, LO *ploOther, ACTADJ *pactadj, XMG *pxmg);
 void MatchJtXmgRail__FP2JTP3XMGP6ACTADJ(JT *pjt, XMG *pxmg, ACTADJ *pactadj);
 extern VECTORMEM g_2a2da0;
@@ -376,7 +377,7 @@ extern "C" void UpdateAttachMotion(ATTACH *pattach)
     case 11:
         if (pattach->ptarget) {
             TurnStepToLo(pattach->pjt, pattach->ptarget);
-            FixStepAngularVelocity__FP4STEP(pattach->pjt);
+            FixStepAngularVelocity(pattach->pjt);
         }
         break;
     }

@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-#include "slotheaps.h"
-#include "splicesizes.h"
+#include "nodeheaps.h"
 #include "sly2.h"
 #include "dyntext.h"
 
@@ -16,7 +15,6 @@ extern VTOBJ B_003E1C80;
 extern DYNTEXT B_003E1C88[CDYNTEXT];
 extern char D_002CA578[];
 extern int D_002C40A0;
-extern int g_cinitSlotheapPair, g_cinitSlotheapVarb, g_cinitSlotheapFrame, g_cinitSlotheapProc, g_cinitSlotheapSidebag, g_cinitSlotheapMethod;
 extern const DYNTEXT RO_002A8B90;
 extern const DYNTEXT RO_002A8BA0;
 extern const DYNTEXT RO_002A8BB0;
@@ -352,11 +350,6 @@ extern "C" void InitDynamicTextStatics(int init, int prio)
         last.pfnFormat = (void (*)(char *, s32, s32))func_00210EB0;
         last.arg = D_002C40A0;
         *pentry = last;
-        if (++g_cinitSlotheapPair == 1) CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);
-        if (++g_cinitSlotheapVarb == 1) CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, 0x10);
-        if (++g_cinitSlotheapFrame == 1) CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, 0x10);
-        if (++g_cinitSlotheapProc == 1) CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, 0x10);
-        if (++g_cinitSlotheapSidebag == 1) CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, 0x10);
-        if (++g_cinitSlotheapMethod == 1) CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, 0x10);
+        UseNodeSlotheaps();
     }
 }

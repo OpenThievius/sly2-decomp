@@ -1,7 +1,8 @@
 #include "types.h"
+void snd_SendIOPCommandNoWait(int command, int size, char *data, void (*callback)(int, u64), u64 value);
 extern "C" {
-void snd_SendIOPCommandNoWait__FiiPcPFiUl_vUl(int, int, char *, void (*)(int, u64), u64);
+
 void snd_ResolveBankXREFS(void) {
-    snd_SendIOPCommandNoWait__FiiPcPFiUl_vUl(8, 0, 0, 0, 0);
+    snd_SendIOPCommandNoWait(8, 0, 0, 0, 0);
 }
 }

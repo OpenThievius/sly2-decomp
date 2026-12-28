@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // WR, the water-ripple object: warps (circle waves and noise-driven bends) that move the vertices of the objects bound to it.
 // Retail 0X22B720-0X22C818: one source file, its end from the constructor list (config/us/whole_files.tsv).
-#include "slotheaps.h"
-#include "splicesizes.h"
+#include "nodeheaps.h"
 #include "types.h"
 #include "clock.h"
 #include "lo.h"
@@ -15,6 +14,8 @@
 #include "vu0inline.h"
 #include "clq.h"
 #include "ps2inline.h"
+#include "lm.h"
+#include "vectorops.h"
 
 #define STATIC_INIT_PRIORITY 0xFFFF // the priority of a static constructor that names none
 #define TURN 6.2831855f // radians
@@ -192,30 +193,9 @@ static inline void SetIdentity(MATRIX4 *pmat)
     pmat->mat[0][0] = 1.0f;
 }
 
-static inline float GEvaluateClq(CLQ *pclq, float g)
-{
-    return pclq->g0 + g * (pclq->g1 + g * pclq->g2);
-}
-
-static inline float GLimitLm(LM *plm, float g)
-{
-    float gMin = plm->gMin;
-    float gMax = plm->gMax;
-    if (g < gMin)
-        return gMin;
-    if (gMax < g)
-        return gMax;
-    return g;
-}
-
 static inline float LengthVector(QW v)
 {
     return LaneX(SqrtX(SquaredLength(v)));
-}
-
-static inline QW NormalizeVector(QW v)
-{
-    return ScaleByReciprocalX(v, SqrtX(DotProduct(v, v)));
 }
 
 // Computes what each warp needs to know of each vertex, in the vertex's state vectors: its weight times the cosine and sine of its
@@ -298,7 +278,7 @@ void UpdateWrStateVectors(WR *wr)
                     g = pos.v[2];
                     break;
                 }
-                *weight = GLimitLm(&lm, GEvaluateClq(&clq, g));
+                *weight = GLimitToLm(&lm, GEvaluateClq(&clq, g));
             }
             MATRIX4 matWorld;
             matWorld = group->pglob->pxf->matWorld;
@@ -317,7 +297,7 @@ void UpdateWrStateVectors(WR *wr)
                     case WARP_KIND_CIRCLE: {
                         float sine, cosine;
                         stateWord = warp->state;
-                        float distanceAlong = LaneX(DotProduct(pos.q, NormalizeVector(warp->pos)));
+                        float distanceAlong = LaneX(DotProduct(pos.q, Normalize(warp->pos)));
                         float radiansPerUnit = warp->frequency * TURN;
                         float rad = distanceAlong * radiansPerUnit;
                         ComputeSinCos(RadNormalize__Ff(rad), &sine, &cosine);
@@ -624,34 +604,10 @@ extern "C" void AddWrSwivelNoise(WR *wr, f32 amplitude, f32 frequency, f32 phase
 }
 
 extern "C" {
-extern s32 g_cinitSlotheapPair;
-extern s32 g_cinitSlotheapVarb;
-extern s32 g_cinitSlotheapFrame;
-extern s32 g_cinitSlotheapProc;
-extern s32 g_cinitSlotheapSidebag;
-extern s32 g_cinitSlotheapMethod;
-
 // The static initializer: counts this module in as a user of each script node heap; the first user creates the heap.
 void wr__static_initialization_and_destruction_0(s32 initialize, s32 priority) {
     if ((priority == STATIC_INIT_PRIORITY) && (initialize != 0)) {
-        if (++g_cinitSlotheapPair == 1) {
-            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);
-        }
-        if (++g_cinitSlotheapVarb == 1) {
-            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, 0x10);
-        }
-        if (++g_cinitSlotheapFrame == 1) {
-            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, 0x10);
-        }
-        if (++g_cinitSlotheapProc == 1) {
-            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, 0x10);
-        }
-        if (++g_cinitSlotheapSidebag == 1) {
-            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, 0x10);
-        }
-        if (++g_cinitSlotheapMethod == 1) {
-            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, 0x10);
-        }
+        UseNodeSlotheaps();
     }
 }
 }

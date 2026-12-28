@@ -1,9 +1,9 @@
 #include "types.h"
 #include "guardspawner.h"
-struct Lo;
-void InitLo(Lo *); /* the symbol this calls names the type Lo */
+struct LO;
+extern "C" void InitLo(LO *);
 extern "C" void InitGuardSpawner(GUARDSPAWNER *spawner) {
-    InitLo((Lo *)spawner);
+    InitLo((LO *)spawner);
     spawner->fCheckRadius = 1;
     spawner->sRadiusXy = 5500.0f;
     spawner->fCheckLine = 1;

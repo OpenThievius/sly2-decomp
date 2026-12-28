@@ -7,21 +7,12 @@
 #include "basicvptr.h"
 #include "slotheaps.h"
 #include "so.h"
+#include "lm.h"
+#include "clq.h"
 struct DIFFICULTY;
 extern SW g_sw;
 
 
-static inline float GFromClq(CLQ *pclq, float g) { return pclq->g0 + g * (pclq->g1 + g * pclq->g2); }
-static inline float GLimitLm(LM *plm, float g)
-{
-    float gMin = plm->gMin;
-    float gMax = plm->gMax;
-    if (g < gMin)
-        g = gMin;
-    else if (gMax < g)
-        g = gMax;
-    return g;
-}
 /* holds a reference on a handle for the rest of ApplyAseg */
 struct ASEGALOCK {
     ASEGA *p;
@@ -63,7 +54,7 @@ extern "C" void ApplyAseg(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLoc
     pasega->grfapl = grfapl;
     pasega->svtMaster = paseg->svtMaster;
     float suck = GetSuck(&g_difficulty);
-    pasega->factor = GLimitLm(&paseg->lmSpeed, GFromClq(&paseg->clqSpeed, suck));
+    pasega->factor = GLimitToLm(&paseg->lmSpeed, GEvaluateClq(&paseg->clqSpeed, suck));
     SetAsegaSpeed(pasega, svtLocal);
     AppendDlEntry(&g_sw.dlAsega, pasega);
     AppendDlEntry(&paseg->dlAsega, pasega);

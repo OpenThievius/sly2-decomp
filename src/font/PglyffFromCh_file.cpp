@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Retail 0X15F8A8-0X1603B8: one source file, its end from the constructor list (config/us/whole_files.tsv).
 // The glyph search and CRichText: text with color, font and scale codes in it, measured, wrapped and drawn.
-#include "slotheaps.h"
-#include "splicesizes.h"
+#include "nodeheaps.h"
 #include "types.h"
 #include "sly2.h"
 #include "m2c_macros.h"
@@ -331,38 +330,13 @@ extern "C" void DrawAlignedText(CRichText *richText, CTextBox *textBox, CTextBox
 
 extern "C" {
 // The node heaps every module shares, and how many modules have asked for each.
-extern s32 g_cinitSlotheapPair; // pairs
-extern s32 g_cinitSlotheapVarb; // varbs
-extern s32 g_cinitSlotheapFrame; // frames
-extern s32 g_cinitSlotheapProc; // procedures
-extern s32 g_cinitSlotheapSidebag; // sidebags
-extern s32 g_cinitSlotheapMethod; // methods
-
 
 #define DEFAULT_INIT_PRIORITY 0xFFFF // the priority g++ gives static constructors without one
-#define NODE_HEAP_ALIGNMENT 0x10
 
 // The static initializer: counts this module in as a user of each script node heap; the first user creates the heap.
 void InitStaticSlotheaps_frm(s32 initialize, s32 priority) {
     if ((priority == DEFAULT_INIT_PRIORITY) && (initialize != 0)) {
-        if (++g_cinitSlotheapPair == 1) {
-            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, NODE_HEAP_ALIGNMENT);
-        }
-        if (++g_cinitSlotheapVarb == 1) {
-            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
-        }
-        if (++g_cinitSlotheapFrame == 1) {
-            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, NODE_HEAP_ALIGNMENT);
-        }
-        if (++g_cinitSlotheapProc == 1) {
-            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
-        }
-        if (++g_cinitSlotheapSidebag == 1) {
-            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, NODE_HEAP_ALIGNMENT);
-        }
-        if (++g_cinitSlotheapMethod == 1) {
-            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, NODE_HEAP_ALIGNMENT);
-        }
+        UseNodeSlotheaps();
     }
 }
 }

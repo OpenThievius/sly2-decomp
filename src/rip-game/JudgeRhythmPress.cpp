@@ -9,7 +9,7 @@
 
 extern "C" {
 void AddRhythmScore(RHYTHM *, float);
-int FFloatsNear__Ffff(float, float, float);
+int FFloatsNear(float a, float b, float tolerance);
 float GAccuracyRhythmCue(RHYTHM *, RHYTHMNOTE *);
 s32 GrfbtnVjoyPressedWithin(JOY *pjoy, u32 grfbtn, f32 dtWithin);
 struct SNDSYSTEM;
@@ -49,7 +49,7 @@ void JudgeRhythmPress(RHYTHM *rhythm, DANCER *dancer) {
                         AddRhythmScore(rhythm, func_00153638(rhythm, GAccuracyRhythmCue(rhythm, cue)));
                         for (; beatIndex < rhythm->cbeat; beatIndex++) {
                             RHYTHMBEAT *beat = &rhythm->abeat[beatIndex];
-                            if (FFloatsNear__Ffff(beat->time, cue->time, 0.1f) != 0) {
+                            if (FFloatsNear(beat->time, cue->time, 0.1f) != 0) {
                                 beat->hit = 1;
                                 break;
                             }

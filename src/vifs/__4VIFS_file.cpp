@@ -2,8 +2,7 @@
 // VIFS, the VIF packet builder (vifs.h): it writes VIF codes, and the data they carry, into a DMAS buffer.
 // Code names: source:sly1-decomp vif_writer.
 // Retail 0X226C10-0X227350: one source file, its end from the constructor list (config/us/whole_files.tsv).
-#include "slotheaps.h"
-#include "splicesizes.h"
+#include "nodeheaps.h"
 #include "types.h"
 #include "sly2.h"
 #include "vifs.h"
@@ -277,37 +276,12 @@ void VIFS::AddVifGifs(GIFS *gifs)
 }
 
 #define DEFAULT_INIT_PRIORITY 0xFFFF // the priority g++ gives static constructors without one
-#define NODE_HEAP_ALIGNMENT 0x10
 
 extern "C" {
-extern s32 g_cinitSlotheapPair;
-extern s32 g_cinitSlotheapVarb;
-extern s32 g_cinitSlotheapFrame;
-extern s32 g_cinitSlotheapProc;
-extern s32 g_cinitSlotheapSidebag;
-extern s32 g_cinitSlotheapMethod;
-
 // The static initializer: counts this module in as a user of each script node heap; the first user creates the heap.
 void StaticInitSlotheaps_2271f8(s32 initialize, s32 priority) {
     if ((priority == DEFAULT_INIT_PRIORITY) && (initialize != 0)) {
-        if (++g_cinitSlotheapPair == 1) {
-            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, NODE_HEAP_ALIGNMENT);
-        }
-        if (++g_cinitSlotheapVarb == 1) {
-            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
-        }
-        if (++g_cinitSlotheapFrame == 1) {
-            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, NODE_HEAP_ALIGNMENT);
-        }
-        if (++g_cinitSlotheapProc == 1) {
-            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
-        }
-        if (++g_cinitSlotheapSidebag == 1) {
-            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, NODE_HEAP_ALIGNMENT);
-        }
-        if (++g_cinitSlotheapMethod == 1) {
-            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, NODE_HEAP_ALIGNMENT);
-        }
+        UseNodeSlotheaps();
     }
 }
 }

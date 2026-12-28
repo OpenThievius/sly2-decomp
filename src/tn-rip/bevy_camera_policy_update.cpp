@@ -5,6 +5,7 @@
 #include "cplcy.h"
 #include "matrix3q.h"
 #include "vu0inline.h"
+#include "gmath.h"
 
 struct CPDEFI;
 struct JOY;
@@ -24,19 +25,13 @@ void SetCmFov(CM *, float);
 extern QW D_002BDA70[]; /* the coefficients of u^3, u^2 and u of each easing curve */
 }
 
-static inline float Clamp(float value, float low, float high) {
-    if (value < low) return low;
-    if (high < value) return high;
-    return value;
-}
-
 extern "C" void bevy_camera_policy_update(CPPOLICY *self, CPDEFI *pcpdefi, JOY *pjoy)
 {
     QW blended[2]; /* the position, then the euler angles */
     MATRIX4 placed;
     UpdateCplcy(self, pcpdefi, pjoy);
     float elapsed = g_2dded0.t - g_cm.tActivateCplcy;
-    float u = Clamp(elapsed / self->holder->duration, 0.0f, 1.0f);
+    float u = GLimit(elapsed / self->holder->duration, 0.0f, 1.0f);
     VECTOR powers;
     powers.y = u * u;
     powers.x = powers.y * u;

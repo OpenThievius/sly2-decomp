@@ -1,25 +1,19 @@
 #include "sly2.h"
 #include "lookrig.h"
 #include "new_204250_api.h"
+#include "gmath.h"
+void FixStepAngularVelocity(STEP *pstep);
 struct TARGET;
 extern "C" {
 void ApplyAsegToHandle(void *, void *, int, void *, float, float);
 void ChooseJtAttackTarget__FP2JTiP6VECTORffPP6TARGETT2(JT *jt, int grf, QW *poffset, float radHeading, float dt, TARGET **pptarget, QW *pvecDir, float radMax);
 QW ConvertAloPos(LO *from, LO *to, QW position);
-void FixStepAngularVelocity__FP4STEP(void *);
+
 void ReblendAsegbl(ASEGBL *pasegbl);
 void SetAsegaArriveTime(ASEGA *asega, f32 tArrive);
 void DemoteAsegaXfAct(void *, void *, void *);
 extern QW g_2a2dd0;
 extern float g_2dded0; /* the clock's time, read as a float */
-}
-static inline float GClamp(float g, float lo, float hi)
-{
-    if (g < lo)
-        return lo;
-    if (hi < g)
-        return hi;
-    return g;
 }
 extern "C" void SetLookRigState(LOOKRIG *prig, int state)
 {
@@ -36,7 +30,7 @@ extern "C" void SetLookRigState(LOOKRIG *prig, int state)
         ChooseJtAttackTarget__FP2JTiP6VECTORffPP6TARGETT2(prig->pjt, 2, &prig->vecTarget, prig->pjt->radHeading, 0.15f, &aim.ptarget, &aim.dir, radMax);
         if (aim.ptarget != 0) {
             float rLo = prig->rMin;
-            prig->gTarget = GClamp((((float *)&aim.dir)[2] - rLo) / (prig->rMax - rLo), 0.0f, 1.0f);
+            prig->gTarget = GLimit((((float *)&aim.dir)[2] - rLo) / (prig->rMax - rLo), 0.0f, 1.0f);
         } else {
             prig->gTarget = 0.5f;
         }
@@ -44,7 +38,7 @@ extern "C" void SetLookRigState(LOOKRIG *prig, int state)
         prig->iHigh = ((float *)&aim.vecPos)[1] > 0.0f ? 1 : 0;
         if (state == 0 && aim.ptarget != 0) {
             SetStepRadTargetDir(prig->pjt, aim.dir);
-            FixStepAngularVelocity__FP4STEP(prig->pjt);
+            FixStepAngularVelocity(prig->pjt);
         }
     }
     prig->state = state;

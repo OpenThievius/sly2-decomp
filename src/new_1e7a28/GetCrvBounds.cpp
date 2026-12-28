@@ -3,12 +3,7 @@
 #include "crv.h"
 #include "xfm.h"
 #include "vu0inline.h"
-
-/* a point through a matrix */
-static inline QW TransformPointByMatrix(QW v, const MATRIX4 &matrix)
-{
-    return TransformPoint(v, matrix.row[0], matrix.row[1], matrix.row[2], matrix.row[3]);
-}
+#include "vectorops.h"
 
 /* a direction through a matrix's three rotation rows */
 static inline QW TransformDirectionByMatrix(QW v, const MATRIX4 &matrix)

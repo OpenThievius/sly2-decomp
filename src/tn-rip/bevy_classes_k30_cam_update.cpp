@@ -8,6 +8,7 @@
 #include "clock.h"
 #include "lm.h"
 #include "cm.h"
+#include "gmath.h"
 #ifndef __mips__
 #include <math.h> /* host: fabsf is a builtin of retail's compiler */
 #endif
@@ -18,11 +19,6 @@ extern SW g_sw;
 static inline float Ratio(float value, float low, float high) {
     if (low == high) return 0.0f;
     return (value - low) / (high - low);
-}
-static inline float Clamp(float value, float low, float high) {
-    if (value < low) return low;
-    if (high < value) return high;
-    return value;
 }
 extern "C" {
 void ContinueAmb(AMB *);
@@ -58,7 +54,7 @@ void bevy_classes_k30_cam_update(K30CAM *pcpz, CPDEFI *pcpdefi, JOY *pjoy) {
     if (g_2dded0.dt != 0.0f) {
         if (pcpz->minDistance >= 0.0f) {
             float smoothed = GSmooth__FfffP3SMPPf(pcpz->distance, pcpz->minDistance, g_2dded0.dt, &D_002BD9B8, 0);
-            float clamped = Clamp(smoothed, 0.0f, 1.0f);
+            float clamped = GLimit(smoothed, 0.0f, 1.0f);
             float delta = clamped - pcpz->distance;
             pcpz->rate = delta / g_2dded0.dt;
             pcpz->distance = clamped;

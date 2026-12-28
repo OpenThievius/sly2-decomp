@@ -9,6 +9,7 @@
 #include "ps2inline.h"
 #include "vectorquad.h"
 #include "ropesim.h"
+#include "gmath.h"
 
 static inline VectorHolder PlusTwoScaled(const QW &base, const QW &first, const QW &scaleFirst, const QW &second, const QW &scaleSecond)
 {
@@ -46,8 +47,6 @@ static inline VectorHolder Rooted(const QW &value)
 }
 
 static inline float Share(float share) { return share * g_2dded0.dt; }
-
-static inline float GMax(float a, float b) { return a >? b; }
 
 /* first * (1 - u) + second * u */
 static inline VectorHolder Interpolate(const QW &first, const QW &second, float u)

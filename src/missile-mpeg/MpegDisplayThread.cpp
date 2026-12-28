@@ -9,8 +9,8 @@
 
 extern "C" int WaitSema(int);
 extern "C" void SendGsPacketAndWait(DMACHANNEL *channel, QW *packet);
-extern "C" void RestoreGsBuffers__Fv();
-extern "C" void SwapGsBuffers__Fv();
+void RestoreGsBuffers(void);
+void SwapGsBuffers(void);
 extern "C" int FCheckLm__FP2LMf(LM *, float);
 extern "C" CMpeg g_mpeg;
 extern "C" CLOCK g_2dded0;
@@ -36,7 +36,7 @@ extern "C" void MpegDisplayThread()
         g_mpeg.SetPending(1);
         SendGsPacketAndWait(g_2de598, (QW *)g_mpeg.PbPacket(MOVIE_BUFFER_UPLOAD_PACKET));
         g_mpeg.SetPending(2);
-        RestoreGsBuffers__Fv();
+        RestoreGsBuffers();
         if (g_mpeg.psubtitle != 0) {
             if (FCheckLm__FP2LMf(&g_mpeg.psubtitle->lm, g_2dded0.tReal - g_mpeg.tPicture))
                 ppacketSubtitle = (QW *)g_mpeg.PbPacket(MOVIE_BUFFER_SUBTITLE_PACKET);
@@ -44,7 +44,7 @@ extern "C" void MpegDisplayThread()
         SendGsPacketAndWait(g_2de598, (QW *)(g_mpeg.pbBuffer + MOVIE_BUFFER_DRAW_PACKET));
         if (ppacketSubtitle != 0)
             SendGsPacketAndWait(g_2de598, ppacketSubtitle);
-        SwapGsBuffers__Fv();
+        SwapGsBuffers();
 #ifdef VERSION_EU
         if (++cframe % CFRAME_PER_SINGLE != 0)
 #endif
@@ -52,7 +52,7 @@ extern "C" void MpegDisplayThread()
             SendGsPacketAndWait(g_2de598, (QW *)(g_mpeg.pbBuffer + MOVIE_BUFFER_DRAW_PACKET));
             if (ppacketSubtitle != 0)
                 SendGsPacketAndWait(g_2de598, ppacketSubtitle);
-            SwapGsBuffers__Fv();
+            SwapGsBuffers();
         }
     }
 }

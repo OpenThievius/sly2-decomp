@@ -12,11 +12,14 @@
 #include "sw.h"
 #include "clock.h"
 #include "cm.h"
+#include "gmath.h"
+float GLimitAbs(float value, float limit);
+float GLimitLm(LM *range, float value);
 struct SMP;
 extern "C" {
 void UpdateCplcy(struct CPLCY *pcplcy, struct CPDEFI *pcpdefi, struct JOY *pjoy);
-float GLimitLm__FP2LMf(LM *, float);
-float GLimitAbs__Fff(float, float);
+
+
 float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
 void SetAmbPitch(AMB *, float);
 void SetAmbVolume(AMB *, float);
@@ -41,15 +44,6 @@ extern SMP D_002BD9A0;
 extern SW g_sw;
 }
 
-static inline float Clamp(float value, float low, float high)
-{
-    if (value < low)
-        return low;
-    if (high < value)
-        return high;
-    return value;
-}
-
 extern "C" void UpdateCplook(CPLOOK *pcplook, CPDEFI *pv, JOY *pjoy)
 {
     UpdateCplcy(pcplook, pv, pjoy);
@@ -58,13 +52,13 @@ extern "C" void UpdateCplook(CPLOOK *pcplook, CPDEFI *pv, JOY *pjoy)
     float du = (D_002BD980.g0 + u * (D_002BD980.g1 + u * D_002BD980.g2)) * yZoom * fabsf(yZoom);
     pcplook->du = du;
     u = u + du * g_2dded0.dt;
-    u = Clamp(u, 0.0f, 1.0f);
+    u = GLimit(u, 0.0f, 1.0f);
     pcplook->u = u;
     if (pcplook->du != 0.0f && 0.0f < u && u < 1.0f) {
         AMB *pamb = (AMB *)pcplook->ambience;
-        SetAmbPitch(pamb, GLimitLm__FP2LMf(&D_002BBB68, fabsf(pcplook->du)));
+        SetAmbPitch(pamb, GLimitLm(&D_002BBB68, fabsf(pcplook->du)));
         pamb = (AMB *)pcplook->ambience;
-        SetAmbVolume(pamb, GLimitLm__FP2LMf(&g_2bbb60, fabsf(pcplook->du) * 0.5f + 0.5f));
+        SetAmbVolume(pamb, GLimitLm(&g_2bbb60, fabsf(pcplook->du) * 0.5f + 0.5f));
         if (((AMB *)pcplook->ambience)->cPause > 0)
             ContinueAmb((AMB *)pcplook->ambience);
     } else if (((AMB *)pcplook->ambience)->cPause <= 0) {
@@ -79,17 +73,17 @@ extern "C" void UpdateCplook(CPLOOK *pcplook, CPDEFI *pv, JOY *pjoy)
     int fInvert = RefGetGameSaveValue(g_sw.psavepathReverseLookAround, &g_savedata).m_tag.m_n;
     if (fInvert)
         dradTilt = -dradTilt;
-    dradPan = pcplook->dradPan + GLimitAbs__Fff(dradPan - pcplook->dradPan, D_002BD998 * g_2dded0.dt);
-    dradTilt = pcplook->dradTilt + GLimitAbs__Fff(dradTilt - pcplook->dradTilt, D_002BD99C * g_2dded0.dt);
+    dradPan = pcplook->dradPan + GLimitAbs(dradPan - pcplook->dradPan, D_002BD998 * g_2dded0.dt);
+    dradTilt = pcplook->dradTilt + GLimitAbs(dradTilt - pcplook->dradTilt, D_002BD99C * g_2dded0.dt);
     float dtHalf = g_2dded0.dt * 0.5f;
     float radMin;
     float radMax;
     GSmooth__FfffP3SMPPf(pcplook->radPan, pcplook->radPanMin, dtHalf, &D_002BD9A0, &radMin);
     GSmooth__FfffP3SMPPf(pcplook->radPan, pcplook->radPanMax, dtHalf, &D_002BD9A0, &radMax);
-    pcplook->dradPan = Clamp(dradPan, radMin, radMax);
+    pcplook->dradPan = GLimit(dradPan, radMin, radMax);
     GSmooth__FfffP3SMPPf(pcplook->radTilt, pcplook->radTiltMin, dtHalf, &D_002BD9A0, &radMin);
     GSmooth__FfffP3SMPPf(pcplook->radTilt, pcplook->radTiltMax, dtHalf, &D_002BD9A0, &radMax);
-    pcplook->dradTilt = Clamp(dradTilt, radMin, radMax);
+    pcplook->dradTilt = GLimit(dradTilt, radMin, radMax);
     float rFov = g_cm.radFov;
     float turnRate = (1.0f - rFov) * D_002BD9B0[0] + rFov * D_002BD9B0[1];
     pcplook->radPan = pcplook->radPan + turnRate * pcplook->dradPan * g_2dded0.dt;

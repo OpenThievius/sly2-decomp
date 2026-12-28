@@ -3,6 +3,7 @@
 #include "jt.h"
 #include "vu0inline.h"
 #include "vectorops.h"
+void CroutDecomp(s32 dimension, f32* matrix, f32* factor);
 
 /* the effect of an impulse on an object: the change of its linear and of its angular velocity */
 struct FX {
@@ -19,7 +20,7 @@ extern "C" {
 extern MATRIX3Q RO_002A2D00;
 struct LO;
 s128 PosLoWorld(LO *plo);
-void CroutDecomp__FiPfT1(int c, float *amat, float *afactor);
+
 void CroutSolve__FiPfN21(int c, float *afactor, float *ab, float *ax);
 }
 extern "C" QW DvFromImpulse(SO *pso, QW impulse);
@@ -65,7 +66,7 @@ extern "C" void AnticipateJtForce__FP2JTP2SOP6VECTORT2P2FX(JT *pjt, SO *psoOther
             StoreLaneXWordMoved(prow + k, DotProductByReference(RO_002A2D00.row[k], *(QW *)&adv[i]));
         ab[i] = pdv->ag[i];
     }
-    CroutDecomp__FiPfT1(3, &amat[0][0], &afactor[0][0]);
+    CroutDecomp(3, &amat[0][0], &afactor[0][0]);
     CroutSolve__FiPfN21(3, &afactor[0][0], ab, ax);
     for (j = 0; j < 2; j++) {
         {

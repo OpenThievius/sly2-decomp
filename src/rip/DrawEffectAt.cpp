@@ -7,23 +7,13 @@
 #include "alo.h"
 #include "cm.h"
 #include "matrix3q.h"
+#include "lm.h"
 
 extern "C" LM g_2bbb60;
 extern "C" int FInsideCmFrustrum(CM *, QW, QW);
 extern "C" MATRIX4 func_0011C288(QW, MATRIX3Q *, float);
 struct LO;
 extern "C" void ApplyLoWorldMatrix(LO *lo, MATRIX4 *world, float uAlpha, float uAlphaOther);
-
-static inline float GLimitLm(LM *range, float g)
-{
-    float low = range->gMin;
-    float high = range->gMax;
-    if (g < low)
-        return low;
-    if (high < g)
-        return high;
-    return g;
-}
 
 /* Draws the object the effect shows at a place and rotation, sized and faded by its curves at this point of its life. Returns 0 when there is
    nothing left to draw: its life is not set, or it is too far away. */
@@ -35,7 +25,7 @@ int DrawEffectAt(RIP *effect, QW pos, MATRIX3Q *rotation)
     if (lifetime <= 0.0f)
         return 0;
     float lifeFraction = (g_2dded0.t - effect->tStart) / lifetime;
-    float opacity = GLimitLm(&g_2bbb60, effect->scale.At(lifeFraction));
+    float opacity = GLimitToLm(&g_2bbb60, effect->scale.At(lifeFraction));
     float size = effect->radius.At(lifeFraction);
     QW offset = VectorSub(pos, g_cm.mat.row[3]);
     union { QW q; float f[4]; } extent;

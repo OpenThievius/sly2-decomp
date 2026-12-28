@@ -3,7 +3,7 @@
 #include "lo.h"
 #include "streamamb.h"
 extern "C" {
-int FFloatsNear__Ffff(float, float, float);
+int FFloatsNear(float a, float b, float tolerance);
 }
 extern "C" s128 PosLoWorld(LO *plo);
 extern "C" void UpdateAmbPositional(AMB *);
@@ -13,7 +13,7 @@ extern "C" void SetAmbSlotVolume(STREAMAMB *amb, unsigned slot, float vol);
 extern QW g_2a2dd0;
 #include "ps2inline.h"
 
-static inline int Near(float a, float b) { return FFloatsNear__Ffff(a, b, 0.0001f); }
+static inline int Near(float a, float b) { return FFloatsNear(a, b, 0.0001f); }
 
 static inline int FNearPos(QW pos, QW posOther)
 {

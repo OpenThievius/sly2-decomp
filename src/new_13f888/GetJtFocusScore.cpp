@@ -7,6 +7,7 @@
 #include "stepguard.h"
 #include "vu0inline.h"
 #include "vectorops.h"
+#include "lm.h"
 
 extern "C" {
 struct LO;
@@ -17,22 +18,6 @@ extern CLQ D_FLT_002BD290;
 extern CLQ D_FLT_002BD2A0;
 extern CLQ D_FLT_002BD2B0;
 extern LM g_2bbb60;
-}
-
-static inline float GEvaluateClq(CLQ *pclq, float g)
-{
-    return pclq->g0 + g * (pclq->g1 + g * pclq->g2);
-}
-
-static inline float GLimitLm(LM *plm, float g)
-{
-    float gMin = plm->gMin;
-    float gMax = plm->gMax;
-    if (g < gMin)
-        return gMin;
-    if (gMax < g)
-        return gMax;
-    return g;
 }
 
 /* Scores a guard for the player's focus: its horizontal distance, a bonus for the guard already in focus and one for the stick's direction (the
@@ -54,7 +39,7 @@ extern "C" void GetJtFocusScore(JT *pjt, STEPGUARD *pguard, STEPGUARD **ppguardF
     if (pjoy != 0 && dist > 0.0001f) {
         QW stick = ComputePolarOffset(pjoy->radStick, pjoy->uStick, 0.0f);
         float along = LaneXMoved(DotProduct(stick, dpos.m_q)) / dist;
-        scoreBonus += GLimitLm(&g_2bbb60, GEvaluateClq(&D_FLT_002BD2A0, along)) * GEvaluateClq(&D_FLT_002BD2B0, dist);
+        scoreBonus += GLimitToLm(&g_2bbb60, GEvaluateClq(&D_FLT_002BD2A0, along)) * GEvaluateClq(&D_FLT_002BD2B0, dist);
     }
     dist += scoreBonus;
     dz += dzBonus;

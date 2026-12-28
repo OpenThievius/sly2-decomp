@@ -11,6 +11,7 @@
 #include "vectorquad.h"
 #include "clq.h"
 #include "types.h"
+#include "lm.h"
 
 #define SINGLE_MAX 3.4028235e38f
 #define PI 3.1415927f
@@ -46,21 +47,6 @@ extern CM g_cm;
 }
 float RadNormalize(float);
 
-static inline float Quadratic(CLQ *pcoeffs, float u)
-{
-    return pcoeffs->g0 + u * (pcoeffs->g1 + u * pcoeffs->g2);
-}
-
-static inline float GLimitLm(LM *plm, float g)
-{
-    float gMin = plm->gMin;
-    float gMax = plm->gMax;
-    if (g < gMin)
-        return gMin;
-    if (gMax < g)
-        return gMax;
-    return g;
-}
 void FixStepAngularVelocity(STEP *);
 
 extern "C" void SetJtZapState(JTZAP *pzap, int state)
@@ -126,7 +112,7 @@ extern "C" void SetJtZapState(JTZAP *pzap, int state)
         } else {
             vel.q = pzap->pjt->GetVelocityVec();
             float speed = LaneXMoved(SqrtX(SquaredLengthXy(vel.q)));
-            float clamped = GLimitLm(&g_2bbb60, Quadratic(&D_002BFA20, speed));
+            float clamped = GLimitToLm(&g_2bbb60, GEvaluateClq(&D_002BFA20, speed));
             SetStepRadTarget(pzap->pjt, pzap->pjt->radHeading +
                                             RadNormalize(atan2f(vel.v.y, vel.v.x) + PI - pzap->pjt->radHeading) * clamped);
             FixStepAngularVelocity(pzap->pjt);

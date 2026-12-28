@@ -10,6 +10,8 @@
 #include "ps2inline.h"
 #include "vectorops.h"
 #include "asegbl.h"
+#include "gmath.h"
+float GLimitAbs(float value, float limit);
 
 struct SMP;
 extern "C" {
@@ -17,7 +19,7 @@ void GetJtHangHeading__FP2JTPf(SLY *, float *);
 float RadNormalize__Ff(float);
 void CalculateJtHangAccel__FP2JT(SLY *psly);
 float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
-float GLimitAbs__Fff(float, float);
+
 struct STEP;
 void SetStepRadTarget(STEP *pstep, float rad);
 struct LO;
@@ -42,15 +44,6 @@ extern float D_002BF568;
 extern float D_002BF56C;
 extern float D_002BF58C;
 extern float D_002BF590;
-}
-
-static inline float GClamp(float g, float gMin, float gMax)
-{
-    if (g < gMin)
-        return gMin;
-    if (gMax < g)
-        return gMax;
-    return g;
 }
 
 extern "C" void UpdateJtActiveHang__FP2JTP3JOY(SLY *psly, JOY *)
@@ -184,7 +177,7 @@ extern "C" void UpdateJtActiveHang__FP2JTP3JOY(SLY *psly, JOY *)
     psly->awSwing[6] = 1.0f - uSwing;
     ReblendAsegbl(psly->pasegblSwing);
 
-    float uTurn = GClamp(radSwing / D_002BF58C, -1.0f, 1.0f);
+    float uTurn = GLimit(radSwing / D_002BF58C, -1.0f, 1.0f);
     float tLocal = psly->pasegblSwing->tLength * (uTurn + 1.0f) * 0.5f;
-    ((ASEGA *)psly->field_0x1030)->svtLocal = GLimitAbs__Fff((tLocal - ((ASEGA *)psly->field_0x1030)->tLocal) / g_2dded0.dt, D_002BF590);
+    ((ASEGA *)psly->field_0x1030)->svtLocal = GLimitAbs((tLocal - ((ASEGA *)psly->field_0x1030)->tLocal) / g_2dded0.dt, D_002BF590);
 }

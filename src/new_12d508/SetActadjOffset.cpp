@@ -4,7 +4,7 @@
 #include "vu0inline.h"
 
 extern "C" {
-int FFloatsNear__Ffff(float, float, float);
+int FFloatsNear(float a, float b, float tolerance);
 struct SO;
 void WakeXf(SO *pso, XF *pxf);
 extern QW g_2a2dd0;
@@ -12,7 +12,7 @@ extern QW g_2a2dd0;
 
 #define OFFSET_TOLERANCE 0.0001f
 
-static inline int Near(float a, float b) { return FFloatsNear__Ffff(a, b, OFFSET_TOLERANCE); }
+static inline int Near(float a, float b) { return FFloatsNear(a, b, OFFSET_TOLERANCE); }
 static inline int Near3(QW p, QW q)
 {
     return Near(LaneX(p), LaneXMoved(q)) && Near(LaneYInGeneralRegister(p), LaneYInGeneralRegister(q)) &&

@@ -17,6 +17,7 @@ struct SCREENWIPE;
 #include "filestream.h"
 #include "frm.h"
 #include "new_1c0920_api.h"
+void SetResetFlag(CM *pcm);
 extern "C" {
 void *BufferedStream_ConstructFromBuffer(STREAM *, int, void *, int);
 int BufferedFileStream_FOpenLocation(STREAM *, CFileLocation *);
@@ -48,7 +49,7 @@ int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 int GetPoVjoyMode(PO *);
 int IEpisodeCurrent();
 void SetBlotState(BLOT *, int);
-void SetResetFlag__FP2CM(CM *);
+
 void bevy_camera_follow_activity(void *mgr, int event, void *arg);
 void PostLoadWipe(SCREENWIPE *);
 void RunNextBootQueueEntry(BOOTQ *);
@@ -186,7 +187,7 @@ extern "C" void ExecuteSwLoadRequest(SW *psw)
         }
     }
     UpdateCmLast(&g_cm);
-    SetResetFlag__FP2CM(&g_cm);
+    SetResetFlag(&g_cm);
     bevy_camera_follow_activity(&g_jobmgr, 5, 0);
     LeaveFrameBufferMode(2);
     PostLoadWipe(&B_00443740);

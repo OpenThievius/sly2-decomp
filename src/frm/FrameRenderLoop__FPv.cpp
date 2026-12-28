@@ -15,12 +15,12 @@ extern int g_2dedbc;
 extern "C" int WaitSema(int);
 extern "C" void SignalSema(int);
 extern "C" void FlushSaaUnpacks(void);
-extern "C" void RestoreGsBuffers__Fv(void);
+void RestoreGsBuffers(void);
 extern "C" void BuildAllDrawEnvGifs(void);
 extern "C" void SendGsPacketAndWait(DMACHANNEL *channel, QW *packet);
 extern "C" void BlendPrevFrame__Fv(void);
 extern "C" s32 func_002417F0(DMACHANNEL *, int, int);
-extern "C" void SwapGsBuffers__Fv(void);
+void SwapGsBuffers(void);
 static inline void SendPacket(DMACHANNEL *channel, QW *packet)
 {
     SendGsPacketAndWait(channel, packet);
@@ -38,7 +38,7 @@ extern "C" void FrameRenderLoop__FPv(void *argument)
         if (B_002DEB0C >= FRAME_COUNT)
             B_002DEB0C = 0;
         FlushSaaUnpacks();
-        RestoreGsBuffers__Fv();
+        RestoreGsBuffers();
         BuildAllDrawEnvGifs();
         SendPacket(g_2de594, g_2deb14->pqwVifSend);
         SendPacket(g_2de598, g_2deb14->pqwGif);
@@ -46,7 +46,7 @@ extern "C" void FrameRenderLoop__FPv(void *argument)
             BlendPrevFrame__Fv();
         func_002417F0(g_2de594, 0, 0);
         SignalSema(g_2deb1c);
-        SwapGsBuffers__Fv();
+        SwapGsBuffers();
         g_2dedbc = 1;
     }
 }

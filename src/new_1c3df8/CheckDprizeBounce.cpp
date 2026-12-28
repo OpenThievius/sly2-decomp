@@ -9,6 +9,7 @@
 #include "stackframe.h"
 #include "sbi.h"
 #include "vectorquad.h"
+#include "gmath.h"
 
 extern "C" {
 struct LO;
@@ -37,12 +38,6 @@ static inline float NormalizeOrFallback(QW *presult, QW v, const QW &fallback)
         *presult = ScaleByReciprocalX(v, length);
     return LaneXMoved(length);
 }
-
-#ifdef __mips__
-static inline float GMin(float a, float b) { return a <? b; }
-#else
-static inline float GMin(float a, float b) { return a < b ? a : b; } /* host: clang has no <? */
-#endif
 
 /* Bounces a dropped prize off what it has sunk into. Of the shapes found about it, the deepest one it moves towards gives the normal and
    the depth: a sphere by its centre, another by its BSP. A falling prize on a floor keeps part of its speed up and across, each capped, and

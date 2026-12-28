@@ -3,6 +3,7 @@
 #include "ps2inline.h"
 #include "blip.h"
 #include "emitter.h"
+#include "clq.h"
 #define COLOR_CHANNELS 4
 
 /* EMITPARAMS::kind of a particle system */
@@ -19,7 +20,7 @@ struct EMITCOLORS {
 };
 extern "C" {
 extern QW g_2a2dd0; /* zero */
-int FFloatsNear__Ffff(float first, float second, float epsilon);
+int FFloatsNear(float a, float b, float tolerance);
 void RemapQuadraticParameter(CLQ *source, float scale, float offset, CLQ *destination);
 void BuildParticleTextureFrames(BLIPG *blipg, int shaderOid);
 }
@@ -27,15 +28,10 @@ void BuildParticleTextureFrames(BLIPG *blipg, int shaderOid);
 static inline int FVectorsNear(QW first, QW second, float epsilon)
 {
     int isNear = 0;
-    if (FFloatsNear__Ffff(LaneX(first), LaneX(second), epsilon)
-        && FFloatsNear__Ffff(LaneYInGeneralRegister(first), LaneYInGeneralRegister(second), epsilon))
-        isNear = FFloatsNear__Ffff(LaneZInGeneralRegister(first), LaneZInGeneralRegister(second), epsilon) != 0;
+    if (FFloatsNear(LaneX(first), LaneX(second), epsilon)
+        && FFloatsNear(LaneYInGeneralRegister(first), LaneYInGeneralRegister(second), epsilon))
+        isNear = FFloatsNear(LaneZInGeneralRegister(first), LaneZInGeneralRegister(second), epsilon) != 0;
     return isNear;
-}
-
-static inline float GEvaluateClq(CLQ *curve, float u)
-{
-    return curve->g0 + u * (curve->g1 + u * curve->g2);
 }
 
 static inline void SetClq(CLQ *curve, float g0, float g1, float g2)

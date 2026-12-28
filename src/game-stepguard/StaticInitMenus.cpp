@@ -1,6 +1,5 @@
-#include "slotheaps.h"
+#include "nodeheaps.h"
 #include "dl.h"
-#include "splicesizes.h"
 #include "basicvptr.h"
 #ifndef __mips__
 #include <new> /* host: placement new */
@@ -31,12 +30,6 @@ extern char g_titlemenu[];
 extern char D_002D8668[];
 extern char D_002D37D0[];
 extern char D_002CA490[];
-extern int g_cinitSlotheapPair;
-extern int g_cinitSlotheapVarb;
-extern int g_cinitSlotheapFrame;
-extern int g_cinitSlotheapProc;
-extern int g_cinitSlotheapSidebag;
-extern int g_cinitSlotheapMethod;
 }
 
 #ifndef __mips__
@@ -89,18 +82,7 @@ extern "C" void StaticInitMenus(int init, int priority)
         JobMenu_Construct(g_jobmenu);
         Menu52D_Construct(B_003DA4F0);
         TitleMenu_Construct(g_titlemenu);
-        if (++g_cinitSlotheapPair == 1)
-            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);
-        if (++g_cinitSlotheapVarb == 1)
-            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, 0x10);
-        if (++g_cinitSlotheapFrame == 1)
-            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, 0x10);
-        if (++g_cinitSlotheapProc == 1)
-            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, 0x10);
-        if (++g_cinitSlotheapSidebag == 1)
-            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, 0x10);
-        if (++g_cinitSlotheapMethod == 1)
-            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, 0x10);
+        UseNodeSlotheaps();
     } else {
         BASIC_Destruct(g_titlemenu, 2);
         BASIC_Destruct(B_003DA4F0, 2);

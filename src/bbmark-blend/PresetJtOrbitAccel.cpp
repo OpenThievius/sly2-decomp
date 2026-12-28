@@ -8,6 +8,7 @@
 #include "clock.h"
 #include "util_splice_bif_api.h"
 #include "orbit.h"
+float GLimitAbs(float value, float limit);
 
 struct SMP;
 
@@ -23,7 +24,7 @@ extern SMP D_002BC9A8;
 extern QW g_2a2dc0;
 extern VECTOR g_2a2da0;
 float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
-float GLimitAbs__Fff(float, float);
+
 }
 
 /* v without its part along the up axis */
@@ -60,7 +61,7 @@ extern "C" void PresetJtOrbitAccel(ORBIT *porbit)
         float angularRate = LaneZInGeneralRegister(CrossProduct(*(QW *)&direction, velocity)) / radius;
         float radialSpeed = LaneX(DotProduct(velocity, *(QW *)&direction));
         GSmooth__FfffP3SMPPf(radius, D_FLT_002BC998, g_2dded0.dt, &D_002BC9A8, &radialSpeedGoal);
-        float change = GLimitAbs__Fff(radialSpeedGoal - radialSpeed, D_FLT_002BC9A0 * g_2dded0.dt);
+        float change = GLimitAbs(radialSpeedGoal - radialSpeed, D_FLT_002BC9A0 * g_2dded0.dt);
         QW velocityGoal = ScaleAddX(velocity, *(QW *)&direction, VectorHolderFromFloat(change).m_q);
         MATRIX3Q turn;
         turn = LoadRotateMatrixRad(g_2a2dc0, angularRate * g_2dded0.dt);

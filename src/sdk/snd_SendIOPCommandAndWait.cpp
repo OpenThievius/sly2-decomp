@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "text_api.h"
+int snd_GotReturns();
 
 extern "C" {
 void FlushCache(int);
@@ -8,7 +9,7 @@ void *memcpy(void *, const void *, unsigned int);
 int sceSifCallRpc(void *, int, int, void *, int, void *, int, int, int);
 int sceSifCheckStatRpc(void *);
 int snd_FlushSoundCommands(void);
-int snd_GotReturns__Fv(void);
+
 void snd_SendCurrentBatch__Fv(int);
 extern char B_00443800[];
 extern int B_00443840[];
@@ -60,7 +61,7 @@ int snd_SendIOPCommandAndWait(int command, int size, ExternalCommand *payload) {
     } else {
         sceSifCallRpc(B_00443800, command, 1, 0, 0, B_00443840, 0xC, 0, 0);
     }
-    while (snd_GotReturns__Fv() == 0) {
+    while (snd_GotReturns() == 0) {
     }
     int result = B_00443840[1];
     if (*D_002C4660[D_002C4680] != 0) {

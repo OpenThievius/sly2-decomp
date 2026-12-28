@@ -7,12 +7,14 @@
 #include "clock.h"
 #include "clq.h"
 #include "joy.h"
+#include "lm.h"
+float GLimitAbs(float value, float limit);
 
 struct SW;
 extern "C" {
 struct JT;
 void BuildJtTargetList(void *pv, JT *pjt, int grf);
-float GLimitAbs__Fff(float, float);
+
 float RadNormalize__Ff(float);
 void SetAsegaSpeed(ASEGA *, float);
 struct RUNBL;
@@ -43,22 +45,6 @@ extern CLQ D_FLT_002BC940;
 extern CLQ D_FLT_002BC950;
 extern float D_FLT_002BC960;
 extern LM g_2bbb60;
-}
-
-static inline float GEvaluateClq(CLQ *pclq, float g)
-{
-    return pclq->g0 + g * (pclq->g1 + g * pclq->g2);
-}
-
-static inline float GLimitLm(LM *plm, float g)
-{
-    float gMin = plm->gMin;
-    float gMax = plm->gMax;
-    if (g < gMin)
-        return gMin;
-    if (gMax < g)
-        return gMax;
-    return g;
 }
 
 /* v in the frame of the rotation *pmat */
@@ -119,11 +105,11 @@ extern "C" void UpdateBentley(BENTLEY *self, float dt)
     }
     case 6:
         if (self->field_0x16B0 == 1) {
-            float uSpeed = GLimitLm(&g_2bbb60, GEvaluateClq(&D_FLT_002BC940, self->pjoy->uStick));
-            float uTurn = GLimitLm(&g_2bbb60, GEvaluateClq(&D_FLT_002BC950, self->pjoy->uStick));
+            float uSpeed = GLimitToLm(&g_2bbb60, GEvaluateClq(&D_FLT_002BC940, self->pjoy->uStick));
+            float uTurn = GLimitToLm(&g_2bbb60, GEvaluateClq(&D_FLT_002BC950, self->pjoy->uStick));
             if (self->pjoy->uStick > 0.0f) {
                 float dRad = RadNormalize__Ff(self->pjoy->radStick - self->radHeading);
-                SetStepRadTarget(self, self->radHeading + GLimitAbs__Fff(dRad, uTurn * D_FLT_002BC960 * g_2dded0.dt));
+                SetStepRadTarget(self, self->radHeading + GLimitAbs(dRad, uTurn * D_FLT_002BC960 * g_2dded0.dt));
             }
             float speed = LaneX(SqrtX(SquaredLengthXy(self->aentryBlendB[1].vel)));
             QW goal = ComputePolarOffset(self->pjoy->radStick + 3.1415927f,

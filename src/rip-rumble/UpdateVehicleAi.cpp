@@ -13,6 +13,7 @@
 #include "vu0inline.h"
 #include "vectorquad.h"
 #include "act.h"
+#include "gmath.h"
 
 struct VOLUME;
 extern "C" {
@@ -39,12 +40,6 @@ float GRandInRange(float, float);
 extern QW g_2a2dc0, g_2a2da0;
 extern float g_2c20e8, g_2c20ec, g_2c20f0, g_2c20f4, g_2c20f8;
 }
-
-#ifdef __mips__
-static inline float GMax(float a, float b) { return a >? b; }
-#else
-static inline float GMax(float a, float b) { return a > b ? a : b; } /* host: GCC 2.95 has no >? on clang */
-#endif
 
 /* `vector` made `sLength` long; `fallback` stands for its direction when it is shorter than 0.0001 */
 static inline QW ScaleToLength(const float &sLength, QW vector, const QW &fallback)

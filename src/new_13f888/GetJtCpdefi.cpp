@@ -6,6 +6,7 @@
 #include "clock.h"
 #include "cm.h"
 #include "clq.h"
+#include "gmath.h"
 
 extern "C" {
 void GetSoCpdefi__FP2SOfP6CPDEFI(JT *, CPDEFI *);
@@ -34,14 +35,6 @@ extern float RO_002BCCB4;
 extern CLQ D_002BCCF0;
 extern QW g_2a2dd0;
 extern LM g_2bbb60;
-static inline float GClamp(float g, float lo, float hi)
-{
-    if (g < lo)
-        return lo;
-    if (hi < g)
-        return hi;
-    return g;
-}
 void GetJtCpdefi(JT *pjt, CPDEFI *pcpdefi) {
     float posFollow[4];
     GetSoCpdefi__FP2SOfP6CPDEFI(pjt, pcpdefi);
@@ -63,7 +56,7 @@ void GetJtCpdefi(JT *pjt, CPDEFI *pcpdefi) {
             dzMin = RO_002BCCA8;
             dzMax = RO_002BCCAC;
         }
-        float zGoal = GClamp(posFollow[2], z + dzMin, z + dzMax);
+        float zGoal = GLimit(posFollow[2], z + dzMin, z + dzMax);
         pjt->zCpdefiGoal = zGoal;
         if (g_cm.fCut != 0 || g_cm.psoCpdefi != pjt) {
             ((f32 *)&pcpdefi->pos)[2] = zGoal;

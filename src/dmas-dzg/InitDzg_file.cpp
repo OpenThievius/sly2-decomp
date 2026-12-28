@@ -4,8 +4,7 @@
 #ifndef __mips__
 #include <math.h> /* host: fabsf is a builtin of retail's compiler */
 #endif
-#include "slotheaps.h"
-#include "splicesizes.h"
+#include "nodeheaps.h"
 #include "sly2.h"
 #include "alloc.h"
 #include "types.h"
@@ -125,7 +124,7 @@ DZCONTACT *PaxpdFromDz(DZG *pdzg, DZ *pdz) {
 
 extern "C" void AppendDlEntry(DL *pdl, void *pv);
 
-extern "C" void EnforceDzgDz__FP3DZGP2DZ_158988(DZG *, DZ *);
+extern "C" void EnforceDzgDz__FP3DZGP2DZ(DZG *, DZ *);
 
 extern "C" void FillDzgDz(DZG *, s32, DZ *, DZCONTACT *);
 
@@ -160,7 +159,7 @@ extern "C" void SolveDzg__FP3DZGiiPP2XPPiPPP2SO(DZG *dzg, s32 grf)
         iterator.m_ppv = (void **)((char *)next + iterator.m_ibDle);
         node = next;
     }
-    EnforceDzgDz__FP3DZGP2DZ_158988(dzg, 0);
+    EnforceDzgDz__FP3DZGP2DZ(dzg, 0);
     g_2dd2fc = iterator.m_pdliNext;
     for (;;) {
         f32 best = -0.01f;
@@ -172,7 +171,7 @@ extern "C" void SolveDzg__FP3DZGiiPP2XPPiPPP2SO(DZG *dzg, s32 grf)
         if (sel == 0) break;
         if (sel->row == 0)
             FillDzgDz(dzg, grf, sel, PaxpdFromDz_158988(dzg, sel));
-        EnforceDzgDz__FP3DZGP2DZ_158988(dzg, sel);
+        EnforceDzgDz__FP3DZGP2DZ(dzg, sel);
     }
 }
 
@@ -298,38 +297,9 @@ extern "C" void ApplyDzg(DZG *pdzg, float sdvMax, float sdwMax)
 
 extern "C" {
 
-extern s32 g_cinitSlotheapPair;
-
-extern s32 g_cinitSlotheapVarb;
-
-extern s32 g_cinitSlotheapFrame;
-
-extern s32 g_cinitSlotheapProc;
-
-extern s32 g_cinitSlotheapSidebag;
-
-extern s32 g_cinitSlotheapMethod;
-
 void dzg__static_initialization_and_destruction_0(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {
-        if (++g_cinitSlotheapPair == 1) {
-            CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);
-        }
-        if (++g_cinitSlotheapVarb == 1) {
-            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, 0x10);
-        }
-        if (++g_cinitSlotheapFrame == 1) {
-            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, 0x10);
-        }
-        if (++g_cinitSlotheapProc == 1) {
-            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, 0x10);
-        }
-        if (++g_cinitSlotheapSidebag == 1) {
-            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, 0x10);
-        }
-        if (++g_cinitSlotheapMethod == 1) {
-            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, 0x10);
-        }
+        UseNodeSlotheaps();
     }
 }
 }

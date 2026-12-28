@@ -6,6 +6,7 @@
 #include "lsg.h"
 #include "xmg.h"
 #include "types.h"
+float GModPositive(float value, float modulus);
 
 struct ACTADJ;
 
@@ -13,7 +14,7 @@ extern "C" {
 extern QW g_2a2dd0;
 f32 SMinCrv(struct CRV *crv);
 f32 SMaxCrv(struct CRV *crv);
-f32 GModPositive__Fff(f32, f32);
+
 void GetPathPosFromS(struct CRV *pcrv, QW *ppos, QW *pnormTangent, f32 s);
 struct LO;
 QW ConvertAloPos(LO *from, LO *to, QW position);
@@ -35,7 +36,7 @@ void MatchJtXmgRail__FP2JTP3XMGP6ACTADJ(JT *pjt, XMG *pxmg, ACTADJ *pactadj)
     f32 sMax = SMaxCrv(pcrv);
     f32 s;
     if (pcrv->closed != 0) {
-        s = GModPositive__Fff(pjt->valueAttach + ds, sMax);
+        s = GModPositive(pjt->valueAttach + ds, sMax);
     } else {
         s = pjt->valueAttach + ds;
         if (s < sMin)

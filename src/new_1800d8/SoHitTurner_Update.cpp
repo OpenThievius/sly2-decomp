@@ -6,6 +6,7 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "vu0class.h"
+float GLimitAbs(float value, float limit);
 
 extern "C" {
 void UpdateSo(SO *);
@@ -13,7 +14,7 @@ struct LO;
 s128 PosLoWorld(LO *plo);
 float atan2f(float, float);
 float RadNormalize__Ff(float);
-float GLimitAbs__Fff(float, float);
+
 MATRIX3Q LoadRotateMatrixRad(QW, float);
 extern QW g_2a2dc0;
 }
@@ -29,7 +30,7 @@ extern "C" void SoHitTurner_Update(SOHITTURNER *psohit, float dt)
         float radTarget = atan2f(LaneYInGeneralRegister(dpos), LaneX(dpos));
         QW vel = psohit->GetVelocityVec();
         float rad = RadNormalize__Ff(radTarget - atan2f(LaneYInGeneralRegister(vel), LaneX(vel)));
-        float radTurn = GLimitAbs__Fff(rad, psohit->dradTurn * g_2dded0.dt);
+        float radTurn = GLimitAbs(rad, psohit->dradTurn * g_2dded0.dt);
         MATRIX3Q matApply;
         MATRIX3Q mat;
         matApply = LoadRotateMatrixRad(g_2a2dc0, radTurn);

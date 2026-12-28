@@ -1,11 +1,5 @@
 #include "cmovietext.h"
-
-static inline float ClampFloat(float value, float low, float high)
-{
-    if (value < low) return low;
-    if (high < value) return high;
-    return value;
-}
+#include "gmath.h"
 
 extern "C" void CMovieText_UpdateFont(CMOVIETEXT *self)
 {
@@ -21,5 +15,5 @@ extern "C" void CMovieText_UpdateFont(CMOVIETEXT *self)
     self->mulColor.v.y = self->baseMulColor.v.y;
     self->mulColor.v.z = self->baseMulColor.v.z;
     float alpha = scaled * (float)self->color.a;
-    self->mulColor.v.w = ClampFloat(alpha, 0.0f, 1.0f);
+    self->mulColor.v.w = GLimit(alpha, 0.0f, 1.0f);
 }

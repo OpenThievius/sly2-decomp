@@ -35,20 +35,6 @@ extern CLQ D_FLT_002BE600;
 extern LM g_2bbb60;
 }
 int FCheckLm(LM *, float);
-static inline float GEvaluateClq(CLQ *pclq, float g)
-{
-    return pclq->g0 + g * (pclq->g1 + g * pclq->g2);
-}
-static inline float GLimitLm(LM *plm, float g)
-{
-    float gMin = plm->gMin;
-    float gMax = plm->gMax;
-    if (g < gMin)
-        return gMin;
-    if (gMax < g)
-        return gMax;
-    return g;
-}
 extern "C" NOTICE *PsenseFindNotice(STEPGUARD *pguard, PO *ptarget, void *pknowledge)
 {
     if (pguard->paimstate != 0)
@@ -95,7 +81,7 @@ extern "C" NOTICE *PsenseFindNotice(STEPGUARD *pguard, PO *ptarget, void *pknowl
             continue;
         QW posLocal = ConvertAloPos(0, pguard, posTarget);
         float angle = __builtin_fabsf(atan2f(LaneYInGeneralRegister(posLocal), LaneX(posLocal)));
-        float scale = GLimitLm(&g_2bbb60, GEvaluateClq(&D_FLT_002BE600, sDistance));
+        float scale = GLimitToLm(&g_2bbb60, GEvaluateClq(&D_FLT_002BE600, sDistance));
         if (pnotice->radMax < scale * angle)
             continue;
         void *parg;

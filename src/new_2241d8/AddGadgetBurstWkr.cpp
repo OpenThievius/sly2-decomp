@@ -9,6 +9,7 @@
 #include "vu0inline.h"
 #include "geom.h"
 #include "lm.h"
+#include "gmath.h"
 
 extern "C" {
 GEOM *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int, QW, QW, int, SO **, LSG *);
@@ -25,15 +26,6 @@ extern LM g_2bbb60;
 static inline float EvaluateQuadratic(const float *coefficients, float x)
 {
     return coefficients[0] + x * (coefficients[1] + x * coefficients[2]);
-}
-
-static inline float GLimit(float g, float gMin, float gMax)
-{
-    if (g < gMin)
-        return gMin;
-    if (gMax < g)
-        return gMax;
-    return g;
 }
 
 /* one ray of a gadget's blast: the absorber of what it hits first gets a weapon record in awkr, once per object, and its root,

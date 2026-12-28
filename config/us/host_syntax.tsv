@@ -1,6 +1,6 @@
 path	status	first_error
 src/ac-rog/HandleSlotSoMessage.cpp	ok	
-src/ac-rog/InitMissile_file.cpp	fail	expected expression
+src/ac-rog/InitMissile_file.cpp	ok	
 src/ac-rog/RenderSoSelf_thunk.c	ok	
 src/ac-rog/SetSlotSoSmp_file.cpp	ok	
 src/ac-rog/SetSlotSoState.cpp	ok	
@@ -220,7 +220,7 @@ src/bomb/fun_0013b1c8.cpp	ok
 src/bq/Init_file.cpp	ok	
 src/break-mat/InitBrk_file.cpp	fail	declaration of 'g_sw' has a different language linkage
 src/break-text/InitTarget_file.cpp	ok	
-src/break-text/break_text_21c820.cpp	fail	expected expression
+src/break-text/break_text_21c820.cpp	ok	
 src/break/InitFragile_file.cpp	ok	
 src/brx/LoadOptionsFromBrx__FPvP14BufferedStream.cpp	ok	
 src/bsp/CloneBspc_file.cpp	ok	
@@ -2063,7 +2063,7 @@ src/new_1715f0/GoalFollowCrv_FBlocked.c	ok
 src/new_1715f0/GoalFollowCrv_Init.cpp	ok	
 src/new_1715f0/GoalFollowCrv_SetCrv.cpp	ok	
 src/new_1715f0/GoalFollowCrv_SetState.c	ok	
-src/new_1715f0/GoalFollowCrv_Steer.cpp	fail	expected expression
+src/new_1715f0/GoalFollowCrv_Steer.cpp	ok	
 src/new_1715f0/GoalFollowCrv_Update.cpp	ok	
 src/new_1715f0/GoalNotice_Activate.c	ok	
 src/new_1715f0/GoalNotice_Deactivate.c	ok	
@@ -2410,7 +2410,7 @@ src/new_1e7a28/SetCrvRopeMode.cpp	ok
 src/new_1e7a28/SetRopeSimEnd.cpp	ok	
 src/new_1e7a28/SetRopeSimLength.cpp	ok	
 src/new_1e7a28/UpdateRopeSimChain.cpp	ok	
-src/new_1e7a28/UpdateRopeSimFree.cpp	fail	expected expression
+src/new_1e7a28/UpdateRopeSimFree.cpp	ok	
 src/new_1e7a28/UploadSwClut.cpp	ok	
 src/new_1ed1a8/FilterColorRgba5551_1ed1a8.cpp	ok	
 src/new_1ed1a8/FilterColorRgba8_1ed278.cpp	ok	
@@ -2484,7 +2484,7 @@ src/new_20e040/ShutdownSwForLoad.cpp	ok
 src/new_21f188/CarryThrow_EnsureBlends.cpp	ok	
 src/new_21f188/CarryThrow_Init.cpp	ok	
 src/new_21f188/CarryThrow_Update.cpp	ok	
-src/new_21f188/CarryThrow_UpdateArc.cpp	fail	expected expression
+src/new_21f188/CarryThrow_UpdateArc.cpp	ok	
 src/new_21f188/fun_0021fb18.cpp	ok	
 src/new_21f188/fun_00220388.cpp	ok	
 src/new_21f188/new_21f188_220498.cpp	ok	
@@ -2512,7 +2512,7 @@ src/new_225aa8/OnTankActive.cpp	ok
 src/new_225aa8/PostTankLoad.cpp	ok	
 src/new_225aa8/UpdateTank.c	ok	
 src/new_225aa8/UpdateTankAim.cpp	ok	
-src/new_225aa8/UpdateTankFire_file.cpp	fail	expected expression
+src/new_225aa8/UpdateTankFire_file.cpp	ok	
 src/new_225aa8/new_225aa8_226550.cpp	ok	
 src/new_225aa8/new_225aa8_226ab8.c	ok	
 src/new_2271f8/ColorFromSpeaker.cpp	ok	
@@ -2721,7 +2721,7 @@ src/rip-game/AddRhythmScore.cpp	ok
 src/rip-game/AddSensorLo.c	ok	
 src/rip-game/AddSensorLoExcept.cpp	ok	
 src/rip-game/BindRhythmCrowd.cpp	ok	
-src/rip-game/DrawRhythmHud.cpp	fail	expected expression
+src/rip-game/DrawRhythmHud.cpp	ok	
 src/rip-game/GAccuracyRhythmCue.cpp	ok	
 src/rip-game/GMeanRhythmScore.cpp	ok	
 src/rip-game/GetDancerCpdefi.cpp	ok	
@@ -2813,7 +2813,7 @@ src/rip/DrawSpinningEffect.cpp	ok
 src/rip/EndEffect.cpp	ok	
 src/rip/FBounceLeaf_file.cpp	ok	
 src/rip/GetEffectSlotSize.c	ok	
-src/rip/HandleEffectContact.cpp	fail	expected expression
+src/rip/HandleEffectContact.cpp	ok	
 src/rip/HandleEffectImpact.cpp	ok	
 src/rip/HandleSpinningEffectImpact.cpp	ok	
 src/rip/InitCameraSpaceEffect.cpp	ok	
@@ -3998,7 +3998,7 @@ src/step-rwm/fun_002087c8.cpp	ok
 src/step-rwm/fun_00209098.cpp	ok	
 src/step-rwm/fun_0020a298.cpp	ok	
 src/step-rwm/fun_0020a378.c	ok	
-src/step-rwm/step_rwm_205910.cpp	fail	expected expression
+src/step-rwm/step_rwm_205910.cpp	ok	
 src/step/FixStepAngularVelocity__FP4STEP.cpp	ok	
 src/step/SetStepGravityRatio__FP4STEPf.cpp	ok	
 src/step/SetStepSpinRatio__FP4STEPf.cpp	ok	
@@ -4133,7 +4133,7 @@ src/sw-button/UpdateSwFog.cpp	ok
 src/sw-button/UpdateSwHudBlots.cpp	ok	
 src/sw-button/bevy_camera_follow_push_out.cpp	ok	
 src/sw/DecrementSwHandsOff__FP2SW.cpp	ok	
-src/sw/FreeSwMqList_file.cpp	fail	expected expression
+src/sw/FreeSwMqList_file.cpp	ok	
 src/sw/IncrementSwHandsOff__FP2SW.cpp	ok	
 src/sw/LoadPoFromBrx.cpp	ok	
 src/tank/CloneTank.cpp	ok	

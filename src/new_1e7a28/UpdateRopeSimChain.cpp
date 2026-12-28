@@ -6,6 +6,7 @@
 #include "xf.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "vectorops.h"
 
 extern "C" {
 QW VelocityXfAtPos(XF *pxf, XF *pxfBase, QW pos);
@@ -13,12 +14,6 @@ void SetRopeSimLength(ROPESIM *, float);
 MATRIX4 InvertMatrix4Affine(const MATRIX4 *);
 void InvalidateCrvCache(struct CRV *crv);
 extern QW g_2a2da0;
-}
-
-/* a point through a matrix */
-static inline QW TransformPointByMatrix(QW v, const MATRIX4 &matrix)
-{
-    return TransformPoint(v, matrix.row[0], matrix.row[1], matrix.row[2], matrix.row[3]);
 }
 
 /* start plus direction times scale */
@@ -34,15 +29,6 @@ static inline QW AddTwoScaled(QW start, const QW &first, float scaleFirst, const
     QW holderFirst = VectorHolderFromFloat(scaleFirst).m_q;
     QW valueFirst = first; /* first is read before the second scale is made */
     return ScaleAddTwoX(start, valueFirst, holderFirst, second, VectorHolderFromFloat(scaleSecond).m_q);
-}
-
-/* vector scaled to length 1, or fallback when it is too short to have a direction */
-static inline QW NormalizeOrDefault(QW vector, QW fallback)
-{
-    QW length = SqrtX(SquaredLength(vector));
-    if (LaneXMoved(length) < 0.0001f)
-        return fallback;
-    return ScaleByReciprocalX(vector, length);
 }
 
 /* one frame of the rope: the first node follows what it hangs on, every other one falls, then is pulled back to its distance from the node
@@ -63,7 +49,7 @@ extern "C" void UpdateRopeSimChain(ROPESIM *prope)
         QW vel = AddScaled(prope->avel[icv], vec, dt);
         QW pos = AddTwoScaled(prope->apos[icv], prope->avel[icv], dt * 0.5f, vel, dt * 0.5f);
         vec = VectorSub(pos, posPrior);
-        QW direction = NormalizeOrDefault(vec, g_2a2da0);
+        QW direction = UnitVectorOr(vec, g_2a2da0);
         vec = VectorSub(vel, velPrior);
         float sAlong = LaneXMoved(DotProduct(vec, direction));
         posPrior = AddScaled(posPrior, direction, __builtin_fabsf(prope->as[icv] - prope->as[icv - 1]));

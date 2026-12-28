@@ -7,23 +7,15 @@
 #include "xf.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "gmath.h"
 
 extern QW g_2a2dc0;
 extern float D_002C09C8;
 
 extern "C" {
 QW ConvertXfVec(XF *, XF *, QW);
-int CSolveQuadratic__FfffPf(float, float, float, float *);
+int CSolveQuadratic(float a, float b, float c, float *roots);
 void SeekAsega(ASEGA *, int, float, float);
-}
-
-static inline float GLimit(float g, float gMin, float gMax)
-{
-    if (g < gMin)
-        return gMin;
-    if (gMax < g)
-        return gMax;
-    return g;
 }
 
 /* How the lifted object leaves Murray's hands. First lift (0): straight up at 2500, with an end velocity of -2000. Second lift (1): the time
@@ -45,7 +37,7 @@ extern "C" void CalcMurrayThrow(MURRAY *pmurray, QW posTarget, float *ptRelease,
         QW pos = pso->pxfLinear->mat.row[3];
         QW vel = pso->pxfLinear->vel;
         QW gravity = ConvertXfVec(0, pso->pxfLinear->pxfParent, pso->pphys->dvGravity);
-        int croot = CSolveQuadratic__FfffPf(LaneZInGeneralRegister(gravity) * 0.5f, LaneZInGeneralRegister(vel),
+        int croot = CSolveQuadratic(LaneZInGeneralRegister(gravity) * 0.5f, LaneZInGeneralRegister(vel),
                                             LaneZInGeneralRegister(pos) - LaneZInGeneralRegister(posTarget), adt);
         float dt;
         if (croot == 0)

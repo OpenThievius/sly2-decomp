@@ -9,6 +9,7 @@
 #include "safept.h"
 #include "fade.h"
 #include "new_204250_api.h"
+void SetResetFlag(CM *pcm);
 struct SAFEPT;
 struct SAFEPTLIST;
 struct AIMTARGET;
@@ -24,7 +25,7 @@ struct PO;
 PO *PpoSwFocusBase(SW *psw);
 QW PosPredictAimTarget(JT *pjt, AIMTARGET *paim, float dt);
 float DtSolveJumpLaunch(QW, QW, float, float, float, float);
-void SetResetFlag__FP2CM(void *);
+
 void SetJmpState(JMP *pjmp, int kind, int param, void *pvBody);
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
@@ -51,7 +52,7 @@ extern "C" void WarpJtToSafePoint(JT *pjt, SAFEPT *ppoint)
                 pjt->field_0x9E4 = saved9E4;
                 SetStepRadTargetDir(pjt, g_cm.mat.row[0]);
                 pjt->Slot30(&pjt->matHeading);
-                SetResetFlag__FP2CM(&g_cm);
+                SetResetFlag(&g_cm);
                 SetJmpState((JMP *)pjt->PvJmp(), 0xB, 0, 0);
                 if (point.pmember != 0 &&
                     (FIsBasicDerivedFrom(point.plo, 0x13) || FIsBasicDerivedFrom(point.plo, 0xB) ||

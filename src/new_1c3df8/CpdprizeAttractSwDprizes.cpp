@@ -14,6 +14,7 @@
 #include "vectorops.h"
 #include "cstackframe.h"
 #include "vectorquad.h"
+#include "lm.h"
 
 extern "C" {
 void *AllocateBackMemory(ALLOCREQ *);
@@ -60,39 +61,12 @@ static inline void *PvAllocStack(int cb)
     return AllocateBackMemory(&req);
 }
 
-static inline float GLimitLm(LM *plm, float g)
-{
-    float lo = plm->gMin;
-    float hi = plm->gMax;
-    if (g < lo)
-        return lo;
-    if (hi < g)
-        return hi;
-    return g;
-}
-
-static inline float GEvaluateClq(CLQ *pclq, float u)
-{
-    return pclq->g0 + u * (pclq->g1 + u * pclq->g2);
-}
-
-/* The unit vector along `v`, or `fallback` when `v` is too short to have a direction */
-static inline QW NormalizeOr(QW v, QW fallback)
-{
-    QW result = SqrtX(SquaredLength(v));
-    if (LaneX(result) < 0.0001f)
-        result = fallback;
-    else
-        result = ScaleByReciprocalX(v, result);
-    return result;
-}
-
 /* `pos` moved by lane x of `scale` along `v`, or along `fallback` when `v` is too short to have a direction */
 static inline QW MoveAlongX(QW pos, QW v, QW fallback, QW scale)
 {
     VectorHolder start;
     start = HolderOf(pos);
-    return ScaleAddX(start.m_q, NormalizeOr(v, fallback), scale);
+    return ScaleAddX(start.m_q, UnitVectorOr(v, fallback), scale);
 }
 
 /* the same with the length as a float */
@@ -155,7 +129,7 @@ extern "C" void CpdprizeAttractSwDprizes(SW *psw, int cid, QW pos, SO *psoSource
     float rad = GRandInRange(-3.1415927f, 3.1415927f);
     float radius = D_FLT_002C0E8C;
     for (int itry = 0; itry < 50 && ipdprize < cpdprize; itry++) {
-        float reach = GLimitLm(&D_FLT_002C0EB0, GEvaluateClq(&D_FLT_002C0EA0, itry * 0.02f));
+        float reach = GLimitToLm(&D_FLT_002C0EB0, GEvaluateClq(&D_FLT_002C0EA0, itry * 0.02f));
         QW posCenter = posZone.q;
         QW posNear = VectorAdd(posCenter, ComputePolarOffset(rad, radius, 0.0f));
         QW delta = VectorSub(posNear, posStart.q);

@@ -8,7 +8,7 @@ extern "C" {
 void GetLoChildDl(LO *, void **, LO ***);
 void InsertDlEntryBefore(void *, LO *, LO *);
 }
-extern "C" void InitLo__FP2LO(LO *plo)
+extern "C" void InitLo(LO *plo)
 {
     void *pdl;
     LO **ppfirst;

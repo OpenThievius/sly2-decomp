@@ -10,6 +10,7 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "so.h"
+#include "gmath.h"
 
 extern "C" {
 LO *PloFindSwObject_thunk(SW *, int, int, LO *);
@@ -32,15 +33,6 @@ static inline ALLOCREQ *Aligned(ALLOCREQ *preq)
 {
     preq->cbAlign = 0x10;
     return preq;
-}
-
-static inline float GLimit(float g, float gMin, float gMax)
-{
-    if (g < gMin)
-        return gMin;
-    if (gMax < g)
-        return gMax;
-    return g;
 }
 
 /* the key of a run along the whole path at a constant speed, from `ppath->u` on */

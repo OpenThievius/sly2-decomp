@@ -58,17 +58,6 @@ static inline float Length(QW vector)
     return LaneXMoved(SqrtX(SquaredLength(vector)));
 }
 
-static inline float GLimitLm(const LM *plm, float g)
-{
-    float low = plm->gMin;
-    float high = plm->gMax;
-    if (g < low)
-        return low;
-    if (high < g)
-        return high;
-    return g;
-}
-
 static inline float Quadratic(const float *ag, float value)
 {
     return ag[0] + value * (ag[1] + value * ag[2]);
@@ -109,7 +98,7 @@ extern "C" void CalculateJtHangAccel__FP2JT(SLY *psly)
     VECTORMEM alpha;
     alpha = VectorScaleX(axisGravity, ScaleFromFloat(Length(accel) / sRope));
 
-    float dampSwing = GLimitLm(&D_002BF500, Quadratic(D_002BF4F0, radOmega));
+    float dampSwing = GLimitToLm(&D_002BF500, Quadratic(D_002BF4F0, radOmega));
     float dampTwist;
     if (psly->field_0x18D0 == 0 || psly->field_0x18D0 == 2)
         dampTwist = D_002BF508;
@@ -133,7 +122,7 @@ extern "C" void CalculateJtHangAccel__FP2JT(SLY *psly)
             float speed = Length(velAcross);
             float gravityUp = -psly->pphys->gravity[2];
             float energy = (speed * 0.5f) * speed;
-            pump *= GLimitLm(&g_2bbb60, Quadratic(D_002BF520, (gravityUp * vecToJt.ag[2] + energy) / gravityUp));
+            pump *= GLimitToLm(&g_2bbb60, Quadratic(D_002BF520, (gravityUp * vecToJt.ag[2] + energy) / gravityUp));
             omegaNew = ScaleAddX(omegaNew, matPivot.row[1], ScaleFromFloat(pump));
         }
     }

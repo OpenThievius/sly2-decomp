@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Retail 0X1ACCC8-0X1AE150: one source file, its end from the constructor list (config/us/whole_files.tsv).
 // The memory card menu: what its prompts do, the slot pages' items and texts, and the busy menu shown while the card works.
-#include "slotheaps.h"
+#include "nodeheaps.h"
 #include "clock.h"
-#include "splicesizes.h"
 #include "sly2.h"
 #include "gamesave.h"
 #include "types.h"
@@ -794,18 +793,6 @@ s32 BusyMenu_Construct_1ADF98(s32 *);
 
 s32 MemcardMenu_Construct(s32 *);
 
-extern s32 g_cinitSlotheapPair;
-
-extern s32 g_cinitSlotheapVarb;
-
-extern s32 g_cinitSlotheapFrame;
-
-extern s32 g_cinitSlotheapProc;
-
-extern s32 g_cinitSlotheapSidebag;
-
-extern s32 g_cinitSlotheapMethod;
-
 extern s32 g_memcardmenu_1ADF98;
 
 extern s32 g_busymenu;
@@ -816,24 +803,7 @@ void StaticInitMenus_1adf98(s32 initialize, s32 priority) {
         if (initialize != 0) {
             MemcardMenu_Construct(&g_memcardmenu_1ADF98);
             BusyMenu_Construct_1ADF98(&g_busymenu);
-            if (++g_cinitSlotheapPair == 1) {
-                CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);
-            }
-            if (++g_cinitSlotheapVarb == 1) {
-                CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, 0x10);
-            }
-            if (++g_cinitSlotheapFrame == 1) {
-                CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, 0x10);
-            }
-            if (++g_cinitSlotheapProc == 1) {
-                CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, 0x10);
-            }
-            if (++g_cinitSlotheapSidebag == 1) {
-                CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, 0x10);
-            }
-            if (++g_cinitSlotheapMethod == 1) {
-                CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, 0x10);
-            }
+            UseNodeSlotheaps();
         } else {
             BASIC_Destruct(&g_busymenu, 2);
             BASIC_Destruct(&g_memcardmenu_1ADF98, 2);

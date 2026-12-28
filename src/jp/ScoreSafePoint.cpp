@@ -8,6 +8,7 @@
 #include "vectorquad.h"
 #include "lsg.h"
 #include "safept.h"
+#include "gmath.h"
 
 struct SAFEPOINTLIST { STEP *pjt; };
 struct ALO;
@@ -22,21 +23,6 @@ extern float g_2bf944;
 extern QW D_002BF950[8];
 extern float g_2bf9d0[3];
 extern float g_2bf9e0[2];
-}
-
-#ifdef __mips__
-static inline float GMax(float a, float b) { return a >? b; }
-#else
-static inline float GMax(float a, float b) { return a > b ? a : b; } /* host: clang has no >? */
-#endif
-
-static inline float GClamp(float g, float gMin, float gMax)
-{
-    if (g < gMin)
-        return gMin;
-    if (gMax < g)
-        return gMax;
-    return g;
 }
 
 /* The higher the score, the worse the point: its ground, headroom and room around it, and how close the other objects are */
@@ -85,7 +71,7 @@ extern "C" float ScoreSafePoint(SAFEPOINTLIST *plist, SAFEPT *ppoint, int cplo, 
         if (aplo[iplo] != plist->pjt) {
             float distance = LaneX(GeneralFromVector(SqrtX(SquaredLength(VectorSub(*aplo[iplo]->ppos, pos)))));
             float value = g_2bf9d0[0] + distance * (g_2bf9d0[1] + distance * g_2bf9d0[2]);
-            value = GClamp(value, g_2bf9e0[0], g_2bf9e0[1]);
+            value = GLimit(value, g_2bf9e0[0], g_2bf9e0[1]);
             score = GMax(value, score);
         }
     }

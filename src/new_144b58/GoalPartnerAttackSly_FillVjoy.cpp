@@ -6,6 +6,7 @@
 #include "clock.h"
 #include "vu0inline.h"
 #include "ps2inline.h"
+#include "lm.h"
 
 extern "C" {
 struct LO;
@@ -25,17 +26,6 @@ union CLQ_146B18 {
 static inline float GEvaluateClq(VECTOR *pclq, float g)
 {
     return pclq->x + g * (pclq->y + g * pclq->z);
-}
-
-static inline float GLimitLm(LM *plm, float g)
-{
-    float gMin = plm->gMin;
-    float gMax = plm->gMax;
-    if (g < gMin)
-        return gMin;
-    if (gMax < g)
-        return gMax;
-    return g;
 }
 
 extern "C" void GoalPartnerAttackSly_FillVjoy(GOALPARTNERATTACK *pgoal, JOY *pjoy)
@@ -66,7 +56,7 @@ extern "C" void GoalPartnerAttackSly_FillVjoy(GOALPARTNERATTACK *pgoal, JOY *pjo
         delta.m_q = VectorSub(posTarget, PosLoWorld(pgoal->pstep));
         CLQ_146B18 clq = {{-0.25f, 0.0015624999f}};
         LM lm = g_2a4e58;
-        pjoy->uStick = GLimitLm(&lm, GEvaluateClq(&clq.v, LaneX(SqrtX(SquaredLengthXy(delta.m_q)))));
+        pjoy->uStick = GLimitToLm(&lm, GEvaluateClq(&clq.v, LaneX(SqrtX(SquaredLengthXy(delta.m_q)))));
         pjoy->radStick = atan2f(LaneYInGeneralRegister(delta.m_q), LaneX(delta.m_q));
         if (g_2dded0.t - pgoal->tState < 0.1f && ((JT *)pgoal->pstep)->jmpState == -1) {
             pjoy->grfbtn |= JOYBTN_Cross;

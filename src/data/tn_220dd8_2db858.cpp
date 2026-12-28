@@ -7,8 +7,11 @@ extern "C" void DeactivateFollowCameraController();
 extern "C" void ResetCplcy();
 extern "C" void RevokeCplcy();
 extern "C" void SetCplcy();
-extern "C" void UpdateCptn__FP4CPTNP6CPDEFIP3JOYf();
+struct CPDEFI;
+struct CPTN;
+struct JOY;
+void UpdateCptn(CPTN *pcptn, CPDEFI *pcpdefi, JOY *pjoy, float dt);
 extern "C" void ResetFollowCameraController();
 
 // data-ok: retail's bytes at 0X2DB858
-void *D_002DB858[18] = {0, 0, 0, (void *)ResetFollowCameraController, 0, (void *)ActivateFollowCameraController, 0, (void *)DeactivateFollowCameraController, 0, (void *)SetCplcy, 0, (void *)RevokeCplcy, 0, (void *)UpdateCptn__FP4CPTNP6CPDEFIP3JOYf, 0, (void *)ResetCplcy, 0, 0};
+void *D_002DB858[18] = {0, 0, 0, (void *)ResetFollowCameraController, 0, (void *)ActivateFollowCameraController, 0, (void *)DeactivateFollowCameraController, 0, (void *)SetCplcy, 0, (void *)RevokeCplcy, 0, (void *)UpdateCptn, 0, (void *)ResetCplcy, 0, 0};

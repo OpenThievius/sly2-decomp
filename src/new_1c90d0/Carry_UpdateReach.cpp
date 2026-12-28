@@ -11,6 +11,7 @@
 #include "carrypart.h"
 #include "carrythrow.h"
 #include "types.h"
+void FixStepAngularVelocity(STEP *pstep);
 struct ASEGBL;
 struct LOOKATGOAL;
 struct CONSTR;
@@ -31,7 +32,7 @@ void SetAct1Target(LOOKATGOAL *plookat, QW pos);
 void SeekAsega(ASEGA *, int, float, float);
 void ReblendAsegbl(ASEGBL *pasegbl);
 void SetStepRadTargetDir(STEP *pstep, QW delta);
-void FixStepAngularVelocity__FP4STEP(void *);
+
 }
 
 /* The reach's update: aims the two animations at the target, picks how far along their curves and how to weigh them, and turns the player toward it */
@@ -94,5 +95,5 @@ extern "C" void Carry_UpdateReach(CARRYPART *pcarry)
     QW target = posTarget.q;
     QW posJt = PosLoWorld((LO *)pcarry->pjt);
     SetStepRadTargetDir(pcarry->pjt, VectorSub(target, posJt));
-    FixStepAngularVelocity__FP4STEP(pcarry->pjt);
+    FixStepAngularVelocity(pcarry->pjt);
 }

@@ -7,6 +7,7 @@
 #include "sma.h"
 #include "xmg.h"
 #include "xp.h"
+float GLimitAbs(float value, float limit);
 struct SM;
 struct ACTADJ;
 struct ALO;
@@ -30,7 +31,7 @@ struct JTSTANDVIEW {
 extern "C" {
 int func_001430C8(JT *);
 void SetSmaMask(SMA *psma, s32 mask);
-float GLimitAbs__Fff(float, float);
+
 struct STEP;
 void SetStepRadTarget(STEP *pstep, float rad);
 void SeekSma(SMA *psma, int oid);
@@ -45,7 +46,7 @@ void UpdateJtStand(JT *jt)
         SO *psoGround = ((XP *)jt->psoSurface)->axpd[1].pso;
         union { QW q; float f[4]; } spin;
         spin.q = psoGround->Slot34();
-        spin.f[2] = GLimitAbs__Fff(spin.f[2], 10.0f);
+        spin.f[2] = GLimitAbs(spin.f[2], 10.0f);
         SetStepRadTarget(jt, jt->radHeading + spin.f[2] * g_2dded0.dt);
     }
     if (view->leftAdj) {

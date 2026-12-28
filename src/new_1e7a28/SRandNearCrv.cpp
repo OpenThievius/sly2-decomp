@@ -3,21 +3,13 @@
 #include "crv.h"
 #include "lm.h"
 #include "ps2inline.h"
+#include "gmath.h"
 
 extern "C" {
 f32 SMaxCrv(struct CRV *crv);
 float SWrapCrv(CRV *crv, float s);
 float GRandInRange(float, float);
 extern int g_2c3650;
-}
-
-static inline float GLimit(float g, float gMin, float gMax)
-{
-    if (g < gMin)
-        return gMin;
-    if (gMax < g)
-        return gMax;
-    return g;
 }
 
 /* a random arc length within `ds` of `s` on the curve. g_2c3650 picks the spread: uniform (0), towards the middle (1),

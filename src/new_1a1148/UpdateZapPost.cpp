@@ -29,17 +29,6 @@ static const float PI = 3.1415927f;
 static const float PULSE_RATE = 10.0f;    /* radians per second */
 static const float DT_LAND_MIN = 0.25f;   /* a surface ends the knockback only after this long */
 
-static inline float GLimitLm(LM *plm, float g)
-{
-    float lo = plm->gMin;
-    float hi = plm->gMax;
-    if (g < lo)
-        return lo;
-    if (hi < g)
-        return hi;
-    return g;
-}
-
 /* fades and pulses the player's alpha while a flash is on */
 static inline void UpdateZapFlash(JTZAP *pzap)
 {
@@ -58,8 +47,8 @@ static inline void UpdateZapFlash(JTZAP *pzap)
         uFade = 0.0f;
     }
     float cosine = cosf((g_2dded0.t - pzap->tPulseStart) * PULSE_RATE);
-    float alpha = GLimitLm(&g_2bbb60, D_002BFAA0.g0 + uFade * (D_002BFAA0.g1 + uFade * D_002BFAA0.g2));
-    float pulse = GLimitLm(&g_2bbb60, D_002BFAB0.g0 + cosine * (D_002BFAB0.g1 + cosine * D_002BFAB0.g2));
+    float alpha = GLimitToLm(&g_2bbb60, D_002BFAA0.g0 + uFade * (D_002BFAA0.g1 + uFade * D_002BFAA0.g2));
+    float pulse = GLimitToLm(&g_2bbb60, D_002BFAB0.g0 + cosine * (D_002BFAB0.g1 + cosine * D_002BFAB0.g2));
     ((JTALPHA *)pzap->pjt)->alpha = alpha * pulse;
 }
 
