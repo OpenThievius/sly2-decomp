@@ -260,7 +260,6 @@ extern TCLIST B_003E0E80;
 
 extern SW B_003DD490;
 
-extern "C" char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
 
 extern "C" void InsertSlEntryAfter(SL *psl, void *pv, void *pvNew);
 

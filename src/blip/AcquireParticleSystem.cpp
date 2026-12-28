@@ -2,12 +2,12 @@
 #include "sly2.h"
 #include "blip.h"
 #include "factory.h"
+#include "slotheaps.h"
 extern char D_002CB5D8; /* BLIPG's vtable: game data, so it is stored as a pointer */
 
 #define CLASS_ID_BLIPG 0x1C
 extern "C" {
 struct SLOTHEAP;
-char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
 struct SL;
 struct SW;
 SL *PdlFromSwCid(SW *psw, s32 cid);

@@ -14,6 +14,7 @@
 #include "types.h"
 #include "guard.h"
 #include "goalstack.h"
+#include "goaltarget.h"
 #ifdef __cplusplus
 #include "goal.h"
 #endif
@@ -40,14 +41,7 @@ struct JOY;
 
 /* The goal stack, embedded in STEP at 0x26C (STEP::goalstack): GOALSTACK, include/goalstack.h */
 
-/* A place a goal goes to or stands at, 0x20 bytes: func_001C1EC0 resolves it to a position (the curve's closest point to a given
-   position, else the object's world position, else pos); func_002562A8 initializes one, SetGoalTarget hands one to a goal. */
-struct GOALTARGET {
-    /* 0x0 */ void *pcrv;   /* func_001C1EC0 (the curve it searches, when set); func_0017D8A8 clears it */
-    /* 0x4 */ void *plo;    /* func_001C1EC0 (its object's world position, when no curve) */
-    u8 unknown_0x8[0x8];
-    /* 0x10 */ QW pos;      /* func_001C1EC0 (a fixed position); SetSearchState, func_0017C928 fill it */
-};
+/* GOALTARGET, a place a goal goes to or stands at (SetGoalTarget hands one to a goal): goaltarget.h */
 
 /* The route a GoalFollowRoute walks: SetState (kind, waypoints), NextWaypoint (the count) */
 struct ROUTE {

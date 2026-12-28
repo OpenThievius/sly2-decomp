@@ -924,7 +924,6 @@ extern "C" void PrependMqList(void *unused, XP *pList, XP **ppHead)
     }
 }
 
-extern "C" char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
 
 XP *CloneMqList(SW *psw, XP *src)
 {

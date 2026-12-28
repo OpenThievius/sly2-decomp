@@ -7,9 +7,9 @@
 #include "oxa.h"
 #include "geom.h"
 #include "xp.h"
+#include "slotheaps.h"
 union VU_SCALE { QW q; float g[4]; };
 extern "C" {
-char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
 struct XF;
 QW ConvertXfPos(XF *pxfFrom, XF *pxfTo, QW pos);
 extern float D_FLT_002BFD30;

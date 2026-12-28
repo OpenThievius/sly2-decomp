@@ -12,7 +12,6 @@ extern "C" {
 GOAL *func_00205438(STEP *, int);
 struct LO;
 s128 PosLoWorld(LO *plo);
-QW func_001C1EC0(GOALTARGET *, QW);
 void MeasureCrv(CRV *);
 void GoalFollowCrv_SetCrv(GOALFOLLOWCRV *, CRV *, int);
 void func_0017E628(GOALFOLLOWROUTE *);

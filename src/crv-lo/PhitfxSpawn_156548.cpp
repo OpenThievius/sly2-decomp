@@ -3,10 +3,10 @@
 #include "sw.h"
 #include "hitfx.h"
 #include "basicvptr.h"
+#include "slotheaps.h"
 extern "C" SW B_003DD490;
 extern "C" char D_002CE2B8;
 #include "basichold.h"
-extern "C" char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
 struct DL;
 void AppendDlEntry(DL *pdl, void *pv);
 struct CFrame;

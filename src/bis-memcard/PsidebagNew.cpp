@@ -9,7 +9,6 @@ extern SW B_003DD490;
 static const unsigned CCHUNK_BEFORE_COLLECT = 4;
 
 extern "C" {
-char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
 struct Gc;
 void CGc_Collect(Gc *gc);
 void *InitSidebagNode(void *);

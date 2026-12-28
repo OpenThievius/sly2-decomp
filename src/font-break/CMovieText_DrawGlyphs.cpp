@@ -5,10 +5,10 @@
 #include "cmovietext.h"
 #include "shapecharacter.h"
 #include "drawentry.h"
+#include "fbfont.h"
 extern "C" {
 unsigned char ReadMovieTextChar(CMOVIETEXT *text);
 void RewindMovieText(CMOVIETEXT *, u8 *);
-float DxFromFontCh(void *, int);
 void EmitGlyphDma(SHAPECHARACTER *, MATRIX4 *, SHAPEPARAM *, int);
 DRAWENTRY *AddDrawEntry();
 SHAPECHARACTER *PglyphFromFontCh(void *, int);

@@ -5,6 +5,7 @@
 #include "so.h"
 #include "dl.h"
 #include "wkr.h"
+#include "slotheaps.h"
 #ifndef __mips__
 #include "sw.h"
 extern SW B_003DD490;
@@ -15,7 +16,6 @@ void AppendDlEntry(DL *pdl, void *pv);
 extern "C" {
 SO *func_001A5BF0(LO *);
 int GrficFromAlo(SO *, int);
-char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
 void ClearDle__FP3DLE(DLE *);
 #ifdef __mips__
 extern SLOTHEAP B_003E15A8;

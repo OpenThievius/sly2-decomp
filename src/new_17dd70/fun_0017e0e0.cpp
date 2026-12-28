@@ -15,7 +15,6 @@ extern "C" {
 struct LO;
 s128 PosLoWorld(LO *plo);
 float atan2f(float, float);
-QW func_001C1EC0(GOALTARGET *, QW);
 QW ComputePolarOffset(float, float, float);
 void func_002562A8(GOALTARGET *);
 void SetGoalTarget(GOALGOTO *pgoal, GOALTARGET *ptarget);

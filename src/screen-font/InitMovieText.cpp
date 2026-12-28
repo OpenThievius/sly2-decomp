@@ -33,10 +33,10 @@ CMOVIETEXT *InitMovieText(CMOVIETEXT *movieText, int text, float scale)
     movieText->verticalJustify = TEXT_JUSTIFY_CENTER;
     movieText->order = DEFAULT_ORDER;
     movieText->lineHeight = scale * FONT_GLYPH_UNITS;
-    u8 *font = ((MOVIEFONT *)B_003DD490.pfont)->characters;
-    movieText->baseFont = font;
-    movieText->font = font;
-    movieText->markupFont = ((MOVIEFONT *)B_003DD490.pfont)->characters + MOVIE_CHARACTER_BYTES;
+    u8 *font = ((MOVIEFONTSET *)B_003DD490.pfont)->characters;
+    movieText->baseFont = (MOVIEFONT *)font;
+    movieText->font = (MOVIEFONT *)font;
+    movieText->markupFont = (MOVIEFONT *)(((MOVIEFONTSET *)B_003DD490.pfont)->characters + MOVIE_CHARACTER_BYTES);
     movieText->baseColorWord = DEFAULT_COLOR;
     movieText->baseAddColor.q = g_2a2e10;
     movieText->baseMulColor.q = g_2a2e20;

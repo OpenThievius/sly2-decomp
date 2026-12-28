@@ -1,4 +1,5 @@
 #include "types.h"
+#include "slotheaps.h"
 #ifndef __mips__
 #include "sw.h"
 extern SW B_003DD490;
@@ -17,7 +18,6 @@ extern char B_003E12D4;
 extern "C" {
 struct LO;
 s128 PosLoWorld(LO *plo);
-void *PvAllocSlotheapImpl(void *);
 }
 
 /* Gives an object with the flag bits 32 or 33 shared render options: those an ancestor already has, or new ones made at the first
@@ -35,7 +35,7 @@ extern "C" void func_001F2500(SO *pso)
                 grfso = psoWalk->grfso;
             }
             if (psoParent == 0 || (((s32)grfso << 8) >> 28) == 1) {
-                RO *proNew = (RO *)PvAllocSlotheapImpl(&B_003E12D4);
+                RO *proNew = (RO *)PvAllocSlotheapImpl((SLOTHEAP *)&B_003E12D4);
                 psoWalk->field_0x134 = proNew;
                 pso->field_0x134 = proNew;
                 proNew->ppos = &psoWalk->pxfRoot->matWorld.row[3];

@@ -3,7 +3,6 @@
 #include "goal.h"
 #include "goals.h"
 extern "C" int FGoalAnimDone(void *);
-extern "C" int func_001C1FA0(void *, STEPGUARD *, float);
 extern "C" void func_0017E9B0(GOALSNAPTOPOINT *);
 void func_0017E918(GOALSNAPTOPOINT *pgoal)
 {

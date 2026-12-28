@@ -10,7 +10,6 @@ extern SW B_003DD490;
 extern "C" {
 struct LO;
 s128 PosLoWorld(LO *plo);
-QW func_001C1EC0(void *, QW);
 PATHZONE *PpathzoneFindPos(QW, int);
 int CpzlinkFindPath(void *, void *, QW, int, int, PZLINK **);
 int FFindPathzoneClosestPoint(PATHZONE *, QW, QW *, int);

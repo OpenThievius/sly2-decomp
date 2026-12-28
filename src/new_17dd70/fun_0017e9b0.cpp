@@ -7,7 +7,6 @@ extern "C" {
 void Goal_Pop(GOAL **);
 struct LO;
 s128 PosLoWorld(LO *plo);
-QW func_001C1EC0(GOALTARGET *, QW);
 int FFindSurfaceAlongUp(float sStart, float sEnd, QW *ppos, s64 fSteepOk, void *pfnFilter);
 int func_0017D608(QW *);
 GOAL *func_00205438(STEP *, int);

@@ -1,4 +1,5 @@
 #include "types.h"
+#include "slotheaps.h"
 #ifdef __mips__
 #include "bytes8.h"
 #include "sw.h"
@@ -6,7 +7,6 @@ struct CB { int plo; BYTES8 pmf; int nArg; CB *pnext; };
 extern "C" {
 struct SL;
 void AppendSlEntry(SL *psl, void *pv);
-char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
 void QueueSwCallback(SW *psw, int plo, s64 pmf, int nArg) {
     CB *pcb = (CB *)PvAllocSlotheapImpl(&psw->slotheapCb);
     pcb->plo = plo;
@@ -22,7 +22,6 @@ void QueueSwCallback(SW *psw, int plo, s64 pmf, int nArg) {
 extern "C" {
 struct SL;
 void AppendSlEntry(SL *psl, void *pv);
-char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
 void QueueSwCallback(SW *psw, void *plo, PMFARG pmf, int nArg)
 {
     CB *pcb = (CB *)PvAllocSlotheapImpl(&psw->slotheapCb);

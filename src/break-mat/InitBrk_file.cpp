@@ -413,7 +413,6 @@ void UpdateSoBounds_thunk(void) {
 }
 
 extern "C" {
-char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
 
 XA *PxaAllocSw(SW *psw) {
     return (XA *)PvAllocSlotheapImpl(&psw->slotheapXa);

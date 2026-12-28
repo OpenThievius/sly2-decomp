@@ -2,19 +2,19 @@
 /* BASIC and LO, the roots of the game's object classes.
 
    Retail's class table (0x2BAAE8, config/recovered/class_diff.tsv) gives each class its parent, size and vtable: class 0
-   (0x10 bytes) is the root, class 2 (0x50 bytes, 48 slots) is LO. g++ 2.95 puts the vtable pointer after the own fields of
-   the first class that declares a virtual, and retail reads it at 0xC: so BASIC has 0xC bytes of fields and declares the
-   first virtuals. Class 155, the other branch from the root, shares slots 1, 2, 4 and 5 with LO and overrides 3 and 6, so
-   slots 1 to 6 are BASIC's. A vtable entry is 8 bytes (delta, index, function); slot n sits at 8 * n, after the type-info
-   entry, so the virtuals are declared here in slot order and their order must not change.
+   (0x10 bytes) is the root, class 2 (0x50 bytes, 48 slots) is LO. The vtable pointer sits after the own fields of the first
+   class that declares a virtual, and is read at 0xC: so BASIC has 0xC bytes of fields and declares the first virtuals. Class
+   155, the other branch from the root, shares slots 1, 2, 4 and 5 with LO and overrides 3 and 6, so slots 1 to 6 are BASIC's. A
+   vtable entry is 8 bytes (delta, index, function); slot n sits at 8 * n, after the type-info entry, so the virtuals are
+   declared here in slot order and their order must not change.
 
    A virtual is named after the function retail puts in its slot (the base class's, then the first override with a name),
-   without the class in the name; Slot<n> where none has a name yet. A signature is written only where a matched caller
-   shows it; the others are `void ()` placeholders.
+   without the class in the name; Slot<n> where none has a name yet. A signature is written only where a caller shows it; the
+   others are `void ()` placeholders.
 
-   A field is here when a matched function reads it at that offset, and no matched function reads the offset as another type.
-   One reader is enough when it is a method of the class (its vtable holds it) or the class is otherwise certain; two are
-   needed when the class of the object is only a guess from a local struct's name. The readers are listed. C++ only. */
+   A field is here when a function reads it at that offset, and no function reads the offset as another type. One reader is
+   enough when it is a method of the class (its vtable holds it) or the class is otherwise certain; two are needed when the
+   class of the object is only a guess from a local struct's name. The readers are listed. C++ only. */
 #ifndef SLY2_LO_H
 #define SLY2_LO_H
 #ifndef __cplusplus
@@ -57,7 +57,7 @@ struct BASIC {
    0x8 to -1 and initialises a list at 0x18; an LO points at its own (LO::pscope), which PloFindSwObject takes in its place. */
 struct SCOPE {
     /* 0x0 */ s32 field_0x0;           /* AllocSwBuffers sets it to -1 on the world's default scope */
-    /* 0x4 */ struct SCOPE *pscopeParent; /* the clone path's parent scope: func_001A6260, FLoHasOid (walk it), CLo_Clone, PcnodeFindOrAddClonePath (its CNODE) */
+    /* 0x4 */ struct SCOPE *pscopeParent; /* the clone path's parent scope: func_001A6260, FLoHasOid (walk it), CLo_Clone, PcnodeFindOrAddClonePath */
     /* 0x8 */ s32 field_0x8;           /* AllocSwBuffers sets it to -1; FLoHasOid compares it with an object id */
     /* 0xC */ struct SCOPE *pscopeNextOid; /* the next scope in its chain of the world's second oid table (SW::field_0x1838,
                                           InitSl ibSle 0xC in Sw_Construct): CploFindSwObjects walks it; CLo_Clone clears it
@@ -69,6 +69,9 @@ struct SCOPE {
                                           AllocSwBuffers starts with InitSl (item size 0x14) */
     /* 0x24 */ s32 field_0x24;         /* InitCloneSets sets it to 1 on each clone's scope */
 };
+
+/* Follows the path of clone ids down from pscopeParent as far as it exists, adds the missing scopes and returns the last one. */
+extern "C" struct SCOPE *PcnodeFindOrAddClonePath(struct SCOPE *pscopeParent, int count, const int *acloneid);
 
 /* LO::grfo bits */
 #define LO_GRFO_REMOVED (1UL << 56)      /* RemoveLo sets it, AddLo clears it */

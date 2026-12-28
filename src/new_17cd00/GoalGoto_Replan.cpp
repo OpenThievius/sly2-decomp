@@ -17,7 +17,6 @@ void func_0017D8A8(GOALGOTO *);
 void func_002562A8(GOALTARGET *);
 struct LO;
 s128 PosLoWorld(LO *plo);
-QW func_001C1EC0(void *, QW);
 void FindClosestPointOnSegment(QW, QW, QW, VECTOR *, float *, float *);
 int FFindPathzoneCrv(PATHZONE *, QW, QW, CRV *);
 void MeasureCrv(CRV *);
@@ -47,7 +46,7 @@ extern "C" void GoalGoto_Replan(GOALGOTO *goal)
         state = GOALGOTOSTATE_FollowPath;
     } else {
         PZLINK *link = goal->apzlink[0];
-        target = *(GOALTARGET *)&link->atarget[0];
+        target = link->atarget[0];
         state = GOALGOTOSTATE_FollowToLink;
         if (link->field_0x120 == 0) {
             QW posGuard = PosLoWorld(goal->pstep);

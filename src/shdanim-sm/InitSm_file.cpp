@@ -255,7 +255,6 @@ extern "C" SMAHEAP B_003E126C;
 #endif
 
 extern "C" char D_002D9768[];
-extern "C" char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
 
 void AppendDlEntry(DL *pdl, void *pv);
 

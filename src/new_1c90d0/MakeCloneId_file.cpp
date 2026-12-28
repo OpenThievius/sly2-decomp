@@ -63,21 +63,10 @@ extern "C" s32 OidFromCloneId(s32 cloneid) {
     return set->aoidClone[IcloneFromCloneId_1C9968(cloneid)];
 }
 
-/* a node of the clone path tree: the same record as SCOPE (lo.h) */
-struct CNODE {
-    int cloneid;
-    CNODE *pcnodeParent;
-    int oid;
-    CNODE *pcnodeNextOid;
-    LO *plo;
-    CNODE *pcnodeNext;
-    SL slChild;
-    int field_0x24;
-};
 #ifdef __mips__
-#define CNODE_NEXT_OFFSET 0x14
+#define SCOPE_NEXT_SIBLING_OFFSET 0x14
 #else
-#define CNODE_NEXT_OFFSET ((int)__builtin_offsetof(CNODE, pcnodeNext))
+#define SCOPE_NEXT_SIBLING_OFFSET ((int)__builtin_offsetof(SCOPE, pscopeNextSibling))
 #endif
 
 extern "C" void *AllocateZeroedFrontMemory_1C99D8(ALLOCREQ *preq);
@@ -93,13 +82,13 @@ extern "C" void AppendSlEntry(SL *psl, void *pv);
 extern "C" SW B_003DD490;
 
 /* Follows the path of clone ids down from pcnodeParent as far as it exists, adds the missing nodes and returns the last one */
-CNODE *PcnodeFindOrAddClonePath(CNODE *pcnodeParent, int count, const int *acloneid)
+extern "C" SCOPE *PcnodeFindOrAddClonePath(SCOPE *pcnodeParent, int count, const int *acloneid)
 {
-    CNODE *pcnode;
+    SCOPE *pcnode;
 nextLevel:
-    pcnode = (CNODE *)pcnodeParent->slChild.pvFirst;
+    pcnode = (SCOPE *)((SL *)pcnodeParent->sl)->pvFirst;
     while (pcnode != 0) {
-        if (pcnode->cloneid == acloneid[0]) {
+        if (pcnode->field_0x0 == acloneid[0]) {
             pcnodeParent = pcnode;
             if (count == 1)
                 return pcnode;
@@ -107,22 +96,22 @@ nextLevel:
             acloneid += 1;
             goto nextLevel;
         }
-        pcnode = pcnode->pcnodeNext;
+        pcnode = pcnode->pscopeNextSibling;
     }
     ALLOCREQ req;
-    req.cb = count * sizeof(CNODE);
+    req.cb = count * sizeof(SCOPE);
     req.cbAlign = 0x10;
-    CNODE *acnode = (CNODE *)AllocateZeroedFrontMemory_1C99D8(&req);
-    CNODE *pcnodeLast = pcnodeParent;
+    SCOPE *acnode = (SCOPE *)AllocateZeroedFrontMemory_1C99D8(&req);
+    SCOPE *pcnodeLast = pcnodeParent;
     for (int index = 0; index < count; index++) {
         pcnode = &acnode[index];
-        InitSl(&pcnode->slChild, CNODE_NEXT_OFFSET);
+        InitSl((SL *)pcnode->sl, SCOPE_NEXT_SIBLING_OFFSET);
         int cloneid = acloneid[index];
-        pcnode->cloneid = cloneid;
-        pcnode->oid = OidFromCloneId_1C99D8(cloneid);
-        AppendSlEntry(func_0015E3C0(&B_003DD490, pcnode->oid), pcnode);
-        pcnode->pcnodeParent = pcnodeLast;
-        AppendSlEntry(&pcnodeLast->slChild, pcnode);
+        pcnode->field_0x0 = cloneid;
+        pcnode->field_0x8 = OidFromCloneId_1C99D8(cloneid);
+        AppendSlEntry(func_0015E3C0(&B_003DD490, pcnode->field_0x8), pcnode);
+        pcnode->pscopeParent = pcnodeLast;
+        AppendSlEntry((SL *)pcnodeLast->sl, pcnode);
         pcnodeLast = pcnode;
     }
     return pcnode;
@@ -179,7 +168,6 @@ extern "C" PLOARRAY *InitPloarray(PLOARRAY *);
 struct SINK;
 extern "C" void InstantiateClone(SW *, int, void *, XF *, int, MATRIX4 *, PLOARRAY *);
 
-extern "C" SCOPE *PcnodeFindOrAddClonePath(SCOPE *, int, int *);
 
 extern "C" int CploFindSwObjects(SW *, int, int, int, SCOPE *, int, LO **);
 
@@ -315,7 +303,6 @@ extern "C" void func_001C9B08(SW *psw, void *paloParent, int cid, int oid, int i
     }
 }
 
-extern "C" SCOPE *PcnodeFindOrAddClonePath(SCOPE *pcnodeParent, int count, int *acloneid);
 
 extern "C" void LO_SetCloneId(LO *plo, int cloneid, int grf)
 {

@@ -5,7 +5,6 @@
 #include "splicenodes.h"
 extern SW B_003DD490;
 extern "C" {
-char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
 struct Gc;
 void CGc_Collect(Gc *gc);
 void *InitFrameNode(void *);

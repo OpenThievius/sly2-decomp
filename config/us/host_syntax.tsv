@@ -223,7 +223,7 @@ src/break-text/InitTarget_file.cpp	ok
 src/break-text/break_text_21c820.cpp	fail	expected expression
 src/break/InitFragile_file.cpp	ok	
 src/brx/LoadOptionsFromBrx__FPvP14BufferedStream.cpp	ok	
-src/bsp/CloneBspc_file.cpp	fail	cast from pointer to smaller type 's32' (aka 'int') loses information
+src/bsp/CloneBspc_file.cpp	ok	
 src/bsp/PcgtPointInCbspQuick_file.cpp	ok	
 src/button-alarm/AddBtnAseg.c	ok	
 src/button-alarm/AddBtnOffAseg.c	ok	
@@ -292,7 +292,7 @@ src/cm-tn/InitCplcy.c	ok
 src/cm-tn/cm_tn_14fac8.cpp	ok	
 src/cnvo-steppipe/InitJtPipe.cpp	ok	
 src/cnvo-steppipe/PostJtLoadPipe.cpp	ok	
-src/cnvo-steppipe/bevy_player_p15_binoc_default_file.cpp	fail	conflicting types for 'func_0019D948'
+src/cnvo-steppipe/bevy_player_p15_binoc_default_file.cpp	ok	
 src/coin/InitCoin__FP4COIN.cpp	ok	
 src/coin/InitHub_file.cpp	ok	
 src/crout-dl/InitSl_file.cpp	ok	
@@ -567,7 +567,7 @@ src/gs/PqwVifsBitmapUpload__Fi.cpp	ok
 src/hide-puffer/GoalAnimLeap_Deactivate.cpp	ok	
 src/hide-puffer/GoalAnimLeap_FHandleMessage.cpp	ok	
 src/hide-puffer/GoalAnimLeap_SetState.cpp	ok	
-src/hide-puffer/GoalAnimLeap_Update.cpp	ok	
+src/hide-puffer/GoalAnimLeap_Update.cpp	fail	cast from pointer to smaller type 'int' loses information
 src/hide-puffer/GoalFlinch_SetState.cpp	ok	
 src/hide-puffer/GoalFollowCrvAnim_SetState.cpp	ok	
 src/hide-puffer/GoalFollowCrvAnim_Update.cpp	ok	
@@ -901,7 +901,7 @@ src/mpeg-memcard/StartMurrayLiftGuard.cpp	ok
 src/mpeg-memcard/StartMurrayThrow.cpp	ok	
 src/mpeg-memcard/StepStgSwitch.cpp	ok	
 src/mpeg-memcard/ThrowMurrayObject.cpp	ok	
-src/mpeg-memcard/UpdateMurray.cpp	fail	cast from pointer to smaller type 'int' loses information
+src/mpeg-memcard/UpdateMurray.cpp	ok	
 src/mpeg-memcard/UpdateMurrayActive.cpp	ok	
 src/mpeg-memcard/UpdateMurrayAttack.cpp	ok	
 src/mpeg-memcard/UpdateMurrayBinoc.cpp	ok	
@@ -2036,7 +2036,7 @@ src/new_1715f0/GoalBrain_Activate.cpp	ok
 src/new_1715f0/GoalBrain_ChooseNextCommand.cpp	ok	
 src/new_1715f0/GoalBrain_FCmdEqual.cpp	ok	
 src/new_1715f0/GoalBrain_FGotoTargetInWorld.cpp	ok	
-src/new_1715f0/GoalBrain_FHandleMessage.cpp	fail	cast from pointer to smaller type 'int' loses information
+src/new_1715f0/GoalBrain_FHandleMessage.cpp	ok	
 src/new_1715f0/GoalBrain_Init.cpp	ok	
 src/new_1715f0/GoalBrain_SetCommand.cpp	ok	
 src/new_1715f0/GoalBrain_Update.cpp	ok	
@@ -2417,7 +2417,7 @@ src/new_1ed1a8/FilterColorRgba8_1ed278.cpp	ok
 src/new_1ed1a8/GreyColor_1ed2d8.cpp	ok	
 src/new_1ed1a8/new_1ed1a8_1ed3a8.c	fail	incompatible integer to pointer conversion assigning to 's32 *' (aka 'int *') from 'int' [-Wint-conversion]
 src/new_1ed1a8/new_1ed1a8_1ed7a8.cpp	ok	
-src/new_1f88d8/SolveSw_file.cpp	fail	cast from pointer to smaller type 'int' loses information
+src/new_1f88d8/SolveSw_file.cpp	ok	
 src/new_1fbf20/AMB_AddRef.c	ok	
 src/new_1fbf20/AMB_Release.cpp	ok	
 src/new_1fbf20/AddAmbSlotSource.cpp	ok	
@@ -2794,7 +2794,7 @@ src/rip-rumble/fun_001d4d00.c	ok
 src/rip-rumble/fun_001d4d18.c	ok	
 src/rip/AddEffectListener.cpp	ok	
 src/rip/AddRipRef__FP3RIP.c	ok	
-src/rip/AttachHitMarkEffect.cpp	fail	cast from pointer to smaller type 's32' (aka 'int') loses information
+src/rip/AttachHitMarkEffect.cpp	ok	
 src/rip/CollideEffects.cpp	ok	
 src/rip/ConstructEffectOfKind.cpp	ok	
 src/rip/CopyBoundsToContactRecord.cpp	ok	
@@ -3207,7 +3207,7 @@ src/sdk/fun_0024a908.c	ok
 src/sdk/fun_0024ac10.c	ok	
 src/sdk/fun_0024acd8.c	ok	
 src/sdk/fun_0024ae90.cpp	ok	
-src/sdk/fun_0024b148.c	fail	incompatible function pointer types assigning to 's32 (*)(void *, s32 *, s32)' (aka 'int (*)(void *, int *, in
+src/sdk/fun_0024b148.c	ok	
 src/sdk/fun_0024b2b8.c	ok	
 src/sdk/fun_0024b530.cpp	ok	
 src/sdk/fun_0024b590.cpp	ok	
@@ -3908,7 +3908,7 @@ src/step-rwm/HandleStepguardMessage.cpp	ok
 src/step-rwm/IndexOfAlertGuard.cpp	ok	
 src/step-rwm/InitAlert.cpp	ok	
 src/step-rwm/InitGuard.cpp	ok	
-src/step-rwm/NCompareHitfxForGuard.cpp	fail	cast from pointer to smaller type 'unsigned int' loses information
+src/step-rwm/NCompareHitfxForGuard.cpp	ok	
 src/step-rwm/OnGuardAdd.cpp	ok	
 src/step-rwm/OnGuardRemove.cpp	ok	
 src/step-rwm/PguardanimBestMatch.cpp	ok	
@@ -4042,7 +4042,7 @@ src/steprun-stream/FGuardOffGround.cpp	ok
 src/steprun-stream/FJumperDone.c	ok	
 src/steprun-stream/HandleJumperMessage.cpp	ok	
 src/steprun-stream/InitJumper.cpp	ok	
-src/steprun-stream/LoadDirAnimSet.cpp	fail	cast from pointer to smaller type 'int' loses information
+src/steprun-stream/LoadDirAnimSet.cpp	ok	
 src/steprun-stream/LoadJumpAnim.cpp	ok	
 src/steprun-stream/ResetRunBlendFootsteps.cpp	ok	
 src/steprun-stream/SetFallCheckState_file.cpp	ok	

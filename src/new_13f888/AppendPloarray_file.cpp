@@ -99,7 +99,6 @@ public:
     virtual void Append(int cplo, LO **aplo);
 };
 
-extern "C" SCOPE *PcnodeFindOrAddClonePath(SCOPE *pscope, int c, int *acloneid);
 
 extern "C" LO *PloNew(int cid, LO *ploParent, int oid, int isplice);
 

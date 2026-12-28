@@ -2,11 +2,11 @@
 #include "types.h"
 #include "rip.h"
 #include "sw.h"
+#include "slotheaps.h"
 void AddRipRef(RIP *);
 void AppendDlEntry(DL *pdl, void *pv);
 extern "C" {
 RIPG *PripgNew(void *, int);
-char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
 RIP *ConstructEffectOfKind(void *, int);
 struct DL;
 extern char B_003DD490[];

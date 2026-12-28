@@ -4,7 +4,6 @@
 #include "sw.h"
 extern SW B_003DD490;
 extern "C" {
-char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
 struct Gc;
 void CGc_Collect(Gc *gc);
 void *func_002560C8(void *);

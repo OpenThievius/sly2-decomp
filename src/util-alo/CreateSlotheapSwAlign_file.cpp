@@ -10,7 +10,7 @@
 #include "m2c_macros.h"
 #include "include_asm.h"
 
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign) {
+extern "C" SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign) {
     pslotheap->cb = cb;
     pslotheap->c = cslot;
     pslotheap->cbAlign = cbAlign;
@@ -21,7 +21,7 @@ SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAl
 extern "C" char *PvAllocSwImpl__Fi(ALLOCREQ *);
 
 // Takes a zeroed slot, getting a new block of slots from the world heap when none is free.
-char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap)
+extern "C" char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap)
 {
     if (!pslotheap->pslotFree) {
         ALLOCREQ req;
@@ -42,7 +42,7 @@ char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap)
     return slot;
 }
 
-void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv) {
+extern "C" void FreeSlotheapPv(SLOTHEAP *pslotheap, void *pv) {
     pslotheap->cslotUsed -= 1;
     *(void **)pv = pslotheap->pslotFree;
     pslotheap->pslotFree = pv;

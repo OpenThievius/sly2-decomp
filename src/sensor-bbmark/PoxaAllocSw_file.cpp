@@ -17,7 +17,6 @@ struct OBR { int obrf; OXA *poxa; f32 *ps; };
 #define OBR_MIN 0
 #define OBR_MAX 1
 
-extern "C" char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
 
 struct DL;
 extern "C" void InitDl__FP2DLi(DL *pdl, s32 ibDle);

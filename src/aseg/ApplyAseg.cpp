@@ -5,9 +5,9 @@
 #include "sw.h"
 #include "sly2.h"
 #include "basicvptr.h"
+#include "slotheaps.h"
 extern SW B_003DD490;
 
-char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
 
 static inline float GFromClq(CLQ *pclq, float g) { return pclq->g0 + g * (pclq->g1 + g * pclq->g2); }
 static inline float GLimitLm(LM *plm, float g)

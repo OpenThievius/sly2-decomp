@@ -13,8 +13,16 @@ extern struct SLOTHEAP B_004520A8, B_004520D0, B_004520F8, B_00452120, B_0045214
 }
 #endif
 
-/* util-alo/CreateSlotheapSwAlign_file.cpp: sets up a heap of cslot slots of cb bytes per block; returns a slot to its heap */
+/* util-alo/CreateSlotheapSwAlign_file.cpp: sets up a heap of cslot slots of cb bytes per block; takes a zeroed slot; returns a slot
+   to its heap */
+#ifdef __cplusplus
+extern "C" {
+#endif
 struct SLOTHEAP *CreateSlotheapSwAlign(struct SLOTHEAP *pslotheap, s32 cb, s32 cslot, s32 cbAlign);
+char *PvAllocSlotheapImpl(struct SLOTHEAP *pslotheap);
 void FreeSlotheapPv(struct SLOTHEAP *pslotheap, void *pv);
+#ifdef __cplusplus
+}
+#endif
 
 #endif

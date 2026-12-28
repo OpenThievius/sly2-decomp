@@ -7,8 +7,6 @@
 #include "cref.h"
 #include "types.h"
 
-/* before crefboxes.h, so that its declaration of the same function takes this C linkage */
-extern "C" void *PvAllocSlotheapImpl(SLOTHEAP *);
 
 #include "crefboxes.h"
 

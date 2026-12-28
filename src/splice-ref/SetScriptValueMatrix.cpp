@@ -1,6 +1,5 @@
 #include "sly2.h"
 struct SLOTHEAP;
-extern "C" void *PvAllocSlotheapImpl(SLOTHEAP *); /* before crefboxes.h, which declares it without C linkage */
 #include "crefboxes.h"
 
 extern SLOTHEAP B_004521A0;

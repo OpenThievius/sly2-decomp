@@ -3249,7 +3249,6 @@ extern char B_003DD490_1E5AE0;
 
 extern char D_002D8C08;
 
-extern "C" char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
 
 extern "C" void *PloFindSwObject_thunk_1E5AE0(void *, int, int, int);
 

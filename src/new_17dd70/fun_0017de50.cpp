@@ -12,8 +12,6 @@ struct LO;
 s128 PosLoWorld(LO *plo);
 void func_0017E0E0(GOALFLEE *);
 void func_0017E278(GOALFLEE *, int);
-struct TARGETSLOT;
-QW func_001C1EC0(TARGETSLOT *target, QW pos);
 int func_001EF0A8(GOAL *);
 int func_00208B38(STEPGUARD *, void *);
 float func_00208BB0(void *pguard);
@@ -63,7 +61,7 @@ void func_0017DE50(GOALFLEE *pgoal)
     GOALGOTO *pgoto = (GOALGOTO *)pgoal->pgoalChild;
     if (g_2dded0.t - pgoal->tTarget > RO_002BE760) {
         int fPick = 0;
-        QW posTarget = func_001C1EC0((TARGETSLOT *)&pgoto->target, PosLoWorld(pgoal->pstep));
+        QW posTarget = func_001C1EC0(&pgoto->target, PosLoWorld(pgoal->pstep));
         if (LaneX(SqrtX(SquaredLengthXy(VectorSub(PosLoWorld(pgoal->pstep), posTarget)))) < RO_002BE764) {
             fPick = 1;
         } else {

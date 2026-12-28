@@ -1,8 +1,8 @@
 #include "sly2.h"
 #include "cmovietext.h"
+#include "fbfont.h"
 extern "C" void RewindMovieText(CMOVIETEXT *text, u8 *newText);
 extern "C" unsigned char ReadMovieTextChar(CMOVIETEXT *text);
-extern "C" float DxFromFontCh(void*, int);
 #ifdef __mips__
 static inline float GMax(float a, float b) { return a >? b; }
 #else

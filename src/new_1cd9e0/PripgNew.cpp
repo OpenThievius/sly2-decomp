@@ -2,7 +2,7 @@
 #include "sw.h"
 #include "factory.h"
 #include "rip.h"
-extern "C" char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
+#include "slotheaps.h"
 void *memset(void *, int, unsigned int);
 struct SL;
 extern "C" SL *PdlFromSwCid(SW *psw, s32 cid);

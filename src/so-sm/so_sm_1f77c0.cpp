@@ -526,7 +526,6 @@ extern SLOTHEAP B_003E15CC;
 
 extern char D_002CA2C0[];
 
-extern "C" char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
 
 void *memset(void *, int, unsigned int);
 

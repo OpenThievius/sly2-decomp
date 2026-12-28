@@ -1,7 +1,6 @@
 #include "stepguard.h"
 #include "goals.h"
 extern "C" int FGoalAnimDone(void *);
-extern "C" int func_001C1FA0(void *, STEPGUARD *, float);
 
 /* whether GoalSnapToPoint is done */
 int func_0017EAE8(GOALSNAPTOPOINT *pgoal) {
