@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* SHOPMENU, the shop menu object (retail's B_003DA150, constructed by ShopMenu_Construct on top of Menu_Construct): a MENU, and
-   GADGETDEF, one 0x20-byte row of the gadget table D_002BCD00, LOOTROW, one 12-byte row of the loot table D_002C3288. Fields from
-   the matched shop functions of src/game-stepguard/ (ShopMenu_BuildList, _InitPage, _Update, _Select, _IrowEnd, _UpdateBlot,
-   _SetPage, _SetDirection, GetShopRowName, GetShopRowPrice, func_001DCAB0; GetLootRowName, GetLootRowPrice, GetGadgetMenuText for the tables). C++. */
+   GADGETDEF, one 0x20-byte row of the gadget table D_002BCD00, LOOTROW, one 12-byte row of the loot table D_002C3288. Fields
+   from the shop functions of src/game-stepguard/ (ShopMenu_BuildList, _InitPage, _Update, _Select, _IrowEnd, _UpdateBlot,
+   _SetPage, _SetDirection, GetShopRowName, GetShopRowPrice, func_001DCAB0; GetLootRowName, GetLootRowPrice, GetGadgetMenuText
+   for the tables). C++. */
 #ifndef SLY2_SHOPMENU_H
 #define SLY2_SHOPMENU_H
 #include "types.h"

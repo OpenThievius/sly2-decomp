@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* PAUSEMENU: the pause menu object (retail's B_003D9ED0): a BASIC (the controller at 0x10) with a stack of pages. Shared by the module's matched sources
-   (src/smartguard-ac). C++ only. Names are ours, from what PauseMenu_* and func_001AF390 do. Page n of the stack lives at 0x28 + 0x1C * n; a push
-   increments depth, a pop decrements it. A page's blot is a BLOT (blot.h): PauseMenu_SetState selects its labels through the blot's select slot and
-   PauseMenu_Update hides it through the hide slot, as virtuals. */
+/* PAUSEMENU: the pause menu object (retail's B_003D9ED0): a BASIC (the controller at 0x10) with a stack of pages. Shared by the
+   module's sources (src/smartguard-ac). C++ only. Names are ours, from what PauseMenu_* and func_001AF390 do. Page n of the
+   stack lives at 0x28 + 0x1C * n; a push increments depth, a pop decrements it. A page's blot is a BLOT (blot.h):
+   PauseMenu_SetState selects its labels through the blot's select slot and PauseMenu_Update hides it through the hide slot, as
+   virtuals. */
 #ifndef SLY2_PAUSEMENU_H
 #define SLY2_PAUSEMENU_H
 #include "types.h"

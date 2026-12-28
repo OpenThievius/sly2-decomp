@@ -22,7 +22,7 @@ struct SO : LO {
     virtual void *PxfFromRef(int id);   /* 51: PxfFromAloRef; CSo_LoadFromBrx passes a shape id and keeps the result */
     virtual void Slot52(struct SO *psoBase, void *ppv); /* 52: CloneGlobset (0x16EA80: GLOBENTRY::pxf, the 0x50-byte records) and
                                         CSo_Clone (0x1F6068: pxfLinear, pxfAngular, pxfRoot) call it on the clone with the template and
-                                        the address of a pointer to carry over; retail sets $a1 and $a2 at both (drafts in nonmatching/) */
+                                        the address of a pointer to carry over; retail sets $a1 and $a2 at both */
     virtual struct OXA *PoxaAlloc();    /* 53: PoxaAllocSo; RecalcSoLocked keeps the result */
     virtual void Slot54(void *pso);     /* 54: func_001F5988; DiscardSoXps passes another SO or 0 */
     virtual void Slot55(void *pxp, int ixpd); /* 55: AdjustStepNewXp (STEP); PxpAdd calls it on the object of each side of a new contact pair, with the pair and the side's index (as RecalcSwXpMovement calls 56 and 57) */

@@ -1,7 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* AMB, an ambient sound emitter (0x70 bytes; NewEmitter allocates it, InitAmbBase and InitAmb build it). The local struct under
-   this name in each sound source (a vtable pointer after pad[0xC], a different slice of fields each time) is replaced by this one.
-   A field is here when a matched function reads it at that offset; readers listed. C++ only. */
+/* AMB, an ambient sound emitter (0x70 bytes; NewEmitter allocates it, InitAmbBase and InitAmb build it). A field is here when a
+   function reads it at that offset; readers listed. C++ only. */
 #ifndef SLY2_AMB_H
 #define SLY2_AMB_H
 #include "types.h"

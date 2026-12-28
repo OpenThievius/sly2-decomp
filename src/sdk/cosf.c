@@ -2,7 +2,7 @@
 extern int __ieee754_rem_pio2f(float x, float *y);
 extern float __kernel_cosf(float x, float y);
 extern float __kernel_sinf(float x, float y, int iy);
-static const float one = 1.0f; /* nothing reads it: retail keeps its word at 0x2AB8B4, between the constants of atanf and floorf */
+static const float one = 1.0f; /* nothing reads it: one of the library's constants, kept between those of atanf and floorf */
 float cosf(float x)
 {
     float y[2];

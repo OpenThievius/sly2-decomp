@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* DL, the game's intrusive doubly linked list. The type existed under this name: retail's
    mangled InitDl__FP2DLi, ClearDl__FP2DL, FIsDlEmpty__FP2DL and ClearDle__FP3DLE take a DL or a DLE. Names from the Sly 1
-   decompilation (source: sly1 include/dl.h, CC0; THIRD_PARTY_NOTICES.md); layout from Sly 2's own matched code:
-   AppendDlEntry, FFindDlEntry, CPvDl (head 0x0, tail 0x4, ibDle 0x8), RemoveDlEntry (DLE next 0x0, prev 0x4; DLI 0x4 and 0xC).
-   An entry is the DLE at ibDle bytes into each element. C and C++. */
+   decompilation (source: sly1 include/dl.h, CC0; THIRD_PARTY_NOTICES.md); layout from Sly 2's own code: AppendDlEntry,
+   FFindDlEntry, CPvDl (head 0x0, tail 0x4, ibDle 0x8), RemoveDlEntry (DLE next 0x0, prev 0x4; DLI 0x4 and 0xC). An entry is the
+   DLE at ibDle bytes into each element. C and C++. */
 #ifndef SLY2_DL_H
 #define SLY2_DL_H
 #include "types.h"
@@ -33,9 +33,8 @@ typedef struct DLI DLI;
 /* The iterators in use, newest first; RemoveDlEntry moves any that point at the entry it removes. */
 extern DLI *g_2dd2fc;
 
-/* Iterating a DL safely (an element may be removed while the loop runs). The same helpers appeared word for word in five
-   matched functions (ReleaseEffectOwner, CGc_Shutdown, ObstacleGroup_Dissolve, StopJsg, UpdateJsg): push an iterator, step it
-   until it returns 0, pop it. */
+/* Iterating a DL safely (an element may be removed while the loop runs). Shared by five functions (ReleaseEffectOwner,
+   CGc_Shutdown, ObstacleGroup_Dissolve, StopJsg, UpdateJsg): push an iterator, step it until it returns 0, pop it. */
 inline void PushDli(DLI *pdli, DL *pdl)
 {
     pdli->m_pdl = pdl;

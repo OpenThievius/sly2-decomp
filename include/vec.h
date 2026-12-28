@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* VEC, a vector value in memory (name ours): its default constructor (0x2564C0) is out of line and only returns this, the rest is inline.
    MarkSoEmbeddedContacts and MarkSoContactsBspBsp (src/sw/FreeSwMqList_file.cpp) call the constructor for a local declared without a value;
-   a function returning one leaves it in the caller's stack slot, which is where retail keeps the vectors the accessors of GEOM and LSG
-   return. C++ only. */
+   a function returning one, as the accessors of GEOM and LSG do, leaves it in the caller's stack slot. C++ only. */
 #ifndef SLY2_VEC_H
 #define SLY2_VEC_H
 #include "sly2.h"

@@ -1,17 +1,18 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* Shared basics for the sources (gcc 2.95, SN ProDG ee-gcc 2.95.3 build 1.36). */
+/* Shared basics for the sources. */
 #ifndef SLY2_H
 #define SLY2_H
 #include "types.h"
-/* C++ linkage on purpose: an extern "C" memcpy is a gcc builtin and gets inlined; the game calls it */
+/* C++ linkage on purpose: the game calls memcpy, and an extern "C" one would be a builtin */
 void *memcpy(void *, const void *, unsigned int);
-/* memset is called by its C name: retail's calls link to `memset`, not the C++ `memset__FPviUi` */
+/* memset has its C name: the game's calls link to `memset`, not the C++ `memset__FPviUi` */
 #ifdef __cplusplus
 extern "C" void *memset(void *, int, unsigned int);
 #else
 void *memset(void *, int, unsigned int);
 #endif
-/* four floats by name or by index, as MATRIX4 has its rows (ruled 2026-12-23): used by ProjectBlipgTransform. Sony's gcc 2.9, which builds the SDK range, rejects the unnamed struct, so its sources see the plain one: same layout */
+/* four floats by name or by index, as MATRIX4 has its rows: used by ProjectBlipgTransform. The SDK range sees the plain struct
+   (its compiler rejects the unnamed one): same layout */
 #if defined(__GNUC__) && __GNUC__ == 2 && __GNUC_MINOR__ < 95
 struct VECTOR { float x, y, z, w; } __attribute__((aligned(16)));
 #else

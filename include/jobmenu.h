@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* JOBMENU, the job list menu (retail's B_003DA3C0, constructed by JobMenu_Construct on top of Menu_Construct): a MENU with two pages
-   (0 the jobs, 1 the tasks of the chosen job) whose rows hold a JOB or a TASK and the blot labels drawn for them. Fields from the
-   matched JobMenu_* functions (SetPage, SetDirection, Update, UpdateBlot) and func_001DDEA0/func_001DDF00, which agree. C++. */
+   (0 the jobs, 1 the tasks of the chosen job) whose rows hold a JOB or a TASK and the blot labels drawn for them. Fields from
+   the JobMenu_* functions (SetPage, SetDirection, Update, UpdateBlot) and func_001DDEA0/func_001DDF00, which agree. C++. */
 #ifndef SLY2_JOBMENU_H
 #define SLY2_JOBMENU_H
 #include "menu.h"

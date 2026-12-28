@@ -2,8 +2,7 @@
 // Typed by hand (make_data_files.py keeps this file)
 // Retail .data 0X2C8358-0X2C8914 (piece data/sdk_2c49d4), one global per Splat label as scripts/build/make_data_files.py writes them,
 // but for D_002C8374: sceScfGetLanguage reads it as one byte (lbu), so it is a u8 and retail's 3 bytes after it are the padding before
-// D_002C8378. Written as the generator's `unsigned char[4]`, the compiler aligns that array to 8 and every later global moves by 8
-// (its .data was 0x5c8 bytes, retail's 0x5bc).
+// D_002C8378. An `unsigned char[4]` there, as the generator writes it, would be aligned to 8 and move every later global by 8.
 
 extern "C" void AddRefSharedSlotheaps_thunk();
 extern "C" void CreateSharedSlotheaps_114680_thunk();

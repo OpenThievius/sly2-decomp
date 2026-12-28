@@ -2,8 +2,8 @@
 /* GADGETMENU, the gadget menu object (retail's B_003DA0F0: a MENU built by Menu_Construct), and
    GADGETMENUENTRY: one row of the gadget menu's pages (D_002C2DE8, D_002C3028, D_002C3148), 0x20 bytes, as GadgetMenu_SetPage and
    GadgetMenu_SelectGadget read them (the labels the blot plays at 4 to 0x10, the two floats SetPage adds at 0x14 and 0x18, flags at
-   0x1C: GADGETMENUFLAG) and the splice-gc-wipe code steps through them (the id at 0). Fields from the matched
-   sources of src/game-stepguard/ (GadgetMenu_SetPage, _SelectGadget, _Update, _InitPage, _RefreshFlags, _PgmeFind, _DrawSlotLabels,
+   0x1C: GADGETMENUFLAG) and the splice-gc-wipe code steps through them (the id at 0). Fields from the sources of
+   src/game-stepguard/ (GadgetMenu_SetPage, _SelectGadget, _Update, _InitPage, _RefreshFlags, _PgmeFind, _DrawSlotLabels,
    GetGadgetMenuText). The pages are defined in src/data. C++ only. */
 #ifndef SLY2_GADGETMENU_H
 #define SLY2_GADGETMENU_H

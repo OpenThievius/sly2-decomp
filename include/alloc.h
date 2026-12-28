@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* ALLOCREQ, the request the world's and the stack's allocators take (PvAllocSwImpl, PvAllocSwClearImpl,
    PvAllocSwCopyImpl, PvAllocStackImpl, PvAllocStackClearImpl): a size and an
-   alignment, filled on the caller's stack and passed by address. Matched callers fill both words
-   before every call: InitCloneSets (0x10-aligned matrices and transforms), AllocSwBuffers, func_0013E0E0 and many others. The
-   name and field names are ours (cb as in Sly 1's PvAllocSwImpl(int cb)). C and C++. */
+   alignment, filled on the caller's stack and passed by address. Callers fill both words before every call: InitCloneSets
+   (0x10-aligned matrices and transforms), AllocSwBuffers, func_0013E0E0 and many others. The name and field names are ours (cb
+   as in Sly 1's PvAllocSwImpl(int cb)). C and C++. */
 #ifndef SLY2_ALLOC_H
 #define SLY2_ALLOC_H
 #include "types.h"

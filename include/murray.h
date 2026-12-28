@@ -36,7 +36,7 @@ struct MURRAY : JT {
     void *PvCarry() { return (char *)this + 0x1910; } /* Murray's carry part, CarryThrow_Init's second one (JT::PvCarry is the first, at 0x11B0): InitMurray, PostMurrayLoad, GetMurrayCpdefi, HandleMurrayMessage, UpdateMurrayActive and func_001B8450 pass its address */
     u8 runBlendA[0xB0]; /* reader: InitMurray (7) starts a run blend part here (func_0020B840); SetMurrayCarryState passes it to ResetRunBlendFootsteps */
     /* 0x13D0 */ s32 state; /* the state: InitMurray (7) sets -1; GetMurrayCpdefi (50), PresetMurrayAccel (70), FInvulnerableMurray (76), NMurrayActionCategory (85), SetMurrayAnimBase (90), FMurrayOnFoot (94), PredictMurrayLead (96) */
-    /* 0x13D4 */ f32 tState; /* SetMurrayState (nonmatching draft) stores the clock time when it changes state */
+    /* 0x13D4 */ f32 tState; /* SetMurrayState stores the clock time when it changes state */
     /* 0x13D8 */ s32 field_0x13D8; /* InitMurray sets -1; NMurrayActionCategory (85) */
     /* 0x13DC */ f32 field_0x13DC; /* func_001B6BA8 */
     /* The ASEG pointers below are filled by LoadMurrayFromBrx (14) through SetSoProperties and the list D_002C0270 (an object found by
@@ -57,7 +57,7 @@ struct MURRAY : JT {
     /* 0x1414 */ f32 field_0x1414; /* InitMurray sets 3500 */
     u8 unknown_0x1418[0x8];
     /* 0x1420 */ QW posThrowTarget; /* StartMurrayThrow stores the world position of the target; SetMurrayState (state 7) and
-                                       ThrowMurrayObject read it (nonmatching drafts, three readers) */
+                                       ThrowMurrayObject read it (three readers) */
     /* 0x1430 */ struct SO *psoDropped; /* func_001B8450 (61) tests it; DetachMurrayObject sets it to what it lets go */
     /* 0x1434 */ f32 field_0x1434; /* InitMurray sets -60 */
     /* 0x1438 */ struct ASEG *pasegThrow; /* SetMurrayState, state 8 (key 0x1EC); UpdateMurrayCarry enters state 8 only when it is set;
@@ -109,7 +109,7 @@ struct MURRAY : JT {
         struct {
     /* 0x17FC */ void *field_0x17FC; /* StartMurrayAttackA, StartMurrayAttackB compare the fade's aseg with it */
     /* 0x1800 */ void *field_0x1800; /* LoadMurrayFromBrx's property list (key 0x1A9); SetMurrayAttackState indexes the words from 0x17FC
-                                        by the attack state (nonmatching draft) */
+                                        by the attack state */
     /* 0x1804 */ void *field_0x1804; /* as 0x17FC; StartMurrayAttackB tests it */
     /* 0x1808 */ void *field_0x1808; /* StartMurrayAttackB tests it */
     /* 0x180C */ void *field_0x180C; /* as 0x1800 (key 0xC4) */
@@ -117,7 +117,7 @@ struct MURRAY : JT {
         /* 0x17FC */ struct ASEG *apasegAttack[5]; /* the same words: SetMurrayAttackState indexes them by the attack state */
     };
     /* 0x1810 */ s32 field_0x1810; /* InitMurray sets -1 */
-    /* 0x1814 */ f32 tAttackState; /* SetMurrayAttackState stores the clock time when field_0x1810 changes (nonmatching draft) */
+    /* 0x1814 */ f32 tAttackState; /* SetMurrayAttackState stores the clock time when field_0x1810 changes */
     /* 0x1818 */ s32 field_0x1818; /* HandleMurrayMessage (5) sets 1 on animation event 0x240 */
     /* 0x181C */ s32 field_0x181C; /* UpdateMurrayAttack: attack latched flag */
     /* 0x1820 */ s32 fCanChain; /* HandleMurrayMessage (5) sets 1 on animation event 0x242; FMurrayAttackCanChain returns it */
@@ -172,7 +172,7 @@ struct MURRAY : JT {
     u8 unknown_0x1A30[0xC];
     /* 0x1A3C */ struct LO *ploCarryDisplayMurray; /* CARRYTHROW::ploDisplay: CarryThrow_Launch removes it; property list (key 0x24A) */
     u8 unknown_0x1A40[0x10];
-    /* 0x1A50 */ struct ASEG *field_0x1A50; /* property list; SetMurrayState applies it in the branch on state 2 (nonmatching draft) */
+    /* 0x1A50 */ struct ASEG *field_0x1A50; /* property list; SetMurrayState applies it in the branch on state 2 */
     /* 0x1A54 */ struct ASEG *field_0x1A54; /* as 0x1A50, when JT field 0x4C8 is 3 or 4 */
     /* 0x1A58 */ void *apasegState[0x16]; /* SetMurrayAnimBase (90) binds the entry state indexes; the count is the room left before apasegByIndex */
     /* 0x1AB0 */ void *apasegByIndex[3]; /* SetMurrayAnimBase (90) */

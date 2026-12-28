@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* The SDK's MPEG-2 software decoder (0x24FA38 to 0x254678): MPEGDEC, the decoder object every function of that
    range takes first, and MPEGBUFFER, one of its two 0x140-byte frame buffers (MPEGDEC::buffers, 0x5A0 and 0x6E0).
-   Field names and meanings are ours, from what the matched functions do with them. Each source used to declare its
-   own view of the object; where two sources named one offset differently the field keeps an offset name
-   (`field_0x...`) until a reader settles it. MPEGDEC's class is certain (every function of the range takes it first), so one
-   reader is enough for a field when no other source reads the offset as another type (data/matching/include/lo.h's field rule);
-   the readers are listed. MPEGWORKAREA is the decoder's bump allocator. C and C++. */
+   Field names and meanings are ours, from what the functions do with them. Each source used to declare its own view of the
+   object; where two sources named one offset differently the field keeps an offset name (`field_0x...`) until a reader settles
+   it. MPEGDEC's class is certain (every function of the range takes it first), so one reader is enough for a field when no
+   other source reads the offset as another type (include/lo.h's field rule); the readers are listed. MPEGWORKAREA is the
+   decoder's bump allocator. C and C++. */
 #ifndef SLY2_MPEG_H
 #define SLY2_MPEG_H
 #include "types.h"

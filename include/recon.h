@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* RECON, a recon target of the binoculars (class 46 of retail's table, 0x120 bytes), and BINOCRECON, the binocular recon screen
-   that lists the targets (kept at the player's 0x1D40). Proposed header (wave c5, folder W23): src/sprbuf-stepguard/ declares both
-   per file. RECON is an XFM (xfm.h): InitRecon (func_00203568) calls InitXfm and LoadReconFromBrx (func_002035A8) calls
-   LoadXfmFromBrx on it; its own fields start at 0xE0, where XFM ends. A field is here when two functions agree on it. C++ only. */
+   that lists the targets (kept at the player's 0x1D40). src/sprbuf-stepguard/ declares both per file. RECON is an XFM (xfm.h):
+   InitRecon (func_00203568) calls InitXfm and LoadReconFromBrx (func_002035A8) calls LoadXfmFromBrx on it; its own fields start
+   at 0xE0, where XFM ends. A field is here when two functions agree on it. C++ only. */
 #ifndef SLY2_RECON_H
 #define SLY2_RECON_H
 #include "xfm.h"

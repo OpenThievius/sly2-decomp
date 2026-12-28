@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* PHYS, the physics block of a solid object (SO::pphys, +0xE8, include/so.h). Only the fields a matched reader needs are named;
-   the rest are sized gaps. Sources that still declare their own PHYS (several per-function sources keep one with other fields)
-   do not include this header. C++ only. */
+/* PHYS, the physics block of a solid object (SO::pphys, +0xE8, include/so.h). Only the fields a reader needs are named; the
+   rest are sized gaps. Sources that still declare their own PHYS (several per-function sources keep one with other fields) do
+   not include this header. C++ only. */
 #ifndef SLY2_PHYS_H
 #define SLY2_PHYS_H
 #include "lo.h"

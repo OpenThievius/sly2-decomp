@@ -56,7 +56,7 @@ struct RGBAWORD : RGBA {
     RGBAWORD(unsigned int rgba) { *(unsigned int *)this = rgba; }
 };
 
-/* the text box with its constructor (the same one is inlined in GadgetMenu_DrawSlotLabels and DrawMpegFrame) */
+/* the text box with its constructor (GadgetMenu_DrawSlotLabels and DrawMpegFrame build the same one) */
 struct SCREENTEXTBOX : CTextBox {
     SCREENTEXTBOX(float xNew, float yNew, float dxNew, float dyNew, unsigned int rgbaText)
     {

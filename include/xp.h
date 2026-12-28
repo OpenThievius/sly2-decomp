@@ -40,11 +40,11 @@ struct XP {
     /* 0x98 */ f32 bounce;         /* PxpAdd (a constant), AdjustVehicleNewXp, AdjustSlyNewXp, AdjustJtZapNewXp (ZAPXP) */
     /* 0x9C */ s32 kind;           /* PxpAdd (its argument), AdjustStepXps (0xE), func_001F90D0 (0xD, 0xE), UpdateButton (10), AdjustSlyNewXp (0xE) */
     union {
-        /* 0xA0 */ s32 nUser;      /* PxpAdd stores its argument from a general register: an address from RecalcSwXpAll's callers, the
+        /* 0xA0 */ s32 nUser;      /* PxpAdd stores its nUser argument: an address from RecalcSwXpAll's callers, the
                                       laser's distance as float bits */
         /* 0xA0 */ f32 s;          /* ClipLaserBeams reads it as a float (the distance along the beam) */
     };
-    /* 0xA4 */ s32 field_0xA4;     /* PxpAdd stores its last register argument */
+    /* 0xA4 */ s32 field_0xA4;     /* PxpAdd stores the argument after nUser's */
     /* 0xA8 */ s32 ixp;            /* func_001F90D0: the record's index in its array */
     /* 0xAC */ XP *pxpNext;        /* PxpAdd, FreeSwMqList, CloneMqList, PrependMqList, AdjustStepXps, UpdateButton, func_001F90D0 */
     /* 0xB0 */ QW velRel;          /* RecalcSwXpMovement: the first side's velocity less the second's */

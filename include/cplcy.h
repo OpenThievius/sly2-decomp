@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* CPLCY, the base of the camera manager's policies, and the policy classes (C and C++).
 
-   CPLCY: 0x10 bytes, three words and the vtable pointer at 0xC (g++ 2.95 puts it after the first virtual class's own fields, as
-   lo.h explains). Every policy vtable (D_002CD570 for the base, InitCplcy) has seven slots after the type-info entry, declared
-   here in slot order; a signature is written only where a matched caller shows it (RevokeCmPolicy, UpdateCmLast,
-   bevy_camera_cm_14d650), the others are `void ()` placeholders.
+   CPLCY: 0x10 bytes, three words and the vtable pointer at 0xC (after the first virtual class's own fields, as lo.h explains).
+   Every policy vtable (D_002CD570 for the base, InitCplcy) has seven slots after the type-info entry, declared here in slot
+   order; a signature is written only where a caller shows it (RevokeCmPolicy, UpdateCmLast, bevy_camera_cm_14d650), the others
+   are `void ()` placeholders.
 
    The policy classes are named from the functions that use them: CPTN (InitCptn, the tunnel), CPLOOK (InitCplook), CPLCYCAMOBJ
    (InitCplcyCamobj), CPCLOSE (bevy_camera_looks_activate's "Close"), CPPOLICY (bevy_camera_policy_*: a policy that holds a

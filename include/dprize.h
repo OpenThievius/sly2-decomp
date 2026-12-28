@@ -71,7 +71,7 @@ enum DPRIZES {
 
 /* the HUD-spot ripple (a RIP of type 9, made by CreateEffect; rip.h): a view of it as the two functions that start one see it, with
    the subclass's words past RIP's 0xF0 bytes. The RIP class keeps its vtable pointer at 0xEC (ConstructEffectOfKind stores it); slot 1 (entry at offset 8: delta, index, function) takes the position the
-   ripple starts at, a scale and a flag. Read by hand: as a virtual the call loads the vtable pointer after the stores, retail before. */
+   ripple starts at, a scale and a flag. Called by hand: the vtable pointer is read before the stores. */
 struct RIPVTENTRY {
     s16 delta;
     s16 index;

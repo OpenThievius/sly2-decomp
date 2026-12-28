@@ -61,9 +61,8 @@ union TAG {
 #ifdef __cplusplus
 /* The special members as the Splice bindings use them: a default constructor that does nothing (no call), an
    out-of-line copy constructor (0x1291A8: copies the two words and calls Incref) used to return a CRef by value, and an inline
-   destructor that calls Decref (0x129EC8) with `this` alone; an out-of-line destructor would also pass g++'s in-charge flag,
-   which these calls lack. CRef(n, tagk) is inline and builds a value in place, tag stored first but the value
-   argument first in the list. */
+   destructor that calls Decref (0x129EC8) with `this` alone; there is no in-charge flag. CRef(n, tagk) is inline and builds a
+   value in place; it takes the value first and stores the tag first. */
 struct CRef {
     TAGK m_tagk;
     TAG m_tag;

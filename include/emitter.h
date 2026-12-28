@@ -3,7 +3,7 @@
    copy-on-write EMITB at 0xE4 (PemitbEnsureEmitter copies it when its reference count is 2 or more; OnEmitterValuesChanged hands the
    same word to SetRipgEmitb and SetBlipgEmitb). The *Emitter* functions of src/new_258658/ and their twins in src/suv-end/ read the
    EMITTER and its block; the RIP callbacks of src/rip/ (SetRipgEmitb, CopyEffectSourceIds, CopyFallingEffectImpactShape, PostRemitEmit) receive the block
-   itself. Fields come from the matched functions that read them at those offsets. C and C++. */
+   itself. Fields come from the functions that read them at those offsets. C and C++. */
 #ifndef SLY2_EMITTER_H
 #define SLY2_EMITTER_H
 #include "types.h"
@@ -81,7 +81,7 @@ struct EMITPARAMS {
 } __attribute__((aligned(16)));
 
 /* 0x70 bytes, copied as one block by InitSpawnRecord and EmitRipsSphere. The named view comes first: a brace initialiser fills the first
-   member (WakeSoWater), and each union here is one g++ marks with a CLOBBER there, which keeps retail's order of the stores. */
+   member (WakeSoWater). */
 struct EMITV {
     /* 0x00 */ struct LM lmSpeed; /* ChooseEmitvVelocityAge passes it to ChooseEmitVelocity */
     /* 0x08 */ f32 field_0x08; /* SetBlipgEmitb tests this alongside field_0x30. */

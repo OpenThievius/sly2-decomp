@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* SNDSYSTEM, the sound system object (the singleton at B_003DD040): func_001FCD38 constructs it, InitSndSystem fills its volume tables,
    LoadSndFromBrx loads its banks and streams, ResetSnd clears it. Its two slot heaps at 0x1C and 0x34 are the emitters' (B_003DD05C,
-   0x70-byte AMB slots) and the stream emitters' (B_003DD074, 0x3C0-byte slots). A field is here when two matched functions agree on
-   its offset or a method of the class (constructor, loader, reset) touches it; readers listed. C++ only. */
+   0x70-byte AMB slots) and the stream emitters' (B_003DD074, 0x3C0-byte slots). A field is here when two functions agree on its
+   offset or a method of the class (constructor, loader, reset) touches it; readers listed. C++ only. */
 #ifndef SLY2_SNDSYSTEM_H
 #define SLY2_SNDSYSTEM_H
 #include "types.h"

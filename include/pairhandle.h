@@ -19,8 +19,8 @@ struct PairHandle {
     CPair *p;
     PairHandle() {} /* for a handle an out-parameter fills (PpairClone, BuildScriptElementCall) */
     PairHandle(CPair *pair) { PairHandle_Init(this, pair); }
-    PairHandle(const PairHandle &); /* declared, never defined: it makes the handle a BLKmode aggregate in g++ 2.95, which gives it
-                                       the 16-byte stack slot retail shows (docs/contributing/exceptions.md "Frames") */
+    PairHandle(const PairHandle &); /* declared, never defined, so that the handle is held in memory, in a 16-byte stack slot
+                                       (docs/contributing/exceptions.md "Frames") */
     void operator=(CPair *pair) { PairHandle_Assign(&p, pair); }
     ~PairHandle()
     {

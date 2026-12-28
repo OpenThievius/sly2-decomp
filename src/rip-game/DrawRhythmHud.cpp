@@ -27,7 +27,7 @@ extern "C" {
 void CTextBox_SetTextColor(void *ptextbox, void *prgba);
 }
 
-/* the text box with its constructor (the same one is inlined in bevy_camera_cm_screen_px_ps2 and DrawMpegFrame) */
+/* the text box with its constructor (bevy_camera_cm_screen_px_ps2 and DrawMpegFrame build the same one) */
 struct SCREENTEXTBOX : CTextBox {
     SCREENTEXTBOX(float xNew, float yNew, float dxNew, float dyNew, unsigned int rgbaText)
     {

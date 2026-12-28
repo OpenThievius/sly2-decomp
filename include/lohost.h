@@ -6,8 +6,8 @@
    those four. A class whose table differs elsewhere gets another parameter, or its own override after the macro.
 
    Retail's functions keep their names and are reached through an alias bound by an asm label (SLY2_ASM_LABEL, so macOS's underscore is right), as in
-   cmhost.h. Several retail slot functions are empty (`jr ra`): the host's empty bodies take no argument and ignore the extras. LO_SetCloneId is a draft
-   in nonmatching/ (staging takes it from there). C++ only; MIPS builds keep storing retail's table by hand. */
+   cmhost.h. Several retail slot functions are empty (`jr ra`): the host's empty bodies take no argument and ignore the extras.
+   C++ only; MIPS builds keep storing retail's table by hand. */
 #ifndef SLY2_LOHOST_H
 #define SLY2_LOHOST_H
 #ifdef __mips__

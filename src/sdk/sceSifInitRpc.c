@@ -2,7 +2,7 @@
 #include "types.h"
 #include "ee.h"
 /* The RPC layer's state at 0x44A600, handed to the four command handlers. Its first three words are the pool func_00236C28
-   allocates packets from. The tables are pointers, not integers: retail's store order shows they do not alias the counts. */
+   allocates packets from. */
 typedef struct SifRpcState {
     s32 packetCounter;     /* 0x00, func_00236C28 numbers the packets with it */
     void *packets;         /* 0x04, uncached alias of B_00448E00 */

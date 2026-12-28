@@ -6,8 +6,7 @@
    an alias bound by an asm label, so a source that declares the same name with another signature still compiles. C++ only; included by cplcy.h.
 
    Not wired, because retail's function takes something the virtual does not pass: CPTN::Update (UpdateCptn also reads a time step in $f12), which keeps
-   the trapping default. Several of these functions are still assembly or unmatched (UpdateCpattach, the looks and policy updates, ActivateCplook...): a
-   host links them only once the port supplies them, as for the menus (menuhost.h). */
+   the trapping default. A host links these functions only once the port supplies them, as for the menus (menuhost.h). */
 #ifndef SLY2_CMHOST_H
 #define SLY2_CMHOST_H
 #ifdef __mips__

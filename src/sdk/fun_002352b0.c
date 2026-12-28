@@ -22,10 +22,8 @@ int SuspendThread(int threadId);
 int func_002369E0(const char *format, ...); /* kernel printf: varargs, saves $a1-$a7 */
 
 /*
- * The thread of libkernl (SDK range, built with Sony ee-gcc 2.9):
- * waits on the semaphore at 0x448940, takes the next request (head & 0x1FF, head = index + 1) and
- * dispatches on its command byte; an unknown command prints the library's internal-error string.
- */
+ * The thread of libkernl: waits on the semaphore at 0x448940, takes the next request (head & 0x1FF, head = index + 1) and
+ * dispatches on its command byte; an unknown command prints the library's internal-error string. */
 void func_002352B0(struct ThreadRequestQueue *queue)
 {
     for (;;) {

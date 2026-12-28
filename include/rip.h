@@ -2,8 +2,8 @@
 /* RIP, a particle ("rip"): 0xF0 bytes, its vtable pointer at 0xEC (not an LO: no vtable at 0xC; g++ puts it after the own
    fields). Subclasses (FLYING, STUCK, MATCH, GLINT, DROPLET, ...) add fields from 0xF0. RIPG is the group that owns them
    (class 87 of retail's class table, 0x1B0 bytes, derived from SO). A virtual is named after what its function does where
-   a matched caller shows it, Slot<n> otherwise; a vtable entry is 8 bytes (delta, index, function), slot n at 8 * n.
-   In C the same structs are plain, the vtable pointer an opaque field. C and C++. */
+   a caller shows it, Slot<n> otherwise; a vtable entry is 8 bytes (delta, index, function), slot n at 8 * n. In C the same
+   structs are plain, the vtable pointer an opaque field. C and C++. */
 #ifndef SLY2_RIP_H
 #define SLY2_RIP_H
 #include "types.h"
@@ -32,7 +32,7 @@ struct RIPQUADRATIC {
 struct RIPSUB {
     struct LO *plo;          /* readers: AddEffectListener (sets it), ReleaseEffect */
     s32 csub;                /* the subscription count: SubscribeLoObject adds 1 for an object already subscribed (else a new slot
-                                starts at 1), UnsubscribeLoObject takes 1 and frees the slot at 0 (retail 0x1333C0, 0x133448) */
+                                starts at 1), UnsubscribeLoObject takes 1 and frees the slot at 0 */
     struct RIPSUB *psubNext; /* the same two */
 };
 

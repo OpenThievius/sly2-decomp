@@ -2,8 +2,8 @@
 /* Counted pointers to Splice's garbage-collected nodes (splicenodes.h), the form an out-parameter fills: func_00257430, func_00257038 and
    func_00257058 store a node in one and count it; VarbClone, PprocClone and PframeClone return one through their first argument. The
    functions that use these release the node by hand; pairhandle.h's PairHandle is the pair's, with the release in its destructor.
-   The declared copy constructor makes each a BLKmode aggregate in g++ 2.95, so it takes a 16-byte stack slot of its own as in retail
-   (docs/contributing/exceptions.md "Frames"). Names ours. C++ only. */
+   The declared copy constructor keeps each in memory, in a 16-byte stack slot of its own (docs/contributing/exceptions.md
+   "Frames"). Names ours. C++ only. */
 #ifndef SLY2_SPLICEHANDLES_H
 #define SLY2_SPLICEHANDLES_H
 #include "splicenodes.h"

@@ -2,11 +2,11 @@
 /* SW, the world: class 1 of retail's class table (0x2BAAE8, config/recovered/class_diff.tsv), 0x4790 bytes, derived from the
    root class (include/lo.h BASIC). The game keeps one, a static global at 0x3DD490 (B_003DD490), and passes its address to the
    *Sw* functions. Sly 1's SW derives from LO; Sly 2's does not, and its layout is its own: every field below comes from Sly 2's
-   matched code.
+   code.
 
-   A field is here when a matched function reads it at that offset through the global or a *Sw* function's argument (the
-   class is then certain, so one reader is enough) and no matched function reads the offset as another type; the readers are
-   listed. The save paths are named after the strings retail passes to PsavepathNew for each (CreateSwSavePaths). C++ only. */
+   A field is here when a function reads it at that offset through the global or a *Sw* function's argument (the class is then
+   certain, so one reader is enough) and no function reads the offset as another type; the readers are listed. The save paths
+   are named after the strings retail passes to PsavepathNew for each (CreateSwSavePaths). C++ only. */
 #ifndef SLY2_SW_H
 #define SLY2_SW_H
 #include "lo.h"

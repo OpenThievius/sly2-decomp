@@ -2,7 +2,7 @@
 #include "swview.h"
 
 #ifdef __mips__
-/* The switch message key: an 8-byte struct of halfwords, passed by value in one 64-bit register. */
+/* The switch message key: an 8-byte struct of halfwords, passed by value as 64 bits. */
 typedef struct SwKey {
     short kind;
     short id;
@@ -26,10 +26,8 @@ struct CB {
 void QueueSwCallback(struct SWVIEW *psw, int fn, SwKey key, int arg);
 
 /*
- * The key arrives in one register and is read back by its parts (key.id and key.detail.part.sub as halfwords, key.detail.whole as
- * a word); it goes on to QueueSwCallback as the 8-byte struct it is. C, not C++: in C++ the by-value struct argument is first copied
- * to a temporary.
- */
+ * The key is read back by its parts (key.id and key.detail.part.sub as halfwords, key.detail.whole as a word); it goes on to
+ * QueueSwCallback as the 8-byte struct it is. */
 void QueueSwCallbackOnce(struct SWVIEW *psw, int fn, SwKey key, int arg)
 {
     struct CB *callback;

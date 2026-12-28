@@ -50,7 +50,7 @@ extern "C" void EndGifPacket(GIFS *gifs)
 }
 
 /* GIFS::EndPrim, the override of DMAS::EndPrim: closes the open primitive and writes its loop count, ending the packet when asked.
-   It is a free function because defining the member here would make this file emit the vtable. */
+   It is a free function, so that this file does not define the vtable. */
 extern "C" void EndPrim__4GIFSi(GIFS *gifs, int endOfPacket) {
     if (gifs->pdwTag != 0) {
         unsigned loopCount = (unsigned)gifs->cregAll / (unsigned)gifs->creg;

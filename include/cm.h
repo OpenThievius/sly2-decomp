@@ -53,8 +53,8 @@ struct SMPA {
 };
 
 /* A policy record's priority: SetCmPolicy and RevokeCmPolicy take one (3CPP in their mangled names), CPR keeps it. The values are
-   those the matched callers pass; the names marked source:sly1 are TheOnlyZac/sly1's CPP (CC0; Sly 1's values, a hypothesis
-   here), the others are ours from the callers. */
+   those the callers pass; the names marked source:sly1 are TheOnlyZac/sly1's CPP (CC0; Sly 1's values, a hypothesis here), the
+   others are ours from the callers. */
 enum CPP {
     CPP_NONE = -1,           /* SetTnTns (TNS_OFF), Warp_Start: revoke whatever the record holds. source:sly1 CPP_Nil */
     CPP_BASE = 0,            /* InitCm: the base policy, cpman. source:sly1 CPP_Base */
@@ -64,8 +64,8 @@ enum CPP {
     CPP_TUNNEL_PRI2 = 4,     /* source:sly1 CPP_Tunnel_Pri2 */
     CPP_TUNNEL_PRI3 = 5,     /* source:sly1 CPP_Tunnel_Pri3 */
     CPP_LOOK_AROUND = 6,     /* func_001CBF90: cplookat. source:sly1 CPP_LookAround */
-    CPP_ANIMATED = 7,        /* no matched Sly 2 caller. source:sly1 CPP_Animated */
-    CPP_MANUAL_OVERRIDE = 8, /* no matched Sly 2 caller. source:sly1 CPP_ManualOverride */
+    CPP_ANIMATED = 7,        /* no Sly 2 caller. source:sly1 CPP_Animated */
+    CPP_MANUAL_OVERRIDE = 8, /* no Sly 2 caller. source:sly1 CPP_ManualOverride */
     CPP_TANK = 9,            /* OnTankActive: cpattach (Sly 1's 9 is CPP_UserTestWalkthrough) */
     CPP_CAMOBJ = 10          /* Camobj_PostLoLoad, Camobj_AddLoHierarchy: cplcyCamobj (Sly 1's CPP_Max) */
 };

@@ -2,7 +2,7 @@
 /* JTZAP, the zap part InitJt starts in place at JT + 0xDF0 (JT::PvZap, include/jt.h), 0x110 bytes: the binoculars start at 0xF00.
    Here so that jt.h can hold it as a member on a host, where JT's own layout no longer puts the part at retail's offset; jtzap.h
    (which includes this) adds ZAPXP and the layout checks. Both builds declare the whole part; the PS2 build's JT keeps its own words
-   for 0xDF0 to 0xF00 (jt.h) and nothing takes sizeof(JTZAP) or an array of it, so the tail changes no PS2 code. C++ only. */
+   for 0xDF0 to 0xF00 (jt.h) and nothing takes sizeof(JTZAP) or an array of it. C++ only. */
 #ifndef SLY2_JTZAPPART_H
 #define SLY2_JTZAPPART_H
 #include "types.h"

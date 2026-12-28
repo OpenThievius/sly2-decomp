@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* The blip classes (BLIPG: a group of radar markers, 0x460 bytes, derived from LO: its vtable at 0x2CB5D8 holds LO's slots, AcquireParticleSystem
-   calls slots 7, 11 and 15; BLIP: one marker, 0x10C0 bytes, the slot size of SW::slotheapBlip). Only the words matched functions read. C++ */
+   calls slots 7, 11 and 15; BLIP: one marker, 0x10C0 bytes, the slot size of SW::slotheapBlip). Only the words that are read. C++ */
 #ifndef SLY2_BLIP_H
 #define SLY2_BLIP_H
 #include "sw.h"

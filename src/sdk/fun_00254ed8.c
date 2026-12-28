@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Behaviour: registers the global object D_002C8934 with the slot-heap pool at 0x452080 (RegisterGlobalObject), as a tail call.
-// Built as C with Sony's ee-gcc 2.9: the call is a sibling call (`j`).
 #ifdef __cplusplus
 extern "C" {
 #endif

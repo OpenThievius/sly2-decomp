@@ -83,14 +83,14 @@ struct STEPGUARD : STEP {
     /* 0x38C */ struct BASIC *pbasicAlert; /* func_00208540 (the object its alert is made for), func_00208E70, GoalBrain_Update */
     /* 0x390 */ struct LO *field_0x390; /* the object the guard keeps picking while it is active (grfo bit 60): func_002082D0 and
                                              func_0014B290 read its grfo and return it; OnGuardRemove (27) clears it */
-    /* 0x394 */ s32 cgroup; /* UpdateGuardSensor draft (nonmatching) */
-    /* 0x398 */ s32 agroup[3]; /* UpdateGuardSensor draft */
-    /* 0x3A4 */ s32 csensed; /* UpdateGuardSensor draft */
+    /* 0x394 */ s32 cgroup; /* UpdateGuardSensor */
+    /* 0x398 */ s32 agroup[3]; /* UpdateGuardSensor */
+    /* 0x3A4 */ s32 csensed; /* UpdateGuardSensor */
     /* 0x3A8 */ s32 cignoredClass; /* ClearGuardIgnoredClasses */
     /* 0x3AC */ s32 aignoredClass[5]; /* RemoveGuardIgnoredClass, func_002089F0 (they agree: the list after cignoredClass; five words up to cclassFilter) */
     /* 0x3C0 */ s32 cclassFilter; /* ClearGuardClassFilters */
     /* 0x3C4 */ s32 aclassFilter[2]; /* RemoveGuardClassFilter, AddGuardClassFilter (they agree; AddGuardClassFilter stops at two) */
-    /* 0x3CC */ struct ALERT *palert; /* func_00208540: PalertEnsure's result (the UpdateGuardSensor draft called it ptarget) */
+    /* 0x3CC */ struct ALERT *palert; /* func_00208540: PalertEnsure's result (UpdateGuardSensor) */
     /* 0x3D0 */ s32 blocked; /* func_0020A298 */
     /* 0x3D4 */ s32 field_0x3D4; /* func_00176060 (certain guard code: it hands palert of the same guard to func_0020A7E0 unless this is set) */
     /* 0x3D8 */ s32 cprize; /* InitGuard stores -1; GoalKnockDown_Activate passes it to OnDifficultyBreak (cprize), counting the
