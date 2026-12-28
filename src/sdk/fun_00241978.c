@@ -10,7 +10,7 @@ typedef struct CdReply {
     unsigned char dataB[0x40];
 } CdReply;
 
-extern void func_002418D0(int *cause);
+extern void _sceCd_cd_callback(int *cause);
 
 void func_00241978(CdReply *reply)
 {
@@ -31,5 +31,5 @@ void func_00241978(CdReply *reply)
             cachedDestination[index] = uncachedDestination[index] = uncached->dataB[index];
         }
     }
-    func_002418D0((int *)&D_002C67A0);
+    _sceCd_cd_callback((int *)&D_002C67A0);
 }

@@ -16,7 +16,7 @@ int DeleteSema(int semaphore);
 int WaitSema(int semaphore);
 int func_002375E0(void *client, int rpcNumber, int mode, void *sendBuffer, int sendSize, void *receiveBuffer, int receiveSize,
                   void *endFunction, void *endParameter, int noRetry);
-struct FILESLOT *func_002376D0(unsigned int index);
+struct FILESLOT *get_iob(unsigned int index);
 extern CloseRequest B_0044A680;
 extern FILESLOT B_0044BB80[32];
 extern int B_0044B2C0[];
@@ -27,8 +27,8 @@ int sceClose(int fd) {
     SEMAPARAM param;
     int result;
     CloseRequest *request = &B_0044A680;
-    FILESLOT *slot = func_002376D0(fd);
-    func_00237B50(1);
+    FILESLOT *slot = get_iob(fd);
+    _sceFsWaitS(1);
     if (D_002C4A7C == 0 || slot == 0 || slot->state == 0) {
         func_00237B80();
         return -9;

@@ -2,7 +2,7 @@
 #include "sifremote.h"
 extern "C" {
 int sceSifBindRpc(SifRpcClient *client, int serverId, int mode);
-int func_00243C40();
+int scePadGetModVersion();
 int func_00242E90(int arg);
 int func_00236960(const char *format, ...);
 extern int D_002C8308;
@@ -26,7 +26,7 @@ int scePadInit(int arg) {
         for (int delay = 0x10000; delay != -1; delay--) {
         }
     }
-    int version = func_00243C40();
+    int version = scePadGetModVersion();
     int major = version >> 8;
     if (major != 4) {
         if (D_002C830C != 0) {

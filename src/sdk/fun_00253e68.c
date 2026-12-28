@@ -1,7 +1,7 @@
 #include "mpeg.h"
 #include "ee.h"
 extern unsigned func_00252148(MPEGDEC *mpeg, unsigned count);
-extern void func_0024FA38(MPEGDEC *mpeg, const char *message);
+extern void _Error(MPEGDEC *mpeg, const char *message);
 extern const char RO_002AC6E0[];
 extern const char RO_002AC708[];
 void func_00253E68(MPEGDEC *mpeg)
@@ -26,12 +26,12 @@ void func_00253E68(MPEGDEC *mpeg)
     fieldF = (value >> 15) & 0x3;
     mpeg->field_0x150 = fieldD;
     if (fieldD != 1)
-        func_0024FA38(mpeg, RO_002AC6E0);
+        _Error(mpeg, RO_002AC6E0);
     mpeg->field_0x14C = (value >> 19) & 0x1;
     selector = value >> 20;
     value = func_00252148(mpeg, 0x10) >> 8;
     if (selector != 0x48 && selector != 0x58 && selector != 0x44)
-        func_0024FA38(mpeg, RO_002AC708);
+        _Error(mpeg, RO_002AC708);
     fieldA = mpeg->field_0x134 & 0xFFF;
     fieldB = mpeg->field_0x138 & 0xFFF;
     fieldC = mpeg->field_0x144;

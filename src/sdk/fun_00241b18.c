@@ -21,9 +21,9 @@ void func_00241B18(void) {
     DeleteSema(D_002C676C);
     DeleteSema(D_002C6770);
     DeleteSema(D_002C6760[0]);
-    result = func_00239450();
+    result = DIntr();
     func_0023AE20(0x80000012);
     if (result != 0) {
-        func_002394A0();
+        EIntr();
     }
 }

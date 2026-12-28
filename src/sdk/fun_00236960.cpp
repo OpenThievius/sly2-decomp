@@ -12,7 +12,7 @@ s32 func_00236878(s32, s32, s32);
 void func_00236960(s32 ctx, ...) {
     s32 state[4];
     state[0] = 0;
-    s32 interruptsWereEnabled = func_00239450();
+    s32 interruptsWereEnabled = DIntr();
 #ifdef __mips__
     func_00235B08(func_00236878, state, 0xFFFFFFFF, ctx, (va_list)__builtin_next_arg(ctx) - 56);
 #else
@@ -22,7 +22,7 @@ void func_00236960(s32 ctx, ...) {
     va_end(args);
 #endif
     if (interruptsWereEnabled != 0) {
-        func_002394A0();
+        EIntr();
     }
 }
 }

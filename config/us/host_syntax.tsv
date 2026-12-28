@@ -2943,7 +2943,7 @@ src/sdk/HashTable_Resize.cpp	ok
 src/sdk/InitAlarm.c	ok	
 src/sdk/InitExecPS2.cpp	ok	
 src/sdk/InitFrameNode.cpp	ok	
-src/sdk/InitIpu.cpp	ok	
+src/sdk/sceIpuInit.cpp	ok	
 src/sdk/InitProcNode.cpp	ok	
 src/sdk/InitSidebagNode.cpp	ok	
 src/sdk/InitVarbNode.cpp	ok	
@@ -2958,7 +2958,7 @@ src/sdk/PatchIsNeeded.c	ok
 src/sdk/PowF_245b58.c	ok	
 src/sdk/PpairNew.cpp	ok	
 src/sdk/RegisterGlobalObject.cpp	ok	
-src/sdk/SceMpegDemuxPss.cpp	ok	
+src/sdk/sceMpegDemuxPss.cpp	ok	
 src/sdk/StricmpPchz.c	ok	
 src/sdk/UnlinkFrameNode.cpp	ok	
 src/sdk/UnlinkPairNode.cpp	ok	
@@ -3019,7 +3019,7 @@ src/sdk/cosf.c	ok
 src/sdk/dpcmp.cpp	ok	
 src/sdk/eh_context_initialize.cpp	ok	
 src/sdk/eh_context_static.cpp	ok	
-src/sdk/exit.c	ok	
+src/sdk/Exit.c	ok	
 src/sdk/fabs.cpp	ok	
 src/sdk/fabsf.c	ok	
 src/sdk/find_exception_handler.c	ok	
@@ -3047,16 +3047,16 @@ src/sdk/fun_002345b8.c	ok
 src/sdk/fun_00234f48.c	ok	
 src/sdk/fun_00235078.c	ok	
 src/sdk/fun_00235110.c	ok	
-src/sdk/fun_002351e0.c	ok	
+src/sdk/DisableDmac.c	ok	
 src/sdk/fun_00235248.c	ok	
-src/sdk/fun_002352b0.c	ok	
+src/sdk/topThread.c	ok	
 src/sdk/fun_00235388.cpp	ok	
 src/sdk/fun_00235518.c	ok	
 src/sdk/fun_002355e0.c	fail	call to undeclared function 'StoreZeroQuadword'; ISO C99 and later do not support implicit function declaratio
 src/sdk/fun_00235758.cpp	ok	
-src/sdk/fun_00235780.c	ok	
-src/sdk/fun_002357b8.c	ok	
-src/sdk/fun_00235868.c	ok	
+src/sdk/kputchar.c	ok	
+src/sdk/deci2Putchar.c	ok	
+src/sdk/serialPutchar.c	ok	
 src/sdk/fun_002358a0.c	ok	
 src/sdk/fun_00235930.c	ok	
 src/sdk/fun_00235b08.c	ok	
@@ -3065,25 +3065,25 @@ src/sdk/fun_002368a0.cpp	ok
 src/sdk/fun_002368c8.c	ok	
 src/sdk/fun_00236918.c	ok	
 src/sdk/fun_00236960.cpp	ok	
-src/sdk/fun_002369e0.cpp	ok	
-src/sdk/fun_00236c00.cpp	ok	
-src/sdk/fun_00236c28.c	ok	
-src/sdk/fun_00236cd0.cpp	ok	
-src/sdk/fun_00236cf0.c	ok	
-src/sdk/fun_00236d20.cpp	ok	
+src/sdk/kprintf.cpp	ok	
+src/sdk/sceSifExitRpc.cpp	ok	
+src/sdk/_sceRpcGetPacket.c	ok	
+src/sdk/_sceRpcFreePacket.cpp	ok	
+src/sdk/_sceRpcGetFPacket.c	ok	
+src/sdk/_sceRpcGetFPacket2.cpp	ok	
 src/sdk/fun_00236d60.c	ok	
 src/sdk/fun_00236e30.cpp	ok	
 src/sdk/fun_00236e70.c	ok	
-src/sdk/fun_00236f48.cpp	ok	
+src/sdk/_search_svdata.cpp	ok	
 src/sdk/fun_00236f98.cpp	ok	
 src/sdk/fun_00236fd8.c	ok	
 src/sdk/fun_002374e0.cpp	ok	
-src/sdk/fun_00237558.c	ok	
+src/sdk/new_iob.c	ok	
 src/sdk/fun_002375e0.c	ok	
-src/sdk/fun_002376d0.cpp	ok	
+src/sdk/get_iob.cpp	ok	
 src/sdk/fun_00237740.cpp	fail	cast from pointer to smaller type 'u32' (aka 'unsigned int') loses information
 src/sdk/fun_00237af8.cpp	ok	
-src/sdk/fun_00237b50.cpp	ok	
+src/sdk/_sceFsWaitS.cpp	ok	
 src/sdk/fun_00237b80.c	ok	
 src/sdk/fun_00237bd8.cpp	fail	cast from pointer to smaller type 'u32' (aka 'unsigned int') loses information
 src/sdk/fun_00237de0.c	ok	
@@ -3092,9 +3092,9 @@ src/sdk/fun_00238528.cpp	fail	cast from pointer to smaller type 'u32' (aka 'unsi
 src/sdk/fun_00238c58.cpp	ok	
 src/sdk/fun_00238cc8.cpp	ok	
 src/sdk/fun_00238d40.cpp	ok	
-src/sdk/fun_00238d70.cpp	ok	
+src/sdk/_lf_bind.cpp	ok	
 src/sdk/fun_00238e70.c	ok	
-src/sdk/fun_00238f38.cpp	ok	
+src/sdk/_sceSifLoadModuleBuffer.cpp	ok	
 src/sdk/fun_00239198.cpp	ok	
 src/sdk/fun_002394b8.c	ok	
 src/sdk/fun_002395b0.cpp	ok	
@@ -3123,19 +3123,19 @@ src/sdk/fun_0023a7f8.c	fail	incompatible function pointer types passing 'int (vo
 src/sdk/fun_0023a8e8.c	ok	
 src/sdk/fun_0023a920.cpp	ok	
 src/sdk/fun_0023a9c8.cpp	ok	
-src/sdk/fun_0023aa40.cpp	ok	
+src/sdk/kputs.cpp	ok	
 src/sdk/fun_0023aac8.cpp	ok	
 src/sdk/fun_0023aaf0.c	ok	
-src/sdk/fun_0023ad70.cpp	ok	
+src/sdk/sceSifExitCmd.cpp	ok	
 src/sdk/fun_0023ada8.c	ok	
 src/sdk/fun_0023ae20.c	ok	
-src/sdk/fun_0023ae70.cpp	fail	cast from pointer to smaller type 'int' loses information
-src/sdk/fun_0023afa8.c	ok	
-src/sdk/fun_0023afe8.c	ok	
+src/sdk/_sceSifSendCmd.cpp	fail	cast from pointer to smaller type 'int' loses information
+src/sdk/sceSifSendCmd.c	ok	
+src/sdk/isceSifSendCmd.c	ok	
 src/sdk/fun_0023b028.c	ok	
 src/sdk/fun_0023b290.cpp	ok	
-src/sdk/fun_0023b368.cpp	ok	
-src/sdk/fun_0023b3a8.c	fail	unknown register name '$25' in asm
+src/sdk/InitTLB.cpp	ok	
+src/sdk/InitTLB32MB.c	fail	unknown register name '$25' in asm
 src/sdk/fun_0023b728.c	ok	
 src/sdk/fun_0023c820.c	ok	
 src/sdk/fun_0023d338.c	ok	
@@ -3178,7 +3178,7 @@ src/sdk/fun_00241b18.c	ok
 src/sdk/fun_00241bb8.c	ok	
 src/sdk/fun_00241c10.cpp	ok	
 src/sdk/fun_00241c98.cpp	ok	
-src/sdk/fun_00241df0.cpp	ok	
+src/sdk/sceCdNcmdDiskReady.cpp	ok	
 src/sdk/fun_00241f28.cpp	ok	
 src/sdk/fun_00241f98.cpp	ok	
 src/sdk/fun_002425f0.cpp	ok	
@@ -3189,9 +3189,9 @@ src/sdk/fun_00242f70.c	ok
 src/sdk/fun_00243270.cpp	ok	
 src/sdk/fun_00243388.cpp	ok	
 src/sdk/fun_00243458.cpp	ok	
-src/sdk/fun_00243a08.cpp	ok	
-src/sdk/fun_00243ac0.cpp	ok	
-src/sdk/fun_00243c40.cpp	ok	
+src/sdk/scePadGetButtonMask.cpp	ok	
+src/sdk/scePadSetButtonInfo.cpp	ok	
+src/sdk/scePadGetModVersion.cpp	ok	
 src/sdk/fun_00243ed8.c	ok	
 src/sdk/fun_00249c60.c	ok	
 src/sdk/fun_00249c80.cpp	ok	
@@ -3202,7 +3202,7 @@ src/sdk/fun_0024a0e8.c	ok
 src/sdk/fun_0024a738.cpp	ok	
 src/sdk/fun_0024a780.cpp	ok	
 src/sdk/fun_0024a7b0.cpp	ok	
-src/sdk/fun_0024a820.cpp	ok	
+src/sdk/IsT10K.cpp	ok	
 src/sdk/fun_0024a908.c	ok	
 src/sdk/fun_0024ac10.c	ok	
 src/sdk/fun_0024acd8.c	ok	
@@ -3216,10 +3216,10 @@ src/sdk/fun_0024b6e8.cpp	ok
 src/sdk/fun_0024b760.cpp	ok	
 src/sdk/fun_0024b7a8.cpp	ok	
 src/sdk/fun_0024b828.cpp	ok	
-src/sdk/fun_0024b8f8.cpp	ok	
+src/sdk/_alalcInit.cpp	ok	
 src/sdk/fun_0024b910.cpp	ok	
 src/sdk/fun_0024b920.cpp	ok	
-src/sdk/fun_0024b930.cpp	ok	
+src/sdk/_alalcAlloc.cpp	ok	
 src/sdk/fun_0024b9a0.cpp	ok	
 src/sdk/fun_0024b9c8.cpp	ok	
 src/sdk/fun_0024b9f0.cpp	ok	
@@ -3233,10 +3233,10 @@ src/sdk/fun_0024cd70.c	ok
 src/sdk/fun_0024cf40.cpp	ok	
 src/sdk/fun_0024d5e8.cpp	ok	
 src/sdk/fun_0024f390.c	ok	
-src/sdk/fun_0024f8c0.c	ok	
+src/sdk/_ErrMessage.c	ok	
 src/sdk/fun_0024f8d0.cpp	ok	
 src/sdk/fun_0024f970.cpp	ok	
-src/sdk/fun_0024fa38.cpp	ok	
+src/sdk/_Error.cpp	ok	
 src/sdk/fun_0024fa90.cpp	ok	
 src/sdk/fun_0024fad0.cpp	ok	
 src/sdk/fun_0024fc58.cpp	ok	
@@ -3246,7 +3246,7 @@ src/sdk/fun_00250a38.c	ok
 src/sdk/fun_00250c58.cpp	ok	
 src/sdk/fun_00250e98.cpp	ok	
 src/sdk/fun_002511c8.cpp	ok	
-src/sdk/fun_002515f0.c	ok	
+src/sdk/_motionVectors.c	ok	
 src/sdk/fun_00251790.cpp	ok	
 src/sdk/fun_00251ce8.cpp	ok	
 src/sdk/fun_00251e60.cpp	ok	
@@ -3277,9 +3277,9 @@ src/sdk/fun_00254708.cpp	ok
 src/sdk/fun_002547a0.c	ok	
 src/sdk/fun_00254898.c	ok	
 src/sdk/fun_00254910.c	ok	
-src/sdk/fun_00254988.c	ok	
-src/sdk/fun_00254a70.c	ok	
-src/sdk/fun_00254bc0.c	ok	
+src/sdk/sceIpuStopDMA.c	ok	
+src/sdk/sceIpuRestartDMA.c	ok	
+src/sdk/sceIpuSync.c	ok	
 src/sdk/fun_00254c28.c	ok	
 src/sdk/fun_00254ed8.c	ok	
 src/sdk/fun_002550a0.cpp	ok	
@@ -4351,11 +4351,11 @@ src/unsorted/fun_00239738.cpp	ok
 src/unsorted/fun_00239898.cpp	ok	
 src/unsorted/fun_00239920.cpp	ok	
 src/unsorted/fun_00239aa8.cpp	ok	
-src/unsorted/fun_0023aa98.c	ok	
+src/unsorted/_set_sreg.c	ok	
 src/unsorted/fun_0023aab8.c	ok	
 src/unsorted/fun_0023b238.cpp	ok	
 src/unsorted/fun_0023e618.cpp	ok	
-src/unsorted/fun_002418d0.cpp	ok	
+src/unsorted/_sceCd_cd_callback.cpp	ok	
 src/unsorted/fun_00244110.c	ok	
 src/unsorted/fun_00244518.c	ok	
 src/unsorted/fun_0024cc90.c	ok	

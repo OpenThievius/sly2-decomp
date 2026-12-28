@@ -2,14 +2,14 @@
 #include "types.h"
 extern "C" {
 void GetOsdConfigParam(u32 *config);
-s32 func_0024A820(void);
+s32 IsT10K(void);
 extern u8 D_002C8374;
 /* The config word: bit 4 is the legacy language flag, bits 13 to 15 a revision, bits 16 to 20 the language. */
 u8 sceScfGetLanguage(void) {
     u8 result;
     u32 config;
     GetOsdConfigParam(&config);
-    if (func_0024A820() != 0) {
+    if (IsT10K() != 0) {
         result = D_002C8374;
         goto done;
     }

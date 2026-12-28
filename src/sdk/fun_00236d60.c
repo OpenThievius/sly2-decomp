@@ -11,7 +11,7 @@ struct SifRpcAnswer {
 };
 
 extern void iSignalSema(int);
-extern void func_00236CD0(struct SifRpcPacket *);
+extern void _sceRpcFreePacket(struct SifRpcPacket *);
 
 void func_00236D60(struct SifRpcAnswer *packet)
 {
@@ -42,6 +42,6 @@ void func_00236D60(struct SifRpcAnswer *packet)
     if (client->semaphore >= 0) {
         iSignalSema(client->semaphore);
     }
-    func_00236CD0(client->packet);
+    _sceRpcFreePacket(client->packet);
     client->packet = 0;
 }

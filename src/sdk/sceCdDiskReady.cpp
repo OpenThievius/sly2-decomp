@@ -32,10 +32,10 @@ int sceCdDiskReady(int mode)
     if (D_002C6750 > 0) {
         func_00236960("OLD DiskReady Call\n");
     }
-    int interruptsWereEnabled = func_00239450();
+    int interruptsWereEnabled = DIntr();
     D_002C6780 = 1;
     if (interruptsWereEnabled != 0) {
-        func_002394A0();
+        EIntr();
     }
     func_00241A30();
     if (D_002C676C != PollSema(D_002C676C)) {

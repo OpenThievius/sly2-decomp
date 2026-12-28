@@ -41,7 +41,7 @@ struct Destination {
     sptr next;
     struct Queue *queue;
 };
-extern int func_00235478(int handle, struct Destination *destination, struct Queue *queue);
+extern int iWakeupThread(int handle, struct Destination *destination, struct Queue *queue);
 void func_002371F8(struct Source *source)
 {
     struct Destination *destination = source->destination;
@@ -66,6 +66,6 @@ void func_002371F8(struct Source *source)
     destination->word30 = source->word30;
     destination->word34 = source->word10;
     if (queue->handle >= 0 && queue->busy == 0) {
-        func_00235478(queue->handle, destination, queue);
+        iWakeupThread(queue->handle, destination, queue);
     }
 }

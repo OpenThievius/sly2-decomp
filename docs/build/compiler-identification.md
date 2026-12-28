@@ -424,7 +424,7 @@ form; it has two users. `__udivdi3` also has a 16-byte frame with no `$sp` acces
 - The other `toolchain` rows of the SDK range (0x24B480, 0x235780, 0x24C4B0, 0x24C670, 0x2540B0) were measured on 2026-11-08, before
   Sony's gcc was found for the range. Re-run them with `TRY_ASSEMBLER=sony29` and the plain-store form before trusting them.
 - 0x2539D0's row was not a delay-slot wall: its slot stores are plain field stores the draft already places, and its 37 words are the
-  frame (0x50 against 0x60) and an `sra` where retail has `srl` (an unsigned field). The row is removed. InitIpu (0x254CA0) scores 6
+  frame (0x50 against 0x60) and an `sra` where retail has `srl` (an unsigned field). The row is removed. sceIpuInit (0x254CA0) scores 6
   under Sony's gcc (30 under SN), only the `lq`/`sq` register choice.
 
 ### `$gp` as an ordinary register

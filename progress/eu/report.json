@@ -43076,7 +43076,7 @@
      "address": "14224"
     },
     {
-     "name": "func_002351E0",
+     "name": "DisableDmac",
      "size": "104",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -43090,7 +43090,7 @@
      "address": "14432"
     },
     {
-     "name": "func_002352B0",
+     "name": "topThread",
      "size": "216",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -43125,21 +43125,21 @@
      "address": "15728"
     },
     {
-     "name": "func_00235780",
+     "name": "kputchar",
      "size": "56",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "15768"
     },
     {
-     "name": "func_002357B8",
+     "name": "deci2Putchar",
      "size": "176",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "15824"
     },
     {
-     "name": "func_00235868",
+     "name": "serialPutchar",
      "size": "52",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -43209,7 +43209,7 @@
      "address": "20344"
     },
     {
-     "name": "func_002369E0",
+     "name": "kprintf",
      "size": "128",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -43223,35 +43223,35 @@
      "address": "20600"
     },
     {
-     "name": "func_00236C00",
+     "name": "sceSifExitRpc",
      "size": "36",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "21016"
     },
     {
-     "name": "func_00236C28",
+     "name": "_sceRpcGetPacket",
      "size": "168",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "21056"
     },
     {
-     "name": "func_00236CD0",
+     "name": "_sceRpcFreePacket",
      "size": "28",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "21224"
     },
     {
-     "name": "func_00236CF0",
+     "name": "_sceRpcGetFPacket",
      "size": "48",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "21256"
     },
     {
-     "name": "func_00236D20",
+     "name": "_sceRpcGetFPacket2",
      "size": "64",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -43279,7 +43279,7 @@
      "address": "21640"
     },
     {
-     "name": "func_00236F48",
+     "name": "_search_svdata",
      "size": "76",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -43335,7 +43335,7 @@
      "address": "23288"
     },
     {
-     "name": "func_00237558",
+     "name": "new_iob",
      "size": "136",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -43349,7 +43349,7 @@
      "address": "23544"
     },
     {
-     "name": "func_002376D0",
+     "name": "get_iob",
      "size": "108",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -43370,7 +43370,7 @@
      "address": "24848"
     },
     {
-     "name": "func_00237B50",
+     "name": "_sceFsWaitS",
      "size": "44",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -43475,7 +43475,7 @@
      "address": "29528"
     },
     {
-     "name": "func_00238D70",
+     "name": "_lf_bind",
      "size": "256",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -43496,7 +43496,7 @@
      "address": "29976"
     },
     {
-     "name": "func_00238F38",
+     "name": "_sceSifLoadModuleBuffer",
      "size": "520",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -43601,7 +43601,7 @@
      "address": "32480"
     },
     {
-     "name": "exit",
+     "name": "Exit",
      "size": "40",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -43790,14 +43790,14 @@
      "address": "36832"
     },
     {
-     "name": "func_0023AA40",
+     "name": "kputs",
      "size": "36",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "36952"
     },
     {
-     "name": "func_0023AA98",
+     "name": "_set_sreg",
      "size": "28",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -43825,7 +43825,7 @@
      "address": "37128"
     },
     {
-     "name": "func_0023AD70",
+     "name": "sceSifExitCmd",
      "size": "52",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -43846,21 +43846,21 @@
      "address": "37944"
     },
     {
-     "name": "func_0023AE70",
+     "name": "_sceSifSendCmd",
      "size": "308",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "38024"
     },
     {
-     "name": "func_0023AFA8",
+     "name": "sceSifSendCmd",
      "size": "60",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "38336"
     },
     {
-     "name": "func_0023AFE8",
+     "name": "isceSifSendCmd",
      "size": "60",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -43888,14 +43888,14 @@
      "address": "39080"
     },
     {
-     "name": "func_0023B368",
+     "name": "InitTLB",
      "size": "64",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "39296"
     },
     {
-     "name": "func_0023B3A8",
+     "name": "InitTLB32MB",
      "size": "500",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -44569,7 +44569,7 @@
      "address": "65096"
     },
     {
-     "name": "func_002418D0",
+     "name": "_sceCd_cd_callback",
      "size": "160",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -44618,7 +44618,7 @@
      "address": "66224"
     },
     {
-     "name": "func_00241DF0",
+     "name": "sceCdNcmdDiskReady",
      "size": "152",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -44821,14 +44821,14 @@
      "address": "73544"
     },
     {
-     "name": "func_00243A08",
+     "name": "scePadGetButtonMask",
      "size": "180",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "73760"
     },
     {
-     "name": "func_00243AC0",
+     "name": "scePadSetButtonInfo",
      "size": "176",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -44849,7 +44849,7 @@
      "address": "74216"
     },
     {
-     "name": "func_00243C40",
+     "name": "scePadGetModVersion",
      "size": "100",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -45248,7 +45248,7 @@
      "address": "101832"
     },
     {
-     "name": "func_0024A820",
+     "name": "IsT10K",
      "size": "64",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -45388,7 +45388,7 @@
      "address": "106048"
     },
     {
-     "name": "func_0024B8F8",
+     "name": "_alalcInit",
      "size": "20",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -45409,7 +45409,7 @@
      "address": "106296"
     },
     {
-     "name": "func_0024B930",
+     "name": "_alalcAlloc",
      "size": "108",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -45514,7 +45514,7 @@
      "address": "121256"
     },
     {
-     "name": "SceMpegDemuxPss",
+     "name": "sceMpegDemuxPss",
      "size": "32",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -45528,7 +45528,7 @@
      "address": "122280"
     },
     {
-     "name": "func_0024F8C0",
+     "name": "_ErrMessage",
      "size": "16",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -45549,7 +45549,7 @@
      "address": "122760"
     },
     {
-     "name": "func_0024FA38",
+     "name": "_Error",
      "size": "84",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -45619,7 +45619,7 @@
      "address": "128992"
     },
     {
-     "name": "func_002515F0",
+     "name": "_motionVectors",
      "size": "412",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -45871,21 +45871,21 @@
      "address": "143144"
     },
     {
-     "name": "func_00254988",
+     "name": "sceIpuStopDMA",
      "size": "228",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "143264"
     },
     {
-     "name": "func_00254A70",
+     "name": "sceIpuRestartDMA",
      "size": "336",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "143496"
     },
     {
-     "name": "func_00254BC0",
+     "name": "sceIpuSync",
      "size": "104",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -45899,7 +45899,7 @@
      "address": "143936"
     },
     {
-     "name": "InitIpu",
+     "name": "sceIpuInit",
      "size": "568",
      "fuzzy_match_percent": 100.0,
      "metadata": {},

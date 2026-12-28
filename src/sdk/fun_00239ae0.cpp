@@ -32,7 +32,7 @@ s32 func_00239AE0(s32 flags) {
         return 0x80009021;
     }
     D_002C5A30.handlerId = handlerId;
-    s32 hadPending = func_00239450();
+    s32 hadPending = DIntr();
     s32 control = EE_REGISTER(volatile s32, 0x10001010);
     control = (control & 0xFFFFFFFC) | flags;
     control |= 0x300;
@@ -44,7 +44,7 @@ s32 func_00239AE0(s32 flags) {
     func_00239AC0(control);
     EnableIntc(0xB);
     if (hadPending != 0) {
-        func_002394A0();
+        EIntr();
     }
     return 0;
 }

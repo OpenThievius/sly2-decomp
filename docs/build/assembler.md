@@ -184,7 +184,7 @@ only when `try.py` scores it 0 (`source:recon-compiler ps2eeas`).
 Decision (Theo, 2026-11-27, after reading OpenThievius/sly1-decomp's `docs/TOOLCHAIN.md`, "Sony's libraries had another assembler"). Sony's
 ee-gcc 2.9-ee-991111 never puts a volatile access into a delay slot: it marks it `#.set volatile` / `#.set novolatile` (comments in its
 output) and leaves the `jal` or return after a volatile store in reorder mode with an empty slot. The `as.exe` we have for that range then
-fills the slot with a `nop`; retail's assembler moved the store into it (0x24B480 `sceMpegInit`: `jal InitIpu` with `sw $zero, 0($v1)` in its
+fills the slot with a `nop`; retail's assembler moved the store into it (0x24B480 `sceMpegInit`: `jal sceIpuInit` with `sw $zero, 0($v1)` in its
 slot). `scripts/build/delay_slots.py` writes out what retail's assembler did: a volatile store that directly precedes a reorder-mode `jal`
 or return moves into its slot under `.set noreorder`; a store to a symbol or constant keeps the assembler's `lui $at` before the jump. It
 runs in `compile_sony` (scripts/build/compile_unit.py) on the compiler's `-S` output of every `sony29` function, which then goes to the
@@ -192,7 +192,7 @@ same `ee/bin/as.exe` with the flags the driver gave it (`-G0 -O2 -mabi=eabi`). `
 `sony29-01` range (libm) does not use it. The rule is the one of `tools/volatile_slots.py` in sly1-decomp (itself after OpenRAC's
 rac1-decomp `fix_volatile_slot.py`); this file was written here from the retail words and shares no code (THIRD_PARTY_NOTICES.md).
 
-Measured (`try.py`, rule off then on; every draft is in `nonmatching/sdk/`): `sceMpegInit` 2 to 0, `func_00235780` 2 to 0, `func_002540B0`
+Measured (`try.py`, rule off then on; every draft is in `nonmatching/sdk/`): `sceMpegInit` 2 to 0, `kputchar` 2 to 0, `func_002540B0`
 6 to 0 (all three landed 2026-11-27; the first two joined `config/us/sony_gcc29.txt`: they match only with Sony's compiler and this rule),
 `func_0024C670` 12 to 8, `func_002539D0` 33 to 27, `func_0024C4B0` (94), `func_0023A420` (32), `func_00252148` (21) unchanged. Control:
 `rejudge.py` on all 5,732 matched functions before the landing: only the three known failures (0x114AE0, 0x15CAD8, 0x2019F0), so no
@@ -207,10 +207,10 @@ assembled five ways, objects compared as above.
 | Pair | Identical objects |
 | :--- | ---: |
 | `as.exe` on the raw output against `noswap` | 416 of 416 |
-| `as.exe` on the raw output against `as.exe` on the `delay_slots.py` output | 412 of 416 (the four the rule moves: `sceMpegInit`, `func_00235780`, `func_00239F28`, `func_0024C670`) |
+| `as.exe` on the raw output against `as.exe` on the `delay_slots.py` output | 412 of 416 (the four the rule moves: `sceMpegInit`, `kputchar`, `func_00239F28`, `func_0024C670`) |
 | `delay_slots.py` + `as.exe` against the swapping `ee-991111-01` build | 413 of 416 |
 
-The swapping build puts a store into the slot of `sceMpegInit`, `func_00235780` and `func_0024C670` as the rule does, but it also fills the slot
+The swapping build puts a store into the slot of `sceMpegInit`, `kputchar` and `func_0024C670` as the rule does, but it also fills the slot
 of a `jal` with the instruction before it in `__floatdisf` (0x23C078) and `func_00249EE0`, where retail keeps `jal; nop` (both match with the plain
 assembler), and in `func_00239F28` (matched; its relocations differ). So that build is not retail's assembler for this range and cannot replace
 `delay_slots.py`; `noswap` is a source build of the assembler we already use. Nothing in the build changed.

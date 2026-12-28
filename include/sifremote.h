@@ -22,9 +22,9 @@ struct SifRpcClient {
 
 struct SifRpcPacket {
     u8 unknown_0x0[0x10];
-    /* 0x10 */ u32 flags;                /* func_00236C28: index << 16 | 5; bit 0 marks a packet in use */
+    /* 0x10 */ u32 flags;                /* _sceRpcGetPacket: index << 16 | 5; bit 0 marks a packet in use */
     /* 0x14 */ struct SifRpcPacket *self;
-    /* 0x18 */ s32 field_0x18;           /* func_00236C28 numbers the packets with the pool's counter */
+    /* 0x18 */ s32 field_0x18;           /* _sceRpcGetPacket numbers the packets with the pool's counter */
     /* 0x1C */ struct SifRpcClient *client;
     /* 0x20 */ s32 rpcNumber;
     /* 0x24 */ s32 sendSize;
@@ -35,7 +35,7 @@ struct SifRpcPacket {
     u8 unknown_0x38[0x8];
 };
 
-/* The first words of the RPC layer's state at 0x44A600: the packets func_00236C28 hands out */
+/* The first words of the RPC layer's state at 0x44A600: the packets _sceRpcGetPacket hands out */
 struct SifRpcPacketPool {
     /* 0x0 */ s32 counter;
     /* 0x4 */ struct SifRpcPacket *packets;

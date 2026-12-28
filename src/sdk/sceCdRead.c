@@ -10,15 +10,15 @@ struct CdReadCommand {
 
 extern volatile int D_002C6778; // volatile-ok: CD library state flag (bit 0: skip the ready check, bit 1: skip the cache write-back), a library state flag shared between threads
 extern int D_002C6750;
-extern volatile int D_002C67A0; // volatile-ok: CD busy flag, written by the interrupt callback func_002418D0
-extern volatile int D_002C6774; // volatile-ok: command pending flag, cleared by the interrupt callback func_002418D0
-extern volatile int D_002C6768; // volatile-ok: CD library semaphore id, shared between threads and signalled by the interrupt callback func_002418D0
+extern volatile int D_002C67A0; // volatile-ok: CD busy flag, written by the interrupt callback _sceCd_cd_callback
+extern volatile int D_002C6774; // volatile-ok: command pending flag, cleared by the interrupt callback _sceCd_cd_callback
+extern volatile int D_002C6768; // volatile-ok: CD library semaphore id, shared between threads and signalled by the interrupt callback _sceCd_cd_callback
 extern struct CdReadCommand D_002C6840;
 extern char D_002C7840[];
 extern int D_002C7900;
 extern char D_002C7910[];
 
-int func_00241DF0(void);
+int sceCdNcmdDiskReady(void);
 int func_00241C98(int);
 void func_0023B170(void *, int);
 void func_00236960(const char *, ...);
@@ -31,7 +31,7 @@ int sceCdRead(int lsn, int sectors, void *buffer, unsigned char *mode)
     struct CdReadCommand *command = &D_002C6840;
     int size;
 
-    if (!(D_002C6778 & 1) && func_00241DF0() == 6) {
+    if (!(D_002C6778 & 1) && sceCdNcmdDiskReady() == 6) {
         return 0;
     }
     if (func_00241C98(4) == 0) {

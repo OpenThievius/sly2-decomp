@@ -5,10 +5,10 @@ extern "C" {
 void func_0024A908(s32);
 int func_0024B590(s8 *);
 int func_0024B7A8(s8 *);
-void func_0024B8F8(s32, s32, s32);
+void _alalcInit(s32, s32, s32);
 void func_0024B910(s32);
-s32 func_0024B930(s32, s32, int, int);
-void func_0024FA38(MPEGDEC *, const char *);
+s32 _alalcAlloc(s32, s32, int, int);
+void _Error(MPEGDEC *, const char *);
 int func_0024FA90(s32, const char *, s32);
 void *memset(s8 *, s32, s32);
 extern char func_0024B9A0;
@@ -87,13 +87,13 @@ s32 sceMpegCreate(MPEGHANDLE *mpeg, s8 *workArea, s32 workSize) {
     s32 workAddress = ((u32) ((sptr)workArea + 3) >> 2) * 4;
     s32 alignedSize = workSize - (workAddress - (sptr)workArea);
     if (alignedSize < 0x19A0) {
-        func_0024FA38((MPEGDEC *)workAddress, "The size of work area is too small");
+        _Error((MPEGDEC *)workAddress, "The size of work area is too small");
         return 0;
     }
     s32 areaAddress = workAddress + 0x118;
     MPWORK *work = (MPWORK *)workAddress;
     mpeg->state = (MPEGDEC *)workAddress;
-    func_0024B8F8(areaAddress, workAddress + 0x19A0, alignedSize - 0x19A0);
+    _alalcInit(areaAddress, workAddress + 0x19A0, alignedSize - 0x19A0);
     mpeg->field_0x0 = 0;
     mpeg->field_0x4 = 0;
     mpeg->field_0x8 = 0;
@@ -126,7 +126,7 @@ s32 sceMpegCreate(MPEGHANDLE *mpeg, s8 *workArea, s32 workSize) {
     work->field100 = -1;
     work->field24 = &func_0024B9A0;
     work->field30 = &func_0024B9C8;
-    s32 allocation = func_0024B930(workAddress, areaAddress, 0x800, 8);
+    s32 allocation = _alalcAlloc(workAddress, areaAddress, 0x800, 8);
     work->field64 = 0;
     work->field10C = 0;
     work->field110 = 0;

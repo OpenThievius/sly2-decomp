@@ -3,7 +3,7 @@
 #include "mpeg.h"
 
 extern char RO_STR_002AC290[];
-void func_0024FA38(MPEGDEC *mpeg, const char *message);
+void _Error(MPEGDEC *mpeg, const char *message);
 
 void func_0024A908(MPEGDEC *mpeg)
 {
@@ -24,6 +24,6 @@ void func_0024A908(MPEGDEC *mpeg)
         mpeg->buffers[1].base = 0;
         mpeg->bufferIndex = 0;
     } else {
-        func_0024FA38(mpeg, "Unknown buff type.");
+        _Error(mpeg, "Unknown buff type.");
     }
 }

@@ -10,7 +10,7 @@ extern "C" {
 
 /* what the header says about the packet */
 
-void func_0024FA38(MPEGDEC *, const char *);
+void _Error(MPEGDEC *, const char *);
 
 static inline void FlushBits(BitReader *reader, int count)
 {
@@ -105,7 +105,7 @@ int func_0024D5E8(void *context, BitReader *reader, PacketHeader *header)
                 FlushBits(reader, 32);
             }
             if (packHeaderFlag == 1) {
-                func_0024FA38((MPEGDEC *)context, "pack_header_field_flag needs to be '0' in PS\n");
+                _Error((MPEGDEC *)context, "pack_header_field_flag needs to be '0' in PS\n");
                 return 0;
             }
             if (sequenceFlag == 1)

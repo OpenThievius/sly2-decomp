@@ -6128,27 +6128,27 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x234E70	MachineType	16	blocker			system				platform
 0x234E80	GetMemorySize	16	blocker			system				platform
 0x234E90	_InitTLB	16	blocker			system				platform
-0x234EA0	func_00234EA0	168	blocker			system				platform
+0x234EA0	_sceSDC	168	blocker			system				platform
 0x234F48	func_00234F48	124	matched	sdk/fun_00234f48.c	0		system		same	platform
 0x234FC8	func_00234FC8	8	blocker			remnant				platform
-0x234FD0	func_00234FD0	168	blocker			system				platform
+0x234FD0	_sceIDC	168	blocker			system				platform
 0x235078	func_00235078	124	matched	sdk/fun_00235078.c	0		system		same	platform
 0x2350F8	func_002350F8	8	blocker			remnant				platform
 0x235100	func_00235100	16	blocker			system				platform
 0x235110	func_00235110	104	matched	sdk/fun_00235110.c	0		system		same	platform
 0x235178	EnableIntc	104	matched	sdk/EnableIntc.c	0		system		same	platform
-0x2351E0	func_002351E0	104	matched	sdk/fun_002351e0.c	0		system		same	platform
+0x2351E0	DisableDmac	104	matched	sdk/DisableDmac.c	0		system		same	platform
 0x235248	func_00235248	104	matched	sdk/fun_00235248.c	0		system		same	platform
-0x2352B0	func_002352B0	216	matched	sdk/fun_002352b0.c	0				same	platform
+0x2352B0	topThread	216	matched	sdk/topThread.c	0				same	platform
 0x235388	func_00235388	236	matched	sdk/fun_00235388.cpp	0				same	platform
-0x235478	func_00235478	152	blocker			system				platform
+0x235478	iWakeupThread	152	blocker			system				platform
 0x235510	func_00235510	8	blocker			remnant				platform
 0x235518	func_00235518	200	matched	sdk/fun_00235518.c	0		system		same	platform
 0x2355E0	func_002355E0	376	matched	sdk/fun_002355e0.c	0				same	platform
 0x235758	func_00235758	40	matched	sdk/fun_00235758.cpp	0		system		same	platform
-0x235780	func_00235780	56	matched	sdk/fun_00235780.c	0				identical	platform
-0x2357B8	func_002357B8	176	matched	sdk/fun_002357b8.c	0				same	platform
-0x235868	func_00235868	52	matched	sdk/fun_00235868.c	0				same	platform
+0x235780	kputchar	56	matched	sdk/kputchar.c	0				identical	platform
+0x2357B8	deci2Putchar	176	matched	sdk/deci2Putchar.c	0				same	platform
+0x235868	serialPutchar	52	matched	sdk/serialPutchar.c	0				same	platform
 0x2358A0	func_002358A0	144	matched	sdk/fun_002358a0.c	0				identical	platform
 0x235930	func_00235930	472	matched	sdk/fun_00235930.c	0				same	platform
 0x235B08	func_00235B08	3348	matched	sdk/fun_00235b08.c	0				same	platform
@@ -6158,18 +6158,18 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x2368C8	func_002368C8	76	matched	sdk/fun_002368c8.c	0				same	platform
 0x236918	func_00236918	72	matched	sdk/fun_00236918.c	0				same	platform
 0x236960	func_00236960	128	matched	sdk/fun_00236960.cpp	0				same	platform
-0x2369E0	func_002369E0	128	matched	sdk/fun_002369e0.cpp	0				same	platform
+0x2369E0	kprintf	128	matched	sdk/kprintf.cpp	0				same	platform
 0x236A60	sceSifInitRpc	412	matched	sdk/sceSifInitRpc.c	0				same	platform
-0x236C00	func_00236C00	36	matched	sdk/fun_00236c00.cpp	0				same	platform
-0x236C28	func_00236C28	168	matched	sdk/fun_00236c28.c	0				same	platform
-0x236CD0	func_00236CD0	28	matched	sdk/fun_00236cd0.cpp	0				identical	platform
-0x236CF0	func_00236CF0	48	matched	sdk/fun_00236cf0.c	0				identical	platform
-0x236D20	func_00236D20	64	matched	sdk/fun_00236d20.cpp	0				same	platform
+0x236C00	sceSifExitRpc	36	matched	sdk/sceSifExitRpc.cpp	0				same	platform
+0x236C28	_sceRpcGetPacket	168	matched	sdk/_sceRpcGetPacket.c	0				same	platform
+0x236CD0	_sceRpcFreePacket	28	matched	sdk/_sceRpcFreePacket.cpp	0				identical	platform
+0x236CF0	_sceRpcGetFPacket	48	matched	sdk/_sceRpcGetFPacket.c	0				identical	platform
+0x236D20	_sceRpcGetFPacket2	64	matched	sdk/_sceRpcGetFPacket2.cpp	0				same	platform
 0x236D60	func_00236D60	204	matched	sdk/fun_00236d60.c	0		gp		same	platform
 0x236E30	func_00236E30	64	matched	sdk/fun_00236e30.cpp	0				same	platform
 0x236E70	func_00236E70	208	matched	sdk/fun_00236e70.c	0				same	platform
 0x236F40	func_00236F40	8	blocker			remnant				platform
-0x236F48	func_00236F48	76	matched	sdk/fun_00236f48.cpp	0				identical	platform
+0x236F48	_search_svdata	76	matched	sdk/_search_svdata.cpp	0				identical	platform
 0x236F98	func_00236F98	64	matched	sdk/fun_00236f98.cpp	0				same	platform
 0x236FD8	func_00236FD8	204	matched	sdk/fun_00236fd8.c	0				same	platform
 0x2370A8	sceSifBindRpc	332	matched	sdk/sceSifBindRpc.cpp	0				same	platform
@@ -6179,12 +6179,12 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x2374C8	func_002374C8	24	blocker			remnant				platform
 0x2374E0	func_002374E0	112	matched	sdk/fun_002374e0.cpp	0				same	platform
 0x237550	func_00237550	8	blocker			remnant				platform
-0x237558	func_00237558	136	matched	sdk/fun_00237558.c	0				same	platform
+0x237558	new_iob	136	matched	sdk/new_iob.c	0				same	platform
 0x2375E0	func_002375E0	236	matched	sdk/fun_002375e0.c	0				same	platform
-0x2376D0	func_002376D0	108	matched	sdk/fun_002376d0.cpp	0				same	platform
+0x2376D0	get_iob	108	matched	sdk/get_iob.cpp	0				same	platform
 0x237740	func_00237740	948	matched	sdk/fun_00237740.cpp	0				same	platform
 0x237AF8	func_00237AF8	84	matched	sdk/fun_00237af8.cpp	0				same	platform
-0x237B50	func_00237B50	44	matched	sdk/fun_00237b50.cpp	0				same	platform
+0x237B50	_sceFsWaitS	44	matched	sdk/_sceFsWaitS.cpp	0				same	platform
 0x237B80	func_00237B80	12	matched	sdk/fun_00237b80.c	0				gap	platform
 0x237B90	func_00237B90	68	matched	unsorted/fun_00237b90.c	0		system		same	platform
 0x237BD8	func_00237BD8	520	matched	sdk/fun_00237bd8.cpp	0				same	platform
@@ -6202,17 +6202,17 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x238CC8	func_00238CC8	120	matched	sdk/fun_00238cc8.cpp	0				same	platform
 0x238D40	func_00238D40	28	matched	sdk/fun_00238d40.cpp	0				same	platform
 0x238D60	func_00238D60	16	blocker			remnant				platform
-0x238D70	func_00238D70	256	matched	sdk/fun_00238d70.cpp	0				same	platform
+0x238D70	_lf_bind	256	matched	sdk/_lf_bind.cpp	0				same	platform
 0x238E70	func_00238E70	140	matched	sdk/fun_00238e70.c	0				same	platform
 0x238F00	sceSifLoadFileReset	56	matched	sdk/sceSifLoadFileReset.cpp	0				same	platform
-0x238F38	func_00238F38	520	matched	sdk/fun_00238f38.cpp	0				same	platform
+0x238F38	_sceSifLoadModuleBuffer	520	matched	sdk/_sceSifLoadModuleBuffer.cpp	0				same	platform
 0x239140	sceSifLoadModule	28	matched	sdk/sceSifLoadModule.cpp	0				same	platform
 0x239160	func_00239160	56	blocker	sdk/fun_00239160.cpp	13	remnant				platform
 0x239198	func_00239198	340	matched	sdk/fun_00239198.cpp	0				same	platform
 0x2392F0	sceSifSyncIop	80	matched	sdk/sceSifSyncIop.c	0				same	platform
 0x239340	sceSifRebootIop	272	matched	sdk/sceSifRebootIop.cpp	0				same	platform
-0x239450	func_00239450	80	blocker			system				platform
-0x2394A0	func_002394A0	24	blocker			system				platform
+0x239450	DIntr	80	blocker			system				platform
+0x2394A0	EIntr	24	blocker			system				platform
 0x2394B8	func_002394B8	96	matched	sdk/fun_002394b8.c	0				same	platform
 0x239518	func_00239518	8	blocker			remnant				platform
 0x239520	func_00239520	56	matched	unsorted/fun_00239520.c	0				identical	platform
@@ -6230,7 +6230,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x2397E8	InitExecPS2	172	matched	sdk/InitExecPS2.cpp	0				same	platform
 0x239898	func_00239898	48	matched	unsorted/fun_00239898.cpp	0				identical	platform
 0x2398C8	func_002398C8	8	matched	sdk/fun_002398c8.c	0				aligned	platform
-0x2398D0	exit	40	matched	sdk/exit.c	0				same	platform
+0x2398D0	Exit	40	matched	sdk/Exit.c	0				same	platform
 0x2398F8	func_002398F8	8	blocker			remnant				platform
 0x239900	RFU116_SetSyscall_3	16	blocker			system				platform
 0x239910	func_00239910	16	blocker			system				platform
@@ -6271,19 +6271,19 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x23A920	func_0023A920	168	matched	sdk/fun_0023a920.cpp	0		gp		same	platform
 0x23A9C8	func_0023A9C8	12	matched	sdk/fun_0023a9c8.cpp	0				gap	platform
 0x23A9D8	func_0023A9D8	104	blocker	sdk/fun_0023a9d8.cpp	24	remnant				platform
-0x23AA40	func_0023AA40	36	matched	sdk/fun_0023aa40.cpp	0				same	platform
+0x23AA40	kputs	36	matched	sdk/kputs.cpp	0				same	platform
 0x23AA68	func_0023AA68	48	blocker			remnant				platform
-0x23AA98	func_0023AA98	28	matched	unsorted/fun_0023aa98.c	0				manual	platform
+0x23AA98	_set_sreg	28	matched	unsorted/_set_sreg.c	0				manual	platform
 0x23AAB8	func_0023AAB8	12	matched	unsorted/fun_0023aab8.c	0				manual	platform
 0x23AAC8	func_0023AAC8	24	matched	sdk/fun_0023aac8.cpp	0				manual	platform
 0x23AAE0	func_0023AAE0	16	blocker			remnant				platform
 0x23AAF0	func_0023AAF0	640	matched	sdk/fun_0023aaf0.c	0				manual	platform
-0x23AD70	func_0023AD70	52	matched	sdk/fun_0023ad70.cpp	0				manual	platform
+0x23AD70	sceSifExitCmd	52	matched	sdk/sceSifExitCmd.cpp	0				manual	platform
 0x23ADA8	func_0023ADA8	120	matched	sdk/fun_0023ada8.c	0		gp		manual	platform
 0x23AE20	func_0023AE20	76	matched	sdk/fun_0023ae20.c	0				manual	platform
-0x23AE70	func_0023AE70	308	matched	sdk/fun_0023ae70.cpp	0				manual	platform
-0x23AFA8	func_0023AFA8	60	matched	sdk/fun_0023afa8.c	0				manual	platform
-0x23AFE8	func_0023AFE8	60	matched	sdk/fun_0023afe8.c	0				manual	platform
+0x23AE70	_sceSifSendCmd	308	matched	sdk/_sceSifSendCmd.cpp	0				manual	platform
+0x23AFA8	sceSifSendCmd	60	matched	sdk/sceSifSendCmd.c	0				manual	platform
+0x23AFE8	isceSifSendCmd	60	matched	sdk/isceSifSendCmd.c	0				manual	platform
 0x23B028	func_0023B028	328	matched	sdk/fun_0023b028.c	0		system		manual	platform
 0x23B170	func_0023B170	184	blocker			system				platform
 0x23B21C	func_0023B21C	8	blocker			remnant				platform
@@ -6293,8 +6293,8 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x23B280	RFU116_SetSyscall_4	16	blocker			system				platform
 0x23B290	func_0023B290	196	matched	sdk/fun_0023b290.cpp	0				same	platform
 0x23B358	RFU086_WaitEvnetFlag	16	blocker			system				platform
-0x23B368	func_0023B368	64	matched	sdk/fun_0023b368.cpp	0				same	platform
-0x23B3A8	func_0023B3A8	500	matched	sdk/fun_0023b3a8.c	0		system		same	platform
+0x23B368	InitTLB	64	matched	sdk/InitTLB.cpp	0				same	platform
+0x23B3A8	InitTLB32MB	500	matched	sdk/InitTLB32MB.c	0		system		same	platform
 0x23B5A0	func_0023B5A0	32	blocker			remnant				platform
 0x23B5C0	func_0023B5C0	360	blocker			system				platform
 0x23B728	func_0023B728	176	matched	sdk/fun_0023b728.c	0				same	platform
@@ -6404,7 +6404,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x241828	func_00241828	8	blocker			remnant				platform
 0x241830	func_00241830	152	matched	sdk/fun_00241830.c	0				same	platform
 0x2418C8	func_002418C8	8	blocker			remnant				platform
-0x2418D0	func_002418D0	160	matched	unsorted/fun_002418d0.cpp	0				same	platform
+0x2418D0	_sceCd_cd_callback	160	matched	unsorted/_sceCd_cd_callback.cpp	0				same	platform
 0x241970	func_00241970	8	blocker			remnant				platform
 0x241978	func_00241978	184	matched	sdk/fun_00241978.c	0				same	platform
 0x241A30	func_00241A30	228	matched	sdk/fun_00241a30.c	0				same	platform
@@ -6413,7 +6413,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x241C10	func_00241C10	120	matched	sdk/fun_00241c10.cpp	0				same	platform
 0x241C88	func_00241C88	16	blocker			remnant				platform
 0x241C98	func_00241C98	344	matched	sdk/fun_00241c98.cpp	0				same	platform
-0x241DF0	func_00241DF0	152	matched	sdk/fun_00241df0.cpp	0				same	platform
+0x241DF0	sceCdNcmdDiskReady	152	matched	sdk/sceCdNcmdDiskReady.cpp	0				same	platform
 0x241E88	sceCdSync	160	matched	sdk/sceCdSync.cpp	0				same	platform
 0x241F28	func_00241F28	108	matched	sdk/fun_00241f28.cpp	0				same	platform
 0x241F98	func_00241F98	344	matched	sdk/fun_00241f98.cpp	0				same	platform
@@ -6446,12 +6446,12 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x2437B8	scePadSetMainMode	180	matched	sdk/scePadSetMainMode.cpp	0				same	platform
 0x243870	scePadSetActDirect	192	matched	sdk/scePadSetActDirect.cpp	0				same	platform
 0x243930	scePadSetActAlign	216	matched	sdk/scePadSetActAlign.cpp	0				same	platform
-0x243A08	func_00243A08	180	matched	sdk/fun_00243a08.cpp	0				same	platform
-0x243AC0	func_00243AC0	176	matched	sdk/fun_00243ac0.cpp	0				same	platform
+0x243A08	scePadGetButtonMask	180	matched	sdk/scePadGetButtonMask.cpp	0				same	platform
+0x243AC0	scePadSetButtonInfo	176	matched	sdk/scePadSetButtonInfo.cpp	0				same	platform
 0x243B70	scePadInfoPressMode	92	matched	sdk/scePadInfoPressMode.cpp	0				same	platform
 0x243BD0	scePadEnterPressMode	84	matched	sdk/scePadEnterPressMode.cpp	0				same	platform
 0x243C28	func_00243C28	24	blocker			remnant				platform
-0x243C40	func_00243C40	100	matched	sdk/fun_00243c40.cpp	0				same	platform
+0x243C40	scePadGetModVersion	100	matched	sdk/scePadGetModVersion.cpp	0				same	platform
 0x243CA8	func_00243CA8	8	blocker			remnant				platform
 0x243CB0	sceMcInit	552	matched	sdk/sceMcInit.cpp	0				same	platform
 0x243ED8	func_00243ED8	12	matched	sdk/fun_00243ed8.c	0				gap	platform
@@ -6512,7 +6512,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x24A738	func_0024A738	68	matched	sdk/fun_0024a738.cpp	0				identical	platform
 0x24A780	func_0024A780	48	matched	sdk/fun_0024a780.cpp	0				identical	platform
 0x24A7B0	func_0024A7B0	112	matched	sdk/fun_0024a7b0.cpp	0				same	platform
-0x24A820	func_0024A820	64	matched	sdk/fun_0024a820.cpp	0				same	platform
+0x24A820	IsT10K	64	matched	sdk/IsT10K.cpp	0				same	platform
 0x24A860	sceScfGetLanguage	96	matched	sdk/sceScfGetLanguage.cpp	0				same	platform
 0x24A8C0	func_0024A8C0	72	blocker			remnant				platform
 0x24A908	func_0024A908	204	matched	sdk/fun_0024a908.c	0				same	platform
@@ -6538,10 +6538,10 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x24B7A8	func_0024B7A8	84	matched	sdk/fun_0024b7a8.cpp	0				identical	platform
 0x24B800	func_0024B800	40	blocker			remnant				platform
 0x24B828	func_0024B828	204	matched	sdk/fun_0024b828.cpp	0				same	platform
-0x24B8F8	func_0024B8F8	20	matched	sdk/fun_0024b8f8.cpp	0				gap	platform
+0x24B8F8	_alalcInit	20	matched	sdk/_alalcInit.cpp	0				gap	platform
 0x24B910	func_0024B910	12	matched	sdk/fun_0024b910.cpp	0				gap	platform
 0x24B920	func_0024B920	12	matched	sdk/fun_0024b920.cpp	0				gap	platform
-0x24B930	func_0024B930	108	matched	sdk/fun_0024b930.cpp	0				same	platform
+0x24B930	_alalcAlloc	108	matched	sdk/_alalcAlloc.cpp	0				same	platform
 0x24B9A0	func_0024B9A0	36	matched	sdk/fun_0024b9a0.cpp	0				same	platform
 0x24B9C8	func_0024B9C8	36	matched	sdk/fun_0024b9c8.cpp	0				same	platform
 0x24B9F0	func_0024B9F0	656	matched	sdk/fun_0024b9f0.cpp	0				same	platform
@@ -6558,12 +6558,12 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x24CF40	func_0024CF40	1704	matched	sdk/fun_0024cf40.cpp	0				same	platform
 0x24D5E8	func_0024D5E8	7592	matched	sdk/fun_0024d5e8.cpp	0				same	platform
 0x24F390	func_0024F390	992	matched	sdk/fun_0024f390.c	0		gp		same	platform
-0x24F770	SceMpegDemuxPss	32	matched	sdk/SceMpegDemuxPss.cpp	0				same	platform
+0x24F770	sceMpegDemuxPss	32	matched	sdk/sceMpegDemuxPss.cpp	0				same	platform
 0x24F790	sceMpegAddStrCallback	304	matched	sdk/sceMpegAddStrCallback.c	0		gp		same	platform
-0x24F8C0	func_0024F8C0	16	matched	sdk/fun_0024f8c0.c	0				gap	platform
+0x24F8C0	_ErrMessage	16	matched	sdk/_ErrMessage.c	0				gap	platform
 0x24F8D0	func_0024F8D0	160	matched	sdk/fun_0024f8d0.cpp	0				same	platform
 0x24F970	func_0024F970	200	matched	sdk/fun_0024f970.cpp	0				same	platform
-0x24FA38	func_0024FA38	84	matched	sdk/fun_0024fa38.cpp	0				same	platform
+0x24FA38	_Error	84	matched	sdk/_Error.cpp	0				same	platform
 0x24FA90	func_0024FA90	64	matched	sdk/fun_0024fa90.cpp	0				same	platform
 0x24FAD0	func_0024FAD0	388	matched	sdk/fun_0024fad0.cpp	0				identical	platform
 0x24FC58	func_0024FC58	1796	matched	sdk/fun_0024fc58.cpp	0				same	platform
@@ -6573,7 +6573,7 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x250C58	func_00250C58	576	matched	sdk/fun_00250c58.cpp	0				same	platform
 0x250E98	func_00250E98	812	matched	sdk/fun_00250e98.cpp	0				same	platform
 0x2511C8	func_002511C8	1064	matched	sdk/fun_002511c8.cpp	0				same	platform
-0x2515F0	func_002515F0	412	matched	sdk/fun_002515f0.c	0				same	platform
+0x2515F0	_motionVectors	412	matched	sdk/_motionVectors.c	0				same	platform
 0x251790	func_00251790	1368	matched	sdk/fun_00251790.cpp	0				same	platform
 0x251CE8	func_00251CE8	376	matched	sdk/fun_00251ce8.cpp	0				same	platform
 0x251E60	func_00251E60	360	matched	sdk/fun_00251e60.cpp	0				same	platform
@@ -6627,11 +6627,11 @@ address	name	size	state	file	score	blocker	inline	wall	pal	layer
 0x2547A0	func_002547A0	244	matched	sdk/fun_002547a0.c	0				same	platform
 0x254898	func_00254898	116	matched	sdk/fun_00254898.c	0				same	platform
 0x254910	func_00254910	116	matched	sdk/fun_00254910.c	0				same	platform
-0x254988	func_00254988	228	matched	sdk/fun_00254988.c	0				same	platform
-0x254A70	func_00254A70	336	matched	sdk/fun_00254a70.c	0				same	platform
-0x254BC0	func_00254BC0	104	matched	sdk/fun_00254bc0.c	0				identical	platform
+0x254988	sceIpuStopDMA	228	matched	sdk/sceIpuStopDMA.c	0				same	platform
+0x254A70	sceIpuRestartDMA	336	matched	sdk/sceIpuRestartDMA.c	0				same	platform
+0x254BC0	sceIpuSync	104	matched	sdk/sceIpuSync.c	0				identical	platform
 0x254C28	func_00254C28	116	matched	sdk/fun_00254c28.c	0				same	platform
-0x254CA0	InitIpu	568	matched	sdk/InitIpu.cpp	0				same	platform
+0x254CA0	sceIpuInit	568	matched	sdk/sceIpuInit.cpp	0				same	platform
 0x254ED8	func_00254ED8	20	matched	sdk/fun_00254ed8.c	0				gap	platform
 0x254EF0	func_00254EF0	12	matched	unsorted/fun_00254ef0.c	0				gap	platform
 0x254F00	LinkPairNode	416	matched	sdk/LinkPairNode.cpp	0				same	platform

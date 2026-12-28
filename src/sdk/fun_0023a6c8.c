@@ -25,11 +25,11 @@ int func_0023A6C8(int arg0, int arg1, int arg2) {
     if (arg1 == 0) {
         return 0x80000016;
     }
-    flag = func_00239450();
+    flag = DIntr();
     slot = SlotPop();
     if (slot == 0) {
         if (flag != 0) {
-            func_002394A0();
+            EIntr();
         }
         return 0x80008005;
     }
@@ -39,7 +39,7 @@ int func_0023A6C8(int arg0, int arg1, int arg2) {
         if (flag == 0) {
             return id;
         }
-        func_002394A0();
+        EIntr();
         return id;
     }
     slot->function = (s32 (*)(s32, s32, s32, s32))arg1;
@@ -48,7 +48,7 @@ int func_0023A6C8(int arg0, int arg1, int arg2) {
     func_0023A518(id, arg0, func_0023A668, slot);
     func_0023A3A0(id);
     if (flag != 0) {
-        func_002394A0();
+        EIntr();
     }
     return ((sptr)slot << 4) | (id & 0xFE) | 1;
 }

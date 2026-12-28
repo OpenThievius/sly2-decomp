@@ -4,10 +4,10 @@
 extern "C" {
 s32 func_0023A228();
 s32 func_0023A298(void) {
-    s32 interrupts = func_00239450();
+    s32 interrupts = DIntr();
     s32 result = func_0023A228();
     if (interrupts != 0) {
-        func_002394A0();
+        EIntr();
     }
     return result;
 }

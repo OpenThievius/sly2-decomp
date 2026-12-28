@@ -262,12 +262,12 @@ address	name	size	kind
 0X234E70	MachineType	16	system
 0X234E80	GetMemorySize	16	system
 0X234E90	_InitTLB	16	system
-0X234EA0	func_00234EA0	168	system
+0X234EA0	_sceSDC	168	system
 0X234FC8	func_00234FC8	8	remnant
-0X234FD0	func_00234FD0	168	system
+0X234FD0	_sceIDC	168	system
 0X2350F8	func_002350F8	8	remnant
 0X235100	func_00235100	16	system
-0X235478	func_00235478	152	system
+0X235478	iWakeupThread	152	system
 0X235510	func_00235510	8	remnant
 0X236F40	func_00236F40	8	remnant
 0X2374C8	func_002374C8	24	remnant
@@ -276,8 +276,8 @@ address	name	size	kind
 0X238B70	func_00238B70	96	remnant
 0X238D60	func_00238D60	16	remnant
 0X239160	func_00239160	56	remnant
-0X239450	func_00239450	80	system
-0X2394A0	func_002394A0	24	system
+0X239450	DIntr	80	system
+0X2394A0	EIntr	24	system
 0X239518	func_00239518	8	remnant
 0X239598	func_00239598	16	system
 0X2395A8	func_002395A8	8	remnant

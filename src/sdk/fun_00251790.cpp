@@ -7,11 +7,11 @@ void func_00252358(MPEGDEC *decoder);
 s64 func_00251FC8(MPEGDEC *decoder);
 int func_00252148(MPEGDEC *decoder, int bitCount);
 void func_00252390(void *pdecoder, int cbit);
-void func_0024FA38(MPEGDEC *decoder, const char *message);
+void _Error(MPEGDEC *decoder, const char *message);
 void func_00253478(void *buffer, int size);
 void func_002511C8(MPEGDEC *decoder, int *prediction, int *dualPrime, int horizontalRange, int verticalRange,
                    int dualPrimeFlag, int scaleVertical, int fullPel);
-void func_002515F0(MPEGDEC *decoder, int prediction[2][2][2], int *dualPrime, int fieldSelect[2][2], int direction,
+void _motionVectors(MPEGDEC *decoder, int prediction[2][2][2], int *dualPrime, int fieldSelect[2][2], int direction,
                    int vectorCount, int vectorFormat, int horizontalRange, int verticalRange, int dualPrimeFlag,
                    int scaleVertical);
 
@@ -65,7 +65,7 @@ int func_00251790(MPEGDEC *decoder, int *macroblockType, int *motionType, int *d
     EE_REGISTER(volatile u32, 0x10002010) = (EE_REGISTER(volatile u32, 0x10002010) & 0xF8FFFFFF) | (decoder->pictureCodingType << 24);
     *macroblockType = GetMacroblockType(decoder);
     if (*macroblockType == 0) {
-        func_0024FA38(decoder, RO_STR_002AC620);
+        _Error(decoder, RO_STR_002AC620);
         decoder->field_0x12C = 1;
         return 0;
     }
@@ -100,7 +100,7 @@ int func_00251790(MPEGDEC *decoder, int *macroblockType, int *motionType, int *d
 
     if ((*macroblockType & 8) || ((*macroblockType & 1) && decoder->concealmentVectors)) {
         if (decoder->field_0x858) {
-            func_002515F0(decoder, prediction, dualPrime, fieldSelect, 0, vectorCount, vectorFormat,
+            _motionVectors(decoder, prediction, dualPrime, fieldSelect, 0, vectorCount, vectorFormat,
                           decoder->motionCode[0][0] - 1, decoder->motionCode[0][1] - 1, dualPrimeFlag, scaleVertical);
         } else {
             func_002511C8(decoder, prediction[0][0], dualPrime, decoder->forwardCode - 1, decoder->forwardCode - 1, 0, 0,
@@ -113,7 +113,7 @@ int func_00251790(MPEGDEC *decoder, int *macroblockType, int *motionType, int *d
 
     if (*macroblockType & 4) {
         if (decoder->field_0x858) {
-            func_002515F0(decoder, prediction, dualPrime, fieldSelect, 1, vectorCount, vectorFormat,
+            _motionVectors(decoder, prediction, dualPrime, fieldSelect, 1, vectorCount, vectorFormat,
                           decoder->motionCode[1][0] - 1, decoder->motionCode[1][1] - 1, 0, scaleVertical);
         } else {
             func_002511C8(decoder, prediction[0][1], dualPrime, decoder->backwardCode - 1, decoder->backwardCode - 1, 0,

@@ -9,7 +9,7 @@
 #define DMA4_QWC ((volatile u32 *)0x1000B420)
 
 extern int func_0024B670(MPEGHANDLE *handle, sceMpegCbData *message);
-extern void func_0024FA38(MPEGDEC *decoder, const char *message);
+extern void _Error(MPEGDEC *decoder, const char *message);
 extern u32 func_00252148(MPEGDEC *decoder, int bitCount);
 extern void func_002536B8(MPEGHANDLE *handle);
 extern void func_002542B8(MPEGDEC *decoder);
@@ -41,12 +41,12 @@ static inline void LoadDefaultMatrix(MPEGDEC *decoder, const char *matrix, u32 c
     func_00254488(decoder);
     *IPU_CMD = 0;
     func_00254488(decoder);
-    interruptsWereEnabled = func_00239450();
+    interruptsWereEnabled = DIntr();
     *DMA4_MADR = (u32)matrix & 0x0FFFFFFF;
     *DMA4_QWC = 4;
     *DMA4_CHCR = 0x101;
     if (interruptsWereEnabled != 0)
-        func_002394A0();
+        EIntr();
     IssueCommand(decoder, command);
     func_00254488(decoder);
     message.type = 3;
@@ -62,7 +62,7 @@ void func_002539D0(MPEGDEC *decoder)
     decoder->field_0x138 = (header >> 8) & 0xFFF;
     decoder->field_0x134 = header >> 20;
     if (decoder->field_0x138 > 2800)
-        func_0024FA38(decoder, "vertical size > 2800");
+        _Error(decoder, "vertical size > 2800");
     header = func_00252148(decoder, 0x1E);
     decoder->field_0x144 = header >> 12;
     decoder->field_0x148 = (header >> 1) & 0x3FF;

@@ -9,10 +9,10 @@ s32 EnableIntc(s32 argument)
     u32 enabled = ReadStatusRegister();
     enabled &= 0x10000;
     if (enabled)
-        func_00239450();
+        DIntr();
     result = func_00234760(argument);
     MemoryBarrier();
     if (enabled)
-        func_002394A0();
+        EIntr();
     return result;
 }

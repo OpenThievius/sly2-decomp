@@ -3,13 +3,13 @@
 #include "interrupts.h"
 extern "C" {
 void func_0024F8D0() {
-    int flag = func_00239450();
+    int flag = DIntr();
     EE_REGISTER(volatile u32, 0x1000F590) = EE_REGISTER(volatile u32, 0x1000F520) | 0x10000;
     EE_REGISTER(volatile u32, 0x1000B000) = 0;
     EE_REGISTER(volatile u32, 0x1000B400) = 0;
     EE_REGISTER(volatile u32, 0x1000F590) = EE_REGISTER(volatile u32, 0x1000F520) & 0xFFFEFFFF;
     if (flag != 0) {
-        func_002394A0();
+        EIntr();
     }
     EE_REGISTER(volatile u32, 0x1000B020) = 0;
     EE_REGISTER(volatile u32, 0x1000B420) = 0;

@@ -7,7 +7,7 @@ extern "C" {
 int func_0024B6E8(MPEGHANDLE *); /* returns 1, which nobody here reads */
 void func_0024F8D0(void);
 void func_0024F970(MPEGDEC *, int);
-void func_0024FA38(MPEGDEC *, const char *);
+void _Error(MPEGDEC *, const char *);
 int func_00250E98(MPEGDEC *, int);
 void func_00252358(MPEGDEC *);
 
@@ -84,7 +84,7 @@ finish:
         func_00250A38(decoder, decoder->bufferIndex == 0);
     }
     if ((unsigned int)(status - 1) < 2) {
-        func_0024FA38(decoder, "= Skip to the next picture =");
+        _Error(decoder, "= Skip to the next picture =");
     }
     return status == 0;
 }

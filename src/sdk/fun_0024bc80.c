@@ -4,7 +4,7 @@
 extern char RO_002AC438[];
 extern u32 D_002C8398[];
 int func_00236918(char *, int, const char *, ...);
-void func_0024FA38(MPEGDEC *, const char *);
+void _Error(MPEGDEC *, const char *);
 void func_0024C670(MPEGDEC *, MPEGPICTURE *);
 void func_0024B9F0(MPEGDEC *, MPEGPICTURE *);
 
@@ -42,7 +42,7 @@ static inline int FCheckFrameSize(MPEGDEC *decoder, MPEGPICTURE *picture)
         fOk = decoder->strideStep >= picture->macroblockWidth * picture->macroblockHeight;
     if (!fOk) {
         func_00236918(buf, 0x100, RO_002AC438, picture->width, picture->height);
-        func_0024FA38(decoder, buf);
+        _Error(decoder, buf);
     }
     return fOk;
 }

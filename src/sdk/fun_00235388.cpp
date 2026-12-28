@@ -9,7 +9,7 @@ void DeleteSema(int);
 int GetThreadId(void);
 void ChangeThreadPriority(int, int);
 int func_002355E0(int, Pair_235388 *);
-void func_002352B0(struct ThreadRequestQueue *queue);
+void topThread(struct ThreadRequestQueue *queue);
 extern char B_002E5270[];
 extern char B_00448540[];
 extern int B_00448940;
@@ -28,7 +28,7 @@ int func_00235388(void) {
     if (B_00448940 < 0) {
         return -1;
     }
-    thread.entry = (void *)func_002352B0;
+    thread.entry = (void *)topThread;
     thread.stack = B_00448540;
     thread.stackSize = 0x400;
     thread.gp = B_002E5270;

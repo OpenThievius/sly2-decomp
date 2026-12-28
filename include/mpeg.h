@@ -61,7 +61,7 @@ typedef struct MPEGPICTURE {
     int field_60;
 } MPEGPICTURE;
 
-/* The IPU and its two DMA channels as func_00254988 saves them and func_00254A70 restores them (0x24 bytes): channel 4
+/* The IPU and its two DMA channels as sceIpuStopDMA saves them and sceIpuRestartDMA restores them (0x24 bytes): channel 4
    (to the IPU, 0x1000B400), channel 3 (from the IPU, 0x1000B000), then IPU_BP (0x10002020) and IPU_CTRL (0x10002010).
    Names from the public PS2 hardware register map; source:hardware. */
 typedef struct IPUSTATE {
@@ -77,7 +77,7 @@ typedef struct IPUSTATE {
 } IPUSTATE;
 
 /* The decoder's bump allocator: the area [base, base + size), the next free offset `used` and a mark `start` that func_0024B910
-   sets to `used` and func_0024B920 returns `used` to. func_0024B930 hands out aligned blocks from it. */
+   sets to `used` and func_0024B920 returns `used` to. _alalcAlloc hands out aligned blocks from it. */
 typedef struct MPEGWORKAREA {
     u32 base;
     u32 size;
@@ -89,7 +89,7 @@ typedef struct MPEGDEC {
     int done;                                     /* 0x000 */
     int field_0x4;                                /* 0x004, func_0024B590 (the reset) clears it */
     int field_0x8;                                /* 0x008, func_0024B590 clears it */
-    int field_0xC;                                /* 0x00C, func_0024FA38 posts its message to the handle only when nonzero */
+    int field_0xC;                                /* 0x00C, _Error posts its message to the handle only when nonzero */
     u8 unknown_0x10[0x68 - 0x10];
     IPUSTATE ipuState;                            /* 0x068, saved and restored around other users of the IPU; func_0024B9A0, func_0024B9C8 */
     int timingEnabled;                            /* 0x08C */

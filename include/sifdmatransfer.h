@@ -7,6 +7,6 @@ typedef struct SIFDMATRANSFER {
     /* 0x0 */ void *source;
     /* 0x4 */ void *destination; /* in the IOP's memory */
     /* 0x8 */ s32 size;
-    /* 0xC */ s32 attributes;    /* 0x44 for a command packet (func_0023AE70, func_00239198), 0 for data */
+    /* 0xC */ s32 attributes;    /* 0x44 for a command packet (_sceSifSendCmd, func_00239198), 0 for data */
 } SIFDMATRANSFER;
 #endif

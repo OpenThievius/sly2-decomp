@@ -2,7 +2,7 @@
 #include "mpeg.h"
 extern char RO_002AC438[];
 int func_00236918(char *, int, const char *, ...);
-void func_0024FA38(MPEGDEC *, char *);
+void _Error(MPEGDEC *, char *);
 void func_0024C670(MPEGDEC *, MPEGPICTURE *);
 void func_0024B9F0(MPEGDEC *, MPEGPICTURE *);
 
@@ -40,7 +40,7 @@ static inline int FCheckFrameSize(MPEGDEC *p, MPEGPICTURE *pic)
         fOk = p->strideStep >= pic->macroblockWidth * pic->macroblockHeight;
     if (!fOk) {
         func_00236918(buf, 0x100, RO_002AC438, pic->width, pic->height);
-        func_0024FA38(p, buf);
+        _Error(p, buf);
     }
     return fOk;
 }

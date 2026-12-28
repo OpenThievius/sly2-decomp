@@ -41,11 +41,11 @@ int func_00237BD8()
     sceSifInitRpc(0);
     B_0044BE00.function = 0;
     callback->argument = 0;
-    int interruptsEnabled = func_00239450();
+    int interruptsEnabled = DIntr();
     func_0023ADA8(0x80000011, (void *)func_00237740, B_0044BDC0);
     func_0023ADA8(0x80000013, (void *)func_00237B90, callback);
     if (interruptsEnabled != 0) {
-        func_002394A0();
+        EIntr();
     }
     for (;;) {
         client = &B_0044BD80;

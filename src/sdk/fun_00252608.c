@@ -26,14 +26,14 @@ void func_00252608(MPEGDEC *decoder)
         tag[2] = tail;
         tag += 4;
     }
-    flag = func_00239450();
+    flag = DIntr();
     MemoryBarrier();
     EE_REGISTER(volatile unsigned, 0x1000D480) = (unsigned)DMA_ADDRESS(decoder->buffers[decoder->bufferIndex].base);
     EE_REGISTER(volatile unsigned, 0x1000D430) = (unsigned)DMA_ADDRESS(D_451E80);
     EE_REGISTER(volatile unsigned, 0x1000D420) = 0;
     EE_REGISTER(volatile unsigned, 0x1000D400) = 0x105;
     if (flag) {
-        func_002394A0();
+        EIntr();
         return;
     }
     }

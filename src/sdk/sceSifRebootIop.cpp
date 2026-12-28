@@ -2,7 +2,7 @@
 extern "C" {
 void func_00236960(const char* format, ...);
 void sceSifInitRpc(int mode);
-void func_00236C00(void);
+void sceSifExitRpc(void);
 int func_00239198(const char* command, int flags);
 
 int sceSifRebootIop(const char* argument) {
@@ -20,7 +20,7 @@ int sceSifRebootIop(const char* argument) {
         return 0;
     }
     sceSifInitRpc(0);
-    func_00236C00();
+    sceSifExitRpc();
     destination = command;
     while (*prefix != 0) {
         *destination++ = *prefix++;

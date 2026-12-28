@@ -62,10 +62,10 @@ int func_002425F0(int mode)
             }
         }
     }
-    int interruptsWereEnabled = func_00239450();
+    int interruptsWereEnabled = DIntr();
     D_002C6780 = 0;
     if (interruptsWereEnabled != 0) {
-        func_002394A0();
+        EIntr();
     }
     B_00450550 = mode;
     func_0023B170(&B_00450550, 4);

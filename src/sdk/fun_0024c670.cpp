@@ -29,7 +29,7 @@ void FlushCache(int mode);
 int AddDmacHandler_2(int channel, int (*handler)(int), int next, void *argument);
 int func_0024CC90(int channel);
 int func_00235248(int channel);
-int func_002351E0(int channel);
+int DisableDmac(int channel);
 void RemoveDmacHandler(int channel, int handlerId);
 void func_0024C4B0(MPEGDEC *decoder, u32 outputAddress, int macroblockCount);
 }
@@ -51,12 +51,12 @@ static inline void DecodeSmall(MPEGDEC *decoder, u32 outputAddress, int macroblo
     int quadwordCount = macroblockCount << 6;
     while ((int)*IPU_CTRL < 0)
         ;
-    int interruptsWereEnabled = func_00239450();
+    int interruptsWereEnabled = DIntr();
     *DMA3_MADR = outputAddress & 0x0FFFFFFF;
     *DMA3_QWC = quadwordCount;
     *DMA3_CHCR = 0x100;
     if (interruptsWereEnabled != 0)
-        func_002394A0();
+        EIntr();
     IssueCommand(decoder, macroblockCount | 0x70000000);
     message.command = 4;
     func_0024B670(decoder->handle, &message);
@@ -87,27 +87,27 @@ extern "C" void func_0024C670(MPEGDEC *decoder, MPEGPICTURE *picture)
         int handlerId = AddDmacHandler_2(4, func_0024CC90, 0, &transfer);
         *DMA_STAT = 0x10;
         func_00235248(4);
-        int interruptsWereEnabled = func_00239450();
+        int interruptsWereEnabled = DIntr();
         *DMA4_MADR = transfer.address;
         *DMA4_QWC = 0xFFFF;
         *DMA4_CHCR = 0x101;
         if (interruptsWereEnabled != 0)
-            func_002394A0();
+            EIntr();
         transfer.address = (transfer.address + 0xFFFF0) & 0x0FFFFFFF;
         transfer.quadwordCount -= 0xFFFF;
         if (macroblockCount < 0x400)
             DecodeSmall(decoder, decoder->imageBuffer, macroblockCount);
         else
             func_0024C4B0(decoder, decoder->imageBuffer, macroblockCount);
-        func_002351E0(4);
+        DisableDmac(4);
         RemoveDmacHandler(4, handlerId);
     } else {
-        int interruptsWereEnabled = func_00239450();
+        int interruptsWereEnabled = DIntr();
         *DMA4_MADR = picture->address & 0x0FFFFFFF;
         *DMA4_QWC = transfer.quadwordCount;
         *DMA4_CHCR = 0x101;
         if (interruptsWereEnabled != 0)
-            func_002394A0();
+            EIntr();
         transfer.quadwordCount = 0;
         if (macroblockCount < 0x400)
             DecodeSmall(decoder, decoder->imageBuffer, macroblockCount);

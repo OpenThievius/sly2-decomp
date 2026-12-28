@@ -4,7 +4,7 @@
 #include "mpeg.h"
 
 void func_0024B920(MPEGWORKAREA *);
-int func_0024B930(MPEGDEC *, MPEGWORKAREA *, int, int);
+int _alalcAlloc(MPEGDEC *, MPEGWORKAREA *, int, int);
 
 void func_002536B8(MPEGHANDLE *mpeg)
 {
@@ -35,9 +35,9 @@ void func_002536B8(MPEGHANDLE *mpeg)
         mpeg->field_0x4 = height;
         size = (unsigned)(width * 384 * height) >> 8;
         func_0024B920(&context->workArea);
-        context->pictureMemory[0] = func_0024B930(context, &context->workArea, size, 64);
-        context->pictureMemory[1] = func_0024B930(context, &context->workArea, size, 64);
-        context->pictureMemory[2] = func_0024B930(context, &context->workArea, size, 64);
+        context->pictureMemory[0] = _alalcAlloc(context, &context->workArea, size, 64);
+        context->pictureMemory[1] = _alalcAlloc(context, &context->workArea, size, 64);
+        context->pictureMemory[2] = _alalcAlloc(context, &context->workArea, size, 64);
         if (context->sameFrame == 0) {
             int offset = mpeg->field_0x0 * mpeg->field_0x4 / 512 * 384;
             int buffer0 = EE_PHYSICAL(context->pictureMemory[0]) | 0x20000000;

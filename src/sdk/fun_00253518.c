@@ -19,7 +19,7 @@ void func_00254620(MPEGDEC *);
 void func_00254628(MPEGDEC *);
 int func_00251CE8(MPEGDEC *);
 void func_0024FA90(MPEGDEC *, const char *, int);
-void func_0024FA38(MPEGDEC *, const char *);
+void _Error(MPEGDEC *, const char *);
 
 int func_00253518(MPEGDEC *context, int unused, int *firstRow, int *rowCount, SliceResult *result)
 {
@@ -48,7 +48,7 @@ int func_00253518(MPEGDEC *context, int unused, int *firstRow, int *rowCount, Sl
     count = func_00251CE8(context);
     *rowCount = count;
     if (context->field_0x12C != 0) {
-        func_0024FA38(context, "_sceMpegSliceA0(): error happens");
+        _Error(context, "_sceMpegSliceA0(): error happens");
         return 1;
     }
     *firstRow = ((code & 0xFF) - 1) * context->width + count - 1;

@@ -18,7 +18,7 @@ struct MacroblockScratch_250E98 {
 int func_0024B6E8(MPEGHANDLE *); /* returns 1, which nobody here reads */
 void func_0024F8D0(void);
 void func_0024F970(MPEGDEC *, int);
-void func_0024FA38(MPEGDEC *, const char *);
+void _Error(MPEGDEC *, const char *);
 int func_00250360(MPEGDEC *, int, int, int, int, MacroblockScratch_250E98 *, char *, char *);
 int func_00251790(MPEGDEC *, int *, int *, char *, MacroblockScratch_250E98 *, char *, char *);
 int func_00251CE8(MPEGDEC *);
@@ -99,7 +99,7 @@ int func_00250E98(MPEGDEC *decoder, int limit)
             }
         }
         if (state.count >= limit) {
-            func_0024FA38(decoder, "Too many macroblocks in picture");
+            _Error(decoder, "Too many macroblocks in picture");
             return 2;
         }
         if (state.remaining == 1) {

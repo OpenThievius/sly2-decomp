@@ -213,7 +213,7 @@ static inline void SchedulingBarrier(void)
 #define REGISTER_FENCE_FLOAT(variable) asm("" : "+f"(variable))
 
 /* mfc0 Status: the COP0 status register, read into a general register. The libkernel wrappers around a syscall test its EIE bit (0x10000) to
-   disable interrupts only when they are on, and restore them after (func_00235110, EnableIntc, func_002351E0, func_00235248). Volatile: the
+   disable interrupts only when they are on, and restore them after (func_00235110, EnableIntc, DisableDmac, func_00235248). Volatile: the
    register is changed by the hardware and by ei and di, and retail reads it where the source did, straight into the variable it masks in
    place (measured 2026-11-30: 16 without volatile, 0 with it, on all four). */
 static inline u32 ReadStatusRegister(void)
@@ -251,7 +251,7 @@ static inline void StoreWidenedWord(void *base, const int offset, int value)
     asm volatile("sll $8, %2, 0\n\tsd $8, %1(%0)" : : "r"(base), "i"(offset), "r"(value) : "$8");
 }
 
-/* The TLB's Wired register, then the barrier that makes it take effect (ruled 2026-12-25 for func_0023B3A8, its one user;
+/* The TLB's Wired register, then the barrier that makes it take effect (ruled 2026-12-25 for InitTLB32MB, its one user;
    source:sly1-decomp SetTlbWired) */
 static inline void WriteWiredRegister(u32 value)
 {

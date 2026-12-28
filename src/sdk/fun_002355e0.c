@@ -29,8 +29,8 @@ typedef struct ThreadContext {
 } ThreadContext;
 
 extern int func_00235100(void);
-extern int func_00239450(void);
-extern int func_002394A0(void);
+extern int DIntr(void);
+extern int EIntr(void);
 extern int ReferThreadStatus(int threadId, ThreadStatus *status);
 extern int StartThread(int threadId, int argument);
 
@@ -42,15 +42,15 @@ int func_002355E0(int threadId, int argument)
 
     if (func_00235100() != 0)
         return -1;
-    if (func_00239450() == 0)
+    if (DIntr() == 0)
         return -1;
     result = ReferThreadStatus(threadId, &status);
     if (result < 0) {
-        func_002394A0();
+        EIntr();
         return result;
     }
     if (status.state != 0x10) {
-        func_002394A0();
+        EIntr();
         return -1;
     }
     context = (ThreadContext *)(status.stack + status.stackSize - sizeof(ThreadContext));
@@ -95,6 +95,6 @@ int func_002355E0(int threadId, int argument)
     WidenSavedWord(context, 0x1D0);
     WidenSavedWord(context, 0x1E0);
     WidenSavedWord(context, 0x1F0);
-    func_002394A0();
+    EIntr();
     return StartThread(threadId, argument);
 }

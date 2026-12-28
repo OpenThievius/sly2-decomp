@@ -2,7 +2,7 @@
 #include "ee.h"
 #include "interrupts.h"
 void func_00253478(u32 arg0, int arg1) {
-    int enabled = func_00239450();
+    int enabled = DIntr();
     if ((arg0 >> 0x1C) == 7) {
         arg0 = EE_PHYSICAL(arg0);
         arg0 |= 0x80000000;
@@ -13,6 +13,6 @@ void func_00253478(u32 arg0, int arg1) {
     EE_REGISTER(volatile u32, 0x1000B020) = arg1 >> 4;
     EE_REGISTER(volatile u32, 0x1000B000) = 0x100;
     if (enabled != 0) {
-        func_002394A0();
+        EIntr();
     }
 }

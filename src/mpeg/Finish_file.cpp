@@ -53,7 +53,7 @@ struct CBinaryAsyncStream { u8 unknown_0x0[0x1C]; int cbEnd; int pbBase; int ibC
 
 extern "C" void FlushCache(int);
 
-extern "C" int SceMpegDemuxPss(void *, int, int);
+extern "C" int sceMpegDemuxPss(void *, int, int);
 
 extern "C" void PumpStreamReader(CBinaryAsyncStream *);
 
@@ -73,7 +73,7 @@ int FeedMovieDecoder(CMpeg *mpeg, int wait)
             return MOVIE_FEED_TAKEN;
     }
     FlushCache(0);
-    int consumed = SceMpegDemuxPss(mpeg->sdk, mpeg->pbas->pbBase + mpeg->pbas->ibCur, available);
+    int consumed = sceMpegDemuxPss(mpeg->sdk, mpeg->pbas->pbBase + mpeg->pbas->ibCur, available);
     ConsumeStreamBytes(mpeg->pbas, consumed);
     if (consumed != 0)
         return MOVIE_FEED_TAKEN;

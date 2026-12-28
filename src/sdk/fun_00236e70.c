@@ -19,9 +19,9 @@ typedef struct Packet {
     int field28;
     int field2C;
 } Packet;
-extern Packet *func_00236D20(int, unsigned int);
-extern Packet *func_00236CF0(int);
-extern int func_0023AFE8(unsigned int, void *, int, int, int, int);
+extern Packet *_sceRpcGetFPacket2(int, unsigned int);
+extern Packet *_sceRpcGetFPacket(int);
+extern int isceSifSendCmd(unsigned int, void *, int, int, int, int);
 extern int func_0023A7F8(int, void *, void *);
 extern int func_00236E30(void);
 void func_00236E70(Request *request, int arg1)
@@ -30,9 +30,9 @@ void func_00236E70(Request *request, int arg1)
     int field14;
     int field1C;
     if (request->flags & 4) {
-        packet = func_00236D20(arg1, request->flags >> 16);
+        packet = _sceRpcGetFPacket2(arg1, request->flags >> 16);
     } else {
-        packet = func_00236CF0(arg1);
+        packet = _sceRpcGetFPacket(arg1);
     }
     /* both request fields are read before the first store to packet */
     field14 = request->field14;
@@ -43,7 +43,7 @@ void func_00236E70(Request *request, int arg1)
     packet->field24 = request->field20;
     packet->field28 = request->field24;
     packet->field2C = request->field28;
-    if (func_0023AFE8(0x80000008, packet, 0x40, request->field20, request->field24, request->field28) == 0) {
+    if (isceSifSendCmd(0x80000008, packet, 0x40, request->field20, request->field24, request->field28) == 0) {
         func_0023A7F8(0x800, func_00236E30, packet);
     }
 }

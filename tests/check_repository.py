@@ -79,7 +79,7 @@ def main():
                 errors.append(f'{where}: inline asm outside {" and ".join(sorted(INLINE_HEADERS))}')
             if '"memory"' in code and '$28' not in code:  # $gp helpers only (2026-11-30)
                 errors.append(f'{where}: a "memory" clobber outside the $gp helpers (a barrier the ruling does not allow)')
-            # the TLB Wired write of func_0023B3A8 (ruled 2026-12-25): the hardware register must be written in program order
+            # the TLB Wired write of InitTLB32MB (ruled 2026-12-25): the hardware register must be written in program order
             # the thread context stores of func_002355E0 (ruled 2026-12-25): memory the kernel reads, written in program order
             # the VPU status read, cfc2.ni of $vi29 only (ruled 2026-12-23): hardware changes it
             if re.search(r'\basm\s+volatile\b', code) and not re.search(r'"\s*(sync|ei|sqrt\.s|mfc0)\b|"cfc2\.ni %0, \$vi29"|"mtc0 %z0, \$6\\n\\tsync\.p"|"sq \$0, %1\(%0\)"|"lw \$8, %1\(%0\)\\n\\tsd \$8|"sll \$8, %2, 0|\$28|\(\s*""\s*\)', code) \

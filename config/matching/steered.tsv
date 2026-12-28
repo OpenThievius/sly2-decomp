@@ -11,7 +11,7 @@ src/new_1942f0/SetJmpState.cpp	SetJmpState	loads the time before pjmp->pjt (RHS-
 src/new_1942f0/SetJmpState.cpp	SetJmpState	unset local, case 17 reads retail's register left from the launch velocity; honest best 2
 src/new_1942f0/StartJmpDirectionAseg_file.cpp	MeasureJtJumpToTargetAtTime	the branch keeps cse2 from merging the pushed velocity into velocityNext across this block (retail keeps it in vf2); honest best 9
 src/new_1d54b8/InitRenderNodeStack_file.cpp	RenderGlobsetTree	the frustum rows get their own base address, apart from the MRD ratio's; honest best 5
-src/sdk/fun_0023b3a8.c	func_0023B3A8	the index stays in $t9 across the calls, a register variable (source:sly1-decomp SetUpTlbEntries); honest best 42
+src/sdk/InitTLB32MB.c	InitTLB32MB	the index stays in $t9 across the calls, a register variable (source:sly1-decomp SetUpTlbEntries); honest best 42
 src/sdk/fun_0024c4b0.c	func_0024C4B0	the do-while(0) macro around the DMA start gives retail's register order; honest best 6
 src/sdk/sceIoctl.cpp	sceIoctl	retail keeps the test of an always-true local before WaitSema; honest best 33
 src/step-rwm/step_rwm_205910.cpp	func_00205910	set before the loop, it gives the frame's address the first spill slot (sp+0x188, not sp+0x18C); honest best 5

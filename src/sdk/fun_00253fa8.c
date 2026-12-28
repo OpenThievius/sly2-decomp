@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "mpeg.h"
 #include "ee.h"
-void func_0024FA38(MPEGDEC *, const char *);
+void _Error(MPEGDEC *, const char *);
 int func_00252148(MPEGDEC *, int);
 void func_00254488(MPEGDEC *);
 void func_00253FA8(MPEGDEC *decoder) {
@@ -22,9 +22,9 @@ void func_00253FA8(MPEGDEC *decoder) {
         func_00254488(decoder);
     }
     if (func_00252148(decoder, 1) != 0) {
-        func_0024FA38(decoder, "load_chroma_intra_quantizer_matrix == 1");
+        _Error(decoder, "load_chroma_intra_quantizer_matrix == 1");
     }
     if (func_00252148(decoder, 1) != 0) {
-        func_0024FA38(decoder, "load_chroma_non_intra_quantizer_matrix == 1");
+        _Error(decoder, "load_chroma_non_intra_quantizer_matrix == 1");
     }
 }

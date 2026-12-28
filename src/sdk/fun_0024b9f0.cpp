@@ -29,22 +29,22 @@ void func_0024B9F0(MPEGDEC *decoder, MPEGPICTURE *picture) {
     for (int pass = 0; pass < passCount; pass++) {
         unsigned int destination = baseAddress;
         for (int index = 0; index < picture->macroblockWidth; index++) {
-            int busy = func_00239450();
+            int busy = DIntr();
             EE_REGISTER(volatile unsigned int, 0x1000D480) = 0;
             EE_REGISTER(volatile unsigned int, 0x1000D410) = sourceAddress;
             EE_REGISTER(volatile unsigned int, 0x1000D420) = quadwordCount;
             EE_REGISTER(volatile unsigned int, 0x1000D400) = 0x101;
             if (busy != 0)
-                func_002394A0();
+                EIntr();
             while (EE_REGISTER(volatile unsigned int, 0x1000D400) & 0x100) {
             }
-            busy = func_00239450();
+            busy = DIntr();
             EE_REGISTER(volatile unsigned int, 0x1000D080) = 0;
             EE_REGISTER(volatile unsigned int, 0x1000D010) = destination;
             EE_REGISTER(volatile unsigned int, 0x1000D020) = quadwordCount;
             EE_REGISTER(volatile unsigned int, 0x1000D000) = 0x100;
             if (busy != 0)
-                func_002394A0();
+                EIntr();
             while (EE_REGISTER(volatile unsigned int, 0x1000D000) & 0x100) {
             }
             while (EE_REGISTER(volatile unsigned int, 0x1000D020) != 0) {

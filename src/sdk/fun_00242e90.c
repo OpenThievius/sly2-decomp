@@ -30,9 +30,9 @@ int func_00242E90(int unused)
     B_004507C0[4] = 0;
     if (sceSifCallRpc(B_00450580, 1, 0, B_004507C0, 0x80, B_004507C0, 0x80, 0, 0) < 0)
         return 0;
-    state = func_00239450();
+    state = DIntr();
     func_0023ADA8(0x80000019, func_00242E48, 0);
     if (state == 1)
-        func_002394A0();
+        EIntr();
     return B_004507C0[3];
 }

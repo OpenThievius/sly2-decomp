@@ -9,18 +9,18 @@ u8 func_00243388(s32 port, s32 slot) {
     if (B_004505D0[port].slot[slot].opened == 0) {
         return 0x63;
     }
-    s32 interrupts = func_00239450();
+    s32 interrupts = DIntr();
     PADFRAME *frame = func_00243270(port, slot);
     if (frame->state == 6) {
         if (frame->requestState == 2) {
             if (interrupts == 1) {
-                func_002394A0();
+                EIntr();
             }
             return 5;
         }
     }
     if (interrupts == 1) {
-        func_002394A0();
+        EIntr();
     }
     return frame->state;
 }

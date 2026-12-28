@@ -22,7 +22,7 @@ int SignalSema(int semaphore);
 int func_002375E0(void *client, int rpcNumber, int mode, void *sendBuffer, int sendSize, void *receiveBuffer, int receiveSize,
                   void *endFunction, void *endParameter, int noRetry);
 void func_0023B170(void *address, int size);
-struct FILESLOT *func_002376D0(unsigned int index);
+struct FILESLOT *get_iob(unsigned int index);
 extern WriteRequest B_0044A680;
 extern FILESLOT B_0044BB80[32];
 extern int B_0044B2C0[];
@@ -35,8 +35,8 @@ int func_00238528(int fd, u8 *buffer, int size) {
     SEMAPARAM param;
     int result;
     WriteRequest *request = &B_0044A680;
-    FILESLOT *slot = func_002376D0(fd);
-    func_00237B50(3);
+    FILESLOT *slot = get_iob(fd);
+    _sceFsWaitS(3);
     if (D_002C4A7C == 0 || slot == 0 || slot->state == 0) {
         func_00237B80();
         return -9;
