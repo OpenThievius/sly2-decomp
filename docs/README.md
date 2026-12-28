@@ -14,6 +14,7 @@ reproduce, and cleaner forms for the `// steered:` matches (`config/matching/ste
 | :--- | :--- |
 | [PORTING.md](PORTING.md) | what a native port needs from this repository, what the Sly 1 port teaches, platforms |
 | [PRESERVATION_AND_PORT.md](PRESERVATION_AND_PORT.md) | why preservation comes first and what is added for a later port (shared types, the tie-break rule, blocker notes) |
+| [suspected-original-bugs.md](suspected-original-bugs.md) | behaviour of the retail game that looks wrong and that the matched source reproduces |
 | [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md) | matching a function from pick to land, for people and AI agents |
 | [TOOLCHAIN.md](TOOLCHAIN.md) | which compiler, assembler and flags, in one table |
 | [build/building.md](build/building.md) | setting up, `make elf` |
