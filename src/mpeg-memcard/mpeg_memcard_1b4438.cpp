@@ -47,7 +47,7 @@ extern SO *B_003E0714;
 #define B_003E0714 (*(SO * *)&g_sw.aslCid[49])
 #endif
 
-extern "C" void func_001B44D8(int *pcgeom, GEOM ***papgeom)
+extern "C" void GetHitTestList(int *pcgeom, GEOM ***papgeom)
 {
     SO *pso;
     int cgeomMax = 0;

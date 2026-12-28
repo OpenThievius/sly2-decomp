@@ -219,7 +219,7 @@ reaches. Nothing in retail's bytes changed (`make elf` is byte for byte), and no
   split into base name, class and argument encoding, with a flag for whether the (class, base) pair is unambiguous. It is what a call by a host name
   (`_Z6CopyAbPvS_j`, `_ZN18CBinaryInputStream7U16ReadEv`) needs to find a definition named `CopyAb__FPvT0Ui` or `U16Read__18CBinaryInputStream`:
   479 functions, 473 unambiguous. It is derived from names only.
-- **Pointers held as `int`:** `AddCode` takes its list as `void *` and `func_001FD028` returns the bank as `s32 *`.
+- **Pointers held as `int`:** `AddCode` takes its list as `void *` and `PsndbankFromImap` returns the bank as `s32 *`.
 
 ## The constructor list on a host (2026-12-01, issue 91)
 
@@ -254,7 +254,7 @@ it is called directly now. `StartupJmt__Fv` took the collector's screen list as 
 
 The menus store retail's vtable by hand into a flat view, so a host object has no virtual dispatch and its fields sit at retail's offsets. All six are real
 classes on a host now: `BusyMenu` and `MemcardMenu` (entry 127, the port's stop in `BusyMenu_Update`), and `ShopMenu`, `JobMenu`, `GadgetMenu`, `TitleMenu` and the
-0x52D menu (`func_001DD648`) of `StaticInitMenus` (entry 161).
+0x52D menu (`Menu52D_Construct`) of `StaticInitMenus` (entry 161).
 
 - **The classes are typed.** `GADGETMENU` and `MEMCARDMENU` are `MENU` subclasses (the flat structs and `MENUOBJECT`, which was a `BLOT`, are gone); `SHOPMENU` and `JOBMENU` already were.
   The base layer is typed over `MENU`: `Menu_Construct`, `Menu_ResetState`, `Menu_SetDialog`, `Menu_PostLoad`, `CGc_PushScreen`/`CGc_PopScreen` (they took the menu as an
@@ -307,7 +307,7 @@ object of its own. The port defines each row as an alias of its base name; every
 (`cpman` at 944 and at 1104, the vtable at 24 and at 0), so the constructor filled a view and `SetCmPolicy` read the zeroed class. `CM_Construct` is C++ now
 (`extern "C"`, scores 0 as before): its MIPS branch stores retail's table by hand through `BASICVIEW` and `CPLCYVIEW` (`cplcy.h`, MIPS only) and calls the init
 functions; its host branch is `new (pcm) CM`, which constructs every policy member as its real class. The nine init functions (`InitCpman`, `InitCptn`, `InitCplook`,
-`InitCplcyCamobj`, `func_00151208`, `func_00151610`, `func_00150728`, `func_001518C8`, `InitCplcy`) have no other caller and are not called on a host.
+`InitCplcyCamobj`, `func_00151208`, `func_00151610`, `InitK30Cam`, `func_001518C8`, `InitCplcy`) have no other caller and are not called on a host.
 - **Virtuals.** Off `__mips__` every policy class overrides the slots its retail table fills (`include/cmhost.h`, `CPHOST_SLOTS_<CLASS>` in each class of `cplcy.h`): the base
   `CPLCY` and `cpman` are D_002CD528, and `CPATTACH` (new, `cm.h`'s `cpattach`, no fields), `CPPOLICY`, `CPCLOSE`, `K30CAM`, `CPLOOK`, `CPLOOKAT`, `CPTN` and `CPLCYCAMOBJ`
   list their own activate, deactivate and update (`K30CAM` and `CPLOOK` also reset). Each body calls the retail function with the object first and the virtual's arguments after
@@ -319,13 +319,13 @@ functions; its host branch is `new (pcm) CM`, which constructs every policy memb
 
 ### Class factories as real classes: FADE (2026-12-05, issue 91)
 
-Same split as the camera manager, on the class table's factories: `func_00112970` (class 0x74, `FADE`) built retail's object (`__builtin_new(0x70)`, the vtable stored at 0xC), and
+Same split as the camera manager, on the class table's factories: `NewFade` (class 0x74, `FADE`) built retail's object (`__builtin_new(0x70)`, the vtable stored at 0xC), and
 `PloNew` then called `plo->Init()` through the C++ `LO`, whose vptr is at offset 0 and was never set (a jump to address 0).
 
 - **Host branch.** Off `__mips__` the factory places a `FADEHOST : FADE` in zeroed storage of `sizeof(FADEHOST)`; the MIPS code is unchanged.
 - **Slots.** `include/lohost.h` has `LOHOST_SLOTS(slot6, slot7, slot16, slot19)`: all 48 virtuals of an LO, each calling the function retail's table holds at that index with the object
   first and the virtual's own arguments after it (asm-label aliases through `SLY2_ASM_LABEL`, as in `cmhost.h`). `LOHOST_SLOTS_FADE` names FADE's four differences from the LO's own table
-  `D_002D3540`: slot 6 `func_00114150`, 7 `InitFade`, 16 `UpdateFade`, 19 `DrawFade`. A class whose table differs elsewhere needs another parameter or its own override after the macro.
+  `D_002D3540`: slot 6 `PclassinfoFade`, 7 `InitFade`, 16 `UpdateFade`, 19 `DrawFade`. A class whose table differs elsewhere needs another parameter or its own override after the macro.
 - **`LO`'s virtuals** have trapping inline bodies off `__mips__` (`SLY2_HOST_TRAP`, as `BASIC`'s), so a derived class can emit a vtable; a slot nobody overrides crashes with its name.
 - **`InitFade` and `UpdateFade`** called `InitLo()` and `UpdateLo()` without the object (retail leaves it in `$a0`); a host branch passes it.
 - **Test.** `tests/host/lo_slots.cpp` (`HostLoSlotsTests`) builds the factory's host branch with clang and calls all 48 slots against stubs: each reaches the retail function of FADE's table, with the object as `this`.
@@ -339,7 +339,7 @@ Same split as the camera manager, on the class table's factories: `func_00112970
 ### Integers and local structs over pointers (2026-12-02, issue 91)
 
 Two more splits that 4-byte pointers hide. The DMA channels `B_002DE590` and `g_2de594` to `g_2de5a0` were `int` in five sources, so `FrameRenderLoop` passed half an address to the DMA send:
-they are `DMACHANNEL *` (`include/dmachans.h`). `func_001B2940` stored the movie thread's semaphore through a local `MPEGSTATE` at the fixed offset 0x23C, while `CMpeg::sema` is at
+they are `DMACHANNEL *` (`include/dmachans.h`). `StartMpegDisplayThread` stored the movie thread's semaphore through a local `MPEGSTATE` at the fixed offset 0x23C, while `CMpeg::sema` is at
 0x268 on a host (pointers in `CMpeg`): it is `CMpeg` now. `config/us/global_views.tsv` (`scripts/scalar_pointer_globals.py`, a snapshot) lists the leads: globals declared as an integer in one source and a pointer in another, and globals
 read through a source's own struct in one and a type of `include/` in another. A row is a lead (an integer whose address is only taken is harmless), each needs its own check against retail.
 Worked through (2026-12-02): the pair, frame, var, proc and sidebag heap resets, the shader table (`PshdFromIndex` returns `SHD *`), the level table, `FIsCurrentJob` and `FIsCurrentTask`,

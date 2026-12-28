@@ -20,7 +20,7 @@ void AddSoGravityAcceleration(SO *);
 MATRIX4 *PmatLoWorld(LO *plo);
 void TiltMatUpright__FP7MATRIX3N20(void *, void *, ROWS3 *);
 void AccelSoTowardMatSpring__FP2SOP7MATRIX3P3CLQP6VECTORT2f(SO *, ROWS3 *, CLQ *, QW, CLQ *);
-XP *func_001D2DD0(void *, VEHICLEWHEEL *);
+XP *PxpFindDeepestWheelContact(void *, VEHICLEWHEEL *);
 QW VelocityXfAtPos(XF *, XF *, QW);
 void AddSoImpulseAtPos(SO *, QW, QW);
 QW ConvertXfVec(XF *, XF *, QW);
@@ -102,7 +102,7 @@ void AddVehicleGravityAcceleration(VEHICLE *vehicle)
     float impulseTotal = 0.0f;
     for (int iwheel = 0; iwheel < vehicle->cwheel; iwheel++) {
         VEHICLEWHEEL *pwheel = &vehicle->awheel[iwheel];
-        XP *pxp = func_001D2DD0(vehicle, pwheel);
+        XP *pxp = PxpFindDeepestWheelContact(vehicle, pwheel);
         if (pxp == 0)
             continue;
         QW pos = pxp->axpd[0].pos;

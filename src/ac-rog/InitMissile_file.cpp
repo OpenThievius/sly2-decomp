@@ -25,7 +25,7 @@
 struct MISSILE : BOMB {
     /* 0x260 */ f32 field_0x260; /* InitMissile sets it to 800 */
     /* 0x264 */ s32 fActbank;    /* InitMissile sets it to 1; FireMissile tests it (InitRov clears it) */
-    /* 0x268 */ ACT4 *actbank;   /* FireMissile stores CreateXfActbank's result; func_001B1E38, StickTrigBomb release it through ReleaseAct */
+    /* 0x268 */ ACT4 *actbank;   /* FireMissile stores CreateXfActbank's result; ResetMissile, StickTrigBomb release it through ReleaseAct */
     /* 0x26C */ f32 gain;        /* InitMissile sets it to 1; FireMissile passes it to CreateXfActbank */
 };
 
@@ -58,7 +58,7 @@ extern "C" void SetSoProperties(SO *pso, int cproperty, const SOPROPERTY *aprope
 
 extern SOPROPERTY D_002C0258;
 
-extern "C" void func_001B1E00(SO *object, BufferedStream *pbis) {
+extern "C" void LoadMissileFromBrx(SO *object, BufferedStream *pbis) {
     CSo_LoadFromBrx((SO *)object, pbis);
     SetSoProperties(object, 1, &D_002C0258);
 }
@@ -69,7 +69,7 @@ void ApplyAsegToHandle(int, void *, int, void *, float, float);
 
 extern "C" void ReleaseAct(ACT **ppact);
 
-extern "C" void func_001B1E38(MISSILE *pmissile)
+extern "C" void ResetMissile(MISSILE *pmissile)
 {
     RemoveSoLoHierarchy(pmissile);
     ApplyAsegToHandle(0, pmissile, 0, &pmissile->pasega, 0.0f, 1.0f);
@@ -91,10 +91,10 @@ extern "C" void FireMissile(MISSILE *pmissile, LO *target, VECTOR *pposTarget)
 struct LOOKAT;
 void ReleaseAct(ACT **ppact);
 
-extern "C" void func_0013B250(BOMB *pbomb, LO *plo);
+extern "C" void AttachBombToLo(BOMB *pbomb, LO *plo);
 
 extern "C" void StickTrigBomb(MISSILE *pmissile, LO *plo) {
-    func_0013B250(pmissile, plo);
+    AttachBombToLo(pmissile, plo);
     ReleaseAct((ACT **)&pmissile->actbank);
 }
 
@@ -104,7 +104,7 @@ extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
 extern "C" int IMax(int, int);
 
-extern "C" int func_001B1F40(BOMB *pbomb, LO *plo)
+extern "C" int NTrigBombIgnoreIntersection(BOMB *pbomb, LO *plo)
 {
     int fIgnore = FIgnoreBombIntersection(pbomb, plo);
     for (int ioid = 0; ioid < pbomb->coid; ioid++) {

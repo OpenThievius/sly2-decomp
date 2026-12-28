@@ -27,7 +27,7 @@ int CreateXfAct1(MOUNT *, XF *, int, int, int, QW);
 void ReleaseAct(int *);
 struct SOHIT;
 struct ANIMENTRY;
-void func_0017F4C0(SOHIT *psohit, ANIMENTRY *pentry);
+void SoHit_SetAnimEntry(SOHIT *psohit, ANIMENTRY *pentry);
 struct LO;
 void AttachLo(LO *plo, LO *ploParent, int grf);
 struct SO;
@@ -109,5 +109,5 @@ extern "C" void Mount_SetState(MOUNT *pmount, int newState)
         bevy_camera_follow_activity(&g_jobmgr, 0x10, pmount);
         break;
     }
-    func_0017F4C0(pmount, newState != -1 ? &pmount->aentry[newState] : 0);
+    SoHit_SetAnimEntry(pmount, newState != -1 ? &pmount->aentry[newState] : 0);
 }

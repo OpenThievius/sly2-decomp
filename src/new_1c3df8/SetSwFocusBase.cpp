@@ -10,7 +10,7 @@ PO *PpoSwFocus(SW *);
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 void UpdateSwTargetList(SW *psw, JT *pjt, int ctgt, TGT *atgt);
-void func_001C48C0(SW *);
+void UpdateSwFocusFollowers(SW *);
 extern const char RO_002A76F8[];
 }
 extern "C" void SetSwFocusBase(SW *psw, PO *ppo)
@@ -30,5 +30,5 @@ extern "C" void SetSwFocusBase(SW *psw, PO *ppo)
         }
     }
     UpdateSwTargetList(psw, 0, 0, 0);
-    func_001C48C0(psw);
+    UpdateSwFocusFollowers(psw);
 }

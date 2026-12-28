@@ -7,8 +7,8 @@
    +0x04 cid: the class id (PeopidFind reads it at +4);
    +0x08 unknown_0x8: 199 in the root, cid + 1 for a leaf (30 for 29, 34 for 33), 48 for class 3: it looks like one past the
          last class id of the class's subtree, not proven;
-   +0x0C cb: the instance's size (16 for the root, 0xE0 for class 3, as class_diff.tsv; func_001ED850 copies cb bytes);
-   +0x10 pfnCreate: the class's factory (func_001ED850 and LoadSaaFromBrx call it; the factories of new_100008 return the new
+   +0x0C cb: the instance's size (16 for the root, 0xE0 for class 3, as class_diff.tsv; PsaaClone copies cb bytes);
+   +0x10 pfnCreate: the class's factory (PsaaClone and LoadSaaFromBrx call it; the factories of new_100008 return the new
          instance as void *). C and C++. */
 #ifndef SLY2_CLASSINFO_H
 #define SLY2_CLASSINFO_H

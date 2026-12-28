@@ -3,7 +3,7 @@
 #include "alo.h"
 #include "sma.h"
 struct SW;
-extern "C" int func_001FD0C0(void *pmgr, unsigned index);
+extern "C" int OidFromSmKind(void *pmgr, unsigned index);
 extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 extern "C" void RetractSma(SMA *);
 extern "C" SW g_sw;
@@ -24,7 +24,7 @@ extern "C" void ReleaseAloSmKinds(ALO *alo, unsigned grf, int fPose)
             continue;
         if (--refs[kind] > 0)
             continue;
-        int oid = func_001FD0C0(&g_sndsystem, kind);
+        int oid = OidFromSmKind(&g_sndsystem, kind);
         SM *sm = (SM *)PloFindSwObject_thunk(&g_sw, 4, oid, alo);
         if (sm == 0)
             continue;

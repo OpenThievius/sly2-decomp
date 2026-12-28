@@ -27,14 +27,14 @@ for word to a `.vutext` slice, and 6.8 million starts of the busiest program. In
 
 | Program | `.vutext` | VU1 range | Uploaded | Code that uploads it |
 | :--- | :--- | :--- | ---: | :--- |
-| VU0 program (84 instructions) | 2 to 85 | VU0 `0x0` | 1 | `func_001A7890` |
+| VU0 program (84 instructions) | 2 to 85 | VU0 `0x0` | 1 | `StartupVu0` |
 | 2 instructions | 2 to 3 | `0x0` | 1 | |
 | Blip | 91 to 563 | `0x0` to `0xebf` | 9,404 | `EnsureBlipVu1Code` |
 | 281 instructions | 567 to 847 | `0x0` to `0x8bf` | 13,564 | `func_00211A80` |
-| 293 instructions | 851 to 1143 | `0x0` to `0x91f` | 16,173 | `func_0016EA20` |
-| 975 instructions, 4 chunks | 1147 to 2121 | `0x0` to `0x1e5f` | 27,128 | `func_0016DA48` |
+| 293 instructions | 851 to 1143 | `0x0` to `0x91f` | 16,173 | `EnsureVu1ProgramC` |
+| 975 instructions, 4 chunks | 1147 to 2121 | `0x0` to `0x1e5f` | 27,128 | `AddFrameCopyPacket` |
 | relight lights | 2133 to 2318 | `0x0` to `0x5cf` | 2 | `UploadRelightLights` |
-| main renderer, 8 chunks | 2323 to 4261 | `0x0` to `0x3c5f` | 92,739 | `FinalizeFrameVifs`, `func_0016E1A8` |
+| main renderer, 8 chunks | 2323 to 4261 | `0x0` to `0x3c5f` | 92,739 | `FinalizeFrameVifs`, `BeginVu1ProgramA` |
 
 Entry points seen (`MSCAL` byte address, `.vutext` index, number of starts):
 
@@ -48,7 +48,7 @@ Entry points seen (`MSCAL` byte address, `.vutext` index, number of starts):
   940,695), `0x3628` (4062, 212,254), `0x37a8` (4110, 212,254), `0x3ab0` (4208, 79,047).
 
 Every program starts at `MSCAL 0x0` (the entry that dispatches), and the main renderer's busiest entries are the 8 to 28 instruction
-routines around `0x2e20` to `0x2fc8`. `func_00217298` builds its `MSCAL` words inline as `(byte address) >> 3 | 0x14000000`
+routines around `0x2e20` to `0x2fc8`. `AddBlotMaskPass` builds its `MSCAL` words inline as `(byte address) >> 3 | 0x14000000`
 with the operands 0, 6, 32 and 24 (instructions), which belong to the program it runs after.
 
 ## Not done

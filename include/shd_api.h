@@ -16,7 +16,7 @@ void BuildClutGifs__FP4CLUTiP4GIFS(CLUT *palette, s32 block, GIFS *gifs);
 struct TEX;
 
 extern "C" {
-u64 func_001EA6C8(TEX *ptex, int iframe, int ipalette);
+u64 GsTex0OfTex(TEX *ptex, int iframe, int ipalette);
 }
 #endif
 

@@ -50,7 +50,7 @@ void StartBinoc(BINOC *binoc, int mode, void *so, void *blot);
 void Carry_Attach(CARRYPART *, SO *);
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
-int func_001423A0(JT *);
+int FCanJtThrowCarry(JT *);
 int GetJtPower(JT *);
 unsigned GrfbtnJtGadget(JT *, int);
 extern SW g_sw;
@@ -212,7 +212,7 @@ extern "C" void UpdateAttachInput(ATTACH *pattach)
                 pattach->pjt->SetMode(0);
             break;
         case 5:
-            if (FIsBasicDerivedFrom(pattach->ptarget, 0xB) && func_001423A0(pattach->pjt)) {
+            if (FIsBasicDerivedFrom(pattach->ptarget, 0xB) && FCanJtThrowCarry(pattach->pjt)) {
                 pattach->pjt->field_0xF5C = pattach->ptarget;
                 pattach->pjt->sPipe = pattach->value;
                 pattach->pjt->SetMode(8);

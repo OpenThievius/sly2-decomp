@@ -12,7 +12,7 @@ struct JUMPANIM;
 struct RUNBLEND;
 struct ALO;
 extern "C" void InitRunBlend(RUNBLEND *, ALO *, int);
-extern "C" void func_0020BD78(struct JUMPANIM *pjumpanim);
+extern "C" void InitJumpAnim(struct JUMPANIM *pjumpanim);
 struct CARRYTHROW;
 extern "C" void CarryThrow_Init(CARRYTHROW *pcarry, JT *pjtOwner);
 extern "C" void *g_2f7900;
@@ -36,7 +36,7 @@ extern "C" void InitMurray(MURRAY *murray)
     InitRunBlend((RUNBLEND *)murray->runBlendCarry, (ALO *)murray, 0x15);
     InitRunBlend((RUNBLEND *)murray->runBlendD, (ALO *)murray, 0x15);
     InitRunBlend((RUNBLEND *)murray->runBlendC, (ALO *)murray, 0x15);
-    func_0020BD78((JUMPANIM *)murray->part1850);
+    InitJumpAnim((JUMPANIM *)murray->part1850);
     JTTUNING *tuning = (JTTUNING *)&murray->field_0x10A8;
     murray->field_0x1AC8 = -60.0f;
     murray->field_0x1434 = -60.0f;

@@ -5,7 +5,7 @@
 #include "lo.h"
 extern SW g_sw;
 extern "C" {
-void func_001A5448(LO *, void **, LO ***);
+void GetLoChildDl(LO *, void **, LO ***);
 void InsertDlEntryBefore(void *, LO *, LO *);
 }
 extern "C" void InitLo__FP2LO(LO *plo)
@@ -25,7 +25,7 @@ extern "C" void InitLo__FP2LO(LO *plo)
         unsigned bit = (unsigned)(pparent->grfo >> 60) & 1;
         plo->grfo = (plo->grfo & ~LO_GRFO_IN_HIERARCHY) | ((u64)bit << 60);
     } else {
-        func_001A53A0(plo);
+        EnsureLoRoot(plo);
         plo->grfo |= LO_GRFO_IN_HIERARCHY;
     }
     plo->grfSw = 0x21;
@@ -35,6 +35,6 @@ extern "C" void InitLo__FP2LO(LO *plo)
     else
         pscope = g_sw.pscopeDefault;
     plo->pscope = pscope;
-    func_001A5448(plo->psoParent, &pdl, &ppfirst);
+    GetLoChildDl(plo->psoParent, &pdl, &ppfirst);
     InsertDlEntryBefore(pdl, *ppfirst, plo);
 }

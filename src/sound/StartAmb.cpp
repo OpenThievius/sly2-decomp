@@ -5,8 +5,8 @@
 struct SW;
 /* a sound of kind 2 is a looping voice that reports back through OnAmbVoiceStarted */
 extern "C" {
-s32 *func_001FD028(SNDSYSTEM *, s32 sfxid);
-s32 func_001FD070(SNDSYSTEM *psnd, s32 *pbank);
+s32 *PsndbankFromImap(SNDSYSTEM *, s32 sfxid);
+s32 IsndbankFromPsndbank(SNDSYSTEM *psnd, s32 *pbank);
 void *memset(void *, int, unsigned);
 void func_00232320(SNDPLAY *, void (*)(int, AMB *), AMB *);
 void func_002322F0(SNDPLAY *);
@@ -23,7 +23,7 @@ extern void *g_2e1e40;
 
 extern "C" void StartAmb(AMB *pamb)
 {
-    s32 *pkind = func_001FD028(&g_sndsystem, pamb->sfxid);
+    s32 *pkind = PsndbankFromImap(&g_sndsystem, pamb->sfxid);
     if (pkind == 0 || g_sndsystem.bank == 0) {
         SetAmbGrf(pamb, AMB_GRF_ALL, 0);
         return;
@@ -36,7 +36,7 @@ extern "C" void StartAmb(AMB *pamb)
     memset(&play, 0, sizeof(play));
     play.grf = 3;
     play.hBank = g_sndsystem.bank;
-    play.isndrec = func_001FD070(&g_sndsystem, pkind);
+    play.isndrec = IsndbankFromPsndbank(&g_sndsystem, pkind);
     if (pamb->grf & AMB_GRF_VOLUME) {
         play.grf |= 4;
         play.vol = (int)(pamb->volAudible * AMB_VOLUME_STEPS);

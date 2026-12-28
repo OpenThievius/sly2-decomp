@@ -19,8 +19,8 @@ extern CAMERAFOLLOW g_jobmgr;
 extern LM g_2bbb60;
 void UpdateGadgetObj(GADGETOBJ *);
 GOALB0 *FindStepGoal(STEPGUARD *, int);
-s32 func_0017A9C0(struct GOALB0 *pgoal);
-void func_0017A8C8(GOALB0 *, int);
+s32 FGoalStunDone(struct GOALB0 *pgoal);
+void GoalStun_SetState(GOALB0 *, int);
 MATRIX3Q *PmatLoWorld(LO *);
 struct LO;
 s128 PosLoWorld(LO *plo);
@@ -62,7 +62,7 @@ extern "C" void UpdateDysh(DYSH *pdysh)
                 pdysh->SetState(3);
             } else {
                 GOALB0 *pgoal = FindStepGoal(pdysh->pguard, GOALCID_B0);
-                if (pgoal == 0 || func_0017A9C0(pgoal)) {
+                if (pgoal == 0 || FGoalStunDone(pgoal)) {
                     pdysh->SetState(2);
                 } else {
                     MATRIX3Q mat = *(pdysh->ploPos ? PmatLoWorld(pdysh->ploPos) : PmatLoWorld(pdysh));
@@ -71,7 +71,7 @@ extern "C" void UpdateDysh(DYSH *pdysh)
                         QW pos = pdysh->ploPos ? PosLoWorld(pdysh->ploPos) : PosLoWorld(pdysh);
                         QW posGuard = PosLoWorld(pdysh->pguard);
                         if (LaneX(SqrtX(SquaredLength(VectorSub(pos, posGuard)))) < 100.0f)
-                            func_0017A8C8(pgoal, 4);
+                            GoalStun_SetState(pgoal, 4);
                     }
                     if (pdysh->pguard->field_0xFC4 != 0) {
                         float scale = GLimitLm(&g_2bbb60, GEvaluateClq(&D_FLT_002C43C0, (g_2dded0.t - pdysh->field_0x154) / D_FLT_002C43B0));

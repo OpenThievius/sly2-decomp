@@ -44,12 +44,12 @@ extern "C" void InitBrk(BRK *brk) {
     brk->pgrfentry = (GRFENTRY *)((sptr)pgrfentry | 2);
 }
 
-extern "C" void func_001F3590(SO *);
+extern "C" void InitSoPhysDefaults(SO *);
 
 extern "C" void func_001F68A8(SO *, s32);
 
 extern "C" void func_00228BB0(SO *pso) {
-    func_001F3590(pso);
+    InitSoPhysDefaults(pso);
     func_001F68A8(pso, 1);
     PHYS *pphys = pso->pphys;
     pphys->field_0xD8 = 1.0f;
@@ -70,7 +70,7 @@ extern "C" QW ConvertAloPos(LO *from, LO *to, QW position);
 
 extern "C" QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 
-extern "C" void func_00230CD0(void *pxfFirst, void *pxfLast, void *pmat, void *pmatRate);
+extern "C" void PredictXfTransformWrapper(void *pxfFirst, void *pxfLast, void *pmat, void *pmatRate);
 
 extern "C" QW DecomposeRotateMatrix(MATRIX3 *pmat);
 
@@ -107,7 +107,7 @@ extern "C" void LoadScaleMatrixVector__FP6VECTORP7MATRIX3T0P7MATRIX4(WATER *pwat
     dmat.mat[3][0] = pwater->vecCurrent.x;
     dmat.mat[3][1] = pwater->vecCurrent.y;
     dmat.mat[3][2] = pwater->vecCurrent.z;
-    func_00230CD0(pwater->pxfRoot, 0, &mat, &dmat);
+    PredictXfTransformWrapper(pwater->pxfRoot, 0, &mat, &dmat);
     if (pvel != 0)
         *pvel = dmat.row[3];
     if (pdw != 0)
@@ -175,7 +175,7 @@ extern "C" void *AllocateBackMemory(ALLOCREQ *);
 
 extern "C" int CpartCollectAlo(SO *, int (*)(void *, void *), void *, void *);
 
-extern "C" int func_00229D60(void *pvContext, GEOM *pgeom);
+extern "C" int FFilterGeomVisible(void *pvContext, GEOM *pgeom);
 
 extern "C" int GetSoNoXpsAll(SO *);
 
@@ -226,7 +226,7 @@ extern "C" void UpdateWater(WATER *pwater, float dt)
         pxa->pso->grfso |= GRFSO_WAS_IN_WATER;
     CStackFrame frame;
     void **apart = (void **)PvAllocStack(pwater->cgeom << 2);
-    int cpart = CpartCollectAlo(pwater, func_00229D60, 0, apart);
+    int cpart = CpartCollectAlo(pwater, FFilterGeomVisible, 0, apart);
     for (OX *pox = pwater->poxa->first; pox != 0; pox = pox->next) {
         SO *pso = pox->pso;
         if (pso->pphys == 0)
@@ -380,7 +380,7 @@ extern "C" float UGetWaterSubmerged(WATER *pwater, SO *pso, VECTOR *pposSurface,
     CStackFrame_Construct(frame);
     GEOM **apart = (GEOM **)PvAllocStack(pwater->cgeom << 2);
     LSG alsg[0x10];
-    int cpart = CpartCollectAlo(pwater, func_00229D60, 0, apart);
+    int cpart = CpartCollectAlo(pwater, FFilterGeomVisible, 0, apart);
     if (!ClsgClipEdgeToObjects(apos[0].q, apos[1].q, cpart, apart, 0x10, alsg)) {
         if (pnormal)
             *(QW *)pnormal = g_2a2dc0;
@@ -429,16 +429,16 @@ void FreeSwXaList(SW *sw, XA *xaList)
     }
 }
 
-extern "C" void func_001F5078(SO *);
+extern "C" void WakeSo(SO *);
 
 void AddSoXa(SO *so, XA *xa)
 {
     xa->pxaNextSo = so->pxaFirst;
     so->pxaFirst = xa;
-    func_001F5078(so);
+    WakeSo(so);
 }
 
-extern "C" void func_001F5078_229738(SO *, XA *);
+extern "C" void WakeSo_229738(SO *, XA *);
 
 void RemoveSoXa(SO *so, XA *xa) {
     XA **link = &so->pxaFirst;
@@ -461,7 +461,7 @@ void RemoveSoXa(SO *so, XA *xa) {
             }
         }
     }
-    func_001F5078_229738(so, xa);
+    WakeSo_229738(so, xa);
 }
 
 void UpdateSoDriven(SO *so) {
@@ -607,7 +607,7 @@ extern "C" void AddSoWaterAcceleration(SO *pso, WATER *pwater)
     }
 }
 
-int func_00229D60(void *pvContext, GEOM *pgeom)
+int FFilterGeomVisible(void *pvContext, GEOM *pgeom)
 {
     return !pgeom->loadBits.fHidden;
 }

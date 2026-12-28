@@ -1,7 +1,7 @@
 #include "sly2.h"
 #include "coin.h"
 struct SO;
-extern "C" void func_001F6A68(SO *pso);
+extern "C" void HideAloGlobs(SO *pso);
 struct SO;
 extern "C" void ShowAloGlob(SO *pso, int oid);
 /* Selects the loot entry with the id, or the first entry if none has it, and updates the coin's meshes to match. */
@@ -18,7 +18,7 @@ extern "C" void SelectCoinLootDef(COIN *coin, int id)
             break;
         }
     }
-    func_001F6A68(coin);
+    HideAloGlobs(coin);
     for (int imesh = 0; imesh < coin->cur->cmesh; imesh++)
         ShowAloGlob(coin, coin->cur->ameshShown[imesh]);
 }

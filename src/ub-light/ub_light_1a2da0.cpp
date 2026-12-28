@@ -21,7 +21,7 @@ extern "C" {
 void GetLanguageSet(int *, int **);
 }
 
-extern "C" void func_001A2DA0(int nScfLanguage)
+extern "C" void SetLanguageFromScf(int nScfLanguage)
 {
     int clanguage;
     int *ailanguage;
@@ -31,13 +31,13 @@ extern "C" void func_001A2DA0(int nScfLanguage)
             GetLanguageSet(&clanguage, &ailanguage);
             for (int iEntry = 0; iEntry < clanguage; iEntry++) {
                 if (ilanguage == ailanguage[iEntry]) {
-                    func_001A2BD0(ilanguage);
+                    SetLanguage(ilanguage);
                     return;
                 }
             }
         }
     }
-    func_001A2BD0(-1);
+    SetLanguage(-1);
 }
 
 extern "C" {
@@ -80,7 +80,7 @@ void func_001A2EC8(s32 initialize, s32 priority) {
 
 extern "C" {
 
-void func_001A3000(void) {
+void StaticCtor_001a3000(void) {
     func_001A2EC8(1, 0xFFFF);
 }
 }

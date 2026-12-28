@@ -2,7 +2,7 @@
 #include "cref.h"
 #include "refsplice.h"
 struct STGSWITCH;
-extern "C" void func_001BBD48(STGSWITCH *pstg, int first, int second);
+extern "C" void AddStgActionTaskStates(STGSWITCH *pstg, int first, int second);
 extern const ARGTYPES<2> RO_002A3C08;
 
 extern "C" CRef RefCallAddStgActionPostJob(BASIC *object, int count, CRef *args)
@@ -13,6 +13,6 @@ extern "C" CRef RefCallAddStgActionPostJob(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(2, args, &aotyp, &arg0, &arg1);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_001BBD48((STGSWITCH *)object, arg0, arg1);
+    AddStgActionTaskStates((STGSWITCH *)object, arg0, arg1);
     return ref;
 }

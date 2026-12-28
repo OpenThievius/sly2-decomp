@@ -58,10 +58,10 @@ extern "C" void UpdateJtLootSave(JT *self, int mode, CRFODB *pcrfodb)
         break;
     }
     case LOOTSAVE_DROP: {
-        SAVEPATH *ppath = func_00143AF0(self, LootId(self->plootHeld));
+        SAVEPATH *ppath = SaveJtBootyLoot(self, LootId(self->plootHeld));
         int level = IdCurrentLevel();
         if (ppath != 0 && level != -1) {
-            SAVEPATH *ppathLevel = func_002109B8(level);
+            SAVEPATH *ppathLevel = PsavepathFromLevelRow(level);
             int fMatch = 0;
             if (ppathLevel->csym >= 4) {
                 if (memcmp(ppath->asymid, ppathLevel->asymid, 8) == 0)

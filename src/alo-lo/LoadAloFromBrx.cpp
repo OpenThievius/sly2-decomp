@@ -22,7 +22,7 @@ void InsertXfAct(ALO *, XF *, ACT *);
 void LoadAloIkLimbs(ALO *, Bis *);
 struct SO;
 void LoadXfMirrors(SO *palo, Bis *pbis);
-void func_0021C888(SO *pso, BufferedStream *pbis);
+void LoadSegChainsFromBrx(SO *pso, BufferedStream *pbis);
 struct XF;
 void ResetXfTimeRange(void *palo, XF *pxf);
 void UpdateAloXfWorld(SO *pso);
@@ -168,7 +168,7 @@ extern "C" void LoadAloFromBrx(ALO *palo, BufferedStream *pbis)
     UpdateAloXfWorld(palo);
     LoadAloIkLimbs(palo, (Bis *)pbis);
     LoadXfMirrors(palo, (Bis *)pbis);
-    func_0021C888(palo, pbis);
+    LoadSegChainsFromBrx(palo, pbis);
     palo->pxfLinear = ReadXf(palo, pbis);
     palo->pxfAngular = ReadXf(palo, pbis);
     palo->pxfRoot = ReadXf(palo, pbis);

@@ -27,7 +27,7 @@ typedef struct NEWBASIC {
 
 /* An instance of SO (class 48, 0x150 bytes, vtable 0x2D9978 = g_vtableSo) or of a class derived from it: SO's constructor stores
    its vtable, clears BASIC's two words and constructs the globset at 0x80 (GLOBSET::GLOBSET, out of line). field_0x174 lies
-   past SO, in PO's range (po.h, 0x180 bytes): a constructor between SO and the class clears it (14 factories from func_00111628
+   past SO, in PO's range (po.h, 0x180 bytes): a constructor between SO and the class clears it (14 factories from NewPo
    to func_00111DE8, ConstructGuard's f174, ConstructSly and ConstructMurray); the factories of SO itself and of classes that do
    not derive through it leave it alone. */
 typedef struct NEWSO {
@@ -38,22 +38,22 @@ typedef struct NEWSO {
     /* 0x174 */ s32 field_0x174;
 } NEWSO;
 
-/* Class 72 (0x2B0 bytes, vtable 0x2D15D0): its constructor also clears the word at 0x2A4 (func_00111BC8, the one reader) */
+/* Class 72 (0x2B0 bytes, vtable 0x2D15D0): its constructor also clears the word at 0x2A4 (NewMount, the one reader) */
 typedef struct NEWSO2A4 {
     /* 0x0 */ NEWSO so;
     u8 unknown_0x178[0x12C];
     /* 0x2A4 */ s32 field_0x2A4;
 } NEWSO2A4;
 
-/* Class 77 (0x5D0 bytes, vtable 0x2D7CA8): its constructor also clears the word at 0x598 (func_00111D88, the one reader) */
+/* Class 77 (0x5D0 bytes, vtable 0x2D7CA8): its constructor also clears the word at 0x598 (NewVehicle, the one reader) */
 typedef struct NEWSO598 {
     /* 0x0 */ NEWSO so;
     u8 unknown_0x178[0x420];
     /* 0x598 */ s32 field_0x598;
 } NEWSO598;
 
-/* Sub-objects of 0x20 bytes that ClearGoalTarget constructs (it clears their first two words): one at 0x30 (func_00113840),
-   three at 0x40, 0x60 and 0x80 (func_00113708) */
+/* Sub-objects of 0x20 bytes that ClearGoalTarget constructs (it clears their first two words): one at 0x30 (NewGoalSnapToPoint),
+   three at 0x40, 0x60 and 0x80 (NewGoalGoto) */
 typedef struct NEWSUB30 {
     /* 0x0 */ NEWBASIC basic;
     u8 unknown_0x10[0x20];
@@ -68,7 +68,7 @@ typedef struct NEWSUB3 {
     /* 0x80 */ u8 sub_0x80[0x20];
 } NEWSUB3;
 
-/* A block of 0x70 bytes at 0x30 that the constructor clears with memset (func_00113060) */
+/* A block of 0x70 bytes at 0x30 that the constructor clears with memset (NewGoalBrain) */
 typedef struct NEWCLEARED30 {
     /* 0x0 */ NEWBASIC basic;
     u8 unknown_0x10[0x20];

@@ -16,7 +16,7 @@ void SetGoalTarget(GOALGOTO *pgoal, GOALTARGET *ptarget);
 extern const float RO_FLT_002A53D4;
 }
 
-extern "C" void func_00172F10(GOALSEARCH *pgoal)
+extern "C" void GotoNextSearchPoint(GOALSEARCH *pgoal)
 {
     if (pgoal->ispot < 4) {
         GOAL *pgoalGoto = pgoal->pgoalChild;

@@ -23,7 +23,7 @@ MATRIX4 BuildVelocityStepMatrix(EMITDV *step);
 void FlushCache(int);
 void LoadSprBuf__Fie(int cb, ...);
 void SaveSprBuf__FPve(void *pvDest, ...);
-void func_00201998(void);
+void SwapSprBuf(void);
 int func_002417F0(DMACHANNEL *, int, int); /* returns whether the channel is busy */
 /* the three addresses are the chunk's arrays in the scratchpad */
 int FilterParticleVerticesVu0(
@@ -67,7 +67,7 @@ extern "C" void StepMovingParticles(BLIPG *blipg, float dt)
         FlushCache(0);
         LoadBlipBuffer(blip, bank);
         while (blip != 0) {
-            func_00201998();
+            SwapSprBuf();
             BLIP *nextBlip = (BLIP *)PvStep(&iterator);
             if (nextBlip != 0)
                 LoadBlipBuffer(nextBlip, &nextBlip->buffers[nextBlip->iblipfLatest]);

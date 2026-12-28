@@ -28,13 +28,13 @@ struct SO : LO {
     virtual void Slot55(void *pxp, int ixpd); /* 55: AdjustStepNewXp (STEP); PxpAdd calls it on the object of each side of a new contact pair, with the pair and the side's index (as RecalcSwXpMovement calls 56 and 57) */
     virtual void Slot56(void *pxp, int ixpd); /* 56: RecalcSwXpMovement calls it on the object of each side of a contact pair, with the pair and the side's index */
     virtual void Slot57(void *pxp, int ixpd); /* 57: RecalcSwXpMovement, after Slot56 has run on both sides: the same arguments */
-    virtual void Slot58();              /* 58: func_001F4F10 */
+    virtual void Slot58();              /* 58: QueueSoContactCallback */
     virtual void Slot59();
     virtual void Slot60(struct GEOM *pgeom, int cbsp, void *absp, void *pbspLast, void *ptarget); /* 60: func_001F5990; MarkSoCustomContacts */
     virtual int FIgnoreIntersection(struct SO *psoOther); /* 61: FIgnoreSoIntersection; FPoxaPairInteracts */
-    virtual int FIsLocked();            /* 62: FIsSoLocked; func_00206380, AddSoGeomToOxa, RemoveSoGeomFromOxa */
+    virtual int FIsLocked();            /* 62: FIsSoLocked; NGuardIgnoreIntersection, AddSoGeomToOxa, RemoveSoGeomFromOxa */
     virtual int Slot63();               /* 63: CSo_LoadFromBrx keeps an int (the number of extra records); CSo_Clone adds it to cgeom */
-    virtual void Slot64();              /* 64: func_001F3590 */
+    virtual void Slot64();              /* 64: InitSoPhysDefaults */
     virtual void Slot65();
     virtual void Slot66();
     virtual void Slot67();
@@ -44,35 +44,35 @@ struct SO : LO {
     virtual void Slot71(struct XA *pxa); /* 71: UpdateSoDriven calls it on each XA's water, with the XA */
     virtual void Slot72(void *pwater, float dt); /* 72: AddWaterExternalAccelerations */
     virtual int Slot73(QW pos);         /* 73: UpdateRip */
-    virtual void Slot74();              /* 74: func_001F7410; func_001F7950 calls it without arguments */
+    virtual void Slot74();              /* 74: AbsorbSoContactWkrs; AbsorbSoImpactWkr calls it without arguments */
     virtual int FAbsorbWkr(void *pzpd);  /* 75: FAbsorbSoWkr (SO, a ZPD); ZapTakeDamage passes the object's ZPD */
 
     /* 0x50 */ s32 cxf;        /* reader: SetSoParent (self and its parent) */
-    /* 0x54 */ struct XF *axf; /* readers: SetSoParent (an array of 0x100-byte items: XF's size), func_001F4010 (SO slot 37: multiplies its mat, sets generation) */
-    /* 0x58 */ struct XF *pxfLinear;   /* Carry_Attach, ProjectSoTransform, func_001F8F80, Carry_PutDown */
+    /* 0x54 */ struct XF *axf; /* readers: SetSoParent (an array of 0x100-byte items: XF's size), TransformSoByMatrix (SO slot 37: multiplies its mat, sets generation) */
+    /* 0x58 */ struct XF *pxfLinear;   /* Carry_Attach, ProjectSoTransform, SolveSwGroups, Carry_PutDown */
     /* 0x5C */ struct XF *pxfAngular;  /* the same functions */
-    /* 0x60 */ struct XF *pxfRoot;     /* GetSoCpdefi, func_001F4898, func_001F4930 */
-    /* 0x64 */ DL dlChild;             /* InitSo: InitDl(&dlChild, 0x24); func_001CB518, func_001CB5D0, func_001F3CC8 walk it */
+    /* 0x60 */ struct XF *pxfRoot;     /* GetSoCpdefi, SetSoVelocityLocal, SetSoAngularVelocityLocal */
+    /* 0x64 */ DL dlChild;             /* InitSo: InitDl(&dlChild, 0x24); SO_OnPoolClaim, SO_OnPoolRelease, RenderSoAll walk it */
     /* 0x70 */ struct LO *ploChildEnd; /* AddSoLoHierarchy (slot 11 of SO) walks dlChild until it meets this */
     u8 unknown_0x74[0xC];
-    /* 0x80 */ GLOBSET globset;        /* include/globset.h: SO's constructor builds it (GLOBSET::GLOBSET, factory.h NEWSO); func_001F3CC8,
+    /* 0x80 */ GLOBSET globset;        /* include/globset.h: SO's constructor builds it (GLOBSET::GLOBSET, factory.h NEWSO); RenderSoAll,
                                        CSo_LoadFromBrx and func_001CD9E0 pass its address, its members' readers are listed there */
     /* 0xD0 */ u64 field_0xD0;        /* readers: func_001F2768 (sets bit 34 from a flag), func_001F2758 (reads it); past the known part of
                                        GLOBSET, which may reach this far (globset.h) */
     u8 unknown_0xD8[0x4];
-    /* 0xDC */ struct FRAGMENTNODE *pfragmentFirst; /* func_0021BD18 walks the list */
+    /* 0xDC */ struct FRAGMENTNODE *pfragmentFirst; /* PostFragileLoad walks the list */
     /* 0xE0 */ s32 cgeom;              /* ProjectSoTransform, RemoveSoGeomFromOxa (elements of 0xB0 bytes) */
     /* 0xE4 */ struct GEOM *ageom;     /* the same functions, PpartFindAlo, SetSoImpactKind (as PART) */
     /* 0xE8 */ struct PHYS *pphys;     /* include/phys.h; FIsSoLocked, ProjectSoTransform, TranslateSoToPos, UpdateSo and others */
-    /* 0xEC */ struct OXA *poxa;       /* GetSoNoXpsAll, FFilterSensorSight, RecalcSoLocked and others; func_001F7410 and
-                                       func_001F7950 read the same object (+0x6C) as PHYS */
-    /* 0xF0 */ QW dposPending;     /* func_001FA528 (slot 67 of the classes that have it): added to pxfLinear's position, then cleared */
+    /* 0xEC */ struct OXA *poxa;       /* GetSoNoXpsAll, FFilterSensorSight, RecalcSoLocked and others; AbsorbSoContactWkrs and
+                                       AbsorbSoImpactWkr read the same object (+0x6C) as PHYS */
+    /* 0xF0 */ QW dposPending;     /* ApplySoPendingDisplacement (slot 67 of the classes that have it): added to pxfLinear's position, then cleared */
     /* 0x100 */ QW drotPending;    /* the same: a rotation vector (axis times radians), applied to pxfAngular's matrix, then cleared */
     /* 0x110 */ u8 ainteract[SO_CINTERACT]; /* GrficFromAlo (reads one byte per take bit), SetAloInteract (writes it): two readers agree */
     u8 unknown_0x12A[0x2];
     /* 0x12C */ f32 uFade;             /* UpdateSo, InitFragile */
     /* 0x130 */ f32 duFade;            /* the same functions */
-    /* 0x134 */ struct RO *field_0x134; /* reader: func_001F3CC8 (a 0x30-byte render options block, copied when the caller passes none) */
+    /* 0x134 */ struct RO *field_0x134; /* reader: RenderSoAll (a 0x30-byte render options block, copied when the caller passes none) */
     /* 0x138 */ struct XA *pxaFirst;   /* the list of XA records driving this object (XA::pxaNextSo): AddSoXa, RemoveSoXa, UpdateSoDriven */
     /* 0x13C */ f32 field_0x13C;       /* InitSo (from a constant) */
     /* 0x140 */ s32 field_0x140;       /* InitSo (-1) */
@@ -112,9 +112,9 @@ void AddSoGeomToOxa(SO *pso, GEOM *pgeom);
 void RecalcSoLocked(SO *pso);
 void RemoveSoGeomFromOxa(SO *pso, GEOM *pgeom);
 void RemoveSoGeomsFromOxa(SO *pso);
-void func_001F2468(SO *pso);
-void func_001F3900(SO *pso);
-void func_001F4B58(SO *pso);
+void ReleaseSoRoHierarchy(SO *pso);
+void CacheSoGeomWorlds(SO *pso);
+void QueueSoOxaRecalc(SO *pso);
 }
 #endif
 
@@ -127,11 +127,11 @@ void AddAloToRenderTree(SO *pso);
 void AddSoGeomsToOxa(SO *pso);
 void DiscardSoXps(SO *pso);
 void RemoveAloFromRenderTree(SO *pso);
-void func_001F2500(SO *pso);
+void UpdateSoRo(SO *pso);
 void SetSoPathzone(SO *so, PATHZONE *region);
-void func_001F3C10(SO *pso);
-void func_001F4BA8(SO *pso);
-void func_001F6A68(SO *pso);
+void RefreshSoRenderOptions(SO *pso);
+void UnqueueSoOxaRecalc(SO *pso);
+void HideAloGlobs(SO *pso);
 }
 #endif
 

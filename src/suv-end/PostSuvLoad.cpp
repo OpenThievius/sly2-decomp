@@ -7,7 +7,7 @@ extern "C" void PostLoLoad(LO *plo);
 extern "C" {
 struct LO;
 LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
-EMITB *func_002590F0(EMITTER *emitter, s32 ensk);
+EMITB *PemitbEnsureSuv(EMITTER *emitter, s32 ensk);
 void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
 extern SW g_sw;
 extern char D_002CE4B8[];
@@ -49,7 +49,7 @@ extern "C" void PostSuvLoad(EMITTER *emitter)
     if (emitter->pemitb->pinfo == 0)
         emitter->pemitb->pinfo = (EMITBINFO *)D_002CE4B8;
     if (memcmp(emitter->pemitb->pinfo, apinfo, sizeof(apinfo)) != 0) {
-        func_002590F0(emitter, 1);
+        PemitbEnsureSuv(emitter, 1);
         ALLOCREQ req;
         ALLOCREQ *preq = &req;
         preq->cb = sizeof(apinfo);

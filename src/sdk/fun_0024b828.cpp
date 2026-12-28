@@ -4,7 +4,7 @@ extern "C" {
 extern char RO_002AC3D8[];
 extern char RO_002AC3F8[];
 void _Error(MPEGDEC *, const char *);
-int func_00250C58(MPEGDEC *);
+int DecodeMpegPictureSlices(MPEGDEC *);
 }
 
 extern "C" int func_0024B828(MPEGDEC *pmpeg)
@@ -31,7 +31,7 @@ extern "C" int func_0024B828(MPEGDEC *pmpeg)
         _Error(pmpeg, RO_002AC3F8);
         break;
     }
-    int result = func_00250C58(pmpeg);
+    int result = DecodeMpegPictureSlices(pmpeg);
     if (result != 0) {
         ppic->flags = 1;
     }

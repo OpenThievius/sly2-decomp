@@ -16,7 +16,7 @@ struct sceMpegCbData;
 int FlushMovieToIpu(sceMpeg *, sceMpegCbData *, CMpeg *mpeg);
 struct sceMpegCbData;
 int FMpegBackground(sceMpeg *, sceMpegCbData *, CMpeg *mpeg);
-s32 func_001B3508();
+s32 OnMpegError();
 }
 
 /* the program stream's streams, as sceMpegAddStrCallback numbers them, and the decoder's callbacks */
@@ -65,7 +65,7 @@ extern "C" void CMpeg_Start(CMpeg *mpeg, CBinaryAsyncStream *stream)
     sceMpegAddStrCallback(decoder, STREAM_LANGUAGE_AUDIO, g_language + 1, (void *)PassMovieDataToStream, mpeg);
     sceMpegAddCallback(decoder, DECODER_STALL, (void *)FlushMovieToIpu, mpeg);
     sceMpegAddCallback(decoder, DECODER_COLOR_CONVERSION, (void *)FMpegBackground, mpeg);
-    sceMpegAddCallback(decoder, DECODER_ERROR, (void *)func_001B3508, mpeg);
+    sceMpegAddCallback(decoder, DECODER_ERROR, (void *)OnMpegError, mpeg);
     int feedResult;
     do {
         feedResult = FeedMovieDecoder(mpeg, 1);

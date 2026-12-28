@@ -26,7 +26,7 @@ struct TNFN {
     /* 0x64 */ f32 gSmooth;        /* UpdateCptn: the goal of CPTN's smoothed factor */
     /* 0x68 */ f32 gFollow;        /* UpdateCptn: scales how fast a free camera takes the tunnel's view */
     u8 unknown_0x6C[0x4];
-    /* 0x70 */ f32 offsetScale[3]; /* GetTnfnNose: how much of its offset in the tunnel's frame the nose keeps, per axis; func_00221960 */
+    /* 0x70 */ f32 offsetScale[3]; /* GetTnfnNose: how much of its offset in the tunnel's frame the nose keeps, per axis; SetTnOffsetScale */
     u8 unknown_0x7C[0x4];
     /* 0x80 */ f32 gSpring;        /* UpdateCptn: the spring of the radius */
     /* 0x84 */ f32 gDamp;          /* UpdateCptn: its damping */

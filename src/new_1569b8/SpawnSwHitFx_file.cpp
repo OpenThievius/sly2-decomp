@@ -316,6 +316,6 @@ void hitfx__static_initialization_and_destruction_0(s32 initialize, s32 priority
 
 s32 hitfx__static_initialization_and_destruction_0_1571E0(s32, s32);
 
-extern "C" void func_001571E0(void) {
+extern "C" void hitfx__static_initialization_and_destruction_0_thunk(void) {
     hitfx__static_initialization_and_destruction_0_1571E0(1, 0xFFFF);
 }

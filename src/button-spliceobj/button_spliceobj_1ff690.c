@@ -41,6 +41,6 @@ void func_001FF690(s32 initialize, s32 priority) {
     }
 }
 
-void func_001FF7C8(void) {
+void StaticCtor_001ff7c8(void) {
     func_001FF690(1, 0xFFFF);
 }

@@ -7,7 +7,7 @@ struct LO;
 QW ConvertAloPos(LO *from, LO *to, QW position);
 int FFindSurfaceAlongUp(float, float, QW *, s64, void *);
 struct GEOM;
-int func_0020CFC0(int arg0, GEOM *pgeom);
+int FFilterFallSurface(int arg0, GEOM *pgeom);
 extern QW D_002C3E00[5];
 extern float g_2c3e50;
 extern float g_2c3e54;
@@ -20,7 +20,7 @@ extern "C" int FGuardOffGround(FALLCHECK *pfallcheck)
         QW *pposProbe = D_002C3E00;
         do {
             QW pos = ConvertAloPos(pfallcheck->pguard, 0, *pposProbe);
-            if (FFindSurfaceAlongUp(g_2c3e50, g_2c3e54, &pos, 1, (void *)func_0020CFC0))
+            if (FFindSurfaceAlongUp(g_2c3e50, g_2c3e54, &pos, 1, (void *)FFilterFallSurface))
                 break;
             iprobe++;
             pposProbe++;

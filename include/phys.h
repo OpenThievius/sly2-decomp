@@ -17,10 +17,10 @@ struct PHYS {
     /* 0x70 */ QW angular;    /* the angular velocity copied from its angular XF */
     union {
         /* 0x80 */ QW dvGravity;       /* GetScriptBallisticVelocity, SolveSw */
-        /* 0x80 */ f32 gravity[4];     /* func_001F3590 sets the three lanes, the jump readers take the third (0x88) */
+        /* 0x80 */ f32 gravity[4];     /* InitSoPhysDefaults sets the three lanes, the jump readers take the third (0x88) */
     };
     /* 0x90 */ QW cnstrTorque; /* SetSoCnstrTorque passes its address to ConstrFromCnstr (with the angular XF), gated by ctTorque: the same shape as cnstrForce */
-    /* 0xA0 */ s32 ctTorque;  /* 3 when the torque is locked (FIsSoLocked, func_001F3590, SolveSw) */
+    /* 0xA0 */ s32 ctTorque;  /* 3 when the torque is locked (FIsSoLocked, InitSoPhysDefaults, SolveSw) */
     u8 unknown_0xA4[0xC];
     /* 0xB0 */ QW cnstrForce;  /* SetSoCnstrForce passes its address to ConstrFromCnstr (with the linear XF), gated by ctForce */
     /* 0xC0 */ s32 ctForce;   /* 3 when the force is locked */

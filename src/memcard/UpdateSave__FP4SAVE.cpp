@@ -11,7 +11,7 @@ extern void *g_2deb4c;
 extern MEMCARDMENU g_memcardmenu;
 extern const MCPMFCONSTANT g_2a6ba0; /* PollMemoryCard */
 void StartBackgroundJob(MEMCARD *, MCPMFARG);
-void func_001AB630(SAVE *, int);
+void CompleteSaveScan(SAVE *, int);
 struct CMpeg;
 s32 IsMoviePlaying(CMpeg *mpeg);
 struct PAUSEMENU;
@@ -62,9 +62,9 @@ void UpdateSave(SAVE *save)
             StartBackgroundJob(card, MCPMF_ARG(g_2a6ba0));
         else
 #ifdef VERSION_EU
-            func_001AB630(save, 0);
+            CompleteSaveScan(save, 0);
 #else
-            func_001AB630(save, save->cardState);
+            CompleteSaveScan(save, save->cardState);
 #endif
     } else {
         SetSaveState(save, save->cardState);

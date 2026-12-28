@@ -8,7 +8,7 @@ extern SW g_sw;
 extern "C" {
 struct Gc;
 void CGc_Collect(Gc *gc);
-void *func_002550A0(void *);
+void *LinkNewPairNode(void *);
 extern void *B_00452098[];
 extern unsigned B_002DD284;
 extern char g_2dd598;
@@ -23,7 +23,7 @@ CPair *PpairNew(void)
         }
     }
     PAIRNODE *p = (PAIRNODE *)PvAllocSlotheapImpl(&g_slotheapPair);
-    func_002550A0(p);
+    LinkNewPairNode(p);
     p->field_0x8 = -1;
     p->field_0x10 = 0;
     return (CPair *)p;

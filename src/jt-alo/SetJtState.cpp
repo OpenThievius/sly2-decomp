@@ -82,7 +82,7 @@ void SetAttachSubstate(ATTACH *pattach, int substate);
 void SetJtPipeState(JTPIPE *ppipe, int state);
 void ShowSoGeom(JT *pjt, int arg);
 s32 FAsegaGone(ASEGA *asega);
-void func_00209EE0(STEPGUARD *guard);
+void NotifyGuardDropped(STEPGUARD *guard);
 void bevy_camera_follow_activity(void *mgr, int event, void *arg);
 void CarryThrow_SetState(CARRYTHROW *pcarry, int state);
 struct SO;
@@ -296,7 +296,7 @@ extern "C" void SetJtState(SLY *psly, int jtsNew, int jtbsNew)
         }
         case 0x10:
             if (psly->field_0x1030 != 0 && !FAsegaGone((ASEGA *)psly->field_0x1030)) {
-                func_00209EE0(psly->field_0x10DC);
+                NotifyGuardDropped(psly->field_0x10DC);
             }
             psly->field_0x1D2C = 0;
             psly->fFocusBusy &= ~4;

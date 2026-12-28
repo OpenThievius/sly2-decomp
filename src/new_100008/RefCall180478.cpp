@@ -3,7 +3,7 @@
 #include "refsplice.h"
 struct SOHITTURNER;
 struct SO;
-extern "C" void func_00180478(SOHITTURNER *, SO *psoIgnore);
+extern "C" void SoHitTurner_SetIgnore(SOHITTURNER *, SO *psoIgnore);
 
 extern "C" CRef RefCall180478(SOHITTURNER *psohit, int count, CRef *args)
 {
@@ -12,6 +12,6 @@ extern "C" CRef RefCall180478(SOHITTURNER *psohit, int count, CRef *args)
     RefSetArgsFromSplice(1, args, aotyp, &psoIgnore);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_00180478(psohit, psoIgnore);
+    SoHitTurner_SetIgnore(psohit, psoIgnore);
     return ref;
 }

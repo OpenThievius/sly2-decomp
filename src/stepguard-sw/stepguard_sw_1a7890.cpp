@@ -21,10 +21,10 @@ s32 func_002417F0(DMACHANNEL *, s32, s32);
 
 extern s32 RO_00259DF0;
 
-void func_001A7890(void) {
+void StartupVu0(void) {
     B_002DE590->control |= DMA_CHCR_TTE;
     FlushCache(0);
-    func_00241728(B_002DE590, &RO_00259DF0);
+    _SendDmaChain(B_002DE590, &RO_00259DF0);
     func_002417F0(B_002DE590, 0, 0);
     B_002DE590->control &= ~DMA_CHCR_TTE;
 }
@@ -33,10 +33,10 @@ void func_001A7890(void) {
 extern "C" {
 extern s32 RO_0025E050;
 
-void func_001A7900(void) {
+void StartupVu1(void) {
     g_2de594->control |= DMA_CHCR_TTE;
     FlushCache(0);
-    func_00241728(g_2de594, &RO_0025E050);
+    _SendDmaChain(g_2de594, &RO_0025E050);
     func_002417F0(g_2de594, 0, 0);
     g_2de594->control &= ~DMA_CHCR_TTE;
 }

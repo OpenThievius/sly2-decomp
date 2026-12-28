@@ -3,7 +3,7 @@
 #include "refsplice.h"
 struct BASIC;
 struct AIMSTATE;
-extern "C" void func_0020AFF0(AIMSTATE *paim, s32 id, float, float, float, float);
+extern "C" void SetGuardAimJumpAnim(AIMSTATE *paim, s32 id, float, float, float, float);
 extern const ARGTYPES<5> RO_002A3BA0;
 
 extern "C" CRef func_00104558(BASIC *object, int count, CRef *args)
@@ -17,6 +17,6 @@ extern "C" CRef func_00104558(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(5, args, &aotyp, &id, &g0, &g1, &g2, &g3);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_0020AFF0((AIMSTATE *)object, id, g0, g1, g2, g3);
+    SetGuardAimJumpAnim((AIMSTATE *)object, id, g0, g1, g2, g3);
     return ref;
 }

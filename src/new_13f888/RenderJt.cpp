@@ -11,7 +11,7 @@ extern const float D_FLT_002BD26C;
 extern SMP D_002BD270;
 extern SLY *g_2e1e40;
 struct SO;
-void func_001F3C10(SO *pso);
+void RefreshSoRenderOptions(SO *pso);
 float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
 struct GLOBSETEXT;
 void RenderGlobset(GLOBSETEXT *pglobset, MATRIX4 *pmatDraw, float uAlpha, float uAlphaOther, RO *pro);
@@ -20,7 +20,7 @@ void RenderGlobset(GLOBSETEXT *pglobset, MATRIX4 *pmatDraw, float uAlpha, float 
 extern "C" void RenderJt(JT *pjt)
 {
     if ((pjt->grfoBytes.grfzon & g_2ddf54) == 0) return;
-    func_001F3C10(pjt);
+    RefreshSoRenderOptions(pjt);
     if (pjt->binocState == 1 && pjt->binocPhase != 2) return;
     float uGoal;
     float uGoalOther;

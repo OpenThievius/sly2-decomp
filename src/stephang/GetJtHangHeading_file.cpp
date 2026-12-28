@@ -50,7 +50,7 @@ MATRIX4 operator*(const MATRIX4 &, const MATRIX4 &);
 
 extern SW g_sw;
 
-extern "C" void func_00190D10(SLY *self)
+extern "C" void PoseJtHangPart(SLY *self)
 {
     QW grip = PosJtHangGrip(self);
     QW sum = VectorAdd(grip, self->posHangOffset);

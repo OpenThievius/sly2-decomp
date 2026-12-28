@@ -7,7 +7,7 @@ extern SW g_sw;
 
 extern "C" {
 struct SO;
-void func_001F4BA8(SO *pso);
+void UnqueueSoOxaRecalc(SO *pso);
 }
 
 /* Copies the owner's bounds into its contact record and marks the world's axis lists out of order. */
@@ -18,5 +18,5 @@ extern "C" void CopyBoundsToContactRecord(RIPG *owner)
     owner->poxa->posCenter = owner->boundsCenter;
     owner->poxa->sRadius = owner->boundsRadius;
     g_sw.fAaoxDirty = 1;
-    func_001F4BA8(owner);
+    UnqueueSoOxaRecalc(owner);
 }

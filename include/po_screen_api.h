@@ -5,7 +5,7 @@
 #include "types.h"
 
 extern "C" {
-s32 func_002127C8(void);
+s32 FBlotListQuiet(void);
 }
 
 #endif

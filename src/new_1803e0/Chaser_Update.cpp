@@ -16,7 +16,7 @@ extern "C" {
 struct SO;
 void UpdateSo(SO *pso);
 struct SOHIT;
-s32 func_0017F550(SOHIT *psohit);
+s32 SoHit_FAnimDone(SOHIT *psohit);
 void Chaser_SetState(CHASER *, int);
 struct LO;
 s128 PosLoWorld(LO *plo);
@@ -94,7 +94,7 @@ extern "C" void Chaser_Update(CHASER *pchaser)
 {
     UpdateSo(pchaser);
     if (pchaser->state == 2 || pchaser->state == 4) {
-        if (func_0017F550(pchaser)) {
+        if (SoHit_FAnimDone(pchaser)) {
             Chaser_SetState(pchaser, 0);
         }
     }

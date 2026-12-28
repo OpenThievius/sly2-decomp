@@ -10,7 +10,7 @@ int FFindDlEntry(DL *pdl, void *pv);
 struct DL;
 void MarkSoOxaDirty(SO *);
 void UpdateGeomShapeWorld(struct GEOM *pgeom);
-void func_001F5078(SO *);
+void WakeSo(SO *);
 }
 
 extern "C" void AddSoGeomToOxa(SO *pso, GEOM *pgeom)
@@ -27,6 +27,6 @@ extern "C" void AddSoGeomToOxa(SO *pso, GEOM *pgeom)
     MarkSoOxaDirty(pso);
     UpdateGeomShapeWorld(pgeom);
     if (!pso->FIsLocked()) {
-        func_001F5078(pso);
+        WakeSo(pso);
     }
 }

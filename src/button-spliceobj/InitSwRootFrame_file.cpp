@@ -21,12 +21,12 @@ void CFramePtr_Assign(struct CFrame **pptr, struct CFrame *frame);
 
 void *PframeNew();
 
-void func_00259A88(void *);
+void RelinkFrameNode(void *);
 
 void InitSwRootFrame(SW *psw) {
     psw->fRootFrame = 1;
     CFramePtr_Assign(&psw->pframe, (CFrame *)PframeNew());
-    func_00259A88(psw->pframe);
+    RelinkFrameNode(psw->pframe);
 }
 }
 
@@ -40,7 +40,7 @@ void CFramePtr_Assign_1FF830(void*, void*);
 
 extern "C" void ShutdownCatalog();
 
-extern "C" void func_001FF830()
+extern "C" void ShutdownSwFrames()
 {
     void* unset;
     CFramePtr_Assign_1FF830(unset, 0);
@@ -138,7 +138,7 @@ struct Block { u8 unknown_0x0[8]; BLOCKENTRY *aentry; };
 
 extern "C" CFrame *PframeNew_1FFA70();
 
-extern "C" void func_00259A88_1FFA70(CFrame *);
+extern "C" void RelinkFrameNode_1FFA70(CFrame *);
 
 extern "C" CRef RefEval(CPair *, CFrame *);
 
@@ -154,7 +154,7 @@ CRef RunSpliceBlockEntry(void *sw, Block *block, int index)
         CFramePtr handle;
         CFrame *pframeNew = PframeNew_1FFA70();
         func_00257058(&handle, pframeNew);
-        func_00259A88_1FFA70(handle.pframe);
+        RelinkFrameNode_1FFA70(handle.pframe);
         handle.pframe->fBlockEntry = 1;
         ref = RefEval(block->aentry[index].ppair, handle.pframe);
         handle.pframe->node.cref++;
@@ -206,7 +206,7 @@ void func_001FFBA0(s32 initialize, s32 priority) {
 extern "C" {
 s32 func_001FFBA0_1FFCD8(s32, s32);            /* extern */
 
-void func_001FFCD8(void) {
+void StaticCtor_001ffcd8(void) {
     func_001FFBA0_1FFCD8(1, 0xFFFF);
 }
 }

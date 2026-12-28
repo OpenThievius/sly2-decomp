@@ -9,8 +9,8 @@ extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" QW ConvertXfVec(XF *, XF *, QW);
 extern "C" void WakeXf(SO *pso, XF *pxf);
 extern "C" void MarkSoOxaDirty(SO *);
-extern "C" void func_001F5078(SO *);
-extern "C" void func_001F8668(SO *alo, s64 hidden);
+extern "C" void WakeSo(SO *);
+extern "C" void SetAloRenderedHierarchy(SO *alo, s64 hidden);
 
 extern "C" void SetSoVelocityVec(SO *pso, QW velocity)
 {
@@ -26,7 +26,7 @@ extern "C" void SetSoVelocityVec(SO *pso, QW velocity)
         pxf->vel = ConvertXfVec(0, pxf->pxfParent, VectorSub(velocity, base));
         WakeXf(pso, pxf);
         MarkSoOxaDirty(pso);
-        func_001F5078(pso);
-        func_001F8668(pso, 0);
+        WakeSo(pso);
+        SetAloRenderedHierarchy(pso, 0);
     }
 }

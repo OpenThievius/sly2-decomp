@@ -12,12 +12,12 @@ int func_00116ca0(const void *a, const void *b)
     return memcmp(a, b, 4);
 }
 
-extern "C" int func_00116CC0(const void *a, const void *b)
+extern "C" int CompareBytes8(const void *a, const void *b)
 {
     return memcmp(a, b, 8);
 }
 
-extern "C" int func_00116CE0(const void *a, const void *b)
+extern "C" int CompareBytes12(const void *a, const void *b)
 {
     return memcmp(a, b, 12);
 }
@@ -38,11 +38,11 @@ struct ALLOC {
 
 struct CAry { void *data; int count; int max; int elemSize; ALLOC *alloc0; ALLOC *alloc; };
 
-/* CAry under the name the symbol of func_00116D28 carries */
+/* CAry under the name the symbol of CAry_Free carries */
 struct Holder116D28 : CAry {};
 
 // releases the array's block and empties it
-extern "C" void func_00116D28(Holder116D28 *ary)
+extern "C" void CAry_Free(Holder116D28 *ary)
 {
     ary->alloc->Free(ary->data);
     ary->data = 0;
@@ -73,7 +73,7 @@ extern "C" void CAry_Reserve(CAry *ary, int needed)
 extern "C" int memcpy(void *, int, int);
 
 // appends itemCount elements
-extern "C" void func_00116E30(CAry *ary, int items, int itemCount)
+extern "C" void CAry_Append(CAry *ary, int items, int itemCount)
 {
     CAry_Reserve(ary, ary->count + itemCount);
     int elementSize = ary->elemSize;
@@ -116,7 +116,7 @@ void func_00116ED8(int fInit, int priority)
 }
 
 // the file's static constructor
-extern "C" void func_00117010(void)
+extern "C" void StaticInitSlotheaps_116ed8_thunk(void)
 {
     func_00116ED8(1, 0xFFFF);
 }

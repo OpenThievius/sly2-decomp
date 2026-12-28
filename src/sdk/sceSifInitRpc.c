@@ -34,10 +34,10 @@ int sceSifSendCmd(unsigned int command, void *packet, int size, int extra, int e
 int func_0023AAC8(int channel);
 int sceSifGetReg(unsigned int index);
 int sceSifSetReg(unsigned int index, int value);
-void func_00236D60(void);
+void HandleSifRpcEnd(void);
 void func_00236E70(void);
 void func_00236FD8(void);
-void func_002371F8(void);
+void HandleSifRpcCall(void);
 extern s32 D_002C49F0;
 extern SifRpcPacketBuffer B_00448E00;
 extern u8 B_00449600[];
@@ -67,9 +67,9 @@ void sceSifInitRpc(void)
     B_0044A600.field_0x24 = 0;
     B_0044A600.count_0x20 = 0x20;
     B_0044A600.packetCounter = 1;
-    func_0023ADA8(0x80000008, func_00236D60, &B_0044A600);
+    func_0023ADA8(0x80000008, HandleSifRpcEnd, &B_0044A600);
     func_0023ADA8(0x80000009, func_00236FD8, &B_0044A600);
-    func_0023ADA8(0x8000000A, func_002371F8, &B_0044A600);
+    func_0023ADA8(0x8000000A, HandleSifRpcCall, &B_0044A600);
     func_0023ADA8(0x8000000C, func_00236E70, &B_0044A600);
     EIntr();
     if (sceSifGetReg(0x80000002) != 0)

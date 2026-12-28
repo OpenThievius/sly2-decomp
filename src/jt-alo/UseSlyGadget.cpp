@@ -41,7 +41,7 @@ struct ATTACH;
 void StartAttach(ATTACH *pattach, unsigned kind, LO *ptarget, s32 imember);
 struct COUNTEDOBJ;
 void VirtualRefPtr_Assign(COUNTEDOBJ **ppobj, COUNTEDOBJ *pobj);
-void func_00141D38(JT *pjt, s32 gadget);
+void UseJtGadget(JT *pjt, s32 gadget);
 void SetGadgetSlotLo(LO *, GADGETSLOT *, LO *);
 }
 extern "C" void UseSlyGadget(SLY *psly, int gadget)
@@ -140,7 +140,7 @@ extern "C" void UseSlyGadget(SLY *psly, int gadget)
         SetJmpState((JMP *)psly->PvJmp(), 0xE, 0, 0);
         return;
     default:
-        func_00141D38(psly, gadget);
+        UseJtGadget(psly, gadget);
         return;
     }
 }

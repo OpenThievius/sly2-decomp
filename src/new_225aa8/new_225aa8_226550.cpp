@@ -13,7 +13,7 @@
 #include "asega.h"
 #include "grfentry.h"
 
-extern "C" void func_00147F40(SW *);
+extern "C" void UpdateSwActiveRoots(SW *);
 
 extern "C" void UpdateSwPaused(SW *);
 
@@ -52,7 +52,7 @@ extern "C" void UpdateSw(SW *psw)
     DLI iteratorHitfx;
     int index;
     UpdateSwCallbacks(psw);
-    func_00147F40(psw);
+    UpdateSwActiveRoots(psw);
     if (g_2dded0.dt <= 0.0f) {
         UpdateSwPaused(psw);
     } else {

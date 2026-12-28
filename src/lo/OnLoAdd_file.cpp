@@ -49,11 +49,11 @@ extern "C" void *PsidebagNew(void);
 
 extern "C" void SidebagPtr_Assign(SIDEBAG **ppsidebag, SIDEBAG *psidebag);
 
-extern "C" void func_00132B78(BASIC *owner) {
+extern "C" void EnsureBasicSidebag(BASIC *owner) {
     CSidebag **sidebagSlot = &owner->psidebag;
     if (owner->psidebag == 0) {
         SidebagPtr_Assign((SIDEBAG **)sidebagSlot, (SIDEBAG *)PsidebagNew());
-        func_00258178((SIDEBAG *)owner->psidebag);
+        RelinkSidebagNode((SIDEBAG *)owner->psidebag);
     }
 }
 

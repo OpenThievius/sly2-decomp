@@ -2,7 +2,7 @@
 extern "C" {
 int PollSema(int);
 int SignalSema(int);
-void func_00243ED8(void *);
+void SignalMemcardEnd(void *);
 int sceSifCallRpc(void *, int, int, void *, int, void *, int, void *, void *);
 extern MCCLIENT B_00450880;
 extern int B_00450900[];
@@ -18,7 +18,7 @@ int sceMcFormat(int port, int slot) {
     }
     B_00450900[1] = port;
     B_00450900[2] = slot;
-    if (sceSifCallRpc(&B_00450880, 0x10, 1, B_00450900, 0x30, B_00451E40, 4, (void *)func_00243ED8, 0) != 0) {
+    if (sceSifCallRpc(&B_00450880, 0x10, 1, B_00450900, 0x30, B_00451E40, 4, (void *)SignalMemcardEnd, 0) != 0) {
         SignalSema(D_002C8354);
         return -0x5B;
     }

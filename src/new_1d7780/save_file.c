@@ -41,6 +41,6 @@ void save__static_initialization_and_destruction_0(s32 initialize, s32 priority)
     }
 }
 
-void func_001D7B68(void) {
+void StaticCtor_001d7b68(void) {
     save__static_initialization_and_destruction_0(1, 0xFFFF);
 }

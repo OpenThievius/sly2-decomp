@@ -39,7 +39,7 @@ void SetBinocState(BINOC *binoc, int state);
 void RetractAsegaHandle(ASEGA **ppasega);
 void RetractSmaRef(SMA **ppsma);
 void ApplyAsegToHandle(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega);
-void func_001F14F8(SM *psm, ALO *paloRoot, int oidInitial, int grfapl, int mask, SMA **ppsma);
+void ReplaceSmaEx(SM *psm, ALO *paloRoot, int oidInitial, int grfapl, int mask, SMA **ppsma);
 }
 
 extern "C" void SetBentleyState(BENTLEY *pbentley, int state)
@@ -192,6 +192,6 @@ extern "C" void SetBentleyState(BENTLEY *pbentley, int state)
     RetractAsegaHandle((ASEGA **)&pbentley->field_0x1030);
     RetractSmaRef((SMA **)&pbentley->field_0x1034);
     ApplyAsegToHandle(pasegNew, (ALO *)pbentley, tLocal, svt, cAseg, (ASEGA **)&pbentley->field_0x1030);
-    func_001F14F8(psm, (ALO *)pbentley, oid, cAseg, mask, (SMA **)&pbentley->field_0x1034);
+    ReplaceSmaEx(psm, (ALO *)pbentley, oid, cAseg, mask, (SMA **)&pbentley->field_0x1034);
     pbentley->Slot90();
 }

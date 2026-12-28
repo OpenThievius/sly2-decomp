@@ -46,12 +46,12 @@ extern "C" void SetGoalTarget(GOALGOTO *pgoal, GOALTARGET *ptarget);
 
 extern "C" void TeleportGuardScript_1715F0(GUARDSCRIPTBEH *, QW, float);
 
-extern "C" void func_00171AF8_1715F0(GUARDSCRIPTBEH *, LO *, void *, void *);
+extern "C" void GetGuardScriptPose_1715F0(GUARDSCRIPTBEH *, LO *, void *, void *);
 
-extern "C" void func_0017CDB8(GOALB8 *pgoal, int fMax);
+extern "C" void GoalB8_SetTarget(GOALB8 *pgoal, int fMax);
 
 struct GOALB9;
-extern "C" void func_0017D110(GOALB9 *pgoal, s32 fMax);
+extern "C" void GoalB9_SetTarget(GOALB9 *pgoal, s32 fMax);
 
 extern "C" void Goal_MarkActive(GOAL *goal);
 
@@ -81,7 +81,7 @@ extern "C" void ExecuteGuardScriptCmd(GUARDSCRIPTBEH *self, PCMD *cmd) {
         ((STEPGUARD *)self->pstep)->field_0x2D4 = *(LM *)&((PCMDPAYLOAD *)cmd)->payload;
         break;
     case PCMDK_Teleport:
-        func_00171AF8_1715F0(self, PloFindScriptObject_1715F0(self, cmd->oid), &position, &heading);
+        GetGuardScriptPose_1715F0(self, PloFindScriptObject_1715F0(self, cmd->oid), &position, &heading);
         TeleportGuardScript_1715F0(self, *(QW *)&position, heading);
         break;
     case 4: {
@@ -130,13 +130,13 @@ extern "C" void ExecuteGuardScriptCmd(GUARDSCRIPTBEH *self, PCMD *cmd) {
             }
             case 0: {
                 GOAL *obj = PushStepGoal(pguard, 0xB8);
-                func_0017CDB8((GOALB8 *)obj, ((PCMDRUN *)self->pcmd)->field_0x8);
+                GoalB8_SetTarget((GOALB8 *)obj, ((PCMDRUN *)self->pcmd)->field_0x8);
                 obj->Activate();
                 break;
             }
             case 1: {
                 GOAL *obj = PushStepGoal(pguard, 0xB9);
-                func_0017D110((GOALB9 *)obj, ((PCMDRUN *)self->pcmd)->field_0x8);
+                GoalB9_SetTarget((GOALB9 *)obj, ((PCMDRUN *)self->pcmd)->field_0x8);
                 obj->Activate();
                 break;
             }
@@ -155,7 +155,7 @@ extern "C" void ExecuteGuardScriptCmd(GUARDSCRIPTBEH *self, PCMD *cmd) {
         } else {
             LO *plo = PloFindScriptObject_1715F0(self, objectId);
             if (plo != 0) {
-                func_00171AF8_1715F0(self, plo, 0, &self->radGoto);
+                GetGuardScriptPose_1715F0(self, plo, 0, &self->radGoto);
                 if (FIsBasicDerivedFrom(plo, 0xA))
                     target.pcrv = plo;
                 else
@@ -227,7 +227,7 @@ extern "C" void GetScriptPose(void *pscript, QW posFrom, LO *plo, QW *ppos, floa
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
 
-extern "C" void func_00171AF8(GUARDSCRIPTBEH *script, s32 target, s32 position, s32 heading) {
+extern "C" void GetGuardScriptPose(GUARDSCRIPTBEH *script, s32 target, s32 position, s32 heading) {
     GetScriptPose(script->pscript, PosLoWorld((STEPGUARD *)script->pstep), (LO *)target, (QW *)position, (float *)heading);
 }
 
@@ -248,7 +248,7 @@ extern "C" void TeleportGuardScript(GOAL *pgoal, QW target, float radTarget)
     pstep->Slot36(g_2a2dd0);
 }
 
-extern "C" void func_00171C18(GUARDSCRIPTBEH *script, SCRIPTRESUME *pose) {
+extern "C" void SaveGuardScriptState(GUARDSCRIPTBEH *script, SCRIPTRESUME *pose) {
     PCMD *command;
 
     s32 modePath = ((STEPGUARD *)script->pstep)->modePath;
@@ -289,7 +289,7 @@ extern "C" struct GOAL *FindStepGoal(STEPGUARD *pguard, s32 type);
 
 extern "C" void GoalBrain_SetCommand(GOALBRAIN *goal, GOALCMD *pcmd);
 
-extern "C" void func_00171CF8(STEPGUARD *guard, s32 commandArgument) {
+extern "C" void RunGuardScript(STEPGUARD *guard, s32 commandArgument) {
     GOALCMD command;
 
     GOALBRAIN *behavior = (GOALBRAIN *)FindStepGoal(guard, GOALCID_Brain);
@@ -307,7 +307,7 @@ extern "C" void GoalBrain_SetCommand_171D58(int brain, void *command);
 
 extern "C" void *memset_171D58(void *, int, unsigned);
 
-extern "C" void func_00171D58(void *self, LO *plo) {
+extern "C" void RetractGuardScript(void *self, LO *plo) {
     GOALCMD command;
     int brain = FindStepGoal_171D58(self, GOALCID_Brain);
     if (brain != 0) {
@@ -319,7 +319,7 @@ extern "C" void func_00171D58(void *self, LO *plo) {
 
 extern "C" GOALBRAIN *FindStepGoal_171DA8(s32, s32);
 
-extern "C" s32 func_00171DA8(s32 guard, void *commandArgument) {
+extern "C" s32 FGuardScriptRunning(s32 guard, void *commandArgument) {
     GOALBRAIN *brain = FindStepGoal_171DA8(guard, GOALCID_Brain);
     s32 isMatch = 0;
     if (brain != 0) {

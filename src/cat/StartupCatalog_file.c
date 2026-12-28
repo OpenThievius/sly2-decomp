@@ -23,7 +23,7 @@ void ResetSlotheap(s32 *);                   /* extern */
 
 void ResetVarbHeap();                            /* extern */
 
-void func_00257FC8();                            /* extern */
+void ResetMethodNodes();                            /* extern */
 
 extern s32 g_slotheapVectorBox;
 
@@ -42,7 +42,7 @@ void ShutdownCatalog(void) {
     ResetVarbHeap();
     ResetProcHeap();
     ResetSidebagHeap();
-    func_00257FC8();
+    ResetMethodNodes();
     ResetSlotheap(&g_slotheapVectorBox);
     ResetSlotheap(&g_slotheapMatrixBox);
     ResetSlotheap(&g_slotheapClqBox);
@@ -111,6 +111,6 @@ void StaticInitSlotheaps_12aeb0(s32 initialize, s32 priority) {
     }
 }
 
-void func_0012B0C8(void) {
+void StaticInitSlotheaps_12aeb0_thunk(void) {
     StaticInitSlotheaps_12aeb0(1, 0xFFFF);
 }

@@ -69,7 +69,7 @@ extern "C" void LoadSprBuf__Fie(int cb, ...)
     DMACHANNEL *channel = g_2de5a0;
     channel->control |= 0x40;
     channel->scratchAddress = EE_PHYSICAL(psprbuf->pvSpr) | 0x80000000;
-    func_00241728(channel, (void *)EE_PHYSICAL(psprbuf->pdmatag));
+    _SendDmaChain(channel, (void *)EE_PHYSICAL(psprbuf->pdmatag));
 }
 
 extern "C" SPRBUF B_003DD2C0[2];
@@ -128,7 +128,7 @@ extern "C" s32 func_002417F0_201998(DMACHANNEL *, int, int);
 
 extern "C" SPRBUF B_003DD2C0_201998[];
 
-extern "C" void func_00201998(void)
+extern "C" void SwapSprBuf(void)
 {
     func_002417F0_201998(g_2de5a0, 0, 0);
     int index = 1 - g_2c3c5c;

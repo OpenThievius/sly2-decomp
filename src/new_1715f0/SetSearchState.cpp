@@ -8,10 +8,10 @@ extern "C" {
 struct GOAL *PushStepGoal(struct STEP *pstep, s32 type);
 struct LO;
 s128 PosLoWorld(LO *plo);
-QW func_00172760(GOALSEARCH *goal);
-void func_00172560(GOALSEARCH *goal);
-void func_001728B0(GOALSEARCH *goal);
-void func_00172F10(GOALSEARCH *goal);
+QW PosSearchGoal(GOALSEARCH *goal);
+void ResetSearchTimers(GOALSEARCH *goal);
+void PickSearchPoints(GOALSEARCH *goal);
+void GotoNextSearchPoint(GOALSEARCH *goal);
 struct GUARDHEADING;
 void SetGuardHeadingRad(struct GUARDHEADING *pheading, f32 radTarget);
 float atan2f(float, float);
@@ -39,7 +39,7 @@ extern "C" void SetSearchState(GOALSEARCH *goal, int newState)
     case 1: {
         GOALGOTO *go = (GOALGOTO *)PushStepGoal(GOAL_GUARD(goal), GOALCID_Goto);
         go->fLink = 1;
-        QW pos = func_00172760(goal);
+        QW pos = PosSearchGoal(goal);
         GOALTARGET target;
         ClearGoalTarget(&target);
         target.pos = pos;
@@ -49,7 +49,7 @@ extern "C" void SetSearchState(GOALSEARCH *goal, int newState)
         break;
     }
     case 2: {
-        QW posGoal = func_00172760(goal);
+        QW posGoal = PosSearchGoal(goal);
         QW pos = PosLoWorld(goal->pstep);
         QW offset = VectorSub(posGoal, pos);
         GUARDHEADING *pheading = &GOAL_GUARD(goal)->heading;
@@ -57,14 +57,14 @@ extern "C" void SetSearchState(GOALSEARCH *goal, int newState)
         SetGuardHeadingRad(pheading, angle);
         GOAL *goal9E = PushStepGoal(GOAL_GUARD(goal), GOALCID_Anim9E);
         goal9E->Activate();
-        func_00172560(goal);
+        ResetSearchTimers(goal);
         break;
     }
     case 3: {
         GOALGOTO *go = (GOALGOTO *)PushStepGoal(GOAL_GUARD(goal), GOALCID_Goto);
         go->fLink = 1;
-        func_001728B0(goal);
-        func_00172F10(goal);
+        PickSearchPoints(goal);
+        GotoNextSearchPoint(goal);
         go->Activate();
         break;
     }

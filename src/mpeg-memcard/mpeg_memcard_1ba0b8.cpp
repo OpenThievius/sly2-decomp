@@ -24,7 +24,7 @@
 
 extern "C" void OnGuardAdd(STEPGUARD *pguard, void *ppool);
 
-extern "C" void func_001BA0B8(ZONEGUARD *pguard, void *ppool)
+extern "C" void OnZoneGuardAdd(ZONEGUARD *pguard, void *ppool)
 {
     OnGuardAdd(pguard, ppool);
     LO *plo = pguard->plo;
@@ -37,7 +37,7 @@ struct O { int unknown; BASIC *pbasic; };
 extern "C" s32 CidGetBasic(BASIC *pbasic);
 
 /* the pick filter: keeps the stage switches */
-int func_001BA100(void *unused, O *ppick) {
+int FFilterStgswitch(void *unused, O *ppick) {
     return CidGetBasic(ppick->pbasic) == CID_STGSWITCH;
 }
 
@@ -66,7 +66,7 @@ extern "C" QW DecomposeRotateMatrixEuler(MATRIX3 *pmat);
 struct ASEGA;
 extern "C" s32 FAsegaGone(ASEGA *asega);
 
-extern "C" void func_001BA408(ZONEGUARD *, int);
+extern "C" void SetZoneGuardLookMode(ZONEGUARD *, int);
 
 #ifdef __mips__
 extern "C" DL g_sw_dlStepguard; /* the world list of guards */
@@ -82,7 +82,7 @@ extern "C" QW D_002C0A90;
 
 extern "C" QW D_002C0AA0;
 
-extern "C" void func_001BA128(ZONEGUARD *self)
+extern "C" void UpdateZoneGuard(ZONEGUARD *self)
 {
     UpdateGuard(self);
     switch (self->modeLook) {
@@ -124,7 +124,7 @@ extern "C" void func_001BA128(ZONEGUARD *self)
                 QW posNear = VectorAdd(center, D_002C0A90);
                 QW posFar = VectorAdd(center, D_002C0AA0);
                 CStackFrame_Construct(frame);
-                bevy_camera_follow_push_out(&g_sw, posNear, posFar, (void *)func_001BA100, 0, &cpick, (int *)&apick);
+                bevy_camera_follow_push_out(&g_sw, posNear, posFar, (void *)FFilterStgswitch, 0, &cpick, (int *)&apick);
                 for (int index = 0; index < cpick; index++) {
                     PICK *ppick = apick[index];
                     if (FVolumeContainsPoint((VOLUME *)volume, PosLoWorld(ppick->plo))) {
@@ -138,12 +138,12 @@ extern "C" void func_001BA128(ZONEGUARD *self)
                 return;
             }
         }
-        func_001BA408(self, 1);
+        SetZoneGuardLookMode(self, 1);
         return;
     }
     case 1: {
         if (FAsegaGone((ASEGA *)self->pasegaLook) != 0) {
-            func_001BA408(self, 0);
+            SetZoneGuardLookMode(self, 0);
             return;
         }
         XF *pxf = self->pxfLook;
@@ -177,7 +177,7 @@ extern "C" int CreateXfAct1(void *, XF *, int, int, int, QW);
 
 void SetStepSpinRatio(STEP *, float);
 
-extern "C" void func_001BA408(ZONEGUARD *pguard, int mode)
+extern "C" void SetZoneGuardLookMode(ZONEGUARD *pguard, int mode)
 {
     int modeOld = pguard->modeLook;
     if (mode == modeOld)
@@ -314,7 +314,7 @@ extern "C" GOAL *PushStepGoal(STEP *pstep, s32 type);
 
 struct GUARDSCRIPTBEH;
 struct SCRIPTRESUME;
-extern "C" void func_00171C18(GUARDSCRIPTBEH *script, SCRIPTRESUME *pose);
+extern "C" void SaveGuardScriptState(GUARDSCRIPTBEH *script, SCRIPTRESUME *pose);
 
 struct SCRIPT;
 extern "C" void SetGuardScript(GUARDSCRIPTBEH *beh, SCRIPT *script, int flag, SCRIPTRESUME *resume);
@@ -330,7 +330,7 @@ extern char g_jobmgr[];
 extern "C" void SetZoneScriptState(ZONESCRIPTBEH *pzs, int state)
 {
     if (state == pzs->state) return;
-    if (pzs->state == 0) func_00171C18((GUARDSCRIPTBEH *)pzs->pgoalChild, (SCRIPTRESUME *)(((ZONEGUARD *)pzs->pstep)->stateScript));
+    if (pzs->state == 0) SaveGuardScriptState((GUARDSCRIPTBEH *)pzs->pgoalChild, (SCRIPTRESUME *)(((ZONEGUARD *)pzs->pstep)->stateScript));
     Goal_Pop(&pzs->pgoalChild);
     int *pstate = &pzs->state;
     *pstate = state;
@@ -364,7 +364,7 @@ extern "C" s32 FindStepGoal_1BA980(ZONEGUARD *, s32);
 
 extern "C" void *memset(void *, int, unsigned int);
 
-extern "C" void func_001BA980(ZONEGUARD *pguard, LO *ploCommand) {
+extern "C" void SetZoneGuardScriptCommand(ZONEGUARD *pguard, LO *ploCommand) {
     GOALCMD cmd;
     memset(pguard->stateScript, 0, sizeof(pguard->stateScript));
     pguard->ploCommand = ploCommand;

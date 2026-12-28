@@ -16,9 +16,9 @@ SENSORENTRY *PentryFindSensorLo(SENSOR *, LO *);
 struct LO;
 s128 PosLoWorld(LO *plo);
 void SetAlertState(ALERT *, int);
-void func_00153DE0(SENSOR *);
+void UpdateSensorEntries(SENSOR *);
 void qsort(void *, int, int, int (*)(const void *, const void *));
-int func_002068D8(const void *, const void *);
+int CompareSensorCandidate(const void *, const void *);
 extern u64 B_003DD480;
 extern int B_003DD488;
 extern SW g_sw;
@@ -77,7 +77,7 @@ extern "C" void UpdateGuardSensor(STEPGUARD *guard)
                 }
             }
         }
-        qsort(acand, count, sizeof(SENSEDCAND), func_002068D8);
+        qsort(acand, count, sizeof(SENSEDCAND), CompareSensorCandidate);
         guard->psensor->centry -= guard->csensed;
         guard->csensed = 0;
         for (int icand = 0; icand < count; icand++) {
@@ -94,7 +94,7 @@ extern "C" void UpdateGuardSensor(STEPGUARD *guard)
             }
         }
     }
-    func_00153DE0(guard->psensor);
+    UpdateSensorEntries(guard->psensor);
     if (guard->palert == 0)
         return;
     SENSORENTRY *hit = PentryFindSensorLo(guard->psensor, guard->palert->palo);

@@ -3,7 +3,7 @@
 #include "refsplice.h"
 struct BASIC;
 struct COIN;
-extern "C" void func_001C7A10(COIN *coin, int meshShown);
+extern "C" void AddCoinLootDefMesh(COIN *coin, int meshShown);
 
 extern "C" CRef func_0010BEE8(BASIC *object, int count, CRef *args)
 {
@@ -12,6 +12,6 @@ extern "C" CRef func_0010BEE8(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(1, args, aotyp, &meshShown);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_001C7A10((COIN *)object, meshShown);
+    AddCoinLootDefMesh((COIN *)object, meshShown);
     return ref;
 }

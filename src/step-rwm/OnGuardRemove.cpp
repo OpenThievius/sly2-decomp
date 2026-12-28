@@ -4,7 +4,7 @@
 extern "C" const float RO_002A8610;
 extern "C" int D_002C3CF0;
 void *memset(void *, int, unsigned int);
-extern "C" void func_001CB5D0(SO *so, void *pool);
+extern "C" void SO_OnPoolRelease(SO *so, void *pool);
 extern "C" void ClearGuardPathMode(STEPGUARD *);
 extern "C" void ClearGuardSensing(STEPGUARD *);
 extern "C" void SetGuardMode(STEPGUARD *, int);
@@ -12,7 +12,7 @@ extern "C" void SetGuardAlertObject(STEPGUARD *pguard, struct BASIC *pbasicAlert
 
 extern "C" void OnGuardRemove(STEPGUARD *guard, void *pool)
 {
-    func_001CB5D0(guard, pool);
+    SO_OnPoolRelease(guard, pool);
     ClearGuardPathMode(guard);
     guard->field_0x2E8 = 0;
     memset(guard->scratch, 0, 0xC);
@@ -36,6 +36,6 @@ extern "C" void OnGuardRemove(STEPGUARD *guard, void *pool)
     guard->field_0x4A0 = 1;
     guard->animSaved[1] = RO_002A8610;
     guard->field_0x1000 = D_002C3CF0;
-    func_001F17F8(guard, -1);
+    SetGuardPrizeState(guard, -1);
     SetGuardMode(guard, -1);
 }

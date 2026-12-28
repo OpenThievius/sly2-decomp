@@ -11,7 +11,7 @@ extern "C" int FIsDlEmpty__FP2DL(DL *);
 struct LO;
 extern "C" void RemoveSafePointsOfLo(void *sw, LO *lo, GEOM *geom);
 extern "C" void DiscardSoXps(SO *);
-extern "C" void func_001F5078(SO *);
+extern "C" void WakeSo(SO *);
 extern "C" SW g_sw;
 
 /* Takes a shape out of the object's collision list; an object that shares another's list drops it once none of its shapes are in it. */
@@ -43,5 +43,5 @@ void RemoveSoGeomFromOxa(SO *pso, GEOM *pgeom)
         }
     }
     if (pso->FIsLocked() == 0)
-        func_001F5078(pso);
+        WakeSo(pso);
 }

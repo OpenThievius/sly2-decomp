@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* TARGET, what the target lists hold: the target interface (TGTDEF, sw.h) with the list's link behind it. BuildJtTargetList and func_001728B0
+/* TARGET, what the target lists hold: the target interface (TGTDEF, sw.h) with the list's link behind it. BuildJtTargetList and PickSearchPoints
    walk the lists; the casts retail makes put the TARGET at 0x190 of one class of object and at 0xE0 of another. C++ only. */
 #ifndef SLY2_TARGETLIST_H
 #define SLY2_TARGETLIST_H

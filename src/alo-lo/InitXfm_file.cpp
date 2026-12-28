@@ -59,7 +59,7 @@ void CloneXfm(XFM *pxfmNew, XFM *pxfmSrc) {
 /* Points *ppxf at the same entry of this object's parent's XF array as the source's entry in the source's array, and
    re-points the entry's own range pointers at the new entry. The second test also stores through ptMin, not ptMax. */
 extern "C" {
-void func_00231220(XFM *pxfm, XFM *pxfmSrc, XF **ppxf) {
+void CloneXfmXfRef(XFM *pxfm, XFM *pxfmSrc, XF **ppxf) {
     XF *pxfSrc = *ppxf;
     if (pxfSrc != 0) {
         SO *psoSrc = pxfmSrc->psoParent;
@@ -164,7 +164,7 @@ extern "C" QW GetXfmVelocity(XFM *pxfm)
     return VelocityXfAtPos(pxf, 0, TransformPoint(pxfm->matLocal.row[3], pmatWorld->row[0], pmatWorld->row[1], pmatWorld->row[2], pmatWorld->row[3]));
 }
 
-extern "C" MATRIX4 func_0022D148(XF *, XF *);
+extern "C" MATRIX4 GetXfChainRateMatrix(XF *, XF *);
 
 extern "C" QW g_2a2dd0;
 
@@ -173,7 +173,7 @@ extern "C" QW GetXfmAngularVelocity(XFM *pxfm) {
     if (pxf == 0)
         return g_2a2dd0;
     MATRIX4 matrix;
-    MATRIX4 raw = func_0022D148(pxf, 0);
+    MATRIX4 raw = GetXfChainRateMatrix(pxf, 0);
     matrix = raw;
     float *pelement = (float *)&matrix;
     QW result = VectorFromFloats3(pelement[6], pelement[8], pelement[1]);
@@ -184,7 +184,7 @@ extern "C" QW GetXfmAngularVelocity(XFM *pxfm) {
 extern "C" {
 extern void *g_xfIdentity[64]; /* an XF template: identity matrices */
 
-XF *func_00231550(XFM *pxfm, MATRIX4 *pmat) {
+XF *PxfGetXfmLocal(XFM *pxfm, MATRIX4 *pmat) {
     if (pmat != 0) {
         *pmat = pxfm->matLocal;
     }
@@ -253,17 +253,17 @@ extern "C" void LoadXfmBaseFromBrx(XFM *pxfm, void *pbis) {
 }
 
 
-extern "C" void func_0022D670(void *);
+extern "C" void PushXfStack(void *);
 
-extern "C" void func_0022D698(void *);
+extern "C" void PopXfStack(void *);
 
 extern "C" void LoadSwObjectsFromBrx(void *, void *, PLOARRAY *);
 
 extern "C" void LoadPloarrayFromBrx(XFM *pxfm, void *pbis, PLOARRAY *pploarray)
 {
-    func_0022D670(pxfm->pxf);
+    PushXfStack(pxfm->pxf);
     LoadSwObjectsFromBrx(pxfm->psoParent, pbis, pploarray);
-    func_0022D698(pxfm->pxf);
+    PopXfStack(pxfm->pxf);
     for (int iplo = 0; iplo < pploarray->cplo; iplo++) {
         LO *plo = pploarray->aplo[iplo];
         plo->Slot37(&pxfm->matLocal);

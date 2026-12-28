@@ -5,13 +5,13 @@
 #include "rumble.h"
 extern "C" void bevy_camera_follow_activity(void *mgr, int event, void *arg);
 extern "C" void CGc_Shutdown(DL *list);
-extern "C" void func_001FF830(void *);
+extern "C" void ShutdownSwFrames(void *);
 extern "C" void ClearDifficultySuckPaths_thunk(void *);
 struct CM;
 extern "C" void bevy_camera_cm_14d650(CM *pcm);
 struct SNDSYSTEM;
 extern "C" void ResetSnd(SNDSYSTEM *psnd);
-extern "C" void func_001EC7E8();
+extern "C" void ClearBitmapUploads();
 void SetRumbleRums(RUMBLE *, RUMS);
 void FreeSw();
 extern "C" char g_jobmgr[], B_002E0CCC[];
@@ -31,11 +31,11 @@ extern "C" void ShutdownSwForLoad(SW *sw)
         sw->pjobPending = 0;
     }
     CGc_Shutdown(&g_gc);
-    func_001FF830(sw);
+    ShutdownSwFrames(sw);
     ClearDifficultySuckPaths_thunk(g_jobmgr);
     bevy_camera_cm_14d650(&g_cm);
     ResetSnd(&g_sndsystem);
-    func_001EC7E8();
+    ClearBitmapUploads();
     SetRumbleRums((RUMBLE *)B_002E0CCC, RUMS_StoppingToIdle);
     g_2e1e40 = 0;
     g_2f7900 = 0;

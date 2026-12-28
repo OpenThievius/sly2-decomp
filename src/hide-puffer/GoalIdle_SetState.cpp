@@ -5,11 +5,11 @@
 #include "clock.h"
 #include "goal.h"
 extern "C" {
-void func_00171C18(GOAL *pgoalChild, u8 *scratch);
+void SaveGuardScriptState(GOAL *pgoalChild, u8 *scratch);
 struct GOAL *PushStepGoal(STEP *pstep, s32 type);
 void SetGuardScript(GOAL *pscriptGoal, void *pscript, int flags, u8 *scratch);
-void func_00179E80(GOALIDLE *);
-void func_00179EF8(GOALIDLE *);
+void GoalIdle_RollScriptLimit(GOALIDLE *);
+void GoalIdle_RollWaitLimit(GOALIDLE *);
 }
 extern const float D_002A5590;
 extern "C" void GoalIdle_SetState(GOALIDLE *pgoal, int state)
@@ -17,7 +17,7 @@ extern "C" void GoalIdle_SetState(GOALIDLE *pgoal, int state)
     if (state == pgoal->state)
         return;
     if (pgoal->state == 0)
-        func_00171C18(pgoal->pgoalChild, ((STEPGUARD *)pgoal->pstep)->scratch);
+        SaveGuardScriptState(pgoal->pgoalChild, ((STEPGUARD *)pgoal->pstep)->scratch);
     Goal_Pop(&pgoal->pgoalChild);
     pgoal->state = state;
     pgoal->tState = g_2dded0.t;
@@ -26,7 +26,7 @@ extern "C" void GoalIdle_SetState(GOALIDLE *pgoal, int state)
     case 2: {
         GOAL *panim = PushStepGoal(pgoal->pstep, GOALCID_Anim9E);
         panim->Activate();
-        func_00179EF8(pgoal);
+        GoalIdle_RollWaitLimit(pgoal);
         pgoal->tScriptLimit = D_002A5590;
         break;
     }
@@ -34,7 +34,7 @@ extern "C" void GoalIdle_SetState(GOALIDLE *pgoal, int state)
         GOAL *pscriptGoal = PushStepGoal(pgoal->pstep, GOALCID_Script);
         SetGuardScript(pscriptGoal, pgoal->pscript, 0, ((STEPGUARD *)pgoal->pstep)->scratch);
         pscriptGoal->Activate();
-        func_00179E80(pgoal);
+        GoalIdle_RollScriptLimit(pgoal);
         pgoal->tWaitLimit = D_002A5590;
         break;
     }

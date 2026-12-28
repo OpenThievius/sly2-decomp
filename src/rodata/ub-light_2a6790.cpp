@@ -12,11 +12,11 @@ extern const struct {
     {128, 32, 26}
 };
 #else
-// On a host the pointer to member function is a PMF record (include/pmf.h): {0, -1, func_001A2080}, 16 bytes there. Retail's last byte
+// On a host the pointer to member function is a PMF record (include/pmf.h): {0, -1, ZapFinishFallRecovery}, 16 bytes there. Retail's last byte
 // (the high byte of the function) is Splat's first byte of the next piece.
 #include "pmf.h"
-extern "C" void func_001A2080();
+extern "C" void ZapFinishFallRecovery();
 
-// data-ok: typed from func_001A2028 (a pointer to member function, non-virtual, func_001A2080), retail's bytes at 0X2A6790
-extern const PMF D_002A6790 = {0, -1, {func_001A2080}};
+// data-ok: typed from ZapBeginFallRecovery (a pointer to member function, non-virtual, ZapFinishFallRecovery), retail's bytes at 0X2A6790
+extern const PMF D_002A6790 = {0, -1, {ZapFinishFallRecovery}};
 #endif

@@ -6,11 +6,11 @@
 #include "sl.h"
 extern SW g_sw;
 extern "C" {
-void func_001EAE40(void *pbis);
+void LoadPalettesFromBrx(void *pbis);
 void LoadBitmapsFromBrx(void *pbis);
 struct SAA *LoadSaaFromBrx(struct SAA *, BufferedStream *);
 void LoadShdFromBrx(BufferedStream *, SHD *);
-void func_0020F640(void *, BufferedStream *);
+void LoadSharedBitmapsFromBrx(void *, BufferedStream *);
 void *PqwVifsBitmapUpload__Fi(void *, int);
 void FillShaders__Fi();
 void InitShdframes(SHD *, SHDFRAMES *);
@@ -26,7 +26,7 @@ extern unsigned int B_003DCFA0;
 extern void *B_003DCFA8[];
 extern "C" void LoadShadersFromBrx(void *gsb, void *zpr, BufferedStream *pbis) {
     ALLOCREQ request;
-    func_001EAE40(pbis);
+    LoadPalettesFromBrx(pbis);
     LoadBitmapsFromBrx(pbis);
     B_003DD000 = pbis->ReadU16();
     request.cb = B_003DD000 * sizeof(MAT *);
@@ -42,7 +42,7 @@ extern "C" void LoadShadersFromBrx(void *gsb, void *zpr, BufferedStream *pbis) {
     for (int ishd = 0; ishd < g_cshd; ishd++) {
         LoadShdFromBrx(pbis, &g_ashd[ishd]);
     }
-    func_0020F640(gsb, pbis);
+    LoadSharedBitmapsFromBrx(gsb, pbis);
     void *upload = PqwVifsBitmapUpload__Fi(zpr, 3);
     if (upload != 0 && B_003DCFA0 < BITMAP_UPLOAD_MAX) {
         B_003DCFA8[B_003DCFA0++] = upload;

@@ -71,7 +71,7 @@ void StaticInitSlotheaps_18f7b0(s32 initialize, s32 priority) {
 
 extern "C" {
 
-void func_0018F8E8(void) {
+void StaticCtor_0018f8e8(void) {
     StaticInitSlotheaps_18f7b0(1, STATIC_INIT_PRIORITY);
 }
 }

@@ -22,7 +22,7 @@ void GoalStack_Init(GOALSTACK *stack, STEP *pstep) {
 }
 
 extern "C" {
-void func_001EEC68(GOALSTACK *stack, STEP *pstep) {
+void GoalStack_InitClone(GOALSTACK *stack, STEP *pstep) {
     stack->pstep = pstep;
 }
 }
@@ -507,7 +507,7 @@ void StaticInitSkySlotheaps(s32 initialize, s32 priority) {
 extern "C" {
 void StaticInitSkySlotheaps_1EF830(s32, s32);
 
-void func_001EF830(void) {
+void StaticCtor_001ef830(void) {
     StaticInitSkySlotheaps_1EF830(1, DEFAULT_INIT_PRIORITY);
 }
 }

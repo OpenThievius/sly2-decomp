@@ -20,7 +20,7 @@ void SetBentleyState(BENTLEY *pbentley, int state);
 struct JT;
 void SpendJtGadgetPower(JT *jt, int gadget);
 void StartAttach(ATTACH *pattach, unsigned kind, LO *ptarget, s32 imember);
-void func_00141D38(JT *pjt, s32 gadget);
+void UseJtGadget(JT *pjt, s32 gadget);
 }
 extern "C" void UseBentleyGadget(BENTLEY *pbentley, int gadget)
 {
@@ -74,7 +74,7 @@ extern "C" void UseBentleyGadget(BENTLEY *pbentley, int gadget)
         StartAttach((ATTACH *)pbentley->PvAttach(), 0xB, 0, 0);
         return;
     default:
-        func_00141D38(pbentley, gadget);
+        UseJtGadget(pbentley, gadget);
         return;
     }
 }

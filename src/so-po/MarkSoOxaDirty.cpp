@@ -8,7 +8,7 @@ extern "C" void AppendDlEntry(DL *pdl, void *pv);
 extern "C" {
 
 void MarkSoOxaDirty(SO *pso) {
-    func_001F4B58(pso);
+    QueueSoOxaRecalc(pso);
     OXA *poxa = pso->poxa;
     if (poxa != 0) {
         u64 grf = poxa->grf;

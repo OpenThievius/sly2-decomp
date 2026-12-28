@@ -3,7 +3,7 @@
 #include "refsplice.h"
 extern "C" const ARGTYPES<2> RO_002A3C08;
 struct VOLBTN;
-extern "C" void func_00149828(VOLBTN *pvolbtn, int oid, int state);
+extern "C" void AddVolbtnTaskRequest(VOLBTN *pvolbtn, int oid, int state);
 
 extern "C" CRef F105508(VOLBTN *object, int count, CRef *args)
 {
@@ -13,6 +13,6 @@ extern "C" CRef F105508(VOLBTN *object, int count, CRef *args)
     RefSetArgsFromSplice(2, args, &aotyp, &arg0, &arg1);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_00149828(object, arg0, arg1);
+    AddVolbtnTaskRequest(object, arg0, arg1);
     return ref;
 }

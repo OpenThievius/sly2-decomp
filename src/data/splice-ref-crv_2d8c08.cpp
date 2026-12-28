@@ -7,7 +7,7 @@ extern "C" void PostLoMessage();
 extern "C" void PostScriptMessage();
 extern "C" void Seqnode_AddRef();
 extern "C" void Seqnode_Release();
-extern "C" void func_00113A10();
+extern "C" void PclassinfoBasic();
 
 // data-ok: retail's bytes at 0X2D8C08
-void *D_002D8C08[16] = {0, 0, 0, (void *)Seqnode_AddRef, 0, (void *)Seqnode_Release, 0, (void *)PostScriptMessage, 0, (void *)PostLoMessage, 0, (void *)HandleSeqnodeMessage, 0, (void *)func_00113A10, 0, 0};
+void *D_002D8C08[16] = {0, 0, 0, (void *)Seqnode_AddRef, 0, (void *)Seqnode_Release, 0, (void *)PostScriptMessage, 0, (void *)PostLoMessage, 0, (void *)HandleSeqnodeMessage, 0, (void *)PclassinfoBasic, 0, 0};

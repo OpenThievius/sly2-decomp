@@ -165,7 +165,7 @@ void StaticInitSlotheaps_12acc0(s32 initialize, s32 priority) {
 extern "C" {
 s32 StaticInitSlotheaps_12acc0_12ADF8(s32, s32); /* extern */
 
-void func_0012ADF8(void) {
+void StaticInitSlotheaps_12acc0_thunk(void) {
     StaticInitSlotheaps_12acc0_12ADF8(1, 0xFFFF);
 }
 }

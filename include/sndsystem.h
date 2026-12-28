@@ -28,7 +28,7 @@ struct STREAMCUE {
 /* a stream's entry: LoadSndFromBrx builds the list at SNDSYSTEM::ents, FFindLevel reads one's level */
 struct SNDENT {
     OIDB oid;                           /* LoadSndFromBrx stores the picked track's id */
-    /* 0x40 */ s32 id;                  /* func_001FCFA0 matches it */
+    /* 0x40 */ s32 id;                  /* PsndentFind matches it */
     /* 0x44 */ struct SNDENT *next;
     /* 0x48 */ s32 oidObject;           /* StartStream finds the object whose parts the cues drive by it; -1 for none */
     /* 0x4C */ s32 f4C;                 /* LoadSndFromBrx */
@@ -40,7 +40,7 @@ struct SNDENT {
 /* a record of SNDSYSTEM::recs (0x48 bytes): LoadSndFromBrx fills the id, then reads the object id into its first 0x40 bytes */
 struct SNDREC {
     u8 unknown_0x0[0x40];
-    /* 0x40 */ s32 id;                  /* func_001FCFF8 matches it */
+    /* 0x40 */ s32 id;                  /* PsndrecFind matches it */
     /* 0x44 */ struct SNDREC *next;
 };
 
@@ -53,7 +53,7 @@ struct SNDSYSTEM {
     /* 0x0C */ void *vtable;            /* SndSystem_Construct */
     /* 0x10 */ s32 field_0x10;          /* SndSystem_Construct clears it */
     /* 0x14 */ s32 field_0x14;          /* ResetSnd clears it */
-    /* 0x18 */ s32 nmap;                /* LoadSndFromBrx stores the map's size; ResetSnd sets -1; func_001FD028 bounds the index by it */
+    /* 0x18 */ s32 nmap;                /* LoadSndFromBrx stores the map's size; ResetSnd sets -1; PsndbankFromImap bounds the index by it */
     /* 0x1C */ SLOTHEAP heapAmb;        /* SndSystem_Construct (0x70-byte slots), ResetSnd; PvAllocAmb, FreeAmb */
     /* 0x34 */ SLOTHEAP heapStreamAmb;  /* SndSystem_Construct (0x3C0-byte slots), ResetSnd; PvAllocStreamAmb, FreeStreamAmb */
     /* 0x4C */ DL dl;                   /* SndSystem_Construct (InitDl, 0x38 = ibDle), ResetSnd (ClearDl) */
@@ -62,8 +62,8 @@ struct SNDSYSTEM {
     /* 0x60 */ s32 field_0x60;          /* ResetSnd clears it */
     /* 0x64 */ s32 imix;                /* UpdateSndMix sets it (0 to 2: which of the three mixes is audible); func_001FEED0 draws only while it is 0 */
     /* 0x68 */ s32 field_0x68;          /* SndSystem_Construct and ResetSnd set 3 */
-    /* 0x6C */ s32 started;             /* func_001FDA48 sets it and schedules the hit-effect callback once; func_001FCF70 clears it */
-    /* 0x70 */ f32 progress;            /* func_001FDA48 reads it (the curves at fitA/fitB are evaluated at it); func_001FCF70 stores it */
+    /* 0x6C */ s32 started;             /* UpdateSndHitFx sets it and schedules the hit-effect callback once; OnSndProgress clears it */
+    /* 0x70 */ f32 progress;            /* UpdateSndHitFx reads it (the curves at fitA/fitB are evaluated at it); OnSndProgress stores it */
     /* 0x74 */ s32 field_0x74;          /* ResetSnd hands its address to ReplaceHitFx (a hit-effect slot) */
     u8 unknown_0x78[8];
     /* 0x80 */ CLQ fitA;                /* SndSystem_Construct (FitClq) */
@@ -74,12 +74,12 @@ struct SNDSYSTEM {
     /* 0xA4 */ s32 field_0xA4;         /* func_001FCF88 stores its first argument */
     /* 0xA8 */ OIDB oid;                /* LoadSndFromBrx stores the bank's object id here */
     /* 0xE8 */ s32 bank;                /* LoadSndFromBrx unloads it when the id changes (LoadSndBank loads it) */
-    /* 0xEC */ SNDENT *ents;            /* LoadSndFromBrx; func_001FCFA0, FFindLevel; ResetSnd clears it */
-    /* 0xF0 */ SNDREC *recs;            /* LoadSndFromBrx; func_001FCFF8, func_001FD080; ResetSnd clears it */
-    /* 0xF4 */ void *amb;               /* LoadSndFromBrx stores the stream object-id header; func_001FD080 compares it; ResetSnd clears it */
+    /* 0xEC */ SNDENT *ents;            /* LoadSndFromBrx; PsndentFind, FFindLevel; ResetSnd clears it */
+    /* 0xF0 */ SNDREC *recs;            /* LoadSndFromBrx; PsndrecFind, IbankSndrec; ResetSnd clears it */
+    /* 0xF4 */ void *amb;               /* LoadSndFromBrx stores the stream object-id header; IbankSndrec compares it; ResetSnd clears it */
     /* 0xF8 */ s32 nbank;               /* LoadSndFromBrx; ResetSnd clears it */
-    /* 0xFC */ s32 *banks;              /* LoadSndFromBrx; func_001FD028, func_001FD070 */
-    /* 0x100 */ s32 *map;               /* LoadSndFromBrx; func_001FD028 */
+    /* 0xFC */ s32 *banks;              /* LoadSndFromBrx; PsndbankFromImap, IsndbankFromPsndbank */
+    /* 0x100 */ s32 *map;               /* LoadSndFromBrx; PsndbankFromImap */
     /* 0x104 */ s32 playbackMode;       /* SetSndPlaybackMode */
     /* 0x108 */ f32 aw[3];              /* UpdateSndMix: the weight of each mix; ResetSnd clears them */
     /* 0x114 */ CLQ clqA;               /* SndSystem_Construct */
@@ -94,10 +94,10 @@ struct SNDSYSTEM {
     /* 0x1D0 */ s32 nstream;           /* LoadSndFromBrx; ResetSnd clears it */
     /* 0x1D4 */ s32 streams[6];         /* LoadSndFromBrx (-1 for unused) */
     u8 unknown_0x1EC[4];
-    /* 0x1F0 */ s64 now;                /* InitSndSystem stores the tick count; func_001FC878 */
-    /* 0x1F8 */ s64 prev;               /* InitSndSystem stores the tick count; func_001FC878 */
+    /* 0x1F0 */ s64 now;                /* InitSndSystem stores the tick count; UpdateStreamAmb */
+    /* 0x1F8 */ s64 prev;               /* InitSndSystem stores the tick count; UpdateStreamAmb */
     union {
-        s32 field_0x200;                /* SndSystem_Construct clears it; ResetSnd hands its address to func_00259B48 */
+        s32 field_0x200;                /* SndSystem_Construct clears it; ResetSnd hands its address to SetBasicRef */
         STREAMAMB *pambStream;          /* the current stream's emitter: UpdateSnd, StartStream, StopStream, TStream; SetSndbankVolumeFactor
                                            pauses or continues it with bank 2 */
     };
@@ -107,14 +107,14 @@ struct SNDSYSTEM {
                                            SetSndbankVolumeFactor) */
             union {
                 s32 words[8];           /* SndSystem_Construct and ResetSnd clear them */
-                STREAMAMB *queue[8];    /* the queue of stream emitters QueueStream fills, func_001FE478 takes one from;
+                STREAMAMB *queue[8];    /* the queue of stream emitters QueueStream fills, UnqueueStream takes one from;
                                            SetSndbankVolumeFactor pauses or continues the first cpamb with bank 1 */
             };
         };
         STREAMAMB *apamb[9];            /* the stack: apamb[cpamb] is the top one (index 0 overlaps the count) */
     };
     union {
-        s32 field_0x228;                /* SndSystem_Construct clears it; LoadSndFromBrx and ResetSnd hand its address to func_00259B48 */
+        s32 field_0x228;                /* SndSystem_Construct clears it; LoadSndFromBrx and ResetSnd hand its address to SetBasicRef */
         STREAMAMB *pambC;               /* UpdateSnd pauses and continues it with the others; SetSndbankVolumeFactor with bank 0 */
     };
     /* 0x22C */ struct LO *aplo[6];     /* StartStream fills, StopStream releases and clears them (ResetSnd clears them) */
@@ -135,8 +135,8 @@ SLY2_OFFSET_CHECK(SNDSYSTEM, total, 0x24C);
 #ifdef __cplusplus
 /* Functions that several sources call. */
 extern "C" {
-s32 *func_001FD028(SNDSYSTEM *psnd, int imap);
-int func_001FD080(SNDSYSTEM *psnd, void *record);
+s32 *PsndbankFromImap(SNDSYSTEM *psnd, int imap);
+int IbankSndrec(SNDSYSTEM *psnd, void *record);
 }
 #endif
 

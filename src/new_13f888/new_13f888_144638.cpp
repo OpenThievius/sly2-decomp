@@ -59,7 +59,7 @@ extern "C" const float D_002BD2D8;
 
 extern "C" float D_002BD2D4;
 
-extern "C" void func_00144640(JTVJOY *self) {
+extern "C" void UpdateJtVjoyWarp(JTVJOY *self) {
     QW surfacePoint;
     if (self->fWarping != 0) {
         if (self->jt->jmpState == -1) {
@@ -134,7 +134,7 @@ extern "C" void SetJtVjoyAnchor(JTVJOY *self, QW posNew) {
 }
 
 /* Set from the warp until the jump it leaves the player in has ended; UpdateJt leaves the vjoy alone meanwhile. */
-extern "C" s32 func_001449C8(JTVJOY *self) {
+extern "C" s32 FJtVjoyWarping(JTVJOY *self) {
     return self->fWarping;
 }
 

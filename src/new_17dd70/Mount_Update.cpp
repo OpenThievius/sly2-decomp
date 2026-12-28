@@ -25,7 +25,7 @@ void UpdateSo(SO *pso);
 struct LOOKATGOAL;
 void SetAct1Target(LOOKATGOAL *plookat, QW pos);
 struct SOHIT;
-s32 func_0017F550(SOHIT *psohit);
+s32 SoHit_FAnimDone(SOHIT *psohit);
 extern SMP D_002BE7F0;
 extern float g_2be7e8;
 void Mount_Update(MOUNT *pmount) {
@@ -34,7 +34,7 @@ void Mount_Update(MOUNT *pmount) {
     UpdateSo(pmount);
     do {
         state = pmount->state;
-        if (state == 2 && func_0017F550(pmount) != 0) {
+        if (state == 2 && SoHit_FAnimDone(pmount) != 0) {
             Mount_SetState(pmount, 1);
         }
         stateNew = pmount->state;

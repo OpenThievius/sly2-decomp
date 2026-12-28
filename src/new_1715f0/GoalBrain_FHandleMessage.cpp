@@ -20,8 +20,8 @@ struct LETHALVTABLE { char pad[0x2B0]; short delta; short index; int (*FIsGuardW
 struct LETHALGUARDVIEW { char pad[0xC]; LETHALVTABLE *pvtable; };
 extern "C" {
 int Goal_FHandleMessage(void *, int, void *);
-void func_001B9DB8(MURRAY *pmurray, QW pos);
-void func_001B9D28(MURRAY *pmurray, QW pos);
+void PlayMurrayEffectB(MURRAY *pmurray, QW pos);
+void PlayMurrayEffectA(MURRAY *pmurray, QW pos);
 struct HITFX;
 struct HITFXDEF;
 struct LO;
@@ -43,7 +43,7 @@ s32 func_0020A378(struct STEPGUARDVIEW *pguard, struct LO *plo, u64 grfsgs);
 int func_0020A298(STEPGUARD *pguard, void *plo, u64 grfsgs);
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
-int func_001F78A0(unsigned mask);
+int ItakFromGrftak(unsigned mask);
 struct GUARDANIM;
 GUARDANIM *PguardanimBestMatch(STEPGUARD *pguard, u64 grf);
 QW bevy_camera_follow_track_heading_weight(LO *from, LO *to, QW vector);
@@ -71,7 +71,7 @@ extern "C" int GoalBrain_FHandleMessage(char *pgoal, int nMsg, WKR *phit)
         LETHALGUARDVIEW *pview = (LETHALGUARDVIEW *)goal->pstep;
         if (pview->pvtable->FIsGuardWkrLethal((char *)pview + pview->pvtable->delta, phit)) {
             if (g_2f7900 && phit->psoSource == (SO *)g_2f7900 && phit->grftak == 0x40000 && *(int *)((sptr)phit->psoSource + 0x143C))
-                func_001B9DB8((MURRAY *)g_2f7900, PosLoWorld(goal->pstep));
+                PlayMurrayEffectB((MURRAY *)g_2f7900, PosLoWorld(goal->pstep));
             if (phit->grftak == 0x40000) {
                 void *fx = B_003E14BC;
                 PhitfxSpawn((HITFXDEF *)fx, PosLoWorld(goal->pstep), goal->pstep);
@@ -200,14 +200,14 @@ extern "C" int GoalBrain_FHandleMessage(char *pgoal, int nMsg, WKR *phit)
                     flags &= ~0x10;
                 if (flags & 0x80) {
                     flags &= ~0x20;
-                    int kindA = GOAL_GUARD(goal)->aarefA[func_001F78A0(phit->grftak)].kind;
+                    int kindA = GOAL_GUARD(goal)->aarefA[ItakFromGrftak(phit->grftak)].kind;
                     if (kindA == -1) {
-                        if (GOAL_GUARD(goal)->aarefB[func_001F78A0(phit->grftak)].kind != kindA) {
+                        if (GOAL_GUARD(goal)->aarefB[ItakFromGrftak(phit->grftak)].kind != kindA) {
                             flags &= ~0x80;
                             flags |= 0x20;
                         }
                     }
-                    if (GOAL_GUARD(goal)->aarefA[func_001F78A0(phit->grftak)].kind == -1) {
+                    if (GOAL_GUARD(goal)->aarefA[ItakFromGrftak(phit->grftak)].kind == -1) {
                         if (!PguardanimBestMatch((STEPGUARD *)goal->pstep, GrfsgsFromSgs(6))) {
                             flags &= ~0x80;
                             flags |= 0x20;
@@ -283,7 +283,7 @@ extern "C" int GoalBrain_FHandleMessage(char *pgoal, int nMsg, WKR *phit)
             }
         }
         if (g_2f7900 && phitWork->grftak == 0x20000)
-            func_001B9D28((MURRAY *)g_2f7900, PosLoWorld(goal->pstep));
+            PlayMurrayEffectA((MURRAY *)g_2f7900, PosLoWorld(goal->pstep));
         return 1;
     }
     return Goal_FHandleMessage(goal, nMsg, phit);

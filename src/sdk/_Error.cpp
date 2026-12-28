@@ -2,7 +2,7 @@
 #include "mpeg.h"
 struct Request { int zero; const char *value; };
 extern "C" {
-s32 func_0024B670(void *, Request *);
+s32 DispatchMpegCallback(void *, Request *);
 void _ErrMessage(const char *);
 void _Error(MPEGDEC *decoder, const char *message) {
     MPEGHANDLE *handle = decoder->handle;
@@ -10,7 +10,7 @@ void _Error(MPEGDEC *decoder, const char *message) {
         Request request;
         request.zero = 0;
         request.value = message;
-        func_0024B670(handle, &request);
+        DispatchMpegCallback(handle, &request);
         return;
     }
     _ErrMessage(message);

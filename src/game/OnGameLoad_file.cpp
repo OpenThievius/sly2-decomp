@@ -121,7 +121,7 @@ extern "C" void func_001CD9E0(SW *sw)
     }
 }
 
-extern "C" void func_001A3EE8(SW *);
+extern "C" void UpdateSwLightSets(SW *);
 
 extern "C" void func_001CD9E0_1CDA80(SW *);
 
@@ -139,9 +139,9 @@ extern char g_gifsFrame[];
 
 extern char g_2dea28[];
 
-extern "C" void func_001CDA80(SW *sw)
+extern "C" void RenderSw(SW *sw)
 {
-    func_001A3EE8(sw);
+    UpdateSwLightSets(sw);
     sw->field_0x3D60 += 1;
     g_pdrawentryNext_1CDA80 = g_adrawentry;
     if (sw->frame != sw->frameLast) {
@@ -202,7 +202,7 @@ void StaticInitSlotheaps_1cdb78(s32 initialize, s32 priority) {
 extern "C" {
 s32 StaticInitSlotheaps_1cdb78_1CDCB0(s32, s32); /* extern */
 
-void func_001CDCB0(void) {
+void StaticCtor_001cdcb0(void) {
     StaticInitSlotheaps_1cdb78_1CDCB0(1, 0xFFFF);
 }
 }

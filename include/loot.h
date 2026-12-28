@@ -33,15 +33,15 @@ struct LOOTDEF {
     /* 0x10 */ s32 fAllowed;       /* Crfodb_OnGrab refuses the loot during a job while it is 0 */
     /* 0x14 */ s32 field_0x14;     /* AddLootDef sets it (its last argument); Crfodb_OnGrab compares it with the kind the guard takes */
     /* 0x18 */ s32 field_0x18;     /* AddLootDef sets -1: one reader */
-    /* 0x1C */ u32 cslot;          /* func_0013C448 reads it as the count of the slots at 0x20, AddLootDef clears it: two readers agree */
-    /* 0x20 */ s32 aslot[3];       /* func_0013C448 appends to it, SetLootState hands each to ShowAloGlob */
+    /* 0x1C */ u32 cslot;          /* AddLootDefSlot reads it as the count of the slots at 0x20, AddLootDef clears it: two readers agree */
+    /* 0x20 */ s32 aslot[3];       /* AddLootDefSlot appends to it, SetLootState hands each to ShowAloGlob */
 };
 
 #ifdef __cplusplus
 struct LOOT : SO {
     /* 0x150 */ s32 clootdef;           /* SelectLootDef (count), AddLootDef (appends while below 0x20) */
     /* 0x154 */ struct LOOTDEF *alootdef; /* the same two functions */
-    /* 0x158 */ struct LOOTDEF *plootdefSel; /* SelectLootDef, func_0013C440 (clears), LootId (reads its id), UpdatePickLoot, ReturnLootToGuard */
+    /* 0x158 */ struct LOOTDEF *plootdefSel; /* SelectLootDef, ClearLootDefSelection (clears), LootId (reads its id), UpdatePickLoot, ReturnLootToGuard */
     /* 0x15C */ struct CRFODB *pguard;   /* Crfodb_SpawnLoot sets it to the guard that carries it; Crfodb_OnGrab, GiveJtLoot */
     /* 0x160 */ struct JT *pjt;      /* the player that carries it: SetLootState, GiveJtLoot, Crfodb_OnGrab; UpdatePickLoot passes it to DropJtLoot */
     /* 0x164 */ struct SO *psoClaim; /* SetLootState posts it a message when the loot leaves state 5 */

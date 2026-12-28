@@ -1,0 +1,19 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+#include "types.h"
+#include "pad.h"
+#include "interrupts.h"
+extern "C" {
+PADFRAME *func_00243270(s32, s32);
+extern PADPORT B_004505D0[];
+s32 scePadSetReqState(s32 port, s32 slot, s32 mode) {
+    if (B_004505D0[port].slot[slot].opened == 0) {
+        return 0;
+    }
+    s32 interrupts = DIntr();
+    func_00243270(port, slot)->requestState = mode;
+    if (interrupts == 1) {
+        EIntr();
+    }
+    return 1;
+}
+}

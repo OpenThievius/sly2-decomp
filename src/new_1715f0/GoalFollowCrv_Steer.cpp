@@ -244,7 +244,7 @@ extern "C" void GoalFollowCrv_Steer(GOALFOLLOWCRV *goal)
     QW velNew = vel;
     if (goal->field_0x40 == 0) {
         VECTORQW posInside;
-        if (func_001C0B50(ppathzone, posNew, &posInside.q)) {
+        if (FSnapPosToPathzone(ppathzone, posNew, &posInside.q)) {
             VECTORQW dpos;
             VECTORQW push;
             push.q = Flatten(VectorSub(posInside.q, posNew));

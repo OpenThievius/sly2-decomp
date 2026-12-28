@@ -11,14 +11,14 @@ struct SHD;
 struct MAT;
 
 /* A bitmap record of the shader tables (0x28 bytes, g_abmp's entries) and a palette record (0x20 bytes, g_apalette's): LoadTexFromBrx hands out their addresses;
-   FillShaders and func_001EA6C8 read them through their own views. */
+   FillShaders and GsTex0OfTex read them through their own views. */
 struct BMP;  /* bmp.h */
 struct CLUT;
 
 /* One texture of a shader (0x14 bytes); LoadTexFromBrx reads its first eight bytes from the stream. */
 struct TEX {
     unsigned char unknown_0x0[4];
-    /* 0x4 */ unsigned short flags;    /* reader: func_001EA750 (bit 0: clamp S, bit 1: clamp T; one reader, the class is certain: FillShaders passes atex to it) */
+    /* 0x4 */ unsigned short flags;    /* reader: PackTexGsRegisters (bit 0: clamp S, bit 1: clamp T; one reader, the class is certain: FillShaders passes atex to it) */
     /* 0x6 */ unsigned char cbmp;      /* LoadTexFromBrx: how many bitmaps; LoadShdFromBrx copies the first texture's into SHD::cframe; InitShdframes sizes the frame table by it */
     /* 0x7 */ unsigned char cpal;      /* LoadTexFromBrx: how many palettes */
     /* 0x8 */ struct SHD *owner;       /* LoadShdFromBrx sets it to the shader (the stream does not hold it) */
@@ -45,7 +45,7 @@ struct SHD {
     /* 0x14 */ unsigned short field_0x14; /* LoadGlobFromBrx copies it to the submesh descriptor, and scales it by 1/4096 for the batch header */
     unsigned char unknown_0x16[1];
     /* 0x17 */ unsigned char ctex;     /* LoadShdFromBrx: how many textures to allocate and load */
-    /* 0x18 */ struct TEX *atex;       /* LoadShdFromBrx; InitShdframes; FillShaders passes it to func_001EA750 */
+    /* 0x18 */ struct TEX *atex;       /* LoadShdFromBrx; InitShdframes; FillShaders passes it to PackTexGsRegisters */
     /* 0x1C */ int cpart;              /* LoadShdFromBrx: how many parts its kind has */
     /* 0x20 */ struct SHDPART *apart;  /* LoadShdFromBrx allocates and fills them; FillShaders walks them as DMA references */
     /* 0x24 */ int cframe;             /* LoadShdFromBrx: the first texture's cbmp */

@@ -52,7 +52,7 @@ void AttachLo(LO *plo, LO *ploParent, int grf);
 void HitFx_Remove(HITFX *);
 struct CARRYPART;
 struct SO;
-void func_001CCC88(CARRYPART *pcarry, SO *pso);
+void Carry_LaunchObject(CARRYPART *pcarry, SO *pso);
 void SetAsegaSpeed(ASEGA *asega, f32 speed);
 void Carry_Attach(CARRYPART *pcarry, SO *so);
 void UnsubscribeLoObject(BASIC *plo, BASIC *ploTarget);
@@ -169,7 +169,7 @@ extern "C" void HandleJtMessage(JT *pjt, int msg, void *pv)
             break;
         case 0x1C8:
             if (pjt->attachKind == 0xC)
-                func_001CCC88((CARRYPART *)pjt->PvAttachCarry(), (SO *)pjt->field_0x4D4);
+                Carry_LaunchObject((CARRYPART *)pjt->PvAttachCarry(), (SO *)pjt->field_0x4D4);
             break;
         case EVENT_CARRY_ATTACH:
             if (pjt->attachKind == 0xC) {

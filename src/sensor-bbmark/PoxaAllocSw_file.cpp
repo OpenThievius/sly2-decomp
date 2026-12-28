@@ -53,7 +53,7 @@ extern "C" void FreeSwMqList__FP2SWP2MQ(SW *psw, XP *pxp);
 
 extern "C" OX *PoxExtractFromPoxa(SW *, OXA *, OXA *);
 
-extern "C" void func_001F5078(SO *);
+extern "C" void WakeSo(SO *);
 
 extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 
@@ -73,7 +73,7 @@ extern "C" void FreeSwPoxa(SW *sw, OXA *poxa) {
             poxOther = PoxExtractFromPoxa(sw, pox->pso->poxa, poxa);
             if (pox->pxp != 0) {
                 if (pox->pso->FIsLocked() == 0) {
-                    func_001F5078(pox->pso);
+                    WakeSo(pox->pso);
                 }
                 FreeSwMqList__FP2SWP2MQ(sw, pox->pxp);
             }
@@ -119,7 +119,7 @@ OX *AllocSwOx_133A38(SW *, OXA *, OXA *);
 int FPoxaPairInteracts_133A38(SW *, OXA *, OXA *);
 void FreeSwMqList__FP2SWP2MQ(SW *psw, XP *pxp);
 OX *PoxExtractFromPoxa_133A38(SW *, OXA *, OXA *);
-void func_001F5078(SO *);
+void WakeSo(SO *);
 void UpdateSwPox(SW *psw, OXA *poxa, OXA *poxaOther, s32 mode)
 {
     OX *poxFound = poxa->first;
@@ -150,9 +150,9 @@ void UpdateSwPox(SW *psw, OXA *poxa, OXA *poxaOther, s32 mode)
         if (poxOld->pxp != 0) {
             FreeSwMqList__FP2SWP2MQ(psw, poxOld->pxp);
             if (poxOld->pso->FIsLocked() == 0)
-                func_001F5078(poxOld->pso);
+                WakeSo(poxOld->pso);
             if (poxOldOther->pso->FIsLocked() == 0)
-                func_001F5078(poxOldOther->pso);
+                WakeSo(poxOldOther->pso);
         }
         pox = 0;
         FreeSlotheapPv(&psw->slotheapOx, poxOld);
@@ -215,7 +215,7 @@ struct Vtbl_133E30 { u8 unknown_0x0[0x188]; short oThis; u8 unknown_0x18A[2]; vo
 
 struct Obj_133E30 { u8 unknown_0x0[0xC]; Vtbl_133E30 *pvtbl; };
 
-extern "C" void func_00133E30(SW *psw)
+extern "C" void RecalcSwOxa(SW *psw)
 {
     OXA *poxa = (OXA *)psw->dlOxaRecalc.head;
     while (poxa != 0) {
@@ -264,7 +264,7 @@ extern "C" void UpdateSwAaox__FP2SW(SW *psw)
     }
 }
 
-extern "C" void func_00133E30_134040(void *);
+extern "C" void RecalcSwOxa_134040(void *);
 
 extern "C" void UpdateSwAaox__FP2SW_134040(void *);
 
@@ -273,14 +273,14 @@ extern "C" void FreeSwMqList__FP2SWP2MQ_134040(void *, XP *);
 struct XP;
 extern "C" XP *PxpMarkSwContactsRoot(SW *psw, OXA *poxaA, OXA *poxaB);
 
-extern "C" void func_001F5078(SO *);
+extern "C" void WakeSo(SO *);
 
 extern "C" void RecalcSwXpAll(SW *sw)
 {
     CSTACKFRAME frame;
     OXA *apoxa[0x300];
     int count = 0;
-    func_00133E30_134040(sw);
+    RecalcSwOxa_134040(sw);
     UpdateSwAaox__FP2SW_134040(sw);
     CStackFrame_Construct(&frame);
     OXA *poxa;
@@ -316,9 +316,9 @@ extern "C" void RecalcSwXpAll(SW *sw)
                         pox->pair->pxp = pxp;
                         if (pxpOld || pox->pxp) {
                             if (!poxa->owner->FIsLocked())
-                                func_001F5078(poxa->owner);
+                                WakeSo(poxa->owner);
                             if (!poxaOther->owner->FIsLocked())
-                                func_001F5078(poxaOther->owner);
+                                WakeSo(poxaOther->owner);
                         }
                       }
                     }

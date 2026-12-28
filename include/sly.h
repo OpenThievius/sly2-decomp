@@ -69,10 +69,10 @@ struct SLY : JT {
     /* 0x1890 */ QW abounds[3]; /* UpdateJtBounds extends the bounds by each of the first cbounds; at most 3, ptarget follows */
     /* 0x18C0 */ struct TARGET *ptarget; /* the cane's target: FFaceSlyAimTarget (slot 92) faces it, ChooseJtSweepTarget sets it */
     /* 0x18C4 */ struct LO *ploJtcs; /* the object of the jtcs state (was pjtcsinfo; c8 settled it from its readers): an LO, GetJtHangHeading
-                                       calls its PmatWorld (LO slot 31), func_0018A350 its PosLoWorld, HandleSlyMessage compares it with a
+                                       calls its PmatWorld (LO slot 31), GetSlyFollowPos its PosLoWorld, HandleSlyMessage compares it with a
                                        message's sender, AddSafePointOnMember reads its member at 0x100, UpdateJmpBodyState stores the jump's
                                        JMPASEGA (jmp.h: an LO) here; SetJtJtcs (not landed) reads a word at its 0x130 */
-    /* 0x18C8 */ s32 jts; /* the state: NSlyActionCategory (85), FAllowBinocSly (94), BindJtStepAseg (90), JT_FInvulnerable (76), func_0018A428 (50) */
+    /* 0x18C8 */ s32 jts; /* the state: NSlyActionCategory (85), FAllowBinocSly (94), BindJtStepAseg (90), JT_FInvulnerable (76), GetSlyCpdefi (50) */
     /* 0x18CC */ f32 tJts; /* UpdateJtStateTransitions: when the state was entered */
     /* 0x18D0 */ s32 field_0x18D0; /* bevy_player_input_from_pad_cm */
     /* 0x18D4 */ f32 field_0x18D4; /* AdjustSlyNewXp (slot 55) compares the clock with it in state 5 */
@@ -134,7 +134,7 @@ struct SLY : JT {
     u8 unknown_0x1A8C[0x4];
     /* 0x1A90 */ s32 field_0x1A90;            /* SetJtState passes it to ShowSoGeom on leaving state 9 */
     u8 unknown_0x1A94[0x10];
-    /* 0x1AA4 */ f32 field_0x1AA4; /* func_0018A428 (50) */
+    /* 0x1AA4 */ f32 field_0x1AA4; /* GetSlyCpdefi (50) */
     /* 0x1AA8 */ struct LO *field_0x1AA8;     /* SetJtState: sent an empty message as the jump state is left */
     /* 0x1AAC */ struct LO *field_0x1AAC;     /* the same, while attachKind is 3 or 4 */
     u8 unknown_0x1AB0[0x10];
@@ -142,17 +142,17 @@ struct SLY : JT {
                                       passes both to SetJtGoalVelocityFromStick */
     /* 0x1BC0 */ void *field_0x1BC0; /* bevy_player_input_from_pad_cm */
     /* 0x1BC4 */ struct SM *field_0x1BC4;     /* SetJtState (substate 4) */
-    /* 0x1BC8 */ struct ASEG *pasegLook; /* func_0018B348 finds label 0x167 in it and samples it there; SetJtState applies it */
-    /* 0x1BCC */ sptr field_0x1BCC; /* HandleSlyMessage (Sly slot 5): the object func_001F1E20 found, stored before func_001424E0 starts the attachment */
+    /* 0x1BC8 */ struct ASEG *pasegLook; /* CaptureJtLookPose finds label 0x167 in it and samples it there; SetJtState applies it */
+    /* 0x1BCC */ sptr field_0x1BCC; /* HandleSlyMessage (Sly slot 5): the object SpewGuardQueuedPrize found, stored before func_001424E0 starts the attachment */
     u8 unknown_0x1BD0[0x4];
     /* 0x1BD4 */ s32 field_0x1BD4; /* HandleSlyMessage: tested with field_0x10DC before the search */
-    /* 0x1BD8 */ f32 tLookLabel; /* func_0018B460: the local time of the look animation's label */
-    /* 0x1BDC */ f32 tLook;      /* func_0018B460: the last time the look was in reach; the offsets fade from it */
-    /* 0x1BE0 */ QW posLookPart; /* func_0018B348: where the animation has apartHide[1] at its label, in his own frame */
-    /* 0x1BF0 */ QW posLookReach; /* func_0018B460 */
-    /* 0x1C00 */ QW posLookCane;  /* func_0018B460 */
-    /* 0x1C10 */ QW eulLookCane;  /* func_0018B460 */
-    /* 0x1C20 */ QW posLookLocal; /* func_0018B460 */
+    /* 0x1BD8 */ f32 tLookLabel; /* UpdateJtFocusLook: the local time of the look animation's label */
+    /* 0x1BDC */ f32 tLook;      /* UpdateJtFocusLook: the last time the look was in reach; the offsets fade from it */
+    /* 0x1BE0 */ QW posLookPart; /* CaptureJtLookPose: where the animation has apartHide[1] at its label, in his own frame */
+    /* 0x1BF0 */ QW posLookReach; /* UpdateJtFocusLook */
+    /* 0x1C00 */ QW posLookCane;  /* UpdateJtFocusLook */
+    /* 0x1C10 */ QW eulLookCane;  /* UpdateJtFocusLook */
+    /* 0x1C20 */ QW posLookLocal; /* UpdateJtFocusLook */
     /* 0x1C30 */ u8 runC[0x4];    /* PvPart1C30: SetAttachSubstate passes it to ResetRunBlendFootsteps */
     /* 0x1C34 */ struct ASEG *pasegRunC; /* SetAttachSubstate (attach kind 2, substate 4) */
     u8 unknown_0x1C38[0xA8];

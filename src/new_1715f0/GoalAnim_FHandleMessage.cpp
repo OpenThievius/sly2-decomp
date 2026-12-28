@@ -19,9 +19,9 @@ struct ANIMEVENTMSG {
 extern "C" {
 int PasegaFromAnimref(ANIMREF *);
 struct GUARDHEADING;
-void func_002097C8(struct GUARDHEADING *pheading, struct GOAL *pgoal);
+void HoldGuardHeading(struct GUARDHEADING *pheading, struct GOAL *pgoal);
 struct GUARDHEADING;
-void func_002097D8(struct GUARDHEADING *pheading, struct GOAL *pgoal);
+void ReleaseGuardHeading(struct GUARDHEADING *pheading, struct GOAL *pgoal);
 void Goal_MarkActive(GOAL *);
 void Goal_MarkInactive(GOAL *);
 int FSoDescendsFrom(SO *pso, SO *psoTarget);
@@ -62,10 +62,10 @@ int GoalAnim_FHandleMessage(GOALANIM *goal, int message, ANIMEVENTMSG *data) {
                     return 1;
                 }
                 case 0x25:
-                    func_002097C8(&GOAL_GUARD(goal)->heading, goal);
+                    HoldGuardHeading(&GOAL_GUARD(goal)->heading, goal);
                     return 1;
                 case 0x26:
-                    func_002097D8(&GOAL_GUARD(goal)->heading, goal);
+                    ReleaseGuardHeading(&GOAL_GUARD(goal)->heading, goal);
                     return 1;
                 case 0x29:
                     GOAL_GUARD(goal)->fLock = 1;

@@ -6,7 +6,7 @@
 extern "C" {
 void UnlinkVarbNode(VARB *);
 void UnlinkFrameNode(CFrame *);
-void func_002572E0(struct CFrame **ppframe, s32 flags);
+void ReleaseCFramePtr(struct CFrame **ppframe, s32 flags);
 }
 extern "C" void CFrame_DeletingDestructor(CFrame *pframe, unsigned grf)
 {
@@ -23,7 +23,7 @@ extern "C" void CFrame_DeletingDestructor(CFrame *pframe, unsigned grf)
     if (ppframeBegin != 0) {
         CFrame **ppframe = ppframeBegin + 4;
         while (ppframeBegin != ppframe)
-            func_002572E0(--ppframe, 0);
+            ReleaseCFramePtr(--ppframe, 0);
     }
     UnlinkFrameNode(pframe);
     if (grf & 1)

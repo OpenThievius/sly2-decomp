@@ -33,7 +33,7 @@ int FPlayQueuedMovies(CMpeg *mpeg);
 void InitCm(CM *);
 void AllocSwBuffers(SW *);
 void LoadSwFromBrx(SW *, STREAM *);
-void func_0020E740(SW *);
+void PostSwLoad(SW *);
 void ShowCountdownBlot(SW *, float);
 void func_0014C258();
 SPAWN *PloFindSpawn(SW *, int, int);
@@ -139,7 +139,7 @@ extern "C" void ExecuteSwLoadRequest(SW *psw)
         LoadSwFromBrx(psw, &stream);
         BufferedFileStream_Close(&stream);
     }
-    func_0020E740(psw);
+    PostSwLoad(psw);
     if (tCountdown > 0.0f)
         ShowCountdownBlot(psw, tCountdown);
     if (fNewLevel || (psw->loadreq.grf & 0x40))

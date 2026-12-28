@@ -9,7 +9,7 @@ struct SAVEPATH;
 extern "C" {
 LEVELID *PdescFromLevelRow(int irow);
 void SetEyesClosedByOid(void *psw, int oidAlo, int oidEyes, void *ploContext, void *ploUnused, float u);
-SAVEPATH *func_002109B8(int irow);
+SAVEPATH *PsavepathFromLevelRow(int irow);
 }
 
 #endif

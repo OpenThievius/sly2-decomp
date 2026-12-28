@@ -36,7 +36,7 @@ s128 PosLoWorld(LO *plo);
 void FindCrvClosestPointAll(CRV *pcrv, QW pos, CONSTR *pconstr, QW *pposClosest, QW *pnormTangentClosest, float *pu, float *ps);
 f32 bevy_player_p5_target_1e77e8(CRV *);
 f32 SMaxCrv(struct CRV *crv);
-LO *func_001C4AF8(SW *, QW);
+LO *PpoNearestPlayableSw(SW *, QW);
 AMB *NewEmitter(int);
 void SetAmbPos(AMB *, QW);
 QW ConvertAloPos(LO *, LO *, QW);
@@ -110,7 +110,7 @@ extern "C" void SetSlotSoState(SLOTSO *pso, int state)
             float dtApproach = LaneX(SqrtX(SquaredLength(VectorSub(posFrom.q, posTo.q)))) / pso->field_0x1D0;
             pso->tFade = g_2dded0.t + dtApproach + (SMaxCrv(pso->pcrvFlee) - sClosest) / pso->field_0x1D0 - pso->dtFade;
         } else {
-            LO *ploNearest = func_001C4AF8(&g_sw, posFrom.q);
+            LO *ploNearest = PpoNearestPlayableSw(&g_sw, posFrom.q);
             posTo.q = posFrom.q;
             posFrom.q = PosLoWorld(ploNearest);
             pso->tFade = g_2dded0.t + 2.0f;

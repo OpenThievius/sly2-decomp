@@ -3,7 +3,7 @@
 #include "refsplice.h"
 
 struct BASIC;
-extern "C" void func_001816C0(BASIC *, int, int, int);
+extern "C" void Grab_SetStateAnim(BASIC *, int, int, int);
 extern const ARGTYPES<3> RO_002A40A8;
 
 extern "C" CRef RefGrab_SetStateAnim(BASIC *object, int count, CRef *args)
@@ -15,6 +15,6 @@ extern "C" CRef RefGrab_SetStateAnim(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(3, args, &aotyp, &index, &first, &second);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_001816C0(object, index, first, second);
+    Grab_SetStateAnim(object, index, first, second);
     return ref;
 }

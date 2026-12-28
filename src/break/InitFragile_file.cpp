@@ -52,16 +52,16 @@ void InitFragile(FRAGILE *fragile) {
 
 extern "C" void AddSoLoHierarchy(SO *pso);
 
-extern "C" void func_0021BC08(FRAGILE *);
+extern "C" void FillFragileFrames(FRAGILE *);
 
-extern "C" void func_0021BBD0(FRAGILE *so)
+extern "C" void AddFragileSoLoHierarchy(FRAGILE *so)
 {
     AddSoLoHierarchy(so);
-    if (so->aframe) func_0021BC08(so);
+    if (so->aframe) FillFragileFrames(so);
 }
 
 /* fill the ring of kept frames with the current world matrix, a frame apart, up to now */
-extern "C" void func_0021BC08(FRAGILE *self)
+extern "C" void FillFragileFrames(FRAGILE *self)
 {
     float t = g_2dded0.t;
     MATRIX4 matWorld = *self->PmatWorld();
@@ -99,7 +99,7 @@ static inline void *PvAllocSwClear(int cb)
     return AllocateZeroedFrontMemory(&request);
 }
 
-extern "C" void func_0021BD18(FRAGILE *self)
+extern "C" void PostFragileLoad(FRAGILE *self)
 {
     PostSoLoad(self);
     if (self->cframe == 0) {
@@ -129,7 +129,7 @@ extern "C" void func_0021BD18(FRAGILE *self)
         int iglob = pnode->pglob - self->globset.aglob;
         GLOBENTRY *pglobi = &self->globset.aglobi[iglob];
         pglobi->pxf = &g_xfIdentity;
-        func_0016EF00(&self->globset, iglob);
+        MakeGlobBoundHuge(&self->globset, iglob);
         for (int igeom = 0; igeom < pnode->cgeom; igeom++) {
             VECTOR avertex[128];
             FRAGMENTGEOM *pgeom = &pnode->ageom[igeom];
@@ -146,7 +146,7 @@ extern "C" void func_0021BD18(FRAGILE *self)
             }
         }
     }
-    func_0021BC08(self);
+    FillFragileFrames(self);
     if (self->fKeep == 0) {
         u32 *pgrf = (u32 *)self->pgrfentry;
         if (!((uptr)pgrf & 1)) {
@@ -160,7 +160,7 @@ extern "C" void func_0021BD18(FRAGILE *self)
 struct LO;
 extern "C" void UpdateLo(LO *plo);
 
-extern "C" void func_0021C0D8(FRAGILE *pfragile)
+extern "C" void UpdateFragile(FRAGILE *pfragile)
 {
     UpdateLo(pfragile);
     float du = pfragile->duFade;
@@ -189,9 +189,9 @@ extern "C" void ProjectSoTransform(SO *pso);
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
 
-extern "C" void func_0021C5F8(FRAGILE *, QW);
+extern "C" void SetFragileNodeCenters(FRAGILE *, QW);
 
-extern "C" void func_0021C1C8(FRAGILE *trail)
+extern "C" void ProjectFragileTransform(FRAGILE *trail)
 {
     ProjectSoTransform(trail);
     if (trail->fKeep != 0) return;
@@ -216,12 +216,12 @@ extern "C" void func_0021C1C8(FRAGILE *trail)
         trail->travelled = total;
         pframe->angle = total;
     }
-    func_0021C5F8(trail, PosLoWorld(trail));
+    SetFragileNodeCenters(trail, PosLoWorld(trail));
 }
 
 extern "C" void RenderSoSelf(SO *);
 
-extern "C" void func_0021C340(FRAGILE *ptrail)
+extern "C" void RenderFragile(FRAGILE *ptrail)
 {
     for (FRAGMENTNODE *pnode = ptrail->pfragmentFirst; pnode; pnode = pnode->next) {
         for (int igeom = 0; igeom < pnode->cgeom; igeom++) {
@@ -272,23 +272,23 @@ extern "C" void func_0021C340(FRAGILE *ptrail)
     ptrail->uFade = uFadeSaved;
 }
 
-/* the part of FRAGILE func_0021C5F8 reads */
+/* the part of FRAGILE SetFragileNodeCenters reads */
 struct SO_21C5F8 { u8 unknown_0x0[0xBC]; GLOBREC *aglob; u8 unknown_0xC0[4]; SUBGLOB *centers; u8 unknown_0xC8[0x14]; FRAGMENTNODE *first; };
 
-extern "C" float func_00259D98(const QW *pvec);
+extern "C" float Vec4_GetX(const QW *pvec);
 
 extern "C" float Vec4_GetY(const QW *vector);
 
 extern "C" float Vec4_GetZ(const QW *vector);
 
-void func_0021C5F8(SO_21C5F8 *so, QW center)
+void SetFragileNodeCenters(SO_21C5F8 *so, QW center)
 {
     VECTOR vecCenter;
     for (FRAGMENTNODE *pnode = so->first; pnode != 0; pnode = pnode->next) {
         int index = (int)(pnode->pglob - so->aglob);
         SUBGLOB *entry = (SUBGLOB *)(index * sizeof(SUBGLOB) + (uptr)so->centers);
         *(QW *)&vecCenter = center;
-        float x = func_00259D98((const QW *)&vecCenter);
+        float x = Vec4_GetX((const QW *)&vecCenter);
         float y = Vec4_GetY((const QW *)&vecCenter);
         float z = Vec4_GetZ((const QW *)&vecCenter);
         entry->pos[0] = x;

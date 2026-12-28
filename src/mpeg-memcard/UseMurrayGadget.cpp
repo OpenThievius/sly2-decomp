@@ -9,9 +9,9 @@ struct JT;
 void SpendJtGadgetPower(JT *jt, int gadget);
 struct ATTACH;
 void StartAttach(ATTACH *pattach, unsigned kind, LO *ptarget, s32 imember);
-void func_00141D38(JT *, int);
+void UseJtGadget(JT *, int);
 void SetMurrayState(MURRAY *, int);
-void func_001B8D30(MURRAY *pmurray, int state);
+void SetMurrayChargeState(MURRAY *pmurray, int state);
 }
 extern "C" void UseMurrayGadget(MURRAY *pmurray, int gadget)
 {
@@ -21,8 +21,8 @@ extern "C" void UseMurrayGadget(MURRAY *pmurray, int gadget)
     case 0x14:
         SpendJtGadgetPower(pmurray, gadget);
         SetMurrayState(pmurray, 0xC);
-        func_001B8D30(pmurray, 0);
-        func_001B8D30(pmurray, 1);
+        SetMurrayChargeState(pmurray, 0);
+        SetMurrayChargeState(pmurray, 1);
         return;
     case 0xF:
         pmurray->field_0x9BC = gadget;
@@ -47,7 +47,7 @@ extern "C" void UseMurrayGadget(MURRAY *pmurray, int gadget)
         SetMurrayState(pmurray, 0x15);
         return;
     default:
-        func_00141D38(pmurray, gadget);
+        UseJtGadget(pmurray, gadget);
         return;
     }
 }

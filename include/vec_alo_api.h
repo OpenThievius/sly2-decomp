@@ -4,7 +4,7 @@
 #define SLY2_VEC_ALO_API_H
 
 extern "C" {
-void func_0022D698(void *pv);
+void PopXfStack(void *pv);
 }
 
 #endif

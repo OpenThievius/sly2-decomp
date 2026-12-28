@@ -94,7 +94,7 @@ extern "C" void InitSndSystem()
 }
 
 /* the sound driver's answer to command 0xB: the progress, as a float's bits */
-extern "C" void func_001FCF70(int progressBits, s64 userData) {
+extern "C" void OnSndProgress(int progressBits, s64 userData) {
     SNDSYSTEM *psnd = (SNDSYSTEM *)userData;
     *(int *)&psnd->progress = progressBits;
     psnd->started = 0;
@@ -106,7 +106,7 @@ extern "C" void func_001FCF88(int value, s64 userData) {
     psnd->field_0xA0 = 0;
 }
 
-extern "C" SNDENT *func_001FCFA0(SNDSYSTEM *psnd, int id)
+extern "C" SNDENT *PsndentFind(SNDSYSTEM *psnd, int id)
 {
     for (SNDENT *ent = psnd->ents; ent != 0; ent = ent->next) {
         if (ent->id == id) return ent;
@@ -114,16 +114,16 @@ extern "C" SNDENT *func_001FCFA0(SNDSYSTEM *psnd, int id)
     return 0;
 }
 
-extern "C" SNDENT *func_001FCFA0_1FCFD0(SNDSYSTEM *, int);
+extern "C" SNDENT *PsndentFind_1FCFD0(SNDSYSTEM *, int);
 
 extern "C" float FFindLevel(SNDSYSTEM *psnd, int id)
 {
-    SNDENT *ent = func_001FCFA0_1FCFD0(psnd, id);
+    SNDENT *ent = PsndentFind_1FCFD0(psnd, id);
     if (ent == 0) return 0.0f;
     return ent->level;
 }
 
-extern "C" SNDREC *func_001FCFF8(SNDSYSTEM *psnd, int id)
+extern "C" SNDREC *PsndrecFind(SNDSYSTEM *psnd, int id)
 {
     for (SNDREC *rec = psnd->recs; rec != 0; rec = rec->next) {
         if (rec->id == id) return rec;
@@ -131,7 +131,7 @@ extern "C" SNDREC *func_001FCFF8(SNDSYSTEM *psnd, int id)
     return 0;
 }
 
-extern "C" s32 *func_001FD028(SNDSYSTEM *psnd, int imap) {
+extern "C" s32 *PsndbankFromImap(SNDSYSTEM *psnd, int imap) {
     if (imap < 0 || imap >= psnd->nmap) {
         return 0;
     }
@@ -139,12 +139,12 @@ extern "C" s32 *func_001FD028(SNDSYSTEM *psnd, int imap) {
     return ibank >= 0 ? psnd->banks + ibank : 0;
 }
 
-extern "C" s32 func_001FD070(SNDSYSTEM *psnd, s32 *pbank) {
+extern "C" s32 IsndbankFromPsndbank(SNDSYSTEM *psnd, s32 *pbank) {
     return (s32)(pbank - psnd->banks);
 }
 
 /* the volume bank of a stream emitter's record: 1 one of the listed records (recs), 0 the header at amb, 2 any other */
-extern "C" int func_001FD080(SNDSYSTEM *psnd, void *record) {
+extern "C" int IbankSndrec(SNDSYSTEM *psnd, void *record) {
     for (SNDREC *rec = psnd->recs; rec != 0; rec = rec->next) {
         if (rec == record) {
             return 1;
@@ -156,7 +156,7 @@ extern "C" int func_001FD080(SNDSYSTEM *psnd, void *record) {
 extern "C" int D_002C3C40[];
 
 /* the object id of the part that slot index of SNDSYSTEM::aplo holds, -1 past the six */
-extern "C" int func_001FD0C0(void *pmgr, unsigned index)
+extern "C" int OidFromSmKind(void *pmgr, unsigned index)
 {
     if (index > 5) return -1;
     return D_002C3C40[index];
@@ -175,7 +175,7 @@ extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 
 extern "C" void *NewStreamAmb(void *, int);
 
-extern "C" void func_00259B48(BASIC **ppbasic, BASIC *pbasic);
+extern "C" void SetBasicRef(BASIC **ppbasic, BASIC *pbasic);
 
 extern "C" int snd_UnloadBank(int bank);
 
@@ -237,7 +237,7 @@ extern "C" void LoadSndFromBrx(SNDSYSTEM *snd, BufferedStream *stream)
         snd->amb = header;
         ReadBufferedBlock64(stream, header);
         void *pamb = NewStreamAmb(snd->amb, 4);
-        func_00259B48((BASIC **)&snd->pambC, (BASIC *)pamb);
+        SetBasicRef((BASIC **)&snd->pambC, (BASIC *)pamb);
     }
     memset(snd->streams, -1, sizeof(snd->streams));
     for (int istream = 0; istream < snd->nstream; istream++) {
@@ -351,10 +351,10 @@ extern "C" void ResetSnd(SNDSYSTEM *psnd)
     ReplaceHitFx(0, g_2a2dd0, 0, (HITFX **)&psnd->field_0x74);
     memset(psnd->aw, 0, sizeof(psnd->aw));
     ResetSubtitle(&g_subtitle);
-    func_00259B48((BASIC **)&psnd->pambStream, 0);
+    SetBasicRef((BASIC **)&psnd->pambStream, 0);
     psnd->cpamb = 0;
     memset(psnd->words, 0, sizeof(psnd->words));
-    func_00259B48((BASIC **)&psnd->pambC, 0);
+    SetBasicRef((BASIC **)&psnd->pambC, 0);
     memset(psnd->aplo, 0, sizeof(psnd->aplo));
     psnd->field_0x68 = 3;
     ResetSlotheap(&psnd->heapAmb);
@@ -371,7 +371,7 @@ extern "C" CLQ RO_002A8288;
 
 extern "C" s64 TickReadCount_1FD830(CLOCK *);
 
-extern "C" void func_001FDA48_1FD830(SNDSYSTEM *);
+extern "C" void UpdateSndHitFx_1FD830(SNDSYSTEM *);
 
 extern "C" void func_001FDBA8_1FD830(SNDSYSTEM *);
 
@@ -411,7 +411,7 @@ extern "C" void UpdateSnd(SNDSYSTEM *self)
 {
     self->prev = self->now;
     self->now = TickReadCount_1FD830(&g_2dded0_1FD830);
-    func_001FDA48_1FD830(self);
+    UpdateSndHitFx_1FD830(self);
     func_001FDBA8_1FD830(self);
     AMB *pambTop = TopStreamAmb(self);
     if (g_2bd4c0 == 3) {
@@ -463,7 +463,7 @@ struct HitFxTarget {
 
 extern "C" SW g_sw;
 
-extern "C" s32 func_001FCF70_1FDA48;
+extern "C" s32 OnSndProgress_1FDA48;
 
 struct PO;
 extern "C" PO *PpoSwFocusBase(SW *psw);
@@ -478,13 +478,13 @@ extern "C" void func_002330D0(s32, s32, s32, s32, s32, s32, s32, void *, s64);
 
 /* Asks the sound driver for the progress once field_0x10 is set. While the player in focus is JT and the progress is past a half, it places
    the hit effect phitfxdef2C7 by the curves fitA and fitB. */
-extern "C" void func_001FDA48(SNDSYSTEM *psnd)
+extern "C" void UpdateSndHitFx(SNDSYSTEM *psnd)
 {
     if (psnd->field_0x10 == 0) {
         *(s32 *)&psnd->progress = 0;
     } else if (psnd->started == 0) {
         psnd->started = 1;
-        func_002330D0(SNDDRV_ID, 0xB, 0, 0, 0, 0, 0, &func_001FCF70_1FDA48, (s64)psnd);
+        func_002330D0(SNDDRV_ID, 0xB, 0, 0, 0, 0, 0, &OnSndProgress_1FDA48, (s64)psnd);
     }
     HitFxTarget *target = 0;
     QW position;
@@ -643,9 +643,9 @@ struct RANGE {
 
 struct STREAMAMBREF;
 
-extern "C" void func_00259B48_1FE150(STREAMAMBREF *, STREAMAMB *);
+extern "C" void SetBasicRef_1FE150(STREAMAMBREF *, STREAMAMB *);
 
-extern "C" void func_00259BB0(BASIC **ppref, BASIC *pobject);
+extern "C" void InitBasicRef(BASIC **ppref, BASIC *pobject);
 
 struct STREAMAMBREF {
     STREAMAMB *amb;
@@ -654,15 +654,15 @@ struct STREAMAMBREF {
         if (amb != 0)
             amb->Release();
     }
-    STREAMAMBREF(const STREAMAMBREF &other) { func_00259BB0((BASIC **)this, (BASIC *)other.amb); }
+    STREAMAMBREF(const STREAMAMBREF &other) { InitBasicRef((BASIC **)this, (BASIC *)other.amb); }
     STREAMAMBREF &operator=(STREAMAMB *other)
     {
-        func_00259B48_1FE150(this, other);
+        SetBasicRef_1FE150(this, other);
         return *this;
     }
     STREAMAMBREF &operator=(const STREAMAMBREF &other)
     {
-        func_00259B48_1FE150(this, other.amb);
+        SetBasicRef_1FE150(this, other.amb);
         return *this;
     }
 };
@@ -673,12 +673,12 @@ extern "C" void *g_2f7900;
 
 extern "C" void *g_2e1e40;
 
-extern "C" STREAMAMBREF func_001FE478_1FE150(SNDSYSTEM *, int);
+extern "C" STREAMAMBREF UnqueueStream_1FE150(SNDSYSTEM *, int);
 
 struct AMB;
 extern "C" void StopAmb(AMB *pamb, float fadeSeconds);
 
-extern "C" void *func_001FCFF8_1FE150(SNDSYSTEM *, int);
+extern "C" void *PsndrecFind_1FE150(SNDSYSTEM *, int);
 
 extern "C" void *NewStreamAmb(void *, int);
 
@@ -688,14 +688,14 @@ extern "C" void AddAmbSlotSource(STREAMAMB *, unsigned, void *, float, const RAN
    that was on top is stopped. */
 extern "C" STREAMAMB *QueueStream(SNDSYSTEM *snd, int id)
 {
-    STREAMAMBREF taken = func_001FE478_1FE150(snd, id);
+    STREAMAMBREF taken = UnqueueStream_1FE150(snd, id);
     STREAMAMB *top = TopStreamAmb(snd);
     if (top != 0)
         StopAmb(top, 0.0f);
     if (taken.amb != 0) {
         taken.amb->Slot7();
     } else {
-        void *rec = func_001FCFF8_1FE150(snd, id);
+        void *rec = PsndrecFind_1FE150(snd, id);
         if (rec == 0 || snd->cpamb == 8)
             return 0;
         taken = (STREAMAMB *)NewStreamAmb(rec, 4);
@@ -707,11 +707,11 @@ extern "C" STREAMAMB *QueueStream(SNDSYSTEM *snd, int id)
     return (((STREAMAMBREF *)snd->queue)[snd->cpamb++] = taken).amb;
 }
 
-extern "C" STREAMAMB * *func_001FE478_1FE310(STREAMAMB **, SNDSYSTEM *, int);
+extern "C" STREAMAMB * *UnqueueStream_1FE310(STREAMAMB **, SNDSYSTEM *, int);
 
 extern "C" void StopAmb_1FE310(STREAMAMB *, float);
 
-extern "C" void func_00259B48_1FE310(STREAMAMB **, STREAMAMB *);
+extern "C" void SetBasicRef_1FE310(STREAMAMB **, STREAMAMB *);
 
 static inline void ReleaseRef(STREAMAMB **ref) {
     if (*ref != 0)
@@ -721,11 +721,11 @@ static inline void ReleaseRef(STREAMAMB **ref) {
 extern "C" void DequeueStream(SNDSYSTEM *snd, int id)
 {
     STREAMAMB *taken;
-    func_001FE478_1FE310(&taken, snd, id);
+    UnqueueStream_1FE310(&taken, snd, id);
     if (taken != 0 && !FAmbIdle(taken)) {
         StopAmb_1FE310(taken, 0.0f);
         STREAMAMB *top = TopStreamAmb(snd);
-        func_00259B48_1FE310(&taken, top);
+        SetBasicRef_1FE310(&taken, top);
         if (taken != 0)
             taken->Slot7();
     }
@@ -741,32 +741,32 @@ extern "C" f32 MarkClockTickRealOnly__FP5CLOCK(SNDSYSTEM *psnd)
     return (float)pamb->played * SECONDS_PER_TICK;
 }
 
-extern "C" int func_001FCFF8_1FE478(SNDSYSTEM *, int);
+extern "C" int PsndrecFind_1FE478(SNDSYSTEM *, int);
 
-extern "C" void func_00259BB0_1FE478(void *, void *);
+extern "C" void InitBasicRef_1FE478(void *, void *);
 
-extern "C" void func_00259B48_1FE478(void *, void *);
+extern "C" void SetBasicRef_1FE478(void *, void *);
 
 /* queue[i], addressed from the start of the object */
 #define AMB_1FE478(snd, i) (*(STREAMAMB **)((char *)(snd) + 0x208 + (i) * 4))
 
 /* takes the queued emitter of stream id out of the queue, a null reference when none is queued */
-void **func_001FE478(void **out, SNDSYSTEM *stream, int id)
+void **UnqueueStream(void **out, SNDSYSTEM *stream, int id)
 {
-    void *rec = (void *)func_001FCFF8_1FE478(stream, id);
+    void *rec = (void *)PsndrecFind_1FE478(stream, id);
     int index = 0;
     while (index < stream->cpamb && AMB_1FE478(stream, index)->pstreamRecord != rec)
         index++;
     if (index == stream->cpamb) {
-        func_00259BB0_1FE478(out, 0);
+        InitBasicRef_1FE478(out, 0);
         return out;
     }
     STREAMAMB *taken;
-    func_00259BB0_1FE478(&taken, AMB_1FE478(stream, index));
+    InitBasicRef_1FE478(&taken, AMB_1FE478(stream, index));
     stream->cpamb -= 1;
     for (; index < stream->cpamb; index++)
-        func_00259B48_1FE478(&AMB_1FE478(stream, index), AMB_1FE478(stream, index + 1));
-    func_00259BB0_1FE478(out, taken);
+        SetBasicRef_1FE478(&AMB_1FE478(stream, index), AMB_1FE478(stream, index + 1));
+    InitBasicRef_1FE478(out, taken);
     if (taken) {
         taken->Release();
     }
@@ -787,17 +787,17 @@ s32 func_001FE5E0(SNDSYSTEM *self) {
 
 extern "C" void StopStream_1FE5F0(SNDSYSTEM *);
 
-extern "C" SNDENT *func_001FCFA0_1FE5F0(SNDSYSTEM *, int);
+extern "C" SNDENT *PsndentFind_1FE5F0(SNDSYSTEM *, int);
 
 extern "C" void *NewStreamAmb_1FE5F0(SNDENT *, int);
 
-extern "C" void func_00259B48_1FE5F0(void *, void *);
+extern "C" void SetBasicRef_1FE5F0(void *, void *);
 
-extern "C" void func_00227728(SUBTITLE *psubtitle, int sid, int colorKind);
+extern "C" void ShowSubtitle(SUBTITLE *psubtitle, int sid, int colorKind);
 
 extern "C" LO *PloFindSwObjectByClass(SW *psw, int grffso, int cid, LO *ploContext);
 
-extern "C" int func_001FD0C0_1FE5F0(SNDSYSTEM *, int);
+extern "C" int OidFromSmKind_1FE5F0(SNDSYSTEM *, int);
 
 extern "C" SMA *PsmaFindAlo(void *paloRoot, int oid);
 
@@ -806,16 +806,16 @@ extern "C" SW g_sw_1FE5F0;
 extern "C" void *StartStream(SNDSYSTEM *stream, int id, int noSubtitle)
 {
     StopStream_1FE5F0(stream);
-    SNDENT *psndent = func_001FCFA0_1FE5F0(stream, id);
+    SNDENT *psndent = PsndentFind_1FE5F0(stream, id);
     if (psndent == 0)
         return 0;
     void *amb = NewStreamAmb_1FE5F0(psndent, 0);
-    func_00259B48_1FE5F0(&stream->pambStream, amb);
+    SetBasicRef_1FE5F0(&stream->pambStream, amb);
     stream->icue = 0;
     stream->elapsed = 0;
     stream->total = 0;
     if (noSubtitle == 0)
-        func_00227728(&g_subtitle, id, psndent->oidObject);
+        ShowSubtitle(&g_subtitle, id, psndent->oidObject);
     if (psndent->oidObject == -1 || psndent->count == 0)
         return stream->pambStream;
     LO *plo = PloFindSwObjectByClass(&g_sw_1FE5F0, 5, psndent->oidObject, 0);
@@ -825,7 +825,7 @@ extern "C" void *StartStream(SNDSYSTEM *stream, int id, int noSubtitle)
         if (i == 3)
             stream->aplo[3] = plo;
         else
-            stream->aplo[i] = (LO *)PsmaFindAlo(plo, func_001FD0C0_1FE5F0(stream, i));
+            stream->aplo[i] = (LO *)PsmaFindAlo(plo, OidFromSmKind_1FE5F0(stream, i));
         LO *obj = stream->aplo[i];
         if (obj)
             obj->OnAdd();
@@ -839,7 +839,7 @@ extern "C" void SetSmaGoal__FP3SMA3OID_1FE738(void *, int);
 
 extern "C" void StopAmb_1FE738(void *, float);
 
-extern "C" void func_00259B48_1FE738(void *, void *);
+extern "C" void SetBasicRef_1FE738(void *, void *);
 
 extern "C" void StopStream(SNDSYSTEM *stream)
 {
@@ -856,7 +856,7 @@ extern "C" void StopStream(SNDSYSTEM *stream)
         SetSmaGoal__FP3SMA3OID_1FE738(stream->aplo[5], 0x611);
     if (ppamb && stream->pambStream) {
         StopAmb_1FE738(stream->pambStream, 0.0f);
-        func_00259B48_1FE738(ppamb, 0);
+        SetBasicRef_1FE738(ppamb, 0);
     }
     stream->icue = 0;
     stream->elapsed = 0;
@@ -897,7 +897,7 @@ extern "C" float TStream(SNDSYSTEM *psnd)
     return (float)pamb->played * SECONDS_PER_TICK;
 }
 
-extern "C" int func_001FE990(SNDSYSTEM *pbank, int value)
+extern "C" int IFindSndStream(SNDSYSTEM *pbank, int value)
 {
     int count = pbank->nstream;
     for (int index = 0; index < count; index++) {
@@ -1034,9 +1034,9 @@ struct NOTESTEPS { int dnote[7][6]; };
 
 struct NOTEKINDS { int kind[25]; };
 
-extern "C" s32 *func_001FD028_1FEED0(void *, int);
+extern "C" s32 *PsndbankFromImap_1FEED0(void *, int);
 
-extern "C" short func_001FD070_1FEED0(void *, s32 *);
+extern "C" short IsndbankFromPsndbank_1FEED0(void *, s32 *);
 
 extern "C" void func_002322F0(SNDPLAY *);
 
@@ -1057,7 +1057,7 @@ extern "C" void func_001FEED0(SNDSYSTEM *self)
         memset(&request, 0, sizeof(request));
         request.grf = 0x13;
         request.hBank = self->bank;
-        request.isndrec = func_001FD070_1FEED0(self, func_001FD028_1FEED0(self, 0x28));
+        request.isndrec = IsndbankFromPsndbank_1FEED0(self, PsndbankFromImap_1FEED0(self, 0x28));
         request.pitch = self->note * 0x7F;
         func_002322F0(&request);
     }
@@ -1067,13 +1067,13 @@ extern "C" void SetAmbSlotPan(s32, s32, s32);
 
 extern "C" void SetAmbSlotVolume_1FF108(s32, s32, f32);
 
-extern "C" s32 func_001FE990_1FF108(SNDSYSTEM *, s32);
+extern "C" s32 IFindSndStream_1FF108(SNDSYSTEM *, s32);
 
 extern "C" SNDSYSTEM g_sndsystem_1FF108;
 
 /* sets the volume and pan of the slot of pambC that plays stream id */
-extern "C" void func_001FF108(f32 volume, s32 unused0, s32 id, s32 pan) {
-    s32 slot = func_001FE990_1FF108(&g_sndsystem_1FF108, id);
+extern "C" void SetSndStreamVolumePan(f32 volume, s32 unused0, s32 id, s32 pan) {
+    s32 slot = IFindSndStream_1FF108(&g_sndsystem_1FF108, id);
     s32 owner = g_sndsystem_1FF108.field_0x228;
     SetAmbSlotVolume_1FF108(owner, slot, volume);
     SetAmbSlotPan(owner, slot, pan);

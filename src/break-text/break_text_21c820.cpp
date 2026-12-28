@@ -20,7 +20,7 @@
 #include "vectorquad.h"
 #include "util_splice_bif_api.h"
 
-/* ACTVAL (kind 8, act.h): CloneAct copies the header, then the goal time comes from the XF's tArrive, and func_0021C858 hands the
+/* ACTVAL (kind 8, act.h): CloneAct copies the header, then the goal time comes from the XF's tArrive, and ActivateActSegNode hands the
    goal time back to it. Both copy the time as a word, not as a float. */
 extern "C" void CloneAct(ACTVAL *, int, int, XF *);
 
@@ -33,7 +33,7 @@ extern "C" void func_0021C820(ACTVAL *pactDest, int pactSource, int palo, XF *px
 extern "C" {
 void ActivateAct(struct ACT *pact);
 
-void func_0021C858(ACTVAL *pactval) {
+void ActivateActSegNode(ACTVAL *pactval) {
     ActivateAct(&pactval->act);
     *(s32 *)&pactval->act.pxf->tArrive = *(s32 *)&pactval->tGoal;
 }
@@ -91,7 +91,7 @@ static inline void *PvAllocSwClear(int cb)
     return AllocateZeroedFrontMemory(&req);
 }
 
-extern "C" void func_0021C888(SO *pso, BufferedStream *pbis)
+extern "C" void LoadSegChainsFromBrx(SO *pso, BufferedStream *pbis)
 {
     SEGNODE *pnode;
     int inode;

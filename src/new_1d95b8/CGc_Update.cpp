@@ -43,7 +43,7 @@ extern char g_jobmenu[];
 extern char B_003DA4F0[];
 extern char g_titlemenu[];
 extern char B_00443740[];
-extern char B_002DDEC0[];
+extern char D_002DDEC0[];
 extern int g_2dfbc0;
 
 /* Opens the pause menu on Start, or by itself (bit 1 of g_2dfbc0, clock past 5 seconds, dl empty, controller in state 1), then
@@ -73,7 +73,7 @@ extern "C" void CGc_Update(DL *dl)
     PauseMenu_Update((PAUSEMENU *)g_pausemenu);
     ShopMenu_Update((SHOPMENU *)g_shopmenu);
     GadgetMenu_Update((GADGETMENU *)g_gadgetmenu);
-    UpdateCodes((CODELIST *)B_002DDEC0);
+    UpdateCodes((CODELIST *)D_002DDEC0);
     UpdateScreenWipe((SCREENWIPE *)B_00443740);
     UpdateMeter((METER *)B_003D9E80);
     UpdateHudLabel((HUDLABEL *)g_hudlabel);

@@ -6,7 +6,7 @@
 
 extern "C" {
 void UpdateSo(SO *pso);
-void func_001C6308(DPRIZE *);
+void CheckDprizeGlint(DPRIZE *);
 void CheckDprizeBounce(DPRIZE *);
 void CheckDprizeCollect(DPRIZE *);
 extern float D_002C0D50;
@@ -15,7 +15,7 @@ extern float D_002C0D50;
 extern "C" void UpdateDprize(DPRIZE *pdprize, float dt)
 {
     UpdateSo(pdprize);
-    func_001C6308(pdprize);
+    CheckDprizeGlint(pdprize);
     switch (pdprize->dprizes) {
     case DPRIZES_IDLE:
         if (LaneX(SquaredLength(*(QW *)&pdprize->velocity)) > 10000.0f)

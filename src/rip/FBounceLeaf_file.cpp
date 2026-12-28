@@ -229,7 +229,7 @@ void func_001D1218(s32 initialize, s32 priority) {
 
 s32 func_001D1218_1D1350(s32, s32);
 
-void func_001D1350(void) {
+void StaticCtor_001d1350(void) {
     func_001D1218_1D1350(1, 0xFFFF);
 }
 }

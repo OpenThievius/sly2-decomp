@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Typed by hand (make_data_files.py keeps this file).
-// Read by SetSoProperties (called from func_001C82F0): a table of 24 three-word records. For each,
+// Read by SetSoProperties (called from PostKeypadLoad): a table of 24 three-word records. For each,
 // word 0 is a flag mask (0x10 find in the object's part list, 0x20 PpartFindAlo, 0x2 / 0x40 other lookups,
 // 0x200 extra setup), word 1 the lookup key and word 2 the offset in the object where the result is stored.
 #include "soproperty.h"

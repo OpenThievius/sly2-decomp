@@ -24,7 +24,7 @@ LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 SMA *PsmaApplySm(SM *psm, ALO *paloRoot, int oidInitial, int grfapl);
 CRV *PcrvNew(int, int);
 void ReplaceSma(SM *psm, ALO *paloRoot, int oidInitial, int grfapl, SMA **ppsma);
-void func_001D14C0(struct VEHICLE *vehicle);
+void ResetVehicle(struct VEHICLE *vehicle);
 extern SW g_sw;
 extern QW g_2a2dc0, g_2a2dd0;
 }
@@ -97,5 +97,5 @@ extern "C" void PostVehicleLoad(VEHICLE *pvehicle)
     }
     pvehicle->pcrv = PcrvNew(0x2C9, 0x10);
     ReplaceSma(pvehicle->psm, (ALO *)pvehicle, -1, 0, &pvehicle->psma);
-    func_001D14C0(pvehicle);
+    ResetVehicle(pvehicle);
 }

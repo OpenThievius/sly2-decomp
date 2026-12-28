@@ -49,7 +49,7 @@ struct CPDEFI;
 
 struct CPLCY {
     /* 0x0 */ s32 active;              /* DeactivateCplcy clears it (ActivateCplcy stores its argument) */
-    /* 0x4 */ f32 savedRadFovTarget;   /* ActivateCplcy saves CM::radFovTarget, DeactivateCplcy puts it back; func_0014F5F8 sets it
+    /* 0x4 */ f32 savedRadFovTarget;   /* ActivateCplcy saves CM::radFovTarget, DeactivateCplcy puts it back; SetCmRadFovTarget sets it
                                           on the current policy */
     /* 0x8 */ f32 savedNearClip;       /* ActivateCplcy saves CM::sNearClip, DeactivateCplcy hands it to SetCmNearClip;
                                           bevy_camera_cm_14f630 sets it on the current policy */
@@ -231,7 +231,7 @@ struct CPPOLICY CPLCY_BASE {
     u8 unknown_0x14[0xC];
 };
 
-/* K30CAM, 0xD0 bytes: func_00150728 (vtable D_002CD498), bevy_classes_k30_cam_* */
+/* K30CAM, 0xD0 bytes: InitK30Cam (vtable D_002CD498), bevy_classes_k30_cam_* */
 struct K30CAM CPLCY_BASE {
     CPLCY_C_HEADER
     CPHOST_SLOTS_K30CAM
@@ -239,9 +239,9 @@ struct K30CAM CPLCY_BASE {
     /* 0x14 */ s32 field_0x14;
     /* 0x18 */ f32 minDistance; /* bevy_classes_k30_cam_150ef0's minDistance */
     u8 unknown_0x1C[4];
-    /* 0x20 */ QW position;      /* bevy_classes_k30_cam_150ef0 stores bevy_classes_k30_cam_150780's result; func_00150F58 compares it with that result */
-    /* 0x30 */ QW target;        /* bevy_classes_k30_cam_150ef0 stores bevy_classes_k30_cam_1507f8's result; func_00151018 compares it */
-    /* 0x40 */ s32 active; /* its own flag (bevy_classes_k30_cam_set, func_00150E60, func_00150EA0), not CPLCY::active; bevy_classes_k30_cam_update tests it */
+    /* 0x20 */ QW position;      /* bevy_classes_k30_cam_150ef0 stores bevy_classes_k30_cam_150780's result; FK30CamAtPosition compares it with that result */
+    /* 0x30 */ QW target;        /* bevy_classes_k30_cam_150ef0 stores bevy_classes_k30_cam_1507f8's result; FK30CamAtTarget compares it */
+    /* 0x40 */ s32 active; /* its own flag (bevy_classes_k30_cam_set, func_00150E60, SetK30CamCurrent), not CPLCY::active; bevy_classes_k30_cam_update tests it */
     u8 unknown_0x44[0xC];
     /* 0x50 */ QW previousPosition; /* bevy_classes_k30_cam_150ef0 copies currentPosition to it; bevy_classes_k30_cam_update smooths it */
     /* 0x60 */ QW previousTarget;   /* the same, with currentTarget */
@@ -252,9 +252,9 @@ struct K30CAM CPLCY_BASE {
     /* 0xA0 */ f32 currentDistance;
     /* 0xA4 */ f32 radPan;       /* bevy_classes_k30_cam_activate_2 and bevy_classes_k30_cam_update decompose the camera's matrix into the pair */
     /* 0xA8 */ f32 radTilt;
-    /* 0xAC */ f32 distance;     /* bevy_classes_k30_cam_150ef0 sets it to minDistance; func_001510D8 compares it; update smooths it toward minDistance and clamps it to 0..1 */
+    /* 0xAC */ f32 distance;     /* bevy_classes_k30_cam_150ef0 sets it to minDistance; FK30CamAtDistance compares it; update smooths it toward minDistance and clamps it to 0..1 */
     /* 0xB0 */ f32 rate;         /* bevy_classes_k30_cam_update: the speed of distance, it drives the ambience; activate_2 clears it */
-    /* 0xB4 */ f32 field_0xB4; /* func_00150728: 7.0 */
+    /* 0xB4 */ f32 field_0xB4; /* InitK30Cam: 7.0 */
     /* 0xB8 */ f32 fovMin;       /* bevy_classes_k30_cam_activate_2 sets it to the camera's fov / field_0xB4; update mixes it with fovMax */
     /* 0xBC */ f32 fovMax;       /* the same with the camera's fov */
     /* 0xC0 */ void *field_0xC0; /* reference pointers, cleared by bevy_classes_k30_cam_reset, released by CM_Destruct */

@@ -13,8 +13,8 @@ LO *PloFindSwObject_thunk(SW *, int, int, LO *);
 struct BASIC;
 s32 CidGetBasic(BASIC *pbasic);
 ASEGEVENT *PeaFindAsegLabel(ASEG *, int);
-void *func_0020C010(u32 cb);
-void func_0020BD78(struct JUMPANIM *pjumpanim);
+void *PvAllocJumpAnim(u32 cb);
+void InitJumpAnim(struct JUMPANIM *pjumpanim);
 }
 
 extern "C" void BindAnimref(ANIMREF *ref, STEPGUARD *owner)
@@ -33,8 +33,8 @@ extern "C" void BindAnimref(ANIMREF *ref, STEPGUARD *owner)
         case 0x6D:
             if (PeaFindAsegLabel((ASEG *)plo, 0x22) != 0) {
                 ref->kind = 2;
-                ref->pdata = func_0020C010(sizeof(JUMPANIM));
-                func_0020BD78((JUMPANIM *)ref->pdata);
+                ref->pdata = PvAllocJumpAnim(sizeof(JUMPANIM));
+                InitJumpAnim((JUMPANIM *)ref->pdata);
                 ((JUMPANIM *)ref->pdata)->pobject = plo;
                 LoadJumpAnim(ref->pdata, owner);
                 if ((s32)ref->grf == -1) ref->grf = 0;

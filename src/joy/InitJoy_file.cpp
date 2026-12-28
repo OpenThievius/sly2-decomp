@@ -615,6 +615,6 @@ void func_00188330(s32 initialize, s32 priority) {
 }
 }
 
-extern "C" void func_00188468(void) {
+extern "C" void StaticCtor_00188468(void) {
     func_00188330(1, STATIC_INIT_PRIORITY);
 }

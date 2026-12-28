@@ -57,10 +57,10 @@ extern "C" CRef *RefSetOption__FP5BASICiP4CRef(CRef *prefResult, BASIC *pbasic, 
 extern "C" {
 CRef *CSidebag_RefAddBinding(CRef *, CSidebag *, s32, CRef *);
 
-void func_00132B78(BASIC *);
+void EnsureBasicSidebag(BASIC *);
 
 CRef *RefAddOption__FP5BASICiP4CRef(CRef *prefResult, BASIC *pbasic, s32 optid, CRef *pref) {
-    func_00132B78(pbasic);
+    EnsureBasicSidebag(pbasic);
     CSidebag_RefAddBinding(prefResult, pbasic->psidebag, optid, pref);
     return prefResult;
 }
@@ -72,7 +72,7 @@ void CSidebag_RefSetBinding(CRef *, CSidebag *, s32, CRef *);
 s32 FFindBinding__8CSidebagiP4CRef_200D10(CSidebag *, s32, s32);
 
 CRef *RefEnsureOption__FP5BASICiP4CRef(CRef *prefResult, BASIC *pbasic, s32 optid, CRef *pref) {
-    func_00132B78(pbasic);
+    EnsureBasicSidebag(pbasic);
     if (FFindBinding__8CSidebagiP4CRef_200D10(pbasic->psidebag, optid, 0) != 0) {
         CSidebag_RefSetBinding(prefResult, pbasic->psidebag, optid, pref);
     } else {
@@ -114,7 +114,7 @@ extern "C" CRef *RefSetArgListFromPvs(CRef *prefResult, int cpv, const int *aoty
 // Builds a list of count refs, read as otyp from the 4-byte slots at the start of the object, and returns it as a ref to the head pair.
 inline CRef::CRef(CPair *ppair) { ConstructScriptValueChain(this, ppair); }
 
-extern "C" CRef func_00200F58(int count, int otyp, void *pv)
+extern "C" CRef RefArgListFromArray(int count, int otyp, void *pv)
 {
     if (count == 0)
         return CRef(SCRIPT_TAG_EMPTY_LIST);
@@ -234,7 +234,7 @@ struct LIST { int carg; CPair *first; };
 
 extern "C" CRef RefSetArgsFromSplice__FiP4CRefP4OTYPe_2013D8(int, CRef *, int *, ...);
 
-extern "C" CRef *func_002013D8(CRef *prefResult, LIST *plist, int otyp, int unused, int *pcArg, int *apvArg)
+extern "C" CRef *RefSetArgArrayFromList(CRef *prefResult, LIST *plist, int otyp, int unused, int *pcArg, int *apvArg)
 {
     if (plist->carg == 0) {
         *pcArg = 0;

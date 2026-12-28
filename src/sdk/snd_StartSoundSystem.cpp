@@ -14,7 +14,7 @@ struct SndStartCommand {
     SndReturnBuffer *returns;
     unsigned int flags;
 };
-int func_002325E0(int command, int size, void *payload);
+int snd_SendIOPCommandAndWait(int command, int size, void *payload);
 int sceSifBindRpc(SifRpcClient *client, int serverId, int mode);
 void sceSifInitRpc(int mode);
 extern SifRpcClient B_00443800;
@@ -85,6 +85,6 @@ void snd_StartSoundSystem(unsigned int flags) {
     B_00444B80[0] = 0;
     command.returns = &B_00448400;
     command.flags = flags;
-    func_002325E0(0, 8, &command);
+    snd_SendIOPCommandAndWait(0, 8, &command);
 }
 }

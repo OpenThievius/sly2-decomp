@@ -21,7 +21,7 @@ extern "C" void GetPathPosFromS(struct CRV *pcrv, QW *ppos, QW *pnormTangent, f3
 struct LO;
 extern "C" QW ConvertAloPos(LO *from, LO *to, QW position);
 
-extern "C" void func_0019E950(JTPIPE *ppipe)
+extern "C" void SnapJtToPipe(JTPIPE *ppipe)
 {
     struct { QW pos; QW tangent; QW posWorld; } l;
     GetPathPosFromS(ppipe->ppath, &l.pos, &l.tangent, ppipe->s);
@@ -36,18 +36,18 @@ struct PIPECONSTRAINT {
     /* 0x98 */ s32 field_0x98;
 };
 
-extern "C" void func_0019E9C8(void* pipe, PIPECONSTRAINT *record, int iside)
+extern "C" void AdjustJtPipeNewXp(void* pipe, PIPECONSTRAINT *record, int iside)
 {
     record->field_0x94 = 0;
     record->field_0x98 = 0;
 }
 
-extern "C" void func_0019E9D8(JTPIPE *self, QW *ppos)
+extern "C" void GetJtPipePos(JTPIPE *self, QW *ppos)
 {
     GetPathPosFromS(self->ppath, ppos, 0, self->s);
 }
 
-/* what func_0019EA00 fills: the velocity, and a word it clears */
+/* what GetJtPipeCpdefi fills: the velocity, and a word it clears */
 struct PIPEMOTION {
     u8 unknown_0x0[0x20];
     /* 0x20 */ QW vel;
@@ -56,7 +56,7 @@ struct PIPEMOTION {
 };
 
 /* the velocity along the pipe: the path's unit tangent at s scaled by sv */
-extern "C" void func_0019EA00(JTPIPE *ppipe, PIPEMOTION *pmotion)
+extern "C" void GetJtPipeCpdefi(JTPIPE *ppipe, PIPEMOTION *pmotion)
 {
     VECTOR tangent;
     GetPathPosFromS(ppipe->ppath, 0, (QW *)&tangent, ppipe->s);
@@ -88,7 +88,7 @@ extern "C" void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
 struct BASIC;
 extern "C" void UnsubscribeLoObject(BASIC *plo, BASIC *ploTarget);
 
-extern "C" void func_00204F78(SO *pso, SO *psoOther, int fAdd);
+extern "C" void UpdateStepPoxLink(SO *pso, SO *psoOther, int fAdd);
 
 struct CRV;
 extern "C" float SLimitCrv(CRV *pcrv, float s);
@@ -137,7 +137,7 @@ extern "C" void SetJtPipeState(JTPIPE *ppipe, int state)
         PIPE *ppath = ppipe->ppath;
         ppath->HandleSpliceEvent(5, 0, 0, 0, 0);
         SubscribeLoObject(ppipe->ppath, ppipe->pjt);
-        func_00204F78((SO *)ppipe->pjt, (SO *)ppipe->ppath, 1);
+        UpdateStepPoxLink((SO *)ppipe->pjt, (SO *)ppipe->ppath, 1);
         ppipe->dirStick = stateOld; /* JTPIPESTICK_Nil */
         float sAhead = SLimitCrv(ppipe->ppath, ppipe->s + ds);
         GetPathPosFromS(ppipe->ppath, &l.posAhead, 0, sAhead);
@@ -185,7 +185,7 @@ extern "C" void SetJtPipeState(JTPIPE *ppipe, int state)
         PIPE *ppath = ppipe->ppath;
         ppath->HandleSpliceEvent(6, 0, 0, 0, 0);
         UnsubscribeLoObject(ppipe->ppath, ppipe->pjt);
-        func_00204F78((SO *)ppipe->pjt, (SO *)ppipe->ppath, 0);
+        UpdateStepPoxLink((SO *)ppipe->pjt, (SO *)ppipe->ppath, 0);
         JT *pjt = ppipe->pjt;
         QW posOld = pjt->look;
         pjt->dir = VectorSub(posOld, PosLoWorld(pjt));
@@ -241,7 +241,7 @@ extern char B_002DE2E0[];
 
 extern int g_2dfbc0;
 
-extern "C" int func_0019EEF0(JTPIPE *ppipe, int gadget) {
+extern "C" int FPipeAllowsGadget(JTPIPE *ppipe, int gadget) {
     if (gadget == 3) {
         int result = 0;
         if (ppipe->pjt->fGadgetsAllowed != 0) {
@@ -294,7 +294,7 @@ void func_0019EF50(s32 initialize, s32 priority) {
 extern "C" {
 s32 func_0019EF50_19F088(s32, s32);
 
-void func_0019F088(void) {
+void StaticCtor_0019f088(void) {
     func_0019EF50_19F088(1, 0xFFFF);
 }
 }

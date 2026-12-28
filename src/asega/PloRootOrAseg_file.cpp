@@ -65,7 +65,7 @@ extern "C" void SetAsegaHandsOff_131290(void *, int);
 
 extern "C" LO *ShowHideLo(void *psw, int fShow, int oid, void *ploContext, void *ploUnused, float dt);
 
-extern "C" void func_00210538(SW *psw, int oid, int oidTarget, int oidExtra, LO *ploContext, LO *ploUnused, float g);
+extern "C" void ExplodeSwExplByOid(SW *psw, int oid, int oidTarget, int oidExtra, LO *ploContext, LO *ploUnused, float g);
 
 extern "C" void ShowHideLoGlob(SW *psw, int fShow, int oid, int oidGlob, ALO *paloDefault, LO *ploContext, LO *ploUnused);
 
@@ -156,7 +156,7 @@ extern "C" void HandleAsegaEvent(ASEGA *pasega, ASEGEVENT *pevt)
     case 17:
     {
         int *an = (int *)pevt->pv; float *ag = (float *)pevt->pv;
-        func_00210538(&g_sw, an[0], an[1], an[2], PloRootOrAseg_131290(pasega), paseg, ag[3]);
+        ExplodeSwExplByOid(&g_sw, an[0], an[1], an[2], PloRootOrAseg_131290(pasega), paseg, ag[3]);
         break;
     }
     case 13:
@@ -320,7 +320,7 @@ extern "C" s32 FActDrivesXf(ACT *);
 
 extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 
-extern "C" void func_00131A90(ASEGA *asega, f32 tArrive) {
+extern "C" void SetAsegaArriveTime(ASEGA *asega, f32 tArrive) {
     XF *xf;
     for (ACTASEG *actaseg = asega->pactFirst; actaseg != 0; actaseg = actaseg->pactNext) {
         if (FActDrivesXf(&actaseg->act) != 0) {
@@ -335,7 +335,7 @@ extern "C" void func_00131A90(ASEGA *asega, f32 tArrive) {
 
 extern "C" void ResortXfActList_131B10(ALO *, XF *);
 
-extern "C" void func_00131B10(ASEGA *pasega, ALO *palo, XF *pxf)
+extern "C" void DemoteAsegaXfAct(ASEGA *pasega, ALO *palo, XF *pxf)
 {
     ACT *act = pxf->pactFirst;
     while (act != 0) {
@@ -348,9 +348,9 @@ extern "C" void func_00131B10(ASEGA *pasega, ALO *palo, XF *pxf)
     }
 }
 
-extern "C" void func_00131B10_131B60(ASEGA *, ALO *, XF *);
+extern "C" void DemoteAsegaXfAct_131B60(ASEGA *, ALO *, XF *);
 
-extern "C" void func_00131B60(ASEGA *pasega, ALO *palo, int cfilter, XFFILTER *afilter)
+extern "C" void DemoteAsegaXfActs(ASEGA *pasega, ALO *palo, int cfilter, XFFILTER *afilter)
 {
     for (int ixf = 0; ixf < palo->cxf; ixf++) {
         XF *pxf = &palo->axf[ixf];
@@ -359,7 +359,7 @@ extern "C" void func_00131B60(ASEGA *pasega, ALO *palo, int cfilter, XFFILTER *a
             if (pxf->id != pfilter->id && pfilter->id != -1)
                 continue;
             if (pxf->dof == pfilter->dof || pfilter->dof == -1) {
-                func_00131B10_131B60(pasega, palo, pxf);
+                DemoteAsegaXfAct_131B60(pasega, palo, pxf);
                 break;
             }
         }
@@ -411,7 +411,7 @@ extern "C" void GetActsegRotationGoal(ACTASEG *pact)
 
 extern "C" int FWrapAsegaTime_131D68(ASEGA *, float *, float *);
 
-extern "C" void func_0012CF30(ACTASEG *, void *, void *);
+extern "C" void GetActDofPositionGoal(ACTASEG *, void *, void *);
 
 extern "C" void GetActsegPositionGoal(ACTASEG *pact, void *ppos, void *pvel, float dt)
 {
@@ -425,7 +425,7 @@ extern "C" void GetActsegPositionGoal(ACTASEG *pact, void *ppos, void *pvel, flo
         ASEGANIM *pacp = pact->panim;
         pacp->GetValues(tLocal, svtThere, (float *)ppos, (float *)pvel);
     } else {
-        func_0012CF30(pact, ppos, pvel);
+        GetActDofPositionGoal(pact, ppos, pvel);
     }
 }
 

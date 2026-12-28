@@ -2,7 +2,7 @@
 #include "cref.h"
 #include "refsplice.h"
 struct STEPGUARD;
-extern "C" void func_00171CF8(void *guard, s32 commandArgument);
+extern "C" void RunGuardScript(void *guard, s32 commandArgument);
 
 extern "C" CRef func_00103DB0(STEPGUARD *guard, int count, CRef *args)
 {
@@ -11,6 +11,6 @@ extern "C" CRef func_00103DB0(STEPGUARD *guard, int count, CRef *args)
     RefSetArgsFromSplice(1, args, aotyp, &commandArgument);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_00171CF8(guard, commandArgument);
+    RunGuardScript(guard, commandArgument);
     return ref;
 }

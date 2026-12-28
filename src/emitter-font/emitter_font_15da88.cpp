@@ -23,7 +23,7 @@ extern "C" char *PchzStringFromId(SW *, int);
 
 extern "C" char *strcpy(char *destination, const char *source);
 
-extern "C" void func_0015DA88(char *dest, int fPrevious)
+extern "C" void FormatEpselReplayLabel(char *dest, int fPrevious)
 {
     EPSEL *pepsel = g_sw.pepsel;
     if (pepsel == 0)
@@ -83,7 +83,7 @@ void epsel__static_initialization_and_destruction_0(s32 initialize, s32 priority
 
 extern "C" {
 
-void func_0015DC60(void) {
+void epsel__static_initialization_and_destruction_0_thunk(void) {
     epsel__static_initialization_and_destruction_0(1, 0xFFFF);
 }
 }

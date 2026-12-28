@@ -33,7 +33,7 @@ typedef struct MENUVIEW {
     /* 0x2C */ f32 tDirection;    /* the real time direction last changed: the *_SetDirection functions, Menu_ResetState */
     /* 0x30 */ s32 dialogKind;    /* Menu_SetDialog: -1 none; ShopMenu_Update */
     /* 0x34 */ f32 tDialogEnd;    /* Menu_SetDialog, Menu_Update */
-    /* 0x38 */ s32 dialogArg;     /* Menu_SetDialog; func_001DCAB0 reads it as a string id */
+    /* 0x38 */ s32 dialogArg;     /* Menu_SetDialog; GetShopInfoText reads it as a string id */
     u8 unknown_0x3C[0x4];
 } MENUVIEW;
 
@@ -52,8 +52,8 @@ struct MENU : BASIC {
     virtual void Slot7() SLY2_HOST_TRAP
     virtual void Slot8() SLY2_HOST_TRAP
     virtual void SetFocus(int fFocus, struct MENU *pmenuOther) SLY2_HOST_TRAP /* 9: CGc_UpdateTop calls it with 0 when the menu loses the top of the screen list and 1 when it gains it, and the menu on the other side of the change */
-    virtual void Slot10() SLY2_HOST_TRAP             /* 10: the menu's Open? JobMenu_SetPage and ShopMenu_SetPage call it when the first page opens, func_001DD6C8 and func_001DD820 before the blot's select */
-    virtual void Slot11() SLY2_HOST_TRAP             /* 11: the matching close: SetPage's page -1, func_001DD728, func_001DD888 */
+    virtual void Slot10() SLY2_HOST_TRAP             /* 10: the menu's Open? JobMenu_SetPage and ShopMenu_SetPage call it when the first page opens, Menu52D_Show and TitleMenu_Show before the blot's select */
+    virtual void Slot11() SLY2_HOST_TRAP             /* 11: the matching close: SetPage's page -1, Menu52D_Hide, TitleMenu_Hide */
     virtual void Slot12() SLY2_HOST_TRAP
     virtual void Slot13() SLY2_HOST_TRAP
     virtual void Slot14(s32 selector) SLY2_HOST_TRAP /* 14: SetPage ends with it, passing -1 */

@@ -8,10 +8,10 @@ extern SW g_sw;
 extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 extern "C" {
 struct SO;
-void func_001F3E00(SO *palo);
+void RemoveSoHierarchy(SO *palo);
 
 void RemoveStepguardHierarchy(STEPGUARD *pguard) {
-    func_001F3E00(pguard);
+    RemoveSoHierarchy(pguard);
     RemoveDlEntry(&g_sw.dlStepguard, pguard);
     pguard->field_0xFF8 = g_2dded0.t;
 }

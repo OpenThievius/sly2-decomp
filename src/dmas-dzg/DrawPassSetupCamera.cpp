@@ -9,7 +9,7 @@ void AddDmaCallTag(DMAS *dmas, QW *chain);
 sptr WriteVifFlush(VIFS *vifs);
 void AddVifDirect__4VIFSiP2QWi(VIFS *vifs, s32 quadwordCount, QW *data, s32 interrupt);
 void bevy_camera_cm_14f768(void *, int, int, void *, void *);
-void func_0016E1A8(void *, int, int);
+void BeginVu1ProgramA(void *, int, int);
 extern char g_afrm[];
 extern QW g_gifsClearDepth[];
 extern QW B_002DF800[];
@@ -66,6 +66,6 @@ void DrawPassSetupCamera(VIFS *pvifs, int forwardedFirst, int forwardedSecond) {
     pvifs->AddVifUnpack(UPK_V4_32, 1, g_sw.vifParams, 0xA);
     pvifs->AddVifBaseOffset(0x32, 0x1E7);
     pvifs->EndDmaCnt();
-    func_0016E1A8(pvifs, forwardedFirst, forwardedSecond);
+    BeginVu1ProgramA(pvifs, forwardedFirst, forwardedSecond);
 }
 }

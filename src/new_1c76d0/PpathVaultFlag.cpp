@@ -19,5 +19,5 @@ SAVEPATH *PpathVaultFlag()
     asym[0] = SymidFindSymtab(SymtabOfSave(((char *)&g_sw.savevars)), RO_002A7790);
     path.csym = 1;
     path.asymid = asym;
-    return PpathConcatStack(func_002109B8(idLevel), &path);
+    return PpathConcatStack(PsavepathFromLevelRow(idLevel), &path);
 }

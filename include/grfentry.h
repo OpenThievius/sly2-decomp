@@ -6,7 +6,7 @@
 #define SLY2_GRFENTRY_H
 #include "types.h"
 
-/* An entry of the world's table at 0x3F14: flags and an object (AddSwGrfEntry adds one; SolveSw and func_001CDA80 walk them and
+/* An entry of the world's table at 0x3F14: flags and an object (AddSwGrfEntry adds one; SolveSw and RenderSw walk them and
    call LO slots 17 and 19 on the object). */
 struct GRFENTRY {
     u32 grf;

@@ -22,7 +22,7 @@ MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW, QW);
 MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
 MATRIX4 func_0011C288(QW, MATRIX3Q *, float);
 struct LO;
-void func_001A5EE8(LO *lo, MATRIX4 *world, float uAlpha, float uAlphaOther);
+void ApplyLoWorldMatrix(LO *lo, MATRIX4 *world, float uAlpha, float uAlphaOther);
 }
 
 static inline float GLimitLm(LM *range, float g)
@@ -70,5 +70,5 @@ extern "C" void DrawFacingEffect(GLINT *effect, CM *camera)
     roll = LoadRotateMatrixRad(g_2a2da0, D_002C1FF0.At(lifeFraction));
     rotation = MultiplyRotations(facing, roll);
     world = func_0011C288(effect->pos, &rotation, size);
-    func_001A5EE8(effect->palo, &world, opacity, 1.0f);
+    ApplyLoWorldMatrix(effect->palo, &world, opacity, 1.0f);
 }

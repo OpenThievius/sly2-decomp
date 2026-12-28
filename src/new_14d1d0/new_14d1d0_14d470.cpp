@@ -317,7 +317,7 @@ extern "C" void CombineEyeLookAtProj(const MATRIX4 *eye, const MATRIX4 *proj, MA
 
 extern "C" void BuildFrustrum(float x, float y, const MATRIX3Q *basis, VECTOR *planes);
 
-extern "C" void func_0014E078(CM *);
+extern "C" void UpdateCmBspzone(CM *);
 
 void FInvertMatrix4(MATRIX4 *, MATRIX4 *);
 
@@ -411,11 +411,11 @@ void UpdateCmMat4(CM *pcm)
             protated->w = pg3[i];
         }
     }
-    func_0014E078(pcm);
+    UpdateCmBspzone(pcm);
 }
 
 /* orders zones for the camera: by state and then field_0xE4, larger first; then by tState, earlier first; then by address */
-extern "C" int func_0014E000(BSPZONE **ppregionFirst, BSPZONE **ppregionSecond)
+extern "C" int CompareBspzones(BSPZONE **ppregionFirst, BSPZONE **ppregionSecond)
 {
     BSPZONE *pregionFirst = *ppregionFirst;
     BSPZONE *pregionSecond = *ppregionSecond;
@@ -434,21 +434,21 @@ extern "C" int func_0014E000(BSPZONE **ppregionFirst, BSPZONE **ppregionSecond)
 
 extern "C" int CploFindSwObjectsByClass(SW *psw, int grffso, int cid, LO *ploContext, int cploMax, LO **aplo);
 
-extern "C" void func_002273F0(BSPZONE *, QW);
+extern "C" void CheckBspzonePoint(BSPZONE *, QW);
 
 extern "C" void qsort(void *, int, int, int (*)(const void *, const void *));
 
 extern "C" void bevy_camera_cm_14e148(CM *, BSPZONE *);
 
 /* updates the world's zones for the camera's position; the first of them becomes CM::pregion when the camera is inside it */
-extern "C" void func_0014E078(CM *pcm)
+extern "C" void UpdateCmBspzone(CM *pcm)
 {
     BSPZONE *apregion[0x20];
     QW posCm = pcm->mat.row[3];
     int cpregion = CploFindSwObjectsByClass(&g_sw, CID_BSPZONE, 5, 0, 0x20, (LO **)apregion);
     for (int ipregion = 0; ipregion < cpregion; ipregion++)
-        func_002273F0(apregion[ipregion], posCm);
-    qsort(apregion, cpregion, 4, (int (*)(const void *, const void *))func_0014E000);
+        CheckBspzonePoint(apregion[ipregion], posCm);
+    qsort(apregion, cpregion, 4, (int (*)(const void *, const void *))CompareBspzones);
     if (cpregion > 0 && apregion[0]->state == 1)
         bevy_camera_cm_14e148(pcm, apregion[0]);
 }
@@ -890,7 +890,7 @@ INCLUDE_ASM(0X14F3C0);
 extern "C" void *c14F3C8__as__6VECTORG9VU_VECTOR(void *, QW);
 
 /* moves the camera to pos */
-extern "C" void func_0014F3C8(CM *pcm, QW pos)
+extern "C" void SetCmPos(CM *pcm, QW pos)
 {
     MATRIX4 mat;
     mat.row[0] = pcm->mat.row[0];
@@ -929,7 +929,7 @@ extern "C" QW bevy_camera_cm_14f478(CM *pcm)
 extern "C" void LoadRotateMatrixEuler__FP6VECTORP7MATRIX3_14F4E0(MATRIX3Q *, QW);
 
 /* turns the camera to Euler angles in degrees, keeping its position */
-extern "C" void func_0014F4E0(CM *pcm, QW vecDegrees)
+extern "C" void SetCmEulerDegrees(CM *pcm, QW vecDegrees)
 {
     struct LOCALS { MATRIX4 matrix; QW euler; MATRIX3Q rotate; } l;
     float x = LaneX(vecDegrees) * RADIANS_PER_DEGREE;
@@ -961,7 +961,7 @@ extern "C" void SetCmFov(CM *pcm, f32 radFov)
     }
 }
 
-extern "C" void func_0014F5F8(CM *pcm, f32 radFovTarget)
+extern "C" void SetCmRadFovTarget(CM *pcm, f32 radFovTarget)
 {
     CPLCY *pcplcy = pcm->acpr[0].pcplcy;
     pcm->radFovTarget = radFovTarget;
@@ -1135,7 +1135,7 @@ void cm__static_initialization_and_destruction_0(s32 initialize, s32 priority) {
 extern "C" {
 void cm__static_initialization_and_destruction_0_14FA88(s32, s32);
 
-void func_0014FA88(void) {
+void cm__static_initialization_and_destruction_0_thunk(void) {
     cm__static_initialization_and_destruction_0_14FA88(1, 0xFFFF);
 }
 }

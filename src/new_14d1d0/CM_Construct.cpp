@@ -18,7 +18,7 @@ struct CPLCY *InitCpman(struct CPLCY *policy);
 struct CPTN;
 struct CPTN *InitCptn(struct CPTN *cptn);
 struct K30CAM;
-struct K30CAM *func_00150728(struct K30CAM *camera);
+struct K30CAM *InitK30Cam(struct K30CAM *camera);
 struct CPLCY;
 struct CPLCY *func_00151208(struct CPLCY *policy);
 struct CPLCY;
@@ -41,7 +41,7 @@ extern "C" CM *CM_Construct(CM *pcm) {
     InitCplcyCamobj(&pcm->cplcyCamobj);
     func_00151208(&pcm->cpclose);
     func_00151610(&pcm->cppolicy);
-    func_00150728(&pcm->k30cam);
+    InitK30Cam(&pcm->k30cam);
     func_001518C8(&pcm->cpattach);
     InitCplcy(pcplcy);
     ((CPLCYVIEW *)pcplcy)->vtable = D_002CD378;

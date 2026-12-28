@@ -3,7 +3,7 @@
 #include "shd.h"
 #include "shdframes.h"
 extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
-extern "C" u64 func_001EA6C8(TEX *ptex, int iframe, int ipalette);
+extern "C" u64 GsTex0OfTex(TEX *ptex, int iframe, int ipalette);
 
 extern "C" void InitShdframes(SHD *pshd, SHDFRAMES *pframes)
 {
@@ -21,6 +21,6 @@ extern "C" void InitShdframes(SHD *pshd, SHDFRAMES *pframes)
     for (int iframe = 0; iframe < pframes->cframe; iframe++)
     {
         s64 *pframe = (s64 *)(iframe * sizeof(s64) + (sptr)pframes->aframe);
-        *pframe = func_001EA6C8(atex, iframe, 0);
+        *pframe = GsTex0OfTex(atex, iframe, 0);
     }
 }

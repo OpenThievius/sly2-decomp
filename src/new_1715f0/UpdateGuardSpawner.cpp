@@ -14,13 +14,13 @@ extern "C" {
 struct LO;
 void UpdateLo(LO *plo);
 s128 PosSpawnerFocus(struct GUARDSPAWNER *pspawner);
-void func_00173D18(GUARDSPAWNER *, QW);
+void UpdateSpawnSlots(GUARDSPAWNER *, QW);
 struct PO;
 PO *PpoSwFocusBase(SW *psw);
-GUARDSPAWNSLOT *func_00173E78(GUARDSPAWNER *, void *);
-GUARDSPAWNPOINT *func_00173F18(GUARDSPAWNER *, QW, QW *, MATRIX3Q *, int *);
+GUARDSPAWNSLOT *PslotChooseSpawn(GUARDSPAWNER *, void *);
+GUARDSPAWNPOINT *PpointChooseSpawn(GUARDSPAWNER *, QW, QW *, MATRIX3Q *, int *);
 void ReleaseGuardSpawnSlot(GUARDSPAWNER *pspawner, GUARDSPAWNSLOT *pslot, int kind, unsigned fKeepPoint);
-STEPGUARD *func_00174490(GUARDSPAWNER *pspawner, GUARDSPAWNPOINT *ppoint, QW *ppos, void *rot, int goal);
+STEPGUARD *PactorSpawnAt(GUARDSPAWNER *pspawner, GUARDSPAWNPOINT *ppoint, QW *ppos, void *rot, int goal);
 struct SO;
 void SetAloAlpha(SO *alo, float alpha);
 struct SO;
@@ -38,7 +38,7 @@ void UpdateGuardSpawner(GUARDSPAWNER *spawner)
     int fFlip;
     UpdateLo(spawner);
     QW focus = PosSpawnerFocus(spawner);
-    func_00173D18(spawner, focus);
+    UpdateSpawnSlots(spawner, focus);
     if (g_2dded0.t < spawner->tNext)
         return;
     spawner->tNext = g_2dded0.t + D_002BE5D0;
@@ -73,16 +73,16 @@ void UpdateGuardSpawner(GUARDSPAWNER *spawner)
     void *palertGuard = 0;
     if (alert && alert->cguard == 1)
         palertGuard = alert->apguard[0];
-    GUARDSPAWNSLOT *slot = func_00173E78(spawner, palertGuard);
+    GUARDSPAWNSLOT *slot = PslotChooseSpawn(spawner, palertGuard);
     if (!slot)
         return;
-    GUARDSPAWNPOINT *point = func_00173F18(spawner, focus, position, &rotation, &fFlip);
+    GUARDSPAWNPOINT *point = PpointChooseSpawn(spawner, focus, position, &rotation, &fFlip);
     if (!point)
         return;
     spawner->posLast = focus;
     if (slot->pactor)
         ReleaseGuardSpawnSlot(spawner, slot, 0, 1);
-    STEPGUARD *actor = func_00174490(spawner, point, position, &rotation, fFlip);
+    STEPGUARD *actor = PactorSpawnAt(spawner, point, position, &rotation, fFlip);
     if (!actor)
         return;
     SetAloAlpha(actor, 0.01f);

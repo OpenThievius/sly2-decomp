@@ -33,7 +33,7 @@ extern "C" int OpenPauseMenu(PAUSEITEM *pitemCaller)
         if (FIsBasicDerivedFrom((BASIC *)ppo, CID_JT) != 0)
             SetBinocState((BINOC *)((JT *)ppo)->PvBinoc(), BINOCS_Nil);
     }
-    if (func_002127C8() == 0) return 0;
+    if (FBlotListQuiet() == 0) return 0;
     PAUSEITEM *source = D_002C00E8;
     PAUSEITEM *dest = B_002F65D0;
     for (unsigned index = 0; index < 7; index++, source++) {

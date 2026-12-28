@@ -29,7 +29,7 @@ struct MRSGC {
 
 struct ASEGBL : ASEG {
     u8 unknown_0xB8[0x8];
-    /* 0xC0 */ s32 cbBl;          /* CalculateBlendAmrsg, ReblendAsegbl, func_00138BA0: the entry stride */
+    /* 0xC0 */ s32 cbBl;          /* CalculateBlendAmrsg, ReblendAsegbl, EvaluateAcgbl: the entry stride */
     /* 0xC4 */ s32 cbl;           /* the entry count */
     /* 0xC8 */ char *abl;         /* the entries */
     /* 0xCC */ s32 cmrsgc;        /* ReblendAsegbl */
@@ -45,7 +45,7 @@ struct BLENDANIM : ASEGANIM {
     /* 0xC */ ASEGANIM **apanim;
 };
 
-/* by kind of curve: rotation (EvaluateAcsb, kind 5 of PacrNew), position (EvaluateAcpbl, kind 2 of PacpNew) and scalar (func_00138BA0) */
+/* by kind of curve: rotation (EvaluateAcsb, kind 5 of PacrNew), position (EvaluateAcpbl, kind 2 of PacpNew) and scalar (EvaluateAcgbl) */
 struct BLENDANIMR : BLENDANIM {
     /* 0x10 */ QW dofRest;
 };

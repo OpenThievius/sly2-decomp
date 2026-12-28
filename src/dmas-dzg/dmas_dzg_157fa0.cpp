@@ -29,7 +29,7 @@ extern "C" void bevy_camera_cm_14f768(void *, int, int, void *, void *);
 
 extern "C" void func_001574A0(void *);
 
-extern "C" void func_001EA9F0(SW *self, int arg1);
+extern "C" void UploadSwClut(SW *self, int arg1);
 
 extern "C" VIFS g_2dea28;
 
@@ -154,7 +154,7 @@ extern "C" void FlushRenderRecords(SW *psw)
     func_001574A0(&g_2dea28);
     if (psw->fGsDirty != 0) {
         psw->fGsDirty = 0;
-        func_001EA9F0(psw, 0);
+        UploadSwClut(psw, 0);
     }
 }
 
@@ -194,6 +194,6 @@ void StaticInitSlotheaps_158480(s32 initialize, s32 priority) {
     }
 }
 
-extern "C" void func_001585B8(void) {
+extern "C" void StaticInitSlotheaps_158480_thunk(void) {
     StaticInitSlotheaps_158480(1, 0xFFFF);
 }

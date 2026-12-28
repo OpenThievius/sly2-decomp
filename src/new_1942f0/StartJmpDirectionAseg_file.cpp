@@ -86,8 +86,8 @@ extern "C" ACTVAL *CreateXfActval(float tGoal, ALO *palo, XF *pxf, int priority,
 extern "C" void ReleaseAct(ACT **ppact);
 struct JTVIEW;
 extern "C" void SetJtOverrideTn(struct JTVIEW *pjt, struct TN *ptnNew);
-extern "C" QW func_0019F3F8(JT *, LANDING *, float);
-extern "C" void func_00204F78(SO *pso, SO *psoOther, int fAdd);
+extern "C" QW PosPredictAimTarget(JT *, LANDING *, float);
+extern "C" void UpdateStepPoxLink(SO *pso, SO *psoOther, int fAdd);
 extern SW g_sw;
 extern float D_002BF780[6];
 extern float D_002BF798[2];
@@ -104,7 +104,7 @@ extern "C" void SetJmpBodyState(JMP *pjmp, int jmpbs, void *param)
 
     switch (pjmp->state) {
     case 17:
-        func_00204F78(pjmp->pjt, pjmp->pgeomEdge->pso, 0);
+        UpdateStepPoxLink(pjmp->pjt, pjmp->pgeomEdge->pso, 0);
         pjmp->pgeomEdge = 0;
         break;
     case 7: {
@@ -179,7 +179,7 @@ extern "C" void SetJmpBodyState(JMP *pjmp, int jmpbs, void *param)
         VECTORQUAD scale;
         flags = 9;
         pjmp->pjt->Slot91();
-        func_00204F78(pjmp->pjt, pjmp->pgeomEdge->pso, 1);
+        UpdateStepPoxLink(pjmp->pjt, pjmp->pgeomEdge->pso, 1);
         posJt.q = ConvertXfPos(pjmp->pgeomEdge->pxf, 0, pjmp->posEdge);
         scale.q = VectorFromFloat(-1.0f);
         normals[0] = VectorScaleX(pjmp->dirEdge, scale.q);
@@ -327,7 +327,7 @@ extern "C" void SetJmpBodyState(JMP *pjmp, int jmpbs, void *param)
             t = 0.0f;
             dt = 500.0f;
         }
-        QW target = func_0019F3F8(pjmp->pjt, &pjmp->landing, D_002BF7A0[0]);
+        QW target = PosPredictAimTarget(pjmp->pjt, &pjmp->landing, D_002BF7A0[0]);
         QW dir = VectorSub(target, origin);
         QW gravity = pjmp->pjt->pphys->dvGravity;
         float dtSolve = DtSolveJumpLaunch(dir, gravity, 1000.0f, t, 1.0f, dt);
@@ -937,7 +937,7 @@ extern "C" void UpdateJmpBodyState(JMP *pjmp)
                 pjmp->pjt->Slot35(GetJmpLaunchVelocity(pjmp, 6));
             } else if (pjmp->landing.field_0x4 || pjmp->landing.field_0x8) {
                 float dt = pjmp->pactval->tGoal - g_2dded0.t;
-                QW pos = func_0019F3F8(pjmp->pjt, &pjmp->landing, dt < 0.7f ? dt : 0.7f);
+                QW pos = PosPredictAimTarget(pjmp->pjt, &pjmp->landing, dt < 0.7f ? dt : 0.7f);
                 pos = ConvertXfPos(0, pjmp->pjt->pxfLinear->pxfParent, pos);
                 SetActvalGoal(pjmp->pactval, pos, pjmp->pactval->velGoal);
             }
@@ -1071,7 +1071,7 @@ extern "C" float RadYawSo(struct SOVIEW *pso);
 extern "C" float RadNormalize__Ff(float);
 extern "C" void ComputeSinCos(float, float *, float *);
 extern "C" void EvaluateCrvFromU(CRV *pcrv, float u, QW *ppos, QW *pnormTangent);
-extern "C" void func_001CC2E8(void *);
+extern "C" void Carry_UpdateReach(void *);
 extern "C" void DrainJtPower(JT *, float);
 extern "C" QW ComputePolarOffset(float, float, float);
 extern "C" float cosf(float);
@@ -1408,7 +1408,7 @@ void bevy_player_p18_gadget_glide_steer(JMPSTEER *pjmp)
         else
             posLook.q = PosLoWorld(pjmp->ploTarget);
         if (pjmp->pjt != g_2e1e40)
-            func_001CC2E8((char *)pjmp->pjt + 0x900);
+            Carry_UpdateReach((char *)pjmp->pjt + 0x900);
         SetStepRadTargetDir((JT *)pjmp->pjt, VectorSub(posLook.q, posJt.q));
         radTarget = pjmp->pjt->radHeading;
         break;
@@ -1498,7 +1498,7 @@ void bevy_player_p18_gadget_glide_steer(JMPSTEER *pjmp)
 /* the jumper and the edge he hangs from, with the frame of the wall behind it */
 struct LEDGEHANG { QW posJt; QW posLedge; QW normalIn; QW side0; QW side1; };
 
-extern "C" void func_001991A0(JMP *pjmp)
+extern "C" void SnapJmpToLedge(JMP *pjmp)
 {
     LEDGEHANG hang;
     if (pjmp->state != 17) return;
@@ -1516,7 +1516,7 @@ struct MQOWNER; /* the JMP (include/jmp.h), under the name the symbol was record
 
 extern "C" void FreeSwMqList__FP2SWP2MQ(SW *, XP *);
 
-extern "C" void func_00199298(MQOWNER *powner)
+extern "C" void DropJmpLedgeContacts(MQOWNER *powner)
 {
     JMP *pjmp = (JMP *)powner;
     if (pjmp->state != 17)
@@ -2304,7 +2304,7 @@ float GAdjustJtLandingScore(Jt *self, int landing, float score, float bonus)
 /* the contact records a jump's obstruction test leaves out */
 struct OXAFILTER { s32 coxa; OXA **apoxa; };
 
-extern "C" int func_0019B0A8(OXAFILTER *pfilter, GEOM *pgeom)
+extern "C" int FFilterObstructionPartner(OXAFILTER *pfilter, GEOM *pgeom)
 {
     if (pgeom->grf & (1UL << 48)) {
         return 0;
@@ -2349,7 +2349,7 @@ extern "C" float GAdjustJtLandingScore_19B110(JMP *, void *, float, float);
 extern "C" void MeasureJtJumpToTarget__FP2JTP6VECTORP3ALOT1T1PfT5T1T1_19B110(JMP *, QW, void *, QW, QW, float *, float *, QW *, QW *);
 extern "C" int FFindJtObstruction_19B110(JMP *, float, void *, void *, QW, QW, QW, QW, void *);
 extern "C" int FFilterOxa(OXA *poxaIgnore, GEOM *pgeom);
-extern "C" int func_0019B0A8_19B110(void *, void *);
+extern "C" int FFilterObstructionPartner_19B110(void *, void *);
 extern "C" float GMeasureJumpRail__FP3MJRf_19B110(void *, float);
 extern "C" float GMeasureJumpTargetTime_19B110(void *, float);
 extern "C" float GMeasureJumpSpire_19B110(void *, float);
@@ -2579,7 +2579,7 @@ extern "C" void JtbsChooseJtLanding(JMP *pjmp, LO *ploForce)
                 apoxa[1] = g_2f7900->poxa;
                 filter.coxa = 2;
                 filter.apoxa = apoxa;
-                if (FFindJtObstruction_19B110(pjmp, dt, func_0019B0A8_19B110, &filter, posJt.q, vLaunch.q, posAim.q, vAim.q, 0))
+                if (FFindJtObstruction_19B110(pjmp, dt, FFilterObstructionPartner_19B110, &filter, posJt.q, vLaunch.q, posAim.q, vAim.q, 0))
                     goto LCarryDone;
             }
             posAimBest = posAim;
@@ -2917,7 +2917,7 @@ extern "C" void bevy_player_19c828(JMP *pjmp) {
     SetJmpBodyState(pjmp, 4, 0);
 }
 
-extern "C" void *func_0019C870(JMP *pjmp, int *pgrf)
+extern "C" void *PasegJmpBase(JMP *pjmp, int *pgrf)
 {
     void *result;
     switch (pjmp->state) {

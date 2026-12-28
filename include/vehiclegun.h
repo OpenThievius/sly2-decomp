@@ -17,7 +17,7 @@ struct VEHICLEGUN {
     /* 0x10 */ VEHICLE *pvehicle; /* readers: FVehicleGunHasAmmo, SpendVehicleGunAmmo (its ammunition slot) */
     union {
         /* 0x14 */ u8 field_0x14[0x4]; /* CopyVehicleGun copies from here on (0x9C bytes in all) */
-        /* 0x14 */ s32 oid;            /* the same word: the id AddVehicleGun is given and func_001D3FA8 finds the gun by */
+        /* 0x14 */ s32 oid;            /* the same word: the id AddVehicleGun is given and PgunFindVehicleGun finds the gun by */
     };
     /* 0x18 */ s32 oidSm;         /* PostVehicleLoad */
     /* 0x1C */ struct SM *psm;    /* PostVehicleLoad: the object oidSm names */
@@ -52,7 +52,7 @@ struct VEHICLEGUN {
     /* 0x74 */ f32 rad;          /* UpdateVehicle: the elevation it aims at */
     /* 0x78 */ f32 speed;        /* and the shot's speed */
     /* 0x7C */ f32 sStandoff;   /* UpdateVehicleAi: how far from its target it circles */
-    /* 0x80 */ s32 mode;        /* func_001D2240 passes over a gun whose mode is 4; UpdateVehicleAi: how to approach the target with it */
+    /* 0x80 */ s32 mode;        /* PgunFindActiveVehicleGun passes over a gun whose mode is 4; UpdateVehicleAi: how to approach the target with it */
     /* 0x84 */ struct LO *ploZone; /* UpdateVehicleAi: it fires only at a target in this volume, when set */
     /* 0x88 */ struct LM lmEngage; /* UpdateVehicleAi: the distances it starts to fight at */
     /* 0x90 */ struct LM lmKeep;   /* and stays in the fight at */

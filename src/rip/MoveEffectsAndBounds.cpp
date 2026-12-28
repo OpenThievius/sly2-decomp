@@ -52,7 +52,7 @@ extern "C" void MoveEffectsAndBounds(RIPG *owner)
         StoreLaneXWordMoved(&owner->boundsRadius, SqrtX(SquaredLength(VectorSub(center, boxHigh))));
         owner->boundsCenter = center;
         box[2].q = center;
-        func_001F4B58(owner);
+        QueueSoOxaRecalc(owner);
     }
     PopDli(&iterator);
 }

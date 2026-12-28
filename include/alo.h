@@ -13,7 +13,7 @@
 
 struct ALOSFX {
     u8 unknown_0x0[0x108];
-    /* 0x108 */ s32 field_0x108; /* EnsureAloSfx: the block is initialised (func_001CC2E8) while it is 0 */
+    /* 0x108 */ s32 field_0x108; /* EnsureAloSfx: the block is initialised (Carry_UpdateReach) while it is 0 */
 };
 
 #ifdef __cplusplus

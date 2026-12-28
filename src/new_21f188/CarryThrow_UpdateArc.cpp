@@ -27,7 +27,7 @@ int func_0021FB18(OXA *, GEOM *);
 int PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int, QW, QW, int, int, LSG *);
 int CSolveQuadratic__FfffPf(float, float, float, float *);
 MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW, QW);
-void func_0021C5F8(void *, QW);
+void SetFragileNodeCenters(void *, QW);
 QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 float atan2f(float, float);
 float RadYawSo(struct SO *pso);
@@ -169,7 +169,7 @@ extern "C" void CarryThrow_UpdateArc(CARRYTHROW *pcarry, int fLimitRate)
             ppoint->field_0x8 = 0;
             ppoint->mat = mat;
         }
-        func_0021C5F8(pcarry->ploDisplay, posLaunch);
+        SetFragileNodeCenters(pcarry->ploDisplay, posLaunch);
     }
 
     VECTORQW offset;

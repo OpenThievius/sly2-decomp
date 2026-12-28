@@ -9,7 +9,7 @@ extern "C" int FJmpAllowsGadget(JMP *pjmp, int gadget);
 struct ATTACH;
 extern "C" int FAttachAllowsGadget(ATTACH *pattach, int gadget);
 struct JTPIPE;
-extern "C" int func_0019EEF0(JTPIPE *ppipe, int gadget);
+extern "C" int FPipeAllowsGadget(JTPIPE *ppipe, int gadget);
 struct BASIC;
 extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 extern "C" int FActiveCplcy(void *);
@@ -35,7 +35,7 @@ extern "C" int FMurrayCanUseGadget(MURRAY *pmurray, int gadget)
         allowed = FAttachAllowsGadget((ATTACH *)pmurray->PvAttach(), gadget);
         break;
     case MURRAYS_Pipe:
-        allowed = func_0019EEF0((JTPIPE *)pmurray->PvPipe(), gadget);
+        allowed = FPipeAllowsGadget((JTPIPE *)pmurray->PvPipe(), gadget);
         break;
     default:
         return 0;

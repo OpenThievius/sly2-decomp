@@ -19,7 +19,7 @@
 #include "plane.h"
 
 /* sets the three points of his own frame that UpdateJtSurfaceWalk puts onto the surface */
-extern "C" void func_00185E30(SLY *psly, QW pos0, QW pos1, QW pos2)
+extern "C" void SetJtSurfaceProbes(SLY *psly, QW pos0, QW pos1, QW pos2)
 {
     *(QW *)&psly->aposSurfaceCheck[0] = pos0;
     *(QW *)&psly->aposSurfaceCheck[1] = pos1;
@@ -51,11 +51,11 @@ extern "C" void SmoothMatrix(MATRIX3Q *pmat, MATRIX3Q *pmatGoal, SMP *psmp, MATR
 
 extern "C" QW ApproachPointWithRamp(float dt, QW current, QW goal, SMP *smoothing, QW *velocityOut);
 
-extern "C" void func_001856B8(LO *pspire, PLANELIST *plist);
+extern "C" void Spire_ClearPlaneList(LO *pspire, PLANELIST *plist);
 
-extern "C" void func_001856C0(LO *pspire, PLANELIST *plist, int cpos, QW *aposCheck, SMP *psmp, float radius);
+extern "C" void Spire_AddEdgePlanes(LO *pspire, PLANELIST *plist, int cpos, QW *aposCheck, SMP *psmp, float radius);
 
-extern "C" QW func_00185A80(LO *pspire, PLANELIST *plist, QW velocity);
+extern "C" QW PosPushOutOfPlanes(LO *pspire, PLANELIST *plist, QW velocity);
 
 extern "C" void SetJtState(SLY *, int, int);
 
@@ -160,8 +160,8 @@ extern "C" void UpdateJtSurfaceWalk(SLY *psly)
     VECTOR aposCheck[3];
     for (ipos = 0; ipos < 3; ipos++)
         PosFromFrame((QW *)&aposCheck[ipos], (QW *)&psly->aposSurfaceCheck[ipos], psly->matHeading, posGoal);
-    func_001856B8(psly->field_0x1F18, &planes);
-    func_001856C0(psly->field_0x1F18, &planes, 3, (QW *)aposCheck, &D_002BE940, 10.0f);
+    Spire_ClearPlaneList(psly->field_0x1F18, &planes);
+    Spire_AddEdgePlanes(psly->field_0x1F18, &planes, 3, (QW *)aposCheck, &D_002BE940, 10.0f);
     if (psly->pjoy->uStick > 0.0f) {
         VECTORQUAD stick;
         SetVector(&stick.v, 0.0f, -psly->pjoy->xLeft, psly->pjoy->yLeft);
@@ -177,7 +177,7 @@ extern "C" void UpdateJtSurfaceWalk(SLY *psly)
     if (planes.cplane > 0) {
         QW minusOne = VectorHolderMoveFloat(-1.0f).m_q;
         QW velocityWorld = Rotate(Scale(psly->velGoal, VU_VALUE(minusOne)), psly->matHeading);
-        QW velocityHeld = func_00185A80(psly->field_0x1F18, &planes, velocityWorld);
+        QW velocityHeld = PosPushOutOfPlanes(psly->field_0x1F18, &planes, velocityWorld);
         MATRIX3Q inverse;
         InvertMatrix3(&inverse, &psly->matHeading);
         psly->velGoal = Rotate(Scale(velocityHeld, VU_VALUE(minusOne)), inverse);

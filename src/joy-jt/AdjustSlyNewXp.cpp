@@ -10,7 +10,7 @@ extern "C" {
 void AdjustStepNewXp(STEP *, XP *, int);
 void AdjustJtZapNewXp(void *, XP *, int);
 void func_001374E0(void *, XP *, int);
-void func_0019E9C8(void *, XP *, int);
+void AdjustJtPipeNewXp(void *, XP *, int);
 extern float D_002BF298;
 extern float D_002BF29C;
 }
@@ -19,7 +19,7 @@ extern "C" void AdjustSlyNewXp(SLY *sly, XP *pxp, int iside)
     AdjustStepNewXp(sly, pxp, iside);
     switch (sly->jts) {
     case 8:
-        func_0019E9C8(sly->PvPipe(), pxp, iside);
+        AdjustJtPipeNewXp(sly->PvPipe(), pxp, iside);
         break;
     case 7:
         if (pxp->kind == 0xE && sly->attachKind == 3 && ((ATTACHCRV *)sly->field_0x4D4)->field_0x1BC != 0) {

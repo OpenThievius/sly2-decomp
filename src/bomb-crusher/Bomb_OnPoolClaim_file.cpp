@@ -22,10 +22,10 @@ extern "C" void SetSoNoXpsAll(SO *pso, s32 fNoXps);
 struct LO;
 extern "C" void AttachLo(LO *plo, LO *ploParent, int grf);
 
-extern "C" void func_001CB518(SO *so, void *pool);
+extern "C" void SO_OnPoolClaim(SO *so, void *pool);
 
 extern "C" void Bomb_OnPoolClaim(BOMB *bomb, void *pool) {
-    func_001CB518(bomb, pool);
+    SO_OnPoolClaim(bomb, pool);
     bomb->field_0x174 = 0;
     bomb->tDetonate = 3.4028235e38f;
     InferExpl(bomb, bomb);
@@ -99,6 +99,6 @@ void bomb__static_initialization_and_destruction_0(s32 initialize, s32 priority)
 
 void bomb__static_initialization_and_destruction_0(s32, s32);
 
-extern "C" void func_0013BDD0(void) {
+extern "C" void bomb__static_initialization_and_destruction_0_thunk(void) {
     bomb__static_initialization_and_destruction_0(1, 0xFFFF);
 }

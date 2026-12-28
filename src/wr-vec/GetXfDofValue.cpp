@@ -4,7 +4,7 @@
 #include "xf.h"
 #include "vectorquad.h"
 extern "C" QW DecomposeRotateMatrixEuler(MATRIX3 *pmat);
-/* Reads the value of the transform's degree of freedom (XF::dof) out of a matrix; a dof that has none returns no defined value. */
+/* Reads the value of the transform's degree of freedom (XF::dof) out of a matrix; `result` is returned for a dof that has none. */
 extern "C" QW GetXfDofValue(XF *pxf, float *mat) {
     QW result; // steered: retail leaves the result register unset for a dof with no value; honest best 3
     VECTORQUAD frame;

@@ -23,7 +23,7 @@ struct VOLUMEGEOM {
     void *averts;
 };
 
-/* A volume with a BSP tree, an XFM: LoadVolumeFromBrx reads it, FVolumeContainsPoint and func_00227D20 test a point and a sphere against it. */
+/* A volume with a BSP tree, an XFM: LoadVolumeFromBrx reads it, FVolumeContainsPoint and FVolumeIntersectsSphere test a point and a sphere against it. */
 struct VOLUME : XFM {
     /* 0xE0 */ u8 unknown_0xE0[0x4];
     /* 0xE4 */ s32 cnode;
@@ -85,7 +85,7 @@ extern "C" void *AllocateBackMemory(ALLOCREQ *);
 
 extern "C" s32 PruneBsp__FP3BSPP6VECTORfPP3BSP(BSP *pbsp, BSP *pbspMax, QW pos, float radius, s32 *pcbspLeft, BSP **ppbspNext);
 
-extern "C" int func_00227D20(VOLUME *pvolume, QW pos, float radius)
+extern "C" int FVolumeIntersectsSphere(VOLUME *pvolume, QW pos, float radius)
 {
     if (radius <= 1.0f) {
         return FVolumeContainsPoint(pvolume, pos);

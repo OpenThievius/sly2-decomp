@@ -44,13 +44,13 @@ extern "C" void AppendPloarray(PLOARRAY *pploarray, int cplo, LO **aplo)
 
 extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
-extern "C" void func_0013F990(LO *plo, int nLayer)
+extern "C" void SetLoLayer(LO *plo, int nLayer)
 {
     u64 bits = (u64)(nLayer & 0xf) << 0x30;
     plo->grfo = (plo->grfo & 0xfff0ffffffffffffUL) | bits;
     if (FIsBasicDerivedFrom(plo, CID_SO)) {
         for (LO *ploChild = (LO *)((SO *)plo)->dlChild.head; ploChild != 0; ploChild = ploChild->ploNext)
-            func_0013F990(ploChild, nLayer);
+            SetLoLayer(ploChild, nLayer);
     }
 }
 
@@ -59,14 +59,14 @@ struct PLOSINK { void *vtable; int nLayer; int cloneid; };
 
 extern "C" void AttachLo(LO *plo, LO *ploParent, int grf);
 
-extern "C" void func_0013F990_13FA30(LO *, int);
+extern "C" void SetLoLayer_13FA30(LO *, int);
 
 void AddPlosToSink(PLOSINK *psink, int cplo, LO **aplo)
 {
     for (int i = 0; i < cplo; i++) {
         LO *plo = aplo[i];
         AttachLo(plo, 0, 0);
-        func_0013F990_13FA30(plo, psink->nLayer);
+        SetLoLayer_13FA30(plo, psink->nLayer);
         if (psink->cloneid != -1) {
             plo->SetCloneId(psink->cloneid, 1);
         }
@@ -104,7 +104,7 @@ extern "C" LO *PloNew(int cid, SO *paloParent, int oid, int isplice);
 
 extern "C" int IsCurrentLevelListed(int c, short *aid);
 
-extern "C" void func_001C9B08(SW *psw, void *paloParent, int cid, int oid, int isplice, void *pbis, CPloSink *psink);
+extern "C" void LoadCloneObjectFromBrx(SW *psw, void *paloParent, int cid, int oid, int isplice, void *pbis, CPloSink *psink);
 
 extern "C" SW g_sw;
 
@@ -166,7 +166,7 @@ extern "C" void LoadSwObjectsFromBrx(LO *ploParent, BufferedStream *pbis, CPloSi
             goto skip;
         }
         if (FIsCidDerivedFrom(cid, 6)) {
-            func_001C9B08(&g_sw, ploParent, cid, oid, isplice, pbis, psink);
+            LoadCloneObjectFromBrx(&g_sw, ploParent, cid, oid, isplice, pbis, psink);
         } else {
             LO *plo = PloNew(cid, (SO *)ploParent, oid, isplice);
             plo->LoadFromBrx(pbis);

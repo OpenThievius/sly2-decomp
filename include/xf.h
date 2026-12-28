@@ -20,18 +20,18 @@ struct XFMIRROR;
 struct XF {
     /* 0x00 */ struct MATRIX4 mat;      /* row 3: the position */
     /* 0x40 */ struct MATRIX4 matWorld; /* row 3: the world position */
-    /* 0x80 to 0x8C: two values and a pointer to each; func_0012B520 sets them (0, 1.0, &tMin, &tMax), func_00231220
+    /* 0x80 to 0x8C: two values and a pointer to each; SetAcrcXfSegment sets them (0, 1.0, &tMin, &tMax), CloneXfmXfRef
        re-points 0x88 and 0x8C at the copy's own 0x80 and 0x84 when it clones an XF (0x100-byte pool entries). */
-    /* 0x80 */ f32 tMin;               /* func_0012B520 (0), SeekAsega, SetAsegblIpasegDominant: a float range with tMax */
-    /* 0x84 */ f32 tMax;               /* func_0012B520 (1.0), SeekAsega, SetAsegblIpasegDominant */
-    /* 0x88 */ f32 *ptMin;             /* func_0012B520 points it at tMin; SeekAsega reads the value it points at */
-    /* 0x8C */ f32 *ptMax;             /* func_0012B520 points it at tMax; SetAsegblIpasegDominant redirects both */
-    /* 0x90 */ struct ACT *pactFirst;  /* the acts on this transform: InsertXfAct, RemoveXfAct, ResortXfActList, func_001F8910 */
-    /* 0x94 */ s32 dof;                /* PchnFindAseg (an XF from SO's slot 51), func_00131B60 */
-    /* 0x98 */ s16 kind;               /* func_001F4898, func_001F4930, ProjectSoTransform, func_001F8F80 (FXfKind* tests) */
+    /* 0x80 */ f32 tMin;               /* SetAcrcXfSegment (0), SeekAsega, SetAsegblIpasegDominant: a float range with tMax */
+    /* 0x84 */ f32 tMax;               /* SetAcrcXfSegment (1.0), SeekAsega, SetAsegblIpasegDominant */
+    /* 0x88 */ f32 *ptMin;             /* SetAcrcXfSegment points it at tMin; SeekAsega reads the value it points at */
+    /* 0x8C */ f32 *ptMax;             /* SetAcrcXfSegment points it at tMax; SetAsegblIpasegDominant redirects both */
+    /* 0x90 */ struct ACT *pactFirst;  /* the acts on this transform: InsertXfAct, RemoveXfAct, ResortXfActList, XfRef_PactUpdate */
+    /* 0x94 */ s32 dof;                /* PchnFindAseg (an XF from SO's slot 51), DemoteAsegaXfActs */
+    /* 0x98 */ s16 kind;               /* SetSoVelocityLocal, SetSoAngularVelocityLocal, ProjectSoTransform, SolveSwGroups (FXfKind* tests) */
     /* 0x9A */ s16 sub;                /* SleepXf */
-    /* 0x9C */ s32 id;                 /* func_00131B60 */
-    /* 0xA0 */ struct XF *pxfParent;   /* TranslateSoToPos, Carry_PutDown, func_001F4898, func_001F4930 */
+    /* 0x9C */ s32 id;                 /* DemoteAsegaXfActs */
+    /* 0xA0 */ struct XF *pxfParent;   /* TranslateSoToPos, Carry_PutDown, SetSoVelocityLocal, SetSoAngularVelocityLocal */
     /* 0xA4 */ s32 generation;         /* TranslateSoToPos, UpdateXfmMatWorld */
     /* 0xA8: by kind. A moving XF keeps when it arrives (GetActvalPositionGoal reads it, Keypad_SetCellState sets it); a mirrored
        one keeps its mirror (LoadXfMirrors). All three reach a certain XF (ACT::pxf, SetXfKind's argument). */
@@ -40,14 +40,14 @@ struct XF {
         struct XFMIRROR *pxfmirror;
         struct XF *pxfSource;       /* LoadAloFromBrx: kinds 8 and 14 keep the transform they mirror (its position negated) */
     };
-    /* 0xAC */ u16 limitLo;            /* thousandths: func_001F87A0, func_001F8870 read it (lhu, times 0.001), func_001F87C8, func_001F8898 store
+    /* 0xAC */ u16 limitLo;            /* thousandths: GetXfRefLimitLo, func_001F8870 read it (lhu, times 0.001), SetXfRefLimitLo, func_001F8898 store
                                           it and wake the XF; LoadAloFromBrx stores it (1000 when the record has none) */
-    /* 0xAE */ u16 limitHi;            /* the same: func_001F8808 reads it, func_001F8830 stores it */
-    /* 0xB0 */ QW vel;                 /* func_001F4898, func_001F4930, ProjectSoTransform, GetActvalPositionGoal */
-    /* 0xC0 */ QW posGoal;             /* GetActPositionGoal, func_0012DFE0, Keypad_SetCellState */
+    /* 0xAE */ u16 limitHi;            /* the same: GetXfRefLimitHi reads it, SetXfRefLimitHi stores it */
+    /* 0xB0 */ QW vel;                 /* SetSoVelocityLocal, SetSoAngularVelocityLocal, ProjectSoTransform, GetActvalPositionGoal */
+    /* 0xC0 */ QW posGoal;             /* GetActPositionGoal, GetActrelPositionGoal, Keypad_SetCellState */
     /* 0xD0 */ QW velGoal;             /* GetActPositionGoal, Keypad_SetCellState (a tangent there) */
     /* 0xE0 */ QW field_0xE0;          /* LoadAloFromBrx (set to the first goal), SnapAsega (a bezier control point after velGoal); the acr
-                                          functions (func_0012B738, func_0012BBD0, func_0012C768) store a key's position here and compare
+                                          functions (SetAcrbXfSegment, SetAcrblXfSegment, SetAcrblAxisXfSegment) store a key's position here and compare
                                           posGoal with it */
     union {
         /* 0xF0 */ s32 accel[3];       /* ProjectSoTransform clears it for a dynamic kind (reached through SO::pxfLinear) */
@@ -66,7 +66,7 @@ typedef char check_XF_pxfParent[((unsigned int)&((struct XF *)0)->pxfParent == 0
 typedef char check_XF_vel[((unsigned int)&((struct XF *)0)->vel == 0xB0) ? 1 : -1];
 typedef char check_XF_tArrive[((unsigned int)&((struct XF *)0)->tArrive == 0xA8) ? 1 : -1];
 typedef char check_XF_posGoal[((unsigned int)&((struct XF *)0)->posGoal == 0xC0) ? 1 : -1];
-typedef char check_XF_size[(sizeof(struct XF) == 0x100) ? 1 : -1]; /* func_00131B60 walks ALO::axf in steps of 0x100 */
+typedef char check_XF_size[(sizeof(struct XF) == 0x100) ? 1 : -1]; /* DemoteAsegaXfActs walks ALO::axf in steps of 0x100 */
 typedef char check_XF_dof[((unsigned int)&((struct XF *)0)->dof == 0x94) ? 1 : -1];
 typedef char check_XF_accel[((unsigned int)&((struct XF *)0)->accel == 0xF0) ? 1 : -1];
 #endif

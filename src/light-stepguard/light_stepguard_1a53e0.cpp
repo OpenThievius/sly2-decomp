@@ -47,7 +47,7 @@ extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 extern "C" void RemoveSwRoot(SW *psw, DLE *proot);
 
 
-extern "C" void func_001A53E0(LO *lo) {
+extern "C" void FreeLoRoot(LO *lo) {
     char *pdlRootNext = &g_sw_dlRootNext; /* SW::dlRootNext */
     if (FFindDlEntry(pdlRootNext, lo->proot) != 0) {
         RemoveDlEntry((DL *)pdlRootNext, (void *)lo->proot);
@@ -63,7 +63,7 @@ extern "C" char B_003DD4A0;
 #define B_003DD4A0 (*(char *)&(*(SW *)&g_sw).field_0x10)
 #endif
 
-extern "C" void func_001A5448(char *self, char **first, char **second)
+extern "C" void GetLoChildDl(char *self, char **first, char **second)
 {
 #ifdef __mips__
     if (self) {
@@ -95,7 +95,7 @@ extern "C" void InsertDlEntryBefore_1A5478(void *, void *, void *);
 
 extern "C" void ReinsertSwRoot_1A5478(void *, sptr);
 
-extern "C" void func_00148300_1A5478(void *, void *);
+extern "C" void UpdateSwLoActive_1A5478(void *, void *);
 
 extern char g_sw;
 
@@ -106,7 +106,7 @@ extern "C" void AddLo(LO *plo)
     plo->grfo &= ~LO_GRFO_REMOVED;
     char *pdl;
     char **pfirst;
-    func_001A5448((char *)plo->psoParent, &pdl, (char **)&pfirst);
+    GetLoChildDl((char *)plo->psoParent, &pdl, (char **)&pfirst);
     if ((char *)plo == *pfirst) {
         *pfirst = (char *)plo->ploNext;
     } else {
@@ -127,7 +127,7 @@ extern "C" void AddLo(LO *plo)
     if (FIsLoInWorld_1A5478(plo) != 0) {
         plo->Slot23();
     } else if (plo->psoParent == 0) {
-        func_00148300_1A5478(&g_sw, plo);
+        UpdateSwLoActive_1A5478(&g_sw, plo);
     }
 }
 
@@ -139,7 +139,7 @@ extern "C" void AppendDlEntry(DL *pdl, void *pv);
 
 extern "C" void RemoveSwRoot_1A5630(void *, sptr);
 
-extern "C" void func_001A5448_1A5630(SO *, void **, void ***);
+extern "C" void GetLoChildDl_1A5630(SO *, void **, void ***);
 
 extern char g_sw_dlRootNext_1A5630;
 
@@ -159,7 +159,7 @@ extern "C" void RemoveLo(LO *plo)
     u64 active = (plo->grfo >> 60) & 1;
     DL *pdl;
     void **pfirst;
-    func_001A5448_1A5630(plo->psoParent, (void **)&pdl, &pfirst);
+    GetLoChildDl_1A5630(plo->psoParent, (void **)&pdl, &pfirst);
     RemoveDlEntry_1A5630(pdl, plo);
     AppendDlEntry(pdl, plo);
     if (*pfirst == 0)
@@ -178,13 +178,13 @@ extern "C" void RemoveLo(LO *plo)
 
 extern "C" void RemoveDlEntry_1A57A8(void *, LO *);
 
-extern "C" void func_001A5448_1A57A8(SO *, s8 *, LO ***);
+extern "C" void GetLoChildDl_1A57A8(SO *, s8 *, LO ***);
 
 struct LOLIST { void *pdl; LO **pploFirst; s32 unknown_0x8[2]; };
 
-extern "C" void func_001A57A8(LO *lo) {
+extern "C" void UnlinkLo(LO *lo) {
     LOLIST list;
-    func_001A5448_1A57A8(lo->psoParent, (s8 *)&list, &list.pploFirst);
+    GetLoChildDl_1A57A8(lo->psoParent, (s8 *)&list, &list.pploFirst);
     if (*list.pploFirst == lo) {
         *list.pploFirst = lo->ploNext;
     }
@@ -220,9 +220,9 @@ extern "C" void InsertDlEntryBefore(DL *pdl, void *pvBefore, void *pv);
 
 extern "C" void RemoveDlEntry_1A5900(void *, void *);
 
-extern "C" void func_00148300(SW *psw, LO *plo);
+extern "C" void UpdateSwLoActive(SW *psw, LO *plo);
 
-extern "C" void func_001A5448_1A5900(LO *, void **, LO ***);
+extern "C" void GetLoChildDl_1A5900(LO *, void **, LO ***);
 
 extern "C" char g_sw_1A5900;
 
@@ -240,8 +240,8 @@ void SetLoParent(LO *plo, LO *ploParent, void *pv, int grf) {
     if (ploParent == 0 || (int)(ploParent->grfo >> 60) & 1) {
         if ((grfo & LO_GRFO_REMOVED) == 0) newActive = 1;
     }
-    func_001A5448_1A5900(plo->psoParent, &oldList, &oldFirst);
-    func_001A5448_1A5900(ploParent, (void **)&newList, &newFirst);
+    GetLoChildDl_1A5900(plo->psoParent, &oldList, &oldFirst);
+    GetLoChildDl_1A5900(ploParent, (void **)&newList, &newFirst);
     if ((plo->grfo & LO_GRFO_REMOVED) != 0) {
         if (plo == *oldFirst) {
             *oldFirst = plo->ploNext;
@@ -280,23 +280,23 @@ void SetLoParent(LO *plo, LO *ploParent, void *pv, int grf) {
     if (FIsLoInWorld_1A5900(plo) != 0) {
         plo->Slot23();
     } else if (plo->psoParent == 0 && newActive != 0) {
-        func_00148300((SW *)&g_sw_1A5900, plo);
+        UpdateSwLoActive((SW *)&g_sw_1A5900, plo);
     }
 }
 
-extern "C" void func_001A53E0_1A5B80(LO *);
+extern "C" void FreeLoRoot_1A5B80(LO *);
 
-extern "C" void func_001A5B80(LO *plo, LO *ploChanged, SO *psoOldParent) {
+extern "C" void UpdateLoRoot(LO *plo, LO *ploChanged, SO *psoOldParent) {
     if (plo->psoParent != 0) {
         if ((ploChanged == plo) && (psoOldParent == 0)) {
-            func_001A53E0_1A5B80(plo);
+            FreeLoRoot_1A5B80(plo);
         }
         plo->proot = plo->psoParent->proot;
         return;
     }
     if (psoOldParent != 0) {
         plo->proot = 0;
-        func_001A53A0(plo);
+        EnsureLoRoot(plo);
     }
 }
 
@@ -323,14 +323,14 @@ void LoadLoFromBrx(LO *plo, BufferedStream *pbis) {
 }
 }
 
-void func_001A5D98(LO *plo);
+void FlushLoDeferredCallbacks(LO *plo);
 
 extern "C" void SetAloFreezeMode_1A5C48(LO *, int);
 
 extern "C" const float RO_FLT_002A6A40;
 
 extern "C" void PostLoLoad(LO *plo) {
-    func_001A5D98(plo);
+    FlushLoDeferredCallbacks(plo);
     plo->HandleSpliceEvent(0, 1, 0, 0, 0);
     CFrame *pframe = plo->pframe;
     if (pframe && pframe->PrefFindBinding(1, 1)) {
@@ -349,12 +349,12 @@ void func_001A5D08(LO *plo)
 }
 
 extern "C" {
-DCB *func_001A5D58_1A5D30(LO *);
+DCB *PdcbAllocLo_1A5D30(LO *);
 
 extern void func_001A5D08_1A5D30(LO *, void *);
 
 void DeferLoRemove(LO *plo) {
-    func_001A5D58_1A5D30(plo)->pfn = func_001A5D08_1A5D30;
+    PdcbAllocLo_1A5D30(plo)->pfn = func_001A5D08_1A5D30;
 }
 }
 
@@ -362,14 +362,14 @@ extern "C" DCB *PdcbAllocSw(SW *psw);
 
 extern "C" s32 g_sw_1A5D58;
 
-extern "C" DCB *func_001A5D58(LO *lo) {
+extern "C" DCB *PdcbAllocLo(LO *lo) {
     DCB *pdcb = PdcbAllocSw((SW *)&g_sw_1A5D58);
     pdcb->pdcbNext = lo->pdcb;
     lo->pdcb = pdcb;
     return pdcb;
 }
 
-void func_001A5D98(LO *plo)
+void FlushLoDeferredCallbacks(LO *plo)
 {
     DCB *apdcb[32];
     int cpdcb;
@@ -422,7 +422,7 @@ extern "C" void InvertMatrix4Affine(MATRIX4 *, MATRIX4 *);
 
 extern "C" void c1A5EE8__ml__FRC7MATRIX4T0(MATRIX4 *, const MATRIX4 *, const MATRIX4 *);
 
-extern "C" void func_001A5EE8(LO *lo, MATRIX4 *world, float uAlpha, float uAlphaOther)
+extern "C" void ApplyLoWorldMatrix(LO *lo, MATRIX4 *world, float uAlpha, float uAlphaOther)
 {
     MATRIX4 copy;
     MATRIX4 delta;
@@ -435,11 +435,11 @@ extern "C" void func_001A5EE8(LO *lo, MATRIX4 *world, float uAlpha, float uAlpha
     lo->Slot20(&copy, uAlpha, uAlphaOther, 0);
 }
 
-extern "C" void func_001A5EE8_1A5FB8(void *, MATRIX4 *, float, float);
+extern "C" void ApplyLoWorldMatrix_1A5FB8(void *, MATRIX4 *, float, float);
 
 extern "C" void *c1A5FB8__as__6VECTORG9VU_VECTOR(void *, QW);
 
-extern "C" void func_001A5FB8(LO *plo, QW posA, QW posB, float width, float g)
+extern "C" void OrientLoAlongSegment(LO *plo, QW posA, QW posB, float width, float g)
 {
     MATRIX3Q basis;
     QW diff = VectorSub(posB, posA);
@@ -462,7 +462,7 @@ extern "C" void func_001A5FB8(LO *plo, QW posA, QW posB, float width, float g)
         mat.mat[1][3] = 0.0f;
         mat.mat[0][3] = 0.0f;
         pmat->mat[3][3] = 1.0f;
-        func_001A5EE8_1A5FB8(plo, &mat, g, g);
+        ApplyLoWorldMatrix_1A5FB8(plo, &mat, g, g);
     }
 }
 
@@ -481,7 +481,7 @@ void func_001A6118(void) {
 extern "C" {
 extern s128 g_2a2dd0;
 
-s128 func_001A6120(void) {
+s128 VecLoVelocity(void) {
     return g_2a2dd0;
 }
 }
@@ -493,7 +493,7 @@ void func_001A6130(void) {
 }
 
 extern "C" {
-s128 func_001A6138(void) {
+s128 VecLoAngularVelocity(void) {
     return g_2a2dd0;
 }
 }
@@ -597,7 +597,7 @@ extern "C" QW GetLoEulerDegrees(LO *plo)
 
 extern "C" MATRIX3 *LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(MATRIX3 *pmatResult, QW eul);
 
-extern "C" void func_001A63B0(LO *plo, QW vec)
+extern "C" void SetLoEulerDegrees(LO *plo, QW vec)
 {
     struct { MATRIX3Q copy; QW angles; MATRIX3Q mat; } rotation; /* angles is never read */
     float x = LaneX(vec) * RADIANS_PER_DEGREE;
@@ -624,7 +624,7 @@ extern "C" GEOM *PpartFindAlo(SO *pso, int alo);
 
 extern "C" void HideSoGeom(SO *pso, GEOM *pgeom);
 
-extern "C" GLOBENTRY *func_001F5FF8(SO *pso, int oid);
+extern "C" GLOBENTRY *PglobiFindSo(SO *pso, int oid);
 
 extern "C" void HideAloGlob(SO *pso, s32 oid);
 
@@ -654,7 +654,7 @@ extern "C" void SetSoProperties(SO *pso, int cproperty, const SOPROPERTY *aprope
                     HideSoGeom(pso, pgeom);
             }
         } else if (pproperty->flags & 0x40) {
-            GLOBENTRY *pglob = func_001F5FF8(pso, pproperty->key);
+            GLOBENTRY *pglob = PglobiFindSo(pso, pproperty->key);
             if (pglob == 0) {
                 iproperty++;
             } else {
@@ -744,7 +744,7 @@ FRAMEPTR PframeClone(CFrame *pframe, LO *plo);
 void CFramePtr_Assign(struct CFrame **pptr, struct CFrame *frame);
 void CFrame_DeletingDestructor(CFrame *pframe, unsigned grf);
 struct FRAMENODE;
-void func_00259A88(FRAMENODE *pnode);
+void RelinkFrameNode(FRAMENODE *pnode);
 void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *preq, void *pvSrc);
 void ClearSle(void *psle);
 void ClearSl(SL *psl);
@@ -791,12 +791,12 @@ void CLo_Clone(LO *plo, LO *ploBase)
             SIDEBAGPTR sidebagptr = PsidebagClone((SIDEBAG *)ploBase->psidebag, plo);
             SidebagPtr_Assign((SIDEBAG **)&plo->psidebag, sidebagptr.psidebag);
         }
-        func_00258178((SIDEBAG *)plo->psidebag);
+        RelinkSidebagNode((SIDEBAG *)plo->psidebag);
     }
 
     if (ploBase->pframe != 0) {
         CFramePtr_Assign(&plo->pframe, PframeClone(ploBase->pframe, plo).pframe);
-        func_00259A88((FRAMENODE *)plo->pframe);
+        RelinkFrameNode((FRAMENODE *)plo->pframe);
     }
 
     plo->radius = ploBase->radius;
@@ -863,7 +863,7 @@ extern float g_xfIdentity[];
 extern "C" void *memset(void *, int, unsigned int);
 
 /* writes the identity matrix to pmat */
-float *func_001A6B30(int unused, float *pmat) {
+float *PxfLoIdentity(int unused, float *pmat) {
     if (pmat != 0) {
         memset(pmat, 0, sizeof(MATRIX4));
         pmat[15] = 1.0f;
@@ -901,7 +901,7 @@ extern "C" void ReinsertSwRoot(SW *psw, DLE *proot);
 
 extern "C" s32 g_sw_1A6C48;
 
-extern "C" void func_001A6C48(LO *lo, f32 value) {
+extern "C" void SetLoRadius(LO *lo, f32 value) {
     lo->radius = value;
     if (lo->psoParent == 0 && ((s32)(lo->grfo >> 0x3C) & 1)) {
         ReinsertSwRoot((SW *)&g_sw_1A6C48, (DLE *)lo->proot);
@@ -945,14 +945,14 @@ void SetLoGrfzon(LO *plo, int grf)
 }
 
 extern "C" {
-void func_001A6DC0(LO *lo, s8 value) {
+void LO_SetGrfzon(LO *lo, s8 value) {
     lo->grfoBytes.grfzon = value;
 }
 }
 
 extern "C" s32 SetLoGrfzon_1A6DC8(LO *, s32);
 
-extern "C" void func_001A6DC8(SO *lo, s32 value) {
+extern "C" void SetAloGrfzon(SO *lo, s32 value) {
     LO *child = (LO *)lo->dlChild.head;
     lo->grfoBytes.grfzon = value;
     for (; child != 0; child = child->ploNext) {

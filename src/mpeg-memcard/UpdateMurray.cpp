@@ -38,7 +38,7 @@ struct LOOKATGOAL;
 void SetAct1Target(LOOKATGOAL *plookat, QW pos);
 struct JT;
 int func_001430C8(JT *pjt);
-void func_001B90B8(MURRAY *pmurray);
+void MoveMurrayCharge(MURRAY *pmurray);
 QW VelLoFromAsega(float t, void *plo, ASEGA *asega);
 extern char g_sw;
 extern QW D_002C08F0;
@@ -87,7 +87,7 @@ extern "C" void UpdateMurray(MURRAY *pmurray, float dt)
         MoveMurrayAttack(pmurray);
         break;
     case 12:
-        func_001B90B8(pmurray);
+        MoveMurrayCharge(pmurray);
         break;
     case 17: {
         ASEGA *pasega = (ASEGA *)pmurray->field_0x1030;

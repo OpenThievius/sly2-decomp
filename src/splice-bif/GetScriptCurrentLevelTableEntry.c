@@ -1,10 +1,10 @@
 #include "cref.h"
 
-s32 func_00210A98();
+s32 IdWorldCurrentLevel();
 
-// Script built-in: func_00210A98's result, as an int.
+// Script built-in: IdWorldCurrentLevel's result, as an int.
 CRef *GetScriptCurrentLevelTableEntry(CRef *result) {
-    result->m_tag.m_n = func_00210A98();
+    result->m_tag.m_n = IdWorldCurrentLevel();
     result->m_tagk = TAGK_S32;
     return result;
 }

@@ -18,7 +18,7 @@ struct ExternalCommand {
 
 extern "C" {
 void FlushCache(int);
-void func_00231F38(void *, int);
+void snd_InitCommandBuffer(void *, int);
 void *memcpy(void *, const void *, unsigned int);
 int sceSifCallRpc(void *, int, int, void *, int, void *, int, int, int);
 int sceSifCheckStatRpc(void *);
@@ -43,7 +43,7 @@ void snd_SendIOPCommandNoWait(int command, int size, char *data, SoundCallback c
     int paused = 0;
 
     if (D_002C4684 == 0 && D_002C4640 == 0 && size == 0 && callback == 0) {
-        func_00231F38(B_00443840, 1);
+        snd_InitCommandBuffer(B_00443840, 1);
         while (sceSifCheckStatRpc(B_00443800) != 0) {
             if (D_002C46B8 == 0) {
                 printf(RO_002AA1C8);

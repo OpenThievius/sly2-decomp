@@ -4,7 +4,7 @@
 #define SLY2_NEW_1FBF20_API_H
 
 extern "C" {
-int func_001FD0C0(void *pmgr, unsigned index);
+int OidFromSmKind(void *pmgr, unsigned index);
 }
 
 #endif

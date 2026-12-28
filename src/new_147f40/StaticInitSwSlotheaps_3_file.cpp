@@ -24,11 +24,11 @@ extern "C" void AppendDlEntry(DL *pdl, void *pv);
 
 extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 
-extern "C" void func_00148300(SW *, LO *);
+extern "C" void UpdateSwLoActive(SW *, LO *);
 
 /* adds a root object to the world's active roots or takes it out: by its LOACTIVE kind always, never, or when the camera or the focus
    object is within its radius and the camera is in one of its zones */
-void func_00148300(SW *psw, LO *plo)
+void UpdateSwLoActive(SW *psw, LO *plo)
 {
     if (g_sw.pploPostLoadBegin != 0)
         return;

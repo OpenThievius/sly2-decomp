@@ -2,7 +2,7 @@
 #include "cref.h"
 #include "refsplice.h"
 struct BASIC;
-extern "C" void func_00170BE0(void *pscript, int oid);
+extern "C" void AddScriptTeleport(void *pscript, int oid);
 
 extern "C" CRef RefFunc170BE0(BASIC *object, int count, CRef *args)
 {
@@ -11,6 +11,6 @@ extern "C" CRef RefFunc170BE0(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(1, args, aotyp, &oid);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_00170BE0(object, oid);
+    AddScriptTeleport(object, oid);
     return ref;
 }

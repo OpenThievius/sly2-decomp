@@ -4,7 +4,7 @@
 
 #include "pmf.h"
 
-extern "C" void func_001D3FF0();
+extern "C" void CollectVehicleAmmo();
 
-// data-ok: typed from AdjustVehicleNewXp (a pointer to member function, non-virtual, func_001D3FF0), retail's bytes at 0X2A7840
-extern const PMF D_002A7840 = {0, -1, {func_001D3FF0}};
+// data-ok: typed from AdjustVehicleNewXp (a pointer to member function, non-virtual, CollectVehicleAmmo), retail's bytes at 0X2A7840
+extern const PMF D_002A7840 = {0, -1, {CollectVehicleAmmo}};

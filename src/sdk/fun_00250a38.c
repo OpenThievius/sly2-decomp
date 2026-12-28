@@ -3,8 +3,8 @@
 #include "mpeg.h"
 extern const char RO_STR_002AC598[];
 void _Error(MPEGDEC *decoder, const char *message);
-void func_00252548(void *destination, void *source);
-void func_00252458(void *destination, void *scratch, void *source);
+void CopyMpegBlock(void *destination, void *source);
+void AddMpegBlock(void *destination, void *scratch, void *source);
 
 void func_00250A38(MPEGDEC *decoder, int index) {
     int blockIndex;
@@ -18,10 +18,10 @@ void func_00250A38(MPEGDEC *decoder, int index) {
         _Error(decoder, RO_STR_002AC598);
     }
     if (decoder->buffers[index].intra) {
-        func_00252548(decoder->buffers[index].destination, decoder->buffers[index].coefficients);
+        CopyMpegBlock(decoder->buffers[index].destination, decoder->buffers[index].coefficients);
     } else if (decoder->buffers[index].noCoefficients) {
-        func_00252548(decoder->buffers[index].destination, decoder->output);
+        CopyMpegBlock(decoder->buffers[index].destination, decoder->output);
     } else {
-        func_00252458(decoder->buffers[index].destination, decoder->output, decoder->buffers[index].coefficients);
+        AddMpegBlock(decoder->buffers[index].destination, decoder->output, decoder->buffers[index].coefficients);
     }
 }

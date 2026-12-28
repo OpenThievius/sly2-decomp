@@ -31,7 +31,7 @@ void bevy_player_p18_gadget_glide_steer(JMPSTEER *pjmp);
 void UpdateAttachMotion(ATTACH *pattach);
 void bevy_player_p25_137218(struct JTHOLDER *pholder);
 void SetJtGoalVelocityFromStick(SLY *psly, BLENDENTRY *aent, void *pactive, float radStick, float uStick);
-void func_0018B460(SLY *);
+void UpdateJtFocusLook(SLY *);
 void SetRunBlendU(RUNBL *prunbl, float u);
 struct STEP;
 void SetStepRadTarget(STEP *pstep, float rad);
@@ -110,7 +110,7 @@ extern "C" void bevy_player_input_from_pad_cm(SLY *psly)
         SetJtGoalVelocityFromStick(psly, (BLENDENTRY *)psly->blendB, psly->field_0x1BC0, psly->pjoy->radStick, psly->pjoy->uStick);
         break;
     case 11:
-        func_0018B460(psly);
+        UpdateJtFocusLook(psly);
         break;
     case 12:
         SetRunBlendU((RUNBL *)psly->PvPart1C30(), psly->pjoy->uStick);

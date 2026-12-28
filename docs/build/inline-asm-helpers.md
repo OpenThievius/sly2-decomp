@@ -100,12 +100,12 @@ register pins. Plain C gives none of these instructions: a vector returned by va
 | Function | Special | Before | Pilot | What is left |
 | :--- | :--- | ---: | ---: | :--- |
 | `func_001430C8` | `prot3w` | (none) | **0** | |
-| `func_00252608` (SDK) | `sync` | (none) | 0 instructions, 2 link words | a data symbol (`D_451E80`) missing from `symbol_addrs.txt`; needs the Sony compiler (not in `sony_gcc29.txt`) |
+| `StartMotionDma` (SDK) | `sync` | (none) | 0 instructions, 2 link words | a data symbol (`D_451E80`) missing from `symbol_addrs.txt`; needs the Sony compiler (not in `sony_gcc29.txt`) |
 | `UpdateRootSprite` | `prot3w` | 2 | 2 | one scheduling swap; the `prot3w` sits right only with a `"memory"` clobber (4 without) |
 | `UpdateGuardDamage` | `pextuw` | 75 | 2 | two instructions in the wrong order (the combined lane helper keeps `pextuw` and `mtc1` together) |
 | `FJtLandsWithin` | `pextuw` | 33 | 7 | FP register choice of a constant and the lane |
 | `Mount_Update` | `pextlw`, `pcpyld` | 59 | 23 | scheduling, two `mfc1` the compiler merges |
-| `func_001C0B50` | `pextuw` | (none) | 28 | loop shape, register allocation |
+| `FSnapPosToPathzone` | `pextuw` | (none) | 28 | loop shape, register allocation |
 | `UpdateJtWater` | `pextuw` | 51 | 33 | loop-invariant registers, one extra move |
 | `bevy_physics_motor_2048c8` | `pextuw` | 72 | 57 | register allocation, loop strength reduction |
 | `PredictAsegEffect` | `lqc2`, `vadd`, `sqc2` | 132 | 80 | frame size (two spilled addresses), register allocation |
@@ -123,7 +123,7 @@ Findings:
   `JoinLowDoublewords` (`pcpyld`), `VectorAdd` (`vadd.xyzw`, `"j"` operands, the VU0 flag), `MemoryBarrier` (`sync`, volatile).
 - Rulings a rule change would need: whether a `"memory"` clobber on a non-`sync` helper is allowed (it acts as a barrier); whether
   `sync`/`ei` helpers may be volatile.
-- Side findings: `po.h` slot 76 (`FInvulnerable`) takes an `int` argument retail passes; `func_00252608` belongs on the Sony compiler list.
+- Side findings: `po.h` slot 76 (`FInvulnerable`) takes an `int` argument retail passes; `StartMotionDma` belongs on the Sony compiler list.
 
 ## Matching waves (2026-11-11)
 
@@ -132,7 +132,7 @@ Findings:
 - VU0 functions up to 1,000 bytes (wave 2): 8 matched; `VectorSub` and `SquaredLength` (the ACC chain) moved from the drafts into
   include/vu0inline.h. A function using the VU0 helpers is listed in config/us/vu0_regs.txt; inside a whole file the flag becomes the
   file's (its start is listed) when the whole file proves with it (`make_whole_files.py --land`). Two VU0 matches wait on their whole
-  file's merge (`func_00155D90` in a C file that cannot include the C++ class headers; `GetSeqnodeObjectPosRad`, a callee declared with
+  file's merge (`GoalPostWatch_Update` in a C file that cannot include the C++ class headers; `GetSeqnodeObjectPosRad`, a callee declared with
   another argument type).
 - Lane helpers whose float stays in a general register (`LaneZInGeneralRegister`: `pextuw` only; `LaneYInGeneralRegister`:
   `prot3w` only): GCC then emits the `mtc1` itself and schedules it by its latency, which settled the near misses that stopped on
@@ -276,8 +276,8 @@ With plain `"r"` (or `VectorHolderFromWord(*(u32 *)&x)`) expand gives the input 
 must come by reference: by value it is a pseudo before the asm sees it. One instruction, no register pin, no `"memory"` clobber, no `volatile`;
 the precedents are `LaneXMoved`'s `"*r"` input and `VectorHolderLoadWord`'s `"=*r"` output (constraint letters that change what reload does).
 
-Measured (2026-12-10) on two functions to 0, both landed: `func_0019EA00` 3 to 0 (control: the same by-reference helper with `"r"` scores 7)
-and `func_00209618` 2 to 0 (the scale is a `VectorHolder` local assigned from the helper and then from `VectorHolderFromFloat(-1.0f)`; calling
+Measured (2026-12-10) on two functions to 0, both landed: `GetJtPipeCpdefi` 3 to 0 (control: the same by-reference helper with `"r"` scores 7)
+and `ApplyAnimrefMotion` 2 to 0 (the scale is a `VectorHolder` local assigned from the helper and then from `VectorHolderFromFloat(-1.0f)`; calling
 the helper beside a separate scale local adds a second 16-byte holder slot, frame 0x70 against retail's 0x60). The other sites, whose remaining
 differences are other ties: `0x20B868` 5 to 2 (a delay-slot scheduling tie), `0x190C58` 12 to 10, `0x224380` 2 to 5 (the site is fixed, three
 scheduling words appear), `0x20CB28` 19 to 20, `0x138970` 39 (both sites now retail's), `0x138660` 50 (`lw $s2,0($s2)` where retail has `$s3`,
@@ -341,7 +341,7 @@ were added on 2026-12-24 with one user each, as lane variants of a shared helper
   `AddGadgetBurstWkr` 8 to 0, `UpdateVehicleAi` 10 to 0, `CposFindPath` 6 to 0.
 - `InterleaveRows3` and `JoinColumns3` (`include/ps2inline.h`): the two MMI blocks of a 3x3 transpose.
 - `DotProductSharingOnes`: `DotProduct` with no early clobber on its vector of ones, `FindCrvClosestPointAll` 2 to
-  0. `DotProduct` keeps the clobber: `func_001F9240` scores 4 without it.
+  0. `DotProduct` keeps the clobber: `PrepareSwGroup` scores 4 without it.
 - `vcallms` and `cfc2.i` with register variables: `0x1664A0`, `0x1684D0` and `0x22FAA0` were added to
   `RenderGlobsetTree` (exceptions.md). This replaces the "ruled for `RenderGlobsetTree` only" line above.
 
@@ -354,8 +354,8 @@ Each has a host form beside it and no register pin, `volatile` or `"memory"` clo
 - `VectorOnes()` and `SphereMacFlags(...)` (`include/vu0inline.h`): `vmaxw.xyzw` of `$vf0` w, and four planes against one sphere
   through ACC, ending in the `cfc2.ni` read of the MAC flags (`FInsideCmFrustrum` 0x14F850). Pass the point and radius directly:
   through `VectorFromQuad` it scores 10.
-- `VectorHolderFromFloats3(x, y, z)` (`include/vu0inline.h`): the block of `VectorFromFloats3` writing a holder (`func_001F4A80`).
-  Since 2026-12-23 the second register of `VectorFromFloats3` is a `QW` output, not a `u32` (`func_001C84D8`, `UpdateVehicle`); this one keeps `u32`.
+- `VectorHolderFromFloats3(x, y, z)` (`include/vu0inline.h`): the block of `VectorFromFloats3` writing a holder (`MatchSoXfMotion`).
+  Since 2026-12-23 the second register of `VectorFromFloats3` is a `QW` output, not a `u32` (`UpdateKeypadInput`, `UpdateVehicle`); this one keeps `u32`.
 - `TransformRows3(const MATRIX3Q &, const MATRIX3Q &)` (`include/vu0class.h`, C++): three `vmulax`/`vmadday`/`vmaddz` rows of a
-  returned matrix (`func_001801B8`). The rows of `second` are read into locals first (`func_0022FD38`).
+  returned matrix (`SoHitTurner_Update`). The rows of `second` are read into locals first (`func_0022FD38`).
 - `SplatLowWord(QW)` (`include/ps2inline.h`): two `pextlw`, word 0 into all four words (`func_00225300`).

@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 extern "C" {
 typedef struct { int a, b, c, d, e, f, g, h; } fp;
-extern fp* func_0023D508(fp*, fp*, fp*);
-extern void func_0023D468(double*, fp*);
-extern double func_0023D338(fp*);
+extern fp* _fpadd_parts(fp*, fp*, fp*);
+extern void __unpack_d(double*, fp*);
+extern double __pack_d(fp*);
 double __adddf3(double a, double b)
 {
     fp x, y, z;
-    func_0023D468(&a, &x);
-    func_0023D468(&b, &y);
-    return func_0023D338(func_0023D508(&x, &y, &z));
+    __unpack_d(&a, &x);
+    __unpack_d(&b, &y);
+    return __pack_d(_fpadd_parts(&x, &y, &z));
 }
 }

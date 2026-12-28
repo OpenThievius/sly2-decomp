@@ -3,7 +3,7 @@
 // listed in config/us/data_files.tsv (link_image.py links it at its address and checks the bytes).
 
 extern char D_002BAB10[];
-extern "C" void func_00112BB0();
+extern "C" void NewGuardRespawner();
 
 // data-ok: retail's bytes at 0X2BB4AC
-void *D_002BB4AC[5] = {(void *)D_002BAB10, (void *)125, (void *)126, (void *)96, (void *)func_00112BB0};
+void *D_002BB4AC[5] = {(void *)D_002BAB10, (void *)125, (void *)126, (void *)96, (void *)NewGuardRespawner};

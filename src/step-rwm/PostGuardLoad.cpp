@@ -15,9 +15,9 @@ void SetStepGravityRatio__FP4STEPf(STEP *step, float ratio);
 void BindGuardAnimrefs(STEPGUARD *);
 void ResolveGuardAimObjects(STEPGUARD *);
 extern "C" void *__builtin_new(unsigned int);
-void func_0020CE28(void *, STEPGUARD *);
+void InitFallCheck(void *, STEPGUARD *);
 struct GUARDDAMAGE;
-void func_0020D1B0(GUARDDAMAGE *pdamage, STEPGUARD *pguard);
+void InitGuardDamage(GUARDDAMAGE *pdamage, STEPGUARD *pguard);
 void QueueSwCallback(void *, STEPGUARD *, PMFARG, int);
 LO *PloNew(int cid, SO *paloParent, int oid, int isplice);
 struct SCRIPT;
@@ -42,10 +42,10 @@ extern "C" void PostGuardLoad(STEPGUARD *guard)
     ResolveGuardAimObjects(guard);
     FALLCHECK *pfallcheck = (FALLCHECK *)__builtin_new(sizeof(FALLCHECK));
     guard->pfallcheck = pfallcheck;
-    func_0020CE28(pfallcheck, guard);
+    InitFallCheck(pfallcheck, guard);
     GUARDDAMAGE *pdamage = (GUARDDAMAGE *)__builtin_new(sizeof(GUARDDAMAGE));
     guard->pdamage = pdamage;
-    func_0020D1B0(pdamage, guard);
+    InitGuardDamage(pdamage, guard);
     if (guard->pscope->field_0x24 == 0)
         QueueSwCallback(g_sw, guard, PMF_ARG(D_002A8608, D_002A8608.value), 0);
     ROUTINE *routine = (ROUTINE *)PloNew(0x71, 0, 0x2CB, -1);

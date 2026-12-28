@@ -11,14 +11,14 @@
 
 extern "C" STGENT *PactAddStgAction_1BBA60(STGSWITCH *, int);
 
-extern "C" void func_001BBA60(STGSWITCH *pstg, int arg)
+extern "C" void AddStgActionSelectObject(STGSWITCH *pstg, int arg)
 {
     PactAddStgAction_1BBA60(pstg, STGENTK_SelectObject)->arg = arg;
 }
 
 extern "C" STGENT *PactAddStgAction_1BBA90(STGSWITCH *, int);
 
-extern "C" void func_001BBA90(STGSWITCH *pstg, int arg)
+extern "C" void AddStgActionExplodeObject(STGSWITCH *pstg, int arg)
 {
     PactAddStgAction_1BBA90(pstg, STGENTK_ExplodeObject)->arg = arg;
 }
@@ -46,7 +46,7 @@ extern "C" void AddStgActionSound(STGSWITCH *pstg, int arg)
 
 extern "C" STGENT *PactAddStgAction_1BBB50(STGSWITCH *, int);
 
-extern "C" void func_001BBB50(STGSWITCH *pstg, int arg)
+extern "C" void AddStgActionSpliceEvent(STGSWITCH *pstg, int arg)
 {
     PactAddStgAction_1BBB50(pstg, STGENTK_SpliceEvent)->arg = arg;
 }
@@ -135,7 +135,7 @@ extern "C" STGENT *PactAddStgAction_1BBD48(STGSWITCH *, int);
 
 extern "C" void *AllocateBackMemory(ALLOCREQ *request);
 
-extern "C" void func_001BBD48(STGSWITCH *pstg, int first, int second) {
+extern "C" void AddStgActionTaskStates(STGSWITCH *pstg, int first, int second) {
     STGENT *pent = PactAddStgAction_1BBD48(pstg, STGENTK_TaskStates);
     ALLOCREQ req;
     req.cb = 8;
@@ -200,10 +200,10 @@ extern "C" void SetSoCnstrTorque(SO *, s32);
 
 extern "C" void StepStgSwitch(STGSWITCH *, s32);
 
-extern "C" void func_001CB518(SO *so, void *pool);
+extern "C" void SO_OnPoolClaim(SO *so, void *pool);
 
-extern "C" void func_001BBEA8(STGSWITCH *pstg, void *pool) {
-    func_001CB518(pstg, pool);
+extern "C" void OnStgSwitchAdd(STGSWITCH *pstg, void *pool) {
+    SO_OnPoolClaim(pstg, pool);
     StepStgSwitch(pstg, OID_STGSWITCH_RESET);
     if (pstg->pphys != 0) {
         SetSoCnstrForce(pstg, 1);
@@ -252,7 +252,7 @@ void StaticInitObstacle(s32 initialize, s32 priority) {
 extern "C" {
 s32 StaticInitObstacle_1BC030(s32, s32);
 
-void func_001BC030(void) {
+void StaticCtor_001bc030(void) {
     StaticInitObstacle_1BC030(1, 0xFFFF);
 }
 }

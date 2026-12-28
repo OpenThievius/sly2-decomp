@@ -24,7 +24,7 @@ extern const float D_002BE5F0[2];
 /* the data of the script object a spawn point of kind 1 makes: the guard's goal is stored at 0x8 */
 struct SPAWNGOAL { u8 unknown_0x0[0x8]; int goal; };
 
-extern "C" STEPGUARD *func_00174490(GUARDSPAWNER *pspawner, GUARDSPAWNPOINT *ppoint, QW *ppos, void *rot, int goal)
+extern "C" STEPGUARD *PactorSpawnAt(GUARDSPAWNER *pspawner, GUARDSPAWNPOINT *ppoint, QW *ppos, void *rot, int goal)
 {
     STEPGUARD *pguard = 0;
     switch (ppoint->kind) {
@@ -78,7 +78,7 @@ extern "C" void RemoveLoHierarchy(LO *plo);
 
 extern "C" void ReleaseGuardSpawnSlot(GUARDSPAWNER *pspawner, GUARDSPAWNSLOT *pslot, int kind, unsigned fKeepPoint);
 
-extern "C" void func_001746B8(GUARDSPAWNER *pspawner)
+extern "C" void RemoveGuardSpawner(GUARDSPAWNER *pspawner)
 {
     RemoveLoHierarchy(pspawner);
     if (pspawner->slots) {

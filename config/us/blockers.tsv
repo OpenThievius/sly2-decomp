@@ -339,8 +339,8 @@ address	name	size	kind
 0X24B800	func_0024B800	40	remnant
 0X24CB48	func_0024CB48	328	system
 0X24CD68	func_0024CD68	8	remnant
-0X252458	func_00252458	240	handwritten
-0X252548	func_00252548	192	handwritten
+0X252458	AddMpegBlock	240	handwritten
+0X252548	CopyMpegBlock	192	handwritten
 0X252788	func_00252788	120	handwritten
 0X252800	func_00252800	152	handwritten
 0X252898	func_00252898	184	handwritten

@@ -16,7 +16,7 @@
 extern "C" void ReleaseAct(void *);
 
 struct JT;
-extern "C" CARRYANCHOR *func_001CCA40(JT *pjt, LO *ploContext);
+extern "C" CARRYANCHOR *PloFindCarryAnchor(JT *pjt, LO *ploContext);
 
 struct LO;
 extern "C" MATRIX4 ConvertAloMat(LO *paloFrom, LO *paloTo, MATRIX4 *pmat);
@@ -51,7 +51,7 @@ extern "C" void Carry_Attach(CARRYPART *pcarry, SO *so)
     void *xfSource = source->Slot32(&matSource);
     so->SetParent((LO *)pcarry->pjt, xfSource, 0);
     MATRIX4 matPlace = *pcarry->source->PmatWorld();
-    SO *anchor = (SO *)func_001CCA40(pcarry->pjt, so);
+    SO *anchor = (SO *)PloFindCarryAnchor(pcarry->pjt, so);
     if (anchor) {
         MATRIX4 matAnchor;
         matAnchor = ConvertAloMat(0, so, anchor->PmatWorld());
@@ -176,7 +176,7 @@ void StaticInitSlotheaps_1cd498(s32 fInitialize, s32 priority) {
 extern "C" {
 s32 StaticInitSlotheaps_1cd498_1CD5D0(s32, s32);
 
-void func_001CD5D0(void) {
+void StaticCtor_001cd5d0(void) {
     StaticInitSlotheaps_1cd498_1CD5D0(1, 0xFFFF);
 }
 }

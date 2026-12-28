@@ -16,8 +16,8 @@ extern "C" int func_001792E8(GOALFOLLOWCRVANIM *);
 struct CRV;
 extern "C" f32 SMaxCrv(struct CRV *crv);
 extern "C" void GetPathPosFromS(struct CRV *pcrv, QW *ppos, QW *pnormTangent, f32 s);
-extern "C" s32 func_0017E570(struct GOALFOLLOWROUTE *pgoal);
-extern "C" int func_0017EAE8(GOALSNAPTOPOINT *pgoal);
+extern "C" s32 FGoalFollowRouteDone(struct GOALFOLLOWROUTE *pgoal);
+extern "C" int FGoalSnapToPointDone(GOALSNAPTOPOINT *pgoal);
 extern "C" void GoalGoto_Replan(GOALGOTO *);
 extern "C" void GoalGoto_Update(GOALGOTO *goal)
 {
@@ -47,11 +47,11 @@ extern "C" void GoalGoto_Update(GOALGOTO *goal)
             break;
         }
         case GOALGOTOSTATE_FollowRoute:
-            if (func_0017E570((GOALFOLLOWROUTE *)goal->pgoalChild))
+            if (FGoalFollowRouteDone((GOALFOLLOWROUTE *)goal->pgoalChild))
                 GoalGoto_Replan(goal);
             break;
         case GOALGOTOSTATE_Snap:
-            if (func_0017EAE8((GOALSNAPTOPOINT *)goal->pgoalChild))
+            if (FGoalSnapToPointDone((GOALSNAPTOPOINT *)goal->pgoalChild))
                 GoalGoto_Replan(goal);
             break;
         }

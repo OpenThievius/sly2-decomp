@@ -19,7 +19,7 @@ void SetJtState(SLY *, s32, s32);
 void SetSoProperties(SO *pso, int cproperty, const SOPROPERTY *aproperty);
 struct ACT1;
 ACT1 *CreateXfAct1(ALO *palo, XF *pxf, int priority, int xfk, int mode, QW posTarget);
-void func_0018B348(SLY *);
+void CaptureJtLookPose(SLY *);
 void SetAloFreezeMode(LO *plo, int freezeMode);
 struct CARRYPART;
 void Carry_InitReach(CARRYPART *pcarry, JT *pjt, void *ppasega);
@@ -57,7 +57,7 @@ void PostSlyLoad(SLY *psly) {
     psly->field_0x1A00 = pact;
     RemoveXfAct((ALO *)psly, psly->pxfCane, (ACT *)pact);
     InitJtLookRig(psly, 0x17);
-    func_0018B348(psly);
+    CaptureJtLookPose(psly);
     EnsureAsegBlendDynamic((ALO *)psly, 0xC, 2, &psly->asweep[0].bl, 0, 0, 0, &psly->asweep[0].pasegbl);
     EnsureAsegBlendDynamic((ALO *)psly, 0xC, 2, &psly->asweep[1].bl, 0, 0, 0, &psly->asweep[1].pasegbl);
     EnsureAsegBlendDynamic((ALO *)psly, 0xC, 2, &psly->asweep[2].bl, 0, 0, 0, &psly->asweep[2].pasegbl);

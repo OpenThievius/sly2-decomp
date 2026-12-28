@@ -6,15 +6,15 @@
 #include "ps2inline.h"
 extern AlarmState D_002C5A30;
 extern s64 func_0023A1D0(void);
-extern void func_00239E68(AlarmSlot *);
-extern AlarmSlot *func_00239EF0(AlarmSlot *);
-extern void func_00239CD8(s64);
+extern void InsertTimerAlarm(AlarmSlot *);
+extern AlarmSlot *RemoveTimerAlarm(AlarmSlot *);
+extern void SetNextTimerCompare(s64);
 s32 func_0023A420(u32 handle, s64 time, void (*callback)(void), void *argument)
 {
     AlarmSlot *slot = (AlarmSlot *)(uptr)((handle >> 10) << 6);
     if ((s32)handle < 0 || (handle & 0x3FF) != slot->id) return 0x80008002;
     if ((&D_002C5A30)->current == handle) return 0x80000010;
-    if (slot->flags & 2) func_00239EF0(slot);
+    if (slot->flags & 2) RemoveTimerAlarm(slot);
     slot->callback = (s32 (*)(u32, s64, s64, s32, s32))callback;
     if (callback == 0) {
         slot->flags &= ~2;
@@ -23,8 +23,8 @@ s32 func_0023A420(u32 handle, s64 time, void (*callback)(void), void *argument)
         slot->flags |= 2;
         StoreGlobalPointerClobber(&slot->globalPointer);
         slot->argument = (s32)argument;
-        if (slot->flags & 1) func_00239E68(slot);
+        if (slot->flags & 1) InsertTimerAlarm(slot);
     }
-    func_00239CD8(func_0023A1D0());
+    SetNextTimerCompare(func_0023A1D0());
     return 0;
 }

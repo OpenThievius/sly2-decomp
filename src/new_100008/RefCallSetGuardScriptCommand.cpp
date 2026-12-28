@@ -5,7 +5,7 @@
 struct BASIC;
 struct ZONEGUARD;
 struct LO;
-extern "C" void func_001BA980(ZONEGUARD *pguard, LO *ploCommand);
+extern "C" void SetZoneGuardScriptCommand(ZONEGUARD *pguard, LO *ploCommand);
 
 extern "C" CRef RefCallSetGuardScriptCommand(BASIC *object, int count, CRef *args)
 {
@@ -14,6 +14,6 @@ extern "C" CRef RefCallSetGuardScriptCommand(BASIC *object, int count, CRef *arg
     RefSetArgsFromSplice(1, args, aotyp, &ploCommand);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_001BA980((ZONEGUARD *)object, ploCommand);
+    SetZoneGuardScriptCommand((ZONEGUARD *)object, ploCommand);
     return ref;
 }

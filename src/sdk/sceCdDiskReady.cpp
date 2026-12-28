@@ -37,7 +37,7 @@ int sceCdDiskReady(int mode)
     if (interruptsWereEnabled != 0) {
         EIntr();
     }
-    func_00241A30();
+    InitCdSemaphores();
     if (D_002C676C != PollSema(D_002C676C)) {
         return 6;
     }

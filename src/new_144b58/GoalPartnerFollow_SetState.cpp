@@ -16,7 +16,7 @@ GOAL *PushStepGoal(STEP *pstep, int type);
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 float GRandInRange(float min, float max);
-void func_001457A8(GOALPARTNERFOLLOW *pgoal);
+void GoalPartnerFollow_UpdateFollowCrv(GOALPARTNERFOLLOW *pgoal);
 struct BASIC;
 s32 CidGetBasic(BASIC *pbasic);
 }
@@ -36,7 +36,7 @@ extern "C" void GoalPartnerFollow_SetState(GOALPARTNERFOLLOW *pgoal, int state)
             pgoalLook->grfbtnCopy = JOYBTN_R1;
             pgoalLook->tDelay = GRandInRange(0.1f, 0.3f);
         }
-        func_001457A8(pgoal);
+        GoalPartnerFollow_UpdateFollowCrv(pgoal);
         pgoalLook->Activate();
         break;
     }

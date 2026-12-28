@@ -50,9 +50,9 @@ void FindCrvClosestPointFromU(CRV *pcrv, QW pos, float u, void *, VECTORMEM *ppo
 void FindCrvClosestPointAll(CRV *pcrv, QW pos, void *, void *, VECTORMEM *pdir, float *pu, float *ps);
 void SetJmpState(JMP *pjmp, int kind, int param, void *pvBody);
 float atan2f(float y, float x);
-void func_001CC2E8(CARRYPART *pcarry);
+void Carry_UpdateReach(CARRYPART *pcarry);
 void SolvePlainBlendWeights(JT *pjt, BLENDENTRY *aent, void *pasegbl);
-void func_00205910(JT *pjt, void *, int, void *);
+void AlignStepToGround(JT *pjt, void *, int, void *);
 struct SO;
 ASEGCHN *PchnFindAseg(ASEG *paseg, SO *pso, int dof, int fStripOnly);
 void TurnStepToLo(void *pstep, void *plo);
@@ -322,7 +322,7 @@ extern "C" void UpdateAttachMotion(ATTACH *pattach)
     }
     case 5:
     case 9:
-        func_001CC2E8((CARRYPART *)pattach->carry);
+        Carry_UpdateReach((CARRYPART *)pattach->carry);
         break;
     case 8:
         switch (pattach->field_0x0C) {
@@ -351,9 +351,9 @@ extern "C" void UpdateAttachMotion(ATTACH *pattach)
                 SetAttachSubstate(pattach, 9);
             }
             if (pattach->pjt == g_2e1e40)
-                func_00205910(pattach->pjt, D_002BF630, 3, D_002BF5D0);
+                AlignStepToGround(pattach->pjt, D_002BF630, 3, D_002BF5D0);
             else
-                func_00205910(pattach->pjt, D_002BF630, 3, D_002BF600);
+                AlignStepToGround(pattach->pjt, D_002BF630, 3, D_002BF600);
             break;
         }
         break;

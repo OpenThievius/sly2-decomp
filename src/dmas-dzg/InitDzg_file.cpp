@@ -24,14 +24,14 @@
 #include "cstackframe.h"
 #include "util_splice_bif_api.h"
 
-extern "C" DZG *func_0011A550(DZG *, int);
+extern "C" DZG *InitDzgBuffers(DZG *, int);
 
 extern "C" void *AllocateZeroedBackMemory(ALLOCREQ *);
 
 extern "C" DZG *InitDzg(DZG *pdzg, int cxp, int axp, int cso, int apso)
 {
     ALLOCREQ req;
-    func_0011A550(pdzg, cxp * 2);
+    InitDzgBuffers(pdzg, cxp * 2);
     pdzg->cxp = cxp;
     req.cb = pdzg->cdzMax * sizeof(DZCONTACT);
     pdzg->axp = (XP **)axp; pdzg->cso = cso; req.cbAlign = 0x10; pdzg->apso = (SO **)apso;
@@ -118,7 +118,7 @@ extern "C" void FillDzgDz(DZG *pdzg, s32 grf, DZ *pdz, DZCONTACT *pcontact)
 
 extern "C" {
 /* the contact entry of an inequality */
-DZCONTACT *func_00158958(DZG *pdzg, DZ *pdz) {
+DZCONTACT *PaxpdFromDz(DZG *pdzg, DZ *pdz) {
     return &pdzg->axpd[pdz - pdzg->adz];
 }
 }
@@ -131,7 +131,7 @@ extern "C" void FillDzgDz(DZG *, s32, DZ *, DZCONTACT *);
 
 extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 
-extern "C" DZCONTACT *func_00158958_158988(DZG *, DZ *);
+extern "C" DZCONTACT *PaxpdFromDz_158988(DZG *, DZ *);
 
 extern "C" void SolveDzg__FP3DZGiiPP2XPPiPPP2SO(DZG *dzg, s32 grf)
 {
@@ -151,7 +151,7 @@ extern "C" void SolveDzg__FP3DZGiiPP2XPPiPPP2SO(DZG *dzg, s32 grf)
     while (node != 0) {
         if (node->dzk == 1) {
             if (node->row == 0)
-                FillDzgDz(dzg, grf, node, func_00158958_158988(dzg, node));
+                FillDzgDz(dzg, grf, node, PaxpdFromDz_158988(dzg, node));
             RemoveDlEntry(&dzg->dlUncat, node);
             AppendDlEntry(&dzg->dlPos, node);
             dzg->cdzPos = dzg->cdzPos + 1;
@@ -171,7 +171,7 @@ extern "C" void SolveDzg__FP3DZGiiPP2XPPiPPP2SO(DZG *dzg, s32 grf)
         }
         if (sel == 0) break;
         if (sel->row == 0)
-            FillDzgDz(dzg, grf, sel, func_00158958_158988(dzg, sel));
+            FillDzgDz(dzg, grf, sel, PaxpdFromDz_158988(dzg, sel));
         EnforceDzgDz__FP3DZGP2DZ_158988(dzg, sel);
     }
 }
@@ -336,7 +336,7 @@ void dzg__static_initialization_and_destruction_0(s32 initialize, s32 priority) 
 
 extern "C" {
 
-void func_001590F8(void) {
+void dzg__static_initialization_and_destruction_0_thunk(void) {
     dzg__static_initialization_and_destruction_0(1, 0xFFFF);
 }
 }

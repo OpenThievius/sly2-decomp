@@ -66,7 +66,7 @@ struct SPRITEACTION {
     /* 0x4 */ s32 arg;              /* what a start plays; LoadMovieSprites reads it for kinds 0, 1 and above */
 };
 
-/* one key of a label: its actions (func_002190F8 pauses the instance on action 7) */
+/* one key of a label: its actions (ApplySpriteKeyActions pauses the instance on action 7) */
 struct SPRITEKEY {
     /* 0x00 */ f32 t;               /* the key's time: AdvanceSpriteInstance, LoadMovieSprites (UpdateSpriteInstance reads it through its own view) */
     /* 0x04 */ u8 cplace;           /* LoadMovieSprites (the loader that fills the key): the counts of the lists a key holds */
@@ -90,16 +90,16 @@ struct SPRITESTAMP {
 struct SPRITELABEL {
     /* 0x00 */ u16 ckey;            /* the number of keys in akey: AdvanceSpriteInstance, LoadMovieSprites */
     u8 unknown_0x2[2];
-    /* 0x04 */ SPRITEKEY *akey;     /* reader: func_002190F8 */
+    /* 0x04 */ SPRITEKEY *akey;     /* reader: ApplySpriteKeyActions */
     /* 0x08 */ f32 dt;              /* the label's length: SeekSpriteInstanceFraction, SeekSpriteInstanceTime, UpdateSpriteInstance */
     /* 0x0C */ BLOT *pblot;         /* QueueSpriteInstanceSlots queues onto its list (sl, 0xFC) */
-    /* 0x10 */ struct SPRITE *psprite; /* RefreshSpriteInstance, func_002190F8 */
+    /* 0x10 */ struct SPRITE *psprite; /* RefreshSpriteInstance, ApplySpriteKeyActions */
     /* 0x14 */ s32 id;              /* PlayRootSpriteLabel, PlaceSpriteInstance */
 };
 
 /* a movie character (the dictionary of LoadMovieDictionary keeps them 0x40 bytes apart); a slot's pchar points at one. Readers of the fields:
    type: FindSpriteTransform, RestartSpriteOnLabel, PlaceMovieCharacter, RemoveMovieCharacter, QueueMovieCharacter (DrawMovieCharacter and
-   UpdateMovieCharacter read it as `kind`); pblot: PlaceMovieCharacter, RemoveMovieCharacter, QueueMovieCharacter; id: an object id for type 6; pwindow: PlaceMovieCharacter sets it (func_001BEB28's window), RemoveMovieCharacter reads its pcamobj and clears it. */
+   UpdateMovieCharacter read it as `kind`); pblot: PlaceMovieCharacter, RemoveMovieCharacter, QueueMovieCharacter; id: an object id for type 6; pwindow: PlaceMovieCharacter sets it (RtAlo_Show's window), RemoveMovieCharacter reads its pcamobj and clears it. */
 struct MOVIECHAR {
     s32 idChar;
     /* 0x04 */ s32 type;            /* 4: a sprite, 6: a rog-path object, 1, 3, 7: drawn through the slot's list */

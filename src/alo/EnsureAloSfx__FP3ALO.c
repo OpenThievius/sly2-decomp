@@ -2,10 +2,10 @@
 #include "alo.h"
 
 
-void func_001CC2E8(struct ALOSFX *);
+void Carry_UpdateReach(struct ALOSFX *);
 
 void EnsureAloSfx__FP3ALO(struct ALO *palo) {
     if (palo->sfx.field_0x108 == 0) {
-        func_001CC2E8(&palo->sfx);
+        Carry_UpdateReach(&palo->sfx);
     }
 }

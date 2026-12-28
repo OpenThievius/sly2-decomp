@@ -446,7 +446,7 @@ extern "C" void ApplyLanguageFromSave(SAVEDATA *psave)
         if (GetLanguageCount() >= 2) {
             if (B_002CA958 != -1)
                 psave->SetInt(g_sw.psavepathLang, B_002CA958);
-            func_001A2BD0(GetSaveInt(g_sw.psavepathLang, psave));
+            SetLanguage(GetSaveInt(g_sw.psavepathLang, psave));
         }
     }
 }
@@ -457,7 +457,7 @@ extern "C" void ApplyOptionsFromSave(SAVEDATA *psave)
 #ifndef VERSION_EU
     if (g_sw.psavepathLang != 0) {
         if (GetLanguageCount() >= 2)
-            func_001A2BD0(GetSaveInt(g_sw.psavepathLang, psave));
+            SetLanguage(GetSaveInt(g_sw.psavepathLang, psave));
     }
 #endif
     if (g_sw.psavepathMixerMode != 0)
@@ -473,7 +473,7 @@ extern "C" void ApplyOptionsFromSave(SAVEDATA *psave)
     if (g_sw.psavepathDxScreenCenter != 0) {
         f32 dx = GetSaveFloat(g_sw.psavepathDxScreenCenter, psave);
         DisplayRegs *pregs = &g_dbuff;
-        s32 dxDisplay = func_0023E1C8(dx + GS_DISPLAY_DX);
+        s32 dxDisplay = __fixunssfsi(dx + GS_DISPLAY_DX);
         DisplayReg64 display1 = pregs->display1;
         DisplayReg32 display0 = pregs->display0;
         display1.dx = dxDisplay;
@@ -484,7 +484,7 @@ extern "C" void ApplyOptionsFromSave(SAVEDATA *psave)
     if (g_sw.psavepathDyScreenCenter != 0) {
         f32 dy = GetSaveFloat(g_sw.psavepathDyScreenCenter, psave);
         DisplayRegs *pregs = &g_dbuff;
-        s32 dyDisplay = func_0023E1C8(dy + GS_DISPLAY_DY);
+        s32 dyDisplay = __fixunssfsi(dy + GS_DISPLAY_DY);
         DisplayReg64 display1 = pregs->display1;
         DisplayReg32 display0 = pregs->display0;
         display1.dy = dyDisplay & ~1;

@@ -4,7 +4,7 @@
 #define SLY2_UB_LIGHT_API_H
 
 extern "C" {
-void func_001A2BD0(int iArg);
+void SetLanguage(int iArg);
 }
 
 #endif

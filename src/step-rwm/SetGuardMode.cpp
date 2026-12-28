@@ -13,8 +13,8 @@ ASEGA *PasegaFromAnimref(ANIMREF *);
 void SetAsegaMasterSpeed(ASEGA *, f32);
 void RemoveGuardPriorityClass(STEPGUARD *, int);
 void AddGuardPriorityClass(STEPGUARD *, int);
-void func_00206E50(STEPGUARD *);
-void func_00206DB0(void *pguard);
+void RemoveGuardIgnoredSpecialClasses(STEPGUARD *);
+void AddGuardIgnoredSpecialClasses(void *pguard);
 struct LOOKATGOAL;
 void SetAct1Target(LOOKATGOAL *plookat, QW pos);
 PO *PpoSwFocusBase(SW *psw);
@@ -44,7 +44,7 @@ extern "C" void SetGuardMode(STEPGUARD *pguard, int mode)
     case 34:
     case 37:
         RemoveGuardPriorityClass(pguard, 0x38);
-        func_00206E50(pguard);
+        RemoveGuardIgnoredSpecialClasses(pguard);
         break;
     case 14: {
         GOALANIM *pgoal = (GOALANIM *)FindStepGoal(pguard, GOALCID_Anim);
@@ -76,7 +76,7 @@ extern "C" void SetGuardMode(STEPGUARD *pguard, int mode)
     case 34:
     case 37:
         AddGuardPriorityClass(pguard, 0x38);
-        func_00206DB0(pguard);
+        AddGuardIgnoredSpecialClasses(pguard);
         break;
     case 14: {
         GOALANIM *pgoal = (GOALANIM *)FindStepGoal(pguard, GOALCID_Anim);

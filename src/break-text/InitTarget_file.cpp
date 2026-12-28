@@ -77,7 +77,7 @@ extern "C" void CloneTarget(TGTXFM *ptarget, TGTXFM *ptargetSrc) {
 }
 
 extern "C" {
-void func_0021D3D8(LOOKSPOT *plookspot) {
+void InitLookspot(LOOKSPOT *plookspot) {
     InitXfm(plookspot);
     plookspot->scoreMax = 2000.0f;
     plookspot->lmHeight.gMin = -800.0f;
@@ -93,14 +93,14 @@ extern DL B_003E1474;
 #define B_003E1474 (g_sw.field_0x3FE4)
 #endif
 
-void func_0021D428(LOOKSPOT *plookspot) {
+void RemoveLookspotHierarchy(LOOKSPOT *plookspot) {
     RemoveAloHierarchy(plookspot);
     RemoveDlEntry(&B_003E1474, plookspot);
 }
 }
 
 extern "C" {
-void func_0021D460(LOOKSPOT *plookspot) {
+void AddLookspotHierarchy(LOOKSPOT *plookspot) {
     AddLoGrfEntry(plookspot);
     AppendDlEntry(&B_003E1474, plookspot);
 }
@@ -108,7 +108,7 @@ void func_0021D460(LOOKSPOT *plookspot) {
 
 extern "C" void CloneXfm_21D498(LOOKSPOT *);
 
-extern "C" void func_0021D498(LOOKSPOT *plookspot) {
+extern "C" void CloneLookspot(LOOKSPOT *plookspot) {
     DLE saved = plookspot->dle;
     CloneXfm_21D498(plookspot);
     plookspot->dle = saved;

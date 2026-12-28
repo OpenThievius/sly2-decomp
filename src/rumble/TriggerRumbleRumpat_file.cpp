@@ -16,10 +16,10 @@ extern "C" SW g_sw;
 void SetRumbleRums(RUMBLE *, RUMS);
 
 extern "C" {
-unsigned int func_001D55B8(void);
+unsigned int FRumbleEnabled(void);
 
 void TriggerRumbleRumpat__FP6RUMBLEP6RUMPATf(RUMBLE *rumble, RUMPAT *rumpat, f32 duration) {
-    if ((rumble->rums != RUMS_Off) && (rumpat->crumins > 0) && (func_001D55B8() != 0)) {
+    if ((rumble->rums != RUMS_Off) && (rumpat->crumins > 0) && (FRumbleEnabled() != 0)) {
         rumble->dtRumble = duration;
         rumble->prumpat = rumpat;
         rumble->irumins = 0;
@@ -111,7 +111,7 @@ extern SAVEPATH *B_003E0FD8;
 #define B_003E0FD8 (g_sw.psavepathNoVibration)
 #endif
 
-unsigned int func_001D55B8(void)
+unsigned int FRumbleEnabled(void)
 {
     switch (g_2c2d8c) {
     case RUMBLE_FromSave:
@@ -174,7 +174,7 @@ void StaticInitSlotheaps_1d5650(s32 initialize, s32 priority) {
 
 extern "C" {
 
-void func_001D5788(void) {
+void StaticCtor_001d5788(void) {
     StaticInitSlotheaps_1d5650(1, 0xFFFF);
 }
 }

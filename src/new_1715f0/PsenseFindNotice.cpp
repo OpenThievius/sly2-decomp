@@ -25,7 +25,7 @@ struct LO;
 QW ConvertAloPos(LO *from, LO *to, QW position);
 float atan2f(float, float);
 struct Arg0_175820;
-int func_00175820(Arg0_175820 *pfilter, GEOM *pgeom);
+int FSenseOccluder(Arg0_175820 *pfilter, GEOM *pgeom);
 void bevy_camera_follow_push_out(void *, QW, QW, void *, void *, int *, int *);
 SO *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int grf, QW start, QW end, int cpso, SO **apso, LSG *plsg);
 void SetGuardAimState(void *, void *, void *, QW);
@@ -108,7 +108,7 @@ extern "C" NOTICE *PsenseFindNotice(STEPGUARD *pguard, PO *ptarget, void *pknowl
             CStackFrame_Construct(&frame);
             posFrom.q = posGuard;
             posTo.q = posTarget;
-            bevy_camera_follow_push_out(&g_sw, posGuard, posTarget, (void *)func_00175820, pnotice, &count, &list);
+            bevy_camera_follow_push_out(&g_sw, posGuard, posTarget, (void *)FSenseOccluder, pnotice, &count, &list);
             void *phit = PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(0, posFrom.q, posTo.q, count, (SO **)list, &lsg);
             if (phit) {
                 int fBlocked = LaneX(SqrtX(SquaredLength(VectorSub(posFrom.q, lsg.apos[0])))) < pnotice->sHitMin;

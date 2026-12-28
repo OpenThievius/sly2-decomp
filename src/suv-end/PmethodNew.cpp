@@ -7,7 +7,7 @@ extern SW g_sw;
 extern "C" {
 struct Gc;
 void CGc_Collect(Gc *gc);
-GNODE *func_002560C8(GNODE *pnode);
+GNODE *LinkNewMethodNode(GNODE *pnode);
 extern void *B_00452160[];
 extern unsigned g_2dd2d4;
 extern char g_2dd598;
@@ -22,7 +22,7 @@ void *PmethodNew(void)
         }
     }
     GNODE *pmethod = (GNODE *)PvAllocSlotheapImpl(&g_slotheapMethod);
-    func_002560C8(pmethod);
+    LinkNewMethodNode(pmethod);
     return pmethod;
 }
 }

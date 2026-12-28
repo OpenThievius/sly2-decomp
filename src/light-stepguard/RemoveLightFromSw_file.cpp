@@ -92,7 +92,7 @@ void RemoveLightFromSw(SW *sw, LIGHT *light) {
 
 extern "C" void AddLightToSw(SW *, LIGHT *);
 
-extern "C" void func_001A3EE8(SW *sw)
+extern "C" void UpdateSwLightSets(SW *sw)
 {
     if (sw->fLightsDirty != 0) {
         sw->fLightsDirty = 0;
@@ -174,7 +174,7 @@ extern "C" void FindSwLights(SW *psw, QW pos, int clight, LightDistance *aldist)
     }
 }
 
-/* one sphere of a chain func_001A4258 sweeps */
+/* one sphere of a chain FSphereTouchesSweptSpheres sweeps */
 struct SPHERELINK {
     VectorHolder pos;
     /* 0x10 */ f32 radius;
@@ -182,7 +182,7 @@ struct SPHERELINK {
 };
 
 /* Whether a sphere of the given radius around point touches the spheres or the tapered tubes between them. */
-extern "C" int func_001A4258(QW point, int count, const SPHERELINK *spheres, float radius)
+extern "C" int FSphereTouchesSweptSpheres(QW point, int count, const SPHERELINK *spheres, float radius)
 {
     int i;
     float distance;
@@ -224,7 +224,7 @@ struct SHADOWBLOCK {
 
 extern "C" void FindSwLights_1A4478(SW *, QW, int, LightDistance *);
 
-extern "C" int func_001A4258_1A4478(QW, int, SPHERELINK *, float);
+extern "C" int FSphereTouchesSweptSpheres_1A4478(QW, int, SPHERELINK *, float);
 
 extern "C" void BuildPerpendicularPair_1A4478(QW, QW, QW, QW *);
 
@@ -303,7 +303,7 @@ static inline void ClearShadow(RO *pro)
 }
 
 /* builds the packets of the four strongest lights on an object and of the shadow it casts away from them */
-extern "C" void func_001A4478(SW *psw, MATRIX4 *pmat, RO *pro)
+extern "C" void BuildObjectLightPacket(SW *psw, MATRIX4 *pmat, RO *pro)
 {
     LightDistance aldist[4];
     QW pos = *pro->ppos;
@@ -397,7 +397,7 @@ extern "C" void func_001A4478(SW *psw, MATRIX4 *pmat, RO *pro)
     alink[1].radius = pro->radiusShadow * distFar / dist;
     alink[2].pos.m_q = AddScaled(posLight, basis.row[2], 1.5f);
     alink[2].radius = 0.0f;
-    block.fInside = func_001A4258_1A4478(g_cm.mat.row[3], 3, alink, g_cm.sRadiusNearClip);
+    block.fInside = FSphereTouchesSweptSpheres_1A4478(g_cm.mat.row[3], 3, alink, g_cm.sRadiusNearClip);
     u32 *pwStart = g_2dea28.pwCur;
     pro->pwShadowStart = pwStart;
     pro->pwShadow = pwStart + 4;
@@ -413,7 +413,7 @@ extern "C" void func_001A4478(SW *psw, MATRIX4 *pmat, RO *pro)
 
 extern "C" void RebuildLight(LIGHT *light);
 
-extern "C" void func_001A4AD8(void *unused, int clight, LIGHT **pplight, LIGHTLIST *plist)
+extern "C" void BuildFixedLightPacket(void *unused, int clight, LIGHT **pplight, LIGHTLIST *plist)
 {
     int ilight = 0;
     plist->pstart = g_2dea28.pwCur;
@@ -467,7 +467,7 @@ void light__static_initialization_and_destruction_0(s32 fConstruct, s32 nPriorit
 
 extern "C" {
 
-void func_001A4DE8(void) {
+void StaticCtor_001a4de8(void) {
     light__static_initialization_and_destruction_0(1, 0xFFFF);
 }
 }

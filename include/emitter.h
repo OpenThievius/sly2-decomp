@@ -35,7 +35,7 @@ struct EMITDV {
     /* 0x24 */ f32 damp;
 };
 
-/* One parameter block of an EMITB, 16-byte aligned: a kind word, then the payload at +0x30 (the func_002596F8 family returns
+/* One parameter block of an EMITB, 16-byte aligned: a kind word, then the payload at +0x30 (the PvEmitripEnsureSuvRipt2 family returns
    &payload when the kind matches). */
 struct EMITPARAMS {
     /* 0x00 */ s32 kind;
@@ -143,9 +143,9 @@ struct EMITG {
     /* 0x8 */ struct LO *plo;
 };
 
-/* the emit block: 0x100 bytes, copy-on-write when cref >= 2 (PemitbEnsureEmitter, func_002590F0) */
+/* the emit block: 0x100 bytes, copy-on-write when cref >= 2 (PemitbEnsureEmitter, PemitbEnsureSuv) */
 struct EMITB {
-    /* 0x00 */ s32 cref;                /* PemitbEnsureEmitter, func_002590F0 */
+    /* 0x00 */ s32 cref;                /* PemitbEnsureEmitter, PemitbEnsureSuv */
     /* 0x04 */ s32 emitpk;              /* which parameter block is in use (0 blip, 1 rip): PemitripEnsureEmitter, PemitblipEnsureEmitter, EmitParticles, UpdateEmitter, ModifyEmitterParticles */
     /* 0x08 */ struct EMITBINFO *pinfo; /* CopyEffectSourceIds, CopyFallingEffectImpactShape, PostRemitEmit; StartEffectSpawner (copies it, 0x14 bytes), UpdateEmitter, ModifyEmitterParticles */
     u8 unknown_0xC[0x4];
@@ -157,7 +157,7 @@ struct EMITB {
     /* 0x20 */ s32 oidReference;        /* PostSuvLoad (SUV slot 15), BindEmitter: the object the emitter follows (the first entry of pinfo's pointers); StartEffectSpawner */
     u8 unknown_0x24[0xC];
     union {
-        /* 0x30 */ sptr field_0x30;      /* SetEmitterEmitok writes it, func_00258B00 and func_00259598 read it */
+        /* 0x30 */ sptr field_0x30;      /* SetEmitterEmitok writes it, PemitboxEnsureEmitter and PemitboxEnsureSuv read it */
         s32 oidCurve;                    /* BindEmitter: the curve, looked up when emitok is 2 */
         struct EMITMESH *pemitmesh;      /* LoadEmitterFromBrx hands it to LoadEmitmeshFromBrx when emitok is 3 */
         struct EMITBBOX *pbox;           /* StartEffectSpawner (emitok 1) */

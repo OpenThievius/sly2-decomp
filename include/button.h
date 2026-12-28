@@ -33,7 +33,7 @@ struct ASHLIST {
     struct ASHENTRY aentry[ASHLIST_MAX];
 };
 
-/* Readers: UpdateButton, FAbsorbButtonWkr, func_00149010, func_001492B0, RemoveVolbtn (buttons); CloneButton (pbutton);
+/* Readers: UpdateButton, FAbsorbButtonWkr, func_00149010, RemoveButton, RemoveVolbtn (buttons); CloneButton (pbutton);
    InitVolbtn, LoadVolbtnFromBrx (field_0x9C, field_0xA4); AddBtnAseg, AddBtnOffAseg (ashOn, ashOff: the Btn family's own functions). */
 struct BTN {
     /* 0x00 */ struct BUTTON *pbutton; /* CloneButton points it at the button that owns it */
@@ -58,9 +58,9 @@ struct BTN {
 struct BUTTON : SO {
     /* 0x150 */ BTN btn;
     /* 0x2A8 */ s32 btnt;     /* the button's type (mode): UpdateButton, FAbsorbButtonWkr switch on it */
-    /* 0x2AC */ s32 cploPush; /* FCheckButtonObject, func_00149220: the objects that may push it */
+    /* 0x2AC */ s32 cploPush; /* FCheckButtonObject, AddButtonPushLo: the objects that may push it */
     /* 0x2B0 */ struct LO *aploPush[8];
-    /* 0x2D0 */ s32 ccidPush; /* FCheckButtonObject, func_00149248: the classes that may push it */
+    /* 0x2D0 */ s32 ccidPush; /* FCheckButtonObject, AddButtonPushClass: the classes that may push it */
     /* 0x2D4 */ s32 acidPush[8];
     /* 0x2F4 */ s32 id;       /* UpdateButton compares it with the game state's id */
     /* 0x2F8 */ struct SO *ptarget; /* UpdateButton stores the object that pushed it; func_00149010 clears it */

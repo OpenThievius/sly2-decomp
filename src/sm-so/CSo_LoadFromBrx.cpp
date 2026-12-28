@@ -24,7 +24,7 @@ void CloneGeom(GEOMSHAPE *source, MATRIX4 *transform, GEOMSHAPE *clone);
 void AddSoGeomsToOxa(SO *);
 void AdjustSoMomint__FP2SOf(SO *, float);
 void LoadOptionsFromBrx__FPvP14BufferedStream(void *pvObject, void *pbis);
-void func_001F2500(SO *);
+void UpdateSoRo(SO *);
 struct CPloSink;
 void LoadSwObjectsFromBrx(LO *ploParent, BufferedStream *pbis, CPloSink *psinkParent);
 struct LO;
@@ -96,7 +96,7 @@ extern "C" void CSo_LoadFromBrx(SO *pso, BufferedStream *pbis)
             pso->grfSw |= 8;
         }
     }
-    func_001F2500(pso);
+    UpdateSoRo(pso);
     LoadSwObjectsFromBrx((LO *)pso, pbis, 0);
     SetLoGrfzon(pso, grfzon);
 }

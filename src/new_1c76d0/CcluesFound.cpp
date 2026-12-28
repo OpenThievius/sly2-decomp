@@ -25,7 +25,7 @@ extern "C" int CcluesFound()
     SAVEPATH path;
     SAVEVARLOC level;
     int count = 0;
-    SAVEPATH *plevel = func_002109B8(idLevel);
+    SAVEPATH *plevel = PsavepathFromLevelRow(idLevel);
     CopyAb(asym, plevel->asymid, 6);
     path.csym = 3;
     path.asymid = asym;

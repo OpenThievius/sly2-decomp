@@ -54,7 +54,7 @@ extern "C" void RenderStepguardSelf(STEPGUARD *pstepguard)
     CM *pcm = &g_cm;
     if ((pstepguard->grfoBytes.grfzon & pcm->field_0x14) == 0)
         return;
-    func_001F3C10(pstepguard);
+    RefreshSoRenderOptions(pstepguard);
     if (!FActiveCplcy(&pcm->cptn)) {
         RenderGlobset(&pstepguard->globset, 0, pstepguard->uFade, pstepguard->uFade, pstepguard->field_0x134);
         return;

@@ -13,7 +13,7 @@ extern SW g_sw;
 void InitDl__FP2DLi(DL *, s32);
 void *AllocateZeroedFrontMemory(ALLOCREQ *);
 struct SOHIT;
-void func_0017F138(SOHIT *psohit);
+void SoHit_PostLoad(SOHIT *psohit);
 struct SO;
 void AddSoGeomsToOxa(SO *pso);
 
@@ -38,7 +38,7 @@ void Swarm_PostLoad(SWARM *self)
             }
         }
     }
-    func_0017F138(self);
+    SoHit_PostLoad(self);
     GEOM *geom = &self->ageom[self->cgeom++];
     geom->pxf = self->pxfRoot;
     geom->alo = -1;

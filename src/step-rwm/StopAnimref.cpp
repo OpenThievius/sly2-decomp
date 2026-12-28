@@ -8,7 +8,7 @@ extern "C" {
 void RetractAsega(ASEGA *pasega);
 void RetractSma(SMA *psma);
 void CancelJumper(BASIC *);
-void func_0020CA48(DIRANIM *pdiranim);
+void StopDirAnim(DIRANIM *pdiranim);
 }
 
 /* the playing instance of an ANIMREF is a BASIC */
@@ -33,7 +33,7 @@ void StopAnimref(ANIMREF *ref)
         break;
     case 3:
         if (!Pinst(ref)) return;
-        func_0020CA48((DIRANIM *)Pinst(ref));
+        StopDirAnim((DIRANIM *)Pinst(ref));
         break;
     default:
         return;

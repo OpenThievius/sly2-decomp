@@ -8,7 +8,7 @@ extern PAUSEMENU g_pausemenu;
 extern char g_titlemenu;
 extern PAUSELABELS D_002BFD38;
 int CGc_FFindScreen(void *);
-void func_001AF390(PAUSEMENU *, int, PAUSEITEM *);
+void PauseMenu_PushPage(PAUSEMENU *, int, PAUSEITEM *);
 }
 /* Copies the options that apply here (some only on the title screen, some only off it) and shows them: as a sub-page of the item
    that asked, else as a new page. */
@@ -34,7 +34,7 @@ extern "C" void OpenOptionsMenu(PAUSEITEM *caller)
         }
     }
     if (caller) {
-        func_001AF390(&g_pausemenu, (int)(dest - B_002F6470), B_002F6470);
+        PauseMenu_PushPage(&g_pausemenu, (int)(dest - B_002F6470), B_002F6470);
         caller->grf |= PAUSEITEMF_KeepOpen;
     } else {
         PauseMenu_Push(&g_pausemenu, (int)(dest - B_002F6470), B_002F6470, g_pausemenu.pblot, &D_002BFD38);

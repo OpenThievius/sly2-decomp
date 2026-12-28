@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* GOALTARGET, a place to go to or stand at (0x20 bytes): a guard's goals (goals.h) and the targets of a PZLINK (pathzone.h).
    PosGoalTarget resolves one to a position (the curve's closest point to a given position, else the object's world position,
-   else pos); func_001C1F28 takes the middle of its curve instead; ClearGoalTarget initializes one. C and C++. */
+   else pos); PosPzlinkTarget takes the middle of its curve instead; ClearGoalTarget initializes one. C and C++. */
 #ifndef SLY2_GOALTARGET_H
 #define SLY2_GOALTARGET_H
 #include "types.h"
@@ -18,7 +18,7 @@ struct LO;
 extern "C" {
 QW PosGoalTarget(struct GOALTARGET *target, QW pos);
 /* whether lo is within range, in the xy plane, of the target; always true for an object of class 0x40 */
-int func_001C1FA0(struct GOALTARGET *target, struct LO *lo, float range);
+int FGoalTargetInRange(struct GOALTARGET *target, struct LO *lo, float range);
 }
 #endif
 

@@ -3,7 +3,7 @@
 // listed in config/us/data_files.tsv (link_image.py links it at its address and checks the bytes).
 
 extern char D_002BB128[];
-extern "C" void func_00111F48();
+extern "C" void NewTarmiss();
 
 // data-ok: retail's bytes at 0X2BB150
-void *D_002BB150[5] = {(void *)D_002BB128, (void *)82, (void *)83, (void *)0x290, (void *)func_00111F48};
+void *D_002BB150[5] = {(void *)D_002BB128, (void *)82, (void *)83, (void *)0x290, (void *)NewTarmiss};

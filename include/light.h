@@ -11,7 +11,7 @@ enum LIGHTMODE { LIGHTMODE_Directional = 0, LIGHTMODE_Point = 1 };
 #include "xf.h"
 #include "bytes12.h"
 
-/* the packet func_001A4AD8 builds from an object's lights: where it starts and how many quadwords it has. Readers: func_00169198, which
+/* the packet BuildFixedLightPacket builds from an object's lights: where it starts and how many quadwords it has. Readers: RenderGlobsetRtalo, which
    clears 0x30 bytes of it first */
 struct LIGHTLIST {
     u8 unknown_0x0[0x14];
@@ -21,12 +21,12 @@ struct LIGHTLIST {
 };
 
 struct LIGHT : LO {
-    /* 0x50 */ XF *pxf;                  /* func_001A3460 (LIGHT's slot 17, after LO's): reads its generation (XF 0xA4) */
+    /* 0x50 */ XF *pxf;                  /* ProjectLightTransform (LIGHT's slot 17, after LO's): reads its generation (XF 0xA4) */
     u8 unknown_0x54[0x4C];
-    /* 0xA0 */ QW field_0xA0;            /* func_001A4478: the direction a directional light (mode 0) shines in */
+    /* 0xA0 */ QW field_0xA0;            /* BuildObjectLightPacket: the direction a directional light (mode 0) shines in */
     u8 unknown_0xB0[0x30];
     /* 0xE0 */ s32 mode;                 /* RebuildLight (switch), SetLightKind, InvalidateSwLights */
-    /* 0xE4 */ s32 generation;           /* func_001A3460 raises it to the XF's generation and rebuilds */
+    /* 0xE4 */ s32 generation;           /* ProjectLightTransform raises it to the XF's generation and rebuilds */
     u8 unknown_0xE8[0x8];
     /* 0xF0 */ VECTOR hsv;               /* RebuildLight, SetLightHighlightColor */
     /* 0x100 */ VECTOR pos;              /* RebuildLight (fills it: the light's world position, or zero for a directional one; the one reader) */
@@ -35,7 +35,7 @@ struct LIGHT : LO {
     /* 0x118 */ s32 index;               /* the light's slot in SW::aplight: RemoveLightFromSw clears it and stores -1 */
     u8 unknown_0x11C[0x4];
     union {
-        /* 0x120 */ s32 block[12];       /* the 0x30-byte block RebuildLight fills (its first word is the mode) and func_001A4AD8 copies to the packet */
+        /* 0x120 */ s32 block[12];       /* the 0x30-byte block RebuildLight fills (its first word is the mode) and BuildFixedLightPacket copies to the packet */
         struct {                         /* the words of the block RebuildLight names (it fills them: certain) */
             /* 0x120 */ s32 modeCopy;
             /* 0x124 */ float angleA;    /* ConvertAngleStrength's outputs */
@@ -47,11 +47,11 @@ struct LIGHT : LO {
             /* 0x14C */ float fitB;
         };
     };
-    /* 0x150 */ float strength;          /* RebuildLight, func_001A3610 */
-    /* 0x154 */ float cone;              /* RebuildLight, func_001A3630 */
+    /* 0x150 */ float strength;          /* RebuildLight, SetLightStrength */
+    /* 0x154 */ float cone;              /* RebuildLight, SetLightCone */
     /* 0x158 */ s32 field_0x158;         /* InitLight (the constructor, slot 7) sets 1 */
     /* 0x15C */ s32 fExcludeDynamicObjects; /* SetLightFExcludeDynamicObjects; InvalidateSwLights */
-    /* 0x160 */ s32 fDynamic;            /* SetLightDynamic; InvalidateSwLights, func_001A3260 (finds a light that is not dynamic) */
+    /* 0x160 */ s32 fDynamic;            /* SetLightDynamic; InvalidateSwLights, EnsureSwDefaultLight (finds a light that is not dynamic) */
     /* 0x164 */ float rangeA;            /* RebuildLight; SetLightFallOff copies the pair (rangeA, rangeB) */
     /* 0x168 */ float rangeB;
 };

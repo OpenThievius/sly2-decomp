@@ -112,7 +112,7 @@ void func_001A5118(s32 initialize, s32 priority) {
 extern "C" {
 s32 func_001A5118_1A5250(s32, s32);
 
-void func_001A5250(void) {
+void StaticCtor_001a5250(void) {
     func_001A5118_1A5250(1, 0xFFFF);
 }
 }

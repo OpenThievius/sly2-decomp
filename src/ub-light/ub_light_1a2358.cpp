@@ -250,7 +250,7 @@ extern "C" int CpartCollectAlo(ALO *, int (*)(void *, void *), void *, void *);
 struct GEOM;
 extern "C" int ClsgClipEdgeToObjects(QW pos0, QW pos1, int cgeom, GEOM **apgeom, int clsgMax, LSG *alsg);
 
-extern "C" int func_00229D60(void *, void *);
+extern "C" int FFilterGeomVisible(void *, void *);
 
 int FFindWaterSurface(JT *pjt, ALO *pwater, QW *pposSurface)
 {
@@ -269,7 +269,7 @@ int FFindWaterSurface(JT *pjt, ALO *pwater, QW *pposSurface)
     prequest->cb = pwater->cgeom << 2;
     prequest->cbAlign = 0x10;
     void *apart = AllocateBackMemory(prequest);
-    int cpart = CpartCollectAlo(pwater, func_00229D60, 0, apart);
+    int cpart = CpartCollectAlo(pwater, FFilterGeomVisible, 0, apart);
     if (!ClsgClipEdgeToObjects(*(QW *)locals.posFrom, *(QW *)locals.posTo, cpart, (GEOM **)apart, 0x10, locals.alsg)) {
         CStackFrame_Destructor(pframe, 2);
         return 0;
@@ -291,7 +291,7 @@ extern "C" float ApproachValueClampingVelocity(float, float, float, float, SMPA 
 
 extern "C" void AddSoAcceleration(SO *, QW);
 
-extern "C" void func_001A28B0(JT *self, void *pwater)
+extern "C" void JT_OnWaterContact(JT *self, void *pwater)
 {
     if (self->jmpState == 5) {
         goto falling;
@@ -378,7 +378,7 @@ void func_001A2A78(s32 fActive, s32 phase) {
 
 extern "C" {
 
-void func_001A2BB0(void) {
+void StaticCtor_001a2bb0(void) {
     func_001A2A78(1, 0xFFFF);
 }
 }

@@ -12,22 +12,22 @@
 #include "goals.h"
 struct CONSTR;
 
-extern "C" void func_00204F78(SO *pso, SO *psoOther, int fAdd);
+extern "C" void UpdateStepPoxLink(SO *pso, SO *psoOther, int fAdd);
 
 extern "C" void ClearGuardPathMode(STEPGUARD *pguard)
 {
     switch (pguard->modePath) {
     case 0:
-        func_00204F78(pguard, (SO *)pguard->ptargetPath, 0);
+        UpdateStepPoxLink(pguard, (SO *)pguard->ptargetPath, 0);
         break;
     case 1:
-        func_00204F78(pguard, (SO *)pguard->ptargetPath, 0);
+        UpdateStepPoxLink(pguard, (SO *)pguard->ptargetPath, 0);
         break;
     case 2:
-        func_00204F78(pguard, (SO *)pguard->ptargetPath, 0);
+        UpdateStepPoxLink(pguard, (SO *)pguard->ptargetPath, 0);
         break;
     case 3:
-        func_00204F78(pguard, (SO *)pguard->ptargetPath, 0);
+        UpdateStepPoxLink(pguard, (SO *)pguard->ptargetPath, 0);
         break;
     }
     pguard->ptargetPath = 0;
@@ -43,7 +43,7 @@ extern "C" s128 PosLoWorld(LO *plo);
 
 extern "C" void FindCrvClosestPointAll(CRV *pcrv, QW pos, CONSTR *pconstr, QW *pposClosest, QW *pnormTangentClosest, float *pu, float *ps);
 
-extern "C" void func_00204F78_20B2A8(STEPGUARD *, void *, int);
+extern "C" void UpdateStepPoxLink_20B2A8(STEPGUARD *, void *, int);
 
 void SetGuardPathTarget(STEPGUARD *guard, void *ptarget, int nPath)
 {
@@ -52,17 +52,17 @@ void SetGuardPathTarget(STEPGUARD *guard, void *ptarget, int nPath)
     if (FIsBasicDerivedFrom((BASIC *)ptarget, 0xB) != 0) {
         guard->modePath = 1;
         FindCrvClosestPointAll((CRV *)guard->ptargetPath, PosLoWorld((LO *)guard->prefPath), 0, 0, 0, 0, &guard->sPath);
-        func_00204F78_20B2A8(guard, guard->ptargetPath, 1);
+        UpdateStepPoxLink_20B2A8(guard, guard->ptargetPath, 1);
     } else if (FIsBasicDerivedFrom((BASIC *)guard->ptargetPath, 0xD) != 0) {
         guard->modePath = 0;
         FindCrvClosestPointAll((CRV *)guard->ptargetPath, PosLoWorld(guard), 0, 0, 0, 0, &guard->sPath);
-        func_00204F78_20B2A8(guard, guard->ptargetPath, 1);
+        UpdateStepPoxLink_20B2A8(guard, guard->ptargetPath, 1);
     } else if (FIsBasicDerivedFrom((BASIC *)guard->ptargetPath, 0x13) != 0 && ((PATHOBJECT *)guard->ptargetPath)->field_0x124 == 3) {
         guard->modePath = 2;
-        func_00204F78_20B2A8(guard, guard->ptargetPath, 1);
+        UpdateStepPoxLink_20B2A8(guard, guard->ptargetPath, 1);
     } else if (FIsBasicDerivedFrom((BASIC *)guard->ptargetPath, 0x27) != 0) {
         guard->modePath = 3;
-        func_00204F78_20B2A8(guard, guard->ptargetPath, 1);
+        UpdateStepPoxLink_20B2A8(guard, guard->ptargetPath, 1);
     } else {
         guard->ptargetPath = 0;
     }

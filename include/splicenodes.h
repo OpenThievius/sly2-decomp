@@ -18,7 +18,7 @@
      (0x127B70) and PframeClone (0x127E90) walk them; CFrame_RefAddBinding (0x127C00) pushes a varb on the list at 0x1C, which
      PrefFindBinding__6CFrameUii (0x127DB8) searches before the parents, with the flag at 0x20 set while it is on the frame so a cycle of
      parents is not searched twice. RunSpliceBlockEntry (0x1FFA70) sets the word at 0x24 to 1 on the frame it makes for a splice
-     block's entry (after func_00259A88 makes that frame a collector root), and func_00125510 (a bif) climbs from a one-parent frame
+     block's entry (after RelinkFrameNode makes that frame a collector root), and RefOpFindCallerBinding (a bif) climbs from a one-parent frame
      through first parents until it finds a frame with 0x24 set, then looks the symbol up from that frame's first parent: 0x24 marks the
      top frame of a block entry, a word read and written as one (no other reader: every function that calls a frame function, and
      every function of the Splice ranges, was searched for an access at 0x24). CFrame_DeletingDestructor (0x257078) releases the varb
@@ -45,12 +45,12 @@ struct CMethod {
 };
 
 struct CFrame {
-    /* 0x00 */ GNODE node;                        /* bit 15 of the link word (func_00259A88): a collector root */
+    /* 0x00 */ GNODE node;                        /* bit 15 of the link word (RelinkFrameNode): a collector root */
     /* 0x08 */ s32 cpframeParent;                 /* the parents in use */
     /* 0x0C */ struct CFrame *apframeParent[4];   /* counted pointers (CFramePtr_Assign) */
     /* 0x1C */ struct VARB *pvarb;                /* the first binding, a counted pointer (VarbPtr_Assign) */
     /* 0x20 */ s32 fVisiting;                     /* set while PrefFindBinding searches this frame */
-    /* 0x24 */ s32 fBlockEntry;                   /* the top frame of a splice block entry (RunSpliceBlockEntry; func_00125510) */
+    /* 0x24 */ s32 fBlockEntry;                   /* the top frame of a splice block entry (RunSpliceBlockEntry; RefOpFindCallerBinding) */
 #ifdef __cplusplus
     CRef RefSetBinding(unsigned int symid, CRef *pref);
     CRef *PrefFindBinding(unsigned int symid, int fRecurse);

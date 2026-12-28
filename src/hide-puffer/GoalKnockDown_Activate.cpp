@@ -8,7 +8,7 @@ extern SW g_sw;
 extern CAMERAFOLLOW g_jobmgr;
 extern DIFFICULTY g_difficulty;
 extern "C" {
-int func_001F78A0(unsigned mask);
+int ItakFromGrftak(unsigned mask);
 void GoalHit_Activate(GOALHIT *pgoal);
 PO *PpoSwFocusBase(SW *psw);
 void bevy_camera_follow_activity(void *mgr, int event, void *arg);
@@ -27,7 +27,7 @@ static inline void GetGuardPrizePos(STEPGUARD *pguard, QW *ppos)
 
 extern "C" void GoalKnockDown_Activate(GOALHIT *pgoal)
 {
-    pgoal->panimref = &GOAL_GUARD(pgoal)->aarefC[func_001F78A0(pgoal->args.grfHit)];
+    pgoal->panimref = &GOAL_GUARD(pgoal)->aarefC[ItakFromGrftak(pgoal->args.grfHit)];
     if (pgoal->panimref->kind == -1)
         pgoal->panimref = 0;
     GoalHit_Activate(pgoal);

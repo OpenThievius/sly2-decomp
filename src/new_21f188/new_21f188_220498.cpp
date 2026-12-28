@@ -36,7 +36,7 @@ int func_00220498(CARRYTHROW *pcarry, JT *pjtTarget, int value) {
 extern "C" s128 PosLoWorld(LO *plo);
 
 /* while aiming, moves the aim point to the object at the aim speed */
-extern "C" void func_00220508(CARRYTHROW *pcarry, void *plo)
+extern "C" void SetCarryThrowAimTarget(CARRYTHROW *pcarry, void *plo)
 {
     if (pcarry->state < CARRYTHROWS_Throw) {
         if (pcarry->state >= CARRYTHROWS_Aim) {

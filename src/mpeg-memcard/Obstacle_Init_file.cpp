@@ -151,7 +151,7 @@ extern "C" int OrientXy(QW first, QW second, QW third)
 
 extern "C" int Obstacle_IposWrap(OBSTACLE *, int);
 
-extern "C" int func_001BC2F8(OBSTACLE *obstacle)
+extern "C" int Obstacle_Convk(OBSTACLE *obstacle)
 {
     if (obstacle->ccv < 2) {
         return 2;
@@ -220,7 +220,7 @@ extern "C" void MeasureCrv(CRV *pcrv);
 extern "C" void Obstacle_PostLoad(OBSTACLE *pobstacle)
 {
     PostLoLoad(pobstacle);
-    int convk = func_001BC2F8(pobstacle);
+    int convk = Obstacle_Convk(pobstacle);
     pobstacle->convk = convk;
     switch (convk) {
     case CONVK_Convex:
@@ -362,7 +362,7 @@ extern "C" s32 FClipEdgeToPathzone(struct PATHZONE *pzone, QW posFrom, QW posTo,
 
 // Follows the obstacle's outline (apos, through its world matrix) from sFrom to sTo, with or against the order of its
 // points, clipping each edge to the pathzone: tried with grf 0, then with grf 1. Returns the attempt that stays inside, or 2.
-int func_001BCAC0(OBSTACLE *obstacle, void *pathzone, float sFrom, float sTo, int forward)
+int NCheckObstacleSpanInPathzone(OBSTACLE *obstacle, void *pathzone, float sFrom, float sTo, int forward)
 {
     MATRIX4 mat;
     QW posPrev;
@@ -423,8 +423,8 @@ int FFindCrvSInPathzone(CRV *pcrv, PATHZONE *ppathzone, float s, float sRange, f
 
 // Finds the curve points of the obstacle nearest s and *psExit that are inside the pathzone (trying fSafe 0, then 1) and
 // stores the second in *psExit. Returns the way around the obstacle to take: 1 backward, 2 forward, whichever
-// func_001BCAC0 finds clearer (when they are equal, the shorter arc, weighted by mode), or 4 when there is none.
-extern "C" int func_001BCCE0(OBSTACLE *pobstacle, PATHZONE *ppathzone, float *psExit, int mode, float s)
+// NCheckObstacleSpanInPathzone finds clearer (when they are equal, the shorter arc, weighted by mode), or 4 when there is none.
+extern "C" int NChooseObstacleDirection(OBSTACLE *pobstacle, PATHZONE *ppathzone, float *psExit, int mode, float s)
 {
     float as[2];
     CRV *pcrv = pobstacle;
@@ -458,8 +458,8 @@ extern "C" int func_001BCCE0(OBSTACLE *pobstacle, PATHZONE *ppathzone, float *ps
         break;
     }
     fShort = ds < SMaxCrv(pcrv) * scale * 0.5f;
-    cForward = func_001BCAC0(pobstacle, ppathzone, s, sTo, 1);
-    cBackward = func_001BCAC0(pobstacle, ppathzone, s, sTo, 0);
+    cForward = NCheckObstacleSpanInPathzone(pobstacle, ppathzone, s, sTo, 1);
+    cBackward = NCheckObstacleSpanInPathzone(pobstacle, ppathzone, s, sTo, 0);
     if (cForward > cBackward)
         return 1;
     if (cBackward > cForward)
@@ -712,10 +712,10 @@ extern "C" void FindCrvClosestPointAll(CRV *pcrv, QW pos, CONSTR *pconstr, QW *p
 
 extern "C" int func_001BD560_1BD718(OBSTACLE *, CRV *, float, int, QW *, int);
 
-extern "C" int func_001BCCE0(OBSTACLE *, PATHZONE *, float *, int, float);
+extern "C" int NChooseObstacleDirection(OBSTACLE *, PATHZONE *, float *, int, float);
 
 // When an obstacle blocks the straight way from pos to the curve just ahead of sNow: the way around it to take
-// (func_001BCCE0's), from the point where the curve leaves it (*psExit, when asked for). 0 when nothing blocks.
+// (NChooseObstacleDirection's), from the point where the curve leaves it (*psExit, when asked for). 0 when nothing blocks.
 extern "C" int func_001BD718(float sNow, QW pos, PATHZONE *ppathzone, void *pquery, CRV *pcrv, int fForward, OBSTACLE **ppobstacle, float *psExit)
 {
     QW posTarget;
@@ -742,11 +742,11 @@ extern "C" int func_001BD718(float sNow, QW pos, PATHZONE *ppathzone, void *pque
         *psExit = sFar;
     else
         psExit = &sFar;
-    return func_001BCCE0(pobstacle, ppathzone, psExit, -1, sPos);
+    return NChooseObstacleDirection(pobstacle, ppathzone, psExit, -1, sPos);
 }
 
 // Whether an edge of self crosses other, or self contains other's first point.
-extern "C" int func_001BD8A8(OBSTACLE *self, OBSTACLE *other)
+extern "C" int FObstaclesOverlap(OBSTACLE *self, OBSTACLE *other)
 {
     MATRIX4 mat;
     LSG alsg[1];
@@ -827,13 +827,13 @@ extern "C" OBSTACLE *PobstacleGroupAlloc()
     return group;
 }
 
-int func_001BDBC8(float *pleft, float *pright) {
+int CompareFloats(float *pleft, float *pright) {
     int result = -1;
     if (*pleft > *pright) result = 1;
     return result;
 }
 
-extern "C" int func_001BDBC8(const void *, const void *);
+extern "C" int CompareFloats(const void *, const void *);
 
 extern "C" void CopyAb__FPvT0Ui(void *, void *, unsigned);
 
@@ -843,7 +843,7 @@ extern "C" void qsort(void *, int, int, int (*)(const void *, const void *));
 extern "C" void Obstacle_SetConvexHull(OBSTACLE *obstacle, int cpos, QW *apos)
 {
     int chull = 2;
-    qsort(apos, cpos, sizeof(QW), func_001BDBC8);
+    qsort(apos, cpos, sizeof(QW), CompareFloats);
     CSTACKFRAME frame;
     CStackFrame_Construct(&frame);
     ALLOCREQ req;
@@ -978,7 +978,7 @@ extern "C" void MergeObstacles(int cpobstacle, OBSTACLE **apobstacle)
     }
     pgroup->closed = 1;
     MeasureCrv(pgroup);
-    pgroup->convk = func_001BC2F8(pgroup);
+    pgroup->convk = Obstacle_Convk(pgroup);
     CStackFrame_Destructor(&frame, 2);
 }
 

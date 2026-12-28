@@ -9,7 +9,7 @@ int FJmpAllowsGadget(JMP *pjmp, int gadget);
 struct ATTACH;
 int FAttachAllowsGadget(ATTACH *pattach, int gadget);
 struct JTPIPE;
-int func_0019EEF0(JTPIPE *ppipe, int gadget);
+int FPipeAllowsGadget(JTPIPE *ppipe, int gadget);
 int FActiveCplcy(void *);
 int FGadgetObjActive(GADGETOBJ *pgadget);
 struct CLONEPOOL;
@@ -35,7 +35,7 @@ extern "C" int FBentleyCanUseGadget(BENTLEY *pbentley, int gadget)
             goto checkGadget;
         return 0;
     case 13:
-        if (func_0019EEF0((JTPIPE *)pbentley->PvPipe(), gadget) != 0)
+        if (FPipeAllowsGadget((JTPIPE *)pbentley->PvPipe(), gadget) != 0)
             goto checkGadget;
         return 0;
     case 12:

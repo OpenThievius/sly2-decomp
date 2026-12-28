@@ -33,7 +33,7 @@ extern "C" s128 PosLoWorld(LO *plo);
 
 extern "C" void GoalPostWatch_SetState(GOALPOSTWATCH *, int);
 
-extern "C" LO *func_00155A68(GOALPOSTWATCH *);
+extern "C" LO *GoalPostWatch_PloPostSide(GOALPOSTWATCH *);
 
 
 struct GOAL;
@@ -42,7 +42,7 @@ extern "C" s32 Goal_FHasActiveLinked(GOAL *goal);
 extern QW g_2a2dd0;
 
 /* GoalPostWatch_Update */
-extern "C" void func_00155D90(GOALPOSTWATCH *self)
+extern "C" void GoalPostWatch_Update(GOALPOSTWATCH *self)
 {
     Goal_Update(self);
     while (Goal_FHasActiveLinked(self) == 0) {
@@ -76,7 +76,7 @@ extern "C" void func_00155D90(GOALPOSTWATCH *self)
             self->tReact = g_2dded0.t;
             if (FGoalReactDone((GOALREACT *)self->pgoalChild) != 0) {
                 int next = 1;
-                LO *ploChosen = func_00155A68(self);
+                LO *ploChosen = GoalPostWatch_PloPostSide(self);
                 if (ploChosen != self->ploPost) {
                     self->ploPost = ploChosen;
                     next = 2;
@@ -92,7 +92,7 @@ extern "C" void func_00155D90(GOALPOSTWATCH *self)
 
 struct DIFFICULTY;
 
-extern "C" void func_001B44D8(int *pcgeom, GEOM ***papgeom);
+extern "C" void GetHitTestList(int *pcgeom, GEOM ***papgeom);
 
 extern "C" VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *pvector, VU_VECTOR vuv);
 
@@ -199,7 +199,7 @@ extern "C" QW PosAimAtPlayer(BASIC *, QW pos)
     CStackFrame frame;
     int cgeom;
     GEOM **apgeom;
-    func_001B44D8(&cgeom, &apgeom);
+    GetHitTestList(&cgeom, &apgeom);
     float radBest;
     float sBest = -3.4028235e38f;
     for (unsigned i = 0; i < 11; i++) {

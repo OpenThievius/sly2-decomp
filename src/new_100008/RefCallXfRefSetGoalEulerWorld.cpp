@@ -5,7 +5,7 @@
 struct BASIC;
 struct XFREF;
 struct MATRIX3Q;
-extern "C" void func_001F8AD8(XFREF *ref, int xfk, int priority, const MATRIX3Q *pmat);
+extern "C" void XfRef_SetGoalEulerWorld(XFREF *ref, int xfk, int priority, const MATRIX3Q *pmat);
 extern const ARGTYPES<3> RO_002A3FA0;
 
 extern "C" CRef RefCallXfRefSetGoalEulerWorld(BASIC *object, int count, CRef *args)
@@ -17,6 +17,6 @@ extern "C" CRef RefCallXfRefSetGoalEulerWorld(BASIC *object, int count, CRef *ar
     RefSetArgsFromSplice(3, args, &aotyp, &xfk, &priority, &mat);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_001F8AD8((XFREF *)object, xfk, priority, (const MATRIX3Q *)&mat);
+    XfRef_SetGoalEulerWorld((XFREF *)object, xfk, priority, (const MATRIX3Q *)&mat);
     return ref;
 }

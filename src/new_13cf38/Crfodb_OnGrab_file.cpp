@@ -45,7 +45,7 @@ struct LO;
 extern "C" void bevy_camera_follow_activity(void *, int, void *);
 void UpdateJtLootSave(JT *self, int mode, CRFODB *pcrfodb);
 void SetLootState(LOOT *ploot, int state);
-void func_00184130(void *, void *);
+void AttachPt_OnGrab(void *, void *);
 }
 
 extern "C" void Crfodb_OnGrab(CRFODB *pcrfodb, JT *jt)
@@ -84,14 +84,14 @@ extern "C" void Crfodb_OnGrab(CRFODB *pcrfodb, JT *jt)
         pcrfodb->ploot->pjt = jt;
         SetLootState((LOOT *)pcrfodb->ploot, LOOTS_TO_JT);
     }
-    func_00184130(pcrfodb, jt);
+    AttachPt_OnGrab(pcrfodb, jt);
 }
 
 extern "C" int IdCurrentLevel(void);
 
 extern "C" int SymidFindSymtab(SYMTAB *psymtab, const char *pchz);
 
-extern "C" SAVEPATH *func_002109B8(int irow);
+extern "C" SAVEPATH *PsavepathFromLevelRow(int irow);
 
 extern "C" SAVEPATH *PpathConcatStack(SAVEPATH *a, SAVEPATH *b);
 
@@ -115,7 +115,7 @@ extern "C" SAVEPATH *PpathCrfodbLoot(CRFODB *pcrfodb)
     asym[2] = pcrfodb->oid;
     path.csym = 3;
     path.asymid = asym;
-    return PpathConcatStack(func_002109B8(idLevel), &path);
+    return PpathConcatStack(PsavepathFromLevelRow(idLevel), &path);
 }
 
 #include "cref.h"
@@ -204,7 +204,7 @@ void StaticInitSlotheaps_13d400(s32 initialize, s32 priority) {
 
 extern "C" {
 
-void func_0013D538(void) {
+void StaticInitSlotheaps_13d400_thunk(void) {
     StaticInitSlotheaps_13d400(1, 0xFFFF);
 }
 }

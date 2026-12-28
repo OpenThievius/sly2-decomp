@@ -13,7 +13,7 @@ struct JTZAP;
 struct ZAPXP;
 void AdjustJtZapNewXp(JTZAP *pzap, ZAPXP *pxp, int iside);
 struct PIPECONSTRAINT;
-void func_0019E9C8(void* pipe, PIPECONSTRAINT *record, int iside);
+void AdjustJtPipeNewXp(void* pipe, PIPECONSTRAINT *record, int iside);
 struct SW;
 XP *CloneMqList(SW *psw, XP *src);
 void PrependMqList(void *unused, XP *pList, XP **ppHead);
@@ -52,7 +52,7 @@ extern "C" void AdjustMurrayNewXp(MURRAY *pmurray, XP *pxp, int iside)
         }
         break;
     case MURRAYS_Pipe:
-        func_0019E9C8(pmurray->PvPipe(), (PIPECONSTRAINT *)pxp, iside);
+        AdjustJtPipeNewXp(pmurray->PvPipe(), (PIPECONSTRAINT *)pxp, iside);
         break;
     }
 }

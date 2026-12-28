@@ -5,9 +5,9 @@
 
 struct SOHIT;
 extern "C" void SoHit_Init(SOHIT *pso);
-extern "C" void func_001813C0(CHASER *, float);
-extern "C" void func_001813F0(CHASER *, float);
-extern "C" void func_0017F3E0(void *unused, int count, ANIMENTRY *pentry);
+extern "C" void Chaser_SetTurnSmp(CHASER *, float);
+extern "C" void Chaser_SetSpeedGain(CHASER *, float);
+extern "C" void ClearAnimEntryOids(void *unused, int count, ANIMENTRY *pentry);
 extern "C" void Chaser_Init(CHASER *pchaser)
 {
     SoHit_Init(pchaser);
@@ -17,8 +17,8 @@ extern "C" void Chaser_Init(CHASER *pchaser)
     pchaser->field_0x338 = 250.0f;
     pchaser->lmYaw.gMin = -FLT_MAX;
     pchaser->lmYaw.gMax = FLT_MAX;
-    func_001813C0(pchaser, 1.0f);
-    func_001813F0(pchaser, 1.0f);
-    func_0017F3E0(pchaser, CHASER_STATES, pchaser->aentry);
+    Chaser_SetTurnSmp(pchaser, 1.0f);
+    Chaser_SetSpeedGain(pchaser, 1.0f);
+    ClearAnimEntryOids(pchaser, CHASER_STATES, pchaser->aentry);
     pchaser->state = -1;
 }

@@ -6,8 +6,8 @@ extern "C" void HandleJumperMessage();
 extern "C" void OnLoAdd__FP2LO();
 extern "C" void PostLoMessage();
 extern "C" void PostScriptMessage();
-extern "C" void func_00114320();
+extern "C" void PclassinfoJumper();
 extern "C" void func_00132B08();
 
 // data-ok: retail's bytes at 0X2DAA10
-void *D_002DAA10[16] = {0, 0, 0, (void *)OnLoAdd__FP2LO, 0, (void *)func_00132B08, 0, (void *)PostScriptMessage, 0, (void *)PostLoMessage, 0, (void *)HandleJumperMessage, 0, (void *)func_00114320, 0, 0};
+void *D_002DAA10[16] = {0, 0, 0, (void *)OnLoAdd__FP2LO, 0, (void *)func_00132B08, 0, (void *)PostScriptMessage, 0, (void *)PostLoMessage, 0, (void *)HandleJumperMessage, 0, (void *)PclassinfoJumper, 0, 0};

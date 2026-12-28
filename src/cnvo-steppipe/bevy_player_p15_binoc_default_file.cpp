@@ -280,7 +280,7 @@ extern "C" {
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
-void func_00201D78(BINOCRECON *, BINOC *);
+void InitBinocRecon(BINOCRECON *, BINOC *);
 
 void InitBinocHud(BINOCHUD *hud, BINOC *pbinoc) {
     BINOCRECON *precon;
@@ -290,7 +290,7 @@ void InitBinocHud(BINOCHUD *hud, BINOC *pbinoc) {
     if (FIsBasicDerivedFrom(pbinoc->pjt, CID_SLY) != 0) {
         precon = (BINOCRECON *)((char *)hud->pbinoc->pjt + 0x1D40);
         hud->precon = precon;
-        func_00201D78(precon, pbinoc);
+        InitBinocRecon(precon, pbinoc);
         return;
     }
     hud->precon = 0;
@@ -303,7 +303,7 @@ extern "C" SW g_sw;
 
 extern "C" void SetBinocHudBlot_19D540(BINOCHUD *, BLOT *);
 
-extern "C" void func_00201DC8(BINOCRECON *);
+extern "C" void PostBinocReconLoad(BINOCRECON *);
 
 extern "C" void PostBinocHudLoad(BINOCHUD *phud)
 {
@@ -318,7 +318,7 @@ extern "C" void PostBinocHudLoad(BINOCHUD *phud)
         phud->pblotB = (BLOT *)PloFindSwObject_thunk(&g_sw, 0x405, 0x36A, 0);
     }
     if (phud->precon != 0)
-        func_00201DC8(phud->precon);
+        PostBinocReconLoad(phud->precon);
     SetBinocHudBlot_19D540(phud, phud->pblotB);
 }
 
@@ -330,7 +330,7 @@ extern "C" void SetWantedBlotState(BLOT *, int);
 
 extern "C" void bevy_camera_follow_activity(void *mgr, int event, void *arg);
 
-extern "C" void func_0019D948(BINOCHUD *);
+extern "C" void FindBinocHudTask(BINOCHUD *);
 
 extern "C" void PlayBlotSpriteLabel(BLOT *blot, int label);
 
@@ -346,7 +346,7 @@ extern "C" void SetBinocHudState(BINOCHUD *phud, int state)
     if (stateOld == state)
         return;
     if (stateOld == BINOCS_Nil)
-        func_0019D948(phud);
+        FindBinocHudTask(phud);
     int statePrevious = phud->state;
     phud->state = state;
     switch (state) {
@@ -407,10 +407,10 @@ extern "C" int FTaskComplete(TASK *);
 
 extern "C" void qsort(void *, int, u64, int (*)(const void *, const void *));
 
-extern "C" int func_00165C28(const void *, const void *);
+extern "C" int CompareTasks(const void *, const void *);
 
 /* labels the left blot with the current job and then its first task still to do */
-extern "C" void func_0019D948(BINOCHUD *phud)
+extern "C" void FindBinocHudTask(BINOCHUD *phud)
 {
     if (phud->pblotA == 0)
         return;
@@ -423,7 +423,7 @@ extern "C" void func_0019D948(BINOCHUD *phud)
     TASKFRAME local;
     CStackFrame_Construct(&local);
     OrderTasks(&local.count, &local.tasks);
-    qsort(local.tasks, local.count, sizeof(TASK *), func_00165C28);
+    qsort(local.tasks, local.count, sizeof(TASK *), CompareTasks);
     for (int itask = 0; itask < local.count; itask++) {
         TASK *ptask = local.tasks[itask];
         if (g_sw.pjobCurrent == ptask->job && ptask->labelId != -1 && !FTaskComplete(ptask)) {

@@ -60,7 +60,7 @@ extern "C" void TranslateSoToPos(SO *pso, QW pos)
     pso->UpdateXfWorldHierarchy();
     DiscardSoXps(pso);
     WakeXf(pso, pso->pxfLinear);
-    func_001F3900(pso);
+    CacheSoGeomWorlds(pso);
     void *pregion = 0;
     if (pso->pphys != 0)
         pregion = (void *)pso->pphys->plink;

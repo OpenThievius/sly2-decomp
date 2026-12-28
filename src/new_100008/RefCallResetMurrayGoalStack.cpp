@@ -4,7 +4,7 @@
 #include "stepguard.h"
 #include "refsplice.h"
 
-extern "C" void func_001B9CA0(STEPGUARD *, int);
+extern "C" void ResetMurrayGoalStack(STEPGUARD *, int);
 
 extern "C" CRef RefCallResetMurrayGoalStack(STEPGUARD *object, int count, CRef *args)
 {
@@ -13,6 +13,6 @@ extern "C" CRef RefCallResetMurrayGoalStack(STEPGUARD *object, int count, CRef *
     RefSetArgsFromSplice(1, args, aotyp, &fResetGoalStack);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_001B9CA0(object, fResetGoalStack);
+    ResetMurrayGoalStack(object, fResetGoalStack);
     return ref;
 }

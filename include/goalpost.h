@@ -13,7 +13,7 @@
 
 struct POSTPAIR {
     /* 0x00 */ s32 oidA;            /* AddGuardPost stores it, PostLoadGuardPosts looks it up into ploA (two readers agree) */
-    /* 0x04 */ struct LO *ploA;     /* PloPostSide (func_00155A68) returns it when the target is in volume A; PostLoadGuardPosts sets it */
+    /* 0x04 */ struct LO *ploA;     /* PloPostSide (GoalPostWatch_PloPostSide) returns it when the target is in volume A; PostLoadGuardPosts sets it */
     /* 0x08 */ s32 oidVolumeA;      /* AddGuardPost, PostLoadGuardPosts (into pvolumeA) */
     /* 0x0C */ struct LO *pvolumeA; /* PloPostSide: the zone it tests the target against; PostLoadGuardPosts sets it */
     /* 0x10 */ s32 oidB;            /* AddGuardPost, PostLoadGuardPosts (into ploB) */
@@ -23,7 +23,7 @@ struct POSTPAIR {
     /* 0x20 */ s32 used;            /* GoalPostRun_SetState sets it when the run leaves state 0 */
 };
 
-/* GoalPostRun (state 0 pushes goal 0xB5, state 1 GoalNotice 0xA5): runs to a post. Init GoalPostRun_Init (func_00155560). */
+/* GoalPostRun (state 0 pushes goal 0xB5, state 1 GoalNotice 0xA5): runs to a post. Init GoalPostRun_Init. */
 #define GOALPOSTRUN_FIELDS \
     /* 0x30 */ s32 state;           /* SetState (-1 before the first); Activate, Deactivate, Update */ \
     /* 0x34 */ f32 tState;          /* SetState */ \
@@ -31,7 +31,7 @@ struct POSTPAIR {
     /* 0x3C */ struct POSTPAIR *ppost; /* Activate stores PpostPick's result; SetState gives it to goal 0xB5 and marks it used */
 GOAL_CLASS(GOALPOSTRUN, GOAL, GOALPOSTRUN_FIELDS)
 
-/* GoalPostWatch: the guard turns to the post, watches, walks the two-point path, reacts to a notice. Init func_001559B0. */
+/* GoalPostWatch: the guard turns to the post, watches, walks the two-point path, reacts to a notice. Init GoalPostWatch_Init. */
 #define GOALPOSTWATCH_FIELDS \
     /* 0x30 */ s32 state;           /* Init sets -1; SetState, Update */ \
     /* 0x34 */ f32 tState;          /* SetState; Update */ \
@@ -65,7 +65,7 @@ struct NOTICE {
 
 #ifdef __cplusplus
 /* The guard with a post table: class 59 of retail's class table (0x1020 bytes, factory 0x111828, derived from class 58). Its own
-   methods: LoadGuardPosts (func_001553F0, slot 14) and PostLoadGuardPosts (slot 15); GoalBrain_ChooseNextCommand tests class 59
+   methods: LoadGuardPosts (LoadStepguardPostsFromBrx, slot 14) and PostLoadGuardPosts (slot 15); GoalBrain_ChooseNextCommand tests class 59
    and its post count. */
 struct STEPGUARDPOSTS : STEPGUARD {
     /* 0x1010 */ s32 cpost;         /* AddGuardPost counts it up, PostLoadGuardPosts (15) walks it, GoalBrain_ChooseNextCommand tests it */

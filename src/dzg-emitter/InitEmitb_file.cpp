@@ -237,12 +237,12 @@ extern "C" void ReadSpawnMesh(EMITMESH *mesh, BufferedStream *stream)
 }
 
 extern "C" {
-void func_001C4848(SW *, EMITTER *);
+void AddSwFocusFollower(SW *, EMITTER *);
 
 extern SW g_sw;
 
 void AddSwFocusFollower_thunk(EMITTER *emitter) {
-    func_001C4848(&g_sw, emitter);
+    AddSwFocusFollower(&g_sw, emitter);
 }
 }
 

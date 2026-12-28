@@ -69,7 +69,7 @@ struct AMB : AMBBASE {
         void *pstreamRecord;         /* a stream emitter holds the SNDENT record of its stream here (UpdateSnd, StopStream, InitStreamAmb) */
     };
     u8 unknown_0x64[4];
-    /* 0x68 */ u64 played;              /* func_001FC878 adds the elapsed clock ticks while the emitter is unpaused and its start flag is clear */
+    /* 0x68 */ u64 played;              /* UpdateStreamAmb adds the elapsed clock ticks while the emitter is unpaused and its start flag is clear */
 };
 
 #if defined(__mips__)

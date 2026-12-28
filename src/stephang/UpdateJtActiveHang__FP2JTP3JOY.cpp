@@ -25,7 +25,7 @@ s128 PosLoWorld(LO *plo);
 MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
 float atan2f(float, float);
 void SetJtState(SLY *psly, int jtsNew, int jtbsNew);
-void func_001F5078(SO *);
+void WakeSo(SO *);
 s32 GrfbtnVjoyPressedWithin(JOY *pjoy, u32 grfbtn, f32 dtWithin);
 void ClearVjoyPresses(JOY *, int);
 void StartBinoc(void *, int, int, int);
@@ -149,7 +149,7 @@ extern "C" void UpdateJtActiveHang__FP2JTP3JOY(SLY *psly, JOY *)
 
     CalculateJtHangAccel__FP2JT(psly);
     if (psly->phangbody != 0)
-        func_001F5078(psly->phangbody->pso);
+        WakeSo(psly->phangbody->pso);
     if (GrfbtnVjoyPressedWithin(psly->pjoy, 0x400, 0.15f)) {
         if (psly->FCanUseGadget(3)) {
             ClearVjoyPresses(psly->pjoy, 0x400);

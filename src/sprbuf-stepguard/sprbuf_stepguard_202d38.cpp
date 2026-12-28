@@ -253,7 +253,7 @@ void func_00203568(RECON *precon) {
 
 extern "C" void LoadXfmFromBrx(XFM *pxfm, void *pbis);
 
-extern "C" void func_002035A8(RECON *precon, void *pbis)
+extern "C" void LoadReconFromBrx(RECON *precon, void *pbis)
 {
     precon->radiusDefault = 0.0f;
     precon->radius = 75.0f;
@@ -291,7 +291,7 @@ extern "C" PO *PpoSwFocusBase(SW *psw);
 
 extern "C" s32 g_sw;
 
-extern "C" void func_00203670(s32 plo, s32 msgid) {
+extern "C" void HandleReconMessage(s32 plo, s32 msgid) {
     BINOCRECON *pbinocrecon;
     JT *pjt;
 
@@ -323,7 +323,7 @@ extern "C" void SetReconTargetDone(RECON *precon, int fDone)
         RequestTaskState(precon->ptask, 2, precon);
         char *ppo = PpoSwFocusBase_2036E8(&g_sw_2036E8);
         if (ppo != 0 && FIsBasicDerivedFrom_2036E8(ppo, CID_JT))
-            func_0019D948((BINOCHUD *)((JT *)ppo)->PvBinocHud());
+            FindBinocHudTask((BINOCHUD *)((JT *)ppo)->PvBinocHud());
     } else {
         precon->fDone = fDone;
     }
@@ -390,7 +390,7 @@ void StaticInitStepSlotheaps(s32 initialize, s32 priority) {
 extern "C" {
 s32 StaticInitStepSlotheaps_203928(s32, s32);
 
-void func_00203928(void) {
+void StaticCtor_00203928(void) {
     StaticInitStepSlotheaps_203928(1, 0xFFFF);
 }
 }

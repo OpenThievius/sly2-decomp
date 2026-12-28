@@ -16,7 +16,7 @@ void OnLoAdd__FP2LO(void);
 void func_00132B08(void);
 void PostScriptMessage(void *, unsigned, s32, int, void *, void *);
 void HandleLoMessage(struct LO *plo, int msgid, void *pv);
-CLASSINFO *func_00113A10(void);
+CLASSINFO *PclassinfoBasic(void);
 void func_001D9878(void);
 void func_001D98A8(void);
 void CGc_PushScreen(void *);
@@ -24,7 +24,7 @@ void CGc_PopScreen(void *);
 }
 extern "C" void PostLoMessage(LO *, int, void *);
 
-/* slots 1 to 6, which every BASIC-derived object's retail table starts with (a menu's slot 6 is func_00113A10; a plain BASIC's is func_001143B0) */
+/* slots 1 to 6, which every BASIC-derived object's retail table starts with (a menu's slot 6 is PclassinfoBasic; a plain BASIC's is func_001143B0) */
 #define HOST_BASIC_SLOTS                                                                                                 \
     virtual void OnAdd() { OnLoAdd__FP2LO(); }                                                                           \
     virtual void Slot2() { func_00132B08(); }                                                                            \
@@ -34,7 +34,7 @@ extern "C" void PostLoMessage(LO *, int, void *);
     }                                                                                                                    \
     virtual void PostMessage(int msgid, void *pv) { PostLoMessage((LO *)this, msgid, pv); }                              \
     virtual void HandleMessage(int msgid, void *pv) { HandleLoMessage((LO *)this, msgid, pv); }                          \
-    virtual CLASSINFO *Slot6() { return func_00113A10(); }
+    virtual CLASSINFO *Slot6() { return PclassinfoBasic(); }
 
 /* a MENU's: the six above and slots 8 to 11 */
 #define HOST_MENU_SHARED_SLOTS                                                                                           \

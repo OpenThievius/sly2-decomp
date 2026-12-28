@@ -136,7 +136,7 @@ void func_001A3108(s32 fActive, s32 phase) {
 
 extern "C" {
 
-void func_001A3240(void) {
+void StaticCtor_001a3240(void) {
     func_001A3108(1, 0xFFFF);
 }
 }

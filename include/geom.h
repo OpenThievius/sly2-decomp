@@ -16,7 +16,7 @@ struct GEOMEDGE;
 struct GEOMSURF {
     /* 0x00 */ QW normal;
     /* 0x10 */ struct GEOMEDGE *apedgeFirst[2];
-    /* 0x18 */ s32 grf; /* marks set while a search walks the faces: bevy_physics_point_118d08 (0x4000), func_001D3450 (0x400, 0x800) */
+    /* 0x18 */ s32 grf; /* marks set while a search walks the faces: bevy_physics_point_118d08 (0x4000), AddVehicleWheelBspXps (0x400, 0x800) */
     /* 0x1C */ s32 ipos; /* one of its vertices: CloneGeom and TransformGeom put the moved plane through it */
 #ifdef __cplusplus
     VEC Plane() const { return normal; } /* the plane: the normal, its distance in w (MarkSoContactsBspBsp) */
@@ -48,7 +48,7 @@ struct GEOMTRI {
 
 /* what EnsureSogeomLvo allocates once per shape: two vectors for each vertex and a triangle for each face */
 struct GEOMLVO {
-    /* 0x0 */ struct VECTOR *avel;    /* the velocity of each vertex: UpdateStepPhys; func_00203D00 clears it */
+    /* 0x0 */ struct VECTOR *avel;    /* the velocity of each vertex: UpdateStepPhys; SetStepHullPart clears it */
     /* 0x4 */ struct VECTOR *field_0x4;      /* one per vertex too: IntegrateCloth adds it to the velocity as an acceleration */
     /* 0x8 */ struct GEOMTRI *atri;
 };
@@ -67,15 +67,15 @@ struct GEOMBSP {
 #define GEOM_HIDDEN (1ULL << 50)
 
 struct GEOM {
-    /* 0x00 */ struct XF *pxf;          /* the transform the shape follows: func_001F3900, UpdateGeomShapeWorld */
+    /* 0x00 */ struct XF *pxf;          /* the transform the shape follows: CacheSoGeomWorlds, UpdateGeomShapeWorld */
     /* 0x04 */ struct SO *pso;          /* its owner: UpdateGeomShapeWorld passes it to MarkSoOxaDirty; GetBombVictims reads it too */
     /* 0x8 */ f32 radius;              /* CloneCloth sets it to the largest vertex length; CSo_LoadFromBrx reads a float into it */
     /* 0xC */ s32 alo;                  /* PpartFindAlo compares it with the id it is given; EnableAloPart, DisableAloPart match it with their argument */
 #ifdef __cplusplus
     union {
-        /* 0x10 */ u64 grf;             /* func_001F3900 tests bit 50; FFilterOxa and ProjectSoTransform read the same word */
-        /* 0x10 */ s16 ashGrf[4];       /* the same word in halves: SetSoImpactKind and func_001F7410 read the damage dealt at 0x14 (ashGrf[2], a short) */
-        /* 0x10 */ struct GEOMLVO *plvo; /* the low word: EnsureSogeomLvo allocates it, UpdateStepPhys and func_00203D00 write through it */
+        /* 0x10 */ u64 grf;             /* CacheSoGeomWorlds tests bit 50; FFilterOxa and ProjectSoTransform read the same word */
+        /* 0x10 */ s16 ashGrf[4];       /* the same word in halves: SetSoImpactKind and AbsorbSoContactWkrs read the damage dealt at 0x14 (ashGrf[2], a short) */
+        /* 0x10 */ struct GEOMLVO *plvo; /* the low word: EnsureSogeomLvo allocates it, UpdateStepPhys and SetStepHullPart write through it */
         struct {
             u8 unknown_0x10[0x4];
             /* 0x14 */ s16 damage;      /* ashGrf[2] by name */
@@ -87,10 +87,10 @@ struct GEOM {
 #else
     /* 0x10 */ u64 grf;
 #endif
-    /* 0x18 */ s32 grftak;              /* the take flags the shape answers to: func_001F7410 passes them to PaloFindWkrAbsorber, SetSoImpactKind swaps them
-                                           between two values, func_001F6BC8 sets them on the shapes whose alo it is given */
+    /* 0x18 */ s32 grftak;              /* the take flags the shape answers to: AbsorbSoContactWkrs passes them to PaloFindWkrAbsorber, SetSoImpactKind swaps them
+                                           between two values, SetAloPartGrftak sets them on the shapes whose alo it is given */
     /* 0x1C */ s32 cfixed;             /* CloneCloth copies it and splits the vertex block at it; CSo_LoadFromBrx reads a short into it */
-    /* 0x20 */ struct MATRIX4 matWorld; /* func_001F3900 copies the XF's world matrix here */
+    /* 0x20 */ struct MATRIX4 matWorld; /* CacheSoGeomWorlds copies the XF's world matrix here */
     /* 0x60 */ struct GEOM *pgeomNext; /* the link of its object's OXA::dlGeom (PoxaAllocSw: InitDl ibDle 0x60; AddSoGeomToOxa appends): IntersectSwBoundingSphere
                                           and bevy_camera_follow_push_out walk it */
 #ifndef __mips__
@@ -116,7 +116,7 @@ struct GEOM {
     /* 0x90 */ u8 field_0x90[0x18];
 #endif
     /* 0xA8 */ s32 generationBound;     /* UpdateGeomShapeWorld: the XF generation the two blocks were computed for */
-    /* 0xAC */ s32 generationMat;       /* func_001F3900: the XF generation matWorld was copied at */
+    /* 0xAC */ s32 generationMat;       /* CacheSoGeomWorlds: the XF generation matWorld was copied at */
 #ifdef __cplusplus
     VEC WorldPosition(int ipos) const { return shapeWorld.apos[ipos]; } /* a vertex in the world: MarkSoContactsBspBsp */
     VEC WorldCenter() const { return pxf->matWorld.row[3]; }            /* where the transform it follows puts its origin: the same */

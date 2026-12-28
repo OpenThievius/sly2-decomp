@@ -35,7 +35,7 @@ struct JTPIPE {
     /* 0x8 */ f32 tState;
     /* 0xC */ PIPE *ppath;
     /* 0x10 */ f32 s;
-    /* 0x14 */ f32 sv;  /* func_0019EA00 scales the path tangent by it into a velocity: the speed along the pipe */
+    /* 0x14 */ f32 sv;  /* GetJtPipeCpdefi scales the path tangent by it into a velocity: the speed along the pipe */
     /* 0x18 */ s32 fReverse;
     /* 0x1C */ f32 uSpeedRecent; /* UpdateJtActivePipe: the recent speed along the pipe over the fast speed, smoothed */
     /* 0x20 */ s32 dirStick;     /* JTPIPESTICK */

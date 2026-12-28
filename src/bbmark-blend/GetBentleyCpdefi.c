@@ -5,7 +5,7 @@
 struct JT;
 
 void GetJtCpdefi(void *pbentley, s32 *pgrf);
-void func_0019EA00(void *ppipe, s32 *pgrf);
+void GetJtPipeCpdefi(void *ppipe, s32 *pgrf);
 
 void GetBentleyCpdefi(struct BENTLEYVIEW *pbentley, s32 *pgrf) {
     s32 stateBefore;
@@ -21,7 +21,7 @@ void GetBentleyCpdefi(struct BENTLEYVIEW *pbentley, s32 *pgrf) {
     stateAfter = pbentley->state;
     switch (stateAfter) {
     case 13:
-        func_0019EA00(pbentley->pipe, pgrf);
+        GetJtPipeCpdefi(pbentley->pipe, pgrf);
         return;
     case 5:
         *pgrf |= 1;

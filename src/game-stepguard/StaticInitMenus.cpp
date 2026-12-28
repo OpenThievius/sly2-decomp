@@ -12,7 +12,7 @@ DL *StartupJmt__Fv(DL *);
 int GadgetMenu_Construct(void *);
 void *ShopMenu_Construct(void *);
 void *JobMenu_Construct(void *);
-void *func_001DD648(void *);
+void *Menu52D_Construct(void *);
 void *TitleMenu_Construct(void *);
 void BASIC_Destruct(void *, int);
 extern DL g_gc;
@@ -87,7 +87,7 @@ extern "C" void StaticInitMenus(int init, int priority)
         GadgetMenu_Construct(g_gadgetmenu);
         ShopMenu_Construct(g_shopmenu);
         JobMenu_Construct(g_jobmenu);
-        func_001DD648(B_003DA4F0);
+        Menu52D_Construct(B_003DA4F0);
         TitleMenu_Construct(g_titlemenu);
         if (++g_cinitSlotheapPair == 1)
             CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);

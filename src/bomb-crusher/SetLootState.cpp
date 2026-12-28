@@ -29,7 +29,7 @@ struct CLONEPOOL;
 void LockLeaseOfPlo(CLONEPOOL *pool, LO *plo);
 void UnlockLeaseOfPlo(CLONEPOOL *pool, LO *plo);
 struct SO;
-void func_001F6A68(SO *pso);
+void HideAloGlobs(SO *pso);
 struct SO;
 void ShowAloGlob(SO *pso, int oid);
 struct SO;
@@ -113,7 +113,7 @@ extern "C" void SetLootState(LOOT *ploot, int state)
     default:
         break;
     case LOOTS_GONE:
-        func_001F6A68(ploot);
+        HideAloGlobs(ploot);
         for (int iswitch = 0; iswitch < (s32)ploot->plootdefSel->cslot; iswitch++)
             ShowAloGlob(ploot, ploot->plootdefSel->aslot[iswitch]);
         for (int igeom = 0; igeom < ploot->cgeom; igeom++)

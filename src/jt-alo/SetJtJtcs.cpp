@@ -29,7 +29,7 @@ extern "C" s128 PosLoWorld(LO *plo);
 extern "C" void SeekSma(SMA *psma, int oid);
 extern "C" void SetAmbPos(AMB *pamb, QW pos);
 extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
-extern "C" void func_00131A90(ASEGA *pasega, float t);
+extern "C" void SetAsegaArriveTime(ASEGA *pasega, float t);
 extern "C" void HideSoGeom(SO *pso, GEOM *pgeom);
 extern "C" void MarkSoOxaDirty(SO *pso);
 
@@ -282,7 +282,7 @@ extern "C" void SetJtJtcs(SLY *psly, int jtcs)
     psly->cbounds = 0;
     ApplyAsegToHandle(paseg, (ALO *)psly, tLocal, svt, 1, &psly->pasegaJtcs);
     if (dtSeek != 0.0f)
-        func_00131A90(psly->pasegaJtcs, g_2dded0.t + dtSeek);
+        SetAsegaArriveTime(psly->pasegaJtcs, g_2dded0.t + dtSeek);
     if (sfxNew != -1) {
         AMB *pamb = NewEmitter(sfxNew);
         SetEmitterUnpositioned(pamb, 0);

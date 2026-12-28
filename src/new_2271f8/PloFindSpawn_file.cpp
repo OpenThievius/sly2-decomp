@@ -44,7 +44,7 @@ extern "C" SPAWN *PloFindSpawn(SW *psw, int oid, int oidContext)
 extern "C" SW g_sw; /* the world */
 
 
-extern "C" WARP *func_002280D0(SW *)
+extern "C" WARP *PwarpSwFindLinked(SW *)
 {
     WARP *apwarp[0x20];
     WARP *pwarpFound = 0;
@@ -67,7 +67,7 @@ extern "C" void func_00228140(LO *plo, BufferedStream *pbis)
 
 extern "C" PO *PpoSwFocusBase(SW *psw);
 
-extern "C" void func_00228170(LO *plo)
+extern "C" void ApplyWarp(LO *plo)
 {
     PO *ppoFocus = PpoSwFocusBase(&g_sw);
     if (ppoFocus != 0) {
@@ -107,7 +107,7 @@ static inline void *PvAllocSwCopy(s32 cb, void *source) {
     return PvAllocSwCopyImpl__FiPv(&request, source);
 }
 
-extern "C" void func_00228250(BufferedStream *pbis, sptr *pdesc)
+extern "C" void LoadWarpDescFromBrx(BufferedStream *pbis, sptr *pdesc)
 {
     WARPDESC desc;
     ReadBufferedStreamBytes(pbis, 0x40, &desc);
@@ -125,7 +125,7 @@ extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 extern "C" void LoadWarpFromBrx(WARP *pwarp, BufferedStream *pbis)
 {
     LoadVolumeFromBrx(pwarp, pbis);
-    func_00228250(pbis, &pwarp->desc);
+    LoadWarpDescFromBrx(pbis, &pwarp->desc);
     int cdesc = pbis->ReadU8();
     ALLOCREQ allocreq;
     allocreq.cb = cdesc << 2;
@@ -133,7 +133,7 @@ extern "C" void LoadWarpFromBrx(WARP *pwarp, BufferedStream *pbis)
     pwarp->cdesc = cdesc;
     pwarp->adesc = (sptr *)PvAllocSwImpl__Fi(&allocreq);
     for (int idesc = 0; idesc < pwarp->cdesc; idesc++)
-        func_00228250(pbis, &pwarp->adesc[idesc]);
+        LoadWarpDescFromBrx(pbis, &pwarp->adesc[idesc]);
 }
 
 
@@ -157,7 +157,7 @@ extern "C" u8 g_jobmgr[]; /* the task manager */
 
 struct SO;
 
-extern "C" int func_00161F10(u8 *ptaskmgr, u8 *atask, int ctaskMax, int *pctask, int oid, int state);
+extern "C" int FAppendTaskRequest(u8 *ptaskmgr, u8 *atask, int ctaskMax, int *pctask, int oid, int state);
 
 extern "C" void ApplyTaskStateRequests(void *unused, s32 crequest, struct TASKSTATEREQUEST *arequest, struct LO *ploContext);
 
@@ -173,7 +173,7 @@ void Warp_Start(WARP *pwarp)
     if (pwarp->state != 3) return;
     if (pwarp->fChained != 0) {
         Warp_SetState(pwarp, 0);
-        WARP *pwarpNext = func_002280D0(&g_sw);
+        WARP *pwarpNext = PwarpSwFindLinked(&g_sw);
         if (pwarpNext) Warp_Start_self(pwarpNext);
     } else {
         ApplyTaskStateRequests(g_jobmgr, pwarp->ctask, (struct TASKSTATEREQUEST *)pwarp->atask, pwarp);
@@ -187,13 +187,13 @@ void Warp_Start(WARP *pwarp)
 
 extern "C" void func_002284E0(WARP *pwarp, int oid, int state)
 {
-    func_00161F10(g_jobmgr, pwarp->atask, 4, &pwarp->ctask, oid, state);
+    FAppendTaskRequest(g_jobmgr, pwarp->atask, 4, &pwarp->ctask, oid, state);
 }
 
 struct LEVELID;
 extern "C" int IrowFromLevelDesc(LEVELID *plevel);
 
-extern "C" void func_00228518(WARP *pwarp)
+extern "C" void GetWarpIrow(WARP *pwarp)
 {
     IrowFromLevelDesc((LEVELID *)pwarp->desc);
 }
@@ -308,7 +308,7 @@ extern "C" void Spawn_AddRsmg(SPAWN *pspawn, int oid1, int oid2, int oid3, int o
 
 extern "C" void Spawn_AddTask(SPAWN *pspawn, int oid, int state)
 {
-    func_00161F10(g_jobmgr, pspawn->atask, 4, &pspawn->ctask, oid, state);
+    FAppendTaskRequest(g_jobmgr, pspawn->atask, 4, &pspawn->ctask, oid, state);
 }
 
 

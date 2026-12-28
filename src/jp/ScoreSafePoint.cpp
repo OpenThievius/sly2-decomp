@@ -14,7 +14,7 @@ struct ALO;
 extern "C" {
 void IntersectSwBoundingSphere(SW *, QW, int (*)(void *, ALO *), void *, int *, float, ALO ***);
 void *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int, QW, QW, int, ALO **, LSG *);
-QW func_0019F3F8(void *, SAFEPT *, float);
+QW PosPredictAimTarget(void *, SAFEPT *, float);
 int FFilterOxa(void *, ALO *);
 extern SW g_sw;
 extern float g_2bf944;
@@ -48,7 +48,7 @@ extern "C" float ScoreSafePoint(SAFEPOINTLIST *plist, SAFEPT *ppoint, int cplo, 
     int calo;
     ALO **apalo;
     float score = 0.0f;
-    QW pos = func_0019F3F8(plist->pjt, ppoint, score);
+    QW pos = PosPredictAimTarget(plist->pjt, ppoint, score);
     if (ppoint->pgeom != 0) {
         CStackFrame_Construct(&frame);
         IntersectSwBoundingSphere(&g_sw, pos, FFilterOxa, plist->pjt->poxa, &calo, g_2bf944, &apalo);

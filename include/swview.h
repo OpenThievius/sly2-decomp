@@ -19,8 +19,8 @@ struct SWVIEW {
     u8 unknown_0x0[0x39D0];
     /* 0x39D0 */ struct DCB *adcb;       /* SW::adcb: PdcbAllocSw hands out from it */
     /* 0x39D4 */ s32 cdcb;               /* SW::cdcb: PdcbAllocSw */
-    /* 0x39D8 */ struct OPTSET *aoptset; /* SW::aoptset: func_00210120 hands out from it */
-    /* 0x39DC */ s32 coptset;            /* SW::coptset: func_00210120 */
+    /* 0x39D8 */ struct OPTSET *aoptset; /* SW::aoptset: PoptsetAllocSw hands out from it */
+    /* 0x39DC */ s32 coptset;            /* SW::coptset: PoptsetAllocSw */
     u8 unknown_0x39E0[0x2C8];
     /* 0x3CA8 */ struct CB *pcbFirst;    /* SW::pcbFirst: the queued callbacks, QueueSwCallbackOnce walks them through CB::pnext */
     u8 unknown_0x3CAC[0xCC];
@@ -30,8 +30,8 @@ struct SWVIEW {
     /* 0x3D84 */ s32 cbinoc;    /* IncrementSwBinocCount, DecrementSwBinocCount, FSwBinocActive */
     u8 unknown_0x3D88[0x88];
     /* 0x3E10 */ QW hsvFog;     /* SetSwFogHsv */
-    /* 0x3E20 */ f32 scaleFog;  /* func_0020F2F8 */
-    /* 0x3E24 */ f32 alphaFog;  /* func_0020F2D8 */
+    /* 0x3E20 */ f32 scaleFog;  /* SetSwFogBrightness */
+    /* 0x3E24 */ f32 alphaFog;  /* SetSwFogOpacity */
     u8 unknown_0x3E28[0xD4];
     /* 0x3EFC */ struct PO *ppoFocusBase;     /* PpoSwFocusBase returns it (SetSwFocusBase writes it) */
     /* 0x3F00 */ struct PO *ppoFocusOverride; /* PpoSwFocus returns it when it is not null, else the base (SetSwFocusOverride) */

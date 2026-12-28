@@ -431,18 +431,18 @@ extern "C" void bevy_game_fields_104bf8();
 extern "C" void bevy_game_methods_cls_10b028();
 extern "C" void bevy_player_p15_binoc_active();
 extern "C" void bevy_player_p4_144068();
-extern "C" void func_00100A00();
-extern "C" void func_00100A90();
-extern "C" void func_00100B88();
+extern "C" void RefCallSetLoPosMatFromLo();
+extern "C" void RefCallAddLo();
+extern "C" void RefCallRemoveLo();
 extern "C" void func_00259AE8();
-extern "C" void func_00259B20();
+extern "C" void GetSoPathzone();
 extern "C" void func_00100C80();
 extern "C" void func_00101608();
-extern "C" void func_00101768();
-extern "C" void func_00101848();
-extern "C" void func_001019D0();
+extern "C" void RefCallAddProxySnd();
+extern "C" void RefCallAddProxySlotSource();
+extern "C" void RefCallSetAsegDefault();
 extern "C" void func_00102538();
-extern "C" void func_001027E0();
+extern "C" void RefCallClearCameraZoneStep();
 extern "C" void func_00102858();
 extern "C" void func_00102C38();
 extern "C" void func_00102D30();
@@ -454,66 +454,66 @@ extern "C" void func_001031B8();
 extern "C" void func_00103270();
 extern "C" void func_00103328();
 extern "C" void func_001033E0();
-extern "C" void func_00103498();
-extern "C" void func_00103520();
-extern "C" void func_001035A8();
+extern "C" void RefCallAddGuardSensedObject();
+extern "C" void RefCallAddGuardPriorityClass();
+extern "C" void RefCallRemoveGuardPriorityClass();
 extern "C" void func_00103630();
-extern "C" void func_001036A8();
-extern "C" void func_00103730();
-extern "C" void func_001037A8();
-extern "C" void func_00103830();
-extern "C" void func_001038B8();
-extern "C" void func_00103930();
-extern "C" void func_001039B8();
-extern "C" void func_00103A40();
-extern "C" void func_00103AB8();
-extern "C" void func_00103B38();
+extern "C" void RefCallRemoveGuardSensedObject();
+extern "C" void RefCallClearGuardSensing();
+extern "C" void RefCallAddGuardIgnoredClass();
+extern "C" void RefCallRemoveGuardIgnoredClass();
+extern "C" void RefCallClearGuardIgnoredClasses();
+extern "C" void RefCallAddGuardClassFilter();
+extern "C" void RefCallRemoveGuardClassFilter();
+extern "C" void RefCallClearGuardClassFilters();
+extern "C" void RefCallFIsGuardInSgs();
+extern "C" void RefCallSetGuardRefLists();
 extern "C" void func_00103C18();
 extern "C" void func_00103CA0();
 extern "C" void func_00103D28();
 extern "C" void func_00103DB0();
 extern "C" void func_00103E38();
 extern "C" void func_00103EC0();
-extern "C" void func_00103F40();
+extern "C" void RefCallSetGuardGotoTarget();
 extern "C" void func_00103FE8();
-extern "C" void func_00104060();
-extern "C" void func_00104188();
-extern "C" void func_00104228();
+extern "C" void RefCallSetGuardSensorLoState();
+extern "C" void RefCallNNextSensorState();
+extern "C" void RefCallSetSensorLoState();
 extern "C" void func_00104350();
 extern "C" void func_00104408();
 extern "C" void func_001044B0();
 extern "C" void func_00104558();
 extern "C" void func_00104638();
-extern "C" void func_00104718();
+extern "C" void RefCallFVolumeContainsPoint();
 extern "C" void func_001049B0();
-extern "C" void func_00104A68();
-extern "C" void func_00104B70();
-extern "C" void func_00104CF8();
+extern "C" void RefCallSetSmaGoalIfReachable();
+extern "C" void RefCallSnapSmaToGoal();
+extern "C" void RefCallDetonateBomb();
 extern "C" void func_00104D70();
 extern "C" void func_00104DF8();
 extern "C" void func_00104E80();
-extern "C" void func_00104F40();
+extern "C" void RefCallAddButtonAseg();
 extern "C" void func_00104FE8();
-extern "C" void func_00105090();
+extern "C" void RefCallSetButtonRsmg();
 extern "C" void func_00105158();
-extern "C" void func_00105200();
-extern "C" void func_00105278();
+extern "C" void RefCallTriggerButton();
+extern "C" void RefCallUntriggerButton();
 extern "C" void func_001052F0();
 extern "C" void func_00105398();
-extern "C" void func_00105440();
+extern "C" void RefCallSetVolbtnRsmg();
 extern "C" void func_00105508();
-extern "C" void func_001055B0();
-extern "C" void func_00105628();
+extern "C" void RefCallTriggerVolbtn();
+extern "C" void RefCallUntriggerVolbtn();
 extern "C" void func_001058F0();
 extern "C" void func_00105978();
-extern "C" void func_00105AF0();
-extern "C" void func_00105B68();
+extern "C" void RefCallAddSwFocusFollower();
+extern "C" void RefCallSendEmptyMessage();
 extern "C" void func_00105CD0();
 extern "C" void func_00105DE0();
 extern "C" void func_00105E70();
 extern "C" void func_00105F00();
 extern "C" void func_00105F88();
-extern "C" void func_00106010();
+extern "C" void RefCallAddScriptPause();
 extern "C" void func_00106098();
 extern "C" void func_001063A0();
 extern "C" void func_00106448();
@@ -521,14 +521,14 @@ extern "C" void func_001064C0();
 extern "C" void func_00106538();
 extern "C" void func_001065E0();
 extern "C" void func_00107728();
-extern "C" void func_0010A790();
-extern "C" void func_0010A8D0();
+extern "C" void RefCallLaunchJtToTarget();
+extern "C" void RefCallFCanJtThrowCarry();
 extern "C" void func_0010AA90();
 extern "C" void func_0010AB88();
-extern "C" void func_0010ABF8();
-extern "C" void func_0010AC80();
+extern "C" void RefCallSetJtCarryTarget();
+extern "C" void RefCallPutDownJtCarry();
 extern "C" void func_0010ADB8();
-extern "C" void func_0010B230();
+extern "C" void RefCallSetJtCarryLaunch();
 extern "C" void func_0010B510();
 extern "C" void func_0010B598();
 extern "C" void func_0010B618();
@@ -536,16 +536,16 @@ extern "C" void func_0010B760();
 extern "C" void func_0010B850();
 extern "C" void func_0010B8F8();
 extern "C" void func_0010B970();
-extern "C" void func_0010B9E8();
-extern "C" void func_0010BA70();
-extern "C" void func_0010BB38();
-extern "C" void func_0010BC88();
+extern "C" void RefCallAddBrkTouchClass();
+extern "C" void RefCallSpawnAddRsmg();
+extern "C" void RefCallSpawnAddTask();
+extern "C" void RefCallFInvulnerable();
 extern "C" void func_0010BD10();
 extern "C" void func_0010BDC8();
 extern "C" void func_0010BE70();
 extern "C" void func_0010BEE8();
 extern "C" void func_0010BF70();
-extern "C" void func_0010BFF8();
+extern "C" void RefCallSpawnSwHitFx();
 extern "C" void func_0010C0A8();
 extern "C" void func_0010C120();
 extern "C" void func_0010C2E8();
@@ -560,12 +560,12 @@ extern "C" void func_0013C4D8();
 extern "C" void func_001443E8();
 extern "C" void func_001443F8();
 extern "C" void func_00144408();
-extern "C" void func_00149220();
-extern "C" void func_00149248();
-extern "C" void func_001497B8();
-extern "C" void func_001497E0();
-extern "C" void func_0014F4E0();
-extern "C" void func_0014F5F8();
+extern "C" void AddButtonPushLo();
+extern "C" void AddButtonPushClass();
+extern "C" void AddVolbtnPushLo();
+extern "C" void AddVolbtnPushClass();
+extern "C" void SetCmEulerDegrees();
+extern "C" void SetCmRadFovTarget();
 extern "C" void MarkEffectSpawnerChanged();
 extern "C" void SetEffectSpawnerTriggered();
 extern "C" void func_001628B0();
@@ -574,65 +574,65 @@ extern "C" void func_001732E0();
 extern "C" void func_00173318();
 extern "C" void func_00173358();
 extern "C" void func_00173398();
-extern "C" void func_001813C0();
-extern "C" void func_001813F0();
+extern "C" void Chaser_SetTurnSmp();
+extern "C" void Chaser_SetSpeedGain();
 extern "C" void func_00184028();
 extern "C" void func_00184040();
-extern "C" void func_001A3610();
-extern "C" void func_001A3630();
+extern "C" void SetLightStrength();
+extern "C" void SetLightCone();
 extern "C" void func_001A6260();
-extern "C" void func_001A63B0();
+extern "C" void SetLoEulerDegrees();
 extern "C" void func_001A6C90();
 extern "C" void SetAloFreezeMode();
 extern "C" void func_001A6E38();
 extern "C" void func_001A6E70();
-extern "C" void func_001BBA60();
-extern "C" void func_001BBA90();
-extern "C" void func_001BBB50();
+extern "C" void AddStgActionSelectObject();
+extern "C" void AddStgActionExplodeObject();
+extern "C" void AddStgActionSpliceEvent();
 extern "C" void func_001BEAA8();
-extern "C" void func_001BEAD0();
-extern "C" void func_001C20E8();
-extern "C" void func_001C2148();
+extern "C" void RtAlo_AddLight();
+extern "C" void AddPzlinkTarget();
+extern "C" void AddPzlinkTargetPos();
 extern "C" void func_001C3C08();
-extern "C" void func_001C4098();
-extern "C" void func_001C4130();
-extern "C" void func_001C7A40();
+extern "C" void FPoHasVjoyMode();
+extern "C" void SetPoCameraTn();
+extern "C" void IdCoinLootDef();
 extern "C" void func_001C7B10();
-extern "C" void func_001CB360();
-extern "C" void func_001DE3B0();
-extern "C" void func_001DE3D8();
+extern "C" void RefClonePoolLeasedObjects();
+extern "C" void AddLaserFilterCid();
+extern "C" void AddLaserFilterOid();
 extern "C" void func_001E0128();
 extern "C" void func_001E0158();
 extern "C" void func_001E01C8();
-extern "C" void func_001E7930();
-extern "C" void func_001E7968();
-extern "C" void func_001E79A0();
-extern "C" void func_001E7FF0();
-extern "C" void func_001F0808();
-extern "C" void func_001F1EB8();
-extern "C" void func_001F2688();
+extern "C" void SetCrvRopeStart();
+extern "C" void SetCrvRopeEnd();
+extern "C" void SEndCrvAttachment();
+extern "C" void GetCrvRopeMode();
+extern "C" void OidSmaState();
+extern "C" void RefGuardQueuedActions();
+extern "C" void SetSoSShadow();
 extern "C" void func_001F2718();
 extern "C" void func_001F2740();
 extern "C" void func_001F2758();
 extern "C" void func_001F2768();
-extern "C" void func_001F4848();
-extern "C" void func_001F4870();
-extern "C" void func_001F4898();
-extern "C" void func_001F4930();
-extern "C" void func_001F6918();
+extern "C" void GetSoVelocityLocal();
+extern "C" void GetSoAngularVelocityLocal();
+extern "C" void SetSoVelocityLocal();
+extern "C" void SetSoAngularVelocityLocal();
+extern "C" void SetSoIntersectionFlag();
 extern "C" void func_001F6960();
 extern "C" void SetSoImpactKind();
-extern "C" void func_001F7B40();
+extern "C" void GetSoImpactKind();
 extern "C" void func_001F7B58();
 extern "C" void func_001F7B68();
 extern "C" void func_001F7B78();
 extern "C" void func_001F7B88();
 extern "C" void func_001F7B98();
 extern "C" void func_001F7BF0();
-extern "C" void func_001F7EC8();
+extern "C" void SetSoSphereKind();
 extern "C" void func_001F7EF0();
 extern "C" void func_001F7F08();
-extern "C" void func_001F7F20();
+extern "C" void SetSoNoSafePoint();
 extern "C" void func_001F7F48();
 extern "C" void func_001F83B0();
 extern "C" void func_001F83E0();
@@ -642,91 +642,91 @@ extern "C" void func_001F8470();
 extern "C" void func_001F84A0();
 extern "C" void func_001F84D0();
 extern "C" void func_001F8500();
-extern "C" void func_001F8668();
-extern "C" void func_001F87A0();
-extern "C" void func_001F87C8();
-extern "C" void func_001F8808();
-extern "C" void func_001F8830();
+extern "C" void SetAloRenderedHierarchy();
+extern "C" void GetXfRefLimitLo();
+extern "C" void SetXfRefLimitLo();
+extern "C" void GetXfRefLimitHi();
+extern "C" void SetXfRefLimitHi();
 extern "C" void func_001F8870();
 extern "C" void func_001F8898();
-extern "C" void func_001F88D8();
+extern "C" void XfRef_Wake();
 extern "C" void func_00203FA0();
-extern "C" void func_00206378();
+extern "C" void GetGuardSensor();
 extern "C" void func_00206458();
 extern "C" void func_00206488();
 extern "C" void func_002064A0();
 extern "C" void func_002064C0();
-extern "C" void func_00208538();
-extern "C" void func_00209A88();
+extern "C" void SetGuardCurrentTarget();
+extern "C" void RefGuardSgsList();
 extern "C" void func_0020A518();
-extern "C" void func_0020A540();
-extern "C" void func_0020A9C0();
+extern "C" void SetGuardIdleVariant();
+extern "C" void PloEnsureGuardAimObject();
 extern "C" void func_0020AF08();
-extern "C" void func_0020F2D8();
-extern "C" void func_0020F2F8();
+extern "C" void SetSwFogOpacity();
+extern "C" void SetSwFogBrightness();
 extern "C" void func_00210978();
 extern "C" void SelectCameraZoneStep();
-extern "C" void func_00221948();
-extern "C" void func_00221958();
-extern "C" void func_00221960();
-extern "C" void func_00221980();
+extern "C" void GetTnStepCid();
+extern "C" void PtnfnFromTn();
+extern "C" void SetTnOffsetScale();
+extern "C" void GetTnOffsetScale();
 extern "C" void func_00226370();
-extern "C" void func_00228518();
-extern "C" void func_00256298();
-extern "C" void func_002562A0();
+extern "C" void GetWarpIrow();
+extern "C" void GetCmPos();
+extern "C" void PmatCm();
 extern "C" void func_002562B8();
 extern "C" void func_002562E0();
 extern "C" void func_002562F0();
 extern "C" void func_00256318();
 extern "C" void func_00256328();
 extern "C" void func_00256350();
-extern "C" void func_00258280();
-extern "C" void func_002589A8();
-extern "C" void func_002589F0();
-extern "C" void func_00258AB8();
-extern "C" void func_00258AC8();
-extern "C" void func_00258B00();
-extern "C" void func_00258B38();
-extern "C" void func_00258C60();
-extern "C" void func_00258CC8();
-extern "C" void func_00258D30();
-extern "C" void func_00258E60();
-extern "C" void func_00258EC8();
-extern "C" void func_002590F0();
-extern "C" void func_00259330();
-extern "C" void func_002593B8();
-extern "C" void func_00259488();
-extern "C" void func_00259550();
-extern "C" void func_00259560();
-extern "C" void func_00259598();
-extern "C" void func_002595D0();
-extern "C" void func_00259608();
-extern "C" void func_002596D8();
-extern "C" void func_002596F8();
-extern "C" void func_00259760();
-extern "C" void func_002597C8();
-extern "C" void func_00259830();
-extern "C" void func_002598D8();
-extern "C" void func_002598F8();
-extern "C" void func_00259960();
-extern "C" void func_002599F8();
-extern "C" void func_00259A08();
-extern "C" void func_00259A18();
-extern "C" void func_00259A28();
-extern "C" void func_00259A38();
-extern "C" void func_00259A48();
-extern "C" void func_00259A78();
-extern "C" void func_00259B00();
-extern "C" void func_00259B10();
+extern "C" void GetJtHealth();
+extern "C" void SetEmitterEmitpk();
+extern "C" void GetEmitterEmitpk();
+extern "C" void GetEmitterEmitok();
+extern "C" void PemitpointEnsureEmitter();
+extern "C" void PemitboxEnsureEmitter();
+extern "C" void PemitcurveEnsureEmitter();
+extern "C" void PvEmitripEnsureEmitterRipt2();
+extern "C" void PvEmitripEnsureEmitterRipt3();
+extern "C" void PvEmitripEnsureEmitterRipt8();
+extern "C" void PvEmitblipEnsureEmitterBlipmk2();
+extern "C" void PvEmitblipEnsureEmitterBlipmk1();
+extern "C" void PemitbEnsureSuv();
+extern "C" void PemitblipEnsureSuv();
+extern "C" void PemitripEnsureSuv();
+extern "C" void GetSuvEmitpk();
+extern "C" void GetSuvEmitok();
+extern "C" void PemitpointEnsureSuv();
+extern "C" void PemitboxEnsureSuv();
+extern "C" void PemitcurveEnsureSuv();
+extern "C" void SetSuvRipt();
+extern "C" void GetSuvRipt();
+extern "C" void PvEmitripEnsureSuvRipt2();
+extern "C" void PvEmitripEnsureSuvRipt3();
+extern "C" void PvEmitripEnsureSuvRipt8();
+extern "C" void SetSuvBlipmk();
+extern "C" void GetSuvBlipmk();
+extern "C" void PvEmitblipEnsureSuvBlipmk2();
+extern "C" void PvEmitblipEnsureSuvBlipmk1();
+extern "C" void PmemberAttachCrv();
+extern "C" void PmemberAttachCyl();
+extern "C" void PmemberAttachFlat();
+extern "C" void PmemberHbsk();
+extern "C" void PmemberAttachPt();
+extern "C" void PmemberAttachZone();
+extern "C" void PmemberHnd();
+extern "C" void PmemberPipe();
+extern "C" void PmemberCrv13();
 extern "C" void func_00259C10();
-extern "C" void func_00259D38();
+extern "C" void SetGuardSensorVolume();
 extern "C" void func_00259D48();
 extern "C" void func_00259D70();
 extern char forward_D_002B0000[] asm("D_002B0000");
 
-extern "C" void func_0014F3C8();
-extern "C" void func_00256278();
-extern "C" void func_00259D60();
+extern "C" void SetCmPos();
+extern "C" void SetCmMatOption();
+extern "C" void GetGuardSensorVolume();
 
 #ifdef __mips__
 // data-ok: retail's bytes at 0X2AC880
@@ -805,16 +805,16 @@ void *D_002ACBC8[10] = {(void *)2, (void *)36, (void *)0xffff0000, (void *)PosLo
 void *D_002ACBF0[10] = {(void *)4, (void *)36, (void *)0xffff0000, (void *)PmatLoWorld, (void *)0x1f0000, (void *)12, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2ACC18
-void *D_002ACC18[10] = {(void *)2, (void *)36, (void *)0xffff0000, (void *)GetLoEulerDegrees, (void *)0xffff0000, (void *)func_001A63B0, 0, 0, 0, 0};
+void *D_002ACC18[10] = {(void *)2, (void *)36, (void *)0xffff0000, (void *)GetLoEulerDegrees, (void *)0xffff0000, (void *)SetLoEulerDegrees, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2ACC40
-void *D_002ACC40[10] = {(void *)18, (void *)1, 0, 0, (void *)func_00100A00, 0, (void *)1, 0, 0, 0};
+void *D_002ACC40[10] = {(void *)18, (void *)1, 0, 0, (void *)RefCallSetLoPosMatFromLo, 0, (void *)1, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2ACC68
-void *D_002ACC68[10] = {(void *)18, (void *)0x4401, (void *)func_00100A90, 0, (void *)func_00100A90, 0, 0, 0, 0, 0};
+void *D_002ACC68[10] = {(void *)18, (void *)0x4401, (void *)RefCallAddLo, 0, (void *)RefCallAddLo, 0, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2ACC90
-void *D_002ACC90[10] = {(void *)18, (void *)0x4401, (void *)RefCallDeferLoRemove, 0, (void *)func_00100B88, 0, 0, 0, 0, 0};
+void *D_002ACC90[10] = {(void *)18, (void *)0x4401, (void *)RefCallDeferLoRemove, 0, (void *)RefCallRemoveLo, 0, 0, 0, 0, 0};
 
 // data-ok: typed from the table at 0x2ACC90 (a descriptor: kind, flags, handler; func_00259AE8 is the leaf at the end of func_00259AC8), retail's bytes at 0X2ACCB8
 void *D_002ACCB8[10] = {0, (void *)4, (void *)0xffff0000, (void *)func_00259AE8, 0, 0, 0, 0, 0, 0};
@@ -844,10 +844,10 @@ void *D_002ACDD0[10] = {(void *)0x1001, (void *)0x120, 0, 0, (void *)0xffff0000,
 void *D_002ACDF8[10] = {(void *)2, (void *)0x124, (void *)0xffff0000, (void *)GetSoDvGravity, (void *)0xffff0000, (void *)SetSoDvGravity, (void *)0xffff0000, (void *)SetSoDvGravity, 0, 0};
 
 // data-ok: retail's bytes at 0X2ACE20
-void *D_002ACE20[10] = {(void *)1, (void *)162, (void *)0x13c, 0, (void *)0xffff0000, (void *)func_001F2688, (void *)0x13c, 0, 0, 0};
+void *D_002ACE20[10] = {(void *)1, (void *)162, (void *)0x13c, 0, (void *)0xffff0000, (void *)SetSoSShadow, (void *)0x13c, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2ACE48
-void *D_002ACE48[10] = {0, (void *)0x124, (void *)0xffff0000, (void *)func_001F6960, (void *)0xffff0000, (void *)func_001F6918, (void *)0xffff0000, (void *)func_001F6918, 0, 0};
+void *D_002ACE48[10] = {0, (void *)0x124, (void *)0xffff0000, (void *)func_001F6960, (void *)0xffff0000, (void *)SetSoIntersectionFlag, (void *)0xffff0000, (void *)SetSoIntersectionFlag, 0, 0};
 
 // data-ok: retail's bytes at 0X2ACE70
 void *D_002ACE70[10] = {0, (void *)36, (void *)0xffff0000, (void *)GetSoNoXpsAll, (void *)0xffff0000, (void *)SetSoNoXpsAll, 0, 0, 0, 0};
@@ -856,7 +856,7 @@ void *D_002ACE70[10] = {0, (void *)36, (void *)0xffff0000, (void *)GetSoNoXpsAll
 void *D_002ACE98[10] = {0, (void *)0x120, 0, 0, (void *)0xffff0000, (void *)func_001F7F48, (void *)0xffff0000, (void *)func_001F7F48, 0, 0};
 
 // data-ok: retail's bytes at 0X2ACEC0
-void *D_002ACEC0[10] = {0, (void *)0x100, 0, 0, 0, 0, (void *)0xffff0000, (void *)func_001F8668, 0, 0};
+void *D_002ACEC0[10] = {0, (void *)0x100, 0, 0, 0, 0, (void *)0xffff0000, (void *)SetAloRenderedHierarchy, 0, 0};
 
 // data-ok: retail's bytes at 0X2ACEE8
 void *D_002ACEE8[10] = {(void *)6, (void *)0x120, 0, 0, (void *)0xffff0000, (void *)SetAloSelectedOid, (void *)0xffff0000, (void *)SetAloSelectedOid, 0, 0};
@@ -919,13 +919,13 @@ void *D_002AD1B8[10] = {(void *)1, (void *)0x2092, (void *)212, 0, (void *)212, 
 void *D_002AD1E0[10] = {(void *)1, (void *)0x2092, (void *)216, 0, (void *)216, 0, (void *)216, 0, (void *)0xffff0000, (void *)func_001F7BF0};
 
 // data-ok: retail's bytes at 0X2AD208
-void *D_002AD208[10] = {(void *)0x1032, (void *)0x124, (void *)0xffff0000, (void *)func_001F7EF0, (void *)0xffff0000, (void *)func_001F7EC8, (void *)0xffff0000, (void *)func_001F7EC8, 0, 0};
+void *D_002AD208[10] = {(void *)0x1032, (void *)0x124, (void *)0xffff0000, (void *)func_001F7EF0, (void *)0xffff0000, (void *)SetSoSphereKind, (void *)0xffff0000, (void *)SetSoSphereKind, 0, 0};
 
 // data-ok: retail's bytes at 0X2AD230
 void *D_002AD230[10] = {(void *)0x103d, (void *)0x104, (void *)0xffff0000, (void *)func_001F2740, 0, 0, (void *)0xffff0000, (void *)func_001F2718, 0, 0};
 
 // data-ok: retail's bytes at 0X2AD258
-void *D_002AD258[10] = {0, (void *)0x124, (void *)0xffff0000, (void *)func_001F7F08, (void *)0xffff0000, (void *)func_001F7F20, (void *)0xffff0000, (void *)func_001F7F20, 0, 0};
+void *D_002AD258[10] = {0, (void *)0x124, (void *)0xffff0000, (void *)func_001F7F08, (void *)0xffff0000, (void *)SetSoNoSafePoint, (void *)0xffff0000, (void *)SetSoNoSafePoint, 0, 0};
 
 // data-ok: retail's bytes at 0X2AD280
 void *D_002AD280[10] = {(void *)18, (void *)1, 0, 0, (void *)RefCallSetAloScrollingMasterSpeeds, 0, (void *)2, 0, 0, 0};
@@ -946,7 +946,7 @@ unsigned int D_002AD320[10] = {2, 146, 144, 0, 144, 0, 144, 0, 0, 0};
 void *D_002AD348[10] = {0, (void *)0x124, (void *)0xffff0000, (void *)func_001F2758, (void *)0xffff0000, (void *)func_001F2768, (void *)0xffff0000, (void *)func_001F2768, 0, 0};
 
 // data-ok: retail's bytes at 0X2AD370
-void *D_002AD370[10] = {(void *)0x1040, (void *)0x124, (void *)0xffff0000, (void *)func_001F7B40, (void *)0xffff0000, (void *)SetSoImpactKind, (void *)0xffff0000, (void *)SetSoImpactKind, 0, 0};
+void *D_002AD370[10] = {(void *)0x1040, (void *)0x124, (void *)0xffff0000, (void *)GetSoImpactKind, (void *)0xffff0000, (void *)SetSoImpactKind, (void *)0xffff0000, (void *)SetSoImpactKind, 0, 0};
 
 // data-ok: retail's bytes at 0X2AD398
 void *D_002AD398[10] = {(void *)5, (void *)0x124, (void *)0xffff0000, (void *)func_001F7B68, (void *)0xffff0000, (void *)func_001F7B58, (void *)0xffff0000, (void *)func_001F7B58, 0, 0};
@@ -961,10 +961,10 @@ void *D_002AD3E8[10] = {(void *)0x2086, (void *)1, 0, 0, (void *)RefCallPasegaFi
 void *D_002AD410[10] = {(void *)0x2088, (void *)1, 0, 0, (void *)RefCallPsmaFindAlo, 0, (void *)1, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2AD438
-void *D_002AD438[10] = {(void *)2, (void *)0x124, (void *)0xffff0000, (void *)func_001F4848, (void *)0xffff0000, (void *)func_001F4898, (void *)0xffff0000, (void *)func_001F4898, 0, 0};
+void *D_002AD438[10] = {(void *)2, (void *)0x124, (void *)0xffff0000, (void *)GetSoVelocityLocal, (void *)0xffff0000, (void *)SetSoVelocityLocal, (void *)0xffff0000, (void *)SetSoVelocityLocal, 0, 0};
 
 // data-ok: retail's bytes at 0X2AD460
-void *D_002AD460[10] = {(void *)2, (void *)0x124, (void *)0xffff0000, (void *)func_001F4870, (void *)0xffff0000, (void *)func_001F4930, (void *)0xffff0000, (void *)func_001F4930, 0, 0};
+void *D_002AD460[10] = {(void *)2, (void *)0x124, (void *)0xffff0000, (void *)GetSoAngularVelocityLocal, (void *)0xffff0000, (void *)SetSoAngularVelocityLocal, (void *)0xffff0000, (void *)SetSoAngularVelocityLocal, 0, 0};
 
 // data-ok: retail's bytes at 0X2AD488
 void *D_002AD488[10] = {(void *)0x2095, (void *)1, 0, 0, (void *)RefCallPhandleNewAloEmitter, 0, (void *)2, 0, 0, 0};
@@ -985,7 +985,7 @@ void *D_002AD528[10] = {(void *)1, (void *)0x124, (void *)0xffff0000, (void *)fu
 void *D_002AD550[10] = {(void *)1, (void *)0x124, (void *)0xffff0000, (void *)func_001F84A0, (void *)0xffff0000, (void *)func_001F8470, (void *)0xffff0000, (void *)func_001F8470, 0, 0};
 
 // data-ok: typed from the table at 0x2ACC90 (a descriptor: kind, flags, handler), retail's bytes at 0X2AD578
-void *D_002AD578[10] = {(void *)0x2011, (void *)4, (void *)0xffff0000, (void *)func_00259B20, 0, 0, 0, 0, 0, 0};
+void *D_002AD578[10] = {(void *)0x2011, (void *)4, (void *)0xffff0000, (void *)GetSoPathzone, 0, 0, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2AD5A0
 unsigned int D_002AD5A0[10] = {1, 4, 0xa0000, 12, 0, 0, 0, 0, 0, 0};
@@ -1069,10 +1069,10 @@ unsigned int D_002AD7A8[10] = {1, 18, 88, 0, 88, 0, 0, 0, 0, 0};
 unsigned int D_002AD7D0[10] = {1, 18, 92, 0, 92, 0, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2AD7F8
-void *D_002AD7F8[10] = {(void *)18, (void *)0x400, (void *)func_00101768, 0, 0, 0, (void *)5, 0, 0, 0};
+void *D_002AD7F8[10] = {(void *)18, (void *)0x400, (void *)RefCallAddProxySnd, 0, 0, 0, (void *)5, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2AD820
-void *D_002AD820[10] = {(void *)18, (void *)0x400, (void *)func_00101848, 0, 0, 0, (void *)4, 0, 0, 0};
+void *D_002AD820[10] = {(void *)18, (void *)0x400, (void *)RefCallAddProxySlotSource, 0, 0, 0, (void *)4, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2AD848
 void *D_002AD848[10] = {(void *)14, (void *)0x2080, 0, 0, 0, 0, 0, 0, (void *)0xffff0000, (void *)Proxy_PsndDefault};
@@ -1093,7 +1093,7 @@ void *D_002AD8E8[10] = {(void *)1, (void *)0x2080, 0, 0, 0, 0, (void *)16, 0, (v
 void *D_002AD910[10] = {(void *)0x2086, (void *)1, 0, 0, (void *)RefCallPasegaApplyAseg, 0, (void *)4, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2AD938
-void *D_002AD938[10] = {(void *)18, (void *)0x400, (void *)func_001019D0, 0, 0, 0, (void *)3, 0, 0, 0};
+void *D_002AD938[10] = {(void *)18, (void *)0x400, (void *)RefCallSetAsegDefault, 0, 0, 0, (void *)3, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2AD960
 void *D_002AD960[10] = {(void *)0x2086, (void *)1, 0, 0, (void *)RefCallPasegaEnsureAseg, 0, (void *)5, 0, 0, 0};
@@ -1261,10 +1261,10 @@ void *D_002AE018[10] = {(void *)0x1007, (void *)0x122, (void *)224, 0, (void *)0
 void *D_002AE040[10] = {(void *)2, (void *)162, (void *)240, 0, (void *)0xffff0000, (void *)SetLightHighlightColor, (void *)240, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2AE068
-void *D_002AE068[10] = {(void *)1, (void *)162, (void *)0x150, 0, (void *)0xffff0000, (void *)func_001A3610, (void *)0x150, 0, 0, 0};
+void *D_002AE068[10] = {(void *)1, (void *)162, (void *)0x150, 0, (void *)0xffff0000, (void *)SetLightStrength, (void *)0x150, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2AE090
-void *D_002AE090[10] = {(void *)1, (void *)162, (void *)0x154, 0, (void *)0xffff0000, (void *)func_001A3630, (void *)0x154, 0, 0, 0};
+void *D_002AE090[10] = {(void *)1, (void *)162, (void *)0x154, 0, (void *)0xffff0000, (void *)SetLightCone, (void *)0x154, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2AE0B8
 struct {
@@ -1294,7 +1294,7 @@ void *D_002AE180[10] = {(void *)18, (void *)0x4001, 0, 0, (void *)RefCallSetRese
 void *D_002AE1A8[10] = {(void *)1, (void *)0x122, (void *)32, 0, (void *)0xffff0000, (void *)SetCmFov, (void *)0xffff0000, (void *)SetCmFov, 0, 0};
 
 // data-ok: retail's bytes at 0X2AE1D0
-void *D_002AE1D0[10] = {(void *)1, (void *)0x122, (void *)36, 0, (void *)0xffff0000, (void *)func_0014F5F8, (void *)0xffff0000, (void *)func_0014F5F8, 0, 0};
+void *D_002AE1D0[10] = {(void *)1, (void *)0x122, (void *)36, 0, (void *)0xffff0000, (void *)SetCmRadFovTarget, (void *)0xffff0000, (void *)SetCmRadFovTarget, 0, 0};
 
 // data-ok: retail's bytes at 0X2AE1F8
 struct {
@@ -1333,13 +1333,13 @@ void *D_002AE2E8[10] = {(void *)1, (void *)0x122, (void *)0x248, 0, (void *)0xff
 void *D_002AE310[10] = {(void *)1, (void *)0x122, (void *)24, 0, (void *)0xffff0000, (void *)SetCmMrdRatio, (void *)0xffff0000, (void *)SetCmMrdRatio, 0, 0};
 
 // data-ok: retail's bytes at 0X2AE338
-void *D_002AE338[10] = {(void *)2, (void *)36, (void *)0xffff0000, (void *)func_00256298, (void *)0xffff0000, (void *)func_0014F3C8, 0, 0, 0, 0};
+void *D_002AE338[10] = {(void *)2, (void *)36, (void *)0xffff0000, (void *)GetCmPos, (void *)0xffff0000, (void *)SetCmPos, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2AE360
-void *D_002AE360[10] = {(void *)4, (void *)36, (void *)0xffff0000, (void *)func_002562A0, (void *)0xffff0000, (void *)func_00256278, 0, 0, 0, 0};
+void *D_002AE360[10] = {(void *)4, (void *)36, (void *)0xffff0000, (void *)PmatCm, (void *)0xffff0000, (void *)SetCmMatOption, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2AE388
-void *D_002AE388[10] = {(void *)2, (void *)36, (void *)0xffff0000, (void *)bevy_camera_cm_14f478, (void *)0xffff0000, (void *)func_0014F4E0, 0, 0, 0, 0};
+void *D_002AE388[10] = {(void *)2, (void *)36, (void *)0xffff0000, (void *)bevy_camera_cm_14f478, (void *)0xffff0000, (void *)SetCmEulerDegrees, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2AE3B0
 unsigned int D_002AE3B0[10] = {1, 146, 0x620, 0, 0x624, 0, 0x624, 0, 0, 0};
@@ -1348,13 +1348,13 @@ unsigned int D_002AE3B0[10] = {1, 146, 0x620, 0, 0x624, 0, 0x624, 0, 0, 0};
 unsigned int D_002AE3D8[10] = {5, 146, 228, 0, 228, 0, 228, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2AE400
-void *D_002AE400[10] = {(void *)7, (void *)0x124, (void *)0xffff0000, (void *)func_00221948, (void *)0xffff0000, (void *)SelectCameraZoneStep, (void *)0xffff0000, (void *)SelectCameraZoneStep, 0, 0};
+void *D_002AE400[10] = {(void *)7, (void *)0x124, (void *)0xffff0000, (void *)GetTnStepCid, (void *)0xffff0000, (void *)SelectCameraZoneStep, (void *)0xffff0000, (void *)SelectCameraZoneStep, 0, 0};
 
 // data-ok: retail's bytes at 0X2AE428
-void *D_002AE428[10] = {(void *)18, (void *)0x400, (void *)func_001027E0, 0, 0, 0, 0, 0, 0, 0};
+void *D_002AE428[10] = {(void *)18, (void *)0x400, (void *)RefCallClearCameraZoneStep, 0, 0, 0, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2AE450
-void *D_002AE450[10] = {(void *)1, (void *)0x2092, (void *)4, 0, (void *)4, 0, (void *)4, 0, (void *)0xffff0000, (void *)func_00221958};
+void *D_002AE450[10] = {(void *)1, (void *)0x2092, (void *)4, 0, (void *)4, 0, (void *)4, 0, (void *)0xffff0000, (void *)PtnfnFromTn};
 
 // data-ok: retail's bytes at 0X2AE478
 struct {
@@ -1362,7 +1362,7 @@ struct {
     void *m1[9];
 } D_002AE478 = {
     "\011",
-    {(void *)0x2092, (void *)16, 0, (void *)16, 0, (void *)16, 0, (void *)0xffff0000, (void *)func_00221958}
+    {(void *)0x2092, (void *)16, 0, (void *)16, 0, (void *)16, 0, (void *)0xffff0000, (void *)PtnfnFromTn}
 };
 
 // data-ok: retail's bytes at 0X2AE4A0
@@ -1371,7 +1371,7 @@ struct {
     void *m1[9];
 } D_002AE4A0 = {
     "\012",
-    {(void *)0x2092, (void *)64, 0, (void *)64, 0, (void *)64, 0, (void *)0xffff0000, (void *)func_00221958}
+    {(void *)0x2092, (void *)64, 0, (void *)64, 0, (void *)64, 0, (void *)0xffff0000, (void *)PtnfnFromTn}
 };
 
 // data-ok: retail's bytes at 0X2AE4C8
@@ -1380,7 +1380,7 @@ struct {
     void *m1[9];
 } D_002AE4C8 = {
     "\011",
-    {(void *)0x2092, (void *)32, 0, (void *)32, 0, (void *)32, 0, (void *)0xffff0000, (void *)func_00221958}
+    {(void *)0x2092, (void *)32, 0, (void *)32, 0, (void *)32, 0, (void *)0xffff0000, (void *)PtnfnFromTn}
 };
 
 // data-ok: retail's bytes at 0X2AE4F0
@@ -1389,7 +1389,7 @@ struct {
     void *m1[9];
 } D_002AE4F0 = {
     "\012",
-    {(void *)0x2092, (void *)72, 0, (void *)72, 0, (void *)72, 0, (void *)0xffff0000, (void *)func_00221958}
+    {(void *)0x2092, (void *)72, 0, (void *)72, 0, (void *)72, 0, (void *)0xffff0000, (void *)PtnfnFromTn}
 };
 
 // data-ok: retail's bytes at 0X2AE518
@@ -1398,7 +1398,7 @@ struct {
     void *m1[9];
 } D_002AE518 = {
     "\011",
-    {(void *)0x2092, (void *)48, 0, (void *)48, 0, (void *)48, 0, (void *)0xffff0000, (void *)func_00221958}
+    {(void *)0x2092, (void *)48, 0, (void *)48, 0, (void *)48, 0, (void *)0xffff0000, (void *)PtnfnFromTn}
 };
 
 // data-ok: retail's bytes at 0X2AE540
@@ -1407,35 +1407,35 @@ struct {
     void *m1[9];
 } D_002AE540 = {
     "\012",
-    {(void *)0x2092, (void *)80, 0, (void *)80, 0, (void *)80, 0, (void *)0xffff0000, (void *)func_00221958}
+    {(void *)0x2092, (void *)80, 0, (void *)80, 0, (void *)80, 0, (void *)0xffff0000, (void *)PtnfnFromTn}
 };
 
 // data-ok: retail's bytes at 0X2AE568
-void *D_002AE568[10] = {(void *)1, (void *)0x2092, (void *)88, 0, (void *)88, 0, (void *)88, 0, (void *)0xffff0000, (void *)func_00221958};
+void *D_002AE568[10] = {(void *)1, (void *)0x2092, (void *)88, 0, (void *)88, 0, (void *)88, 0, (void *)0xffff0000, (void *)PtnfnFromTn};
 
 // data-ok: retail's bytes at 0X2AE590
-void *D_002AE590[10] = {(void *)1, (void *)0x2092, (void *)92, 0, (void *)92, 0, (void *)92, 0, (void *)0xffff0000, (void *)func_00221958};
+void *D_002AE590[10] = {(void *)1, (void *)0x2092, (void *)92, 0, (void *)92, 0, (void *)92, 0, (void *)0xffff0000, (void *)PtnfnFromTn};
 
 // data-ok: retail's bytes at 0X2AE5B8
-void *D_002AE5B8[10] = {(void *)1, (void *)0x2092, (void *)96, 0, (void *)96, 0, (void *)96, 0, (void *)0xffff0000, (void *)func_00221958};
+void *D_002AE5B8[10] = {(void *)1, (void *)0x2092, (void *)96, 0, (void *)96, 0, (void *)96, 0, (void *)0xffff0000, (void *)PtnfnFromTn};
 
 // data-ok: retail's bytes at 0X2AE5E0
-void *D_002AE5E0[10] = {(void *)1, (void *)0x2092, (void *)100, 0, (void *)100, 0, (void *)100, 0, (void *)0xffff0000, (void *)func_00221958};
+void *D_002AE5E0[10] = {(void *)1, (void *)0x2092, (void *)100, 0, (void *)100, 0, (void *)100, 0, (void *)0xffff0000, (void *)PtnfnFromTn};
 
 // data-ok: retail's bytes at 0X2AE608
-void *D_002AE608[10] = {(void *)1, (void *)0x2092, (void *)104, 0, (void *)104, 0, (void *)104, 0, (void *)0xffff0000, (void *)func_00221958};
+void *D_002AE608[10] = {(void *)1, (void *)0x2092, (void *)104, 0, (void *)104, 0, (void *)104, 0, (void *)0xffff0000, (void *)PtnfnFromTn};
 
 // data-ok: retail's bytes at 0X2AE630
-void *D_002AE630[10] = {(void *)1, (void *)0x124, (void *)0xffff0000, (void *)func_00221980, (void *)0xffff0000, (void *)func_00221960, (void *)0xffff0000, (void *)func_00221960, 0, 0};
+void *D_002AE630[10] = {(void *)1, (void *)0x124, (void *)0xffff0000, (void *)GetTnOffsetScale, (void *)0xffff0000, (void *)SetTnOffsetScale, (void *)0xffff0000, (void *)SetTnOffsetScale, 0, 0};
 
 // data-ok: retail's bytes at 0X2AE658
-void *D_002AE658[10] = {(void *)2, (void *)0x2092, (void *)112, 0, (void *)112, 0, (void *)112, 0, (void *)0xffff0000, (void *)func_00221958};
+void *D_002AE658[10] = {(void *)2, (void *)0x2092, (void *)112, 0, (void *)112, 0, (void *)112, 0, (void *)0xffff0000, (void *)PtnfnFromTn};
 
 // data-ok: retail's bytes at 0X2AE680
-void *D_002AE680[10] = {(void *)1, (void *)0x2092, (void *)128, 0, (void *)128, 0, (void *)128, 0, (void *)0xffff0000, (void *)func_00221958};
+void *D_002AE680[10] = {(void *)1, (void *)0x2092, (void *)128, 0, (void *)128, 0, (void *)128, 0, (void *)0xffff0000, (void *)PtnfnFromTn};
 
 // data-ok: retail's bytes at 0X2AE6A8
-void *D_002AE6A8[10] = {(void *)1, (void *)0x2092, (void *)132, 0, (void *)132, 0, (void *)132, 0, (void *)0xffff0000, (void *)func_00221958};
+void *D_002AE6A8[10] = {(void *)1, (void *)0x2092, (void *)132, 0, (void *)132, 0, (void *)132, 0, (void *)0xffff0000, (void *)PtnfnFromTn};
 
 // data-ok: retail's bytes at 0X2AE6D0
 struct {
@@ -1443,7 +1443,7 @@ struct {
     void *m1[9];
 } D_002AE6D0 = {
     "\012",
-    {(void *)0x2092, (void *)136, 0, (void *)136, 0, (void *)136, 0, (void *)0xffff0000, (void *)func_00221958}
+    {(void *)0x2092, (void *)136, 0, (void *)136, 0, (void *)136, 0, (void *)0xffff0000, (void *)PtnfnFromTn}
 };
 
 // data-ok: retail's bytes at 0X2AE6F8
@@ -1590,7 +1590,7 @@ struct {
     void *m1[9];
 } D_002AED38 = {
     "\012",
-    {(void *)0x2092, (void *)80, 0, (void *)80, 0, (void *)80, 0, (void *)0xffff0000, (void *)func_0020A9C0}
+    {(void *)0x2092, (void *)80, 0, (void *)80, 0, (void *)80, 0, (void *)0xffff0000, (void *)PloEnsureGuardAimObject}
 };
 
 // data-ok: retail's bytes at 0X2AED60
@@ -1599,7 +1599,7 @@ struct {
     void *m1[9];
 } D_002AED60 = {
     "\012",
-    {(void *)0x2092, (void *)88, 0, (void *)88, 0, (void *)88, 0, (void *)0xffff0000, (void *)func_0020A9C0}
+    {(void *)0x2092, (void *)88, 0, (void *)88, 0, (void *)88, 0, (void *)0xffff0000, (void *)PloEnsureGuardAimObject}
 };
 
 // data-ok: retail's bytes at 0X2AED88
@@ -1608,23 +1608,23 @@ struct {
     void *m1[9];
 } D_002AED88 = {
     "\012",
-    {(void *)0x2092, (void *)96, 0, (void *)96, 0, (void *)96, 0, (void *)0xffff0000, (void *)func_0020A9C0}
+    {(void *)0x2092, (void *)96, 0, (void *)96, 0, (void *)96, 0, (void *)0xffff0000, (void *)PloEnsureGuardAimObject}
 };
 
 // data-ok: retail's bytes at 0X2AEDB0
-void *D_002AEDB0[10] = {(void *)1, (void *)0x2120, 0, 0, (void *)0xffff0000, (void *)func_0020AF08, (void *)0xffff0000, (void *)func_0020AF08, (void *)0xffff0000, (void *)func_0020A9C0};
+void *D_002AEDB0[10] = {(void *)1, (void *)0x2120, 0, 0, (void *)0xffff0000, (void *)func_0020AF08, (void *)0xffff0000, (void *)func_0020AF08, (void *)0xffff0000, (void *)PloEnsureGuardAimObject};
 
 // data-ok: retail's bytes at 0X2AEDD8
-void *D_002AEDD8[10] = {(void *)1, (void *)0x2092, (void *)104, 0, (void *)104, 0, (void *)104, 0, (void *)0xffff0000, (void *)func_0020A9C0};
+void *D_002AEDD8[10] = {(void *)1, (void *)0x2092, (void *)104, 0, (void *)104, 0, (void *)104, 0, (void *)0xffff0000, (void *)PloEnsureGuardAimObject};
 
 // data-ok: retail's bytes at 0X2AEE00
-void *D_002AEE00[10] = {0, (void *)0x2092, (void *)120, 0, (void *)120, 0, (void *)120, 0, (void *)0xffff0000, (void *)func_0020A9C0};
+void *D_002AEE00[10] = {0, (void *)0x2092, (void *)120, 0, (void *)120, 0, (void *)120, 0, (void *)0xffff0000, (void *)PloEnsureGuardAimObject};
 
 // data-ok: retail's bytes at 0X2AEE28
-void *D_002AEE28[10] = {0, (void *)0x2092, (void *)112, 0, (void *)112, 0, (void *)112, 0, (void *)0xffff0000, (void *)func_0020A9C0};
+void *D_002AEE28[10] = {0, (void *)0x2092, (void *)112, 0, (void *)112, 0, (void *)112, 0, (void *)0xffff0000, (void *)PloEnsureGuardAimObject};
 
 // data-ok: retail's bytes at 0X2AEE50
-void *D_002AEE50[10] = {0, (void *)0x2092, (void *)168, 0, (void *)168, 0, (void *)168, 0, (void *)0xffff0000, (void *)func_0020A9C0};
+void *D_002AEE50[10] = {0, (void *)0x2092, (void *)168, 0, (void *)168, 0, (void *)168, 0, (void *)0xffff0000, (void *)PloEnsureGuardAimObject};
 
 // data-ok: retail's bytes at 0X2AEE78
 void *D_002AEE78[10] = {(void *)18, (void *)0x401, (void *)RefCallUseGuardAnimation, 0, (void *)RefCallUseGuardAnimationImmediate, 0, (void *)3, 0, 0, 0};
@@ -1684,43 +1684,43 @@ struct {
 };
 
 // data-ok: retail's bytes at 0X2AF120
-void *D_002AF120[10] = {(void *)0x2002, (void *)34, (void *)0x38c, 0, (void *)0xffff0000, (void *)func_00208538, 0, 0, 0, 0};
+void *D_002AF120[10] = {(void *)0x2002, (void *)34, (void *)0x38c, 0, (void *)0xffff0000, (void *)SetGuardCurrentTarget, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2AF148
-void *D_002AF148[10] = {(void *)18, (void *)1, 0, 0, (void *)func_00103498, 0, (void *)1, 0, 0, 0};
+void *D_002AF148[10] = {(void *)18, (void *)1, 0, 0, (void *)RefCallAddGuardSensedObject, 0, (void *)1, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2AF170
-void *D_002AF170[10] = {(void *)18, (void *)0x401, (void *)func_00103520, 0, (void *)func_00103520, 0, (void *)1, 0, 0, 0};
+void *D_002AF170[10] = {(void *)18, (void *)0x401, (void *)RefCallAddGuardPriorityClass, 0, (void *)RefCallAddGuardPriorityClass, 0, (void *)1, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2AF198
-void *D_002AF198[10] = {(void *)18, (void *)0x401, (void *)func_001035A8, 0, (void *)func_001035A8, 0, (void *)1, 0, 0, 0};
+void *D_002AF198[10] = {(void *)18, (void *)0x401, (void *)RefCallRemoveGuardPriorityClass, 0, (void *)RefCallRemoveGuardPriorityClass, 0, (void *)1, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2AF1C0
 void *D_002AF1C0[10] = {(void *)18, (void *)0x401, (void *)func_00103630, 0, (void *)func_00103630, 0, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2AF1E8
-void *D_002AF1E8[10] = {(void *)18, (void *)1, 0, 0, (void *)func_001036A8, 0, (void *)1, 0, 0, 0};
+void *D_002AF1E8[10] = {(void *)18, (void *)1, 0, 0, (void *)RefCallRemoveGuardSensedObject, 0, (void *)1, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2AF210
-void *D_002AF210[10] = {(void *)18, (void *)1, 0, 0, (void *)func_00103730, 0, 0, 0, 0, 0};
+void *D_002AF210[10] = {(void *)18, (void *)1, 0, 0, (void *)RefCallClearGuardSensing, 0, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2AF238
-void *D_002AF238[10] = {(void *)18, (void *)0x401, (void *)func_001037A8, 0, (void *)func_001037A8, 0, (void *)1, 0, 0, 0};
+void *D_002AF238[10] = {(void *)18, (void *)0x401, (void *)RefCallAddGuardIgnoredClass, 0, (void *)RefCallAddGuardIgnoredClass, 0, (void *)1, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2AF260
-void *D_002AF260[10] = {(void *)18, (void *)0x401, (void *)func_00103830, 0, (void *)func_00103830, 0, (void *)1, 0, 0, 0};
+void *D_002AF260[10] = {(void *)18, (void *)0x401, (void *)RefCallRemoveGuardIgnoredClass, 0, (void *)RefCallRemoveGuardIgnoredClass, 0, (void *)1, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2AF288
-void *D_002AF288[10] = {(void *)18, (void *)0x401, (void *)func_001038B8, 0, (void *)func_001038B8, 0, 0, 0, 0, 0};
+void *D_002AF288[10] = {(void *)18, (void *)0x401, (void *)RefCallClearGuardIgnoredClasses, 0, (void *)RefCallClearGuardIgnoredClasses, 0, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2AF2B0
-void *D_002AF2B0[10] = {(void *)18, (void *)0x401, (void *)func_00103930, 0, (void *)func_00103930, 0, (void *)1, 0, 0, 0};
+void *D_002AF2B0[10] = {(void *)18, (void *)0x401, (void *)RefCallAddGuardClassFilter, 0, (void *)RefCallAddGuardClassFilter, 0, (void *)1, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2AF2D8
-void *D_002AF2D8[10] = {(void *)18, (void *)0x401, (void *)func_001039B8, 0, (void *)func_001039B8, 0, (void *)1, 0, 0, 0};
+void *D_002AF2D8[10] = {(void *)18, (void *)0x401, (void *)RefCallRemoveGuardClassFilter, 0, (void *)RefCallRemoveGuardClassFilter, 0, (void *)1, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2AF300
-void *D_002AF300[10] = {(void *)18, (void *)0x401, (void *)func_00103A40, 0, (void *)func_00103A40, 0, 0, 0, 0, 0};
+void *D_002AF300[10] = {(void *)18, (void *)0x401, (void *)RefCallClearGuardClassFilters, 0, (void *)RefCallClearGuardClassFilters, 0, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2AF328
 struct {
@@ -1728,7 +1728,7 @@ struct {
     void *m1[9];
 } D_002AF328 = {
     "q ",
-    {(void *)162, (void *)0x2e8, 0, (void *)0xffff0000, (void *)func_0020A540, (void *)0x2e8, 0, 0, 0}
+    {(void *)162, (void *)0x2e8, 0, (void *)0xffff0000, (void *)SetGuardIdleVariant, (void *)0x2e8, 0, 0, 0}
 };
 
 // data-ok: retail's bytes at 0X2AF350
@@ -1756,10 +1756,10 @@ unsigned int D_002AF3A0[10] = {5, 146, 0x3d8, 0, 0x3d8, 0, 0x3d8, 0, 0, 0};
 unsigned int D_002AF3C8[10] = {2, 146, 0x3e0, 0, 0x3e0, 0, 0x3e0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2AF3F0
-void *D_002AF3F0[10] = {(void *)0x9010, (void *)4, (void *)0xffff0000, (void *)func_00209A88, 0, 0, 0, 0, 0, 0};
+void *D_002AF3F0[10] = {(void *)0x9010, (void *)4, (void *)0xffff0000, (void *)RefGuardSgsList, 0, 0, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2AF418
-void *D_002AF418[10] = {0, (void *)1, 0, 0, (void *)func_00103AB8, 0, (void *)1, 0, 0, 0};
+void *D_002AF418[10] = {0, (void *)1, 0, 0, (void *)RefCallFIsGuardInSgs, 0, (void *)1, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2AF440
 unsigned int D_002AF440[10] = {0, 146, 0xf38, 0, 0xf38, 0, 0xf38, 0, 0, 0};
@@ -1888,7 +1888,7 @@ struct {
 void *D_002AF788[10] = {(void *)0x2011, (void *)0x120, 0, 0, (void *)0xffff0000, (void *)func_0020A518, (void *)0xffff0000, (void *)func_0020A518, 0, 0};
 
 // data-ok: retail's bytes at 0X2AF7B0
-void *D_002AF7B0[10] = {(void *)18, (void *)1, 0, 0, (void *)func_00103B38, 0, (void *)2, 0, 0, 0};
+void *D_002AF7B0[10] = {(void *)18, (void *)1, 0, 0, (void *)RefCallSetGuardRefLists, 0, (void *)2, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2AF7D8
 unsigned int D_002AF7D8[10] = {0x2016, 0, 0, 0, 0, 0, 0, 0, 0, 0};
@@ -1921,19 +1921,19 @@ void *D_002AF8C8[10] = {(void *)18, (void *)0x401, (void *)func_00103CA0, 0, (vo
 void *D_002AF8F0[10] = {(void *)18, (void *)0x401, (void *)func_00103D28, 0, (void *)func_00103D28, 0, (void *)1, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2AF918
-void *D_002AF918[10] = {(void *)0x8006, (void *)4, (void *)0xffff0000, (void *)func_001F1EB8, 0, 0, 0, 0, 0, 0};
+void *D_002AF918[10] = {(void *)0x8006, (void *)4, (void *)0xffff0000, (void *)RefGuardQueuedActions, 0, 0, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2AF940
-void *D_002AF940[10] = {(void *)0x1016, (void *)0x2092, (void *)248, 0, (void *)248, 0, (void *)248, 0, (void *)0xffff0000, (void *)func_00206378};
+void *D_002AF940[10] = {(void *)0x1016, (void *)0x2092, (void *)248, 0, (void *)248, 0, (void *)248, 0, (void *)0xffff0000, (void *)GetGuardSensor};
 
 // data-ok: retail's bytes at 0X2AF968
-void *D_002AF968[10] = {0, (void *)0x2092, (void *)240, 0, (void *)240, 0, (void *)240, 0, (void *)0xffff0000, (void *)func_00206378};
+void *D_002AF968[10] = {0, (void *)0x2092, (void *)240, 0, (void *)240, 0, (void *)240, 0, (void *)0xffff0000, (void *)GetGuardSensor};
 
 // data-ok: retail's bytes at 0X2AF990
-void *D_002AF990[10] = {0, (void *)0x2092, (void *)244, 0, (void *)244, 0, (void *)244, 0, (void *)0xffff0000, (void *)func_00206378};
+void *D_002AF990[10] = {0, (void *)0x2092, (void *)244, 0, (void *)244, 0, (void *)244, 0, (void *)0xffff0000, (void *)GetGuardSensor};
 
 // data-ok: retail's bytes at 0X2AF9B8
-void *D_002AF9B8[10] = {(void *)0x2016, (void *)0x124, (void *)0xffff0000, (void *)func_00259D60, (void *)0xffff0000, (void *)func_00259D38, (void *)0xffff0000, (void *)func_00259D38, 0, 0};
+void *D_002AF9B8[10] = {(void *)0x2016, (void *)0x124, (void *)0xffff0000, (void *)GetGuardSensorVolume, (void *)0xffff0000, (void *)SetGuardSensorVolume, (void *)0xffff0000, (void *)SetGuardSensorVolume, 0, 0};
 
 // data-ok: retail's bytes at 0X2AF9E0
 void *D_002AF9E0[10] = {(void *)0x2016, (void *)0x124, (void *)0xffff0000, (void *)func_00259D70, (void *)0xffff0000, (void *)func_00259D48, (void *)0xffff0000, (void *)func_00259D48, 0, 0};
@@ -1954,7 +1954,7 @@ unsigned int D_002AFA80[10] = {0, 146, 0xf30, 0, 0xf30, 0, 0xf30, 0, 0, 0};
 unsigned int D_002AFAA8[10] = {0, 146, 0xf34, 0, 0xf34, 0, 0xf34, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2AFAD0
-void *D_002AFAD0[10] = {(void *)18, (void *)1, 0, 0, (void *)func_00103F40, 0, (void *)2, 0, 0, 0};
+void *D_002AFAD0[10] = {(void *)18, (void *)1, 0, 0, (void *)RefCallSetGuardGotoTarget, 0, (void *)2, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2AFAF8
 unsigned int D_002AFAF8[10] = {0x1047, 146, 0xe68, 0, 0xe68, 0, 0xe68, 0, 0, 0};
@@ -2002,7 +2002,7 @@ unsigned int D_002AFC60[10] = {0, 146, 0x334, 0, 0x334, 0, 0x334, 0, 0, 0};
 unsigned int D_002AFC88[10] = {0, 146, 0x3d0, 0, 0x3d0, 0, 0x3d0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2AFCB0
-void *D_002AFCB0[10] = {(void *)18, (void *)1, 0, 0, (void *)func_00104060, 0, (void *)2, 0, 0, 0};
+void *D_002AFCB0[10] = {(void *)18, (void *)1, 0, 0, (void *)RefCallSetGuardSensorLoState, 0, (void *)2, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2AFCD8
 void *D_002AFCD8[10] = {(void *)0x106b, (void *)1, 0, 0, (void *)RefPchzFriendlyFromWidOwner, 0, (void *)1, 0, 0, 0};
@@ -2041,7 +2041,7 @@ unsigned int D_002AFE68[10] = {0x2016, 146, 232, 0, 232, 0, 232, 0, 0, 0};
 unsigned int D_002AFE90[10] = {0x2016, 146, 236, 0, 236, 0, 236, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2AFEB8
-void *D_002AFEB8[10] = {(void *)0x106b, (void *)1, 0, 0, (void *)func_00104188, 0, (void *)2, 0, 0, 0};
+void *D_002AFEB8[10] = {(void *)0x106b, (void *)1, 0, 0, (void *)RefCallNNextSensorState, 0, (void *)2, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2AFEE0
 unsigned int D_002AFEE0[10] = {0x2002, 146, 224, 0, 224, 0, 224, 0, 0, 0};
@@ -2053,7 +2053,7 @@ void *D_002AFF08[10] = {(void *)0x2002, (void *)0x120, 0, 0, (void *)0xffff0000,
 void *D_002AFF30[10] = {(void *)0x2002, (void *)0x120, 0, 0, (void *)0xffff0000, (void *)RemoveSensorLo, (void *)0xffff0000, (void *)RemoveSensorLo, 0, 0};
 
 // data-ok: retail's bytes at 0X2AFF58
-void *D_002AFF58[10] = {(void *)18, (void *)1, 0, 0, (void *)func_00104228, 0, (void *)2, 0, 0, 0};
+void *D_002AFF58[10] = {(void *)18, (void *)1, 0, 0, (void *)RefCallSetSensorLoState, 0, (void *)2, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2AFF80
 void *D_002AFF80[10] = {(void *)0x106b, (void *)1, 0, 0, (void *)RefPchzFriendlyFromWid, 0, (void *)1, 0, 0, 0};
@@ -2137,7 +2137,7 @@ void *D_002B0160[10] = {(void *)18, (void *)0x401, (void *)func_00104408, 0, (vo
 void *D_002B0188[10] = {(void *)18, (void *)0x401, (void *)func_00104558, 0, (void *)func_00104638, 0, (void *)5, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B01B0
-void *D_002B01B0[10] = {0, (void *)1, 0, 0, (void *)func_00104718, 0, (void *)1, 0, 0, 0};
+void *D_002B01B0[10] = {0, (void *)1, 0, 0, (void *)RefCallFVolumeContainsPoint, 0, (void *)1, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B01D8
 void *D_002B01D8[10] = {0, (void *)1, 0, 0, (void *)RefCallCheckSphere, 0, (void *)2, 0, 0, 0};
@@ -2164,7 +2164,7 @@ struct {
 void *D_002B02A0[10] = {(void *)6, (void *)36, (void *)0xffff0000, (void *)GetSmaGoal, (void *)0xffff0000, (void *)SetSmaGoal__FP3SMA3OID, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B02C8
-void *D_002B02C8[10] = {(void *)18, (void *)1, 0, 0, (void *)func_00104A68, 0, (void *)1, 0, 0, 0};
+void *D_002B02C8[10] = {(void *)18, (void *)1, 0, 0, (void *)RefCallSetSmaGoalIfReachable, 0, (void *)1, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B02F0
 void *D_002B02F0[10] = {(void *)1, (void *)1, 0, 0, (void *)RefCallTimeToGoal, 0, (void *)1, 0, 0, 0};
@@ -2173,7 +2173,7 @@ void *D_002B02F0[10] = {(void *)1, (void *)1, 0, 0, (void *)RefCallTimeToGoal, 0
 void *D_002B0318[10] = {(void *)6, (void *)4, (void *)0xffff0000, (void *)GetSmaCur, 0, 0, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B0340
-void *D_002B0340[10] = {(void *)6, (void *)4, (void *)0xffff0000, (void *)func_001F0808, 0, 0, 0, 0, 0, 0};
+void *D_002B0340[10] = {(void *)6, (void *)4, (void *)0xffff0000, (void *)OidSmaState, 0, 0, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B0368
 void *D_002B0368[10] = {(void *)1, (void *)34, (void *)68, 0, (void *)0xffff0000, (void *)SetSmaSvt, 0, 0, 0, 0};
@@ -2182,7 +2182,7 @@ void *D_002B0368[10] = {(void *)1, (void *)34, (void *)68, 0, (void *)0xffff0000
 unsigned int D_002B0390[10] = {0x2086, 2, 48, 0, 0, 0, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B03B8
-void *D_002B03B8[10] = {(void *)18, (void *)1, 0, 0, (void *)func_00104B70, 0, (void *)1, 0, 0, 0};
+void *D_002B03B8[10] = {(void *)18, (void *)1, 0, 0, (void *)RefCallSnapSmaToGoal, 0, (void *)1, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B03E0
 void *D_002B03E0[10] = {(void *)18, (void *)1, 0, 0, (void *)bevy_game_fields_104bf8, 0, 0, 0, 0, 0};
@@ -2221,7 +2221,7 @@ unsigned int D_002B0520[10] = {1, 146, 0x16c, 0, 0x16c, 0, 0x16c, 0, 0, 0};
 void *D_002B0548[10] = {(void *)18, (void *)1, 0, 0, (void *)RefCallPrime, 0, (void *)1, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B0570
-void *D_002B0570[10] = {(void *)18, (void *)0x4001, 0, 0, (void *)func_00104CF8, 0, 0, 0, 0, 0};
+void *D_002B0570[10] = {(void *)18, (void *)0x4001, 0, 0, (void *)RefCallDetonateBomb, 0, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B0598
 unsigned int D_002B0598[10] = {0x1011, 146, 0x1ec, 0, 0x1ec, 0, 0x1ec, 0, 0, 0};
@@ -2302,7 +2302,7 @@ unsigned int D_002B0908[10] = {0x101a, 130, 0x2a8, 0, 0, 0, 0x2a8, 0, 0, 0};
 unsigned int D_002B0930[10] = {0x2013, 146, 0x2f4, 0, 0x2f4, 0, 0x2f4, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B0958
-void *D_002B0958[10] = {(void *)18, (void *)0x400, (void *)func_00104F40, 0, 0, 0, (void *)2, 0, 0, 0};
+void *D_002B0958[10] = {(void *)18, (void *)0x400, (void *)RefCallAddButtonAseg, 0, 0, 0, (void *)2, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B0980
 void *D_002B0980[10] = {(void *)18, (void *)0x400, (void *)func_00104FE8, 0, 0, 0, (void *)2, 0, 0, 0};
@@ -2313,11 +2313,11 @@ struct {
     void *m1[9];
 } D_002B09A8 = {
     "0 ",
-    {(void *)0x120, 0, 0, (void *)0xffff0000, (void *)func_00149220, (void *)0xffff0000, (void *)func_00149220, 0, 0}
+    {(void *)0x120, 0, 0, (void *)0xffff0000, (void *)AddButtonPushLo, (void *)0xffff0000, (void *)AddButtonPushLo, 0, 0}
 };
 
 // data-ok: retail's bytes at 0X2B09D0
-void *D_002B09D0[10] = {(void *)7, (void *)0x120, 0, 0, (void *)0xffff0000, (void *)func_00149248, (void *)0xffff0000, (void *)func_00149248, 0, 0};
+void *D_002B09D0[10] = {(void *)7, (void *)0x120, 0, 0, (void *)0xffff0000, (void *)AddButtonPushClass, (void *)0xffff0000, (void *)AddButtonPushClass, 0, 0};
 
 // data-ok: retail's bytes at 0X2B09F8
 unsigned int D_002B09F8[10] = {1, 146, 0x1e8, 0, 0x1e8, 0, 0x1e8, 0, 0, 0};
@@ -2335,7 +2335,7 @@ unsigned int D_002B0A70[10] = {0, 146, 0x1f0, 0, 0x1f0, 0, 0x1f0, 0, 0, 0};
 unsigned int D_002B0A98[10] = {0, 146, 0x1f4, 0, 0x1f4, 0, 0x1f4, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B0AC0
-void *D_002B0AC0[10] = {(void *)18, (void *)0x401, (void *)func_00105090, 0, (void *)func_00105090, 0, (void *)4, 0, 0, 0};
+void *D_002B0AC0[10] = {(void *)18, (void *)0x401, (void *)RefCallSetButtonRsmg, 0, (void *)RefCallSetButtonRsmg, 0, (void *)4, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B0AE8
 void *D_002B0AE8[10] = {(void *)18, (void *)0x401, (void *)func_00105158, 0, (void *)func_00105158, 0, (void *)2, 0, 0, 0};
@@ -2353,10 +2353,10 @@ struct {
 };
 
 // data-ok: retail's bytes at 0X2B0B60
-void *D_002B0B60[10] = {(void *)18, (void *)0x4001, 0, 0, (void *)func_00105200, 0, 0, 0, 0, 0};
+void *D_002B0B60[10] = {(void *)18, (void *)0x4001, 0, 0, (void *)RefCallTriggerButton, 0, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B0B88
-void *D_002B0B88[10] = {(void *)18, (void *)0x4001, 0, 0, (void *)func_00105278, 0, 0, 0, 0, 0};
+void *D_002B0B88[10] = {(void *)18, (void *)0x4001, 0, 0, (void *)RefCallUntriggerButton, 0, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B0BB0
 void *D_002B0BB0[10] = {(void *)18, (void *)0x400, (void *)func_001052F0, 0, 0, 0, (void *)2, 0, 0, 0};
@@ -2365,10 +2365,10 @@ void *D_002B0BB0[10] = {(void *)18, (void *)0x400, (void *)func_001052F0, 0, 0, 
 void *D_002B0BD8[10] = {(void *)18, (void *)0x400, (void *)func_00105398, 0, 0, 0, (void *)2, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B0C00
-void *D_002B0C00[10] = {(void *)0x2002, (void *)0x120, 0, 0, (void *)0xffff0000, (void *)func_001497B8, (void *)0xffff0000, (void *)func_001497B8, 0, 0};
+void *D_002B0C00[10] = {(void *)0x2002, (void *)0x120, 0, 0, (void *)0xffff0000, (void *)AddVolbtnPushLo, (void *)0xffff0000, (void *)AddVolbtnPushLo, 0, 0};
 
 // data-ok: retail's bytes at 0X2B0C28
-void *D_002B0C28[10] = {(void *)7, (void *)0x120, 0, 0, (void *)0xffff0000, (void *)func_001497E0, (void *)0xffff0000, (void *)func_001497E0, 0, 0};
+void *D_002B0C28[10] = {(void *)7, (void *)0x120, 0, 0, (void *)0xffff0000, (void *)AddVolbtnPushClass, (void *)0xffff0000, (void *)AddVolbtnPushClass, 0, 0};
 
 // data-ok: retail's bytes at 0X2B0C50
 unsigned int D_002B0C50[10] = {1, 146, 0x1c8, 0, 0x1c8, 0, 0x1c8, 0, 0, 0};
@@ -2386,7 +2386,7 @@ unsigned int D_002B0CC8[10] = {0, 146, 0x1d0, 0, 0x1d0, 0, 0x1d0, 0, 0, 0};
 unsigned int D_002B0CF0[10] = {0, 146, 0x1d4, 0, 0x1d4, 0, 0x1d4, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B0D18
-void *D_002B0D18[10] = {(void *)18, (void *)0x401, (void *)func_00105440, 0, (void *)func_00105440, 0, (void *)4, 0, 0, 0};
+void *D_002B0D18[10] = {(void *)18, (void *)0x401, (void *)RefCallSetVolbtnRsmg, 0, (void *)RefCallSetVolbtnRsmg, 0, (void *)4, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B0D40
 void *D_002B0D40[10] = {(void *)18, (void *)0x401, (void *)func_00105508, 0, (void *)func_00105508, 0, (void *)2, 0, 0, 0};
@@ -2410,19 +2410,19 @@ unsigned int D_002B0DB8[10] = {0, 130, 0x2c8, 0, 0, 0, 0x2c8, 0, 0, 0};
 void *D_002B0DE0[10] = {(void *)0xa002, (void *)4, (void *)0xffff0000, (void *)FGetVolbtnPushObjectsWithinList, 0, 0, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B0E08
-void *D_002B0E08[10] = {(void *)18, (void *)0x4001, 0, 0, (void *)func_001055B0, 0, 0, 0, 0, 0};
+void *D_002B0E08[10] = {(void *)18, (void *)0x4001, 0, 0, (void *)RefCallTriggerVolbtn, 0, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B0E30
-void *D_002B0E30[10] = {(void *)18, (void *)0x4001, 0, 0, (void *)func_00105628, 0, 0, 0, 0, 0};
+void *D_002B0E30[10] = {(void *)18, (void *)0x4001, 0, 0, (void *)RefCallUntriggerVolbtn, 0, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B0E58
 unsigned int D_002B0E58[10] = {0x2002, 2, 0x1d8, 0, 0, 0, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B0E80
-void *D_002B0E80[10] = {(void *)6, (void *)0x100, 0, 0, 0, 0, (void *)0xffff0000, (void *)func_001DE3D8, 0, 0};
+void *D_002B0E80[10] = {(void *)6, (void *)0x100, 0, 0, 0, 0, (void *)0xffff0000, (void *)AddLaserFilterOid, 0, 0};
 
 // data-ok: retail's bytes at 0X2B0EA8
-void *D_002B0EA8[10] = {(void *)7, (void *)0x100, 0, 0, 0, 0, (void *)0xffff0000, (void *)func_001DE3B0, 0, 0};
+void *D_002B0EA8[10] = {(void *)7, (void *)0x100, 0, 0, 0, 0, (void *)0xffff0000, (void *)AddLaserFilterCid, 0, 0};
 
 // data-ok: retail's bytes at 0X2B0ED0
 struct {
@@ -2593,28 +2593,28 @@ void *D_002B1380[10] = {(void *)18, (void *)1, 0, 0, (void *)RefCallUnpause, 0, 
 void *D_002B13A8[10] = {0, (void *)4, (void *)0xffff0000, (void *)IsEffectSpawnerHeld, 0, 0, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B13D0
-void *D_002B13D0[10] = {(void *)0x1021, (void *)0x104, (void *)0xffff0000, (void *)func_002589F0, 0, 0, (void *)0xffff0000, (void *)func_002589A8, 0, 0};
+void *D_002B13D0[10] = {(void *)0x1021, (void *)0x104, (void *)0xffff0000, (void *)GetEmitterEmitpk, 0, 0, (void *)0xffff0000, (void *)SetEmitterEmitpk, 0, 0};
 
 // data-ok: retail's bytes at 0X2B13F8
-void *D_002B13F8[10] = {(void *)0x1022, (void *)0x104, (void *)0xffff0000, (void *)func_00258AB8, 0, 0, (void *)0xffff0000, (void *)SetEmitterEmitok, 0, 0};
+void *D_002B13F8[10] = {(void *)0x1022, (void *)0x104, (void *)0xffff0000, (void *)GetEmitterEmitok, 0, 0, (void *)0xffff0000, (void *)SetEmitterEmitok, 0, 0};
 
 // data-ok: retail's bytes at 0X2B1420
-void *D_002B1420[10] = {(void *)2, (void *)0x2082, (void *)32, 0, 0, 0, (void *)32, 0, (void *)0xffff0000, (void *)func_00258AC8};
+void *D_002B1420[10] = {(void *)2, (void *)0x2082, (void *)32, 0, 0, 0, (void *)32, 0, (void *)0xffff0000, (void *)PemitpointEnsureEmitter};
 
 // data-ok: retail's bytes at 0X2B1448
-void *D_002B1448[10] = {(void *)2, (void *)0x2082, 0, 0, 0, 0, 0, 0, (void *)0xffff0000, (void *)func_00258B00};
+void *D_002B1448[10] = {(void *)2, (void *)0x2082, 0, 0, 0, 0, 0, 0, (void *)0xffff0000, (void *)PemitboxEnsureEmitter};
 
 // data-ok: retail's bytes at 0X2B1470
-void *D_002B1470[10] = {(void *)2, (void *)0x2082, (void *)16, 0, 0, 0, (void *)16, 0, (void *)0xffff0000, (void *)func_00258B00};
+void *D_002B1470[10] = {(void *)2, (void *)0x2082, (void *)16, 0, 0, 0, (void *)16, 0, (void *)0xffff0000, (void *)PemitboxEnsureEmitter};
 
 // data-ok: retail's bytes at 0X2B1498
-void *D_002B1498[10] = {(void *)6, (void *)0x2082, (void *)32, 0, 0, 0, (void *)32, 0, (void *)0xffff0000, (void *)func_00258B38};
+void *D_002B1498[10] = {(void *)6, (void *)0x2082, (void *)32, 0, 0, 0, (void *)32, 0, (void *)0xffff0000, (void *)PemitcurveEnsureEmitter};
 
 // data-ok: retail's bytes at 0X2B14C0
 void *D_002B14C0[10] = {(void *)6, (void *)0x2082, (void *)32, 0, 0, 0, (void *)32, 0, (void *)0xffff0000, (void *)PemitbEnsureEmitter};
 
 // data-ok: retail's bytes at 0X2B14E8
-void *D_002B14E8[10] = {(void *)18, (void *)0x400, (void *)func_00105AF0, 0, 0, 0, 0, 0, 0, 0};
+void *D_002B14E8[10] = {(void *)18, (void *)0x400, (void *)RefCallAddSwFocusFollower, 0, 0, 0, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B1510
 void *D_002B1510[10] = {(void *)0x1023, (void *)0x2082, (void *)20, 0, 0, 0, (void *)20, 0, (void *)0xffff0000, (void *)PemitbEnsureEmitter};
@@ -2746,22 +2746,22 @@ struct {
 };
 
 // data-ok: retail's bytes at 0X2B1948
-void *D_002B1948[10] = {(void *)6, (void *)0x2082, 0, 0, 0, 0, 0, 0, (void *)0xffff0000, (void *)func_00258C60};
+void *D_002B1948[10] = {(void *)6, (void *)0x2082, 0, 0, 0, 0, 0, 0, (void *)0xffff0000, (void *)PvEmitripEnsureEmitterRipt2};
 
 // data-ok: retail's bytes at 0X2B1970
-void *D_002B1970[10] = {(void *)1, (void *)0x2092, (void *)4, 0, (void *)4, 0, (void *)4, 0, (void *)0xffff0000, (void *)func_00258C60};
+void *D_002B1970[10] = {(void *)1, (void *)0x2092, (void *)4, 0, (void *)4, 0, (void *)4, 0, (void *)0xffff0000, (void *)PvEmitripEnsureEmitterRipt2};
 
 // data-ok: retail's bytes at 0X2B1998
-void *D_002B1998[10] = {0, (void *)0x2092, 0, 0, 0, 0, 0, 0, (void *)0xffff0000, (void *)func_00258CC8};
+void *D_002B1998[10] = {0, (void *)0x2092, 0, 0, 0, 0, 0, 0, (void *)0xffff0000, (void *)PvEmitripEnsureEmitterRipt3};
 
 // data-ok: retail's bytes at 0X2B19C0
-void *D_002B19C0[10] = {(void *)1, (void *)0x2092, 0, 0, 0, 0, 0, 0, (void *)0xffff0000, (void *)func_00258D30};
+void *D_002B19C0[10] = {(void *)1, (void *)0x2092, 0, 0, 0, 0, 0, 0, (void *)0xffff0000, (void *)PvEmitripEnsureEmitterRipt8};
 
 // data-ok: retail's bytes at 0X2B19E8
-void *D_002B19E8[10] = {(void *)1, (void *)0x2092, (void *)4, 0, (void *)4, 0, (void *)4, 0, (void *)0xffff0000, (void *)func_00258D30};
+void *D_002B19E8[10] = {(void *)1, (void *)0x2092, (void *)4, 0, (void *)4, 0, (void *)4, 0, (void *)0xffff0000, (void *)PvEmitripEnsureEmitterRipt8};
 
 // data-ok: retail's bytes at 0X2B1A10
-void *D_002B1A10[10] = {(void *)1, (void *)0x2092, (void *)8, 0, (void *)8, 0, (void *)8, 0, (void *)0xffff0000, (void *)func_00258D30};
+void *D_002B1A10[10] = {(void *)1, (void *)0x2092, (void *)8, 0, (void *)8, 0, (void *)8, 0, (void *)0xffff0000, (void *)PvEmitripEnsureEmitterRipt8};
 
 // data-ok: retail's bytes at 0X2B1A38
 void *D_002B1A38[10] = {(void *)0x101f, (void *)0x124, (void *)0xffff0000, (void *)GetEmitterBlipmk, (void *)0xffff0000, (void *)SetEmitterBlipmk, (void *)0xffff0000, (void *)SetEmitterBlipmk, 0, 0};
@@ -2791,10 +2791,10 @@ struct {
 };
 
 // data-ok: retail's bytes at 0X2B1B50
-void *D_002B1B50[10] = {(void *)0x1020, (void *)0x2092, 0, 0, 0, 0, 0, 0, (void *)0xffff0000, (void *)func_00258E60};
+void *D_002B1B50[10] = {(void *)0x1020, (void *)0x2092, 0, 0, 0, 0, 0, 0, (void *)0xffff0000, (void *)PvEmitblipEnsureEmitterBlipmk2};
 
 // data-ok: retail's bytes at 0X2B1B78
-void *D_002B1B78[10] = {0, (void *)0x2092, (void *)4, 0, (void *)4, 0, (void *)4, 0, (void *)0xffff0000, (void *)func_00258E60};
+void *D_002B1B78[10] = {0, (void *)0x2092, (void *)4, 0, (void *)4, 0, (void *)4, 0, (void *)0xffff0000, (void *)PvEmitblipEnsureEmitterBlipmk2};
 
 // data-ok: retail's bytes at 0X2B1BA0
 struct {
@@ -2802,47 +2802,47 @@ struct {
     void *m1[9];
 } D_002B1BA0 = {
     "\012",
-    {(void *)0x2092, (void *)8, 0, (void *)8, 0, (void *)8, 0, (void *)0xffff0000, (void *)func_00258E60}
+    {(void *)0x2092, (void *)8, 0, (void *)8, 0, (void *)8, 0, (void *)0xffff0000, (void *)PvEmitblipEnsureEmitterBlipmk2}
 };
 
 // data-ok: retail's bytes at 0X2B1BC8
-void *D_002B1BC8[10] = {(void *)1, (void *)0x2092, 0, 0, 0, 0, 0, 0, (void *)0xffff0000, (void *)func_00258EC8};
+void *D_002B1BC8[10] = {(void *)1, (void *)0x2092, 0, 0, 0, 0, 0, 0, (void *)0xffff0000, (void *)PvEmitblipEnsureEmitterBlipmk1};
 
 // data-ok: retail's bytes at 0X2B1BF0
-void *D_002B1BF0[10] = {(void *)18, (void *)0x4001, 0, 0, (void *)func_00105B68, 0, 0, 0, 0, 0};
+void *D_002B1BF0[10] = {(void *)18, (void *)0x4001, 0, 0, (void *)RefCallSendEmptyMessage, 0, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B1C18
 void *D_002B1C18[10] = {(void *)18, (void *)1, 0, 0, (void *)RefCallExplodeOvr, 0, (void *)6, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B1C40
-void *D_002B1C40[10] = {(void *)0x1022, (void *)0x104, (void *)0xffff0000, (void *)func_00259550, 0, 0, (void *)0xffff0000, (void *)SetSuvSuvs, 0, 0};
+void *D_002B1C40[10] = {(void *)0x1022, (void *)0x104, (void *)0xffff0000, (void *)GetSuvEmitok, 0, 0, (void *)0xffff0000, (void *)SetSuvSuvs, 0, 0};
 
 // data-ok: retail's bytes at 0X2B1C68
-void *D_002B1C68[10] = {(void *)2, (void *)0x2082, (void *)32, 0, 0, 0, (void *)32, 0, (void *)0xffff0000, (void *)func_00259560};
+void *D_002B1C68[10] = {(void *)2, (void *)0x2082, (void *)32, 0, 0, 0, (void *)32, 0, (void *)0xffff0000, (void *)PemitpointEnsureSuv};
 
 // data-ok: retail's bytes at 0X2B1C90
-void *D_002B1C90[10] = {(void *)2, (void *)0x2082, 0, 0, 0, 0, 0, 0, (void *)0xffff0000, (void *)func_00259598};
+void *D_002B1C90[10] = {(void *)2, (void *)0x2082, 0, 0, 0, 0, 0, 0, (void *)0xffff0000, (void *)PemitboxEnsureSuv};
 
 // data-ok: retail's bytes at 0X2B1CB8
-void *D_002B1CB8[10] = {(void *)2, (void *)0x2082, (void *)16, 0, 0, 0, (void *)16, 0, (void *)0xffff0000, (void *)func_00259598};
+void *D_002B1CB8[10] = {(void *)2, (void *)0x2082, (void *)16, 0, 0, 0, (void *)16, 0, (void *)0xffff0000, (void *)PemitboxEnsureSuv};
 
 // data-ok: retail's bytes at 0X2B1CE0
-void *D_002B1CE0[10] = {(void *)6, (void *)0x2082, (void *)32, 0, 0, 0, (void *)32, 0, (void *)0xffff0000, (void *)func_002595D0};
+void *D_002B1CE0[10] = {(void *)6, (void *)0x2082, (void *)32, 0, 0, 0, (void *)32, 0, (void *)0xffff0000, (void *)PemitcurveEnsureSuv};
 
 // data-ok: retail's bytes at 0X2B1D08
-void *D_002B1D08[10] = {(void *)6, (void *)0x2082, (void *)32, 0, 0, 0, (void *)32, 0, (void *)0xffff0000, (void *)func_002590F0};
+void *D_002B1D08[10] = {(void *)6, (void *)0x2082, (void *)32, 0, 0, 0, (void *)32, 0, (void *)0xffff0000, (void *)PemitbEnsureSuv};
 
 // data-ok: retail's bytes at 0X2B1D30
-void *D_002B1D30[10] = {(void *)0x1023, (void *)0x2082, (void *)20, 0, 0, 0, (void *)20, 0, (void *)0xffff0000, (void *)func_002590F0};
+void *D_002B1D30[10] = {(void *)0x1023, (void *)0x2082, (void *)20, 0, 0, 0, (void *)20, 0, (void *)0xffff0000, (void *)PemitbEnsureSuv};
 
 // data-ok: retail's bytes at 0X2B1D58
-void *D_002B1D58[10] = {(void *)2, (void *)0x2092, (void *)64, 0, (void *)64, 0, (void *)64, 0, (void *)0xffff0000, (void *)func_002590F0};
+void *D_002B1D58[10] = {(void *)2, (void *)0x2092, (void *)64, 0, (void *)64, 0, (void *)64, 0, (void *)0xffff0000, (void *)PemitbEnsureSuv};
 
 // data-ok: retail's bytes at 0X2B1D80
-void *D_002B1D80[10] = {(void *)2, (void *)0x2092, (void *)64, 0, (void *)64, 0, (void *)64, 0, (void *)0xffff0000, (void *)func_002590F0};
+void *D_002B1D80[10] = {(void *)2, (void *)0x2092, (void *)64, 0, (void *)64, 0, (void *)64, 0, (void *)0xffff0000, (void *)PemitbEnsureSuv};
 
 // data-ok: retail's bytes at 0X2B1DA8
-void *D_002B1DA8[10] = {(void *)2, (void *)0x2092, (void *)64, 0, (void *)64, 0, (void *)64, 0, (void *)0xffff0000, (void *)func_002590F0};
+void *D_002B1DA8[10] = {(void *)2, (void *)0x2092, (void *)64, 0, (void *)64, 0, (void *)64, 0, (void *)0xffff0000, (void *)PemitbEnsureSuv};
 
 // data-ok: retail's bytes at 0X2B1DD0
 struct {
@@ -2850,11 +2850,11 @@ struct {
     void *m1[9];
 } D_002B1DD0 = {
     "\012",
-    {(void *)0x2092, (void *)36, 0, (void *)36, 0, (void *)36, 0, (void *)0xffff0000, (void *)func_002590F0}
+    {(void *)0x2092, (void *)36, 0, (void *)36, 0, (void *)36, 0, (void *)0xffff0000, (void *)PemitbEnsureSuv}
 };
 
 // data-ok: retail's bytes at 0X2B1DF8
-void *D_002B1DF8[10] = {(void *)0x1024, (void *)0x2092, (void *)24, 0, (void *)24, 0, (void *)24, 0, (void *)0xffff0000, (void *)func_002590F0};
+void *D_002B1DF8[10] = {(void *)0x1024, (void *)0x2092, (void *)24, 0, (void *)24, 0, (void *)24, 0, (void *)0xffff0000, (void *)PemitbEnsureSuv};
 
 // data-ok: retail's bytes at 0X2B1E20
 struct {
@@ -2862,11 +2862,11 @@ struct {
     void *m1[9];
 } D_002B1E20 = {
     "\012",
-    {(void *)0x2092, (void *)80, 0, (void *)80, 0, (void *)80, 0, (void *)0xffff0000, (void *)func_002590F0}
+    {(void *)0x2092, (void *)80, 0, (void *)80, 0, (void *)80, 0, (void *)0xffff0000, (void *)PemitbEnsureSuv}
 };
 
 // data-ok: retail's bytes at 0X2B1E48
-void *D_002B1E48[10] = {(void *)1, (void *)0x2092, (void *)92, 0, (void *)92, 0, (void *)92, 0, (void *)0xffff0000, (void *)func_002590F0};
+void *D_002B1E48[10] = {(void *)1, (void *)0x2092, (void *)92, 0, (void *)92, 0, (void *)92, 0, (void *)0xffff0000, (void *)PemitbEnsureSuv};
 
 // data-ok: retail's bytes at 0X2B1E70
 struct {
@@ -2874,14 +2874,14 @@ struct {
     void *m1[9];
 } D_002B1E70 = {
     "\012",
-    {(void *)0x2092, (void *)144, 0, (void *)144, 0, (void *)144, 0, (void *)0xffff0000, (void *)func_002590F0}
+    {(void *)0x2092, (void *)144, 0, (void *)144, 0, (void *)144, 0, (void *)0xffff0000, (void *)PemitbEnsureSuv}
 };
 
 // data-ok: retail's bytes at 0X2B1E98
-void *D_002B1E98[10] = {(void *)5, (void *)0x2092, (void *)132, 0, (void *)132, 0, (void *)132, 0, (void *)0xffff0000, (void *)func_002590F0};
+void *D_002B1E98[10] = {(void *)5, (void *)0x2092, (void *)132, 0, (void *)132, 0, (void *)132, 0, (void *)0xffff0000, (void *)PemitbEnsureSuv};
 
 // data-ok: retail's bytes at 0X2B1EC0
-void *D_002B1EC0[10] = {(void *)1, (void *)0x2092, (void *)136, 0, (void *)136, 0, (void *)136, 0, (void *)0xffff0000, (void *)func_002590F0};
+void *D_002B1EC0[10] = {(void *)1, (void *)0x2092, (void *)136, 0, (void *)136, 0, (void *)136, 0, (void *)0xffff0000, (void *)PemitbEnsureSuv};
 
 // data-ok: retail's bytes at 0X2B1EE8
 struct {
@@ -2889,11 +2889,11 @@ struct {
     void *m1[9];
 } D_002B1EE8 = {
     "\012",
-    {(void *)0x2092, (void *)152, 0, (void *)152, 0, (void *)152, 0, (void *)0xffff0000, (void *)func_002590F0}
+    {(void *)0x2092, (void *)152, 0, (void *)152, 0, (void *)152, 0, (void *)0xffff0000, (void *)PemitbEnsureSuv}
 };
 
 // data-ok: retail's bytes at 0X2B1F10
-void *D_002B1F10[10] = {(void *)0x101c, (void *)0x104, (void *)0xffff0000, (void *)func_002596D8, 0, 0, (void *)0xffff0000, (void *)func_00259608, 0, 0};
+void *D_002B1F10[10] = {(void *)0x101c, (void *)0x104, (void *)0xffff0000, (void *)GetSuvRipt, 0, 0, (void *)0xffff0000, (void *)SetSuvRipt, 0, 0};
 
 // data-ok: retail's bytes at 0X2B1F38
 struct {
@@ -2908,22 +2908,22 @@ struct {
 unsigned int D_002B1F60[10] = {0, 146, 252, 0, 252, 0, 252, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B1F88
-void *D_002B1F88[10] = {(void *)0x1021, (void *)0x104, (void *)0xffff0000, (void *)func_00259488, 0, 0, (void *)0xffff0000, (void *)SetSuvSuvgk, 0, 0};
+void *D_002B1F88[10] = {(void *)0x1021, (void *)0x104, (void *)0xffff0000, (void *)GetSuvEmitpk, 0, 0, (void *)0xffff0000, (void *)SetSuvSuvgk, 0, 0};
 
 // data-ok: retail's bytes at 0X2B1FB0
-void *D_002B1FB0[10] = {(void *)2, (void *)0x2092, (void *)96, 0, (void *)96, 0, (void *)96, 0, (void *)0xffff0000, (void *)func_002590F0};
+void *D_002B1FB0[10] = {(void *)2, (void *)0x2092, (void *)96, 0, (void *)96, 0, (void *)96, 0, (void *)0xffff0000, (void *)PemitbEnsureSuv};
 
 // data-ok: retail's bytes at 0X2B1FD8
-void *D_002B1FD8[10] = {(void *)1, (void *)0x2092, (void *)88, 0, (void *)88, 0, (void *)88, 0, (void *)0xffff0000, (void *)func_002590F0};
+void *D_002B1FD8[10] = {(void *)1, (void *)0x2092, (void *)88, 0, (void *)88, 0, (void *)88, 0, (void *)0xffff0000, (void *)PemitbEnsureSuv};
 
 // data-ok: retail's bytes at 0X2B2000
-void *D_002B2000[10] = {(void *)1, (void *)0x2092, (void *)128, 0, (void *)128, 0, (void *)128, 0, (void *)0xffff0000, (void *)func_002590F0};
+void *D_002B2000[10] = {(void *)1, (void *)0x2092, (void *)128, 0, (void *)128, 0, (void *)128, 0, (void *)0xffff0000, (void *)PemitbEnsureSuv};
 
 // data-ok: retail's bytes at 0X2B2028
-void *D_002B2028[10] = {(void *)2, (void *)0x2092, (void *)112, 0, (void *)112, 0, (void *)112, 0, (void *)0xffff0000, (void *)func_002590F0};
+void *D_002B2028[10] = {(void *)2, (void *)0x2092, (void *)112, 0, (void *)112, 0, (void *)112, 0, (void *)0xffff0000, (void *)PemitbEnsureSuv};
 
 // data-ok: retail's bytes at 0X2B2050
-void *D_002B2050[10] = {(void *)1, (void *)0x2092, (void *)140, 0, (void *)140, 0, (void *)140, 0, (void *)0xffff0000, (void *)func_002590F0};
+void *D_002B2050[10] = {(void *)1, (void *)0x2092, (void *)140, 0, (void *)140, 0, (void *)140, 0, (void *)0xffff0000, (void *)PemitbEnsureSuv};
 
 // data-ok: retail's bytes at 0X2B2078
 struct {
@@ -2931,7 +2931,7 @@ struct {
     void *m1[9];
 } D_002B2078 = {
     "\012",
-    {(void *)0x2092, (void *)160, 0, (void *)160, 0, (void *)160, 0, (void *)0xffff0000, (void *)func_002590F0}
+    {(void *)0x2092, (void *)160, 0, (void *)160, 0, (void *)160, 0, (void *)0xffff0000, (void *)PemitbEnsureSuv}
 };
 
 // data-ok: retail's bytes at 0X2B20A0
@@ -2940,23 +2940,23 @@ struct {
     void *m1[9];
 } D_002B20A0 = {
     "\011",
-    {(void *)0x2092, (void *)176, 0, (void *)176, 0, (void *)176, 0, (void *)0xffff0000, (void *)func_002590F0}
+    {(void *)0x2092, (void *)176, 0, (void *)176, 0, (void *)176, 0, (void *)0xffff0000, (void *)PemitbEnsureSuv}
 };
 
 // data-ok: retail's bytes at 0X2B20C8
-void *D_002B20C8[10] = {(void *)0x101d, (void *)0x2082, (void *)4, 0, 0, 0, (void *)4, 0, (void *)0xffff0000, (void *)func_002593B8};
+void *D_002B20C8[10] = {(void *)0x101d, (void *)0x2082, (void *)4, 0, 0, 0, (void *)4, 0, (void *)0xffff0000, (void *)PemitripEnsureSuv};
 
 // data-ok: retail's bytes at 0X2B20F0
-void *D_002B20F0[10] = {(void *)6, (void *)0x2082, (void *)8, 0, 0, 0, (void *)8, 0, (void *)0xffff0000, (void *)func_002593B8};
+void *D_002B20F0[10] = {(void *)6, (void *)0x2082, (void *)8, 0, 0, 0, (void *)8, 0, (void *)0xffff0000, (void *)PemitripEnsureSuv};
 
 // data-ok: retail's bytes at 0X2B2118
-void *D_002B2118[10] = {(void *)6, (void *)0x2082, (void *)12, 0, 0, 0, (void *)12, 0, (void *)0xffff0000, (void *)func_002593B8};
+void *D_002B2118[10] = {(void *)6, (void *)0x2082, (void *)12, 0, 0, 0, (void *)12, 0, (void *)0xffff0000, (void *)PemitripEnsureSuv};
 
 // data-ok: retail's bytes at 0X2B2140
-void *D_002B2140[10] = {(void *)6, (void *)0x2082, (void *)16, 0, 0, 0, (void *)16, 0, (void *)0xffff0000, (void *)func_002593B8};
+void *D_002B2140[10] = {(void *)6, (void *)0x2082, (void *)16, 0, 0, 0, (void *)16, 0, (void *)0xffff0000, (void *)PemitripEnsureSuv};
 
 // data-ok: retail's bytes at 0X2B2168
-void *D_002B2168[10] = {(void *)1, (void *)0x2092, (void *)20, 0, (void *)20, 0, (void *)20, 0, (void *)0xffff0000, (void *)func_002593B8};
+void *D_002B2168[10] = {(void *)1, (void *)0x2092, (void *)20, 0, (void *)20, 0, (void *)20, 0, (void *)0xffff0000, (void *)PemitripEnsureSuv};
 
 // data-ok: retail's bytes at 0X2B2190
 struct {
@@ -2964,7 +2964,7 @@ struct {
     void *m1[9];
 } D_002B2190 = {
     "\012",
-    {(void *)0x2092, (void *)24, 0, (void *)24, 0, (void *)24, 0, (void *)0xffff0000, (void *)func_002593B8}
+    {(void *)0x2092, (void *)24, 0, (void *)24, 0, (void *)24, 0, (void *)0xffff0000, (void *)PemitripEnsureSuv}
 };
 
 // data-ok: retail's bytes at 0X2B21B8
@@ -2973,44 +2973,44 @@ struct {
     void *m1[9];
 } D_002B21B8 = {
     "\011",
-    {(void *)0x2092, (void *)32, 0, (void *)32, 0, (void *)32, 0, (void *)0xffff0000, (void *)func_002593B8}
+    {(void *)0x2092, (void *)32, 0, (void *)32, 0, (void *)32, 0, (void *)0xffff0000, (void *)PemitripEnsureSuv}
 };
 
 // data-ok: retail's bytes at 0X2B21E0
-void *D_002B21E0[10] = {(void *)6, (void *)0x2082, 0, 0, 0, 0, 0, 0, (void *)0xffff0000, (void *)func_002596F8};
+void *D_002B21E0[10] = {(void *)6, (void *)0x2082, 0, 0, 0, 0, 0, 0, (void *)0xffff0000, (void *)PvEmitripEnsureSuvRipt2};
 
 // data-ok: retail's bytes at 0X2B2208
-void *D_002B2208[10] = {(void *)1, (void *)0x2092, (void *)4, 0, (void *)4, 0, (void *)4, 0, (void *)0xffff0000, (void *)func_002596F8};
+void *D_002B2208[10] = {(void *)1, (void *)0x2092, (void *)4, 0, (void *)4, 0, (void *)4, 0, (void *)0xffff0000, (void *)PvEmitripEnsureSuvRipt2};
 
 // data-ok: retail's bytes at 0X2B2230
-void *D_002B2230[10] = {0, (void *)0x2092, 0, 0, 0, 0, 0, 0, (void *)0xffff0000, (void *)func_00259760};
+void *D_002B2230[10] = {0, (void *)0x2092, 0, 0, 0, 0, 0, 0, (void *)0xffff0000, (void *)PvEmitripEnsureSuvRipt3};
 
 // data-ok: retail's bytes at 0X2B2258
-void *D_002B2258[10] = {(void *)1, (void *)0x2092, 0, 0, 0, 0, 0, 0, (void *)0xffff0000, (void *)func_002597C8};
+void *D_002B2258[10] = {(void *)1, (void *)0x2092, 0, 0, 0, 0, 0, 0, (void *)0xffff0000, (void *)PvEmitripEnsureSuvRipt8};
 
 // data-ok: retail's bytes at 0X2B2280
-void *D_002B2280[10] = {(void *)1, (void *)0x2092, (void *)4, 0, (void *)4, 0, (void *)4, 0, (void *)0xffff0000, (void *)func_002597C8};
+void *D_002B2280[10] = {(void *)1, (void *)0x2092, (void *)4, 0, (void *)4, 0, (void *)4, 0, (void *)0xffff0000, (void *)PvEmitripEnsureSuvRipt8};
 
 // data-ok: retail's bytes at 0X2B22A8
-void *D_002B22A8[10] = {(void *)1, (void *)0x2092, (void *)8, 0, (void *)8, 0, (void *)8, 0, (void *)0xffff0000, (void *)func_002597C8};
+void *D_002B22A8[10] = {(void *)1, (void *)0x2092, (void *)8, 0, (void *)8, 0, (void *)8, 0, (void *)0xffff0000, (void *)PvEmitripEnsureSuvRipt8};
 
 // data-ok: retail's bytes at 0X2B22D0
-void *D_002B22D0[10] = {(void *)0x101f, (void *)0x124, (void *)0xffff0000, (void *)func_002598D8, (void *)0xffff0000, (void *)func_00259830, (void *)0xffff0000, (void *)func_00259830, 0, 0};
+void *D_002B22D0[10] = {(void *)0x101f, (void *)0x124, (void *)0xffff0000, (void *)GetSuvBlipmk, (void *)0xffff0000, (void *)SetSuvBlipmk, (void *)0xffff0000, (void *)SetSuvBlipmk, 0, 0};
 
 // data-ok: retail's bytes at 0X2B22F8
-void *D_002B22F8[10] = {(void *)0x101e, (void *)0x2092, (void *)4, 0, (void *)4, 0, (void *)4, 0, (void *)0xffff0000, (void *)func_00259330};
+void *D_002B22F8[10] = {(void *)0x101e, (void *)0x2092, (void *)4, 0, (void *)4, 0, (void *)4, 0, (void *)0xffff0000, (void *)PemitblipEnsureSuv};
 
 // data-ok: retail's bytes at 0X2B2320
-void *D_002B2320[10] = {0, (void *)0x2092, (void *)8, 0, (void *)8, 0, (void *)8, 0, (void *)0xffff0000, (void *)func_00259330};
+void *D_002B2320[10] = {0, (void *)0x2092, (void *)8, 0, (void *)8, 0, (void *)8, 0, (void *)0xffff0000, (void *)PemitblipEnsureSuv};
 
 // data-ok: retail's bytes at 0X2B2348
-void *D_002B2348[10] = {(void *)6, (void *)0x2092, (void *)16, 0, (void *)16, 0, (void *)16, 0, (void *)0xffff0000, (void *)func_00259330};
+void *D_002B2348[10] = {(void *)6, (void *)0x2092, (void *)16, 0, (void *)16, 0, (void *)16, 0, (void *)0xffff0000, (void *)PemitblipEnsureSuv};
 
 // data-ok: retail's bytes at 0X2B2370
-void *D_002B2370[10] = {(void *)6, (void *)0x2082, (void *)20, 0, 0, 0, (void *)20, 0, (void *)0xffff0000, (void *)func_00259330};
+void *D_002B2370[10] = {(void *)6, (void *)0x2082, (void *)20, 0, 0, 0, (void *)20, 0, (void *)0xffff0000, (void *)PemitblipEnsureSuv};
 
 // data-ok: retail's bytes at 0X2B2398
-void *D_002B2398[10] = {(void *)1, (void *)0x2092, (void *)24, 0, (void *)24, 0, (void *)24, 0, (void *)0xffff0000, (void *)func_00259330};
+void *D_002B2398[10] = {(void *)1, (void *)0x2092, (void *)24, 0, (void *)24, 0, (void *)24, 0, (void *)0xffff0000, (void *)PemitblipEnsureSuv};
 
 // data-ok: retail's bytes at 0X2B23C0
 struct {
@@ -3018,14 +3018,14 @@ struct {
     void *m1[9];
 } D_002B23C0 = {
     "\011",
-    {(void *)0x2092, (void *)32, 0, (void *)32, 0, (void *)32, 0, (void *)0xffff0000, (void *)func_00259330}
+    {(void *)0x2092, (void *)32, 0, (void *)32, 0, (void *)32, 0, (void *)0xffff0000, (void *)PemitblipEnsureSuv}
 };
 
 // data-ok: retail's bytes at 0X2B23E8
-void *D_002B23E8[10] = {(void *)0x1020, (void *)0x2092, 0, 0, 0, 0, 0, 0, (void *)0xffff0000, (void *)func_002598F8};
+void *D_002B23E8[10] = {(void *)0x1020, (void *)0x2092, 0, 0, 0, 0, 0, 0, (void *)0xffff0000, (void *)PvEmitblipEnsureSuvBlipmk2};
 
 // data-ok: retail's bytes at 0X2B2410
-void *D_002B2410[10] = {0, (void *)0x2092, (void *)4, 0, (void *)4, 0, (void *)4, 0, (void *)0xffff0000, (void *)func_002598F8};
+void *D_002B2410[10] = {0, (void *)0x2092, (void *)4, 0, (void *)4, 0, (void *)4, 0, (void *)0xffff0000, (void *)PvEmitblipEnsureSuvBlipmk2};
 
 // data-ok: retail's bytes at 0X2B2438
 struct {
@@ -3033,11 +3033,11 @@ struct {
     void *m1[9];
 } D_002B2438 = {
     "\012",
-    {(void *)0x2092, (void *)8, 0, (void *)8, 0, (void *)8, 0, (void *)0xffff0000, (void *)func_002598F8}
+    {(void *)0x2092, (void *)8, 0, (void *)8, 0, (void *)8, 0, (void *)0xffff0000, (void *)PvEmitblipEnsureSuvBlipmk2}
 };
 
 // data-ok: retail's bytes at 0X2B2460
-void *D_002B2460[10] = {(void *)1, (void *)0x2092, 0, 0, 0, 0, 0, 0, (void *)0xffff0000, (void *)func_00259960};
+void *D_002B2460[10] = {(void *)1, (void *)0x2092, 0, 0, 0, 0, 0, 0, (void *)0xffff0000, (void *)PvEmitblipEnsureSuvBlipmk1};
 
 // data-ok: retail's bytes at 0X2B2488
 void *D_002B2488[10] = {(void *)14, (void *)0x2092, 0, 0, 0, 0, 0, 0, (void *)0xffff0000, (void *)GetOrCreateSoundParams};
@@ -3073,7 +3073,7 @@ void *D_002B25F0[10] = {(void *)18, (void *)0x401, (void *)func_00105F00, 0, (vo
 void *D_002B2618[10] = {(void *)18, (void *)0x401, (void *)func_00105F88, 0, (void *)func_00105F88, 0, (void *)1, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B2640
-void *D_002B2640[10] = {(void *)18, (void *)0x401, (void *)func_00106010, 0, (void *)func_00106010, 0, (void *)1, 0, 0, 0};
+void *D_002B2640[10] = {(void *)18, (void *)0x401, (void *)RefCallAddScriptPause, 0, (void *)RefCallAddScriptPause, 0, (void *)1, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B2668
 void *D_002B2668[10] = {(void *)18, (void *)0x401, (void *)func_00106098, 0, (void *)func_00106098, 0, (void *)3, 0, 0, 0};
@@ -3466,7 +3466,7 @@ unsigned int D_002B39C8[10] = {0, 146, 0x10f0, 0, 0x10f0, 0, 0x10f0, 0, 0, 0};
 unsigned int D_002B39F0[10] = {5, 146, 0xdfc, 0, 0xdfc, 0, 0xdfc, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B3A18
-void *D_002B3A18[10] = {(void *)5, (void *)36, (void *)0xffff0000, (void *)func_00258280, (void *)0xffff0000, (void *)SetJtHealth, 0, 0, 0, 0};
+void *D_002B3A18[10] = {(void *)5, (void *)36, (void *)0xffff0000, (void *)GetJtHealth, (void *)0xffff0000, (void *)SetJtHealth, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B3A40
 unsigned int D_002B3A40[10] = {5, 146, 0x1300, 0, 0x1300, 0, 0x1300, 0, 0, 0};
@@ -3475,13 +3475,13 @@ unsigned int D_002B3A40[10] = {5, 146, 0x1300, 0, 0x1300, 0, 0x1300, 0, 0, 0};
 void *D_002B3A68[10] = {(void *)5, (void *)36, (void *)0xffff0000, (void *)GetJtPower, (void *)0xffff0000, (void *)SetJtPower, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B3A90
-void *D_002B3A90[10] = {(void *)18, (void *)1, 0, 0, (void *)func_0010A790, 0, (void *)3, 0, 0, 0};
+void *D_002B3A90[10] = {(void *)18, (void *)1, 0, 0, (void *)RefCallLaunchJtToTarget, 0, (void *)3, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B3AB8
 void *D_002B3AB8[10] = {(void *)18, (void *)1, 0, 0, (void *)RefCallSetJtAttach5, 0, (void *)1, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B3AE0
-void *D_002B3AE0[10] = {0, (void *)1, 0, 0, (void *)func_0010A8D0, 0, 0, 0, 0, 0};
+void *D_002B3AE0[10] = {0, (void *)1, 0, 0, (void *)RefCallFCanJtThrowCarry, 0, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B3B08
 void *D_002B3B08[10] = {(void *)18, (void *)1, 0, 0, (void *)RefCallSetJtScriptGoal, 0, (void *)2, 0, 0, 0};
@@ -3499,10 +3499,10 @@ void *D_002B3B80[10] = {(void *)18, (void *)1, 0, 0, (void *)RefCallSetJtAttach9
 void *D_002B3BA8[10] = {0, (void *)1, 0, 0, (void *)func_0010AB88, 0, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B3BD0
-void *D_002B3BD0[10] = {(void *)18, (void *)1, 0, 0, (void *)func_0010ABF8, 0, (void *)1, 0, 0, 0};
+void *D_002B3BD0[10] = {(void *)18, (void *)1, 0, 0, (void *)RefCallSetJtCarryTarget, 0, (void *)1, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B3BF8
-void *D_002B3BF8[10] = {(void *)18, (void *)1, 0, 0, (void *)func_0010AC80, 0, (void *)1, 0, 0, 0};
+void *D_002B3BF8[10] = {(void *)18, (void *)1, 0, 0, (void *)RefCallPutDownJtCarry, 0, (void *)1, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B3C20
 struct {
@@ -3595,7 +3595,7 @@ unsigned int D_002B3EF0[10] = {0, 146, 0x11ac, 0, 0x11ac, 0, 0x11ac, 0, 0, 0};
 void *D_002B3F18[10] = {0, (void *)4, (void *)0xffff0000, (void *)bevy_player_p4_144068, 0, 0, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B3F40
-void *D_002B3F40[10] = {(void *)18, (void *)0x401, (void *)func_0010B230, 0, (void *)func_0010B230, 0, (void *)7, 0, 0, 0};
+void *D_002B3F40[10] = {(void *)18, (void *)0x401, (void *)RefCallSetJtCarryLaunch, 0, (void *)RefCallSetJtCarryLaunch, 0, (void *)7, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B3F68
 unsigned int D_002B3F68[10] = {0, 146, 0x12f0, 0, 0x12f0, 0, 0x12f0, 0, 0, 0};
@@ -3688,7 +3688,7 @@ void *D_002B4378[10] = {(void *)0x1033, (void *)34, (void *)0x13c, 0, (void *)0x
 void *D_002B43A0[10] = {(void *)18, (void *)0x400, (void *)func_0010B850, 0, 0, 0, (void *)2, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B43C8
-void *D_002B43C8[10] = {(void *)15, (void *)4, (void *)0xffff0000, (void *)func_00228518, 0, 0, 0, 0, 0, 0};
+void *D_002B43C8[10] = {(void *)15, (void *)4, (void *)0xffff0000, (void *)GetWarpIrow, 0, 0, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B43F0
 void *D_002B43F0[10] = {(void *)18, (void *)0x400, (void *)func_0010B8F8, 0, 0, 0, 0, 0, 0, 0};
@@ -3697,13 +3697,13 @@ void *D_002B43F0[10] = {(void *)18, (void *)0x400, (void *)func_0010B8F8, 0, 0, 
 void *D_002B4418[10] = {(void *)18, (void *)0x400, (void *)func_0010B970, 0, 0, 0, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B4440
-void *D_002B4440[10] = {(void *)18, (void *)0x400, (void *)func_0010B9E8, 0, 0, 0, (void *)1, 0, 0, 0};
+void *D_002B4440[10] = {(void *)18, (void *)0x400, (void *)RefCallAddBrkTouchClass, 0, 0, 0, (void *)1, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B4468
-void *D_002B4468[10] = {(void *)18, (void *)0x400, (void *)func_0010BA70, 0, 0, 0, (void *)4, 0, 0, 0};
+void *D_002B4468[10] = {(void *)18, (void *)0x400, (void *)RefCallSpawnAddRsmg, 0, 0, 0, (void *)4, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B4490
-void *D_002B4490[10] = {(void *)18, (void *)0x400, (void *)func_0010BB38, 0, 0, 0, (void *)2, 0, 0, 0};
+void *D_002B4490[10] = {(void *)18, (void *)0x400, (void *)RefCallSpawnAddTask, 0, 0, 0, (void *)2, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B44B8
 void *D_002B44B8[10] = {(void *)18, (void *)0x400, (void *)RefAddBrkTouchObject, 0, 0, 0, (void *)2, 0, 0, 0};
@@ -3715,28 +3715,28 @@ unsigned int D_002B44E0[10] = {1, 146, 0x10c, 0, 0x10c, 0, 0x10c, 0, 0, 0};
 unsigned int D_002B4508[10] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B4530
-void *D_002B4530[10] = {(void *)0x200f, (void *)0x2092, 0, 0, 0, 0, 0, 0, (void *)0xffff0000, (void *)func_00259A08};
+void *D_002B4530[10] = {(void *)0x200f, (void *)0x2092, 0, 0, 0, 0, 0, 0, (void *)0xffff0000, (void *)PmemberAttachCyl};
 
 // data-ok: retail's bytes at 0X2B4558
-void *D_002B4558[10] = {0, (void *)0x2092, (void *)4, 0, (void *)4, 0, (void *)4, 0, (void *)0xffff0000, (void *)func_00259A08};
+void *D_002B4558[10] = {0, (void *)0x2092, (void *)4, 0, (void *)4, 0, (void *)4, 0, (void *)0xffff0000, (void *)PmemberAttachCyl};
 
 // data-ok: retail's bytes at 0X2B4580
-void *D_002B4580[10] = {(void *)1, (void *)0x2092, (void *)8, 0, (void *)8, 0, (void *)8, 0, (void *)0xffff0000, (void *)func_00259A08};
+void *D_002B4580[10] = {(void *)1, (void *)0x2092, (void *)8, 0, (void *)8, 0, (void *)8, 0, (void *)0xffff0000, (void *)PmemberAttachCyl};
 
 // data-ok: retail's bytes at 0X2B45A8
-void *D_002B45A8[10] = {0, (void *)0x2092, (void *)12, 0, (void *)12, 0, (void *)12, 0, (void *)0xffff0000, (void *)func_00259A08};
+void *D_002B45A8[10] = {0, (void *)0x2092, (void *)12, 0, (void *)12, 0, (void *)12, 0, (void *)0xffff0000, (void *)PmemberAttachCyl};
 
 // data-ok: retail's bytes at 0X2B45D0
-void *D_002B45D0[10] = {(void *)0x106a, (void *)0x2092, (void *)16, 0, (void *)16, 0, (void *)16, 0, (void *)0xffff0000, (void *)func_00259A08};
+void *D_002B45D0[10] = {(void *)0x106a, (void *)0x2092, (void *)16, 0, (void *)16, 0, (void *)16, 0, (void *)0xffff0000, (void *)PmemberAttachCyl};
 
 // data-ok: retail's bytes at 0X2B45F8
-void *D_002B45F8[10] = {(void *)16, (void *)0x2092, (void *)20, 0, (void *)20, 0, (void *)20, 0, (void *)0xffff0000, (void *)func_00259A08};
+void *D_002B45F8[10] = {(void *)16, (void *)0x2092, (void *)20, 0, (void *)20, 0, (void *)20, 0, (void *)0xffff0000, (void *)PmemberAttachCyl};
 
 // data-ok: retail's bytes at 0X2B4620
-void *D_002B4620[10] = {(void *)0x2002, (void *)0x2080, 0, 0, 0, 0, (void *)24, 0, (void *)0xffff0000, (void *)func_00259A08};
+void *D_002B4620[10] = {(void *)0x2002, (void *)0x2080, 0, 0, 0, 0, (void *)24, 0, (void *)0xffff0000, (void *)PmemberAttachCyl};
 
 // data-ok: retail's bytes at 0X2B4648
-void *D_002B4648[10] = {(void *)0x106c, (void *)0x2092, (void *)28, 0, (void *)28, 0, (void *)28, 0, (void *)0xffff0000, (void *)func_00259A08};
+void *D_002B4648[10] = {(void *)0x106c, (void *)0x2092, (void *)28, 0, (void *)28, 0, (void *)28, 0, (void *)0xffff0000, (void *)PmemberAttachCyl};
 
 // data-ok: retail's bytes at 0X2B4670
 unsigned int D_002B4670[10] = {0x1031, 146, 0x1bc, 0, 0x1bc, 0, 0x1bc, 0, 0, 0};
@@ -3745,28 +3745,28 @@ unsigned int D_002B4670[10] = {0x1031, 146, 0x1bc, 0, 0x1bc, 0, 0x1bc, 0, 0, 0};
 unsigned int D_002B4698[10] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B46C0
-void *D_002B46C0[10] = {(void *)0x200f, (void *)0x2092, 0, 0, 0, 0, 0, 0, (void *)0xffff0000, (void *)func_002599F8};
+void *D_002B46C0[10] = {(void *)0x200f, (void *)0x2092, 0, 0, 0, 0, 0, 0, (void *)0xffff0000, (void *)PmemberAttachCrv};
 
 // data-ok: retail's bytes at 0X2B46E8
-void *D_002B46E8[10] = {0, (void *)0x2092, (void *)4, 0, (void *)4, 0, (void *)4, 0, (void *)0xffff0000, (void *)func_002599F8};
+void *D_002B46E8[10] = {0, (void *)0x2092, (void *)4, 0, (void *)4, 0, (void *)4, 0, (void *)0xffff0000, (void *)PmemberAttachCrv};
 
 // data-ok: retail's bytes at 0X2B4710
-void *D_002B4710[10] = {(void *)1, (void *)0x2092, (void *)8, 0, (void *)8, 0, (void *)8, 0, (void *)0xffff0000, (void *)func_002599F8};
+void *D_002B4710[10] = {(void *)1, (void *)0x2092, (void *)8, 0, (void *)8, 0, (void *)8, 0, (void *)0xffff0000, (void *)PmemberAttachCrv};
 
 // data-ok: retail's bytes at 0X2B4738
-void *D_002B4738[10] = {0, (void *)0x2092, (void *)12, 0, (void *)12, 0, (void *)12, 0, (void *)0xffff0000, (void *)func_002599F8};
+void *D_002B4738[10] = {0, (void *)0x2092, (void *)12, 0, (void *)12, 0, (void *)12, 0, (void *)0xffff0000, (void *)PmemberAttachCrv};
 
 // data-ok: retail's bytes at 0X2B4760
-void *D_002B4760[10] = {(void *)0x106a, (void *)0x2092, (void *)16, 0, (void *)16, 0, (void *)16, 0, (void *)0xffff0000, (void *)func_002599F8};
+void *D_002B4760[10] = {(void *)0x106a, (void *)0x2092, (void *)16, 0, (void *)16, 0, (void *)16, 0, (void *)0xffff0000, (void *)PmemberAttachCrv};
 
 // data-ok: retail's bytes at 0X2B4788
-void *D_002B4788[10] = {(void *)16, (void *)0x2092, (void *)20, 0, (void *)20, 0, (void *)20, 0, (void *)0xffff0000, (void *)func_002599F8};
+void *D_002B4788[10] = {(void *)16, (void *)0x2092, (void *)20, 0, (void *)20, 0, (void *)20, 0, (void *)0xffff0000, (void *)PmemberAttachCrv};
 
 // data-ok: retail's bytes at 0X2B47B0
-void *D_002B47B0[10] = {(void *)0x2002, (void *)0x2080, 0, 0, 0, 0, (void *)24, 0, (void *)0xffff0000, (void *)func_002599F8};
+void *D_002B47B0[10] = {(void *)0x2002, (void *)0x2080, 0, 0, 0, 0, (void *)24, 0, (void *)0xffff0000, (void *)PmemberAttachCrv};
 
 // data-ok: retail's bytes at 0X2B47D8
-void *D_002B47D8[10] = {(void *)0x106c, (void *)0x2092, (void *)28, 0, (void *)28, 0, (void *)28, 0, (void *)0xffff0000, (void *)func_002599F8};
+void *D_002B47D8[10] = {(void *)0x106c, (void *)0x2092, (void *)28, 0, (void *)28, 0, (void *)28, 0, (void *)0xffff0000, (void *)PmemberAttachCrv};
 
 // data-ok: retail's bytes at 0X2B4800
 unsigned int D_002B4800[10] = {0x102c, 146, 0x10c, 0, 0x10c, 0, 0x10c, 0, 0, 0};
@@ -3775,28 +3775,28 @@ unsigned int D_002B4800[10] = {0x102c, 146, 0x10c, 0, 0x10c, 0, 0x10c, 0, 0, 0};
 unsigned int D_002B4828[10] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B4850
-void *D_002B4850[10] = {(void *)0x200f, (void *)0x2092, 0, 0, 0, 0, 0, 0, (void *)0xffff0000, (void *)func_00259A18};
+void *D_002B4850[10] = {(void *)0x200f, (void *)0x2092, 0, 0, 0, 0, 0, 0, (void *)0xffff0000, (void *)PmemberAttachFlat};
 
 // data-ok: retail's bytes at 0X2B4878
-void *D_002B4878[10] = {0, (void *)0x2092, (void *)4, 0, (void *)4, 0, (void *)4, 0, (void *)0xffff0000, (void *)func_00259A18};
+void *D_002B4878[10] = {0, (void *)0x2092, (void *)4, 0, (void *)4, 0, (void *)4, 0, (void *)0xffff0000, (void *)PmemberAttachFlat};
 
 // data-ok: retail's bytes at 0X2B48A0
-void *D_002B48A0[10] = {(void *)1, (void *)0x2092, (void *)8, 0, (void *)8, 0, (void *)8, 0, (void *)0xffff0000, (void *)func_00259A18};
+void *D_002B48A0[10] = {(void *)1, (void *)0x2092, (void *)8, 0, (void *)8, 0, (void *)8, 0, (void *)0xffff0000, (void *)PmemberAttachFlat};
 
 // data-ok: retail's bytes at 0X2B48C8
-void *D_002B48C8[10] = {0, (void *)0x2092, (void *)12, 0, (void *)12, 0, (void *)12, 0, (void *)0xffff0000, (void *)func_00259A18};
+void *D_002B48C8[10] = {0, (void *)0x2092, (void *)12, 0, (void *)12, 0, (void *)12, 0, (void *)0xffff0000, (void *)PmemberAttachFlat};
 
 // data-ok: retail's bytes at 0X2B48F0
-void *D_002B48F0[10] = {(void *)0x106a, (void *)0x2092, (void *)16, 0, (void *)16, 0, (void *)16, 0, (void *)0xffff0000, (void *)func_00259A18};
+void *D_002B48F0[10] = {(void *)0x106a, (void *)0x2092, (void *)16, 0, (void *)16, 0, (void *)16, 0, (void *)0xffff0000, (void *)PmemberAttachFlat};
 
 // data-ok: retail's bytes at 0X2B4918
-void *D_002B4918[10] = {(void *)16, (void *)0x2092, (void *)20, 0, (void *)20, 0, (void *)20, 0, (void *)0xffff0000, (void *)func_00259A18};
+void *D_002B4918[10] = {(void *)16, (void *)0x2092, (void *)20, 0, (void *)20, 0, (void *)20, 0, (void *)0xffff0000, (void *)PmemberAttachFlat};
 
 // data-ok: retail's bytes at 0X2B4940
-void *D_002B4940[10] = {(void *)0x2002, (void *)0x2080, 0, 0, 0, 0, (void *)24, 0, (void *)0xffff0000, (void *)func_00259A18};
+void *D_002B4940[10] = {(void *)0x2002, (void *)0x2080, 0, 0, 0, 0, (void *)24, 0, (void *)0xffff0000, (void *)PmemberAttachFlat};
 
 // data-ok: retail's bytes at 0X2B4968
-void *D_002B4968[10] = {(void *)0x106c, (void *)0x2092, (void *)28, 0, (void *)28, 0, (void *)28, 0, (void *)0xffff0000, (void *)func_00259A18};
+void *D_002B4968[10] = {(void *)0x106c, (void *)0x2092, (void *)28, 0, (void *)28, 0, (void *)28, 0, (void *)0xffff0000, (void *)PmemberAttachFlat};
 
 // data-ok: retail's bytes at 0X2B4990
 unsigned int D_002B4990[10] = {1, 146, 0x184, 0, 0x184, 0, 0x184, 0, 0, 0};
@@ -3817,28 +3817,28 @@ struct {
 };
 
 // data-ok: retail's bytes at 0X2B4A30
-void *D_002B4A30[10] = {(void *)0x200f, (void *)0x2092, 0, 0, 0, 0, 0, 0, (void *)0xffff0000, (void *)func_00259A28};
+void *D_002B4A30[10] = {(void *)0x200f, (void *)0x2092, 0, 0, 0, 0, 0, 0, (void *)0xffff0000, (void *)PmemberHbsk};
 
 // data-ok: retail's bytes at 0X2B4A58
-void *D_002B4A58[10] = {0, (void *)0x2092, (void *)4, 0, (void *)4, 0, (void *)4, 0, (void *)0xffff0000, (void *)func_00259A28};
+void *D_002B4A58[10] = {0, (void *)0x2092, (void *)4, 0, (void *)4, 0, (void *)4, 0, (void *)0xffff0000, (void *)PmemberHbsk};
 
 // data-ok: retail's bytes at 0X2B4A80
-void *D_002B4A80[10] = {(void *)1, (void *)0x2092, (void *)8, 0, (void *)8, 0, (void *)8, 0, (void *)0xffff0000, (void *)func_00259A28};
+void *D_002B4A80[10] = {(void *)1, (void *)0x2092, (void *)8, 0, (void *)8, 0, (void *)8, 0, (void *)0xffff0000, (void *)PmemberHbsk};
 
 // data-ok: retail's bytes at 0X2B4AA8
-void *D_002B4AA8[10] = {0, (void *)0x2092, (void *)12, 0, (void *)12, 0, (void *)12, 0, (void *)0xffff0000, (void *)func_00259A28};
+void *D_002B4AA8[10] = {0, (void *)0x2092, (void *)12, 0, (void *)12, 0, (void *)12, 0, (void *)0xffff0000, (void *)PmemberHbsk};
 
 // data-ok: retail's bytes at 0X2B4AD0
-void *D_002B4AD0[10] = {(void *)0x106a, (void *)0x2092, (void *)16, 0, (void *)16, 0, (void *)16, 0, (void *)0xffff0000, (void *)func_00259A28};
+void *D_002B4AD0[10] = {(void *)0x106a, (void *)0x2092, (void *)16, 0, (void *)16, 0, (void *)16, 0, (void *)0xffff0000, (void *)PmemberHbsk};
 
 // data-ok: retail's bytes at 0X2B4AF8
-void *D_002B4AF8[10] = {(void *)16, (void *)0x2092, (void *)20, 0, (void *)20, 0, (void *)20, 0, (void *)0xffff0000, (void *)func_00259A28};
+void *D_002B4AF8[10] = {(void *)16, (void *)0x2092, (void *)20, 0, (void *)20, 0, (void *)20, 0, (void *)0xffff0000, (void *)PmemberHbsk};
 
 // data-ok: retail's bytes at 0X2B4B20
-void *D_002B4B20[10] = {(void *)0x2002, (void *)0x2080, 0, 0, 0, 0, (void *)24, 0, (void *)0xffff0000, (void *)func_00259A28};
+void *D_002B4B20[10] = {(void *)0x2002, (void *)0x2080, 0, 0, 0, 0, (void *)24, 0, (void *)0xffff0000, (void *)PmemberHbsk};
 
 // data-ok: retail's bytes at 0X2B4B48
-void *D_002B4B48[10] = {(void *)0x106c, (void *)0x2092, (void *)28, 0, (void *)28, 0, (void *)28, 0, (void *)0xffff0000, (void *)func_00259A28};
+void *D_002B4B48[10] = {(void *)0x106c, (void *)0x2092, (void *)28, 0, (void *)28, 0, (void *)28, 0, (void *)0xffff0000, (void *)PmemberHbsk};
 
 // data-ok: retail's bytes at 0X2B4B70
 unsigned int D_002B4B70[10] = {2, 146, 0x1c0, 0, 0x1c0, 0, 0x1c0, 0, 0, 0};
@@ -3853,28 +3853,28 @@ unsigned int D_002B4BC0[10] = {14, 146, 0x1d4, 0, 0x1d4, 0, 0x1d4, 0, 0, 0};
 void *D_002B4BE8[10] = {0, (void *)0x120, 0, 0, (void *)0xffff0000, (void *)func_001C3C08, (void *)0xffff0000, (void *)func_001C3C08, 0, 0};
 
 // data-ok: retail's bytes at 0X2B4C10
-void *D_002B4C10[10] = {(void *)0x200f, (void *)0x2092, 0, 0, 0, 0, 0, 0, (void *)0xffff0000, (void *)func_00259B00};
+void *D_002B4C10[10] = {(void *)0x200f, (void *)0x2092, 0, 0, 0, 0, 0, 0, (void *)0xffff0000, (void *)PmemberPipe};
 
 // data-ok: retail's bytes at 0X2B4C38
-void *D_002B4C38[10] = {0, (void *)0x2092, (void *)4, 0, (void *)4, 0, (void *)4, 0, (void *)0xffff0000, (void *)func_00259B00};
+void *D_002B4C38[10] = {0, (void *)0x2092, (void *)4, 0, (void *)4, 0, (void *)4, 0, (void *)0xffff0000, (void *)PmemberPipe};
 
 // data-ok: retail's bytes at 0X2B4C60
-void *D_002B4C60[10] = {(void *)1, (void *)0x2092, (void *)8, 0, (void *)8, 0, (void *)8, 0, (void *)0xffff0000, (void *)func_00259B00};
+void *D_002B4C60[10] = {(void *)1, (void *)0x2092, (void *)8, 0, (void *)8, 0, (void *)8, 0, (void *)0xffff0000, (void *)PmemberPipe};
 
 // data-ok: retail's bytes at 0X2B4C88
-void *D_002B4C88[10] = {0, (void *)0x2092, (void *)12, 0, (void *)12, 0, (void *)12, 0, (void *)0xffff0000, (void *)func_00259B00};
+void *D_002B4C88[10] = {0, (void *)0x2092, (void *)12, 0, (void *)12, 0, (void *)12, 0, (void *)0xffff0000, (void *)PmemberPipe};
 
 // data-ok: retail's bytes at 0X2B4CB0
-void *D_002B4CB0[10] = {(void *)0x106a, (void *)0x2092, (void *)16, 0, (void *)16, 0, (void *)16, 0, (void *)0xffff0000, (void *)func_00259B00};
+void *D_002B4CB0[10] = {(void *)0x106a, (void *)0x2092, (void *)16, 0, (void *)16, 0, (void *)16, 0, (void *)0xffff0000, (void *)PmemberPipe};
 
 // data-ok: retail's bytes at 0X2B4CD8
-void *D_002B4CD8[10] = {(void *)16, (void *)0x2092, (void *)20, 0, (void *)20, 0, (void *)20, 0, (void *)0xffff0000, (void *)func_00259B00};
+void *D_002B4CD8[10] = {(void *)16, (void *)0x2092, (void *)20, 0, (void *)20, 0, (void *)20, 0, (void *)0xffff0000, (void *)PmemberPipe};
 
 // data-ok: retail's bytes at 0X2B4D00
-void *D_002B4D00[10] = {(void *)0x2002, (void *)0x2080, 0, 0, 0, 0, (void *)24, 0, (void *)0xffff0000, (void *)func_00259B00};
+void *D_002B4D00[10] = {(void *)0x2002, (void *)0x2080, 0, 0, 0, 0, (void *)24, 0, (void *)0xffff0000, (void *)PmemberPipe};
 
 // data-ok: retail's bytes at 0X2B4D28
-void *D_002B4D28[10] = {(void *)0x106c, (void *)0x2092, (void *)28, 0, (void *)28, 0, (void *)28, 0, (void *)0xffff0000, (void *)func_00259B00};
+void *D_002B4D28[10] = {(void *)0x106c, (void *)0x2092, (void *)28, 0, (void *)28, 0, (void *)28, 0, (void *)0xffff0000, (void *)PmemberPipe};
 
 // data-ok: retail's bytes at 0X2B4D50
 void *D_002B4D50[10] = {(void *)0x200f, (void *)0x2092, 0, 0, 0, 0, 0, 0, (void *)0xffff0000, (void *)func_00259C10};
@@ -3913,28 +3913,28 @@ unsigned int D_002B4EE0[10] = {1, 146, 0x1c4, 0, 0x1c4, 0, 0x1c4, 0, 0, 0};
 unsigned int D_002B4F08[10] = {6, 146, 0x1c8, 0, 0x1c8, 0, 0x1c8, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B4F30
-void *D_002B4F30[10] = {(void *)0x200f, (void *)0x2092, 0, 0, 0, 0, 0, 0, (void *)0xffff0000, (void *)func_00259B10};
+void *D_002B4F30[10] = {(void *)0x200f, (void *)0x2092, 0, 0, 0, 0, 0, 0, (void *)0xffff0000, (void *)PmemberCrv13};
 
 // data-ok: retail's bytes at 0X2B4F58
-void *D_002B4F58[10] = {0, (void *)0x2092, (void *)4, 0, (void *)4, 0, (void *)4, 0, (void *)0xffff0000, (void *)func_00259B10};
+void *D_002B4F58[10] = {0, (void *)0x2092, (void *)4, 0, (void *)4, 0, (void *)4, 0, (void *)0xffff0000, (void *)PmemberCrv13};
 
 // data-ok: retail's bytes at 0X2B4F80
-void *D_002B4F80[10] = {(void *)1, (void *)0x2092, (void *)8, 0, (void *)8, 0, (void *)8, 0, (void *)0xffff0000, (void *)func_00259B10};
+void *D_002B4F80[10] = {(void *)1, (void *)0x2092, (void *)8, 0, (void *)8, 0, (void *)8, 0, (void *)0xffff0000, (void *)PmemberCrv13};
 
 // data-ok: retail's bytes at 0X2B4FA8
-void *D_002B4FA8[10] = {0, (void *)0x2092, (void *)12, 0, (void *)12, 0, (void *)12, 0, (void *)0xffff0000, (void *)func_00259B10};
+void *D_002B4FA8[10] = {0, (void *)0x2092, (void *)12, 0, (void *)12, 0, (void *)12, 0, (void *)0xffff0000, (void *)PmemberCrv13};
 
 // data-ok: retail's bytes at 0X2B4FD0
-void *D_002B4FD0[10] = {(void *)0x106a, (void *)0x2092, (void *)16, 0, (void *)16, 0, (void *)16, 0, (void *)0xffff0000, (void *)func_00259B10};
+void *D_002B4FD0[10] = {(void *)0x106a, (void *)0x2092, (void *)16, 0, (void *)16, 0, (void *)16, 0, (void *)0xffff0000, (void *)PmemberCrv13};
 
 // data-ok: retail's bytes at 0X2B4FF8
-void *D_002B4FF8[10] = {(void *)16, (void *)0x2092, (void *)20, 0, (void *)20, 0, (void *)20, 0, (void *)0xffff0000, (void *)func_00259B10};
+void *D_002B4FF8[10] = {(void *)16, (void *)0x2092, (void *)20, 0, (void *)20, 0, (void *)20, 0, (void *)0xffff0000, (void *)PmemberCrv13};
 
 // data-ok: retail's bytes at 0X2B5020
-void *D_002B5020[10] = {(void *)0x2002, (void *)0x2080, 0, 0, 0, 0, (void *)24, 0, (void *)0xffff0000, (void *)func_00259B10};
+void *D_002B5020[10] = {(void *)0x2002, (void *)0x2080, 0, 0, 0, 0, (void *)24, 0, (void *)0xffff0000, (void *)PmemberCrv13};
 
 // data-ok: retail's bytes at 0X2B5048
-void *D_002B5048[10] = {(void *)0x106c, (void *)0x2092, (void *)28, 0, (void *)28, 0, (void *)28, 0, (void *)0xffff0000, (void *)func_00259B10};
+void *D_002B5048[10] = {(void *)0x106c, (void *)0x2092, (void *)28, 0, (void *)28, 0, (void *)28, 0, (void *)0xffff0000, (void *)PmemberCrv13};
 
 // data-ok: retail's bytes at 0X2B5070
 unsigned int D_002B5070[10] = {1, 146, 232, 0, 232, 0, 232, 0, 0, 0};
@@ -3985,7 +3985,7 @@ struct {
 };
 
 // data-ok: retail's bytes at 0X2B5250
-void *D_002B5250[10] = {0, (void *)1, 0, 0, (void *)func_0010BC88, 0, (void *)1, 0, 0, 0};
+void *D_002B5250[10] = {0, (void *)1, 0, 0, (void *)RefCallFInvulnerable, 0, (void *)1, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B5278
 unsigned int D_002B5278[10] = {0x102d, 4, 0x4e0000, 12, 0, 0, 0, 0, 0, 0};
@@ -3994,7 +3994,7 @@ unsigned int D_002B5278[10] = {0x102d, 4, 0x4e0000, 12, 0, 0, 0, 0, 0, 0};
 void *D_002B52A0[10] = {(void *)0x1037, (void *)36, (void *)0xffff0000, (void *)GetPoVjoyMode, (void *)0x500000, (void *)12, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B52C8
-void *D_002B52C8[10] = {0, (void *)4, (void *)0xffff0000, (void *)func_001C4098, 0, 0, 0, 0, 0, 0};
+void *D_002B52C8[10] = {0, (void *)4, (void *)0xffff0000, (void *)FPoHasVjoyMode, 0, 0, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B52F0
 void *D_002B52F0[10] = {0, (void *)4, (void *)0xffff0000, (void *)FIsPoSwFocusBase, 0, 0, 0, 0, 0, 0};
@@ -4009,7 +4009,7 @@ unsigned int D_002B5340[10] = {0x2089, 2, 0x150, 0, 0, 0, 0, 0, 0, 0};
 unsigned int D_002B5368[10] = {0x103c, 146, 0x154, 0, 0x154, 0, 0x154, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B5390
-void *D_002B5390[10] = {(void *)0x200f, (void *)0x122, (void *)0x16c, 0, (void *)0xffff0000, (void *)func_001C4130, (void *)0xffff0000, (void *)func_001C4130, 0, 0};
+void *D_002B5390[10] = {(void *)0x200f, (void *)0x122, (void *)0x16c, 0, (void *)0xffff0000, (void *)SetPoCameraTn, (void *)0xffff0000, (void *)SetPoCameraTn, 0, 0};
 
 // data-ok: retail's bytes at 0X2B53B8
 unsigned int D_002B53B8[10] = {6, 130, 0x204, 0, 0, 0, 0x204, 0, 0, 0};
@@ -4081,7 +4081,7 @@ void *D_002B5660[10] = {(void *)18, (void *)0x400, (void *)func_0010BE70, 0, 0, 
 void *D_002B5688[10] = {(void *)18, (void *)0x400, (void *)func_0010BEE8, 0, 0, 0, (void *)1, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B56B0
-void *D_002B56B0[10] = {(void *)6, (void *)36, (void *)0xffff0000, (void *)func_001C7A40, (void *)0xffff0000, (void *)SelectCoinLootDef, 0, 0, 0, 0};
+void *D_002B56B0[10] = {(void *)6, (void *)36, (void *)0xffff0000, (void *)IdCoinLootDef, (void *)0xffff0000, (void *)SelectCoinLootDef, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B56D8
 void *D_002B56D8[10] = {(void *)6, (void *)0x2002, (void *)4, 0, 0, 0, 0, 0, (void *)0xffff0000, (void *)func_001C7B10};
@@ -4102,10 +4102,10 @@ unsigned int D_002B5728[10] = {15, 146, 0x3c80, 0, 0x3c80, 0, 0x3c80, 0, 0, 0};
 void *D_002B5750[10] = {(void *)2, (void *)162, (void *)0x3e10, 0, (void *)0xffff0000, (void *)SetSwFogHsv, (void *)0x3e10, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B5778
-void *D_002B5778[10] = {(void *)1, (void *)162, (void *)0x3e24, 0, (void *)0xffff0000, (void *)func_0020F2D8, (void *)0x3e24, 0, 0, 0};
+void *D_002B5778[10] = {(void *)1, (void *)162, (void *)0x3e24, 0, (void *)0xffff0000, (void *)SetSwFogOpacity, (void *)0x3e24, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B57A0
-void *D_002B57A0[10] = {(void *)1, (void *)162, (void *)0x3e20, 0, (void *)0xffff0000, (void *)func_0020F2F8, (void *)0x3e20, 0, 0, 0};
+void *D_002B57A0[10] = {(void *)1, (void *)162, (void *)0x3e20, 0, (void *)0xffff0000, (void *)SetSwFogBrightness, (void *)0x3e20, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B57C8
 void *D_002B57C8[10] = {(void *)2, (void *)0x2092, (void *)0x3e70, 0, (void *)0x3e70, 0, (void *)0x3e70, 0, (void *)0xffff0000, (void *)func_00210978};
@@ -4207,7 +4207,7 @@ struct {
 };
 
 // data-ok: retail's bytes at 0X2B5A20
-void *D_002B5A20[10] = {(void *)0x2093, (void *)1, 0, 0, (void *)func_0010BFF8, 0, (void *)3, 0, 0, 0};
+void *D_002B5A20[10] = {(void *)0x2093, (void *)1, 0, 0, (void *)RefCallSpawnSwHitFx, 0, (void *)3, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B5A48
 void *D_002B5A48[10] = {(void *)18, (void *)1, 0, 0, (void *)func_0010C0A8, 0, 0, 0, 0, 0};
@@ -4576,28 +4576,28 @@ unsigned int D_002B6718[10] = {1, 146, 0x134, 0, 0x134, 0, 0x134, 0, 0, 0};
 unsigned int D_002B6740[10] = {0x2002, 146, 0x138, 0, 0x138, 0, 0x138, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B6768
-void *D_002B6768[10] = {(void *)0x200f, (void *)0x2092, 0, 0, 0, 0, 0, 0, (void *)0xffff0000, (void *)func_00259A78};
+void *D_002B6768[10] = {(void *)0x200f, (void *)0x2092, 0, 0, 0, 0, 0, 0, (void *)0xffff0000, (void *)PmemberHnd};
 
 // data-ok: retail's bytes at 0X2B6790
-void *D_002B6790[10] = {0, (void *)0x2092, (void *)4, 0, (void *)4, 0, (void *)4, 0, (void *)0xffff0000, (void *)func_00259A78};
+void *D_002B6790[10] = {0, (void *)0x2092, (void *)4, 0, (void *)4, 0, (void *)4, 0, (void *)0xffff0000, (void *)PmemberHnd};
 
 // data-ok: retail's bytes at 0X2B67B8
-void *D_002B67B8[10] = {(void *)1, (void *)0x2092, (void *)8, 0, (void *)8, 0, (void *)8, 0, (void *)0xffff0000, (void *)func_00259A78};
+void *D_002B67B8[10] = {(void *)1, (void *)0x2092, (void *)8, 0, (void *)8, 0, (void *)8, 0, (void *)0xffff0000, (void *)PmemberHnd};
 
 // data-ok: retail's bytes at 0X2B67E0
-void *D_002B67E0[10] = {0, (void *)0x2092, (void *)12, 0, (void *)12, 0, (void *)12, 0, (void *)0xffff0000, (void *)func_00259A78};
+void *D_002B67E0[10] = {0, (void *)0x2092, (void *)12, 0, (void *)12, 0, (void *)12, 0, (void *)0xffff0000, (void *)PmemberHnd};
 
 // data-ok: retail's bytes at 0X2B6808
-void *D_002B6808[10] = {(void *)0x106a, (void *)0x2092, (void *)16, 0, (void *)16, 0, (void *)16, 0, (void *)0xffff0000, (void *)func_00259A78};
+void *D_002B6808[10] = {(void *)0x106a, (void *)0x2092, (void *)16, 0, (void *)16, 0, (void *)16, 0, (void *)0xffff0000, (void *)PmemberHnd};
 
 // data-ok: retail's bytes at 0X2B6830
-void *D_002B6830[10] = {(void *)16, (void *)0x2092, (void *)20, 0, (void *)20, 0, (void *)20, 0, (void *)0xffff0000, (void *)func_00259A78};
+void *D_002B6830[10] = {(void *)16, (void *)0x2092, (void *)20, 0, (void *)20, 0, (void *)20, 0, (void *)0xffff0000, (void *)PmemberHnd};
 
 // data-ok: retail's bytes at 0X2B6858
-void *D_002B6858[10] = {(void *)0x2002, (void *)0x2080, 0, 0, 0, 0, (void *)24, 0, (void *)0xffff0000, (void *)func_00259A78};
+void *D_002B6858[10] = {(void *)0x2002, (void *)0x2080, 0, 0, 0, 0, (void *)24, 0, (void *)0xffff0000, (void *)PmemberHnd};
 
 // data-ok: retail's bytes at 0X2B6880
-void *D_002B6880[10] = {(void *)0x106c, (void *)0x2092, (void *)28, 0, (void *)28, 0, (void *)28, 0, (void *)0xffff0000, (void *)func_00259A78};
+void *D_002B6880[10] = {(void *)0x106c, (void *)0x2092, (void *)28, 0, (void *)28, 0, (void *)28, 0, (void *)0xffff0000, (void *)PmemberHnd};
 
 // data-ok: retail's bytes at 0X2B68A8
 void *D_002B68A8[10] = {(void *)18, (void *)0x400, (void *)RefCallAddStgSwitchClass, 0, 0, 0, (void *)2, 0, 0, 0};
@@ -4624,10 +4624,10 @@ void *D_002B6998[10] = {(void *)18, (void *)0x400, (void *)RefCallInitStgSwitchP
 void *D_002B69C0[10] = {(void *)18, (void *)0x400, (void *)RefCallSetStgSwitchStageHits, 0, 0, 0, (void *)1, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B69E8
-void *D_002B69E8[10] = {(void *)6, (void *)0x100, 0, 0, 0, 0, (void *)0xffff0000, (void *)func_001BBA60, 0, 0};
+void *D_002B69E8[10] = {(void *)6, (void *)0x100, 0, 0, 0, 0, (void *)0xffff0000, (void *)AddStgActionSelectObject, 0, 0};
 
 // data-ok: retail's bytes at 0X2B6A10
-void *D_002B6A10[10] = {(void *)6, (void *)0x100, 0, 0, 0, 0, (void *)0xffff0000, (void *)func_001BBA90, 0, 0};
+void *D_002B6A10[10] = {(void *)6, (void *)0x100, 0, 0, 0, 0, (void *)0xffff0000, (void *)AddStgActionExplodeObject, 0, 0};
 
 // data-ok: retail's bytes at 0X2B6A38
 void *D_002B6A38[10] = {(void *)18, (void *)0x400, (void *)RefCallAddStgActionShake, 0, 0, 0, (void *)1, 0, 0, 0};
@@ -4639,7 +4639,7 @@ void *D_002B6A60[10] = {(void *)18, (void *)0x400, (void *)RefCallAddStgActionRu
 void *D_002B6A88[10] = {(void *)18, (void *)0x400, (void *)RefCallAddStgActionSound, 0, 0, 0, (void *)1, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B6AB0
-void *D_002B6AB0[10] = {(void *)6, (void *)0x100, 0, 0, 0, 0, (void *)0xffff0000, (void *)func_001BBB50, 0, 0};
+void *D_002B6AB0[10] = {(void *)6, (void *)0x100, 0, 0, 0, 0, (void *)0xffff0000, (void *)AddStgActionSpliceEvent, 0, 0};
 
 // data-ok: retail's bytes at 0X2B6AD8
 void *D_002B6AD8[10] = {(void *)6, (void *)0x100, 0, 0, 0, 0, (void *)0xffff0000, (void *)AddStgActionShow, 0, 0};
@@ -4726,7 +4726,7 @@ struct {
 };
 
 // data-ok: retail's bytes at 0X2B6EE8
-void *D_002B6EE8[10] = {(void *)0x2004, (void *)0x100, 0, 0, 0, 0, (void *)0xffff0000, (void *)func_001BEAD0, 0, 0};
+void *D_002B6EE8[10] = {(void *)0x2004, (void *)0x100, 0, 0, 0, 0, (void *)0xffff0000, (void *)RtAlo_AddLight, 0, 0};
 
 // data-ok: retail's bytes at 0X2B6F10
 void *D_002B6F10[10] = {(void *)18, (void *)0x4001, 0, 0, (void *)RefCallRtAloShow, 0, 0, 0, 0, 0};
@@ -4768,28 +4768,28 @@ void *D_002B7078[10] = {(void *)18, (void *)0x401, (void *)RefCallAttachPtAddRsm
 void *D_002B70A0[10] = {(void *)18, (void *)0x401, (void *)RefCallAttachPtAddTaskStateRequest, 0, (void *)RefCallAttachPtAddTaskStateRequest, 0, (void *)2, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B70C8
-void *D_002B70C8[10] = {(void *)0x200f, (void *)0x2092, 0, 0, 0, 0, 0, 0, (void *)0xffff0000, (void *)func_00259A38};
+void *D_002B70C8[10] = {(void *)0x200f, (void *)0x2092, 0, 0, 0, 0, 0, 0, (void *)0xffff0000, (void *)PmemberAttachPt};
 
 // data-ok: retail's bytes at 0X2B70F0
-void *D_002B70F0[10] = {0, (void *)0x2092, (void *)4, 0, (void *)4, 0, (void *)4, 0, (void *)0xffff0000, (void *)func_00259A38};
+void *D_002B70F0[10] = {0, (void *)0x2092, (void *)4, 0, (void *)4, 0, (void *)4, 0, (void *)0xffff0000, (void *)PmemberAttachPt};
 
 // data-ok: retail's bytes at 0X2B7118
-void *D_002B7118[10] = {(void *)1, (void *)0x2092, (void *)8, 0, (void *)8, 0, (void *)8, 0, (void *)0xffff0000, (void *)func_00259A38};
+void *D_002B7118[10] = {(void *)1, (void *)0x2092, (void *)8, 0, (void *)8, 0, (void *)8, 0, (void *)0xffff0000, (void *)PmemberAttachPt};
 
 // data-ok: retail's bytes at 0X2B7140
-void *D_002B7140[10] = {0, (void *)0x2092, (void *)12, 0, (void *)12, 0, (void *)12, 0, (void *)0xffff0000, (void *)func_00259A38};
+void *D_002B7140[10] = {0, (void *)0x2092, (void *)12, 0, (void *)12, 0, (void *)12, 0, (void *)0xffff0000, (void *)PmemberAttachPt};
 
 // data-ok: retail's bytes at 0X2B7168
-void *D_002B7168[10] = {(void *)0x106a, (void *)0x2092, (void *)16, 0, (void *)16, 0, (void *)16, 0, (void *)0xffff0000, (void *)func_00259A38};
+void *D_002B7168[10] = {(void *)0x106a, (void *)0x2092, (void *)16, 0, (void *)16, 0, (void *)16, 0, (void *)0xffff0000, (void *)PmemberAttachPt};
 
 // data-ok: retail's bytes at 0X2B7190
-void *D_002B7190[10] = {(void *)16, (void *)0x2092, (void *)20, 0, (void *)20, 0, (void *)20, 0, (void *)0xffff0000, (void *)func_00259A38};
+void *D_002B7190[10] = {(void *)16, (void *)0x2092, (void *)20, 0, (void *)20, 0, (void *)20, 0, (void *)0xffff0000, (void *)PmemberAttachPt};
 
 // data-ok: retail's bytes at 0X2B71B8
-void *D_002B71B8[10] = {(void *)0x2002, (void *)0x2080, 0, 0, 0, 0, (void *)24, 0, (void *)0xffff0000, (void *)func_00259A38};
+void *D_002B71B8[10] = {(void *)0x2002, (void *)0x2080, 0, 0, 0, 0, (void *)24, 0, (void *)0xffff0000, (void *)PmemberAttachPt};
 
 // data-ok: retail's bytes at 0X2B71E0
-void *D_002B71E0[10] = {(void *)0x106c, (void *)0x2092, (void *)28, 0, (void *)28, 0, (void *)28, 0, (void *)0xffff0000, (void *)func_00259A38};
+void *D_002B71E0[10] = {(void *)0x106c, (void *)0x2092, (void *)28, 0, (void *)28, 0, (void *)28, 0, (void *)0xffff0000, (void *)PmemberAttachPt};
 
 // data-ok: retail's bytes at 0X2B7208
 struct {
@@ -5146,34 +5146,34 @@ void *D_002B80B8[10] = {(void *)18, (void *)1, 0, 0, (void *)RefCallLockLeaseOfP
 void *D_002B80E0[10] = {(void *)18, (void *)1, 0, 0, (void *)RefCallUnlockLeaseOfPlo, 0, (void *)1, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B8108
-void *D_002B8108[10] = {(void *)0xa002, (void *)4, (void *)0xffff0000, (void *)func_001CB360, 0, 0, 0, 0, 0, 0};
+void *D_002B8108[10] = {(void *)0xa002, (void *)4, (void *)0xffff0000, (void *)RefClonePoolLeasedObjects, 0, 0, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B8130
 unsigned int D_002B8130[10] = {0x2003, 146, 0x15c, 0, 0x15c, 0, 0x15c, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B8158
-void *D_002B8158[10] = {(void *)0x200f, (void *)0x2092, 0, 0, 0, 0, 0, 0, (void *)0xffff0000, (void *)func_00259A48};
+void *D_002B8158[10] = {(void *)0x200f, (void *)0x2092, 0, 0, 0, 0, 0, 0, (void *)0xffff0000, (void *)PmemberAttachZone};
 
 // data-ok: retail's bytes at 0X2B8180
-void *D_002B8180[10] = {0, (void *)0x2092, (void *)4, 0, (void *)4, 0, (void *)4, 0, (void *)0xffff0000, (void *)func_00259A48};
+void *D_002B8180[10] = {0, (void *)0x2092, (void *)4, 0, (void *)4, 0, (void *)4, 0, (void *)0xffff0000, (void *)PmemberAttachZone};
 
 // data-ok: retail's bytes at 0X2B81A8
-void *D_002B81A8[10] = {(void *)1, (void *)0x2092, (void *)8, 0, (void *)8, 0, (void *)8, 0, (void *)0xffff0000, (void *)func_00259A48};
+void *D_002B81A8[10] = {(void *)1, (void *)0x2092, (void *)8, 0, (void *)8, 0, (void *)8, 0, (void *)0xffff0000, (void *)PmemberAttachZone};
 
 // data-ok: retail's bytes at 0X2B81D0
-void *D_002B81D0[10] = {0, (void *)0x2092, (void *)12, 0, (void *)12, 0, (void *)12, 0, (void *)0xffff0000, (void *)func_00259A48};
+void *D_002B81D0[10] = {0, (void *)0x2092, (void *)12, 0, (void *)12, 0, (void *)12, 0, (void *)0xffff0000, (void *)PmemberAttachZone};
 
 // data-ok: retail's bytes at 0X2B81F8
-void *D_002B81F8[10] = {(void *)0x106a, (void *)0x2092, (void *)16, 0, (void *)16, 0, (void *)16, 0, (void *)0xffff0000, (void *)func_00259A48};
+void *D_002B81F8[10] = {(void *)0x106a, (void *)0x2092, (void *)16, 0, (void *)16, 0, (void *)16, 0, (void *)0xffff0000, (void *)PmemberAttachZone};
 
 // data-ok: retail's bytes at 0X2B8220
-void *D_002B8220[10] = {(void *)16, (void *)0x2092, (void *)20, 0, (void *)20, 0, (void *)20, 0, (void *)0xffff0000, (void *)func_00259A48};
+void *D_002B8220[10] = {(void *)16, (void *)0x2092, (void *)20, 0, (void *)20, 0, (void *)20, 0, (void *)0xffff0000, (void *)PmemberAttachZone};
 
 // data-ok: retail's bytes at 0X2B8248
-void *D_002B8248[10] = {(void *)0x2002, (void *)0x2080, 0, 0, 0, 0, (void *)24, 0, (void *)0xffff0000, (void *)func_00259A48};
+void *D_002B8248[10] = {(void *)0x2002, (void *)0x2080, 0, 0, 0, 0, (void *)24, 0, (void *)0xffff0000, (void *)PmemberAttachZone};
 
 // data-ok: retail's bytes at 0X2B8270
-void *D_002B8270[10] = {(void *)0x106c, (void *)0x2092, (void *)28, 0, (void *)28, 0, (void *)28, 0, (void *)0xffff0000, (void *)func_00259A48};
+void *D_002B8270[10] = {(void *)0x106c, (void *)0x2092, (void *)28, 0, (void *)28, 0, (void *)28, 0, (void *)0xffff0000, (void *)PmemberAttachZone};
 
 // data-ok: retail's bytes at 0X2B8298
 unsigned int D_002B8298[10] = {1, 130, 80, 0, 0, 0, 80, 0, 0, 0};
@@ -5233,19 +5233,19 @@ unsigned int D_002B84F0[10] = {16, 146, 0x110, 0, 0x110, 0, 0x110, 0, 0, 0};
 void *D_002B8518[10] = {(void *)18, (void *)1, 0, 0, (void *)RefCallStartWipe, 0, (void *)2, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B8540
-void *D_002B8540[10] = {(void *)0x2002, (void *)0x120, 0, 0, (void *)0xffff0000, (void *)func_001E7930, (void *)0xffff0000, (void *)func_001E7930, 0, 0};
+void *D_002B8540[10] = {(void *)0x2002, (void *)0x120, 0, 0, (void *)0xffff0000, (void *)SetCrvRopeStart, (void *)0xffff0000, (void *)SetCrvRopeStart, 0, 0};
 
 // data-ok: retail's bytes at 0X2B8568
-void *D_002B8568[10] = {(void *)0x2002, (void *)0x120, 0, 0, (void *)0xffff0000, (void *)func_001E7968, (void *)0xffff0000, (void *)func_001E7968, 0, 0};
+void *D_002B8568[10] = {(void *)0x2002, (void *)0x120, 0, 0, (void *)0xffff0000, (void *)SetCrvRopeEnd, (void *)0xffff0000, (void *)SetCrvRopeEnd, 0, 0};
 
 // data-ok: retail's bytes at 0X2B8590
-void *D_002B8590[10] = {(void *)1, (void *)0x124, (void *)0xffff0000, (void *)func_001E79A0, (void *)0xffff0000, (void *)SetCrvRopeLength, (void *)0xffff0000, (void *)SetCrvRopeLength, 0, 0};
+void *D_002B8590[10] = {(void *)1, (void *)0x124, (void *)0xffff0000, (void *)SEndCrvAttachment, (void *)0xffff0000, (void *)SetCrvRopeLength, (void *)0xffff0000, (void *)SetCrvRopeLength, 0, 0};
 
 // data-ok: retail's bytes at 0X2B85B8
 void *D_002B85B8[10] = {(void *)2, (void *)0x2092, 0, 0, 0, 0, 0, 0, (void *)0xffff0000, (void *)PattachCrv};
 
 // data-ok: retail's bytes at 0X2B85E0
-void *D_002B85E0[10] = {(void *)0x104b, (void *)0x124, (void *)0xffff0000, (void *)func_001E7FF0, (void *)0xffff0000, (void *)SetCrvRopeMode, (void *)0xffff0000, (void *)SetCrvRopeMode, 0, 0};
+void *D_002B85E0[10] = {(void *)0x104b, (void *)0x124, (void *)0xffff0000, (void *)GetCrvRopeMode, (void *)0xffff0000, (void *)SetCrvRopeMode, (void *)0xffff0000, (void *)SetCrvRopeMode, 0, 0};
 
 // data-ok: retail's bytes at 0X2B8608
 void *D_002B8608[10] = {(void *)1, (void *)0x2092, (void *)100, 0, (void *)100, 0, (void *)100, 0, (void *)0xffff0000, (void *)PattachCrv};
@@ -5281,16 +5281,16 @@ void *D_002B8770[10] = {(void *)1, (void *)0x2092, (void *)136, 0, (void *)136, 
 void *D_002B8798[10] = {(void *)2, (void *)1, 0, 0, (void *)RefCallPosClosestOnCrv, 0, (void *)1, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B87C0
-void *D_002B87C0[10] = {(void *)1, (void *)36, (void *)0xffff0000, (void *)func_001F87A0, (void *)0xffff0000, (void *)func_001F87C8, 0, 0, 0, 0};
+void *D_002B87C0[10] = {(void *)1, (void *)36, (void *)0xffff0000, (void *)GetXfRefLimitLo, (void *)0xffff0000, (void *)SetXfRefLimitLo, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B87E8
-void *D_002B87E8[10] = {(void *)1, (void *)36, (void *)0xffff0000, (void *)func_001F8808, (void *)0xffff0000, (void *)func_001F8830, 0, 0, 0, 0};
+void *D_002B87E8[10] = {(void *)1, (void *)36, (void *)0xffff0000, (void *)GetXfRefLimitHi, (void *)0xffff0000, (void *)SetXfRefLimitHi, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B8810
 void *D_002B8810[10] = {(void *)1, (void *)36, (void *)0xffff0000, (void *)func_001F8870, (void *)0xffff0000, (void *)func_001F8898, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B8838
-void *D_002B8838[10] = {(void *)1, (void *)0x2012, (void *)168, 0, (void *)168, 0, 0, 0, (void *)0xffff0000, (void *)func_001F88D8};
+void *D_002B8838[10] = {(void *)1, (void *)0x2012, (void *)168, 0, (void *)168, 0, 0, 0, (void *)0xffff0000, (void *)XfRef_Wake};
 
 // data-ok: retail's bytes at 0X2B8860
 void *D_002B8860[10] = {(void *)18, (void *)1, 0, 0, (void *)RefCallXfRefSetGoalPointWorld, 0, (void *)3, 0, 0, 0};
@@ -5839,10 +5839,10 @@ unsigned int D_002B9F30[10] = {14, 146, 0x2a8, 0, 0x2a8, 0, 0x2a8, 0, 0, 0};
 void *D_002B9F58[10] = {(void *)18, (void *)0x400, (void *)RefChaser_SetStateAnim, 0, 0, 0, (void *)3, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2B9F80
-void *D_002B9F80[10] = {(void *)1, (void *)0x100, 0, 0, 0, 0, (void *)0xffff0000, (void *)func_001813C0, 0, 0};
+void *D_002B9F80[10] = {(void *)1, (void *)0x100, 0, 0, 0, 0, (void *)0xffff0000, (void *)Chaser_SetTurnSmp, 0, 0};
 
 // data-ok: retail's bytes at 0X2B9FA8
-void *D_002B9FA8[10] = {(void *)1, (void *)0x100, 0, 0, 0, 0, (void *)0xffff0000, (void *)func_001813F0, 0, 0};
+void *D_002B9FA8[10] = {(void *)1, (void *)0x100, 0, 0, 0, 0, (void *)0xffff0000, (void *)Chaser_SetSpeedGain, 0, 0};
 
 // data-ok: retail's bytes at 0X2B9FD0
 unsigned int D_002B9FD0[10] = {0x2011, 146, 0x1d0, 0, 0x1d0, 0, 0x1d0, 0, 0, 0};
@@ -6148,10 +6148,10 @@ unsigned int D_002BAA48[10] = {0x106c, 146, 224, 0, 224, 0, 224, 0, 0, 0};
 unsigned int D_002BAA70[10] = {0x106e, 146, 0x120, 0, 0x120, 0, 0x120, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2BAA98
-void *D_002BAA98[10] = {(void *)0x2002, (void *)0x100, 0, 0, 0, 0, (void *)0xffff0000, (void *)func_001C20E8, 0, 0};
+void *D_002BAA98[10] = {(void *)0x2002, (void *)0x100, 0, 0, 0, 0, (void *)0xffff0000, (void *)AddPzlinkTarget, 0, 0};
 
 // data-ok: retail's bytes at 0X2BAAC0
-void *D_002BAAC0[10] = {(void *)2, (void *)0x100, 0, 0, 0, 0, (void *)0xffff0000, (void *)func_001C2148, 0, 0};
+void *D_002BAAC0[10] = {(void *)2, (void *)0x100, 0, 0, 0, 0, (void *)0xffff0000, (void *)AddPzlinkTargetPos, 0, 0};
 #else
 // The host form (include/eopid.h): each record decoded from the words above, its marker naming retail's address. A PMF word pair
 // {0xffff0000 + delta, fn} is {delta, -1, {fn}}; an offset or count in a slot's low word is ibGet, ibSet, ibLoad or cArg; a plain
@@ -6258,16 +6258,16 @@ EOPID D_002ACBC8 = {2, 0x24, {pmfGet: {0, -1, {PosLoWorld}}}, {pmfSet: {0, -1, {
 EOPID D_002ACBF0 = {4, 0x24, {pmfGet: {0, -1, {PmatLoWorld}}}, {pmfSet: {0, -1, {(void (*)())CallLoSlot30}}}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2ACC18
-EOPID D_002ACC18 = {2, 0x24, {pmfGet: {0, -1, {GetLoEulerDegrees}}}, {pmfSet: {0, -1, {func_001A63B0}}}, {}, {}};
+EOPID D_002ACC18 = {2, 0x24, {pmfGet: {0, -1, {GetLoEulerDegrees}}}, {pmfSet: {0, -1, {SetLoEulerDegrees}}}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2ACC40
-EOPID D_002ACC40 = {0x12, 1, {}, {pfnMethod: func_00100A00}, {cArg: 1}, {}};
+EOPID D_002ACC40 = {0x12, 1, {}, {pfnMethod: RefCallSetLoPosMatFromLo}, {cArg: 1}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2ACC68
-EOPID D_002ACC68 = {0x12, 0x4401, {pfnLoad: func_00100A90}, {pfnMethod: func_00100A90}, {}, {}};
+EOPID D_002ACC68 = {0x12, 0x4401, {pfnLoad: RefCallAddLo}, {pfnMethod: RefCallAddLo}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2ACC90
-EOPID D_002ACC90 = {0x12, 0x4401, {pfnLoad: RefCallDeferLoRemove}, {pfnMethod: func_00100B88}, {}, {}};
+EOPID D_002ACC90 = {0x12, 0x4401, {pfnLoad: RefCallDeferLoRemove}, {pfnMethod: RefCallRemoveLo}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2ACCB8
 EOPID D_002ACCB8 = {0, 4, {pmfGet: {0, -1, {func_00259AE8}}}, {}, {}, {}};
@@ -6297,10 +6297,10 @@ EOPID D_002ACDD0 = {0x1001, 0x120, {}, {pmfSet: {0, -1, {SetSoCnstrTorque}}}, {p
 EOPID D_002ACDF8 = {2, 0x124, {pmfGet: {0, -1, {GetSoDvGravity}}}, {pmfSet: {0, -1, {SetSoDvGravity}}}, {pmfLoad: {0, -1, {SetSoDvGravity}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2ACE20
-EOPID D_002ACE20 = {1, 0xa2, {ibGet: 0x13c}, {pmfSet: {0, -1, {func_001F2688}}}, {ibLoad: 0x13c}, {}};
+EOPID D_002ACE20 = {1, 0xa2, {ibGet: 0x13c}, {pmfSet: {0, -1, {SetSoSShadow}}}, {ibLoad: 0x13c}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2ACE48
-EOPID D_002ACE48 = {0, 0x124, {pmfGet: {0, -1, {func_001F6960}}}, {pmfSet: {0, -1, {func_001F6918}}}, {pmfLoad: {0, -1, {func_001F6918}}}, {}};
+EOPID D_002ACE48 = {0, 0x124, {pmfGet: {0, -1, {func_001F6960}}}, {pmfSet: {0, -1, {SetSoIntersectionFlag}}}, {pmfLoad: {0, -1, {SetSoIntersectionFlag}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2ACE70
 EOPID D_002ACE70 = {0, 0x24, {pmfGet: {0, -1, {GetSoNoXpsAll}}}, {pmfSet: {0, -1, {SetSoNoXpsAll}}}, {}, {}};
@@ -6309,7 +6309,7 @@ EOPID D_002ACE70 = {0, 0x24, {pmfGet: {0, -1, {GetSoNoXpsAll}}}, {pmfSet: {0, -1
 EOPID D_002ACE98 = {0, 0x120, {}, {pmfSet: {0, -1, {func_001F7F48}}}, {pmfLoad: {0, -1, {func_001F7F48}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2ACEC0
-EOPID D_002ACEC0 = {0, 0x100, {}, {}, {pmfLoad: {0, -1, {func_001F8668}}}, {}};
+EOPID D_002ACEC0 = {0, 0x100, {}, {}, {pmfLoad: {0, -1, {SetAloRenderedHierarchy}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2ACEE8
 EOPID D_002ACEE8 = {6, 0x120, {}, {pmfSet: {0, -1, {SetAloSelectedOid}}}, {pmfLoad: {0, -1, {SetAloSelectedOid}}}, {}};
@@ -6372,13 +6372,13 @@ EOPID D_002AD1B8 = {1, 0x2092, {ibGet: 0xd4}, {ibSet: 0xd4}, {ibLoad: 0xd4}, {0,
 EOPID D_002AD1E0 = {1, 0x2092, {ibGet: 0xd8}, {ibSet: 0xd8}, {ibLoad: 0xd8}, {0, -1, {func_001F7BF0}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AD208
-EOPID D_002AD208 = {0x1032, 0x124, {pmfGet: {0, -1, {func_001F7EF0}}}, {pmfSet: {0, -1, {func_001F7EC8}}}, {pmfLoad: {0, -1, {func_001F7EC8}}}, {}};
+EOPID D_002AD208 = {0x1032, 0x124, {pmfGet: {0, -1, {func_001F7EF0}}}, {pmfSet: {0, -1, {SetSoSphereKind}}}, {pmfLoad: {0, -1, {SetSoSphereKind}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AD230
 EOPID D_002AD230 = {0x103d, 0x104, {pmfGet: {0, -1, {func_001F2740}}}, {}, {pmfLoad: {0, -1, {func_001F2718}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AD258
-EOPID D_002AD258 = {0, 0x124, {pmfGet: {0, -1, {func_001F7F08}}}, {pmfSet: {0, -1, {func_001F7F20}}}, {pmfLoad: {0, -1, {func_001F7F20}}}, {}};
+EOPID D_002AD258 = {0, 0x124, {pmfGet: {0, -1, {func_001F7F08}}}, {pmfSet: {0, -1, {SetSoNoSafePoint}}}, {pmfLoad: {0, -1, {SetSoNoSafePoint}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AD280
 EOPID D_002AD280 = {0x12, 1, {}, {pfnMethod: RefCallSetAloScrollingMasterSpeeds}, {cArg: 2}, {}};
@@ -6399,7 +6399,7 @@ EOPID D_002AD320 = {2, 0x92, {ibGet: 0x90}, {ibSet: 0x90}, {ibLoad: 0x90}, {}};
 EOPID D_002AD348 = {0, 0x124, {pmfGet: {0, -1, {func_001F2758}}}, {pmfSet: {0, -1, {func_001F2768}}}, {pmfLoad: {0, -1, {func_001F2768}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AD370
-EOPID D_002AD370 = {0x1040, 0x124, {pmfGet: {0, -1, {func_001F7B40}}}, {pmfSet: {0, -1, {SetSoImpactKind}}}, {pmfLoad: {0, -1, {SetSoImpactKind}}}, {}};
+EOPID D_002AD370 = {0x1040, 0x124, {pmfGet: {0, -1, {GetSoImpactKind}}}, {pmfSet: {0, -1, {SetSoImpactKind}}}, {pmfLoad: {0, -1, {SetSoImpactKind}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AD398
 EOPID D_002AD398 = {5, 0x124, {pmfGet: {0, -1, {func_001F7B68}}}, {pmfSet: {0, -1, {func_001F7B58}}}, {pmfLoad: {0, -1, {func_001F7B58}}}, {}};
@@ -6414,10 +6414,10 @@ EOPID D_002AD3E8 = {0x2086, 1, {}, {pfnMethod: RefCallPasegaFindAlo}, {cArg: 1},
 EOPID D_002AD410 = {0x2088, 1, {}, {pfnMethod: RefCallPsmaFindAlo}, {cArg: 1}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AD438
-EOPID D_002AD438 = {2, 0x124, {pmfGet: {0, -1, {func_001F4848}}}, {pmfSet: {0, -1, {func_001F4898}}}, {pmfLoad: {0, -1, {func_001F4898}}}, {}};
+EOPID D_002AD438 = {2, 0x124, {pmfGet: {0, -1, {GetSoVelocityLocal}}}, {pmfSet: {0, -1, {SetSoVelocityLocal}}}, {pmfLoad: {0, -1, {SetSoVelocityLocal}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AD460
-EOPID D_002AD460 = {2, 0x124, {pmfGet: {0, -1, {func_001F4870}}}, {pmfSet: {0, -1, {func_001F4930}}}, {pmfLoad: {0, -1, {func_001F4930}}}, {}};
+EOPID D_002AD460 = {2, 0x124, {pmfGet: {0, -1, {GetSoAngularVelocityLocal}}}, {pmfSet: {0, -1, {SetSoAngularVelocityLocal}}}, {pmfLoad: {0, -1, {SetSoAngularVelocityLocal}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AD488
 EOPID D_002AD488 = {0x2095, 1, {}, {pfnMethod: RefCallPhandleNewAloEmitter}, {cArg: 2}, {}};
@@ -6438,7 +6438,7 @@ EOPID D_002AD528 = {1, 0x124, {pmfGet: {0, -1, {func_001F8440}}}, {pmfSet: {0, -
 EOPID D_002AD550 = {1, 0x124, {pmfGet: {0, -1, {func_001F84A0}}}, {pmfSet: {0, -1, {func_001F8470}}}, {pmfLoad: {0, -1, {func_001F8470}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AD578
-EOPID D_002AD578 = {0x2011, 4, {pmfGet: {0, -1, {func_00259B20}}}, {}, {}, {}};
+EOPID D_002AD578 = {0x2011, 4, {pmfGet: {0, -1, {GetSoPathzone}}}, {}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AD5A0; virtual slot 9 kept (classes 138 to 144: no header declares it), a host traps on it
 EOPID D_002AD5A0 = {1, 4, {pmfGet: {0, 10, {delta2: 12}}}, {}, {}, {}};
@@ -6486,10 +6486,10 @@ EOPID D_002AD7A8 = {1, 0x12, {ibGet: 0x58}, {ibSet: 0x58}, {}, {}};
 EOPID D_002AD7D0 = {1, 0x12, {ibGet: 0x5c}, {ibSet: 0x5c}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AD7F8
-EOPID D_002AD7F8 = {0x12, 0x400, {pfnLoad: func_00101768}, {}, {cArg: 5}, {}};
+EOPID D_002AD7F8 = {0x12, 0x400, {pfnLoad: RefCallAddProxySnd}, {}, {cArg: 5}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AD820
-EOPID D_002AD820 = {0x12, 0x400, {pfnLoad: func_00101848}, {}, {cArg: 4}, {}};
+EOPID D_002AD820 = {0x12, 0x400, {pfnLoad: RefCallAddProxySlotSource}, {}, {cArg: 4}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AD848
 EOPID D_002AD848 = {0xe, 0x2080, {}, {}, {}, {0, -1, {Proxy_PsndDefault}}};
@@ -6510,7 +6510,7 @@ EOPID D_002AD8E8 = {1, 0x2080, {}, {}, {ibLoad: 0x10}, {0, -1, {Proxy_PsndDefaul
 EOPID D_002AD910 = {0x2086, 1, {}, {pfnMethod: RefCallPasegaApplyAseg}, {cArg: 4}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AD938
-EOPID D_002AD938 = {0x12, 0x400, {pfnLoad: func_001019D0}, {}, {cArg: 3}, {}};
+EOPID D_002AD938 = {0x12, 0x400, {pfnLoad: RefCallSetAsegDefault}, {}, {cArg: 3}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AD960
 EOPID D_002AD960 = {0x2086, 1, {}, {pfnMethod: RefCallPasegaEnsureAseg}, {cArg: 5}, {}};
@@ -6648,10 +6648,10 @@ EOPID D_002AE018 = {0x1007, 0x122, {ibGet: 0xe0}, {pmfSet: {0, -1, {SetLightKind
 EOPID D_002AE040 = {2, 0xa2, {ibGet: 0xf0}, {pmfSet: {0, -1, {SetLightHighlightColor}}}, {ibLoad: 0xf0}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AE068
-EOPID D_002AE068 = {1, 0xa2, {ibGet: 0x150}, {pmfSet: {0, -1, {func_001A3610}}}, {ibLoad: 0x150}, {}};
+EOPID D_002AE068 = {1, 0xa2, {ibGet: 0x150}, {pmfSet: {0, -1, {SetLightStrength}}}, {ibLoad: 0x150}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AE090
-EOPID D_002AE090 = {1, 0xa2, {ibGet: 0x154}, {pmfSet: {0, -1, {func_001A3630}}}, {ibLoad: 0x154}, {}};
+EOPID D_002AE090 = {1, 0xa2, {ibGet: 0x154}, {pmfSet: {0, -1, {SetLightCone}}}, {ibLoad: 0x154}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AE0B8
 EOPID D_002AE0B8 = {0xa, 0xa2, {ibGet: 0x164}, {pmfSet: {0, -1, {SetLightFallOff}}}, {ibLoad: 0x164}, {}};
@@ -6675,7 +6675,7 @@ EOPID D_002AE180 = {0x12, 0x4001, {}, {pfnMethod: RefCallSetResetFlag}, {}, {}};
 EOPID D_002AE1A8 = {1, 0x122, {ibGet: 0x20}, {pmfSet: {0, -1, {SetCmFov}}}, {pmfLoad: {0, -1, {SetCmFov}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AE1D0
-EOPID D_002AE1D0 = {1, 0x122, {ibGet: 0x24}, {pmfSet: {0, -1, {func_0014F5F8}}}, {pmfLoad: {0, -1, {func_0014F5F8}}}, {}};
+EOPID D_002AE1D0 = {1, 0x122, {ibGet: 0x24}, {pmfSet: {0, -1, {SetCmRadFovTarget}}}, {pmfLoad: {0, -1, {SetCmRadFovTarget}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AE1F8
 EOPID D_002AE1F8 = {0xc, 0x92, {ibGet: 0x2c}, {ibSet: 0x2c}, {ibLoad: 0x2c}, {}};
@@ -6702,13 +6702,13 @@ EOPID D_002AE2E8 = {1, 0x122, {ibGet: 0x248}, {pmfSet: {0, -1, {SetCmUFogMax}}},
 EOPID D_002AE310 = {1, 0x122, {ibGet: 0x18}, {pmfSet: {0, -1, {SetCmMrdRatio}}}, {pmfLoad: {0, -1, {SetCmMrdRatio}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AE338
-EOPID D_002AE338 = {2, 0x24, {pmfGet: {0, -1, {func_00256298}}}, {pmfSet: {0, -1, {func_0014F3C8}}}, {}, {}};
+EOPID D_002AE338 = {2, 0x24, {pmfGet: {0, -1, {GetCmPos}}}, {pmfSet: {0, -1, {SetCmPos}}}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AE360
-EOPID D_002AE360 = {4, 0x24, {pmfGet: {0, -1, {func_002562A0}}}, {pmfSet: {0, -1, {func_00256278}}}, {}, {}};
+EOPID D_002AE360 = {4, 0x24, {pmfGet: {0, -1, {PmatCm}}}, {pmfSet: {0, -1, {SetCmMatOption}}}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AE388
-EOPID D_002AE388 = {2, 0x24, {pmfGet: {0, -1, {bevy_camera_cm_14f478}}}, {pmfSet: {0, -1, {func_0014F4E0}}}, {}, {}};
+EOPID D_002AE388 = {2, 0x24, {pmfGet: {0, -1, {bevy_camera_cm_14f478}}}, {pmfSet: {0, -1, {SetCmEulerDegrees}}}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AE3B0
 EOPID D_002AE3B0 = {1, 0x92, {ibGet: 0x620}, {ibSet: 0x624}, {ibLoad: 0x624}, {}};
@@ -6717,61 +6717,61 @@ EOPID D_002AE3B0 = {1, 0x92, {ibGet: 0x620}, {ibSet: 0x624}, {ibLoad: 0x624}, {}
 EOPID D_002AE3D8 = {5, 0x92, {ibGet: 0xe4}, {ibSet: 0xe4}, {ibLoad: 0xe4}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AE400
-EOPID D_002AE400 = {7, 0x124, {pmfGet: {0, -1, {func_00221948}}}, {pmfSet: {0, -1, {SelectCameraZoneStep}}}, {pmfLoad: {0, -1, {SelectCameraZoneStep}}}, {}};
+EOPID D_002AE400 = {7, 0x124, {pmfGet: {0, -1, {GetTnStepCid}}}, {pmfSet: {0, -1, {SelectCameraZoneStep}}}, {pmfLoad: {0, -1, {SelectCameraZoneStep}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AE428
-EOPID D_002AE428 = {0x12, 0x400, {pfnLoad: func_001027E0}, {}, {}, {}};
+EOPID D_002AE428 = {0x12, 0x400, {pfnLoad: RefCallClearCameraZoneStep}, {}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AE450
-EOPID D_002AE450 = {1, 0x2092, {ibGet: 4}, {ibSet: 4}, {ibLoad: 4}, {0, -1, {func_00221958}}};
+EOPID D_002AE450 = {1, 0x2092, {ibGet: 4}, {ibSet: 4}, {ibLoad: 4}, {0, -1, {PtnfnFromTn}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AE478
-EOPID D_002AE478 = {9, 0x2092, {ibGet: 0x10}, {ibSet: 0x10}, {ibLoad: 0x10}, {0, -1, {func_00221958}}};
+EOPID D_002AE478 = {9, 0x2092, {ibGet: 0x10}, {ibSet: 0x10}, {ibLoad: 0x10}, {0, -1, {PtnfnFromTn}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AE4A0
-EOPID D_002AE4A0 = {0xa, 0x2092, {ibGet: 0x40}, {ibSet: 0x40}, {ibLoad: 0x40}, {0, -1, {func_00221958}}};
+EOPID D_002AE4A0 = {0xa, 0x2092, {ibGet: 0x40}, {ibSet: 0x40}, {ibLoad: 0x40}, {0, -1, {PtnfnFromTn}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AE4C8
-EOPID D_002AE4C8 = {9, 0x2092, {ibGet: 0x20}, {ibSet: 0x20}, {ibLoad: 0x20}, {0, -1, {func_00221958}}};
+EOPID D_002AE4C8 = {9, 0x2092, {ibGet: 0x20}, {ibSet: 0x20}, {ibLoad: 0x20}, {0, -1, {PtnfnFromTn}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AE4F0
-EOPID D_002AE4F0 = {0xa, 0x2092, {ibGet: 0x48}, {ibSet: 0x48}, {ibLoad: 0x48}, {0, -1, {func_00221958}}};
+EOPID D_002AE4F0 = {0xa, 0x2092, {ibGet: 0x48}, {ibSet: 0x48}, {ibLoad: 0x48}, {0, -1, {PtnfnFromTn}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AE518
-EOPID D_002AE518 = {9, 0x2092, {ibGet: 0x30}, {ibSet: 0x30}, {ibLoad: 0x30}, {0, -1, {func_00221958}}};
+EOPID D_002AE518 = {9, 0x2092, {ibGet: 0x30}, {ibSet: 0x30}, {ibLoad: 0x30}, {0, -1, {PtnfnFromTn}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AE540
-EOPID D_002AE540 = {0xa, 0x2092, {ibGet: 0x50}, {ibSet: 0x50}, {ibLoad: 0x50}, {0, -1, {func_00221958}}};
+EOPID D_002AE540 = {0xa, 0x2092, {ibGet: 0x50}, {ibSet: 0x50}, {ibLoad: 0x50}, {0, -1, {PtnfnFromTn}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AE568
-EOPID D_002AE568 = {1, 0x2092, {ibGet: 0x58}, {ibSet: 0x58}, {ibLoad: 0x58}, {0, -1, {func_00221958}}};
+EOPID D_002AE568 = {1, 0x2092, {ibGet: 0x58}, {ibSet: 0x58}, {ibLoad: 0x58}, {0, -1, {PtnfnFromTn}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AE590
-EOPID D_002AE590 = {1, 0x2092, {ibGet: 0x5c}, {ibSet: 0x5c}, {ibLoad: 0x5c}, {0, -1, {func_00221958}}};
+EOPID D_002AE590 = {1, 0x2092, {ibGet: 0x5c}, {ibSet: 0x5c}, {ibLoad: 0x5c}, {0, -1, {PtnfnFromTn}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AE5B8
-EOPID D_002AE5B8 = {1, 0x2092, {ibGet: 0x60}, {ibSet: 0x60}, {ibLoad: 0x60}, {0, -1, {func_00221958}}};
+EOPID D_002AE5B8 = {1, 0x2092, {ibGet: 0x60}, {ibSet: 0x60}, {ibLoad: 0x60}, {0, -1, {PtnfnFromTn}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AE5E0
-EOPID D_002AE5E0 = {1, 0x2092, {ibGet: 0x64}, {ibSet: 0x64}, {ibLoad: 0x64}, {0, -1, {func_00221958}}};
+EOPID D_002AE5E0 = {1, 0x2092, {ibGet: 0x64}, {ibSet: 0x64}, {ibLoad: 0x64}, {0, -1, {PtnfnFromTn}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AE608
-EOPID D_002AE608 = {1, 0x2092, {ibGet: 0x68}, {ibSet: 0x68}, {ibLoad: 0x68}, {0, -1, {func_00221958}}};
+EOPID D_002AE608 = {1, 0x2092, {ibGet: 0x68}, {ibSet: 0x68}, {ibLoad: 0x68}, {0, -1, {PtnfnFromTn}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AE630
-EOPID D_002AE630 = {1, 0x124, {pmfGet: {0, -1, {func_00221980}}}, {pmfSet: {0, -1, {func_00221960}}}, {pmfLoad: {0, -1, {func_00221960}}}, {}};
+EOPID D_002AE630 = {1, 0x124, {pmfGet: {0, -1, {GetTnOffsetScale}}}, {pmfSet: {0, -1, {SetTnOffsetScale}}}, {pmfLoad: {0, -1, {SetTnOffsetScale}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AE658
-EOPID D_002AE658 = {2, 0x2092, {ibGet: 0x70}, {ibSet: 0x70}, {ibLoad: 0x70}, {0, -1, {func_00221958}}};
+EOPID D_002AE658 = {2, 0x2092, {ibGet: 0x70}, {ibSet: 0x70}, {ibLoad: 0x70}, {0, -1, {PtnfnFromTn}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AE680
-EOPID D_002AE680 = {1, 0x2092, {ibGet: 0x80}, {ibSet: 0x80}, {ibLoad: 0x80}, {0, -1, {func_00221958}}};
+EOPID D_002AE680 = {1, 0x2092, {ibGet: 0x80}, {ibSet: 0x80}, {ibLoad: 0x80}, {0, -1, {PtnfnFromTn}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AE6A8
-EOPID D_002AE6A8 = {1, 0x2092, {ibGet: 0x84}, {ibSet: 0x84}, {ibLoad: 0x84}, {0, -1, {func_00221958}}};
+EOPID D_002AE6A8 = {1, 0x2092, {ibGet: 0x84}, {ibSet: 0x84}, {ibLoad: 0x84}, {0, -1, {PtnfnFromTn}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AE6D0
-EOPID D_002AE6D0 = {0xa, 0x2092, {ibGet: 0x88}, {ibSet: 0x88}, {ibLoad: 0x88}, {0, -1, {func_00221958}}};
+EOPID D_002AE6D0 = {0xa, 0x2092, {ibGet: 0x88}, {ibSet: 0x88}, {ibLoad: 0x88}, {0, -1, {PtnfnFromTn}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AE6F8
 EOPID D_002AE6F8 = {1, 0x92, {ibGet: 0x130}, {ibSet: 0x130}, {ibLoad: 0x130}, {}};
@@ -6894,28 +6894,28 @@ EOPID D_002AECE8 = {0x12, 0x401, {pfnLoad: RefCallAddGuardAimOid}, {pfnMethod: R
 EOPID D_002AED10 = {0x12, 0x401, {pfnLoad: RefCallClearGuardAimObjects}, {pfnMethod: RefCallClearGuardAimObjects}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AED38
-EOPID D_002AED38 = {0xa, 0x2092, {ibGet: 0x50}, {ibSet: 0x50}, {ibLoad: 0x50}, {0, -1, {func_0020A9C0}}};
+EOPID D_002AED38 = {0xa, 0x2092, {ibGet: 0x50}, {ibSet: 0x50}, {ibLoad: 0x50}, {0, -1, {PloEnsureGuardAimObject}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AED60
-EOPID D_002AED60 = {0xa, 0x2092, {ibGet: 0x58}, {ibSet: 0x58}, {ibLoad: 0x58}, {0, -1, {func_0020A9C0}}};
+EOPID D_002AED60 = {0xa, 0x2092, {ibGet: 0x58}, {ibSet: 0x58}, {ibLoad: 0x58}, {0, -1, {PloEnsureGuardAimObject}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AED88
-EOPID D_002AED88 = {0xa, 0x2092, {ibGet: 0x60}, {ibSet: 0x60}, {ibLoad: 0x60}, {0, -1, {func_0020A9C0}}};
+EOPID D_002AED88 = {0xa, 0x2092, {ibGet: 0x60}, {ibSet: 0x60}, {ibLoad: 0x60}, {0, -1, {PloEnsureGuardAimObject}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AEDB0
-EOPID D_002AEDB0 = {1, 0x2120, {}, {pmfSet: {0, -1, {func_0020AF08}}}, {pmfLoad: {0, -1, {func_0020AF08}}}, {0, -1, {func_0020A9C0}}};
+EOPID D_002AEDB0 = {1, 0x2120, {}, {pmfSet: {0, -1, {func_0020AF08}}}, {pmfLoad: {0, -1, {func_0020AF08}}}, {0, -1, {PloEnsureGuardAimObject}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AEDD8
-EOPID D_002AEDD8 = {1, 0x2092, {ibGet: 0x68}, {ibSet: 0x68}, {ibLoad: 0x68}, {0, -1, {func_0020A9C0}}};
+EOPID D_002AEDD8 = {1, 0x2092, {ibGet: 0x68}, {ibSet: 0x68}, {ibLoad: 0x68}, {0, -1, {PloEnsureGuardAimObject}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AEE00
-EOPID D_002AEE00 = {0, 0x2092, {ibGet: 0x78}, {ibSet: 0x78}, {ibLoad: 0x78}, {0, -1, {func_0020A9C0}}};
+EOPID D_002AEE00 = {0, 0x2092, {ibGet: 0x78}, {ibSet: 0x78}, {ibLoad: 0x78}, {0, -1, {PloEnsureGuardAimObject}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AEE28
-EOPID D_002AEE28 = {0, 0x2092, {ibGet: 0x70}, {ibSet: 0x70}, {ibLoad: 0x70}, {0, -1, {func_0020A9C0}}};
+EOPID D_002AEE28 = {0, 0x2092, {ibGet: 0x70}, {ibSet: 0x70}, {ibLoad: 0x70}, {0, -1, {PloEnsureGuardAimObject}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AEE50
-EOPID D_002AEE50 = {0, 0x2092, {ibGet: 0xa8}, {ibSet: 0xa8}, {ibLoad: 0xa8}, {0, -1, {func_0020A9C0}}};
+EOPID D_002AEE50 = {0, 0x2092, {ibGet: 0xa8}, {ibSet: 0xa8}, {ibLoad: 0xa8}, {0, -1, {PloEnsureGuardAimObject}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AEE78
 EOPID D_002AEE78 = {0x12, 0x401, {pfnLoad: RefCallUseGuardAnimation}, {pfnMethod: RefCallUseGuardAnimationImmediate}, {cArg: 3}, {}};
@@ -6969,46 +6969,46 @@ EOPID D_002AF0D0 = {5, 0x92, {ibGet: 0x344}, {ibSet: 0x344}, {ibLoad: 0x344}, {}
 EOPID D_002AF0F8 = {0x206d, 0x92, {ibGet: 0x348}, {ibSet: 0x348}, {ibLoad: 0x348}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AF120
-EOPID D_002AF120 = {0x2002, 0x22, {ibGet: 0x38c}, {pmfSet: {0, -1, {func_00208538}}}, {}, {}};
+EOPID D_002AF120 = {0x2002, 0x22, {ibGet: 0x38c}, {pmfSet: {0, -1, {SetGuardCurrentTarget}}}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AF148
-EOPID D_002AF148 = {0x12, 1, {}, {pfnMethod: func_00103498}, {cArg: 1}, {}};
+EOPID D_002AF148 = {0x12, 1, {}, {pfnMethod: RefCallAddGuardSensedObject}, {cArg: 1}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AF170
-EOPID D_002AF170 = {0x12, 0x401, {pfnLoad: func_00103520}, {pfnMethod: func_00103520}, {cArg: 1}, {}};
+EOPID D_002AF170 = {0x12, 0x401, {pfnLoad: RefCallAddGuardPriorityClass}, {pfnMethod: RefCallAddGuardPriorityClass}, {cArg: 1}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AF198
-EOPID D_002AF198 = {0x12, 0x401, {pfnLoad: func_001035A8}, {pfnMethod: func_001035A8}, {cArg: 1}, {}};
+EOPID D_002AF198 = {0x12, 0x401, {pfnLoad: RefCallRemoveGuardPriorityClass}, {pfnMethod: RefCallRemoveGuardPriorityClass}, {cArg: 1}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AF1C0
 EOPID D_002AF1C0 = {0x12, 0x401, {pfnLoad: func_00103630}, {pfnMethod: func_00103630}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AF1E8
-EOPID D_002AF1E8 = {0x12, 1, {}, {pfnMethod: func_001036A8}, {cArg: 1}, {}};
+EOPID D_002AF1E8 = {0x12, 1, {}, {pfnMethod: RefCallRemoveGuardSensedObject}, {cArg: 1}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AF210
-EOPID D_002AF210 = {0x12, 1, {}, {pfnMethod: func_00103730}, {}, {}};
+EOPID D_002AF210 = {0x12, 1, {}, {pfnMethod: RefCallClearGuardSensing}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AF238
-EOPID D_002AF238 = {0x12, 0x401, {pfnLoad: func_001037A8}, {pfnMethod: func_001037A8}, {cArg: 1}, {}};
+EOPID D_002AF238 = {0x12, 0x401, {pfnLoad: RefCallAddGuardIgnoredClass}, {pfnMethod: RefCallAddGuardIgnoredClass}, {cArg: 1}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AF260
-EOPID D_002AF260 = {0x12, 0x401, {pfnLoad: func_00103830}, {pfnMethod: func_00103830}, {cArg: 1}, {}};
+EOPID D_002AF260 = {0x12, 0x401, {pfnLoad: RefCallRemoveGuardIgnoredClass}, {pfnMethod: RefCallRemoveGuardIgnoredClass}, {cArg: 1}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AF288
-EOPID D_002AF288 = {0x12, 0x401, {pfnLoad: func_001038B8}, {pfnMethod: func_001038B8}, {}, {}};
+EOPID D_002AF288 = {0x12, 0x401, {pfnLoad: RefCallClearGuardIgnoredClasses}, {pfnMethod: RefCallClearGuardIgnoredClasses}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AF2B0
-EOPID D_002AF2B0 = {0x12, 0x401, {pfnLoad: func_00103930}, {pfnMethod: func_00103930}, {cArg: 1}, {}};
+EOPID D_002AF2B0 = {0x12, 0x401, {pfnLoad: RefCallAddGuardClassFilter}, {pfnMethod: RefCallAddGuardClassFilter}, {cArg: 1}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AF2D8
-EOPID D_002AF2D8 = {0x12, 0x401, {pfnLoad: func_001039B8}, {pfnMethod: func_001039B8}, {cArg: 1}, {}};
+EOPID D_002AF2D8 = {0x12, 0x401, {pfnLoad: RefCallRemoveGuardClassFilter}, {pfnMethod: RefCallRemoveGuardClassFilter}, {cArg: 1}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AF300
-EOPID D_002AF300 = {0x12, 0x401, {pfnLoad: func_00103A40}, {pfnMethod: func_00103A40}, {}, {}};
+EOPID D_002AF300 = {0x12, 0x401, {pfnLoad: RefCallClearGuardClassFilters}, {pfnMethod: RefCallClearGuardClassFilters}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AF328
-EOPID D_002AF328 = {0x2071, 0xa2, {ibGet: 0x2e8}, {pmfSet: {0, -1, {func_0020A540}}}, {ibLoad: 0x2e8}, {}};
+EOPID D_002AF328 = {0x2071, 0xa2, {ibGet: 0x2e8}, {pmfSet: {0, -1, {SetGuardIdleVariant}}}, {ibLoad: 0x2e8}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AF350
 EOPID D_002AF350 = {0xa, 0x92, {ibGet: 0x2cc}, {ibSet: 0x2cc}, {ibLoad: 0x2cc}, {}};
@@ -7023,10 +7023,10 @@ EOPID D_002AF3A0 = {5, 0x92, {ibGet: 0x3d8}, {ibSet: 0x3d8}, {ibLoad: 0x3d8}, {}
 EOPID D_002AF3C8 = {2, 0x92, {ibGet: 0x3e0}, {ibSet: 0x3e0}, {ibLoad: 0x3e0}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AF3F0
-EOPID D_002AF3F0 = {0x9010, 4, {pmfGet: {0, -1, {func_00209A88}}}, {}, {}, {}};
+EOPID D_002AF3F0 = {0x9010, 4, {pmfGet: {0, -1, {RefGuardSgsList}}}, {}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AF418
-EOPID D_002AF418 = {0, 1, {}, {pfnMethod: func_00103AB8}, {cArg: 1}, {}};
+EOPID D_002AF418 = {0, 1, {}, {pfnMethod: RefCallFIsGuardInSgs}, {cArg: 1}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AF440
 EOPID D_002AF440 = {0, 0x92, {ibGet: 0xf38}, {ibSet: 0xf38}, {ibLoad: 0xf38}, {}};
@@ -7095,7 +7095,7 @@ EOPID D_002AF760 = {0xa, 0x92, {ibGet: 0xf58}, {ibSet: 0xf58}, {ibLoad: 0xf58}, 
 EOPID D_002AF788 = {0x2011, 0x120, {}, {pmfSet: {0, -1, {func_0020A518}}}, {pmfLoad: {0, -1, {func_0020A518}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AF7B0
-EOPID D_002AF7B0 = {0x12, 1, {}, {pfnMethod: func_00103B38}, {cArg: 2}, {}};
+EOPID D_002AF7B0 = {0x12, 1, {}, {pfnMethod: RefCallSetGuardRefLists}, {cArg: 2}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AF7D8
 EOPID D_002AF7D8 = {0x2016, 0, {}, {}, {}, {}};
@@ -7122,19 +7122,19 @@ EOPID D_002AF8C8 = {0x12, 0x401, {pfnLoad: func_00103CA0}, {pfnMethod: func_0010
 EOPID D_002AF8F0 = {0x12, 0x401, {pfnLoad: func_00103D28}, {pfnMethod: func_00103D28}, {cArg: 1}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AF918
-EOPID D_002AF918 = {0x8006, 4, {pmfGet: {0, -1, {func_001F1EB8}}}, {}, {}, {}};
+EOPID D_002AF918 = {0x8006, 4, {pmfGet: {0, -1, {RefGuardQueuedActions}}}, {}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AF940
-EOPID D_002AF940 = {0x1016, 0x2092, {ibGet: 0xf8}, {ibSet: 0xf8}, {ibLoad: 0xf8}, {0, -1, {func_00206378}}};
+EOPID D_002AF940 = {0x1016, 0x2092, {ibGet: 0xf8}, {ibSet: 0xf8}, {ibLoad: 0xf8}, {0, -1, {GetGuardSensor}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AF968
-EOPID D_002AF968 = {0, 0x2092, {ibGet: 0xf0}, {ibSet: 0xf0}, {ibLoad: 0xf0}, {0, -1, {func_00206378}}};
+EOPID D_002AF968 = {0, 0x2092, {ibGet: 0xf0}, {ibSet: 0xf0}, {ibLoad: 0xf0}, {0, -1, {GetGuardSensor}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AF990
-EOPID D_002AF990 = {0, 0x2092, {ibGet: 0xf4}, {ibSet: 0xf4}, {ibLoad: 0xf4}, {0, -1, {func_00206378}}};
+EOPID D_002AF990 = {0, 0x2092, {ibGet: 0xf4}, {ibSet: 0xf4}, {ibLoad: 0xf4}, {0, -1, {GetGuardSensor}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AF9B8
-EOPID D_002AF9B8 = {0x2016, 0x124, {pmfGet: {0, -1, {func_00259D60}}}, {pmfSet: {0, -1, {func_00259D38}}}, {pmfLoad: {0, -1, {func_00259D38}}}, {}};
+EOPID D_002AF9B8 = {0x2016, 0x124, {pmfGet: {0, -1, {GetGuardSensorVolume}}}, {pmfSet: {0, -1, {SetGuardSensorVolume}}}, {pmfLoad: {0, -1, {SetGuardSensorVolume}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AF9E0
 EOPID D_002AF9E0 = {0x2016, 0x124, {pmfGet: {0, -1, {func_00259D70}}}, {pmfSet: {0, -1, {func_00259D48}}}, {pmfLoad: {0, -1, {func_00259D48}}}, {}};
@@ -7155,7 +7155,7 @@ EOPID D_002AFA80 = {0, 0x92, {ibGet: 0xf30}, {ibSet: 0xf30}, {ibLoad: 0xf30}, {}
 EOPID D_002AFAA8 = {0, 0x92, {ibGet: 0xf34}, {ibSet: 0xf34}, {ibLoad: 0xf34}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AFAD0
-EOPID D_002AFAD0 = {0x12, 1, {}, {pfnMethod: func_00103F40}, {cArg: 2}, {}};
+EOPID D_002AFAD0 = {0x12, 1, {}, {pfnMethod: RefCallSetGuardGotoTarget}, {cArg: 2}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AFAF8
 EOPID D_002AFAF8 = {0x1047, 0x92, {ibGet: 0xe68}, {ibSet: 0xe68}, {ibLoad: 0xe68}, {}};
@@ -7191,7 +7191,7 @@ EOPID D_002AFC60 = {0, 0x92, {ibGet: 0x334}, {ibSet: 0x334}, {ibLoad: 0x334}, {}
 EOPID D_002AFC88 = {0, 0x92, {ibGet: 0x3d0}, {ibSet: 0x3d0}, {ibLoad: 0x3d0}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AFCB0
-EOPID D_002AFCB0 = {0x12, 1, {}, {pfnMethod: func_00104060}, {cArg: 2}, {}};
+EOPID D_002AFCB0 = {0x12, 1, {}, {pfnMethod: RefCallSetGuardSensorLoState}, {cArg: 2}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AFCD8
 EOPID D_002AFCD8 = {0x106b, 1, {}, {pfnMethod: RefPchzFriendlyFromWidOwner}, {cArg: 1}, {}};
@@ -7230,7 +7230,7 @@ EOPID D_002AFE68 = {0x2016, 0x92, {ibGet: 0xe8}, {ibSet: 0xe8}, {ibLoad: 0xe8}, 
 EOPID D_002AFE90 = {0x2016, 0x92, {ibGet: 0xec}, {ibSet: 0xec}, {ibLoad: 0xec}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AFEB8
-EOPID D_002AFEB8 = {0x106b, 1, {}, {pfnMethod: func_00104188}, {cArg: 2}, {}};
+EOPID D_002AFEB8 = {0x106b, 1, {}, {pfnMethod: RefCallNNextSensorState}, {cArg: 2}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AFEE0
 EOPID D_002AFEE0 = {0x2002, 0x92, {ibGet: 0xe0}, {ibSet: 0xe0}, {ibLoad: 0xe0}, {}};
@@ -7242,7 +7242,7 @@ EOPID D_002AFF08 = {0x2002, 0x120, {}, {pmfSet: {0, -1, {AddSensorLo}}}, {pmfLoa
 EOPID D_002AFF30 = {0x2002, 0x120, {}, {pmfSet: {0, -1, {RemoveSensorLo}}}, {pmfLoad: {0, -1, {RemoveSensorLo}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AFF58
-EOPID D_002AFF58 = {0x12, 1, {}, {pfnMethod: func_00104228}, {cArg: 2}, {}};
+EOPID D_002AFF58 = {0x12, 1, {}, {pfnMethod: RefCallSetSensorLoState}, {cArg: 2}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2AFF80
 EOPID D_002AFF80 = {0x106b, 1, {}, {pfnMethod: RefPchzFriendlyFromWid}, {cArg: 1}, {}};
@@ -7287,7 +7287,7 @@ EOPID D_002B0160 = {0x12, 0x401, {pfnLoad: func_00104408}, {pfnMethod: func_0010
 EOPID D_002B0188 = {0x12, 0x401, {pfnLoad: func_00104558}, {pfnMethod: func_00104638}, {cArg: 5}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B01B0
-EOPID D_002B01B0 = {0, 1, {}, {pfnMethod: func_00104718}, {cArg: 1}, {}};
+EOPID D_002B01B0 = {0, 1, {}, {pfnMethod: RefCallFVolumeContainsPoint}, {cArg: 1}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B01D8
 EOPID D_002B01D8 = {0, 1, {}, {pfnMethod: RefCallCheckSphere}, {cArg: 2}, {}};
@@ -7308,7 +7308,7 @@ EOPID D_002B0278 = {0x2030, 2, {ibGet: 0x28}, {}, {}, {}};
 EOPID D_002B02A0 = {6, 0x24, {pmfGet: {0, -1, {GetSmaGoal}}}, {pmfSet: {0, -1, {SetSmaGoal__FP3SMA3OID}}}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B02C8
-EOPID D_002B02C8 = {0x12, 1, {}, {pfnMethod: func_00104A68}, {cArg: 1}, {}};
+EOPID D_002B02C8 = {0x12, 1, {}, {pfnMethod: RefCallSetSmaGoalIfReachable}, {cArg: 1}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B02F0
 EOPID D_002B02F0 = {1, 1, {}, {pfnMethod: RefCallTimeToGoal}, {cArg: 1}, {}};
@@ -7317,7 +7317,7 @@ EOPID D_002B02F0 = {1, 1, {}, {pfnMethod: RefCallTimeToGoal}, {cArg: 1}, {}};
 EOPID D_002B0318 = {6, 4, {pmfGet: {0, -1, {GetSmaCur}}}, {}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B0340
-EOPID D_002B0340 = {6, 4, {pmfGet: {0, -1, {func_001F0808}}}, {}, {}, {}};
+EOPID D_002B0340 = {6, 4, {pmfGet: {0, -1, {OidSmaState}}}, {}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B0368
 EOPID D_002B0368 = {1, 0x22, {ibGet: 0x44}, {pmfSet: {0, -1, {SetSmaSvt}}}, {}, {}};
@@ -7326,7 +7326,7 @@ EOPID D_002B0368 = {1, 0x22, {ibGet: 0x44}, {pmfSet: {0, -1, {SetSmaSvt}}}, {}, 
 EOPID D_002B0390 = {0x2086, 2, {ibGet: 0x30}, {}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B03B8
-EOPID D_002B03B8 = {0x12, 1, {}, {pfnMethod: func_00104B70}, {cArg: 1}, {}};
+EOPID D_002B03B8 = {0x12, 1, {}, {pfnMethod: RefCallSnapSmaToGoal}, {cArg: 1}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B03E0
 EOPID D_002B03E0 = {0x12, 1, {}, {pfnMethod: bevy_game_fields_104bf8}, {}, {}};
@@ -7359,7 +7359,7 @@ EOPID D_002B0520 = {1, 0x92, {ibGet: 0x16c}, {ibSet: 0x16c}, {ibLoad: 0x16c}, {}
 EOPID D_002B0548 = {0x12, 1, {}, {pfnMethod: RefCallPrime}, {cArg: 1}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B0570
-EOPID D_002B0570 = {0x12, 0x4001, {}, {pfnMethod: func_00104CF8}, {}, {}};
+EOPID D_002B0570 = {0x12, 0x4001, {}, {pfnMethod: RefCallDetonateBomb}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B0598
 EOPID D_002B0598 = {0x1011, 0x92, {ibGet: 0x1ec}, {ibSet: 0x1ec}, {ibLoad: 0x1ec}, {}};
@@ -7434,16 +7434,16 @@ EOPID D_002B0908 = {0x101a, 0x82, {ibGet: 0x2a8}, {}, {ibLoad: 0x2a8}, {}};
 EOPID D_002B0930 = {0x2013, 0x92, {ibGet: 0x2f4}, {ibSet: 0x2f4}, {ibLoad: 0x2f4}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B0958
-EOPID D_002B0958 = {0x12, 0x400, {pfnLoad: func_00104F40}, {}, {cArg: 2}, {}};
+EOPID D_002B0958 = {0x12, 0x400, {pfnLoad: RefCallAddButtonAseg}, {}, {cArg: 2}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B0980
 EOPID D_002B0980 = {0x12, 0x400, {pfnLoad: func_00104FE8}, {}, {cArg: 2}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B09A8
-EOPID D_002B09A8 = {0x2030, 0x120, {}, {pmfSet: {0, -1, {func_00149220}}}, {pmfLoad: {0, -1, {func_00149220}}}, {}};
+EOPID D_002B09A8 = {0x2030, 0x120, {}, {pmfSet: {0, -1, {AddButtonPushLo}}}, {pmfLoad: {0, -1, {AddButtonPushLo}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B09D0
-EOPID D_002B09D0 = {7, 0x120, {}, {pmfSet: {0, -1, {func_00149248}}}, {pmfLoad: {0, -1, {func_00149248}}}, {}};
+EOPID D_002B09D0 = {7, 0x120, {}, {pmfSet: {0, -1, {AddButtonPushClass}}}, {pmfLoad: {0, -1, {AddButtonPushClass}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B09F8
 EOPID D_002B09F8 = {1, 0x92, {ibGet: 0x1e8}, {ibSet: 0x1e8}, {ibLoad: 0x1e8}, {}};
@@ -7461,7 +7461,7 @@ EOPID D_002B0A70 = {0, 0x92, {ibGet: 0x1f0}, {ibSet: 0x1f0}, {ibLoad: 0x1f0}, {}
 EOPID D_002B0A98 = {0, 0x92, {ibGet: 0x1f4}, {ibSet: 0x1f4}, {ibLoad: 0x1f4}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B0AC0
-EOPID D_002B0AC0 = {0x12, 0x401, {pfnLoad: func_00105090}, {pfnMethod: func_00105090}, {cArg: 4}, {}};
+EOPID D_002B0AC0 = {0x12, 0x401, {pfnLoad: RefCallSetButtonRsmg}, {pfnMethod: RefCallSetButtonRsmg}, {cArg: 4}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B0AE8
 EOPID D_002B0AE8 = {0x12, 0x401, {pfnLoad: func_00105158}, {pfnMethod: func_00105158}, {cArg: 2}, {}};
@@ -7473,10 +7473,10 @@ EOPID D_002B0B10 = {0x101b, 0x22, {ibGet: 0x1e0}, {pmfSet: {0, -1, {SetButtonBut
 EOPID D_002B0B38 = {0x2030, 2, {ibGet: 0x2f8}, {}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B0B60
-EOPID D_002B0B60 = {0x12, 0x4001, {}, {pfnMethod: func_00105200}, {}, {}};
+EOPID D_002B0B60 = {0x12, 0x4001, {}, {pfnMethod: RefCallTriggerButton}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B0B88
-EOPID D_002B0B88 = {0x12, 0x4001, {}, {pfnMethod: func_00105278}, {}, {}};
+EOPID D_002B0B88 = {0x12, 0x4001, {}, {pfnMethod: RefCallUntriggerButton}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B0BB0
 EOPID D_002B0BB0 = {0x12, 0x400, {pfnLoad: func_001052F0}, {}, {cArg: 2}, {}};
@@ -7485,10 +7485,10 @@ EOPID D_002B0BB0 = {0x12, 0x400, {pfnLoad: func_001052F0}, {}, {cArg: 2}, {}};
 EOPID D_002B0BD8 = {0x12, 0x400, {pfnLoad: func_00105398}, {}, {cArg: 2}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B0C00
-EOPID D_002B0C00 = {0x2002, 0x120, {}, {pmfSet: {0, -1, {func_001497B8}}}, {pmfLoad: {0, -1, {func_001497B8}}}, {}};
+EOPID D_002B0C00 = {0x2002, 0x120, {}, {pmfSet: {0, -1, {AddVolbtnPushLo}}}, {pmfLoad: {0, -1, {AddVolbtnPushLo}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B0C28
-EOPID D_002B0C28 = {7, 0x120, {}, {pmfSet: {0, -1, {func_001497E0}}}, {pmfLoad: {0, -1, {func_001497E0}}}, {}};
+EOPID D_002B0C28 = {7, 0x120, {}, {pmfSet: {0, -1, {AddVolbtnPushClass}}}, {pmfLoad: {0, -1, {AddVolbtnPushClass}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B0C50
 EOPID D_002B0C50 = {1, 0x92, {ibGet: 0x1c8}, {ibSet: 0x1c8}, {ibLoad: 0x1c8}, {}};
@@ -7506,7 +7506,7 @@ EOPID D_002B0CC8 = {0, 0x92, {ibGet: 0x1d0}, {ibSet: 0x1d0}, {ibLoad: 0x1d0}, {}
 EOPID D_002B0CF0 = {0, 0x92, {ibGet: 0x1d4}, {ibSet: 0x1d4}, {ibLoad: 0x1d4}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B0D18
-EOPID D_002B0D18 = {0x12, 0x401, {pfnLoad: func_00105440}, {pfnMethod: func_00105440}, {cArg: 4}, {}};
+EOPID D_002B0D18 = {0x12, 0x401, {pfnLoad: RefCallSetVolbtnRsmg}, {pfnMethod: RefCallSetVolbtnRsmg}, {cArg: 4}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B0D40
 EOPID D_002B0D40 = {0x12, 0x401, {pfnLoad: func_00105508}, {pfnMethod: func_00105508}, {cArg: 2}, {}};
@@ -7524,19 +7524,19 @@ EOPID D_002B0DB8 = {0, 0x82, {ibGet: 0x2c8}, {}, {ibLoad: 0x2c8}, {}};
 EOPID D_002B0DE0 = {0xa002, 4, {pmfGet: {0, -1, {FGetVolbtnPushObjectsWithinList}}}, {}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B0E08
-EOPID D_002B0E08 = {0x12, 0x4001, {}, {pfnMethod: func_001055B0}, {}, {}};
+EOPID D_002B0E08 = {0x12, 0x4001, {}, {pfnMethod: RefCallTriggerVolbtn}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B0E30
-EOPID D_002B0E30 = {0x12, 0x4001, {}, {pfnMethod: func_00105628}, {}, {}};
+EOPID D_002B0E30 = {0x12, 0x4001, {}, {pfnMethod: RefCallUntriggerVolbtn}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B0E58
 EOPID D_002B0E58 = {0x2002, 2, {ibGet: 0x1d8}, {}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B0E80
-EOPID D_002B0E80 = {6, 0x100, {}, {}, {pmfLoad: {0, -1, {func_001DE3D8}}}, {}};
+EOPID D_002B0E80 = {6, 0x100, {}, {}, {pmfLoad: {0, -1, {AddLaserFilterOid}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B0EA8
-EOPID D_002B0EA8 = {7, 0x100, {}, {}, {pmfLoad: {0, -1, {func_001DE3B0}}}, {}};
+EOPID D_002B0EA8 = {7, 0x100, {}, {}, {pmfLoad: {0, -1, {AddLaserFilterCid}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B0ED0
 EOPID D_002B0ED0 = {0x2030, 0x92, {ibGet: 0x190}, {ibSet: 0x190}, {ibLoad: 0x190}, {}};
@@ -7635,28 +7635,28 @@ EOPID D_002B1380 = {0x12, 1, {}, {pfnMethod: RefCallUnpause}, {}, {}};
 EOPID D_002B13A8 = {0, 4, {pmfGet: {0, -1, {IsEffectSpawnerHeld}}}, {}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B13D0
-EOPID D_002B13D0 = {0x1021, 0x104, {pmfGet: {0, -1, {func_002589F0}}}, {}, {pmfLoad: {0, -1, {func_002589A8}}}, {}};
+EOPID D_002B13D0 = {0x1021, 0x104, {pmfGet: {0, -1, {GetEmitterEmitpk}}}, {}, {pmfLoad: {0, -1, {SetEmitterEmitpk}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B13F8
-EOPID D_002B13F8 = {0x1022, 0x104, {pmfGet: {0, -1, {func_00258AB8}}}, {}, {pmfLoad: {0, -1, {SetEmitterEmitok}}}, {}};
+EOPID D_002B13F8 = {0x1022, 0x104, {pmfGet: {0, -1, {GetEmitterEmitok}}}, {}, {pmfLoad: {0, -1, {SetEmitterEmitok}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B1420
-EOPID D_002B1420 = {2, 0x2082, {ibGet: 0x20}, {}, {ibLoad: 0x20}, {0, -1, {func_00258AC8}}};
+EOPID D_002B1420 = {2, 0x2082, {ibGet: 0x20}, {}, {ibLoad: 0x20}, {0, -1, {PemitpointEnsureEmitter}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B1448
-EOPID D_002B1448 = {2, 0x2082, {}, {}, {}, {0, -1, {func_00258B00}}};
+EOPID D_002B1448 = {2, 0x2082, {}, {}, {}, {0, -1, {PemitboxEnsureEmitter}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B1470
-EOPID D_002B1470 = {2, 0x2082, {ibGet: 0x10}, {}, {ibLoad: 0x10}, {0, -1, {func_00258B00}}};
+EOPID D_002B1470 = {2, 0x2082, {ibGet: 0x10}, {}, {ibLoad: 0x10}, {0, -1, {PemitboxEnsureEmitter}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B1498
-EOPID D_002B1498 = {6, 0x2082, {ibGet: 0x20}, {}, {ibLoad: 0x20}, {0, -1, {func_00258B38}}};
+EOPID D_002B1498 = {6, 0x2082, {ibGet: 0x20}, {}, {ibLoad: 0x20}, {0, -1, {PemitcurveEnsureEmitter}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B14C0
 EOPID D_002B14C0 = {6, 0x2082, {ibGet: 0x20}, {}, {ibLoad: 0x20}, {0, -1, {PemitbEnsureEmitter}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B14E8
-EOPID D_002B14E8 = {0x12, 0x400, {pfnLoad: func_00105AF0}, {}, {}, {}};
+EOPID D_002B14E8 = {0x12, 0x400, {pfnLoad: RefCallAddSwFocusFollower}, {}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B1510
 EOPID D_002B1510 = {0x1023, 0x2082, {ibGet: 0x14}, {}, {ibLoad: 0x14}, {0, -1, {PemitbEnsureEmitter}}};
@@ -7740,22 +7740,22 @@ EOPID D_002B18F8 = {0xa, 0x2092, {ibGet: 0x18}, {ibSet: 0x18}, {ibLoad: 0x18}, {
 EOPID D_002B1920 = {9, 0x2092, {ibGet: 0x20}, {ibSet: 0x20}, {ibLoad: 0x20}, {0, -1, {PemitripEnsureEmitter}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B1948
-EOPID D_002B1948 = {6, 0x2082, {}, {}, {}, {0, -1, {func_00258C60}}};
+EOPID D_002B1948 = {6, 0x2082, {}, {}, {}, {0, -1, {PvEmitripEnsureEmitterRipt2}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B1970
-EOPID D_002B1970 = {1, 0x2092, {ibGet: 4}, {ibSet: 4}, {ibLoad: 4}, {0, -1, {func_00258C60}}};
+EOPID D_002B1970 = {1, 0x2092, {ibGet: 4}, {ibSet: 4}, {ibLoad: 4}, {0, -1, {PvEmitripEnsureEmitterRipt2}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B1998
-EOPID D_002B1998 = {0, 0x2092, {}, {}, {}, {0, -1, {func_00258CC8}}};
+EOPID D_002B1998 = {0, 0x2092, {}, {}, {}, {0, -1, {PvEmitripEnsureEmitterRipt3}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B19C0
-EOPID D_002B19C0 = {1, 0x2092, {}, {}, {}, {0, -1, {func_00258D30}}};
+EOPID D_002B19C0 = {1, 0x2092, {}, {}, {}, {0, -1, {PvEmitripEnsureEmitterRipt8}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B19E8
-EOPID D_002B19E8 = {1, 0x2092, {ibGet: 4}, {ibSet: 4}, {ibLoad: 4}, {0, -1, {func_00258D30}}};
+EOPID D_002B19E8 = {1, 0x2092, {ibGet: 4}, {ibSet: 4}, {ibLoad: 4}, {0, -1, {PvEmitripEnsureEmitterRipt8}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B1A10
-EOPID D_002B1A10 = {1, 0x2092, {ibGet: 8}, {ibSet: 8}, {ibLoad: 8}, {0, -1, {func_00258D30}}};
+EOPID D_002B1A10 = {1, 0x2092, {ibGet: 8}, {ibSet: 8}, {ibLoad: 8}, {0, -1, {PvEmitripEnsureEmitterRipt8}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B1A38
 EOPID D_002B1A38 = {0x101f, 0x124, {pmfGet: {0, -1, {GetEmitterBlipmk}}}, {pmfSet: {0, -1, {SetEmitterBlipmk}}}, {pmfLoad: {0, -1, {SetEmitterBlipmk}}}, {}};
@@ -7779,79 +7779,79 @@ EOPID D_002B1B00 = {1, 0x2092, {ibGet: 0x18}, {ibSet: 0x18}, {ibLoad: 0x18}, {0,
 EOPID D_002B1B28 = {9, 0x2092, {ibGet: 0x20}, {ibSet: 0x20}, {ibLoad: 0x20}, {0, -1, {PemitblipEnsureEmitter}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B1B50
-EOPID D_002B1B50 = {0x1020, 0x2092, {}, {}, {}, {0, -1, {func_00258E60}}};
+EOPID D_002B1B50 = {0x1020, 0x2092, {}, {}, {}, {0, -1, {PvEmitblipEnsureEmitterBlipmk2}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B1B78
-EOPID D_002B1B78 = {0, 0x2092, {ibGet: 4}, {ibSet: 4}, {ibLoad: 4}, {0, -1, {func_00258E60}}};
+EOPID D_002B1B78 = {0, 0x2092, {ibGet: 4}, {ibSet: 4}, {ibLoad: 4}, {0, -1, {PvEmitblipEnsureEmitterBlipmk2}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B1BA0
-EOPID D_002B1BA0 = {0xa, 0x2092, {ibGet: 8}, {ibSet: 8}, {ibLoad: 8}, {0, -1, {func_00258E60}}};
+EOPID D_002B1BA0 = {0xa, 0x2092, {ibGet: 8}, {ibSet: 8}, {ibLoad: 8}, {0, -1, {PvEmitblipEnsureEmitterBlipmk2}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B1BC8
-EOPID D_002B1BC8 = {1, 0x2092, {}, {}, {}, {0, -1, {func_00258EC8}}};
+EOPID D_002B1BC8 = {1, 0x2092, {}, {}, {}, {0, -1, {PvEmitblipEnsureEmitterBlipmk1}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B1BF0
-EOPID D_002B1BF0 = {0x12, 0x4001, {}, {pfnMethod: func_00105B68}, {}, {}};
+EOPID D_002B1BF0 = {0x12, 0x4001, {}, {pfnMethod: RefCallSendEmptyMessage}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B1C18
 EOPID D_002B1C18 = {0x12, 1, {}, {pfnMethod: RefCallExplodeOvr}, {cArg: 6}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B1C40
-EOPID D_002B1C40 = {0x1022, 0x104, {pmfGet: {0, -1, {func_00259550}}}, {}, {pmfLoad: {0, -1, {SetSuvSuvs}}}, {}};
+EOPID D_002B1C40 = {0x1022, 0x104, {pmfGet: {0, -1, {GetSuvEmitok}}}, {}, {pmfLoad: {0, -1, {SetSuvSuvs}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B1C68
-EOPID D_002B1C68 = {2, 0x2082, {ibGet: 0x20}, {}, {ibLoad: 0x20}, {0, -1, {func_00259560}}};
+EOPID D_002B1C68 = {2, 0x2082, {ibGet: 0x20}, {}, {ibLoad: 0x20}, {0, -1, {PemitpointEnsureSuv}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B1C90
-EOPID D_002B1C90 = {2, 0x2082, {}, {}, {}, {0, -1, {func_00259598}}};
+EOPID D_002B1C90 = {2, 0x2082, {}, {}, {}, {0, -1, {PemitboxEnsureSuv}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B1CB8
-EOPID D_002B1CB8 = {2, 0x2082, {ibGet: 0x10}, {}, {ibLoad: 0x10}, {0, -1, {func_00259598}}};
+EOPID D_002B1CB8 = {2, 0x2082, {ibGet: 0x10}, {}, {ibLoad: 0x10}, {0, -1, {PemitboxEnsureSuv}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B1CE0
-EOPID D_002B1CE0 = {6, 0x2082, {ibGet: 0x20}, {}, {ibLoad: 0x20}, {0, -1, {func_002595D0}}};
+EOPID D_002B1CE0 = {6, 0x2082, {ibGet: 0x20}, {}, {ibLoad: 0x20}, {0, -1, {PemitcurveEnsureSuv}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B1D08
-EOPID D_002B1D08 = {6, 0x2082, {ibGet: 0x20}, {}, {ibLoad: 0x20}, {0, -1, {func_002590F0}}};
+EOPID D_002B1D08 = {6, 0x2082, {ibGet: 0x20}, {}, {ibLoad: 0x20}, {0, -1, {PemitbEnsureSuv}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B1D30
-EOPID D_002B1D30 = {0x1023, 0x2082, {ibGet: 0x14}, {}, {ibLoad: 0x14}, {0, -1, {func_002590F0}}};
+EOPID D_002B1D30 = {0x1023, 0x2082, {ibGet: 0x14}, {}, {ibLoad: 0x14}, {0, -1, {PemitbEnsureSuv}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B1D58
-EOPID D_002B1D58 = {2, 0x2092, {ibGet: 0x40}, {ibSet: 0x40}, {ibLoad: 0x40}, {0, -1, {func_002590F0}}};
+EOPID D_002B1D58 = {2, 0x2092, {ibGet: 0x40}, {ibSet: 0x40}, {ibLoad: 0x40}, {0, -1, {PemitbEnsureSuv}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B1D80
-EOPID D_002B1D80 = {2, 0x2092, {ibGet: 0x40}, {ibSet: 0x40}, {ibLoad: 0x40}, {0, -1, {func_002590F0}}};
+EOPID D_002B1D80 = {2, 0x2092, {ibGet: 0x40}, {ibSet: 0x40}, {ibLoad: 0x40}, {0, -1, {PemitbEnsureSuv}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B1DA8
-EOPID D_002B1DA8 = {2, 0x2092, {ibGet: 0x40}, {ibSet: 0x40}, {ibLoad: 0x40}, {0, -1, {func_002590F0}}};
+EOPID D_002B1DA8 = {2, 0x2092, {ibGet: 0x40}, {ibSet: 0x40}, {ibLoad: 0x40}, {0, -1, {PemitbEnsureSuv}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B1DD0
-EOPID D_002B1DD0 = {0xa, 0x2092, {ibGet: 0x24}, {ibSet: 0x24}, {ibLoad: 0x24}, {0, -1, {func_002590F0}}};
+EOPID D_002B1DD0 = {0xa, 0x2092, {ibGet: 0x24}, {ibSet: 0x24}, {ibLoad: 0x24}, {0, -1, {PemitbEnsureSuv}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B1DF8
-EOPID D_002B1DF8 = {0x1024, 0x2092, {ibGet: 0x18}, {ibSet: 0x18}, {ibLoad: 0x18}, {0, -1, {func_002590F0}}};
+EOPID D_002B1DF8 = {0x1024, 0x2092, {ibGet: 0x18}, {ibSet: 0x18}, {ibLoad: 0x18}, {0, -1, {PemitbEnsureSuv}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B1E20
-EOPID D_002B1E20 = {0xa, 0x2092, {ibGet: 0x50}, {ibSet: 0x50}, {ibLoad: 0x50}, {0, -1, {func_002590F0}}};
+EOPID D_002B1E20 = {0xa, 0x2092, {ibGet: 0x50}, {ibSet: 0x50}, {ibLoad: 0x50}, {0, -1, {PemitbEnsureSuv}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B1E48
-EOPID D_002B1E48 = {1, 0x2092, {ibGet: 0x5c}, {ibSet: 0x5c}, {ibLoad: 0x5c}, {0, -1, {func_002590F0}}};
+EOPID D_002B1E48 = {1, 0x2092, {ibGet: 0x5c}, {ibSet: 0x5c}, {ibLoad: 0x5c}, {0, -1, {PemitbEnsureSuv}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B1E70
-EOPID D_002B1E70 = {0xa, 0x2092, {ibGet: 0x90}, {ibSet: 0x90}, {ibLoad: 0x90}, {0, -1, {func_002590F0}}};
+EOPID D_002B1E70 = {0xa, 0x2092, {ibGet: 0x90}, {ibSet: 0x90}, {ibLoad: 0x90}, {0, -1, {PemitbEnsureSuv}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B1E98
-EOPID D_002B1E98 = {5, 0x2092, {ibGet: 0x84}, {ibSet: 0x84}, {ibLoad: 0x84}, {0, -1, {func_002590F0}}};
+EOPID D_002B1E98 = {5, 0x2092, {ibGet: 0x84}, {ibSet: 0x84}, {ibLoad: 0x84}, {0, -1, {PemitbEnsureSuv}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B1EC0
-EOPID D_002B1EC0 = {1, 0x2092, {ibGet: 0x88}, {ibSet: 0x88}, {ibLoad: 0x88}, {0, -1, {func_002590F0}}};
+EOPID D_002B1EC0 = {1, 0x2092, {ibGet: 0x88}, {ibSet: 0x88}, {ibLoad: 0x88}, {0, -1, {PemitbEnsureSuv}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B1EE8
-EOPID D_002B1EE8 = {0xa, 0x2092, {ibGet: 0x98}, {ibSet: 0x98}, {ibLoad: 0x98}, {0, -1, {func_002590F0}}};
+EOPID D_002B1EE8 = {0xa, 0x2092, {ibGet: 0x98}, {ibSet: 0x98}, {ibLoad: 0x98}, {0, -1, {PemitbEnsureSuv}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B1F10
-EOPID D_002B1F10 = {0x101c, 0x104, {pmfGet: {0, -1, {func_002596D8}}}, {}, {pmfLoad: {0, -1, {func_00259608}}}, {}};
+EOPID D_002B1F10 = {0x101c, 0x104, {pmfGet: {0, -1, {GetSuvRipt}}}, {}, {pmfLoad: {0, -1, {SetSuvRipt}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B1F38
 EOPID D_002B1F38 = {0xa, 0x92, {ibGet: 0xf4}, {ibSet: 0xf4}, {ibLoad: 0xf4}, {}};
@@ -7860,100 +7860,100 @@ EOPID D_002B1F38 = {0xa, 0x92, {ibGet: 0xf4}, {ibSet: 0xf4}, {ibLoad: 0xf4}, {}}
 EOPID D_002B1F60 = {0, 0x92, {ibGet: 0xfc}, {ibSet: 0xfc}, {ibLoad: 0xfc}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B1F88
-EOPID D_002B1F88 = {0x1021, 0x104, {pmfGet: {0, -1, {func_00259488}}}, {}, {pmfLoad: {0, -1, {SetSuvSuvgk}}}, {}};
+EOPID D_002B1F88 = {0x1021, 0x104, {pmfGet: {0, -1, {GetSuvEmitpk}}}, {}, {pmfLoad: {0, -1, {SetSuvSuvgk}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B1FB0
-EOPID D_002B1FB0 = {2, 0x2092, {ibGet: 0x60}, {ibSet: 0x60}, {ibLoad: 0x60}, {0, -1, {func_002590F0}}};
+EOPID D_002B1FB0 = {2, 0x2092, {ibGet: 0x60}, {ibSet: 0x60}, {ibLoad: 0x60}, {0, -1, {PemitbEnsureSuv}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B1FD8
-EOPID D_002B1FD8 = {1, 0x2092, {ibGet: 0x58}, {ibSet: 0x58}, {ibLoad: 0x58}, {0, -1, {func_002590F0}}};
+EOPID D_002B1FD8 = {1, 0x2092, {ibGet: 0x58}, {ibSet: 0x58}, {ibLoad: 0x58}, {0, -1, {PemitbEnsureSuv}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B2000
-EOPID D_002B2000 = {1, 0x2092, {ibGet: 0x80}, {ibSet: 0x80}, {ibLoad: 0x80}, {0, -1, {func_002590F0}}};
+EOPID D_002B2000 = {1, 0x2092, {ibGet: 0x80}, {ibSet: 0x80}, {ibLoad: 0x80}, {0, -1, {PemitbEnsureSuv}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B2028
-EOPID D_002B2028 = {2, 0x2092, {ibGet: 0x70}, {ibSet: 0x70}, {ibLoad: 0x70}, {0, -1, {func_002590F0}}};
+EOPID D_002B2028 = {2, 0x2092, {ibGet: 0x70}, {ibSet: 0x70}, {ibLoad: 0x70}, {0, -1, {PemitbEnsureSuv}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B2050
-EOPID D_002B2050 = {1, 0x2092, {ibGet: 0x8c}, {ibSet: 0x8c}, {ibLoad: 0x8c}, {0, -1, {func_002590F0}}};
+EOPID D_002B2050 = {1, 0x2092, {ibGet: 0x8c}, {ibSet: 0x8c}, {ibLoad: 0x8c}, {0, -1, {PemitbEnsureSuv}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B2078
-EOPID D_002B2078 = {0xa, 0x2092, {ibGet: 0xa0}, {ibSet: 0xa0}, {ibLoad: 0xa0}, {0, -1, {func_002590F0}}};
+EOPID D_002B2078 = {0xa, 0x2092, {ibGet: 0xa0}, {ibSet: 0xa0}, {ibLoad: 0xa0}, {0, -1, {PemitbEnsureSuv}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B20A0
-EOPID D_002B20A0 = {9, 0x2092, {ibGet: 0xb0}, {ibSet: 0xb0}, {ibLoad: 0xb0}, {0, -1, {func_002590F0}}};
+EOPID D_002B20A0 = {9, 0x2092, {ibGet: 0xb0}, {ibSet: 0xb0}, {ibLoad: 0xb0}, {0, -1, {PemitbEnsureSuv}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B20C8
-EOPID D_002B20C8 = {0x101d, 0x2082, {ibGet: 4}, {}, {ibLoad: 4}, {0, -1, {func_002593B8}}};
+EOPID D_002B20C8 = {0x101d, 0x2082, {ibGet: 4}, {}, {ibLoad: 4}, {0, -1, {PemitripEnsureSuv}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B20F0
-EOPID D_002B20F0 = {6, 0x2082, {ibGet: 8}, {}, {ibLoad: 8}, {0, -1, {func_002593B8}}};
+EOPID D_002B20F0 = {6, 0x2082, {ibGet: 8}, {}, {ibLoad: 8}, {0, -1, {PemitripEnsureSuv}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B2118
-EOPID D_002B2118 = {6, 0x2082, {ibGet: 0xc}, {}, {ibLoad: 0xc}, {0, -1, {func_002593B8}}};
+EOPID D_002B2118 = {6, 0x2082, {ibGet: 0xc}, {}, {ibLoad: 0xc}, {0, -1, {PemitripEnsureSuv}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B2140
-EOPID D_002B2140 = {6, 0x2082, {ibGet: 0x10}, {}, {ibLoad: 0x10}, {0, -1, {func_002593B8}}};
+EOPID D_002B2140 = {6, 0x2082, {ibGet: 0x10}, {}, {ibLoad: 0x10}, {0, -1, {PemitripEnsureSuv}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B2168
-EOPID D_002B2168 = {1, 0x2092, {ibGet: 0x14}, {ibSet: 0x14}, {ibLoad: 0x14}, {0, -1, {func_002593B8}}};
+EOPID D_002B2168 = {1, 0x2092, {ibGet: 0x14}, {ibSet: 0x14}, {ibLoad: 0x14}, {0, -1, {PemitripEnsureSuv}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B2190
-EOPID D_002B2190 = {0xa, 0x2092, {ibGet: 0x18}, {ibSet: 0x18}, {ibLoad: 0x18}, {0, -1, {func_002593B8}}};
+EOPID D_002B2190 = {0xa, 0x2092, {ibGet: 0x18}, {ibSet: 0x18}, {ibLoad: 0x18}, {0, -1, {PemitripEnsureSuv}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B21B8
-EOPID D_002B21B8 = {9, 0x2092, {ibGet: 0x20}, {ibSet: 0x20}, {ibLoad: 0x20}, {0, -1, {func_002593B8}}};
+EOPID D_002B21B8 = {9, 0x2092, {ibGet: 0x20}, {ibSet: 0x20}, {ibLoad: 0x20}, {0, -1, {PemitripEnsureSuv}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B21E0
-EOPID D_002B21E0 = {6, 0x2082, {}, {}, {}, {0, -1, {func_002596F8}}};
+EOPID D_002B21E0 = {6, 0x2082, {}, {}, {}, {0, -1, {PvEmitripEnsureSuvRipt2}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B2208
-EOPID D_002B2208 = {1, 0x2092, {ibGet: 4}, {ibSet: 4}, {ibLoad: 4}, {0, -1, {func_002596F8}}};
+EOPID D_002B2208 = {1, 0x2092, {ibGet: 4}, {ibSet: 4}, {ibLoad: 4}, {0, -1, {PvEmitripEnsureSuvRipt2}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B2230
-EOPID D_002B2230 = {0, 0x2092, {}, {}, {}, {0, -1, {func_00259760}}};
+EOPID D_002B2230 = {0, 0x2092, {}, {}, {}, {0, -1, {PvEmitripEnsureSuvRipt3}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B2258
-EOPID D_002B2258 = {1, 0x2092, {}, {}, {}, {0, -1, {func_002597C8}}};
+EOPID D_002B2258 = {1, 0x2092, {}, {}, {}, {0, -1, {PvEmitripEnsureSuvRipt8}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B2280
-EOPID D_002B2280 = {1, 0x2092, {ibGet: 4}, {ibSet: 4}, {ibLoad: 4}, {0, -1, {func_002597C8}}};
+EOPID D_002B2280 = {1, 0x2092, {ibGet: 4}, {ibSet: 4}, {ibLoad: 4}, {0, -1, {PvEmitripEnsureSuvRipt8}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B22A8
-EOPID D_002B22A8 = {1, 0x2092, {ibGet: 8}, {ibSet: 8}, {ibLoad: 8}, {0, -1, {func_002597C8}}};
+EOPID D_002B22A8 = {1, 0x2092, {ibGet: 8}, {ibSet: 8}, {ibLoad: 8}, {0, -1, {PvEmitripEnsureSuvRipt8}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B22D0
-EOPID D_002B22D0 = {0x101f, 0x124, {pmfGet: {0, -1, {func_002598D8}}}, {pmfSet: {0, -1, {func_00259830}}}, {pmfLoad: {0, -1, {func_00259830}}}, {}};
+EOPID D_002B22D0 = {0x101f, 0x124, {pmfGet: {0, -1, {GetSuvBlipmk}}}, {pmfSet: {0, -1, {SetSuvBlipmk}}}, {pmfLoad: {0, -1, {SetSuvBlipmk}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B22F8
-EOPID D_002B22F8 = {0x101e, 0x2092, {ibGet: 4}, {ibSet: 4}, {ibLoad: 4}, {0, -1, {func_00259330}}};
+EOPID D_002B22F8 = {0x101e, 0x2092, {ibGet: 4}, {ibSet: 4}, {ibLoad: 4}, {0, -1, {PemitblipEnsureSuv}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B2320
-EOPID D_002B2320 = {0, 0x2092, {ibGet: 8}, {ibSet: 8}, {ibLoad: 8}, {0, -1, {func_00259330}}};
+EOPID D_002B2320 = {0, 0x2092, {ibGet: 8}, {ibSet: 8}, {ibLoad: 8}, {0, -1, {PemitblipEnsureSuv}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B2348
-EOPID D_002B2348 = {6, 0x2092, {ibGet: 0x10}, {ibSet: 0x10}, {ibLoad: 0x10}, {0, -1, {func_00259330}}};
+EOPID D_002B2348 = {6, 0x2092, {ibGet: 0x10}, {ibSet: 0x10}, {ibLoad: 0x10}, {0, -1, {PemitblipEnsureSuv}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B2370
-EOPID D_002B2370 = {6, 0x2082, {ibGet: 0x14}, {}, {ibLoad: 0x14}, {0, -1, {func_00259330}}};
+EOPID D_002B2370 = {6, 0x2082, {ibGet: 0x14}, {}, {ibLoad: 0x14}, {0, -1, {PemitblipEnsureSuv}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B2398
-EOPID D_002B2398 = {1, 0x2092, {ibGet: 0x18}, {ibSet: 0x18}, {ibLoad: 0x18}, {0, -1, {func_00259330}}};
+EOPID D_002B2398 = {1, 0x2092, {ibGet: 0x18}, {ibSet: 0x18}, {ibLoad: 0x18}, {0, -1, {PemitblipEnsureSuv}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B23C0
-EOPID D_002B23C0 = {9, 0x2092, {ibGet: 0x20}, {ibSet: 0x20}, {ibLoad: 0x20}, {0, -1, {func_00259330}}};
+EOPID D_002B23C0 = {9, 0x2092, {ibGet: 0x20}, {ibSet: 0x20}, {ibLoad: 0x20}, {0, -1, {PemitblipEnsureSuv}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B23E8
-EOPID D_002B23E8 = {0x1020, 0x2092, {}, {}, {}, {0, -1, {func_002598F8}}};
+EOPID D_002B23E8 = {0x1020, 0x2092, {}, {}, {}, {0, -1, {PvEmitblipEnsureSuvBlipmk2}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B2410
-EOPID D_002B2410 = {0, 0x2092, {ibGet: 4}, {ibSet: 4}, {ibLoad: 4}, {0, -1, {func_002598F8}}};
+EOPID D_002B2410 = {0, 0x2092, {ibGet: 4}, {ibSet: 4}, {ibLoad: 4}, {0, -1, {PvEmitblipEnsureSuvBlipmk2}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B2438
-EOPID D_002B2438 = {0xa, 0x2092, {ibGet: 8}, {ibSet: 8}, {ibLoad: 8}, {0, -1, {func_002598F8}}};
+EOPID D_002B2438 = {0xa, 0x2092, {ibGet: 8}, {ibSet: 8}, {ibLoad: 8}, {0, -1, {PvEmitblipEnsureSuvBlipmk2}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B2460
-EOPID D_002B2460 = {1, 0x2092, {}, {}, {}, {0, -1, {func_00259960}}};
+EOPID D_002B2460 = {1, 0x2092, {}, {}, {}, {0, -1, {PvEmitblipEnsureSuvBlipmk1}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B2488
 EOPID D_002B2488 = {0xe, 0x2092, {}, {}, {}, {0, -1, {GetOrCreateSoundParams}}};
@@ -7989,7 +7989,7 @@ EOPID D_002B25F0 = {0x12, 0x401, {pfnLoad: func_00105F00}, {pfnMethod: func_0010
 EOPID D_002B2618 = {0x12, 0x401, {pfnLoad: func_00105F88}, {pfnMethod: func_00105F88}, {cArg: 1}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B2640
-EOPID D_002B2640 = {0x12, 0x401, {pfnLoad: func_00106010}, {pfnMethod: func_00106010}, {cArg: 1}, {}};
+EOPID D_002B2640 = {0x12, 0x401, {pfnLoad: RefCallAddScriptPause}, {pfnMethod: RefCallAddScriptPause}, {cArg: 1}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B2668
 EOPID D_002B2668 = {0x12, 0x401, {pfnLoad: func_00106098}, {pfnMethod: func_00106098}, {cArg: 3}, {}};
@@ -8370,7 +8370,7 @@ EOPID D_002B39C8 = {0, 0x92, {ibGet: 0x10f0}, {ibSet: 0x10f0}, {ibLoad: 0x10f0},
 EOPID D_002B39F0 = {5, 0x92, {ibGet: 0xdfc}, {ibSet: 0xdfc}, {ibLoad: 0xdfc}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B3A18
-EOPID D_002B3A18 = {5, 0x24, {pmfGet: {0, -1, {func_00258280}}}, {pmfSet: {0, -1, {SetJtHealth}}}, {}, {}};
+EOPID D_002B3A18 = {5, 0x24, {pmfGet: {0, -1, {GetJtHealth}}}, {pmfSet: {0, -1, {SetJtHealth}}}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B3A40
 EOPID D_002B3A40 = {5, 0x92, {ibGet: 0x1300}, {ibSet: 0x1300}, {ibLoad: 0x1300}, {}};
@@ -8379,13 +8379,13 @@ EOPID D_002B3A40 = {5, 0x92, {ibGet: 0x1300}, {ibSet: 0x1300}, {ibLoad: 0x1300},
 EOPID D_002B3A68 = {5, 0x24, {pmfGet: {0, -1, {GetJtPower}}}, {pmfSet: {0, -1, {SetJtPower}}}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B3A90
-EOPID D_002B3A90 = {0x12, 1, {}, {pfnMethod: func_0010A790}, {cArg: 3}, {}};
+EOPID D_002B3A90 = {0x12, 1, {}, {pfnMethod: RefCallLaunchJtToTarget}, {cArg: 3}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B3AB8
 EOPID D_002B3AB8 = {0x12, 1, {}, {pfnMethod: RefCallSetJtAttach5}, {cArg: 1}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B3AE0
-EOPID D_002B3AE0 = {0, 1, {}, {pfnMethod: func_0010A8D0}, {}, {}};
+EOPID D_002B3AE0 = {0, 1, {}, {pfnMethod: RefCallFCanJtThrowCarry}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B3B08
 EOPID D_002B3B08 = {0x12, 1, {}, {pfnMethod: RefCallSetJtScriptGoal}, {cArg: 2}, {}};
@@ -8403,10 +8403,10 @@ EOPID D_002B3B80 = {0x12, 1, {}, {pfnMethod: RefCallSetJtAttach9}, {cArg: 1}, {}
 EOPID D_002B3BA8 = {0, 1, {}, {pfnMethod: func_0010AB88}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B3BD0
-EOPID D_002B3BD0 = {0x12, 1, {}, {pfnMethod: func_0010ABF8}, {cArg: 1}, {}};
+EOPID D_002B3BD0 = {0x12, 1, {}, {pfnMethod: RefCallSetJtCarryTarget}, {cArg: 1}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B3BF8
-EOPID D_002B3BF8 = {0x12, 1, {}, {pfnMethod: func_0010AC80}, {cArg: 1}, {}};
+EOPID D_002B3BF8 = {0x12, 1, {}, {pfnMethod: RefCallPutDownJtCarry}, {cArg: 1}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B3C20
 EOPID D_002B3C20 = {0x2030, 2, {ibGet: 0x9a0}, {}, {}, {}};
@@ -8469,7 +8469,7 @@ EOPID D_002B3EF0 = {0, 0x92, {ibGet: 0x11ac}, {ibSet: 0x11ac}, {ibLoad: 0x11ac},
 EOPID D_002B3F18 = {0, 4, {pmfGet: {0, -1, {bevy_player_p4_144068}}}, {}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B3F40
-EOPID D_002B3F40 = {0x12, 0x401, {pfnLoad: func_0010B230}, {pfnMethod: func_0010B230}, {cArg: 7}, {}};
+EOPID D_002B3F40 = {0x12, 0x401, {pfnLoad: RefCallSetJtCarryLaunch}, {pfnMethod: RefCallSetJtCarryLaunch}, {cArg: 7}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B3F68
 EOPID D_002B3F68 = {0, 0x92, {ibGet: 0x12f0}, {ibSet: 0x12f0}, {ibLoad: 0x12f0}, {}};
@@ -8556,7 +8556,7 @@ EOPID D_002B4378 = {0x1033, 0x22, {ibGet: 0x13c}, {pmfSet: {0, -1, {Warp_SetStat
 EOPID D_002B43A0 = {0x12, 0x400, {pfnLoad: func_0010B850}, {}, {cArg: 2}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B43C8
-EOPID D_002B43C8 = {0xf, 4, {pmfGet: {0, -1, {func_00228518}}}, {}, {}, {}};
+EOPID D_002B43C8 = {0xf, 4, {pmfGet: {0, -1, {GetWarpIrow}}}, {}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B43F0
 EOPID D_002B43F0 = {0x12, 0x400, {pfnLoad: func_0010B8F8}, {}, {}, {}};
@@ -8565,13 +8565,13 @@ EOPID D_002B43F0 = {0x12, 0x400, {pfnLoad: func_0010B8F8}, {}, {}, {}};
 EOPID D_002B4418 = {0x12, 0x400, {pfnLoad: func_0010B970}, {}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B4440
-EOPID D_002B4440 = {0x12, 0x400, {pfnLoad: func_0010B9E8}, {}, {cArg: 1}, {}};
+EOPID D_002B4440 = {0x12, 0x400, {pfnLoad: RefCallAddBrkTouchClass}, {}, {cArg: 1}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B4468
-EOPID D_002B4468 = {0x12, 0x400, {pfnLoad: func_0010BA70}, {}, {cArg: 4}, {}};
+EOPID D_002B4468 = {0x12, 0x400, {pfnLoad: RefCallSpawnAddRsmg}, {}, {cArg: 4}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B4490
-EOPID D_002B4490 = {0x12, 0x400, {pfnLoad: func_0010BB38}, {}, {cArg: 2}, {}};
+EOPID D_002B4490 = {0x12, 0x400, {pfnLoad: RefCallSpawnAddTask}, {}, {cArg: 2}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B44B8
 EOPID D_002B44B8 = {0x12, 0x400, {pfnLoad: RefAddBrkTouchObject}, {}, {cArg: 2}, {}};
@@ -8583,28 +8583,28 @@ EOPID D_002B44E0 = {1, 0x92, {ibGet: 0x10c}, {ibSet: 0x10c}, {ibLoad: 0x10c}, {}
 EOPID D_002B4508 = {0, 0, {}, {}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B4530
-EOPID D_002B4530 = {0x200f, 0x2092, {}, {}, {}, {0, -1, {func_00259A08}}};
+EOPID D_002B4530 = {0x200f, 0x2092, {}, {}, {}, {0, -1, {PmemberAttachCyl}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B4558
-EOPID D_002B4558 = {0, 0x2092, {ibGet: 4}, {ibSet: 4}, {ibLoad: 4}, {0, -1, {func_00259A08}}};
+EOPID D_002B4558 = {0, 0x2092, {ibGet: 4}, {ibSet: 4}, {ibLoad: 4}, {0, -1, {PmemberAttachCyl}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B4580
-EOPID D_002B4580 = {1, 0x2092, {ibGet: 8}, {ibSet: 8}, {ibLoad: 8}, {0, -1, {func_00259A08}}};
+EOPID D_002B4580 = {1, 0x2092, {ibGet: 8}, {ibSet: 8}, {ibLoad: 8}, {0, -1, {PmemberAttachCyl}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B45A8
-EOPID D_002B45A8 = {0, 0x2092, {ibGet: 0xc}, {ibSet: 0xc}, {ibLoad: 0xc}, {0, -1, {func_00259A08}}};
+EOPID D_002B45A8 = {0, 0x2092, {ibGet: 0xc}, {ibSet: 0xc}, {ibLoad: 0xc}, {0, -1, {PmemberAttachCyl}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B45D0
-EOPID D_002B45D0 = {0x106a, 0x2092, {ibGet: 0x10}, {ibSet: 0x10}, {ibLoad: 0x10}, {0, -1, {func_00259A08}}};
+EOPID D_002B45D0 = {0x106a, 0x2092, {ibGet: 0x10}, {ibSet: 0x10}, {ibLoad: 0x10}, {0, -1, {PmemberAttachCyl}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B45F8
-EOPID D_002B45F8 = {0x10, 0x2092, {ibGet: 0x14}, {ibSet: 0x14}, {ibLoad: 0x14}, {0, -1, {func_00259A08}}};
+EOPID D_002B45F8 = {0x10, 0x2092, {ibGet: 0x14}, {ibSet: 0x14}, {ibLoad: 0x14}, {0, -1, {PmemberAttachCyl}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B4620
-EOPID D_002B4620 = {0x2002, 0x2080, {}, {}, {ibLoad: 0x18}, {0, -1, {func_00259A08}}};
+EOPID D_002B4620 = {0x2002, 0x2080, {}, {}, {ibLoad: 0x18}, {0, -1, {PmemberAttachCyl}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B4648
-EOPID D_002B4648 = {0x106c, 0x2092, {ibGet: 0x1c}, {ibSet: 0x1c}, {ibLoad: 0x1c}, {0, -1, {func_00259A08}}};
+EOPID D_002B4648 = {0x106c, 0x2092, {ibGet: 0x1c}, {ibSet: 0x1c}, {ibLoad: 0x1c}, {0, -1, {PmemberAttachCyl}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B4670
 EOPID D_002B4670 = {0x1031, 0x92, {ibGet: 0x1bc}, {ibSet: 0x1bc}, {ibLoad: 0x1bc}, {}};
@@ -8613,28 +8613,28 @@ EOPID D_002B4670 = {0x1031, 0x92, {ibGet: 0x1bc}, {ibSet: 0x1bc}, {ibLoad: 0x1bc
 EOPID D_002B4698 = {0, 0, {}, {}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B46C0
-EOPID D_002B46C0 = {0x200f, 0x2092, {}, {}, {}, {0, -1, {func_002599F8}}};
+EOPID D_002B46C0 = {0x200f, 0x2092, {}, {}, {}, {0, -1, {PmemberAttachCrv}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B46E8
-EOPID D_002B46E8 = {0, 0x2092, {ibGet: 4}, {ibSet: 4}, {ibLoad: 4}, {0, -1, {func_002599F8}}};
+EOPID D_002B46E8 = {0, 0x2092, {ibGet: 4}, {ibSet: 4}, {ibLoad: 4}, {0, -1, {PmemberAttachCrv}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B4710
-EOPID D_002B4710 = {1, 0x2092, {ibGet: 8}, {ibSet: 8}, {ibLoad: 8}, {0, -1, {func_002599F8}}};
+EOPID D_002B4710 = {1, 0x2092, {ibGet: 8}, {ibSet: 8}, {ibLoad: 8}, {0, -1, {PmemberAttachCrv}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B4738
-EOPID D_002B4738 = {0, 0x2092, {ibGet: 0xc}, {ibSet: 0xc}, {ibLoad: 0xc}, {0, -1, {func_002599F8}}};
+EOPID D_002B4738 = {0, 0x2092, {ibGet: 0xc}, {ibSet: 0xc}, {ibLoad: 0xc}, {0, -1, {PmemberAttachCrv}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B4760
-EOPID D_002B4760 = {0x106a, 0x2092, {ibGet: 0x10}, {ibSet: 0x10}, {ibLoad: 0x10}, {0, -1, {func_002599F8}}};
+EOPID D_002B4760 = {0x106a, 0x2092, {ibGet: 0x10}, {ibSet: 0x10}, {ibLoad: 0x10}, {0, -1, {PmemberAttachCrv}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B4788
-EOPID D_002B4788 = {0x10, 0x2092, {ibGet: 0x14}, {ibSet: 0x14}, {ibLoad: 0x14}, {0, -1, {func_002599F8}}};
+EOPID D_002B4788 = {0x10, 0x2092, {ibGet: 0x14}, {ibSet: 0x14}, {ibLoad: 0x14}, {0, -1, {PmemberAttachCrv}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B47B0
-EOPID D_002B47B0 = {0x2002, 0x2080, {}, {}, {ibLoad: 0x18}, {0, -1, {func_002599F8}}};
+EOPID D_002B47B0 = {0x2002, 0x2080, {}, {}, {ibLoad: 0x18}, {0, -1, {PmemberAttachCrv}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B47D8
-EOPID D_002B47D8 = {0x106c, 0x2092, {ibGet: 0x1c}, {ibSet: 0x1c}, {ibLoad: 0x1c}, {0, -1, {func_002599F8}}};
+EOPID D_002B47D8 = {0x106c, 0x2092, {ibGet: 0x1c}, {ibSet: 0x1c}, {ibLoad: 0x1c}, {0, -1, {PmemberAttachCrv}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B4800
 EOPID D_002B4800 = {0x102c, 0x92, {ibGet: 0x10c}, {ibSet: 0x10c}, {ibLoad: 0x10c}, {}};
@@ -8643,28 +8643,28 @@ EOPID D_002B4800 = {0x102c, 0x92, {ibGet: 0x10c}, {ibSet: 0x10c}, {ibLoad: 0x10c
 EOPID D_002B4828 = {0, 0, {}, {}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B4850
-EOPID D_002B4850 = {0x200f, 0x2092, {}, {}, {}, {0, -1, {func_00259A18}}};
+EOPID D_002B4850 = {0x200f, 0x2092, {}, {}, {}, {0, -1, {PmemberAttachFlat}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B4878
-EOPID D_002B4878 = {0, 0x2092, {ibGet: 4}, {ibSet: 4}, {ibLoad: 4}, {0, -1, {func_00259A18}}};
+EOPID D_002B4878 = {0, 0x2092, {ibGet: 4}, {ibSet: 4}, {ibLoad: 4}, {0, -1, {PmemberAttachFlat}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B48A0
-EOPID D_002B48A0 = {1, 0x2092, {ibGet: 8}, {ibSet: 8}, {ibLoad: 8}, {0, -1, {func_00259A18}}};
+EOPID D_002B48A0 = {1, 0x2092, {ibGet: 8}, {ibSet: 8}, {ibLoad: 8}, {0, -1, {PmemberAttachFlat}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B48C8
-EOPID D_002B48C8 = {0, 0x2092, {ibGet: 0xc}, {ibSet: 0xc}, {ibLoad: 0xc}, {0, -1, {func_00259A18}}};
+EOPID D_002B48C8 = {0, 0x2092, {ibGet: 0xc}, {ibSet: 0xc}, {ibLoad: 0xc}, {0, -1, {PmemberAttachFlat}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B48F0
-EOPID D_002B48F0 = {0x106a, 0x2092, {ibGet: 0x10}, {ibSet: 0x10}, {ibLoad: 0x10}, {0, -1, {func_00259A18}}};
+EOPID D_002B48F0 = {0x106a, 0x2092, {ibGet: 0x10}, {ibSet: 0x10}, {ibLoad: 0x10}, {0, -1, {PmemberAttachFlat}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B4918
-EOPID D_002B4918 = {0x10, 0x2092, {ibGet: 0x14}, {ibSet: 0x14}, {ibLoad: 0x14}, {0, -1, {func_00259A18}}};
+EOPID D_002B4918 = {0x10, 0x2092, {ibGet: 0x14}, {ibSet: 0x14}, {ibLoad: 0x14}, {0, -1, {PmemberAttachFlat}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B4940
-EOPID D_002B4940 = {0x2002, 0x2080, {}, {}, {ibLoad: 0x18}, {0, -1, {func_00259A18}}};
+EOPID D_002B4940 = {0x2002, 0x2080, {}, {}, {ibLoad: 0x18}, {0, -1, {PmemberAttachFlat}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B4968
-EOPID D_002B4968 = {0x106c, 0x2092, {ibGet: 0x1c}, {ibSet: 0x1c}, {ibLoad: 0x1c}, {0, -1, {func_00259A18}}};
+EOPID D_002B4968 = {0x106c, 0x2092, {ibGet: 0x1c}, {ibSet: 0x1c}, {ibLoad: 0x1c}, {0, -1, {PmemberAttachFlat}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B4990
 EOPID D_002B4990 = {1, 0x92, {ibGet: 0x184}, {ibSet: 0x184}, {ibLoad: 0x184}, {}};
@@ -8679,28 +8679,28 @@ EOPID D_002B49E0 = {0, 0x92, {ibGet: 0x18c}, {ibSet: 0x18c}, {ibLoad: 0x18c}, {}
 EOPID D_002B4A08 = {0x2034, 2, {ibGet: 0x190}, {}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B4A30
-EOPID D_002B4A30 = {0x200f, 0x2092, {}, {}, {}, {0, -1, {func_00259A28}}};
+EOPID D_002B4A30 = {0x200f, 0x2092, {}, {}, {}, {0, -1, {PmemberHbsk}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B4A58
-EOPID D_002B4A58 = {0, 0x2092, {ibGet: 4}, {ibSet: 4}, {ibLoad: 4}, {0, -1, {func_00259A28}}};
+EOPID D_002B4A58 = {0, 0x2092, {ibGet: 4}, {ibSet: 4}, {ibLoad: 4}, {0, -1, {PmemberHbsk}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B4A80
-EOPID D_002B4A80 = {1, 0x2092, {ibGet: 8}, {ibSet: 8}, {ibLoad: 8}, {0, -1, {func_00259A28}}};
+EOPID D_002B4A80 = {1, 0x2092, {ibGet: 8}, {ibSet: 8}, {ibLoad: 8}, {0, -1, {PmemberHbsk}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B4AA8
-EOPID D_002B4AA8 = {0, 0x2092, {ibGet: 0xc}, {ibSet: 0xc}, {ibLoad: 0xc}, {0, -1, {func_00259A28}}};
+EOPID D_002B4AA8 = {0, 0x2092, {ibGet: 0xc}, {ibSet: 0xc}, {ibLoad: 0xc}, {0, -1, {PmemberHbsk}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B4AD0
-EOPID D_002B4AD0 = {0x106a, 0x2092, {ibGet: 0x10}, {ibSet: 0x10}, {ibLoad: 0x10}, {0, -1, {func_00259A28}}};
+EOPID D_002B4AD0 = {0x106a, 0x2092, {ibGet: 0x10}, {ibSet: 0x10}, {ibLoad: 0x10}, {0, -1, {PmemberHbsk}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B4AF8
-EOPID D_002B4AF8 = {0x10, 0x2092, {ibGet: 0x14}, {ibSet: 0x14}, {ibLoad: 0x14}, {0, -1, {func_00259A28}}};
+EOPID D_002B4AF8 = {0x10, 0x2092, {ibGet: 0x14}, {ibSet: 0x14}, {ibLoad: 0x14}, {0, -1, {PmemberHbsk}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B4B20
-EOPID D_002B4B20 = {0x2002, 0x2080, {}, {}, {ibLoad: 0x18}, {0, -1, {func_00259A28}}};
+EOPID D_002B4B20 = {0x2002, 0x2080, {}, {}, {ibLoad: 0x18}, {0, -1, {PmemberHbsk}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B4B48
-EOPID D_002B4B48 = {0x106c, 0x2092, {ibGet: 0x1c}, {ibSet: 0x1c}, {ibLoad: 0x1c}, {0, -1, {func_00259A28}}};
+EOPID D_002B4B48 = {0x106c, 0x2092, {ibGet: 0x1c}, {ibSet: 0x1c}, {ibLoad: 0x1c}, {0, -1, {PmemberHbsk}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B4B70
 EOPID D_002B4B70 = {2, 0x92, {ibGet: 0x1c0}, {ibSet: 0x1c0}, {ibLoad: 0x1c0}, {}};
@@ -8715,28 +8715,28 @@ EOPID D_002B4BC0 = {0xe, 0x92, {ibGet: 0x1d4}, {ibSet: 0x1d4}, {ibLoad: 0x1d4}, 
 EOPID D_002B4BE8 = {0, 0x120, {}, {pmfSet: {0, -1, {func_001C3C08}}}, {pmfLoad: {0, -1, {func_001C3C08}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B4C10
-EOPID D_002B4C10 = {0x200f, 0x2092, {}, {}, {}, {0, -1, {func_00259B00}}};
+EOPID D_002B4C10 = {0x200f, 0x2092, {}, {}, {}, {0, -1, {PmemberPipe}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B4C38
-EOPID D_002B4C38 = {0, 0x2092, {ibGet: 4}, {ibSet: 4}, {ibLoad: 4}, {0, -1, {func_00259B00}}};
+EOPID D_002B4C38 = {0, 0x2092, {ibGet: 4}, {ibSet: 4}, {ibLoad: 4}, {0, -1, {PmemberPipe}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B4C60
-EOPID D_002B4C60 = {1, 0x2092, {ibGet: 8}, {ibSet: 8}, {ibLoad: 8}, {0, -1, {func_00259B00}}};
+EOPID D_002B4C60 = {1, 0x2092, {ibGet: 8}, {ibSet: 8}, {ibLoad: 8}, {0, -1, {PmemberPipe}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B4C88
-EOPID D_002B4C88 = {0, 0x2092, {ibGet: 0xc}, {ibSet: 0xc}, {ibLoad: 0xc}, {0, -1, {func_00259B00}}};
+EOPID D_002B4C88 = {0, 0x2092, {ibGet: 0xc}, {ibSet: 0xc}, {ibLoad: 0xc}, {0, -1, {PmemberPipe}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B4CB0
-EOPID D_002B4CB0 = {0x106a, 0x2092, {ibGet: 0x10}, {ibSet: 0x10}, {ibLoad: 0x10}, {0, -1, {func_00259B00}}};
+EOPID D_002B4CB0 = {0x106a, 0x2092, {ibGet: 0x10}, {ibSet: 0x10}, {ibLoad: 0x10}, {0, -1, {PmemberPipe}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B4CD8
-EOPID D_002B4CD8 = {0x10, 0x2092, {ibGet: 0x14}, {ibSet: 0x14}, {ibLoad: 0x14}, {0, -1, {func_00259B00}}};
+EOPID D_002B4CD8 = {0x10, 0x2092, {ibGet: 0x14}, {ibSet: 0x14}, {ibLoad: 0x14}, {0, -1, {PmemberPipe}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B4D00
-EOPID D_002B4D00 = {0x2002, 0x2080, {}, {}, {ibLoad: 0x18}, {0, -1, {func_00259B00}}};
+EOPID D_002B4D00 = {0x2002, 0x2080, {}, {}, {ibLoad: 0x18}, {0, -1, {PmemberPipe}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B4D28
-EOPID D_002B4D28 = {0x106c, 0x2092, {ibGet: 0x1c}, {ibSet: 0x1c}, {ibLoad: 0x1c}, {0, -1, {func_00259B00}}};
+EOPID D_002B4D28 = {0x106c, 0x2092, {ibGet: 0x1c}, {ibSet: 0x1c}, {ibLoad: 0x1c}, {0, -1, {PmemberPipe}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B4D50
 EOPID D_002B4D50 = {0x200f, 0x2092, {}, {}, {}, {0, -1, {func_00259C10}}};
@@ -8775,28 +8775,28 @@ EOPID D_002B4EE0 = {1, 0x92, {ibGet: 0x1c4}, {ibSet: 0x1c4}, {ibLoad: 0x1c4}, {}
 EOPID D_002B4F08 = {6, 0x92, {ibGet: 0x1c8}, {ibSet: 0x1c8}, {ibLoad: 0x1c8}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B4F30
-EOPID D_002B4F30 = {0x200f, 0x2092, {}, {}, {}, {0, -1, {func_00259B10}}};
+EOPID D_002B4F30 = {0x200f, 0x2092, {}, {}, {}, {0, -1, {PmemberCrv13}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B4F58
-EOPID D_002B4F58 = {0, 0x2092, {ibGet: 4}, {ibSet: 4}, {ibLoad: 4}, {0, -1, {func_00259B10}}};
+EOPID D_002B4F58 = {0, 0x2092, {ibGet: 4}, {ibSet: 4}, {ibLoad: 4}, {0, -1, {PmemberCrv13}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B4F80
-EOPID D_002B4F80 = {1, 0x2092, {ibGet: 8}, {ibSet: 8}, {ibLoad: 8}, {0, -1, {func_00259B10}}};
+EOPID D_002B4F80 = {1, 0x2092, {ibGet: 8}, {ibSet: 8}, {ibLoad: 8}, {0, -1, {PmemberCrv13}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B4FA8
-EOPID D_002B4FA8 = {0, 0x2092, {ibGet: 0xc}, {ibSet: 0xc}, {ibLoad: 0xc}, {0, -1, {func_00259B10}}};
+EOPID D_002B4FA8 = {0, 0x2092, {ibGet: 0xc}, {ibSet: 0xc}, {ibLoad: 0xc}, {0, -1, {PmemberCrv13}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B4FD0
-EOPID D_002B4FD0 = {0x106a, 0x2092, {ibGet: 0x10}, {ibSet: 0x10}, {ibLoad: 0x10}, {0, -1, {func_00259B10}}};
+EOPID D_002B4FD0 = {0x106a, 0x2092, {ibGet: 0x10}, {ibSet: 0x10}, {ibLoad: 0x10}, {0, -1, {PmemberCrv13}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B4FF8
-EOPID D_002B4FF8 = {0x10, 0x2092, {ibGet: 0x14}, {ibSet: 0x14}, {ibLoad: 0x14}, {0, -1, {func_00259B10}}};
+EOPID D_002B4FF8 = {0x10, 0x2092, {ibGet: 0x14}, {ibSet: 0x14}, {ibLoad: 0x14}, {0, -1, {PmemberCrv13}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B5020
-EOPID D_002B5020 = {0x2002, 0x2080, {}, {}, {ibLoad: 0x18}, {0, -1, {func_00259B10}}};
+EOPID D_002B5020 = {0x2002, 0x2080, {}, {}, {ibLoad: 0x18}, {0, -1, {PmemberCrv13}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B5048
-EOPID D_002B5048 = {0x106c, 0x2092, {ibGet: 0x1c}, {ibSet: 0x1c}, {ibLoad: 0x1c}, {0, -1, {func_00259B10}}};
+EOPID D_002B5048 = {0x106c, 0x2092, {ibGet: 0x1c}, {ibSet: 0x1c}, {ibLoad: 0x1c}, {0, -1, {PmemberCrv13}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B5070
 EOPID D_002B5070 = {1, 0x92, {ibGet: 0xe8}, {ibSet: 0xe8}, {ibLoad: 0xe8}, {}};
@@ -8835,7 +8835,7 @@ EOPID D_002B5200 = {0x2030, 0x92, {ibGet: 0x178}, {ibSet: 0x178}, {ibLoad: 0x178
 EOPID D_002B5228 = {0x2030, 0x92, {ibGet: 0x17c}, {ibSet: 0x17c}, {ibLoad: 0x17c}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B5250
-EOPID D_002B5250 = {0, 1, {}, {pfnMethod: func_0010BC88}, {cArg: 1}, {}};
+EOPID D_002B5250 = {0, 1, {}, {pfnMethod: RefCallFInvulnerable}, {cArg: 1}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B5278; slot 77 through CallPoNAlertLevel
 EOPID D_002B5278 = {0x102d, 4, {pmfGet: {0, -1, {(void (*)())CallPoNAlertLevel}}}, {}, {}, {}};
@@ -8844,7 +8844,7 @@ EOPID D_002B5278 = {0x102d, 4, {pmfGet: {0, -1, {(void (*)())CallPoNAlertLevel}}
 EOPID D_002B52A0 = {0x1037, 0x24, {pmfGet: {0, -1, {GetPoVjoyMode}}}, {pmfSet: {0, -1, {(void (*)())CallPoSetPlayable}}}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B52C8
-EOPID D_002B52C8 = {0, 4, {pmfGet: {0, -1, {func_001C4098}}}, {}, {}, {}};
+EOPID D_002B52C8 = {0, 4, {pmfGet: {0, -1, {FPoHasVjoyMode}}}, {}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B52F0
 EOPID D_002B52F0 = {0, 4, {pmfGet: {0, -1, {FIsPoSwFocusBase}}}, {}, {}, {}};
@@ -8859,7 +8859,7 @@ EOPID D_002B5340 = {0x2089, 2, {ibGet: 0x150}, {}, {}, {}};
 EOPID D_002B5368 = {0x103c, 0x92, {ibGet: 0x154}, {ibSet: 0x154}, {ibLoad: 0x154}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B5390
-EOPID D_002B5390 = {0x200f, 0x122, {ibGet: 0x16c}, {pmfSet: {0, -1, {func_001C4130}}}, {pmfLoad: {0, -1, {func_001C4130}}}, {}};
+EOPID D_002B5390 = {0x200f, 0x122, {ibGet: 0x16c}, {pmfSet: {0, -1, {SetPoCameraTn}}}, {pmfLoad: {0, -1, {SetPoCameraTn}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B53B8
 EOPID D_002B53B8 = {6, 0x82, {ibGet: 0x204}, {}, {ibLoad: 0x204}, {}};
@@ -8919,7 +8919,7 @@ EOPID D_002B5660 = {0x12, 0x400, {pfnLoad: func_0010BE70}, {}, {}, {}};
 EOPID D_002B5688 = {0x12, 0x400, {pfnLoad: func_0010BEE8}, {}, {cArg: 1}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B56B0
-EOPID D_002B56B0 = {6, 0x24, {pmfGet: {0, -1, {func_001C7A40}}}, {pmfSet: {0, -1, {SelectCoinLootDef}}}, {}, {}};
+EOPID D_002B56B0 = {6, 0x24, {pmfGet: {0, -1, {IdCoinLootDef}}}, {pmfSet: {0, -1, {SelectCoinLootDef}}}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B56D8
 EOPID D_002B56D8 = {6, 0x2002, {ibGet: 4}, {}, {}, {0, -1, {func_001C7B10}}};
@@ -8934,10 +8934,10 @@ EOPID D_002B5728 = {0xf, 0x92, {ibGet: 0x3c80}, {ibSet: 0x3c80}, {ibLoad: 0x3c80
 EOPID D_002B5750 = {2, 0xa2, {ibGet: 0x3e10}, {pmfSet: {0, -1, {SetSwFogHsv}}}, {ibLoad: 0x3e10}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B5778
-EOPID D_002B5778 = {1, 0xa2, {ibGet: 0x3e24}, {pmfSet: {0, -1, {func_0020F2D8}}}, {ibLoad: 0x3e24}, {}};
+EOPID D_002B5778 = {1, 0xa2, {ibGet: 0x3e24}, {pmfSet: {0, -1, {SetSwFogOpacity}}}, {ibLoad: 0x3e24}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B57A0
-EOPID D_002B57A0 = {1, 0xa2, {ibGet: 0x3e20}, {pmfSet: {0, -1, {func_0020F2F8}}}, {ibLoad: 0x3e20}, {}};
+EOPID D_002B57A0 = {1, 0xa2, {ibGet: 0x3e20}, {pmfSet: {0, -1, {SetSwFogBrightness}}}, {ibLoad: 0x3e20}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B57C8
 EOPID D_002B57C8 = {2, 0x2092, {ibGet: 0x3e70}, {ibSet: 0x3e70}, {ibLoad: 0x3e70}, {0, -1, {func_00210978}}};
@@ -8985,7 +8985,7 @@ EOPID D_002B59D0 = {1, 0, {}, {}, {}, {}};
 EOPID D_002B59F8 = {0xa, 0, {}, {}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B5A20
-EOPID D_002B5A20 = {0x2093, 1, {}, {pfnMethod: func_0010BFF8}, {cArg: 3}, {}};
+EOPID D_002B5A20 = {0x2093, 1, {}, {pfnMethod: RefCallSpawnSwHitFx}, {cArg: 3}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B5A48
 EOPID D_002B5A48 = {0x12, 1, {}, {pfnMethod: func_0010C0A8}, {}, {}};
@@ -9240,28 +9240,28 @@ EOPID D_002B6718 = {1, 0x92, {ibGet: 0x134}, {ibSet: 0x134}, {ibLoad: 0x134}, {}
 EOPID D_002B6740 = {0x2002, 0x92, {ibGet: 0x138}, {ibSet: 0x138}, {ibLoad: 0x138}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B6768
-EOPID D_002B6768 = {0x200f, 0x2092, {}, {}, {}, {0, -1, {func_00259A78}}};
+EOPID D_002B6768 = {0x200f, 0x2092, {}, {}, {}, {0, -1, {PmemberHnd}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B6790
-EOPID D_002B6790 = {0, 0x2092, {ibGet: 4}, {ibSet: 4}, {ibLoad: 4}, {0, -1, {func_00259A78}}};
+EOPID D_002B6790 = {0, 0x2092, {ibGet: 4}, {ibSet: 4}, {ibLoad: 4}, {0, -1, {PmemberHnd}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B67B8
-EOPID D_002B67B8 = {1, 0x2092, {ibGet: 8}, {ibSet: 8}, {ibLoad: 8}, {0, -1, {func_00259A78}}};
+EOPID D_002B67B8 = {1, 0x2092, {ibGet: 8}, {ibSet: 8}, {ibLoad: 8}, {0, -1, {PmemberHnd}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B67E0
-EOPID D_002B67E0 = {0, 0x2092, {ibGet: 0xc}, {ibSet: 0xc}, {ibLoad: 0xc}, {0, -1, {func_00259A78}}};
+EOPID D_002B67E0 = {0, 0x2092, {ibGet: 0xc}, {ibSet: 0xc}, {ibLoad: 0xc}, {0, -1, {PmemberHnd}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B6808
-EOPID D_002B6808 = {0x106a, 0x2092, {ibGet: 0x10}, {ibSet: 0x10}, {ibLoad: 0x10}, {0, -1, {func_00259A78}}};
+EOPID D_002B6808 = {0x106a, 0x2092, {ibGet: 0x10}, {ibSet: 0x10}, {ibLoad: 0x10}, {0, -1, {PmemberHnd}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B6830
-EOPID D_002B6830 = {0x10, 0x2092, {ibGet: 0x14}, {ibSet: 0x14}, {ibLoad: 0x14}, {0, -1, {func_00259A78}}};
+EOPID D_002B6830 = {0x10, 0x2092, {ibGet: 0x14}, {ibSet: 0x14}, {ibLoad: 0x14}, {0, -1, {PmemberHnd}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B6858
-EOPID D_002B6858 = {0x2002, 0x2080, {}, {}, {ibLoad: 0x18}, {0, -1, {func_00259A78}}};
+EOPID D_002B6858 = {0x2002, 0x2080, {}, {}, {ibLoad: 0x18}, {0, -1, {PmemberHnd}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B6880
-EOPID D_002B6880 = {0x106c, 0x2092, {ibGet: 0x1c}, {ibSet: 0x1c}, {ibLoad: 0x1c}, {0, -1, {func_00259A78}}};
+EOPID D_002B6880 = {0x106c, 0x2092, {ibGet: 0x1c}, {ibSet: 0x1c}, {ibLoad: 0x1c}, {0, -1, {PmemberHnd}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B68A8
 EOPID D_002B68A8 = {0x12, 0x400, {pfnLoad: RefCallAddStgSwitchClass}, {}, {cArg: 2}, {}};
@@ -9288,10 +9288,10 @@ EOPID D_002B6998 = {0x12, 0x400, {pfnLoad: RefCallInitStgSwitchPreStage}, {}, {}
 EOPID D_002B69C0 = {0x12, 0x400, {pfnLoad: RefCallSetStgSwitchStageHits}, {}, {cArg: 1}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B69E8
-EOPID D_002B69E8 = {6, 0x100, {}, {}, {pmfLoad: {0, -1, {func_001BBA60}}}, {}};
+EOPID D_002B69E8 = {6, 0x100, {}, {}, {pmfLoad: {0, -1, {AddStgActionSelectObject}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B6A10
-EOPID D_002B6A10 = {6, 0x100, {}, {}, {pmfLoad: {0, -1, {func_001BBA90}}}, {}};
+EOPID D_002B6A10 = {6, 0x100, {}, {}, {pmfLoad: {0, -1, {AddStgActionExplodeObject}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B6A38
 EOPID D_002B6A38 = {0x12, 0x400, {pfnLoad: RefCallAddStgActionShake}, {}, {cArg: 1}, {}};
@@ -9303,7 +9303,7 @@ EOPID D_002B6A60 = {0x12, 0x400, {pfnLoad: RefCallAddStgActionRumble}, {}, {cArg
 EOPID D_002B6A88 = {0x12, 0x400, {pfnLoad: RefCallAddStgActionSound}, {}, {cArg: 1}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B6AB0
-EOPID D_002B6AB0 = {6, 0x100, {}, {}, {pmfLoad: {0, -1, {func_001BBB50}}}, {}};
+EOPID D_002B6AB0 = {6, 0x100, {}, {}, {pmfLoad: {0, -1, {AddStgActionSpliceEvent}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B6AD8
 EOPID D_002B6AD8 = {6, 0x100, {}, {}, {pmfLoad: {0, -1, {AddStgActionShow}}}, {}};
@@ -9384,7 +9384,7 @@ EOPID D_002B6E98 = {0x2002, 0x92, {ibGet: 0x118}, {ibSet: 0x118}, {ibLoad: 0x118
 EOPID D_002B6EC0 = {0x2030, 0x100, {}, {}, {pmfLoad: {0, -1, {func_001BEAA8}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B6EE8
-EOPID D_002B6EE8 = {0x2004, 0x100, {}, {}, {pmfLoad: {0, -1, {func_001BEAD0}}}, {}};
+EOPID D_002B6EE8 = {0x2004, 0x100, {}, {}, {pmfLoad: {0, -1, {RtAlo_AddLight}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B6F10
 EOPID D_002B6F10 = {0x12, 0x4001, {}, {pfnMethod: RefCallRtAloShow}, {}, {}};
@@ -9420,28 +9420,28 @@ EOPID D_002B7078 = {0x12, 0x401, {pfnLoad: RefCallAttachPtAddRsmg}, {pfnMethod: 
 EOPID D_002B70A0 = {0x12, 0x401, {pfnLoad: RefCallAttachPtAddTaskStateRequest}, {pfnMethod: RefCallAttachPtAddTaskStateRequest}, {cArg: 2}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B70C8
-EOPID D_002B70C8 = {0x200f, 0x2092, {}, {}, {}, {0, -1, {func_00259A38}}};
+EOPID D_002B70C8 = {0x200f, 0x2092, {}, {}, {}, {0, -1, {PmemberAttachPt}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B70F0
-EOPID D_002B70F0 = {0, 0x2092, {ibGet: 4}, {ibSet: 4}, {ibLoad: 4}, {0, -1, {func_00259A38}}};
+EOPID D_002B70F0 = {0, 0x2092, {ibGet: 4}, {ibSet: 4}, {ibLoad: 4}, {0, -1, {PmemberAttachPt}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B7118
-EOPID D_002B7118 = {1, 0x2092, {ibGet: 8}, {ibSet: 8}, {ibLoad: 8}, {0, -1, {func_00259A38}}};
+EOPID D_002B7118 = {1, 0x2092, {ibGet: 8}, {ibSet: 8}, {ibLoad: 8}, {0, -1, {PmemberAttachPt}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B7140
-EOPID D_002B7140 = {0, 0x2092, {ibGet: 0xc}, {ibSet: 0xc}, {ibLoad: 0xc}, {0, -1, {func_00259A38}}};
+EOPID D_002B7140 = {0, 0x2092, {ibGet: 0xc}, {ibSet: 0xc}, {ibLoad: 0xc}, {0, -1, {PmemberAttachPt}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B7168
-EOPID D_002B7168 = {0x106a, 0x2092, {ibGet: 0x10}, {ibSet: 0x10}, {ibLoad: 0x10}, {0, -1, {func_00259A38}}};
+EOPID D_002B7168 = {0x106a, 0x2092, {ibGet: 0x10}, {ibSet: 0x10}, {ibLoad: 0x10}, {0, -1, {PmemberAttachPt}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B7190
-EOPID D_002B7190 = {0x10, 0x2092, {ibGet: 0x14}, {ibSet: 0x14}, {ibLoad: 0x14}, {0, -1, {func_00259A38}}};
+EOPID D_002B7190 = {0x10, 0x2092, {ibGet: 0x14}, {ibSet: 0x14}, {ibLoad: 0x14}, {0, -1, {PmemberAttachPt}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B71B8
-EOPID D_002B71B8 = {0x2002, 0x2080, {}, {}, {ibLoad: 0x18}, {0, -1, {func_00259A38}}};
+EOPID D_002B71B8 = {0x2002, 0x2080, {}, {}, {ibLoad: 0x18}, {0, -1, {PmemberAttachPt}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B71E0
-EOPID D_002B71E0 = {0x106c, 0x2092, {ibGet: 0x1c}, {ibSet: 0x1c}, {ibLoad: 0x1c}, {0, -1, {func_00259A38}}};
+EOPID D_002B71E0 = {0x106c, 0x2092, {ibGet: 0x1c}, {ibSet: 0x1c}, {ibLoad: 0x1c}, {0, -1, {PmemberAttachPt}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B7208
 EOPID D_002B7208 = {0x2030, 0x92, {ibGet: 0x180}, {ibSet: 0x180}, {ibLoad: 0x180}, {}};
@@ -9732,34 +9732,34 @@ EOPID D_002B80B8 = {0x12, 1, {}, {pfnMethod: RefCallLockLeaseOfPlo}, {cArg: 1}, 
 EOPID D_002B80E0 = {0x12, 1, {}, {pfnMethod: RefCallUnlockLeaseOfPlo}, {cArg: 1}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B8108
-EOPID D_002B8108 = {0xa002, 4, {pmfGet: {0, -1, {func_001CB360}}}, {}, {}, {}};
+EOPID D_002B8108 = {0xa002, 4, {pmfGet: {0, -1, {RefClonePoolLeasedObjects}}}, {}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B8130
 EOPID D_002B8130 = {0x2003, 0x92, {ibGet: 0x15c}, {ibSet: 0x15c}, {ibLoad: 0x15c}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B8158
-EOPID D_002B8158 = {0x200f, 0x2092, {}, {}, {}, {0, -1, {func_00259A48}}};
+EOPID D_002B8158 = {0x200f, 0x2092, {}, {}, {}, {0, -1, {PmemberAttachZone}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B8180
-EOPID D_002B8180 = {0, 0x2092, {ibGet: 4}, {ibSet: 4}, {ibLoad: 4}, {0, -1, {func_00259A48}}};
+EOPID D_002B8180 = {0, 0x2092, {ibGet: 4}, {ibSet: 4}, {ibLoad: 4}, {0, -1, {PmemberAttachZone}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B81A8
-EOPID D_002B81A8 = {1, 0x2092, {ibGet: 8}, {ibSet: 8}, {ibLoad: 8}, {0, -1, {func_00259A48}}};
+EOPID D_002B81A8 = {1, 0x2092, {ibGet: 8}, {ibSet: 8}, {ibLoad: 8}, {0, -1, {PmemberAttachZone}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B81D0
-EOPID D_002B81D0 = {0, 0x2092, {ibGet: 0xc}, {ibSet: 0xc}, {ibLoad: 0xc}, {0, -1, {func_00259A48}}};
+EOPID D_002B81D0 = {0, 0x2092, {ibGet: 0xc}, {ibSet: 0xc}, {ibLoad: 0xc}, {0, -1, {PmemberAttachZone}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B81F8
-EOPID D_002B81F8 = {0x106a, 0x2092, {ibGet: 0x10}, {ibSet: 0x10}, {ibLoad: 0x10}, {0, -1, {func_00259A48}}};
+EOPID D_002B81F8 = {0x106a, 0x2092, {ibGet: 0x10}, {ibSet: 0x10}, {ibLoad: 0x10}, {0, -1, {PmemberAttachZone}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B8220
-EOPID D_002B8220 = {0x10, 0x2092, {ibGet: 0x14}, {ibSet: 0x14}, {ibLoad: 0x14}, {0, -1, {func_00259A48}}};
+EOPID D_002B8220 = {0x10, 0x2092, {ibGet: 0x14}, {ibSet: 0x14}, {ibLoad: 0x14}, {0, -1, {PmemberAttachZone}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B8248
-EOPID D_002B8248 = {0x2002, 0x2080, {}, {}, {ibLoad: 0x18}, {0, -1, {func_00259A48}}};
+EOPID D_002B8248 = {0x2002, 0x2080, {}, {}, {ibLoad: 0x18}, {0, -1, {PmemberAttachZone}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B8270
-EOPID D_002B8270 = {0x106c, 0x2092, {ibGet: 0x1c}, {ibSet: 0x1c}, {ibLoad: 0x1c}, {0, -1, {func_00259A48}}};
+EOPID D_002B8270 = {0x106c, 0x2092, {ibGet: 0x1c}, {ibSet: 0x1c}, {ibLoad: 0x1c}, {0, -1, {PmemberAttachZone}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B8298
 EOPID D_002B8298 = {1, 0x82, {ibGet: 0x50}, {}, {ibLoad: 0x50}, {}};
@@ -9813,19 +9813,19 @@ EOPID D_002B84F0 = {0x10, 0x92, {ibGet: 0x110}, {ibSet: 0x110}, {ibLoad: 0x110},
 EOPID D_002B8518 = {0x12, 1, {}, {pfnMethod: RefCallStartWipe}, {cArg: 2}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B8540
-EOPID D_002B8540 = {0x2002, 0x120, {}, {pmfSet: {0, -1, {func_001E7930}}}, {pmfLoad: {0, -1, {func_001E7930}}}, {}};
+EOPID D_002B8540 = {0x2002, 0x120, {}, {pmfSet: {0, -1, {SetCrvRopeStart}}}, {pmfLoad: {0, -1, {SetCrvRopeStart}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B8568
-EOPID D_002B8568 = {0x2002, 0x120, {}, {pmfSet: {0, -1, {func_001E7968}}}, {pmfLoad: {0, -1, {func_001E7968}}}, {}};
+EOPID D_002B8568 = {0x2002, 0x120, {}, {pmfSet: {0, -1, {SetCrvRopeEnd}}}, {pmfLoad: {0, -1, {SetCrvRopeEnd}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B8590
-EOPID D_002B8590 = {1, 0x124, {pmfGet: {0, -1, {func_001E79A0}}}, {pmfSet: {0, -1, {SetCrvRopeLength}}}, {pmfLoad: {0, -1, {SetCrvRopeLength}}}, {}};
+EOPID D_002B8590 = {1, 0x124, {pmfGet: {0, -1, {SEndCrvAttachment}}}, {pmfSet: {0, -1, {SetCrvRopeLength}}}, {pmfLoad: {0, -1, {SetCrvRopeLength}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B85B8
 EOPID D_002B85B8 = {2, 0x2092, {}, {}, {}, {0, -1, {PattachCrv}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B85E0
-EOPID D_002B85E0 = {0x104b, 0x124, {pmfGet: {0, -1, {func_001E7FF0}}}, {pmfSet: {0, -1, {SetCrvRopeMode}}}, {pmfLoad: {0, -1, {SetCrvRopeMode}}}, {}};
+EOPID D_002B85E0 = {0x104b, 0x124, {pmfGet: {0, -1, {GetCrvRopeMode}}}, {pmfSet: {0, -1, {SetCrvRopeMode}}}, {pmfLoad: {0, -1, {SetCrvRopeMode}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B8608
 EOPID D_002B8608 = {1, 0x2092, {ibGet: 0x64}, {ibSet: 0x64}, {ibLoad: 0x64}, {0, -1, {PattachCrv}}};
@@ -9861,16 +9861,16 @@ EOPID D_002B8770 = {1, 0x2092, {ibGet: 0x88}, {ibSet: 0x88}, {ibLoad: 0x88}, {0,
 EOPID D_002B8798 = {2, 1, {}, {pfnMethod: RefCallPosClosestOnCrv}, {cArg: 1}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B87C0
-EOPID D_002B87C0 = {1, 0x24, {pmfGet: {0, -1, {func_001F87A0}}}, {pmfSet: {0, -1, {func_001F87C8}}}, {}, {}};
+EOPID D_002B87C0 = {1, 0x24, {pmfGet: {0, -1, {GetXfRefLimitLo}}}, {pmfSet: {0, -1, {SetXfRefLimitLo}}}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B87E8
-EOPID D_002B87E8 = {1, 0x24, {pmfGet: {0, -1, {func_001F8808}}}, {pmfSet: {0, -1, {func_001F8830}}}, {}, {}};
+EOPID D_002B87E8 = {1, 0x24, {pmfGet: {0, -1, {GetXfRefLimitHi}}}, {pmfSet: {0, -1, {SetXfRefLimitHi}}}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B8810
 EOPID D_002B8810 = {1, 0x24, {pmfGet: {0, -1, {func_001F8870}}}, {pmfSet: {0, -1, {func_001F8898}}}, {}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B8838
-EOPID D_002B8838 = {1, 0x2012, {ibGet: 0xa8}, {ibSet: 0xa8}, {}, {0, -1, {func_001F88D8}}};
+EOPID D_002B8838 = {1, 0x2012, {ibGet: 0xa8}, {ibSet: 0xa8}, {}, {0, -1, {XfRef_Wake}}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B8860
 EOPID D_002B8860 = {0x12, 1, {}, {pfnMethod: RefCallXfRefSetGoalPointWorld}, {cArg: 3}, {}};
@@ -10317,10 +10317,10 @@ EOPID D_002B9F30 = {0xe, 0x92, {ibGet: 0x2a8}, {ibSet: 0x2a8}, {ibLoad: 0x2a8}, 
 EOPID D_002B9F58 = {0x12, 0x400, {pfnLoad: RefChaser_SetStateAnim}, {}, {cArg: 3}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B9F80
-EOPID D_002B9F80 = {1, 0x100, {}, {}, {pmfLoad: {0, -1, {func_001813C0}}}, {}};
+EOPID D_002B9F80 = {1, 0x100, {}, {}, {pmfLoad: {0, -1, {Chaser_SetTurnSmp}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B9FA8
-EOPID D_002B9FA8 = {1, 0x100, {}, {}, {pmfLoad: {0, -1, {func_001813F0}}}, {}};
+EOPID D_002B9FA8 = {1, 0x100, {}, {}, {pmfLoad: {0, -1, {Chaser_SetSpeedGain}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2B9FD0
 EOPID D_002B9FD0 = {0x2011, 0x92, {ibGet: 0x1d0}, {ibSet: 0x1d0}, {ibLoad: 0x1d0}, {}};
@@ -10530,8 +10530,8 @@ EOPID D_002BAA48 = {0x106c, 0x92, {ibGet: 0xe0}, {ibSet: 0xe0}, {ibLoad: 0xe0}, 
 EOPID D_002BAA70 = {0x106e, 0x92, {ibGet: 0x120}, {ibSet: 0x120}, {ibLoad: 0x120}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2BAA98
-EOPID D_002BAA98 = {0x2002, 0x100, {}, {}, {pmfLoad: {0, -1, {func_001C20E8}}}, {}};
+EOPID D_002BAA98 = {0x2002, 0x100, {}, {}, {pmfLoad: {0, -1, {AddPzlinkTarget}}}, {}};
 
 // data-ok: typed from RefGetPeopid, RefSetPeopid: 0X2BAAC0
-EOPID D_002BAAC0 = {2, 0x100, {}, {}, {pmfLoad: {0, -1, {func_001C2148}}}, {}};
+EOPID D_002BAAC0 = {2, 0x100, {}, {}, {pmfLoad: {0, -1, {AddPzlinkTargetPos}}}, {}};
 #endif

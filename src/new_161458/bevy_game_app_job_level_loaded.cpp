@@ -28,9 +28,9 @@ void SetSwCurrentJob(SW *psw, JOB *pjob);
 void SetSwCurrentTask(SW *psw, TASK *ptask);
 void SetSwRestartTask(SW *psw, TASK *ptask);
 void StartJob(JOB *);
-SAVEPATH *func_00143AF0(JT *self, int idLoot);
-void func_00165280(JOBMGR *);
-void func_001AB630(SAVE *);
+SAVEPATH *SaveJtBootyLoot(JT *self, int idLoot);
+void ApplySavedTaskStates(JOBMGR *);
+void CompleteSaveScan(SAVE *);
 }
 static inline float GetSaveFloat(void *root, void *path)
 {
@@ -46,7 +46,7 @@ extern "C" void bevy_game_app_job_level_loaded(JOBMGR *pjobmgr, int msg, void *a
             for (int index = 0; index < cjt; index++) {
                 JT *pjt = apjt[index];
                 if (pjt->plootHeld != 0)
-                    func_00143AF0(pjt, LootId(pjt->plootHeld));
+                    SaveJtBootyLoot(pjt, LootId(pjt->plootHeld));
             }
         }
         break;
@@ -58,7 +58,7 @@ extern "C" void bevy_game_app_job_level_loaded(JOBMGR *pjobmgr, int msg, void *a
             ApplyPendingSave();
         }
 #ifndef VERSION_EU /* PAL does this from LoadSwFromBrx */
-        func_001AB630(&g_save);
+        CompleteSaveScan(&g_save);
         if (IEpisodeCurrent() == 0 && g_save.state == 6 && g_save.pslotCur == 0 && g_save.pslotNewest != 0) {
             if (GetSaveFloat(g_sw.psavepathDt, &g_savedata) == 0.0f) {
                 if (GetSaveFloat(g_sw.psavepathDt, g_save.pslotNewest) != 0.0f)
@@ -68,7 +68,7 @@ extern "C" void bevy_game_app_job_level_loaded(JOBMGR *pjobmgr, int msg, void *a
 #endif
         break;
     case 4:
-        func_00165280(pjobmgr);
+        ApplySavedTaskStates(pjobmgr);
         break;
     case 5: {
 #ifdef VERSION_EU

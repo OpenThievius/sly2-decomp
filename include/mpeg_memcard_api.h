@@ -4,7 +4,7 @@
 #define SLY2_MPEG_MEMCARD_API_H
 
 extern "C" {
-void func_001B9880(void *pmurray);
+void StartMurrayCarryThrow(void *pmurray);
 }
 
 #endif

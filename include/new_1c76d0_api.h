@@ -6,7 +6,7 @@
 struct COIN;
 
 extern "C" {
-void func_001C7A08(struct COIN *coin);
+void ClearCoinLootDef(struct COIN *coin);
 }
 
 #endif

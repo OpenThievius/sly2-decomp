@@ -76,7 +76,7 @@ static inline QW NormalizeOrFallback(QW vector, const QW &gfallback)
 
 /* tilts the heading matrix to the ground: drops the three points apos (local) on the surface under them, plm the reach along the up axis,
    and rotates the matrix by at most D_002C3CE8 toward the plane through them, D_002C3CE4 times */
-extern "C" void func_00205910(STEP *step, LM *plm, int cpos, QW *apos)
+extern "C" void AlignStepToGround(STEP *step, LM *plm, int cpos, QW *apos)
 {
     MATRIX4 mat;
     MATRIX4 matOriginal;
@@ -174,6 +174,6 @@ void guard__static_initialization_and_destruction_0(s32 initialize, s32 priority
     }
 }
 
-extern "C" void func_00205E50(void) {
+extern "C" void StaticCtor_00205e50(void) {
     guard__static_initialization_and_destruction_0(1, 0xFFFF);
 }

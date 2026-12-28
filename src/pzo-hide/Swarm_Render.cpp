@@ -9,7 +9,7 @@ extern "C" {
 extern QW g_2a2dc0;
 struct SO;
 void RenderSoSelf(SO *pso);
-void func_001A5EE8(LO *, MATRIX4 *, float, float);
+void ApplyLoWorldMatrix(LO *, MATRIX4 *, float, float);
 MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW, QW);
 MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
 QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
@@ -55,7 +55,7 @@ extern "C" void Swarm_Render(SWARM *pswarm)
             matWorld.mat[0][3] = 0.0f;
             pmat->mat[3][3] = 1.0f;
             LO *plo = pswarm->ploRender;
-            func_001A5EE8(plo, pmat, 1.0f, 1.0f);
+            ApplyLoWorldMatrix(plo, pmat, 1.0f, 1.0f);
         }
     }
 }

@@ -25,7 +25,7 @@ extern u32 B_0044EF80[32];
 extern int D_002C5A60;
 void _set_sreg();
 void func_0023AAB8();
-int func_0023B028(int channel);
+int HandleSifDmaInterrupt(int channel);
 
 void func_0023AAF0(void)
 {
@@ -63,7 +63,7 @@ void func_0023AAF0(void)
         EE_REGISTER(volatile u32, 0x1000E010) = 0x20;
     if (!(EE_REGISTER(volatile u32, 0x1000C000) & 0x100))
         sceSifSetDChain();
-    B_0044EDD4 = AddDmacHandler(5, func_0023B028, 0);
+    B_0044EDD4 = AddDmacHandler(5, HandleSifDmaInterrupt, 0);
     func_00235248(5);
     registerValue = sceSifGetReg(0x80000000);
     B_0044EDD8.registerValue = registerValue;

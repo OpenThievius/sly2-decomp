@@ -2,7 +2,7 @@
 #include "types.h"
 #include "cmpeg.h"
 extern "C" unsigned int GetFreeHeapBytes(int);
-extern "C" MOVIESUBTITLE *func_001B2820(MOVIE *);
+extern "C" MOVIESUBTITLE *PsubtitleFromMovie(MOVIE *);
 
 /* where the parts of the movie buffer (CMpeg::pbBuffer) are */
 #define MOVIE_BUFFER_SIZE 0x41FC00
@@ -18,7 +18,7 @@ extern "C" int FPlayQueuedMovies(CMpeg *mpeg)
     }
     for (int index = 0; index < mpeg->cmovie; index++) {
         MOVIE *movie = &mpeg->amovie[index];
-        mpeg->psubtitle = func_001B2820(movie);
+        mpeg->psubtitle = PsubtitleFromMovie(movie);
         do {
             mpeg->Execute(movie);
         } while (mpeg->fSkippable != 0);

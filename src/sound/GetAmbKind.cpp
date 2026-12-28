@@ -6,7 +6,7 @@ extern "C" SNDSYSTEM g_sndsystem;
 
 extern "C" int GetAmbKind(AMB *pamb)
 {
-    s32 *pkind = func_001FD028(&g_sndsystem, pamb->sfxid);
+    s32 *pkind = PsndbankFromImap(&g_sndsystem, pamb->sfxid);
     int kind = -1;
     if (pkind)
         kind = *pkind;

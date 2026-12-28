@@ -217,7 +217,7 @@ void bsp__static_initialization_and_destruction_0(s32 initialize, s32 priority) 
 
 extern "C" {
 
-void func_001195C0(void) {
+void bsp__static_initialization_and_destruction_0_thunk(void) {
     bsp__static_initialization_and_destruction_0(1, 0xFFFF);
 }
 }

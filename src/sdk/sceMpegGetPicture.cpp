@@ -2,7 +2,7 @@
 #include "types.h"
 #include "ee.h"
 #include "mpeg.h"
-extern "C" int func_0024ACD8(MPEGHANDLE *handle);
+extern "C" int DecodeMpegPictureLoop(MPEGHANDLE *handle);
 extern "C" int sceMpegGetPicture(MPEGHANDLE *handle, unsigned destination, unsigned size) {
     MPEGDEC *state = handle->state;
     state->usePictureDecode = 1;
@@ -10,5 +10,5 @@ extern "C" int sceMpegGetPicture(MPEGHANDLE *handle, unsigned destination, unsig
     state->strideStep = size;
     state->strideSelect = 0;
     state->field_0xF0 = 0;
-    return func_0024ACD8(handle);
+    return DecodeMpegPictureLoop(handle);
 }

@@ -27,17 +27,17 @@ below are relative to `src/`. A new entry needs its function checked against the
 | `BeginFontDraw` `0x15F220`<br>`font/BeginFontDraw.cpp` | The scissor's left edge scales `left` by 0.8; the right edge divides `left` by 640 and scales only the width by 0.8. | A text box's clip rectangle ends about 0.8 x `left` pixels short of its right side. | High |
 | `CFont::PushScaling` `0x15F078`<br>`font/PushScaling__5CFontff.cpp` | Saves the x scale as both x and y; `PopFontScale` restores y from it. | After a push and pop the font's vertical scale equals its horizontal one, visible when they differed. | High |
 | `UpdateBinocHud` `0x19DA78`<br>`cnvo-steppipe/bevy_player_p15_binoc_default_file.cpp` | Remembers the focus *kind* from one frame to the next, then tests it as if it were the previous focus *mode*. | While the mode is 4 and the kind is not, the label `0x353` is restarted every frame; it can also fail to stop. | Medium |
-| `func_00227940` `0x227940`<br>`new_2271f8/new_2271f8_227940.cpp` | For each flag set, `sprintf`s the character to the start of the buffer instead of appending. | Only the last flag's character survives. Harmless if only one flag is ever set. | Low |
+| `FormatSubtitleGrf` `0x227940`<br>`new_2271f8/new_2271f8_227940.cpp` | For each flag set, `sprintf`s the character to the start of the buffer instead of appending. | Only the last flag's character survives. Harmless if only one flag is ever set. | Low |
 
 ### Effects, animation and physics
 
 | Function | What it does, and why it looks wrong | Likely effect | Confidence |
 | :--- | :--- | :--- | :--- |
 | `MoveEffectsAndBounds` `0x1CDF88`<br>`rip/MoveEffectsAndBounds.cpp` | Subtracts the margin from the greatest corner of the box as from the least one. | With a non-zero margin the bounds shift instead of growing, so effects near the upper side can be culled early. | High |
-| `func_001801B8` `0x1801B8`<br>`new_1800d8/fun_001801b8.cpp` | Multiplies a matrix that nothing has set and passes the result to the object's orientation setter (vtable slot 30). | A turning object of this class gets an orientation built from stack leftovers. | High |
-| `func_0017BFF8` `0x17BFF8`<br>`hide-puffer/fun_0017bff8.cpp` | The reference point for "closest point on each clipped segment" is never set. | The guard keeps the point closest to a leftover value, not to the intended place. | High |
+| `SoHitTurner_Update` `0x1801B8`<br>`new_1800d8/SoHitTurner_Update.cpp` | Multiplies a matrix that nothing has set and passes the result to the object's orientation setter (vtable slot 30). | A turning object of this class gets an orientation built from stack leftovers. | High |
+| `GoalAlertStand_PosFindStand` `0x17BFF8`<br>`hide-puffer/GoalAlertStand_PosFindStand.cpp` | The reference point for "closest point on each clipped segment" is never set. | The guard keeps the point closest to a leftover value, not to the intended place. | High |
 | `SetAttachSubstate` `0x192BD8`<br>`new_190c58/SetAttachSubstate.cpp` | For attach kind 3, evaluates the curve's tangent and never uses it; normalizes a vector of which only z is set. | Which way the player faces along the curve (`fReverse`) depends on stack contents. | High |
-| `func_001F4CA0` `0x1F4CA0`, `func_00231220` `0x231220`<br>`so-po/fun_001f4ca0.cpp`, `alo-lo/InitXfm_file.cpp` | When re-pointing a copied transform, the `ptMax` case assigns `ptMin`. Twice, in two copies of the code. | The copy's `ptMin` points at its maximum and `ptMax` still points into the source object. | High |
+| `RemapSoXfRef` `0x1F4CA0`, `CloneXfmXfRef` `0x231220`<br>`so-po/RemapSoXfRef.cpp`, `alo-lo/InitXfm_file.cpp` | When re-pointing a copied transform, the `ptMax` case assigns `ptMin`. Twice, in two copies of the code. | The copy's `ptMin` points at its maximum and `ptMax` still points into the source object. | High |
 | `UpdateRopeSimFree` `0x1E8378`<br>`new_1e7a28/UpdateRopeSimFree.cpp` | In mode 3, stores each middle node's interval length where the running length belongs; the recompute that would correct it is skipped in this mode. The last node gets the running length. | The rope curve's parameter values are wrong between its ends. | Medium |
 | `EvaluateAcpbl` `0x138970`<br>`blend/FillBlAmrsg_file.cpp` | For a weighted blend entry with no curve, writes the rest position and zero velocity into the running sums, not into the entry's values, then adds the entry's stale or unset values. | A wrong or jittering position when such an entry takes part in a blend. | High |
 | `Swarm_Update` `0x181F60`<br>`pzo-hide/Swarm_Update.cpp` | Integrates the roll spring's velocity into `offset` instead of `roll`. | A rider never rolls from this spring, and its offset drifts by the roll's velocity. | High |
@@ -78,7 +78,7 @@ No check was made that shipped levels reach any of these.
 | :--- | :--- | :--- |
 | `AddStgSwitchStage` `0x1BB950` (`mpeg-memcard/AddStgSwitchStage.cpp`) | Accepts 32 stages, but `LoadStgSwitchFromBrx` allocates 32 nodes and starts the list at the second: the 32nd stage is one past the end. | High |
 | `BuildCrvExcludedRanges` `0x1E9C88` (`new_1e7a28/RemeasureRopeSim_file.cpp`) | Collects up to 64 ranges and copies all into an array of 16. | High |
-| `func_001856C0` `0x1856C0`, `func_00185A80` `0x185A80` (`new_184f98/`) | The first appends planes with no bound to a list of 8; the second sizes its work arrays for 6. | High |
+| `Spire_AddEdgePlanes` `0x1856C0`, `PosPushOutOfPlanes` `0x185A80` (`new_184f98/`) | The first appends planes with no bound to a list of 8; the second sizes its work arrays for 6. | High |
 | `Obstacle_SetConvexHull` `0x1BDBF0`, `MergeObstacles` `0x1BDE80` (`mpeg-memcard/Obstacle_Init_file.cpp`) | The hull is built in 128 points, and the merge passes the total point count of all obstacles unchecked. The sort under it also compares x only. | Medium |
 | `ClsgMergeAlsg` `0x14C9F8` (`clip/ClsgMergeAlsg.cpp`) | Tests for overflow after writing: one segment can be written past the scratch buffer. | High |
 | `CobstacleFindPathzoneBox` `0x1C1700` (`new_1c0920/LoadSwPzgraphFromBrx_file.cpp`) | Can store `max + 1` entries, while callers size their arrays to `max`. | High |
@@ -99,7 +99,7 @@ No check was made that shipped levels reach any of these.
 | `func_001430C8` `0x1430C8` (`new_13f888/fun_001430c8.cpp`) | With no look target and look kind 1 or 2, the quadrant is unset. | Medium |
 | `SetSoImpactKind` `0x1F7A68` (`so-sm/so_sm_1f77c0.cpp`) | For an impact kind outside 0 to 3, the flags and damage written to the shapes are unset. | Medium |
 | `ChooseSpawnPosition` `0x15A808` (`dzg-emitter/InitEmitb_file.cpp`) | A mesh emitter with no faces uses an unset face pointer. | High |
-| `func_0012C768` `0x12C768` (`new_12ae28/fun_0012c768.cpp`), and `bevy_anim_keys_axis_segment` | With no keys, the key index is unset but still used for any axis that has a table. | Medium |
+| `SetAcrblAxisXfSegment` `0x12C768` (`new_12ae28/SetAcrblAxisXfSegment.cpp`), and `bevy_anim_keys_axis_segment` | With no keys, the key index is unset but still used for any axis that has a table. | Medium |
 | `DrawFade` `0x15DD48` (`emitter-font/InitFade_file.cpp`) | At or past the end of all three legs, the colours and divisor are unset; `UpdateFade` normally removes the fade first. | Medium |
 | `SpawnSwHitFx` `0x156B98` (`new_1569b8/SpawnSwHitFx_file.cpp`) | A kind other than 0 or 1 spawns from an unset definition. | Medium |
 | `PgoalConstruct` `0x1EF138` (`shdanim-sm/GoalStack_Init_file.cpp`) | An unknown goal kind returns the unset third argument. | Medium |
@@ -112,4 +112,4 @@ No check was made that shipped levels reach any of these.
 | :--- | :--- | :--- |
 | `JobMenu_BuildList` `0x1DCED8` (`game-stepguard/JobMenu_BuildList.cpp`) | Clears the rows with a `memset` of 0 bytes; the count is reset anyway. | High |
 | `LoadMemoryCardSaveSlots` `0x1ABA10` (`memcard/LoadMemoryCardSaveSlots.cpp`) | Drops each `ReadSaveSlot` result, so the loop's error test never changes and the slots count as read. An empty slot also returns an error, so using it unchanged would be wrong too. | Low |
-| `func_00167E58` `0x167E58` (`new_167320/LoadGlobsetBndTreeFromBrx_file.cpp`) | Packs the second row of pixels with the first row's alpha bit. | Low |
+| `ReadbackRelitColors` `0x167E58` (`new_167320/LoadGlobsetBndTreeFromBrx_file.cpp`) | Packs the second row of pixels with the first row's alpha bit. | Low |

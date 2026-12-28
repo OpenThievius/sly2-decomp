@@ -7,7 +7,7 @@ struct JMP;
 extern "C" int bevy_player_p15_binoc_active(JT *pjt);
 extern "C" int FJmpAllowsGadget(JMP *pjmp, int gadget);
 extern "C" int FAttachAllowsGadget(ATTACH *pattach, int gadget);
-extern "C" int func_0019EEF0(JTPIPE *ppipe, int gadget);
+extern "C" int FPipeAllowsGadget(JTPIPE *ppipe, int gadget);
 extern "C" int FActiveCplcy(void *);
 extern "C" int FCanLease(int lease);
 extern "C" int FGadgetObjActive(GADGETOBJ *pgadget);
@@ -44,7 +44,7 @@ extern "C" int FJtAllowsGadget(SLY *psly, int gadget)
             return 0;
         break;
     case 8:
-        if (!func_0019EEF0((JTPIPE *)psly->PvPipe(), gadget))
+        if (!FPipeAllowsGadget((JTPIPE *)psly->PvPipe(), gadget))
             return 0;
         break;
     case 3:

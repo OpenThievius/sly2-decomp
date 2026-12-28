@@ -4,7 +4,7 @@
 #include "sw.h"
 #include "blot.h"
 
-extern "C" s32 func_002121C8(BLOT *);
+extern "C" s32 FBlotNotShowing(BLOT *);
 extern "C" void UpdateBlotMovie(BLOT *);
 extern "C" s32 CGc_FFindScreen(void *);
 extern "C" s32 FJoyButtonPressed(JOY *joy, s32 mask);
@@ -18,7 +18,7 @@ extern "C" SW g_sw;
 extern "C" s32 g_2dd318;
 
 extern "C" void bevy_jobs_restart_current(RESTARTBLOT *blot) {
-    if (func_002121C8(blot) != 0)
+    if (FBlotNotShowing(blot) != 0)
         return;
     UpdateBlotMovie(blot);
     if (blot->blots == BLOT_STATE_VISIBLE && g_2dded0.tReal - blot->time > 0.5f && CGc_FFindScreen(g_memcardmenu) == 0

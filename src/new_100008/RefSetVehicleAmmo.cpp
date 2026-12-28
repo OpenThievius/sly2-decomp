@@ -5,7 +5,7 @@
 struct BASIC;
 extern "C" const ARGTYPES<2> RO_002A40E0;
 struct VEHICLE;
-extern "C" void func_001D4D18(struct VEHICLE *vehicle, s32 index, s32 cammo);
+extern "C" void SetVehicleAmmo(struct VEHICLE *vehicle, s32 index, s32 cammo);
 
 extern "C" CRef RefSetVehicleAmmo(BASIC *object, int count, CRef *args)
 {
@@ -15,6 +15,6 @@ extern "C" CRef RefSetVehicleAmmo(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(2, args, &aotyp, &index, &ammo);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_001D4D18((VEHICLE *)object, index, ammo);
+    SetVehicleAmmo((VEHICLE *)object, index, ammo);
     return ref;
 }

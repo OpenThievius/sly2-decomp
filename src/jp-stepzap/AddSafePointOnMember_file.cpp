@@ -33,7 +33,7 @@ extern "C" void AddSafePointOnGeom(void *plist, GEOM *pgeom, QW pos);
 
 extern "C" void AddSafePointOnMember(float, void *, void *);
 
-extern "C" void func_001942F0(ATTACH *pattach);
+extern "C" void AddAttachSafePoint(ATTACH *pattach);
 
 extern "C" void UpdateJtPipeLook(JTPIPE *pjtpipe);
 
@@ -63,7 +63,7 @@ extern "C" void UpdateJtSafePoints(SLY *self)
         break;
     }
     case 7:
-        func_001942F0((ATTACH *)self->PvAttach());
+        AddAttachSafePoint((ATTACH *)self->PvAttach());
         break;
     case 8:
         UpdateJtPipeLook((JTPIPE *)self->PvPipe());

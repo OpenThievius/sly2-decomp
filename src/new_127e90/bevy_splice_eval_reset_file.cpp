@@ -160,7 +160,7 @@ void SweepVarbs(void);
 void SweepPairs(void);
 void SweepProcs(void);
 void SweepSidebags(void);
-void func_00257C18(void);
+void SweepMethodNodes(void);
 extern CFrame *B_002DD2AC;
 extern SIDEBAG *B_002DD2CC;
 #ifdef __mips__
@@ -250,7 +250,7 @@ extern "C" void CGc_Collect(Gc *gc)
     SweepPairs();
     SweepProcs();
     SweepSidebags();
-    func_00257C18();
+    SweepMethodNodes();
     CStackFrame_Destructor(&frame, 2);
 }
 

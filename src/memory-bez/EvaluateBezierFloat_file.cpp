@@ -160,7 +160,7 @@ void bez__static_initialization_and_destruction_0(s32 fInit, s32 priority) {
 
 extern "C" {
 
-void func_00117788(void) {
+void bez__static_initialization_and_destruction_0_thunk(void) {
     bez__static_initialization_and_destruction_0(1, 0xFFFF);
 }
 }

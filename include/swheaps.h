@@ -107,7 +107,7 @@
     SWHEAPS_MAX(SWHEAPS_MAX(SWHEAPS_MAX(SWHEAPS_SIZE(struct ACT1), SWHEAPS_SIZE(struct ACT2)), \
                             SWHEAPS_MAX(SWHEAPS_SIZE(struct ACT4), SWHEAPS_SIZE(struct ACT9))), \
                 SWHEAPS_MAX(SWHEAPS_SIZE(struct ACTVAL), SWHEAPS_SIZE(struct ACTASEG)))
-/* SW::field_0x3DC4: func_0012CE50 allocates the part links ApplyAseg hangs on a handle */
+/* SW::field_0x3DC4: PvAllocSwPartLink allocates the part links ApplyAseg hangs on a handle */
 #define PARTLINK_SIZE SWHEAPS_SIZE(struct PARTLINK)
 /* SW::slotheapSma and dlSma (the same note as ASEGA on the DLE at 0x1C) */
 #define SMA_SIZE SWHEAPS_SIZE(struct SMA)

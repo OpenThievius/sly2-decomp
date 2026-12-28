@@ -2,5 +2,5 @@
 // Typed by hand (make_data_files.py keeps this file)
 // Retail .rodata 0X2A7758-0X2A775C, listed in config/us/data_files.tsv (link_image.py links it at its address and checks the bytes).
 
-// data-ok: typed from func_001C6BD0, retail's bytes at 0X2A7758
+// data-ok: typed from LaunchDprize, retail's bytes at 0X2A7758
 extern const float g_2a7758 = 3.4028235e+38f;

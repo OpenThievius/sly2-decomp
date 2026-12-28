@@ -3,7 +3,7 @@
 // Retail .data 0X2BCD00-0X2BD260: the gadget table, 0x2B rows of GADGETDEF (include/shopmenu.h, 0x20 bytes). Splat cut it at 0X2BCD04
 // (piece data/game-stepguard) because ShopMenu_UpdateBlot reads the `type` column through %hi/%lo(D_002BCD04); row 0 starts at
 // 0X2BCD00, the last word of piece data/new_13f888. Readers, all indexing it as 0x20-byte rows from g_agadgetdef: ShopMenu_UpdateBlot (+0x4),
-// ShopMenu_Update, GetShopRowPrice and func_001DCAB0 (+0x8), FGadgetOnSale (+0x10), GetShopRowName (+0x14), GetGadgetMenuText (+0x14,
+// ShopMenu_Update, GetShopRowPrice and GetShopInfoText (+0x8), FGadgetOnSale (+0x10), GetShopRowName (+0x14), GetGadgetMenuText (+0x14,
 // +0x18, +0x1C); outside the shop UpdateJtGadgets reads +0x0 (the slot state it passes to SetJtGadgetSlotState) and +0xC (the power it
 // compares with GetJtPower), SpendJtGadgetPower +0xC (the power it subtracts) and SetMeterState +0xC (shown when above 0). The header
 // still names +0x0 and +0xC as byte arrays, so their words are written as their little-endian bytes. Splat's `D_90`/`D_C0` words in this

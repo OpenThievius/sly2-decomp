@@ -25,13 +25,13 @@ struct XP;
    on each object's OXA, each node's pair pointing at the other) and frees both; the pair's contact list is stored in both nodes. */
 struct OX {
     /* 0x00 */ struct XP *pxp;  /* the chain of contacts (XP, include/xp.h) of the pair: RecalcSwXpAll stores it in both nodes, DiscardSoXps
-                                   and UpdateSwPox free it, func_001F8E90, func_001F90D0, AdjustStepXps, UpdateButton, NotifyBarrierImpact,
-                                   func_00144640 and func_00199298 walk it; func_001F4F10, PmqFirstOxaContact and NNextSensorState test it */
+                                   and UpdateSwPox free it, CollectSoGroup, CollectGroupXps, AdjustStepXps, UpdateButton, NotifyBarrierImpact,
+                                   UpdateJtVjoyWarp and DropJmpLedgeContacts walk it; QueueSoContactCallback, PmqFirstOxaContact and NNextSensorState test it */
     /* 0x04 */ OX *next;        /* the next node of the object's list: AllocSwOx pushes, PoxExtractFromPoxa unlinks, every reader walks */
     /* 0x08 */ OX *pair;        /* the other object's node of the same pair: UpdateSwPox links the two, RecalcSwXpAll stores the chain in
-                                   it, DiscardSoXps clears its chain, AdjustStepXps and func_00199298 write their chain back to it */
-    /* 0x0C */ struct SO *pso;  /* the other object: AllocSwOx, PoxExtractFromPoxa and UpdateSwPox (the key), DiscardSoXps, func_001F8E90,
-                                   func_001F90D0, RecalcSwXpAll, NNextSensorState */
+                                   it, DiscardSoXps clears its chain, AdjustStepXps and DropJmpLedgeContacts write their chain back to it */
+    /* 0x0C */ struct SO *pso;  /* the other object: AllocSwOx, PoxExtractFromPoxa and UpdateSwPox (the key), DiscardSoXps, CollectSoGroup,
+                                   CollectGroupXps, RecalcSwXpAll, NNextSensorState */
     /* 0x10 */ s32 flag;        /* UpdateSwPox: the pair's forced state, set in both nodes */
 };
 
@@ -47,18 +47,18 @@ struct OXA {
                                        RemoveDlEntry, FIsDlEmpty); a method of SO (poxa's owner) in both; PoxaAllocSw: InitDl(.., 0x60);
                                        IntersectSwBoundingSphere and bevy_camera_follow_push_out walk it (GEOM::pgeomNext) */
     /* The four entries (DLE: next, prev) of the world's lists of records; Sw_Construct gives each list its ibDle (InitDl). */
-    /* 0x40 */ DLE dleWorld;        /* SW::dlOxaWorld (ibDle 0x40): func_001F8F80, IntersectSwBoundingSphere, bevy_camera_follow_push_out
+    /* 0x40 */ DLE dleWorld;        /* SW::dlOxaWorld (ibDle 0x40): SolveSwGroups, IntersectSwBoundingSphere, bevy_camera_follow_push_out
                                        walk it (each used to call the record SWNODE) */
     /* 0x48 */ DLE dle;             /* SW::dlOxa (ibDle 0x48): PoxaAllocSw appends, RecalcSwOxfFilterForObject walks it */
     /* 0x50 */ DLE dleRecalc;       /* SW::dlOxaRecalc (ibDle 0x50) */
     /* 0x58 */ DLE dleDirty;        /* SW::dlOxaDirty (ibDle 0x58): RecalcSwXpAll walks it */
     /* 0x60 */ struct SO *owner;    /* RecalcSoLocked, DiscardSoXps, FFilterOxa (as so), PoxaAllocSw (owner), UpdateSwPox, FPoxaPairInteracts */
     /* 0x64 */ OX *first;           /* the object's pairs (OX): AllocSwOx, PoxExtractFromPoxa, UpdateSwPox, RecalcSwXpAll, DiscardSoXps,
-                                       func_001F4F10, func_001F8E90, func_001F90D0, AdjustStepXps, UpdateButton, NotifyBarrierImpact,
-                                       func_00144640, PmqFirstOxaContact, func_00199298, NNextSensorState */
-    /* 0x68 */ struct XP *own;      /* the object's contacts outside any pair: func_001F90D0 and AdjustStepXps walk it after the pairs,
+                                       QueueSoContactCallback, CollectSoGroup, CollectGroupXps, AdjustStepXps, UpdateButton, NotifyBarrierImpact,
+                                       UpdateJtVjoyWarp, PmqFirstOxaContact, DropJmpLedgeContacts, NNextSensorState */
+    /* 0x68 */ struct XP *own;      /* the object's contacts outside any pair: CollectGroupXps and AdjustStepXps walk it after the pairs,
                                        DiscardSoXps and RecalcSwXpAll free it */
-    /* 0x6C */ struct XP *pcontact; /* the contacts (XP, include/xp.h) that absorbed the object: MarkSoCustomContacts adds to the list; func_001F7410 and so_sm_1f77c0 read it as pcontact */
+    /* 0x6C */ struct XP *pcontact; /* the contacts (XP, include/xp.h) that absorbed the object: MarkSoCustomContacts adds to the list; AbsorbSoContactWkrs and so_sm_1f77c0 read it as pcontact */
     /* 0x70 */ u64 grf;             /* FFilterSensorSight, FFilterOxa (flags), PoxaAllocSw (grf), PoxaAllocLaser (sets 0x20), RecalcSwXpAll (bits 2, 8, 0x10) */
 };
 

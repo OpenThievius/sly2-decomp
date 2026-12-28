@@ -22,11 +22,11 @@ struct GUARDSPAWNPOINT {
     /* 0x18 */ f32 tReady;         /* ReleaseGuardSpawnSlot: the time the point may be used again */
 };
 
-/* one slot of a guard, 0x30 bytes: func_00173E78 picks one, UpdateGuardSpawner fills it, ReleaseGuardSpawnSlot releases it */
+/* one slot of a guard, 0x30 bytes: PslotChooseSpawn picks one, UpdateGuardSpawner fills it, ReleaseGuardSpawnSlot releases it */
 struct GUARDSPAWNSLOT {
-    /* 0x0 */ struct STEPGUARD *pactor; /* UpdateGuardSpawner, ReleaseGuardSpawnSlot, func_00173E78 (as a void pointer), func_001746B8 */
-    /* 0x4 */ f32 tSpawn;          /* UpdateGuardSpawner, func_00173E78 */
-    /* 0x8 */ f32 tFree;           /* ReleaseGuardSpawnSlot, func_00173E78 */
+    /* 0x0 */ struct STEPGUARD *pactor; /* UpdateGuardSpawner, ReleaseGuardSpawnSlot, PslotChooseSpawn (as a void pointer), RemoveGuardSpawner */
+    /* 0x4 */ f32 tSpawn;          /* UpdateGuardSpawner, PslotChooseSpawn */
+    /* 0x8 */ f32 tFree;           /* ReleaseGuardSpawnSlot, PslotChooseSpawn */
     /* 0xC */ struct GUARDSPAWNPOINT *ppoint; /* UpdateGuardSpawner, ReleaseGuardSpawnSlot */
     /* 0x10 */ s32 kind;           /* ReleaseGuardSpawnSlot */
     u8 unknown_0x14[0xC];
@@ -34,20 +34,20 @@ struct GUARDSPAWNSLOT {
 };
 
 struct GUARDSPAWNER : LO {
-    /* 0x50 */ s32 count;          /* the spawn points: PostGuardSpawnerLoad, func_001731B8 */
-    /* 0x54 */ struct GUARDSPAWNPOINT *points; /* PostGuardSpawnerLoad, func_001731B8 */
+    /* 0x50 */ s32 count;          /* the spawn points: PostGuardSpawnerLoad, LoadGuardSpawnerFromBrx */
+    /* 0x54 */ struct GUARDSPAWNPOINT *points; /* PostGuardSpawnerLoad, LoadGuardSpawnerFromBrx */
     /* 0x58 */ s32 cSlot;          /* slots in use: ReleaseGuardSpawnSlot, UpdateGuardSpawner */
-    /* 0x5C */ s32 cSlotMax;       /* the slots: PostGuardSpawnerLoad, UpdateGuardSpawner, func_001746B8, func_00173E78 */
-    /* 0x60 */ struct GUARDSPAWNSLOT *slots; /* PostGuardSpawnerLoad, func_001746B8, func_00173E78 */
+    /* 0x5C */ s32 cSlotMax;       /* the slots: PostGuardSpawnerLoad, UpdateGuardSpawner, RemoveGuardSpawner, PslotChooseSpawn */
+    /* 0x60 */ struct GUARDSPAWNSLOT *slots; /* PostGuardSpawnerLoad, RemoveGuardSpawner, PslotChooseSpawn */
     u8 unknown_0x64[0xC];
     /* 0x70 */ QW posLast;         /* UpdateGuardSpawner: where the player was at the last spawn */
-    /* 0x80 */ f32 sRadiusXy;      /* func_00173768: the farthest a point may be in xy (when fCheckRadius); func_00173158 (Init) sets 5500.0 */
-    /* 0x84 */ s32 fCheckInner;    /* func_00173768: also test the inner screen box. Init sets 1 here and in the next two */
-    /* 0x88 */ s32 fCheckRadius;   /* func_00173768: test sRadiusXy */
-    /* 0x8C */ s32 fCheckLine;     /* func_00173768: test the line from the camera */
-    /* 0x90 */ s32 clo;            /* the guard templates it clones: func_00174490 */
-    /* 0x94 */ struct LO **aplo;   /* their array: func_00174490 reads it, func_001731B8 stores it */
-    /* 0x98 */ s32 offsetCount;    /* AddSpawnerOffset, func_001731B8 */
+    /* 0x80 */ f32 sRadiusXy;      /* NCheckSpawnPosition: the farthest a point may be in xy (when fCheckRadius); InitGuardSpawner (Init) sets 5500.0 */
+    /* 0x84 */ s32 fCheckInner;    /* NCheckSpawnPosition: also test the inner screen box. Init sets 1 here and in the next two */
+    /* 0x88 */ s32 fCheckRadius;   /* NCheckSpawnPosition: test sRadiusXy */
+    /* 0x8C */ s32 fCheckLine;     /* NCheckSpawnPosition: test the line from the camera */
+    /* 0x90 */ s32 clo;            /* the guard templates it clones: PactorSpawnAt */
+    /* 0x94 */ struct LO **aplo;   /* their array: PactorSpawnAt reads it, LoadGuardSpawnerFromBrx stores it */
+    /* 0x98 */ s32 offsetCount;    /* AddSpawnerOffset, LoadGuardSpawnerFromBrx */
     /* 0x9C */ QW *offsets;        /* AddSpawnerOffset */
     /* 0xA0 */ f32 dtFree;         /* ReleaseGuardSpawnSlot: how long a released slot waits (kind 1) */
     /* 0xA4 */ f32 dtReady;        /* ReleaseGuardSpawnSlot: how long its spawn point waits (kind 1) */

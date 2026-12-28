@@ -14,17 +14,17 @@
 #include "sw.h"
 
 extern "C" void ApplyAsegToHandle(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega);
-extern "C" s32 func_0020CA98(DIRANIM *);
+extern "C" s32 FDirAnimStopped(DIRANIM *);
 
-extern "C" void func_0020CA48(DIRANIM *pdiranim) {
-    if (func_0020CA98(pdiranim) == 0) {
+extern "C" void StopDirAnim(DIRANIM *pdiranim) {
+    if (FDirAnimStopped(pdiranim) == 0) {
         ApplyAsegToHandle(0, 0, 0.0f, 1.0f, 0, &pdiranim->pasega);
     }
 }
 
 extern "C" {
 
-s32 func_0020CA98(DIRANIM *pdiranim) {
+s32 FDirAnimStopped(DIRANIM *pdiranim) {
     return pdiranim->pasega == 0;
 }
 }

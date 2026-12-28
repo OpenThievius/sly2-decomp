@@ -19,8 +19,8 @@ extern "C" {
 struct LO;
 s128 PosLoWorld(LO *plo);
 MATRIX4 *PmatLoWorld(LO *plo);
-VEHICLEGUN *func_001D2240(VEHICLE *);
-LO *func_001D22D0(VEHICLE *);
+VEHICLEGUN *PgunFindActiveVehicleGun(VEHICLE *);
+LO *PloFindVehicleAmmoPickup(VEHICLE *);
 int FCheckLm__FP2LMf(LM *, float);
 void SetVehicleAiState(struct VEHICLE *vehicle, s32 aiState);
 float acosf(float);
@@ -28,8 +28,8 @@ float atan2f(float, float);
 MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
 s32 ClsgClipEdgeToPathzone(struct PATHZONE *pzone, QW posStart, QW posEnd, s32 mode, void *plsg, s32 clsgMax);
 void MeasureCrv(CRV *);
-void func_001D2420(VEHICLE *);
-void func_001D2490(VEHICLE *);
+void SetVehiclePathCrvHeight(VEHICLE *);
+void SteerVehicleAlongPath(VEHICLE *);
 int FFindPathzoneCrv(PATHZONE *, QW, QW, CRV *);
 int FVolumeContainsPoint(VOLUME *, QW);
 QW GetXfDofValue(XF *, MATRIX4 *);
@@ -74,7 +74,7 @@ static inline void RefreshVehiclePath(VEHICLE *vehicle, QW posStart, QW posEnd)
     CRV *pcrv = vehicle->pcrv;
     if (pcrv->ccv < 2 || 50.0f < LaneX(SqrtX(SquaredLengthXy(VectorSub(pcrv->apos[pcrv->ccv - 1], posEnd))))) {
         FFindPathzoneCrv(vehicle->ppathzone, posStart, posEnd, pcrv);
-        func_001D2420(vehicle);
+        SetVehiclePathCrvHeight(vehicle);
     }
 }
 
@@ -85,9 +85,9 @@ extern "C" void UpdateVehicleAi(VEHICLE *vehicle)
     QW toTarget = VectorSub(posTarget, posSelf);
     float sTarget = LaneX(SqrtX(SquaredLengthXy(toTarget)));
 
-    vehicle->pgunActive = func_001D2240(vehicle);
+    vehicle->pgunActive = PgunFindActiveVehicleGun(vehicle);
     if (vehicle->pgunActive == 0)
-        vehicle->ploChase = func_001D22D0(vehicle);
+        vehicle->ploChase = PloFindVehicleAmmoPickup(vehicle);
     else
         vehicle->ploChase = 0;
 
@@ -150,11 +150,11 @@ extern "C" void UpdateVehicleAi(VEHICLE *vehicle)
             vehicle->pcrv->apos[1] = posGoal;
             vehicle->pcrv->ccv = 2;
             MeasureCrv(vehicle->pcrv);
-            func_001D2420(vehicle);
+            SetVehiclePathCrvHeight(vehicle);
         } else {
             RefreshVehiclePath(vehicle, posSelf, posTarget);
         }
-        func_001D2490(vehicle);
+        SteerVehicleAlongPath(vehicle);
         vehicle->aim = vehicle->heading;
         break;
     }
@@ -163,7 +163,7 @@ extern "C" void UpdateVehicleAi(VEHICLE *vehicle)
         vehicle->speedGoal = 0.0f;
         vehicle->aim = RadHeading(toTarget);
         if (vehicle->tFireNext < g_2dded0.t) {
-            VEHICLEGUN *gun = func_001D2240(vehicle);
+            VEHICLEGUN *gun = PgunFindActiveVehicleGun(vehicle);
             if (gun != 0) {
                 if (gun->pxf != 0) {
                     MATRIX3Q mat = *(MATRIX3Q *)PmatLoWorld(gun->ploMuzzle);
@@ -185,7 +185,7 @@ extern "C" void UpdateVehicleAi(VEHICLE *vehicle)
     }
     case VEHICLEAI_Collect:
         RefreshVehiclePath(vehicle, posSelf, PosLoWorld(vehicle->ploChase));
-        func_001D2490(vehicle);
+        SteerVehicleAlongPath(vehicle);
         vehicle->aim = vehicle->heading;
         break;
     case VEHICLEAI_Flee:

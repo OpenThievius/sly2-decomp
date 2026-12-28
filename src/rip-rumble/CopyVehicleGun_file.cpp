@@ -34,7 +34,7 @@ struct SMA;
 
 extern "C" void InitSo(SO *);
 
-extern "C" void func_001D4E68(AMMOPICKUP *object) {
+extern "C" void InitAmmoPickup(AMMOPICKUP *object) {
     InitSo(object);
     u32 flags = object->grfSw;
     object->cammo = 0x1E;
@@ -58,10 +58,10 @@ extern "C" void PostAmmopickupLoad(AMMOPICKUP *object) {
     SetAmmopickupState(object, 0);
 }
 
-extern "C" void func_001CB518(SO *so, void *pool);
+extern "C" void SO_OnPoolClaim(SO *so, void *pool);
 
 extern "C" void OnAmmopickupPoolClaim(AMMOPICKUP *object, void *pool) {
-    func_001CB518(object, pool);
+    SO_OnPoolClaim(object, pool);
     SetAmmopickupState(object, -1);
     SetAmmopickupState(object, 0);
 }

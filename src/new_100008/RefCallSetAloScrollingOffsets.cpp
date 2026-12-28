@@ -4,7 +4,7 @@
 
 struct BASIC;
 struct SO;
-extern "C" void func_001F8038(SO *alo, float du, float dv);
+extern "C" void SetAloScrollingOffsets(SO *alo, float du, float dv);
 extern const ARGTYPES<2> RO_002A3A80;
 
 extern "C" CRef RefCallSetAloScrollingOffsets(BASIC *object, int count, CRef *args)
@@ -15,6 +15,6 @@ extern "C" CRef RefCallSetAloScrollingOffsets(BASIC *object, int count, CRef *ar
     RefSetArgsFromSplice(2, args, &aotyp, &du, &dv);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_001F8038((SO *)object, du, dv);
+    SetAloScrollingOffsets((SO *)object, du, dv);
     return ref;
 }

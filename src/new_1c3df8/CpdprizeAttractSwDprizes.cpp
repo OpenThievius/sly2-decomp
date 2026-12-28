@@ -48,9 +48,9 @@ extern QW RO_002A2DE0;
 extern QW g_2a2da0;
 extern QW g_2a2dc0;
 }
-extern "C" void func_001C6BD0(DPRIZE *, QW, QW, float, float);
-int func_001C6CE8(SW *, int, int, DPRIZE **);
-extern "C" int func_001C6DE8(QW, float, float, float, int, GEOM **, QW *);
+extern "C" void LaunchDprize(DPRIZE *, QW, QW, float, float);
+int CpdprizeLeaseSwDprizes(SW *, int, int, DPRIZE **);
+extern "C" int FTraceDprizeGround(QW, float, float, float, int, GEOM **, QW *);
 
 static inline void *PvAllocStack(int cb)
 {
@@ -116,7 +116,7 @@ extern "C" void CpdprizeAttractSwDprizes(SW *psw, int cid, QW pos, SO *psoSource
 {
     VECTORQUAD posStart;
     VECTORQUAD posZone;
-    if (!func_001C6DE8(pos, 0.0f, 300.0f, -3.402823466e+38f, 0, 0, &posStart.q))
+    if (!FTraceDprizeGround(pos, 0.0f, 300.0f, -3.402823466e+38f, 0, 0, &posStart.q))
         return;
     PATHZONE *ppathzone = 0;
     PO *ppo = PpoSwFocusBase(psw);
@@ -135,12 +135,12 @@ extern "C" void CpdprizeAttractSwDprizes(SW *psw, int cid, QW pos, SO *psoSource
     int fFar = LaneX(SqrtX(SquaredLengthXy(VectorSub(posStart.q, posZone.q)))) > D_FLT_002C0E80;
     if (fFar)
         return;
-    if (!func_001C6DE8(posZone.q, -250.0f, 1500.0f, -3.402823466e+38f, 0, 0, &posZone.q))
+    if (!FTraceDprizeGround(posZone.q, -250.0f, 1500.0f, -3.402823466e+38f, 0, 0, &posZone.q))
         return;
 
     CStackFrame frame;
     DPRIZE **apdprize = (DPRIZE **)PvAllocStack(cprize * sizeof(DPRIZE *));
-    int cpdprize = func_001C6CE8(psw, cid, cprize, apdprize);
+    int cpdprize = CpdprizeLeaseSwDprizes(psw, cid, cprize, apdprize);
     if (cpdprize == 0)
         return;
 
@@ -163,13 +163,13 @@ extern "C" void CpdprizeAttractSwDprizes(SW *psw, int cid, QW pos, SO *psoSource
         QW posFar = MoveAlong(posNear, flat, g_2a2da0, reach);
         int fClear = !FClipEdgeToPathzone(ppathzone, posZone.q, posNear, 0) && !FClipEdgeToPathzone(ppathzone, posNear, posFar, 0);
         VECTORQUAD posGround;
-        if (fClear && func_001C6DE8(posNear, -300.0f, 300.0f, 0.7f, cgeom, apgeom, &posGround.q)) {
+        if (fClear && FTraceDprizeGround(posNear, -300.0f, 300.0f, 0.7f, cgeom, apgeom, &posGround.q)) {
             QW posLand = ScaleAddX(posGround.q, g_2a2dc0, VectorHolderFromFloat(apdprize[ipdprize]->field_0x1D8 - 1.0f).m_q);
             float dt = DtSolveJumpLaunch(VectorSub(posLand, posStart.q), D_002C0D60, D_FLT_002C0EB8, D_FLT_002C0EBC, D_FLT_002C0EC0, D_FLT_002C0EC0);
             dt += ipdprize * D_FLT_002C0EC4;
             QW velocity = BlendX(VectorHolderFromFloat(1.0f / dt).m_q, VectorSub(posLand, posStart.q), VectorHolderFromFloat(dt * -0.5f).m_q, D_002C0D60);
             DPRIZE *pdprize = apdprize[ipdprize++];
-            func_001C6BD0(pdprize, posStart.q, velocity, ipdprize * D_FLT_002C0D70, 3.402823466e+38f);
+            LaunchDprize(pdprize, posStart.q, velocity, ipdprize * D_FLT_002C0D70, 3.402823466e+38f);
         }
         rad = RadNormalize__Ff(rad + D_FLT_002C0E94);
         radius += D_FLT_002C0E90;

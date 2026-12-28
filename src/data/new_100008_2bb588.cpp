@@ -3,7 +3,7 @@
 // listed in config/us/data_files.tsv (link_image.py links it at its address and checks the bytes).
 
 extern char g_aclassinfo[];
-extern "C" void func_00112DD0();
+extern "C" void NewSma();
 
 // data-ok: retail's bytes at 0X2BB588
-void *D_002BB588[5] = {(void *)g_aclassinfo, (void *)136, (void *)137, (void *)80, (void *)func_00112DD0};
+void *D_002BB588[5] = {(void *)g_aclassinfo, (void *)136, (void *)137, (void *)80, (void *)NewSma};

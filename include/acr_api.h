@@ -7,7 +7,7 @@
 struct ACRAXIS;
 
 extern "C" {
-s32 func_0012C0E0(ACRAXIS *pacr, f32 time);
+s32 IkeyFindAcrbAxis(ACRAXIS *pacr, f32 time);
 }
 
 #endif

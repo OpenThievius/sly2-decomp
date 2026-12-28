@@ -1,0 +1,130 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* libmpeg: walks the packs of an MPEG-2 program stream and hands every packet to the stream callback registered for its id */
+#include "types.h"
+#include "mpeg.h"
+#include "ps2inline.h"
+#include "bitreader.h"
+
+typedef struct StreamHeaders {
+    PackHeader pack;
+    PacketHeader packet;
+} StreamHeaders;
+
+s32 ParseMpegPackHeader(BitReader *reader, PackHeader *header);
+s32 ParseMpegPesPacket(void *context, BitReader *reader, PacketHeader *header);
+
+static inline void FlushBits(BitReader *reader, int count)
+{
+    reader->buffer <<= count;
+    reader->bitCount -= count;
+    while (reader->bitCount < 57) {
+        reader->buffer |= (u64)*reader->next++ << (56 - reader->bitCount);
+        if (reader->next >= reader->ringEnd)
+            reader->next = reader->ringStart;
+        reader->bitCount += 8;
+    }
+    reader->position += count;
+}
+
+static inline void OpenReader(BitReader *reader, u8 *base, u8 *ringStart, s32 ringSize)
+{
+    reader->base = base;
+    reader->position = 0;
+    reader->bitCount = 0;
+    reader->buffer = 0;
+    reader->next = base;
+    reader->ringSize = ringSize;
+    reader->ringStart = ringStart;
+    reader->ringEnd = ringStart + ringSize;
+    FlushBits(reader, 0);
+}
+
+static inline u8 *AddressOfBit(BitReader *reader, s32 position)
+{
+    u8 *address = reader->base + (position >> 3);
+    if (address >= reader->ringEnd)
+        address -= reader->ringSize;
+    return address;
+}
+
+static inline u32 PeekBits(BitReader *reader, int count)
+{
+    return (u32)(reader->buffer >> (64 - count));
+}
+
+s32 DemuxPssStream(MPEGHANDLE *handle, u8 *base, s32 size, u8 *ringStart, s32 ringSize)
+{
+    BitReader readerStorage;
+    StreamHeaders headerStorage;
+    MPEGSTREAMDATA data;
+    BitReader *reader;
+    MPEGSTREAMSTATE *state = (MPEGSTREAMSTATE *)handle->state;
+    s32 defaultArgument = 0;
+    MPEGSTREAMENTRY *entries = state->entries;
+    MPEGSTREAMCALLBACK defaultCallback = 0;
+    s32 running = 1;
+    s32 bitSize = size << 3;
+    s32 consumed = 0;
+    StreamHeaders *headers = &headerStorage;
+    void *defaultGlobalPointer = 0;
+    s32 index;
+
+    OpenReader(&readerStorage, base, ringStart, ringSize);
+    reader = &readerStorage;
+    for (index = 0; defaultCallback == 0 && index < state->count; index++) {
+        if (entries[index].key == 0xBDFF000000UL) {
+            defaultCallback = entries[index].callback;
+            defaultArgument = entries[index].argument;
+            defaultGlobalPointer = entries[index].globalPointer;
+        }
+    }
+    for (;;) {
+        if (PeekBits(reader, 32) == 0x1BA)
+            ParseMpegPackHeader(reader, &headers->pack);
+        while (PeekBits(reader, 24) == 1 && PeekBits(reader, 32) != 0x1BA && PeekBits(reader, 32) != 0x1B9) {
+            if ((s32)reader->position < bitSize && running) {
+                ParseMpegPesPacket(state, reader, &headers->packet);
+                if ((s32)reader->position <= bitSize) {
+                    for (index = 0; index < state->count; index++) {
+                        if (entries[index].key == (headers->packet.streamId & entries[index].mask)) {
+                            u32 savedGlobalPointer;
+                            s32 headerPosition = headers->packet.headerPosition;
+                            data.type = 6;
+                            data.header = AddressOfBit(reader, headerPosition);
+                            data.data = AddressOfBit(reader, headers->packet.payloadPosition);
+                            data.length = headers->packet.payloadLength;
+                            data.pts = headers->packet.pts;
+                            data.dts = headers->packet.dts;
+                            savedGlobalPointer = SwapGlobalPointerFromRegisterClobber((u32)entries[index].globalPointer);
+                            running = entries[index].callback(handle, &data, entries[index].argument);
+                            ReadGlobalPointerClobber();
+                            WriteGlobalPointerClobber(savedGlobalPointer);
+                            break;
+                        }
+                    }
+                    if (index == state->count && defaultCallback != 0) {
+                        u32 savedGlobalPointer;
+                        s32 headerPosition = headers->packet.headerPosition;
+                        data.type = 6;
+                        data.header = AddressOfBit(reader, headerPosition);
+                        data.data = AddressOfBit(reader, headers->packet.payloadPosition);
+                        data.length = headers->packet.payloadLength;
+                        data.pts = headers->packet.pts;
+                        data.dts = headers->packet.dts;
+                        savedGlobalPointer = SwapGlobalPointerFromRegisterClobber((u32)defaultGlobalPointer);
+                        running = defaultCallback(handle, &data, defaultArgument);
+                        ReadGlobalPointerClobber();
+                        WriteGlobalPointerClobber(savedGlobalPointer);
+                    }
+                    if (running)
+                        consumed = (s32)(reader->position >> 3);
+                }
+            } else {
+                break;
+            }
+        }
+        if ((s32)reader->position > bitSize || PeekBits(reader, 32) != 0x1BA)
+            break;
+    }
+    return consumed;
+}

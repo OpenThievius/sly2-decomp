@@ -34,7 +34,7 @@ void SetAmbVolume(AMB *, float);
 void SetAmbPitch(AMB *, float);
 void ContinueAmb(AMB *);
 struct SO;
-void func_001F5078(SO *pso);
+void WakeSo(SO *pso);
 extern float D_FLT_002C2030;
 extern float D_FLT_002C2040[3];
 extern LM D_FLT_002C2050;
@@ -172,5 +172,5 @@ extern "C" void UpdateVehicle(VEHICLE *pvehicle)
             ContinueAmb(pvehicle->pamb);
     }
     if (pvehicle->speedGoal != 0.0f || pvehicle->dradYawGoal != 0.0f)
-        func_001F5078(pvehicle);
+        WakeSo(pvehicle);
 }

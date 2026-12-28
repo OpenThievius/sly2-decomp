@@ -10,7 +10,7 @@
 
 extern "C" {
 void UpdateGeomShapeWorld(struct GEOM *pgeom);
-void func_001F4BA8(SO *);
+void UnqueueSoOxaRecalc(SO *);
 extern const QW RO_002A2DE0;
 extern const QW RO_002A2DF0;
 extern const QW RO_002A2E00;
@@ -112,5 +112,5 @@ extern "C" void UpdateSoBounds(SO *pso)
     pso->poxa->posCenter = center;
     pso->poxa->sRadius = radiusMax;
     g_sw.fAaoxDirty = 1;
-    func_001F4BA8(pso);
+    UnqueueSoOxaRecalc(pso);
 }

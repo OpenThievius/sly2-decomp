@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* CHN and ANIMCURVE: what PchnFindAseg returns for an animation channel (VelLoFromAsega and func_00204ED8 read it; our names, from what the two do).
+/* CHN and ANIMCURVE: what PchnFindAseg returns for an animation channel (VelLoFromAsega and VelAsegaChannel6 read it; our names, from what the two do).
    A CHN holds the curve at 0x4; the curve is an object whose vtable pointer is its first word and whose slot 3 evaluates it at a time and rate. C++ only. */
 #ifndef SLY2_CHN_H
 #define SLY2_CHN_H

@@ -150,6 +150,6 @@ void func_00161238(s32 initialize, s32 priority) {
     }
 }
 
-extern "C" void func_00161388(void) {
+extern "C" void StaticInitSlotheaps_161238_thunk(void) {
     func_00161238(1, 0xFFFF);
 }

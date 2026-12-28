@@ -14,7 +14,7 @@ struct LO;
 s128 PosLoWorld(LO *plo);
 void MeasureCrv(CRV *);
 void GoalFollowCrv_SetCrv(GOALFOLLOWCRV *, CRV *, int);
-void func_0017E628(GOALFOLLOWROUTE *);
+void GoalFollowRoute_JumpToWaypoint(GOALFOLLOWROUTE *);
 }
 extern float g_2be7b0;
 extern float g_2be7b4;
@@ -48,7 +48,7 @@ extern "C" void GoalFollowRoute_SetState(GOALFOLLOWROUTE *pgoal, int newState)
             break;
         }
         case 1:
-            func_0017E628(pgoal);
+            GoalFollowRoute_JumpToWaypoint(pgoal);
             break;
         }
         break;

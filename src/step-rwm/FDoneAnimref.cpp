@@ -7,7 +7,7 @@ s32 FAsegaGone(ASEGA *asega);
 int FSmaRetracted(SMA *);
 struct JUMPER;
 s32 FJumperDone(struct JUMPER *pjumper);
-int func_0020CA98(void *);
+int FDirAnimStopped(void *);
 }
 
 int FDoneAnimref(ANIMREF *ref)
@@ -24,7 +24,7 @@ int FDoneAnimref(ANIMREF *ref)
         result = ref->pinst == 0 || FJumperDone((JUMPER *)ref->pinst);
         break;
     case 3:
-        result = ref->pinst == 0 || func_0020CA98(ref->pinst);
+        result = ref->pinst == 0 || FDirAnimStopped(ref->pinst);
         break;
     case -1:
     default:

@@ -17,9 +17,9 @@ extern SW g_sw;
 extern "C" {
 s32 Goal_FHasActiveLinked(GOAL *goal);
 int func_00209098(STEPGUARD *);
-int func_00176060(GOALNOTICE *);
-int func_00175FF0(struct GOALNOTICE *notice);
-int func_00175D00(GOALNOTICE *);
+int GoalNotice_FGiveUp(GOALNOTICE *);
+int FFindNoticeSense(struct GOALNOTICE *notice);
+int FCanSpotTarget(GOALNOTICE *);
 void GoalNotice_SetState(GOALNOTICE *, int);
 struct LO;
 s128 PosLoWorld(LO *plo);
@@ -28,7 +28,7 @@ void ClearGoalTarget(GOALTARGET *);
 void SetGoalTarget(GOALGOTO *pgoal, GOALTARGET *ptarget);
 s32 FGoalReactDone(struct GOALREACT *goal);
 s32 FGoalAnimDone(struct GOALANIM *goal);
-s32 func_0017B7F8(struct GOALSTAND *pgoal);
+s32 FGoalStandDone(struct GOALSTAND *pgoal);
 struct LO;
 void func_0020B140(STEPGUARD *guard, LO *target);
 }
@@ -69,11 +69,11 @@ extern "C" void GoalNotice_Update(GOALNOTICE *pgoal)
             if (!Goal_FHasActiveLinked(pgoal)) {
                 if (func_00209098((STEPGUARD *)pgoal->pstep)) {
                     GoalNotice_SetState(pgoal, 5);
-                } else if (func_00176060(pgoal)) {
+                } else if (GoalNotice_FGiveUp(pgoal)) {
                     GoalNotice_SetState(pgoal, 4);
-                } else if (func_00175FF0(pgoal)) {
+                } else if (FFindNoticeSense(pgoal)) {
                     GoalNotice_SetState(pgoal, 1);
-                } else if (func_00175D00(pgoal)) {
+                } else if (FCanSpotTarget(pgoal)) {
                     GoalNotice_SetState(pgoal, 2);
                 } else {
                     QW pos = PosLoWorld(pgoal->ptarget);
@@ -118,7 +118,7 @@ extern "C" void GoalNotice_Update(GOALNOTICE *pgoal)
             if (func_00209098((STEPGUARD *)pgoal->pstep)) {
                 GoalNotice_SetState(pgoal, 5);
             } else if (!Goal_FHasActiveLinked(pgoal)) {
-                if (func_0017B7F8((GOALSTAND *)pgoal->pgoalChild))
+                if (FGoalStandDone((GOALSTAND *)pgoal->pgoalChild))
                     GoalNotice_SetState(pgoal, 0);
             }
             break;

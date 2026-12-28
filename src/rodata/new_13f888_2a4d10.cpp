@@ -6,11 +6,11 @@
 #include "pmf.h"
 
 extern "C" {
-void func_00143BD8();
+void GiveJtSavedLoot();
 }
 
-// data-ok: typed from PostJtLoad (a pointer to member function, non-virtual, func_00143BD8), retail's bytes at 0X2A4D10
-extern const PMF D_002A4D10 = {0, -1, {func_00143BD8}};
+// data-ok: typed from PostJtLoad (a pointer to member function, non-virtual, GiveJtSavedLoot), retail's bytes at 0X2A4D10
+extern const PMF D_002A4D10 = {0, -1, {GiveJtSavedLoot}};
 
 // data-ok: retail's bytes at 0X2A4D18
 extern const float D_002A4D18[2] = {3.4028235e+38f, 0.0f};

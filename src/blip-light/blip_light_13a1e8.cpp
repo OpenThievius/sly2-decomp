@@ -245,7 +245,7 @@ void blip__static_initialization_and_destruction_0(s32 initialize, s32 priority)
 
 extern "C" {
 
-void func_0013A9C8(void) {
+void blip__static_initialization_and_destruction_0_thunk(void) {
     blip__static_initialization_and_destruction_0(1, 0xFFFF);
 }
 }

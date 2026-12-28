@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* The laser object and its beams (retail 0x1DEDB0 to 0x1DFAD8: LASER, BEAM, SEG, KEY). Names and meanings are ours, from what
-   func_001DEDB0, NotifyLaserXpEnded, ClipLaserBeams and AdvanceLaserBeams do with them: each of those sources used to declare its own
+   FindLaserEndpointFx, NotifyLaserXpEnded, ClipLaserBeams and AdvanceLaserBeams do with them: each of those sources used to declare its own
    view of the object, and two of them declared GetLaserBeamPoints with different types. Offsets are the ones all four agree on.
    A beam's contacts (MQ and SIDE here before) are the shared XP and XPD of include/xp.h.
    A LASER is an SO (0x150 bytes, UpdateSo and CSo_LoadFromBrx take it); its own fields start at 0x150. C++. */
@@ -55,7 +55,7 @@ struct ASEG;
 struct ASEGA;
 struct ASEGANIM;
 
-/* The effect at one end of the beams: an object, the animation it plays and the curve that scales it (func_001DEDB0, RenderLaserSelf) */
+/* The effect at one end of the beams: an object, the animation it plays and the curve that scales it (FindLaserEndpointFx, RenderLaserSelf) */
 struct LASERFX {
     struct LO *plo;
     struct ASEG *paseg;
@@ -64,11 +64,11 @@ struct LASERFX {
 };
 
 struct LASER : SO {
-    /* 0x150 */ s32 coid;       /* func_001DE2D8: the objects by id it singles out, then those by class (func_001DE3B0 adds one) */
+    /* 0x150 */ s32 coid;       /* NLaserIgnoreIntersection: the objects by id it singles out, then those by class (AddLaserFilterCid adds one) */
     /* 0x154 */ s32 aoid[7];
     /* 0x170 */ s32 ccid;
     /* 0x174 */ s32 acid[7];
-    u8 unknown_0x190[0x8];         /* func_001DE2D8 reads an oid and a class filter here (one reader, not a method: its own view) */
+    u8 unknown_0x190[0x8];         /* NLaserIgnoreIntersection reads an oid and a class filter here (one reader, not a method: its own view) */
     /* 0x198 */ int cbeam;
     /* 0x19C */ BEAM *abeam;
     /* 0x1A0 */ LASERFX afx[2];

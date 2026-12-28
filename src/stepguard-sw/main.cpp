@@ -7,10 +7,10 @@
 
 extern "C" {
 void StartupAll(void);
-void func_001613A8(void);
+void StartGameBoot(void);
 void ExecuteSwLoadRequest(SW *);
 void UpdateSw(SW *);
-void func_001CDA80(SW *);
+void RenderSw(SW *);
 void FlushRenderRecords(SW *);
 int FUpdateSwDuringWipe(WIPE *);
 void UpdateWipe(WIPE *);
@@ -43,7 +43,7 @@ int main(int argc, char **argv) { /* host: the argument array is a pointer array
     B_002E2054 = (int)(__INTPTR_TYPE__)argv;
 #endif
     StartupAll();
-    func_001613A8();
+    StartGameBoot();
     for (;;) {
         ExecuteSwLoadRequest(&g_sw);
         UpdateJoy(&g_joy);
@@ -54,7 +54,7 @@ int main(int argc, char **argv) { /* host: the argument array is a pointer array
         CGc_Update(&g_gc);
         OpenFrame();
         if (g_2dd644 == 0 || FUpdateSwDuringWipe(g_2dd644)) {
-            func_001CDA80(&g_sw);
+            RenderSw(&g_sw);
             FlushRenderRecords(&g_sw);
             ((CGc *)&g_gc)->UpdateRecyclable();
         }

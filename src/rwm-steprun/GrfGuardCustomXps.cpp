@@ -5,7 +5,7 @@ struct XPSVT { u8 unknown_0x0[0x60]; short delta; short index; int (*fn)(void *)
 struct XPSOBJ { u8 unknown_0x0[0xC]; XPSVT *vptr; };
 #include "stepguard.h"
 extern "C" u64 GrfsgsFromSgs(int);
-extern "C" int func_002040F8(STEP *pstep);
+extern "C" int GrfStepCustomXps(STEP *pstep);
 
 extern "C" int GrfGuardCustomXps(STEPGUARD *pguard)
 {
@@ -17,5 +17,5 @@ extern "C" int GrfGuardCustomXps(STEPGUARD *pguard)
     XPSOBJ *pobj = (XPSOBJ *)pguard->heading.field_0x0;
     if (pobj != 0)
         return pobj->vptr->fn((char *)pobj + pobj->vptr->delta);
-    return func_002040F8(pguard);
+    return GrfStepCustomXps(pguard);
 }

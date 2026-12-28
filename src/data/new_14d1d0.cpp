@@ -6,8 +6,8 @@ extern "C" void HandleLoMessage();
 extern "C" void OnLoAdd__FP2LO();
 extern "C" void PostLoMessage();
 extern "C" void PostScriptMessage();
-extern "C" void func_00114280();
+extern "C" void PclassinfoCm();
 extern "C" void func_00132B08();
 
 // data-ok: retail's bytes at 0X2CA4D0
-void *D_002CA4D0[16] = {0, 0, 0, (void *)OnLoAdd__FP2LO, 0, (void *)func_00132B08, 0, (void *)PostScriptMessage, 0, (void *)PostLoMessage, 0, (void *)HandleLoMessage, 0, (void *)func_00114280, 0, 0};
+void *D_002CA4D0[16] = {0, 0, 0, (void *)OnLoAdd__FP2LO, 0, (void *)func_00132B08, 0, (void *)PostScriptMessage, 0, (void *)PostLoMessage, 0, (void *)HandleLoMessage, 0, (void *)PclassinfoCm, 0, 0};

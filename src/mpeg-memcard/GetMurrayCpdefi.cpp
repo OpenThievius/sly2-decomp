@@ -5,7 +5,7 @@ extern "C" void GetJtCpdefi(MURRAY *, unsigned *);
 extern "C" void func_00220388(void *, unsigned *);
 struct JTPIPE;
 struct PIPEMOTION;
-extern "C" void func_0019EA00(JTPIPE *ppipe, PIPEMOTION *pmotion);
+extern "C" void GetJtPipeCpdefi(JTPIPE *ppipe, PIPEMOTION *pmotion);
 
 extern "C" void GetMurrayCpdefi(MURRAY *murray, unsigned *flags)
 {
@@ -28,7 +28,7 @@ extern "C" void GetMurrayCpdefi(MURRAY *murray, unsigned *flags)
         func_00220388(murray->PvCarry(), flags);
         break;
     case MURRAYS_Pipe:
-        func_0019EA00((JTPIPE *)murray->PvPipe(), (PIPEMOTION *)flags);
+        GetJtPipeCpdefi((JTPIPE *)murray->PvPipe(), (PIPEMOTION *)flags);
         break;
     }
 }

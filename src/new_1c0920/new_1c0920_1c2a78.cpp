@@ -104,7 +104,7 @@ void StaticInitSlotheaps_1c2bc8(s32 initialize, s32 priority) {
 
 extern "C" {
 
-void func_001C2D00(void) {
+void StaticCtor_001c2d00(void) {
     StaticInitSlotheaps_1c2bc8(1, DEFAULT_INIT_PRIORITY);
 }
 }

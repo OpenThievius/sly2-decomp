@@ -121,7 +121,7 @@ extern "C" void PauseMenu_Update(PAUSEMENU *pmenu)
                     PauseMenu_Close(pmenu);
                 } else if ((grfbtn & JOYBTN_Triangle) || (ppage->citem == 0 && grfbtn != 0)) {
                     if (ppage->fSub != 0)
-                        func_001AF490(pmenu);
+                        PauseMenu_PopPage(pmenu);
                     else
                         PauseMenu_Pop(pmenu);
                 } else if (pmenu->depth > 0 && (grfbtn & JOYBTN_Cross)) {
@@ -131,7 +131,7 @@ extern "C" void PauseMenu_Update(PAUSEMENU *pmenu)
                     if (!(pitem->grf & PAUSEITEMF_KeepOpen)) {
                         if (pitem->grf & PAUSEITEMF_PopPage) {
                             if (ppage->fSub != 0)
-                                func_001AF490(pmenu);
+                                PauseMenu_PopPage(pmenu);
                             else
                                 PauseMenu_Pop(pmenu);
                         } else {

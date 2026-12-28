@@ -9,7 +9,7 @@ extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 extern "C" void InitSl(void *, int);
 extern "C" void InitZpr__FP3ZPR3ZPKP2LO(ZPR *, int, int);
-extern "C" void func_001BE398(ROGWINDOW *, ZPR *);
+extern "C" void InitRogWindow(ROGWINDOW *, ZPR *);
 extern "C" void bevy_camera_follow_activity(void *mgr, int event, void *arg);
 extern "C" ACT g_jobmgr;
 extern "C" void AllocSwBuffers(SW *sw)
@@ -35,7 +35,7 @@ extern "C" void AllocSwBuffers(SW *sw)
     InitSl(sw->pscopeDefault->sl, SCOPE_NEXT_SIBLING_OFFSET);
     InitZpr__FP3ZPR3ZPKP2LO(&zpr, 0x1400, 0x1800);
     for (; iwindow < 2; iwindow++) {
-        func_001BE398(pwindow, &zpr);
+        InitRogWindow(pwindow, &zpr);
         pwindow++;
     }
     if (sw->loadreq.grf & 0x20)

@@ -21,7 +21,7 @@ struct SO;
 void RecalcSwOxfFilterForObject(SW *world, SO *object);
 void DiscardSoXps(SO *);
 void GoalAnim_SetState(GOALANIM *goal, s32 state);
-void func_0017AA78(GOALGRAB *, LEAD *, QW *, QW *);
+void GoalAnimLeap_CalcAim(GOALGRAB *, LEAD *, QW *, QW *);
 ACTVAL *CreateXfActval(SO *, XF *, int, float, QW, QW);
 struct PO;
 PO *PpoSwFocusBase(SW *psw);
@@ -87,7 +87,7 @@ extern "C" void GoalAnimLeap_SetState(GOALGRAB *pgoal, int state)
         LEAD lead;
         VECTORQW posAim, vecAim;
         ((JT *)pgoal->psoHeld)->PredictLead(&lead, g_2be700);
-        func_0017AA78(pgoal, &lead, &posAim.q, &vecAim.q);
+        GoalAnimLeap_CalcAim(pgoal, &lead, &posAim.q, &vecAim.q);
         QW rate = VectorHolderMoveFloat(D_002BE704 / g_2be700).m_q;
         QW posLand = posAim.q;
         QW offset = VectorSub(posLand, PosLoWorld(pgoal->pstep));

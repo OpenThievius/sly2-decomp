@@ -22,7 +22,7 @@ extern MAGNET D_002C0D18;    /* the collector record handed out when nothing has
 
 // CpmagnetFindSwCollectors: lists the collector records that attract prizes, at most cpmagnetMax. The focus comes first; when it is a JT,
 // each other playable character follows that is in the hierarchy and has GoalPartnerFollow on its goal stack
-extern "C" int func_001C4BD8(SW *psw, int cpmagnetMax, void **apmagnet)
+extern "C" int CpmagnetFindSwCollectors(SW *psw, int cpmagnetMax, void **apmagnet)
 {
     if (cpmagnetMax <= 0)
         return 0;
@@ -83,7 +83,7 @@ void dprize__static_initialization_and_destruction_0(s32 fInitialize, s32 priori
 
 extern "C" {
 
-void func_001C4E30(void) {
+void StaticCtor_001c4e30(void) {
     dprize__static_initialization_and_destruction_0(1, 0xFFFF);
 }
 }

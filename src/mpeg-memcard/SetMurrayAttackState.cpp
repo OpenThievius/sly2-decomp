@@ -22,7 +22,7 @@ void FixStepAngularVelocity__FP4STEP(STEP *);
 struct ALO;
 void ApplyAsegToHandle(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega);
 ASEGEVENT *PeaFindAsegLabel(ASEG *paseg, int id);
-void func_00131A90(ASEGA *, float);
+void SetAsegaArriveTime(ASEGA *, float);
 struct SO;
 ASEGCHN *PchnFindAseg(ASEG *paseg, SO *pso, int dof, int fStripOnly);
 struct JTVIEW;
@@ -66,7 +66,7 @@ extern "C" void SetMurrayAttackState(MURRAY *murray, int attack)
     }
     if (tLabel != 0.0f) {
         ASEGA *pasega = (ASEGA *)murray->field_0x1030;
-        func_00131A90(pasega, g_2dded0.t + tLabel / pasega->svtLocal);
+        SetAsegaArriveTime(pasega, g_2dded0.t + tLabel / pasega->svtLocal);
     }
     ASEGA *pasegaRun = (ASEGA *)murray->field_0x1030;
     if (pasegaRun != 0) {

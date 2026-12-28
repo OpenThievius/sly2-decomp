@@ -29,7 +29,7 @@
 
 extern "C" void RecalcSwXpAll(SW *);
 
-extern "C" void func_001F8F80(SW *psw, unsigned grf);
+extern "C" void SolveSwGroups(SW *psw, unsigned grf);
 
 /* bits of SO::grfso that mark an object while the groups are gathered */
 #define SO_IN_GROUP 0x8000000UL
@@ -56,12 +56,12 @@ extern "C" void SolveSw(SW *psw)
             pgrfentry->plo->ProjectTransform();
     }
     psw->pigrfentryRunning = 0;
-    func_001F8F80(psw, 1);
+    SolveSwGroups(psw, 1);
     RecalcSwXpAll(psw);
-    func_001F8F80(psw, 6);
+    SolveSwGroups(psw, 6);
 }
 
-extern "C" void func_001F8E90(SW *psw, SO *pso, int *pcso, SO **apso)
+extern "C" void CollectSoGroup(SW *psw, SO *pso, int *pcso, SO **apso)
 {
     pso->grfso |= SO_IN_GROUP;
     apso[*pcso] = pso;
@@ -77,17 +77,17 @@ extern "C" void func_001F8E90(SW *psw, SO *pso, int *pcso, SO **apso)
             continue;
         if (pphys->ctForce == CT_LOCKED && pphys->ctTorque == CT_LOCKED)
             continue;
-        func_001F8E90(psw, psoOther, pcso, apso);
+        CollectSoGroup(psw, psoOther, pcso, apso);
     }
 }
 
 extern "C" int FXfKindStatic(int);
 
-void func_001F8E90(SW *, SO *, int *, SO **);
+void CollectSoGroup(SW *, SO *, int *, SO **);
 
-void func_001F9240(SW *, unsigned, int, SO **);
+void PrepareSwGroup(SW *, unsigned, int, SO **);
 
-void func_001F8F80(SW *psw, unsigned grf)
+void SolveSwGroups(SW *psw, unsigned grf)
 {
     struct { SO *apso[769]; int cso; } group;
     OXA *poxa;
@@ -102,8 +102,8 @@ void func_001F8F80(SW *psw, unsigned grf)
             if (FXfKindStatic(pso->pxfLinear->kind) != 0 && FXfKindStatic(pso->pxfAngular->kind) != 0) continue;
         }
         group.cso = 0;
-        func_001F8E90(psw, pso, &group.cso, group.apso);
-        func_001F9240(psw, grf, group.cso, group.apso);
+        CollectSoGroup(psw, pso, &group.cso, group.apso);
+        PrepareSwGroup(psw, grf, group.cso, group.apso);
     }
     for (poxa = (OXA *)psw->dlOxaWorld.head; poxa != 0; poxa = (OXA *)poxa->dleWorld.next) {
         pso = poxa->owner;
@@ -114,7 +114,7 @@ void func_001F8F80(SW *psw, unsigned grf)
 
 /* a kind-0xE (custom) contact's root object (XPD::psoRoot) is a STEP */
 
-int func_001F90D0(void *psw, int grf, int cso, SO **apso, int cxpMax, XP **axp)
+int CollectGroupXps(void *psw, int grf, int cso, SO **apso, int cxpMax, XP **axp)
 {
     int cxp = 0;
     for (int iso = 0; iso < cso; iso++) {
@@ -155,11 +155,11 @@ int func_001F90D0(void *psw, int grf, int cso, SO **apso, int cxpMax, XP **axp)
 
 extern "C" void SolveSwGroup(SW *psw, int grf, int cso, SO **apso, int cxp, XP **axp);
 
-extern "C" void func_001F9240(SW *psw, int grf, int cso, SO **apso)
+extern "C" void PrepareSwGroup(SW *psw, int grf, int cso, SO **apso)
 {
     XP *axp[64];
     int index;
-    int cxp = func_001F90D0(psw, grf, cso, apso, 0x40, axp);
+    int cxp = CollectGroupXps(psw, grf, cso, apso, 0x40, axp);
     if (grf & 1) {
         if (cxp == 0)
             grf = 0;
@@ -436,7 +436,7 @@ extern "C" void NormalizeRotateMatrix3__FP7MATRIX3(MATRIX3Q *);
 
 extern "C" void UpdateGeomShapeWorld(struct GEOM *pgeom);
 
-extern "C" void func_001F4D50(SO *);
+extern "C" void ClearSoOxaDirty(SO *);
 
 extern "C" void SleepSo(SO *pso)
 {
@@ -465,14 +465,14 @@ extern "C" void SleepSo(SO *pso)
     StampXf(&g_sw, pxfAngular);
     ClearXyz(pvelAngular);
     pso->UpdateXfWorldHierarchy();
-    func_001F3900(pso);
+    CacheSoGeomWorlds(pso);
     if (pso->poxa != 0) {
         for (GEOM *pgeom = (GEOM *)pso->poxa->dlGeom.head; pgeom != 0; pgeom = pgeom->pgeomNext) {
             if (!(pgeom->grf & GEOM_HIDDEN))
                 UpdateGeomShapeWorld(pgeom);
         }
     }
-    func_001F4D50(pso);
+    ClearSoOxaDirty(pso);
 }
 
 extern "C" void WakeXf(SO *pso, XF *pxf);
@@ -542,7 +542,7 @@ extern "C" void bevy_physics_driver_1f9e70(SO *pso)
     }
 }
 
-extern "C" void func_001FA328(SO *pso)
+extern "C" void ApplySoPendingVelocity(SO *pso)
 {
     if (pso->pphys != 0) {
         if (!FSameXyz(g_2a2dd0, pso->dposPending)) {
@@ -571,7 +571,7 @@ extern "C" void func_001FA328(SO *pso)
 }
 
 /* applies the displacement and the rotation waiting on the object to its transforms, then clears them */
-extern "C" void func_001FA528(SO *pso)
+extern "C" void ApplySoPendingDisplacement(SO *pso)
 {
     int changed = 0;
     if (pso->pphys == 0)
@@ -752,7 +752,7 @@ extern "C" void AdjustSoXpVelocity(SO *pso, int, XPARG *pxp, int, int ixpd)
 }
 
 /* the velocity at `pos` of an object that has physics, else zero */
-extern "C" void func_001FADD0(SO *pso, QW *avel, QW pos, VECTOR *pvelocity)
+extern "C" void GetSoVelocityAtPos(SO *pso, QW *avel, QW pos, VECTOR *pvelocity)
 {
     if (pso->pphys == 0) {
         pvelocity->z = 0.0f;
@@ -804,7 +804,7 @@ void StaticInitSlotheaps_1fae18(s32 initialize, s32 priority) {
 extern "C" {
 void StaticInitSlotheaps_1fae18(s32, s32);
 
-void func_001FAF50(void) {
+void StaticCtor_001faf50(void) {
     StaticInitSlotheaps_1fae18(1, 0xFFFF);
 }
 }

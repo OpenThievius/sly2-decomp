@@ -5,13 +5,13 @@
 #include "refsplice.h"
 
 struct BUTTON;
-extern "C" void func_00181780(BUTTON *pbutton);
+extern "C" void Grab_Trigger(BUTTON *pbutton);
 
 extern "C" CRef RefGrab_Trigger(GRAB *object, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_00181780((BUTTON *)object);
+    Grab_Trigger((BUTTON *)object);
     return ref;
 }

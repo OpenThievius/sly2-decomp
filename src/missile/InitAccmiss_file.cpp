@@ -262,7 +262,7 @@ void func_0012E9F0(s32 initialize, s32 priority) {
 extern "C" {
 s32 func_0012E9F0_12EB28(s32, s32);            /* extern */
 
-void func_0012EB28(void) {
+void StaticInitSlotheaps_12e9f0_thunk(void) {
     func_0012E9F0_12EB28(1, STATIC_INIT_PRIORITY);
 }
 }

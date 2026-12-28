@@ -31,7 +31,7 @@ struct CONSTR;
 void FindCrvClosestPointAll(CRV *pcrv, QW pos, CONSTR *pconstr, QW *pposClosest, QW *pnormTangentClosest, float *pu, float *ps);
 void SetHbskHbsks(HBSK *phbsk, int hbsks);
 void UnsubscribeLoObject(BASIC *plo, BASIC *ploTarget);
-void func_00204F78(SO *pso, SO *psoOther, int fAdd);
+void UpdateStepPoxLink(SO *pso, SO *psoOther, int fAdd);
 void EvaluateCrvFromU(CRV *pcrv, float u, QW *ppos, QW *pdpos);
 MATRIX4 *PmatLoWorld(LO *plo);
 AMB *NewEmitter(s32 sfxid);
@@ -123,7 +123,7 @@ extern "C" void SetAttachSubstate(ATTACH *pattach, int substate)
             LO *plo = pattach->ptarget;
             plo->HandleSpliceEvent(5, 0, 0, 0, 0);
             SubscribeLoObject(plo, pattach->pjt);
-            func_00204F78(pattach->pjt, (SO *)plo, 1);
+            UpdateStepPoxLink(pattach->pjt, (SO *)plo, 1);
             SLY *pjt = pattach->pjt;
             pjt->posWorld = PosLoWorld(plo);
             break;
@@ -132,7 +132,7 @@ extern "C" void SetAttachSubstate(ATTACH *pattach, int substate)
             LO *plo = pattach->ptarget;
             plo->HandleSpliceEvent(5, 0, 0, 0, 0);
             SubscribeLoObject(plo, pattach->pjt);
-            func_00204F78(pattach->pjt, (SO *)plo, 1);
+            UpdateStepPoxLink(pattach->pjt, (SO *)plo, 1);
             pattach->dirStick = -1;
             VECTOR dpos;
             VECTOR tangent;
@@ -220,7 +220,7 @@ extern "C" void SetAttachSubstate(ATTACH *pattach, int substate)
             LO *plo = pattach->ptarget;
             plo->HandleSpliceEvent(6, 0, 0, 0, 0);
             UnsubscribeLoObject(plo, pattach->pjt);
-            func_00204F78(pattach->pjt, (SO *)plo, 0);
+            UpdateStepPoxLink(pattach->pjt, (SO *)plo, 0);
             break;
         }
         case 6:

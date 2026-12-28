@@ -18,7 +18,7 @@ extern STEPGUARD *B_002DD648;
 
 extern "C" void InitGuard(STEPGUARD *);
 
-extern "C" void func_0014B1A0(STEPGUARD *self)
+extern "C" void InitPatrolGuard(STEPGUARD *self)
 {
     InitGuard(self);
     B_002DD648 = self;
@@ -32,7 +32,7 @@ LO *PloNew(int cid, SO *paloParent, int oid, int isplice);
 
 void PostGuardLoad(STEPGUARD *);
 
-void func_0014B1D8(PATROLGUARD *pguard) {
+void PostPatrolGuardLoad(PATROLGUARD *pguard) {
     PostGuardLoad(pguard);
     pguard->ploLookAt = PloNew(3, 0, 0x62B, -1);
 }
@@ -50,7 +50,7 @@ void HandleStepguardMessage(STEPGUARD *, s32, SENSORMSGARGS *);
 
 void SetSensorLoState(SENSOR *, LO *, s32);
 
-void func_0014B218(STEPGUARD *pguard, s32 msgid, SENSORMSGARGS *pmsg) {
+void HandlePatrolGuardMessage(STEPGUARD *pguard, s32 msgid, SENSORMSGARGS *pmsg) {
     HandleStepguardMessage(pguard, msgid, pmsg);
     if ((FIsGuardInSgs(pguard, 0x24) == 0) && (msgid == 0xB)) {
         STEPGUARD *pguardSender = pmsg->pguard;
@@ -67,17 +67,17 @@ extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
 
-extern "C" void *func_002082D0(STEPGUARD *);
+extern "C" void *PloPickGuardTarget(STEPGUARD *);
 
 extern "C" CLQ g_2bd4b0;
 
-/* Picks the object the guard attends to (func_002082D0's pick in sgs 0x24): field_0x390 while that object is in the hierarchy,
+/* Picks the object the guard attends to (PloPickGuardTarget's pick in sgs 0x24): field_0x390 while that object is in the hierarchy,
    else the best ranked and nearest of the objects its sensor senses; the distance to the current alert object is first rescaled by the
    curve g_2bd4b0. */
 extern "C" LO *func_0014B290(STEPGUARD *pguard)
 {
     if (FIsGuardInSgs(pguard, 0x24) != 0)
-        return (LO *)func_002082D0(pguard);
+        return (LO *)PloPickGuardTarget(pguard);
     LO *result = 0;
     float bestDistance;
     int bestRank;

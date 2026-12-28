@@ -154,7 +154,7 @@ void StaticInitSlotheaps_119a68(s32 initialize, s32 priority) {
 
 extern "C" {
 
-void func_00119BA0(void) {
+void StaticInitSlotheaps_119a68_thunk(void) {
     StaticInitSlotheaps_119a68(1, STATIC_INIT_PRIORITY);
 }
 }

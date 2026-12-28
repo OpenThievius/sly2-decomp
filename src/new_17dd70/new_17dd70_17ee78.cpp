@@ -11,10 +11,10 @@
 
 extern "C" s32 GoalGoto_FArrived(struct GOALGOTO *pgoal);
 
-extern "C" int func_0017EEB8_17EE78(void *self);
+extern "C" int GoalFollowCurve_FAtCurveEnd_17EE78(void *self);
 
 extern "C" int func_0017EE78(GOAL *pgoal) {
-    if (!func_0017EEB8_17EE78(pgoal)) {
+    if (!GoalFollowCurve_FAtCurveEnd_17EE78(pgoal)) {
         return 0;
     }
     return GoalGoto_FArrived((GOALGOTO *)pgoal->pgoalChild);
@@ -28,7 +28,7 @@ extern "C" f32 SMinCrv(struct CRV *crv);
 
 extern "C" const float RO_002BE7B8;
 
-extern "C" int func_0017EEB8(GOALCRVEND *pgoal) {
+extern "C" int GoalFollowCurve_FAtCurveEnd(GOALCRVEND *pgoal) {
     CRV *pcrv = pgoal->pcrv;
     if (pcrv->closed == 0) {
         float sEnd;

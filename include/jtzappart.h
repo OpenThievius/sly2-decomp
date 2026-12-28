@@ -40,11 +40,11 @@ struct ZPD {
 };
 
 struct JTZAP {
-    /* 0x00 */ JT *pjt;          /* func_001A1FA8, func_001A2080: SetJmpState gets pjt->PvJmp(); WarpZapToSafePoint passes it on */
+    /* 0x00 */ JT *pjt;          /* ZapFinishReaction, ZapFinishFallRecovery: SetJmpState gets pjt->PvJmp(); WarpZapToSafePoint passes it on */
     /* 0x04 */ s32 state;        /* AdjustJtZapNewXp (switch), func_001A2160 (switch), func_001A23C0 (-1 test) */
     /* 0x08 */ f32 tState;       /* UpdateZapPost: time of the last state change (state 7 waits 0.25 s, FJtStuck takes it); certain, zap part's own function */
     /* 0x0C */ s32 field_0xC;   /* InitJtZap sets 0x28 (the zap part's own initialiser) */
-    /* 0x10 */ s32 *phealth;     /* func_001A1FA8, func_001A2080 test it > 0; func_001A23C0 tests it <= 0 (guess: reader is the zap part, certain) */
+    /* 0x10 */ s32 *phealth;     /* ZapFinishReaction, ZapFinishFallRecovery test it > 0; func_001A23C0 tests it <= 0 (guess: reader is the zap part, certain) */
     /* 0x14 */ s32 cpoint;       /* PostJtLoadZap: sets 7, the loop bound over apoint (its only reader in retail) */
     /* 0x18 */ ZAPPOINT *apoint; /* PostJtLoadZap: PvAllocSwCopyImpl's copy of D_002BFA30 (0x54 bytes, 7 * 12), each pxf filled in */
 #ifdef __mips__
@@ -56,7 +56,7 @@ struct JTZAP {
     union {
         /* 0x30 */ struct ZPD zpd;   /* ZapTakeDamage copies the hit's record here whole */
         struct {
-            /* 0x30 */ SO *ptarget;      /* func_001A1FA8, func_001A2080: tests its grfso bit 33 */
+            /* 0x30 */ SO *ptarget;      /* ZapFinishReaction, ZapFinishFallRecovery: tests its grfso bit 33 */
             u8 unknown_0x34[0x8];
             /* 0x3C */ s32 grftak;       /* ZapKnockback switches on it: the kind of hit */
             u8 unknown_0x40[0x20];

@@ -6,7 +6,7 @@
 
 struct GOAL;
 extern "C" s32 Goal_FHasActiveLinked(GOAL *goal);
-extern "C" void func_00155788(GOALPOSTRUN *, int);
+extern "C" void GoalPostRun_SetState(GOALPOSTRUN *, int);
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
 
@@ -31,7 +31,7 @@ extern "C" void GoalPostRun_Update(GOALPOSTRUN *pgoal)
                 }
             }
             if (fReached)
-                func_00155788(pgoal, 1);
+                GoalPostRun_SetState(pgoal, 1);
         }
         if (pgoal->state == stateOld)
             return;

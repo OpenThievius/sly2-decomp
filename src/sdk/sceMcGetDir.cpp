@@ -4,7 +4,7 @@ int PollSema(int);
 int SignalSema(int);
 char *func_00233638(char *, const char *, int);
 void func_0023B170(void *, int);
-void func_00243ED8(void *);
+void SignalMemcardEnd(void *);
 int sceSifCallRpc(void *, int, int, void *, int, void *, int, void *, void *);
 extern MCCLIENT B_00450880;
 extern MCCOMMAND B_00450930;
@@ -32,7 +32,7 @@ int sceMcGetDir(int port, int slot, const char *name, int offset, int maxEntries
     if (maxEntries >= 0) {
         func_0023B170(table, maxEntries << 6);
     }
-    if (sceSifCallRpc(&B_00450880, 0xD, 1, &B_00450930, 0x414, B_00451E40, 4, (void *)func_00243ED8, 0) != 0) {
+    if (sceSifCallRpc(&B_00450880, 0xD, 1, &B_00450930, 0x414, B_00451E40, 4, (void *)SignalMemcardEnd, 0) != 0) {
         SignalSema(D_002C8354);
         return -0x5B;
     }

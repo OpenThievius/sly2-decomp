@@ -3,14 +3,14 @@
 #include "cref.h"
 #include "refsplice.h"
 struct SO;
-extern "C" void func_001F8238(SO *);
+extern "C" void ClearAloSelectedOid(SO *);
 
 extern "C" CRef RefCallClearAloSelectedOid(SO *pso, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_001F8238(pso);
+    ClearAloSelectedOid(pso);
     return ref;
 }
 

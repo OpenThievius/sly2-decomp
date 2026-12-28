@@ -15,7 +15,7 @@ extern float D_002C3DB0;
 extern "C" HITFX *PhitfxChooseForGuard(STEPGUARD *pguard, HITFX *phitfxCurrent)
 {
     CListWalk walk(&g_sw.dlHitfx);
-    if (func_00208D70(pguard) == 0)
+    if (FIsGuardSensing(pguard) == 0)
         return phitfxCurrent;
     HITFX *pbest = phitfxCurrent;
     for (HITFX *phitfx = (HITFX *)g_sw.dlHitfx.head; phitfx != 0; phitfx = phitfx->pnext) {

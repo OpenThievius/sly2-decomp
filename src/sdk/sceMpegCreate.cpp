@@ -2,11 +2,11 @@
 #include "types.h"
 #include "mpeg.h"
 extern "C" {
-void func_0024A908(s32);
+void SetMpegDecodeBuffers(s32);
 int func_0024B590(s8 *);
 int func_0024B7A8(s8 *);
 void _alalcInit(s32, s32, s32);
-void func_0024B910(s32);
+void MarkMpegWorkArea(s32);
 s32 _alalcAlloc(s32, s32, int, int);
 void _Error(MPEGDEC *, const char *);
 int func_0024FA90(s32, const char *, s32);
@@ -143,7 +143,7 @@ s32 sceMpegCreate(MPEGHANDLE *mpeg, s8 *workArea, s32 workSize) {
     work->field868 = (s8 *)mpeg;
     work->field60 = allocation;
     work->fieldC4 = 1;
-    func_0024A908(workAddress);
+    SetMpegDecodeBuffers(workAddress);
     func_0024B590((s8 *)mpeg);
     func_0024B7A8((s8 *)mpeg);
     work->field1C8 = (workAddress + 0x1F8);
@@ -155,7 +155,7 @@ s32 sceMpegCreate(MPEGHANDLE *mpeg, s8 *workArea, s32 workSize) {
     work->field1E8 = (workAddress + 0x468);
     work->field1EC = (workAddress + 0x4D0);
     work->field1F4 = (workAddress + 0x538);
-    func_0024B910(areaAddress);
+    MarkMpegWorkArea(areaAddress);
     work->field860 = -1;
     s32 misalignment = workAddress & 0x3C;
     work->field85C = 0;

@@ -10,10 +10,10 @@ struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 struct PO;
 PO *PpoSwFocusBase(SW *psw);
-s32 func_00177D20(struct GOALBRAIN *goal);
-s32 func_00177D70(struct GOALBRAIN *goal);
-int func_00208B38(void *, void *);
-float func_00208BB0(void *);
+s32 GoalBrain_FHasRefLists(struct GOALBRAIN *goal);
+s32 GoalBrain_FHasZoneCommand(struct GOALBRAIN *goal);
+int FIsGuardFleeClass(void *, void *);
+float GRandGuardFleeDuration(void *);
 struct LO;
 s128 PosLoWorld(LO *plo);
 void *SpawnSwHitFx(SW *, int, QW, void *);
@@ -30,17 +30,17 @@ extern "C" void GoalBrain_ChooseNextCommand(GOALBRAIN *pgoal)
         cmd.type = GOALCMDK_Flee;
         cmd.args.arg = PpoSwFocusBase(&g_sw);
         cmd.args.argf = 3.4028235e38f;
-    } else if (func_00177D20(pgoal)) {
+    } else if (GoalBrain_FHasRefLists(pgoal)) {
         cmd.type = GOALCMDK_B2;
-    } else if (func_00177D70(pgoal)) {
+    } else if (GoalBrain_FHasZoneCommand(pgoal)) {
         cmd.type = GOALCMDK_AnimAE;
     } else {
         void *target = ((STEPGUARD *)pgoal->pstep)->Slot88();
         if (target) {
-            if (func_00208B38(((STEPGUARD *)pgoal->pstep), target)) {
+            if (FIsGuardFleeClass(((STEPGUARD *)pgoal->pstep), target)) {
                 cmd.type = GOALCMDK_Flee;
                 cmd.args.arg = target;
-                cmd.args.argf = func_00208BB0(((STEPGUARD *)pgoal->pstep));
+                cmd.args.argf = GRandGuardFleeDuration(((STEPGUARD *)pgoal->pstep));
             } else {
                 cmd.type = GOALCMDK_Notice;
                 cmd.args.arg = target;

@@ -84,7 +84,7 @@ extern "C" void func_001ABD40(SAVE *save);
 
 /* With a save slot in use, saves (after the autosave warning when the player has not seen it) and restarts the boot queue;
    else only restarts the boot queue. */
-extern "C" void func_001B0878(PAUSEITEM *pitem)
+extern "C" void PauseMenu_OnQuit(PAUSEITEM *pitem)
 {
     bevy_camera_follow_activity_1B0878(g_jobmgr_1B0878, 0x2D, 0);
     bevy_camera_follow_activity_1B0878(g_jobmgr_1B0878, 0x2E, 0);
@@ -130,7 +130,7 @@ extern "C" SW g_sw;
 
 extern "C" char RO_002A3928[];
 
-extern "C" void func_001B09A8(PAUSEITEM *pitem) {
+extern "C" void PauseMenu_OnRestart(PAUSEITEM *pitem) {
     RequestTransition(&g_sw, RO_002A3928, OID_SPAWN_DEFAULT, -1, 0x80, -1);
     if (g_sw.pjobCurrent != 0) {
         bevy_jobs_162e38_1B09A8(g_sw.pjobCurrent);
@@ -182,7 +182,7 @@ void StaticInitSlotheaps_1b0a20(s32 initialize, s32 priority) {
 extern "C" {
 s32 StaticInitSlotheaps_1b0a20_1B0B58(s32, s32);
 
-void func_001B0B58(void) {
+void StaticCtor_001b0b58(void) {
     StaticInitSlotheaps_1b0a20_1B0B58(1, 0xFFFF);
 }
 }

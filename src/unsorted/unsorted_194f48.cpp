@@ -12,7 +12,7 @@
 #include "vu0inline.h"
 #include "vectorquad.h"
 
-int func_00194F48(TGT *left, TGT *right)
+int CompareTargetsByRank(TGT *left, TGT *right)
 {
     float leftKey = left->sRank;
     float rightKey = right->sRank;
@@ -51,7 +51,7 @@ extern "C" void UpdateSwTargetList(SW *psw, JT *pjt, int ctgt, TGT *atgt)
     int itgtNew;
     LO *plo;
     if (ctgt > 0) {
-        qsort(atgt, ctgt, sizeof(TGT), (int (*)(const void *, const void *))func_00194F48);
+        qsort(atgt, ctgt, sizeof(TGT), (int (*)(const void *, const void *))CompareTargetsByRank);
         if (atgt->ptgtdef->idLabel != -1)
             atgt->iRank = 1;
     }
@@ -143,7 +143,7 @@ wrap:
         psw->ctgt = ctgtCur + 1;
         bevy_camera_follow_activity(&g_jobmgr, 0x3D, atgt[itgtNew].oid);
     }
-    qsort(list, psw->ctgt, sizeof(TGT), (int (*)(const void *, const void *))func_00194F48);
+    qsort(list, psw->ctgt, sizeof(TGT), (int (*)(const void *, const void *))CompareTargetsByRank);
 }
 
 extern "C" float GRandInRange(float, float);
@@ -214,7 +214,7 @@ LEmit:
 
 extern "C" LO *PloSpawnTargetIndicator_195608(SW *, void *, TGT *);
 
-extern "C" void func_00195608(SW *psw, int oid)
+extern "C" void RefreshTargetIndicator(SW *psw, int oid)
 {
     TGT *ptgt;
     if (oid != 0) {

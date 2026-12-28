@@ -49,7 +49,7 @@ extern "C" int bevy_player_p15_binoc_active(JT *pjt);
 
 extern "C" void SetBinocState(BINOC *binoc, int state);
 
-extern "C" void func_00143DE8(JT *pjt, SEQNODE *pseqnodeNew)
+extern "C" void SetJtPseqnode(JT *pjt, SEQNODE *pseqnodeNew)
 {
     SEQNODE *pseqnodeOld = pjt->pseqnode;
     if (pseqnodeNew == pseqnodeOld)
@@ -130,10 +130,10 @@ extern "C" {
 extern "C" int bevy_player_p7_damage_1a23c0(JTZAP *pzap);
 
 struct BASIC;
-int func_001C41B8(BASIC *pbasic);
+int FIsPoAvailable(BASIC *pbasic);
 
 s32 JT_FIsPoAvailable(JT *pjt) {
-    if (func_001C41B8(pjt) == 0) {
+    if (FIsPoAvailable(pjt) == 0) {
         return 0;
     }
     return bevy_player_p7_damage_1a23c0((JTZAP *)pjt->PvZap()) != 2;
@@ -192,10 +192,10 @@ extern "C" void DrainJtPower(JT *pjt, f32 amount) {
     }
 }
 
-extern "C" void func_001C4228(PO *ppo, int first, int second);
+extern "C" void SendPoHealthPowerMessage(PO *ppo, int first, int second);
 
 extern "C" void bevy_player_p18_gadget_144268(JT *pjt, s32 healthDelta, s32 powerDelta) {
-    func_001C4228(pjt, healthDelta, powerDelta);
+    SendPoHealthPowerMessage(pjt, healthDelta, powerDelta);
     SetJtHealth(pjt, *pjt->pnHealth + healthDelta);
     SetJtPower(pjt, GetJtPower(pjt) + powerDelta);
 }
@@ -234,13 +234,13 @@ extern "C" int FIgnoreSoIntersection(SO *a, SO *b);
 struct CARRYTHROW;
 extern "C" int func_00220498(CARRYTHROW *pcarry, JT *pjtTarget, int value);
 
-extern "C" s32 func_001CC9A8(void *pvAttachCarry, JT *target, int value);
+extern "C" s32 Carry_NIgnoreIntersection(void *pvAttachCarry, JT *target, int value);
 
 extern "C" int func_00144388(JT *pjt, JT *target)
 {
     int fIgnore = FIgnoreSoIntersection(pjt, target);
     int result = func_00220498((CARRYTHROW *)pjt->PvCarry(), target, fIgnore);
-    return func_001CC9A8((struct CARRYPART *)pjt->PvAttachCarry(), target, result);
+    return Carry_NIgnoreIntersection((struct CARRYPART *)pjt->PvAttachCarry(), target, result);
 }
 
 extern "C" {

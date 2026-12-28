@@ -8,7 +8,7 @@
 #include "goal.h"
 extern "C" {
 float GRandInRange(float, float);
-LO *func_00155A68(GOALPOSTWATCH *);
+LO *GoalPostWatch_PloPostSide(GOALPOSTWATCH *);
 struct GOAL *PushStepGoal(STEP *pstep, s32 type);
 struct LO;
 s128 PosLoWorld(LO *plo);
@@ -43,7 +43,7 @@ extern "C" void GoalPostWatch_SetState(GOALPOSTWATCH *pgoal, int state)
     pgoal->tState = g_2dded0.t;
     switch (state) {
     case 0: {
-        pgoal->ploPost = func_00155A68(pgoal);
+        pgoal->ploPost = GoalPostWatch_PloPostSide(pgoal);
         GOALANIM *pturn = (GOALANIM *)PushStepGoal(GOAL_GUARD(pgoal), GOALCID_Anim);
         pturn->sgs = 0xB;
         QW posPost = PosLoWorld(pgoal->ploPost);

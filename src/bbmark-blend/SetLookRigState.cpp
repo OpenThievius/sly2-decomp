@@ -8,8 +8,8 @@ void ChooseJtAttackTarget__FP2JTiP6VECTORffPP6TARGETT2(JT *jt, int grf, QW *poff
 QW ConvertAloPos(LO *from, LO *to, QW position);
 void FixStepAngularVelocity__FP4STEP(void *);
 void ReblendAsegbl(ASEGBL *pasegbl);
-void func_00131A90(ASEGA *asega, f32 tArrive);
-void func_00131B10(void *, void *, void *);
+void SetAsegaArriveTime(ASEGA *asega, f32 tArrive);
+void DemoteAsegaXfAct(void *, void *, void *);
 extern QW g_2a2dd0;
 extern float g_2dded0; /* the clock's time, read as a float */
 }
@@ -64,8 +64,8 @@ extern "C" void SetLookRigState(LOOKRIG *prig, int state)
     ApplyAsegToHandle(paseg, prig->pjt, 1, &prig->phandle, g_2dded0 - prig->tBlend, 1.0f);
     if (prig->phandle != 0) {
         if (prig->fSnap != 0)
-            func_00131B10(prig->phandle, prig->pjt, prig->pjt->field_0x10B8);
+            DemoteAsegaXfAct(prig->phandle, prig->pjt, prig->pjt->field_0x10B8);
         if (prig->phandle != 0 && rBlend != 0.0f)
-            func_00131A90((ASEGA *)prig->phandle, g_2dded0 + rBlend);
+            SetAsegaArriveTime((ASEGA *)prig->phandle, g_2dded0 + rBlend);
     }
 }

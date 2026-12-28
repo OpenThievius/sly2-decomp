@@ -142,6 +142,6 @@ void func_00151F70(s32 initialize, s32 priority) {
     }
 }
 
-extern "C" void func_001520A8(void) {
+extern "C" void StaticInitSlotheaps_151f70_thunk(void) {
     func_00151F70(1, 0xFFFF);
 }

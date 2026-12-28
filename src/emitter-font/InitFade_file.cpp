@@ -159,7 +159,7 @@ void fade__static_initialization_and_destruction_0(s32 fInitialize, s32 priority
 
 extern "C" {
 
-void func_0015E360(void) {
+void fade__static_initialization_and_destruction_0_thunk(void) {
     fade__static_initialization_and_destruction_0(1, 0xFFFF);
 }
 }

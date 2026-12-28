@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* The exception-handling frame tables' two record kinds, as the unwinder's lookup (func_0023FE78) and its record decoder
-   (func_0023F938) read them. A record opens with its length (the bytes after the word). An EHFDE (a frame description entry) holds
-   the distance back to its EHCIE (the common information it shares: func_0023F938 reads its augmentation string), the first address it
+   (extract_cie_info) read them. A record opens with its length (the bytes after the word). An EHFDE (a frame description entry) holds
+   the distance back to its EHCIE (the common information it shares: extract_cie_info reads its augmentation string), the first address it
    covers and the size of the range; its instructions start at 0x10. Names and layout from what the code does (the DWARF
-   frame-table format is public). Readers: func_0023F938 (length of the CIE is not read there), func_0023FE78. */
+   frame-table format is public). Readers: extract_cie_info (length of the CIE is not read there), func_0023FE78. */
 #ifndef SLY2_EHFRAME_H
 #define SLY2_EHFRAME_H
 struct EHCIE {
@@ -17,7 +17,7 @@ struct EHFDE {
 };
 
 /* One registered table of frame entries (RegisterGlobalObject links it into the list at 0x450278): the address range it covers and its
-   entries sorted by address. func_0023F710 fills it on first use, func_0023F850 looks an address up. */
+   entries sorted by address. frame_init fills it on first use, find_fde looks an address up. */
 struct EHREGION {
     /* 0x00 */ unsigned low;
     /* 0x04 */ unsigned high;

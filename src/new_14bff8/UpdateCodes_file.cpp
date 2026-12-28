@@ -270,7 +270,7 @@ void StaticInitSlotheaps_14c3f0(s32 initialize, s32 priority) {
 extern "C" {
 s32 StaticInitSlotheaps_14c3f0_14C528(s32, s32);
 
-void func_0014C528(void) {
+void StaticInitSlotheaps_14c3f0_thunk(void) {
     StaticInitSlotheaps_14c3f0_14C528(1, 0xFFFF);
 }
 }

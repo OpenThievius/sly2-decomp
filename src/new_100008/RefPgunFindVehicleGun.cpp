@@ -5,13 +5,13 @@
 
 struct VEHICLE;
 struct VEHICLEGUN;
-extern "C" VEHICLEGUN *func_001D3FA8(VEHICLE *pvehicle, int oid);
+extern "C" VEHICLEGUN *PgunFindVehicleGun(VEHICLE *pvehicle, int oid);
 
 extern "C" CRef RefPgunFindVehicleGun(VEHICLE *object, int count, CRef *args)
 {
     int aotyp[1] = {6};
     int id;
     CRef ref = RefSetArgsFromSplice(1, args, aotyp, &id);
-    ref.SetBasic((BASIC *)func_001D3FA8(object, id));
+    ref.SetBasic((BASIC *)PgunFindVehicleGun(object, id));
     return ref;
 }

@@ -19,12 +19,12 @@ extern int D_002C7900;
 extern char D_002C7910[];
 
 int sceCdNcmdDiskReady(void);
-int func_00241C98(int);
+int PrepareCdNCommand(int);
 void func_0023B170(void *, int);
 void func_00236960(const char *, ...);
 int sceSifCallRpc(void *, int, int, void *, int, void *, void *, void *, void *);
 void SignalSema(int);
-void func_00241978(void);
+void CopyCdReadReply(void);
 
 int sceCdRead(int lsn, int sectors, void *buffer, unsigned char *mode)
 {
@@ -34,7 +34,7 @@ int sceCdRead(int lsn, int sectors, void *buffer, unsigned char *mode)
     if (!(D_002C6778 & 1) && sceCdNcmdDiskReady() == 6) {
         return 0;
     }
-    if (func_00241C98(4) == 0) {
+    if (PrepareCdNCommand(4) == 0) {
         return 0;
     }
     command->lsn = lsn;
@@ -69,7 +69,7 @@ int sceCdRead(int lsn, int sectors, void *buffer, unsigned char *mode)
     }
     D_002C67A0 = 1;
     D_002C6774 = 1;
-    if (sceSifCallRpc(D_002C7910, 1, 1, command, 0x18, 0, 0, func_00241978, D_002C7840) < 0) {
+    if (sceSifCallRpc(D_002C7910, 1, 1, command, 0x18, 0, 0, CopyCdReadReply, D_002C7840) < 0) {
         D_002C67A0 = 0;
         D_002C6774 = 0;
         SignalSema(D_002C6768);

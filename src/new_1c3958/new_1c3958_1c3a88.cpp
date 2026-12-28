@@ -28,7 +28,7 @@ extern "C" float GRandInRange(float gMin, float gMax);
 
 extern "C" QW ComputePolarOffset(float, float, float);
 
-extern "C" void func_001C3A88(CRV *pcrv, QW *ppos, QW *pdir, float s)
+extern "C" void ChoosePipeRandomPos(CRV *pcrv, QW *ppos, QW *pdir, float s)
 {
     struct PATHFRAME { QW posPath; MATRIX3Q mat; } frame;
     float sNear = SRandNearCrv(pcrv, s, g_2c0d10);
@@ -50,7 +50,7 @@ f32 SMaxCrv(struct CRV *crv);
 f32 SMinCrv(struct CRV *crv);
 
 /* a closed curve's range of distances along it; returns 0 for an open one */
-s32 func_001C3BB0(CRV *curve, LM *range) {
+s32 FGetPipeWrapRange(CRV *curve, LM *range) {
     s32 result;
     if (curve->closed == 0) {
         { result = 0; goto done; }
@@ -111,7 +111,7 @@ void po__static_initialization_and_destruction_0(s32 initialize, s32 priority) {
 
 extern "C" {
 
-void func_001C3D50(void) {
+void StaticCtor_001c3d50(void) {
     po__static_initialization_and_destruction_0(1, 0xFFFF);
 }
 }

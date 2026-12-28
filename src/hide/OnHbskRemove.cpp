@@ -6,10 +6,10 @@ extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 extern "C" {
 
 struct SO;
-void func_001F3E00(SO *palo);
+void RemoveSoHierarchy(SO *palo);
 
 void OnHbskRemove(struct HBSK *phbsk) {
-    func_001F3E00(phbsk);
+    RemoveSoHierarchy(phbsk);
     RemoveDlEntry(&g_sw.dlHbsk, phbsk);
 }
 }

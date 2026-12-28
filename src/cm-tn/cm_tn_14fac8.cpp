@@ -19,7 +19,7 @@ extern "C" void func_0014FAC8(STEPGUARD *self)
 extern "C" {
 void UpdateGuard();
 
-void func_00205910(STEP *step, LM *plm, int cpos, QW *apos);
+void AlignStepToGround(STEP *step, LM *plm, int cpos, QW *apos);
 
 extern QW D_002BD910;
 
@@ -28,7 +28,7 @@ extern LM D_002BD940;
 void func_0014FAF8(STEPGUARD *owner) {
     UpdateGuard();
     if ((owner->modePath == -1) && (owner->psoSurface != 0)) {
-        func_00205910(owner, &D_002BD940, 3, &D_002BD910);
+        AlignStepToGround(owner, &D_002BD940, 3, &D_002BD910);
     }
 }
 }
@@ -74,7 +74,7 @@ void tn__static_initialization_and_destruction_0(s32 initialize, s32 priority) {
 
 extern "C" {
 
-void func_0014FC88(void) {
+void tn__static_initialization_and_destruction_0_thunk(void) {
     tn__static_initialization_and_destruction_0(1, 0xFFFF);
 }
 }

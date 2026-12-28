@@ -4,7 +4,7 @@ extern volatile int D_002C67A0;  // volatile-ok: CD library busy flag, set to 8 
 extern volatile int D_002C676C;  // volatile-ok: the CD library semaphore id (a library semaphore id shared between threads), signalled on every exit
 extern char B_002C82C0[];
 extern int B_002C7940[];
-extern int func_00241F98(int);
+extern int PrepareCdSCommand(int);
 extern int sceSifCallRpc(void *, int, int, void *, int, void *, int, int, int);
 extern int SignalSema(int);
 // Choices: (1) the RPC buffer is B_002C82C0 (0x2C82C0); (2) the reply is read uncached through the
@@ -13,7 +13,7 @@ extern int SignalSema(int);
 int sceCdBreak(void)
 {
     int result;
-    if (func_00241F98(0x1e) == 0)
+    if (PrepareCdSCommand(0x1e) == 0)
         return 0;
     D_002C67A0 = 8;
     if (sceSifCallRpc(B_002C82C0, 0x16, 0, 0, 0, B_002C7940, 4, 0, 0) < 0) {

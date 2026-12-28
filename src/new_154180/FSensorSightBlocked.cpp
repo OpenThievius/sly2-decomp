@@ -33,7 +33,7 @@ extern "C" int FSensorSightBlocked(SENSOR *psensor, LO *plo)
     CStackFrame_Construct(&frame);
     int iposProbe = 0;
     QW *aposLocal = D_002BDBF0;
-    QW posSensor = func_00153E60(psensor);
+    QW posSensor = PosSensorOrigin(psensor);
     ALLOCREQ *preq = &req;
     preq->cb = sizeof(QW);
     preq->cbAlign = 0x10;

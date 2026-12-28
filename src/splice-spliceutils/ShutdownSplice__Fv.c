@@ -15,7 +15,7 @@ struct JOBMENU;
 void JobMenu_PostLoad(struct JOBMENU *menu);
 struct MEMCARDMENU;
 void MemcardMenu_PostLoad(struct MEMCARDMENU *menu);
-void func_001DD690(struct MENU *menu);
+void Menu52D_PostLoad(struct MENU *menu);
 extern s32 B_002E1E60;
 extern struct MEMCARDMENU g_memcardmenu;
 extern struct MENU g_busymenu;
@@ -38,6 +38,6 @@ void ShutdownSplice__Fv(void *psplice) {
     JobMenu_PostLoad(&g_jobmenu);
     MemcardMenu_PostLoad(&g_memcardmenu);
     Menu_PostLoad(&g_busymenu);
-    func_001DD690(&B_003DA4F0);
+    Menu52D_PostLoad(&B_003DA4F0);
     Menu_PostLoad(&g_titlemenu);
 }

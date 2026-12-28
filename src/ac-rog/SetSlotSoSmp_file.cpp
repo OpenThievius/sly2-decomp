@@ -51,7 +51,7 @@ extern "C" int FSlotSoFacingHeading(SLOTSO *pso)
 
 extern "C" s128 PosLoWorld(LO *plo);
 
-extern "C" LO *func_001C4AF8(SW *psw, QW pos);
+extern "C" LO *PpoNearestPlayableSw(SW *psw, QW pos);
 
 extern "C" SW g_sw;
 
@@ -61,7 +61,7 @@ extern "C" int SenseSlotSoTargetState(SLOTSO *pso)
 {
     int state = pso->state;
     QW selfPos = PosLoWorld(pso);
-    LO *ptarget = func_001C4AF8(&g_sw, selfPos);
+    LO *ptarget = PpoNearestPlayableSw(&g_sw, selfPos);
     if (ptarget == 0)
         return state;
     QW targetPos = PosLoWorld(ptarget);
@@ -99,18 +99,18 @@ void GSpeedSlotSoAseg(SLOTSO *pso, ASEG *paseg, float *pgSpeed)
 }
 
 extern "C" {
-s32 func_001B1B10(u32 islot) {
+s32 FValidSlotSoSlot(u32 islot) {
     return islot < 6U;
 }
 }
 
-extern "C" s32 func_001B1B10_1B1B18(s32);
+extern "C" s32 FValidSlotSoSlot_1B1B18(s32);
 
 /* sets the animation of a state that has one: its object id and, unless -1, its flags */
-extern "C" void func_001B1B18(SLOTSO *pso, s32 state, s32 oid, s32 def) {
+extern "C" void SetSlotSoSlot(SLOTSO *pso, s32 state, s32 oid, s32 def) {
     SLOTDEF *pslot;
 
-    if ((func_001B1B10_1B1B18(state) != 0) && (state != SLOTSOS_TurnBack) && (state != SLOTSOS_Break)) {
+    if ((FValidSlotSoSlot_1B1B18(state) != 0) && (state != SLOTSOS_TurnBack) && (state != SLOTSOS_Break)) {
         pslot = &pso->aslot[state];
         pslot->oid = oid;
         if (def != -1) {
@@ -123,7 +123,7 @@ extern "C" LO *PloFindSwObject_thunk(SW *, int, int, LO *);
 
 extern "C" SW g_sw;
 
-extern "C" LO *func_001B1B98(LO *plo, s32 oid) {
+extern "C" LO *PloFindSwObjectAndRemove(LO *plo, s32 oid) {
     LO *found = PloFindSwObject_thunk(&g_sw, 1, oid, plo);
     if (found != 0) {
         found->Remove();
@@ -131,13 +131,13 @@ extern "C" LO *func_001B1B98(LO *plo, s32 oid) {
     return found;
 }
 
-extern "C" LO *func_001B1B98_1B1BF0(SLOTSO *, int);
+extern "C" LO *PloFindSwObjectAndRemove_1B1BF0(SLOTSO *, int);
 
 extern "C" void ResolveSlotSoAsegs(SLOTSO *pso) {
     for (int islot = 0; islot < 6; islot++) {
         SLOTDEF *pslot = &pso->aslot[islot];
         if (pslot->oid != -1) {
-            pslot->paseg = (ASEG *)func_001B1B98_1B1BF0(pso, pslot->oid);
+            pslot->paseg = (ASEG *)PloFindSwObjectAndRemove_1B1BF0(pso, pslot->oid);
             pslot->oid = -1;
         }
     }
@@ -178,7 +178,7 @@ void StaticInitSlotheaps_1b1c60(s32 fInit, s32 priority) {
 extern "C" {
 s32 StaticInitSlotheaps_1b1c60_1B1D98(s32, s32);
 
-void func_001B1D98(void) {
+void StaticCtor_001b1d98(void) {
     StaticInitSlotheaps_1b1c60_1B1D98(1, 0xFFFF);
 }
 }

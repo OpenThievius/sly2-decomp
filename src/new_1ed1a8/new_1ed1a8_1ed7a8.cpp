@@ -65,7 +65,7 @@ extern SL B_003E159C;
 #endif
 
 /* clones a node: a byte copy, with an unpack list and a place in the world's list of its own */
-void *func_001ED850(BASIC *pobj) {
+void *PsaaClone(BASIC *pobj) {
     struct CLASSINFO *pclassinfo = pobj->Slot6();
     SAA *pclone = (SAA *)pclassinfo->pfnCreate();
     CopyAb__FPvT0Ui_1ED850(pclone, pobj, pclassinfo->cb);
@@ -121,7 +121,7 @@ extern "C" void InitSaa(SAA *saa, SAAF *saaf) {
     }
 }
 
-/* one copy of a node's texture offset into a DMA packet, done again when the offset changes (func_001EC718: cb bytes from
+/* one copy of a node's texture offset into a DMA packet, done again when the offset changes (RunDeferredUnpack: cb bytes from
    psrc to pdst) */
 struct SAAUNPACK { int cb; void *psrc; int pdst; SAA *owner; SAAUNPACK *next; };
 
@@ -135,10 +135,10 @@ extern "C" void PrependSlEntry_1ED960(void *, void *);
 
 extern "C" void UnpackHelper__4VIFS3UPKiiPiPPUi_1ED960(void *, int, int, int, void *, void *);
 
-extern "C" void func_001EC718(void *);
+extern "C" void RunDeferredUnpack(void *);
 
 /* adds the node's texture offset to the VIF packet being built, and records where it went; only the first 0x200 are kept */
-extern "C" int func_001ED960(SAA *saa, int address, void *vifs)
+extern "C" int QueueSaaUnpack(SAA *saa, int address, void *vifs)
 {
     SAAUNPACK unpackLocal;
     SAAUNPACK *unpack;
@@ -152,7 +152,7 @@ extern "C" int func_001ED960(SAA *saa, int address, void *vifs)
     }
     UnpackHelper__4VIFS3UPKiiPiPPUi_1ED960(vifs, 0xD, 1, address, unpack, &unpack->pdst);
     unpack->psrc = &saa->du;
-    func_001EC718(unpack);
+    RunDeferredUnpack(unpack);
     return 1;
 }
 
@@ -663,7 +663,7 @@ extern "C" float UCompleteCircler__FP7CIRCLER(CIRCLER *circler)
     return GModPositive__Fff_1EE768(g_2dded0_1EE768 * circler->sw, TWO_PI) * ONE_OVER_TWO_PI;
 }
 
-extern "C" void func_001EC718_1EE7B0(SAAUNPACK *);
+extern "C" void RunDeferredUnpack_1EE7B0(SAAUNPACK *);
 
 extern "C" SAA *B_003E159C_1EE7B0;
 
@@ -677,7 +677,7 @@ extern "C" void FlushSaaUnpacks(void) {
             unpack = (SAAUNPACK *)saa->sl.pvFirst;
             saa->fDirty = 0;
             for (; unpack != 0; unpack = unpack->next)
-                func_001EC718_1EE7B0(unpack);
+                RunDeferredUnpack_1EE7B0(unpack);
         }
     }
 }

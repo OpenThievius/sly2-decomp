@@ -12,7 +12,7 @@ void PostStepLoad(STEP *pstep);
 struct SOPROPERTY;
 void SetSoProperties(SO *pso, int cproperty, const SOPROPERTY *aproperty);
 struct JMP;
-void func_001959C0(JMP *pjmp);
+void PostLoadJmp(JMP *pjmp);
 struct ATTACH;
 void LoadAttach(ATTACH *pattach);
 void func_0019F3F0(void *);
@@ -43,7 +43,7 @@ extern "C" void PostJtLoad(JT *self)
     QW matRoot[3];
     PostStepLoad(self);
     SetSoProperties(self, 0x35, D_002BC9F0);
-    func_001959C0((JMP *)self->PvJmp());
+    PostLoadJmp((JMP *)self->PvJmp());
     LoadAttach((ATTACH *)self->PvAttach());
     func_0019F3F0(self->PvPart9E0());
     PostJtLoadZap__FP2JT(self->PvZap());

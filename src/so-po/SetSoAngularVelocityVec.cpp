@@ -12,8 +12,8 @@ extern "C" void NormalizeRotateMatrix3__FP7MATRIX3(MATRIX3Q *);
 extern "C" QW ConvertXfVec(XF *, XF *, QW);
 extern "C" void WakeXf(SO *pso, XF *pxf);
 extern "C" void MarkSoOxaDirty(SO *);
-extern "C" void func_001F5078(SO *);
-extern "C" void func_001F8668(SO *alo, s64 hidden);
+extern "C" void WakeSo(SO *);
+extern "C" void SetAloRenderedHierarchy(SO *alo, s64 hidden);
 
 /* the rotation part of a transform matrix */
 static inline const MATRIX3Q &RotationOf(const MATRIX4 &mat)
@@ -43,7 +43,7 @@ extern "C" void SetSoAngularVelocityVec(SO *pso, QW velocity)
         pxf->vel = ConvertXfVec(0, pxf->pxfParent, TransformVector(VectorSubByReference(velocity, velocityBase), matSkew.row[0], matSkew.row[1], matSkew.row[2]));
         WakeXf(pso, pxf);
         MarkSoOxaDirty(pso);
-        func_001F5078(pso);
-        func_001F8668(pso, 0);
+        WakeSo(pso);
+        SetAloRenderedHierarchy(pso, 0);
     }
 }

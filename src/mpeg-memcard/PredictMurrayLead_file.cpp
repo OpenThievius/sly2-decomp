@@ -62,7 +62,7 @@ extern "C" void GoalStack_Clear(GOALSTACK *goalStack);
 
 extern "C" GOAL *PushStepGoal(STEPGUARD *guard, s32 id);
 
-extern "C" void func_001B9CA0(STEPGUARD *pguard, s32 fActivate) {
+extern "C" void ResetMurrayGoalStack(STEPGUARD *pguard, s32 fActivate) {
     GoalStack_Clear(pguard->pgoalstack());
     if (fActivate != 0) {
         GOAL *pgoal = PushStepGoal(pguard, 0xC6);
@@ -79,7 +79,7 @@ extern "C" int FGadgetAcquired(int);
 
 extern "C" void ApplyAseg(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega);
 
-extern "C" void func_001B9D28(MURRAY *pmurray, QW pos)
+extern "C" void PlayMurrayEffectA(MURRAY *pmurray, QW pos)
 {
     if (FGadgetAcquired(0x11) == 0)
         return;
@@ -91,7 +91,7 @@ extern "C" void func_001B9D28(MURRAY *pmurray, QW pos)
     ApplyAseg(pmurray->pasegA, (ALO *)pmurray->ploA, 0.0f, 1.0f, 0, 0);
 }
 
-extern "C" void func_001B9DB8(MURRAY *pmurray, QW pos)
+extern "C" void PlayMurrayEffectB(MURRAY *pmurray, QW pos)
 {
     LO *plo = pmurray->ploB;
     if (((int)(plo->grfo >> 0x3C) & 1) == 0) {

@@ -25,5 +25,5 @@ extern "C" SAVEPATH *PpathClueFlag(int idClue)
     asym[1] = idClue;
     path.csym = 2;
     path.asymid = asym;
-    return PpathConcatStack(func_002109B8(idLevel), &path);
+    return PpathConcatStack(PsavepathFromLevelRow(idLevel), &path);
 }

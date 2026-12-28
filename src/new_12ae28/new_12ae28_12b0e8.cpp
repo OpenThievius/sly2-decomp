@@ -98,7 +98,7 @@ void StaticInitSlotheaps_12b258(s32 initialize, s32 priority) {
 extern "C" {
 s32 StaticInitSlotheaps_12b258_12B390(s32, s32); /* extern */
 
-void func_0012B390(void) {
+void StaticInitSlotheaps_12b258_thunk(void) {
     StaticInitSlotheaps_12b258_12B390(1, 0xFFFF);
 }
 }

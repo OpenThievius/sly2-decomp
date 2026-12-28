@@ -8,7 +8,7 @@ struct RUNBL : RUNBLEND {};
 
 struct ASEGBL;
 extern "C" void ReblendAsegbl(ASEGBL *pasegbl);
-extern "C" SVT *func_0020BB48(RUNBL *);
+extern "C" SVT *PsvtRunBlend(RUNBL *);
 extern "C" QW CalculateBlrunV(RUNBLEND *);
 extern "C" void SetRunBlendU(RUNBL *prunbl, float u)
 {
@@ -21,7 +21,7 @@ extern "C" void SetRunBlendU(RUNBL *prunbl, float u)
     }
     ReblendAsegbl(prunbl->pasegbl);
     char *palo = (char *)prunbl->palo;
-    VectorHolder svt = VectorHolderFromMemory(func_0020BB48(prunbl)->word);
+    VectorHolder svt = VectorHolderFromMemory(PsvtRunBlend(prunbl)->word);
     QW v = CalculateBlrunV(prunbl);
     VectorHolder minus = VectorHolderFromFloat(-1.0f);
     *(QW *)(palo + 0x190) = VectorScaleX(VectorScaleX(v, minus.m_q), svt.m_q);

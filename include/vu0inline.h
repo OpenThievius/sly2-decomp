@@ -127,8 +127,8 @@ static inline QW SquaredLengthXy(QW v)
 /* a point through a 4x3 matrix given as rows: row0 * v.x + row1 * v.y + row2 * v.z + row3 in xyz (vmulax, vmadday, vmaddaz through
    ACC, then vmaddw with vf0's w = 1). Lane w of the result is not written: it keeps what its register held (GCC's choice, as in
    retail, where it is a new register, or that of v or of a row whose value dies there). The rows come first in the operand list, as in
-   TransformVector: GCC then allocates retail's registers (ConstructRopeSim 8 to 0 and func_001BCAC0 stays 0; func_001681F8 136 to 128,
-   Carry_InitReach 70 to 69, func_00203E08 35 to 31). func_00169198, Carry_InitReach, BuildLaserBeams */
+   TransformVector: GCC then allocates retail's registers (ConstructRopeSim 8 to 0 and NCheckObstacleSpanInPathzone stays 0; func_001681F8 136 to 128,
+   Carry_InitReach 70 to 69, func_00203E08 35 to 31). RenderGlobsetRtalo, Carry_InitReach, BuildLaserBeams */
 static inline QW TransformPoint(QW v, QW row0, QW row1, QW row2, QW row3)
 {
     QW point;
@@ -158,7 +158,7 @@ static inline QW ScaleAddX(QW a, QW b, QW s)
 }
 
 /* ScaleAddX with the scale before b in the operand list (the same two instructions). reload serves operands in list order, so the order decides which of
-   the two takes which register; a user takes the form whose registers match (SetJtState, func_001457A8, AccelSoTowardPosSpring) */
+   the two takes which register; a user takes the form whose registers match (SetJtState, GoalPartnerFollow_UpdateFollowCrv, AccelSoTowardPosSpring) */
 static inline QW ScaleAddXScaleFirst(QW a, QW b, QW s)
 {
     QW sum;
@@ -196,7 +196,7 @@ static inline VectorHolder VectorHolderFromFloat(float value)
 }
 
 /* VectorFromFloats3 (ps2inline.h) into a holder, as VectorHolderFromFloat is to VectorFromFloat: retail keeps a stack home for the packed vector
-   (the dead sq at 0x40($sp) of func_001F4A80). Ruled 2026-12-22 */
+   (the dead sq at 0x40($sp) of MatchSoXfMotion). Ruled 2026-12-22 */
 static inline VectorHolder VectorHolderFromFloats3(float x, float y, float z)
 {
     VectorHolder holder;
@@ -234,7 +234,7 @@ static inline VectorHolder VectorHolderFromWord(u32 word)
 }
 
 /* qmtc2.ni from a float read through its address (by reference): "V" keeps the operand a MEM through expand, reload then loads it for "r"
-   and reuses the address register when it dies there (retail: lw $s0,0x14($s0); qmtc2.ni $s0,$vf2 in func_0019EA00), where
+   and reuses the address register when it dies there (retail: lw $s0,0x14($s0); qmtc2.ni $s0,$vf2 in GetJtPipeCpdefi), where
    VectorHolderFromWord(*(u32 *)&value) gives a fresh pseudo ($v0). Only where retail loads through the dying address register (ruled
    2026-12-10, AGENTS.md; docs/build/inline-asm-helpers.md) */
 static inline VectorHolder VectorHolderFromMemory(const float &value)
@@ -289,7 +289,7 @@ static inline QW VectorMiniXyz(QW first, QW second)
 
 /* the three rows of a 3x3 matrix each dotted with `v`, in lanes xyz (row0 . v, row1 . v, row2 . v): a matrix applied transposed. vmul x3, vmaxw for a
    vector of ones, then vadday/vmaddz, vaddax/vmaddz and vaddax/vmaddy through ACC. The products are early-clobber (retail keeps them in
-   registers apart from the rows). Retail has the block in func_001B5990 and 13 more functions (ComputeCameraZoneRailCoordinates, UpdateJtBalance, UpdateTankFov, ...) */
+   registers apart from the rows). Retail has the block in UpdateMurrayFocus and 13 more functions (ComputeCameraZoneRailCoordinates, UpdateJtBalance, UpdateTankFov, ...) */
 static inline QW RowDots(QW row0, QW row1, QW row2, QW v)
 {
     QW result, ones, product0, product1, product2;
@@ -302,7 +302,7 @@ static inline QW RowDots(QW row0, QW row1, QW row2, QW v)
 }
 
 /* x*x' + y*y' + z*z' of two vectors in lane x: SquaredLength with two operands, the same four instructions through ACC (AddStepCustomXps,
-   FillDzgDz, UpdateBombCustomXps, func_001B6DA8, func_0021BD18, func_001467A0). Read the result with LaneX, or VectorWordX for a store. */
+   FillDzgDz, UpdateBombCustomXps, SetMurrayFlopState, PostFragileLoad, GoalPartnerAttackSly_Update). Read the result with LaneX, or VectorWordX for a store. */
 static inline QW DotProduct(QW first, QW second)
 {
     QW products, one;
@@ -311,7 +311,7 @@ static inline QW DotProduct(QW first, QW second)
 }
 
 /* DotProduct with no early clobber on the vector of ones, which may then share a register with an operand: only the first instruction reads them,
-   and retail overlaps them (FindCrvClosestPointAll). A second helper because DotProduct's own users need the early clobber (func_001F9240);
+   and retail overlaps them (FindCrvClosestPointAll). A second helper because DotProduct's own users need the early clobber (PrepareSwGroup);
    ruled 2026-12-22 */
 static inline QW DotProductSharingOnes(QW first, QW second)
 {
@@ -395,7 +395,7 @@ static inline QW VectorFromQuad(QW quad)
 /* lw into a holder: the word in the low 32 bits of a quadword, the upper bits whatever the register held, as QuadFromFloat does with mfc1.
    "=*r" hides the letter from regclass (as LaneXMoved's input), so the holder keeps the VU class its users give it: across a call it lives
    in its stack home and reload writes the loaded register there with sq (retail: lw $v1; sq $v1,0x20($sp); lq/sq copy; lqc2 after the
-   call, bevy_player_p25_1375d0 16 to 4, func_001457A8). VectorHolderFromWord is the form with qmtc2.ni and sqc2 */
+   call, bevy_player_p25_1375d0 16 to 4, GoalPartnerFollow_UpdateFollowCrv). VectorHolderFromWord is the form with qmtc2.ni and sqc2 */
 static inline VectorHolder VectorHolderLoadWord(const u32 *word)
 {
     VectorHolder holder;

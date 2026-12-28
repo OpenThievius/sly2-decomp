@@ -104,7 +104,7 @@ void StaticInitGoalSlotheaps(s32 initialize, s32 priority) {
 
 extern "C" {
 
-void func_001EEC40(void) {
+void StaticCtor_001eec40(void) {
     StaticInitGoalSlotheaps(1, 0xFFFF);
 }
 }

@@ -5,7 +5,7 @@ struct SO;
 extern "C" void RenderSoSelf(SO *pso);
 struct LO;
 struct MATRIX4;
-extern "C" void func_001A5EE8(LO *lo, MATRIX4 *world, float uAlpha, float uAlphaOther);
+extern "C" void ApplyLoWorldMatrix(LO *lo, MATRIX4 *world, float uAlpha, float uAlphaOther);
 extern "C" void LoadMatrixFromPosRotScale(MATRIX4 *, QW, MATRIX3 *, float *);
 struct ASEGCHN;
 struct ASEG;
@@ -31,7 +31,7 @@ extern "C" void RenderDprizeAll(DPRIZE *pdprize)
                 QW pos = PosLoWorld(pdprize);
                 LoadMatrixFromPosRotScale(pmat, pos, PmatLoWorld(pdprize), scale);
                 matCopy = matBuilt;
-                func_001A5EE8(pdprize, &matCopy, pdprize->uFade, pdprize->uFade);
+                ApplyLoWorldMatrix(pdprize, &matCopy, pdprize->uFade, pdprize->uFade);
             } else {
                 RenderSoSelf(pdprize);
             }

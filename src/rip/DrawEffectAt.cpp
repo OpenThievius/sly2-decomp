@@ -12,7 +12,7 @@ extern "C" LM g_2bbb60;
 extern "C" int FInsideCmFrustrum(CM *, QW, QW);
 extern "C" MATRIX4 func_0011C288(QW, MATRIX3Q *, float);
 struct LO;
-extern "C" void func_001A5EE8(LO *lo, MATRIX4 *world, float uAlpha, float uAlphaOther);
+extern "C" void ApplyLoWorldMatrix(LO *lo, MATRIX4 *world, float uAlpha, float uAlphaOther);
 
 static inline float GLimitLm(LM *range, float g)
 {
@@ -50,6 +50,6 @@ int DrawEffectAt(RIP *effect, QW pos, MATRIX3Q *rotation)
     MATRIX4 world;
     MATRIX4 built = func_0011C288(pos, rotation, size);
     world = built;
-    func_001A5EE8(effect->palo, &world, opacity * distanceFade, 1.0f);
+    ApplyLoWorldMatrix(effect->palo, &world, opacity * distanceFade, 1.0f);
     return 1;
 }

@@ -97,9 +97,9 @@ extern "C" void PauseMenu_Close(PAUSEMENU *pmenu);
 
 extern "C" void RestartBootQueue(void);
 
-extern "C" void func_001ACFE0(MEMCARDMENU *);
+extern "C" void MemcardMenu_Dismiss(MEMCARDMENU *);
 
-extern "C" void func_001AD168_1ACCC8(MEMCARDMENU *);
+extern "C" void MemcardMenu_Confirm_1ACCC8(MEMCARDMENU *);
 
 extern "C" SAVE g_save;
 
@@ -132,16 +132,16 @@ extern "C" void MemcardMenu_Update(MEMCARDMENU *menu)
         if (promptKind != PROMPT_KIND_MESSAGE) {
             if (promptKind == PROMPT_KIND_QUESTION && menu->pjoy != 0) {
                 if (FJoyButtonPressed(menu->pjoy, BUTTON_CONFIRM) != 0) {
-                    func_001AD168_1ACCC8(menu);
+                    MemcardMenu_Confirm_1ACCC8(menu);
                     return;
                 }
                 if (menu->pjoy != 0 && FJoyButtonPressed(menu->pjoy, BUTTON_CANCEL) != 0) {
-                    func_001ACFE0(menu);
+                    MemcardMenu_Dismiss(menu);
                     return;
                 }
             }
         } else if (menu->pjoy != 0 && FJoyButtonPressed(menu->pjoy, BUTTON_CONFIRM) != 0) {
-            func_001ACFE0(menu);
+            MemcardMenu_Dismiss(menu);
             return;
         }
         switch (menu->state) {
@@ -241,7 +241,7 @@ extern "C" void func_001ABD40(SAVE *save);
 
 /* The card menu's answer to a confirmed prompt, by state: leave the menu (and start a new game when the title asked), clear the
    state, or (the autosave warning) note in the save that the player was warned and go on to the save. */
-extern "C" void func_001ACFE0(MEMCARDMENU *menu)
+extern "C" void MemcardMenu_Dismiss(MEMCARDMENU *menu)
 {
     switch (menu->state) {
     case CARD_PROMPT_NO_CARD:
@@ -271,7 +271,7 @@ extern "C" void func_001ACFE0(MEMCARDMENU *menu)
     case CARD_PROMPT_LOAD_NEEDS_CARD:
         MemcardMenu_ClearState(menu);
         SetMemoryCardDisplayMode(menu, CARD_MENU_PHASE_DISMISSED);
-        if (func_001B0108(&g_pausemenu) != 0)
+        if (FPauseMenuOnSlotPage(&g_pausemenu) != 0)
             PauseMenu_Pop(&g_pausemenu);
         break;
     case 0x1B:
@@ -296,7 +296,7 @@ extern "C" void func_001ACFE0(MEMCARDMENU *menu)
     }
 }
 
-extern "C" void func_001AD3E0();
+extern "C" void SaveSlotChosen();
 
 extern "C" const MCPMFCONSTANT D_002A6E88;
 
@@ -305,11 +305,11 @@ extern "C" const MCPMFCONSTANT D_002A6E90;
 extern "C" MEMCARD B_002F633C;
 
 /* The answer yes to a question, by state: save over the slot, format the card, create the save files or erase them. */
-extern "C" void func_001AD168(MEMCARDMENU *menu)
+extern "C" void MemcardMenu_Confirm(MEMCARDMENU *menu)
 {
     switch (menu->state) {
     case CARD_PROMPT_CONFIRM_OVERWRITE:
-        func_001AD3E0();
+        SaveSlotChosen();
         break;
     case CARD_PROMPT_UNFORMATTED:
         StartBackgroundJob(&B_002F633C, MCPMF_ARG(D_002A6E88));
@@ -345,7 +345,7 @@ extern "C" AMB *NewEmitter(s32 sfxid);
 extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 
 /* A slot of the new game page: starts a game in an empty one; a slot in use only sounds the refusal. */
-extern "C" void func_001AD250(SLOTITEM *item)
+extern "C" void SlotItem_StartNewGame(SLOTITEM *item)
 {
     SAVESLOT *slot = &g_save.aslot[item->slot];
     float playTime = RefGetGameSaveValue(B_003E0FAC, &slot->data).m_tag.m_g;
@@ -388,7 +388,7 @@ extern SAVEPATH *B_003E0FE4;
 #endif
 
 /* Saves to the slot chosen, after the autosave warning when the player has not seen it. */
-void func_001AD3E0()
+void SaveSlotChosen()
 {
     g_save.pslotCur = g_save.pslotInit;
     g_memcardmenu.mode = AFTER_SAVE_CLOSE_PAUSE_MENU;
@@ -402,13 +402,13 @@ void func_001AD3E0()
 }
 
 /* A slot of the save page: saves, after a question when the slot is in use. */
-extern "C" void func_001AD480(SLOTITEM *item)
+extern "C" void SlotItem_Save(SLOTITEM *item)
 {
     SAVESLOT *slot = &g_save.aslot[item->slot];
     float playTime = RefGetGameSaveValue(B_003E0FAC, &slot->data).m_tag.m_g;
     g_save.pslotInit = slot;
     if (playTime == 0.0f)
-        func_001AD3E0();
+        SaveSlotChosen();
     else
         MemcardMenu_SetState(&g_memcardmenu, CARD_PROMPT_CONFIRM_OVERWRITE);
     if (item != 0)
@@ -437,7 +437,7 @@ static inline float SlotPlayTime(int index)
 }
 
 /* Opens a slot page: puts its cursor on the first empty slot (new game), the first in use (load) or the current one (save). */
-extern "C" void func_001AD538(void)
+extern "C" void SlotScreen_PickDefaultSlot(void)
 {
     float playTimes[SLOT_COUNT];
     SetMemoryCardDisplayMode_1AD538(&g_memcardmenu_1AD538, CARD_MENU_PHASE_REPORT);
@@ -471,7 +471,7 @@ extern "C" void func_001AD538(void)
     }
 }
 
-/* a slot page's item, as far as func_001AD740 reads it */
+/* a slot page's item, as far as SlotItem_UpdateLabel reads it */
 struct ITEM_1AD740 { u8 unknown_0x0[8]; int slotIndex; };
 
 /* the labels of the page's blot, one per slot */
@@ -481,13 +481,13 @@ struct ITEM_1AD740 { u8 unknown_0x0[8]; int slotIndex; };
 extern "C" void PlayBlotSpriteLabel(BLOT *blot, int label);
 
 /* Each frame of a slot item: leaves the page when the card is gone, else plays the slot's label. */
-void func_001AD740(ITEM_1AD740 *item)
+void SlotItem_UpdateLabel(ITEM_1AD740 *item)
 {
     if (g_memcardmenu.phase != CARD_MENU_PHASE_REPORT) {
         PauseMenu_Pop(&g_pausemenu);
         return;
     }
-    if (func_001B0108(&g_pausemenu) != 0) {
+    if (FPauseMenuOnSlotPage(&g_pausemenu) != 0) {
         int slotIndex = item->slotIndex;
         PAUSEPAGE *page = &g_pausemenu.apage[g_pausemenu.depth - 1];
         if (page->iitemCur == slotIndex)
@@ -552,7 +552,7 @@ extern "C" {
 int PauseMenu_SlotPage(PAUSEMENU *);
 
 /* The slot page's title. */
-void func_001AD928(char *text) {
+void FormatSlotScreenTitle(char *text) {
     strcpy(text, PchzStringFromId(&g_sw, PauseMenu_SlotPage(&g_pausemenu)));
 }
 }
@@ -595,9 +595,9 @@ static inline float SlotPlayTime_1ADA20(int index)
 }
 
 /* The prompt for the slot the menu's top page points at: one text per page kind, chosen by whether the slot holds a game */
-extern "C" void func_001ADA20(char *text)
+extern "C" void FormatSlotInfo(char *text)
 {
-    if (func_001B0108(&g_pausemenu) == 0)
+    if (FPauseMenuOnSlotPage(&g_pausemenu) == 0)
         return;
     PAUSEPAGE *page = &g_pausemenu.apage[g_pausemenu.depth - 1];
     float playTime = SlotPlayTime_1ADA20(page->iitemCur);
@@ -639,7 +639,7 @@ char *PchzStringFromId_1ADBB8(SW *, int);
 extern "C" char *strcpy_1ADBB8(char *, const char *);
 
 /* Text 0x40 and an end string, on a slot page only. */
-extern "C" void func_001ADBB8(char *text)
+extern "C" void FormatSlotScreenHint(char *text)
 {
     int pageKind = PauseMenu_SlotPage_1ADBB8(&g_pausemenu_1ADBB8);
     switch (pageKind) {
@@ -667,7 +667,7 @@ static inline int GetSaveInt(SAVEPATH *path, SAVESLOT *slot)
 }
 
 /* The label of a save slot: the episode it reached and its percentage, or for an empty slot the text of the menu page */
-extern "C" void func_001ADC40(char *text, int slotIndex)
+extern "C" void FormatSlotSummary(char *text, int slotIndex)
 {
     SAVESLOT *slot = &g_save.aslot[slotIndex];
     float playTime = GetSaveFloat(g_sw.psavepathDt, slot);
@@ -845,7 +845,7 @@ void StaticInitMenus_1adf98(s32 initialize, s32 priority) {
 extern "C" {
 s32 StaticInitMenus_1adf98_1AE110(s32, s32);
 
-void func_001AE110(void) {
+void StaticCtor_001ae110(void) {
     StaticInitMenus_1adf98_1AE110(1, STATIC_INIT_PRIORITY);
 }
 }
@@ -853,7 +853,7 @@ void func_001AE110(void) {
 extern "C" {
 s32 StaticInitMenus_1adf98_1AE130(s32, s32);
 
-void func_001AE130(void) {
+void StaticDtor_001ae130(void) {
     StaticInitMenus_1adf98_1AE130(0, STATIC_INIT_PRIORITY);
 }
 }

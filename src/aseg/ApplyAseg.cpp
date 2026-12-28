@@ -38,12 +38,12 @@ float GetSuck(DIFFICULTY *pdiff);
 void SetAsegaSpeed(ASEGA *, float);
 void CFramePtr_Assign(void *, void *);
 struct SO;
-void func_001F8668(SO *alo, s64 hidden);
+void SetAloRenderedHierarchy(SO *alo, s64 hidden);
 void *PvAllocAct(int);
 void InsertXfAct(ALO *palo, XF *pxf, ACT *pact);
 struct LO;
-void func_00130010(ASEG *paseg, LO *ploRoot, ASEGPART *ppart, LO **pplo, unsigned *pnTarget);
-struct PARTLINK *func_0012CE50(int cb);
+void FindAsegPartTarget(ASEG *paseg, LO *ploRoot, ASEGPART *ppart, LO **pplo, unsigned *pnTarget);
+struct PARTLINK *PvAllocSwPartLink(int cb);
 void SetAsegaHandsOff(ASEGA *, int);
 void SnapAsega(ASEGA *, int);
 void HandleAsegaEventsFF(ASEGA *);
@@ -80,7 +80,7 @@ extern "C" void ApplyAseg(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLoc
         XF *pxf;
         BindAsegChn(paseg, paloRoot, pchn, &pso, &pxf);
         if (pxf) {
-            func_001F8668(pso, 0);
+            SetAloRenderedHierarchy(pso, 0);
             ACTASEG *pact = (ACTASEG *)PvAllocAct(sizeof(ACTASEG));
             pact->act.vtable = D_002CAF08;
             pact->act.kind = 0;
@@ -102,9 +102,9 @@ extern "C" void ApplyAseg(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLoc
         ASEGPART *ppart = &paseg->apart[ipart];
         LO *plo;
         unsigned nTarget;
-        func_00130010(paseg, paloRoot, ppart, &plo, &nTarget);
+        FindAsegPartTarget(paseg, paloRoot, ppart, &plo, &nTarget);
         if (nTarget) {
-            PARTLINK *plink = func_0012CE50(0x14);
+            PARTLINK *plink = PvAllocSwPartLink(0x14);
             plink->psink = ppart->psink;
             plink->nTarget = nTarget;
             plink->plo = plo;

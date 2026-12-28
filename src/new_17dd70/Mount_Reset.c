@@ -2,9 +2,9 @@
 #include "mount.h"
 
 void Mount_SetState(struct MOUNT *pmount, s32 newState);
-void func_0017F110(struct SOHITVIEW *pso);
+void SoHit_RemoveLoHierarchy(struct SOHITVIEW *pso);
 
 void Mount_Reset(struct MOUNT *pmount) {
-    func_0017F110(pmount);
+    SoHit_RemoveLoHierarchy(pmount);
     Mount_SetState(pmount, -1);
 }

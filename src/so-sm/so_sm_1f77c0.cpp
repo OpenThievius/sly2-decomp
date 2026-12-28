@@ -47,7 +47,7 @@ extern "C" void ExpireSwWkrs(SW *psw)
     PopDli(&dli);
 }
 
-extern "C" int func_001F78A0(unsigned mask)
+extern "C" int ItakFromGrftak(unsigned mask)
 {
     int index = 0;
     unsigned bit = 1;
@@ -88,7 +88,7 @@ extern "C" s128 PosLoWorld(LO *plo);
 
 extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
-extern "C" void func_001F7950(SO *pso)
+extern "C" void AbsorbSoImpactWkr(SO *pso)
 {
     if (pso->poxa == 0) return;
     if (pso->poxa->pcontact != 0)
@@ -148,7 +148,7 @@ extern "C" void SetSoImpactKind(SO *pso, s64 kind)
 }
 
 // GetSoImpactKind
-extern "C" int func_001F7B40(SO *pso)
+extern "C" int GetSoImpactKind(SO *pso)
 {
     return (int)(pso->grfso >> 24) & 3;
 }
@@ -261,7 +261,7 @@ extern "C" int CpartCollectAlo(SO *palo, int (*pfn)(void *, GEOM *), void *pv, G
     return cppart;
 }
 
-extern "C" void func_001F7EC8(SO *pso, int kind)
+extern "C" void SetSoSphereKind(SO *pso, int kind)
 {
     pso->grfso = (pso->grfso & ~0xF0000UL) | ((kind & 0xF) << 16);
 }
@@ -280,7 +280,7 @@ int GetSoNoSafePoint(SO *pso)
     return (int)(pso->grfso >> 29) & 1;
 }
 
-extern "C" void func_001F7F20(SO *pso, int fNoSafePoint)
+extern "C" void SetSoNoSafePoint(SO *pso, int fNoSafePoint)
 {
     pso->grfso = (pso->grfso & ~0x20000000UL) | ((fNoSafePoint & 1) << 29);
 }
@@ -315,7 +315,7 @@ extern "C" int FIsBasicDerivedFrom_1F8038(BASIC *, int);
 
 extern "C" void SetSaiDuDv(SAA *sai, float du, float dv);
 
-extern "C" void func_001F8038(SO *alo, float du, float dv)
+extern "C" void SetAloScrollingOffsets(SO *alo, float du, float dv)
 {
     for (int ipsaa = 0; ipsaa < alo->globset.cpsaa; ipsaa++) {
         SAA *psaa = alo->globset.apsaa[ipsaa];
@@ -345,7 +345,7 @@ extern "C" void SetAloEyesClosed(SO *alo, float closed)
     }
 }
 
-extern "C" SAA *func_001F8198(SO *pso, int key) {
+extern "C" SAA *PsaaFindAlo(SO *pso, int key) {
     for (int ipsaa = 0; ipsaa < pso->globset.cpsaa; ipsaa++) {
         SAA *psaa = pso->globset.apsaa[ipsaa];
         if (psaa->field_0x18 == key) return psaa;
@@ -366,7 +366,7 @@ extern "C" void SetAloSelectedOid(SO *alo, int oid)
 }
 
 extern "C" {
-void func_001F8238(SO *pso) {
+void ClearAloSelectedOid(SO *pso) {
     pso->globset.selected = 0;
 }
 }
@@ -402,7 +402,7 @@ ALERT *PalertEnsure(BASIC *palo) {
 
 extern "C" ALERT *PalertEnsure_1F82B8(BASIC *);
 
-extern "C" void func_001F82B8(BASIC *palo, s32 arg0, BYTES8 *arg1) {
+extern "C" void SetAloAlert(BASIC *palo, s32 arg0, BYTES8 *arg1) {
     ALERT *palert = PalertEnsure_1F82B8(palo);
     palert->field_0x10 = arg0;
     if (arg1 != 0) {
@@ -414,7 +414,7 @@ extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *request);
 
 extern "C" int FIsBasicDerivedFrom_1F8300(void *, int);
 
-extern "C" LINK *func_001F8300(SO *palo)
+extern "C" LINK *PlinkEnsureSo(SO *palo)
 {
     if (palo->pphys == 0)
         return 0;
@@ -443,11 +443,11 @@ static inline LINK *PlinkOfSo(SO *pso)
     return plink;
 }
 
-extern "C" LINK *func_001F8300_1F83B0(SO *);
+extern "C" LINK *PlinkEnsureSo_1F83B0(SO *);
 
 extern "C" void func_001F83B0(SO *pso, float value)
 {
-    LINK *plink = func_001F8300_1F83B0(pso);
+    LINK *plink = PlinkEnsureSo_1F83B0(pso);
     if (plink)
         plink->field_0x8 = value;
 }
@@ -460,11 +460,11 @@ extern "C" float func_001F83E0(SO *pso)
     return 0.0f;
 }
 
-extern "C" LINK *func_001F8300_1F8410(SO *);
+extern "C" LINK *PlinkEnsureSo_1F8410(SO *);
 
 extern "C" void func_001F8410(SO *pso, float value)
 {
-    LINK *plink = func_001F8300_1F8410(pso);
+    LINK *plink = PlinkEnsureSo_1F8410(pso);
     if (plink)
         plink->field_0xC = value;
 }
@@ -477,11 +477,11 @@ extern "C" float func_001F8440(SO *pso)
     return 0.0f;
 }
 
-extern "C" LINK *func_001F8300_1F8470(SO *);
+extern "C" LINK *PlinkEnsureSo_1F8470(SO *);
 
 extern "C" void func_001F8470(SO *pso, float value)
 {
-    LINK *plink = func_001F8300_1F8470(pso);
+    LINK *plink = PlinkEnsureSo_1F8470(pso);
     if (plink)
         plink->field_0x4 = value;
 }
@@ -505,7 +505,7 @@ extern "C" u64 func_001F8500(SO *pso)
 }
 
 
-/* a slot-heap handle on one transform (func_001F8510) or one part (func_001F85E0) of an object */
+/* a slot-heap handle on one transform (PhandleNewAloXf) or one part (PhandleNewAloPart) of an object */
 struct XFREF {
     int a;
     int b;
@@ -531,7 +531,7 @@ extern char D_002CA2C0[];
 
 void *memset(void *, int, unsigned int);
 
-extern "C" XFREF *func_001F8510(SO *alo, int id, int dof)
+extern "C" XFREF *PhandleNewAloXf(SO *alo, int id, int dof)
 {
     for (int index = 0; index < alo->cxf; index++) {
         XF *pxf = &alo->axf[index];
@@ -553,7 +553,7 @@ extern char D_002CA280[];
 
 extern "C" GEOM *PpartFindAlo(SO *pso, int alo);
 
-extern "C" XFREF *func_001F85E0(SO *owner, int alo)
+extern "C" XFREF *PhandleNewAloPart(SO *owner, int alo)
 {
     void *part = PpartFindAlo(owner, alo);
     if (!part) return 0;
@@ -579,9 +579,9 @@ extern int B_003E12EC[];
 #define B_003E12EC ((int *)&(*(SW *)&g_sw).prtbRoot)
 #endif
 
-extern "C" void func_001F8668(SO *, s64);
+extern "C" void SetAloRenderedHierarchy(SO *, s64);
 
-extern "C" void func_001F8668(SO *alo, s64 hidden)
+extern "C" void SetAloRenderedHierarchy(SO *alo, s64 hidden)
 {
     if (hidden == (s64)((alo->grfso >> 35) & 1)) return;
     u64 bit = (u64)(hidden & 1) << 35;
@@ -592,7 +592,7 @@ extern "C" void func_001F8668(SO *alo, s64 hidden)
     }
     for (SO *child = (SO *)alo->dlChild.head; child; child = (SO *)child->ploNext) {
         if (FIsBasicDerivedFrom_1F8668(child, CID_SO)) {
-            func_001F8668(child, hidden);
+            SetAloRenderedHierarchy(child, hidden);
         }
     }
 }
@@ -627,27 +627,27 @@ extern "C" void Sm_Release(Sm *sm) {
     }
 }
 
-extern "C" float func_001F87A0(XFREF *ref)
+extern "C" float GetXfRefLimitLo(XFREF *ref)
 {
     return (float)ref->xf->limitLo * 0.001f;
 }
 
 extern "C" void WakeXf(SO *pso, XF *pxf);
 
-extern "C" void func_001F87C8(XFREF *ref, float limit) {
+extern "C" void SetXfRefLimitLo(XFREF *ref, float limit) {
     s16 scaled = (s16)(limit * 1000.0f);
     ref->xf->limitLo = scaled;
     WakeXf((SO *)ref->alo, ref->xf);
 }
 
-extern "C" float func_001F8808(XFREF *ref)
+extern "C" float GetXfRefLimitHi(XFREF *ref)
 {
     return (float)ref->xf->limitHi * 0.001f;
 }
 
 extern "C" void WakeXf_1F8830(SO *, XF *, f32);
 
-extern "C" void func_001F8830(XFREF *ref, f32 limit) {
+extern "C" void SetXfRefLimitHi(XFREF *ref, f32 limit) {
     XF *target = ref->xf;
     target->limitHi = (s16)(limit * 1000.0f);
     WakeXf_1F8830(ref->alo, ref->xf, limit * 1000.0f);
@@ -671,7 +671,7 @@ extern "C" void func_001F8898(XFREF *ref, float limit)
 extern "C" {
 void WakeXf_1F88D8(SO *, XF *);
 
-XF *func_001F88D8(XFREF *ref, s32 fWake) {
+XF *XfRef_Wake(XFREF *ref, s32 fWake) {
     if (fWake == 1) {
         WakeXf_1F88D8(ref->alo, ref->xf);
     }
@@ -689,7 +689,7 @@ extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 
 extern "C" void WakeXf_1F8910(SO *, XF *);
 
-ACT *func_001F8910(XFREF *ref, int kind, int xfk, int priority)
+ACT *XfRef_PactUpdate(XFREF *ref, int kind, int xfk, int priority)
 {
     ACT *act = ref->xf->pactFirst;
     if (act) {
@@ -716,15 +716,15 @@ ACT *func_001F8910(XFREF *ref, int kind, int xfk, int priority)
     return 0;
 }
 
-extern "C" ACT *func_001F8910_1F89E0(XFREF *, int, int, int);
+extern "C" ACT *XfRef_PactUpdate_1F89E0(XFREF *, int, int, int);
 
 extern "C" void SetAct1Target(LOOKATGOAL *plookat, QW pos);
 
 extern "C" ACT1 *CreateXfAct1(ALO *palo, XF *pxf, int priority, int xfk, int mode, QW posTarget);
 
-void func_001F89E0(XFREF *ref, int xfk, int prio, QW pos)
+void XfRef_SetGoalPoint(XFREF *ref, int xfk, int prio, QW pos)
 {
-    ACT *act = func_001F8910_1F89E0(ref, 1, xfk, prio);
+    ACT *act = XfRef_PactUpdate_1F89E0(ref, 1, xfk, prio);
     if (act) {
         act->xfk = xfk;
         SetAct1Target((LOOKATGOAL *)act, pos);
@@ -735,34 +735,34 @@ void func_001F89E0(XFREF *ref, int xfk, int prio, QW pos)
 
 extern "C" QW ConvertXfPos__Fiii(int, XF *, QW);
 
-extern "C" void func_001F89E0__FPviii(XFREF *, int, int, QW);
+extern "C" void XfRef_SetGoalPoint__FPviii(XFREF *, int, int, QW);
 
-extern "C" void func_001F8A78__FPvii(XFREF *ref, int xfk, int priority, QW position) {
+extern "C" void XfRef_SetGoalPointWorld__FPvii(XFREF *ref, int xfk, int priority, QW position) {
     QW result = ConvertXfPos__Fiii(0, ref->xf->pxfParent, position);
-    func_001F89E0__FPviii(ref, xfk, priority, result);
+    XfRef_SetGoalPoint__FPviii(ref, xfk, priority, result);
 }
 
 extern "C" MATRIX3 *ConvertXfMat(MATRIX3 *pmatConverted, XF *pxfFrom, XF *pxfTo, const MATRIX3Q *pmat);
 
 extern "C" QW DecomposeRotateMatrixEuler(MATRIX3 *pmat);
 
-extern "C" void func_001F89E0_1F8AD8(XFREF *, int, int, QW);
+extern "C" void XfRef_SetGoalPoint_1F8AD8(XFREF *, int, int, QW);
 
-extern "C" void func_001F8AD8(XFREF *ref, int xfk, int priority, const MATRIX3Q *pmat)
+extern "C" void XfRef_SetGoalEulerWorld(XFREF *ref, int xfk, int priority, const MATRIX3Q *pmat)
 {
     ROWS3 copy;
     ROWS3 matrix;
     ConvertXfMat((MATRIX3 *)&matrix, 0, ref->xf->pxfParent, pmat);
     copy = matrix;
     QW euler = DecomposeRotateMatrixEuler((MATRIX3 *)&copy);
-    func_001F89E0_1F8AD8(ref, xfk, priority, euler);
+    XfRef_SetGoalPoint_1F8AD8(ref, xfk, priority, euler);
 }
 
-extern "C" ACT *func_001F8910_1F8B58(XFREF *, int, int, int);
+extern "C" ACT *XfRef_PactUpdate_1F8B58(XFREF *, int, int, int);
 
-extern "C" void func_001F8B58(XFREF *ref, int xfk, int prio, float ga, float gb)
+extern "C" void XfRef_SetGoalBank(XFREF *ref, int xfk, int prio, float ga, float gb)
 {
-    ACT4 *act = (ACT4 *)func_001F8910_1F8B58(ref, 4, xfk, prio);
+    ACT4 *act = (ACT4 *)XfRef_PactUpdate_1F8B58(ref, 4, xfk, prio);
     if (act) {
         act->act.xfk = xfk;
         act->uBank = ga;
@@ -837,7 +837,7 @@ extern "C" void StaticInitSlotheaps_1f8c40(int fInitialize, int priority)
 extern "C" {
 s32 StaticInitSlotheaps_1f8c40_1F8DB8(s32, s32);
 
-void func_001F8DB8(void) {
+void StaticCtor_001f8db8(void) {
     StaticInitSlotheaps_1f8c40_1F8DB8(1, 0xFFFF);
 }
 }

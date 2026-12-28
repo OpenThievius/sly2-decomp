@@ -101,7 +101,7 @@ static inline void TransposeMatrix3(MATRIX3Q *out, const MATRIX3Q &mat)
 
 /* takes every vertex out of its glob and hangs it on the curve: its offset from the closest point, in the frame whose y axis is the curve's
    tangent, and the curve parameter of that point */
-extern "C" void func_001E9858(CRVSO *pso)
+extern "C" void PostCrvSoLoad(CRVSO *pso)
 {
     PostSoLoad(pso);
     if (pso->pcrv == 0 || pso->pfragmentFirst == 0)
@@ -112,7 +112,7 @@ extern "C" void func_001E9858(CRVSO *pso)
         GLOBENTRY *pglobi = &pso->globset.aglobi[iglob];
         XF *pxf = pglobi->pxf;
         pglobi->pxf = &g_xfIdentity;
-        func_0016EF00(&pso->globset, iglob);
+        MakeGlobBoundHuge(&pso->globset, iglob);
         for (int igeom = 0; igeom < pnode->cgeom; igeom++) {
             FRAGMENTGEOM *pgeom = &pnode->ageom[igeom];
             QW avertex[128];
@@ -146,7 +146,7 @@ extern "C" f32 UMaxCrv(struct CRV *crv);
 extern "C" void EvaluateCrvFromU(CRV *pcrv, float u, QW *ppos, QW *pnormTangent);
 
 /* places every vertex at its offset from the curve, in the frame whose y axis is the curve's tangent */
-extern "C" void func_001E9AC0(CRVSO *pso)
+extern "C" void RenderCrvSo(CRVSO *pso)
 {
     RenderSoSelf(pso);
     float uMax = UMaxCrv(pso->pcrv);

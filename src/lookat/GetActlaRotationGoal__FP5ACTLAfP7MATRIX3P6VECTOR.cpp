@@ -11,7 +11,7 @@ extern SW g_sw;
 extern QW g_2a2dd0;
 extern const float D_002A45A8;
 LO *PloFindSwObject_thunk(SW *, int, int, LO *);
-LO *func_001C4AF8(SW *, QW);
+LO *PpoNearestPlayableSw(SW *, QW);
 struct LO;
 s128 PosLoWorld(LO *plo);
 QW ConvertXfVec(XF *, XF *, QW);
@@ -47,7 +47,7 @@ extern "C" void GetActlaRotationGoal__FP5ACTLAfP7MATRIX3P6VECTOR(ACT2 *pactla)
     QW origin = pos;
     LO *plo = pactla->ploTarget;
     if (plo == 0)
-        plo = func_001C4AF8(&g_sw, pos);
+        plo = PpoNearestPlayableSw(&g_sw, pos);
     float distance;
     if (plo != 0) {
         pos = PosLoWorld(plo);

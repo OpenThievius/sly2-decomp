@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "pad.h"
 extern "C" {
-s32 func_00243458(s32 port, s32 slot, s32 state);
+s32 scePadSetReqState(s32 port, s32 slot, s32 state);
 s32 sceSifCallRpc(PADCLIENT *client, s32 command, s32 mode, void *send, s32 sendSize, void *receive, s32 receiveSize, void *endFunction, void *endData);
 extern PADCLIENT B_00450580[];
 extern PADREQUEST B_004507C0;
@@ -15,7 +15,7 @@ s32 scePadSetMainMode(s32 port, s32 slot, s32 argument0, s32 argument1) {
         return 0;
     }
     if (B_004507C0.result == 1) {
-        func_00243458(port, slot, 2);
+        scePadSetReqState(port, slot, 2);
     }
     return B_004507C0.result;
 }

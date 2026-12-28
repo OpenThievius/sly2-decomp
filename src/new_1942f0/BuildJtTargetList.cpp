@@ -81,7 +81,7 @@ void InsertTargetCandidate(void *pv, JT *pjt, QW posFrom, LO *plo, TARGET *ptarg
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 void EmitTargetSparkles(SW *, JT *, int, TGT *);
-s32 func_001DA5B0(struct HUDLABEL *phudlabel);
+s32 GetHudLabelPending(struct HUDLABEL *phudlabel);
 POOLO *PpoolFromLoClone(LO *);
 void ClearHudLabel(HUDLABEL *phudlabel, int label);
 void ShowHudLabel(HUDLABEL *phudlabel, int label, float tHold);
@@ -144,7 +144,7 @@ extern "C" void BuildJtTargetList(void *pv, JT *pjt, int grf)
             ;
         EmitTargetSparkles(&g_sw, pjt, ctgt, atgt);
         UpdateSwTargetList(&g_sw, pjt, ctgt, atgt);
-        int idCur = func_001DA5B0(&g_hudlabel);
+        int idCur = GetHudLabelPending(&g_hudlabel);
         if (idCur == -1 || idCur == g_sw.field_0x4740) {
             int idLabel;
             if (g_sw.ctgt == 0 || FFarFrom(posJt, g_sw.atgt[0].pos)) {

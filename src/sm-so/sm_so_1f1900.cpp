@@ -20,7 +20,7 @@ extern "C" SW g_sw;
 
 extern "C" void *g_2e1e40;
 
-extern "C" void func_001F1900(STEPGUARD *pguard)
+extern "C" void UpdateGuardPrizeState(STEPGUARD *pguard)
 {
     if (!pguard->prig)
         return;
@@ -41,7 +41,7 @@ extern "C" void func_001F1900(STEPGUARD *pguard)
                 state = 2;
         }
     }
-    func_001F17F8(pguard, state);
+    SetGuardPrizeState(pguard, state);
 }
 
 /* an object of class 0x5C holds a task (job.h) at 0x230 */
@@ -71,7 +71,7 @@ extern "C" float GRandInRange(float, float);
 
 /* Fills the guard's queued acts for the current episode: up to three that share out its prizes, then the act that was under way or, by
    chance, a weighted pick. */
-extern "C" void func_001F1A40(STEPGUARD *pguard)
+extern "C" void RefillGuardPrizeQueue(STEPGUARD *pguard)
 {
     GUARDACT guardactLast;
     ClearPrizeSpewer(pguard->prig);
@@ -148,9 +148,9 @@ extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
 extern "C" int SetPrizeSpewerObject(PrizeSpewer *pspewer, void *pobject, int idLoot, int oidSpawn);
 
-extern "C" void func_001F1900_1F1CF8(STEPGUARD *);
+extern "C" void UpdateGuardPrizeState_1F1CF8(STEPGUARD *);
 
-void func_001F1CF8(STEPGUARD *pguard)
+void StartGuardQueuedPrize(STEPGUARD *pguard)
 {
     pguard->fActionDone = 0;
     for (int iguardact = pguard->iguardactCur; iguardact < pguard->cguardact; iguardact = ++pguard->iguardactCur) {
@@ -177,7 +177,7 @@ void func_001F1CF8(STEPGUARD *pguard)
             pguard->fActionDone = 1;
         break;
     }
-    func_001F1900_1F1CF8(pguard);
+    UpdateGuardPrizeState_1F1CF8(pguard);
 }
 
 extern char g_jobmgr[];
@@ -186,35 +186,35 @@ extern "C" void bevy_camera_follow_activity(void *mgr, int event, void *arg);
 
 extern "C" LO *SpewPrizes(PrizeSpewer *, int);
 
-extern "C" void func_001F17F8_1F1E20(STEPGUARD *, int);
+extern "C" void SetGuardPrizeState_1F1E20(STEPGUARD *, int);
 
-extern "C" void func_001F1CF8_1F1E20(STEPGUARD *);
+extern "C" void StartGuardQueuedPrize_1F1E20(STEPGUARD *);
 
-extern "C" LO *func_001F1E20(STEPGUARD *pguard, QW pos)
+extern "C" LO *SpewGuardQueuedPrize(STEPGUARD *pguard, QW pos)
 {
     if (pguard->iguardactCur >= pguard->cguardact)
         return 0;
     bevy_camera_follow_activity(g_jobmgr, 0x19, pguard);
     LO *result = SpewPrizes(pguard->prig, (&pguard->aguardact[0] + pguard->iguardactCur)->cprize);
-    func_001F17F8_1F1E20(pguard, -1);
+    SetGuardPrizeState_1F1E20(pguard, -1);
     pguard->iguardactCur += 1;
-    func_001F1CF8_1F1E20(pguard);
+    StartGuardQueuedPrize_1F1E20(pguard);
     return result;
 }
 
 extern "C" {
-CRef func_00200F58(int count, int otyp, void *pv);
-CRef func_001F1EB8(STEPGUARD *pguard) {
+CRef RefArgListFromArray(int count, int otyp, void *pv);
+CRef RefGuardQueuedActions(STEPGUARD *pguard) {
     s32 aoid[8] __attribute__((aligned(16)));
     s32 coid = 0;
     for (s32 iguardact = pguard->iguardactCur; iguardact < pguard->cguardact; iguardact++) {
         aoid[coid++] = pguard->aguardact[iguardact].oid;
     }
-    return func_00200F58(coid, 6, aoid);
+    return RefArgListFromArray(coid, 6, aoid);
 }
 }
 
-extern "C" void func_001F1F38(STEPGUARD *pguard, int flag)
+extern "C" void SetGuardHide(STEPGUARD *pguard, int flag)
 {
     func_00205D10();
     if (flag != 0) {
@@ -266,7 +266,7 @@ void StaticInitSoSlotheaps(s32 initialize, s32 priority) {
 extern "C" {
 s32 StaticInitSoSlotheaps_1F20E8(s32, s32);
 
-void func_001F20E8(void) {
+void StaticCtor_001f20e8(void) {
     StaticInitSoSlotheaps_1F20E8(1, 0xFFFF);
 }
 }

@@ -3,7 +3,7 @@
 #include "refsplice.h"
 extern "C" const ARGTYPES<6> RO_002A3D30;
 struct JSG;
-extern "C" void func_001E0D38(JSG *jsg, int oidTarget, float arg1, int arg2, float arg3, int oidSubject, int oidPose);
+extern "C" void AddJsgGotoPos(JSG *jsg, int oidTarget, float arg1, int arg2, float arg3, int oidSubject, int oidPose);
 
 extern "C" CRef RefAddJsgEvent28(BASIC *object, int count, CRef *args)
 {
@@ -17,6 +17,6 @@ extern "C" CRef RefAddJsgEvent28(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(6, args, &aotyp, &arg0, &arg1, &arg2, &arg3, &arg4, &arg5);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_001E0D38((JSG *)object, arg0, arg1, arg2, arg3, arg4, arg5);
+    AddJsgGotoPos((JSG *)object, arg0, arg1, arg2, arg3, arg4, arg5);
     return ref;
 }

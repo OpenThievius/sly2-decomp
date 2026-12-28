@@ -9,7 +9,7 @@ extern "C" int D_002C3E70[];
 extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 extern "C" void SetBlotTransform(BLOT *blot, s128 *source);
 extern "C" int CcluesFound();
-extern "C" int func_001C7D00();
+extern "C" int CcluesTotal();
 extern "C" void InitSwHudBlots(SW *psw)
 {
     float transform[8];
@@ -24,5 +24,5 @@ extern "C" void InitSwHudBlots(SW *psw)
         }
     }
     psw->cclueFound = CcluesFound();
-    psw->cclueMax = func_001C7D00();
+    psw->cclueMax = CcluesTotal();
 }

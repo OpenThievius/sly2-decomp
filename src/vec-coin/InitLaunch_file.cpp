@@ -118,7 +118,7 @@ extern "C" void SetSoCnstrTorque(SO *, int);
 
 extern "C" void AttachLo(LO *plo, LO *ploParent, int grf);
 
-extern "C" void func_001F4898(SO *pso, QW velocity);
+extern "C" void SetSoVelocityLocal(SO *pso, QW velocity);
 
 extern "C" MATRIX3 LoadLookAtMatrix(QW);
 
@@ -241,7 +241,7 @@ extern "C" void LaunchSoAtTarget(LAUNCH *plaunch, SO *pso)
     SetSoCnstrTorque(pso, 0);
     AttachLo(pso, 0, 3);
     if (FIsBasicDerivedFrom(pso, 0x52)) {
-        func_001F4898(pso, VectorHolderFromFloats3(((LAUNCHMISSILE *)pso)->speed, 0.0f, 0.0f).m_q);
+        SetSoVelocityLocal(pso, VectorHolderFromFloats3(((LAUNCHMISSILE *)pso)->speed, 0.0f, 0.0f).m_q);
     } else if (FIsBasicDerivedFrom(pso, 0x51)) {
         QW velocity = VectorOfLength(posTarget - pos, ((LAUNCHMISSILE *)pso)->speed).m_q;
         pso->Slot35(velocity);
@@ -308,7 +308,7 @@ void StaticInitSlotheaps_1d70e0(s32 initialize, s32 priority) {
 
 extern "C" {
 
-void func_001D7218(void) {
+void StaticCtor_001d7218(void) {
     StaticInitSlotheaps_1d70e0(1, DEFAULT_INIT_PRIORITY);
 }
 }

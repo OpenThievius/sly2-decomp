@@ -16,7 +16,7 @@ struct STEPGUARD;
 struct SCRIPTRESUME {
     /* 0x0 */ struct PCMD *pcmd;
     /* 0x4 */ s32 context;
-    /* 0x8 */ f32 s;            /* a run along a curve (type 6): func_00171C18 saves GOALFOLLOWCURVE::s, ExecuteGuardScriptCmd gives it back */
+    /* 0x8 */ f32 s;            /* a run along a curve (type 6): SaveGuardScriptState saves GOALFOLLOWCURVE::s, ExecuteGuardScriptCmd gives it back */
 };
 
 #ifdef __cplusplus

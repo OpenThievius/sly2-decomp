@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* The callbacks of the SDK's MPEG decoder: MPEGDEC (mpeg.h) seen as the table of callbacks it starts with, one entry per kind.
-   sceMpegAddCallback fills an entry, func_0024B148 and func_0024B2B8 call the one of kind 1. C and C++. */
+   sceMpegAddCallback fills an entry, GetMpegFieldPicture and GetMpegFramePicture call the one of kind 1. C and C++. */
 #ifndef SLY2_MPEGCALLBACK_H
 #define SLY2_MPEGCALLBACK_H
 #include "types.h"

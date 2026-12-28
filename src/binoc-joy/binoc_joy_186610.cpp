@@ -25,7 +25,7 @@
 extern "C" void CloneAct(ACT1 *, ACT1 *, ALO *, XF *);
 
 /* clones the act, keeping the transform that its own transform mirrors */
-extern "C" void func_00186610(ACT1 *pact, ACT1 *pactSource, ALO *palo, XF *pxf)
+extern "C" void CloneAct1(ACT1 *pact, ACT1 *pactSource, ALO *palo, XF *pxf)
 {
     CloneAct(pact, pactSource, palo, pxf);
     pact->pxfSource = pact->act.pxf->pxfSource;
@@ -35,7 +35,7 @@ extern "C" {
 void ActivateAct(struct ACT *pact);
 
 /* activates the act and gives its transform that mirrored transform back */
-void func_00186640(ACT1 *pact) {
+void ActivateAct1(ACT1 *pact) {
     ActivateAct(&pact->act);
     pact->act.pxf->pxfSource = pact->pxfSource;
 }

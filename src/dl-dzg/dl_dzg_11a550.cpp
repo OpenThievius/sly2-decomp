@@ -64,7 +64,7 @@ enum DZCHANGE {
     DZCHANGE_PosToMax = 4
 };
 
-extern "C" DZG *func_0011A550(DZG *pdzg, int cdzMax)
+extern "C" DZG *InitDzgBuffers(DZG *pdzg, int cdzMax)
 {
     ALLOCREQ req;
     pdzg->cdzMax = cdzMax;
@@ -295,7 +295,7 @@ void SolveDzgPrefilled(DZG *dzg)
     }
 }
 
-extern "C" void *func_0011A550_11AD30(void *, int);
+extern "C" void *InitDzgBuffers_11AD30(void *, int);
 
 extern "C" void *AllocateBackMemory_11AD30(void *);
 
@@ -318,7 +318,7 @@ extern "C" void SolveInequalities(int cdz, const float *aag, const float *ag, fl
     CSTACKFRAME frame;
     CStackFrame_Construct(&frame);
     DZG dzg;
-    func_0011A550_11AD30(&dzg, cdz);
+    InitDzgBuffers_11AD30(&dzg, cdz);
     int idz;
     for (idz = 0; idz < cdz; idz++) {
         DZ *pdz = &dzg.adz[idz];
@@ -378,7 +378,7 @@ void StaticInitSlotheaps_11ae88(s32 initialize, s32 priority) {
 extern "C" {
 s32 StaticInitSlotheaps_11ae88_11AFC0(s32, s32); /* extern */
 
-void func_0011AFC0(void) {
+void StaticInitSlotheaps_11ae88_thunk(void) {
     StaticInitSlotheaps_11ae88_11AFC0(1, 0xFFFF);
 }
 }

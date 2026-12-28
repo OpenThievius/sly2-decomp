@@ -40,10 +40,10 @@ extern "C" void FindClosestPointOnSegment(QW, QW, QW, QW *, float *, float *);
 extern "C" VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *, QW);
 
 struct LO;
-extern "C" void func_001A5EE8(LO *lo, MATRIX4 *world, float uAlpha, float uAlphaOther);
+extern "C" void ApplyLoWorldMatrix(LO *lo, MATRIX4 *world, float uAlpha, float uAlphaOther);
 
 struct LO;
-extern "C" void func_001A5FB8(LO *plo, QW posA, QW posB, float width, float g);
+extern "C" void OrientLoAlongSegment(LO *plo, QW posA, QW posB, float width, float g);
 
 extern "C" char *PchzStringFromId(SW *, int);
 
@@ -150,10 +150,10 @@ extern "C" void DrawBeacon(BEACON *beacon)
             mat.mat[1][3] = 0.0f;
             mat.mat[0][3] = 0.0f;
             pmat->mat[3][3] = 1.0f;
-            func_001A5EE8(beacon->head, &mat, glow, glow);
+            ApplyLoWorldMatrix(beacon->head, &mat, glow, glow);
         }
         if (beacon->beam)
-            func_001A5FB8(beacon->beam, pos, headPosition, scale, glow);
+            OrientLoAlongSegment(beacon->beam, pos, headPosition, scale, glow);
         if (beacon->base) {
             MATRIX3Q scaledRotation;
             ScaleMatrix3(&scaledRotation, (MATRIX3Q *)PmatLoWorld(beacon->base), VectorHolderFromFloat(scale).m_q);
@@ -166,7 +166,7 @@ extern "C" void DrawBeacon(BEACON *beacon)
             mat.mat[1][3] = 0.0f;
             mat.mat[0][3] = 0.0f;
             pmat->mat[3][3] = 1.0f;
-            func_001A5EE8(beacon->base, &mat, glow, glow);
+            ApplyLoWorldMatrix(beacon->base, &mat, glow, glow);
         }
         if (textAlpha > 0.0f && beacon->source && beacon->source->text && beacon->source->text->stringId != -1) {
             float textHeight = beacon->head ? scale * beacon->head->globset.radius : 0.0f;

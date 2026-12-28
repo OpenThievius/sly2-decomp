@@ -30,11 +30,11 @@ extern "C" unsigned RO_002A2E68[];
 
 extern "C" unsigned char RO_002A2E50[];
 
-extern "C" void func_001DD6C8(MENU *menu);
+extern "C" void Menu52D_Show(MENU *menu);
 
-extern "C" void func_001DD728(MENU *menu);
+extern "C" void Menu52D_Hide(MENU *menu);
 
-extern "C" bool func_001DD780(MENU *menu);
+extern "C" bool Menu52D_FShowing(MENU *menu);
 
 extern "C" int sceCdRead(int lsn, int sectors, void *buffer, unsigned char *mode);
 
@@ -50,13 +50,13 @@ void UpdateCd__Fv(void)
     case 3:
         if (B_003DD0E4) {
             if (!FValidCdMmode__Fv()) {
-                func_001DD6C8(&B_003DA4F0);
+                Menu52D_Show(&B_003DA4F0);
                 g_2bd4c0 = 1;
             }
         }
         break;
     case 1:
-        if (func_001DD780(&B_003DA4F0)) {
+        if (Menu52D_FShowing(&B_003DA4F0)) {
             lsn = g_2a2e5c;
             lsn += 0xCA0;
             if (FValidCdMmode__Fv()) {
@@ -79,7 +79,7 @@ void UpdateCd__Fv(void)
             } while (n != -1);
             int next = 1;
             if (crc == (unsigned)g_2a2e60) {
-                func_001DD728(&B_003DA4F0);
+                Menu52D_Hide(&B_003DA4F0);
                 next = 3;
             }
             g_2bd4c0 = next;
@@ -195,7 +195,7 @@ void StaticInitSlotheaps_14bd50(s32 initialize, s32 priority) {
 extern "C" {
 s32 StaticInitSlotheaps_14bd50_14BE88(s32, s32); /* extern */
 
-void func_0014BE88(void) {
+void StaticInitSlotheaps_14bd50_thunk(void) {
     StaticInitSlotheaps_14bd50_14BE88(1, 0xFFFF);
 }
 }

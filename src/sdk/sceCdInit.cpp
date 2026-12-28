@@ -11,11 +11,11 @@ s32 sceSifCallRpc(SifRpcClient *client, s32 rpcNumber, s32 mode, void *send, s32
                   void *endFunction, void *endArgument);
 void func_00236960(const char *format, ...);
 void func_0023B170(void *address, s32 size);
-void func_00241B18(void);
-s32 func_00241C10(void);
+void ShutdownCd(void);
+s32 SetCdPoweroffHandler(void);
 extern s32 D_002C6750;
 extern volatile s32 D_002C6760; // volatile-ok: libcdvd semaphore id, shared with the CD callback thread
-extern volatile s32 D_002C6764; // volatile-ok: busy flag that the interrupt handler func_00241BB8 reads
+extern volatile s32 D_002C6764; // volatile-ok: busy flag that the interrupt handler HandleCdPoweroff reads
 extern volatile s32 D_002C6768; // volatile-ok: libcdvd semaphore id, shared with the CD callback thread
 extern volatile s32 D_002C676C; // volatile-ok: libcdvd semaphore id, shared with the CD callback thread
 extern s32 D_002C6778;
@@ -103,7 +103,7 @@ bound:
     case 5:
         if (D_002C6750 > 0)
             func_00236960("Libcdvd Exit\n");
-        func_00241B18();
+        ShutdownCd();
         D_002C6768 = -1;
         D_002C676C = -1;
         D_002C6760 = -1;
@@ -112,8 +112,8 @@ bound:
     case 0:
     case 1:
     default:
-        func_00241A30();
-        func_00241C10();
+        InitCdSemaphores();
+        SetCdPoweroffHandler();
         D_002C6784 = 1;
         break;
     }

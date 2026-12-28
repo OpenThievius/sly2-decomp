@@ -14,7 +14,7 @@
 struct CLONEPOOL;
 struct CLONELEASE {
     /* 0x00 */ struct CLONEPOOL *ppool;  /* the pool that holds the lease (PpoolFromLoClone returns it); NGradeLease: 0 means free (grade 4) */
-    /* 0x04 */ struct CLONELEASE *next; /* func_001CB360 walks the pool's leases through it */
+    /* 0x04 */ struct CLONELEASE *next; /* RefClonePoolLeasedObjects walks the pool's leases through it */
     /* 0x08 */ s32 pinned;            /* LockLeaseOfPlo sets 1, UnlockLeaseOfPlo clears it; NGradeLease: grade 0 while set */
     u8 unknown_0xC[0x4];
     /* 0x10 */ f32 mat[16];           /* InitCloneSets: identity */
@@ -32,7 +32,7 @@ struct CLONESET {
     /* 0x04 */ struct LO **apalo;   /* the same */
     /* 0x08 */ s32 cclone;          /* InitCloneSets */
     /* 0x0C */ s32 icloneFree;      /* InitCloneSets, InstantiateClone */
-    /* 0x10 */ s32 field_0x10;     /* func_001CB770 searches the sets for the one holding a given value here */
+    /* 0x10 */ s32 field_0x10;     /* IsetFromIdCloneSet searches the sets for the one holding a given value here */
     /* 0x14 */ s32 value;           /* InitCloneSets */
     /* 0x18 */ s32 *aoidClone;      /* InitCloneSets, InstantiateClone */
     /* 0x1C */ char achName[0x40];  /* LoadSwFromBrx: the level's name, read from the stream (PchzFidName_14b690 shows it) */

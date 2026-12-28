@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* The SDK pad library's tables (0x2319E8 range): the per-slot table at 0x4505D0 (ports of four slots, 0x1C bytes a slot, 0x70 a
    port: the stride func_00243270 uses), the RPC client at 0x450580 and the request buffer at 0x4507C0 (0x80 bytes) the server
-   answers in place. Names are ours, from what the readers do: func_00243270, func_00243388, func_00243458, scePadRead,
+   answers in place. Names are ours, from what the readers do: func_00243270, func_00243388, scePadSetReqState, scePadRead,
    scePadGetState, scePadSetActDirect (the slot table and its frames); scePadSetActAlign, scePadSetMainMode (the request).
    C and C++. */
 #ifndef SLY2_PAD_H
@@ -23,7 +23,7 @@ typedef struct PADFRAME {
     u8 actuatorCount; /* 0x6A, scePadInfoAct */
     u8 unknown_0x6B[0x5];
     u8 state;         /* 0x70, func_00243388 returns it (0x63 stands for a closed slot) */
-    u8 requestState;  /* 0x71, func_00243458 sets it (2 once a request RPC succeeds); func_00243388 reports 5 while state is 6 and
+    u8 requestState;  /* 0x71, scePadSetReqState sets it (2 once a request RPC succeeds); func_00243388 reports 5 while state is 6 and
                          this is 2; scePadGetState returns it */
     u8 field_0x72;    /* scePadSetActDirect, scePadInfoAct require 1 */
     u8 unknown_0x73[0xD];

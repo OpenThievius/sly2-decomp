@@ -219,12 +219,12 @@ extern "C" void AddHubEntry(HUB *hub, int sma, int button, int oid)
 
 extern "C" void StepHubState_1D7780(HUB *, s32);
 
-extern "C" CRef *func_002013D8(CRef *, CRef *, s32, s32, s32 *, s32 *);
+extern "C" CRef *RefSetArgArrayFromList(CRef *, CRef *, s32, s32, s32 *, s32 *);
 
 extern "C" void SetHubAllowedStates(HUB *phub, CRef *prefStates) {
     {
         CRef refResult;
-        func_002013D8(&refResult, prefStates, 6, 6, &phub->coid, phub->aoid);
+        RefSetArgArrayFromList(&refResult, prefStates, 6, 6, &phub->coid, phub->aoid);
     }
     StepHubState_1D7780(phub, 0);
 }
@@ -308,7 +308,7 @@ void hub__static_initialization_and_destruction_0(s32 initialize, s32 priority) 
 extern "C" {
 s32 hub__static_initialization_and_destruction_0_1D7A10(s32, s32);
 
-void func_001D7A10(void) {
+void StaticCtor_001d7a10(void) {
     hub__static_initialization_and_destruction_0_1D7A10(1, 0xFFFF);
 }
 }

@@ -5,7 +5,7 @@
 #include "goal.h"
 extern "C" {
 struct GOAL *PushStepGoal(struct STEP *pstep, s32 type);
-void func_0017E0E0(GOALFLEE *);
+void GoalFlee_PickFleePoint(GOALFLEE *);
 }
 extern "C" void GoalFlee_SetState(GOALFLEE *pgoal, int newState)
 {
@@ -26,7 +26,7 @@ extern "C" void GoalFlee_SetState(GOALFLEE *pgoal, int newState)
         GOALGOTO *pgoto = (GOALGOTO *)PushStepGoal(pgoal->pstep, GOALCID_Goto);
         pgoto->fLink = 1;
         pgoto->field_0x38 = 0x1C;
-        func_0017E0E0(pgoal);
+        GoalFlee_PickFleePoint(pgoal);
         pgoto->Activate();
         break;
     }

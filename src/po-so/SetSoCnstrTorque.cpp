@@ -6,7 +6,7 @@
 extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" {
 void ConstrFromCnstr(SO *, XF *, int, void *);
-void func_001F8668(SO *alo, s64 hidden);
+void SetAloRenderedHierarchy(SO *alo, s64 hidden);
 
 void SetSoCnstrTorque(SO *pso, int cnstr) {
     if (pso->pphys) {
@@ -18,7 +18,7 @@ void SetSoCnstrTorque(SO *pso, int cnstr) {
         ConstrFromCnstr(pso, pxf, cnstr, &pso->pphys->cnstrTorque);
         RecalcSoLocked(pso);
         if (pso->pphys->ctTorque != 3)
-            func_001F8668(pso, 0);
+            SetAloRenderedHierarchy(pso, 0);
     }
 }
 }

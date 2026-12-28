@@ -1,0 +1,13 @@
+#include "sw.h"
+#include "clock.h"
+extern SW g_sw;
+extern "C" int sprintf(char *, const char *, ...);
+static inline float Clamp(float value, float low) { return value < low ? low : value; }
+extern "C" void BindTextTimer(char *text)
+{
+    float start = g_2dded0.t;
+    float elapsed = ((float)g_sw.tEmit) - start;
+    int total = (int)Clamp(elapsed, 0.0f);
+    int minutes = total / 60;
+    sprintf(text, "%d:%02d", minutes, total - minutes * 60);
+}

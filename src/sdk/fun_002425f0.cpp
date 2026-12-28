@@ -29,7 +29,7 @@ int func_002425F0(int mode)
     if (D_002C6750 > 0) {
         func_00236960("NEW DiskReady Call\n");
     }
-    func_00241A30();
+    InitCdSemaphores();
     if (D_002C6770 != PollSema(D_002C6770)) {
         return (mode != 8) ? 6 : -1;
     }

@@ -15,7 +15,7 @@ PO *PpoSwFocusBase(SW *);
 void SetSoCnstrForce(SO *, int);
 void SetSoCnstrTorque(SO *, int);
 struct LO;
-struct LO *func_0014AE18(struct GOALPATROL *pgoal);
+struct LO *GoalPatrol_PloCurrentNode(struct GOALPATROL *pgoal);
 struct GOAL *PushStepGoal(STEP *pstep, s32 type);
 struct STEPGUARD;
 struct XF;
@@ -66,7 +66,7 @@ void GoalPatrol_SetState(GOALPATROL *pgoal, int stateNew) {
             QW *pposStart = &pcrv->apos[0];
             *pposStart = PosLoWorld(GOAL_GUARD(pgoal));
             QW *apos = pcrv->apos;
-            apos[1] = PosLoWorld(func_0014AE18(pgoal));
+            apos[1] = PosLoWorld(GoalPatrol_PloCurrentNode(pgoal));
             MeasureCrv(pcrv);
             GOALFOLLOWCRVANIM *pfollow = (GOALFOLLOWCRVANIM *)PushStepGoal(GOAL_GUARD(pgoal), GOALCID_FollowCrvAnim);
             GoalFollowCrv_SetCrv(pfollow, pcrv, 0);
@@ -81,7 +81,7 @@ void GoalPatrol_SetState(GOALPATROL *pgoal, int stateNew) {
             return; }
         case GOALPATROLSTATE_Jump: {
             GOALJUMP *pjump = (GOALJUMP *)PushStepGoal(GOAL_GUARD(pgoal), GOALCID_Jump);
-            pjump->posTarget = PosLoWorld(func_0014AE18(pgoal));
+            pjump->posTarget = PosLoWorld(GoalPatrol_PloCurrentNode(pgoal));
             pjump->fTrackTarget = 1;
             pjump->Activate();
             return; }

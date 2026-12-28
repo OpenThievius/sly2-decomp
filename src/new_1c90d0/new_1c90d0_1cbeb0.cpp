@@ -17,10 +17,10 @@ extern "C" void func_001CBEB0(STEPGUARD *pguard)
     pguard->field_0x4A4 = 1;
 }
 
-extern "C" int func_00208BE0(STEPGUARD *, HITFX *);
+extern "C" int FCanGuardSenseStimulus(STEPGUARD *, HITFX *);
 
 /* Senses a hit effect; one with fSense 0, from an object of id 0x246, gets twice the reach and twice the height range */
-extern "C" int func_001CBEE0(STEPGUARD *pguard, HITFX *phitfx)
+extern "C" int FCanSenseStimulusWide(STEPGUARD *pguard, HITFX *phitfx)
 {
     HITFXDEF *pdef = phitfx->pdef;
     LM lmSaved = pdef->lmHeight;
@@ -32,7 +32,7 @@ extern "C" int func_001CBEE0(STEPGUARD *pguard, HITFX *phitfx)
         pdef->strength = strength + strength;
         pdef->lmHeight.gMin = mid - (half + half);
     }
-    int result = func_00208BE0(pguard, phitfx);
+    int result = FCanGuardSenseStimulus(pguard, phitfx);
     pdef->lmHeight = lmSaved;
     pdef->strength = strength;
     return result;
@@ -44,7 +44,7 @@ void RevokeCmPolicy(CM *pcm, int grf, CPP cpp, CPLCY *pcplcy, SO *pso, void *pv)
 extern "C" {
 extern SO *g_2f7900;
 /* Sets or revokes the guard's look-around camera policy */
-void func_001CBF90(STEPGUARD61 *pguard, s32 fEnable) {
+void SetGuardLookAroundPolicy(STEPGUARD61 *pguard, s32 fEnable) {
     if (pguard->fPolicyOn != fEnable) {
         pguard->fPolicyOn = fEnable;
         if (fEnable != 0) {

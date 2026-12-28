@@ -4,7 +4,7 @@
 #include "loot.h"
 #include "rows3.h"
 #include "clq.h"
-/* the scale, the matrix handed to func_001A5EE8 and the one LoadMatrixFromPosRotScale builds */
+/* the scale, the matrix handed to ApplyLoWorldMatrix and the one LoadMatrixFromPosRotScale builds */
 struct LOOTRENDERFRAME {
     QW scale;
     MATRIX4 matRender;
@@ -15,7 +15,7 @@ extern const CLQ RO_002A4B30;
 struct SO;
 extern "C" void RenderSoSelf(SO *pso);
 struct LO;
-extern "C" void func_001A5EE8(LO *lo, MATRIX4 *world, float uAlpha, float uAlphaOther);
+extern "C" void ApplyLoWorldMatrix(LO *lo, MATRIX4 *world, float uAlpha, float uAlphaOther);
 extern "C" void LoadMatrixFromPosRotScale(MATRIX4 *, QW, ROWS3 *, float *);
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
@@ -53,7 +53,7 @@ extern "C" void RenderLoot(LOOT *ploot)
         }
         LoadMatrixFromPosRotScale(&frame.matBuilt, PosLoWorld(ploot), PmatLoWorld(ploot), (float *)&frame.scale);
         frame.matRender = frame.matBuilt;
-        func_001A5EE8(ploot, &frame.matRender, 1.0f, 1.0f);
+        ApplyLoWorldMatrix(ploot, &frame.matRender, 1.0f, 1.0f);
         break;
     }
     case LOOTS_CARRIED:

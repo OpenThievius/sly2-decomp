@@ -33,7 +33,7 @@ extern "C" int CGc_FFindScreen(void *);
 
 extern "C" void StoreAudioModeInSave();
 
-extern "C" void func_001DD888(TITLEMENU *menu);
+extern "C" void TitleMenu_Hide(TITLEMENU *menu);
 
 extern "C" struct EPISODEDESC *PdescFromEpisode(s32 episode);
 
@@ -58,7 +58,7 @@ extern "C" void StartGameFromSave(SAVEDATA *psave)
     float saveDt = GetSaveFloat(g_sw.psavepathDt, psave);
     if (CGc_FFindScreen(&g_titlemenu) && saveDt == 0.0f) {
         StoreAudioModeInSave();
-        func_001DD888(&g_titlemenu);
+        TitleMenu_Hide(&g_titlemenu);
         return;
     }
     if (saveDt == 0.0f) {
@@ -156,7 +156,7 @@ void StaticInitSlotheaps_166118(s32 initialize, s32 priority) {
 
 extern "C" {
 
-void func_00166250(void) {
+void StaticInitSlotheaps_166118_thunk(void) {
     StaticInitSlotheaps_166118(1, STATIC_INIT_PRIORITY);
 }
 }

@@ -3,14 +3,14 @@
 #include "cref.h"
 #include "refsplice.h"
 struct TASK;
-extern "C" void func_00164B38(TASK *);
+extern "C" void ForceTaskActive(TASK *);
 
 extern "C" CRef RefCallForceTaskActive(TASK *task, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_00164B38(task);
+    ForceTaskActive(task);
     return ref;
 }
 

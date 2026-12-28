@@ -13,7 +13,7 @@ struct BufferedStream;
 
 extern "C" void InitXfm(XFM *pxfm);
 
-extern "C" void func_00227350(BSPZONE *pzone)
+extern "C" void InitBspzone(BSPZONE *pzone)
 {
     InitXfm(pzone);
     pzone->state = -1;
@@ -26,7 +26,7 @@ void ReadFaceTree(BufferedStream *, void *, void *);
 unsigned ReadBufferedU32(BufferedStream *);
 void LoadOptionsFromBrx__FPvP14BufferedStream(void *pvObject, void *pbis);
 
-void func_00227380(BSPZONE *pzone, BufferedStream *pstream) {
+void LoadBspzoneFromBrx(BSPZONE *pzone, BufferedStream *pstream) {
     LoadXfmBaseFromBrx(pzone, pstream);
     pzone->grf = ReadBufferedU32(pstream);
     ReadMeshFromStream(pstream, pzone->geom);
@@ -39,16 +39,16 @@ extern "C" {
 struct LO;
 QW ConvertAloPos(LO *from, LO *to, QW position);
 int PcgtPointInCbspQuick__FP4CBSPP6VECTOR(CBSP *, int, QW);
-void func_00227440(BSPZONE *, int);
+void SetBspzoneState(BSPZONE *, int);
 
-void func_002273F0(BSPZONE *pzone, QW pos) {
+void CheckBspzonePoint(BSPZONE *pzone, QW pos) {
     QW point = ConvertAloPos(0, pzone, pos);
     int inside = PcgtPointInCbspQuick__FP4CBSPP6VECTOR(pzone->bspc.pcbsp, 0x7FFFFFFF, point);
-    func_00227440(pzone, inside != 0);
+    SetBspzoneState(pzone, inside != 0);
 }
 }
 
-void func_00227440(BSPZONE *pzone, s32 state) {
+void SetBspzoneState(BSPZONE *pzone, s32 state) {
     if (state != pzone->state) {
         pzone->state = state;
         pzone->tState = (f32) g_2dded0.t;

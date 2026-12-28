@@ -41,6 +41,6 @@ void StaticInitSlotheaps_1c2920(s32 initialize, s32 priority) {
     }
 }
 
-void func_001C2A58(void) {
+void StaticCtor_001c2a58(void) {
     StaticInitSlotheaps_1c2920(1, 0xFFFF);
 }

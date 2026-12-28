@@ -19,7 +19,7 @@ struct LANDING { LO *plo; s32 field_0x4; s32 field_0x8; };
 
 struct SURFACEACT { u8 unknown_0x0[0x148]; unsigned long flags; };
 
-/* what JT::psoSurface points at, as func_001942F0 and UpdateJmpBodyState read it */
+/* what JT::psoSurface points at, as AddAttachSafePoint and UpdateJmpBodyState read it */
 struct SURFACE { u8 unknown_0x0[0x40]; int unk40; u8 unknown_0x44[8]; SURFACEACT *act; u8 unknown_0x50[0x10]; QW pos; u8 unknown_0x70[0x18]; float unk88; };
 
 struct JMP {
@@ -49,7 +49,7 @@ struct JMP {
     /* 0xB4 */ f32 field_0xB4;
     /* 0xB8 */ f32 field_0xB8;
     /* 0xBC */ s32 field_0xBC; /* GAdjustJtLandingScore adds a bonus to the landing equal to it; SetJmpBodyState clears it in state -1 */
-    /* 0xC0 */ void *field_0xC0; /* func_0019C870 returns it, outside states 11 to 13 and 17 */
+    /* 0xC0 */ void *field_0xC0; /* PasegJmpBase returns it, outside states 11 to 13 and 17 */
     /* 0xC4 */ void *field_0xC4; /* the same, in state 17 */
     /* 0xC8 */ struct GEOM *pgeomEdge; /* the shape whose edge the jump holds: UpdateJmpActive hands it to FCheckJtEdgeGrab */
     u8 unknown_0xCC[4];

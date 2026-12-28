@@ -9,7 +9,7 @@ extern "C" CRef func_0010B760(LO *object, int count, CRef *args)
     RefSetArgsFromSplice(0, args, 0);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_00228170(object);
+    ApplyWarp(object);
     return ref;
 }
 

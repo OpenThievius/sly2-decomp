@@ -10,7 +10,7 @@ extern "C" {
 void CPairPtr_Destructor(CPair **ppair, s32 flags);
 void CProc_DeletingDestructor(CProc *pproc, s32 flags);
 void UnlinkPairNode(CPair *ppair);
-void func_00256120(CMethod *pmethod);
+void UnlinkMethodNode(CMethod *pmethod);
 extern SLOTHEAP g_slotheapVectorBox;
 extern SLOTHEAP g_slotheapMatrixBox;
 extern SLOTHEAP g_slotheapClqBox;
@@ -92,7 +92,7 @@ void CRef_Destruct(CRef *pref) {
         {
             CMethod *pmethod = pref->m_tag.m_pmethod;
             if ((--pmethod->node.cref == 0) && (pmethod != 0)) {
-                func_00256120(pmethod);
+                UnlinkMethodNode(pmethod);
                 FreeSlotheapPv(&g_slotheapMethod, pmethod);
             }
         }

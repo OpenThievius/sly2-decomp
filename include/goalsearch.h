@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* The places a search can look at, gathered around a guard: func_001728B0 fills SEARCH and FAddSearchCand appends to it. Names ours.
+/* The places a search can look at, gathered around a guard: PickSearchPoints fills SEARCH and FAddSearchCand appends to it. Names ours.
    C++ only. */
 #ifndef SLY2_GOALSEARCH_H
 #define SLY2_GOALSEARCH_H

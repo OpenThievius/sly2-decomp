@@ -35,7 +35,7 @@ extern "C" s128 PosLoWorld(LO *plo);
 
 extern f32 g_2be910;
 
-extern "C" void func_00184F98(s32 pmember, s32 joint, VECTORQUAD *position) {
+extern "C" void Hnd_GetPosFromParam(s32 pmember, s32 joint, VECTORQUAD *position) {
     position->q = PosLoWorld((LO *)pmember);
     position->v.z += g_2be910;
 }
@@ -53,7 +53,7 @@ extern s32 g_cinitSlotheapSidebag;
 
 extern s32 g_cinitSlotheapMethod;
 
-void func_00184FD8(s32 fInitialize, s32 priority) {
+void StaticInitSlotheaps_00184fd8(s32 fInitialize, s32 priority) {
     if ((priority == 0xFFFF) && (fInitialize != 0)) {
         if (++g_cinitSlotheapPair == 1) {
             CreateSlotheapSwAlign(&g_slotheapPair, PAIR_SIZE, 0x2000, 0x10);
@@ -79,7 +79,7 @@ void func_00184FD8(s32 fInitialize, s32 priority) {
 
 extern "C" {
 
-void func_00185110(void) {
-    func_00184FD8(1, 0xFFFF);
+void StaticCtor_00185110(void) {
+    StaticInitSlotheaps_00184fd8(1, 0xFFFF);
 }
 }

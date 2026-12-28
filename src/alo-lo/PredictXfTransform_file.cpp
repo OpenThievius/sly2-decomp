@@ -142,7 +142,7 @@ void PredictXfTransformAdjust(XF *pxfFirst, XF *pxfLast, MATRIX4 *pmat, MATRIX4 
 
 extern "C" void PredictXfTransformAdjust_230CD0(void *, void *, float, void *, void *);
 
-extern "C" void func_00230CD0(void *pxfFirst, void *pxfLast, void *pmat, void *pmatRate)
+extern "C" void PredictXfTransformWrapper(void *pxfFirst, void *pxfLast, void *pmat, void *pmatRate)
 {
     PredictXfTransformAdjust_230CD0(pxfFirst, pxfLast, 0.0f, pmat, pmatRate);
 }

@@ -2,9 +2,9 @@
 #include "softfloat.h"
 #include "sdk_api.h"
 extern "C" {
-extern void func_0023D468(double*, UNPACKEDDOUBLE*);
-extern UNPACKEDDOUBLE* func_0023D508(UNPACKEDDOUBLE*, UNPACKEDDOUBLE*, UNPACKEDDOUBLE*);
-extern double func_0023D338(UNPACKEDDOUBLE*);
+extern void __unpack_d(double*, UNPACKEDDOUBLE*);
+extern UNPACKEDDOUBLE* _fpadd_parts(UNPACKEDDOUBLE*, UNPACKEDDOUBLE*, UNPACKEDDOUBLE*);
+extern double __pack_d(UNPACKEDDOUBLE*);
 
-double __subdf3(double a, double b) { UNPACKEDDOUBLE x, y, t; func_0023D468(&a, &x); func_0023D468(&b, &y); y.sign ^= 1; return func_0023D338(func_0023D508(&x, &y, &t)); }
+double __subdf3(double a, double b) { UNPACKEDDOUBLE x, y, t; __unpack_d(&a, &x); __unpack_d(&b, &y); y.sign ^= 1; return __pack_d(_fpadd_parts(&x, &y, &t)); }
 }

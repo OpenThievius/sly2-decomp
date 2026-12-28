@@ -278,7 +278,7 @@ void glob__static_initialization_and_destruction_0(s32 initialize, s32 priority)
 extern "C" {
 s32 glob__static_initialization_and_destruction_0_1672F0(s32, s32);
 
-void func_001672F0(void) {
+void glob__static_initialization_and_destruction_0_thunk(void) {
     glob__static_initialization_and_destruction_0_1672F0(1, STATIC_INIT_PRIORITY);
 }
 }

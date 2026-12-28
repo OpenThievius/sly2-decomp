@@ -192,9 +192,9 @@ same `ee/bin/as.exe` with the flags the driver gave it (`-G0 -O2 -mabi=eabi`). `
 `sony29-01` range (libm) does not use it. The rule is the one of `tools/volatile_slots.py` in sly1-decomp (itself after OpenRAC's
 rac1-decomp `fix_volatile_slot.py`); this file was written here from the retail words and shares no code (THIRD_PARTY_NOTICES.md).
 
-Measured (`try.py`, rule off then on; every draft is in `nonmatching/sdk/`): `sceMpegInit` 2 to 0, `kputchar` 2 to 0, `func_002540B0`
+Measured (`try.py`, rule off then on; every draft is in `nonmatching/sdk/`): `sceMpegInit` 2 to 0, `kputchar` 2 to 0, `_pictureCodingExtension`
 6 to 0 (all three landed 2026-11-27; the first two joined `config/us/sony_gcc29.txt`: they match only with Sony's compiler and this rule),
-`func_0024C670` 12 to 8, `func_002539D0` 33 to 27, `func_0024C4B0` (94), `func_0023A420` (32), `func_00252148` (21) unchanged. Control:
+`func_0024C670` 12 to 8, `_sequenceHeader` 33 to 27, `ConvertColorInChunks` (94), `func_0023A420` (32), `GetIpuBits` (21) unchanged. Control:
 `rejudge.py` on all 5,732 matched functions before the landing: only the three known failures (0x114AE0, 0x15CAD8, 0x2019F0), so no
 matched SDK function moved. The `dsra $r,$r,32`, volatile-load and any-single-instruction-before-a-return cases that sly1-decomp's tool also covers
 are not implemented: measured 2026-11-28 (a scratch copy of the rule with each case, scored on `0x24C670`, `0x2539D0`, `0x24C4B0`, `0x252148`
@@ -207,18 +207,18 @@ assembled five ways, objects compared as above.
 | Pair | Identical objects |
 | :--- | ---: |
 | `as.exe` on the raw output against `noswap` | 416 of 416 |
-| `as.exe` on the raw output against `as.exe` on the `delay_slots.py` output | 412 of 416 (the four the rule moves: `sceMpegInit`, `kputchar`, `func_00239F28`, `func_0024C670`) |
+| `as.exe` on the raw output against `as.exe` on the `delay_slots.py` output | 412 of 416 (the four the rule moves: `sceMpegInit`, `kputchar`, `HandleTimerInterrupt`, `func_0024C670`) |
 | `delay_slots.py` + `as.exe` against the swapping `ee-991111-01` build | 413 of 416 |
 
 The swapping build puts a store into the slot of `sceMpegInit`, `kputchar` and `func_0024C670` as the rule does, but it also fills the slot
 of a `jal` with the instruction before it in `__floatdisf` (0x23C078) and `func_00249EE0`, where retail keeps `jal; nop` (both match with the plain
-assembler), and in `func_00239F28` (matched; its relocations differ). So that build is not retail's assembler for this range and cannot replace
+assembler), and in `HandleTimerInterrupt` (matched; its relocations differ). So that build is not retail's assembler for this range and cannot replace
 `delay_slots.py`; `noswap` is a source build of the assembler we already use. Nothing in the build changed.
 
 Extension (Theo, 2026-12-12): the same move applies to a volatile store that directly precedes a reorder-mode conditional branch (`beq`, `bne`,
 `beqz`, `bnez`, `bgez`, `bgtz`, `blez`, `bltz`; not the branch-likely forms, whose slot runs only when taken). A store writes no register, so the
 branch reads the same values and the store runs on both paths as before. Evidence: `func_0024C670` 4 to 0 (retail's `beqz` has `sw` of
-`0x101` to `DMA4_CHCR` in its slot; the source also needs `func_0024B670` declared with its real `int` return and a volatile first `IPU_CTRL` read);
+`0x101` to `DMA4_CHCR` in its slot; the source also needs `DispatchMpegCallback` declared with its real `int` return and a volatile first `IPU_CTRL` read);
 control: every matched `sony29` function re-scored with the rule on (see the commit body) and the 46 matched sources that hold `volatile`
 compile to the same assembly with and without it. `tests/test_build.py` `DelaySlotTests` covers the branch and the branch-likely case.
 

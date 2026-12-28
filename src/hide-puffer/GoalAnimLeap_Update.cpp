@@ -20,7 +20,7 @@ void GoalAnim_Update();
 struct LO;
 s128 PosLoWorld(LO *plo);
 void PredictXfTransform(int, int, float, void *, void *);
-void func_0017ABC8(GOALGRAB *);
+void GoalAnimLeap_UpdateAct(GOALGRAB *);
 extern float D_FLT_002BE6C8;
 extern float D_FLT_002BE6CC;
 void GoalAnimLeap_Update(GOALGRAB *pgoal) {
@@ -46,7 +46,7 @@ void GoalAnimLeap_Update(GOALGRAB *pgoal) {
                     if (LaneZInGeneralRegister(vel) < 0.0f && pgoal->phase == 0)
                         GoalAnimLeap_SetState(pgoal, 1);
                     else
-                        func_0017ABC8(pgoal);
+                        GoalAnimLeap_UpdateAct(pgoal);
                 }
             } else {
                 GoalAnimLeap_SetState(pgoal, 3);

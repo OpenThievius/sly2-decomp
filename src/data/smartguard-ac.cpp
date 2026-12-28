@@ -9,18 +9,18 @@ extern "C" void PauseMenu_Close_thunk();
 extern "C" void PauseMenu_PopPage_thunk();
 extern "C" void RefreshOptionItem();
 extern "C" void SlotItem_Load();
-extern "C" void func_001AD250();
-extern "C" void func_001AD480();
-extern "C" void func_001AD538();
-extern "C" void func_001AD740();
-extern "C" void func_001B0688();
-extern "C" void func_001B06D8();
-extern "C" void func_001B0740();
+extern "C" void SlotItem_StartNewGame();
+extern "C" void SlotItem_Save();
+extern "C" void SlotScreen_PickDefaultSlot();
+extern "C" void SlotItem_UpdateLabel();
+extern "C" void OpenSubMenu();
+extern "C" void OpenSubPage();
+extern "C" void OpenCharacterPage();
 extern "C" void func_001B0808();
 extern "C" void func_001B0848();
-extern "C" void func_001B0878();
+extern "C" void PauseMenu_OnQuit();
 extern "C" void func_001B0970();
-extern "C" void func_001B09A8();
+extern "C" void PauseMenu_OnRestart();
 
 // data-ok: retail's bytes at 0X2BFD38
 unsigned int D_002BFD38[8] = {0x316, 0x318, 0x317, 0x319, 0x31b, 0x31a, 0x31c, 0x31d};
@@ -83,7 +83,7 @@ struct {
     void *m1[23];
 } D_002BFDA8 = {
     "E",
-    {(void *)func_001AD250, 0, 0, (void *)func_001AD740, (void *)func_001AD538, 0, 0, (void *)69, (void *)func_001AD250, (void *)1, 0, (void *)func_001AD740, 0, 0, 0, (void *)69, (void *)func_001AD250, (void *)2, 0, (void *)func_001AD740, 0, 0, 0}
+    {(void *)SlotItem_StartNewGame, 0, 0, (void *)SlotItem_UpdateLabel, (void *)SlotScreen_PickDefaultSlot, 0, 0, (void *)69, (void *)SlotItem_StartNewGame, (void *)1, 0, (void *)SlotItem_UpdateLabel, 0, 0, 0, (void *)69, (void *)SlotItem_StartNewGame, (void *)2, 0, (void *)SlotItem_UpdateLabel, 0, 0, 0}
 };
 
 // data-ok: retail's bytes at 0X2BFE08
@@ -92,7 +92,7 @@ struct {
     void *m1[23];
 } D_002BFE08 = {
     "E",
-    {(void *)SlotItem_Load, 0, 0, (void *)func_001AD740, (void *)func_001AD538, 0, 0, (void *)69, (void *)SlotItem_Load, (void *)1, 0, (void *)func_001AD740, 0, 0, 0, (void *)69, (void *)SlotItem_Load, (void *)2, 0, (void *)func_001AD740, 0, 0, 0}
+    {(void *)SlotItem_Load, 0, 0, (void *)SlotItem_UpdateLabel, (void *)SlotScreen_PickDefaultSlot, 0, 0, (void *)69, (void *)SlotItem_Load, (void *)1, 0, (void *)SlotItem_UpdateLabel, 0, 0, 0, (void *)69, (void *)SlotItem_Load, (void *)2, 0, (void *)SlotItem_UpdateLabel, 0, 0, 0}
 };
 
 // data-ok: retail's bytes at 0X2BFE68
@@ -101,7 +101,7 @@ struct {
     void *m1[23];
 } D_002BFE68 = {
     "E",
-    {(void *)func_001AD480, 0, 0, (void *)func_001AD740, (void *)func_001AD538, 0, 0, (void *)69, (void *)func_001AD480, (void *)1, 0, (void *)func_001AD740, 0, 0, 0, (void *)69, (void *)func_001AD480, (void *)2, 0, (void *)func_001AD740, 0, 0, 0}
+    {(void *)SlotItem_Save, 0, 0, (void *)SlotItem_UpdateLabel, (void *)SlotScreen_PickDefaultSlot, 0, 0, (void *)69, (void *)SlotItem_Save, (void *)1, 0, (void *)SlotItem_UpdateLabel, 0, 0, 0, (void *)69, (void *)SlotItem_Save, (void *)2, 0, (void *)SlotItem_UpdateLabel, 0, 0, 0}
 };
 
 // data-ok: retail's bytes at 0X2BFEC8
@@ -110,11 +110,11 @@ struct {
     void *m1[87];
 } D_002BFEC8 = {
     "<",
-    {(void *)func_001B0688, (void *)3, (void *)&D_002BFDA8, 0, 0, (void *)&D_002BFD88, 0, (void *)61, (void *)func_001B0688, (void *)3, (void *)&D_002BFE08, 0, 0, (void *)&D_002BFD88, 0, (void *)62, (void *)func_001B0688, (void *)3, (void *)&D_002BFE68, 0, 0, (void *)&D_002BFD88, 0, (void *)76, (void *)CycleOptionItem, (void *)3, (void *)&D_002BFD58, 0, (void *)RefreshOptionItem, 0, 0, (void *)103, (void *)PauseMenu_BeginAdjust_thunk, 0, 0, 0, 0, 0, 0, (void *)104, (void *)PauseMenu_BeginAdjust_thunk, 0, 0, 0, 0, 0, 0, (void *)80, (void *)CycleOptionItem, (void *)2, (void *)&D_002BFD70, 0, (void *)RefreshOptionItem, 0, 0, (void *)81, (void *)CycleOptionItem, (void *)2, (void *)&D_002BFD78, 0, (void *)RefreshOptionItem, 0, 0, (void *)83, (void *)CycleOptionItem, (void *)2, (void *)&D_002BFD80, 0, (void *)RefreshOptionItem, 0, 0, (void *)63, (void *)PauseMenu_BeginAdjust_thunk, 0, 0, 0, 0, 0, 0, (void *)72, (void *)CycleOptionItem, (void *)2, (void *)&D_002BFD68, 0, (void *)RefreshOptionItem, 0, 0}
+    {(void *)OpenSubMenu, (void *)3, (void *)&D_002BFDA8, 0, 0, (void *)&D_002BFD88, 0, (void *)61, (void *)OpenSubMenu, (void *)3, (void *)&D_002BFE08, 0, 0, (void *)&D_002BFD88, 0, (void *)62, (void *)OpenSubMenu, (void *)3, (void *)&D_002BFE68, 0, 0, (void *)&D_002BFD88, 0, (void *)76, (void *)CycleOptionItem, (void *)3, (void *)&D_002BFD58, 0, (void *)RefreshOptionItem, 0, 0, (void *)103, (void *)PauseMenu_BeginAdjust_thunk, 0, 0, 0, 0, 0, 0, (void *)104, (void *)PauseMenu_BeginAdjust_thunk, 0, 0, 0, 0, 0, 0, (void *)80, (void *)CycleOptionItem, (void *)2, (void *)&D_002BFD70, 0, (void *)RefreshOptionItem, 0, 0, (void *)81, (void *)CycleOptionItem, (void *)2, (void *)&D_002BFD78, 0, (void *)RefreshOptionItem, 0, 0, (void *)83, (void *)CycleOptionItem, (void *)2, (void *)&D_002BFD80, 0, (void *)RefreshOptionItem, 0, 0, (void *)63, (void *)PauseMenu_BeginAdjust_thunk, 0, 0, 0, 0, 0, 0, (void *)72, (void *)CycleOptionItem, (void *)2, (void *)&D_002BFD68, 0, (void *)RefreshOptionItem, 0, 0}
 };
 
 // data-ok: retail's bytes at 0X2C0028
-void *D_002C0028[16] = {(void *)11, (void *)PauseMenu_PopPage_thunk, 0, 0, 0, 0, 0, 0, (void *)10, (void *)func_001B0878, 0, 0, 0, 0, 0, 0};
+void *D_002C0028[16] = {(void *)11, (void *)PauseMenu_PopPage_thunk, 0, 0, 0, 0, 0, 0, (void *)10, (void *)PauseMenu_OnQuit, 0, 0, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2C0068
 struct {
@@ -122,7 +122,7 @@ struct {
     void *m1[15];
 } D_002C0068 = {
     "\015",
-    {(void *)PauseMenu_PopPage_thunk, 0, 0, 0, 0, 0, 0, (void *)12, (void *)func_001B09A8, 0, 0, 0, 0, 0, 0}
+    {(void *)PauseMenu_PopPage_thunk, 0, 0, 0, 0, 0, 0, (void *)12, (void *)PauseMenu_OnRestart, 0, 0, 0, 0, 0, 0}
 };
 
 // data-ok: retail's bytes at 0X2C00A8
@@ -134,7 +134,7 @@ struct {
     void *m1[55];
 } D_002C00E8 = {
     "9",
-    {(void *)PauseMenu_Close_thunk, 0, 0, 0, 0, 0, 0, (void *)70, (void *)func_001B06D8, (void *)2, (void *)&D_002C0028, (void *)func_001B0848, 0, 0, 0, (void *)66, (void *)func_001B06D8, (void *)2, (void *)&D_002C0068, 0, 0, 0, 0, (void *)107, (void *)func_001B06D8, (void *)2, (void *)&D_002C00A8, 0, 0, 0, 0, (void *)44, (void *)OpenOptionsMenu, 0, 0, 0, 0, 0, 0, (void *)67, (void *)func_001B0740, 0, 0, 0, 0, 0, 0, (void *)106, (void *)func_001B0808, 0, 0, 0, 0, 0, 0}
+    {(void *)PauseMenu_Close_thunk, 0, 0, 0, 0, 0, 0, (void *)70, (void *)OpenSubPage, (void *)2, (void *)&D_002C0028, (void *)func_001B0848, 0, 0, 0, (void *)66, (void *)OpenSubPage, (void *)2, (void *)&D_002C0068, 0, 0, 0, 0, (void *)107, (void *)OpenSubPage, (void *)2, (void *)&D_002C00A8, 0, 0, 0, 0, (void *)44, (void *)OpenOptionsMenu, 0, 0, 0, 0, 0, 0, (void *)67, (void *)OpenCharacterPage, 0, 0, 0, 0, 0, 0, (void *)106, (void *)func_001B0808, 0, 0, 0, 0, 0, 0}
 };
 
 // data-ok: retail's bytes at 0X2C01C8

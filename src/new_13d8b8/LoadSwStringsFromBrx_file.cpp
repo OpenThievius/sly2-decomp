@@ -93,11 +93,11 @@ extern "C" void InitIdHashTables_1ed3a8();
 
 extern "C" void ShutdownIdHashTables_1ed448();
 
-extern "C" void func_001EA9F0(SW *, ZPR *);
+extern "C" void UploadSwClut(SW *, ZPR *);
 
 extern "C" char *PchzFidName_14b690(char *);
 
-extern "C" void func_0020F5D0(int, BufferedStream *);
+extern "C" void ReadSharedBitmapsHeader(int, BufferedStream *);
 
 extern "C" void ReadSpliceBlock(SW *, int, BufferedStream *);
 
@@ -110,7 +110,7 @@ extern "C" PLOARRAY *InitPloarray(PLOARRAY *pploarray);
 
 extern "C" void LoadSwObjectsFromBrx(void *, BufferedStream *, PLOARRAY *);
 
-extern "C" void func_001EC7A0();
+extern "C" void ClearShaderTables();
 
 extern "C" void CopyAb__FPvT0Ui(void *, void *, unsigned int);
 
@@ -155,7 +155,7 @@ static inline void *PvAllocStack(int cb, int cbAlign = 0x10)
 #ifdef VERSION_EU
 struct SAVE;
 extern "C" SAVE g_save;
-extern "C" void func_001AB630(SAVE *, int);
+extern "C" void CompleteSaveScan(SAVE *, int);
 extern "C" void StoreSwSaveValues(SW *);
 #endif
 
@@ -186,7 +186,7 @@ extern "C" void LoadSwFromBrx(SW *psw, BufferedStream *pbis)
     LoadSaveVarsFromBis(&psw->savevars, pbis);
     LoadLevelTableFromBrx(psw, pbis);
     CreateSwSavePaths(psw);
-    func_001AB630(&g_save, psw->loadreq.grf);
+    CompleteSaveScan(&g_save, psw->loadreq.grf);
     LoadSndFromBrx(g_sndsystem, pbis);
 #else
     LoadSndFromBrx(g_sndsystem, pbis);
@@ -219,7 +219,7 @@ extern "C" void LoadSwFromBrx(SW *psw, BufferedStream *pbis)
     InitIdHashTables_1ed3a8();
     ZPR zprSecond;
     InitZpr__FP3ZPR3ZPKP2LO(&zprSecond, 0x1000, 0x1800);
-    func_001EA9F0(psw, &zprFirst);
+    UploadSwClut(psw, &zprFirst);
     for (icloneset = 0; icloneset < psw->ccloneset; icloneset++) {
         CLONESET *pcloneset = &psw->acloneset[icloneset];
         CClearedFileLocation fileLocation;
@@ -261,7 +261,7 @@ extern "C" void LoadSwFromBrx(SW *psw, BufferedStream *pbis)
             pbis->ReadS32();
             pbis->ReadS32();
         }
-        func_0020F5D0(1, pbis);
+        ReadSharedBitmapsHeader(1, pbis);
         B_003E1C34 = pbis->ReadS32();
         ReadSpliceBlock(psw, pcloneset->field_0x10, pbis);
         LoadShadersFromBrx(&zprFirst, &zprSecond, pbis);
@@ -272,7 +272,7 @@ extern "C" void LoadSwFromBrx(SW *psw, BufferedStream *pbis)
         LoadSwObjectsFromBrx(0, pbis, &ploarray);
         pbis->AlignPosition(0x10);
         PchzFidName_14b690(pcloneset->achName);
-        func_001EC7A0();
+        ClearShaderTables();
         psw->pblockCur = 0;
         int cplo = ploarray.cplo;
         pcloneset->cpalo = cplo;
@@ -406,7 +406,7 @@ void func_0013E210(s32 initialize, s32 priority) {
 }
 
 extern "C" {
-void func_0013E348(void) {
+void StaticInitSlotheaps_13e210_thunk(void) {
     func_0013E210(1, 0xFFFF);
 }
 }

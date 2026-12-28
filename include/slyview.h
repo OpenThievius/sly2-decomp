@@ -19,7 +19,7 @@ struct GADGETSLOTVIEW {
 
 struct SLYVIEW {
     u8 unknown_0x0[0x18C8];
-    /* 0x18C8 */ s32 jts; /* SLY::jts: the player's state (func_0018A238 tests 3) */
+    /* 0x18C8 */ s32 jts; /* SLY::jts: the player's state (JT_Render tests 3) */
     u8 unknown_0x18CC[0x118];
     /* 0x19E4 */ void *alookat[5]; /* SLY::alookat (ACTADJs PostSlyLoad creates): SetJtLookats: look-at actors, set by bits 0 to 4 of its mask; UpdateJtStand and func_00189618 read the same words */
     /* 0x19F8 */ void *plookatBit6; /* SLY::plookatBit6: SetJtLookats, bit 6 */

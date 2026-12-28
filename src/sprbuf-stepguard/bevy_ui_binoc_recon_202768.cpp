@@ -30,7 +30,7 @@ void *StartStream(SNDSYSTEM *stream, int id, int noSubtitle);
 void StartWipe(WIPE *wipe, int oid, int arg);
 void bevy_camera_follow_activity(void *mgr, int event, void *arg);
 void bevy_ui_binoc_recon_201f90(BINOCRECON *);
-void func_0014FE28(struct CPLOOK *look);
+void ResetCplook(struct CPLOOK *look);
 void func_001FE5B8(SNDSYSTEM *psnd, unsigned mask, int on);
 void StopBlotSpriteLabel(BLOT *, int);
 void PlayBlotSpriteLabel(BLOT *, int);
@@ -108,7 +108,7 @@ void bevy_ui_binoc_recon_202768(BINOCRECON *pbinocrecon, int stateNew) {
             break;
         }
         case 9:
-            func_0014FE28(&B_002DE390);
+            ResetCplook(&B_002DE390);
             SetBlotModal(pbinocrecon->pblotA, BLOT_MODAL_NONE);
             pbinocrecon->pblotA->Select(0x310);
             if (pbinocrecon->pobjWipe != 0) {

@@ -58,7 +58,7 @@ extern "C" int NNextSensorState(SENSOR *psensor, STEP *pobj, int state)
         else
             pos = PosLoWorld(pobj);
         for (BSPVOLUMEVIEW *pbsp = B_003E1480; pbsp; pbsp = pbsp->pnext) {
-            QW from = ConvertAloPos(0, pbsp, func_00153E60(psensor));
+            QW from = ConvertAloPos(0, pbsp, PosSensorOrigin(psensor));
             QW to = ConvertAloPos(0, pbsp, pos);
             if (ClsgClipEdgeToBsp((BSPVOLUMEVIEW *)pbsp->pclip, 0x7FFFFFFF, from, to, 4, &clip) > 0) {
                 state = 0;

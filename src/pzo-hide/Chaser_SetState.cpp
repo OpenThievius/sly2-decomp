@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "pzo_hide.h"
-extern "C" void func_0017F4C0(SOHIT *, ANIMENTRY *);
+extern "C" void SoHit_SetAnimEntry(SOHIT *, ANIMENTRY *);
 
 extern "C" void Chaser_SetState(CHASER *chaser, int state)
 {
@@ -27,5 +27,5 @@ extern "C" void Chaser_SetState(CHASER *chaser, int state)
         }
     }
     ANIMENTRY *pentry = (state == -1) ? 0 : &chaser->aentry[state];
-    func_0017F4C0(chaser, pentry);
+    SoHit_SetAnimEntry(chaser, pentry);
 }

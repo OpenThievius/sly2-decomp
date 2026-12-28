@@ -5,7 +5,7 @@
 struct OBJ;
 extern "C" const ARGTYPES<4> RO_002A3FB0;
 struct XFREF;
-extern "C" void func_001F8B58(XFREF *ref, int xfk, int prio, float ga, float gb);
+extern "C" void XfRef_SetGoalBank(XFREF *ref, int xfk, int prio, float ga, float gb);
 
 extern "C" CRef RefCallXfRefSetGoalRange(OBJ *object, int count, CRef *args)
 {
@@ -17,6 +17,6 @@ extern "C" CRef RefCallXfRefSetGoalRange(OBJ *object, int count, CRef *args)
     RefSetArgsFromSplice(4, args, &aotyp, &xfk, &priority, &ga, &gb);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_001F8B58((XFREF *)object, xfk, priority, ga, gb);
+    XfRef_SetGoalBank((XFREF *)object, xfk, priority, ga, gb);
     return ref;
 }

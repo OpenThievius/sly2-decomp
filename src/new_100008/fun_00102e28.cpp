@@ -3,7 +3,7 @@
 #include "refsplice.h"
 
 struct BASIC;
-extern "C" void func_00207D98(BASIC *, CRef *, int, float, float, float, float);
+extern "C" void UseGuardJumpAnimation(BASIC *, CRef *, int, float, float, float, float);
 extern const ARGTYPES<6> RO_002A3B48;
 
 extern "C" CRef func_00102E28(BASIC *object, int count, CRef *args)
@@ -16,6 +16,6 @@ extern "C" CRef func_00102E28(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(6, args, &aotyp, &list, &oid, &arg0, &arg1, &arg2, &arg3);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_00207D98(object, &list, oid, arg0, arg1, arg2, arg3);
+    UseGuardJumpAnimation(object, &list, oid, arg0, arg1, arg2, arg3);
     return ref;
 }

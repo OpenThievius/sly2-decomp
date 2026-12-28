@@ -233,7 +233,7 @@ void StaticInitSlotheaps_1667c8(s32 initialize, s32 priority) {
 }
 
 extern "C" {
-void func_00166900(void) {
+void StaticInitSlotheaps_1667c8_thunk(void) {
     StaticInitSlotheaps_1667c8(1, STATIC_INIT_PRIORITY);
 }
 }

@@ -30,7 +30,7 @@ struct QB { char b[8]; };
 /* an obstacle in a pathzone: a curve (CRV: its points are apos) with a world box */
 struct OBSTACLE : CRV {
     u8 unknown_0x180[0x10];
-    /* 0x190 */ s32 convk;           /* Obstacle_PostLoad (a method: slot 15); 3 or 4 after func_001BC2F8 classifies the outline */
+    /* 0x190 */ s32 convk;           /* Obstacle_PostLoad (a method: slot 15); 3 or 4 after Obstacle_Convk classifies the outline */
     u8 unknown_0x194[0xC];
     /* 0x1A0 */ QW posMin;          /* AddPathzoneObstacle: the box the sweep index is searched with, and inserted by x and y */
     /* 0x1B0 */ QW posMax;
@@ -77,7 +77,7 @@ struct PATHZONE : LO {
 
 /* a link between two pathzones (class of InitPzlink at slot 7, PostPzlinkLoad 15, AddPzlinkHierarchy 11, RemovePzlinkHierarchy 12) */
 struct PZLINK : LO {
-    /* 0x50 */ u32 ctarget;        /* func_001C20E8, func_001C2148 append while below 6; PostPzlinkLoad reads the last */
+    /* 0x50 */ u32 ctarget;        /* AddPzlinkTarget, AddPzlinkTargetPos append while below 6; PostPzlinkLoad reads the last */
     u8 unknown_0x54[0xC];
     /* 0x60 */ GOALTARGET atarget[6];
     /* 0x120 */ s32 field_0x120;   /* InitPzlink sets -1 */
@@ -154,7 +154,7 @@ struct LSG;
 
 extern "C" {
 int ClsgClipEdgeToObstacle(OBSTACLE *pobstacle, QW pos0, QW pos1, int clsgMax, LSG *alsg);
-int func_001C0B50(PATHZONE *ppathzone, QW pos, QW *pposOut);
+int FSnapPosToPathzone(PATHZONE *ppathzone, QW pos, QW *pposOut);
 }
 #endif
 

@@ -19,7 +19,7 @@ struct LO;
 s128 PosLoWorld(LO *plo);
 void FindCrvClosestPointAll(CRV *pcrv, QW pos, CONSTR *pconstr, QW *pposClosest, QW *pnormTangentClosest, float *pu, float *ps);
 struct LO;
-CARRYANCHOR *func_001CCA40(JT *pjt, LO *ploContext);
+CARRYANCHOR *PloFindCarryAnchor(JT *pjt, LO *ploContext);
 QW GetXfDofValue(XF *, const MATRIX4 *);
 void *CreateXfAct1(JT *, XF *, int, int, int, QW);
 void ReblendAsegbl(ASEGBL *pasegbl);
@@ -52,7 +52,7 @@ extern "C" void Carry_SetState(CARRYPART *pcarry, int state)
         } else if (FIsBasicDerivedFrom(pcarry->plo, 0x14) && (((CARRYANCHOR *)pcarry->plo)->grfPlayers & pcarry->pjt->field_0x1000)) {
             pcarry->kind = CARRYKIND_ANCHOR;
         } else if (FIsBasicDerivedFrom(pcarry->plo, CID_SO)) {
-            LO *ploAnchor = func_001CCA40(pcarry->pjt, pcarry->plo);
+            LO *ploAnchor = PloFindCarryAnchor(pcarry->pjt, pcarry->plo);
             if (ploAnchor) {
                 pcarry->ploAnchor = ploAnchor;
                 pcarry->kind = CARRYKIND_ANCHOR;

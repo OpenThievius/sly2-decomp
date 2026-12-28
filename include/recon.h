@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* RECON, a recon target of the binoculars (class 46 of retail's table, 0x120 bytes), and BINOCRECON, the binocular recon screen
    that lists the targets (kept at the player's 0x1D40). src/sprbuf-stepguard/ declares both per file. RECON is an XFM (xfm.h):
-   InitRecon (func_00203568) calls InitXfm and LoadReconFromBrx (func_002035A8) calls LoadXfmFromBrx on it; its own fields start
+   InitRecon (func_00203568) calls InitXfm and LoadReconFromBrx calls LoadXfmFromBrx on it; its own fields start
    at 0xE0, where XFM ends. A field is here when two functions agree on it. C++ only. */
 #ifndef SLY2_RECON_H
 #define SLY2_RECON_H
@@ -50,13 +50,13 @@ struct BINOCRECON {
     /* 0x9C */ f32 tLabel;        /* bevy_ui_binoc_recon_202d38: when label 0x35B was started; it stops after 5 s */
     /* 0xA0 */ s32 grfSaved;      /* bevy_ui_binoc_recon_202768 */
     /* 0xA4 */ void *pobjWipe;    /* fun_00201dc8 stores the object PloFindSwObject_thunk finds for 0x602 (bevy_ui_binoc_recon_202768 reads it as the wipe argument) */
-    /* 0xA8 */ struct BINOC *pbinoc; /* the binoculars the screen belongs to: InitBinocHud hands them to func_00201D78 */
+    /* 0xA8 */ struct BINOC *pbinoc; /* the binoculars the screen belongs to: InitBinocHud hands them to InitBinocRecon */
     /* 0xAC */ BLOT *pblotA;      /* fun_00201dc8, bevy_ui_binoc_recon_202768 */
     /* 0xB0 */ BLOT *pblotB;
     /* 0xB4 */ s32 fStop;         /* bevy_ui_binoc_recon_202d38 sets it when every target is done, then stops the binoculars */
     /* 0xB8 */ s32 fInVolume;     /* bevy_ui_binoc_recon_201f90 clears it and sets it when posEye is inside a volume; bevy_ui_binoc_recon_2022d8 returns 1 while it is set */
-    /* 0xBC */ s32 sidA;          /* func_00202730 looks the string up by it (PchzStringFromId) */
-    /* 0xC0 */ s32 sidB;          /* func_002026F8 the same */
+    /* 0xBC */ s32 sidA;          /* PchzReconName looks the string up by it (PchzStringFromId) */
+    /* 0xC0 */ s32 sidB;          /* PchzReconPrompt the same */
 };
 
 #ifdef __cplusplus

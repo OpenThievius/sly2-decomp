@@ -110,7 +110,7 @@ void func_0019F290(s32 initialize, s32 priority) {
 extern "C" {
 s32 func_0019F290_19F3C8(s32, s32);
 
-void func_0019F3C8(void) {
+void StaticCtor_0019f3c8(void) {
     func_0019F290_19F3C8(1, 0xFFFF);
 }
 }

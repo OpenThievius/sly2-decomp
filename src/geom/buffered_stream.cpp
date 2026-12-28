@@ -615,7 +615,7 @@ void CreateSharedSlotheaps_118510(s32 initialize, s32 priority) {
 extern "C" {
 s32 CreateSharedSlotheaps_118510_118648(s32, s32);
 
-void func_00118648(void) {
+void CreateSharedSlotheaps_118510_thunk(void) {
     CreateSharedSlotheaps_118510_118648(1, STATIC_INIT_PRIORITY);
 }
 }

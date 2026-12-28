@@ -128,7 +128,7 @@ void AddButtonOffAseg(BUTTON *pbutton, s32 oid, s32 nArg) {
 }
 }
 
-extern "C" void func_00149220(BUTTON *pbutton, LO *plo)
+extern "C" void AddButtonPushLo(BUTTON *pbutton, LO *plo)
 {
     unsigned cplo = pbutton->cploPush;
     if (cplo < 8) {
@@ -137,7 +137,7 @@ extern "C" void func_00149220(BUTTON *pbutton, LO *plo)
     }
 }
 
-extern "C" void func_00149248(BUTTON *pbutton, int cid)
+extern "C" void AddButtonPushClass(BUTTON *pbutton, int cid)
 {
     unsigned ccid = pbutton->ccidPush;
     if (ccid < 8) {
@@ -155,10 +155,10 @@ void SetButtonRsmg(BUTTON *pbutton, int fOnTrigger, int oidRoot, int oidSM, int 
 }
 
 extern "C" {
-void func_00148B78(BTN *, int, int);
+void AddBtnTaskRequest(BTN *, int, int);
 
-void func_00149290(BUTTON *pbutton, int oid, int state) {
-    func_00148B78(&pbutton->btn, oid, state);
+void AddButtonTaskRequest(BUTTON *pbutton, int oid, int state) {
+    AddBtnTaskRequest(&pbutton->btn, oid, state);
 }
 }
 
@@ -167,7 +167,7 @@ extern "C" void RemoveSoLoHierarchy(SO *pso);
 
 extern "C" void SetButtonButtons_1492B0(BUTTON *, s32);
 
-extern "C" void func_001492B0(BUTTON *pbutton)
+extern "C" void RemoveButton(BUTTON *pbutton)
 {
     RemoveSoLoHierarchy(pbutton);
     if ((u32)(pbutton->btn.buttons - 1) < 2U) {
@@ -179,9 +179,9 @@ extern "C" void func_001492B0(BUTTON *pbutton)
 struct VOLBTN : XFM {
     u8 unknown_0xE0[0x50];
     /* 0x130 */ BTN btn;
-    /* 0x288 */ u32 cploPush;     /* func_001497B8 appends to aploPush */
+    /* 0x288 */ u32 cploPush;     /* AddVolbtnPushLo appends to aploPush */
     /* 0x28C */ LO *aploPush[8];
-    /* 0x2AC */ u32 ccidPush;     /* func_001497E0 appends to acidPush */
+    /* 0x2AC */ u32 ccidPush;     /* AddVolbtnPushClass appends to acidPush */
     /* 0x2B0 */ s32 acidPush[4];
     /* 0x2C0 */ s32 cploInside;   /* the objects inside at the last update, while fTrackInside; RemoveVolbtn clears it */
     /* 0x2C4 */ void *aploInside; /* them, in the order found (CVolbtn_PostLoad allocates the list) */
@@ -345,13 +345,13 @@ void SetVolbtnButtons(VOLBTN *pvolbtn, int buttons) {
 }
 
 extern "C" {
-void func_00149738(VOLBTN *pvolbtn) {
+void TriggerVolbtn(VOLBTN *pvolbtn) {
     TriggerBtn(&pvolbtn->btn);
 }
 }
 
 extern "C" {
-void func_00149758(VOLBTN *pvolbtn) {
+void UntriggerVolbtn(VOLBTN *pvolbtn) {
     UntriggerBtn(&pvolbtn->btn);
 }
 }
@@ -368,7 +368,7 @@ void AddVolbtnOffAseg(VOLBTN *pvolbtn, s32 oid, s32 nArg) {
 }
 }
 
-extern "C" void func_001497B8(VOLBTN *pvolbtn, LO *plo)
+extern "C" void AddVolbtnPushLo(VOLBTN *pvolbtn, LO *plo)
 {
     unsigned cplo = pvolbtn->cploPush;
     if (cplo < 8) {
@@ -377,7 +377,7 @@ extern "C" void func_001497B8(VOLBTN *pvolbtn, LO *plo)
     }
 }
 
-extern "C" void func_001497E0(VOLBTN *pvolbtn, int cid)
+extern "C" void AddVolbtnPushClass(VOLBTN *pvolbtn, int cid)
 {
     unsigned ccid = pvolbtn->ccidPush;
     if (ccid < 4) {
@@ -393,16 +393,16 @@ void SetVolbtnRsmg(VOLBTN *pvolbtn, int fOnTrigger, int oidRoot, int oidSM, int 
 }
 
 extern "C" {
-void func_00149828(VOLBTN *pvolbtn, int oid, int state) {
-    func_00148B78(&pvolbtn->btn, oid, state);
+void AddVolbtnTaskRequest(VOLBTN *pvolbtn, int oid, int state) {
+    AddBtnTaskRequest(&pvolbtn->btn, oid, state);
 }
 }
 
-extern "C" CRef func_00200F58(int count, int otyp, void *pv);
+extern "C" CRef RefArgListFromArray(int count, int otyp, void *pv);
 
 extern "C" CRef FGetVolbtnPushObjectsWithinList(VOLBTN *pvolbtn)
 {
-    return func_00200F58(pvolbtn->cploInside, 0x2002, pvolbtn->aploInside);
+    return RefArgListFromArray(pvolbtn->cploInside, 0x2002, pvolbtn->aploInside);
 }
 
 extern "C" void RemoveLoHierarchy(LO *plo);

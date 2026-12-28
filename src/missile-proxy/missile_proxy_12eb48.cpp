@@ -17,7 +17,7 @@ void InitXfm(XFM *pxfm);
 
 void SetAloFreezeMode(LO *plo, int freezeMode);
 
-void func_0012EB48(void *pproxy) {
+void InitProxy(void *pproxy) {
     InitXfm((XFM *)pproxy);
     SetAloFreezeMode((LO *)pproxy, 0);
 }
@@ -46,7 +46,7 @@ extern "C" void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
 
 extern "C" void LoadXfmFromBrx(XFM *, void *);
 
-extern "C" void func_0012EB78(PROXY *pproxy, void *pbis)
+extern "C" void LoadProxyFromBrx(PROXY *pproxy, void *pbis)
 {
     CSTACKFRAME frame;
     ALLOCREQ allocreq;
@@ -72,7 +72,7 @@ extern "C" void PostLoLoad(LO *plo);
 
 extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 
-extern "C" int func_001FE990(SNDSYSTEM *pbank, int value);
+extern "C" int IFindSndStream(SNDSYSTEM *pbank, int value);
 
 extern "C" void AddAmbSlotSource(STREAMAMB *, int, float, PROXY *, float *);
 
@@ -89,7 +89,7 @@ extern "C" void CloneProxy__FP5PROXYT0(PROXY *pproxy, PROXY *pproxySource)
     if (pamb != 0) {
         for (int islot = 0; islot < pproxy->cslot; islot++) {
             PROXYSFX *pslot = &pproxy->aslot[islot];
-            int islotAmb = func_001FE990(&g_sndsystem, pslot->sfxid);
+            int islotAmb = IFindSndStream(&g_sndsystem, pslot->sfxid);
             AddAmbSlotSource(pamb, islotAmb, pslot->uVolume, pproxy, &pslot->sStart);
         }
     }

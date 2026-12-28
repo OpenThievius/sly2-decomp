@@ -11,8 +11,8 @@ struct LO;
 s128 PosLoWorld(LO *plo);
 float SWrapCrv(void *pcrv, float s);
 void FindCrvClosestPointFromS(void *pcrv, QW pos, float s, QW *, void *, VECTORQW *pdir, float *, float *ps);
-int func_0017CE30(GOALB8 *);
-void func_0017CD00(GOALB8 *, int);
+int GoalB8_FAtTarget(GOALB8 *);
+void GoalCrvRun_SetState(GOALB8 *, int);
 float atan2f(float, float);
 struct GUARDHEADING;
 void SetGuardHeadingRad(struct GUARDHEADING *pheading, f32 radTarget);
@@ -40,8 +40,8 @@ extern "C" void PresetPuffcAccel__FP5PUFFCf(GOALB8 *pgoal)
             VECTORQW dir;
             FindCrvClosestPointFromS(pcrv, pos, SWrapCrv(pcrv, GOAL_GUARD(pgoal)->nPath ? s + D_FLT_002BE74C : s - D_FLT_002BE74C), 0, 0, &dir, 0, &s);
             GOAL_GUARD(pgoal)->sPath = s;
-            if (func_0017CE30(pgoal)) {
-                func_0017CD00(pgoal, 1);
+            if (GoalB8_FAtTarget(pgoal)) {
+                GoalCrvRun_SetState(pgoal, 1);
             } else {
                 if (!GOAL_GUARD(pgoal)->nPath)
                     dir.q = ScaleVector(dir.q, -1.0f);

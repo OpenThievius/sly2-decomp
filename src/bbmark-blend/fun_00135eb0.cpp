@@ -3,7 +3,7 @@
 #include "geom.h"
 #include "xp.h"
 extern "C" void AddSafePointOnGeom(void *plist, GEOM *pgeom, QW pos);
-extern "C" void func_001942F0(void *);
+extern "C" void AddAttachSafePoint(void *);
 extern "C" void UpdateJtPipeLook(void *);
 
 extern "C" void func_00135EB0(BENTLEY *pbentley)
@@ -23,7 +23,7 @@ extern "C" void func_00135EB0(BENTLEY *pbentley)
         break;
     }
     case 3:
-        func_001942F0(pbentley->PvAttach());
+        AddAttachSafePoint(pbentley->PvAttach());
         break;
     case 13:
         UpdateJtPipeLook(pbentley->PvPipe());

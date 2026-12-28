@@ -11,7 +11,7 @@ void UpdateGeomShapeWorld(struct GEOM *pgeom);
 void bevy_physics_driven_22de88(ALO *palo);
 void ProjectSoTransform(SO *pso)
 {
-    func_001F3900(pso);
+    CacheSoGeomWorlds(pso);
     for (int index = 0; index < pso->cgeom; index++) {
         GEOM *pgeom = &pso->ageom[index];
         if ((u32)pgeom->grf != 0) IntegrateCloth(pgeom, g_2dded0.dt);

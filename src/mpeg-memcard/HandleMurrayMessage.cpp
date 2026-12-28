@@ -12,8 +12,8 @@ void SetMurrayLiftState(MURRAY *, s32);
 void SetMurrayState(MURRAY *, s32);
 struct HITFX *SpawnSwHitFx(SW *, s32, QW, LO *);
 void ThrowMurrayObject(MURRAY *);
-void func_001B6DA8(MURRAY *, s32);
-void func_001B7AE8(MURRAY *);
+void SetMurrayFlopState(MURRAY *, s32);
+void TossMurrayObject(MURRAY *);
 extern SW g_sw;
 extern f32 RO_002C0990[];
 extern f32 RO_002C099C;
@@ -24,7 +24,7 @@ void HandleMurrayMessage(MURRAY *pmurray, s32 msgid, ASEGMSG *pmsg) {
         if ((pmsg->pasega == pmurray->field_0x1030) || (pmsg->pasega == pmurray->field_0x190C)) {
             switch (pmsg->event) {
             case 0x1A4:
-                func_001B6DA8(pmurray, 1);
+                SetMurrayFlopState(pmurray, 1);
                 break;
             case 0x1A5:
                 SpawnSwHitFx(&g_sw, 0, PosLoWorld(pmurray), pmurray);
@@ -35,7 +35,7 @@ void HandleMurrayMessage(MURRAY *pmurray, s32 msgid, ASEGMSG *pmsg) {
                     ThrowMurrayObject(pmurray);
                     break;
                 case MURRAYS_Throw:
-                    func_001B7AE8(pmurray);
+                    TossMurrayObject(pmurray);
                     break;
                 case MURRAYS_CarryThrow:
                     CarryThrow_Launch((CARRYTHROW *)pmurray->PvCarry());

@@ -6,7 +6,7 @@ extern "C" void Mount_SetState(MOUNT *, int);
 extern "C" void Mount_UpdateHealthBlot(MOUNT *);
 extern "C" void bevy_camera_follow_activity(void *mgr, int event, void *arg);
 struct SOHIT;
-extern "C" int func_0017F1D0(SOHIT *psohit, WKR *pwkr);
+extern "C" int SoHit_FTakeHit(SOHIT *psohit, WKR *pwkr);
 extern "C" char g_jobmgr, g_sw;
 extern "C" int g_2e1e00;
 extern "C" int Mount_FTakeHit(MOUNT *pmount, WKR *pwkr)
@@ -20,7 +20,7 @@ extern "C" int Mount_FTakeHit(MOUNT *pmount, WKR *pwkr)
         return 0;
     if ((g_2e1e00 & 1) != 0)
         return 0;
-    if (func_0017F1D0(pmount, pwkr) == 0)
+    if (SoHit_FTakeHit(pmount, pwkr) == 0)
         return 0;
     Mount_UpdateHealthBlot(pmount);
     if (pmount->hp > 0) {

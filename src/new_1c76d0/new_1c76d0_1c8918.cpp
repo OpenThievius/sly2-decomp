@@ -74,7 +74,7 @@ extern "C" void *StartStream(SNDSYSTEM *stream, int id, int noSubtitle);
 
 extern "C" void Keypad_SetState(KEYPAD *, int);
 
-extern "C" void func_001C8AF0(KEYPAD *pkeypad, PO *ppoThief)
+extern "C" void StartKeypad(KEYPAD *pkeypad, PO *ppoThief)
 {
     if (g_sw.cclueFound >= g_sw.cclueMax) {
         pkeypad->ppoUser = ppoThief;

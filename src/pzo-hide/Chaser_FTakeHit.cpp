@@ -5,14 +5,14 @@ extern "C" {
 void Chaser_SetState(CHASER *, int);
 void bevy_camera_follow_activity(void *mgr, int event, void *arg);
 struct WKR;
-int func_0017F1D0(SOHIT *psohit, WKR *pwkr);
+int SoHit_FTakeHit(SOHIT *psohit, WKR *pwkr);
 extern char g_jobmgr;
 
 int Chaser_FTakeHit(CHASER *pchaser, WKR *pmsg) {
     if (pchaser->state == 4) {
         return 0;
     }
-    if (func_0017F1D0(pchaser, pmsg) == 0) {
+    if (SoHit_FTakeHit(pchaser, pmsg) == 0) {
         return 0;
     }
     int health = pchaser->hp;

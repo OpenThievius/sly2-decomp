@@ -231,7 +231,7 @@ extern "C" void PostSmLoad(SM *psm) {
 
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 
-extern "C" void func_001F0128(SM *psm, int oidRoot, int oidInitial, int grfapl) {
+extern "C" void SetSmInit(SM *psm, int oidRoot, int oidInitial, int grfapl) {
     ALLOCREQ req;
     req.cb = sizeof(SMINIT);
     req.cbAlign = 0x10;
@@ -343,7 +343,7 @@ s32 IsmsFindSmRequired__FP2SM3OID(SM *psm, int oid) {
 }
 }
 
-extern "C" SMDIST *func_001F0458(SM *psm, unsigned mask) {
+extern "C" SMDIST *PsmdistFind(SM *psm, unsigned mask) {
     for (int idist = 0; idist < psm->cdist; idist++) {
         SMDIST *pdist = &psm->adist[idist];
         if (pdist->grfsmt & mask) return pdist;
@@ -351,10 +351,10 @@ extern "C" SMDIST *func_001F0458(SM *psm, unsigned mask) {
     return 0;
 }
 
-extern "C" SMDIST *func_001F0458_1F0498(SM *, unsigned);
+extern "C" SMDIST *PsmdistFind_1F0498(SM *, unsigned);
 
-extern "C" s8 func_001F0498(SM *psm, unsigned mask, s32 ismsFrom, s32 ismsTo) {
-    SMDIST *pdist = func_001F0458_1F0498(psm, mask);
+extern "C" s8 CsmtSmDistance(SM *psm, unsigned mask, s32 ismsFrom, s32 ismsTo) {
+    SMDIST *pdist = PsmdistFind_1F0498(psm, mask);
     s8 dist = 0;
     if (pdist != 0) {
         dist = pdist->adist[(ismsFrom * psm->cisms) + ismsTo];
@@ -500,7 +500,7 @@ int GetSmaCur(SMA *psma) {
 }
 }
 
-extern "C" int func_001F0808(SMA *psma) {
+extern "C" int OidSmaState(SMA *psma) {
     int isms = psma->ismsNext;
     if (isms >= 0) {
         return psma->psm->asms[isms].oid;
@@ -609,7 +609,7 @@ extern "C" SMT *PsmtChooseRandom(SM *psm, int cpsmt, SMT **apsmt)
     return 0;
 }
 
-extern "C" int func_001F0498_1F0B80(SM *, unsigned, int, int);
+extern "C" int CsmtSmDistance_1F0B80(SM *, unsigned, int, int);
 
 extern "C" SMT *PsmtChooseRandom_1F0B80(SM *, int, SMT **);
 
@@ -619,7 +619,7 @@ extern "C" SMT *PsmtChooseSmTowards(SM *psm, unsigned mask, int ismsFrom, int is
     if (ismsFrom == ismsGoal)
         distGoal = 1;
     else
-        distGoal = func_001F0498_1F0B80(psm, mask, ismsFrom, ismsGoal);
+        distGoal = CsmtSmDistance_1F0B80(psm, mask, ismsFrom, ismsGoal);
     SMT *apsmt[64];
     int cpsmt = 0;
     for (int ismt = 0; ismt < psm->csmt; ismt++) {
@@ -627,14 +627,14 @@ extern "C" SMT *PsmtChooseSmTowards(SM *psm, unsigned mask, int ismsFrom, int is
         if ((psmt->grfsmt & mask) == 0)
             continue;
         if (psmt->ismsFrom == ismsFrom) {
-            if (func_001F0498_1F0B80(psm, mask, psmt->ismsTo, ismsGoal) == distGoal - 1) {
+            if (CsmtSmDistance_1F0B80(psm, mask, psmt->ismsTo, ismsGoal) == distGoal - 1) {
                 apsmt[cpsmt++] = psmt;
                 continue;
             }
         }
         if ((psmt->grfsmt & 1) != 0) {
             if (psmt->ismsTo == ismsFrom) {
-                if (func_001F0498_1F0B80(psm, mask, psmt->ismsFrom, ismsGoal) == distGoal - 1)
+                if (CsmtSmDistance_1F0B80(psm, mask, psmt->ismsFrom, ismsGoal) == distGoal - 1)
                     apsmt[cpsmt++] = psmt;
             }
         }
@@ -933,7 +933,7 @@ extern "C" void RetractSma_1F14F8(SMA *);
 
 extern "C" SMA *PsmaApplySmEx_1F14F8(SM *, ALO *, int, int, int);
 
-extern "C" void func_001F14F8(SM *psm, ALO *paloRoot, int oidInitial, int grfapl, int mask, SMA **ppsma)
+extern "C" void ReplaceSmaEx(SM *psm, ALO *paloRoot, int oidInitial, int grfapl, int mask, SMA **ppsma)
 {
     if (*ppsma) {
         RetractSma_1F14F8(*ppsma);
@@ -1001,7 +1001,7 @@ void func_001F1610(s32 initialize, s32 priority) {
 extern "C" {
 s32 func_001F1610_1F1748(s32, s32);
 
-void func_001F1748(void) {
+void StaticCtor_001f1748(void) {
     func_001F1610_1F1748(1, DEFAULT_INIT_PRIORITY);
 }
 }

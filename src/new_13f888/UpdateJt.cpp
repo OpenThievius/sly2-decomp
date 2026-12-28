@@ -10,10 +10,10 @@ struct STEP;
 void UpdateStep(STEP *pstep);
 void UpdateJtGadgets(JT *pjt);
 s32 FButtonPressedWithin(struct JOY *pjoy, u32 grfbtn, f32 dt);
-void func_00140338(JT *pjt);
+void ShowJtEpisodeBlots(JT *pjt);
 struct JTVJOY;
-void func_00144640(JTVJOY *self);
-s32 func_001449C8(JTVJOY *self);
+void UpdateJtVjoyWarp(JTVJOY *self);
+s32 FJtVjoyWarping(JTVJOY *self);
 struct SEQNODE;
 void UpdateSeqnodeVjoy(SEQNODE *pseqnode, JOY *pvjoy);
 void UpdateJtFocus(JT *pjt);
@@ -38,11 +38,11 @@ extern "C" void UpdateJt(JT *pjt, float dt)
     UpdateStep((STEP *)pjt);
     UpdateJtGadgets(pjt);
     if (FButtonPressedWithin(pjt->pjoy, 0x200, 0.0f))
-        func_00140338(pjt);
+        ShowJtEpisodeBlots(pjt);
     if (pjt->zapState == -1) {
         void *pvVjoy = pjt->PvVjoy();
-        func_00144640((JTVJOY *)pvVjoy);
-        if (!func_001449C8((JTVJOY *)pvVjoy)) {
+        UpdateJtVjoyWarp((JTVJOY *)pvVjoy);
+        if (!FJtVjoyWarping((JTVJOY *)pvVjoy)) {
             GOALSTACK *pgoalstack = pjt->pgoalstack();
             int cgoal = pgoalstack->count;
             if (cgoal > 0) {
@@ -69,6 +69,6 @@ extern "C" void UpdateJt(JT *pjt, float dt)
             GadgetMenu_Open((GADGETMENU *)&g_gadgetmenu);
         }
     }
-    if (!func_001449C8((JTVJOY *)pjt->PvVjoy()))
+    if (!FJtVjoyWarping((JTVJOY *)pjt->PvVjoy()))
         GoalStack_Update(pjt->pgoalstack());
 }

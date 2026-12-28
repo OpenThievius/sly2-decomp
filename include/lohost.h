@@ -31,7 +31,7 @@ LOHOST_ALIAS(void, RemoveLo, void *);
 LOHOST_ALIAS(void, SetLoParent, void *, void *, void *, int);
 LOHOST_ALIAS(void, AddLoHierarchy, void *);
 LOHOST_ALIAS(void, RemoveLoHierarchy, void *);
-LOHOST_ALIAS(void, func_001A5B80, void *, void *, void *);
+LOHOST_ALIAS(void, UpdateLoRoot, void *, void *, void *);
 LOHOST_ALIAS(void, LoadLoFromBrx, void *, BufferedStream *);
 LOHOST_ALIAS(void, PostLoLoad, void *);
 LOHOST_ALIAS(void, func_001A5E80, void *);
@@ -42,15 +42,15 @@ LOHOST_ALIAS(void, RemoveAloHierarchy, void *);
 LOHOST_ALIAS(void, AddLoGrfEntry, void *);
 LOHOST_ALIAS(void, func_00210330, void *);
 LOHOST_ALIAS(void, LO_SetCloneId, void *, u32, int);
-LOHOST_ALIAS(void, func_001CB4E0, void *, void *);
+LOHOST_ALIAS(void, SetLoGrfzonFromLo, void *, void *);
 LOHOST_ALIAS(void, func_001CB5C8, void *, void *);
 LOHOST_ALIAS(int, CReturnZeroLo, void *, LO ***);
 LOHOST_ALIAS(void, func_001A6110, void *, QW);
 LOHOST_ALIAS(void, func_001A6118, void *, void *);
 LOHOST_ALIAS(MATRIX4 *, LO_PmatWorld, void *);
-LOHOST_ALIAS(void *, func_001A6B30, void *, void *);
-LOHOST_ALIAS(QW, func_001A6120, void *);
-LOHOST_ALIAS(QW, func_001A6138, void *);
+LOHOST_ALIAS(void *, PxfLoIdentity, void *, void *);
+LOHOST_ALIAS(QW, VecLoVelocity, void *);
+LOHOST_ALIAS(QW, VecLoAngularVelocity, void *);
 LOHOST_ALIAS(void, func_001A6130, void *, QW);
 LOHOST_ALIAS(void, func_001A6148, void *, QW);
 LOHOST_ALIAS(void, bevy_world_loads_b5_apply_xform, void *, void *);
@@ -58,16 +58,16 @@ LOHOST_ALIAS(void, SetLoPosMatFromLo, void *, void *);
 LOHOST_ALIAS(void, SetLoPosMatFromXf, void *, void *);
 LOHOST_ALIAS(void, CloneLoVirtual, void *, void *);
 LOHOST_ALIAS(void, CLo_Clone, void *, void *);
-LOHOST_ALIAS(void, func_001A6C48, void *, float);
+LOHOST_ALIAS(void, SetLoRadius, void *, float);
 LOHOST_ALIAS(unsigned, FReturnFalseLo, void *, int);
 LOHOST_ALIAS(void, func_001A6EF0, void *, int);
 LOHOST_ALIAS(void, func_001A6EF8, void *, int);
-LOHOST_ALIAS(void, func_001A6DC0, void *, int);
+LOHOST_ALIAS(void, LO_SetGrfzon, void *, int);
 LOHOST_ALIAS(void, SetLoGrfField, void *, u32);
 LOHOST_ALIAS(void, ClearLoGrfField, void *, u32);
 
-/* the four slots a class's table may fill itself, by retail name: the LO's own are func_00113A30, InitLo, UpdateLo, func_001A5ED8 */
-LOHOST_ALIAS(CLASSINFO *, func_00113A30, void *);
+/* the four slots a class's table may fill itself, by retail name: the LO's own are PclassinfoLo, InitLo, UpdateLo, func_001A5ED8 */
+LOHOST_ALIAS(CLASSINFO *, PclassinfoLo, void *);
 LOHOST_ALIAS(void, InitLo, void *);
 LOHOST_ALIAS(void, UpdateLo, void *);
 LOHOST_ALIAS(void, func_001A5ED8, void *);
@@ -88,7 +88,7 @@ LOHOST_ALIAS(void, func_001A5ED8, void *);
     virtual void SetParent(LO *ploParent, void *pv, int grf) { host_lo_SetLoParent(this, ploParent, pv, grf); }          \
     virtual void AddHierarchy() { host_lo_AddLoHierarchy(this); }                                                        \
     virtual void RemoveHierarchy() { host_lo_RemoveLoHierarchy(this); }                                                  \
-    virtual void Slot13(LO *plo, SO *psoOldParent) { host_lo_func_001A5B80(this, plo, psoOldParent); }                   \
+    virtual void Slot13(LO *plo, SO *psoOldParent) { host_lo_UpdateLoRoot(this, plo, psoOldParent); }                   \
     virtual void LoadFromBrx(BufferedStream *pbis) { host_lo_LoadLoFromBrx(this, pbis); }                                                          \
     virtual void PostLoad() { host_lo_PostLoLoad(this); }                                                                \
     virtual void Update() { host_lo_##slot16(this); }                                                                    \
@@ -101,15 +101,15 @@ LOHOST_ALIAS(void, func_001A5ED8, void *);
     virtual void Slot23() { host_lo_AddLoGrfEntry(this); }                                                               \
     virtual void Slot24() { host_lo_func_00210330(this); }                                                               \
     virtual void SetCloneId(u32 cloneid, int grf) { host_lo_LO_SetCloneId(this, cloneid, grf); }                         \
-    virtual void Slot26(void *pv) { host_lo_func_001CB4E0(this, pv); }                                                   \
+    virtual void Slot26(void *pv) { host_lo_SetLoGrfzonFromLo(this, pv); }                                                   \
     virtual void Slot27(void *pv) { host_lo_func_001CB5C8(this, pv); }                                                   \
     virtual int CReturnZero(LO ***papalo) { return host_lo_CReturnZeroLo(this, papalo); }                                \
     virtual void TranslateToPos(QW pos) { host_lo_func_001A6110(this, pos); }                                            \
     virtual void Slot30(void *pv) { host_lo_func_001A6118(this, pv); }                                                   \
     virtual MATRIX4 *PmatWorld() { return host_lo_LO_PmatWorld(this); }                                                  \
-    virtual void *Slot32(void *pmat) { return host_lo_func_001A6B30(this, pmat); }                                       \
-    virtual QW GetVelocityVec() { return host_lo_func_001A6120(this); }                                                  \
-    virtual QW Slot34() { return host_lo_func_001A6138(this); }                                                          \
+    virtual void *Slot32(void *pmat) { return host_lo_PxfLoIdentity(this, pmat); }                                       \
+    virtual QW GetVelocityVec() { return host_lo_VecLoVelocity(this); }                                                  \
+    virtual QW Slot34() { return host_lo_VecLoAngularVelocity(this); }                                                          \
     virtual void Slot35(QW vec) { host_lo_func_001A6130(this, vec); }                                                    \
     virtual void Slot36(QW vec) { host_lo_func_001A6148(this, vec); }                                                    \
     virtual void Slot37(void *pmat) { host_lo_bevy_world_loads_b5_apply_xform(this, pmat); }                             \
@@ -117,19 +117,19 @@ LOHOST_ALIAS(void, func_001A5ED8, void *);
     virtual void SetPosMatFromXf(XF *pxf) { host_lo_SetLoPosMatFromXf(this, pxf); }                                             \
     virtual void CloneVirtual(LO *ploSource) { host_lo_CloneLoVirtual(this, ploSource); }                                \
     virtual void Slot41(SO *psoSource) { host_lo_CLo_Clone(this, psoSource); }                                           \
-    virtual void Slot42(float value) { host_lo_func_001A6C48(this, value); }                                             \
+    virtual void Slot42(float value) { host_lo_SetLoRadius(this, value); }                                             \
     virtual unsigned FReturnFalse(int ipart) { return host_lo_FReturnFalseLo(this, ipart); }                             \
     virtual void Slot44(int ipart) { host_lo_func_001A6EF0(this, ipart); }                                               \
     virtual void Slot45(int ipart) { host_lo_func_001A6EF8(this, ipart); }                                               \
-    virtual void Slot46(int grf) { host_lo_func_001A6DC0(this, grf); }                                                   \
+    virtual void Slot46(int grf) { host_lo_LO_SetGrfzon(this, grf); }                                                   \
     virtual void SetGrfField(u32 grf) { host_lo_SetLoGrfField(this, grf); }                                              \
     virtual void ClearGrfField(u32 grf) { host_lo_ClearLoGrfField(this, grf); }
 
-/* FADE's (D_002CF058): func_00114150, InitFade, UpdateFade and DrawFade at the four free slots */
-LOHOST_ALIAS(CLASSINFO *, func_00114150, void *);
+/* FADE's (D_002CF058): PclassinfoFade, InitFade, UpdateFade and DrawFade at the four free slots */
+LOHOST_ALIAS(CLASSINFO *, PclassinfoFade, void *);
 LOHOST_ALIAS(void, InitFade, void *);
 LOHOST_ALIAS(void, UpdateFade, void *);
 LOHOST_ALIAS(void, DrawFade, void *);
-#define LOHOST_SLOTS_FADE LOHOST_SLOTS(func_00114150, InitFade, UpdateFade, DrawFade)
+#define LOHOST_SLOTS_FADE LOHOST_SLOTS(PclassinfoFade, InitFade, UpdateFade, DrawFade)
 
 #endif

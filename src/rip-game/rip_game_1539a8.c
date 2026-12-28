@@ -40,6 +40,6 @@ void func_001539B0(s32 initialize, s32 priority) {
     }
 }
 
-void func_00153AE8(void) {
+void StaticInitSlotheaps_1539b0_thunk(void) {
     func_001539B0(1, 0xFFFF);
 }

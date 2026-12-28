@@ -11,12 +11,12 @@ extern "C" {
 struct LO;
 int FGadgetObjAcceptsStick(void *pgadget, LO *plo);
 int FGadgetObjCanStick(GADGETOBJ *);
-void func_001F4F10(SO *);
+void QueueSoContactCallback(SO *);
 extern float D_002C3C60[];
 extern float D_002C42E0;
 void HandleGadgetObjXps(GADGETOBJ *pgadget)
 {
-    func_001F4F10(pgadget);
+    QueueSoContactCallback(pgadget);
     if (pgadget->state == 0 && g_2dded0.t - pgadget->field_0x154 < D_002C42E0) return;
     OXA *poxa = pgadget->poxa;
     SO *psoRoot = poxa->owner;

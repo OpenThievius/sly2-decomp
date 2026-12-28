@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* DZ and DZG, the inequality solver of src/dl-dzg/ (func_0011A550 and the rest of that file) and src/dmas-dzg/ (InitDzg, SolveDzg):
+/* DZ and DZG, the inequality solver of src/dl-dzg/ (InitDzgBuffers and the rest of that file) and src/dmas-dzg/ (InitDzg, SolveDzg):
    both sources declared their own copy, this one holds the union of their fields (offsets agree). DZ (0x28 bytes) is one inequality, DZG
    (0x64 bytes: the mangled names EnforceDzgDz__FP3DZGP2DZ and SolveDzg__FP3DZGiiPP2XPPiPPP2SO take it) the solver, its four lists, its
-   matrix and, from 0x50, what InitDzg adds on top of func_0011A550 (the constraint counts and arrays). C++ only. */
+   matrix and, from 0x50, what InitDzg adds on top of InitDzgBuffers (the constraint counts and arrays). C++ only. */
 #ifndef SLY2_DZG_H
 #define SLY2_DZG_H
 #include "types.h"

@@ -324,7 +324,7 @@ extern "C" int sceGsGetIMR(void);
 extern "C" s32 sceGsPutIMR(int);
 
 struct DMACHANNEL;
-extern "C" void func_00241728(DMACHANNEL *channel, void *tagAddress);
+extern "C" void _SendDmaChain(DMACHANNEL *channel, void *tagAddress);
 
 /* Sends a packet and waits until the GS has drawn it (the packet ends with a FINISH write). */
 extern "C" void SendGsPacketAndWait(DMACHANNEL *channel, QW *packet)
@@ -334,7 +334,7 @@ extern "C" void SendGsPacketAndWait(DMACHANNEL *channel, QW *packet)
     EE_REGISTER(volatile u64, GS_CSR_ADDRESS) |= GS_CSR_FINISH;
     sceGsPutIMR(sceGsGetIMR() & ~GS_IMR_FINISH_MASK);
     FlushCache(0);
-    func_00241728(channel, packet);
+    _SendDmaChain(channel, packet);
     WaitSema(B_002DFB50);
     LeaveCritSect(&B_002DFB40);
 }
@@ -617,7 +617,7 @@ extern "C" void SendPacketToBothBuffers(QW *packet)
             drawenv = &g_dbuff.env0.tagNext;
         buffer++;
         sceGsPutDrawEnv(drawenv);
-        func_00241728(g_2de598, packet);
+        _SendDmaChain(g_2de598, packet);
     } while (buffer < 2);
     func_002417F0(g_2de598, 0, 0);
     LeaveCritSect(&B_002DFB40);
@@ -785,7 +785,7 @@ extern "C" void UploadBitmaps__FiP3GSB(GSB *gsb)
 }
 
 /* Places the bitmaps of group 1 in GS memory without uploading them. */
-extern "C" void func_00170828(GSB *gsb)
+extern "C" void PlaceBitmaps(GSB *gsb)
 {
     FBuildUploadBitmapGifs(1, gsb, 0);
 }

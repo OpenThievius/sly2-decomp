@@ -137,7 +137,7 @@ extern "C" void SkipBufferedStreamBytes(void *, int);
 
 extern "C" void ReadBufferedStreamBytes(BufferedStream *stream, int byteCount, void *destination);
 
-extern "C" int func_001CB770(SW *, int);
+extern "C" int IsetFromIdCloneSet(SW *, int);
 
 extern "C" CLONEPOOL *PloNew(int, void *, int, int);
 
@@ -171,9 +171,9 @@ extern "C" void InstantiateClone(SW *, int, void *, XF *, int, MATRIX4 *, PLOARR
 
 extern "C" int CploFindSwObjects(SW *, int, int, int, SCOPE *, int, LO **);
 
-extern "C" void func_0022D670(XF *);
+extern "C" void PushXfStack(XF *);
 
-extern "C" void func_0022D698(void *pv);
+extern "C" void PopXfStack(void *pv);
 
 extern "C" void LoadSwObjectsFromBrx(LO *ploParent, BufferedStream *pbis, CPloSink *psinkParent);
 
@@ -193,7 +193,7 @@ static inline void *PvAllocSw(int cb)
     return PvAllocSwImpl__Fi(&req);
 }
 
-extern "C" void func_001C9B08(SW *psw, LO *paloParent, int cid, int oid, int isplice, BufferedStream *pbis, CPloSink *psink)
+extern "C" void LoadCloneObjectFromBrx(SW *psw, LO *paloParent, int cid, int oid, int isplice, BufferedStream *pbis, CPloSink *psink)
 {
     MATRIX4 mat;
     int idSet = ReadBufferedS32((BufferedStream *)pbis);
@@ -201,7 +201,7 @@ extern "C" void func_001C9B08(SW *psw, LO *paloParent, int cid, int oid, int isp
     XF *pxf = PxfFromRef(ReadBufferedS16((BufferedStream *)pbis), (ALO *)paloParent, 0);
     ReadBufferedMatrix4((BufferedStream *)pbis, &mat);
     unsigned grfzon = ReadBufferedU32((BufferedStream *)pbis);
-    int iset = func_001CB770(psw, idSet);
+    int iset = IsetFromIdCloneSet(psw, idSet);
     int cloneid = MakeCloneId(iset, psw->acloneset[iset].icloneFree);
     int fNew = poolMode == 1 || (poolMode == -1 && psw->acloneset[iset].field_0x60 != 0);
     if (fNew) {
@@ -284,9 +284,9 @@ extern "C" void func_001C9B08(SW *psw, LO *paloParent, int cid, int oid, int isp
         }
         InitPloarray(&ploarrayLoaded);
         ReadBufferedS32((BufferedStream *)pbis);
-        func_0022D670(pxf);
+        PushXfStack(pxf);
         LoadSwObjectsFromBrx(paloParent, pbis, (CPloSink *)&ploarrayLoaded);
-        func_0022D698(pxf);
+        PopXfStack(pxf);
         for (int iplo = 0; iplo < ploarrayLoaded.cplo; iplo++) {
             LO *plo = ploarrayLoaded.aplo[iplo];
             plo->SetCloneId(cloneid, 1);
@@ -435,7 +435,7 @@ void InitXfm(XFM *pxfm);
 void SetAloFreezeMode(LO *plo, int freezeMode);
 
 // the pool's Init
-void func_001CA788(CLONEPOOL *ppool) {
+void ClonePool_Init(CLONEPOOL *ppool) {
     InitXfm(ppool);
     SetAloFreezeMode(ppool, 0);
 }
@@ -452,9 +452,9 @@ extern "C" void PframeClone(CFrame **, CFrame *, XFMOPTIONS *);
 
 extern "C" void CFrame_DeletingDestructor(CFrame *pframe, unsigned grf);
 
-extern "C" void func_00259A88(CFrame *);
+extern "C" void RelinkFrameNode(CFrame *);
 
-extern "C" void func_001CA7B8(XFMOPTIONS *pool, XFMOPTIONS *poolBase)
+extern "C" void ClonePool_Clone(XFMOPTIONS *pool, XFMOPTIONS *poolBase)
 {
     union { ALLOCREQ req; CFrame *clone; } scratch;
     CloneXfm(pool, poolBase);
@@ -475,7 +475,7 @@ extern "C" void func_001CA7B8(XFMOPTIONS *pool, XFMOPTIONS *poolBase)
             if (--held->node.cref == 0)
                 CFrame_DeletingDestructor(held, 3);
         }
-        func_00259A88(option->pframe);
+        RelinkFrameNode(option->pframe);
     }
 }
 
@@ -784,15 +784,15 @@ LO *EnsureLeasedObject(CLONEPOOL *ppool) {
 }
 
 extern "C" int IcloneFromLease_1CB360(CLONEPOOL *, CLONELEASE *);
-extern "C" CRef func_00200F58(int count, int otyp, void *pv);
+extern "C" CRef RefArgListFromArray(int count, int otyp, void *pv);
 
-extern "C" CRef func_001CB360(CLONEPOOL *pool)
+extern "C" CRef RefClonePoolLeasedObjects(CLONEPOOL *pool)
 {
     LO *aplo[32];
     unsigned cplo = 0;
     for (CLONELEASE *please = pool->head; please && cplo < 32; please = please->next)
         aplo[cplo++] = pool->set->apalo[IcloneFromLease_1CB360(pool, please)];
-    return func_00200F58(cplo, 0x2002, aplo);
+    return RefArgListFromArray(cplo, 0x2002, aplo);
 }
 
 extern "C" CLONELEASE *PleaseFromIclone_1CB410(CLONEPOOL *, int);
@@ -824,7 +824,7 @@ extern "C" void UnlockLeaseOfPlo(CLONEPOOL *pool, LO *plo) {
     if (please) please->pinned = 0;
 }
 
-extern "C" void func_001CB4E0(LO *self, LO *other)
+extern "C" void SetLoGrfzonFromLo(LO *self, LO *other)
 {
     if (other) {
         if (!(self->grfo & (1UL << 58)))
@@ -832,16 +832,16 @@ extern "C" void func_001CB4E0(LO *self, LO *other)
     }
 }
 
-extern "C" void func_001CB4E0_1CB518(void *, void *);
+extern "C" void SetLoGrfzonFromLo_1CB518(void *, void *);
 extern "C" QW PosLoWorld_1CB518(void *);
 struct PATHZONE;
 extern "C" PATHZONE *PpathzoneFindPos(QW pos, s32 fAllowDefault);
 struct PATHZONE;
 extern "C" void SetSoPathzone(SO *so, PATHZONE *region);
 
-extern "C" void func_001CB518(SO *so, void *pool)
+extern "C" void SO_OnPoolClaim(SO *so, void *pool)
 {
-    func_001CB4E0_1CB518(so, pool);
+    SetLoGrfzonFromLo_1CB518(so, pool);
     SetSoImpactKind((SO *)so, 0);
     so->globset.field_0x4C = -1;
     LINK *link = 0;
@@ -865,7 +865,7 @@ void func_001CB5C8_1CB5D0();
 
 void SetSoPathzone_1CB5D0(void *, int);
 
-extern "C" void func_001CB5D0(SO *so, void *pool)
+extern "C" void SO_OnPoolRelease(SO *so, void *pool)
 {
     func_001CB5C8_1CB5D0();
     LINK *link = 0;
@@ -910,7 +910,7 @@ extern "C" void ClonePool_RemoveLoGrfEntry(CLONEPOOL *ppool)
 }
 
 /* The index of the clone set with this id, or -1 */
-extern "C" int func_001CB770(SW *sw, int idSet) {
+extern "C" int IsetFromIdCloneSet(SW *sw, int idSet) {
     for (int iset = 0; iset < sw->ccloneset; iset++) {
         if (sw->acloneset[iset].field_0x10 == idSet)
             return iset;

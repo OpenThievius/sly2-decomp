@@ -45,7 +45,7 @@ extern "C" void EnableFallCheck(FALLCHECK *pfallcheck) {
     pfallcheck->fEnabled = 1;
 }
 
-extern "C" void func_0020D1B0(GUARDDAMAGE *pdamage, STEPGUARD *pguard)
+extern "C" void InitGuardDamage(GUARDDAMAGE *pdamage, STEPGUARD *pguard)
 {
     pdamage->pguard = pguard;
     pdamage->state = -1;
@@ -54,7 +54,7 @@ extern "C" void func_0020D1B0(GUARDDAMAGE *pdamage, STEPGUARD *pguard)
 
 extern "C" void SetGuardDamageState_20D1C8(GUARDDAMAGE *, int);
 
-extern "C" void func_0020D1C8(GUARDDAMAGE *pdamage)
+extern "C" void ResetGuardDamage(GUARDDAMAGE *pdamage)
 {
     pdamage->state = -1;
     pdamage->fActive = 1;
@@ -181,7 +181,7 @@ void stream__static_initialization_and_destruction_0(s32 fInitialize, s32 nPrior
 extern "C" {
 s32 stream__static_initialization_and_destruction_0_20D5B0(s32, s32); /* extern */
 
-void func_0020D5B0(void) {
+void StaticCtor_0020d5b0(void) {
     stream__static_initialization_and_destruction_0_20D5B0(1, 0xFFFF);
 }
 }

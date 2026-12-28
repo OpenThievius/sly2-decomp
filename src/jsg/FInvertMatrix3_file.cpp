@@ -612,6 +612,6 @@ void StaticInitSlotheaps_11cb50(s32 initialize, s32 priority) {
     }
 }
 
-extern "C" void func_0011CC88(void) {
+extern "C" void StaticInitSlotheaps_11cb50_thunk(void) {
     StaticInitSlotheaps_11cb50(1, 0xFFFF);
 }

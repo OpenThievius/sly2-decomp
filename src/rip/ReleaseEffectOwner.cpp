@@ -11,9 +11,9 @@ extern SW g_sw;
 struct SO;
 extern "C" void RemoveSoLoHierarchy(SO *pso);
 struct LO;
-extern "C" void func_001A57A8(LO *lo);
+extern "C" void UnlinkLo(LO *lo);
 struct LO;
-extern "C" void func_001A53E0(LO *lo);
+extern "C" void FreeLoRoot(LO *lo);
 struct SL;
 extern "C" SL *PdlFromSwCid(SW *psw, s32 cid);
 struct SL;
@@ -33,10 +33,10 @@ extern "C" void ReleaseEffectOwner(RIPG *owner)
         FreeSwPoxa(&g_sw, owner->poxa);
         owner->poxa = 0;
     }
-    func_001A57A8(owner);
+    UnlinkLo(owner);
     RemoveSlEntry(PdlFromSwCid(&g_sw, CLASS_ID_RIPG), owner);
     if (owner->psoParent == 0)
-        func_001A53E0(owner);
+        FreeLoRoot(owner);
     FreeSlotheapPv(&g_sw.slotheapRipg, owner);
     PopDli(&iterator);
 }

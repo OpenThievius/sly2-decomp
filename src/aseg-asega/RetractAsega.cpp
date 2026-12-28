@@ -10,7 +10,7 @@ struct DL;
 extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 extern "C" void RemoveXfAct(ALO *, XF *, ACT *);
 extern "C" void FreeAct(void *pact);
-extern "C" void func_0012CE70(PARTLINK *);
+extern "C" void FreeSwPartLink(PARTLINK *);
 extern "C" void VirtualRefPtr_Assign(void *, void *);
 extern "C" void PostLoMessage(ASEGA *, int, void *);
 
@@ -42,7 +42,7 @@ extern "C" void RetractAsega(ASEGA *pasega)
     while (plink) {
         PARTLINK *plinkNext = plink->pnext;
         plink->plo->Slot45(plink->ipart);
-        func_0012CE70(plink);
+        FreeSwPartLink(plink);
         plink = plinkNext;
     }
     pasega->plink = 0;

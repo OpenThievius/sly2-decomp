@@ -37,7 +37,7 @@ ASEGCHN *PchnFindAseg(ASEG *paseg, SO *pso, int dof, int fStripOnly);
 
 extern "C" SW g_sw;
 
-extern "C" void func_001DEDB0(LASER *plaser)
+extern "C" void FindLaserEndpointFx(LASER *plaser)
 {
     for (unsigned iend = 0; iend < 2; iend++) {
         LASERFX *pfx = &plaser->afx[iend];
@@ -129,7 +129,7 @@ struct BASIC;
 extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
 struct STEP;
-extern "C" int func_00205670(STEP *step, QW posStart, QW posEnd, QW *pposHit);
+extern "C" int FIntersectStepCross(STEP *step, QW posStart, QW posEnd, QW *pposHit);
 
 extern "C" void PxpAdd(SW *, GEOM *, GEOM *, QW, QW, float, int, int, int, XP **);
 
@@ -147,7 +147,7 @@ extern "C" void AddLaserCustomXps(LASER *plaser, GEOM *pgeomOther, int cbsp, voi
         if (ClsgClipEdgeToObject(pgeomOther, apos[0], apos[1], 1, &lsg) == 0) {
             SO *pso = *(SO **)pgeomOther->pso->prootEntry;
             if (FIsBasicDerivedFrom(pso, 0x33) != 0)
-                fHit = func_00205670((STEP *)pso, apos[0], apos[1], (QW *)&posHit);
+                fHit = FIntersectStepCross((STEP *)pso, apos[0], apos[1], (QW *)&posHit);
         } else {
             fHit = 1;
             *(QW *)&posHit = lsg.apos[0];
@@ -269,10 +269,10 @@ extern "C" void RenderSoSelf(SO *pso);
 extern "C" int FInsideCmFrustrum(CM *, QW, QW);
 
 struct LO;
-extern "C" void func_001A5FB8(LO *plo, QW posA, QW posB, float width, float g);
+extern "C" void OrientLoAlongSegment(LO *plo, QW posA, QW posB, float width, float g);
 
 struct LO;
-extern "C" void func_001A5EE8(LO *lo, MATRIX4 *world, float uAlpha, float uAlphaOther);
+extern "C" void ApplyLoWorldMatrix(LO *lo, MATRIX4 *world, float uAlpha, float uAlphaOther);
 
 extern "C" MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW, QW);
 
@@ -303,7 +303,7 @@ extern "C" void RenderLaserSelf(LASER *laser)
             *(QW *)&apos[1] = VectorAdd(VectorScaleX(*(QW *)&apos[0], scaleStart), VectorScaleX(*(QW *)&apos[1], scaleEnd));
         }
         if (plos->ploBeam != 0)
-            func_001A5FB8(plos->ploBeam, *(QW *)&apos[0], *(QW *)&apos[1], 1.0f, 1.0f);
+            OrientLoAlongSegment(plos->ploBeam, *(QW *)&apos[0], *(QW *)&apos[1], 1.0f, 1.0f);
         if (plos->ploBeamCore != 0 || laser->afx[0].plo != 0 || laser->afx[1].plo != 0) {
             direction = VectorSub(*(QW *)&apos[1], *(QW *)&apos[0]);
             basis = BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(direction, g_2a2dc0);
@@ -317,7 +317,7 @@ extern "C" void RenderLaserSelf(LASER *laser)
                 scale[1] = 1.0f;
                 scale[2] = 1.0f;
                 core = LoadMatrixFromPosRotScale(*(QW *)&apos[0], &basis, scale);
-                func_001A5EE8(plos->ploBeamCore, &core, 1.0f, 1.0f);
+                ApplyLoWorldMatrix(plos->ploBeamCore, &core, 1.0f, 1.0f);
             }
         }
         for (unsigned int iend = 0; iend < 2; iend++) {
@@ -341,7 +341,7 @@ extern "C" void RenderLaserSelf(LASER *laser)
                 world.mat[0][3] = 0.0f;
                 pmat->mat[3][3] = 1.0f;
             }
-            func_001A5EE8(pfx->plo, &world, 1.0f, 1.0f);
+            ApplyLoWorldMatrix(pfx->plo, &world, 1.0f, 1.0f);
         }
     }
 }

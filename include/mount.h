@@ -16,11 +16,11 @@ struct MOUNTREC { s32 oidPart; s32 oidObject; void *pxf; void *pact; void *plo; 
 #define MOUNT_FIELDS \
     /* 0x1C0 */ s32 state;               /* Mount_Init sets -1; Mount_SetState (and Chaser, Grab for their own: the slot is shared) */ \
     /* 0x1C4 */ f32 tState;              /* the clock at the last state change (Mount_SetState) */ \
-    /* 0x1C8 */ struct ANIMENTRY aentry[5]; /* Mount_Init clears them (func_0017F3E0), Mount_PostLoad resolves them (func_0017F408), Mount_SetState plays the one of the new state (func_0017F4C0) */ \
+    /* 0x1C8 */ struct ANIMENTRY aentry[5]; /* Mount_Init clears them (ClearAnimEntryOids), Mount_PostLoad resolves them (ResolveAnimEntryOids), Mount_SetState plays the one of the new state (SoHit_SetAnimEntry) */ \
     /* 0x218 */ f32 radStick;            /* Mount_Update (slot 16) copies the controller's stick angle into it in state 1 */ \
     u8 unknown_0x21C[0x4]; \
     /* 0x220 */ QW vecStick;             /* Mount_Update: the stick as a vector (SetVectorCylind) in state 1, zero in the others */ \
-    /* 0x230 */ s32 crec;                /* Mount_BindRecords (func_0017F770), Mount_AddPart (0x1800A0; its recovered name
+    /* 0x230 */ s32 crec;                /* Mount_BindRecords, Mount_AddPart (0x1800A0; its recovered name
        UseStepguardDeathAnimation is wrong): count, at most 4 */ \
     /* 0x234 */ struct MOUNTREC arec[4]; /* the same two: the records */ \
     /* 0x294 */ struct LO *ploAttach;   /* Mount_SetState (state 3 places the mount under its parent and reads its matrix; state 3's exit clears it); Grab_SetState sets it (pzo_hide.h: its anchor) */ \

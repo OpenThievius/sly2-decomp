@@ -3,7 +3,7 @@
 #include "pausemenu.h"
 #include "gsenv.h"
 extern DISPENV g_dbuff[2];
-extern float B_002F6468, B_002F646C, B_003DD18C, B_003DD190;
+extern float RO_002F6468, RO_002F646C, B_003DD18C, B_003DD190;
 extern "C" {
 void PlayBlotSpriteLabel(BLOT *, int);
 void SeekBlotLabel(float u, BLOT *pblot, int label);
@@ -105,8 +105,8 @@ extern "C" void PauseMenu_SetState(PAUSEMENU *pmenu, unsigned state)
                 break;
             case PAUSEKIND_ScreenPosition:
                 PlayBlotSpriteLabel(ppage->pblot, 0x335);
-                B_002F6468 = (float)(unsigned)g_dbuff[0].display.dx;
-                B_002F646C = (float)(unsigned)g_dbuff[0].display.dy;
+                RO_002F6468 = (float)(unsigned)g_dbuff[0].display.dx;
+                RO_002F646C = (float)(unsigned)g_dbuff[0].display.dy;
                 break;
             }
         }

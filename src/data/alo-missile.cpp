@@ -16,32 +16,32 @@ extern "C" void ReselectActadj();
 extern "C" void func_0012CED8();
 extern "C" void func_0012CF20();
 extern "C" void func_0012CF28();
-extern "C" void func_0012CF30();
-extern "C" void func_0012D088();
-extern "C" void func_0012D0D8();
+extern "C" void GetActDofPositionGoal();
+extern "C" void GetAct1Goal();
+extern "C" void GetAct1PositionGoal();
 extern "C" void func_0012D210();
-extern "C" void func_0012DEF0();
-extern "C" void func_0012DFE0();
-extern "C" void func_0012E010();
-extern "C" void func_0012E120();
+extern "C" void GetActrelGoal();
+extern "C" void GetActrelPositionGoal();
+extern "C" void GetActvalGoal();
+extern "C" void ActivateAct9();
 
 // data-ok: retail's bytes at 0X2CA6A0
-void *D_002CA6A0[16] = {0, 0, 0, (void *)func_0012E120, 0, (void *)func_0012CED8, 0, (void *)func_0012CF20, 0, (void *)func_0012CF28, 0, (void *)func_0012CF30, 0, (void *)CloneAct, 0, 0};
+void *D_002CA6A0[16] = {0, 0, 0, (void *)ActivateAct9, 0, (void *)func_0012CED8, 0, (void *)func_0012CF20, 0, (void *)func_0012CF28, 0, (void *)GetActDofPositionGoal, 0, (void *)CloneAct, 0, 0};
 
 // data-ok: retail's bytes at 0X2CA6E0
-void *D_002CA6E0[16] = {0, 0, 0, (void *)ActivateAct, 0, (void *)func_0012CED8, 0, (void *)func_0012CF20, 0, (void *)func_0012E010, 0, (void *)GetActvalPositionGoal, 0, (void *)CloneAct, 0, 0};
+void *D_002CA6E0[16] = {0, 0, 0, (void *)ActivateAct, 0, (void *)func_0012CED8, 0, (void *)func_0012CF20, 0, (void *)GetActvalGoal, 0, (void *)GetActvalPositionGoal, 0, (void *)CloneAct, 0, 0};
 
 // data-ok: retail's bytes at 0X2CA720
-void *D_002CA720[16] = {0, 0, 0, (void *)ActivateAct, 0, (void *)func_0012CED8, 0, (void *)func_0012CF20, 0, (void *)func_0012DEF0, 0, (void *)func_0012DFE0, 0, (void *)CloneAct, 0, 0};
+void *D_002CA720[16] = {0, 0, 0, (void *)ActivateAct, 0, (void *)func_0012CED8, 0, (void *)func_0012CF20, 0, (void *)GetActrelGoal, 0, (void *)GetActrelPositionGoal, 0, (void *)CloneAct, 0, 0};
 
 // data-ok: retail's bytes at 0X2CA760
 void *D_002CA760[16] = {0, 0, 0, (void *)ActivateActadj, 0, (void *)DeactivateActadj, 0, (void *)ReselectActadj, 0, (void *)GetActadjGoal, 0, (void *)GetActadjPositionGoal, 0, (void *)CloneAct, 0, 0};
 
 // data-ok: retail's bytes at 0X2CA7A0
-void *D_002CA7A0[16] = {0, 0, 0, (void *)ActivateAct, 0, (void *)func_0012CED8, 0, (void *)func_0012CF20, 0, (void *)GetActbankRotationGoal, 0, (void *)func_0012CF30, 0, (void *)CloneAct, 0, 0};
+void *D_002CA7A0[16] = {0, 0, 0, (void *)ActivateAct, 0, (void *)func_0012CED8, 0, (void *)func_0012CF20, 0, (void *)GetActbankRotationGoal, 0, (void *)GetActDofPositionGoal, 0, (void *)CloneAct, 0, 0};
 
 // data-ok: retail's bytes at 0X2CA7E0
 void *D_002CA7E0[16] = {0, 0, 0, (void *)ActivateAct, 0, (void *)func_0012D210, 0, (void *)func_0012CF20, 0, (void *)GetActlaRotationGoal__FP5ACTLAfP7MATRIX3P6VECTOR, 0, (void *)GetActPositionGoal__FP3ACTfP6VECTORT2, 0, (void *)CloneAct, 0, 0};
 
 // data-ok: retail's bytes at 0X2CA820
-void *D_002CA820[32] = {0, 0, 0, (void *)ActivateAct, 0, (void *)func_0012CED8, 0, (void *)func_0012CF20, 0, (void *)func_0012D088, 0, (void *)func_0012D0D8, 0, (void *)CloneAct, 0, 0, 0, 0, 0, (void *)ActivateAct, 0, (void *)func_0012CED8, 0, (void *)func_0012CF20, 0, (void *)func_0012CF28, 0, (void *)func_0012CF30, 0, (void *)CloneAct, 0, 0};
+void *D_002CA820[32] = {0, 0, 0, (void *)ActivateAct, 0, (void *)func_0012CED8, 0, (void *)func_0012CF20, 0, (void *)GetAct1Goal, 0, (void *)GetAct1PositionGoal, 0, (void *)CloneAct, 0, 0, 0, 0, 0, (void *)ActivateAct, 0, (void *)func_0012CED8, 0, (void *)func_0012CF20, 0, (void *)func_0012CF28, 0, (void *)GetActDofPositionGoal, 0, (void *)CloneAct, 0, 0};

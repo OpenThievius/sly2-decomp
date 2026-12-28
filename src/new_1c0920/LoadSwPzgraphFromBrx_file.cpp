@@ -139,7 +139,7 @@ extern "C" PZGRAPH *AllocateZeroedFrontMemory_1C10C8(ALLOCREQ *);
 
 extern "C" void HookupPzgraph_1C10C8(PZGRAPH *);
 
-extern "C" void func_001C10C8(SW *self)
+extern "C" void PostSwPzgraphLoad(SW *self)
 {
     if (self->ppzgraph == 0) {
         self->ploPathzoneDefault = PloNew(CID_PATHZONE, 0, 0x2CA, -1);
@@ -402,7 +402,7 @@ extern "C" void InsertPathzoneEndpoints(int cep, PZEP *aep, int islot, float gMi
 
 extern SW g_sw_1C1BA0;
 extern "C" int CobstacleFindPathzoneBox(PATHZONE *, PATHQUERY *, QW, QW, int, OBSTACLE **);
-extern "C" int func_001BD8A8(OBSTACLE *, OBSTACLE *);
+extern "C" int FObstaclesOverlap(OBSTACLE *, OBSTACLE *);
 extern "C" void MergeObstacles(int, OBSTACLE **);
 extern "C" void GrowPathzoneSlots_1C1BA0(PATHZONE *);
 extern "C" void InsertPathzoneEndpoints(int, PZEP *, int, float, float);
@@ -415,7 +415,7 @@ extern "C" void AddPathzoneObstacle(PATHZONE *pathzone, OBSTACLE *obstacle)
     OBSTACLE *pair[2];
     int cobstacle = CobstacleFindPathzoneBox(pathzone, 0, obstacle->posMin, obstacle->posMax, OVERLAPS_MAX, apobstacle);
     for (int iobstacle = 0; iobstacle < cobstacle; iobstacle++) {
-        if (func_001BD8A8(obstacle, apobstacle[iobstacle])) {
+        if (FObstaclesOverlap(obstacle, apobstacle[iobstacle])) {
             pair[0] = obstacle;
             pair[1] = apobstacle[iobstacle];
             MergeObstacles(2, pair);
@@ -514,7 +514,7 @@ extern "C" f32 SMaxCrv(struct CRV *crv);
 
 extern "C" void GetPathPosFromS(struct CRV *pcrv, QW *ppos, QW *pnormTangent, f32 s);
 
-extern "C" QW func_001C1F28(GOALTARGET *target)
+extern "C" QW PosPzlinkTarget(GOALTARGET *target)
 {
     QW pos;
     if (target->pcrv) {
@@ -536,7 +536,7 @@ struct LoPositionView {
 extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
 /* Whether an object is within range, in the xy plane, of the closest point of a target; an object of class 0x40 always is. */
-extern "C" int func_001C1FA0(GOALTARGET *point, LO *lo, float range)
+extern "C" int FGoalTargetInRange(GOALTARGET *point, LO *lo, float range)
 {
     int result;
     if (FIsBasicDerivedFrom(lo, 0x40)) {
@@ -584,7 +584,7 @@ extern "C" void RemovePzlinkHierarchy(void)
 
 extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
-extern "C" void func_001C20E8(PZLINK *plink, void *pobject) {
+extern "C" void AddPzlinkTarget(PZLINK *plink, void *pobject) {
     GOALTARGET *slot;
     u32 count = plink->ctarget;
     if (count < 6) {
@@ -598,7 +598,7 @@ extern "C" void func_001C20E8(PZLINK *plink, void *pobject) {
     }
 }
 
-extern "C" void func_001C2148(PZLINK *plink, QW value) {
+extern "C" void AddPzlinkTargetPos(PZLINK *plink, QW value) {
     unsigned n = plink->ctarget;
     if (n < 6) {
         GOALTARGET *slot = &plink->atarget[n];
@@ -609,15 +609,15 @@ extern "C" void func_001C2148(PZLINK *plink, QW value) {
 
 extern "C" void PostLoLoad(LO *plo);
 extern "C" PATHZONE *PpathzoneFindPos(QW, int);
-extern "C" QW func_001C1F28_1C2170(GOALTARGET *);
+extern "C" QW PosPzlinkTarget_1C2170(GOALTARGET *);
 
 extern "C" void PostPzlinkLoad(PZLINK *link) {
     PostLoLoad(link);
-    QW pos = func_001C1F28_1C2170(&link->atarget[0]);
+    QW pos = PosPzlinkTarget_1C2170(&link->atarget[0]);
     link->posA = pos;
     link->ppathzoneA = PpathzoneFindPos(pos, 0);
     GOALTARGET *ptargetLast = &link->atarget[link->ctarget] - 1;
-    pos = func_001C1F28_1C2170(ptargetLast);
+    pos = PosPzlinkTarget_1C2170(ptargetLast);
     link->posB = pos;
     link->ppathzoneB = PpathzoneFindPos(pos, 0);
 }
@@ -884,7 +884,7 @@ void StaticInitSlotheaps_1c27c8(s32 initialize, s32 priority) {
 extern "C" {
 void StaticInitSlotheaps_1c27c8_1C2900(s32, s32);
 
-void func_001C2900(void) {
+void StaticCtor_001c2900(void) {
     StaticInitSlotheaps_1c27c8_1C2900(1, DEFAULT_INIT_PRIORITY);
 }
 }

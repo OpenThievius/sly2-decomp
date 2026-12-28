@@ -6,7 +6,7 @@
 struct JSG;
 
 extern "C" {
-void func_001E0120(struct JSG *jsg);
+void ClearSeqSignals(struct JSG *jsg);
 }
 
 #endif

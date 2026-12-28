@@ -48,7 +48,7 @@ void ClearDle__FP3DLE(void *pdle);
 void CloneGeom(GEOMSHAPE *source, MATRIX4 *transform, GEOMSHAPE *clone);
 void CloneBspc__FP4GEOMP4BSPCT0T1(void *pbspcBase, GEOMSHAPE *pgeomBase, void *pbspc, GEOMSHAPE *pgeom);
 void AddSoGeomsToOxa(SO *pso);
-void func_001F2500(SO *pso);
+void UpdateSoRo(SO *pso);
 extern XF g_xfIdentity;
 }
 
@@ -187,5 +187,5 @@ extern "C" void CSo_Clone(SO *pso, SO *psoBase)
     }
     if ((int)(pso->grfo >> 60) & 1)
         AddSoGeomsToOxa(pso);
-    func_001F2500(pso);
+    UpdateSoRo(pso);
 }

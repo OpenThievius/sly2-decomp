@@ -16,7 +16,7 @@ struct ASEG;
 /* One of the six 0xC-byte entries at 0x17C: InitSlotSo sets oid to -1 and def from a table of six words. */
 struct SLOTDEF {
     /* 0x0 */ s32 oid;
-    /* 0x4 */ struct ASEG *paseg; /* ResolveSlotSoAsegs stores the resolved aseg of the handle at 0; func_001B0D08 reads it (GSpeedSlotSoAseg) */
+    /* 0x4 */ struct ASEG *paseg; /* ResolveSlotSoAsegs stores the resolved aseg of the handle at 0; PostLoadSlotSo reads it (GSpeedSlotSoAseg) */
     /* 0x8 */ s32 def;
 };
 
@@ -39,20 +39,20 @@ struct SLOTSO : SO {
     /* 0x160 */ f32 field_0x160;       /* InitSlotSo sets it to 6 */
     /* 0x164 */ f32 field_0x164;       /* InitSlotSo sets it to 10 */
     /* 0x168 */ f32 dtFade;            /* UpdateSlotSo; InitSlotSo sets it to 1 */
-    /* 0x16C */ struct CRV *pcrvWander; /* UpdateSlotSo, func_001B0D90 */
+    /* 0x16C */ struct CRV *pcrvWander; /* UpdateSlotSo, StartSlotSo */
     /* 0x170 */ struct CRV *pcrvFlee; /* the curve of state 4 (flee in data/names/proposals): SetSlotSoState passes it to
                                        FindCrvClosestPointAll and SMaxCrv when it enters state 4 (flees from the nearest player
                                        when it is 0), SteerSlotSoAlongCrv steers along it in state 4
                                        as along pcrvWander in state 1 */
-    /* 0x174 */ f32 uWander;           /* func_001B0D90: the position along pcrvWander */
-    /* 0x178 */ f32 duWander;          /* func_001B0D90 */
+    /* 0x174 */ f32 uWander;           /* StartSlotSo: the position along pcrvWander */
+    /* 0x178 */ f32 duWander;          /* StartSlotSo */
     /* 0x17C */ SLOTDEF aslot[6];      /* InitSlotSo fills six entries (oid -1, def from a table); entry 3's second word is the
                                        field_0x1A4 of HandleSlotSoMessage (compared with word 0x14 of the message's ACT) */
     /* 0x1C4 */ struct ASEGA *pactAnim; /* UpdateSlotSo */
     /* 0x1C8 */ void *field_0x1C8;    /* FAbsorbSlotSoWkr: an object whose slot-51 entry it calls with an event */
     /* 0x1CC */ f32 field_0x1CC;      /* InitSlotSo sets it to 300 */
     /* 0x1D0 */ f32 field_0x1D0;      /* InitSlotSo sets it to 1000 */
-    /* 0x1D4 */ s32 kindAngular;       /* func_001B0CA8 stores pxfAngular's kind after loading; func_001B1328 hands it back to SetXfKind */
+    /* 0x1D4 */ s32 kindAngular;       /* LoadSlotSoFromBrx stores pxfAngular's kind after loading; func_001B1328 hands it back to SetXfKind */
     /* 0x1D8 */ f32 radHeading;        /* FSlotSoFacingHeading */
     u8 unknown_0x1DC[0x4];
     /* 0x1E0 */ ROWS3 rotation;        /* SetSlotSoHeading: the rotation LoadRotateMatrixRad builds from the heading */

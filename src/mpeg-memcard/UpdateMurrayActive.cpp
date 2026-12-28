@@ -40,9 +40,9 @@ void UpdateMurrayLift(MURRAY *);
 void UpdateMurrayMash(MURRAY *);
 struct JTZAP;
 void UpdateZap(JTZAP *zap);
-void func_001B5990(MURRAY *);
-void func_001B6BA8(MURRAY *);
-void func_001B8EC0(MURRAY *);
+void UpdateMurrayFocus(MURRAY *);
+void UpdateMurrayFlop(MURRAY *);
+void UpdateMurrayCharge(MURRAY *);
 
 void UpdateMurrayActive(MURRAY *pmurray)
 {
@@ -138,7 +138,7 @@ void UpdateMurrayActive(MURRAY *pmurray)
             UpdateZap((JTZAP *)pmurray->PvZap());
             break;
         case MURRAYS_Flop:
-            func_001B6BA8(pmurray);
+            UpdateMurrayFlop(pmurray);
             break;
         case MURRAYS_Carry:
             UpdateMurrayCarry(pmurray);
@@ -157,10 +157,10 @@ void UpdateMurrayActive(MURRAY *pmurray)
             UpdateMurrayAttack(pmurray);
             break;
         case 9:
-            func_001B5990(pmurray);
+            UpdateMurrayFocus(pmurray);
             break;
         case 12:
-            func_001B8EC0(pmurray);
+            UpdateMurrayCharge(pmurray);
             break;
         case MURRAYS_CarryThrow:
             CarryThrow_Update((CARRYTHROW *)pmurray->PvCarry());

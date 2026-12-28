@@ -6,7 +6,7 @@ extern "C" {
 
 void ResetSubtitle(SUBTITLE *psubtitle) {
     psubtitle->sid = -1;
-    psubtitle->color = func_002275B8(-1);
+    psubtitle->color = ColorFromSpeaker(-1);
     psubtitle->grf = 0;
 }
 }

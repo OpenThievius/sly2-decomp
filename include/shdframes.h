@@ -15,7 +15,7 @@ struct SHDFRAMES {
         /* 0x0C */ u8 achannel[4];      /* the same by index: BuildParticleTextureFrames */
     };
     /* 0x10 */ s32 cframe;              /* InitShdframes: the first texture's cbmp */
-    /* 0x14 */ s64 *aframe;             /* InitShdframes allocates cframe entries and fills them with func_001EA6C8's results */
+    /* 0x14 */ s64 *aframe;             /* InitShdframes allocates cframe entries and fills them with GsTex0OfTex's results */
     /* 0x18 */ struct SHDFRAMES *next;  /* the list link (AppendSlEntry, ibSle 0x18); PshdframesFromOid follows it */
 };
 

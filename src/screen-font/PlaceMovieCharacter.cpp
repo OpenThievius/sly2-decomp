@@ -2,8 +2,8 @@
 
 struct RTALO;
 extern "C" void PlaceSpriteInstance(SPRITE *, int, int, AFFINE2D *, RGBA *, RGBA *);
-extern "C" void *func_001BEED8(int);
-extern "C" ROGWINDOW *func_001BEB28(RTALO *);
+extern "C" void *PloFindMovieObject(int);
+extern "C" ROGWINDOW *RtAlo_Show(RTALO *);
 
 // Puts a character in a slot: a sprite starts an instance, a window looks up the object it shows.
 extern "C" void PlaceMovieCharacter(MOVIECHAR *character, SLOT *slot, AFFINE2D *transform, RGBA *addColor, RGBA *mulColor)
@@ -20,8 +20,8 @@ extern "C" void PlaceMovieCharacter(MOVIECHAR *character, SLOT *slot, AFFINE2D *
     }
     case MOVIE_CHARACTER_WINDOW:
         if (character->id != -1) {
-            void *object = func_001BEED8(character->id);
-            if (object) character->pwindow = func_001BEB28((RTALO *)object);
+            void *object = PloFindMovieObject(character->id);
+            if (object) character->pwindow = RtAlo_Show((RTALO *)object);
         }
         break;
     }

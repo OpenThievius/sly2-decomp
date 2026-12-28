@@ -10,7 +10,7 @@ struct THREADIDS {
     /* 0x00 */ s32 startup;     /* StartupThread: the thread that runs main */
     /* 0x04 */ s32 render;      /* StartupThread stores the render thread's id; StartupFrame starts it (FrameRenderLoop) */
     /* 0x08 */ s32 memcard;     /* CreateMemcardThread stores it, MemcardThreadMain and func_001AA978 reset it to -1 */
-    /* 0x0C */ s32 mpegDisplay; /* func_001B2940: MpegDisplayThread */
+    /* 0x0C */ s32 mpegDisplay; /* StartMpegDisplayThread: MpegDisplayThread */
     /* 0x10 */ s32 logo;        /* InitLoadingLogoThread: LoadingLogoThread */
 };
 

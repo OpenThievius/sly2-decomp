@@ -25,7 +25,7 @@ extern int D_002C8354;
 extern int PollSema(int semaphoreId);
 extern int SignalSema(int semaphoreId);
 extern void FlushCache(int mode);
-extern void func_00243ED8(void *);
+extern void SignalMemcardEnd(void *);
 extern int sceSifCallRpc(void *client, int rpcNumber, int callMode, void *sendBuffer, int sendSize,
                          void *recvBuffer, int recvSize, void *endFunction, void *endParam);
 
@@ -57,7 +57,7 @@ int sceMcWrite(int fd, unsigned char *buffer, int size)
     for (index = 0; index < (unsigned int)B_00450900.headLength; index++)
         B_00450900.data[index] = buffer[index];
     FlushCache(0);
-    result = sceSifCallRpc(&B_00450880, 6, 1, &B_00450900, 0x30, B_00451E40, 4, (void *)func_00243ED8, 0);
+    result = sceSifCallRpc(&B_00450880, 6, 1, &B_00450900, 0x30, B_00451E40, 4, (void *)SignalMemcardEnd, 0);
     if (result != 0) {
         SignalSema(D_002C8354);
         return -0x5B;

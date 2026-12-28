@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* The SDK's SIF remote calls: the client a caller binds and the packet a call travels in. sceSifCallRpc fills both;
-   func_00236D60, which takes the server's answer, reads the client and has its own view of the packet. C and C++. */
+   HandleSifRpcEnd, which takes the server's answer, reads the client and has its own view of the packet. C and C++. */
 #ifndef SLY2_SIFREMOTE_H
 #define SLY2_SIFREMOTE_H
 #include "types.h"

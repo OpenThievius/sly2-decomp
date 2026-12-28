@@ -42,21 +42,21 @@ void GoalPartnerAttack_SetState(GOALPARTNERATTACK *pgoal, int state) {
 extern "C" {
 void SetMurrayState(MURRAY *pmurray, int state);
 
-void func_001B8D30(MURRAY *pmurray, int state);
+void SetMurrayChargeState(MURRAY *pmurray, int state);
 
 void Goal_Activate(GOAL *pgoal);
 
-void func_00146E98(GOALMURRAYHOLD *self) {
+void GoalMurrayHold_Activate(GOALMURRAYHOLD *self) {
     Goal_Activate(self);
     ((MURRAY *)self->pstep)->field_0x1AC0 = 1;
     SetMurrayState((MURRAY *)self->pstep, 0xC);
-    func_001B8D30((MURRAY *)self->pstep, 0);
+    SetMurrayChargeState((MURRAY *)self->pstep, 0);
 }
 }
 
 extern "C" void Goal_Deactivate(GOAL *goal);
 
-extern "C" void func_00146EE0(GOALMURRAYHOLD *self)
+extern "C" void GoalMurrayHold_Deactivate(GOALMURRAYHOLD *self)
 {
     Goal_Deactivate(self);
     ((MURRAY *)self->pstep)->field_0x1AC0 = 0;

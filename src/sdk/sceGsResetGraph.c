@@ -6,7 +6,7 @@
 s32 GsPutIMR(s32);
 void RemoveIntcHandler(s32, s32);
 void SetGsCrt(s32, s32, s32);
-s32 func_00235110(s32);
+s32 DisableIntcSafe(s32);
 struct GsCrtState *func_002405F0(void);
 
 void sceGsResetGraph(s16 mode, s16 interlace, s16 ffmode, s16 flag) {
@@ -21,7 +21,7 @@ void sceGsResetGraph(s16 mode, s16 interlace, s16 ffmode, s16 flag) {
         GsPutIMR(0xFF00);
         state->ffmode = (flag != 0);
         if (state->handlerId != 0) {
-            func_00235110(2);
+            DisableIntcSafe(2);
             RemoveIntcHandler(2, state->handlerCookie);
             state->handlerId = 0;
             state->handlerCookie = 0;

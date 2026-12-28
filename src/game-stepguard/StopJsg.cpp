@@ -3,7 +3,7 @@
 
 extern "C" {
 void StopSeqnode(void *);
-void func_001E0120(struct JSG *jsg);
+void ClearSeqSignals(struct JSG *jsg);
 void SetAloFreezeMode(LO *plo, int freezeMode);
 }
 
@@ -19,7 +19,7 @@ extern "C" void StopJsg(JSG *pjsg)
     void *pseqnode;
     for (pseqnode = PvStep(&dli); pseqnode != 0; pseqnode = PvStep(&dli))
         StopSeqnode(pseqnode);
-    func_001E0120(pjsg);
+    ClearSeqSignals(pjsg);
     if (pjsg->fLatched != 0) {
         SetAloFreezeMode(pjsg, 2);
         unsigned grf = pjsg->grfSw;

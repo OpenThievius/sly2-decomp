@@ -13,7 +13,7 @@ extern "C" void func_00119BD0();
 extern "C" void func_00119C08();
 extern "C" void func_0023C820();
 extern "C" void func_002566B0();
-extern "C" void func_00256AF0();
+extern "C" void VectorIndex_OnAdd();
 
 // data-ok: retail's bytes at 0X2CA5C0
-void *D_002CA5C0[56] = {0, 0, 0, (void *)func_0023C820, 0, (void *)CloseBufferedStream, 0, 0, 0, 0, 0, (void *)func_00119BD0, 0, (void *)Vector_Clear, 0, (void *)Vector_Load, 0, (void *)func_00119C08, 0, (void *)Vector_Add, 0, (void *)Vector_NotifyAdd, 0, 0, 0, 0, 0, (void *)HashTable_Clear_thunk, 0, (void *)func_00256AF0, 0, 0, 0, 0, 0, (void *)func_0023C820, 0, (void *)func_0023C820, 0, 0, 0, 0, 0, (void *)Vector_Init, 0, (void *)Vector_Clear, 0, (void *)Vector_Load, 0, (void *)func_002566B0, 0, (void *)Vector_Add, 0, (void *)Vector_NotifyAdd, 0, 0};
+void *D_002CA5C0[56] = {0, 0, 0, (void *)func_0023C820, 0, (void *)CloseBufferedStream, 0, 0, 0, 0, 0, (void *)func_00119BD0, 0, (void *)Vector_Clear, 0, (void *)Vector_Load, 0, (void *)func_00119C08, 0, (void *)Vector_Add, 0, (void *)Vector_NotifyAdd, 0, 0, 0, 0, 0, (void *)HashTable_Clear_thunk, 0, (void *)VectorIndex_OnAdd, 0, 0, 0, 0, 0, (void *)func_0023C820, 0, (void *)func_0023C820, 0, 0, 0, 0, 0, (void *)Vector_Init, 0, (void *)Vector_Clear, 0, (void *)Vector_Load, 0, (void *)func_002566B0, 0, (void *)Vector_Add, 0, (void *)Vector_NotifyAdd, 0, 0};

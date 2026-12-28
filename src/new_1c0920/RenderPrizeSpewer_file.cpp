@@ -30,14 +30,14 @@ enum {
 };
 
 extern "C" {
-void func_001A5EE8(LO *lo, MATRIX4 *world, float uAlpha, float uAlphaOther);
+void ApplyLoWorldMatrix(LO *lo, MATRIX4 *world, float uAlpha, float uAlphaOther);
 struct SO;
 void RenderSoSelf(SO *pso);
 
 void RenderPrizeSpewer(PrizeSpewer *pspewer) {
     RenderSoSelf(pspewer);
     if (pspewer->ploPrize != 0) {
-        func_001A5EE8((LO *)pspewer->ploPrize, &pspewer->pxf->matWorld, 1.0f, 1.0f);
+        ApplyLoWorldMatrix((LO *)pspewer->ploPrize, &pspewer->pxf->matWorld, 1.0f, 1.0f);
     }
 }
 
@@ -121,7 +121,7 @@ extern "C" MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW, QW);
 
 extern "C" QW VelBallistic(QW position, QW target, QW gravity, float time);
 
-extern "C" void func_001C6BD0(DPRIZE *pdprize, QW pos, QW vel, float dtDelay, float dtLife);
+extern "C" void LaunchDprize(DPRIZE *pdprize, QW pos, QW vel, float dtDelay, float dtLife);
 
 extern "C" void ClearPrizeSpewer(PrizeSpewer *);
 
@@ -180,7 +180,7 @@ extern "C" LO *SpewPrizes(PrizeSpewer *pspewer, int cprize)
                 dtLife = iprize * D_FLT_002C0CEC;
             else
                 dtLife = FLT_MAX;
-            func_001C6BD0((DPRIZE *)plo, pspewer->pxf->matWorld.row[3], velocity, iprize * D_FLT_002C0CE8, dtLife);
+            LaunchDprize((DPRIZE *)plo, pspewer->pxf->matWorld.row[3], velocity, iprize * D_FLT_002C0CE8, dtLife);
         } else {
             plo->Add();
             plo->SetPosMatFromXf(pspewer->pxf);

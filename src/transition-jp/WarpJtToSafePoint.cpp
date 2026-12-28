@@ -22,7 +22,7 @@ extern "C" {
 void FindBestSafePoint(SAFEPTLIST *list, SAFEPT *out);
 struct PO;
 PO *PpoSwFocusBase(SW *psw);
-QW func_0019F3F8(JT *pjt, AIMTARGET *paim, float dt);
+QW PosPredictAimTarget(JT *pjt, AIMTARGET *paim, float dt);
 float DtSolveJumpLaunch(QW, QW, float, float, float, float);
 void SetResetFlag__FP2CM(void *);
 void SetJmpState(JMP *pjmp, int kind, int param, void *pvBody);
@@ -30,7 +30,7 @@ struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 void JtbsChooseJtLanding(JMP *pjmp, LO *ploForce);
 struct LO;
-void func_00148300(SW *psw, LO *plo);
+void UpdateSwLoActive(SW *psw, LO *plo);
 }
 
 extern "C" void WarpJtToSafePoint(JT *pjt, SAFEPT *ppoint)
@@ -41,7 +41,7 @@ extern "C" void WarpJtToSafePoint(JT *pjt, SAFEPT *ppoint)
         FindBestSafePoint((SAFEPTLIST *)pjt->PvPart9E0(), &point);
         ppoint = &point;
         if (pjt == PpoSwFocusBase(&g_sw)) {
-            launch = func_0019F3F8(pjt, (AIMTARGET *)&point, 0.0f);
+            launch = PosPredictAimTarget(pjt, (AIMTARGET *)&point, 0.0f);
             QW toLaunch = VectorSub(launch, pjt->pxfLinear->matWorld.row[3]);
             float dtLaunch = DtSolveJumpLaunch(toLaunch, pjt->pphys->dvGravity, 1000.0f, -1000.0f, 1.0f, -1.0f);
             if (dtLaunch > D_FLT_002BF940) {
@@ -58,7 +58,7 @@ extern "C" void WarpJtToSafePoint(JT *pjt, SAFEPT *ppoint)
                      FIsBasicDerivedFrom(point.plo, 0xD) || FIsBasicDerivedFrom(point.plo, 0x27) ||
                      FIsBasicDerivedFrom(point.plo, 0xC) || FIsBasicDerivedFrom(point.plo, 0x22) ||
                      FIsBasicDerivedFrom(point.plo, 0x26))) {
-                    func_00148300(&g_sw, point.plo);
+                    UpdateSwLoActive(&g_sw, point.plo);
                     JtbsChooseJtLanding((JMP *)pjt->PvJmp(), point.plo);
                 }
                 StartFade(g_sw.pfade);

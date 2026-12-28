@@ -18,7 +18,7 @@ void SetSoCnstrForce(SO *pso, int cnstr);
 void SetSoCnstrTorque(SO *pso, int cnstr);
 void func_001F68A8(SO *pso, int value);
 struct SW;
-void func_00147F40(SW *psw);
+void UpdateSwActiveRoots(SW *psw);
 struct LO;
 MATRIX4 *PmatLoWorld(LO *plo);
 void TiltMatUpright__FP7MATRIX3N20(void *, void *, ROWS3 *);
@@ -48,7 +48,7 @@ extern "C" void SetHbskHbsks(HBSK *phbsk, int hbsks)
                 func_001F68A8(phbsk, 0);
             }
             phbsk->HandleSpliceEvent(6, 0, 0, 0, 0);
-            func_00147F40((SW *)&g_sw);
+            UpdateSwActiveRoots((SW *)&g_sw);
             phbsk->pjt = 0;
         }
         if (hbsks == 2) {

@@ -19,7 +19,7 @@ static inline QW PlaneDistance(QW plane, QW point)
     return products.m_q;
 }
 /* each row of `first` through the three rows of `second`, lanes xyz: first times second. Each asm writes an element of the returned struct, not a
-   local, so GCC gives each output an intermediate with a stack home (three dead sqc2 at 0x90, 0xA0 and 0xB0 in func_001801B8); one helper because
+   local, so GCC gives each output an intermediate with a stack home (three dead sqc2 at 0x90, 0xA0 and 0xB0 in SoHitTurner_Update); one helper because
    the three homes are live together. The rows of `second` are read into locals first: retail loads them once, before the row
    stores (func_0022FD38). Ruled 2026-12-22 */
 static inline MATRIX3Q TransformRows3(const MATRIX3Q &first, const MATRIX3Q &second) return product

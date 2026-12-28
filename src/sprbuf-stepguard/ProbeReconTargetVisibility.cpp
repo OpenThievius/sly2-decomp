@@ -14,7 +14,7 @@ extern "C" s128 PosLoWorld(LO *plo);
 extern "C" {
 void bevy_camera_follow_push_out(SW *, QW, QW, void *, void *, int *, GEOM ***);
 SO *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int grf, QW start, QW end, int cpso, SO **apso, LSG *plsg);
-int func_00202350(void *unused, GEOM *pgeom);
+int FReconSegmentOccluder(void *unused, GEOM *pgeom);
 extern SW g_sw;
 }
 
@@ -30,7 +30,7 @@ extern "C" void ProbeReconTargetVisibility(BINOCRECON *pbinocrecon, RECON *preco
     CStackFrame_Construct(frame);
     QW posTarget = PosLoWorld(precon);
     float radius = precon->radiusDefault;
-    bevy_camera_follow_push_out(&g_sw, posTarget, pbinocrecon->posEye, (void *)func_00202350, 0, &cgeom, &apgeom);
+    bevy_camera_follow_push_out(&g_sw, posTarget, pbinocrecon->posEye, (void *)FReconSegmentOccluder, 0, &cgeom, &apgeom);
     QW dpos = VectorSub(pbinocrecon->posEye, posTarget);
     QW normal = ScaleByReciprocalX(dpos, SqrtX(DotProduct(dpos, dpos)));
     const MATRIX4 *pmat = &g_cm.mat;

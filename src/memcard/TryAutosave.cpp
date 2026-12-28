@@ -25,7 +25,7 @@ int IEpisodeCurrent(void);
 struct SAVEPATH;
 void CRef_Destruct(CRef *);
 void MemcardMenu_SetState(MEMCARDMENU *menu, int state);
-void func_001ABCE8(SAVE *save);
+void BeginAutosave(SAVE *save);
 void BusyMenu_Show(MENU *menu);
 }
 
@@ -40,7 +40,7 @@ extern "C" void TryAutosave(SAVE *save, int force)
                     g_memcardmenu.mode = AFTER_SAVE_AUTOSAVE;
                     MemcardMenu_SetState(&g_memcardmenu, CARD_PROMPT_AUTOSAVE_WARNING);
                 } else {
-                    func_001ABCE8(save);
+                    BeginAutosave(save);
                     BusyMenu_Show(&g_busymenu);
                 }
             }

@@ -39,7 +39,7 @@ struct EOPID {
 extern "C" {
 void *PmethodNew(void);
 void func_00259CF8(HMETHOD *, CMethod *);
-void func_00256120(CMethod *);
+void UnlinkMethodNode(CMethod *);
 CRef *SetScriptValueHostFunction(CRef *, CMethod *);
 CRef *SetScriptValueBool(CRef *, int);
 CRef *SetF32__4CReff(CRef *, float);
@@ -58,7 +58,7 @@ struct HMETHOD {
     {
         CMethod *pmethod = p;
         if (pmethod != 0 && --pmethod->node.cref == 0) {
-            func_00256120(pmethod);
+            UnlinkMethodNode(pmethod);
             FreeSlotheapPv(&g_slotheapMethod, pmethod);
         }
     }

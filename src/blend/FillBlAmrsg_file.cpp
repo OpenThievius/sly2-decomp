@@ -519,7 +519,7 @@ extern "C" void EvaluateAcpbl(BLENDANIMP *pacpbl, VECTOR *ppos, VECTOR *pvel, fl
         *pvel = vel;
 }
 
-extern "C" void func_00138BA0(BLENDANIMG *pacgbl, float *pg, float *pdg, float t, float svt) {
+extern "C" void EvaluateAcgbl(BLENDANIMG *pacgbl, float *pg, float *pdg, float t, float svt) {
     float tSection;
     float g;
     float dg;
@@ -613,7 +613,7 @@ void StaticInitSlotheaps_138db0(s32 initialize, s32 priority) {
 
 extern "C" {
 
-void func_00138EE8(void) {
+void StaticInitSlotheaps_138db0_thunk(void) {
     StaticInitSlotheaps_138db0(1, STATIC_INIT_PRIORITY);
 }
 }

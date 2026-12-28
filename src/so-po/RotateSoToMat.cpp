@@ -46,5 +46,5 @@ extern "C" void RotateSoToMat(SO *pso, const MATRIX3Q *target)
     pso->UpdateXfWorldHierarchy();
     DiscardSoXps(pso);
     WakeXf(pso, pso->pxfAngular);
-    func_001F3900(pso);
+    CacheSoGeomWorlds(pso);
 }

@@ -1,14 +1,14 @@
 #include "interrupts.h"
 #ifndef __mips__
-#include <stdarg.h> /* host: the arguments after format go on to func_00235B08 as a va_list; retail points at the first unnamed slot with __builtin_next_arg */
+#include <stdarg.h> /* host: the arguments after format go on to _vformat as a va_list; retail points at the first unnamed slot with __builtin_next_arg */
 #endif
 extern "C" {
 #ifdef __mips__
-int func_00235B08(void *, char *, unsigned int, char *, char *);
+int _vformat(void *, char *, unsigned int, char *, char *);
 #else
-int func_00235B08(void *, char *, unsigned int, char *, va_list);
+int _vformat(void *, char *, unsigned int, char *, va_list);
 #endif
-int func_002368A0();
+int _PutcSerial();
 }
 void snd_FormatVarargs(char *format, ...) {
 #ifdef __mips__
@@ -21,10 +21,10 @@ void snd_FormatVarargs(char *format, ...) {
     int wasFlagged = DIntr();
 #ifdef __mips__
     args = (char *)__builtin_next_arg(format) - 56;
-    func_00235B08((void *)func_002368A0, (char *)buf, 0xFFFFFFFF, format, args);
+    _vformat((void *)_PutcSerial, (char *)buf, 0xFFFFFFFF, format, args);
 #else
     va_start(args, format);
-    func_00235B08((void *)func_002368A0, (char *)buf, 0xFFFFFFFF, format, args);
+    _vformat((void *)_PutcSerial, (char *)buf, 0xFFFFFFFF, format, args);
     va_end(args);
 #endif
     if (wasFlagged) {

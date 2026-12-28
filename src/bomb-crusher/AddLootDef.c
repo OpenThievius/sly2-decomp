@@ -2,13 +2,13 @@
 #include "types.h"
 #include "loot.h"
 
-void func_0013C440(struct LOOT *loot);
+void ClearLootDefSelection(struct LOOT *loot);
 
 void AddLootDef(struct LOOT *loot, s32 id, s32 value4, s32 value14) {
     struct LOOTDEF *def;
     s32 count;
 
-    func_0013C440(loot);
+    ClearLootDefSelection(loot);
     count = loot->clootdef;
     if (count < 0x20) {
         loot->clootdef = count + 1;

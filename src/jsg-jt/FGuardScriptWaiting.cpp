@@ -5,8 +5,8 @@
 #include "guardscriptbeh.h"
 extern "C" {
 int func_0017EE78(GOAL *pgoal);
-int func_0017CE30(void *);
-int func_0017D188(void *);
+int GoalB8_FAtTarget(void *);
+int GoalB9_FAtTarget(void *);
 int GoalGoto_FArrived(void *);
 int FGoalAnimDone(void *);
 struct GUARDHEADING;
@@ -28,11 +28,11 @@ extern "C" int FGuardScriptWaiting(GUARDSCRIPTBEH *pbeh)
                 pbeh->fWaiting = 0;
             break;
         case 0:
-            if (func_0017CE30(pbeh->pgoalChild))
+            if (GoalB8_FAtTarget(pbeh->pgoalChild))
                 pbeh->fWaiting = 0;
             break;
         case 1:
-            if (func_0017D188(pbeh->pgoalChild))
+            if (GoalB9_FAtTarget(pbeh->pgoalChild))
                 pbeh->fWaiting = 0;
             break;
         }

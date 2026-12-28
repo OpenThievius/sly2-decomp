@@ -204,7 +204,7 @@ Pilot (2026-11-28, 300 candidates judged per function and tool, one function at 
 
 The new tools beat the neighbourhood search on six functions: StoreAudioModeInSave 9 to 0 (`const_local`: `SAVE *const save = &g_savedata;` in case 2, the hi-only
 hoist class of levers.md; try.py says MATCH, its whole file has not been landed), SwarmGroup_LayoutBands 38 to 18 (two `reuse_variable` merges), SRandNearCrv 52 to 41
-(`reuse_variable`, `ternary_assignment`), CMovieText_UpdateFont 38 to 32 (two `move_statement`), func_00167E58 37 to 33 (`commute_operands`), GetAttachCpdefi 56 to 49
+(`reuse_variable`, `ternary_assignment`), CMovieText_UpdateFont 38 to 32 (two `move_statement`), ReadbackRelitColors 37 to 33 (`commute_operands`), GetAttachCpdefi 56 to 49
 (`empty_case`). Of the neighbourhood's 14 wins, at least six changed what the function computes and could never be a match: a commute that turned
 `bandEnd + ridersF * perBand` into `ridersF + bandEnd * perBand` (181B60), a flipped comparison that moved a subtraction across `<` (`sMax - ds < s` as `sMax - s > ds`,
 1E8008), two `int` stores as `short` (217058, 2174C8), a 32-bit load as 64-bit (176BE8) and dropped call arguments (18BCE0). Read every neighbourhood win's diff before

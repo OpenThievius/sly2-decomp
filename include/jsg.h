@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* JSG, the camera-cut sequence player (CSeq) of src/game-stepguard/ (StartJsg, StopJsg, ClearJsg, FIsJsgActive, StartJsgFocus; fun_001e0128
-   and fun_001e01c8 read the same words) and src/stepguard-jsg/ (func_001E0070 removes a signal, func_001E0120 clears the list). It is
+   and fun_001e01c8 read the same words) and src/stepguard-jsg/ (ClearSeqSignal removes a signal, ClearSeqSignals clears the list). It is
    an LO: its +0x40 is the LO's grf word and entry pointer, which StartJsg and StopJsg use as AddSwGrfEntry's union, and StartJsg and
    StopJsg call LO slot 3, HandleSpliceEvent, with five words. C++ gets the class; a C source gets the C view below (same offsets, the
    first 0x50 bytes unnamed). The records AddJsgContext_file queues are JSGE (its own local type). */
@@ -39,8 +39,8 @@ struct JSG {
     /* 0x74 */ s32 fRunning;    /* JSG::fRunning */
     u8 unknown_0x78[0xC];
 #endif
-    /* 0x84 */ s32 csignal;     /* the signals raised and not yet cleared: func_001E0070, func_001E0120 */
-    /* 0x88 */ s32 asignal[1];  /* their ids (the capacity is not known; a walk goes past [0]): func_001E0070 removes one and moves the rest down */
+    /* 0x84 */ s32 csignal;     /* the signals raised and not yet cleared: ClearSeqSignal, ClearSeqSignals */
+    /* 0x88 */ s32 asignal[1];  /* their ids (the capacity is not known; a walk goes past [0]): ClearSeqSignal removes one and moves the rest down */
 };
 
 #if defined(__mips__)

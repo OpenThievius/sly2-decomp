@@ -11,10 +11,10 @@ extern "C" {
 extern const GRFTABLE RO_002A97F8;
 extern const char RO_STR_002A9878[];
 int sprintf(char *, const char *, ...);
-void func_00227940(SUBTITLE *sub, char *dst);
+void FormatSubtitleGrf(SUBTITLE *sub, char *dst);
 }
 
-void func_00227940(SUBTITLE *sub, char *dst)
+void FormatSubtitleGrf(SUBTITLE *sub, char *dst)
 {
     GRFTABLE table = RO_002A97F8;
     *dst = 0;

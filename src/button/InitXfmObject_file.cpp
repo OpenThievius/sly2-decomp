@@ -84,7 +84,7 @@ extern "C" void CloneXfmObject(XFMOBJECT *pxfmobject, XFMOBJECT *pxfmobjectSrc) 
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
 
-extern "C" void func_001FF4F0(void *plo, STEP *pstep, QW *pdelta)
+extern "C" void GetStepPosOffset(void *plo, STEP *pstep, QW *pdelta)
 {
     if (pdelta != 0)
         *pdelta = VectorSub(PosLoWorld((LO *)plo), pstep->posLocal);

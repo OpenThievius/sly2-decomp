@@ -11,7 +11,7 @@ struct SifRebootPacket_44C280 {
     s32 argument;
     char path[0x50];
 };
-u32 func_0023A920(s32 useTable, void *a1);
+u32 RunIopRebootCallbacks(s32 useTable, void *a1);
 void func_0023B170(void *, s32);
 s32 sceSifGetReg(s32);
 s32 sceSifSetDma(void *, s32);
@@ -21,8 +21,8 @@ extern SifRebootPacket_44C280 B_0044C280;
 s32 func_00239198(char *path, s32 argument) {
     SIFDMATRANSFER dma;
     s32 length;
-    func_0023A920(0, 0);
-    func_0023A920(1, 0);
+    RunIopRebootCallbacks(0, 0);
+    RunIopRebootCallbacks(1, 0);
     sceSifStopDma();
     s32 destination = sceSifGetReg(0x80000000);
     B_0044C280.argument = argument;
