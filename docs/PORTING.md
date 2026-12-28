@@ -55,9 +55,9 @@ for the other rows.
   0 with its own slots, so every field offset of these classes moves and retail's vtables in data stop matching the code, even on a
   32-bit host (measured below). Under route A this only matters where code or data relies on retail's offsets.
 - **Vectors by value** in 128-bit registers (`VECTOR` arguments and returns), the aggregates-by-value row above.
-- **More assembly left.** 812 permanent blockers (VU0, MMI, COP0, hand-written, remnants) and the unmatched functions need host
-  versions in the port. The Sly 1 port needed 334 backfills even at 100% matched. Our `nonmatching/` drafts compile and are a
-  starting point for the unmatched ones, unverified; the blockers need the semantics lines.
+- **Assembly left.** The permanent blockers (373 functions left out of the count, `config/us/blockers.tsv`, 2026-12-28; 812 when this
+  was written) need host versions in the port, and so do the inline helpers. The Sly 1 port needed 334 backfills even at 100% matched.
+  Every counted function is matched C since 2026-12-25; the blockers need the semantics lines.
 - **Rendering** goes through VU1 microcode in `.vutext` ([game/vu1-microcode.md](game/vu1-microcode.md)), like Sly 1's: the part the
   Sly 1 port has not solved.
 

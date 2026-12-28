@@ -1,5 +1,7 @@
 # Queue worker protocol
 
+No US function has been open since 2026-12-25, so there is no wave to run today; this protocol is for when functions are queued again.
+
 For an AI worker that claims functions from a wave (`scripts/matching/claim.py`). Your prompt gives `WAVE`, `ID`, `N` (functions to
 handle) and `COUNT` (claimed at a time). Read this file, then docs/AGENT_WORKFLOW.md and the "Rulings" and "Fixes that recur" sections of
 docs/contributing/matching.md.

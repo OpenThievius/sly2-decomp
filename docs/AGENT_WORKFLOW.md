@@ -3,11 +3,15 @@
 The whole procedure, for people and AI agents alike. [AGENTS.md](../AGENTS.md) has the rules; this page has the steps, in the shape of
 sly1-decomp's workflow with this repository's tools. Fixes that usually move the bytes: [contributing/levers.md](contributing/levers.md).
 
+Every counted US function has matched since 2026-12-25. The same steps apply to what is left: a plainer form for a `// steered:`
+match (`config/matching/steered.tsv`), a PAL difference (`config/eu/function_diff.tsv`; [AGENTS.md](../AGENTS.md) "PAL source") and
+any change to a matched source.
+
 ## The parts
 
 | Tool | What it does |
 | :--- | :--- |
-| `python3 scripts/list_functions.py --status asm --sort size` | The functions still to match, with size and module (needs `make report`); permanent blockers are left out (`--blockers` shows them) |
+| `python3 scripts/list_functions.py --status asm --sort size` | Functions by status, with size and module (needs `make report`); permanent blockers are left out (`--blockers` shows them) |
 | `python3 scripts/matching/try.py ADDRESS FILE.cpp` | Compiles one source with its flags and compares one function with retail: `score 0`, or a side-by-side diff |
 | `make elf` | The full build: every matched function of `src/` linked in, then `PASS: reconstructed image matches retail` (the gate) |
 | `make unit UNIT=<module>` | Do the matched functions of a module still link from C? |
@@ -26,13 +30,16 @@ contributor, all agents included.
 
 ## 2. Pick
 
-A wave of near misses: `python3 scripts/matching/claim.py init W1 --near 2` queues every open function whose best draft scores 1 to 2 (from the
+For a PAL difference or a steered match, take the function and its current source in `src/`; the changed source must score 0 again.
+
+A wave (for near misses, none open in US today): `python3 scripts/matching/claim.py init W1 --near 2` queues every open function whose best draft scores 1 to 2 (from the
 registry, blockers left out); `take` hands a worker the draft with its diff under the current toolchain. A worker sends its final message only after `claim.py done WAVE ID N` prints `DONE` (N functions claimed or the queue empty); `status` and `land` warn when logged runs were made under another toolchain. A run logged under another toolchain
 is ignored, so a switch of assembler never leaves stale results behind.
 
 Sort by size and match by tier (Haiku up to 400 bytes, Sonnet 401 to 1,000 and what Haiku gave up on, Opus above that and near misses).
-The functions that need VU0, MMI, a lane move or COP0 are permanent blockers (`config/us/blockers.tsv`): the list and the queues already leave
-them out, and they stay assembly ([build/vu0-mmi.md](build/vu0-mmi.md)). A worker stops at its bound (about ten compiles) and hands its best attempt up a tier.
+Permanent blockers (`config/us/blockers.tsv`) are left out of the list and the queues and stay assembly. A framed function or a frameless
+VU0 leaf with VU0, MMI or system instructions is compiled C with the shared helpers
+([build/inline-asm-helpers.md](build/inline-asm-helpers.md) "No cutoff"). A worker stops at its bound (about ten compiles) and hands its best attempt up a tier.
 
 ## 3. Write C++ until the score is 0
 

@@ -7,8 +7,9 @@ Start with [build/building.md](build/building.md) to build, or [build/name-recov
 Then [CONTRIBUTING.md](../CONTRIBUTING.md) and [AGENTS.md](../AGENTS.md).
 
 Where the project stands (2026-12-25): every counted US function and all data match ([README.md](../README.md) table). Open work:
-readable code, module by module (names from sly1-decomp, `config/names/sly1_renames.tsv`), the functions PAL does not yet
-reproduce, and cleaner forms for the `// steered:` matches (`config/matching/steered.tsv`).
+readable code, module by module (names from sly1-decomp, `config/names/sly1_renames.tsv`), what PAL does not yet
+reproduce (3 functions, `config/eu/function_diff.tsv`: `LoadSwFromBrx` differs, two have no PAL pair; and data,
+`config/eu/data_diff.tsv`), and cleaner forms for the `// steered:` matches (`config/matching/steered.tsv`, 20 rows).
 
 | Page | Read it when |
 | :--- | :--- |
@@ -34,8 +35,11 @@ reproduce, and cleaner forms for the `// steered:` matches (`config/matching/ste
 | [IDEAS.md](IDEAS.md) | things to try, derived from those notes, with how to measure each |
 | [contributing/lessons.md](contributing/lessons.md) | before matching or touching the tools: what cost time before |
 | [contributing/code-cleanup.md](contributing/code-cleanup.md) | adding code to `src/` (the rules and warnings `make cleanup` applies) |
+| [contributing/naming.md](contributing/naming.md) | naming a function, file, module or field |
+| [contributing/function-status.md](contributing/function-status.md) | the registry of walls, levers and run history |
+| [contributing/wall-hints.md](contributing/wall-hints.md) | levers measured on register and scheduling ties (written while walls were open) |
+| [build/recon-compiler.md](build/recon-compiler.md) | reading and dumping the compilers from their source reconstructions |
 | [contributing/commit-messages.md](contributing/commit-messages.md) | writing a commit message |
-| [contributing/decompilation-tips.md](contributing/decompilation-tips.md) | before changing a heuristic or applying names |
 | [game/executable-layout.md](game/executable-layout.md) | looking for where something sits in `SCUS_973.16` |
 | [game/modules-and-units.md](game/modules-and-units.md) | what a module, a unit, a whole file and a data piece are |
 | [game/vu1-microcode.md](game/vu1-microcode.md) | the VU1 microcode in `.vutext` |

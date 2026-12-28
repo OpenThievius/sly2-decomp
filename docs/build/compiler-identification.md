@@ -206,7 +206,7 @@ It looks practical, at a per-function level.
    `long long`/TImode type for quadwords, plus asm macros for VU0.
 3. **Compare**: compile one function per file, mask relocated fields (`R_MIPS_26`/`HI16`/`LO16`), compare against
    the ELF over the export's size (or the object's size for jump-table functions). `work/compiler-test/match.py` and
-   `run_sly2.py` do this today. Data and jump-table references are masked, not checked.
+   `run_sly2.py` did this at the time (today `scripts/matching/compare.py` and `try.py`). Data and jump-table references are masked, not checked.
 4. **Permuting**: independent stores and some scheduling depend on source order, so a small permuter (like
    `permute.py`, or decomp-permuter with this compiler) turns most "shape" results into exact ones.
 5. **Scope**: leaf and medium functions (getters, setters, inits, virtual dispatch, float maths, small loops) match

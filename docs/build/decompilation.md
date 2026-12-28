@@ -12,12 +12,14 @@ function byte for byte (`src/`). ProjectCane (no license) is reference reading o
    file boundaries, `sdk`. Writes `config/recovered/modules.tsv`, which `make config` turns into the units
    ([modules-and-units.md](../game/modules-and-units.md)).
 3. Struct layouts and prototypes: `config/recovered/sly2_structs.h` and `config/recovered/sly2.h` (see [name-recovery.md](name-recovery.md)).
-   They are Ghidra's layouts (gaps, `field_0x...`), unverified, and no source includes them. Most sources in `src/` still declare
-   their own padded copies; shared types move to `include/`, starting from these layouts.
+   They are Ghidra's layouts (gaps, `field_0x...`), unverified, and no source includes them. The shared types the sources use are in
+   `include/`.
 
 ## Matching a function
 
-1. Pick one: `python3 scripts/list_functions.py --status asm --sort size`.
+Every counted US function is matched (2026-12-25); these steps apply to a PAL difference or a rewrite of a matched source.
+
+1. Pick one (`config/eu/function_diff.tsv`, `config/matching/steered.tsv`).
 2. Draft it from Ghidra's C or from [m2c](https://github.com/matt-kempster/m2c) output (`include/m2c_macros.h`).
 3. Compile and compare with the original compiler: `scripts/matching/judge.sh` (one command per function) or
    `scripts/matching/try.py <address> <file>`; setup in [compiler-identification.md](compiler-identification.md). The compare

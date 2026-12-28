@@ -1,7 +1,8 @@
 # Toolchain
 
 The compiler and the assembler are proprietary. They are never committed; `setup.sh` downloads them into the git-ignored `tools/` (pinned
-commits and SHA-256). Linux x86-64 and macOS arm64 only; on Windows use WSL or Docker.
+commits and SHA-256), except Sony's 991111b compiler for the SDK range, which it does not fetch: it goes in
+`tools/compilers/ee-gcc2.9-991111b/` (or `work/toolchains/`) by hand. Linux x86-64 and macOS arm64 only; on Windows use WSL or Docker.
 
 | Step | Tool | Where |
 | :--- | :--- | :--- |
@@ -10,7 +11,8 @@ commits and SHA-256). Linux x86-64 and macOS arm64 only; on Windows use WSL or D
 | Assemble, native (optional) | An open-source reimplementation of the same assembler (MIT), built by `setup.sh` at a pinned commit; used instead of the row above when present, objects identical ([build/assembler.md](build/assembler.md) "The native build") | `tools/ps2eeas/ps2eeas` |
 | Run the Windows tools | [wibo](https://github.com/decompals/wibo) (Linux and macOS) | `tools/wibo` |
 | Link, objcopy | decompals binutils for PS2 (R5900) | `tools/binutils-mips-ps2-decompals/` |
-| SDK range | Sony's own ee-gcc 2.9-ee-991111 and its driver, for the addresses in `config/us/sony_gcc29.txt` | `tools/compilers/ee-gcc2.9-991111b/` |
+| SDK range | Sony's own ee-gcc 2.9-ee-991111b and its driver, for the addresses in `config/us/sony_gcc29.txt` | `tools/compilers/ee-gcc2.9-991111b/` |
+| libm functions that divide | Sony's ee-gcc 2.9-ee-991111-01 (Linux i386; Docker on a Mac), for `config/us/sony_gcc29_01.txt` | `tools/compilers/ee-gcc2.9-991111-01/` |
 | Compare | objdiff (reports) and `scripts/matching/compare.py` (the per-function score) | `tools/objdiff/` |
 
 Optional, local only: source reconstructions of the same compilers (SN 1.36, Sony 2.9 991111b and 991111-01), rebuilt in Docker by
@@ -31,5 +33,5 @@ Why these, and how each was identified: [build/compiler-identification.md](build
 
 ## Setup
 
-`./setup.sh --sly2 /path/to/SCUS_973.16` checks your executable and installs everything above; `make elf` then rebuilds the image
+`./setup.sh --sly2 /path/to/SCUS_973.16` checks your executable and installs the tools above (991111b aside); `make elf` then rebuilds the image
 ([build/building.md](build/building.md)). `python3 scripts/matching/try.py` needs only the compiler, the assembler, wibo and your executable.

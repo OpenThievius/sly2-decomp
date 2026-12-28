@@ -1,6 +1,7 @@
 # Hints for the walls
 
-Written 2026-11-20 after wave Z29. These are **hypotheses to test, not findings**: a lever becomes a finding only when it takes a function of
+Written 2026-11-20 after wave Z29. The walls it counts are gone (every counted US function matched by 2026-12-25); kept for the levers
+and measurements, which still help on a `// steered:` match. These are **hypotheses to test, not findings**: a lever becomes a finding only when it takes a function of
 the class to 0 against a control (`config/matching/function_status.tsv`, `unlock` column; AGENTS.md "Never attempt a walled function"). Use this page to
 pick what to try first when a wave on walls is unlocked; `claim.py init --unlock '<finding>'` queues them.
 

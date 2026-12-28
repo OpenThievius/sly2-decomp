@@ -102,14 +102,14 @@ another project and not measured here are marked *unverified*.
 - **Draft first.** A plain m2c draft (`harvest.py`) matched 32 of 1,711 unsourced functions outright, 178 within 5 words; the neighbourhood search then
   matched 14 more. Yield peaks for 64-300 bytes. Repair drafts from the compiler's own messages (`harvest.py --repair`: casts, an `sp` buffer from
   `--stack-structs`; drafts that compile 21 to 90, then 61 to 244). Keep a blocker class and the yield per size bucket. `long` is 64-bit for m2c.
-- **Search order.** `scorer.py` judges in process (0.19 s a compile, 12 threads); then `rules.py`, `neighborhood.py`, `mutate.py`; sly1's `tsearch.py` and
-  `sitesearch.py` are the next to port. On fresh drafts a few mechanical edits reach many near misses; on a long-worked source the one-edit
+- **Search order.** `scorer.py` judges in process (0.19 s a compile, 12 threads); then `rules.py`, `neighborhood.py`, `mutate.py`; `tsearch.py` and
+  `sitesearch.py` (ported 2026-11-28, search-tools.md). On fresh drafts a few mechanical edits reach many near misses; on a long-worked source the one-edit
   neighbourhood is exhausted (300 near misses of score 1-10: 5 improved, none matched): it needs an idea, not compiles.
 - **Dead ends, do not repeat:** return types as a search space (654 sources: 5 improved by 1-2 words, none matched); setting every disputed callee
   declaration at once (22 of 122 worse); adding zero arguments where callers under-pass (6 improved, none matched); parameter counts from a callee's code
   (only a lower bound: matched sources pass fewer at 6.2% of calls); handing m2c those counts (worse drafts); real prototypes applied to Ghidra (register
   leaks rose); compiling callees first (SN 2.95.3); `.lreg`-style guesses without the dump.
-- **Twins:** a function equal to a matched one with call targets, `%hi`/`%lo` and immediates hidden gets its source with those swapped (`twins.py`; the
+- **Twins:** a function equal to a matched one with call targets, `%hi`/`%lo` and immediates hidden gets its source with those swapped (`twins.py`, local, not committed; the
   pool is nearly empty). **Split functions can never match:** a branch landing inside another function proves one function (`boundaries.py`,
   `config/matching/merges.tsv`); a near-miss score kept from the old size is meaningless once the size is corrected.
 - **Report progress in tiers** (`credit_audit.py`): 96.4% of matched functions are plain C or C with VU0 instructions that have no C form; the rest hold
@@ -160,7 +160,7 @@ another project and not measured here are marked *unverified*.
   `lui` with a `lwc1`: read the retail pair (`lui 0x2C` plus a negative lo half gives 0x2BF3F0), never the printed value. Three of six "wrong global" hints were wrong.
 - **An empty frame is a local.** A leaf whose whole frame is `addiu $sp,-0x10` and the restore, with no stack access, carries an unused `VECTOR local;`
   (all four open cases matched; the matched siblings do it). Check the saved-register count first: a frame 0x10 short can also be a sixth saved register
-  (WarpJtToSafePoint). `check_source.py` only flags the names scratch, junk, dummy, unused and spill.
+  (WarpJtToSafePoint). `check_source.py` then flagged only the names scratch, junk, dummy, unused and spill (it now flags every unused array or scalar local).
 - **What moved a large function** (LoadMovieCharacter 206 to 17, bevy_player_input_from_pad_cm 294 to 12): block-scope locals (GCC 2.95 shares stack slots
   between blocks); an empty class with a real constructor and destructor for an object whose special members read no field (1 byte, cannot reuse a slot); a union for
   a vtable-call output buffer so it shares a slot; `case 0: case 1:` labels for a table that starts at 0; an empty `case -1:` for retail's branch tree; real virtual

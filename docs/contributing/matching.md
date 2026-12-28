@@ -5,6 +5,9 @@ lever by lever: [levers.md](levers.md). Setup: [compiler-identification.md](../b
 [assembler.md](../build/assembler.md). Surprises that cost time: [lessons.md](lessons.md). Tools that search for the fix:
 [search-tools.md](search-tools.md).
 
+Every counted US function has matched since 2026-12-25. The near misses and walls below are dated records; the method still applies to
+a PAL difference, a `// steered:` match or a change to a matched source.
+
 ## The score
 
 `python3 scripts/matching/try.py <address> <file> [--lang c|c++]` compiles a source with the original compiler and assembler and
@@ -118,7 +121,7 @@ draft's recorded score can come from a wrong call: `try.py --record --replace-be
   `list_functions.py --status asm` (blockers are left out by default) is the open work. A first local-model run queued the `c` rows too
   and spent about an hour re-matching 173 functions that were already counted. `list_functions.py --limit` caps what it prints: pass a
   large `--limit` and write to a file, not a terminal.
-- **A local OpenAI-compatible model works as a worker.** `scripts/matching/agent_loop.py <address> --endpoint http://localhost:11234/v1
+- **A local OpenAI-compatible model works as a worker.** (The loop is a local tool, not committed.) `scripts/matching/agent_loop.py <address> --endpoint http://localhost:11234/v1
   --model <id> --tries 8` (key: `ROGUE_AGENT_KEY=local`), four at a time through `xargs -P 4`. An SDK-range function needs
   `TRY_ASSEMBLER=sony29` in the environment, otherwise the score is the default toolchain's and means nothing for it. Thinking mode
   makes a try several times slower; its `<think>` output is dropped by the loop.
@@ -151,7 +154,7 @@ Read from the RTL dumps (`-dl` local-alloc, `-dg` global-alloc, `-dG` GCSE) of f
   later, in a higher register than the short temporaries beside it. Retail's chain sits higher than ours: reuse one variable. Lower: split it into fresh ones.
 - **An insn's output takes the register of its first input that dies there.** Operand order is fixed before allocation (`fold` makes `1.0f < t ? 1.0f : t` a
   `MIN_EXPR` with the constant second). To keep a constant first, pass it through an inline helper: `static inline float GMin(float a, float b) { return a <? b; }`
-  (`GMax` in `src/cm/RecalcCmFrustrum__FP2CM.cpp`, `GClamp` in `src/font-break/SeekSpriteInstanceFraction.cpp`).
+  (`GMax` in `src/new_14d1d0/new_14d1d0_14d470.cpp`, `GClamp` in `include/fbsprite.h`).
 - **Global-alloc order is by priority**, exactly `floor_log2(refs) * refs / live length * 10000 * size` (`allocno_compare` in `global.c`, read from the
   reconstruction, [below](#reading-the-compilers-source-2026-12-11)); the lowest free register goes to the highest priority. A short-lived value
   that retail keeps in a lower register is usually read through an inline helper's return, which shortens its live range (`PostEpselLoad`: `GetSaveFloat`,
@@ -193,7 +196,7 @@ fewer, drops `zpr` to 5 references, or lengthens `zpr`'s life to 29 insns flips 
 (`data/matching/notes/170548.md`). A second, separate difference remains there: retail's loop top is `sll` before `addiu zpr+12` (reorg moves the `sll` into the
 `bnez` delay slot), ours the other way round.
 
-Where the walls are (2026-12-11, 153 soft `tie` rows of `function_status.tsv`): about 64 name a register choice, about 49 a scheduling or ordering choice, the rest a mix. The
+Where the walls were (2026-12-11, all matched since; 153 soft `tie` rows of `function_status.tsv`): about 64 name a register choice, about 49 a scheduling or ordering choice, the rest a mix. The
 register ones with a few words left and a priority in their reason are the ones to do the arithmetic on first: `0x14E328` (`pcm` and `icpr`, 15 against 16 refs),
 `0x17D6C8` (two hoisted `lui` constants), `0x12F2A8`, `0x1337D0` (a divide constant at 0.333) and `0x15FD68`.
 
@@ -205,14 +208,15 @@ What AGENTS.md allows and bans, in one place (the full list with reasons and dat
   without an unlocking finding, to be rewritten from the disassembly with shared types. It covers this pass only; the walled
   rule of AGENTS.md is otherwise unchanged, and so is every rule on what counts as a match.
 - **No inline asm in functions**, no register pins, no empty `asm` with clobbers, no dummy operands, no `"memory"` clobber to order blocks.
-  The one shared `Sqrt` helper (`sqrt.s`, early-clobber `=&f`) is the only asm.
+  Assembly lives in the shared helpers; the named exceptions, the `// steered:` tier included, are in AGENTS.md "Matching rules".
 - **`volatile`** only on a hardware register at a fixed address (0x10000000 and up), through a pointer to a register block (a DMA channel's),
   or on data shared with hardware, an interrupt handler or another thread (a library's semaphore ids and state flags, a field an interrupt
   handler sets), where retail's code reads and writes it as volatile (the rule of sly1-decomp). Outside the hardware range, mark the line
   `// volatile-ok: <reason>` and name the register block or the handler and its address; `record.py` accepts nothing else.
 - **A dead local** only as a type the original plausibly declared (retail's frame shows it); never a padding array or an invented field.
 - **A callee prototype** is read from the callee's own disassembly: no return type or argument it does not have.
-- **Game data** (a palette, a header read out of retail) is referenced with an `extern` at retail's address, never defined in source.
+- **Game data** is defined in C only typed and reproducing retail's bytes (`// data-ok:` past 64 words, exceptions.md); otherwise it is
+  referenced with an `extern` at retail's address.
 - **One assembler** (`tools/ps2eeas/Ps2EeAs-loop5.exe`: `ps2eeas` with its short-loop constant changed from 6 to 5, docs/build/assembler.md) and one flag set per source file; a function that only matches with something else stays in
   `nonmatching/`.
 - **A field that one function reads on an object whose class is a guess** stays out of the shared headers: the source keeps the shared base

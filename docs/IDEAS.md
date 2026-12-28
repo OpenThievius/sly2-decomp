@@ -1,5 +1,8 @@
 # Ideas to try
 
+Written while near misses were open; none is in US since 2026-12-25, so an open box now matters only for a `// steered:` match or a PAL
+difference.
+
 Things to try that come from the Sly 1 decomp's compiler notes and our own findings, written for our near misses. Each is a hypothesis, not a
 result: measure it (`scripts/matching/try.py`, `classify_diffs.py`, `regalloc.py`, `sched1.py`, `globalalloc.py`), then tick it, strike it, or
 move what you learned into [contributing/lessons.md](contributing/lessons.md). Mechanisms are in [toolchain/](toolchain/README.md); rules that limit

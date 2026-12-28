@@ -4,6 +4,9 @@ Tools that try many small source changes on a function that almost matches, and 
 scorer, so a search of thousands of candidates takes minutes. Run them with the repository's `.venv/bin/python` (they need `rabbitizer`
 and `pyelftools`); [matching.md](matching.md) explains the score and [lessons.md](lessons.md) what has and has not worked.
 
+No US function has been unmatched since 2026-12-25, so the `--batch` pools are empty; a tool still runs on one source. The counts below
+are dated measurements.
+
 | Tool | What it does | When |
 | :--- | :--- | :--- |
 | `scripts/matching/scorer.py` | Judges a source in process: registry, target words and symbols are read once, the compare runs in the calling thread, and every judged source is kept in `work/matching/scorecache/` (keyed by the source and a fingerprint of the compiler setup). `--bench ADDRESS SOURCE` compares with `try.py`. | Library for the others. About 50 compiles a second on 12 threads, twice `try.py`; a source judged before costs nothing. |
@@ -25,7 +28,7 @@ and `pyelftools`); [matching.md](matching.md) explains the score and [lessons.md
 | `callee_sigs.py arity` | Calls that pass fewer arguments than the callee reads (the callee's registers read before written). Matched sources are the control: 6.2% of calls there, 10.4% in unmatched ones. | A weak lead for "missing instruction" diffs. |
 
 `scripts/matching/classify_diffs.py` sorts the near misses by kind of difference (register, order, extra instructions, ...) and
-`scripts/matching/record_round.py` re-judges every source and updates the registry after any of these tools writes a source.
+`scripts/matching/record_round.py` (local, not committed) re-judges every source and updates the registry after any of these tools writes a source.
 
 ## m2c and VU0 code
 
@@ -133,7 +136,7 @@ make land            # record.py, make src, make elf (the byte gate), make repor
 make land FORCE=1    # the same, without the scan of the new matches for banned constructs
 ```
 
-`scripts/matching/record.py` judges every source in `data/matching/src/fn` (a `.c` file as C; `compile_unit.py` picks the compiler by address), registers the matches (SDK functions too) and scans each new match for what AGENTS.md bans: `volatile` on ordinary data (a pointer to a hardware register, an address from 0x10000000 up, is allowed), `register` pins, and any inline asm in a function (only the shared `sqrt.s` helper passes). It prints every hit as `review: file:line` and `make land` stops there before it builds anything; read the hits, fix the source or accept it, and run again (`FORCE=1` skips the scan). `python3 scripts/matching/record.py --dry-run` judges without changing the registry. The recipe stops at the first failing step, so a `PASS` from the byte gate is what the later reports are built on. Commit afterwards by file name: `git add src site nonmatching config docs`.
+`scripts/matching/record.py` judges every source in `data/matching/src/fn` (a `.c` file as C; `compile_unit.py` picks the compiler by address), registers the matches (SDK functions too) and scans each new match for what AGENTS.md bans: `volatile` on ordinary data (a pointer to a hardware register, an address from 0x10000000 up, is allowed), `register` pins, and any inline asm in a function (only the shared `sqrt.s` helper passes). It prints every hit as `review: file:line` and `make land` stops there before it builds anything; read the hits, fix the source or accept it, and run again (`FORCE=1` skips the scan). `python3 scripts/matching/record.py --dry-run` judges without changing the registry. The recipe stops at the first failing step, so a `PASS` from the byte gate is what the later reports are built on. Commit afterwards, staging files by name.
 
 
 Started through make, the long tools print a progress line to stderr (`[permute-stores] 12/70 17%  elapsed 41m02s  eta 3h20m  running 1FC270, 1B9CA0  last 1E64C8: 6 -> 5`: a line when a function finishes, at most one every five seconds, a heartbeat line every 15 seconds while none does, so a slow function does not leave the screen blank, and a `done` line; the workers report in whatever order they finish): `make` exports `PROGRESS=1`, `make rules PROGRESS=0` silences it. A tool run directly, by an agent or a script, prints exactly what it printed before (`scripts/matching/progress.py`): set `PROGRESS=1` yourself to get the lines there too. The tools with progress lines: `record.py`, `adopt.py`, `permute_stores.py`, `fix_stack.py`, `export_nonmatching.py`, `mutate.py --batch`, `neighborhood.py --batch` (its own per-function line gains the elapsed time and the estimate) and `harvest.py`.

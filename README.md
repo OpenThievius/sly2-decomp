@@ -51,8 +51,8 @@ listed: prototypes are out of scope ([AGENTS.md](AGENTS.md) "Nothing from the pr
 | Path | What |
 |---|---|
 | `src/` | matched C/C++ grouped by module: one function per file, or a whole source file proved from retail's constructor list ([src/README.md](src/README.md)) |
-| `nonmatching/` | the best source that compiles for each unmatched function: starting points that count as partial work in the report ([nonmatching/README.md](nonmatching/README.md)) |
-| `include/` | shared headers (`sly2.h`) and the assembler macros; shared types move here ([docs/PRESERVATION_AND_PORT.md](docs/PRESERVATION_AND_PORT.md)) |
+| `nonmatching/` | the best source that compiles for functions without a match; today only permanent blockers, outside the count ([nonmatching/README.md](nonmatching/README.md)) |
+| `include/` | shared headers and the assembler macros; shared types move here ([docs/PRESERVATION_AND_PORT.md](docs/PRESERVATION_AND_PORT.md)) |
 | `config/` | the Splat configuration and the US retail layout, and `config/eu/`, the PAL pairing and check results ([config/README.md](config/README.md)) |
 | `scripts/build/` | the image pipeline: split, link, pack, objdiff |
 | `scripts/names/`, `scripts/ghidra/` | name recovery: the Sly 1 code matcher, headless Ghidra scripts |
