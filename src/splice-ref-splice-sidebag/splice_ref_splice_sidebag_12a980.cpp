@@ -20,8 +20,14 @@ extern "C" void CRef_Destruct(CRef *r);
 
 extern "C" void UnlinkVarbNode(VARB *v);
 
-extern "C" CRef *CSidebag_RefAddBinding(CRef *pref, SIDEBAG *powner, int symid, CRef *pvalue)
+#ifdef __mips__
+extern "C" CRef CSidebag_RefAddBinding(SIDEBAG *powner, int symid, CRef *pvalue) return ref;
 {
+#else
+extern "C" CRef CSidebag_RefAddBinding(SIDEBAG *powner, int symid, CRef *pvalue)
+{
+    CRef ref;
+#endif
     VARBHANDLE varb;
     VARB **pvarbHead = &powner->pvarb;
     func_00257430(&varb, (VARB *)PvarbNew());
@@ -29,7 +35,7 @@ extern "C" CRef *CSidebag_RefAddBinding(CRef *pref, SIDEBAG *powner, int symid, 
     varb.p->ref = *pvalue;
     VarbPtr_Assign(&varb.p->pvarbNext, *pvarbHead);
     VarbPtr_Assign(pvarbHead, varb.p);
-    pref->SetTag(TAGK_Void);
+    ref.SetTag(TAGK_Void);
     VARB *held = varb.p;
     if (held && --held->node.cref == 0) {
         VarbPtr_Destructor(&held->pvarbNext, 2);
@@ -37,7 +43,9 @@ extern "C" CRef *CSidebag_RefAddBinding(CRef *pref, SIDEBAG *powner, int symid, 
         UnlinkVarbNode(held);
         FreeSlotheapPv(&g_slotheapVarb, held);
     }
-    return pref;
+#ifndef __mips__
+    return ref;
+#endif
 }
 
 extern "C" CRef CSidebag_RefSetBinding(SIDEBAG *psidebag, int symid, CRef *pvalue)

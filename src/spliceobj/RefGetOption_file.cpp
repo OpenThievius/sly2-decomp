@@ -39,46 +39,41 @@ extern "C" CRef RefGetOption(BASIC *pbasic, int optid)
     }
 }
 
-extern "C" void CSidebag_RefSetBinding(CRef *, CSidebag *, s32, CRef *);
+extern "C" CRef CSidebag_RefSetBinding(CSidebag *psidebag, int symid, CRef *pvalue);
 
 extern "C" s32 PeopidFind__FP5BASICi_200C28(BASIC *, s32);
 
-extern "C" void RefSetPeopid(CRef *, BASIC *, s32, CRef *);
+extern "C" CRef RefSetPeopid(BASIC *pbasic, EOPID *peopid, CRef *pref);
 
-extern "C" CRef *RefSetOption__FP5BASICiP4CRef(CRef *prefResult, BASIC *pbasic, s32 optid, CRef *pref) {
+extern "C" CRef RefSetOption__FP5BASICiP4CRef(BASIC *pbasic, s32 optid, CRef *pref) {
     if (optid < 0x4D1) {
-        RefSetPeopid(prefResult, pbasic, PeopidFind__FP5BASICi_200C28(pbasic, optid), pref);
+        return RefSetPeopid(pbasic, (EOPID *)PeopidFind__FP5BASICi_200C28(pbasic, optid), pref);
     } else {
-        CSidebag_RefSetBinding(prefResult, pbasic->psidebag, optid, pref);
+        return CSidebag_RefSetBinding(pbasic->psidebag, optid, pref);
     }
-    return prefResult;
 }
 
 extern "C" {
-CRef *CSidebag_RefAddBinding(CRef *, CSidebag *, s32, CRef *);
+CRef CSidebag_RefAddBinding(CSidebag *, s32, CRef *);
 
 void EnsureBasicSidebag(BASIC *);
 
-CRef *RefAddOption__FP5BASICiP4CRef(CRef *prefResult, BASIC *pbasic, s32 optid, CRef *pref) {
+CRef RefAddOption__FP5BASICiP4CRef(BASIC *pbasic, s32 optid, CRef *pref) {
     EnsureBasicSidebag(pbasic);
-    CSidebag_RefAddBinding(prefResult, pbasic->psidebag, optid, pref);
-    return prefResult;
+    return CSidebag_RefAddBinding(pbasic->psidebag, optid, pref);
 }
 }
 
 extern "C" {
-void CSidebag_RefSetBinding(CRef *, CSidebag *, s32, CRef *);
-
 s32 FFindBinding__8CSidebagiP4CRef_200D10(CSidebag *, s32, s32);
 
-CRef *RefEnsureOption__FP5BASICiP4CRef(CRef *prefResult, BASIC *pbasic, s32 optid, CRef *pref) {
+CRef RefEnsureOption__FP5BASICiP4CRef(BASIC *pbasic, s32 optid, CRef *pref) {
     EnsureBasicSidebag(pbasic);
     if (FFindBinding__8CSidebagiP4CRef_200D10(pbasic->psidebag, optid, 0) != 0) {
-        CSidebag_RefSetBinding(prefResult, pbasic->psidebag, optid, pref);
+        return CSidebag_RefSetBinding(pbasic->psidebag, optid, pref);
     } else {
-        CSidebag_RefAddBinding(prefResult, pbasic->psidebag, optid, pref);
+        return CSidebag_RefAddBinding(pbasic->psidebag, optid, pref);
     }
-    return prefResult;
 }
 }
 
