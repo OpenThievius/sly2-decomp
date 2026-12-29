@@ -54,9 +54,15 @@ def table(symbol):
     return None
 
 
+def current_name(address):
+    """The name a global has now: the one config/names/own_renames.tsv gave it, else its address name."""
+    renamed = {value: name for name, value in tables.renamed_globals().items()}
+    return renamed.get(address, f'D_{address:08X}')
+
+
 def build():
     names = manifest()
-    base = table('D_002D3540')
+    base = table(current_name(0x2D3540))  # LO's own table
     rows = []
     for cid, (last, size, factory) in sorted(records().items()):
         path = names.get(factory)
@@ -66,7 +72,7 @@ def build():
                 text = handle.read()
             text = re.sub(r'#ifndef __mips__.*?#endif', '', text, flags=re.S)  # a host branch is not retail's shape
             text = re.sub(r'#else.*?#endif', '', text, flags=re.S)
-            stored = re.search(r'(D_[0-9A-Fa-f]{8})', text)
+            stored = re.search(r'\b(g_vtable\w+|D_[0-9A-Fa-f]{8})\b', text)
             vtable = stored.group(1) if stored else ''
             calls = len(re.findall(r'\b[A-Za-z_]\w*\s*\(', text)) - len(re.findall(r'__builtin_new\s*\(', text)) - 1
             shape = 'plain' if calls <= 2 and stored else 'chain'
