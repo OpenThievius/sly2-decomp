@@ -1458,6 +1458,79 @@ static inline int MaxInt3(int first, int second, int third)
 
 #define CVTX_BATCH 0x27
 
+static inline void ReadGlobWeights(GLOBRECBITS *pglob, GLOBENTRYBITS *pglobi, BufferedStream *pbis)
+{
+    pglob->cweight = pbis->ReadU8();
+    pglobi->aweight = (GLOBWEIGHT *)PvAllocSwClearReq(pglob->cweight * sizeof(GLOBWEIGHT));
+    for (int iweight = 0; iweight < pglob->cweight; iweight++) {
+        GLOBWEIGHT *pweight = &pglobi->aweight[iweight];
+        pweight->oid = pbis->ReadS32();
+        pweight->ref = pbis->ReadS16();
+    }
+}
+
+static inline void ReadGlobFog(GLOBRECBITS *pglob, FOGDESC &fog, BufferedStream *pbis)
+{
+    fog.ifog = pbis->ReadS8();
+    if (fog.ifog != -1) {
+        ReadBufferedQuadratic(pbis, &fog.quadratic0);
+        ReadBufferedRange(pbis, fog.range);
+        pbis->ReadVector3((VECTOR *)fog.vec);
+        fog.quadratic1 *= 1.0f / 127.0f;
+        fog.quadratic2 *= 1.0f / (127.0f * 127.0f);
+        fog.fOwnsDma = pglob->grf & GLOBREC_OWNS_DMA;
+    }
+}
+
+static inline void CallSubmeshMicrocode(GLOBRECBITS *pglob, int isubglob, int ism, int fNoMat, VIFS &vifs)
+{
+    if (ism == 0) {
+        AddVifMscal__4VIFSPv(&vifs, VU1_START_0);
+        if (pglob->c0 == 0xB || pglob->c0 == 0xD) {
+            AddVifMscal__4VIFSPv(&vifs, D_00003628);
+        } else {
+            char *pmscal;
+            switch (isubglob) {
+            case 0:
+                pmscal = fNoMat ? D_00002E20 : D_00002EF8;
+                break;
+            case 1:
+                pmscal = fNoMat ? D_00002E68 : D_00002F80;
+                break;
+            default:
+                pmscal = fNoMat ? D_00002EB0 : D_00002FC8;
+                break;
+            }
+            AddVifMscal__4VIFSPv(&vifs, pmscal);
+        }
+    } else if (pglob->c0 == 0xB || pglob->c0 == 0xD) {
+        AddVifMscal__4VIFSPv(&vifs, D_000037A8);
+    } else {
+        AddVifMscal__4VIFSPv(&vifs, fNoMat ? D_00002EE8 : D_00003358);
+    }
+}
+
+static inline void CallGlobMicrocode(GLOBRECBITS *pglob, int isubglob, VIFS &vifs)
+{
+    if (pglob->c0 == 0xB || pglob->c0 == 0xD) {
+        AddVifMscal__4VIFSPv(&vifs, D_00003628);
+        AddVifMscal__4VIFSPv(&vifs, D_000037A8);
+    } else {
+        switch (isubglob) {
+        case 0:
+            AddVifMscal__4VIFSPv(&vifs, D_00002EF8);
+            break;
+        case 1:
+            AddVifMscal__4VIFSPv(&vifs, D_00002F80);
+            break;
+        default:
+            AddVifMscal__4VIFSPv(&vifs, D_00002FC8);
+            break;
+        }
+        AddVifMscal__4VIFSPv(&vifs, D_00003358);
+    }
+}
+
 extern "C" void LoadGlobFromBrx(GLOBSETEXT *const pglobset, GLOBRECBITS *pglob, GLOBENTRYBITS *pglobi, GLOBLOADINFO *pload, SUBGLOB *psubglob, int cinstance, BufferedStream *pbis)
 {
     pglob->grf = pbis->ReadU8();
@@ -1500,13 +1573,7 @@ extern "C" void LoadGlobFromBrx(GLOBSETEXT *const pglobset, GLOBRECBITS *pglob, 
     UnpackHelper__4VIFS3UPKiiPiPPUi(&vifs, UPK_V4_32, 1, 9, 0, &pfgfn);
     BuildCmFgfn__FP2CMfP4FGFN(&g_cm, pload->sFog, pfgfn);
 
-    pglob->cweight = pbis->ReadU8();
-    pglobi->aweight = (GLOBWEIGHT *)PvAllocSwClearReq(pglob->cweight * sizeof(GLOBWEIGHT));
-    for (int iweight = 0; iweight < pglob->cweight; iweight++) {
-        GLOBWEIGHT *pweight = &pglobi->aweight[iweight];
-        pweight->oid = pbis->ReadS32();
-        pweight->ref = pbis->ReadS16();
-    }
+    ReadGlobWeights(pglob, pglobi, pbis);
 
     int cqw = (pglob->grf & GLOBREC_OWNS_DMA) ? 0x21 : 0x15;
     if (pglob->cweight != 0) {
@@ -1515,15 +1582,7 @@ extern "C" void LoadGlobFromBrx(GLOBSETEXT *const pglobset, GLOBRECBITS *pglob, 
     }
 
     FOGDESC fog;
-    fog.ifog = pbis->ReadS8();
-    if (fog.ifog != -1) {
-        ReadBufferedQuadratic(pbis, &fog.quadratic0);
-        ReadBufferedRange(pbis, fog.range);
-        pbis->ReadVector3((VECTOR *)fog.vec);
-        fog.quadratic1 *= 1.0f / 127.0f;
-        fog.quadratic2 *= 1.0f / (127.0f * 127.0f);
-        fog.fOwnsDma = pglob->grf & GLOBREC_OWNS_DMA;
-    }
+    ReadGlobFog(pglob, fog, pbis);
 
     COLORMAP *pcolormap = func_0016C8E0_16A000(pglobset, pbis);
 
@@ -1985,52 +2044,13 @@ extern "C" void LoadGlobFromBrx(GLOBSETEXT *const pglobset, GLOBRECBITS *pglob, 
             pipos += psm->cvtx;
 
             if (!fAll) {
-                if (ism == 0) {
-                    AddVifMscal__4VIFSPv(&vifs, VU1_START_0);
-                    if (pglob->c0 == 0xB || pglob->c0 == 0xD) {
-                        AddVifMscal__4VIFSPv(&vifs, D_00003628);
-                    } else {
-                        char *pmscal;
-                        switch (isubglob) {
-                        case 0:
-                            pmscal = fNoMat ? D_00002E20 : D_00002EF8;
-                            break;
-                        case 1:
-                            pmscal = fNoMat ? D_00002E68 : D_00002F80;
-                            break;
-                        default:
-                            pmscal = fNoMat ? D_00002EB0 : D_00002FC8;
-                            break;
-                        }
-                        AddVifMscal__4VIFSPv(&vifs, pmscal);
-                    }
-                } else if (pglob->c0 == 0xB || pglob->c0 == 0xD) {
-                    AddVifMscal__4VIFSPv(&vifs, D_000037A8);
-                } else {
-                    AddVifMscal__4VIFSPv(&vifs, fNoMat ? D_00002EE8 : D_00003358);
-                }
+                CallSubmeshMicrocode(pglob, isubglob, ism, fNoMat, vifs);
             }
         }
 
         if (fAll) {
             AddVifMscal__4VIFSPv(&vifs, VU1_START_0);
-            if (pglob->c0 == 0xB || pglob->c0 == 0xD) {
-                AddVifMscal__4VIFSPv(&vifs, D_00003628);
-                AddVifMscal__4VIFSPv(&vifs, D_000037A8);
-            } else {
-                switch (isubglob) {
-                case 0:
-                    AddVifMscal__4VIFSPv(&vifs, D_00002EF8);
-                    break;
-                case 1:
-                    AddVifMscal__4VIFSPv(&vifs, D_00002F80);
-                    break;
-                default:
-                    AddVifMscal__4VIFSPv(&vifs, D_00002FC8);
-                    break;
-                }
-                AddVifMscal__4VIFSPv(&vifs, D_00003358);
-            }
+            CallGlobMicrocode(pglob, isubglob, vifs);
         }
 
         if (avtxref != 0) {

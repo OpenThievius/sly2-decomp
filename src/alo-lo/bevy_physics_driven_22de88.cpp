@@ -194,6 +194,40 @@ static inline void ClearGrf(ALO *palo, u32 grf)
         palo->grfSw = word & ~grf;
 }
 
+static inline void StepXfAngle(XF *pxf, int &fRest)
+{
+    if (pxf->dof == 6) {
+        fRest = 0;
+        float *prad = (float *)&pxf->field_0xE0;
+        *prad = RadNormalize__Ff(*prad + g_2dded0.dt * *(float *)&pxf->velGoal);
+        SetRotation(pxf->mat, LoadRotateMatrixRad(pxf->posGoal, *prad));
+        pxf->generation = Bump(&g_sw);
+    }
+}
+
+static inline void SpringXfPosition(ALO *palo, XF *pxf)
+{
+    QW goal = GoalNow(pxf).m_q;
+    QW velocityGoal = GoalVelocityOf(pxf);
+    float dt = g_2dded0.dt;
+    QW velocity = pxf->vel;
+    QW offset = VectorSub(goal, pxf->mat.row[3]);
+    float uOffset = pxf->limitLo * D_002C4624;
+    float uRate = pxf->limitHi * D_002C4628;
+    QW dv = VectorSub(velocityGoal, velocity);
+    QW accel = BlendX(VectorHolderFromFloat(uOffset).m_q, offset, VectorHolderFromFloat(uRate).m_q, dv);
+    QW velocityNew = AddScaled(velocity, VectorHolderFromFloat(dt).m_q, accel);
+    int fSettled = pxf->sub == 2 && LaneXMoved(DotProduct(velocityNew, velocityNew)) < 25.0f && LaneXMoved(DotProduct(offset, offset)) < 4.0f;
+    if (fSettled) {
+        velocityNew = VectorZero();
+        SetXfKind(palo, pxf, 19);
+    }
+    QW pos = pxf->mat.row[3];
+    QW half = Scale(dt * 0.5f);
+    SetPosition(pxf->mat, ScaleAddTwoX(pos, velocity, half, velocityNew, half));
+    pxf->vel = velocityNew;
+}
+
 /* ProjectAloTransform: advances every transform of an object by one frame, by its kind, then its world matrix */
 extern "C" void bevy_physics_driven_22de88(ALO *palo)
 {
@@ -260,13 +294,7 @@ extern "C" void bevy_physics_driven_22de88(ALO *palo)
             break;
         case 20:
             // field_0xE0 holds the angle, velGoal its rate and posGoal the axis
-            if (pxf->dof == 6) {
-                fRest = 0;
-                float *prad = (float *)&pxf->field_0xE0;
-                *prad = RadNormalize__Ff(*prad + g_2dded0.dt * *(float *)&pxf->velGoal);
-                SetRotation(pxf->mat, LoadRotateMatrixRad(pxf->posGoal, *prad));
-                pxf->generation = Bump(&g_sw);
-            }
+            StepXfAngle(pxf, fRest);
             break;
         case 4:
             pxf->mat.mat[3][0] = -pxf->pxfSource->mat.mat[3][0];
@@ -500,25 +528,7 @@ extern "C" void bevy_physics_driven_22de88(ALO *palo)
         case 18:
             switch (pxf->dof) {
             case 1: {
-                QW goal = GoalNow(pxf).m_q;
-                QW velocityGoal = GoalVelocityOf(pxf);
-                float dt = g_2dded0.dt;
-                QW velocity = pxf->vel;
-                QW offset = VectorSub(goal, pxf->mat.row[3]);
-                float uOffset = pxf->limitLo * D_002C4624;
-                float uRate = pxf->limitHi * D_002C4628;
-                QW dv = VectorSub(velocityGoal, velocity);
-                QW accel = BlendX(VectorHolderFromFloat(uOffset).m_q, offset, VectorHolderFromFloat(uRate).m_q, dv);
-                QW velocityNew = AddScaled(velocity, VectorHolderFromFloat(dt).m_q, accel);
-                int fSettled = pxf->sub == 2 && LaneXMoved(DotProduct(velocityNew, velocityNew)) < 25.0f && LaneXMoved(DotProduct(offset, offset)) < 4.0f;
-                if (fSettled) {
-                    velocityNew = VectorZero();
-                    SetXfKind(palo, pxf, 19);
-                }
-                QW pos = pxf->mat.row[3];
-                QW half = Scale(dt * 0.5f);
-                SetPosition(pxf->mat, ScaleAddTwoX(pos, velocity, half, velocityNew, half));
-                pxf->vel = velocityNew;
+                SpringXfPosition(palo, pxf);
                 break;
             }
             case 6: {

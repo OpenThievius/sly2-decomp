@@ -1147,15 +1147,8 @@ static inline float NormalizeVectorDirect(QW *pvec, const QW *pvecDefault)
     return LaneXMoved(length);
 }
 
-void bevy_player_p18_gadget_glide_steer(JMPSTEER *pjmp)
+static inline void UpdateGlideStick(JMPSTEER *pjmp, JOY *pjoy)
 {
-    VECTORQUAD posJt;
-    VECTORQUAD velJt;
-    VECTORQUAD posTarget;
-    float dt, score, uSegment, sSegment, uSegmentLand, sSegmentLand, radTargetYaw;
-    JOY *pjoy = pjmp->pjt->pjoy;
-    MEMBER *pmember;
-
     switch (pjmp->stick) {
     case 0:
         if (pjoy->uStick > 0.9f) {
@@ -1178,6 +1171,59 @@ void bevy_player_p18_gadget_glide_steer(JMPSTEER *pjmp)
             pjmp->fTapped = 1;
         break;
     }
+}
+
+static inline void SteerParaglide(JMPSTEER *pjmp, JOY *pjoy, float &radTarget)
+{
+    float sinStick, cosStick;
+    float radYaw = RadYawSo((struct SOVIEW *)pjmp->pjt);
+    ComputeSinCos(RadNormalize__Ff(pjoy->radStick - radYaw), &sinStick, &cosStick);
+    float forward = cosStick * pjoy->uStick;
+    float side = sinStick * pjoy->uStick;
+    float uBlend = (forward + 1.0f) * 0.5f;
+    if (pjmp->ptnGlide) {
+        float *pg = (float *)pjmp->ptnGlide->pstep;
+        pg[1] = GSmooth__FfffP3SMPPf(pg[1], GLerpLm((LM *)D_002BF798, uBlend), g_2dded0.dt, &D_002BF860, 0);
+    }
+    radTarget = radYaw + GLerpLm(&g_lmJmpGlideRadRate, uBlend) * side * g_2dded0.dt;
+    pjmp->dxGlide = GLerpLm(&g_lmJmpGlideDx, uBlend);
+    pjmp->dzGlide = GLerpLm(&g_lmJmpGlideDz, uBlend);
+    pjmp->uIdle = 1.0f - pjoy->uStick;
+    if (pjoy->uStick != 0.0f) {
+        float scale = pjoy->uStick / (__builtin_fabsf(side) + __builtin_fabsf(forward));
+        if (side < 0.0f) {
+            pjmp->uLeft = 0.0f;
+            pjmp->uRight = -side * scale;
+        } else {
+            pjmp->uRight = 0.0f;
+            pjmp->uLeft = side * scale;
+        }
+        if (forward > 0.0f) {
+            pjmp->uBack = 0.0f;
+            pjmp->uForward = forward * scale;
+        } else {
+            pjmp->uForward = 0.0f;
+            pjmp->uBack = -forward * scale;
+        }
+    } else {
+        pjmp->uLeft = 0.0f;
+        pjmp->uRight = 0.0f;
+        pjmp->uForward = 0.0f;
+        pjmp->uBack = 0.0f;
+    }
+    ReblendAsegbl((ASEGBL *)pjmp->pasegbl);
+}
+
+void bevy_player_p18_gadget_glide_steer(JMPSTEER *pjmp)
+{
+    VECTORQUAD posJt;
+    VECTORQUAD velJt;
+    VECTORQUAD posTarget;
+    float dt, score, uSegment, sSegment, uSegmentLand, sSegmentLand, radTargetYaw;
+    JOY *pjoy = pjmp->pjt->pjoy;
+    MEMBER *pmember;
+
+    UpdateGlideStick(pjmp, pjoy);
 
     posJt.q = PosLoWorld(pjmp->pjt);
     velJt.q = pjmp->pjt->GetVelocityVec();
@@ -1361,43 +1407,7 @@ void bevy_player_p18_gadget_glide_steer(JMPSTEER *pjmp)
     case 17: case 19:
         break;
     case 20: {
-        float sinStick, cosStick;
-        float radYaw = RadYawSo((struct SOVIEW *)pjmp->pjt);
-        ComputeSinCos(RadNormalize__Ff(pjoy->radStick - radYaw), &sinStick, &cosStick);
-        float forward = cosStick * pjoy->uStick;
-        float side = sinStick * pjoy->uStick;
-        float uBlend = (forward + 1.0f) * 0.5f;
-        if (pjmp->ptnGlide) {
-            float *pg = (float *)pjmp->ptnGlide->pstep;
-            pg[1] = GSmooth__FfffP3SMPPf(pg[1], GLerpLm((LM *)D_002BF798, uBlend), g_2dded0.dt, &D_002BF860, 0);
-        }
-        radTarget = radYaw + GLerpLm(&g_lmJmpGlideRadRate, uBlend) * side * g_2dded0.dt;
-        pjmp->dxGlide = GLerpLm(&g_lmJmpGlideDx, uBlend);
-        pjmp->dzGlide = GLerpLm(&g_lmJmpGlideDz, uBlend);
-        pjmp->uIdle = 1.0f - pjoy->uStick;
-        if (pjoy->uStick != 0.0f) {
-            float scale = pjoy->uStick / (__builtin_fabsf(side) + __builtin_fabsf(forward));
-            if (side < 0.0f) {
-                pjmp->uLeft = 0.0f;
-                pjmp->uRight = -side * scale;
-            } else {
-                pjmp->uRight = 0.0f;
-                pjmp->uLeft = side * scale;
-            }
-            if (forward > 0.0f) {
-                pjmp->uBack = 0.0f;
-                pjmp->uForward = forward * scale;
-            } else {
-                pjmp->uForward = 0.0f;
-                pjmp->uBack = -forward * scale;
-            }
-        } else {
-            pjmp->uLeft = 0.0f;
-            pjmp->uRight = 0.0f;
-            pjmp->uForward = 0.0f;
-            pjmp->uBack = 0.0f;
-        }
-        ReblendAsegbl((ASEGBL *)pjmp->pasegbl);
+        SteerParaglide(pjmp, pjoy, radTarget);
         break;
     }
     case 14: case 15: {

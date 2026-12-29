@@ -145,6 +145,16 @@ static inline float PushFraction(TN *ptn, float dtCut, float dtManual)
     return 0.0f;
 }
 
+static inline void SpringCptnDistance(CPTN *pcptn, float &radEye, float &panLook)
+{
+    float gDamp = pcptn->ptnfn->gDamp * g_rCameraDampScale * g_2dded0.dt + 1.0f;
+    float gSpring = pcptn->ptnfn->gSpring * g_rCameraSpringScale * g_2dded0.dt;
+    pcptn->vrad = gDamp * pcptn->vrad + (radEye - pcptn->rad) * gSpring;
+    radEye = pcptn->rad + pcptn->vrad * g_2dded0.dt;
+    pcptn->vtilt = gDamp * pcptn->vtilt + (panLook - pcptn->dradSpring) * gSpring;
+    panLook = pcptn->dradSpring + pcptn->vtilt * g_2dded0.dt;
+}
+
 /* The tunnel policy's update: places the camera on its sphere about the focus. It takes the pan and tilt of the tunnel's forward or
    reverse view, or runs free: turned by the right stick, or by the focus's motion and drawn toward a view, which it takes once it
    reaches it. Then it eases the radius and offsets, clips the eye against the world and sets the camera's look. */
@@ -509,12 +519,7 @@ done:
     if (g_cm.fCut) {
         pcptn->vrad = pcptn->vtilt = 0.0f;
     } else {
-        float gDamp = pcptn->ptnfn->gDamp * g_rCameraDampScale * g_2dded0.dt + 1.0f;
-        float gSpring = pcptn->ptnfn->gSpring * g_rCameraSpringScale * g_2dded0.dt;
-        pcptn->vrad = gDamp * pcptn->vrad + (radEye - pcptn->rad) * gSpring;
-        radEye = pcptn->rad + pcptn->vrad * g_2dded0.dt;
-        pcptn->vtilt = gDamp * pcptn->vtilt + (panLook - pcptn->dradSpring) * gSpring;
-        panLook = pcptn->dradSpring + pcptn->vtilt * g_2dded0.dt;
+        SpringCptnDistance(pcptn, radEye, panLook);
     }
     dposT.q = ComputeDirectionFromAngles(panEye, tiltEye, radEye);
     posT.q = VectorAdd(posTarget.q, dposT.q);

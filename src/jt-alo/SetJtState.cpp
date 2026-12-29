@@ -126,10 +126,244 @@ static inline void ClearVectorXyz(QW *pqw)
     pv->x = 0.0f;
 }
 
+static inline void LatchJtcsObject(SLY *psly)
+{
+    switch (psly->jts) {
+    case 3:
+    case 0x16:
+        psly->field_0x37C = psly->ploJtcs;
+        break;
+    case 8:
+        psly->field_0x37C = psly->field_0xF5C;
+        break;
+    case 0x15:
+        psly->field_0x37C = psly->field_0x1F18;
+        break;
+    default:
+        psly->field_0x37C = 0;
+        break;
+    }
+}
+
+static inline void PlayJtFallEndEffects(SLY *psly, int jtsNew)
+{
+    LO *pexpl;
+    if (psly->field_0x108C == 0) {
+        pexpl = 0;
+        switch (jtsNew) {
+        case 7:
+            switch (psly->attachKind) {
+            case 1:
+                break;
+            case 3:
+            case 4:
+                pexpl = psly->field_0x1AAC;
+                break;
+            default:
+                pexpl = psly->field_0x1AA8;
+                break;
+            }
+            break;
+        case 0:
+        case 1:
+        case 5:
+        case 9:
+        case 0x18:
+            pexpl = psly->field_0x1AA8;
+            break;
+        }
+        if (pexpl != 0) {
+            pexpl->Add();
+            SendEmptyMessage((EXPL *)pexpl);
+            pexpl->Remove();
+        }
+    }
+}
+
+static inline void LeaveJtHang(SLY *psly)
+{
+    psly->ploJtcs->HandleSpliceEvent(6, 0, 0, 0, 0);
+    UnsubscribeLoObject(psly->ploJtcs, psly);
+    SetJtJtcs(psly, -1);
+    RemoveXfAct(psly, psly->pxfCane, psly->field_0x1A00);
+    XA *pxa = (XA *)psly->phangbody;
+    if (pxa != 0) {
+        RemoveSoXa(psly->phangbody->pso, pxa);
+        FreeSwXaList(&g_sw, (XA *)psly->phangbody);
+        psly->phangbody = 0;
+    }
+    SetJtOverrideTn(psly, 0);
+}
+
+static inline void LeaveJtGroundState(SLY *psly, int jtbsNew)
+{
+    SetXfKind(psly, psly->pxfLinear, 2);
+    SetXfKind(psly, psly->pxfAngular, 2);
+    switch (psly->jtcs) {
+    case 6:
+        SetJtJtcs(psly, 4);
+        break;
+    case 7:
+        SetJtJtcs(psly, 5);
+        break;
+    case 8:
+    case 9:
+        SetJtJtcs(psly, -1);
+        break;
+    case 0xC:
+        if (jtbsNew != 6) {
+            SetJtJtcs(psly, 0xE);
+        }
+        break;
+    case 0xD:
+        if (jtbsNew != 7) {
+            SetJtJtcs(psly, 0xF);
+        }
+        break;
+    }
+    ScheduleJtGlance(psly);
+}
+
+static inline void LeaveJtState(SLY *psly, int jtsNew, int jtbsNew)
+{
+    switch (psly->jts) {
+    case 2: {
+        switch (jtsNew) {
+        case 3:
+        case 8:
+        case 0x12:
+            break;
+        case 7:
+            if (psly->attachKind == 1) {
+                break;
+            }
+        default: {
+            void *pemitter = NewEmitter(0x3D);
+            SetEmitterUnpositioned((AMB *)pemitter, psly);
+            SetAmbVolume((AMB *)pemitter, 0.7f);
+            SetAmbRange((AMB *)pemitter, 500.0f, 1000.0f);
+            break;
+        }
+        }
+        if (psly->jtcs == 0 && jtsNew != 8 && jtsNew != 3 && jtsNew != 0x16) {
+            SetJtJtcs(psly, -1);
+        }
+        PlayJtFallEndEffects(psly, jtsNew);
+        SetJmpBodyState((JMP *)psly->PvJmp(), -1, 0);
+        break;
+    }
+    case 3: {
+        LeaveJtHang(psly);
+        break;
+    }
+    case 8: {
+        SetJtPipeState((JTPIPE *)psly->PvPipe(), JTPIPES_Nil);
+        int jtcs = -1;
+        if (jtsNew == 2 && psly->apasegHide[1] != 0) {
+            jtcs = 0xB;
+        }
+        SetJtJtcs(psly, jtcs);
+        break;
+    }
+    case 7:
+        SetAttachSubstate((ATTACH *)psly->PvAttach(), -1);
+        break;
+    case 4:
+        SetJtZapState((JTZAP *)psly->PvZap(), -1);
+        break;
+    case 0x17:
+        CarryThrow_SetState((CARRYTHROW *)psly->PvCarry(), CARRYTHROWS_Nil);
+        break;
+    case 6:
+        bevy_player_p25_1375d0((ORBIT *)psly->PvPart1FF0(), -1);
+        break;
+    case 9:
+        psly->ptarget = 0;
+        ShowSoGeom(psly, psly->field_0x1A90);
+        break;
+    case 0:
+        LeaveJtGroundState(psly, jtbsNew);
+        break;
+    case 0xB:
+        psly->fFocusBusy &= ~2;
+        break;
+    case 1:
+    case 10:
+    case 12: {
+        ASEGA *pasega = (ASEGA *)psly->field_0x1030;
+        psly->uPhase = pasega->tLocal / pasega->paseg->tLength;
+        break;
+    }
+    case 0x10:
+        if (psly->field_0x1030 != 0 && !FAsegaGone((ASEGA *)psly->field_0x1030)) {
+            NotifyGuardDropped(psly->field_0x10DC);
+        }
+        psly->field_0x1D2C = 0;
+        psly->fFocusBusy &= ~4;
+        break;
+    case 0x12:
+    case 0x13:
+    case 0x14:
+        SetXfKind(psly, psly->pxfLinear, 2);
+        SetXfKind(psly, psly->pxfAngular, 2);
+        break;
+    case 0x15:
+        SetSoCnstrForce(psly, 0);
+        psly->field_0x1F18->HandleSpliceEvent(6, 0, 0, 0, 0);
+        if (psly->ptn == ((SPIREOBJ *)psly->field_0x1F18)->ptn) {
+            SetJtOverrideTn(psly, 0);
+        }
+        psly->field_0x1F18 = 0;
+        break;
+    case 0x16:
+        SetSoCnstrForce(psly, 0);
+        psly->ploJtcs->HandleSpliceEvent(6, 0, 0, 0, 0);
+        UnsubscribeLoObject(psly->ploJtcs, psly);
+        psly->ploJtcs = 0;
+        SetJtOverrideTn(psly, 0);
+        break;
+    case 0x11:
+        psly->field_0x1D30 = 0;
+        bevy_camera_follow_activity(&g_jobmgr, 0x38, psly);
+        break;
+    case 0x18:
+        psly->field_0x200 = 1.0f;
+        psly->pjoy->radStick = psly->radHeading;
+        break;
+    case 0xD:
+        psly->ptarget = 0;
+        break;
+    }
+}
+
+static inline void RetractJtAnimation(SLY *psly)
+{
+    if (psly->field_0x1030 != 0) {
+        RetractAsega((LO *)psly->field_0x1030);
+        ((LO *)psly->field_0x1030)->Slot2();
+        psly->field_0x1030 = 0;
+    } else if (psly->field_0x1034 != 0) {
+        RetractSma((LO *)psly->field_0x1034);
+        ((LO *)psly->field_0x1034)->Slot2();
+        psly->field_0x1034 = 0;
+    }
+}
+
+static inline void ApplyJtAnimation(SLY *psly, ASEG *paseg, SM *psm, float t, float svt, int grfapl, int oid, int grfsmt)
+{
+    if (paseg != 0) {
+        ApplyAseg(paseg, psly, t, svt, grfapl, &psly->field_0x1030);
+        ((LO *)psly->field_0x1030)->OnAdd();
+    } else if (psm != 0) {
+        LO *psma = PsmaApplySmEx(psm, psly, oid, grfapl, grfsmt);
+        psly->field_0x1034 = psma;
+        psma->OnAdd();
+    }
+}
+
 extern "C" void SetJtState(SLY *psly, int jtsNew, int jtbsNew)
 {
     float radHeading;
-    LO *pexpl;
     int sid = -1;
     ASEG *paseg = 0;
     int grfLookats = 0;
@@ -147,194 +381,10 @@ extern "C" void SetJtState(SLY *psly, int jtsNew, int jtbsNew)
         }
     } else {
         if (jtsNew == 2) {
-            switch (psly->jts) {
-            case 3:
-            case 0x16:
-                psly->field_0x37C = psly->ploJtcs;
-                break;
-            case 8:
-                psly->field_0x37C = psly->field_0xF5C;
-                break;
-            case 0x15:
-                psly->field_0x37C = psly->field_0x1F18;
-                break;
-            default:
-                psly->field_0x37C = 0;
-                break;
-            }
+            LatchJtcsObject(psly);
         }
 
-        switch (psly->jts) {
-        case 2: {
-            switch (jtsNew) {
-            case 3:
-            case 8:
-            case 0x12:
-                break;
-            case 7:
-                if (psly->attachKind == 1) {
-                    break;
-                }
-            default: {
-                void *pemitter = NewEmitter(0x3D);
-                SetEmitterUnpositioned((AMB *)pemitter, psly);
-                SetAmbVolume((AMB *)pemitter, 0.7f);
-                SetAmbRange((AMB *)pemitter, 500.0f, 1000.0f);
-                break;
-            }
-            }
-            if (psly->jtcs == 0 && jtsNew != 8 && jtsNew != 3 && jtsNew != 0x16) {
-                SetJtJtcs(psly, -1);
-            }
-            if (psly->field_0x108C == 0) {
-                pexpl = 0;
-                switch (jtsNew) {
-                case 7:
-                    switch (psly->attachKind) {
-                    case 1:
-                        break;
-                    case 3:
-                    case 4:
-                        pexpl = psly->field_0x1AAC;
-                        break;
-                    default:
-                        pexpl = psly->field_0x1AA8;
-                        break;
-                    }
-                    break;
-                case 0:
-                case 1:
-                case 5:
-                case 9:
-                case 0x18:
-                    pexpl = psly->field_0x1AA8;
-                    break;
-                }
-                if (pexpl != 0) {
-                    pexpl->Add();
-                    SendEmptyMessage((EXPL *)pexpl);
-                    pexpl->Remove();
-                }
-            }
-            SetJmpBodyState((JMP *)psly->PvJmp(), -1, 0);
-            break;
-        }
-        case 3: {
-            psly->ploJtcs->HandleSpliceEvent(6, 0, 0, 0, 0);
-            UnsubscribeLoObject(psly->ploJtcs, psly);
-            SetJtJtcs(psly, -1);
-            RemoveXfAct(psly, psly->pxfCane, psly->field_0x1A00);
-            XA *pxa = (XA *)psly->phangbody;
-            if (pxa != 0) {
-                RemoveSoXa(psly->phangbody->pso, pxa);
-                FreeSwXaList(&g_sw, (XA *)psly->phangbody);
-                psly->phangbody = 0;
-            }
-            SetJtOverrideTn(psly, 0);
-            break;
-        }
-        case 8: {
-            SetJtPipeState((JTPIPE *)psly->PvPipe(), JTPIPES_Nil);
-            int jtcs = -1;
-            if (jtsNew == 2 && psly->apasegHide[1] != 0) {
-                jtcs = 0xB;
-            }
-            SetJtJtcs(psly, jtcs);
-            break;
-        }
-        case 7:
-            SetAttachSubstate((ATTACH *)psly->PvAttach(), -1);
-            break;
-        case 4:
-            SetJtZapState((JTZAP *)psly->PvZap(), -1);
-            break;
-        case 0x17:
-            CarryThrow_SetState((CARRYTHROW *)psly->PvCarry(), CARRYTHROWS_Nil);
-            break;
-        case 6:
-            bevy_player_p25_1375d0((ORBIT *)psly->PvPart1FF0(), -1);
-            break;
-        case 9:
-            psly->ptarget = 0;
-            ShowSoGeom(psly, psly->field_0x1A90);
-            break;
-        case 0:
-            SetXfKind(psly, psly->pxfLinear, 2);
-            SetXfKind(psly, psly->pxfAngular, 2);
-            switch (psly->jtcs) {
-            case 6:
-                SetJtJtcs(psly, 4);
-                break;
-            case 7:
-                SetJtJtcs(psly, 5);
-                break;
-            case 8:
-            case 9:
-                SetJtJtcs(psly, -1);
-                break;
-            case 0xC:
-                if (jtbsNew != 6) {
-                    SetJtJtcs(psly, 0xE);
-                }
-                break;
-            case 0xD:
-                if (jtbsNew != 7) {
-                    SetJtJtcs(psly, 0xF);
-                }
-                break;
-            }
-            ScheduleJtGlance(psly);
-            break;
-        case 0xB:
-            psly->fFocusBusy &= ~2;
-            break;
-        case 1:
-        case 10:
-        case 12: {
-            ASEGA *pasega = (ASEGA *)psly->field_0x1030;
-            psly->uPhase = pasega->tLocal / pasega->paseg->tLength;
-            break;
-        }
-        case 0x10:
-            if (psly->field_0x1030 != 0 && !FAsegaGone((ASEGA *)psly->field_0x1030)) {
-                NotifyGuardDropped(psly->field_0x10DC);
-            }
-            psly->field_0x1D2C = 0;
-            psly->fFocusBusy &= ~4;
-            break;
-        case 0x12:
-        case 0x13:
-        case 0x14:
-            SetXfKind(psly, psly->pxfLinear, 2);
-            SetXfKind(psly, psly->pxfAngular, 2);
-            break;
-        case 0x15:
-            SetSoCnstrForce(psly, 0);
-            psly->field_0x1F18->HandleSpliceEvent(6, 0, 0, 0, 0);
-            if (psly->ptn == ((SPIREOBJ *)psly->field_0x1F18)->ptn) {
-                SetJtOverrideTn(psly, 0);
-            }
-            psly->field_0x1F18 = 0;
-            break;
-        case 0x16:
-            SetSoCnstrForce(psly, 0);
-            psly->ploJtcs->HandleSpliceEvent(6, 0, 0, 0, 0);
-            UnsubscribeLoObject(psly->ploJtcs, psly);
-            psly->ploJtcs = 0;
-            SetJtOverrideTn(psly, 0);
-            break;
-        case 0x11:
-            psly->field_0x1D30 = 0;
-            bevy_camera_follow_activity(&g_jobmgr, 0x38, psly);
-            break;
-        case 0x18:
-            psly->field_0x200 = 1.0f;
-            psly->pjoy->radStick = psly->radHeading;
-            break;
-        case 0xD:
-            psly->ptarget = 0;
-            break;
-        }
+        LeaveJtState(psly, jtsNew, jtbsNew);
 
         switch (jtsNew) {
         case 0: {
@@ -694,22 +744,7 @@ extern "C" void SetJtState(SLY *psly, int jtsNew, int jtbsNew)
         SetAmbPos((AMB *)pemitter, PosLoWorld(psly));
     }
     if (!fKeepAnim) {
-        if (psly->field_0x1030 != 0) {
-            RetractAsega((LO *)psly->field_0x1030);
-            ((LO *)psly->field_0x1030)->Slot2();
-            psly->field_0x1030 = 0;
-        } else if (psly->field_0x1034 != 0) {
-            RetractSma((LO *)psly->field_0x1034);
-            ((LO *)psly->field_0x1034)->Slot2();
-            psly->field_0x1034 = 0;
-        }
-        if (paseg != 0) {
-            ApplyAseg(paseg, psly, t, svt, grfapl, &psly->field_0x1030);
-            ((LO *)psly->field_0x1030)->OnAdd();
-        } else if (psm != 0) {
-            LO *psma = PsmaApplySmEx(psm, psly, oid, grfapl, grfsmt);
-            psly->field_0x1034 = psma;
-            psma->OnAdd();
-        }
+        RetractJtAnimation(psly);
+        ApplyJtAnimation(psly, paseg, psm, t, svt, grfapl, oid, grfsmt);
     }
 }
