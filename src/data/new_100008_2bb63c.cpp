@@ -6,4 +6,4 @@ extern char g_aclassinfo[];
 extern "C" void *NewJumper();
 
 // data-ok: retail's bytes at 0X2BB63C
-void *D_002BB63C[5] = {(void *)g_aclassinfo, (void *)145, (void *)146, (void *)112, (void *)NewJumper};
+void *g_classinfoJumper[5] = {(void *)g_aclassinfo, (void *)145, (void *)146, (void *)112, (void *)NewJumper};

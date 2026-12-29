@@ -4,9 +4,9 @@
 #include "sidebag.h"
 #include "sw.h"
 extern "C" {
-extern VARB *B_002DD290;
-extern VARB *B_002DD298;
-extern VARB *B_004520C0[];
+extern VARB *g_pvarbFirst;
+extern VARB *g_pvarbMark;
+extern VARB *g_apchunkVarb[];
 extern unsigned g_2dd598[];
 void UnlinkVarbNode(VARB *);
 }
@@ -14,12 +14,12 @@ void UnlinkVarbNode(VARB *);
 static inline VARB *VarbNodeFromLink(unsigned index, unsigned pool) {
     if (index == 0 && pool == 0)
         return 0;
-    return B_004520C0[pool] + index;
+    return g_apchunkVarb[pool] + index;
 }
 
 extern "C" void SweepVarbs(void) {
     VARB *pnode;
-    for (pnode = B_002DD290; pnode != B_002DD298;) {
+    for (pnode = g_pvarbFirst; pnode != g_pvarbMark;) {
         if (pnode->node.gen != g_2dd598[0])
             pnode->node.gen = g_2dd598[0];
         VARB *pnodeNext = VarbNodeFromLink(pnode->node.nextIndex, pnode->node.nextChunk);

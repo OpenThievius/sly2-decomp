@@ -5,7 +5,7 @@ struct RGBA;
 extern "C" void FilterColorRgba8_1ed278(RGBA *prgba);
 void LoadTexFromBrx(BufferedStream *, TEX *);
 extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
-extern MAT **B_003DD004;
+extern MAT **g_apmat;
 extern "C" void LoadShdFromBrx(BufferedStream *stream, SHD *shd) {
     ALLOCREQ request;
     ReadBufferedStreamBytes(stream, 0x18, shd);
@@ -14,7 +14,7 @@ extern "C" void LoadShdFromBrx(BufferedStream *stream, SHD *shd) {
     FilterColorRgba8_1ed278(&shd->rgbaTex);
     int imat = stream->ReadS16();
     if (imat >= 0) {
-        shd->pmat = B_003DD004[imat];
+        shd->pmat = g_apmat[imat];
     }
     request.cbAlign = 0x10;
     request.cb = shd->ctex * sizeof(TEX);

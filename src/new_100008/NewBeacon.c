@@ -2,7 +2,7 @@
 #include "factory.h"
 
 extern char g_vtableSo[]; /* SO's vtable (class 48): the first constructor of the chain stores it */
-extern char D_002DCC98[];
+extern char g_vtableBeacon[];
 
 void *NewBeacon(void)
 {
@@ -11,6 +11,6 @@ void *NewBeacon(void)
     pobject->basic.field_0x0 = 0;
     pobject->basic.psidebag = 0;
     __7GLOBSET(&pobject->globset);
-    pobject->basic.pvtbl = D_002DCC98;
+    pobject->basic.pvtbl = g_vtableBeacon;
     return pobject;
 }

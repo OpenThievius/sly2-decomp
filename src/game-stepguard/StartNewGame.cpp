@@ -42,7 +42,7 @@ void SelectLanguage(PAUSEITEM *);
 extern int g_language;
 extern PAUSEMENU g_pausemenu;
 extern PAUSEITEM g_apauseitemLanguage[];
-extern int D_002C35B8[];
+extern int g_apausekindLanguage[];
 extern PAUSELABELS D_002C35F0;
 int GetDemoLanguage();                 /* the demo's own number for the language in use */
 void ShutdownForDemo();                /* stops the other threads, the DMA, the GS and the sound */
@@ -75,7 +75,7 @@ void TitleMenu_OpenLanguageMenu(TITLEMENU *menu)
             int language = ailanguage[(iitem + ilanguageCur) % clanguage];
             PAUSEITEM *item = &g_apauseitemLanguage[iitem];
             memset(item, 0, sizeof(PAUSEITEM));
-            int kind = D_002C35B8[language];
+            int kind = g_apausekindLanguage[language];
             item->citemSub = language;
             item->pfnActivate = SelectLanguage;
             item->kind = kind;

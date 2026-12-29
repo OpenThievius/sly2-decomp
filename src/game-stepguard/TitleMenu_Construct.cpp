@@ -6,12 +6,12 @@ struct MenuVtable;
 
 MENUVIEW *Menu_Construct(MENUVIEW *);
 void Menu_ResetState(MENUVIEW *);
-extern struct MenuVtable D_002D8368;
+extern struct MenuVtable g_vtableTitleMenu;
 
 MENUVIEW *TitleMenu_Construct(MENUVIEW *menu) {
     Menu_Construct(menu);
     menu->oid = 0x5D2;
-    menu->vtable = &D_002D8368;
+    menu->vtable = &g_vtableTitleMenu;
     Menu_ResetState(menu);
     return menu;
 }

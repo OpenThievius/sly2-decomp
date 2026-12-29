@@ -10,7 +10,7 @@
 struct JOY;
 struct TN;
 #define CID_PO 0x32 /* PO's class in the class table (FIsBasicDerivedFrom) */
-/* 0x10 bytes: the empty record CpmagnetFindSwCollectors hands out when nothing has the focus (D_002C0D18) is four zero words, and
+/* 0x10 bytes: the empty record CpmagnetFindSwCollectors hands out when nothing has the focus (g_magnetEmpty) is four zero words, and
    FCheckDprizeMagnet reads the object at 0xC */
 struct PO;
 struct MAGNET {

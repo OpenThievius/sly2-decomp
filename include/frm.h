@@ -23,8 +23,8 @@ struct FRM {
     u8 unknown_0x28[4];
     /* 0x2C */ u32 grfFontLoaded; /* FEnsureLoaded keeps a bit per font loaded into this frame; OpenFrame clears it */
     /* 0x30 */ u32 grf;        /* OpenFrame sets 1; FlushFrames and FrameRenderLoop test bit 0 (they call BlendPrevFrame) */
-    /* 0x34 */ DL dlBlipg;     /* CloseFrame stores B_002DEAF0 here; ClearPendingFrame empties it, running each entry's virtual */
-    /* 0x40 */ DL dlBlip;      /* CloseFrame stores B_002DEB00 here; ClearPendingFrame frees its entries to the slot heaps */
+    /* 0x34 */ DL dlBlipg;     /* CloseFrame stores g_dlBlipgRelease here; ClearPendingFrame empties it, running each entry's virtual */
+    /* 0x40 */ DL dlBlip;      /* CloseFrame stores g_dlBlipRelease here; ClearPendingFrame frees its entries to the slot heaps */
     /* 0x4C */ s32 field_0x4C; /* OpenFrame stores g_2ddf54 (a global nobody else names) */
 };
 

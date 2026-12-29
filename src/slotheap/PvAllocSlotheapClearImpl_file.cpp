@@ -65,13 +65,13 @@ void func_00116A90(void) {
 }
 }
 
-extern char D_002CA550[];
+extern char g_vtableGlobalArena[];
 
 struct Arena { void *vt; int cb; void *base; int used; };
 
 extern "C" Arena *InitArena(Arena *arena, int cb, void *base)
 {
-    arena->vt = D_002CA550;
+    arena->vt = g_vtableGlobalArena;
     arena->cb = cb;
     arena->base = base;
     arena->used = 0;
@@ -108,13 +108,13 @@ typedef struct StaticMemoryGlobals {
 } StaticMemoryGlobals;
 
 
-extern char D_002CA578;
+extern char g_vtableSwArena;
 
 extern StaticMemoryGlobals g_2dd590;
 
 void StaticInitMemory(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {
-        g_2dd590.field_0x0 = &D_002CA578;
+        g_2dd590.field_0x0 = &g_vtableSwArena;
         g_2dd590.field_0x4 = -1;
         UseNodeSlotheaps();
     }

@@ -29,7 +29,7 @@ void FadeAloOut(LO *, float);
 void SetSmaGoalIfReachable(SMA *, int);
 extern SW g_sw;
 extern LO *g_2e1e40;     /* the player */
-extern int D_002C4398[]; /* the animation goal of each state */
+extern int g_aoidGadgetObjSmaGoal[]; /* the animation goal of each state */
 extern QW g_2a2dc0;      /* up */
 }
 
@@ -110,5 +110,5 @@ extern "C" void SetGadgetObjState(GADGETOBJ *pgadget, int state)
         break;
     }
     if (pgadget->psma != 0 && pgadget->state >= 0)
-        SetSmaGoalIfReachable(pgadget->psma, D_002C4398[pgadget->state]);
+        SetSmaGoalIfReachable(pgadget->psma, g_aoidGadgetObjSmaGoal[pgadget->state]);
 }

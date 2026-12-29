@@ -121,7 +121,7 @@ extern "C" char g_sw[];
 
 extern "C" char g_cm[];
 
-extern "C" char B_002DEDC0[];
+extern "C" char g_aqwClearScreenGifs[];
 
 extern "C" int B_003E1C34;
 
@@ -206,7 +206,7 @@ extern "C" void LoadSwFromBrx(SW *psw, BufferedStream *pbis)
     UpdateSwFog(psw);
     if (psw->field_0x3E38)
         *(unsigned *)&psw->field_0x3E00 = 0x80000000;
-    BuildClearGifs__FP2QWG4RGBAi(B_002DEDC0, *(RGBA *)&psw->field_0x3E00, 3);
+    BuildClearGifs__FP2QWG4RGBAi(g_aqwClearScreenGifs, *(RGBA *)&psw->field_0x3E00, 3);
     psw->pploPostLoadEnd = psw->pploPostLoadBegin = (LO **)PvAllocStack(0x10000);
     psw->adcb = (DCB *)PvAllocStack(0x800 * sizeof(DCB));
     psw->cdcb = 0;

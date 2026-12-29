@@ -10,9 +10,9 @@ struct SMP;
 struct JTALPHA { u8 unknown_0x0[0xD0]; float alpha; };
 extern "C" {
 extern LM g_2bbb60;
-extern const CLQ D_002BFAA0; /* the alpha over the fade */
-extern const CLQ D_002BFAB0; /* the alpha over the pulse */
-extern SMP D_002BFAC0;
+extern const CLQ g_clqZapFlashAlpha; /* the alpha over the fade */
+extern const CLQ g_clqZapFlashPulse; /* the alpha over the pulse */
+extern SMP g_smpZapHeading;
 float cosf(float);
 float atan2f(float, float);
 struct SO;
@@ -47,8 +47,8 @@ static inline void UpdateZapFlash(JTZAP *pzap)
         uFade = 0.0f;
     }
     float cosine = cosf((g_2dded0.t - pzap->tPulseStart) * PULSE_RATE);
-    float alpha = GLimitToLm(&g_2bbb60, D_002BFAA0.g0 + uFade * (D_002BFAA0.g1 + uFade * D_002BFAA0.g2));
-    float pulse = GLimitToLm(&g_2bbb60, D_002BFAB0.g0 + cosine * (D_002BFAB0.g1 + cosine * D_002BFAB0.g2));
+    float alpha = GLimitToLm(&g_2bbb60, g_clqZapFlashAlpha.g0 + uFade * (g_clqZapFlashAlpha.g1 + uFade * g_clqZapFlashAlpha.g2));
+    float pulse = GLimitToLm(&g_2bbb60, g_clqZapFlashPulse.g0 + cosine * (g_clqZapFlashPulse.g1 + cosine * g_clqZapFlashPulse.g2));
     ((JTALPHA *)pzap->pjt)->alpha = alpha * pulse;
 }
 
@@ -64,7 +64,7 @@ extern "C" void UpdateZapPost(JTZAP *pzap)
     QW velocity = pjt->GetVelocityVec();
     float *pvelocity = (float *)&velocity;
     float radHeading = atan2f(pvelocity[1], pvelocity[0]);
-    float radTarget = RadSmooth(pzap->pjt->radHeading, radHeading + PI, g_2dded0.dt, &D_002BFAC0, 0);
+    float radTarget = RadSmooth(pzap->pjt->radHeading, radHeading + PI, g_2dded0.dt, &g_smpZapHeading, 0);
     SetStepRadTarget(pzap->pjt, radTarget);
     if (DT_LAND_MIN < g_2dded0.t - pzap->tState) {
         if (pzap->pjt->psoSurface != 0) {

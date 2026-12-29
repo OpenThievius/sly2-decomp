@@ -22,11 +22,11 @@ s32 func_002417F0(DMACHANNEL *, s32, s32);
 extern s32 RO_00259DF0;
 
 void StartupVu0(void) {
-    B_002DE590->control |= DMA_CHCR_TTE;
+    g_pdmachanVif0->control |= DMA_CHCR_TTE;
     FlushCache(0);
-    _SendDmaChain(B_002DE590, &RO_00259DF0);
-    func_002417F0(B_002DE590, 0, 0);
-    B_002DE590->control &= ~DMA_CHCR_TTE;
+    _SendDmaChain(g_pdmachanVif0, &RO_00259DF0);
+    func_002417F0(g_pdmachanVif0, 0, 0);
+    g_pdmachanVif0->control &= ~DMA_CHCR_TTE;
 }
 }
 

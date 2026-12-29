@@ -15,7 +15,7 @@ float D_002BD268 = 0.15f;
 float D_002BD26C = 0.0f;
 
 // data-ok: retail's bytes at 0X2BD270
-unsigned int D_002BD270[4] = {0x41400000, 0x40000000, 0x3dcccccd, 0};
+unsigned int g_smpJtFadeScale[4] = {0x41400000, 0x40000000, 0x3dcccccd, 0};
 
 // data-ok: retail's bytes at 0X2BD280
 float D_002BD280[4] = {-2e+02f, -0.2f, 0.0f, 0.0f};

@@ -6,7 +6,7 @@
 #include "soproperty.h"
 
 // data-ok: typed from SetSoProperties
-SOPROPERTY D_002C0EC8[24] = {
+SOPROPERTY g_asopropertyKeypad[24] = {
     {0x200, 0x63c, 0x1a8},
     {0x200, 0x63d, 0x1ac},
     {0x200, 0x63e, 0x1b0},

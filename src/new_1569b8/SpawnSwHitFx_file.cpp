@@ -221,9 +221,9 @@ void SweepHitFxSensor(HITFXSENSOR *psensor, int fRemoveAll)
 }
 
 #ifdef __mips__
-extern "C" HITFX *B_003E148C;
+extern "C" HITFX *g_sw_dlHitfx;
 #else
-#define B_003E148C (*(HITFX * *)&g_sw.dlHitfx)
+#define g_sw_dlHitfx (*(HITFX * *)&g_sw.dlHitfx)
 #endif
 
 extern "C" void UpdateLo(LO *);
@@ -236,7 +236,7 @@ extern "C" void UpdateHitFxSensor(HITFXSENSOR *sensor)
 {
     UpdateLo(sensor);
     SweepHitFxSensor_156EB8(sensor, 0);
-    for (HITFX *fx = B_003E148C; fx; fx = fx->pnext) {
+    for (HITFX *fx = g_sw_dlHitfx; fx; fx = fx->pnext) {
         int index;
         for (index = 0; index < sensor->chitfx; index++) {
             if (fx == sensor->aphitfx[index]) break;

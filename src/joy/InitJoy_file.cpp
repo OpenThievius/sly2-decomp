@@ -119,7 +119,7 @@ extern "C" void AdvanceButtonCodes(CODELIST *codes, JOY *joy, unsigned short pre
 extern "C" PO *PpoSwFocusBase(SW *psw);
 extern "C" void bevy_camera_follow_activity(JOBMGR *mgr, int event, void *arg);
 
-extern "C" CODELIST D_002DDEC0;
+extern "C" CODELIST g_codelist;
 extern "C" char D_003DD490[];
 // the record bevy_camera_follow_activity keeps (AddGuardSgs passes it too): its first word is the time of the last follow
 struct CAMFOLLOW {
@@ -417,7 +417,7 @@ extern "C" s32 PollPadInput(JOY *self)
         self->dyStickLeft = (self->yStick - previousY) / g_2dded0.dtReal;
         self->dxStickRight = (self->xStickRight - previousRightX) / g_2dded0.dtReal;
         self->dyStickRight = (self->yStickRight - previousRightY) / g_2dded0.dtReal;
-        AdvanceButtonCodes(&D_002DDEC0, self, previousButtons & PAD_BUTTONS_ALL);
+        AdvanceButtonCodes(&g_codelist, self, previousButtons & PAD_BUTTONS_ALL);
         self->tRead = g_2dded0.tReal;
         if (self->grfbtnLatest != 0 || self->uStickLeft != 0.0f || self->uStickRight != 0.0f) {
             self->tInput = g_2dded0.tReal;

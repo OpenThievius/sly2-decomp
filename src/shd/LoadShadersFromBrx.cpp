@@ -20,22 +20,22 @@ void AppendSlEntry(SL *, void *);
 void *AllocateZeroedBackMemory(ALLOCREQ *);
 void *AllocateZeroedFrontMemory(ALLOCREQ *);
 }
-extern int B_003DD000; /* the number of materials */
-extern MAT **B_003DD004;
+extern int g_cpmat; /* the number of materials */
+extern MAT **g_apmat;
 extern int g_cshd; /* the number of shaders */
 extern SHD *g_ashd;
-extern unsigned int B_003DCFA0;
-extern void *B_003DCFA8[];
+extern unsigned int g_cbitmapUpload;
+extern void *g_apbitmapUpload[];
 extern "C" void LoadShadersFromBrx(void *gsb, void *zpr, BufferedStream *pbis) {
     ALLOCREQ request;
     LoadPalettesFromBrx(pbis);
     LoadBitmapsFromBrx(pbis);
-    B_003DD000 = pbis->ReadU16();
-    request.cb = B_003DD000 * sizeof(MAT *);
+    g_cpmat = pbis->ReadU16();
+    request.cb = g_cpmat * sizeof(MAT *);
     request.cbAlign = 0x10;
-    B_003DD004 = (MAT **)AllocateZeroedBackMemory(&request);
-    for (int imat = 0; imat < B_003DD000; imat++) {
-        B_003DD004[imat] = (MAT *)LoadSaaFromBrx(0, pbis);
+    g_apmat = (MAT **)AllocateZeroedBackMemory(&request);
+    for (int imat = 0; imat < g_cpmat; imat++) {
+        g_apmat[imat] = (MAT *)LoadSaaFromBrx(0, pbis);
     }
     g_cshd = pbis->ReadU16();
     request.cb = g_cshd * sizeof(SHD);
@@ -46,8 +46,8 @@ extern "C" void LoadShadersFromBrx(void *gsb, void *zpr, BufferedStream *pbis) {
     }
     LoadSharedBitmapsFromBrx(gsb, pbis);
     void *upload = (void *)PqwVifsBitmapUpload__Fi((ZPR *)zpr, 3);
-    if (upload != 0 && B_003DCFA0 < BITMAP_UPLOAD_MAX) {
-        B_003DCFA8[B_003DCFA0++] = upload;
+    if (upload != 0 && g_cbitmapUpload < BITMAP_UPLOAD_MAX) {
+        g_apbitmapUpload[g_cbitmapUpload++] = upload;
     }
     FillShaders__Fi();
     for (int ishd = 0; ishd < g_cshd; ishd++) {

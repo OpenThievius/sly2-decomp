@@ -2,7 +2,7 @@
 #include "sly2.h"
 #include "threadids.h"
 #include "threadparam.h"
-extern char B_003D3A50[];
+extern char g_abStackLoadingLogo[];
 extern char B_002E5270[];
 extern int B_003D3A3C;
 extern int B_003D3A40;
@@ -16,7 +16,7 @@ extern "C" void InitLoadingLogoThread()
     THREADPARAM param;
     memset(&param, 0, sizeof(param));
     param.stackSize = 0x1000;
-    param.stack = B_003D3A50;
+    param.stack = g_abStackLoadingLogo;
     param.globalPointer = B_002E5270;
     param.priority = 4;
     param.entry = (void *)LoadingLogoThread;

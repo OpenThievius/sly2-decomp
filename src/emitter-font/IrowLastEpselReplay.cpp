@@ -4,13 +4,13 @@
 #include "epsel.h"
 #include "cref.h"
 extern int D_002BE26C;
-extern int D_002BE2D0[];
+extern int g_airowEpisodeReplay[];
 extern SW g_sw;
 extern "C" int IrowLastEpselReplay(EPSEL *pepsel)
 {
     if (D_002BE26C != 0) return 0x10;
     int episode = pepsel->last;
-    int irow = D_002BE2D0[episode];
+    int irow = g_airowEpisodeReplay[episode];
     SAVEPATH *pathDt = g_sw.apsavepathEpisodeDt[episode];
     SAVEPATH *pathPercent = g_sw.apsavepathEpisodePercent[episode];
     float dtPlayed = RefGetGameSaveValue(pathDt, &g_savedata).m_tag.m_g;

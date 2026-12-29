@@ -33,8 +33,8 @@ float RadYawSo(struct SO *pso);
 float RadNormalize__Ff(float);
 void ReblendAsegbl(ASEGBL *pasegbl);
 extern float D_002C40E4;
-extern CLQ D_002C40F0;
-extern float D_002C4100;
+extern CLQ g_clqCarryThrowSpeed;
+extern float g_cframeCarryThrowArcLimit;
 extern float D_002C4104;
 extern QW g_2a2dc0;
 }
@@ -62,7 +62,7 @@ extern "C" void CarryThrow_UpdateArc(CARRYTHROW *pcarry, int fLimitRate)
     QW posAim = pcarry->cameraAnchor.q;
     QW gravity = pcarry->pso->pphys->dvGravity;
     float uDistance = GLimit((LaneX(SqrtX(SquaredLengthXy(VectorSub(posAim, PosLoWorld(pcarry->pjtOwner))))) - pcarry->lmReach.gMin) / (pcarry->lmReach.gMax - pcarry->lmReach.gMin), 0.0f, 1.0f);
-    QW velocity = FCalculateMuzzleVelocity__FP6VECTORT0fT0P2SO(posLaunch, pcarry->cameraAnchor.q, GEvaluateClq(&D_002C40F0, uDistance), gravity);
+    QW velocity = FCalculateMuzzleVelocity__FP6VECTORT0fT0P2SO(posLaunch, pcarry->cameraAnchor.q, GEvaluateClq(&g_clqCarryThrowSpeed, uDistance), gravity);
     float zVelocity = LaneZInGeneralRegister(velocity);
     QW posApex = PosBallistic(posLaunch, gravity, velocity, GMax(-zVelocity / LaneZInGeneralRegister(gravity), 0.0f));
     float dtArc = FGadgetAcquired(0x24) ? D_002C40E4 * pcarry->dtArcMax : pcarry->dtArcMax;
@@ -106,7 +106,7 @@ extern "C" void CarryThrow_UpdateArc(CARRYTHROW *pcarry, int fLimitRate)
     }
 
     {
-        float dtLimit = D_002C4100 * g_2dded0.dt;
+        float dtLimit = g_cframeCarryThrowArcLimit * g_2dded0.dt;
         pcarry->tArc = GLimit(t, pcarry->tArc - dtLimit, pcarry->tArc + dtLimit);
     }
     t = pcarry->tArc;

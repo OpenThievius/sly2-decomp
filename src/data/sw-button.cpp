@@ -3,7 +3,7 @@
 // listed in config/us/data_files.tsv (link_image.py links it at its address and checks the bytes).
 
 // data-ok: retail's bytes at 0X2C3E70
-unsigned int D_002C3E70[4] = {0x371, 0x36d, 0x36e, 0x36f};
+unsigned int g_aoidHudBlot[4] = {0x371, 0x36d, 0x36e, 0x36f};
 
 // data-ok: retail's bytes at 0X2C3E80
 float D_002C3E80[2] = {65.0f, 0.0f};

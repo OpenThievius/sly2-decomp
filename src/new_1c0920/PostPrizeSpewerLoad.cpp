@@ -8,11 +8,11 @@ void PostSoLoad(SO *pso);
 struct SO;
 void SetSoProperties(SO *pso, int cproperty, const SOPROPERTY *aproperty);
 void ReplaceSma(SM *psm, ALO *paloRoot, int oidInitial, int grfapl, SMA **ppsma);
-extern unsigned int D_002C0CB0[12]; /* as src/data/new_1c0920.cpp defines it: SetSoProperties reads it as 4 SOPROPERTY records */
+extern unsigned int g_asopropertyPrizeSpewer[12]; /* as src/data/new_1c0920.cpp defines it: SetSoProperties reads it as 4 SOPROPERTY records */
 
 void PostPrizeSpewerLoad(PrizeSpewer *pspewer) {
     PostSoLoad(pspewer);
-    SetSoProperties(pspewer, 4, (const SOPROPERTY *)D_002C0CB0);
+    SetSoProperties(pspewer, 4, (const SOPROPERTY *)g_asopropertyPrizeSpewer);
     ReplaceSma(pspewer->psm, (ALO *)pspewer, -1, 0, &pspewer->psma);
 }
 

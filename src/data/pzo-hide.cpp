@@ -15,7 +15,7 @@ float g_2be880 = 5e+01f;
 float D_002BE884 = 0.15f;
 
 // data-ok: retail's bytes at 0X2BE888
-unsigned int D_002BE888[4] = {0x44bb8000, 0, 0x3f000000, 0x458ca000};
+unsigned int g_smpaSwarmRider[4] = {0x44bb8000, 0, 0x3f000000, 0x458ca000};
 
 // data-ok: retail's bytes at 0X2BE898
 float D_002BE898 = -1e+02f;
@@ -33,7 +33,7 @@ float D_002BE8A4 = -2.5f;
 float D_002BE8A8 = 0.25f;
 
 // data-ok: retail's bytes at 0X2BE8AC
-unsigned int D_002BE8AC = 30;
+unsigned int g_hpSwarmRider = 30;
 
 // data-ok: retail's bytes at 0X2BE8B0
 float g_2be8b0 = 35.0f;

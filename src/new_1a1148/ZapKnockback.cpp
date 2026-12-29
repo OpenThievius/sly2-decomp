@@ -18,8 +18,8 @@ struct LO;
 MATRIX4 *PmatLoWorld(LO *plo);
 void SetJtZapState(JTZAP *, int);
 extern float D_002BFACC;
-extern float D_002BFAD0;
-extern float D_002BFAD4;
+extern float g_svZapKnockUpMin;
+extern float g_svZapKnockMax;
 extern float D_002BFB00;
 extern float D_002BFB04;
 extern QW D_002BFAE0;
@@ -39,8 +39,8 @@ extern "C" void ZapKnockback(JTZAP *pzap)
         if (FIsBasicDerivedFrom(pzap->ptarget, 0x33)) {
             VectorHolder scale = VectorHolderFromFloat(D_002BFACC + 1.0f);
             knock.q = VectorScaleX(pzap->vecKnock, scale.m_q);
-            knock.q = ClampVectorLength(knock.q, D_002BFAD4);
-            knock.v.z = knock.v.z > D_002BFAD0 ? knock.v.z : D_002BFAD0;
+            knock.q = ClampVectorLength(knock.q, g_svZapKnockMax);
+            knock.v.z = knock.v.z > g_svZapKnockUpMin ? knock.v.z : g_svZapKnockUpMin;
         }
         break;
     case 0x40:

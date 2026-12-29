@@ -24,7 +24,7 @@ extern "C" void InitCritSect__FP8CRITSECT(void *);
 
 extern "C" char *B_002F638C;
 
-extern "C" int B_002F6390; /* the lock held while the stack is in use */
+extern "C" int g_critsectBackMemory; /* the lock held while the stack is in use */
 
 extern "C" char D_0047220F; /* the end of the program, rounded up by 15 */
 
@@ -42,7 +42,7 @@ extern "C" void InitHeap(void) {
     g_2f6380 = g_2f6384_1AE168 = base;
     g_2f6388_1AE168 = B_002F638C = EE_MEMORY_END;
     g_2f639c = -1;
-    InitCritSect__FP8CRITSECT(&B_002F6390);
+    InitCritSect__FP8CRITSECT(&g_critsectBackMemory);
 }
 
 extern "C" {
@@ -130,30 +130,30 @@ extern "C" void *AllocateZeroedBackMemory(ALLOCREQ *request) {
 
 extern "C" void EnterCritSect__FP8CRITSECT(s32 *);
 
-extern "C" s32 B_002F6390_1AE3D8;
+extern "C" s32 g_critsectBackMemory_1AE3D8;
 
-extern "C" char *B_002F63A0[]; /* the marks: the back at each depth */
+extern "C" char *g_apbBackMemoryMark[]; /* the marks: the back at each depth */
 
 extern "C" s32 g_2f639c_1AE3D8;
 
 /* Marks the back, and keeps other threads off it. */
 extern "C" void PushBackMemoryMark(void) {
-    EnterCritSect__FP8CRITSECT(&B_002F6390_1AE3D8);
+    EnterCritSect__FP8CRITSECT(&g_critsectBackMemory_1AE3D8);
     s32 depth = g_2f639c_1AE3D8 + 1;
     g_2f639c_1AE3D8 = depth;
-    B_002F63A0[depth] = g_2f6388;
+    g_apbBackMemoryMark[depth] = g_2f6388;
 }
 
 extern "C" void LeaveCritSect__FP8CRITSECT(void *);
 
-extern "C" char *B_002F63A0_1AE428[];
+extern "C" char *g_apbBackMemoryMark_1AE428[];
 
 extern "C" char *g_2f6388_1AE428;
 
 /* Gives back what was taken from the back since the last mark. */
 extern "C" void PopBackMemoryMark(void) {
-    g_2f6388_1AE428 = B_002F63A0_1AE428[g_2f639c--];
-    LeaveCritSect__FP8CRITSECT(&B_002F6390);
+    g_2f6388_1AE428 = g_apbBackMemoryMark_1AE428[g_2f639c--];
+    LeaveCritSect__FP8CRITSECT(&g_critsectBackMemory);
 }
 
 extern "C" {

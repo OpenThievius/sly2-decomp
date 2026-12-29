@@ -11,13 +11,13 @@ extern LIBCDATA D_002C46D8;
 struct {
     LIBCSTATE *plibc;
     char chzVersion[12];
-} D_002C49D4 = {&D_002C46D8.libc, {'P', 's', 'I', 'I', 'l', 'i', 'b', 'k', 'e', 'r', 'n', 'l'}};
+} g_preent = {&D_002C46D8.libc, {'P', 's', 'I', 'I', 'l', 'i', 'b', 'k', 'e', 'r', 'n', 'l'}};
 
 // data-ok: retail's bytes at 0X2C49E4
 unsigned int D_002C49E4 = 0x30303033;
 
 // data-ok: retail's bytes at 0X2C49E8
-unsigned int D_002C49E8 = 0;
+unsigned int g_idThreadTop = 0;
 
 // data-ok: retail's bytes at 0X2C49EC
-unsigned int D_002C49EC = 0;
+unsigned int g_cchDeci2Putchar = 0;

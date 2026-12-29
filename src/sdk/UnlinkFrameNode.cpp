@@ -3,10 +3,10 @@
 #include "gcnode.h"
 typedef GCNODE<FRAME_SIZE> FRAMENODE;
 extern "C" {
-extern FRAMENODE *B_002DD2A0;
-extern FRAMENODE *B_002DD2A8;
-extern FRAMENODE *B_002DD2AC;
-extern FRAMENODE *B_004520E8[];
+extern FRAMENODE *g_pframeFirst;
+extern FRAMENODE *g_pframeMark;
+extern FRAMENODE *g_pframeRoot;
+extern FRAMENODE *g_apchunkFrame[];
 
 void UnlinkFrameNode(FRAMENODE *node) {
     FRAMENODE *prev;
@@ -16,22 +16,22 @@ void UnlinkFrameNode(FRAMENODE *node) {
     if (prevIndex == 0 && prevPool == 0)
         prev = 0;
     else
-        prev = B_004520E8[prevPool] + prevIndex;
+        prev = g_apchunkFrame[prevPool] + prevIndex;
     unsigned nextIndex = node->links.nextIndex;
     unsigned nextPool = node->links.nextChunk;
     if (nextIndex == 0 && nextPool == 0)
         next = 0;
     else
-        next = B_004520E8[nextPool] + nextIndex;
-    if (node == B_002DD2A8)
-        B_002DD2A8 = next;
+        next = g_apchunkFrame[nextPool] + nextIndex;
+    if (node == g_pframeMark)
+        g_pframeMark = next;
     if (prev) {
         prev->links.nextIndex = node->links.nextIndex;
         prev->links.nextChunk = node->links.nextChunk;
-    } else if (node == B_002DD2A0) {
-        B_002DD2A0 = next;
-    } else if (node == B_002DD2AC) {
-        B_002DD2AC = next;
+    } else if (node == g_pframeFirst) {
+        g_pframeFirst = next;
+    } else if (node == g_pframeRoot) {
+        g_pframeRoot = next;
     }
     if (next) {
         next->links.prevIndex = node->links.prevIndex;

@@ -4,7 +4,7 @@
 #include "sw.h"
 #include "epsel.h"
 extern "C" SW g_sw;
-extern "C" const int D_002BE2F8[];
+extern "C" const int g_agadgetEpisode[];
 extern "C" const char RO_002A5160[];
 struct SAVEPATH;
 struct SAVEDATA;
@@ -19,7 +19,7 @@ extern "C" void FormatEpselPercent(char *out)
         if (path) {
             int percentComplete = RefGetGameSaveValue(path, &g_savedata).m_tag.m_n;
             int percent = percentComplete * 95 / 100;
-            int fGadget = FGadgetAcquired(D_002BE2F8[g_sw.pepsel->episode]);
+            int fGadget = FGadgetAcquired(g_agadgetEpisode[g_sw.pepsel->episode]);
             sprintf(out, RO_002A5160, fGadget ? percent + 5 : percent);
         }
     }

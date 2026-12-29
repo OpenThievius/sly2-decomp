@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* PAIRNODE, a 0x14-byte node of the garbage collector's pair pool (chunks of 0x2000 of them, B_00452098): PpairNew sets words 0x8
+/* PAIRNODE, a 0x14-byte node of the garbage collector's pair pool (chunks of 0x2000 of them, g_apchunkPair): PpairNew sets words 0x8
    (-1) and 0x10 (0); LinkPairNode packs the chunk and node indexes of its list neighbours into grf. Readers: PpairNew, LinkPairNode.
    It is CPair's slot (timedcall.h): 0x8 is its CRef's tag kind (TAGK_Nil is -1), 0xC that CRef's payload and 0x10 the next pair, so
    the payload and the link are typed as CPair's are and the node is CPair's size on any build: LinkPairNode's `pchunk + index` and

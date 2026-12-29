@@ -16,7 +16,7 @@ void PauseAmb(AMB *pamb);
 void StopAmb(AMB *pamb, float fadeSeconds);
 void SetVehicleAiState(struct VEHICLE *vehicle, s32 aiState);
 void SetSmaGoalIfReachable(SMA *, int);
-extern int D_002C2208[];
+extern int g_aoidVehicleSmaGoal[];
 }
 
 extern "C" void SetVehicleState(VEHICLE *vehicle, int state)
@@ -68,5 +68,5 @@ extern "C" void SetVehicleState(VEHICLE *vehicle, int state)
         break;
     }
     if (vehicle->psma != 0 && vehicle->state != VEHICLESTATE_None)
-        SetSmaGoalIfReachable(vehicle->psma, D_002C2208[vehicle->state]);
+        SetSmaGoalIfReachable(vehicle->psma, g_aoidVehicleSmaGoal[vehicle->state]);
 }

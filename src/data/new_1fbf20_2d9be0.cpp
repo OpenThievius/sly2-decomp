@@ -20,4 +20,4 @@ extern "C" void UpdateStreamAmb();
 extern "C" void func_001FC9A8();
 
 // data-ok: retail's bytes at 0X2D9BE0
-void *D_002D9BE0[36] = {0, 0, 0, (void *)StreamAmb_AddRef, 0, (void *)StreamAmb_Release, 0, (void *)PostScriptMessage, 0, (void *)PostLoMessage, 0, (void *)HandleLoMessage, 0, (void *)func_00114380, 0, (void *)ReplayStreamAmb, 0, (void *)GetStreamAmbKind, 0, (void *)StartStreamAmb, 0, (void *)StopStreamAmb, 0, (void *)PauseStreamAmb, 0, (void *)ContinueStreamAmb, 0, (void *)ApplyStreamAmbParams, 0, (void *)UpdateStreamAmb, 0, (void *)func_001FC9A8, 0, (void *)UpdateStreamAmbPositional, 0, 0};
+void *g_vtableStreamAmb[36] = {0, 0, 0, (void *)StreamAmb_AddRef, 0, (void *)StreamAmb_Release, 0, (void *)PostScriptMessage, 0, (void *)PostLoMessage, 0, (void *)HandleLoMessage, 0, (void *)func_00114380, 0, (void *)ReplayStreamAmb, 0, (void *)GetStreamAmbKind, 0, (void *)StartStreamAmb, 0, (void *)StopStreamAmb, 0, (void *)PauseStreamAmb, 0, (void *)ContinueStreamAmb, 0, (void *)ApplyStreamAmbParams, 0, (void *)UpdateStreamAmb, 0, (void *)func_001FC9A8, 0, (void *)UpdateStreamAmbPositional, 0, 0};

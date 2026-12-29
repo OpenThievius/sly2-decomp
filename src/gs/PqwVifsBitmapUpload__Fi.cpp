@@ -33,7 +33,7 @@ void EndDmaCnt__4DMAS(DMAS *dmas);
 struct DMAS;
 void AddDmaRet__4DMAS(DMAS *dmas);
 void DMAS_DetachCopyPermanent(VIFS *, int, int, int *);
-extern int B_003DCF98;
+extern int g_cbmpUploadMax;
 extern int B_003DCF9C;
 extern int g_cbmp;      /* the bitmaps' count */
 extern BMP *g_abmp;
@@ -74,7 +74,7 @@ extern "C" int PqwVifsBitmapUpload__Fi(ZPR *zpr, int group)
     QW *packet;
     int cursorStart = zpr->cur;
     CStackFrame_Construct(&frame);
-    AllocateTempPacketBuffer(&vifs, (B_003DCF9C * 3 + B_003DCF98) * 10 + 4);
+    AllocateTempPacketBuffer(&vifs, (B_003DCF9C * 3 + g_cbmpUploadMax) * 10 + 4);
     AddDmaCnt__4DMAS(&vifs);
     WriteVifFlush(&vifs);
     for (int index = 0; index < g_cpalette; index++) {

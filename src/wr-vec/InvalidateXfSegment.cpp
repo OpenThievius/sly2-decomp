@@ -1,8 +1,8 @@
 #include "lo.h"
 #include "xf.h"
 #define FLT_MAX 3.4028235e38f
-extern f32 D_002C44E0[];
-/* Clears the transform's sub word; except for some kinds, also sets its range to -FLT_MAX and points the range at D_002C44E0. */
+extern f32 g_ptXfRangeNone[];
+/* Clears the transform's sub word; except for some kinds, also sets its range to -FLT_MAX and points the range at g_ptXfRangeNone. */
 extern "C" void InvalidateXfSegment(LO *plo, XF *pxf)
 {
     switch (pxf->kind) {
@@ -12,9 +12,9 @@ extern "C" void InvalidateXfSegment(LO *plo, XF *pxf)
         break;
     default:
         pxf->tMax = -FLT_MAX;
-        pxf->ptMax = D_002C44E0;
+        pxf->ptMax = g_ptXfRangeNone;
         pxf->tMin = -FLT_MAX;
-        pxf->ptMin = D_002C44E0;
+        pxf->ptMin = g_ptXfRangeNone;
         break;
     }
     pxf->sub = 0;

@@ -6,7 +6,7 @@
 #include "gadgetmenu.h"
 
 // data-ok: typed from GadgetMenu_SetPage
-GADGETMENUENTRY D_002C3028[9] = {
+GADGETMENUENTRY g_agadgetmenuBentley[9] = {
     {7, {893, 892, 894}, -1, 175.0f, 155.0f, 1},
     {9, {903, 902, 904}, -1, 285.0f, 155.0f, 1},
     {11, {913, 912, 914}, -1, 395.0f, 155.0f, 1},

@@ -2,12 +2,12 @@
 #include "factory.h"
 
 struct BLOTVIEW *Blot_Construct(struct BLOTVIEW *);
-extern char D_002DABF0[];
+extern char g_vtablePromptBlot[];
 
 void *NewPromptBlot(void)
 {
     NEWBASIC *pobject = (NEWBASIC *)__builtin_new(0x120);
     Blot_Construct((struct BLOTVIEW *)pobject);
-    pobject->pvtbl = D_002DABF0;
+    pobject->pvtbl = g_vtablePromptBlot;
     return pobject;
 }

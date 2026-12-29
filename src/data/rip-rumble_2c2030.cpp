@@ -24,13 +24,13 @@ float D_002C2080[4] = {-0.5f, 1.0f, 0.0f, 0.0f};
 float D_002C2090[2] = {1.0f, 2.5f};
 
 // data-ok: retail's bytes at 0X2C2098
-unsigned int D_002C2098[3] = {0x41200000, 0, 0x3e800000};
+unsigned int g_smpVehicleSteer[3] = {0x41200000, 0, 0x3e800000};
 
 // data-ok: retail's bytes at 0X2C20A4
 float D_002C20A4 = 4e+02f;
 
 // data-ok: retail's bytes at 0X2C20A8
-unsigned int D_002C20A8[6] = {0x3f800000, 0, 0x3e800000, 0, 0, 0};
+unsigned int g_smpVehicleVolume[6] = {0x3f800000, 0, 0x3e800000, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2C20C0
 float g_2c20c0 = -2e+02f;

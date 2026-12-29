@@ -7,15 +7,15 @@ extern SW g_sw;
 extern "C" {
 
 #ifdef __mips__
-extern SHDFRAMES *B_003E1590; // g_sw.slShdframes.pvFirst
+extern SHDFRAMES *g_sw_slShdframes; // g_sw.slShdframes.pvFirst
 #else
-#define B_003E1590 (*(SHDFRAMES **)&g_sw.slShdframes)
+#define g_sw_slShdframes (*(SHDFRAMES **)&g_sw.slShdframes)
 #endif
 
 SHDFRAMES *PshdframesOrFirst(int oid) {
     SHDFRAMES *pshdframes = PshdframesFromOid(oid);
     if (pshdframes == 0) {
-        pshdframes = B_003E1590;
+        pshdframes = g_sw_slShdframes;
     }
     return pshdframes;
 }

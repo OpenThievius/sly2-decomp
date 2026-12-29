@@ -4,19 +4,19 @@
 #include "sdk_api.h"
 int snd_GotReturns();
 extern "C" {
-extern char *D_002C4640;
+extern char *g_pSndReturns;
 extern int D_002C4654;
 extern int D_002C4688;
 extern int D_002C465C;
-extern SndCallback D_002C46A4;
-extern s64 D_002C46A8;
-extern int B_00443840[];
-extern int D_002C4680;
-extern int *D_002C4660[];
-extern SndCall *D_002C4670[];
-extern int *D_002C4678[];
-extern unsigned int B_00448480;
-extern SndCall D_002C4690;
+extern SndCallback g_pfnSndPendingCallback;
+extern s64 g_idSndPendingCallback;
+extern int g_abSndRpcReturn[];
+extern int g_iSndBatch;
+extern int *g_apSndCommandBuffer[];
+extern SndCall *g_apSndCallTable[];
+extern int *g_apSndReturnBuffer[];
+extern unsigned int g_idSndBankLoad;
+extern SndCall g_sndcallPending;
 extern int D_002C4684;
 extern int D_002C4658;
 extern void (*D_002C4650)(int);
@@ -25,19 +25,19 @@ void FlushCache(int);
 void snd_SendCurrentBatch__Fv(void);
 
 int snd_FlushSoundCommands(void) {
-    if (D_002C4640 != 0) {
+    if (g_pSndReturns != 0) {
         if (snd_GotReturns() != 0) {
             if (D_002C465C != 0) {
-                if (D_002C46A4 != 0) {
-                    D_002C46A4(B_00443840[1], D_002C46A8);
+                if (g_pfnSndPendingCallback != 0) {
+                    g_pfnSndPendingCallback(g_abSndRpcReturn[1], g_idSndPendingCallback);
                 }
-                D_002C46A4 = 0;
+                g_pfnSndPendingCallback = 0;
                 D_002C465C = 0;
             } else {
-                int slot = D_002C4680 != 1;
-                for (int index = 0; index < *D_002C4660[slot]; index++) {
-                                        if (D_002C4670[slot][index].function != 0) {
-                        D_002C4670[slot][index].function(D_002C4678[slot][index + 1], D_002C4670[slot][index].argument);
+                int slot = g_iSndBatch != 1;
+                for (int index = 0; index < *g_apSndCommandBuffer[slot]; index++) {
+                                        if (g_apSndCallTable[slot][index].function != 0) {
+                        g_apSndCallTable[slot][index].function(g_apSndReturnBuffer[slot][index + 1], g_apSndCallTable[slot][index].argument);
                     }
                 }
             }
@@ -45,20 +45,20 @@ int snd_FlushSoundCommands(void) {
     }
     if (D_002C4688 != 0) {
         FlushCache(0);
-        if (B_00448480 != 0xFFFFFFFF) {
-            if (D_002C4690.function != 0) {
-                void (*function)(int, s64) = D_002C4690.function;
-                s64 argument = D_002C4690.argument;
-                D_002C4690.function = 0;
-                D_002C4690.argument = 0;
-                function(B_00448480, argument);
+        if (g_idSndBankLoad != 0xFFFFFFFF) {
+            if (g_sndcallPending.function != 0) {
+                void (*function)(int, s64) = g_sndcallPending.function;
+                s64 argument = g_sndcallPending.argument;
+                g_sndcallPending.function = 0;
+                g_sndcallPending.argument = 0;
+                function(g_idSndBankLoad, argument);
             }
-            B_00448480 = 0;
+            g_idSndBankLoad = 0;
             D_002C4688 = 0;
         }
     }
-    if (D_002C4640 == 0) {
-        int *queue = D_002C4660[D_002C4680];
+    if (g_pSndReturns == 0) {
+        int *queue = g_apSndCommandBuffer[g_iSndBatch];
         if (*queue != 0 && D_002C4684 == 0) {
             snd_SendCurrentBatch__Fv();
         }
@@ -74,7 +74,7 @@ int snd_FlushSoundCommands(void) {
             }
         }
     }
-    if (D_002C4640 != 0 || D_002C4688 != 0) {
+    if (g_pSndReturns != 0 || D_002C4688 != 0) {
         return 1;
     }
     return 0;

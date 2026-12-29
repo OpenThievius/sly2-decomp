@@ -26,17 +26,17 @@ extern "C" MATRIX3Q LoadRotateMatrix(QW rotation);
 extern "C" void AnticipateJtForce__FP2JTP2SOP6VECTORT2P2FX(JT *pjt, SO *psoOther, VECTORMEM *ppos, VECTORMEM *pdv, FX *afx);
 
 extern "C" VECTORMEM g_2a2da0, g_2a2db0, g_2a2dc0, g_2a2dd0;
-extern "C" float D_002BF4F0[3];
-extern "C" LM D_002BF500;
+extern "C" float g_clqJtHangSwingDamp[3];
+extern "C" LM g_lmJtHangSwingDamp;
 extern "C" float D_002BF508;
 extern "C" float D_002BF50C;
 extern "C" float D_002BF510;
 extern "C" float D_002BF514;
-extern "C" float D_002BF520[3];
+extern "C" float g_clqJtHangPump[3];
 extern "C" LM g_2bbb60;
 extern "C" SMPA D_002BF530;
-extern "C" float D_002BF540;
-extern "C" float D_002BF544;
+extern "C" float g_sRopeMin;
+extern "C" float g_sRopeRest;
 
 /* what SLY::ploJtcs points at, as this function reads it: a radius at +0x134 */
 struct JtcsRadius { u8 unknown_0x0[0x134]; f32 radius; };
@@ -98,7 +98,7 @@ extern "C" void CalculateJtHangAccel__FP2JT(SLY *psly)
     VECTORMEM alpha;
     alpha = VectorScaleX(axisGravity, ScaleFromFloat(Length(accel) / sRope));
 
-    float dampSwing = GLimitToLm(&D_002BF500, Quadratic(D_002BF4F0, radOmega));
+    float dampSwing = GLimitToLm(&g_lmJtHangSwingDamp, Quadratic(g_clqJtHangSwingDamp, radOmega));
     float dampTwist;
     if (psly->field_0x18D0 == 0 || psly->field_0x18D0 == 2)
         dampTwist = D_002BF508;
@@ -122,16 +122,16 @@ extern "C" void CalculateJtHangAccel__FP2JT(SLY *psly)
             float speed = Length(velAcross);
             float gravityUp = -psly->pphys->gravity[2];
             float energy = (speed * 0.5f) * speed;
-            pump *= GLimitToLm(&g_2bbb60, Quadratic(D_002BF520, (gravityUp * vecToJt.ag[2] + energy) / gravityUp));
+            pump *= GLimitToLm(&g_2bbb60, Quadratic(g_clqJtHangPump, (gravityUp * vecToJt.ag[2] + energy) / gravityUp));
             omegaNew = ScaleAddX(omegaNew, matPivot.row[1], ScaleFromFloat(pump));
         }
     }
 
     float svRopeNew;
-    float sRopeNew = ApproachValueClampingVelocity(sRope, svRope, D_002BF544 - ((JtcsRadius *)psly->ploJtcs)->radius, g_2dded0.dt,
+    float sRopeNew = ApproachValueClampingVelocity(sRope, svRope, g_sRopeRest - ((JtcsRadius *)psly->ploJtcs)->radius, g_2dded0.dt,
                                              &D_002BF530, &svRopeNew);
-    float sRopeShort = sRope < D_002BF544 ? sRope : D_002BF544;
-    float sRopeLong = sRopeNew > D_002BF540 ? sRopeNew : D_002BF540;
+    float sRopeShort = sRope < g_sRopeRest ? sRope : g_sRopeRest;
+    float sRopeLong = sRopeNew > g_sRopeMin ? sRopeNew : g_sRopeMin;
     omegaNew = VectorScaleX(omegaNew, ScaleFromFloat(sRopeShort / sRopeLong));
 
     VECTORMEM velAnchor;

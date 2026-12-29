@@ -10,19 +10,19 @@ extern "C" void *PvAllocAct(s32 cb);
 
 extern "C" s32 D_002CA6A0;
 
-extern "C" s32 D_002CA6E0;
+extern "C" s32 g_vtableActval;
 
 extern "C" s32 D_002CA720;
 
-extern "C" s32 D_002CA760;
+extern "C" s32 g_vtableActadj;
 
-extern "C" s32 D_002CA7A0;
+extern "C" s32 g_vtableActbank;
 
-extern "C" s32 D_002CA7E0;
+extern "C" s32 g_vtableActla;
 
 extern "C" s32 D_002CA820;
 
-extern "C" s32 D_002CAF08;
+extern "C" s32 g_vtableActseg;
 
 extern "C" s32 D_002D2E58;
 
@@ -36,7 +36,7 @@ extern "C" ACT *PactNew(s32 kind) {
     case 0: {
             ACTASEG *pactNew = (ACTASEG *)PvAllocAct(sizeof(ACTASEG));
             pactNew->act.kind = 0;
-            pactNew->act.vtable = &D_002CAF08;
+            pactNew->act.vtable = &g_vtableActseg;
             pact = &pactNew->act;
             break;
         }
@@ -50,7 +50,7 @@ extern "C" ACT *PactNew(s32 kind) {
         }
     case 2: {
             ACT2 *pactNew = (ACT2 *)PvAllocAct(sizeof(ACT2));
-            pactNew->act.vtable = &D_002CA7E0;
+            pactNew->act.vtable = &g_vtableActla;
             pactNew->act.kind = 2;
             pact = &pactNew->act;
             break;
@@ -64,14 +64,14 @@ extern "C" ACT *PactNew(s32 kind) {
         }
     case 4: {
             ACT4 *pactNew = (ACT4 *)PvAllocAct(sizeof(ACT4));
-            pactNew->act.vtable = &D_002CA7A0;
+            pactNew->act.vtable = &g_vtableActbank;
             pactNew->act.kind = 4;
             pact = &pactNew->act;
             break;
         }
     case 5: {
             ACTADJ *pactNew = (ACTADJ *)PvAllocAct(sizeof(ACTADJ));
-            pactNew->act.vtable = &D_002CA760;
+            pactNew->act.vtable = &g_vtableActadj;
             pactNew->act.kind = 5;
             pact = &pactNew->act;
             break;
@@ -98,7 +98,7 @@ extern "C" ACT *PactNew(s32 kind) {
         }
     case 8: {
             ACTVAL *pactNew = (ACTVAL *)PvAllocAct(sizeof(ACTVAL));
-            pactNew->act.vtable = &D_002CA6E0;
+            pactNew->act.vtable = &g_vtableActval;
             pactNew->act.kind = 8;
             pact = &pactNew->act;
             break;

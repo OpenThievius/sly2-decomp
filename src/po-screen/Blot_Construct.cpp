@@ -3,10 +3,10 @@
 
 extern "C" {
 void InitSl(SL *, s32);
-extern char D_002DAF30;
+extern char g_vtableBlot;
 
 BLOTVIEW *Blot_Construct(BLOTVIEW *blot) {
-    blot->vtable = &D_002DAF30;
+    blot->vtable = &g_vtableBlot;
     blot->cur = -1;
     unsigned ilabel = 0;
     blot->field_0x0 = 0;

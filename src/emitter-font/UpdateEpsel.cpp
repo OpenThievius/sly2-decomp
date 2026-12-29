@@ -37,12 +37,12 @@ extern char g_mpeg[];
 extern char g_pausemenu[];
 extern char B_003DA4F0[];
 extern SW g_sw;
-extern const MOVIE *D_002BE200[];
-extern const MOVIE *D_002BE248[];
+extern const MOVIE *g_apmovieEpselRow[];
+extern const MOVIE *g_apmovieEpisodeHint[];
 extern int D_002BE26C;
 extern int D_002BE270;
-extern int D_002BE278[];
-extern int D_002BE2A8[];
+extern int g_amodeEpselNext[];
+extern int g_aoidEpisodeWarp[];
 static inline int GetSaveInt(SAVEPATH *path)
 {
     return RefGetGameSaveValue(path, &g_savedata).m_tag.m_n;
@@ -86,7 +86,7 @@ void UpdateEpsel(EPSEL *pepsel)
         }
         switch (pepsel->hint) {
         case 0: {
-            const MOVIE *movieHint = D_002BE248[pepsel->episode];
+            const MOVIE *movieHint = g_apmovieEpisodeHint[pepsel->episode];
             SAVEPATH *path = g_sw.apsavepathEpisodePercent[pepsel->episode];
             int fShow = 0;
             if ((path != 0 && !(GetSaveInt(path) < 100)) || D_002BE26C != 0)
@@ -97,7 +97,7 @@ void UpdateEpsel(EPSEL *pepsel)
         }
         case 1:
             if (FJoyButtonPressed(&g_joy, JOYBTN_Square)) {
-                QueueMovie((CMpeg *)g_mpeg, D_002BE248[pepsel->episode]);
+                QueueMovie((CMpeg *)g_mpeg, g_apmovieEpisodeHint[pepsel->episode]);
                 RequestTransition(&g_sw, 0, OID_SPAWN_DEFAULT, -1, 0, -1);
                 SetEmitterUnpositioned(NewEmitter(0x34), 0);
                 break;
@@ -122,7 +122,7 @@ void UpdateEpsel(EPSEL *pepsel)
             if (FJoyButtonPressed(&g_joy, JOYBTN_Cross)) {
                 int irow = pepsel->irowReplay;
                 D_002BE270 = irow;
-                QueueMovie((CMpeg *)g_mpeg, D_002BE200[irow]);
+                QueueMovie((CMpeg *)g_mpeg, g_apmovieEpselRow[irow]);
                 RequestTransition(&g_sw, 0, OID_SPAWN_DEFAULT, -1, 0, -1);
                 SetEmitterUnpositioned(NewEmitter(0x34), 0);
                 break;
@@ -165,7 +165,7 @@ void UpdateEpsel(EPSEL *pepsel)
                     fWarp = 0;
             }
             if (fWarp != 0) {
-                LO *pwarp = PloFindSwObject_thunk(&g_sw, 5, D_002BE2A8[pepsel->episode], 0);
+                LO *pwarp = PloFindSwObject_thunk(&g_sw, 5, g_aoidEpisodeWarp[pepsel->episode], 0);
                 if (pwarp != 0) {
                     Warp_SetState((WARP *)pwarp, 3);
                     Warp_Start((WARP *)pwarp);
@@ -184,7 +184,7 @@ void UpdateEpsel(EPSEL *pepsel)
         break;
     default:
         if (!FBlotLabelPlaying(pepsel, label)) {
-            int modeNext = D_002BE278[pepsel->mode];
+            int modeNext = g_amodeEpselNext[pepsel->mode];
             int sub = -1;
             if (modeNext == 8 && pepsel->episode == 0) {
                 pepsel->irowReplay = 0;

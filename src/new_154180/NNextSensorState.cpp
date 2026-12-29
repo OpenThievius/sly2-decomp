@@ -27,9 +27,9 @@ struct LO;
 int FSensorSightBlocked(SENSOR *psensor, LO *plo);
 extern SW g_sw;
 #ifdef __mips__
-extern BSPVOLUMEVIEW *B_003E1480;
+extern BSPVOLUMEVIEW *g_sw_dlBsp;
 #else
-#define B_003E1480 (*(BSPVOLUMEVIEW * *)&(*(SW *)&g_sw).dlBsp)
+#define g_sw_dlBsp (*(BSPVOLUMEVIEW * *)&(*(SW *)&g_sw).dlBsp)
 #endif
 }
 
@@ -57,7 +57,7 @@ extern "C" int NNextSensorState(SENSOR *psensor, STEP *pobj, int state)
             pos = VectorAdd(PosLoWorld(pobj), pobj->posLocal);
         else
             pos = PosLoWorld(pobj);
-        for (BSPVOLUMEVIEW *pbsp = B_003E1480; pbsp; pbsp = pbsp->pnext) {
+        for (BSPVOLUMEVIEW *pbsp = g_sw_dlBsp; pbsp; pbsp = pbsp->pnext) {
             QW from = ConvertAloPos(0, pbsp, PosSensorOrigin(psensor));
             QW to = ConvertAloPos(0, pbsp, pos);
             if (ClsgClipEdgeToBsp((BSPVOLUMEVIEW *)pbsp->pclip, 0x7FFFFFFF, from, to, 4, &clip) > 0) {

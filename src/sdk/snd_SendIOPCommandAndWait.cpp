@@ -11,13 +11,13 @@ int sceSifCheckStatRpc(void *);
 int snd_FlushSoundCommands(void);
 
 void snd_SendCurrentBatch__Fv(int);
-extern char B_00443800[];
-extern int B_00443840[];
-extern char B_00443880[];
+extern char g_clientdataSnd[];
+extern int g_abSndRpcReturn[];
+extern char g_abSndRpcSend[];
 extern char B_0044388C[];
-extern char *D_002C4640;
-extern int *D_002C4660[];
-extern int D_002C4680;
+extern char *g_pSndReturns;
+extern int *g_apSndCommandBuffer[];
+extern int g_iSndBatch;
 extern int D_002C4684;
 extern int D_002C46B8;
 extern char RO_002AA1C8[];
@@ -31,7 +31,7 @@ int snd_SendIOPCommandAndWait(int command, int size, ExternalCommand *payload) {
     char *sourceBytes = (char *)payload;
     if (command != 0x68) {
         for (int index = 0; index < size; index++) {
-            B_00443880[index] = sourceBytes[index];
+            g_abSndRpcSend[index] = sourceBytes[index];
         }
     } else {
         if (payload->length + 0xC > 0x200) {
@@ -40,16 +40,16 @@ int snd_SendIOPCommandAndWait(int command, int size, ExternalCommand *payload) {
             }
         }
         for (int index = 0; index < 0xC; index++) {
-            B_00443880[index] = sourceBytes[index];
+            g_abSndRpcSend[index] = sourceBytes[index];
         }
         memcpy(B_0044388C, payload->data, payload->length);
     }
-    while (D_002C4640 != 0) {
+    while (g_pSndReturns != 0) {
         snd_FlushSoundCommands();
         FlushCache(0);
     }
-    snd_InitCommandBuffer(B_00443840, 1);
-    while (sceSifCheckStatRpc(B_00443800) != 0) {
+    snd_InitCommandBuffer(g_abSndRpcReturn, 1);
+    while (sceSifCheckStatRpc(g_clientdataSnd) != 0) {
         if (D_002C46B8 == 0) {
             printf(RO_002AA1C8);
         }
@@ -57,16 +57,16 @@ int snd_SendIOPCommandAndWait(int command, int size, ExternalCommand *payload) {
         FlushCache(0);
     }
     if (size != 0) {
-        sceSifCallRpc(B_00443800, command, 1, B_00443880, size, B_00443840, 0xC, 0, 0);
+        sceSifCallRpc(g_clientdataSnd, command, 1, g_abSndRpcSend, size, g_abSndRpcReturn, 0xC, 0, 0);
     } else {
-        sceSifCallRpc(B_00443800, command, 1, 0, 0, B_00443840, 0xC, 0, 0);
+        sceSifCallRpc(g_clientdataSnd, command, 1, 0, 0, g_abSndRpcReturn, 0xC, 0, 0);
     }
     while (snd_GotReturns() == 0) {
     }
-    int result = B_00443840[1];
-    if (*D_002C4660[D_002C4680] != 0) {
+    int result = g_abSndRpcReturn[1];
+    if (*g_apSndCommandBuffer[g_iSndBatch] != 0) {
         if (D_002C4684 == 0) {
-            snd_SendCurrentBatch__Fv(*D_002C4660[D_002C4680]);
+            snd_SendCurrentBatch__Fv(*g_apSndCommandBuffer[g_iSndBatch]);
         }
     }
     return result;

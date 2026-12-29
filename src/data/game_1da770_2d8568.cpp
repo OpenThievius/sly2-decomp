@@ -18,4 +18,4 @@ extern "C" void func_001D9878();
 extern "C" void func_001D98A8();
 
 // data-ok: retail's bytes at 0X2D8568
-void *D_002D8568[32] = {0, 0, 0, (void *)OnLoAdd__FP2LO, 0, (void *)func_00132B08, 0, (void *)PostScriptMessage, 0, (void *)PostLoMessage, 0, (void *)HandleLoMessage, 0, (void *)PclassinfoBasic, 0, (void *)GadgetMenu_Update, 0, (void *)func_001D9878, 0, (void *)func_001D98A8, 0, (void *)CGc_PushScreen, 0, (void *)CGc_PopScreen, 0, (void *)Menu_PostLoad, 0, (void *)GadgetMenu_Reset, 0, (void *)GadgetMenu_SetDirection, 0, 0};
+void *g_vtableGadgetMenu[32] = {0, 0, 0, (void *)OnLoAdd__FP2LO, 0, (void *)func_00132B08, 0, (void *)PostScriptMessage, 0, (void *)PostLoMessage, 0, (void *)HandleLoMessage, 0, (void *)PclassinfoBasic, 0, (void *)GadgetMenu_Update, 0, (void *)func_001D9878, 0, (void *)func_001D98A8, 0, (void *)CGc_PushScreen, 0, (void *)CGc_PopScreen, 0, (void *)Menu_PostLoad, 0, (void *)GadgetMenu_Reset, 0, (void *)GadgetMenu_SetDirection, 0, 0};

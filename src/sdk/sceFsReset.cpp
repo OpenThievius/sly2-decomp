@@ -3,9 +3,9 @@
 extern "C" {
 void *memset(void *destination, s32 value, u32 size);
 extern s32 B_0044BDA8;
-extern s32 D_002C4A7C;
+extern s32 g_fSceFsInitialized;
 s32 sceFsReset(void) {
-    D_002C4A7C = 0;
+    g_fSceFsInitialized = 0;
     memset(&B_0044BDA8, 0, 4);
     return 0;
 }

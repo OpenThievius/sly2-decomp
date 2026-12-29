@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "classinfo.h"
 
-extern CLASSINFO D_002BB808;
+extern CLASSINFO g_classinfoGoalFollowCrvVjoy;
 
 CLASSINFO *PclassinfoGoalFollowCrvVjoy(void) {
-    return &D_002BB808;
+    return &g_classinfoGoalFollowCrvVjoy;
 }

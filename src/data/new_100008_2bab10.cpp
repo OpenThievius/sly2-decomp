@@ -6,4 +6,4 @@ extern char g_aclassinfo[];
 extern "C" void NewLo();
 
 // data-ok: retail's bytes at 0X2BAB10
-void *D_002BAB10[5] = {(void *)g_aclassinfo, (void *)2, (void *)134, (void *)80, (void *)NewLo};
+void *g_classinfoLo[5] = {(void *)g_aclassinfo, (void *)2, (void *)134, (void *)80, (void *)NewLo};

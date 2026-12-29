@@ -38,14 +38,14 @@ extern "C" QW g_2a2dc0; /* up */
 extern "C" float D_002BDACC; /* the weight of the first object in the focus, a float's bits */
 
 /* curves in the distance between the two objects, each with its limits */
-extern "C" CLQ D_002BDAD0; /* the height of the point looked at */
-extern "C" LM D_002BDAE0;
-extern "C" CLQ D_002BDAF0; /* how far to the side the camera stands */
-extern "C" LM D_002BDB00;
-extern "C" CLQ D_002BDB10; /* the camera's height */
-extern "C" LM D_002BDB20;
-extern "C" CLQ D_002BDB30; /* the field of view */
-extern "C" LM D_002BDB40;
+extern "C" CLQ g_clqCplookatLookZ; /* the height of the point looked at */
+extern "C" LM g_lmCplookatLookZ;
+extern "C" CLQ g_clqCplookatSideways; /* how far to the side the camera stands */
+extern "C" LM g_lmCplookatSideways;
+extern "C" CLQ g_clqCplookatCameraZ; /* the camera's height */
+extern "C" LM g_lmCplookatCameraZ;
+extern "C" CLQ g_clqCplookatFov; /* the field of view */
+extern "C" LM g_lmCplookatFov;
 
 /* Places the camera beside the line between two objects, looking at a point between them; distance sets heights, offset and field of view. */
 extern "C" void UpdateCplookat(CPLOOKAT *policy, CPDEFI *pcpdefi, JOY *pjoy)
@@ -68,13 +68,13 @@ extern "C" void UpdateCplookat(CPLOOKAT *policy, CPDEFI *pcpdefi, JOY *pjoy)
     posFocus.v.z = 150.0f;
 
     VECTORQUAD posLook = posFocus;
-    posLook.v.z += GLimitToLm(&D_002BDAE0, GEvaluateClq(&D_002BDAD0, distance));
+    posLook.v.z += GLimitToLm(&g_lmCplookatLookZ, GEvaluateClq(&g_clqCplookatLookZ, distance));
 
     QW side = Normalize(CrossProduct(between.q, g_2a2dc0));
     VECTORQUAD posCamera;
-    float sideways = GLimitToLm(&D_002BDB00, GEvaluateClq(&D_002BDAF0, distance));
+    float sideways = GLimitToLm(&g_lmCplookatSideways, GEvaluateClq(&g_clqCplookatSideways, distance));
     posCamera.q = VectorAdd(posFocus.q, VectorScaleX(side, VectorHolderFromFloat(sideways).m_q));
-    posCamera.v.z += GLimitToLm(&D_002BDB20, GEvaluateClq(&D_002BDB10, distance));
+    posCamera.v.z += GLimitToLm(&g_lmCplookatCameraZ, GEvaluateClq(&g_clqCplookatCameraZ, distance));
 
     MATRIX4 mat;
     ROWS3 matLook = LoadLookAtMatrix(VectorSub(posLook.q, posCamera.q));
@@ -86,7 +86,7 @@ extern "C" void UpdateCplookat(CPLOOKAT *policy, CPDEFI *pcpdefi, JOY *pjoy)
     mat.mat[0][3] = 0.0f;
     pmat->mat[3][3] = 1.0f;
     SetCmPosMat(&g_cm, pmat);
-    float fov = GLimitToLm(&D_002BDB40, GEvaluateClq(&D_002BDB30, distance));
+    float fov = GLimitToLm(&g_lmCplookatFov, GEvaluateClq(&g_clqCplookatFov, distance));
     SetCmFov(&g_cm, fov);
 }
 

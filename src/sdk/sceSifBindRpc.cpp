@@ -8,12 +8,12 @@ void WaitSema(int);
 SifRpcPacket *_sceRpcGetPacket(void *);
 void _sceRpcFreePacket(SifRpcPacket *);
 int sceSifSendCmd(unsigned int, SifRpcPacket *, int, int, int, int);
-extern char B_0044A600[];
+extern char g_sifrpcdata[];
 int sceSifBindRpc(SifRpcClient *client, int serverId, int mode) {
     SEMAPARAM param;
     client->field_0x10 = 0;
     client->field_0x24 = 0;
-    SifRpcPacket *packet = _sceRpcGetPacket(B_0044A600);
+    SifRpcPacket *packet = _sceRpcGetPacket(g_sifrpcdata);
     if (packet == 0) {
         return -1;
     }

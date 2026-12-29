@@ -29,7 +29,7 @@ void UpdateJtActivePipe(JTPIPE *ppipe);
 struct JTZAP;
 void UpdateZap(JTZAP *zap);
 void func_001367D8(BENTLEY *);
-extern float D_002BC930;
+extern float g_dtBentleyActiveDelay;
 static inline void StartSelectedGadget(BENTLEY *self)
 {
     ClearVjoyPresses(self->pjoy, 0x10);
@@ -125,7 +125,7 @@ void UpdateBentleyActive(BENTLEY *self)
                 SetBentleyState(self, 0);
             break;
         case 14:
-            if (D_002BC930 < g_2dded0.t - self->tState)
+            if (g_dtBentleyActiveDelay < g_2dded0.t - self->tState)
                 SetBentleyState(self, 0);
             break;
         }

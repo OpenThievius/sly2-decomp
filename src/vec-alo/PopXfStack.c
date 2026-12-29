@@ -1,7 +1,7 @@
 #include "m2c_macros.h"
 
-extern s32 B_004437A0;
+extern s32 g_cpxfStack;
 
 void PopXfStack(void *pv) {
-    B_004437A0 -= 1;
+    g_cpxfStack -= 1;
 }

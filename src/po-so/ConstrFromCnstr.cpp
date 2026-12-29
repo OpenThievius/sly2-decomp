@@ -5,8 +5,8 @@
 #include "matrix3q.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
-extern "C" int D_002C3C20[];
-extern "C" QW D_002C3BA0[];
+extern "C" int g_actkCnstr[];
+extern "C" QW g_aaxisCnstr[];
 extern "C" QW g_2a2dd0;
 /* the constraint a CNSTR value stands for: a direction and its kind */
 struct Constraint {
@@ -15,8 +15,8 @@ struct Constraint {
 };
 extern "C" void ConstrFromCnstr(SO *so, const XF *xf, int cnstr, Constraint *constraint)
 {
-    constraint->kind = D_002C3C20[cnstr];
-    QW axisLocal = D_002C3BA0[cnstr];
+    constraint->kind = g_actkCnstr[cnstr];
+    QW axisLocal = g_aaxisCnstr[cnstr];
     QW zero = g_2a2dd0;
     const MATRIX3Q *rotation = (const MATRIX3Q *)&xf->mat;
     QW direction = TransformVector(axisLocal, rotation->row[0], rotation->row[1], rotation->row[2]);

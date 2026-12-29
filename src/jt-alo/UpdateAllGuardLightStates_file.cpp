@@ -31,11 +31,11 @@ extern "C" s32 g_sw_18E3A0;
 
 extern "C" s32 RO_002A5F9F;
 
-extern "C" char D_002A5F98[];
+extern "C" char g_pmfUpdateAllGuardLightStates[];
 
 extern "C" void OnSlyPoActive(JT *pjt, s32 fActive) {
     JT_OnPoActive(pjt, fActive);
-    QueueSwCallbackOnce(&g_sw_18E3A0, pjt, PMF_ARG(D_002A5F98, ((PMFCONSTANT *)D_002A5F98)->value), 0);
+    QueueSwCallbackOnce(&g_sw_18E3A0, pjt, PMF_ARG(g_pmfUpdateAllGuardLightStates, ((PMFCONSTANT *)g_pmfUpdateAllGuardLightStates)->value), 0);
 }
 
 extern "C" {

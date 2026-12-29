@@ -27,7 +27,7 @@ struct LOOKATGOAL;
 void SetAct1Target(LOOKATGOAL *plookat, QW pos);
 struct SOHIT;
 s32 SoHit_FAnimDone(SOHIT *psohit);
-extern SMP D_002BE7F0;
+extern SMP g_smpMountVolume;
 extern float g_2be7e8;
 void Mount_Update(MOUNT *pmount) {
     unsigned state;
@@ -85,7 +85,7 @@ void Mount_Update(MOUNT *pmount) {
         } else {
             volGoal = 0.0f;
         }
-        float volume = GSmooth__FfffP3SMPPf(pmount->volAmb, volGoal, g_2dded0.dt, &D_002BE7F0, 0);
+        float volume = GSmooth__FfffP3SMPPf(pmount->volAmb, volGoal, g_2dded0.dt, &g_smpMountVolume, 0);
         pmount->volAmb = volume;
         SetAmbVolume(pmount->pamb, volume);
         AMB *pamb = pmount->pamb;

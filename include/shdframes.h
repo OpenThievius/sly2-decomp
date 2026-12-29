@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* SHDFRAMES, the 0x1C-byte record InitShdframes builds for each shader with flag 0x40 (LoadShadersFromBrx allocates it, calls
-   InitShdframes and appends it to the list at B_003E1590; PshdframesFromOid walks that list by oid). C++ only. */
+   InitShdframes and appends it to the list at g_sw_slShdframes; PshdframesFromOid walks that list by oid). C++ only. */
 #ifndef SLY2_SHDFRAMES_H
 #define SLY2_SHDFRAMES_H
 #include "types.h"

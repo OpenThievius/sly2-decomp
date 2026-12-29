@@ -23,7 +23,7 @@ extern "C" void func_001B0970();
 extern "C" void PauseMenu_OnRestart();
 
 // data-ok: retail's bytes at 0X2BFD38
-unsigned int D_002BFD38[8] = {0x316, 0x318, 0x317, 0x319, 0x31b, 0x31a, 0x31c, 0x31d};
+unsigned int g_pauselabelsMenu[8] = {0x316, 0x318, 0x317, 0x319, 0x31b, 0x31a, 0x31c, 0x31d};
 
 // data-ok: retail's bytes at 0X2BFD58
 struct {
@@ -138,10 +138,10 @@ struct {
 };
 
 // data-ok: retail's bytes at 0X2C01C8
-float D_002C01C8 = 5.0f;
+float g_dxDisplayStep = 5.0f;
 
 // data-ok: retail's bytes at 0X2C01CC
-float D_002C01CC = 2.0f;
+float g_dyDisplayStep = 2.0f;
 
 // data-ok: retail's bytes at 0X2C01D0
 unsigned int D_002C01D0[8] = {0x328, 0x329, 0x32a, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff};
@@ -153,4 +153,4 @@ unsigned int D_002C01F0[8] = {0x32b, 0x32c, 0x32d, 0xffffffff, 0xffffffff, 0xfff
 unsigned int D_002C0210[8] = {0x32e, 0x32f, 0x330, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff};
 
 // data-ok: retail's bytes at 0X2C0230
-unsigned int D_002C0230[6] = {8, 8, 0xffffffff, 0, 8, 0xffffffff};
+unsigned int g_anSlotSoDef[6] = {8, 8, 0xffffffff, 0, 8, 0xffffffff};

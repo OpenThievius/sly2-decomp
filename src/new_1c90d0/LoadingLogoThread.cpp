@@ -40,7 +40,7 @@ extern float g_2c10c0[];
 extern float g_2bbb60[];
 extern VIFS g_2dea28;
 extern FRM_1C9190 *g_2dea4c;
-extern QW B_002DF260[];
+extern QW g_aqwClearFrameGifs[];
 extern GIFS g_gifsFrame;
 }
 
@@ -77,7 +77,7 @@ extern "C" void LoadingLogoThread()
             SetFrameMark((QW *)g_2dea28.pbCur);
             g_2dea28.field_0x20 = 1;
             AddDmaCnt__4DMAS(&g_2dea28);
-            AddVifDirect__4VIFSiP2QWi(&g_2dea28, 0x25, B_002DF260, 0);
+            AddVifDirect__4VIFSiP2QWi(&g_2dea28, 0x25, g_aqwClearFrameGifs, 0);
             EndDmaCnt__4DMAS(&g_2dea28);
             ReferSemaStatus(B_003D3A40, &semaStatus);
             if (semaStatus.count != 0) {

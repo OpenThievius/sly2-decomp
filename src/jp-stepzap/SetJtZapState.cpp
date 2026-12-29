@@ -40,7 +40,7 @@ void ApplyAsegToHandle(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal,
 void ReplaceSma(SM *psm, ALO *paloRoot, int oidInitial, int grfapl, SMA **ppsma);
 extern VECTOR D_002BFA00;
 extern VECTOR D_002BFA10;
-extern CLQ D_002BFA20;
+extern CLQ g_clqZapGlowSpeed;
 extern LM g_2bbb60;
 extern QW g_2a2dd0;
 extern CM g_cm;
@@ -112,7 +112,7 @@ extern "C" void SetJtZapState(JTZAP *pzap, int state)
         } else {
             vel.q = pzap->pjt->GetVelocityVec();
             float speed = LaneXMoved(SqrtX(SquaredLengthXy(vel.q)));
-            float clamped = GLimitToLm(&g_2bbb60, GEvaluateClq(&D_002BFA20, speed));
+            float clamped = GLimitToLm(&g_2bbb60, GEvaluateClq(&g_clqZapGlowSpeed, speed));
             SetStepRadTarget(pzap->pjt, pzap->pjt->radHeading +
                                             RadNormalize(atan2f(vel.v.y, vel.v.x) + PI - pzap->pjt->radHeading) * clamped);
             FixStepAngularVelocity(pzap->pjt);

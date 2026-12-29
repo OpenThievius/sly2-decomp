@@ -125,9 +125,9 @@ extern "C" void MatchSwObject(void *psw, LO *plo, SCOPE *pscopeMatch, unsigned g
 struct FIND_15E678 { int unused; int cploMatch; int ipsl; LO *plstContext; };
 
 #ifdef __mips__
-extern SCOPE *B_003E139C;
+extern SCOPE *g_sw_pscopeDefault;
 #else
-#define B_003E139C (*(SCOPE * *)&g_sw.pscopeDefault)
+#define g_sw_pscopeDefault (*(SCOPE * *)&g_sw.pscopeDefault)
 #endif
 
 extern "C" int CploFindSwObjects(char *psw, int grffso, int oid, LO *ploContext, SCOPE *pscopeSearch, int cploMax,
@@ -142,7 +142,7 @@ extern "C" int CploFindSwObjects(char *psw, int grffso, int oid, LO *ploContext,
         if (ploContext != 0)
             pscopeSearch = ploContext->pscope;
         else
-            pscopeSearch = B_003E139C;
+            pscopeSearch = g_sw_pscopeDefault;
     }
     find.cploMatch = 0;
     switch (grffso & 0xFF) {

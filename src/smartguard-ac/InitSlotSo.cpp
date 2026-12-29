@@ -3,7 +3,7 @@
 #include "sly2.h"
 struct SO;
 extern "C" void InitSo(SO *so);
-extern int D_002C0230[6];
+extern int g_anSlotSoDef[6];
 extern "C" void InitSlotSo(SLOTSO *pso)
 {
     InitSo(pso);
@@ -17,7 +17,7 @@ extern "C" void InitSlotSo(SLOTSO *pso)
     SLOTDEF *pslot = pso->aslot;
     for (int islot = 0; islot < 6; islot++) {
         pslot->oid = -1;
-        pslot->def = D_002C0230[islot];
+        pslot->def = g_anSlotSoDef[islot];
         pslot++;
     }
     pso->field_0x1CC = 300.0f;

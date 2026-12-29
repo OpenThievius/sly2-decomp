@@ -29,7 +29,7 @@ typedef struct SifCommandState {
     u32 *softwareRegisters;
 } SifCommandState;
 
-extern SifCommandState B_0044EDD8;
+extern SifCommandState g_sifcmddata;
 int func_00234E10(void);
 
 /* The DMA channel 5 interrupt handler: copies the received packet, restarts the channel and calls the command's handler. `number` is
@@ -37,7 +37,7 @@ int func_00234E10(void);
 int HandleSifDmaInterrupt(int channel)
 {
     SifCommandPacket packet;
-    SifCommandState *state = &B_0044EDD8;
+    SifCommandState *state = &g_sifcmddata;
     SifCommandPacket *received = state->receiveBuffer;
     int number = received->size;
     int index;

@@ -107,7 +107,7 @@ extern "C" LM D_FLT_002C0CF0;   /* the angle a prize lands at, from the line to 
 
 extern "C" LM D_FLT_002C0CF8;   /* and its distance from the player */
 
-extern "C" QW D_002C0D60;       /* the prizes' gravity */
+extern "C" QW g_dvDprizeGravity;       /* the prizes' gravity */
 
 extern "C" PO *PpoSwFocusBase(SW *);
 
@@ -164,7 +164,7 @@ extern "C" LO *SpewPrizes(PrizeSpewer *pspewer, int cprize)
         mat = BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(UnitVectorOr(RemoveComponent(VectorSub(posPlayer, posStart), g_2a2dc0), g_2a2da0),
                                                           g_2a2dc0);
         QW posEnd = VectorAdd(posPlayer, TransformVector(offset, mat.row[0], mat.row[1], mat.row[2]));
-        QW velocity = VelBallistic(posStart, posEnd, D_002C0D60, GRandInLm(&D_FLT_002C0CE0));
+        QW velocity = VelBallistic(posStart, posEnd, g_dvDprizeGravity, GRandInLm(&D_FLT_002C0CE0));
         if (FIsBasicDerivedFrom(plo, CID_DPRIZE)) {
             float dtLife;
             if (FIsBasicDerivedFrom(plo, 0x5B) || FIsBasicDerivedFrom(plo, 0x5D))

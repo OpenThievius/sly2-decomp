@@ -10,14 +10,14 @@ void AddVifMscal__4VIFSPv(void *, void *);
 sptr WriteVifFlushA(VIFS *vifs);
 void AddVifDirect__4VIFSiP2QWi(VIFS *vifs, s32 quadwordCount, QW *data, s32 interrupt);
 void EndDmaCnt__4DMAS(DMAS *dmas);
-extern char RO_0025AFA0[], RO_0025B870[], B_002DF800[], B_004421A0[], B_004424B0[], B_004424D0[], B_004424F0[], B_00442520[], B_004425A0[], B_00442560[], B_00442240[], VU1_ENTRY_C0[], VU1_ENTRY_100[];
+extern char RO_0025AFA0[], RO_0025B870[], g_aqwDrawEnvVif[], B_004421A0[], B_004424B0[], B_004424D0[], B_004424F0[], B_00442520[], B_004425A0[], B_00442560[], B_00442240[], VU1_ENTRY_C0[], VU1_ENTRY_100[];
 }
 extern "C" void func_00211A80(void *vifs)
 {
     EnsureVu1Code__FP4VIFSPvT1(vifs, RO_0025AFA0, RO_0025B870);
     AddDmaCnt__4DMAS((DMAS *)vifs);
     WriteVifFlush((VIFS *)vifs);
-    AddDmaCallTag((DMAS *)vifs, (QW *)B_002DF800);
+    AddDmaCallTag((DMAS *)vifs, (QW *)g_aqwDrawEnvVif);
     AddVifBaseOffset__4VIFSii(vifs, 0, 0);
     AddVifUnpack__4VIFS3UPKiPvi(vifs, UPK_V4_32, 7, B_004421A0, 0xD);
     AddVifUnpack__4VIFS3UPKiPvi(vifs, UPK_V4_32, 2, B_004424B0, 0x15);

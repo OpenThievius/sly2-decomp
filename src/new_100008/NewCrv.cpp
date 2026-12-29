@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "factory.h"
 
-extern "C" char D_002D9040[];
+extern "C" char g_vtableCrv[];
 
 extern "C" void *NewCrv(void)
 {
     NEWBASIC *pobject = (NEWBASIC *)__builtin_new(0x190);
-    pobject->pvtbl = D_002D9040;
+    pobject->pvtbl = g_vtableCrv;
     pobject->field_0x0 = 0;
     pobject->psidebag = 0;
     return pobject;

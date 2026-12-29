@@ -9,7 +9,7 @@ extern "C" SL *PdlFromSwCid(SW *psw, s32 cid);
 struct SL;
 extern "C" void AppendSlEntry(SL *psl, void *pv);
 extern char g_vtableSo[];
-extern char D_002D77D8[];
+extern char g_vtableRipg[];
 
 extern "C" RIPG *PripgNew(SW *sw, int kind)
 {
@@ -25,7 +25,7 @@ extern "C" RIPG *PripgNew(SW *sw, int kind)
     pnew->basic.pvtbl = g_vtableSo;
     __7GLOBSET(&pnew->globset);
     pripg->kind = kind;
-    pnew->basic.pvtbl = D_002D77D8;
+    pnew->basic.pvtbl = g_vtableRipg;
     AppendSlEntry(PdlFromSwCid(sw, 0x57), pripg);
     pripg->Init();
     pripg->AddHierarchy();

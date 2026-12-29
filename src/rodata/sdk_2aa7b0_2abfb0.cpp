@@ -18,7 +18,7 @@ extern const float D_002AC0F8[14] = {0.33333334f, 0.13333334f, 0.053968254f, 0.0
 extern const unsigned int D_002AC130[2] = {0, 0x7ff00000};
 
 // data-ok: retail's bytes at 0X2AC138
-extern const unsigned int D_002AC138[2] = {1, 0};
+extern const unsigned int g_fdlibmVersion[2] = {1, 0};
 
 // data-ok: retail's bytes at 0X2AC140
 extern const unsigned int D_002AC140[12] = {0, 0x43300000, 0, 0xc3300000, 0, 0x43500000, 0, 0x3c900000, 0x8800759c, 0x7e37e43c, 0xc2f8f359, 0x1a56e1f};

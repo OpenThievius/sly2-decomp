@@ -6,10 +6,10 @@
 float D_002BE5A0[2] = {2.0f, 0.0f};
 
 // data-ok: retail's bytes at 0X2BE5A8
-float D_002BE5A8[2] = {-0.7f, -0.5f};
+float g_lmSearchSpotRad[2] = {-0.7f, -0.5f};
 
 // data-ok: retail's bytes at 0X2BE5B0
-float D_002BE5B0[2] = {3e+02f, 4e+02f};
+float g_lmSearchSpotDistance[2] = {3e+02f, 4e+02f};
 
 // data-ok: retail's bytes at 0X2BE5B8
 float D_002BE5B8 = 0.8f;
@@ -30,13 +30,13 @@ float D_002BE5C8 = 1e+02f;
 float D_002BE5CC = 1e+01f;
 
 // data-ok: retail's bytes at 0X2BE5D0
-float D_002BE5D0 = 1.0f;
+float g_dtGuardSpawnCheck = 1.0f;
 
 // data-ok: retail's bytes at 0X2BE5D4
 float D_002BE5D4 = 3e+02f;
 
 // data-ok: retail's bytes at 0X2BE5D8
-float D_002BE5D8 = 2.5f;
+float g_dtGuardSpawnNext = 2.5f;
 
 // data-ok: retail's bytes at 0X2BE5DC
 float D_002BE5DC = 3.5e+03f;
@@ -63,7 +63,7 @@ float D_002BE610 = 0.25f;
 float D_002BE614 = 5e+02f;
 
 // data-ok: retail's bytes at 0X2BE618
-float D_002BE618[2] = {3.0f, 5.0f};
+float g_lmGoalRetryDelay[2] = {3.0f, 5.0f};
 
 // data-ok: retail's bytes at 0X2BE620
 float D_002BE620 = 5.0f;
@@ -78,4 +78,4 @@ float D_002BE628 = 6e+01f;
 float D_002BE62C = 1e+02f;
 
 // data-ok: retail's bytes at 0X2BE630
-float D_002BE630 = 5e+02f;
+float g_svGoalFollowCrv = 5e+02f;

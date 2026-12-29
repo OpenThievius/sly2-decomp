@@ -13,7 +13,7 @@ struct ThreadRequestQueue {
     struct ThreadRequest requests[512];
 };
 
-extern int B_00448940; /* semaphore signalled once per queued request */
+extern int g_idSemaTopThread; /* semaphore signalled once per queued request */
 
 int WaitSema(int semaphoreId);
 int WakeupThread(int threadId);
@@ -29,7 +29,7 @@ void topThread(struct ThreadRequestQueue *queue)
     for (;;) {
         unsigned int index;
 
-        WaitSema(B_00448940);
+        WaitSema(g_idSemaTopThread);
         index = queue->head & 0x1FF;
         queue->head = index + 1;
         switch (queue->requests[index].command) {

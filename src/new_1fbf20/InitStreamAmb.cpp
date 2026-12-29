@@ -7,13 +7,13 @@ extern "C" void SetAmbGrf(AMB *, int, int);
 extern "C" void PauseAmb(AMB *);
 extern "C" int IbankSndrec(SNDSYSTEM *psnd, void *record);
 extern SNDSYSTEM g_sndsystem;
-extern char D_002D9BE0[]; /* the vtable of the stream emitter class */
+extern char g_vtableStreamAmb[]; /* the vtable of the stream emitter class */
 
 extern "C" STREAMAMB *InitStreamAmb(STREAMAMB *amb, int record, int start)
 {
     InitAmbBase(amb);
     amb->pstreamRecord = (void *)record;
-    ((AMBVPTR *)amb)->vptr = D_002D9BE0;
+    ((AMBVPTR *)amb)->vptr = g_vtableStreamAmb;
     amb->grfStart = start;
     for (int slot = 5; slot >= 0; --slot) {
         amb->vol[slot] = 1.0f;

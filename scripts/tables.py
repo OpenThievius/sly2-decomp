@@ -10,6 +10,7 @@
 Scripts that run under `python3 -I` reach this module through `sys.path` (scripts/ is not a package)."""
 
 import csv
+import functools
 import os
 import re
 
@@ -37,6 +38,20 @@ def renamed_globals():
     """{name: address} of the globals config/names/own_renames.tsv gave a name that carries no address."""
     rows = read_tsv(os.path.join(ROOT, 'config', 'names', 'own_renames.tsv'))
     return {row['new']: int(row['address'], 16) for row in rows if not row['old'].startswith('func_')}
+
+
+ADDRESS_NAME = re.compile(r'^[A-Z]{1,3}_([0-9A-Fa-f]{8})$')  # a retail address name (B_002DD548)
+
+
+@functools.lru_cache(maxsize=None)
+def _renamed_addresses():
+    return renamed_globals()
+
+
+def global_address(name):
+    """The retail address of a global, from its name (an address name, or one config/names/own_renames.tsv gave); else None."""
+    match = ADDRESS_NAME.match(name)
+    return int(match.group(1), 16) if match else _renamed_addresses().get(name)
 
 
 def symbol_entries(path):

@@ -17,7 +17,7 @@ extern "C" int GetJtPower(JT *);
 extern "C" PO *PpoSwFocusBase(SW *);
 extern "C" void SeekBlotLabel(float, BLOT *, int);
 extern "C" SW g_sw;
-extern SMP D_002C3248;
+extern SMP g_smpMeter;
 
 // Follows the character in focus: the shown health and power move toward the character's, and the state follows the change.
 extern "C" void UpdateMeter(METER *meter) {
@@ -118,7 +118,7 @@ extern "C" void UpdateMeter(METER *meter) {
         if (shown < goal) {
             meter->health = goal;
         } else {
-            meter->health = GSmooth__FfffP3SMPPf(shown, goal, g_2dded0.dt, &D_002C3248, 0);
+            meter->health = GSmooth__FfffP3SMPPf(shown, goal, g_2dded0.dt, &g_smpMeter, 0);
         }
         SeekBlotLabel(1.0f - meter->health, meter->pblot, METER_SPRITE_HEALTH);
         if (FFloatsNear(meter->health, meter->healthGoal, 0.0001f) != 0) {
@@ -133,7 +133,7 @@ extern "C" void UpdateMeter(METER *meter) {
         if (shown < goal) {
             meter->power = goal;
         } else {
-            meter->power = GSmooth__FfffP3SMPPf(shown, goal, g_2dded0.dt, &D_002C3248, 0);
+            meter->power = GSmooth__FfffP3SMPPf(shown, goal, g_2dded0.dt, &g_smpMeter, 0);
         }
         SeekBlotLabel(1.0f - meter->power, meter->pblot, METER_SPRITE_POWER);
         if (FFloatsNear(meter->power, meter->powerGoal, 0.0001f) != 0) {

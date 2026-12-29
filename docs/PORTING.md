@@ -182,7 +182,7 @@ sources and 173 of 173 host-checkable headers compile, first error only. Everyth
 From the port team's findings after #87 and #88 (OpenThievius PR #3), measured with its `address_tables.py` and `width_debt.py` against this
 checkout. Everything is source-only: `make elf` is the retail image byte for byte (sha1 `de2af92a`), matched functions 5,820.
 
-- **Addresses held as numbers: 118 to 22.** Every table entry and cast that names something is symbolic: the font table `D_002BE320` points
+- **Addresses held as numbers: 118 to 22.** Every table entry and cast that names something is symbolic: the font table `g_apfontd` points
   at the `FONTD` of two `STATICFONT` blocks, the episode and replay tables at their `MOVIE` records, libpad's state names at `PADSTRINGS`,
   the libc state at `LIBCDATA`, the language names at `LOCALESTRINGS`, function addresses use their `func_` names (a code address inside a
   function is `function + offset`). The 22 left are round numbers (sizes), which `address_tables.py` lists as `round`. A name whose bytes no
@@ -278,7 +278,7 @@ The pause menu (part 4) is a real class too: `PAUSEMENU` is a `BASIC` subclass w
 `StaticInitMenus` builds the pause menu on a host with `new` (its class lists `HOST_BASIC_SLOTS` and the five overrides), and `NewEmitter` returns the emitter.
 
 Not host-safe yet: the two other `OBJ` globals of `StaticInitMenus` are still plain records that get their vtable as data, so a host leaves them unconstructed (a null vptr):
-`B_003D9E80` is a meter (`D_002D8668`, `UpdateMeter`, two vtable halves: multiple inheritance) and `g_hudlabel` a plain `BASIC` (`D_002CA490`, slot 6 `func_001143B0`).
+`g_meter` is a meter (`g_vtableMeter`, `UpdateMeter`, two vtable halves: multiple inheritance) and `g_hudlabel` a plain `BASIC` (`D_002CA490`, slot 6 `func_001143B0`).
 
 ### Globals named inside another global (2026-12-01, issue 91)
 
@@ -295,7 +295,7 @@ the memory card menu's state and phase, the shop and job menu words and the memo
 Two forms, by what the compiler does. Where the typed member scores 0 and keeps the image (60 per-function sources, 31 small C sources now C++ over `SW`, with `extern "C"`), the source reads
 `g_sw.slotheapAct`. Where gcc 2.95 schedules the typed access differently (23 per-function sources, the 29 whole files, `sceMcGetInfo`, `shdanim_sm_1ef850`), the source keeps retail's
 wording on MIPS and a host reads the member through a macro (`#ifdef __mips__ extern DL g_sw_dlStepguard; #else #define g_sw_dlStepguard (g_sw.dlStepguard) #endif`): the bytes are untouched,
-and the host gets one object. The table lists those apart (`host_macro_sources`). `UpdateVjoy` reads `g_2ddfa0` through a host macro too (its 16-byte-aligned `MATRIX3` is not sly2.h's, so cm.h comes in with that name renamed on a host). Left: the three words of `sceMcGetInfo`'s `B_00450880` (a host macro on `B_00450880[10..12]`: the array form scores 25 on MIPS).
+and the host gets one object. The table lists those apart (`host_macro_sources`). `UpdateVjoy` reads `g_2ddfa0` through a host macro too (its 16-byte-aligned `MATRIX3` is not sly2.h's, so cm.h comes in with that name renamed on a host). Left: the three words of `sceMcGetInfo`'s `g_clientdataMc` (a host macro on `g_clientdataMc[10..12]`: the array form scores 25 on MIPS).
 
 `config/us/suffixed_globals.tsv` (`scripts/suffixed_globals.py`, a snapshot) lists the other half of the same problem: 102 names a source spells with a file address after the retail name
 (`g_sw_154E10`, the world as the file at 0x154E10 declares it), 40 objects. At retail the linker puts every spelling at one address; on a host a suffixed name has no definition, or is an
@@ -325,7 +325,7 @@ Same split as the camera manager, on the class table's factories: `NewFade` (cla
 - **Host branch.** Off `__mips__` the factory places a `FADEHOST : FADE` in zeroed storage of `sizeof(FADEHOST)`; the MIPS code is unchanged.
 - **Slots.** `include/lohost.h` has `LOHOST_SLOTS(slot6, slot7, slot16, slot19)`: all 48 virtuals of an LO, each calling the function retail's table holds at that index with the object
   first and the virtual's own arguments after it (asm-label aliases through `SLY2_ASM_LABEL`, as in `cmhost.h`). `LOHOST_SLOTS_FADE` names FADE's four differences from the LO's own table
-  `D_002D3540`: slot 6 `PclassinfoFade`, 7 `InitFade`, 16 `UpdateFade`, 19 `DrawFade`. A class whose table differs elsewhere needs another parameter or its own override after the macro.
+  `g_vtableLo`: slot 6 `PclassinfoFade`, 7 `InitFade`, 16 `UpdateFade`, 19 `DrawFade`. A class whose table differs elsewhere needs another parameter or its own override after the macro.
 - **`LO`'s virtuals** have trapping inline bodies off `__mips__` (`SLY2_HOST_TRAP`, as `BASIC`'s), so a derived class can emit a vtable; a slot nobody overrides crashes with its name.
 - **`InitFade` and `UpdateFade`** called `InitLo()` and `UpdateLo()` without the object (retail leaves it in `$a0`); a host branch passes it.
 - **Test.** `tests/host/lo_slots.cpp` (`HostLoSlotsTests`) builds the factory's host branch with clang and calls all 48 slots against stubs: each reaches the retail function of FADE's table, with the object as `this`.
@@ -338,14 +338,14 @@ Same split as the camera manager, on the class table's factories: `NewFade` (cla
 
 ### Integers and local structs over pointers (2026-12-02, issue 91)
 
-Two more splits that 4-byte pointers hide. The DMA channels `B_002DE590` and `g_2de594` to `g_2de5a0` were `int` in five sources, so `FrameRenderLoop` passed half an address to the DMA send:
+Two more splits that 4-byte pointers hide. The DMA channels `g_pdmachanVif0` and `g_2de594` to `g_2de5a0` were `int` in five sources, so `FrameRenderLoop` passed half an address to the DMA send:
 they are `DMACHANNEL *` (`include/dmachans.h`). `StartMpegDisplayThread` stored the movie thread's semaphore through a local `MPEGSTATE` at the fixed offset 0x23C, while `CMpeg::sema` is at
 0x268 on a host (pointers in `CMpeg`): it is `CMpeg` now. `config/us/global_views.tsv` (`scripts/scalar_pointer_globals.py`, a snapshot) lists the leads: globals declared as an integer in one source and a pointer in another, and globals
 read through a source's own struct in one and a type of `include/` in another. A row is a lead (an integer whose address is only taken is harmless), each needs its own check against retail.
 Worked through (2026-12-02): the pair, frame, var, proc and sidebag heap resets, the shader table (`PshdFromIndex` returns `SHD *`), the level table, `FIsCurrentJob` and `FIsCurrentTask`,
 the gadget menu's focus compare, the focus globals `g_2e1e40`, `g_2f7900`, `g_2dd5bc` and the hub, `g_2deb4c`, `AddSensorLo`'s caller, and the camera manager's local views (`CM`'s `mat`, `cplook` and `k30cam` in place of fixed offsets). Also (second pass): `RefGetGameSaveValue` and `RefSetGameSaveValue` are typed
-(`CRef` returned through the caller's slot, `SAVEPATH *`, `SAVEDATA *`: they cast their arguments through `s32` before), so the save-path globals (`B_003E0FAC`, `B_003E0FB0`, `B_003E0FE4`,
-`B_003E0FD8`) are pointers on MIPS too and the host macros that read half of one are gone; `CRef_ConstructBasic`'s two callers and `RefOpStartSound`; `DIFFICULTY`'s save paths; `TEX`'s tables
+(`CRef` returned through the caller's slot, `SAVEPATH *`, `SAVEDATA *`: they cast their arguments through `s32` before), so the save-path globals (`g_sw_psavepathDt`, `B_003E0FB0`, `g_sw_psavepathAutosaveWarned`,
+`g_sw_psavepathNoVibration`) are pointers on MIPS too and the host macros that read half of one are gone; `CRef_ConstructBasic`'s two callers and `RefOpStartSound`; `DIFFICULTY`'s save paths; `TEX`'s tables
 are `BMP **` and `CLUT **` (shd.h; `LoadTexFromBrx` allocates `sizeof(BMP *)` an entry); `CcluesFound`, `PpathFindBootyOid` and `ResetSaveKeepingOptions` read `SW::savevars` and the save-path
 members instead of a local view of the world; `LoadingLogoThread` reads `VIFS` and `FRM` on a host (a host branch: the typed form scores 8). Left: the local views of `DMAS` in `DrawBlotMovie`
 (it sets the uncached bit of PS2 addresses, which a host drops), `ACT`, `GADGETDEF`, `EMITPARAMS`, `PADPORT` (the SDK's), `JOY`, `SAVE` in `GetTitlePromptText`, and the remaining integers passed as

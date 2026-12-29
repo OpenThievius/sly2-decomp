@@ -6,12 +6,12 @@ void InitCodes(void *list);
 void InitJoy(struct JOY *joy, s32 port, s32 slot);
 void UpdateGrfjoytFromGrfusr__Fv(void);
 s32 scePadInit(s32 mode);
-extern struct CODELIST D_002DDEC0;
+extern struct CODELIST g_codelist;
 extern struct JOY g_joy;
 
 void InitPadSystem(void) {
     UpdateGrfjoytFromGrfusr__Fv();
     scePadInit(0);
     InitJoy(&g_joy, 0, 0);
-    InitCodes(&D_002DDEC0);
+    InitCodes(&g_codelist);
 }

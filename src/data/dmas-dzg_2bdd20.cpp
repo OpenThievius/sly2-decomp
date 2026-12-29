@@ -5,7 +5,7 @@
 extern "C" void BeginVu1ProgramA();
 
 // data-ok: retail's bytes at 0X2BDD20
-unsigned int D_002BDD20[26] = {4, 3, 0, 0, 11, 0, 11, 6, 7, 1, 0, 0, 2, 0, 0, 8, 0, 1, 9, 0, 1, 5, 10, 0, 1, 0};
+unsigned int g_aipassFromDzgType[26] = {4, 3, 0, 0, 11, 0, 11, 6, 7, 1, 0, 0, 2, 0, 0, 8, 0, 1, 9, 0, 1, 5, 10, 0, 1, 0};
 
 // data-ok: retail's bytes at 0X2BDD88
-void *D_002BDD88 = (void *)BeginVu1ProgramA;
+void *g_apfnDzgPass = (void *)BeginVu1ProgramA;

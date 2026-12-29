@@ -323,7 +323,7 @@ extern "C" int FActDrivesXf(ACT *pact);
 
 extern "C" const float g_2a4af0;
 
-extern "C" char D_002C44E0[];
+extern "C" char g_ptXfRangeNone[];
 
 void SetAsegblIpasegDominant(ASEGBL *pasegbl, int dominant)
 {
@@ -336,8 +336,8 @@ void SetAsegblIpasegDominant(ASEGBL *pasegbl, int dominant)
                 XF *pxf = pact->act.pxf;
                 pxf->tMax = g_2a4af0;
                 pxf->tMin = g_2a4af0;
-                pxf->ptMax = (f32 *)D_002C44E0;
-                pxf->ptMin = (f32 *)D_002C44E0;
+                pxf->ptMax = (f32 *)g_ptXfRangeNone;
+                pxf->ptMin = (f32 *)g_ptXfRangeNone;
                 pxf->sub = 0;
             }
         }

@@ -35,7 +35,7 @@ QW DecomposeRotateMatrixEuler(MATRIX3 *pmat);
 struct ACT1;
 ACT1 *CreateXfAct1(ALO *palo, XF *pxf, int priority, int xfk, int mode, QW posTarget);
 void SetSoNoXpsAll(SO *, int);
-extern QW D_002C1EE0;
+extern QW g_dvGravityDefault;
 extern float g_2c1ef0;
 }
 MATRIX4 operator*(const MATRIX4 &, const MATRIX4 &);
@@ -79,7 +79,7 @@ extern "C" void Carry_LaunchObject(CARRYPART *pcarry, SO *pso)
         matLaunch = matLaunch * InvertMatrix4Affine(&matAnchor);
     }
     AttachLo(pso, 0, 0xF);
-    QW dvGravity = *(pso->pphys ? &pso->pphys->dvGravity : &D_002C1EE0);
+    QW dvGravity = *(pso->pphys ? &pso->pphys->dvGravity : &g_dvGravityDefault);
     QW posLaunch = matLaunch.row[3];
     QW dpos = VectorSub(posLaunch, PosLoWorld(pso));
     float dt = DtSolveJumpLaunch(dpos, dvGravity, g_2c1ef0, -g_2c1ef0, 1.0f, -1.0f);

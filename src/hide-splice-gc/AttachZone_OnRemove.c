@@ -8,5 +8,5 @@ void RemoveDlEntry(struct DL *pdl, void *pv);
 
 void AttachZone_OnRemove(struct ATTACHZONE *attach) {
     RemoveAloHierarchy((struct LO *)attach);
-    RemoveDlEntry(&B_003E1438, attach);
+    RemoveDlEntry(&g_sw_dlAttachZone, attach);
 }

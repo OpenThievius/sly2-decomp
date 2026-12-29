@@ -25,7 +25,7 @@ struct MPEGHANDLE;
 s32 sceMpegIsEnd(MPEGHANDLE *handle);
 extern JOY g_joy;
 extern SAVE g_save;
-extern int B_002F68F8;    /* set once RO_002A39A8 has played */
+extern int g_fMpegSkipUnlocked;    /* set once RO_002A39A8 has played */
 extern int D_002C0268;    /* set: every movie can be skipped */
 extern MOVIE RO_002A3968;
 extern MOVIE RO_002A39A8;
@@ -87,7 +87,7 @@ extern "C" void Execute__5CMpeg(CMpeg *mpeg, MOVIE *movie)
 #else
             if (SameMovie(movie, &RO_002A3968) != 0 || SameMovie(movie, &RO_002A39A8) != 0)
 #endif
-                skippable = B_002F68F8 != 0;
+                skippable = g_fMpegSkipUnlocked != 0;
             if (D_002C0268 != 0)
                 skippable = 1;
             if (skippable != 0) {
@@ -104,7 +104,7 @@ extern "C" void Execute__5CMpeg(CMpeg *mpeg, MOVIE *movie)
             mpeg->Update();
         }
         if (SameMovie(movie, &RO_002A39A8) != 0)
-            B_002F68F8 = 1;
+            g_fMpegSkipUnlocked = 1;
         mpeg->Finish();
         Close__18CBinaryAsyncStream(&stream);
     }

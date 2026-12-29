@@ -1,7 +1,7 @@
 #include "m2c_macros.h"
 
-extern void *B_002DE254;
+extern void *g_pcplcyActive;
 
 s32 FActiveCplcy(void *pcplcy) {
-    return B_002DE254 == pcplcy;
+    return g_pcplcyActive == pcplcy;
 }

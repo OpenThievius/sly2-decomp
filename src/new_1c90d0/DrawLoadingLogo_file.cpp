@@ -16,8 +16,8 @@ void AddPrimPack__4GIFSiiUl(GIFS *, int, int, u64);
 void PackAD__4GIFSll(GIFS *, s64, s64);
 void PackRGBA__4GIFSUi(GIFS *, unsigned int);
 void ListXYZF__4GIFSiiii(GIFS *, int, int, int, int);
-extern LOGOPART B_003D3A00[];
-extern LOGOVERTEX D_002C10D0[];
+extern LOGOPART g_alogopart[];
+extern LOGOVERTEX g_alogovertex[];
 }
 
 /* the logo is drawn in a field 512 pixels wide for the 640 units of the layout */
@@ -34,7 +34,7 @@ extern "C" void DrawLoadingLogo(GIFS *pgifs, AFFINE2D *pxf, float alpha)
     PackAD__4GIFSll(pgifs, 0x47, 0x31001);
     PackAD__4GIFSll(pgifs, 0x42, 0x44);
     for (unsigned int ipart = 0; ipart < 5; ipart++) {
-        LOGOPART *ppart = &B_003D3A00[ipart];
+        LOGOPART *ppart = &g_alogopart[ipart];
         AddPrimPack__4GIFSiiUl(pgifs, 0, 2, 0xE1);
         rgba = ppart->rgba;
         rgba.a = (int)(rgba.a * alpha);
@@ -44,7 +44,7 @@ extern "C" void DrawLoadingLogo(GIFS *pgifs, AFFINE2D *pxf, float alpha)
         for (int itri = 0; itri < ppart->ctri; itri++) {
             LOGOTRI *ptri = &ppart->atri[itri];
             for (int ivtx = 0; ivtx < 3; ivtx++) {
-                vtx = D_002C10D0[ptri->ipos[ivtx]];
+                vtx = g_alogovertex[ptri->ipos[ivtx]];
                 pos.x = pxf->a * vtx.x + pxf->c * vtx.y + pxf->e;
                 pos.y = pxf->b * vtx.x + pxf->d * vtx.y + pxf->f;
                 ListXYZF__4GIFSiiii(pgifs, (int)((pos.x * LOGO_PIXELS_PER_UNIT + LOGO_FIELD_LEFT) * GS_SUBPIXELS),
@@ -59,7 +59,7 @@ inline void SetRgba(RGBA *rgba, u8 r, u8 g, u8 b, u8 a) { rgba->r = r; rgba->g =
 extern "C" void *memset(void *, int, unsigned int);
 
 
-extern "C" LOGOPART B_003D3A00[];
+extern "C" LOGOPART g_alogopart[];
 
 extern "C" char RO_002C1740[], RO_002C19C0[], RO_002C1AC8[], RO_002C1B50[], RO_002C1BD8[];
 
@@ -67,7 +67,7 @@ extern "C" char RO_002C1740[], RO_002C19C0[], RO_002C1AC8[], RO_002C1B50[], RO_0
 void StaticInitLoadingLogo(int fInitialize, int priority)
 {
     if (priority == 0xFFFF && fInitialize != 0) {
-        LOGOPART *ppart = B_003D3A00;
+        LOGOPART *ppart = g_alogopart;
         memset(ppart, 0, sizeof(LOGOPART));
         ppart->ctri = 53; ppart->atri = (LOGOTRI *)RO_002C1740; SetRgba(&ppart->rgba, 47, 58, 127, 127);
         ppart++;

@@ -37,7 +37,7 @@ struct BSPHOLDER;
 int func_0014F030(void* unused, BSPHOLDER* holder);
 extern SW g_sw;
 extern QW g_2a2dc0;
-extern float D_002C4490;
+extern float g_dzBeaconSight;
 }
 extern "C" void BuildPlane(PLANE *, QW, QW, QW);
 extern "C" void InitPlaneFromNormalPos(QW *plane, QW normal, QW pos);
@@ -45,7 +45,7 @@ extern "C" void InitPlaneFromNormalPos(QW *plane, QW normal, QW pos);
 /* A position raised along the world up */
 static inline QW Raised(QW position)
 {
-    return ScaleAddX(position, g_2a2dc0, VectorHolderFromValue(D_002C4490).m_q);
+    return ScaleAddX(position, g_2a2dc0, VectorHolderFromValue(g_dzBeaconSight).m_q);
 }
 
 /* The plane through three points */
@@ -56,7 +56,7 @@ static inline QW PlaneThrough(QW posA, QW posB, QW posC)
     return plane.normal;
 }
 
-/* The corners of the vertical sight quad: the point and the camera, and the same two raised by the scale of D_002C4490 */
+/* The corners of the vertical sight quad: the point and the camera, and the same two raised by the scale of g_dzBeaconSight */
 static inline void SetSightQuad(QW *corners, const QW &cameraPosition, const QW &position)
 {
     corners[0] = position;
@@ -117,7 +117,7 @@ extern "C" void UpdateBeaconHeight(BEACON *beacon)
     int shapeCount;
     GEOM **shapes;
     bevy_camera_follow_push_out(&g_sw, VectorMiniXyz(cameraPosition.m_q, position.m_q),
-                                ScaleAddX(VectorMaxXyz(cameraPosition.m_q, position.m_q), g_2a2dc0, VectorHolderFromMemory(D_002C4490).m_q),
+                                ScaleAddX(VectorMaxXyz(cameraPosition.m_q, position.m_q), g_2a2dc0, VectorHolderFromMemory(g_dzBeaconSight).m_q),
                                 (void *)func_0014F030, 0, &shapeCount, &shapes);
     QW delta = VectorSub(position.m_q, cameraPosition.m_q);
     float length = LaneXMoved(SqrtX(SquaredLengthXy(delta)));

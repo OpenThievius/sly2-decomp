@@ -9,11 +9,11 @@ extern "C" void func_00210EB0(void);
 
 struct VTOBJ { void *pvtbl; int index; };
 
-extern ARENA B_003E1C70;
-extern char B_003E21A0[];
-extern VTOBJ B_003E1C80;
-extern DYNTEXT B_003E1C88[CDYNTEXT];
-extern char D_002CA578[];
+extern ARENA g_arenaBlotStream;
+extern char g_abArenaBlotStream[];
+extern VTOBJ g_arenaBlotMovie;
+extern DYNTEXT g_adyntext[CDYNTEXT];
+extern char g_vtableSwArena[];
 extern int D_002C40A0;
 extern const DYNTEXT RO_002A8B90;
 extern const DYNTEXT RO_002A8BA0;
@@ -126,10 +126,10 @@ extern const DYNTEXT RO_002A9230;
 extern "C" void InitDynamicTextStatics(int init, int prio)
 {
     if (prio == 0xFFFF && init) {
-        InitArena(&B_003E1C70, 0x60000, B_003E21A0);
-        B_003E1C80.pvtbl = D_002CA578;
-        B_003E1C80.index = -1;
-        DYNTEXT *pentry = B_003E1C88;
+        InitArena(&g_arenaBlotStream, 0x60000, g_abArenaBlotStream);
+        g_arenaBlotMovie.pvtbl = g_vtableSwArena;
+        g_arenaBlotMovie.index = -1;
+        DYNTEXT *pentry = g_adyntext;
         *pentry = RO_002A8B90;
         pentry++;
         *pentry = RO_002A8BA0;

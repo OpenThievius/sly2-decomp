@@ -3,8 +3,8 @@
 #include "murray.h"
 struct SW;
 extern "C" SW g_sw;
-extern "C" int D_002C0908[][5];
-extern "C" int D_002C0948[][5];
+extern "C" int g_aoidMurrayMashA[][5];
+extern "C" int g_aoidMurrayMashB[][5];
 extern "C" const float RO_002C0900;
 
 struct PO;
@@ -29,9 +29,9 @@ extern "C" void UpdateMurrayMash(MURRAY *pmurray)
             }
             if (pmurray->tMashLeft <= 0.0f) {
                 if (pmurray->cMashLeft <= 0)
-                    oidGoal = D_002C0908[pmurray->iMashLevel][oidGoal - 0x1CB];
+                    oidGoal = g_aoidMurrayMashA[pmurray->iMashLevel][oidGoal - 0x1CB];
                 else
-                    oidGoal = D_002C0948[pmurray->iMashLevel][oidGoal - 0x1CB];
+                    oidGoal = g_aoidMurrayMashB[pmurray->iMashLevel][oidGoal - 0x1CB];
             } else if (RO_002C0900 < pmurray->field_0x1528 - pmurray->tMashLeft) {
                 oidGoal = 0x1CA;
             }

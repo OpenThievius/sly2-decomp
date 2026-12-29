@@ -3,10 +3,10 @@
 extern "C" {
 int WaitSema(int);
 void func_00237AF8();
-extern s32 D_002C4A84;
+extern s32 g_idSemaSceFs;
 s32 _sceFsWaitS(int request) {
     func_00237AF8();
-    WaitSema(D_002C4A84);
+    WaitSema(g_idSemaSceFs);
     return 0;
 }
 }

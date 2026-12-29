@@ -141,7 +141,7 @@ struct MOTIONDEFAULTS {
 };
 
 extern "C" STARTDEFAULTS g_2de5b0;
-extern "C" MOTIONDEFAULTS B_002DE5F0;
+extern "C" MOTIONDEFAULTS g_emitvDefault;
 
 extern "C" void InitSpawnRecord(EMITB *record)
 {
@@ -149,7 +149,7 @@ extern "C" void InitSpawnRecord(EMITB *record)
     record->cref = 1;
     record->emitpk = EMITPK_NONE;
     *(STARTDEFAULTS *)&record->emitok = g_2de5b0;
-    record->emitv = *(EMITV *)&B_002DE5F0;
+    record->emitv = *(EMITV *)&g_emitvDefault;
 }
 
 struct XFM;
@@ -249,7 +249,7 @@ void AddSwFocusFollower_thunk(EMITTER *emitter) {
 /* a member function pointer as the read-only data holds it */
 struct METHODWORDS { u64 words; } __attribute__((packed));
 
-extern "C" const METHODWORDS D_002A5140; /* ReparentEffectSpawnerToSource */
+extern "C" const METHODWORDS g_pmfReparentEffectSpawner; /* ReparentEffectSpawnerToSource */
 extern "C" const float RO_002A5148; /* the largest float: never */
 extern "C" char g_sw_159500[];
 extern "C" void BindEmitter(EMITTER *);
@@ -271,7 +271,7 @@ extern "C" void StartEffectSpawner(EMITTER *emitter)
 {
     BindEmitter(emitter);
     if (emitter->pemitb->pinfo->plo != 0)
-        QueueSwCallback(g_sw_159500, emitter, PMF_ARG(D_002A5140, D_002A5140.words), 0);
+        QueueSwCallback(g_sw_159500, emitter, PMF_ARG(g_pmfReparentEffectSpawner, g_pmfReparentEffectSpawner.words), 0);
     if (emitter->emitk == EMIT_UNSET) {
         if (emitter->uPause != 0.0f || emitter->fPauseIndefinite != 0)
             emitter->emitk = EMIT_BURST_RATE;
@@ -687,7 +687,7 @@ void SetEffectSpawnerTriggered(EMITTER *emitter, s32 triggered) {
 }
 }
 
-extern "C" int D_002BDEB0[]; /* the wading sounds */
+extern "C" int g_asfxidWading[]; /* the wading sounds */
 extern "C" SW g_sw;
 extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 extern "C" void SetAmbVolume(AMB *, float);
@@ -727,7 +727,7 @@ extern "C" void SpawnSurfaceContactEffects(SO *object, WATER *water, float dt, Q
             if (*sound != 0) {
                 SetAmbVolume(*sound, volume);
             } else {
-                AMB *newSound = NewEmitter(D_002BDEB0[NRandInRange(0, 3)]);
+                AMB *newSound = NewEmitter(g_asfxidWading[NRandInRange(0, 3)]);
                 SetEmitterUnpositioned(newSound, playable);
                 SetAmbRange(newSound, 100.0f, 1000.0f);
                 SetAmbVolume(newSound, volume);
@@ -1582,7 +1582,7 @@ extern "C" QW ConvertAloPos(LO *from, LO *to, QW position);
 
 struct AMB;
 
-extern LM D_002BDEC0; /* the limits of what a message's scale does to the speed */
+extern LM g_lmEmitbSpeedScale; /* the limits of what a message's scale does to the speed */
 
 extern "C" AMB *NewEmitter(int sfx);
 extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
@@ -1636,7 +1636,7 @@ void FireExplsExplso(EXPLS *spawner, EXPLSO *message)
         int least = (int)spawner->lmcParticle.gMax / 2;
         if (least >= count)
             count = least;
-        float speedScale = GLimitLm(&D_002BDEC0, scale);
+        float speedScale = GLimitLm(&g_lmEmitbSpeedScale, scale);
         record.lmSpeed.gMin *= speedScale;
         record.lmSpeed.gMax *= speedScale;
         scale = GMax(0.5f, scale);
@@ -1705,7 +1705,7 @@ extern int g_cinitSlotheapPair, g_cinitSlotheapVarb, g_cinitSlotheapFrame, g_cin
 // data-ok: .bss in retail (zero), filled by this file's static initializer below
 STARTDEFAULTS B_002DE5B0 = {0, -1, {g_2a2dd0}, g_2a2da0_15CAD8};
 // data-ok: .bss in retail (zero), filled by this file's static initializer below
-MOTIONDEFAULTS B_002DE5F0 = {{750.0f, 750.0f, -1.0f, 1.0f}, {0.0f, 0.0f, -1500.0f, 0.0f}, g_2a2dc0, 0.0f, 200, 1.0f, 1.0f, 0, 0, {1.0f, 0.0f, -1.0f, 0.0f}};
+MOTIONDEFAULTS g_emitvDefault = {{750.0f, 750.0f, -1.0f, 1.0f}, {0.0f, 0.0f, -1500.0f, 0.0f}, g_2a2dc0, 0.0f, 200, 1.0f, 1.0f, 0, 0, {1.0f, 0.0f, -1.0f, 0.0f}};
 // The counted static objects of the slot heaps' header: the first file to run creates each heap.
 #define SLOTHEAP_INIT(owner, useCount, heap, slotSize, slots) struct owner { owner() { if (++useCount == 1) CreateSlotheapSwAlign((SLOTHEAP *)&heap, slotSize, slots, 0x10); } }; static owner s_##owner;
 SLOTHEAP_INIT(SLOTHEAP_INIT_A8, g_cinitSlotheapPair, g_slotheapPair, PAIR_SIZE, 0x2000)

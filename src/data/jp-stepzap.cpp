@@ -9,4 +9,4 @@ unsigned int D_002BFA00[4] = {0, 0, 0xc43b8000, 0};
 unsigned int D_002BFA10[4] = {0, 0, 0x43fa0000, 0};
 
 // data-ok: retail's bytes at 0X2BFA20
-float D_002BFA20[4] = {-1.0f, 0.004f, 0.0f, 0.0f};
+float g_clqZapGlowSpeed[4] = {-1.0f, 0.004f, 0.0f, 0.0f};

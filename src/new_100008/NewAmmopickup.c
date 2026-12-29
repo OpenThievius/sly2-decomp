@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "factory.h"
 
-extern char D_002D7A40[];
+extern char g_vtableAmmopickup[];
 extern char g_vtableSo[]; /* SO's vtable (class 48): the first constructor of the chain stores it */
 
 void *NewAmmopickup(void)
@@ -11,6 +11,6 @@ void *NewAmmopickup(void)
     pobject->basic.field_0x0 = 0;
     pobject->basic.psidebag = 0;
     __7GLOBSET(&pobject->globset);
-    pobject->basic.pvtbl = D_002D7A40;
+    pobject->basic.pvtbl = g_vtableAmmopickup;
     return pobject;
 }

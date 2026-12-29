@@ -3,12 +3,12 @@
 extern "C" {
 s32 func_00242F70(s32 port, s32 slot);
 PADFRAME *func_00243270(s32 port, s32 slot);
-extern PADPORT B_004505D0[];
+extern PADPORT g_apadport[];
 s32 scePadSetActDirect(s32 port, s32 slot, u8 *data) {
     if (func_00243270(port, slot)->field_0x72 != 1) {
         return 0;
     }
-    PADACT *request = B_004505D0[port].slot[slot].act;
+    PADACT *request = g_apadport[port].slot[slot].act;
     for (s32 index = 0; index < 6; index++) {
         request->data[index] = data[index];
     }

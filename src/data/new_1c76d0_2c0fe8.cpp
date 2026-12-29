@@ -6,7 +6,7 @@
 float D_002C0FE8[2] = {0.7f, 0.0f};
 
 // data-ok: retail's bytes at 0X2C0FF0
-unsigned int D_002C0FF0[36] = {0xbf333333, 0x3f333333, 0, 0, 0, 0x3f4ccccd, 0, 0, 0x3f333333, 0x3f333333, 0, 0, 0xbf4ccccd, 0, 0, 0, 0, 0, 0, 0, 0x3f4ccccd, 0, 0, 0, 0xbf333333, 0xbf333333, 0, 0, 0, 0xbf4ccccd, 0, 0, 0x3f333333, 0xbf333333, 0, 0};
+unsigned int g_aposKeypadCell[36] = {0xbf333333, 0x3f333333, 0, 0, 0, 0x3f4ccccd, 0, 0, 0x3f333333, 0x3f333333, 0, 0, 0xbf4ccccd, 0, 0, 0, 0, 0, 0, 0, 0x3f4ccccd, 0, 0, 0, 0xbf333333, 0xbf333333, 0, 0, 0, 0xbf4ccccd, 0, 0, 0x3f333333, 0xbf333333, 0, 0};
 
 // data-ok: retail's bytes at 0X2C1080
 unsigned int D_002C1080[4] = {0, 0, 0, 0};

@@ -16,7 +16,7 @@ extern "C" {
 extern SW g_sw;
 extern CM g_cm;
 extern QW g_2a2dc0;
-extern float D_002C0D4C;
+extern float g_rDprizeDamp;
 void ProjectSoTransform(SO *);
 MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW, QW);
 MATRIX3 *LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(MATRIX3 *pmatResult, QW eul);
@@ -60,7 +60,7 @@ extern "C" void ProjectDprizeTransform(DPRIZE *pdprize)
     }
     float damping;
     if (pdprize->dprizes == DPRIZES_IDLE || pdprize->dprizes == DPRIZES_EXPIRING)
-        damping = D_002C0D4C * StepSeconds(&g_2dded0) + 1.0f;
+        damping = g_rDprizeDamp * StepSeconds(&g_2dded0) + 1.0f;
     else
         damping = 1.0f;
     *(QW *)&pdprize->velocity = BlendX(VectorHolderFromFloat(damping).m_q, *(QW *)&pdprize->velocity,

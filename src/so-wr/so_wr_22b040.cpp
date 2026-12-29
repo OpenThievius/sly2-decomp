@@ -118,9 +118,9 @@ extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContex
 extern "C" void SetWipeWipes(SCREENWIPE *, int);
 
 #ifdef __mips__
-extern "C" LEVELID B_003E10D0;
+extern "C" LEVELID g_sw_level;
 #else
-#define B_003E10D0 ((*(SW *)&g_sw).level)
+#define g_sw_level ((*(SW *)&g_sw).level)
 #endif
 
 // Keeps a load request and starts the wipe that will send it out; with no such blot the request goes out at once. A wipe already
@@ -132,7 +132,7 @@ extern "C" void ActivateWipe(SCREENWIPE *wipe, LOADREQ *request, int blotId, int
     case WIPE_STATE_IDLE:
     default: {
         LEVELID *level = &request->level;
-        if (IsSameLevel(level, &B_003E10D0))
+        if (IsSameLevel(level, &g_sw_level))
             request->grf |= LOAD_FLAG_SAME_LEVEL;
         else
             request->grf &= ~LOAD_FLAG_SAME_LEVEL;
@@ -175,7 +175,7 @@ void PostLoadWipe(SCREENWIPE *wipe) {
 /* LOADREQ (sw.h) with the spawn point's object ids named */
 struct TRANS { unsigned flags; LEVELID level; int spawnId; int spawnParentId; };
 
-extern char B_00443740[];
+extern char g_wipe[];
 
 void ActivateWipe(char *, TRANS *, int, int);
 
@@ -193,7 +193,7 @@ extern "C" void RequestTransition(SW *sw, void *level, int spawnId, int spawnPar
     request.flags = flags;
     if (FSameLevel(requested, current)) request.flags |= LOAD_FLAG_SAME_LEVEL;
     if (blotId != -1)
-        ActivateWipe(B_00443740, &request, blotId, WIPE_STATE_COVERING);
+        ActivateWipe(g_wipe, &request, blotId, WIPE_STATE_COVERING);
     else
         SetSwLoadRequest_22B490(sw, &request);
 }
@@ -202,7 +202,7 @@ extern "C" {
 // The static initializer: counts this module in as a user of each script node heap; the first user creates the heap.
 void func_0022B5C0(s32 initialize, s32 priority) {
     if ((priority == STATIC_INIT_PRIORITY) && (initialize != 0)) {
-        InitWipe((SCREENWIPE *)B_00443740);
+        InitWipe((SCREENWIPE *)g_wipe);
         UseNodeSlotheaps();
     }
 }

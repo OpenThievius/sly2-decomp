@@ -3,4 +3,4 @@
 // listed in config/us/data_files.tsv (link_image.py links it at its address and checks the bytes).
 
 // data-ok: retail's bytes at 0X2C4400
-unsigned int D_002C4400[2] = {0x3dcccccd, 0x3f800000};
+unsigned int g_lmTankSkill[2] = {0x3dcccccd, 0x3f800000};

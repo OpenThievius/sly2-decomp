@@ -34,7 +34,7 @@ extern JOY g_joy;
 extern JOY g_joyIdle;
 extern char g_memcardmenu[];
 extern char g_busymenu[];
-extern char B_003D9E80[];
+extern char g_meter[];
 extern char g_pausemenu[];
 extern char g_hudlabel[];
 extern char g_gadgetmenu[];
@@ -42,8 +42,8 @@ extern char g_shopmenu[];
 extern char g_jobmenu[];
 extern char B_003DA4F0[];
 extern char g_titlemenu[];
-extern char B_00443740[];
-extern char D_002DDEC0[];
+extern char g_wipe[];
+extern char g_codelist[];
 extern int g_2dfbc0;
 
 /* Opens the pause menu on Start, or by itself (bit 1 of g_2dfbc0, clock past 5 seconds, dl empty, controller in state 1), then
@@ -73,9 +73,9 @@ extern "C" void CGc_Update(DL *dl)
     PauseMenu_Update((PAUSEMENU *)g_pausemenu);
     ShopMenu_Update((SHOPMENU *)g_shopmenu);
     GadgetMenu_Update((GADGETMENU *)g_gadgetmenu);
-    UpdateCodes((CODELIST *)D_002DDEC0);
-    UpdateScreenWipe((SCREENWIPE *)B_00443740);
-    UpdateMeter((METER *)B_003D9E80);
+    UpdateCodes((CODELIST *)g_codelist);
+    UpdateScreenWipe((SCREENWIPE *)g_wipe);
+    UpdateMeter((METER *)g_meter);
     UpdateHudLabel((HUDLABEL *)g_hudlabel);
     JobMenu_Update((JOBMENU *)g_jobmenu);
     MemcardMenu_Update((MEMCARDMENU *)g_memcardmenu);

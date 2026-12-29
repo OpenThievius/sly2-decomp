@@ -6,4 +6,4 @@ extern "C" void ExplodeExploExplso__FP5EXPLOP6EXPLSO();
 extern "C" void EvaluateAcgbl();
 
 // data-ok: retail's bytes at 0X2CB588
-void *D_002CB588[8] = {0, 0, 0, (void *)ExplodeExploExplso__FP5EXPLOP6EXPLSO, 0, (void *)EvaluateAcgbl, 0, 0};
+void *g_vtableExplo[8] = {0, 0, 0, (void *)ExplodeExploExplso__FP5EXPLOP6EXPLSO, 0, (void *)EvaluateAcgbl, 0, 0};

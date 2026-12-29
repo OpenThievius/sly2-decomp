@@ -29,7 +29,7 @@ struct JMP {
     /* 0x0C */ JMPASEGA *pasega;
     /* 0x10 */ f32 field_0x10; /* JtbsChooseJtLanding: where on the curve it lands, as the curve's u */
     /* 0x14 */ f32 field_0x14; /* the same as the length along it (or the angle around a handle point) */
-    /* 0x18 */ f32 tLaunch;   /* bevy_player_p18_gadget_glide_force: the clock time the quadratic D_002BF800 is measured from */
+    /* 0x18 */ f32 tLaunch;   /* bevy_player_p18_gadget_glide_force: the clock time the quadratic g_clqJmpGlideScale is measured from */
     /* 0x1C */ s32 state;     /* InitJmp sets -1 */
     /* 0x20 */ float tState;
     /* 0x24 */ s32 field_0x24;

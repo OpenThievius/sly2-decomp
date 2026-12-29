@@ -73,7 +73,7 @@ struct BLOT : LO {
     /* 0xB4 */ DLE dleModal;            /* SW::dlBlotModal (Sw_Construct: ibDle 0xB4): IsBlotCovered walks it */
     /* 0xBC */ s32 field_0xBC;          /* LoadBlotFromBrx reads it from the stream; PostBlotLoad finds the world's font when it is set */
     /* 0xC0 */ BLOTSTREAM *pstream;     /* LoadBlotFromBrx: the streamed record */
-    /* 0xC4 */ void *palloc;            /* LoadBlotFromBrx: B_003E1C70 (streamed) or B_003E1C80 (movie) */
+    /* 0xC4 */ void *palloc;            /* LoadBlotFromBrx: g_arenaBlotStream (streamed) or g_arenaBlotMovie (movie) */
     /* 0xC8 */ BLOT *pblotSelf;         /* PostBlotLoad */
     /* 0xCC */ s32 alabel[10];          /* SetBlotLabelList copies up to ten ids in, SetBlotLabelListFromRef fills it; Blot_Construct sets -1 */
     u8 unknown_0xF4[0x4];
@@ -83,7 +83,7 @@ struct BLOT : LO {
 };
 
 /* what LoadBlotFromBrx allocates (0x50 bytes) for a streamed blot: it points back at the blot at 0x40. The entries are linked through
-   the word at 0x4C (AppendSlEntry on B_003E106C, the list PrepareBlotMovie and FBlotListQuiet walk); start and end are the arena
+   the word at 0x4C (AppendSlEntry on g_sw_slStream, the list PrepareBlotMovie and FBlotListQuiet walk); start and end are the arena
    marks of the blot's movie (PrepareBlotMovie stores them, ReleaseBlotMovie clears them) */
 struct BLOTSTREAM : MOVIE {         /* the first 0x40 bytes are a movie record (cmpeg.h): PrepareBlotMovie hands it to CFileLocation::Set,
                                        as CMpeg does with its queued movies */

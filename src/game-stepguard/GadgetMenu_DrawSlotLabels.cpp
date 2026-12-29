@@ -16,8 +16,8 @@ PO *PpoSwFocusBase(SW *psw);
 CMOVIETEXT *InitMovieText(CMOVIETEXT *, const char *, float);
 void CMovieText_Draw(CMOVIETEXT *, CTextBox *, int);
 extern SW g_sw;
-extern const char *D_002C3268[];
-extern float D_002C3264;
+extern const char *g_apchzGadgetSlotLabel[];
+extern float g_rGadgetSlotLabelScale;
 }
 
 /* a colour built from its word, red in the low byte */
@@ -50,7 +50,7 @@ extern "C" void GadgetMenu_DrawSlotLabels(GADGETMENU *self)
             if (pentry->id == pfocus->aslot[islot].gadget) {
                 CTextBoxSlot textBox(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT, 0xFF808080);
                 CMOVIETEXT text;
-                InitMovieText(&text, D_002C3268[islot], D_002C3264);
+                InitMovieText(&text, g_apchzGadgetSlotLabel[islot], g_rGadgetSlotLabelScale);
                 float xText = pentry->x;
                 float yText = pentry->y;
                 textBox.y = yText;

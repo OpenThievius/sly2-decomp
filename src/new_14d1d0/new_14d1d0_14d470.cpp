@@ -50,7 +50,7 @@ extern "C" JOY g_joyIdle; /* a blank controller, read while bit 0 of g_2dfbc0 is
 
 extern "C" SW g_sw;
 
-extern "C" char D_002BD810[];
+extern "C" char g_smpCmStereo[];
 
 extern "C" void ResetCmAdjust__FP2CMP2SOP6CPDEFI_14D478(CM *, CPDEFI *);
 
@@ -109,7 +109,7 @@ extern "C" void UpdateCmLast(CM *pcm)
     }
     pcm->fCut = 0;
     if (g_sw.field_0x3E38 != 0)
-        pcm->sStereo = GSmooth__FfffP3SMPPf_14D478(pcm->sStereo, pcm->sStereoTarget, g_2dded0.field_0x10, D_002BD810, 0);
+        pcm->sStereo = GSmooth__FfffP3SMPPf_14D478(pcm->sStereo, pcm->sStereoTarget, g_2dded0.field_0x10, g_smpCmStereo, 0);
 }
 
 extern "C" void bevy_camera_cm_14d650(CM *pcm)
@@ -120,13 +120,13 @@ extern "C" void bevy_camera_cm_14d650(CM *pcm)
     pcm->sStereoTarget = 10.0f;
 }
 
-extern int B_002DDF30;
+extern int g_rgbaFogDefault;
 
 extern int B_002DDF34;
 
 extern float RO_002BD81C, RO_002BD820, RO_002BD824;
 
-extern QW D_002BD830, D_002BD840;
+extern QW g_posCmEyeDefault, g_posCmTargetDefault;
 
 extern "C" void CPLCY_Destruct(CPLCY *);
 
@@ -152,7 +152,7 @@ extern "C" void InitCm(CM *pcm)
 {
     if (B_002DDF34 == 0) {
         B_002DDF34 = 1;
-        B_002DDF30 = 0x80303030;
+        g_rgbaFogDefault = 0x80303030;
     }
     SMPA *psmpa = &pcm->smpaFov;
     MATRIX4 *pmat = &pcm->mat;
@@ -170,7 +170,7 @@ extern "C" void InitCm(CM *pcm)
     pcm->sNearClip = 100.0f;
     pcm->sFarClip = 100000.0f;
     pcm->radFov = 1.0f;
-    pcm->rgbaFog = *(RGBA *)&B_002DDF30;
+    pcm->rgbaFog = *(RGBA *)&g_rgbaFogDefault;
     SetSmpa(psmpa, 0.5f, 0.1f, 10.0f);
     memset(pmat, 0, 0x40);
     pmat->mat[3][3] = 1.0f;
@@ -178,7 +178,7 @@ extern "C" void InitCm(CM *pcm)
     pmat->mat[1][1] = 1.0f;
     pcm->mat.mat[0][0] = 1.0f;
     RecalcCmFrustrum(pcm);
-    SetCmLookAt(pcm, D_002BD830, D_002BD840, 0.0f, 0.0f);
+    SetCmLookAt(pcm, g_posCmEyeDefault, g_posCmTargetDefault, 0.0f, 0.0f);
     SetResetFlag(pcm);
     pcm->ccpr = 0;
     CPLCY_Destruct_thunk(&pcm->cpman);
@@ -278,11 +278,11 @@ void RecalcCmFrustrum(CM *pcm)
     UpdateCmMat4(pcm);
 }
 
-extern "C" float D_002BD850;
+extern "C" float g_dtCmJolt;
 
-extern "C" float D_002BD854;
+extern "C" float g_radPerSecCmJolt;
 
-extern "C" CLQ D_002BD860;
+extern "C" CLQ g_clqCmJoltEnvelope;
 
 extern "C" QW D_002BD870;
 
@@ -292,7 +292,7 @@ extern "C" QW D_002BD890;
 
 extern "C" QW D_002BD8A0;
 
-extern "C" QW D_002A2DE0;
+extern "C" QW g_vecOneXyz;
 
 extern "C" LM g_2bbb60;
 
@@ -335,11 +335,11 @@ static inline void BuildMatrix4(MATRIX4 *pmat, const MATRIX3Q *pmatRot, QW pos)
 void UpdateCmMat4(CM *pcm)
 {
     float dt = g_2dded0.t - pcm->tJolt;
-    if (D_002BD850 < dt) {
+    if (g_dtCmJolt < dt) {
         CombineEyeLookAtProj(&pcm->mat, &pcm->matProj, &pcm->matClip);
     } else {
-        float gEnvelope = GLimitToLm(&g_2bbb60, GEvaluateClq(&D_002BD860, dt / D_002BD850));
-        QW shake = QuadFromFloat(sinf(dt * D_002BD854) * gEnvelope);
+        float gEnvelope = GLimitToLm(&g_2bbb60, GEvaluateClq(&g_clqCmJoltEnvelope, dt / g_dtCmJolt));
+        QW shake = QuadFromFloat(sinf(dt * g_radPerSecCmJolt) * gEnvelope);
         MATRIX4 mat;
         {
             MATRIX3Q matRot = LoadRotateMatrix(VectorScaleX(D_002BD880, VU_VALUE(shake).m_q));
@@ -348,7 +348,7 @@ void UpdateCmMat4(CM *pcm)
         mat = __ml__FRC7MATRIX4T0(pcm->mat, mat);
         VECTOR vecScale;
         VECTOR vecCenter;
-        *(QW *)&vecScale = ScaleAddX(D_002A2DE0, D_002BD890, VU_VALUE(shake).m_q);
+        *(QW *)&vecScale = ScaleAddX(g_vecOneXyz, D_002BD890, VU_VALUE(shake).m_q);
         *(QW *)&vecCenter = VectorScaleX(D_002BD8A0, VU_VALUE(shake).m_q);
         MATRIX4 matProj;
         BuildSimpleProjectionMatrix(vecScale.x * 512.0f / (pcm->xScreenRange * 4096.0f), vecScale.y * GS_FIELD_HEIGHT / (pcm->yScreenRange * 4096.0f),
@@ -670,7 +670,7 @@ extern "C" int FFindCmClearInterval(float duMin, int cpso, BSPHOLDER **apso, QW 
 
 extern "C" QW ComputeDirectionFromAngles(float radPan, float radTilt, float sRadius);
 
-extern "C" int D_002BD8B0[];
+extern "C" int g_acpointCmRing[];
 
 /* tries directions around pos, out to sRadius, and returns the position at the nearest start of a clear stretch */
 extern "C" QW FindCmClosestClearPos(int cpso, BSPHOLDER **apso, QW pos, float sRadius)
@@ -680,7 +680,7 @@ extern "C" QW FindCmClosestClearPos(int cpso, BSPHOLDER **apso, QW pos, float sR
     QW posBest = pos;
 
     for (int iring = 0; iring < 9; iring++) {
-        int cpoint = D_002BD8B0[iring];
+        int cpoint = g_acpointCmRing[iring];
         float radTilt = (float)(iring - 4) * 0.3926991f;
 
         for (int ipoint = 0; ipoint < cpoint; ipoint++) {
@@ -777,7 +777,7 @@ extern "C" int func_0014F030(void* unused, BSPHOLDER* holder)
 
 struct SMP;
 
-extern SMP D_002BD8E0;
+extern SMP g_smpCmNearClip;
 
 extern float D_FLT_002BD8D8;
 
@@ -791,7 +791,7 @@ extern "C" float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
 extern "C" float SvSquishCmEyeConstraint(CM *pcm, void *unused, QW point, QW *plane)
 {
     float dg;
-    GSmooth__FfffP3SMPPf(LaneXMoved(PlaneDistance(plane[1], plane[0])), pcm->sRadiusNearClip - D_FLT_002BD8D8, B_FLT_002DDEE0, &D_002BD8E0, &dg);
+    GSmooth__FfffP3SMPPf(LaneXMoved(PlaneDistance(plane[1], plane[0])), pcm->sRadiusNearClip - D_FLT_002BD8D8, B_FLT_002DDEE0, &g_smpCmNearClip, &dg);
     const QW &eye = point;
     return LaneXMoved(DotProduct(eye, plane[1])) - dg;
 }

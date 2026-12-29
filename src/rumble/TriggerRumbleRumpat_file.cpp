@@ -105,9 +105,9 @@ extern "C" void StoreAudioModeInSave(void)
 extern int g_2c2d8c;
 
 #ifdef __mips__
-extern SAVEPATH *B_003E0FD8;
+extern SAVEPATH *g_sw_psavepathNoVibration;
 #else
-#define B_003E0FD8 (g_sw.psavepathNoVibration)
+#define g_sw_psavepathNoVibration (g_sw.psavepathNoVibration)
 #endif
 
 unsigned int FRumbleEnabled(void)
@@ -126,7 +126,7 @@ unsigned int FRumbleEnabled(void)
     }
     unsigned int fNoVibration;
     {
-        CRef ref = RefGetGameSaveValue(B_003E0FD8, &g_savedata);
+        CRef ref = RefGetGameSaveValue(g_sw_psavepathNoVibration, &g_savedata);
         fNoVibration = ref.m_tag.m_bool;
     }
     return fNoVibration ^ 1;

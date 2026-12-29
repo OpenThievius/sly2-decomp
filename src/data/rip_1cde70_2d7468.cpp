@@ -48,34 +48,34 @@ extern "C" void UpdateStuck__FP5STUCKf();
 extern "C" void func_001CE9B8();
 
 // data-ok: retail's bytes at 0X2D7468
-void *D_002D7468[20] = {0, 0, 0, (void *)InitEffect, 0, (void *)ResolveEffectTarget, 0, (void *)OnRipRemoveNop, 0, (void *)MoveEffect, 0, (void *)SendEffectMessagesAtRate, 0, (void *)DrawEffect, 0, (void *)EndEffect, 0, (void *)HandleEffectContact, 0, 0};
+void *g_vtableEffect[20] = {0, 0, 0, (void *)InitEffect, 0, (void *)ResolveEffectTarget, 0, (void *)OnRipRemoveNop, 0, (void *)MoveEffect, 0, (void *)SendEffectMessagesAtRate, 0, (void *)DrawEffect, 0, (void *)EndEffect, 0, (void *)HandleEffectContact, 0, 0};
 
 // data-ok: retail's bytes at 0X2D74B8
-void *D_002D74B8[20] = {0, 0, 0, (void *)InitEffect, 0, (void *)PostLeafEmit, 0, (void *)OnRipRemoveNop, 0, (void *)MoveTumblingEffect, 0, (void *)UpdateRip, 0, (void *)DrawEffect, 0, (void *)EndEffect, 0, (void *)HandleTumblingEffectImpact, 0, 0};
+void *g_vtableTumblingEffect[20] = {0, 0, 0, (void *)InitEffect, 0, (void *)PostLeafEmit, 0, (void *)OnRipRemoveNop, 0, (void *)MoveTumblingEffect, 0, (void *)UpdateRip, 0, (void *)DrawEffect, 0, (void *)EndEffect, 0, (void *)HandleTumblingEffectImpact, 0, 0};
 
 // data-ok: retail's bytes at 0X2D7508
-void *D_002D7508[20] = {0, 0, 0, (void *)InitRisingEffect, 0, (void *)func_001CE9B8, 0, (void *)OnRipRemoveNop, 0, (void *)MoveDriftingEffect, 0, (void *)UpdateRip, 0, (void *)DrawEffect, 0, (void *)EndEffectWithImpactOnExit, 0, (void *)HandleEffectContact, 0, 0};
+void *g_vtableRisingEffect[20] = {0, 0, 0, (void *)InitRisingEffect, 0, (void *)func_001CE9B8, 0, (void *)OnRipRemoveNop, 0, (void *)MoveDriftingEffect, 0, (void *)UpdateRip, 0, (void *)DrawEffect, 0, (void *)EndEffectWithImpactOnExit, 0, (void *)HandleEffectContact, 0, 0};
 
 // data-ok: retail's bytes at 0X2D7558
-void *D_002D7558[20] = {0, 0, 0, (void *)InitFallingEffect, 0, (void *)CopyFallingEffectImpactShape, 0, (void *)OnRipRemoveNop, 0, (void *)MoveEffect, 0, (void *)UpdateRip, 0, (void *)DrawEffect, 0, (void *)EndEffectWithImpact, 0, (void *)HandleEffectContact, 0, 0};
+void *g_vtableFallingEffect[20] = {0, 0, 0, (void *)InitFallingEffect, 0, (void *)CopyFallingEffectImpactShape, 0, (void *)OnRipRemoveNop, 0, (void *)MoveEffect, 0, (void *)UpdateRip, 0, (void *)DrawEffect, 0, (void *)EndEffectWithImpact, 0, (void *)HandleEffectContact, 0, 0};
 
 // data-ok: retail's bytes at 0X2D75A8
-void *D_002D75A8[20] = {0, 0, 0, (void *)InitCameraSpaceEffect, 0, (void *)func_001CE9B8, 0, (void *)OnRipRemoveNop, 0, (void *)ProjectSmackTransform, 0, (void *)RunEffectEndCallback, 0, (void *)DrawCameraSpaceEffect, 0, (void *)EndEffect, 0, (void *)HandleEffectContact, 0, 0};
+void *g_vtableCameraSpaceEffect[20] = {0, 0, 0, (void *)InitCameraSpaceEffect, 0, (void *)func_001CE9B8, 0, (void *)OnRipRemoveNop, 0, (void *)ProjectSmackTransform, 0, (void *)RunEffectEndCallback, 0, (void *)DrawCameraSpaceEffect, 0, (void *)EndEffect, 0, (void *)HandleEffectContact, 0, 0};
 
 // data-ok: retail's bytes at 0X2D75F8
-void *D_002D75F8[20] = {0, 0, 0, (void *)InitFacingEffect, 0, (void *)func_001CE9B8, 0, (void *)OnRipRemoveNop, 0, (void *)MoveFacingEffect, 0, (void *)UpdateRip, 0, (void *)DrawFacingEffect, 0, (void *)EndEffect, 0, (void *)HandleEffectContact, 0, 0};
+void *g_vtableFacingEffect[20] = {0, 0, 0, (void *)InitFacingEffect, 0, (void *)func_001CE9B8, 0, (void *)OnRipRemoveNop, 0, (void *)MoveFacingEffect, 0, (void *)UpdateRip, 0, (void *)DrawFacingEffect, 0, (void *)EndEffect, 0, (void *)HandleEffectContact, 0, 0};
 
 // data-ok: retail's bytes at 0X2D7648
-void *D_002D7648[20] = {0, 0, 0, (void *)InitDelayedEffect, 0, (void *)func_001CE9B8, 0, (void *)OnRipRemoveNop, 0, (void *)MoveDelayedEffect, 0, (void *)UpdateMatch, 0, (void *)DrawDelayedEffect, 0, (void *)EndEffect, 0, (void *)HandleEffectContact, 0, 0};
+void *g_vtableDelayedEffect[20] = {0, 0, 0, (void *)InitDelayedEffect, 0, (void *)func_001CE9B8, 0, (void *)OnRipRemoveNop, 0, (void *)MoveDelayedEffect, 0, (void *)UpdateMatch, 0, (void *)DrawDelayedEffect, 0, (void *)EndEffect, 0, (void *)HandleEffectContact, 0, 0};
 
 // data-ok: retail's bytes at 0X2D7698
-void *D_002D7698[20] = {0, 0, 0, (void *)InitEffect, 0, (void *)PostShrapnelEmit, 0, (void *)OnRipRemoveNop, 0, (void *)MoveEffect, 0, (void *)UpdateRip, 0, (void *)DrawSpinningEffect, 0, (void *)EndEffect, 0, (void *)HandleSpinningEffectImpact, 0, 0};
+void *g_vtableSpinningEffect[20] = {0, 0, 0, (void *)InitEffect, 0, (void *)PostShrapnelEmit, 0, (void *)OnRipRemoveNop, 0, (void *)MoveEffect, 0, (void *)UpdateRip, 0, (void *)DrawSpinningEffect, 0, (void *)EndEffect, 0, (void *)HandleSpinningEffectImpact, 0, 0};
 
 // data-ok: retail's bytes at 0X2D76E8
-void *D_002D76E8[20] = {0, 0, 0, (void *)InitEffect, 0, (void *)func_001CE9B8, 0, (void *)OnRipRemoveNop, 0, (void *)MoveEffect, 0, (void *)UpdateStuck__FP5STUCKf, 0, (void *)DrawHitMarkEffect, 0, (void *)EndEffect, 0, (void *)HandleEffectContact, 0, 0};
+void *g_vtableHitMarkEffect[20] = {0, 0, 0, (void *)InitEffect, 0, (void *)func_001CE9B8, 0, (void *)OnRipRemoveNop, 0, (void *)MoveEffect, 0, (void *)UpdateStuck__FP5STUCKf, 0, (void *)DrawHitMarkEffect, 0, (void *)EndEffect, 0, (void *)HandleEffectContact, 0, 0};
 
 // data-ok: retail's bytes at 0X2D7738
-void *D_002D7738[20] = {0, 0, 0, (void *)InitEffect, 0, (void *)CopyEffectSourceIds, 0, (void *)OnRipRemoveNop, 0, (void *)MoveEffect, 0, (void *)UpdateRip, 0, (void *)DrawProjectileEffect, 0, (void *)EndEffect, 0, (void *)HandleEffectImpact, 0, 0};
+void *g_vtableProjectileEffect[20] = {0, 0, 0, (void *)InitEffect, 0, (void *)CopyEffectSourceIds, 0, (void *)OnRipRemoveNop, 0, (void *)MoveEffect, 0, (void *)UpdateRip, 0, (void *)DrawProjectileEffect, 0, (void *)EndEffect, 0, (void *)HandleEffectImpact, 0, 0};
 
 // data-ok: retail's bytes at 0X2D7788
 void *D_002D7788[20] = {0, 0, 0, (void *)InitEffect, 0, (void *)func_001CE9B8, 0, (void *)OnRipRemoveNop, 0, (void *)MoveEffect, 0, (void *)UpdateRip, 0, (void *)DrawEffect, 0, (void *)EndEffect, 0, (void *)HandleEffectContact, 0, 0};

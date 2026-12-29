@@ -3,4 +3,4 @@
 // listed in config/us/data_files.tsv (link_image.py links it at its address and checks the bytes).
 
 // data-ok: retail's bytes at 0X2C0D60
-unsigned int D_002C0D60[4] = {0, 0, 0xc50ca000, 0};
+unsigned int g_dvDprizeGravity[4] = {0, 0, 0xc50ca000, 0};

@@ -3,8 +3,8 @@
 #include "libcstate.h"
 extern "C" {
 s64 _strtol_r(int *, const char *, char **, int);
-extern LIBCSTATE *D_002C49D4;
+extern LIBCSTATE *g_preent;
 s64 func_00234580(const char *text, char **end, int base) {
-    return _strtol_r(&D_002C49D4->errorNumber, text, end, base);
+    return _strtol_r(&g_preent->errorNumber, text, end, base);
 }
 }

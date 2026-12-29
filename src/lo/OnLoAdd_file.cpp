@@ -252,9 +252,9 @@ extern "C" void EvalScriptCall(void *pobject, CPair *ppair, CFrame *pframe, CRef
 struct TCLIST { TIMEDCALL *phead; };
 
 #ifdef __mips__
-extern TCLIST B_003E0E80;
+extern TCLIST g_sw_ptimedcallFirst;
 #else
-#define B_003E0E80 (*(TCLIST *)&g_sw.ptimedcallFirst)
+#define g_sw_ptimedcallFirst (*(TCLIST *)&g_sw.ptimedcallFirst)
 #endif
 
 extern SW g_sw;
@@ -275,12 +275,12 @@ extern "C" TIMEDCALL *AddSwTimedCall(SW *psw, void *powner, CPair *ppair, float 
     pcall->tFire = tFire;
     pcall->pnext = 0;
     TIMEDCALL *pprev = 0;
-    for (TIMEDCALL *pnext = B_003E0E80.phead; pnext != 0; pnext = pnext->pnext) {
+    for (TIMEDCALL *pnext = g_sw_ptimedcallFirst.phead; pnext != 0; pnext = pnext->pnext) {
         if (pnext->tFire > pcall->tFire)
             break;
         pprev = pnext;
     }
-    InsertSlEntryAfter((SL *)&B_003E0E80, pprev, pcall);
+    InsertSlEntryAfter((SL *)&g_sw_ptimedcallFirst, pprev, pcall);
     return pcall;
 }
 
@@ -376,9 +376,9 @@ extern "C" void func_00133380(LO *plo)
 struct SUBSCRIBER { BASIC *plo; int csub; SUBSCRIBER *pnext; };
 
 #ifdef __mips__
-extern SLOTHEAP B_003E1144;
+extern SLOTHEAP g_sw_slotheapSubscriber;
 #else
-#define B_003E1144 (g_sw.slotheapSubscriber)
+#define g_sw_slotheapSubscriber (g_sw.slotheapSubscriber)
 #endif
 
 extern "C" void *PvAllocSlotheapImpl_1333C0(SLOTHEAP *);
@@ -392,7 +392,7 @@ extern "C" void SubscribeLoObject(BASIC *plo, BASIC *ploTarget)
             return;
         }
     }
-    psub = (SUBSCRIBER *)PvAllocSlotheapImpl_1333C0(&B_003E1144);
+    psub = (SUBSCRIBER *)PvAllocSlotheapImpl_1333C0(&g_sw_slotheapSubscriber);
     psub->csub = 1;
     psub->plo = ploTarget;
     psub->pnext = plo->psubFirst;
@@ -407,7 +407,7 @@ extern "C" void UnsubscribeLoObject(BASIC *plo, BASIC *ploTarget)
         if (psub->plo == ploTarget) {
             if (--psub->csub <= 0) {
                 *ppsub = psub->pnext;
-                FreeSlotheapPv(&B_003E1144, psub);
+                FreeSlotheapPv(&g_sw_slotheapSubscriber, psub);
             }
             break;
         }
@@ -415,7 +415,7 @@ extern "C" void UnsubscribeLoObject(BASIC *plo, BASIC *ploTarget)
     }
 }
 
-extern "C" char B_003E1144_1334A8[];
+extern "C" char g_sw_slotheapSubscriber_1334A8[];
 
 extern "C" void FreeSlotheapPv_1334A8(void *, void *);
 
@@ -424,7 +424,7 @@ extern "C" void Basic_FreeSubscribers(BASIC *basic) {
     while (current != 0) {
         SUBSCRIBER *freed = current;
         current = current->pnext;
-        FreeSlotheapPv_1334A8(B_003E1144_1334A8, freed);
+        FreeSlotheapPv_1334A8(g_sw_slotheapSubscriber_1334A8, freed);
     }
     basic->psubFirst = 0;
 }

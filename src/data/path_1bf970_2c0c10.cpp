@@ -3,7 +3,7 @@
 // listed in config/us/data_files.tsv (link_image.py links it at its address and checks the bytes).
 
 // data-ok: retail's bytes at 0X2C0C10
-unsigned int D_002C0C10[32] = {0xc7c35000, 0xc7c35000, 0, 0, 3, 1, 2, 3, 0x47c35000, 0xc7c35000, 0, 0, 2, 0, 2, 0xffffffff, 0x47c35000, 0x47c35000, 0, 0, 3, 0, 1, 3, 0xc7c35000, 0x47c35000, 0, 0, 2, 0, 2, 0xffffffff};
+unsigned int g_acgvdefDefault[32] = {0xc7c35000, 0xc7c35000, 0, 0, 3, 1, 2, 3, 0x47c35000, 0xc7c35000, 0, 0, 2, 0, 2, 0xffffffff, 0x47c35000, 0x47c35000, 0, 0, 3, 0, 1, 3, 0xc7c35000, 0x47c35000, 0, 0, 2, 0, 2, 0xffffffff};
 
 // data-ok: retail's bytes at 0X2C0C90
-unsigned int D_002C0C90[8] = {0, 1, 2, 0, 2, 3, 0, 0};
+unsigned int g_aicgvDefaultFace[8] = {0, 1, 2, 0, 2, 3, 0, 0};

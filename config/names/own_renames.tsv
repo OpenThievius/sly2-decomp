@@ -1615,3 +1615,801 @@ address	old	new	confidence	evidence
 0x00259D38	func_00259D38	SetGuardSensorVolume	high	option setter for the guard sensor volume
 0x00259D60	func_00259D60	GetGuardSensorVolume	high	option getter for the guard sensor volume
 0x00259D98	func_00259D98	Vec4_GetX	high	returns the X lane of a QW
+0x002A2DE0	D_002A2DE0	g_vecOneXyz	medium	constant (1,1,1,0) used as base scale of the shake
+0x002A45A8	D_002A45A8	g_sActlaDistanceNoTarget	high	distance used by GetActlaRotationGoal when there is no look-at object
+0x002A46C8	D_002A46C8	g_pmfPostAsegLoadCallback	high	PMF constant of PostAsegLoadCallback queued by PostAsegLoad
+0x002A4B58	D_002A4B58	g_pmfReturnLootToGuard	high	PMF constant of ReturnLootToGuard
+0x002A4BB0	D_002A4BB0	g_pmfCrfodbSpawnLoot	high	PMF constant of Crfodb_SpawnLoot
+0x002A5010	D_002A5010	g_pmfBindRhythmCrowd	high	PMF constant pointing at BindRhythmCrowd
+0x002A5140	D_002A5140	g_pmfReparentEffectSpawner	high	PMF constant of ReparentEffectSpawnerToSource
+0x002A5F98	D_002A5F98	g_pmfUpdateAllGuardLightStates	high	PMF constant of UpdateAllGuardLightStates
+0x002A6770	D_002A6770	g_pmfUpdateUbgSgs	high	PMF constant of UpdateUbgSgs
+0x002A6788	D_002A6788	g_pmfWarpZapToSafePoint	high	PMF constant of WarpZapToSafePoint
+0x002A6D88	D_002A6D88	g_pmfCreateMemoryCardSaveFiles	high	PMF constant of CreateMemoryCardSaveFiles
+0x002A6E88	D_002A6E88	g_pmfFormatMemcard	high	PMF constant of FormatMemcard
+0x002A77C0	D_002A77C0	g_pmfClonePoolAcquireLease	high	PMF constant of ClonePool_AcquireLeaseCallback
+0x002A8B08	D_002A8B08	g_pmfBuildBitmapTexturePacket	high	PMF constant of BuildBitmapTexturePacket
+0x002A96F0	D_002A96F0	g_pmfUpdateCameraZoneState	high	PMF constant of UpdateCameraZoneState
+0x002AC138	D_002AC138	g_fdlibmVersion	high	fdlibm version word read by every libm error wrapper (fmodf, powf, pow, logf, sqrtf, ...)
+0x002AC838	D_002AC838	g_mpegExtensionHandlers	medium	handler table copied by the extension parser
+0x002BAAFC	D_002BAAFC	g_classinfoSw	medium	CLASSINFO record of class id 1 (0x2BAAE8+20*cid), Sw by its factory, vtable methods or headers
+0x002BAB10	D_002BAB10	g_classinfoLo	medium	CLASSINFO record of class id 2 (0x2BAAE8+20*cid), Lo by its factory, vtable methods or headers
+0x002BAB24	D_002BAB24	g_classinfoXfm	medium	CLASSINFO record of class id 3 (0x2BAAE8+20*cid), Xfm by its factory, vtable methods or headers
+0x002BAB38	D_002BAB38	g_classinfoLight	medium	CLASSINFO record of class id 4 (0x2BAAE8+20*cid), Light by its factory, vtable methods or headers
+0x002BAB60	D_002BAB60	g_classinfoClonePool	medium	CLASSINFO record of class id 6 (0x2BAAE8+20*cid), ClonePool by its factory, vtable methods or headers
+0x002BAB74	D_002BAB74	g_classinfoClue	medium	CLASSINFO record of class id 7 (0x2BAAE8+20*cid), Clue by its factory, vtable methods or headers
+0x002BAB9C	D_002BAB9C	g_classinfoSpire	medium	CLASSINFO record of class id 9 (0x2BAAE8+20*cid), Spire by its factory, vtable methods or headers
+0x002BABB0	D_002BABB0	g_classinfoCrv	medium	CLASSINFO record of class id 10 (0x2BAAE8+20*cid), Crv by its factory, vtable methods or headers
+0x002BABC4	D_002BABC4	g_classinfoPipe	medium	CLASSINFO record of class id 11 (0x2BAAE8+20*cid), Pipe by its factory, vtable methods or headers
+0x002BABD8	D_002BABD8	g_classinfoAttachCrv	medium	CLASSINFO record of class id 12 (0x2BAAE8+20*cid), AttachCrv by its factory, vtable methods or headers
+0x002BABEC	D_002BABEC	g_classinfoCrv13	medium	CLASSINFO record of class id 13 (0x2BAAE8+20*cid), Crv13 by its factory, vtable methods or headers
+0x002BAC00	D_002BAC00	g_classinfoObstacle	medium	CLASSINFO record of class id 14 (0x2BAAE8+20*cid), Obstacle by its factory, vtable methods or headers
+0x002BAC14	D_002BAC14	g_classinfoCameraZone	medium	CLASSINFO record of class id 15 (0x2BAAE8+20*cid), CameraZone by its factory, vtable methods or headers
+0x002BAC3C	D_002BAC3C	g_classinfoPathzone	medium	CLASSINFO record of class id 17 (0x2BAAE8+20*cid), Pathzone by its factory, vtable methods or headers
+0x002BAC50	D_002BAC50	g_classinfoTarget	medium	CLASSINFO record of class id 18 (0x2BAAE8+20*cid), Target by its factory, vtable methods or headers
+0x002BAC64	D_002BAC64	g_classinfoHnd	medium	CLASSINFO record of class id 19 (0x2BAAE8+20*cid), Hnd by its factory, vtable methods or headers
+0x002BACA0	D_002BACA0	g_classinfoVolume	medium	CLASSINFO record of class id 22 (0x2BAAE8+20*cid), Volume by its factory, vtable methods or headers
+0x002BACC8	D_002BACC8	g_classinfoVolbtn	medium	CLASSINFO record of class id 24 (0x2BAAE8+20*cid), Volbtn by its factory, vtable methods or headers
+0x002BACF0	D_002BACF0	g_classinfoWarp	medium	CLASSINFO record of class id 26 (0x2BAAE8+20*cid), Warp by its factory, vtable methods or headers
+0x002BAD04	D_002BAD04	g_classinfoAttachZone	medium	CLASSINFO record of class id 27 (0x2BAAE8+20*cid), AttachZone by its factory, vtable methods or headers
+0x002BAD18	D_002BAD18	g_classinfoBlipg	medium	CLASSINFO record of class id 28 (0x2BAAE8+20*cid), Blipg by its factory, vtable methods or headers
+0x002BAD2C	D_002BAD2C	g_classinfoEmitter	medium	CLASSINFO record of class id 29 (0x2BAAE8+20*cid), Emitter by its factory, vtable methods or headers
+0x002BAD40	D_002BAD40	g_classinfoExpl	medium	CLASSINFO record of class id 30 (0x2BAAE8+20*cid), Expl by its factory, vtable methods or headers
+0x002BAD54	D_002BAD54	g_classinfoExplg	medium	CLASSINFO record of class id 31 (0x2BAAE8+20*cid), Explg by its factory, vtable methods or headers
+0x002BAD68	D_002BAD68	g_classinfoExplo	medium	CLASSINFO record of class id 32 (0x2BAAE8+20*cid), Explo by its factory, vtable methods or headers
+0x002BAD7C	D_002BAD7C	g_classinfoExpls	medium	CLASSINFO record of class id 33 (0x2BAAE8+20*cid), Expls by its factory, vtable methods or headers
+0x002BAD90	D_002BAD90	g_classinfoAttachCyl	medium	CLASSINFO record of class id 34 (0x2BAAE8+20*cid), AttachCyl by its factory, vtable methods or headers
+0x002BADA4	D_002BADA4	g_classinfoAttachPt	medium	CLASSINFO record of class id 35 (0x2BAAE8+20*cid), AttachPt by its factory, vtable methods or headers
+0x002BADCC	D_002BADCC	g_classinfoCrfodb	medium	CLASSINFO record of class id 37 (0x2BAAE8+20*cid), Crfodb by its factory, vtable methods or headers
+0x002BADE0	D_002BADE0	g_classinfoAttachFlat	medium	CLASSINFO record of class id 38 (0x2BAAE8+20*cid), AttachFlat by its factory, vtable methods or headers
+0x002BAE08	D_002BAE08	g_classinfoCnvo	medium	CLASSINFO record of class id 40 (0x2BAAE8+20*cid), Cnvo by its factory, vtable methods or headers
+0x002BAE44	D_002BAE44	g_classinfoProxy	medium	CLASSINFO record of class id 43 (0x2BAAE8+20*cid), Proxy by its factory, vtable methods or headers
+0x002BAE58	D_002BAE58	g_classinfoCamobj	medium	CLASSINFO record of class id 44 (0x2BAAE8+20*cid), Camobj by its factory, vtable methods or headers
+0x002BAE6C	D_002BAE6C	g_classinfoRtAlo	medium	CLASSINFO record of class id 45 (0x2BAAE8+20*cid), RtAlo by its factory, vtable methods or headers
+0x002BAE80	D_002BAE80	g_classinfoRecon	medium	CLASSINFO record of class id 46 (0x2BAAE8+20*cid), Recon by its factory, vtable methods or headers
+0x002BAE94	D_002BAE94	g_classinfoHitFxSensor	medium	CLASSINFO record of class id 47 (0x2BAAE8+20*cid), HitFxSensor by its factory, vtable methods or headers
+0x002BAEA8	D_002BAEA8	g_classinfoSo	medium	CLASSINFO record of class id 48 (0x2BAAE8+20*cid), So by its factory, vtable methods or headers
+0x002BAED0	D_002BAED0	g_classinfoPo	medium	CLASSINFO record of class id 50 (0x2BAAE8+20*cid), Po by its factory, vtable methods or headers
+0x002BAEE4	D_002BAEE4	g_classinfoStep	medium	CLASSINFO record of class id 51 (0x2BAAE8+20*cid), Step by its factory, vtable methods or headers
+0x002BAEF8	D_002BAEF8	g_classinfoJt	medium	CLASSINFO record of class id 52 (0x2BAAE8+20*cid), Jt by its factory, vtable methods or headers
+0x002BAF0C	D_002BAF0C	g_classinfoSly	medium	CLASSINFO record of class id 53 (0x2BAAE8+20*cid), Sly by its factory, vtable methods or headers
+0x002BAF20	D_002BAF20	g_classinfoMurray	medium	CLASSINFO record of class id 54 (0x2BAAE8+20*cid), Murray by its factory, vtable methods or headers
+0x002BAF34	D_002BAF34	g_classinfoBentley	medium	CLASSINFO record of class id 55 (0x2BAAE8+20*cid), Bentley by its factory, vtable methods or headers
+0x002BAF48	D_002BAF48	g_classinfoStepguard	medium	CLASSINFO record of class id 56 (0x2BAAE8+20*cid), Stepguard by its factory, vtable methods or headers
+0x002BAF84	D_002BAF84	g_classinfoStepguardPosts	medium	CLASSINFO record of class id 59 (0x2BAAE8+20*cid), StepguardPosts by its factory, vtable methods or headers
+0x002BAF98	D_002BAF98	g_classinfoZoneguard	medium	CLASSINFO record of class id 60 (0x2BAAE8+20*cid), Zoneguard by its factory, vtable methods or headers
+0x002BAFAC	D_002BAFAC	g_classinfoStepguard61	medium	CLASSINFO record of class id 61 (0x2BAAE8+20*cid), Stepguard61 by its factory, vtable methods or headers
+0x002BB038	D_002BB038	g_classinfoDancer	medium	CLASSINFO record of class id 68 (0x2BAAE8+20*cid), Dancer by its factory, vtable methods or headers
+0x002BB04C	D_002BB04C	g_classinfoTank	medium	CLASSINFO record of class id 69 (0x2BAAE8+20*cid), Tank by its factory, vtable methods or headers
+0x002BB060	D_002BB060	g_classinfoHub	medium	CLASSINFO record of class id 70 (0x2BAAE8+20*cid), Hub by its factory, vtable methods or headers
+0x002BB074	D_002BB074	g_classinfoSoHit	medium	CLASSINFO record of class id 71 (0x2BAAE8+20*cid), SoHit by its factory, vtable methods or headers
+0x002BB088	D_002BB088	g_classinfoMount	medium	CLASSINFO record of class id 72 (0x2BAAE8+20*cid), Mount by its factory, vtable methods or headers
+0x002BB09C	D_002BB09C	g_classinfoChaser	medium	CLASSINFO record of class id 73 (0x2BAAE8+20*cid), Chaser by its factory, vtable methods or headers
+0x002BB0B0	D_002BB0B0	g_classinfoSoHitTurner	medium	CLASSINFO record of class id 74 (0x2BAAE8+20*cid), SoHitTurner by its factory, vtable methods or headers
+0x002BB0D8	D_002BB0D8	g_classinfoSwarm	medium	CLASSINFO record of class id 76 (0x2BAAE8+20*cid), Swarm by its factory, vtable methods or headers
+0x002BB0EC	D_002BB0EC	g_classinfoVehicle	medium	CLASSINFO record of class id 77 (0x2BAAE8+20*cid), Vehicle by its factory, vtable methods or headers
+0x002BB114	D_002BB114	g_classinfoBomb	medium	CLASSINFO record of class id 79 (0x2BAAE8+20*cid), Bomb by its factory, vtable methods or headers
+0x002BB128	D_002BB128	g_classinfoMissile	medium	CLASSINFO record of class id 80 (0x2BAAE8+20*cid), Missile by its factory, vtable methods or headers
+0x002BB13C	D_002BB13C	g_classinfoRov	medium	CLASSINFO record of class id 81 (0x2BAAE8+20*cid), Rov by its factory, vtable methods or headers
+0x002BB150	D_002BB150	g_classinfoTarmiss	medium	CLASSINFO record of class id 82 (0x2BAAE8+20*cid), Tarmiss by its factory, vtable methods or headers
+0x002BB164	D_002BB164	g_classinfoButton	medium	CLASSINFO record of class id 83 (0x2BAAE8+20*cid), Button by its factory, vtable methods or headers
+0x002BB18C	D_002BB18C	g_classinfoLaser	medium	CLASSINFO record of class id 85 (0x2BAAE8+20*cid), Laser by its factory, vtable methods or headers
+0x002BB1A0	D_002BB1A0	g_classinfoBarrier	medium	CLASSINFO record of class id 86 (0x2BAAE8+20*cid), Barrier by its factory, vtable methods or headers
+0x002BB1B4	D_002BB1B4	g_classinfoRip	medium	CLASSINFO record of class id 87 (0x2BAAE8+20*cid), Rip by its factory, vtable methods or headers
+0x002BB1C8	D_002BB1C8	g_classinfoHbsk	medium	CLASSINFO record of class id 88 (0x2BAAE8+20*cid), Hbsk by its factory, vtable methods or headers
+0x002BB1DC	D_002BB1DC	g_classinfoBrk	medium	CLASSINFO record of class id 89 (0x2BAAE8+20*cid), Brk by its factory, vtable methods or headers
+0x002BB240	D_002BB240	g_classinfoCoin	medium	CLASSINFO record of class id 94 (0x2BAAE8+20*cid), Coin by its factory, vtable methods or headers
+0x002BB254	D_002BB254	g_classinfoCluebottle	medium	CLASSINFO record of class id 95 (0x2BAAE8+20*cid), Cluebottle by its factory, vtable methods or headers
+0x002BB268	D_002BB268	g_classinfoSlotSo	medium	CLASSINFO record of class id 96 (0x2BAAE8+20*cid), SlotSo by its factory, vtable methods or headers
+0x002BB290	D_002BB290	g_classinfoStgSwitch	medium	CLASSINFO record of class id 98 (0x2BAAE8+20*cid), StgSwitch by its factory, vtable methods or headers
+0x002BB2A4	D_002BB2A4	g_classinfoPrizeSpewer	medium	CLASSINFO record of class id 99 (0x2BAAE8+20*cid), PrizeSpewer by its factory, vtable methods or headers
+0x002BB2B8	D_002BB2B8	g_classinfoGadgetObj	medium	CLASSINFO record of class id 100 (0x2BAAE8+20*cid), GadgetObj by its factory, vtable methods or headers
+0x002BB2E0	D_002BB2E0	g_classinfoDysh	medium	CLASSINFO record of class id 102 (0x2BAAE8+20*cid), Dysh by its factory, vtable methods or headers
+0x002BB2F4	D_002BB2F4	g_classinfoPickLoot	medium	CLASSINFO record of class id 103 (0x2BAAE8+20*cid), PickLoot by its factory, vtable methods or headers
+0x002BB308	D_002BB308	g_classinfoWipe	medium	CLASSINFO record of class id 104 (0x2BAAE8+20*cid), Wipe by its factory, vtable methods or headers
+0x002BB31C	D_002BB31C	g_classinfoFragile	medium	CLASSINFO record of class id 105 (0x2BAAE8+20*cid), Fragile by its factory, vtable methods or headers
+0x002BB344	D_002BB344	g_classinfoBeacon	medium	CLASSINFO record of class id 107 (0x2BAAE8+20*cid), Beacon by its factory, vtable methods or headers
+0x002BB358	D_002BB358	g_classinfoAmmopickup	medium	CLASSINFO record of class id 108 (0x2BAAE8+20*cid), Ammopickup by its factory, vtable methods or headers
+0x002BB36C	D_002BB36C	g_classinfoAseg	medium	CLASSINFO record of class id 109 (0x2BAAE8+20*cid), Aseg by its factory, vtable methods or headers
+0x002BB394	D_002BB394	g_classinfoSm	medium	CLASSINFO record of class id 111 (0x2BAAE8+20*cid), Sm by its factory, vtable methods or headers
+0x002BB3A8	D_002BB3A8	g_classinfoLaunch	medium	CLASSINFO record of class id 112 (0x2BAAE8+20*cid), Launch by its factory, vtable methods or headers
+0x002BB3BC	D_002BB3BC	g_classinfoScript	medium	CLASSINFO record of class id 113 (0x2BAAE8+20*cid), Script by its factory, vtable methods or headers
+0x002BB3D0	D_002BB3D0	g_classinfoJsg	medium	CLASSINFO record of class id 114 (0x2BAAE8+20*cid), Jsg by its factory, vtable methods or headers
+0x002BB3E4	D_002BB3E4	g_classinfoOscillator	medium	CLASSINFO record of class id 115 (0x2BAAE8+20*cid), Oscillator by its factory, vtable methods or headers
+0x002BB3F8	D_002BB3F8	g_classinfoFade	medium	CLASSINFO record of class id 116 (0x2BAAE8+20*cid), Fade by its factory, vtable methods or headers
+0x002BB434	D_002BB434	g_classinfoGuardSpawner	medium	CLASSINFO record of class id 119 (0x2BAAE8+20*cid), GuardSpawner by its factory, vtable methods or headers
+0x002BB448	D_002BB448	g_classinfoGuardAim	medium	CLASSINFO record of class id 120 (0x2BAAE8+20*cid), GuardAim by its factory, vtable methods or headers
+0x002BB45C	D_002BB45C	g_classinfoRhythm	medium	CLASSINFO record of class id 121 (0x2BAAE8+20*cid), Rhythm by its factory, vtable methods or headers
+0x002BB498	D_002BB498	g_classinfoPzlink	medium	CLASSINFO record of class id 124 (0x2BAAE8+20*cid), Pzlink by its factory, vtable methods or headers
+0x002BB4AC	D_002BB4AC	g_classinfoGuardRespawner	medium	CLASSINFO record of class id 125 (0x2BAAE8+20*cid), GuardRespawner by its factory, vtable methods or headers
+0x002BB4C0	D_002BB4C0	g_classinfoBlot	medium	CLASSINFO record of class id 126 (0x2BAAE8+20*cid), Blot by its factory, vtable methods or headers
+0x002BB4D4	D_002BB4D4	g_classinfoPromptBlot	medium	CLASSINFO record of class id 127 (0x2BAAE8+20*cid), PromptBlot by its factory, vtable methods or headers
+0x002BB524	D_002BB524	g_classinfoEpsel	medium	CLASSINFO record of class id 131 (0x2BAAE8+20*cid), Epsel by its factory, vtable methods or headers
+0x002BB538	D_002BB538	g_classinfoJob	medium	CLASSINFO record of class id 132 (0x2BAAE8+20*cid), Job by its factory, vtable methods or headers
+0x002BB54C	D_002BB54C	g_classinfoTask	medium	CLASSINFO record of class id 133 (0x2BAAE8+20*cid), Task by its factory, vtable methods or headers
+0x002BB574	D_002BB574	g_classinfoCm	medium	CLASSINFO record of class id 135 (0x2BAAE8+20*cid), Cm by its factory, vtable methods or headers
+0x002BB588	D_002BB588	g_classinfoSma	medium	CLASSINFO record of class id 136 (0x2BAAE8+20*cid), Sma by its factory, vtable methods or headers
+0x002BB5C4	D_002BB5C4	g_classinfoLoop	medium	CLASSINFO record of class id 139 (0x2BAAE8+20*cid), Loop by its factory, vtable methods or headers
+0x002BB5D8	D_002BB5D8	g_classinfoPingpong	medium	CLASSINFO record of class id 140 (0x2BAAE8+20*cid), Pingpong by its factory, vtable methods or headers
+0x002BB5EC	D_002BB5EC	g_classinfoShuffle	medium	CLASSINFO record of class id 141 (0x2BAAE8+20*cid), Shuffle by its factory, vtable methods or headers
+0x002BB600	D_002BB600	g_classinfoEyes	medium	CLASSINFO record of class id 142 (0x2BAAE8+20*cid), Eyes by its factory, vtable methods or headers
+0x002BB614	D_002BB614	g_classinfoScroller	medium	CLASSINFO record of class id 143 (0x2BAAE8+20*cid), Scroller by its factory, vtable methods or headers
+0x002BB628	D_002BB628	g_classinfoCircler	medium	CLASSINFO record of class id 144 (0x2BAAE8+20*cid), Circler by its factory, vtable methods or headers
+0x002BB63C	D_002BB63C	g_classinfoJumper	medium	CLASSINFO record of class id 145 (0x2BAAE8+20*cid), Jumper by its factory, vtable methods or headers
+0x002BB650	D_002BB650	g_classinfoDirAnim	medium	CLASSINFO record of class id 146 (0x2BAAE8+20*cid), DirAnim by its factory, vtable methods or headers
+0x002BB704	D_002BB704	g_classinfoGoal	high	CLASSINFO record of class id 155 (0x2BAAE8+20*cid), Goal by its factory, vtable methods or headers
+0x002BB718	D_002BB718	g_classinfoGoalBrain	high	CLASSINFO record of class id 156 (0x2BAAE8+20*cid), GoalBrain by its factory, vtable methods or headers
+0x002BB72C	D_002BB72C	g_classinfoGoalAnim	high	CLASSINFO record of class id 157 (0x2BAAE8+20*cid), GoalAnim by its factory, vtable methods or headers
+0x002BB768	D_002BB768	g_classinfoGoalHit	high	CLASSINFO record of class id 160 (0x2BAAE8+20*cid), GoalHit by its factory, vtable methods or headers
+0x002BB7A4	D_002BB7A4	g_classinfoGoalKnockDown	high	CLASSINFO record of class id 163 (0x2BAAE8+20*cid), GoalKnockDown by its factory, vtable methods or headers
+0x002BB7B8	D_002BB7B8	g_classinfoGoalReact	high	CLASSINFO record of class id 164 (0x2BAAE8+20*cid), GoalReact by its factory, vtable methods or headers
+0x002BB7CC	D_002BB7CC	g_classinfoGoalNotice	high	CLASSINFO record of class id 165 (0x2BAAE8+20*cid), GoalNotice by its factory, vtable methods or headers
+0x002BB7E0	D_002BB7E0	g_classinfoGoalFollowCrv	high	CLASSINFO record of class id 166 (0x2BAAE8+20*cid), GoalFollowCrv by its factory, vtable methods or headers
+0x002BB7F4	D_002BB7F4	g_classinfoGoalFollowCrvAnim	high	CLASSINFO record of class id 167 (0x2BAAE8+20*cid), GoalFollowCrvAnim by its factory, vtable methods or headers
+0x002BB808	D_002BB808	g_classinfoGoalFollowCrvVjoy	high	CLASSINFO record of class id 168 (0x2BAAE8+20*cid), GoalFollowCrvVjoy by its factory, vtable methods or headers
+0x002BB81C	D_002BB81C	g_classinfoGuardScriptBeh	high	CLASSINFO record of class id 169 (0x2BAAE8+20*cid), GuardScriptBeh by its factory, vtable methods or headers
+0x002BB830	D_002BB830	g_classinfoGoalIdle	high	CLASSINFO record of class id 170 (0x2BAAE8+20*cid), GoalIdle by its factory, vtable methods or headers
+0x002BB844	D_002BB844	g_classinfoGoalSearch	high	CLASSINFO record of class id 171 (0x2BAAE8+20*cid), GoalSearch by its factory, vtable methods or headers
+0x002BB858	D_002BB858	g_classinfoGoalJump	high	CLASSINFO record of class id 172 (0x2BAAE8+20*cid), GoalJump by its factory, vtable methods or headers
+0x002BB86C	D_002BB86C	g_classinfoGoalStand	high	CLASSINFO record of class id 173 (0x2BAAE8+20*cid), GoalStand by its factory, vtable methods or headers
+0x002BB880	D_002BB880	g_classinfoZoneScriptBeh	high	CLASSINFO record of class id 174 (0x2BAAE8+20*cid), ZoneScriptBeh by its factory, vtable methods or headers
+0x002BB894	D_002BB894	g_classinfoGoalFlinch	high	CLASSINFO record of class id 175 (0x2BAAE8+20*cid), GoalFlinch by its factory, vtable methods or headers
+0x002BB8BC	D_002BB8BC	g_classinfoGoalGrab	high	CLASSINFO record of class id 177 (0x2BAAE8+20*cid), GoalGrab by its factory, vtable methods or headers
+0x002BB934	D_002BB934	g_classinfoGoalGotoTarget	high	CLASSINFO record of class id 183 (0x2BAAE8+20*cid), GoalGotoTarget by its factory, vtable methods or headers
+0x002BB970	D_002BB970	g_classinfoGoalGoto	high	CLASSINFO record of class id 186 (0x2BAAE8+20*cid), GoalGoto by its factory, vtable methods or headers
+0x002BB9AC	D_002BB9AC	g_classinfoGoalFlee	high	CLASSINFO record of class id 189 (0x2BAAE8+20*cid), GoalFlee by its factory, vtable methods or headers
+0x002BB9C0	D_002BB9C0	g_classinfoGoalFollowRoute	high	CLASSINFO record of class id 190 (0x2BAAE8+20*cid), GoalFollowRoute by its factory, vtable methods or headers
+0x002BB9D4	D_002BB9D4	g_classinfoGoalSnapToPoint	high	CLASSINFO record of class id 191 (0x2BAAE8+20*cid), GoalSnapToPoint by its factory, vtable methods or headers
+0x002BB9E8	D_002BB9E8	g_classinfoGoalFollowCurve	high	CLASSINFO record of class id 192 (0x2BAAE8+20*cid), GoalFollowCurve by its factory, vtable methods or headers
+0x002BBA10	D_002BBA10	g_classinfoGoalPartnerFollow	high	CLASSINFO record of class id 194 (0x2BAAE8+20*cid), GoalPartnerFollow by its factory, vtable methods or headers
+0x002BBA24	D_002BBA24	g_classinfoGoalPartnerAttackMurray	high	CLASSINFO record of class id 195 (0x2BAAE8+20*cid), GoalPartnerAttackMurray by its factory, vtable methods or headers
+0x002BBA38	D_002BBA38	g_classinfoGoalPartnerAttackBentley	high	CLASSINFO record of class id 196 (0x2BAAE8+20*cid), GoalPartnerAttackBentley by its factory, vtable methods or headers
+0x002BBA4C	D_002BBA4C	g_classinfoGoalPartnerAttackSly	high	CLASSINFO record of class id 197 (0x2BAAE8+20*cid), GoalPartnerAttackSly by its factory, vtable methods or headers
+0x002BBB70	D_002BBB70	g_apfnScriptMath	high	function table (sqrtf, sinf, ...) indexed by CallScriptMathFunction
+0x002BBB90	D_002BBB90	g_arefopEntry	high	operator table indexed by m_bifk in RefEvalApply
+0x002BC390	D_002BC390	g_asopropertyBentley	high	SOPROPERTY table passed by LoadBentleyFromBrx
+0x002BC930	D_002BC930	g_dtBentleyActiveDelay	medium	time since tState compared in UpdateBentleyActive
+0x002BC9D0	D_002BC9D0	g_acidExcluded0013b1c8	medium	four class ids tested with FIsBasicDerivedFrom
+0x002BC9F0	D_002BC9F0	g_asopropertyJt	high	SOPROPERTY table passed by PostJtLoad
+0x002BCCF0	D_002BCCF0	g_clqJtTurnAdjust	medium	quadratic in speedTurn used by GetJtCpdefi
+0x002BD270	D_002BD270	g_smpJtFadeScale	medium	SMP passed to GSmooth for uFadeScale in RenderJt
+0x002BD380	D_002BD380	g_asopropertyWipe	high	property table passed by PostWipeLoad
+0x002BD3B0	D_002BD3B0	g_aposWipeCorner	high	corner positions indexed by icorner in SetWipeState
+0x002BD3F0	D_002BD3F0	g_auvWipeCorner	high	corner UVs indexed by icorner in SetWipeState
+0x002BD410	D_002BD410	g_matWipeClip	medium	matrix multiplied into the wipe clip position
+0x002BD810	D_002BD810	g_smpCmStereo	medium	SMP passed to GSmooth for sStereo
+0x002BD830	D_002BD830	g_posCmEyeDefault	high	posEye argument of SetCmLookAt in InitCm
+0x002BD840	D_002BD840	g_posCmTargetDefault	high	posTarget argument of SetCmLookAt in InitCm
+0x002BD850	D_002BD850	g_dtCmJolt	high	duration from CM tJolt in UpdateCmMat4
+0x002BD854	D_002BD854	g_radPerSecCmJolt	high	jolt frequency multiplied by dt inside sinf
+0x002BD860	D_002BD860	g_clqCmJoltEnvelope	high	quadratic evaluated into gEnvelope of the jolt
+0x002BD8B0	D_002BD8B0	g_acpointCmRing	medium	point count per ring indexed by iring
+0x002BD8E0	D_002BD8E0	g_smpCmNearClip	medium	SMP for the near-clip radius smoothing
+0x002BD950	D_002BD950	g_lmCplookPan	high	LM copied to radPanMin in ActivateCplook
+0x002BD958	D_002BD958	g_lmCplookTilt	medium	LM copied to radTiltMin in ActivateCplook
+0x002BD960	D_002BD960	g_lmCplookTiltClamp	high	LM clamping radTilt
+0x002BD998	D_002BD998	g_dradCplookPanRate	medium	rate limit on dradPan
+0x002BD99C	D_002BD99C	g_dradCplookTiltRate	medium	rate limit on dradTilt
+0x002BD9A0	D_002BD9A0	g_smpCplookPan	medium	SMP used to smooth radPan
+0x002BD9F8	D_002BD9F8	g_rampCpzApproach	medium	ramp parameters for position and target in the camera-zone update
+0x002BDAB0	D_002BDAB0	g_smpCpattachAngle	high	SMP smoothing the attach camera angle
+0x002BDAC0	D_002BDAC0	g_smpCpattachDistance	high	SMP smoothing the attach camera distance
+0x002BDAD0	D_002BDAD0	g_clqCplookatLookZ	high	quadratic giving the look-point z offset
+0x002BDAE0	D_002BDAE0	g_lmCplookatLookZ	high	clamp of the look-point z offset
+0x002BDAF0	D_002BDAF0	g_clqCplookatSideways	high	quadratic giving the sideways offset
+0x002BDB00	D_002BDB00	g_lmCplookatSideways	high	clamp of the sideways offset
+0x002BDB10	D_002BDB10	g_clqCplookatCameraZ	high	quadratic giving the camera z offset
+0x002BDB20	D_002BDB20	g_lmCplookatCameraZ	high	clamp of the camera z offset
+0x002BDB30	D_002BDB30	g_clqCplookatFov	high	quadratic giving fov from distance
+0x002BDB40	D_002BDB40	g_lmCplookatFov	high	clamp of fov
+0x002BDB50	D_002BDB50	g_rScaleRhythmTextBright	medium	text scale of the bright glyph
+0x002BDB54	D_002BDB54	g_rScaleRhythmTextDim	medium	text scale of the dim glyph
+0x002BDB58	D_002BDB58	g_rScaleRhythmTextBeat	medium	text scale of the beat glyph
+0x002BDB5C	D_002BDB5C	g_rScaleRhythmTextCursor	medium	text scale of the cursor glyph
+0x002BDB60	D_002BDB60	g_achRhythmBeat	high	glyph string of the beat marker
+0x002BDB68	D_002BDB68	g_achRhythmCursor	high	glyph string of the cursor
+0x002BDB70	D_002BDB70	g_arhythmicon	high	RHYTHMICON table indexed by iconIndex
+0x002BDBC0	D_002BDBC0	g_velRhythmCursorInit	medium	value stored to velCursor
+0x002BDBE0	D_002BDBE0	g_clqRhythmScoreScale	medium	quadratic in suck giving the score scale
+0x002BDC00	D_002BDC00	g_adiffparams	high	DIFFPARAMS table set on load of a difficulty
+0x002BDCA0	D_002BDCA0	g_adradGuardPostProbe	medium	angle offsets added to radPan per probe
+0x002BDD20	D_002BDD20	g_aipassFromDzgType	high	pass index per DZG type
+0x002BDD88	D_002BDD88	g_apfnDzgPass	medium	per-pass function table of dmas_dzg
+0x002BDDF0	D_002BDDF0	g_blipmkPayloadDefault	medium	default blipmk payload copied by SetEmitterBlipmk
+0x002BDE10	D_002BDE10	g_blipParamsDefault	medium	default blip parameter block copied into new emitblip
+0x002BDE50	D_002BDE50	g_ript2PayloadDefault	medium	default ript payload copied by SetEmitterRipt
+0x002BDE60	D_002BDE60	g_ript8PayloadDefault	medium	default ript payload copied by SetEmitterRipt
+0x002BDE70	D_002BDE70	g_ripParamsDefault	medium	default rip parameter block copied into new emitrip
+0x002BDEB0	D_002BDEB0	g_asfxidWading	high	four sound ids picked at random while wading (SpawnSurfaceContactEffects)
+0x002BDEC0	D_002BDEC0	g_lmEmitbSpeedScale	high	LM clamping speedScale
+0x002BE080	D_002BE080	g_aalabelEpselMode	high	label table indexed by episode and mode
+0x002BE1B8	D_002BE1B8	g_alabelEpselReplay	high	label table indexed by irowReplay
+0x002BE200	D_002BE200	g_apmovieEpselRow	high	movie pointer per replay row queued by UpdateEpsel
+0x002BE248	D_002BE248	g_apmovieEpisodeHint	high	hint movie pointer per episode
+0x002BE278	D_002BE278	g_amodeEpselNext	high	next mode indexed by the current mode
+0x002BE2A8	D_002BE2A8	g_aoidEpisodeWarp	high	warp object id per episode
+0x002BE2D0	D_002BE2D0	g_airowEpisodeReplay	high	replay row per episode
+0x002BE2F8	D_002BE2F8	g_agadgetEpisode	high	gadget checked per episode in FormatEpselPercent
+0x002BE320	D_002BE320	g_apfontd	high	the two FONTD pointers InitFonts walks
+0x002BE328	D_002BE328	g_achGlyphSpecial	medium	character codes searched by PfontFromCh
+0x002BE338	D_002BE338	g_acodeGlyphFromCh	high	character to glyph code table
+0x002BE540	D_002BE540	g_agrfStmaskFromCweight	high	VIF STMASK word per weight count
+0x002BE558	D_002BE558	g_aupkFromCweight	high	passed as the UPK argument of UnpackHelper; values are VIF V1-8..V4-8 formats
+0x002BE5A8	D_002BE5A8	g_lmSearchSpotRad	medium	fun_001728b0 fills the search goal spots (SEARCHSPOT), not a spawner: random angle step between made-up spots
+0x002BE5B0	D_002BE5B0	g_lmSearchSpotDistance	medium	fun_001728b0: random distance of a made-up search spot
+0x002BE5D0	D_002BE5D0	g_dtGuardSpawnCheck	medium	UpdateGuardSpawner: delay to tNext set before any test (throttle between checks), not an alert delay
+0x002BE5D8	D_002BE5D8	g_dtGuardSpawnNext	medium	UpdateGuardSpawner: delay to tNext after a successful spawn, not a retry
+0x002BE618	D_002BE618	g_lmGoalRetryDelay	high	random range for tRetry
+0x002BE630	D_002BE630	g_svGoalFollowCrv	medium	speed set by GoalFollowCrv_Steer
+0x002BE6D0	D_002BE6D0	g_aoidLeapLabel	medium	label ids looked up per leap label index
+0x002BE6E8	D_002BE6E8	g_aoidLeapExpl	medium	EXPL object ids looked up per leap label index
+0x002BE710	D_002BE710	g_lmGoalPickDelay	high	random range for tPickNext
+0x002BE770	D_002BE770	g_adradFleeProbe	medium	angle offsets added to radAway per probe
+0x002BE7D0	D_002BE7D0	g_vecSoHitKnockDefault	high	value of vecKnock set by SoHit_Init
+0x002BE7E0	D_002BE7E0	g_lmSoHitKnockDefault	high	value of lmKnock set by SoHit_Init
+0x002BE7F0	D_002BE7F0	g_smpMountVolume	high	SMP smoothing the mount ambient volume
+0x002BE800	D_002BE800	g_smpMountMatrix	medium	SMP passed to AccelSoTowardMatSmooth
+0x002BE888	D_002BE888	g_smpaSwarmRider	high	typed SMPA and passed to ApproachValueClampingVelocity; not a clamp
+0x002BE8AC	D_002BE8AC	g_hpSwarmRider	high	initial hpRider of the swarm group
+0x002BE918	D_002BE918	g_svLandingNormal	medium	speed added along the surface normal
+0x002BE990	D_002BE990	g_asopropertySly	high	SOPROPERTY table passed by LoadSlyFromBrx
+0x002BF288	D_002BF288	g_gSlyAccelMax	medium	clamp of the Sly acceleration
+0x002BF2A0	D_002BF2A0	g_axffilterSlyMessage	medium	{oid,-1} pairs passed with count 3 as XFFILTER array to func_00131B60 (PloRootOrAseg), case 0x16F
+0x002BF448	D_002BF448	g_ajtcsKeep	medium	previous jtcs to kept jtcs table
+0x002BF4F0	D_002BF4F0	g_clqJtHangSwingDamp	high	quadratic in radOmega giving swing damping
+0x002BF500	D_002BF500	g_lmJtHangSwingDamp	high	clamp of swing damping
+0x002BF520	D_002BF520	g_clqJtHangPump	high	quadratic scaling the pump
+0x002BF540	D_002BF540	g_sRopeMin	medium	lower bound of the rope length
+0x002BF544	D_002BF544	g_sRopeRest	medium	target rope length less the hook radius
+0x002BF560	D_002BF560	g_radJtHangSwingSmall	medium	swing angle below which a branch is taken
+0x002BF568	D_002BF568	g_svJtHangSlow	medium	speed below which fSlow is set
+0x002BF56C	D_002BF56C	g_svJtHangFast	medium	speed above which fFast is set
+0x002BF570	D_002BF570	g_smpJtHangSwing	high	SMP smoothing uSwing
+0x002BF580	D_002BF580	g_smpJtHangSwingForward	high	SMP smoothing uSwingForward
+0x002BF58C	D_002BF58C	g_radSwingJtHangMax	medium	uTurn = GClamp(radSwing / this, -1, 1) in UpdateJtActiveHang
+0x002BF590	D_002BF590	g_svtJtHangAsegMax	medium	limits |dtLocal/dt| stored to ASEGA svtLocal in UpdateJtActiveHang
+0x002BF5BC	D_002BF5BC	g_uAttachSlideScale	medium	scales the slide/stick dot product into uSlide, UpdateAttachMotion
+0x002BF5C0	D_002BF5C0	g_dpowerAttachDrain	medium	argument of DrainJtPower in UpdateAttachMotion
+0x002BF5C4	D_002BF5C4	g_uAttachRunBlendScale	medium	scales uStick into SetRunBlendU, UpdateAttachMotion
+0x002BF5CC	D_002BF5CC	g_svAttachTurnDivisor	medium	dradHeading = -velGoal.y / this, UpdateAttachMotion
+0x002BF730	D_002BF730	g_svMurrayFlopMax	medium	func_001B6BA8 is the flop update (field_0x13D8), velGoal while flopping, not walking
+0x002BF7F0	D_002BF7F0	g_gJmpGlideForwardGainSlow	medium	gainForward when speed not exceeded in gadget glide force
+0x002BF7F4	D_002BF7F4	g_gJmpGlideForwardGainBrake	medium	gainForward when wish x < speed in gadget glide force
+0x002BF7F8	D_002BF7F8	g_gJmpGlideSideGain	medium	assigned to gainSide in gadget glide force
+0x002BF800	D_002BF800	g_clqJmpGlideScale	medium	Quadratic of time since tLaunch, clamped, in gadget glide force (jmp.h)
+0x002BF810	D_002BF810	g_svJmpGlideFallMax	medium	if velocity.z < this, push back by (velocity.z - this), gadget glide force
+0x002BF814	D_002BF814	g_rJmpGlideFallDamp	medium	multiplies the excess fall speed, gadget glide force
+0x002BF83C	D_002BF83C	g_sJmpGlideSegmentMax	medium	segment distance threshold in gadget glide steer
+0x002BF840	D_002BF840	g_sJmpGlideNearMax	medium	squared xy distance compared to its square in glide steer
+0x002BF850	D_002BF850	g_lmJmpGlideDx	high	lerped into pjmp->dxGlide
+0x002BF858	D_002BF858	g_lmJmpGlideDz	high	lerped into pjmp->dzGlide
+0x002BF870	D_002BF870	g_lmJmpGlideRadRate	medium	lerped and multiplied by side*dt into radTarget
+0x002BF878	D_002BF878	g_dpowerJmpGlideDrain	medium	argument of DrainJtPower in glide steer
+0x002BF87C	D_002BF87C	g_svJmpGlideStickMax	medium	scales uStick into velGoal of glide steer
+0x002BF8E0	D_002BF8E0	g_scoreJmpLandingMax	medium	landing candidates with score >= this are rejected
+0x002BF950	D_002BF950	g_adposSafePoint	medium	table of offsets added to pos per direction in ScoreSafePoint
+0x002BFA20	D_002BFA20	g_clqZapGlowSpeed	medium	Quadratic of speed clamped to 0..1 in SetJtZapState
+0x002BFA30	D_002BFA30	g_azappointDefault	high	7 ZAPPOINT records PostJtLoadZap copies (jtzappart.h)
+0x002BFAA0	D_002BFAA0	g_clqZapFlashAlpha	high	quadratic coefficients of the flash alpha, UpdateZapPost
+0x002BFAB0	D_002BFAB0	g_clqZapFlashPulse	high	quadratic coefficients of the flash pulse on cosine, UpdateZapPost
+0x002BFAC0	D_002BFAC0	g_smpZapHeading	high	SMP passed to RadSmooth of the zap heading
+0x002BFAD0	D_002BFAD0	g_svZapKnockUpMin	high	knock.z raised to at least this, ZapKnockback
+0x002BFAD4	D_002BFAD4	g_svZapKnockMax	medium	length clamp of the knock vector, ZapKnockback
+0x002BFC60	D_002BFC60	g_qwClearLightBlock	medium	zeroed block appended over a removed light, RemoveLightFromSw
+0x002BFD38	D_002BFD38	g_pauselabelsMenu	high	object is a PAUSELABELS record (pausemenu.h), not an oid array
+0x002C01C8	D_002C01C8	g_dxDisplayStep	high	multiplies dx when adjusting display x, PauseMenu_AdjustOption
+0x002C01CC	D_002C01CC	g_dyDisplayStep	high	multiplies dy when adjusting display y, PauseMenu_AdjustOption
+0x002C0230	D_002C0230	g_anSlotSoDef	medium	copied into SLOTDEF.def (slotso.h); values are not object ids
+0x002C0248	D_002C0248	g_smpSlotSo	high	copied into pso->smp by SetSlotSoSmp
+0x002C0270	D_002C0270	g_asopropertyMurray	high	SOPROPERTY list LoadMurrayFromBrx registers
+0x002C08DC	D_002C08DC	g_dtMurrayButtonWindow	high	window of FButtonPressedWithin in UpdateMurrayActive
+0x002C08E0	D_002C08E0	g_dtMurrayLandWindow	medium	argument of FJtLandsWithin in UpdateMurrayActive
+0x002C0908	D_002C0908	g_aoidMurrayMashA	medium	oidGoal looked up by [iMashLevel][oidGoal-0x1CB] in UpdateMurrayMash
+0x002C0948	D_002C0948	g_aoidMurrayMashB	medium	second oidGoal table of UpdateMurrayMash
+0x002C0984	D_002C0984	g_uMurrayThrowRangeScale	medium	scales the best distance in ChooseMurrayThrowTarget
+0x002C0988	D_002C0988	g_radMurrayThrowOffMax	medium	|radOff| above this rejects a throw target
+0x002C09C8	D_002C09C8	g_dtMurrayThrowMin	high	lower bound of the throw flight time, CalcMurrayThrow
+0x002C0A50	D_002C0A50	g_asopropertyZoneGuard	medium	func_001BA018 takes a ZONEGUARD; nothing ties it to Murray
+0x002C0AB4	D_002C0AB4	g_sPlaneEpsilon	medium	epsilon of the plane test in Obstacle_Init
+0x002C0AC0	D_002C0AC0	g_dsEdgeBlockerStep	medium	ds step in PobstacleFindEdgeBlocker
+0x002C0C00	D_002C0C00	g_sPcgtEpsilon	high	+-tolerance on the plane distance in PcgtPointInCgSafe
+0x002C0C00	RO_002C0C00	g_sPcgtEpsilon	high	other spelling of the same address
+0x002C0C10	D_002C0C10	g_acgvdefDefault	high	vertices of the default path graph, SetupDefaultPathzone
+0x002C0C90	D_002C0C90	g_aicgvDefaultFace	high	two faces of the default path graph, SetupDefaultPathzone
+0x002C0CB0	D_002C0CB0	g_asopropertyPrizeSpewer	high	SOPROPERTY table PostPrizeSpewerLoad registers
+0x002C0D18	D_002C0D18	g_magnetEmpty	high	the record itself, not a pointer: apmagnet[0] = &it
+0x002C0D40	D_002C0D40	g_asopropertyDprize	high	SetSoProperties list in LoadDprizeFromBrx
+0x002C0D4C	D_002C0D4C	g_rDprizeDamp	high	damping = this * dt + 1, ProjectDprizeTransform
+0x002C0D60	D_002C0D60	g_dvDprizeGravity	medium	vertical acceleration given to VelBallistic and jump solve for prizes
+0x002C0D74	D_002C0D74	g_svDprizeBounceAcrossMax	high	cap of svAcross in CheckDprizeBounce
+0x002C0D78	D_002C0D78	g_svDprizeBounceUpMax	high	cap of sUp in CheckDprizeBounce
+0x002C0D7C	D_002C0D7C	g_sMagnetDprizeMax	medium	func_001C5B20: prize farther than this from the magnet is not collected
+0x002C0EC8	D_002C0EC8	g_asopropertyKeypad	high	SetSoProperties list of the keypad
+0x002C0FF0	D_002C0FF0	g_aposKeypadCell	high	stick position per keypad cell in Keypad_SetCellState
+0x002C10D0	D_002C10D0	g_alogovertex	high	loading logo vertex table (loadinglogo.h)
+0x002C1EE0	D_002C1EE0	g_dvGravityDefault	high	dvGravity used when the SO has no physics, fun_001ccc88
+0x002C2098	D_002C2098	g_smpVehicleSteer	high	SMP of RadSmooth on radSteer, UpdateVehicle
+0x002C20A8	D_002C20A8	g_smpVehicleVolume	high	SMP of GSmooth on uVolume, UpdateVehicle
+0x002C21B0	D_002C21B0	g_smpWheelSpinUp	medium	SMP used for wheel spin when |dradSpin| < |goal|
+0x002C21C0	D_002C21C0	g_smpWheelSpinDown	medium	the other SMP of that choice
+0x002C21CC	D_002C21CC	g_rWheelSpinRatio	high	multiplies dradGoal for wheel spin
+0x002C21D0	D_002C21D0	g_lmVehicleHitSpeedXy	medium	FAbsorbVehicleWkr: random horizontal kick given to the vehicle by a hit, not debris
+0x002C21D8	D_002C21D8	g_lmVehicleHitSpeedZ	medium	FAbsorbVehicleWkr: random vertical kick given to the vehicle by a hit, not debris
+0x002C2208	D_002C2208	g_aoidVehicleSmaGoal	high	SMA goal by vehicle->state, SetVehicleState
+0x002C2248	D_002C2248	g_aoidVehicleGunSmaGoal	high	SMA goal by gun state, CopyVehicleGun/FVehicleGunHasAmmo
+0x002C2260	D_002C2260	g_arumpat	high	RUMPAT table indexed by rumk
+0x002C2D90	D_002C2D90	g_acbSavek	high	size of one value of each SAVEK (PvFindSaveVar comment)
+0x002C2DC0	D_002C2DC0	g_aweightEpisode	high	per-episode weight in NPercentCompleteSaveData
+0x002C2DE8	D_002C2DE8	g_agadgetmenuSly	high	GADGETMENUENTRY page chosen when the player is Sly
+0x002C3028	D_002C3028	g_agadgetmenuBentley	high	page chosen for CID_BENTLEY
+0x002C3148	D_002C3148	g_agadgetmenuMurray	high	page chosen for CID_MURRAY
+0x002C3248	D_002C3248	g_smpMeter	high	SMP smoothing meter health and power in UpdateMeter
+0x002C3254	D_002C3254	g_dtMenuDialog	high	tDialogEnd = tReal + this, Menu_SetDialog
+0x002C3258	D_002C3258	g_agrfbtnGadgetSlot	high	button mask per gadget slot (GrfbtnJtGadget, GadgetMenu_Update)
+0x002C3264	D_002C3264	g_rGadgetSlotLabelScale	medium	scale argument of InitMovieText for slot labels
+0x002C3268	D_002C3268	g_apchzGadgetSlotLabel	high	string per slot in GadgetMenu_DrawSlotLabels (GetGadgetMenuText)
+0x002C35B8	D_002C35B8	g_apausekindLanguage	medium	kind per language in TitleMenu_OpenLanguageMenu
+0x002C3658	D_002C3658	g_auRopeStage	medium	u per integration stage in UpdateRopeSimFree
+0x002C3668	D_002C3668	g_agRopeStageWeight	high	dt share per stage (1/6,1/3,1/3,1/6) in UpdateRopeSimFree
+0x002C36A0	D_002C36A0	g_asjisFromAscii	high	Shift JIS code table of SjisFromAsciiChar
+0x002C3728	D_002C3728	g_asjisrange	high	(sjis, ascii) range starts in the same function
+0x002C3BA0	D_002C3BA0	g_aaxisCnstr	high	local axis per cnstr in ConstrFromCnstr
+0x002C3C20	D_002C3C20	g_actkCnstr	high	constraint kind per cnstr in ConstrFromCnstr
+0x002C3C60	D_002C3C60	g_agSign	medium	{1,-1} side sign used by several callers
+0x002C3C98	D_002C3C98	g_smpStepHullCompress	medium	SMP of the compress GSmooth in AdjustStepXpVelocity
+0x002C3CA8	D_002C3CA8	g_smpStepHullExpand	medium	SMP of the expand GSmooth
+0x002C3CB8	D_002C3CB8	g_smpStepSpinDefault	high	SetStepSpinRatio copies it into step->smpSpin (step.h)
+0x002C3CE4	D_002C3CE4	g_citerationRwmAlign	high	iteration count of the ground alignment loop, step_rwm_205910
+0x002C3CE8	D_002C3CE8	g_dradRwmAlignMax	high	max rotation per iteration in that loop
+0x002C3D10	D_002C3D10	g_acidGuardSpecial	high	class ids tested by FIsGuardSpecialClass and ignored-class add/remove
+0x002C3DB0	D_002C3DB0	g_dtGuardHitfxCooldown	medium	PhitfxChooseForGuard sets STEPGUARD::tCooldown = t + this
+0x002C3DC0	D_002C3DC0	g_aoidBlrunA	medium	OID pair FillBlAmrsg reads for BLRUN blends at offset 0x20
+0x002C3DC8	D_002C3DC8	g_aoidBlrunB	medium	OID pair FillBlAmrsg reads for BLRUN blends at offset 0x30
+0x002C3DE0	D_002C3DE0	g_dtJumperRest	medium	UpdateJumper waits this after tLand
+0x002C3E00	D_002C3E00	g_adposGuardGroundProbe	medium	probe offsets walked by FGuardOffGround
+0x002C3E70	D_002C3E70	g_aoidHudBlot	high	object ids of the four HUD blots (sw.h)
+0x002C3EC0	D_002C3EC0	g_achzJobTaskCount	medium	three 0x30-byte sprintf buffers of task counts in JobBlot_Update
+0x002C40A4	D_002C40A4	g_fLoadingFontDictionary	high	set while a font dictionary is being read, LoadMovieCharacter
+0x002C40B8	D_002C40B8	g_dtMovieTextFadeIn	medium	cutoff scaled by elapsed/this in DrawMovieTextCharacter
+0x002C40C8	D_002C40C8	g_achDigit	high	digits 0-9 a-f
+0x002C40E0	D_002C40E0	g_rCarryThrowReachScale	medium	multiplies lmReach.gMax in CarryThrow_Update
+0x002C40F0	D_002C40F0	g_clqCarryThrowSpeed	medium	EvaluateClq over uDistance gives muzzle speed, CarryThrow_UpdateArc
+0x002C4100	D_002C4100	g_cframeCarryThrowArcLimit	medium	dtLimit = this * dt, CarryThrow_UpdateArc
+0x002C4118	D_002C4118	g_fCameraNoSightCut	high	when set, CheckFollowCameraTarget makes no cuts (source comment)
+0x002C4120	D_002C4120	g_tnfnDefault	high	default tunnel step TNFN (SelectCameraZoneStep, tnfn.h)
+0x002C41B0	D_002C41B0	g_lmCameraTilt	high	tilt limited by GLimitLm with it, UpdateCptn
+0x002C41D0	D_002C41D0	g_lmCameraZoneLookDefault	high	ptn->lmLook default {0, FLT_MAX}, InitCameraZone
+0x002C41D8	D_002C41D8	g_dtCameraCutSettle	medium	dtCut = t - (tCut + this)
+0x002C41DC	D_002C41DC	g_dtCameraManualHold	medium	tManual = t - this and t - (tManual + this), UpdateCptn
+0x002C41E0	D_002C41E0	g_dpanAutoMax	medium	limit of dpanAuto, UpdateCptn
+0x002C41E4	D_002C41E4	g_rCameraPanStick	high	dpanGoal = x|x| * this
+0x002C41E8	D_002C41E8	g_rCameraTiltStick	high	dtiltGoal = y|y| * this
+0x002C41EC	D_002C41EC	g_ddCameraMax	medium	ddMax = this * dtReal, UpdateCptn
+0x002C41F0	D_002C41F0	g_clqCameraPanAuto	medium	curve evaluated on dpos to scale dpanAuto
+0x002C4200	D_002C4200	g_lmCameraPanAuto	medium	limit of that curve
+0x002C4208	D_002C4208	g_smpCameraFacingBase	medium	typed SMP (RadSmooth), not SMPA
+0x002C4230	D_002C4230	g_smpCameraSmooth	high	SMP smoothing pcptn->gSmooth
+0x002C4260	D_002C4260	g_smpCameraSpeedBase	medium	typed SMP (RadSmooth), not SMPA
+0x002C426C	D_002C426C	g_rCameraDampScale	medium	scales ptnfn->gDamp
+0x002C4270	D_002C4270	g_rCameraSpringScale	medium	scales ptnfn->gSpring
+0x002C4274	D_002C4274	g_rCameraLookPanSpring	high	coefficient of dpanLook in vpanLook update
+0x002C4278	D_002C4278	g_rCameraLookPanDamp	high	coefficient of vpanLook
+0x002C427C	D_002C427C	g_rCameraLookTiltSpring	high	coefficient of dtiltLook
+0x002C4280	D_002C4280	g_rCameraLookTiltDamp	high	coefficient of vtiltLook
+0x002C4290	D_002C4290	g_adposCameraSightProbe	high	points about the focus that are looked for (source comment)
+0x002C42E8	D_002C42E8	g_acidGadgetObjNoStick	high	classes that make FGadgetObjAcceptsStick false
+0x002C4320	D_002C4320	g_clqGadgetBurst	medium	quadratic in sAlong/radius for the burst impulse
+0x002C4330	D_002C4330	g_svGadgetBurstImpulse	medium	scales the burst impulse
+0x002C4334	D_002C4334	g_sGadgetBurstRadius	medium	sAlong divided by and subtracted from it in AddGadgetBurstWkr
+0x002C4338	D_002C4338	g_aradBurstElevation	high	elevation angle per ring in ExplodeGadgetBurst
+0x002C4368	D_002C4368	g_acpointBurstRing	high	points per ring
+0x002C4398	D_002C4398	g_aoidGadgetObjSmaGoal	high	SMA goal by gadget state, SetGadgetObjState
+0x002C4400	D_002C4400	g_lmTankSkill	high	ptank->lmSkill = this, InitTank
+0x002C4408	D_002C4408	g_smpTankAim	high	SMP damping pan and tilt rate, UpdateTankAim
+0x002C4418	D_002C4418	g_lmTankZoomSmpScale	medium	lerp that scales the SMPA by zoom delta, UpdateTankFire
+0x002C4420	D_002C4420	g_clqTankZoomRate	medium	duZoom = clq(uZoom)*stick*|stick|
+0x002C4430	D_002C4430	g_acbVifUnpack	high	bytes of one element of each unpack format (__4VIFS comment)
+0x002C4490	D_002C4490	g_dzBeaconSight	medium	height added to the point for the sight quad, UpdateBeaconHeight
+0x002C44E0	D_002C44E0	g_ptXfRangeNone	high	InvalidateXfSegment points ptMin/ptMax at it
+0x002C4640	D_002C4640	g_pSndReturns	medium	pending IOP return buffer pointer, snd_GotReturns
+0x002C4660	D_002C4660	g_apSndCommandBuffer	high	two command buffers, one per batch (snd_SendCurrentBatch)
+0x002C4668	D_002C4668	g_acbSndCommandFree	high	reset to 0xFFC; 0x1000 - this is the bytes sent
+0x002C4670	D_002C4670	g_apSndCallTable	high	two SndCall tables, one per batch (sndcall.h)
+0x002C4678	D_002C4678	g_apSndReturnBuffer	high	two return buffers passed as RPC receive
+0x002C4680	D_002C4680	g_iSndBatch	high	index of the current command batch
+0x002C4690	D_002C4690	g_sndcallPending	high	single pending SndCall (function, argument), snd_FlushSoundCommands
+0x002C46A4	D_002C46A4	g_pfnSndPendingCallback	high	single pending callback (sndcall.h)
+0x002C46A8	D_002C46A8	g_idSndPendingCallback	high	argument/id of that callback (sndcall.h)
+0x002C49D4	D_002C49D4	g_preent	high	current per-thread C library record (errno, randomSeed)
+0x002C49E8	D_002C49E8	g_idThreadTop	medium	CreateThread result, fun_00235388
+0x002C49EC	D_002C49EC	g_cchDeci2Putchar	high	index into the deci2Putchar line buffer
+0x002C49F0	D_002C49F0	g_fSifRpcInitialized	high	set by sceSifInitRpc, cleared by sceSifExitRpc
+0x002C49F8	D_002C49F8	g_aidSemaSifFs	high	pending semaphore table the SIF callback clears (sceIoctl comment)
+0x002C4A7C	D_002C4A7C	g_fSceFsInitialized	medium	set after the fileio bind, cleared by sceFsReset
+0x002C4A84	D_002C4A84	g_idSemaSceFs	high	semaphore WaitSema in _sceFsWaitS
+0x002C4A98	D_002C4A98	g_fLoadFileBound	high	_lf_bind binds only when < 0; sceSifLoadFileReset sets -1
+0x002C5A30	D_002C5A30	g_alarmpool	medium	alarm slot pool header: freeList, count, generation, pool
+0x002C5A60	D_002C5A60	g_fSifCmdInitialized	medium	set by sceSifInitCmd path, cleared by sceSifExitCmd
+0x002C60B8	D_002C60B8	g_pfnTerminate	high	__terminate calls through it; init __default_terminate
+0x002C60BC	D_002C60BC	g_pfnGetEhContext	high	called by __get_eh_context; init eh_context_initialize
+0x002C6710	D_002C6710	g_apdmachanRegisters	high	DMA channel register blocks 0x10008000..
+0x002C6758	D_002C6758	g_cdScmdCurrent	high	last S command, printed as keep_cmd on sema failure
+0x002C675C	D_002C675C	g_cdNcmdCurrent	high	last N command, printed as keep_cmd
+0x002C6764	D_002C6764	g_fCdCallbackBlocked	medium	set while sceCdInit/func_00241C10 bind; func_00241BB8 skips the user callback while set
+0x002C676C	D_002C676C	g_idSemaCdScmd	medium	semaphore polled by S command functions (DiskReady, fun_00241f98)
+0x002C6774	D_002C6774	g_fCdCommandPending	high	command pending flag cleared by _sceCd_cd_callback (source comment)
+0x002C679C	D_002C679C	g_cCdInitBind	high	bind attempt counter printed as CD_Init %d
+0x002C67A0	D_002C67A0	g_cdFuncCurrent	medium	holds a CD function code (1 read, 8 break, -1, 0 idle) and is compared with ==1; not a boolean
+0x002C67A4	D_002C67A4	g_cdCauseLast	high	last CD interrupt cause (source comment)
+0x002C6840	D_002C6840	g_cdreadrequest	high	CdReadCommand built by sceCdRead
+0x002C7840	D_002C7840	g_abCdReadReply	medium	result buffer of the sceCdRead RPC
+0x002C7900	D_002C7900	g_cdReadPos	high	read position sceCdGetReadPos returns
+0x002C7910	D_002C7910	g_clientdataCdNcmd	high	bound to 0x80000595 and used for N commands
+0x002C82C0	D_002C82C0	g_clientdataCdScmd	high	bound to 0x80000593 and used by S command calls
+0x002C82C0	B_002C82C0	g_clientdataCdScmd	high	other spelling of the same address
+0x002C830C	D_002C830C	g_paddata	medium	PADDATA object, libpad debug flag first (padstrings.h)
+0x002C8350	D_002C8350	g_mcFunctionCurrent	high	each sceMc call stores its function number
+0x002C8354	D_002C8354	g_idSemaMc	high	semaphore created by sceMcInit, polled by sceMc calls
+0x002C8358	D_002C8358	g_idSemaMcCallback	medium	created in sceMcInit, signalled by the mc completion callbacks
+0x002C8398	D_002C8398	g_atimingRateMpeg	medium	timingRate by frame-rate code, fun_0024bc80
+0x002C83D8	D_002C83D8	g_astrcodeMpeg	medium	per stream type mask/base, sceMpegAddStrCallback
+0x002C84C0	D_002C84C0	g_abQuantIntraDefault	medium	default matrix loaded with command 0x50000000
+0x002C8500	D_002C8500	g_abQuantNonIntraDefault	medium	default matrix loaded with command 0x58000000
+0x002C8550	D_002C8550	g_aqwQuantIpuInit	medium	IPU quantiser matrices written to the input FIFO by sceIpuInit
+0x002CA550	D_002CA550	g_vtableGlobalArena	medium	allocator vtable: first slot is the PvAlloc GlobalArena function, stored as an arena vtable
+0x002CA578	D_002CA578	g_vtableSwArena	medium	allocator vtable: first slot is the PvAlloc SwArena function, stored as an arena vtable
+0x002CA5A0	D_002CA5A0	g_vtableBufferedMemoryStream	high	stored as BufferedMemoryStream vtable by its constructor (buffered_stream / BufferedStream_ConstructFrom)
+0x002CA6E0	D_002CA6E0	g_vtableActval	high	act vtable: goal/activate slots are Actval functions
+0x002CA760	D_002CA760	g_vtableActadj	high	act vtable: goal/activate slots are Actadj functions
+0x002CA7A0	D_002CA7A0	g_vtableActbank	high	act vtable: goal/activate slots are Actbank functions
+0x002CA7E0	D_002CA7E0	g_vtableActla	high	act vtable: goal/activate slots are Actla functions
+0x002CA8C0	D_002CA8C0	g_vtableAcgb	medium	vtable whose Evaluate/Load/Explode slot names Acgb
+0x002CA978	D_002CA978	g_vtableAcrb	medium	vtable whose Evaluate/Load/Explode slot names Acrb
+0x002CA9A0	D_002CA9A0	g_vtableAcrc	medium	vtable whose Evaluate/Load/Explode slot names Acrc
+0x002CA9F0	D_002CA9F0	g_vtableAccmiss	high	class vtable (config/us/class_factories.tsv); its own slots are the Accmiss functions (Init/Load/PostLoad/Update)
+0x002CAB90	D_002CAB90	g_vtableCplcyCamobj	medium	vtable slots point to CplcyCamobj functions
+0x002CABD8	D_002CABD8	g_vtableProxy	high	class vtable (config/us/class_factories.tsv); its own slots are the Proxy functions (Init/Load/PostLoad/Update)
+0x002CAD78	D_002CAD78	g_vtableAseg	high	class vtable (config/us/class_factories.tsv); its own slots are the Aseg functions (Init/Load/PostLoad/Update)
+0x002CAF08	D_002CAF08	g_vtableActseg	high	act vtable: goal/activate slots are Actseg functions
+0x002CAF48	D_002CAF48	g_vtableAsega	medium	vtable slots point to Asega functions
+0x002CAF88	D_002CAF88	g_vtableBarrier	high	class vtable (config/us/class_factories.tsv); its own slots are the Barrier functions (Init/Load/PostLoad/Update)
+0x002CB230	D_002CB230	g_vtableBentley	high	class vtable (config/us/class_factories.tsv); its own slots are the Bentley functions (Init/Load/PostLoad/Update)
+0x002CB588	D_002CB588	g_vtableExplo	medium	vtable whose Evaluate/Load/Explode slot names Explo
+0x002CB5A8	D_002CB5A8	g_vtableAcsb	medium	vtable whose Evaluate/Load/Explode slot names Acsb
+0x002CB780	D_002CB780	g_vtableBomb	high	class vtable (config/us/class_factories.tsv); its own slots are the Bomb functions (Init/Load/PostLoad/Update)
+0x002CBBA0	D_002CBBA0	g_vtablePickLoot	high	class vtable (config/us/class_factories.tsv); its own slots are the PickLoot functions (Init/Load/PostLoad/Update)
+0x002CBE20	D_002CBE20	g_vtableQueueInputMemory	high	CbRead/CbWrite slot of CQueueInputMemory; stored as the object vtable
+0x002CBE50	D_002CBE50	g_vtablePloarray	high	InitPloarray installs it; table holds only AppendPloarray, the Jt functions belong to the next vtable
+0x002CC1C0	D_002CC1C0	g_vtableGoalMurrayAi	high	goal vtable: overridden slots are GoalMurrayAi functions
+0x002CC240	D_002CC240	g_vtableGoalPartnerAttackSly	medium	goal vtable of the class id include/goals.h GOALCID names GoalPartnerAttackSly (class_diff.tsv vtable column; PvtGetCid getter)
+0x002CC2C0	D_002CC2C0	g_vtableGoalPartnerAttackBentley	medium	goal vtable of the class id include/goals.h GOALCID names GoalPartnerAttackBentley (class_diff.tsv vtable column; PvtGetCid getter)
+0x002CC340	D_002CC340	g_vtableGoalPartnerAttackMurray	medium	goal vtable of the class id include/goals.h GOALCID names GoalPartnerAttackMurray (class_diff.tsv vtable column; PvtGetCid getter)
+0x002CC3C0	D_002CC3C0	g_vtableGoalPartnerFollow	medium	goal vtable of the class id include/goals.h GOALCID names GoalPartnerFollow (class_diff.tsv vtable column; PvtGetCid getter)
+0x002CC4C0	D_002CC4C0	g_vtableGoalFollowCrvVjoy	high	goal vtable: overridden slots are GoalFollowCrvVjoy functions
+0x002CC548	D_002CC548	g_vtableWipe	high	class vtable (config/us/class_factories.tsv); its own slots are the Wipe functions (Init/Load/PostLoad/Update)
+0x002CC7B0	D_002CC7B0	g_vtableVolbtn	high	class vtable (config/us/class_factories.tsv); its own slots are the Volbtn functions (Init/Load/PostLoad/Update)
+0x002CC950	D_002CC950	g_vtableButton	high	class vtable (config/us/class_factories.tsv); its own slots are the Button functions (Init/Load/PostLoad/Update)
+0x002CD378	D_002CD378	g_vtableCplookat	high	camera policy vtable: activate/update slots are the Cplookat functions
+0x002CD3C0	D_002CD3C0	g_vtableCpattach	high	camera policy vtable: activate/update slots are the Cpattach functions
+0x002CD4E0	D_002CD4E0	g_vtableCplook	high	camera policy vtable: activate/update slots are the Cplook functions
+0x002CD570	D_002CD570	g_vtableCplcy	high	camera policy vtable: activate/update slots are the Cplcy functions
+0x002CD5B8	D_002CD5B8	g_vtableRhythm	high	class vtable (config/us/class_factories.tsv); its own slots are the Rhythm functions (Init/Load/PostLoad/Update)
+0x002CD748	D_002CD748	g_vtableDancer	high	class vtable (config/us/class_factories.tsv); its own slots are the Dancer functions (Init/Load/PostLoad/Update)
+0x002CE118	D_002CE118	g_vtableHitFxSensor	high	class vtable (config/us/class_factories.tsv); its own slots are the HitFxSensor functions (Init/Load/PostLoad/Update)
+0x002CE2B8	D_002CE2B8	g_vtableHitFx	high	vtable whose AddRef/Release slots are HitFx_*
+0x002CE4D0	D_002CE4D0	g_vtableExpls	high	class vtable (config/us/class_factories.tsv); its own slots are the Expls functions (Init/Load/PostLoad/Update)
+0x002CE828	D_002CE828	g_vtableGroup	medium	class vtable; own slots point to Group-named functions, but only a few of them
+0x002CEB78	D_002CEB78	g_vtableEmitter	high	class vtable (config/us/class_factories.tsv); its own slots are the Emitter functions (Init/Load/PostLoad/Update)
+0x002CEEB8	D_002CEEB8	g_vtableEpsel	high	class vtable (config/us/class_factories.tsv); its own slots are the Epsel functions (Init/Load/PostLoad/Update)
+0x002CF058	D_002CF058	g_vtableFade	high	class vtable (config/us/class_factories.tsv); its own slots are the Fade functions (Init/Load/PostLoad/Update)
+0x002CF1E8	D_002CF1E8	g_vtableTask	high	class vtable (config/us/class_factories.tsv); its own slots are the Task functions (Init/Load/PostLoad/Update)
+0x002CF378	D_002CF378	g_vtableJob	high	class vtable (config/us/class_factories.tsv); its own slots are the Job functions (Init/Load/PostLoad/Update)
+0x002CF7F8	D_002CF7F8	g_vtableGuardScriptBeh	high	goal vtable: overridden slots are GuardScriptBeh functions
+0x002CF880	D_002CF880	g_vtableScript	high	class vtable (config/us/class_factories.tsv); its own slots are the Script functions (Init/Load/PostLoad/Update)
+0x002CFA10	D_002CFA10	g_vtableSearchBeh	high	goal vtable: overridden slots are SearchBeh functions
+0x002CFA90	D_002CFA90	g_vtableGuardSpawner	high	class vtable (config/us/class_factories.tsv); its own slots are the GuardSpawner functions (Init/Load/PostLoad/Update)
+0x002CFC20	D_002CFC20	g_vtableGoalSnapToPoint	medium	goal vtable of the class id include/goals.h GOALCID names GoalSnapToPoint (class_diff.tsv vtable column; PvtGetCid getter)
+0x002CFD20	D_002CFD20	g_vtableGoalFlee	medium	goal vtable of the class id include/goals.h GOALCID names GoalFlee (class_diff.tsv vtable column; PvtGetCid getter)
+0x002CFE20	D_002CFE20	g_vtableGoalGoto	high	goal vtable: overridden slots are GoalGoto functions
+0x002D00A0	D_002D00A0	g_vtableGoalGotoTarget	medium	goal vtable of the class id include/goals.h GOALCID names GoalGotoTarget (class_diff.tsv vtable column; PvtGetCid getter)
+0x002D0220	D_002D0220	g_vtableGoalStand	medium	goal vtable of the class id include/goals.h GOALCID names GoalStand (class_diff.tsv vtable column; PvtGetCid getter)
+0x002D0320	D_002D0320	g_vtableGoalJump	high	goal vtable: overridden slots are GoalJump functions
+0x002D03A0	D_002D03A0	g_vtableGoalGrab	high	goal vtable: overridden slots are GoalGrab functions
+0x002D04A0	D_002D04A0	g_vtableGoalBrain	high	goal vtable: overridden slots are GoalBrain functions
+0x002D0520	D_002D0520	g_vtableGoalIdle	high	goal vtable: overridden slots are GoalIdle functions
+0x002D05A0	D_002D05A0	g_vtableGoalNotice	high	goal vtable: overridden slots are GoalNotice functions
+0x002D0620	D_002D0620	g_vtableGoalReact	medium	goal vtable of the class id include/goals.h GOALCID names GoalReact (class_diff.tsv vtable column; PvtGetCid getter)
+0x002D06A0	D_002D06A0	g_vtableGoalFollowCrvAnim	high	goal vtable: overridden slots are GoalFollowCrvAnim functions
+0x002D0728	D_002D0728	g_vtableGoalFollowCrv	high	goal vtable: overridden slots are GoalFollowCrv functions
+0x002D07B0	D_002D07B0	g_vtableGoalTrack	medium	goal vtable of the class id include/goals.h GOALCID names GoalTrack (class_diff.tsv vtable column; PvtGetCid getter)
+0x002D09B0	D_002D09B0	g_vtableGoalHit	high	goal vtable: overridden slots are GoalHit functions
+0x002D0AB0	D_002D0AB0	g_vtableGoalAnim	high	goal vtable: overridden slots are GoalAnim functions
+0x002D0B30	D_002D0B30	g_vtableSwarm	high	class vtable (config/us/class_factories.tsv); its own slots are the Swarm functions (Init/Load/PostLoad/Update)
+0x002D1080	D_002D1080	g_vtableChaser	high	class vtable (config/us/class_factories.tsv); its own slots are the Chaser functions (Init/Load/PostLoad/Update)
+0x002D15D0	D_002D15D0	g_vtableMount	high	class vtable (config/us/class_factories.tsv); its own slots are the Mount functions (Init/Load/PostLoad/Update)
+0x002D1878	D_002D1878	g_vtableSoHit	high	class vtable (config/us/class_factories.tsv); its own slots are the SoHit functions (Init/Load/PostLoad/Update)
+0x002D20D0	D_002D20D0	g_vtableHbsk	high	class vtable (config/us/class_factories.tsv); its own slots are the Hbsk functions (Init/Load/PostLoad/Update)
+0x002D2918	D_002D2918	g_vtableBufferedFileStream	high	stored as BufferedFileStream vtable by its constructor (buffered_stream / BufferedStream_ConstructFrom)
+0x002D2E98	D_002D2E98	g_vtableSly	medium	vtable with Handle/Init/PostLoad slots of Sly
+0x002D3200	D_002D3200	g_vtableCnvo	high	class vtable (config/us/class_factories.tsv); its own slots are the Cnvo functions (Init/Load/PostLoad/Update)
+0x002D33A0	D_002D33A0	g_vtableLight	high	class vtable (config/us/class_factories.tsv); its own slots are the Light functions (Init/Load/PostLoad/Update)
+0x002D3540	D_002D3540	g_vtableLo	high	class vtable (config/us/class_factories.tsv); its own slots are the Lo functions (Init/Load/PostLoad/Update)
+0x002D36D0	D_002D36D0	g_vtableBusyMenu	high	vtable whose update/set-direction slots are BusyMenu_* functions
+0x002D3750	D_002D3750	g_vtableMemcardMenu	high	vtable whose update/set-direction slots are MemcardMenu_* functions
+0x002D37D0	D_002D37D0	g_vtablePauseMenu	high	vtable whose update/set-direction slots are PauseMenu_* functions
+0x002D3838	D_002D3838	g_vtableSlotSo	high	class vtable (config/us/class_factories.tsv); its own slots are the SlotSo functions (Init/Load/PostLoad/Update)
+0x002D3AA0	D_002D3AA0	g_vtableTarmiss	high	class vtable (config/us/class_factories.tsv); its own slots are the Tarmiss functions (Init/Load/PostLoad/Update)
+0x002D3D20	D_002D3D20	g_vtableRov	high	class vtable (config/us/class_factories.tsv); its own slots are the Rov functions (Init/Load/PostLoad/Update)
+0x002D3FA0	D_002D3FA0	g_vtableMissile	high	class vtable (config/us/class_factories.tsv); its own slots are the Missile functions (Init/Load/PostLoad/Update)
+0x002D4220	D_002D4220	g_vtableQueueOutputIpu	high	CbRead/CbWrite slot of CQueueOutputIpu; stored as the object vtable
+0x002D4240	D_002D4240	g_vtableQueueOutputIop	high	CbRead/CbWrite slot of CQueueOutputIop; stored as the object vtable
+0x002D44C8	D_002D44C8	g_vtableMurray	medium	vtable with Handle/Init/PostLoad slots of Murray
+0x002D4AF8	D_002D4AF8	g_vtableZoneScriptBeh	high	goal vtable: overridden slots are ZoneScriptBeh functions
+0x002D4B78	D_002D4B78	g_vtableStgSwitch	high	class vtable (config/us/class_factories.tsv); its own slots are the StgSwitch functions (Init/Load/PostLoad/Update)
+0x002D4DE0	D_002D4DE0	g_vtableObstacle	high	class vtable (config/us/class_factories.tsv); its own slots are the Obstacle functions (Init/Load/PostLoad/Update)
+0x002D4F80	D_002D4F80	g_vtableRtAlo	high	class vtable (config/us/class_factories.tsv); its own slots are the RtAlo functions (Init/Load/PostLoad/Update)
+0x002D5120	D_002D5120	g_vtablePzlink	high	class vtable (config/us/class_factories.tsv); its own slots are the Pzlink functions (Init/Load/PostLoad/Update)
+0x002D52B0	D_002D52B0	g_vtablePathzone	high	class vtable (config/us/class_factories.tsv); its own slots are the Pathzone functions (Init/Load/PostLoad/Update)
+0x002D5450	D_002D5450	g_vtablePrizeSpewer	high	class vtable (config/us/class_factories.tsv); its own slots are the PrizeSpewer functions (Init/Load/PostLoad/Update)
+0x002D5898	D_002D5898	g_vtablePo	high	class vtable (config/us/class_factories.tsv); its own slots are the Po functions (Init/Load/PostLoad/Update)
+0x002D61D8	D_002D61D8	g_vtableCoin	high	class vtable (config/us/class_factories.tsv); its own slots are the Coin functions (Init/Load/PostLoad/Update)
+0x002D6E08	D_002D6E08	g_vtableClonePool	medium	class vtable; own slots point to ClonePool-named functions, but only a few of them
+0x002D7468	D_002D7468	g_vtableEffect	medium	effect-kind vtable with only the base InitEffect/DrawEffect/EndEffect slots (Effect)
+0x002D74B8	D_002D74B8	g_vtableTumblingEffect	high	effect-kind vtable: Init/Move/Draw/Impact slots are TumblingEffect functions
+0x002D7508	D_002D7508	g_vtableRisingEffect	high	effect-kind vtable: Init/Move/Draw/Impact slots are RisingEffect functions
+0x002D7558	D_002D7558	g_vtableFallingEffect	high	effect-kind vtable: Init/Move/Draw/Impact slots are FallingEffect functions
+0x002D75A8	D_002D75A8	g_vtableCameraSpaceEffect	high	effect-kind vtable: Init/Move/Draw/Impact slots are CameraSpaceEffect functions
+0x002D75F8	D_002D75F8	g_vtableFacingEffect	high	effect-kind vtable: Init/Move/Draw/Impact slots are FacingEffect functions
+0x002D7648	D_002D7648	g_vtableDelayedEffect	high	effect-kind vtable: Init/Move/Draw/Impact slots are DelayedEffect functions
+0x002D7698	D_002D7698	g_vtableSpinningEffect	high	effect-kind vtable: Init/Move/Draw/Impact slots are SpinningEffect functions
+0x002D76E8	D_002D76E8	g_vtableHitMarkEffect	high	effect-kind vtable: Init/Move/Draw/Impact slots are HitMarkEffect functions
+0x002D7738	D_002D7738	g_vtableProjectileEffect	high	effect-kind vtable: Init/Move/Draw/Impact slots are ProjectileEffect functions
+0x002D77D8	D_002D77D8	g_vtableRipg	medium	class vtable; own slots point to Ripg-named functions, but only a few of them
+0x002D7A40	D_002D7A40	g_vtableAmmopickup	high	class vtable (config/us/class_factories.tsv); its own slots are the Ammopickup functions (Init/Load/PostLoad/Update)
+0x002D7CA8	D_002D7CA8	g_vtableVehicle	high	class vtable (config/us/class_factories.tsv); its own slots are the Vehicle functions (Init/Load/PostLoad/Update)
+0x002D7F40	D_002D7F40	g_vtableLaunch	high	class vtable (config/us/class_factories.tsv); its own slots are the Launch functions (Init/Load/PostLoad/Update)
+0x002D80D0	D_002D80D0	g_vtableHub	high	class vtable (config/us/class_factories.tsv); its own slots are the Hub functions (Init/Load/PostLoad/Update)
+0x002D8368	D_002D8368	g_vtableTitleMenu	high	vtable whose update/set-direction slots are TitleMenu_* functions
+0x002D8468	D_002D8468	g_vtableJobMenu	high	vtable whose update/set-direction slots are JobMenu_* functions
+0x002D84E8	D_002D84E8	g_vtableShopMenu	high	vtable whose update/set-direction slots are ShopMenu_* functions
+0x002D8568	D_002D8568	g_vtableGadgetMenu	high	vtable whose update/set-direction slots are GadgetMenu_* functions
+0x002D85E8	D_002D85E8	g_vtableMenu	medium	vtable slots point to Menu functions
+0x002D8668	D_002D8668	g_vtableMeter	medium	vtable slots point to Meter functions
+0x002D8738	D_002D8738	g_vtableLaser	high	class vtable (config/us/class_factories.tsv); its own slots are the Laser functions (Init/Load/PostLoad/Update)
+0x002D8C08	D_002D8C08	g_vtableSeqnode	high	vtable whose AddRef/Release slots are Seqnode_*
+0x002D8C48	D_002D8C48	g_vtableJsg	high	class vtable (config/us/class_factories.tsv); its own slots are the Jsg functions (Init/Load/PostLoad/Update)
+0x002D9040	D_002D9040	g_vtableCrv	high	class vtable (config/us/class_factories.tsv); its own slots are the Crv functions (Init/Load/PostLoad/Update)
+0x002D91E0	D_002D91E0	g_vtableCircler	high	SAA class vtable: Init/Update/UComplete slots are the Circler functions
+0x002D9240	D_002D9240	g_vtableScroller	high	SAA class vtable: Init/Update/UComplete slots are the Scroller functions
+0x002D92A0	D_002D92A0	g_vtableEyes	high	SAA class vtable: Init/Update/UComplete slots are the Eyes functions
+0x002D9300	D_002D9300	g_vtableShuffle	high	SAA class vtable: Init/Update/UComplete slots are the Shuffle functions
+0x002D9360	D_002D9360	g_vtablePingpong	high	SAA class vtable: Init/Update/UComplete slots are the Pingpong functions
+0x002D93C0	D_002D93C0	g_vtableLoop	high	SAA class vtable: Init/Update/UComplete slots are the Loop functions
+0x002D9480	D_002D9480	g_vtableGoal	high	class vtable (config/us/class_factories.tsv); its own slots are the Goal functions (Init/Load/PostLoad/Update)
+0x002D9768	D_002D9768	g_vtableSma	high	class vtable (config/us/class_factories.tsv); its own slots are the Sma functions (Init/Load/PostLoad/Update)
+0x002D97A8	D_002D97A8	g_vtableSm	high	class vtable (config/us/class_factories.tsv); its own slots are the Sm functions (Init/Load/PostLoad/Update)
+0x002D9BE0	D_002D9BE0	g_vtableStreamAmb	high	vtable whose AddRef/Release slots are StreamAmb_*
+0x002D9C70	D_002D9C70	g_vtableAmb	high	vtable whose AddRef/Release slots are Amb_*
+0x002DA110	D_002DA110	g_vtableStep	high	class vtable (config/us/class_factories.tsv); its own slots are the Step functions (Init/Load/PostLoad/Update)
+0x002DA3D8	D_002DA3D8	g_vtableGuardRespawner	high	class vtable (config/us/class_factories.tsv); its own slots are the GuardRespawner functions (Init/Load/PostLoad/Update)
+0x002DA568	D_002DA568	g_vtableGuard	medium	vtable with Handle/Init/PostLoad slots of Guard
+0x002DA840	D_002DA840	g_vtableGuardAim	high	class vtable (config/us/class_factories.tsv); its own slots are the GuardAim functions (Init/Load/PostLoad/Update)
+0x002DA9D0	D_002DA9D0	g_vtableDirAnim	medium	class vtable; own slots point to DirAnim-named functions, but only a few of them
+0x002DAA10	D_002DAA10	g_vtableJumper	medium	vtable slots point to Jumper functions
+0x002DABF0	D_002DABF0	g_vtablePromptBlot	high	class vtable (config/us/class_factories.tsv); its own slots are the PromptBlot functions (Init/Load/PostLoad/Update)
+0x002DAD90	D_002DAD90	g_vtableJobBlot	medium	class vtable; own slots point to JobBlot-named functions, but only a few of them
+0x002DAF30	D_002DAF30	g_vtableBlot	medium	vtable slots point to Blot functions
+0x002DB0D0	D_002DB0D0	g_vtableFragile	high	class vtable (config/us/class_factories.tsv); its own slots are the Fragile functions (Init/Load/PostLoad/Update)
+0x002DB518	D_002DB518	g_vtableTarget	high	class vtable (config/us/class_factories.tsv); its own slots are the Target functions (Init/Load/PostLoad/Update)
+0x002DB6B8	D_002DB6B8	g_vtableCameraZone	high	class vtable (config/us/class_factories.tsv); its own slots are the CameraZone functions (Init/Load/PostLoad/Update)
+0x002DB858	D_002DB858	g_vtableCptn	high	camera policy vtable: activate/update slots are the Cptn functions
+0x002DB8A0	D_002DB8A0	g_vtableDysh	high	class vtable (config/us/class_factories.tsv); its own slots are the Dysh functions (Init/Load/PostLoad/Update)
+0x002DBB10	D_002DBB10	g_vtableGadgetObj	high	class vtable (config/us/class_factories.tsv); its own slots are the GadgetObj functions (Init/Load/PostLoad/Update)
+0x002DBD80	D_002DBD80	g_vtableTank	high	class vtable (config/us/class_factories.tsv); its own slots are the Tank functions (Init/Load/PostLoad/Update)
+0x002DC018	D_002DC018	g_vtableSw	medium	vtable slots point to Sw functions
+0x002DC3B0	D_002DC3B0	g_vtableVolume	high	class vtable (config/us/class_factories.tsv); its own slots are the Volume functions (Init/Load/PostLoad/Update)
+0x002DC6F0	D_002DC6F0	g_vtableWarp	high	class vtable (config/us/class_factories.tsv); its own slots are the Warp functions (Init/Load/PostLoad/Update)
+0x002DCA30	D_002DCA30	g_vtableBrk	medium	class vtable; own slots point to Brk-named functions, but only a few of them
+0x002DCC98	D_002DCC98	g_vtableBeacon	high	class vtable (config/us/class_factories.tsv); its own slots are the Beacon functions (Init/Load/PostLoad/Update)
+0x002DCF00	D_002DCF00	g_vtableOscillator	high	class vtable (config/us/class_factories.tsv); its own slots are the Oscillator functions (Init/Load/PostLoad/Update)
+0x002DD090	D_002DD090	g_vtableXfm	high	class vtable (config/us/class_factories.tsv); its own slots are the Xfm functions (Init/Load/PostLoad/Update)
+0x002DD280	B_002DD280	g_ppairFirst	high	head of the live Pair node list (Sweep/Unlink, LinkPairNode)
+0x002DD284	B_002DD284	g_cchunkPair	high	counts chunks allocated for the Pair heap (index into the chunk table)
+0x002DD288	B_002DD288	g_ppairMark	high	not the tail: func_00128148 copies the list head into it and the Sweep frees only from here on
+0x002DD28C	B_002DD28C	g_ppairRoot	medium	third list of the heap is the collector roots, not a free list (func_00259A88 and func_00258178 link roots, CGc_Collect walks them); by analogy with the frame and sidebag heaps, no linker into it found
+0x002DD290	B_002DD290	g_pvarbFirst	high	head of the live Varb node list (Sweep/Unlink, LinkVarbNode)
+0x002DD294	B_002DD294	g_cchunkVarb	high	counts chunks allocated for the Varb heap (index into the chunk table)
+0x002DD298	B_002DD298	g_pvarbMark	high	not the tail: func_00128148 copies the list head into it and the Sweep frees only from here on
+0x002DD29C	B_002DD29C	g_pvarbRoot	medium	third list of the heap is the collector roots, not a free list (func_00259A88 and func_00258178 link roots, CGc_Collect walks them); by analogy with the frame and sidebag heaps, no linker into it found
+0x002DD2A0	B_002DD2A0	g_pframeFirst	high	head of the live Frame node list (Sweep/Unlink, LinkFrameNode)
+0x002DD2A4	B_002DD2A4	g_cchunkFrame	high	counts chunks allocated for the Frame heap (index into the chunk table)
+0x002DD2A8	B_002DD2A8	g_pframeMark	high	not the tail: func_00128148 copies the list head into it and the Sweep frees only from here on
+0x002DD2AC	B_002DD2AC	g_pframeRoot	high	third list of the heap is the collector roots, not a free list (func_00259A88 and func_00258178 link roots, CGc_Collect walks them)
+0x002DD2B0	B_002DD2B0	g_pprocFirst	high	head of the live Proc node list (Sweep/Unlink, LinkProcNode)
+0x002DD2B4	B_002DD2B4	g_cchunkProc	high	counts chunks allocated for the Proc heap (index into the chunk table)
+0x002DD2B8	B_002DD2B8	g_pprocMark	high	not the tail: func_00128148 copies the list head into it and the Sweep frees only from here on
+0x002DD2BC	B_002DD2BC	g_pprocRoot	medium	third list of the heap is the collector roots, not a free list (func_00259A88 and func_00258178 link roots, CGc_Collect walks them); by analogy with the frame and sidebag heaps, no linker into it found
+0x002DD2C0	B_002DD2C0	g_psidebagFirst	high	head of the live Sidebag node list (Sweep/Unlink, LinkSidebagNode)
+0x002DD2C4	B_002DD2C4	g_cchunkSidebag	high	counts chunks allocated for the Sidebag heap (index into the chunk table)
+0x002DD2C8	B_002DD2C8	g_psidebagMark	high	not the tail: func_00128148 copies the list head into it and the Sweep frees only from here on
+0x002DD2CC	B_002DD2CC	g_psidebagRoot	high	third list of the heap is the collector roots, not a free list (func_00259A88 and func_00258178 link roots, CGc_Collect walks them)
+0x002DD2D0	B_002DD2D0	g_pmethodFirst	high	head of the live Method node list (Sweep/Unlink, LinkMethodNode)
+0x002DD2D8	B_002DD2D8	g_pmethodMark	high	not the tail: func_00128148 copies the list head into it and the Sweep frees only from here on
+0x002DD2DC	B_002DD2DC	g_pmethodRoot	medium	third list of the heap is the collector roots, not a free list (func_00259A88 and func_00258178 link roots, CGc_Collect walks them); by analogy with the frame and sidebag heaps, no linker into it found
+0x002DD680	B_002DD680	g_abCdProbe	medium	UpdateCd reads one sector into it
+0x002DDEC0	B_002DDEC0	g_codelist	high	InitCodes on it at pad start, UpdateCodes on it
+0x002DDEC0	D_002DDEC0	g_codelist	high	other spelling of the same address
+0x002DDF30	B_002DDF30	g_rgbaFogDefault	medium	0x80303030 copied into pcm->rgbaFog
+0x002DE254	B_002DE254	g_pcplcyActive	high	FActiveCplcy compares it with the policy
+0x002DE460	B_002DE460	g_k30cam	medium	K30CAM object the sequence code sets
+0x002DE590	B_002DE590	g_pdmachanVif0	high	sceDmaGetChan(DMA_CHANNEL_VIF0)
+0x002DE5F0	B_002DE5F0	g_emitvDefault	medium	MOTIONDEFAULTS record copied into record->emitv
+0x002DE760	B_002DE760	g_pfontDefault	medium	set to the first registered font at StartupFont
+0x002DE770	B_002DE770	g_afontBuiltIn	high	LoadBuiltInFont fills [index]
+0x002DE9F0	B_002DE9F0	g_apfont	high	registered fonts by number (RegisterFont comment)
+0x002DEAF0	B_002DEAF0	g_dlBlipgRelease	medium	what the frame lets go of: FRM::dlBlipg (CloseFrame comment)
+0x002DEB00	B_002DEB00	g_dlBlipRelease	medium	copied to FRM::dlBlip, filled by RemoveBlip
+0x002DEB0C	B_002DEB0C	g_ifrmRender	high	next frame to render (source comment)
+0x002DEB10	B_002DEB10	g_ifrmBuild	high	next frame to build (source comment)
+0x002DEB28	B_002DEB28	g_fInTaskAutosave	medium	re-entry guard of SetTaskState autosave
+0x002DEDB4	B_002DEDB4	g_dfieldHalfOffset	medium	set from GsCurrentField()==0 and passed to sceGsSetHalfOffset
+0x002DEDC0	B_002DEDC0	g_aqwClearScreenGifs	high	clear packet built at StartupGs with color and depth
+0x002DF260	B_002DF260	g_aqwClearFrameGifs	medium	second clear packet, used by ClearFrameBuffers
+0x002DF4B0	B_002DF4B0	g_aqwClearColorGifs	high	clear packet with CLEAR_COLOR only
+0x002DF700	B_002DF700	g_aqwFbaOnGif	high	BuildFbaGif(.., 1)
+0x002DF720	B_002DF720	g_aqwFbaOffGif	high	BuildFbaGif(.., 0)
+0x002DF740	B_002DF740	g_aqwDrawEnvGifs	high	packet that sets the drawing environment (OpenFrame comment)
+0x002DF800	B_002DF800	g_aqwDrawEnvVif	high	VIF packet half of the same BuildDrawEnvGifs call, called by tag
+0x002DFB40	B_002DFB40	g_critsectGsSwap	high	CRITSECT guarding the frame swap (critsect.h)
+0x002DFB4C	B_002DFB4C	g_idSemaVBlank	high	signalled by the VBlank interrupt, waited by SyncVBlank
+0x002DFB50	B_002DFB50	g_idSemaGsFinish	medium	semaphore of ResetGs signalled/waited
+0x002DFB58	B_002DFB58	g_fVBlankWaiting	medium	set by SyncVBlank, cleared by the VBlank interrupt
+0x002DFB60	B_002DFB60	g_fGsRestorePending	medium	set by the interrupt, consumed by RestoreGsBuffers
+0x002E1E58	B_002E1E58	g_ilanguageset	high	index into the LANGUAGESET table (GetLanguageSet)
+0x002E2050	B_002E2050	g_argc	high	main stores argc
+0x002E2054	B_002E2054	g_argv	high	main stores argv
+0x002E2058	B_002E2058	g_fSkipIopReboot	high	when set the IOP is not rebooted (source comment)
+0x002E2080	B_002E2080	g_abStackBackgroundJob	high	thread stack of StartBackgroundJob
+0x002E6080	B_002E6080	g_adirentryCard	high	sceMcGetDir result array
+0x002E6500	B_002E6500	g_achCardPattern	high	copy of the search pattern
+0x002F6390	B_002F6390	g_critsectBackMemory	medium	CRITSECT of the back memory allocator
+0x002F63A0	B_002F63A0	g_apbBackMemoryMark	medium	saved g_2f6388 per depth
+0x002F6468	D_002F6468	g_xDisplayOption	high	adjusted by PauseMenu_AdjustOption within DISPLAY_X limits
+0x002F6468	B_002F6468	g_xDisplayOption	high	other spelling of the same address
+0x002F6468	RO_002F6468	g_xDisplayOption	high	other spelling of the same address
+0x002F646C	D_002F646C	g_yDisplayOption	high	same for y
+0x002F646C	B_002F646C	g_yDisplayOption	high	other spelling of the same address
+0x002F646C	RO_002F646C	g_yDisplayOption	high	other spelling of the same address
+0x002F6470	B_002F6470	g_apauseitemOptions	high	PAUSEITEM array built by OpenOptionsMenu
+0x002F65D0	B_002F65D0	g_apauseitemPause	high	PAUSEITEM array built by OpenPauseMenu
+0x002F68F8	B_002F68F8	g_fMpegSkipUnlocked	medium	set only after the movie RO_002A39A8 has played (not any movie); makes it skippable
+0x003D3980	B_003D3980	g_bufmode	high	buffer mode, 0 for none (source comment)
+0x003D3A00	B_003D3A00	g_alogopart	high	five parts of the loading logo mesh (loadinglogo.h)
+0x003D3A50	B_003D3A50	g_abStackLoadingLogo	high	thread stack in InitLoadingLogoThread
+0x003D4A54	B_003D4A54	g_phubActive	medium	InitHub stores the hub; FInvulnerableJt tests it
+0x003D9E80	B_003D9E80	g_meter	high	METER object: InitMeter/UpdateMeter/ReleaseMeter
+0x003DA790	B_003DA790	g_cslent	medium	entry count into that table
+0x003DA798	B_003DA798	g_aslent	medium	SLENT entry table of changing SAAs
+0x003DCF98	B_003DCF98	g_cbmpUploadMax	medium	larger bitmap count used to size upload packets (LoadBitmapsFromBrx comment)
+0x003DCFA0	B_003DCFA0	g_cbitmapUpload	high	number of queued bitmap uploads
+0x003DCFA8	B_003DCFA8	g_apbitmapUpload	high	queued bitmap uploads (shd.h)
+0x003DD000	B_003DD000	g_cpmat	high	count read by LoadShadersFromBrx for the MAT pointer table
+0x003DD004	B_003DD004	g_apmat	high	MAT pointer table
+0x003DD05C	B_003DD05C	g_slotheapAmb	high	PvAllocAmb/FreeAmb
+0x003DD074	B_003DD074	g_slotheapStreamAmb	high	PvAllocStreamAmb/FreeStreamAmb
+0x003DD08C	B_003DD08C	g_dlAmbActive	high	ActivateAmb appends, DeactivateAmb removes
+0x003DD18C	B_003DD18C	g_uEffectsVolumeOption	medium	1 - this is saved as effects volume
+0x003DD190	B_003DD190	g_uMusicVolumeOption	medium	1 - this is saved as music volume
+0x003DD380	B_003DD380	g_abSprTransfer0	medium	uncached buffer paired with scratchpad 0x70000000
+0x003DD400	B_003DD400	g_abSprTransfer1	medium	uncached buffer paired with scratchpad 0x70002000
+0x003DD480	B_003DD480	g_grfsgsSensorMask	medium	OR of sgs bits tested against guard->grfsgs
+0x003E0E80	B_003E0E80	g_sw_ptimedcallFirst	high	g_sw + 0x39F0, SW::ptimedcallFirst (include/sw.h)
+0x003E0F90	B_003E0F90	g_sw_dlTask	high	g_sw + 0x3B00, SW::dlTask (include/sw.h)
+0x003E0FAC	B_003E0FAC	g_sw_psavepathDt	high	g_sw + 0x3B1C, SW::psavepathDt (include/sw.h)
+0x003E0FC0	B_003E0FC0	g_sw_psavepathMixerMode	high	g_sw + 0x3B30, SW::psavepathMixerMode (include/sw.h)
+0x003E0FD8	B_003E0FD8	g_sw_psavepathNoVibration	high	g_sw + 0x3B48, SW::psavepathNoVibration (include/sw.h)
+0x003E0FDC	B_003E0FDC	g_sw_psavepathReverseLookAround	high	g_sw + 0x3B4C, SW::psavepathReverseLookAround (include/sw.h)
+0x003E0FE0	B_003E0FE0	g_sw_psavepathReverseAim	high	g_sw + 0x3B50, SW::psavepathReverseAim (include/sw.h)
+0x003E0FE4	B_003E0FE4	g_sw_psavepathAutosaveWarned	high	g_sw + 0x3B54, SW::psavepathAutosaveWarned (include/sw.h)
+0x003E106C	B_003E106C	g_sw_slStream	high	g_sw + 0x3BDC, SW::slStream (include/sw.h)
+0x003E10D0	B_003E10D0	g_sw_level	high	g_sw + 0x3C40, SW::level (include/sw.h)
+0x003E1144	B_003E1144	g_sw_slotheapSubscriber	high	g_sw + 0x3CB4, SW::slotheapSubscriber (include/sw.h)
+0x003E11AC	B_003E11AC	g_sw_dlOxaWorld	high	g_sw + 0x3D1C, SW::dlOxaWorld (include/sw.h)
+0x003E11C4	B_003E11C4	g_sw_dlOxaDirty	high	g_sw + 0x3D34, SW::dlOxaDirty (include/sw.h)
+0x003E1218	B_003E1218	g_sw_dlAsega	high	g_sw + 0x3D88, SW::dlAsega (include/sw.h)
+0x003E126C	B_003E126C	g_sw_dlSma	high	g_sw + 0x3DDC, SW::dlSma (include/sw.h)
+0x003E1278	B_003E1278	g_sw_slotheapSma	high	g_sw + 0x3DE8, SW::slotheapSma (include/sw.h)
+0x003E12EC	B_003E12EC	g_sw_prtbRoot	high	g_sw + 0x3E5C, SW::prtbRoot (include/sw.h)
+0x003E1330	B_003E1330	g_sw_gs	high	g_sw + 0x3EA0, SW::gs (include/sw.h)
+0x003E133C	B_003E133C	g_sw_pvjoyFirst	high	g_sw + 0x3EAC, SW::pvjoyFirst (include/sw.h)
+0x003E1398	B_003E1398	g_sw_acloneset	high	g_sw + 0x3F08, SW::acloneset (include/sw.h)
+0x003E139C	B_003E139C	g_sw_pscopeDefault	high	g_sw + 0x3F0C, SW::pscopeDefault (include/sw.h)
+0x003E1414	B_003E1414	g_sw_dlAttachPt	high	g_sw + 0x3F84, SW::dlAttachPt (include/sw.h)
+0x003E142C	B_003E142C	g_sw_dlSpire	high	g_sw + 0x3F9C, SW::dlSpire (include/sw.h)
+0x003E1438	B_003E1438	g_sw_dlAttachZone	high	g_sw + 0x3FA8, SW::dlAttachZone (include/sw.h)
+0x003E145C	B_003E145C	g_sw_dlAlert	high	g_sw + 0x3FCC, SW::dlAlert (include/sw.h)
+0x003E1480	B_003E1480	g_sw_dlBsp	high	g_sw + 0x3FF0, SW::dlBsp (include/sw.h)
+0x003E148C	B_003E148C	g_sw_dlHitfx	high	g_sw + 0x3FFC, SW::dlHitfx (include/sw.h)
+0x003E14B0	B_003E14B0	g_sw_phitfxdef	high	g_sw + 0x4020, SW::phitfxdef (include/sw.h)
+0x003E1518	B_003E1518	g_sw_slotheapBlip	high	g_sw + 0x4088, SW::slotheapBlip (include/sw.h)
+0x003E1530	B_003E1530	g_sw_slotheapBlipSp	high	g_sw + 0x40A0, SW::slotheapBlipSp (include/sw.h)
+0x003E1560	B_003E1560	g_sw_slotheapSeqnode	high	g_sw + 0x40D0, SW::slotheapSeqnode (include/sw.h)
+0x003E1590	B_003E1590	g_sw_slShdframes	high	g_sw + 0x4100, SW::slShdframes (include/sw.h)
+0x003E159C	B_003E159C	g_sw_slSaa	high	g_sw + 0x410C, SW::slSaa (include/sw.h)
+0x003E15A8	B_003E15A8	g_sw_slotheapWkr	high	g_sw + 0x4118, SW::slotheapWkr (include/sw.h)
+0x003E15C0	B_003E15C0	g_sw_dlWkr	high	g_sw + 0x4130, SW::dlWkr (include/sw.h)
+0x003E1A40	B_003E1A40	g_sw_dlObstacleGroup	high	g_sw + 0x45B0, SW::dlObstacleGroup (include/sw.h)
+0x003E1A78	B_003E1A78	g_sw_arogwindow	high	g_sw + 0x45E8, SW::arogwindow (include/sw.h)
+0x003E1BEC	B_003E1BEC	g_sw_sTimeScale	high	g_sw + 0x475C, SW::sTimeScale (include/sw.h)
+0x003E1C04	B_003E1C04	g_sw_pepsel	high	g_sw + 0x4774, SW::pepsel (include/sw.h)
+0x003E1C38	B_003E1C38	g_clevel	high	level table row count
+0x003E1C3C	B_003E1C3C	g_cepisode	medium	second count read by LoadLevelTableFromBrx
+0x003E1C40	B_003E1C40	g_alevelid	high	LEVELID per row
+0x003E1C44	B_003E1C44	g_aiepisodeLevel	high	episode of each row (IEpisodeCurrent)
+0x003E1C4C	B_003E1C4C	g_alevellist	high	LEVELLIST per row
+0x003E1C50	B_003E1C50	g_alevelidEpisode	high	LEVELID indexed by episode (PdescFromEpisode)
+0x003E1C70	B_003E1C70	g_arenaBlotStream	medium	arena InitArena(.., 0x60000) used by streamed blots (blot.h)
+0x003E1C80	B_003E1C80	g_arenaBlotMovie	medium	blot.h: the movie blot allocator
+0x003E1C88	B_003E1C88	g_adyntext	high	DYNTEXT table (dyntext.h)
+0x003E21A0	B_003E21A0	g_abArenaBlotStream	high	backing memory of the blot stream arena
+0x00442210	B_00442210	g_aqwDitherGifs	high	GIF packet that sets the dither (AddBlotSetupPacket comment)
+0x004425F0	B_004425F0	g_abStackStartup	medium	thread stack in StartupThread
+0x00443740	B_00443740	g_wipe	high	SCREENWIPE object (InitWipe, ActivateWipe)
+0x004437A0	B_004437A0	g_cpxfStack	high	depth of the XF pointer stack
+0x004437A8	B_004437A8	g_apxfStack	high	XF pointer stack
+0x00443800	B_00443800	g_clientdataSnd	high	SIF client bound to 0x123456
+0x00443840	B_00443840	g_abSndRpcReturn	high	receive buffer of the sound command RPC
+0x00443880	B_00443880	g_abSndRpcSend	high	send buffer of the sound command RPC
+0x00443B80	B_00443B80	g_abSndCommands0	high	command buffer of batch 0
+0x00444B80	B_00444B80	g_abSndCommands1	high	command buffer of batch 1
+0x00445B80	B_00445B80	g_asndcall0	high	SndCall table of batch 0
+0x00446B80	B_00446B80	g_asndcall1	high	SndCall table of batch 1
+0x00447B80	B_00447B80	g_anSndReturns0	high	return buffer of batch 0
+0x00447FC0	B_00447FC0	g_anSndReturns1	high	return buffer of batch 1
+0x00448440	B_00448440	g_clientdataSndLoader	high	SIF client bound to 0x123457
+0x00448480	B_00448480	g_idSndBankLoad	medium	receive word of the bank load RPC, -1 while pending
+0x004484C0	B_004484C0	g_anSndBankLoadArgs	high	two-word send buffer of the bank load RPC
+0x00448540	B_00448540	g_abStackTopThread	medium	thread stack in fun_00235388
+0x00448940	B_00448940	g_idSemaTopThread	high	semaphore waited by topThread
+0x00448D50	B_00448D50	g_achDeci2Line	high	deci2Putchar line buffer
+0x0044A600	B_0044A600	g_sifrpcdata	high	SIF RPC state filled by sceSifInitRpc
+0x0044A680	B_0044A680	g_abFsRequest	high	request buffer of open/ioctl RPCs
+0x0044B2C0	B_0044B2C0	g_abFsReply	high	reply buffer of those RPCs
+0x0044BB80	B_0044BB80	g_afileslot	high	32 FILESLOT records (new_iob)
+0x0044BD80	B_0044BD80	g_clientdataFs	high	SIF client of the fileio calls
+0x0044BE80	B_0044BE80	g_clientdataIopHeap	high	SIF client bound to 0x80000003
+0x0044BEC0	B_0044BEC0	g_abIopHeapReply	high	reply word of that client
+0x0044BF00	B_0044BF00	g_abIopHeapRequest	high	request word of that client
+0x0044C040	B_0044C040	g_abLoadFileBuffer	high	send/receive buffer of the loadfile RPC
+0x0044C240	B_0044C240	g_clientdataLoadFile	high	SIF client bound to 0x80000006
+0x0044C300	B_0044C300	g_aalarmslot	high	0x80 alarm slots linked into the pool
+0x0044E300	B_0044E300	g_aalarmcall	high	pool of 64 AlarmCall (alarm.h)
+0x0044E700	B_0044E700	g_palarmcallFree	high	its free list (alarm.h)
+0x0044EDD8	B_0044EDD8	g_sifcmddata	high	SIF command state: buffers, handlers, software registers
+0x0044EE00	B_0044EE00	g_asifcmdSystemHandler	high	system handler table
+0x0044EF80	B_0044EF80	g_asifSoftwareRegister	high	software registers (get/set)
+0x00450258	B_00450258	g_ehcontextStatic	high	eh_context_static returns it
+0x00450268	B_00450268	g_fEhContextStaticInitialized	high	once flag of it
+0x00450270	B_00450270	g_apvEhDynamicHandlers	high	dynamicHandlerChain root
+0x00450278	B_00450278	g_pglobalobjectFirst	medium	list RegisterGlobalObject prepends to
+0x004504E8	B_004504E8	g_clientdataCdInit	high	SIF client bound to 0x80000592
+0x00450510	B_00450510	g_clientdataCdDiskReady	medium	SIF client bound to 0x8000059x for disk ready
+0x00450580	B_00450580	g_clientdataPad	high	RPC client of libpad calls
+0x004505D0	B_004505D0	g_apadport	high	PADPORT per port
+0x004507C0	B_004507C0	g_abPadRpc	high	0x80-byte request buffer
+0x00450880	B_00450880	g_clientdataMc	high	SIF client bound to 0x80000400
+0x004508A8	B_004508A8	g_pmcType	medium	caller pointer filled by the getinfo callback from reply[0]
+0x004508AC	B_004508AC	g_pmcFree	medium	caller pointer filled from reply[1]
+0x004508B0	B_004508B0	g_pmcFormat	medium	caller pointer filled from reply[0x90/4]
+0x00450900	B_00450900	g_abMcRequest	high	request buffer of memory card RPCs
+0x00450930	B_00450930	g_mcgetdirrequest	high	port/slot/offset/maxEntries of sceMcGetDir
+0x00450D80	B_00450D80	g_abMcInfoReply	medium	uncached reply of getinfo/read callbacks
+0x00451E40	B_00451E40	g_abMcReply	high	reply buffer
+0x00452098	B_00452098	g_apchunkPair	high	chunk pointer table of the Pair slot heap ([pool]+index)
+0x004520C0	B_004520C0	g_apchunkVarb	high	chunk pointer table of the Varb slot heap ([pool]+index)
+0x004520E8	B_004520E8	g_apchunkFrame	high	chunk pointer table of the Frame slot heap ([pool]+index)
+0x00452110	B_00452110	g_apchunkProc	high	chunk pointer table of the Proc slot heap ([pool]+index)
+0x00452138	B_00452138	g_apchunkSidebag	high	chunk pointer table of the Sidebag slot heap ([pool]+index)
+0x00452160	B_00452160	g_apchunkMethod	high	chunk pointer table of the Method slot heap ([pool]+index)
+0x004E5D80	D_004E5D80	g_aiopmodule	high	IOPMODULE table walked at IOP start
+0x004E5E38	D_004E5E38	g_aiopmoduleEnd	high	end of that table

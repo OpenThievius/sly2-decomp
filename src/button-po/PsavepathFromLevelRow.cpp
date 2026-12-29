@@ -3,9 +3,9 @@
 #include "savevars.h"
 
 extern "C" {
-extern SAVEPATH *B_003E1C4C; /* one per level row (LoadLevelTableFromBrx) */
+extern SAVEPATH *g_alevellist; /* one per level row (LoadLevelTableFromBrx) */
 
 SAVEPATH *PsavepathFromLevelRow(int irow) {
-    return B_003E1C4C + irow;
+    return g_alevellist + irow;
 }
 }

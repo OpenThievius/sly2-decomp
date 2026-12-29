@@ -3,4 +3,4 @@
 // listed in config/us/data_files.tsv (link_image.py links it at its address and checks the bytes).
 
 // data-ok: retail's bytes at 0X2C3264
-float D_002C3264 = 0.66f;
+float g_rGadgetSlotLabelScale = 0.66f;

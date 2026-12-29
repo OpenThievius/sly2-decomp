@@ -15,7 +15,7 @@ struct AIMLOCALS { MATRIX3Q rotation; MATRIX3Q lookAt; float pan; float tilt; };
 struct SMP;
 extern "C" {
 extern SW g_sw;
-extern unsigned int D_002C4408[4]; /* src/data/new_225aa8.cpp; GSmooth reads it as an SMP */
+extern unsigned int g_smpTankAim[4]; /* src/data/new_225aa8.cpp; GSmooth reads it as an SMP */
 void DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1(MATRIX3 *mat, float *pan, float *tilt);
 
 
@@ -56,8 +56,8 @@ void UpdateTankAim(TANK *self) {
         if (tiltAccel * self->tiltRate <= 0.0f) {
             self->tiltRate = 0.0f;
         }
-        self->panRate = GSmooth__FfffP3SMPPf(self->panRate, 0.0f, g_2dded0.dt, (SMP *)D_002C4408, 0);
-        self->tiltRate = GSmooth__FfffP3SMPPf(self->tiltRate, 0.0f, g_2dded0.dt, (SMP *)D_002C4408, 0);
+        self->panRate = GSmooth__FfffP3SMPPf(self->panRate, 0.0f, g_2dded0.dt, (SMP *)g_smpTankAim, 0);
+        self->tiltRate = GSmooth__FfffP3SMPPf(self->tiltRate, 0.0f, g_2dded0.dt, (SMP *)g_smpTankAim, 0);
         self->panRate = GLimitAbs(self->panRate + panAccel * g_2dded0.dt, limit * 0.9f);
         self->tiltRate = GLimitAbs(self->tiltRate + tiltAccel * g_2dded0.dt, limit * 0.8f);
         self->pan += self->panRate * g_2dded0.dt;

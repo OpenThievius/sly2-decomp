@@ -9,14 +9,14 @@ struct DMAS;
 #define BUFFER_MODE_FRAMES 3       // SetFrameBufferMode: memory for the two frames' packets
 #define DRAW_ENVIRONMENT_QUADWORDS 12
 
-extern int B_003D3980;      // the buffer mode, 0 for none
+extern int g_bufmode;      // the buffer mode, 0 for none
 extern int g_2deb1c;        // the semaphore that counts frames free to build
-extern unsigned B_002DEB10; // the next frame to build
+extern unsigned g_ifrmBuild; // the next frame to build
 extern FRM g_afrm[FRAME_COUNT];
 extern FRM *g_2dea4c;       // the frame being built
 extern DMAS g_gifsFrame;   // its GIF stream
 extern DMAS g_2dea28;     // its VIF stream
-extern char B_002DF740[];   // the packet that sets the drawing environment (BuildAllDrawEnvGifs)
+extern char g_aqwDrawEnvGifs[];   // the packet that sets the drawing environment (BuildAllDrawEnvGifs)
 extern "C" void WaitSema(int);
 void ClearPendingFrame(FRM *);
 extern "C" void AllocStatic__4DMASiP2QW(DMAS *dmas, s32 quadwordCount, QW *memory);
@@ -26,12 +26,12 @@ extern "C" void AddDmaCnt__4DMAS(DMAS *dmas);
 // Starts the next frame: waits until the render thread is done with it, empties it and points the two streams at its buffers.
 void OpenFrame__Fv()
 {
-    if (B_003D3980 == 0) SetFrameBufferMode(BUFFER_MODE_FRAMES);
+    if (g_bufmode == 0) SetFrameBufferMode(BUFFER_MODE_FRAMES);
     WaitSema(g_2deb1c);
-    unsigned index = B_002DEB10;
-    B_002DEB10 = index + 1;
+    unsigned index = g_ifrmBuild;
+    g_ifrmBuild = index + 1;
     g_2dea4c = &g_afrm[index];
-    if (B_002DEB10 >= FRAME_COUNT) B_002DEB10 = 0;
+    if (g_ifrmBuild >= FRAME_COUNT) g_ifrmBuild = 0;
     ClearPendingFrame(g_2dea4c);
     FRM *frame = g_2dea4c;
     frame->field_0x4C = g_cm.field_0x14;
@@ -40,6 +40,6 @@ void OpenFrame__Fv()
     frame->pqwVifSend = 0;
     AllocStatic__4DMASiP2QW(&g_gifsFrame, frame->cqwGifBuffer, frame->pqwGifBuffer);
     AllocStatic__4DMASiP2QW(&g_2dea28, g_2dea4c->cqwVifBuffer, g_2dea4c->pqwVifBuffer);
-    AddDmaRefs__4DMASiP2QW(&g_gifsFrame, DRAW_ENVIRONMENT_QUADWORDS, (QW *)B_002DF740);
+    AddDmaRefs__4DMASiP2QW(&g_gifsFrame, DRAW_ENVIRONMENT_QUADWORDS, (QW *)g_aqwDrawEnvGifs);
     AddDmaCnt__4DMAS(&g_gifsFrame);
 }

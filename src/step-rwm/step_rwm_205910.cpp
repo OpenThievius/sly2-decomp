@@ -37,9 +37,9 @@ extern "C" QW g_2a2dc0;
 
 extern "C" float D_002C3CE0;
 
-extern "C" int D_002C3CE4;
+extern "C" int g_citerationRwmAlign;
 
-extern "C" float D_002C3CE8;
+extern "C" float g_dradRwmAlignMax;
 
 extern SW g_sw;
 
@@ -70,7 +70,7 @@ static inline QW NormalizeOrFallback(QW vector, const QW &gfallback)
 }
 
 /* tilts the heading matrix to the ground: drops the three points apos (local) on the surface under them, plm the reach along the up axis,
-   and rotates the matrix by at most D_002C3CE8 toward the plane through them, D_002C3CE4 times */
+   and rotates the matrix by at most g_dradRwmAlignMax toward the plane through them, g_citerationRwmAlign times */
 extern "C" void AlignStepToGround(STEP *step, LM *plm, int cpos, QW *apos)
 {
     MATRIX4 mat;
@@ -87,7 +87,7 @@ extern "C" void AlignStepToGround(STEP *step, LM *plm, int cpos, QW *apos)
     GEOM **apgeom;
     CStackFrame_Construct(pframe);
     IntersectSwBoundingSphere(&g_sw, mat.row[3], radius, (int (*)(void *, GEOM *))FFilterHitTestDefault, step->poxa, &cgeom, &apgeom);
-    for (int iiteration = 0; iiteration < D_002C3CE4; iiteration++)
+    for (int iiteration = 0; iiteration < g_citerationRwmAlign; iiteration++)
     {
         QW up = mat.row[2];
         for (int ipos = 0; ipos < cpos; ipos++)
@@ -108,8 +108,8 @@ extern "C" void AlignStepToGround(STEP *step, LM *plm, int cpos, QW *apos)
         MATRIX3Q matRotate;
         matRotate = BuildRotateVectorsMatrix(matOriginal.row[2], normal);
         DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR((MATRIX3 *)&matRotate, &rad, &axis);
-        if (rad > D_002C3CE8)
-            matRotate = LoadRotateMatrixRad(*(QW *)&axis, D_002C3CE8);
+        if (rad > g_dradRwmAlignMax)
+            matRotate = LoadRotateMatrixRad(*(QW *)&axis, g_dradRwmAlignMax);
         MATRIX3Q product;
         MATRIX3Q matProduct;
         QW *prow = matOriginal.row;

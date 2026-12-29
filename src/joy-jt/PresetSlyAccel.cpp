@@ -27,7 +27,7 @@ void AddSoAcceleration(SO *, QW);
 MATRIX4 *PmatLoWorld(LO *plo);
 float SplitVectorAlongAxis(QW vector, QW axis, QW *palong, QW *pacross);
 MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
-extern float D_002BF288;
+extern float g_gSlyAccelMax;
 extern float D_002BF28C;
 extern float D_002BF290;
 extern float D_002BF294;
@@ -93,7 +93,7 @@ extern "C" void PresetSlyAccel(SLY *self)
         }
         QW difference = VectorSub(*(QW *)&velocityGoal, *(QW *)&velocity);
         QW accel = ScaleByReciprocalX(difference, VectorHolderFromMemory(g_2dded0.dt).m_q);
-        AddSoAcceleration(self, ClampVectorLength(accel, D_002BF288));
+        AddSoAcceleration(self, ClampVectorLength(accel, g_gSlyAccelMax));
         break;
     }
     case 24:

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "factory.h"
 
-extern char D_002D61D8[];
+extern char g_vtableCoin[];
 extern char g_vtableSo[]; /* SO's vtable (class 48): the first constructor of the chain stores it */
 
 void *NewCoin(void)
@@ -11,6 +11,6 @@ void *NewCoin(void)
     pobject->basic.field_0x0 = 0;
     pobject->basic.psidebag = 0;
     __7GLOBSET(&pobject->globset);
-    pobject->basic.pvtbl = D_002D61D8;
+    pobject->basic.pvtbl = g_vtableCoin;
     return pobject;
 }

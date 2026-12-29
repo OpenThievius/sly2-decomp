@@ -401,8 +401,8 @@ From waves N2 to N4 (2026-11-05, Sonnet workers, many matches in the SDK range):
 - **Sibling call: `.c` or `.cpp` decides it.** Retail's `j callee` after the frame restore (a tail call) only comes out of a C source; a C++
   source keeps `jal` plus the epilogue. Look at retail's last instruction first (`253C80` needed `.c`; `23EA30` needed `.cpp` because C turned its
   `memcpy` into a tail call retail lacks). In a `.c` file leave out `extern "C"`.
-- **The element type of an extern table.** An m2c `sll 4` or a wrong scalar for a table is the element type: `extern int B_0044EF80[]`,
-  `int *D_002C4660[]` (`23AAC8`, `241440`, `232BB8`).
+- **The element type of an extern table.** An m2c `sll 4` or a wrong scalar for a table is the element type: `extern int g_asifSoftwareRegister[]`,
+  `int *g_apSndCommandBuffer[]` (`23AAC8`, `241440`, `232BB8`).
 - **A missing store or argument.** A stack buffer whose slot 0 holds an argument (`int buf[4]; buf[0] = arg0;`), a callee that takes 4, 5 or 8
   arguments with constants appended (`func(a0, a1, a2, 0, -1)`), a second parameter the draft never named (`SetCmPos(char *, QW pos)`).
 - **A callee that never writes `$v0` is `void`**, not `int` (`ReadVector__18CBinaryInputStreamP6VECTOR`, two matches).

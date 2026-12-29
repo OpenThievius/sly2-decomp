@@ -8,7 +8,7 @@ extern "C" const char RO_002A7990[];
 extern "C" const char RO_002A7998[];
 
 // data-ok: typed from GetGadgetMenuText (the slot labels: strings of 8 bytes in .rodata)
-const char *D_002C3268[3] = {RO_002A7988, RO_002A7990, RO_002A7998};
+const char *g_apchzGadgetSlotLabel[3] = {RO_002A7988, RO_002A7990, RO_002A7998};
 
 // data-ok: retail's bytes at 0X2C3274
 unsigned int g_2c3274 = 0x443b8000;

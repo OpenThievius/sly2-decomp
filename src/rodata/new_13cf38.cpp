@@ -11,4 +11,4 @@ extern "C" void Crfodb_SpawnLoot(CRFODB *pguard, int nUnused);
 }
 
 // data-ok: typed from Crfodb_OnAdd (a pointer to member function, non-virtual, Crfodb_SpawnLoot), retail's bytes at 0X2A4BB0
-extern const PMF D_002A4BB0 = {0, -1, {(void (*)())Crfodb_SpawnLoot}};
+extern const PMF g_pmfCrfodbSpawnLoot = {0, -1, {(void (*)())Crfodb_SpawnLoot}};

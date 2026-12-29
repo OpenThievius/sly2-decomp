@@ -7,7 +7,7 @@ struct AMB;
 
 extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
-extern int D_002C3258[];
+extern int g_agrfbtnGadgetSlot[];
 extern SW g_sw;
 struct MENU;
 void Menu_Update(MENU *menu);
@@ -45,7 +45,7 @@ void GadgetMenu_Update(GADGETMENU *menu)
             Menu_SetDialog(menu, MENUDIALOG_Notice, 0x31);
     }
     for (int islot = 0; islot < 3; islot++) {
-        if (FJoyButtonPressed(menu->pjoy, D_002C3258[islot]) != 0) {
+        if (FJoyButtonPressed(menu->pjoy, g_agrfbtnGadgetSlot[islot]) != 0) {
             GADGETMENUENTRY *pgme = GadgetMenu_PgmeFind(menu, menu->gadget);
             if (pgme == 0 || (pgme->flags & GADGETMENUFLAG_Acquired) == 0) {
                 Menu_SetDialog(menu, MENUDIALOG_Notice, 0x32);

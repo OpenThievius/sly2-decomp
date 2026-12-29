@@ -12,7 +12,7 @@ void bevy_camera_cm_14f768(CM *pcm, int eye, const MATRIX4 *proj, MATRIX4 *out, 
 void BeginVu1ProgramA(void *, int, int);
 extern char g_afrm[];
 extern QW g_gifsClearDepth[];
-extern QW B_002DF800[];
+extern QW g_aqwDrawEnvVif[];
 extern QW B_002DF940[];
 extern QW B_002DFA80[];
 extern SW g_sw;
@@ -29,7 +29,7 @@ void DrawPassSetupCamera(VIFS *pvifs, int forwardedFirst, int forwardedSecond) {
             AddDmaCallTag(pvifs, B_002DFA80);
         }
     } else {
-        AddDmaCallTag(pvifs, B_002DF800);
+        AddDmaCallTag(pvifs, g_aqwDrawEnvVif);
     }
     pvifs->field_0x20 = 1;
     pvifs->AddDmaCnt();

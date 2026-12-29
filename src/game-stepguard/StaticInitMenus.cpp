@@ -15,7 +15,7 @@ void *Menu52D_Construct(void *);
 void *TitleMenu_Construct(void *);
 void BASIC_Destruct(void *, int);
 extern DL g_gc;
-extern BASICVPTR B_003D9E80;
+extern BASICVPTR g_meter;
 #ifdef __mips__
 extern BASICVPTR g_pausemenu;
 #else
@@ -27,8 +27,8 @@ extern char g_shopmenu[];
 extern char g_jobmenu[];
 extern char B_003DA4F0[];
 extern char g_titlemenu[];
-extern char D_002D8668[];
-extern char D_002D37D0[];
+extern char g_vtableMeter[];
+extern char g_vtablePauseMenu[];
 extern char D_002CA490[];
 }
 
@@ -58,21 +58,21 @@ extern "C" void StaticInitMenus(int init, int priority)
         return;
     if (init != 0) {
         StartupJmt__Fv(&g_gc);
-        B_003D9E80.vtable = D_002D8668;
+        g_meter.vtable = g_vtableMeter;
 #ifdef __mips__
-        g_pausemenu.vtable = D_002D37D0;
+        g_pausemenu.vtable = g_vtablePauseMenu;
 #endif
         g_hudlabel.vtable = D_002CA490;
-        B_003D9E80.pframe = 0;
+        g_meter.pframe = 0;
 #ifdef __mips__
         g_pausemenu.pframe = 0;
 #endif
         g_hudlabel.pframe = 0;
-        B_003D9E80.psidebag = 0;
+        g_meter.psidebag = 0;
 #ifdef __mips__
         g_pausemenu.psidebag = 0;
 #else
-        /* A host builds the pause menu as a real class. The other two objects are not typed yet: B_003D9E80 is a meter with two vtable halves
+        /* A host builds the pause menu as a real class. The other two objects are not typed yet: g_meter is a meter with two vtable halves
            (multiple inheritance) and g_hudlabel a plain BASIC; they stay unconstructed (a null vptr) rather than hold retail's table. */
         new (&g_pausemenu) PAUSEMENUHOST;
 #endif
@@ -91,6 +91,6 @@ extern "C" void StaticInitMenus(int init, int priority)
         BASIC_Destruct(g_gadgetmenu, 2);
         BASIC_Destruct(&g_hudlabel, 2);
         BASIC_Destruct(&g_pausemenu, 2);
-        BASIC_Destruct(&B_003D9E80, 2);
+        BASIC_Destruct(&g_meter, 2);
     }
 }

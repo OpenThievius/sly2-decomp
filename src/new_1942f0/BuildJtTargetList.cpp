@@ -58,14 +58,14 @@ extern DL g_sw_dlAttachFlat;
 #define g_sw_dlAttachFlat (g_sw.dlAttachFlat)
 #endif
 #ifdef __mips__
-extern DL B_003E1414;
+extern DL g_sw_dlAttachPt;
 #else
-#define B_003E1414 (g_sw.dlAttachPt)
+#define g_sw_dlAttachPt (g_sw.dlAttachPt)
 #endif
 #ifdef __mips__
-extern DL B_003E1438;
+extern DL g_sw_dlAttachZone;
 #else
-#define B_003E1438 (g_sw.dlAttachZone)
+#define g_sw_dlAttachZone (g_sw.dlAttachZone)
 #endif
 extern f32 RO_002BF660;
 extern f32 RO_002BF664;
@@ -112,11 +112,11 @@ extern "C" void BuildJtTargetList(void *pv, JT *pjt, int grf)
                 InsertTargetCandidate(pv, pjt, posJt, (LO *)p, p, 4, atgt);
         }
         if (grf & 0x80) {
-            for (TGTOBJB *p = (TGTOBJB *)B_003E1414.head; p; p = (TGTOBJB *)p->dleTarget.next)
+            for (TGTOBJB *p = (TGTOBJB *)g_sw_dlAttachPt.head; p; p = (TGTOBJB *)p->dleTarget.next)
                 InsertTargetCandidate(pv, pjt, posJt, (LO *)p, p, 4, atgt);
         }
         if (grf & 4) {
-            for (TGTOBJC *p = (TGTOBJC *)B_003E1438.head; p; p = (TGTOBJC *)p->dleTarget.next)
+            for (TGTOBJC *p = (TGTOBJC *)g_sw_dlAttachZone.head; p; p = (TGTOBJC *)p->dleTarget.next)
                 InsertTargetCandidate(pv, pjt, posJt, (LO *)p, p, 4, atgt);
         }
         if (grf & 0x400) {

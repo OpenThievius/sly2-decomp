@@ -3,4 +3,4 @@
 // listed in config/us/data_files.tsv (link_image.py links it at its address and checks the bytes).
 
 // data-ok: retail's bytes at 0X2C3258
-unsigned int D_002C3258[3] = {4, 1, 2};
+unsigned int g_agrfbtnGadgetSlot[3] = {4, 1, 2};

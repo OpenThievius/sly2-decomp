@@ -35,7 +35,7 @@ extern "C" void MarkSoOxaDirty(SO *pso);
 
 extern "C" int B_002E1E44;
 extern "C" int B_002E1E48;
-extern "C" int D_002BF448[];
+extern "C" int g_ajtcsKeep[];
 extern "C" float D_FLT_002BF430;
 extern "C" float D_FLT_002BF434;
 extern "C" float D_FLT_002BF438;
@@ -55,7 +55,7 @@ extern "C" void SetJtJtcs(SLY *psly, int jtcs)
     if (jtcsOld == jtcs)
         return;
 
-    int fKeep = jtcs != -1 && jtcsOld != -1 && jtcs == D_002BF448[jtcsOld];
+    int fKeep = jtcs != -1 && jtcsOld != -1 && jtcs == g_ajtcsKeep[jtcsOld];
     if (!fKeep)
         HideSoGeom(psly, (GEOM *)psly->field_0x1A88);
 

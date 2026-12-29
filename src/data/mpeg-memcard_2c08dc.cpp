@@ -3,10 +3,10 @@
 // listed in config/us/data_files.tsv (link_image.py links it at its address and checks the bytes).
 
 // data-ok: retail's bytes at 0X2C08DC
-float D_002C08DC = 0.15f;
+float g_dtMurrayButtonWindow = 0.15f;
 
 // data-ok: retail's bytes at 0X2C08E0
-float D_002C08E0 = 0.1f;
+float g_dtMurrayLandWindow = 0.1f;
 
 // data-ok: retail's bytes at 0X2C08E4
 float D_002C08E4[3] = {5.0f, 0.0f, 0.0f};

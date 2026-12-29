@@ -58,9 +58,9 @@ void ClearSle(void *psle);
 void CopyAb__FPvT0Ui_1ED850(void *, void *, s32);
 
 #ifdef __mips__
-extern SL B_003E159C;
+extern SL g_sw_slSaa;
 #else
-#define B_003E159C (*(SL *)&g_sw.slSaa)
+#define g_sw_slSaa (*(SL *)&g_sw.slSaa)
 #endif
 
 /* clones a node: a byte copy, with an unpack list and a place in the world's list of its own */
@@ -70,7 +70,7 @@ void *PsaaClone(BASIC *pobj) {
     CopyAb__FPvT0Ui_1ED850(pclone, pobj, pclassinfo->cb);
     ClearSl(&pclone->sl);
     ClearSle(&pclone->next);
-    AppendSlEntry(&B_003E159C, pclone);
+    AppendSlEntry(&g_sw_slSaa, pclone);
     return pclone;
 }
 }
@@ -103,7 +103,7 @@ extern "C" void InitSl(SL *, s32);
 extern "C" void PrependSlEntry(SL *psl, void *pv);
 
 #ifdef __mips__
-extern "C" SL B_003E159C;
+extern "C" SL g_sw_slSaa;
 #else
 #endif
 
@@ -114,9 +114,9 @@ extern "C" void InitSaa(SAA *saa, SAAF *saaf) {
     saa->cframe = saaf->field_0xA;
     InitSl(&saa->sl, 0x10);
     if (saa->owner == 0) {
-        PrependSlEntry(&B_003E159C, saa);
+        PrependSlEntry(&g_sw_slSaa, saa);
     } else {
-        AppendSlEntry_1ED8E0(&B_003E159C, saa);
+        AppendSlEntry_1ED8E0(&g_sw_slSaa, saa);
     }
 }
 
@@ -124,9 +124,9 @@ extern "C" void InitSaa(SAA *saa, SAAF *saaf) {
    psrc to pdst) */
 struct SAAUNPACK { int cb; void *psrc; int pdst; SAA *owner; SAAUNPACK *next; };
 
-extern "C" int B_003DA790;
+extern "C" int g_cslent;
 
-extern "C" SAAUNPACK B_003DA798[];
+extern "C" SAAUNPACK g_aslent[];
 
 extern "C" void ClearSle_1ED960(void *);
 
@@ -141,8 +141,8 @@ extern "C" int QueueSaaUnpack(SAA *saa, int address, void *vifs)
 {
     SAAUNPACK unpackLocal;
     SAAUNPACK *unpack;
-    if (B_003DA790 < 0x200) {
-        unpack = &B_003DA798[B_003DA790++];
+    if (g_cslent < 0x200) {
+        unpack = &g_aslent[g_cslent++];
         ClearSle_1ED960(&unpack->next);
         PrependSlEntry_1ED960(&saa->sl, unpack);
         unpack->owner = saa;
@@ -664,12 +664,12 @@ extern "C" float UCompleteCircler__FP7CIRCLER(CIRCLER *circler)
 
 extern "C" void RunDeferredUnpack_1EE7B0(SAAUNPACK *);
 
-extern "C" SAA *B_003E159C_1EE7B0;
+extern "C" SAA *g_sw_slSaa_1EE7B0;
 
 /* copies the changed texture offsets into the packets that draw them */
 extern "C" void FlushSaaUnpacks(void) {
     VECTOR unused;
-    SAA *saa = B_003E159C_1EE7B0;
+    SAA *saa = g_sw_slSaa_1EE7B0;
     SAAUNPACK *unpack;
     for (; saa != 0; saa = saa->next) {
         if (saa->fDirty != 0) {

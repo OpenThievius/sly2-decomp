@@ -6,4 +6,4 @@ extern char D_002BB5B0[];
 extern "C" void NewCircler();
 
 // data-ok: retail's bytes at 0X2BB628
-void *D_002BB628[5] = {(void *)D_002BB5B0, (void *)144, (void *)145, (void *)96, (void *)NewCircler};
+void *g_classinfoCircler[5] = {(void *)D_002BB5B0, (void *)144, (void *)145, (void *)96, (void *)NewCircler};

@@ -14,12 +14,12 @@ AMB *NewEmitter(s32 sfxid);
 struct AMB;
 struct LO;
 extern GADGETDEF g_agadgetdef[];
-extern int D_002C3258[];
+extern int g_agrfbtnGadgetSlot[];
 void UpdateJtGadgets(JT *self)
 {
     if (self->pjoy) {
         for (int index = 0; index < 3; index++) {
-            int button = D_002C3258[index];
+            int button = g_agrfbtnGadgetSlot[index];
             GADGETSLOT *slot = &self->aslot[index];
             int gadget = slot->gadget;
             switch (slot->state) {

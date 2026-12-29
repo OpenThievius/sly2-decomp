@@ -3,12 +3,12 @@
 
 struct GOALTARGET;
 void ClearGoalTarget(struct GOALTARGET *ptarget);
-extern char D_002CFE20[];
+extern char g_vtableGoalGoto[];
 
 void *NewGoalGoto(void)
 {
     NEWSUB3 *pobject = (NEWSUB3 *)__builtin_new(0xD0);
-    pobject->basic.pvtbl = D_002CFE20;
+    pobject->basic.pvtbl = g_vtableGoalGoto;
     pobject->basic.field_0x0 = 0;
     pobject->basic.psidebag = 0;
     ClearGoalTarget((struct GOALTARGET *)pobject->sub_0x40);

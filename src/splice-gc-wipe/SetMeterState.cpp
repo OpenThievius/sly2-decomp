@@ -13,9 +13,9 @@
 #define MURRAY_GADGET_ROWS 8
 
 extern GADGETDEF g_agadgetdef[];
-extern GADGETMENUENTRY D_002C2DE8[];
-extern GADGETMENUENTRY D_002C3028[];
-extern GADGETMENUENTRY D_002C3148[];
+extern GADGETMENUENTRY g_agadgetmenuSly[];
+extern GADGETMENUENTRY g_agadgetmenuBentley[];
+extern GADGETMENUENTRY g_agadgetmenuMurray[];
 extern "C" {
 int FGadgetAcquired(int);
 struct BASIC;
@@ -45,9 +45,9 @@ extern "C" void SetMeterState(METER *meter, unsigned state)
         meter->pblot->Select(meter->alabel[0]);
         PlayBlotSpriteLabel(meter->pblot, METER_SPRITE_HEALTH);
         SeekBlotLabel(1.0f - meter->health, meter->pblot, METER_SPRITE_HEALTH);
-        if (FIsBasicDerivedFrom(meter->pjt, CID_SLY)) { count = SLY_GADGET_ROWS; entries = D_002C2DE8; }
-        else if (FIsBasicDerivedFrom(meter->pjt, CID_BENTLEY)) { count = BENTLEY_GADGET_ROWS; entries = D_002C3028; }
-        else if (FIsBasicDerivedFrom(meter->pjt, CID_MURRAY)) { count = MURRAY_GADGET_ROWS; entries = D_002C3148; }
+        if (FIsBasicDerivedFrom(meter->pjt, CID_SLY)) { count = SLY_GADGET_ROWS; entries = g_agadgetmenuSly; }
+        else if (FIsBasicDerivedFrom(meter->pjt, CID_BENTLEY)) { count = BENTLEY_GADGET_ROWS; entries = g_agadgetmenuBentley; }
+        else if (FIsBasicDerivedFrom(meter->pjt, CID_MURRAY)) { count = MURRAY_GADGET_ROWS; entries = g_agadgetmenuMurray; }
         GADGETMENUENTRY *entry = entries;
         int found = 0;
         for (int index = 0; index < count; entry++, index++) {

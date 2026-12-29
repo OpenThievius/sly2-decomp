@@ -3,10 +3,10 @@
 // listed in config/us/data_files.tsv (link_image.py links it at its address and checks the bytes).
 
 // data-ok: retail's bytes at 0X2BE540
-unsigned int D_002BE540[6] = {0, 0x54545454, 0x50505050, 0x40404040, 0, 0};
+unsigned int g_agrfStmaskFromCweight[6] = {0, 0x54545454, 0x50505050, 0x40404040, 0, 0};
 
 // data-ok: retail's bytes at 0X2BE558
-unsigned int D_002BE558[6] = {0xffffffff, 2, 6, 10, 14, 0};
+unsigned int g_aupkFromCweight[6] = {0xffffffff, 2, 6, 10, 14, 0};
 
 // data-ok: retail's bytes at 0X2BE570
 unsigned int D_002BE570[4] = {0, 0, 0x3fc00000, 0};

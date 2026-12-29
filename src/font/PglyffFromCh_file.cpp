@@ -11,11 +11,11 @@
 #include "ctypeflags.h"
 #include "richtext.h"
 
-extern "C" unsigned short D_002BE338[]; // the glyph code of each character
+extern "C" unsigned short g_acodeGlyphFromCh[]; // the glyph code of each character
 
 // Finds the character's glyph in the font's table, sorted by code.
 extern "C" GLYPH *FindFontGlyph(CFONT *font, int ch) {
-    int code = D_002BE338[ch & 0xFF];
+    int code = g_acodeGlyphFromCh[ch & 0xFF];
     int low = 0;
     int high = font->cglyff - 1;
     while (low <= high) {

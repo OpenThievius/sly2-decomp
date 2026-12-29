@@ -5,7 +5,7 @@
 #include "sly2.h"
 #include "frm.h"
 
-extern "C" int B_003D3980;
+extern "C" int g_bufmode;
 
 extern "C" FRM g_afrm[2];
 
@@ -20,12 +20,12 @@ extern "C" void FlushCache(int);
 /* Gives the two frame records their GIF and VIF buffers for a buffer mode: static ones for modes 2 and 3, none for the others. */
 extern "C" void SetFrameBufferMode(int bufmode)
 {
-    if (bufmode == B_003D3980)
+    if (bufmode == g_bufmode)
         return;
     int ifrm;
     FRM *pfrm;
     FlushCache(0);
-    B_003D3980 = bufmode;
+    g_bufmode = bufmode;
     switch (bufmode) {
     case 3:
         for (ifrm = 0; ifrm < 2; ifrm++) {

@@ -4,10 +4,10 @@
 extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 extern "C" {
 int FFindDlEntry(DL *pdl, void *pv);
-extern DL B_003DD08C;
+extern DL g_dlAmbActive;
 void DeactivateAmb(AMB *pamb) {
-    if (FFindDlEntry(&B_003DD08C, pamb) != 0) {
-        RemoveDlEntry(&B_003DD08C, pamb);
+    if (FFindDlEntry(&g_dlAmbActive, pamb) != 0) {
+        RemoveDlEntry(&g_dlAmbActive, pamb);
         pamb->Release();
     }
 }

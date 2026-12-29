@@ -10,4 +10,4 @@ void UpdateAllGuardLightStates();
 }
 
 // data-ok: typed from OnSlyPoActive (a pointer to member function, non-virtual, UpdateAllGuardLightStates), retail's bytes at 0X2A5F98
-extern const PMF D_002A5F98 = {0, -1, {UpdateAllGuardLightStates}};
+extern const PMF g_pmfUpdateAllGuardLightStates = {0, -1, {UpdateAllGuardLightStates}};

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "factory.h"
 
-extern char D_002D0B30[];
+extern char g_vtableSwarm[];
 extern char g_vtableSo[]; /* SO's vtable (class 48): the first constructor of the chain stores it */
 
 void *NewSwarm(void)
@@ -12,6 +12,6 @@ void *NewSwarm(void)
     pobject->basic.psidebag = 0;
     __7GLOBSET(&pobject->globset);
     pobject->field_0x174 = 0;
-    pobject->basic.pvtbl = D_002D0B30;
+    pobject->basic.pvtbl = g_vtableSwarm;
     return pobject;
 }

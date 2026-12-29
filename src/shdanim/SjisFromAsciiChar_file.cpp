@@ -7,14 +7,14 @@
 
 INCLUDE_ASM(0X1EE978);
 
-/* a Shift JIS code and the ASCII character it stands for; in D_002C3728, the pair that begins a run of digits or letters */
+/* a Shift JIS code and the ASCII character it stands for; in g_asjisrange, the pair that begins a run of digits or letters */
 struct SjisRange { unsigned short sjis; unsigned short ch; };
 
-extern "C" SjisRange D_002C3728[];
+extern "C" SjisRange g_asjisrange[];
 
-extern "C" SjisRange D_002C36A0[];
+extern "C" SjisRange g_asjisFromAscii[];
 
-/* the two-byte Shift JIS code of a printable ASCII character, 0 for any other. A symbol's place in D_002C36A0 is its offset from the space
+/* the two-byte Shift JIS code of a printable ASCII character, 0 for any other. A symbol's place in g_asjisFromAscii is its offset from the space
    less the digits and letters below it: isymbolBase is 1 more than their number. */
 extern "C" unsigned int SjisFromAsciiChar(unsigned int ch)
 {
@@ -40,9 +40,9 @@ extern "C" unsigned int SjisFromAsciiChar(unsigned int ch)
     }
     unsigned int result;
     if (isymbolBase != 0)
-        result = D_002C36A0[c - 0x20 - (isymbolBase - 1)].sjis;
+        result = g_asjisFromAscii[c - 0x20 - (isymbolBase - 1)].sjis;
     else
-        result = (D_002C3728[range].sjis + c - D_002C3728[range].ch) & 0xFFFF;
+        result = (g_asjisrange[range].sjis + c - g_asjisrange[range].ch) & 0xFFFF;
     return result;
 }
 

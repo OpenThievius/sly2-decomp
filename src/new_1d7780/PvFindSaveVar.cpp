@@ -3,10 +3,10 @@
 #include "savevars.h"
 
 extern "C" {
-extern s32 D_002C2D90[]; // the size of one value of each SAVEK
+extern s32 g_acbSavek[]; // the size of one value of each SAVEK
 char *PvFindSaveVar(SAVEVARS *psavevars, SAVEPATH *ppath, char *pbBase) {
     SAVEVARLOC savevarloc;
     FFindSaveVar(psavevars, ppath, &savevarloc);
-    return pbBase + (savevarloc.prec->ib + savevarloc.iElement * D_002C2D90[savevarloc.prec->savek]);
+    return pbBase + (savevarloc.prec->ib + savevarloc.iElement * g_acbSavek[savevarloc.prec->savek]);
 }
 }

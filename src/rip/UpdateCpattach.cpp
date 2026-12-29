@@ -19,8 +19,8 @@ MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
 float GSmooth__FfffP3SMPPf(float g, float gTarget, float dt, SMP *psmp, float *pdg);
 void SetCmFov(CM *, float);
 QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
-extern SMP D_002BDAB0; /* how the turn closes in */
-extern SMP D_002BDAC0; /* how the distance closes in */
+extern SMP g_smpCpattachAngle; /* how the turn closes in */
+extern SMP g_smpCpattachDistance; /* how the distance closes in */
 }
 
 /* the rows of matrix each rotated by the three rows of basis */
@@ -52,7 +52,7 @@ extern "C" void UpdateCpattach(CPATTACH *policy, CPDEFI *pcpdefi, JOY *pjoy)
         if (angle < CLOSE_ENOUGH) {
             rotationNew = *(MATRIX3Q *)&mat;
         } else {
-            float angleSmoothed = GSmooth__FfffP3SMPPf(angle, 0.0f, g_2dded0.dt, &D_002BDAB0, 0);
+            float angleSmoothed = GSmooth__FfffP3SMPPf(angle, 0.0f, g_2dded0.dt, &g_smpCpattachAngle, 0);
             rotationNew = MulBasis(*(MATRIX3Q *)&mat, LoadRotateMatrixRad(*(QW *)&axis, angleSmoothed));
         }
 
@@ -63,7 +63,7 @@ extern "C" void UpdateCpattach(CPATTACH *policy, CPDEFI *pcpdefi, JOY *pjoy)
         if (distance < CLOSE_ENOUGH) {
             posNew = pos;
         } else {
-            float distanceSmoothed = GSmooth__FfffP3SMPPf(distance, 0.0f, g_2dded0.dt, &D_002BDAC0, 0);
+            float distanceSmoothed = GSmooth__FfffP3SMPPf(distance, 0.0f, g_2dded0.dt, &g_smpCpattachDistance, 0);
             posNew = ScaleAddX(mat.row[3], offset, VectorHolderFromFloat(distanceSmoothed / distance).m_q);
         }
         __as__6VECTORG9VU_VECTOR(&mat.row[3], posNew);

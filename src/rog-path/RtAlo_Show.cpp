@@ -9,9 +9,9 @@ extern SW g_sw;
 extern "C" void AppendDlEntry(DL *pdl, void *pv);
 extern "C" {
 #ifdef __mips__
-extern ROGWINDOW B_003E1A78[];
+extern ROGWINDOW g_sw_arogwindow[];
 #else
-#define B_003E1A78 (g_sw.arogwindow)
+#define g_sw_arogwindow (g_sw.arogwindow)
 #endif
 #ifdef __mips__
 extern char g_sw_dlRootNext[];
@@ -25,7 +25,7 @@ extern "C" ROGWINDOW *RtAlo_Show(RTALO *alo)
 {
     if (alo->pwindow == 0) {
         for (unsigned iwindow = 0; iwindow < 2; iwindow++) {
-            ROGWINDOW *pwindow = &B_003E1A78[iwindow];
+            ROGWINDOW *pwindow = &g_sw_arogwindow[iwindow];
             if (pwindow->pcamobj == 0) {
                 alo->pwindow = pwindow;
                 break;

@@ -24,7 +24,7 @@ struct TransferState {
 };
 
 extern "C" {
-int DispatchMpegCallback(MPEGHANDLE *handle, DecoderMessage *message); /* returns a status nobody here reads (src/sdk/DispatchMpegCallback.c) */
+int DispatchMpegCallback(MPEGHANDLE *handle, DecoderMessage *message); /* returns a status nobody here reads (src/sdk/fun_0024b670.c) */
 void FlushCache(int mode);
 int AddDmacHandler_2(int channel, int (*handler)(int), int next, void *argument);
 int HandleMpegDma4(int channel);

@@ -11,11 +11,11 @@ struct LO;
 s128 PosLoWorld(LO *plo);
 struct BSP;
 int CsbiIntersectSphereBsp__FP6VECTORfiP3BSPT3P4GEOMiP3SBI(QW posCenter, float radius, GEOM *pgeom, int cbspMax, int cbspPruned, BSP *abspPruned, int csbiMax, SBI *asbi);
-extern float D_002C0D7C;
+extern float g_sMagnetDprizeMax;
 }
 
 // Collects the prize when it is near the magnet's object: at once inside the magnet's radius, else when the prize's sphere
-// meets one of the object's shapes. Shapes with flag bit 50 are skipped. Nothing beyond D_002C0D7C is tested. Returns 1 when the
+// meets one of the object's shapes. Shapes with flag bit 50 are skipped. Nothing beyond g_sMagnetDprizeMax is tested. Returns 1 when the
 // prize was collected.
 extern "C" int FCheckDprizeMagnet(DPRIZE *pdprize, MAGNET *pmagnet)
 {
@@ -25,7 +25,7 @@ extern "C" int FCheckDprizeMagnet(DPRIZE *pdprize, MAGNET *pmagnet)
     if (pmagnet->ppo == 0)
         return 0;
     float sSq = LaneXMoved(SquaredLength(VectorSub(PosLoWorld(pdprize), PosLoWorld(pmagnet->ppo))));
-    if (D_002C0D7C * D_002C0D7C < sSq)
+    if (g_sMagnetDprizeMax * g_sMagnetDprizeMax < sSq)
         return 0;
     if (sSq < pmagnet->radius * pmagnet->radius) {
         pdprize->SetDprizes(DPRIZES_COLLECTED);

@@ -25,7 +25,7 @@ struct PADSTRINGS {
     /* 0x8C */ char chzEmpty_0x8C[4];
 };
 
-/* PADDATA, the .data object at 0x2C830C (retail's label D_002C830C): libpad's debug flag (scePadInit and the others print their
+/* PADDATA, the .data object at 0x2C830C (retail's label g_paddata): libpad's debug flag (scePadInit and the others print their
    errors while it is nonzero), the pad state names by state number, and libmc's version string that follows it in retail's label. */
 struct PADDATA {
     /* 0x00 */ s32 fDebug;

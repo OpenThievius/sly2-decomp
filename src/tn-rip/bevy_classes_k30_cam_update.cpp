@@ -42,7 +42,7 @@ extern float B_003E1BE0;
 #define B_003E1BE0 (*(float *)&g_sw.field_0x4750)
 #endif
 extern LM D_002BBB68;
-extern SMP D_002BD9B8, D_002BD9C8, D_002BD9D8, D_002BD9E8, D_002BD9F8;
+extern SMP D_002BD9B8, D_002BD9C8, D_002BD9D8, D_002BD9E8, g_rampCpzApproach;
 extern LM g_2bbb60;
 void bevy_classes_k30_cam_update(K30CAM *pcpz, CPDEFI *pcpdefi, JOY *pjoy) {
     MATRIX3Q prev;
@@ -95,10 +95,10 @@ void bevy_classes_k30_cam_update(K30CAM *pcpz, CPDEFI *pcpdefi, JOY *pjoy) {
             SetCmFov(&g_cm, (1.0f - t) * pcpz->fovMin + t * pcpz->fovMax);
             QW targetOld = pcpz->target;
             QW targetGoal = bevy_classes_k30_cam_1507f8(pcpz);
-            pcpz->target = ApproachPointWithRamp(g_2dded0.dt, targetOld, targetGoal, &D_002BD9F8, 0);
+            pcpz->target = ApproachPointWithRamp(g_2dded0.dt, targetOld, targetGoal, &g_rampCpzApproach, 0);
             QW positionOld = pcpz->position;
             QW positionGoal = bevy_classes_k30_cam_150780(pcpz);
-            QW position = ApproachPointWithRamp(g_2dded0.dt, positionOld, positionGoal, &D_002BD9F8, 0);
+            QW position = ApproachPointWithRamp(g_2dded0.dt, positionOld, positionGoal, &g_rampCpzApproach, 0);
             pcpz->position = position;
             SetCmLookAt(&g_cm, pcpz->target, position, 0.0f, 0.0f);
         }

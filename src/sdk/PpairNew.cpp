@@ -9,17 +9,17 @@ extern "C" {
 struct Gc;
 void CGc_Collect(Gc *gc);
 void *LinkNewPairNode(void *);
-extern void *B_00452098[];
-extern unsigned B_002DD284;
+extern void *g_apchunkPair[];
+extern unsigned g_cchunkPair;
 extern char g_2dd598;
 CPair *PpairNew(void)
 {
     if (!g_slotheapPair.pslotFree) {
-        if (!g_sw.fRootFrame || B_002DD284 >= 4) CGc_Collect((Gc *)&g_2dd598);
+        if (!g_sw.fRootFrame || g_cchunkPair >= 4) CGc_Collect((Gc *)&g_2dd598);
         if (!g_slotheapPair.pslotFree) {
             void *chunk = PvAllocSlotheapImpl(&g_slotheapPair);
-            if (B_002DD284) FreeSlotheapPv(&g_slotheapPair, chunk);
-            B_00452098[B_002DD284++] = chunk;
+            if (g_cchunkPair) FreeSlotheapPv(&g_slotheapPair, chunk);
+            g_apchunkPair[g_cchunkPair++] = chunk;
         }
     }
     PAIRNODE *p = (PAIRNODE *)PvAllocSlotheapImpl(&g_slotheapPair);

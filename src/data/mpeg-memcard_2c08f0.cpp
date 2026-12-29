@@ -9,16 +9,16 @@ unsigned int D_002C08F0[4] = {0x3fa00000, 0x3fa00000, 0x3fa00000, 0};
 float D_002C0900[2] = {1.0f, 0.0f};
 
 // data-ok: retail's bytes at 0X2C0908
-unsigned int D_002C0908[16] = {0x1cf, 0xffffffff, 0xffffffff, 0xffffffff, 0x1d0, 0x1cd, 0xffffffff, 0x1cf, 0xffffffff, 0x1d0, 0x1cc, 0x1cd, 0x1ce, 0x1cf, 0x1d0, 0};
+unsigned int g_aoidMurrayMashA[16] = {0x1cf, 0xffffffff, 0xffffffff, 0xffffffff, 0x1d0, 0x1cd, 0xffffffff, 0x1cf, 0xffffffff, 0x1d0, 0x1cc, 0x1cd, 0x1ce, 0x1cf, 0x1d0, 0};
 
 // data-ok: retail's bytes at 0X2C0948
-unsigned int D_002C0948[15] = {0x1ca, 0xffffffff, 0xffffffff, 0xffffffff, 0x1cb, 0x1ca, 0xffffffff, 0x1cb, 0xffffffff, 0x1cd, 0x1ca, 0x1cb, 0x1cb, 0x1cc, 0x1cd};
+unsigned int g_aoidMurrayMashB[15] = {0x1ca, 0xffffffff, 0xffffffff, 0xffffffff, 0x1cb, 0x1ca, 0xffffffff, 0x1cb, 0xffffffff, 0x1cd, 0x1ca, 0x1cb, 0x1cb, 0x1cc, 0x1cd};
 
 // data-ok: retail's bytes at 0X2C0984
-float D_002C0984 = 1.3f;
+float g_uMurrayThrowRangeScale = 1.3f;
 
 // data-ok: retail's bytes at 0X2C0988
-float D_002C0988[2] = {1.0f, 0.0f};
+float g_radMurrayThrowOffMax[2] = {1.0f, 0.0f};
 
 // data-ok: retail's bytes at 0X2C0990
 float D_002C0990[3] = {1.5f, 1.5f, 1.5f};
@@ -48,7 +48,7 @@ float D_002C09B8[2] = {4e+02f, 0.0f};
 unsigned int D_002C09C0[2] = {0, 0x44160000};
 
 // data-ok: retail's bytes at 0X2C09C8
-float D_002C09C8[2] = {0.15f, 0.0f};
+float g_dtMurrayThrowMin[2] = {0.15f, 0.0f};
 
 // data-ok: retail's bytes at 0X2C09D0
 unsigned int D_002C09D0[4] = {0x43960000, 0, 0xc47a0000, 0};
@@ -81,7 +81,7 @@ float D_002C0A3C = 4.75f;
 float D_002C0A40[4] = {1.5f, 0.0f, 0.0f, 0.0f};
 
 // data-ok: retail's bytes at 0X2C0A50
-unsigned int D_002C0A50[12] = {0x200, 0x5d8, 0x1020, 16, 0x5d9, 0x1030, 16, 0x5da, 0x1034, 0, 0, 0};
+unsigned int g_asopropertyZoneGuard[12] = {0x200, 0x5d8, 0x1020, 16, 0x5d9, 0x1030, 16, 0x5da, 0x1034, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2C0A80
 unsigned int D_002C0A80[4] = {0x43c80000, 0, 0x428c0000, 0};

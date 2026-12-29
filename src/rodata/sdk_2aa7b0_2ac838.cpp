@@ -22,7 +22,7 @@ void func_002542A8(MPEGDEC *);
 }
 
 // data-ok: typed from _extensionAndUserData (the handlers of the extension codes), retail's bytes at 0X2AC838
-extern const MpegHandlerTable D_002AC838 = {{
+extern const MpegHandlerTable g_mpegExtensionHandlers = {{
     func_002540A0,
     _sequenceExtension,
     _sequenceDisplayExtension,

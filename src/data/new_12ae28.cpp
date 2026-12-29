@@ -30,7 +30,7 @@ void *D_002CA928[10] = {0, 0, 0, (void *)LoadAcrbAxisFromBrx, 0, (void *)bevy_an
 void *D_002CA950[10] = {0, 0, 0, (void *)LoadAcrblFromBrx, 0, (void *)SetAcrblXfSegment, 0, (void *)EvaluateAcrbl, 0, 0};
 
 // data-ok: retail's bytes at 0X2CA978
-void *D_002CA978[10] = {0, 0, 0, (void *)LoadAcrbFromBrx, 0, (void *)SetAcrbXfSegment, 0, (void *)EvaluateAcrb, 0, 0};
+void *g_vtableAcrb[10] = {0, 0, 0, (void *)LoadAcrbFromBrx, 0, (void *)SetAcrbXfSegment, 0, (void *)EvaluateAcrb, 0, 0};
 
 // data-ok: retail's bytes at 0X2CA9A0
-void *D_002CA9A0[20] = {0, 0, 0, (void *)LoadAcrcFromBrx, 0, (void *)SetAcrcXfSegment, 0, (void *)EvaluateAcrc, 0, 0, 0, 0, 0, (void *)func_0012B4F0, 0, (void *)func_0023C820, 0, (void *)func_0023C820, 0, 0};
+void *g_vtableAcrc[20] = {0, 0, 0, (void *)LoadAcrcFromBrx, 0, (void *)SetAcrcXfSegment, 0, (void *)EvaluateAcrc, 0, 0, 0, 0, 0, (void *)func_0012B4F0, 0, (void *)func_0023C820, 0, (void *)func_0023C820, 0, 0};

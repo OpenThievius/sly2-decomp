@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
 #include "ee.h"
-extern int *B_004508A8, *B_004508AC, *B_004508B0;
-extern int D_002C8358;
+extern int *g_pmcType, *g_pmcFree, *g_pmcFormat;
+extern int g_idSemaMcCallback;
 extern void iSignalSema(int);
 void func_00244518(unsigned *source) {
     int *uncached = (int *)EE_UNCACHED(source);
-    if (B_004508A8 != 0) *B_004508A8 = uncached[0];
-    if (B_004508AC != 0) *B_004508AC = uncached[1];
-    if (B_004508B0 != 0) *B_004508B0 = uncached[0x90 / 4];
-    iSignalSema(D_002C8358);
+    if (g_pmcType != 0) *g_pmcType = uncached[0];
+    if (g_pmcFree != 0) *g_pmcFree = uncached[1];
+    if (g_pmcFormat != 0) *g_pmcFormat = uncached[0x90 / 4];
+    iSignalSema(g_idSemaMcCallback);
 }

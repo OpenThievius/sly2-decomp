@@ -17,9 +17,9 @@ void _pictureCodingExtension(MpegContext *);
 void func_00254298(MpegContext *);
 void func_002542A8(MpegContext *);
 typedef struct { void (*handlers[11])(MpegContext *); } MpegHandlerTable;
-extern const MpegHandlerTable D_002AC838;
+extern const MpegHandlerTable g_mpegExtensionHandlers;
 void _extensionAndUserData(MpegContext *context) {
-    MpegHandlerTable table = D_002AC838;
+    MpegHandlerTable table = g_mpegExtensionHandlers;
     u32 code;
     u32 index;
     AlignIpuByte(context);

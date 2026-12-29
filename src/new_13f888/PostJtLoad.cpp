@@ -33,7 +33,7 @@ MATRIX4 *PmatLoWorld(LO *plo);
 void QueueSwCallback(SW *, void *, PMFARG, int);
 void LoadJtGadgetSlots(JT *);
 extern SW g_sw;
-extern SOPROPERTY D_002BC9F0[];
+extern SOPROPERTY g_asopropertyJt[];
 extern const PMFCONSTANT D_002A4D10;
 }
 extern "C" void PostJtLoad(JT *self)
@@ -42,7 +42,7 @@ extern "C" void PostJtLoad(JT *self)
     ALLOCREQ request;
     QW matRoot[3];
     PostStepLoad(self);
-    SetSoProperties(self, 0x35, D_002BC9F0);
+    SetSoProperties(self, 0x35, g_asopropertyJt);
     PostLoadJmp((JMP *)self->PvJmp());
     LoadAttach((ATTACH *)self->PvAttach());
     func_0019F3F0(self->PvPart9E0());

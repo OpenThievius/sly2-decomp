@@ -32,7 +32,7 @@ s32 FButtonPressedWithin(struct JOY *pjoy, u32 grfbtn, f32 dt);
 void func_00136530(BENTLEY *, int);
 ASEGCHN *PchnFindAseg(ASEG *paseg, SO *pso, int dof, int fStripOnly);
 extern BENTLEY *g_2dd5bc;
-extern float D_002C40E0;
+extern float g_rCarryThrowReachScale;
 extern QW g_2a2dc0;
 extern QW g_2a2da0;
 extern QW g_2a2dd0;
@@ -78,7 +78,7 @@ extern "C" void CarryThrow_Update(CARRYTHROW *pcarry)
         } else {
             LM lmReach = pcarry->lmReach;
             if (FGadgetAcquired(0x24))
-                lmReach.gMax *= D_002C40E0;
+                lmReach.gMax *= g_rCarryThrowReachScale;
             VECTORQW offset;
             offset.q = VectorSub(pcarry->cameraAnchor.q, posOwner);
             offset.f[2] = 0.0f;

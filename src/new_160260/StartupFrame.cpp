@@ -10,8 +10,8 @@ extern "C" s32 EnableIntc(int);
 extern "C" int NewSema(int, int);
 extern "C" int g_2deb18;
 extern "C" int g_2deb1c;
-extern "C" DL B_002DEAF0;
-extern "C" DL B_002DEB00;
+extern "C" DL g_dlBlipgRelease;
+extern "C" DL g_dlBlipRelease;
 extern "C" void InitDl__FP2DLi(DL *pdl, s32 ibDle);
 extern "C" int func_002355E0(int, int);
 
@@ -25,7 +25,7 @@ extern "C" void StartupFrame()
     EnableIntc(INTC_VIF1);
     g_2deb18 = NewSema(0, 2);
     g_2deb1c = NewSema(2, 2);
-    InitDl__FP2DLi(&B_002DEAF0, BLIPG_DLE_OFFSET);
-    InitDl__FP2DLi(&B_002DEB00, BLIP_DLE_OFFSET);
+    InitDl__FP2DLi(&g_dlBlipgRelease, BLIPG_DLE_OFFSET);
+    InitDl__FP2DLi(&g_dlBlipRelease, BLIP_DLE_OFFSET);
     func_002355E0(g_threadids.render, 0);
 }

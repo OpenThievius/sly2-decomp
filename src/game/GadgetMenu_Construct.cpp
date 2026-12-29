@@ -6,11 +6,11 @@ struct MenuVtable;
 extern "C" {
 MENUVIEW *Menu_Construct(MENUVIEW *);
 void GadgetMenu_InitPage(MENUVIEW *);
-extern struct MenuVtable D_002D8568;
+extern struct MenuVtable g_vtableGadgetMenu;
 
 MENUVIEW *GadgetMenu_Construct(MENUVIEW *menu) {
     Menu_Construct(menu);
-    menu->vtable = &D_002D8568;
+    menu->vtable = &g_vtableGadgetMenu;
     GadgetMenu_InitPage(menu);
     return menu;
 }

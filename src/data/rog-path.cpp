@@ -11,4 +11,4 @@ extern ROGPATHTABLES g_2c0ac4;
 int *D_002C0BF8[2] = {g_2c0ac4.arow[0], g_2c0ac4.arow[1]};
 
 // data-ok: retail's bytes at 0X2C0C00
-float D_002C0C00 = 0.01f;
+float g_sPcgtEpsilon = 0.01f;

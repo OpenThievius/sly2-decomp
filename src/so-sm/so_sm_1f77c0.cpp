@@ -371,14 +371,14 @@ void ClearAloSelectedOid(SO *pso) {
 }
 
 #ifdef __mips__
-extern "C" ALERT *B_003E145C;
+extern "C" ALERT *g_sw_dlAlert;
 #else
-#define B_003E145C (*(ALERT * *)&(*(SW *)&g_sw).dlAlert)
+#define g_sw_dlAlert (*(ALERT * *)&(*(SW *)&g_sw).dlAlert)
 #endif
 
 extern "C" ALERT *PalertFind(void *palo)
 {
-    for (ALERT *palert = B_003E145C; palert; palert = palert->next) {
+    for (ALERT *palert = g_sw_dlAlert; palert; palert = palert->next) {
         if (palert->palo == palo)
             return palert;
     }
@@ -573,9 +573,9 @@ extern "C" void RemoveAloFromRenderTree(SO *);
 extern "C" int FIsBasicDerivedFrom_1F8668(void *, int);
 
 #ifdef __mips__
-extern int B_003E12EC[];
+extern int g_sw_prtbRoot[];
 #else
-#define B_003E12EC ((int *)&(*(SW *)&g_sw).prtbRoot)
+#define g_sw_prtbRoot ((int *)&(*(SW *)&g_sw).prtbRoot)
 #endif
 
 extern "C" void SetAloRenderedHierarchy(SO *, s64);
@@ -585,7 +585,7 @@ extern "C" void SetAloRenderedHierarchy(SO *alo, s64 hidden)
     if (hidden == (s64)((alo->grfso >> 35) & 1)) return;
     u64 bit = (u64)(hidden & 1) << 35;
     alo->grfso = (alo->grfso & ~(1UL << 35)) | bit;
-    if (B_003E12EC[0]) {
+    if (g_sw_prtbRoot[0]) {
         if (hidden) AddAloToRenderTree(alo);
         else RemoveAloFromRenderTree(alo);
     }

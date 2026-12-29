@@ -2,8 +2,8 @@
 #include "slotheaps.h"
 #include "types.h"
 
-extern struct SLOTHEAP B_003DD05C; /* the emitters' slot heap (AMB, 0x70-byte slots; the sound system's heapAmb) */
+extern struct SLOTHEAP g_slotheapAmb; /* the emitters' slot heap (AMB, 0x70-byte slots; the sound system's heapAmb) */
 
 void FreeAmb(void *pv) {
-    FreeSlotheapPv(&B_003DD05C, pv);
+    FreeSlotheapPv(&g_slotheapAmb, pv);
 }

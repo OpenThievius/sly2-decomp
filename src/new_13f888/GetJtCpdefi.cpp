@@ -32,7 +32,7 @@ extern float RO_002BCCA8;
 extern float RO_002BCCAC;
 extern float RO_002BCCB0;
 extern float RO_002BCCB4;
-extern CLQ D_002BCCF0;
+extern CLQ g_clqJtTurnAdjust;
 extern QW g_2a2dd0;
 extern LM g_2bbb60;
 void GetJtCpdefi(JT *pjt, CPDEFI *pcpdefi) {
@@ -94,7 +94,7 @@ void GetJtCpdefi(JT *pjt, CPDEFI *pcpdefi) {
     {
         QW omega = pjt->Slot34();
         float speedTurn = LaneX(SqrtX(SquaredLength(omega)));
-        float uAdjust = D_002BCCF0.g0 + speedTurn * (D_002BCCF0.g1 + speedTurn * D_002BCCF0.g2);
+        float uAdjust = g_clqJtTurnAdjust.g0 + speedTurn * (g_clqJtTurnAdjust.g1 + speedTurn * g_clqJtTurnAdjust.g2);
         float uMin = g_2bbb60.gMin;
         float uMax = g_2bbb60.gMax;
         if (uAdjust < uMin) {

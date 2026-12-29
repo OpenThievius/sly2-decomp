@@ -11,27 +11,27 @@ void SetT2Mode(s32);
 void SetT2Comp(s32);
 s32 InitAlarmCallPool(void);
 void *memset(void *, s32, u32);
-extern AlarmBlock_44C300 B_0044C300[128];
-extern AlarmState_2C5A30 D_002C5A30;
+extern AlarmBlock_44C300 g_aalarmslot[128];
+extern AlarmState_2C5A30 g_alarmpool;
 extern char HandleTimerInterrupt[];
 s32 InitAlarmTimer(s32 flags) {
-    if (D_002C5A30.handlerId >= 0) {
+    if (g_alarmpool.handlerId >= 0) {
         return 0x80008001;
     }
-    D_002C5A30.ticks = 0;
-    D_002C5A30.field10 = 0;
-    memset(B_0044C300, 0, 0x2000);
-    D_002C5A30.pool = B_0044C300;
+    g_alarmpool.ticks = 0;
+    g_alarmpool.field10 = 0;
+    memset(g_aalarmslot, 0, 0x2000);
+    g_alarmpool.pool = g_aalarmslot;
     for (s32 i = 0x7F; i >= 0; i--) {
-        B_0044C300[i].next = &B_0044C300[i + 1];
+        g_aalarmslot[i].next = &g_aalarmslot[i + 1];
     }
-    B_0044C300[0x7F].next = 0;
+    g_aalarmslot[0x7F].next = 0;
     InitAlarmCallPool();
     s32 handlerId = AddIntcHandler2(0xB, HandleTimerInterrupt, 0, 0);
     if (handlerId < 0) {
         return 0x80009021;
     }
-    D_002C5A30.handlerId = handlerId;
+    g_alarmpool.handlerId = handlerId;
     s32 hadPending = DIntr();
     s32 control = EE_REGISTER(volatile s32, 0x10001010);
     control = (control & 0xFFFFFFFC) | flags;

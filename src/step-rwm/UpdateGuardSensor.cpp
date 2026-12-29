@@ -19,7 +19,7 @@ void SetAlertState(ALERT *, int);
 void UpdateSensorEntries(SENSOR *);
 void qsort(void *, int, int, int (*)(const void *, const void *));
 int CompareSensorCandidate(const void *, const void *);
-extern u64 B_003DD480;
+extern u64 g_grfsgsSensorMask;
 extern int B_003DD488;
 extern SW g_sw;
 extern float D_FLT_002C3D04;
@@ -41,9 +41,9 @@ extern "C" void UpdateGuardSensor(STEPGUARD *guard)
         u64 grfsgs0x16 = GrfsgsFromSgs(0x16);
         u64 grfsgs0x2A = GrfsgsFromSgs(0x2A);
         B_003DD488 = 1;
-        B_003DD480 = grfsgs0x05 | grfsgs0x06 | grfsgs0x17 | grfsgs0x07 | grfsgs0x10 | grfsgs0x01 | grfsgs0x16 | grfsgs0x2A;
+        g_grfsgsSensorMask = grfsgs0x05 | grfsgs0x06 | grfsgs0x17 | grfsgs0x07 | grfsgs0x10 | grfsgs0x01 | grfsgs0x16 | grfsgs0x2A;
     }
-    if (guard->grfsgs & B_003DD480)
+    if (guard->grfsgs & g_grfsgsSensorMask)
         return;
     if (guard->cgroup != 0) {
         int count = 0;

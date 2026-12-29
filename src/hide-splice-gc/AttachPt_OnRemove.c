@@ -8,5 +8,5 @@ void RemoveDlEntry(DL *pdl, void *pv);
 
 void AttachPt_OnRemove(struct ATTACHPT *attach) {
     RemoveAloHierarchy((struct LO *)attach);
-    RemoveDlEntry(&B_003E1414, attach);
+    RemoveDlEntry(&g_sw_dlAttachPt, attach);
 }

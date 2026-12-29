@@ -10,13 +10,13 @@ extern "C" void SetSoProperties(SO *pso, int cproperty, const SOPROPERTY *aprope
 extern "C" ASEGEVENT *PeaFindAsegLabel(ASEG *, int);
 extern "C" void PredictAsegEffect(ASEG *paseg, ALO *paloRoot, float t, float svt, XF *pxfLeaf, XF *pxfBasis, MATRIX4 *pmat, MATRIX4 *pmatRate);
 extern "C" float SetSoMass__FP2SOf(ZONEGUARD *, float);
-extern SOPROPERTY D_002C0A50[];
+extern SOPROPERTY g_asopropertyZoneGuard[];
 
 extern "C" void PostZoneGuardLoad(ZONEGUARD *pguard)
 {
     QW arow[4];
     PostGuardLoad(pguard);
-    SetSoProperties(pguard, 3, D_002C0A50);
+    SetSoProperties(pguard, 3, g_asopropertyZoneGuard);
     ASEGEVENT *ptLabel = PeaFindAsegLabel((ASEG *)pguard->pasegLook, 0x5DB);
     PredictAsegEffect((ASEG *)pguard->pasegLook, (ALO *)pguard, ptLabel->tLocal, 1.0f, pguard->pxfPredict, (pguard->pxfLook)->pxfParent, (MATRIX4 *)arow, 0);
     XF *pxf = pguard->pxfLook;

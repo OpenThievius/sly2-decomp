@@ -45,8 +45,8 @@ extern LM D_FLT_002C2070;
 extern float D_FLT_002C2080[3];
 extern LM D_FLT_002C2090;
 extern float D_FLT_002C20A4;
-extern SMP D_002C2098;
-extern SMP D_002C20A8;
+extern SMP g_smpVehicleSteer;
+extern SMP g_smpVehicleVolume;
 extern CLOCK g_2dded0;
 extern QW g_2a2dc0;
 }
@@ -103,7 +103,7 @@ extern "C" void UpdateVehicle(VEHICLE *pvehicle)
             radGoal = pwheel->uX * pvehicle->uSteer;
         else
             radGoal = 0.0f;
-        pwheel->radSteer = RadSmooth__FfffP3SMPPf(pwheel->radSteer, radGoal, g_2dded0.dt, &D_002C2098, 0);
+        pwheel->radSteer = RadSmooth__FfffP3SMPPf(pwheel->radSteer, radGoal, g_2dded0.dt, &g_smpVehicleSteer, 0);
     }
 
     QW posSelf = PosLoWorld(pvehicle);
@@ -158,7 +158,7 @@ extern "C" void UpdateVehicle(VEHICLE *pvehicle)
     }
 
     if (pvehicle->pamb != 0) {
-        pvehicle->uVolume = GSmooth__FfffP3SMPPf(pvehicle->uVolume, pvehicle->speedGoal / D_FLT_002C20A4, g_2dded0.dt, &D_002C20A8, 0);
+        pvehicle->uVolume = GSmooth__FfffP3SMPPf(pvehicle->uVolume, pvehicle->speedGoal / D_FLT_002C20A4, g_2dded0.dt, &g_smpVehicleVolume, 0);
         float uVolume = GLimit(pvehicle->uVolume, 0.2f, 1.0f);
         SetAmbVolume(pvehicle->pamb, uVolume);
         SetAmbPitch(pvehicle->pamb, uVolume * 0.2f);

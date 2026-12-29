@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "factory.h"
 
-extern char D_002D3D20[];
+extern char g_vtableRov[];
 extern char g_vtableSo[]; /* SO's vtable (class 48): the first constructor of the chain stores it */
 
 void *NewRov(void)
@@ -11,6 +11,6 @@ void *NewRov(void)
     pobject->basic.field_0x0 = 0;
     pobject->basic.psidebag = 0;
     __7GLOBSET(&pobject->globset);
-    pobject->basic.pvtbl = D_002D3D20;
+    pobject->basic.pvtbl = g_vtableRov;
     return pobject;
 }

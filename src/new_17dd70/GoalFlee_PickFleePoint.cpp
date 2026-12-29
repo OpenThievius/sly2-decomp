@@ -22,7 +22,7 @@ void SetGoalTarget(GOALGOTO *pgoal, GOALTARGET *ptarget);
 extern "C" float g_2be76c;
 /* a GOALTARGET that ClearGoalTarget initializes */
 struct GOALTARGETLOCAL : GOALTARGET { GOALTARGETLOCAL() { ClearGoalTarget(this); } };
-extern "C" float D_002BE770[16];
+extern "C" float g_adradFleeProbe[16];
 
 extern "C" void GoalFlee_PickFleePoint(GOALFLEE *pgoal)
 {
@@ -43,7 +43,7 @@ extern "C" void GoalFlee_PickFleePoint(GOALFLEE *pgoal)
     QW posBest = PosGoalTarget(&pgoto->target, posSelf);
     float dBest = 0.0f;
     for (unsigned int i = 0; i < 16; i++) {
-        QW posProbe = VectorAdd(posSelf, ComputePolarOffset(radAway + D_002BE770[i], g_2be76c, 0.0f));
+        QW posProbe = VectorAdd(posSelf, ComputePolarOffset(radAway + g_adradFleeProbe[i], g_2be76c, 0.0f));
         if (FSnapPosToPathzone(ppathzone, posProbe, (QW *)&posResult)) {
             float d = LaneX(SqrtX(SquaredLengthXy(VectorSub(*(QW *)&posResult, posThreat))));
             if (d > dBest) {

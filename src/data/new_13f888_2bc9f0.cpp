@@ -6,7 +6,7 @@
 #include "soproperty.h"
 
 // data-ok: typed from SetSoProperties
-SOPROPERTY D_002BC9F0[53] = {
+SOPROPERTY g_asopropertyJt[53] = {
     {0x110, 0x26e, 0x10bc},
     {0x300, 0x26c, 0x654},
     {0x300, 0x26d, 0x694},

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "alo.h"
 #include "xf.h"
-extern int B_004437A0;
-extern XF *B_004437A8[];
+extern int g_cpxfStack;
+extern XF *g_apxfStack[];
 /* the bits of a transform reference that say whose transforms its index counts */
 #define XFREF_KIND_MASK 0x3000
 #define XFREF_Alo 0
@@ -22,7 +22,7 @@ extern "C" XF *PxfFromRef(unsigned ref, ALO *parent, ALO *alo)
         result = parent->axf + ref;
         break;
     case XFREF_Pushed:
-        result = B_004437A8[B_004437A0 - 1];
+        result = g_apxfStack[g_cpxfStack - 1];
         break;
     }
     return result;

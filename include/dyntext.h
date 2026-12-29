@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* DYNTEXT, an entry of the table of texts that are formatted at run time (B_003E1C88, 0x6C entries): InitDynamicTextStatics
+/* DYNTEXT, an entry of the table of texts that are formatted at run time (g_adyntext, 0x6C entries): InitDynamicTextStatics
    fills it, DrawMovieTextCharacter looks a text id up in it. C++ only. */
 #ifndef SLY2_DYNTEXT_H
 #define SLY2_DYNTEXT_H

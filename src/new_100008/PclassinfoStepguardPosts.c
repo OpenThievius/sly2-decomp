@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "classinfo.h"
 
-extern CLASSINFO D_002BAF84;
+extern CLASSINFO g_classinfoStepguardPosts;
 
 CLASSINFO *PclassinfoStepguardPosts(void) {
-    return &D_002BAF84;
+    return &g_classinfoStepguardPosts;
 }

@@ -3,10 +3,10 @@
 #include "pausemenu.h"
 extern "C" {
 extern PAUSEITEM D_002BFEC8[];
-extern PAUSEITEM B_002F6470[];
+extern PAUSEITEM g_apauseitemOptions[];
 extern PAUSEMENU g_pausemenu;
 extern char g_titlemenu;
-extern PAUSELABELS D_002BFD38;
+extern PAUSELABELS g_pauselabelsMenu;
 int CGc_FFindScreen(void *);
 void PauseMenu_PushPage(PAUSEMENU *, int, PAUSEITEM *);
 }
@@ -15,7 +15,7 @@ void PauseMenu_PushPage(PAUSEMENU *, int, PAUSEITEM *);
 extern "C" void OpenOptionsMenu(PAUSEITEM *caller)
 {
     PAUSEITEM *source = D_002BFEC8;
-    PAUSEITEM *dest = B_002F6470;
+    PAUSEITEM *dest = g_apauseitemOptions;
     for (unsigned index = 0; index < 11; index++, source++) {
         int show = 1;
         switch (source->kind) {
@@ -34,9 +34,9 @@ extern "C" void OpenOptionsMenu(PAUSEITEM *caller)
         }
     }
     if (caller) {
-        PauseMenu_PushPage(&g_pausemenu, (int)(dest - B_002F6470), B_002F6470);
+        PauseMenu_PushPage(&g_pausemenu, (int)(dest - g_apauseitemOptions), g_apauseitemOptions);
         caller->grf |= PAUSEITEMF_KeepOpen;
     } else {
-        PauseMenu_Push(&g_pausemenu, (int)(dest - B_002F6470), B_002F6470, g_pausemenu.pblot, &D_002BFD38);
+        PauseMenu_Push(&g_pausemenu, (int)(dest - g_apauseitemOptions), g_apauseitemOptions, g_pausemenu.pblot, &g_pauselabelsMenu);
     }
 }

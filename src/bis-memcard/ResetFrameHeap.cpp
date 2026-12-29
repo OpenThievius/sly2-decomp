@@ -3,16 +3,16 @@
 #include "sw.h"
 extern "C" {
 void ResetSlotheap(SLOTHEAP *);
-extern void *B_002DD2A0;
-extern s32 B_002DD2A4;
-extern void *B_002DD2A8;
-extern void *B_002DD2AC;
+extern void *g_pframeFirst;
+extern s32 g_cchunkFrame;
+extern void *g_pframeMark;
+extern void *g_pframeRoot;
 
 void ResetFrameHeap(void) {
-    B_002DD2A0 = 0;
-    B_002DD2A8 = 0;
-    B_002DD2AC = 0;
-    B_002DD2A4 = 0;
+    g_pframeFirst = 0;
+    g_pframeMark = 0;
+    g_pframeRoot = 0;
+    g_cchunkFrame = 0;
     ResetSlotheap(&g_slotheapFrame);
 }
 }

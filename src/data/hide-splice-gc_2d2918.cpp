@@ -6,4 +6,4 @@ extern "C" void BufferedFileStream_Close();
 extern "C" void BufferedFileStream_Pump();
 
 // data-ok: retail's bytes at 0X2D2918
-void *D_002D2918[8] = {0, 0, 0, (void *)BufferedFileStream_Pump, 0, (void *)BufferedFileStream_Close, 0, 0};
+void *g_vtableBufferedFileStream[8] = {0, 0, 0, (void *)BufferedFileStream_Pump, 0, (void *)BufferedFileStream_Close, 0, 0};

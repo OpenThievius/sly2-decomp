@@ -2,12 +2,12 @@
 #include "gcnode.h"
 extern "C" {
 void LinkPairNode(GNODE *, GNODE **);
-extern GNODE *B_002DD280;
+extern GNODE *g_ppairFirst;
 extern s32 g_2dd598;
 
 GNODE *LinkNewPairNode(GNODE *pnode) {
     pnode->cref = 0;
-    LinkPairNode(pnode, &B_002DD280);
+    LinkPairNode(pnode, &g_ppairFirst);
     pnode->gen = g_2dd598;
     return pnode;
 }

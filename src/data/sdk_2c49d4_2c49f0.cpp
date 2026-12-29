@@ -7,22 +7,22 @@ extern "C" void func_00239558();
 extern "C" void func_00239520();
 
 // data-ok: retail's bytes at 0X2C49F0
-unsigned int D_002C49F0[2] = {0, 0};
+unsigned int g_fSifRpcInitialized[2] = {0, 0};
 
 // data-ok: retail's bytes at 0X2C49F8
-unsigned int D_002C49F8[32] = {0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff};
+unsigned int g_aidSemaSifFs[32] = {0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff};
 
 // data-ok: retail's bytes at 0X2C4A78
 unsigned int D_002C4A78 = 0;
 
 // data-ok: retail's bytes at 0X2C4A7C
-unsigned int D_002C4A7C = 0;
+unsigned int g_fSceFsInitialized = 0;
 
 // data-ok: retail's bytes at 0X2C4A80
 unsigned int D_002C4A80 = 0;
 
 // data-ok: retail's bytes at 0X2C4A84
-unsigned int D_002C4A84 = 0xffffffff;
+unsigned int g_idSemaSceFs = 0xffffffff;
 
 // data-ok: retail's bytes at 0X2C4A88
 unsigned int D_002C4A88 = 0xffffffff;
@@ -37,7 +37,7 @@ unsigned int D_002C4A90 = 0x2aaaa8;
 unsigned int D_002C4A94 = 0xffffffff;
 
 // data-ok: retail's bytes at 0X2C4A98
-unsigned int D_002C4A98 = 0xffffffff;
+unsigned int g_fLoadFileBound = 0xffffffff;
 
 // data-ok: retail's bytes at 0X2C4A9C
 unsigned int D_002C4A9C = 0x2aacc0;

@@ -233,7 +233,7 @@ extern "C" void static_initialization_and_destruction_0_1c3238_thunk();
 extern "C" void func_00201D58();
 
 // data-ok: retail's bytes at 0X2C8358
-unsigned int D_002C8358[7] = {0xffffffff, 0, 0x49497350, 0x7362696c, 0x20206663, 0x30303033, 0x21c};
+unsigned int g_idSemaMcCallback[7] = {0xffffffff, 0, 0x49497350, 0x7362696c, 0x20206663, 0x30303033, 0x21c};
 
 // data-ok: typed from sceScfGetLanguage (lbu), retail's bytes at 0X2C8374
 unsigned char D_002C8374 = 0;
@@ -242,10 +242,10 @@ unsigned char D_002C8374 = 0;
 unsigned char D_002C8378[32] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 80, 115, 73, 73, 108, 105, 98, 109, 112, 101, 103, 32, 51, 48, 48, 48};
 
 // data-ok: retail's bytes at 0X2C8398
-unsigned int D_002C8398[16] = {2, 0, 2, 0, 2, 3, 2, 3, 0, 0, 0, 0, 2, 4, 0, 6};
+unsigned int g_atimingRateMpeg[16] = {2, 0, 2, 0, 2, 3, 2, 3, 0, 0, 0, 0, 2, 4, 0, 6};
 
 // data-ok: retail's bytes at 0X2C83D8
-unsigned int D_002C83D8[40] = {0, 224, 0, 255, 0xffc00000, 189, 0xffffffff, 255, 0xffa00000, 189, 0xffffffff, 255, 0xffa10000, 189, 0xffffffff, 255, 0xff900000, 189, 0xffffffff, 255, 0, 192, 0, 255, 0x80000000, 189, 0xff000000, 255, 0xa0000000, 189, 0xff000000, 255, 0x88000000, 189, 0xff000000, 255, 0x90000000, 189, 0xff000000, 255};
+unsigned int g_astrcodeMpeg[40] = {0, 224, 0, 255, 0xffc00000, 189, 0xffffffff, 255, 0xffa00000, 189, 0xffffffff, 255, 0xffa10000, 189, 0xffffffff, 255, 0xff900000, 189, 0xffffffff, 255, 0, 192, 0, 255, 0x80000000, 189, 0xff000000, 255, 0xa0000000, 189, 0xff000000, 255, 0x88000000, 189, 0xff000000, 255, 0x90000000, 189, 0xff000000, 255};
 
 // data-ok: retail's bytes at 0X2C8478
 void *D_002C8478[8] = {(void *)func_00252788, (void *)func_00252898, (void *)func_00252A20, (void *)func_00252B88, (void *)func_00252D80, (void *)func_00252ED0, (void *)func_00253098, (void *)func_00253240};
@@ -254,13 +254,13 @@ void *D_002C8478[8] = {(void *)func_00252788, (void *)func_00252898, (void *)fun
 void *D_002C8498[10] = {(void *)func_00252800, (void *)func_00252950, (void *)func_00252AD0, (void *)func_00252C80, (void *)func_00252E20, (void *)func_00252FB0, (void *)func_00253170, (void *)func_00253360, 0, 0};
 
 // data-ok: retail's bytes at 0X2C84C0
-unsigned int D_002C84C0[16] = {0x13101008, 0x16161310, 0x16161616, 0x1b1a181a, 0x1a1a1b1b, 0x1b1b1a1a, 0x1d1d1d1b, 0x1d222222, 0x1b1b1d1d, 0x20201d1d, 0x26252222, 0x22232325, 0x28262623, 0x30302828, 0x38382e2e, 0x5345453a};
+unsigned int g_abQuantIntraDefault[16] = {0x13101008, 0x16161310, 0x16161616, 0x1b1a181a, 0x1a1a1b1b, 0x1b1b1a1a, 0x1d1d1d1b, 0x1d222222, 0x1b1b1d1d, 0x20201d1d, 0x26252222, 0x22232325, 0x28262623, 0x30302828, 0x38382e2e, 0x5345453a};
 
 // data-ok: retail's bytes at 0X2C8500
-unsigned int D_002C8500[20] = {0x10101010, 0x10101010, 0x10101010, 0x10101010, 0x10101010, 0x10101010, 0x10101010, 0x10101010, 0x10101010, 0x10101010, 0x10101010, 0x10101010, 0x10101010, 0x10101010, 0x10101010, 0x10101010, 0x49497350, 0x6962696c, 0x20207570, 0x30303033};
+unsigned int g_abQuantNonIntraDefault[20] = {0x10101010, 0x10101010, 0x10101010, 0x10101010, 0x10101010, 0x10101010, 0x10101010, 0x10101010, 0x10101010, 0x10101010, 0x10101010, 0x10101010, 0x10101010, 0x10101010, 0x10101010, 0x10101010, 0x49497350, 0x6962696c, 0x20207570, 0x30303033};
 
 // data-ok: retail's bytes at 0X2C8550
-unsigned int D_002C8550[20] = {0x13101008, 0x16161310, 0x16161616, 0x1b1a181a, 0x1a1a1b1b, 0x1b1b1a1a, 0x1d1d1d1b, 0x1d222222, 0x1b1b1d1d, 0x20201d1d, 0x26252222, 0x22232325, 0x28262623, 0x30302828, 0x38382e2e, 0x5345453a, 0x10101010, 0x10101010, 0x10101010, 0x10101010};
+unsigned int g_aqwQuantIpuInit[20] = {0x13101008, 0x16161310, 0x16161616, 0x1b1a181a, 0x1a1a1b1b, 0x1b1b1a1a, 0x1d1d1d1b, 0x1d222222, 0x1b1b1d1d, 0x20201d1d, 0x26252222, 0x22232325, 0x28262623, 0x30302828, 0x38382e2e, 0x5345453a, 0x10101010, 0x10101010, 0x10101010, 0x10101010};
 
 // data-ok: retail's bytes at 0X2C85A0
 unsigned int D_002C85A0[8] = {0x4210000, 0x3e00842, 0x14a51084, 0x1ce718c6, 0x2529001f, 0x7c00294a, 0x35ad318c, 0x39ce7fff};

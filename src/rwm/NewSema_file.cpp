@@ -61,7 +61,7 @@ void LeaveCritSect(CRITSECT *pcritsect)
 
 INCLUDE_ASM(0X21F0F8);
 
-extern char B_004425F0[];
+extern char g_abStackStartup[];
 
 extern char B_002E5270[];
 
@@ -83,7 +83,7 @@ int StartupThread()
     ChangeThreadPriority(g_threadids.startup, STARTUP_THREAD_PRIORITY);
     memset(&param, 0, sizeof(param));
     param.stackSize = RENDER_THREAD_STACK_SIZE;
-    param.stack = B_004425F0;
+    param.stack = g_abStackStartup;
     param.priority = RENDER_THREAD_PRIORITY;
     param.globalPointer = B_002E5270;
     param.entry = (void *)FrameRenderLoop;

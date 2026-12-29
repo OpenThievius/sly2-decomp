@@ -3,13 +3,13 @@
 #include "types.h"
 #include "ehframe.h"
 extern "C" {
-extern EHREGION *B_00450278;
+extern EHREGION *g_pglobalobjectFirst;
 void frame_init(EHREGION *region);
 
 /* the frame entry that covers address: the table whose range holds it, then a binary search of that table; 0 when there is none */
 EHFDE *find_fde(unsigned address) {
     EHREGION *region;
-    for (region = B_00450278; region != 0; region = region->next) {
+    for (region = g_pglobalobjectFirst; region != 0; region = region->next) {
         if (region->low == 0) {
             frame_init(region);
         }

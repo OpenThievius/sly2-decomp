@@ -5,7 +5,7 @@
 
 
 
-extern char D_002DA9D0[];
+extern char g_vtableDirAnim[];
 extern "C" void ApplyAsegToHandle(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega);
 extern "C" void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
 
@@ -15,7 +15,7 @@ extern "C" void StartDirAnim(DIRANIMS *pdiranims, ALO *palo, int grfapl, DIRANIM
     memset(pdiranim, 0, 0x40);
     pdiranim->pdiranims = pdiranims;
     pdiranim->palo = palo;
-    pdiranim->pvtable = D_002DA9D0;
+    pdiranim->pvtable = g_vtableDirAnim;
     pdiranim->grfapl = grfapl;
     pdiranim->field_0x0 = 0;
     pdiranim->field_0x4 = 0;

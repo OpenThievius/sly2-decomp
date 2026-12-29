@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* CRITSECT, a re-entrant critical section on an EE semaphore: InitCritSect (0x21F028) creates the semaphore, EnterCritSect
    (0x21F060) waits on it unless the calling thread already holds it and counts the entries, LeaveCritSect (0x21F0C0) signals
-   it when the count drops to 0. The GS code guards its frame swap with one (B_002DFB40: SyncVBlank file). C++ only: the three
+   it when the count drops to 0. The GS code guards its frame swap with one (g_critsectGsSwap: SyncVBlank file). C++ only: the three
    functions have C++ names (InitCritSect__FP8CRITSECT). */
 #ifndef SLY2_CRITSECT_H
 #define SLY2_CRITSECT_H

@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* MAT, the material a shader names (SHD::pmat, the entry of B_003DD004 that LoadShdFromBrx reads) and a glob holds one of
+/* MAT, the material a shader names (SHD::pmat, the entry of g_apmat that LoadShdFromBrx reads) and a glob holds one of
    (GLOBI::pmat, LoadGlobFromBrx: apSub[isub]). Its first 0x10 bytes are a BASIC's (the vtable pointer sits at 0xC, as in
    lo.h), so it derives from BASIC; whether it is a LO is not known (it has no LO fields in the readers below), so it stops
    at BASIC. Only LoadGlobFromBrx (new_167320) reads it: the layout is that one reader's.

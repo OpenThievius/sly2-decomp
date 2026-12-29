@@ -110,7 +110,7 @@ struct ACT1 {
                                       copies it to XF::posGoal, GetAct1PositionGoal (slot 5) returns it */
 };
 
-/* the look-at act (vtable D_002CA7E0: slot 2 func_0012D210, slot 4 GetActlaRotationGoal). Within sLookat of its target object
+/* the look-at act (vtable g_vtableActla: slot 2 func_0012D210, slot 4 GetActlaRotationGoal). Within sLookat of its target object
    it turns the transform toward it, pan and tilt each a quadratic of the angle clamped to a range; farther away it holds
    posTarget. Member roles from GetActlaRotationGoal's code unless noted */
 struct ACT2 {
@@ -134,7 +134,7 @@ struct ACT2 {
     u8 unknown_0x78[0x8];
 };
 
-/* the bank act (vtable D_002CA7A0). uBank and dtPredict are named after CreateXfActbank's parameters, which it stores here; LoadAloFromBrx
+/* the bank act (vtable g_vtableActbank). uBank and dtPredict are named after CreateXfActbank's parameters, which it stores here; LoadAloFromBrx
    reads both from the stream, XfRef_SetGoalBank rewrites them on an existing act */
 struct ACT4 {
     struct ACT act;
@@ -144,7 +144,7 @@ struct ACT4 {
                                       the pxfParent chain whose word at 0x94 is 1, and reads its matrices and kind */
 };
 
-/* an adjusted act (kind 5: PactNew allocates 0x30 bytes and sets vtable D_002CA760, whose slots are ActivateActadj, DeactivateActadj,
+/* an adjusted act (kind 5: PactNew allocates 0x30 bytes and sets vtable g_vtableActadj, whose slots are ActivateActadj, DeactivateActadj,
    ReselectActadj, GetActadjGoal and GetActadjPositionGoal): it follows another act on the same transform and moves its goal by offset */
 struct ACTADJ {
     struct ACT act;

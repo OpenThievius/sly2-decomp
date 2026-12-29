@@ -5,7 +5,7 @@ extern GADGETMENU g_gadgetmenu;
 #include "sw.h"
 extern SW g_sw;
 extern GADGETDEF g_agadgetdef[];
-extern const char *D_002C3268[];
+extern const char *g_apchzGadgetSlotLabel[];
 extern "C" const char RO_002A7A10[];
 extern "C" const char RO_002A7A18[];
 extern "C" const char RO_002A7A28[];
@@ -36,7 +36,7 @@ extern "C" void GetGadgetMenuText(char *pchz)
     } else {
         const char *pchzSlot;
         if (islot >= 0)
-            pchzSlot = D_002C3268[islot];
+            pchzSlot = g_apchzGadgetSlotLabel[islot];
         else
             pchzSlot = RO_002A7A10;
         sprintf(achzHint, PchzStringFromId(&g_sw, g_agadgetdef[g_gadgetmenu.gadget].sidHint), pchzSlot, pchzSlot, pchzSlot);

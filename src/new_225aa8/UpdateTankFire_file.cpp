@@ -33,9 +33,9 @@ extern "C" float ApproachValueClampingVelocity(float, float, float, float, SMPA 
 
 extern "C" LM g_2bbb60;
 
-extern "C" LM D_002C4418;
+extern "C" LM g_lmTankZoomSmpScale;
 
-extern "C" CLQ D_002C4420;
+extern "C" CLQ g_clqTankZoomRate;
 
 extern "C" const SMPA D_002A97B0;
 
@@ -107,12 +107,12 @@ extern "C" void UpdateTankFov(TANK *ptank)
         float uGoal = GLimitLm(&g_2bbb60, 1.0f - GFracLm(&ptank->lmSkill, fov));
         float uZoom = ptank->uZoom;
         SMPA smpa = D_002A97B0;
-        ScaleSmpa(&smpa, GLerpLm(&D_002C4418, __builtin_fabsf(uGoal - uZoom)));
+        ScaleSmpa(&smpa, GLerpLm(&g_lmTankZoomSmpScale, __builtin_fabsf(uGoal - uZoom)));
         ptank->uZoom = ApproachValueClampingVelocity(uZoom, ptank->duZoom, uGoal, g_2dded0.dt, &smpa, &ptank->duZoom);
     } else if (ptank->pjoy != 0) {
         float uZoom = ptank->uZoom;
         float stick = ptank->pjoy->field_0x24;
-        ptank->duZoom = GEvaluateClq(&D_002C4420, uZoom) * stick * __builtin_fabsf(stick);
+        ptank->duZoom = GEvaluateClq(&g_clqTankZoomRate, uZoom) * stick * __builtin_fabsf(stick);
         ptank->uZoom = GLimitLm(&g_2bbb60, uZoom + ptank->duZoom * g_2dded0.dt);
     }
     ptank->skill = GLerpLm(&ptank->lmSkill, 1.0f - ptank->uZoom);

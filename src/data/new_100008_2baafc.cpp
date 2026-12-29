@@ -6,4 +6,4 @@ extern char g_aclassinfo[];
 extern "C" void *NewSw();
 
 // data-ok: retail's bytes at 0X2BAAFC
-void *D_002BAAFC[5] = {(void *)g_aclassinfo, (void *)1, (void *)2, (void *)0x4790, (void *)NewSw};
+void *g_classinfoSw[5] = {(void *)g_aclassinfo, (void *)1, (void *)2, (void *)0x4790, (void *)NewSw};

@@ -46,8 +46,8 @@ float RadYawSo(struct SOVIEW *pso);
 QW ComputePolarOffset(float, float, float);
 void qsort(void *, int, int, int (*)(const void *, const void *));
 int func_00172888(const void *, const void *);
-extern LM D_002BE5A8;
-extern LM D_002BE5B0;
+extern LM g_lmSearchSpotRad;
+extern LM g_lmSearchSpotDistance;
 extern const float RO_002A53D0;
 extern QW g_2a2da0;
 extern QW g_2a2dc0;
@@ -172,9 +172,9 @@ extern "C" void PickSearchPoints(GOALSEARCH *pgoal)
     QW posOrigin = search.posOrigin;
     QW posBehind = VectorAdd(posOrigin, ComputePolarOffset(search.radOrigin + 3.1415927f, -350.0f, 0.0f));
     for (; cspot < 4; cspot++) {
-        rad += GRandInRange(D_002BE5A8.gMin, D_002BE5A8.gMax);
+        rad += GRandInRange(g_lmSearchSpotRad.gMin, g_lmSearchSpotRad.gMax);
         float radSpot = rad + search.radOrigin;
-        QW pos = VectorAdd(posBehind, ComputePolarOffset(radSpot, GRandInRange(D_002BE5B0.gMin, D_002BE5B0.gMax), 0.0f));
+        QW pos = VectorAdd(posBehind, ComputePolarOffset(radSpot, GRandInRange(g_lmSearchSpotDistance.gMin, g_lmSearchSpotDistance.gMax), 0.0f));
         SEARCHSPOT *pspot = pgoal->aspot + cspot;
         pspot->pos = pos;
         pspot->posLook = pos;

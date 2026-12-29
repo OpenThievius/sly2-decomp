@@ -4,24 +4,24 @@ int PollSema(int);
 int SignalSema(int);
 void SignalMemcardEnd(void *);
 int sceSifCallRpc(void *, int, int, void *, int, void *, int, void *, void *);
-extern MCCLIENT B_00450880;
-extern int B_00450900[];
-extern int B_00451E40[];
-extern int D_002C8350;
-extern int D_002C8354;
+extern MCCLIENT g_clientdataMc;
+extern int g_abMcRequest[];
+extern int g_abMcReply[];
+extern int g_mcFunctionCurrent;
+extern int g_idSemaMc;
 int sceMcClose(int fd) {
-    if (B_00450880.server == 0) {
+    if (g_clientdataMc.server == 0) {
         return -0x64;
     }
-    if (PollSema(D_002C8354) < 0) {
+    if (PollSema(g_idSemaMc) < 0) {
         return -0xC8;
     }
-    B_00450900[0] = fd;
-    if (sceSifCallRpc(&B_00450880, 3, 1, B_00450900, 0x30, B_00451E40, 4, (void *)SignalMemcardEnd, 0) != 0) {
-        SignalSema(D_002C8354);
+    g_abMcRequest[0] = fd;
+    if (sceSifCallRpc(&g_clientdataMc, 3, 1, g_abMcRequest, 0x30, g_abMcReply, 4, (void *)SignalMemcardEnd, 0) != 0) {
+        SignalSema(g_idSemaMc);
         return -0x5B;
     }
-    D_002C8350 = 3;
+    g_mcFunctionCurrent = 3;
     return 0;
 }
 }

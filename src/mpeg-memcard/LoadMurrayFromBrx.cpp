@@ -6,7 +6,7 @@ struct Bis;
 #include "iklimb.h"
 extern "C" {
 struct SOPROPERTY;
-extern const SOPROPERTY D_002C0270[];
+extern const SOPROPERTY g_asopropertyMurray[];
 void LoadStepFromBrx(MURRAY *, Bis *);
 void SetSoProperties(SO *pso, int cproperty, const SOPROPERTY *aproperty);
 void *AllocateZeroedFrontMemory(ALLOCREQ *);
@@ -17,7 +17,7 @@ XF *PxfFindSo(SO *pso, int oid, int dof);
 extern "C" void LoadMurrayFromBrx(MURRAY *murray, Bis *bis)
 {
     LoadStepFromBrx(murray, bis);
-    SetSoProperties((SO *)murray, 0x89, D_002C0270);
+    SetSoProperties((SO *)murray, 0x89, g_asopropertyMurray);
     ALLOCREQ req;
     req.cb = sizeof(IKLIMB);
     req.cbAlign = 0x10;

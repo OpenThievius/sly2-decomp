@@ -18,7 +18,7 @@ struct JT;
 struct SO;
 #endif
 
-/* One of the 7 points PostJtLoadZap copies from D_002BFA30 (0x54 bytes): an oid it looks up as a kind 6 object of the player, the
+/* One of the 7 points PostJtLoadZap copies from g_azappointDefault (0x54 bytes): an oid it looks up as a kind 6 object of the player, the
    object it finds (PxfFindSo, which other users store as an XF) and a float (30.0 or 60.0 in the table; reader unknown) */
 struct ZAPPOINT {
     /* 0x0 */ s32 oid;
@@ -46,7 +46,7 @@ struct JTZAP {
     /* 0x0C */ s32 field_0xC;   /* InitJtZap sets 0x28 (the zap part's own initialiser) */
     /* 0x10 */ s32 *phealth;     /* ZapFinishReaction, ZapFinishFallRecovery test it > 0; func_001A23C0 tests it <= 0 (guess: reader is the zap part, certain) */
     /* 0x14 */ s32 cpoint;       /* PostJtLoadZap: sets 7, the loop bound over apoint (its only reader in retail) */
-    /* 0x18 */ ZAPPOINT *apoint; /* PostJtLoadZap: PvAllocSwCopyImpl's copy of D_002BFA30 (0x54 bytes, 7 * 12), each pxf filled in */
+    /* 0x18 */ ZAPPOINT *apoint; /* PostJtLoadZap: PvAllocSwCopyImpl's copy of g_azappointDefault (0x54 bytes, 7 * 12), each pxf filled in */
 #ifdef __mips__
     /* 0x1C */ BYTES8 continuation;  /* SetZapContinuation stores the 8 bytes (an unaligned member-function pointer), ZapContinue takes and clears it; certain */
 #else

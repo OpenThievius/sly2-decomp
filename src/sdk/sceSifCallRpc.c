@@ -10,7 +10,7 @@ extern struct SifRpcPacket *_sceRpcGetPacket(void *);
 extern void _sceRpcFreePacket(struct SifRpcPacket *);
 extern void func_0023B170(void *, int);
 extern int sceSifSendCmd(u32, struct SifRpcPacket *, int, void *, int, int);
-extern char B_0044A600[];
+extern char g_sifrpcdata[];
 
 int sceSifCallRpc(struct SifRpcClient *client, int rpcNumber, int mode, void *sendBuffer, int sendSize,
                   void *receiveBuffer, int receiveSize, void (*endFunction)(void *), void *endData)
@@ -18,7 +18,7 @@ int sceSifCallRpc(struct SifRpcClient *client, int rpcNumber, int mode, void *se
     struct SEMAPARAM param;
     struct SifRpcPacket *packet;
 
-    packet = _sceRpcGetPacket(B_0044A600);
+    packet = _sceRpcGetPacket(g_sifrpcdata);
     if (packet == 0) {
         return -1;
     }

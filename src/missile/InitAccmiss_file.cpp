@@ -101,12 +101,12 @@ extern "C" {
 struct CPLCY;
 struct CPLCY *InitCplcy(struct CPLCY *policy);
 
-extern char D_002CAB90[];
+extern char g_vtableCplcyCamobj[];
 
 CPLCYCAMOBJ *InitCplcyCamobj(CPLCYCAMOBJ *pcplcy) {
 #ifdef __mips__
     InitCplcy((CPLCY *)pcplcy);
-    ((CPLCYVIEW *)pcplcy)->vtable = D_002CAB90;
+    ((CPLCYVIEW *)pcplcy)->vtable = g_vtableCplcyCamobj;
     return pcplcy;
 #else
     return new (pcplcy) CPLCYCAMOBJ;

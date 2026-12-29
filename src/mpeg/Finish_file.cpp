@@ -87,7 +87,7 @@ s32 IsMoviePlaying(CMpeg *mpeg) {
 }
 
 extern "C" {
-extern s32 D_002D4240;
+extern s32 g_vtableQueueOutputIop;
 
 extern s32 *g_2f68a0;
 
@@ -111,7 +111,7 @@ void StaticInitMpeg(s32 initialize, s32 priority) {
         B_002FDAB0.bufferSize = MOVIE_STRING_BYTES;
         B_002FDAB0.buffer = B_002FDD08;
 #endif
-        g_2f68a0 = &D_002D4240;
+        g_2f68a0 = &g_vtableQueueOutputIop;
         UseNodeSlotheaps();
     }
 }

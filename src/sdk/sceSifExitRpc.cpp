@@ -2,9 +2,9 @@
 #include "types.h"
 extern "C" {
 void sceSifExitCmd();
-extern s32 D_002C49F0;
+extern s32 g_fSifRpcInitialized;
 void sceSifExitRpc(void) {
     sceSifExitCmd();
-    D_002C49F0 = 0;
+    g_fSifRpcInitialized = 0;
 }
 }

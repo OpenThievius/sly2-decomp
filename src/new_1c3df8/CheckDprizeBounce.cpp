@@ -24,8 +24,8 @@ extern QW RO_002A2DE0;
 extern QW g_2a2da0;
 extern QW g_2a2dc0;
 extern QW g_2a2dd0;
-extern float D_002C0D74;
-extern float D_002C0D78;
+extern float g_svDprizeBounceAcrossMax;
+extern float g_svDprizeBounceUpMax;
 }
 
 /* *presult = the unit vector of `v`, or the fallback when it is shorter than 0.0001 */
@@ -90,8 +90,8 @@ extern "C" void CheckDprizeBounce(DPRIZE *pdprize)
             VECTORQUAD across;
             float sUp = SplitVectorAlongAxis(*(QW *)&pdprize->velocity, g_2a2dc0, 0, &across.q);
             float sAcross = NormalizeHolder(HolderOf(across.q), &across.q, g_2a2dd0);
-            float svAcross = GMin(pdprize->field_0x1E4 * sAcross, D_002C0D74);
-            sUp = GMin(-pdprize->field_0x1E0 * sUp, D_002C0D78);
+            float svAcross = GMin(pdprize->field_0x1E4 * sAcross, g_svDprizeBounceAcrossMax);
+            sUp = GMin(-pdprize->field_0x1E0 * sUp, g_svDprizeBounceUpMax);
             velocity.q = BlendX(VectorHolderFromFloat(svAcross).m_q, across.q, VectorHolderFromFloat(sUp).m_q, g_2a2dc0);
             if (pdprize->landing == 0) {
                 int fSlow = LaneXMoved(DotProductSharingOnes(velocity.q, normal.q)) < pdprize->field_0x1D0;

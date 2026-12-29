@@ -12,19 +12,19 @@ extern "C" {
 struct Gc;
 void CGc_Collect(Gc *gc);
 GNODE *InitVarbNode(GNODE *pnode);
-extern void *B_004520C0[];
-extern unsigned B_002DD294;
+extern void *g_apchunkVarb[];
+extern unsigned g_cchunkVarb;
 extern char g_2dd598;
 void *PvarbNew(void)
 {
     if (!g_slotheapVarb.pslotFree) {
-        if (!g_sw.fRootFrame || B_002DD294 >= CCHUNK_BEFORE_COLLECT)
+        if (!g_sw.fRootFrame || g_cchunkVarb >= CCHUNK_BEFORE_COLLECT)
             CGc_Collect((Gc *)&g_2dd598);
         if (!g_slotheapVarb.pslotFree) {
             void *chunk = PvAllocSlotheapImpl(&g_slotheapVarb);
-            if (B_002DD294)
+            if (g_cchunkVarb)
                 FreeSlotheapPv(&g_slotheapVarb, chunk);
-            B_004520C0[B_002DD294++] = chunk;
+            g_apchunkVarb[g_cchunkVarb++] = chunk;
         }
     }
     VARB *pvarb = (VARB *)PvAllocSlotheapImpl(&g_slotheapVarb);

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
 #include "ee.h"
-extern int D_002C8358;
+extern int g_idSemaMcCallback;
 extern void iSignalSema(int, int);
 struct SignalCopy {
     int countA;
@@ -46,5 +46,5 @@ void func_00244110(unsigned arg0) {
             } while (index < copy->countB);
         }
     }
-    iSignalSema(D_002C8358, index);
+    iSignalSema(g_idSemaMcCallback, index);
 }

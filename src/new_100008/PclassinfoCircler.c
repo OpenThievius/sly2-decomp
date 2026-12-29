@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "classinfo.h"
 
-extern CLASSINFO D_002BB628;
+extern CLASSINFO g_classinfoCircler;
 
 CLASSINFO *PclassinfoCircler(void) {
-    return &D_002BB628;
+    return &g_classinfoCircler;
 }

@@ -14,8 +14,8 @@ extern u32 GetIpuBits(MPEGDEC *decoder, int bitCount);
 extern void InitMpegFrameBuffers(MPEGHANDLE *handle);
 extern void _extensionAndUserData(MPEGDEC *decoder);
 extern void func_00254488(MPEGDEC *decoder);
-extern char D_002C84C0[];
-extern char D_002C8500[];
+extern char g_abQuantIntraDefault[];
+extern char g_abQuantNonIntraDefault[];
 
 static inline void IssueCommand(MPEGDEC *decoder, u32 command)
 {
@@ -72,7 +72,7 @@ void _sequenceHeader(MPEGDEC *decoder)
         IssueCommand(decoder, 0x50000000);
         func_00254488(decoder);
     } else {
-        LoadDefaultMatrix(decoder, D_002C84C0, 0x50000000);
+        LoadDefaultMatrix(decoder, g_abQuantIntraDefault, 0x50000000);
     }
     decoder->loadNonIntraQuantizerMatrix = GetIpuBits(decoder, 1);
     if (decoder->loadNonIntraQuantizerMatrix != 0) {
@@ -80,7 +80,7 @@ void _sequenceHeader(MPEGDEC *decoder)
         IssueCommand(decoder, 0x58000000);
         func_00254488(decoder);
     } else {
-        LoadDefaultMatrix(decoder, D_002C8500, 0x58000000);
+        LoadDefaultMatrix(decoder, g_abQuantNonIntraDefault, 0x58000000);
     }
     _extensionAndUserData(decoder);
     InitMpegFrameBuffers(decoder->handle);

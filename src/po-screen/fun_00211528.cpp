@@ -6,7 +6,7 @@ extern "C" {
 void AllocStatic__4DMASiP2QW(DMAS *dmas, s32 quadwordCount, QW *memory);
 extern s64 B_002DEBF0;
 extern char B_004421B0[];
-extern char B_00442210[];
+extern char g_aqwDitherGifs[];
 extern char B_00442240[];
 extern char B_004424B0[];
 extern char B_004424D0[];
@@ -56,7 +56,7 @@ extern "C" void func_00211528(void)
     GIFS gifsZbuf;
     s64 *pframe = (g_2dedb0 & 1) ? &g_2dece0 : &B_002DEBF0;
     s64 frame = *pframe;
-    AllocStatic__4DMASiP2QW(&gifsZbuf, 3, (QW *)B_00442210);
+    AllocStatic__4DMASiP2QW(&gifsZbuf, 3, (QW *)g_aqwDitherGifs);
     gifsZbuf.AddPrimPack(0, 1, 0xE);
     gifsZbuf.PackAD(0x3F, 0);
     gifsZbuf.PackAD(0x4E, (frame & 0x1FF) | 0x3A000000);

@@ -250,7 +250,7 @@ extern "C" void Obstacle_UpdatePlanes(OBSTACLE *obstacle);
 
 extern "C" void *memset(void *, int, unsigned);
 
-extern float D_002C0AB4;
+extern float g_sPlaneEpsilon;
 
 static inline QW PlaneDistanceByReference(const QW &plane, const QW &point)
 {
@@ -279,7 +279,7 @@ extern "C" int ClsgClipEdgeToObstacle(OBSTACLE *pobstacle, QW pos0, QW pos1, int
         QW plane = holder.m_q;
         float distance0 = LaneXMoved(PlaneDistanceByReference(plane, pos0));
         float distance1 = LaneXMoved(PlaneDistanceByReference(plane, pos1));
-        float epsilon = D_002C0AB4;
+        float epsilon = g_sPlaneEpsilon;
         distance0 += epsilon;
         distance1 += epsilon;
         if (distance0 < 0.0f && distance1 < 0.0f)
@@ -563,9 +563,9 @@ void Obstacle_RemoveFromPathzone(OBSTACLE *obstacle) {
 extern "C" char g_sw_dlObstacle_1BD218[];
 
 #ifdef __mips__
-extern "C" char B_003E1A40[];
+extern "C" char g_sw_dlObstacleGroup[];
 #else
-#define B_003E1A40 ((char *)&g_sw.dlObstacleGroup)
+#define g_sw_dlObstacleGroup ((char *)&g_sw.dlObstacleGroup)
 #endif
 
 void RemoveDlEntry_1BD218(DL *, void *);
@@ -586,7 +586,7 @@ void ObstacleGroup_Dissolve(OBSTACLE *group)
             AppendDlEntry_1BD218(g_sw_dlObstacle_1BD218, member);
     }
     group->Remove();
-    AppendDlEntry_1BD218(B_003E1A40, group);
+    AppendDlEntry_1BD218(g_sw_dlObstacleGroup, group);
     PopDli(&iterator);
 }
 
@@ -641,7 +641,7 @@ extern "C" void Obstacle_UpdatePlanes(OBSTACLE *obstacle)
     }
 }
 
-extern float D_002C0AC0;
+extern float g_dsEdgeBlockerStep;
 
 extern "C" void GetPathPosFromS_1BD560(CRV *, float, VECTOR *, int);
 
@@ -659,7 +659,7 @@ extern "C" int func_001BD560(OBSTACLE *pobs, CRV *pcrv, float sStart, int fForwa
     LSG alsg[2];
     float s = sStart;
     GetPathPosFromS_1BD560(pcrv, s, &pos, 0);
-    float ds = D_002C0AC0;
+    float ds = g_dsEdgeBlockerStep;
     if (!fForward)
         ds = -ds;
     int fWrapped = 0;
@@ -779,12 +779,12 @@ extern "C" void AppendDlEntry_1BDA00(DL *, void *);
 
 extern "C" void RemoveDlEntry_1BDA00(DL *, void *);
 
-extern "C" DL B_003E1A40_1BDA00;
+extern "C" DL g_sw_dlObstacleGroup_1BDA00;
 
 // Takes a group from the free groups, making more of them when there are none.
 extern "C" OBSTACLE *PobstacleGroupAlloc()
 {
-    OBSTACLE *group = (OBSTACLE *)B_003E1A40_1BDA00.head;
+    OBSTACLE *group = (OBSTACLE *)g_sw_dlObstacleGroup_1BDA00.head;
     if (group == 0) {
         int igroup = 0;
         do {
@@ -815,11 +815,11 @@ extern "C" OBSTACLE *PobstacleGroupAlloc()
             request.cbAlign = 0x10;
             fresh->pplanes = PvAllocSwImpl__Fi(&request);
             fresh->Remove();
-            AppendDlEntry_1BDA00(&B_003E1A40_1BDA00, fresh);
+            AppendDlEntry_1BDA00(&g_sw_dlObstacleGroup_1BDA00, fresh);
         } while (igroup < COBSTACLEGROUP_BATCH);
-        group = (OBSTACLE *)B_003E1A40_1BDA00.head;
+        group = (OBSTACLE *)g_sw_dlObstacleGroup_1BDA00.head;
     }
-    RemoveDlEntry_1BDA00(&B_003E1A40_1BDA00, group);
+    RemoveDlEntry_1BDA00(&g_sw_dlObstacleGroup_1BDA00, group);
     group->generationPlanes = -1;
     group->Add();
     group->group = 0;
@@ -969,7 +969,7 @@ extern "C" void MergeObstacles(int cpobstacle, OBSTACLE **apobstacle)
                 Obstacle_JoinGroup(pchild, pgroup);
             }
             pobstacle->Remove();
-            AppendDlEntry_1BDE80(&B_003E1A40_1BDA00, pobstacle);
+            AppendDlEntry_1BDE80(&g_sw_dlObstacleGroup_1BDA00, pobstacle);
             PopDli(&iterator);
         } else {
             Obstacle_JoinGroup(pobstacle, pgroup);

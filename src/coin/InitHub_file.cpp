@@ -36,14 +36,14 @@ struct HUB : PO {
     /* 0x224 */ s32 aoid[6];
 };
 
-extern "C" HUB *B_003D4A54;
+extern "C" HUB *g_phubActive;
 
 extern "C" void InitPo(PO *);
 
 extern "C" void InitHub(HUB *hub)
 {
     InitPo(hub);
-    B_003D4A54 = hub;
+    g_phubActive = hub;
 }
 
 extern "C" void PostSoLoad(SO *pso);

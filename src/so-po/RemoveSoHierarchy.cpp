@@ -16,9 +16,9 @@ struct LO;
 void RemoveAloHierarchy(LO *plo);
 void RemoveAloFromRenderTree(SO *pso);
 #ifdef __mips__
-extern char B_003E11AC[];
+extern char g_sw_dlOxaWorld[];
 #else
-#define B_003E11AC ((char *)&g_sw.dlOxaWorld)
+#define g_sw_dlOxaWorld ((char *)&g_sw.dlOxaWorld)
 #endif
 }
 extern "C" void RemoveSoHierarchy(SO *palo)
@@ -32,7 +32,7 @@ extern "C" void RemoveSoHierarchy(SO *palo)
         if (palo->poxa->owner == palo) {
             VTSLOT49 *vt = ((SOVIEW *)palo)->vptr;
             vt->fn((char *)palo + vt->delta);
-            RemoveDlEntry((DL *)B_003E11AC, palo->poxa);
+            RemoveDlEntry((DL *)g_sw_dlOxaWorld, palo->poxa);
         }
     }
 }

@@ -23,9 +23,9 @@ void func_001D9870();
 extern char g_memcardmenu[];
 extern SAVE g_save;
 #ifdef __mips__
-extern SAVEPATH *B_003E0FAC;
+extern SAVEPATH *g_sw_psavepathDt;
 #else
-#define B_003E0FAC (g_sw.psavepathDt)
+#define g_sw_psavepathDt (g_sw.psavepathDt)
 #endif
 }
 
@@ -142,7 +142,7 @@ extern "C" void PauseMenu_Update(PAUSEMENU *pmenu)
                     int slotPage = PauseMenu_SlotPage(pmenu);
                     if (slotPage == SLOTPAGE_Save || slotPage == SLOTPAGE_NewGame) {
                         SAVESLOT *pslot = &g_save.aslot[ppage->iitemCur];
-                        float playTime = RefGetGameSaveValue(B_003E0FAC, &pslot->data).m_tag.m_g;
+                        float playTime = RefGetGameSaveValue(g_sw_psavepathDt, &pslot->data).m_tag.m_g;
                         if (playTime != 0.0f) {
                             g_save.pslotInit = pslot;
                             MemcardMenu_SetState(g_memcardmenu, CARD_PROMPT_CONFIRM_ERASE);

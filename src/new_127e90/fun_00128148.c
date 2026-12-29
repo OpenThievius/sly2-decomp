@@ -1,23 +1,23 @@
 #include "m2c_macros.h"
 
-extern void *B_002DD280;
-extern void *B_002DD288;
-extern void *B_002DD290;
-extern void *B_002DD298;
-extern void *B_002DD2A0;
-extern void *B_002DD2A8;
-extern void *B_002DD2B0;
-extern void *B_002DD2B8;
-extern void *B_002DD2C0;
-extern void *B_002DD2C8;
-extern void *B_002DD2D0;
-extern void *B_002DD2D8;
+extern void *g_ppairFirst;
+extern void *g_ppairMark;
+extern void *g_pvarbFirst;
+extern void *g_pvarbMark;
+extern void *g_pframeFirst;
+extern void *g_pframeMark;
+extern void *g_pprocFirst;
+extern void *g_pprocMark;
+extern void *g_psidebagFirst;
+extern void *g_psidebagMark;
+extern void *g_pmethodFirst;
+extern void *g_pmethodMark;
 
 void func_00128148(void *pv) {
-    B_002DD288 = B_002DD280;
-    B_002DD2A8 = B_002DD2A0;
-    B_002DD298 = B_002DD290;
-    B_002DD2B8 = B_002DD2B0;
-    B_002DD2C8 = B_002DD2C0;
-    B_002DD2D8 = B_002DD2D0;
+    g_ppairMark = g_ppairFirst;
+    g_pframeMark = g_pframeFirst;
+    g_pvarbMark = g_pvarbFirst;
+    g_pprocMark = g_pprocFirst;
+    g_psidebagMark = g_psidebagFirst;
+    g_pmethodMark = g_pmethodFirst;
 }

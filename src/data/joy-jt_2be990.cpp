@@ -6,7 +6,7 @@
 #include "soproperty.h"
 
 // data-ok: typed from SetSoProperties
-SOPROPERTY D_002BE990[173] = {
+SOPROPERTY g_asopropertySly[173] = {
     {0x200, 0x7c, 0x1028},
     {0x200, 0x7d, 0x1334},
     {0x200, 0x7e, 0x1374},

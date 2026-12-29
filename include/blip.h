@@ -41,7 +41,7 @@ struct BLIPG : LO {
     /* 0x440 */ f32 field_0x440; /* SetBlipgEmitb copies the payload for kind 1, or 1.0 otherwise. */
     /* 0x444 */ s32 cblipe;     /* ProjectBlipgTransformAccel decrements it by the number of removed particles */
     /* 0x448 */ DL dlBlips;     /* InitParticleSystem: InitDl with ibDle 0x1090; PblipNew appends, RemoveBlip, OnBlipgRemove */
-    /* 0x454 */ DLE dle;        /* the entry in the frame's list of groups (B_002DEAF0, InitDl with ibDle 0x454) */
+    /* 0x454 */ DLE dle;        /* the entry in the frame's list of groups (g_dlBlipgRelease, InitDl with ibDle 0x454) */
     u8 unknown_0x45C[0x4];
     virtual void Slot49(); /* 49: implementation at 0x22D750, signature unknown */
     virtual void Slot50(); /* 50: implementation at 0x231220, signature unknown */

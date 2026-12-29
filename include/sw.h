@@ -164,7 +164,7 @@ struct SW : BASIC {
     /* 0x39E8 */ struct BLOCK *pblockCur; /* func_001FFA40 */
     /* 0x39EC */ struct BLOCK *pblockFirst; /* the list of splice blocks, newest first (BLOCK::pnext): ReadSpliceBlock; one reader, SW is certain */
     /* 0x39F0 */ struct TIMEDCALL *ptimedcallFirst; /* the pending timed calls, func_00133130; an SL with the next two words (Sw_Construct: InitSl
-                                                       ibSle 0x10 here; AddSwTimedCall inserts through InsertSlEntryAfter and bevy_splice_eval_reset walks it, as B_003E0E80) */
+                                                       ibSle 0x10 here; AddSwTimedCall inserts through InsertSlEntryAfter and bevy_splice_eval_reset walks it, as g_sw_ptimedcallFirst) */
     /* 0x39F4 */ struct TIMEDCALL *ptimedcallLast; /* the SL's last entry (Sw_Construct-proven) */
     /* 0x39F8 */ s32 ibSleTimedcall;               /* the SL's link offset, 0x10 (Sw_Construct-proven) */
     /* 0x39FC */ SLOTHEAP slotheapTimedcall; /* their slot heap, func_00133130 */
@@ -172,7 +172,7 @@ struct SW : BASIC {
     /* 0x3A18 */ struct SAVEVARS savevars; /* the save variables: record count, records, symbol table. Read through g_sw_savevars by CcluesFound,
                                       PpathClueFlag, PpathVaultFlag, PostJobLoad, RefGetSaveValue, SnapshotSaveData and others */
     /* 0x3AFC */ s32 ctask; /* objects of class 0x85: func_00161660, func_001620B0, ApplyTaskSmaGoal, func_00165C98 */
-    /* 0x3B00 */ DL dlTask; /* the active tasks: ApplyTaskState (AppendDlEntry, RemoveDlEntry), bevy_camera_follow_activity walks it (B_003E0F90);
+    /* 0x3B00 */ DL dlTask; /* the active tasks: ApplyTaskState (AppendDlEntry, RemoveDlEntry), bevy_camera_follow_activity walks it (g_sw_dlTask);
                               Sw_Construct: InitDl ibDle 0x88 */
     /* 0x3B0C */ struct JOB *pjobCurrent; /* SetSwCurrentJob; func_001619A0, func_001649D0, FindBinocHudTask */
     /* 0x3B10 */ struct TASK *ptaskCurrent; /* SetSwCurrentTask, func_00163C28 */
@@ -196,16 +196,16 @@ struct SW : BASIC {
     /* 0x3B58 */ struct SAVEPATH *apsavepathEpisodeDt[9]; /* "episode/<name>/dt" per episode; read by UpdateEpsel, IrowLastEpselReplay */
     /* 0x3B7C */ struct SAVEPATH *apsavepathEpisodePercent[9]; /* "episode/<name>/percent_complete" per episode; read by UpdateEpsel,
                                                                 IrowLastEpselReplay */
-    /* 0x3BA0 */ HUDBLOT ahudblot[4]; /* InitSwHudBlots finds one blot object per entry (object ids D_002C3E70) and stores it in the first word */
+    /* 0x3BA0 */ HUDBLOT ahudblot[4]; /* InitSwHudBlots finds one blot object per entry (object ids g_aoidHudBlot) and stores it in the first word */
     /* 0x3BD0 */ DL dlBlotModal; /* the modal blots: SetBlotModal (FFindDlEntry, AppendDlEntry, RemoveDlEntry), IsBlotCovered walks it (B_003E1060,
                                    link 0xB4); Sw_Construct: InitDl ibDle 0xB4 */
     /* 0x3BDC */ SL slStream; /* the blots' streams: LoadBlotFromBrx appends one (AppendSlEntry), FBlotListQuiet and PrepareBlotMovie walk them
-                                (B_003E106C); Sw_Construct: InitSl ibSle 0x4C */
+                                (g_sw_slStream); Sw_Construct: InitSl ibSle 0x4C */
     /* 0x3BE8 */ void *pfont; /* PostBlotLoad finds it once (object 0x374) when a blot needs it; InitMovieText, InitCharacterMovieText read its word 0x54; func_00216BC8 */
     /* 0x3BEC */ s32 cblotActive; /* SetBlotState counts the blots of 16 frames or more that enter state 2 and up */
     /* 0x3BF0 */ s32 fLoadPending; /* SetSwLoadRequest sets it with the request */
     /* 0x3BF4 */ LOADREQ loadreq; /* SetSwLoadRequest copies one in whole */
-    /* 0x3C40 */ LEVELID level; /* the current level: RequestTransition (through its SW argument), ActivateWipe (as B_003E10D0) */
+    /* 0x3C40 */ LEVELID level; /* the current level: RequestTransition (through its SW argument), ActivateWipe (as g_sw_level) */
     /* 0x3C80 */ s32 field_0x3C80; /* Sw_Construct sets -1 */
     /* 0x3C84 */ struct WARP *pwarpActive; /* Warp_SetState sets it when a warp starts (state 4); bevy_jobs_162e38 requests no transition while it is set */
     /* 0x3C88 */ s32 field_0x3C88; /* func_00162A60 sets it to 0x189 when it restarts a task */
@@ -215,7 +215,7 @@ struct SW : BASIC {
     /* 0x3CAC */ struct CB *pcbLast; /* func_00149B58 */
     /* 0x3CB0 */ s32 ibSleCb; /* the link offset of the SL pcbFirst starts (Sw_Construct: InitSl ibSle 0x10 at 0x3CA8) */
     /* 0x3CB4 */ SLOTHEAP slotheapSubscriber; /* the subscriptions: SubscribeLoObject and AddEffectListener allocate one, UnsubscribeLoObject,
-                                                Basic_FreeSubscribers and ReleaseEffect free it (B_003E1144); Sw_Construct: 0xC-byte slots, 0x200 per block */
+                                                Basic_FreeSubscribers and ReleaseEffect free it (g_sw_slotheapSubscriber); Sw_Construct: 0xC-byte slots, 0x200 per block */
     /* 0x3CCC */ s32 fAaoxDirty; /* UpdateSwAaox: tested and cleared before it sorts the object table */
     /* 0x3CD0 */ s32 cobr; /* PoxaAllocSw */
     /* 0x3CD4 */ struct OBR *aobr[3]; /* one per axis, PoxaAllocSw */
@@ -224,7 +224,7 @@ struct SW : BASIC {
     /* 0x3D10 */ DL dlOxa; /* PoxaAllocSw appends the new OXA; RecalcSwOxfFilterForObject walks it (OXA link 0x48); Sw_Construct: InitDl ibDle 0x48 */
     /* 0x3D1C */ DL dlOxaWorld; /* the records (OXA) of the objects in the world, linked through OXA::dleWorld (0x40): Sw_Construct (InitDl
                                   ibDle 0x40), PoxaAllocSw appends a new record when its object's root is in dlRootNext, AddSoHierarchy and
-                                  RemoveSoHierarchy add and remove them (B_003E11AC); SolveSwGroups, IntersectSwBoundingSphere and
+                                  RemoveSoHierarchy add and remove them (g_sw_dlOxaWorld); SolveSwGroups, IntersectSwBoundingSphere and
                                   bevy_camera_follow_push_out walk it (each used to declare the record as its own SWNODE) */
     /* 0x3D28 */ DL dlOxaRecalc; /* RecalcSwOxa (RecalcSwXpAll's first step) calls a virtual of each record's object until it is empty; Sw_Construct: InitDl ibDle 0x50 */
     /* 0x3D34 */ DL dlOxaDirty; /* RecalcSwXpAll settles and empties it (OXA link 0x58); Sw_Construct: InitDl ibDle 0x58 */
@@ -248,9 +248,9 @@ struct SW : BASIC {
     /* 0x3D94 */ SLOTHEAP slotheapAsega; /* ApplyAseg allocates an ASEGA, Asega_Release frees it (B_003E1224); Sw_Construct: 0x60-byte slots */
     /* 0x3DAC */ SLOTHEAP slotheapAct; /* PvAllocAct and FreeAct, CloneAct reads its slot size (B_003E123C); Sw_Construct: 0x80-byte slots */
     /* 0x3DC4 */ SLOTHEAP field_0x3DC4; /* Sw_Construct: 0x14-byte slots, 8 per block; PvAllocSwPartLink allocates, FreeSwPartLink frees (B_003E1254) */
-    /* 0x3DDC */ DL dlSma; /* every SMA: InitSm_file appends and removes them, PsmaFindAlo walks them (B_003E126C, SMA::psmaNextAll);
+    /* 0x3DDC */ DL dlSma; /* every SMA: InitSm_file appends and removes them, PsmaFindAlo walks them (g_sw_dlSma, SMA::psmaNextAll);
                              Sw_Construct: InitDl ibDle 0x1C */
-    /* 0x3DE8 */ SLOTHEAP slotheapSma; /* the SMA heap: InitSm_file allocates and frees from it (B_003E126C.heap, B_003E1278); Sw_Construct: 0x50-byte slots */
+    /* 0x3DE8 */ SLOTHEAP slotheapSma; /* the SMA heap: InitSm_file allocates and frees from it (g_sw_dlSma.heap, g_sw_slotheapSma); Sw_Construct: 0x50-byte slots */
     /* 0x3E00 */ s32 field_0x3E00; /* Sw_Construct sets 0x80000000 */
     u8 unknown_0x3E04[0xC];
     /* 0x3E10 */ QW hsvFog; /* SetSwFogHsv; UpdateSwFog converts it (hue, saturation and value in 0..255) */
@@ -262,7 +262,7 @@ struct SW : BASIC {
     /* 0x3E40 */ s32 field_0x3E40; /* reader: LoadGlobFromBrx (only zero lets a glob put its matrix in the DMA chain) */
     /* 0x3E44 */ SLOTHEAP field_0x3E44; /* Sw_Construct: 0x30-byte slots; ReleaseSoRoHierarchy frees to it (B_003E12D4) */
     /* 0x3E5C */ struct RTB *prtbRoot; /* the render tree's root block: AddSphereToRenderTree walks it from the world (Ghidra: called with
-                                          0x3DD490), SetAloRenderedHierarchy tests it (B_003E12EC) before it adds or removes an object from the tree,
+                                          0x3DD490), SetAloRenderedHierarchy tests it (g_sw_prtbRoot) before it adds or removes an object from the tree,
                                           InitSwRtbRoot stores the word 0xC8 of the class-0x31 object it picks */
     /* 0x3E60 */ struct FADE *pfade; /* the screen fade: CreateSwFade creates it (PloNew class 0x74), WarpJtToSafePoint passes it to StartFade */
     /* 0x3E64 */ f32 field_0x3E64; /* Sw_Construct sets 128 */
@@ -295,16 +295,16 @@ struct SW : BASIC {
     /* 0x3F60 */ DL dlAttachCrv; /* AttachCrv_OnAdd and AttachCrv_OnRemove; BuildJtTargetList walks it for grf 8 (g_sw_dlAttachCrv); Sw_Construct: InitDl ibDle 0x1B4 */
     /* 0x3F6C */ DL dlAttachCyl; /* AttachCyl_OnAdd and AttachCyl_OnRemove; BuildJtTargetList walks it for grf 0x10 (g_sw_dlAttachCyl); Sw_Construct: InitDl ibDle 0x104 */
     /* 0x3F78 */ DL dlAttachFlat; /* AttachFlat_OnAdd and AttachFlat_OnRemove; BuildJtTargetList walks it for grf 0x20 (g_sw_dlAttachFlat); Sw_Construct: InitDl ibDle 0x104 */
-    /* 0x3F84 */ DL dlAttachPt; /* AttachPt_OnAdd and AttachPt_OnRemove; BuildJtTargetList walks it for grf 0x80 (B_003E1414); Sw_Construct: InitDl ibDle 0x104 */
+    /* 0x3F84 */ DL dlAttachPt; /* AttachPt_OnAdd and AttachPt_OnRemove; BuildJtTargetList walks it for grf 0x80 (g_sw_dlAttachPt); Sw_Construct: InitDl ibDle 0x104 */
     /* 0x3F90 */ DL dlCnvo; /* AddCnvo and RemoveCnvo (g_sw_dlCnvo); Sw_Construct: InitDl ibDle 0xE0 */
-    /* 0x3F9C */ DL dlSpire; /* Spire_AddLoHierarchy and Spire_RemoveLoHierarchy (B_003E142C); Sw_Construct: InitDl ibDle 0x100 */
-    /* 0x3FA8 */ DL dlAttachZone; /* AttachZone_OnAdd and AttachZone_OnRemove; BuildJtTargetList walks it for grf 4 (B_003E1438); Sw_Construct: InitDl ibDle 0x154 */
+    /* 0x3F9C */ DL dlSpire; /* Spire_AddLoHierarchy and Spire_RemoveLoHierarchy (g_sw_dlSpire); Sw_Construct: InitDl ibDle 0x100 */
+    /* 0x3FA8 */ DL dlAttachZone; /* AttachZone_OnAdd and AttachZone_OnRemove; BuildJtTargetList walks it for grf 4 (g_sw_dlAttachZone); Sw_Construct: InitDl ibDle 0x154 */
     /* 0x3FB4 */ DL dlStepguard; /* the guards: AddStepguardHierarchy and RemoveStepguardHierarchy; func_001409E8, UpdateJtFocus and ForgetJtGuards walk them (g_sw_dlStepguard); Sw_Construct: InitDl ibDle 0xFE0 */
     /* 0x3FC0 */ DL field_0x3FC0; /* Sw_Construct: InitDl ibDle 0x174; AddStgSwitchHierarchy appends, RemoveStgSwitchHierarchy removes (B_003E1450) */
-    /* 0x3FCC */ DL dlAlert; /* InitAlert appends each ALERT, so_sm_1f77c0 walks them (B_003E145C); Sw_Construct: InitDl ibDle 0x20 */
+    /* 0x3FCC */ DL dlAlert; /* InitAlert appends each ALERT, so_sm_1f77c0 walks them (g_sw_dlAlert); Sw_Construct: InitDl ibDle 0x20 */
     /* 0x3FD8 */ DL dlHitfxsensor; /* the hit-effect sensors: SpawnSwHitFx_file adds and removes them, func_001409E8 walks them (g_sw_dlHitfxsensor); Sw_Construct: InitDl ibDle 0x104 */
     /* 0x3FE4 */ DL field_0x3FE4; /* Sw_Construct: InitDl ibDle 0xE0; AddLookspotHierarchy appends, RemoveLookspotHierarchy removes (B_003E1474) */
-    /* 0x3FF0 */ DL dlBsp; /* func_00227E20 and func_00227E58 add and remove each BSP, NNextSensorState walks them (B_003E1480); Sw_Construct: InitDl ibDle 0x130 */
+    /* 0x3FF0 */ DL dlBsp; /* func_00227E20 and func_00227E58 add and remove each BSP, NNextSensorState walks them (g_sw_dlBsp); Sw_Construct: InitDl ibDle 0x130 */
     /* 0x3FFC */ DL dlHitfx; /* func_00156548 */
     /* 0x4008 */ SLOTHEAP slotheapHitfx; /* func_00156548 */
     /* 0x4020 */ struct BASIC *phitfxdef; /* GoalStun_Update hands it to PhitfxSpawn, whose Splice binding passes a BASIC */
@@ -321,11 +321,11 @@ struct SW : BASIC {
     /* 0x4088 */ SLOTHEAP slotheapBlip; /* the blips: PblipNew allocates one; Sw_Construct creates it (0x10C0-byte slots), PostSwLoad primes it */
     /* 0x40A0 */ SLOTHEAP slotheapBlipSp; /* the sprite data of a blip of mode 2: PblipNew allocates it, Sw_Construct creates it (0x560-byte slots) */
     /* 0x40B8 */ SLOTHEAP slotheapPcmd; /* PcmdAllocScript allocates a script command from it (B_003E1548); Sw_Construct: 0x1C-byte slots */
-    /* 0x40D0 */ SLOTHEAP slotheapSeqnode; /* the sequence nodes of AddJsgContext_file (allocated and freed, B_003E1560); Sw_Construct: 0xF0-byte slots */
+    /* 0x40D0 */ SLOTHEAP slotheapSeqnode; /* the sequence nodes of AddJsgContext_file (allocated and freed, g_sw_slotheapSeqnode); Sw_Construct: 0xF0-byte slots */
     /* 0x40E8 */ SLOTHEAP slotheapXa; /* the XA records: PxaAllocSw, FreeSwXaList; Sw_Construct: 0x10-byte slots */
-    /* 0x4100 */ SL slShdframes; /* LoadShadersFromBrx appends each SHDFRAMES, PshdframesOrFirst and PshdframesFromOid walk them (B_003E1590);
+    /* 0x4100 */ SL slShdframes; /* LoadShadersFromBrx appends each SHDFRAMES, PshdframesOrFirst and PshdframesFromOid walk them (g_sw_slShdframes);
                                    Sw_Construct: InitSl ibSle 0x18 */
-    /* 0x410C */ SL slSaa; /* the SAAs: new_1ed1a8_1ed7a8 appends and prepends, PsaaFromOid and UpdateSaas walk them (B_003E159C);
+    /* 0x410C */ SL slSaa; /* the SAAs: new_1ed1a8_1ed7a8 appends and prepends, PsaaFromOid and UpdateSaas walk them (g_sw_slSaa);
                              Sw_Construct: InitSl ibSle 0x40 */
     /* 0x4118 */ SLOTHEAP slotheapWkr; /* ExpireSwWkrs */
     /* 0x4130 */ DL dlWkr; /* ExpireSwWkrs */
@@ -339,7 +339,7 @@ struct SW : BASIC {
     u8 unknown_0x4568[0x8];
     /* 0x4570 */ u8 setLightsGlobal[0x20];  /* UpdateSwLightSets clears it before it re-adds the lights */
     /* 0x4590 */ u32 grfLightSlotFree[8];   /* RemoveLightFromSw sets the bit of a freed light slot */
-    /* 0x45B0 */ DL dlObstacleGroup; /* the obstacle groups: Obstacle_Init_file appends each (B_003E1A40); Sw_Construct: InitDl ibDle 0x1D0 */
+    /* 0x45B0 */ DL dlObstacleGroup; /* the obstacle groups: Obstacle_Init_file appends each (g_sw_dlObstacleGroup); Sw_Construct: InitDl ibDle 0x1D0 */
     /* 0x45BC */ DL dlObstacle; /* the obstacles: Obstacle_Init_file appends, finds, removes and empties them (g_sw_dlObstacle); Sw_Construct: InitDl ibDle 0x1E0 */
     /* 0x45C8 */ struct LO *ploPathzoneDefault; /* PostSwPzgraphLoad creates the default pathzone (PloNew class 0x11) and keeps it here until the graph exists;
                                                   CPathZone_LoadFromBrx stores the zone of kind 0x2CA */
@@ -348,7 +348,7 @@ struct SW : BASIC {
     u8 unknown_0x45DC[0x4];
     /* 0x45E0 */ f32 field_0x45E0[2]; /* Sw_Construct: D_002C3E6C and D_002C3E68 */
     /* 0x45E8 */ ROGWINDOW arogwindow[2]; /* AllocSwBuffers fills each with InitRogWindow and a fresh ZPR; DrawRogWindow0, DrawRogWindow1,
-                                            RtAlo_Show and func_001BEE10 read them (B_003E1A78, include/rogwindow.h) */
+                                            RtAlo_Show and func_001BEE10 read them (g_sw_arogwindow, include/rogwindow.h) */
     /* 0x4638 */ void *ppool; /* func_0013CF38; func_00210940 sets it (PloFindSwObject_thunk, object 0x620) */
     /* 0x463C */ u32 oidNext; /* reader: PostCrfodbLoad hands out the next object id from it (certain: read through the global) */
     /* 0x4640 */ s32 field_0x4640; /* func_00210BE0, func_00211EC0 test it; LoadSwStringsFromBrx stores the string count */

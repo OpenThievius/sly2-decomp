@@ -19,8 +19,8 @@ extern DL g_sw_dlTarget;
 extern SW g_sw;
 #define g_sw_dlTarget (g_sw.dlTarget)
 #endif
-extern float D_002C0984;
-extern float D_002C0988;
+extern float g_uMurrayThrowRangeScale;
+extern float g_radMurrayThrowOffMax;
 
 static const float THROW_DISTANCE_MIN = 150.0f;
 static const float THROW_HEIGHT_MAX = 500.0f;
@@ -41,7 +41,7 @@ extern "C" void ChooseMurrayThrowTarget(MURRAY *pmurray)
 {
     CListWalk walk(&g_sw_dlTarget);
     TGTLOBASE *ptargetBest = 0;
-    float distanceBest = pmurray->field_0x1410 * D_002C0984;
+    float distanceBest = pmurray->field_0x1410 * g_uMurrayThrowRangeScale;
     for (TGTLOBASE *ptarget = (TGTLOBASE *)g_sw_dlTarget.head; ptarget; ptarget = (TGTLOBASE *)ptarget->dleList.next) {
         if ((ptarget->grf & 0x10000) == 0)
             continue;
@@ -58,7 +58,7 @@ extern "C" void ChooseMurrayThrowTarget(MURRAY *pmurray)
             continue;
         float radTarget = atan2f(LaneYInGeneralRegister(offset), LaneXMoved(offset));
         float radOff = RadNormalize(radTarget - RadYawSo(pmurray));
-        if (D_002C0988 < __builtin_fabsf(radOff))
+        if (g_radMurrayThrowOffMax < __builtin_fabsf(radOff))
             continue;
         ptargetBest = ptarget;
         distanceBest = distance;

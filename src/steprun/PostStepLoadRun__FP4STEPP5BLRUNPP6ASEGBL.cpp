@@ -13,7 +13,7 @@ struct SO;
 ASEGCHN *PchnFindAseg(ASEG *paseg, SO *pso, int dof, int fStripOnly);
 void EnsureAsegBlendDynamic(ALO *paloRoot, int cbBl, int cbl, void *abl, int cmrsgc, const int *aibMrsg, const int *acmrsg, ASEGBL **ppasegbl);
 void ReblendAsegbl(ASEGBL *);
-extern char D_002C3DC0[], D_002C3DC8[], D_002C3DD0[], D_002C3DD8[];
+extern char g_aoidBlrunA[], g_aoidBlrunB[], D_002C3DD0[], D_002C3DD8[];
 }
 
 /* Once the first run has its aseg, builds the blend of the two and sets the section that times each channel: the second for transform
@@ -22,8 +22,8 @@ void PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL(RUNBLEND *prun)
 {
     if (prun->abl[0].paseg == 0)
         return;
-    FillBlAmrsg__FiiPviiP3OID(sizeof(BLRUN), 2, prun->abl, 0x20, 2, D_002C3DC0);
-    FillBlAmrsg__FiiPviiP3OID(sizeof(BLRUN), 2, prun->abl, 0x30, 2, D_002C3DC8);
+    FillBlAmrsg__FiiPviiP3OID(sizeof(BLRUN), 2, prun->abl, 0x20, 2, g_aoidBlrunA);
+    FillBlAmrsg__FiiPviiP3OID(sizeof(BLRUN), 2, prun->abl, 0x30, 2, g_aoidBlrunB);
     for (u32 ibl = 0; ibl < 2; ibl++) {
         BLRUN *pbl = &prun->abl[ibl];
         ASEG *paseg = pbl->paseg;

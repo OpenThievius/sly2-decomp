@@ -40,7 +40,7 @@ s32 sceGsResetPath();
 void InitDmaChannels(void) {
     sceDmaReset(1);
     sceGsResetPath();
-    B_002DE590 = sceDmaGetChan(DMA_CHANNEL_VIF0);
+    g_pdmachanVif0 = sceDmaGetChan(DMA_CHANNEL_VIF0);
     g_2de594 = sceDmaGetChan(DMA_CHANNEL_VIF1);
     g_2de598 = sceDmaGetChan(DMA_CHANNEL_GIF);
     g_2de59c = sceDmaGetChan(DMA_CHANNEL_FROM_SPR);

@@ -13,4 +13,4 @@ void UpdateCameraZoneState();
 extern const PMF D_002A96E8 = {0, 0, {0}};
 
 // data-ok: typed from UpdateCameraZone (a pointer to member function, non-virtual, UpdateCameraZoneState), retail's bytes at 0X2A96F0
-extern const PMF D_002A96F0 = {0, -1, {UpdateCameraZoneState}};
+extern const PMF g_pmfUpdateCameraZoneState = {0, -1, {UpdateCameraZoneState}};

@@ -216,9 +216,9 @@ struct DL;
 extern "C" void AppendDlEntry(DL *pdl, void *pv);
 
 #ifdef __mips__
-extern "C" char B_003E11C4[];
+extern "C" char g_sw_dlOxaDirty[];
 #else
-#define B_003E11C4 ((char *)&g_sw.dlOxaDirty)
+#define g_sw_dlOxaDirty ((char *)&g_sw.dlOxaDirty)
 #endif
 
 void AdvanceLaserBeams(LASER *plaser)
@@ -241,7 +241,7 @@ void AdvanceLaserBeams(LASER *plaser)
             pseg->s = pkey->a + pkey->b * pkey->t + pkey->c * pkey->t * pkey->t * 0.5f;
             if ((plaser->poxa->grf & 2) == 0) {
                 plaser->poxa->grf |= 2;
-                AppendDlEntry((DL *)B_003E11C4, plaser->poxa);
+                AppendDlEntry((DL *)g_sw_dlOxaDirty, plaser->poxa);
             }
             fActive = 1;
         }

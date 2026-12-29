@@ -26,7 +26,7 @@ struct VARB {
 extern "C" {
 void VarbPtr_Assign(VARB **ppvarb, VARB *pvarb);
 void VarbPtr_Destructor(VARB **ppvarb, int grf);
-void RelinkSidebagNode(SIDEBAG *psidebag); /* moves it to the head of the list B_002DD2CC */
+void RelinkSidebagNode(SIDEBAG *psidebag); /* moves it to the head of the list g_psidebagRoot */
 }
 #endif
 

@@ -2,7 +2,7 @@
 #include "cref.h"
 #include "splicebuiltins.h"
 extern "C" CRef *SetF32__4CReff(CRef *, float);
-extern float (*D_002BBB70[])(float);
+extern float (*g_apfnScriptMath[])(float);
 
 // Calls a one-float math function of the table on an int or a float value and returns its result as a float.
 CRef CallScriptMathFunction(CRef *argument, UFOK function)
@@ -15,6 +15,6 @@ CRef CallScriptMathFunction(CRef *argument, UFOK function)
     } else {
         value = (float)argument->m_tag.m_n;
     }
-    SetF32__4CReff(&result, D_002BBB70[function](value));
+    SetF32__4CReff(&result, g_apfnScriptMath[function](value));
     return result;
 }

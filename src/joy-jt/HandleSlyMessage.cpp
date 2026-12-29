@@ -31,7 +31,7 @@ void GoalAnimLeap_SetState(int, int);
 struct HITFX *SpawnSwHitFx(SW *sw, int kind, QW pos, LO *arg);
 void SetGadgetSlotLo(SLY *, GADGETSLOT *, int);
 extern SW g_sw[];
-extern char D_002BF2A0[];
+extern char g_axffilterSlyMessage[];
 extern char D_002BF2B8[];
 }
 
@@ -72,7 +72,7 @@ extern "C" void HandleSlyMessage(SLY *psly, int msg, void *pv)
                 DemoteAsegaXfAct(psly->pasegaJtcs, psly, psly->field_0x10B8);
                 break;
             case 0x16F:
-                DemoteAsegaXfActs(psly->pasegaJtcs, psly, 3, D_002BF2A0);
+                DemoteAsegaXfActs(psly->pasegaJtcs, psly, 3, g_axffilterSlyMessage);
                 break;
             case 0x170:
                 DemoteAsegaXfActs(psly->pasegaJtcs, psly, 3, D_002BF2B8);

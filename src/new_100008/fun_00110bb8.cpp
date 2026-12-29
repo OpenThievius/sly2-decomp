@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "factory.h"
 
-extern "C" char D_002D6E08[];
+extern "C" char g_vtableClonePool[];
 
 extern "C" void *func_00110BB8(void)
 {
     NEWBASIC *pobject = (NEWBASIC *)__builtin_new(0x100);
-    pobject->pvtbl = D_002D6E08;
+    pobject->pvtbl = g_vtableClonePool;
     pobject->field_0x0 = 0;
     pobject->psidebag = 0;
     return pobject;

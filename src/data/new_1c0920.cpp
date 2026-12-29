@@ -3,7 +3,7 @@
 // listed in config/us/data_files.tsv (link_image.py links it at its address and checks the bytes).
 
 // data-ok: retail's bytes at 0X2C0CB0
-unsigned int D_002C0CB0[12] = {0x300, 0x2b2, 0x168, 0x302, 0x2b3, 0x15c, 0x302, 0x2b4, 0x160, 0x300, 0x2b5, 0x164};
+unsigned int g_asopropertyPrizeSpewer[12] = {0x300, 0x2b2, 0x168, 0x302, 0x2b3, 0x15c, 0x302, 0x2b4, 0x160, 0x300, 0x2b5, 0x164};
 
 // data-ok: retail's bytes at 0X2C0CE0
 float D_002C0CE0[2] = {0.75f, 1.2f};

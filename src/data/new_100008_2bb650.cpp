@@ -6,4 +6,4 @@ extern char g_aclassinfo[];
 extern "C" void NewDirAnim();
 
 // data-ok: retail's bytes at 0X2BB650
-void *D_002BB650[5] = {(void *)g_aclassinfo, (void *)146, (void *)147, (void *)64, (void *)NewDirAnim};
+void *g_classinfoDirAnim[5] = {(void *)g_aclassinfo, (void *)146, (void *)147, (void *)64, (void *)NewDirAnim};

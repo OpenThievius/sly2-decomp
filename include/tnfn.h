@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* TNFN, a camera step of a tunnel, 0x90 bytes (TN::pstep is an array of them, tn.h; ActivateFollowCameraController picks the one of the class
-   that fits the focus, and D_002C4120 serves without a tunnel): how the camera's place follows the focus's offset in the tunnel. The name is in
+   that fits the focus, and g_tnfnDefault serves without a tunnel): how the camera's place follows the focus's offset in the tunnel. The name is in
    retail's mangled GetTnfnNose__FP4TNFNP6CPDEFIP6VECTORP2TN, the field names are ours.
-   Its curves are CLQs in the 16-byte form CalculateTnPos steps through and D_002C41F0 (a curve, its range at 0x10) has; clq.h declares the 12
+   Its curves are CLQs in the 16-byte form CalculateTnPos steps through and g_clqCameraPanAuto (a curve, its range at 0x10) has; clq.h declares the 12
    bytes that are read, so a source includes one or the other. C and C++. */
 #ifndef SLY2_TNFN_H
 #define SLY2_TNFN_H

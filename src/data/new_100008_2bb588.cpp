@@ -6,4 +6,4 @@ extern char g_aclassinfo[];
 extern "C" void NewSma();
 
 // data-ok: retail's bytes at 0X2BB588
-void *D_002BB588[5] = {(void *)g_aclassinfo, (void *)136, (void *)137, (void *)80, (void *)NewSma};
+void *g_classinfoSma[5] = {(void *)g_aclassinfo, (void *)136, (void *)137, (void *)80, (void *)NewSma};

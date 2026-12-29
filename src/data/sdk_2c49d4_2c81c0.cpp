@@ -6,7 +6,7 @@
 unsigned int D_002C81C0[64] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2C82C0
-unsigned int D_002C82C0[10] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+unsigned int g_clientdataCdScmd[10] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2C82E8
 unsigned int D_002C82E8 = 34;

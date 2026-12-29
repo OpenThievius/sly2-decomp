@@ -16,7 +16,7 @@ void WarpZapToSafePoint();
 extern const PMF D_002A6768 = {0, 0, {0}};
 
 // data-ok: typed from ZapTakeDamage (a pointer to member function, non-virtual, UpdateUbgSgs__FP3UBG), retail's bytes at 0X2A6770
-extern const PMF D_002A6770 = {0, -1, {UpdateUbgSgs__FP3UBG}};
+extern const PMF g_pmfUpdateUbgSgs = {0, -1, {UpdateUbgSgs__FP3UBG}};
 
 // data-ok: typed from ZapTakeDamage (a pointer to member function, non-virtual, ZapBeginFallRecovery), retail's bytes at 0X2A6778
 extern const PMF D_002A6778 = {0, -1, {ZapBeginFallRecovery}};
@@ -25,4 +25,4 @@ extern const PMF D_002A6778 = {0, -1, {ZapBeginFallRecovery}};
 extern const PMF D_002A6780 = {0, -1, {ZapFinishReaction}};
 
 // data-ok: typed from ZapTakeDamage (a pointer to member function, non-virtual, WarpZapToSafePoint), retail's bytes at 0X2A6788
-extern const PMF D_002A6788 = {0, -1, {WarpZapToSafePoint}};
+extern const PMF g_pmfWarpZapToSafePoint = {0, -1, {WarpZapToSafePoint}};

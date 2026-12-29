@@ -9,8 +9,8 @@
 #include "util_splice_bif_api.h"
 #include "hitfx.h"
 extern SW g_sw;
-extern int D_002C4368[];
-extern float D_002C4338[];
+extern int g_acpointBurstRing[];
+extern float g_aradBurstElevation[];
 extern "C" {
 void IntersectSwBoundingSphere(SW *, QW, void *, void *, float, int *, GEOM ***);
 QW ComputeDirectionFromAngles(float, float, float);
@@ -30,8 +30,8 @@ extern "C" void ExplodeGadgetBurst(GADGETOBJ *pgadget, int grftak, int damage, Q
     IntersectSwBoundingSphere(&g_sw, origin, (void *)FFilterOxaBasic, pgadget->poxa, radius, &cgeom, &ageom);
     int cwkr = 0;
     for (unsigned int iring = 0; iring < 11; iring++) {
-        for (int ipoint = 0; ipoint < D_002C4368[iring]; ipoint++) {
-            QW offset = ComputeDirectionFromAngles(2.0f * (float)ipoint * 3.1415927f / (float)D_002C4368[iring], D_002C4338[iring], radius);
+        for (int ipoint = 0; ipoint < g_acpointBurstRing[iring]; ipoint++) {
+            QW offset = ComputeDirectionFromAngles(2.0f * (float)ipoint * 3.1415927f / (float)g_acpointBurstRing[iring], g_aradBurstElevation[iring], radius);
             QW pos = VectorAdd(origin, offset);
             AddGadgetBurstWkr(pgadget, grftak, damage, origin, pos, cgeom, ageom, 0x20, &cwkr, awkr);
         }

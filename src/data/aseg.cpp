@@ -10,4 +10,4 @@ extern "C" void SendAsegaMessage();
 extern "C" void func_00114270();
 
 // data-ok: retail's bytes at 0X2CAF48
-void *D_002CAF48[16] = {0, 0, 0, (void *)Asega_AddRef, 0, (void *)Asega_Release, 0, (void *)PostScriptMessage, 0, (void *)SendAsegaMessage, 0, (void *)HandleLoMessage, 0, (void *)func_00114270, 0, 0};
+void *g_vtableAsega[16] = {0, 0, 0, (void *)Asega_AddRef, 0, (void *)Asega_Release, 0, (void *)PostScriptMessage, 0, (void *)SendAsegaMessage, 0, (void *)HandleLoMessage, 0, (void *)func_00114270, 0, 0};

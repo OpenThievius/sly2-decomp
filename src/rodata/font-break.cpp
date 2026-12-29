@@ -6,7 +6,7 @@ extern "C" void BindTextBinocReadout();
 extern "C" void BindTextCounts();
 extern "C" void BindTextMarquee();
 extern "C" void BindTextMenuRow();
-extern char D_002C3EC0[];
+extern char g_achzJobTaskCount[];
 extern char D_002C3EF0[];
 extern char D_002C3F20[];
 extern char D_002C3F50[];
@@ -156,7 +156,7 @@ extern void *const D_002A8D70[4] = {(void *)0x2ed, (void *)BindTextBlotString, (
 extern void *const D_002A8D80[4] = {(void *)0x2ee, (void *)BindTextBlotString, (void *)9, 0};
 
 // data-ok: retail's bytes at 0X2A8D90
-extern void *const D_002A8D90[4] = {(void *)0x2ff, (void *)func_00210EB0, (void *)D_002C3EC0, 0};
+extern void *const D_002A8D90[4] = {(void *)0x2ff, (void *)func_00210EB0, (void *)g_achzJobTaskCount, 0};
 
 // data-ok: retail's bytes at 0X2A8DA0
 extern void *const D_002A8DA0[4] = {(void *)0x300, (void *)func_00210EB0, (void *)D_002C3EF0, 0};

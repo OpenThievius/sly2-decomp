@@ -12,19 +12,19 @@ extern "C" {
 struct Gc;
 void CGc_Collect(Gc *gc);
 GNODE *InitSidebagNode(GNODE *pnode);
-extern void *B_00452138[];
-extern unsigned B_002DD2C4;
+extern void *g_apchunkSidebag[];
+extern unsigned g_cchunkSidebag;
 extern char g_2dd598;
 void *PsidebagNew(void)
 {
     if (!g_slotheapSidebag.pslotFree) {
-        if (!g_sw.fRootFrame || B_002DD2C4 >= CCHUNK_BEFORE_COLLECT)
+        if (!g_sw.fRootFrame || g_cchunkSidebag >= CCHUNK_BEFORE_COLLECT)
             CGc_Collect((Gc *)&g_2dd598);
         if (!g_slotheapSidebag.pslotFree) {
             void *chunk = PvAllocSlotheapImpl(&g_slotheapSidebag);
-            if (B_002DD2C4)
+            if (g_cchunkSidebag)
                 FreeSlotheapPv(&g_slotheapSidebag, chunk);
-            B_00452138[B_002DD2C4++] = chunk;
+            g_apchunkSidebag[g_cchunkSidebag++] = chunk;
         }
     }
     SIDEBAG *psidebag = (SIDEBAG *)PvAllocSlotheapImpl(&g_slotheapSidebag);

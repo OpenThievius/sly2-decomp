@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "classinfo.h"
 
-extern CLASSINFO D_002BAF20;
+extern CLASSINFO g_classinfoMurray;
 
 CLASSINFO *PclassinfoMurray(void) {
-    return &D_002BAF20;
+    return &g_classinfoMurray;
 }

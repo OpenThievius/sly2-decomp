@@ -46,7 +46,7 @@ extern "C" void Swarm_AbsorbTouch(SWARM *pswarm, void *plo)
 }
 
 extern "C" {
-extern int D_002BE8AC;
+extern int g_hpSwarmRider;
 void Swarm_AddGroup(SWARM *self, int oid, int total, int cBandMax, float gap) {
     unsigned index = self->cgroup;
     if (index < 4) {
@@ -57,7 +57,7 @@ void Swarm_AddGroup(SWARM *self, int oid, int total, int cBandMax, float gap) {
         group->cBandMax = cBandMax;
         group->gap = gap;
         group->timer = -1.0f;
-        group->hpRider = D_002BE8AC;
+        group->hpRider = g_hpSwarmRider;
     }
 }
 }

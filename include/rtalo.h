@@ -21,6 +21,6 @@ struct RTALO : LO {
     /* 0x11C */ f32 radFov;           /* RenderRogWindow takes the tangent of half of it */
     /* 0x120 */ f32 sNear;            /* RenderRogWindow: the projection's near and far distances */
     /* 0x124 */ f32 sFar;
-    /* 0x128 */ ROGWINDOW *pwindow; /* the window it sits in, an element of B_003E1A78: func_001BEE10 indexes a table with its position, RtAlo_RenderGlobsets tests it */
+    /* 0x128 */ ROGWINDOW *pwindow; /* the window it sits in, an element of g_sw_arogwindow: func_001BEE10 indexes a table with its position, RtAlo_RenderGlobsets tests it */
 };
 #endif

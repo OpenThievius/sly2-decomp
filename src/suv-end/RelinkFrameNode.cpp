@@ -8,11 +8,11 @@ struct FRAMENODE {
 extern "C" {
 void LinkFrameNode(FRAMENODE *, unsigned *);
 void UnlinkFrameNode(FRAMENODE *);
-extern unsigned B_002DD2AC;
+extern unsigned g_pframeRoot;
 
 void RelinkFrameNode(FRAMENODE *pnode) {
     UnlinkFrameNode(pnode);
-    LinkFrameNode(pnode, &B_002DD2AC);
+    LinkFrameNode(pnode, &g_pframeRoot);
     pnode->links |= 0x8000;
 }
 }

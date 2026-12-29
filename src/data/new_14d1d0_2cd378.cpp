@@ -11,4 +11,4 @@ extern "C" void SetCplcy();
 extern "C" void UpdateCplookat();
 
 // data-ok: retail's bytes at 0X2CD378
-void *D_002CD378[18] = {0, 0, 0, (void *)CPLCY_Destruct, 0, (void *)ActivateCplookat, 0, (void *)DeactivateCplcy, 0, (void *)SetCplcy, 0, (void *)RevokeCplcy, 0, (void *)UpdateCplookat, 0, (void *)ResetCplcy, 0, 0};
+void *g_vtableCplookat[18] = {0, 0, 0, (void *)CPLCY_Destruct, 0, (void *)ActivateCplookat, 0, (void *)DeactivateCplcy, 0, (void *)SetCplcy, 0, (void *)RevokeCplcy, 0, (void *)UpdateCplookat, 0, (void *)ResetCplcy, 0, 0};

@@ -12,7 +12,7 @@
 extern "C" {
 void AdjustSoNewXp(struct SO *pso, struct XP *pxp, int ixpd);
 void PxpAdd(SW *, GEOM *, GEOM *, QW, QW, float, int, int, int, XP **);
-extern float D_002C3C60[];
+extern float g_agSign[];
 extern float D_002C3C90;
 extern QW g_2a2da0;
 extern SW g_sw;
@@ -57,7 +57,7 @@ extern "C" void AdjustStepNewXp(STEP *pstep, XP *pxp, int iside)
         return;
     }
     if (pxp->kind == 3 || (iside == 1 && (pxp->kind == 1 || pxp->kind == 4 || pxp->kind == 5 || pxp->kind == 6))) {
-        float sign = D_002C3C60[iside];
+        float sign = g_agSign[iside];
         if (sign * pxp->vecNormal.z > 0.0f) {
             VECTOR direction, delta, point;
             *(QW *)&direction = VectorScaleX(pxp->normal, VectorHolderFromFloat(sign).m_q);

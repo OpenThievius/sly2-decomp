@@ -45,6 +45,6 @@ struct HITFX {
     /* 0x4C */ f32 tStart;      /* HitFx_CheckExpiry, HitFx_GIntensity */
     u8 unknown_0x50[0x4];
     /* 0x54 */ s32 level;       /* FCanGuardSenseStimulus compares it with the guard's field_0xE68, PhitfxChooseForGuard tests 4 */
-    /* 0x58 */ struct HITFX *pnext; /* PhitfxChooseForGuard walks the live list (B_003E148C) through it */
+    /* 0x58 */ struct HITFX *pnext; /* PhitfxChooseForGuard walks the live list (g_sw_dlHitfx) through it */
 };
 #endif

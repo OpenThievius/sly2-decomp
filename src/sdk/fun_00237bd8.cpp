@@ -22,14 +22,14 @@ int SignalSema(int id);
 int func_002375E0(SifRpcClient *client, int a1, int a2, TwoPointers *a3, int a4, char *a5, int a6, int a7, int a8, int a9);
 extern StdioCallback B_0044BE00;
 extern char B_0044BDC0[];
-extern SifRpcClient B_0044BD80;
-extern FILESLOT B_0044BB80[0x20];
+extern SifRpcClient g_clientdataFs;
+extern FILESLOT g_afileslot[0x20];
 extern char B_0044B300[];
-extern char B_0044B2C0[];
+extern char g_abFsReply[];
 extern TwoPointers B_0044A640;
 extern UnalignedWord B_0044BDA8;
 extern int D_002C4A88;
-extern int D_002C4A7C;
+extern int g_fSceFsInitialized;
 extern int D_002C4A80;
 
 /* Starts the stdio file service: installs the two SIF command handlers, binds the IOP's file server (0x80000001), clears the 32 file entries under
@@ -48,7 +48,7 @@ int func_00237BD8()
         EIntr();
     }
     for (;;) {
-        client = &B_0044BD80;
+        client = &g_clientdataFs;
         if (sceSifBindRpc(client, 0x80000001, 0) < 0) {
             return -0x16;
         }
@@ -60,19 +60,19 @@ int func_00237BD8()
     }
     func_002374E0();
     WaitSema(D_002C4A88);
-    for (FILESLOT *entry = B_0044BB80; entry < B_0044BB80 + 0x20; entry++) {
+    for (FILESLOT *entry = g_afileslot; entry < g_afileslot + 0x20; entry++) {
         entry->state = 0;
     }
     SignalSema(D_002C4A88);
     B_0044A640.first = B_0044B300;
     B_0044A640.second = B_0044B300 + 0x440;
-    if (func_002375E0(&B_0044BD80, 0xFF, 0, &B_0044A640, 8, B_0044B2C0, 8, 0, 0, 0) < 0) {
+    if (func_002375E0(&g_clientdataFs, 0xFF, 0, &B_0044A640, 8, g_abFsReply, 8, 0, 0, 0) < 0) {
         return 0xFFFEFFFF;
     }
-    B_0044BDA8 = *(UnalignedWord *)((u32)B_0044B2C0 | 0x20000000);
-    UnalignedWord word = *(UnalignedWord *)(((u32)B_0044B2C0 + 4) | 0x20000000);
+    B_0044BDA8 = *(UnalignedWord *)((u32)g_abFsReply | 0x20000000);
+    UnalignedWord word = *(UnalignedWord *)(((u32)g_abFsReply + 4) | 0x20000000);
     D_002C4A80 = word.value == 2;
-    D_002C4A7C = 1;
+    g_fSceFsInitialized = 1;
     return 0;
 }
 }

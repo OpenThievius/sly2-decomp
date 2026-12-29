@@ -11,4 +11,4 @@ extern "C" void bevy_classes_k30_cam_activate();
 extern "C" void bevy_classes_k30_cam_deactivate();
 
 // data-ok: retail's bytes at 0X2CAB90
-void *D_002CAB90[18] = {0, 0, 0, (void *)CPLCY_Destruct, 0, (void *)bevy_classes_k30_cam_activate, 0, (void *)bevy_classes_k30_cam_deactivate, 0, (void *)SetCplcy, 0, (void *)RevokeCplcy, 0, (void *)CplcyCamobj_Update, 0, (void *)ResetCplcy, 0, 0};
+void *g_vtableCplcyCamobj[18] = {0, 0, 0, (void *)CPLCY_Destruct, 0, (void *)bevy_classes_k30_cam_activate, 0, (void *)bevy_classes_k30_cam_deactivate, 0, (void *)SetCplcy, 0, (void *)RevokeCplcy, 0, (void *)CplcyCamobj_Update, 0, (void *)ResetCplcy, 0, 0};

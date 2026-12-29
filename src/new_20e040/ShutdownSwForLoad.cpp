@@ -21,8 +21,8 @@ extern "C" CM g_cm;
 extern "C" SNDSYSTEM g_sndsystem;
 struct STEPGUARD;
 extern "C" STEPGUARD *B_002DD648;
-extern "C" int g_prhythm, g_2dfb80, g_grfPadSelect, B_003E1C40, B_003E1C44, B_003E1C48, B_003E1C4C, B_003E1C50, B_003DD48C;
-extern "C" void *g_2e1e40, *g_2f7900, *g_2dd5bc, *B_003D4A54;
+extern "C" int g_prhythm, g_2dfb80, g_grfPadSelect, g_alevelid, g_aiepisodeLevel, B_003E1C48, g_alevellist, g_alevelidEpisode, B_003DD48C;
+extern "C" void *g_2e1e40, *g_2f7900, *g_2dd5bc, *g_phubActive;
 extern "C" void ShutdownSwForLoad(SW *sw)
 {
     bevy_camera_follow_activity((JOBMGR *)g_jobmgr, 1, 0);
@@ -42,15 +42,15 @@ extern "C" void ShutdownSwForLoad(SW *sw)
     g_2f7900 = 0;
     g_2dd5bc = 0;
     B_002DD648 = 0;
-    B_003D4A54 = 0;
+    g_phubActive = 0;
     g_prhythm = 0;
     g_2dfb80 = 0;
     g_grfPadSelect = 0;
-    B_003E1C40 = 0;
-    B_003E1C44 = 0;
+    g_alevelid = 0;
+    g_aiepisodeLevel = 0;
     B_003E1C48 = 0;
-    B_003E1C4C = 0;
-    B_003E1C50 = 0;
+    g_alevellist = 0;
+    g_alevelidEpisode = 0;
     B_003DD48C = 0;
     FreeSw();
 }

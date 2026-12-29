@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "timedcall.h"
 extern "C" {
-extern CPair *B_002DD280;
-extern CPair *B_002DD288;
-extern CPair *B_002DD28C;
-extern CPair *B_00452098[];
+extern CPair *g_ppairFirst;
+extern CPair *g_ppairMark;
+extern CPair *g_ppairRoot;
+extern CPair *g_apchunkPair[];
 
 void UnlinkPairNode(CPair *node) {
     CPair *prev;
@@ -14,22 +14,22 @@ void UnlinkPairNode(CPair *node) {
     if (prevIndex == 0 && prevPool == 0)
         prev = 0;
     else
-        prev = B_00452098[prevPool] + prevIndex;
+        prev = g_apchunkPair[prevPool] + prevIndex;
     unsigned nextIndex = node->links.nextIndex;
     unsigned nextPool = node->links.nextChunk;
     if (nextIndex == 0 && nextPool == 0)
         next = 0;
     else
-        next = B_00452098[nextPool] + nextIndex;
-    if (node == B_002DD288)
-        B_002DD288 = next;
+        next = g_apchunkPair[nextPool] + nextIndex;
+    if (node == g_ppairMark)
+        g_ppairMark = next;
     if (prev) {
         prev->links.nextIndex = node->links.nextIndex;
         prev->links.nextChunk = node->links.nextChunk;
-    } else if (node == B_002DD280) {
-        B_002DD280 = next;
-    } else if (node == B_002DD28C) {
-        B_002DD28C = next;
+    } else if (node == g_ppairFirst) {
+        g_ppairFirst = next;
+    } else if (node == g_ppairRoot) {
+        g_ppairRoot = next;
     }
     if (next) {
         next->links.prevIndex = node->links.prevIndex;

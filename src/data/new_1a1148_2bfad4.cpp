@@ -3,4 +3,4 @@
 // listed in config/us/data_files.tsv (link_image.py links it at its address and checks the bytes).
 
 // data-ok: retail's bytes at 0X2BFAD4
-float D_002BFAD4[3] = {1.2e+03f, 0.0f, 0.0f};
+float g_svZapKnockMax[3] = {1.2e+03f, 0.0f, 0.0f};

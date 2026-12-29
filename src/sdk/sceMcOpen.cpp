@@ -5,32 +5,32 @@ int SignalSema(int);
 char *func_00233638(char *, const char *, int);
 void SignalMemcardEnd(void *);
 int sceSifCallRpc(void *, int, int, void *, int, void *, int, void *, void *);
-extern MCCLIENT B_00450880;
-extern MCCOMMAND B_00450930;
-extern int B_00451E40[];
-extern int D_002C8350;
-extern int D_002C8354;
+extern MCCLIENT g_clientdataMc;
+extern MCCOMMAND g_mcgetdirrequest;
+extern int g_abMcReply[];
+extern int g_mcFunctionCurrent;
+extern int g_idSemaMc;
 int sceMcOpen(int port, int slot, const char *name, int flags) {
-    if (B_00450880.server == 0) {
+    if (g_clientdataMc.server == 0) {
         return -0x64;
     }
-    if (PollSema(D_002C8354) < 0) {
+    if (PollSema(g_idSemaMc) < 0) {
         return -0xC8;
     }
     if (name == 0 || *name == 0) {
-        SignalSema(D_002C8354);
+        SignalSema(g_idSemaMc);
         return -0xD2;
     }
-    func_00233638(B_00450930.name, name, 0x3FF);
-    B_00450930.port = port;
-    B_00450930.flags = flags;
-    B_00450930.slot = slot;
-    B_00450930.name[0x3FF] = 0;
-    if (sceSifCallRpc(&B_00450880, 2, 1, &B_00450930, 0x414, B_00451E40, 4, (void *)SignalMemcardEnd, 0) != 0) {
-        SignalSema(D_002C8354);
+    func_00233638(g_mcgetdirrequest.name, name, 0x3FF);
+    g_mcgetdirrequest.port = port;
+    g_mcgetdirrequest.flags = flags;
+    g_mcgetdirrequest.slot = slot;
+    g_mcgetdirrequest.name[0x3FF] = 0;
+    if (sceSifCallRpc(&g_clientdataMc, 2, 1, &g_mcgetdirrequest, 0x414, g_abMcReply, 4, (void *)SignalMemcardEnd, 0) != 0) {
+        SignalSema(g_idSemaMc);
         return -0x5B;
     }
-    D_002C8350 = 2;
+    g_mcFunctionCurrent = 2;
     return 0;
 }
 }

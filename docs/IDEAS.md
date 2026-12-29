@@ -309,7 +309,7 @@ not "the idea is wrong". Reports and variants: `work/scratch/c9/ideas/S1..S6`, `
 - **2026-11-29, c12 wave 3 (VU class family; nothing landed):** two more shared forms. `VectorHolderFromFloat` (a `VectorFromFloat` whose quadword is a struct member, next to `LaneXMoved`
   in vu0inline.h) takes MarkSoContactsSphereSphere (0x1A9C40) from 14 to 0 and, written for the four blend scales, MarkSoContactsBspBsp (0x1A8B50) from 52 to 15: a named `VU_SCALE` union local gives
   user-variable stores that sched1 places right after each use (short lives, wrong vf numbers), the holder gives non-user `/i mem/f` stores to one shared slot placed late (retail's lives and registers).
-  `LaneXMoved` also took GoalPartnerAttackSly_Update (0x1467A0, a reload-rotation wall) and SetJtZapState (0x1A0B40, a VU-register wall, plus a misnamed `D_FLT_002BFA20` for the defined `D_002BFA20`) to 0: a sweep of
+  `LaneXMoved` also took GoalPartnerAttackSly_Update (0x1467A0, a reload-rotation wall) and SetJtZapState (0x1A0B40, a VU-register wall, plus a misnamed `D_FLT_002BFA20` for the defined `g_clqZapGlowSpeed`) to 0: a sweep of
   every unmatched draft that reads a lane through `LaneX(` or `FloatFromWord(VectorWordX(` found only those two; `"*r"` variants of LaneZ, LaneZInGeneralRegister and LaneYInGeneralRegister moved nothing.
   A scan of 309 near-miss drafts for `LINK: X = unknown` found only SetJtZapState (a misnamed global) as a quick win; the `.rodata` hits are literal-pool order, not names. 0x118D08 scores 0 but its
   whole file span (0x118668-0x1195E0) holds objects that start 16-aligned (0x118FB0, 0x119090): the assembler's `.align` is relative to the file start (8 mod 16), so the 8 pad bytes after a compiled

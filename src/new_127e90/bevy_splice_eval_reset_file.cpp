@@ -160,18 +160,18 @@ void SweepPairs(void);
 void SweepProcs(void);
 void SweepSidebags(void);
 void SweepMethodNodes(void);
-extern CFrame *B_002DD2AC;
-extern SIDEBAG *B_002DD2CC;
+extern CFrame *g_pframeRoot;
+extern SIDEBAG *g_psidebagRoot;
 #ifdef __mips__
-extern TIMEDCALL *B_003E0E80;
+extern TIMEDCALL *g_sw_ptimedcallFirst;
 #else
-#define B_003E0E80 (*(TIMEDCALL * *)&g_sw.ptimedcallFirst)
+#define g_sw_ptimedcallFirst (*(TIMEDCALL * *)&g_sw.ptimedcallFirst)
 #endif
 extern SLOTHEAP g_slotheapPair_1286E0;
 extern SLOTHEAP g_slotheapFrame_1286E0;
 extern SLOTHEAP g_slotheapProc_1286E0;
-extern CFrame *B_004520E8[];
-extern SIDEBAG *B_00452138[];
+extern CFrame *g_apchunkFrame[];
+extern SIDEBAG *g_apchunkSidebag[];
 extern Gc g_2dd598_1286E0;
 }
 
@@ -190,14 +190,14 @@ static inline CFrame *FrameNodeFromLink(unsigned index, unsigned chunk)
 {
     if (index == 0 && chunk == 0)
         return 0;
-    return B_004520E8[chunk] + index;
+    return g_apchunkFrame[chunk] + index;
 }
 
 static inline SIDEBAG *SidebagNodeFromLink(unsigned index, unsigned chunk)
 {
     if (index == 0 && chunk == 0)
         return 0;
-    return B_00452138[chunk] + index;
+    return g_apchunkSidebag[chunk] + index;
 }
 
 /* one garbage collection: flips the generation, marks everything the roots reach, then sweeps what was not marked */
@@ -218,7 +218,7 @@ extern "C" void CGc_Collect(Gc *gc)
     gc->cpair = 0;
     gc->aproc = (CProc **)PvAllocStack(g_slotheapProc_1286E0.cslotUsed * (int)sizeof(CProc *));
     gc->cproc = 0;
-    for (CFrame *node = B_002DD2AC; node;) {
+    for (CFrame *node = g_pframeRoot; node;) {
         if (node->node.gen != g_2dd598_1286E0.gen) {
             node->node.gen = g_2dd598_1286E0.gen;
             gc->aframe[gc->cframe++] = node;
@@ -226,7 +226,7 @@ extern "C" void CGc_Collect(Gc *gc)
         CFrame *next = FrameNodeFromLink(node->node.nextIndex, node->node.nextChunk);
         node = next;
     }
-    for (SIDEBAG *bag = B_002DD2CC; bag;) {
+    for (SIDEBAG *bag = g_psidebagRoot; bag;) {
         if (bag->node.gen != g_2dd598_1286E0.gen)
             bag->node.gen = g_2dd598_1286E0.gen;
         for (VARB *binding = bag->pvarb; binding; binding = binding->pvarbNext) {
@@ -236,7 +236,7 @@ extern "C" void CGc_Collect(Gc *gc)
         SIDEBAG *next = SidebagNodeFromLink(bag->node.nextIndex, bag->node.nextChunk);
         bag = next;
     }
-    for (TIMEDCALL *call = B_003E0E80; call; call = call->pnext) {
+    for (TIMEDCALL *call = g_sw_ptimedcallFirst; call; call = call->pnext) {
         CPair *target = call->ppair;
         if (((GNODE *)target)->gen != g_2dd598_1286E0.gen) {
             ((GNODE *)target)->gen = g_2dd598_1286E0.gen;

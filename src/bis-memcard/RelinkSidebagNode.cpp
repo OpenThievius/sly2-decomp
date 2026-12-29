@@ -4,11 +4,11 @@ struct NODE;
 extern "C" {
 void LinkSidebagNode(void *pnode, NODE **ppnodeHead);
 void UnlinkSidebagNode(SIDEBAG *);
-extern NODE *B_002DD2CC;
+extern NODE *g_psidebagRoot;
 
 void RelinkSidebagNode(SIDEBAG *psidebag) {
     UnlinkSidebagNode(psidebag);
-    LinkSidebagNode(&psidebag->node, &B_002DD2CC);
+    LinkSidebagNode(&psidebag->node, &g_psidebagRoot);
     psidebag->node.unused = 1;
 }
 

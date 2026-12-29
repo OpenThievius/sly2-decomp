@@ -23,8 +23,8 @@ struct ASEGALOCK {
 extern "C" void AppendDlEntry(DL *pdl, void *pv);
 extern "C" {
 extern DIFFICULTY g_difficulty;
-extern void *D_002CAF48[]; /* the handle's vtable */
-extern void *D_002CAF08[]; /* the act kind 0's vtable */
+extern void *g_vtableAsega[]; /* the handle's vtable */
+extern void *g_vtableActseg[]; /* the act kind 0's vtable */
 float GetSuck(DIFFICULTY *pdiff);
 void SetAsegaSpeed(ASEGA *, float);
 void CFramePtr_Assign(void *, void *);
@@ -46,7 +46,7 @@ extern "C" void ApplyAseg(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLoc
     memset(pasega, 0, sizeof(*pasega));
     pasega->pframe = 0;
     pasega->psidebag = 0;
-    ((BASICVPTR *)pasega)->vtable = D_002CAF48;
+    ((BASICVPTR *)pasega)->vtable = g_vtableAsega;
     pasega->field_0x5C = 0;
     pasega->paseg = paseg;
     pasega->paloRoot = paloRoot;
@@ -73,7 +73,7 @@ extern "C" void ApplyAseg(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLoc
         if (pxf) {
             SetAloRenderedHierarchy(pso, 0);
             ACTASEG *pact = (ACTASEG *)PvAllocAct(sizeof(ACTASEG));
-            pact->act.vtable = D_002CAF08;
+            pact->act.vtable = g_vtableActseg;
             pact->act.kind = 0;
             if (pchn->fAlt)
                 pact->panimAlt = pchn->panim;

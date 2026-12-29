@@ -192,7 +192,7 @@ struct SENSOR {
 };
 
 /* ALERT, the shared alarm of the guards that watch one object: 0xAC bytes (PalertEnsure allocates it), kept in the list at
-   B_003E145C by InitAlert. AddAlertGuard stores a guard in apguard[] and counts it, RemoveAlertGuard takes it out. */
+   g_sw_dlAlert by InitAlert. AddAlertGuard stores a guard in apguard[] and counts it, RemoveAlertGuard takes it out. */
 struct ALERT {
     /* 0x0 */ f32 tStart;       /* AddAlertGuard stores the game time when the first guard joins */
     /* 0x4 */ f32 tState;       /* SetAlertState: the time of the last state change */

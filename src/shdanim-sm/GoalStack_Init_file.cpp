@@ -199,19 +199,19 @@ struct OBJ : BASICVPTR {};
 
 extern "C" void ClearGoalTarget(GOALTARGET *);
 
-extern "C" char D_002CC1C0[];
+extern "C" char g_vtableGoalMurrayAi[];
 
-extern "C" char D_002CC240[];
+extern "C" char g_vtableGoalPartnerAttackSly[];
 
-extern "C" char D_002CC2C0[];
+extern "C" char g_vtableGoalPartnerAttackBentley[];
 
-extern "C" char D_002CC340[];
+extern "C" char g_vtableGoalPartnerAttackMurray[];
 
-extern "C" char D_002CC3C0[];
+extern "C" char g_vtableGoalPartnerFollow[];
 
 extern "C" char D_002CC440[];
 
-extern "C" char D_002CC4C0[];
+extern "C" char g_vtableGoalFollowCrvVjoy[];
 
 extern "C" char D_002CCE90[];
 
@@ -219,19 +219,19 @@ extern "C" char D_002CDD40[];
 
 extern "C" char D_002CDDC0[];
 
-extern "C" char D_002CF7F8[];
+extern "C" char g_vtableGuardScriptBeh[];
 
-extern "C" char D_002CFA10[];
+extern "C" char g_vtableSearchBeh[];
 
-extern "C" char D_002CFC20[];
+extern "C" char g_vtableGoalSnapToPoint[];
 
 extern "C" char D_002CFCA0[];
 
-extern "C" char D_002CFD20[];
+extern "C" char g_vtableGoalFlee[];
 
 extern "C" char D_002CFDA0[];
 
-extern "C" char D_002CFE20[];
+extern "C" char g_vtableGoalGoto[];
 
 extern "C" char D_002CFF20[];
 
@@ -239,33 +239,33 @@ extern "C" char D_002CFFA0[];
 
 extern "C" char D_002D0020[];
 
-extern "C" char D_002D00A0[];
+extern "C" char g_vtableGoalGotoTarget[];
 
 extern "C" char D_002D0120[];
 
 extern "C" char D_002D01A0[];
 
-extern "C" char D_002D0220[];
+extern "C" char g_vtableGoalStand[];
 
 extern "C" char D_002D02A0[];
 
-extern "C" char D_002D0320[];
+extern "C" char g_vtableGoalJump[];
 
-extern "C" char D_002D03A0[];
+extern "C" char g_vtableGoalGrab[];
 
 extern "C" char D_002D0420[];
 
-extern "C" char D_002D04A0[];
+extern "C" char g_vtableGoalBrain[];
 
-extern "C" char D_002D0520[];
+extern "C" char g_vtableGoalIdle[];
 
-extern "C" char D_002D05A0[];
+extern "C" char g_vtableGoalNotice[];
 
-extern "C" char D_002D0620[];
+extern "C" char g_vtableGoalReact[];
 
-extern "C" char D_002D06A0[];
+extern "C" char g_vtableGoalFollowCrvAnim[];
 
-extern "C" char D_002D07B0[];
+extern "C" char g_vtableGoalTrack[];
 
 extern "C" char D_002D0830[];
 
@@ -275,9 +275,9 @@ extern "C" char D_002D0930[];
 
 extern "C" char D_002D0A30[];
 
-extern "C" char D_002D0AB0[];
+extern "C" char g_vtableGoalAnim[];
 
-extern "C" char D_002D4AF8[];
+extern "C" char g_vtableZoneScriptBeh[];
 
 // Clears the memory of a new goal and gives it its class's table.
 #define INIT_GOAL_MEMORY(obj, cb, table) \
@@ -291,12 +291,12 @@ void *PgoalConstruct(int goalk, OBJ *obj)
     void *result; // steered: retail returns an unset register for an unknown goal kind; honest best 127
     switch (goalk) {
     case GOALCID_Brain:
-        INIT_GOAL_MEMORY(obj, 0xB0, D_002D04A0);
+        INIT_GOAL_MEMORY(obj, 0xB0, g_vtableGoalBrain);
         memset(&((GOALBRAIN *)obj)->cmd, 0, 0x70);
         result = obj;
         break;
     case GOALCID_Anim:
-        INIT_GOAL_MEMORY(obj, 0x50, D_002D0AB0);
+        INIT_GOAL_MEMORY(obj, 0x50, g_vtableGoalAnim);
         result = obj;
         break;
     case GOALCID_Anim9E:
@@ -304,7 +304,7 @@ void *PgoalConstruct(int goalk, OBJ *obj)
         result = obj;
         break;
     case GOALCID_Track:
-        INIT_GOAL_MEMORY(obj, 0x60, D_002D07B0);
+        INIT_GOAL_MEMORY(obj, 0x60, g_vtableGoalTrack);
         result = obj;
         break;
     case GOALCID_HitA1:
@@ -320,35 +320,35 @@ void *PgoalConstruct(int goalk, OBJ *obj)
         result = obj;
         break;
     case GOALCID_React:
-        INIT_GOAL_MEMORY(obj, 0x50, D_002D0620);
+        INIT_GOAL_MEMORY(obj, 0x50, g_vtableGoalReact);
         result = obj;
         break;
     case GOALCID_Notice:
-        INIT_GOAL_MEMORY(obj, 0x60, D_002D05A0);
+        INIT_GOAL_MEMORY(obj, 0x60, g_vtableGoalNotice);
         result = obj;
         break;
     case GOALCID_FollowCrvAnim:
-        INIT_GOAL_MEMORY(obj, 0xF0, D_002D06A0);
+        INIT_GOAL_MEMORY(obj, 0xF0, g_vtableGoalFollowCrvAnim);
         result = obj;
         break;
     case GOALCID_Script:
-        INIT_GOAL_MEMORY(obj, 0x60, D_002CF7F8);
+        INIT_GOAL_MEMORY(obj, 0x60, g_vtableGuardScriptBeh);
         result = obj;
         break;
     case GOALCID_Idle:
-        INIT_GOAL_MEMORY(obj, 0x50, D_002D0520);
+        INIT_GOAL_MEMORY(obj, 0x50, g_vtableGoalIdle);
         result = obj;
         break;
     case GOALCID_Search:
-        INIT_GOAL_MEMORY(obj, 0xE0, D_002CFA10);
+        INIT_GOAL_MEMORY(obj, 0xE0, g_vtableSearchBeh);
         result = obj;
         break;
     case GOALCID_AnimAE:
-        INIT_GOAL_MEMORY(obj, 0x40, D_002D4AF8);
+        INIT_GOAL_MEMORY(obj, 0x40, g_vtableZoneScriptBeh);
         result = obj;
         break;
     case GOALCID_Jump:
-        INIT_GOAL_MEMORY(obj, 0xA0, D_002D0320);
+        INIT_GOAL_MEMORY(obj, 0xA0, g_vtableGoalJump);
         result = obj;
         break;
     case GOALCID_Flinch:
@@ -360,11 +360,11 @@ void *PgoalConstruct(int goalk, OBJ *obj)
         result = obj;
         break;
     case GOALCID_Grab:
-        INIT_GOAL_MEMORY(obj, 0x70, D_002D03A0);
+        INIT_GOAL_MEMORY(obj, 0x70, g_vtableGoalGrab);
         result = obj;
         break;
     case GOALCID_Stand:
-        INIT_GOAL_MEMORY(obj, 0x40, D_002D0220);
+        INIT_GOAL_MEMORY(obj, 0x40, g_vtableGoalStand);
         result = obj;
         break;
     case GOALCID_B2:
@@ -384,7 +384,7 @@ void *PgoalConstruct(int goalk, OBJ *obj)
         result = obj;
         break;
     case GOALCID_FollowCrvVjoy:
-        INIT_GOAL_MEMORY(obj, 0xE0, D_002CC4C0);
+        INIT_GOAL_MEMORY(obj, 0xE0, g_vtableGoalFollowCrvVjoy);
         result = obj;
         break;
     case 0xC1:
@@ -392,19 +392,19 @@ void *PgoalConstruct(int goalk, OBJ *obj)
         result = obj;
         break;
     case GOALCID_PartnerFollow:
-        INIT_GOAL_MEMORY(obj, 0xA0, D_002CC3C0);
+        INIT_GOAL_MEMORY(obj, 0xA0, g_vtableGoalPartnerFollow);
         result = obj;
         break;
     case GOALCID_PartnerAttackMurray:
-        INIT_GOAL_MEMORY(obj, 0x40, D_002CC340);
+        INIT_GOAL_MEMORY(obj, 0x40, g_vtableGoalPartnerAttackMurray);
         result = obj;
         break;
     case GOALCID_PartnerAttackBentley:
-        INIT_GOAL_MEMORY(obj, 0x40, D_002CC2C0);
+        INIT_GOAL_MEMORY(obj, 0x40, g_vtableGoalPartnerAttackBentley);
         result = obj;
         break;
     case GOALCID_PartnerAttackSly:
-        INIT_GOAL_MEMORY(obj, 0x40, D_002CC240);
+        INIT_GOAL_MEMORY(obj, 0x40, g_vtableGoalPartnerAttackSly);
         result = obj;
         break;
     case GOALCID_AnimB6:
@@ -412,11 +412,11 @@ void *PgoalConstruct(int goalk, OBJ *obj)
         result = obj;
         break;
     case 0xC6:
-        INIT_GOAL_MEMORY(obj, 0x40, D_002CC1C0);
+        INIT_GOAL_MEMORY(obj, 0x40, g_vtableGoalMurrayAi);
         result = obj;
         break;
     case GOALCID_GotoTarget:
-        INIT_GOAL_MEMORY(obj, 0x70, D_002D00A0);
+        INIT_GOAL_MEMORY(obj, 0x70, g_vtableGoalGotoTarget);
         result = obj;
         break;
     case 0xB8:
@@ -432,14 +432,14 @@ void *PgoalConstruct(int goalk, OBJ *obj)
         result = obj;
         break;
     case GOALCID_Goto:
-        INIT_GOAL_MEMORY(obj, 0xD0, D_002CFE20);
+        INIT_GOAL_MEMORY(obj, 0xD0, g_vtableGoalGoto);
         ClearGoalTarget(&((GOALGOTO *)obj)->target);
         ClearGoalTarget(&((GOALGOTO *)obj)->targetResolved);
         ClearGoalTarget(&((GOALGOTO *)obj)->targetSnap);
         result = obj;
         break;
     case GOALCID_Flee:
-        INIT_GOAL_MEMORY(obj, 0x50, D_002CFD20);
+        INIT_GOAL_MEMORY(obj, 0x50, g_vtableGoalFlee);
         result = obj;
         break;
     case 0xBE:
@@ -447,7 +447,7 @@ void *PgoalConstruct(int goalk, OBJ *obj)
         result = obj;
         break;
     case GOALCID_SnapToPoint:
-        INIT_GOAL_MEMORY(obj, 0x50, D_002CFC20);
+        INIT_GOAL_MEMORY(obj, 0x50, g_vtableGoalSnapToPoint);
         ClearGoalTarget(&((GOALSNAPTOPOINT *)obj)->target);
         result = obj;
         break;

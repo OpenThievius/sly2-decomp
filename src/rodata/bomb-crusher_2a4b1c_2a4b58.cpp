@@ -10,7 +10,7 @@ void ReturnLootToGuard();
 }
 
 // data-ok: typed from AdjustLootNewXp (a pointer to member function, non-virtual, ReturnLootToGuard), retail's bytes at 0X2A4B58
-extern const PMF D_002A4B58 = {0, -1, {ReturnLootToGuard}};
+extern const PMF g_pmfReturnLootToGuard = {0, -1, {ReturnLootToGuard}};
 
 // data-ok: retail's bytes at 0X2A4B60
 extern const unsigned int D_002A4B60[4] = {0, 0, 0xc51c4000, 0};

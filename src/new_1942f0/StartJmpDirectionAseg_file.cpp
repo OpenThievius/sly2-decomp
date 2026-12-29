@@ -498,12 +498,12 @@ extern "C" SMP D_002BF7B8;
 extern "C" SMP D_002BF7C8;
 extern "C" float D_002BF7D4;
 extern "C" CLQ D_002BF7E0;
-extern "C" float D_002BF7F0;
-extern "C" float D_002BF7F4;
-extern "C" float D_002BF7F8;
-extern "C" CLQ D_002BF800;
-extern "C" float D_002BF810;
-extern "C" float D_002BF814;
+extern "C" float g_gJmpGlideForwardGainSlow;
+extern "C" float g_gJmpGlideForwardGainBrake;
+extern "C" float g_gJmpGlideSideGain;
+extern "C" CLQ g_clqJmpGlideScale;
+extern "C" float g_svJmpGlideFallMax;
+extern "C" float g_rJmpGlideFallDamp;
 struct LO;
 extern "C" QW bevy_camera_follow_track_heading_weight(LO *from, LO *to, QW vector);
 extern "C" MATRIX3Q LoadRotateMatrix(QW);
@@ -620,8 +620,8 @@ void bevy_player_p18_gadget_glide_force(JMP *pjmp)
         if (pjmp->state == 0 || pjmp->state == 2) {
             gainForward = gainSide = gain;
         } else {
-            gainForward = wishLocal.v.x < speed ? D_002BF7F4 : D_002BF7F0;
-            gainSide = D_002BF7F8;
+            gainForward = wishLocal.v.x < speed ? g_gJmpGlideForwardGainBrake : g_gJmpGlideForwardGainSlow;
+            gainSide = g_gJmpGlideSideGain;
         }
         VECTORQUAD force;
         force.v.x = gainForward * (wishLocal.v.x - speed);
@@ -629,7 +629,7 @@ void bevy_player_p18_gadget_glide_force(JMP *pjmp)
         force.v.z = 0.0f;
         float scale;
         if (pjmp->kind == 12)
-            scale = GClampLm(&g_2bbb60, Quadratic(&D_002BF800, g_2dded0.t - pjmp->tLaunch));
+            scale = GClampLm(&g_2bbb60, Quadratic(&g_clqJmpGlideScale, g_2dded0.t - pjmp->tLaunch));
         else
             scale = pjmp->gain;
         VECTORQUAD accel;
@@ -638,8 +638,8 @@ void bevy_player_p18_gadget_glide_force(JMP *pjmp)
         LimitJmpAccelByContacts(pjmp, &accel.q);
         if (pjmp->state != 5) {
             velocity.q = pjmp->pjt->GetVelocityVec();
-            if (velocity.v.z < D_002BF810)
-                accel.q = VectorScaleAdd(accel.q, g_2a2dc0, D_002BF814 * (velocity.v.z - D_002BF810));
+            if (velocity.v.z < g_svJmpGlideFallMax)
+                accel.q = VectorScaleAdd(accel.q, g_2a2dc0, g_rJmpGlideFallDamp * (velocity.v.z - g_svJmpGlideFallMax));
         }
         AddSoAcceleration(pjmp->pjt, accel.q);
         break;
@@ -1048,16 +1048,16 @@ extern "C" float D_FLT_002BF780[];
 extern "C" float D_002BF798[2];
 extern "C" float D_002BF834;
 extern "C" float D_002BF838;
-extern "C" float D_002BF83C;
-extern "C" float D_002BF840;
+extern "C" float g_sJmpGlideSegmentMax;
+extern "C" float g_sJmpGlideNearMax;
 extern "C" float D_002BF844;
 extern "C" float D_002BF848;
-extern "C" LM D_002BF850;
-extern "C" LM D_002BF858;
+extern "C" LM g_lmJmpGlideDx;
+extern "C" LM g_lmJmpGlideDz;
 extern "C" SMP D_002BF860;
-extern "C" LM D_002BF870;
-extern "C" float D_002BF878;
-extern "C" float D_002BF87C;
+extern "C" LM g_lmJmpGlideRadRate;
+extern "C" float g_dpowerJmpGlideDrain;
+extern "C" float g_svJmpGlideStickMax;
 extern "C" float D_002BF880;
 extern "C" float D_002BF8A0;
 extern "C" void MeasureJtJumpToTarget__FP2JTP6VECTORP3ALOT1T1PfT5T1T1(JMPMEASURE *, QW, ALO *, QW, QW, float *, float *, QW *, QW *);
@@ -1217,8 +1217,8 @@ void bevy_player_p18_gadget_glide_steer(JMPSTEER *pjmp)
             posEnd.q = ScaleAddX(posStart.q, velRelative.q, VectorHolderFromFloat(GLeast(0.25f, dt)).m_q);
             posEnd.v.z = posStart.v.z = 0.0f;
             FindClosestPointOnSegment(g_2a2dd0, posStart.q, posEnd.q, 0, &uSegment, &sSegment);
-            if (sSegment > D_002BF83C || uSegment == 0.0f) {
-                if (sSegment > D_002BF83C * 0.25f)
+            if (sSegment > g_sJmpGlideSegmentMax || uSegment == 0.0f) {
+                if (sSegment > g_sJmpGlideSegmentMax * 0.25f)
                     continue;
                 if (velJt.v.z > 0.0f)
                     continue;
@@ -1234,7 +1234,7 @@ void bevy_player_p18_gadget_glide_steer(JMPSTEER *pjmp)
         for (LANDTARGET *pland = (LANDTARGET *)g_sw_dlCnvo; pland; pland = pland->plandNext) {
             VECTORQUAD pos;
             pos.q = PosLoWorld(pland);
-            if (LaneX(SquaredLengthXy(VectorSub(posJt.q, pos.q))) > D_002BF840 * D_002BF840)
+            if (LaneX(SquaredLengthXy(VectorSub(posJt.q, pos.q))) > g_sJmpGlideNearMax * g_sJmpGlideNearMax)
                 continue;
             MeasureJtJumpToTarget__FP2JTP6VECTORP3ALOT1T1PfT5T1T1((JMPMEASURE *)pjmp, velJt.q, (ALO *)pland, VectorSub(pos.q, pjmp->pjt->posLocal), g_2a2dd0,
                                                                  &dt, &score, &posTarget.q, &velTarget.q);
@@ -1371,9 +1371,9 @@ void bevy_player_p18_gadget_glide_steer(JMPSTEER *pjmp)
             float *pg = (float *)pjmp->ptnGlide->pstep;
             pg[1] = GSmooth__FfffP3SMPPf(pg[1], GLerpLm((LM *)D_002BF798, uBlend), g_2dded0.dt, &D_002BF860, 0);
         }
-        radTarget = radYaw + GLerpLm(&D_002BF870, uBlend) * side * g_2dded0.dt;
-        pjmp->dxGlide = GLerpLm(&D_002BF850, uBlend);
-        pjmp->dzGlide = GLerpLm(&D_002BF858, uBlend);
+        radTarget = radYaw + GLerpLm(&g_lmJmpGlideRadRate, uBlend) * side * g_2dded0.dt;
+        pjmp->dxGlide = GLerpLm(&g_lmJmpGlideDx, uBlend);
+        pjmp->dzGlide = GLerpLm(&g_lmJmpGlideDz, uBlend);
         pjmp->uIdle = 1.0f - pjoy->uStick;
         if (pjoy->uStick != 0.0f) {
             float scale = pjoy->uStick / (__builtin_fabsf(side) + __builtin_fabsf(forward));
@@ -1413,9 +1413,9 @@ void bevy_player_p18_gadget_glide_steer(JMPSTEER *pjmp)
         break;
     }
     case 22: {
-        DrainJtPower(pjmp->pjt, D_002BF878);
+        DrainJtPower(pjmp->pjt, g_dpowerJmpGlideDrain);
         JT *pjtGoal = pjmp->pjt;
-        pjtGoal->velGoal = ComputePolarOffset(pjoy->radStick + 3.1415927f, pjoy->uStick * D_002BF87C, D_002BF880);
+        pjtGoal->velGoal = ComputePolarOffset(pjoy->radStick + 3.1415927f, pjoy->uStick * g_svJmpGlideStickMax, D_002BF880);
         if (FMovingXy(velJt.q))
             pjmp->pjt->radHeading = atan2f(velJt.v.y, velJt.v.x) + radOffset;
         MATRIX3Q matTilt;
@@ -1777,7 +1777,7 @@ extern "C" float D_002BF8A4;          /* how far off the edge the player hangs *
 
 extern "C" float D_002BF8A8;          /* how far above it the room is checked */
 
-extern "C" float D_002C3C60[];        /* the sign of each side of a contact */
+extern "C" float g_agSign[];        /* the sign of each side of a contact */
 
 static inline XPD *PxpdOther(XP *pxp, int ixpd)
 {
@@ -1843,7 +1843,7 @@ extern "C" XP *PxpFindJtBestEdge__FP2JTPiP6VECTOR(JMP *pjmp, int *pixpd, QW *pno
                 continue;
             if ((pjmp->pjt->poxa->grf & 2) || (pgeom->pso->poxa->grf & 2))
                 RecalcSwXpMovement(&g_sw, 1, &pxp);
-            if (D_002C3C60[ixpd] * ((VECTOR *)&pxp->velRel)->z > 0.0f)
+            if (g_agSign[ixpd] * ((VECTOR *)&pxp->velRel)->z > 0.0f)
                 continue;
             VECTORQUAD pos;
             QW posEdge = (&pxp->axpd[1 - ixpd])->pos;
@@ -2325,7 +2325,7 @@ extern "C" int FFilterObstructionPartner(OXAFILTER *pfilter, GEOM *pgeom)
 extern "C" DL g_sw_dlXfmObject;
 extern "C" DL g_sw_dlPipe;
 extern "C" DL g_sw_dlTarget;
-extern "C" DL B_003E142C;
+extern "C" DL g_sw_dlSpire;
 extern "C" DL g_sw_dlCrv;
 extern "C" DL g_sw_dlAttachCyl;
 extern "C" DL g_sw_dlAttachCrv;
@@ -2335,14 +2335,14 @@ extern SW g_sw;
 #define g_sw_dlXfmObject g_sw.dlXfmObject
 #define g_sw_dlPipe g_sw.dlPipe
 #define g_sw_dlTarget g_sw.dlTarget
-#define B_003E142C g_sw.dlSpire
+#define g_sw_dlSpire g_sw.dlSpire
 #define g_sw_dlCrv g_sw.dlCrv
 #define g_sw_dlAttachCyl g_sw.dlAttachCyl
 #define g_sw_dlAttachCrv g_sw.dlAttachCrv
 #define g_sw_dlAttachFlat g_sw.dlAttachFlat
 #endif
 
-extern "C" float D_002BF8E0, D_002BF8E4, D_002BF8E8, D_002BF8EC, D_002BF8F0, D_002BF8F4, D_002BF8F8, D_002BF8FC;
+extern "C" float g_scoreJmpLandingMax, D_002BF8E4, D_002BF8E8, D_002BF8EC, D_002BF8F0, D_002BF8F4, D_002BF8F8, D_002BF8FC;
 extern "C" float D_002BF904, D_002BF908, D_002BF90C, D_002BF914, D_002BF918;
 extern "C" float GAdjustJtLandingScore_19B110(JMP *, void *, float, float);
 extern "C" void MeasureJtJumpToTarget__FP2JTP6VECTORP3ALOT1T1PfT5T1T1_19B110(JMP *, QW, void *, QW, QW, float *, float *, QW *, QW *);
@@ -2421,7 +2421,7 @@ extern "C" void JtbsChooseJtLanding(JMP *pjmp, LO *ploForce)
                                                                  &dt, &score, &posAim.q, &vAim.q);
             vAim.v.z = vLaunch.v.z + dt * pjmp->pjt->pphys->gravity[2];
             if (pobj != ploForce) {
-                if (score >= D_002BF8E0)
+                if (score >= g_scoreJmpLandingMax)
                     continue;
                 score = GAdjustJtLandingScore_19B110(pjmp, pobj, score, D_002BF8E4);
                 if (scoreBest <= score)
@@ -2456,7 +2456,7 @@ extern "C" void JtbsChooseJtLanding(JMP *pjmp, LO *ploForce)
             float uHigh = UFromCrvS((CRV *)pobj, SMaxCrv((struct CRV *)pobj) - 50.0f);
             MinimizeRange(GMeasureJumpRail__FP3MJRf_19B110, &mjr, uKnot, uFirst, uLow, uHigh, &uRail, &score);
             if (pobj != ploForce) {
-                if (score >= D_002BF8E0)
+                if (score >= g_scoreJmpLandingMax)
                     continue;
                 score = GAdjustJtLandingScore_19B110(pjmp, pobj, score, D_002BF8E8);
                 if (scoreBest <= score)
@@ -2505,7 +2505,7 @@ extern "C" void JtbsChooseJtLanding(JMP *pjmp, LO *ploForce)
             MinimizeRange(GMeasureJumpTargetTime_19B110, &mjt, 0.5f, 0.25f, 0.25f, 3.0f, &dt, &score);
             MeasureJtJumpToTargetAtTime(mjt.pjmp, mjt.plo, mjt.vec, 0, &posAim.q, &vAim.q, dt);
             if (pobj != ploForce) {
-                if (score >= D_002BF8E0)
+                if (score >= g_scoreJmpLandingMax)
                     continue;
                 score = GAdjustJtLandingScore_19B110(pjmp, pobj, score, D_002BF8EC);
                 if (scoreBest <= score)
@@ -2521,7 +2521,7 @@ extern "C" void JtbsChooseJtLanding(JMP *pjmp, LO *ploForce)
             dtBest = dt;
         }
 
-        for (SPIRE *pobj = (SPIRE *)B_003E142C.head; pobj; pobj = (SPIRE *)pobj->dle.next) {
+        for (SPIRE *pobj = (SPIRE *)g_sw_dlSpire.head; pobj; pobj = (SPIRE *)pobj->dle.next) {
             SPIREPOINT point;
             MJT mjs;
             float scoreSpire;
@@ -2537,7 +2537,7 @@ extern "C" void JtbsChooseJtLanding(JMP *pjmp, LO *ploForce)
             mjs.plo = (LO *)pobj;
             MinimizeRange(GMeasureJumpSpire_19B110, &mjs, 1.0f, 0.25f, 0.25f, 2.0f, &dt, &scoreSpire);
             if ((LO *)pobj != ploForce) {
-                if (scoreSpire >= D_002BF8E0)
+                if (scoreSpire >= g_scoreJmpLandingMax)
                     continue;
                 scoreSpire = GAdjustJtLandingScore_19B110(pjmp, pobj, scoreSpire, D_002BF908);
                 if (scoreBest <= scoreSpire)
@@ -2569,7 +2569,7 @@ extern "C" void JtbsChooseJtLanding(JMP *pjmp, LO *ploForce)
                                                                  &dt, &score, &posAim.q, &vAim.q);
             vAim.v.z = vLaunch.v.z + dt * pjmp->pjt->pphys->gravity[2];
             if (g_2f7900->psoCarry != ploForce) {
-                if (score >= D_002BF8E0)
+                if (score >= g_scoreJmpLandingMax)
                     goto LCarryDone;
                 score = GAdjustJtLandingScore_19B110(pjmp, g_2f7900, score, D_002BF904);
                 if (scoreBest <= score)
@@ -2611,7 +2611,7 @@ LCarryDone:
         mjp.plo = pobj;
         MinimizeRange(GMeasureJumpPipe_19B110, &mjp, sPipe, 100.0f, 50.0f, SMaxCrv((struct CRV *)pobj) - 50.0f, &sPipeBest, &scorePipe);
         if (pobj != ploForce) {
-            if (D_002BF8E0 <= scorePipe)
+            if (g_scoreJmpLandingMax <= scorePipe)
                 continue;
             scorePipe = GAdjustJtLandingScore_19B110(pjmp, pobj, scorePipe, D_002BF8F0);
             if (scoreBest <= scorePipe)
@@ -2654,7 +2654,7 @@ LCarryDone:
                       &radHpnt, &score);
         score = score * D_002BF90C;
         if (pobj != ploForce) {
-            if (score >= D_002BF8E0)
+            if (score >= g_scoreJmpLandingMax)
                 continue;
             score = GAdjustJtLandingScore_19B110(pjmp, pobj, score, D_002BF8F8);
             if (scoreBest <= score)
@@ -2693,7 +2693,7 @@ LCarryDone:
         MinimizeRange(GMeasureJumpToHshape_19B110, &mjt, sHshape, D_002BF918, 30.0f, SMaxCrv((struct CRV *)pobj) - 30.0f, &sHshapeBest, &score);
         score = score * D_002BF90C;
         if (pobj != ploForce) {
-            if (score >= D_002BF8E0)
+            if (score >= g_scoreJmpLandingMax)
                 continue;
             score = GAdjustJtLandingScore_19B110(pjmp, pobj, score, D_002BF8F4);
             if (scoreBest <= score)
@@ -2725,7 +2725,7 @@ LCarryDone:
                                                              &dt, &score, &posAim.q, &vAim.q);
         vAim.v.z = vJt.v.z + dt * pjmp->pjt->pphys->gravity[2];
         if (pobj != ploForce) {
-            if (score >= D_002BF8E0)
+            if (score >= g_scoreJmpLandingMax)
                 continue;
             score = GAdjustJtLandingScore_19B110(pjmp, pobj, score, D_002BF8FC);
             if (scoreBest <= score)

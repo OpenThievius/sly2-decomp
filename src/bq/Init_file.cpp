@@ -99,7 +99,7 @@ struct CQueueInputMemory {
     s32 remaining;
 };
 
-extern char D_002CBE20[]; // CQueueInputMemory's vtable
+extern char g_vtableQueueInputMemory[]; // CQueueInputMemory's vtable
 
 int CByteQueue::CbFill(int byteCount, unsigned char *data)
 {
@@ -108,7 +108,7 @@ int CByteQueue::CbFill(int byteCount, unsigned char *data)
         filled = 0;
     else {
         CQueueInputMemory input; // built by hand, its vtable pointer first
-        input.vtable = D_002CBE20;
+        input.vtable = g_vtableQueueInputMemory;
         input.data = (s32)(sptr)data;
         input.remaining = byteCount;
         input.size = byteCount;

@@ -25,7 +25,7 @@ extern MEMCARDMENU g_memcardmenu;
 extern SW g_sw;
 extern PAUSEMENU g_pausemenu;
 extern PAUSEITEM g_apauseitemLanguage[];
-extern int D_002C35B8[];
+extern int g_apausekindLanguage[];
 extern PAUSELABELS D_002C35F0;
 }
 
@@ -108,7 +108,7 @@ extern "C" void TitleMenu_Update(MENU *menu)
                 int language = ailanguage[ilanguage];
                 PAUSEITEM *item = &g_apauseitemLanguage[ilanguage];
                 memset(item, 0, sizeof(PAUSEITEM));
-                int kind = D_002C35B8[language];
+                int kind = g_apausekindLanguage[language];
                 item->citemSub = language;
                 item->pfnActivate = SelectLanguage;
                 item->kind = kind;

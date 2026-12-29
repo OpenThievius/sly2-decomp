@@ -44,9 +44,9 @@ extern "C" char g_gifsFrame[];
 
 extern "C" FRM g_afrm;
 
-extern "C" QW B_002DEDC0[];
+extern "C" QW g_aqwClearScreenGifs[];
 
-extern "C" QW B_002DF800[];
+extern "C" QW g_aqwDrawEnvVif[];
 
 extern "C" QW B_002DF940[];
 
@@ -58,9 +58,9 @@ extern "C" char D_002C1F00[];
 
 extern "C" char D_002C1F10[];
 
-extern "C" int D_002BDD20[];
+extern "C" int g_aipassFromDzgType[];
 
-extern "C" PFNPASS D_002BDD88[][2];
+extern "C" PFNPASS g_apfnDzgPass[][2];
 
 /* appends a DMA call tag: the chain at address is sent, then the stream goes on */
 static inline void AddCallTag(VIFS *pvifs, u32 address)
@@ -79,11 +79,11 @@ extern "C" void FlushRenderRecords(SW *psw)
     int crec = SortRenderRecords((int)(g_pdrawentryNext - g_adrawentry), g_adrawentry, aprec, aiStart, aiEnd);
     QW *pqwCur = (QW *)g_2dea28.pbCur;
     g_2dea4c->pqwVifSend = pqwCur;
-    AddDmaCallTag(&g_2dea28, B_002DF800);
+    AddDmaCallTag(&g_2dea28, g_aqwDrawEnvVif);
     g_2dea28.field_0x20 = 1;
     g_2dea28.AddDmaCnt();
     if (psw->fDirectPacket != 0 || aiStart[1] == aiEnd[1]) {
-        AddVifDirect__4VIFSiP2QWi(&g_2dea28, 0x25, B_002DEDC0, 0);
+        AddVifDirect__4VIFSiP2QWi(&g_2dea28, 0x25, g_aqwClearScreenGifs, 0);
     }
     if (g_sw.field_0x3E38 != 0) {
         WriteVifFlush(&g_2dea28);
@@ -131,12 +131,12 @@ extern "C" void FlushRenderRecords(SW *psw)
     for (int irec = 0; irec < crec; irec++) {
         DRAWENTRY *prec = aprec[irec];
         int type = prec->kind;
-        int ipass = D_002BDD20[type];
+        int ipass = g_aipassFromDzgType[type];
         if (ipass != ipassCurrent) {
             if (ipassCurrent != -1) {
-                D_002BDD88[ipassCurrent][1](&g_2dea28, typeStart, type);
+                g_apfnDzgPass[ipassCurrent][1](&g_2dea28, typeStart, type);
             }
-            D_002BDD88[ipass][0](&g_2dea28, type, typeStart);
+            g_apfnDzgPass[ipass][0](&g_2dea28, type, typeStart);
             typeStart = type;
             ipassCurrent = ipass;
         }
@@ -146,7 +146,7 @@ extern "C" void FlushRenderRecords(SW *psw)
             AddCallTag(&g_2dea28, prec->nExtra);
     }
     if (ipassCurrent != -1) {
-        D_002BDD88[ipassCurrent][1](&g_2dea28, typeStart, -1);
+        g_apfnDzgPass[ipassCurrent][1](&g_2dea28, typeStart, -1);
     }
     g_pdrawentryNext = 0;
     func_001574A0(g_gifsFrame);

@@ -6,7 +6,7 @@
 #include "gadgetmenu.h"
 
 // data-ok: typed from GadgetMenu_SetPage
-GADGETMENUENTRY D_002C2DE8[18] = {
+GADGETMENUENTRY g_agadgetmenuSly[18] = {
     {23, {978, 977, 979}, -1, 145.0f, 155.0f, 1},
     {24, {983, 982, 984}, -1, 225.0f, 155.0f, 1},
     {25, {988, 987, 989}, -1, 305.0f, 155.0f, 1},

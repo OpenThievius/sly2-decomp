@@ -8,10 +8,10 @@ void SignalSema(int);
 int sceCdSync(int);
 void func_00236960(const char *, ...);
 extern int D_002C6750;
-extern int D_002C675C;
+extern int g_cdNcmdCurrent;
 extern volatile int D_002C6768; // volatile-ok: semaphore id shared with the CD library's other threads
 extern int D_002C677C;
-extern int D_002C7910[];
+extern int g_clientdataCdNcmd[];
 
 int PrepareCdNCommand(int command)
 {
@@ -19,11 +19,11 @@ int PrepareCdNCommand(int command)
     InitCdSemaphores();
     if (D_002C6768 != PollSema(D_002C6768)) {
         if (D_002C6750 > 0) {
-            func_00236960("Ncmd fail sema cur_cmd:%d keep_cmd:%d\n", command, D_002C675C);
+            func_00236960("Ncmd fail sema cur_cmd:%d keep_cmd:%d\n", command, g_cdNcmdCurrent);
         }
         return 0;
     }
-    D_002C675C = command;
+    g_cdNcmdCurrent = command;
     if (sceCdSync(1) != 0) {
         SignalSema(D_002C6768);
         return 0;
@@ -31,7 +31,7 @@ int PrepareCdNCommand(int command)
     sceSifInitRpc(0);
     if (D_002C677C < 0) {
         for (;;) {
-            if (sceSifBindRpc(D_002C7910, 0x80000595, 0) < 0) {
+            if (sceSifBindRpc(g_clientdataCdNcmd, 0x80000595, 0) < 0) {
                 if (D_002C6750 > 0) {
                     func_00236960("Libcdvd bind err N CMD\n");
                 }
@@ -40,7 +40,7 @@ int PrepareCdNCommand(int command)
                     spinCount--;
                 } while (spinCount != -1);
             } else {
-                if (D_002C7910[9] != 0) {
+                if (g_clientdataCdNcmd[9] != 0) {
                     D_002C677C = 0;
                     break;
                 }

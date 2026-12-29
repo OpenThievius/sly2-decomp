@@ -12,9 +12,9 @@ struct IOPMODULE {
 };
 
 extern "C" {
-extern int B_002E2058;
-extern IOPMODULE *D_004E5D80;
-extern IOPMODULE *D_004E5E38;
+extern int g_fSkipIopReboot;
+extern IOPMODULE *g_aiopmodule;
+extern IOPMODULE *g_aiopmoduleEnd;
 extern char RO_STR_002A6A48[];
 void CdPath__FPcT0i(char *, char *, int);
 int FCdCompleted__Fi(int);
@@ -37,7 +37,7 @@ int sceSifSyncIop(void);
 
 static inline int Min(int first, int second) { return first < second ? first : second; }
 
-/* Start the IOP: reboot it from the disc's image (unless B_002E2058 is set), then copy each module of the table to a buffer in IOP
+/* Start the IOP: reboot it from the disc's image (unless g_fSkipIopReboot is set), then copy each module of the table to a buffer in IOP
    memory (as large as the largest module), at most 0xFFFC0 bytes a transfer, and load it from there */
 extern "C" void StartupIop(void)
 {
@@ -50,7 +50,7 @@ extern "C" void StartupIop(void)
     }
     SetCdMmode__Fv();
     sceFsReset();
-    if (B_002E2058 == 0) {
+    if (g_fSkipIopReboot == 0) {
         char achPath[0x100];
         CdPath__FPcT0i(achPath, RO_STR_002A6A48, 1);
         while (!sceSifRebootIop(achPath)) {
@@ -72,12 +72,12 @@ extern "C" void StartupIop(void)
     func_00238BD0();
 
     int cbMax = 0;
-    for (IOPMODULE *pmodule = D_004E5D80; pmodule < D_004E5E38; pmodule++)
+    for (IOPMODULE *pmodule = g_aiopmodule; pmodule < g_aiopmoduleEnd; pmodule++)
         cbMax = pmodule->cb >= cbMax ? pmodule->cb : cbMax;
     char *pbIop = func_00238C58(cbMax);
 
-    IOPMODULE *pmodule = D_004E5D80;
-    while (pmodule < D_004E5E38) {
+    IOPMODULE *pmodule = g_aiopmodule;
+    while (pmodule < g_aiopmoduleEnd) {
         int cbLeft = pmodule->cb;
         int ib = 0;
         while (cbLeft != 0) {

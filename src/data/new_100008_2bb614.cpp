@@ -6,4 +6,4 @@ extern char D_002BB5B0[];
 extern "C" void NewScroller();
 
 // data-ok: retail's bytes at 0X2BB614
-void *D_002BB614[5] = {(void *)D_002BB5B0, (void *)143, (void *)144, (void *)112, (void *)NewScroller};
+void *g_classinfoScroller[5] = {(void *)D_002BB5B0, (void *)143, (void *)144, (void *)112, (void *)NewScroller};

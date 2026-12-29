@@ -49,16 +49,16 @@ extern "C" s32 IcloneFromCloneId_1C9968(s32 cloneid);
 extern "C" s32 IsetFromCloneId_1C9968(s32 cloneid);
 
 #ifdef __mips__
-extern "C" CLONESET *B_003E1398;
+extern "C" CLONESET *g_sw_acloneset;
 #else
-#define B_003E1398 (g_sw.acloneset)
+#define g_sw_acloneset (g_sw.acloneset)
 #endif
 
 extern "C" s32 OidFromCloneId(s32 cloneid) {
     if (IcloneFromCloneId_1C9968(cloneid) == -1) {
         return -1;
     }
-    CLONESET *set = &B_003E1398[IsetFromCloneId_1C9968(cloneid)];
+    CLONESET *set = &g_sw_acloneset[IsetFromCloneId_1C9968(cloneid)];
     return set->aoidClone[IcloneFromCloneId_1C9968(cloneid)];
 }
 
@@ -490,12 +490,12 @@ extern "C" void QueueSwCallbackOnce(SW *, CLONEPOOL *, PMFARG, int);
 
 extern "C" void AddLoGrfEntry(LO *plo);
 
-extern "C" const PMFCONSTANT D_002A77C0; /* a pointer to ClonePool_AcquireLeaseCallback */
+extern "C" const PMFCONSTANT g_pmfClonePoolAcquireLease; /* a pointer to ClonePool_AcquireLeaseCallback */
 
 extern "C" void ClonePool_AddLoGrfEntry(CLONEPOOL *ppool) {
     AddLoGrfEntry(ppool);
     if (ppool->fixed == 0) {
-        QueueSwCallbackOnce(&g_sw, ppool, PMF_ARG(D_002A77C0, D_002A77C0.value), 0);
+        QueueSwCallbackOnce(&g_sw, ppool, PMF_ARG(g_pmfClonePoolAcquireLease, g_pmfClonePoolAcquireLease.value), 0);
     }
 }
 
@@ -877,12 +877,12 @@ extern "C" void SO_OnPoolRelease(SO *so, void *pool)
 
 extern "C" int IcloneFromCloneId_1CB658(int);
 extern "C" int IsetFromCloneId_1CB658(int);
-extern CLONESET *B_003E1398_1CB658;
+extern CLONESET *g_sw_acloneset_1CB658;
 extern "C" CLONEPOOL *PpoolFromLoClone(LO *self) {
     if (self->pscope == 0 || self->pscope->field_0x24 == 0) return 0;
     int iset = IsetFromCloneId_1CB658(self->pscope->cloneid);
     int iclone = IcloneFromCloneId_1CB658(self->pscope->cloneid);
-    CLONESET *set = &B_003E1398_1CB658[iset];
+    CLONESET *set = &g_sw_acloneset_1CB658[iset];
     CLONELEASE *please = set->axf;
     please += iclone - set->icloneFree;
     return please->ppool;

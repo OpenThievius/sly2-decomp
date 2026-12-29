@@ -2,8 +2,8 @@
 #include "types.h"
 #include "libcstate.h"
 extern "C" {
-extern LIBCSTATE *D_002C49D4;
+extern LIBCSTATE *g_preent;
 LIBCSTATE *func_002401C8(void) {
-    return D_002C49D4;
+    return g_preent;
 }
 }

@@ -8,4 +8,4 @@ extern "C" void func_0012B4F0();
 extern "C" void func_002581B8();
 
 // data-ok: retail's bytes at 0X2CB5A8
-void *D_002CB5A8[12] = {0, 0, 0, (void *)func_0012B4F0, 0, (void *)EvaluateAcsb__FP4ACSBP3ALOfiP7MATRIX3, 0, (void *)EvaluateAcpbl, 0, (void *)func_002581B8, 0, 0};
+void *g_vtableAcsb[12] = {0, 0, 0, (void *)func_0012B4F0, 0, (void *)EvaluateAcsb__FP4ACSBP3ALOfiP7MATRIX3, 0, (void *)EvaluateAcpbl, 0, (void *)func_002581B8, 0, 0};

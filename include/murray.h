@@ -39,7 +39,7 @@ struct MURRAY : JT {
     /* 0x13D4 */ f32 tState; /* SetMurrayState stores the clock time when it changes state */
     /* 0x13D8 */ s32 field_0x13D8; /* InitMurray sets -1; NMurrayActionCategory (85) */
     /* 0x13DC */ f32 field_0x13DC; /* UpdateMurrayFlop */
-    /* The ASEG pointers below are filled by LoadMurrayFromBrx (14) through SetSoProperties and the list D_002C0270 (an object found by
+    /* The ASEG pointers below are filled by LoadMurrayFromBrx (14) through SetSoProperties and the list g_asopropertyMurray (an object found by
        its oid, flags 0x300) and applied by SetMurrayState (ApplyAsegToHandle) for the state named: two readers agree */
     /* 0x13E0 */ struct ASEG *pasegState3; /* SetMurrayState, state 3 (key 0x1A1); pasegState3Gadget replaces it when field_0x13E8 is set */
     /* 0x13E4 */ struct XP *field_0x13E4; /* the contacts SetMurrayFlopState hands on and frees; UpdateMurrayFlop tests it */

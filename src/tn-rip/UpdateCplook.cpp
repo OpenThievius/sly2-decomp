@@ -35,12 +35,12 @@ float RadNormalize__Ff(float);
 extern CLQ D_002BD980;
 extern float D_002BD990;
 extern float D_002BD994;
-extern float D_002BD998;
-extern float D_002BD99C;
+extern float g_dradCplookPanRate;
+extern float g_dradCplookTiltRate;
 extern float D_002BD9B0[2];
 extern LM D_002BBB68;
 extern LM g_2bbb60;
-extern SMP D_002BD9A0;
+extern SMP g_smpCplookPan;
 extern SW g_sw;
 }
 
@@ -73,16 +73,16 @@ extern "C" void UpdateCplook(CPLOOK *pcplook, CPDEFI *pv, JOY *pjoy)
     int fInvert = RefGetGameSaveValue(g_sw.psavepathReverseLookAround, &g_savedata).m_tag.m_n;
     if (fInvert)
         dradTilt = -dradTilt;
-    dradPan = pcplook->dradPan + GLimitAbs(dradPan - pcplook->dradPan, D_002BD998 * g_2dded0.dt);
-    dradTilt = pcplook->dradTilt + GLimitAbs(dradTilt - pcplook->dradTilt, D_002BD99C * g_2dded0.dt);
+    dradPan = pcplook->dradPan + GLimitAbs(dradPan - pcplook->dradPan, g_dradCplookPanRate * g_2dded0.dt);
+    dradTilt = pcplook->dradTilt + GLimitAbs(dradTilt - pcplook->dradTilt, g_dradCplookTiltRate * g_2dded0.dt);
     float dtHalf = g_2dded0.dt * 0.5f;
     float radMin;
     float radMax;
-    GSmooth__FfffP3SMPPf(pcplook->radPan, pcplook->radPanMin, dtHalf, &D_002BD9A0, &radMin);
-    GSmooth__FfffP3SMPPf(pcplook->radPan, pcplook->radPanMax, dtHalf, &D_002BD9A0, &radMax);
+    GSmooth__FfffP3SMPPf(pcplook->radPan, pcplook->radPanMin, dtHalf, &g_smpCplookPan, &radMin);
+    GSmooth__FfffP3SMPPf(pcplook->radPan, pcplook->radPanMax, dtHalf, &g_smpCplookPan, &radMax);
     pcplook->dradPan = GLimit(dradPan, radMin, radMax);
-    GSmooth__FfffP3SMPPf(pcplook->radTilt, pcplook->radTiltMin, dtHalf, &D_002BD9A0, &radMin);
-    GSmooth__FfffP3SMPPf(pcplook->radTilt, pcplook->radTiltMax, dtHalf, &D_002BD9A0, &radMax);
+    GSmooth__FfffP3SMPPf(pcplook->radTilt, pcplook->radTiltMin, dtHalf, &g_smpCplookPan, &radMin);
+    GSmooth__FfffP3SMPPf(pcplook->radTilt, pcplook->radTiltMax, dtHalf, &g_smpCplookPan, &radMax);
     pcplook->dradTilt = GLimit(dradTilt, radMin, radMax);
     float rFov = g_cm.radFov;
     float turnRate = (1.0f - rFov) * D_002BD9B0[0] + rFov * D_002BD9B0[1];

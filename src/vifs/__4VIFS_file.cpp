@@ -134,7 +134,7 @@ void VIFS::AddVifStmask(unsigned maskValue)
 
 INCLUDE_ASM(0X226E08);
 
-extern "C" int D_002C4430[]; // the bytes of one element of each unpack format
+extern "C" int g_acbVifUnpack[]; // the bytes of one element of each unpack format
 
 // Adds an UNPACK code for count elements to the given VU address, and gives the bytes of data that must follow it.
 extern "C" int VIFS_AddUnpackCommand(VIFS *vifs, int format, int count, int address)
@@ -150,7 +150,7 @@ extern "C" int VIFS_AddUnpackCommand(VIFS *vifs, int format, int count, int addr
     if (vifs->mask != 0)
         word |= VIF_UNPACK_MASKED;
     Push(vifs, word);
-    return D_002C4430[format] * count;
+    return g_acbVifUnpack[format] * count;
 }
 
 extern "C" int VIFS_AddUnpackCommand_226E88(VIFS *, UPK, int, int);

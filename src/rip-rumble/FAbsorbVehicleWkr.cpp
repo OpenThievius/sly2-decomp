@@ -17,8 +17,8 @@ struct LO;
 s128 PosLoWorld(LO *plo);
 extern QW g_2a2dc0; /* the up axis */
 extern QW g_2a2da0; /* the x axis */
-extern LM D_002C21D0; /* kick from a hit: horizontal speed */
-extern LM D_002C21D8; /* vertical speed */
+extern LM g_lmVehicleHitSpeedXy; /* kick from a hit: horizontal speed */
+extern LM g_lmVehicleHitSpeedZ; /* vertical speed */
 extern LM D_002C21E0; /* spin */
 extern LM D_002C21E8; /* push away from the source: speed */
 extern LM D_002C21F0; /* vertical speed */
@@ -62,8 +62,8 @@ extern "C" int FAbsorbVehicleWkr(VEHICLE *pvehicle, WKR *pwkr)
     switch (pwkr->grftak) {
     case 0x100: {
         float rad = GRandInRange(-3.1415927f, 3.1415927f);
-        float sXY = GRandInRange(D_002C21D0.gMin, D_002C21D0.gMax);
-        float sZ = GRandInRange(D_002C21D8.gMin, D_002C21D8.gMax);
+        float sXY = GRandInRange(g_lmVehicleHitSpeedXy.gMin, g_lmVehicleHitSpeedXy.gMax);
+        float sZ = GRandInRange(g_lmVehicleHitSpeedZ.gMin, g_lmVehicleHitSpeedZ.gMax);
         dvelLinear.m_q = ComputePolarOffset(rad, sXY, sZ);
         VECTORQUAD spin;
         spin.q = VectorFromFloat(GRandInRange(D_002C21E0.gMin, D_002C21E0.gMax));

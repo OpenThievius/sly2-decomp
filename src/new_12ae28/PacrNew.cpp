@@ -1,12 +1,12 @@
 #include "sly2.h"
 #include "alloc.h"
 extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
-extern "C" char D_002CA9A0;
-extern "C" char D_002CA978;
+extern "C" char g_vtableAcrc;
+extern "C" char g_vtableAcrb;
 extern "C" char D_002CA950;
 extern "C" char D_002CA928;
 extern "C" char D_002CA900;
-extern "C" char D_002CB5A8;
+extern "C" char g_vtableAcsb;
 
 extern "C" void *PacrNew(int acvk)
 {
@@ -17,13 +17,13 @@ extern "C" void *PacrNew(int acvk)
         allocreq.cb = 0x10;
         allocreq.cbAlign = 0x10;
         pobject = (void **)AllocateZeroedFrontMemory(&allocreq);
-        *pobject = &D_002CA9A0;
+        *pobject = &g_vtableAcrc;
         return pobject;
     case 1:
         allocreq.cb = 0xC;
         allocreq.cbAlign = 0x10;
         pobject = (void **)AllocateZeroedFrontMemory(&allocreq);
-        *pobject = &D_002CA978;
+        *pobject = &g_vtableAcrb;
         return pobject;
     case 2:
         allocreq.cb = 0xC;
@@ -47,7 +47,7 @@ extern "C" void *PacrNew(int acvk)
         allocreq.cb = 0x20;
         allocreq.cbAlign = 0x10;
         pobject = (void **)AllocateZeroedFrontMemory(&allocreq);
-        *pobject = &D_002CB5A8;
+        *pobject = &g_vtableAcsb;
         return pobject;
     }
     return 0;

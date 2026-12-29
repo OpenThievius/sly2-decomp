@@ -59,7 +59,7 @@ extern CM g_cm;
 extern ACT g_jobmgr;
 extern char B_002F7980[];
 extern char g_mpeg[];
-extern SCREENWIPE B_00443740;
+extern SCREENWIPE g_wipe;
 extern BOOTQ B_002E1E88;
 extern PO *g_2e1e40;
 extern PO *g_2dd5bc;
@@ -190,7 +190,7 @@ extern "C" void ExecuteSwLoadRequest(SW *psw)
     SetResetFlag(&g_cm);
     bevy_camera_follow_activity(&g_jobmgr, 5, 0);
     LeaveFrameBufferMode(2);
-    PostLoadWipe(&B_00443740);
+    PostLoadWipe(&g_wipe);
     if (!fFile)
         RunNextBootQueueEntry(&B_002E1E88);
     BufferedFileStream_Destructor(&stream, 2);

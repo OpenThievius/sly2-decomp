@@ -18,7 +18,7 @@ void InitHudLabel(HUDLABEL *phudlabel);
 void JobMenu_Reset(Menu *menu);
 void MemcardMenu_Reset(MENU *menu);
 void Menu_Reset(MENU *self);
-extern METER B_003D9E80;
+extern METER g_meter;
 extern PAUSEMENU g_pausemenu;
 extern s32 B_002E1E60;
 extern struct Menu g_gadgetmenu, g_shopmenu, g_jobmenu;
@@ -35,7 +35,7 @@ extern "C" void CGc_Shutdown(DL *list)
         item->Slot11();
     }
     g_2dd318 = 0;
-    ReleaseMeter(&B_003D9E80);
+    ReleaseMeter(&g_meter);
     func_001AE970(&g_pausemenu);
     func_001A3070(&B_002E1E60);
     GadgetMenu_Reset(&g_gadgetmenu);

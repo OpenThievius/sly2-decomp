@@ -115,14 +115,14 @@ struct DL;
 void AddLoGrfEntry(LO *plo);
 
 #ifdef __mips__
-extern s32 B_003E1480;
+extern s32 g_sw_dlBsp;
 #else
-#define B_003E1480 (*(s32 *)&g_sw.dlBsp)
+#define g_sw_dlBsp (*(s32 *)&g_sw.dlBsp)
 #endif
 
 void func_00227E20(s32 object) {
     AddLoGrfEntry((LO *)object);
-    AppendDlEntry((DL *)&B_003E1480, (void *)object);
+    AppendDlEntry((DL *)&g_sw_dlBsp, (void *)object);
 }
 }
 
@@ -133,7 +133,7 @@ void RemoveAloHierarchy(LO *plo);
 
 void func_00227E58(s32 object) {
     RemoveAloHierarchy((LO *)object);
-    RemoveDlEntry((DL *)&B_003E1480, (void *)object);
+    RemoveDlEntry((DL *)&g_sw_dlBsp, (void *)object);
 }
 }
 

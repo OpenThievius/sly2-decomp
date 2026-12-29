@@ -5,7 +5,7 @@
 #include "interrupts.h"
 #include "sdk_api.h"
 extern "C" {
-extern SifRpcClient B_00450510;
+extern SifRpcClient g_clientdataCdDiskReady;
 extern int B_00450550;
 extern char D_002C81C0[];
 extern int D_002C6750;
@@ -37,7 +37,7 @@ int func_002425F0(int mode)
     int retries = 0;
     if (D_002C6790 < 0) {
         for (;;) {
-            if (sceSifBindRpc(&B_00450510, 0x8000059C, 0) < 0) {
+            if (sceSifBindRpc(&g_clientdataCdDiskReady, 0x8000059C, 0) < 0) {
                 if (D_002C6750 > 0) {
                     func_00236960("Libcdvd bind err CdDiskReady\n");
                 }
@@ -46,7 +46,7 @@ int func_002425F0(int mode)
                     spinCount--;
                 } while (spinCount != -1);
             } else {
-                if (B_00450510.field_0x24 != 0) {
+                if (g_clientdataCdDiskReady.field_0x24 != 0) {
                     D_002C6790 = 0;
                     break;
                 }
@@ -69,7 +69,7 @@ int func_002425F0(int mode)
     }
     B_00450550 = mode;
     func_0023B170(&B_00450550, 4);
-    if (sceSifCallRpc(&B_00450510, 0, 0, &B_00450550, 4, D_002C81C0, 4, 0, 0) < 0) {
+    if (sceSifCallRpc(&g_clientdataCdDiskReady, 0, 0, &B_00450550, 4, D_002C81C0, 4, 0, 0) < 0) {
         SignalSema(D_002C6770);
         return (mode != 8) ? 6 : -1;
     }

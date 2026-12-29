@@ -6,4 +6,4 @@ extern char D_002BB5B0[];
 extern "C" void NewLoop();
 
 // data-ok: retail's bytes at 0X2BB5C4
-void *D_002BB5C4[5] = {(void *)D_002BB5B0, (void *)139, (void *)140, (void *)112, (void *)NewLoop};
+void *g_classinfoLoop[5] = {(void *)D_002BB5B0, (void *)139, (void *)140, (void *)112, (void *)NewLoop};

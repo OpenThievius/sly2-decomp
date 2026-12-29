@@ -16,7 +16,7 @@ struct {
     char m6[4];
     char m7[4];
     char m8[4];
-} D_002C3EC0 = {
+} g_achzJobTaskCount = {
     "Widget Item 0",
     "",
     "",

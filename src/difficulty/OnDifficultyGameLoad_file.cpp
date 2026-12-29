@@ -70,7 +70,7 @@ extern const char D_002A5060[];
 extern const char D_002A5070[];
 extern const char D_002A5080[];
 extern const char D_002A5090[];
-extern unsigned int D_002BDC00[];
+extern unsigned int g_adiffparams[];
 void AddSuck(DIFFICULTY *, f32);
 }
 
@@ -101,7 +101,7 @@ extern "C" void OnDifficultyEvent(DIFFICULTY *difficulty, int event, void *sende
 {
     switch (event) {
     case DIFFICULTY_EVENT_LOAD:
-        difficulty->pparams = (DIFFPARAMS *)D_002BDC00;
+        difficulty->pparams = (DIFFPARAMS *)g_adiffparams;
         difficulty->pathSuckOld = PsavepathNew(D_002A5060, D_002A5070, 0);
         difficulty->pathSuckMiddle = PsavepathNew(D_002A5060, D_002A5080, 0);
         difficulty->pathSuckNew = PsavepathNew(D_002A5060, D_002A5090, 0);

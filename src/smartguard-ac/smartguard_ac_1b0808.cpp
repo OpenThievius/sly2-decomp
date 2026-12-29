@@ -68,9 +68,9 @@ extern SAVE g_save_1B0878;
 extern MEMCARDMENU g_memcardmenu;
 
 #ifdef __mips__
-extern SAVEPATH *B_003E0FE4;
+extern SAVEPATH *g_sw_psavepathAutosaveWarned;
 #else
-#define B_003E0FE4 (g_sw.psavepathAutosaveWarned)
+#define g_sw_psavepathAutosaveWarned (g_sw.psavepathAutosaveWarned)
 #endif
 
 
@@ -92,7 +92,7 @@ extern "C" void PauseMenu_OnQuit(PAUSEITEM *pitem)
         g_memcardmenu.mode = AFTER_SAVE_RESTART_BOOT_QUEUE;
         int fWarned;
         {
-            CRef ref = RefGetGameSaveValue(B_003E0FE4, &g_savedata);
+            CRef ref = RefGetGameSaveValue(g_sw_psavepathAutosaveWarned, &g_savedata);
             fWarned = ref.m_tag.m_bool;
         }
         if (fWarned == 0) {

@@ -4,9 +4,9 @@
 extern SW g_sw;
 extern char g_difficulty[];
 #ifdef __mips__
-extern TASK *B_003E0F90;
+extern TASK *g_sw_dlTask;
 #else
-#define B_003E0F90 (*(TASK * *)&g_sw.dlTask)
+#define g_sw_dlTask (*(TASK * *)&g_sw.dlTask)
 #endif
 struct JOBMGR;
 extern "C" void bevy_game_app_job_level_loaded(JOBMGR *pjobmgr, int msg, void *arg);
@@ -18,7 +18,7 @@ extern "C" void bevy_camera_follow_activity(JOBMGR *mgr, int event, void *arg)
 {
     bevy_game_app_job_level_loaded(mgr, event, arg);
     OnDifficultyEvent((DIFFICULTY *)g_difficulty, event, arg);
-    for (TASK *task = B_003E0F90; task != 0; task = task->ptaskNext) {
+    for (TASK *task = g_sw_dlTask; task != 0; task = task->ptaskNext) {
         if (task->job == g_sw.pjobCurrent)
             SendTaskEvent(task, event, arg);
     }

@@ -32,10 +32,10 @@ s32 UpdateJoyNavY(JOY *self);
 u32 __fixunssfsi(float a);
 extern DisplayRegs D_002DEB80;
 extern SNDSYSTEM D_003DD040;
-extern float RO_002F6468;
-extern float RO_002F646C;
-extern float D_002C01C8;
-extern float D_002C01CC;
+extern float g_xDisplayOption;
+extern float g_yDisplayOption;
+extern float g_dxDisplayStep;
+extern float g_dyDisplayStep;
 extern LM g_2bbb60;
 extern float g_2ddf10;
 }
@@ -68,11 +68,11 @@ extern "C" void PauseMenu_AdjustOption(PAUSEMENU *pmenu, PAUSEPAGE *ppage, PAUSE
         float dy = (float)UpdateJoyNavY(pmenu->pjoy);
         if (dx == 0.0f && dy == 0.0f)
             break;
-        RO_002F6468 = GLimit(RO_002F6468 + dx * D_002C01C8, DISPLAY_X_MIN, DISPLAY_X_MAX);
-        float y = GLimit(RO_002F646C + dy * D_002C01CC, DISPLAY_Y_MIN, DISPLAY_Y_MAX);
-        RO_002F646C = y;
+        g_xDisplayOption = GLimit(g_xDisplayOption + dx * g_dxDisplayStep, DISPLAY_X_MIN, DISPLAY_X_MAX);
+        float y = GLimit(g_yDisplayOption + dy * g_dyDisplayStep, DISPLAY_Y_MIN, DISPLAY_Y_MAX);
+        g_yDisplayOption = y;
         DisplayRegs *regs = &D_002DEB80;
-        s32 dxRegister = __fixunssfsi(RO_002F6468);
+        s32 dxRegister = __fixunssfsi(g_xDisplayOption);
         DisplayReg64 display1 = regs->display1;
         DisplayReg32 display0 = regs->display0;
         display1.dx = dxRegister;

@@ -15,7 +15,7 @@ void EnsureSggAlarm__FP3SGGP5ALARM(SGG *psgg, int alarm);
 s32 FAsegaGone(ASEGA *asega);
 s32 FButtonPressedWithin(struct JOY *pjoy, u32 grfbtn, f32 dt);
 void Keypad_SetCellState(KEYPAD *pkeypad, int stateCell);
-extern QW D_002C0FF0[9]; /* the stick's direction for each of the nine cells */
+extern QW g_aposKeypadCell[9]; /* the stick's direction for each of the nine cells */
 extern const float D_002C0FE8;
 }
 
@@ -40,7 +40,7 @@ extern "C" void UpdateKeypadInput(KEYPAD *pkeypad)
                 VECTORQW stick;
                 stick.q = VectorFromFloats3(pkeypad->pjoy->xLeft, pkeypad->pjoy->yLeft, 0.0f);
                 for (unsigned cell = 0; cell < 9; cell++) {
-                    float dist = LaneX(SqrtX(SquaredLength(VectorSub(stick.q, D_002C0FF0[cell]))));
+                    float dist = LaneX(SqrtX(SquaredLength(VectorSub(stick.q, g_aposKeypadCell[cell]))));
                     if (cell == pkeypad->icell)
                         dist *= D_002C0FE8;
                     if (dist < distMin) {

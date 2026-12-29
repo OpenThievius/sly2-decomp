@@ -1,10 +1,10 @@
 #include "pad.h"
-extern PADPORT B_004505D0[];
+extern PADPORT g_apadport[];
 extern "C" {
 PADFRAME *func_00243270(s32 port, s32 slot);
 int scePadGetButtonMask(int port, int slot) {
     int result;
-    if (B_004505D0[port].slot[slot].opened == 0) return 0;
+    if (g_apadport[port].slot[slot].opened == 0) return 0;
     unsigned char *pad = (unsigned char *)func_00243270(port, slot);
     if (pad[0x72] != 1) { result = 0; goto done; }
     if (pad[0x64] < 2) { result = 0; goto done; }

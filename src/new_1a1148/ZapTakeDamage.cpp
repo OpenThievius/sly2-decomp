@@ -42,10 +42,10 @@ extern SW g_sw;
 extern QW D_002BFB10;
 extern QW g_2a2dd0;
 extern const PMFCONSTANT D_002A6768;
-extern const PMFCONSTANT D_002A6770;
+extern const PMFCONSTANT g_pmfUpdateUbgSgs;
 extern const PMFCONSTANT D_002A6778;
 extern const PMFCONSTANT D_002A6780;
-extern const PMFCONSTANT D_002A6788;
+extern const PMFCONSTANT g_pmfWarpZapToSafePoint;
 void SetZapContinuation(JTZAP *pzap, PMFARG continuation);
 }
 
@@ -131,7 +131,7 @@ extern "C" int ZapTakeDamage(JTZAP *pzap, ZPD *pzpd)
             JT *pjt = pzap->pjt;
             SetEmitterUnpositioned(NewEmitter(sfx), pjt);
         }
-        SetZapContinuation(pzap, PMF_ARG(D_002A6770, D_002A6770.value));
+        SetZapContinuation(pzap, PMF_ARG(g_pmfUpdateUbgSgs, g_pmfUpdateUbgSgs.value));
         break;
     case 0x8000:
         SetJtZapState(pzap, 7);
@@ -147,7 +147,7 @@ extern "C" int ZapTakeDamage(JTZAP *pzap, ZPD *pzpd)
     case 0x2000:
         if (*pzap->phealth > 0) {
             SetJtZapState(pzap, 3);
-            SetZapContinuation(pzap, PMF_ARG(D_002A6788, D_002A6788.value));
+            SetZapContinuation(pzap, PMF_ARG(g_pmfWarpZapToSafePoint, g_pmfWarpZapToSafePoint.value));
         } else {
             SetJtZapState(pzap, 0xA);
         }
@@ -162,14 +162,14 @@ extern "C" int ZapTakeDamage(JTZAP *pzap, ZPD *pzpd)
     case 0x4000:
         if (*pzap->phealth > 0) {
             SetJtZapState(pzap, 5);
-            SetZapContinuation(pzap, PMF_ARG(D_002A6788, D_002A6788.value));
+            SetZapContinuation(pzap, PMF_ARG(g_pmfWarpZapToSafePoint, g_pmfWarpZapToSafePoint.value));
         } else {
             SetJtZapState(pzap, 0xB);
         }
         break;
     case 0x40:
         ZapKnockback(pzap);
-        SetZapContinuation(pzap, PMF_ARG(D_002A6770, D_002A6770.value));
+        SetZapContinuation(pzap, PMF_ARG(g_pmfUpdateUbgSgs, g_pmfUpdateUbgSgs.value));
         break;
     }
     PhitfxSpawn(g_sw.phitfxdef2C8, PosLoWorld(pzap->pjt), pzap->pjt);

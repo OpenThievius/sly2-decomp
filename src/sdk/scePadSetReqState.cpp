@@ -4,9 +4,9 @@
 #include "interrupts.h"
 extern "C" {
 PADFRAME *func_00243270(s32, s32);
-extern PADPORT B_004505D0[];
+extern PADPORT g_apadport[];
 s32 scePadSetReqState(s32 port, s32 slot, s32 mode) {
-    if (B_004505D0[port].slot[slot].opened == 0) {
+    if (g_apadport[port].slot[slot].opened == 0) {
         return 0;
     }
     s32 interrupts = DIntr();

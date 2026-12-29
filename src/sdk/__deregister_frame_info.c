@@ -9,9 +9,9 @@ struct Node_23FE00 {
 };
 void free(int);
 void func_00240328(void);
-extern Node_23FE00 *B_00450278;
+extern Node_23FE00 *g_pglobalobjectFirst;
 Node_23FE00 *__deregister_frame_info(int key) {
-    Node_23FE00 **link = &B_00450278;
+    Node_23FE00 **link = &g_pglobalobjectFirst;
     Node_23FE00 *node;
     while (*link != 0) {
         node = *link;

@@ -30,7 +30,7 @@ void GetPathPosFromS(struct CRV *pcrv, QW *ppos, QW *pnormTangent, f32 s);
 int GoalFollowCrv_FAtEnd(GOALFOLLOWCRV *);
 void FindClosestPointOnSegment(QW, QW, QW, QW *, float *, float *);
 extern char B_003DD020[];
-extern float D_002BE630;
+extern float g_svGoalFollowCrv;
 extern float D_FLT_002BE634;
 extern CLQ D_FLT_002BE640;
 extern LM D_FLT_002BE650;
@@ -122,7 +122,7 @@ extern "C" void GoalFollowCrv_Steer(GOALFOLLOWCRV *goal)
         velGoal.q = g_2a2da0.m_q;
         posGoal.q = pos.m_q;
     } else {
-        speed = D_002BE630;
+        speed = g_svGoalFollowCrv;
         switch (goal->state) {
         case 0:
         case 2:

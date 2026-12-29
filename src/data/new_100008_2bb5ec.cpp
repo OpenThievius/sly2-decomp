@@ -6,4 +6,4 @@ extern char D_002BB5B0[];
 extern "C" void NewShuffle();
 
 // data-ok: retail's bytes at 0X2BB5EC
-void *D_002BB5EC[5] = {(void *)D_002BB5B0, (void *)141, (void *)142, (void *)96, (void *)NewShuffle};
+void *g_classinfoShuffle[5] = {(void *)D_002BB5B0, (void *)141, (void *)142, (void *)96, (void *)NewShuffle};

@@ -13,7 +13,7 @@ void SkipSma(SMA *psma, float dt);
 void UnlockLeaseOfPlo(CLONEPOOL *pool, LO *plo);
 struct LO;
 void AttachLo(LO *plo, LO *ploParent, int grf);
-extern QW D_002C0D60;
+extern QW g_dvDprizeGravity;
 extern QW g_2a2dd0;
 }
 
@@ -38,7 +38,7 @@ extern "C" void SetDprizeDprizes(DPRIZE *pdprize, int state)
     case DPRIZES_LAUNCHED:
     case DPRIZES_FALLING:
         sma = 0x183;
-        pdprize->field_0x190 = D_002C0D60;
+        pdprize->field_0x190 = g_dvDprizeGravity;
         break;
     case DPRIZES_HIDDEN: {
         pdprize->tExpire = 3.4028235e38f;

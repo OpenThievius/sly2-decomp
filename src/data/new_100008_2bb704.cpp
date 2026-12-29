@@ -6,4 +6,4 @@ extern char g_aclassinfo[];
 extern "C" void NewGoal();
 
 // data-ok: retail's bytes at 0X2BB704
-void *D_002BB704[5] = {(void *)g_aclassinfo, (void *)155, (void *)199, (void *)48, (void *)NewGoal};
+void *g_classinfoGoal[5] = {(void *)g_aclassinfo, (void *)155, (void *)199, (void *)48, (void *)NewGoal};

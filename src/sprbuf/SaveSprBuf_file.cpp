@@ -139,14 +139,14 @@ extern "C" void SwapSprBuf(void)
 // The two scratchpad double buffers: an uncached DMA tag buffer and a scratchpad half each.
 extern "C" {
 extern int g_cinitSlotheapPair, g_cinitSlotheapVarb, g_cinitSlotheapFrame, g_cinitSlotheapProc, g_cinitSlotheapSidebag, g_cinitSlotheapMethod;
-extern char B_003DD380[], B_003DD400[];
+extern char g_abSprTransfer0[], g_abSprTransfer1[];
 }
 // The uncached (0x20000000) mirror of a main-memory address.
 inline unsigned UncachedAddress(void *pv) { return EE_UNCACHED(pv); }
 // data-ok: .bss in retail (zero), filled by this file's static initializer below
 extern "C" SPRBUF B_003DD2C0[2] = {
-    {UncachedAddress(B_003DD380), 0x70000000},
-    {UncachedAddress(B_003DD400), 0x70002000},
+    {UncachedAddress(g_abSprTransfer0), 0x70000000},
+    {UncachedAddress(g_abSprTransfer1), 0x70002000},
 };
 // The counted static objects of the slot heaps' header: the first file to run creates each heap.
 #define SLOTHEAP_INIT(cls, count, heap, cb, c) struct cls { cls() { if (++count == 1) CreateSlotheapSwAlign((SLOTHEAP *)&heap, cb, c, 0x10); } }; static cls s_##cls;

@@ -5,7 +5,7 @@
 #endif
 
 /* The camera manager's constructor. On the PS2 it stores CM's vtable pointer (D_002CA4D0) itself and runs each policy member's init
-   function; the last member is a CPLCY that is then given the vtable D_002CD378. A host instead runs the real constructors by
+   function; the last member is a CPLCY that is then given the vtable g_vtableCplookat. A host instead runs the real constructors by
    placement new. */
 extern "C" {
 struct CPLCY;
@@ -27,7 +27,7 @@ struct CPLCY;
 struct CPLCY *func_001518C8(struct CPLCY *policy);
 }
 extern void *D_002CA4D0[];
-extern void *D_002CD378[];
+extern void *g_vtableCplookat[];
 
 extern "C" CM *CM_Construct(CM *pcm) {
 #ifdef __mips__
@@ -44,7 +44,7 @@ extern "C" CM *CM_Construct(CM *pcm) {
     InitK30Cam(&pcm->k30cam);
     func_001518C8(&pcm->cpattach);
     InitCplcy(pcplcy);
-    ((CPLCYVIEW *)pcplcy)->vtable = D_002CD378;
+    ((CPLCYVIEW *)pcplcy)->vtable = g_vtableCplookat;
     return pcm;
 #else
     CM *pcmHost = new (pcm) CM;

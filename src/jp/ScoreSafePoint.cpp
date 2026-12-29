@@ -20,7 +20,7 @@ QW PosPredictAimTarget(void *, SAFEPT *, float);
 int FFilterOxa(void *, ALO *);
 extern SW g_sw;
 extern float g_2bf944;
-extern QW D_002BF950[8];
+extern QW g_adposSafePoint[8];
 extern float g_2bf9d0[3];
 extern float g_2bf9e0[2];
 }
@@ -57,7 +57,7 @@ extern "C" float ScoreSafePoint(SAFEPOINTLIST *plist, SAFEPT *ppoint, int cplo, 
             score = GMax(2000.0f, score);
         }
         for (unsigned int idir = 0; idir < 8; idir++) {
-            start.q = end.q = VectorAdd(pos, D_002BF950[idir]);
+            start.q = end.q = VectorAdd(pos, g_adposSafePoint[idir]);
             start.v.z += 50.0f;
             end.v.z -= 30.0f;
             if (PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(0, start.q, end.q, calo, (SO **)apgeom, &lsg) == 0) {

@@ -8,17 +8,17 @@ extern "C" {
 struct Gc;
 void CGc_Collect(Gc *gc);
 GNODE *InitProcNode(GNODE *pnode);
-extern void *B_00452110[];
-extern unsigned B_002DD2B4;
+extern void *g_apchunkProc[];
+extern unsigned g_cchunkProc;
 extern char g_2dd598;
 CProc *PprocNew(void)
 {
     if (!g_slotheapProc.pslotFree) {
-        if (!g_sw.fRootFrame || B_002DD2B4 >= 4) CGc_Collect((Gc *)&g_2dd598);
+        if (!g_sw.fRootFrame || g_cchunkProc >= 4) CGc_Collect((Gc *)&g_2dd598);
         if (!g_slotheapProc.pslotFree) {
             void *chunk = PvAllocSlotheapImpl(&g_slotheapProc);
-            if (B_002DD2B4) FreeSlotheapPv(&g_slotheapProc, chunk);
-            B_00452110[B_002DD2B4++] = chunk;
+            if (g_cchunkProc) FreeSlotheapPv(&g_slotheapProc, chunk);
+            g_apchunkProc[g_cchunkProc++] = chunk;
         }
     }
     CProc *pproc = (CProc *)PvAllocSlotheapImpl(&g_slotheapProc);

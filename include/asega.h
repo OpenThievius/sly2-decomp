@@ -114,7 +114,7 @@ struct ASEGA : BASIC {
     /* 0x18 */ LO *paloRoot;   /* ApplyAseg */
     /* 0x1C */ f32 tLocal;
     /* 0x20 */ f32 tTarget;    /* SeekAsega, ApplyAseg */
-    /* 0x24 */ struct ASEGA *pasegaNextAll; /* the DLE of the global list B_003E1218 (RetractAsega removes from it): PasegaFindAlo follows it */
+    /* 0x24 */ struct ASEGA *pasegaNextAll; /* the DLE of the global list g_sw_dlAsega (RetractAsega removes from it): PasegaFindAlo follows it */
     u8 unknown_0x28[0x4];
     /* 0x2C */ struct ASEGA *pasegaNext; /* the DLE in ASEG::dlAsega: SetAsegsvtMaster follows it */
     u8 unknown_0x30[0x4];

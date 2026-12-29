@@ -29,7 +29,7 @@ typedef struct AlarmState {
     /* 0x1C */ volatile s32 current;   // volatile-ok: set and cleared by the alarm interrupt handler HandleTimerInterrupt
 } AlarmState;
 
-/* A caller's alarm function while its alarm runs, one of a pool of 64 (B_0044E300, free list B_0044E700): func_0023A6C8 and func_0023A7F8
+/* A caller's alarm function while its alarm runs, one of a pool of 64 (g_aalarmcall, free list g_palarmcallFree): func_0023A6C8 and func_0023A7F8
    take one, AlarmCallTrampoline is the alarm callback that calls the function and gives the record back once that returns 0 */
 typedef struct AlarmCall {
     /* 0x0 */ struct AlarmCall *next;

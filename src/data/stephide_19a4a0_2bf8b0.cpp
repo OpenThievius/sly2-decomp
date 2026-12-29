@@ -27,7 +27,7 @@ float D_002BF8D8 = 2.5e+02f;
 float D_002BF8DC = 5e+02f;
 
 // data-ok: retail's bytes at 0X2BF8E0
-float D_002BF8E0 = 2.5e+03f;
+float g_scoreJmpLandingMax = 2.5e+03f;
 
 // data-ok: retail's bytes at 0X2BF8E4
 float D_002BF8E4 = -2.5e+02f;

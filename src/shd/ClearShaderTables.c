@@ -6,8 +6,8 @@ extern s32 g_cbmp;
 extern void *g_abmp;
 extern s32 g_cpalette;
 extern void *g_apalette;
-extern s32 B_003DD000;
-extern void *B_003DD004;
+extern s32 g_cpmat;
+extern void *g_apmat;
 
 void ClearShaderTables(void) {
     g_cshd = 0;
@@ -16,6 +16,6 @@ void ClearShaderTables(void) {
     g_abmp = 0;
     g_cpalette = 0;
     g_apalette = 0;
-    B_003DD000 = 0;
-    B_003DD004 = 0;
+    g_cpmat = 0;
+    g_apmat = 0;
 }

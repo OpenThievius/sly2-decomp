@@ -250,12 +250,12 @@ extern "C" void PsmaApplySmInternal_thunk(int psm, int paloRoot, int oidInitial,
 struct SMAHEAP { DL dl; int heap; };
 
 #ifdef __mips__
-extern "C" SMAHEAP B_003E126C;
+extern "C" SMAHEAP g_sw_dlSma;
 #else
-#define B_003E126C (*(SMAHEAP *)&(*(SW *)&g_sw).dlSma)
+#define g_sw_dlSma (*(SMAHEAP *)&(*(SW *)&g_sw).dlSma)
 #endif
 
-extern "C" char D_002D9768[];
+extern "C" char g_vtableSma[];
 
 extern "C" void AppendDlEntry(DL *pdl, void *pv);
 
@@ -272,7 +272,7 @@ extern "C" void ChooseSmaTransition(SMA *, int);
 
 void PsmaApplySmInternal(SM *psm, ALO *paloRoot, int oidInitial, int grfapl, unsigned mask, SMA **ppsma)
 {
-    SMA *psma = (SMA *)PvAllocSlotheapImpl((SLOTHEAP *)&B_003E126C.heap);
+    SMA *psma = (SMA *)PvAllocSlotheapImpl((SLOTHEAP *)&g_sw_dlSma.heap);
     *ppsma = psma;
     memset(psma, 0, sizeof(SMA));
     psma->paloRoot = paloRoot;
@@ -282,9 +282,9 @@ void PsmaApplySmInternal(SM *psm, ALO *paloRoot, int oidInitial, int grfapl, uns
     psma->psidebag = 0;
     psma->psm = psm;
     psma->ismsNext = -1;
-    ((BASICVPTR *)psma)->vtable = &D_002D9768;
+    ((BASICVPTR *)psma)->vtable = &g_vtableSma;
     psma->svt = 1.0f;
-    AppendDlEntry(&B_003E126C.dl, psma);
+    AppendDlEntry(&g_sw_dlSma.dl, psma);
     AppendDlEntry(&psm->dlsma, psma);
     psma->OnAdd();
     BASICHOLD hold(psm);
@@ -384,9 +384,9 @@ extern "C" void CFramePtr_Assign_1F0538(CFrame **, CFrame *);
 extern "C" void SidebagPtr_Assign(struct SIDEBAG **ppsidebag, struct SIDEBAG *psidebag);
 
 #ifdef __mips__
-extern "C" SLOTHEAP B_003E1278;
+extern "C" SLOTHEAP g_sw_slotheapSma;
 #else
-#define B_003E1278 (*(SLOTHEAP *)&(*(SW *)&g_sw).slotheapSma)
+#define g_sw_slotheapSma (*(SLOTHEAP *)&(*(SW *)&g_sw).slotheapSma)
 #endif
 
 extern "C" void Sma_Release(SMA *psma) {
@@ -394,7 +394,7 @@ extern "C" void Sma_Release(SMA *psma) {
         CFramePtr_Assign_1F0538(&psma->pframe, 0);
         SidebagPtr_Assign((struct SIDEBAG **)&psma->psidebag, 0);
         Basic_FreeSubscribers(psma);
-        FreeSlotheapPv(&B_003E1278, psma);
+        FreeSlotheapPv(&g_sw_slotheapSma, psma);
     }
 }
 
@@ -405,7 +405,7 @@ extern "C" void RetractAsega(ASEGA *);
 struct DL;
 extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 
-extern DL B_003E126C_1F0598;
+extern DL g_sw_dlSma_1F0598;
 
 extern "C" void RetractSma(SMA *psma)
 {
@@ -416,7 +416,7 @@ extern "C" void RetractSma(SMA *psma)
             RetractAsega(pasega);
         }
         RemoveDlEntry(&psma->psm->dlsma, psma);
-        RemoveDlEntry(&B_003E126C_1F0598, psma);
+        RemoveDlEntry(&g_sw_dlSma_1F0598, psma);
         psma->HandleSpliceEvent(3, 0, 0, 0, 0);
         psma->Slot2();
     }
@@ -425,10 +425,10 @@ extern "C" void RetractSma(SMA *psma)
 extern "C" {
 int FFindDlEntry(DL *pdl, void *pv);
 
-extern DL B_003E126C_1F0638;
+extern DL g_sw_dlSma_1F0638;
 
 s32 FSmaRetracted(SMA *psma) {
-    return FFindDlEntry(&B_003E126C_1F0638, psma) == 0;
+    return FFindDlEntry(&g_sw_dlSma_1F0638, psma) == 0;
 }
 }
 

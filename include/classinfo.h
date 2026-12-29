@@ -3,7 +3,7 @@
    by class id (LoadSaaFromBrx calls g_aclassinfo[cid].pfnCreate; config/recovered/class_diff.tsv lists the classes). Each class's
    Slot6 virtual (lo.h) returns the address of its record: those are the getters of new_100008 (0x113A10 to 0x114580,
    PvtGetCidB1 to B7 among them). The words, from the table's data (src/data/new_100008_2ba*.cpp) and the readers:
-   +0x00 pclassinfoParent: the parent class's record, 0 for the root (D_002BAB24, class 3, holds D_002BAB10, class 2 = LO);
+   +0x00 pclassinfoParent: the parent class's record, 0 for the root (g_classinfoXfm, class 3, holds g_classinfoLo, class 2 = LO);
    +0x04 cid: the class id (PeopidFind reads it at +4);
    +0x08 unknown_0x8: 199 in the root, cid + 1 for a leaf (30 for 29, 34 for 33), 48 for class 3: it looks like one past the
          last class id of the class's subtree, not proven;

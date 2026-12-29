@@ -3,4 +3,4 @@
 // listed in config/us/data_files.tsv (link_image.py links it at its address and checks the bytes).
 
 // data-ok: retail's bytes at 0X2C40E0
-float D_002C40E0 = 1.5f;
+float g_rCarryThrowReachScale = 1.5f;

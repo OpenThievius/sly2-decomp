@@ -7,7 +7,7 @@
 #include "sw.h"
 extern SW g_sw;
 #endif
-/* a view of the arena at B_003E1C70, for its word 0xC */
+/* a view of the arena at g_arenaBlotStream, for its word 0xC */
 struct ARENAVIEW { u8 unknown_0x0[0xC]; int mark; };
 #include "filestream.h"
 extern "C" {
@@ -23,11 +23,11 @@ int func_00233470(const void *, const void *, int);
 void LoadMovieDictionary(BLOT *, STREAM *, BLOT *, int *, int *);
 void LoadMovieSprites(BLOT *, STREAM *, BLOT *);
 #ifdef __mips__
-extern BLOTSTREAM *B_003E106C;
+extern BLOTSTREAM *g_sw_slStream;
 #else
-#define B_003E106C (*(BLOTSTREAM * *)&g_sw.slStream)
+#define g_sw_slStream (*(BLOTSTREAM * *)&g_sw.slStream)
 #endif
-extern ARENAVIEW B_003E1C70;
+extern ARENAVIEW g_arenaBlotStream;
 extern int g_2be538;
 }
 /* Takes the largest end mark of the movie blots still in use, resets the blots that start at or after it and stores it in the arena.
@@ -38,18 +38,18 @@ extern "C" void PrepareBlotMovie(BLOT *pblot)
     int markEnd = 0;
     BLOTSTREAM *node;
     BLOT *blot;
-    for (node = B_003E106C; node != 0; node = node->pnext) {
+    for (node = g_sw_slStream; node != 0; node = node->pnext) {
         blot = node->pblot;
         if (blot->blots != BLOT_STATE_RELEASED && (blot->blots != BLOT_STATE_HIDDEN || g_2be538 - blot->tagState < 2)) {
             int end = node->end;
             markEnd = markEnd < end ? end : markEnd;
         }
     }
-    for (node = B_003E106C; node != 0; node = node->pnext) {
+    for (node = g_sw_slStream; node != 0; node = node->pnext) {
         blot = node->pblot;
         if (node->start >= markEnd && blot->blots != BLOT_STATE_RELEASED) SetBlotState(blot, BLOT_STATE_RELEASED);
     }
-    B_003E1C70.mark = markEnd;
+    g_arenaBlotStream.mark = markEnd;
     char frame[0x10];
     CStackFrame_Construct(frame);
     void *buffer;
@@ -95,10 +95,10 @@ extern "C" void PrepareBlotMovie(BLOT *pblot)
             return;
         }
     }
-    pblot->pstream->start = B_003E1C70.mark;
+    pblot->pstream->start = g_arenaBlotStream.mark;
     LoadMovieDictionary(pblot, &stream, pblot, &pblot->field_0x50, (int *)&pblot->achar);
     LoadMovieSprites(pblot, &stream, pblot);
-    pblot->pstream->end = B_003E1C70.mark;
+    pblot->pstream->end = g_arenaBlotStream.mark;
     BufferedFileStream_Destructor(&stream, 2);
     CStackFrame_Destructor(frame, 2);
 }

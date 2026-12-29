@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "dmachannel.h"
 extern "C" {
-extern DMACHANNEL *D_002C6710[];
+extern DMACHANNEL *g_apdmachanRegisters[];
 DMACHANNEL *sceDmaGetChan(unsigned int index) {
     if (index < 10U) {
-        return D_002C6710[index];
+        return g_apdmachanRegisters[index];
     }
     return 0;
 }

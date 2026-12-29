@@ -5,7 +5,7 @@
 #include "basicvptr.h"
 #include "slotheaps.h"
 extern "C" SW g_sw;
-extern "C" char D_002CE2B8;
+extern "C" char g_vtableHitFx;
 #include "basichold.h"
 struct DL;
 extern "C" void AppendDlEntry(DL *pdl, void *pv);
@@ -15,7 +15,7 @@ extern "C" void PhitfxSpawn_156548(HITFXDEF *pdef, QW pos, LO *ploTarget, HITFX 
 {
     HITFX *phitfx = (HITFX *)PvAllocSlotheapImpl(&g_sw.slotheapHitfx);
     memset(phitfx, 0, sizeof(HITFX));
-    ((BASICVPTR *)phitfx)->vtable = &D_002CE2B8;
+    ((BASICVPTR *)phitfx)->vtable = &g_vtableHitFx;
     phitfx->pframe = 0;
     phitfx->psidebag = 0;
     phitfx->pdef = pdef;

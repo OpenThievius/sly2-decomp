@@ -17,12 +17,12 @@ void CSo_LoadFromBrx(struct SOVIEW *pso, struct BIS *pbis);              /* exte
 void SetSoProperties(struct SOVIEW *pso, s32 cprop, SOPROPERTY *aprop); /* extern */
 void SetXfKind(struct SO *pso, struct XF *pxf, int kind);
 struct PLO0X187 *func_001F7B98(struct SOVIEW *pso);                     /* extern */
-extern SOPROPERTY D_002C0D40[];
+extern SOPROPERTY g_asopropertyDprize[];
 
 void LoadDprizeFromBrx(struct SOVIEW *pso, struct BIS *pbis) {
     CSo_LoadFromBrx(pso, pbis);
     func_001F7B98(pso)->field_0xF0 = 1;
     SetXfKind((struct SO *)pso, pso->pxfLinear, 0x15);
     SetXfKind((struct SO *)pso, pso->pxfAngular, 0x15);
-    SetSoProperties(pso, 1, D_002C0D40);
+    SetSoProperties(pso, 1, g_asopropertyDprize);
 }

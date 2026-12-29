@@ -4,17 +4,17 @@
 
 extern "C" {
 void ResetSlotheap(SLOTHEAP *);
-extern void *B_002DD2C0;
-extern unsigned B_002DD2C4;
-extern void *B_002DD2C8;
-extern void *B_002DD2CC;
+extern void *g_psidebagFirst;
+extern unsigned g_cchunkSidebag;
+extern void *g_psidebagMark;
+extern void *g_psidebagRoot;
 }
 
 extern "C" void ResetSidebagHeap()
 {
-    B_002DD2C0 = 0;
-    B_002DD2C8 = 0;
-    B_002DD2CC = 0;
-    B_002DD2C4 = 0;
+    g_psidebagFirst = 0;
+    g_psidebagMark = 0;
+    g_psidebagRoot = 0;
+    g_cchunkSidebag = 0;
     ResetSlotheap(&g_slotheapSidebag);
 }

@@ -10,14 +10,14 @@ struct LANGUAGESET { s32 clanguage; s32 *ailanguage; };
 #define C_PAIR 7U
 #endif
 
-extern u32 B_002E1E58;
+extern u32 g_ilanguageset;
 extern LANGUAGESET D_002BFBD0[];
 
 void GetLanguageSet(s32 *pclanguage, s32 **pailanguage) {
-    if (B_002E1E58 >= C_PAIR) {
-        B_002E1E58 = 0;
+    if (g_ilanguageset >= C_PAIR) {
+        g_ilanguageset = 0;
     }
-    LANGUAGESET *pset = &D_002BFBD0[B_002E1E58];
+    LANGUAGESET *pset = &D_002BFBD0[g_ilanguageset];
     if (pclanguage != 0) {
         *pclanguage = pset->clanguage;
     }

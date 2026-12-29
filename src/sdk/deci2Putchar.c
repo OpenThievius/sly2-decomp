@@ -1,22 +1,22 @@
-extern char B_00448D50[];
-extern int D_002C49EC;
+extern char g_achDeci2Line[];
+extern int g_cchDeci2Putchar;
 void kputs(char *text);
 void deci2Putchar(int character)
 {
-    int index = D_002C49EC;
+    int index = g_cchDeci2Putchar;
     if (index >= 0x7E) {
-        D_002C49EC = 0;
-        B_00448D50[0x7F] = 0;
-        kputs(B_00448D50);
-        index = D_002C49EC;
+        g_cchDeci2Putchar = 0;
+        g_achDeci2Line[0x7F] = 0;
+        kputs(g_achDeci2Line);
+        index = g_cchDeci2Putchar;
     }
     if (character == 0xA) {
-        D_002C49EC = 0;
-        B_00448D50[index] = character;
-        B_00448D50[index + 1] = 0;
-        kputs(B_00448D50);
+        g_cchDeci2Putchar = 0;
+        g_achDeci2Line[index] = character;
+        g_achDeci2Line[index + 1] = 0;
+        kputs(g_achDeci2Line);
         return;
     }
-    D_002C49EC = index + 1;
-    B_00448D50[index] = character;
+    g_cchDeci2Putchar = index + 1;
+    g_achDeci2Line[index] = character;
 }

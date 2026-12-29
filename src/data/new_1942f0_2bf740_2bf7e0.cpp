@@ -6,22 +6,22 @@
 float D_002BF7E0[4] = {0.0f, 2.5f, 0.0f, 0.0f};
 
 // data-ok: retail's bytes at 0X2BF7F0
-float D_002BF7F0 = 2.5f;
+float g_gJmpGlideForwardGainSlow = 2.5f;
 
 // data-ok: retail's bytes at 0X2BF7F4
-float D_002BF7F4 = 3.5f;
+float g_gJmpGlideForwardGainBrake = 3.5f;
 
 // data-ok: retail's bytes at 0X2BF7F8
-float D_002BF7F8[2] = {2.5f, 0.0f};
+float g_gJmpGlideSideGain[2] = {2.5f, 0.0f};
 
 // data-ok: retail's bytes at 0X2BF800
-float D_002BF800[4] = {-1.0f, 2.0f, 0.0f, 0.0f};
+float g_clqJmpGlideScale[4] = {-1.0f, 2.0f, 0.0f, 0.0f};
 
 // data-ok: retail's bytes at 0X2BF810
-float D_002BF810 = -7.5e+02f;
+float g_svJmpGlideFallMax = -7.5e+02f;
 
 // data-ok: retail's bytes at 0X2BF814
-float D_002BF814 = -2.0f;
+float g_rJmpGlideFallDamp = -2.0f;
 
 // data-ok: retail's bytes at 0X2BF818
 float D_002BF818 = 0.15f;
@@ -45,10 +45,10 @@ float D_002BF834 = 0.07f;
 float D_002BF838 = 0.3f;
 
 // data-ok: retail's bytes at 0X2BF83C
-float D_002BF83C = 1e+02f;
+float g_sJmpGlideSegmentMax = 1e+02f;
 
 // data-ok: retail's bytes at 0X2BF840
-float D_002BF840 = 6e+02f;
+float g_sJmpGlideNearMax = 6e+02f;
 
 // data-ok: retail's bytes at 0X2BF844
 float D_002BF844 = 1e+04f;
@@ -57,22 +57,22 @@ float D_002BF844 = 1e+04f;
 float D_002BF848[2] = {2e+02f, 0.0f};
 
 // data-ok: retail's bytes at 0X2BF850
-float D_002BF850[2] = {3e+02f, 8e+02f};
+float g_lmJmpGlideDx[2] = {3e+02f, 8e+02f};
 
 // data-ok: retail's bytes at 0X2BF858
-float D_002BF858[2] = {-2e+02f, -4e+02f};
+float g_lmJmpGlideDz[2] = {-2e+02f, -4e+02f};
 
 // data-ok: retail's bytes at 0X2BF860
 unsigned int D_002BF860[4] = {0x43960000, 0, 0x3e99999a, 0};
 
 // data-ok: retail's bytes at 0X2BF870
-float D_002BF870[2] = {5.0f, 12.0f};
+float g_lmJmpGlideRadRate[2] = {5.0f, 12.0f};
 
 // data-ok: retail's bytes at 0X2BF878
-float D_002BF878 = 1.0f;
+float g_dpowerJmpGlideDrain = 1.0f;
 
 // data-ok: retail's bytes at 0X2BF87C
-float D_002BF87C = 3e+02f;
+float g_svJmpGlideStickMax = 3e+02f;
 
 // data-ok: retail's bytes at 0X2BF880
 float D_002BF880[4] = {-1e+02f, 0.0f, 0.0f, 0.0f};

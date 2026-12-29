@@ -7,12 +7,12 @@
 #include "binoc.h"
 extern "C" {
 extern PAUSEITEM D_002C00E8[];
-extern PAUSEITEM B_002F65D0[];
+extern PAUSEITEM g_apauseitemPause[];
 extern PAUSEMENU g_pausemenu;
 extern SW g_sw;
 extern JOBMENU g_jobmenu;
 extern char g_memcardmenu[];
-extern PAUSELABELS D_002BFD38;
+extern PAUSELABELS g_pauselabelsMenu;
 int FSwLoadBusy(struct SW *psw);
 int CGc_FFindScreen(void *);
 struct PO;
@@ -35,7 +35,7 @@ extern "C" int OpenPauseMenu(PAUSEITEM *pitemCaller)
     }
     if (FBlotListQuiet() == 0) return 0;
     PAUSEITEM *source = D_002C00E8;
-    PAUSEITEM *dest = B_002F65D0;
+    PAUSEITEM *dest = g_apauseitemPause;
     for (unsigned index = 0; index < 7; index++, source++) {
         int show = 1;
         switch (source->kind) {
@@ -69,7 +69,7 @@ extern "C" int OpenPauseMenu(PAUSEITEM *pitemCaller)
             dest++;
         }
     }
-    PauseMenu_Push(&g_pausemenu, (int)(dest - B_002F65D0), B_002F65D0, g_pausemenu.pblot, &D_002BFD38);
+    PauseMenu_Push(&g_pausemenu, (int)(dest - g_apauseitemPause), g_apauseitemPause, g_pausemenu.pblot, &g_pauselabelsMenu);
     if (pitemCaller != 0)
         pitemCaller->grf |= PAUSEITEMF_KeepOpen;
     return 1;

@@ -5,7 +5,7 @@
 #include "xp.h"
 extern "C" {
 extern float D_002C0A38;
-extern float D_002C3C60[];
+extern float g_agSign[];
 extern char g_sw[];
 struct STEP;
 void AdjustStepNewXp(STEP *pstep, XP *pxp, int iside);
@@ -45,7 +45,7 @@ extern "C" void AdjustMurrayNewXp(MURRAY *pmurray, XP *pxp, int iside)
     }
     case MURRAYS_Flop:
         if (pmurray->field_0x13D8 == 1) {
-            if (0.7f < D_002C3C60[iside] * pxp->vecNormal.z) {
+            if (0.7f < g_agSign[iside] * pxp->vecNormal.z) {
                 void *pmq = CloneMqList((SW *)g_sw, pxp);
                 PrependMqList(g_sw, (XP *)pmq, &pmurray->field_0x13E4);
             }

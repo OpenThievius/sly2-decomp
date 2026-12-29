@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sidebag.h"
 extern "C" {
-extern SIDEBAG *B_002DD2C0;
-extern SIDEBAG *B_002DD2C8;
-extern SIDEBAG *B_002DD2CC;
-extern SIDEBAG *B_00452138[];
+extern SIDEBAG *g_psidebagFirst;
+extern SIDEBAG *g_psidebagMark;
+extern SIDEBAG *g_psidebagRoot;
+extern SIDEBAG *g_apchunkSidebag[];
 
 void UnlinkSidebagNode(SIDEBAG *node) {
     SIDEBAG *prev;
@@ -14,22 +14,22 @@ void UnlinkSidebagNode(SIDEBAG *node) {
     if (prevIndex == 0 && prevPool == 0)
         prev = 0;
     else
-        prev = B_00452138[prevPool] + prevIndex;
+        prev = g_apchunkSidebag[prevPool] + prevIndex;
     unsigned nextIndex = node->node.nextIndex;
     unsigned nextPool = node->node.nextChunk;
     if (nextIndex == 0 && nextPool == 0)
         next = 0;
     else
-        next = B_00452138[nextPool] + nextIndex;
-    if (node == B_002DD2C8)
-        B_002DD2C8 = next;
+        next = g_apchunkSidebag[nextPool] + nextIndex;
+    if (node == g_psidebagMark)
+        g_psidebagMark = next;
     if (prev) {
         prev->node.nextIndex = node->node.nextIndex;
         prev->node.nextChunk = node->node.nextChunk;
-    } else if (node == B_002DD2C0) {
-        B_002DD2C0 = next;
-    } else if (node == B_002DD2CC) {
-        B_002DD2CC = next;
+    } else if (node == g_psidebagFirst) {
+        g_psidebagFirst = next;
+    } else if (node == g_psidebagRoot) {
+        g_psidebagRoot = next;
     }
     if (next) {
         next->node.prevIndex = node->node.prevIndex;

@@ -263,13 +263,13 @@ extern "C" {
 int FFindDlEntry(DL *pdl, void *pv);
 
 #ifdef __mips__
-extern s32 B_003E1218;
+extern s32 g_sw_dlAsega;
 #else
-#define B_003E1218 (*(s32 *)&(*(SW *)&g_sw).dlAsega)
+#define g_sw_dlAsega (*(s32 *)&(*(SW *)&g_sw).dlAsega)
 #endif
 
 s32 FAsegaGone(ASEGA *asega) {
-    return FFindDlEntry((DL *)&B_003E1218, asega) == 0;
+    return FFindDlEntry((DL *)&g_sw_dlAsega, asega) == 0;
 }
 }
 

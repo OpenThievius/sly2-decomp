@@ -6,9 +6,9 @@
 #include "sw.h"
 typedef GCNODE<METHOD_SIZE> METHODNODE;
 extern "C" {
-extern METHODNODE *B_002DD2D0;
-extern METHODNODE *B_002DD2D8;
-extern METHODNODE *B_00452160[];
+extern METHODNODE *g_pmethodFirst;
+extern METHODNODE *g_pmethodMark;
+extern METHODNODE *g_apchunkMethod[];
 extern unsigned g_2dd598[];
 void UnlinkMethodNode(METHODNODE *);
 }
@@ -16,12 +16,12 @@ void UnlinkMethodNode(METHODNODE *);
 static inline METHODNODE *MethodNodeFromLink(unsigned index, unsigned pool) {
     if (index == 0 && pool == 0)
         return 0;
-    return B_00452160[pool] + index;
+    return g_apchunkMethod[pool] + index;
 }
 
 extern "C" void SweepMethodNodes(void) {
     METHODNODE *pnode;
-    for (pnode = B_002DD2D0; pnode != B_002DD2D8;) {
+    for (pnode = g_pmethodFirst; pnode != g_pmethodMark;) {
         if (pnode->links.gen != g_2dd598[0])
             pnode->links.gen = g_2dd598[0];
         METHODNODE *pnodeNext = MethodNodeFromLink(pnode->links.nextIndex, pnode->links.nextChunk);

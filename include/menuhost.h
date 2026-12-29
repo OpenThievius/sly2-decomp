@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* The slots every menu shares, for a host (off __mips__): retail's vtable of each menu (D_002D36D0 busy, D_002D84E8 shop, D_002D8468 job, D_002D83E8 the 0x52D
+/* The slots every menu shares, for a host (off __mips__): retail's vtable of each menu (g_vtableBusyMenu busy, g_vtableShopMenu shop, g_vtableJobMenu job, D_002D83E8 the 0x52D
    menu...) holds the same functions at slots 1 to 6 and 8 to 11 and its own at 7 (Update), 12 (PostLoad), 13 (Reset) and 14 (SetDirection). A host class that
    derives from a menu lists HOST_MENU_SHARED_SLOTS and overrides those four; the compiler emits its vtable, and each slot calls the retail function at that index
    with the object as `this`. The functions keep retail's names. C++ only; MIPS builds keep storing retail's table by hand. */

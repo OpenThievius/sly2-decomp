@@ -9,5 +9,5 @@ void AppendDlEntry(struct DL *pdl, void *pv);
 
 void AttachPt_OnAdd(struct ATTACHPT *attach) {
     AddLoGrfEntry((struct LO *)attach);
-    AppendDlEntry(&B_003E1414, attach);
+    AppendDlEntry(&g_sw_dlAttachPt, attach);
 }

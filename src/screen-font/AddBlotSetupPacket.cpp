@@ -14,7 +14,7 @@ extern "C" {
 void CopyQuadwords(s128 *destination, s128 *source, s32 count);
 DRAWENTRY *AddDrawEntry(void); // appends an entry to the list
 extern char g_gifsClearDepth[];             // the GIF packet that clears the depth buffer (BuildClearGifs)
-extern char B_00442210[];             // the GIF packet that sets the dither
+extern char g_aqwDitherGifs[];             // the GIF packet that sets the dither
 extern DMAS g_2dea28;
 }
 
@@ -59,7 +59,7 @@ static inline void EndPacket(DMAS *dmas, int *tag) {
 // Adds the draw that comes before the blot's characters: the dither and the clear packets.
 extern "C" void AddBlotSetupPacket(BLOT *blot)
 {
-    int *tag = BeginPacket(&g_2dea28, B_00442210);
+    int *tag = BeginPacket(&g_2dea28, g_aqwDitherGifs);
     AddClear(&g_2dea28, g_gifsClearDepth);
     AddFlushAndPad(&g_2dea28);
     EndPacket(&g_2dea28, tag);

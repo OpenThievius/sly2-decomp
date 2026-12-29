@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* The base LO's slots, for a host (off __mips__). Retail's vtable of an LO class (D_002D3540 for the LO itself, D_002CF058 for FADE) is a table of retail
+/* The base LO's slots, for a host (off __mips__). Retail's vtable of an LO class (g_vtableLo for the LO itself, g_vtableFade for FADE) is a table of retail
    function addresses; a host's class has the compiler's own vtable, so a host class that derives from LO lists LOHOST_SLOTS and the compiler emits one
    whose every slot calls the function retail's table holds at that index, with the object as its first argument and the virtual's own arguments after it.
    FADE's table differs from the LO's at four slots only (6 the class-info getter, 7 Init, 16 Update, 19 draw): LOHOST_SLOTS takes the retail names of
@@ -125,7 +125,7 @@ LOHOST_ALIAS(void, func_001A5ED8, void *);
     virtual void SetGrfField(u32 grf) { host_lo_SetLoGrfField(this, grf); }                                              \
     virtual void ClearGrfField(u32 grf) { host_lo_ClearLoGrfField(this, grf); }
 
-/* FADE's (D_002CF058): PclassinfoFade, InitFade, UpdateFade and DrawFade at the four free slots */
+/* FADE's (g_vtableFade): PclassinfoFade, InitFade, UpdateFade and DrawFade at the four free slots */
 LOHOST_ALIAS(CLASSINFO *, PclassinfoFade, void *);
 LOHOST_ALIAS(void, InitFade, void *);
 LOHOST_ALIAS(void, UpdateFade, void *);

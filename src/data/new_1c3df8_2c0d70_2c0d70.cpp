@@ -9,13 +9,13 @@ extern "C" void CollectDprizeCharmDirect();
 float D_002C0D70 = 0.1f;
 
 // data-ok: retail's bytes at 0X2C0D74
-float D_002C0D74 = 3e+02f;
+float g_svDprizeBounceAcrossMax = 3e+02f;
 
 // data-ok: retail's bytes at 0X2C0D78
-float D_002C0D78 = 6e+02f;
+float g_svDprizeBounceUpMax = 6e+02f;
 
 // data-ok: retail's bytes at 0X2C0D7C
-float D_002C0D7C = 3e+02f;
+float g_sMagnetDprizeMax = 3e+02f;
 
 // data-ok: retail's bytes at 0X2C0D80
 unsigned int D_002C0D80[4] = {0x3f800000, 0x3f800000, 0, 0};

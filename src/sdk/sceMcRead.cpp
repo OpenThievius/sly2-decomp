@@ -6,30 +6,30 @@ int SignalSema(int);
 void func_0023B170(void *, int);
 void func_00244110(unsigned arg0);
 int sceSifCallRpc(void *, int, int, void *, int, void *, int, void *, void *);
-extern MCCLIENT B_00450880;
-extern McReadCommand_450900 B_00450900;
-extern char B_00450D80[];
-extern int B_00451E40[];
-extern int D_002C8350;
-extern int D_002C8354;
+extern MCCLIENT g_clientdataMc;
+extern McReadCommand_450900 g_abMcRequest;
+extern char g_abMcInfoReply[];
+extern int g_abMcReply[];
+extern int g_mcFunctionCurrent;
+extern int g_idSemaMc;
 int sceMcRead(int fd, void *buffer, int size) {
-    if (B_00450880.server == 0) {
+    if (g_clientdataMc.server == 0) {
         return -0x64;
     }
-    if (PollSema(D_002C8354) < 0) {
+    if (PollSema(g_idSemaMc) < 0) {
         return -0xC8;
     }
-    B_00450900.fd = fd;
-    B_00450900.buffer = buffer;
-    B_00450900.size = size;
-    B_00450900.table = B_00450D80;
+    g_abMcRequest.fd = fd;
+    g_abMcRequest.buffer = buffer;
+    g_abMcRequest.size = size;
+    g_abMcRequest.table = g_abMcInfoReply;
     func_0023B170(buffer, size);
-    func_0023B170(B_00450D80, 0xC0);
-    if (sceSifCallRpc(&B_00450880, 5, 1, &B_00450900, 0x30, B_00451E40, 4, (void *)func_00244110, B_00450D80) != 0) {
-        SignalSema(D_002C8354);
+    func_0023B170(g_abMcInfoReply, 0xC0);
+    if (sceSifCallRpc(&g_clientdataMc, 5, 1, &g_abMcRequest, 0x30, g_abMcReply, 4, (void *)func_00244110, g_abMcInfoReply) != 0) {
+        SignalSema(g_idSemaMc);
         return -0x5B;
     }
-    D_002C8350 = 5;
+    g_mcFunctionCurrent = 5;
     return 0;
 }
 }

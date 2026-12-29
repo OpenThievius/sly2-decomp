@@ -31,7 +31,7 @@ QW ComputePolarOffset(float, float, float);
 float DtSolveJumpLaunch(QW, QW, float, float, float, float);
 float RadNormalize__Ff(float);
 extern SW g_sw;
-extern QW D_002C0D60;
+extern QW g_dvDprizeGravity;
 extern float D_FLT_002C0D70;
 extern float D_FLT_002C0E80;
 extern float D_FLT_002C0E84;
@@ -139,9 +139,9 @@ extern "C" void CpdprizeAttractSwDprizes(SW *psw, int cid, QW pos, SO *psoSource
         VECTORQUAD posGround;
         if (fClear && FTraceDprizeGround(posNear, -300.0f, 300.0f, 0.7f, cgeom, apgeom, &posGround.q)) {
             QW posLand = ScaleAddX(posGround.q, g_2a2dc0, VectorHolderFromFloat(apdprize[ipdprize]->field_0x1D8 - 1.0f).m_q);
-            float dt = DtSolveJumpLaunch(VectorSub(posLand, posStart.q), D_002C0D60, D_FLT_002C0EB8, D_FLT_002C0EBC, D_FLT_002C0EC0, D_FLT_002C0EC0);
+            float dt = DtSolveJumpLaunch(VectorSub(posLand, posStart.q), g_dvDprizeGravity, D_FLT_002C0EB8, D_FLT_002C0EBC, D_FLT_002C0EC0, D_FLT_002C0EC0);
             dt += ipdprize * D_FLT_002C0EC4;
-            QW velocity = BlendX(VectorHolderFromFloat(1.0f / dt).m_q, VectorSub(posLand, posStart.q), VectorHolderFromFloat(dt * -0.5f).m_q, D_002C0D60);
+            QW velocity = BlendX(VectorHolderFromFloat(1.0f / dt).m_q, VectorSub(posLand, posStart.q), VectorHolderFromFloat(dt * -0.5f).m_q, g_dvDprizeGravity);
             DPRIZE *pdprize = apdprize[ipdprize++];
             LaunchDprize(pdprize, posStart.q, velocity, ipdprize * D_FLT_002C0D70, 3.402823466e+38f);
         }

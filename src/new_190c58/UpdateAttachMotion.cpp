@@ -61,11 +61,11 @@ void TurnStepToLo(void *pstep, void *plo);
 void RebuildJtXmg__FP2JTP3ALOfT1P6ACTADJP3XMG(JT *pjt, LO *plo, float g, LO *ploOther, ACTADJ *pactadj, XMG *pxmg);
 void MatchJtXmgRail__FP2JTP3XMGP6ACTADJ(JT *pjt, XMG *pxmg, ACTADJ *pactadj);
 extern VECTORMEM g_2a2da0;
-extern float D_002BF5BC;
-extern float D_002BF5C0;
-extern float D_002BF5C4;
+extern float g_uAttachSlideScale;
+extern float g_dpowerAttachDrain;
+extern float g_uAttachRunBlendScale;
 extern float D_002BF5C8;
-extern float D_002BF5CC;
+extern float g_svAttachTurnDivisor;
 extern JT *g_2e1e40;
 extern s32 D_002BF5D0[];
 extern s32 D_002BF600[];
@@ -147,7 +147,7 @@ extern "C" void UpdateAttachMotion(ATTACH *pattach)
             VECTORMEM dirStick;
             dirSlide = ComputePolarOffset(pattach->pjt->field_0x1040 == 1 ? radGoal - 1.5707964f : radGoal + 1.5707964f, 1.0f, 0.0f);
             dirStick = ComputePolarOffset(pjoy->radStick, 1.0f, 0.0f);
-            float uSlide = GLimit(D_002BF5BC * LaneXMoved(DotProduct(dirSlide, dirStick)), -1.0f, 1.0f);
+            float uSlide = GLimit(g_uAttachSlideScale * LaneXMoved(DotProduct(dirSlide, dirStick)), -1.0f, 1.0f);
             uSlide *= pjoy->uStick;
             if (Absolute(uSlide) < 0.2f)
                 uSlide = 0.0f;
@@ -221,10 +221,10 @@ extern "C" void UpdateAttachMotion(ATTACH *pattach)
         }
         break;
     case 2:
-        DrainJtPower(pattach->pjt, D_002BF5C0);
+        DrainJtPower(pattach->pjt, g_dpowerAttachDrain);
         if (pattach->field_0x0C == 0 ? pjoy->uStick > 0.1f : pjoy->uStick > 0.0f) {
             SetAttachSubstate(pattach, 4);
-            SetRunBlendU((RUNBL *)pattach->pjt->runC, pjoy->uStick * D_002BF5C4);
+            SetRunBlendU((RUNBL *)pattach->pjt->runC, pjoy->uStick * g_uAttachRunBlendScale);
             SetStepRadTarget(pattach->pjt, pjoy->radStick);
         } else {
             SetAttachSubstate(pattach, 0);
@@ -345,7 +345,7 @@ extern "C" void UpdateAttachMotion(ATTACH *pattach)
                 pvelGoal->y = y;
                 pvelGoal->z = 0.0f;
                 SolvePlainBlendWeights(pattach->pjt, (BLENDENTRY *)pattach->blendB, pattach->apasegBlendB[0]);
-                float dradHeading = -((VECTOR *)&pattach->pjt->velGoal)->y / D_002BF5CC;
+                float dradHeading = -((VECTOR *)&pattach->pjt->velGoal)->y / g_svAttachTurnDivisor;
                 pattach->pjt->velGoal = VectorScaleX(g_2a2da0, DotProduct(pattach->pjt->velGoal, g_2a2da0));
                 SetStepRadTarget(pattach->pjt, pattach->pjt->radHeading + dradHeading * g_2dded0.dt);
             } else {

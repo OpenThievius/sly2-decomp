@@ -10,7 +10,7 @@ extern SW g_sw;
 #define FLAG_PERCENT_WEIGHT 26 // what each set flag of RO_002A78F0 counts
 #define FLAG_COUNT 8
 extern "C" {
-extern int D_002C2DC0[];
+extern int g_aweightEpisode[];
 extern const char RO_002A78F0[];
 int SymidFindSymtab(SYMTAB *symtab, const char *name);
 }
@@ -35,7 +35,7 @@ extern "C" int NPercentCompleteSaveData(SAVEVARS *psavevars, unsigned char *pb)
     int possible = 0;
     for (int iepisode = 0; iepisode < EPISODE_COUNT; iepisode++) {
         SAVEPATH *path = g_sw.apsavepathEpisodePercent[iepisode];
-        int weight = D_002C2DC0[iepisode];
+        int weight = g_aweightEpisode[iepisode];
         possible += weight * 100;
         if (path != 0)
             total += NGetSaveValue(path, pb) * weight;

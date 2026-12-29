@@ -1,14 +1,14 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "pairnode.h"
 extern "C" {
-extern unsigned B_002DD284;
-extern PAIRNODE *B_00452098[];
+extern unsigned g_cchunkPair;
+extern PAIRNODE *g_apchunkPair[];
 }
 
 static inline void LocateGcNode(PAIRNODE *pnode, unsigned *pinode, unsigned *pichunk)
 {
-    for (unsigned ichunk = 0; ichunk < B_002DD284; ichunk++) {
-        PAIRNODE *pchunk = B_00452098[ichunk];
+    for (unsigned ichunk = 0; ichunk < g_cchunkPair; ichunk++) {
+        PAIRNODE *pchunk = g_apchunkPair[ichunk];
         if (pchunk <= pnode && pnode < pchunk + 0x2000) {
             *pinode = (unsigned)(pnode - pchunk);
             *pichunk = ichunk;

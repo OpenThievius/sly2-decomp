@@ -11,7 +11,7 @@
 extern "C" {
 extern SW g_sw;
 extern QW g_2a2dd0;
-extern const float D_002A45A8;
+extern const float g_sActlaDistanceNoTarget;
 LO *PloFindSwObject_thunk(SW *, int, int, LO *);
 LO *PpoNearestPlayableSw(SW *, QW);
 struct LO;
@@ -40,7 +40,7 @@ extern "C" void GetActlaRotationGoal__FP5ACTLAfP7MATRIX3P6VECTOR(ACT2 *pactla)
         relative = VectorSub(pos, origin);
         distance = LaneX(SqrtX(DotProduct(relative, relative)));
     } else {
-        distance = D_002A45A8;
+        distance = g_sActlaDistanceNoTarget;
     }
     int priority = pactla->sLookat < distance ? pactla->priorityRest : pactla->priorityLookat;
     if (priority != pactla->act.priority) {

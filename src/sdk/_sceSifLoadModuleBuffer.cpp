@@ -6,8 +6,8 @@ int _lf_bind(void);
 int func_00238E70(void);
 void *memcpy(void *, const void *, unsigned int);
 int sceSifCallRpc(void *, int, int, void *, int, void *, int, void *, void *);
-extern Command_238F38 B_0044C040;
-extern char B_0044C240[];
+extern Command_238F38 g_abLoadFileBuffer;
+extern char g_clientdataLoadFile[];
 int _sceSifLoadModuleBuffer(int command, int size, void *data, int *output) {
     if (_lf_bind() < 0) {
         return -0x10000;
@@ -15,23 +15,23 @@ int _sceSifLoadModuleBuffer(int command, int size, void *data, int *output) {
     if (func_00238E70() != 0) {
         return -0x10004;
     }
-    B_0044C040.command = command;
+    g_abLoadFileBuffer.command = command;
     if (data != 0) {
         if (size >= 0xFD) {
-            B_0044C040.data = *(Payload_238F38 *)data;
-            B_0044C040.size = 0xFC;
+            g_abLoadFileBuffer.data = *(Payload_238F38 *)data;
+            g_abLoadFileBuffer.size = 0xFC;
         } else {
-            memcpy(&B_0044C040.data, data, size);
-            B_0044C040.size = size;
+            memcpy(&g_abLoadFileBuffer.data, data, size);
+            g_abLoadFileBuffer.size = size;
         }
     } else {
-        B_0044C040.size = 0;
+        g_abLoadFileBuffer.size = 0;
     }
-    if (sceSifCallRpc(B_0044C240, 6, 0, &B_0044C040, 0x200, &B_0044C040, 8, 0, 0) < 0) {
+    if (sceSifCallRpc(g_clientdataLoadFile, 6, 0, &g_abLoadFileBuffer, 0x200, &g_abLoadFileBuffer, 8, 0, 0) < 0) {
         return -0x10001;
     }
-    int status = B_0044C040.command;
-    *output = B_0044C040.size;
+    int status = g_abLoadFileBuffer.command;
+    *output = g_abLoadFileBuffer.size;
     return status;
 }
 }

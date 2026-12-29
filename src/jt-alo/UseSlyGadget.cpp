@@ -13,9 +13,9 @@ extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
 extern JOBMGR g_jobmgr;
 #ifdef __mips__
-extern float B_003E1BEC;
+extern float g_sw_sTimeScale;
 #else
-#define B_003E1BEC (*(float *)&g_sw.sTimeScale)
+#define g_sw_sTimeScale (*(float *)&g_sw.sTimeScale)
 #endif
 extern float D_002BF3EC;
 extern float D_002BF3F0;
@@ -52,7 +52,7 @@ extern "C" void UseSlyGadget(SLY *psly, int gadget)
     case 29: {
         SpendJtGadgetPower(psly, gadget);
         SetClockRate(&g_2dded0, 1, D_002BF3EC);
-        B_003E1BEC = -1.0f;
+        g_sw_sTimeScale = -1.0f;
         AMB *emitter = NewEmitter(0x67);
         SetEmitterUnpositioned(emitter, 0);
         VirtualRefPtr_Assign((COUNTEDOBJ **)&psly->pemitter, (COUNTEDOBJ *)emitter);
@@ -61,7 +61,7 @@ extern "C" void UseSlyGadget(SLY *psly, int gadget)
     case 42: {
         SpendJtGadgetPower(psly, gadget);
         SetClockRate(&g_2dded0, 1, D_002BF3F0);
-        B_003E1BEC = 0.7f;
+        g_sw_sTimeScale = 0.7f;
         AMB *emitter = NewEmitter(0x66);
         SetEmitterUnpositioned(emitter, 0);
         VirtualRefPtr_Assign((COUNTEDOBJ **)&psly->pemitter, (COUNTEDOBJ *)emitter);

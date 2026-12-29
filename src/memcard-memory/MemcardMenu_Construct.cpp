@@ -11,11 +11,11 @@ extern "C" {
 struct MENU;
 MENU *Menu_Construct(MENU *menu);
 void Menu_ResetState(MEMCARDMENU *);
-extern int D_002D3750;
+extern int g_vtableMemcardMenu;
 
 MEMCARDMENU *MemcardMenu_Construct(MEMCARDMENU *menu) {
     Menu_Construct(menu);
-    ((MENUVIEW *)menu)->vtable = &D_002D3750; /* the class's vtable replaces the base class's */
+    ((MENUVIEW *)menu)->vtable = &g_vtableMemcardMenu; /* the class's vtable replaces the base class's */
     menu->oid = 0x52C;
     menu->state = CARD_PROMPT_NONE;
     Menu_ResetState(menu);
@@ -35,7 +35,7 @@ void MemcardMenu_Reset(MENU *);
 void MemcardMenu_SetDir(MEMCARDMENU *, s32);
 }
 
-/* A host's MemcardMenu: a real class, its vtable emitted by the compiler (src/data holds retail's, D_002D3750). */
+/* A host's MemcardMenu: a real class, its vtable emitted by the compiler (src/data holds retail's, g_vtableMemcardMenu). */
 struct MEMCARDMENUHOST : MEMCARDMENU {
     HOST_MENU_SHARED_SLOTS
     virtual void Slot7() { MemcardMenu_Update(this); }

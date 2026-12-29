@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-extern volatile int D_002C67A0; // volatile-ok: CD state shared with the interrupt
+extern volatile int g_cdFuncCurrent; // volatile-ok: CD state shared with the interrupt
 
 typedef struct CdReply {
     int countA;
@@ -31,5 +31,5 @@ void CopyCdReadReply(CdReply *reply)
             cachedDestination[index] = uncachedDestination[index] = uncached->dataB[index];
         }
     }
-    _sceCd_cd_callback((int *)&D_002C67A0);
+    _sceCd_cd_callback((int *)&g_cdFuncCurrent);
 }

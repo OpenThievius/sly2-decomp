@@ -5,9 +5,9 @@
 extern SW g_sw;
 #endif
 #ifdef __mips__
-extern EPSEL *B_003E1C04;
+extern EPSEL *g_sw_pepsel;
 #else
-#define B_003E1C04 g_sw.pepsel
+#define g_sw_pepsel g_sw.pepsel
 #endif
 struct LO;
 extern "C" void InitLo(LO *);
@@ -17,5 +17,5 @@ extern "C" void InitEpsel(EPSEL *pepsel) {
     pepsel->episodeNext = -1;
     pepsel->mode = -1;
     pepsel->sub = -1;
-    B_003E1C04 = pepsel;
+    g_sw_pepsel = pepsel;
 }

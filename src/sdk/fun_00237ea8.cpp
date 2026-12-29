@@ -21,20 +21,20 @@ int func_002375E0(void *client, int rpcNumber, int mode, void *sendBuffer, int s
                   void *endFunction, void *endParameter, int noRetry);
 struct FILESLOT *new_iob(void);
 int func_00237DE0(void);
-extern OpenRequest B_0044A680;
-extern FILESLOT B_0044BB80[32];
-extern int B_0044B2C0[];
-extern u8 B_0044BD80[];
-extern int D_002C4A7C;
+extern OpenRequest g_abFsRequest;
+extern FILESLOT g_afileslot[32];
+extern int g_abFsReply[];
+extern u8 g_clientdataFs[];
+extern int g_fSceFsInitialized;
 extern int D_002C4A88;
 
 int func_00237EA8(const char *path, int flags, ...) {
-    OpenRequest *request = &B_0044A680;
+    OpenRequest *request = &g_abFsRequest;
     SEMAPARAM param;
     int result;
     int length;
     _sceFsWaitS(0);
-    if (D_002C4A7C == 0) {
+    if (g_fSceFsInitialized == 0) {
         func_00237BD8();
     }
     if (func_00237DE0() != 0) {
@@ -55,7 +55,7 @@ int func_00237EA8(const char *path, int flags, ...) {
     if (length == 0x400) {
         request->path[0x3FF] = 0;
     }
-    int index = slot - B_0044BB80;
+    int index = slot - g_afileslot;
     request->flags = flags & 0x7FFFFFFF;
     request->mode = mode;
     request->slotIndex = index;
@@ -66,12 +66,12 @@ int func_00237EA8(const char *path, int flags, ...) {
     request->semaphore = semaphore;
     request->result = &result;
     request->resultSize = 4;
-    if (func_002375E0(B_0044BD80, 0, 0, &B_0044A680, 0x418, B_0044B2C0, 4, 0, 0, 0) < 0) {
+    if (func_002375E0(g_clientdataFs, 0, 0, &g_abFsRequest, 0x418, g_abFsReply, 4, 0, 0, 0) < 0) {
         DeleteSema(semaphore);
         func_00237B80();
         return -0xB;
     }
-    int status = *(int *)((u32)B_0044B2C0 | 0x20000000);
+    int status = *(int *)((u32)g_abFsReply | 0x20000000);
     func_00237B80();
     if (status == 0) {
         DeleteSema(semaphore);

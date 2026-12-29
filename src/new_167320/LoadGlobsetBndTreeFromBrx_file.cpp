@@ -1360,15 +1360,15 @@ extern "C" void RelocateUnpackEntries_16A000(int, int, u32, u32, u32);
 
 extern "C" void LoadGlobDuplicatesFromBrx_16A000(GLOBSETEXT *, GLOBRECBITS *, GLOBENTRYBITS *, SUBGLOB *, int, int, int *, SUBMESH **, void *);
 
-extern "C" int B_003DA790;
+extern "C" int g_cslent;
 
 extern "C" int B_002DEB54;
 
 extern "C" char B_002DEB60[];
 
-extern "C" int D_002BE540[];
+extern "C" int g_agrfStmaskFromCweight[];
 
-extern "C" int D_002BE558[];
+extern "C" int g_aupkFromCweight[];
 
 extern "C" int D_002BE580;
 
@@ -1473,7 +1473,7 @@ extern "C" void LoadGlobFromBrx(GLOBSETEXT *const pglobset, GLOBRECBITS *pglob, 
     VIFS vifs;
     VIFS vifsRefs;
     AllocateTempPacketBuffer(&vifs, 0x2000);
-    pglobi->cqwBefore = B_003DA790;
+    pglobi->cqwBefore = g_cslent;
     u8 *pbRef = vifs.pbCur;
 
     if (pglob->grf & GLOBREC_OWNS_DMA) {
@@ -1861,9 +1861,9 @@ extern "C" void LoadGlobFromBrx(GLOBSETEXT *const pglobset, GLOBRECBITS *pglob, 
             if (pglob->cweight != 0 && psm->cvtxUnique < psm->cvtx) {
                 if (pglob->cweight < 4) {
                     WriteVifStrow(&vifs, B_002DEB60);
-                    AddVifStmask__4VIFSUi(&vifs, D_002BE540[CweightVertex(pglob)]);
+                    AddVifStmask__4VIFSUi(&vifs, g_agrfStmaskFromCweight[CweightVertex(pglob)]);
                 }
-                UnpackHelper__4VIFS3UPKiiPiPPUi(&vifs, D_002BE558[CweightVertex(pglob)], psm->cvtx - psm->cvtxUnique, pdesc->qwWeight, 0, &psm->aweight);
+                UnpackHelper__4VIFS3UPKiiPiPPUi(&vifs, g_aupkFromCweight[CweightVertex(pglob)], psm->cvtx - psm->cvtxUnique, pdesc->qwWeight, 0, &psm->aweight);
                 if (pglob->cweight < 4)
                     AddVifStmask__4VIFSUi(&vifs, 0);
             }
@@ -2118,7 +2118,7 @@ extern "C" void LoadGlobFromBrx(GLOBSETEXT *const pglobset, GLOBRECBITS *pglob, 
     }
     if (pcolormap != 0)
         pglobset->field_0x4C = g_sw.frame;
-    pglobi->cqwAfter = B_003DA790;
+    pglobi->cqwAfter = g_cslent;
     RelocateUnpackEntries_16A000(pglobi->cqwBefore, pglobi->cqwAfter, cqwDetach << 4, qwFrom, qwTo);
 
     if (pglobi->plink != 0) {
@@ -2259,9 +2259,9 @@ extern "C" void LoadGlobDuplicatesFromBrx_16CAA0(void *, GLOBREC *, GLOBINFO *, 
 
 extern "C" char B_002DEB60[];
 
-extern "C" int D_002BE540[];
+extern "C" int g_agrfStmaskFromCweight[];
 
-extern "C" int D_002BE558[];
+extern "C" int g_aupkFromCweight[];
 
 extern "C" char VU1_START_0[];
 
@@ -2342,9 +2342,9 @@ extern "C" void LoadGlobStreamedFromBrx(GLOBSETEXT *pglobset, GLOBREC *pglob, GL
                 punpack->aweight[i] = punpack->aweight[0];
             if (fShort) {
                 WriteVifStrow_16CAA0(work.vifs, B_002DEB60);
-                AddVifStmask__4VIFSUi_16CAA0(work.vifs, D_002BE540[cweight]);
+                AddVifStmask__4VIFSUi_16CAA0(work.vifs, g_agrfStmaskFromCweight[cweight]);
             }
-            VIFS_AddVifUnpackFromStream(work.vifs, D_002BE558[cweight], cvtx, pbis, punpack->w0[3]);
+            VIFS_AddVifUnpackFromStream(work.vifs, g_aupkFromCweight[cweight], cvtx, pbis, punpack->w0[3]);
             if (fShort)
                 AddVifStmask__4VIFSUi_16CAA0(work.vifs, 0);
         }
@@ -2470,9 +2470,9 @@ extern "C" void LoadGlobIndexedFromBrx(GLOBSETEXT *pglobset, GLOBREC *pglob, GLO
             int fShort = cweight < 4;
             if (fShort) {
                 WriteVifStrow(&vifs, B_002DEB60);
-                AddVifStmask__4VIFSUi(&vifs, D_002BE540[cweight]);
+                AddVifStmask__4VIFSUi(&vifs, g_agrfStmaskFromCweight[cweight]);
             }
-            UnpackHelper__4VIFS3UPKiiPiPPUi(&vifs, D_002BE558[cweight], cvtx, punpack->w0[7], 0, &pweights);
+            UnpackHelper__4VIFS3UPKiiPiPPUi(&vifs, g_aupkFromCweight[cweight], cvtx, punpack->w0[7], 0, &pweights);
             if (fShort)
                 AddVifStmask__4VIFSUi(&vifs, 0);
         }
@@ -2631,7 +2631,7 @@ extern "C" void AddGifLabel_16DA48(int, GIFS *, void **);
 
 extern "C" void PackFrameCopyStrips_16DA48(GIFS *, int, void **);
 
-extern "C" char B_002DF800[];
+extern "C" char g_aqwDrawEnvVif[];
 
 #ifdef __mips__
 extern "C" int B_003E12C8;
@@ -2653,7 +2653,7 @@ extern "C" void AddFrameCopyPacket(void *vifs, int arg1, int arg2) {
     AddDmaCnt__4DMAS_16DA48(vifs);
     if (arg2 != 7 && B_003E12C8 != 0) {
         WriteVifFlush_16DA48(vifs);
-        AddDmaCallTag_16DA48(vifs, B_002DF800);
+        AddDmaCallTag_16DA48(vifs, g_aqwDrawEnvVif);
         AddVifBaseOffset__4VIFSii_16DA48(vifs, 0x32, 0x1E7);
     }
     UnpackHelper__4VIFS3UPKiiPiPPUi_16DA48(vifs, 5, 5, 0x1B, 0, &pentries);
@@ -2751,9 +2751,9 @@ extern "C" char B_002DFA80[];
 extern "C" SW g_sw;
 
 #ifdef __mips__
-extern "C" s64 B_003E1330;
+extern "C" s64 g_sw_gs;
 #else
-#define B_003E1330 (*(s64 *)&g_sw.gs)
+#define g_sw_gs (*(s64 *)&g_sw.gs)
 #endif
 
 extern "C" char *g_2dea4c;
@@ -2795,7 +2795,7 @@ extern "C" void AddFrameCopyPacketTextured(void *vifs, int arg1, int arg2) {
         AddGifLabel_16DD58(2, &gifs, &pentry);
         PackAD__4GIFSll_16DD58(&gifs, GS_TEX0_1, 0xD500L << 19);
         PackAD__4GIFSll_16DD58(&gifs, GS_TEX1_1, 1);
-        PackAD__4GIFSll_16DD58(&gifs, GS_TEX2_1, B_003E1330);
+        PackAD__4GIFSll_16DD58(&gifs, GS_TEX2_1, g_sw_gs);
         PackAD__4GIFSll_16DD58(&gifs, GS_TEXFLUSH, 0);
         PackAD__4GIFSll_16DD58(&gifs, GS_TEST_1, 0x31001);
         PackAD__4GIFSll_16DD58(&gifs, GS_RGBAQ, (0xC040L << 17) | 0x8080);
@@ -2893,14 +2893,14 @@ extern "C" void AddDmaCallTag_16E298(s32, s32);
 
 extern "C" void BeginVu1ProgramA_16E298(s32);
 
-extern "C" s32 B_003DCFA0;
+extern "C" s32 g_cbitmapUpload;
 
-extern "C" s32 B_003DCFA8[];
+extern "C" s32 g_apbitmapUpload[];
 
 extern "C" void AddBitmapUploads(s32 dmas) {
     BeginVu1ProgramA_16E298(dmas);
-    for (s32 iupload = 0; iupload < B_003DCFA0; iupload++) {
-        AddDmaCallTag_16E298(dmas, B_003DCFA8[iupload]);
+    for (s32 iupload = 0; iupload < g_cbitmapUpload; iupload++) {
+        AddDmaCallTag_16E298(dmas, g_apbitmapUpload[iupload]);
     }
 }
 
@@ -2930,7 +2930,7 @@ extern "C" char g_gifsClearDepth[];
 
 extern "C" void BeginVu1ProgramBWithSetup(s32 dmas) {
     BeginVu1ProgramB_16E380(dmas);
-    if (B_003DCFA0 > 0) {
+    if (g_cbitmapUpload > 0) {
         AddDirectPacket_16E380(dmas, 0x25, g_gifsClearDepth);
     }
 }
@@ -2940,11 +2940,11 @@ s32 AddDirectPacket_16E3C8(s32, s32, s32 *);
 
 s32 BeginVu1ProgramA_16E3C8(s32);
 
-extern s32 B_002DF700;
+extern s32 g_aqwFbaOnGif;
 
 void BeginVu1ProgramAWithSetup(s32 dmas) {
     BeginVu1ProgramA_16E3C8(dmas);
-    AddDirectPacket_16E3C8(dmas, 2, &B_002DF700);
+    AddDirectPacket_16E3C8(dmas, 2, &g_aqwFbaOnGif);
 }
 }
 
@@ -2953,11 +2953,11 @@ s32 AddDirectPacket_16E400(s32, s32, s32 *);
 
 s32 BeginVu1ProgramB_16E400(s32);
 
-extern s32 B_002DF720;
+extern s32 g_aqwFbaOffGif;
 
 void BeginVu1ProgramBWithAlphaSetup(s32 dmas) {
     BeginVu1ProgramB_16E400(dmas);
-    AddDirectPacket_16E400(dmas, 2, &B_002DF720);
+    AddDirectPacket_16E400(dmas, 2, &g_aqwFbaOffGif);
 }
 }
 
@@ -3084,9 +3084,9 @@ extern "C" void LoadGlobSkinnedFromBrx(GLOBSETEXT *pglobset, GLOBREC *pglob, GLO
                 pdescOut->aweight[i] = pdescOut->aweight[0];
             if (cweight < 4) {
                 WriteVifStrow(&vifs, B_002DEB60);
-                AddVifStmask__4VIFSUi(&vifs, D_002BE540[cweight]);
+                AddVifStmask__4VIFSUi(&vifs, g_agrfStmaskFromCweight[cweight]);
             }
-            VIFS_AddVifUnpackFromStream(&vifs, D_002BE558[cweight], cvtx, pbis, qw);
+            VIFS_AddVifUnpackFromStream(&vifs, g_aupkFromCweight[cweight], cvtx, pbis, qw);
             pdescOut->w0[1] = qw;
             qw += cvtx;
             if (cweight < 4)
@@ -3134,14 +3134,14 @@ void AddVifFlushaPacket(void *vifs) {
 }
 }
 
-/* GLOBENTRY::grf with the glob's [start, end) entries of B_003DA798 above its flags */
+/* GLOBENTRY::grf with the glob's [start, end) entries of g_aslent above its flags */
 struct SLRANGE { unsigned lo : 13; unsigned start : 9; unsigned end : 9; unsigned hi : 1; };
 
 struct SLENT { s32 field_0x0; void *pvTarget; s32 field_0x8; SAA *psaa; s32 sle; };
 
-extern "C" int B_003DA790;
+extern "C" int g_cslent;
 
-extern "C" SLENT B_003DA798[];
+extern "C" SLENT g_aslent[];
 
 extern "C" void ClearSle(void *psle);
 
@@ -3224,17 +3224,17 @@ extern "C" void CloneGlobset(GLOBSETEXT *pglobset, SO *psoNew, SO *psoBase)
             if (pglobi->psaa != 0) {
                 unsigned centry = ((SLRANGE *)&pglobi->grf)->end - ((SLRANGE *)&pglobi->grf)->start;
                 int cbChain = cqwChain * 0x10;
-                CopyAb__FPvT0Ui(&B_003DA798[B_003DA790], &B_003DA798[((SLRANGE *)&pglobi->grf)->start], centry * sizeof(SLENT));
-                ((SLRANGE *)&pglobi->grf)->start = B_003DA790;
-                B_003DA790 += centry;
-                ((SLRANGE *)&pglobi->grf)->end = B_003DA790;
+                CopyAb__FPvT0Ui(&g_aslent[g_cslent], &g_aslent[((SLRANGE *)&pglobi->grf)->start], centry * sizeof(SLENT));
+                ((SLRANGE *)&pglobi->grf)->start = g_cslent;
+                g_cslent += centry;
+                ((SLRANGE *)&pglobi->grf)->end = g_cslent;
                 for (unsigned ientry = ((SLRANGE *)&pglobi->grf)->start; ientry < ((SLRANGE *)&pglobi->grf)->end; ientry++) {
-                    SLENT *pentry = &B_003DA798[ientry];
+                    SLENT *pentry = &g_aslent[ientry];
                     if (fCloneSaa != 0) {
                         pentry->pvTarget = &pglobi->psaa->du;
                         pentry->psaa = pglobi->psaa;
                     }
-                    ClearSle(&B_003DA798[ientry].sle);
+                    ClearSle(&g_aslent[ientry].sle);
                     PrependSlEntry(&pentry->psaa->sl, pentry);
                 }
                 RelocateUnpackEntries(((SLRANGE *)&pglobi->grf)->start, ((SLRANGE *)&pglobi->grf)->end, cbChain, pvOld, pvNew);

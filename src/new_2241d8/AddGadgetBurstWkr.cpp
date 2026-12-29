@@ -17,9 +17,9 @@ LO *PaloFindWkrAbsorber(LO *, int);
 QW VelocityXfAtPos(XF *pxf, XF *pxfBase, QW pos);
 QW DvFromImpulse(SO *, QW);
 QW DwFromImpulseAtPos(SO *, QW, QW);
-extern f32 D_002C4320[4];
-extern f32 D_002C4330;
-extern f32 D_002C4334;
+extern f32 g_clqGadgetBurst[4];
+extern f32 g_svGadgetBurstImpulse;
+extern f32 g_sGadgetBurstRadius;
 extern LM g_2bbb60;
 }
 
@@ -55,21 +55,21 @@ extern "C" void AddGadgetBurstWkr(SO *psoSource, int grftak, int damage, QW posS
         pwkr->grftak = grftak;
         pwkr->damage = damage;
         pwkr->pos = lsg.apos[0];
-        pwkr->vel = VectorScaleX(normal, VectorHolderFromValue(D_002C4334).m_q);
+        pwkr->vel = VectorScaleX(normal, VectorHolderFromValue(g_sGadgetBurstRadius).m_q);
     }
     if (!psoRoot->pphys)
         return;
     float sAlong = LaneXMoved(DotProduct(VelocityXfAtPos(psoRoot->pxfRoot, 0, lsg.apos[0]), normal));
-    float gScale = GLimit(EvaluateQuadratic(D_002C4320, sAlong / D_002C4334), g_2bbb60.gMin, g_2bbb60.gMax);
+    float gScale = GLimit(EvaluateQuadratic(g_clqGadgetBurst, sAlong / g_sGadgetBurstRadius), g_2bbb60.gMin, g_2bbb60.gMax);
     float uFactor = 0.0f;
     if (gScale > 0.0f) {
-        QW impulse = VectorScaleX(normal, VectorHolderFromFloat(gScale * D_002C4330).m_q);
+        QW impulse = VectorScaleX(normal, VectorHolderFromFloat(gScale * g_svGadgetBurstImpulse).m_q);
         QW dv = DvFromImpulse(psoRoot, impulse);
         QW dw = DwFromImpulseAtPos(psoRoot, lsg.apos[0], impulse);
         QW dposHit = VectorSub(lsg.apos[0], *(QW *)&psoRoot->pxfAngular->matWorld.row[3]);
         float sRate = LaneX(DotProduct(VectorAdd(dv, CrossProduct(dw, dposHit)), normal));
         if (sRate > 0.0f) {
-            uFactor = GLimit((D_002C4334 - sAlong) / sRate, 0.0f, 1.0f);
+            uFactor = GLimit((g_sGadgetBurstRadius - sAlong) / sRate, 0.0f, 1.0f);
             QW velNew = ScaleAddXScaleFirst(psoRoot->GetVelocityVec(), dv, VectorHolderMoveFloat(uFactor).m_q);
             QW angNew = ScaleAddXScaleFirst(psoRoot->Slot34(), dw, VectorHolderMoveFloat(uFactor).m_q);
             psoRoot->Slot35(velNew);

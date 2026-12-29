@@ -108,7 +108,7 @@ extern "C" PAUSEMENU g_pausemenu;
 
 extern "C" SW g_sw;
 
-extern "C" const MCPMFCONSTANT D_002A6D88;
+extern "C" const MCPMFCONSTANT g_pmfCreateMemoryCardSaveFiles;
 
 #ifdef VERSION_EU
 extern "C" TITLEMENU g_titlemenu;
@@ -160,7 +160,7 @@ extern "C" void MemcardMenu_Update(MEMCARDMENU *menu)
         case CARD_PROMPT_FORMATTING:
             if (FMemcardThreadValid__FP7MEMCARD_1ACCC8(&B_002F633C) == 0) {
                 if (g_save.mc.busy == 0) {
-                    StartBackgroundJob_1ACCC8(&B_002F633C, MCPMF_ARG(D_002A6D88));
+                    StartBackgroundJob_1ACCC8(&B_002F633C, MCPMF_ARG(g_pmfCreateMemoryCardSaveFiles));
                     MemcardMenu_SetState(menu, CARD_PROMPT_CREATING_FILES);
                 } else {
                     MemcardMenu_SetState(menu, CARD_PROMPT_FORMAT_FAILED);
@@ -297,7 +297,7 @@ extern "C" void MemcardMenu_Dismiss(MEMCARDMENU *menu)
 
 extern "C" void SaveSlotChosen();
 
-extern "C" const MCPMFCONSTANT D_002A6E88;
+extern "C" const MCPMFCONSTANT g_pmfFormatMemcard;
 
 extern "C" const MCPMFCONSTANT D_002A6E90;
 
@@ -311,11 +311,11 @@ extern "C" void MemcardMenu_Confirm(MEMCARDMENU *menu)
         SaveSlotChosen();
         break;
     case CARD_PROMPT_UNFORMATTED:
-        StartBackgroundJob(&B_002F633C, MCPMF_ARG(D_002A6E88));
+        StartBackgroundJob(&B_002F633C, MCPMF_ARG(g_pmfFormatMemcard));
         MemcardMenu_SetState(menu, CARD_PROMPT_FORMATTING);
         break;
     case CARD_PROMPT_NO_SAVE_FILES:
-        StartBackgroundJob(&B_002F633C, MCPMF_ARG(D_002A6D88));
+        StartBackgroundJob(&B_002F633C, MCPMF_ARG(g_pmfCreateMemoryCardSaveFiles));
         MemcardMenu_SetState(menu, CARD_PROMPT_CREATING_FILES);
         break;
     case CARD_PROMPT_CONFIRM_ERASE:
@@ -326,9 +326,9 @@ extern "C" void MemcardMenu_Confirm(MEMCARDMENU *menu)
 }
 
 #ifdef __mips__
-extern "C" SAVEPATH *B_003E0FAC;
+extern "C" SAVEPATH *g_sw_psavepathDt;
 #else
-#define B_003E0FAC ((*(SW *)&g_sw).psavepathDt)
+#define g_sw_psavepathDt ((*(SW *)&g_sw).psavepathDt)
 #endif
 
 /* a save slot's item of the pause menu: a PAUSEITEM that keeps the slot's index where a sub-page's item count would be */
@@ -347,7 +347,7 @@ extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" void SlotItem_StartNewGame(SLOTITEM *item)
 {
     SAVESLOT *slot = &g_save.aslot[item->slot];
-    float playTime = RefGetGameSaveValue(B_003E0FAC, &slot->data).m_tag.m_g;
+    float playTime = RefGetGameSaveValue(g_sw_psavepathDt, &slot->data).m_tag.m_g;
     if (playTime == 0.0f) {
         g_save.pslotCur = slot;
         ResetSaveKeepingOptions(slot, 1);
@@ -364,7 +364,7 @@ extern "C" void SlotItem_StartNewGame(SLOTITEM *item)
 void SlotItem_Load(SLOTITEM *item)
 {
     SAVESLOT *slot = &g_save.aslot[item->slot];
-    float playTime = RefGetGameSaveValue(B_003E0FAC, &slot->data).m_tag.m_g;
+    float playTime = RefGetGameSaveValue(g_sw_psavepathDt, &slot->data).m_tag.m_g;
     g_save.pslotCur = slot;
     if (playTime == 0.0f) {
         ResetSaveKeepingOptions(slot, 1);
@@ -381,9 +381,9 @@ extern SAVE g_save;
 extern MEMCARDMENU g_memcardmenu;
 
 #ifdef __mips__
-extern SAVEPATH *B_003E0FE4;
+extern SAVEPATH *g_sw_psavepathAutosaveWarned;
 #else
-#define B_003E0FE4 ((*(SW *)&g_sw).psavepathAutosaveWarned)
+#define g_sw_psavepathAutosaveWarned ((*(SW *)&g_sw).psavepathAutosaveWarned)
 #endif
 
 /* Saves to the slot chosen, after the autosave warning when the player has not seen it. */
@@ -391,7 +391,7 @@ void SaveSlotChosen()
 {
     g_save.pslotCur = g_save.pslotInit;
     g_memcardmenu.mode = AFTER_SAVE_CLOSE_PAUSE_MENU;
-    int warned = RefGetGameSaveValue(B_003E0FE4, &g_savedata).m_tag.m_n;
+    int warned = RefGetGameSaveValue(g_sw_psavepathAutosaveWarned, &g_savedata).m_tag.m_n;
     if (warned == 0) {
         MemcardMenu_SetState(&g_memcardmenu, CARD_PROMPT_AUTOSAVE_WARNING);
     } else {
@@ -404,7 +404,7 @@ void SaveSlotChosen()
 extern "C" void SlotItem_Save(SLOTITEM *item)
 {
     SAVESLOT *slot = &g_save.aslot[item->slot];
-    float playTime = RefGetGameSaveValue(B_003E0FAC, &slot->data).m_tag.m_g;
+    float playTime = RefGetGameSaveValue(g_sw_psavepathDt, &slot->data).m_tag.m_g;
     g_save.pslotInit = slot;
     if (playTime == 0.0f)
         SaveSlotChosen();
@@ -698,19 +698,19 @@ extern "C" MENUVIEW *Menu_Construct(MENUVIEW *);
 
 extern "C" void Menu_ResetState(MENUVIEW *);
 
-extern "C" char D_002D36D0[];
+extern "C" char g_vtableBusyMenu[];
 
 extern "C" MENUVIEW *BusyMenu_Construct(MENUVIEW *menu) {
     Menu_Construct(menu);
     menu->oid = 0x5D4;
-    menu->vtable = D_002D36D0;
+    menu->vtable = g_vtableBusyMenu;
     Menu_ResetState(menu);
     return menu;
 }
 #else
 #include <new> /* host: placement new */
 #include "menuhost.h"
-/* On a host the busy menu is a real class (menuhost.h): the compiler emits its vtable, and each slot calls the function retail's table (D_002D36D0,
+/* On a host the busy menu is a real class (menuhost.h): the compiler emits its vtable, and each slot calls the function retail's table (g_vtableBusyMenu,
    src/data/memcard-memory.cpp) holds at that index. */
 extern "C" {
 void Menu_PostLoad(MENU *);

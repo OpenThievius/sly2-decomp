@@ -30,10 +30,10 @@ int FFindCmClearInterval(int, SO **, QW, QW, float *, float *, float);
 
 extern "C" int func_0014F030(void* unused, struct BSPHOLDER* holder);
 extern int g_grfPadSelect;     // the pad select flags
-extern int D_002C4118;     // set: no cuts at all
+extern int g_fCameraNoSightCut;     // set: no cuts at all
 extern float D_FLT_002C4110; // how long after the last clear sight the next look is taken
 extern float D_FLT_002C4114; // how long without sight before the camera cuts
-extern QW D_002C4290[];      // the points about the focus that are looked for
+extern QW g_adposCameraSightProbe[];      // the points about the focus that are looked for
 extern SW g_sw;
 extern QW g_2a2dc0;
 extern QW g_2a2da0;
@@ -54,7 +54,7 @@ extern "C" void CheckFollowCameraTargetInSight(CPTN *pcptn)
     SO *pso = (SO *)pcptn->active;
     if (g_grfPadSelect & PAD_SELECT_SCENE) {
         pcptn->tClear = g_2dded0.t;
-    } else if ((pcptn->ptn == 0 || pcptn->ptn->fNoSightCut == 0) && D_002C4118 == 0) {
+    } else if ((pcptn->ptn == 0 || pcptn->ptn->fNoSightCut == 0) && g_fCameraNoSightCut == 0) {
         if (g_2dded0.t - pcptn->tClear < D_FLT_002C4110)
             return;
         QW *ppos = (QW *)&g_cm; // steered: one pointer local holds the camera address, later the points; keeps both in $s0; honest best 3
@@ -82,7 +82,7 @@ extern "C" void CheckFollowCameraTargetInSight(CPTN *pcptn)
         basis.row[0] = forward;
         unsigned int i;
         for (i = 0; i < SIGHT_POINTS; i++) {
-            QW point = VectorAdd(PosLoWorld(pso), TransformVector(D_002C4290[i], basis.row[0], basis.row[1], basis.row[2]));
+            QW point = VectorAdd(PosLoWorld(pso), TransformVector(g_adposCameraSightProbe[i], basis.row[0], basis.row[1], basis.row[2]));
             boxMin.q = VectorMiniXyz(boxMin.q, point);
             boxMax.q = VectorMaxXyz(boxMin.q, point);
             ((QW *)apos)[i] = point;

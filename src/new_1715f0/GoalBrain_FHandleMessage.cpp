@@ -53,11 +53,11 @@ MATRIX4 *PmatLoWorld(LO *plo);
 extern void *g_2f7900;
 #ifdef __mips__
 extern void *B_003E14BC;
-extern void *B_003E14B0;
+extern void *g_sw_phitfxdef;
 #else
 /* the world's fields, by name where the host layout differs */
 #define B_003E14BC (*(void **)&g_sw.field_0x402C)
-#define B_003E14B0 (*(void **)&g_sw.phitfxdef)
+#define g_sw_phitfxdef (*(void **)&g_sw.phitfxdef)
 #endif
 extern SW g_sw;
 extern float D_002BE620;
@@ -183,7 +183,7 @@ extern "C" int GoalBrain_FHandleMessage(char *pgoal, int nMsg, WKR *phit)
                 if (phit->grftak == 0x40000)
                     phitfxdef = B_003E14BC;
                 else
-                    phitfxdef = B_003E14B0;
+                    phitfxdef = g_sw_phitfxdef;
                 PhitfxSpawn((HITFXDEF *)phitfxdef, PosLoWorld(goal->pstep), goal->pstep);
                 int kindRunning = goal->cmd.type;
                 if (kindRunning < GOALCMDK_HitA3) {

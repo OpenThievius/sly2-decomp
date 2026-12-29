@@ -10,4 +10,4 @@ extern "C" void PostScriptMessage();
 extern "C" void func_00114340();
 
 // data-ok: retail's bytes at 0X2CE2B8
-void *D_002CE2B8[16] = {0, 0, 0, (void *)HitFx_AddRef, 0, (void *)HitFx_Release, 0, (void *)PostScriptMessage, 0, (void *)PostLoMessage, 0, (void *)HandleLoMessage, 0, (void *)func_00114340, 0, 0};
+void *g_vtableHitFx[16] = {0, 0, 0, (void *)HitFx_AddRef, 0, (void *)HitFx_Release, 0, (void *)PostScriptMessage, 0, (void *)PostLoMessage, 0, (void *)HandleLoMessage, 0, (void *)func_00114340, 0, 0};

@@ -1,6 +1,6 @@
 #include "sly2.h"
 #include "sdk_api.h"
-extern const unsigned char D_002C40C8[]; // the digits 0 to 9, then a to f
+extern const unsigned char g_achDigit[]; // the digits 0 to 9, then a to f
 double GTrunc(double);
 // The double arithmetic calls the support library's routines by name.
 extern "C" double __muldf3(double, double);
@@ -20,5 +20,5 @@ unsigned char ChDigitFromG(double value, int firstExponent, int exponent)
         double tenths = GTrunc(mul_dl(scaled, ONE_TENTH_BITS));
         digit = __fixdfsi(__subdf3(scaled, __muldf3(tenths, 10.0)));
     }
-    return D_002C40C8[digit];
+    return g_achDigit[digit];
 }

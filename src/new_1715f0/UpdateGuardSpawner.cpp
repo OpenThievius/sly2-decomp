@@ -27,9 +27,9 @@ struct SO;
 void FadeAloIn(SO *palo, float dt);
 void SetSensorLoState(SENSOR *, LO *, int);
 extern float D_002BE5CC;
-extern float D_002BE5D0;
+extern float g_dtGuardSpawnCheck;
 extern float D_002BE5D4;
-extern float D_002BE5D8;
+extern float g_dtGuardSpawnNext;
 
 void UpdateGuardSpawner(GUARDSPAWNER *spawner)
 {
@@ -41,7 +41,7 @@ void UpdateGuardSpawner(GUARDSPAWNER *spawner)
     UpdateSpawnSlots(spawner, focus);
     if (g_2dded0.t < spawner->tNext)
         return;
-    spawner->tNext = g_2dded0.t + D_002BE5D0;
+    spawner->tNext = g_2dded0.t + g_dtGuardSpawnCheck;
     if (spawner->cSlot == spawner->cSlotMax) {
         float distance = LaneX(SqrtX(SquaredLengthXy(VectorSub(focus, spawner->posLast))));
         int fNear = distance < D_002BE5D4;
@@ -96,7 +96,7 @@ void UpdateGuardSpawner(GUARDSPAWNER *spawner)
     point->fBusy = 1;
     void *parg;
     parg = &actor;
-    spawner->tNext = g_2dded0.t + D_002BE5D8;
+    spawner->tNext = g_2dded0.t + g_dtGuardSpawnNext;
     spawner->HandleSpliceEvent(0x19, 0, 1, (sptr)&parg, 0);
 }
 }

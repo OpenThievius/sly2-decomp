@@ -14,8 +14,8 @@ struct MSGHIT {
     u8 unknown_0x14[0x30];
     /* 0x44 */ s32 grfHitFx;
 };
-extern "C" int D_002BE6D0[];
-extern "C" int D_002BE6E8[];
+extern "C" int g_aoidLeapLabel[];
+extern "C" int g_aoidLeapExpl[];
 struct ANIMEVENTMSG;
 extern "C" int GoalAnim_FHandleMessage(GOALANIM *goal, int message, ANIMEVENTMSG *data);
 struct ASEGA;
@@ -74,7 +74,7 @@ extern "C" int GoalAnimLeap_FHandleMessage(GOALGRAB *pgoal, int message, void *p
     if (chit < 4)
         ilabel = chit;
     for (; ilabel > 0; ilabel--) {
-        ASEGEVENT *plabel = PeaFindAsegLabel((ASEG *)pgoal->panimref->pdata, D_002BE6D0[ilabel]);
+        ASEGEVENT *plabel = PeaFindAsegLabel((ASEG *)pgoal->panimref->pdata, g_aoidLeapLabel[ilabel]);
         if (plabel) {
             seek = plabel->tLocal;
             break;
@@ -82,7 +82,7 @@ extern "C" int GoalAnimLeap_FHandleMessage(GOALGRAB *pgoal, int message, void *p
     }
     SeekAsega((ASEGA *)pgoal->panimref->pinst, 0, seek, 1.0f);
     GoalAnimLeap_SetState(pgoal, 0);
-    pexpl = (EXPL *)PloFindSwObject_thunk(&g_sw, 5, D_002BE6E8[ilabel], 0);
+    pexpl = (EXPL *)PloFindSwObject_thunk(&g_sw, 5, g_aoidLeapExpl[ilabel], 0);
     if (pexpl) {
         EXPLSO explso;
         memset(&explso, 0, sizeof(explso));

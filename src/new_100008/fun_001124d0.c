@@ -2,7 +2,7 @@
 #include "factory.h"
 
 extern char g_vtableSo[]; /* SO's vtable (class 48): the first constructor of the chain stores it */
-extern char D_002DBB10[];
+extern char g_vtableGadgetObj[];
 
 void *func_001124D0(void)
 {
@@ -11,6 +11,6 @@ void *func_001124D0(void)
     pobject->basic.field_0x0 = 0;
     pobject->basic.psidebag = 0;
     __7GLOBSET(&pobject->globset);
-    pobject->basic.pvtbl = D_002DBB10;
+    pobject->basic.pvtbl = g_vtableGadgetObj;
     return pobject;
 }

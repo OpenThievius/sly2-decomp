@@ -164,17 +164,17 @@ extern "C" FRM *g_2dea4c;
 
 extern "C" QW *g_2dea34;
 
-extern "C" QW B_002DF4B0[];
+extern "C" QW g_aqwClearColorGifs[];
 
 extern "C" DRAWENV g_2decd0;
 
 extern "C" WIPEUV D_002BD398[2];
 
-extern "C" QW D_002BD3B0[4];
+extern "C" QW g_aposWipeCorner[4];
 
-extern "C" WIPEUV D_002BD3F0[4];
+extern "C" WIPEUV g_auvWipeCorner[4];
 
-extern "C" MATRIX4 D_002BD410;
+extern "C" MATRIX4 g_matWipeClip;
 
 extern "C" void UpdateWipe(WIPE *pwipe)
 {
@@ -196,7 +196,7 @@ extern "C" void UpdateWipe(WIPE *pwipe)
 
     DRAWENV *penv = &g_2decd0;
     EndDmaCnt__4DMAS(&g_gifsFrame);
-    AddDmaRefs__4DMASiP2QW(&g_gifsFrame, 0x25, B_002DF4B0);
+    AddDmaRefs__4DMASiP2QW(&g_gifsFrame, 0x25, g_aqwClearColorGifs);
     AddDmaCnt__4DMAS(&g_gifsFrame);
     AddPrimPack__4GIFSiiUl(&g_gifsFrame, 0, 1, 0xE);
     PackAD__4GIFSll(&g_gifsFrame, 0x47, 0x31001);
@@ -228,9 +228,9 @@ extern "C" void UpdateWipe(WIPE *pwipe)
         imat = iquad & 1;
         AddPrimPack__4GIFSiiUl(&g_gifsFrame, 0x14, 3, 0x512);
         for (u32 icorner = 0; icorner < 4; icorner++) {
-            QW *pposCorner = &D_002BD3B0[icorner];
+            QW *pposCorner = &g_aposWipeCorner[icorner];
             VECTORQUAD clip;
-            clip.q = __ml__FRC7MATRIX4G10VU_VECTOR4(D_002BD410, __ml__FRC7MATRIX4G10VU_VECTOR4(amat[imat], *pposCorner));
+            clip.q = __ml__FRC7MATRIX4G10VU_VECTOR4(g_matWipeClip, __ml__FRC7MATRIX4G10VU_VECTOR4(amat[imat], *pposCorner));
             Force__FPv(&clip);
             float gInverseW = 1.0f / clip.v.w;
             clip.q = VectorScaleX(clip.q, VectorHolderFromFloat(gInverseW).m_q);
@@ -239,8 +239,8 @@ extern "C" void UpdateWipe(WIPE *pwipe)
             clip.v.x = (clip.v.x + 0.5f) * 512.0f + 0.5f;
             clip.v.y = (clip.v.y + 0.5f) * GS_FIELD_HEIGHT + 0.5f;
             Force__FPv(&clip);
-            PackSTQ__4GIFSfff(&g_gifsFrame, gInverseW * (D_002BD3F0[icorner].u + D_002BD398[imat].u),
-                gInverseW * (D_002BD3F0[icorner].v + D_002BD398[imat].v), gInverseW);
+            PackSTQ__4GIFSfff(&g_gifsFrame, gInverseW * (g_auvWipeCorner[icorner].u + D_002BD398[imat].u),
+                gInverseW * (g_auvWipeCorner[icorner].v + D_002BD398[imat].v), gInverseW);
             PackRGBA__4GIFSUi(&g_gifsFrame, 0x80808080);
             AddGifXyzEntry(&g_gifsFrame, ((int)clip.v.x + 0x700) << 4, ((int)clip.v.y + (int)GS_FIELD_TOP) << 4, 0);
         }

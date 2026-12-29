@@ -13,11 +13,11 @@
 #include "slotso_api.h"
 #include "vectorquad.h"
 
-extern unsigned int D_002C0248[4]; /* src/data/ac-rog.cpp: the smoothing constant, read as an SMP */
+extern unsigned int g_smpSlotSo[4]; /* src/data/ac-rog.cpp: the smoothing constant, read as an SMP */
 
 extern "C" void SetSlotSoSmp(SLOTSO *pso, float scale)
 {
-    pso->smp = *(SMP *)D_002C0248;
+    pso->smp = *(SMP *)g_smpSlotSo;
     pso->smp.svFast *= scale;
     pso->smp.svSlow *= scale;
     float rootScale = Sqrt(scale);

@@ -10,7 +10,7 @@ extern "C" {
 int NCompareHitfxForGuard(STEPGUARD *, HITFX *, HITFX *);
 SENSORENTRY *PentryFindSensorLo(SENSOR *, LO *);
 void SetSensorEntryState(SENSOR *, SENSORENTRY *, int);
-extern float D_002C3DB0;
+extern float g_dtGuardHitfxCooldown;
 }
 extern "C" HITFX *PhitfxChooseForGuard(STEPGUARD *pguard, HITFX *phitfxCurrent)
 {
@@ -29,7 +29,7 @@ extern "C" HITFX *PhitfxChooseForGuard(STEPGUARD *pguard, HITFX *phitfxCurrent)
         if (pentry != 0) {
             if (pentry->state == 0) {
                 SetSensorEntryState(pguard->psensor, pentry, 2);
-                pguard->tCooldown = g_2dded0.t + D_002C3DB0;
+                pguard->tCooldown = g_2dded0.t + g_dtGuardHitfxCooldown;
             }
             return phitfxCurrent;
         }

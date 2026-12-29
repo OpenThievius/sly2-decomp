@@ -6,12 +6,12 @@ struct MenuVtable;
 
 MENUVIEW *Menu_Construct(MENUVIEW *);
 void JobMenu_InitPage(MENUVIEW *);
-extern struct MenuVtable D_002D8468;
+extern struct MenuVtable g_vtableJobMenu;
 
 MENUVIEW *JobMenu_Construct(MENUVIEW *menu) {
     Menu_Construct(menu);
     menu->oid = 0x4E0;
-    menu->vtable = &D_002D8468;
+    menu->vtable = &g_vtableJobMenu;
     JobMenu_InitPage(menu);
     return menu;
 }

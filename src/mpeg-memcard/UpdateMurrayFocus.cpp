@@ -11,7 +11,7 @@ struct JMP;
 struct ATTACH;
 
 extern "C" {
-extern float D_002C08DC;
+extern float g_dtMurrayButtonWindow;
 void ClearVjoyPresses(JOY *, int);
 int FAttachGroundTarget(ATTACH *pattach, int arg1, int arg2);
 s32 FButtonPressedWithin(struct JOY *pjoy, u32 grfbtn, f32 dt);
@@ -48,12 +48,12 @@ void UpdateMurrayFocus(MURRAY *pmurray)
                         pmurray->field_0x144C = 0;
                         SetMurrayState(pmurray, MURRAYS_Lift);
                     }
-                } else if (FMurrayAttackCanChain(pmurray) && FButtonPressedWithin(pmurray->pjoy, 0x80, D_002C08DC)) {
+                } else if (FMurrayAttackCanChain(pmurray) && FButtonPressedWithin(pmurray->pjoy, 0x80, g_dtMurrayButtonWindow)) {
                     StartMurrayAttackA(pmurray);
                 } else if (GrfbtnVjoyPressedWithin(pmurray->pjoy, 0x400, 0.15f) && pmurray->FCanUseGadget(3)) {
                     ClearVjoyPresses(pmurray->pjoy, 0x400);
                     StartBinoc((BINOC *)pmurray->PvBinoc(), 0, 0, 0);
-                } else if (FMurrayAttackCanChain(pmurray) && FButtonPressedWithin(pmurray->pjoy, 0x10, D_002C08DC)) {
+                } else if (FMurrayAttackCanChain(pmurray) && FButtonPressedWithin(pmurray->pjoy, 0x10, g_dtMurrayButtonWindow)) {
                     StartMurrayAttackB(pmurray);
                 } else {
                     float uStick = pmurray->pjoy->uStick;

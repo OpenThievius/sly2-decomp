@@ -38,39 +38,39 @@ void HandleSifRpcEnd(void);
 void func_00236E70(void);
 void func_00236FD8(void);
 void HandleSifRpcCall(void);
-extern s32 D_002C49F0;
+extern s32 g_fSifRpcInitialized;
 extern SifRpcPacketBuffer B_00448E00;
 extern u8 B_00449600[];
 extern u8 B_00449E00[];
-extern SifRpcState B_0044A600;
+extern SifRpcState g_sifrpcdata;
 
 void sceSifInitRpc(void)
 {
     SifRpcPacket *packet;
 
     DIntr();
-    if (D_002C49F0 != 0) {
+    if (g_fSifRpcInitialized != 0) {
         EIntr();
         return;
     }
-    D_002C49F0 = 1;
+    g_fSifRpcInitialized = 1;
     EIntr();
     func_0023AAF0();
     DIntr();
-    B_0044A600.packets = (void *)EE_UNCACHED(&B_00448E00);
-    B_0044A600.table_0x14 = (void *)EE_UNCACHED(B_00449600);
-    B_0044A600.table_0x1c = (void *)EE_UNCACHED(B_00449E00);
-    B_0044A600.packetCount = 0x20;
-    B_0044A600.field_0xc = 0;
-    B_0044A600.field_0x10 = 0;
-    B_0044A600.count_0x18 = 0x20;
-    B_0044A600.field_0x24 = 0;
-    B_0044A600.count_0x20 = 0x20;
-    B_0044A600.packetCounter = 1;
-    func_0023ADA8(0x80000008, HandleSifRpcEnd, &B_0044A600);
-    func_0023ADA8(0x80000009, func_00236FD8, &B_0044A600);
-    func_0023ADA8(0x8000000A, HandleSifRpcCall, &B_0044A600);
-    func_0023ADA8(0x8000000C, func_00236E70, &B_0044A600);
+    g_sifrpcdata.packets = (void *)EE_UNCACHED(&B_00448E00);
+    g_sifrpcdata.table_0x14 = (void *)EE_UNCACHED(B_00449600);
+    g_sifrpcdata.table_0x1c = (void *)EE_UNCACHED(B_00449E00);
+    g_sifrpcdata.packetCount = 0x20;
+    g_sifrpcdata.field_0xc = 0;
+    g_sifrpcdata.field_0x10 = 0;
+    g_sifrpcdata.count_0x18 = 0x20;
+    g_sifrpcdata.field_0x24 = 0;
+    g_sifrpcdata.count_0x20 = 0x20;
+    g_sifrpcdata.packetCounter = 1;
+    func_0023ADA8(0x80000008, HandleSifRpcEnd, &g_sifrpcdata);
+    func_0023ADA8(0x80000009, func_00236FD8, &g_sifrpcdata);
+    func_0023ADA8(0x8000000A, HandleSifRpcCall, &g_sifrpcdata);
+    func_0023ADA8(0x8000000C, func_00236E70, &g_sifrpcdata);
     EIntr();
     if (sceSifGetReg(0x80000002) != 0)
         return;

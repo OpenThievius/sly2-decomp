@@ -3,17 +3,17 @@
 #include "sw.h"
 extern "C" {
 void ResetSlotheap(SLOTHEAP *);
-extern void *B_002DD290;
-extern s32 B_002DD294;
-extern void *B_002DD298;
-extern void *B_002DD29C;
+extern void *g_pvarbFirst;
+extern s32 g_cchunkVarb;
+extern void *g_pvarbMark;
+extern void *g_pvarbRoot;
 
 void ResetVarbHeap(void)
 {
-    B_002DD290 = 0;
-    B_002DD298 = 0;
-    B_002DD29C = 0;
-    B_002DD294 = 0;
+    g_pvarbFirst = 0;
+    g_pvarbMark = 0;
+    g_pvarbRoot = 0;
+    g_cchunkVarb = 0;
     ResetSlotheap(&g_slotheapVarb);
 }
 }

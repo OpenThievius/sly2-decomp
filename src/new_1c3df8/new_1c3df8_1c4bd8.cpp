@@ -16,7 +16,7 @@ int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 struct GOALSTACK;
 GOAL *GoalStack_PgoalFind(GOALSTACK *stack, int cid);
 extern STEP **D_002C0D28[3]; /* the three playable characters' pointers */
-extern MAGNET D_002C0D18;    /* the collector record handed out when nothing has the focus */
+extern MAGNET g_magnetEmpty;    /* the collector record handed out when nothing has the focus */
 }
 
 // CpmagnetFindSwCollectors: lists the collector records that attract prizes, at most cpmagnetMax. The focus comes first; when it is a JT,
@@ -41,7 +41,7 @@ extern "C" int CpmagnetFindSwCollectors(SW *psw, int cpmagnetMax, void **apmagne
             }
         }
     } else {
-        apmagnet[0] = &D_002C0D18;
+        apmagnet[0] = &g_magnetEmpty;
     }
     return cpmagnet;
 }

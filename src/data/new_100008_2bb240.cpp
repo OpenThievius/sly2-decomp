@@ -6,4 +6,4 @@ extern char D_002BB1F0[];
 extern "C" void NewCoin();
 
 // data-ok: retail's bytes at 0X2BB240
-void *D_002BB240[5] = {(void *)D_002BB1F0, (void *)94, (void *)95, (void *)0x250, (void *)NewCoin};
+void *g_classinfoCoin[5] = {(void *)D_002BB1F0, (void *)94, (void *)95, (void *)0x250, (void *)NewCoin};

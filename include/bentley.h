@@ -33,7 +33,7 @@ struct BENTLEY : JT {
     u8 unknown_0x1320[0x4];
     /* 0x1324 */ struct ASEG *pasegRunState1; /* SetBentleyState (Bentley's own function) applies it in state 1 and reads its length */
     u8 unknown_0x1328[0xC];
-    /* 0x1334 */ struct ASEG *pasegRunState1First; /* LoadBentleyFromBrx (14) through SetSoProperties and D_002BC390 (key 0x1A0); the
+    /* 0x1334 */ struct ASEG *pasegRunState1First; /* LoadBentleyFromBrx (14) through SetSoProperties and g_asopropertyBentley (key 0x1A0); the
                                                       same slot of the other run blend as pasegRunState7First */
     u8 unknown_0x1338[0x3C];
     /* 0x1374 */ struct ASEG *pasegRunState1Second; /* LoadBentleyFromBrx (key 0x19E); SetBentleyState applies it in state 14, at 1.5 times

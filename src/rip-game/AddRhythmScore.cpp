@@ -10,7 +10,7 @@ extern "C" {
 struct DIFFICULTY;
 extern DIFFICULTY g_difficulty;
 extern JOBMGR g_jobmgr; /* the manager of the game's events */
-extern CLQ D_002BDBE0;  /* how much a bad score counts, by how badly the player does */
+extern CLQ g_clqRhythmScoreScale;  /* how much a bad score counts, by how badly the player does */
 extern LM g_2bbb60;     /* 0 to 1 */
 float GetSuck(DIFFICULTY *pdiff);
 float GMeanRhythmScore(RHYTHM *);
@@ -23,7 +23,7 @@ extern "C" void AddRhythmScore(RHYTHM *rhythm, float score)
 {
     if (score < 0.0f) {
         float suck = GetSuck(&g_difficulty);
-        float scale = D_002BDBE0.g0 + suck * (D_002BDBE0.g1 + suck * D_002BDBE0.g2);
+        float scale = g_clqRhythmScoreScale.g0 + suck * (g_clqRhythmScoreScale.g1 + suck * g_clqRhythmScoreScale.g2);
         float low = g_2bbb60.gMin;
         float high = g_2bbb60.gMax;
         if (scale < low) {

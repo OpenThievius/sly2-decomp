@@ -2,10 +2,10 @@
 extern "C" {
 struct SortNode_239E68 { SortNode_239E68 *next; SortNode_239E68 *prev; s32 pad[2]; u64 a; u64 b; u64 c; };
 struct SortList_2C5A30 { u8 unknown_0x0[0x18]; SortNode_239E68 *head; };
-extern SortList_2C5A30 D_002C5A30;
+extern SortList_2C5A30 g_alarmpool;
 void InsertTimerAlarm(SortNode_239E68 *node) {
     SortNode_239E68 *prev = 0;
-    SortNode_239E68 *cur = D_002C5A30.head;
+    SortNode_239E68 *cur = g_alarmpool.head;
     u64 key = node->c + node->a - node->b;
     while (cur != 0 && key >= cur->c + cur->a - cur->b) {
         prev = cur;
@@ -20,6 +20,6 @@ void InsertTimerAlarm(SortNode_239E68 *node) {
         prev->next = node;
         return;
     }
-    D_002C5A30.head = node;
+    g_alarmpool.head = node;
 }
 }

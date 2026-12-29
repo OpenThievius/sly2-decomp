@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "blip.h"
-extern DL B_002DEAF0; /* the particle systems to delete at the end of the frame */
+extern DL g_dlBlipgRelease; /* the particle systems to delete at the end of the frame */
 void RemoveBlip(BLIP *blip);
 struct LO;
 extern "C" void RemoveLoHierarchy(LO *plo);
@@ -23,6 +23,6 @@ void OnBlipgRemove(BLIPG *blipg)
     UnlinkLo(blipg);
     if (blipg->psoParent == 0)
         FreeLoRoot(blipg);
-    AppendDlEntry(&B_002DEAF0, blipg);
+    AppendDlEntry(&g_dlBlipgRelease, blipg);
     PopDli(&iterator);
 }

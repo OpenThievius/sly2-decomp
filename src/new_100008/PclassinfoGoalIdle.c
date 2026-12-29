@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "classinfo.h"
 
-extern CLASSINFO D_002BB830;
+extern CLASSINFO g_classinfoGoalIdle;
 
 CLASSINFO *PclassinfoGoalIdle(void) {
-    return &D_002BB830;
+    return &g_classinfoGoalIdle;
 }

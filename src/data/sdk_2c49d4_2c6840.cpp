@@ -15,7 +15,7 @@ typedef struct CDREADREQUEST {
 } CDREADREQUEST;
 
 // data-ok: typed from sceCdRead
-CDREADREQUEST D_002C6840 = {0, 0, 0, {0, 0, 0, 0}, 0, 0};
+CDREADREQUEST g_cdreadrequest = {0, 0, 0, {0, 0, 0, 0}, 0, 0};
 
 // data-ok: zero buffer, ruled 2026-11-28
 unsigned int D_002C6858[1018] = {0};

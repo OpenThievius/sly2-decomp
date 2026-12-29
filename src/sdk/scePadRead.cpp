@@ -4,9 +4,9 @@
 extern "C" {
 PADFRAME *func_00243270(s32 port, s32 slot);
 void *memcpy(void *destination, const void *source, u32 size);
-extern PADPORT B_004505D0[];
+extern PADPORT g_apadport[];
 s32 scePadRead(s32 port, s32 slot, void *destination) {
-    if (B_004505D0[port].slot[slot].opened == 0) {
+    if (g_apadport[port].slot[slot].opened == 0) {
         return 0;
     }
     s32 interrupts = DIntr();

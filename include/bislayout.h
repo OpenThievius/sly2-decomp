@@ -16,7 +16,7 @@
 /* The stream every Load*FromBrx function reads. Bytes come from `cursor`; when `remaining` runs out, FillBufferedStream takes the next block
    from Refill (slot 1), unpacking it first when BUFFERED_STREAM_PACKED is set. The vtable pointer sits after the own fields, at
    0x30 (retail's constructors store it by hand); a host compiler puts it first and the pointer fields are 8 bytes wide, so a
-   host object is always built as the class (placement new), never through a flat view. Slot 1 of retail's table D_002D2918 is
+   host object is always built as the class (placement new), never through a flat view. Slot 1 of retail's table g_vtableBufferedFileStream is
    BufferedFileStream_Pump (Refill), slot 2 BufferedFileStream_Close. Names: source:sly1-decomp BufferedStream. */
 #define BUFFERED_STREAM_PACKED 2 /* BufferedStream::flags: the data is compressed (UnpackBufferedStream) */
 
@@ -73,7 +73,7 @@ public:
 #endif
 };
 
-/* The stream over a memory block (ConstructBufferedMemoryStream builds it, OpenBufferedMemoryStream gives it the block; its table is D_002CA5A0, slot 1 RefillBufferedMemoryStream): the block's
+/* The stream over a memory block (ConstructBufferedMemoryStream builds it, OpenBufferedMemoryStream gives it the block; its table is g_vtableBufferedMemoryStream, slot 1 RefillBufferedMemoryStream): the block's
    size and address wait at 0x34 and 0x38 until the first pump hands them over as the raw bytes. A host's RawPump is that function. */
 class BufferedMemoryStream : public BufferedStream {
 public:

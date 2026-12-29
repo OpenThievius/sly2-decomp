@@ -36,7 +36,7 @@ struct STEP : PO {
                                and ApplyAnimrefMotion (on a guard) store it, the first setting fLock to 1 with it */
     /* 0x1F0 */ f32 spinRatio; /* SetStepSpinRatio stores its ratio here (InitStep passes 1) */
     /* 0x1F4 */ f32 smpSpin[3]; /* the smoothing block (an SMP, three floats; sources declare SMP locally, so STEP keeps the floats) of the turn toward
-                                   radHeading: SetStepSpinRatio copies it from D_002C3CB8 and scales it, FixStepAngularVelocity passes it to RadSmooth,
+                                   radHeading: SetStepSpinRatio copies it from g_smpStepSpinDefault and scales it, FixStepAngularVelocity passes it to RadSmooth,
                                    PresetStepAccel to AccelSoTowardMatSmooth (the first two scaled by field_0x200); bevy_player_input_from_pad_cm reads
                                    the first. Sly 1's STEP::smpSpin (source:sly1-decomp include/step.h, AGPL-3.0; name only) */
     /* 0x200 */ f32 field_0x200; /* InitStep (STEP slot 7) sets 1.0 */

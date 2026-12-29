@@ -3,7 +3,7 @@
 // listed in config/us/data_files.tsv (link_image.py links it at its address and checks the bytes).
 
 // data-ok: retail's bytes at 0X2BFC60
-unsigned int D_002BFC60[12] = {0, 0, 0x3f000000, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+unsigned int g_qwClearLightBlock[12] = {0, 0, 0x3f000000, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2BFC90
 float g_2bfc90 = 1e+03f;

@@ -6,4 +6,4 @@ extern char D_002BAB88[];
 extern "C" void NewSpire();
 
 // data-ok: retail's bytes at 0X2BAB9C
-void *D_002BAB9C[5] = {(void *)D_002BAB88, (void *)9, (void *)10, (void *)0x120, (void *)NewSpire};
+void *g_classinfoSpire[5] = {(void *)D_002BAB88, (void *)9, (void *)10, (void *)0x120, (void *)NewSpire};

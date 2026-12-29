@@ -22,7 +22,7 @@ extern "C" void CGc_Update(DL *dl);
 void OpenFrame(void);
 void CloseFrame(void);
 extern "C" {
-extern int B_002E2050, B_002E2054, g_2be538;
+extern int g_argc, g_argv, g_2be538;
 extern WIPE *g_2dd644;
 extern JOY g_joy;
 extern SW g_sw;
@@ -35,12 +35,12 @@ extern "C" void DrainRenderFrames(int);
 #endif
 #ifdef __mips__
 int main(int argc, int argv) {
-    B_002E2050 = argc;
-    B_002E2054 = argv;
+    g_argc = argc;
+    g_argv = argv;
 #else
 int main(int argc, char **argv) { /* host: the argument array is a pointer array */
-    B_002E2050 = argc;
-    B_002E2054 = (int)(__INTPTR_TYPE__)argv;
+    g_argc = argc;
+    g_argv = (int)(__INTPTR_TYPE__)argv;
 #endif
     StartupAll();
     StartGameBoot();

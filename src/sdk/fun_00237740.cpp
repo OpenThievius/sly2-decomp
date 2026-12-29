@@ -23,7 +23,7 @@ int iSignalSema(int semaphore);
 extern u8 B_0044B300[][0x440];
 extern int D_002C4A78;
 extern int D_002C4A80;
-extern volatile int D_002C49F8[32]; // volatile-ok: semaphore table shared with this interrupt callback (0x237740)
+extern volatile int g_aidSemaSifFs[32]; // volatile-ok: semaphore table shared with this interrupt callback (0x237740)
 
 void func_00237740(int *packet) {
     int semaphore;
@@ -88,8 +88,8 @@ void func_00237740(int *packet) {
     if (semaphore < 0) {
         semaphore = -semaphore;
         for (i = 0; i < 32; i++) {
-            if (D_002C49F8[i] == semaphore) {
-                D_002C49F8[i] = -1;
+            if (g_aidSemaSifFs[i] == semaphore) {
+                g_aidSemaSifFs[i] = -1;
                 break;
             }
         }

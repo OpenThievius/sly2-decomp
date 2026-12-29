@@ -6,4 +6,4 @@ extern char D_002BB178[];
 extern "C" void NewLaser();
 
 // data-ok: retail's bytes at 0X2BB18C
-void *D_002BB18C[5] = {(void *)D_002BB178, (void *)85, (void *)86, (void *)0x1d0, (void *)NewLaser};
+void *g_classinfoLaser[5] = {(void *)D_002BB178, (void *)85, (void *)86, (void *)0x1d0, (void *)NewLaser};

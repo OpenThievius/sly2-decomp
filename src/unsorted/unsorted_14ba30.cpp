@@ -20,7 +20,7 @@ extern "C" int g_2a2e60;
 
 extern "C" int B_003DD0E4;
 
-extern "C" unsigned char B_002DD680[];
+extern "C" unsigned char g_abCdProbe[];
 
 struct MENU;
 extern "C" MENU B_003DA4F0;
@@ -59,14 +59,14 @@ void UpdateCd__Fv(void)
             lsn = g_2a2e5c;
             lsn += 0xCA0;
             if (FValidCdMmode__Fv()) {
-                if (sceCdRead(lsn, 1, B_002DD680, RO_002A2E50) == 1)
+                if (sceCdRead(lsn, 1, g_abCdProbe, RO_002A2E50) == 1)
                     g_2bd4c0 = 2;
             }
         }
         break;
     case 2:
         if (FCdCompleted__Fi_14BA38(0)) {
-            unsigned char *p = B_002DD680;
+            unsigned char *p = g_abCdProbe;
             unsigned *table = RO_002A2E68;
             unsigned crc = 0xFFFFFFFF;
             int n = 0x7FF;

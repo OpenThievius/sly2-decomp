@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "classinfo.h"
 
-extern CLASSINFO D_002BB72C;
+extern CLASSINFO g_classinfoGoalAnim;
 
 CLASSINFO *PclassinfoGoalAnim(void) {
-    return &D_002BB72C;
+    return &g_classinfoGoalAnim;
 }

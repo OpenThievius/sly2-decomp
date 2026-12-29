@@ -4,14 +4,14 @@
 #include "gcnode.h"
 extern "C" {
 extern unsigned g_2dd2d4;
-extern GCNODE<METHOD_SIZE> *B_00452160[];
+extern GCNODE<METHOD_SIZE> *g_apchunkMethod[];
 }
 
 /* the nodes are the slots of g_slotheapMethod (splicesizes.h); a chunk is 0x100 of them, as the heap's creation sets */
 static inline void LocateGcNode(GCNODE<METHOD_SIZE> *pnode, unsigned *pinode, unsigned *pichunk)
 {
     for (unsigned ichunk = 0; ichunk < g_2dd2d4; ichunk++) {
-        GCNODE<METHOD_SIZE> *pvChunk = B_00452160[ichunk];
+        GCNODE<METHOD_SIZE> *pvChunk = g_apchunkMethod[ichunk];
         if (pvChunk <= pnode && pnode < (GCNODE<METHOD_SIZE> *)((char *)pvChunk + METHOD_SIZE * 0x100)) {
             *pinode = (unsigned)(pnode - pvChunk);
             *pichunk = ichunk;

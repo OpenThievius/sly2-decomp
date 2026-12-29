@@ -128,7 +128,7 @@ extern LM D_002BDC90;
 
 extern float D_002BDC98;     /* below this speed the aim is that far in front of the player */
 
-extern float D_002BDCA0[11]; /* the turns away from the aim to try, nearest first */
+extern float g_adradGuardPostProbe[11]; /* the turns away from the aim to try, nearest first */
 
 static inline float Length(QW v)
 {
@@ -192,7 +192,7 @@ extern "C" QW PosAimAtPlayer(BASIC *, QW pos)
     float radBest;
     float sBest = -3.4028235e38f;
     for (unsigned i = 0; i < 11; i++) {
-        float rad = RadNormalize__Ff(radPan + D_002BDCA0[i]);
+        float rad = RadNormalize__Ff(radPan + g_adradGuardPostProbe[i]);
         QW posEnd = VectorAdd(pos, ComputeDirectionFromAngles(rad, radTilt, sRadius));
         LSG lsg;
         void *psoHit = PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(0, pos, posEnd, cgeom, (SO **)apgeom, &lsg);

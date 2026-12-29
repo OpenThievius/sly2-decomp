@@ -33,17 +33,17 @@ void ClearVjoyPresses(JOY *, int);
 void StartBinoc(BINOC *binoc, int mode, void *so, void *blot);
 void ReblendAsegbl(ASEGBL *);
 extern QW g_2a2dc0;
-extern SMP D_002BF570;
-extern SMP D_002BF580;
+extern SMP g_smpJtHangSwing;
+extern SMP g_smpJtHangSwingForward;
 extern float D_002BF554;
 extern float D_002BF558;
 extern float D_002BF55C;
-extern float D_002BF560;
+extern float g_radJtHangSwingSmall;
 extern float D_002BF564;
-extern float D_002BF568;
-extern float D_002BF56C;
-extern float D_002BF58C;
-extern float D_002BF590;
+extern float g_svJtHangSlow;
+extern float g_svJtHangFast;
+extern float g_radSwingJtHangMax;
+extern float g_svtJtHangAsegMax;
 }
 
 extern "C" void UpdateJtActiveHang__FP2JTP3JOY(SLY *psly, JOY *)
@@ -115,8 +115,8 @@ extern "C" void UpdateJtActiveHang__FP2JTP3JOY(SLY *psly, JOY *)
         } else if (fBack && psly->jthsStick != 2) {
             jths = 2;
             psly->jthsStick = -1;
-        } else if (__builtin_fabsf(radSwing) < D_002BF560) {
-            int fSlow = LaneX(SqrtX(SquaredLength(psly->GetVelocityVec()))) < D_002BF568;
+        } else if (__builtin_fabsf(radSwing) < g_radJtHangSwingSmall) {
+            int fSlow = LaneX(SqrtX(SquaredLength(psly->GetVelocityVec()))) < g_svJtHangSlow;
             if (fSlow)
                 jths = 3;
         }
@@ -131,7 +131,7 @@ extern "C" void UpdateJtActiveHang__FP2JTP3JOY(SLY *psly, JOY *)
         } else {
             float radAbs = __builtin_fabsf(radSwing);
             if (D_002BF564 < radAbs) {
-                int fFast = D_002BF56C < LaneX(SqrtX(SquaredLength(psly->GetVelocityVec())));
+                int fFast = g_svJtHangFast < LaneX(SqrtX(SquaredLength(psly->GetVelocityVec())));
                 if (fFast)
                     jths = 1;
             }
@@ -168,8 +168,8 @@ extern "C" void UpdateJtActiveHang__FP2JTP3JOY(SLY *psly, JOY *)
         uForwardGoal = 0.5f < psly->uSwingForward ? 1.0f : 0.0f;
         break;
     }
-    psly->uSwing = GSmooth__FfffP3SMPPf(psly->uSwing, uSwingGoal, g_2dded0.dt, &D_002BF570, 0);
-    float uForward = GSmooth__FfffP3SMPPf(psly->uSwingForward, uForwardGoal, g_2dded0.dt, &D_002BF580, 0);
+    psly->uSwing = GSmooth__FfffP3SMPPf(psly->uSwing, uSwingGoal, g_2dded0.dt, &g_smpJtHangSwing, 0);
+    float uForward = GSmooth__FfffP3SMPPf(psly->uSwingForward, uForwardGoal, g_2dded0.dt, &g_smpJtHangSwingForward, 0);
     float uSwing = psly->uSwing;
     psly->uSwingForward = uForward;
     psly->awSwing[0] = uSwing * uForward;
@@ -177,7 +177,7 @@ extern "C" void UpdateJtActiveHang__FP2JTP3JOY(SLY *psly, JOY *)
     psly->awSwing[6] = 1.0f - uSwing;
     ReblendAsegbl(psly->pasegblSwing);
 
-    float uTurn = GLimit(radSwing / D_002BF58C, -1.0f, 1.0f);
+    float uTurn = GLimit(radSwing / g_radSwingJtHangMax, -1.0f, 1.0f);
     float tLocal = psly->pasegblSwing->tLength * (uTurn + 1.0f) * 0.5f;
-    ((ASEGA *)psly->field_0x1030)->svtLocal = GLimitAbs((tLocal - ((ASEGA *)psly->field_0x1030)->tLocal) / g_2dded0.dt, D_002BF590);
+    ((ASEGA *)psly->field_0x1030)->svtLocal = GLimitAbs((tLocal - ((ASEGA *)psly->field_0x1030)->tLocal) / g_2dded0.dt, g_svtJtHangAsegMax);
 }

@@ -2,7 +2,7 @@
 #include "types.h"
 #include "mpeg.h"
 extern char RO_002AC438[];
-extern u32 D_002C8398[];
+extern u32 g_atimingRateMpeg[];
 int func_00236918(char *, int, const char *, ...);
 void _Error(MPEGDEC *, const char *);
 void func_0024C670(MPEGDEC *, MPEGPICTURE *);
@@ -53,7 +53,7 @@ void OutputMpegFrame(MPEGDEC *decoder, MPEGPICTURE *picture, int unused)
 
     SetCircuit(decoder, &decoder->handle->field_0x10, &decoder->handle->field_0x18, &decoder->handle->field_0x20, picture);
     decoder->field_0x98 = (int)decoder->handle->field_0x10;
-    decoder->timingRate = D_002C8398[(int)(decoder->handle->field_0x20 >> 5) & 0xF];
+    decoder->timingRate = g_atimingRateMpeg[(int)(decoder->handle->field_0x20 >> 5) & 0xF];
     decoder->pictureField5C = picture->field_5C;
     decoder->pictureField60 = picture->field_60;
     decoder->pictureFields[0] = picture->field_44[0];

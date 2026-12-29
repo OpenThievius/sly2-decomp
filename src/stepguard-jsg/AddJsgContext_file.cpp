@@ -846,9 +846,9 @@ struct SIDEBAG;
 extern "C" void SidebagPtr_Assign(SIDEBAG **ppsidebag, SIDEBAG *psidebag);
 
 #ifdef __mips__
-extern "C" s32 B_003E1560;
+extern "C" s32 g_sw_slotheapSeqnode;
 #else
-#define B_003E1560 (*(s32 *)&(*(SW *)&g_sw).slotheapSeqnode)
+#define g_sw_slotheapSeqnode (*(s32 *)&(*(SW *)&g_sw).slotheapSeqnode)
 #endif
 
 extern "C" void Seqnode_Release(SEQNODE *node) {
@@ -858,7 +858,7 @@ extern "C" void Seqnode_Release(SEQNODE *node) {
         CFramePtr_Assign((CFrame **)node, 0);
         SidebagPtr_Assign((SIDEBAG **)&node->psidebag, 0);
         Basic_FreeSubscribers(node);
-        FreeSlotheapPv((SLOTHEAP *)&B_003E1560, node);
+        FreeSlotheapPv((SLOTHEAP *)&g_sw_slotheapSeqnode, node);
     }
 }
 
@@ -969,7 +969,7 @@ struct SWF : LO {
     virtual void Hide();
 };
 
-extern "C" char g_sw[], B_002DE460[], g_jobmgr[], g_joy[], g_hudlabel[], g_titlemenu[], g_sndsystem[], g_subtitle[];
+extern "C" char g_sw[], g_k30cam[], g_jobmgr[], g_joy[], g_hudlabel[], g_titlemenu[], g_sndsystem[], g_subtitle[];
 
 extern void *g_prhythm;
 
@@ -1752,23 +1752,23 @@ extern "C" void StartNextSeqnodeRecord(SEQNODE *pseqnode)
     case JSGEK_BinocAnchor:
     {
         LO *panchor = PloFindSeqnodeObject(pseqnode, prec->arg[0].n);
-        bevy_classes_k30_cam_set(B_002DE460, panchor);
+        bevy_classes_k30_cam_set(g_k30cam, panchor);
     }
         break;
     case JSGEK_BinocFocus:
     {
         LO *pfocus = PloFindSeqnodeObject(pseqnode, prec->arg[0].n);
-        func_00150E60(B_002DE460, pfocus);
+        func_00150E60(g_k30cam, pfocus);
     }
         break;
     case JSGEK_BinocPos:
-        SetK30CamCurrent((K30CAM *)B_002DE460, prec->posrot.pos, prec->posrot.rot, prec->arg[8].f);
+        SetK30CamCurrent((K30CAM *)g_k30cam, prec->posrot.pos, prec->posrot.rot, prec->arg[8].f);
         break;
     case JSGEK_BinocZoom:
-        SetK30CamMinDistance((K30CAM *)B_002DE460, prec->arg[0].f);
+        SetK30CamMinDistance((K30CAM *)g_k30cam, prec->arg[0].f);
         break;
     case JSGEK_BinocCut:
-        bevy_classes_k30_cam_150ef0((K30CAM *)B_002DE460);
+        bevy_classes_k30_cam_150ef0((K30CAM *)g_k30cam);
         break;
     case JSGEK_WaitForButton:
         B_004435F8 = prec->arg[0].n & 0xF0;
@@ -1980,7 +1980,7 @@ extern "C" GOAL *FindStepGoal(JT *, int);
 
 extern "C" s32 FBlotNotShowing(BLOT *pblot);
 
-extern "C" char B_002DE460[];
+extern "C" char g_k30cam[];
 
 extern "C" char g_joy[];
 
@@ -1989,9 +1989,9 @@ extern "C" char g_titlemenu[];
 extern "C" char g_sndsystem[];
 
 #ifdef __mips__
-extern "C" JOY *B_003E133C; /* SW::pvjoyFirst, the world's list of virtual joysticks */
+extern "C" JOY *g_sw_pvjoyFirst; /* SW::pvjoyFirst, the world's list of virtual joysticks */
 #else
-#define B_003E133C ((*(SW *)&g_sw).pvjoyFirst)
+#define g_sw_pvjoyFirst ((*(SW *)&g_sw).pvjoyFirst)
 #endif
 
 extern "C" float RO_002BD850;
@@ -2295,20 +2295,20 @@ extern "C" int FSeqnodeRecordDone(SEQNODE *pseqnode, JSGE *prec) {
         }
         break;
     case JSGEK_BinocAnchor:
-        fDone = FK30CamAtPosition((K30CAM *)B_002DE460);
+        fDone = FK30CamAtPosition((K30CAM *)g_k30cam);
         break;
     case JSGEK_BinocFocus:
-        fDone = FK30CamAtTarget((K30CAM *)B_002DE460);
+        fDone = FK30CamAtTarget((K30CAM *)g_k30cam);
         break;
     case JSGEK_BinocZoom:
-        fDone = FK30CamAtDistance((K30CAM *)B_002DE460);
+        fDone = FK30CamAtDistance((K30CAM *)g_k30cam);
         break;
     case JSGEK_WaitForButton:
         if (prec->arg[1].n == -1) {
             fDone = FJoyButtonPressed((JOY *)g_joy, prec->arg[0].n);
         } else {
             JOY *pvjoy;
-            for (pvjoy = B_003E133C; pvjoy != 0; pvjoy = pvjoy->pjoyNext) {
+            for (pvjoy = g_sw_pvjoyFirst; pvjoy != 0; pvjoy = pvjoy->pjoyNext) {
                 fDone = 0;
                 if (FLoHasOid((LO *)pvjoy->field_0x7C, prec->arg[1].n) != 0) {
                     break;
@@ -3172,22 +3172,22 @@ extern "C" void StopSeqnodeCameraMove(SEQNODE *pseqnode, int arg1)
 struct OWNER : JSG {};
 struct SEQNODE_1E5AE0 : SEQNODE {};
 
-extern char B_003E1560_1E5AE0;
+extern char g_sw_slotheapSeqnode_1E5AE0;
 
 extern char g_sw_1E5AE0;
 
-extern char D_002D8C08;
+extern char g_vtableSeqnode;
 
 
 extern "C" void *PloFindSwObject_thunk_1E5AE0(void *, int, int, int);
 
 SEQNODE_1E5AE0 *PseqnodeNew(OWNER *powner, JSGE *prec, SEQNODE_1E5AE0 *pparent)
 {
-    SEQNODE_1E5AE0 *pseqnode = (SEQNODE_1E5AE0 *)PvAllocSlotheapImpl((SLOTHEAP *)&B_003E1560_1E5AE0);
+    SEQNODE_1E5AE0 *pseqnode = (SEQNODE_1E5AE0 *)PvAllocSlotheapImpl((SLOTHEAP *)&g_sw_slotheapSeqnode_1E5AE0);
     memset(pseqnode, 0, sizeof(SEQNODE));
     pseqnode->pframe = 0;
     pseqnode->psidebag = 0;
-    ((BASICVPTR *)pseqnode)->vtable = &D_002D8C08;
+    ((BASICVPTR *)pseqnode)->vtable = &g_vtableSeqnode;
     pseqnode->pamb = 0;
     pseqnode->psw = powner;
     if (pparent != 0)

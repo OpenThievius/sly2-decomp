@@ -14,7 +14,7 @@ struct LO;
 s128 PosLoWorld(LO *plo);
 float GRandInRange(float, float);
 void FindClosestPointOnLine(QW, QW, QW, QW *, float *, float *);
-extern LM D_002BE710;
+extern LM g_lmGoalPickDelay;
 extern CLQ D_002BE720;
 extern CLQ D_002BE730;
 extern LM D_002BE740;
@@ -33,7 +33,7 @@ extern "C" void GoalB2_PickTarget(GOALB2 *pgoal)
         return;
     posCandidate = VectorZero();
     LO *ploCandidate = 0;
-    pgoal->tPickNext = tNow + GRandInRange(D_002BE710.gMin, D_002BE710.gMax);
+    pgoal->tPickNext = tNow + GRandInRange(g_lmGoalPickDelay.gMin, g_lmGoalPickDelay.gMax);
     posGuard = PosLoWorld(pgoal->pstep);
     float scoreBest = 3.4028235e38f;
     for (int i = 0; i < GOAL_GUARD(pgoal)->cploCandidate; i++) {

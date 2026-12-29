@@ -11,7 +11,7 @@ void EraseSaveSlot();
 }
 
 // data-ok: typed from MemcardMenu_Confirm (a pointer to member function, non-virtual, FormatMemcard), retail's bytes at 0X2A6E88
-extern const PMF D_002A6E88 = {0, -1, {FormatMemcard}};
+extern const PMF g_pmfFormatMemcard = {0, -1, {FormatMemcard}};
 
 // data-ok: typed from MemcardMenu_Confirm (a pointer to member function, non-virtual, EraseSaveSlot), retail's bytes at 0X2A6E90
 extern const PMF D_002A6E90 = {0, -1, {EraseSaveSlot}};

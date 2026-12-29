@@ -147,10 +147,10 @@ struct VifStrowData;
 void WriteVifStrow(VIFS *vifs, VifStrowData *row);
 void DMAS_DetachCopy(DMAS *dmas, void *allocator, int *quadwordCount, void **quadwords, void **copy);
 void QueueSwCallback(void *, BLOT *, PMFARG, void *);
-extern int D_002C40A4;      // a font's own dictionary is being read
+extern int g_fLoadingFontDictionary;      // a font's own dictionary is being read
 extern char g_sw[];
 extern char g_2a2e10[];     // zeros
-extern const CALLBACKBYTES D_002A8B08; // the pointer to BuildBitmapTexturePacket, which builds a bitmap's texture packet
+extern const CALLBACKBYTES g_pmfBuildBitmapTexturePacket; // the pointer to BuildBitmapTexturePacket, which builds a bitmap's texture packet
 extern char VU1_ENTRY_650[]; // draws a bitmap
 extern char VU1_ENTRY_140[]; // draws a batch of a shape's primitives
 }
@@ -182,7 +182,7 @@ extern "C" void LoadMovieCharacter(BLOT *const blot, BufferedStream *stream, voi
         character->data.spriteIndex = stream->ReadU16();
         break;
     case MOVIE_CHARACTER_FONT:
-        D_002C40A4 = 1;
+        g_fLoadingFontDictionary = 1;
         LoadMovieDictionary(blot, stream, owner, &character->data.font.characterCount, (void **)&character->data.font.characters);
         character->data.font.codeCount = stream->ReadU32();
         character->data.font.codes = (unsigned *)PvAllocSlotheapClearImpl__FP8SLOTHEAP((ALLOCATOR *)blot->palloc, character->data.font.codeCount << 2, SLOTHEAP_TAG_FONT);
@@ -193,7 +193,7 @@ extern "C" void LoadMovieCharacter(BLOT *const blot, BufferedStream *stream, voi
         int index;
         for (index = 0; index < character->data.font.advanceCount; index++)
             character->data.font.advances[index] = stream->ReadFloat();
-        D_002C40A4 = 0;
+        g_fLoadingFontDictionary = 0;
         break;
     case MOVIE_CHARACTER_TEXT: {
         character->data.text.unknown_0x0 = stream->ReadU32();
@@ -285,7 +285,7 @@ extern "C" void LoadMovieCharacter(BLOT *const blot, BufferedStream *stream, voi
             DMAS_DetachCopy(&bitmapVifs, (SLOTHEAP *)blot->palloc, &character->data.window.packetQuadwords, 0, (void **)&character->data.window.packet);
         } else {
             DMAS_DetachCopy(&bitmapVifs, (SLOTHEAP *)blot->palloc, &character->data.bitmap.packetQuadwords, 0, (void **)&character->data.bitmap.packet);
-            QueueSwCallback(g_sw, blot, PMF_ARG(D_002A8B08, ((const PACKEDCALLBACK *)&D_002A8B08)->value), character);
+            QueueSwCallback(g_sw, blot, PMF_ARG(g_pmfBuildBitmapTexturePacket, ((const PACKEDCALLBACK *)&g_pmfBuildBitmapTexturePacket)->value), character);
         }
         break;
     }

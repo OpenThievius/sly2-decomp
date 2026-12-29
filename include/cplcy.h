@@ -2,7 +2,7 @@
 /* CPLCY, the base of the camera manager's policies, and the policy classes (C and C++).
 
    CPLCY: 0x10 bytes, three words and the vtable pointer at 0xC (after the first virtual class's own fields, as lo.h explains).
-   Every policy vtable (D_002CD570 for the base, InitCplcy) has seven slots after the type-info entry, declared here in slot
+   Every policy vtable (g_vtableCplcy for the base, InitCplcy) has seven slots after the type-info entry, declared here in slot
    order; a signature is written only where a caller shows it (RevokeCmPolicy, UpdateCmLast, bevy_camera_cm_14d650), the others
    are `void ()` placeholders.
 
@@ -166,7 +166,7 @@ struct CPLOOK CPLCY_BASE {
     /* 0x54 */ s32 cActivate;  /* ActivateCplook increments it */
 };
 
-/* CPLCYCAMOBJ, the policy of a camera object, 0x18 bytes: InitCplcyCamobj (vtable D_002CAB90) */
+/* CPLCYCAMOBJ, the policy of a camera object, 0x18 bytes: InitCplcyCamobj (vtable g_vtableCplcyCamobj) */
 struct CPLCYCAMOBJ CPLCY_BASE {
     CPLCY_C_HEADER
     CPHOST_SLOTS_CPLCYCAMOBJ
@@ -262,7 +262,7 @@ struct K30CAM CPLCY_BASE {
     u8 unknown_0xC8[0x8];
 };
 
-/* CPLOOKAT, 0x18 bytes: InitCplcy, then vtable D_002CD378 (CM_Construct); ActivateCplookat stores its two arguments */
+/* CPLOOKAT, 0x18 bytes: InitCplcy, then vtable g_vtableCplookat (CM_Construct); ActivateCplookat stores its two arguments */
 struct CPLOOKAT CPLCY_BASE {
     CPLCY_C_HEADER
     CPHOST_SLOTS_CPLOOKAT
@@ -270,7 +270,7 @@ struct CPLOOKAT CPLCY_BASE {
     /* 0x14 */ s32 field_0x14; /* ActivateCplookat's first */
 };
 
-/* CPATTACH, the tank-attach policy (cm.h's cpattach, 0x10 bytes, no fields of its own): vtable D_002CD3C0, ActivateCpattach */
+/* CPATTACH, the tank-attach policy (cm.h's cpattach, 0x10 bytes, no fields of its own): vtable g_vtableCpattach, ActivateCpattach */
 struct CPATTACH CPLCY_BASE {
     CPLCY_C_HEADER
     CPHOST_SLOTS_CPATTACH

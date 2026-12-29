@@ -10,4 +10,4 @@ void CreateMemoryCardSaveFiles();
 }
 
 // data-ok: typed from MemcardMenu_Update, MemcardMenu_Confirm (a pointer to member function, non-virtual, CreateMemoryCardSaveFiles), retail's bytes at 0X2A6D88
-extern const PMF D_002A6D88 = {0, -1, {CreateMemoryCardSaveFiles}};
+extern const PMF g_pmfCreateMemoryCardSaveFiles = {0, -1, {CreateMemoryCardSaveFiles}};

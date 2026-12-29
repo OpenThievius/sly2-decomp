@@ -12,7 +12,7 @@ float D_002C35B0 = 4e+01f;
 unsigned int D_002C35B4 = 6;
 
 // data-ok: retail's bytes at 0X2C35B8
-unsigned int D_002C35B8[14] = {88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101};
+unsigned int g_apausekindLanguage[14] = {88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101};
 
 // data-ok: retail's bytes at 0X2C35F0
 unsigned int D_002C35F0[8] = {0x316, 0x318, 0x317, 0x319, 0x31b, 0x31a, 0x31c, 0x31d};

@@ -88,7 +88,7 @@ struct ATTACHFLAT {
 };
 
 /* an attach point: an XFM with a MEMBER at +0xE0 (the constructor AttachPt_Init is InitXfm, the member's, then three stores; AttachPt_OnAdd and
-   AttachPt_OnRemove keep it in B_003E1414) */
+   AttachPt_OnRemove keep it in g_sw_dlAttachPt) */
 struct ATTACHPT {
     u8 unknown_0x0[0x38];
     /* 0x38 */ f32 radius;          /* AttachPt_PostLoad (its PostLoad): 1e10 until then, as in ATTACHCYL */
@@ -118,7 +118,7 @@ struct LIFTPT {
     /* 0x19C */ s32 oidLast;       /* LiftPt_Init (-1), func_00184380 compares it with the other object's member.field_0x14 */
 };
 
-/* an attach zone: an XFM with a MEMBER at +0x130 (the constructor AttachZone_Init; AttachZone_OnAdd and AttachZone_OnRemove keep it in B_003E1438) */
+/* an attach zone: an XFM with a MEMBER at +0x130 (the constructor AttachZone_Init; AttachZone_OnAdd and AttachZone_OnRemove keep it in g_sw_dlAttachZone) */
 struct ATTACHZONE {
     u8 unknown_0x0[0x38];
     /* 0x38 */ f32 radius;          /* LO::radius: AttachZone_PostLoad (the class's PostLoad) replaces the 1e10 InitLo left */
@@ -280,8 +280,8 @@ struct GRAB {
 extern struct DL g_sw_dlAttachCrv; /* ATTACHCRV */
 extern struct DL g_sw_dlAttachCyl; /* ATTACHCYL */
 extern struct DL g_sw_dlAttachFlat; /* ATTACHFLAT */
-extern struct DL B_003E1414; /* ATTACHPT */
-extern struct DL B_003E1438; /* ATTACHZONE */
+extern struct DL g_sw_dlAttachPt; /* ATTACHPT */
+extern struct DL g_sw_dlAttachZone; /* ATTACHZONE */
 
 #ifdef __cplusplus
 /* Functions that several sources call. */

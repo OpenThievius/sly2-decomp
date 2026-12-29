@@ -3,16 +3,16 @@
 #include "sw.h"
 extern "C" {
 void ResetSlotheap(SLOTHEAP *);
-extern void *B_002DD2B0;
-extern s32 B_002DD2B4;
-extern void *B_002DD2B8;
-extern void *B_002DD2BC;
+extern void *g_pprocFirst;
+extern s32 g_cchunkProc;
+extern void *g_pprocMark;
+extern void *g_pprocRoot;
 
 void ResetProcHeap(void) {
-    B_002DD2B0 = 0;
-    B_002DD2B8 = 0;
-    B_002DD2BC = 0;
-    B_002DD2B4 = 0;
+    g_pprocFirst = 0;
+    g_pprocMark = 0;
+    g_pprocRoot = 0;
+    g_cchunkProc = 0;
     ResetSlotheap(&g_slotheapProc);
 }
 }

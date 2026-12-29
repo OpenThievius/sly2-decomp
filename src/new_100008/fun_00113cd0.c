@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "classinfo.h"
 
-extern CLASSINFO D_002BAE58;
+extern CLASSINFO g_classinfoCamobj;
 
 CLASSINFO *func_00113CD0(void) {
-    return &D_002BAE58;
+    return &g_classinfoCamobj;
 }

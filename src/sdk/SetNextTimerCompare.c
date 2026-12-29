@@ -2,7 +2,7 @@
 
 
 #include "alarm.h"
-extern AlarmState D_002C5A30;
+extern AlarmState g_alarmpool;
 
 void SetT2Mode(u32 mode);
 void SetT2Comp(u32 compare);
@@ -16,8 +16,8 @@ void SetNextTimerCompare(u64 now)
     u64 bound;
     u64 candidate;
 
-    node = D_002C5A30.head;
-    if (D_002C5A30.current >= 0)
+    node = g_alarmpool.head;
+    if (g_alarmpool.current >= 0)
         return;
     mode = *(volatile u32 *)0x10001010;
     if (node == 0) {

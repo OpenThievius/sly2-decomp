@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "classinfo.h"
 
-extern CLASSINFO D_002BB600;
+extern CLASSINFO g_classinfoEyes;
 
 CLASSINFO *PclassinfoEyes(void) {
-    return &D_002BB600;
+    return &g_classinfoEyes;
 }

@@ -12,8 +12,8 @@ struct SMP;
 #define STEP_GROUND_PULL_ACCELERATION -4500.0f
 
 extern "C" {
-extern SMP D_002C3C98;
-extern SMP D_002C3CA8;
+extern SMP g_smpStepHullCompress;
+extern SMP g_smpStepHullExpand;
 struct SO;
 void func_001F4FC0(struct SO *pso, struct XP *pxp, int ixpd);
 float GSmooth__FfffP3SMPPf(float g, float gTarget, float dt, SMP *psmp, float *pdg);
@@ -25,8 +25,8 @@ void AdjustStepXpVelocity(STEP *pstep, XP *pxp, int ixpd)
         float svCompress;
         float svExpand;
         float svNormal = LaneX(DotProduct(VectorSub(pxp->axpd[0].vel, pxp->axpd[1].vel), pxp->normal));
-        GSmooth__FfffP3SMPPf(pxp->gScale, pstep->zHullLowest, g_2dded0.dt, &D_002C3C98, &svCompress);
-        GSmooth__FfffP3SMPPf(pxp->gScale, 0.0f, g_2dded0.dt, &D_002C3CA8, &svExpand);
+        GSmooth__FfffP3SMPPf(pxp->gScale, pstep->zHullLowest, g_2dded0.dt, &g_smpStepHullCompress, &svCompress);
+        GSmooth__FfffP3SMPPf(pxp->gScale, 0.0f, g_2dded0.dt, &g_smpStepHullExpand, &svExpand);
         svNormal = svNormal > svCompress ? svNormal : svCompress;
         if (svNormal < svExpand) {
             float dsvMax = g_2dded0.dt * STEP_GROUND_PUSH_ACCELERATION;

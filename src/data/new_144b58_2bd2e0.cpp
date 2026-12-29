@@ -57,7 +57,7 @@ float D_002BD374 = 0.5f;
 float D_002BD378[2] = {15.0f, 0.0f};
 
 // data-ok: retail's bytes at 0X2BD380
-unsigned int D_002BD380[6] = {16, 0x5f9, 0x158, 16, 0x5fa, 0x15c};
+unsigned int g_asopropertyWipe[6] = {16, 0x5f9, 0x158, 16, 0x5fa, 0x15c};
 
 // data-ok: retail's bytes at 0X2BD398
 float D_002BD398 = 0.0f;

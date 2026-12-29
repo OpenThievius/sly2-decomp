@@ -13,7 +13,7 @@ struct JT;
 struct SAFEPT;
 extern "C" void WarpJtToSafePoint(JT *pjt, SAFEPT *ppoint);
 extern "C" void SetMurrayFlopState(MURRAY *, int);
-extern "C" float D_002BF730;
+extern "C" float g_svMurrayFlopMax;
 extern "C" float D_002C09A0;
 extern "C" void UpdateMurrayFlop(MURRAY *pmurray)
 {
@@ -36,7 +36,7 @@ extern "C" void UpdateMurrayFlop(MURRAY *pmurray)
     if (flops < 2) {
         if (flops >= 0) {
             JOY *pjoy = pmurray->pjoy;
-            pmurray->velGoal = ComputePolarOffset(pjoy->radStick + 3.1415927f, D_002C09A0 * D_002BF730 * pjoy->uStick, 0.0f);
+            pmurray->velGoal = ComputePolarOffset(pjoy->radStick + 3.1415927f, D_002C09A0 * g_svMurrayFlopMax * pjoy->uStick, 0.0f);
         }
     }
 }

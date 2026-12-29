@@ -1,5 +1,5 @@
 #include "emitter.h"
-extern "C" EMITRIP D_002BDE70;
+extern "C" EMITRIP g_ripParamsDefault;
 extern "C" EMITRIP B_002DE720;
 extern "C" EMITB *PemitbEnsureEmitter(EMITTER *, int);
 
@@ -8,7 +8,7 @@ extern "C" EMITRIP *PemitripEnsureEmitter(EMITTER *pemitter, int ensk)
     EMITB *pemitb = PemitbEnsureEmitter(pemitter, ensk);
     if (ensk == 1 && pemitb->emitpk == EMITPK_NONE) {
         pemitb->emitpk = EMITPK_RIP;
-        pemitb->emitrip = D_002BDE70;
+        pemitb->emitrip = g_ripParamsDefault;
     }
     if (pemitb->emitpk != EMITPK_RIP)
         return &B_002DE720;

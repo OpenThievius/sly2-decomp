@@ -23,7 +23,7 @@ int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 void FindCrvClosestPointAll(CRV *pcrv, QW pos, CONSTR *pconstr, QW *pposClosest, QW *pnormTangentClosest, float *pu, float *psClosest);
 QW ComputeDirectionFromAngles(float radPan, float radTilt, float sRadius);
 
-extern TNFN D_002C4120; /* the steering used without a tunnel */
+extern TNFN g_tnfnDefault; /* the steering used without a tunnel */
 extern float D_FLT_002C41DC;
 }
 
@@ -37,7 +37,7 @@ extern "C" void ActivateFollowCameraController(CPTN *pcptn, SO *pso, TN *ptn)
     ActivateCplcy(pcptn, pso, ptn);
     pcptn->ptn = ptn;
     if (ptn == 0) {
-        pcptn->ptnfn = &D_002C4120;
+        pcptn->ptnfn = &g_tnfnDefault;
     } else {
         TNFN *pstepBest = (TNFN *)ptn->pstep;
         for (int istep = 1; istep < pcptn->ptn->cstep; istep++) {

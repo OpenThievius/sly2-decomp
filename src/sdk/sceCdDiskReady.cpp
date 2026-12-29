@@ -8,11 +8,11 @@ struct SifClient_2423D8 {
     char field_0x0[0x24];
     int field_0x24;
 };
-extern SifClient_2423D8 B_00450510;
+extern SifClient_2423D8 g_clientdataCdDiskReady;
 extern int B_00450550;
 extern char D_002C7940[];
 extern int D_002C6750;
-extern volatile int D_002C676C; // volatile-ok: semaphore id shared with the CD library's other threads
+extern volatile int g_idSemaCdScmd; // volatile-ok: semaphore id shared with the CD library's other threads
 extern int D_002C6780;
 extern int D_002C6790;
 int sceSifBindRpc(SifClient_2423D8 *client, unsigned int rpcNumber, unsigned int mode);
@@ -38,17 +38,17 @@ int sceCdDiskReady(int mode)
         EIntr();
     }
     InitCdSemaphores();
-    if (D_002C676C != PollSema(D_002C676C)) {
+    if (g_idSemaCdScmd != PollSema(g_idSemaCdScmd)) {
         return 6;
     }
     if (func_00241F28(1) != 0) {
-        SignalSema(D_002C676C);
+        SignalSema(g_idSemaCdScmd);
         return (mode != 8) ? 6 : -1;
     }
     sceSifInitRpc(0);
     if (D_002C6790 < 0) {
         for (;;) {
-            if (sceSifBindRpc(&B_00450510, 0x8000059A, 0) < 0) {
+            if (sceSifBindRpc(&g_clientdataCdDiskReady, 0x8000059A, 0) < 0) {
                 if (D_002C6750 > 0) {
                     func_00236960("Libcdvd bind err CdDiskReady\n");
                 }
@@ -58,7 +58,7 @@ int sceCdDiskReady(int mode)
                 } while (spinCount != -1);
                 continue;
             }
-            if (B_00450510.field_0x24 != 0) {
+            if (g_clientdataCdDiskReady.field_0x24 != 0) {
                 D_002C6790 = 0;
                 break;
             }
@@ -70,15 +70,15 @@ int sceCdDiskReady(int mode)
     }
     B_00450550 = mode;
     func_0023B170(&B_00450550, 4);
-    if (sceSifCallRpc(&B_00450510, 0, 0, &B_00450550, 4, D_002C7940, 4, 0, 0) < 0) {
-        SignalSema(D_002C676C);
+    if (sceSifCallRpc(&g_clientdataCdDiskReady, 0, 0, &B_00450550, 4, D_002C7940, 4, 0, 0) < 0) {
+        SignalSema(g_idSemaCdScmd);
         return (mode != 8) ? 6 : -1;
     }
     if (D_002C6750 > 0) {
         func_00236960("DiskReady ended\n");
     }
     int result = *(int *)EE_UNCACHED(D_002C7940);
-    SignalSema(D_002C676C);
+    SignalSema(g_idSemaCdScmd);
     return result;
 }
 }

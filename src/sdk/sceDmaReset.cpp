@@ -5,7 +5,7 @@ extern "C" {
 void memclr(void* destination, int size);
 int sceDmaPutEnv(DmaEnvironment* environment);
 extern const int D_002AB380[10];
-extern volatile int* D_002C6710[]; // volatile-ok: DMA channel register blocks (0x10008000-0x1000D400)
+extern volatile int* g_apdmachanRegisters[]; // volatile-ok: DMA channel register blocks (0x10008000-0x1000D400)
 
 int sceDmaReset(int mode) {
     DmaEnvironment environment;
@@ -13,7 +13,7 @@ int sceDmaReset(int mode) {
 
     for (int channelIndex = 0; channelIndex < 10; channelIndex++) {
         if (D_002AB380[channelIndex] != 0) {
-            volatile int* channel = D_002C6710[channelIndex]; // volatile-ok: one DMA channel register block
+            volatile int* channel = g_apdmachanRegisters[channelIndex]; // volatile-ok: one DMA channel register block
             channel[0x80 / 4] = 0;
             channel[0x00 / 4] = 0;
             channel[0x30 / 4] = 0;

@@ -9,7 +9,7 @@ struct XFM;
 
 extern "C" {
 extern const QW D_002C41C0;
-extern const BYTES8 D_002C41D0;
+extern const BYTES8 g_lmCameraZoneLookDefault;
 void InitXfm(XFM *pxfm);
 void SetAloFreezeMode(LO *plo, int freezeMode);
 void InitCameraZone(TN *ptn)
@@ -22,7 +22,7 @@ void InitCameraZone(TN *ptn)
     ptn->gPullBack = 1.0f;
     ptn->ifollow = TNFOLLOW_DEFAULT;
     ptn->clqLook = *initialValue;
-    *(BYTES8 *)&ptn->lmLook = D_002C41D0;
+    *(BYTES8 *)&ptn->lmLook = g_lmCameraZoneLookDefault;
     ptn->tnsOverride = TN_NO_OVERRIDE;
     ptn->flags = FTND_FORWARD | FTND_REVERSE | FTND_FREE;
     SetAloFreezeMode(ptn, 1);

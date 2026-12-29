@@ -9,7 +9,7 @@ float D_002C4470[4] = {0.0f, 3.0f, 0.0f, 0.0f};
 float D_002C4480[4] = {0.0f, 0.75f, 0.0f, 0.0f};
 
 // data-ok: retail's bytes at 0X2C4490
-unsigned int D_002C4490 = 0x459c4000;
+unsigned int g_dzBeaconSight = 0x459c4000;
 
 // data-ok: retail's bytes at 0X2C4494
 float D_002C4494 = 1e+01f;

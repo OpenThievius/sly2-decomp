@@ -8,7 +8,7 @@ extern "C" {
 extern unsigned int g_2ddf54;
 extern const float D_FLT_002BD268;
 extern const float D_FLT_002BD26C;
-extern SMP D_002BD270;
+extern SMP g_smpJtFadeScale;
 extern SLY *g_2e1e40;
 struct SO;
 void RefreshSoRenderOptions(SO *pso);
@@ -30,8 +30,8 @@ extern "C" void RenderJt(JT *pjt)
     } else {
         uGoal = uGoalOther = 1.0f;
     }
-    pjt->uFadeScale = GSmooth__FfffP3SMPPf(pjt->uFadeScale, uGoal, g_2dded0.dt, &D_002BD270, 0);
-    pjt->uFadeScaleOther = GSmooth__FfffP3SMPPf(pjt->uFadeScaleOther, uGoalOther, g_2dded0.dt, &D_002BD270, 0);
+    pjt->uFadeScale = GSmooth__FfffP3SMPPf(pjt->uFadeScale, uGoal, g_2dded0.dt, &g_smpJtFadeScale, 0);
+    pjt->uFadeScaleOther = GSmooth__FfffP3SMPPf(pjt->uFadeScaleOther, uGoalOther, g_2dded0.dt, &g_smpJtFadeScale, 0);
     if (pjt == g_2e1e40) {
         ((SO *)g_2e1e40->apartHide[0])->uFade = pjt->uFadeScale;
         ((SO *)g_2e1e40->apartHide[1])->uFade = pjt->uFadeScale;

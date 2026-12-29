@@ -76,14 +76,14 @@ extern "C" void UpdateAmmopickup(AMMOPICKUP *object) {
 
 extern "C" void SetSmaGoalIfReachable(SMA *, s32);
 
-extern "C" s32 D_002C2248[];
+extern "C" s32 g_aoidVehicleGunSmaGoal[];
 
 extern "C" void SetAmmopickupState(AMMOPICKUP *object, s32 state) {
     if (state != object->state) {
         object->state = state;
         object->tState = g_2dded0.t;
         if ((object->psma != 0) && (state != -1)) {
-            SetSmaGoalIfReachable(object->psma, D_002C2248[state]);
+            SetSmaGoalIfReachable(object->psma, g_aoidVehicleGunSmaGoal[state]);
         }
     }
 }

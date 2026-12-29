@@ -3,7 +3,7 @@
 // listed in config/us/data_files.tsv (link_image.py links it at its address and checks the bytes).
 
 // data-ok: retail's bytes at 0X2C40A4
-unsigned int D_002C40A4 = 0;
+unsigned int g_fLoadingFontDictionary = 0;
 
 // data-ok: retail's bytes at 0X2C40A8
 float g_2c40a8 = 788096.0f;

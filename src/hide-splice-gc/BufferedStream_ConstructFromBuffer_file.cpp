@@ -13,7 +13,7 @@
 
 extern "C" void *ConstructBufferedStream(void *);
 
-extern "C" char D_002D2918[];
+extern "C" char g_vtableBufferedFileStream[];
 
 extern "C" void *BufferedStream_ConstructFromBuffer(BufferedFileStream *pstream, int size, void *buffer, int grf)
 {
@@ -25,7 +25,7 @@ extern "C" void *BufferedStream_ConstructFromBuffer(BufferedFileStream *pstream,
 #endif
     sptr start = ((sptr)buffer + 0x3F) & ~(sptr)0x3F;
 #ifdef __mips__
-    ((STREAMVPTR *)pstream)->vt = D_002D2918;
+    ((STREAMVPTR *)pstream)->vt = g_vtableBufferedFileStream;
 #endif
     pstream->flags = grf;
     pstream->cbBuffer = (int)(((sptr)buffer + size - start) & ~(sptr)0x3F);
@@ -49,7 +49,7 @@ extern "C" void __builtin_delete(void *);
 
 extern "C" void BufferedFileStream_Destructor(BufferedFileStream *stream, s32 flags) {
 #ifdef __mips__
-    ((STREAMVPTR *)stream)->vt = &D_002D2918;
+    ((STREAMVPTR *)stream)->vt = &g_vtableBufferedFileStream;
 #endif
     BufferedFileStream_Close();
     if (flags & 1) {

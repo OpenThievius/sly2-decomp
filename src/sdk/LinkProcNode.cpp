@@ -3,15 +3,15 @@
 #include "sly2.h"
 #include "gcnode.h"
 extern "C" {
-extern unsigned B_002DD2B4;
-extern GCNODE<PROC_SIZE> *B_00452110[];
+extern unsigned g_cchunkProc;
+extern GCNODE<PROC_SIZE> *g_apchunkProc[];
 }
 
 /* the nodes are the slots of g_slotheapProc (splicesizes.h); a chunk is 0x800 of them, as the heap's creation sets */
 static inline void LocateGcNode(GCNODE<PROC_SIZE> *pnode, unsigned *pinode, unsigned *pichunk)
 {
-    for (unsigned ichunk = 0; ichunk < B_002DD2B4; ichunk++) {
-        GCNODE<PROC_SIZE> *pvChunk = B_00452110[ichunk];
+    for (unsigned ichunk = 0; ichunk < g_cchunkProc; ichunk++) {
+        GCNODE<PROC_SIZE> *pvChunk = g_apchunkProc[ichunk];
         if (pvChunk <= pnode && pnode < (GCNODE<PROC_SIZE> *)((char *)pvChunk + PROC_SIZE * 0x800)) {
             *pinode = (unsigned)(pnode - pvChunk);
             *pichunk = ichunk;

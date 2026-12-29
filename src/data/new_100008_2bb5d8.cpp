@@ -6,4 +6,4 @@ extern char D_002BB5B0[];
 extern "C" void NewPingpong();
 
 // data-ok: retail's bytes at 0X2BB5D8
-void *D_002BB5D8[5] = {(void *)D_002BB5B0, (void *)140, (void *)141, (void *)112, (void *)NewPingpong};
+void *g_classinfoPingpong[5] = {(void *)D_002BB5B0, (void *)140, (void *)141, (void *)112, (void *)NewPingpong};

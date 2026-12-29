@@ -523,12 +523,12 @@ INCLUDE_ASM(0X118478);
 extern "C" {
 void *ConstructBufferedStream(STREAMVPTR *);
 
-extern char D_002CA5A0; // BufferedMemoryStream's vtable
+extern char g_vtableBufferedMemoryStream; // BufferedMemoryStream's vtable
 
 STREAMVPTR *ConstructBufferedMemoryStream(STREAMVPTR *stream) {
 #ifdef __mips__
     ConstructBufferedStream(stream);
-    stream->vt = &D_002CA5A0;
+    stream->vt = &g_vtableBufferedMemoryStream;
 #else
     /* host: the class sets its own vtable pointer */
     new (stream) BufferedMemoryStream;
@@ -537,14 +537,14 @@ STREAMVPTR *ConstructBufferedMemoryStream(STREAMVPTR *stream) {
 }
 }
 
-extern "C" char D_002CA5A0_1184B8[];
+extern "C" char g_vtableBufferedMemoryStream_1184B8[];
 
 extern "C" void __builtin_delete(void *);
 
 void DestroyBufferedMemoryStream(STREAMVPTR *stream, int flags)
 {
 #ifdef __mips__
-    stream->vt = D_002CA5A0_1184B8;
+    stream->vt = g_vtableBufferedMemoryStream_1184B8;
 #endif
     if (flags & BUFFERED_STREAM_DESTROY_FREE)
         __builtin_delete(stream);

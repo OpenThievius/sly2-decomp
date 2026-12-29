@@ -7,7 +7,7 @@ s32 FBlotLabelPlaying(BLOT *, s32);
 s32 FTaskComplete(TASK *);
 void UpdateBlotMovie(BLOT *);
 s32 sprintf(char *, const char *, ...);
-extern char D_002C3EC0[];
+extern char g_achzJobTaskCount[];
 extern const char RO_002A8AA0[];
 
 void JobBlot_Update(JOBBLOT *blot) {
@@ -37,9 +37,9 @@ void JobBlot_Update(JOBBLOT *blot) {
         }
     }
     if (FBlotLabelPlaying(blot, ROOT_SPRITE_LABEL) != 0) {
-        sprintf(D_002C3EC0, RO_002A8AA0, ctaskRequiredComplete);
-        sprintf(D_002C3EC0 + 0x30, RO_002A8AA0, blot->ctaskRequired);
-        sprintf(D_002C3EC0 + 0x60, RO_002A8AA0, blot->ctaskRequired - ctaskRequiredComplete);
+        sprintf(g_achzJobTaskCount, RO_002A8AA0, ctaskRequiredComplete);
+        sprintf(g_achzJobTaskCount + 0x30, RO_002A8AA0, blot->ctaskRequired);
+        sprintf(g_achzJobTaskCount + 0x60, RO_002A8AA0, blot->ctaskRequired - ctaskRequiredComplete);
     }
     if (ctaskComplete == blot->ctaskRequired + blot->ctaskOptional || ctaskActive == 0) {
         blot->Hide();

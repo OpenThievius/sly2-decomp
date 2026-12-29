@@ -56,7 +56,7 @@ struct SLOTSO : SO {
     /* 0x1D8 */ f32 radHeading;        /* FSlotSoFacingHeading */
     u8 unknown_0x1DC[0x4];
     /* 0x1E0 */ ROWS3 rotation;        /* SetSlotSoHeading: the rotation LoadRotateMatrixRad builds from the heading */
-    /* 0x210 */ SMP smp;               /* SetSlotSoSmp: the constant at D_002C0248, the speeds times the scale, dtFast over its square root */
+    /* 0x210 */ SMP smp;               /* SetSlotSoSmp: the constant at g_smpSlotSo, the speeds times the scale, dtFast over its square root */
     /* 0x21C */ f32 smpScale;          /* SetSlotSoSmp: that scale; SetSlotSoState doubles it */
     /* 0x220 */ s32 state;             /* UpdateSlotSo, FAbsorbSlotSoWkr; InitSlotSo sets it to -1 */
     /* 0x224 */ f32 tState;            /* SetSlotSoState stores the clock (g_2dded0) at every change of state */

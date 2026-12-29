@@ -243,7 +243,7 @@ extern "C" CM g_cm;
 
 extern "C" DMAS g_2dea28;
 
-extern "C" int D_002BFC60[12];
+extern "C" int g_qwClearLightBlock[12];
 
 // Copies cword words, four at a time.
 #define COPY_WORDS(pdest, psrc, cword) \
@@ -324,7 +324,7 @@ extern "C" void BuildObjectLightPacket(SW *psw, MATRIX4 *pmat, RO *pro)
             iblock++;
         }
         for (; iblock < 4; iblock++)
-            AppendLightBlock(&g_2dea28, iblock * 3 + 0x15, D_002BFC60);
+            AppendLightBlock(&g_2dea28, iblock * 3 + 0x15, g_qwClearLightBlock);
         AlignPacket(&g_2dea28, 0);
         pro->cqwLight = ((char *)g_2dea28.pwCur - (char *)pro->pwLight) >> 4;
     }
@@ -422,7 +422,7 @@ extern "C" void BuildFixedLightPacket(void *unused, int clight, LIGHT **pplight,
         AppendLightBlock(&g_2dea28, ilight * 3 + 0x15, plight->block);
     }
     for (; ilight < 4; ilight++)
-        AppendLightBlock(&g_2dea28, ilight * 3 + 0x15, D_002BFC60);
+        AppendLightBlock(&g_2dea28, ilight * 3 + 0x15, g_qwClearLightBlock);
     plist->cqwBlocks = (int)((char *)g_2dea28.pwCur - (char *)plist->pstart) >> 4;
 }
 

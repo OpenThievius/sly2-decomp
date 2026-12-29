@@ -6,4 +6,4 @@ extern char D_002BB5B0[];
 extern "C" void NewEyes();
 
 // data-ok: retail's bytes at 0X2BB600
-void *D_002BB600[5] = {(void *)D_002BB5B0, (void *)142, (void *)143, (void *)128, (void *)NewEyes};
+void *g_classinfoEyes[5] = {(void *)D_002BB5B0, (void *)142, (void *)143, (void *)128, (void *)NewEyes};

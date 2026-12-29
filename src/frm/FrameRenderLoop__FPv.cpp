@@ -6,7 +6,7 @@
 #define FRAME_GRF_BLEND_PREVIOUS 1 // FRM::grf
 
 extern FRM g_afrm[FRAME_COUNT];
-extern unsigned B_002DEB0C; // the next frame to render
+extern unsigned g_ifrmRender; // the next frame to render
 extern FRM *g_2deb14;       // the frame being rendered, or the last one
 extern int g_2deb18;        // the semaphore that counts frames ready to render
 extern int g_2deb1c;        // the semaphore that counts frames free to build
@@ -32,11 +32,11 @@ extern "C" void FrameRenderLoop__FPv(void *argument)
     for (;;) {
         g_2deb20 = 1;
         WaitSema(g_2deb18);
-        g_2deb14 = &g_afrm[B_002DEB0C];
+        g_2deb14 = &g_afrm[g_ifrmRender];
         g_2deb20 = 0;
-        B_002DEB0C += 1;
-        if (B_002DEB0C >= FRAME_COUNT)
-            B_002DEB0C = 0;
+        g_ifrmRender += 1;
+        if (g_ifrmRender >= FRAME_COUNT)
+            g_ifrmRender = 0;
         FlushSaaUnpacks();
         RestoreGsBuffers();
         BuildAllDrawEnvGifs();

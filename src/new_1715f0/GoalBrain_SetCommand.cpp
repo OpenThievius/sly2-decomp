@@ -11,7 +11,7 @@ void SetGuardScript(GOAL *, void *, int, int);
 void SetSearchGoal(GOALSEARCH *, GOAL *);
 struct GOAL *PushStepGoal(struct STEP *pstep, s32 type);
 void SetGuardAlertObject(struct STEPGUARD *pguard, struct BASIC *pbasicAlert);
-extern float D_002BE618[2];
+extern float g_lmGoalRetryDelay[2];
 void GoalBrain_SetCommand(GOALBRAIN *goal, GOALCMD *pcmd) {
     if (!GoalBrain_FCmdEqual(pcmd, &goal->cmd)) {
         Goal_Pop(&goal->pgoalChild);
@@ -125,7 +125,7 @@ void GoalBrain_SetCommand(GOALBRAIN *goal, GOALCMD *pcmd) {
             anim->ptarget = (LO *)pcmd->args.arg;
             anim->Activate();
             float now = g_2dded0.t;
-            goal->tRetry = now + GRandInRange(D_002BE618[0], D_002BE618[1]);
+            goal->tRetry = now + GRandInRange(g_lmGoalRetryDelay[0], g_lmGoalRetryDelay[1]);
             break;
         }
         case GOALCMDK_Flee: {

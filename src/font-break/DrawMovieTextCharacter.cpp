@@ -12,13 +12,13 @@ float GModPositive(float value, float modulus);
 struct TEXT8 { s64 v; };
 extern "C" {
 extern SW g_sw;
-extern DYNTEXT B_003E1C88[];
+extern DYNTEXT g_adyntext[];
 extern const TEXT8 RO_002A8B80;
 extern char RO_002A8B88[];
 extern HUDLABEL g_hudlabel;
 extern SUBTITLE g_subtitle;
 extern RGBA B_004435F4;
-extern float D_002C40B8;
+extern float g_dtMovieTextFadeIn;
 char *PchzStringFromId(SW *psw, int id);
 char *strcpy(char *destination, const char *source);
 char *strcat(char *destination, const char *source);
@@ -42,12 +42,12 @@ extern "C" void DrawMovieTextCharacter(TEXTCHARACTER *pchar, AFFINE2D *pxf, SHAP
     if (pchar->kind == 1) {
         unsigned index;
         for (index = 0; index < CDYNTEXT; index++) {
-            if (B_003E1C88[index].id == pchar->id) break;
+            if (g_adyntext[index].id == pchar->id) break;
         }
         if (index >= CDYNTEXT)
             *(TEXT8 *)str = RO_002A8B80;
         else
-            B_003E1C88[index].pfnFormat(str, B_003E1C88[index].arg, pchar->field_0x8);
+            g_adyntext[index].pfnFormat(str, g_adyntext[index].arg, pchar->field_0x8);
     } else if (pchar->kind == 0) {
         strcpy(str, PchzStringFromId(&g_sw, pchar->id));
     }
@@ -89,10 +89,10 @@ extern "C" void DrawMovieTextCharacter(TEXTCHARACTER *pchar, AFFINE2D *pxf, SHAP
             strcat(marquee, str);
             strcat(marquee, RO_002A8B88);
             float elapsed = g_2dded0.t - g_hudlabel.tState;
-            if (elapsed < D_002C40B8) {
-                pparam->cutoff *= elapsed / D_002C40B8;
+            if (elapsed < g_dtMovieTextFadeIn) {
+                pparam->cutoff *= elapsed / g_dtMovieTextFadeIn;
             } else {
-                elapsed -= D_002C40B8;
+                elapsed -= g_dtMovieTextFadeIn;
                 float period = span * 0.01f;
                 float phase = GModPositive(elapsed, period);
                 if (g_hudlabel.tHold >= 0.0f) {

@@ -9,10 +9,10 @@ float D_002C4110 = 0.5f;
 float D_002C4114 = 2.0f;
 
 // data-ok: retail's bytes at 0X2C4118
-unsigned int D_002C4118[2] = {0, 0};
+unsigned int g_fCameraNoSightCut[2] = {0, 0};
 
 // data-ok: retail's bytes at 0X2C4120
-unsigned int D_002C4120[34] = {48, 0xc3e10000, 0, 0, 0, 0x3f800000, 0, 0, 0, 0x3f800000, 0, 0, 0x42fa0000, 0x3f800000, 0, 0, 0xff7fffff, 0x7f7fffff, 0xff7fffff, 0x7f7fffff, 0xff7fffff, 0x7f7fffff, 0, 0xbdcccccd, 0x3f800000, 0x3f800000, 0x3f800000, 0, 0x3f800000, 0x3f800000, 0x3f800000, 0, 0x3f800000, 0x3f800000};
+unsigned int g_tnfnDefault[34] = {48, 0xc3e10000, 0, 0, 0, 0x3f800000, 0, 0, 0, 0x3f800000, 0, 0, 0x42fa0000, 0x3f800000, 0, 0, 0xff7fffff, 0x7f7fffff, 0xff7fffff, 0x7f7fffff, 0xff7fffff, 0x7f7fffff, 0, 0xbdcccccd, 0x3f800000, 0x3f800000, 0x3f800000, 0, 0x3f800000, 0x3f800000, 0x3f800000, 0, 0x3f800000, 0x3f800000};
 
 // data-ok: retail's bytes at 0X2C41A8
 float D_002C41A8[2] = {-3.4028235e+38f, 3.4028235e+38f};

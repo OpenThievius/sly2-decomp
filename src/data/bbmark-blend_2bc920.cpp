@@ -6,4 +6,4 @@
 unsigned int D_002BC920[4] = {0x432f0000, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2BC930
-float D_002BC930 = 2.0f;
+float g_dtBentleyActiveDelay = 2.0f;

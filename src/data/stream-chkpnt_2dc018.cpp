@@ -13,4 +13,4 @@ extern "C" void func_00132B08();
 extern "C" void RenderSw();
 
 // data-ok: retail's bytes at 0X2DC018
-void *D_002DC018[22] = {0, 0, 0, (void *)OnLoAdd__FP2LO, 0, (void *)func_00132B08, 0, (void *)PostScriptMessage, 0, (void *)PostLoMessage, 0, (void *)HandleLoMessage, 0, (void *)PclassinfoSw, 0, (void *)UpdateSw, 0, (void *)RenderSw, 0, (void *)FlushRenderRecords, 0, 0};
+void *g_vtableSw[22] = {0, 0, 0, (void *)OnLoAdd__FP2LO, 0, (void *)func_00132B08, 0, (void *)PostScriptMessage, 0, (void *)PostLoMessage, 0, (void *)HandleLoMessage, 0, (void *)PclassinfoSw, 0, (void *)UpdateSw, 0, (void *)RenderSw, 0, (void *)FlushRenderRecords, 0, 0};
