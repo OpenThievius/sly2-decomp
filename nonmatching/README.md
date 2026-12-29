@@ -19,7 +19,7 @@ assembly and are not attempted without a new finding (AGENTS.md).
 To finish a draft of a function that is open again: edit it until `python3 scripts/matching/try.py <address> <file>` prints `score 0`, move it to your working copy
 (`data/matching/src/fn/`), then `make land ONLY="0x<address>"`: it registers the match, publishes it (into its whole file when it
 has one, `config/us/whole_files.tsv`), runs `make elf` and writes the reports; then `make unit UNIT=<module>`
-([docs/AGENT_WORKFLOW.md](../docs/AGENT_WORKFLOW.md) "Land").
+([docs/matching/workflow.md](../docs/matching/workflow.md) "Land").
 
 These files reconstruct code of Sly 2, which remains the property of its copyright holders (see
 [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)).

@@ -8,7 +8,7 @@
 
 extern "C" void NormalizeRotateMatrix3__FP7MATRIX3(MATRIX3Q *);
 /* the rate of change of a transform relative to pxfEnd (0: the world) */
-extern "C" MATRIX4 *GetXfChainRateMatrix(MATRIX4 *pmatOut, XF *pxfFirst, XF *pxfEnd);
+extern "C" MATRIX4 GetXfChainRateMatrix(XF *pxfFirst, XF *pxfEnd);
 extern "C" QW g_2a2dd0;
 
 /* the rotation part of a transform matrix */
@@ -28,11 +28,7 @@ extern "C" QW GetSoAngularVelocityVec(SO *pso)
         return g_2a2dd0;
     MATRIX3Q mat;
     MATRIX3Q matRate;
-    {
-        MATRIX4 rate;
-        GetXfChainRateMatrix(&rate, pxf, 0);
-        matRate = RotationOf(rate);
-    }
+    matRate = RotationOf(GetXfChainRateMatrix(pxf, 0));
     mat = RotationOf(pxf->matWorld);
     NormalizeRotateMatrix3__FP7MATRIX3(&mat);
     matRate = TransformRows3(matRate, TransformRows3(InverseOf(RotationOf(pxf->matWorld)), mat));

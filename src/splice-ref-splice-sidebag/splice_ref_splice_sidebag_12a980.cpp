@@ -20,8 +20,14 @@ extern "C" void CRef_Destruct(CRef *r);
 
 extern "C" void UnlinkVarbNode(VARB *v);
 
-extern "C" CRef *CSidebag_RefAddBinding(CRef *pref, SIDEBAG *powner, int symid, CRef *pvalue)
+#ifdef __mips__
+extern "C" CRef CSidebag_RefAddBinding(SIDEBAG *powner, int symid, CRef *pvalue) return ref;
 {
+#else
+extern "C" CRef CSidebag_RefAddBinding(SIDEBAG *powner, int symid, CRef *pvalue)
+{
+    CRef ref;
+#endif
     VARBHANDLE varb;
     VARB **pvarbHead = &powner->pvarb;
     func_00257430(&varb, (VARB *)PvarbNew());
@@ -29,7 +35,7 @@ extern "C" CRef *CSidebag_RefAddBinding(CRef *pref, SIDEBAG *powner, int symid, 
     varb.p->ref = *pvalue;
     VarbPtr_Assign(&varb.p->pvarbNext, *pvarbHead);
     VarbPtr_Assign(pvarbHead, varb.p);
-    pref->SetTag(TAGK_Void);
+    ref.SetTag(TAGK_Void);
     VARB *held = varb.p;
     if (held && --held->node.cref == 0) {
         VarbPtr_Destructor(&held->pvarbNext, 2);
@@ -37,7 +43,9 @@ extern "C" CRef *CSidebag_RefAddBinding(CRef *pref, SIDEBAG *powner, int symid, 
         UnlinkVarbNode(held);
         FreeSlotheapPv(&g_slotheapVarb, held);
     }
-    return pref;
+#ifndef __mips__
+    return ref;
+#endif
 }
 
 extern "C" CRef CSidebag_RefSetBinding(SIDEBAG *psidebag, int symid, CRef *pvalue)
@@ -70,7 +78,7 @@ extern "C" int FFindBinding__8CSidebagiP4CRef(SIDEBAG *psidebag, int symid, CRef
     return 0;
 }
 
-/* a counted pointer to a sidebag (the name is part of PsidebagClone's symbol) */
+/* a counted pointer to a sidebag, released by hand */
 struct HS { SIDEBAG *p; u8 unknown_0x4[0xC]; };
 
 extern "C" void *PsidebagNew(void);
@@ -97,25 +105,33 @@ static inline void ReleaseVarb(VARB *pvarb)
     }
 }
 
-extern "C" HS *PsidebagClone(HS *result, SIDEBAG *src, u64 arg)
+#ifdef __mips__
+extern "C" SIDEBAGPTR PsidebagClone(SIDEBAG *src, void *context) return result;
 {
+#else
+extern "C" SIDEBAGPTR PsidebagClone(SIDEBAG *src, void *context)
+{
+    SIDEBAGPTR result;
+#endif
     HS sidebag;
     VARBHANDLE clone;
     func_00257E68(&sidebag, PsidebagNew());
     if (src->pvarb) {
         SIDEBAG *cur = sidebag.p;
-        func_0012B0E8(&clone, src->pvarb, 0, arg);
+        func_0012B0E8(&clone, src->pvarb, 0, (sptr)context);
         VarbPtr_Assign_12AB78(&cur->pvarb, clone.p);
         ReleaseVarb(clone.p);
     }
-    func_00257E68(result, sidebag.p);
+    func_00257E68(&result, sidebag.p);
     SIDEBAG *s = sidebag.p;
     if (s && --s->node.cref == 0) {
         ReleaseVarb(s->pvarb);
         UnlinkSidebagNode(s);
         FreeSlotheapPv(&g_slotheapSidebag, s);
     }
+#ifndef __mips__
     return result;
+#endif
 }
 
 extern "C" {

@@ -10,7 +10,7 @@ extern "C" {
 struct LO;
 s128 PosLoWorld(LO *plo);
 struct BSP;
-int CsbiIntersectSphereBsp__FP6VECTORfiP3BSPT3P4GEOMiP3SBI(QW posCenter, float radius, GEOM *pgeom, int cbspMax, int cbspPruned, BSP *abspPruned, int csbiMax, SBI *asbi);
+int CsbiIntersectSphereBsp(QW posCenter, float radius, GEOM *pgeom, BSP *pbspMax, int cbspPruned, BSP *abspPruned, int csbiMax, SBI *asbi);
 extern float g_sMagnetDprizeMax;
 }
 
@@ -44,7 +44,7 @@ extern "C" int FCheckDprizeMagnet(DPRIZE *pdprize, MAGNET *pmagnet)
             }
             continue;
         }
-        if (CsbiIntersectSphereBsp__FP6VECTORfiP3BSPT3P4GEOMiP3SBI(PosLoWorld(pdprize), pdprize->field_0x1DC, pgeom, 0x7FFFFFFF, 0, 0, 1, &sbi) != 0) {
+        if (CsbiIntersectSphereBsp(PosLoWorld(pdprize), pdprize->field_0x1DC, pgeom, (BSP *)0x7FFFFFFF, 0, 0, 1, &sbi) != 0) {
             pdprize->SetDprizes(DPRIZES_COLLECTED);
             return 1;
         }

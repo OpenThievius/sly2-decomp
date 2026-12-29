@@ -19,7 +19,7 @@ extern "C" float g_2c0d08;
 
 extern "C" float g_2c0d0c;
 
-extern "C" void GetJtPipeGoalMat__FP2JTP4PIPEfP7MATRIX3(PIPE *ppipe, float s, int fReverse, MATRIX3Q *pmat);
+extern "C" void GetJtPipeGoalMat(PIPE *ppipe, float s, int fReverse, MATRIX3Q *pmat);
 
 extern "C" void GetPathPosFromS(struct CRV *pcrv, QW *ppos, QW *pnormTangent, f32 s);
 
@@ -31,7 +31,7 @@ extern "C" void ChoosePipeRandomPos(CRV *pcrv, QW *ppos, QW *pdir, float s)
 {
     struct PATHFRAME { QW posPath; MATRIX3Q mat; } frame;
     float sNear = SRandNearCrv(pcrv, s, g_2c0d10);
-    GetJtPipeGoalMat__FP2JTP4PIPEfP7MATRIX3((PIPE *)pcrv, sNear, 1, &frame.mat);
+    GetJtPipeGoalMat((PIPE *)pcrv, sNear, 1, &frame.mat);
     GetPathPosFromS(pcrv, &frame.posPath, 0, sNear);
     float gRandom = GRandInRange(-1.0f, 1.0f);
     float gWeight = __builtin_fabsf(gRandom);

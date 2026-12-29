@@ -17,7 +17,7 @@
 #include "vectorquad.h"
 #include "alo_lo_api.h"
 
-extern "C" QW GetXfDofValue(XF *, XF *);
+extern "C" QW GetXfDofValue(XF *pxf, MATRIX4 *pmat);
 
 extern "C" MATRIX4 BuildXfLocalMatrix(XF *, QW);
 
@@ -64,7 +64,7 @@ extern "C" void PredictXfLocal(XF *pxf, MATRIX4 *pmat, MATRIX4 *pmatRate, float 
         }
         default: {
             VECTORQUAD pos;
-            pos.q = ScaleAddX(GetXfDofValue(pxf, pxf), pxf->vel, VectorHolderFromFloat(dt).m_q);
+            pos.q = ScaleAddX(GetXfDofValue(pxf, &pxf->mat), pxf->vel, VectorHolderFromFloat(dt).m_q);
             *pmat = BuildXfLocalMatrix(pxf, pos.q);
             *pmatRate = BuildXfLinearRateMatrix(pxf, pxf->vel);
             break;
@@ -194,7 +194,7 @@ extern "C" void SnapAsega(ASEGA *pasega, int snap) {
                     QW value;
                     switch (pxf->sub) {
                     case 0:
-                        value = GetXfDofValue(pxf, pxf);
+                        value = GetXfDofValue(pxf, &pxf->mat);
                         break;
                     case 1: {
                         float start = pxf->tMin;

@@ -272,7 +272,7 @@ extern "C" void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
 extern "C" {
 
 
-void OnStepguardAdd__FP9STEPGUARD(RECON *precon) {
+void OnReconAdd(RECON *precon) {
     PostLoLoad((LO *)precon);
     BASIC *ptask = precon->ptask;
     if (ptask != 0) {
@@ -283,26 +283,25 @@ void OnStepguardAdd__FP9STEPGUARD(RECON *precon) {
 
 extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 
-extern "C" void HandleLoMessage();
+extern "C" void HandleLoMessage(LO *plo, int msgid, void *pv);
 
 struct SW;
 extern "C" PO *PpoSwFocusBase(SW *psw);
 
 extern "C" s32 g_sw;
 
-extern "C" void HandleReconMessage(s32 plo, s32 msgid) {
+extern "C" void HandleReconMessage(LO *plo, s32 msgid, void *pv) {
     BINOCRECON *pbinocrecon;
     JT *pjt;
 
-    HandleLoMessage();
+    HandleLoMessage(plo, msgid, pv);
     if (msgid == 0x11) {
         pjt = (JT *)PpoSwFocusBase((SW *)&g_sw);
         if ((pjt != 0) && (FIsBasicDerivedFrom(pjt, CID_JT) != 0)) {
-            /* the word jt.h calls pgadgetlist is read as a BINOCRECON here */
-            pbinocrecon = (BINOCRECON *)pjt->pgadgetlist;
+            pbinocrecon = pjt->pbinocrecon;
             if (pbinocrecon != 0) {
                 bevy_ui_binoc_recon_202030(pbinocrecon);
-                bevy_ui_binoc_recon_2021f8((BINOCRECON *)pjt->pgadgetlist);
+                bevy_ui_binoc_recon_2021f8(pjt->pbinocrecon);
             }
         }
     }

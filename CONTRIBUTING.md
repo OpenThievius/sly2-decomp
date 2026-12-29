@@ -8,12 +8,12 @@ forms for the steered matches. Recovering a name, fixing a tool and improving th
 ## Loop
 
 1. `./setup.sh --sly2 /path/to/SCUS_973.16 [--sly1 /path/to/SCUS_971.98]` checks the executables, installs the tools; `make elf` rebuilds the executable image and checks it byte for byte.
-2. Follow [docs/build/name-recovery.md](docs/build/name-recovery.md) to build the Ghidra project and recovered data.
-3. Change a script or data file. Run every tool from the repository root.
+2. Only for name recovery: build the Ghidra project and recovered data ([docs/build/name-recovery.md](docs/build/name-recovery.md)).
+3. Make your change. Run every tool from the repository root.
 4. `make check` before committing (ruff, compile, shellcheck, links, regression tests). After touching `src/` run `make elf`, then `make unit UNIT=<module>`: every matched function must still link from C. Then `make objdiff` and `make readme` and commit `progress/` and the README table: ByteMatch reads `progress/us/report.json`, which CI cannot rebuild. Commit messages: [docs/contributing/commit-messages.md](docs/contributing/commit-messages.md); the added code follows [docs/contributing/code-cleanup.md](docs/contributing/code-cleanup.md).
 5. Optional, PAL: with `work/elf/SCES_525.29` (`scripts/disc_extract.py`), `make pal` checks the matched functions against PAL; commit `config/eu/` and `progress/eu/report.json` with the change. Without the executable `make check` still verifies that the committed PAL data is current (`pal-check`).
 6. Optional: `pre-commit install --hook-type pre-commit --hook-type commit-msg` (or `prek install`) with `.pre-commit-config.yaml`.
-7. Judge and fix a function: [docs/contributing/matching.md](docs/contributing/matching.md) (what `score` counts), [docs/contributing/levers.md](docs/contributing/levers.md) (the usual fixes).
+7. Judge and fix a function: [docs/contributing/matching.md](docs/contributing/matching.md) (what `score` counts), [docs/matching/levers.md](docs/matching/levers.md) (the usual fixes).
 8. Change a matched source (a name, a shared type, a plainer form): it must still score 0, and `make elf` and `make unit UNIT=<module>` must pass ([docs/contributing/naming.md](docs/contributing/naming.md)).
 
 ## Rules
@@ -47,8 +47,7 @@ attribution trailers for AI tools. Full rules: [docs/contributing/commit-message
 - One topic per pull request, titled like a commit summary.
 - Say what you verified and how: the commands and their results.
 - Never include generated or disc-derived files.
-- Reserve what you will match in the pinned *Contributor coordination* issue first (at most 500 unfinished functions per contributor,
-  [AGENTS.md](AGENTS.md#coordinating-work)).
+- Before a change that touches many files, say so in an issue or a draft pull request ([AGENTS.md](AGENTS.md#coordinating-work)).
 
 ## Checks
 
@@ -78,4 +77,4 @@ with people's work: a pull request is someone's evening.
 
 Welcome; the rules above apply the same way. You are responsible for what you contribute, however it was written, and you have
 to be able to explain it. An assistant also follows [AGENTS.md](AGENTS.md): it reports what it checked as it is (failures
-included), adds no attribution trailers to commits, matches by model tier (Haiku, Sonnet, Opus), runs `make` with `PROGRESS=0` (the progress lines are for a person watching a terminal), and pushes, opens pull requests or publishes only when asked.
+included), adds no attribution trailers to commits, runs `make` with `PROGRESS=0` (the progress lines are for a person watching a terminal), and pushes, opens pull requests or publishes only when asked.

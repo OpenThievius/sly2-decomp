@@ -21,7 +21,7 @@ extern "C" CM g_cm;
 extern "C" SNDSYSTEM g_sndsystem;
 struct STEPGUARD;
 extern "C" STEPGUARD *B_002DD648;
-extern "C" int g_prhythm, g_2dfb80, g_grfPadSelect, g_alevelid, g_aiepisodeLevel, B_003E1C48, g_alevellist, g_alevelidEpisode, B_003DD48C;
+extern "C" int g_prhythm, g_2dfb80, g_grfPadSelect, g_alevelid, g_aiepisodeLevel, B_003E1C48, g_asavepathLevel, g_alevelidEpisode, B_003DD48C;
 extern "C" void *g_2e1e40, *g_2f7900, *g_2dd5bc, *g_phubActive;
 extern "C" void ShutdownSwForLoad(SW *sw)
 {
@@ -49,7 +49,7 @@ extern "C" void ShutdownSwForLoad(SW *sw)
     g_alevelid = 0;
     g_aiepisodeLevel = 0;
     B_003E1C48 = 0;
-    g_alevellist = 0;
+    g_asavepathLevel = 0;
     g_alevelidEpisode = 0;
     B_003DD48C = 0;
     FreeSw();

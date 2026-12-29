@@ -26,7 +26,7 @@ void BuildJtTargetList(void *pv, JT *pjt, int grf);
 void UpdateJtBinocInput(SLY *);
 void UpdateJtStateTransitions(SLY *);
 void UpdateJtCaneInput(SLY *);
-void UpdateJtActiveHang__FP2JTP3JOY(SLY *);
+void UpdateJtActiveHang__FP2JTP3JOY(SLY *psly);
 void bevy_player_p18_gadget_glide_steer(JMPSTEER *pjmp);
 void UpdateAttachMotion(ATTACH *pattach);
 void bevy_player_p25_137218(struct JTHOLDER *pholder);

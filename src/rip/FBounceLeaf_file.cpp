@@ -29,7 +29,7 @@ extern "C" {
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 STUCK *AttachHitMarkEffect(RIP *, ALO *, XF *, QW, QW);
-MATRIX3Q ConvertLoMat(LO *, LO *, MATRIX3Q *);
+MATRIX3Q ConvertLoMat(LO *ploFrom, LO *ploTo, MATRIX3Q *source);
 }
 
 /* the shape an effect ran into */

@@ -9,7 +9,7 @@
 [![Build guide](https://img.shields.io/badge/Build-Guide-c3cbd8?logo=gnubash&logoColor=c3cbd8&labelColor=0d1117)](docs/build/building.md)
 [![Contributing guide](https://img.shields.io/badge/Contributing-Guide-c3cbd8?logo=github&logoColor=c3cbd8&labelColor=0d1117)](CONTRIBUTING.md)
 
-A work-in-progress, byte-matching decompilation of *Sly 2: Band of Thieves* (Sucker Punch Productions, 2004) for the PlayStation 2, part of **[OpenThievius](https://github.com/OpenThievius/OpenThievius)**. Reconstructing the original game code in readable C++.
+A byte-matching decompilation of *Sly 2: Band of Thieves* (Sucker Punch Productions, 2004) for the PlayStation 2, part of **[OpenThievius](https://github.com/OpenThievius/OpenThievius)**. Every counted function of the US release is matched; the work now is making the C++ readable.
 
 > [!WARNING]
 > This repository does not include game data, executables, disc images, or proprietary toolchains.<br>
@@ -27,6 +27,19 @@ A function counts when `make elf` links its C and the image still equals retail 
 <!-- progress:end -->
 
 Live numbers on [bytematch.dev](https://bytematch.dev/Blightwidow/sly2-decomp).
+
+## Status
+
+| What | State |
+| :--- | :--- |
+| US code and data | all matched since 2026-12-25 |
+| Steered matches | 22 functions match only with a construct that steers the compiler, marked `// steered:` (`config/matching/steered.tsv`) |
+| Readability | in progress: shared types, names, shorter functions; some files and folders are still named by address |
+| PAL code | 3 functions not reproduced (`config/eu/function_diff.tsv`) |
+| PAL data | about 68% reproduced; the differences are listed in `config/eu/data_diff.tsv` |
+| Native port | lives in another repository; this one never links the game on a host ([docs/PORTING.md](docs/PORTING.md)) |
+
+To read the code, start with [docs/game/code-map.md](docs/game/code-map.md).
 
 ## Versions
 
@@ -72,7 +85,7 @@ listed: prototypes are out of scope ([AGENTS.md](AGENTS.md) "Nothing from the pr
 4. Optional, PAL: `python3 scripts/disc_extract.py discs/<disc>.iso` puts `SCES_525.29` in `work/elf/`, then `make pal` pairs the functions and checks
    the matched C against it ([docs/build/building.md](docs/build/building.md#other-versions-pal)). The US build is the reference: PAL is verified, not rebuilt.
 
-More: [docs/TOOLCHAIN.md](docs/TOOLCHAIN.md) (compiler, assembler, flags), [docs/AGENT_WORKFLOW.md](docs/AGENT_WORKFLOW.md) (the matching procedure, for people and AI agents), [docs/PRESERVATION_AND_PORT.md](docs/PRESERVATION_AND_PORT.md) (preservation first, what is added for a later port).
+More: [docs/TOOLCHAIN.md](docs/TOOLCHAIN.md) (compiler, assembler, flags), [docs/matching/workflow.md](docs/matching/workflow.md) (the matching procedure, for steered matches and PAL differences), [docs/PRESERVATION_AND_PORT.md](docs/PRESERVATION_AND_PORT.md) (preservation first, what is added for a later port).
 
 Name recovery needs more (Ghidra 12.1.4 with the ghidra-emotionengine-reloaded extension, Java 21, your Sly 1 executable):
 [docs/build/name-recovery.md](docs/build/name-recovery.md) and [docs/build/decompilation.md](docs/build/decompilation.md).

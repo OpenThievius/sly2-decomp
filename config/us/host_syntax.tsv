@@ -1669,7 +1669,7 @@ src/new_100008/fun_00112820.cpp	ok
 src/new_100008/fun_001129a8.cpp	ok	
 src/new_100008/fun_001129e0.cpp	ok	
 src/new_100008/fun_00112ac0.cpp	ok	
-src/new_100008/fun_00112c90.c	ok	
+src/new_100008/fun_00112c50.c	ok	
 src/new_100008/fun_00112cd0.c	ok	
 src/new_100008/fun_00112fb8.cpp	ok	
 src/new_100008/fun_00112ff0.cpp	ok	
@@ -1744,7 +1744,7 @@ src/new_100008/fun_001140f0.c	ok
 src/new_100008/fun_00114160.c	ok	
 src/new_100008/fun_00114170.c	ok	
 src/new_100008/fun_001141b0.c	ok	
-src/new_100008/fun_00114220.c	ok	
+src/new_100008/fun_00114210.c	ok	
 src/new_100008/fun_00114230.c	ok	
 src/new_100008/fun_00114270.c	ok	
 src/new_100008/fun_001142a0.c	ok	
@@ -2587,7 +2587,6 @@ src/po-screen/FBlotListQuiet.cpp	ok
 src/po-screen/FBlotNotShowing.cpp	ok	
 src/po-screen/JobBlot_AddOptionalJob.cpp	ok	
 src/po-screen/JobBlot_AddRequiredJob.cpp	ok	
-src/po-screen/JobBlot_Init.cpp	ok	
 src/po-screen/JobBlot_PostLoad.cpp	ok	
 src/po-screen/JobBlot_Update.cpp	ok	
 src/po-screen/LoadBlotFromBrx.cpp	ok	
@@ -2609,6 +2608,7 @@ src/po-screen/fun_00211528.cpp	ok
 src/po-screen/fun_00211a80.cpp	ok	
 src/po-screen/fun_00211c10.cpp	ok	
 src/po-screen/fun_00211c58.cpp	ok	
+src/po-screen/fun_00211e40.cpp	ok	
 src/po-so/ConstrFromCnstr.cpp	ok	
 src/po-so/GetSoDvGravity.cpp	ok	
 src/po-so/PoxaAllocSo.c	ok	
@@ -4033,7 +4033,7 @@ src/stephide/MatchJtXmgRail__FP2JTP3XMGP6ACTADJ.cpp	ok
 src/stephide/PresetJtAccelHide__FP2JT.cpp	ok	
 src/stephide/ResetJtDynamicTunnel__FP2JT.cpp	ok	
 src/stephide/SetJtHfdk__FP2JT4HFDK.cpp	ok	
-src/steppipe/GetJtPipeGoalMat__FP2JTP4PIPEfP7MATRIX3.cpp	ok	
+src/steppipe/GetJtPipeGoalMat.cpp	ok	
 src/steppipe/PresetJtAccelPipe__FP2JT.cpp	ok	
 src/steprun-stream/CalculateBlrunV.cpp	ok	
 src/steprun-stream/CancelJumper.cpp	ok	

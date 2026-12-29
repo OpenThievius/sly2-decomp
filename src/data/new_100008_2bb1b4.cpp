@@ -6,4 +6,4 @@ extern char g_classinfoSo[];
 extern "C" void NewPripg();
 
 // data-ok: retail's bytes at 0X2BB1B4
-void *g_classinfoRip[5] = {(void *)g_classinfoSo, (void *)87, (void *)88, (void *)0x1b0, (void *)NewPripg};
+void *g_classinfoRipg[5] = {(void *)g_classinfoSo, (void *)87, (void *)88, (void *)0x1b0, (void *)NewPripg};

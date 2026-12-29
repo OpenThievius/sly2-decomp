@@ -9,7 +9,6 @@
 struct LOOTRENDERFRAME {
     QW scale;
     MATRIX4 matRender;
-    MATRIX4 matBuilt;
 };
 extern "C" LM g_2bbb60;
 extern const CLQ RO_002A4B30;
@@ -17,7 +16,7 @@ struct SO;
 extern "C" void RenderSoSelf(SO *pso);
 struct LO;
 extern "C" void ApplyLoWorldMatrix(LO *lo, MATRIX4 *world, float uAlpha, float uAlphaOther);
-extern "C" MATRIX4 *LoadMatrixFromPosRotScale(MATRIX4 *out, QW pos, QW *rot, float *scale);
+extern "C" MATRIX4 LoadMatrixFromPosRotScale(QW pos, QW *rot, float *scale);
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
 extern "C" MATRIX4 *PmatLoWorld(LO *plo);
@@ -38,8 +37,7 @@ extern "C" void RenderLoot(LOOT *ploot)
             for (int iaxis = 0; iaxis < 3; iaxis++)
                 ((float *)&frame.scale)[iaxis] = (1.0f - gBlend) + gBlend * ((float *)&ploot->scaleHeld)[iaxis];
         }
-        LoadMatrixFromPosRotScale(&frame.matBuilt, PosLoWorld(ploot), PmatLoWorld(ploot)->row, (float *)&frame.scale);
-        frame.matRender = frame.matBuilt;
+        frame.matRender = LoadMatrixFromPosRotScale(PosLoWorld(ploot), PmatLoWorld(ploot)->row, (float *)&frame.scale);
         ApplyLoWorldMatrix(ploot, &frame.matRender, 1.0f, 1.0f);
         break;
     }

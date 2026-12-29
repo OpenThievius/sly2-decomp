@@ -333,15 +333,13 @@ float UNoise(int n)
     return (float)n * 4.656613e-10f;
 }
 
-float UNoise_22BE60(int);
-
 // A smooth noise over time: a wave between 0 and 1 whose peaks and troughs are moved toward each other at random, by up to randomness.
 float UNoise_22BE60(float frequency, float phase, float randomness)
 {
     float position = (frequency + frequency) * g_2dded0.t + phase;
     int lattice = (int)position;
-    float left = UNoise_22BE60(lattice);
-    float right = UNoise_22BE60(lattice + 1);
+    float left = UNoise(lattice);
+    float right = UNoise(lattice + 1);
     if (lattice & 1) {
         left *= randomness;
         right = randomness * (right - 1.0f) + 1.0f;

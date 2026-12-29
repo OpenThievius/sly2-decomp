@@ -246,7 +246,7 @@ struct JT : STEP {
     /* 0xF2C */ struct BLOT *pblotBinocA; /* BINOCHUD::pblotA: PostBinocHudLoad finds it */
     /* 0xF30 */ struct BLOT *pblotBinocB; /* BINOCHUD::pblotB: PostBinocHudLoad finds it */
     /* 0xF34 */ struct BLOT *pblotBinocCurrent; /* BINOCHUD::pblotCur: SetBinocHudBlot */
-    /* 0xF38 */ struct GADGETLIST *pgadgetlist; /* BindTextReconString, BindTextReconTargetName: the list of gadgets whose names and string ids the menu shows */
+    /* 0xF38 */ struct BINOCRECON *pbinocrecon; /* BINOCHUD::precon: InitBinocHud; the binocular recon screen */
     /* 0xF3C */ f32 field_0xF3C; /* BindTextBinocReadout, which reads binocPhase too; BINOC::fov (UpdateBinoc sets it) */
     /* 0xF40 */ void *psoBinoc; /* BINOC::so: StartBinoc stores it; PloFindMovieObject hands it on for a class 0x34 focus (two readers) */
     /* 0xF44 */ void *pblotBinoc; /* BINOC::blot: StartBinoc */

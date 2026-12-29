@@ -27,7 +27,7 @@ QW ConvertAloPos(LO *from, LO *to, QW position);
 float ClampAngleToRange(float *range, float angle);
 MATRIX3Q LoadRotateMatrixPanTilt(float, float);
 MATRIX3Q LoadRotateMatrixRad(QW, float);
-MATRIX3 *ConvertXfMat(MATRIX3 *pmatConverted, XF *pxfFrom, XF *pxfTo, const MATRIX3Q *pmat);
+MATRIX3Q ConvertXfMat(XF *pxfFrom, XF *pxfTo, const MATRIX3Q *pmat);
 MATRIX3Q InverseOf(const MATRIX3Q &mat) asm("InvertMatrix3"); /* returned by value, as ConvertXfMat.cpp declares it */
 QW DecomposeRotateMatrixEuler(MATRIX3 *pmat);
 void SetAct1Target(LOOKATGOAL *plookat, QW pos);
@@ -137,21 +137,13 @@ extern "C" void UpdateJtLookRig(JT *pjt)
         radRoll = (1.0f - uRoll) * pjt->lmRoll.gMin + uRoll * pjt->lmRoll.gMax;
     }
     look = RollFirst(LoadRotateMatrixPanTilt(radPan, radTilt), radRoll);
-    {
-        MATRIX3Q inRoot;
-        ConvertXfMat((MATRIX3 *)&inRoot, 0, pjt->pxfRoot, (const MATRIX3Q *)&pjt->plookat->pxf->matWorld);
-        relative = inRoot;
-    }
+    relative = ConvertXfMat(0, pjt->pxfRoot, (const MATRIX3Q *)&pjt->plookat->pxf->matWorld);
     relative = TransformRows3(InverseOf(pjt->matLookRest), relative);
     MATRIX3Q goal;
     if (((float *)&look)[0] + ((float *)&relative)[0] < 0.0f && ((float *)&look)[1] * ((float *)&relative)[1] < 0.0f)
         goal = pjt->matLookRest;
     else
         goal = TransformRows3(pjt->matLookRest, look);
-    {
-        MATRIX3Q inParent;
-        ConvertXfMat((MATRIX3 *)&inParent, pjt->pxfRoot, pjt->plookat->pxf->pxfParent, &goal);
-        goal = inParent;
-    }
+    goal = ConvertXfMat(pjt->pxfRoot, pjt->plookat->pxf->pxfParent, &goal);
     SetAct1Target((LOOKATGOAL *)pjt->plookat, DecomposeRotateMatrixEuler((MATRIX3 *)&goal));
 }

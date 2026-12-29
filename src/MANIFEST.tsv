@@ -559,8 +559,8 @@ address	name	size	file	whole_file	symbol	layer
 0X112BB0	NewGuardRespawner	52	new_100008/NewGuardRespawner.cpp			engine
 0X112BE8	NewBlot	36	new_100008/NewBlot.c			engine
 0X112C10	NewPromptBlot	64	new_100008/NewPromptBlot.c			engine
-0X112C50	NewJobBlot	64	new_100008/NewJobBlot.c			engine
-0X112C90	func_00112C90	64	new_100008/fun_00112c90.c			engine
+0X112C50	func_00112C50	64	new_100008/fun_00112c50.c			engine
+0X112C90	NewJobBlot	64	new_100008/NewJobBlot.c			engine
 0X112CD0	func_00112CD0	36	new_100008/fun_00112cd0.c			engine
 0X112CF8	NewEpsel	64	new_100008/NewEpsel.c			engine
 0X112D38	NewJob	52	new_100008/NewJob.cpp			engine
@@ -749,8 +749,8 @@ address	name	size	file	whole_file	symbol	layer
 0X1141E0	PclassinfoGuardRespawner	12	new_100008/PclassinfoGuardRespawner.c			engine
 0X1141F0	PclassinfoBlot	12	new_100008/PclassinfoBlot.c			engine
 0X114200	PclassinfoPromptBlot	12	new_100008/PclassinfoPromptBlot.c			engine
-0X114210	PclassinfoJobBlot	12	new_100008/PclassinfoJobBlot.c			engine
-0X114220	func_00114220	12	new_100008/fun_00114220.c			engine
+0X114210	func_00114210	12	new_100008/fun_00114210.c			engine
+0X114220	PclassinfoJobBlot	12	new_100008/PclassinfoJobBlot.c			engine
 0X114230	func_00114230	12	new_100008/fun_00114230.c			engine
 0X114240	PclassinfoEpsel	12	new_100008/PclassinfoEpsel.c			engine
 0X114250	PclassinfoJob	12	new_100008/PclassinfoJob.c			engine
@@ -3046,7 +3046,7 @@ address	name	size	file	whole_file	symbol	layer
 0X18DF58	SetJtRideOffset	8	jt-alo/SetJtRideOffset.c			game
 0X18DF60	UpdateJtRide	636	jt-alo/UpdateJtRide.cpp			game
 0X18E1E0	func_0018E1E0	336	jt-alo/fun_0018e1e0.cpp			game
-0X18E330	UpdateAllGuardLightStates	108	jt-alo/UpdateAllGuardLightStates_file.cpp	jt-alo/UpdateAllGuardLightStates_file.cpp	UpdateAllGuardLightStates	game
+0X18E330	UpdateAllGuardPrizeStates	108	jt-alo/UpdateAllGuardLightStates_file.cpp	jt-alo/UpdateAllGuardLightStates_file.cpp	UpdateAllGuardPrizeStates	game
 0X18E3A0	OnSlyPoActive	68	jt-alo/UpdateAllGuardLightStates_file.cpp	jt-alo/UpdateAllGuardLightStates_file.cpp	OnSlyPoActive	game
 0X18E3E8	func_0018E3E8	308	jt-alo/UpdateAllGuardLightStates_file.cpp	jt-alo/UpdateAllGuardLightStates_file.cpp	func_0018E3E8	game
 0X18E520	StaticInitSly_thunk	32	jt-alo/UpdateAllGuardLightStates_file.cpp	jt-alo/UpdateAllGuardLightStates_file.cpp	StaticInitSly_thunk	game
@@ -3375,7 +3375,7 @@ address	name	size	file	whole_file	symbol	layer
 0X1A87F0	MarkSoEmbeddedContacts	860	sw/FreeSwMqList_file.cpp	sw/FreeSwMqList_file.cpp	MarkSoEmbeddedContacts	game
 0X1A8B50	MarkSoContactsBspBsp	1460	sw/FreeSwMqList_file.cpp	sw/FreeSwMqList_file.cpp	MarkSoContactsBspBsp	game
 0X1A9108	bevy_physics_sphere_1a9108	700	sw/FreeSwMqList_file.cpp	sw/FreeSwMqList_file.cpp	bevy_physics_sphere_1a9108	game
-0X1A93C8	CsbiIntersectSphereBsp__FP6VECTORfiP3BSPT3P4GEOMiP3SBI	1888	sw/FreeSwMqList_file.cpp	sw/FreeSwMqList_file.cpp	CsbiIntersectSphereBsp__FP6VECTORfiP3BSPT3P4GEOMiP3SBI	game
+0X1A93C8	CsbiIntersectSphereBsp	1888	sw/FreeSwMqList_file.cpp	sw/FreeSwMqList_file.cpp	CsbiIntersectSphereBsp	game
 0X1A9B28	MarkSoContactsSphereBsp	276	sw/FreeSwMqList_file.cpp	sw/FreeSwMqList_file.cpp	MarkSoContactsSphereBsp	game
 0X1A9C40	MarkSoContactsSphereSphere	248	sw/FreeSwMqList_file.cpp	sw/FreeSwMqList_file.cpp	MarkSoContactsSphereSphere	game
 0X1A9D38	MarkSoContactsSweptPoints	680	sw/FreeSwMqList_file.cpp	sw/FreeSwMqList_file.cpp	MarkSoContactsSweptPoints	game
@@ -3835,7 +3835,7 @@ address	name	size	file	whole_file	symbol	layer
 0X1C3420	RemoveCrv	52	pipe-steppipe/RemoveCrv.cpp			game
 0X1C3458	PostCrvLoad	96	pipe-steppipe/PostCrvLoad.cpp			game
 0X1C34B8	ClonePipe	72	pipe-steppipe/ClonePipe.cpp			game
-0X1C3500	GetJtPipeGoalMat__FP2JTP4PIPEfP7MATRIX3	1112	steppipe/GetJtPipeGoalMat__FP2JTP4PIPEfP7MATRIX3.cpp			game
+0X1C3500	GetJtPipeGoalMat	1112	steppipe/GetJtPipeGoalMat.cpp			game
 0X1C3958	FindPipeClosestS	172	new_1c3958/FindPipeClosestS.cpp			game
 0X1C3A08	GetPipeFrontPos	128	new_1c3958/GetPipeFrontPos.cpp			game
 0X1C3A88	ChoosePipeRandomPos	296	new_1c3958/new_1c3958_1c3a88.cpp	new_1c3958/new_1c3958_1c3a88.cpp	ChoosePipeRandomPos	game
@@ -5035,7 +5035,7 @@ address	name	size	file	whole_file	symbol	layer
 0X202D38	bevy_ui_binoc_recon_202d38	2096	sprbuf-stepguard/sprbuf_stepguard_202d38.cpp	sprbuf-stepguard/sprbuf_stepguard_202d38.cpp	bevy_ui_binoc_recon_202d38	engine
 0X203568	func_00203568	60	sprbuf-stepguard/sprbuf_stepguard_202d38.cpp	sprbuf-stepguard/sprbuf_stepguard_202d38.cpp	func_00203568	engine
 0X2035A8	LoadReconFromBrx	140	sprbuf-stepguard/sprbuf_stepguard_202d38.cpp	sprbuf-stepguard/sprbuf_stepguard_202d38.cpp	LoadReconFromBrx	engine
-0X203638	OnStepguardAdd__FP9STEPGUARD	56	sprbuf-stepguard/sprbuf_stepguard_202d38.cpp	sprbuf-stepguard/sprbuf_stepguard_202d38.cpp	OnStepguardAdd__FP9STEPGUARD	game
+0X203638	OnReconAdd	56	sprbuf-stepguard/sprbuf_stepguard_202d38.cpp	sprbuf-stepguard/sprbuf_stepguard_202d38.cpp	OnReconAdd	game
 0X203670	HandleReconMessage	120	sprbuf-stepguard/sprbuf_stepguard_202d38.cpp	sprbuf-stepguard/sprbuf_stepguard_202d38.cpp	HandleReconMessage	game
 0X2036E8	SetReconTargetDone	108	sprbuf-stepguard/sprbuf_stepguard_202d38.cpp	sprbuf-stepguard/sprbuf_stepguard_202d38.cpp	SetReconTargetDone	game
 0X203758	FReconTargetDone	52	sprbuf-stepguard/sprbuf_stepguard_202d38.cpp	sprbuf-stepguard/sprbuf_stepguard_202d38.cpp	FReconTargetDone	game
@@ -5386,7 +5386,7 @@ address	name	size	file	whole_file	symbol	layer
 0X211CA8	PromptBlot_Show	92	po-screen/PromptBlot_Show.cpp			game
 0X211D08	PromptBlot_Init	44	po-screen/PromptBlot_Init.cpp			game
 0X211D38	bevy_jobs_restart_current	264	po-screen/bevy_jobs_restart_current.cpp			game
-0X211E40	JobBlot_Init	44	po-screen/JobBlot_Init.cpp			game
+0X211E40	func_00211E40	44	po-screen/fun_00211e40.cpp			game
 0X211E70	JobBlot_AddOptionalJob	40	po-screen/JobBlot_AddOptionalJob.cpp			game
 0X211E98	JobBlot_AddRequiredJob	40	po-screen/JobBlot_AddRequiredJob.cpp			game
 0X211EC0	JobBlot_PostLoad	204	po-screen/JobBlot_PostLoad.cpp			game

@@ -30,7 +30,7 @@ extern "C" void SetSoCnstrForce(SO *, int);
 
 extern "C" void SetSoCnstrTorque(SO *, int);
 
-extern "C" QW GetXfDofValue(XF *pxf, float *mat);
+extern "C" QW GetXfDofValue(XF *pxf, MATRIX4 *pmat);
 
 struct ACT1;
 struct ALO;
@@ -62,9 +62,9 @@ extern "C" void Carry_Attach(CARRYPART *pcarry, SO *so)
         SetSoCnstrTorque(so, 1);
     }
     void *xf = so->pxfLinear;
-    pcarry->act98 = CreateXfAct1((ALO *)so, (XF *)xf, 5, 0, 2, GetXfDofValue((XF *)xf, (float *)xf));
+    pcarry->act98 = CreateXfAct1((ALO *)so, (XF *)xf, 5, 0, 2, GetXfDofValue((XF *)xf, &((XF *)xf)->mat));
     xf = so->pxfAngular;
-    pcarry->act9C = CreateXfAct1((ALO *)so, (XF *)xf, 5, 0, 2, GetXfDofValue((XF *)xf, (float *)xf));
+    pcarry->act9C = CreateXfAct1((ALO *)so, (XF *)xf, 5, 0, 2, GetXfDofValue((XF *)xf, &((XF *)xf)->mat));
     FadeAloIn(so, 0.25f);
     pcarry->attached = so;
 }
@@ -96,7 +96,7 @@ extern "C" ACTVAL *CreateXfActval(float tGoal, ALO *palo, XF *pxf, int priority,
 
 extern "C" MATRIX4 *PmatLoWorld(LO *plo);
 
-extern "C" ROWS3 ConvertXfMat(XF *pxfFrom, XF *pxfTo, const MATRIX3Q *pmat);
+extern "C" MATRIX3Q ConvertXfMat(XF *pxfFrom, XF *pxfTo, const MATRIX3Q *pmat);
 
 extern "C" QW DecomposeRotateMatrixEuler(ROWS3);
 
@@ -127,7 +127,7 @@ extern "C" void Carry_PutDown(CARRYPART *pcarry, LO *target)
     pcarry->act94 = CreateXfActval(g_2dded0.t + g_2c1ef4, (ALO *)pcarry->attached, xfNode, 5, local, g_2a2dd0);
     xfNode = pcarry->attached->pxfAngular;
     ROWS3 matLocal;
-    matLocal = ConvertXfMat(0, xfNode->pxfParent, (const MATRIX3Q *)PmatLoWorld(target));
+    *(MATRIX3Q *)&matLocal = ConvertXfMat(0, xfNode->pxfParent, (const MATRIX3Q *)PmatLoWorld(target));
     QW euler = DecomposeRotateMatrixEuler(matLocal);
     pcarry->act9C = CreateXfAct1_1CD308(pcarry->attached, xfNode, 5, 7, 2, euler);
     pcarry->plo = pcarry->attached;

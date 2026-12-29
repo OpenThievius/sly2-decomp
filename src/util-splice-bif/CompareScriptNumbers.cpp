@@ -8,9 +8,15 @@ enum ScriptComparison {
     SCRIPT_COMPARE_GREATER_OR_EQUAL
 };
 
-// Compares two numbers, each an int or a float, as floats; `result` becomes the bool.
-extern "C" CRef *CompareScriptNumbers(CRef *result, const CRef *arguments, int comparison, int unused, int resultWhenUnknown)
+// Compares two numbers, each an int or a float, as floats; the result is the bool.
+#ifdef __mips__
+extern "C" CRef CompareScriptNumbers(const CRef *arguments, int comparison) return result;
 {
+#else
+extern "C" CRef CompareScriptNumbers(const CRef *arguments, int comparison)
+{
+    CRef result;
+#endif
     float operands[2];
     for (int index = 0; index < 2; ++index) {
         if (arguments[index].m_tagk == TAGK_F32)
@@ -32,10 +38,10 @@ extern "C" CRef *CompareScriptNumbers(CRef *result, const CRef *arguments, int c
     case SCRIPT_COMPARE_GREATER_OR_EQUAL:
         isTrue = operands[0] >= operands[1];
         break;
-    default:
-        isTrue = resultWhenUnknown;
     }
-    result->m_tag.m_n = isTrue;
-    result->m_tagk = TAGK_Bool;
+    result.m_tag.m_n = isTrue;
+    result.m_tagk = TAGK_Bool;
+#ifndef __mips__
     return result;
+#endif
 }

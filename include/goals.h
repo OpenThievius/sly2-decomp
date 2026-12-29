@@ -327,17 +327,12 @@ struct SEARCHSPOT {
     u8 unknown_0xD4[0xC];
 GOAL_CLASS(GOALSEARCH, GOAL, GOALSEARCH_FIELDS)
 
-#ifdef __cplusplus
-#define GOALJUMP_PIPE union { struct PIPE *ppipe; s32 fFacing; };
-#else
-#define GOALJUMP_PIPE s32 fFacing;
-#endif
 /* 0xAC (172) GoalJump, 0xA0 bytes: Init GoalJump_Init, GoalJump_Activate, Deactivate GoalJump_Deactivate, Update GoalJump_Update (GoalAnim's
    slots 11 to 13). GoalSnapToPoint_Snap starts it with a point. */
 #define GOALJUMP_FIELDS \
     /* 0x50 */ QW posTarget;        /* GoalJump_Activate; GoalSnapToPoint_Snap sets it */ \
     /* 0x60 */ struct LO *ploTarget; /* GoalJump_Activate */ \
-    /* 0x64 */ GOALJUMP_PIPE        /* GoalJump_Activate: the pipe of a JT target, else a facing flag (copied to the jumper) */ \
+    /* 0x64 */ s32 fFacing;         /* GoalJump_Activate: a facing flag, the travel direction for a PIPE target (copied to the jumper) */ \
     /* 0x68 */ s32 fTrackTarget;    /* GoalJump_Activate copies it to the jumper; GoalSnapToPoint_Snap sets 1 */ \
     /* 0x6C */ s32 fMatrix;         /* GoalJump_Activate sets it with mat; GoalJump_Update tests it */ \
     /* 0x70 */ struct MATRIX3Q mat; /* GoalJump_Activate; GoalJump_Update hands it to SetGuardHeadingMat */

@@ -724,7 +724,7 @@ class MeaningRewriteTests(unittest.TestCase):
         self.assertIn('void f(int *p, int a)\n{\n    int x = a;\n    x = x << 2;\n    p[0] = p[0] - (a + 1);\n    p[1] = x;\n}\n', found)
 
     def test_commute_operands_keeps_the_polynomial(self):
-        """mutate.py's textual commute turned `a * b + c` into `a * c + b` (asinf, docs/IDEAS.md); the parsed one cannot."""
+        """mutate.py's textual commute turned `a * b + c` into `a * c + b` (asinf, docs/matching/ideas.md); the parsed one cannot."""
         found = self.rewritten('commute_operands', 'float f(float a, float b, float c)\n{\n    return a * b + c;\n}\n')
         self.assertEqual(sorted(new.split('return ')[1].split(';')[0] for new in found), ['b * a + c', 'c + a * b'])
 

@@ -11,6 +11,7 @@
 #include "include_asm.h"
 #include "bis.h"
 #include "alloc.h"
+#include "pairhandle.h"
 #include "timedcall.h"
 #include "new_127e90_api.h"
 #include "cframeptr.h"
@@ -65,11 +66,10 @@ static inline ALLOCREQ *Aligned(ALLOCREQ *request)
 extern "C" {
 void CPairPtr_Destructor(CPair **ppair, int flags);
 void UnlinkPairNode(CPair *);
-void PpairSerializeIn(WORK16 *, BufferedStream *);
+PairHandle PpairSerializeIn(BufferedStream *pbis);
 void *AllocateZeroedFrontMemory(ALLOCREQ *);
 void *PvAllocSwImpl__Fi(ALLOCREQ *);
-struct Block;
-void RunSpliceBlockEntry(WORK16 *, SW *, BLOCK *, int);
+CRef RunSpliceBlockEntry(void *sw, BLOCK *block, int index);
 void CRef_Destruct_1FF858(void *);
 extern s32 B_003E1C34;
 extern SLOTHEAP g_slotheapPair_1FF858;
@@ -78,7 +78,6 @@ extern char g_2dd598[];
 void ReadSpliceBlock(SW *psw, int id, BufferedStream *pbis)
 {
     WORK16 ref; /* first the block's allocation request, then a Nil CRef, destroyed at the end */
-    WORK16 work;
     int cEntry = pbis->ReadU32();
     if (cEntry != 0) {
         int index = 0;
@@ -88,33 +87,26 @@ void ReadSpliceBlock(SW *psw, int id, BufferedStream *pbis)
         pblock->id = id;
         ref.req.cb = TAGK_Nil;
         pblock->cEntry = cEntry;
-        work.req.cb = cEntry * 8;
-        pblock->aentry = (BLOCKENTRY *)PvAllocSwImpl__Fi(Aligned(&work.req));
+        {
+            ALLOCREQ request;
+            request.cb = cEntry * 8;
+            pblock->aentry = (BLOCKENTRY *)PvAllocSwImpl__Fi(Aligned(&request));
+        }
         for (; index < cEntry; index++) {
             BLOCKENTRY *pentry = &pblock->aentry[index];
-            PpairSerializeIn(&work, pbis);
-            if (work.ppair != 0)
-                work.ppair->cref++;
-            pentry->ppair = work.ppair;
+            PairHandle handle = PpairSerializeIn(pbis);
+            if (handle.p != 0)
+                handle.p->cref++;
+            pentry->ppair = handle.p;
             pentry->pframe = 0;
             if (B_003E1C34 != 0) {
                 pbis->SkipBlock();
                 pbis->SkipBlock();
                 pbis->SkipBlock();
             }
-            CPair *ppair = work.ppair;
-            if (ppair != 0) {
-                if (--ppair->cref == 0) {
-                    CPairPtr_Destructor(&ppair->next, 2);
-                    CRef_Destruct_1FF858(&ppair->ref);
-                    UnlinkPairNode(ppair);
-                    FreeSlotheapPv(&g_slotheapPair_1FF858, ppair);
-                }
-            }
         }
         for (index = 0; index < cEntry; index++) {
-            RunSpliceBlockEntry(&work, psw, pblock, index);
-            CRef_Destruct_1FF858(&work);
+            RunSpliceBlockEntry(psw, pblock, index);
         }
         psw->pblockCur = pblock;
         pblock->pnext = psw->pblockFirst;
@@ -133,8 +125,6 @@ extern "C" void *PframeFromSpliceBlock(SW *psw, int iblock, LO *plo)
 
 INCLUDE_ASM(0X1FFA68);
 
-struct Block { u8 unknown_0x0[8]; BLOCKENTRY *aentry; };
-
 extern "C" CFrame *PframeNew_1FFA70();
 
 extern "C" void RelinkFrameNode_1FFA70(CFrame *);
@@ -145,7 +135,7 @@ extern "C" void CFrame_DeletingDestructor(CFrame *pframe, unsigned grf);
 
 extern "C" void func_00257058(CFramePtr *, CFrame *);
 
-CRef RunSpliceBlockEntry(void *sw, Block *block, int index)
+CRef RunSpliceBlockEntry(void *sw, BLOCK *block, int index)
 {
     CRef ref;
     ref.m_tagk = TAGK_Nil;

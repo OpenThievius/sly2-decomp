@@ -3,7 +3,7 @@
 No US function has been open since 2026-12-25, so there is no wave to run today; this protocol is for when functions are queued again.
 
 For an AI worker that claims functions from a wave (`scripts/matching/claim.py`). Your prompt gives `WAVE`, `ID`, `N` (functions to
-handle) and `COUNT` (claimed at a time). Read this file, then docs/AGENT_WORKFLOW.md and the "Rulings" and "Fixes that recur" sections of
+handle) and `COUNT` (claimed at a time). Read this file, then docs/matching/workflow.md and the "Rulings" and "Fixes that recur" sections of
 docs/contributing/matching.md.
 
 You are done when `claim.py done $WAVE $ID $N` prints `DONE`, and not before. It prints `NOT DONE` while you have claimed fewer than `N`
@@ -21,7 +21,7 @@ ends early leaves free functions in the queue.
    `SKIP need-helper <instructions>`, one line of what it computes ("4x4 matrix times vector, w ignored"; add "FPU" when the result
    depends on PS2 FPU behaviour: no denormals, infinities or NaNs), and take the next function; the lead records it in
    `config/matching/function_status.tsv`. Otherwise use the helpers and run `try.py` with `TRY_VU0=1`. Two VU0 tricks, measured
-   (docs/contributing/levers.md "VU0 near misses"): a scalar quad that retail stores to the stack is a `union VU_SCALE { QW q; VECTOR v; }`
+   (docs/matching/levers.md "VU0 near misses"): a scalar quad that retail stores to the stack is a `union VU_SCALE { QW q; VECTOR v; }`
    local, and a commutative helper's operand order decides register sharing (swap it first at score 2 to 4). A `nop` that no wording
    of the C gives is not a wall by itself: the build's assembler pads short loops like retail (docs/build/assembler.md), so look for
    the real cause first.

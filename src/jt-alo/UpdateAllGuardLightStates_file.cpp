@@ -14,7 +14,7 @@ extern "C" int CploFindSwObjectsByClass(SW *psw, int grffso, int cid, LO *ploCon
 
 extern "C" void UpdateGuardPrizeState(STEPGUARD *pguard);
 
-extern "C" void UpdateAllGuardLightStates(void) {
+extern "C" void UpdateAllGuardPrizeStates(void) {
     int aploGuard[0x20] __attribute__((aligned(16)));
     int cploGuard = CploFindSwObjectsByClass((SW *)&g_sw, 0x505, CID_STEPGUARD, 0, 0x20, (LO **)aploGuard);
     for (int index = 0; index < cploGuard; index++) {
@@ -31,11 +31,11 @@ extern "C" s32 g_sw_18E3A0;
 
 extern "C" s32 RO_002A5F9F;
 
-extern "C" char g_pmfUpdateAllGuardLightStates[];
+extern "C" char g_pmfUpdateAllGuardPrizeStates[];
 
 extern "C" void OnSlyPoActive(JT *pjt, s32 fActive) {
     JT_OnPoActive(pjt, fActive);
-    QueueSwCallbackOnce(&g_sw_18E3A0, pjt, PMF_ARG(g_pmfUpdateAllGuardLightStates, ((PMFCONSTANT *)g_pmfUpdateAllGuardLightStates)->value), 0);
+    QueueSwCallbackOnce(&g_sw_18E3A0, pjt, PMF_ARG(g_pmfUpdateAllGuardPrizeStates, ((PMFCONSTANT *)g_pmfUpdateAllGuardPrizeStates)->value), 0);
 }
 
 extern "C" {

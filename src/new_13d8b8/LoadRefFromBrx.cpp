@@ -13,8 +13,16 @@ int ReadBufferedS32(BufferedStream *);
 unsigned int ReadBufferedU32(BufferedStream *);
 int ReadBufferedU8(BufferedStream *);
 
-/* reads a value of type otyp from the stream into *pref; a type it does not know gives Void */
-CRef *LoadRefFromBrx(CRef *pref, unsigned int otyp, BufferedStream *pbis) {
+/* reads a value of type otyp from the stream; a type it does not know gives Void */
+#ifdef __mips__
+CRef LoadRefFromBrx(unsigned int otyp, BufferedStream *pbis) return ref;
+{
+#else
+CRef LoadRefFromBrx(unsigned int otyp, BufferedStream *pbis)
+{
+    CRef ref;
+#endif
+    CRef *pref = &ref;
     float ag[4];
     switch (otyp) {
     case 0: {
@@ -60,6 +68,8 @@ CRef *LoadRefFromBrx(CRef *pref, unsigned int otyp, BufferedStream *pbis) {
         pref->SetTag(TAGK_Void);
         break;
     }
-    return pref;
+#ifndef __mips__
+    return ref;
+#endif
 }
 }

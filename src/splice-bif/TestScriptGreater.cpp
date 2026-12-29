@@ -8,7 +8,7 @@ enum ScriptComparison {
     SCRIPT_COMPARE_GREATER,
     SCRIPT_COMPARE_GREATER_OR_EQUAL
 };
-extern "C" CRef CompareScriptNumbers(CRef *, int);
+extern "C" CRef CompareScriptNumbers(const CRef *arguments, int comparison);
 
 // Script built-in: whether the first number is > the second.
 extern "C" CRef TestScriptGreater(int count, CRef *arguments, CFrame *frame)

@@ -48,8 +48,8 @@ struct EOPID {
 struct OPTCALL { int oid; PMFINT pmf; };
 
 extern "C" {
-CRef LoadRefFromBrx(int otyp, BufferedStream *pbis);
-CRef RefSetArgListFromPvs(int cpv, int *aotyp, void **apv);
+CRef LoadRefFromBrx(unsigned int otyp, BufferedStream *pbis);
+CRef RefSetArgListFromPvs(int cpv, const int *aotyp, void **apv);
 MATRIX3Q LoadRotateMatrix(QW vec);
 void FilterColorRgba8_1ed278(RGBA *prgba);
 void *AllocateZeroedFrontMemory(ALLOCREQ *preq);

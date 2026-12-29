@@ -26,7 +26,7 @@ QW DecomposeRotateMatrixEuler(MATRIX3 *pmat);
 void DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1(MATRIX3 *mat, float *pan, float *tilt);
 float GLimitLm__FP2LMf(LM *, float);
 float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
-void LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(MATRIX3Q *, QW);
+MATRIX3Q LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(QW eul);
 void PauseAmb(AMB *);
 QW ApproachPointWithRamp(float dt, QW current, QW goal, SMP *smoothing, QW *velocityOut);
 void SetAmbPitch(AMB *, float);
@@ -48,8 +48,6 @@ void bevy_classes_k30_cam_update(K30CAM *pcpz, CPDEFI *pcpdefi, JOY *pjoy) {
     MATRIX3Q prev;
     MATRIX3Q next;
     MATRIX3Q out;
-    MATRIX3Q tmp;
-    MATRIX4 placed;
     UpdateCplcy(pcpz, pcpdefi, pjoy);
     if (g_2dded0.dt != 0.0f) {
         if (pcpz->minDistance >= 0.0f) {
@@ -72,13 +70,12 @@ void bevy_classes_k30_cam_update(K30CAM *pcpz, CPDEFI *pcpdefi, JOY *pjoy) {
         }
         if (pcpz->active != 0) {
             pcpz->previousPosition = ApproachPointWithRamp(g_2dded0.dt, pcpz->previousPosition, pcpz->currentPosition, &D_002BD9C8, 0);
-            LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(&tmp, pcpz->previousTarget);
-            prev = tmp;
-            LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(&tmp, pcpz->currentTarget);
-            next = tmp;
+            prev = LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(pcpz->previousTarget);
+            next = LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(pcpz->currentTarget);
             SmoothMatrix(g_2dded0.dt, &prev, &next, &D_002BD9D8, &out, 0);
             pcpz->previousTarget = DecomposeRotateMatrixEuler((MATRIX3 *)&out);
             pcpz->previousDistance = RadSmooth__FfffP3SMPPf(pcpz->previousDistance, pcpz->currentDistance, g_2dded0.dt, &D_002BD9E8, 0);
+            MATRIX4 placed;
             __as__6VECTORG9VU_VECTOR(&placed.row[3], pcpz->previousPosition);
             MATRIX4 *pmat = &placed;
             *(MATRIX3Q *)pmat = out;

@@ -4,7 +4,7 @@ How GCC 2.95 and Sony's 2.9 behave on the code we match, by pass: what the pass 
 Distilled from the Sly 1 decomp's `docs/toolchain/` (about 1 MB; AGPL-3.0-or-later, same maintainers) and adapted to this project's tools and rules.
 Every page marks what is only measured on Sly 1; function ids written `sly1:func_XXXXXXXX` are Sly 1 functions, not ours. Treat each lever as a
 hypothesis until it is measured here, and keep to [AGENTS.md](../../AGENTS.md): a lever that needs a barrier, a register pin or a variable that exists
-only to move a register is a diagnostic, not a landing form. The things to try are in [../IDEAS.md](../IDEAS.md).
+only to move a register is a diagnostic, not a landing form. The things to try are in [ideas.md](../matching/ideas.md).
 
 | Page | Pass or topic | Use it when |
 | :--- | :--- | :--- |
@@ -17,4 +17,4 @@ only to move a register is a diagnostic, not a landing form. The things to try a
 | [vu0-mmi-and-builds.md](vu0-mmi-and-builds.md) | VU0/MMI helper forms and constraints, compiler builds, libm | writing or changing a helper, or a near miss in the SDK range or libm |
 
 Tools: `scripts/matching/regalloc.py` (registers), `sched1.py` (scheduling), `globalalloc.py` (allocation), `try.py` (score and diff),
-`neighborhood.py` (one-edit search): [../contributing/search-tools.md](../contributing/search-tools.md).
+`neighborhood.py` (one-edit search): [search-tools.md](../matching/search-tools.md).

@@ -136,7 +136,7 @@ unsigned int D_002C6794 = 0xffffffff;
 unsigned int D_002C6798 = 0xffffffff;
 
 // data-ok: retail's bytes at 0X2C679C
-unsigned int g_cCdInitBind = 0;
+unsigned int g_cCdInit = 0;
 
 // data-ok: retail's bytes at 0X2C67A0
 unsigned int g_cdFuncCurrent = 0;

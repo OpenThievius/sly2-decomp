@@ -1,8 +1,8 @@
 # Levers: what moves a near miss
 
 Source changes measured to take a near miss closer to retail's bytes, grouped by the round that found them. How a function is judged
-(the score, walls, teams, the rulings that bound which of these are allowed): [matching.md](matching.md). Every lever here still
-obeys AGENTS.md "Plain C++" and [exceptions.md](exceptions.md); the registry of measured levers is `config/matching/levers.tsv`.
+(the score, walls, teams, the rulings that bound which of these are allowed): [matching.md](../contributing/matching.md). Every lever here still
+obeys AGENTS.md "Plain C++" and [exceptions.md](../contributing/exceptions.md); the registry of measured levers is `config/matching/levers.tsv`.
 
 ## What usually fixes a near miss
 
@@ -30,7 +30,7 @@ Seen here (SN GCC 2.95.3 build 1.36, `-O2 -G0`):
   the prologue's save order. 0x23FE78 differed only in `sd s6`/`sd s7` order until `find_fde(limit)` got its real parameter
   (2026-11-12). Read the callee's first instructions for `$a0`-`$a3` before blaming the scheduler.
 - **A store retail puts in a delay slot** must be a plain store: a `volatile` one never fills a slot. Keep the volatile read and write
-  that one store through a plain pointer (`sceDmaReset`, 2026-11-12; the packet-writer lesson in [lessons.md](lessons.md) is the same
+  that one store through a plain pointer (`sceDmaReset`, 2026-11-12; the packet-writer lesson in [lessons.md](../contributing/lessons.md) is the same
   for a read).
 - **SDK range: `sd` saves.** Retail saving with `sd` (not `sq`) means Sony's gcc 2.9; score with `TRY_ASSEMBLER=sony29` when the
   address is not yet in `config/us/sony_gcc29.txt`. `sq` saves in the range mean SN's compiler (0x2325E0 was listed by mistake). Sony's
@@ -61,7 +61,7 @@ Reported by other PS2 decompilations with the same compiler family (Ratchet & Cl
 - `long` is 64 bits and `long long` 128 bits; a `dsll32`/`dsra32` pair is a 64-bit value narrowed to `int`.
 - Compiler diagnostics: `-da`, `-dL`, `-dS`, `-dG` dump the RTL passes.
 
-Reported by OpenThievius (Sly 1, same SN 2.95.3 family, [sly1-decomp](https://github.com/OpenThievius/sly1-decomp) `docs/AGENT_WORKFLOW.md`).
+Reported by OpenThievius (Sly 1, same SN 2.95.3 family, [sly1-decomp](https://github.com/OpenThievius/sly1-decomp) `docs/matching/workflow.md`).
 Each one below was re-checked here on a small control compiled with `compile_unit.py` (2026-11-02); the ones that did not reproduce are listed after:
 
 - **`Pair p = { a, b };` calls `memset`** (and saves two more s-registers around the call); assigning the members one by one does not. Write retail's form: a
@@ -481,7 +481,7 @@ More fixes from 2026-11-20 (waves Z23 to Z27: 8 SDK-range functions and 1 game f
   `lw a2,0(sp)` and the `mtlo/madd/mflo` update (combine forms the madd while `base` is still a register). The slots follow declaration order.
   `for (i = 0; i < n; i++)` loops, not a do/while with a mid-body `index++`, gave retail's counter register (priority, `globalalloc.py`).
 - **`-fmove-all-movables` for a whole file** is listed by its start address in `config/us/move_movables.txt` (`AdvanceLaserBeams`).
-- **Hints for the walls** (untested levers, by class): docs/contributing/wall-hints.md.
+- **Hints for the walls** (untested levers, by class): docs/matching/wall-hints.md.
 - **Walls found with the dump tools** (`sched1.py`, `globalalloc.py`): a load into an asm helper costs 1 in GCC 2.95's scheduler, so a short chain
   loses to a reload chain by 2 (`CloneStepHullGeom`, 7); allocation priority ties and last-block store priorities (`FreeSwPoxa`, `func_0023AAF0`).
 
@@ -587,7 +587,7 @@ asm (check `check_source.py` on the start draft first). The new levers are in `c
 ## Spelling of a global's name: measured, no gain (2026-12-22)
 
 One counterexample since (2026-12-26): PAL's `TitleMenu_OpenLanguageMenu` goes from 4 to 0 by the name of `g_apauseitemLanguage`, allowed for that
-symbol only ([exceptions.md](exceptions.md)).
+symbol only ([exceptions.md](../contributing/exceptions.md)).
 
 gcse hashes a `SYMBOL_REF` by the characters of its name (`gcse.c` `hash_expr_1`,
 `source:recon-compiler gcse.c`), and the bucket order numbers the pseudos it makes, so renaming a global can

@@ -20,9 +20,9 @@ executable only; `make pal` (the end of `make land`) then says whether the same 
 | `docs/` | start at [docs/README.md](docs/README.md) |
 | `work/`, `data/` | your executables, Ghidra projects, dumps, drafts: local only, never committed |
 
-Where to read next: [docs/AGENT_WORKFLOW.md](docs/AGENT_WORKFLOW.md) to match a function from pick to land,
+Where to read next: [docs/matching/workflow.md](docs/matching/workflow.md) to match a function from pick to land,
 [docs/build/building.md](docs/build/building.md) to set up, [docs/contributing/matching.md](docs/contributing/matching.md) for the scorer
-and the rulings, [docs/contributing/levers.md](docs/contributing/levers.md) for near misses,
+and the rulings, [docs/matching/levers.md](docs/matching/levers.md) for near misses,
 [docs/contributing/lessons.md](docs/contributing/lessons.md) before touching the tools.
 
 ## Preservation first, a port second
@@ -103,20 +103,15 @@ Test the macro alone (`#ifdef VERSION_EU`, `#ifndef VERSION_EU`): no `#elif`, no
 
 ## Coordinating work
 
-Reservations live in the pinned *Contributor coordination* issue, a noticeboard (`main` is authoritative):
+There are no function reservations: every counted US function has matched. Before a change that touches many files (a rename, a shared
+type, a sweep), say so in an issue or a draft pull request and read the open ones, so two people do not rewrite the same files.
 
-- **One comment per contributor**, edited in place, listing only your own reservations (modules first, functions where a module is too big).
-  Create it before matching or handing work to agents. Read the others first; someone else's scope is theirs: ask in a comment.
-- **At most 500 unfinished functions per contributor**, across every branch, worktree and agent (local matches and open PRs count).
-- A reservation ends when its functions reach `main` or you release them. Agents check their contributor's allowance before assigning work.
+## Working with several agents
 
-## Which model does what
-
-Sort with `python3 scripts/list_functions.py --status asm --sort size` (nothing is open in US today). **Haiku** up to 400 bytes, many workers at once. **Sonnet** 401 to
-1,000 bytes, Haiku's give-ups and near misses (one function per worker, the earlier attempt and its diff as the start). **Opus** over 1,000
-bytes, complex functions, and leading (landing, full build, reports). Workers stop at the bound, write only in their own scratch folder, never
-share a function (contiguous ones go to one worker), and never edit `src/`; only the lead lands. Every brief states these rules and the bound
-([docs/contributing/matching.md](docs/contributing/matching.md) "Teams of workers").
+Workers write only in their own scratch folder, never share a file or function, and never edit `src/`; only the lead installs their
+work and runs the full build. Every brief states these rules, the matching rules and a bound on attempts. For matching work, the model
+tiers and the wave protocol are in [docs/matching/workflow.md](docs/matching/workflow.md) and
+[docs/contributing/matching.md](docs/contributing/matching.md) "Teams of workers".
 
 ## Rules
 

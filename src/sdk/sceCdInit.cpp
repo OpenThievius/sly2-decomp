@@ -26,7 +26,7 @@ extern s32 D_002C678C;
 extern volatile s32 D_002C6790; // volatile-ok: bind state of a command client, written by every thread that sends it
 extern s32 D_002C6794;
 extern s32 D_002C6798;
-extern s32 g_cCdInitBind;
+extern s32 g_cCdInit;
 extern s32 D_002C7940[4];
 extern SifRpcClient g_clientdataCdInit;
 extern s32 B_00450540;
@@ -60,12 +60,12 @@ s32 sceCdInit(s32 mode)
     D_002C6798 = -1;
     D_002C6788 = -1;
     D_002C6778 = 0;
-    g_cCdInitBind++;
+    g_cCdInit++;
     for (;;) {
         error = sceSifBindRpc(&g_clientdataCdInit, 0x80000592, 0);
         if (error < 0) {
             if (D_002C6750 > 0)
-                func_00236960("Libcdvd bind err %d CD_Init %d\n", error, g_cCdInitBind);
+                func_00236960("Libcdvd bind err %d CD_Init %d\n", error, g_cCdInit);
             spinCount = 0x100000;
             while (spinCount--)
                 ;

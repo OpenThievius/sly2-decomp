@@ -64,46 +64,36 @@ struct CREFWORDS {
         f32 g;
     };
 };
-extern "C" CRef *RefEnsureOption__FP5BASICiP4CRef(CRef *, BASIC *, int, CRef *);
+extern "C" CRef RefEnsureOption__FP5BASICiP4CRef(BASIC *, int, CRef *);
 
 extern "C" void CRef_Destruct(CRef *pref);
 
 extern "C" void EnsureOptionBool(int object, int oid, int value) {
     CREFWORDS option;
-    char ref[0x10];
 
     option.tagk = TAGK_Bool;
     option.n = value != 0;
-    RefEnsureOption__FP5BASICiP4CRef((CRef *)ref, (BASIC *)object, oid, (CRef *)&option);
-    CRef_Destruct((CRef *)ref);
+    RefEnsureOption__FP5BASICiP4CRef((BASIC *)object, oid, (CRef *)&option);
     CRef_Destruct((CRef *)&option);
 }
 
 extern "C" void CRef_Destruct_132C20(void *ref);
 
-extern "C" void *RefEnsureOption__FP5BASICiP4CRef_132C20(void *ref, void *basic, s32 oid, CREFWORDS *args);
-
 extern "C" void EnsureOptionInt(void *object, s32 oid, s32 value) {
     CREFWORDS args;
-    char ref[0x10];
 
     args.tagk = TAGK_S32;
     args.n = value;
-    RefEnsureOption__FP5BASICiP4CRef_132C20(ref, object, oid, &args);
-    CRef_Destruct_132C20(ref);
+    RefEnsureOption__FP5BASICiP4CRef((BASIC *)object, oid, (CRef *)&args);
     CRef_Destruct_132C20(&args);
 }
 
-extern "C" void *RefEnsureOption__FP5BASICiP4CRef_132C78(void *, char *, int, void *);
-
 extern "C" void EnsureOptionFloat(char *object, int oid, float value) {
     CREFWORDS option;
-    char ref[0x10];
 
     option.tagk = TAGK_F32;
     option.g = value;
-    RefEnsureOption__FP5BASICiP4CRef_132C78(ref, object, oid, &option);
-    CRef_Destruct((CRef *)ref);
+    RefEnsureOption__FP5BASICiP4CRef((BASIC *)object, oid, (CRef *)&option);
     CRef_Destruct((CRef *)&option);
 }
 
@@ -111,15 +101,11 @@ extern "C" CRef *ConstructScriptValueQuadratic(CRef *self, struct CLQ *quadratic
 
 extern "C" void CRef_Destruct_132CC8(s8 *);
 
-extern "C" s8 *RefEnsureOption__FP5BASICiP4CRef_132CC8(s8 *, BASIC *, s32, s8 *);
-
 extern "C" void EnsureOptionClq(BASIC *object, s32 oid, struct CLQ *value) {
     s8 option[0x10] __attribute__((aligned(16)));
-    s8 ref[0x10] __attribute__((aligned(16)));
 
     ConstructScriptValueQuadratic((CRef *)option, value);
-    RefEnsureOption__FP5BASICiP4CRef_132CC8(ref, object, oid, option);
-    CRef_Destruct_132CC8(ref);
+    RefEnsureOption__FP5BASICiP4CRef((BASIC *)object, oid, (CRef *)option);
     CRef_Destruct_132CC8(option);
 }
 
@@ -127,27 +113,19 @@ extern "C" CRef *ConstructScriptValuePair(CRef *self, LM *range);
 
 extern "C" void CRef_Destruct_132D28(s8 *);
 
-extern "C" s8 *RefEnsureOption__FP5BASICiP4CRef_132D28(s8 *, s32, s32, s8 *);
-
 extern "C" void EnsureOptionLm(s32 object, s32 oid, s32 value) {
     s8 option[0x10];
-    s8 ref[0x10];
 
     ConstructScriptValuePair((CRef *)option, (LM *)value);
-    RefEnsureOption__FP5BASICiP4CRef_132D28(ref, object, oid, option);
-    CRef_Destruct_132D28(ref);
+    RefEnsureOption__FP5BASICiP4CRef((BASIC *)object, oid, (CRef *)option);
     CRef_Destruct_132D28(option);
 }
 
-extern "C" void *RefEnsureOption__FP5BASICiP4CRef_132D88(void *, void *, int, CREFWORDS *);
-
 extern "C" void EnsureOptionInt_132d88(void *object, int oid, int value) {
     CREFWORDS option;
-    CREFWORDS ref;
     option.tagk = TAGK_S32;
     option.n = value;
-    RefEnsureOption__FP5BASICiP4CRef_132D88(&ref, object, oid, &option);
-    CRef_Destruct((CRef *)&ref);
+    RefEnsureOption__FP5BASICiP4CRef((BASIC *)object, oid, (CRef *)&option);
     CRef_Destruct((CRef *)&option);
 }
 
@@ -155,29 +133,21 @@ extern "C" CRef *ConstructScriptValueVectorByValue(CRef *self, QW vector);
 
 extern "C" void CRef_Destruct_132DE0(s8 *);
 
-extern "C" s8 *RefEnsureOption__FP5BASICiP4CRef_132DE0(s8 *, s32, s32, s8 *);
-
 extern "C" void EnsureOptionVector(s32 object, s32 oid, s128 value) {
     s8 option[0x10] __attribute__((aligned(16)));
-    s8 ref[0x10] __attribute__((aligned(16)));
 
     ConstructScriptValueVectorByValue((CRef *)option, value);
-    RefEnsureOption__FP5BASICiP4CRef_132DE0(ref, object, oid, option);
-    CRef_Destruct_132DE0(ref);
+    RefEnsureOption__FP5BASICiP4CRef((BASIC *)object, oid, (CRef *)option);
     CRef_Destruct_132DE0(option);
 }
 
 extern "C" CRef *ConstructScriptValueObject(CRef *self, BASIC *object);
 
-extern "C" void *RefEnsureOption__FP5BASICiP4CRef_132E40(void *, int, int, void *);
-
 extern "C" void func_00132E40(int object, int oid) {
     char option[0x10];
-    char ref[0x10];
 
     ConstructScriptValueObject((CRef *)option, 0);
-    RefEnsureOption__FP5BASICiP4CRef_132E40(ref, object, oid, option);
-    CRef_Destruct((CRef *)ref);
+    RefEnsureOption__FP5BASICiP4CRef((BASIC *)object, oid, (CRef *)option);
     CRef_Destruct((CRef *)option);
 }
 
@@ -327,7 +297,7 @@ extern "C" int RO_0027A1D8[];
 extern "C" int RO_0027A10C[];
 
 
-extern "C" CRef *RefSetArgListFromPvs(CRef *prefResult, int cpv, const int *aotyp, void **apv);
+extern "C" CRef RefSetArgListFromPvs(int cpv, const int *aotyp, void **apv);
 
 extern "C" CPair **BuildScriptCall_1331F8(CPair **, void *, unsigned, CREFWORDS *);
 
@@ -342,10 +312,9 @@ extern "C" void PostScriptMessage(CFrame **pobject, unsigned oid, s32 fQueue, in
         return;
     if (pframe->PrefFindBinding(oid, 1) == 0)
         return;
-    CREFWORDS refArgs;
-    RefSetArgListFromPvs((CRef *)&refArgs, cArg, &RO_0027A10C[RO_0027A1D8[oid]], (void **)pvArgs);
+    CRef refArgs = RefSetArgListFromPvs(cArg, &RO_0027A10C[RO_0027A1D8[oid]], (void **)pvArgs);
     CPair *ppairCall;
-    BuildScriptCall_1331F8(&ppairCall, pobject, oid, &refArgs);
+    BuildScriptCall_1331F8(&ppairCall, pobject, oid, (CREFWORDS *)&refArgs);
     if (fQueue != 0)
         AddSwTimedCall_1331F8(g_2dded0.t, &g_sw_1331F8, pobject, ppairCall);
     else
@@ -359,7 +328,6 @@ extern "C" void PostScriptMessage(CFrame **pobject, unsigned oid, s32 fQueue, in
             FreeSlotheapPv(&g_slotheapPair, ppair);
         }
     }
-    CRef_Destruct_1331F8(&refArgs);
 }
 
 extern "C" void EnableLasen__FP5LASEN5SENSM(LO *plo)

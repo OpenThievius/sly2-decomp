@@ -126,7 +126,7 @@ static inline void ClearVectorXyz(QW *pqw)
     pv->x = 0.0f;
 }
 
-static inline void LatchJtcsObject(SLY *psly)
+static inline void RememberJtLaunchObject(SLY *psly)
 {
     switch (psly->jts) {
     case 3:
@@ -381,7 +381,7 @@ extern "C" void SetJtState(SLY *psly, int jtsNew, int jtbsNew)
         }
     } else {
         if (jtsNew == 2) {
-            LatchJtcsObject(psly);
+            RememberJtLaunchObject(psly);
         }
 
         LeaveJtState(psly, jtsNew, jtbsNew);

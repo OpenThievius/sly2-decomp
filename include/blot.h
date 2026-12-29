@@ -105,7 +105,7 @@ struct JOBBLOT : BLOT {
     /* 0x194 */ s32 ctaskRequired;      /* JobBlot_AddRequiredJob, JobBlot_PostLoad, JobBlot_Update */
     /* 0x198 */ TASKSLOT ataskRequired[16];
 };
-SLY2_SIZE_CHECK(JOBBLOT, 0x218); /* func_00112C90 allocates 0x220, the size rounded up to 16 */
+SLY2_SIZE_CHECK(JOBBLOT, 0x218); /* NewJobBlot allocates 0x220, the size rounded up to 16 */
 SLY2_OFFSET_CHECK(JOBBLOT, ctaskRequired, 0x194);
 
 /* the restart prompt's blot */

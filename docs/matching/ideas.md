@@ -5,8 +5,8 @@ difference.
 
 Things to try that come from the Sly 1 decomp's compiler notes and our own findings, written for our near misses. Each is a hypothesis, not a
 result: measure it (`scripts/matching/try.py`, `classify_diffs.py`, `regalloc.py`, `sched1.py`, `globalalloc.py`), then tick it, strike it, or
-move what you learned into [contributing/lessons.md](contributing/lessons.md). Mechanisms are in [toolchain/](toolchain/README.md); rules that limit
-a lever are in [AGENTS.md](../AGENTS.md). Format: `- [ ] **Title**: what to try; which near miss it fits; how to measure`. Add the date and the
+move what you learned into [contributing/lessons.md](../contributing/lessons.md). Mechanisms are in [toolchain/](../toolchain/README.md); rules that limit
+a lever are in [AGENTS.md](../../AGENTS.md). Format: `- [ ] **Title**: what to try; which near miss it fits; how to measure`. Add the date and the
 result when you close one. A zero from a search tool is a lead, not a match: read the diff (a search once kept a `commute` edit that changed the
 polynomial's meaning).
 
@@ -16,7 +16,7 @@ polynomial's meaning).
   `mutate.py` (list what is new: named-constant, repeat-expression, param-order, callee-return, reuse-variable, test-in-each-arm, case-order,
   chained-assignment, struct-store), port only those; `sitesearch.py` inserts candidate statements at one site and is new to us. Measure on the 106
   near misses of score 5-16: how many each finds that `neighborhood.py` did not. **Result (2026-11-28):** `scripts/matching/tsearch.py`, `sitesearch.py`,
-  `meaning_rewrites.py` (18 rewrites) and `source_tree.py`, new code (docs/contributing/search-tools.md has the inventory, what was left out and the pilot). Only 4
+  `meaning_rewrites.py` (18 rewrites) and `source_tree.py`, new code (docs/matching/search-tools.md has the inventory, what was left out and the pilot). Only 4
   unwalled game-range near misses score 5-16, so the pilot took all 26 unwalled ones up to 100 plus the 24 game-range tie walls of score 8 or less: at 300 candidates
   each, tsearch/sitesearch beat neighborhood.py on 6 functions (StoreAudioModeInSave 9 to 0 by a `const` pointer local, not landed yet), neighborhood.py won more words
   (93 against 67) but six of its 14 wins changed the meaning; no tool moved a tie wall.
@@ -31,7 +31,7 @@ polynomial's meaning).
   meaning-changing neighbourhood wins of 14, listed in search-tools.md. `mutate.py`'s commute, flip_comparison, toggle_cast and swap_adjacent are still unchecked.) `neighborhood.py` and `mutate.py` rewrote an asinf polynomial (`commute`) and moved a store past its
   use in fmodf (`swap_adjacent`) and still scored better: add a cheap equivalence check (compare the dumps' RTL after cse for the same inputs, or
   refuse reorderings across a read of the same variable) or at least print each winning edit for review.
-- [ ] **Ask for rulings** (listed in [toolchain/vu0-mmi-and-builds.md](toolchain/vu0-mmi-and-builds.md) section 3): register-variable `"j"` inputs for
+- [ ] **Ask for rulings** (listed in [toolchain/vu0-mmi-and-builds.md](../toolchain/vu0-mmi-and-builds.md) section 3): register-variable `"j"` inputs for
   fixed-register `vcallms` interfaces; multi-instruction non-volatile helpers with an output; a volatile `mfc0` helper.
 - [ ] **Open libm and fmodf.** `__ieee754_fmodf` is at 1 word (`bnez` against `bgtz` in the loop test; `while (n--)` and `n-- != 0` give a top-tested
   loop, `n-- > 0` the right shape): read the loop dump (`-dL`) for why the first two convert; `__ieee754_powf` (0x248038, 2,176 bytes) has no draft.
@@ -132,7 +132,7 @@ polynomial's meaning).
 
 ## 1. Scheduling
 
-Mechanisms: [scheduling.md](toolchain/scheduling.md).
+Mechanisms: [scheduling.md](../toolchain/scheduling.md).
 
 Near-miss names below are in nonmatching/MANIFEST.tsv at the score shown; diff kind NOT checked, classify first. Source: docs/toolchain/scheduling.md.
 
@@ -150,7 +150,7 @@ Near-miss names below are in nonmatching/MANIFEST.tsv at the score shown; diff k
 
 ## 2. Aliasing and memory order
 
-Mechanisms: [alias-and-memory.md](toolchain/alias-and-memory.md).
+Mechanisms: [alias-and-memory.md](../toolchain/alias-and-memory.md).
 Scores below are from nonmatching/MANIFEST.tsv; symptoms of each function NOT verified (run classify_diffs.py first). Commands run from repo root with `.venv/bin/python`.
 
 - [ ] **Flag-flip rewrite for mutate/neighborhood**: add rewrites that change a memory access's alias flag without changing meaning: `p->f` <-> `*(T *)((u8 *)p + off)`, global `D` <-> `D[0]`, global scalar <-> member of a struct at the same address (extern only). Fits near misses whose diff is the same words in a different order around a store (load above vs below). Measure: add to scripts/matching/mutate.py, `scripts/matching/neighborhood.py --batch` on score 1-4 sources. Signal: score drops on order-only diffs; count how many of the 31 score 1-4 entries move.
@@ -168,7 +168,7 @@ Scores below are from nonmatching/MANIFEST.tsv; symptoms of each function NOT ve
 
 ## 3. Loops and hoisting
 
-Mechanisms: [loops.md](toolchain/loops.md).
+Mechanisms: [loops.md](../toolchain/loops.md).
 
 Scores below were read from nonmatching/MANIFEST.tsv; symptoms (hoisted constants, register sets) are NOT verified for any function. Check the diff in work/matching/diffs/<ADDRESS>.txt first.
 
@@ -186,7 +186,7 @@ Scores below were read from nonmatching/MANIFEST.tsv; symptoms (hoisted constant
 
 ## 4. CSE, PRE and the early %hi
 
-Mechanisms: [cse-and-pre.md](toolchain/cse-and-pre.md).
+Mechanisms: [cse-and-pre.md](../toolchain/cse-and-pre.md).
 
 Measure with: `.venv/bin/python scripts/matching/try.py <draft>` (score N), then `scripts/matching/regalloc.py` / `classify_diffs.py` for the diff shape. Dumps (`-dG -dl -dg -da`) only through compile_unit.py's path, never a hand compile. Every landing form must pass AGENTS.md first.
 
@@ -222,7 +222,7 @@ Measure with: `.venv/bin/python scripts/matching/try.py <draft>` (score N), then
 
 ## 5. Stack, reload and allocation
 
-Mechanisms: [stack-reload-allocation.md](toolchain/stack-reload-allocation.md).
+Mechanisms: [stack-reload-allocation.md](../toolchain/stack-reload-allocation.md).
 
 No Sly 2 function is named: none was checked against MANIFEST.tsv. Pick candidates by diff symptom.
 
@@ -239,7 +239,7 @@ No Sly 2 function is named: none was checked against MANIFEST.tsv. Pick candidat
 
 ## 6. VU0, MMI and builds
 
-Mechanisms: [vu0-mmi-and-builds.md](toolchain/vu0-mmi-and-builds.md).
+Mechanisms: [vu0-mmi-and-builds.md](../toolchain/vu0-mmi-and-builds.md).
 
 Scores are from nonmatching/MANIFEST.tsv; kinds from config/us/inline_functions.tsv (all listed names are in it unless stated). Measure with `.venv/bin/python scripts/matching/try.py <source>` (score N) and `scripts/matching/regalloc.py` for register diffs; after any shared-header change rebuild every user (`make unit UNIT=<module> PROGRESS=0`, then `make elf PROGRESS=0` for the byte gate) and compare scores before and after. Nothing here was run.
 
@@ -273,7 +273,7 @@ not "the idea is wrong". Reports and variants: `work/scratch/c9/ideas/S1..S6`, `
   2026-11-15), `ReadCop0Status` (no user in game code), "46 near misses" in the classification item (38 by a fresh measure).
 - **Still open:** the tie-wall mechanism table (docs: config/matching/function_status.tsv evidence columns), `flag_sweep.py` over the 44 near misses,
   `0x1BDA00` as a per-file movables decision, the `const` pointer lever on the hi-only class (the one reached 0 only with a padded local type).
-- **Tools:** `tsearch.py` and `sitesearch.py` (docs/contributing/search-tools.md). A batch over the 27 searchable unwalled near misses
+- **Tools:** `tsearch.py` and `sitesearch.py` (docs/matching/search-tools.md). A batch over the 27 searchable unwalled near misses
   improved 14 (best: `0x221A18` 34 to 15, `0x217058` 45 to 27) and reached no valid 0; the tie walls did not move.
 - **2026-11-29, `0x172798` (FAddSearchCand), one function studied slowly:** no lever, a mechanism (docs/toolchain/scheduling.md section 8). The load order before sched1 sets both the issue order (LUID tie) and the VU registers (first-born load gets vf1); retail has them the other way. 12 forms, no change to a shared helper separates the two. The recorded cause of `0x1467A0` was wrong (its difference is a GPR chosen by reload, not the VU load order); walls.tsv corrected. Lead for the next function of the class: a long-lived asm output pseudo tied to one input in local-alloc (the only case where the first-born load got vf2).
 - **2026-11-29, `0x224380` and `0x1467A0`, one class studied (c11 worker, not one tie class):** both stay walled, two independent mechanisms.
@@ -333,5 +333,5 @@ not "the idea is wrong". Reports and variants: `work/scratch/c9/ideas/S1..S6`, `
   show retail sharing or overwriting temporary slots). Walls rows for 28 near and far misses. The classifier cap of 200 held: the rate is size-dependent, so a wave on this class needs a helper study first.
 - **2026-11-29, study c17 (the VectorHolder family, 1 to 3, and stack slots, 4; one zero, 0x1375D0, with the uncommitted `VectorHolderLoadWord`):** class 1 (a loaded word never sharing its address register: 0x20BB58, 0x1C3A08) is a local-alloc lifetime rule (the word is a block-local pseudo, born where the address dies; sched2's widened lifetimes make them conflict), so it needs a global pseudo, not a helper.
   Class 2 (a quadword from `lw` stored with `sq` from the GPR) is `VectorHolderLoadWord(const u32 *)`, one `lw` with a `"=*r"` output (the `LaneXMoved` trick: it hides the GPR letter from regclass, so reload emits retail's `lw`/`sq` home sequence): 0x1375D0 16 to 4 (to 0 with the slot lever), 0x1457A8 72 to 70; all 44 controls identical; the maintainer has not ruled on a helper that emits a bare `lw`.
-  Class 3 (`VectorHolderFromQuad`) helps one function and makes three others worse: rejected. Class 4 is a mechanism, written up in docs/contributing/levers.md "Reading retail's stack frame into source": temp slots, `assign_temp` for non-register locals in declaration order, late slots for address-taken `QW`/scalars, one temp level per full-expression.
+  Class 3 (`VectorHolderFromQuad`) helps one function and makes three others worse: rejected. Class 4 is a mechanism, written up in docs/matching/levers.md "Reading retail's stack frame into source": temp slots, `assign_temp` for non-register locals in declaration order, late slots for address-taken `QW`/scalars, one temp level per full-expression.
   Levers: `VECTORQW vecRoot` for `QW vecRoot` (0x1375D0), an inline allocator that owns its `ALLOCREQ` (ApplyDzg 32 to 18, OriginateParticles 25 with no union), the rotations as expression temporaries (RenderSmack 48 to 16), `original` at function scope with `rot` declared after `copy` (CreateStuck 51 to 38). `ALLOCREQ` stays 8 bytes.

@@ -8,8 +8,15 @@
 
 extern "C" MATRIX3Q InverseOf(const MATRIX3Q &mat) asm("InvertMatrix3");
 
-extern "C" MATRIX3 *ConvertXfMat(MATRIX3 *pmatConverted, XF *pxfFrom, XF *pxfTo, const MATRIX3Q *pmat)
+#ifdef __mips__
+extern "C" MATRIX3Q ConvertXfMat(XF *pxfFrom, XF *pxfTo, const MATRIX3Q *pmat) return matResult;
 {
+#else
+extern "C" MATRIX3Q ConvertXfMat(XF *pxfFrom, XF *pxfTo, const MATRIX3Q *pmat)
+{
+    MATRIX3Q matResult;
+#endif
+    MATRIX3Q *pmatConverted = &matResult;
     if (pxfFrom) {
         if (pxfTo) {
             MATRIX3Q product = TransformRows3(*pmat, TransformRows3(*(const MATRIX3Q *)&pxfFrom->matWorld, InverseOf(*(const MATRIX3Q *)&pxfTo->matWorld)));
@@ -24,5 +31,7 @@ extern "C" MATRIX3 *ConvertXfMat(MATRIX3 *pmatConverted, XF *pxfFrom, XF *pxfTo,
     } else {
         memcpy(pmatConverted, pmat, sizeof(MATRIX3));
     }
-    return pmatConverted;
+#ifndef __mips__
+    return matResult;
+#endif
 }

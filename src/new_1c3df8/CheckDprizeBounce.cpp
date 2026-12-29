@@ -17,7 +17,7 @@ s128 PosLoWorld(LO *plo);
 int FFilterDprizeObjects(void *, GEOM *);
 void bevy_camera_follow_push_out(SW *, QW, QW, int (*)(void *, GEOM *), void *, int *, GEOM ***);
 struct BSP;
-int CsbiIntersectSphereBsp__FP6VECTORfiP3BSPT3P4GEOMiP3SBI(QW posCenter, float radius, GEOM *pgeom, int cbspMax, int cbspPruned, BSP *abspPruned, int csbiMax, SBI *asbi);
+int CsbiIntersectSphereBsp(QW posCenter, float radius, GEOM *pgeom, BSP *pbspMax, int cbspPruned, BSP *abspPruned, int csbiMax, SBI *asbi);
 float SplitVectorAlongAxis(QW, QW, QW *, QW *);
 extern SW g_sw;
 extern QW RO_002A2DE0;
@@ -74,7 +74,7 @@ extern "C" void CheckDprizeBounce(DPRIZE *pdprize)
                 }
             }
         } else if (pgeom->bsp.absp != 0) {
-            int csbi = CsbiIntersectSphereBsp__FP6VECTORfiP3BSPT3P4GEOMiP3SBI(PosLoWorld(pdprize), pdprize->field_0x1D8, pgeom, 0x7FFFFFFF, 0, 0, 8, asbi);
+            int csbi = CsbiIntersectSphereBsp(PosLoWorld(pdprize), pdprize->field_0x1D8, pgeom, (BSP *)0x7FFFFFFF, 0, 0, 8, asbi);
             for (int isbi = 0; isbi < csbi; isbi++) {
                 SBI *psbi = &asbi[isbi];
                 float depth = LaneXMoved(DotProductSharingOnes(psbi->pos, psbi->normal)) - ((VECTOR *)&psbi->normal)->w;

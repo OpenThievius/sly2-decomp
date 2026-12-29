@@ -559,8 +559,8 @@ us_address	name	other_address	pair	score	addresses
 0x112BB0	NewGuardRespawner	0X112BB0	same	0	ok
 0x112BE8	NewBlot	0X112BE8	same	0	ok
 0x112C10	NewPromptBlot	0X112C10	same	0	ok
-0x112C50	NewJobBlot	0X112C50	same	0	ok
-0x112C90	func_00112C90	0X112C90	same	0	ok
+0x112C50	func_00112C50	0X112C50	same	0	ok
+0x112C90	NewJobBlot	0X112C90	same	0	ok
 0x112CD0	func_00112CD0	0X112CD0	same	0	ok
 0x112CF8	NewEpsel	0X112CF8	same	0	ok
 0x112D38	NewJob	0X112D38	same	0	ok
@@ -749,8 +749,8 @@ us_address	name	other_address	pair	score	addresses
 0x1141E0	PclassinfoGuardRespawner	0X1141E0	gap	0	ok
 0x1141F0	PclassinfoBlot	0X1141F0	gap	0	ok
 0x114200	PclassinfoPromptBlot	0X114200	gap	0	ok
-0x114210	PclassinfoJobBlot	0X114210	gap	0	ok
-0x114220	func_00114220	0X114220	gap	0	ok
+0x114210	func_00114210	0X114210	gap	0	ok
+0x114220	PclassinfoJobBlot	0X114220	gap	0	ok
 0x114230	func_00114230	0X114230	gap	0	ok
 0x114240	PclassinfoEpsel	0X114240	gap	0	ok
 0x114250	PclassinfoJob	0X114250	gap	0	ok
@@ -3046,7 +3046,7 @@ us_address	name	other_address	pair	score	addresses
 0x18DF58	SetJtRideOffset	0X18DEE0	gap	0	ok
 0x18DF60	UpdateJtRide	0X18DEE8	same	0	ok
 0x18E1E0	func_0018E1E0	0X18E168	same	0	ok
-0x18E330	UpdateAllGuardLightStates	0X18E2B8	same	0	ok
+0x18E330	UpdateAllGuardPrizeStates	0X18E2B8	same	0	ok
 0x18E3A0	OnSlyPoActive	0X18E328	gap	0	ok
 0x18E3E8	func_0018E3E8	0X18E370	same	0	ok
 0x18E520	StaticInitSly_thunk	0X18E4A8	same	0	ok
@@ -3375,7 +3375,7 @@ us_address	name	other_address	pair	score	addresses
 0x1A87F0	MarkSoEmbeddedContacts	0X1A88E8	same	0	ok
 0x1A8B50	MarkSoContactsBspBsp	0X1A8C48	same	0	ok
 0x1A9108	bevy_physics_sphere_1a9108	0X1A9200	same	0	ok
-0x1A93C8	CsbiIntersectSphereBsp__FP6VECTORfiP3BSPT3P4GEOMiP3SBI	0X1A94C0	same	0	ok
+0x1A93C8	CsbiIntersectSphereBsp	0X1A94C0	same	0	ok
 0x1A9B28	MarkSoContactsSphereBsp	0X1A9C20	same	0	ok
 0x1A9C40	MarkSoContactsSphereSphere	0X1A9D38	same	0	ok
 0x1A9D38	MarkSoContactsSweptPoints	0X1A9E30	same	0	ok
@@ -3835,7 +3835,7 @@ us_address	name	other_address	pair	score	addresses
 0x1C3420	RemoveCrv	0X1C3688	same	0	ok
 0x1C3458	PostCrvLoad	0X1C36C0	same	0	ok
 0x1C34B8	ClonePipe	0X1C3720	same	0	ok
-0x1C3500	GetJtPipeGoalMat__FP2JTP4PIPEfP7MATRIX3	0X1C3768	same	0	ok
+0x1C3500	GetJtPipeGoalMat	0X1C3768	same	0	ok
 0x1C3958	FindPipeClosestS	0X1C3BC0	same	0	ok
 0x1C3A08	GetPipeFrontPos	0X1C3C70	same	0	ok
 0x1C3A88	ChoosePipeRandomPos	0X1C3CF0	same	0	ok
@@ -5035,7 +5035,7 @@ us_address	name	other_address	pair	score	addresses
 0x202D38	bevy_ui_binoc_recon_202d38	0X2034F8	same	0	ok
 0x203568	func_00203568	0X203D28	same	0	ok
 0x2035A8	LoadReconFromBrx	0X203D68	same	0	ok
-0x203638	OnStepguardAdd__FP9STEPGUARD	0X203DF8	same	0	ok
+0x203638	OnReconAdd	0X203DF8	same	0	ok
 0x203670	HandleReconMessage	0X203E30	same	0	ok
 0x2036E8	SetReconTargetDone	0X203EA8	same	0	ok
 0x203758	FReconTargetDone	0X203F18	same	0	ok
@@ -5386,7 +5386,7 @@ us_address	name	other_address	pair	score	addresses
 0x211CA8	PromptBlot_Show	0X212478	same	0	ok
 0x211D08	PromptBlot_Init	0X2124D8	same	0	ok
 0x211D38	bevy_jobs_restart_current	0X212508	same	0	ok
-0x211E40	JobBlot_Init	0X212610	same	0	ok
+0x211E40	func_00211E40	0X212610	same	0	ok
 0x211E70	JobBlot_AddOptionalJob	0X212640	identical	0	ok
 0x211E98	JobBlot_AddRequiredJob	0X212668	identical	0	ok
 0x211EC0	JobBlot_PostLoad	0X212690	same	0	ok

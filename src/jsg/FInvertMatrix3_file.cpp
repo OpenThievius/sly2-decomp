@@ -72,8 +72,15 @@ extern "C" MATRIX3 LoadRotateMatrix(QW vec) return matResult;
     }
 }
 
-extern "C" MATRIX3 *LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(MATRIX3 *pmatResult, QW eul)
+#ifdef __mips__
+extern "C" MATRIX3Q LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(QW eul) return matResult;
 {
+#else
+extern "C" MATRIX3Q LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(QW eul)
+{
+    MATRIX3Q matResult;
+#endif
+    MATRIX3 *pmatResult = (MATRIX3 *)&matResult;
     float sinX, cosX, sinY, cosY, cosZ, sinZ;
     ComputeSinCos(LaneX(eul), &sinX, &cosX);
     ComputeSinCos(LaneYInGeneralRegister(eul), &sinY, &cosY);
@@ -87,7 +94,9 @@ extern "C" MATRIX3 *LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(MATRIX3 *pmatResul
     pmatResult->mat[2][1] = cosX * sinY * sinZ - sinX * cosZ;
     pmatResult->mat[0][2] = -sinY;
     pmatResult->mat[2][2] = cosX * cosY;
-    return pmatResult;
+#ifndef __mips__
+    return matResult;
+#endif
 }
 
 extern "C" const QW g_2a2dc0;
@@ -363,8 +372,15 @@ extern "C" s32 TransposeMatrix4(s32 dest, s32 source) {
     return dest;
 }
 
-extern "C" MATRIX4 *LoadMatrixFromPosRotScale(MATRIX4 *out, QW pos, QW *rot, float *scale)
+#ifdef __mips__
+extern "C" MATRIX4 LoadMatrixFromPosRotScale(QW pos, QW *rot, float *scale) return matResult;
 {
+#else
+extern "C" MATRIX4 LoadMatrixFromPosRotScale(QW pos, QW *rot, float *scale)
+{
+    MATRIX4 matResult;
+#endif
+    MATRIX4 *out = &matResult;
     VectorHolder scaleX = VectorHolderFromMemory(scale[0]);
     out->row[0] = VectorScaleX(rot[0], scaleX.m_q);
     VectorHolder scaleY = VectorHolderFromMemory(scale[1]);
@@ -378,7 +394,9 @@ extern "C" MATRIX4 *LoadMatrixFromPosRotScale(MATRIX4 *out, QW pos, QW *rot, flo
     out->mat[1][3] = axisW;
     out->mat[0][3] = axisW;
     out->mat[3][3] = posW;
-    return out;
+#ifndef __mips__
+    return matResult;
+#endif
 }
 
 extern "C" MATRIX4 func_0011C288(QW pos, const MATRIX3Q *prot, float scale) return matResult;

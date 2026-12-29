@@ -6,7 +6,7 @@ char *func_00233638(char *, const char *, int);
 void SignalMemcardEnd(void *);
 int sceSifCallRpc(void *, int, int, void *, int, void *, int, void *, void *);
 extern MCCLIENT g_clientdataMc;
-extern MCCOMMAND g_mcgetdirrequest;
+extern MCCOMMAND g_mcnamerequest;
 extern int g_abMcReply[];
 extern int g_mcFunctionCurrent;
 extern int g_idSemaMc;
@@ -21,11 +21,11 @@ int sceMcGetEntSpace(int port, int slot, const char *name) {
         SignalSema(g_idSemaMc);
         return -0xD2;
     }
-    g_mcgetdirrequest.port = port;
-    g_mcgetdirrequest.slot = slot;
-    func_00233638(g_mcgetdirrequest.name, name, 0x3FF);
-    g_mcgetdirrequest.name[0x3FF] = 0;
-    if (sceSifCallRpc(&g_clientdataMc, 0x12, 1, &g_mcgetdirrequest, 0x414, g_abMcReply, 4, (void *)SignalMemcardEnd, 0) != 0) {
+    g_mcnamerequest.port = port;
+    g_mcnamerequest.slot = slot;
+    func_00233638(g_mcnamerequest.name, name, 0x3FF);
+    g_mcnamerequest.name[0x3FF] = 0;
+    if (sceSifCallRpc(&g_clientdataMc, 0x12, 1, &g_mcnamerequest, 0x414, g_abMcReply, 4, (void *)SignalMemcardEnd, 0) != 0) {
         SignalSema(g_idSemaMc);
         return -0x5B;
     }

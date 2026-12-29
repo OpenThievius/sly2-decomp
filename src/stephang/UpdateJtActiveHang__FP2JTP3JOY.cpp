@@ -46,7 +46,7 @@ extern float g_radSwingJtHangMax;
 extern float g_svtJtHangAsegMax;
 }
 
-extern "C" void UpdateJtActiveHang__FP2JTP3JOY(SLY *psly, JOY *)
+extern "C" void UpdateJtActiveHang__FP2JTP3JOY(SLY *psly)
 {
     VECTOR posJtcs; /* stored and never read */
     VECTOR dirHang;

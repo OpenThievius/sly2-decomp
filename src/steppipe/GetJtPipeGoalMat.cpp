@@ -44,7 +44,7 @@ static inline float Normalize(VECTOR *pvec)
 
 /* the frame of a rider at s along a pipe: z along the pipe (against it unless fReverse), y toward the pipe's up vector turned with the pipe from
    its start. Where the pipe runs nearly against its start direction (cosine under -0.9), a place 20, 40, ... to either side along it is used to turn it. */
-extern "C" void GetJtPipeGoalMat__FP2JTP4PIPEfP7MATRIX3(PIPE *ppipe, float s, int fReverse, MATRIX3Q *pmat)
+extern "C" void GetJtPipeGoalMat(PIPE *ppipe, float s, int fReverse, MATRIX3Q *pmat)
 {
     MATRIX3Q mat;
     VECTOR dirStart;

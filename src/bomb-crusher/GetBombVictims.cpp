@@ -19,7 +19,7 @@ void *AllocateBackMemory(ALLOCREQ *);
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 struct BSP;
-int CsbiIntersectSphereBsp__FP6VECTORfiP3BSPT3P4GEOMiP3SBI(QW posCenter, float radius, GEOM *pgeom, int cbspMax, int cbspPruned, BSP *abspPruned, int csbiMax, SBI *asbi);
+int CsbiIntersectSphereBsp(QW posCenter, float radius, GEOM *pgeom, BSP *pbspMax, int cbspPruned, BSP *abspPruned, int csbiMax, SBI *asbi);
 void SortUniquePso(void *, int *, void *);
 }
 /* Lists, once each, the objects with a shape within the bomb's blast radius (radiusJt for a JT's), leaving out those that share the
@@ -53,7 +53,7 @@ extern "C" void GetBombVictims(BOMB *pbomb, int *pcpso, SO ***papso)
         if (pgeom->bsp.absp != 0) {
             QW pos = pbomb->pos180;
             float radiusOwner = FIsBasicDerivedFrom(powner, CID_JT) ? pbomb->radiusJt : pbomb->radius;
-            if (CsbiIntersectSphereBsp__FP6VECTORfiP3BSPT3P4GEOMiP3SBI(pos, radiusOwner, pgeom, 0x7FFFFFFF, 0, 0, 1, &sbi) == 0)
+            if (CsbiIntersectSphereBsp(pos, radiusOwner, pgeom, (BSP *)0x7FFFFFFF, 0, 0, 1, &sbi) == 0)
                 continue;
         }
         apso[victims.cpso] = pgeom->pso;

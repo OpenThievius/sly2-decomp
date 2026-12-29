@@ -154,8 +154,14 @@ extern "C" void CFrame_DeletingDestructor(CFrame *pframe, unsigned grf);
 
 extern "C" VARBHANDLE *func_0012B0E8(VARBHANDLE *result, VARB *src, CFrame *frame, u64 arg0);
 
-extern "C" FRAMEHANDLE *PframeClone(FRAMEHANDLE *result, CFrame *src, u64 arg0)
+#ifdef __mips__
+extern "C" FRAMEPTR PframeClone(CFrame *src, void *context) return result;
 {
+#else
+extern "C" FRAMEPTR PframeClone(CFrame *src, void *context)
+{
+    FRAMEPTR result;
+#endif
     FRAMEHANDLE frame;
     int i = 0;
     func_00257058((unsigned int **)&frame, (unsigned int *)PframeNew());
@@ -166,7 +172,7 @@ extern "C" FRAMEHANDLE *PframeClone(FRAMEHANDLE *result, CFrame *src, u64 arg0)
     if (src->pvarb != 0) {
         VARBHANDLE varbs;
         CFrame *pframeNew = frame.p;
-        func_0012B0E8(&varbs, src->pvarb, pframeNew, arg0);
+        func_0012B0E8(&varbs, src->pvarb, pframeNew, (sptr)context);
         VarbPtr_Assign_127E90(&pframeNew->pvarb, varbs.p);
         VARB *pvarb = varbs.p;
         if (pvarb && --pvarb->node.cref == 0) {
@@ -176,12 +182,14 @@ extern "C" FRAMEHANDLE *PframeClone(FRAMEHANDLE *result, CFrame *src, u64 arg0)
             FreeSlotheapPv(&g_slotheapVarb, pvarb);
         }
     }
-    func_00257058((unsigned int **)result, (unsigned int *)frame.p);
+    func_00257058((unsigned int **)&result, (unsigned int *)frame.p);
     CFrame *pframeHeld = frame.p;
     if (pframeHeld && --pframeHeld->node.cref == 0) {
         CFrame_DeletingDestructor(pframeHeld, 3);
     }
+#ifndef __mips__
     return result;
+#endif
 }
 
 extern "C" {

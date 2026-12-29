@@ -277,7 +277,6 @@ address	old	new	confidence	evidence
 0x00112BB0	func_00112BB0	NewGuardRespawner	high	factory of CLASSINFO D_002BB4AC (cid 125); vtable PostGuardRespawnerLoad
 0x00112BE8	func_00112BE8	NewBlot	high	factory of CLASSINFO D_002BB4C0 (cid 126); factory calls Blot_Construct only
 0x00112C10	func_00112C10	NewPromptBlot	high	factory of CLASSINFO D_002BB4D4 (cid 127); vtable PromptBlot_Init
-0x00112C50	func_00112C50	NewJobBlot	high	factory of CLASSINFO D_002BB4E8 (cid 128); vtable JobBlot_Init
 0x00112CF8	func_00112CF8	NewEpsel	high	factory of CLASSINFO D_002BB524 (cid 131); vtable InitEpsel
 0x00112D38	func_00112D38	NewJob	high	factory of CLASSINFO D_002BB538 (cid 132); vtable InitJob
 0x00112D70	func_00112D70	NewTask	high	factory of CLASSINFO D_002BB54C (cid 133); vtable InitTask
@@ -392,7 +391,6 @@ address	old	new	confidence	evidence
 0x001141E0	func_001141E0	PclassinfoGuardRespawner	high	returns CLASSINFO of cid 125; vtable PostGuardRespawnerLoad
 0x001141F0	func_001141F0	PclassinfoBlot	high	returns CLASSINFO of cid 126; factory calls Blot_Construct only
 0x00114200	func_00114200	PclassinfoPromptBlot	high	returns CLASSINFO of cid 127; vtable PromptBlot_Init
-0x00114210	func_00114210	PclassinfoJobBlot	high	returns CLASSINFO of cid 128; vtable JobBlot_Init
 0x00114240	func_00114240	PclassinfoEpsel	high	returns CLASSINFO of cid 131; vtable InitEpsel
 0x00114250	func_00114250	PclassinfoJob	high	returns CLASSINFO of cid 132; vtable InitJob
 0x00114260	func_00114260	PclassinfoTask	high	returns CLASSINFO of cid 133; vtable InitTask
@@ -1622,7 +1620,7 @@ address	old	new	confidence	evidence
 0x002A4BB0	D_002A4BB0	g_pmfCrfodbSpawnLoot	high	PMF constant of Crfodb_SpawnLoot
 0x002A5010	D_002A5010	g_pmfBindRhythmCrowd	high	PMF constant pointing at BindRhythmCrowd
 0x002A5140	D_002A5140	g_pmfReparentEffectSpawner	high	PMF constant of ReparentEffectSpawnerToSource
-0x002A5F98	D_002A5F98	g_pmfUpdateAllGuardLightStates	high	PMF constant of UpdateAllGuardLightStates
+0x002A5F98	D_002A5F98	g_pmfUpdateAllGuardPrizeStates	high	PMF constant of the function above
 0x002A6770	D_002A6770	g_pmfUpdateUbgSgs	high	PMF constant of UpdateUbgSgs
 0x002A6788	D_002A6788	g_pmfWarpZapToSafePoint	high	PMF constant of WarpZapToSafePoint
 0x002A6D88	D_002A6D88	g_pmfCreateMemoryCardSaveFiles	high	PMF constant of CreateMemoryCardSaveFiles
@@ -1695,7 +1693,7 @@ address	old	new	confidence	evidence
 0x002BB164	D_002BB164	g_classinfoButton	medium	CLASSINFO record of class id 83 (0x2BAAE8+20*cid), Button by its factory, vtable methods or headers
 0x002BB18C	D_002BB18C	g_classinfoLaser	medium	CLASSINFO record of class id 85 (0x2BAAE8+20*cid), Laser by its factory, vtable methods or headers
 0x002BB1A0	D_002BB1A0	g_classinfoBarrier	medium	CLASSINFO record of class id 86 (0x2BAAE8+20*cid), Barrier by its factory, vtable methods or headers
-0x002BB1B4	D_002BB1B4	g_classinfoRip	medium	CLASSINFO record of class id 87 (0x2BAAE8+20*cid), Rip by its factory, vtable methods or headers
+0x002BB1B4	D_002BB1B4	g_classinfoRipg	high	New is NewPripg (0x1B0, SO-derived) which stores g_vtableRipg; returned by PclassinfoPripg. RIP is the single particle, RIPG the group
 0x002BB1C8	D_002BB1C8	g_classinfoHbsk	medium	CLASSINFO record of class id 88 (0x2BAAE8+20*cid), Hbsk by its factory, vtable methods or headers
 0x002BB1DC	D_002BB1DC	g_classinfoBrk	medium	CLASSINFO record of class id 89 (0x2BAAE8+20*cid), Brk by its factory, vtable methods or headers
 0x002BB240	D_002BB240	g_classinfoCoin	medium	CLASSINFO record of class id 94 (0x2BAAE8+20*cid), Coin by its factory, vtable methods or headers
@@ -2010,7 +2008,7 @@ address	old	new	confidence	evidence
 0x002C4420	D_002C4420	g_clqTankZoomRate	medium	duZoom = clq(uZoom)*stick*|stick|
 0x002C4430	D_002C4430	g_acbVifUnpack	high	bytes of one element of each unpack format (__4VIFS comment)
 0x002C4490	D_002C4490	g_dzBeaconSight	medium	height added to the point for the sight quad, UpdateBeaconHeight
-0x002C44E0	D_002C44E0	g_ptXfRangeNone	high	InvalidateXfSegment points ptMin/ptMax at it
+0x002C44E0	D_002C44E0	g_tXfRangeNone	medium	XF.ptMax/ptMin point AT this data (FillBlAmrsg_file.cpp:339); it is float time values {0,1,0,0}, not a pointer. pt means pointer-to-t in XF (ptMax points at tMax)
 0x002C4640	D_002C4640	g_pSndReturns	medium	pending IOP return buffer pointer, snd_GotReturns
 0x002C4660	D_002C4660	g_apSndCommandBuffer	high	two command buffers, one per batch (snd_SendCurrentBatch)
 0x002C4668	D_002C4668	g_acbSndCommandFree	high	reset to 0xFFC; 0x1000 - this is the bytes sent
@@ -2038,7 +2036,7 @@ address	old	new	confidence	evidence
 0x002C6764	D_002C6764	g_fCdCallbackBlocked	medium	set while sceCdInit/func_00241C10 bind; func_00241BB8 skips the user callback while set
 0x002C676C	D_002C676C	g_idSemaCdScmd	medium	semaphore polled by S command functions (DiskReady, fun_00241f98)
 0x002C6774	D_002C6774	g_fCdCommandPending	high	command pending flag cleared by _sceCd_cd_callback (source comment)
-0x002C679C	D_002C679C	g_cCdInitBind	high	bind attempt counter printed as CD_Init %d
+0x002C679C	D_002C679C	g_cCdInit	medium	Incremented once per sceCdInit call, before the bind loop, never per bind attempt; printed as 'CD_Init %d'
 0x002C67A0	D_002C67A0	g_cdFuncCurrent	medium	holds a CD function code (1 read, 8 break, -1, 0 idle) and is compared with ==1; not a boolean
 0x002C67A4	D_002C67A4	g_cdCauseLast	high	last CD interrupt cause (source comment)
 0x002C6840	D_002C6840	g_cdreadrequest	high	CdReadCommand built by sceCdRead
@@ -2066,7 +2064,7 @@ address	old	new	confidence	evidence
 0x002CA8C0	D_002CA8C0	g_vtableAcgb	medium	vtable whose Evaluate/Load/Explode slot names Acgb
 0x002CA978	D_002CA978	g_vtableAcrb	medium	vtable whose Evaluate/Load/Explode slot names Acrb
 0x002CA9A0	D_002CA9A0	g_vtableAcrc	medium	vtable whose Evaluate/Load/Explode slot names Acrc
-0x002CA9F0	D_002CA9F0	g_vtableAccmiss	high	class vtable (config/us/class_factories.tsv); its own slots are the Accmiss functions (Init/Load/PostLoad/Update)
+0x002CA9F0	D_002CA9F0	g_vtableCamobj	high	Stored only by func_001114A8, the New of g_classinfoCamobj (0x140); classinfo getter func_00113CD0 returns &g_classinfoCamobj; slots are Camobj_PostLoLoad/AddLoHierarchy/PgFocalLength/AddFocalUser. The slot function InitAccmiss looks misnamed too
 0x002CAB90	D_002CAB90	g_vtableCplcyCamobj	medium	vtable slots point to CplcyCamobj functions
 0x002CABD8	D_002CABD8	g_vtableProxy	high	class vtable (config/us/class_factories.tsv); its own slots are the Proxy functions (Init/Load/PostLoad/Update)
 0x002CAD78	D_002CAD78	g_vtableAseg	high	class vtable (config/us/class_factories.tsv); its own slots are the Aseg functions (Init/Load/PostLoad/Update)
@@ -2074,7 +2072,7 @@ address	old	new	confidence	evidence
 0x002CAF48	D_002CAF48	g_vtableAsega	medium	vtable slots point to Asega functions
 0x002CAF88	D_002CAF88	g_vtableBarrier	high	class vtable (config/us/class_factories.tsv); its own slots are the Barrier functions (Init/Load/PostLoad/Update)
 0x002CB230	D_002CB230	g_vtableBentley	high	class vtable (config/us/class_factories.tsv); its own slots are the Bentley functions (Init/Load/PostLoad/Update)
-0x002CB588	D_002CB588	g_vtableExplo	medium	vtable whose Evaluate/Load/Explode slot names Explo
+0x002CB588	D_002CB588	g_vtableAcgbl	high	PacpNew__F4ACVK case 2 (0x14 bytes) stores it, beside g_vtableAcgb in case 1; slots are a shared stub ExplodeExploExplso then EvaluateAcgbl (blended scalar curve). Not EXPLO's vtable: the Explo class (classinfoExplo, New func_001111A8) stores D_002CA098
 0x002CB5A8	D_002CB5A8	g_vtableAcsb	medium	vtable whose Evaluate/Load/Explode slot names Acsb
 0x002CB780	D_002CB780	g_vtableBomb	high	class vtable (config/us/class_factories.tsv); its own slots are the Bomb functions (Init/Load/PostLoad/Update)
 0x002CBBA0	D_002CBBA0	g_vtablePickLoot	high	class vtable (config/us/class_factories.tsv); its own slots are the PickLoot functions (Init/Load/PostLoad/Update)
@@ -2098,7 +2096,7 @@ address	old	new	confidence	evidence
 0x002CE118	D_002CE118	g_vtableHitFxSensor	high	class vtable (config/us/class_factories.tsv); its own slots are the HitFxSensor functions (Init/Load/PostLoad/Update)
 0x002CE2B8	D_002CE2B8	g_vtableHitFx	high	vtable whose AddRef/Release slots are HitFx_*
 0x002CE4D0	D_002CE4D0	g_vtableExpls	high	class vtable (config/us/class_factories.tsv); its own slots are the Expls functions (Init/Load/PostLoad/Update)
-0x002CE828	D_002CE828	g_vtableGroup	medium	class vtable; own slots point to Group-named functions, but only a few of them
+0x002CE828	D_002CE828	g_vtableExplg	high	Stored only by func_00111170, the New of g_classinfoExplg (0xF0); its classinfo getter func_00113C00 returns &g_classinfoExplg. The data array also holds Expl's table behind it
 0x002CEB78	D_002CEB78	g_vtableEmitter	high	class vtable (config/us/class_factories.tsv); its own slots are the Emitter functions (Init/Load/PostLoad/Update)
 0x002CEEB8	D_002CEEB8	g_vtableEpsel	high	class vtable (config/us/class_factories.tsv); its own slots are the Epsel functions (Init/Load/PostLoad/Update)
 0x002CF058	D_002CF058	g_vtableFade	high	class vtable (config/us/class_factories.tsv); its own slots are the Fade functions (Init/Load/PostLoad/Update)
@@ -2346,7 +2344,7 @@ address	old	new	confidence	evidence
 0x003E1C3C	B_003E1C3C	g_cepisode	medium	second count read by LoadLevelTableFromBrx
 0x003E1C40	B_003E1C40	g_alevelid	high	LEVELID per row
 0x003E1C44	B_003E1C44	g_aiepisodeLevel	high	episode of each row (IEpisodeCurrent)
-0x003E1C4C	B_003E1C4C	g_alevellist	high	LEVELLIST per row
+0x003E1C4C	B_003E1C4C	g_asavepathLevel	low	PsavepathFromLevelRow returns g_alevellist+irow as SAVEPATH*; each entry is {count, oid array} filled per level row, a save path and not a list of levels
 0x003E1C50	B_003E1C50	g_alevelidEpisode	high	LEVELID indexed by episode (PdescFromEpisode)
 0x003E1C70	B_003E1C70	g_arenaBlotStream	medium	arena InitArena(.., 0x60000) used by streamed blots (blot.h)
 0x003E1C80	B_003E1C80	g_arenaBlotMovie	medium	blot.h: the movie blot allocator
@@ -2402,7 +2400,7 @@ address	old	new	confidence	evidence
 0x004508AC	B_004508AC	g_pmcFree	medium	caller pointer filled from reply[1]
 0x004508B0	B_004508B0	g_pmcFormat	medium	caller pointer filled from reply[0x90/4]
 0x00450900	B_00450900	g_abMcRequest	high	request buffer of memory card RPCs
-0x00450930	B_00450930	g_mcgetdirrequest	high	port/slot/offset/maxEntries of sceMcGetDir
+0x00450930	B_00450930	g_mcnamerequest	high	One MCCOMMAND shared by sceMcOpen (cmd 2), sceMcDelete (0xF), sceMcGetEntSpace (0x12) and sceMcGetDir: the libmc name-taking request, not getdir's
 0x00450D80	B_00450D80	g_abMcInfoReply	medium	uncached reply of getinfo/read callbacks
 0x00451E40	B_00451E40	g_abMcReply	high	reply buffer
 0x00452098	B_00452098	g_apchunkPair	high	chunk pointer table of the Pair slot heap ([pool]+index)
@@ -2413,3 +2411,9 @@ address	old	new	confidence	evidence
 0x00452160	B_00452160	g_apchunkMethod	high	chunk pointer table of the Method slot heap ([pool]+index)
 0x004E5D80	D_004E5D80	g_aiopmodule	high	IOPMODULE table walked at IOP start
 0x004E5E38	D_004E5E38	g_aiopmoduleEnd	high	end of that table
+0x0018E330	func_0018E330	UpdateAllGuardPrizeStates	high	only calls UpdateGuardPrizeState on every STEPGUARD; nothing touches a light
+0x00203638	func_00203638	OnReconAdd	high	slot of the RECON vtable D_002D9F70 (with LoadReconFromBrx, HandleReconMessage); subscribes to RECON::ptask
+0x001C3500	func_001C3500	GetJtPipeGoalMat	high	suffix claims (JT*,PIPE*,float,MATRIX3*); body and callers take (PIPE*,float,int fReverse,MATRIX3Q*)
+0x001A93C8	func_001A93C8	CsbiIntersectSphereBsp	high	suffix does not describe the body: (QW,float,GEOM*,BSP*,int,BSP*,int,SBI*)
+0x00112C90	func_00112C90	NewJobBlot	high	factory of cid 129 (0x220 bytes = JOBBLOT), installs g_vtableJobBlot (JobBlot_PostLoad, JobBlot_Update)
+0x00114220	func_00114220	PclassinfoJobBlot	high	returns D_002BB4FC (cid 129); slot of g_vtableJobBlot

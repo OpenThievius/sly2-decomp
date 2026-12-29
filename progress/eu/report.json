@@ -14744,7 +14744,7 @@
      "address": "16296"
     },
     {
-     "name": "UpdateAllGuardLightStates",
+     "name": "UpdateAllGuardPrizeStates",
      "size": "108",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -16344,12 +16344,10 @@
      "address": "3320"
     },
     {
-     "name": "CsbiIntersectSphereBsp__FP6VECTORfiP3BSPT3P4GEOMiP3SBI",
+     "name": "CsbiIntersectSphereBsp",
      "size": "1888",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "CsbiIntersectSphereBsp(VECTOR *, float, int, BSP *, BSP *, GEOM *, int, SBI *)"
-     },
+     "metadata": {},
      "address": "4024"
     }
    ],
@@ -23509,14 +23507,14 @@
      "address": "76816"
     },
     {
-     "name": "NewJobBlot",
+     "name": "func_00112C50",
      "size": "64",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "76880"
     },
     {
-     "name": "func_00112C90",
+     "name": "NewJobBlot",
      "size": "64",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -24839,14 +24837,14 @@
      "address": "82432"
     },
     {
-     "name": "PclassinfoJobBlot",
+     "name": "func_00114210",
      "size": "12",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
      "address": "82448"
     },
     {
-     "name": "func_00114220",
+     "name": "PclassinfoJobBlot",
      "size": "12",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -38658,7 +38656,7 @@
      "address": "4512"
     },
     {
-     "name": "JobBlot_Init",
+     "name": "func_00211E40",
      "size": "44",
      "fuzzy_match_percent": 100.0,
      "metadata": {},
@@ -56355,12 +56353,10 @@
    ],
    "functions": [
     {
-     "name": "OnStepguardAdd__FP9STEPGUARD",
+     "name": "OnReconAdd",
      "size": "56",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "OnStepguardAdd(STEPGUARD*)"
-     },
+     "metadata": {},
      "address": "0"
     }
    ],
@@ -56829,12 +56825,10 @@
    ],
    "functions": [
     {
-     "name": "GetJtPipeGoalMat__FP2JTP4PIPEfP7MATRIX3",
+     "name": "GetJtPipeGoalMat",
      "size": "1112",
      "fuzzy_match_percent": 100.0,
-     "metadata": {
-      "demangled_name": "GetJtPipeGoalMat(JT*, PIPE*, float, MATRIX3*)"
-     },
+     "metadata": {},
      "address": "0"
     }
    ],

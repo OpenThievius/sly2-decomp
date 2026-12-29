@@ -6,7 +6,7 @@ extern "C" void RenderSoSelf(SO *pso);
 struct LO;
 struct MATRIX4;
 extern "C" void ApplyLoWorldMatrix(LO *lo, MATRIX4 *world, float uAlpha, float uAlphaOther);
-extern "C" void LoadMatrixFromPosRotScale(MATRIX4 *, QW, MATRIX3 *, float *);
+extern "C" MATRIX4 LoadMatrixFromPosRotScale(QW pos, QW *rot, float *scale);
 struct ASEGCHN;
 struct ASEG;
 struct SO;
@@ -19,7 +19,6 @@ extern "C" void RenderDprizeAll(DPRIZE *pdprize)
 {
     float scale[4];
     MATRIX4 matCopy;
-    MATRIX4 matBuilt;
     if (pdprize->dprizes != DPRIZES_HIDDEN) {
         SMA *psma = pdprize->psma;
         ASEGA *pasega;
@@ -27,10 +26,7 @@ extern "C" void RenderDprizeAll(DPRIZE *pdprize)
             ASEGCHN *pchn = PchnFindAseg(pasega->paseg, pdprize, 0xC, 1);
             if (pchn != 0) {
                 pchn->panim->GetValues(pasega->tLocal, pasega->svtLocal, scale, 0);
-                MATRIX4 *pmat = &matBuilt;
-                QW pos = PosLoWorld(pdprize);
-                LoadMatrixFromPosRotScale(pmat, pos, (MATRIX3 *)PmatLoWorld(pdprize), scale);
-                matCopy = matBuilt;
+                matCopy = LoadMatrixFromPosRotScale(PosLoWorld(pdprize), (QW *)PmatLoWorld(pdprize), scale);
                 ApplyLoWorldMatrix(pdprize, &matCopy, pdprize->uFade, pdprize->uFade);
             } else {
                 RenderSoSelf(pdprize);

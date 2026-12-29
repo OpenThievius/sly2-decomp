@@ -3,7 +3,7 @@
 extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 extern "C" char D_002CA8A0;
 extern "C" char g_vtableAcgb;
-extern "C" char g_vtableExplo;
+extern "C" char g_vtableAcgbl;
 
 void *PacpNew__F4ACVK(int acvk)
 {
@@ -26,7 +26,7 @@ void *PacpNew__F4ACVK(int acvk)
         allocreq.cb = 0x14;
         allocreq.cbAlign = 0x10;
         pobject = (void **)AllocateZeroedFrontMemory(&allocreq);
-        *pobject = &g_vtableExplo;
+        *pobject = &g_vtableAcgbl;
         return pobject;
     }
     return 0;

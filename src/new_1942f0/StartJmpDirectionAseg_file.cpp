@@ -1147,7 +1147,7 @@ static inline float NormalizeVectorDirect(QW *pvec, const QW *pvecDefault)
     return LaneXMoved(length);
 }
 
-static inline void UpdateGlideStick(JMPSTEER *pjmp, JOY *pjoy)
+static inline void TrackJmpStickTap(JMPSTEER *pjmp, JOY *pjoy)
 {
     switch (pjmp->stick) {
     case 0:
@@ -1182,8 +1182,8 @@ static inline void SteerParaglide(JMPSTEER *pjmp, JOY *pjoy, float &radTarget)
     float side = sinStick * pjoy->uStick;
     float uBlend = (forward + 1.0f) * 0.5f;
     if (pjmp->ptnGlide) {
-        float *pg = (float *)pjmp->ptnGlide->pstep;
-        pg[1] = GSmooth__FfffP3SMPPf(pg[1], GLerpLm((LM *)D_002BF798, uBlend), g_2dded0.dt, &D_002BF860, 0);
+        float *pgStep = (float *)pjmp->ptnGlide->pstep;
+        pgStep[1] = GSmooth__FfffP3SMPPf(pgStep[1], GLerpLm((LM *)D_002BF798, uBlend), g_2dded0.dt, &D_002BF860, 0);
     }
     radTarget = radYaw + GLerpLm(&g_lmJmpGlideRadRate, uBlend) * side * g_2dded0.dt;
     pjmp->dxGlide = GLerpLm(&g_lmJmpGlideDx, uBlend);
@@ -1223,7 +1223,7 @@ void bevy_player_p18_gadget_glide_steer(JMPSTEER *pjmp)
     JOY *pjoy = pjmp->pjt->pjoy;
     MEMBER *pmember;
 
-    UpdateGlideStick(pjmp, pjoy);
+    TrackJmpStickTap(pjmp, pjoy);
 
     posJt.q = PosLoWorld(pjmp->pjt);
     velJt.q = pjmp->pjt->GetVelocityVec();
