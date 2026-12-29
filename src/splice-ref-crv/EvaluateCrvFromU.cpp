@@ -2,14 +2,10 @@
 #include "sly2.h"
 #include "crv.h"
 #include "vu0inline.h"
+#include "vectorops.h"
 
 extern "C" {
 void EvaluateBezierPos__FfffP6VECTORN63(float, float, float, QW, QW, QW, QW, QW *, QW *, QW *);
-}
-
-static inline QW Normalize(QW vector)
-{
-    return ScaleByReciprocalX(vector, SqrtX(DotProduct(vector, vector)));
 }
 
 /* the point at u between first (0) and second (1) */

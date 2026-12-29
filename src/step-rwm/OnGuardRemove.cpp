@@ -4,15 +4,15 @@
 extern "C" const float RO_002A8610;
 extern "C" int D_002C3CF0;
 void *memset(void *, int, unsigned int);
-extern "C" void func_001CB5D0();
-void ClearGuardPathMode(STEPGUARD *);
-void ClearGuardSensing(STEPGUARD *);
-void SetGuardMode(STEPGUARD *, int);
-extern "C" void func_00208540(STEPGUARD *, int);
+extern "C" void SO_OnPoolRelease(SO *so, void *pool);
+extern "C" void ClearGuardPathMode(STEPGUARD *);
+extern "C" void ClearGuardSensing(STEPGUARD *);
+extern "C" void SetGuardMode(STEPGUARD *, int);
+extern "C" void SetGuardAlertObject(STEPGUARD *pguard, struct BASIC *pbasicAlert);
 
-void OnGuardRemove(STEPGUARD *guard)
+extern "C" void OnGuardRemove(STEPGUARD *guard, void *pool)
 {
-    func_001CB5D0();
+    SO_OnPoolRelease(guard, pool);
     ClearGuardPathMode(guard);
     guard->field_0x2E8 = 0;
     memset(guard->scratch, 0, 0xC);
@@ -26,7 +26,7 @@ void OnGuardRemove(STEPGUARD *guard)
     guard->cploCandidate = 0;
     guard->cploBlocker = 0;
     guard->field_0x390 = 0;
-    func_00208540(guard, 0);
+    SetGuardAlertObject(guard, 0);
     ClearGuardSensing(guard);
     guard->field_0x330 = 0;
     guard->ptargetGoto = 0;
@@ -36,6 +36,6 @@ void OnGuardRemove(STEPGUARD *guard)
     guard->field_0x4A0 = 1;
     guard->animSaved[1] = RO_002A8610;
     guard->field_0x1000 = D_002C3CF0;
-    func_001F17F8(guard, -1);
+    SetGuardPrizeState(guard, -1);
     SetGuardMode(guard, -1);
 }

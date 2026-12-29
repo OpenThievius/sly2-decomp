@@ -10,4 +10,4 @@ extern "C" void GetActsegRotationGoal();
 extern "C" void func_0012CF20();
 
 // data-ok: retail's bytes at 0X2CAF08
-void *D_002CAF08[16] = {0, 0, 0, (void *)ActivateActseg, 0, (void *)DeactivateActseg, 0, (void *)func_0012CF20, 0, (void *)GetActsegRotationGoal, 0, (void *)GetActsegPositionGoal, 0, (void *)CloneAct, 0, 0};
+void *g_vtableActseg[16] = {0, 0, 0, (void *)ActivateActseg, 0, (void *)DeactivateActseg, 0, (void *)func_0012CF20, 0, (void *)GetActsegRotationGoal, 0, (void *)GetActsegPositionGoal, 0, (void *)CloneAct, 0, 0};

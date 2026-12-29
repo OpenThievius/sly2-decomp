@@ -1,26 +1,26 @@
 #include "types.h"
 
-extern s32 B_00450880[];
-extern sptr B_00450900[];
-extern s32 B_00450D80[];
-extern s32 B_00451E40[];
+extern s32 g_clientdataMc[];
+extern sptr g_abMcRequest[];
+extern s32 g_abMcInfoReply[];
+extern s32 g_abMcReply[];
 #ifdef __mips__
-extern s32 B_004508A8;
+extern s32 g_pmcType;
 #else
-#define B_004508A8 B_00450880[10]
+#define g_pmcType g_clientdataMc[10]
 #endif
 #ifdef __mips__
-extern s32 B_004508AC;
+extern s32 g_pmcFree;
 #else
-#define B_004508AC B_00450880[11]
+#define g_pmcFree g_clientdataMc[11]
 #endif
 #ifdef __mips__
-extern s32 B_004508B0;
+extern s32 g_pmcFormat;
 #else
-#define B_004508B0 B_00450880[12]
+#define g_pmcFormat g_clientdataMc[12]
 #endif
-extern s32 D_002C8350;
-extern s32 D_002C8354;
+extern s32 g_mcFunctionCurrent;
+extern s32 g_idSemaMc;
 
 s32 PollSema(s32);
 void SignalSema(s32);
@@ -31,40 +31,40 @@ void func_00244518(void);
 s32 sceMcGetInfo(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 rpcResult;
 
-    if (B_00450880[9] == 0) {
+    if (g_clientdataMc[9] == 0) {
         return -100;
     }
-    if (PollSema(D_002C8354) < 0) {
+    if (PollSema(g_idSemaMc) < 0) {
         return -200;
     }
-    B_00450900[1] = arg0;
-    B_00450900[2] = arg1;
-    B_00450900[7] = (sptr)B_00450D80;
+    g_abMcRequest[1] = arg0;
+    g_abMcRequest[2] = arg1;
+    g_abMcRequest[7] = (sptr)g_abMcInfoReply;
     if (arg2 != 0) {
-        B_00450900[5] = 1;
+        g_abMcRequest[5] = 1;
     } else {
-        B_00450900[5] = 0;
+        g_abMcRequest[5] = 0;
     }
     if (arg3 != 0) {
-        B_00450900[4] = 1;
+        g_abMcRequest[4] = 1;
     } else {
-        B_00450900[4] = 0;
+        g_abMcRequest[4] = 0;
     }
     if (arg4 != 0) {
-        B_00450900[3] = 1;
+        g_abMcRequest[3] = 1;
     } else {
-        B_00450900[3] = 0;
+        g_abMcRequest[3] = 0;
     }
-    B_004508A8 = arg2;
-    B_004508AC = arg3;
-    B_004508B0 = arg4;
-    func_0023B170(B_00450D80, 0xC0);
-    rpcResult = sceSifCallRpc(B_00450880, 1, 1, B_00450900, 0x30, B_00451E40, 4,
-                              (void *)func_00244518, B_00450D80);
+    g_pmcType = arg2;
+    g_pmcFree = arg3;
+    g_pmcFormat = arg4;
+    func_0023B170(g_abMcInfoReply, 0xC0);
+    rpcResult = sceSifCallRpc(g_clientdataMc, 1, 1, g_abMcRequest, 0x30, g_abMcReply, 4,
+                              (void *)func_00244518, g_abMcInfoReply);
     if (rpcResult != 0) {
-        SignalSema(D_002C8354);
+        SignalSema(g_idSemaMc);
         return -0x5B;
     }
-    D_002C8350 = 1;
+    g_mcFunctionCurrent = 1;
     return 0;
 }

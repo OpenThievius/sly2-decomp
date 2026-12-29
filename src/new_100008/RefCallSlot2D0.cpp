@@ -4,7 +4,7 @@
 #include "stepguard.h"
 #include "refsplice.h"
 
-CRef RefCallSlot2D0(STEPGUARD61 *object, int count, CRef *args)
+extern "C" CRef RefCallSlot2D0(STEPGUARD61 *object, int count, CRef *args)
 {
     int aotyp[1] = {0};
     int fEnable;

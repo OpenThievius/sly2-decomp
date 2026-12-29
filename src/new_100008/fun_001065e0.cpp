@@ -2,7 +2,7 @@
 #include "cref.h"
 #include "refsplice.h"
 extern "C" const ARGTYPES<2> RO_002A3C70;
-extern "C" void func_00170DD0(void *, int, int);
+extern "C" void AddScriptAlarm(void *, int, int);
 
 extern "C" CRef F1065E0(void *object, int count, CRef *args)
 {
@@ -12,6 +12,6 @@ extern "C" CRef F1065E0(void *object, int count, CRef *args)
     RefSetArgsFromSplice(2, args, &aotyp, &arg, &value);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_00170DD0(object, arg, value);
+    AddScriptAlarm(object, arg, value);
     return ref;
 }

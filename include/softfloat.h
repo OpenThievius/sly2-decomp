@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* A floating-point number taken apart by the soft-float routines of the SDK range: func_0023D468 (double) and func_0023E108 (float)
-   unpack one, func_0023D338 and func_0023DFF8 pack it again, the arithmetic between works on these. The two 32-bit halves of a double's
-   fraction are read by func_0023D468 and func_0023D338. C and C++. */
+/* A floating-point number taken apart by the soft-float routines of the SDK range: __unpack_d (double) and __unpack_f (float)
+   unpack one, __pack_d and __pack_f pack it again, the arithmetic between works on these. The two 32-bit halves of a double's
+   fraction are read by __unpack_d and __pack_d. C and C++. */
 #ifndef SLY2_SOFTFLOAT_H
 #define SLY2_SOFTFLOAT_H
 #include "types.h"

@@ -1,7 +1,8 @@
 #include "dprize.h"
 #include "clock.h"
+struct CLONEPOOL;
 extern "C" {
-int PpoolFromLoClone(void *);
+CLONEPOOL *PpoolFromLoClone(LO *self);
 SMA *PsmaApplySm(int, void *, int, int);
 struct SMA;
 void RetractSma(SMA *psma);
@@ -9,10 +10,10 @@ struct SMA;
 void SetSmaGoal__FP3SMA3OID(SMA *psma, int oid);
 struct SMA;
 void SkipSma(SMA *psma, float dt);
-void UnlockLeaseOfPlo(int, void *);
+void UnlockLeaseOfPlo(CLONEPOOL *pool, LO *plo);
 struct LO;
-void func_001A58D0(LO *plo, LO *ploParent, int grf);
-extern QW D_002C0D60;
+void AttachLo(LO *plo, LO *ploParent, int grf);
+extern QW g_dvDprizeGravity;
 extern QW g_2a2dd0;
 }
 
@@ -22,7 +23,7 @@ extern "C" void SetDprizeDprizes(DPRIZE *pdprize, int state)
     if (pdprize->dprizes == state)
         return;
     if (state != DPRIZES_IDLE && state != DPRIZES_EXPIRING)
-        func_001A58D0(pdprize, 0, 0);
+        AttachLo(pdprize, 0, 0);
     int dprizesOld = pdprize->dprizes;
     if (dprizesOld == DPRIZES_NONE || dprizesOld == DPRIZES_HIDDEN) {
         XF *pxf = pdprize->pxfLinear;
@@ -37,12 +38,12 @@ extern "C" void SetDprizeDprizes(DPRIZE *pdprize, int state)
     case DPRIZES_LAUNCHED:
     case DPRIZES_FALLING:
         sma = 0x183;
-        pdprize->field_0x190 = D_002C0D60;
+        pdprize->field_0x190 = g_dvDprizeGravity;
         break;
     case DPRIZES_HIDDEN: {
         pdprize->tExpire = 3.4028235e38f;
         pdprize->Remove();
-        int pool = PpoolFromLoClone(pdprize);
+        CLONEPOOL *pool = PpoolFromLoClone(pdprize);
         if (pool != 0)
             UnlockLeaseOfPlo(pool, pdprize);
         break;

@@ -72,6 +72,19 @@ install_compiler() {
   fi
 }
 
+install_sony_compiler() {
+  # Sony's ee-gcc 2.9-ee-991111 (Win32, run under wibo), which builds the SDK range (config/us/sony_gcc29.txt, docs/build/compiler-identification.md).
+  # decomp.me calls the build 2.9-991111b; the release asset is the .tar.gz (the .tar.xz beside it is the Linux build). Required.
+  local sha256=9ebbb042eb1e5d33d772293c5e9286a54dbec29865a3d7fbb398c97436f33583 directory=tools/compilers/ee-gcc2.9-991111b
+  [[ -f $directory/bin/ee-gcc.exe ]] && return
+  mkdir -p "$directory"
+  curl -fsSL -o tools/ee-gcc2.9-991111b.tar.gz "https://github.com/decompme/compilers/releases/download/compilers/ee-gcc2.9-991111.tar.gz"
+  echo "$sha256  tools/ee-gcc2.9-991111b.tar.gz" | shasum -a 256 -c - || { rm -f tools/ee-gcc2.9-991111b.tar.gz; exit 1; }
+  tar -xzf tools/ee-gcc2.9-991111b.tar.gz -C "$directory"
+  rm -f tools/ee-gcc2.9-991111b.tar.gz
+  echo "ok: $directory"
+}
+
 install_libm_compiler() {
   # Sony's ee-gcc 2.9-ee-991111-01, which builds the libm functions that divide (config/us/sony_gcc29_01.txt): retail has nop; nop before every div.s there
   # and only this build writes them (docs/build/compiler-identification.md). A Linux i386 program: x86 Linux runs it, a Mac needs Docker running
@@ -152,6 +165,7 @@ if [[ ! -x .venv/bin/python ]]; then
 fi
 install_binutils
 install_compiler
+install_sony_compiler
 install_libm_compiler
 install_assembler
 install_native_assembler

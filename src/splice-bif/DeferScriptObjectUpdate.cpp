@@ -6,7 +6,7 @@ struct CFrame;
 extern "C" CRef CRef_RefCoerceF32(CRef *);
 
 // Script built-in: puts off the next update event of the object arguments[0] until arguments[1] seconds from now.
-CRef DeferScriptObjectUpdate(int count, CRef *arguments, CFrame *frame)
+extern "C" CRef DeferScriptObjectUpdate(int count, CRef *arguments, CFrame *frame)
 {
     CRef result;
     result.SetTag(TAGK_Void);

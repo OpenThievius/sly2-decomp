@@ -10,28 +10,28 @@ struct MpegHandlerTable {
 
 extern "C" {
 void func_002540A0(MPEGDEC *);
-void func_00253E68(MPEGDEC *);
-void func_00254678(MPEGDEC *);
-void func_00253FA8(MPEGDEC *);
-void func_00254708(MPEGDEC *);
+void _sequenceExtension(MPEGDEC *);
+void _sequenceDisplayExtension(MPEGDEC *);
+void _quantMatrixExtension(MPEGDEC *);
+void _copyrightExtension(MPEGDEC *);
 void func_00254090(MPEGDEC *);
-void func_002547A0(MPEGDEC *);
-void func_002540B0(MPEGDEC *);
+void _pictureDisplayExtension(MPEGDEC *);
+void _pictureCodingExtension(MPEGDEC *);
 void func_00254298(MPEGDEC *);
 void func_002542A8(MPEGDEC *);
 }
 
-// data-ok: typed from func_002542B8 (the handlers of the extension codes), retail's bytes at 0X2AC838
-extern const MpegHandlerTable D_002AC838 = {{
+// data-ok: typed from _extensionAndUserData (the handlers of the extension codes), retail's bytes at 0X2AC838
+extern const MpegHandlerTable g_mpegExtensionHandlers = {{
     func_002540A0,
-    func_00253E68,
-    func_00254678,
-    func_00253FA8,
-    func_00254708,
+    _sequenceExtension,
+    _sequenceDisplayExtension,
+    _quantMatrixExtension,
+    _copyrightExtension,
     func_00254090,
     func_002540A0,
-    func_002547A0,
-    func_002540B0,
+    _pictureDisplayExtension,
+    _pictureCodingExtension,
     func_00254298,
     func_002542A8,
 }};

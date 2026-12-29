@@ -4,13 +4,13 @@
 #include "refsplice.h"
 
 struct TASK;
-extern "C" void func_00164BC8(TASK *);
+extern "C" void ForceTaskComplete(TASK *);
 
 extern "C" CRef RefForceTaskComplete(TASK *object, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_00164BC8(object);
+    ForceTaskComplete(object);
     return ref;
 }

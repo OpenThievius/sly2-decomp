@@ -1,9 +1,10 @@
 #include "alloc.h"
 #include "bis.h"
 #include "shd.h"
+#include "bmp.h"
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
-extern "C" BMP *B_003DCFF4;
-extern "C" CLUT *B_003DCFFC;
+extern "C" BMP *g_abmp;
+extern "C" CLUT *g_apalette;
 void LoadTexFromBrx(BufferedStream *pbis, TEX *ptex)
 {
     ALLOCREQ req;
@@ -15,7 +16,7 @@ void LoadTexFromBrx(BufferedStream *pbis, TEX *ptex)
         ptex->abmp = (BMP **)PvAllocSwImpl__Fi(&req);
         for (int ibmp = 0; ibmp < ptex->cbmp; ibmp++) {
             unsigned index = pbis->ReadU16();
-            ptex->abmp[ibmp] = B_003DCFF4 + index;
+            ptex->abmp[ibmp] = g_abmp + index;
         }
     }
     int cpal = ptex->cpal;
@@ -28,7 +29,7 @@ void LoadTexFromBrx(BufferedStream *pbis, TEX *ptex)
             if (index == 0xFFFF)
                 ptex->apal[ipal] = 0;
             else
-                ptex->apal[ipal] = B_003DCFFC + index;
+                ptex->apal[ipal] = g_apalette + index;
         }
     }
 }

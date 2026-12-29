@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "wipe.h"
 #include "asegmsg.h"
-extern "C" void HandleLoMessage(WIPE *, int, ASEGMSG *);
+extern "C" void HandleLoMessage(LO *plo, int msgid, void *pv);
 
-void HandleWipeMessage(WIPE *wipe, int msgid, ASEGMSG *pmsg)
+extern "C" void HandleWipeMessage(WIPE *wipe, int msgid, ASEGMSG *pmsg)
 {
     HandleLoMessage(wipe, msgid, pmsg);
     if (msgid != 9) return;

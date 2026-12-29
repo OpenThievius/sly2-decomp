@@ -1,41 +1,39 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-#include "splicesizes.h"
-#include "gcnode.h"
-typedef GCNODE<VARB_SIZE> VARBNODE;
+#include "sidebag.h"
 extern "C" {
-extern VARBNODE *B_002DD290;
-extern VARBNODE *B_002DD298;
-extern VARBNODE *B_002DD29C;
-extern VARBNODE *B_004520C0[];
+extern VARB *g_pvarbFirst;
+extern VARB *g_pvarbMark;
+extern VARB *g_pvarbRoot;
+extern VARB *g_apchunkVarb[];
 
-void UnlinkVarbNode(VARBNODE *node) {
-    VARBNODE *prev;
-    VARBNODE *next;
-    unsigned prevIndex = node->links.prevIndex;
-    unsigned prevPool = node->links.prevChunk;
+void UnlinkVarbNode(VARB *node) {
+    VARB *prev;
+    VARB *next;
+    unsigned prevIndex = node->node.prevIndex;
+    unsigned prevPool = node->node.prevChunk;
     if (prevIndex == 0 && prevPool == 0)
         prev = 0;
     else
-        prev = B_004520C0[prevPool] + prevIndex;
-    unsigned nextIndex = node->links.nextIndex;
-    unsigned nextPool = node->links.nextChunk;
+        prev = g_apchunkVarb[prevPool] + prevIndex;
+    unsigned nextIndex = node->node.nextIndex;
+    unsigned nextPool = node->node.nextChunk;
     if (nextIndex == 0 && nextPool == 0)
         next = 0;
     else
-        next = B_004520C0[nextPool] + nextIndex;
-    if (node == B_002DD298)
-        B_002DD298 = next;
+        next = g_apchunkVarb[nextPool] + nextIndex;
+    if (node == g_pvarbMark)
+        g_pvarbMark = next;
     if (prev) {
-        prev->links.nextIndex = node->links.nextIndex;
-        prev->links.nextChunk = node->links.nextChunk;
-    } else if (node == B_002DD290) {
-        B_002DD290 = next;
-    } else if (node == B_002DD29C) {
-        B_002DD29C = next;
+        prev->node.nextIndex = node->node.nextIndex;
+        prev->node.nextChunk = node->node.nextChunk;
+    } else if (node == g_pvarbFirst) {
+        g_pvarbFirst = next;
+    } else if (node == g_pvarbRoot) {
+        g_pvarbRoot = next;
     }
     if (next) {
-        next->links.prevIndex = node->links.prevIndex;
-        next->links.prevChunk = node->links.prevChunk;
+        next->node.prevIndex = node->node.prevIndex;
+        next->node.prevChunk = node->node.prevChunk;
     }
 }
 }

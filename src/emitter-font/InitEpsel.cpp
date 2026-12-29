@@ -2,19 +2,20 @@
 #include "epsel.h"
 #ifndef __mips__
 #include "sw.h"
-extern SW B_003DD490;
+extern SW g_sw;
 #endif
 #ifdef __mips__
-extern EPSEL *B_003E1C04;
+extern EPSEL *g_sw_pepsel;
 #else
-#define B_003E1C04 B_003DD490.pepsel
+#define g_sw_pepsel g_sw.pepsel
 #endif
-void InitLo();
+struct LO;
+extern "C" void InitLo(LO *);
 extern "C" void InitEpsel(EPSEL *pepsel) {
-    InitLo();
+    InitLo((LO *)pepsel);
     pepsel->episode = -1;
     pepsel->episodeNext = -1;
     pepsel->mode = -1;
     pepsel->sub = -1;
-    B_003E1C04 = pepsel;
+    g_sw_pepsel = pepsel;
 }

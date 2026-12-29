@@ -1,15 +1,15 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* EOPID, an option record: what the Splice option `optid` of a class reads, writes and loads. Retail's records are 0x28 bytes, one after
    the other in .data from 0x2AC880 (src/data/brx.cpp); the classes' SPLOPT tables (splopt.h, src/rodata/start.cpp and spliceobj.cpp)
-   point at them, PeopidFind returns one. Each reader names only what it reads, so the matched readers keep their own views under
+   point at them, PeopidFind returns one. Each reader names only what it reads, so the readers keep their own views under
    `__mips__`; this is the shared record their host branches and the host form of brx.cpp use:
 
    - RefGetPeopid (0x1FFD98): grf 1, a method: it keeps the plain function at 0x10 and the count at 0x18; grf 2: the value at the object
      plus the offset at 0x8; else it calls the PMF at 0x8 (the getter).
    - RefSetPeopid (0x200598): grf 0x10: the value at the object plus the offset at 0x10; else it calls the PMF at 0x10 (the setter).
-   - LoadOptionFromBrx (0x13E818, not matched): grf 0x401 calls a plain function with the loaded arguments, the one at 0x8 with 0x400,
-     else the one at 0x10, the count at 0x18; grf 0x90 stores at the object plus the offset at 0x18; else it calls the PMF at 0x10, or
-     the one at 0x18 with grf 0x100.
+   - LoadOptionFromBrx (0x13E818): grf 0x401 calls a plain function with the loaded arguments, the one at 0x8 with 0x400, else
+     the one at 0x10, the count at 0x18; grf 0x90 stores at the object plus the offset at 0x18; else it calls the PMF at 0x10,
+     or the one at 0x18 with grf 0x100.
    - All three: grf 0x2000 first calls the PMF at 0x20 with 1 and works on the object it returns.
 
    Retail stores an offset or a count in the low word of an 8-byte slot (the high word is 0) and a plain function the same way. A PMF is

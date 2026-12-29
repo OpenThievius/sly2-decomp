@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "cplcy.h"
 
-void *InitCplcy(void *);
-extern void *D_002DB858[18]; /* the policy's vtable */
+struct CPLCY *InitCplcy(struct CPLCY *policy);
+extern void *g_vtableCptn[18]; /* the policy's vtable */
 
 struct CPTN *InitCptn(struct CPTN *cptn) {
-    InitCplcy(cptn);
-    cptn->vtable = D_002DB858;
+    InitCplcy((struct CPLCY *)cptn);
+    cptn->vtable = g_vtableCptn;
     return cptn;
 }

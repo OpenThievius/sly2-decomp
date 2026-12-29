@@ -10,6 +10,8 @@
 #include "joy.h"
 #include "vectorquad.h"
 #include "clq.h"
+#include "types.h"
+#include "lm.h"
 
 #define SINGLE_MAX 3.4028235e38f
 #define PI 3.1415927f
@@ -25,41 +27,26 @@ struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 struct LO;
 s128 PosLoWorld(LO *plo);
-float RadYawSo(void *);
+float RadYawSo(SO *pso);
 float atan2f(float, float);
 struct STEP;
 void SetStepRadTarget(STEP *pstep, float rad);
-void SetStepRadTargetDir(void *, QW);
+void SetStepRadTargetDir(STEP *pstep, QW delta);
 struct SO;
-void func_001F4BF8(SO *pso);
+void MarkSoOxaDirty(SO *pso);
 void RetractAsegaHandle(ASEGA **ppasega);
 void RetractSmaRef(SMA **ppsma);
 void ApplyAsegToHandle(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega);
-void func_001F1448(SM *psm, ALO *paloRoot, int oidInitial, int grfapl, SMA **ppsma);
+void ReplaceSma(SM *psm, ALO *paloRoot, int oidInitial, int grfapl, SMA **ppsma);
 extern VECTOR D_002BFA00;
 extern VECTOR D_002BFA10;
-extern CLQ D_002BFA20;
+extern CLQ g_clqZapGlowSpeed;
 extern LM g_2bbb60;
 extern QW g_2a2dd0;
-extern CM B_002DDF40;
+extern CM g_cm;
 }
 float RadNormalize(float);
 
-static inline float Quadratic(CLQ *pcoeffs, float u)
-{
-    return pcoeffs->g0 + u * (pcoeffs->g1 + u * pcoeffs->g2);
-}
-
-static inline float GLimitLm(LM *plm, float g)
-{
-    float gMin = plm->gMin;
-    float gMax = plm->gMax;
-    if (g < gMin)
-        return gMin;
-    if (gMax < g)
-        return gMax;
-    return g;
-}
 void FixStepAngularVelocity(STEP *);
 
 extern "C" void SetJtZapState(JTZAP *pzap, int state)
@@ -125,7 +112,7 @@ extern "C" void SetJtZapState(JTZAP *pzap, int state)
         } else {
             vel.q = pzap->pjt->GetVelocityVec();
             float speed = LaneXMoved(SqrtX(SquaredLengthXy(vel.q)));
-            float clamped = GLimitLm(&g_2bbb60, Quadratic(&D_002BFA20, speed));
+            float clamped = GLimitToLm(&g_2bbb60, GEvaluateClq(&g_clqZapGlowSpeed, speed));
             SetStepRadTarget(pzap->pjt, pzap->pjt->radHeading +
                                             RadNormalize(atan2f(vel.v.y, vel.v.x) + PI - pzap->pjt->radHeading) * clamped);
             FixStepAngularVelocity(pzap->pjt);
@@ -138,7 +125,7 @@ extern "C" void SetJtZapState(JTZAP *pzap, int state)
     case 10:
         grf = 0x21;
         {
-            QW posTarget = B_002DDF40.mat.row[3];
+            QW posTarget = g_cm.mat.row[3];
             SetStepRadTargetDir(pzap->pjt, VectorSub(posTarget, PosLoWorld(pzap->pjt)));
         }
     case 3:
@@ -149,7 +136,7 @@ extern "C" void SetJtZapState(JTZAP *pzap, int state)
     case 5:
     case 11:
         {
-            QW posTarget = B_002DDF40.mat.row[3];
+            QW posTarget = g_cm.mat.row[3];
             SetStepRadTargetDir(pzap->pjt, VectorSub(posTarget, PosLoWorld(pzap->pjt)));
         }
         if (state == 11)
@@ -179,7 +166,7 @@ extern "C" void SetJtZapState(JTZAP *pzap, int state)
         break;
     }
 
-    func_001F4BF8(pzap->pjt);
+    MarkSoOxaDirty(pzap->pjt);
     pzap->state = state;
     pzap->tState = g_2dded0.t;
     if (state != -1) {
@@ -188,7 +175,7 @@ extern "C" void SetJtZapState(JTZAP *pzap, int state)
         RetractAsegaHandle((ASEGA **)&pzap->pjt->field_0x1030);
         RetractSmaRef((SMA **)&pzap->pjt->field_0x1034);
         ApplyAsegToHandle(paseg, (ALO *)pzap->pjt, 0.0f, 1.0f, grf, (ASEGA **)&pzap->pjt->field_0x1030);
-        func_001F1448(0, (ALO *)pzap->pjt, -1, 0, (SMA **)&pzap->pjt->field_0x1034);
+        ReplaceSma(0, (ALO *)pzap->pjt, -1, 0, (SMA **)&pzap->pjt->field_0x1034);
         pzap->pjt->Slot90();
     }
 }

@@ -1,22 +1,22 @@
+#include "slotheaps.h"
 #include "sw.h"
 #include "swcb.h"
 #include "swheaps.h"
 #include "basicvptr.h"
 /* Sw_Construct sets SW's vtable pointer by hand, as a constructor would. */
 extern "C" {
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
 struct DL;
 void InitDl__FP2DLi(DL *pdl, s32 ibDle);
 void InitSl(void *, int);
 int GetEffectSlotSize();
 void *memset(void *, int, unsigned);
-extern char D_002DC018[];
+extern char g_vtableSw[];
 extern float D_002C3E60, D_002C3E64, D_002C3E68, D_002C3E6C;
 SW *Sw_Construct(SW *this_)
 {
     this_->pframe = 0;
     this_->psidebag = 0;
-    ((BASICVPTR *)this_)->vtable = D_002DC018;
+    ((BASICVPTR *)this_)->vtable = g_vtableSw;
     CreateSlotheapSwAlign(&this_->slotheapRoot, ROOT_SIZE, 0x100, 0x10);
     CreateSlotheapSwAlign(&this_->slotheapTimedcall, TIMEDCALL_SIZE, 0x100, 0x10);
     CreateSlotheapSwAlign(&this_->slotheapCb, CB_SIZE, 0x100, 0x10);

@@ -1,15 +1,15 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "sw.h"
 #include "script.h"
-extern SW B_003DD490;
+#include "slotheaps.h"
+extern SW g_sw;
 extern "C" {
 struct SLOTHEAP;
 
 void AppendSlEntry(SL *psl, void *pv);
-char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
 
 void *PcmdAllocScript(struct SCRIPT *script, s32 type, s32 oid) {
-    struct PCMD *command = (struct PCMD *)PvAllocSlotheapImpl(&B_003DD490.slotheapPcmd);
+    struct PCMD *command = (struct PCMD *)PvAllocSlotheapImpl(&g_sw.slotheapPcmd);
     command->type = type;
     command->oid = oid;
     AppendSlEntry(&script->slPcmd, command);

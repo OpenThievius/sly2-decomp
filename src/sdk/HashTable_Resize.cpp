@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "sly2.h"
 #include "hashtable.h"
-void HashTable_Resize(HASHTABLE *table, int newCount)
+extern "C" void HashTable_Resize(HASHTABLE *table, int newCount)
 {
     HASHENTRY *cur; HASHENTRY *chain; int index; cur = chain = 0;
     for (index = 0; index < table->cbucket; index++) {

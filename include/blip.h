@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* The blip classes (BLIPG: a group of radar markers, 0x460 bytes, derived from LO: its vtable at 0x2CB5D8 holds LO's slots, AcquireParticleSystem
-   calls slots 7, 11 and 15; BLIP: one marker, 0x10C0 bytes, the slot size of SW::slotheapBlip). Only the words matched functions read. C++ */
+   calls slots 7, 11 and 15; BLIP: one marker, 0x10C0 bytes, the slot size of SW::slotheapBlip). Only the words that are read. C++ */
 #ifndef SLY2_BLIP_H
 #define SLY2_BLIP_H
 #include "sw.h"
@@ -41,7 +41,7 @@ struct BLIPG : LO {
     /* 0x440 */ f32 field_0x440; /* SetBlipgEmitb copies the payload for kind 1, or 1.0 otherwise. */
     /* 0x444 */ s32 cblipe;     /* ProjectBlipgTransformAccel decrements it by the number of removed particles */
     /* 0x448 */ DL dlBlips;     /* InitParticleSystem: InitDl with ibDle 0x1090; PblipNew appends, RemoveBlip, OnBlipgRemove */
-    /* 0x454 */ DLE dle;        /* the entry in the frame's list of groups (B_002DEAF0, InitDl with ibDle 0x454) */
+    /* 0x454 */ DLE dle;        /* the entry in the frame's list of groups (g_dlBlipgRelease, InitDl with ibDle 0x454) */
     u8 unknown_0x45C[0x4];
     virtual void Slot49(); /* 49: implementation at 0x22D750, signature unknown */
     virtual void Slot50(); /* 50: implementation at 0x231220, signature unknown */

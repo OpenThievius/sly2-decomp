@@ -8,6 +8,7 @@
 #include "cm.h"
 #include "matrix3q.h"
 #include "ripkinds.h"
+#include "lm.h"
 
 extern "C" {
 extern LM g_2bbb60;
@@ -22,18 +23,7 @@ MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW, QW);
 MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
 MATRIX4 func_0011C288(QW, MATRIX3Q *, float);
 struct LO;
-void func_001A5EE8(LO *lo, MATRIX4 *world, float uAlpha, float uAlphaOther);
-}
-
-static inline float GLimitLm(LM *range, float g)
-{
-    float low = range->gMin;
-    float high = range->gMax;
-    if (g < low)
-        return low;
-    if (high < g)
-        return high;
-    return g;
+void ApplyLoWorldMatrix(LO *lo, MATRIX4 *world, float uAlpha, float uAlphaOther);
 }
 
 /* the rows of right each rotated by the three rows of left */
@@ -56,19 +46,19 @@ extern "C" void DrawFacingEffect(GLINT *effect, CM *camera)
     MATRIX3Q roll;
     MATRIX3Q rotation;
     MATRIX4 world;
-    QW toCamera = VectorSub(B_002DDF40.mat.row[3], effect->pos);
+    QW toCamera = VectorSub(g_cm.mat.row[3], effect->pos);
     float lifeFraction = (g_2dded0.t - effect->tStart) / effect->dtLifetime;
     float distance = LaneX(SqrtX(SquaredLength(toCamera))) * 0.001f;
-    float size = effect->radius.At(lifeFraction) * GLimitLm(&D_002C1FC0, D_002C1FB0.At(distance));
+    float size = effect->radius.At(lifeFraction) * GLimitToLm(&D_002C1FC0, D_002C1FB0.At(distance));
     QW fromCamera = VectorScaleX(toCamera, VectorHolderFromFloat(-1.0f).m_q);
-    if (!FInsideCmFrustrum(&B_002DDF40, fromCamera, VectorHolderMoveFloat(size * 100.0f).m_q)) {
+    if (!FInsideCmFrustrum(&g_cm, fromCamera, VectorHolderMoveFloat(size * 100.0f).m_q)) {
         RemoveRip(effect);
         return;
     }
-    float opacity = GLimitLm(&g_2bbb60, effect->scale.At(lifeFraction)) * GLimitLm(&D_002C1FE0, D_002C1FD0.At(distance));
+    float opacity = GLimitToLm(&g_2bbb60, effect->scale.At(lifeFraction)) * GLimitToLm(&D_002C1FE0, D_002C1FD0.At(distance));
     facing = BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(toCamera, g_2a2dc0);
     roll = LoadRotateMatrixRad(g_2a2da0, D_002C1FF0.At(lifeFraction));
     rotation = MultiplyRotations(facing, roll);
     world = func_0011C288(effect->pos, &rotation, size);
-    func_001A5EE8(effect->palo, &world, opacity, 1.0f);
+    ApplyLoWorldMatrix(effect->palo, &world, opacity, 1.0f);
 }

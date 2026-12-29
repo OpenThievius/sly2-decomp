@@ -8,7 +8,7 @@ int FSmaRetracted(SMA *);
 struct SM;
 struct ALO;
 struct SMA;
-void func_001F1448(SM *psm, ALO *paloRoot, int oidInitial, int grfapl, SMA **ppsma);
+void ReplaceSma(SM *psm, ALO *paloRoot, int oidInitial, int grfapl, SMA **ppsma);
 int OidFromICheer(int);
 }
 void SetSmaGoal(SMA *, OID);
@@ -20,7 +20,7 @@ extern "C" void UpdateRhythmCrowd(RHYTHM *rhythm)
         RHYTHMCROWD *member = &rhythm->acrowd[index];
         if (!member->link) continue;
         if (FSmaRetracted(member->link)) {
-            func_001F1448(0, 0, -1, 0, &member->link);
+            ReplaceSma(0, 0, -1, 0, &member->link);
             member->level = -1;
         } else {
             for (int level = 0; level < CHEER_LEVELS; level++) {

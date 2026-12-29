@@ -14,7 +14,7 @@ u16 ReadBufferedU16(BufferedStream *stream);
 int ReadBufferedU8(BufferedStream *);
 void HookupCg__FP2CG(CG *);
 }
-extern SW B_003DD490;
+extern SW g_sw;
 extern "C" void CPathZone_LoadFromBrx(PATHZONE *zone, BufferedStream *stream)
 {
     ALLOCREQ request;
@@ -60,7 +60,7 @@ extern "C" void CPathZone_LoadFromBrx(PATHZONE *zone, BufferedStream *stream)
     }
     HookupCg__FP2CG(&zone->cg);
     if (zone->oid == 0x2CA)
-        B_003DD490.ploPathzoneDefault = (LO *)zone;
-    B_003DD490.stamp++;
-    zone->stamp = B_003DD490.stamp;
+        g_sw.ploPathzoneDefault = (LO *)zone;
+    g_sw.stamp++;
+    zone->stamp = g_sw.stamp;
 }

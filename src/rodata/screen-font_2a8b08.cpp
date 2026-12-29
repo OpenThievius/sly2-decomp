@@ -10,4 +10,4 @@ void BuildBitmapTexturePacket();
 }
 
 // data-ok: typed from LoadMovieCharacter (a pointer to member function, non-virtual, BuildBitmapTexturePacket), retail's bytes at 0X2A8B08
-extern const PMF D_002A8B08 = {0, -1, {BuildBitmapTexturePacket}};
+extern const PMF g_pmfBuildBitmapTexturePacket = {0, -1, {BuildBitmapTexturePacket}};

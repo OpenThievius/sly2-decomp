@@ -1,5 +1,5 @@
 #include "sly.h"
-int FAllowBinocSly(SLY *pjt)
+extern "C" int FAllowBinocSly(SLY *pjt)
 {
     switch (pjt->jts) {
     case 0:

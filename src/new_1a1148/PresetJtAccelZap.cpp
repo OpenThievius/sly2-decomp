@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "clq.h"
 #include "vu0inline.h"
 #include "ps2inline.h"
 #include "sly2.h"
@@ -9,9 +10,9 @@
 
 extern "C" {
 void AddSoAcceleration(SO *, QW);
-void AccelSoTowardPosSpring(SO *, QW, int, QW, void *);
+void AccelSoTowardPosSpring(SO *pso, QW posTarget, CLQ *pclqPos, QW vTarget, CLQ *pclqV);
 extern QW g_2a2dd0;
-extern char D_002BFA90[];
+extern CLQ D_002BFA90;
 }
 
 extern "C" void PresetJtAccelZap(JTZAP *pzap)
@@ -23,7 +24,7 @@ extern "C" void PresetJtAccelZap(JTZAP *pzap)
         QW gravity = pso->pphys->dvGravity;
         VectorHolder scale = VectorHolderFromFloat(-1.0f);
         AddSoAcceleration(pso, VectorScaleX(gravity, scale.m_q));
-        AccelSoTowardPosSpring((SO *)pzap->pjt, g_2a2dd0, 0, g_2a2dd0, D_002BFA90);
+        AccelSoTowardPosSpring((SO *)pzap->pjt, g_2a2dd0, 0, g_2a2dd0, &D_002BFA90);
         break;
     }
     case 5:
@@ -40,7 +41,7 @@ extern "C" void PresetJtAccelZap(JTZAP *pzap)
         JT *pjt = pzap->pjt;
         if (((float *)&pjt->velGoal)[2] != velocity[2])
             velocity[2] = LaneZ(pjt->GetVelocityVec());
-        AccelSoTowardPosSpring((SO *)pzap->pjt, g_2a2dd0, 0, *(QW *)velocity, D_002BFA90);
+        AccelSoTowardPosSpring((SO *)pzap->pjt, g_2a2dd0, 0, *(QW *)velocity, &D_002BFA90);
         JT *pjtGoal = pzap->pjt;
         if (((float *)&pjtGoal->velGoal)[2] != 0.0f) {
             accel[2] = accel[1] = accel[0] = 0.0f;

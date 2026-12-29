@@ -46,7 +46,7 @@ struct BLOT : LO {
     /* 0x58 */ s32 blots;               /* SetBlotState' state: LoadBlotFromBrx sets 0 (streamed) or 1 (movie); Blot_Show, bevy_jobs_restart_current test 2 */
     /* 0x5C */ f32 time;                /* bevy_jobs_restart_current: the prompt waits 0.5 s after it */
     /* 0x60 */ s32 tagState;           /* reader: SetBlotState (the blot's own state setter) stores B_002BE538's tag */
-    /* 0x64 */ s32 field_0x64;          /* readers: func_001DD780 (the menu's blot is ready when it and blots are 2), MemcardMenu_Update (MENUOBJECT) */
+    /* 0x64 */ s32 field_0x64;          /* readers: Menu52D_FShowing (the menu's blot is ready when it and blots are 2), MemcardMenu_Update (MENUOBJECT) */
     /* 0x68 */ f32 tLast;              /* readers: UpdateBlotMovie compares it with the clock's time, SetTimerTimers writes g_2ddf0c */
     u8 unknown_0x6C[0x1];
     /* 0x6D */ u8 field_0x6D;           /* PostBlotLoad selects -1 when it is set */
@@ -66,14 +66,14 @@ struct BLOT : LO {
     /* 0x9C */ f32 field_0x9C;          /* PostBlotLoad: 2048 minus half the height scaled to 640 */
     /* 0xA0 */ f32 field_0xA0;          /* PostBlotLoad: 2048 minus half the width scaled by 0.4545 */
     /* 0xA4 */ s32 order;              /* reader: IsBlotCovered (a blot is obscured by one with a larger value), InitCharacterMovieText copies it;
-                                          func_00217298 shifts it left by 18 into a DMA record's depth */
+                                          AddBlotMaskPass shifts it left by 18 into a DMA record's depth */
     /* 0xA8 */ s32 field_0xA8;          /* PostBlotLoad sets -1 */
     /* 0xAC */ s32 modal;               /* readers: PlayBlotLabel, StopBlotLabel (SetBlotModal when set) */
-    /* 0xB0 */ s32 fSlowsClock;         /* reader: SetBlotState slows the game clock while the blot is active; func_001DD690, JobMenu_PostLoad, MemcardMenu_PostLoad set it to 1 on the menu's blot */
+    /* 0xB0 */ s32 fSlowsClock;         /* reader: SetBlotState slows the game clock while the blot is active; Menu52D_PostLoad, JobMenu_PostLoad, MemcardMenu_PostLoad set it to 1 on the menu's blot */
     /* 0xB4 */ DLE dleModal;            /* SW::dlBlotModal (Sw_Construct: ibDle 0xB4): IsBlotCovered walks it */
     /* 0xBC */ s32 field_0xBC;          /* LoadBlotFromBrx reads it from the stream; PostBlotLoad finds the world's font when it is set */
     /* 0xC0 */ BLOTSTREAM *pstream;     /* LoadBlotFromBrx: the streamed record */
-    /* 0xC4 */ void *palloc;            /* LoadBlotFromBrx: B_003E1C70 (streamed) or B_003E1C80 (movie) */
+    /* 0xC4 */ void *palloc;            /* LoadBlotFromBrx: g_arenaBlotStream (streamed) or g_arenaBlotMovie (movie) */
     /* 0xC8 */ BLOT *pblotSelf;         /* PostBlotLoad */
     /* 0xCC */ s32 alabel[10];          /* SetBlotLabelList copies up to ten ids in, SetBlotLabelListFromRef fills it; Blot_Construct sets -1 */
     u8 unknown_0xF4[0x4];
@@ -83,7 +83,7 @@ struct BLOT : LO {
 };
 
 /* what LoadBlotFromBrx allocates (0x50 bytes) for a streamed blot: it points back at the blot at 0x40. The entries are linked through
-   the word at 0x4C (AppendSlEntry on B_003E106C, the list PrepareBlotMovie and func_002127C8 walk); start and end are the arena
+   the word at 0x4C (AppendSlEntry on g_sw_slStream, the list PrepareBlotMovie and FBlotListQuiet walk); start and end are the arena
    marks of the blot's movie (PrepareBlotMovie stores them, ReleaseBlotMovie clears them) */
 struct BLOTSTREAM : MOVIE {         /* the first 0x40 bytes are a movie record (cmpeg.h): PrepareBlotMovie hands it to CFileLocation::Set,
                                        as CMpeg does with its queued movies */
@@ -132,7 +132,7 @@ struct BLOTVIEW {
 /* Functions that several sources call. */
 extern "C" {
 void PlayBlotLabel(BLOT *blot, int label);
-void func_00212A30(BLOT *);
+void ResetBlotVisibleTime(BLOT *);
 }
 #endif
 

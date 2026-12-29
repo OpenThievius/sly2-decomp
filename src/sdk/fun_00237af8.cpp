@@ -1,14 +1,14 @@
 #include "sema.h"
 extern "C" {
 int CreateSema(SEMAPARAM *);
-extern int D_002C4A84;
+extern int g_idSemaSceFs;
 void func_00237AF8(void) {
     SEMAPARAM param;
-    if (D_002C4A84 == -1) {
+    if (g_idSemaSceFs == -1) {
         param.initCount = 1;
         param.maxCount = 1;
         param.option = "SceStdioFioSema";
-        D_002C4A84 = CreateSema(&param);
+        g_idSemaSceFs = CreateSema(&param);
     }
 }
 }

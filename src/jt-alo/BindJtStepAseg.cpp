@@ -6,11 +6,11 @@ extern "C" void *PasegAttachBase(ATTACH *attach, int *secondary);
 struct JTZAP;
 extern "C" void *bevy_player_p7_damage_1a23f8(JTZAP *pzap, int *out);
 struct JMP;
-extern "C" void *func_0019C870(JMP *pjmp, int *pgrf);
+extern "C" void *PasegJmpBase(JMP *pjmp, int *pgrf);
 struct STEP;
 struct GEOM;
-extern "C" void func_00203D00(STEP *pstep, GEOM *pgeomSource, int fRecompute);
-void BindJtStepAseg(SLY *self) {
+extern "C" void SetStepHullPart(STEP *pstep, GEOM *pgeomSource, int fRecompute);
+extern "C" void BindJtStepAseg(SLY *self) {
     int secondary = 0;
     void *paseg;
     switch (self->jts) {
@@ -21,7 +21,7 @@ void BindJtStepAseg(SLY *self) {
         paseg = bevy_player_p7_damage_1a23f8((JTZAP *)self->PvZap(), &secondary);
         break;
     case 2:
-        paseg = func_0019C870((JMP *)self->PvJmp(), &secondary);
+        paseg = PasegJmpBase((JMP *)self->PvJmp(), &secondary);
         break;
     case 21:
     case 22:
@@ -32,5 +32,5 @@ void BindJtStepAseg(SLY *self) {
         break;
     }
     if (!paseg) paseg = self->apasegJts[0];
-    func_00203D00(self, (GEOM *)paseg, secondary);
+    SetStepHullPart(self, (GEOM *)paseg, secondary);
 }

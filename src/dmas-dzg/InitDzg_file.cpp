@@ -4,7 +4,7 @@
 #ifndef __mips__
 #include <math.h> /* host: fabsf is a builtin of retail's compiler */
 #endif
-#include "splicesizes.h"
+#include "nodeheaps.h"
 #include "sly2.h"
 #include "alloc.h"
 #include "types.h"
@@ -23,14 +23,14 @@
 #include "cstackframe.h"
 #include "util_splice_bif_api.h"
 
-extern "C" DZG *func_0011A550(DZG *, int);
+extern "C" DZG *InitDzgBuffers(DZG *, int);
 
 extern "C" void *AllocateZeroedBackMemory(ALLOCREQ *);
 
 extern "C" DZG *InitDzg(DZG *pdzg, int cxp, int axp, int cso, int apso)
 {
     ALLOCREQ req;
-    func_0011A550(pdzg, cxp * 2);
+    InitDzgBuffers(pdzg, cxp * 2);
     pdzg->cxp = cxp;
     req.cb = pdzg->cdzMax * sizeof(DZCONTACT);
     pdzg->axp = (XP **)axp; pdzg->cso = cso; req.cbAlign = 0x10; pdzg->apso = (SO **)apso;
@@ -117,20 +117,20 @@ extern "C" void FillDzgDz(DZG *pdzg, s32 grf, DZ *pdz, DZCONTACT *pcontact)
 
 extern "C" {
 /* the contact entry of an inequality */
-DZCONTACT *func_00158958(DZG *pdzg, DZ *pdz) {
+DZCONTACT *PaxpdFromDz(DZG *pdzg, DZ *pdz) {
     return &pdzg->axpd[pdz - pdzg->adz];
 }
 }
 
 extern "C" void AppendDlEntry(DL *pdl, void *pv);
 
-extern "C" void EnforceDzgDz__FP3DZGP2DZ_158988(DZG *, DZ *);
+extern "C" void EnforceDzgDz__FP3DZGP2DZ(DZG *, DZ *);
 
 extern "C" void FillDzgDz(DZG *, s32, DZ *, DZCONTACT *);
 
 extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 
-extern "C" DZCONTACT *func_00158958_158988(DZG *, DZ *);
+extern "C" DZCONTACT *PaxpdFromDz_158988(DZG *, DZ *);
 
 extern "C" void SolveDzg__FP3DZGiiPP2XPPiPPP2SO(DZG *dzg, s32 grf)
 {
@@ -150,7 +150,7 @@ extern "C" void SolveDzg__FP3DZGiiPP2XPPiPPP2SO(DZG *dzg, s32 grf)
     while (node != 0) {
         if (node->dzk == 1) {
             if (node->row == 0)
-                FillDzgDz(dzg, grf, node, func_00158958_158988(dzg, node));
+                FillDzgDz(dzg, grf, node, PaxpdFromDz_158988(dzg, node));
             RemoveDlEntry(&dzg->dlUncat, node);
             AppendDlEntry(&dzg->dlPos, node);
             dzg->cdzPos = dzg->cdzPos + 1;
@@ -159,7 +159,7 @@ extern "C" void SolveDzg__FP3DZGiiPP2XPPiPPP2SO(DZG *dzg, s32 grf)
         iterator.m_ppv = (void **)((char *)next + iterator.m_ibDle);
         node = next;
     }
-    EnforceDzgDz__FP3DZGP2DZ_158988(dzg, 0);
+    EnforceDzgDz__FP3DZGP2DZ(dzg, 0);
     g_2dd2fc = iterator.m_pdliNext;
     for (;;) {
         f32 best = -0.01f;
@@ -170,8 +170,8 @@ extern "C" void SolveDzg__FP3DZGiiPP2XPPiPPP2SO(DZG *dzg, s32 grf)
         }
         if (sel == 0) break;
         if (sel->row == 0)
-            FillDzgDz(dzg, grf, sel, func_00158958_158988(dzg, sel));
-        EnforceDzgDz__FP3DZGP2DZ_158988(dzg, sel);
+            FillDzgDz(dzg, grf, sel, PaxpdFromDz_158988(dzg, sel));
+        EnforceDzgDz__FP3DZGP2DZ(dzg, sel);
     }
 }
 
@@ -270,7 +270,7 @@ static inline void AddScaled(QW *pvalue, const float &scale, const QW &step)
 }
 
 /* adds each contact's impulse, scaled by the solution of its inequality, to the velocities of the two objects, then limits them */
-void ApplyDzg(DZG *pdzg, float sdvMax, float sdwMax)
+extern "C" void ApplyDzg(DZG *pdzg, float sdvMax, float sdwMax)
 {
     CStackFrame frame;
     SO *pso;
@@ -296,59 +296,17 @@ void ApplyDzg(DZG *pdzg, float sdvMax, float sdwMax)
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
-
-extern s32 B_002DD2E0;
-
-extern s32 B_002DD2E4;
-
-extern s32 B_002DD2E8;
-
-extern s32 B_002DD2EC;
-
-extern s32 B_002DD2F0;
-
-extern s32 B_002DD2F4;
-
-extern s32 B_004520A8;
-
-extern s32 B_004520D0;
-
-extern s32 B_004520F8;
-
-extern s32 B_00452120;
-
-extern s32 B_00452148;
-
-extern s32 B_00452170;
 
 void dzg__static_initialization_and_destruction_0(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
-        }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
-        }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
-        }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
-        }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
-        }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
-        }
+        UseNodeSlotheaps();
     }
 }
 }
 
 extern "C" {
 
-void func_001590F8(void) {
+void dzg__static_initialization_and_destruction_0_thunk(void) {
     dzg__static_initialization_and_destruction_0(1, 0xFFFF);
 }
 }

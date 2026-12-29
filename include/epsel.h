@@ -8,13 +8,13 @@
 #include "blot.h"
 
 struct EPSEL : BLOT {
-    /* 0x110 */ s32 episode;       /* SetEpselMode, LabelFromEpselMode (row of D_002BE080) */
+    /* 0x110 */ s32 episode;       /* SetEpselMode, LabelFromEpselMode (row of g_aalabelEpselMode) */
     /* 0x114 */ s32 episodeNext;   /* SetEpselMode: moved into episode on leaving mode 4 or 6 */
     /* 0x118 */ s32 last;          /* PostEpselLoad (the last unlocked episode), UpdateEpsel (upper bound of episode navigation) */
     /* 0x11C */ s32 mode;          /* SetEpselMode, LabelFromEpselMode */
-    /* 0x120 */ s32 sub;           /* SetEpselMode, LabelFromEpselMode (mode 8's column of D_002BE1B8) */
+    /* 0x120 */ s32 sub;           /* SetEpselMode, LabelFromEpselMode (mode 8's column of g_alabelEpselReplay) */
     /* 0x124 */ f32 tMode;         /* SetEpselMode: g_2ddf0c when the mode changed */
-    /* 0x128 */ s32 irowReplay;    /* mode 8: the replay row chosen, up to IrowLastEpselReplay (row of D_002BE1B8) */
+    /* 0x128 */ s32 irowReplay;    /* mode 8: the replay row chosen, up to IrowLastEpselReplay (row of g_alabelEpselReplay) */
     /* 0x12C */ s32 hint;          /* SetEpselHint */
     /* 0x130 */ f32 tHint;         /* SetEpselHint: g_2ddf0c when the hint changed */
 };

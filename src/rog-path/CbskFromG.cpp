@@ -1,10 +1,10 @@
 #include "cg.h"
 
-extern "C" const float RO_002C0C00; /* the tolerance: a point this near to a line is on it */
+extern "C" const float g_sPcgtEpsilon; /* the tolerance: a point this near to a line is on it */
 
-int CbskFromG(float gDist)
+extern "C" int CbskFromG(float gDist)
 {
-    float epsilon = RO_002C0C00;
+    float epsilon = g_sPcgtEpsilon;
     if (epsilon < gDist) {
         return CBSK_Front;
     }

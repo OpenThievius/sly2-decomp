@@ -11,10 +11,10 @@ extern "C" void Menu_SetDialog(MENU *self, int kind, int arg);
 extern "C" void SetClockRate(CLOCK *clocks, int index, float rate);
 struct SW;
 extern "C" void SetHandsOff(SW *psw, int grf);
-extern SW B_003DD490;
-extern GADGETMENUENTRY D_002C2DE8[];
-extern GADGETMENUENTRY D_002C3028[];
-extern GADGETMENUENTRY D_002C3148[];
+extern SW g_sw;
+extern GADGETMENUENTRY g_agadgetmenuSly[];
+extern GADGETMENUENTRY g_agadgetmenuBentley[];
+extern GADGETMENUENTRY g_agadgetmenuMurray[];
 extern const float g_2a79cc;
 extern "C" void GadgetMenu_SetPage(GADGETMENU *self, int page) {
     if (page == self->page) {
@@ -22,7 +22,7 @@ extern "C" void GadgetMenu_SetPage(GADGETMENU *self, int page) {
     }
     if (self->page == -1) {
         SetClockRate(&g_2dded0, 0, 0.0f);
-        SetHandsOff(&B_003DD490, 0);
+        SetHandsOff(&g_sw, 0);
         self->Slot10();
     }
     GadgetMenu_SelectGadget(self, -1);
@@ -40,7 +40,7 @@ extern "C" void GadgetMenu_SetPage(GADGETMENU *self, int page) {
         self->cgme = 0;
         self->agme = 0;
         SetClockRate(&g_2dded0, 0, 1.0f);
-        ClearHandsOff(&B_003DD490, 0);
+        ClearHandsOff(&g_sw, 0);
         self->Slot11();
         Menu_SetDialog(self, MENUDIALOG_None, -1);
         self->pblot = 0;
@@ -50,22 +50,22 @@ extern "C" void GadgetMenu_SetPage(GADGETMENU *self, int page) {
     case 0:
         self->oid = 0x375;
         self->cgme = 0x12;
-        self->agme = D_002C2DE8;
+        self->agme = g_agadgetmenuSly;
         break;
     case 1:
         self->oid = 0x376;
         self->cgme = 9;
-        self->agme = D_002C3028;
+        self->agme = g_agadgetmenuBentley;
         break;
     case 2:
         self->oid = 0x377;
         self->cgme = 8;
-        self->agme = D_002C3148;
+        self->agme = g_agadgetmenuMurray;
         break;
     }
     if (self->page != -1) {
         GadgetMenu_RefreshFlags(self);
-        BLOT *blot = (BLOT *)PloFindSwObject_thunk(&B_003DD490, 5, self->oid, 0);
+        BLOT *blot = (BLOT *)PloFindSwObject_thunk(&g_sw, 5, self->oid, 0);
         self->pblot = blot;
         if (blot == 0) {
             GadgetMenu_SetPage(self, -1);

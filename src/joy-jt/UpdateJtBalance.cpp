@@ -12,6 +12,9 @@
 #include "clock.h"
 #include "goals.h"
 #include "act_api.h"
+#include "lm.h"
+#include "vectorops.h"
+float GModPositive(float value, float modulus);
 
 struct SMPA;
 
@@ -41,17 +44,12 @@ s128 PosLoWorld(LO *plo);
 void EvaluateCrvFromU(CRV *, f32, QW *, QW *);
 f32 SMinCrv(struct CRV *crv);
 f32 SMaxCrv(struct CRV *crv);
-f32 GModPositive__Fff(f32, f32);
+
 void GetPathPosFromS(CRV *, f32, QW *, QW *);
 f32 SplitVectorAlongAxis(QW vector, QW axis, QW *palong, QW *pacross);
 f32 ApproachValueClampingVelocity(f32, f32, f32, f32, SMPA *, f32 *);
 void ReblendAsegbl(ASEGBL *);
 QW VelocityXfAtPos(XF *pxf, XF *pxfBase, QW pos);
-}
-
-static inline float GEvaluateClq(CLQ *pclq, float g)
-{
-    return pclq->g0 + g * (pclq->g1 + g * pclq->g2);
 }
 
 static inline float GLimit(float g, float gMin, float gMax)
@@ -61,11 +59,6 @@ static inline float GLimit(float g, float gMin, float gMax)
     if (gMax < g)
         return gMax;
     return g;
-}
-
-static inline float GLimitLm(LM *plm, float g)
-{
-    return GLimit(g, plm->gMin, plm->gMax);
 }
 
 // steer-ok: GMin and GMax keep the operands of the min and max in order (matching.md "Register allocation"); same form as HitFx_GIntensity's GMin
@@ -97,11 +90,6 @@ static inline void SetVector(VECTORQW *pvec, float x, float y, float z)
 static inline QW RotateIntoMatrix(const MATRIX3Q *pmat, QW v)
 {
     return RowDots(pmat->row[0], pmat->row[1], pmat->row[2], v);
-}
-
-static inline QW Normalize(QW v)
-{
-    return ScaleByReciprocalX(v, SqrtX(DotProduct(v, v)));
 }
 
 /* UpdateJtBalance: the look-at offsets that keep the player's balance on what he stands on or hangs from: against its velocity, and on a rail
@@ -146,7 +134,7 @@ extern "C" void UpdateJtBalance(SLY *self)
                     float s = self->valueAttach + speed * g_2bf2d0;
                     float sMax = SMaxCrv(pcrv);
                     if (pcrv->closed) {
-                        s = GModPositive__Fff(s, sMax);
+                        s = GModPositive(s, sMax);
                     } else {
                         float sMin = SMinCrv(pcrv);
                         s = GLimit(s, sMin, sMax);
@@ -184,7 +172,7 @@ extern "C" void UpdateJtBalance(SLY *self)
         velLocal.q = RotateIntoMatrix(&self->matHeading, vel.q);
         float speed = LaneX(SqrtX(SquaredLengthXy(velLocal.q)));
         if (speed > 0.0001f) {
-            float lean = GLimitLm(&g_2bbb60, GEvaluateClq(&g_2bf310, GMin(1.0f, speed / g_2bf300)));
+            float lean = GLimitToLm(&g_2bbb60, GEvaluateClq(&g_2bf310, GMin(1.0f, speed / g_2bf300)));
             SetVector(&offset, velLocal.f[0] * g_2bf2d8 * lean / speed, velLocal.f[1] * g_2bf2d8 * lean / speed,
                       g_2bf2dc * Sqrt(1.0f - lean * lean));
         } else {

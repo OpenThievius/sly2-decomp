@@ -3,7 +3,7 @@
 
 struct AMB;
 extern "C" {
-void HandleLoMessage(PO *ppo, int msgid, void *pv);
+void HandleLoMessage(LO *plo, int msgid, void *pv);
 void StopAmb(AMB *pamb, float uFade);
 void VirtualRefPtr_Assign(void *pref, void *pvalue);
 

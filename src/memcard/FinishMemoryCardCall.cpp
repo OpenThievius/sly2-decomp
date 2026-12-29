@@ -13,7 +13,7 @@ enum {
 
 /* Finishes a card library call: when it was queued, waits for it, stores its value in *value and maps it to a result code by
    which call it was. */
-int FinishMemoryCardCall(void *card, int callResult, int call, int *value)
+extern "C" int FinishMemoryCardCall(void *card, int callResult, int call, int *value)
 {
     int error = ClassifyMemoryCardCallResult(callResult);
     if (error != MEMORY_CARD_PENDING) return error;

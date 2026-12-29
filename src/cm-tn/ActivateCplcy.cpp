@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "cm.h"
-extern "C" void ActivateCplcy(CPLCY *self, int fActive)
+extern "C" void ActivateCplcy(CPLCY *self, int fActive, void *pv)
 {
     self->active = fActive;
-    self->savedNearClip = B_002DDF40.sNearClip;
-    self->savedRadFovTarget = B_002DDF40.radFovTarget;
+    self->savedNearClip = g_cm.sNearClip;
+    self->savedRadFovTarget = g_cm.radFovTarget;
 }

@@ -3,15 +3,16 @@
 #include "refsplice.h"
 
 struct BASIC;
-extern "C" void AddSeqRecordUnhide(BASIC *, int);
+struct JSG;
+extern "C" void AddSeqRecordUnhide(JSG *jsg, int oidSubject);
 
-CRef RefCallUnhide(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallUnhide(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {6};
     int oid;
     RefSetArgsFromSplice(1, args, aotyp, &oid);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddSeqRecordUnhide(object, oid);
+    AddSeqRecordUnhide((JSG *)object, oid);
     return ref;
 }

@@ -7,7 +7,7 @@
 
 struct CGT;
 
-extern SW B_003DD490;
+extern SW g_sw;
 extern int B_002DE240;
 extern "C" PO *PpoSwFocus(SW *psw);
 struct LO;
@@ -21,9 +21,9 @@ extern "C" void SetTnTns__FP2TN3TNS(TN *, int);
 
 // Turns the tunnel on while the focused object is inside its BSP, or as the override says. A player in the air changes nothing unless
 // the tunnel allows it (fAir).
-void UpdateCameraZoneState(TN *tunnel, int unused)
+extern "C" void UpdateCameraZoneState(TN *tunnel, int unused)
 {
-    PO *focus = PpoSwFocus(&B_003DD490);
+    PO *focus = PpoSwFocus(&g_sw);
     if (focus == 0)
         return;
     if (focus != tunnel->psoFocus) {

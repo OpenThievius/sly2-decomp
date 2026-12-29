@@ -4,7 +4,7 @@
 extern "C" void EnsureOptionBool(BASIC *, int, int);
 extern const ARGTYPES<2> RO_002A3A30;
 
-CRef RefCallEnsureOptionBool(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallEnsureOptionBool(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3A30;
     int oid;

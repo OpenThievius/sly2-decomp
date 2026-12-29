@@ -3,7 +3,7 @@
 #include "so.h"
 extern "C" LO *PloCloneLo(LO *, SO *);
 
-void CloneAloHierarchy(SO *palo, SO *paloBase)
+extern "C" void CloneAloHierarchy(SO *palo, SO *paloBase)
 {
     palo->Slot41(paloBase);
     for (LO *plo = (LO *)paloBase->dlChild.head; plo != paloBase->ploChildEnd; plo = plo->ploNext) {

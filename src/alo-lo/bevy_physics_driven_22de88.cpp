@@ -20,10 +20,10 @@ struct XFMIRROR;
 /* a value on the stack, passed by address and read as one quadword */
 union GOALVECTOR { QW q; VECTOR v; s32 word[4]; };
 
-void SetXfKind(ALO *, XF *, int);
+extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 
 extern "C" {
-extern SW B_003DD490;
+extern SW g_sw;
 extern QW g_2a2dd0; /* the zero vector */
 extern QW g_2a2da0; /* the x axis */
 extern SMP D_002C45F0;
@@ -37,7 +37,7 @@ extern float D_002C4628;
 extern float D_002C462C;
 extern float D_002C4630;
 
-int FFloatsNear__Ffff(float, float, float);
+int FFloatsNear(float a, float b, float tolerance);
 float RadNormalize__Ff(float);
 float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
 QW GetXfDofValue(XF *, XF *);
@@ -47,7 +47,7 @@ MATRIX3Q LoadRotateMatrix(QW);
 MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
 MATRIX3Q MatMulMatTransMat(const MATRIX3Q &, const MATRIX3Q &);
 void NormalizeRotateMatrix3__FP7MATRIX3(MATRIX3Q *);
-void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(MATRIX3Q *, float *, QW *);
+void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(MATRIX3Q *, float *, VECTOR *);
 void EvaluateBezierPos__FfffP6VECTORN63(float, float, float, QW, QW, QW, QW, QW *, QW *, QW *);
 VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *, QW);
 void SolveIkLimb(ALO *, XF *);
@@ -57,7 +57,7 @@ void UpdateXfSegNode(ALO *, XF *);
 
 static inline int Bump(SW *psw) { int next = psw->generation + 1; psw->generation = next; return next; }
 
-static inline int Near(float a, float b) { return FFloatsNear__Ffff(a, b, 0.0001f); }
+static inline int Near(float a, float b) { return FFloatsNear(a, b, 0.0001f); }
 static inline int Near3(QW p, QW q)
 {
     return Near(LaneX(p), LaneX(q)) && Near(LaneYInGeneralRegister(p), LaneYInGeneralRegister(q)) &&
@@ -194,6 +194,40 @@ static inline void ClearGrf(ALO *palo, u32 grf)
         palo->grfSw = word & ~grf;
 }
 
+static inline void StepXfAngle(XF *pxf, int &fRest)
+{
+    if (pxf->dof == 6) {
+        fRest = 0;
+        float *prad = (float *)&pxf->field_0xE0;
+        *prad = RadNormalize__Ff(*prad + g_2dded0.dt * *(float *)&pxf->velGoal);
+        SetRotation(pxf->mat, LoadRotateMatrixRad(pxf->posGoal, *prad));
+        pxf->generation = Bump(&g_sw);
+    }
+}
+
+static inline void SpringXfPosition(ALO *palo, XF *pxf)
+{
+    QW goal = GoalNow(pxf).m_q;
+    QW velocityGoal = GoalVelocityOf(pxf);
+    float dt = g_2dded0.dt;
+    QW velocity = pxf->vel;
+    QW offset = VectorSub(goal, pxf->mat.row[3]);
+    float uOffset = pxf->limitLo * D_002C4624;
+    float uRate = pxf->limitHi * D_002C4628;
+    QW dv = VectorSub(velocityGoal, velocity);
+    QW accel = BlendX(VectorHolderFromFloat(uOffset).m_q, offset, VectorHolderFromFloat(uRate).m_q, dv);
+    QW velocityNew = AddScaled(velocity, VectorHolderFromFloat(dt).m_q, accel);
+    int fSettled = pxf->sub == 2 && LaneXMoved(DotProduct(velocityNew, velocityNew)) < 25.0f && LaneXMoved(DotProduct(offset, offset)) < 4.0f;
+    if (fSettled) {
+        velocityNew = VectorZero();
+        SetXfKind(palo, pxf, 19);
+    }
+    QW pos = pxf->mat.row[3];
+    QW half = Scale(dt * 0.5f);
+    SetPosition(pxf->mat, ScaleAddTwoX(pos, velocity, half, velocityNew, half));
+    pxf->vel = velocityNew;
+}
+
 /* ProjectAloTransform: advances every transform of an object by one frame, by its kind, then its world matrix */
 extern "C" void bevy_physics_driven_22de88(ALO *palo)
 {
@@ -219,7 +253,7 @@ extern "C" void bevy_physics_driven_22de88(ALO *palo)
                     QW pos = pxf->mat.row[3];
                     SetPosition(pxf->mat, AddScaled(pos, Scale(dt * 0.5f), VectorAdd(velocity, pxf->vel)));
                     pxf->vel = velocity;
-                    pxf->generation = Bump(&B_003DD490);
+                    pxf->generation = Bump(&g_sw);
                 } else {
                     VECTOR *pvel = (VECTOR *)&pxf->vel;
                     pvel->z = 0.0f;
@@ -243,7 +277,7 @@ extern "C" void bevy_physics_driven_22de88(ALO *palo)
                     NormalizeRotateMatrix3__FP7MATRIX3(&rotation);
                     SetRotation(pxf->mat, rotation);
                     pxf->vel = velocity;
-                    pxf->generation = Bump(&B_003DD490);
+                    pxf->generation = Bump(&g_sw);
                 } else {
                     VECTOR *pvel = (VECTOR *)&pxf->vel;
                     pvel->z = 0.0f;
@@ -260,13 +294,7 @@ extern "C" void bevy_physics_driven_22de88(ALO *palo)
             break;
         case 20:
             // field_0xE0 holds the angle, velGoal its rate and posGoal the axis
-            if (pxf->dof == 6) {
-                fRest = 0;
-                float *prad = (float *)&pxf->field_0xE0;
-                *prad = RadNormalize__Ff(*prad + g_2dded0.dt * *(float *)&pxf->velGoal);
-                SetRotation(pxf->mat, LoadRotateMatrixRad(pxf->posGoal, *prad));
-                pxf->generation = Bump(&B_003DD490);
-            }
+            StepXfAngle(pxf, fRest);
             break;
         case 4:
             pxf->mat.mat[3][0] = -pxf->pxfSource->mat.mat[3][0];
@@ -283,7 +311,7 @@ extern "C" void bevy_physics_driven_22de88(ALO *palo)
                 QW goal = GoalNow(pxf).m_q;
                 pxf->mat = BuildXfLocalMatrix(pxf, goal);
             }
-            pxf->generation = Bump(&B_003DD490);
+            pxf->generation = Bump(&g_sw);
             if (pxf->kind == 6 && pxf->sub == 2)
                 SetXfKind(palo, pxf, 10);
             fRest = 0;
@@ -316,7 +344,7 @@ extern "C" void bevy_physics_driven_22de88(ALO *palo)
                     velocityGoal = ConvertDeulToW__FP6VECTORN20(goal, rate);
                 }
                 matDelta = MatMulMatTransMat(matOld, RotationOf(pxf->mat));
-                DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(&matDelta, &rad, (QW *)&axis);
+                DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(&matDelta, &rad, &axis);
                 float svGoal = LaneX(DotProduct(velocityGoal, *(QW *)&axis));
                 SMP smp;
                 if (pxf->sub == 3) {
@@ -468,7 +496,7 @@ extern "C" void bevy_physics_driven_22de88(ALO *palo)
             }
         moved:
             fRest = 0;
-            pxf->generation = Bump(&B_003DD490);
+            pxf->generation = Bump(&g_sw);
             break;
         case 13:
             SolveIkLimb(palo, pxf->pxfSource);
@@ -494,31 +522,13 @@ extern "C" void bevy_physics_driven_22de88(ALO *palo)
             fRest = 0;
             SetPosition(pxf->mat, pos.q);
             pxf->vel = velocity.q;
-            pxf->generation = Bump(&B_003DD490);
+            pxf->generation = Bump(&g_sw);
             break;
         }
         case 18:
             switch (pxf->dof) {
             case 1: {
-                QW goal = GoalNow(pxf).m_q;
-                QW velocityGoal = GoalVelocityOf(pxf);
-                float dt = g_2dded0.dt;
-                QW velocity = pxf->vel;
-                QW offset = VectorSub(goal, pxf->mat.row[3]);
-                float uOffset = pxf->limitLo * D_002C4624;
-                float uRate = pxf->limitHi * D_002C4628;
-                QW dv = VectorSub(velocityGoal, velocity);
-                QW accel = BlendX(VectorHolderFromFloat(uOffset).m_q, offset, VectorHolderFromFloat(uRate).m_q, dv);
-                QW velocityNew = AddScaled(velocity, VectorHolderFromFloat(dt).m_q, accel);
-                int fSettled = pxf->sub == 2 && LaneXMoved(DotProduct(velocityNew, velocityNew)) < 25.0f && LaneXMoved(DotProduct(offset, offset)) < 4.0f;
-                if (fSettled) {
-                    velocityNew = VectorZero();
-                    SetXfKind(palo, pxf, 19);
-                }
-                QW pos = pxf->mat.row[3];
-                QW half = Scale(dt * 0.5f);
-                SetPosition(pxf->mat, ScaleAddTwoX(pos, velocity, half, velocityNew, half));
-                pxf->vel = velocityNew;
+                SpringXfPosition(palo, pxf);
                 break;
             }
             case 6: {
@@ -544,7 +554,7 @@ extern "C" void bevy_physics_driven_22de88(ALO *palo)
                     velocityGoal = ConvertDeulToW__FP6VECTORN20(goal, rate);
                 }
                 matDelta = MatMulMatTransMat(RotationOf(pxf->mat), matGoal);
-                DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(&matDelta, &rad, (QW *)&axis);
+                DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(&matDelta, &rad, &axis);
                 float uOffset = pxf->limitLo * D_002C462C * rad;
                 float uRate = pxf->limitHi * D_002C4630;
                 QW dv = VectorSub(velocityGoal, velocity);
@@ -565,7 +575,7 @@ extern "C" void bevy_physics_driven_22de88(ALO *palo)
             }
             }
             fRest = 0;
-            pxf->generation = Bump(&B_003DD490);
+            pxf->generation = Bump(&g_sw);
             break;
         }
         UpdateWorld(pxf);

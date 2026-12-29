@@ -3,7 +3,7 @@
 
 extern "C" void StopJsg(JSG *);
 
-void ClearJsg(JSG *pjsg)
+extern "C" void ClearJsg(JSG *pjsg)
 {
     StopJsg(pjsg);
     pjsg->cjsge = 0;

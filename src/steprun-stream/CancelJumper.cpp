@@ -1,10 +1,15 @@
-extern "C" int FJumperDone(void *);
-extern "C" void SetJumperState(void *, int);
-extern "C" void ApplyAsegToHandle(int, int, int, void *, float, float);
+struct JUMPER;
+#include "types.h"
+extern "C" s32 FJumperDone(struct JUMPER *pjumper);
+extern "C" void SetJumperState(JUMPER *pjumper, int js);
+struct ASEGA;
+struct ALO;
+struct ASEG;
+extern "C" void ApplyAsegToHandle(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega);
 
-void CancelJumper(char *pjumper) {
-    if (FJumperDone(pjumper) == 0) {
-        SetJumperState(pjumper, 4);
-        ApplyAsegToHandle(0, 0, 0, pjumper + 0x38, 0.0f, 1.0f);
+extern "C" void CancelJumper(char *pjumper) {
+    if (FJumperDone((JUMPER *)pjumper) == 0) {
+        SetJumperState((JUMPER *)pjumper, 4);
+        ApplyAsegToHandle(0, 0, 0.0f, 1.0f, 0, (ASEGA **)(pjumper + 0x38));
     }
 }

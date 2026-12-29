@@ -2,8 +2,9 @@
 #include "cref.h"
 #include "refsplice.h"
 extern "C" const ARGTYPES<2> RO_002A3B18;
-extern "C" void AddSeqRecordBinocFocus(BASIC *, int, int fAsync);
-CRef RefCallBinocFocus(BASIC *object, int count, CRef *args)
+struct JSG;
+extern "C" void AddSeqRecordBinocFocus(JSG *jsg, int oidFocus, int fAsync);
+extern "C" CRef RefCallBinocFocus(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3B18;
     int arg0;
@@ -11,6 +12,6 @@ CRef RefCallBinocFocus(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(2, args, &aotyp, &arg0, &fAsync);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddSeqRecordBinocFocus(object, arg0, fAsync);
+    AddSeqRecordBinocFocus((JSG *)object, arg0, fAsync);
     return ref;
 }

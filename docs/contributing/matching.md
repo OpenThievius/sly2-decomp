@@ -5,6 +5,9 @@ lever by lever: [levers.md](levers.md). Setup: [compiler-identification.md](../b
 [assembler.md](../build/assembler.md). Surprises that cost time: [lessons.md](lessons.md). Tools that search for the fix:
 [search-tools.md](search-tools.md).
 
+Every counted US function has matched since 2026-12-25. The near misses and walls below are dated records; the method still applies to
+a PAL difference, a `// steered:` match or a change to a matched source.
+
 ## The score
 
 `python3 scripts/matching/try.py <address> <file> [--lang c|c++]` compiles a source with the original compiler and assembler and
@@ -55,17 +58,17 @@ Patterns the source cannot reach (record them in the file and move on):
   tied quantity takes the lowest register). In the source: storing the scalar into the union after the call, or computing `VectorSub` first
   into a local, stay at 6 (sched1 hoists the store above the `vsub` either way). No form separates "divisor lowest" from "result in v's
   register"; the store position needs its own lever. Two more users (`AddLaserCustomXps`, `PresetTarmissAccel`) are far off for other reasons.
-- **A single-use address kept as hi only across a call (2026-11-18, wave T5).** Retail puts `lui $s0,%hi(B_003D4A60)` in the delay slot of
+- **A single-use address kept as hi only across a call (2026-11-18, wave T5).** Retail puts `lui $s0,%hi(g_savedata)` in the delay slot of
   the `CRef` copy-constructor `jal` and forms the argument later as `addiu $a3,$s0,%lo`; ours builds the whole address in `$s0` before the call
   and moves it (`daddu $a3,$s0,$zero`): one instruction more, three branch offsets one off. Four near misses show it: `SetClueFound` (0x1C7C30, 7),
   `StoreAudioModeInSave` (0x1D54B8, 9), `SetGameCoins` (0x1617E0, 9), `UpdateJtLootSave` (0x143678, 18). Measured without effect: `int`, `char[]`,
-  struct and `SAVE` declarations of the global, a `psave` local or parameter, a by-value helper, `&B_003D4A60` at the call (51 instructions but no
+  struct and `SAVE` declarations of the global, a `psave` local or parameter, a by-value helper, `&g_savedata` at the call (51 instructions but no
   hoist, scores 8 to 9). Matched `SetVaultOpen` and `FClueFound` use the same global and the same copy and match, but they use the address twice
   (a get, then a set), so the hi is shared: a first lever to test is whether the retail function reads the global a second time. A lever
   that takes one of the four to 0 against that control unlocks the rest.
   Resolved 2026-12-10 by a ruling, not a wording (AGENTS.md "save-data member helper", docs/contributing/exceptions.md): the setters are
-  members of `SAVEDATA` (`B_003D4A60.SetInt(path, n)`, `SetBool`, `SetFloat`; `include/memcard.h`, `include/gamesave.h`) that never read
-  `this`, so `&B_003D4A60` is evaluated early and left as a lone `lui`. Ten functions of the class reached 0 with the one shared body and
+  members of `SAVEDATA` (`g_savedata.SetInt(path, n)`, `SetBool`, `SetFloat`; `include/memcard.h`, `include/gamesave.h`) that never read
+  `this`, so `&g_savedata` is evaluated early and left as a lone `lui`. Ten functions of the class reached 0 with the one shared body and
   the three matched users were moved onto it (`SetBool` stores its argument as it comes: write `n != 0` at the call where retail has the `sltu`).
 
 ## Teams of workers
@@ -118,7 +121,7 @@ draft's recorded score can come from a wrong call: `try.py --record --replace-be
   `list_functions.py --status asm` (blockers are left out by default) is the open work. A first local-model run queued the `c` rows too
   and spent about an hour re-matching 173 functions that were already counted. `list_functions.py --limit` caps what it prints: pass a
   large `--limit` and write to a file, not a terminal.
-- **A local OpenAI-compatible model works as a worker.** `scripts/matching/agent_loop.py <address> --endpoint http://localhost:11234/v1
+- **A local OpenAI-compatible model works as a worker.** (The loop is a local tool, not committed.) `scripts/matching/agent_loop.py <address> --endpoint http://localhost:11234/v1
   --model <id> --tries 8` (key: `ROGUE_AGENT_KEY=local`), four at a time through `xargs -P 4`. An SDK-range function needs
   `TRY_ASSEMBLER=sony29` in the environment, otherwise the score is the default toolchain's and means nothing for it. Thinking mode
   makes a try several times slower; its `<think>` output is dropped by the loop.
@@ -151,7 +154,7 @@ Read from the RTL dumps (`-dl` local-alloc, `-dg` global-alloc, `-dG` GCSE) of f
   later, in a higher register than the short temporaries beside it. Retail's chain sits higher than ours: reuse one variable. Lower: split it into fresh ones.
 - **An insn's output takes the register of its first input that dies there.** Operand order is fixed before allocation (`fold` makes `1.0f < t ? 1.0f : t` a
   `MIN_EXPR` with the constant second). To keep a constant first, pass it through an inline helper: `static inline float GMin(float a, float b) { return a <? b; }`
-  (`GMax` in `src/cm/RecalcCmFrustrum__FP2CM.cpp`, `GClamp` in `src/font-break/SeekSpriteInstanceFraction.cpp`).
+  (`GMax` in `src/new_14d1d0/new_14d1d0_14d470.cpp`, `GClamp` in `include/fbsprite.h`).
 - **Global-alloc order is by priority**, exactly `floor_log2(refs) * refs / live length * 10000 * size` (`allocno_compare` in `global.c`, read from the
   reconstruction, [below](#reading-the-compilers-source-2026-12-11)); the lowest free register goes to the highest priority. A short-lived value
   that retail keeps in a lower register is usually read through an inline helper's return, which shortens its live range (`PostEpselLoad`: `GetSaveFloat`,
@@ -159,7 +162,7 @@ Read from the RTL dumps (`-dl` local-alloc, `-dg` global-alloc, `-dG` GCSE) of f
 - **A tie goes by pseudo number, and GCSE PRE numbers its pseudos in hash-bucket order** (hash mod `(insn count before GCSE / 2) | 1`; the `-dG` dump prints
   "Expression hash table (N buckets"). Anything that changes the RTL insn count without changing the final code (a helper's return type: `RefreshSpriteInstance`,
   `LerpByte` returns `char`, not `unsigned char`) can flip which of two equal-priority addresses gets the lower register. It is a steering form: say so in the commit.
-- **Structure before registers (`func_001EA9F0`, score 49 to 0).** Two empty count-down loops in retail were the empty-constructor loops of arrays of a small
+- **Structure before registers (`UploadSwClut`, score 49 to 0).** Two empty count-down loops in retail were the empty-constructor loops of arrays of a small
   class (`CLR palette[256]`), not wait loops. Separate locals in declaration order (locals take ascending frame offsets in that order; arrays are 16-byte aligned and
   their constructor loop runs where they are declared) gave the frame. A post-increment store of an inline-constructor temporary (`*out++ = CLR(x)`) copies the
   pointer into a register per case and cross-jumping shares the tail; `arr[i].Set(v)` (address as `this`) makes that array the loop's strength-reduction base,
@@ -193,7 +196,7 @@ fewer, drops `zpr` to 5 references, or lengthens `zpr`'s life to 29 insns flips 
 (`data/matching/notes/170548.md`). A second, separate difference remains there: retail's loop top is `sll` before `addiu zpr+12` (reorg moves the `sll` into the
 `bnez` delay slot), ours the other way round.
 
-Where the walls are (2026-12-11, 153 soft `tie` rows of `function_status.tsv`): about 64 name a register choice, about 49 a scheduling or ordering choice, the rest a mix. The
+Where the walls were (2026-12-11, all matched since; 153 soft `tie` rows of `function_status.tsv`): about 64 name a register choice, about 49 a scheduling or ordering choice, the rest a mix. The
 register ones with a few words left and a priority in their reason are the ones to do the arithmetic on first: `0x14E328` (`pcm` and `icpr`, 15 against 16 refs),
 `0x17D6C8` (two hoisted `lui` constants), `0x12F2A8`, `0x1337D0` (a divide constant at 0.333) and `0x15FD68`.
 
@@ -205,14 +208,15 @@ What AGENTS.md allows and bans, in one place (the full list with reasons and dat
   without an unlocking finding, to be rewritten from the disassembly with shared types. It covers this pass only; the walled
   rule of AGENTS.md is otherwise unchanged, and so is every rule on what counts as a match.
 - **No inline asm in functions**, no register pins, no empty `asm` with clobbers, no dummy operands, no `"memory"` clobber to order blocks.
-  The one shared `Sqrt` helper (`sqrt.s`, early-clobber `=&f`) is the only asm.
+  Assembly lives in the shared helpers; the named exceptions, the `// steered:` tier included, are in AGENTS.md "Matching rules".
 - **`volatile`** only on a hardware register at a fixed address (0x10000000 and up), through a pointer to a register block (a DMA channel's),
   or on data shared with hardware, an interrupt handler or another thread (a library's semaphore ids and state flags, a field an interrupt
   handler sets), where retail's code reads and writes it as volatile (the rule of sly1-decomp). Outside the hardware range, mark the line
   `// volatile-ok: <reason>` and name the register block or the handler and its address; `record.py` accepts nothing else.
 - **A dead local** only as a type the original plausibly declared (retail's frame shows it); never a padding array or an invented field.
 - **A callee prototype** is read from the callee's own disassembly: no return type or argument it does not have.
-- **Game data** (a palette, a header read out of retail) is referenced with an `extern` at retail's address, never defined in source.
+- **Game data** is defined in C only typed and reproducing retail's bytes (`// data-ok:` past 64 words, exceptions.md); otherwise it is
+  referenced with an `extern` at retail's address.
 - **One assembler** (`tools/ps2eeas/Ps2EeAs-loop5.exe`: `ps2eeas` with its short-loop constant changed from 6 to 5, docs/build/assembler.md) and one flag set per source file; a function that only matches with something else stays in
   `nonmatching/`.
 - **A field that one function reads on an object whose class is a guess** stays out of the shared headers: the source keeps the shared base

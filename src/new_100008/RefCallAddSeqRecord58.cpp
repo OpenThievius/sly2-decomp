@@ -1,10 +1,11 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-extern "C" void func_001E1A90(BASIC *, int, int, int fAsync);
+struct JSG;
+extern "C" void func_001E1A90(JSG *jsg, s32 oidTarget, s32 oidSubject, s32 fAsync);
 extern const ARGTYPES<3> RO_002A3C88;
 
-CRef RefCallAddSeqRecord58(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallAddSeqRecord58(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<3> aotyp = RO_002A3C88;
     int arg0;
@@ -13,6 +14,6 @@ CRef RefCallAddSeqRecord58(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(3, args, &aotyp, &arg0, &arg1, &fAsync);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_001E1A90(object, arg0, arg1, fAsync);
+    func_001E1A90((JSG *)object, arg0, arg1, fAsync);
     return ref;
 }

@@ -11,7 +11,7 @@ void Carry_UpdateReach_thunk();
 }
 
 // data-ok: typed from ClonePool_AddLoGrfEntry (a pointer to member function, non-virtual, ClonePool_AcquireLeaseCallback), retail's bytes at 0X2A77C0
-extern const PMF D_002A77C0 = {0, -1, {ClonePool_AcquireLeaseCallback}};
+extern const PMF g_pmfClonePoolAcquireLease = {0, -1, {ClonePool_AcquireLeaseCallback}};
 
 // data-ok: typed from Carry_SetState (a pointer to member function, non-virtual, Carry_UpdateReach_thunk), retail's bytes at 0X2A77C8
 extern const PMF g_2a77c8 = {0, -1, {Carry_UpdateReach_thunk}};

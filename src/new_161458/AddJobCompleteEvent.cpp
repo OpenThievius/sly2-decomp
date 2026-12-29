@@ -1,5 +1,5 @@
 #include "job.h"
-void AddJobCompleteEvent(JOB *job, int event)
+extern "C" void AddJobCompleteEvent(JOB *job, int event)
 {
     int count = job->cevComplete;
     if (count < JOB_ENTRY_MAX) {

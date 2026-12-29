@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* The pathzone system of src/new_1c0920 (0x1BF900 to 0x1C2900): PATHZONE (an LO holding a convex-graph record, a sweep-and-prune
    index of the obstacles in it), OBSTACLE (a curve with a box), PZLINK (a link between two pathzones with up to six targets),
-   TARGETSLOT, PZEP and the world's PZGRAPH (SW::ppzgraph) that ties them together. The C view has only the PATHZONE words the
+   GOALTARGET (goaltarget.h), PZEP and the world's PZGRAPH (SW::ppzgraph) that ties them together. The C view has only the PATHZONE words the
    C thunks use. Names are ours, from what those functions do (HookupPzgraph, BuildPzgraphAdjacency, AddPathzoneObstacle,
    GrowPathzoneSlots, CobstacleFindPathzoneBox, PostPzlinkLoad, ...). Readers are named per field; every class is the one whose
    own methods read it. */
@@ -10,6 +10,7 @@
 #include "types.h"
 #include "cg.h"
 #include "dl.h"
+#include "goaltarget.h"
 #ifdef __cplusplus
 #include "lo.h"
 #include "crv.h"
@@ -29,7 +30,7 @@ struct QB { char b[8]; };
 /* an obstacle in a pathzone: a curve (CRV: its points are apos) with a world box */
 struct OBSTACLE : CRV {
     u8 unknown_0x180[0x10];
-    /* 0x190 */ s32 convk;           /* Obstacle_PostLoad (a method: slot 15); 3 or 4 after func_001BC2F8 classifies the outline */
+    /* 0x190 */ s32 convk;           /* Obstacle_PostLoad (a method: slot 15); 3 or 4 after Obstacle_Convk classifies the outline */
     u8 unknown_0x194[0xC];
     /* 0x1A0 */ QW posMin;          /* AddPathzoneObstacle: the box the sweep index is searched with, and inserted by x and y */
     /* 0x1B0 */ QW posMax;
@@ -74,19 +75,11 @@ struct PATHZONE : LO {
     /* 0x124 */ s32 ipathzone;    /* HookupPzgraph: its index in the graph; InitPathzone sets -1 */
 };
 
-/* one target of a PZLINK, 0x20 bytes: a curve (func_001C1F28 reads its middle), an object (its world position) or a fixed position */
-struct TARGETSLOT {
-    /* 0x00 */ void *crv;
-    /* 0x04 */ void *plo;
-    u8 unknown_0x8[0x8];
-    /* 0x10 */ QW vec;
-};
-
 /* a link between two pathzones (class of InitPzlink at slot 7, PostPzlinkLoad 15, AddPzlinkHierarchy 11, RemovePzlinkHierarchy 12) */
 struct PZLINK : LO {
-    /* 0x50 */ u32 ctarget;        /* func_001C20E8, func_001C2148 append while below 6; PostPzlinkLoad reads the last */
+    /* 0x50 */ u32 ctarget;        /* AddPzlinkTarget, AddPzlinkTargetPos append while below 6; PostPzlinkLoad reads the last */
     u8 unknown_0x54[0xC];
-    /* 0x60 */ TARGETSLOT atarget[6];
+    /* 0x60 */ GOALTARGET atarget[6];
     /* 0x120 */ s32 field_0x120;   /* InitPzlink sets -1 */
     /* 0x124 */ PATHZONE *ppathzoneA; /* PostPzlinkLoad: PpathzoneFindPos at the first target */
     /* 0x128 */ PATHZONE *ppathzoneB; /* at the last */
@@ -161,7 +154,7 @@ struct LSG;
 
 extern "C" {
 int ClsgClipEdgeToObstacle(OBSTACLE *pobstacle, QW pos0, QW pos1, int clsgMax, LSG *alsg);
-int func_001C0B50(PATHZONE *ppathzone, QW pos, QW *pposOut);
+int FSnapPosToPathzone(PATHZONE *ppathzone, QW pos, QW *pposOut);
 }
 #endif
 

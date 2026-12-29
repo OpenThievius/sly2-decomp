@@ -2,7 +2,7 @@
 /* CMOVIETEXT, a movie's text and the state its codes leave behind as it is read (0xA0 bytes: the arrays of locals in DrawRhythmHud and
    DrawMovieTextCharacter). InitCharacterMovieText and InitMovieText construct it, ReadMovieTextChar and RewindMovieText walk it,
    SetMovieTextBaseColor and CMovieText_UpdateFont set its colours, CMovieText_Draw places it. TEXTCHARACTER is the text character of a
-   movie, MOVIEFONT the font the characters come from. C and C++. */
+   movie, MOVIEFONT (fbfont.h) a font the characters come from, MOVIEFONTSET the world object that holds those fonts. C and C++. */
 #ifndef SLY2_CMOVIETEXT_H
 #define SLY2_CMOVIETEXT_H
 #include "sly2.h"
@@ -10,15 +10,16 @@
 #include "vectorquad.h"
 
 struct BLOT;
+struct MOVIEFONT;
 
 #define TEXT_JUSTIFY_CENTER 1   /* horizontalJustify and verticalJustify */
 
 struct CMOVIETEXT {
     /* 0x00 */ u8 *text;
     /* 0x04 */ u8 *cursor;       /* the next character: ReadMovieTextChar */
-    /* 0x08 */ void *font;       /* the font in use: CMovieText_ClineWrap and CMovieText_DxMaxLine measure with it */
-    /* 0x0C */ void *baseFont;
-    /* 0x10 */ void *markupFont; /* the one the codes switch to */
+    /* 0x08 */ struct MOVIEFONT *font;/* the font in use: CMovieText_ClineWrap and CMovieText_DxMaxLine measure with it */
+    /* 0x0C */ struct MOVIEFONT *baseFont;
+    /* 0x10 */ struct MOVIEFONT *markupFont; /* the one the codes switch to */
     /* 0x14 */ struct RGBA color;
     union {
         /* 0x18 */ struct RGBA baseColor;
@@ -45,8 +46,9 @@ struct CMOVIETEXT {
     /* 0x94 */ s32 order;
 };
 
-/* the movie font: its character dictionary starts with the base font, and the markup font follows it */
-struct MOVIEFONT {
+/* the world object that holds the movie fonts (SW::pfont): its character dictionary starts with the base font, and the markup font
+   follows it */
+struct MOVIEFONTSET {
     u8 unknown_0x0[0x54];
     /* 0x54 */ u8 *characters;
 };

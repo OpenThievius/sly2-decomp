@@ -10,12 +10,12 @@ struct WARP : LO {
     u8 unknown_0x50[0xEC - 0x50];
     /* 0xEC */ void *pcbsp;       /* UpdateWarp: the volume the focus is tested against */
     u8 unknown_0xF0[0x130 - 0xF0];
-    /* 0x130 */ int fLinked;      /* func_002280D0 */
+    /* 0x130 */ int fLinked;      /* PwarpSwFindLinked */
     /* 0x134 */ int fChained;     /* Warp_Start: a warp follows this one */
     /* 0x138 */ int field_0x138;  /* UpdateWarp: selects the transition flags (0x20) */
     /* 0x13C */ int state;        /* Warp_SetState, UpdateWarp */
     /* 0x140 */ float tState;     /* Warp_SetState: time of the last change */
-    /* 0x144 */ sptr desc;        /* LoadWarpFromBrx, UpdateWarp, func_00228518 */
+    /* 0x144 */ sptr desc;        /* LoadWarpFromBrx, UpdateWarp, GetWarpIrow */
     /* 0x148 */ int cdesc;        /* LoadWarpFromBrx, UpdateWarp */
     /* 0x14C */ sptr *adesc;      /* LoadWarpFromBrx, UpdateWarp */
     /* 0x150 */ int field_0x150;  /* InitWarp (0x189), UpdateWarp */

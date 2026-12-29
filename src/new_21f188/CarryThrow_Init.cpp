@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "carrythrow.h"
 
-void CarryThrow_Init(CARRYTHROW *pcarry, JT *pjtOwner)
+extern "C" void CarryThrow_Init(CARRYTHROW *pcarry, JT *pjtOwner)
 {
     CARRYVECTOR *pomega = &pcarry->omega;
     CARRYVECTOR *pvecAim = &pcarry->vecAim;

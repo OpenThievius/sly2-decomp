@@ -3,7 +3,7 @@
 // listed in config/us/data_files.tsv (link_image.py links it at its address and checks the bytes).
 
 // data-ok: retail's bytes at 0X2BE918
-unsigned int D_002BE918[2] = {0xc3960000, 0};
+unsigned int g_svLandingNormal[2] = {0xc3960000, 0};
 
 // data-ok: retail's bytes at 0X2BE920
 unsigned int D_002BE920[4] = {0x41c80000, 0, 0x3e800000, 0};

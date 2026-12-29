@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Typed by hand (make_data_files.py keeps this file).
-// Read by ShopMenu_Update, func_001DCAB0, GetLootRowPrice, GetLootRowName (all index it by loot id < 0x40, three-int records) and
-// func_00211420 (by a carried object's kind index): price (coins paid back when selling, shown in the shop), sidName (string id of
+// Read by ShopMenu_Update, GetShopInfoText, GetLootRowPrice, GetLootRowName (all index it by loot id < 0x40, three-int records) and
+// BindTextCarriedName (by a carried object's kind index): price (coins paid back when selling, shown in the shop), sidName (string id of
 // the loot's name) and a third int no reader loads.
 #include "types.h"
 
@@ -12,7 +12,7 @@ typedef struct LOOT {
 } LOOT;
 
 // data-ok: typed from GetLootRowPrice, GetLootRowName and ShopMenu_Update
-LOOT D_002C3288[64] = {
+LOOT g_alootrow[64] = {
     {11, 228, 1114},
     {19, 229, 1115},
     {27, 230, 1116},

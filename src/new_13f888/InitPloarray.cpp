@@ -4,12 +4,12 @@
 #include <new> /* host: placement new */
 #endif
 
-extern "C" char D_002CBE50[];
+extern "C" char g_vtablePloarray[];
 
 extern "C" PLOARRAY *InitPloarray(PLOARRAY *pploarray) {
 #ifdef __mips__
     pploarray->cploMax = 0;
-    pploarray->field_0x0 = D_002CBE50;
+    pploarray->field_0x0 = g_vtablePloarray;
     pploarray->cplo = 0;
     pploarray->aplo = 0;
 #else

@@ -21,28 +21,28 @@ int SignalSema(int semaphore);
 int func_002375E0(void *client, int rpcNumber, int mode, void *sendBuffer, int sendSize, void *receiveBuffer, int receiveSize,
                   void *endFunction, void *endParameter, int noRetry);
 void func_0023B170(void *address, int size);
-struct FILESLOT *func_002376D0(unsigned int index);
-extern ReadRequest B_0044A680;
-extern FILESLOT B_0044BB80[32];
-extern int B_0044B2C0[];
-extern u8 B_0044BD80[];
-extern volatile int D_002C49F8[32]; // volatile-ok: pending semaphore table the SIF callback 0x237740 clears
-extern int D_002C4A7C;
+struct FILESLOT *get_iob(unsigned int index);
+extern ReadRequest g_abFsRequest;
+extern FILESLOT g_afileslot[32];
+extern int g_abFsReply[];
+extern u8 g_clientdataFs[];
+extern volatile int g_aidSemaSifFs[32]; // volatile-ok: pending semaphore table the SIF callback 0x237740 clears
+extern int g_fSceFsInitialized;
 extern int D_002C4A8C;
 
 int sceRead(int fd, u8 *buffer, int size) {
     SEMAPARAM param;
     int result;
-    ReadRequest *request = &B_0044A680;
-    FILESLOT *slot = func_002376D0(fd);
-    func_00237B50(2);
-    if (D_002C4A7C == 0 || slot == 0 || slot->state == 0) {
+    ReadRequest *request = &g_abFsRequest;
+    FILESLOT *slot = get_iob(fd);
+    _sceFsWaitS(2);
+    if (g_fSceFsInitialized == 0 || slot == 0 || slot->state == 0) {
         func_00237B80();
         return -9;
     }
     int flags = slot->state;
     request->descriptor = slot->descriptor;
-    request->slotIndex = slot - B_0044BB80;
+    request->slotIndex = slot - g_afileslot;
     param.maxCount = 1;
     param.option = "SceStdioReadSema";
     request->buffer = buffer;
@@ -55,8 +55,8 @@ int sceRead(int fd, u8 *buffer, int size) {
     if (flags & 0x8000) {
         WaitSema(D_002C4A8C);
         for (int index = 0; index < 32; index++) {
-            if (D_002C49F8[index] == -1) {
-                D_002C49F8[index] = request->semaphore;
+            if (g_aidSemaSifFs[index] == -1) {
+                g_aidSemaSifFs[index] = request->semaphore;
                 request->semaphore = -request->semaphore;
                 break;
             }
@@ -67,12 +67,12 @@ int sceRead(int fd, u8 *buffer, int size) {
         func_0023B170(buffer, size);
     }
     func_0023B170(request, 0x20);
-    if (func_002375E0(B_0044BD80, 2, 0, &B_0044A680, 0x20, B_0044B2C0, 4, 0, 0, flags & 0x8000) < 0) {
+    if (func_002375E0(g_clientdataFs, 2, 0, &g_abFsRequest, 0x20, g_abFsReply, 4, 0, 0, flags & 0x8000) < 0) {
         DeleteSema(semaphore);
         func_00237B80();
         return -0xB;
     }
-    int accepted = *(int *)((u32)B_0044B2C0 | 0x20000000);
+    int accepted = *(int *)((u32)g_abFsReply | 0x20000000);
     func_00237B80();
     if (accepted == 0) {
         DeleteSema(semaphore);

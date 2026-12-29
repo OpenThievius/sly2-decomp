@@ -20,7 +20,7 @@ struct BENTLEYVIEW {
     u8 unknown_0x0[0x4CC];
     /* 0x4CC */ s32 field_0x4CC;           /* JT::field_0x4CC */
     u8 unknown_0x4D0[0xA80];
-    /* 0xF50 */ u8 pipe[0x4];              /* JT::PvPipe(): func_0019EA00 takes its address */
+    /* 0xF50 */ u8 pipe[0x4];              /* JT::PvPipe(): GetJtPipeCpdefi takes its address */
     u8 unknown_0xF54[0x12C];
     /* 0x1080 */ f32 field_0x1080;         /* JT::field_0x1080; GetBentleyCpdefi sets it from the clock */
     u8 unknown_0x1084[0x34C];

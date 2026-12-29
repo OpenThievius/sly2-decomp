@@ -5,6 +5,7 @@
 #include "bomb.h"
 #include "wkr.h"
 #include "bomb_api.h"
+void PrimeBomb(BOMB *pbomb, float dt);
 #define CID_BOMB 0x4F
 
 extern "C" {
@@ -13,7 +14,7 @@ struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 struct LO;
 s128 PosLoWorld(LO *plo);
-void PrimeBomb__FP4BOMBf(BOMB *, float);
+
 extern QW g_2a2dc0;
 
 static inline void NormalizeOrFallback(QW *presult, QW *pvector, QW fallback)
@@ -38,9 +39,9 @@ int FAbsorbBombWkr(BOMB *pbomb, WKR *pwkr)
             NormalizeOrFallback((QW *)&direction, &pwkr->vel, g_2a2dc0);
             PrepareBombDetonation(pbomb, PosLoWorld(pbomb), *(QW *)&direction);
             if (FIsBasicDerivedFrom(pwkr->psoSource, CID_BOMB) != 0)
-                PrimeBomb__FP4BOMBf(pbomb, 0.25f);
+                PrimeBomb(pbomb, 0.25f);
             else
-                PrimeBomb__FP4BOMBf(pbomb, 0.0f);
+                PrimeBomb(pbomb, 0.0f);
         }
     }
     return fAbsorbed;

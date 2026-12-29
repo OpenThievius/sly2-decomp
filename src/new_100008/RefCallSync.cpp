@@ -3,9 +3,10 @@
 #include "refsplice.h"
 
 struct BASIC;
-extern "C" void AddSeqRecordSync(BASIC *, void *);
+struct JSG;
+extern "C" void AddSeqRecordSync(JSG *pjsg, CRef *prefOids);
 
-CRef RefCallSync(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallSync(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {0x8006};
     CRef oids;
@@ -13,6 +14,6 @@ CRef RefCallSync(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(1, args, aotyp, &oids);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddSeqRecordSync(object, &oids);
+    AddSeqRecordSync((JSG *)object, &oids);
     return ref;
 }

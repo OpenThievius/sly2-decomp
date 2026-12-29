@@ -6,7 +6,7 @@ struct VEH : VEHICLE {};
 
 struct PO;
 extern "C" void InitPo(PO *ppo);
-void InitVehicle(VEH *vehicle)
+extern "C" void InitVehicle(VEH *vehicle)
 {
     InitPo(vehicle);
     CLQ *pclqAccel = &vehicle->clqAccel;

@@ -3,15 +3,17 @@
 #include "refsplice.h"
 
 struct BASIC;
-extern "C" void SetJtAttach9(BASIC *, int);
+struct JT;
+struct LO;
+extern "C" void SetJtAttach9(JT *pjt, LO *ptarget);
 
-CRef RefCallSetJtAttach9(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallSetJtAttach9(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {0x2002};
     int ptarget;
     RefSetArgsFromSplice(1, args, aotyp, &ptarget);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    SetJtAttach9(object, ptarget);
+    SetJtAttach9((JT *)object, (LO *)ptarget);
     return ref;
 }

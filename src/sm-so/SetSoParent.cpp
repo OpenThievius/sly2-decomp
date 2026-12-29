@@ -5,10 +5,10 @@
 extern "C" {
 struct LO;
 void SetLoParent(LO *plo, LO *ploParent, void *pv, int grf);
-void UpdateAloXfWorld(SO *);
+void UpdateAloXfWorld(SO *pso);
 MATRIX4 __ml__FRC7MATRIX4T0(void *, MATRIX4 *);
-void func_001F26A8(SO *);
-void func_001F8668(SO *alo, s64 hidden);
+void UpdateSoRoHierarchy(SO *);
+void SetAloRenderedHierarchy(SO *alo, s64 hidden);
 void SetSoParent(SO *self, SO *newParent, XF *arg2, int arg3)
 {
     MATRIX4 mat;
@@ -83,10 +83,10 @@ void SetSoParent(SO *self, SO *newParent, XF *arg2, int arg3)
     if (flag8 != 0) {
         self->Slot36(vel);
     }
-    func_001F2468(self);
-    func_001F26A8(self);
+    ReleaseSoRoHierarchy(self);
+    UpdateSoRoHierarchy(self);
     SO *owner2 = self->psoParent;
     if (owner2 != 0 && !(owner2->grfso & (0x8000UL << 20)))
-        func_001F8668(self, 0);
+        SetAloRenderedHierarchy(self, 0);
 }
 }

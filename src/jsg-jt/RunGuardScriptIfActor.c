@@ -2,10 +2,10 @@
 #include "script.h"
 
 struct STEPGUARD;
-void func_00171CF8(struct STEPGUARD *pguard, s32 arg);
+void RunGuardScript(struct STEPGUARD *guard, s32 commandArgument);
 
 void RunGuardScriptIfActor(s32 arg, struct STEPGUARD *pguard) {
     if (pguard != 0) {
-        func_00171CF8(pguard, arg);
+        RunGuardScript(pguard, arg);
     }
 }

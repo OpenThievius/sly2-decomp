@@ -1,7 +1,8 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-extern "C" void AddStgActionShowGlob(BASIC *, int);
+struct STGSWITCH;
+extern "C" void AddStgActionShowGlob(STGSWITCH *pstg, s32 arg);
 
 extern "C" CRef RefCallAddStgActionShowGlob(BASIC *object, int count, CRef *args)
 {
@@ -10,6 +11,6 @@ extern "C" CRef RefCallAddStgActionShowGlob(BASIC *object, int count, CRef *args
     RefSetArgsFromSplice(1, args, aotyp, &oid);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddStgActionShowGlob(object, oid);
+    AddStgActionShowGlob((STGSWITCH *)object, oid);
     return ref;
 }

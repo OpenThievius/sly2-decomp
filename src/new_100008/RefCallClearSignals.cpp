@@ -3,14 +3,14 @@
 #include "cref.h"
 #include "refsplice.h"
 struct JSG;
-extern "C" void func_001E0120(struct JSG *jsg);
+extern "C" void ClearSeqSignals(struct JSG *jsg);
 
 extern "C" CRef RefCallClearSignals(JSG *jsg, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_001E0120(jsg);
+    ClearSeqSignals(jsg);
     return ref;
 }
 

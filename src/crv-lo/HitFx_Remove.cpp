@@ -2,15 +2,16 @@
 #include "hitfx.h"
 #ifndef __mips__
 #include "sw.h"
-extern SW B_003DD490;
+extern SW g_sw;
 #endif
 #include "basichold.h"
 extern "C" s32 FHitFxGone(void *pfx);
-extern "C" void RemoveDlEntry(void *, HITFX *);
+struct DL;
+extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 #ifdef __mips__
-extern char B_003E148C;
+extern char g_sw_dlHitfx;
 #else
-#define B_003E148C (*(char *)&B_003DD490.dlHitfx)
+#define g_sw_dlHitfx (*(char *)&g_sw.dlHitfx)
 #endif
 extern "C" void HitFx_Remove(HITFX *phitfx)
 {
@@ -20,7 +21,7 @@ extern "C" void HitFx_Remove(HITFX *phitfx)
         if (FHitFxGone(phitfx) != 0) {
             return;
         }
-        RemoveDlEntry(&B_003E148C, phitfx);
+        RemoveDlEntry((DL *)&g_sw_dlHitfx, phitfx);
         phitfx->HandleSpliceEvent(3, 0, 0, 0, 0);
         phitfx->Slot2();
     }

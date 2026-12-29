@@ -23,11 +23,11 @@ Seen here (SN GCC 2.95.3 build 1.36, `-O2 -G0`):
 - **A hazard `nop` that is missing** is the assembler, not the source: see [assembler.md](../build/assembler.md).
 - **A constant GCC keeps in a saved FPR across several calls** (frame 0x50 where retail's is 0x40, retail rebuilding `lui`/`ori`/`mtc1` at each
   call). Wrap the repeated call in a `static inline` function that holds the constant (`static inline int Near(float a, float b) { return
-  FFloatsNear__Ffff(a, b, 0.0001f); }`, as `UpdateStreamAmbPositional` does): each inlined body is a block of its own to CSE. It took func_00150F58 (score 8)
-  and func_00151018 (7) to 0, and `PresetTarmissAccel` from 63 to 46; the draft that named this a wall was wrong.
+  FFloatsNear__Ffff(a, b, 0.0001f); }`, as `UpdateStreamAmbPositional` does): each inlined body is a block of its own to CSE. It took FK30CamAtPosition (score 8)
+  and FK30CamAtTarget (7) to 0, and `PresetTarmissAccel` from 63 to 46; the draft that named this a wall was wrong.
 - **A callee's argument that is already in place.** A callee declared `f(void)` that reads `$a0` matches in its own bytes, but the
   caller then compiles differently even when the argument is already in `$a0` (no move shows): the dependence graph changes and with it
-  the prologue's save order. 0x23FE78 differed only in `sd s6`/`sd s7` order until `func_0023F850(limit)` got its real parameter
+  the prologue's save order. 0x23FE78 differed only in `sd s6`/`sd s7` order until `find_fde(limit)` got its real parameter
   (2026-11-12). Read the callee's first instructions for `$a0`-`$a3` before blaming the scheduler.
 - **A store retail puts in a delay slot** must be a plain store: a `volatile` one never fills a slot. Keep the volatile read and write
   that one store through a plain pointer (`sceDmaReset`, 2026-11-12; the packet-writer lesson in [lessons.md](lessons.md) is the same
@@ -82,7 +82,7 @@ Each one below was re-checked here on a small control compiled with `compile_uni
 - **A `long` truncated to `int` at the return leaves the delay slot empty (2026-11-16, `func_002358A0` 2 to 0).** `return (int)x` is one RTL step that prints as
   `dsll32` + `dsra32`, and the delay-slot filler takes single-instruction steps only. Compute `fixed = x << 32` in each branch and `return fixed >> 32`: gcc merges the
   `<< 32` tails at the join and the `>> 32` fills the `jr` slot. With the shift in the return's own block the pair folds again. Not the volatile-store wall.
-- **A second rodata table in the object (2026-11-16, `func_002542B8` 1 to 0).** A local initialiser (`handlers[11] = {...}`) puts an anonymous `.rodata` table of relocated
+- **A second rodata table in the object (2026-11-16, `_extensionAndUserData` 1 to 0).** A local initialiser (`handlers[11] = {...}`) puts an anonymous `.rodata` table of relocated
   words in our object, which the scorer can never resolve to retail's address (`rodata_matches` rejects a relocated constant). When the table already lands from data
   (`src/rodata/`), copy it from that global (`struct { void (*handlers[11])(Ctx *); }` extern, then a local copy) instead of defining it again.
 - **Re-run `try.py` on every source a `make search` commit touched (2026-11-16, `__udivdi3`).** A committed swap of `quotientLow` and `quotientHigh` in the
@@ -90,7 +90,7 @@ Each one below was re-checked here on a small control compiled with `compile_uni
   `build/image/seed.json` (see "Held-back functions" below).
 - **Held-back functions (2026-11-16).** `link_image.py` seeds from the last run and does not retest a function it held back for a difference; `make unit` then keeps
   saying "from assembly" after the source is fixed. Run `.venv/bin/python scripts/build/link_image.py --fresh` after repairing one (it reads `build/image/seed.json`). `make elf` rebuilds the unit objects first; `link_image.py` alone does not.
-  A matched function that never became a link candidate (no object, a vtable of its own, rodata that cannot be placed; a class whose vtable gcc 2.95 emits inside the unit has no key function: redeclare one non-inline virtual in it and the vtable becomes an external at retail's address, as in `func_001110D8` and `func_00112100`; a jump table or a float next to one no longer counts: `retarget_rodata` checks it against retail) is in `build/image/skipped.tsv` with
+  A matched function that never became a link candidate (no object, a vtable of its own, rodata that cannot be placed; a class whose vtable gcc 2.95 emits inside the unit has no key function: redeclare one non-inline virtual in it and the vtable becomes an external at retail's address, as in `NewBlipg` and `NewHbsk`; a jump table or a float next to one no longer counts: `retarget_rodata` checks it against retail) is in `build/image/skipped.tsv` with
   the reason, and `make unit` prints it. A string literal the scorer masks can still be wrong: `snd_GotReturns__Fv` scored 0 with `"...from the \n"` where retail has
   `"...from the IOP!\n"`, and only the rodata comparison of the link saw it.
 
@@ -102,7 +102,7 @@ with no stores, callee return type, and Sonnet on a near miss with the diff in h
 ## Lane helpers (2026-11-17)
 
 Take a lane of a quadword with the one-instruction helpers of `include/ps2inline.h`, not `LaneX(RotateWords3(v))`: `LaneYInGeneralRegister(v)`
-(prot3w, mtc1 left to GCC) for y and `LaneZInGeneralRegister(v)` (pextuw) for z. `func_001A63B0` went 15 to 0 (x, y, z each times the same
+(prot3w, mtc1 left to GCC) for y and `LaneZInGeneralRegister(v)` (pextuw) for z. `SetLoEulerDegrees` went 15 to 0 (x, y, z each times the same
 constant, then `VectorFromFloats3`); `UpdateVehicle` 31 to 22 and `bevy_ui_binoc_recon_202d38` 136 to 123. Where a draft still reads a lane through
 `RotateWords3`, try this first. An inline accessor for a global (`StepSeconds(&g_2dded0)`) helped `CalculateEmitdvMatrix` (33 to 6) and did not transfer
 to 0x173D18 or 0x216750.
@@ -172,7 +172,7 @@ over): edit both, or a header edit is undone.
 Third round (wave X19, 2026-11-19, callee-signature mismatches from `build/check_calls.tsv`): four of four workers got a result, three matched.
 `UpdateSearchBeh` (`SetGoalTarget` takes `GOAL *` and a target; one `fRequest = 0` after the inner if/else, not one per branch, keeps GCC from
 merging the two `SetSearchState` tails), `bevy_player_p14_jts8_enter` (the made-up third argument of `SetBentleyState` was the only thing
-putting `self` in `$a2`; case 13 through the same inline as its siblings and a block-local `pjtOwner` in case 16) and `func_001BB250`
+putting `self` in `$a2`; case 13 through the same inline as its siblings and a block-local `pjtOwner` in case 16) and `HandleStgSwitchContacts`
 (scores 0 only under `-fmove-all-movables`: listed in `config/us/move_movables.txt`). `ApplySpriteKeySounds` is a wall: the registry's 23 was a
 steering argument, the legal draft scores 59 (loop.c merges two identical in-loop multiplies). A check_calls flag can be false:
 `FStgSwitchDone(STG *)` is right though a matched file defines it `(void)`, because retail sets `$a0` before the call.
@@ -188,18 +188,18 @@ global typed `{t, dt}` as the matched sibling has it (8 to 1); an inline wrapper
 `Aligned(ALLOCREQ *)` setting `cbAlign` through the pointer (61 to 17); a class with a destructor and a declared copy constructor for a callee that returns
 it in memory (`CLo_Clone`); `if` forms for clamps, which give `movz` and a cross-jumped `and`, where a ternary gives MIN or an extra copy. A check_calls flag was false
 for `CFrame_AddParent`, `bevy_splice_frame_set_parent` and `FStgSwitchDone`: confirm each with the disassembly.
-Four functions (`ApplySpriteKeySounds`, `PumpCd`, `func_0021C888`, `PleaseAcquire`) end where retail sits between loop.c's default hoisting and
+Four functions (`ApplySpriteKeySounds`, `PumpCd`, `LoadSegChainsFromBrx`, `PleaseAcquire`) end where retail sits between loop.c's default hoisting and
 `-fmove-all-movables`: one lever for that class would take several to 0.
 
 Fifth round (wave V20, 2026-11-19, 30 workers on the non-blocker drafts of `build/check_calls.tsv`; Sonnet up to 500 bytes, Opus above): 17 reached 0.
 Eleven of them were prototype or argument bugs the flag named; the rest were levers. Measured on the function named: a chained zero assignment
 `a = b = c = ... = 0.0f` stores the outermost target first and the rest innermost-first, and a `float` zero store needs the chain (separate `0.0f`
 statements emit `sw $zero`) (`UpdateBinoc`); a named pointer bound to `halves + fOther` fixed a commutative operand order that every expression form
-left (`AdjustStepXps`); `do { state = x->state; switch } while (x->state != state)` gives a latch with the reload in the `bnel` delay slot (`func_001C8350`);
+left (`AdjustStepXps`); `do { state = x->state; switch } while (x->state != state)` gives a latch with the reload in the `bnel` delay slot (`UpdateKeypad`);
 `int` loop counters and `if (cIn <= iend0 + iend1)` keep a sum out of the result's register (`ClsgMergeAlsg`); a `jr` delay slot the split cut off is a
 tail merge: `config/matching/merges.tsv` with `lead end members` (the 0x258-byte `ClsgMergeAlsg` was a size wall, not code). Four functions reach 0 only with
-`-fmove-all-movables` (`func_001BB250`, `func_001C8350`, `GoalIdle_Update`, `FStartSpriteLabelInstance`, `RefOpFilter`: rows in `move_movables.txt`) and
-one with the SDK assembler (`func_00241C98`, `sony_gcc29.txt`, with a `volatile` semaphore id marked `// volatile-ok`). Placement new
+`-fmove-all-movables` (`HandleStgSwitchContacts`, `UpdateKeypad`, `GoalIdle_Update`, `FStartSpriteLabelInstance`, `RefOpFilter`: rows in `move_movables.txt`) and
+one with the SDK assembler (`PrepareCdNCommand`, `sony_gcc29.txt`, with a `volatile` semaphore id marked `// volatile-ok`). Placement new
 (`operator new(unsigned, SLOTHEAP *)` calling the slot-heap allocator) gave retail's loop-preheader `lui` (`PaloAbsorbWkr`, 7 to 0): not tried on the call-argument
 hi-only functions. Whole-file landing: `make land` cannot merge a function whose types clash with its file's; suffix the clashing declarations `_<ADDR>`
 by hand (an 8-byte `char ref[8]` stands in for `CRef` when the file has its own `CRef`), then `make land ONLY=` registers it.
@@ -210,8 +210,8 @@ when retail only sets a register the callee ignores (`PosSpawnerFocus`, `PsmtCho
 not the count. Typing a global (`SW`, `SAVE`, `LM {gMin, gMax}`, `CLOCK {t, dt}`, `SLOTHEAP`) is usually neutral alone and necessary beside the real fix;
 the `D_FLT_` names fail the link check (use `D_<ADDR>`). Counted-pointer handles (`PairHandle`, `CFramePtr`, `SIDEBAGPTR`) with an inline destructor and a
 declared copy constructor reproduce a return in memory and the release block (`bif41_shuffle`, `UpdateSwCallbacks`, `CLo_Clone`); a `CRef` built as an
-argument temporary (`func_001D8B20(CRefS32(n), ...)`) allocates the return slot first (`CreateSwSavePaths`; the `s7` there is `RO_002A8968`'s HIGH, not
-`B_003D4A60`'s, so it is not a control for the single-use hi-only form: corrected 2026-11-19). A name-order lever: `static inline` helpers must be defined before use (`InitMeter`, 27 against 28). `if`/else forms with direct
+argument temporary (`SetSaveValueByName(CRefS32(n), ...)`) allocates the return slot first (`CreateSwSavePaths`; the `s7` there is `RO_002A8968`'s HIGH, not
+`g_savedata`'s, so it is not a control for the single-use hi-only form: corrected 2026-11-19). A name-order lever: `static inline` helpers must be defined before use (`InitMeter`, 27 against 28). `if`/else forms with direct
 stores avoid if-conversion to `movn` (`RefreshOptionItem`) and the ternary gives it where retail has it. `volatile` on an IOP-written return buffer, marked
 `// volatile-ok`, keeps a store out of a `jal` delay slot (`snd_StartSoundSystem`). The g++-generated static initializer
 (`expl__static_initialization_and_destruction_0`) is not written as a function: define the globals with brace initialisers under their retail address names
@@ -239,7 +239,7 @@ no call, so retail needs a HIGH already live across the copy call at flow time, 
 `StoreAudioModeInSave` case 2 hoists and case 3 does not with the same source: position or CSE, not wording.
 
 Loop-movable class, measured 2026-11-19 (nothing landed from it): the `-mvu0-use-vf0-NN` flag is binary here: `PumpCd`, `ApplySpriteKeySounds` and
-`func_0021C888` score the same for every NN from 0 to 31 (51, 53 and 20 against 51, 59 and 21 without), so docs/toolchain/loops.md's `64 + NN` threshold
+`LoadSegChainsFromBrx` score the same for every NN from 0 to 31 (51, 53 and 20 against 51, 59 and 21 without), so docs/toolchain/loops.md's `64 + NN` threshold
 does not hold for this compiler and no per-function NN is a lever. Declaring `PumpCd`'s four callees `__attribute__((const))` (so loop.c sees no call and
 doubles the threshold) changes no hoist decision (106, worse). `-dL` on `PumpCd`: the loop has 126 real insns, the two constants retail hoists
 (the 1 of `cslotFilled == 1` and 0xFFF) are "savings 1, life 1, not desirable", while the two with savings 2 move; so retail's loop-opt saw
@@ -253,12 +253,12 @@ second and a third pass: 20 of 29 reached 0, each by a lever the first pass had 
 - **Run `permute.py` on the stores of one case** when the diff is the order of 2 to 3 stores (`JobMenu_BuildList`: 1 of 24 orders scored 0, after
   three passes of hand rewordings).
 - **A prototype with an extra or missing argument**, not a register fix: the virtual method with a 4th argument made GCC copy `object` into `$a3`
-  (`func_00138BA0`, 12 to 0 once it was a real 4-argument virtual); the extra argument of an out-of-line constructor was a `void` return
+  (`EvaluateAcgbl`, 12 to 0 once it was a real 4-argument virtual); the extra argument of an out-of-line constructor was a `void` return
   (`PairHandle_Init`, the `asm` label gives the retail symbol; exceptions.md). `memmove` with an `unsigned int` size dropped an `daddu`.
 - **Operand order of one `addu`** (`IepSweepPathzoneCursor`): `agrf[word]` hands expand a MULT, which it puts first; a byte offset
   `(char *)agrf + (word << 2)` keeps `agrf` first. No typed form scored 0; keep the cast and say why in a comment.
 - **A `static inline` helper with `unsigned char` parameters** adds the `andi 0xFF` before a byte store and keeps the alpha branch instead of `movz`
-  (`FilterColorRgba5551`); a `static inline` that sets its slot pointer first and returns the call's field fixed a return-slot address (`func_001AD538`).
+  (`FilterColorRgba5551`); a `static inline` that sets its slot pointer first and returns the call's field fixed a return-slot address (`SlotScreen_PickDefaultSlot`).
 - **Two top-level loops, one after the other**, instead of the second inside the first `if`: GCC skips the second when the list is empty and fills the
   first delay slot (`RecalcSwXpAll`). A `while` with the next index computed first (`int next = i + 1; ... i = next;`) reorders two adds
   (`CBinaryInputStream_ReadGeom`). Indexing both arrays and stepping the counter after the last pointer step fixed a loop's register rotation.
@@ -266,7 +266,7 @@ second and a third pass: 20 of 29 reached 0, each by a lever the first pass had 
   limits before the first test (`GetJmpLaunchVelocity`). An empty `case 0: break;` in a final switch gives retail's `slti`/`bnez` shape.
 
 Landing a function into a whole file by hand (what `make land` cannot merge): suffix the function's private types, globals and callees with its address
-(`B_002E65E0_1AD538`, the file's own convention), keep the file's declared signature and cast inside, rename the file's own struct when it clashes with a
+(`g_save_1AD538`, the file's own convention), keep the file's declared signature and cast inside, rename the file's own struct when it clashes with a
 header (`TGT`, `CRef`), and run `make_whole_files.py --land ADDR --source FILE [--dry-run]` on the adapted copy; a C whole file becomes C++ by itself.
 `ninja` does not track `sw.h` as a dependency: a cached object hid a `TGT` redefinition in `LoadSwPzgraphFromBrx_file.cpp` for several rounds; after a
 header change run `make elf` on a clean `build/` or touch the whole files that include it. `link_image.py --fresh` after any failed whole-file attempt:
@@ -281,7 +281,7 @@ Rewriting matched code onto the shared headers, measured on the Splice bindings 
   with that alone (a vector passed by value then goes as `*(QW *)&vec`). A 20-byte type array copies with a plain `lw` tail as `int v[5]`.
 - **One variable for Decref then SetTag.** Retail destroys a result, sets its tag again and copies it out: `ref.Decref(); ref.SetTag(TAGK_Void);
   return ref;` on one `CRef`, not a second local.
-- **A constructor's argument order is its load order.** `CRef(int n, TAGK tagk)` loads the value first, as retail does (`func_00125510`).
+- **A constructor's argument order is its load order.** `CRef(int n, TAGK tagk)` loads the value first, as retail does (`RefOpFindCallerBinding`).
 - **A local copy named after a shared class is often another class.** Check size, vtable at 0xC and the class table: a subclass derives from the
   shared type and adds fields past its size; a misnamed type gets an honest name (a script object, a 2D affine, a list node); a field inside the
   base that one function reads on a guessed class goes through a local view (see Rulings).
@@ -296,8 +296,8 @@ Measured on the m2c module waves and the CM, CPLCY and RGBA passes (PR #75, #76)
   the policies were classes of their own, reading `cm->cplook` directly. Give each sub-object a class and read through the member.
 - **A wrapper that adds an offset to argument 0 passes `a1` to `a3` through** (`FClipEdgeToPathzone` into `FClipEdgeToCg`): declare the callee with
   every argument the wrapper has, not a one-argument callee.
-- **`#include` of a shared header can silently kill the compile.** A local `struct K30CAM` clashing with `cplcy.h`'s, or a `char B_002DDF40[]` clashing
-  with `cm.h`'s `CM B_002DDF40`, made `ee-gcc` exit 1 with an empty message (`try.py` prints only `compile error`): bisect the includes, then the
+- **`#include` of a shared header can silently kill the compile.** A local `struct K30CAM` clashing with `cplcy.h`'s, or a `char g_cm[]` clashing
+  with `cm.h`'s `CM g_cm`, made `ee-gcc` exit 1 with an empty message (`try.py` prints only `compile error`): bisect the includes, then the
   local declarations of the same name.
 - **A constructor on a shared value type stays out of unions.** Adding `RGBA() {}`, `RGBA(unsigned)` and `RGBA(int, int, int, int)` to `rgba.h` left
   181 of 183 functions that use it at the same score, and broke the two (`RefreshSpriteInstance`, `AdvanceSpriteInstance`) whose frame-steering
@@ -349,9 +349,9 @@ trick out, or change it, and read the score. They separate a score of 2 from 0 o
   is not in `include/vu0inline.h`.
 - **A float 0.0 that retail holds in `$f20` for the whole function (a bare `mtc1 $zero,$f20`): write a literal `0.0f` at every use and
   keep no variable.** GCC hoists the loop-invariant zero. `FloatFromWord(0)` gives `daddu` + `mtc1` + `nop`, and `float zero = 0.0f` lets
-  constant propagation put `mtc1 $zero` at each call (`func_001C84D8`: 50 to 44).
-- **An early-clobber `vsub` (`"=&j"`) is not a helper.** It fixed the register numbers of `func_002082D0` only (7 to 4) and made
-  `func_001C84D8` (+7), `CarryThrow_SetState` (+13) and one `vsub` of `PsenseFindNotice` (+2) worse: retail writes a `vsub` in place
+  constant propagation put `mtc1 $zero` at each call (`UpdateKeypadInput`: 50 to 44).
+- **An early-clobber `vsub` (`"=&j"`) is not a helper.** It fixed the register numbers of `PloPickGuardTarget` only (7 to 4) and made
+  `UpdateKeypadInput` (+7), `CarryThrow_SetState` (+13) and one `vsub` of `PsenseFindNotice` (+2) worse: retail writes a `vsub` in place
   (`vsub d,d,s`) more often than into a third register, which the early clobber rules out.
 
 - **A shift that retail issues after the index arithmetic: `1 << (index % 32)`.** A bare `1 << islot` is ready at cycle 1 of its block, so the
@@ -401,10 +401,10 @@ From waves N2 to N4 (2026-11-05, Sonnet workers, many matches in the SDK range):
 - **Sibling call: `.c` or `.cpp` decides it.** Retail's `j callee` after the frame restore (a tail call) only comes out of a C source; a C++
   source keeps `jal` plus the epilogue. Look at retail's last instruction first (`253C80` needed `.c`; `23EA30` needed `.cpp` because C turned its
   `memcpy` into a tail call retail lacks). In a `.c` file leave out `extern "C"`.
-- **The element type of an extern table.** An m2c `sll 4` or a wrong scalar for a table is the element type: `extern int B_0044EF80[]`,
-  `int *D_002C4660[]` (`23AAC8`, `241440`, `232BB8`).
+- **The element type of an extern table.** An m2c `sll 4` or a wrong scalar for a table is the element type: `extern int g_asifSoftwareRegister[]`,
+  `int *g_apSndCommandBuffer[]` (`23AAC8`, `241440`, `232BB8`).
 - **A missing store or argument.** A stack buffer whose slot 0 holds an argument (`int buf[4]; buf[0] = arg0;`), a callee that takes 4, 5 or 8
-  arguments with constants appended (`func(a0, a1, a2, 0, -1)`), a second parameter the draft never named (`func_0014F3C8(char *, QW pos)`).
+  arguments with constants appended (`func(a0, a1, a2, 0, -1)`), a second parameter the draft never named (`SetCmPos(char *, QW pos)`).
 - **A callee that never writes `$v0` is `void`**, not `int` (`ReadVector__18CBinaryInputStreamP6VECTOR`, two matches).
 - **Modify the parameter in place** (`address &= 0x0FFFFFFF; address |= 0x80000000; return address;`) where a draft used a second local.
 
@@ -472,11 +472,11 @@ More fixes from 2026-11-20 (waves Z23 to Z27: 8 SDK-range functions and 1 game f
 - **A 64-bit test through a `u64` union member** (`(word & 0xFFFF0000FFFFUL) == 0x100000001UL`) and bitfield structs for GS registers gave
   retail's registers where field-by-field compares never merged (`sceGsSetDefDBuff`).
 - **Move an offset inside the inline helper** when `sw` waits on an ALU op in the join block: the compiler then splits it into both branches
-  and the store sits first (`func_0024FAD0`, found with a sched1 dump).
+  and the store sits first (`_DualPrimeVectors`, found with a sched1 dump).
 - **A loop in a statement macro** (`#define RUN_LIST(list) do { ... } while (0)`, the form GCC's own constructor-list body has) is a real
   loop level in GCC 2.95: flow weights every reference by loop depth, so the allocator ranks the pointer above the index and `$s0`/`$s1` come out as
-  retail's (`func_0023B728`, 10 to 0; `globalalloc.py` showed priorities 4.09 against 5.5). Allowed only where the original plausibly had the macro.
-- **Stack slots under register pressure can be spills, not a struct.** `func_0024B9F0` (74 to 0) had three slots at `0`, `4`, `8($sp)` that looked like
+  retail's (`_RunCtorList`, 10 to 0; `globalalloc.py` showed priorities 4.09 against 5.5). Allowed only where the original plausibly had the macro.
+- **Stack slots under register pressure can be spills, not a struct.** `CopyViaScratchpadDma` (74 to 0) had three slots at `0`, `4`, `8($sp)` that looked like
   a local state struct; plain locals spill there when all nine callee-saved registers are taken, and reload then gives retail's `sw a0,0(sp)` /
   `lw a2,0(sp)` and the `mtlo/madd/mflo` update (combine forms the madd while `base` is still a register). The slots follow declaration order.
   `for (i = 0; i < n; i++)` loops, not a do/while with a mid-body `index++`, gave retail's counter register (priority, `globalalloc.py`).
@@ -516,7 +516,7 @@ Measured against a control on the same source; each line names the function, the
 - **`-mvu0-use-vf0-N` needs the `vf` prefix** (config/mips/mips.c in the recon source reads the number only after it): our default
   `-mvu0-use-vf0-15` is read as 31. The 2026-11-19 note above that "NN makes no difference" measured the unprefixed form. A per-function row
   `-mvu0-use-vf0-vfN` in `config/us/function_flags.tsv` changes the loop threshold, so loop.c hoists a different set of constants in a
-  different pass. Landed: `func_00173D18` (vf2, 2 to 0) and `UpdateGuardSensor` (vf7, with the index loop below). Sweep of 292 unmatched
+  different pass. Landed: `UpdateSpawnSlots` (vf2, 2 to 0) and `UpdateGuardSensor` (vf7, with the index loop below). Sweep of 292 unmatched
   drafts at vf2, vf4, vf6, vf8, vf12 against their default scores: 8 move (0x138970 39 to 26, 0x21BD18 83 to 44, 0x16EA80 18 to 16 and
   smaller ones), the rest do not change. The window is narrow (0x206900: vf6 to vf8 only) and vf1 does not compile.
 - **Index loop with strength reduction on:** `for (i = 0; i < n; i++) { p = &a[i]; ... }` makes strength reduction create the pointer init

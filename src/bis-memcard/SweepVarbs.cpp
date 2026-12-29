@@ -1,40 +1,37 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-#include "splicesizes.h"
+#include "slotheaps.h"
 #include "types.h"
-#include "gcnode.h"
+#include "sidebag.h"
 #include "sw.h"
-typedef GCNODE<VARB_SIZE> VARBNODE;
 extern "C" {
-extern VARBNODE *B_002DD290;
-extern VARBNODE *B_002DD298;
-extern VARBNODE *B_004520C0[];
-extern SLOTHEAP B_004520D0;
+extern VARB *g_pvarbFirst;
+extern VARB *g_pvarbMark;
+extern VARB *g_apchunkVarb[];
 extern unsigned g_2dd598[];
-void UnlinkVarbNode(VARBNODE *);
-void FreeSlotheapPv(SLOTHEAP *, void *);
+void UnlinkVarbNode(VARB *);
 }
 
-static inline VARBNODE *VarbNodeFromLink(unsigned index, unsigned pool) {
+static inline VARB *VarbNodeFromLink(unsigned index, unsigned pool) {
     if (index == 0 && pool == 0)
         return 0;
-    return B_004520C0[pool] + index;
+    return g_apchunkVarb[pool] + index;
 }
 
 extern "C" void SweepVarbs(void) {
-    VARBNODE *pnode;
-    for (pnode = B_002DD290; pnode != B_002DD298;) {
-        if (pnode->links.gen != g_2dd598[0])
-            pnode->links.gen = g_2dd598[0];
-        VARBNODE *pnodeNext = VarbNodeFromLink(pnode->links.nextIndex, pnode->links.nextChunk);
+    VARB *pnode;
+    for (pnode = g_pvarbFirst; pnode != g_pvarbMark;) {
+        if (pnode->node.gen != g_2dd598[0])
+            pnode->node.gen = g_2dd598[0];
+        VARB *pnodeNext = VarbNodeFromLink(pnode->node.nextIndex, pnode->node.nextChunk);
         pnode = pnodeNext;
     }
     while (pnode != 0) {
-        VARBNODE *pnodeDead = pnode;
-        VARBNODE *pnodeNext = VarbNodeFromLink(pnodeDead->links.nextIndex, pnodeDead->links.nextChunk);
+        VARB *pnodeDead = pnode;
+        VARB *pnodeNext = VarbNodeFromLink(pnodeDead->node.nextIndex, pnodeDead->node.nextChunk);
         pnode = pnodeNext;
-        if (pnodeDead->links.gen != g_2dd598[0]) {
+        if (pnodeDead->node.gen != g_2dd598[0]) {
             UnlinkVarbNode(pnodeDead);
-            FreeSlotheapPv(&B_004520D0, pnodeDead);
+            FreeSlotheapPv(&g_slotheapVarb, pnodeDead);
         }
     }
 }

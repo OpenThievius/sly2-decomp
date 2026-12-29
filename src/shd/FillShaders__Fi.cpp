@@ -35,7 +35,7 @@ extern int D_003DCFE8;
 extern SHD *D_003DCFEC;
 extern unsigned D_002DE18C;
 void GIFS_AddPrimTag(GIFS *, int, int, int, int, int);
-void func_001EA750(TEX *, int, GIFS *);
+void PackTexGsRegisters(TEX *, int, GIFS *);
 }
 
 /* blends the source over the frame by its alpha, or adds it */
@@ -59,7 +59,7 @@ void FillShaders(int grfshd) {
             gifs.AddPrimBulk(0x7C, 0, 4, 0x4F12, 0);
             gifs.AddPrimBulk(0x7D, 0, 4, 0x4F12, 0);
             gifs.AddPrimPack(0, 1, GIF_REG_AD);
-            func_001EA750(pshd->atex, 0, &gifs);
+            PackTexGsRegisters(pshd->atex, 0, &gifs);
             if (pshd->grf & 0x20) {
                 unsigned long test = (pshd->grf & 4) ? 0x13001 : 0x11001;
                 test |= (pshd->kind != 0) ? 0x20000 : 0x60000;
@@ -93,7 +93,7 @@ void FillShaders(int grfshd) {
                 gifs.AddPrimBulk(0x7C, 0, 4, 0x4F12, 0);
                 gifs.AddPrimBulk(0x7D, 0, 4, 0x4F12, 0);
                 gifs.AddPrimPack(0, 1, GIF_REG_AD);
-                func_001EA750(pshd->atex, 0, &gifs);
+                PackTexGsRegisters(pshd->atex, 0, &gifs);
                 gifs.PackAD(GSREG_TEST_1, 0x71001);
                 PackBlend(gifs, pshd);
                 gifs.PackAD(GSREG_FOGCOL, D_002DE18C);
@@ -195,7 +195,7 @@ void FillShaders(int grfshd) {
             gifs.AddPrimBulk(0x7C, 0, 4, 0x4F12, 0);
             gifs.AddPrimBulk(0x7D, 0, 4, 0x4F12, 0);
             gifs.AddPrimPack(0, 1, GIF_REG_AD);
-            func_001EA750(pshd->atex, 1, &gifs);
+            PackTexGsRegisters(pshd->atex, 1, &gifs);
             if (pshd->grf & 0x80) {
                 gifs.PackAD(GSREG_TEST_1, 0x77000);
                 gifs.PackAD(GSREG_ALPHA_1, 0x54);
@@ -212,7 +212,7 @@ void FillShaders(int grfshd) {
             gifs.AddPrimBulk(0x7C, 0, 4, 0x41F2, 0);
             gifs.AddPrimBulk(0x7D, 0, 4, 0x41F2, 0);
             gifs.AddPrimPack(0, 1, GIF_REG_AD);
-            func_001EA750(pshd->atex, 0, &gifs);
+            PackTexGsRegisters(pshd->atex, 0, &gifs);
             if (pshd->grf & 0x80) {
                 gifs.PackAD(GSREG_TEST_1, 0x57000);
                 gifs.PackAD(GSREG_ALPHA_1, 0x58);
@@ -233,7 +233,7 @@ void FillShaders(int grfshd) {
                 gifs.AddPrimBulk(0x7C, 0, 4, 0x41F2, 0);
                 gifs.AddPrimBulk(0x7D, 0, 4, 0x41F2, 0);
                 gifs.AddPrimPack(0, 1, GIF_REG_AD);
-                func_001EA750(pshd->atex, 2, &gifs);
+                PackTexGsRegisters(pshd->atex, 2, &gifs);
                 gifs.PackAD(GSREG_TEST_1, 0x5000D);
                 gifs.PackAD(GSREG_ALPHA_1, 0x40);
                 gifs.PackAD(GSREG_FOGCOL, 0);
@@ -246,7 +246,7 @@ void FillShaders(int grfshd) {
             gifs.AddPrimBulk(0x7C, 0, 4, 0x4F12, 0);
             gifs.AddPrimBulk(0x7D, 0, 4, 0x4F12, 0);
             gifs.AddPrimPack(0, 1, GIF_REG_AD);
-            func_001EA750(pshd->atex, 1, &gifs);
+            PackTexGsRegisters(pshd->atex, 1, &gifs);
             gifs.PackAD(GSREG_TEST_1, 0x53001);
             PackBlend(gifs, pshd);
             gifs.PackAD(GSREG_FOGCOL, D_002DE18C);
@@ -257,7 +257,7 @@ void FillShaders(int grfshd) {
             gifs.AddPrimBulk(0x7C, 0, 4, 0x41F2, 0);
             gifs.AddPrimBulk(0x7D, 0, 4, 0x41F2, 0);
             gifs.AddPrimPack(0, 1, GIF_REG_AD);
-            func_001EA750(pshd->atex, 0, &gifs);
+            PackTexGsRegisters(pshd->atex, 0, &gifs);
             gifs.PackAD(GSREG_TEST_1, 0x53001);
             gifs.PackAD(GSREG_ALPHA_1, 0x48);
             gifs.PackAD(GSREG_FOGCOL, 0);

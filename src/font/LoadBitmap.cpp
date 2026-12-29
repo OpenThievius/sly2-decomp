@@ -2,9 +2,10 @@
 #include "alloc.h"
 #include "bmp.h"
 #include "new_13f888_api.h"
-extern "C" int ReadBufferedStreamBytes(void *, int, void *);
+class BufferedStream;
+extern "C" void ReadBufferedStreamBytes(BufferedStream *stream, int byteCount, void *destination);
 extern "C" void SkipBufferedStreamBytes(void *, int);
-extern "C" BMP *PidFindInIdTableA_1ed4e0(int);
+extern "C" s32 *PidFindInIdTableA_1ed4e0(s32 id);
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 
 #define BITMAP_HEADER_BYTES 0x18
@@ -18,7 +19,7 @@ enum BitmapKind {
 
 // Reads a bitmap record and its pixels. One whose level list leaves the current level out is skipped; pixels already
 // loaded under the same id are shared.
-extern "C" void LoadBitmap(void *stream, BMP *bitmap)
+extern "C" void LoadBitmap(BufferedStream *stream, BMP *bitmap)
 {
     ReadBufferedStreamBytes(stream, BITMAP_HEADER_BYTES, bitmap);
     int levelCount = bitmap->ccond;
@@ -39,7 +40,7 @@ extern "C" void LoadBitmap(void *stream, BMP *bitmap)
     if (bitmap->bmpk == BITMAP_KIND_NO_PIXELS) {
         byteCount = bitmap->cbPixels;
     } else {
-        BMP *shared = PidFindInIdTableA_1ed4e0(bitmap->oid);
+        BMP *shared = (BMP *)PidFindInIdTableA_1ed4e0(bitmap->oid);
         if (shared != 0) {
             bitmap->pvPixels = shared->pvPixels;
             SkipBufferedStreamBytes(stream, bitmap->cbPixels);

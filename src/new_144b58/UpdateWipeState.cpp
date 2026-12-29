@@ -2,10 +2,11 @@
 #include "wipe.h"
 
 extern "C" {
-int FAsegaGone(ASEGA *pasega);
-int FStreamPlaying(u8 *pstreams, int hstream);
+s32 FAsegaGone(ASEGA *asega);
+struct SNDSYSTEM;
+int FStreamPlaying(SNDSYSTEM *psnd, int id);
 void ReleaseAsegaHandle(ASEGA **ppasega);
-extern u8 B_003DD040[];
+extern SNDSYSTEM g_sndsystem;
 
 void UpdateWipeState(WIPE *pwipe) {
     switch (pwipe->wipes) {
@@ -13,7 +14,7 @@ void UpdateWipeState(WIPE *pwipe) {
         SetWipeState(pwipe, 1);
         return;
     case 3:
-        if (FStreamPlaying(B_003DD040, pwipe->hstream) == 0) {
+        if (FStreamPlaying(&g_sndsystem, pwipe->hstream) == 0) {
             SetWipeState(pwipe, 2);
             return;
         }

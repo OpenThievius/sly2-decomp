@@ -11,12 +11,12 @@ extern "C" {
 struct LO;
 int FGadgetObjAcceptsStick(void *pgadget, LO *plo);
 int FGadgetObjCanStick(GADGETOBJ *);
-void func_001F4F10(SO *);
-extern float D_002C3C60[];
+void QueueSoContactCallback(SO *);
+extern float g_agSign[];
 extern float D_002C42E0;
 void HandleGadgetObjXps(GADGETOBJ *pgadget)
 {
-    func_001F4F10(pgadget);
+    QueueSoContactCallback(pgadget);
     if (pgadget->state == 0 && g_2dded0.t - pgadget->field_0x154 < D_002C42E0) return;
     OXA *poxa = pgadget->poxa;
     SO *psoRoot = poxa->owner;
@@ -29,7 +29,7 @@ void HandleGadgetObjXps(GADGETOBJ *pgadget)
                 pgadget->field_0x1A0 = (s32)(sptr)psoOther;
                 pgadget->field_0x158 = 2;
                 const QW &normal = pxp->normal;
-                VectorHolder scale = VectorHolderFromMemory(D_002C3C60[side]);
+                VectorHolder scale = VectorHolderFromMemory(g_agSign[side]);
                 pgadget->normal = VectorScaleX(normal, scale.m_q);
             } else if (pgadget->state == 0 && pgadget->field_0x158 == -1) {
                 pgadget->field_0x158 = 4;

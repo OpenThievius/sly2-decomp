@@ -8,21 +8,17 @@
 #include "clock.h"
 #include "lm.h"
 #include "cm.h"
+#include "gmath.h"
 #ifndef __mips__
 #include <math.h> /* host: fabsf is a builtin of retail's compiler */
 #endif
 #ifndef __mips__
 #include "sw.h"
-extern SW B_003DD490;
+extern SW g_sw;
 #endif
 static inline float Ratio(float value, float low, float high) {
     if (low == high) return 0.0f;
     return (value - low) / (high - low);
-}
-static inline float Clamp(float value, float low, float high) {
-    if (value < low) return low;
-    if (high < value) return high;
-    return value;
 }
 extern "C" {
 void ContinueAmb(AMB *);
@@ -32,33 +28,33 @@ float GLimitLm__FP2LMf(LM *, float);
 float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
 void LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(MATRIX3Q *, QW);
 void PauseAmb(AMB *);
-QW ApproachPointWithRamp(QW, QW, SMP *, float *, float);
+QW ApproachPointWithRamp(float dt, QW current, QW goal, SMP *smoothing, QW *velocityOut);
 void SetAmbPitch(AMB *, float);
 void SetAmbVolume(AMB *, float);
 void SetCmFov(CM *, float);
 void SetCmLookAt(CM *, QW, QW, float, float);
 void SmoothMatrix(float, MATRIX3Q *, MATRIX3Q *, SMP *, MATRIX3Q *, QW *);
-void UpdateCplcy();
+void UpdateCplcy(struct CPLCY *pcplcy, struct CPDEFI *pcpdefi, struct JOY *pjoy);
 QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 #ifdef __mips__
 extern float B_003E1BE0;
 #else
-#define B_003E1BE0 (*(float *)&B_003DD490.field_0x4750)
+#define B_003E1BE0 (*(float *)&g_sw.field_0x4750)
 #endif
 extern LM D_002BBB68;
-extern SMP D_002BD9B8, D_002BD9C8, D_002BD9D8, D_002BD9E8, D_002BD9F8;
+extern SMP D_002BD9B8, D_002BD9C8, D_002BD9D8, D_002BD9E8, g_rampCpzApproach;
 extern LM g_2bbb60;
-void bevy_classes_k30_cam_update(K30CAM *pcpz) {
+void bevy_classes_k30_cam_update(K30CAM *pcpz, CPDEFI *pcpdefi, JOY *pjoy) {
     MATRIX3Q prev;
     MATRIX3Q next;
     MATRIX3Q out;
     MATRIX3Q tmp;
     MATRIX4 placed;
-    UpdateCplcy();
+    UpdateCplcy(pcpz, pcpdefi, pjoy);
     if (g_2dded0.dt != 0.0f) {
         if (pcpz->minDistance >= 0.0f) {
             float smoothed = GSmooth__FfffP3SMPPf(pcpz->distance, pcpz->minDistance, g_2dded0.dt, &D_002BD9B8, 0);
-            float clamped = Clamp(smoothed, 0.0f, 1.0f);
+            float clamped = GLimit(smoothed, 0.0f, 1.0f);
             float delta = clamped - pcpz->distance;
             pcpz->rate = delta / g_2dded0.dt;
             pcpz->distance = clamped;
@@ -75,7 +71,7 @@ void bevy_classes_k30_cam_update(K30CAM *pcpz) {
             PauseAmb((AMB *)pcpz->field_0xC0);
         }
         if (pcpz->active != 0) {
-            pcpz->previousPosition = ApproachPointWithRamp(pcpz->previousPosition, pcpz->currentPosition, &D_002BD9C8, 0, g_2dded0.dt);
+            pcpz->previousPosition = ApproachPointWithRamp(g_2dded0.dt, pcpz->previousPosition, pcpz->currentPosition, &D_002BD9C8, 0);
             LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(&tmp, pcpz->previousTarget);
             prev = tmp;
             LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(&tmp, pcpz->currentTarget);
@@ -90,21 +86,21 @@ void bevy_classes_k30_cam_update(K30CAM *pcpz) {
             placed.mat[1][3] = 0.0f;
             placed.mat[0][3] = 0.0f;
             pmat->mat[3][3] = 1.0f;
-            SetCmPosMat(&B_002DDF40, pmat);
-            SetCmFov(&B_002DDF40, pcpz->previousDistance);
+            SetCmPosMat(&g_cm, pmat);
+            SetCmFov(&g_cm, pcpz->previousDistance);
             DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1((MATRIX3 *)&placed, &pcpz->radPan, &pcpz->radTilt);
             pcpz->distance = GLimitLm__FP2LMf(&g_2bbb60, Ratio(pcpz->previousDistance, pcpz->fovMin, pcpz->fovMax));
         } else {
             float t = 1.0f - pcpz->distance;
-            SetCmFov(&B_002DDF40, (1.0f - t) * pcpz->fovMin + t * pcpz->fovMax);
+            SetCmFov(&g_cm, (1.0f - t) * pcpz->fovMin + t * pcpz->fovMax);
             QW targetOld = pcpz->target;
             QW targetGoal = bevy_classes_k30_cam_1507f8(pcpz);
-            pcpz->target = ApproachPointWithRamp(targetOld, targetGoal, &D_002BD9F8, 0, g_2dded0.dt);
+            pcpz->target = ApproachPointWithRamp(g_2dded0.dt, targetOld, targetGoal, &g_rampCpzApproach, 0);
             QW positionOld = pcpz->position;
             QW positionGoal = bevy_classes_k30_cam_150780(pcpz);
-            QW position = ApproachPointWithRamp(positionOld, positionGoal, &D_002BD9F8, 0, g_2dded0.dt);
+            QW position = ApproachPointWithRamp(g_2dded0.dt, positionOld, positionGoal, &g_rampCpzApproach, 0);
             pcpz->position = position;
-            SetCmLookAt(&B_002DDF40, pcpz->target, position, 0.0f, 0.0f);
+            SetCmLookAt(&g_cm, pcpz->target, position, 0.0f, 0.0f);
         }
         B_003E1BE0 = g_2dded0.t;
     }

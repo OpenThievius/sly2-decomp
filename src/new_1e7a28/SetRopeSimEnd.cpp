@@ -3,7 +3,7 @@
 #include "ropesim.h"
 #include "xf.h"
 #include "crv.h"
-extern "C" XF D_002C44F0;
+extern "C" XF g_xfIdentity;
 extern "C" f32 UMinCrv(struct CRV *crv);
 extern "C" f32 UMaxCrv(struct CRV *crv);
 extern "C" void EvaluateCrvFromU(CRV *pcrv, float u, QW *ppos, QW *pnormTangent);
@@ -15,7 +15,7 @@ extern "C" void SetRopeSimEnd(ROPESIM *prope, int iend, LO *plo)
         prope->apxfEnd[iend] = (XF *)plo->Slot32(mat);
         *(prope->aposEnd + iend) = mat[3];
     } else {
-        prope->apxfEnd[iend] = &D_002C44F0;
+        prope->apxfEnd[iend] = &g_xfIdentity;
         float u;
         if (iend == 0)
             u = UMinCrv(prope->pcrv);

@@ -7,13 +7,13 @@ struct LO;
 extern "C" void PostLoLoad(LO *plo);
 struct LO;
 extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
-extern "C" void func_001A6CA8(BLOT *, int);
-extern "C" SW B_003DD490;
+extern "C" void SetAloFreezeMode(LO *plo, int freezeMode);
+extern "C" SW g_sw;
 
-void PostBlotLoad(BLOT *blot) {
+extern "C" void PostBlotLoad(BLOT *blot) {
     PostLoLoad(blot);
-    if (blot->field_0xBC != 0 && B_003DD490.pfont == 0)
-        B_003DD490.pfont = PloFindSwObject_thunk(&B_003DD490, 0x405, 0x374, blot);
+    if (blot->field_0xBC != 0 && g_sw.pfont == 0)
+        g_sw.pfont = PloFindSwObject_thunk(&g_sw, 0x405, 0x374, blot);
     int height = blot->height;
     blot->pblotSelf = blot;
     blot->field_0xA8 = BLOT_MODAL_NONE;
@@ -24,7 +24,7 @@ void PostBlotLoad(BLOT *blot) {
     if (blot->field_0x6D != 0) {
         blot->Select(-1);
     }
-    func_001A6CA8(blot, 1);
+    SetAloFreezeMode(blot, 1);
     if (!(blot->grfSw & 1))
         blot->pgrfentry->grf |= 0x102;
     else

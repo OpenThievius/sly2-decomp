@@ -3,4 +3,4 @@
 // listed in config/us/data_files.tsv (link_image.py links it at its address and checks the bytes).
 
 // data-ok: retail's bytes at 0X2C40B8
-float D_002C40B8[2] = {0.25f, 0.0f};
+float g_dtMovieTextFadeIn[2] = {0.25f, 0.0f};

@@ -10,7 +10,7 @@ typedef struct StreamFilter {
     u64 mask;
 } StreamFilter;
 
-extern StreamFilter D_002C83D8[];
+extern StreamFilter g_astrcodeMpeg[];
 
 /* the stream's id: the type's bits with the channel number in the field the type's mask leaves; 0 for an unknown type */
 static inline u64 BuildKey(u32 type, s32 channel)
@@ -18,7 +18,7 @@ static inline u64 BuildKey(u32 type, s32 channel)
     u64 key = 0;
     int shift;
     if (type < 10) {
-        switch (D_002C83D8[type].mask) {
+        switch (g_astrcodeMpeg[type].mask) {
         case 0xFFFFFFFFFFUL:
             shift = 0;
             break;
@@ -31,7 +31,7 @@ static inline u64 BuildKey(u32 type, s32 channel)
         default:
             return 0;
         }
-        key = D_002C83D8[type].base | ((u64)channel << shift);
+        key = g_astrcodeMpeg[type].base | ((u64)channel << shift);
     }
     return key;
 }
@@ -52,7 +52,7 @@ MPEGSTREAMCALLBACK sceMpegAddStrCallback(MPEGHANDLE *handle, u32 type, s32 chann
     if (index < 0x40) {
         entries[index].key = key;
         entries[index].callback = callback;
-        entries[index].mask = D_002C83D8[type].mask;
+        entries[index].mask = g_astrcodeMpeg[type].mask;
         entries[index].argument = argument;
         entries[index].globalPointer = (void *)ReadGlobalPointer();
         state->count++;

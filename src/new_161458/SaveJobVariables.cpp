@@ -8,14 +8,14 @@ extern "C" void SaveJobVariables(JOB *job)
 {
     s32 *pathStart = job->pathStart;
     if (pathStart[0] != 0) {
-        B_003D4A60.SetInt((SAVEPATH *)pathStart, job->count);
+        g_savedata.SetInt((SAVEPATH *)pathStart, job->count);
     }
     s32 *pathComplete = job->pathComplete;
     if (pathComplete[0] != 0) {
-        B_003D4A60.SetBool((SAVEPATH *)pathComplete, FEndTaskComplete(job) != 0);
+        g_savedata.SetBool((SAVEPATH *)pathComplete, FEndTaskComplete(job) != 0);
     }
     s32 *pathTime = job->pathTime;
     if (pathTime[0] != 0) {
-        B_003D4A60.SetFloat((SAVEPATH *)pathTime, job->tJob);
+        g_savedata.SetFloat((SAVEPATH *)pathTime, job->tJob);
     }
 }

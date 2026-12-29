@@ -6,12 +6,17 @@ function_offset() and inspect() read one compiled object (its function's offset 
 None when it cannot stand in for the assembly), text_and_relocations() its .text and relocations, loaded_sections() the loaded sections of a
 linked ELF32, and chunk_groups() splits the link statements into runs that keep each object's statements together."""
 import functools
+import os
 import re
 import struct
+import sys
 
 import elfmini
 
-ADDRESS_NAME = re.compile(r'^([A-Z]{1,3})_([0-9A-Fa-f]{8})$')  # a retail address name (B_002DD548)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))  # scripts/: tables
+import tables  # noqa: E402
+
+ADDRESS_NAME = tables.ADDRESS_NAME
 
 
 def function_offset(object_path, name):
@@ -26,7 +31,7 @@ def inspect(object_path, by_name=None):
     """(text size, undefined symbol names, own rodata size) of an object, or None when it cannot stand in for assembly: a
     relocation into a section other than .text means the function uses its own data (jump table, literal), which the image
     keeps elsewhere. With a `by_name` set (whole files only), a relocation against a .bss object the file defines under a
-    retail address name (B_002DD548) is allowed and its name added to the set: link_whole_data() resolves it to that address."""
+    name that gives its retail address (tables.global_address) is allowed and its name added to the set: link_whole_data() resolves it to that address."""
     elf = elfmini.Elf.read(object_path)
     text = elf.section('.text')
     if text is None:
@@ -42,7 +47,7 @@ def inspect(object_path, by_name=None):
             section_name = elf.sections[index]['name']
             if section_name == '.rodata':
                 uses_rodata = True
-            elif by_name is not None and section_name in ('.bss', '.sbss') and ADDRESS_NAME.match(symbol_name):
+            elif by_name is not None and section_name in ('.bss', '.sbss') and tables.global_address(symbol_name) is not None:
                 by_name.add(symbol_name)
             elif section_name != '.text':
                 return None

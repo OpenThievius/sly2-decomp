@@ -2,11 +2,11 @@
 #include "pipe.h"
 
 extern "C" {
-void CloneCrv(CRV *);
+void CloneCrv(CRV *, CRV *);
 
-void ClonePipe(PIPE *pipe) {
+void ClonePipe(PIPE *pipe, PIPE *pipeSrc) {
     BYTES8 saved = pipe->kept;
-    CloneCrv(pipe);
+    CloneCrv(pipe, pipeSrc);
     pipe->kept = saved;
 }
 }

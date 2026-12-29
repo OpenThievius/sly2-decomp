@@ -14,7 +14,7 @@ void *PvAllocSlotheapClearImpl__FP8SLOTHEAP(SLOTHEAP *, int, int);
 
 // Reads a movie's sprites: the instances with their slots, then the labels with the keys that place, color and clear slots
 // and start actions and sounds.
-void LoadMovieSprites(BLOT *blot, BufferedStream *stream, BLOT *movie)
+extern "C" void LoadMovieSprites(BLOT *blot, BufferedStream *stream, BLOT *movie)
 {
     movie->csprite = stream->ReadU16();
     movie->asprite = (sptr)AllocateClear(blot, movie->csprite * sizeof(SPRITE), SLOTHEAP_TAG_SPRITE);

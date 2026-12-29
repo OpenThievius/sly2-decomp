@@ -8,12 +8,12 @@
 
 extern "C" {
 extern int g_2dfbc0;
-extern JOY B_002DFC00;
-extern JOY B_002E0D00;
+extern JOY g_joy;
+extern JOY g_joyIdle;
 #ifdef __mips__
 extern MATRIX3Q g_2ddfa0;
 #else
-#define g_2ddfa0 (*(MATRIX3Q *)&B_002DDF40.mat)
+#define g_2ddfa0 (*(MATRIX3Q *)&g_cm.mat)
 #endif
 MATRIX3Q LoadRotateMatrixPanTilt(float pan, float tilt);
 void DecomposeRotateMatrixPanTilt__FP7MATRIX3PfT1(MATRIX3Q *pmat, float *ppan, float *ptilt);
@@ -32,7 +32,7 @@ extern "C" void UpdateVjoy(JOY *pvjoy)
         ResetVjoy(pvjoy);
         break;
     case 1: {
-        JOY *pconfig = (g_2dfbc0 & 2) ? &B_002DFC00 : &B_002E0D00;
+        JOY *pconfig = (g_2dfbc0 & 2) ? &g_joy : &g_joyIdle;
         pvjoy->xLeft = pconfig->xStick;
         pvjoy->yLeft = pconfig->yStick;
         pvjoy->field_0x20 = pconfig->xStickRight;

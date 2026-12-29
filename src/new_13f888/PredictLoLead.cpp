@@ -7,9 +7,9 @@
 #include "lead.h"
 
 extern QW g_2a2dc0;
-s128 PosLoWorld(LO *plo);
+extern "C" s128 PosLoWorld(LO *plo);
 
-void PredictLoLead(LO *plo, LEAD *plead, float dt)
+extern "C" void PredictLoLead(LO *plo, LEAD *plead, float dt)
 {
     VECTORQUAD scale;
     QW velocity = plo->GetVelocityVec();

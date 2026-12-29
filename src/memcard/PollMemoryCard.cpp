@@ -34,7 +34,7 @@ enum {
 
 /* The card's poll job: asks for the card's type, free blocks and format, sets cardState from the answer and the time of the next poll.
    A formatted card whose state is already past unformatted keeps that state. */
-int PollMemoryCard(SAVE *save)
+extern "C" int PollMemoryCard(SAVE *save)
 {
     MEMCARD *card = &save->mc;
     int callResult = sceMcGetInfo(save->port, save->slot, &save->cardType, &save->cFree, &save->formatted);

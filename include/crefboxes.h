@@ -10,6 +10,7 @@
 #include "cref.h"
 #include "lm.h"
 #include "smp.h"
+#include "slotheaps.h"
 
 struct SLOTHEAP;
 
@@ -49,5 +50,4 @@ struct CLQBOX {
     s32 cref;
 };
 
-void *PvAllocSlotheapImpl(struct SLOTHEAP *pslotheap);
 #endif

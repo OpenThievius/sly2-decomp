@@ -1,15 +1,16 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-extern "C" void func_001F6AC8(BASIC *, int alo);
+struct SO;
+extern "C" void EnableAloPart(SO *pso, int alo);
 
-CRef RefCallEnableAloPart(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallEnableAloPart(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {6};
     int alo;
     RefSetArgsFromSplice(1, args, aotyp, &alo);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_001F6AC8(object, alo);
+    EnableAloPart((SO *)object, alo);
     return ref;
 }

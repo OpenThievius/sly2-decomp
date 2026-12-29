@@ -1,10 +1,11 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-extern "C" void AddSeqRecordPlayGuardScript(BASIC *, int, int, int fAsync);
+struct JSG;
+extern "C" void AddSeqRecordPlayGuardScript(JSG *jsg, int oidGuard, int oidScript, int fAsync);
 extern const ARGTYPES<3> RO_002A3C88;
 
-CRef RefCallPlayGuardScript(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallPlayGuardScript(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<3> aotyp = RO_002A3C88;
     int arg0;
@@ -13,6 +14,6 @@ CRef RefCallPlayGuardScript(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(3, args, &aotyp, &arg0, &arg1, &fAsync);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddSeqRecordPlayGuardScript(object, arg0, arg1, fAsync);
+    AddSeqRecordPlayGuardScript((JSG *)object, arg0, arg1, fAsync);
     return ref;
 }

@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sw.h"
 #include "memcard.h"
-extern SW B_003DD490;
+extern SW g_sw;
 extern "C" {
-int ValidateSaveData(int *);
-int ValidateSaveSlot(SAVE *save, SLOT *slot) {
-    ValidateSaveData((int *)&B_003DD490.savevars);
+void ValidateSaveData(SAVEVARS *, SAVEDATA *);
+int ValidateSaveSlot(SAVE *save, SAVESLOT *slot) {
+    ValidateSaveData(&g_sw.savevars, &slot->data);
     return 0;
 }
 }

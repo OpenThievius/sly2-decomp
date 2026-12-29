@@ -4,10 +4,10 @@
 #include "grfentry.h"
 #include "job.h"
 struct WARP;
-struct BQ;
-extern BQ B_002E1E88;
-extern "C" int FBootQueueHasEntries(BQ *);
-extern "C" void RunNextBootQueueEntry(BQ *);
+struct BOOTQ;
+extern BOOTQ B_002E1E88;
+extern "C" s32 FBootQueueHasEntries(struct BOOTQ *pbootq);
+extern "C" void RunNextBootQueueEntry(BOOTQ *pbq);
 extern "C" void RequestTaskState(void *, int, JOB *);
 extern "C" void Warp_Start(WARP *pwarp);
 void AdvanceAfterJobEnd(JOB *job)

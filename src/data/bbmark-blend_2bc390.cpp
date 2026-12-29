@@ -6,7 +6,7 @@
 #include "soproperty.h"
 
 // data-ok: typed from SetSoProperties
-SOPROPERTY D_002BC390[118] = {
+SOPROPERTY g_asopropertyBentley[118] = {
     {0x300, 0x1a0, 0x1334},
     {0x300, 0x19e, 0x1374},
     {0x300, 0x1a2, 0x1028},

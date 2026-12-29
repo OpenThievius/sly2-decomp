@@ -1,13 +1,13 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* The slot sizes and link offsets Sw_Construct gives the world's slot heaps (CreateSlotheapSwAlign) and lists (InitDl, InitSl), as
-   swcb.h does for the callbacks. Under `__mips__` each is retail's constant, so the PS2 build compiles exactly what it did; on a host
-   (64-bit, no `__mips__`) a node that holds a pointer is larger and its links move, so each is the sizeof or offsetof of the node's
-   shared type. The MIPS value of every sizeof and offsetof below equals the constant (measured with the build's compiler, 2026-12-01;
-   the node headers' own size checks hold most of them). A type's gaps (u8 unknown_...) stay retail-sized on a host: a size here is as
-   right as the type's header. The heaps and lists Sw_Construct still writes as numbers have no shared type that covers their node.
-   Node types: ROOT (sw.h), TIMEDCALL (timedcall.h), RIPSUB (rip.h: the subscriber slot SubscribeLoObject and AddEffectListener share),
-   OXA and OX (oxa.h), XP (xp.h), ASEGA and PARTLINK (asega.h), ACT1 to ACTVAL (act.h), SMA (sma.h), HITFX (hitfx.h), RIPG and RIP
-   (rip.h), BLIPG and BLIP (blip.h), XA (xa.h), WKR (wkr.h), SHDFRAMES (shdframes.h), SAA (saa.h), HBSK (hbsk.h), LO and SCOPE (lo.h). C++ only. */
+   swcb.h does for the callbacks. Under `__mips__` each is retail's constant; on a host (64-bit, no `__mips__`) a node that
+   holds a pointer is larger and its links move, so each is the sizeof or offsetof of the node's shared type. The MIPS value of
+   every sizeof and offsetof below equals the constant (the node headers' own size checks hold most of them). A type's gaps (u8
+   unknown_...) stay retail-sized on a host: a size here is as right as the type's header. The heaps and lists Sw_Construct
+   still writes as numbers have no shared type that covers their node. Node types: ROOT (sw.h), TIMEDCALL (timedcall.h), RIPSUB
+   (rip.h: the subscriber slot SubscribeLoObject and AddEffectListener share), OXA and OX (oxa.h), XP (xp.h), ASEGA and PARTLINK
+   (asega.h), ACT1 to ACTVAL (act.h), SMA (sma.h), HITFX (hitfx.h), RIPG and RIP (rip.h), BLIPG and BLIP (blip.h), XA (xa.h),
+   WKR (wkr.h), SHDFRAMES (shdframes.h), SAA (saa.h), HBSK (hbsk.h), LO and SCOPE (lo.h). C++ only. */
 #ifndef SLY2_SWHEAPS_H
 #define SLY2_SWHEAPS_H
 
@@ -107,7 +107,7 @@
     SWHEAPS_MAX(SWHEAPS_MAX(SWHEAPS_MAX(SWHEAPS_SIZE(struct ACT1), SWHEAPS_SIZE(struct ACT2)), \
                             SWHEAPS_MAX(SWHEAPS_SIZE(struct ACT4), SWHEAPS_SIZE(struct ACT9))), \
                 SWHEAPS_MAX(SWHEAPS_SIZE(struct ACTVAL), SWHEAPS_SIZE(struct ACTASEG)))
-/* SW::field_0x3DC4: func_0012CE50 allocates the part links ApplyAseg hangs on a handle */
+/* SW::field_0x3DC4: PvAllocSwPartLink allocates the part links ApplyAseg hangs on a handle */
 #define PARTLINK_SIZE SWHEAPS_SIZE(struct PARTLINK)
 /* SW::slotheapSma and dlSma (the same note as ASEGA on the DLE at 0x1C) */
 #define SMA_SIZE SWHEAPS_SIZE(struct SMA)

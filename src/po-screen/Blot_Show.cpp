@@ -6,7 +6,7 @@ extern "C" void SetBlotState(BLOT *, int);
 extern "C" void SetWantedBlotState(BLOT *, int);
 extern "C" int HasSpriteLabel(BLOT *, sptr, int);
 
-void Blot_Show(BLOT *pblot, int labelStart) {
+extern "C" void Blot_Show(BLOT *pblot, int labelStart) {
     if (pblot->blots == BLOT_STATE_RELEASED)
         SetBlotState(pblot, BLOT_STATE_HIDDEN);
     SetWantedBlotState(pblot, WANTED_BLOT_VISIBLE);

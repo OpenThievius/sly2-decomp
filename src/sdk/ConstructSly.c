@@ -11,16 +11,16 @@ typedef struct NEWSLY {
     s32 field_0x2048;
 } NEWSLY;
 
-extern u8 D_002D2E98; /* SLY's vtable */
-extern u8 D_002D9978; /* SO's vtable */
+extern u8 g_vtableSly; /* SLY's vtable */
+extern u8 g_vtableSo; /* SO's vtable */
 
 NEWSLY *ConstructSly(NEWSLY *sly) {
     sly->so.basic.field_0x0 = 0;
     sly->so.basic.psidebag = 0;
-    sly->so.basic.pvtbl = &D_002D9978;
+    sly->so.basic.pvtbl = &g_vtableSo;
     __7GLOBSET(&sly->so.globset);
     sly->so.field_0x174 = 0;
-    sly->so.basic.pvtbl = &D_002D2E98;
+    sly->so.basic.pvtbl = &g_vtableSly;
     sly->field_0x2044 = 0;
     sly->field_0x2048 = 0;
     return sly;

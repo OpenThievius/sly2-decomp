@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* CPLCY, the base of the camera manager's policies, and the policy classes (C and C++).
 
-   CPLCY: 0x10 bytes, three words and the vtable pointer at 0xC (g++ 2.95 puts it after the first virtual class's own fields, as
-   lo.h explains). Every policy vtable (D_002CD570 for the base, InitCplcy) has seven slots after the type-info entry, declared
-   here in slot order; a signature is written only where a matched caller shows it (RevokeCmPolicy, UpdateCmLast,
-   bevy_camera_cm_14d650), the others are `void ()` placeholders.
+   CPLCY: 0x10 bytes, three words and the vtable pointer at 0xC (after the first virtual class's own fields, as lo.h explains).
+   Every policy vtable (g_vtableCplcy for the base, InitCplcy) has seven slots after the type-info entry, declared here in slot
+   order; a signature is written only where a caller shows it (RevokeCmPolicy, UpdateCmLast, bevy_camera_cm_14d650), the others
+   are `void ()` placeholders.
 
    The policy classes are named from the functions that use them: CPTN (InitCptn, the tunnel), CPLOOK (InitCplook), CPLCYCAMOBJ
    (InitCplcyCamobj), CPCLOSE (bevy_camera_looks_activate's "Close"), CPPOLICY (bevy_camera_policy_*: a policy that holds a
@@ -49,7 +49,7 @@ struct CPDEFI;
 
 struct CPLCY {
     /* 0x0 */ s32 active;              /* DeactivateCplcy clears it (ActivateCplcy stores its argument) */
-    /* 0x4 */ f32 savedRadFovTarget;   /* ActivateCplcy saves CM::radFovTarget, DeactivateCplcy puts it back; func_0014F5F8 sets it
+    /* 0x4 */ f32 savedRadFovTarget;   /* ActivateCplcy saves CM::radFovTarget, DeactivateCplcy puts it back; SetCmRadFovTarget sets it
                                           on the current policy */
     /* 0x8 */ f32 savedNearClip;       /* ActivateCplcy saves CM::sNearClip, DeactivateCplcy hands it to SetCmNearClip;
                                           bevy_camera_cm_14f630 sets it on the current policy */
@@ -60,7 +60,7 @@ struct CPLCY {
     virtual void Set(void *pv) CPHOST_CPLCY_SET                   /* 4: SetCplcy; SetCmPolicy passes the new record's data */
     virtual void Revoke(void *pv) CPHOST_CPLCY_REVOKE                /* 5: RevokeCplcy; RevokeCmPolicy passes each revoked record's data */
     virtual void Update(CPDEFI *pcpdefi, JOY *pjoy) CPHOST_CPLCY_UPDATE /* 6: UpdateCplcy; UpdateCmLast passes the focus's CPDEFI (or 0) and a
-                                                     controller: B_002DFC00 or B_002E0D00 by g_2dfbc0 (both JOYs, joy.h) */
+                                                     controller: g_joy or g_joyIdle by g_2dfbc0 (both JOYs, joy.h) */
     virtual void Reset() CPHOST_CPLCY_RESET                         /* 7: ResetCplcy; bevy_camera_cm_14d650 calls it on every record */
 };
 #define CPLCY_BASE : CPLCY
@@ -166,7 +166,7 @@ struct CPLOOK CPLCY_BASE {
     /* 0x54 */ s32 cActivate;  /* ActivateCplook increments it */
 };
 
-/* CPLCYCAMOBJ, the policy of a camera object, 0x18 bytes: InitCplcyCamobj (vtable D_002CAB90) */
+/* CPLCYCAMOBJ, the policy of a camera object, 0x18 bytes: InitCplcyCamobj (vtable g_vtableCplcyCamobj) */
 struct CPLCYCAMOBJ CPLCY_BASE {
     CPLCY_C_HEADER
     CPHOST_SLOTS_CPLCYCAMOBJ
@@ -179,7 +179,7 @@ struct CPCLOSE CPLCY_BASE {
     CPLCY_C_HEADER
     CPHOST_SLOTS_CPCLOSE
     /* 0x10 */ s32 xf;    /* bevy_camera_looks_activate (the class's own activate, slot 2) stores its third argument, the transform it aims */
-    /* 0x14 */ s32 lookat; /* func_0012E460 frees it; bevy_camera_looks_activate stores it */
+    /* 0x14 */ s32 lookat; /* ReleaseAct frees it; bevy_camera_looks_activate stores it */
     /* 0x18 */ f32 tJiggle; /* bevy_camera_looks_activate sets it to -1; bevy_camera_looks_update: when the next posJiggle is drawn */
     u8 unknown_0x1C[0x4];
     /* 0x20 */ QW posJiggle; /* bevy_camera_looks_update: the random target the look-at springs toward (x is 0) */
@@ -231,7 +231,7 @@ struct CPPOLICY CPLCY_BASE {
     u8 unknown_0x14[0xC];
 };
 
-/* K30CAM, 0xD0 bytes: func_00150728 (vtable D_002CD498), bevy_classes_k30_cam_* */
+/* K30CAM, 0xD0 bytes: InitK30Cam (vtable D_002CD498), bevy_classes_k30_cam_* */
 struct K30CAM CPLCY_BASE {
     CPLCY_C_HEADER
     CPHOST_SLOTS_K30CAM
@@ -239,9 +239,9 @@ struct K30CAM CPLCY_BASE {
     /* 0x14 */ s32 field_0x14;
     /* 0x18 */ f32 minDistance; /* bevy_classes_k30_cam_150ef0's minDistance */
     u8 unknown_0x1C[4];
-    /* 0x20 */ QW position;      /* bevy_classes_k30_cam_150ef0 stores bevy_classes_k30_cam_150780's result; func_00150F58 compares it with that result */
-    /* 0x30 */ QW target;        /* bevy_classes_k30_cam_150ef0 stores bevy_classes_k30_cam_1507f8's result; func_00151018 compares it */
-    /* 0x40 */ s32 active; /* its own flag (bevy_classes_k30_cam_set, func_00150E60, func_00150EA0), not CPLCY::active; bevy_classes_k30_cam_update tests it */
+    /* 0x20 */ QW position;      /* bevy_classes_k30_cam_150ef0 stores bevy_classes_k30_cam_150780's result; FK30CamAtPosition compares it with that result */
+    /* 0x30 */ QW target;        /* bevy_classes_k30_cam_150ef0 stores bevy_classes_k30_cam_1507f8's result; FK30CamAtTarget compares it */
+    /* 0x40 */ s32 active; /* its own flag (bevy_classes_k30_cam_set, func_00150E60, SetK30CamCurrent), not CPLCY::active; bevy_classes_k30_cam_update tests it */
     u8 unknown_0x44[0xC];
     /* 0x50 */ QW previousPosition; /* bevy_classes_k30_cam_150ef0 copies currentPosition to it; bevy_classes_k30_cam_update smooths it */
     /* 0x60 */ QW previousTarget;   /* the same, with currentTarget */
@@ -252,9 +252,9 @@ struct K30CAM CPLCY_BASE {
     /* 0xA0 */ f32 currentDistance;
     /* 0xA4 */ f32 radPan;       /* bevy_classes_k30_cam_activate_2 and bevy_classes_k30_cam_update decompose the camera's matrix into the pair */
     /* 0xA8 */ f32 radTilt;
-    /* 0xAC */ f32 distance;     /* bevy_classes_k30_cam_150ef0 sets it to minDistance; func_001510D8 compares it; update smooths it toward minDistance and clamps it to 0..1 */
+    /* 0xAC */ f32 distance;     /* bevy_classes_k30_cam_150ef0 sets it to minDistance; FK30CamAtDistance compares it; update smooths it toward minDistance and clamps it to 0..1 */
     /* 0xB0 */ f32 rate;         /* bevy_classes_k30_cam_update: the speed of distance, it drives the ambience; activate_2 clears it */
-    /* 0xB4 */ f32 field_0xB4; /* func_00150728: 7.0 */
+    /* 0xB4 */ f32 field_0xB4; /* InitK30Cam: 7.0 */
     /* 0xB8 */ f32 fovMin;       /* bevy_classes_k30_cam_activate_2 sets it to the camera's fov / field_0xB4; update mixes it with fovMax */
     /* 0xBC */ f32 fovMax;       /* the same with the camera's fov */
     /* 0xC0 */ void *field_0xC0; /* reference pointers, cleared by bevy_classes_k30_cam_reset, released by CM_Destruct */
@@ -262,7 +262,7 @@ struct K30CAM CPLCY_BASE {
     u8 unknown_0xC8[0x8];
 };
 
-/* CPLOOKAT, 0x18 bytes: InitCplcy, then vtable D_002CD378 (CM_Construct); ActivateCplookat stores its two arguments */
+/* CPLOOKAT, 0x18 bytes: InitCplcy, then vtable g_vtableCplookat (CM_Construct); ActivateCplookat stores its two arguments */
 struct CPLOOKAT CPLCY_BASE {
     CPLCY_C_HEADER
     CPHOST_SLOTS_CPLOOKAT
@@ -270,7 +270,7 @@ struct CPLOOKAT CPLCY_BASE {
     /* 0x14 */ s32 field_0x14; /* ActivateCplookat's first */
 };
 
-/* CPATTACH, the tank-attach policy (cm.h's cpattach, 0x10 bytes, no fields of its own): vtable D_002CD3C0, ActivateCpattach */
+/* CPATTACH, the tank-attach policy (cm.h's cpattach, 0x10 bytes, no fields of its own): vtable g_vtableCpattach, ActivateCpattach */
 struct CPATTACH CPLCY_BASE {
     CPLCY_C_HEADER
     CPHOST_SLOTS_CPATTACH

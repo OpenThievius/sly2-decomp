@@ -2,15 +2,15 @@
 #include "ehcontext.h"
 extern "C" {
 void *memset(void *, int, unsigned);
-extern EHCONTEXT B_00450258;
-extern s32 B_00450268; /* set once the context is built */
-extern u8 B_00450270;  /* where the context's handler chain starts */
+extern EHCONTEXT g_ehcontextStatic;
+extern s32 g_fEhContextStaticInitialized; /* set once the context is built */
+extern u8 g_apvEhDynamicHandlers;  /* where the context's handler chain starts */
 EHCONTEXT *eh_context_static(void) {
-    if (B_00450268 == 0) {
-        B_00450268 = 1;
-        memset(&B_00450258, 0, 0x10);
-        B_00450258.dynamicHandlerChain = &B_00450270;
+    if (g_fEhContextStaticInitialized == 0) {
+        g_fEhContextStaticInitialized = 1;
+        memset(&g_ehcontextStatic, 0, 0x10);
+        g_ehcontextStatic.dynamicHandlerChain = &g_apvEhDynamicHandlers;
     }
-    return &B_00450258;
+    return &g_ehcontextStatic;
 }
 }

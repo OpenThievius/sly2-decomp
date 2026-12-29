@@ -4,22 +4,22 @@
 #include "gadgetobj.h"
 #include "sly2.h"
 #include "carrythrow.h"
+#include "jobmgr.h"
 #ifndef __mips__
 #include "sw.h"
-extern SW B_003DD490;
+extern SW g_sw;
 #endif
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
-/* what bevy_camera_follow_activity takes; UseSlyGadget puts the gadget used in it */
-struct ACT { u8 unknown_0x0[0xC]; int gadget; };
-extern ACT B_002DEB30;
+extern JOBMGR g_jobmgr;
 #ifdef __mips__
-extern float B_003E1BEC;
+extern float g_sw_sTimeScale;
 #else
-#define B_003E1BEC (*(float *)&B_003DD490.sTimeScale)
+#define g_sw_sTimeScale (*(float *)&g_sw.sTimeScale)
 #endif
 extern float D_002BF3EC;
 extern float D_002BF3F0;
-void bevy_camera_follow_activity(void *mgr, int event, void *arg);
+extern "C" void bevy_camera_follow_activity(JOBMGR *mgr, int event, void *arg);
 void CarryThrow_SetState(CARRYTHROW *pcarry, int state);
 struct EXPL;
 void SendEmptyMessage(EXPL *target);
@@ -31,7 +31,6 @@ AMB *NewEmitter(s32 sfxid);
 struct CLONEPOOL;
 LO *PloLeaseCloneObject(CLONEPOOL *ppool, int fTakeInWorld);
 void SetClockRate(CLOCK *, int, float);
-void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 struct JMP;
 void SetJmpBodyState(JMP *pjmp, int jmpbs, void *param);
 void SetJmpState(JMP *pjmp, int kind, int param, void *pvBody);
@@ -42,18 +41,18 @@ struct ATTACH;
 void StartAttach(ATTACH *pattach, unsigned kind, LO *ptarget, s32 imember);
 struct COUNTEDOBJ;
 void VirtualRefPtr_Assign(COUNTEDOBJ **ppobj, COUNTEDOBJ *pobj);
-void func_00141D38(void *, int);
-void func_0018D698(LO *, GADGETSLOT *, LO *);
+void UseJtGadget(JT *pjt, s32 gadget);
+void SetGadgetSlotLo(LO *, GADGETSLOT *, LO *);
 }
 extern "C" void UseSlyGadget(SLY *psly, int gadget)
 {
-    B_002DEB30.gadget = gadget;
-    bevy_camera_follow_activity(&B_002DEB30, 0x3C, psly);
+    g_jobmgr.gadget = gadget;
+    bevy_camera_follow_activity(&g_jobmgr, 0x3C, psly);
     switch (gadget) {
     case 29: {
         SpendJtGadgetPower(psly, gadget);
         SetClockRate(&g_2dded0, 1, D_002BF3EC);
-        B_003E1BEC = -1.0f;
+        g_sw_sTimeScale = -1.0f;
         AMB *emitter = NewEmitter(0x67);
         SetEmitterUnpositioned(emitter, 0);
         VirtualRefPtr_Assign((COUNTEDOBJ **)&psly->pemitter, (COUNTEDOBJ *)emitter);
@@ -62,7 +61,7 @@ extern "C" void UseSlyGadget(SLY *psly, int gadget)
     case 42: {
         SpendJtGadgetPower(psly, gadget);
         SetClockRate(&g_2dded0, 1, D_002BF3F0);
-        B_003E1BEC = 0.7f;
+        g_sw_sTimeScale = 0.7f;
         AMB *emitter = NewEmitter(0x66);
         SetEmitterUnpositioned(emitter, 0);
         VirtualRefPtr_Assign((COUNTEDOBJ **)&psly->pemitter, (COUNTEDOBJ *)emitter);
@@ -95,7 +94,7 @@ extern "C" void UseSlyGadget(SLY *psly, int gadget)
         pgadget->gadget = pslot->gadget;
         if (FGadgetObjKept((GADGETOBJ *)pgadget)) {
             pgadget->powner = psly;
-            func_0018D698(psly, pslot, (LO *)pgadget);
+            SetGadgetSlotLo(psly, pslot, (LO *)pgadget);
         }
         psly->pgadgetLeased = (GADGETOBJ *)pgadget;
         GrfbtnJtGadget(psly, gadget);
@@ -141,7 +140,7 @@ extern "C" void UseSlyGadget(SLY *psly, int gadget)
         SetJmpState((JMP *)psly->PvJmp(), 0xE, 0, 0);
         return;
     default:
-        func_00141D38(psly, gadget);
+        UseJtGadget(psly, gadget);
         return;
     }
 }

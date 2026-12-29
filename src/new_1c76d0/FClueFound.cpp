@@ -2,12 +2,9 @@
 #include "gamesave.h"
 #include "stackframe.h"
 #include "savevars.h"
-extern "C" {
-CRef RefGetGameSaveValue(void *, SAVEDATA *);
-}
-static inline int GetSaveInt(void *path)
+static inline int GetSaveInt(SAVEPATH *path)
 {
-    return RefGetGameSaveValue(path, &B_003D4A60).m_tag.m_n;
+    return RefGetGameSaveValue(path, &g_savedata).m_tag.m_n;
 }
 extern "C" int FClueFound(int idClue)
 {

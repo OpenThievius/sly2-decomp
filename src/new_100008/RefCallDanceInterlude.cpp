@@ -2,8 +2,9 @@
 #include "cref.h"
 #include "refsplice.h"
 extern "C" const ARGTYPES<2> RO_002A3C70;
-extern "C" void AddSeqRecordDanceInterlude(BASIC *, int, int);
-CRef RefCallDanceInterlude(BASIC *object, int count, CRef *args)
+struct JSG;
+extern "C" void AddSeqRecordDanceInterlude(JSG *jsg, int oidObject, int oidSubject);
+extern "C" CRef RefCallDanceInterlude(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3C70;
     int arg0;
@@ -11,6 +12,6 @@ CRef RefCallDanceInterlude(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(2, args, &aotyp, &arg0, &arg1);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddSeqRecordDanceInterlude(object, arg0, arg1);
+    AddSeqRecordDanceInterlude((JSG *)object, arg0, arg1);
     return ref;
 }

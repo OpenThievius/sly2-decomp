@@ -3,7 +3,8 @@
 #include "refsplice.h"
 
 struct BASIC;
-extern "C" void ClearHudLabel(BASIC *, int);
+struct HUDLABEL;
+extern "C" void ClearHudLabel(HUDLABEL *phudlabel, int label);
 
 extern "C" CRef RefClearHudLabel(BASIC *object, int count, CRef *args)
 {
@@ -12,6 +13,6 @@ extern "C" CRef RefClearHudLabel(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(1, args, aotyp, &id);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    ClearHudLabel(object, id);
+    ClearHudLabel((HUDLABEL *)object, id);
     return ref;
 }

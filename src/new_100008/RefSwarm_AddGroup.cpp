@@ -3,10 +3,11 @@
 #include "refsplice.h"
 
 struct BASIC;
-extern "C" void Swarm_AddGroup(BASIC *, int, int, int, float);
+struct SWARM;
+extern "C" void Swarm_AddGroup(SWARM *self, int oid, int total, int cBandMax, float gap);
 extern "C" const ARGTYPES<4> RO_002A40B8;
 
-CRef RefSwarm_AddGroup(BASIC *object, int count, CRef *args)
+extern "C" CRef RefSwarm_AddGroup(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<4> aotyp = RO_002A40B8;
     int oid;
@@ -16,6 +17,6 @@ CRef RefSwarm_AddGroup(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(4, args, &aotyp, &oid, &total, &value, &rate);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    Swarm_AddGroup(object, oid, total, value, rate);
+    Swarm_AddGroup((SWARM *)object, oid, total, value, rate);
     return ref;
 }

@@ -8,6 +8,7 @@ struct SO;
 
 extern "C" {
 void AddSoAngularAcceleration(SO *pso, QW dw);
+void SetSoImpactKind(SO *pso, s64 kind); /* sets the impact kind (0..3) */
 }
 
 #endif

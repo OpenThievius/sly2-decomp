@@ -11,7 +11,7 @@ void CPairPtr_Destructor(CPair **ppair, int flags)
             CPairPtr_Destructor(&pair->next, 2);
             pair->ref.Decref();
             UnlinkPairNode(pair);
-            FreeSlotheapPv(&B_004520A8, pair);
+            FreeSlotheapPv(&g_slotheapPair, pair);
         }
     }
     if (flags & 1)

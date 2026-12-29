@@ -2,7 +2,7 @@
 // DMAS, the DMA tag buffer builder (dmas.h): its storage, the tags it opens and closes, and StartupDma, which keeps the DMA channels.
 // Tag and channel names: source:sly1-decomp packet_writer.
 // Retail 0X157200-0X1578F8: one source file, its end from the constructor list (config/us/whole_files.tsv).
-#include "splicesizes.h"
+#include "nodeheaps.h"
 #include "types.h"
 #include "sly2.h"
 #include "dmas.h"
@@ -14,7 +14,6 @@
 #define STATIC_INIT_PRIORITY 0xFFFF // the priority g++ gives static constructors without one
 #define QUADWORD_BYTES 0x10
 #define BYTES_TO_QUADWORDS_SHIFT 4
-#define SLOT_ALIGNMENT 0x10
 
 // The channel numbers sceDmaGetChan takes.
 enum DmaChannelIndex {
@@ -41,7 +40,7 @@ s32 sceGsResetPath();
 void InitDmaChannels(void) {
     sceDmaReset(1);
     sceGsResetPath();
-    B_002DE590 = sceDmaGetChan(DMA_CHANNEL_VIF0);
+    g_pdmachanVif0 = sceDmaGetChan(DMA_CHANNEL_VIF0);
     g_2de594 = sceDmaGetChan(DMA_CHANNEL_VIF1);
     g_2de598 = sceDmaGetChan(DMA_CHANNEL_GIF);
     g_2de59c = sceDmaGetChan(DMA_CHANNEL_FROM_SPR);
@@ -72,7 +71,7 @@ extern "C" void Reset__4DMAS(DMAS *dmas) {
     dmas->pbCur = dmas->pbBase;
 }
 
-void *AllocateBackMemory(void *, int);
+extern "C" void *AllocateBackMemory(void *);
 
 // Takes the buffer from the stack allocator.
 void AllocateTempPacketBuffer(DMAS *dmas, int quadwordCount)
@@ -81,7 +80,7 @@ void AllocateTempPacketBuffer(DMAS *dmas, int quadwordCount)
     int size = quadwordCount << BYTES_TO_QUADWORDS_SHIFT;
     request[0] = size;
     request[1] = QUADWORD_BYTES;
-    u8 *block = (u8 *)AllocateBackMemory(request, quadwordCount);
+    u8 *block = (u8 *)AllocateBackMemory(request);
     dmas->pbCur = block;
     dmas->pbMax = block + size;
     dmas->pbBase = block;
@@ -133,7 +132,7 @@ extern "C" void Clear__4DMAS_1573F8(DMAS *);
 extern "C" void *PvAllocCopyImpl(void *, int, void *, int);
 
 // Detach, with a copy of the finished buffer in the given allocator's memory.
-void DMAS_DetachCopy(DMAS *dmas, void *allocator, int *quadwordCount, void **quadwords, void **copy)
+extern "C" void DMAS_DetachCopy(DMAS *dmas, void *allocator, int *quadwordCount, void **quadwords, void **copy)
 {
     EndDmaCnt__4DMAS_1573F8(dmas);
     func_001574A0_1573F8(dmas);
@@ -264,41 +263,10 @@ extern "C" void func_00157798(void) {
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
-extern s32 B_002DD2E0;
-extern s32 B_002DD2E4;
-extern s32 B_002DD2E8;
-extern s32 B_002DD2EC;
-extern s32 B_002DD2F0;
-extern s32 B_002DD2F4;
-extern s32 B_004520A8;
-extern s32 B_004520D0;
-extern s32 B_004520F8;
-extern s32 B_00452120;
-extern s32 B_00452148;
-extern s32 B_00452170;
-
 // The static initializer: counts this module in as a user of each script node heap; the first user creates the heap.
 void StaticInitSlotheaps_1577a0(s32 initialize, s32 priority) {
     if ((priority == STATIC_INIT_PRIORITY) && (initialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, SLOT_ALIGNMENT);
-        }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, SLOT_ALIGNMENT);
-        }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, SLOT_ALIGNMENT);
-        }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, SLOT_ALIGNMENT);
-        }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, SLOT_ALIGNMENT);
-        }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, SLOT_ALIGNMENT);
-        }
+        UseNodeSlotheaps();
     }
 }
 }
@@ -306,7 +274,7 @@ void StaticInitSlotheaps_1577a0(s32 initialize, s32 priority) {
 extern "C" {
 s32 StaticInitSlotheaps_1577a0_1578D8(s32, s32);
 
-void func_001578D8(void) {
+void StaticInitSlotheaps_1577a0_thunk(void) {
     StaticInitSlotheaps_1577a0_1578D8(1, STATIC_INIT_PRIORITY);
 }
 }

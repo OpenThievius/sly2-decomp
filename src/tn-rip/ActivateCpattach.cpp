@@ -2,13 +2,13 @@
 #include "cplcy.h"
 extern "C" {
 
-void ActivateCplcy();
+void ActivateCplcy(CPLCY *self, struct CPATTACHSOURCE *fActive, void *pv);
 void SetCmNearClip(CM *pcm, f32 sNearClip);
-extern struct CM B_002DDF40;
+extern struct CM g_cm;
 
-void ActivateCpattach(s32 unused, struct CPATTACHSOURCE *source) {
-    ActivateCplcy();
-    SetCmNearClip(&B_002DDF40, 49.0f);
-    B_002DDF40.radFovTarget = source->radFov;
+void ActivateCpattach(struct CPATTACH *self, struct CPATTACHSOURCE *source, void *pv) {
+    ActivateCplcy(self, source, pv);
+    SetCmNearClip(&g_cm, 49.0f);
+    g_cm.radFovTarget = source->radFov;
 }
 }

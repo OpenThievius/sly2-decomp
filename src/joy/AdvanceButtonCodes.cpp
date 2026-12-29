@@ -6,13 +6,13 @@
 
 #define CODE_JUDGE_DELAY 1.0f // how long after the last button change the codes are judged, in seconds
 
-extern JOY B_002DFC00;
+extern JOY g_joy;
 extern int B_003DA0B8;
 
 // Advances every button code by the main controller's new buttons: a wrong button starts a code over.
-void AdvanceButtonCodes(CODELIST *codes, JOY *joy, unsigned short previousButtons)
+extern "C" void AdvanceButtonCodes(CODELIST *codes, JOY *joy, unsigned short previousButtons)
 {
-    if (joy != &B_002DFC00)
+    if (joy != &g_joy)
         return;
     if (previousButtons == joy->grfbtnLatest || joy->grfbtnLatest == 0 || B_003DA0B8 == 0)
         return;

@@ -3,7 +3,7 @@
 
 void BindAnimref(struct ANIMREF *, struct STEPGUARDVIEW *);
 s32 GrfsgsFromRef(void *);
-struct GUARDANIM *PguardanimEnsure(struct STEPGUARDVIEW *, s64);
+struct GUARDANIM *PguardanimEnsure(struct STEPGUARDVIEW *guard, u64 key);
 void UseGuardAnimation(struct STEPGUARDVIEW *, void *, void *, u32);
 
 void UseGuardAnimationImmediate(struct STEPGUARDVIEW *pguard, void *refList, void *pdata, u32 grf) {

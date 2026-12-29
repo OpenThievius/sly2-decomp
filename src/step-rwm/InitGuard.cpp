@@ -1,26 +1,27 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sw.h"
 #include "stepguard.h"
+#include "guard.h"
 extern "C" const float RO_FLT_002A8600;
 extern "C" const float RO_FLT_002A8604;
 extern "C" int D_002C3CF0;
 extern "C" void InitStep(STEP *);
-extern "C" void func_00205E70(void);
+extern "C" void EnsureGuardSharedLo(void);
 struct LO;
 struct SO;
 extern "C" LO *PloNew(int cid, SO *paloParent, int oid, int isplice);
-extern "C" void func_001A6CA8(SENSOR *, int);
+extern "C" void SetAloFreezeMode(LO *plo, int freezeMode);
 extern "C" void ResetGuardAnimrefArrays(STEPGUARD *);
 struct GUARDHEADING;
 struct STEP;
-extern "C" void func_00209768(struct GUARDHEADING *pheading, struct STEP *pstep);
+extern "C" void SetGuardHeadingStep(struct GUARDHEADING *pheading, struct STEP *pstep);
 
 extern "C" void InitGuard(STEPGUARD *pguard)
 {
     InitStep(pguard);
-    func_00205E70();
+    EnsureGuardSharedLo();
     pguard->psensor = (SENSOR *)PloNew(0x10, 0, 0x288, -1);
-    func_001A6CA8(pguard->psensor, 2);
+    SetAloFreezeMode(pguard->psensor, 2);
     SENSOR *psensor = pguard->psensor;
     s32 grf = psensor->grfSw;
     if (!(grf & 1))
@@ -75,5 +76,5 @@ extern "C" void InitGuard(STEPGUARD *pguard)
     pguard->animSaved[1] = RO_FLT_002A8604;
     pguard->field_0x1000 = D_002C3CF0;
     ResetGuardAnimrefArrays(pguard);
-    func_00209768(&pguard->heading, pguard);
+    SetGuardHeadingStep(&pguard->heading, pguard);
 }

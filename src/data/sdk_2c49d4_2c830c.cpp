@@ -8,7 +8,7 @@
 extern const PADSTRINGS D_002AB720;
 
 // data-ok: typed from scePadInit (the debug flag) and the pad state names, retail's bytes at 0X2C830C
-PADDATA D_002C830C = {1,
+PADDATA g_paddata = {1,
                       {D_002AB720.chzDisconnect, D_002AB720.chzEmpty, D_002AB720.chzFindCtp1, D_002AB720.chzEmpty,
                        D_002AB720.chzEmpty, D_002AB720.chzExecCmd, D_002AB720.chzStable, D_002AB720.chzError,
                        D_002AB720.chzComplete, D_002AB720.chzFailed, D_002AB720.chzBusy},
@@ -16,7 +16,7 @@ PADDATA D_002C830C = {1,
                       {'P', 's', 'I', 'I', 'l', 'i', 'b', 'm', 'c', ' ', ' ', ' ', '3', '0', '0', '0'}};
 
 // data-ok: retail's bytes at 0X2C8350
-unsigned int D_002C8350 = 0;
+unsigned int g_mcFunctionCurrent = 0;
 
 // data-ok: retail's bytes at 0X2C8354
-unsigned int D_002C8354 = 0xffffffff;
+unsigned int g_idSemaMc = 0xffffffff;

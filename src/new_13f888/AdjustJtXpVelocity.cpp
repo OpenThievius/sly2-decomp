@@ -14,7 +14,7 @@ s32 bevy_player_p4_144068(JT *);
 struct SO;
 void AdjustSoXpVelocity(SO *pso, int, XPARG *pxp, int, int ixpd);
 }
-void AdjustJtXpVelocity(JT *pjt, s32 a1, XPARG *pxp, s32 a3, s32 ixpd)
+extern "C" void AdjustJtXpVelocity(JT *pjt, s32 a1, XPARG *pxp, s32 a3, s32 ixpd)
 {
     VECTORQUAD scale;
     QW velocity = *(QW *)&pxp->velocity;

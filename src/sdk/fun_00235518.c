@@ -5,7 +5,7 @@ extern char RO_002AA7F0[];
 extern s32 func_00234A20(s32 *parameter);
 extern void func_00234A30(s32 semaphoreId);
 extern void func_00234A60(s32 semaphoreId);
-extern s32 func_0023A598(s32 zero, s32 argument);
+extern s32 SecondsToTimerTicks(s32 zero, s32 argument);
 extern s32 func_0023A6C8(s32 handle, void *handler, s32 semaphoreId);
 extern s32 func_00235758(void);
 s32 func_00235518(s32 argument)
@@ -22,7 +22,7 @@ s32 func_00235518(s32 argument)
     semaphoreId = func_00234A20(parameter);
     if (semaphoreId < 0)
         return 0x80008003;
-    result = func_0023A598(0, argument);
+    result = SecondsToTimerTicks(0, argument);
     result = func_0023A6C8(result, (void *)func_00235758, semaphoreId);
     if (result < 0) {
         func_00234A30(semaphoreId);

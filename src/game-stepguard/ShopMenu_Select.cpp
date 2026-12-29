@@ -3,7 +3,7 @@
 extern int g_fShopArrowsTakeRow_3DA570;
 extern int g_crowShop_2C35B4;
 extern "C" {
-int ShopMenu_IrowEnd(SHOPMENU *);
+extern "C" int ShopMenu_IrowEnd(SHOPMENU *shop);
 struct MENU;
 void Menu_ClearDialog(MENU *menu);
 }

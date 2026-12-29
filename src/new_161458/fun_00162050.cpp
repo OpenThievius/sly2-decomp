@@ -5,12 +5,13 @@
 struct LIST;
 
 extern "C" {
-CRef func_002013D8(LIST *plist, int otyp, int unused, int *pcState, int *astate);
+CRef *RefSetArgArrayFromList(CRef *prefResult, LIST *plist, int otyp, int unused, int *pcState, int *astate);
 
 int func_00162050(LIST *plist) {
     int astate[8];
     int cstate;
-    CRef ref = func_002013D8(plist, 0x1050, 6, &cstate, astate);
+    CRef ref;
+    RefSetArgArrayFromList(&ref, plist, 0x1050, 6, &cstate, astate);
     return GrfOfStates(cstate, astate);
 }
 

@@ -3,9 +3,10 @@
 #include "refsplice.h"
 struct OBJ;
 extern "C" const ARGTYPES<5> RO_002A3FE8;
-extern "C" void AddJobAnim(OBJ *, int state, int oid, int oidSel, int oidAnim, int levelRow);
+struct JOB;
+extern "C" void AddJobAnim(JOB *pjob, s32 nState, s32 oid, s32 oidSel, s32 oidAnim, s32 nLevelRow);
 
-CRef RefCallAddJobAnim(OBJ *object, int count, CRef *args)
+extern "C" CRef RefCallAddJobAnim(OBJ *object, int count, CRef *args)
 {
     ARGTYPES<5> aotyp = RO_002A3FE8;
     int state;
@@ -16,6 +17,6 @@ CRef RefCallAddJobAnim(OBJ *object, int count, CRef *args)
     RefSetArgsFromSplice(5, args, &aotyp, &state, &oid, &oidSel, &oidAnim, &levelRow);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddJobAnim(object, state, oid, oidSel, oidAnim, levelRow);
+    AddJobAnim((JOB *)object, state, oid, oidSel, oidAnim, levelRow);
     return ref;
 }

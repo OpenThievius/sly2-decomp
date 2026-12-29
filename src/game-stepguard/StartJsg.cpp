@@ -3,17 +3,17 @@
 
 extern "C" {
 void *PseqnodeNew(JSG *, void *, void *);
-void RunSeqnode(void *);
+void RunSeqnode(SEQNODE *pseqnode);
 int FIsDlEmpty__FP2DL(DL *);
 void StopJsg(JSG *);
-void func_001A6CA8(JSG *, int);
+void SetAloFreezeMode(LO *plo, int freezeMode);
 }
 
-void StartJsg(JSG *pjsg, int psoSubject)
+extern "C" void StartJsg(JSG *pjsg, LO *ploSubject)
 {
     if (pjsg->fRunning != 0)
         return;
-    pjsg->psoSubject = psoSubject;
+    pjsg->psoSubject = (sptr)ploSubject;
     pjsg->fRunning = 1;
     pjsg->fLatched = 0;
     pjsg->HandleSpliceEvent(5, 0, 0, 0, 0);
@@ -23,7 +23,7 @@ void StartJsg(JSG *pjsg, int psoSubject)
         AddSeqRecordEndThread(pjsg);
         pjsg->fPendingCut = 0;
     }
-    RunSeqnode(PseqnodeNew(pjsg, pjsg->ajsge, 0));
+    RunSeqnode((SEQNODE *)PseqnodeNew(pjsg, pjsg->ajsge, 0));
     if (pjsg->fRunning == 0)
         return;
     if (FIsDlEmpty__FP2DL(&pjsg->dlSeqnode) != 0) {
@@ -34,7 +34,7 @@ void StartJsg(JSG *pjsg, int psoSubject)
     if (((grf ^ 1) & 1) != 0)
         grf = pjsg->pgrfentry->grf;
     if ((grf & 2) == 0) {
-        func_001A6CA8(pjsg, 1);
+        SetAloFreezeMode(pjsg, 1);
         unsigned grf2 = pjsg->grfSw;
         if (((grf2 ^ 1) & 1) != 0)
             pjsg->pgrfentry->grf |= 2;

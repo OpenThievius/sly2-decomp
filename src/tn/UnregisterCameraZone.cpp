@@ -5,12 +5,12 @@
 extern "C" {
 void CancelSwCallbacks(SW *, u32, TN *, PMFARG, s32);
 void RemoveLoHierarchy(LO *);
-extern SW B_003DD490;
+extern SW g_sw;
 extern const PMFCONSTANT D_002A96E8;
 
 // Takes the tunnel out of the world and cancels its queued callback.
 void UnregisterCameraZone(TN *tn) {
     RemoveLoHierarchy(tn);
-    CancelSwCallbacks(&B_003DD490, 1, tn, PMF_ARG(D_002A96E8, D_002A96E8.value), 0);
+    CancelSwCallbacks(&g_sw, 1, tn, PMF_ARG(D_002A96E8, D_002A96E8.value), 0);
 }
 }

@@ -8,7 +8,7 @@
 
 extern "C" int WaitSema(int);
 extern "C" int SignalSema(int);
-void SendRenderFrameToDma(FRM *, int);
+extern "C" void SendRenderFrameToDma(FRM *, int);
 void BlendPrevFrame__Fv();
 void SwapGsBuffers__Fv();
 void ClearPendingFrame__FP3FRM(FRM *);
@@ -16,7 +16,7 @@ extern int g_2deb1c;           // the semaphore that counts frames free to build
 extern volatile int g_2deb20;  // volatile-ok: set by the render thread (FrameRenderLoop), polled by FlushFrames
 extern FRM *g_2deb14;          // the last frame rendered
 extern int g_2dedbc;
-extern FRM B_002DEA50[FRAME_COUNT];
+extern FRM g_afrm[FRAME_COUNT];
 
 // Waits until the render thread has drawn every frame and is idle; for a redraw, draws the last one again into every
 // buffer, then empties the frames.
@@ -39,11 +39,11 @@ void DrainRenderFrames(int redraw)
             g_2dedbc = 3;
         }
         if (redraw != 0) {
-            FRM *frame = B_002DEA50;
+            FRM *frame = g_afrm;
             do {
                 ClearPendingFrame__FP3FRM(frame);
                 frame++;
-            } while (frame < B_002DEA50 + FRAME_COUNT);
+            } while (frame < g_afrm + FRAME_COUNT);
         }
     }
     LeaveFrameBufferMode(BUFFER_MODE_FRAMES);

@@ -6,7 +6,7 @@ extern "C" void *PcgtPointInCgQuick(void *, QW);
 extern "C" int CobstacleFindPathzoneBox(PATHZONE *pathzone, PATHQUERY *pquery, QW posA, QW posB, int cobstacleMax, OBSTACLE **apobstacle);
 extern "C" int FObstacleContainsPos(OBSTACLE *, QW);
 
-int FPosFreeInPathzone(PATHZONE *zone, QW pos)
+extern "C" int FPosFreeInPathzone(PATHZONE *zone, QW pos, int unused)
 {
     OBSTACLE *obstacles[128];
     if (!PcgtPointInCgQuick(&zone->cg, pos))

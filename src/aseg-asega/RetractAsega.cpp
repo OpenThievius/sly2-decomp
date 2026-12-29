@@ -2,15 +2,15 @@
 #include "sw.h"
 #include "asega.h"
 #include "sly2.h"
-extern SW B_003DD490;
+extern SW g_sw;
 
-extern "C" int FAsegaGone(ASEGA *);
+extern "C" s32 FAsegaGone(ASEGA *asega);
 extern "C" void SetAsegaHandsOff(ASEGA *, int);
 struct DL;
 extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 extern "C" void RemoveXfAct(ALO *, XF *, ACT *);
 extern "C" void FreeAct(void *pact);
-extern "C" void func_0012CE70(PARTLINK *);
+extern "C" void FreeSwPartLink(PARTLINK *);
 extern "C" void VirtualRefPtr_Assign(void *, void *);
 extern "C" void PostLoMessage(ASEGA *, int, void *);
 
@@ -28,7 +28,7 @@ extern "C" void RetractAsega(ASEGA *pasega)
         pasega->ieaRetract++;
     }
     SetAsegaHandsOff(pasega, 0);
-    RemoveDlEntry(&B_003DD490.dlAsega, pasega);
+    RemoveDlEntry(&g_sw.dlAsega, pasega);
     RemoveDlEntry(&pasega->paseg->dlAsega, pasega);
     ACTASEG *pact = pasega->pactFirst;
     while (pact) {
@@ -42,7 +42,7 @@ extern "C" void RetractAsega(ASEGA *pasega)
     while (plink) {
         PARTLINK *plinkNext = plink->pnext;
         plink->plo->Slot45(plink->ipart);
-        func_0012CE70(plink);
+        FreeSwPartLink(plink);
         plink = plinkNext;
     }
     pasega->plink = 0;

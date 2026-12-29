@@ -3,15 +3,16 @@
 #include "cref.h"
 #include "refsplice.h"
 struct BASIC;
-extern "C" void func_00185E30(BASIC *, QW, QW, QW);
+struct SLY;
+extern "C" void SetJtSurfaceProbes(SLY *psly, QW pos0, QW pos1, QW pos2);
 extern const ARGTYPES<3> RO_002A3F08;
-CRef func_0010B618(BASIC *object, int count, CRef *args)
+extern "C" CRef func_0010B618(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<3> aotyp = RO_002A3F08;
     VECTOR firstVector, secondVector, thirdVector;
     RefSetArgsFromSplice(3, args, &aotyp, &firstVector, &secondVector, &thirdVector);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_00185E30(object, *(QW *)&firstVector, *(QW *)&secondVector, *(QW *)&thirdVector);
+    SetJtSurfaceProbes((SLY *)object, *(QW *)&firstVector, *(QW *)&secondVector, *(QW *)&thirdVector);
     return ref;
 }

@@ -18,14 +18,15 @@ s32 GrfbtnVjoyPressedWithin(JOY *pjoy, u32 grfbtn, f32 dtWithin);
 struct JMP;
 void SetJmpState(JMP *pjmp, int kind, int param, void *pvBody);
 void SetMurrayState(MURRAY *, int);
-void SetRunBlendU(void *, float);
+struct RUNBL;
+void SetRunBlendU(RUNBL *prunbl, float u);
 struct STEP;
 void SetStepRadTarget(STEP *pstep, float rad);
 struct BINOC;
 void StartBinoc(BINOC *binoc, int mode, void *so, void *blot);
 struct RUNBLEND;
 void UpdateRunBlendFootsteps(RUNBLEND *prunblend);
-QW func_00204E38(float t, void *plo, ASEGA *asega);
+QW VelLoFromAsega(float t, void *plo, ASEGA *asega);
 
 void UpdateMurrayCarry(MURRAY *pmurray)
 {
@@ -70,14 +71,14 @@ void UpdateMurrayCarry(MURRAY *pmurray)
         break;
     case 1:
         SetStepRadTarget(pmurray, pmurray->pjoy->radStick);
-        SetRunBlendU(pmurray->runBlendCarry, pmurray->pjoy->uStick);
+        SetRunBlendU((RUNBL *)pmurray->runBlendCarry, pmurray->pjoy->uStick);
         UpdateRunBlendFootsteps((RUNBLEND *)pmurray->runBlendCarry);
         break;
     case 2:
         SetStepRadTarget(pmurray, pmurray->pjoy->radStick);
         {
             ASEGA *pasega = (ASEGA *)pmurray->field_0x1030;
-            QW velocity = func_00204E38(pasega->tLocal, pmurray, pasega);
+            QW velocity = VelLoFromAsega(pasega->tLocal, pmurray, pasega);
             VECTORQUAD scale;
             scale.q = VectorFromFloat(-1.0f);
             pmurray->velGoal = VectorScaleX(velocity, scale.q);

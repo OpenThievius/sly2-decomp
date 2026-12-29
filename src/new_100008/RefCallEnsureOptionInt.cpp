@@ -4,7 +4,7 @@
 extern "C" void EnsureOptionInt(void *object, s32 oid, s32 value);
 extern const ARGTYPES<2> RO_002A3A38;
 
-CRef RefCallEnsureOptionInt(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallEnsureOptionInt(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3A38;
     int oid;

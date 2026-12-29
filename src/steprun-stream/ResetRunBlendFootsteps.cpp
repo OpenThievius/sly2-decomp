@@ -2,7 +2,7 @@
 #include "sly2.h"
 #include "runblend.h"
 
-void ResetRunBlendFootsteps(RUNBLEND *prunbl)
+extern "C" void ResetRunBlendFootsteps(RUNBLEND *prunbl)
 {
     prunbl->afDown[1] = 0;
     prunbl->afDown[0] = 0;

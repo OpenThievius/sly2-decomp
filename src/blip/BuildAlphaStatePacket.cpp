@@ -9,7 +9,7 @@
 #define QUAD_PRIMITIVE 0x54           /* a blended, textured triangle strip */
 #define QUAD_REGISTERS 0x424242412EUL /* a register write, then a colour and four corners with their texture coordinates */
 
-extern "C" void AllocStatic__4DMASiP2QW(GIFS *, int, QW **);
+extern "C" void AllocStatic__4DMASiP2QW(DMAS *dmas, s32 quadwordCount, QW *memory);
 extern "C" void AddPrimPack__4GIFSiiUl(GIFS *, int, int, u64);
 extern "C" void PackAD__4GIFSll(GIFS *, s64, s64);
 extern "C" void AddPrimBulk__4GIFSiiiUlPP2QW(GIFS *, int, int, int, u64, QW **);
@@ -18,7 +18,7 @@ extern "C" void EndDmaCnt__4DMAS(DMAS *dmas);
 
 /* Builds the packet that starts a particle texture frame: depth test, the blend with
    `subtractedTerm`, then the head of its list of quads. */
-extern "C" void BuildAlphaStatePacket(int subtractedTerm, QW **packet)
+extern "C" void BuildAlphaStatePacket(int subtractedTerm, QW *packet)
 {
     GIFS gifs;
     AllocStatic__4DMASiP2QW(&gifs, 4, packet);

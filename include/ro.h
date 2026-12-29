@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* RO, the 0x30-byte render options block an SO points at (SO::field_0x134, counted) and the render functions pass down; func_001F3CC8 copies it
+/* RO, the 0x30-byte render options block an SO points at (SO::field_0x134, counted) and the render functions pass down; RenderSoAll copies it
    whole. C and C++. */
 #ifndef SLY2_RO_H
 #define SLY2_RO_H
@@ -8,11 +8,11 @@
 struct RO {
     union {
         s32 field_0x0;
-        struct SO *psoOwner;       /* the object func_001F2500 made it for */
+        struct SO *psoOwner;       /* the object UpdateSoRo made it for */
     };
     /* 0x04 */ QW *ppos;           /* where the object is, in the space of the matrix given */
-    /* 0x08 */ s32 count;          /* the objects that share it: func_001F2468 frees it on the last */
-    /* 0x0C */ s32 field_0xC;      /* func_001F3C10: brought up to the world's field_0x3D60 after func_001A4478 */
+    /* 0x08 */ s32 count;          /* the objects that share it: ReleaseSoRoHierarchy frees it on the last */
+    /* 0x0C */ s32 field_0xC;      /* RefreshSoRenderOptions: brought up to the world's field_0x3D60 after BuildObjectLightPacket */
     /* 0x10 */ f32 uLight;         /* 0: no lights */
     /* 0x14 */ s32 cqwLight;
     /* 0x18 */ u32 *pwLight;

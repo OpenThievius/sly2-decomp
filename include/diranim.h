@@ -12,7 +12,7 @@ struct ASEGA;
 
 struct DIRCHOICE {
     union {
-        /* 0x00 */ s32 oid;    /* func_00207C48 stores it; LoadDirAnimSet replaces it with the object */
+        /* 0x00 */ s32 oid;    /* UseGuardDirAnimations stores it; LoadDirAnimSet replaces it with the object */
         ASEG *paseg;
     };
     u8 unknown_0x4[0xC];

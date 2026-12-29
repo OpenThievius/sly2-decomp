@@ -1,12 +1,15 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "goals.h"
 #include "sly2.h"
+struct GOAL;
 
-void AddGuardSgs(void *pguard, s32 sgs);
-void func_001EEF68(struct GOAL *pgoal);
+struct STEPGUARD;
+
+void AddGuardSgs(struct STEPGUARD *pguard, int sgs);
+void Goal_Init(struct GOAL *pgoal);
 
 void GoalIdle_Init(struct GOALIDLE *pgoal) {
-    func_001EEF68((struct GOAL *)pgoal);
+    Goal_Init((struct GOAL *)pgoal);
     pgoal->state = -1;
     pgoal->tWaitLimit = 3.4028235e38f;
     pgoal->tScriptLimit = 3.4028235e38f;

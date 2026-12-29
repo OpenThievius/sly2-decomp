@@ -4,18 +4,17 @@
 #include "vu0inline.h"
 #include "goalpost.h"
 
-extern "C" void func_001EEF98(GOALPOSTRUN *);
 struct GOAL;
-extern "C" s32 func_001EF0A8(GOAL *goal);
-extern "C" void func_00155788(GOALPOSTRUN *, int);
+extern "C" s32 Goal_FHasActiveLinked(GOAL *goal);
+extern "C" void GoalPostRun_SetState(GOALPOSTRUN *, int);
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
 
 extern "C" void GoalPostRun_Update(GOALPOSTRUN *pgoal)
 {
-    func_001EEF98(pgoal);
+    Goal_Update(pgoal);
     int stateOld;
-    while (!func_001EF0A8(pgoal)) {
+    while (!Goal_FHasActiveLinked(pgoal)) {
         stateOld = pgoal->state;
         if (stateOld == 0) {
             GOALB3 *pgoalChild = (GOALB3 *)pgoal->pgoalChild;
@@ -32,7 +31,7 @@ extern "C" void GoalPostRun_Update(GOALPOSTRUN *pgoal)
                 }
             }
             if (fReached)
-                func_00155788(pgoal, 1);
+                GoalPostRun_SetState(pgoal, 1);
         }
         if (pgoal->state == stateOld)
             return;

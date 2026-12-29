@@ -19,7 +19,7 @@ extern "C" void PauseMenu_Push(PAUSEMENU *pmenu, int citem, PAUSEITEM *aitem, BL
         PAUSEITEM *pitem = &ppage->aitem[iitem];
         if (pitem->pfnEnter) pitem->pfnEnter(pitem);
     }
-    if (func_001B0108(pmenu)) {
+    if (FPauseMenuOnSlotPage(pmenu)) {
         int depth = pmenu->depth;
         pmenu->depthNext = depth;
         pmenu->depth = depth - 1;

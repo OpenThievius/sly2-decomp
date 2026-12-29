@@ -5,7 +5,7 @@ extern "C" {
 int IsBlotMovieDrawn(BLOT *);
 int FBlotLabelPlaying(BLOT *, int);
 }
-void UpdateHudLabel(HUDLABEL *phudlabel)
+extern "C" void UpdateHudLabel(HUDLABEL *phudlabel)
 {
     BLOT *pblot = phudlabel->pblot;
     if (pblot == 0)

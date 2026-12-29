@@ -7,41 +7,41 @@
 #include "hitfxsensor.h"
 #ifndef __mips__
 #include "sw.h"
-extern SW B_003DD490;
+extern SW g_sw;
 #endif
 extern "C" {
 s32 bevy_player_p15_binoc_active(JT *pjt);
 struct LO;
 s128 PosLoWorld(LO *plo);
-HITFX *PhitfxSpawn(void *, QW, void *);
-int FIsGuardInSgs(void *, int);
+HITFX *PhitfxSpawn(HITFXDEF *pdef, QW pos, LO *ploTarget);
+s32 FIsGuardInSgs(struct STEPGUARD *pguard, s32 sgs);
 int FHitFxSensorReaches(HITFXSENSOR *psensor, HITFX *phitfx);
 void HitFx_Remove(HITFX *phitfx);
 }
 #ifdef __mips__
-extern "C" STEPGUARD *B_003E1444;
+extern "C" STEPGUARD *g_sw_dlStepguard;
 #else
-#define B_003E1444 (*(STEPGUARD * *)&B_003DD490.dlStepguard)
+#define g_sw_dlStepguard (*(STEPGUARD * *)&g_sw.dlStepguard)
 #endif
 #ifdef __mips__
-extern HITFXSENSOR *B_003E1468;
+extern HITFXSENSOR *g_sw_dlHitfxsensor;
 #else
-#define B_003E1468 (*(HITFXSENSOR * *)&B_003DD490.dlHitfxsensor)
+#define g_sw_dlHitfxsensor (*(HITFXSENSOR * *)&g_sw.dlHitfxsensor)
 #endif
-int func_001409E8(JT *jt)
+extern "C" int func_001409E8(JT *jt)
 {
-    CListWalk walk(&B_003E1444);
+    CListWalk walk(&g_sw_dlStepguard);
     if (bevy_player_p15_binoc_active(jt))
         return 2;
     HITFX *phitfx = 0;
     if (jt->hitfxParms) {
         QW pos = PosLoWorld(jt);
-        phitfx = PhitfxSpawn(jt->hitfxParms, pos, jt);
+        phitfx = PhitfxSpawn((HITFXDEF *)jt->hitfxParms, pos, jt);
     }
     if (!phitfx)
         return 2;
     int result = 0;
-    for (STEPGUARD *guard = B_003E1444; guard; guard = guard->pnext) {
+    for (STEPGUARD *guard = g_sw_dlStepguard; guard; guard = guard->pnext) {
         if (FIsGuardInSgs(guard, 0x1D) || FIsGuardInSgs(guard, 0xB)) {
             result = 2;
             break;
@@ -52,7 +52,7 @@ int func_001409E8(JT *jt)
         }
     }
     if (!result) {
-        for (HITFXSENSOR *sensor = B_003E1468; sensor; sensor = (HITFXSENSOR *)sensor->dle.next) {
+        for (HITFXSENSOR *sensor = g_sw_dlHitfxsensor; sensor; sensor = (HITFXSENSOR *)sensor->dle.next) {
             if (FHitFxSensorReaches(sensor, phitfx)) {
                 result = 1;
                 break;

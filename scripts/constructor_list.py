@@ -7,7 +7,7 @@
   python3 scripts/constructor_list.py --check    fail when the committed table is stale (make check: constructor-list-check)
 
 Retail's C runtime runs a list before `main` (`D_002C85C0`, src/data/sdk_2c49d4_2c8358.cpp): a count (210), then that many thunks, run from the last to the
-first (RUN_CONSTRUCTOR_LIST, src/sdk/fun_0023b728.c). Each thunk is gcc 2.95's `__static_initialization_and_destruction_0(1, 0xFFFF)` of one source file: it
+first (RUN_CONSTRUCTOR_LIST, src/sdk/_RunCtorList.c). Each thunk is gcc 2.95's `__static_initialization_and_destruction_0(1, 0xFFFF)` of one source file: it
 builds that file's global objects. A host calls `main` directly, so none of it runs unless the port runs the list; this table says what running each entry
 does, from the committed call graph (config/us/calls.tsv) and the matched sources (src/):
 

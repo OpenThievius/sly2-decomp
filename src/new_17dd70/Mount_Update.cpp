@@ -13,19 +13,21 @@ static inline void ClearVectorXyz(VECTOR *pv)
     pv->x = 0.0f;
 }
 extern "C" {
+struct SMA;
 void ContinueAmb(AMB *);
 float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
 void Mount_SetState(MOUNT *, int);
 void PauseAmb(AMB *);
 void SetAmbVolume(AMB *, float);
-void SetSmaGoal__FP3SMA3OID(void *, int);
+void SetSmaGoal__FP3SMA3OID(SMA *psma, int oid);
 QW ComputePolarOffset(float, float, float);
 struct SO;
 void UpdateSo(SO *pso);
-void func_0012D108(void *, QW);
+struct LOOKATGOAL;
+void SetAct1Target(LOOKATGOAL *plookat, QW pos);
 struct SOHIT;
-s32 func_0017F550(SOHIT *psohit);
-extern SMP D_002BE7F0;
+s32 SoHit_FAnimDone(SOHIT *psohit);
+extern SMP g_smpMountVolume;
 extern float g_2be7e8;
 void Mount_Update(MOUNT *pmount) {
     unsigned state;
@@ -33,7 +35,7 @@ void Mount_Update(MOUNT *pmount) {
     UpdateSo(pmount);
     do {
         state = pmount->state;
-        if (state == 2 && func_0017F550(pmount) != 0) {
+        if (state == 2 && SoHit_FAnimDone(pmount) != 0) {
             Mount_SetState(pmount, 1);
         }
         stateNew = pmount->state;
@@ -63,13 +65,13 @@ void Mount_Update(MOUNT *pmount) {
         for (int irec = 0; irec < pmount->crec; irec++) {
             MOUNTREC *prec = &pmount->arec[irec];
             if (prec->pact != 0) {
-                func_0012D108(prec->pact, vector);
+                SetAct1Target((LOOKATGOAL *)prec->pact, vector);
             }
             if (prec->psma != 0) {
                 if (pmount->pjoy->field_0x2C > 0.0f) {
-                    SetSmaGoal__FP3SMA3OID(prec->psma, 0x68);
+                    SetSmaGoal__FP3SMA3OID((SMA *)prec->psma, 0x68);
                 } else {
-                    SetSmaGoal__FP3SMA3OID(prec->psma, 0x66);
+                    SetSmaGoal__FP3SMA3OID((SMA *)prec->psma, 0x66);
                 }
             }
         }
@@ -83,7 +85,7 @@ void Mount_Update(MOUNT *pmount) {
         } else {
             volGoal = 0.0f;
         }
-        float volume = GSmooth__FfffP3SMPPf(pmount->volAmb, volGoal, g_2dded0.dt, &D_002BE7F0, 0);
+        float volume = GSmooth__FfffP3SMPPf(pmount->volAmb, volGoal, g_2dded0.dt, &g_smpMountVolume, 0);
         pmount->volAmb = volume;
         SetAmbVolume(pmount->pamb, volume);
         AMB *pamb = pmount->pamb;

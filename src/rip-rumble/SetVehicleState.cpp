@@ -2,24 +2,24 @@
 #include "vehicle.h"
 #include "blot.h"
 #include "clock.h"
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
 void PlayBlotSpriteLabel(BLOT *, int);
 void UpdateVehicleHpBlot(struct VEHICLE *vehicle);
 struct AMB;
 AMB *NewEmitter(s32 sfxid);
-void SetEmitterUnpositioned(void *, VEHICLE *);
 void VirtualRefPtr_Assign(void *, void *);
 struct AMB;
 void SetAmbRange(AMB *pamb, float lmMin, float lmMax);
 struct AMB;
 void PauseAmb(AMB *pamb);
-void StopAmb(void *, float);
+void StopAmb(AMB *pamb, float fadeSeconds);
 void SetVehicleAiState(struct VEHICLE *vehicle, s32 aiState);
 void SetSmaGoalIfReachable(SMA *, int);
-extern int D_002C2208[];
+extern int g_aoidVehicleSmaGoal[];
 }
 
-void SetVehicleState(VEHICLE *vehicle, int state)
+extern "C" void SetVehicleState(VEHICLE *vehicle, int state)
 {
     if (state == vehicle->state)
         return;
@@ -32,7 +32,7 @@ void SetVehicleState(VEHICLE *vehicle, int state)
         }
         if (vehicle->sfxid != -1) {
             void *pamb = NewEmitter(vehicle->sfxid);
-            SetEmitterUnpositioned(pamb, vehicle);
+            SetEmitterUnpositioned((AMB *)pamb, vehicle);
             VirtualRefPtr_Assign((void **)&vehicle->pamb, pamb);
             SetAmbRange(vehicle->pamb, 500.0f, 1500.0f);
             PauseAmb(vehicle->pamb);
@@ -56,7 +56,7 @@ void SetVehicleState(VEHICLE *vehicle, int state)
         }
         ppamb = (void **)&vehicle->pamb;
         if (*ppamb != 0) {
-            StopAmb(*ppamb, 0.0f);
+            StopAmb((AMB *)(*ppamb), 0.0f);
             VirtualRefPtr_Assign(ppamb, 0);
         }
         break;
@@ -68,5 +68,5 @@ void SetVehicleState(VEHICLE *vehicle, int state)
         break;
     }
     if (vehicle->psma != 0 && vehicle->state != VEHICLESTATE_None)
-        SetSmaGoalIfReachable(vehicle->psma, D_002C2208[vehicle->state]);
+        SetSmaGoalIfReachable(vehicle->psma, g_aoidVehicleSmaGoal[vehicle->state]);
 }

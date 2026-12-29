@@ -6,11 +6,11 @@
 extern int CreateSema(struct SEMAPARAM *);
 extern void DeleteSema(int);
 extern void WaitSema(int);
-extern struct SifRpcPacket *func_00236C28(void *);
-extern void func_00236CD0(struct SifRpcPacket *);
+extern struct SifRpcPacket *_sceRpcGetPacket(void *);
+extern void _sceRpcFreePacket(struct SifRpcPacket *);
 extern void func_0023B170(void *, int);
-extern int func_0023AFA8(u32, struct SifRpcPacket *, int, void *, int, int);
-extern char B_0044A600[];
+extern int sceSifSendCmd(u32, struct SifRpcPacket *, int, void *, int, int);
+extern char g_sifrpcdata[];
 
 int sceSifCallRpc(struct SifRpcClient *client, int rpcNumber, int mode, void *sendBuffer, int sendSize,
                   void *receiveBuffer, int receiveSize, void (*endFunction)(void *), void *endData)
@@ -18,7 +18,7 @@ int sceSifCallRpc(struct SifRpcClient *client, int rpcNumber, int mode, void *se
     struct SEMAPARAM param;
     struct SifRpcPacket *packet;
 
-    packet = func_00236C28(B_0044A600);
+    packet = _sceRpcGetPacket(g_sifrpcdata);
     if (packet == 0) {
         return -1;
     }
@@ -53,10 +53,10 @@ int sceSifCallRpc(struct SifRpcClient *client, int rpcNumber, int mode, void *se
             packet->waitFlag = 1;
         }
         client->semaphore = -1;
-        if (func_0023AFA8(0x8000000A, packet, 0x40, sendBuffer, client->field_0x14, sendSize) != 0) {
+        if (sceSifSendCmd(0x8000000A, packet, 0x40, sendBuffer, client->field_0x14, sendSize) != 0) {
             return 0;
         }
-        func_00236CD0(packet);
+        _sceRpcFreePacket(packet);
         return -2;
     }
     param.initCount = 0;
@@ -64,13 +64,13 @@ int sceSifCallRpc(struct SifRpcClient *client, int rpcNumber, int mode, void *se
     param.maxCount = 1;
     client->semaphore = CreateSema(&param);
     if (client->semaphore < 0) {
-        func_00236CD0(packet);
+        _sceRpcFreePacket(packet);
         return -3;
     }
     packet->waitFlag = 1;
-    if (func_0023AFA8(0x8000000A, packet, 0x40, sendBuffer, client->field_0x14, sendSize) == 0) {
+    if (sceSifSendCmd(0x8000000A, packet, 0x40, sendBuffer, client->field_0x14, sendSize) == 0) {
         DeleteSema(client->semaphore);
-        func_00236CD0(packet);
+        _sceRpcFreePacket(packet);
         return -2;
     }
     WaitSema(client->semaphore);

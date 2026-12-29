@@ -15,21 +15,21 @@
 void PrimeBomb(BOMB *pbomb, float dt);
 
 extern "C" {
-void func_001F4F10(SO *);
-int FIsBasicDerivedFrom(BASIC *, int);
-int func_001C4098(SO *);
+void QueueSoContactCallback(SO *);
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
+int FPoHasVjoyMode(SO *);
 int func_0013B1C8(SO *, LO *);
 void QueueSwCallback(SW *, void *, PMFARG, int);
-extern SW B_003DD490;
+extern SW g_sw;
 extern const PMFCONSTANT D_002A4B10; /* the method a sticky bomb queues for the object it sticks to */
 extern QW g_2a2da0;
 }
 
-/* Looks for the contact nearest to the bomb that sets it off (any contact, one with an object of class 0x32 that func_001C4098 accepts, or
+/* Looks for the contact nearest to the bomb that sets it off (any contact, one with an object of class 0x32 that FPoHasVjoyMode accepts, or
    one it can stick to, by field_0x150), then primes it there or queues its sticking. */
 extern "C" void func_0013AEB0(BOMB *pbomb)
 {
-    func_001F4F10(pbomb);
+    QueueSoContactCallback(pbomb);
     switch (pbomb->field_0x150) {
     case 0:
     case 2:
@@ -62,7 +62,7 @@ extern "C" void func_0013AEB0(BOMB *pbomb)
                 int fNotSelf = pbomb != pxp->axpd[0].psoRoot;
                 SO *psoOther = pxp->axpd[1 - fNotSelf].psoRoot;
                 if (FIsBasicDerivedFrom(psoOther, CID_PO)) {
-                    if (func_001C4098(psoOther))
+                    if (FPoHasVjoyMode(psoOther))
                         fTrigger = 1;
                 }
                 break;
@@ -91,7 +91,7 @@ extern "C" void func_0013AEB0(BOMB *pbomb)
         break;
     case 1: {
         int fNotSelf = pbomb != pxpBest->axpd[0].psoRoot;
-        QueueSwCallback(&B_003DD490, pbomb, PMF_ARG(D_002A4B10, D_002A4B10.value), (int)pxpBest->axpd[1 - fNotSelf].pso);
+        QueueSwCallback(&g_sw, pbomb, PMF_ARG(D_002A4B10, D_002A4B10.value), (int)pxpBest->axpd[1 - fNotSelf].pso);
         break;
     }
     }

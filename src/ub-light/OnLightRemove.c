@@ -2,12 +2,12 @@
 #include "light.h"
 
 struct SW;
-extern struct SW B_003DD490;
+extern struct SW g_sw;
 
-void RemoveAloHierarchy(struct LIGHT *light);
+void RemoveAloHierarchy(struct LO *plo);
 void RemoveLightFromSw(struct SW *psw, struct LIGHT *light);
 
 void OnLightRemove(struct LIGHT *light) {
     RemoveAloHierarchy(light);
-    RemoveLightFromSw(&B_003DD490, light);
+    RemoveLightFromSw(&g_sw, light);
 }

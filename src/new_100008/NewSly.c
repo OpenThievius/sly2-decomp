@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "factory.h"
 
-void *ConstructSly(void *);
+struct NEWSLY;
+struct NEWSLY *ConstructSly(struct NEWSLY *sly);
 
 void *NewSly(void)
 {

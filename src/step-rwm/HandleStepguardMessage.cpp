@@ -2,13 +2,13 @@
 #include "sly2.h"
 #include "stepguard.h"
 #include "goals.h"
-struct MSGARGS { SRC_DAMAGE *psource; void *ptarget; };
+struct DAMAGEMSGARGS { SRC_DAMAGE *psource; void *ptarget; };
 struct PO;
 extern "C" void HandlePoMessage(PO *ppo, int msgid, void *pv);
 extern "C" void SetGuardDamageSource(GUARDDAMAGE *, SRC_DAMAGE *);
-extern "C" void GoalStack_HandleMessage(GOALSTACK *, int, MSGARGS *);
+extern "C" void GoalStack_HandleMessage(GOALSTACK *, int, DAMAGEMSGARGS *);
 
-void HandleStepguardMessage(STEPGUARD *pstepguard, int msg, MSGARGS *pargs)
+extern "C" void HandleStepguardMessage(STEPGUARD *pstepguard, int msg, DAMAGEMSGARGS *pargs)
 {
     HandlePoMessage(pstepguard, msg, pargs);
     switch (msg) {

@@ -3,15 +3,15 @@
 #include "job.h"
 #ifndef __mips__
 #include "sw.h"
-extern SW B_003DD490;
+extern SW g_sw;
 #endif
 
 struct LO;
 extern "C" void UpdateLo(LO *plo);
 #ifdef __mips__
-extern "C" int B_003E0F9C; // B_003DD490.pjobCurrent
+extern "C" int g_sw_pjobCurrent; // g_sw.pjobCurrent
 #else
-#define B_003E0F9C (*(void * *)&B_003DD490.pjobCurrent)
+#define g_sw_pjobCurrent (*(void * *)&g_sw.pjobCurrent)
 #endif
 
 extern "C" void UpdateTask(TASK *task)
@@ -29,7 +29,7 @@ extern "C" void UpdateTask(TASK *task)
     }
     if (task->ploMarker != 0) {
         int showMarker = (task->state == 1);
-        if (B_003E0F9C != 0) {
+        if (g_sw_pjobCurrent != 0) {
             showMarker = 0;
         }
         if (showMarker) {

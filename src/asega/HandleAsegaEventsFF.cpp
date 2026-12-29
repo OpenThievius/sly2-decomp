@@ -1,5 +1,5 @@
 #include "asega.h"
-extern "C" int FAsegaGone(ASEGA *);
+extern "C" s32 FAsegaGone(ASEGA *asega);
 
 /* HandleAsegaEvents for a fast forward: only the kinds of event listed in the switch are handled */
 extern "C" void HandleAsegaEventsFF(ASEGA *pasega)

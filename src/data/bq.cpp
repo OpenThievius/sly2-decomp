@@ -5,4 +5,4 @@
 extern "C" void CbRead__17CQueueInputMemoryiPv();
 
 // data-ok: retail's bytes at 0X2CBE20
-void *D_002CBE20[6] = {0, 0, 0, (void *)CbRead__17CQueueInputMemoryiPv, 0, 0};
+void *g_vtableQueueInputMemory[6] = {0, 0, 0, (void *)CbRead__17CQueueInputMemoryiPv, 0, 0};

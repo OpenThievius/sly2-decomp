@@ -4,12 +4,12 @@
 #include "sly2.h"
 extern "C" void AddSoGeomsToOxa(SO *);
 struct LO;
-extern "C" void func_001A5B80(LO *plo, LO *ploChanged, SO *psoOldParent);
+extern "C" void UpdateLoRoot(LO *plo, LO *ploChanged, SO *psoOldParent);
 #define FLAG (0x8000UL << 41)
-void UpdateSoRoot(SO *pso, SO *psoStop, SO *psoOther)
+extern "C" void UpdateSoRoot(SO *pso, SO *psoStop, SO *psoOther)
 {
     CListWalk walk(&pso->dlChild);
-    func_001A5B80(pso, psoStop, psoOther);
+    UpdateLoRoot(pso, psoStop, psoOther);
     LO *plo;
     for (plo = (LO *)pso->dlChild.head; plo; plo = plo->ploNext)
         plo->Slot13(psoStop, psoOther);

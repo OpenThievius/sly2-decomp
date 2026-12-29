@@ -3,27 +3,28 @@
 #include "carry.h"
 #include "clock.h"
 struct XF;
-extern "C" void func_0012E460(void *);
-extern "C" void SetXfKind(SO *, XF *, int);
+extern "C" void ReleaseAct(void *);
+extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" void SetSoNoXpsAll(SO *, int);
 struct LO;
-extern "C" void func_001A58D0(LO *plo, LO *ploParent, int grf);
-extern "C" void RecalcSwOxfFilterForObject(void *, MURRAY *);
-extern "C" char B_003DD490[];
+extern "C" void AttachLo(LO *plo, LO *ploParent, int grf);
+struct SW;
+extern "C" void RecalcSwOxfFilterForObject(SW *world, SO *object);
+extern "C" SW g_sw;
 extern "C" void DetachMurrayObject(MURRAY *pmurray)
 {
-    func_0012E460(&pmurray->field_0x13F4);
-    func_0012E460(&pmurray->field_0x13F8);
-    func_0012E460(&pmurray->field_0x13FC);
-    func_0012E460(&pmurray->field_0x1400);
-    func_0012E460(&pmurray->field_0x1600);
-    func_0012E460(&pmurray->field_0x1604);
-    func_0012E460(&pmurray->field_0x1608);
-    func_0012E460(&pmurray->field_0x160C);
-    func_0012E460(&pmurray->field_0x1618);
-    func_0012E460(&pmurray->field_0x161C);
-    func_0012E460(&pmurray->field_0x1620);
-    func_0012E460(&pmurray->field_0x1624);
+    ReleaseAct(&pmurray->field_0x13F4);
+    ReleaseAct(&pmurray->field_0x13F8);
+    ReleaseAct(&pmurray->field_0x13FC);
+    ReleaseAct(&pmurray->field_0x1400);
+    ReleaseAct(&pmurray->field_0x1600);
+    ReleaseAct(&pmurray->field_0x1604);
+    ReleaseAct(&pmurray->field_0x1608);
+    ReleaseAct(&pmurray->field_0x160C);
+    ReleaseAct(&pmurray->field_0x1618);
+    ReleaseAct(&pmurray->field_0x161C);
+    ReleaseAct(&pmurray->field_0x1620);
+    ReleaseAct(&pmurray->field_0x1624);
     LO *plo = pmurray->ploCarried;
     if (plo == 0)
         return;
@@ -32,8 +33,8 @@ extern "C" void DetachMurrayObject(MURRAY *pmurray)
     SetXfKind(pso, pso->pxfLinear, pmurray->field_0x1404);
     SetXfKind(pso, pso->pxfAngular, pmurray->field_0x1408);
     SetSoNoXpsAll(pso, 0);
-    func_001A58D0(pso, 0, 0xF);
+    AttachLo(pso, 0, 0xF);
     pmurray->psoDropped = pso;
     pmurray->field_0x1434 = g_2dded0.t;
-    RecalcSwOxfFilterForObject(B_003DD490, pmurray);
+    RecalcSwOxfFilterForObject(&g_sw, pmurray);
 }

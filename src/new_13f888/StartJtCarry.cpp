@@ -8,7 +8,7 @@ s128 PosLoWorld(LO *plo);
 void CarryThrow_UpdateArc(CARRYTHROW *pcarry, int fLimitRate);
 void CarryThrow_SetState(CARRYTHROW *pcarry, int state);
 }
-void StartJtCarry(JT *jt, void *palo, void *ploFrom)
+extern "C" void StartJtCarry(JT *jt, void *palo, void *ploFrom)
 {
     FadeAloIn((SO *)palo, 0.25f);
     jt->pgadgetLeased = (GADGETOBJ *)palo;

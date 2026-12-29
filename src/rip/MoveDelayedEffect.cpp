@@ -7,7 +7,7 @@
 #include "alo.h"
 
 extern "C" {
-void PredictXfTransform(void *, void *, float, QW *, void *);
+void PredictXfTransform(void *pxfFirst, void *pxfLast, float dt, float *pmat, float *pmatRate);
 void EvaluateBezierPos__FfffP6VECTORN63(float dtTotal, float dtElapsed, float timeScale, QW pos0, QW velocity0, QW pos1, QW velocity1, QW *pos, QW *velocity, QW *acceleration);
 MATRIX3Q LoadRotateMatrixRad(QW, float);
 }
@@ -34,7 +34,7 @@ extern "C" void MoveDelayedEffect(MATCH *effect)
     MATRIX3Q rotation;
     effect->posPrev = effect->pos;
     float lifeLeft = g_2dded0.dt >? (effect->tStart + effect->dtLifetime - g_2dded0.t);
-    PredictXfTransform(effect->palo->pxfRoot, 0, lifeLeft, targetFrame, 0);
+    PredictXfTransform(effect->palo->pxfRoot, 0, lifeLeft, (float *)targetFrame, 0);
     QW velocity = effect->velocity;
     QW velocityEnd = BlendThreeX(VectorHolderFromFloat(1.5f / lifeLeft).m_q, VectorSub(targetFrame[3], effect->pos),
                             VectorHolderFromFloat(-0.5f).m_q, velocity,

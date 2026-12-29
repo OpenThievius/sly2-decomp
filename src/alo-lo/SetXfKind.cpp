@@ -8,7 +8,7 @@ extern "C" int FXfKindStatic(int kind);
 extern "C" MATRIX4 GetXfLocalRateMatrix(XF *);
 extern "C" MATRIX4 InvertMatrix4Affine(MATRIX4 *);
 MATRIX4 operator*(const MATRIX4 &matrixLeft, const MATRIX4 &matrixRight);
-extern "C" void func_0022C818(void *palo, XF *pxf);
+extern "C" void ResetXfTimeRange(void *palo, XF *pxf);
 
 static inline void SetVectorXyz(VECTOR *pvec, float x, float y, float z)
 {
@@ -18,7 +18,7 @@ static inline void SetVectorXyz(VECTOR *pvec, float x, float y, float z)
 }
 
 /* Changes a transform's kind: a kind that gains a velocity starts with its local rate, read out of the rate matrix by degree of freedom. */
-void SetXfKind(ALO *palo, XF *pxf, int kind)
+extern "C" void SetXfKind(SO *pso, XF *pxf, int kind)
 {
     if (kind == pxf->kind)
         return;
@@ -56,7 +56,7 @@ void SetXfKind(ALO *palo, XF *pxf, int kind)
             paccel->y = 0.0f;
             paccel->x = 0.0f;
         }
-        func_0022C818(palo, pxf);
+        ResetXfTimeRange(pso, pxf);
         break;
     case 0:
     case 13:
@@ -66,10 +66,10 @@ void SetXfKind(ALO *palo, XF *pxf, int kind)
     case 17:
     case 20:
     case 21:
-        func_0022C818(palo, pxf);
+        ResetXfTimeRange(pso, pxf);
         break;
     }
     pxf->kind = kind;
     if (!FXfKindStatic(kind))
-        palo->SetGrfField(4);
+        pso->SetGrfField(4);
 }

@@ -20,10 +20,10 @@ struct ParseWorkspace {
     ParseResult head;
     s64 trailer;
 };
-EHFDE *func_0023F850(unsigned);
-uptr func_0023F938(EHFDE *, ParseState *);
-uptr func_0023FA40(uptr, ParseResult *, ParseState *, unsigned *);
-int func_0023F240(uptr, int *);
+EHFDE *find_fde(unsigned);
+uptr extract_cie_info(EHFDE *, ParseState *);
+uptr execute_cfa_insn(uptr, ParseResult *, ParseState *, unsigned *);
+int read_uleb128(uptr, int *);
 void *memset(void *, int, unsigned);
 
 ParseResult *func_0023FE78(unsigned limit, ParseResult *output)
@@ -31,10 +31,10 @@ ParseResult *func_0023FE78(unsigned limit, ParseResult *output)
     int skipped;
     ParseState state;
     ParseWorkspace workspace;
-    EHFDE *chunk = func_0023F850(limit);
+    EHFDE *chunk = find_fde(limit);
     if (chunk == 0)
         return 0;
-    uptr cursor = func_0023F938(chunk, &state);
+    uptr cursor = extract_cie_info(chunk, &state);
     if (cursor == 0)
         return 0;
     memset(&workspace, 0, sizeof(ParseWorkspace));
@@ -44,18 +44,18 @@ ParseResult *func_0023FE78(unsigned limit, ParseResult *output)
     workspace.head.field4 = state.field4;
     if (cursor < end) {
         do {
-            cursor = func_0023FA40(cursor, &workspace.head, &state, 0);
+            cursor = execute_cfa_insn(cursor, &workspace.head, &state, 0);
         } while (cursor < end);
     }
     cursor = (uptr)(chunk + 1);
     if (*state.cursor == 0x7A)
-        cursor = func_0023F240(cursor, &skipped) + skipped;
+        cursor = read_uleb128(cursor, &skipped) + skipped;
     end = (uptr)((char *)chunk + chunk->length + 4);
     unsigned deadline = chunk->pcBegin;
     if (cursor < end) {
         if (limit >= deadline) {
             do {
-                cursor = func_0023FA40(cursor, &workspace.head, &state, &deadline);
+                cursor = execute_cfa_insn(cursor, &workspace.head, &state, &deadline);
             } while (cursor < end && limit >= deadline);
         }
     }

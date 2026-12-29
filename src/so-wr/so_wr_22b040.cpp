@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The screen wipe that covers a level change, and RequestTransition, which starts one.
 // Retail 0X22B040-0X22B720: one source file, its end from the constructor list (config/us/whole_files.tsv).
-#include "splicesizes.h"
+#include "nodeheaps.h"
 #include "sly2.h"
 #include "types.h"
 #include "include_asm.h"
@@ -22,7 +22,7 @@ enum WipeState {
 };
 
 #ifndef __mips__
-extern "C" char B_003DD490[];
+extern "C" char g_sw[];
 #endif
 
 INCLUDE_ASM(0X22B040);
@@ -48,7 +48,7 @@ void* InitWipe(SCREENWIPE* wipe)
     return wipe;
 }
 
-extern "C" char B_003DD490[];
+extern "C" char g_sw[];
 
 extern "C" void SetSwLoadRequest(SW *psw, LOADREQ *preq);
 
@@ -72,7 +72,7 @@ extern "C" void SetWipeWipes(SCREENWIPE *wipe, int newState)
             wipe->blot->Select(BLOT_LABEL_APPEAR);
             break;
         case WIPE_STATE_COVERED:
-            SetSwLoadRequest((SW *)B_003DD490, &wipe->request);
+            SetSwLoadRequest((SW *)g_sw, &wipe->request);
             wipe->hasRequest = 0;
             memset(&wipe->request, 0, sizeof(wipe->request));
             break;
@@ -85,7 +85,7 @@ extern "C" int FBlotLabelPlaying(BLOT *, int);
 extern "C" void SetWipeWipes_22B198(SCREENWIPE *, int);
 
 // Moves the wipe on once its blot has stopped playing: covering to covered, uncovering to idle.
-void UpdateScreenWipe(SCREENWIPE *wipe)
+extern "C" void UpdateScreenWipe(SCREENWIPE *wipe)
 {
     int state = wipe->state;
     switch (state) {
@@ -118,9 +118,9 @@ extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContex
 extern "C" void SetWipeWipes(SCREENWIPE *, int);
 
 #ifdef __mips__
-extern "C" LEVELID B_003E10D0;
+extern "C" LEVELID g_sw_level;
 #else
-#define B_003E10D0 ((*(SW *)&B_003DD490).level)
+#define g_sw_level ((*(SW *)&g_sw).level)
 #endif
 
 // Keeps a load request and starts the wipe that will send it out; with no such blot the request goes out at once. A wipe already
@@ -132,14 +132,14 @@ extern "C" void ActivateWipe(SCREENWIPE *wipe, LOADREQ *request, int blotId, int
     case WIPE_STATE_IDLE:
     default: {
         LEVELID *level = &request->level;
-        if (IsSameLevel(level, &B_003E10D0))
+        if (IsSameLevel(level, &g_sw_level))
             request->grf |= LOAD_FLAG_SAME_LEVEL;
         else
             request->grf &= ~LOAD_FLAG_SAME_LEVEL;
-        void *found = PloFindSwObject_thunk((SW *)B_003DD490, 0x405, blotId, 0);
+        void *found = PloFindSwObject_thunk((SW *)g_sw, 0x405, blotId, 0);
         wipe->blot = (BLOT *)found;
         if (found == 0) {
-            SetSwLoadRequest((SW *)B_003DD490, request);
+            SetSwLoadRequest((SW *)g_sw, request);
             return;
         }
         wipe->hasRequest = 1;
@@ -158,11 +158,11 @@ LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 
 s32 SetWipeWipes_22B420(SCREENWIPE *, s32);
 
-extern s32 B_003DD490_22B420;
+extern s32 g_sw_22B420;
 
 // After a level load: finds the blot again in the new level and uncovers the screen.
 void PostLoadWipe(SCREENWIPE *wipe) {
-    void *found = PloFindSwObject_thunk((SW *)&B_003DD490_22B420, 0x405, wipe->blotId, 0);
+    void *found = PloFindSwObject_thunk((SW *)&g_sw_22B420, 0x405, wipe->blotId, 0);
     wipe->blot = (BLOT *)found;
     if ((found == 0) || (wipe->state != WIPE_STATE_COVERED)) {
         SetWipeWipes_22B420(wipe, WIPE_STATE_IDLE);
@@ -175,14 +175,14 @@ void PostLoadWipe(SCREENWIPE *wipe) {
 /* LOADREQ (sw.h) with the spawn point's object ids named */
 struct TRANS { unsigned flags; LEVELID level; int spawnId; int spawnParentId; };
 
-extern char B_00443740[];
+extern char g_wipe[];
 
 void ActivateWipe(char *, TRANS *, int, int);
 
 void SetSwLoadRequest_22B490(SW *, TRANS *);
 
 // Asks for a level (the current one when none is given) at a spawn point, behind a wipe when a blot is given for it.
-void RequestTransition(SW *sw, void *level, int spawnId, int spawnParentId, unsigned flags, int blotId)
+extern "C" void RequestTransition(SW *sw, void *level, int spawnId, int spawnParentId, unsigned flags, int blotId)
 {
     LEVELID *current = &sw->level;
     TRANS request;
@@ -193,49 +193,17 @@ void RequestTransition(SW *sw, void *level, int spawnId, int spawnParentId, unsi
     request.flags = flags;
     if (FSameLevel(requested, current)) request.flags |= LOAD_FLAG_SAME_LEVEL;
     if (blotId != -1)
-        ActivateWipe(B_00443740, &request, blotId, WIPE_STATE_COVERING);
+        ActivateWipe(g_wipe, &request, blotId, WIPE_STATE_COVERING);
     else
         SetSwLoadRequest_22B490(sw, &request);
 }
 
 extern "C" {
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
-extern s32 B_002DD2E0;
-extern s32 B_002DD2E4;
-extern s32 B_002DD2E8;
-extern s32 B_002DD2EC;
-extern s32 B_002DD2F0;
-extern s32 B_002DD2F4;
-struct SLOTHEAP;
-extern SLOTHEAP B_004520A8;
-extern SLOTHEAP B_004520D0;
-extern SLOTHEAP B_004520F8;
-extern SLOTHEAP B_00452120;
-extern SLOTHEAP B_00452148;
-extern SLOTHEAP B_00452170;
-
 // The static initializer: counts this module in as a user of each script node heap; the first user creates the heap.
 void func_0022B5C0(s32 initialize, s32 priority) {
     if ((priority == STATIC_INIT_PRIORITY) && (initialize != 0)) {
-        InitWipe((SCREENWIPE *)B_00443740);
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
-        }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
-        }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
-        }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
-        }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
-        }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
-        }
+        InitWipe((SCREENWIPE *)g_wipe);
+        UseNodeSlotheaps();
     }
 }
 }

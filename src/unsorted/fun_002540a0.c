@@ -1,4 +1,5 @@
-void func_0024FA38();
-void func_002540A0(int mpeg) {
-    func_0024FA38(mpeg, "Unknown Extension");
+#include "mpeg.h"
+void _Error(MPEGDEC *, const char *);
+void func_002540A0(MPEGDEC *mpeg) {
+    _Error(mpeg, "Unknown Extension");
 }

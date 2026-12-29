@@ -10,30 +10,22 @@
 #include "vectorquad.h"
 #include "attach.h"
 #include "tn.h"
+#include "gmath.h"
 /* the first curve of a camera step (TNFN in tnfn.h, whose CLQ clashes with clq.h's) */
 struct TNFNOFFSET { u8 unknown_0x0[0x10]; /* 0x10 */ f32 g0; };
 extern SMP D_002BF348;
-extern "C" float RadYawSo(JT *);
+extern "C" float RadYawSo(struct SO *pso);
 struct BASIC;
 extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 extern "C" f32 SMaxCrv(struct CRV *crv);
 extern "C" f32 SMinCrv(struct CRV *crv);
-extern "C" void GetPathPosFromS(CRV *, float, QW *, int);
+extern "C" void GetPathPosFromS(struct CRV *pcrv, QW *ppos, QW *pnormTangent, f32 s);
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
-extern "C" MATRIX3Q *PmatLoWorld(JT *);
+extern "C" MATRIX4 *PmatLoWorld(LO *plo);
 float GSmooth(float, float, float, SMP *, float *);
 
-static inline float GClamp(float g, float gMin, float gMax)
-{
-    if (g < gMin)
-        return gMin;
-    if (gMax < g)
-        return gMax;
-    return g;
-}
-
-void GetAttachCpdefi(ATTACH *pattach, CPDEFI *pcpdefi)
+extern "C" void GetAttachCpdefi(ATTACH *pattach, CPDEFI *pcpdefi)
 {
     if (pattach->kind != 0)
         return;
@@ -65,20 +57,20 @@ void GetAttachCpdefi(ATTACH *pattach, CPDEFI *pcpdefi)
                     s = s > sMin ? s : sMin;
                 }
             }
-            GetPathPosFromS(pcrv, s, (QW *)&pattach->posTarget, 0);
+            GetPathPosFromS(pcrv, (QW *)&pattach->posTarget, 0, s);
             pattach->posTarget.z += 125.0f;
         } else {
             if (pattach->field_0x2C == 1) {
                 QW posBase = PosLoWorld(pattach->pjt);
                 VECTORQUAD scale;
                 QW qscale = scale.q = VectorFromFloat((pattach->speed * 125.0f) * pattach->speed);
-                MATRIX3Q *pmat = PmatLoWorld(pattach->pjt);
+                MATRIX4 *pmat = PmatLoWorld(pattach->pjt);
                 *(QW *)&pattach->posTarget = VectorAdd(posBase, VectorScaleX(pmat->row[1], qscale));
             } else {
                 QW posBase = PosLoWorld(pattach->pjt);
                 VECTORQUAD scale;
                 QW qscale = scale.q = VectorFromFloat((pattach->speed * 125.0f) * pattach->speed);
-                MATRIX3Q *pmat = PmatLoWorld(pattach->pjt);
+                MATRIX4 *pmat = PmatLoWorld(pattach->pjt);
                 *(QW *)&pattach->posTarget = VectorSub(posBase, VectorScaleX(pmat->row[1], qscale));
             }
             pattach->posTarget.z += 50.0f;
@@ -104,10 +96,10 @@ void GetAttachCpdefi(ATTACH *pattach, CPDEFI *pcpdefi)
         float gTarget;
         float t;
         if (s < sLo) {
-            t = GClamp((sLo - s) / sRamp, 0.0f, 1.0f);
+            t = GLimit((sLo - s) / sRamp, 0.0f, 1.0f);
             gTarget = -t * t * 150.0f;
         } else if (sHi < s) {
-            t = GClamp((s - sHi) / sRamp, 0.0f, 1.0f);
+            t = GLimit((s - sHi) / sRamp, 0.0f, 1.0f);
             gTarget = t * t * 150.0f;
         } else {
             gTarget = 0.0f;

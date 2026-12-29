@@ -23,7 +23,7 @@ struct VU_VECTOR
 };
 
 /* A quadword value with inline constructors, ours: the class has a declared copy constructor, so each by-value argument is stored to its own
-   stack slot before it is loaded (func_0018B460, UpdateJtRide). */
+   stack slot before it is loaded (UpdateJtFocusLook, UpdateJtRide). */
 struct VU_VALUE
 {
     QW m_q;

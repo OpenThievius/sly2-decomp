@@ -6,11 +6,12 @@
 #include "jt.h"
 
 extern "C" {
+struct JMP;
 struct SO;
 void AddSoGravityAcceleration(SO *pso);
 struct STEP;
 void PresetStepAccel(STEP *pstep);
-void bevy_player_p18_gadget_glide_force(void *);
+void bevy_player_p18_gadget_glide_force(JMP *pjmp);
 void PresetJtAccelZap(void *);
 void AddSoAcceleration(SO *, QW);
 extern float D_FLT_002BC990;
@@ -25,7 +26,7 @@ extern "C" void PresetBentleyAccel(BENTLEY *pbentley, float dt)
         PresetStepAccel(pbentley);
     switch (pbentley->state) {
     case 2:
-        bevy_player_p18_gadget_glide_force(pbentley->PvJmp());
+        bevy_player_p18_gadget_glide_force((JMP *)pbentley->PvJmp());
         break;
     case 3:
         PresetJtAccelHide((JT *)pbentley->PvAttach());

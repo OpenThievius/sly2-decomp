@@ -9,6 +9,7 @@
 #include "ps2inline.h"
 #include "vectorquad.h"
 #include "ropesim.h"
+#include "gmath.h"
 
 static inline VectorHolder PlusTwoScaled(const QW &base, const QW &first, const QW &scaleFirst, const QW &second, const QW &scaleSecond)
 {
@@ -46,8 +47,6 @@ static inline VectorHolder Rooted(const QW &value)
 }
 
 static inline float Share(float share) { return share * g_2dded0.dt; }
-
-static inline float GMax(float a, float b) { return a >? b; }
 
 /* first * (1 - u) + second * u */
 static inline VectorHolder Interpolate(const QW &first, const QW &second, float u)
@@ -154,8 +153,8 @@ MATRIX4 InvertMatrix4Affine(const MATRIX4 *);
 void InvalidateCrvCache(struct CRV *crv);
 int ClsgClipEdgeToSphere__FP6VECTORfT0T0iP3LSG(QW posCenter, float radius, QW posFirst, QW posSecond, int, LSG *plsg);
 extern QW g_2a2da0, g_2a2dc0;
-extern float D_002C3658[4]; /* 0, 0.5, 0.5, 1: how far into the frame each stage is */
-extern float D_002C3668[4]; /* 1/6, 1/3, 1/3, 1/6: each stage's weight */
+extern float g_auRopeStage[4]; /* 0, 0.5, 0.5, 1: how far into the frame each stage is */
+extern float g_agRopeStageWeight[4]; /* 1/6, 1/3, 1/3, 1/6: each stage's weight */
 
 /* clips the edge from first to second to the sphere: the number of segments inside */
 static inline int ClipEdge(const QW &center, float radius, const QW &first, const QW &second, LSG *plsg)
@@ -182,7 +181,7 @@ void UpdateRopeSimFree(ROPESIM *prope)
     CopyAb__FPvT0Ui(aposNext, prope->apos, ccv * sizeof(QW));
     CopyAb__FPvT0Ui(avelNext, prope->avel, ccv * sizeof(QW));
     for (int istage = 0; istage < 4; istage++) {
-        float u = D_002C3658[istage];
+        float u = g_auRopeStage[istage];
         float dt = Share(u);
         SetInterpolated(&aposStage[0], prope->apos[0], posFirst, u);
         SetInterpolated(&avelStage[0], prope->avel[0], velFirst, u);
@@ -244,7 +243,7 @@ void UpdateRopeSimFree(ROPESIM *prope)
                 VectorHolder scaleDamping = VectorHolderFromMemory(prope->shapeDamping);
                 accel.m_q = PlusTwoScaled(accel.m_q, dir.q, scaleSpring.m_q, velAlong.q, scaleDamping.m_q).m_q;
             }
-            float dtStage = Share(D_002C3668[istage]);
+            float dtStage = Share(g_agRopeStageWeight[istage]);
             AddStage(&aposNext[icv], &avelNext[icv], &aaccel[icv], prope->avel[icv], avelStage[icv], accel.m_q, dtStage);
         }
     }

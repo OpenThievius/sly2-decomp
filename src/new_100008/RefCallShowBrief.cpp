@@ -6,7 +6,7 @@ struct BASIC;
 extern "C" void AddSeqRecordShowBrief(BASIC *, int, float, int);
 extern const ARGTYPES<3> RO_002A3E90;
 
-CRef RefCallShowBrief(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallShowBrief(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<3> aotyp = RO_002A3E90;
     int arg0;

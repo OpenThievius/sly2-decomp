@@ -1,10 +1,11 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-extern "C" void AddSeqRecordHandsOff(BASIC *, int, int);
+struct JSG;
+extern "C" void AddSeqRecordHandsOff(JSG *jsg, int fHandsOff, int grfHandsOff);
 extern "C" const ARGTYPES<2> RO_002A3CB0;
 
-CRef RefCallHandsOff(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallHandsOff(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3CB0;
     int arg0;
@@ -12,6 +13,6 @@ CRef RefCallHandsOff(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(2, args, &aotyp, &arg0, &arg1);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddSeqRecordHandsOff(object, arg0, arg1);
+    AddSeqRecordHandsOff((JSG *)object, arg0, arg1);
     return ref;
 }

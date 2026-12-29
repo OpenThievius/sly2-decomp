@@ -1,11 +1,13 @@
 #include "dprize.h"
 #include "clue.h"
+#include "sw.h"
+struct AMB;
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
 struct AMB;
 AMB *NewEmitter(s32 sfxid);
 struct AMB;
 struct LO;
-void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 struct LO;
 s128 PosLoWorld(LO *plo);
 void *SpawnSwHitFx(void *, int, QW, void *);
@@ -13,11 +15,11 @@ CLUE *PpoolFromLoClone(DPRIZE *);
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 void SetClueFound(int, int);
-void ShowClueBlot(void *);
+void ShowClueBlot(SW *psw);
 void SetDprizeDprizes(DPRIZE *, int);
-extern char B_003DD490[];
+extern char g_sw[];
 }
-void SetCluebottleState(DPRIZE *pbottle, int state)
+extern "C" void SetCluebottleState(DPRIZE *pbottle, int state)
 {
     if (state == pbottle->dprizes)
         return;
@@ -32,7 +34,7 @@ void SetCluebottleState(DPRIZE *pbottle, int state)
             SetEmitterUnpositioned(NewEmitter(0x29), 0);
         }
         state = 2;
-        char *sw = B_003DD490;
+        char *sw = g_sw;
         QW pos = PosLoWorld(pbottle);
         SpawnSwHitFx(sw, 0, pos, pbottle);
         pbottle->HandleSpliceEvent(5, 0, 0, 0, 0);
@@ -41,7 +43,7 @@ void SetCluebottleState(DPRIZE *pbottle, int state)
             CLUE *pclue = PpoolFromLoClone(pbottle);
             SetClueFound(pclue->idClue, 1);
             pclue->Remove();
-            ShowClueBlot(sw);
+            ShowClueBlot((SW *)sw);
         }
     }
     SetDprizeDprizes(pbottle, state);

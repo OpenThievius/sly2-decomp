@@ -1,8 +1,9 @@
 #include "job.h"
 #include "tasktoggle.h"
+struct LIST;
 extern "C" {
-int func_00162050(void *);
-void AddTaskToggle(TASK *task, int oid, void *pstates, int oidParent, int levelRow) {
+int func_00162050(LIST *plist);
+void AddTaskToggle(TASK *task, int oid, LIST *pstates, int oidParent, int levelRow) {
     if (task->field_0x50 == 0) {
         int index = task->ctoggle;
         if (index < JOB_ENTRY_MAX) {

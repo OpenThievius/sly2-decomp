@@ -10,6 +10,7 @@
 #include "vu0inline.h"
 #include "vu.h"
 #include "ripkinds.h"
+#include "gmath.h"
 
 #define CLASS_ID_LIQUID_VOLUME 0x59
 
@@ -28,8 +29,6 @@ extern float g_2c1f64; /* how much of the difference to the liquid's velocity it
 extern float g_2c1f68; /* the least vertical velocity after a bounce */
 extern float g_2c1f6c; /* the life left to an effect that fell below it */
 }
-
-static inline float GMax(float a, float b) { return a >? b; }
 
 /* the inverse of a solid sphere's moment of inertia for a unit mass: 1 / (2/5 r^2) */
 static inline float ReciprocalInertia(float radius)

@@ -4,10 +4,10 @@ struct EhInfo {
     void *match;
 };
 typedef void *(*EhMatcher)(void *, void *, void *);
-EhInfo **__get_eh_info(void);
+void *__get_eh_info();
 
 extern "C" int __eh_rtime_match(void *runtimeType) {
-    EhInfo *info = *__get_eh_info();
+    EhInfo *info = *(EhInfo **)__get_eh_info();
     EhMatcher matcher = (EhMatcher)info->match;
     if (matcher == 0)
         return 0;

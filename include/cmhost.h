@@ -1,13 +1,12 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* The camera manager's policy slots, for a host (off __mips__): each policy class overrides the virtuals its retail vtable fills with its own functions
-   (D_002CD528 the base CPLCY and cpman, D_002CD3C0 CPATTACH, D_002CD408 CPPOLICY, D_002CD450 CPCLOSE, D_002CD498 K30CAM, D_002CD4E0 CPLOOK, D_002CD378 CPLOOKAT,
-   D_002DB858 CPTN, D_002CAB90 CPLCYCAMOBJ); a slot a class leaves to the table it shares (Set, Revoke, Reset) is inherited. Each body calls the retail
+   (D_002CD528 the base CPLCY and cpman, g_vtableCpattach CPATTACH, D_002CD408 CPPOLICY, D_002CD450 CPCLOSE, D_002CD498 K30CAM, g_vtableCplook CPLOOK, g_vtableCplookat CPLOOKAT,
+   g_vtableCptn CPTN, g_vtableCplcyCamobj CPLCYCAMOBJ); a slot a class leaves to the table it shares (Set, Revoke, Reset) is inherited. Each body calls the retail
    function with the object as its first argument and the virtual's own arguments after it; retail's functions keep their names and are reached through
    an alias bound by an asm label, so a source that declares the same name with another signature still compiles. C++ only; included by cplcy.h.
 
    Not wired, because retail's function takes something the virtual does not pass: CPTN::Update (UpdateCptn also reads a time step in $f12), which keeps
-   the trapping default. Several of these functions are still assembly or unmatched (UpdateCpattach, the looks and policy updates, ActivateCplook...): a
-   host links them only once the port supplies them, as for the menus (menuhost.h). */
+   the trapping default. A host links these functions only once the port supplies them, as for the menus (menuhost.h). */
 #ifndef SLY2_CMHOST_H
 #define SLY2_CMHOST_H
 #ifdef __mips__

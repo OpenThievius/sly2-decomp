@@ -5,9 +5,9 @@
 #include "sw.h"
 #include "matrix3q.h"
 #include "vu0inline.h"
-extern SW B_003DD490;
-extern "C" void NormalizeRotateMatrix3__FP7MATRIX3(MATRIX3 *);
-extern "C" void WakeXf(SO *, XF *);
+extern SW g_sw;
+extern "C" void NormalizeRotateMatrix3__FP7MATRIX3(MATRIX3Q *pmat);
+extern "C" void WakeXf(SO *pso, XF *pxf);
 
 /* turns the solid object so that its angular transform has the world rotation `target` */
 extern "C" void RotateSoToMat(SO *pso, const MATRIX3Q *target)
@@ -21,7 +21,7 @@ extern "C" void RotateSoToMat(SO *pso, const MATRIX3Q *target)
         parent.row[0] = world->row[0];
         parent.row[1] = world->row[1];
         parent.row[2] = world->row[2];
-        NormalizeRotateMatrix3__FP7MATRIX3((MATRIX3 *)&parent);
+        NormalizeRotateMatrix3__FP7MATRIX3((MATRIX3Q *)&parent);
     } else {
         memset(&parent, 0, sizeof(parent));
         ((MATRIX3 *)&parent)->mat[2][2] = 1.0f;
@@ -41,10 +41,10 @@ extern "C" void RotateSoToMat(SO *pso, const MATRIX3Q *target)
     pxf->mat.mat[0][3] = 0.0f;
     pxf->mat.mat[1][3] = 0.0f;
     pxf->mat.mat[2][3] = 0.0f;
-    B_003DD490.generation++;
-    pso->pxfAngular->generation = B_003DD490.generation;
+    g_sw.generation++;
+    pso->pxfAngular->generation = g_sw.generation;
     pso->UpdateXfWorldHierarchy();
     DiscardSoXps(pso);
     WakeXf(pso, pso->pxfAngular);
-    func_001F3900(pso);
+    CacheSoGeomWorlds(pso);
 }

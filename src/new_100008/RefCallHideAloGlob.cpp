@@ -1,15 +1,16 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-extern "C" void func_001F69F8(BASIC *, int oid);
+struct SO;
+extern "C" void HideAloGlob(SO *pso, s32 oid);
 
-CRef RefCallHideAloGlob(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallHideAloGlob(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {6};
     int oid;
     RefSetArgsFromSplice(1, args, aotyp, &oid);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_001F69F8(object, oid);
+    HideAloGlob((SO *)object, oid);
     return ref;
 }

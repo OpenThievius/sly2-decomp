@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "cref.h"
+#include "gamesave.h"
 #include "savevars.h"
 #include "crefboxes.h"
 #include "smp.h"
@@ -10,7 +11,7 @@ CRef *SetScriptValueQuadratic(CRef *, CLQ *);
 CRef *SetScriptValuePair(CRef *, LM *);
 CRef *SetScriptValueTriple(CRef *, SMP *);
 }
-CRef RefGetSaveValue(SAVEVARS *psavevars, SAVEPATH *ppath, char *pbBase)
+extern "C" CRef RefGetSaveValue(SAVEVARS *psavevars, SAVEPATH *ppath, SAVEDATA *pbBase)
 {
     CRef ref;
     ref.m_tagk = TAGK_Nil;

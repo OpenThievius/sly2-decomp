@@ -7,18 +7,19 @@
 #include "xp.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "types.h"
 
 extern "C" {
-extern SW B_003DD490;
+extern SW g_sw;
 extern QW g_2a2dc0;
-void func_001F5990(SO *pso, GEOM *pgeom, int cbsp, void *absp, void *pbspLast, void *ptarget);
+void func_001F5990(struct SO *pso, struct GEOM *pgeom, int cbsp, void *absp, void *pbspLast, void *ptarget);
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 struct LO;
 s128 PosLoWorld(LO *plo);
 int ClsgClipEdgeToObjectPruned(GEOM *, void *, QW, QW, int, LSG *);
-int bevy_physics_motor_2048c8(STEP *, QW, GEOM *, int);
-void PxpAdd(SW *, GEOM *, GEOM *, QW, QW, int, int, int, float, XP **);
+long bevy_physics_motor_2048c8(STEP *pstep, QW pos, GEOM *pgeom, GEOMSURF *psurfStart);
+void PxpAdd(SW *psw, GEOM *pgeomA, GEOM *pgeomB, QW pos, QW normal, float gScale, int kind, int nUser, int arg8, XP **ppxpHead);
 }
 
 #define CID_STEP 0x33            /* STEP's class in the class table (FIsBasicDerivedFrom) */
@@ -44,7 +45,7 @@ extern "C" void AddStepCustomXps(STEP *pstep, GEOM *pgeomOther, int cbsp, void *
             if (((VECTOR *)&lsg.anormal[0])->z > STEP_WALKABLE_Z) {
                 normal = g_2a2dc0;
             } else if (lsg.unk48 == 0) {
-                if (bevy_physics_motor_2048c8(pstep, *pstep->ppos, pgeomOther, lsg.aiface[0]) != 0)
+                if (bevy_physics_motor_2048c8(pstep, *pstep->ppos, pgeomOther, (GEOMSURF *)lsg.aiface[0]) != 0)
                     normal = g_2a2dc0;
                 else
                     normal = lsg.anormal[0];
@@ -52,6 +53,6 @@ extern "C" void AddStepCustomXps(STEP *pstep, GEOM *pgeomOther, int cbsp, void *
         }
         QW posHit = *pstep->ppos;
         float distance = LaneXMoved(DotProduct(VectorSub(posHit, lsg.apos[0]), normal));
-        PxpAdd(&B_003DD490, pstep->pgeomHull, pgeomOther, posHit, normal, 0xE, 0, 0, distance, ppxpFirst);
+        PxpAdd(&g_sw, pstep->pgeomHull, pgeomOther, posHit, normal, distance, 0xE, 0, 0, ppxpFirst);
     }
 }

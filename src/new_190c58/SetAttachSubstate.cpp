@@ -20,23 +20,25 @@
 #include "matrix3q.h"
 #include "slypart.h"
 #include "new_204250_api.h"
+void FixStepAngularVelocity(STEP *pstep);
 
+extern "C" void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
-int FIsBasicDerivedFrom(BASIC *plo, int cid);
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 struct LO;
 s128 PosLoWorld(LO *plo);
-void FindCrvClosestPointAll(CRV *pcrv, QW pos, void *pfn, QW *pposClosest, QW *pnormal, float *pu, float *ps);
+struct CONSTR;
+void FindCrvClosestPointAll(CRV *pcrv, QW pos, CONSTR *pconstr, QW *pposClosest, QW *pnormTangentClosest, float *pu, float *ps);
 void SetHbskHbsks(HBSK *phbsk, int hbsks);
-void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
 void UnsubscribeLoObject(BASIC *plo, BASIC *ploTarget);
-void func_00204F78(SO *pso, SO *psoOther, int fAdd);
+void UpdateStepPoxLink(SO *pso, SO *psoOther, int fAdd);
 void EvaluateCrvFromU(CRV *pcrv, float u, QW *ppos, QW *pdpos);
 MATRIX4 *PmatLoWorld(LO *plo);
 AMB *NewEmitter(s32 sfxid);
-void SetEmitterUnpositioned(AMB *pamb, LO *plo);
 void VirtualRefPtr_Assign(void **ppv, void *pv);
-void func_002046F0(void *pstep, void *plo);
-void FixStepAngularVelocity__FP4STEP(STEP *pstep);
+void TurnStepToLo(void *pstep, void *plo);
+
 void SetCmPolicy__FP2CM3CPPP5CPLCYP2SOPv(CM *pcm, int cpp, void *pcplcy, SO *pso, void *pv);
 void RevokeCmPolicy__FP2CMi3CPPP5CPLCYP2SOPv(CM *pcm, int grf, int cpp, void *pcplcy, SO *pso, void *pv);
 struct CARRYPART;
@@ -44,7 +46,7 @@ void Carry_SetState(CARRYPART *pcarry, int state);
 void Carry_Detach(CARRYPART *pcarry);
 void StopAmb(AMB *pamb, float dt);
 struct JTVIEW;
-void func_00140C88(struct JTVIEW *pjt, struct TN *ptnNew);
+void SetJtOverrideTn(struct JTVIEW *pjt, struct TN *ptnNew);
 QW ConvertAloPos(LO *ploFrom, LO *ploTo, QW pos);
 struct RUNBLEND;
 void ResetRunBlendFootsteps(RUNBLEND *prunbl);
@@ -52,7 +54,7 @@ void RetractAsegaHandle(ASEGA **ppasega);
 void RetractSmaRef(SMA **ppsma);
 struct ALO;
 void ApplyAsegToHandle(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega);
-void func_001F1448(SM *psm, ALO *paloRoot, int oidInitial, int grfapl, SMA **ppsma);
+void ReplaceSma(SM *psm, ALO *paloRoot, int oidInitial, int grfapl, SMA **ppsma);
 struct SLYVIEW;
 void SetJtLookats(struct SLYVIEW *self, s32 grfLookat);
 void SetJtJtcs(SLY *psly, int jtcs);
@@ -63,7 +65,7 @@ extern QW g_2a2dd0;
 extern float D_FLT_002BF63C;
 extern float D_FLT_002BF640;
 extern QW D_002BF650;
-extern CM B_002DDF40;
+extern CM g_cm;
 extern MURRAY *g_2f7900;
 }
 
@@ -95,74 +97,76 @@ static inline void SetGrfFlag(LO *plo, u32 grf)
         plo->grfSw = grfCur | grf;
 }
 
-extern "C" void SetAttachSubstate(ATTACH *pattach, int substate)
+static inline void GrabAttachTarget(ATTACH *pattach)
 {
-    if (substate == pattach->field_0x0C)
-        return;
+    if (pattach->ptarget != 0 && FIsBasicDerivedFrom(pattach->ptarget, 0xA) != 0) {
+        CRV *pcrv = (CRV *)pattach->ptarget;
+        FindCrvClosestPointAll(pcrv, PosLoWorld(pattach->pjt), 0, 0, 0, &pattach->u, &pattach->value);
+    }
+    switch (pattach->kind) {
+    case 1: {
+        HBSK *phbsk = (HBSK *)pattach->ptarget;
+        phbsk->pjt = pattach->pjt;
+        SetHbskHbsks(phbsk, 2);
+        if (pattach->pjt == g_2e1e40)
+            pattach->pjt->apartHide[0]->Remove();
+        break;
+    }
+    case 4: {
+        LO *plo = pattach->ptarget;
+        plo->HandleSpliceEvent(5, 0, 0, 0, 0);
+        SubscribeLoObject(plo, pattach->pjt);
+        UpdateStepPoxLink(pattach->pjt, (SO *)plo, 1);
+        SLY *pjt = pattach->pjt;
+        pjt->posWorld = PosLoWorld(plo);
+        break;
+    }
+    case 3: {
+        LO *plo = pattach->ptarget;
+        plo->HandleSpliceEvent(5, 0, 0, 0, 0);
+        SubscribeLoObject(plo, pattach->pjt);
+        UpdateStepPoxLink(pattach->pjt, (SO *)plo, 1);
+        pattach->dirStick = -1;
+        VECTOR dpos;
+        VECTOR tangent;
+        EvaluateCrvFromU((CRV *)plo, pattach->u, &pattach->pjt->posWorld, (QW *)&tangent);
+        // Bug: the curve's tangent is never read: the direction normalised here is dpos, of which only z is set, so fReverse
+        // depends on whatever the stack held.
+        dpos.z = 0.0f;
+        NormalizeOrFallback((QW *)&dpos, (QW *)&dpos, g_2a2da0);
+        QW dir = *(QW *)&dpos;
+        MATRIX4 *pmat = PmatLoWorld(pattach->pjt);
+        pattach->fReverse = LaneX(DotProduct(dir, pmat->row[0])) < D_FLT_002BF63C;
+        break;
+    }
+    case 2: {
+        AMB *pemitter = NewEmitter(0x5C);
+        SetEmitterUnpositioned(pemitter, 0);
+        VirtualRefPtr_Assign(&g_2e1e40->field_0x2048, pemitter);
+        break;
+    }
+    case 0xB:
+        if (pattach->ptarget != 0)
+            SubscribeLoObject(pattach->ptarget, pattach->pjt);
+        break;
+    case 0xC:
+        if (pattach->ptarget != 0)
+            TurnStepToLo(pattach->pjt, pattach->ptarget);
+        FixStepAngularVelocity(pattach->pjt);
+        break;
+    }
+    pattach->field_0x2C = -1;
+    pattach->pjt->tJump = g_2dded0.t;
+}
 
+static inline void LeaveAttachSubstate(ATTACH *pattach, int substate)
+{
     switch (pattach->field_0x0C) {
     case 1:
         pattach->pjt->field_0x1038 = -1;
         break;
     case -1: {
-        if (pattach->ptarget != 0 && FIsBasicDerivedFrom(pattach->ptarget, 0xA) != 0) {
-            CRV *pcrv = (CRV *)pattach->ptarget;
-            FindCrvClosestPointAll(pcrv, PosLoWorld(pattach->pjt), 0, 0, 0, &pattach->u, &pattach->value);
-        }
-        switch (pattach->kind) {
-        case 1: {
-            HBSK *phbsk = (HBSK *)pattach->ptarget;
-            phbsk->pjt = pattach->pjt;
-            SetHbskHbsks(phbsk, 2);
-            if (pattach->pjt == g_2e1e40)
-                pattach->pjt->apartHide[0]->Remove();
-            break;
-        }
-        case 4: {
-            LO *plo = pattach->ptarget;
-            plo->HandleSpliceEvent(5, 0, 0, 0, 0);
-            SubscribeLoObject(plo, pattach->pjt);
-            func_00204F78(pattach->pjt, (SO *)plo, 1);
-            SLY *pjt = pattach->pjt;
-            pjt->posWorld = PosLoWorld(plo);
-            break;
-        }
-        case 3: {
-            LO *plo = pattach->ptarget;
-            plo->HandleSpliceEvent(5, 0, 0, 0, 0);
-            SubscribeLoObject(plo, pattach->pjt);
-            func_00204F78(pattach->pjt, (SO *)plo, 1);
-            pattach->dirStick = -1;
-            VECTOR dpos;
-            VECTOR tangent;
-            EvaluateCrvFromU((CRV *)plo, pattach->u, &pattach->pjt->posWorld, (QW *)&tangent);
-            // Bug: the curve's tangent is never read: the direction normalised here is dpos, of which only z is set, so fReverse
-            // depends on whatever the stack held.
-            dpos.z = 0.0f;
-            NormalizeOrFallback((QW *)&dpos, (QW *)&dpos, g_2a2da0);
-            QW dir = *(QW *)&dpos;
-            MATRIX4 *pmat = PmatLoWorld(pattach->pjt);
-            pattach->fReverse = LaneX(DotProduct(dir, pmat->row[0])) < D_FLT_002BF63C;
-            break;
-        }
-        case 2: {
-            AMB *pemitter = NewEmitter(0x5C);
-            SetEmitterUnpositioned(pemitter, 0);
-            VirtualRefPtr_Assign(&g_2e1e40->field_0x2048, pemitter);
-            break;
-        }
-        case 0xB:
-            if (pattach->ptarget != 0)
-                SubscribeLoObject(pattach->ptarget, pattach->pjt);
-            break;
-        case 0xC:
-            if (pattach->ptarget != 0)
-                func_002046F0(pattach->pjt, pattach->ptarget);
-            FixStepAngularVelocity__FP4STEP(pattach->pjt);
-            break;
-        }
-        pattach->field_0x2C = -1;
-        pattach->pjt->tJump = g_2dded0.t;
+        GrabAttachTarget(pattach);
         break;
     }
     case 7:
@@ -181,7 +185,7 @@ extern "C" void SetAttachSubstate(ATTACH *pattach, int substate)
                 pattach->pjt->Slot35(g_2a2dd0);
                 pattach->pjt->Slot36(g_2a2dd0);
             }
-            SetCmPolicy__FP2CM3CPPP5CPLCYP2SOPv(&B_002DDF40, 0xA, &B_002DDF40.cpclose, pattach->pjt, pattach->pjt->pcplcy);
+            SetCmPolicy__FP2CM3CPPP5CPLCYP2SOPv(&g_cm, 0xA, &g_cm.cpclose, pattach->pjt, pattach->pjt->pcplcy);
             break;
         }
         }
@@ -193,11 +197,75 @@ extern "C" void SetAttachSubstate(ATTACH *pattach, int substate)
         case 10:
             break;
         default:
-            RevokeCmPolicy__FP2CMi3CPPP5CPLCYP2SOPv(&B_002DDF40, 2, 0xA, &B_002DDF40.cpclose, 0, 0);
+            RevokeCmPolicy__FP2CMi3CPPP5CPLCYP2SOPv(&g_cm, 2, 0xA, &g_cm.cpclose, 0, 0);
             break;
         }
         break;
     }
+}
+
+static inline void SetAttachTunnel(ATTACH *pattach)
+{
+    if (pattach->pjt->ptn == 0) {
+        if (FIsBasicDerivedFrom(pattach->ptarget, 0xC) != 0) {
+            LO *plo = pattach->ptarget;
+            TN *ptn = *(TN **)((char *)plo + 0x190);
+            if (ptn != 0) {
+                SetJtOverrideTn((struct JTVIEW *)pattach->pjt, ptn);
+            } else {
+                ResetJtDynamicTunnel__FP2JT(pattach);
+                pattach->ptn->pcrv = (CRV *)plo;
+                SetJtOverrideTn((struct JTVIEW *)pattach->pjt, pattach->ptn);
+            }
+        } else if (FIsBasicDerivedFrom(pattach->ptarget, 0x22) != 0) {
+            LO *plo = pattach->ptarget;
+            TN *ptn = *(TN **)((char *)plo + 0xE0);
+            if (ptn != 0) {
+                SetJtOverrideTn((struct JTVIEW *)pattach->pjt, ptn);
+            } else {
+                ResetJtDynamicTunnel__FP2JT(pattach);
+                pattach->ptn->fFakeCylinder = 1;
+                TN *ptnFake = pattach->ptn;
+                ptnFake->posFake = ConvertAloPos(0, pattach->ptn, PosLoWorld(plo));
+                pattach->ptn->sRadFake = *(float *)((char *)plo + 0x10C);
+                SetJtOverrideTn((struct JTVIEW *)pattach->pjt, pattach->ptn);
+            }
+        } else if (FIsBasicDerivedFrom(pattach->ptarget, 0x26) != 0) {
+            LO *plo = pattach->ptarget;
+            TN *ptn = *(TN **)((char *)plo + 0xE0);
+            if (ptn != 0) {
+                SetJtOverrideTn((struct JTVIEW *)pattach->pjt, ptn);
+            } else {
+                ResetJtDynamicTunnel__FP2JT(pattach);
+                MATRIX4 *pmat = PmatLoWorld(plo);
+                QW dir = D_002BF650;
+                dir = TransformVectorRowsFirst(dir, pmat->row[0], pmat->row[1], pmat->row[2]);
+                StoreLaneXWord((float *)pattach->ptn->pstep + 4, dir);
+                ((float *)pattach->ptn->pstep)[8] = LaneYInGeneralRegister(dir);
+                ((float *)pattach->ptn->pstep)[12] = LaneZInGeneralRegister(dir);
+                SetJtOverrideTn((struct JTVIEW *)pattach->pjt, pattach->ptn);
+            }
+        }
+    }
+}
+
+static inline void ApplyAttachAnimation(ATTACH *pattach, ASEG *paseg, SM *psm, float t, float svt, int grfapl, int grfLookats)
+{
+    RetractAsegaHandle((ASEGA **)&pattach->pjt->field_0x1030);
+    RetractSmaRef((SMA **)&pattach->pjt->field_0x1034);
+    ApplyAsegToHandle(paseg, (ALO *)pattach->pjt, t, svt, grfapl, (ASEGA **)&pattach->pjt->field_0x1030);
+    ReplaceSma(psm, (ALO *)pattach->pjt, -1, grfapl, (SMA **)&pattach->pjt->field_0x1034);
+    pattach->pjt->Slot90();
+    if (FIsBasicDerivedFrom((LO *)pattach->pjt, CID_SLY) != 0)
+        SetJtLookats((struct SLYVIEW *)pattach->pjt, grfLookats);
+}
+
+extern "C" void SetAttachSubstate(ATTACH *pattach, int substate)
+{
+    if (substate == pattach->field_0x0C)
+        return;
+
+    LeaveAttachSubstate(pattach, substate);
 
     ASEG *paseg = 0;
     SM *psm = 0;
@@ -219,7 +287,7 @@ extern "C" void SetAttachSubstate(ATTACH *pattach, int substate)
             LO *plo = pattach->ptarget;
             plo->HandleSpliceEvent(6, 0, 0, 0, 0);
             UnsubscribeLoObject(plo, pattach->pjt);
-            func_00204F78(pattach->pjt, (SO *)plo, 0);
+            UpdateStepPoxLink(pattach->pjt, (SO *)plo, 0);
             break;
         }
         case 6:
@@ -252,9 +320,9 @@ extern "C" void SetAttachSubstate(ATTACH *pattach, int substate)
         TN *ptn = pattach->pjt->ptn;
         if (ptn != 0) {
             if (ptn == pattach->ptn)
-                func_00140C88((struct JTVIEW *)pattach->pjt, 0);
+                SetJtOverrideTn((struct JTVIEW *)pattach->pjt, 0);
             else if (ptn == *(TN **)pattach->imember)
-                func_00140C88((struct JTVIEW *)pattach->pjt, 0);
+                SetJtOverrideTn((struct JTVIEW *)pattach->pjt, 0);
         }
         pattach->pjt->field_0x1038 = -1;
         pattach->kind = -1;
@@ -339,47 +407,7 @@ extern "C" void SetAttachSubstate(ATTACH *pattach, int substate)
         switch (pattach->kind) {
         case 0:
             paseg = pattach->apasegBlendA[0];
-            if (pattach->pjt->ptn == 0) {
-                if (FIsBasicDerivedFrom(pattach->ptarget, 0xC) != 0) {
-                    LO *plo = pattach->ptarget;
-                    TN *ptn = *(TN **)((char *)plo + 0x190);
-                    if (ptn != 0) {
-                        func_00140C88((struct JTVIEW *)pattach->pjt, ptn);
-                    } else {
-                        ResetJtDynamicTunnel__FP2JT(pattach);
-                        pattach->ptn->pcrv = (CRV *)plo;
-                        func_00140C88((struct JTVIEW *)pattach->pjt, pattach->ptn);
-                    }
-                } else if (FIsBasicDerivedFrom(pattach->ptarget, 0x22) != 0) {
-                    LO *plo = pattach->ptarget;
-                    TN *ptn = *(TN **)((char *)plo + 0xE0);
-                    if (ptn != 0) {
-                        func_00140C88((struct JTVIEW *)pattach->pjt, ptn);
-                    } else {
-                        ResetJtDynamicTunnel__FP2JT(pattach);
-                        pattach->ptn->fFakeCylinder = 1;
-                        TN *ptnFake = pattach->ptn;
-                        ptnFake->posFake = ConvertAloPos(0, pattach->ptn, PosLoWorld(plo));
-                        pattach->ptn->sRadFake = *(float *)((char *)plo + 0x10C);
-                        func_00140C88((struct JTVIEW *)pattach->pjt, pattach->ptn);
-                    }
-                } else if (FIsBasicDerivedFrom(pattach->ptarget, 0x26) != 0) {
-                    LO *plo = pattach->ptarget;
-                    TN *ptn = *(TN **)((char *)plo + 0xE0);
-                    if (ptn != 0) {
-                        func_00140C88((struct JTVIEW *)pattach->pjt, ptn);
-                    } else {
-                        ResetJtDynamicTunnel__FP2JT(pattach);
-                        MATRIX4 *pmat = PmatLoWorld(plo);
-                        QW dir = D_002BF650;
-                        dir = TransformVectorRowsFirst(dir, pmat->row[0], pmat->row[1], pmat->row[2]);
-                        StoreLaneXWord((float *)pattach->ptn->pstep + 4, dir);
-                        ((float *)pattach->ptn->pstep)[8] = LaneYInGeneralRegister(dir);
-                        ((float *)pattach->ptn->pstep)[12] = LaneZInGeneralRegister(dir);
-                        func_00140C88((struct JTVIEW *)pattach->pjt, pattach->ptn);
-                    }
-                }
-            }
+            SetAttachTunnel(pattach);
             break;
         case 0xD:
             paseg = pattach->apasegBlendA[0];
@@ -449,12 +477,6 @@ extern "C" void SetAttachSubstate(ATTACH *pattach, int substate)
     pattach->field_0x0C = substate;
     pattach->tSubstate = g_2dded0.t;
     if (substate != -1) {
-        RetractAsegaHandle((ASEGA **)&pattach->pjt->field_0x1030);
-        RetractSmaRef((SMA **)&pattach->pjt->field_0x1034);
-        ApplyAsegToHandle(paseg, (ALO *)pattach->pjt, t, svt, grfapl, (ASEGA **)&pattach->pjt->field_0x1030);
-        func_001F1448(psm, (ALO *)pattach->pjt, -1, grfapl, (SMA **)&pattach->pjt->field_0x1034);
-        pattach->pjt->Slot90();
-        if (FIsBasicDerivedFrom((LO *)pattach->pjt, CID_SLY) != 0)
-            SetJtLookats((struct SLYVIEW *)pattach->pjt, grfLookats);
+        ApplyAttachAnimation(pattach, paseg, psm, t, svt, grfapl, grfLookats);
     }
 }

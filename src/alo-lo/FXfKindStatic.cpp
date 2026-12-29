@@ -1,4 +1,4 @@
-int FXfKindStatic(int kind)
+extern "C" int FXfKindStatic(int kind)
 {
     switch (kind) {
     case 0: return 1;

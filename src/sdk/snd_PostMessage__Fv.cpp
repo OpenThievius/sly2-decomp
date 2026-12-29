@@ -1,9 +1,9 @@
 extern "C" {
 int snd_FlushSoundCommands(void);
-extern int *D_002C4660[];
-extern int D_002C4680;
+extern int *g_apSndCommandBuffer[];
+extern int g_iSndBatch;
 void snd_PostMessage__Fv(void) {
-    int *counter = D_002C4660[D_002C4680];
+    int *counter = g_apSndCommandBuffer[g_iSndBatch];
     *counter += 1;
     snd_FlushSoundCommands();
 }

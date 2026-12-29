@@ -1,7 +1,8 @@
 #include "m2c_macros.h"
 
-s32 PcgtPointInCgQuick(s32);                        /* extern */
+void *PcgtPointInCgQuick(void *, QW, s32);
 
-s32 FPosInPathzone(s32 arg0) {
-    return PcgtPointInCgQuick(arg0 + 0xE0) != 0;
+/* fAnyLeaf goes to PcgtPointInCgQuick: nonzero takes any leaf region of the grid, zero only those marked 0x4000 */
+s32 FPosInPathzone(void *ppathzone, QW pos, s32 fAnyLeaf) {
+    return PcgtPointInCgQuick((char *)ppathzone + 0xE0, pos, fAnyLeaf) != 0;
 }

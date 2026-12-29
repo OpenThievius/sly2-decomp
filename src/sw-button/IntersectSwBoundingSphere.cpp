@@ -19,7 +19,7 @@ void IntersectSwBoundingSphere(SW *psw, QW posCenter, int (*pfnFilter)(void *, G
     req.cb = MAX_GEOMS_FOUND * sizeof(GEOM *);
     req.cbAlign = 0x10;
     GEOM **apgeom = (GEOM **)AllocateBackMemory(&req);
-    func_00133E30(psw);
+    RecalcSwOxa(psw);
     UpdateSwAaox__FP2SW(psw);
     for (OXA *poxa = (OXA *)psw->dlOxaWorld.head; poxa != 0; poxa = (OXA *)poxa->dleWorld.next) {
         float sRadiusNode = poxa->sRadius;

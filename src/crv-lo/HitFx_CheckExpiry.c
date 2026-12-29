@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "hitfx.h"
 #include "clock.h"
+struct HITFX;
 
-void HitFx_Remove(struct HITFX *pfx);
+void HitFx_Remove(struct HITFX *phitfx);
 
 void HitFx_CheckExpiry(struct HITFX *pfx)
 {

@@ -2,12 +2,12 @@
 #include "sly2.h"
 #include "blip.h"
 #include "factory.h"
+#include "slotheaps.h"
 extern char D_002CB5D8; /* BLIPG's vtable: game data, so it is stored as a pointer */
 
 #define CLASS_ID_BLIPG 0x1C
 extern "C" {
 struct SLOTHEAP;
-char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
 struct SL;
 struct SW;
 SL *PdlFromSwCid(SW *psw, s32 cid);
@@ -16,7 +16,7 @@ void AppendSlEntry(SL *psl, void *pv);
 }
 
 /* Takes a cleared particle system from its slot heap, puts it on its class's list and initializes it; 0 when no slot is free. */
-BLIPG *AcquireParticleSystem(SW *world)
+extern "C" BLIPG *AcquireParticleSystem(SW *world)
 {
     if (world->slotheapBlipg.pslotFree == 0) {
         if (world->slotheapBlipg.pblockCur != 0)

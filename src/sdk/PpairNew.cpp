@@ -1,31 +1,31 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "slotheaps.h"
 #include "sly2.h"
 #include "sw.h"
 #include "pairnode.h"
-extern SW B_003DD490;
+#include "timedcall.h"
+extern SW g_sw;
 extern "C" {
-char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
-void FreeSlotheapPv(SLOTHEAP *, void *);
-void CGc_Collect(void *);
-void *func_002550A0(void *);
-extern SLOTHEAP B_004520A8;
-extern void *B_00452098[];
-extern unsigned B_002DD284;
+struct Gc;
+void CGc_Collect(Gc *gc);
+void *LinkNewPairNode(void *);
+extern void *g_apchunkPair[];
+extern unsigned g_cchunkPair;
 extern char g_2dd598;
-void *PpairNew(void)
+CPair *PpairNew(void)
 {
-    if (!B_004520A8.pslotFree) {
-        if (!B_003DD490.fRootFrame || B_002DD284 >= 4) CGc_Collect(&g_2dd598);
-        if (!B_004520A8.pslotFree) {
-            void *chunk = PvAllocSlotheapImpl(&B_004520A8);
-            if (B_002DD284) FreeSlotheapPv(&B_004520A8, chunk);
-            B_00452098[B_002DD284++] = chunk;
+    if (!g_slotheapPair.pslotFree) {
+        if (!g_sw.fRootFrame || g_cchunkPair >= 4) CGc_Collect((Gc *)&g_2dd598);
+        if (!g_slotheapPair.pslotFree) {
+            void *chunk = PvAllocSlotheapImpl(&g_slotheapPair);
+            if (g_cchunkPair) FreeSlotheapPv(&g_slotheapPair, chunk);
+            g_apchunkPair[g_cchunkPair++] = chunk;
         }
     }
-    PAIRNODE *p = (PAIRNODE *)PvAllocSlotheapImpl(&B_004520A8);
-    func_002550A0(p);
+    PAIRNODE *p = (PAIRNODE *)PvAllocSlotheapImpl(&g_slotheapPair);
+    LinkNewPairNode(p);
     p->field_0x8 = -1;
     p->field_0x10 = 0;
-    return p;
+    return (CPair *)p;
 }
 }

@@ -2,7 +2,7 @@
 // Retail 0X187150-0X188488: one source file, its end from the constructor list (config/us/whole_files.tsv).
 // The controller: its connection state machine, the reading of its buttons and sticks, and the repeating menu steps.
 // Mode, step and button names: source:sly1-decomp pad_input.
-#include "splicesizes.h"
+#include "nodeheaps.h"
 #include "types.h"
 #include "include_asm.h"
 #include "joy.h"
@@ -12,6 +12,10 @@
 #include "sly2.h"
 #include "clq.h"
 #include "sdk_api.h"
+#include "gmath.h"
+struct JOBMGR;
+struct SW;
+struct PO;
 
 #define STATIC_INIT_PRIORITY 0xFFFF // the priority g++ gives static constructors without one
 
@@ -112,10 +116,10 @@ extern "C" void TriggerRumbleRumk__FP6RUMBLE4RUMKf(RUMBLE *, s32, f32);
 void CopyAb(void *, void *, unsigned int);
 extern "C" void ReadAnalogStick(JOY *, u8, u8, f32 *, f32 *, f32 *, u8 *, u8 *, s32 *, LM *);
 extern "C" void AdvanceButtonCodes(CODELIST *codes, JOY *joy, unsigned short previousButtons);
-extern "C" s32 PpoSwFocusBase(void *);
-extern "C" void bevy_camera_follow_activity(void *, s32, s32);
+extern "C" PO *PpoSwFocusBase(SW *psw);
+extern "C" void bevy_camera_follow_activity(JOBMGR *mgr, int event, void *arg);
 
-extern "C" CODELIST D_002DDEC0;
+extern "C" CODELIST g_codelist;
 extern "C" char D_003DD490[];
 // the record bevy_camera_follow_activity keeps (AddGuardSgs passes it too): its first word is the time of the last follow
 struct CAMFOLLOW {
@@ -302,15 +306,6 @@ extern "C" void SetPadConnectionState(JOY *joy, s32 mode, s32 step) {
 /* the four directions a stick's limits are kept for, as x and y */
 extern float D_FLT_002BE950[4][2];
 
-static inline float Clamp(float value, float low, float high)
-{
-    if (value < low)
-        return low;
-    if (high < value)
-        return high;
-    return value;
-}
-
 /* A stick's two bytes as a deflection: its x and y on the unit circle times how far it is pushed (*magnitudeOut, 0 to 1), measured against the
    largest deflection seen in each of four directions (reaches, widened here), past a dead zone. The stick counts as centered until a
    read after the first finds it moved or out of the middle (*active) */
@@ -349,7 +344,7 @@ extern "C" void ReadAnalogStick(JOY *joy, u8 rawX, u8 rawY, float *xOut, float *
             furthest = response;
     }
 
-    response = Clamp((furthest - STICK_DEAD_ZONE) * 2.0f, 0.0f, 1.0f);
+    response = GLimit((furthest - STICK_DEAD_ZONE) * 2.0f, 0.0f, 1.0f);
     *magnitudeOut = response;
     length = Sqrt(x * x + y * y);
     if (length > STICK_SHORTEST_LENGTH) {
@@ -398,7 +393,7 @@ extern "C" s32 PollPadInput(JOY *self)
             self->xStick = self->yStick = self->uStickLeft = 0.0f;
             self->xStickRight = self->yStickRight = self->uStickRight = 0.0f;
         }
-        if (B_002DDF40.ccpr == 0 || B_002DDF40.acpr[0].pcplcy != &B_002DDF40.cpman) {
+        if (g_cm.ccpr == 0 || g_cm.acpr[0].pcplcy != &g_cm.cpman) {
             if ((self->grfbtnLatest & PAD_BUTTONS_DPAD) != 0) {
                 self->xStick = self->yStick = self->uStickLeft = 0.0f;
                 if ((self->grfbtnLatest & PAD_BUTTON_LEFT) != 0) {
@@ -422,13 +417,13 @@ extern "C" s32 PollPadInput(JOY *self)
         self->dyStickLeft = (self->yStick - previousY) / g_2dded0.dtReal;
         self->dxStickRight = (self->xStickRight - previousRightX) / g_2dded0.dtReal;
         self->dyStickRight = (self->yStickRight - previousRightY) / g_2dded0.dtReal;
-        AdvanceButtonCodes(&D_002DDEC0, self, previousButtons & PAD_BUTTONS_ALL);
+        AdvanceButtonCodes(&g_codelist, self, previousButtons & PAD_BUTTONS_ALL);
         self->tRead = g_2dded0.tReal;
         if (self->grfbtnLatest != 0 || self->uStickLeft != 0.0f || self->uStickRight != 0.0f) {
             self->tInput = g_2dded0.tReal;
             self->dtIdle = 0;
             if (g_2dded0.tReal - D_002DEB30.tLast > CAMERA_ACTIVITY_INTERVAL) {
-                bevy_camera_follow_activity(&D_002DEB30, CAMERA_ACTIVITY_INPUT, PpoSwFocusBase(D_003DD490));
+                bevy_camera_follow_activity((JOBMGR *)&D_002DEB30, CAMERA_ACTIVITY_INPUT, PpoSwFocusBase((SW *)D_003DD490));
                 D_002DEB30.tLast = g_2dded0.tReal;
             }
         } else {
@@ -519,7 +514,7 @@ extern "C" s32 UpdateJoyNavX(JOY *self)
         if (stillHeld == 0) {
             self->dirNavX = 0;
         } else if (self->tNavX <= g_2dded0.tReal) {
-            float interval = Clamp(2.0f * self->dtNavX * (1.0f / 3.0f), STEP_SHORTEST_INTERVAL, STEP_LONGEST_INTERVAL);
+            float interval = GLimit(2.0f * self->dtNavX * (1.0f / 3.0f), STEP_SHORTEST_INTERVAL, STEP_LONGEST_INTERVAL);
             self->dtNavX = interval;
             self->tNavX = g_2dded0.tReal + interval;
         } else {
@@ -569,7 +564,7 @@ extern "C" s32 UpdateJoyNavY(JOY *self)
         if (stillHeld == 0) {
             self->dirNavY = 0;
         } else if (self->tNavY <= g_2dded0.tReal) {
-            float interval = Clamp(2.0f * self->dtNavY * (1.0f / 3.0f), STEP_SHORTEST_INTERVAL, STEP_LONGEST_INTERVAL);
+            float interval = GLimit(2.0f * self->dtNavY * (1.0f / 3.0f), STEP_SHORTEST_INTERVAL, STEP_LONGEST_INTERVAL);
             self->dtNavY = interval;
             self->tNavY = g_2dded0.tReal + interval;
         } else {
@@ -581,47 +576,15 @@ extern "C" s32 UpdateJoyNavY(JOY *self)
 
 INCLUDE_ASM(0X188328);
 
-struct SLOTHEAP;
 extern "C" {
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
-extern s32 B_002DD2E0;
-extern s32 B_002DD2E4;
-extern s32 B_002DD2E8;
-extern s32 B_002DD2EC;
-extern s32 B_002DD2F0;
-extern s32 B_002DD2F4;
-extern SLOTHEAP B_004520A8;
-extern SLOTHEAP B_004520D0;
-extern SLOTHEAP B_004520F8;
-extern SLOTHEAP B_00452120;
-extern SLOTHEAP B_00452148;
-extern SLOTHEAP B_00452170;
-
 // The module's static initializer: the first module to run creates the shared node heaps.
 void func_00188330(s32 initialize, s32 priority) {
     if ((priority == STATIC_INIT_PRIORITY) && (initialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
-        }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
-        }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
-        }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
-        }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
-        }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
-        }
+        UseNodeSlotheaps();
     }
 }
 }
 
-extern "C" void func_00188468(void) {
+extern "C" void StaticCtor_00188468(void) {
     func_00188330(1, STATIC_INIT_PRIORITY);
 }

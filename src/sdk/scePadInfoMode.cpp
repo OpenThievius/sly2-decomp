@@ -13,11 +13,11 @@ struct PadReport {
     unsigned char field71;
     unsigned char status;
 };
-extern PADPORT B_004505D0[];
+extern PADPORT g_apadport[];
 PadReport *func_00243270(int port, int slot);
 int scePadInfoMode(int port, int slot, int term, int index) {
     PadReport *report;
-    if (B_004505D0[port].slot[slot].opened == 0) {
+    if (g_apadport[port].slot[slot].opened == 0) {
         return 0;
     }
     report = func_00243270(port, slot);

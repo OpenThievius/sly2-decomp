@@ -8,7 +8,7 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-extern DMACHANNEL *B_002DE590; /* channel 0 */
+extern DMACHANNEL *g_pdmachanVif0; /* channel 0 */
 extern DMACHANNEL *g_2de594;   /* channel 1: the VIF */
 extern DMACHANNEL *g_2de598;   /* channel 2: the GIF */
 extern DMACHANNEL *g_2de59c;   /* channel 8 */

@@ -3,16 +3,16 @@
 #include "stepguard.h"
 #include "goals.h"
 #include "dl.h"
-extern SW B_003DD490;
+extern SW g_sw;
+extern "C" void AppendDlEntry(DL *pdl, void *pv);
 extern "C" {
-void AppendDlEntry(DL *, void *);
 struct SO;
-void func_001F3EA8(SO *self);
+void AddSoHierarchy(SO *self);
 extern f32 RO_002A8868;
 
 void AddStepguardHierarchy(STEPGUARD *pguard) {
-    func_001F3EA8(pguard);
-    AppendDlEntry(&B_003DD490.dlStepguard, pguard);
+    AddSoHierarchy(pguard);
+    AppendDlEntry(&g_sw.dlStepguard, pguard);
     pguard->field_0xFF8 = RO_002A8868;
 }
 

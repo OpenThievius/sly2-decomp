@@ -73,11 +73,9 @@ def table():
             'The same goes for the data no C global can '
             'define (`config/us/original_data.tsv`: the IOP modules, the VU microprograms and the machine code the SDK copies into kernel memory): '
             'it is left out of the data totals and counted in that column. '
-            'Functions with MMI instructions '
-            'stay in the totals as unmatched until the shared helpers rule on them, and so do the SDK functions that use `$gp` as an ordinary '
-            'register (kind `gp`) until a ruling on them. Compiled C that needs a shared inline-assembly helper for an '
-            'instruction GCC cannot emit (`config/us/inline_functions.tsv`, [docs/build/inline-asm-helpers.md](docs/build/inline-asm-helpers.md)) '
-            'is work to do; the last column counts those not matched yet.')
+            'Compiled C that needs a shared inline-assembly helper for an instruction GCC cannot emit (`config/us/inline_functions.tsv`, '
+            '[docs/build/inline-asm-helpers.md](docs/build/inline-asm-helpers.md)) is counted like any other C; the last column counts '
+            'those not matched yet.')
     helpers = scheduling_helper_sources()
     if helpers:
         note += (' %d of the matched sources use a scheduling helper (an empty fence or barrier, a pilot of 2026-11-30, closed at two sources, '

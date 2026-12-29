@@ -14,35 +14,35 @@ struct SndStartCommand {
     SndReturnBuffer *returns;
     unsigned int flags;
 };
-int func_002325E0(int command, int size, void *payload);
+int snd_SendIOPCommandAndWait(int command, int size, void *payload);
 int sceSifBindRpc(SifRpcClient *client, int serverId, int mode);
 void sceSifInitRpc(int mode);
-extern SifRpcClient B_00443800;
-extern int B_00443B80[];
-extern int B_00444B80[];
-extern SndCall B_00445B80[];
-extern SndCall B_00446B80[];
-extern int B_00447B80[];
-extern int B_00447FC0[];
+extern SifRpcClient g_clientdataSnd;
+extern int g_abSndCommands0[];
+extern int g_abSndCommands1[];
+extern SndCall g_asndcall0[];
+extern SndCall g_asndcall1[];
+extern int g_anSndReturns0[];
+extern int g_anSndReturns1[];
 extern SndReturnBuffer B_00448400;
-extern SifRpcClient B_00448440;
-extern unsigned int B_00448480;
-extern int *D_002C4660[];
-extern int D_002C4668[];
-extern SndCall *D_002C4670[];
-extern int *D_002C4678[];
+extern SifRpcClient g_clientdataSndLoader;
+extern unsigned int g_idSndBankLoad;
+extern int *g_apSndCommandBuffer[];
+extern int g_acbSndCommandFree[];
+extern SndCall *g_apSndCallTable[];
+extern int *g_apSndReturnBuffer[];
 extern int D_002C4688;
-extern SndCall D_002C4690;
+extern SndCall g_sndcallPending;
 extern int D_002C46B8;
 
 void snd_StartSoundSystem(unsigned int flags) {
     SndStartCommand command;
-    D_002C4660[0] = B_00443B80;
-    D_002C4660[1] = B_00444B80;
-    D_002C4678[0] = B_00447B80;
-    D_002C4678[1] = B_00447FC0;
-    D_002C4670[0] = B_00445B80;
-    D_002C4670[1] = B_00446B80;
+    g_apSndCommandBuffer[0] = g_abSndCommands0;
+    g_apSndCommandBuffer[1] = g_abSndCommands1;
+    g_apSndReturnBuffer[0] = g_anSndReturns0;
+    g_apSndReturnBuffer[1] = g_anSndReturns1;
+    g_apSndCallTable[0] = g_asndcall0;
+    g_apSndCallTable[1] = g_asndcall1;
     if (flags & 2) {
         D_002C46B8 = 1;
     } else {
@@ -50,41 +50,41 @@ void snd_StartSoundSystem(unsigned int flags) {
     }
     sceSifInitRpc(0);
     for (;;) {
-        if (sceSifBindRpc(&B_00443800, 0x123456, 0) < 0) {
+        if (sceSifBindRpc(&g_clientdataSnd, 0x123456, 0) < 0) {
             printf("error: sceSifBindRpc in %s, at line %d\n", "c:\\vss\\p3/989snd.cpp", 181);
             for (;;) {
             }
         }
         for (int delay = 0x270F; delay != -1; delay--) {
         }
-        if (B_00443800.field_0x24 != 0) {
+        if (g_clientdataSnd.field_0x24 != 0) {
             break;
         }
     }
     D_002C4688 = 0;
-    D_002C4690.function = 0;
-    D_002C4690.argument = 0;
-    B_00448480 = 0;
+    g_sndcallPending.function = 0;
+    g_sndcallPending.argument = 0;
+    g_idSndBankLoad = 0;
     for (;;) {
-        if (sceSifBindRpc(&B_00448440, 0x123457, 0) < 0) {
+        if (sceSifBindRpc(&g_clientdataSndLoader, 0x123457, 0) < 0) {
             printf("error: sceSifBindRpc in %s, at line %d\n", "c:\\vss\\p3/989snd.cpp", 202);
             for (;;) {
             }
         }
         for (int delay = 0x270F; delay != -1; delay--) {
         }
-        if (B_00448440.field_0x24 != 0) {
+        if (g_clientdataSndLoader.field_0x24 != 0) {
             break;
         }
     }
     B_00448400.field0 = 0;
     B_00448400.field10 = 0;
-    D_002C4668[0] = 0xFFC;
-    D_002C4668[1] = 0xFFC;
-    B_00443B80[0] = 0;
-    B_00444B80[0] = 0;
+    g_acbSndCommandFree[0] = 0xFFC;
+    g_acbSndCommandFree[1] = 0xFFC;
+    g_abSndCommands0[0] = 0;
+    g_abSndCommands1[0] = 0;
     command.returns = &B_00448400;
     command.flags = flags;
-    func_002325E0(0, 8, &command);
+    snd_SendIOPCommandAndWait(0, 8, &command);
 }
 }

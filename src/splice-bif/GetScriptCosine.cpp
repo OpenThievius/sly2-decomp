@@ -4,7 +4,7 @@
 struct CFrame;
 
 // Script built-in: the cosine of an angle in radians.
-CRef GetScriptCosine(int count, CRef *arguments, CFrame *frame)
+extern "C" CRef GetScriptCosine(int count, CRef *arguments, CFrame *frame)
 {
     return CallScriptMathFunction(arguments, SCRIPT_MATH_COSINE);
 }

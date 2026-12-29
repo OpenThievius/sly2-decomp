@@ -6,4 +6,4 @@ extern "C" void CbWrite__15CQueueOutputIpuiPv();
 extern "C" void FAsyncDrain__15CQueueOutputIpu();
 
 // data-ok: retail's bytes at 0X2D4220
-void *D_002D4220[8] = {0, 0, 0, (void *)CbWrite__15CQueueOutputIpuiPv, 0, (void *)FAsyncDrain__15CQueueOutputIpu, 0, 0};
+void *g_vtableQueueOutputIpu[8] = {0, 0, 0, (void *)CbWrite__15CQueueOutputIpuiPv, 0, (void *)FAsyncDrain__15CQueueOutputIpu, 0, 0};

@@ -2,7 +2,7 @@
 // Retail 0X1AE150-0X1AE7D0: one source file, its end from the constructor list (config/us/whole_files.tsv).
 // The heap: one stretch of memory from the end of the program to the end of RAM, taken from its front (memory that stays until
 // FreeSw) and from its back (a stack of marks); then the two memory copies.
-#include "splicesizes.h"
+#include "nodeheaps.h"
 #include "m2c_macros.h"
 #include "types.h"
 #include "alloc.h"
@@ -15,8 +15,8 @@ extern char *g_2f6384; /* the front: the end of what is allocated from it */
 extern char *g_2f6388; /* the back: the start of what is allocated from it */
 
 /* The bytes free between the front and the back. */
-s32 GetFreeHeapBytes(int) {
-    return (s32)(g_2f6388 - g_2f6384);
+u32 GetFreeHeapBytes(int) {
+    return (u32)(g_2f6388 - g_2f6384);
 }
 }
 
@@ -24,7 +24,7 @@ extern "C" void InitCritSect__FP8CRITSECT(void *);
 
 extern "C" char *B_002F638C;
 
-extern "C" int B_002F6390; /* the lock held while the stack is in use */
+extern "C" int g_critsectBackMemory; /* the lock held while the stack is in use */
 
 extern "C" char D_0047220F; /* the end of the program, rounded up by 15 */
 
@@ -42,7 +42,7 @@ extern "C" void InitHeap(void) {
     g_2f6380 = g_2f6384_1AE168 = base;
     g_2f6388_1AE168 = B_002F638C = EE_MEMORY_END;
     g_2f639c = -1;
-    InitCritSect__FP8CRITSECT(&B_002F6390);
+    InitCritSect__FP8CRITSECT(&g_critsectBackMemory);
 }
 
 extern "C" {
@@ -130,30 +130,30 @@ extern "C" void *AllocateZeroedBackMemory(ALLOCREQ *request) {
 
 extern "C" void EnterCritSect__FP8CRITSECT(s32 *);
 
-extern "C" s32 B_002F6390_1AE3D8;
+extern "C" s32 g_critsectBackMemory_1AE3D8;
 
-extern "C" char *B_002F63A0[]; /* the marks: the back at each depth */
+extern "C" char *g_apbBackMemoryMark[]; /* the marks: the back at each depth */
 
 extern "C" s32 g_2f639c_1AE3D8;
 
 /* Marks the back, and keeps other threads off it. */
 extern "C" void PushBackMemoryMark(void) {
-    EnterCritSect__FP8CRITSECT(&B_002F6390_1AE3D8);
+    EnterCritSect__FP8CRITSECT(&g_critsectBackMemory_1AE3D8);
     s32 depth = g_2f639c_1AE3D8 + 1;
     g_2f639c_1AE3D8 = depth;
-    B_002F63A0[depth] = g_2f6388;
+    g_apbBackMemoryMark[depth] = g_2f6388;
 }
 
 extern "C" void LeaveCritSect__FP8CRITSECT(void *);
 
-extern "C" char *B_002F63A0_1AE428[];
+extern "C" char *g_apbBackMemoryMark_1AE428[];
 
 extern "C" char *g_2f6388_1AE428;
 
 /* Gives back what was taken from the back since the last mark. */
 extern "C" void PopBackMemoryMark(void) {
-    g_2f6388_1AE428 = B_002F63A0_1AE428[g_2f639c--];
-    LeaveCritSect__FP8CRITSECT(&B_002F6390);
+    g_2f6388_1AE428 = g_apbBackMemoryMark_1AE428[g_2f639c--];
+    LeaveCritSect__FP8CRITSECT(&g_critsectBackMemory);
 }
 
 extern "C" {
@@ -193,7 +193,7 @@ void free(void) {
 
 void *AllocateZeroedFrontMemory_1AE4F8(ALLOCREQ *request);
 
-void *__builtin_new(unsigned size)
+extern "C" void *__builtin_new(unsigned size)
 {
     ALLOCREQ request;
     request.cb = size;
@@ -203,7 +203,7 @@ void *__builtin_new(unsigned size)
 
 extern "C" {
 /* Memory from operator new stays until FreeSw. */
-void __builtin_delete(void) {
+void __builtin_delete(void *pv) {
 }
 }
 
@@ -275,53 +275,11 @@ void CopyAb__FPvT0Ui(void *destination, void *source, unsigned int byteCount)
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
-
-extern s32 B_002DD2E0;
-
-extern s32 B_002DD2E4;
-
-extern s32 B_002DD2E8;
-
-extern s32 B_002DD2EC;
-
-extern s32 B_002DD2F0;
-
-extern s32 B_002DD2F4;
-
-extern s32 B_004520A8;
-
-extern s32 B_004520D0;
-
-extern s32 B_004520F8;
-
-extern s32 B_00452120;
-
-extern s32 B_00452148;
-
-extern s32 B_00452170;
 
 /* The static initializer: counts this file in as a user of each script node heap; the first user creates the heap. */
 void StaticInitSlotheaps_1ae678(s32 initialize, s32 priority) {
     if ((priority == STATIC_INIT_PRIORITY) && (initialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
-        }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
-        }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
-        }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
-        }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
-        }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
-        }
+        UseNodeSlotheaps();
     }
 }
 }

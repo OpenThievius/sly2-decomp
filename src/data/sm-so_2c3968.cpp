@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Typed by hand (make_data_files.py keeps this file).
-// Read by func_001F1748 (sm-so): records of 0x3C bytes picked by episode (index * 0x3C): a count range (NRandInRange),
+// Read by StaticCtor_001f1748 (sm-so): records of 0x3C bytes picked by episode (index * 0x3C): a count range (NRandInRange),
 // a chance compared with GRandInRange, then six {weight, value} pairs whose weights a random roll walks. Which of the two
 // tables depends on FIsBasicDerivedFrom(object, 0x3A). The words after the nine records stay assembly.
 #include "types.h"
@@ -17,7 +17,7 @@ typedef struct WEIGHTEDRECORD {
     WEIGHTEDENTRY entries[6];
 } WEIGHTEDRECORD;
 
-// data-ok: typed from func_001F1748
+// data-ok: typed from StaticCtor_001f1748
 WEIGHTEDRECORD D_002C3968[9] = {
     {0, 0, 0.0f, {{0, -1}, {0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0}}},
     {6, 12, 0.4f, {{30, 1116}, {30, 1115}, {15, 1122}, {15, 1121}, {5, 1119}, {5, 1118}}},

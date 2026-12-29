@@ -2,18 +2,19 @@
 #include "goals.h"
 #include "stepguard.h"
 #include "sw.h"
+#include "types.h"
 struct CAMERAFOLLOW;
 struct DIFFICULTY;
-extern SW B_003DD490;
-extern CAMERAFOLLOW B_002DEB30;
-extern DIFFICULTY B_002DE578;
+extern SW g_sw;
+extern CAMERAFOLLOW g_jobmgr;
+extern DIFFICULTY g_difficulty;
 extern "C" {
-int func_001F78A0(unsigned mask);
+int ItakFromGrftak(unsigned mask);
 void GoalHit_Activate(GOALHIT *pgoal);
 PO *PpoSwFocusBase(SW *psw);
 void bevy_camera_follow_activity(void *mgr, int event, void *arg);
 QW ConvertAloPos(LO *ploFrom, LO *ploTo, QW pos);
-void OnDifficultyBreak(DIFFICULTY *pdifficulty, QW pos, int cprize, int dPrize, void *plo);
+void OnDifficultyBreak(DIFFICULTY *pdiff, QW pos, int cprize, int dPrize, SO *pso);
 struct SO;
 void RecalcSwOxfFilterForObject(SW *world, SO *object);
 void ResetSensorStates(SENSOR *psensor);
@@ -27,16 +28,16 @@ static inline void GetGuardPrizePos(STEPGUARD *pguard, QW *ppos)
 
 extern "C" void GoalKnockDown_Activate(GOALHIT *pgoal)
 {
-    pgoal->panimref = &GOAL_GUARD(pgoal)->aarefC[func_001F78A0(pgoal->args.grfHit)];
+    pgoal->panimref = &GOAL_GUARD(pgoal)->aarefC[ItakFromGrftak(pgoal->args.grfHit)];
     if (pgoal->panimref->kind == -1)
         pgoal->panimref = 0;
     GoalHit_Activate(pgoal);
     if (GOAL_GUARD(pgoal)->field_0x330 == 0) {
         GOAL_GUARD(pgoal)->field_0x330 = 1;
-        if (pgoal->args.arg == PpoSwFocusBase(&B_003DD490))
-            bevy_camera_follow_activity(&B_002DEB30, 0x18, pgoal->pstep);
+        if (pgoal->args.arg == PpoSwFocusBase(&g_sw))
+            bevy_camera_follow_activity(&g_jobmgr, 0x18, pgoal->pstep);
         else
-            bevy_camera_follow_activity(&B_002DEB30, 0x17, pgoal->pstep);
+            bevy_camera_follow_activity(&g_jobmgr, 0x17, pgoal->pstep);
         int cprize;
         if (GOAL_GUARD(pgoal)->cprize >= 0) {
             cprize = GOAL_GUARD(pgoal)->cprize;
@@ -52,8 +53,8 @@ extern "C" void GoalKnockDown_Activate(GOALHIT *pgoal)
         QW posPrize;
         GetGuardPrizePos(GOAL_GUARD(pgoal), &posPrize);
         QW posWorld = ConvertAloPos(pgoal->pstep, 0, posPrize);
-        OnDifficultyBreak(&B_002DE578, posWorld, cprize, GOAL_GUARD(pgoal)->dPrize, pgoal->pstep);
-        RecalcSwOxfFilterForObject(&B_003DD490, pgoal->pstep);
+        OnDifficultyBreak(&g_difficulty, posWorld, cprize, GOAL_GUARD(pgoal)->dPrize, pgoal->pstep);
+        RecalcSwOxfFilterForObject(&g_sw, pgoal->pstep);
         ResetSensorStates(GOAL_GUARD(pgoal)->psensor);
     }
 }

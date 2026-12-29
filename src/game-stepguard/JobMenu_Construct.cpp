@@ -6,12 +6,12 @@ struct MenuVtable;
 
 MENUVIEW *Menu_Construct(MENUVIEW *);
 void JobMenu_InitPage(MENUVIEW *);
-extern struct MenuVtable D_002D8468;
+extern struct MenuVtable g_vtableJobMenu;
 
 MENUVIEW *JobMenu_Construct(MENUVIEW *menu) {
     Menu_Construct(menu);
     menu->oid = 0x4E0;
-    menu->vtable = &D_002D8468;
+    menu->vtable = &g_vtableJobMenu;
     JobMenu_InitPage(menu);
     return menu;
 }
@@ -25,11 +25,11 @@ extern "C" {
 MENU *Menu_Construct(MENU *);
 
 void JobMenu_PostLoad(JOBMENU *);
-void JobMenu_Reset(MENU *);
+void JobMenu_Reset(MENU *menu);
 void JobMenu_SetDirection(JOBMENU *, int);
 void JobMenu_InitPage(JOBMENU *);
 }
-void JobMenu_Update(JOBMENU *);
+extern "C" void JobMenu_Update(JOBMENU *);
 
 /* A host's JobMenu: a real class, its vtable emitted by the compiler (src/data holds retail's). */
 struct JobMenuHOST : JOBMENU {

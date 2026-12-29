@@ -6,7 +6,7 @@
    0x28 bytes: the bank act, CreateXfActbank), ACTADJ (kind 5, 0x30 bytes: an adjusted act, CreateXfActadj), ACT9 (kind 9: a vector), ACTVAL
    (kind 8: SetActvalGoal copies its goals to the transform's posGoal and velGoal).
    palo, pxf, priority and xfk are written by PactNewForXf from its arguments: the roles of palo and priority come from the argument
-   order of the Create* callers (uncertain); pxf is certain (GetActvalPositionGoal, func_0012DEF0 read it as the XF); ApplyAseg sets
+   order of the Create* callers (uncertain); pxf is certain (GetActvalPositionGoal, GetActrelGoal read it as the XF); ApplyAseg sets
    xfk to 5 or 7, PactNew kind 9 to 0x14. C and C++. */
 #ifndef SLY2_ACT_H
 #define SLY2_ACT_H
@@ -23,7 +23,7 @@ struct ACT {
     /* 0x04 */ struct ALO *palo; /* PactNewForXf */
     /* 0x08 */ struct XF *pxf; /* PactNewForXf */
     /* 0x0C */ s32 priority;  /* PactNewForXf; ApplyAseg copies ASEG::priorityAct */
-    /* 0x10 */ struct ACT *pactNext; /* the next act on the transform (XF::pactFirst): func_00131B10 walks it; ActivateActadj and ReselectActadj make it an ACTADJ's pactBase */
+    /* 0x10 */ struct ACT *pactNext; /* the next act on the transform (XF::pactFirst): DemoteAsegaXfAct walks it; ActivateActadj and ReselectActadj make it an ACTADJ's pactBase */
     /* 0x14 */ s32 xfk;       /* PactNewForXf; ApplyAseg (5 or 7), PactNew kind 9 (0x14) */
     /* 0x18 */ void *vtable;  /* PactNew sets each kind's own (game data) */
 };
@@ -36,7 +36,7 @@ struct ACTVTENTRY {
 };
 
 /* the position-goal entry (slot 5): the same layout, its function takes the goal position and velocity to fill, either may be
-   null (GetActPositionGoal, retail 0x12D4D8, is the base act's; func_0012D0D8 is ACT1's) */
+   null (GetActPositionGoal is the base act's; GetAct1PositionGoal is ACT1's) */
 struct ACTVTGOALENTRY {
     s16 delta;
     s16 index;
@@ -52,8 +52,7 @@ struct ACTVTCLONEENTRY {
 
 /* the vtable an act points at: slot 1 (entry at 0x08: ActivateActadj calls it), slot 4 (entry at 0x20: SeekAsega and
    RefreshXfActSegment call it without arguments when the clock leaves the transform's range), slot 5 (entry at 0x28: the position
-   goal; readers GetActadjPositionGoal, which forwards its own ppos and pvel, and PredictXfLocal, retail 0x230710, with two stack
-   vectors) */
+   goal; readers GetActadjPositionGoal, which forwards its own ppos and pvel, and PredictXfLocal, with two stack vectors) */
 struct ACTVT {
     u8 unknown_0x0[0x8];
     /* 0x08 */ struct ACTVTENTRY slot1;
@@ -104,16 +103,16 @@ struct ACTASEG {
 struct ACT1 {
     struct ACT act;
     union {
-        s32 field_0x1C;           /* LoadAloFromBrx, PactNew, func_0012DC18 store a mode or value here */
-        struct XF *pxfSource;     /* func_00186610 keeps the transform it mirrors here, func_00186640 puts it back */
+        s32 field_0x1C;           /* LoadAloFromBrx, PactNew, CreateXfAct1 store a mode or value here */
+        struct XF *pxfSource;     /* CloneAct1 keeps the transform it mirrors here, ActivateAct1 puts it back */
     };
-    /* 0x20 */ QW posTarget;       /* LoadAloFromBrx: the dof value at load time; func_0012DC18 sets it; func_0012D088 (slot 4)
-                                      copies it to XF::posGoal, func_0012D0D8 (slot 5) returns it */
+    /* 0x20 */ QW posTarget;       /* LoadAloFromBrx: the dof value at load time; CreateXfAct1 sets it; GetAct1Goal (slot 4)
+                                      copies it to XF::posGoal, GetAct1PositionGoal (slot 5) returns it */
 };
 
-/* the look-at act (vtable D_002CA7E0: slot 2 func_0012D210, slot 4 GetActlaRotationGoal, retail 0x12D220). Within sLookat of its
-   target object it turns the transform toward it, pan and tilt each a quadratic of the angle clamped to a range; farther away
-   it holds posTarget. Member roles from GetActlaRotationGoal's code in retail unless noted */
+/* the look-at act (vtable g_vtableActla: slot 2 func_0012D210, slot 4 GetActlaRotationGoal). Within sLookat of its target object
+   it turns the transform toward it, pan and tilt each a quadratic of the angle clamped to a range; farther away it holds
+   posTarget. Member roles from GetActlaRotationGoal's code unless noted */
 struct ACT2 {
     struct ACT act;
     u8 unknown_0x1C[0x4];
@@ -135,32 +134,32 @@ struct ACT2 {
     u8 unknown_0x78[0x8];
 };
 
-/* the bank act (vtable D_002CA7A0). uBank and dtPredict are named after CreateXfActbank's parameters, which it stores here; LoadAloFromBrx
-   reads both from the stream, func_001F8B58 rewrites them on an existing act */
+/* the bank act (vtable g_vtableActbank). uBank and dtPredict are named after CreateXfActbank's parameters, which it stores here; LoadAloFromBrx
+   reads both from the stream, XfRef_SetGoalBank rewrites them on an existing act */
 struct ACT4 {
     struct ACT act;
     /* 0x1C */ f32 uBank;
     /* 0x20 */ f32 dtPredict;
-    /* 0x24 */ struct XF *pxfBank; /* reader: GetActbankRotationGoal (slot 4, retail 0x12D508) caches here the first transform up
+    /* 0x24 */ struct XF *pxfBank; /* reader: GetActbankRotationGoal (slot 4) caches here the first transform up
                                       the pxfParent chain whose word at 0x94 is 1, and reads its matrices and kind */
 };
 
-/* an adjusted act (kind 5: PactNew allocates 0x30 bytes and sets vtable D_002CA760, whose slots are ActivateActadj, DeactivateActadj,
+/* an adjusted act (kind 5: PactNew allocates 0x30 bytes and sets vtable g_vtableActadj, whose slots are ActivateActadj, DeactivateActadj,
    ReselectActadj, GetActadjGoal and GetActadjPositionGoal): it follows another act on the same transform and moves its goal by offset */
 struct ACTADJ {
     struct ACT act;
     /* 0x1C */ struct ACT *pactBase; /* the act it adjusts: ActivateActadj and ReselectActadj set it from act.pactNext, DeactivateActadj
                                        clears it; GetActadjGoal and GetActadjPositionGoal call its goal slots */
-    /* 0x20 */ QW offset;            /* added to the base act's goal position (GetActadjGoal, GetActadjPositionGoal); SetActadjOffset, retail
-                                       0x12DA30, sets it and moves the transform's goals by the change */
+    /* 0x20 */ QW offset;            /* added to the base act's goal position (GetActadjGoal, GetActadjPositionGoal);
+       SetActadjOffset sets it and moves the transform's goals by the change */
 };
 
-/* an act that follows another one (kind 7: func_0012DD28 makes it, with xfk 0xE when both act on the same transform, else 0xD) */
+/* an act that follows another one (kind 7: CreateXfActref makes it, with xfk 0xE when both act on the same transform, else 0xD) */
 struct ACTREF {
     struct ACT act;
     /* 0x1C */ struct ACT *pactRef;
 };
-/* an act that holds its transform relative to another one (kind 6: func_0012DDB0 creates it, func_0012DEF0 writes the goals) */
+/* an act that holds its transform relative to another one (kind 6: CreateXfActrel creates it, GetActrelGoal writes the goals) */
 struct ACTREL {
     struct ACT act;
     /* 0x1C */ struct XF *pxfTarget;
@@ -179,7 +178,7 @@ struct ACTVAL {
     /* 0x30 */ QW velGoal;         /* SetActvalGoal; the jump code passes it back to SetActvalGoal */
 };
 
-/* CreateXfActbank (retail 0x12DCA0): a new bank act on the transform, inserted in its act list. Callers: FireMissile and func_001F8B58 */
+/* CreateXfActbank: a new bank act on the transform, inserted in its act list. Callers: FireMissile and XfRef_SetGoalBank */
 #ifdef __cplusplus
 extern "C" struct ACT4 *CreateXfActbank(struct ALO *palo, struct XF *pxf, int priority, int xfk, float uBank, float dtPredict);
 #else

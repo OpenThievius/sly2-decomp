@@ -5,7 +5,7 @@
    is g++'s in-charge flag: 2 for an object on the stack, bit 0 frees the memory too. C and C++. */
 #ifndef SLY2_STACKFRAME_H
 #define SLY2_STACKFRAME_H
-/* a frame on the stack (FFindSurfaceAlongUp, func_0017D608, func_001C6DE8) */
+/* a frame on the stack (FFindSurfaceAlongUp, func_0017D608, FTraceDprizeGround) */
 struct CSTACKFRAME {
     unsigned char unknown_0x0[0x10];
 };

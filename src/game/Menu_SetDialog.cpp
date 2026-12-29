@@ -2,7 +2,7 @@
 #include "sly2.h"
 #include "menu.h"
 #define SINGLE_MAX 3.402823466e+38f
-extern "C" float D_002C3254;
+extern "C" float g_dtMenuDialog;
 struct AMB;
 extern "C" AMB *NewEmitter(s32 sfxid);
 struct AMB;
@@ -22,7 +22,7 @@ extern "C" void Menu_SetDialog(MENU *self, int kind, int arg)
         break;
     case MENUDIALOG_Notice:
     default:
-        self->tDialogEnd = g_2dded0.tReal + D_002C3254;
+        self->tDialogEnd = g_2dded0.tReal + g_dtMenuDialog;
         SetEmitterUnpositioned(NewEmitter(MENUSFX_Refuse), 0);
         break;
     }

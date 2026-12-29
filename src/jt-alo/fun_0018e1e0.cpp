@@ -5,7 +5,8 @@
 #include "vu0inline.h"
 #include "ps2inline.h"
 #include "new_204250_api.h"
-extern "C" QW PosLoWorld(void *);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 extern "C" float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
 extern "C" SMP D_002BF418;
 extern "C" float g_2bf414, g_2dded4;
@@ -28,7 +29,7 @@ extern "C" void func_0018E1E0(JT *jt)
     MATRIX3Q scaled;
     MATRIX3Q inverse;
     float velocity;
-    QW target = PosLoWorld(jt->field_0x10DC);
+    QW target = PosLoWorld((LO *)jt->field_0x10DC);
     QW position = PosLoWorld(jt);
     direction.q = VectorSub(target, position);
     float distance = NormalizeOrFallback(&direction.q, &direction.q, &g_2a2da0);

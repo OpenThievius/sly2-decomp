@@ -10,7 +10,7 @@ struct CLoSub1564E8 {
     float field_0x60;
 };
 extern "C" {
-void InitLo(void *);
+extern "C" void InitLo(void *);
 extern float D_002BDCD0;
 extern BYTES8 D_002BDCD8;
 void func_001564E8(CLoSub1564E8 *plo)

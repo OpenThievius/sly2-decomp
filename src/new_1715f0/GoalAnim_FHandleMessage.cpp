@@ -5,52 +5,55 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "vectorquad.h"
+#include "so_api.h"
+#include "types.h"
 /* the guard's vtable, as far as its Slot35 entry */
 struct SLOT35VTABLE { u8 unknown_0x0[0x118]; short delta; short index; void (*fn)(char *, QW); };
-struct GUARDVTABLEVIEW { u8 unknown_0x0[0xC]; SLOT35VTABLE *pvtable; };
+struct SLOT35GUARDVIEW { u8 unknown_0x0[0xC]; SLOT35VTABLE *pvtable; };
+
+struct ASEGA;
 
 /* The data of an animation event message (message 9): who it came from, a float argument and the event id. */
 struct ANIMEVENTMSG {
-    /* 0x0 */ s32 sender;   /* compared with func_00209518's id of the goal's animation */
-    /* 0x4 */ f32 arg;      /* event 0x15E: the time func_00204E38 takes */
+    /* 0x0 */ ASEGA *sender; /* compared with the goal's animation (PasegaFromAnimref) */
+    /* 0x4 */ f32 arg;      /* event 0x15E: the time VelLoFromAsega takes */
     /* 0x8 */ s32 event;    /* the event id */
 };
 extern "C" {
-int func_00209518(ANIMREF *);
+ASEGA *PasegaFromAnimref(ANIMREF *pref);
 struct GUARDHEADING;
-void func_002097C8(struct GUARDHEADING *pheading, struct GOAL *pgoal);
+void HoldGuardHeading(struct GUARDHEADING *pheading, struct GOAL *pgoal);
 struct GUARDHEADING;
-void func_002097D8(struct GUARDHEADING *pheading, struct GOAL *pgoal);
-void func_001EEFC0(GOAL *, int);
-void func_001EF038(GOAL *, int);
-int func_001A6AF8(SO *pso, SO *psoTarget);
-QW func_00204E38(STEPGUARD *, int, float);
-void func_001F7A68(STEPGUARD *, int);
-GOAL *func_00205458(STEPGUARD *, int);
+void ReleaseGuardHeading(struct GUARDHEADING *pheading, struct GOAL *pgoal);
+void Goal_MarkActive(GOAL *);
+void Goal_MarkInactive(GOAL *);
+int FSoDescendsFrom(SO *pso, SO *psoTarget);
+QW VelLoFromAsega(float t, void *plo, ASEGA *asega);
+struct GOAL *FindStepGoal(struct STEPGUARD *pguard, s32 type);
 struct SW;
 PO *PpoSwFocusBase(SW *psw);
 void StartPadRecordPattern(JOY *joy, s32 rumk, f32 duration);
 struct CM;
 void JoltCm(CM *pcm, int nJolt);
-extern char B_002DDF40[];
-extern char B_002DFC00[];
-extern char B_003DD490[];
+extern char g_cm[];
+extern char g_joy[];
+extern char g_sw[];
 extern PO *g_2f7900;
 int GoalAnim_FHandleMessage(GOALANIM *goal, int message, ANIMEVENTMSG *data) {
     if (message == 9) {
         ANIMREF *animref = goal->panimref;
         if (animref) {
-            int sender = func_00209518(animref);
+            ASEGA *sender = PasegaFromAnimref(animref);
             if (sender == data->sender) {
                 switch (data->event) {
                 case 0x15E: {
-                    QW vel = func_00204E38(GOAL_GUARD(goal), sender, data->arg);
+                    QW vel = VelLoFromAsega(data->arg, GOAL_GUARD(goal), sender);
                     VECTORQUAD scale;
                     scale.q = VectorFromFloat(-1.0f);
                     GOAL_GUARD(goal)->velGoal = VectorScaleX(vel, scale.q);
                     /* Slot35 called by hand, the vtable and the heading rows read before the velocity is turned */
                     STEPGUARD *pguard = GOAL_GUARD(goal);
-                    SLOT35VTABLE *pvtable = ((GUARDVTABLEVIEW *)pguard)->pvtable;
+                    SLOT35VTABLE *pvtable = ((SLOT35GUARDVIEW *)pguard)->pvtable;
                     QW *rows = (QW *)&pguard->matHeading;
                     QW row0 = rows[0];
                     QW row1 = rows[1];
@@ -62,10 +65,10 @@ int GoalAnim_FHandleMessage(GOALANIM *goal, int message, ANIMEVENTMSG *data) {
                     return 1;
                 }
                 case 0x25:
-                    func_002097C8(&GOAL_GUARD(goal)->heading, goal);
+                    HoldGuardHeading(&GOAL_GUARD(goal)->heading, goal);
                     return 1;
                 case 0x26:
-                    func_002097D8(&GOAL_GUARD(goal)->heading, goal);
+                    ReleaseGuardHeading(&GOAL_GUARD(goal)->heading, goal);
                     return 1;
                 case 0x29:
                     GOAL_GUARD(goal)->fLock = 1;
@@ -74,37 +77,37 @@ int GoalAnim_FHandleMessage(GOALANIM *goal, int message, ANIMEVENTMSG *data) {
                     GOAL_GUARD(goal)->fLock = 0;
                     return 1;
                 case 0x27:
-                    func_001EEFC0(goal, sender);
+                    Goal_MarkActive(goal);
                     return 1;
                 case 0x28:
-                    func_001EF038(goal, sender);
+                    Goal_MarkInactive(goal);
                     return 1;
                 case 0x2F: {
-                    GOALNOTICE *notice = (GOALNOTICE *)func_00205458(GOAL_GUARD(goal), GOALCID_Notice);
+                    GOALNOTICE *notice = (GOALNOTICE *)FindStepGoal(GOAL_GUARD(goal), GOALCID_Notice);
                     if (notice) {
-                        if ((PO *)notice->ptarget == PpoSwFocusBase((SW *)B_003DD490))
-                            StartPadRecordPattern((JOY *)B_002DFC00, 8, 1.0f);
+                        if ((PO *)notice->ptarget == PpoSwFocusBase((SW *)g_sw))
+                            StartPadRecordPattern((JOY *)g_joy, 8, 1.0f);
                     }
                     return 0;
                 }
                 case 0x34:
                 case 0x35: {
-                    PO *focus = PpoSwFocusBase((SW *)B_003DD490);
-                    GOALHIT *hit = (GOALHIT *)func_00205458(GOAL_GUARD(goal), GOALCID_Hit);
-                    if (hit != 0 && func_001A6AF8((SO *)hit->args.arg, focus) != 0) {
+                    PO *focus = PpoSwFocusBase((SW *)g_sw);
+                    GOALHIT *hit = (GOALHIT *)FindStepGoal(GOAL_GUARD(goal), GOALCID_Hit);
+                    if (hit != 0 && FSoDescendsFrom((SO *)hit->args.arg, focus) != 0) {
                         if (focus == g_2f7900) {
                             int event = data->event;
                             if (event != 0x34) {
-                                if (event == 0x35) JoltCm((CM *)B_002DDF40, 0);
+                                if (event == 0x35) JoltCm((CM *)g_cm, 0);
                             } else {
-                                StartPadRecordPattern((JOY *)B_002DFC00, 3, 0.15f);
+                                StartPadRecordPattern((JOY *)g_joy, 3, 0.15f);
                             }
                         }
                     }
                     return 0;
                 }
                 case 0x36:
-                    func_001F7A68(GOAL_GUARD(goal), 2);
+                    SetSoImpactKind(GOAL_GUARD(goal), 2);
                     return 0;
                 default:
                     return 0;

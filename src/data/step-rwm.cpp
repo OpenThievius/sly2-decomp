@@ -9,10 +9,10 @@ unsigned int D_002C3CC8[6] = {0, 1, 3, 0, 2, 4};
 unsigned int D_002C3CE0 = 0xc1c00000;
 
 // data-ok: retail's bytes at 0X2C3CE4
-unsigned int D_002C3CE4 = 2;
+unsigned int g_citerationRwmAlign = 2;
 
 // data-ok: retail's bytes at 0X2C3CE8
-float D_002C3CE8[2] = {0.6f, 0.0f};
+float g_dradRwmAlignMax[2] = {0.6f, 0.0f};
 
 // data-ok: retail's bytes at 0X2C3CF0
 unsigned int D_002C3CF0[2] = {0, 0};
@@ -30,7 +30,7 @@ float D_002C3D08 = 1e+03f;
 float D_002C3D0C = 2.5e+02f;
 
 // data-ok: retail's bytes at 0X2C3D10
-unsigned int D_002C3D10[8] = {59, 64, 61, 62, 65, 0, 0, 0};
+unsigned int g_acidGuardSpecial[8] = {59, 64, 61, 62, 65, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2C3D30
 unsigned int D_002C3D30[4] = {0x3f000000, 0x3f000000, 0x3f000000, 0};
@@ -75,4 +75,4 @@ float D_002C3DA8 = 8e+02f;
 float D_002C3DAC = 0.2f;
 
 // data-ok: retail's bytes at 0X2C3DB0
-float D_002C3DB0 = 2.0f;
+float g_dtGuardHitfxCooldown = 2.0f;

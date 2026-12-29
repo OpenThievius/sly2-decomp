@@ -2,14 +2,15 @@
 #include "amb.h"
 #include "lo.h"
 #include "sly2.h"
+struct LM;
 extern "C" {
 void StopAmb(AMB *, float);
 }
-QW ConvertAloPos(LO *, int, QW);
-void CalculateVolPan(AMB *, QW, void *, float *, int *);
-void SetAmbPan(AMB *, int);
-void SetAmbGrf(AMB *, int, int);
-void UpdateAmbPositional(AMB *pamb)
+extern "C" QW ConvertAloPos(LO *from, LO *to, QW position);
+extern "C" void CalculateVolPan(AMB *pamb, QW pos, LM *plm, float *pvol, int *pdeg);
+extern "C" void SetAmbPan(AMB *, int);
+extern "C" void SetAmbGrf(AMB *, int, int);
+extern "C" void UpdateAmbPositional(AMB *pamb)
 {
     LO *palo = pamb->palo;
     if (palo != 0 && ((palo->grfo >> 60) & 1) == 0) {
@@ -19,7 +20,7 @@ void UpdateAmbPositional(AMB *pamb)
     QW world = ConvertAloPos(pamb->palo, 0, pamb->pos);
     float falloff;
     int degrees;
-    CalculateVolPan(pamb, world, &pamb->lmMin, &falloff, &degrees);
+    CalculateVolPan(pamb, world, (LM *)&pamb->lmMin, &falloff, &degrees);
     float audible = pamb->volume * falloff;
     if ((int)(audible * AMB_VOLUME_STEPS) != (int)(pamb->volAudible * AMB_VOLUME_STEPS)) {
         if (pamb->volAudible == 0.0f) {

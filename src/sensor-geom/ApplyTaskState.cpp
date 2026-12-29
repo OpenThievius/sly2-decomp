@@ -3,25 +3,25 @@
 #include "dl.h"
 #include "job.h"
 #include "jobmgr.h"
-extern SW B_003DD490;
+extern SW g_sw;
+extern "C" void AppendDlEntry(DL *pdl, void *pv);
+extern "C" void RemoveDlEntry(DL *pdl, void *pv);
 extern "C" {
-void AppendDlEntry(DL *pdl, void *pv);
 void ApplyTaskAnims(TASK *, int, int, ANIMREC *, int);
 struct TASKTOGGLE;
 extern "C" void ApplyTaskToggles(void *owner, int state, int count, TASKTOGGLE *toggles);
 int FTaskRunning(TASK *);
 void LeaveTaskIfCurrent(struct TASK *task);
-void RemoveDlEntry(DL *pdl, void *pv);
-extern "C" void bevy_camera_follow_activity(void *mgr, int event, void *arg);
-extern JOBMGR B_002DEB30;
-extern int B_002DEB44; // B_002DEB30.oidTask
+extern "C" void bevy_camera_follow_activity(JOBMGR *mgr, int event, void *arg);
+extern JOBMGR g_jobmgr;
+extern int B_002DEB44; // g_jobmgr.oidTask
 void ApplyTaskState(TASK *task, int newState) {
     if (task->state != newState) {
         if (FTaskRunning(task) != 0) {
-            bevy_camera_follow_activity(&B_002DEB30, 0x26, task);
+            bevy_camera_follow_activity(&g_jobmgr, 0x26, task);
             task->HandleSpliceEvent(TASKSE_StateChanging, 0, 0, 0, 0);
         }
-        if (task->state == 1) RemoveDlEntry(&B_003DD490.dlTask, task);
+        if (task->state == 1) RemoveDlEntry(&g_sw.dlTask, task);
         if (FTaskRunning(task) != 0) {
             ApplyTaskToggles(task, newState, task->ctoggle, task->atoggle);
             ApplyTaskAnims(task, newState, task->canim, task->aanim, task->cause);
@@ -38,7 +38,7 @@ void ApplyTaskState(TASK *task, int newState) {
             }
             break;
         case 1:
-            AppendDlEntry(&B_003DD490.dlTask, task);
+            AppendDlEntry(&g_sw.dlTask, task);
             break;
         case 2:
             if (task->cause == 0) task->cComplete = task->cComplete + 1;
@@ -48,7 +48,7 @@ void ApplyTaskState(TASK *task, int newState) {
         task->tState = g_2dded0.t;
         SaveTaskVariables(task);
         if (FTaskRunning(task) != 0) {
-            bevy_camera_follow_activity(&B_002DEB30, 0x25, task);
+            bevy_camera_follow_activity(&g_jobmgr, 0x25, task);
             task->HandleSpliceEvent(TASKSE_StateChanged, 0, 0, 0, 0);
             task->PostMessage(0x11, task);
         }

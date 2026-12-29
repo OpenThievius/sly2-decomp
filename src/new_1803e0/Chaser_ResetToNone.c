@@ -4,9 +4,9 @@
 struct CHASER;
 
 void Chaser_SetState(struct CHASER *pchaser, s32 state);              /* extern */
-void func_0017F110(struct CHASER *pchaser);                            /* extern */
+void SoHit_RemoveLoHierarchy(struct CHASER *pchaser);                            /* extern */
 
 void Chaser_ResetToNone(struct CHASER *pchaser) {
-    func_0017F110(pchaser);
+    SoHit_RemoveLoHierarchy(pchaser);
     Chaser_SetState(pchaser, -1);
 }

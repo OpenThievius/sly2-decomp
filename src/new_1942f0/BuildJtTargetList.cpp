@@ -7,65 +7,65 @@
 #include "targetlist.h"
 #ifndef __mips__
 #include "sw.h"
-extern SW B_003DD490;
+extern SW g_sw;
 #endif
 
-/* the HUD label of the object with oid 0x624 (PAL's text ids are shifted) */
+/* the HUDLABEL label of the object with oid 0x624 (PAL's text ids are shifted) */
 #ifdef VERSION_EU
 #define POOL_LABEL 0x126
 #else
 #define POOL_LABEL 0x125
 #endif
 
-struct HUD;
+struct HUDLABEL;
 struct POOLO { u8 unknown_0x0[0x18]; s32 oid; };
 
-extern SW B_003DD490;
-extern HUD B_003DA0C0;
+extern SW g_sw;
+extern HUDLABEL g_hudlabel;
 #ifdef __mips__
-extern DL B_003E13B4;
+extern DL g_sw_dlTarget;
 #else
-#define B_003E13B4 (B_003DD490.dlTarget)
+#define g_sw_dlTarget (g_sw.dlTarget)
 #endif
 #ifdef __mips__
-extern DL B_003E13C0;
+extern DL g_sw_dlCrv;
 #else
-#define B_003E13C0 (B_003DD490.dlCrv)
+#define g_sw_dlCrv (g_sw.dlCrv)
 #endif
 #ifdef __mips__
-extern DL B_003E13CC;
+extern DL g_sw_dlPipe;
 #else
-#define B_003E13CC (B_003DD490.dlPipe)
+#define g_sw_dlPipe (g_sw.dlPipe)
 #endif
 #ifdef __mips__
-extern DL B_003E13D8;
+extern DL g_sw_dlXfmObject;
 #else
-#define B_003E13D8 (B_003DD490.dlXfmObject)
+#define g_sw_dlXfmObject (g_sw.dlXfmObject)
 #endif
 #ifdef __mips__
-extern DL B_003E13F0;
+extern DL g_sw_dlAttachCrv;
 #else
-#define B_003E13F0 (B_003DD490.dlAttachCrv)
+#define g_sw_dlAttachCrv (g_sw.dlAttachCrv)
 #endif
 #ifdef __mips__
-extern DL B_003E13FC;
+extern DL g_sw_dlAttachCyl;
 #else
-#define B_003E13FC (B_003DD490.dlAttachCyl)
+#define g_sw_dlAttachCyl (g_sw.dlAttachCyl)
 #endif
 #ifdef __mips__
-extern DL B_003E1408;
+extern DL g_sw_dlAttachFlat;
 #else
-#define B_003E1408 (B_003DD490.dlAttachFlat)
+#define g_sw_dlAttachFlat (g_sw.dlAttachFlat)
 #endif
 #ifdef __mips__
-extern DL B_003E1414;
+extern DL g_sw_dlAttachPt;
 #else
-#define B_003E1414 (B_003DD490.dlAttachPt)
+#define g_sw_dlAttachPt (g_sw.dlAttachPt)
 #endif
 #ifdef __mips__
-extern DL B_003E1438;
+extern DL g_sw_dlAttachZone;
 #else
-#define B_003E1438 (B_003DD490.dlAttachZone)
+#define g_sw_dlAttachZone (g_sw.dlAttachZone)
 #endif
 extern f32 RO_002BF660;
 extern f32 RO_002BF664;
@@ -81,10 +81,10 @@ void InsertTargetCandidate(void *pv, JT *pjt, QW posFrom, LO *plo, TARGET *ptarg
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 void EmitTargetSparkles(SW *, JT *, int, TGT *);
-int func_001DA5B0(HUD *);
+s32 GetHudLabelPending(struct HUDLABEL *phudlabel);
 POOLO *PpoolFromLoClone(LO *);
-void ClearHudLabel(HUD *, int);
-void ShowHudLabel(float, HUD *, int);
+void ClearHudLabel(HUDLABEL *phudlabel, int label);
+void ShowHudLabel(HUDLABEL *phudlabel, int label, float tHold);
 }
 
 static inline int FFarFrom(QW pos, QW posOther)
@@ -104,66 +104,66 @@ extern "C" void BuildJtTargetList(void *pv, JT *pjt, int grf)
         }
         QW posJt = PosLoWorld(pjt);
         if (grf & 8) {
-            for (TGTOBJA *p = (TGTOBJA *)B_003E13F0.head; p; p = (TGTOBJA *)p->dleTarget.next)
+            for (TGTOBJA *p = (TGTOBJA *)g_sw_dlAttachCrv.head; p; p = (TGTOBJA *)p->dleTarget.next)
                 InsertTargetCandidate(pv, pjt, posJt, (LO *)p, p, 4, atgt);
         }
         if (grf & 0x10) {
-            for (TGTOBJB *p = (TGTOBJB *)B_003E13FC.head; p; p = (TGTOBJB *)p->dleTarget.next)
+            for (TGTOBJB *p = (TGTOBJB *)g_sw_dlAttachCyl.head; p; p = (TGTOBJB *)p->dleTarget.next)
                 InsertTargetCandidate(pv, pjt, posJt, (LO *)p, p, 4, atgt);
         }
         if (grf & 0x80) {
-            for (TGTOBJB *p = (TGTOBJB *)B_003E1414.head; p; p = (TGTOBJB *)p->dleTarget.next)
+            for (TGTOBJB *p = (TGTOBJB *)g_sw_dlAttachPt.head; p; p = (TGTOBJB *)p->dleTarget.next)
                 InsertTargetCandidate(pv, pjt, posJt, (LO *)p, p, 4, atgt);
         }
         if (grf & 4) {
-            for (TGTOBJC *p = (TGTOBJC *)B_003E1438.head; p; p = (TGTOBJC *)p->dleTarget.next)
+            for (TGTOBJC *p = (TGTOBJC *)g_sw_dlAttachZone.head; p; p = (TGTOBJC *)p->dleTarget.next)
                 InsertTargetCandidate(pv, pjt, posJt, (LO *)p, p, 4, atgt);
         }
         if (grf & 0x400) {
-            for (TGTOBJB *p = (TGTOBJB *)B_003E13D8.head; p; p = (TGTOBJB *)p->dleTarget.next)
+            for (TGTOBJB *p = (TGTOBJB *)g_sw_dlXfmObject.head; p; p = (TGTOBJB *)p->dleTarget.next)
                 InsertTargetCandidate(pv, pjt, posJt, (LO *)p, p, 4, atgt);
         }
         if (grf & 0x200) {
-            for (TGTOBJA *p = (TGTOBJA *)B_003E13CC.head; p; p = (TGTOBJA *)p->dleTarget.next)
+            for (TGTOBJA *p = (TGTOBJA *)g_sw_dlPipe.head; p; p = (TGTOBJA *)p->dleTarget.next)
                 InsertTargetCandidate(pv, pjt, posJt, (LO *)p, p, 4, atgt);
         }
         if (grf & 2) {
-            for (TGTOBJA *p = (TGTOBJA *)B_003E13C0.head; p; p = (TGTOBJA *)p->dleTarget.next)
+            for (TGTOBJA *p = (TGTOBJA *)g_sw_dlCrv.head; p; p = (TGTOBJA *)p->dleTarget.next)
                 InsertTargetCandidate(pv, pjt, posJt, (LO *)p, p, 4, atgt);
         }
         if (grf & 1) {
-            for (TGTLO *p = (TGTLO *)B_003E13B4.head; p; p = (TGTLO *)p->dleList.next)
+            for (TGTLO *p = (TGTLO *)g_sw_dlTarget.head; p; p = (TGTLO *)p->dleList.next)
                 if ((p->grf & 1) && FIsBasicDerivedFrom(p, 0x13))
                     InsertTargetCandidate(pv, pjt, posJt, (LO *)p, p, 4, atgt);
         }
         if (grf & 0x20) {
-            for (TGTOBJB *p = (TGTOBJB *)B_003E1408.head; p; p = (TGTOBJB *)p->dleTarget.next)
+            for (TGTOBJB *p = (TGTOBJB *)g_sw_dlAttachFlat.head; p; p = (TGTOBJB *)p->dleTarget.next)
                 InsertTargetCandidate(pv, pjt, posJt, (LO *)p, p, 4, atgt);
         }
         for (ctgt = 4; ctgt > 0 && atgt[ctgt - 1].oid == 0; ctgt--)
             ;
-        EmitTargetSparkles(&B_003DD490, pjt, ctgt, atgt);
-        UpdateSwTargetList(&B_003DD490, pjt, ctgt, atgt);
-        int idCur = func_001DA5B0(&B_003DA0C0);
-        if (idCur == -1 || idCur == B_003DD490.field_0x4740) {
+        EmitTargetSparkles(&g_sw, pjt, ctgt, atgt);
+        UpdateSwTargetList(&g_sw, pjt, ctgt, atgt);
+        int idCur = GetHudLabelPending(&g_hudlabel);
+        if (idCur == -1 || idCur == g_sw.field_0x4740) {
             int idLabel;
-            if (B_003DD490.ctgt == 0 || FFarFrom(posJt, B_003DD490.atgt[0].pos)) {
+            if (g_sw.ctgt == 0 || FFarFrom(posJt, g_sw.atgt[0].pos)) {
                 idLabel = -1;
             } else {
                 POOLO *ppool = 0;
-                if (B_003DD490.atgt[0].ploClone)
-                    ppool = PpoolFromLoClone(B_003DD490.atgt[0].ploClone);
-                if (ppool && ppool->oid == 0x624 && RO_002BF70C < B_003DD490.atgt[0].tShown)
+                if (g_sw.atgt[0].ploClone)
+                    ppool = PpoolFromLoClone(g_sw.atgt[0].ploClone);
+                if (ppool && ppool->oid == 0x624 && RO_002BF70C < g_sw.atgt[0].tShown)
                     idLabel = POOL_LABEL;
                 else
-                    idLabel = B_003DD490.atgt[0].ptgtdef->idLabel;
+                    idLabel = g_sw.atgt[0].ptgtdef->idLabel;
             }
             if (idLabel != idCur) {
                 if (idLabel == -1)
-                    ClearHudLabel(&B_003DA0C0, B_003DD490.field_0x4740);
+                    ClearHudLabel(&g_hudlabel, g_sw.field_0x4740);
                 else
-                    ShowHudLabel(-1.0f, &B_003DA0C0, idLabel);
-                B_003DD490.field_0x4740 = idLabel;
+                    ShowHudLabel(&g_hudlabel, idLabel, -1.0f);
+                g_sw.field_0x4740 = idLabel;
             }
         }
     }

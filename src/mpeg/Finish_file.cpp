@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Retail 0X1B4140-0X1B4438: one source file, its end from the constructor list (config/us/whole_files.tsv).
 // The end of a movie (CMpeg::Finish) and the feeding of its rings (FeedMovieDecoder).
-#include "splicesizes.h"
+#include "nodeheaps.h"
 #include "sly2.h"
 #include "types.h"
 #include "stringtable.h"
 #include "cmpeg.h"
+#include "binarystream.h"
 
 #define STATIC_INIT_PRIORITY 0xFFFF
 
@@ -47,12 +48,9 @@ void CMpeg::Finish()
     g_2dedbc = DISPLAY_FIELD_MODE_FLIP_IN_VBLANK;
 }
 
-/* the stream the movie is read from: its window is [ibCur, cbEnd) from pbBase */
-struct CBinaryAsyncStream { u8 unknown_0x0[0x1C]; int cbEnd; int pbBase; int ibCur; int fMore; };
-
 extern "C" void FlushCache(int);
 
-extern "C" int SceMpegDemuxPss(void *, int, int);
+extern "C" int sceMpegDemuxPss(void *, int, int);
 
 extern "C" void PumpStreamReader(CBinaryAsyncStream *);
 
@@ -62,17 +60,17 @@ extern "C" void ConsumeStreamBytes(CBinaryAsyncStream *, int);
    nothing yet. */
 int FeedMovieDecoder(CMpeg *mpeg, int wait)
 {
-    int available = mpeg->pbas->cbEnd - mpeg->pbas->ibCur;
+    int available = mpeg->pbas->availableBytes - mpeg->pbas->consumedBytes;
     while (available == 0) {
-        if (mpeg->pbas->fMore == 0)
+        if (mpeg->pbas->remainingBytes == 0)
             return MOVIE_FEED_END;
         PumpStreamReader(mpeg->pbas);
-        available = mpeg->pbas->cbEnd - mpeg->pbas->ibCur;
+        available = mpeg->pbas->availableBytes - mpeg->pbas->consumedBytes;
         if (available == 0 && wait == 0)
             return MOVIE_FEED_TAKEN;
     }
     FlushCache(0);
-    int consumed = SceMpegDemuxPss(mpeg->sdk, mpeg->pbas->pbBase + mpeg->pbas->ibCur, available);
+    int consumed = sceMpegDemuxPss(mpeg->sdk, (int)(sptr)mpeg->pbas->availableData + mpeg->pbas->consumedBytes, available);
     ConsumeStreamBytes(mpeg->pbas, consumed);
     if (consumed != 0)
         return MOVIE_FEED_TAKEN;
@@ -89,34 +87,7 @@ s32 IsMoviePlaying(CMpeg *mpeg) {
 }
 
 extern "C" {
-struct SLOTHEAP;
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
-
-extern s32 B_002DD2E0;
-
-extern s32 B_002DD2E4;
-
-extern s32 B_002DD2E8;
-
-extern s32 B_002DD2EC;
-
-extern s32 B_002DD2F0;
-
-extern s32 B_002DD2F4;
-
-extern struct SLOTHEAP B_004520A8;
-
-extern struct SLOTHEAP B_004520D0;
-
-extern struct SLOTHEAP B_004520F8;
-
-extern struct SLOTHEAP B_00452120;
-
-extern struct SLOTHEAP B_00452148;
-
-extern struct SLOTHEAP B_00452170;
-
-extern s32 D_002D4240;
+extern s32 g_vtableQueueOutputIop;
 
 extern s32 *g_2f68a0;
 
@@ -140,25 +111,8 @@ void StaticInitMpeg(s32 initialize, s32 priority) {
         B_002FDAB0.bufferSize = MOVIE_STRING_BYTES;
         B_002FDAB0.buffer = B_002FDD08;
 #endif
-        g_2f68a0 = &D_002D4240;
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
-        }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
-        }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
-        }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
-        }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
-        }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
-        }
+        g_2f68a0 = &g_vtableQueueOutputIop;
+        UseNodeSlotheaps();
     }
 }
 }

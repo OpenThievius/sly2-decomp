@@ -5,7 +5,7 @@ extern "C" void QueueMovieCharacter(MOVIECHAR *, SLOT *, int);
 struct SL;
 extern "C" void PrependSlEntry(SL *psl, void *pv);
 
-void QueueSpriteInstanceSlots(SPRITELABEL *label, int iinst, int fFade)
+extern "C" void QueueSpriteInstanceSlots(SPRITELABEL *label, int iinst, int fFade)
 {
     SPRITEINST *inst = (SPRITEINST *)(iinst * sizeof(SPRITEINST) + (uptr)label->psprite->insts);
     SLOT *aslot = inst->aslot;

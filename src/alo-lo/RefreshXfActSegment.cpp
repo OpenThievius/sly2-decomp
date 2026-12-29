@@ -3,8 +3,8 @@
 #include "alo.h"
 #include "xf.h"
 
-extern "C" void func_0022C818(void *palo, XF *pxf);
-void SetXfKind(ALO *, XF *, int);
+extern "C" void ResetXfTimeRange(void *palo, XF *pxf);
+extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 
 extern "C" void RefreshXfActSegment(ALO *palo, XF *pxf) {
     float value = *pxf->ptMin;
@@ -36,7 +36,7 @@ extern "C" void RefreshXfActSegment(ALO *palo, XF *pxf) {
             }
         } else {
             pxf->sub = 0;
-            func_0022C818(palo, pxf);
+            ResetXfTimeRange(palo, pxf);
             SetXfKind(palo, pxf, 0);
         }
     }

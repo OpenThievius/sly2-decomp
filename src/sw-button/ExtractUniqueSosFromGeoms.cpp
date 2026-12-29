@@ -7,7 +7,7 @@
 #define SO_GRF_LISTED 0x40000000UL /* SO::grfso: set while the object is already in the list being built */
 
 extern "C" void *AllocateBackMemory(ALLOCREQ *);
-void ExtractUniqueSosFromGeoms(int cgeom, GEOM **ageom, int *pcso, SO ***papso)
+extern "C" void ExtractUniqueSosFromGeoms(int cgeom, GEOM **ageom, int *pcso, SO ***papso)
 {
     int cso = 0;
     ALLOCREQ req;

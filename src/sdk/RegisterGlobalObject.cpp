@@ -7,14 +7,14 @@ struct GlobalObjectNode {
     GlobalObjectNode *next;
 };
 extern "C" {
-extern GlobalObjectNode *B_00450278;
+extern GlobalObjectNode *g_pglobalobjectFirst;
 void RegisterGlobalObject(int object, GlobalObjectNode *node) {
     node->object = object;
     node->objectCopy = object;
     node->second = 0;
     node->first = 0;
     node->third = 0;
-    node->next = B_00450278;
-    B_00450278 = node;
+    node->next = g_pglobalobjectFirst;
+    g_pglobalobjectFirst = node;
 }
 }

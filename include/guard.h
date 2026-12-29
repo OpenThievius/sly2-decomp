@@ -22,20 +22,20 @@ struct LO;
    as is, 2 a JUMPANIM block of 0x40 bytes from the slot heap, 3 a direction-animation set of 0xD0 bytes, -1 none); ResetAnimref
    frees the block of kinds 2 and 3. StartAnimref takes the same four words (kind, pv, pinst, n). */
 struct ANIMREF {
-    /* 0x0 */ s32 kind;    /* BindAnimref, ResetAnimref, CloneAnimref; func_00174EA0, func_001751F0, GoalHit_Activate test 2 */
+    /* 0x0 */ s32 kind;    /* BindAnimref, ResetAnimref, CloneAnimref; func_00174EA0, GoalTrack_Activate, GoalHit_Activate test 2 */
     union {
-        /* 0x4 */ void *pdata; /* ResetAnimref, UseGuardAnimation, func_00207D98; GoalAnimLeap_FHandleMessage passes it to PeaFindAsegLabel */
+        /* 0x4 */ void *pdata; /* ResetAnimref, UseGuardAnimation, UseGuardJumpAnimation; GoalAnimLeap_FHandleMessage passes it to PeaFindAsegLabel */
         /* 0x4 */ s32 oid;     /* before BindAnimref: the object id it hands to PloFindSwObject_thunk; ResetAnimref stores -1 here */
     };
     /* 0x8 */ void *pinst; /* the playing instance: GoalAnimLeap_FHandleMessage seeks it (SeekAsega); for kind 2 the JUMPER
-                              (GoalHit_Activate, func_00175258 and func_001751F0 steer it) */
-    /* 0xC */ u32 grf;     /* UseGuardAnimation stores its fourth argument, func_00207D98 clears it; GoalAnimLeap_FHandleMessage
+                              (GoalHit_Activate, GoalTrack_Update and GoalTrack_Activate steer it) */
+    /* 0xC */ u32 grf;     /* UseGuardAnimation stores its fourth argument, UseGuardJumpAnimation clears it; GoalAnimLeap_FHandleMessage
                               starts the animation again with grf | 1 (StartAnimref's flags) */
 };
 
 /* the 0x40-byte block of a kind-2 ANIMREF (from the slot heap) */
 struct JUMPANIM {
-    /* 0x0 */ s32 field_0x0;  /* func_0020BD78 sets -1, func_00207D98 then stores its id */
+    /* 0x0 */ s32 field_0x0;  /* InitJumpAnim sets -1, UseGuardJumpAnimation then stores its id */
     /* 0x4 */ void *pobject;  /* BindAnimref */
     /* 0x8 */ f32 tSeek1;     /* LoadJumpAnim: the time of the label 0x22, where the jump starts */
     /* 0xC */ f32 tSeek2;     /* SetJumperState (state 2) seeks the animation to it */
@@ -70,9 +70,9 @@ struct JUMPER {
     /* 0x54 */ f32 tLandStart;      /* UpdateJumper */
     /* 0x58 */ struct LO *ploTarget; /* GoalJump_Activate copies its goal's target */
     /* 0x5C */ s32 fFacing;         /* GoalJump_Activate copies its goal's fFacing */
-    /* 0x60 */ s32 fTrackTarget;    /* SetJumperTarget follows the target in flight while it is set, UpdateJumper tests it, func_001751F0 sets it; EndJumperFlight clears it */
+    /* 0x60 */ s32 fTrackTarget;    /* SetJumperTarget follows the target in flight while it is set, UpdateJumper tests it, GoalTrack_Activate sets it; EndJumperFlight clears it */
     /* 0x64 */ s32 fFar;           /* SetJumperState (state 1) picks the wider guided-launch limits while it is set */
-    /* 0x68 */ struct LOOKATGOAL *plookat; /* SetJumperTarget moves its position; EndJumperFlight frees it (func_0012E460 takes its address) */
+    /* 0x68 */ struct LOOKATGOAL *plookat; /* SetJumperTarget moves its position; EndJumperFlight frees it (ReleaseAct takes its address) */
     u8 unknown_0x6C[0x4];
 };
 #ifdef __cplusplus
@@ -92,12 +92,12 @@ struct GUARDANIM {
 /* MATRIX3Q: matrix3q.h */
 
 /* a guard's heading controller, 0x10 bytes embedded at STEPGUARD 0xFD0. While fHold is 0 it applies the guard's heading to its
-   STEP (func_00209818 sets the target radian, func_00209840 copies a rotation matrix in) */
+   STEP (SetGuardHeadingRad sets the target radian, SetGuardHeadingMat copies a rotation matrix in) */
 struct GUARDHEADING {
     /* 0x0 */ void *field_0x0;    /* GrfGuardCustomXps (85) reads it */
-    /* 0x4 */ s32 fHold;          /* func_002097C8 sets 1, func_002097D8 clears it; func_00209818 and func_00209840 act only at 0 */
-    /* 0x8 */ s32 field_0x8;      /* func_00209778 clears it (with the two words before it) */
-    /* 0xC */ struct STEP *pstep; /* func_00209768 and func_00209770 set it (CloneGuard passes the guard); func_00209818, func_00209840 */
+    /* 0x4 */ s32 fHold;          /* HoldGuardHeading sets 1, ReleaseGuardHeading clears it; SetGuardHeadingRad and SetGuardHeadingMat act only at 0 */
+    /* 0x8 */ s32 field_0x8;      /* InitGuardHeading clears it (with the two words before it) */
+    /* 0xC */ struct STEP *pstep; /* SetGuardHeadingStep and SetGuardHeadingStepClone set it (CloneGuard passes the guard); SetGuardHeadingRad, SetGuardHeadingMat */
 };
 
 /* a guard's home record (OnGuardAdd fills it from the guard's start position and heading) */
@@ -116,48 +116,48 @@ struct FALLCHECK {
 };
 
 /* a guard's aim object (STEPGUARD::paimstate): a LO that plays an animation at a target for the guard. Its methods: the init
-   func_0020AD38 (slot 7), PostGuardAimLoad (15), CloneGuardAim (41). UpdateGuard waits for its animation reference to finish. */
+   InitGuardAim (slot 7), PostGuardAimLoad (15), CloneGuardAim (41). UpdateGuard waits for its animation reference to finish. */
 #ifdef __cplusplus
 struct AIMSTATE : LO {
 #else
 struct AIMSTATE {
     u8 unknown_0x0[0x50];
 #endif
-    /* 0x50 */ s32 field_0x50;   /* func_0020AD38 sets 0 */
-    /* 0x54 */ f32 field_0x54;   /* func_0020AD38 sets 300 */
-    /* 0x58 */ f32 field_0x58;   /* func_0020AD38 sets -5000 */
-    /* 0x5C */ f32 field_0x5C;   /* func_0020AD38 sets 5000 */
-    /* 0x60 */ f32 field_0x60;   /* func_0020AD38 sets 0.2 */
-    /* 0x64 */ f32 field_0x64;   /* func_0020AD38 sets 0.5 */
-    /* 0x68 */ f32 radLimit;     /* func_0020AD38 sets 0.17453295, ten degrees in radians */
-    /* 0x6C */ f32 field_0x6C;   /* func_0020AD38 sets a rodata float */
+    /* 0x50 */ s32 field_0x50;   /* InitGuardAim sets 0 */
+    /* 0x54 */ f32 field_0x54;   /* InitGuardAim sets 300 */
+    /* 0x58 */ f32 field_0x58;   /* InitGuardAim sets -5000 */
+    /* 0x5C */ f32 field_0x5C;   /* InitGuardAim sets 5000 */
+    /* 0x60 */ f32 field_0x60;   /* InitGuardAim sets 0.2 */
+    /* 0x64 */ f32 field_0x64;   /* InitGuardAim sets 0.5 */
+    /* 0x68 */ f32 radLimit;     /* InitGuardAim sets 0.17453295, ten degrees in radians */
+    /* 0x6C */ f32 field_0x6C;   /* InitGuardAim sets a rodata float */
     u8 unknown_0x70[0xC];
-    /* 0x7C */ s32 oidA;         /* SetGuardAimOids stores its first id, func_0020AD38 sets -1, PostGuardAimLoad resolves it (a transform of the guard) */
+    /* 0x7C */ s32 oidA;         /* SetGuardAimOids stores its first id, InitGuardAim sets -1, PostGuardAimLoad resolves it (a transform of the guard) */
     /* 0x80 */ s32 oidB;         /* SetGuardAimOids' second id (a second transform of the guard) */
     /* 0x84 */ s32 oidLabel;     /* SetGuardAimOids' third id: PostGuardAimLoad looks it up as a label of the animation (PeaFindAsegLabel) */
     u8 unknown_0x88[0x8];
     /* 0x90 */ QW vecRest;       /* PostGuardAimLoad: the rest vector PredictAsegEffect computes */
     /* 0xA0 */ struct XF *pxfA;       /* PostGuardAimLoad: the guard's transform for oidA */
     /* 0xA4 */ struct XF *pxfB;       /* PostGuardAimLoad: the guard's transform for oidB */
-    /* 0xA8 */ s32 field_0xA8;   /* func_0020AD38 sets 1 */
-    /* 0xAC */ struct STEPGUARD *pguard; /* PostGuardAimLoad: the nearest ancestor of class 0x38; the init, func_0020AF38, func_0020AF88, func_0020AFF0 and func_0020B060 pass it to ResetAnimref and BindAnimref as the owner */
+    /* 0xA8 */ s32 field_0xA8;   /* InitGuardAim sets 1 */
+    /* 0xAC */ struct STEPGUARD *pguard; /* PostGuardAimLoad: the nearest ancestor of class 0x38; the init, SetGuardAimAnim, SetGuardAimAnimBind, SetGuardAimJumpAnim and SetGuardAimJumpAnimBind pass it to ResetAnimref and BindAnimref as the owner */
     /* 0xB0 */ struct ANIMREF animref; /* ResetAnimref, BindAnimref, CloneAnimref take its address */
-    /* 0xC0 */ struct ANIMREF *panimref; /* UpdateGuard; PostGuardAimLoad points it at animref unless the id is 0x2CC; func_0020C7D8 clears it */
+    /* 0xC0 */ struct ANIMREF *panimref; /* UpdateGuard; PostGuardAimLoad points it at animref unless the id is 0x2CC; ResetDirAnimSet clears it */
 };
 
 /* the object that damages a guard (an SO subclass, stepguard.h's SRC_DAMAGE in C++) */
 struct SRC_DAMAGE;
 
-/* a guard's damage watch, 0x14 bytes (STEPGUARD::pdamage; PostGuardLoad allocates it): func_0020D1B0 (its constructor), func_0020D1C8,
+/* a guard's damage watch, 0x14 bytes (STEPGUARD::pdamage; PostGuardLoad allocates it): InitGuardDamage (its constructor), ResetGuardDamage,
    UpdateGuardDamage, SetGuardDamageState and SetGuardDamageSource agree on the fields */
 struct GUARDDAMAGE {
-    /* 0x0 */ struct STEPGUARD *pguard; /* func_0020D1B0 sets it; UpdateGuardDamage calls its FInvulnerable and GetVelocityVec, SetGuardDamageState
+    /* 0x0 */ struct STEPGUARD *pguard; /* InitGuardDamage sets it; UpdateGuardDamage calls its FInvulnerable and GetVelocityVec, SetGuardDamageState
                                            hands it to the absorb work item */
-    /* 0x4 */ s32 state;               /* func_0020D1B0 and func_0020D1C8 set -1; UpdateGuardDamage switches on it (0 watching, 1 hit, 2 damaging) */
+    /* 0x4 */ s32 state;               /* InitGuardDamage and ResetGuardDamage set -1; UpdateGuardDamage switches on it (0 watching, 1 hit, 2 damaging) */
     /* 0x8 */ f32 tState;              /* SetGuardDamageState: the clock time of the last change; UpdateGuardDamage compares the clock with it */
     /* 0xC */ struct SRC_DAMAGE *psrc; /* the source of the last hit: SetGuardDamageSource (0x20D460) stores it, HandleStepguardMessage compares it
                                           (message 5), UpdateGuardDamage and SetGuardDamageState read it */
-    /* 0x10 */ s32 fActive;            /* func_0020D1B0 and func_0020D1C8 set 1; UpdateGuardDamage returns while it is 0 */
+    /* 0x10 */ s32 fActive;            /* InitGuardDamage and ResetGuardDamage set 1; UpdateGuardDamage returns while it is 0 */
 };
 
 /* one object a SENSOR watches (0x10 bytes): AddSensorLo, RemoveSensorLo, ResetSensorStates, SetSensorEntryState, PentryFindSensorLo */
@@ -170,8 +170,8 @@ struct SENSORENTRY {
 
 /* SENSOR, the sensor object a guard owns (STEPGUARD::psensor): a LO subclass (its vtable is at 0xC and CloneGuard calls its slot
    41), size not known. It watches up to 8 objects and keeps a state for each (AddSensorLo, RemoveSensorLo, ResetSensorStates,
-   SetSensorEntryState, PentryFindSensorLo, func_00153DE0). OnGuardAdd (26) sets powner and poxa, ClearGuardSensing clears the count;
-   func_00259D38/48/70 are its setters and getter of 0xE8 and 0xEC; func_00208BE0 (89) reads the volume at 0xE8. */
+   SetSensorEntryState, PentryFindSensorLo, UpdateSensorEntries). OnGuardAdd (26) sets powner and poxa, ClearGuardSensing clears the count;
+   SetGuardSensorVolume/48/70 are its setters and getter of 0xE8 and 0xEC; FCanGuardSenseStimulus (89) reads the volume at 0xE8. */
 #ifdef __cplusplus
 struct SENSOR : LO {
     u8 unknown_0x50[0x90];
@@ -181,26 +181,26 @@ struct SENSOR {
 #endif
     /* 0xE0 */ void *powner;     /* OnGuardAdd (26): the guard */
     /* 0xE4 */ struct OXA *poxa; /* OnGuardAdd (26): the guard's poxa */
-    /* 0xE8 */ void *pvolume;    /* func_00259D38 sets it; func_00208BE0 tests its grfo bit 60 and hands it to func_00227C90 */
+    /* 0xE8 */ void *pvolume;    /* SetGuardSensorVolume sets it; FCanGuardSenseStimulus tests its grfo bit 60 and hands it to FVolumeContainsPoint */
     /* 0xEC */ s32 field_0xEC;   /* func_00259D48 sets it, func_00259D70 returns it */
     /* 0xF0 */ s32 fForce;       /* NNextSensorState: it senses the object at once; OnGuardRemove clears both */
     /* 0xF4 */ s32 fSuppress;    /* NNextSensorState: it senses nothing */
     /* 0xF8 */ s32 grfSensing;   /* readers: ForgetJtGuards (bit 0 tested), fun_001B9F80 sets 3 (it declares its own SENSOR view), asm-archive 1541D8 tests bits 0, 1 and 3 */
     /* 0xFC */ s32 centry;       /* the objects watched: ClearGuardSensing clears it; AddSensorLo (bounded by 8), RemoveSensorLo,
-                                    ResetSensorStates, PentryFindSensorLo, func_00153DE0 */
+                                    ResetSensorStates, PentryFindSensorLo, UpdateSensorEntries */
     /* 0x100 */ struct SENSORENTRY aentry[8]; /* the same functions */
 };
 
 /* ALERT, the shared alarm of the guards that watch one object: 0xAC bytes (PalertEnsure allocates it), kept in the list at
-   B_003E145C by InitAlert. AddAlertGuard stores a guard in apguard[] and counts it, RemoveAlertGuard takes it out. */
+   g_sw_dlAlert by InitAlert. AddAlertGuard stores a guard in apguard[] and counts it, RemoveAlertGuard takes it out. */
 struct ALERT {
     /* 0x0 */ f32 tStart;       /* AddAlertGuard stores the game time when the first guard joins */
     /* 0x4 */ f32 tState;       /* SetAlertState: the time of the last state change */
     /* 0x8 */ s32 field_0x8;    /* InitAlert: -1; SetAlertState stores the state */
-    /* 0xC */ struct LO *palo;  /* InitAlert: its second argument, the object PalertFind searches for; func_0017C3E8 and func_0017C550 read it */
+    /* 0xC */ struct LO *palo;  /* InitAlert: its second argument, the object PalertFind searches for; GoalAlertStand_Update and GoalAlertStand_SetState read it */
     /* 0x10 */ s32 field_0x10;  /* InitAlert: -1 */
     /* 0x14 */ f32 field_0x14;  /* InitAlert: 1.0 */
-    /* 0x18 */ f32 radCone;     /* InitAlert: 2.0; func_0017C3E8 compares an angle with it */
+    /* 0x18 */ f32 radCone;     /* InitAlert: 2.0; GoalAlertStand_Update compares an angle with it */
     /* 0x1C */ s32 field_0x1C;  /* func_0020A818: while it is set no guard answers the alert */
     /* 0x20 */ struct ALERT *next; /* PalertFind walks SW::dlAlert by it */
     u8 unknown_0x24[0x4];
@@ -214,7 +214,7 @@ struct ALERT {
 extern "C" {
 float GetAlertPan(ALERT *palert);
 void SetFallCheckState(FALLCHECK *self, int state);
-QW func_00153E60(SENSOR *sensor);
+QW PosSensorOrigin(SENSOR *sensor);
 }
 #endif
 

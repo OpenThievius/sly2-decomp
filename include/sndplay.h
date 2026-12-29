@@ -9,7 +9,7 @@ struct SNDPLAY {
     u8 unknown_0x4[0x4];
     /* 0x08 */ s32 vol;      /* StartAmb: read when grf has bit 4 */
     /* 0x0C */ s32 pan;      /* StartAmb: bit 8 */
-    /* 0x10 */ s16 isndrec;  /* the sound's index in the bank: func_001FD070 */
+    /* 0x10 */ s16 isndrec;  /* the sound's index in the bank: IsndbankFromPsndbank */
     u8 unknown_0x12[0xE];
     /* 0x20 */ s16 pitch;    /* StartAmb: bit 0x10 */
     u8 unknown_0x22[0x6];

@@ -2,11 +2,11 @@
 /* CM, the camera manager, and CPP, the priority of its policy records. C++ only (include/cplcy.h has CPLCY, the policy classes
    and the C view of CM).
 
-   CM: one static global at 0x2DDF40 (B_002DDF40), built by CM_Construct (0x14D3D8) and torn down by CM_Destruct, which ends in
-   BASIC_Destruct: a BASIC (lo.h) with its own vtable at 0x2CA4D0 (slots 1 to 6, slot 6 func_00114280). Its methods are the
+   CM: one static global at 0x2DDF40 (g_cm), built by CM_Construct (0x14D3D8) and torn down by CM_Destruct, which ends in
+   BASIC_Destruct: a BASIC (lo.h) with its own vtable at 0x2CA4D0 (slots 1 to 6, slot 6 PclassinfoCm). Its methods are the
    functions of retail's file 0x14D470-0x14FAC8 (src/new_14d1d0/new_14d1d0_14d470.cpp). Its policy members, 0x3A0 to 0x618, are
    the objects CM_Construct initialises in turn (InitCpman, InitCptn, InitCplook, InitCplcyCamobj, func_00151208, func_00151610,
-   func_00150728, func_001518C8, InitCplcy) and InitCm resets at the same offsets: each is one of cplcy.h's policy classes (CPLCY
+   InitK30Cam, func_001518C8, InitCplcy) and InitCm resets at the same offsets: each is one of cplcy.h's policy classes (CPLCY
    and the classes derived from it).
 
    The field rule is lo.h's: a field is here when a method of the class reads it (the class is certain), with its readers.
@@ -44,17 +44,18 @@ struct FGFN {
     /* 0xC */ f32 duFogPlusClipBias;   /* duFogBias + 8192 */
 };
 
-/* A smoothing block for GSmoothA (the type its mangled name takes, ApproachValueClampingVelocity); only InitCm writes it, 0x10 bytes */
+/* SMP with a limit on how fast the speed itself may change: a smoothing block for GSmoothA (the type its mangled name takes,
+   ApproachValueClampingVelocity); only InitCm writes it, 0x10 bytes */
 struct SMPA {
-    /* 0x0 */ f32 field_0x0;       /* InitCm: 0.5 */
-    /* 0x4 */ f32 field_0x4;       /* InitCm: 0; UpdateTankFov scales it */
-    /* 0x8 */ f32 field_0x8;       /* InitCm: 0.1 */
-    /* 0xC */ f32 field_0xC;       /* InitCm: 10.0 */
+    /* 0x0 */ f32 cruiseSpeed;     /* InitCm: 0.5 */
+    /* 0x4 */ f32 endSpeed;        /* InitCm: 0; UpdateTankFov scales it */
+    /* 0x8 */ f32 rampTime;        /* InitCm: 0.1 */
+    /* 0xC */ f32 maxAcceleration; /* InitCm: 10.0; ApproachValueClampingVelocity: the limit on how fast the speed itself changes, off at 0 */
 };
 
 /* A policy record's priority: SetCmPolicy and RevokeCmPolicy take one (3CPP in their mangled names), CPR keeps it. The values are
-   those the matched callers pass; the names marked source:sly1 are TheOnlyZac/sly1's CPP (CC0; Sly 1's values, a hypothesis
-   here), the others are ours from the callers. */
+   those the callers pass; the names marked source:sly1 are TheOnlyZac/sly1's CPP (CC0; Sly 1's values, a hypothesis here), the
+   others are ours from the callers. */
 enum CPP {
     CPP_NONE = -1,           /* SetTnTns (TNS_OFF), Warp_Start: revoke whatever the record holds. source:sly1 CPP_Nil */
     CPP_BASE = 0,            /* InitCm: the base policy, cpman. source:sly1 CPP_Base */
@@ -63,9 +64,9 @@ enum CPP {
     CPP_TUNNEL_PRI1 = 3,     /* source:sly1 CPP_Tunnel_Pri1 */
     CPP_TUNNEL_PRI2 = 4,     /* source:sly1 CPP_Tunnel_Pri2 */
     CPP_TUNNEL_PRI3 = 5,     /* source:sly1 CPP_Tunnel_Pri3 */
-    CPP_LOOK_AROUND = 6,     /* func_001CBF90: cplookat. source:sly1 CPP_LookAround */
-    CPP_ANIMATED = 7,        /* no matched Sly 2 caller. source:sly1 CPP_Animated */
-    CPP_MANUAL_OVERRIDE = 8, /* no matched Sly 2 caller. source:sly1 CPP_ManualOverride */
+    CPP_LOOK_AROUND = 6,     /* SetGuardLookAroundPolicy: cplookat. source:sly1 CPP_LookAround */
+    CPP_ANIMATED = 7,        /* no Sly 2 caller. source:sly1 CPP_Animated */
+    CPP_MANUAL_OVERRIDE = 8, /* no Sly 2 caller. source:sly1 CPP_ManualOverride */
     CPP_TANK = 9,            /* OnTankActive: cpattach (Sly 1's 9 is CPP_UserTestWalkthrough) */
     CPP_CAMOBJ = 10          /* Camobj_PostLoLoad, Camobj_AddLoHierarchy: cplcyCamobj (Sly 1's CPP_Max) */
 };
@@ -73,18 +74,18 @@ enum CPP {
 /* One policy record, 0x10 bytes: RevokeCmPolicy compares and copies them. source:sly1 CPR (psoFocus) */
 struct CPR {
     /* 0x0 */ CPP cpp;             /* RevokeCmPolicy, UpdateCmLast */
-    /* 0x4 */ CPLCY *pcplcy;       /* RevokeCmPolicy, UpdateCmLast, bevy_camera_cm_14d650, func_0014F5F8, bevy_camera_cm_14f630 */
+    /* 0x4 */ CPLCY *pcplcy;       /* RevokeCmPolicy, UpdateCmLast, bevy_camera_cm_14d650, SetCmRadFovTarget, bevy_camera_cm_14f630 */
     /* 0x8 */ SO *psoFocus;        /* RevokeCmPolicy, UpdateCmLast */
     /* 0xC */ void *pv;            /* RevokeCmPolicy */
 };
 
 struct CM : BASIC {
-    /* 0x10 */ struct BSPZONE *pregion; /* bevy_camera_cm_14e148 records the region func_0014E078 ranks first; InitCm clears it */
+    /* 0x10 */ struct BSPZONE *pregion; /* bevy_camera_cm_14e148 records the region UpdateCmBspzone ranks first; InitCm clears it */
     /* 0x14 */ s32 field_0x14;     /* bevy_camera_cm_14e148: the region's word 0xE0; InitCm: 0xFF */
     /* 0x18 */ f32 rMrdRatio;      /* SetCmMrdRatio; RecalcCmFrustrum divides it by radFov; InitCm: 1.0 */
     /* 0x1C */ f32 rMrd;           /* RecalcCmFrustrum: at least 1; InitCm: 1.0. source:sly1 rMRD */
     /* 0x20 */ f32 radFov;         /* RecalcCmFrustrum, SetCmFov, UpdateCmLast. source:sly1 radFOV */
-    /* 0x24 */ f32 radFovTarget;   /* SetCmFov, UpdateCmLast, func_0014F5F8; ActivateCpattach, DeactivateCplcy (was field_0x24) */
+    /* 0x24 */ f32 radFovTarget;   /* SetCmFov, UpdateCmLast, SetCmRadFovTarget; ActivateCpattach, DeactivateCplcy (was field_0x24) */
     /* 0x28 */ f32 dradFov;        /* SetCmFov clears it; UpdateCmLast smooths radFov with it */
     /* 0x2C */ SMPA smpaFov;       /* UpdateCmLast passes it to GSmoothA; InitCm */
     /* 0x3C */ f32 rAspect;        /* RecalcCmFrustrum; InitCm: 1.2987015. source:sly1 */
@@ -94,7 +95,7 @@ struct CM : BASIC {
     /* 0x4C */ f32 sNearClip;      /* SetCmNearClip, RecalcCmFrustrum; ActivateCplcy saves it. source:sly1 */
     /* 0x50 */ f32 sFarClip;       /* SetCmFarClip, RecalcCmFrustrum. source:sly1 */
     u8 unknown_0x54[0xC];
-    /* 0x60 */ MATRIX4 mat;        /* row 3 the position: SetCmPosMat, SetCmMat, func_0014F3C8, func_0014F4E0, func_0014E078; InitCm */
+    /* 0x60 */ MATRIX4 mat;        /* row 3 the position: SetCmPosMat, SetCmMat, SetCmPos, SetCmEulerDegrees, UpdateCmBspzone; InitCm */
     /* 0xA0 */ VECTOR anormalFrustrumTranspose[3]; /* anormalFrustrum transposed, one row per axis, lane i plane i: UpdateCmMat4
                                       writes it; FInsideCmFrustrum, RenderGlobset and RenderGlobsetTree load the rows into VU0 with
                                       mat's position. source:sly1 */
@@ -133,17 +134,17 @@ struct CM : BASIC {
     /* 0x4A8 */ CPLCYCAMOBJ cplcyCamobj; /* InitCplcyCamobj; Camobj_PostLoLoad sets it (CPP_CAMOBJ) */
     /* 0x4C0 */ CPCLOSE cpclose;   /* func_00151208 */
     /* 0x500 */ CPPOLICY cppolicy; /* func_00151610 */
-    /* 0x520 */ K30CAM k30cam;     /* func_00150728; Warp_Start revokes it; CM_Destruct releases field_0xC0 and field_0xC4 */
-    /* 0x5F0 */ CPATTACH cpattach;    /* no fields of its own, 0x10 bytes: func_001518C8 (vtable D_002CD3C0, ActivateCpattach);
+    /* 0x520 */ K30CAM k30cam;     /* InitK30Cam; Warp_Start revokes it; CM_Destruct releases field_0xC0 and field_0xC4 */
+    /* 0x5F0 */ CPATTACH cpattach;    /* no fields of its own, 0x10 bytes: func_001518C8 (vtable g_vtableCpattach, ActivateCpattach);
                                       OnTankActive sets it (CPP_TANK) */
-    /* 0x600 */ CPLOOKAT cplookat; /* CM_Construct; func_001CBF90 sets it (CPP_LOOK_AROUND) */
+    /* 0x600 */ CPLOOKAT cplookat; /* CM_Construct; SetGuardLookAroundPolicy sets it (CPP_LOOK_AROUND) */
     /* 0x618 */ f32 tJolt;         /* JoltCm: the clock's time; InitCm: -10.0. source:sly1 */
     /* 0x61C */ s32 nJolt;         /* JoltCm; InitCm: -1 */
     /* 0x620 */ f32 sStereo;       /* UpdateCmLast smooths it to sStereoTarget; bevy_camera_cm_14d650 clears it */
     /* 0x624 */ f32 sStereoTarget; /* UpdateCmLast; bevy_camera_cm_14d650: 10.0 */
 };
 
-extern "C" CM B_002DDF40; /* the camera manager */
+extern "C" CM g_cm; /* the camera manager */
 
 #if defined(__mips__)
 typedef char check_CPDEFI_size[(sizeof(CPDEFI) == 0x50) ? 1 : -1];

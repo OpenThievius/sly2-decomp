@@ -1,13 +1,13 @@
 #include "sly2.h"
 #include "jt.h"
-extern "C" int FIgnoreSoIntersection(void *, void *);
-extern "C" int FIsBasicDerivedFrom(void *, int);
+extern "C" int FIgnoreSoIntersection(SO *a, SO *b);
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 extern "C" int IMax(int, int);
 
-int FIgnoreHbskIntersection(void *phbsk, void *pother)
+extern "C" int FIgnoreHbskIntersection(SO *phbsk, SO *pother)
 {
     int ignore = FIgnoreSoIntersection(phbsk, pother);
-    if (FIsBasicDerivedFrom(pother, CID_JT) != 0) {
+    if (FIsBasicDerivedFrom((BASIC *)pother, CID_JT) != 0) {
         JT *pjt = (JT *)pother;
         if (pjt->attachKind == 1 && phbsk == (void *)pjt->field_0x4D4)
             ignore = IMax(ignore, 1);

@@ -5,14 +5,14 @@
 #define HUDBLOT_COUNT 4
 
 struct SMPA20F7E0;
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
-int IsBlotMovieDrawn(SPRITEMOVIE *);
+int IsBlotMovieDrawn(BLOT *blot);
 float ApproachValueClampingVelocity(float, float, float, float, SMPA20F7E0 *, float *);
 struct AMB;
 AMB *NewEmitter(s32 sfxid);
 struct AMB;
 struct LO;
-void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern char D_002C3E88;
 extern float D_002C3E80;
 static inline float ClampLow(float value, float low) { return value < low ? low : value; }
@@ -22,7 +22,7 @@ void UpdateSwHudBlots(SW *psw)
     for (int iblot = 0; iblot < HUDBLOT_COUNT; iblot++) {
         HUDBLOT *blot = &psw->ahudblot[iblot];
         SPRITEMOVIE *movie = (SPRITEMOVIE *)blot->plo;
-        if (movie == 0 || IsBlotMovieDrawn(movie) == 0) {
+        if (movie == 0 || IsBlotMovieDrawn((BLOT *)movie) == 0) {
             blot->fresh = 1;
         } else {
             if (blot->fresh != 0) {

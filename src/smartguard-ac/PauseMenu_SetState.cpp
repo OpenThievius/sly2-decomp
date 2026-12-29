@@ -2,8 +2,8 @@
 #include "sly2.h"
 #include "pausemenu.h"
 #include "gsenv.h"
-extern DISPENV B_002DEB80[2];
-extern float B_002F6468, B_002F646C, B_003DD18C, B_003DD190;
+extern DISPENV g_dbuff[2];
+extern float g_xDisplayOption, g_yDisplayOption, g_uEffectsVolumeOption, g_uMusicVolumeOption;
 extern "C" {
 void PlayBlotSpriteLabel(BLOT *, int);
 void SeekBlotLabel(float u, BLOT *pblot, int label);
@@ -96,17 +96,17 @@ extern "C" void PauseMenu_SetState(PAUSEMENU *pmenu, unsigned state)
             case PAUSEKIND_MusicVolume:
                 PlayBlotSpriteLabel(ppage->pblot, 0x333);
                 PlayBlotSpriteLabel(ppage->pblot, 0x315);
-                SeekBlotLabel(B_003DD190, ppage->pblot, 0x315);
+                SeekBlotLabel(g_uMusicVolumeOption, ppage->pblot, 0x315);
                 break;
             case PAUSEKIND_EffectsVolume:
                 PlayBlotSpriteLabel(ppage->pblot, 0x334);
                 PlayBlotSpriteLabel(ppage->pblot, 0x315);
-                SeekBlotLabel(B_003DD18C, ppage->pblot, 0x315);
+                SeekBlotLabel(g_uEffectsVolumeOption, ppage->pblot, 0x315);
                 break;
             case PAUSEKIND_ScreenPosition:
                 PlayBlotSpriteLabel(ppage->pblot, 0x335);
-                B_002F6468 = (float)(unsigned)B_002DEB80[0].display.dx;
-                B_002F646C = (float)(unsigned)B_002DEB80[0].display.dy;
+                g_xDisplayOption = (float)(unsigned)g_dbuff[0].display.dx;
+                g_yDisplayOption = (float)(unsigned)g_dbuff[0].display.dy;
                 break;
             }
         }

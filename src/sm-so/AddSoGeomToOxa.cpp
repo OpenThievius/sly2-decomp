@@ -2,15 +2,15 @@
 #include "so.h"
 #include "oxa.h"
 #include "geom.h"
+extern "C" void AppendDlEntry(DL *pdl, void *pv);
 extern "C" {
 void EnsureSoOxa(SO *);
 struct DL;
 int FFindDlEntry(DL *pdl, void *pv);
 struct DL;
-void AppendDlEntry(DL *pdl, void *pv);
-void func_001F4BF8(SO *);
-void func_001F38A8(struct GEOM *pgeom);
-void func_001F5078(SO *);
+void MarkSoOxaDirty(SO *);
+void UpdateGeomShapeWorld(struct GEOM *pgeom);
+void WakeSo(SO *);
 }
 
 extern "C" void AddSoGeomToOxa(SO *pso, GEOM *pgeom)
@@ -24,9 +24,9 @@ extern "C" void AddSoGeomToOxa(SO *pso, GEOM *pgeom)
     XF *pxf = pgeom->pxf;
     pgeom->matWorld = pxf->matWorld;
     pgeom->generationMat = pxf->generation;
-    func_001F4BF8(pso);
-    func_001F38A8(pgeom);
+    MarkSoOxaDirty(pso);
+    UpdateGeomShapeWorld(pgeom);
     if (!pso->FIsLocked()) {
-        func_001F5078(pso);
+        WakeSo(pso);
     }
 }

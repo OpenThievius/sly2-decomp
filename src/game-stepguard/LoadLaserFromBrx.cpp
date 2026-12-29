@@ -3,9 +3,9 @@
 #include "laser.h"
 #include "stackframe.h"
 extern "C" void *AllocateZeroedBackMemory(ALLOCREQ *);
-extern "C" void CSo_LoadFromBrx(LASER *, void *);
+extern "C" void CSo_LoadFromBrx(SO *pso, BufferedStream *pbis);
 extern "C" void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
-extern "C" void LoadLaserFromBrx(LASER *laser, void *bis)
+extern "C" void LoadLaserFromBrx(LASER *laser, BufferedStream *bis)
 {
     CSTACKFRAME frame;
     CStackFrame_Construct(&frame);

@@ -2,9 +2,10 @@
 #include "cref.h"
 #include "refsplice.h"
 extern "C" const ARGTYPES<6> RO_002A3D00;
-extern "C" void func_001E0B90(BASIC *, int, int fAsync, int, int, float, float);
+struct JSG;
+extern "C" void AddJsgMoveToFlagged(JSG *jsg, int oidTarget, int fAsync, int oidSubject, int oidPose, float uStick, float dsDone);
 
-CRef RefAddJsgEvent24_Flag(BASIC *object, int count, CRef *args)
+extern "C" CRef RefAddJsgEvent24_Flag(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<6> aotyp = RO_002A3D00;
     int arg0;
@@ -16,6 +17,6 @@ CRef RefAddJsgEvent24_Flag(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(6, args, &aotyp, &arg0, &arg1, &arg2, &fAsync, &arg3, &arg4);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_001E0B90(object, arg0, fAsync, arg3, arg4, arg1, arg2);
+    AddJsgMoveToFlagged((JSG *)object, arg0, fAsync, arg3, arg4, arg1, arg2);
     return ref;
 }

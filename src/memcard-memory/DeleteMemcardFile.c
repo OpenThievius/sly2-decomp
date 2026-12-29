@@ -12,7 +12,7 @@ enum {
     MEMORY_CARD_NOT_FOUND = 14
 };
 
-s32 FinishMemoryCardCall(MEMCARD *card, s32 callResult, s32 call, s32 *value);
+int FinishMemoryCardCall(void *card, int callResult, int call, int *value);
 s32 sceMcDelete(s32 port, s32 slot, const char *name);
 
 /* Deletes a file of the card; one that is not there counts as deleted. */

@@ -1,7 +1,7 @@
 #include "types.h"
 /* The class factory of a class with two bases. The primary base holds its vtable pointer at 0xC, after three words of
    which its constructor clears the first two; the second base starts at 0x114, with its vtable pointer at 0x120.
-   The two vtables are the ones gcc names _vt$13CObject110EC0 and _vt$13CObject110EC0$16CSecondary110EC0. */
+   The two vtables are _vt$13CObject110EC0 and _vt$13CObject110EC0$16CSecondary110EC0. */
 struct CPrimary110EC0 {
     int unk0x0;
     int unk0x4;
@@ -24,7 +24,7 @@ struct CObject110EC0 : CPrimaryBody110EC0, CSecondary110EC0 {
     u8 unknown_0x124[0x1C];
     virtual void Virtual0();
 };
-void *func_00110EC0(void)
+extern "C" void *func_00110EC0(void)
 {
     return new CObject110EC0;
 }

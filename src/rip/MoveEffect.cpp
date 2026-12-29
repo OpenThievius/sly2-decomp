@@ -7,6 +7,7 @@
 #include "matrix3q.h"
 #include "vu0inline.h"
 #include "ps2inline.h"
+#include "vectorops.h"
 
 extern "C" {
 int FIsZeroW__FP6VECTOR(QW);
@@ -14,12 +15,6 @@ int FIsZeroV__FP6VECTOR(QW);
 int FIsZeroDv__FP6VECTOR(QW);
 MATRIX3Q LoadRotateMatrixRad(QW, float);
 MATRIX4 BuildVelocityStepMatrix(EMITDV *);
-}
-
-/* v as a point transformed by mat (rotation rows, then the translation row) */
-static inline QW TransformPointByMatrix(QW v, const MATRIX4 &mat)
-{
-    return TransformPoint(v, mat.row[0], mat.row[1], mat.row[2], mat.row[3]);
 }
 
 /* the rows of mat each rotated by the three rows of rotation, into out */
@@ -36,7 +31,7 @@ static inline void RotateMatrix3(MATRIX3Q *out, const MATRIX3Q &rotation, const 
 
 /* Moves the effect one step: turns it by its spin, which its damping slows, then moves it by its velocity after the acceleration, curl and
    damping of its EMITDV changed it. */
-extern "C" void MoveEffect(RIP *effect, float)
+extern "C" void MoveEffect(RIP *effect)
 {
     if (!FIsZeroW__FP6VECTOR(effect->angularVelocity)) {
         QW spinDamped = VectorScaleX(effect->angularVelocity, VectorHolderFromFloat(1.0f + effect->angularDamping * g_2dded0.dt).m_q);

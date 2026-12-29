@@ -5,15 +5,15 @@
 #include "jt.h"
 #include "sw.h"
 extern "C" {
-CRef func_001D8B20(const CRef &value, const char *first, ...);
+extern "C" CRef SetSaveValueByName(const CRef &value, const char *first, ...);
 PO *PpoSwFocus(SW *);
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 void UpdateSwTargetList(SW *psw, JT *pjt, int ctgt, TGT *atgt);
-void func_001C48C0(SW *);
+void UpdateSwFocusFollowers(SW *);
 extern const char RO_002A76F8[];
 }
-void SetSwFocusBase(SW *psw, PO *ppo)
+extern "C" void SetSwFocusBase(SW *psw, PO *ppo)
 {
     PO *ppoOld = PpoSwFocus(psw);
     PO *ppoNew = psw->ppoFocusOverride;
@@ -26,9 +26,9 @@ void SetSwFocusBase(SW *psw, PO *ppo)
         ppoNew->OnActive(1);
     if (ppo != 0) {
         if (FIsBasicDerivedFrom(ppo, CID_JT)) {
-            func_001D8B20(CRef(ppo->oid, TAGK_S32), RO_002A76F8, 0);
+            SetSaveValueByName(CRef(ppo->oid, TAGK_S32), RO_002A76F8, 0);
         }
     }
     UpdateSwTargetList(psw, 0, 0, 0);
-    func_001C48C0(psw);
+    UpdateSwFocusFollowers(psw);
 }

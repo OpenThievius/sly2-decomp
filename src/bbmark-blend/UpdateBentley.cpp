@@ -7,12 +7,14 @@
 #include "clock.h"
 #include "clq.h"
 #include "joy.h"
+#include "lm.h"
+float GLimitAbs(float value, float limit);
 
 struct SW;
 extern "C" {
 struct JT;
 void BuildJtTargetList(void *pv, JT *pjt, int grf);
-float GLimitAbs__Fff(float, float);
+
 float RadNormalize__Ff(float);
 void SetAsegaSpeed(ASEGA *, float);
 struct RUNBL;
@@ -35,30 +37,14 @@ struct JMPSTEER;
 void bevy_player_p18_gadget_glide_steer(JMPSTEER *pjmp);
 void func_00135EB0(BENTLEY *);
 int func_001430C8(JT *);
-void func_002046F0(void *pstep, void *plo);
-QW func_00204E38(float t, void *plo, ASEGA *asega);
-extern SW B_003DD490;
+void TurnStepToLo(void *pstep, void *plo);
+QW VelLoFromAsega(float t, void *plo, ASEGA *asega);
+extern SW g_sw;
 extern float D_FLT_002BC934;
 extern CLQ D_FLT_002BC940;
 extern CLQ D_FLT_002BC950;
 extern float D_FLT_002BC960;
 extern LM g_2bbb60;
-}
-
-static inline float GEvaluateClq(CLQ *pclq, float g)
-{
-    return pclq->g0 + g * (pclq->g1 + g * pclq->g2);
-}
-
-static inline float GLimitLm(LM *plm, float g)
-{
-    float gMin = plm->gMin;
-    float gMax = plm->gMax;
-    if (g < gMin)
-        return gMin;
-    if (gMax < g)
-        return gMax;
-    return g;
 }
 
 /* v in the frame of the rotation *pmat */
@@ -74,7 +60,7 @@ extern "C" void UpdateBentley(BENTLEY *self, float dt)
     UpdateJt(self, dt);
     if (((self->grfo >> 0x3C) & 1) == 0)
         return;
-    BuildJtTargetList(&B_003DD490, self, 0xF8FE);
+    BuildJtTargetList(&g_sw, self, 0xF8FE);
     UpdateBentleyBinoc(self);
     UpdateBentleyActive(self);
     switch (self->state) {
@@ -105,7 +91,7 @@ extern "C" void UpdateBentley(BENTLEY *self, float dt)
         UpdateAttachMotion((ATTACH *)self->PvAttach());
         break;
     case 5: {
-        func_002046F0(self, self->field_0x10DC);
+        TurnStepToLo(self, self->field_0x10DC);
         JOY *pjoy = self->pjoy;
         float speed = LaneX(SqrtX(SquaredLengthXy(self->aentryBlendA[1].vel)));
         QW goal = ComputePolarOffset(pjoy->radStick + 3.1415927f,
@@ -119,11 +105,11 @@ extern "C" void UpdateBentley(BENTLEY *self, float dt)
     }
     case 6:
         if (self->field_0x16B0 == 1) {
-            float uSpeed = GLimitLm(&g_2bbb60, GEvaluateClq(&D_FLT_002BC940, self->pjoy->uStick));
-            float uTurn = GLimitLm(&g_2bbb60, GEvaluateClq(&D_FLT_002BC950, self->pjoy->uStick));
+            float uSpeed = GLimitToLm(&g_2bbb60, GEvaluateClq(&D_FLT_002BC940, self->pjoy->uStick));
+            float uTurn = GLimitToLm(&g_2bbb60, GEvaluateClq(&D_FLT_002BC950, self->pjoy->uStick));
             if (self->pjoy->uStick > 0.0f) {
                 float dRad = RadNormalize__Ff(self->pjoy->radStick - self->radHeading);
-                SetStepRadTarget(self, self->radHeading + GLimitAbs__Fff(dRad, uTurn * D_FLT_002BC960 * g_2dded0.dt));
+                SetStepRadTarget(self, self->radHeading + GLimitAbs(dRad, uTurn * D_FLT_002BC960 * g_2dded0.dt));
             }
             float speed = LaneX(SqrtX(SquaredLengthXy(self->aentryBlendB[1].vel)));
             QW goal = ComputePolarOffset(self->pjoy->radStick + 3.1415927f,
@@ -137,14 +123,14 @@ extern "C" void UpdateBentley(BENTLEY *self, float dt)
         break;
     case 10: {
         ASEGA *pasega = (ASEGA *)self->field_0x1030;
-        QW velocity = func_00204E38(pasega->tLocal, self, pasega);
+        QW velocity = VelLoFromAsega(pasega->tLocal, self, pasega);
         VectorHolder scale = VectorHolderFromFloat(-1.0f);
         self->velGoal = VectorScaleX(velocity, scale.m_q);
         break;
     }
     case 11: {
         ASEGA *pasega = (ASEGA *)self->field_0x1030;
-        QW velocity = func_00204E38(pasega->tLocal, self, pasega);
+        QW velocity = VelLoFromAsega(pasega->tLocal, self, pasega);
         VectorHolder scale = VectorHolderFromFloat(-1.0f);
         self->velGoal = VectorScaleX(velocity, scale.m_q);
         SetAsegaSpeed((ASEGA *)self->field_0x1030, self->pjoy->uStick);
@@ -153,7 +139,7 @@ extern "C" void UpdateBentley(BENTLEY *self, float dt)
     }
     case 14: {
         ASEGA *pasega = (ASEGA *)self->field_0x1030;
-        QW velocity = func_00204E38(pasega->tLocal, self, pasega);
+        QW velocity = VelLoFromAsega(pasega->tLocal, self, pasega);
         VectorHolder scale = VectorHolderFromFloat(-1.0f);
         self->velGoal = VectorScaleX(velocity, scale.m_q);
         SetStepRadTarget(self, self->pjoy->radStick);

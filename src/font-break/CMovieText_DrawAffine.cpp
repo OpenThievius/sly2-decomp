@@ -2,7 +2,7 @@
 #include "cmovietext.h"
 #include "fbsprite.h"
 #include "shapecharacter.h"
-extern "C" void CMovieText_BuildGsMatrix(CMOVIETEXT *, MATRIX4 *, AFFINE2D *);
+extern "C" void CMovieText_BuildGsMatrix(CMOVIETEXT *text, float *matrix, float *transform);
 extern "C" void CMovieText_DrawGlyphs(CMOVIETEXT *, MATRIX4 *, SHAPEPARAM *);
 extern "C" void CMovieText_DrawAffine(CMOVIETEXT *ptext, AFFINE2D *pxf, SHAPEPARAM *pparam)
 {
@@ -15,6 +15,6 @@ extern "C" void CMovieText_DrawAffine(CMOVIETEXT *ptext, AFFINE2D *pxf, SHAPEPAR
     ptext->scaleX = scaleX;
     xf.f = xf.f + ptext->lineHeight * scaleY;
     MATRIX4 mat;
-    CMovieText_BuildGsMatrix(ptext, &mat, &xf);
+    CMovieText_BuildGsMatrix(ptext, (float *)&mat, (float *)&xf);
     CMovieText_DrawGlyphs(ptext, &mat, pparam);
 }

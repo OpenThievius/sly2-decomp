@@ -2,7 +2,7 @@
 #include "types.h"
 #include "guardspawner.h"
 
-void AddSpawnerOffset(GUARDSPAWNER *spawner, QW offset)
+extern "C" void AddSpawnerOffset(GUARDSPAWNER *spawner, QW offset)
 {
     int ioffset = spawner->offsetCount;
     if (ioffset < 16) {

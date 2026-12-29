@@ -7,7 +7,7 @@ extern "C" {
 CPair *PpairNew(void);
 CRef *ConstructScriptValueChain(CRef *, CPair *);
 }
-extern "C" void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(MATRIX3 *, float *, QW *);
+extern "C" void DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR(MATRIX3 *, float *, VECTOR *);
 
 // Script built-in: a matrix's rotation as a list of two, its angle in radians and the unit vector it turns about.
 extern "C" CRef *GetScriptMatrixAxisAngle(CRef *result, int count, CRef *arguments, CFrame *frame)
@@ -20,7 +20,7 @@ extern "C" CRef *GetScriptMatrixAxisAngle(CRef *result, int count, CRef *argumen
     CRef *axis = &list.p->next->ref;
     axis->Decref();
     axis->SetTag(TAGK_Vector);
-    DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR((MATRIX3 *)arguments[0].m_tag.m_pmatrix, &angle, (QW *)axis->m_tag.m_pvector);
+    DecomposeRotateMatrixRad__FP7MATRIX3PfP6VECTOR((MATRIX3 *)arguments[0].m_tag.m_pmatrix, &angle, (VECTOR *)axis->m_tag.m_pvector);
     list.p->ref.SetF32(angle);
     ConstructScriptValueChain(result, list.p);
     return result;

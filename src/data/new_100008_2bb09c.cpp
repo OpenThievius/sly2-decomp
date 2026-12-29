@@ -2,8 +2,8 @@
 // Retail .data 0X2BB09C-0X2BB0B0 (piece data/new_100008), one global per Splat label: written by scripts/build/make_data_files.py,
 // listed in config/us/data_files.tsv (link_image.py links it at its address and checks the bytes).
 
-extern char D_002BB074[];
-extern "C" void func_00111C28();
+extern char g_classinfoSoHit[];
+extern "C" void NewChaser();
 
 // data-ok: retail's bytes at 0X2BB09C
-void *D_002BB09C[5] = {(void *)D_002BB074, (void *)73, (void *)74, (void *)0x390, (void *)func_00111C28};
+void *g_classinfoChaser[5] = {(void *)g_classinfoSoHit, (void *)73, (void *)74, (void *)0x390, (void *)NewChaser};

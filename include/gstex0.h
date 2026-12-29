@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* GSTEX0, the GS's TEX0 register by its fields (GS User's Manual names, in lower case): BuildBmpTex0 and func_001BE398 set a texture's part,
+/* GSTEX0, the GS's TEX0 register by its fields (GS User's Manual names, in lower case): BuildBmpTex0 and InitRogWindow set a texture's part,
    BuildClutTex2 the palette's (TEX2 writes the same psm and palette fields). C and C++. */
 #ifndef SLY2_GSTEX0_H
 #define SLY2_GSTEX0_H

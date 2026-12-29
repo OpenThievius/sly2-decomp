@@ -3,9 +3,11 @@
 
 struct SW;
 struct SO;
-void *PoxaAllocSw(struct SW *, struct SO *);
-extern struct SW B_003DD490;
+struct SW;
+struct SO;
+void *PoxaAllocSw(struct SW *psw, struct SO *pso);
+extern struct SW g_sw;
 
 void *PoxaAllocSo(struct SO *pso) {
-    return PoxaAllocSw(&B_003DD490, pso);
+    return PoxaAllocSw(&g_sw, pso);
 }

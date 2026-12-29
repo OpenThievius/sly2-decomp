@@ -18,7 +18,7 @@ float g_2c1ecc = 25.0f;
 unsigned int g_2c1ed0[4] = {9, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2C1EE0
-unsigned int D_002C1EE0[4] = {0, 0, 0xc50ca000, 0};
+unsigned int g_dvGravityDefault[4] = {0, 0, 0xc50ca000, 0};
 
 // data-ok: retail's bytes at 0X2C1EF0
 float g_2c1ef0 = 4e+02f;

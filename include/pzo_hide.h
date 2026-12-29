@@ -19,7 +19,7 @@
 
 #ifdef __cplusplus
 struct MEMBER {
-    /* 0x0 */ s32 field_0x0;   /* reader: SetJtPipeState (a PIPE's word at 0x190, passed to func_00140C88) */
+    /* 0x0 */ s32 field_0x0;   /* reader: SetJtPipeState (a PIPE's word at 0x190, passed to SetJtOverrideTn) */
     u8 unknown_0x4[4];
     /* 0x8 */ f32 field_0x8;   /* InitCtrlBlock_182c70 (bevy_player_p6_182c70): FLT_MAX; a method of the class, so certain */
     /* 0xC */ s32 field_0xC;  /* reader: UpdateJtPipeLook (tests it for 0 before adding a safe point) */
@@ -87,41 +87,41 @@ struct ATTACHFLAT {
     /* 0x10C */ s32 fNoReach;       /* AttachFlat_GetPosFromParam: the player's reach is not applied */
 };
 
-/* an attach point: an XFM with a MEMBER at +0xE0 (the constructor func_00183F08 is InitXfm, the member's, then three stores; AttachPt_OnAdd and
-   AttachPt_OnRemove keep it in B_003E1414) */
+/* an attach point: an XFM with a MEMBER at +0xE0 (the constructor AttachPt_Init is InitXfm, the member's, then three stores; AttachPt_OnAdd and
+   AttachPt_OnRemove keep it in g_sw_dlAttachPt) */
 struct ATTACHPT {
     u8 unknown_0x0[0x38];
-    /* 0x38 */ f32 radius;          /* func_00183F50 (its PostLoad): 1e10 until then, as in ATTACHCYL */
+    /* 0x38 */ f32 radius;          /* AttachPt_PostLoad (its PostLoad): 1e10 until then, as in ATTACHCYL */
     u8 unknown_0x3C[0xE0 - 0x3C];
     /* 0xE0 */ struct MEMBER member;
     u8 unknown_0x104[0x8];
-    /* 0x10C */ void *ploGrab;     /* func_00184130: the object that grabbed the point */
+    /* 0x10C */ void *ploGrab;     /* AttachPt_OnGrab: the object that grabbed the point */
     /* 0x110 */ f32 field_0x110;   /* the constructor sets 200.0 */
-    /* 0x114 */ s32 jsg;           /* func_00184130 starts it for the grabber when nonzero */
-    /* 0x118 */ s32 crsmg;         /* AttachPt_FAddRsmg (at most 4), func_00184130 */
+    /* 0x114 */ s32 jsg;           /* AttachPt_OnGrab starts it for the grabber when nonzero */
+    /* 0x118 */ s32 crsmg;         /* AttachPt_FAddRsmg (at most 4), AttachPt_OnGrab */
     /* 0x11C */ struct RSMG arsmg[4];
-    /* 0x15C */ s32 ctaskreq;      /* AttachPt_FAddTaskStateRequest (at most 4), func_00184130 */
+    /* 0x15C */ s32 ctaskreq;      /* AttachPt_FAddTaskStateRequest (at most 4), AttachPt_OnGrab */
     /* 0x160 */ u8 ataskreq[0x20]; /* the task state requests */
 };
 
-/* an object id and what PloFindSwObject finds for it (func_001842B0 fills three of them from their ids) */
+/* an object id and what PloFindSwObject finds for it (LiftPt_PostLoad fills three of them from their ids) */
 struct OIDREF {
     s32 oid;
     void *plo;
 };
 
-/* a lift point, an ATTACHPT (its constructor func_00184268 calls the AttachPt one; LiftPt_OnGrab hands the grabber to StartMurrayLift) */
+/* a lift point, an ATTACHPT (its constructor LiftPt_Init calls the AttachPt one; LiftPt_OnGrab hands the grabber to StartMurrayLift) */
 struct LIFTPT {
     struct ATTACHPT attachpt;
-    /* 0x180 */ s32 field_0x180;   /* func_00184380 passes it to func_001A6AF8 */
-    /* 0x184 */ struct OIDREF aref[3]; /* func_00184268 clears the ids (-1), func_001842B0 resolves them */
-    /* 0x19C */ s32 oidLast;       /* func_00184268 (-1), func_00184380 compares it with the other object's member.field_0x14 */
+    /* 0x180 */ s32 field_0x180;   /* func_00184380 passes it to FSoDescendsFrom */
+    /* 0x184 */ struct OIDREF aref[3]; /* LiftPt_Init clears the ids (-1), LiftPt_PostLoad resolves them */
+    /* 0x19C */ s32 oidLast;       /* LiftPt_Init (-1), func_00184380 compares it with the other object's member.field_0x14 */
 };
 
-/* an attach zone: an XFM with a MEMBER at +0x130 (the constructor func_001843C0; AttachZone_OnAdd and AttachZone_OnRemove keep it in B_003E1438) */
+/* an attach zone: an XFM with a MEMBER at +0x130 (the constructor AttachZone_Init; AttachZone_OnAdd and AttachZone_OnRemove keep it in g_sw_dlAttachZone) */
 struct ATTACHZONE {
     u8 unknown_0x0[0x38];
-    /* 0x38 */ f32 radius;          /* LO::radius: func_001843F0 (the class's PostLoad) replaces the 1e10 InitLo left */
+    /* 0x38 */ f32 radius;          /* LO::radius: AttachZone_PostLoad (the class's PostLoad) replaces the 1e10 InitLo left */
     u8 unknown_0x3C[0x110 - 0x3C];
     /* 0x110 */ QW field_0x110;    /* AttachZone_GetAimPos converts it to world space (a method of the class) */
     u8 unknown_0x120[0x10];
@@ -130,8 +130,8 @@ struct ATTACHZONE {
     /* 0x15C */ void *field_0x15C; /* AttachZone_GetAimPos: the object whose world position it returns (a method of the class) */
 };
 
-/* One animation entry of a SOHIT subclass (0x10 bytes): SoHit_SetAnimEntry (func_0017F4C0) plays aseg and sm with flags; Chaser_SetStateAnim and
-   Grab_SetStateAnim write oid and flags; ClearOidEntries (func_0017F3E0) sets oid to -1; ResolveOidEntries (func_0017F408) fills aseg and sm
+/* One animation entry of a SOHIT subclass (0x10 bytes): SoHit_SetAnimEntry plays aseg and sm with flags; Chaser_SetStateAnim and
+   Grab_SetStateAnim write oid and flags; ClearOidEntries (ClearAnimEntryOids) sets oid to -1; ResolveOidEntries (ResolveAnimEntryOids) fills aseg and sm
    from the object found by oid */
 struct ANIMENTRY {
     /* 0x0 */ s32 oid;
@@ -143,8 +143,8 @@ struct ANIMENTRY {
 /* RSMG, a rule state machine record: rsmg.h */
 
 /* GRAB (class 75 by Grab_Init's role, guessed from state 1 handing an anchor to the player: decomp_names.md), a SOHIT (0x1C0 bytes,
-   sohit.h): its fields from 0x1C0. In C (the C files of this module) SOHIT does not exist: the same fields follow 0x1C0 bytes of unknown. Readers: Grab_Reset (func_00181598),
-   Grab_SetState (func_001815E8), Grab_FAddRsmg (func_001816E8), Grab_ReleasePlayer (func_00181728), Grab_Init, Grab_PostLoad (both methods). */
+   sohit.h): its fields from 0x1C0. In C (the C files of this module) SOHIT does not exist: the same fields follow 0x1C0 bytes of unknown. Readers: Grab_Reset,
+   Grab_SetState, Grab_FAddRsmg, Grab_ReleasePlayer, Grab_Init, Grab_PostLoad (both methods). */
 #define GRAB_FIELDS \
     s32 state;                  /* 0x1C0: Grab_SetState; the same slot holds Mount's and Chaser's state */ \
     f32 tState;                 /* 0x1C4: the clock at the last state change */ \
@@ -207,7 +207,7 @@ struct CHASER : SOHIT {
     u8 unknown_0x36C[0x4];
     /* 0x370 */ LM lmYaw;           /* Chaser_Init sets -FLT_MAX and FLT_MAX: the limits of radYaw */
     /* 0x378 */ u8 smp[0xC]; /* the smoother state Chaser_AccelToward hands AccelSoTowardMatSmooth */
-    /* 0x384 */ f32 speedGain;     /* reader: Chaser_SetSpeedGain (func_001813F0), a method of the class, so certain */
+    /* 0x384 */ f32 speedGain;     /* reader: Chaser_SetSpeedGain, a method of the class, so certain */
 };
 SLY2_OFFSET_CHECK(CHASER, radYaw, 0x204);
 SLY2_OFFSET_CHECK(CHASER, vecVelocity, 0x210);
@@ -277,11 +277,11 @@ struct GRAB {
 #endif
 
 /* the three lists of attachments by kind (OnAdd appends, OnRemove removes) */
-extern struct DL B_003E13F0; /* ATTACHCRV */
-extern struct DL B_003E13FC; /* ATTACHCYL */
-extern struct DL B_003E1408; /* ATTACHFLAT */
-extern struct DL B_003E1414; /* ATTACHPT */
-extern struct DL B_003E1438; /* ATTACHZONE */
+extern struct DL g_sw_dlAttachCrv; /* ATTACHCRV */
+extern struct DL g_sw_dlAttachCyl; /* ATTACHCYL */
+extern struct DL g_sw_dlAttachFlat; /* ATTACHFLAT */
+extern struct DL g_sw_dlAttachPt; /* ATTACHPT */
+extern struct DL g_sw_dlAttachZone; /* ATTACHZONE */
 
 #ifdef __cplusplus
 /* Functions that several sources call. */
@@ -294,7 +294,7 @@ void SwarmGroup_LayoutBands(SWARM *, SWARMGROUP *group);
 /* Functions that several sources call. */
 extern "C" {
 SWARMRIDER *Swarm_PriderNearest(SWARM *pswarm, QW pos);
-void func_001815E8(struct GRAB *grab, s32 state);
+void Grab_SetState(struct GRAB *grab, s32 state);
 }
 #endif
 

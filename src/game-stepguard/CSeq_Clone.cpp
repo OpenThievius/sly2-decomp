@@ -1,10 +1,10 @@
 #include "alloc.h"
 #include "jsg.h"
-extern "C" void CLo_Clone(JSG *);
+extern "C" void CLo_Clone(LO *plo, LO *ploBase);
 extern "C" void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
-extern "C" void CSeq_Clone(JSG *seq)
+extern "C" void CSeq_Clone(JSG *seq, JSG *seqBase)
 {
-    CLo_Clone(seq);
+    CLo_Clone(seq, seqBase);
     if (seq->fOwnsAjsge != 0) {
         void *src = seq->ajsge;
         ALLOCREQ req;

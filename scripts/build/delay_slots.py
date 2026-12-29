@@ -3,7 +3,7 @@
 
 Sony's ee-gcc 2.9-ee-991111 never puts a volatile access into a delay slot: it marks the access with `#.set volatile` / `#.set novolatile`
 (comments in its output) and leaves the `jal` after a volatile store in reorder mode with an empty slot. The assembler we have for that
-range then adds a `nop`; retail's moved the store into the slot (0x24B480 sceMpegInit: `jal InitIpu` with `sw $zero, 0($v1)` in its slot).
+range then adds a `nop`; retail's moved the store into the slot (0x24B480 sceMpegInit: `jal sceIpuInit` with `sw $zero, 0($v1)` in its slot).
 This rewrites the compiler's assembly text the way that assembler did: a volatile store that directly precedes a reorder-mode `jal`, return
 or conditional branch (`beq`, `bne`, `beqz`, `bnez`, `bgez`, `bgtz`, `blez`, `bltz`; not the branch-likely forms) moves into its slot, under
 `.set noreorder`. A store to a symbol or a constant address keeps the assembler's `lui $at` before the

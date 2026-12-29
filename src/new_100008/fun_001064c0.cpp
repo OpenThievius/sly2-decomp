@@ -2,14 +2,14 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-extern "C" void func_00170D50(void *pscript);
+extern "C" void AddScriptBlockEnd(void *pscript);
 
 extern "C" CRef func_001064C0(BASIC *object, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_00170D50(object);
+    AddScriptBlockEnd(object);
     return ref;
 }
 

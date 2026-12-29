@@ -7,11 +7,11 @@
 struct ACT;
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
-extern "C" void InitSl(void *, int);
+extern "C" void InitSl(struct SL *psl, s32 ibSle);
 extern "C" void InitZpr__FP3ZPR3ZPKP2LO(ZPR *, int, int);
-extern "C" void func_001BE398(ROGWINDOW *, ZPR *);
+extern "C" void InitRogWindow(ROGWINDOW *, ZPR *);
 extern "C" void bevy_camera_follow_activity(void *mgr, int event, void *arg);
-extern "C" ACT B_002DEB30;
+extern "C" ACT g_jobmgr;
 extern "C" void AllocSwBuffers(SW *sw)
 {
     ALLOCREQ req;
@@ -30,15 +30,15 @@ extern "C" void AllocSwBuffers(SW *sw)
     req.cbAlign = 0x10;
     SCOPE *pscope = (SCOPE *)AllocateZeroedFrontMemory(&req);
     sw->pscopeDefault = pscope;
-    pscope->field_0x0 = -1;
-    sw->pscopeDefault->field_0x8 = -1;
-    InitSl(sw->pscopeDefault->sl, SCOPE_NEXT_SIBLING_OFFSET);
+    pscope->cloneid = -1;
+    sw->pscopeDefault->oid = -1;
+    InitSl((struct SL *)sw->pscopeDefault->sl, SCOPE_NEXT_SIBLING_OFFSET);
     InitZpr__FP3ZPR3ZPKP2LO(&zpr, 0x1400, 0x1800);
     for (; iwindow < 2; iwindow++) {
-        func_001BE398(pwindow, &zpr);
+        InitRogWindow(pwindow, &zpr);
         pwindow++;
     }
     if (sw->loadreq.grf & 0x20)
         sw->field_0x3E38 = 1;
-    bevy_camera_follow_activity(&B_002DEB30, 2, 0);
+    bevy_camera_follow_activity(&g_jobmgr, 2, 0);
 }

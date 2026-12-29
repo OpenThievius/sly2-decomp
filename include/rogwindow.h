@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* ROGWINDOW: one 0x28-byte window record of the array at 0x3E1A78 (B_003E1A78): func_001BE6F0 reads its size, clear packet and camera,
+/* ROGWINDOW: one 0x28-byte window record of the array at 0x3E1A78 (g_sw_arogwindow): RenderRogWindow reads its size, clear packet and camera,
    func_001BEE10 divides by its size to index a table. C and C++. */
 #ifndef SLY2_ROGWINDOW_H
 #define SLY2_ROGWINDOW_H
@@ -24,7 +24,7 @@ struct ROGWINDOW {
 struct VIFS;
 
 extern "C" {
-void func_001BE6F0(ROGWINDOW *pwindow, VIFS *pvifs);
+void RenderRogWindow(ROGWINDOW *pwindow, VIFS *pvifs);
 }
 #endif
 

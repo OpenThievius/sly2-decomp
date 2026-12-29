@@ -19,7 +19,7 @@ void func_00144638(void *, void *);
 struct SO;
 void SetAloInteract(SO *alo, unsigned mask, unsigned value);
 }
-void InitJt(JT *pjt)
+extern "C" void InitJt(JT *pjt)
 {
     InitStep(pjt);
     InitJmp((JMP *)pjt->PvJmp(), pjt);

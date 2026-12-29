@@ -55,9 +55,9 @@ for the other rows.
   0 with its own slots, so every field offset of these classes moves and retail's vtables in data stop matching the code, even on a
   32-bit host (measured below). Under route A this only matters where code or data relies on retail's offsets.
 - **Vectors by value** in 128-bit registers (`VECTOR` arguments and returns), the aggregates-by-value row above.
-- **More assembly left.** 812 permanent blockers (VU0, MMI, COP0, hand-written, remnants) and the unmatched functions need host
-  versions in the port. The Sly 1 port needed 334 backfills even at 100% matched. Our `nonmatching/` drafts compile and are a
-  starting point for the unmatched ones, unverified; the blockers need the semantics lines.
+- **Assembly left.** The permanent blockers (373 functions left out of the count, `config/us/blockers.tsv`, 2026-12-28; 812 when this
+  was written) need host versions in the port, and so do the inline helpers. The Sly 1 port needed 334 backfills even at 100% matched.
+  Every counted function is matched C since 2026-12-25; the blockers need the semantics lines.
 - **Rendering** goes through VU1 microcode in `.vutext` ([game/vu1-microcode.md](game/vu1-microcode.md)), like Sly 1's: the part the
   Sly 1 port has not solved.
 
@@ -182,7 +182,7 @@ sources and 173 of 173 host-checkable headers compile, first error only. Everyth
 From the port team's findings after #87 and #88 (OpenThievius PR #3), measured with its `address_tables.py` and `width_debt.py` against this
 checkout. Everything is source-only: `make elf` is the retail image byte for byte (sha1 `de2af92a`), matched functions 5,820.
 
-- **Addresses held as numbers: 118 to 22.** Every table entry and cast that names something is symbolic: the font table `D_002BE320` points
+- **Addresses held as numbers: 118 to 22.** Every table entry and cast that names something is symbolic: the font table `g_apfontd` points
   at the `FONTD` of two `STATICFONT` blocks, the episode and replay tables at their `MOVIE` records, libpad's state names at `PADSTRINGS`,
   the libc state at `LIBCDATA`, the language names at `LOCALESTRINGS`, function addresses use their `func_` names (a code address inside a
   function is `function + offset`). The 22 left are round numbers (sizes), which `address_tables.py` lists as `round`. A name whose bytes no
@@ -191,7 +191,7 @@ checkout. Everything is source-only: `make elf` is the retail image byte for byt
   register, tag or transfer call (22 sites in 15 files) and the open-coded `| 0x20000000` of the CD and IOP handshake functions use them.
   A host redefines each in one place; the sites that keep an address in an `unsigned` field (`SPRBUF`, `DMAS_213300`'s `base`) are still typed
   `unsigned`.
-- **The GS double buffer is one record**, `DBUFF` in `include/gsenv.h` (0x230 bytes at `B_002DEB80`): `B_002DEBD0`, `B_002DEBE0`, `B_002DECC0` and
+- **The GS double buffer is one record**, `DBUFF` in `include/gsenv.h` (0x230 bytes at `g_dbuff`): `B_002DEBD0`, `B_002DEBE0`, `B_002DECC0` and
   `g_2decd0` are `tag0`, `env0`, `env0.tagNext` and `env0 + 1`. `DRAWENV` keeps its 0xF0 stride because the code steps from one environment to
   the other with `+ 1` and `- 1`.
 - **Names the port had to patch around:** `FillScreenRect__FP4RGBAP4GIFSffff` and `GTrunc__Ff` are defined under their retail names, the two stale
@@ -201,7 +201,7 @@ checkout. Everything is source-only: `make elf` is the retail image byte for byt
   splat label linked to 0 before; a host never sees this (it has no linker script), a new table into rodata does.
 - **Still open for the port:** `sceGsSetDefDispEnv` and `sceGsSetDefClear` (near-miss drafts; the port stages them), the 60 units that cast a pointer
   to an int (`width_debt.py --game sly2`: 502 pointer-wide code sites in 249 files; the graphics path first), `g_2dded0` (every plain `extern` of it is C linkage now, but about 30 local type spellings remain and
-  the whole-file generator's suffixed aliases such as `g_2dded0_1EE6D8` have no definition on a host; `B_003D4A60` is one `SAVEDATA` in `gamesave.h`), `TriggerRumbleRumpat` (overloads differing in return type), and data definitions for the first frames (the allocator's state first).
+  the whole-file generator's suffixed aliases such as `g_2dded0_1EE6D8` have no definition on a host; `g_savedata` is one `SAVEDATA` in `gamesave.h`), `TriggerRumbleRumpat` (overloads differing in return type), and data definitions for the first frames (the allocator's state first).
 
 ## Host symbols (2026-11-30, after issue 91)
 
@@ -219,7 +219,7 @@ reaches. Nothing in retail's bytes changed (`make elf` is byte for byte), and no
   split into base name, class and argument encoding, with a flag for whether the (class, base) pair is unambiguous. It is what a call by a host name
   (`_Z6CopyAbPvS_j`, `_ZN18CBinaryInputStream7U16ReadEv`) needs to find a definition named `CopyAb__FPvT0Ui` or `U16Read__18CBinaryInputStream`:
   479 functions, 473 unambiguous. It is derived from names only.
-- **Pointers held as `int`:** `AddCode` takes its list as `void *` and `func_001FD028` returns the bank as `s32 *`.
+- **Pointers held as `int`:** `AddCode` takes its list as `void *` and `PsndbankFromImap` returns the bank as `s32 *`.
 
 ## The constructor list on a host (2026-12-01, issue 91)
 
@@ -230,8 +230,8 @@ list's data file, the call graph and `src/`; `make constructor-list-check` keeps
 - **194 only create slot heaps** (`CreateSlotheapSwAlign`, `InitDl`) and **4 also clear static buffers** (`memset`, `InitArena`): no object with a vtable,
   safe to run as they are. `RegisterGlobalObject` (entry 210, the one that runs first) fills the destructor table.
 - **10 build objects** (`kind constructs`), and **6 of them store a vtable**: the camera manager (`CM_Construct`, entry 71), `GIFS` and `VIFS` (real C++
-  constructors, entry 91: this is what builds `B_002DEA00` and `g_2dea28`), the memory card and busy menus (entry 127), the five menus of `StaticInitMenus`
-  (entry 161, with the three `OBJ` globals that get their vtable as data), the sound system (`func_001FCD38`, entry 174) and `Sw_Construct` (entry 186).
+  constructors, entry 91: this is what builds `g_gifsFrame` and `g_2dea28`), the memory card and busy menus (entry 127), the five menus of `StaticInitMenus`
+  (entry 161, with the three `OBJ` globals that get their vtable as data), the sound system (`SndSystem_Construct`, entry 174) and `Sw_Construct` (entry 186).
   `InitDynamicTextStatics` (entry 187, `kind statics`) stores one too, so seven entries in all need a typed object on a host. The other four
   (`InitStaticBitmapA/B`, `CGc_Construct`, `InitWipe`) store none.
 - **Entry 179 has no function**: `src/sprbuf/SaveSprBuf_file.cpp` writes the static initializer as the globals' own C++ initialisers, so a host's own
@@ -254,7 +254,7 @@ it is called directly now. `StartupJmt__Fv` took the collector's screen list as 
 
 The menus store retail's vtable by hand into a flat view, so a host object has no virtual dispatch and its fields sit at retail's offsets. All six are real
 classes on a host now: `BusyMenu` and `MemcardMenu` (entry 127, the port's stop in `BusyMenu_Update`), and `ShopMenu`, `JobMenu`, `GadgetMenu`, `TitleMenu` and the
-0x52D menu (`func_001DD648`) of `StaticInitMenus` (entry 161).
+0x52D menu (`Menu52D_Construct`) of `StaticInitMenus` (entry 161).
 
 - **The classes are typed.** `GADGETMENU` and `MEMCARDMENU` are `MENU` subclasses (the flat structs and `MENUOBJECT`, which was a `BLOT`, are gone); `SHOPMENU` and `JOBMENU` already were.
   The base layer is typed over `MENU`: `Menu_Construct`, `Menu_ResetState`, `Menu_SetDialog`, `Menu_PostLoad`, `CGc_PushScreen`/`CGc_PopScreen` (they took the menu as an
@@ -278,27 +278,27 @@ The pause menu (part 4) is a real class too: `PAUSEMENU` is a `BASIC` subclass w
 `StaticInitMenus` builds the pause menu on a host with `new` (its class lists `HOST_BASIC_SLOTS` and the five overrides), and `NewEmitter` returns the emitter.
 
 Not host-safe yet: the two other `OBJ` globals of `StaticInitMenus` are still plain records that get their vtable as data, so a host leaves them unconstructed (a null vptr):
-`B_003D9E80` is a meter (`D_002D8668`, `UpdateMeter`, two vtable halves: multiple inheritance) and `B_003DA0C0` a plain `BASIC` (`D_002CA490`, slot 6 `func_001143B0`).
+`g_meter` is a meter (`g_vtableMeter`, `UpdateMeter`, two vtable halves: multiple inheritance) and `g_hudlabel` a plain `BASIC` (`D_002CA490`, slot 6 `func_001143B0`).
 
 ### Globals named inside another global (2026-12-01, issue 91)
 
 At retail an address inside an object has no name of its own; splat gave one to every address the code touches, so a word could be a global of its own in one source and a
 member of a struct in another. On a host each name is its own object. `config/us/aliased_globals.tsv` (`scripts/aliased_globals.py`; a snapshot, regenerate it with `--write`) lists
 every such pair found in `src/` (container, alias, offset, the sources that name the alias, and the sources that reach it through a host macro): 61 rows, 57 of them words of the world
-(`B_003DD490`: slot heaps, lists and counters named one by one). It is a lower bound: a container whose size the source does not show is not listed.
+(`g_sw`: slot heaps, lists and counters named one by one). It is a lower bound: a container whose size the source does not show is not listed.
 
 Fixed: the thread ids (`THREADIDS`, `include/threadids.h`: `StartupFrame` started the render thread with the id of a variable nobody had written, which is why `FrameRenderLoop` never
-ran), the clock (`g_2ddf0c`, `g_2dded4` and `B_FLT_002DDEE0` are `g_2dded0.tReal`, `.dt` and `.field_0x10`: 22 sources and 7 whole files), the pause menu's pages (`B_003D9ED0.apage[depth - 1]`),
-the memory card menu's state and phase, the shop and job menu words and the memory card's state, and (2026-12-02) every word of the world (`B_003DD490`), the camera manager's two words
-(`B_002DDF40`: `field_0x14`, `mat`), `g_2deb74` (`g_2deb70[1]`) and the SDK's `B_00443844`.
+ran), the clock (`g_2ddf0c`, `g_2dded4` and `B_FLT_002DDEE0` are `g_2dded0.tReal`, `.dt` and `.field_0x10`: 22 sources and 7 whole files), the pause menu's pages (`g_pausemenu.apage[depth - 1]`),
+the memory card menu's state and phase, the shop and job menu words and the memory card's state, and (2026-12-02) every word of the world (`g_sw`), the camera manager's two words
+(`g_cm`: `field_0x14`, `mat`), `g_2deb74` (`g_2deb70[1]`) and the SDK's `B_00443844`.
 
 Two forms, by what the compiler does. Where the typed member scores 0 and keeps the image (60 per-function sources, 31 small C sources now C++ over `SW`, with `extern "C"`), the source reads
-`B_003DD490.slotheapAct`. Where gcc 2.95 schedules the typed access differently (23 per-function sources, the 29 whole files, `sceMcGetInfo`, `shdanim_sm_1ef850`), the source keeps retail's
-wording on MIPS and a host reads the member through a macro (`#ifdef __mips__ extern DL B_003E1444; #else #define B_003E1444 (B_003DD490.dlStepguard) #endif`): the bytes are untouched,
-and the host gets one object. The table lists those apart (`host_macro_sources`). `UpdateVjoy` reads `g_2ddfa0` through a host macro too (its 16-byte-aligned `MATRIX3` is not sly2.h's, so cm.h comes in with that name renamed on a host). Left: the three words of `sceMcGetInfo`'s `B_00450880` (a host macro on `B_00450880[10..12]`: the array form scores 25 on MIPS).
+`g_sw.slotheapAct`. Where gcc 2.95 schedules the typed access differently (23 per-function sources, the 29 whole files, `sceMcGetInfo`, `shdanim_sm_1ef850`), the source keeps retail's
+wording on MIPS and a host reads the member through a macro (`#ifdef __mips__ extern DL g_sw_dlStepguard; #else #define g_sw_dlStepguard (g_sw.dlStepguard) #endif`): the bytes are untouched,
+and the host gets one object. The table lists those apart (`host_macro_sources`). `UpdateVjoy` reads `g_2ddfa0` through a host macro too (its 16-byte-aligned `MATRIX3` is not sly2.h's, so cm.h comes in with that name renamed on a host). Left: the three words of `sceMcGetInfo`'s `g_clientdataMc` (a host macro on `g_clientdataMc[10..12]`: the array form scores 25 on MIPS).
 
 `config/us/suffixed_globals.tsv` (`scripts/suffixed_globals.py`, a snapshot) lists the other half of the same problem: 102 names a source spells with a file address after the retail name
-(`B_003DD490_154E10`, the world as the file at 0x154E10 declares it), 40 objects. At retail the linker puts every spelling at one address; on a host a suffixed name has no definition, or is an
+(`g_sw_154E10`, the world as the file at 0x154E10 declares it), 40 objects. At retail the linker puts every spelling at one address; on a host a suffixed name has no definition, or is an
 object of its own. The port defines each row as an alias of its base name; every base is declared by some source.
 
 ### The camera manager as one layout (2026-12-04, issue 91)
@@ -307,7 +307,7 @@ object of its own. The port defines each row as an alias of its base name; every
 (`cpman` at 944 and at 1104, the vtable at 24 and at 0), so the constructor filled a view and `SetCmPolicy` read the zeroed class. `CM_Construct` is C++ now
 (`extern "C"`, scores 0 as before): its MIPS branch stores retail's table by hand through `BASICVIEW` and `CPLCYVIEW` (`cplcy.h`, MIPS only) and calls the init
 functions; its host branch is `new (pcm) CM`, which constructs every policy member as its real class. The nine init functions (`InitCpman`, `InitCptn`, `InitCplook`,
-`InitCplcyCamobj`, `func_00151208`, `func_00151610`, `func_00150728`, `func_001518C8`, `InitCplcy`) have no other caller and are not called on a host.
+`InitCplcyCamobj`, `func_00151208`, `func_00151610`, `InitK30Cam`, `func_001518C8`, `InitCplcy`) have no other caller and are not called on a host.
 - **Virtuals.** Off `__mips__` every policy class overrides the slots its retail table fills (`include/cmhost.h`, `CPHOST_SLOTS_<CLASS>` in each class of `cplcy.h`): the base
   `CPLCY` and `cpman` are D_002CD528, and `CPATTACH` (new, `cm.h`'s `cpattach`, no fields), `CPPOLICY`, `CPCLOSE`, `K30CAM`, `CPLOOK`, `CPLOOKAT`, `CPTN` and `CPLCYCAMOBJ`
   list their own activate, deactivate and update (`K30CAM` and `CPLOOK` also reset). Each body calls the retail function with the object first and the virtual's arguments after
@@ -319,13 +319,13 @@ functions; its host branch is `new (pcm) CM`, which constructs every policy memb
 
 ### Class factories as real classes: FADE (2026-12-05, issue 91)
 
-Same split as the camera manager, on the class table's factories: `func_00112970` (class 0x74, `FADE`) built retail's object (`__builtin_new(0x70)`, the vtable stored at 0xC), and
+Same split as the camera manager, on the class table's factories: `NewFade` (class 0x74, `FADE`) built retail's object (`__builtin_new(0x70)`, the vtable stored at 0xC), and
 `PloNew` then called `plo->Init()` through the C++ `LO`, whose vptr is at offset 0 and was never set (a jump to address 0).
 
 - **Host branch.** Off `__mips__` the factory places a `FADEHOST : FADE` in zeroed storage of `sizeof(FADEHOST)`; the MIPS code is unchanged.
 - **Slots.** `include/lohost.h` has `LOHOST_SLOTS(slot6, slot7, slot16, slot19)`: all 48 virtuals of an LO, each calling the function retail's table holds at that index with the object
   first and the virtual's own arguments after it (asm-label aliases through `SLY2_ASM_LABEL`, as in `cmhost.h`). `LOHOST_SLOTS_FADE` names FADE's four differences from the LO's own table
-  `D_002D3540`: slot 6 `func_00114150`, 7 `InitFade`, 16 `UpdateFade`, 19 `DrawFade`. A class whose table differs elsewhere needs another parameter or its own override after the macro.
+  `g_vtableLo`: slot 6 `PclassinfoFade`, 7 `InitFade`, 16 `UpdateFade`, 19 `DrawFade`. A class whose table differs elsewhere needs another parameter or its own override after the macro.
 - **`LO`'s virtuals** have trapping inline bodies off `__mips__` (`SLY2_HOST_TRAP`, as `BASIC`'s), so a derived class can emit a vtable; a slot nobody overrides crashes with its name.
 - **`InitFade` and `UpdateFade`** called `InitLo()` and `UpdateLo()` without the object (retail leaves it in `$a0`); a host branch passes it.
 - **Test.** `tests/host/lo_slots.cpp` (`HostLoSlotsTests`) builds the factory's host branch with clang and calls all 48 slots against stubs: each reaches the retail function of FADE's table, with the object as `this`.
@@ -338,14 +338,14 @@ Same split as the camera manager, on the class table's factories: `func_00112970
 
 ### Integers and local structs over pointers (2026-12-02, issue 91)
 
-Two more splits that 4-byte pointers hide. The DMA channels `B_002DE590` and `g_2de594` to `g_2de5a0` were `int` in five sources, so `FrameRenderLoop` passed half an address to the DMA send:
-they are `DMACHANNEL *` (`include/dmachans.h`). `func_001B2940` stored the movie thread's semaphore through a local `MPEGSTATE` at the fixed offset 0x23C, while `CMpeg::sema` is at
+Two more splits that 4-byte pointers hide. The DMA channels `g_pdmachanVif0` and `g_2de594` to `g_2de5a0` were `int` in five sources, so `FrameRenderLoop` passed half an address to the DMA send:
+they are `DMACHANNEL *` (`include/dmachans.h`). `StartMpegDisplayThread` stored the movie thread's semaphore through a local `MPEGSTATE` at the fixed offset 0x23C, while `CMpeg::sema` is at
 0x268 on a host (pointers in `CMpeg`): it is `CMpeg` now. `config/us/global_views.tsv` (`scripts/scalar_pointer_globals.py`, a snapshot) lists the leads: globals declared as an integer in one source and a pointer in another, and globals
 read through a source's own struct in one and a type of `include/` in another. A row is a lead (an integer whose address is only taken is harmless), each needs its own check against retail.
 Worked through (2026-12-02): the pair, frame, var, proc and sidebag heap resets, the shader table (`PshdFromIndex` returns `SHD *`), the level table, `FIsCurrentJob` and `FIsCurrentTask`,
 the gadget menu's focus compare, the focus globals `g_2e1e40`, `g_2f7900`, `g_2dd5bc` and the hub, `g_2deb4c`, `AddSensorLo`'s caller, and the camera manager's local views (`CM`'s `mat`, `cplook` and `k30cam` in place of fixed offsets). Also (second pass): `RefGetGameSaveValue` and `RefSetGameSaveValue` are typed
-(`CRef` returned through the caller's slot, `SAVEPATH *`, `SAVEDATA *`: they cast their arguments through `s32` before), so the save-path globals (`B_003E0FAC`, `B_003E0FB0`, `B_003E0FE4`,
-`B_003E0FD8`) are pointers on MIPS too and the host macros that read half of one are gone; `CRef_ConstructBasic`'s two callers and `RefOpStartSound`; `DIFFICULTY`'s save paths; `TEX`'s tables
+(`CRef` returned through the caller's slot, `SAVEPATH *`, `SAVEDATA *`: they cast their arguments through `s32` before), so the save-path globals (`g_sw_psavepathDt`, `B_003E0FB0`, `g_sw_psavepathAutosaveWarned`,
+`g_sw_psavepathNoVibration`) are pointers on MIPS too and the host macros that read half of one are gone; `CRef_ConstructBasic`'s two callers and `RefOpStartSound`; `DIFFICULTY`'s save paths; `TEX`'s tables
 are `BMP **` and `CLUT **` (shd.h; `LoadTexFromBrx` allocates `sizeof(BMP *)` an entry); `CcluesFound`, `PpathFindBootyOid` and `ResetSaveKeepingOptions` read `SW::savevars` and the save-path
 members instead of a local view of the world; `LoadingLogoThread` reads `VIFS` and `FRM` on a host (a host branch: the typed form scores 8). Left: the local views of `DMAS` in `DrawBlotMovie`
 (it sets the uncached bit of PS2 addresses, which a host drops), `ACT`, `GADGETDEF`, `EMITPARAMS`, `PADPORT` (the SDK's), `JOY`, `SAVE` in `GetTitlePromptText`, and the remaining integers passed as

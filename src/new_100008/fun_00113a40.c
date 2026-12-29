@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "classinfo.h"
 
-extern CLASSINFO D_002BAB24;
+extern CLASSINFO g_classinfoXfm;
 
 CLASSINFO *func_00113A40(void) {
-    return &D_002BAB24;
+    return &g_classinfoXfm;
 }

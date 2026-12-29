@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "goals.h"
 #include "sly2.h"
+struct GOALFOLLOWCRV;
 
-s32 GoalFollowCrv_FAtEnd(struct GOAL *pgoalFollow);
+s32 GoalFollowCrv_FAtEnd(struct GOALFOLLOWCRV *pgoal);
 
 s32 GoalGoto_FArrived(struct GOALGOTO *pgoal) {
     s32 state;

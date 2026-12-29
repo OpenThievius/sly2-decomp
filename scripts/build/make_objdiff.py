@@ -29,7 +29,6 @@ import tables  # noqa: E402
 BINUTILS = os.path.join('tools', 'binutils-mips-ps2-decompals', 'mips-ps2-decompals')
 OBJDIFF = os.path.join('tools', 'objdiff', 'objdiff-cli')
 EXPECTED, BASE = os.path.join('build', 'objdiff', 'expected'), os.path.join('build', 'objdiff', 'base')
-ADDRESS_NAME = re.compile(r'^([A-Z]{1,3})_([0-9A-Fa-f]{8})$')
 
 header, functions = read_units('build/splat')
 CATEGORY_CONFIG = json.load(open(os.path.join('config', 'us', 'categories.json')))
@@ -72,6 +71,8 @@ for line in open('build/splat/undefined_syms_auto.txt'):
     match = re.match(r'(\S+) = (0x[0-9A-Fa-f]+);', line)
     if match:
         data_name.setdefault(int(match.group(2), 16), match.group(1))
+for name, address in tables.renamed_globals().items():  # Splat writes these by name, not among its undefined symbols
+    data_name[address] = name
 for name, address, _ in tables.symbol_entries('config/us/symbol_addrs.txt'):
     symbols[name] = address
 for line in open('build/image/derived.tsv'):
@@ -80,8 +81,9 @@ for line in open('build/image/derived.tsv'):
 
 def target_name(name):
     """The name the assembly uses for the same thing as the object's undefined `name`."""
-    match = ADDRESS_NAME.match(name)
-    address = int(match.group(2), 16) if match else symbols.get(name)
+    address = tables.global_address(name)
+    if address is None:
+        address = symbols.get(name)
     if address is None:
         return None
     return function_name.get(address) or data_name.get(address) or f'D_{address:08X}'

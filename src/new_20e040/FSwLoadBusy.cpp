@@ -1,8 +1,8 @@
 #include "sw.h"
-extern SW B_003DD490;
-extern int B_00443740;
-int FSwLoadBusy(struct SW *psw)
+extern SW g_sw;
+extern int g_wipe;
+extern "C" int FSwLoadBusy(struct SW *psw)
 {
-    if (B_003DD490.fLoadPending != 0) return 1;
-    return B_00443740 == 1;
+    if (g_sw.fLoadPending != 0) return 1;
+    return g_wipe == 1;
 }

@@ -5,25 +5,27 @@
 #include "goals.h"
 #include "asega.h"
 #include "clock.h"
+struct SW;
 
 extern "C" {
-GOAL *func_00205458(STEPGUARD *, int);
-ASEGA *func_00209518(ANIMREF *);
+GOAL *FindStepGoal(STEPGUARD *, int);
+ASEGA *PasegaFromAnimref(ANIMREF *);
 void SetAsegaMasterSpeed(ASEGA *, f32);
 void RemoveGuardPriorityClass(STEPGUARD *, int);
 void AddGuardPriorityClass(STEPGUARD *, int);
-void func_00206E50(STEPGUARD *);
-void func_00206DB0(void *pguard);
-void func_0012D108(void *, QW);
-void *PpoSwFocusBase(void *);
+void RemoveGuardIgnoredSpecialClasses(STEPGUARD *);
+void AddGuardIgnoredSpecialClasses(STEPGUARD *pguard);
+struct LOOKATGOAL;
+void SetAct1Target(LOOKATGOAL *plookat, QW pos);
+PO *PpoSwFocusBase(SW *psw);
 void SetGuardMode(STEPGUARD *pguard, int mode);
 void GoalBrain_ChooseNextCommand(GOALBRAIN *);
-extern char B_003DD490[];
+extern SW g_sw;
 extern QW RO_002A2DE0;
 extern QW D_002C3D30;
 }
 
-void SetGuardMode(STEPGUARD *pguard, int mode)
+extern "C" void SetGuardMode(STEPGUARD *pguard, int mode)
 {
     if (mode == pguard->mode) return;
     if (!FCanSetGuardMode(pguard, mode)) return;
@@ -36,18 +38,18 @@ void SetGuardMode(STEPGUARD *pguard, int mode)
     case 8:
     case 13:
         if (pguard->field_0xFC4 != 0) {
-            func_0012D108(pguard->field_0xFC4, RO_002A2DE0);
+            SetAct1Target((LOOKATGOAL *)pguard->field_0xFC4, RO_002A2DE0);
         }
         break;
     case 34:
     case 37:
         RemoveGuardPriorityClass(pguard, 0x38);
-        func_00206E50(pguard);
+        RemoveGuardIgnoredSpecialClasses(pguard);
         break;
     case 14: {
-        GOALANIM *pgoal = (GOALANIM *)func_00205458(pguard, GOALCID_Anim);
+        GOALANIM *pgoal = (GOALANIM *)FindStepGoal(pguard, GOALCID_Anim);
         if (pgoal != 0) {
-            ASEGA *pasega = func_00209518(pgoal->panimref);
+            ASEGA *pasega = PasegaFromAnimref(pgoal->panimref);
             if (pasega != 0) {
                 SetAsegaMasterSpeed(pasega, pasega->paseg->svtMaster);
             }
@@ -55,8 +57,8 @@ void SetGuardMode(STEPGUARD *pguard, int mode)
         break;
     }
     case 21: {
-        GOALBRAIN *pgoal = (GOALBRAIN *)func_00205458(pguard, GOALCID_Brain);
-        if (pgoal != 0 && pgoal->cmd.type == GOALCMDK_Flee && (void *)pgoal->cmd.args.arg == PpoSwFocusBase(B_003DD490) &&
+        GOALBRAIN *pgoal = (GOALBRAIN *)FindStepGoal(pguard, GOALCID_Brain);
+        if (pgoal != 0 && pgoal->cmd.type == GOALCMDK_Flee && (void *)pgoal->cmd.args.arg == PpoSwFocusBase(&g_sw) &&
             pgoal->cmd.args.argf == 3.4028235e38f) {
             GoalBrain_ChooseNextCommand(pgoal);
         }
@@ -68,18 +70,18 @@ void SetGuardMode(STEPGUARD *pguard, int mode)
     case 8:
     case 13:
         if (pguard->field_0xFC4 != 0) {
-            func_0012D108(pguard->field_0xFC4, D_002C3D30);
+            SetAct1Target((LOOKATGOAL *)pguard->field_0xFC4, D_002C3D30);
         }
         break;
     case 34:
     case 37:
         AddGuardPriorityClass(pguard, 0x38);
-        func_00206DB0(pguard);
+        AddGuardIgnoredSpecialClasses(pguard);
         break;
     case 14: {
-        GOALANIM *pgoal = (GOALANIM *)func_00205458(pguard, GOALCID_Anim);
+        GOALANIM *pgoal = (GOALANIM *)FindStepGoal(pguard, GOALCID_Anim);
         if (pgoal != 0) {
-            ASEGA *pasega = func_00209518(pgoal->panimref);
+            ASEGA *pasega = PasegaFromAnimref(pgoal->panimref);
             if (pasega != 0) {
                 SetAsegaMasterSpeed(pasega, 0.0f);
             }
@@ -91,7 +93,7 @@ void SetGuardMode(STEPGUARD *pguard, int mode)
         break;
     }
     case 21: {
-        GOALBRAIN *pgoal = (GOALBRAIN *)func_00205458(pguard, GOALCID_Brain);
+        GOALBRAIN *pgoal = (GOALBRAIN *)FindStepGoal(pguard, GOALCID_Brain);
         if (pgoal != 0) {
             switch (pgoal->cmd.type) {
             case GOALCMDK_Idle:

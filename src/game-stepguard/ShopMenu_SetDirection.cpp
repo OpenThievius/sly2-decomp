@@ -3,10 +3,10 @@
 #include "clock.h"
 struct AMB;
 struct LO;
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
 void ShopMenu_SetPage(SHOPMENU *, int);
 AMB *NewEmitter(int);
-void SetEmitterUnpositioned(AMB *, LO *);
 void ShopMenu_SetDirection(SHOPMENU *menu, int direction)
 {
     if (direction == menu->direction)

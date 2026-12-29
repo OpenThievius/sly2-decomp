@@ -1,41 +1,39 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-#include "splicesizes.h"
-#include "gcnode.h"
-typedef GCNODE<SIDEBAG_SIZE> SIDEBAGNODE;
+#include "sidebag.h"
 extern "C" {
-extern SIDEBAGNODE *B_002DD2C0;
-extern SIDEBAGNODE *B_002DD2C8;
-extern SIDEBAGNODE *B_002DD2CC;
-extern SIDEBAGNODE *B_00452138[];
+extern SIDEBAG *g_psidebagFirst;
+extern SIDEBAG *g_psidebagMark;
+extern SIDEBAG *g_psidebagRoot;
+extern SIDEBAG *g_apchunkSidebag[];
 
-void UnlinkSidebagNode(SIDEBAGNODE *node) {
-    SIDEBAGNODE *prev;
-    SIDEBAGNODE *next;
-    unsigned prevIndex = node->links.prevIndex;
-    unsigned prevPool = node->links.prevChunk;
+void UnlinkSidebagNode(SIDEBAG *node) {
+    SIDEBAG *prev;
+    SIDEBAG *next;
+    unsigned prevIndex = node->node.prevIndex;
+    unsigned prevPool = node->node.prevChunk;
     if (prevIndex == 0 && prevPool == 0)
         prev = 0;
     else
-        prev = B_00452138[prevPool] + prevIndex;
-    unsigned nextIndex = node->links.nextIndex;
-    unsigned nextPool = node->links.nextChunk;
+        prev = g_apchunkSidebag[prevPool] + prevIndex;
+    unsigned nextIndex = node->node.nextIndex;
+    unsigned nextPool = node->node.nextChunk;
     if (nextIndex == 0 && nextPool == 0)
         next = 0;
     else
-        next = B_00452138[nextPool] + nextIndex;
-    if (node == B_002DD2C8)
-        B_002DD2C8 = next;
+        next = g_apchunkSidebag[nextPool] + nextIndex;
+    if (node == g_psidebagMark)
+        g_psidebagMark = next;
     if (prev) {
-        prev->links.nextIndex = node->links.nextIndex;
-        prev->links.nextChunk = node->links.nextChunk;
-    } else if (node == B_002DD2C0) {
-        B_002DD2C0 = next;
-    } else if (node == B_002DD2CC) {
-        B_002DD2CC = next;
+        prev->node.nextIndex = node->node.nextIndex;
+        prev->node.nextChunk = node->node.nextChunk;
+    } else if (node == g_psidebagFirst) {
+        g_psidebagFirst = next;
+    } else if (node == g_psidebagRoot) {
+        g_psidebagRoot = next;
     }
     if (next) {
-        next->links.prevIndex = node->links.prevIndex;
-        next->links.prevChunk = node->links.prevChunk;
+        next->node.prevIndex = node->node.prevIndex;
+        next->node.prevChunk = node->node.prevChunk;
     }
 }
 }

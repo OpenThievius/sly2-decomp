@@ -5,7 +5,7 @@
 typedef s32 (*PutCharacter)(void *context, u32 *size, s32 character);
 
 s64 func_002358A0(u64 bits);
-s32 func_002368C8(PutCharacter out, void *context, u32 *size, const char *format, ...);
+s32 _PrintfToCallback(PutCharacter out, void *context, u32 *size, const char *format, ...);
 
 /* Writes value as 0.<digits>e<exponent>, returns the count out reported. */
 s32 func_00235930(PutCharacter out, void *context, u32 *size, double value)
@@ -34,10 +34,10 @@ s32 func_00235930(PutCharacter out, void *context, u32 *size, double value)
         }
     }
     digits = func_002358A0((u64)(value * 1000000.0));
-    count += func_002368C8(out, context, size, "0.%d", digits);
+    count += _PrintfToCallback(out, context, size, "0.%d", digits);
     if (exponent >= 0)
-        count += func_002368C8(out, context, size, "e+%d", exponent);
+        count += _PrintfToCallback(out, context, size, "e+%d", exponent);
     else
-        count += func_002368C8(out, context, size, "e%d", exponent);
+        count += _PrintfToCallback(out, context, size, "e%d", exponent);
     return count;
 }

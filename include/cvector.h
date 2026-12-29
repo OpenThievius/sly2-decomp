@@ -1,9 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* The SDK-range vector object and its listeners (src/sdk: Vector_Add, Vector_Clear, Vector_NotifyAdd), as the three functions read
-   them. A CVECTOR derives from a base that has 0xC bytes of fields and the virtuals (vtable pointer at 0xC, as BASIC's layout in lo.h; its own fields cannot sit in that class, g++ 2.95 would put the vtable pointer after them), a CARY (the
-   array's buffer and its count: func_00116E30 grows it, func_00116D28 empties the 0x18 bytes from 0x10) and the head of a list of
-   listeners at 0x28. A listener keeps its next at 0x4 and its vtable pointer at 0x8. Slot numbers are the vtable offsets 8 * n the
-   retail calls use. C++ only. */
+   them. A CVECTOR derives from a base that has 0xC bytes of fields and the virtuals (vtable pointer at 0xC, as BASIC's layout
+   in lo.h; its own fields cannot sit in that class, as the vtable pointer would follow them), a CARY (the array's buffer and
+   its count: CAry_Append grows it, CAry_Free empties the 0x18 bytes from 0x10) and the head of a list of listeners at
+   0x28. A listener keeps its next at 0x4 and its vtable pointer at 0x8. Slot numbers are the vtable offsets 8 * n the calls
+   use. C++ only. */
 #ifndef SLY2_CVECTOR_H
 #define SLY2_CVECTOR_H
 struct CARY {

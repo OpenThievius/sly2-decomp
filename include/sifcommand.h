@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* The SDK's SIF commands: the state at 0x44EDD8 with its two tables of command handlers. func_0023AAF0 sets it up, func_0023ADA8 adds a
-   handler, func_0023AE20 removes one and func_0023B028 (the interrupt handler of DMA channel 5) calls the one a packet names; the names
+   handler, func_0023AE20 removes one and HandleSifDmaInterrupt (the interrupt handler of DMA channel 5) calls the one a packet names; the names
    are from there. C and C++. */
 #ifndef SLY2_SIFCOMMAND_H
 #define SLY2_SIFCOMMAND_H

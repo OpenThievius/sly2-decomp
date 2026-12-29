@@ -16,7 +16,7 @@ struct OXA;
 struct GEOM;
 
 extern "C" {
-extern SW B_003DD490;
+extern SW g_sw;
 extern QW g_2a2dc0;
 extern QW g_2a2dd0;
 struct LO;
@@ -40,7 +40,7 @@ int FMatchJtXmg(JT *pjt, XMG *pxmg, ACTADJ *padj)
     QW posBottom = ConvertAloPos(pjt, 0, pxmg->posBottom);
     QW posMin = VectorMiniXyz(posStart, VectorMiniXyz(posEnd, posBottom));
     QW posMax = VectorMaxXyz(posStart, VectorMaxXyz(posEnd, posBottom));
-    bevy_camera_follow_push_out(&B_003DD490, posMin, posMax, FFilterOxa, pjt->poxa, &cpso, &apso);
+    bevy_camera_follow_push_out(&g_sw, posMin, posMax, FFilterOxa, pjt->poxa, &cpso, &apso);
     if (PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(0, posStart, posEnd, cpso, apso, &lsg) != 0 ||
         PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(0, posEnd, posBottom, cpso, apso, &lsg) != 0) {
         if (lsg.as[0] != 0.0f && ((VECTOR *)&lsg.anormal[0])->z > 0.7f) {

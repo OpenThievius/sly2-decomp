@@ -20,7 +20,7 @@ extern float D_002BF3C0;
 extern float D_002BF3C4;
 extern float D_FLT_002BF3C8;
 extern float D_002BF3CC;
-float RadYawSo(SLY *);
+float RadYawSo(SLY *pso);
 struct JT;
 void BuildJtTargetList(void *pv, JT *pjt, int grf);
 void UpdateJtBinocInput(SLY *);
@@ -31,11 +31,11 @@ void bevy_player_p18_gadget_glide_steer(JMPSTEER *pjmp);
 void UpdateAttachMotion(ATTACH *pattach);
 void bevy_player_p25_137218(struct JTHOLDER *pholder);
 void SetJtGoalVelocityFromStick(SLY *psly, BLENDENTRY *aent, void *pactive, float radStick, float uStick);
-void func_0018B460(SLY *);
+void UpdateJtFocusLook(SLY *);
 void SetRunBlendU(RUNBL *prunbl, float u);
 struct STEP;
 void SetStepRadTarget(STEP *pstep, float rad);
-void func_002046F0(void *pstep, void *plo);
+void TurnStepToLo(void *pstep, void *plo);
 QW ComputePolarOffset(float, float, float);
 struct LO;
 QW bevy_camera_follow_track_heading_weight(LO *from, LO *to, QW vector);
@@ -43,7 +43,7 @@ int FGadgetAcquired(int);
 struct JT;
 void func_0018E1E0(JT *jt);
 ASEGCHN *PchnFindAseg(ASEG *paseg, SO *pso, int dof, int fStripOnly);
-QW func_00204E38(float t, void *plo, ASEGA *asega);
+QW VelLoFromAsega(float t, void *plo, ASEGA *asega);
 void SetAsegaSpeed(ASEGA *, float);
 struct JT;
 void DrainJtPower(JT *pjt, f32 amount);
@@ -51,8 +51,8 @@ void SetJtState(SLY *, int, int);
 void ReblendAsegbl(ASEGBL *pasegbl);
 void UpdateZapPost(JTZAP *pzap);
 void UpdateJtSafePoints(SLY *);
-int FAsegaGone(int);
-void ReleaseAsegaHandle(void *);
+s32 FAsegaGone(ASEGA *asega);
+void ReleaseAsegaHandle(ASEGA **ppasega);
 }
 float RadNormalize(float);
 // steer-ok: GMax keeps the constant as the first operand of the max, so its result shares the constant's register (matching.md "Register allocation"); same form as HitFx_GIntensity's GMin
@@ -110,7 +110,7 @@ extern "C" void bevy_player_input_from_pad_cm(SLY *psly)
         SetJtGoalVelocityFromStick(psly, (BLENDENTRY *)psly->blendB, psly->field_0x1BC0, psly->pjoy->radStick, psly->pjoy->uStick);
         break;
     case 11:
-        func_0018B460(psly);
+        UpdateJtFocusLook(psly);
         break;
     case 12:
         SetRunBlendU((RUNBL *)psly->PvPart1C30(), psly->pjoy->uStick);
@@ -120,7 +120,7 @@ extern "C" void bevy_player_input_from_pad_cm(SLY *psly)
         switch (psly->field_0x18D0) {
         case 4:
             if (psly->field_0x10DC)
-                func_002046F0(psly, psly->field_0x10DC);
+                TurnStepToLo(psly, psly->field_0x10DC);
             break;
         case 5:
             SetJtGoalVelocityFromStick(psly, (BLENDENTRY *)psly->blendA, psly->field_0x14D0, psly->pjoy->radStick, psly->pjoy->uStick);
@@ -149,13 +149,13 @@ extern "C" void bevy_player_input_from_pad_cm(SLY *psly)
         break;
     case 19: {
         ASEGA *pasega = (ASEGA *)psly->field_0x1030;
-        QW vel = func_00204E38(pasega->tLocal, psly, pasega);
+        QW vel = VelLoFromAsega(pasega->tLocal, psly, pasega);
         psly->velGoal = Negate(vel);
         break;
     }
     case 20: {
         ASEGA *pasega = (ASEGA *)psly->field_0x1030;
-        QW vel = func_00204E38(pasega->tLocal, psly, pasega);
+        QW vel = VelLoFromAsega(pasega->tLocal, psly, pasega);
         psly->velGoal = Negate(vel);
         SetAsegaSpeed((ASEGA *)psly->field_0x1030, psly->pjoy->uStick);
         SetStepRadTarget(psly, psly->pjoy->radStick);
@@ -163,7 +163,7 @@ extern "C" void bevy_player_input_from_pad_cm(SLY *psly)
     }
     case 17: {
         ASEGA *pasega = (ASEGA *)psly->field_0x1030;
-        QW vel = func_00204E38(pasega->tLocal, psly, pasega);
+        QW vel = VelLoFromAsega(pasega->tLocal, psly, pasega);
         psly->velGoal = Negate(vel);
         if (psly->pjoy->uStick > 0.0f)
             SetStepRadTarget(psly, psly->pjoy->radStick);

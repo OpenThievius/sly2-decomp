@@ -5,14 +5,14 @@
 #include "vu0inline.h"
 
 extern "C" int FXfKindHasVelocity(int kind);
-extern "C" void SetXfKind(SO *, XF *, int);
+extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" QW ConvertXfVec(XF *, XF *, QW);
-extern "C" void WakeXf(SO *, XF *);
-extern "C" void func_001F4BF8(SO *);
-extern "C" void func_001F5078(SO *);
-extern "C" void func_001F8668(SO *alo, s64 hidden);
+extern "C" void WakeXf(SO *pso, XF *pxf);
+extern "C" void MarkSoOxaDirty(SO *);
+extern "C" void WakeSo(SO *);
+extern "C" void SetAloRenderedHierarchy(SO *alo, s64 hidden);
 
-void SetSoVelocityVec(SO *pso, QW velocity)
+extern "C" void SetSoVelocityVec(SO *pso, QW velocity)
 {
     XF *pxf = pso->pxfLinear;
     if (pxf && pxf->dof == 1) {
@@ -25,8 +25,8 @@ void SetSoVelocityVec(SO *pso, QW velocity)
         QW base = pso->GetVelocityVec();
         pxf->vel = ConvertXfVec(0, pxf->pxfParent, VectorSub(velocity, base));
         WakeXf(pso, pxf);
-        func_001F4BF8(pso);
-        func_001F5078(pso);
-        func_001F8668(pso, 0);
+        MarkSoOxaDirty(pso);
+        WakeSo(pso);
+        SetAloRenderedHierarchy(pso, 0);
     }
 }

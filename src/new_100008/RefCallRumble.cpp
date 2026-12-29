@@ -6,7 +6,7 @@ struct BASIC;
 extern "C" void AddSeqRecordRumble(BASIC *, float, int, int);
 extern "C" const ARGTYPES<3> RO_002A3D90;
 
-CRef RefCallRumble(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallRumble(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<3> aotyp = RO_002A3D90;
     float arg0;

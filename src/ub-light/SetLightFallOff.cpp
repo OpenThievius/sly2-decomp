@@ -2,7 +2,7 @@
 #include "light.h"
 struct LIGHTRANGE { float rangeA, rangeB; };
 extern "C" void RebuildLight(LIGHT *light);
-void SetLightFallOff(LIGHT *light, LIGHTRANGE *range)
+extern "C" void SetLightFallOff(LIGHT *light, LIGHTRANGE *range)
 {
     *(LIGHTRANGE *)&light->rangeA = *range;
     RebuildLight(light);

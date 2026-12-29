@@ -4,13 +4,14 @@
 #include "lo.h"
 #include "refsplice.h"
 
-extern "C" void func_001BED18(LO *);
+struct RTALO;
+extern "C" void RtAlo_Hide(RTALO *alo);
 
 extern "C" CRef RefCallRtAloHide(LO *object, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_001BED18(object);
+    RtAlo_Hide((RTALO *)object);
     return ref;
 }

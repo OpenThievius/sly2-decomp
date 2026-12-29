@@ -2,8 +2,8 @@
 #include "job.h"
 #include "sw.h"
 extern "C" {
-extern SW B_003DD490;
-int CploFindSwObjectsByClass(SW *, int, int, int, int, JOB **);
+extern SW g_sw;
+int CploFindSwObjectsByClass(SW *psw, int grffso, int cid, LO *ploContext, int cploMax, LO **aplo);
 int FTaskComplete(TASK *);
 void StopJobIfCurrent(struct JOB *pjob);
 void SetCurrentJob(struct JOB *pjob);
@@ -13,15 +13,15 @@ void UpdateCurrentJob()
 {
     JOB *apjob[JOB_SEARCH_MAX];
     JOB *newJob = 0;
-    int count = CploFindSwObjectsByClass(&B_003DD490, 5, CID_JOB, 0, JOB_SEARCH_MAX, apjob);
+    int count = CploFindSwObjectsByClass(&g_sw, 5, CID_JOB, 0, JOB_SEARCH_MAX, (LO **)apjob);
     for (int index = 0; index < count; index++) {
         JOB *job = apjob[index];
         if (FTaskComplete(job->ptaskStart) && !FTaskComplete(job->ptaskEnd))
             newJob = job;
     }
-    if (newJob != B_003DD490.pjobCurrent) {
-        if (B_003DD490.pjobCurrent != 0)
-            StopJobIfCurrent(B_003DD490.pjobCurrent);
+    if (newJob != g_sw.pjobCurrent) {
+        if (g_sw.pjobCurrent != 0)
+            StopJobIfCurrent(g_sw.pjobCurrent);
         if (newJob != 0)
             SetCurrentJob(newJob);
     }

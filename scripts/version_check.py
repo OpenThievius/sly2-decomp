@@ -22,11 +22,14 @@ import csv
 import hashlib
 import os
 import pickle
+import re
 import sys
 import types
 from collections import Counter, namedtuple
 
-LAB = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+LAB = os.path.abspath(os.path.dirname(os.path.abspath(__file__)))
+while not os.path.isfile(os.path.join(LAB, 'configure.py')):
+    LAB = os.path.dirname(LAB)
 sys.path.insert(0, os.path.join(LAB, 'scripts', 'matching'))
 sys.path.insert(0, os.path.join(LAB, 'scripts', 'build'))
 sys.path.insert(0, os.path.join(LAB, 'scripts'))
@@ -274,56 +277,104 @@ def compare_versions(path, symbols, us_symbols, offset, row, other_address, othe
 CACHE_PATH = os.path.join(LAB, 'work', 'matching', 'pal_cache.pkl')
 
 
-def tree_digest(directory, suffixes):
-    """sha1 over the names, sizes and modification times of every file under `directory` that ends in one of `suffixes`, in name order. Not the
-    bytes: reading all of build/splat/asm took seconds on each run. A file that is touched without a change only costs a recompile; make elf
-    keeps the times of the files Splat rewrites unchanged (configure.py)."""
-    digest = hashlib.sha1()
-    for folder, names_below, names in sorted(os.walk(directory)):
-        names_below.sort()
-        for name in sorted(names):
-            if name.endswith(suffixes):
-                path = os.path.join(folder, name)
-                status = os.stat(path)
-                digest.update(f'{os.path.relpath(path, directory)}\0{status.st_size}\0{status.st_mtime_ns}\n'.encode())
-    return digest.hexdigest()
+def file_digest(path):
+    """sha1 of a file's bytes, 'missing' without one; each file is read once per run."""
+    if path not in _digests:
+        try:
+            with open(path, 'rb') as handle:
+                _digests[path] = hashlib.sha1(handle.read()).hexdigest()
+        except OSError:
+            _digests[path] = 'missing'
+    return _digests[path]
+
+
+_digests, _includes = {}, {}
+# a comment or a literal, whichever starts first: a `/*` inside a // comment or a string opens nothing
+COMMENT_OR_LITERAL = re.compile(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'', re.S)
+
+
+def without_comments(text):
+    """The source with splices joined and each comment replaced by a space."""
+    return COMMENT_OR_LITERAL.sub(lambda match: ' ' if match.group(0).startswith('/') else match.group(0), text.replace('\r\n', '\n').replace('\\\n', ''))
+
+
+def direct_includes(path, include):
+    """(files `path` includes, True when an include cannot be read from the text). Every branch of every #if counts."""
+    if (path, include) not in _includes:
+        with open(path, encoding='utf-8', errors='replace') as handle:
+            text = without_comments(handle.read())
+        found, computed = [], False
+        for match in re.finditer(r'^[ \t]*#[ \t]*(?:include|include_next|import)[ \t]*(.*)$', text, re.M):
+            target = re.match(r'(["<])([^">]+)[">]', match.group(1).strip())
+            if not target:
+                computed = True
+                continue
+            places = ([os.path.dirname(path)] if target.group(1) == '"' else []) + [include]
+            for place in places:
+                candidate = os.path.normpath(os.path.join(place, target.group(2)))
+                if os.path.isfile(candidate):
+                    found.append(candidate)
+                    break
+        _includes[path, include] = (found, computed)
+    return _includes[path, include]
+
+
+def sources_digest(source, include):
+    """A digest of the source and of every file it includes, by content (all of `include` when an #include is computed)."""
+    seen, pending = set(), [source]
+    while pending:
+        path = pending.pop()
+        if path in seen:
+            continue
+        seen.add(path)
+        found, computed = direct_includes(path, include)
+        pending += found
+        if computed:
+            pending += [os.path.join(folder, name) for folder, _, names in os.walk(include) for name in names]
+    return hashlib.sha1(''.join(f'{os.path.relpath(path, LAB)}\0{file_digest(path)}\n' for path in sorted(seen)).encode()).hexdigest()
 
 
 def cache_context():
-    """What every cached result depends on besides the function itself: the toolchain, the headers the sources include and the split assembly
-    the whole files include from."""
-    digest = hashlib.sha1(scorer.fingerprint().encode())
-    digest.update(repr(PAL_FLAGS).encode())
-    with open(os.path.abspath(__file__), 'rb') as handle:  # how a result is measured
-        digest.update(handle.read())
-    digest.update(tree_digest(scorer.INCLUDE, ('.h', '.hpp')).encode())
-    digest.update(tree_digest(os.path.join(LAB, 'build', 'splat', 'asm'), ('.s',)).encode())
-    return digest.hexdigest()
+    """What every cached result depends on besides the function itself: the toolchain, this script and the compare code, and the two
+    executables. Headers are not here: row_key holds the ones its source includes."""
+    version = os.path.join(compile_unit.compiler_directory(), 'lib', 'gcc-lib', 'ee', '2.95.3')
+    paths = [os.path.abspath(__file__), compare.__file__, compile_unit.__file__, compile_unit.delay_slots.__file__, make_whole_files.__file__,
+             compile_unit.EE_AS, compile_unit.WIBO, compile_unit.OBJCOPY, US_ELF]
+    paths += [os.path.join(version, name) for name in ('cpp.exe', 'cc1plus.exe', 'cc1.exe', 'specs')]
+    for directory in (compile_unit.SONY_COMPILER, compile_unit.LEGACY_SONY_COMPILER):
+        paths += sorted(os.path.join(folder, name) for folder, _, names in os.walk(directory) for name in names if name.endswith('.exe'))
+    environment = [os.environ.get(name, '') for name in ('COMPILE_FLAGS', 'SONY_COMPILE_FLAGS', 'EE_AS_ARGS', 'EE_GCC_DIR', 'TRY_VU0', 'TRY_VU0_FLAG', 'TRY_FLAGS', 'TRY_MOVABLES', 'SONY_DELAY_SLOTS')]
+    return hashlib.sha1(repr((PAL_FLAGS, compile_unit.FLAGS, compile_unit.SONY_FLAGS, environment, [file_digest(path) for path in paths])).encode()).hexdigest()
 
 
 def row_key(context, row, other_address, other_elf, whole_file):
-    """The cache key of one matched function: the context, its source text (the whole file's text for a function inside one), the other
-    version's bytes it is compared with, and the flags it is compiled with. Two runs with the same key give the same score and sites."""
+    """The cache key of one matched function: the context, its source and what that includes (the whole file's for a function inside
+    one, with the split assembly it names), the other executable, and the flags it is compiled with."""
     address = int(row['address'], 16)
     path = os.path.join(LAB, 'src', whole_file[0]) if whole_file else os.path.join(LAB, row['source'])
     start = whole_file[1] if whole_file else address
     if not os.path.isfile(path):
         return None
+    include = os.path.join(LAB, 'include') if whole_file else scorer.INCLUDE
     with open(path, 'rb') as handle:
         source = handle.read()
-    words = compare.read_target_words(other_elf, other_address, int(row['size']))
+    assembly = []
+    for named in re.findall(rb'INCLUDE_ASM\(\s*(0[xX][0-9A-Fa-f]+)\s*\)', source):
+        lines = compile_unit.splat_functions().get(int(named, 16))
+        assembly.append(None if lines is None else hashlib.sha1(''.join(lines).encode()).hexdigest())
     digest = hashlib.sha1(context.encode())
-    for part in (source, repr(tuple(words)).encode(), f"{row['name']}\0{row['size']}\0{address}\0{other_address}\0{start}".encode(),
-                 repr((compile_unit.assembler_for(start), compile_unit.vu0_for(start), compile_unit.movables_for(start))
-                      + ((tuple(compile_unit.flags_for(start)),) if compile_unit.flags_for(start) else ())).encode()):
-        digest.update(part)
+    for part in (sources_digest(path, include), repr(assembly), file_digest(other_elf), repr(whole_file),
+                 f"{row['name']}\0{row['size']}\0{address}\0{other_address}\0{start}",
+                 repr((compile_unit.assembler_for(start), compile_unit.vu0_for(start), compile_unit.movables_for(start), tuple(compile_unit.flags_for(start))))):
+        digest.update(part.encode() + b'\0')
     return digest.hexdigest()
 
 
-def load_cache():
+def load_cache(path):
+    """{key: result}; a result without a score (a run that failed: a missing file, a hung tool) is never kept."""
     try:
-        with open(CACHE_PATH, 'rb') as handle:
-            return pickle.load(handle)
+        with open(path, 'rb') as handle:
+            return {key: result for key, result in pickle.load(handle).items() if result[0] is not None}
     except (OSError, EOFError, pickle.UnpicklingError, AttributeError, TypeError):
         return {}
 
@@ -333,7 +384,8 @@ def main():
     parser.add_argument('--other', default=os.path.join(LAB, 'work', 'elf', 'SCES_525.29'))
     parser.add_argument('--map', default=os.path.join(LAB, 'config', 'eu', 'map.tsv'))
     parser.add_argument('--out', default=os.path.join(LAB, 'config', 'eu', 'c_status.tsv'))
-    parser.add_argument('--jobs', type=int, default=8)
+    parser.add_argument('--jobs', type=int, default=os.cpu_count())
+    parser.add_argument('--cache', default=CACHE_PATH)
     parser.add_argument('--limit', type=int, default=0, help='only the first N matched functions (to try it)')
     arguments = parser.parse_args()
     if not compare:
@@ -348,7 +400,7 @@ def main():
     if arguments.limit:
         rows = rows[:arguments.limit]
     context = cache_context()
-    cache = load_cache()
+    cache = load_cache(arguments.cache)
     keys = {}
     for row in rows:
         address = int(row['address'], 16)
@@ -373,7 +425,7 @@ def main():
         else:
             whole = (*wholes[inside[address]], inside[address][1]) if pair and address in inside else None
             result = check(row, int(pair['other_address'], 16), arguments.other, whole, pair['status'] in ('aligned', 'manual')) if pair else (None, None, None)
-            if pair and key is not None:
+            if pair and key is not None and result[0] is not None:
                 fresh[key] = result
         progress.tick(f'{name}: {result[0]}', name)
         return (row, pair, *result)
@@ -382,9 +434,12 @@ def main():
     with concurrent.futures.ThreadPoolExecutor(arguments.jobs) as pool:
         results = list(pool.map(work, rows))
     progress.done()
-    os.makedirs(os.path.dirname(CACHE_PATH), exist_ok=True)
-    with open(CACHE_PATH, 'wb') as handle:  # only the keys of this run: a result of a function that changed or went away is dropped
+    os.makedirs(os.path.dirname(arguments.cache), exist_ok=True)
+    if arguments.limit:  # a partial run keeps what it did not look at
+        fresh = {**cache, **fresh}
+    with open(arguments.cache + '.tmp', 'wb') as handle:  # after a full run only its keys: a result of a function that changed or went away is dropped
         pickle.dump(fresh, handle)
+    os.replace(arguments.cache + '.tmp', arguments.cache)
     for object_path, _, _ in wholes.values():
         for output in (object_path, us_object(object_path)) if object_path else ():
             if os.path.exists(output):

@@ -14,13 +14,13 @@ void Menu_UpdateStick(MENU *pthis);
 void JobMenu_UpdateBlot(JOBMENU *);
 }
 
-void JobMenu_Update(JOBMENU *job)
+extern "C" void JobMenu_Update(JOBMENU *job)
 {
     Menu_Update(job);
     if (job->page == JOBPAGE_None || job->pjoy == 0)
         return;
     if (job->pblot->blots == BLOT_STATE_RELEASED) {
-        if (func_002127C8() == 0)
+        if (FBlotListQuiet() == 0)
             return;
         SetBlotState(job->pblot, BLOT_STATE_HIDDEN);
         SetWantedBlotState(job->pblot, WANTED_BLOT_VISIBLE);

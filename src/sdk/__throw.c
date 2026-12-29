@@ -10,14 +10,14 @@ typedef struct UnwindFrame {
 } UnwindFrame;
 
 
-extern EHCONTEXT *(*D_002C60BC)(void);
+extern EHCONTEXT *(*g_pfnGetEhContext)(void);
 void __terminate(void);
 UnwindFrame *func_0023FE78(void *address, UnwindFrame *output);
 void *throw_helper(EHCONTEXT *context, void *address, UnwindFrame *own, UnwindFrame **target);
 
 void __throw(void)
 {
-    EHCONTEXT *context = D_002C60BC();
+    EHCONTEXT *context = g_pfnGetEhContext();
     void *handler;
     int stackDistance;
     UnwindFrame targetStorage;

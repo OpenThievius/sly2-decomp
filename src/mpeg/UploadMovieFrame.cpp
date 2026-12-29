@@ -12,7 +12,7 @@ struct DMAS;
 void AddDmaCnt__4DMAS(DMAS *dmas);
 struct DMAS;
 void AddDmaEndTag(DMAS *dmas);
-void AddDmaRefs__4DMASiP2QW(GIFS *, int, int);
+void AddDmaRefs__4DMASiP2QW(DMAS *dmas, int quadwordCount, QW *data);
 struct DMAS;
 void DetachPacketBuffer(DMAS *dmas, u32 *quadwordCount, QW **quadwords);
 void AddPrimPack__4GIFSiiUl(GIFS *, int, int, u64);
@@ -61,7 +61,7 @@ void UploadMovieFrame(CMpeg *mpeg)
             PackAD__4GIFSll(&gifs, GS_TRXPOS, ((s64)column << 0x24) | ((s64)(row * MACROBLOCK_SIZE) << 0x30));
             PackAD__4GIFSll(&gifs, GS_TRXDIR, 0);
             AddGifImageTag(&gifs, MACROBLOCK_QUADWORDS);
-            AddDmaRefs__4DMASiP2QW(&gifs, MACROBLOCK_QUADWORDS, EE_PHYSICAL(macroblock));
+            AddDmaRefs__4DMASiP2QW(&gifs, MACROBLOCK_QUADWORDS, (QW *)EE_PHYSICAL(macroblock));
             macroblock += MACROBLOCK_BYTES;
         }
     }

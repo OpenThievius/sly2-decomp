@@ -1,10 +1,11 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-extern "C" void func_0013C3B8(BASIC *, int id, int value4, int value14);
+struct LOOT;
+extern "C" void AddLootDef(struct LOOT *loot, s32 id, s32 value4, s32 value14);
 extern const ARGTYPES<3> RO_002A3F78;
 
-CRef RefCallAddLootDef(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallAddLootDef(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<3> aotyp = RO_002A3F78;
     int id;
@@ -13,6 +14,6 @@ CRef RefCallAddLootDef(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(3, args, &aotyp, &id, &value4, &value14);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_0013C3B8(object, id, value4, value14);
+    AddLootDef((LOOT *)object, id, value4, value14);
     return ref;
 }

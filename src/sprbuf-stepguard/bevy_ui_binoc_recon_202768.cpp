@@ -14,30 +14,31 @@ struct RECONBLOTVIEW {
     /* 0xF4 */ RECON *precon;
 };
 
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
+struct JOBMGR;
 void ClearHandsOff(SW *psw, int grf);
 void ClearReconVisibility(BINOCRECON *pbinocrecon);
 AMB *NewEmitter(s32 sfxid);
 void SeekBlotLabel(float fraction, BLOT *blot, int label);
 void SetBlotState(BLOT *, int);
 void SetClockRate(CLOCK *clocks, int index, float rate);
-void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 void SetHandsOff(SW *psw, int grf);
 void SetReconTargetDone(RECON *, int);
 void SetWantedBlotState(BLOT *, int);
 void ShowReconLinks(BINOCRECON *);
 void *StartStream(SNDSYSTEM *stream, int id, int noSubtitle);
 void StartWipe(WIPE *wipe, int oid, int arg);
-void bevy_camera_follow_activity(void *mgr, int event, void *arg);
+void bevy_camera_follow_activity(JOBMGR *mgr, int event, void *arg);
 void bevy_ui_binoc_recon_201f90(BINOCRECON *);
-void func_0014FE28(struct CPLOOK *look);
+void ResetCplook(struct CPLOOK *look);
 void func_001FE5B8(SNDSYSTEM *psnd, unsigned mask, int on);
 void StopBlotSpriteLabel(BLOT *, int);
 void PlayBlotSpriteLabel(BLOT *, int);
 extern CPLOOK B_002DE390;
-extern char B_002DEB30;
-extern SNDSYSTEM B_003DD040;
-extern SW B_003DD490;
+extern char g_jobmgr;
+extern SNDSYSTEM g_sndsystem;
+extern SW g_sw;
 extern CLOCK g_2dded0;
 /* the object's flags, wherever they are kept */
 static inline int GrfOf(LO *plo)
@@ -70,9 +71,9 @@ void bevy_ui_binoc_recon_202768(BINOCRECON *pbinocrecon, int stateNew) {
         int fHandsOff = stateNew == 8 || stateNew == 9;
         if ((stateOld == 8 || stateOld == 9) != fHandsOff) {
             if (fHandsOff != 0) {
-                SetHandsOff(&B_003DD490, 0);
+                SetHandsOff(&g_sw, 0);
             } else {
-                ClearHandsOff(&B_003DD490, 0);
+                ClearHandsOff(&g_sw, 0);
             }
         }
         switch (pbinocrecon->state) {
@@ -103,23 +104,23 @@ void bevy_ui_binoc_recon_202768(BINOCRECON *pbinocrecon, int stateNew) {
         case 8: {
             SetGrf(pbinocrecon->pbinoc->pjt, pbinocrecon->grfSaved);
             SetClockRate(&g_2dded0, 0, 1.0f);
-            func_001FE5B8(&B_003DD040, 1, 1);
+            func_001FE5B8(&g_sndsystem, 1, 1);
             StopBlotSpriteLabel(pbinocrecon->pblotA, 0x358);
             break;
         }
         case 9:
-            func_0014FE28(&B_002DE390);
+            ResetCplook(&B_002DE390);
             SetBlotModal(pbinocrecon->pblotA, BLOT_MODAL_NONE);
             pbinocrecon->pblotA->Select(0x310);
             if (pbinocrecon->pobjWipe != 0) {
                 int stream = pbinocrecon->precon->stream;
                 if (stream != -1) {
-                    StartStream(&B_003DD040, stream, 0);
+                    StartStream(&g_sndsystem, stream, 0);
                 }
                 StartWipe((WIPE *)pbinocrecon->pobjWipe, 0x608, pbinocrecon->precon->stream);
             }
             SetReconTargetDone(pbinocrecon->precon, 1);
-            bevy_camera_follow_activity(&B_002DEB30, 0xA, 0);
+            bevy_camera_follow_activity((JOBMGR *)&g_jobmgr, 0xA, 0);
             pbinocrecon->precon = 0;
             if (bevy_ui_binoc_recon_2022d8(pbinocrecon) != 0) {
                 PlayBlotSpriteLabel(pbinocrecon->pblotA, 0x35D);
@@ -141,7 +142,7 @@ void bevy_ui_binoc_recon_202768(BINOCRECON *pbinocrecon, int stateNew) {
             pbinocrecon->pblotA->Select(-1);
             HideReconLinks(pbinocrecon);
             bevy_ui_binoc_recon_201f90(pbinocrecon);
-            bevy_camera_follow_activity(&B_002DEB30, 9, 0);
+            bevy_camera_follow_activity((JOBMGR *)&g_jobmgr, 9, 0);
             return;
         case 1:
             StopBlotSpriteLabel(pbinocrecon->pblotA, 0x35D);
@@ -168,7 +169,7 @@ void bevy_ui_binoc_recon_202768(BINOCRECON *pbinocrecon, int stateNew) {
             BINOC *pbinoc = pbinocrecon->pbinoc;
             pbinocrecon->grfSaved = GrfOf(pbinoc->pjt) & ~1;
             AddGrf(pbinoc->pjt, 0x102);
-            func_001FE5B8(&B_003DD040, 1, 0);
+            func_001FE5B8(&g_sndsystem, 1, 0);
             SetClockRate(&g_2dded0, 0, 0.0f);
             return;
         }
@@ -194,11 +195,11 @@ void bevy_ui_binoc_recon_202768(BINOCRECON *pbinocrecon, int stateNew) {
             pbinocrecon->pblotB->Hide();
             pbinocrecon->pblotA->Hide();
             ShowReconLinks(pbinocrecon);
-            bevy_camera_follow_activity(&B_002DEB30, 0xB, 0);
+            bevy_camera_follow_activity((JOBMGR *)&g_jobmgr, 0xB, 0);
             return;
         case -1:
             if (statePrev != 0xA) {
-                bevy_camera_follow_activity(&B_002DEB30, 0xB, 0);
+                bevy_camera_follow_activity((JOBMGR *)&g_jobmgr, 0xB, 0);
                 BLOT *pblotA = pbinocrecon->pblotA;
                 if (pblotA->blots != BLOT_STATE_RELEASED) {
                     SetBlotState(pblotA, BLOT_STATE_HIDDEN);

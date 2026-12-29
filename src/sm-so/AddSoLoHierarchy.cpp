@@ -9,14 +9,14 @@
 extern "C" {
 struct LO;
 void AddLoHierarchy(LO *plo);
-void UpdateAloXfWorld(SO *);
+void UpdateAloXfWorld(SO *pso);
 void AddSoGeomsToOxa(SO *);
 void QueueSwCallback(SW *, SO *, PMFARG, int);
 struct LO;
 s128 PosLoWorld(LO *plo);
-void func_001F37C8(SO *so, PATHZONE *region);
+void SetSoPathzone(SO *so, PATHZONE *region);
 PATHZONE *PpathzoneFindPos(QW pos, s32 fAllowDefault);
-extern SW B_003DD490;
+extern SW g_sw;
 extern const PMFCONSTANT D_002A8270;
 }
 
@@ -34,11 +34,11 @@ extern "C" void AddSoLoHierarchy(SO *pso)
     PHYS *pphys = pso->pphys;
     LINK *plink = pphys != 0 ? pphys->plink : 0;
     if (plink != 0) {
-        PZGRAPH *pgraph = B_003DD490.ppzgraph;
+        PZGRAPH *pgraph = g_sw.ppzgraph;
         if (pgraph != 0 && pgraph->fHookedUp != 0) {
-            func_001F37C8(pso, PpathzoneFindPos(PosLoWorld(pso), 1));
+            SetSoPathzone(pso, PpathzoneFindPos(PosLoWorld(pso), 1));
         } else {
-            QueueSwCallback(&B_003DD490, pso, PMF_ARG(D_002A8270, D_002A8270.value), 0);
+            QueueSwCallback(&g_sw, pso, PMF_ARG(D_002A8270, D_002A8270.value), 0);
         }
     }
     for (LO *plo = (LO *)pso->dlChild.head; plo != pso->ploChildEnd; plo = plo->ploNext) {

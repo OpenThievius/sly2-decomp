@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "tft.h"
 #include "sdk_api.h"
-extern const unsigned char D_002C40C8[]; // the digits 0 to 9, then a to f
+extern const unsigned char g_achDigit[]; // the digits 0 to 9, then a to f
 unsigned char ChDigitFromG(double value, int firstExponent, int digitExponent);
 extern "C" {
 int GetDecimalExponent(double value);
@@ -78,7 +78,7 @@ int FormatFloatDigits(char *buffer, int size, TFT *format, double value)
         int power = EXPONENT_LEADING_POWER;
         do {
             power--;
-            *cursor++ = D_002C40C8[firstExponent / divisor];
+            *cursor++ = g_achDigit[firstExponent / divisor];
             firstExponent = (firstExponent % divisor) * 10;
         } while (power >= 0);
     }

@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "cplcy.h"
+struct K30CAM;
 
-void bevy_classes_k30_cam_150ef0(struct K30CAM *);
+void bevy_classes_k30_cam_150ef0(struct K30CAM *camera);
 
 void bevy_classes_k30_cam_set(struct K30CAM *camera, s32 target) {
     camera->field_0x10 = target;

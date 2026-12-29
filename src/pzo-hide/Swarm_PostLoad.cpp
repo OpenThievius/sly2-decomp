@@ -7,13 +7,13 @@
 #include "geom.h"
 #include "swfind.h"
 
+extern "C" void AppendDlEntry(DL *pdl, void *pv);
 extern "C" {
-extern SW B_003DD490;
+extern SW g_sw;
 void InitDl__FP2DLi(DL *, s32);
-void AppendDlEntry(DL *, void *);
 void *AllocateZeroedFrontMemory(ALLOCREQ *);
 struct SOHIT;
-void func_0017F138(SOHIT *psohit);
+void SoHit_PostLoad(SOHIT *psohit);
 struct SO;
 void AddSoGeomsToOxa(SO *pso);
 
@@ -21,7 +21,7 @@ void Swarm_PostLoad(SWARM *self)
 {
     for (s32 index = 0; index < self->cgroup; index++) {
         SWARMGROUP *group = &self->agroup[index];
-        group->pcrv = (CRV *)PloFindSwObject_thunk(&B_003DD490, 4, group->oid, self);
+        group->pcrv = (CRV *)PloFindSwObject_thunk(&g_sw, 4, group->oid, self);
         if (group->pcrv == 0) {
             index--;
             self->cgroup -= 1;
@@ -38,7 +38,7 @@ void Swarm_PostLoad(SWARM *self)
             }
         }
     }
-    func_0017F138(self);
+    SoHit_PostLoad(self);
     GEOM *geom = &self->ageom[self->cgeom++];
     geom->pxf = self->pxfRoot;
     geom->alo = -1;

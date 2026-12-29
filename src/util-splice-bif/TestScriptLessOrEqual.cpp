@@ -9,7 +9,7 @@ enum ScriptComparison {
 extern "C" CRef *CompareScriptNumbers(CRef *, CRef *, int);
 
 // Script built-in: whether the first number is <= the second.
-CRef *TestScriptLessOrEqual(CRef *result, int count, CRef *arguments)
+extern "C" CRef *TestScriptLessOrEqual(CRef *result, int count, CRef *arguments)
 {
     CompareScriptNumbers(result, arguments, SCRIPT_COMPARE_LESS_OR_EQUAL);
     return result;

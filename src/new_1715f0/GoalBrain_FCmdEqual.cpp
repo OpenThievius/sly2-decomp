@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "goals.h"
-int GoalBrain_FCmdEqual(GOALCMD *pcmdA, GOALCMD *pcmdB)
+extern "C" int GoalBrain_FCmdEqual(GOALCMD *pcmdA, GOALCMD *pcmdB)
 {
     int type = pcmdA->type;
     if (type != pcmdB->type)

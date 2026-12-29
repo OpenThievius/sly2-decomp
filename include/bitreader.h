@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* The demuxer of the SDK's MPEG library (0x24CD70 to 0x24F4xx): its bit reader over a ring buffer, and what a pack header holds
-   (func_0024CF40 reads one, func_0024F390 walks the packs). C and C++. */
+   (ParseMpegPackHeader reads one, DemuxPssStream walks the packs). C and C++. */
 #ifndef SLY2_BITREADER_H
 #define SLY2_BITREADER_H
 #include "types.h"
@@ -24,7 +24,7 @@ typedef struct PackHeader {
     u8 unknown_0x10[0x8];
 } PackHeader;
 
-/* What a packet header says (func_0024D5E8 reads one) */
+/* What a packet header says (ParseMpegPesPacket reads one) */
 typedef struct PacketHeader {
     /* 0x00 */ u64 streamId;  /* the stream id in the high word, a private stream's sub-id in the low word */
     /* 0x08 */ s32 length;

@@ -6,7 +6,7 @@
 #include "murray.h"
 #include "bentley.h"
 extern "C" {
-extern SW B_003DD490;
+extern SW g_sw;
 extern const char RO_STR_002A8AB8[];
 extern const char RO_STR_002A8AC0[];
 extern const char RO_STR_002A8AC8[];
@@ -22,9 +22,9 @@ int sprintf(char *, const char *, ...);
 double fptodp(float);
 }
 
-void BindTextBinocReadout(char *pchzDest)
+extern "C" void BindTextBinocReadout(char *pchzDest)
 {
-    JT *pjt = (JT *)PpoSwFocusBase(&B_003DD490);
+    JT *pjt = (JT *)PpoSwFocusBase(&g_sw);
     if (pjt == 0)
         return;
     if (FIsBasicDerivedFrom(pjt, CID_JT) == 0)

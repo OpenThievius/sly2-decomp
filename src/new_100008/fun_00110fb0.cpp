@@ -3,7 +3,7 @@
 
 extern "C" char D_002DC210[];
 
-void *func_00110FB0(void)
+extern "C" void *func_00110FB0(void)
 {
     NEWBASIC *pobject = (NEWBASIC *)__builtin_new(0x140);
     pobject->pvtbl = D_002DC210;

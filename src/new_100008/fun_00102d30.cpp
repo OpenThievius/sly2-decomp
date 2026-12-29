@@ -2,11 +2,12 @@
 #include "cref.h"
 #include "refsplice.h"
 
+struct STEPGUARD;
 struct BASIC;
-extern "C" void func_00207CF8(void *pguard, void *pref, int oid0, int oid1, int oid2, int oid3);
+extern "C" void UseGuardDirAnimationsImmediate(STEPGUARD *pguard, CRef *pref, int oid0, int oid1, int oid2, int oid3);
 extern const ARGTYPES<5> RO_002A3B30;
 
-CRef func_00102D30(BASIC *object, int count, CRef *args)
+extern "C" CRef func_00102D30(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<5> aotyp = RO_002A3B30;
     CRef list;
@@ -15,6 +16,6 @@ CRef func_00102D30(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(5, args, &aotyp, &list, &oid0, &oid1, &oid2, &oid3);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_00207CF8(object, &list, oid0, oid1, oid2, oid3);
+    UseGuardDirAnimationsImmediate((STEPGUARD *)object, &list, oid0, oid1, oid2, oid3);
     return ref;
 }

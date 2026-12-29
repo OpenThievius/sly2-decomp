@@ -1,13 +1,9 @@
 #include "sly2.h"
 #include "cmovietext.h"
+#include "fbfont.h"
+#include "gmath.h"
 extern "C" void RewindMovieText(CMOVIETEXT *text, u8 *newText);
 extern "C" unsigned char ReadMovieTextChar(CMOVIETEXT *text);
-extern "C" float DxFromFontCh(void*, int);
-#ifdef __mips__
-static inline float GMax(float a, float b) { return a >? b; }
-#else
-static inline float GMax(float a, float b) { return a > b ? a : b; } /* host: GCC 2.95 has no >? on clang */
-#endif
 extern "C" float CMovieText_DxMaxLine(CMOVIETEXT* ptext)
 {
     float dxMax = 0.0f;

@@ -6,7 +6,7 @@ struct BASIC;
 extern "C" const ARGTYPES<2> RO_002A3EB0;
 extern "C" void StartJtCarry(BASIC *, int, int);
 
-CRef RefCallStartJtCarry(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallStartJtCarry(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3EB0;
     int pcarry;

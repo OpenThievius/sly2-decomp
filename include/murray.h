@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* MURRAY, the player as Murray: class 54 of retail's class table, 0x1B00 bytes, derived from JT (include/jt.h). Its vtable
    (0x2D44C8) holds InitMurray (7), LoadMurrayFromBrx (14), PostMurrayLoad (15), GetMurrayCpdefi (50), PresetMurrayAccel (70),
-   FInvulnerableMurray (76), func_001B8450 (61), func_001B81B8 (87), SetMurrayMode (88), SetMurrayAnimBase (90),
+   FInvulnerableMurray (76), NMurrayIgnoreIntersection (61), NotifyMurrayCarried (87), SetMurrayMode (88), SetMurrayAnimBase (90),
    UseMurrayGadget (100) and others of its own. The name follows those functions. A field here is read or set by one of those
    methods (slot given) or by two other readers that agree. C++ only. */
 #ifndef SLY2_MURRAY_H
@@ -33,19 +33,19 @@ enum MURRAYS {
 #define CID_MURRAY 0x36 /* MURRAY's class in the class table */
 
 struct MURRAY : JT {
-    void *PvCarry() { return (char *)this + 0x1910; } /* Murray's carry part, CarryThrow_Init's second one (JT::PvCarry is the first, at 0x11B0): InitMurray, PostMurrayLoad, GetMurrayCpdefi, HandleMurrayMessage, UpdateMurrayActive and func_001B8450 pass its address */
-    u8 runBlendA[0xB0]; /* reader: InitMurray (7) starts a run blend part here (func_0020B840); SetMurrayCarryState passes it to ResetRunBlendFootsteps */
+    void *PvCarry() { return (char *)this + 0x1910; } /* Murray's carry part, CarryThrow_Init's second one (JT::PvCarry is the first, at 0x11B0): InitMurray, PostMurrayLoad, GetMurrayCpdefi, HandleMurrayMessage, UpdateMurrayActive and NMurrayIgnoreIntersection pass its address */
+    u8 runBlendA[0xB0]; /* reader: InitMurray (7) starts a run blend part here (InitRunBlend); SetMurrayCarryState passes it to ResetRunBlendFootsteps */
     /* 0x13D0 */ s32 state; /* the state: InitMurray (7) sets -1; GetMurrayCpdefi (50), PresetMurrayAccel (70), FInvulnerableMurray (76), NMurrayActionCategory (85), SetMurrayAnimBase (90), FMurrayOnFoot (94), PredictMurrayLead (96) */
-    /* 0x13D4 */ f32 tState; /* SetMurrayState (nonmatching draft) stores the clock time when it changes state */
+    /* 0x13D4 */ f32 tState; /* SetMurrayState stores the clock time when it changes state */
     /* 0x13D8 */ s32 field_0x13D8; /* InitMurray sets -1; NMurrayActionCategory (85) */
-    /* 0x13DC */ f32 field_0x13DC; /* func_001B6BA8 */
-    /* The ASEG pointers below are filled by LoadMurrayFromBrx (14) through SetSoProperties and the list D_002C0270 (an object found by
+    /* 0x13DC */ f32 field_0x13DC; /* UpdateMurrayFlop */
+    /* The ASEG pointers below are filled by LoadMurrayFromBrx (14) through SetSoProperties and the list g_asopropertyMurray (an object found by
        its oid, flags 0x300) and applied by SetMurrayState (ApplyAsegToHandle) for the state named: two readers agree */
     /* 0x13E0 */ struct ASEG *pasegState3; /* SetMurrayState, state 3 (key 0x1A1); pasegState3Gadget replaces it when field_0x13E8 is set */
-    /* 0x13E4 */ struct XP *field_0x13E4; /* the contacts func_001B6DA8 hands on and frees; func_001B6BA8 tests it */
+    /* 0x13E4 */ struct XP *field_0x13E4; /* the contacts SetMurrayFlopState hands on and frees; UpdateMurrayFlop tests it */
     /* 0x13E8 */ s32 field_0x13E8; /* UseMurrayGadget (100) sets 1 */
     /* 0x13EC */ struct SO *field_0x13EC; /* UpdateMurrayActive (from UpdateMurray, slot 16) */
-    /* 0x13F0 */ struct LO *ploCarried; /* what Murray carries: SetMurrayMode (88), SetMurrayAnimBase (90), func_001B81B8 (87) */
+    /* 0x13F0 */ struct LO *ploCarried; /* what Murray carries: SetMurrayMode (88), SetMurrayAnimBase (90), NotifyMurrayCarried (87) */
     /* 0x13F4 */ s32 field_0x13F4; /* SetMurrayLiftState sets it, DetachMurrayObject clears it */
     /* 0x13F8 */ s32 field_0x13F8; /* as 0x13F4 */
     /* 0x13FC */ s32 field_0x13FC; /* as 0x13F4 */
@@ -57,8 +57,8 @@ struct MURRAY : JT {
     /* 0x1414 */ f32 field_0x1414; /* InitMurray sets 3500 */
     u8 unknown_0x1418[0x8];
     /* 0x1420 */ QW posThrowTarget; /* StartMurrayThrow stores the world position of the target; SetMurrayState (state 7) and
-                                       ThrowMurrayObject read it (nonmatching drafts, three readers) */
-    /* 0x1430 */ struct SO *psoDropped; /* func_001B8450 (61) tests it; DetachMurrayObject sets it to what it lets go */
+                                       ThrowMurrayObject read it (three readers) */
+    /* 0x1430 */ struct SO *psoDropped; /* NMurrayIgnoreIntersection (61) tests it; DetachMurrayObject sets it to what it lets go */
     /* 0x1434 */ f32 field_0x1434; /* InitMurray sets -60 */
     /* 0x1438 */ struct ASEG *pasegThrow; /* SetMurrayState, state 8 (key 0x1EC); UpdateMurrayCarry enters state 8 only when it is set;
                                             pasegThrowGadget replaces it when field_0x143C is set */
@@ -98,18 +98,18 @@ struct MURRAY : JT {
     /* 0x1620 */ s32 field_0x1620; /* as 0x1618 */
     /* 0x1624 */ s32 field_0x1624; /* as 0x1618 */
     u8 unknown_0x1628[0x8];
-    u8 runBlendD[0xB0]; /* reader: InitMurray (7) starts a run blend part here; func_001B5D30, state 1 */
-    /* 0x16E0 */ struct SM *psmFocus; /* func_001B5D30, state 0 */
+    u8 runBlendD[0xB0]; /* reader: InitMurray (7) starts a run blend part here; SetMurrayFocusState, state 1 */
+    /* 0x16E0 */ struct SM *psmFocus; /* SetMurrayFocusState, state 0 */
     u8 unknown_0x16E4[0xC];
-    /* 0x16F0 */ u8 blendFocus[0x100]; /* func_001B5990 (SolvePlainBlendWeights); MoveMurrayAttack reads the quadwords at 0x1700 and 0x1720 */
-    /* 0x17F0 */ struct ASEG *pasegFocusState2; /* func_001B5D30, state 2 */
+    /* 0x16F0 */ u8 blendFocus[0x100]; /* UpdateMurrayFocus (SolvePlainBlendWeights); MoveMurrayAttack reads the quadwords at 0x1700 and 0x1720 */
+    /* 0x17F0 */ struct ASEG *pasegFocusState2; /* SetMurrayFocusState, state 2 */
     /* 0x17F4 */ s32 field_0x17F4; /* InitMurray sets -1 */
-    /* 0x17F8 */ f32 tFocusChange; /* func_001B5D30 stores the clock time when field_0x17F4 changes */
+    /* 0x17F8 */ f32 tFocusChange; /* SetMurrayFocusState stores the clock time when field_0x17F4 changes */
     union {
         struct {
     /* 0x17FC */ void *field_0x17FC; /* StartMurrayAttackA, StartMurrayAttackB compare the fade's aseg with it */
     /* 0x1800 */ void *field_0x1800; /* LoadMurrayFromBrx's property list (key 0x1A9); SetMurrayAttackState indexes the words from 0x17FC
-                                        by the attack state (nonmatching draft) */
+                                        by the attack state */
     /* 0x1804 */ void *field_0x1804; /* as 0x17FC; StartMurrayAttackB tests it */
     /* 0x1808 */ void *field_0x1808; /* StartMurrayAttackB tests it */
     /* 0x180C */ void *field_0x180C; /* as 0x1800 (key 0xC4) */
@@ -117,24 +117,24 @@ struct MURRAY : JT {
         /* 0x17FC */ struct ASEG *apasegAttack[5]; /* the same words: SetMurrayAttackState indexes them by the attack state */
     };
     /* 0x1810 */ s32 field_0x1810; /* InitMurray sets -1 */
-    /* 0x1814 */ f32 tAttackState; /* SetMurrayAttackState stores the clock time when field_0x1810 changes (nonmatching draft) */
+    /* 0x1814 */ f32 tAttackState; /* SetMurrayAttackState stores the clock time when field_0x1810 changes */
     /* 0x1818 */ s32 field_0x1818; /* HandleMurrayMessage (5) sets 1 on animation event 0x240 */
     /* 0x181C */ s32 field_0x181C; /* UpdateMurrayAttack: attack latched flag */
     /* 0x1820 */ s32 fCanChain; /* HandleMurrayMessage (5) sets 1 on animation event 0x242; FMurrayAttackCanChain returns it */
     u8 unknown_0x1824[0xC];
     /* 0x1830 */ QW field_0x1830; /* PredictMurrayLead (96) */
     /* 0x1840 */ s32 field_0x1840; /* InitMurray sets -1 */
-    /* 0x1844 */ f32 field_0x1844; /* func_001B8EC0 compares the clock time with it in states 1 and 2 of field_0x1840: the time that state began */
+    /* 0x1844 */ f32 field_0x1844; /* UpdateMurrayCharge compares the clock time with it in states 1 and 2 of field_0x1840: the time that state began */
     /* 0x1848 */ struct LO *field_0x1848; /* LoadMurrayFromBrx's property list (key 0x1B8) */
     /* 0x184C */ struct LO *field_0x184C; /* LoadMurrayFromBrx's property list (key 0x1B9) */
     union {
         struct {
             u8 unknown_0x1850[0xB0];
-            /* 0x1900 */ struct JUMPER *jumper; /* func_001B8EC0 hands it to FJumperDone and UpdateJumper; func_001B8D30 starts it */
+            /* 0x1900 */ struct JUMPER *jumper; /* UpdateMurrayCharge hands it to FJumperDone and UpdateJumper; SetMurrayChargeState starts it */
         };
-        u8 part1850[0xB8]; /* reader: InitMurray (7) passes its address to func_0020BD78 */
+        u8 part1850[0xB8]; /* reader: InitMurray (7) passes its address to InitJumpAnim */
     };
-    /* 0x1908 */ s32 field_0x1908; /* AdjustMurrayNewXp sets it; func_001B8EC0 tests it (two readers) */
+    /* 0x1908 */ s32 field_0x1908; /* AdjustMurrayNewXp sets it; UpdateMurrayCharge tests it (two readers) */
     /* 0x190C */ struct ASEGA *field_0x190C; /* StartMurrayAttackA, StartMurrayAttackB read the aseg at its +0x14 */
     /* Murray's carry part at 0x1910 (carrythrow.h CARRYTHROW, 0x130 bytes: InitMurray passes PvCarry() to CarryThrow_Init, PostMurrayLoad to
        CarryThrow_EnsureBlends, so the part's own fields are certain); the words that are not CARRYTHROW's come from LoadMurrayFromBrx's
@@ -172,19 +172,19 @@ struct MURRAY : JT {
     u8 unknown_0x1A30[0xC];
     /* 0x1A3C */ struct LO *ploCarryDisplayMurray; /* CARRYTHROW::ploDisplay: CarryThrow_Launch removes it; property list (key 0x24A) */
     u8 unknown_0x1A40[0x10];
-    /* 0x1A50 */ struct ASEG *field_0x1A50; /* property list; SetMurrayState applies it in the branch on state 2 (nonmatching draft) */
+    /* 0x1A50 */ struct ASEG *field_0x1A50; /* property list; SetMurrayState applies it in the branch on state 2 */
     /* 0x1A54 */ struct ASEG *field_0x1A54; /* as 0x1A50, when JT field 0x4C8 is 3 or 4 */
     /* 0x1A58 */ void *apasegState[0x16]; /* SetMurrayAnimBase (90) binds the entry state indexes; the count is the room left before apasegByIndex */
     /* 0x1AB0 */ void *apasegByIndex[3]; /* SetMurrayAnimBase (90) */
     /* 0x1ABC */ void *pasegCarry; /* SetMurrayAnimBase (90), in state 2 while carrying */
-    /* 0x1AC0 */ s32 field_0x1AC0; /* func_00146EE0 and func_001B8EC0 (two readers) */
-    /* 0x1AC4 */ s32 field_0x1AC4; /* UseMurrayGadget (100) copies it to JT field_0x130C */
+    /* 0x1AC0 */ s32 field_0x1AC0; /* GoalMurrayHold_Deactivate and UpdateMurrayCharge (two readers) */
+    /* 0x1AC4 */ struct ASEG *field_0x1AC4; /* UseMurrayGadget (100) copies it to JT field_0x130C */
     /* 0x1AC8 */ f32 field_0x1AC8; /* InitMurray sets -60 */
     /* 0x1ACC */ s32 field_0x1ACC; /* PostMurrayLoad (15) */
-    /* 0x1AD0 */ struct LO *ploA;    /* func_001B9D28 (called from a script step with g_2f7900, the Murray InitMurray stores): moves it to a position unless its grfo bit 60 is set */
-    /* 0x1AD4 */ struct ASEG *pasegA; /* func_001B9D28 applies it to ploA */
-    /* 0x1AD8 */ struct LO *ploB;     /* func_001B9DB8 (called with g_2f7900 too): the same move through slot 29, unless bit 60 is set */
-    /* 0x1ADC */ struct ASEG *pasegB; /* func_001B9DB8 applies it to ploB */
+    /* 0x1AD0 */ struct LO *ploA;    /* PlayMurrayEffectA (called from a script step with g_2f7900, the Murray InitMurray stores): moves it to a position unless its grfo bit 60 is set */
+    /* 0x1AD4 */ struct ASEG *pasegA; /* PlayMurrayEffectA applies it to ploA */
+    /* 0x1AD8 */ struct LO *ploB;     /* PlayMurrayEffectB (called with g_2f7900 too): the same move through slot 29, unless bit 60 is set */
+    /* 0x1ADC */ struct ASEG *pasegB; /* PlayMurrayEffectB applies it to ploB */
     /* 0x1AE0 */ struct ASEG *pasegThrowAimGadget; /* SetMurrayState, state 7 when set and gadget 0x11 is acquired (property list) */
     /* 0x1AE4 */ struct ASEG *pasegThrowGadget;    /* SetMurrayState, state 8 when set and field_0x143C is set (property list) */
     /* 0x1AE8 */ struct ASEG *pasegState3Gadget;   /* SetMurrayState, state 3 when set and field_0x13E8 is set (property list) */
@@ -313,7 +313,7 @@ void SetMurrayAttackState(MURRAY *murray, int attack);
 void SetMurrayCarryState(MURRAY *m, int carrys);
 void StartMurrayAttackA(MURRAY *pmurray);
 void StartMurrayAttackB(MURRAY *pmurray);
-void func_001B5D30(MURRAY *m, int focus);
+void SetMurrayFocusState(MURRAY *m, int focus);
 }
 #endif
 
@@ -321,7 +321,7 @@ void func_001B5D30(MURRAY *m, int focus);
 /* Functions that several sources call. */
 extern "C" {
 void DetachMurrayObject(MURRAY *pmurray);
-void func_001B8D30(MURRAY *pmurray, int state);
+void SetMurrayChargeState(MURRAY *pmurray, int state);
 }
 #endif
 

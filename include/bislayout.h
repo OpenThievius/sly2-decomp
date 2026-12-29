@@ -14,10 +14,10 @@
 #endif
 
 /* The stream every Load*FromBrx function reads. Bytes come from `cursor`; when `remaining` runs out, FillBufferedStream takes the next block
-   from Refill (slot 1), unpacking it first when BUFFERED_STREAM_PACKED is set. g++ 2.95 puts the vtable pointer after the own fields, at 0x30
-   (retail's constructors store it by hand); a host compiler puts it first and the pointer fields are 8 bytes wide, so a host object is always
-   built as the class (placement new), never through a flat view. Slot 1 of retail's table D_002D2918 is BufferedFileStream_Pump (Refill),
-   slot 2 BufferedFileStream_Close. Names: source:sly1-decomp BufferedStream. */
+   from Refill (slot 1), unpacking it first when BUFFERED_STREAM_PACKED is set. The vtable pointer sits after the own fields, at
+   0x30 (retail's constructors store it by hand); a host compiler puts it first and the pointer fields are 8 bytes wide, so a
+   host object is always built as the class (placement new), never through a flat view. Slot 1 of retail's table g_vtableBufferedFileStream is
+   BufferedFileStream_Pump (Refill), slot 2 BufferedFileStream_Close. Names: source:sly1-decomp BufferedStream. */
 #define BUFFERED_STREAM_PACKED 2 /* BufferedStream::flags: the data is compressed (UnpackBufferedStream) */
 
 class BufferedStream {
@@ -66,14 +66,14 @@ public:
     /* 0x5C */ s32 islotRead;
     /* 0x60 */ s32 islotFill;
 #ifdef __mips__
-    /* retail's constructor over a buffer and destructor (0x1848A8, 0x184950), declared for the callers that build one on the stack (LoadSwFromBrx); defined by
-       retail's code, not here. A host builds it with BufferedStream_ConstructFromBuffer. */
+    /* the constructor over a buffer and the destructor, declared for the callers that build one on the stack (LoadSwFromBrx);
+       defined elsewhere. A host builds it with BufferedStream_ConstructFromBuffer. */
     BufferedFileStream(int cb, void *pb, int grf);
     ~BufferedFileStream();
 #endif
 };
 
-/* The stream over a memory block (ConstructBufferedMemoryStream builds it, OpenBufferedMemoryStream gives it the block; its table is D_002CA5A0, slot 1 RefillBufferedMemoryStream): the block's
+/* The stream over a memory block (ConstructBufferedMemoryStream builds it, OpenBufferedMemoryStream gives it the block; its table is g_vtableBufferedMemoryStream, slot 1 RefillBufferedMemoryStream): the block's
    size and address wait at 0x34 and 0x38 until the first pump hands them over as the raw bytes. A host's RawPump is that function. */
 class BufferedMemoryStream : public BufferedStream {
 public:

@@ -5,10 +5,10 @@ extern "C" void *PasegAttachBase(ATTACH *attach, int *secondary);
 struct JTZAP;
 extern "C" void *bevy_player_p7_damage_1a23f8(JTZAP *pzap, int *out);
 struct JMP;
-extern "C" void *func_0019C870(JMP *pjmp, int *pgrf);
-extern "C" void func_00203D00(STEP *pstep, GEOM *pgeomSource, int fRecompute);
+extern "C" void *PasegJmpBase(JMP *pjmp, int *pgrf);
+extern "C" void SetStepHullPart(STEP *pstep, GEOM *pgeomSource, int fRecompute);
 
-void SetMurrayAnimBase(MURRAY *self)
+extern "C" void SetMurrayAnimBase(MURRAY *self)
 {
     int secondary = 0;
     GEOM *paseg;
@@ -23,7 +23,7 @@ void SetMurrayAnimBase(MURRAY *self)
         if (self->ploCarried != 0)
             paseg = (GEOM *)self->pasegCarry;
         else
-            paseg = (GEOM *)func_0019C870((JMP *)self->PvJmp(), &secondary);
+            paseg = (GEOM *)PasegJmpBase((JMP *)self->PvJmp(), &secondary);
         break;
     case MURRAYS_Carry:
         paseg = (GEOM *)self->apasegByIndex[self->iapasegByIndex];
@@ -34,5 +34,5 @@ void SetMurrayAnimBase(MURRAY *self)
     }
     if (paseg == 0)
         paseg = (GEOM *)self->pasegDefault;
-    func_00203D00(self, paseg, secondary);
+    SetStepHullPart(self, paseg, secondary);
 }

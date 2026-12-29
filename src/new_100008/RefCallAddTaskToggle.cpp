@@ -3,7 +3,7 @@
 #include "refsplice.h"
 extern "C" const ARGTYPES<4> RO_002A4008;
 extern "C" void AddTaskToggle(BASIC *, int, CRef *, int, int);
-CRef RefCallAddTaskToggle(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallAddTaskToggle(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<4> aotyp = RO_002A4008;
     int oid, parent, level;

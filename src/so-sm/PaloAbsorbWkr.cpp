@@ -5,27 +5,27 @@
 #include "so.h"
 #include "dl.h"
 #include "wkr.h"
+#include "slotheaps.h"
 #ifndef __mips__
 #include "sw.h"
-extern SW B_003DD490;
+extern SW g_sw;
 #endif
 
 
+extern "C" void AppendDlEntry(DL *pdl, void *pv);
 extern "C" {
-SO *func_001A5BF0(LO *);
+LO *PsoFromLo(LO *plo);
 int GrficFromAlo(SO *, int);
-char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
-void AppendDlEntry(DL *, void *);
 void ClearDle__FP3DLE(DLE *);
 #ifdef __mips__
-extern SLOTHEAP B_003E15A8;
+extern SLOTHEAP g_sw_slotheapWkr;
 #else
-#define B_003E15A8 (B_003DD490.slotheapWkr)
+#define g_sw_slotheapWkr (g_sw.slotheapWkr)
 #endif
 #ifdef __mips__
-extern DL B_003E15C0;
+extern DL g_sw_dlWkr;
 #else
-#define B_003E15C0 (B_003DD490.dlWkr)
+#define g_sw_dlWkr (g_sw.dlWkr)
 #endif
 
 }
@@ -41,12 +41,12 @@ inline void *operator new(NEWSIZE cb, SLOTHEAP *pslotheap)
 extern "C" {
 SO *PaloAbsorbWkr(WKR *pwkr)
 {
-    CListWalk walk(&B_003E15C0);
+    CListWalk walk(&g_sw_dlWkr);
     void *aargMessage[3];
     void *aargSplice[2];
-    SO *palo = func_001A5BF0(pwkr->ploTarget);
+    SO *palo = (SO *)PsoFromLo(pwkr->ploTarget);
     while (palo != 0) {
-        WKR *pwkrOther = (WKR *)B_003E15C0.head;
+        WKR *pwkrOther = (WKR *)g_sw_dlWkr.head;
         while (pwkrOther != 0) {
             if (pwkrOther->psoSource == pwkr->psoSource && pwkrOther->ppartSource == pwkr->ppartSource && pwkrOther->grftak == pwkr->grftak && pwkrOther->psoAbsorbed == palo)
                 return 0;
@@ -55,10 +55,10 @@ SO *PaloAbsorbWkr(WKR *pwkr)
         pwkr->flags = GrficFromAlo(palo, pwkr->grftak);
         if (palo->FAbsorbWkr(pwkr) != 0) {
             pwkr->psoAbsorbed = palo;
-            WKR *pwkrCopy = new (&B_003E15A8) WKR(*pwkr);
+            WKR *pwkrCopy = new (&g_sw_slotheapWkr) WKR(*pwkr);
             pwkrCopy->tAbsorb = g_2dded0.t;
             ClearDle__FP3DLE(&pwkrCopy->dle);
-            AppendDlEntry(&B_003E15C0, pwkrCopy);
+            AppendDlEntry(&g_sw_dlWkr, pwkrCopy);
             if (pwkr->flags & 0xF8) {
                 aargMessage[0] = palo;
                 aargMessage[1] = pwkr->psoSource;

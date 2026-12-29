@@ -10,12 +10,12 @@
 #include "xp.h"
 
 extern "C" {
-void func_001F4FB0(STEP *, XP *, int);
+void AdjustSoNewXp(struct SO *pso, struct XP *pxp, int ixpd);
 void PxpAdd(SW *, GEOM *, GEOM *, QW, QW, float, int, int, int, XP **);
-extern float D_002C3C60[];
+extern float g_agSign[];
 extern float D_002C3C90;
 extern QW g_2a2da0;
-extern SW B_003DD490;
+extern SW g_sw;
 }
 
 #define STEP_WALKABLE_Z 0.7f /* the least normal z of a face that can be walked on */
@@ -43,7 +43,7 @@ static inline QW PointAlong(const QW &origin, QW direction, float distance)
 
 extern "C" void AdjustStepNewXp(STEP *pstep, XP *pxp, int iside)
 {
-    func_001F4FB0(pstep, pxp, iside);
+    AdjustSoNewXp(pstep, pxp, iside);
     pxp->friction = 0.0f;
     pxp->bounce = 0.0f;
     if (pxp->kind == 0xE) {
@@ -57,7 +57,7 @@ extern "C" void AdjustStepNewXp(STEP *pstep, XP *pxp, int iside)
         return;
     }
     if (pxp->kind == 3 || (iside == 1 && (pxp->kind == 1 || pxp->kind == 4 || pxp->kind == 5 || pxp->kind == 6))) {
-        float sign = D_002C3C60[iside];
+        float sign = g_agSign[iside];
         if (sign * pxp->vecNormal.z > 0.0f) {
             VECTOR direction, delta, point;
             *(QW *)&direction = VectorScaleX(pxp->normal, VectorHolderFromFloat(sign).m_q);
@@ -66,7 +66,7 @@ extern "C" void AdjustStepNewXp(STEP *pstep, XP *pxp, int iside)
             *(QW *)&delta = VectorSubByReference(pxp->axpd[iside].pos, pxp->axpd[1 - iside].pos);
             float distance = LaneXInGeneralRegister(DotProduct(*(QW *)&delta, *(QW *)&direction));
             *(QW *)&point = PointAlong(pxp->axpd[1 - iside].pos, *(QW *)&direction, distance);
-            PxpAdd(&B_003DD490, pstep->pgeomHull, pxp->axpd[1 - iside].pgeom, *(QW *)&point, *(QW *)&direction, distance, 0xA, 0, 0, &pxp->pxpNext);
+            PxpAdd(&g_sw, pstep->pgeomHull, pxp->axpd[1 - iside].pgeom, *(QW *)&point, *(QW *)&direction, distance, 0xA, 0, 0, &pxp->pxpNext);
         }
     }
 }

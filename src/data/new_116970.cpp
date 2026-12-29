@@ -7,4 +7,4 @@ extern "C" void func_00116AF8();
 extern "C" void func_00116B28();
 
 // data-ok: retail's bytes at 0X2CA550
-void *D_002CA550[10] = {0, 0, 0, (void *)PvAllocGlobalImpl__Fi, 0, (void *)func_00116AF8, 0, (void *)func_00116B28, 0, 0};
+void *g_vtableGlobalArena[10] = {0, 0, 0, (void *)PvAllocGlobalImpl__Fi, 0, (void *)func_00116AF8, 0, (void *)func_00116B28, 0, 0};

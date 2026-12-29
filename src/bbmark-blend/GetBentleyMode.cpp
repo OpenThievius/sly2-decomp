@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "bentley.h"
-int GetBentleyMode(BENTLEY *pbentley)
+extern "C" int GetBentleyMode(BENTLEY *pbentley)
 {
     switch (pbentley->state) {
     case 0: return 0;

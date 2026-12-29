@@ -5,7 +5,7 @@
 #include "cref.h"
 
 extern "C" {
-CRef func_001D8A38(const char *first, ...);
+CRef GetSaveValueByName(const char *first, ...);
 }
 
 #endif

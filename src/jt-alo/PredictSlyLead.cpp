@@ -6,7 +6,7 @@
 struct LO;
 extern "C" void PredictLoLead(LO *plo, LEAD *plead, float dt);
 
-void PredictSlyLead(SLY *self, LEAD *plead, float dt) {
+extern "C" void PredictSlyLead(SLY *self, LEAD *plead, float dt) {
     PredictLoLead(self, plead, dt);
     switch (self->jts) {
     case 0:

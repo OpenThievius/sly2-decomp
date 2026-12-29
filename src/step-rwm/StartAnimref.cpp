@@ -9,10 +9,10 @@ void ApplyAseg(void *paseg, void *paloRoot, float tLocal, float svtLocal, int gr
 void PsmaApplySmInternal_thunk(void *psma, void *paloRoot, int tLocal, int grfapl, void **ppinst);
 struct STEP;
 void StartJumpAnim(struct JUMPANIM *pjumpanim, struct STEP *pso, s32 field_0x3C, struct JUMPER *pjumper);
-void StartDirAnim(DIRANIMS *pdiranims, void *palo, int grfapl, DIRANIM *pdiranim);
+void StartDirAnim(DIRANIMS *pdiranims, ALO *palo, int grfapl, DIRANIM *pdiranim);
 }
 
-void StartAnimref(float gStart, ANIMREF *ref, STEPGUARD *owner, int grf)
+extern "C" void StartAnimref(float gStart, ANIMREF *ref, STEPGUARD *owner, int grf)
 {
     switch (ref->kind) {
     case 0:
@@ -30,7 +30,7 @@ void StartAnimref(float gStart, ANIMREF *ref, STEPGUARD *owner, int grf)
         break;
     case 3:
         ref->pinst = owner->diranim;
-        StartDirAnim((DIRANIMS *)ref->pdata, owner, grf, (DIRANIM *)owner->diranim);
+        StartDirAnim((DIRANIMS *)ref->pdata, (ALO *)owner, grf, (DIRANIM *)owner->diranim);
         ((BASIC *)ref->pinst)->OnAdd();
         break;
     case -1:

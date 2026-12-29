@@ -3,11 +3,12 @@
 #include "cref.h"
 #include "refsplice.h"
 
-extern "C" float MarkClockTickRealOnly__FP5CLOCK(BASIC *);
+struct SNDSYSTEM;
+extern "C" f32 MarkClockTickRealOnly__FP5CLOCK(SNDSYSTEM *psnd);
 
 extern "C" CRef func_00102538(BASIC *object, int count, CRef *args)
 {
     CRef ref = RefSetArgsFromSplice(0, args, 0);
-    ref.SetF32(MarkClockTickRealOnly__FP5CLOCK(object));
+    ref.SetF32(MarkClockTickRealOnly__FP5CLOCK((SNDSYSTEM *)object));
     return ref;
 }

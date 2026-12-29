@@ -1,11 +1,12 @@
 #include "types.h"
 
+
 s32 IEpisodeCurrent(void);
 char *PchzStringFromId(s32 *, s32);
-s32 SidEpisodeName(s32);
+s32 SidEpisodeName(u32 episode);
 char *strcpy(char *, const char *);
-extern s32 B_003DD490;
+extern s32 g_sw;
 
 void GetEpisodeNameText(char *text) {
-    strcpy(text, PchzStringFromId(&B_003DD490, SidEpisodeName(IEpisodeCurrent())));
+    strcpy(text, PchzStringFromId(&g_sw, SidEpisodeName(IEpisodeCurrent())));
 }

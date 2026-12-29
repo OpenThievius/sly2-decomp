@@ -16,27 +16,27 @@
 struct GEOM;
 
 struct STEP : PO {
-    virtual void Slot82(int event, void *ppath, QW pos, QW tangent, QW posWorld); /* 82: func_00205008, func_00140C30 (JT); func_0019E950 passes 7, the PIPE and three quadwords;
-                                           func_00209C88 (STEPGUARD's path mode) passes 0x22 or 7, the path target and three positions */
+    virtual void Slot82(int event, void *ppath, QW pos, QW tangent, QW posWorld); /* 82: AddStepAxisXps, func_00140C30 (JT); SnapJtToPipe passes 7, the PIPE and three quadwords;
+                                           AddGuardPathAxisXps (STEPGUARD's path mode) passes 0x22 or 7, the path target and three positions */
     virtual void RetainSmKinds(int n1, int n2);       /* 83: RetainAloSmKinds, JT_RetainSmKinds */
     virtual void ReleaseSmKinds(int n1, int n2);      /* 84: ReleaseAloSmKinds, JT_ReleaseSmKinds */
-    virtual int Slot85();               /* 85: func_002040F8, func_00143C78 (JT), GrfGuardCustomXps (STEPGUARD, returns func_002040F8's int);
-                                           SolveSw's func_001F90D0 tests bit 4 of its result on a kind-0xE contact's object */
+    virtual int Slot85();               /* 85: GrfStepCustomXps, func_00143C78 (JT), GrfGuardCustomXps (STEPGUARD, returns GrfStepCustomXps's int);
+                                           SolveSw's CollectGroupXps tests bit 4 of its result on a kind-0xE contact's object */
     virtual int FLethalHit();           /* 86: func_00205D08, JT_FLethalHit */
-    virtual void Slot87(int arg);       /* 87: func_00205D10; func_001B81B8 (Murray) calls it with a flag on the held object */
+    virtual void Slot87(int arg);       /* 87: func_00205D10; NotifyMurrayCarried (Murray) calls it with a flag on the held object */
     /* 0x180 */ f32 uTarget; /* UpdateStep (STEP slot 16) sets it each frame from the heading error */
     u8 unknown_0x184[0xC];
-    /* 0x190 */ QW velGoal; /* SetMurrayCarryState, func_001B5D30 (two readers) */
+    /* 0x190 */ QW velGoal; /* SetMurrayCarryState, SetMurrayFocusState (two readers) */
     /* 0x1A0 */ f32 uPhase; /* SetBentleyState and SetMurrayCarryState (two readers): the phase tLocal / tLength of the run or carry animation, kept when a state is left and restored on entering the next */
-    /* 0x1A4 */ s32 fLock; /* func_001750E0; UpdateStep switches on it (0 steers toward radHeading, 1 and -1 run at full speed) */
+    /* 0x1A4 */ s32 fLock; /* GoalAnim9E_FHandleMessage; UpdateStep switches on it (0 steers toward radHeading, 1 and -1 run at full speed) */
     /* 0x1A8 */ f32 radHeading; /* ChooseJtSweepTarget, UpdateBinocHud (two readers); UpdateStep steers toward it */
     u8 unknown_0x1AC[0x4];
-    /* 0x1B0 */ MATRIX3Q matHeading; /* SetStepRadTarget stores the rotation about the up axis; func_00209840 (GUARDHEADING) copies one in */
+    /* 0x1B0 */ MATRIX3Q matHeading; /* SetStepRadTarget stores the rotation about the up axis; SetGuardHeadingMat (GUARDHEADING) copies one in */
     /* 0x1E0 */ QW velLock; /* while fLock is 1, PresetStepAccel (slot 70) accelerates the linear velocity toward it; CarryThrow_SetState (on the JT)
-                               and func_00209618 (on a guard) store it, the first setting fLock to 1 with it */
+                               and ApplyAnimrefMotion (on a guard) store it, the first setting fLock to 1 with it */
     /* 0x1F0 */ f32 spinRatio; /* SetStepSpinRatio stores its ratio here (InitStep passes 1) */
     /* 0x1F4 */ f32 smpSpin[3]; /* the smoothing block (an SMP, three floats; sources declare SMP locally, so STEP keeps the floats) of the turn toward
-                                   radHeading: SetStepSpinRatio copies it from D_002C3CB8 and scales it, FixStepAngularVelocity passes it to RadSmooth,
+                                   radHeading: SetStepSpinRatio copies it from g_smpStepSpinDefault and scales it, FixStepAngularVelocity passes it to RadSmooth,
                                    PresetStepAccel to AccelSoTowardMatSmooth (the first two scaled by field_0x200); bevy_player_input_from_pad_cm reads
                                    the first. Sly 1's STEP::smpSpin (source:sly1-decomp include/step.h, AGPL-3.0; name only) */
     /* 0x200 */ f32 field_0x200; /* InitStep (STEP slot 7) sets 1.0 */
@@ -69,8 +69,8 @@ struct STEP : PO {
     /* 0x268 */ void *pasegDefault; /* the fallback of SetMurrayAnimBase and func_00135D80 (slot 90 of Murray and Bentley); PostStepLoad stores the hull geometry PpartFindAlo returns here */
     /* 0x26C */ struct GOALSTACK goalstack; /* the goal stack (goalstack.h): InitStep and CloneStep give it its owner, PostStepLoad allocates its goals;
                                               GoalStack_Clear, GoalStack_PgoalFind, GoalStack_Update and GoalStack_HandleMessage take its address,
-                                              for a guard (OnGuardAdd, UpdateGuard) and for the player (UpdateJt, func_00141928) */
-    /* 0x294 */ void *pcrv; /* func_0017C550, GoalGoto_SetState */
+                                              for a guard (OnGuardAdd, UpdateGuard) and for the player (UpdateJt, RemoveJt) */
+    /* 0x294 */ void *pcrv; /* GoalAlertStand_SetState, GoalGoto_SetState */
     /* 0x298 */ s32 fInvulnerable; /* FIsGuardInvulnerable (a guard) and ZapFInvulnerable (the JT) return true while it is set (two readers) */
     /* 0x29C */ s32 fNoDamage; /* ZapTakeDamage: a hit takes no health while it is set (one reader) */
     u8 unknown_0x2A0[0x20];

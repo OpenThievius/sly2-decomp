@@ -3,9 +3,11 @@
 #include "clock.h"
 extern "C" void GetJtCpdefi(MURRAY *, unsigned *);
 extern "C" void func_00220388(void *, unsigned *);
-extern "C" void func_0019EA00(void *, unsigned *);
+struct JTPIPE;
+struct PIPEMOTION;
+extern "C" void GetJtPipeCpdefi(JTPIPE *ppipe, PIPEMOTION *pmotion);
 
-void GetMurrayCpdefi(MURRAY *murray, unsigned *flags)
+extern "C" void GetMurrayCpdefi(MURRAY *murray, unsigned *flags)
 {
     if (murray->state != MURRAYS_Stand) {
         if (murray->state != 0x10) {
@@ -26,7 +28,7 @@ void GetMurrayCpdefi(MURRAY *murray, unsigned *flags)
         func_00220388(murray->PvCarry(), flags);
         break;
     case MURRAYS_Pipe:
-        func_0019EA00(murray->PvPipe(), flags);
+        GetJtPipeCpdefi((JTPIPE *)murray->PvPipe(), (PIPEMOTION *)flags);
         break;
     }
 }

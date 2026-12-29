@@ -1,5 +1,5 @@
 #include "sw.h"
-void AddSwGrfEntry(SW *psw, LO *plo)
+extern "C" void AddSwGrfEntry(SW *psw, LO *plo)
 {
     if (plo->grfSw & 0x40)
         return;

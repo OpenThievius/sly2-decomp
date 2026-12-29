@@ -3,7 +3,7 @@
 #include "refsplice.h"
 extern "C" void func_00132E40(BASIC *, int oid);
 
-CRef RefCallEnsureOptionBasicNull(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallEnsureOptionBasicNull(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {0x15};
     int oid;

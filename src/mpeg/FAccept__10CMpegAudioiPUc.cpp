@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "cmpeg.h"
 
-extern "C" int CQueueOutputIop_FInit(CQueueOutputIop *, void *);
+struct HDR;
+extern "C" int CQueueOutputIop_FInit(CQueueOutputIop *queue, HDR *hdr);
 
 /* CMpegAudio::state */
 enum {
@@ -32,7 +33,7 @@ int CMpegAudio::FAccept(int byteCount, unsigned char *data)
         data += bytesTaken;
         if (qHeader.cbFree > 0)
             return 1;
-        if (CQueueOutputIop_FInit(&qIop, header) != 0)
+        if (CQueueOutputIop_FInit(&qIop, (HDR *)header) != 0)
             state = MOVIE_STREAM_FILLING;
         else
             state = MOVIE_STREAM_CLOSED;

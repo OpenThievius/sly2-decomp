@@ -7,21 +7,21 @@
 #include "vectorquad.h"
 #define XF_KIND_IDLE 1
 
+extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" {
-extern RHYTHM *B_002DE570;
-void UpdateStep(DANCER *, float);
-int FAsegaGone(ASEGA *);
-void SetXfKind(SO *, XF *, int);
+extern RHYTHM *g_prhythm;
+void UpdateStep(STEP *pstep);
+s32 FAsegaGone(ASEGA *asega);
 void PlayDancerAnim(DANCER *dancer, void *animation, unsigned flags);
 void PlayDancerMove(DANCER *, int, int, int);
 void JudgeRhythmPress(RHYTHM *, DANCER *);
-QW func_00204E38(DANCER *, ASEGA *, float);
+QW VelLoFromAsega(float t, DANCER *plo, ASEGA *asega);
 }
 /* Goes back to the idle animation when the current one is gone; dances freely while no game runs, and has the presses judged while one does.
    The animation's motion becomes the velocity it aims for. */
-void UpdateDancer(DANCER *dancer, float dt)
+extern "C" void UpdateDancer(DANCER *dancer, float dt)
 {
-    UpdateStep(dancer, dt);
+    UpdateStep(dancer);
     ASEGA *current = dancer->pasega;
     if (current == 0 || FAsegaGone(current)) {
         SetXfKind(dancer, dancer->pxfLinear, XF_KIND_IDLE);
@@ -30,20 +30,20 @@ void UpdateDancer(DANCER *dancer, float dt)
         PlayDancerAnim(dancer, dancer->pasegIdle, 8);
     }
     int mode = RHYTHM_IDLE;
-    if (B_002DE570)
-        mode = B_002DE570->mode;
+    if (g_prhythm)
+        mode = g_prhythm->mode;
     switch (mode) {
     case RHYTHM_IDLE:
         if (dancer->fMove == 0)
             PlayDancerMove(dancer, -1, -1, 0);
         break;
     case RHYTHM_JUDGING:
-        JudgeRhythmPress(B_002DE570, dancer);
+        JudgeRhythmPress(g_prhythm, dancer);
         break;
     }
     ASEGA *animation = dancer->pasega;
     if (animation) {
-        QW velocity = func_00204E38(dancer, animation, animation->tLocal);
+        QW velocity = VelLoFromAsega(animation->tLocal, dancer, animation);
         VECTORQUAD scale;
         scale.q = VectorFromFloat(-1.0f);
         dancer->velGoal = VectorScaleX(velocity, scale.q);

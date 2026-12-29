@@ -1,28 +1,27 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "slotheaps.h"
 #include "splicesizes.h"
 #include "types.h"
 #include "gcnode.h"
 #include "sw.h"
 typedef GCNODE<FRAME_SIZE> FRAMENODE;
 extern "C" {
-extern FRAMENODE *B_002DD2A0;
-extern FRAMENODE *B_002DD2A8;
-extern FRAMENODE *B_004520E8[];
-extern SLOTHEAP B_004520F8;
+extern FRAMENODE *g_pframeFirst;
+extern FRAMENODE *g_pframeMark;
+extern FRAMENODE *g_apchunkFrame[];
 extern unsigned g_2dd598[];
 void UnlinkFrameNode(FRAMENODE *);
-void FreeSlotheapPv(SLOTHEAP *, void *);
 }
 
 static inline FRAMENODE *FrameNodeFromLink(unsigned index, unsigned pool) {
     if (index == 0 && pool == 0)
         return 0;
-    return B_004520E8[pool] + index;
+    return g_apchunkFrame[pool] + index;
 }
 
 extern "C" void SweepFrames(void) {
     FRAMENODE *pnode;
-    for (pnode = B_002DD2A0; pnode != B_002DD2A8;) {
+    for (pnode = g_pframeFirst; pnode != g_pframeMark;) {
         if (pnode->links.gen != g_2dd598[0])
             pnode->links.gen = g_2dd598[0];
         FRAMENODE *pnodeNext = FrameNodeFromLink(pnode->links.nextIndex, pnode->links.nextChunk);
@@ -34,7 +33,7 @@ extern "C" void SweepFrames(void) {
         pnode = pnodeNext;
         if (pnodeDead->links.gen != g_2dd598[0]) {
             UnlinkFrameNode(pnodeDead);
-            FreeSlotheapPv(&B_004520F8, pnodeDead);
+            FreeSlotheapPv(&g_slotheapFrame, pnodeDead);
         }
     }
 }

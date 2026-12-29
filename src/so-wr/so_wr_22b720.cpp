@@ -1,18 +1,21 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // WR, the water-ripple object: warps (circle waves and noise-driven bends) that move the vertices of the objects bound to it.
 // Retail 0X22B720-0X22C818: one source file, its end from the constructor list (config/us/whole_files.tsv).
-#include "splicesizes.h"
+#include "nodeheaps.h"
 #include "types.h"
 #include "clock.h"
 #include "lo.h"
 #include "grfentry.h"
 #include "sly2.h"
+#include "sl.h"
 #include "include_asm.h"
 #include "xf.h"
 #include "matrix3q.h"
 #include "vu0inline.h"
 #include "clq.h"
 #include "ps2inline.h"
+#include "lm.h"
+#include "vectorops.h"
 
 #define STATIC_INIT_PRIORITY 0xFFFF // the priority of a static constructor that names none
 #define TURN 6.2831855f // radians
@@ -40,7 +43,7 @@ enum WeightKind {
 };
 
 /* a circle warp: a wave that moves vertices around an ellipse as it passes along pos */
-struct WARP {
+struct CIRCLEWARP {
     /* 0x00 */ s32 kind; /* WarpKind */
     /* 0x04 */ s32 id;
     u8 unknown_0x8[8];
@@ -79,23 +82,23 @@ struct WR : LO {
     /* 0x58 */ s32 idNext;     /* AddWrCircleWarp hands out ids from it; AddWrBendWarp counts it up the same way */
     /* 0x5C */ s32 idPending;  /* the circle warp whose state vectors have two words free, -1 for none */
     union {
-        WARP awarp[8];             /* AddWrCircleWarp */
+        CIRCLEWARP awarp[8];             /* AddWrCircleWarp */
         BENDWARP abendwarp[8];     /* AddWrBendWarp */
     };
     /* 0x6E0 */ s32 iwreCur; /* InitOscillator sets -1; AddWrCircleWarp, AddWrBendWarp step it; PwreGetWrCur indexes with it */
     u8 unknown_0x6E4[0xC];
     /* 0x6F0 */ MATRIX4 amatDpos[4]; /* UpdateWrMatrixes: the warps' position and texture rows */
     /* 0x7F0 */ MATRIX4 amatDuv[4];
-    /* 0x8F0 */ u8 list[0xC];        /* InitOscillator starts it with InitSl; AttachPartToOscillator appends */
+    /* 0x8F0 */ SL list;             /* InitOscillator starts it with InitSl; AttachPartToOscillator appends */
     /* 0x8FC */ s32 fValuesChanged;  /* PwreGetWrCur sets it on a write access */
     u8 unknown_0x900[0x90];
 };
 
 extern "C" void InitLo(LO *);
 
-extern "C" void InitSl(u8 *, s32);
+extern "C" void InitSl(SL *psl, s32 ibSle);
 
-extern "C" void func_001A6CA8(WR *, s32);
+extern "C" void SetAloFreezeMode(LO *plo, int freezeMode);
 
 // Initializes a WR.
 extern "C" void InitOscillator(WR *wr) {
@@ -103,8 +106,8 @@ extern "C" void InitOscillator(WR *wr) {
     wr->idPending = NO_PENDING_WARP;
     wr->iwreCur = -1;
     wr->updateTime = -1.0f;
-    InitSl(wr->list, WRBG_NEXT_OFFSET);
-    func_001A6CA8(wr, 1);
+    InitSl(&wr->list, WRBG_NEXT_OFFSET);
+    SetAloFreezeMode(wr, 1);
     s32 flags = (s32)wr->grfSw;
     if ((flags ^ 1) & 1) {
         wr->pgrfentry->grf |= WR_FLAG_SET;
@@ -113,14 +116,14 @@ extern "C" void InitOscillator(WR *wr) {
     wr->grfSw = (u32)(flags | WR_FLAG_SET);
 }
 
-struct SL { u8 unknown_0x0[0xC]; void *owner; };
+struct OSCILLATORPART { u8 unknown_0x0[0xC]; void *owner; };
 
 extern "C" void AppendSlEntry(SL *psl, void *pv);
 
 // Binds a bend group to the WR.
-void AttachPartToOscillator(WR *wr, SL *entry)
+extern "C" void AttachPartToOscillator(WR *wr, OSCILLATORPART *entry)
 {
-    AppendSlEntry((SL *)wr->list, entry);
+    AppendSlEntry(&wr->list, entry);
     entry->owner = wr;
 }
 
@@ -131,13 +134,13 @@ struct WRGLOB {
     /* 0x8 */ MATRIX4 *pdmat;
 };
 
-union VU_VECTOR { QW q; float v[4]; };
+union QWFLOATS { QW q; float v[4]; };
 
 /* a run of vertices of a bend group: their rest positions and, per warp id, the state vector of each */
 struct WRBSG {
     /* 0x0 */ s32 cpos;
     /* 0x4 */ QW *apos;
-    /* 0x8 */ VU_VECTOR *aavecState[4];
+    /* 0x8 */ QWFLOATS *aavecState[4];
     /* 0x18 */ WRBSG *pwrbsgNext;
 };
 
@@ -190,37 +193,16 @@ static inline void SetIdentity(MATRIX4 *pmat)
     pmat->mat[0][0] = 1.0f;
 }
 
-static inline float GEvaluateClq(CLQ *pclq, float g)
-{
-    return pclq->g0 + g * (pclq->g1 + g * pclq->g2);
-}
-
-static inline float GLimitLm(LM *plm, float g)
-{
-    float gMin = plm->gMin;
-    float gMax = plm->gMax;
-    if (g < gMin)
-        return gMin;
-    if (gMax < g)
-        return gMax;
-    return g;
-}
-
 static inline float LengthVector(QW v)
 {
     return LaneX(SqrtX(SquaredLength(v)));
-}
-
-static inline QW NormalizeVector(QW v)
-{
-    return ScaleByReciprocalX(v, SqrtX(DotProduct(v, v)));
 }
 
 // Computes what each warp needs to know of each vertex, in the vertex's state vectors: its weight times the cosine and sine of its
 // phase in a circle wave, or its weighted offset from the point a bend turns about.
 void UpdateWrStateVectors(WR *wr)
 {
-    for (WRBG *group = *(WRBG **)wr->list; group != 0; group = group->pwrbgNext) {
+    for (WRBG *group = (WRBG *)wr->list.pvFirst; group != 0; group = group->pwrbgNext) {
         MATRIX4 mat;
         CLQ clq;
         LM lm;
@@ -263,7 +245,7 @@ void UpdateWrStateVectors(WR *wr)
             QW *position;
             float *weight;
             for (position = positions, weight = weights; position < positionsEnd; position++, weight++) {
-                VU_VECTOR pos;
+                QWFLOATS pos;
                 float g;
                 pos.q = TransformPoint(*position, mat.row[0], mat.row[1], mat.row[2], mat.row[3]);
                 switch (group->weighting) {
@@ -296,7 +278,7 @@ void UpdateWrStateVectors(WR *wr)
                     g = pos.v[2];
                     break;
                 }
-                *weight = GLimitLm(&lm, GEvaluateClq(&clq, g));
+                *weight = GLimitToLm(&lm, GEvaluateClq(&clq, g));
             }
             MATRIX4 matWorld;
             matWorld = group->pglob->pxf->matWorld;
@@ -304,10 +286,10 @@ void UpdateWrStateVectors(WR *wr)
                 matWorld = matWorld * *group->pglob->pdmat;
             QW bendWorldPosition = ConvertAloPos(group->plo, 0, bendPosition);
             for (int warpIndex = 0; warpIndex < wr->cwre; warpIndex++) {
-                WARP *warp = &wr->awarp[warpIndex];
-                VU_VECTOR *stateVector = run->aavecState[warp->id];
+                CIRCLEWARP *warp = &wr->awarp[warpIndex];
+                QWFLOATS *stateVector = run->aavecState[warp->id];
                 for (position = positions, weight = weights; position < positionsEnd; position++, stateVector++, weight++) {
-                    VU_VECTOR pos;
+                    QWFLOATS pos;
                     QW vertexPosition = TransformPoint(*position, matWorld.row[0], matWorld.row[1], matWorld.row[2], matWorld.row[3]);
                     pos.q = VectorCopy(vertexPosition);
                     int stateWord; // the next word of the vertex's state vector to fill
@@ -315,7 +297,7 @@ void UpdateWrStateVectors(WR *wr)
                     case WARP_KIND_CIRCLE: {
                         float sine, cosine;
                         stateWord = warp->state;
-                        float distanceAlong = LaneX(DotProduct(pos.q, NormalizeVector(warp->pos)));
+                        float distanceAlong = LaneX(DotProduct(pos.q, Normalize(warp->pos)));
                         float radiansPerUnit = warp->frequency * TURN;
                         float rad = distanceAlong * radiansPerUnit;
                         ComputeSinCos(RadNormalize__Ff(rad), &sine, &cosine);
@@ -324,7 +306,7 @@ void UpdateWrStateVectors(WR *wr)
                         break;
                     }
                     case WARP_KIND_BEND: {
-                        VU_VECTOR dpos;
+                        QWFLOATS dpos;
                         dpos.q = VectorSub(vertexPosition, bendWorldPosition);
                         stateWord = 0;
                         stateVector->v[stateWord++] = *weight * dpos.v[0];
@@ -398,10 +380,6 @@ float GFromOnz(ONZ *noise)
     return noise->low + fraction * (noise->high - noise->low);
 }
 
-/* WR under the name the symbols of UpdateWrMatrixes and UpdateWrStateVectors carry */
-struct WR_22C028 : WR {
-};
-
 /* a rotation read back by its floats */
 union MATRIX4ROWS { MATRIX3Q rows; f32 mat[3][4]; };
 
@@ -413,7 +391,7 @@ extern "C" void ComputeSinCos(float rad, float *pgSin, float *pgCos);
 
 extern "C" MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
 
-void UpdateWrStateVectors(WR_22C028 *);
+void UpdateWrStateVectors(WR *);
 
 float GFromOnz(ONZ *);
 
@@ -447,7 +425,7 @@ static inline void SetMatrixRowXy(MATRIX4 *pmat, int row, const VECTOR &vec)
 }
 
 /* the circle warp's two rows: its axes turned by the angle, and by a quarter turn more */
-static inline void SetCircleRows(WARP *warp, MATRIX4 *positionRows, MATRIX4 *textureRows, float cosine, float sine)
+static inline void SetCircleRows(CIRCLEWARP *warp, MATRIX4 *positionRows, MATRIX4 *textureRows, float cosine, float sine)
 {
     VECTOR dpos;
     VECTOR duv;
@@ -463,7 +441,7 @@ static inline void SetCircleRows(WARP *warp, MATRIX4 *positionRows, MATRIX4 *tex
 }
 
 // Once per clock tick: turns the warps into the matrix rows that, times a vertex's state vector, give its offset.
-void UpdateWrMatrixes(WR_22C028 *wr)
+void UpdateWrMatrixes(WR *wr)
 {
     UpdateLo(wr);
     if (g_2dded0.t == wr->updateTime)
@@ -471,7 +449,7 @@ void UpdateWrMatrixes(WR_22C028 *wr)
     if (wr->fValuesChanged)
         UpdateWrStateVectors(wr);
     for (int warpIndex = 0; warpIndex < wr->cwre; warpIndex++) {
-        WARP *warp = &wr->awarp[warpIndex];
+        CIRCLEWARP *warp = &wr->awarp[warpIndex];
         MATRIX4 *positionRows = &wr->amatDpos[warp->id];
         MATRIX4 *textureRows = &wr->amatDuv[warp->id];
         switch (warp->kind) {
@@ -512,7 +490,7 @@ extern "C" QW g_2a2da0;
 // Adds a circle warp. Two of them share one state vector: the second takes the id the first left pending.
 extern "C" void AddOscillatorWave(WR *wr)
 {
-    WARP *warp = &wr->awarp[wr->cwre++];
+    CIRCLEWARP *warp = &wr->awarp[wr->cwre++];
     wr->iwreCur += 1;
     warp->kind = WARP_KIND_CIRCLE;
     warp->pos = g_2a2da0;
@@ -560,22 +538,22 @@ void *PwreGetWrCur(WR *wr, ENSK access, WREK kind)
 
 extern "C" void* PwreGetWrCur_22C4D8(void* wr, int access, int kind);
 
-void* GetCurrentOscillatorWave(void* wr, int access)
+extern "C" void* GetCurrentOscillatorWave(void* wr, int access)
 {
     return PwreGetWrCur_22C4D8(wr, access, WREK_CIRCLE);
 }
 
 extern "C" void *PwreGetWrCur__FP2WR4ENSK4WREK_22C4F8(void* wr, int access, int kind);
 
-void* GetCurrentOscillatorWobble(void* wr, int access)
+extern "C" void* GetCurrentOscillatorWobble(void* wr, int access)
 {
     return PwreGetWrCur__FP2WR4ENSK4WREK_22C4F8(wr, access, WREK_BEND);
 }
 
-extern "C" WARP *GetCurrentOscillatorWave_22C518(WR *, s32);
+extern "C" CIRCLEWARP *GetCurrentOscillatorWave_22C518(WR *, s32);
 
 extern "C" void SetOscillatorWavelength(WR *wr, f32 wavelength) {
-    WARP *warp = GetCurrentOscillatorWave_22C518(wr, ENSK_Set);
+    CIRCLEWARP *warp = GetCurrentOscillatorWave_22C518(wr, ENSK_Set);
 
     if (wavelength == 0.0f) {
         warp->frequency = 0.0f;
@@ -584,7 +562,7 @@ extern "C" void SetOscillatorWavelength(WR *wr, f32 wavelength) {
     }
 }
 
-extern "C" WARP *GetCurrentOscillatorWave_22C570(WR *, int);
+extern "C" CIRCLEWARP *GetCurrentOscillatorWave_22C570(WR *, int);
 
 extern "C" f32 GetOscillatorWavelength(WR *wr, f32 *) {
     f32 frequency = GetCurrentOscillatorWave_22C570(wr, ENSK_Set)->frequency;
@@ -626,42 +604,10 @@ extern "C" void AddWrSwivelNoise(WR *wr, f32 amplitude, f32 frequency, f32 phase
 }
 
 extern "C" {
-struct SLOTHEAP;
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
-extern s32 B_002DD2E0;
-extern s32 B_002DD2E4;
-extern s32 B_002DD2E8;
-extern s32 B_002DD2EC;
-extern s32 B_002DD2F0;
-extern s32 B_002DD2F4;
-extern struct SLOTHEAP B_004520A8;
-extern struct SLOTHEAP B_004520D0;
-extern struct SLOTHEAP B_004520F8;
-extern struct SLOTHEAP B_00452120;
-extern struct SLOTHEAP B_00452148;
-extern struct SLOTHEAP B_00452170;
-
 // The static initializer: counts this module in as a user of each script node heap; the first user creates the heap.
 void wr__static_initialization_and_destruction_0(s32 initialize, s32 priority) {
     if ((priority == STATIC_INIT_PRIORITY) && (initialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
-        }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
-        }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
-        }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
-        }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
-        }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
-        }
+        UseNodeSlotheaps();
     }
 }
 }

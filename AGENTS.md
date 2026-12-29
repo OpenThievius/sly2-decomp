@@ -13,7 +13,7 @@ executable only; `make pal` (the end of `make land`) then says whether the same 
 | Path | Holds |
 | :--- | :--- |
 | `src/` | matched C++, one unit per module, published by `make src`; whole files (`config/us/whole_files.tsv`) hold their functions in place |
-| `nonmatching/` | best compiling source of every unmatched function, scores in `MANIFEST.tsv` |
+| `nonmatching/` | best compiling source of each function still unmatched (in US, only permanent blockers), scores in `MANIFEST.tsv` |
 | `include/` | shared headers for the matched code |
 | `config/` | splat config, symbols, per-address compiler and flag lists; `config/matching/` the function status and levers; `config/eu/` PAL |
 | `scripts/` | tools: `matching/`, `build/`, `names/`, `ghidra/` (`make help` lists the targets) |
@@ -112,7 +112,7 @@ Reservations live in the pinned *Contributor coordination* issue, a noticeboard 
 
 ## Which model does what
 
-Sort with `python3 scripts/list_functions.py --status asm --sort size`. **Haiku** up to 400 bytes, many workers at once. **Sonnet** 401 to
+Sort with `python3 scripts/list_functions.py --status asm --sort size` (nothing is open in US today). **Haiku** up to 400 bytes, many workers at once. **Sonnet** 401 to
 1,000 bytes, Haiku's give-ups and near misses (one function per worker, the earlier attempt and its diff as the start). **Opus** over 1,000
 bytes, complex functions, and leading (landing, full build, reports). Workers stop at the bound, write only in their own scratch folder, never
 share a function (contiguous ones go to one worker), and never edit `src/`; only the lead lands. Every brief states these rules and the bound
@@ -141,9 +141,12 @@ share a function (contiguous ones go to one worker), and never edit `src/`; only
 - **The branch is `main`.** Its history is never rewritten or force-pushed. Stage files by name; hooks run on every commit (`--no-verify`
   only with the maintainer's say-so).
 - **Run `make` with `PROGRESS=0`**: progress lines are for a person at a terminal.
-- **Before committing:** `make check` passes. After matching work also `make elf`, `make objdiff` and `make readme` (or `make land`, which runs
-  them and `make pal`), and commit `progress/`, `config/eu/` and the README table with the work (CI cannot rebuild them). A function that
-  stops reproducing PAL is a finding, not a blocker: say so in the commit body.
+- **Verify each change with `make verify`** (seconds for most changes; [docs/contributing/verifying.md](docs/contributing/verifying.md)). It
+  proves that US and PAL objects are unchanged against `HEAD`, and exits non-zero on anything it cannot judge. **Before committing**,
+  `make check` passes. **Once before a push**, run `make elf`, `make objdiff`, `make pal` and `make readme`, commit `progress/`, `config/eu/`
+  and the README table (CI cannot rebuild them), then `make verify-prime`. After matching work, or when `make verify` refuses (build
+  tooling, linker inputs, new or removed units), run them before committing (`make land` does). A function that stops reproducing PAL is a
+  finding, not a blocker: say so in the commit body.
 
 ## Commits
 

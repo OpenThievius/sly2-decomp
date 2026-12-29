@@ -34,7 +34,7 @@ extern "C" {
 CRef RefEval(CPair *, CFrame *);
 CRef RefEvalProcBody(CProc *, CFrame *);
 CRef CFrame_RefAddBinding(CFrame *, int, CRef *);
-extern BIFENTRY D_002BBB90[];
+extern BIFENTRY g_arefopEntry[];
 }
 
 extern "C" CRef RefEvalApply(CPair *ppair, CFrame *pframe)
@@ -48,7 +48,7 @@ extern "C" CRef RefEvalApply(CPair *ppair, CFrame *pframe)
     int crefReq;
     int fVarArg;
     if (refFunction.m_tagk == TAGK_Bifk) {
-        pentry = &D_002BBB90[refFunction.m_tag.m_bifk];
+        pentry = &g_arefopEntry[refFunction.m_tag.m_bifk];
         crefReq = pentry->crefReq;
         fVarArg = pentry->fVarArg;
     } else if (refFunction.m_tagk == TAGK_Method) {

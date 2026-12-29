@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* PAUSEMENU: the pause menu object (retail's B_003D9ED0): a BASIC (the controller at 0x10) with a stack of pages. Shared by the module's matched sources
-   (src/smartguard-ac). C++ only. Names are ours, from what PauseMenu_* and func_001AF390 do. Page n of the stack lives at 0x28 + 0x1C * n; a push
-   increments depth, a pop decrements it. A page's blot is a BLOT (blot.h): PauseMenu_SetState selects its labels through the blot's select slot and
-   PauseMenu_Update hides it through the hide slot, as virtuals. */
+/* PAUSEMENU: the pause menu object (g_pausemenu): a BASIC (the controller at 0x10) with a stack of pages. Shared by the
+   module's sources (src/smartguard-ac). C++ only. Names are ours, from what PauseMenu_* and PauseMenu_PushPage do. Page n of the
+   stack lives at 0x28 + 0x1C * n; a push increments depth, a pop decrements it. A page's blot is a BLOT (blot.h):
+   PauseMenu_SetState selects its labels through the blot's select slot and PauseMenu_Update hides it through the hide slot, as
+   virtuals. */
 #ifndef SLY2_PAUSEMENU_H
 #define SLY2_PAUSEMENU_H
 #include "types.h"
@@ -52,23 +53,23 @@ enum PAUSESTATE {
     PAUSESTATE_AdjustBegin = 11
 };
 
-/* the slot pages, by the id of the title's text (func_001B0078) */
+/* the slot pages, by the id of the title's text (PauseMenu_SlotPage) */
 enum SLOTPAGE {
     SLOTPAGE_Save = 0x19,
     SLOTPAGE_NewGame = 0x1E,
     SLOTPAGE_Load = 0x1F
 };
 
-/* one 0x20-byte menu item: PauseMenu_Update (pfnUpdate, pfnActivate, grf), PauseMenu_Push and func_001AF390 (pfnEnter),
+/* one 0x20-byte menu item: PauseMenu_Update (pfnUpdate, pfnActivate, grf), PauseMenu_Push and PauseMenu_PushPage (pfnEnter),
    OpenPauseMenu (kind, grf) */
 struct PAUSEITEM {
     s32 kind;
     PFNPAUSEITEM pfnActivate;
-    s32 citemSub;          /* func_001B06D8: the sub-page's item count */
-    PAUSEITEM *aitemSub;   /* func_001B06D8: the sub-page's items */
+    s32 citemSub;          /* OpenSubPage: the sub-page's item count */
+    PAUSEITEM *aitemSub;   /* OpenSubPage: the sub-page's items */
     PFNPAUSEITEM pfnUpdate;
     PFNPAUSEITEM pfnEnter;
-    PAUSELABELS *plabelsSub; /* 0x18: func_001B0688 passes it to PauseMenu_Push as the sub-page's labels (the push's last argument,
+    PAUSELABELS *plabelsSub; /* 0x18: OpenSubMenu passes it to PauseMenu_Push as the sub-page's labels (the push's last argument,
                                 PAUSELABELS * in PauseMenu_Push's own signature); one reader on a certain struct */
     u32 grf; /* PAUSEITEMF_* */
 };
@@ -89,7 +90,7 @@ struct PAUSEPAGE {
     s32 citem;            /* PauseMenu_Push, PauseMenu_Update */
     PAUSEITEM *aitem;     /* PauseMenu_Push, PauseMenu_Update */
     BLOT *pblot;          /* the page's blot */
-    s32 fSub;             /* PauseMenu_Update: nonzero pops through func_001AF490 */
+    s32 fSub;             /* PauseMenu_Update: nonzero pops through PauseMenu_PopPage */
     u8 unknown_0x10[0x4];
     s32 iitemCur;         /* PauseMenu_SetState, PauseMenu_Update */
     PAUSELABELS *plabels; /* PauseMenu_Push stores its last argument here */
@@ -121,8 +122,8 @@ SLY2_OFFSET_CHECK(PAUSEMENU, state, 0x1E8);
 /* Functions that several sources call. */
 extern "C" {
 void PauseMenu_Pop(PAUSEMENU *pmenu);
-void func_001AF490(PAUSEMENU *pmenu);
-s32 func_001B0108(PAUSEMENU *pmenu);
+void PauseMenu_PopPage(PAUSEMENU *pmenu);
+s32 FPauseMenuOnSlotPage(PAUSEMENU *pmenu);
 }
 #endif
 

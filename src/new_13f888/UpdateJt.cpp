@@ -10,9 +10,10 @@ struct STEP;
 void UpdateStep(STEP *pstep);
 void UpdateJtGadgets(JT *pjt);
 s32 FButtonPressedWithin(struct JOY *pjoy, u32 grfbtn, f32 dt);
-void func_00140338(JT *pjt);
-void func_00144640(void *pvVjoy);
-int func_001449C8(void *pvVjoy);
+void ShowJtEpisodeBlots(JT *pjt);
+struct JTVJOY;
+void UpdateJtVjoyWarp(JTVJOY *self);
+s32 FJtVjoyWarping(JTVJOY *self);
 struct SEQNODE;
 void UpdateSeqnodeVjoy(SEQNODE *pseqnode, JOY *pvjoy);
 void UpdateJtFocus(JT *pjt);
@@ -28,20 +29,20 @@ void ClearPadPressedBits(JOY *pjoyGlobal, int grfbtn);
 struct GADGETMENU;
 void GadgetMenu_Open(GADGETMENU *menu);
 extern char B_002DE2E0;
-extern JOY B_002DFC00;
-extern char B_003DA0F0;
+extern JOY g_joy;
+extern char g_gadgetmenu;
 }
 
-void UpdateJt(JT *pjt, float dt)
+extern "C" void UpdateJt(JT *pjt, float dt)
 {
     UpdateStep((STEP *)pjt);
     UpdateJtGadgets(pjt);
     if (FButtonPressedWithin(pjt->pjoy, 0x200, 0.0f))
-        func_00140338(pjt);
+        ShowJtEpisodeBlots(pjt);
     if (pjt->zapState == -1) {
         void *pvVjoy = pjt->PvVjoy();
-        func_00144640(pvVjoy);
-        if (!func_001449C8(pvVjoy)) {
+        UpdateJtVjoyWarp((JTVJOY *)pvVjoy);
+        if (!FJtVjoyWarping((JTVJOY *)pvVjoy)) {
             GOALSTACK *pgoalstack = pjt->pgoalstack();
             int cgoal = pgoalstack->count;
             if (cgoal > 0) {
@@ -63,11 +64,11 @@ void UpdateJt(JT *pjt, float dt)
     if (!FActiveCplcy(&B_002DE2E0)) {
         JOY *pjoy = pjt->pjoy;
         if (pjoy->vjoym == 1 && GrfbtnVjoyPressedWithin(pjoy, 0x100, 0.0f)
-            && (B_002DFC00.grfbtnLatest & (JOYBTN_Select | JOYBTN_R1)) == JOYBTN_Select) {
-            ClearPadPressedBits(&B_002DFC00, 0x100);
-            GadgetMenu_Open((GADGETMENU *)&B_003DA0F0);
+            && (g_joy.grfbtnLatest & (JOYBTN_Select | JOYBTN_R1)) == JOYBTN_Select) {
+            ClearPadPressedBits(&g_joy, 0x100);
+            GadgetMenu_Open((GADGETMENU *)&g_gadgetmenu);
         }
     }
-    if (!func_001449C8(pjt->PvVjoy()))
+    if (!FJtVjoyWarping((JTVJOY *)pjt->PvVjoy()))
         GoalStack_Update(pjt->pgoalstack());
 }

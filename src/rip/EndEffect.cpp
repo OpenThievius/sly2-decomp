@@ -2,6 +2,6 @@
 #include "rip.h"
 
 /* Ends an effect that is inside its target. */
-void EndEffect(RIP *effect, int insideTarget) {
+extern "C" void EndEffect(RIP *effect, int insideTarget) {
     if (insideTarget) RemoveRip(effect);
 }

@@ -7,22 +7,25 @@
 #include "joy.h"
 #include "memcard.h"
 #include "stackframe.h"
-struct CBinaryAsyncStream { char bytes[0x30]; };
+#include "binarystream.h"
+void UpdateSave(SAVE *save);
 extern "C" {
-int OpenSectorStreamRange(CBinaryAsyncStream *, CFileLocation *);
+struct LOCATION;
+int OpenSectorStreamRange(CBinaryAsyncStream *stream, LOCATION *location);
 void CMpeg_Start(CMpeg *, CBinaryAsyncStream *);
 void Close__18CBinaryAsyncStream(CBinaryAsyncStream *);
-int FJoyButtonPressed(JOY *, int, int);
+int FJoyButtonPressed(JOY *, int);
 void *AllocateZeroedBackMemory(ALLOCREQ *);
 void UpdateCd__Fv();
 void UpdateJoy__FP3JOY(JOY *);
-void UpdateSave__FP4SAVE(SAVE *);
+
 CBinaryAsyncStream *__18CBinaryAsyncStreamPv(CBinaryAsyncStream *, int, void *);
 void DestroyStreamReader(void *stream, s32 destructorFlags);
-int sceMpegIsEnd(void *);
-extern JOY B_002DFC00;
-extern SAVE B_002E65E0;
-extern int B_002F68F8;    /* set once RO_002A39A8 has played */
+struct MPEGHANDLE;
+s32 sceMpegIsEnd(MPEGHANDLE *handle);
+extern JOY g_joy;
+extern SAVE g_save;
+extern int g_fMpegSkipUnlocked;    /* set once RO_002A39A8 has played */
 extern int D_002C0268;    /* set: every movie can be skipped */
 extern MOVIE RO_002A3968;
 extern MOVIE RO_002A39A8;
@@ -71,25 +74,25 @@ extern "C" void Execute__5CMpeg(CMpeg *mpeg, MOVIE *movie)
         location.slot = slotScrambled ^ slotKey;
         hasFile = slotScrambled != slotKey;
     }
-    if (hasFile != 0 && OpenSectorStreamRange(&stream, &location) != 0) {
+    if (hasFile != 0 && OpenSectorStreamRange(&stream, (LOCATION *)&location) != 0) {
         CMpeg_Start(mpeg, &stream);
-        while (sceMpegIsEnd(mpeg->sdk) == 0) {
+        while (sceMpegIsEnd((MPEGHANDLE *)mpeg->sdk) == 0) {
             MarkClockTick__FP5CLOCK(&g_2dded0, 1);
-            UpdateJoy__FP3JOY(&B_002DFC00);
-            if (B_002E65E0.pslotCur == 0)
-                UpdateSave__FP4SAVE(&B_002E65E0);
+            UpdateJoy__FP3JOY(&g_joy);
+            if (g_save.pslotCur == 0)
+                UpdateSave(&g_save);
             int skippable = 0;
 #ifdef VERSION_EU
             if (SameMovie(movie, &RO_002A39A8) != 0)
 #else
             if (SameMovie(movie, &RO_002A3968) != 0 || SameMovie(movie, &RO_002A39A8) != 0)
 #endif
-                skippable = B_002F68F8 != 0;
+                skippable = g_fMpegSkipUnlocked != 0;
             if (D_002C0268 != 0)
                 skippable = 1;
             if (skippable != 0) {
                 int pressed = 0;
-                if (FJoyButtonPressed(&B_002DFC00, MOVIE_SKIP_BUTTONS, skippable) != 0)
+                if (FJoyButtonPressed(&g_joy, MOVIE_SKIP_BUTTONS) != 0)
                     pressed = 1;
                 if (pressed != 0) {
                     mpeg->fSkippable = 0;
@@ -101,7 +104,7 @@ extern "C" void Execute__5CMpeg(CMpeg *mpeg, MOVIE *movie)
             mpeg->Update();
         }
         if (SameMovie(movie, &RO_002A39A8) != 0)
-            B_002F68F8 = 1;
+            g_fMpegSkipUnlocked = 1;
         mpeg->Finish();
         Close__18CBinaryAsyncStream(&stream);
     }

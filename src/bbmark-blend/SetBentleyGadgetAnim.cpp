@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "bentley.h"
-extern "C" void RetractSmaRef(void *);
+extern "C" void RetractSmaRef(struct SMA **ppsma);
 extern "C" void ApplyAsegToHandle(void *, void *, int, void *, float, float);
 
 static inline void ClearVectorXyz(VECTOR *pv)
@@ -33,7 +33,7 @@ void SetBentleyGadgetAnim(BENTLEY *pbentley, int gadgets)
         grfapl = 9;
         break;
     }
-    RetractSmaRef(&pbentley->field_0x1034);
+    RetractSmaRef((struct SMA **)&pbentley->field_0x1034);
     ApplyAsegToHandle(paseg, pbentley, grfapl, &pbentley->field_0x1030, 0.0f, 1.0f);
     pbentley->Slot90();
 }

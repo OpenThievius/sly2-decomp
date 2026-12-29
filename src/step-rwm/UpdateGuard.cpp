@@ -10,16 +10,16 @@ extern "C" void UpdateGuardSensor(STEPGUARD *);
 struct ANIMREF;
 extern "C" int FDoneAnimref(ANIMREF *ref);
 struct AIMSTATE;
-extern "C" void func_0020AB68(STEPGUARD *pguard, AIMSTATE *paimstate, int lookFrom, QW vecLook);
-extern "C" void func_0020ACC0(STEPGUARD *);
+extern "C" void SetGuardAimState(STEPGUARD *pguard, AIMSTATE *paimstate, int lookFrom, QW vecLook);
+extern "C" void UpdateGuardAimLook(STEPGUARD *);
 extern "C" void UpdateFallCheck(FALLCHECK *);
 extern "C" void UpdateGuardDamage(GUARDDAMAGE *);
-extern "C" void func_002097E0(GUARDHEADING *);
-extern "C" int FAsegaGone(ASEGA *);
+extern "C" void UpdateGuardHeadingGoal(GUARDHEADING *);
+extern "C" s32 FAsegaGone(ASEGA *asega);
 extern "C" void ReleaseAsegaHandle(ASEGA **);
 extern "C" QW g_2a2dd0;
 
-void UpdateGuard(STEPGUARD *pguard)
+extern "C" void UpdateGuard(STEPGUARD *pguard)
 {
     UpdateStep(pguard);
     if (((pguard->grfo >> 60) & 1) == 0 || pguard->mode == 0xE)
@@ -27,15 +27,15 @@ void UpdateGuard(STEPGUARD *pguard)
     UpdateGuardModeTimeout(pguard);
     UpdateGuardSensor(pguard);
     if (pguard->paimstate != 0 && FDoneAnimref(pguard->paimstate->panimref))
-        func_0020AB68(pguard, 0, 0, g_2a2dd0);
+        SetGuardAimState(pguard, 0, 0, g_2a2dd0);
     if (pguard->pact != 0)
-        func_0020ACC0(pguard);
+        UpdateGuardAimLook(pguard);
     if (pguard->fActionDone != 0)
-        func_001F1CF8(pguard);
+        StartGuardQueuedPrize(pguard);
     UpdateFallCheck(pguard->pfallcheck);
     UpdateGuardDamage(pguard->pdamage);
     GoalStack_Update(pguard->pgoalstack());
-    func_002097E0(&pguard->heading);
+    UpdateGuardHeadingGoal(&pguard->heading);
     if (pguard->pasega != 0 && FAsegaGone(pguard->pasega))
         ReleaseAsegaHandle(&pguard->pasega);
     if (pguard->field_0x4A4 != 0 && pguard->psoSurface != 0)

@@ -1,11 +1,13 @@
 #include "types.h"
 
-char *PchzStringFromId(s32 *, s32);
+
+struct SW;
+char *PchzStringFromId(struct SW *psw, int id);
 char *strcat(char *, const char *);
 char *strcpy(char *, const char *);
-extern s32 B_003DD490;
+extern s32 g_sw;
 
 void GetTriangleHintText(char *text) {
-    strcpy(text, PchzStringFromId(&B_003DD490, 0x40));
+    strcpy(text, PchzStringFromId((struct SW *)&g_sw, 0x40));
     strcat(text, " : &2T&.");
 }

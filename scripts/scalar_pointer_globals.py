@@ -18,10 +18,13 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import tables  # noqa: E402
+
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 OUTPUT = os.path.join(ROOT, 'config', 'us', 'global_views.tsv')
 FIELDS = ['global', 'kind', 'scalar_or_local_sources', 'real_type', 'real_type_sources']
-NAME = r'(?:(?:B|D|RO)_[0-9A-F]{8}|g_[0-9a-f]{6})'
+NAME = r'(?:(?:B|D|RO)_[0-9A-F]{8}|g_[0-9a-f]{6}|' + '|'.join(sorted(tables.renamed_globals(), key=len, reverse=True)) + r')'
 DECLARATION = re.compile(rf'^[ \t]*extern\s+(?:"C"\s+)?(?:const\s+)?(?:struct\s+)?(\w+)\s*(\*+)?\s*({NAME})\s*(\[[^\]]*\])?\s*;', re.M)
 INTEGERS = {'int', 's32', 'u32', 'unsigned', 'long'}
 PLAIN = INTEGERS | {'char', 'float', 'f32', 'u8', 's8', 's16', 'u16', 'short', 'QW', 's64', 'u64'}

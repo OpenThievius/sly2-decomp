@@ -5,7 +5,4 @@
 
 struct GEOM;
 
-extern "C" {
-}
-
 #endif

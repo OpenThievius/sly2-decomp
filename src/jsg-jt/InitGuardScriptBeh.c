@@ -1,10 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "guardscriptbeh.h"
+struct GOAL;
 
-void AddGuardSgs(struct STEPGUARD *pguard, s32 sgs);
-void func_001EEF68(struct GUARDSCRIPTBEH *beh);
+void AddGuardSgs(struct STEPGUARD *pguard, int sgs);
+void Goal_Init(struct GOAL *pgoal);
 
 void InitGuardScriptBeh(struct GUARDSCRIPTBEH *beh) {
-    func_001EEF68(beh);
+    Goal_Init((struct GOAL *)beh);
     AddGuardSgs(beh->pguard, 0x21);
 }

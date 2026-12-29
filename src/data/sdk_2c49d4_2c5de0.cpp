@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Retail .data 0X2C5DE0-0X2C67A4 (piece data/sdk_2c49d4), one global per Splat label: written by scripts/build/make_data_files.py,
 // listed in config/us/data_files.tsv (link_image.py links it at its address and checks the bytes).
-// Typed by hand (make_data_files.py keeps this file): D_002C6710, the DMA channel table, is typed from the code that reads it.
+// Typed by hand (make_data_files.py keeps this file): g_apdmachanRegisters, the DMA channel table, is typed from the code that reads it.
 #include "dmachannel.h"
 
 extern char D_002C8914[];
@@ -55,10 +55,10 @@ unsigned int D_002C6018[32] = {0x7e000, 0x30100000, 0x403f, 0x503f, 0x7e000, 0x3
 void *D_002C6098[8] = {(void *)13, (void *)18, (void *)8, 0, (void *)&D_002C5E28, (void *)&D_002C5EF8, (void *)&D_002C6018, (void *)D_002C8914};
 
 // data-ok: retail's bytes at 0X2C60B8
-void *D_002C60B8 = (void *)__default_terminate;
+void *g_pfnTerminate = (void *)__default_terminate;
 
 // data-ok: retail's bytes at 0X2C60BC
-void *D_002C60BC = (void *)eh_context_initialize;
+void *g_pfnGetEhContext = (void *)eh_context_initialize;
 
 // data-ok: retail's bytes at 0X2C60C0
 void *D_002C60C0[384] = {(void *)16, 0, (void *)0x78010001, (void *)((char *)HandleTumblingEffectImpact + 0x48), (void *)0x1f4009, (void *)28, (void *)24, (void *)__default_terminate, (void *)16, (void *)0x404, (void *)0x4100e00, (void *)4, (void *)0x24005, (void *)28, (void *)56, (void *)__terminate, (void *)36, (void *)0x804, (void *)0x4100e00, (void *)8, (void *)0x24005, (void *)36, (void *)88, (void *)__throw_type_match, (void *)44, (void *)0x404, (void *)0x4200e00, (void *)4, (void *)0x4040490, (void *)0x5000000, (void *)0x240, (void *)12, (void *)128, (void *)__empty, (void *)8, (void *)36, (void *)144, (void *)new_eh_context, (void *)84, (void *)0x404, (void *)0x4200e00, (void *)4, (void *)0x4040490, (void *)0x5000000, (void *)0x240, (void *)28, (void *)184, (void *)__get_eh_context, (void *)36, (void *)0x804, (void *)0x4100e00, (void *)8, (void *)0x24005, (void *)28, (void *)216, (void *)__get_eh_info, (void *)40, (void *)0x804, (void *)0x4100e00, (void *)8, (void *)0x24005, (void *)28, (void *)248, (void *)eh_context_initialize, (void *)40, (void *)0x804, (void *)0x4100e00, (void *)12, (void *)0x24005, (void *)44, (void *)0x118, (void *)eh_context_static, (void *)104, (void *)0x804, (void *)0x4300e00, (void *)8, (void *)0x4024005, (void *)4, (void *)0x8040491, (void *)0x90000000, (void *)6, (void *)28, (void *)0x148, (void *)__get_dynamic_handler_chain, (void *)40, (void *)0x804, (void *)0x4100e00, (void *)8, (void *)0x24005, (void *)184, (void *)0x168, (void *)__sjthrow, (void *)0x178, (void *)0x404, (void *)0xed00e00, (void *)0x804, (void *)0x4109e00, (void *)4, (void *)0x40e4005, (void *)4, (void *)0x4041297, (void *)0x96000000, (void *)0x40414, (void *)0x16950000, (void *)0x404, (void *)0x4189400, (void *)4, (void *)0x4041a93, (void *)0x92000000, (void *)0x4041c, (void *)0x1e910000, (void *)0x404, (void *)0x4209000, (void *)4, (void *)0x40401bf, (void *)0xbe000000, (void *)0x40402, (void *)0x3bd0000, (void *)0x404, (void *)0x404bc00, (void *)4, (void *)0x40405bb, (void *)0xba000000, (void *)0x40406, (void *)0x7b90000, (void *)0x404, (void *)0x408b800, (void *)4, (void *)0x40409b7, (void *)0xb6000000, (void *)0x4040a, (void *)0xbb50000, (void *)0x404, (void *)0x40cb400, (void *)12, (void *)0xed01e0c, (void *)176, (void *)0x224, (void *)func_0023E618, (void *)0x118, (void *)0x804, (void *)0xed00e00, (void *)0x804, (void *)0xe400500, (void *)0x404, (void *)0x4109e00, (void *)4, (void *)0x4041297, (void *)0x96000000, (void *)0x40414, (void *)0x16950000, (void *)0x404, (void *)0x4189400, (void *)4, (void *)0x4041a93, (void *)0x92000000, (void *)0x4041c, (void *)0x1e910000, (void *)0x404, (void *)0x4209000, (void *)4, (void *)0x40401bf, (void *)0xbe000000, (void *)0x40402, (void *)0x3bd0000, (void *)0x404, (void *)0x404bc00, (void *)4, (void *)0x40405bb, (void *)0xba000000, (void *)0x40406, (void *)0x7b90000, (void *)0x404, (void *)0x408b800, (void *)4, (void *)0x40409b7, (void *)0xb6000000, (void *)0x4040a, (void *)0xbb50000, (void *)0x804, (void *)0xcb400, (void *)36, (void *)0x2d8, (void *)func_0023E730, (void *)72, (void *)0x404, (void *)0x4200e00, (void *)4, (void *)0x4040490, (void *)0x5000000, (void *)0x240, (void *)12, (void *)0x300, (void *)__get_eh_table_version, (void *)8, (void *)12, (void *)0x310, (void *)__get_eh_table_language, (void *)8, (void *)12, (void *)0x320, (void *)old_find_exception_handler, (void *)216, (void *)80, (void *)0x330, (void *)find_exception_handler, (void *)0x144, (void *)0x404, (void *)0x1800e00, (void *)0x804, (void *)0x4049600, (void *)4, (void *)0x8040695, (void *)0x94000000, (void *)0x80408, (void *)0xa930000, (void *)0x804, (void *)0x40e9100, (void *)8, (void *)0x4024005, (void *)8, (void *)0x4040c92, (void *)0x90000000, (void *)16, (void *)28, (void *)0x384, (void *)get_reg_addr, (void *)136, (void *)0x404, (void *)0x4100e00, (void *)8, (void *)0x24005, (void *)48, (void *)0x3a4, (void *)copy_reg, (void *)124, (void *)0x404, (void *)0x4400e00, (void *)4, (void *)0x4040691, (void *)0x90000000, (void *)0xc0408, (void *)0x4920000, (void *)0x404, (void *)0x2400500, (void *)44, (void *)0x3d8, (void *)next_stack_level, (void *)140, (void *)0x404, (void *)0x4300e00, (void *)4, (void *)0x8040491, (void *)0x90000000, (void *)0x40406, (void *)0x40050000, (void *)2, (void *)12, (void *)0x408, (void *)__unwinding_cleanup, (void *)8, (void *)92, (void *)0x418, (void *)throw_helper, (void *)0x330, (void *)0x404, (void *)0xda00e00, (void *)0x404, (void *)0x4049e00, (void *)4, (void *)0x8040896, (void *)0x95000000, (void *)0x4040a, (void *)0xc940000, (void *)0x804, (void *)0x40e9300, (void *)8, (void *)0x8041490, (void *)0x5000000, (void *)0x8040240, (void *)0x97000000, (void *)0x40406, (void *)0x10920000, (void *)0x404, (void *)((char *)proc__static_initialization_and_destruction_0 + 0xB0), (void *)184, (void *)0x478, (void *)__throw, (void *)0x1dc, (void *)0x404, (void *)0xdf00e00, (void *)0x804, (void *)0x4109e00, (void *)4, (void *)0x40e4005, (void *)4, (void *)0x4041297, (void *)0x96000000, (void *)0x40414, (void *)0x16950000, (void *)0x404, (void *)0x4189400, (void *)4, (void *)0x4041a93, (void *)0x92000000, (void *)0x4041c, (void *)0x1e910000, (void *)0x404, (void *)0x4209000, (void *)4, (void *)0x40401bf, (void *)0xbe000000, (void *)0x40402, (void *)0x3bd0000, (void *)0x404, (void *)0x404bc00, (void *)4, (void *)0x40405bb, (void *)0xba000000, (void *)0x40406, (void *)0x7b90000, (void *)0x404, (void *)0x408b800, (void *)4, (void *)0x40409b7, (void *)0xb6000000, (void *)0x4040a, (void *)0xbb50000, (void *)0x404, (void *)0x40cb400, (void *)12, (void *)0xdf01e0c, (void *)184, (void *)0x534, (void *)__rethrow, (void *)0x1e4, (void *)0x404, (void *)0xe800e00, (void *)0x804, (void *)0x4109e00, (void *)4, (void *)0xe801e0c, (void *)0x404, (void *)0xe400500, (void *)0x404, (void *)0x4129700, (void *)4, (void *)0x4041496, (void *)0x95000000, (void *)0x40416, (void *)0x18940000, (void *)0x404, (void *)0x41a9300, (void *)4, (void *)0x4041c92, (void *)0x91000000, (void *)0x4041e, (void *)0x20900000, (void *)0x404, (void *)0x401bf00, (void *)4, (void *)0x40402be, (void *)0xbd000000, (void *)0x40403, (void *)0x4bc0000, (void *)0x404, (void *)0x405bb00, (void *)4, (void *)0x40406ba, (void *)0xb9000000, (void *)0x40407, (void *)0x8b80000, (void *)0x404, (void *)0x409b700, (void *)4, (void *)0x4040ab6, (void *)0xb5000000, (void *)0x4040b, (void *)0xcb40000, 0, 0, 0, 0, 0};
@@ -73,7 +73,7 @@ unsigned int D_002C66D0[8] = {0x6000000, 0x3000000, 0x2000000, 0x4000000, 0x4949
 unsigned int D_002C66F0[8] = {0x20001, 0x30001, 0, 0, 0x49497350, 0x6462696c, 0x2020616d, 0x30303033};
 
 // data-ok: typed from sceDmaGetChan and sceDmaReset: the ten DMA channel register blocks, then two words of padding (a quadword)
-DMACHANNEL *D_002C6710[12] = {(DMACHANNEL *)0x10008000, (DMACHANNEL *)0x10009000, (DMACHANNEL *)0x1000a000, (DMACHANNEL *)0x1000b000, (DMACHANNEL *)0x1000b400, (DMACHANNEL *)0x1000c000, (DMACHANNEL *)0x1000c400, (DMACHANNEL *)0x1000c800, (DMACHANNEL *)0x1000d000, (DMACHANNEL *)0x1000d400, 0, 0};
+DMACHANNEL *g_apdmachanRegisters[12] = {(DMACHANNEL *)0x10008000, (DMACHANNEL *)0x10009000, (DMACHANNEL *)0x1000a000, (DMACHANNEL *)0x1000b000, (DMACHANNEL *)0x1000b400, (DMACHANNEL *)0x1000c000, (DMACHANNEL *)0x1000c400, (DMACHANNEL *)0x1000c800, (DMACHANNEL *)0x1000d000, (DMACHANNEL *)0x1000d400, 0, 0};
 
 // data-ok: retail's bytes at 0X2C6740: the next library's version tag, "PsIIlibcdvd 0003", which Splat joined to the table
 unsigned int D_002C6740[4] = {0x49497350, 0x6362696c, 0x20647664, 0x30303033};
@@ -85,28 +85,28 @@ unsigned int D_002C6750 = 0;
 unsigned int D_002C6754 = 0;
 
 // data-ok: retail's bytes at 0X2C6758
-unsigned int D_002C6758 = 0;
+unsigned int g_cdScmdCurrent = 0;
 
 // data-ok: retail's bytes at 0X2C675C
-unsigned int D_002C675C = 0;
+unsigned int g_cdNcmdCurrent = 0;
 
 // data-ok: retail's bytes at 0X2C6760
 unsigned int D_002C6760 = 0xffffffff;
 
 // data-ok: retail's bytes at 0X2C6764
-unsigned int D_002C6764 = 0;
+unsigned int g_fCdCallbackBlocked = 0;
 
 // data-ok: retail's bytes at 0X2C6768
 unsigned int D_002C6768 = 0xffffffff;
 
 // data-ok: retail's bytes at 0X2C676C
-unsigned int D_002C676C = 0xffffffff;
+unsigned int g_idSemaCdScmd = 0xffffffff;
 
 // data-ok: retail's bytes at 0X2C6770
 unsigned int D_002C6770 = 0xffffffff;
 
 // data-ok: retail's bytes at 0X2C6774
-unsigned int D_002C6774 = 0;
+unsigned int g_fCdCommandPending = 0;
 
 // data-ok: retail's bytes at 0X2C6778
 unsigned int D_002C6778 = 0;
@@ -136,7 +136,7 @@ unsigned int D_002C6794 = 0xffffffff;
 unsigned int D_002C6798 = 0xffffffff;
 
 // data-ok: retail's bytes at 0X2C679C
-unsigned int D_002C679C = 0;
+unsigned int g_cCdInitBind = 0;
 
 // data-ok: retail's bytes at 0X2C67A0
-unsigned int D_002C67A0 = 0;
+unsigned int g_cdFuncCurrent = 0;

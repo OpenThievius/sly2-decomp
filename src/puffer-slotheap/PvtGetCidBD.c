@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "classinfo.h"
 
-extern CLASSINFO D_002BB9AC;
+extern CLASSINFO g_classinfoGoalFlee;
 
 CLASSINFO *PvtGetCidBD(void) {
-    return &D_002BB9AC;
+    return &g_classinfoGoalFlee;
 }

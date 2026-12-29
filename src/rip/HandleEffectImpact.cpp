@@ -13,7 +13,7 @@ extern "C" STUCK *AttachHitMarkEffect(RIP *, ALO *, XF *, QW, QW);
 extern int D_002C1F70[]; /* the classes a projectile passes through */
 
 /* A projectile that hits something leaves a hit mark on it (not on a liquid volume) and is removed. */
-int HandleEffectImpact(FLYING *effect, GEOM *shape, QW pos, QW normal)
+extern "C" int HandleEffectImpact(FLYING *effect, GEOM *shape, QW pos, QW normal)
 {
     for (unsigned index = 0; index < 1; index++) {
         if (FIsBasicDerivedFrom(shape->pso, D_002C1F70[index]))

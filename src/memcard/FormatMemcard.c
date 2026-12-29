@@ -20,9 +20,9 @@ enum {
 };
 
 s32 FinishMemoryCardCall(void *, s32, s32, s32 *);
-void SetMemoryCardDisplayMode(struct MEMCARDMENU *, s32);
+void SetMemoryCardDisplayMode(MEMCARDMENU *menu, s32 phase);
 s32 sceMcFormat(s32, s32);
-extern struct MEMCARDMENU B_002E6550;
+extern struct MEMCARDMENU g_memcardmenu;
 
 s32 FormatMemcard(SAVE *save) {
     s32 error;
@@ -30,7 +30,7 @@ s32 FormatMemcard(SAVE *save) {
     error = FinishMemoryCardCall(&save->mc, sceMcFormat(save->port, save->slot), MEMORY_CARD_CALL_FORMAT, 0);
     if (error != 0) {
         save->cardState = MEMORY_CARD_STATE_UNFORMATTED;
-        SetMemoryCardDisplayMode(&B_002E6550, CARD_MENU_PHASE_FAILED);
+        SetMemoryCardDisplayMode(&g_memcardmenu, CARD_MENU_PHASE_FAILED);
     } else {
         save->cardState = MEMORY_CARD_STATE_FORMATTED;
     }

@@ -9,7 +9,7 @@ struct BOMBMSG {
     /* 0x4 */ BOMB *pbomb; /* HandleBombMessage */
 };
 
-extern "C" void HandleLoMessage(SO *, int, void *);
+extern "C" void HandleLoMessage(LO *plo, int msgid, void *pv);
 void PrimeBomb(BOMB *pbomb, float t);
 
 void HandleBombMessage(BOMB *pbomb, MSGID msgid, void *pv)

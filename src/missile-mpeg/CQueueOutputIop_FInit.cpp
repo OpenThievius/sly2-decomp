@@ -9,7 +9,7 @@ extern "C" int snd_PlaySoundVolPanPMPB(int, int, int, int, int, int);
 #define AUDIO_BLOCKS_PER_BUFFER 4 /* of one channel */
 
 /* Takes the stream header's format and sets up the queue's buffer on the IOP; returns 0 when there is none. */
-int CQueueOutputIop_FInit(CQueueOutputIop *queue, HDR *hdr)
+extern "C" int CQueueOutputIop_FInit(CQueueOutputIop *queue, HDR *hdr)
 {
     queue->wfmt = hdr->wfmt;
     queue->rate = hdr->rate;

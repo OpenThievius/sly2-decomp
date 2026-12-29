@@ -6,8 +6,8 @@
 extern "C" {
 s32 FButtonPressedWithin(struct JOY *pjoy, u32 grfbtn, f32 dt);
 void SeekSma(void *, int);
-void SetBentleyAimState(BENTLEY *, int);
-void UpdateLookRig(void *, int);
+void SetBentleyAimState(BENTLEY *pbentley, s32 aimState);
+extern "C" void UpdateLookRig(LOOKRIG *prig, int mode);
 struct JT;
 s32 bevy_player_p15_binoc_active(JT *pjt);
 extern float RO_002BC994;

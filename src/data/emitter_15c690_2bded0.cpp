@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Typed by hand (make_data_files.py keeps this file).
-// Read by LabelFromEpselMode through the pointer table D_002BE080 (one row per mode, read as ints): nine rows of twelve ints.
+// Read by LabelFromEpselMode through the pointer table g_aalabelEpselMode (one row per mode, read as ints): nine rows of twelve ints.
 #include "types.h"
 
 // data-ok: typed from LabelFromEpselMode

@@ -6,7 +6,7 @@ struct BASIC;
 extern "C" const ARGTYPES<2> RO_002A3B08;
 extern "C" BASIC *StartStream(BASIC *, int, int);
 
-CRef RefCallStartStream(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallStartStream(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3B08;
     int id;

@@ -2,12 +2,12 @@
 #include "gcnode.h"
 extern "C" {
 void LinkVarbNode(void *, unsigned *);
-extern unsigned B_002DD290;
+extern unsigned g_pvarbFirst;
 extern s32 g_2dd598;
 
 GNODE *InitVarbNode(GNODE *pnode) {
     pnode->cref = 0;
-    LinkVarbNode(pnode, &B_002DD290);
+    LinkVarbNode(pnode, &g_pvarbFirst);
     pnode->gen = g_2dd598;
     return pnode;
 }

@@ -5,17 +5,17 @@
 #include "ps2inline.h"
 
 extern "C" {
-void UpdateSo(DPRIZE *, float);
-void func_001C6308(DPRIZE *);
+void UpdateSo(SO *pso);
+void CheckDprizeGlint(DPRIZE *);
 void CheckDprizeBounce(DPRIZE *);
 void CheckDprizeCollect(DPRIZE *);
 extern float D_002C0D50;
 }
 
-void UpdateDprize(DPRIZE *pdprize, float dt)
+extern "C" void UpdateDprize(DPRIZE *pdprize, float dt)
 {
-    UpdateSo(pdprize, dt);
-    func_001C6308(pdprize);
+    UpdateSo(pdprize);
+    CheckDprizeGlint(pdprize);
     switch (pdprize->dprizes) {
     case DPRIZES_IDLE:
         if (LaneX(SquaredLength(*(QW *)&pdprize->velocity)) > 10000.0f)

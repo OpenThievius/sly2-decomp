@@ -5,7 +5,8 @@
 #include "pzo_hide.h"
 #include "jt.h"
 
-extern "C" QW PosLoWorld(void *);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 extern "C" QW *PmatLoWorld(void *);
 extern "C" float atan2f(float, float);
 
@@ -16,7 +17,7 @@ extern "C" void AttachFlat_GetPosFromParam(ATTACHFLAT *attach, JT *pjt, QW *ppos
         reach = pjt->field_0x103C;
     QW axis = *PmatLoWorld(attach);
     if (ppos) {
-        QW center = PosLoWorld(attach);
+        QW center = PosLoWorld((LO *)attach);
         QW offset = VectorSub(center, pjt->posLocal);
         VectorHolder reachVector = VectorHolderFromFloat(reach);
         *ppos = ScaleAddX(offset, axis, reachVector.m_q);

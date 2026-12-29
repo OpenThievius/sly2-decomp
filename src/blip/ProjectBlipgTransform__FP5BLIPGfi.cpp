@@ -4,6 +4,7 @@
 #include "clock.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
+#include "vectorops.h"
 
 #define FLOAT_MAX 3.402823466e+38f
 #define BLIP_KIND_SPINNING 2
@@ -26,12 +27,6 @@ void EvaluateBezierPos__FfffP6VECTORN63(float, float, float, QW, QW, QW, QW, QW 
 static inline float Min(float a, float b)
 {
     return a <? b;
-}
-
-/* a vector as a point transformed by a matrix (rotation rows, then the translation row) */
-static inline QW TransformPointByMatrix(QW vector, const MATRIX4 &matrix)
-{
-    return TransformPoint(vector, matrix.row[0], matrix.row[1], matrix.row[2], matrix.row[3]);
 }
 
 /* Moves every particle of the group by one frame from its blip's current buffer into the other one, drops the expired ones and

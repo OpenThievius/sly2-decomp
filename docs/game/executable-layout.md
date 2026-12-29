@@ -29,5 +29,5 @@ The raw pieces are cut from your own copy at build time. Nothing from them is st
 
 ## Compiler
 
-Every function in `src/` is built with SN ProDG EE-GCC 2.95.3 (build 1.36), `-O2 -G0 -ffast-math -fno-exceptions`;
-see [compiler-identification.md](../build/compiler-identification.md).
+Game code in `src/` is built with SN ProDG EE-GCC 2.95.3 (build 1.36), `-O2 -G0 -ffast-math -fno-exceptions`, the SDK range with Sony's
+ee-gcc 2.9 ([TOOLCHAIN.md](../TOOLCHAIN.md)); see [compiler-identification.md](../build/compiler-identification.md).

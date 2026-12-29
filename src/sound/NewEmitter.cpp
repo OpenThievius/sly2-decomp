@@ -3,10 +3,10 @@
 
 extern "C" {
 AMB *InitAmb(AMB *pamb, s32 sfxid);
-AMB *PvAllocAmb(s32 cb);
+void *PvAllocAmb(u32 cb);
 
 AMB *NewEmitter(s32 sfxid)
 {
-    return InitAmb(PvAllocAmb(sizeof(AMB)), sfxid);
+    return InitAmb((AMB *)PvAllocAmb(sizeof(AMB)), sfxid);
 }
 }

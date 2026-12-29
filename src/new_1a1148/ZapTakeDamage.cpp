@@ -13,12 +13,13 @@
 #include "murray.h"
 #include "bentley.h"
 
-struct DIFFICULTY;
 struct AMB;
 
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
 int func_001A2358(JTZAP *pzap, ZPD *pzpd);
-int SFromCrvlU__FP4CRVLf(DIFFICULTY *pdiff, int u);
+struct Crvl;
+s32 SFromCrvlU__FP4CRVLf(Crvl *crvl, s32 length);
 void ApplyAsegToHandle(void *paseg, void *palo, int grf, void *ppasega, float t, float svt);
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
@@ -29,23 +30,22 @@ void ZapKnockback(JTZAP *pzap);
 struct BASIC;
 s32 CidGetBasic(BASIC *pbasic);
 AMB *NewEmitter(int sfx);
-void SetEmitterUnpositioned(AMB *pamb, LO *plo);
 struct LO;
 s128 PosLoWorld(LO *plo);
 struct HITFX;
 struct HITFXDEF;
 struct LO;
 HITFX *PhitfxSpawn(HITFXDEF *pdef, QW pos, LO *ploTarget);
-extern DIFFICULTY B_002DE578;
-extern char B_002DEB30[];
-extern SW B_003DD490;
+extern Crvl g_difficulty;
+extern char g_jobmgr[];
+extern SW g_sw;
 extern QW D_002BFB10;
 extern QW g_2a2dd0;
 extern const PMFCONSTANT D_002A6768;
-extern const PMFCONSTANT D_002A6770;
+extern const PMFCONSTANT g_pmfUpdateUbgSgs;
 extern const PMFCONSTANT D_002A6778;
 extern const PMFCONSTANT D_002A6780;
-extern const PMFCONSTANT D_002A6788;
+extern const PMFCONSTANT g_pmfWarpZapToSafePoint;
 void SetZapContinuation(JTZAP *pzap, PMFARG continuation);
 }
 
@@ -72,7 +72,7 @@ extern "C" int ZapTakeDamage(JTZAP *pzap, ZPD *pzpd)
         else if (pzap->flash == 1)
             dhealth = 0;
         else
-            dhealth = SFromCrvlU__FP4CRVLf(&B_002DE578, pzpd->dhealth);
+            dhealth = SFromCrvlU__FP4CRVLf(&g_difficulty, pzpd->dhealth);
         if (pzpd->grftak == 0x100000) {
             if (*pzap->phealth + dhealth > 0) {
                 if (pzap->flash != 1) {
@@ -82,7 +82,7 @@ extern "C" int ZapTakeDamage(JTZAP *pzap, ZPD *pzpd)
                 *pzap->phealth += dhealth;
                 if (pzap->pasegHit)
                     ApplyAsegToHandle(pzap->pasegHit, pzap->pjt, 1, &pzap->pasegaHandle, 0.0f, 1.0f);
-                PhitfxSpawn(B_003DD490.phitfxdef2C8, PosLoWorld(pzap->pjt), pzap->pjt);
+                PhitfxSpawn(g_sw.phitfxdef2C8, PosLoWorld(pzap->pjt), pzap->pjt);
                 return 1;
             }
             zpd = *pzpd;
@@ -99,7 +99,7 @@ extern "C" int ZapTakeDamage(JTZAP *pzap, ZPD *pzpd)
     pzap->pjt->SetMode(3);
     if (pzap->pjt->plootHeld && (pzap->pjt->plootHeld->plootdefSel->fDropOnHit || *pzap->phealth + dhealth <= 0))
         DropJtLoot(pzap->pjt);
-    bevy_camera_follow_activity(B_002DEB30, 0xF, pzpd->ptarget);
+    bevy_camera_follow_activity(g_jobmgr, 0xF, pzpd->ptarget);
     pzap->zpd = *pzpd;
     pzap->zpd.dhealth = dhealth;
     SetZapContinuation(pzap, PMF_ARG(D_002A6768, D_002A6768.value));
@@ -131,7 +131,7 @@ extern "C" int ZapTakeDamage(JTZAP *pzap, ZPD *pzpd)
             JT *pjt = pzap->pjt;
             SetEmitterUnpositioned(NewEmitter(sfx), pjt);
         }
-        SetZapContinuation(pzap, PMF_ARG(D_002A6770, D_002A6770.value));
+        SetZapContinuation(pzap, PMF_ARG(g_pmfUpdateUbgSgs, g_pmfUpdateUbgSgs.value));
         break;
     case 0x8000:
         SetJtZapState(pzap, 7);
@@ -147,7 +147,7 @@ extern "C" int ZapTakeDamage(JTZAP *pzap, ZPD *pzpd)
     case 0x2000:
         if (*pzap->phealth > 0) {
             SetJtZapState(pzap, 3);
-            SetZapContinuation(pzap, PMF_ARG(D_002A6788, D_002A6788.value));
+            SetZapContinuation(pzap, PMF_ARG(g_pmfWarpZapToSafePoint, g_pmfWarpZapToSafePoint.value));
         } else {
             SetJtZapState(pzap, 0xA);
         }
@@ -162,16 +162,16 @@ extern "C" int ZapTakeDamage(JTZAP *pzap, ZPD *pzpd)
     case 0x4000:
         if (*pzap->phealth > 0) {
             SetJtZapState(pzap, 5);
-            SetZapContinuation(pzap, PMF_ARG(D_002A6788, D_002A6788.value));
+            SetZapContinuation(pzap, PMF_ARG(g_pmfWarpZapToSafePoint, g_pmfWarpZapToSafePoint.value));
         } else {
             SetJtZapState(pzap, 0xB);
         }
         break;
     case 0x40:
         ZapKnockback(pzap);
-        SetZapContinuation(pzap, PMF_ARG(D_002A6770, D_002A6770.value));
+        SetZapContinuation(pzap, PMF_ARG(g_pmfUpdateUbgSgs, g_pmfUpdateUbgSgs.value));
         break;
     }
-    PhitfxSpawn(B_003DD490.phitfxdef2C8, PosLoWorld(pzap->pjt), pzap->pjt);
+    PhitfxSpawn(g_sw.phitfxdef2C8, PosLoWorld(pzap->pjt), pzap->pjt);
     return 1;
 }

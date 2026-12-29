@@ -3,15 +3,16 @@
 #include "refsplice.h"
 
 struct BASIC;
-extern "C" void AddSeqRecordSetClockSpeed(BASIC *, float);
+struct JSG;
+extern "C" void AddSeqRecordSetClockSpeed(JSG *jsg, float rate);
 
-CRef RefCallSetClockSpeed(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallSetClockSpeed(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {1};
     float speed;
     RefSetArgsFromSplice(1, args, aotyp, &speed);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddSeqRecordSetClockSpeed(object, speed);
+    AddSeqRecordSetClockSpeed((JSG *)object, speed);
     return ref;
 }

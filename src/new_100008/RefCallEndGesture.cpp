@@ -1,10 +1,11 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-extern "C" void AddSeqRecordEndGesture(BASIC *, int, int, int);
+struct JSG;
+extern "C" void AddSeqRecordEndGesture(JSG *jsg, s32 oidSubject, s32 arg1, s32 arg2);
 extern const ARGTYPES<3> RO_002A3E58;
 
-CRef RefCallEndGesture(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallEndGesture(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<3> aotyp = RO_002A3E58;
     int arg0;
@@ -13,6 +14,6 @@ CRef RefCallEndGesture(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(3, args, &aotyp, &arg0, &arg1, &arg2);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddSeqRecordEndGesture(object, arg0, arg1, arg2);
+    AddSeqRecordEndGesture((JSG *)object, arg0, arg1, arg2);
     return ref;
 }

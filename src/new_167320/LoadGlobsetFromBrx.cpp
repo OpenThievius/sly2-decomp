@@ -22,7 +22,7 @@ int ReadBufferedVector3(void *stream, void *destination);
 void ReadBufferedStreamBytes(BufferedStream *stream, int byteCount, void *destination);
 void SkipBufferedStreamBytes(void *stream, int byteCount);
 void *AllocateZeroedFrontMemory(ALLOCREQ *);
-SAA *func_001ED7A8(int, BIS_167320 *);
+SAA *LoadSaaFromBrx(int, BIS_167320 *);
 struct GLOBENTRYBITS;
 struct GLOBRECBITS;
 struct GLOBSETEXT;
@@ -52,7 +52,7 @@ extern "C" void LoadGlobsetFromBrx(GLOBSET *pglobset, ALO *palo, BIS_167320 *pbi
     pglobset->cpsaa = ReadBufferedU8((BufferedStream *)pbis);
     pglobset->apsaa = (SAA **)PvAllocSwClear(pglobset->cpsaa * 4);
     for (int i = 0; i < pglobset->cpsaa; i++)
-        pglobset->apsaa[i] = func_001ED7A8(1, pbis);
+        pglobset->apsaa[i] = LoadSaaFromBrx(1, pbis);
     pglobset->coid = ReadBufferedU8((BufferedStream *)pbis);
     pglobset->aoid = (int *)PvAllocSwClear(pglobset->coid * 4);
     pglobset->selected = 0;

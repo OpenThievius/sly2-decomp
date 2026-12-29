@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "episodedesc.h"
 
-extern struct EPISODEDESC *B_003E1C50;
+extern struct EPISODEDESC *g_alevelidEpisode;
 
 struct EPISODEDESC *PdescFromEpisode(s32 episode) {
     struct EPISODEDESC *pdesc;
@@ -10,7 +10,7 @@ struct EPISODEDESC *PdescFromEpisode(s32 episode) {
     if (episode == -1) {
         return 0;
     }
-    pdesc = B_003E1C50 + episode;
+    pdesc = g_alevelidEpisode + episode;
     valid = 0;
     if (pdesc != 0) {
         valid = pdesc->field_0x4 != pdesc->field_0x3C;

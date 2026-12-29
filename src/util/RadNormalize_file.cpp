@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Retail 0X11CF60-0X11E198: one source file, its end from the constructor list (config/us/whole_files.tsv).
 // Scalar math: angles, smoothing toward a target, random numbers, quadratics, ranges and colors.
-#include "splicesizes.h"
+#include "nodeheaps.h"
 #include "types.h"
 #include "sly2.h"
 #include "m2c_macros.h"
@@ -12,6 +12,8 @@
 #include "clq.h"
 #include "sdk_api.h"
 #include "util_api.h"
+#include "cm.h"
+#include "gmath.h"
 
 #define PI 3.1415927f
 #define TWO_PI 6.2831855f
@@ -99,9 +101,6 @@ extern "C" float GSmooth__FfffP3SMPPf(float value, float target, float dt, SMP *
     return position;
 }
 
-// SMP with a limit on how fast the speed itself may change, off at 0.
-struct SMPA { float cruiseSpeed, endSpeed, rampTime, maxAcceleration; };
-
 extern "C" float GSmooth__FfffP3SMPPf_11D1C0(float value, float target, float dt, SMP *smooth, float *speedOut);
 
 extern "C" float ApproachValueClampingVelocity(float value, float speed, float target, float dt, SMPA *smooth, float *speedOut)
@@ -142,9 +141,9 @@ extern "C" f32 ApproachValueClampingVelocity_11D340(f32, f32, f32, f32, SMPA *, 
 
 extern "C" f32 RadNormalize__Ff_11D340(f32);
 
-// ApproachValueClampingVelocity for angles. The new angle is not returned.
-extern "C" void ApproachAngleClampingVelocity(f32 current, f32 speed, f32 target, f32 dt, SMPA *smooth, f32 *speedOut) {
-    RadNormalize__Ff_11D340(current + ApproachValueClampingVelocity_11D340(0.0f, speed, RadNormalize__Ff_11D340(target - current), dt, smooth, speedOut));
+// ApproachValueClampingVelocity for angles.
+extern "C" f32 ApproachAngleClampingVelocity(f32 current, f32 speed, f32 target, f32 dt, SMPA *smooth, f32 *speedOut) {
+    return RadNormalize__Ff_11D340(current + ApproachValueClampingVelocity_11D340(0.0f, speed, RadNormalize__Ff_11D340(target - current), dt, smooth, speedOut));
 }
 
 extern "C" {
@@ -180,14 +179,8 @@ float GRandInRange(float low, float high) {
 }
 }
 
-#ifdef __mips__
-static inline float GMax(float a, float b) { return a >? b; }
-#else
-static inline float GMax(float a, float b) { return a > b ? a : b; } /* host: GCC 2.95 has no >? on clang */
-#endif
-
 // Whether two values differ by less than the tolerance, relative to the first one when it is above 1.
-int FFloatsNear(float a, float b, float tolerance)
+extern "C" int FFloatsNear(float a, float b, float tolerance)
 {
     return __builtin_fabsf(a - b) / GMax(1.0f, __builtin_fabsf(a)) < tolerance;
 }
@@ -227,15 +220,6 @@ void RemapQuadraticParameter(CLQ *source, CLQ *dest, f32 scale, f32 offset) {
 }
 }
 
-static inline float GClamp(float value, float low, float high)
-{
-    if (value < low)
-        return low;
-    if (high < value)
-        return high;
-    return value;
-}
-
 // The sine and cosine of an angle, brought within a quarter turn first.
 extern "C" void ComputeSinCos(float angle, float *sineOut, float *cosineOut)
 {
@@ -258,7 +242,7 @@ extern "C" void ComputeSinCos(float angle, float *sineOut, float *cosineOut)
     sine = sine + angle * -0.00019807414f;
     angle *= angleSquared;
     sine = sine + angle * 2.601887e-06f;
-    sine = GClamp(sine, -1.0f, 1.0f);
+    sine = GLimit(sine, -1.0f, 1.0f);
     float cosineSquared = 1.0f - sine * sine;
     // The cosine comes from the clamped sine, its sign from whether an odd number of half turns was taken out.
     float cosine = Sqrt(cosineSquared);
@@ -356,10 +340,7 @@ s32 FCheckLm__FP2LMf(LM *range, f32 value) {
 
 INCLUDE_ASM(0X11D940);
 
-/* LM under its own name, so GLimitLm keeps its symbol */
-struct LM_11D948 : LM {};
-
-float GLimitLm(LM_11D948 *range, float value)
+float GLimitLm(LM *range, float value)
 {
     if (value < range->gMin)
         return range->gMin;
@@ -373,7 +354,7 @@ extern "C" float RadNormalize__Ff_11D978(float);
 extern "C" float GLimitAbs__Fff_11D978(float, float);
 
 // Limits an angle to a range of angles (low, high).
-float ClampAngleToRange(float *range, float angle) {
+extern "C" float ClampAngleToRange(float *range, float angle) {
     float low = range[0];
     float high = range[1];
     float center = (high + low) * 0.5f;
@@ -407,7 +388,7 @@ typedef float (*Objective)(void *, float);
 extern "C" void MinimizeRange__FPFPvf_fPvffffPfT6(Objective function, void *context, float start, float step,
                                                    float low, float high, float *outX, float *outY) {
     Bracket bracket;
-    start = GClamp(start, low, high);
+    start = GLimit(start, low, high);
     bracket.left.x = MaxOf(low, start - step);
     bracket.left.y = function(context, bracket.left.x);
     bracket.middle.x = start;
@@ -487,9 +468,9 @@ extern "C" float floorf(float);
 // Hue in degrees, saturation and value in 0 to 1, to red, green and blue in 0 to 1.
 void ConvertHsvToRgb(VECTOR *hsv, VECTOR *rgb)
 {
-    float hue = hsv->x >= 0.0f ? GClamp(hsv->x, 0.0f, FULL_CIRCLE_DEGREES) : -1.0f;
-    float saturation = GClamp(hsv->y, 0.0f, 1.0f);
-    float value = GClamp(hsv->z, 0.0f, 1.0f);
+    float hue = hsv->x >= 0.0f ? GLimit(hsv->x, 0.0f, FULL_CIRCLE_DEGREES) : -1.0f;
+    float saturation = GLimit(hsv->y, 0.0f, 1.0f);
+    float value = GLimit(hsv->z, 0.0f, 1.0f);
     if (saturation == 0.0f) {
         rgb->x = value;
         rgb->y = value;
@@ -544,49 +525,14 @@ extern "C" void ConvertHsv255ToRgb255(QW *userHsv, float *userRgb) {
 INCLUDE_ASM(0X11E020);
 
 extern "C" {
-struct SLOTHEAP;
-
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
-
 // The node heaps every module shares, and how many modules have asked for each.
-extern s32 B_002DD2E0; // pairs
-extern s32 B_002DD2E4; // varbs
-extern s32 B_002DD2E8; // frames
-extern s32 B_002DD2EC; // procedures
-extern s32 B_002DD2F0; // sidebags
-extern s32 B_002DD2F4; // methods
-
-extern struct SLOTHEAP B_004520A8;
-extern struct SLOTHEAP B_004520D0;
-extern struct SLOTHEAP B_004520F8;
-extern struct SLOTHEAP B_00452120;
-extern struct SLOTHEAP B_00452148;
-extern struct SLOTHEAP B_00452170;
 
 #define STATIC_INIT_PRIORITY 0xFFFF
-#define NODE_HEAP_ALIGNMENT 0x10
 
 // The static initializer: counts this file in as a user of each script node heap; the first user creates the heap.
 void StaticInitSlotheaps_11e040(s32 initialize, s32 priority) {
     if ((priority == STATIC_INIT_PRIORITY) && (initialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, NODE_HEAP_ALIGNMENT);
-        }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
-        }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, NODE_HEAP_ALIGNMENT);
-        }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
-        }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, NODE_HEAP_ALIGNMENT);
-        }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, NODE_HEAP_ALIGNMENT);
-        }
+        UseNodeSlotheaps();
     }
 }
 }
@@ -594,7 +540,7 @@ void StaticInitSlotheaps_11e040(s32 initialize, s32 priority) {
 extern "C" {
 void StaticInitSlotheaps_11e040_11E178(s32 initialize, s32 priority);
 
-void func_0011E178(void) {
+void StaticInitSlotheaps_11e040_thunk(void) {
     StaticInitSlotheaps_11e040_11E178(1, STATIC_INIT_PRIORITY);
 }
 }

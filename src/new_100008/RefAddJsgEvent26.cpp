@@ -3,14 +3,14 @@
 #include "cref.h"
 #include "refsplice.h"
 struct JSG;
-extern "C" void func_001E0C98(JSG *);
+extern "C" void AddJsgSimpleWalkOff(JSG *);
 
 extern "C" CRef RefAddJsgEvent26(JSG *jsg, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_001E0C98(jsg);
+    AddJsgSimpleWalkOff(jsg);
     return ref;
 }
 

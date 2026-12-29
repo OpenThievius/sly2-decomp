@@ -16,6 +16,6 @@ struct ROTATIONCURVE {
 
 struct SCALARCURVE {
     virtual void Slot1();
-    virtual void GetValue(f32 t, f32 svt, f32 *pg, f32 *pdg); /* 2: SolveIkLimb samples a limb's twist, func_00138BA0 the entries of a blend */
+    virtual void GetValue(f32 t, f32 svt, f32 *pg, f32 *pdg); /* 2: SolveIkLimb samples a limb's twist, EvaluateAcgbl the entries of a blend */
 };
 #endif

@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // CBinaryAsyncStream: reads a file ahead of its consumer into the two halves of one buffer, from the disc or the IOP file system.
 // Retail 0X132570-0X132B00: one source file, its end from the constructor list (config/us/whole_files.tsv).
-#include "splicesizes.h"
+#include "nodeheaps.h"
 #include "types.h"
 #include "sly2.h"
 #include "include_asm.h"
 #include "sdk_api.h"
 #include "unsorted_api.h"
+#include "binarystream.h"
 
 #define STATIC_INIT_PRIORITY 0xFFFF // the priority g++ gives static constructors without one
 #define DISC_SECTOR_BYTES 0x800
@@ -19,27 +20,6 @@ enum StreamMode {
     STREAM_MODE_CLOSED = -1,
     STREAM_MODE_FILE = 0,    /* the file is read through the IOP's file system (fd) */
     STREAM_MODE_SECTORS = 1  /* sectors straight off the disc (sector) */
-};
-
-/* the buffered stream of the movie and sound files */
-struct CBinaryAsyncStream {
-    /* 0x00 */ int mode;                /* StreamMode */
-    /* 0x04 */ int fd;                  /* -1 when closed */
-    /* 0x08 */ int sector;              /* STREAM_MODE_SECTORS: the next sector to read */
-    /* 0x0C */ int spoolingBytes;       /* the bytes being read right now; zero when nothing is */
-    /* 0x10 */ char *spoolingData;      /* where they go */
-    /* 0x14 */ int bufferSize;          /* the buffer's size, two halves */
-    /* 0x18 */ char *buffer;            /* the buffer, 64-byte aligned */
-    /* 0x1C */ int availableBytes;      /* the bytes the last read delivered */
-    /* 0x20 */ char *availableData;     /* the start of them */
-    /* 0x24 */ int consumedBytes;       /* how many the reader took */
-    /* 0x28 */ int remainingBytes;      /* what the file still holds */
-    /* 0x2C */ unsigned int totalBytes; /* the bytes the stream was opened with */
-    int FOpenSector(unsigned int, unsigned int);
-    int FSpooling();
-    int FSpoolingComplete();
-    void FinishSpooling();
-    void StartSpooling();
 };
 
 CBinaryAsyncStream *__18CBinaryAsyncStreamPv(CBinaryAsyncStream *stream, s32 bufferSize, void *buffer) {
@@ -100,9 +80,9 @@ s32 FSpooling__18CBinaryAsyncStream_132688(CBinaryAsyncStream *);
 
 void FinishSpooling__18CBinaryAsyncStream(CBinaryAsyncStream *);
 
-s32 sceCdSync(s32);
+extern "C" s32 sceCdSync(s32);
 
-s32 sceClose(s32);
+extern "C" s32 sceClose(s32);
 
 void Close__18CBinaryAsyncStream(CBinaryAsyncStream *stream) {
     s32 file;
@@ -210,69 +190,36 @@ void FinishSpooling__18CBinaryAsyncStream_132930(s32 *);
 
 s32 StartSpooling__18CBinaryAsyncStream_132930(s32 *);
 
-// Keeps the stream reading ahead. The stream's first word is its mode.
-void PumpStreamReader(s32 *stream) {
-    s32 mode = *stream;
+// Keeps the stream reading ahead.
+extern "C" void PumpStreamReader(CBinaryAsyncStream *stream) {
+    s32 mode = stream->mode;
 
     switch (mode) {
     case STREAM_MODE_FILE:
-        StartSpooling__18CBinaryAsyncStream_132930(stream);
-        FinishSpooling__18CBinaryAsyncStream_132930(stream);
+        StartSpooling__18CBinaryAsyncStream_132930(&stream->mode);
+        FinishSpooling__18CBinaryAsyncStream_132930(&stream->mode);
         return;
     case STREAM_MODE_SECTORS:
-        FinishSpooling__18CBinaryAsyncStream_132930(stream);
-        StartSpooling__18CBinaryAsyncStream_132930(stream);
+        FinishSpooling__18CBinaryAsyncStream_132930(&stream->mode);
+        StartSpooling__18CBinaryAsyncStream_132930(&stream->mode);
         return;
     }
 }
 
 // Counts bytes the consumer has taken.
-void ConsumeStreamBytes(CBinaryAsyncStream *stream, s32 count) {
+extern "C" void ConsumeStreamBytes(CBinaryAsyncStream *stream, s32 count) {
     stream->consumedBytes += count;
 }
-
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
-extern s32 B_002DD2E0;
-extern s32 B_002DD2E4;
-extern s32 B_002DD2E8;
-extern s32 B_002DD2EC;
-extern s32 B_002DD2F0;
-extern s32 B_002DD2F4;
-extern s32 B_004520A8;
-extern s32 B_004520D0;
-extern s32 B_004520F8;
-extern s32 B_00452120;
-extern s32 B_00452148;
-extern s32 B_00452170;
-
-#define NODE_HEAP_ALIGNMENT 0x10
 
 // The static initializer: counts this file in as a user of each script node heap; the first user creates the heap.
 void StaticInitSlotheaps_1329a8(s32 initialize, s32 priority) {
     if ((priority == STATIC_INIT_PRIORITY) && (initialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, NODE_HEAP_ALIGNMENT);
-        }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
-        }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, NODE_HEAP_ALIGNMENT);
-        }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
-        }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, NODE_HEAP_ALIGNMENT);
-        }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, NODE_HEAP_ALIGNMENT);
-        }
+        UseNodeSlotheaps();
     }
 }
 
 s32 StaticInitSlotheaps_1329a8_132AE0(s32, s32);
 
-void StaticInitSlotheaps_1329a8_thunk(void) {
+extern "C" void StaticInitSlotheaps_1329a8_thunk(void) {
     StaticInitSlotheaps_1329a8_132AE0(1, STATIC_INIT_PRIORITY);
 }

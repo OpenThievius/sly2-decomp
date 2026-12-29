@@ -1,17 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly.h"
 #include "gadgetobj.h"
+struct CLONELEASE;
+struct CLONEPOOL;
 struct JTPIPE;
 struct ATTACH;
 struct JMP;
 extern "C" int bevy_player_p15_binoc_active(JT *pjt);
 extern "C" int FJmpAllowsGadget(JMP *pjmp, int gadget);
 extern "C" int FAttachAllowsGadget(ATTACH *pattach, int gadget);
-extern "C" int func_0019EEF0(JTPIPE *ppipe, int gadget);
+extern "C" int FPipeAllowsGadget(JTPIPE *ppipe, int gadget);
 extern "C" int FActiveCplcy(void *);
-extern "C" int FCanLease(int lease);
+extern "C" int FCanLease(CLONEPOOL *ppool);
 extern "C" int FGadgetObjActive(GADGETOBJ *pgadget);
-extern "C" void *PleaseFindBest(int pool, int gradeMin);
+extern "C" CLONELEASE *PleaseFindBest(CLONEPOOL *pool, int gradeMin);
 extern "C" char B_002DE2E0[];
 extern "C" float B_FLT_002DDEEC;
 extern "C" const float D_FLT_002BF3EC;
@@ -44,7 +46,7 @@ extern "C" int FJtAllowsGadget(SLY *psly, int gadget)
             return 0;
         break;
     case 8:
-        if (!func_0019EEF0((JTPIPE *)psly->PvPipe(), gadget))
+        if (!FPipeAllowsGadget((JTPIPE *)psly->PvPipe(), gadget))
             return 0;
         break;
     case 3:
@@ -66,8 +68,8 @@ extern "C" int FJtAllowsGadget(SLY *psly, int gadget)
     }
     switch (gadget) {
     case 0x17: {
-        int lease = (int)(sptr)psly->field_0x2010;
-        return lease && FCanLease(lease);
+        CLONEPOOL *ppool = (CLONEPOOL *)psly->field_0x2010;
+        return ppool && FCanLease(ppool);
     }
     case 0x18:
         return psly->jts == 5;
@@ -80,7 +82,7 @@ extern "C" int FJtAllowsGadget(SLY *psly, int gadget)
                 return 1;
             break;
         }
-        if ((sptr)pslot->ppool != 0 && PleaseFindBest((sptr)pslot->ppool, 2) != 0)
+        if ((sptr)pslot->ppool != 0 && PleaseFindBest((CLONEPOOL *)pslot->ppool, 2) != 0)
             return 1;
         return 0;
     }

@@ -2,9 +2,10 @@
 #include "cref.h"
 #include "refsplice.h"
 extern "C" const ARGTYPES<4> RO_002A3C78;
-extern "C" void AddSeqRecordCallAnimation(BASIC *, int, int, int fAsync, int);
+struct JSG;
+extern "C" void AddSeqRecordCallAnimation(JSG *jsg, s32 oidAseg, s32 oidTarget, s32 fAsync, s32 grfAnim);
 
-CRef RefCallCallAnimation(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallCallAnimation(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<4> aotyp = RO_002A3C78;
     int arg0;
@@ -14,6 +15,6 @@ CRef RefCallCallAnimation(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(4, args, &aotyp, &arg0, &arg1, &fAsync, &arg2);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddSeqRecordCallAnimation(object, arg0, arg1, fAsync, arg2);
+    AddSeqRecordCallAnimation((JSG *)object, arg0, arg1, fAsync, arg2);
     return ref;
 }

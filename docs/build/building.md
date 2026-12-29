@@ -7,7 +7,8 @@ make elf
 
 `setup.sh` checks the executable's SHA-1, copies it to `work/elf/`, creates `.venv` from `requirements.txt` and
 downloads the R5900 binutils into `tools/` (pinned SHA-256; Linux x86-64 and macOS arm64 builds; use WSL or Docker
-elsewhere). It also downloads Sony's ee-gcc 2.9-ee-991111-01 (pinned SHA-256), a Linux i386 build that compiles the libm functions that divide:
+elsewhere). It downloads the compilers the same way, Sony's ee-gcc 2.9-ee-991111 for the SDK range included.
+It also downloads Sony's ee-gcc 2.9-ee-991111-01 (pinned SHA-256), a Linux i386 build that compiles the libm functions that divide:
 x86 Linux runs it, a Mac needs Docker running (`scripts/build/compile_unit.py`, `EE_LINUX_RUNNER` for another runner). Without it those
 functions come from assembly and `make elf` still matches. Nothing proprietary is stored in the repository.
 
@@ -65,7 +66,7 @@ build passed on code that no longer compiled (2026-12-01). A change to any heade
 | `make blockers` | after `make elf`: `config/us/blockers.tsv`, the permanent blockers (VU0, MMI, COP0, hand-written) that stay assembly ([vu0-mmi.md](vu0-mmi.md)) |
 | `make report` | after `make elf`: `work/report.json`, every function with its status (git-ignored; the input of `make nonmatching` and `list_functions.py`) |
 | `make readme` | rewrite the progress table of README.md from `progress/*/report.json` and `progress/us/blockers.json` |
-| `make check` | script syntax, shellcheck, markdown links |
+| `make check` | the public CI checks and the local ones (below) |
 
 ## Checks
 
@@ -85,9 +86,8 @@ Its expected SHA-1 is `config/us/checksum.sha1`, read by `setup.sh` and `scripts
 
 ## Status
 
-The gate passes: the image is rebuilt with 3,437 functions from the compiled C of `src/` and 3,365 from generated
-assembly (1.95 MB of code, VU microcode, rodata and data, plus 474 KB of IOP modules). 3,448 functions are matched by
-the judge. Of those, 8 still come from assembly (`build/image/fallbacks.tsv`, and a few too large for their slot):
+The gate passes and every counted function is linked from C (the README table has the numbers). What the link does for functions that
+need help (a function that still differs falls back to assembly, `build/image/fallbacks.tsv`):
 
 - names the symbol table lacks (C++ constructors, library calls) are read from the retail instruction at each
   relocation site, so those functions link without a table entry;
@@ -119,7 +119,7 @@ Rodata and data are per-symbol assembly (306 of the 335 pieces; the rest stay ra
 rodata comes from the compiled objects.
 
 objdiff (`make objdiff`) pairs each function of a unit's retail assembly with the compiled one by name and counts
-matched code per unit; the "Data" category adds a unit per retail data section (`data/rodata`, `data/data`, `data/vutext`, `data/irx`, from `work/elf/SCUS_973.16`; sizes only, no bytes reach the report) with an empty compiled side, and `data/rodata-c`: the rodata that compiled C objects own (their own jump tables and literals, the `.ro_<address>` sections of the linked image), plus the `.data` and `.rodata` pieces defined in C (`config/us/data_files.tsv`, `make_data_files.py`), which is the data counted as matched (317,573 of 1,011,732 bytes, 2026-11-11). objdiff counts a data section as matched only when all of it matches, so the C-owned ranges are a unit of their own; its numbers are in `site/data/objdiff-report.json` and on the progress page. Windows: use WSL.
+matched code per unit; the "Data" category adds a unit per retail data section (`data/rodata`, `data/data`, `data/vutext`, `data/irx`, from `work/elf/SCUS_973.16`; sizes only, no bytes reach the report) with an empty compiled side, and `data/rodata-c`: the rodata that compiled C objects own (their own jump tables and literals, the `.ro_<address>` sections of the linked image), plus the `.data` and `.rodata` pieces defined in C (`config/us/data_files.tsv`, `make_data_files.py`), which is the data counted as matched (317,573 of 1,011,732 bytes, 2026-11-11). objdiff counts a data section as matched only when all of it matches, so the C-owned ranges are a unit of their own; its numbers are in `progress/us/report.json`. Windows: use WSL.
 The compiler is run on Linux with wibo (32-bit), on macOS with wibo-macos.
 
 
@@ -133,6 +133,6 @@ The compiler is run on Linux with wibo (32-bit), on macOS with wibo-macos.
 
 `scripts/pal_diff.py` lists what differs: `config/eu/function_diff.tsv` (functions not counted for PAL, and PAL `.text` no US function covers) and `config/eu/data_diff.tsv` (`.rodata` and `.data` symbols that are not identical), with the data totals of the report in `config/eu/data_status.tsv`.
 
-`make pal` runs the chain (`pair_versions.py`, `version_check.py`, `pal_diff.py`, `pal_report.py`) and `make land` ends with it when `work/elf/SCES_525.29` is there. `scripts/pal_report.py` writes `progress/eu/report.json`, an objdiff report built from the US report's units, categories and function sizes: a function is matched (fuzzy 100) when the same C reproduces the PAL code and every address of its relocation sites resolves to the paired PAL address (`addresses` ok in `c_status.tsv`), every other function is 0, the data sections have the PAL sizes, and a data byte counts when its symbol is identical in PAL or only its addresses moved to their counterparts (`config/eu/data_status.tsv`; a symbol with one changed word counts whole as unmatched). The `progress` workflow uploads it as the artifact `SCES_525.29_report` next to `SCUS_973.16_report` (`scripts/prepare_report.py OUT REPORT` checks and copies either), and bytematch.dev reads a version by that artifact name: register the PAL version there once by hand. The current figures are in the README table (2026-11-08: 6,106 of 6,825 functions on PAL, 6,192 on US).
+`make pal` runs the chain (`pair_versions.py`, `version_check.py`, `pal_diff.py`, `pal_report.py`) and `make land` ends with it when `work/elf/SCES_525.29` is there. `scripts/pal_report.py` writes `progress/eu/report.json`, an objdiff report built from the US report's units, categories and function sizes: a function is matched (fuzzy 100) when the same C reproduces the PAL code and every address of its relocation sites resolves to the paired PAL address (`addresses` ok in `c_status.tsv`), every other function is 0, the data sections have the PAL sizes, and a data byte counts when its symbol is identical in PAL or only its addresses moved to their counterparts (`config/eu/data_status.tsv`; a symbol with one changed word counts whole as unmatched). The `progress` workflow uploads it as the artifact `SCES_525.29_report` next to `SCUS_973.16_report` and bytematch.dev reads a version by that artifact name: register the PAL version there once by hand. The current figures are in the README table.
 
 `python3 scripts/pal_report.py --check` (the `pal-check` target, part of `make check`, and a step of the `progress` workflow) needs no executable: it fails when a matched function in `src/MANIFEST.tsv` has no row in `config/eu/c_status.tsv`, when a row belongs to a function that is no longer matched, and when `progress/eu/report.json` is not what the committed US report and the status table give. After adding or removing C, or regenerating the US report, run `make pal` (or `make land`, which ends with it) and commit `config/eu` and the PAL report with the rest.

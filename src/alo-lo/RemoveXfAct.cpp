@@ -1,6 +1,6 @@
 #include "act.h"
 struct ALO;
-void InvalidateXfSegment(ALO *, XF *);
+extern "C" void InvalidateXfSegment(LO *plo, XF *pxf);
 
 extern "C" void RemoveXfAct(ALO *palo, XF *pxf, ACT *pact)
 {
@@ -10,7 +10,7 @@ extern "C" void RemoveXfAct(ALO *palo, XF *pxf, ACT *pact)
         if (pactCur == pact) {
             *ppactLink = pactCur->pactNext;
             if (pxf->pactFirst != pactTopOld) {
-                InvalidateXfSegment(palo, pxf);
+                InvalidateXfSegment((LO *)palo, pxf);
                 CallActSlot2(pactTopOld);
                 if (pxf->pactFirst != 0)
                     CallActSlot1(pxf->pactFirst);

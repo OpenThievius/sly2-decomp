@@ -1,29 +1,28 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "slotheaps.h"
 #include "sly2.h"
 #include "sw.h"
 #include "splicenodes.h"
-extern SW B_003DD490;
+extern SW g_sw;
 extern "C" {
-char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
-void FreeSlotheapPv(SLOTHEAP *, void *);
-void CGc_Collect(void *);
-void *InitProcNode(void *);
-extern SLOTHEAP B_00452120;
-extern void *B_00452110[];
-extern unsigned B_002DD2B4;
+struct Gc;
+void CGc_Collect(Gc *gc);
+GNODE *InitProcNode(GNODE *pnode);
+extern void *g_apchunkProc[];
+extern unsigned g_cchunkProc;
 extern char g_2dd598;
 CProc *PprocNew(void)
 {
-    if (!B_00452120.pslotFree) {
-        if (!B_003DD490.fRootFrame || B_002DD2B4 >= 4) CGc_Collect(&g_2dd598);
-        if (!B_00452120.pslotFree) {
-            void *chunk = PvAllocSlotheapImpl(&B_00452120);
-            if (B_002DD2B4) FreeSlotheapPv(&B_00452120, chunk);
-            B_00452110[B_002DD2B4++] = chunk;
+    if (!g_slotheapProc.pslotFree) {
+        if (!g_sw.fRootFrame || g_cchunkProc >= 4) CGc_Collect((Gc *)&g_2dd598);
+        if (!g_slotheapProc.pslotFree) {
+            void *chunk = PvAllocSlotheapImpl(&g_slotheapProc);
+            if (g_cchunkProc) FreeSlotheapPv(&g_slotheapProc, chunk);
+            g_apchunkProc[g_cchunkProc++] = chunk;
         }
     }
-    CProc *pproc = (CProc *)PvAllocSlotheapImpl(&B_00452120);
-    InitProcNode(pproc);
+    CProc *pproc = (CProc *)PvAllocSlotheapImpl(&g_slotheapProc);
+    InitProcNode(&pproc->node);
     pproc->pframe = 0;
     pproc->ppairFormals = 0;
     pproc->ppairCode = 0;

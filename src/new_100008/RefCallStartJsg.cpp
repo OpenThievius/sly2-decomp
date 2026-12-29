@@ -3,7 +3,9 @@
 #include "refsplice.h"
 
 struct BASIC;
-extern "C" void StartJsg(BASIC *, int);
+struct JSG;
+struct LO;
+extern "C" void StartJsg(JSG *pjsg, LO *ploSubject);
 
 extern "C" CRef RefCallStartJsg(BASIC *object, int count, CRef *args)
 {
@@ -12,6 +14,6 @@ extern "C" CRef RefCallStartJsg(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(1, args, aotyp, &psoSubject);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    StartJsg(object, psoSubject);
+    StartJsg((JSG *)object, (LO *)psoSubject);
     return ref;
 }

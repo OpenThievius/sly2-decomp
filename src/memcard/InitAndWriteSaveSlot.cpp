@@ -2,21 +2,22 @@
 #include "sly2.h"
 #include "memcard.h"
 extern "C" int CreateMemoryCardFile(SAVE *save, const char *path, void *buffer, int byteCount);
-extern "C" void ResetSaveKeepingOptions(SLOT *, int);
+extern "C" void ResetSaveKeepingOptions(SAVEDATA *pbSave, int fKeepOptions);
 #ifdef VERSION_EU
-extern "C" void ValidateSaveData(int *, SLOT *);
-extern "C" int g_savedata_3e0ea8;
+#include "savevars.h"
+extern "C" void ValidateSaveData(SAVEVARS *psavevars, SAVEDATA *psavedata);
+extern "C" SAVEVARS g_savedata_3e0ea8;
 #endif
 
 /* Resets a slot, keeping the options, and writes it to its file. */
-extern "C" int InitAndWriteSaveSlot(SAVE *save, SLOT *slot)
+extern "C" int InitAndWriteSaveSlot(SAVE *save, SAVESLOT *slot)
 {
     char path[SAVE_PATH_SIZE];
 #ifdef VERSION_EU
-    if (g_savedata_3e0ea8 != 0)
-        ValidateSaveData(&g_savedata_3e0ea8, slot);
+    if (g_savedata_3e0ea8.crec != 0)
+        ValidateSaveData(&g_savedata_3e0ea8, &slot->data);
 #endif
-    ResetSaveKeepingOptions(slot, 0);
+    ResetSaveKeepingOptions(&slot->data, 0);
     BuildSlotFilePath(save, slot, path);
     return CreateMemoryCardFile(save, path, slot, sizeof(SAVEDATA));
 }
@@ -29,7 +30,7 @@ extern "C" int CloseMemoryCardFile(SAVE *, int);
 #define CARD_OPEN_READ 1
 
 /* Writes a slot to its file when the card has no such file yet. */
-extern "C" int CreateMissingSaveSlot(SAVE *save, SLOT *slot)
+extern "C" int CreateMissingSaveSlot(SAVE *save, SAVESLOT *slot)
 {
     char path[SAVE_PATH_SIZE];
     BuildSlotFilePath(save, slot, path);

@@ -4,13 +4,14 @@
 #include "refsplice.h"
 
 struct VEHICLE;
-extern "C" BASIC *func_001D3FA8(VEHICLE *, int);
+struct VEHICLEGUN;
+extern "C" VEHICLEGUN *PgunFindVehicleGun(VEHICLE *pvehicle, int oid);
 
 extern "C" CRef RefPgunFindVehicleGun(VEHICLE *object, int count, CRef *args)
 {
     int aotyp[1] = {6};
     int id;
     CRef ref = RefSetArgsFromSplice(1, args, aotyp, &id);
-    ref.SetBasic(func_001D3FA8(object, id));
+    ref.SetBasic((BASIC *)PgunFindVehicleGun(object, id));
     return ref;
 }

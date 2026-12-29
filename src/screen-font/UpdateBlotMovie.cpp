@@ -14,7 +14,7 @@ extern float g_2ddf10; // the real frame's length
 
 // Moves the blot toward the state asked for, through its appear and disappear labels when it has them; one that has shown
 // its label, or shown long enough, asks to be hidden.
-void UpdateBlotMovie(BLOT *blot)
+extern "C" void UpdateBlotMovie(BLOT *blot)
 {
     UpdateLo(blot);
     int state = blot->blots;

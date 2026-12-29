@@ -4,7 +4,7 @@
 #include "crefboxes.h"
 #include "lm.h"
 #include "smp.h"
-CRef RefSetSaveValue(SAVEVARS *psavevars, SAVEPATH *ppath, CRef *pref, char *pbBase)
+extern "C" CRef RefSetSaveValue(SAVEVARS *psavevars, SAVEPATH *ppath, CRef *pref, char *pbBase)
 {
     CRef ref;
     ref.SetTag(TAGK_Void);

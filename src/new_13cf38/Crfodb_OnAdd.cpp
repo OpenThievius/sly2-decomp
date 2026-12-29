@@ -6,10 +6,10 @@ struct ATTACHPT;
 extern "C" {
 void AttachPt_OnAdd(struct ATTACHPT *attach);
 void QueueSwCallbackOnce(void *psw, CRFODB *pcrfodb, PMFARG, s32 arg);
-extern SW B_003DD490; /* the world */
-extern PMFCONSTANT D_002A4BB0;
+extern SW g_sw; /* the world */
+extern PMFCONSTANT g_pmfCrfodbSpawnLoot;
 void Crfodb_OnAdd(CRFODB *pcrfodb) {
     AttachPt_OnAdd((ATTACHPT *)pcrfodb);
-    QueueSwCallbackOnce(&B_003DD490, pcrfodb, PMF_ARG(D_002A4BB0, D_002A4BB0.value), 0);
+    QueueSwCallbackOnce(&g_sw, pcrfodb, PMF_ARG(g_pmfCrfodbSpawnLoot, g_pmfCrfodbSpawnLoot.value), 0);
 }
 }

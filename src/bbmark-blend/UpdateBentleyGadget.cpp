@@ -16,7 +16,7 @@ struct JMP;
 void SetJmpState(JMP *pjmp, int kind, int param, void *pvBody);
 void StickGadgetObj(GADGETOBJ *, int);
 }
-void UpdateBentleyGadget(BENTLEY *pbentley)
+extern "C" void UpdateBentleyGadget(BENTLEY *pbentley)
 {
     int state;
     for (;;) {

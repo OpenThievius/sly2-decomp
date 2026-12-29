@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* NEWGOALCMD, a GOALCMD (goals.h) that starts from zero: what GoalBrain_Update and func_00174490 build on their stack before they hand it to
+/* NEWGOALCMD, a GOALCMD (goals.h) that starts from zero: what GoalBrain_Update and PactorSpawnAt build on their stack before they hand it to
    GoalBrain_SetCommand. The name is ours. C++ only. */
 #ifndef SLY2_GOALCMD_H
 #define SLY2_GOALCMD_H

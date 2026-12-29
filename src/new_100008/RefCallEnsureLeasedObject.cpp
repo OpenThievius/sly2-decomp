@@ -3,12 +3,13 @@
 #include "cref.h"
 #include "refsplice.h"
 struct CLONEPOOL;
-extern "C" BASIC *EnsureLeasedObject(CLONEPOOL *);
+struct LO;
+extern "C" LO *EnsureLeasedObject(CLONEPOOL *ppool);
 
 extern "C" CRef RefCallEnsureLeasedObject(CLONEPOOL *ppool, int count, CRef *args)
 {
     CRef ref = RefSetArgsFromSplice(0, args, 0);
-    ref.SetBasic(EnsureLeasedObject(ppool));
+    ref.SetBasic((BASIC *)EnsureLeasedObject(ppool));
     return ref;
 }
 

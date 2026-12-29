@@ -1,23 +1,23 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "cref.h"
+#include "gamesave.h"
 #include "sw.h"
 #include "savevars.h"
 
-extern SW B_003DD490;
+extern SW g_sw;
 
 #define EPISODE_COUNT 9
 #define FLAG_PERCENT_WEIGHT 26 // what each set flag of RO_002A78F0 counts
 #define FLAG_COUNT 8
 extern "C" {
-extern int D_002C2DC0[];
+extern int g_aweightEpisode[];
 extern const char RO_002A78F0[];
-CRef RefGetGameSaveValue(SAVEPATH *path, unsigned char *pb);
 int SymidFindSymtab(SYMTAB *symtab, const char *name);
 }
 
 static inline int NGetSaveValue(SAVEPATH *path, unsigned char *pb)
 {
-    return RefGetGameSaveValue(path, pb).m_tag.m_n;
+    return RefGetGameSaveValue(path, (SAVEDATA *)pb).m_tag.m_n;
 }
 
 static inline int NClamp(int n, int nMin, int nMax)
@@ -34,8 +34,8 @@ extern "C" int NPercentCompleteSaveData(SAVEVARS *psavevars, unsigned char *pb)
     int total = 0;
     int possible = 0;
     for (int iepisode = 0; iepisode < EPISODE_COUNT; iepisode++) {
-        SAVEPATH *path = B_003DD490.apsavepathEpisodePercent[iepisode];
-        int weight = D_002C2DC0[iepisode];
+        SAVEPATH *path = g_sw.apsavepathEpisodePercent[iepisode];
+        int weight = g_aweightEpisode[iepisode];
         possible += weight * 100;
         if (path != 0)
             total += NGetSaveValue(path, pb) * weight;

@@ -2,12 +2,12 @@
 #include "cref.h"
 #include "sw.h"
 
-extern SW B_003DD490;
+extern SW g_sw;
 extern "C" CRef *ConstructScriptValueObject(CRef *, BASIC *);
 
 // Script built-in: the current task.
 extern "C" CRef *GetScriptCurrentTask(CRef *result)
 {
-    ConstructScriptValueObject(result, (BASIC *)B_003DD490.ptaskCurrent);
+    ConstructScriptValueObject(result, (BASIC *)g_sw.ptaskCurrent);
     return result;
 }

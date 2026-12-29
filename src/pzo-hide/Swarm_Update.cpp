@@ -9,16 +9,17 @@ struct CRV;
 extern "C" f32 SMaxCrv(struct CRV *crv);
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
-extern "C" void FindCrvClosestPointAll(CRV *, QW, void *, QW *, QW *, float *, float *);
-extern "C" void FindCrvClosestPointFromS(CRV *, QW, float, void *, QW *, QW *, float *, float *);
+struct CONSTR;
+extern "C" void FindCrvClosestPointAll(CRV *pcrv, QW pos, CONSTR *pconstr, QW *pposClosest, QW *pnormTangentClosest, float *pu, float *ps);
+extern "C" void FindCrvClosestPointFromS(CRV *pcrv, QW pos, float s, CONSTR *pconstr, QW *pposClosest, QW *pnormTangentClosest, float *pu, float *ps);
 extern "C" float GRandInRange(float, float);
 extern "C" float ApproachValueClampingVelocity(float, float, float, float, SMPA *, float *);
 struct CRV;
 extern "C" void GetPathPosFromS(struct CRV *pcrv, QW *ppos, QW *pnormTangent, f32 s);
 extern "C" void SwarmGroup_UpdateTargets(void *, SWARMGROUP *);
-extern "C" void Swarm_UpdateRiderState(void *, void *);
+extern "C" void Swarm_UpdateRiderState(SWARM *pswarm, void *prider);
 extern "C" SO *g_2dfb80;
-extern "C" SMPA D_002BE888;
+extern "C" SMPA g_smpaSwarmRider;
 extern "C" float D_FLT_002BE898;
 extern "C" float D_FLT_002BE89C;
 extern "C" float D_FLT_002BE8A0;
@@ -53,7 +54,7 @@ extern "C" void Swarm_Update(SWARM *pswarm)
         }
         SwarmGroup_UpdateTargets(pswarm, pgroup);
         for (SWARMRIDER *prider = (SWARMRIDER *)pgroup->dl.head; prider; prider = (SWARMRIDER *)prider->dle.next) {
-            prider->s = ApproachValueClampingVelocity(prider->s, prider->v, prider->sGoal, g_2dded0.dt, &D_002BE888, &prider->v);
+            prider->s = ApproachValueClampingVelocity(prider->s, prider->v, prider->sGoal, g_2dded0.dt, &g_smpaSwarmRider, &prider->v);
             GetPathPosFromS(pcrv, &prider->pos, &prider->tangent, prider->s);
             float accelOffset = D_FLT_002BE898 * prider->offset + D_FLT_002BE89C * prider->offsetVelocity;
             float accelRoll = D_FLT_002BE8A0 * prider->roll + D_FLT_002BE8A4 * prider->rollVelocity;

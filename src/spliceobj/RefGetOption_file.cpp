@@ -4,6 +4,7 @@
 #ifndef __mips__
 #include <stdarg.h> /* host: RefSetArgsFromSplice reads its pointers through stdarg */
 #endif
+#include "slotheaps.h"
 #include "splicesizes.h"
 #include "sly2.h"
 #include "types.h"
@@ -25,7 +26,7 @@ extern "C" CRef RefGetPeopid(BASIC *pbasic, EOPID *peopid);
 
 extern "C" void CRef_Destruct(CRef *pref);
 
-CRef RefGetOption(BASIC *pbasic, int optid)
+extern "C" CRef RefGetOption(BASIC *pbasic, int optid)
 {
     if (optid < 0x4D1) {
         void *peopid = PeopidFind(pbasic, optid);
@@ -56,10 +57,10 @@ extern "C" CRef *RefSetOption__FP5BASICiP4CRef(CRef *prefResult, BASIC *pbasic, 
 extern "C" {
 CRef *CSidebag_RefAddBinding(CRef *, CSidebag *, s32, CRef *);
 
-void func_00132B78(BASIC *);
+void EnsureBasicSidebag(BASIC *);
 
 CRef *RefAddOption__FP5BASICiP4CRef(CRef *prefResult, BASIC *pbasic, s32 optid, CRef *pref) {
-    func_00132B78(pbasic);
+    EnsureBasicSidebag(pbasic);
     CSidebag_RefAddBinding(prefResult, pbasic->psidebag, optid, pref);
     return prefResult;
 }
@@ -71,7 +72,7 @@ void CSidebag_RefSetBinding(CRef *, CSidebag *, s32, CRef *);
 s32 FFindBinding__8CSidebagiP4CRef_200D10(CSidebag *, s32, s32);
 
 CRef *RefEnsureOption__FP5BASICiP4CRef(CRef *prefResult, BASIC *pbasic, s32 optid, CRef *pref) {
-    func_00132B78(pbasic);
+    EnsureBasicSidebag(pbasic);
     if (FFindBinding__8CSidebagiP4CRef_200D10(pbasic->psidebag, optid, 0) != 0) {
         CSidebag_RefSetBinding(prefResult, pbasic->psidebag, optid, pref);
     } else {
@@ -85,7 +86,7 @@ extern "C" CPair *PpairNew(void);
 
 extern "C" CRef *ConstructScriptValueChain(CRef *self, CPair *pair);
 
-CRef *RefSetArgListFromPvs(CRef *prefResult, int cpv, const int *aotyp, void **apv)
+extern "C" CRef *RefSetArgListFromPvs(CRef *prefResult, int cpv, const int *aotyp, void **apv)
 {
     if (cpv == 0) {
         prefResult->SetTag(SCRIPT_TAG_EMPTY_LIST);
@@ -111,12 +112,12 @@ CRef *RefSetArgListFromPvs(CRef *prefResult, int cpv, const int *aotyp, void **a
 }
 
 // Builds a list of count refs, read as otyp from the 4-byte slots at the start of the object, and returns it as a ref to the head pair.
-extern "C" CRef *func_00200F58(CRef *pret, int count, int otyp, BASIC *pbasic)
+inline CRef::CRef(CPair *ppair) { ConstructScriptValueChain(this, ppair); }
+
+extern "C" CRef RefArgListFromArray(int count, int otyp, void *pv)
 {
-    if (count == 0) {
-        pret->SetTag(SCRIPT_TAG_EMPTY_LIST);
-        return pret;
-    }
+    if (count == 0)
+        return CRef(SCRIPT_TAG_EMPTY_LIST);
     EOPID eopid;
     PairHandle head;
     head.p = 0;
@@ -129,12 +130,11 @@ extern "C" CRef *func_00200F58(CRef *pret, int count, int otyp, BASIC *pbasic)
         eopid.get.ibGet = index * 4;
         PairHandle handle(PpairNew());
         CRef *prefNew = &handle.p->ref;
-        *prefNew = RefGetPeopid(pbasic, &eopid);
+        *prefNew = RefGetPeopid((BASIC *)pv, &eopid);
         *tail = handle.p;
         tail = (PairHandle *)&handle.p->next;
     }
-    ConstructScriptValueChain(pret, head.p);
-    return pret;
+    return CRef(head.p);
 }
 
 extern "C" CRef CRef_RefCoerceF32(CRef *);
@@ -234,7 +234,7 @@ struct LIST { int carg; CPair *first; };
 
 extern "C" CRef RefSetArgsFromSplice__FiP4CRefP4OTYPe_2013D8(int, CRef *, int *, ...);
 
-CRef *func_002013D8(CRef *prefResult, LIST *plist, int otyp, int unused, int *pcArg, int *apvArg)
+extern "C" CRef *RefSetArgArrayFromList(CRef *prefResult, LIST *plist, int otyp, int unused, int *pcArg, int *apvArg)
 {
     if (plist->carg == 0) {
         *pcArg = 0;
@@ -252,54 +252,42 @@ CRef *func_002013D8(CRef *prefResult, LIST *plist, int otyp, int unused, int *pc
     return prefResult;
 }
 
-struct SLOTHEAP;
 
 extern "C" {
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *, s32, s32, s32);
 
-extern s32 B_002DD2E0;
+extern s32 g_cinitSlotheapPair;
 
-extern s32 B_002DD2E4;
+extern s32 g_cinitSlotheapVarb;
 
-extern s32 B_002DD2E8;
+extern s32 g_cinitSlotheapFrame;
 
-extern s32 B_002DD2EC;
+extern s32 g_cinitSlotheapProc;
 
-extern s32 B_002DD2F0;
+extern s32 g_cinitSlotheapSidebag;
 
-extern s32 B_002DD2F4;
+extern s32 g_cinitSlotheapMethod;
 
-extern SLOTHEAP B_004520A8_2014C8;
-
-extern SLOTHEAP B_004520D0;
-
-extern SLOTHEAP B_004520F8;
-
-extern SLOTHEAP B_00452120;
-
-extern SLOTHEAP B_00452148;
-
-extern SLOTHEAP B_00452170;
+extern SLOTHEAP g_slotheapPair_2014C8;
 
 void func_002014C8(s32 initialize, s32 priority) {
     if ((priority == 0xFFFF) && (initialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8_2014C8, PAIR_SIZE, 0x2000, 0x10);
+        if (++g_cinitSlotheapPair == 1) {
+            CreateSlotheapSwAlign(&g_slotheapPair_2014C8, PAIR_SIZE, 0x2000, 0x10);
         }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapVarb == 1) {
+            CreateSlotheapSwAlign(&g_slotheapVarb, VARB_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
+        if (++g_cinitSlotheapFrame == 1) {
+            CreateSlotheapSwAlign(&g_slotheapFrame, FRAME_SIZE, 0x200, 0x10);
         }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
+        if (++g_cinitSlotheapProc == 1) {
+            CreateSlotheapSwAlign(&g_slotheapProc, PROC_SIZE, 0x800, 0x10);
         }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
+        if (++g_cinitSlotheapSidebag == 1) {
+            CreateSlotheapSwAlign(&g_slotheapSidebag, SIDEBAG_SIZE, 0xC8, 0x10);
         }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
+        if (++g_cinitSlotheapMethod == 1) {
+            CreateSlotheapSwAlign(&g_slotheapMethod, METHOD_SIZE, 0x100, 0x10);
         }
     }
 }

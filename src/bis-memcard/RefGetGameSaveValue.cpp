@@ -3,12 +3,10 @@
 #include "cref.h"
 #include "gamesave.h"
 
-extern SW B_003DD490;
+extern SW g_sw;
 extern "C" {
-CRef RefGetSaveValue(SAVEVARS *, SAVEPATH *, SAVEDATA *);
-
 /* reads a save value with the world's save variables */
 CRef RefGetGameSaveValue(SAVEPATH *path, SAVEDATA *data) {
-    return RefGetSaveValue(&B_003DD490.savevars, path, data);
+    return RefGetSaveValue(&g_sw.savevars, path, data);
 }
 }

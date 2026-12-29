@@ -10,7 +10,7 @@
 #define SPLICE_EVENT_ACTIVATED 5
 #define SPLICE_EVENT_DEACTIVATED 6
 
-extern SW B_003DD490;
+extern SW g_sw;
 
 extern "C" {
 struct SO;
@@ -29,7 +29,7 @@ extern "C" void UpdateBeacon(BEACON *beacon)
     f32 range;
     s32 active;
     UpdateSo(beacon);
-    PO *focus = PpoSwFocusBase(&B_003DD490);
+    PO *focus = PpoSwFocusBase(&g_sw);
     if (focus == 0) {
         active = 0;
     } else if (!FIsBasicDerivedFrom(focus, beacon->focusClass)) {
@@ -44,7 +44,7 @@ extern "C" void UpdateBeacon(BEACON *beacon)
     }
     s32 kind = beacon->kind;
     if (kind == BEACON_KIND_NO_JOB || kind == BEACON_KIND_ALL_CLUES) {
-        active = (B_003DD490.pjobCurrent != 0) ? 0 : active;
+        active = (g_sw.pjobCurrent != 0) ? 0 : active;
     }
     // No change while the player is in the air or seen.
     if (active != 0 && FIsBasicDerivedFrom(focus, CID_JT) && (((JT *)focus)->jmpState != -1 || focus->NAlertLevel() == ALERT_LEVEL_FULL)) {

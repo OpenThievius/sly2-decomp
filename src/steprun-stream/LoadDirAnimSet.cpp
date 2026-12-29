@@ -6,7 +6,7 @@
 #include "ps2inline.h"
 #include "sw.h"
 #include "diranim.h"
-extern "C" SW B_003DD490;
+extern "C" SW g_sw;
 struct LO;
 extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 extern "C" ASEGCHN *PchnFindAseg(ASEG *, SO *, int, int);
@@ -16,7 +16,7 @@ extern "C" void LoadDirAnimSet(DIRANIMS *pdiranims, SO *scope)
         return;
     for (u32 index = 0; index < 4; index++) {
         DIRCHOICE *pchoice = &pdiranims->achoice[index];
-        ASEG *paseg = (ASEG *)PloFindSwObject_thunk(&B_003DD490, 4, pchoice->oid, scope);
+        ASEG *paseg = (ASEG *)PloFindSwObject_thunk(&g_sw, 4, pchoice->oid, scope);
         pchoice->paseg = paseg;
         if (paseg) {
             ASEGCHN *pchn = PchnFindAseg(paseg, scope, 1, 1);

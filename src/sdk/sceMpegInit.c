@@ -1,17 +1,17 @@
 #include "ee.h"
 #include "interrupts.h"
-extern void InitIpu();
+extern void sceIpuInit();
 int sceMpegInit(void)
 {
-    int flag = func_00239450();
+    int flag = DIntr();
     EE_REGISTER(volatile unsigned, 0x1000F590) = EE_REGISTER(volatile unsigned, 0x1000F520) | 0x10000;
     EE_REGISTER(volatile unsigned, 0x1000B000) &= 0xFFFFFEFF;
     EE_REGISTER(volatile unsigned, 0x1000B400) &= 0xFFFFFEFF;
     EE_REGISTER(volatile unsigned, 0x1000F590) = EE_REGISTER(volatile unsigned, 0x1000F520) & 0xFFFEFFFF;
     if (flag)
-        func_002394A0();
+        EIntr();
     EE_REGISTER(volatile unsigned, 0x1000B020) = 0;
     EE_REGISTER(volatile unsigned, 0x1000B420) = 0;
-    InitIpu();
+    sceIpuInit();
     return 1;
 }

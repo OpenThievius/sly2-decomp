@@ -5,7 +5,7 @@
 extern float g_2ddf10;
 extern "C" {
 void HandleAsegaEvents(ASEGA *);
-int FAsegaGone(ASEGA *);
+s32 FAsegaGone(ASEGA *asega);
 void RetractAsega(ASEGA *);
 }
 #define MIN_PLAY_RATE 0.0001f

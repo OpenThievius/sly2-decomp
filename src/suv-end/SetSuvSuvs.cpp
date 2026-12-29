@@ -4,7 +4,7 @@
 #include "alloc.h"
 #include "emitmesh.h"
 extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
-extern "C" EMITB *func_002590F0(EMITTER *, int);
+extern "C" EMITB *PemitbEnsureSuv(EMITTER *, int);
 static inline void *Alloc(int size)
 {
     ALLOCREQ request;
@@ -17,7 +17,7 @@ extern "C" void SetSuvSuvs(EMITTER *emitter, int emitok)
     int emitokOld = emitter->pemitb->emitok;
     if (emitokOld != emitok) {
         if (emitokOld == EMITOK_POINT) {
-            EMITB *emitb = func_002590F0(emitter, 1);
+            EMITB *emitb = PemitbEnsureSuv(emitter, 1);
             emitb->emitok = emitok;
             switch (emitok) {
             case EMITOK_BOX:

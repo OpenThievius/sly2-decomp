@@ -3,15 +3,17 @@
 #include "refsplice.h"
 
 struct BASIC;
-extern "C" void StickGadgetObj(BASIC *, int);
+struct GADGETOBJ;
+struct LO;
+extern "C" void StickGadgetObj(GADGETOBJ *pgadget, LO *plo);
 
-CRef RefCallStickGadgetObj(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallStickGadgetObj(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {0x2030};
-    int plo;
+    LO *plo;
     RefSetArgsFromSplice(1, args, aotyp, &plo);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    StickGadgetObj(object, plo);
+    StickGadgetObj((GADGETOBJ *)object, plo);
     return ref;
 }

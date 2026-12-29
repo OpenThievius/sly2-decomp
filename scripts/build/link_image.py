@@ -38,7 +38,7 @@ RETAIL = os.path.join('work', 'elf', 'SCUS_973.16')
 TEXT_START, TEXT_END, FILE_OFFSET_OF_TEXT = 0x100000, 0x259DF0, 0x80
 RODATA_START, RODATA_END = 0x262380, 0x2AC864
 import zero_objects  # noqa: E402  (scripts/build)
-from object_files import ADDRESS_NAME, chunk_groups, function_offset, inspect, loaded_sections, text_and_relocations  # noqa: E402
+from object_files import chunk_groups, function_offset, inspect, loaded_sections, text_and_relocations  # noqa: E402
 
 os.makedirs(RUNS, exist_ok=True)
 os.makedirs(os.path.join(BUILD, 'data'), exist_ok=True)
@@ -483,9 +483,8 @@ def definitions(swapped, active, defined):
             if name in seen or name in defined:
                 continue
             seen.add(name)
-            match = ADDRESS_NAME.match(name)
-            if match:
-                lines.append(f'{name} = 0x{match.group(2)};')
+            if tables.global_address(name) is not None:
+                lines.append(f'{name} = 0x{tables.global_address(name):X};')
             elif name in symbols:
                 lines.append(f'{name} = 0x{symbols[name]:X};')
             else:
@@ -493,7 +492,7 @@ def definitions(swapped, active, defined):
                 if derived[name] is not None:
                     lines.append(f'{name} = 0x{derived[name]:X};')
     for start in sorted(active):  # a whole file's own objects, at the address their names give (link_whole_data)
-        lines += [f'{name} = 0x{ADDRESS_NAME.match(name).group(2)};' for name in sorted(wholes[start][5]) if name not in seen]
+        lines += [f'{name} = 0x{tables.global_address(name):X};' for name in sorted(wholes[start][5]) if name not in seen]
     lines += [line.rstrip('\n') for line in open(os.path.join(SPLAT, 'undefined_syms_auto.txt'))]
     return lines
 
@@ -505,7 +504,7 @@ def assemble_piece(name, start):
                            '-I', 'include', '-I', os.path.join(SPLAT, 'asm'), '-o', stem + '.o', source])
     return stem + '.o'
 
-PROVIDED_NAME = re.compile(r'^[A-Za-z]{1,6}_([0-9A-F]{8})$')  # D_002A4E80, jtbl_002A4160
+PROVIDED_NAME = re.compile(r'^(?:[A-Za-z]{1,6}_([0-9A-F]{8})|D_([0-9A-F]{5,7}))$')  # D_002A4E80, jtbl_002A4160, Splat's short D_443B80
 
 def piece_definitions(pieces):
     """PROVIDE lines for the names the assembly refers to that no object defines (an address inside a raw piece, a symbol of the
@@ -515,7 +514,7 @@ def piece_definitions(pieces):
     for name in sorted(referenced_names):
         match = PROVIDED_NAME.match(name)
         if match:
-            lines.append(f'PROVIDE({name} = 0x{match.group(1)});')
+            lines.append(f'PROVIDE({name} = 0x{match.group(1) or match.group(2)});')
         elif name in symbols:
             lines.append(f'PROVIDE({name} = 0x{symbols[name]:X});')
     return lines
@@ -531,7 +530,12 @@ for directory, _, files in os.walk(os.path.join(SPLAT, 'asm')):
 for directory, _, files in os.walk(os.path.join(ROOT, 'src')):
     for file in files:
         if file.endswith(('.c', '.cpp')):
-            referenced_names.update(re.findall(r'\b[A-Za-z]{1,6}_[0-9A-F]{8}\b', open(os.path.join(directory, file), encoding='utf-8', errors='replace').read()))
+            referenced_names.update(re.findall(r'\b(?:[A-Za-z]{1,6}_[0-9A-F]{8}|D_[0-9A-F]{5,7})\b', open(os.path.join(directory, file), encoding='utf-8', errors='replace').read()))
+# a data file's object is in neither list definitions() reads (swapped functions, whole files): what it refers to is provided here, under any name
+for _, object_path, _ in data_files.values():
+    with open(object_path, 'rb') as handle:
+        referenced_names.update(symbol.name for symbol in ELFFile(handle).get_section_by_name('.symtab').iter_symbols()
+                                if symbol['st_shndx'] == 'SHN_UNDEF' and symbol.name)
 piece_sources = {}
 
 LINK_RUNS = os.cpu_count() or 4
@@ -620,13 +624,13 @@ def build(swapped, active, raw_pieces):
         handle.write(image_bytes)
     zero_credited = []  # zero-initialised objects of the active whole files that retail keeps as zeros in .rodata (zero_objects.py)
     for start in sorted(active):
-        names = {name for name in wholes[start][5] if ADDRESS_NAME.match(name)}
+        names = {name for name in wholes[start][5] if tables.global_address(name) is not None}
         if not names:
             continue
         with open(wholes[start][1], 'rb') as handle:
             elf = ELFFile(handle)
             sections = {index: section.name for index, section in enumerate(elf.iter_sections())}
-            symbols = [(int(ADDRESS_NAME.match(symbol.name).group(2), 16), symbol['st_size'], sections.get(symbol['st_shndx'], ''))
+            symbols = [(tables.global_address(symbol.name), symbol['st_size'], sections.get(symbol['st_shndx'], ''))
                        for symbol in elf.get_section_by_name('.symtab').iter_symbols() if symbol.name in names]
         zero_credited += zero_objects.zero_ranges(symbols, lambda address, size: retail[FILE_OFFSET_OF_TEXT + address - TEXT_START:FILE_OFFSET_OF_TEXT + address - TEXT_START + size],
                                                   RODATA_START, RODATA_END)
@@ -717,7 +721,7 @@ for attempt in range(1, 12):
         defined_names = {function['name'] for function in functions} | set(symbols)
         with open(os.path.join(BUILD, 'fallbacks.tsv'), 'w') as handle:
             for address in sorted(failing):
-                missing = sorted(name for name in candidates[address][1] if name not in defined_names and not ADDRESS_NAME.match(name))
+                missing = sorted(name for name in candidates[address][1] if name not in defined_names and tables.global_address(name) is None)
                 handle.write(f"{address:#X}\t{by_address[address]['name']}\t{'unresolved: ' + ' '.join(missing[:4]) if missing else differences.get(address, 'rodata differs')}\n")
     swapped -= failing
 else:

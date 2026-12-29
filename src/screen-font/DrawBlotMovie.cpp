@@ -16,7 +16,7 @@ enum MaskMode {
     MASK_END = 4
 };
 
-// func_00217298's kind: the four state changes around a mask's two draws
+// AddBlotMaskPass's kind: the four state changes around a mask's two draws
 enum MaskPass {
     MASK_PASS_BEFORE_BEGIN = 1,
     MASK_PASS_BEFORE_END,
@@ -35,11 +35,11 @@ struct DRAWCONTEXT {
 };
 
 extern "C" {
-void func_001A5ED8(BLOT *);
+void func_001A5ED8();
 int IsBlotMovieDrawn(BLOT *);
-void func_002185D0(SPRITE *);
+void QueueRootSpriteDraw(SPRITE *);
 void AddBlotSetupPacket(BLOT *);
-void func_00217298(BLOT *, int, float); // adds the draw that changes the mask state
+void AddBlotMaskPass(BLOT *, int, float); // adds the draw that changes the mask state
 void DrawMovieCharacter(MOVIECHAR *, AFFINE2D *, DRAWCONTEXT *, int);
 struct SL;
 void ClearSl(SL *psl);
@@ -89,10 +89,10 @@ static inline void ClearColors(DRAWCONTEXT *context) {
 // its ends; the slot that ends it may hold a character of its own. The packets are written uncached.
 extern "C" void DrawBlotMovie(BLOT *blot)
 {
-    func_001A5ED8(blot);
+    func_001A5ED8();
     if (!IsBlotMovieDrawn(blot)) return;
     float depth = FIRST_DEPTH;
-    func_002185D0((SPRITE *)blot->asprite);
+    QueueRootSpriteDraw((SPRITE *)blot->asprite);
     BeginUncached(&g_2dea28);
     AddBlotSetupPacket(blot);
     SLOT *maskSlot = 0;
@@ -103,17 +103,17 @@ extern "C" void DrawBlotMovie(BLOT *blot)
             context[0].base = depth;
             context[0].field_0x0 = 1;
             maskSlot = slot;
-            func_00217298(blot, MASK_PASS_BEFORE_BEGIN, depth - 1.0f);
+            AddBlotMaskPass(blot, MASK_PASS_BEFORE_BEGIN, depth - 1.0f);
             DrawMovieCharacter(slot->pchar, &slot->xf, &context[0], slot->flag);
-            func_00217298(blot, MASK_PASS_AFTER_BEGIN, context[0].base + 1.0f);
+            AddBlotMaskPass(blot, MASK_PASS_AFTER_BEGIN, context[0].base + 1.0f);
         } else if (slot->maskMode == MASK_END) {
             ClearColors(&context[0]);
             context[0].base = depth;
             context[0].field_0x0 = 1;
-            func_00217298(blot, MASK_PASS_BEFORE_END, depth - 1.0f);
+            AddBlotMaskPass(blot, MASK_PASS_BEFORE_END, depth - 1.0f);
             DrawMovieCharacter(maskSlot->pchar, &maskSlot->xf, &context[0], maskSlot->flag);
             maskSlot = 0;
-            func_00217298(blot, MASK_PASS_AFTER_END, context[0].base + 1.0f);
+            AddBlotMaskPass(blot, MASK_PASS_AFTER_END, context[0].base + 1.0f);
             if (slot->pchar) {
                 FillColors(&context[1], slot);
                 depth += DEPTH_STEP;

@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* The sorted lists of the exception runtime's frame tables: func_0023F3D8 sorts one by key and func_0023F2D8 merges one into another.
+/* The sorted lists of the exception runtime's frame tables: end_fde_sort sorts one by key and fde_merge merges one into another.
    C and C++. */
 #ifndef SLY2_SORTLIST_H
 #define SLY2_SORTLIST_H

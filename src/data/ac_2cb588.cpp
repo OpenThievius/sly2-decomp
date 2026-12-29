@@ -3,7 +3,7 @@
 // listed in config/us/data_files.tsv (link_image.py links it at its address and checks the bytes).
 
 extern "C" void ExplodeExploExplso__FP5EXPLOP6EXPLSO();
-extern "C" void func_00138BA0();
+extern "C" void EvaluateAcgbl();
 
 // data-ok: retail's bytes at 0X2CB588
-void *D_002CB588[8] = {0, 0, 0, (void *)ExplodeExploExplso__FP5EXPLOP6EXPLSO, 0, (void *)func_00138BA0, 0, 0};
+void *g_vtableExplo[8] = {0, 0, 0, (void *)ExplodeExploExplso__FP5EXPLOP6EXPLSO, 0, (void *)EvaluateAcgbl, 0, 0};

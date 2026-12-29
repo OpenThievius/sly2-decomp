@@ -4,7 +4,7 @@
 #include "so.h"
 #include "refsplice.h"
 
-CRef func_00100C80(SO *object, int count, CRef *args)
+extern "C" CRef func_00100C80(SO *object, int count, CRef *args)
 {
     int aotyp[1] = {2};
     VECTOR vec;

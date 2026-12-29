@@ -8,10 +8,11 @@
 #ifndef SLY2_TIMEDCALL_H
 #define SLY2_TIMEDCALL_H
 #include "cref.h"
+#include "gcnode.h"
 
 struct CPair {
     /* 0x00 */ s32 cref;            /* the reference count AddSwTimedCall bumps and CancelSwTimedCall drops */
-    u8 unknown_0x4[0x4];
+    /* 0x04 */ GCLINKS links;       /* the neighbours in the pair pool's lists (UnlinkPairNode) */
     /* 0x08 */ CRef ref;
     /* 0x10 */ struct CPair *next;
 };

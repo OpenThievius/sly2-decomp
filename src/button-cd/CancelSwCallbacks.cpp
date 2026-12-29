@@ -1,10 +1,9 @@
+#include "slotheaps.h"
 #include "sly2.h"
 #ifdef __mips__
-struct SLOTHEAP;
 struct PMF { short delta; short index; int pfn; };
 struct CB { unsigned plo; PMF pmf; int nArg; CB *pnext; };
 #include "sw.h"
-extern "C" void FreeSlotheapPv(SLOTHEAP *, void *);
 
 extern "C" void CancelSwCallbacks(SW *psw, unsigned grf, unsigned plo, PMF pmf, int nArg)
 {
@@ -30,7 +29,6 @@ extern "C" void CancelSwCallbacks(SW *psw, unsigned grf, unsigned plo, PMF pmf, 
 #include "sw.h"
 #include "swcb.h"
 /* On a host the entry holds the whole PMF (swcb.h): the callback to cancel arrives as the constant's address. */
-extern "C" void FreeSlotheapPv(SLOTHEAP *, void *);
 
 extern "C" void CancelSwCallbacks(SW *psw, unsigned grf, void *plo, PMFARG pmfArg, int nArg)
 {

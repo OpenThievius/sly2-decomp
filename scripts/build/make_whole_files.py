@@ -35,6 +35,8 @@ import sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'scripts', 'matching'))
+sys.path.insert(0, os.path.join(ROOT, 'scripts'))
+import tables  # noqa: E402
 # the C/C++ text of a source as top-level items (split, classify, rename, merge, cut and insert): source_items.py; imported here
 # under the same names, which the other tools and the tests reach as make_whole_files.<name>
 from source_items import (  # noqa: E402,F401
@@ -542,8 +544,8 @@ def cut_function(object_path, offset, output):
         symbol = symbols[number]
         if symbol['st_shndx'] == text_index and symbol.name and symbol['st_info']['type'] != 'STT_SECTION':
             outside[symbol.name] = symbol['st_value']
-        elif (symbol['st_shndx'] != 'SHN_UNDEF' or not symbol.name) and not re.match(r'^[A-Z]{1,3}_[0-9A-Fa-f]{8}$', symbol.name):
-            # an object the file defines under its retail address name (link_image.py link_whole_data) is cut as a name too
+        elif (symbol['st_shndx'] != 'SHN_UNDEF' or not symbol.name) and tables.global_address(symbol.name) is None:
+            # an object the file defines under a name that gives its address (link_image.py link_whole_data) is cut as a name too
             raise ValueError(f'relocation at {place:#x} against {symbol.name or "a section"}: not a name')
         index_of[number] = len(table) + 1
         table.append((symbol.name, 0, 0, 0x10))  # an undefined global name

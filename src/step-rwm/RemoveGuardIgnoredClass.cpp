@@ -2,7 +2,7 @@
 #include "sly2.h"
 #include "stepguard.h"
 void *memmove(void *, const void *, unsigned int);
-void RemoveGuardIgnoredClass(STEPGUARD *guard, int cid)
+extern "C" void RemoveGuardIgnoredClass(STEPGUARD *guard, int cid)
 {
     for (int index = 0; index < guard->cignoredClass; index++) {
         int *list = guard->aignoredClass;

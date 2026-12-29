@@ -4,7 +4,7 @@
 extern "C" void VisitTaskInOrder_self(TASK *, int *, TASK **, int, int);
 // Appends a task to the order once it has been visited as often as it has prerequisites, keeping the greatest depths it was reached at, then
 // visits its dependents.
-void VisitTaskInOrder(TASK *task, int *count, TASK **tasks, int depth, int jobDepth)
+extern "C" void VisitTaskInOrder(TASK *task, int *count, TASK **tasks, int depth, int jobDepth)
 {
     int visits = task->cVisit + 1;
     int depthMax = task->depthMax;

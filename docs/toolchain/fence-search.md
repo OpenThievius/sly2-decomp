@@ -26,7 +26,7 @@ On 14 tie-class walls with a gap of 1 to 4 words (`config/matching/function_stat
 
 | Function | Before | After | The edit |
 |---|---|---|---|
-| func_001F2500 | 3 | **0** | `do { word.whole = 0; } while (0);` |
+| UpdateSoRo | 3 | **0** | `do { word.whole = 0; } while (0);` |
 | RefOpMap | 4 | **0** | one `__asm__ __volatile__("");` before a call |
 | the other 12 | 1 to 4 | unchanged | |
 
@@ -37,7 +37,7 @@ in the slot of the entry `b`) and, with the wrapper, a `.p2align 3` that gcc add
 ## What it says about the rules
 
 - The wrapper form is already allowed in macro form (AGENTS.md: `do { } while (0)` "only as the form C macros take that the original plausibly
-  had"); func_001F2500 would need a macro that plausibly existed, which is a judgement.
+  had"); UpdateSoRo would need a macro that plausibly existed, which is a judgement.
 - The fence and barrier forms are banned. A ruling would have to name one shared helper per form in `include/ps2inline.h`, with no
   instruction emitted, measured on more than one function (the two above), and extend `tests/check_repository.py` and `record.scan`.
 - `record.scan` did not see `__asm__ __volatile__ (` until c2a1dd07; a draft with a barrier printed `RULES: ok` before that.
@@ -56,8 +56,8 @@ Not tried: statement swaps with a dependency check, a temporary for an expressio
 | 11-20 | 36 | 0 | 17 | 18 | 1 |
 | total | 81 | 3 | 25 | 51 | 2 |
 
-**Landed with a helper (2):** `RefOpMap` (552 B, one barrier) and `func_00241B18` (160 B, one barrier): 712 B, 0.057% of the code. The third zero,
-`func_001F2500`, needs `do { } while (0)` outside a macro, which stays banned, so it is not landed.
+**Landed with a helper (2):** `RefOpMap` (552 B, one barrier) and `ShutdownCd` (160 B, one barrier): 712 B, 0.057% of the code. The third zero,
+`UpdateSoRo`, needs `do { } while (0)` outside a macro, which stays banned, so it is not landed.
 
 **Near misses left:** `CMovieText_ClineWrap`, `PresetBentleyAccel`, `SetCmLookAt` at 2 words, `func_0020B140` at 3, `Swarm_AddSoCustomXps` 17 to 5,
 `ClsgClipSoBspEdges` 16 to 6. `AllocZpr` (0x170548): best with the allowed helpers 10 (a read-only fence, kind U, reaches 6 but is not ruled; with the

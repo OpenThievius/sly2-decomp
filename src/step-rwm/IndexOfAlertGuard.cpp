@@ -1,6 +1,6 @@
 #include "sly2.h"
 #include "stepguard.h"
-int IndexOfAlertGuard(ALERT *owner, STEPGUARD *guard)
+extern "C" int IndexOfAlertGuard(ALERT *owner, STEPGUARD *guard)
 {
     for (int index = 0; index < owner->cguard; index++) {
         if (guard == owner->apguard[index])

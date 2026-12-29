@@ -2,7 +2,7 @@
 #include "splicenodes.h"
 
 // Makes the value a procedure, counts the reference and drops what the value held.
-CRef *SetScriptValueFunction(CRef *self, CProc *procedure)
+extern "C" CRef *SetScriptValueFunction(CRef *self, CProc *procedure)
 {
     procedure->node.cref++;
     self->Decref();

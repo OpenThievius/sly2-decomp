@@ -3,4 +3,4 @@
 // listed in config/us/data_files.tsv (link_image.py links it at its address and checks the bytes).
 
 // data-ok: retail's bytes at 0X2C3DE0
-float D_002C3DE0 = 5.0f;
+float g_dtJumperRest = 5.0f;

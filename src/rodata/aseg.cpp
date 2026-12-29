@@ -10,4 +10,4 @@ void PostAsegLoadCallback();
 }
 
 // data-ok: typed from PostAsegLoad (a pointer to member function, non-virtual, PostAsegLoadCallback), retail's bytes at 0X2A46C8
-extern const PMF D_002A46C8 = {0, -1, {PostAsegLoadCallback}};
+extern const PMF g_pmfPostAsegLoadCallback = {0, -1, {PostAsegLoadCallback}};

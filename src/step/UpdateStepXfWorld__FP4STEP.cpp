@@ -2,7 +2,7 @@
 #include "sly2.h"
 #include "ps2inline.h"
 #include "tnfn.h"
-extern LM D_002C41B0;
+extern LM g_lmCameraTilt;
 float GLimitLm(LM *, float);
 extern "C" float atan2f(float, float);
 void UpdateStepXfWorld(TNFN *step)
@@ -12,7 +12,7 @@ void UpdateStepXfWorld(TNFN *step)
         float dy = step->aclq[1].g0;
         float length = Sqrt(dx * dx + dy * dy);
         float tiltRaw = atan2f(step->aclq[2].g0, length);
-        float tilt = GLimitLm(&D_002C41B0, tiltRaw);
+        float tilt = GLimitLm(&g_lmCameraTilt, tiltRaw);
         step->lmTilt.gMax = tilt;
         step->lmTilt.gMin = tilt;
     }

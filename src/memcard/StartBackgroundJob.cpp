@@ -15,7 +15,7 @@ extern "C" void MemcardThreadMain(MEMCARD *card);
 extern "C" int CreateThread(THREADPARAM *);
 extern "C" int func_002355E0(int, MEMCARD *);
 void *memset(void *, int, unsigned int);
-extern char B_002E2080[], B_002E5270[];
+extern char g_abStackBackgroundJob[], B_002E5270[];
 
 /* Runs a member function of the SAVE (startCallback) on the card thread, once the thread's previous job has ended. */
 void StartBackgroundJob(MEMCARD *card, MCPMFARG startCallback)
@@ -36,12 +36,12 @@ void StartBackgroundJob(MEMCARD *card, MCPMFARG startCallback)
     card->busy = MEMORY_CARD_SYNC_RUNNING;
     memset(&param, 0, sizeof(param));
     param.entry = (void *)MemcardThreadMain;
-    param.stack = B_002E2080;
+    param.stack = g_abStackBackgroundJob;
     param.stackSize = MEMCARD_THREAD_STACK_SIZE;
     param.globalPointer = B_002E5270;
     param.priority = MEMCARD_THREAD_PRIORITY;
     int threadId = CreateThread(&param);
     card->threadId = threadId;
-    B_004425D0.memcard = threadId;
+    g_threadids.memcard = threadId;
     func_002355E0(card->threadId, card);
 }

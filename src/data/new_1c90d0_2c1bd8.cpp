@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Typed by hand (make_data_files.py keeps this file).
 // Read by DrawLoadingLogo: the triangle list of one loading-logo part (StaticInitLoadingLogo stores its address as the part's
-// atri, its triangle count 62 as ctri). Each triangle is three vertex indices (ipos) into the position table D_002C10D0.
+// atri, its triangle count 62 as ctri). Each triangle is three vertex indices (ipos) into the position table g_alogovertex.
 #include "loadinglogo.h"
 
 // data-ok: typed from DrawLoadingLogo

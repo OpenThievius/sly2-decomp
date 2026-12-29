@@ -10,6 +10,7 @@
 #include "lm.h"
 #include "vu0inline.h"
 #include "ps2inline.h"
+float GLimitLm(LM *range, float value);
 
 extern "C" {
 struct LO;
@@ -17,21 +18,21 @@ s128 PosLoWorld(LO *plo);
 int FGadgetAcquired(int);
 QW ComputePolarOffset(float rad, float sXY, float sZ);
 void ConvertOffsetToCylindrical(QW vec, float *prad, float *psXY, float *psZ);
-float GLimitLm__FP2LMf(LM *, float);
+
 void CarryThrow_UpdateArc(CARRYTHROW *, int);
 void CarryThrow_SetState(CARRYTHROW *, int);
 float atan2f(float, float);
-float RadYawSo(void *);
+float RadYawSo(struct SO *pso);
 float RadNormalize__Ff(float);
 void ReblendAsegbl(ASEGBL *pasegbl);
-int FAsegaGone(ASEGA *);
+s32 FAsegaGone(ASEGA *asega);
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 s32 FButtonPressedWithin(struct JOY *pjoy, u32 grfbtn, f32 dt);
 void func_00136530(BENTLEY *, int);
-CHN *PchnFindAseg(void *, void *, int, int);
+ASEGCHN *PchnFindAseg(ASEG *paseg, SO *pso, int dof, int fStripOnly);
 extern BENTLEY *g_2dd5bc;
-extern float D_002C40E0;
+extern float g_rCarryThrowReachScale;
 extern QW g_2a2dc0;
 extern QW g_2a2da0;
 extern QW g_2a2dd0;
@@ -77,7 +78,7 @@ extern "C" void CarryThrow_Update(CARRYTHROW *pcarry)
         } else {
             LM lmReach = pcarry->lmReach;
             if (FGadgetAcquired(0x24))
-                lmReach.gMax *= D_002C40E0;
+                lmReach.gMax *= g_rCarryThrowReachScale;
             VECTORQW offset;
             offset.q = VectorSub(pcarry->cameraAnchor.q, posOwner);
             offset.f[2] = 0.0f;
@@ -87,7 +88,7 @@ extern "C" void CarryThrow_Update(CARRYTHROW *pcarry)
             float dz = offset.f[2];
             offset.q = VectorAdd(offsetFlat, ComputePolarOffset(pjoy->radStick, pjoy->uStick * g_2dded0.dt * pcarry->svAim, dz));
             ConvertOffsetToCylindrical(offset.q, &radAim, &sAim, 0);
-            sAim = GLimitLm__FP2LMf(&lmReach, sAim);
+            sAim = GLimitLm(&lmReach, sAim);
             offset.q = ComputePolarOffset(radAim, sAim, dz);
             pcarry->cameraAnchor.q = VectorAdd(posOwner, offset.q);
         }
@@ -188,7 +189,7 @@ extern "C" void CarryThrow_Update(CARRYTHROW *pcarry)
 
     if (pcarry->pjtOwner->fLock == 1) {
         ASEGA *pasega = (ASEGA *)pcarry->pjtOwner->field_0x1030;
-        CHN *pchn = pasega ? PchnFindAseg(pasega->paseg, pcarry->pjtOwner, 6, 1) : 0;
+        CHN *pchn = pasega ? (CHN *)PchnFindAseg(pasega->paseg, pcarry->pjtOwner, 6, 1) : 0;
         if (pchn) {
             VECTORQW velocity;
             pchn->curve->Eval(pasega->tLocal, pasega->svtLocal, 0, &velocity.q);

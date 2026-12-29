@@ -9,10 +9,10 @@
 #include "carrythrow.h"
 #include "jtpipe.h"
 #include "binoc.h"
+extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" {
 extern QW g_2a2dd0;
 struct ALO;
-void SetXfKind(ALO *palo, XF *pxf, int kind);
 struct JT;
 void ScheduleJtGlance(JT *pjt);
 struct EXPL;
@@ -32,14 +32,14 @@ void CarryThrow_SetState(CARRYTHROW *pcarry, int state);
 struct JT;
 int func_001430C8(JT *pjt);
 struct JT;
-void func_00142868(JT *pjt, int fGlance);
+void SetJtGlance(JT *pjt, int fGlance);
 struct RUNBLEND;
 void ResetRunBlendFootsteps(RUNBLEND *prunbl);
 void SetBinocState(BINOC *binoc, int state);
 void RetractAsegaHandle(ASEGA **ppasega);
 void RetractSmaRef(SMA **ppsma);
 void ApplyAsegToHandle(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega);
-void func_001F14F8(SM *psm, ALO *paloRoot, int oidInitial, int grfapl, int mask, SMA **ppsma);
+void ReplaceSmaEx(SM *psm, ALO *paloRoot, int oidInitial, int grfapl, int mask, SMA **ppsma);
 }
 
 extern "C" void SetBentleyState(BENTLEY *pbentley, int state)
@@ -48,13 +48,13 @@ extern "C" void SetBentleyState(BENTLEY *pbentley, int state)
         return;
     switch (pbentley->state) {
     case 0:
-        SetXfKind((ALO *)pbentley, pbentley->pxfLinear, 2);
-        SetXfKind((ALO *)pbentley, pbentley->pxfAngular, 2);
+        SetXfKind((SO *)pbentley, pbentley->pxfLinear, 2);
+        SetXfKind((SO *)pbentley, pbentley->pxfAngular, 2);
         ScheduleJtGlance(pbentley);
         break;
     case 9: case 10: case 11:
-        SetXfKind((ALO *)pbentley, pbentley->pxfLinear, 2);
-        SetXfKind((ALO *)pbentley, pbentley->pxfAngular, 2);
+        SetXfKind((SO *)pbentley, pbentley->pxfLinear, 2);
+        SetXfKind((SO *)pbentley, pbentley->pxfAngular, 2);
         break;
     case 2:
         if (pbentley->field_0x108C == 0) {
@@ -128,8 +128,8 @@ extern "C" void SetBentleyState(BENTLEY *pbentley, int state)
     pbentley->tState = g_2dded0.t;
     switch (state) {
     case 0:
-        SetXfKind((ALO *)pbentley, pbentley->pxfLinear, 1);
-        SetXfKind((ALO *)pbentley, pbentley->pxfAngular, 1);
+        SetXfKind((SO *)pbentley, pbentley->pxfLinear, 1);
+        SetXfKind((SO *)pbentley, pbentley->pxfAngular, 1);
         if (pbentley->field_0x181C != 0) {
             pasegNew = pbentley->pasegState0;
             cAseg = 9;
@@ -141,7 +141,7 @@ extern "C" void SetBentleyState(BENTLEY *pbentley, int state)
         }
         pbentley->velGoal = g_2a2dd0;
         mask = func_001430C8(pbentley);
-        func_00142868(pbentley, 1);
+        SetJtGlance(pbentley, 1);
         break;
     case 1:
         pasegNew = pbentley->pasegRunState1;
@@ -174,8 +174,8 @@ extern "C" void SetBentleyState(BENTLEY *pbentley, int state)
     case 9:
         psm = pbentley->field_0x102C;
     case 10: case 11:
-        SetXfKind((ALO *)pbentley, pbentley->pxfLinear, 1);
-        SetXfKind((ALO *)pbentley, pbentley->pxfAngular, 1);
+        SetXfKind((SO *)pbentley, pbentley->pxfLinear, 1);
+        SetXfKind((SO *)pbentley, pbentley->pxfAngular, 1);
         pbentley->velGoal = g_2a2dd0;
         break;
     case 12:
@@ -192,6 +192,6 @@ extern "C" void SetBentleyState(BENTLEY *pbentley, int state)
     RetractAsegaHandle((ASEGA **)&pbentley->field_0x1030);
     RetractSmaRef((SMA **)&pbentley->field_0x1034);
     ApplyAsegToHandle(pasegNew, (ALO *)pbentley, tLocal, svt, cAseg, (ASEGA **)&pbentley->field_0x1030);
-    func_001F14F8(psm, (ALO *)pbentley, oid, cAseg, mask, (SMA **)&pbentley->field_0x1034);
+    ReplaceSmaEx(psm, (ALO *)pbentley, oid, cAseg, mask, (SMA **)&pbentley->field_0x1034);
     pbentley->Slot90();
 }

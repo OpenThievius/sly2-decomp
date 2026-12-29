@@ -3,14 +3,14 @@
 #include "matrix3q.h"
 #include "hitmark.h"
 
+int DrawEffectAt(RIP *effect, QW pos, MATRIX3Q *rotation);
 extern "C" {
 QW ConvertXfPos(XF *, XF *, QW);
-MATRIX3Q ConvertXfMat(XF *, XF *, MATRIX3Q *);
-int DrawEffectAt(RIP *, QW, MATRIX3Q *);
+MATRIX3Q ConvertXfMat(XF *pxfFrom, XF *pxfTo, const MATRIX3Q *pmat);
 }
 
 /* Draws the hit mark where the object it is on has carried it. */
-void DrawHitMarkEffect(STUCK *effect)
+extern "C" void DrawHitMarkEffect(STUCK *effect)
 {
     QW pos = ConvertXfPos(effect->anchor, 0, effect->pos);
     MATRIX3Q rotation;

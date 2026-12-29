@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "tank.h"
-extern LM D_002C4400;
+extern LM g_lmTankSkill;
 struct PO;
 extern "C" void InitPo(PO *ppo);
-void InitTank(TANK *ptank)
+extern "C" void InitTank(TANK *ptank)
 {
     InitPo(ptank);
-    ptank->lmSkill = D_002C4400;
+    ptank->lmSkill = g_lmTankSkill;
     ptank->skill = ptank->lmSkill.gMax;
     ptank->lmPan.gMin = -1.5f;
     ptank->lmPan.gMax = 1.5f;

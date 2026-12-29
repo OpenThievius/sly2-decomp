@@ -1,16 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "slotheaps.h"
 #include "sly2.h"
 #include "lo.h"
 #include "cref.h"
 #include "splicenodes.h"
 #include "cref_api.h"
-struct MAT3 { union { QW aq[3]; int an[12]; }; };
+#include "matrix3q.h"
 struct HMETHOD;
 #ifdef __mips__
 typedef int (BASIC::*PMFI)();
 typedef float (BASIC::*PMFF)();
 typedef QW (BASIC::*PMFV)();
-typedef MAT3 *(BASIC::*PMFM)();
+typedef MATRIX3Q *(BASIC::*PMFM)();
 typedef void (BASIC::*PMFP)(void *);
 typedef CRef (BASIC::*PMFR)();
 typedef BASIC *(BASIC::*PMFB)(int);
@@ -35,12 +36,10 @@ struct EOPID {
 #else
 #include "eopid.h"
 #endif
-extern char B_00452170[];
 extern "C" {
-CMethod *PmethodNew(void);
+void *PmethodNew(void);
 void func_00259CF8(HMETHOD *, CMethod *);
-void func_00256120(CMethod *);
-void FreeSlotheapPv(void *, void *);
+void UnlinkMethodNode(CMethod *);
 CRef *SetScriptValueHostFunction(CRef *, CMethod *);
 CRef *SetScriptValueBool(CRef *, int);
 CRef *SetF32__4CReff(CRef *, float);
@@ -59,19 +58,19 @@ struct HMETHOD {
     {
         CMethod *pmethod = p;
         if (pmethod != 0 && --pmethod->node.cref == 0) {
-            func_00256120(pmethod);
-            FreeSlotheapPv(B_00452170, pmethod);
+            UnlinkMethodNode(pmethod);
+            FreeSlotheapPv(&g_slotheapMethod, pmethod);
         }
     }
 };
-static inline void CopyMat(MAT3 *pdst, MAT3 *psrc)
+static inline void CopyMat(MATRIX3Q *pdst, MATRIX3Q *psrc)
 {
-    pdst->aq[0] = psrc->aq[0];
-    pdst->aq[1] = psrc->aq[1];
-    pdst->aq[2] = psrc->aq[2];
-    pdst->an[11] = 0;
-    pdst->an[7] = 0;
-    pdst->an[3] = 0;
+    pdst->row[0] = psrc->row[0];
+    pdst->row[1] = psrc->row[1];
+    pdst->row[2] = psrc->row[2];
+    ((int *)pdst)[11] = 0;
+    ((int *)pdst)[7] = 0;
+    ((int *)pdst)[3] = 0;
 }
 
 #ifdef __mips__
@@ -81,7 +80,7 @@ extern "C" CRef RefGetPeopid(BASIC *pbasic, EOPID *peopid)
     ref.m_tagk = TAGK_Nil;
     int grf = peopid->grf;
     if (grf & 1) {
-        CMethod *pmethodNew = PmethodNew();
+        CMethod *pmethodNew = (CMethod *)PmethodNew();
         HMETHOD hmethod;
         func_00259CF8(&hmethod, pmethodNew);
         hmethod.p->pbasic = pbasic;
@@ -118,7 +117,7 @@ extern "C" CRef RefGetPeopid(BASIC *pbasic, EOPID *peopid)
         case 4:
             ref.Decref();
             SetTag__4CRef4TAGK(&ref, TAGK_Matrix);
-            CopyMat((MAT3 *)ref.m_tag.m_pmatrix, (MAT3 *)pv);
+            CopyMat((MATRIX3Q *)ref.m_tag.m_pmatrix, (MATRIX3Q *)pv);
             break;
         case 9:
             SetScriptValueQuadratic(&ref, (CLQ *)pv);
@@ -174,7 +173,7 @@ extern "C" CRef RefGetPeopid(BASIC *pbasic, EOPID *peopid)
             ref.Decref();
             SetTag__4CRef4TAGK(&ref, TAGK_Matrix);
             {
-                MAT3 *pmat = (MAT3 *)ref.m_tag.m_pmatrix;
+                MATRIX3Q *pmat = (MATRIX3Q *)ref.m_tag.m_pmatrix;
                 CopyMat(pmat, (pbasic->*(peopid->pmfm))());
             }
             break;
@@ -217,7 +216,7 @@ extern "C" CRef RefGetPeopid(BASIC *pbasic, EOPID *peopid)
 typedef int (*PFNGETI)(void *);
 typedef float (*PFNGETF)(void *);
 typedef QW (*PFNGETV)(void *);
-typedef MAT3 *(*PFNGETM)(void *);
+typedef MATRIX3Q *(*PFNGETM)(void *);
 typedef void (*PFNGETP)(void *, void *);
 typedef CRef (*PFNGETR)(void *);
 typedef void *(*PFNGETB)(void *);
@@ -227,7 +226,7 @@ extern "C" CRef RefGetPeopid(BASIC *pbasic, EOPID *peopid)
     ref.m_tagk = TAGK_Nil;
     int grf = peopid->grfeopid;
     if (grf & 1) {
-        CMethod *pmethodNew = PmethodNew();
+        CMethod *pmethodNew = (CMethod *)PmethodNew();
         HMETHOD hmethod;
         func_00259CF8(&hmethod, pmethodNew);
         hmethod.p->pbasic = pbasic;
@@ -264,7 +263,7 @@ extern "C" CRef RefGetPeopid(BASIC *pbasic, EOPID *peopid)
         case 4:
             ref.Decref();
             SetTag__4CRef4TAGK(&ref, TAGK_Matrix);
-            CopyMat((MAT3 *)ref.m_tag.m_pmatrix, (MAT3 *)pv);
+            CopyMat((MATRIX3Q *)ref.m_tag.m_pmatrix, (MATRIX3Q *)pv);
             break;
         case 9:
             SetScriptValueQuadratic(&ref, (CLQ *)pv);
@@ -321,7 +320,7 @@ extern "C" CRef RefGetPeopid(BASIC *pbasic, EOPID *peopid)
             ref.Decref();
             SetTag__4CRef4TAGK(&ref, TAGK_Matrix);
             {
-                MAT3 *pmat = (MAT3 *)ref.m_tag.m_pmatrix;
+                MATRIX3Q *pmat = (MATRIX3Q *)ref.m_tag.m_pmatrix;
                 CopyMat(pmat, ((PFNGETM)PfnFromPmf(ppmf))(PvThisFromPmf(ppmf, pbasic)));
             }
             break;

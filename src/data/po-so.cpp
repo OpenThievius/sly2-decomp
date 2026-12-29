@@ -3,7 +3,7 @@
 // listed in config/us/data_files.tsv (link_image.py links it at its address and checks the bytes).
 
 // data-ok: retail's bytes at 0X2C3BA0
-unsigned int D_002C3BA0[32] = {0, 0, 0, 0, 0, 0, 0, 0, 0x3f800000, 0, 0, 0, 0, 0x3f800000, 0, 0, 0, 0, 0x3f800000, 0, 0, 0, 0x3f800000, 0, 0, 0x3f800000, 0, 0, 0x3f800000, 0, 0, 0};
+unsigned int g_aaxisCnstr[32] = {0, 0, 0, 0, 0, 0, 0, 0, 0x3f800000, 0, 0, 0, 0, 0x3f800000, 0, 0, 0, 0, 0x3f800000, 0, 0, 0, 0x3f800000, 0, 0, 0x3f800000, 0, 0, 0x3f800000, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2C3C20
-unsigned int D_002C3C20[8] = {0, 3, 2, 2, 2, 1, 1, 1};
+unsigned int g_actkCnstr[8] = {0, 3, 2, 2, 2, 1, 1, 1};

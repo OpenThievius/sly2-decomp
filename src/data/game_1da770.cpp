@@ -3,4 +3,4 @@
 // listed in config/us/data_files.tsv (link_image.py links it at its address and checks the bytes).
 
 // data-ok: retail's bytes at 0X2C3254
-float D_002C3254 = 5.0f;
+float g_dtMenuDialog = 5.0f;

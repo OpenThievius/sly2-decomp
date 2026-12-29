@@ -7,7 +7,7 @@
 struct SOHIT;
 
 extern "C" {
-s32 func_0017F550(SOHIT *psohit);
+s32 SoHit_FAnimDone(SOHIT *psohit);
 }
 
 #endif

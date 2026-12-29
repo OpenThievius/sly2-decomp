@@ -2,7 +2,7 @@
 #include "job.h"
 
 extern "C" {
-void InitLo(LO *plo);
+extern "C" void InitLo(LO *plo);
 void InitSl(SLLIST *psllist, s32 ibLink);
 
 void InitJob(JOB *pjob) {

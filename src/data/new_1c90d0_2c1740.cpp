@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Typed by hand (make_data_files.py keeps this file).
 // Read by DrawLoadingLogo (whole file 0x1C93E0): one part's 53 triangles (ctri 0x35, stride 12), each three indices into
-// the vertex table D_002C10D0. The 4 bytes after them stay assembly (nothing reads them).
+// the vertex table g_alogovertex. The 4 bytes after them stay assembly (nothing reads them).
 #include "loadinglogo.h"
 
 // data-ok: typed from DrawLoadingLogo

@@ -4,13 +4,13 @@
 #include "clock.h"
 #include "asega.h"
 #include "runblend.h"
+extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" {
-void SetXfKind(ALO *palo, XF *pxf, int kind);
 void ResetRunBlendFootsteps(RUNBLEND *prunbl);
 void RetractAsegaHandle(ASEGA **ppasega);
 void RetractSmaRef(SMA **ppsma);
 void ApplyAsegToHandle(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega);
-void func_001F1448(SM *psm, ALO *paloRoot, int oidInitial, int grfapl, SMA **ppsma);
+void ReplaceSma(SM *psm, ALO *paloRoot, int oidInitial, int grfapl, SMA **ppsma);
 extern QW g_2a2dd0;
 }
 
@@ -57,5 +57,5 @@ void SetMurrayCarryState(MURRAY *pmurray, int carrys)
     RetractAsegaHandle((ASEGA **)&pmurray->field_0x1030);
     RetractSmaRef((SMA **)&pmurray->field_0x1034);
     ApplyAsegToHandle((ASEG *)paseg, (ALO *)pmurray, tStart, 1.0f, grfapl, (ASEGA **)&pmurray->field_0x1030);
-    func_001F1448(psm, (ALO *)pmurray, -1, grfapl, (SMA **)&pmurray->field_0x1034);
+    ReplaceSma(psm, (ALO *)pmurray, -1, grfapl, (SMA **)&pmurray->field_0x1034);
 }

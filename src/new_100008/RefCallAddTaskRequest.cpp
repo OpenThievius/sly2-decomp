@@ -1,10 +1,11 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-extern "C" void AddSeqRecordAddTaskRequest(BASIC *, int, int);
+struct JSG;
+extern "C" void AddSeqRecordAddTaskRequest(JSG *jsg, int oidTask, int state);
 extern "C" const ARGTYPES<2> RO_002A3C08;
 
-CRef RefCallAddTaskRequest(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallAddTaskRequest(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3C08;
     int arg0;
@@ -12,6 +13,6 @@ CRef RefCallAddTaskRequest(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(2, args, &aotyp, &arg0, &arg1);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddSeqRecordAddTaskRequest(object, arg0, arg1);
+    AddSeqRecordAddTaskRequest((JSG *)object, arg0, arg1);
     return ref;
 }

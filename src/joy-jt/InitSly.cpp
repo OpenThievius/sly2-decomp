@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly.h"
+#include "carrypart.h"
 extern "C" void InitJt(JT *);
-extern "C" void func_0020B840(void *, void *, int);
+struct RUNBLEND;
+struct ALO;
+extern "C" void InitRunBlend(RUNBLEND *, ALO *, int);
 extern "C" void bevy_player_p25_default(void *, void *);
-extern "C" void Carry_Init(void *);
+extern "C" void Carry_Init(CARRYPART *pcarry);
 extern "C" void SetStepSpinRatio__FP4STEPf(STEP *, float);
 extern "C" SLY *g_2e1e40;
 /* JT's four words from field_0x10A8, reached through one pointer */
@@ -15,8 +18,8 @@ extern "C" void InitSly(SLY *sly)
     sly->jts = -1;
     sly->jtcs = -1;
     sly->field_0x18D0 = -1;
-    func_0020B840(sly->PvPart1320(), sly, 0x6F);
-    func_0020B840(sly->PvPart1C30(), sly, 0x6F);
+    InitRunBlend((RUNBLEND *)sly->PvPart1320(), (ALO *)sly, 0x6F);
+    InitRunBlend((RUNBLEND *)sly->PvPart1C30(), (ALO *)sly, 0x6F);
     TAIL10A8 *tail = (TAIL10A8 *)&sly->field_0x10A8;
     sly->field_0x1098 = -100.0f;
     sly->field_0x109C = 100.0f;
@@ -35,6 +38,6 @@ extern "C" void InitSly(SLY *sly)
     sly->field_0x1000 = 1;
     sly->field_0x1020 = 200.0f;
     sly->keyHull = 0xC7;
-    Carry_Init(sly->carry);
+    Carry_Init((CARRYPART *)sly->carry);
     g_2e1e40 = sly;
 }

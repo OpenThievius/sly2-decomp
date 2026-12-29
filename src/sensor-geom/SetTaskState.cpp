@@ -9,10 +9,10 @@
 #include "cstackframe.h"
 #include "jobmgr.h"
 extern "C" {
-extern int B_002DEB28;
-extern JOBMGR B_002DEB30;
-extern SAVE B_002E65E0;
-extern SW B_003DD490;
+extern int g_fInTaskAutosave;
+extern JOBMGR g_jobmgr;
+extern SAVE g_save;
+extern SW g_sw;
 void CollectTaskPrerequisites(TASK *, int, int *, TASK **);
 int FTaskRunning(TASK *);
 int IEpisodeCurrent(void);
@@ -34,14 +34,14 @@ static inline void *PvAllocStackClear(int cb)
 }
 /* Sets a task's state. Going to 1, 2 or 3 first raises the prerequisites that are behind, each under this task's cause; then the task and
    its dependents are updated, the episode's percentage goes to the save, and a task that just became complete notifies its job or may
-   autosave. B_002DEB28 guards against re-entry. */
+   autosave. g_fInTaskAutosave guards against re-entry. */
 extern "C" void SetTaskState(TASK *self, int state)
 {
     int old = self->state;
     if (state == old) return;
-    if (B_002DEB28 != 0) return;
+    if (g_fInTaskAutosave != 0) return;
     int statePrerequisite = -1;
-    B_002DEB28 = 1;
+    g_fInTaskAutosave = 1;
     switch (state) {
     case 0:
         break;
@@ -56,7 +56,7 @@ extern "C" void SetTaskState(TASK *self, int state)
     if (statePrerequisite != -1) {
         CStackFrame frame;
         int ctask = 0;
-        TASK **aptask = (TASK **)PvAllocStackClear(B_003DD490.ctask << 2);
+        TASK **aptask = (TASK **)PvAllocStackClear(g_sw.ctask << 2);
         self->pending = state;
         CollectTaskPrerequisites(self, statePrerequisite, &ctask, aptask);
         for (int index = 0; index < ctask; index++) {
@@ -70,12 +70,12 @@ extern "C" void SetTaskState(TASK *self, int state)
         self->pending = -1;
     }
     SetTaskStateCascade(self, state);
-    B_002DEB28 = 0;
+    g_fInTaskAutosave = 0;
     unsigned episode = IEpisodeCurrent();
     if (episode < 9) {
-        SAVEPATH *path = B_003DD490.apsavepathEpisodePercent[episode];
+        SAVEPATH *path = g_sw.apsavepathEpisodePercent[episode];
         if (path != 0)
-            B_003D4A60.SetInt(path, NPercentComplete(&B_002DEB30));
+            g_savedata.SetInt(path, NPercentComplete(&g_jobmgr));
     }
     if (FTaskRunning(self) != 0 && old != -1 && old < 2 && self->state >= 2) {
         if (self->job != 0) {
@@ -92,6 +92,6 @@ extern "C" void SetTaskState(TASK *self, int state)
             }
             if (allHaveJob == 0) return;
         }
-        TryAutosave(&B_002E65E0, 0);
+        TryAutosave(&g_save, 0);
     }
 }

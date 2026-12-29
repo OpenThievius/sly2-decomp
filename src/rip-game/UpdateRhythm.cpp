@@ -4,25 +4,27 @@
 #include "rhythm.h"
 #include "smp.h"
 #include "dancer.h"
+#include "sndsystem.h"
+#include "jobmgr.h"
 #define EVENT_RHYTHM_CUE 0x34
 
 extern "C" {
 void AddRhythmScore(RHYTHM *, f32);
 f32 GSmooth__FfffP3SMPPf(f32 value, f32 goal, f32 dt, SMP *psmp, f32 *pdvalue);
-f32 MarkClockTickRealOnly__FP5CLOCK(void *);
+f32 MarkClockTickRealOnly__FP5CLOCK(SNDSYSTEM *psnd);
 void PlayDancerMove(DANCER *, s32, s32, s32);
 struct LO;
 void UpdateLo(LO *plo);
 void UpdateRhythmCrowd(RHYTHM *);
-void bevy_camera_follow_activity(void *mgr, int event, void *arg);
-extern char B_002DEB30;
-extern char B_003DD040;
+void bevy_camera_follow_activity(JOBMGR *mgr, int event, void *arg);
+extern JOBMGR g_jobmgr;
+extern SNDSYSTEM g_sndsystem;
 
 /* Plays each cue's move when it is due while the game demonstrates; while it judges, announces each cue and counts the ones whose window
    passed without a press as missed. Then follows the score with the crowd. */
 void UpdateRhythm(RHYTHM *rhythm) {
     UpdateLo(rhythm);
-    f32 now = MarkClockTickRealOnly__FP5CLOCK(&B_003DD040);
+    f32 now = MarkClockTickRealOnly__FP5CLOCK(&g_sndsystem);
     switch (rhythm->mode) {
     case RHYTHM_DEMONSTRATING:
         for (s32 index = 0; index < rhythm->cnote; index++) {
@@ -40,7 +42,7 @@ void UpdateRhythm(RHYTHM *rhythm) {
             if (cue->fDone != 0) continue;
             if (cue->fAnnounced == 0 && cue->time < now) {
                 rhythm->btnCue = cue->btn;
-                bevy_camera_follow_activity(&B_002DEB30, EVENT_RHYTHM_CUE, rhythm);
+                bevy_camera_follow_activity(&g_jobmgr, EVENT_RHYTHM_CUE, rhythm);
                 cue->fAnnounced = 1;
             }
             if (cue->time + rhythm->windowLate < now) {

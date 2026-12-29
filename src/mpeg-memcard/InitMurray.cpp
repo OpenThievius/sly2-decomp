@@ -8,9 +8,13 @@ struct JTTUNING {
     f32 field_0xC;
 };
 extern "C" void InitJt(JT *);
-extern "C" void func_0020B840(void *, void *, int);
-extern "C" void func_0020BD78(void *);
-extern "C" void CarryThrow_Init(void *, void *);
+struct JUMPANIM;
+struct RUNBLEND;
+struct ALO;
+extern "C" void InitRunBlend(RUNBLEND *, ALO *, int);
+extern "C" void InitJumpAnim(struct JUMPANIM *pjumpanim);
+struct CARRYTHROW;
+extern "C" void CarryThrow_Init(CARRYTHROW *pcarry, JT *pjtOwner);
 extern "C" void *g_2f7900;
 extern "C" void InitMurray(MURRAY *murray)
 {
@@ -28,11 +32,11 @@ extern "C" void InitMurray(MURRAY *murray)
     murray->field_0x1414 = 3500.0f;
     murray->field_0x103C = 60.0f;
     murray->field_0x1048 = 125.0f;
-    func_0020B840(murray->runBlendA, murray, 0x15);
-    func_0020B840(murray->runBlendCarry, murray, 0x15);
-    func_0020B840(murray->runBlendD, murray, 0x15);
-    func_0020B840(murray->runBlendC, murray, 0x15);
-    func_0020BD78(murray->part1850);
+    InitRunBlend((RUNBLEND *)murray->runBlendA, (ALO *)murray, 0x15);
+    InitRunBlend((RUNBLEND *)murray->runBlendCarry, (ALO *)murray, 0x15);
+    InitRunBlend((RUNBLEND *)murray->runBlendD, (ALO *)murray, 0x15);
+    InitRunBlend((RUNBLEND *)murray->runBlendC, (ALO *)murray, 0x15);
+    InitJumpAnim((JUMPANIM *)murray->part1850);
     JTTUNING *tuning = (JTTUNING *)&murray->field_0x10A8;
     murray->field_0x1AC8 = -60.0f;
     murray->field_0x1434 = -60.0f;
@@ -44,7 +48,7 @@ extern "C" void InitMurray(MURRAY *murray)
     tuning->field_0x8 = 1.0f;
     tuning->field_0x4 = 0;
     tuning->field_0xC = 4500.0f;
-    CarryThrow_Init(murray->PvCarry(), murray);
+    CarryThrow_Init((CARRYTHROW *)murray->PvCarry(), (JT *)murray);
     murray->field_0x1000 = 4;
     g_2f7900 = murray;
 }

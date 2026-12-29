@@ -10,6 +10,7 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "so.h"
+#include "gmath.h"
 
 extern "C" {
 LO *PloFindSwObject_thunk(SW *, int, int, LO *);
@@ -22,7 +23,7 @@ s128 PosLoWorld(LO *plo);
 QW ConvertXfPos(XF *, XF *, QW);
 void *AllocateZeroedFrontMemory(ALLOCREQ *);
 void *memset(void *, int, unsigned);
-extern SW B_003DD490;
+extern SW g_sw;
 extern float D_002C3610;
 extern QW RO_002A2DF0;
 extern QW RO_002A2E00;
@@ -32,15 +33,6 @@ static inline ALLOCREQ *Aligned(ALLOCREQ *preq)
 {
     preq->cbAlign = 0x10;
     return preq;
-}
-
-static inline float GLimit(float g, float gMin, float gMax)
-{
-    if (g < gMin)
-        return gMin;
-    if (gMax < g)
-        return gMax;
-    return g;
 }
 
 /* the key of a run along the whole path at a constant speed, from `ppath->u` on */
@@ -67,7 +59,7 @@ extern "C" void BuildLaserBeams(LASER *plaser)
             SEG *pseg = &pbeam->aseg[iseg];
             pseg->nState = -1;
             if (pseg->oid != -1) {
-                LO *plo = PloFindSwObject_thunk(&B_003DD490, 1, pseg->oid, plaser);
+                LO *plo = PloFindSwObject_thunk(&g_sw, 1, pseg->oid, plaser);
                 if (plo != 0) {
                     if (FIsBasicDerivedFrom(plo, 0xA)) {
                         CRV *pcrv = (CRV *)plo;

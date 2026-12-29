@@ -3,14 +3,14 @@
 #include "cref.h"
 #include "refsplice.h"
 struct STEPGUARD;
-extern "C" int func_00171DA8(STEPGUARD *, BASIC *);
+extern "C" int FGuardScriptRunning(STEPGUARD *, BASIC *);
 
 extern "C" CRef func_00103EC0(STEPGUARD *guard, int count, CRef *args)
 {
     int aotyp[1] = {0x2071};
     BASIC *commandArgument;
     CRef ref = RefSetArgsFromSplice(1, args, aotyp, &commandArgument);
-    ref.SetBool(func_00171DA8(guard, commandArgument) != 0);
+    ref.SetBool(FGuardScriptRunning(guard, commandArgument) != 0);
     return ref;
 }
 

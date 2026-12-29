@@ -6,7 +6,7 @@ struct BASIC;
 extern "C" void Chaser_SetStateAnim(BASIC *, int, int, int);
 extern const ARGTYPES<3> RO_002A4088;
 
-CRef RefChaser_SetStateAnim(BASIC *object, int count, CRef *args)
+extern "C" CRef RefChaser_SetStateAnim(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<3> aotyp = RO_002A4088;
     int index;

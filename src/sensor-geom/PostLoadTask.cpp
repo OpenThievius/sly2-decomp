@@ -3,7 +3,7 @@
 #include "job.h"
 #include "sw.h"
 #include "tasktoggle.h"
-extern "C" SW B_003DD490;
+extern "C" SW g_sw;
 struct LO;
 extern "C" void PostLoLoad(LO *plo);
 struct SL;
@@ -12,9 +12,8 @@ extern "C" s32 FIsCurrentTask(struct TASK *p);
 extern "C" int FTaskRunning(TASK *);
 extern "C" void ApplyTaskToggles(void *owner, int state, int count, TASKTOGGLE *toggles);
 extern "C" void ApplyTaskAnims(JOB *pjob, s32 state, s32 canim, ANIMREC *aanim, s32 fPlay);
-extern "C" CRef RefGetGameSaveValue(SAVEPATH *, SAVEDATA *);
 extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
-extern "C" void func_001A6CA8(TASK *, int);
+extern "C" void SetAloFreezeMode(LO *plo, int freezeMode);
 extern "C" void PostLoadTask(TASK *task)
 {
     int i, resolved;
@@ -23,7 +22,7 @@ extern "C" void PostLoadTask(TASK *task)
         AppendSlEntry((SL *)&task->job->sllist, task);
     resolved = 0;
     for (i = 0; i < task->cprereq; i++) {
-        TASK *prereq = (TASK *)PloFindSwObject_thunk(&B_003DD490, 0x105, task->aoidPrereq[i], 0);
+        TASK *prereq = (TASK *)PloFindSwObject_thunk(&g_sw, 0x105, task->aoidPrereq[i], 0);
         if (prereq != 0)
             task->aprereq[resolved++] = prereq;
     }
@@ -32,7 +31,7 @@ extern "C" void PostLoadTask(TASK *task)
     SAVEPATH *pathComplete = &task->pathComplete;
     resolved = 0;
     for (i = 0; i < task->cdep; i++) {
-        TASK *dependent = (TASK *)PloFindSwObject_thunk(&B_003DD490, 0x105, task->aoidDep[i], 0);
+        TASK *dependent = (TASK *)PloFindSwObject_thunk(&g_sw, 0x105, task->aoidDep[i], 0);
         if (dependent != 0)
             task->adep[resolved++] = dependent;
     }
@@ -42,11 +41,11 @@ extern "C" void PostLoadTask(TASK *task)
         ApplyTaskAnims((JOB *)task, 5, task->canim, task->aanim, 1);
     }
     if (task->pathEnter.csym != 0) {
-        int cEnter = RefGetGameSaveValue(pathEnter, &B_003D4A60).m_tag.m_n;
+        int cEnter = RefGetGameSaveValue(pathEnter, &g_savedata).m_tag.m_n;
         task->cEnter = cEnter;
     }
     if (task->pathComplete.csym != 0) {
-        int cComplete = RefGetGameSaveValue(pathComplete, &B_003D4A60).m_tag.m_n;
+        int cComplete = RefGetGameSaveValue(pathComplete, &g_savedata).m_tag.m_n;
         task->cComplete = cComplete;
     }
     float limit = task->tLimit;
@@ -54,7 +53,7 @@ extern "C" void PostLoadTask(TASK *task)
         return;
     // bits 52 to 55 of grfo are the object's freeze mode
     if ((((s64)task->grfo << 8) >> 60) == 2)
-        func_001A6CA8(task, 0);
+        SetAloFreezeMode(task, 0);
     unsigned flags = task->grfSw;
     if ((flags ^ 1) & 1)
         task->pgrfentry->grf |= 2;

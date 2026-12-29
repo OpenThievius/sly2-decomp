@@ -6,16 +6,16 @@
 unsigned int D_002BFA90[4] = {0, 0x41200000, 0x3c23d70a, 0};
 
 // data-ok: retail's bytes at 0X2BFAA0
-float D_002BFAA0[4] = {1.0f, 0.0f, -0.75f, 0.0f};
+float g_clqZapFlashAlpha[4] = {1.0f, 0.0f, -0.75f, 0.0f};
 
 // data-ok: retail's bytes at 0X2BFAB0
-float D_002BFAB0[4] = {0.7f, 0.3f, 0.0f, 0.0f};
+float g_clqZapFlashPulse[4] = {0.7f, 0.3f, 0.0f, 0.0f};
 
 // data-ok: retail's bytes at 0X2BFAC0
-unsigned int D_002BFAC0[3] = {0x40600000, 0, 0x3f000000};
+unsigned int g_smpZapHeading[3] = {0x40600000, 0, 0x3f000000};
 
 // data-ok: retail's bytes at 0X2BFACC
 float D_002BFACC = 0.25f;
 
 // data-ok: retail's bytes at 0X2BFAD0
-float D_002BFAD0 = 7e+02f;
+float g_svZapKnockUpMin = 7e+02f;

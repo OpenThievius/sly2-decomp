@@ -2,7 +2,7 @@
 #include "stepguard.h"
 #include "clock.h"
 #include "guard.h"
-extern float D_002C3DE0;
+extern float g_dtJumperRest;
 extern "C" {
 void SetJumperState(JUMPER *, int);
 struct BASIC;
@@ -23,7 +23,7 @@ void UpdateJumper(JUMPER *pjumper)
                 SetJumperState(pjumper, 2);
             break;
         case 2:
-            if (pjumper->pso->psoSurface != 0 || D_002C3DE0 < g_2dded0.t - pjumper->tLand)
+            if (pjumper->pso->psoSurface != 0 || g_dtJumperRest < g_2dded0.t - pjumper->tLand)
                 SetJumperState(pjumper, 3);
             else if (pjumper->tLand <= g_2dded0.t) {
                 if (pjumper->fTrackTarget != 0)

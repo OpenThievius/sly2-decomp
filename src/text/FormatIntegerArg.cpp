@@ -1,14 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ostrm.h"
 #include "tft.h"
+int CchAchFromUl(char *buffer, int size, u64 value, unsigned int radix);
+void UpperizePchz(char *string);
 #define INTEGER_TEXT_SIZE 0x50
 #define INTEGER_DIGITS_SIZE 0x40
 
 extern "C" {
 int ExtractIntegerSign(TFT *format, u64 *argument);
 s32 GetConversionRadix(s32 conversion);
-int CchAchFromUl__FPciUlUi(char *buffer, int size, u64 value, unsigned radix);
-void UpperizePchz__FPc(char *text);
+
+
 int strlen(const char *);
 extern unsigned short RO_002A9460; // "-"
 extern unsigned short RO_002A9468; // "+"
@@ -73,14 +75,14 @@ void FormatIntegerArg(TFT *format, OSTRM *stream, u64 value)
             break;
         }
         prefixLength = strlen(prefix);
-        digitCount = CchAchFromUl__FPciUlUi(digits, INTEGER_DIGITS_SIZE, argument, GetConversionRadix(format->chType));
+        digitCount = CchAchFromUl(digits, INTEGER_DIGITS_SIZE, argument, GetConversionRadix(format->chType));
         zeroPadding -= digitCount;
         zeroPadding = zeroPadding >= 0 ? zeroPadding : 0;
     }
     digits[digitCount] = 0;
     if (format->fUpper) {
-        UpperizePchz__FPc(prefix);
-        UpperizePchz__FPc(digits);
+        UpperizePchz(prefix);
+        UpperizePchz(digits);
     }
     length = prefixLength + zeroPadding + digitCount;
     leftPadding = 0;

@@ -7,6 +7,7 @@
 #include "vectorquad.h"
 #include "util_splice_bif_api.h"
 #include "murray.h"
+#include "vectorops.h"
 
 extern "C" {
 struct BASIC;
@@ -17,8 +18,8 @@ struct LO;
 MATRIX4 *PmatLoWorld(LO *plo);
 void SetJtZapState(JTZAP *, int);
 extern float D_002BFACC;
-extern float D_002BFAD0;
-extern float D_002BFAD4;
+extern float g_svZapKnockUpMin;
+extern float g_svZapKnockMax;
 extern float D_002BFB00;
 extern float D_002BFB04;
 extern QW D_002BFAE0;
@@ -26,16 +27,7 @@ extern QW D_002BFAF0;
 extern QW g_2a2da0;
 extern QW g_2a2dc0;
 }
-QW bevy_camera_follow_track_heading_weight(void *, void *, QW);
-
-/* v scaled to unit length, or fallback when it is too short */
-static inline QW NormalizeOr(QW v, QW fallback)
-{
-    QW length = SqrtX(SquaredLength(v));
-    if (LaneX(length) < 0.0001f)
-        return fallback;
-    return ScaleByReciprocalX(v, length);
-}
+extern "C" QW bevy_camera_follow_track_heading_weight(LO *from, LO *to, QW vector);
 
 extern "C" void ZapKnockback(JTZAP *pzap)
 {
@@ -47,8 +39,8 @@ extern "C" void ZapKnockback(JTZAP *pzap)
         if (FIsBasicDerivedFrom(pzap->ptarget, 0x33)) {
             VectorHolder scale = VectorHolderFromFloat(D_002BFACC + 1.0f);
             knock.q = VectorScaleX(pzap->vecKnock, scale.m_q);
-            knock.q = ClampVectorLength(knock.q, D_002BFAD4);
-            knock.v.z = knock.v.z > D_002BFAD0 ? knock.v.z : D_002BFAD0;
+            knock.q = ClampVectorLength(knock.q, g_svZapKnockMax);
+            knock.v.z = knock.v.z > g_svZapKnockUpMin ? knock.v.z : g_svZapKnockUpMin;
         }
         break;
     case 0x40:
@@ -76,7 +68,7 @@ extern "C" void ZapKnockback(JTZAP *pzap)
                 dir.q = VectorSub(posJt, PosLoWorld(ptarget));
             }
             dir.v.z = 0.0f;
-            dir.q = NormalizeOr(dir.q, g_2a2da0);
+            dir.q = UnitVectorOr(dir.q, g_2a2da0);
             VectorHolder scaleOut = VectorHolderFromMemory(D_002BFB00);
             VectorHolder scaleUp = VectorHolderFromMemory(D_002BFB04);
             knock.q = BlendX(scaleOut.m_q, dir.q, scaleUp.m_q, g_2a2dc0);

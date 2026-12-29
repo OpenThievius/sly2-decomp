@@ -9,7 +9,7 @@ void GreyColor_1ed2d8(VECTOR *);
 struct LO;
 s128 PosLoWorld(LO *plo);
 void FitLinearFunction__FffffPfT4(float, float, float, float, float *, float *);
-void func_001A3B38(LIGHT *plight);
+void InvalidateSwLights(LIGHT *plight);
 
 void RebuildLight(LIGHT *light)
 {
@@ -61,6 +61,6 @@ void RebuildLight(LIGHT *light)
     intensity = light->strength < value ? value : light->strength;
     light->scaleA *= intensity;
     light->scaleB *= intensity;
-    func_001A3B38(light);
+    InvalidateSwLights(light);
 }
 }

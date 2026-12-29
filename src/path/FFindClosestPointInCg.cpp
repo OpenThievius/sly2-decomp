@@ -2,12 +2,11 @@
 #include "cg.h"
 
 extern "C" {
-/* PcgtPointInCgSafe also takes a grf (CG_ALL_LEAVES), which this call does not pass */
-void *PcgtPointInCgSafe(CG *pcg, CGE *pcgeFirst, QW point);
-QW PosClosestOnCgt(void *pcgt, QW point);
+CGF *PcgtPointInCgSafe(CG *pcg, CGE *pcge, QW pos, int grf);
+QW PosClosestOnCgt(CGF *pcgf, QW pos);
 
-int FFindClosestPointInCg(CG *pcg, QW point, QW *ppos) {
-    void *pcgt = PcgtPointInCgSafe(pcg, pcg->acge, point);
+int FFindClosestPointInCg(CG *pcg, QW point, QW *ppos, int grf) {
+    CGF *pcgt = PcgtPointInCgSafe(pcg, pcg->acge, point, grf);
     if (pcgt == 0) {
         return 0;
     }

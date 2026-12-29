@@ -6,4 +6,4 @@ extern "C" void CloseBufferedStream();
 extern "C" void RefillBufferedMemoryStream();
 
 // data-ok: retail's bytes at 0X2CA5A0
-void *D_002CA5A0[8] = {0, 0, 0, (void *)RefillBufferedMemoryStream, 0, (void *)CloseBufferedStream, 0, 0};
+void *g_vtableBufferedMemoryStream[8] = {0, 0, 0, (void *)RefillBufferedMemoryStream, 0, (void *)CloseBufferedStream, 0, 0};

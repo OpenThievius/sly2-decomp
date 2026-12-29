@@ -12,6 +12,9 @@
 #include "clock.h"
 #include "clq.h"
 #include "vectorops.h"
+#include "constr.h"
+#include "lm.h"
+#include "gmath.h"
 
 /* a LINK on its pathzone's list (PATHZONE::dlItem) */
 struct LINKENTRY : LINK {
@@ -19,15 +22,15 @@ struct LINKENTRY : LINK {
 };
 
 extern "C" {
-VectorHolder PosLoWorld(void *);
+VectorHolder PosLoWorld(LO *plo);
 float SWrapCrv(CRV *, float);
 f32 SMaxCrv(struct CRV *crv);
-void FindCrvClosestPointFromS(CRV *pcrv, QW pos, float s, void *pconstr, QW *pposClosest, QW *pnormTangentClosest, float *pu, float *ps);
+void FindCrvClosestPointFromS(CRV *pcrv, QW pos, float s, CONSTR *pconstr, QW *pposClosest, QW *pnormTangentClosest, float *pu, float *ps);
 void GetPathPosFromS(struct CRV *pcrv, QW *ppos, QW *pnormTangent, f32 s);
 int GoalFollowCrv_FAtEnd(GOALFOLLOWCRV *);
 void FindClosestPointOnSegment(QW, QW, QW, QW *, float *, float *);
 extern char B_003DD020[];
-extern float D_002BE630;
+extern float g_svGoalFollowCrv;
 extern float D_FLT_002BE634;
 extern CLQ D_FLT_002BE640;
 extern LM D_FLT_002BE650;
@@ -45,36 +48,6 @@ extern LM g_2bbb60;
 extern VectorHolder g_2a2da0;
 extern QW g_2a2dc0;
 extern QW g_2a2dd0;
-}
-
-static inline float GEvaluateClq(CLQ *pclq, float g)
-{
-    return pclq->g0 + g * (pclq->g1 + g * pclq->g2);
-}
-
-static inline float GLimit(float g, float gMin, float gMax)
-{
-    if (g < gMin)
-        return gMin;
-    if (gMax < g)
-        return gMax;
-    return g;
-}
-
-static inline float GLimitLm(LM *plm, float g)
-{
-    float gMin = plm->gMin;
-    float gMax = plm->gMax;
-    if (g < gMin)
-        return gMin;
-    if (gMax < g)
-        return gMax;
-    return g;
-}
-
-static inline float GMax(float a, float b)
-{
-    return a >? b;
 }
 
 /* v without its part along the up axis */
@@ -132,15 +105,15 @@ extern "C" void GoalFollowCrv_Steer(GOALFOLLOWCRV *goal)
 
     int fReverse = goal->reverse;
     FindCrvClosestPointFromS(goal->pcrv, pos.m_q, SWrapCrv(goal->pcrv, fReverse ? goal->s - D_FLT_002BE634 : goal->s + D_FLT_002BE634),
-                             B_003DD020, &posClosest.q, &tangent.q, 0, &goal->s);
+                             (CONSTR *)B_003DD020, &posClosest.q, &tangent.q, 0, &goal->s);
     if (goal->state == 1 || goal->state == 4) {
         fReverse = goal->result != 2;
         FindCrvClosestPointFromS(goal->pcrvLast, pos.m_q, SWrapCrv(goal->pcrvLast, fReverse ? goal->hint - D_FLT_002BE634 : goal->hint + D_FLT_002BE634),
-                                 B_003DD020, &posClosest.q, &tangent.q, 0, &goal->hint);
+                                 (CONSTR *)B_003DD020, &posClosest.q, &tangent.q, 0, &goal->hint);
     }
     tangent.q = NormalizeOr(Flatten(tangent.q), g_2a2da0).m_q;
     goal->distCurve = LaneX(SqrtX(SquaredLengthXy(VectorSub(posClosest.q, pos.m_q))));
-    float dsForward = GLimitLm(&D_FLT_002BE650, GEvaluateClq(&D_FLT_002BE640, goal->distCurve));
+    float dsForward = GLimitToLm(&D_FLT_002BE650, GEvaluateClq(&D_FLT_002BE640, goal->distCurve));
     float ds = fReverse ? -dsForward : dsForward;
 
     float speed;
@@ -149,7 +122,7 @@ extern "C" void GoalFollowCrv_Steer(GOALFOLLOWCRV *goal)
         velGoal.q = g_2a2da0.m_q;
         posGoal.q = pos.m_q;
     } else {
-        speed = D_002BE630;
+        speed = g_svGoalFollowCrv;
         switch (goal->state) {
         case 0:
         case 2:
@@ -223,7 +196,7 @@ extern "C" void GoalFollowCrv_Steer(GOALFOLLOWCRV *goal)
             if (gap < D_FLT_002BE670) {
                 turn = Fade(gap, D_FLT_002BE670);
                 QW direction = NormalizeOr(deltaFlat, g_2a2da0).m_q;
-                turn *= GLimitLm(&g_2bbb60, GEvaluateClq(&D_FLT_002BE680, LaneX(DotProductSharingOnes(direction, goal->pstep->matHeading.row[0]))));
+                turn *= GLimitToLm(&g_2bbb60, GEvaluateClq(&D_FLT_002BE680, LaneX(DotProductSharingOnes(direction, goal->pstep->matHeading.row[0]))));
                 if (turn != 0.0f) {
                     VECTORQW side;
                     side.q = CrossProduct(g_2a2dc0, velGoal.q);
@@ -244,7 +217,7 @@ extern "C" void GoalFollowCrv_Steer(GOALFOLLOWCRV *goal)
     QW velNew = vel;
     if (goal->field_0x40 == 0) {
         VECTORQW posInside;
-        if (func_001C0B50(ppathzone, posNew, &posInside.q)) {
+        if (FSnapPosToPathzone(ppathzone, posNew, &posInside.q)) {
             VECTORQW dpos;
             VECTORQW push;
             push.q = Flatten(VectorSub(posInside.q, posNew));

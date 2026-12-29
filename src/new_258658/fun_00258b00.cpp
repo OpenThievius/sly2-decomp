@@ -1,9 +1,0 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
-#include "emitter.h"
-extern "C" void SetEmitterEmitok(EMITTER *, int);
-sptr func_00258B00(EMITTER *emitter, int ensk)
-{
-    if (ensk == 1)
-        SetEmitterEmitok(emitter, EMITOK_BOX);
-    return emitter->pemitb->field_0x30;
-}

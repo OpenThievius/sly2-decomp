@@ -2,11 +2,13 @@
 #include "bentley.h"
 #include "geom.h"
 #include "xp.h"
-extern "C" void AddSafePointOnGeom(void *, GEOM *, QW);
-extern "C" void func_001942F0(void *);
-extern "C" void UpdateJtPipeLook(void *);
+struct JTPIPE;
+struct ATTACH;
+extern "C" void AddSafePointOnGeom(void *plist, GEOM *pgeom, QW pos);
+extern "C" void AddAttachSafePoint(ATTACH *pattach);
+extern "C" void UpdateJtPipeLook(JTPIPE *pjtpipe);
 
-void func_00135EB0(BENTLEY *pbentley)
+extern "C" void func_00135EB0(BENTLEY *pbentley)
 {
     switch (pbentley->state) {
     case 0: case 1: case 5: case 6: case 7: case 11: case 12: case 14: {
@@ -23,10 +25,10 @@ void func_00135EB0(BENTLEY *pbentley)
         break;
     }
     case 3:
-        func_001942F0(pbentley->PvAttach());
+        AddAttachSafePoint((ATTACH *)pbentley->PvAttach());
         break;
     case 13:
-        UpdateJtPipeLook(pbentley->PvPipe());
+        UpdateJtPipeLook((JTPIPE *)pbentley->PvPipe());
         break;
     }
 }

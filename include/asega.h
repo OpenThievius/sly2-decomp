@@ -105,7 +105,7 @@ struct ASEG : LO {
         };
         s32 wordsA8[2]; /* EnsureAsegBlendDynamic copies both words with the event data. */
     };
-    /* 0xB0 */ ASEGDEFAULT *pdefault; /* set by func_0012FDE8; PostAsegLoad queues PostAsegLoadCallback with it */
+    /* 0xB0 */ ASEGDEFAULT *pdefault; /* set by SetAsegDefault; PostAsegLoad queues PostAsegLoadCallback with it */
 };
 
 struct ASEGA : BASIC {
@@ -114,7 +114,7 @@ struct ASEGA : BASIC {
     /* 0x18 */ LO *paloRoot;   /* ApplyAseg */
     /* 0x1C */ f32 tLocal;
     /* 0x20 */ f32 tTarget;    /* SeekAsega, ApplyAseg */
-    /* 0x24 */ struct ASEGA *pasegaNextAll; /* the DLE of the global list B_003E1218 (RetractAsega removes from it): PasegaFindAlo follows it */
+    /* 0x24 */ struct ASEGA *pasegaNextAll; /* the DLE of the global list g_sw_dlAsega (RetractAsega removes from it): PasegaFindAlo follows it */
     u8 unknown_0x28[0x4];
     /* 0x2C */ struct ASEGA *pasegaNext; /* the DLE in ASEG::dlAsega: SetAsegsvtMaster follows it */
     u8 unknown_0x30[0x4];
@@ -122,7 +122,7 @@ struct ASEGA : BASIC {
     /* 0x38 */ struct PARTLINK *plink; /* ApplyAseg */
     /* 0x3C */ s32 grfapl;     /* ApplyAseg */
     /* 0x40 */ f32 svtLocal;   /* the playing rate: SeekAsega (svt * svtMaster * factor); ApplyAseg tests its sign; SnapAsega passes it to
-                                  each link; UpdateAsega advances tLocal by it; func_00204E38, func_00204ED8 pass it to the curve */
+                                  each link; UpdateAsega advances tLocal by it; VelLoFromAsega, VelAsegaChannel6 pass it to the curve */
     /* 0x44 */ f32 svt;        /* SeekAsega */
     /* 0x48 */ f32 svtMaster;  /* SeekAsega, ApplyAseg */
     /* 0x4C */ f32 factor;     /* SeekAsega; ApplyAseg stores the limited clqSpeed there */
@@ -132,7 +132,7 @@ struct ASEGA : BASIC {
     /* 0x5C */ s32 field_0x5C; /* ApplyAseg (0) */
 };
 
-/* What ApplyAseg links on each handle for a part (0x14 bytes, from func_0012CE50). */
+/* What ApplyAseg links on each handle for a part (0x14 bytes, from PvAllocSwPartLink). */
 struct PARTLINK {
     /* 0x00 */ ASEGSINK *psink; /* SnapAsega calls its slot 2 with nTarget */
     /* 0x04 */ unsigned nTarget;

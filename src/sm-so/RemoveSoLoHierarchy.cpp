@@ -9,8 +9,8 @@ struct LO;
 void RemoveLoHierarchy(LO *plo);
 void CancelSwCallbacks(SW *, unsigned, SO *, PMFARG, int);
 struct PATHZONE;
-void func_001F37C8(SO *so, PATHZONE *region);
-extern SW B_003DD490;
+void SetSoPathzone(SO *so, PATHZONE *region);
+extern SW g_sw;
 extern const PMFCONSTANT D_002A8270;
 }
 
@@ -23,8 +23,8 @@ extern "C" void RemoveSoLoHierarchy(SO *pso)
     PHYS *pphys = pso->pphys;
     LINK *plink = pphys != 0 ? pphys->plink : 0;
     if (plink != 0) {
-        CancelSwCallbacks(&B_003DD490, 3, pso, PMF_ARG(D_002A8270, D_002A8270.value), 0);
-        func_001F37C8(pso, 0);
+        CancelSwCallbacks(&g_sw, 3, pso, PMF_ARG(D_002A8270, D_002A8270.value), 0);
+        SetSoPathzone(pso, 0);
     }
     DLI dli;
     PushDli(&dli, &pso->dlChild);

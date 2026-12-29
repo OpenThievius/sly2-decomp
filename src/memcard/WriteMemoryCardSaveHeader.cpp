@@ -19,13 +19,13 @@ struct ICONSYS {
     char reserved3[512];
 };
 extern "C" {
-void ConvertAsciiToSjis(const char *src, unsigned short *dest);
-char *strcpy(char *destination, char *source);
+extern "C" void ConvertAsciiToSjis(const unsigned char *src, unsigned short *dest);
+char *strcpy(char *destination, const char *source);
 int sprintf(char *, const char *, ...);
 }
-int CreateMemoryCardFile(SAVE *save, const char *path, void *buffer, int byteCount);
+extern "C" int CreateMemoryCardFile(SAVE *save, const char *path, void *buffer, int byteCount);
 /* Writes icon.sys, which tells the console's browser how to show the save: its title, background, lights and icon files. */
-int WriteMemoryCardSaveHeader(SAVE *save, const char *directory, const char *title)
+extern "C" int WriteMemoryCardSaveHeader(SAVE *save, const char *directory, const char *title)
 {
     ICONSYS icon;
     char path[SAVE_PATH_SIZE];
@@ -66,7 +66,7 @@ int WriteMemoryCardSaveHeader(SAVE *save, const char *directory, const char *tit
     icon.ambientColor[0] = 0.5f;
     icon.ambientColor[1] = 0.5f;
     icon.ambientColor[2] = 0.5f;
-    ConvertAsciiToSjis(title, icon.title);
+    ConvertAsciiToSjis((const unsigned char *)title, icon.title);
     strcpy(icon.listIconName, "memcard_icon.ico");
     strcpy(icon.copyIconName, "memcard_icon.ico");
     strcpy(icon.deleteIconName, "memcard_icon.ico");

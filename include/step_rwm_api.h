@@ -14,8 +14,8 @@ struct MATRIX3Q;
 
 extern "C" {
 void PostGuardStunCommand(void *pguard, void *ptarget);
-float func_00208BB0(void *pguard);
-void func_00209840(struct GUARDHEADING *pheading, struct MATRIX3Q *pmat);
+float GRandGuardFleeDuration(void *pguard);
+void SetGuardHeadingMat(struct GUARDHEADING *pheading, struct MATRIX3Q *pmat);
 }
 #endif
 

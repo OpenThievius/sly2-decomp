@@ -3,13 +3,14 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "matrix3q.h"
+#include "sly2.h"
 extern "C" {
 extern QW g_2a2dc0; // up
 struct CRV;
 void GetPathPosFromS(struct CRV *pcrv, QW *ppos, QW *pnormTangent, f32 s);
 void BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(MATRIX3Q *, QW, QW);
 QW ComputePolarOffset(float, float, float);
-MATRIX3Q *PmatLoWorld(void *);
+MATRIX4 *PmatLoWorld(LO *plo);
 struct LO;
 QW ConvertAloPos(LO *from, LO *to, QW position);
 
@@ -36,7 +37,7 @@ void ComputeCameraZoneRailCoordinates(TN *tunnel, QW position, QW *localPosition
         *localPosition = RowDots(frame.matrixFake.row[0], frame.matrixFake.row[1], frame.matrixFake.row[2], delta);
         frame.matrixOut = frame.matrixFake;
     } else {
-        MATRIX3Q *pmat = PmatLoWorld(tunnel);
+        MATRIX4 *pmat = PmatLoWorld(tunnel);
         QW axis = pmat->row[0];
         *direction = ScaleByReciprocalX(axis, SqrtX(DotProduct(axis, axis)));
         *localPosition = ConvertAloPos(0, tunnel, position);

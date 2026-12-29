@@ -7,6 +7,8 @@
 #include "clock.h"
 #include "jtpipe.h"
 #include "lm.h"
+#include "gmath.h"
+#include "vectorops.h"
 
 extern QW g_2a2dd0;
 extern QW g_2a2dc0;
@@ -16,12 +18,12 @@ struct JMP;
 extern "C" void SetJmpState(JMP *pjmp, int kind, int param, void *pvBody);
 extern "C" s32 FButtonPressedWithin(struct JOY *pjoy, u32 grfbtn, f32 dt);
 extern "C" int GrfbtnVjoyPressedWithin(JOY *pjoy, u32 grfbtn, float dtWithin);
-extern "C" void ClearVjoyPresses(char *pvjoy, int grfbtn);
+extern "C" void ClearVjoyPresses(JOY *pjoy, int grfbtn);
 extern "C" void StartBinoc(BINOC *binoc, int mode, void *so, void *blot);
-extern "C" int FAsegaGone(ASEGA *pasega);
+extern "C" s32 FAsegaGone(ASEGA *asega);
 extern "C" void SetJtPipeState(JTPIPE *ppipe, int state);
 struct CRV;
-extern "C" float func_001E6728(CRV *pcrv, float s);
+extern "C" float SLimitCrv(CRV *pcrv, float s);
 extern "C" void GetPathPosFromS(float, PIPE *, QW *, int);
 extern "C" QW bevy_player_p14_1c4768(JOY *, QW);
 extern "C" void bevy_player_p14_19e110(JTPIPE *, LM *);
@@ -29,26 +31,8 @@ float GSmooth(float, float, float, SMP *, float *);
 float GModPositive(float, float);
 struct CRV;
 extern "C" f32 SMaxCrv(struct CRV *crv);
-extern "C" void func_001F4BF8(SO *pso);
+extern "C" void MarkSoOxaDirty(SO *pso);
 extern "C" void ReblendAsegbl(ASEGBL *pasegbl);
-
-/* v scaled to unit length, or `fallback` when v is shorter than 0.0001 */
-static inline QW NormalizeOr(QW v, QW fallback)
-{
-    QW length = SqrtX(SquaredLength(v));
-    if (LaneX(length) < 0.0001f)
-        return fallback;
-    return ScaleByReciprocalX(v, length);
-}
-
-static inline float GClamp(float g, float lo, float hi)
-{
-    if (g < lo)
-        return lo;
-    if (hi < g)
-        return hi;
-    return g;
-}
 
 /* The player's update while on a pipe: the stick picks the direction and the speed, then the position along the pipe moves */
 extern "C" void UpdateJtActivePipe(JTPIPE *ppipe)
@@ -73,7 +57,7 @@ extern "C" void UpdateJtActivePipe(JTPIPE *ppipe)
     }
     if (GrfbtnVjoyPressedWithin(pjoy, JOYBTN_R3, 0.15f)) {
         if (ppipe->pjt->FCanUseGadget(3)) {
-            ClearVjoyPresses((char *)pjoy, JOYBTN_R3);
+            ClearVjoyPresses(pjoy, JOYBTN_R3);
             StartBinoc((BINOC *)ppipe->pjt->PvBinoc(), 0, 0, 0);
         }
     }
@@ -90,9 +74,9 @@ extern "C" void UpdateJtActivePipe(JTPIPE *ppipe)
     if (stateNow == JTPIPES_Mount || stateNow == JTPIPES_Turn)
         return;
 
-    GetPathPosFromS(func_001E6728(ppipe->ppath, ppipe->s + 50.0f), ppipe->ppath, &l.posAhead, 0);
-    GetPathPosFromS(func_001E6728(ppipe->ppath, ppipe->s - 50.0f), ppipe->ppath, &l.posBehind, 0);
-    QW tangent = GeneralFromVector(NormalizeOr(VectorSub(l.posAhead, l.posBehind), g_2a2dc0));
+    GetPathPosFromS(SLimitCrv(ppipe->ppath, ppipe->s + 50.0f), ppipe->ppath, &l.posAhead, 0);
+    GetPathPosFromS(SLimitCrv(ppipe->ppath, ppipe->s - 50.0f), ppipe->ppath, &l.posBehind, 0);
+    QW tangent = GeneralFromVector(UnitVectorOr(VectorSub(l.posAhead, l.posBehind), g_2a2dc0));
     float zTangent = LaneZInGeneralRegister(tangent);
     /* on a steep stretch the player faces up the pipe: turn around if he does not */
     if (__builtin_fabsf(zTangent) > 0.5f) {
@@ -174,12 +158,12 @@ extern "C" void UpdateJtActivePipe(JTPIPE *ppipe)
         bevy_player_p14_19e110(ppipe, (LM *)l.agLimit);
         GSmooth(ppipe->s, l.agLimit[0], g_2dded0.dt, &l.smp, &l.asvLimit[0]);
         GSmooth(ppipe->s, l.agLimit[1], g_2dded0.dt, &l.smp, &l.asvLimit[1]);
-        svTarget = GClamp(svTarget, -l.asvLimit[1], -l.asvLimit[0]);
+        svTarget = GLimit(svTarget, -l.asvLimit[1], -l.asvLimit[0]);
     }
     ppipe->sv = -svTarget;
     if (svTarget != 0.0f) {
         ppipe->s = ppipe->s + ppipe->sv * g_2dded0.dt;
-        func_001F4BF8(ppipe->pjt);
+        MarkSoOxaDirty(ppipe->pjt);
     }
     if (ppipe->ppath->closed != 0)
         ppipe->s = GModPositive(ppipe->s, SMaxCrv(ppipe->ppath));
@@ -187,7 +171,7 @@ extern "C" void UpdateJtActivePipe(JTPIPE *ppipe)
         stateNew = JTPIPES_Idle;
     } else {
         g = (__builtin_fabsf(svTarget) - __builtin_fabsf(ppipe->aent[0].speed)) / (__builtin_fabsf(ppipe->aent[1].speed) - __builtin_fabsf(ppipe->aent[0].speed));
-        g = GClamp(g, 0.0f, 1.0f);
+        g = GLimit(g, 0.0f, 1.0f);
         ppipe->aent[1].weight = g;
         ppipe->aent[0].weight = 1.0f - g;
         ReblendAsegbl((ASEGBL *)ppipe->pasegSlide);

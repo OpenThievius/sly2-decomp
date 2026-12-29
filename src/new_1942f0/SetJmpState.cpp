@@ -14,7 +14,7 @@ extern "C" {
 void SetJmpBodyState(JMP *pjmp, int jmpbs, void *param);
 void SetStepGravityRatio__FP4STEPf(STEP *pstep, float ratio);
 QW ComputePolarOffset(float rad, float sXY, float sZ);
-void func_00140C88(JT *pjt, int n);
+void SetJtOverrideTn(JT *pjt, int n);
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 struct LO;
@@ -98,7 +98,7 @@ extern "C" void SetJmpState(JMP *pjmp, int kind, int param, void *pvBody)
         SetJmpBodyState(pjmp, 0, pvBody);
         pjmp->field_0x24 = 0;
         pjmp->field_0x28 = 1;
-        func_00140C88(pjmp->pjt, pjmp->field_0x16C);
+        SetJtOverrideTn(pjmp->pjt, pjmp->field_0x16C);
         pjmp->field_0x38 = D_FLT_002BF758;
         pjmp->gain = D_FLT_002BF75C;
         pjmp->field_0x174 = 1;

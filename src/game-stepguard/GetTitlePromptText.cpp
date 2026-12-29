@@ -1,23 +1,23 @@
 #include "cref.h"
+#include "gamesave.h"
 #include "sw.h"
 #include "joy.h"
 #include "memcard.h"
-extern JOY B_002DFC00;
-extern SAVE B_002E65E0;
-extern SW B_003DD490;
+extern JOY g_joy;
+extern SAVE g_save;
+extern SW g_sw;
 extern "C" const char RO_002A7A70[];
 extern "C" char *strcpy(char *, const char *);
 extern "C" char *strcat(char *, const char *);
-extern "C" CRef RefGetGameSaveValue(SAVEPATH *, SAVEDATA *);
-extern "C" int func_001A2C98();
-const char *PchzStringFromId(void *, int);
+extern "C" int GetLanguageCount();
+extern "C" char *PchzStringFromId(SW *psw, int id);
 
 #ifdef VERSION_EU
 #include "blot.h"
 #include "clock.h"
 #include "titlemenu.h"
-extern "C" void func_001A2C48(int *, int **);
-extern "C" int B_002E1E54;
+extern "C" void GetLanguageSet(int *, int **);
+extern "C" int g_language;
 extern "C" const char *g_apchzLanguagePrompt[15]; /* "- Language" in each language, null for one without */
 float GModPositive(float value, float modulus);
 
@@ -27,30 +27,30 @@ float GModPositive(float value, float modulus);
 /* The title's prompt: the start line once the language is settled, then the language button's name in each offered language in turn. */
 extern "C" void GetTitlePromptText(char *pchz, int, BLOT *pblot)
 {
-    if (!FTitleMenuNeedsLanguage(&B_003DA530) && B_002DFC00.joys == 1 && B_002DFC00.joyk == 0) {
-        strcpy(pchz, PchzStringFromId(&B_003DD490, 9));
+    if (!FTitleMenuNeedsLanguage(&g_titlemenu) && g_joy.joys == 1 && g_joy.joyk == 0) {
+        strcpy(pchz, PchzStringFromId(&g_sw, 9));
         return;
     }
-    if (!FTitleMenuNeedsLanguage(&B_003DA530)) {
+    if (!FTitleMenuNeedsLanguage(&g_titlemenu)) {
         float tPlayed = 0.0f;
-        if (B_002E65E0.pslotNewest != 0) {
-            tPlayed = RefGetGameSaveValue(B_003DD490.psavepathDt, &B_002E65E0.pslotNewest->data).m_tag.m_g;
+        if (g_save.pslotNewest != 0) {
+            tPlayed = RefGetGameSaveValue(g_sw.psavepathDt, &g_save.pslotNewest->data).m_tag.m_g;
         }
         int sid = (tPlayed != 0.0f) ? 6 : 5;
-        strcpy(pchz, PchzStringFromId(&B_003DD490, sid));
+        strcpy(pchz, PchzStringFromId(&g_sw, sid));
         strcat(pchz, RO_002A7A70);
-        strcat(pchz, PchzStringFromId(&B_003DD490, 8));
+        strcat(pchz, PchzStringFromId(&g_sw, 8));
     }
     int clanguage;
     int *ailanguage;
-    func_001A2C48(&clanguage, &ailanguage);
+    GetLanguageSet(&clanguage, &ailanguage);
     if (clanguage < 2)
         return;
     int alanguage[15];
     int cprompt = 0;
     int ilanguageCur = 0;
     for (int ilanguage = 0; ilanguage < clanguage; ilanguage++) {
-        if (ailanguage[ilanguage] == B_002E1E54) {
+        if (ailanguage[ilanguage] == g_language) {
             ilanguageCur = ilanguage;
             break;
         }
@@ -74,21 +74,21 @@ extern "C" void GetTitlePromptText(char *pchz, int, BLOT *pblot)
 #else
 extern "C" void GetTitlePromptText(char *pchz)
 {
-    if (B_002DFC00.joys == 1 && B_002DFC00.joyk == 0) {
-        strcpy(pchz, PchzStringFromId(&B_003DD490, 9));
+    if (g_joy.joys == 1 && g_joy.joyk == 0) {
+        strcpy(pchz, PchzStringFromId(&g_sw, 9));
         return;
     }
     float tPlayed = 0.0f;
-    if (B_002E65E0.pslotNewest != 0) {
-        tPlayed = RefGetGameSaveValue(B_003DD490.psavepathDt, &B_002E65E0.pslotNewest->data).m_tag.m_g;
+    if (g_save.pslotNewest != 0) {
+        tPlayed = RefGetGameSaveValue(g_sw.psavepathDt, &g_save.pslotNewest->data).m_tag.m_g;
     }
     int sid = (tPlayed != 0.0f) ? 6 : 5;
-    strcpy(pchz, PchzStringFromId(&B_003DD490, sid));
+    strcpy(pchz, PchzStringFromId(&g_sw, sid));
     strcat(pchz, RO_002A7A70);
-    strcat(pchz, PchzStringFromId(&B_003DD490, 8));
-    if (func_001A2C98() > 1) {
+    strcat(pchz, PchzStringFromId(&g_sw, 8));
+    if (GetLanguageCount() > 1) {
         strcat(pchz, RO_002A7A70);
-        strcat(pchz, PchzStringFromId(&B_003DD490, 0x56));
+        strcat(pchz, PchzStringFromId(&g_sw, 0x56));
     }
 }
 #endif

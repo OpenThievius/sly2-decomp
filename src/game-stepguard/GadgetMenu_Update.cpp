@@ -5,23 +5,23 @@
 #include "jt.h"
 struct AMB;
 
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
-extern int D_002C3258[];
-extern SW B_003DD490;
+extern int g_agrfbtnGadgetSlot[];
+extern SW g_sw;
 struct MENU;
 void Menu_Update(MENU *menu);
 int FJoyButtonPressed(JOY *, int);
 struct PO;
 PO *PpoSwFocusBase(SW *psw);
-int FIsBasicDerivedFrom(void *, int);
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 void GadgetMenu_SetPage(GADGETMENU *, int);
 struct MENU;
 void Menu_UpdateStick(MENU *pthis);
 struct MENU;
 void Menu_SetDialog(MENU *self, int kind, int arg);
 AMB *NewEmitter(int);
-void SetEmitterUnpositioned(AMB *, LO *);
-void EquipJtGadget(void *, int, int);
+void EquipJtGadget(JT *jt, unsigned slot, int gadget);
 void GadgetMenu_Update(GADGETMENU *menu)
 {
     Menu_Update(menu);
@@ -31,8 +31,8 @@ void GadgetMenu_Update(GADGETMENU *menu)
         GadgetMenu_SetPage(menu, -1);
         return;
     }
-    void *pjt = PpoSwFocusBase(&B_003DD490);
-    if (pjt == 0 || FIsBasicDerivedFrom(pjt, CID_JT) == 0) {
+    void *pjt = PpoSwFocusBase(&g_sw);
+    if (pjt == 0 || FIsBasicDerivedFrom((BASIC *)pjt, CID_JT) == 0) {
         GadgetMenu_SetPage(menu, -1);
         return;
     }
@@ -45,7 +45,7 @@ void GadgetMenu_Update(GADGETMENU *menu)
             Menu_SetDialog(menu, MENUDIALOG_Notice, 0x31);
     }
     for (int islot = 0; islot < 3; islot++) {
-        if (FJoyButtonPressed(menu->pjoy, D_002C3258[islot]) != 0) {
+        if (FJoyButtonPressed(menu->pjoy, g_agrfbtnGadgetSlot[islot]) != 0) {
             GADGETMENUENTRY *pgme = GadgetMenu_PgmeFind(menu, menu->gadget);
             if (pgme == 0 || (pgme->flags & GADGETMENUFLAG_Acquired) == 0) {
                 Menu_SetDialog(menu, MENUDIALOG_Notice, 0x32);
@@ -53,7 +53,7 @@ void GadgetMenu_Update(GADGETMENU *menu)
                 Menu_SetDialog(menu, MENUDIALOG_Notice, 0x33);
             } else {
                 SetEmitterUnpositioned(NewEmitter(MENUSFX_Equip), 0);
-                EquipJtGadget(pjt, islot, menu->gadget);
+                EquipJtGadget((JT *)pjt, islot, menu->gadget);
             }
         }
     }

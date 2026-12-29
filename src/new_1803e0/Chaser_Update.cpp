@@ -7,6 +7,8 @@
 #include "vu0inline.h"
 #include "goals.h"
 #include "util_splice_bif_api.h"
+#include "lm.h"
+#include "clq.h"
 struct DIFFICULTY;
 struct CONSTR;
 #define CID_CHASER 0x49
@@ -16,7 +18,7 @@ extern "C" {
 struct SO;
 void UpdateSo(SO *pso);
 struct SOHIT;
-s32 func_0017F550(SOHIT *psohit);
+s32 SoHit_FAnimDone(SOHIT *psohit);
 void Chaser_SetState(CHASER *, int);
 struct LO;
 s128 PosLoWorld(LO *plo);
@@ -28,11 +30,11 @@ int FFindPathzoneCrv(PATHZONE *, QW, QW, CRV *);
 void FindCrvClosestPointFromS(CRV *, QW, float, CONSTR *, QW *, QW *, float *, float *);
 f32 SMaxCrv(struct CRV *crv);
 float GetSuck(DIFFICULTY *);
-int CploFindSwObjectsByClass(SW *, int, int, int, int, SO **);
+int CploFindSwObjectsByClass(SW *psw, int grffso, int cid, LO *ploContext, int cploMax, LO **aplo);
 float atan2f(float, float);
 float RadNormalize__Ff(float);
-extern DIFFICULTY B_002DE578;
-extern SW B_003DD490;
+extern DIFFICULTY g_difficulty;
+extern SW g_sw;
 extern float D_FLT_002BE820;
 extern float D_FLT_002BE824;
 extern float D_002BE828;
@@ -43,22 +45,6 @@ extern CLQ D_FLT_002BE860;
 extern LM g_2bbb60;
 extern QW g_2a2da0;
 extern QW g_2a2dd0;
-}
-
-static inline float GLimitLm(LM *plm, float g)
-{
-    float lo = plm->gMin;
-    float hi = plm->gMax;
-    if (g < lo)
-        return lo;
-    if (hi < g)
-        return hi;
-    return g;
-}
-
-static inline float GEvaluateClq(CLQ *pclq, float u)
-{
-    return pclq->g0 + u * (pclq->g1 + u * pclq->g2);
 }
 
 /* the heading of `vec` in the xy plane */
@@ -94,7 +80,7 @@ extern "C" void Chaser_Update(CHASER *pchaser)
 {
     UpdateSo(pchaser);
     if (pchaser->state == 2 || pchaser->state == 4) {
-        if (func_0017F550(pchaser)) {
+        if (SoHit_FAnimDone(pchaser)) {
             Chaser_SetState(pchaser, 0);
         }
     }
@@ -130,7 +116,7 @@ extern "C" void Chaser_Update(CHASER *pchaser)
             XF *pxf = pchaser->pxfAngular;
             QW posTarget = PosLoWorld(pchaser->psoTarget);
             float angle = RadNormalize__Ff(RadHeading(ConvertXfVec(0, pxf->pxfParent, VectorSub(posTarget, PosLoWorld(pchaser)))));
-            pchaser->radYaw = GLimitLm(&pchaser->lmYaw, GEvaluateClq(&pchaser->clqYaw, angle));
+            pchaser->radYaw = GLimitToLm(&pchaser->lmYaw, GEvaluateClq(&pchaser->clqYaw, angle));
         }
         break;
     case 3: {
@@ -154,13 +140,13 @@ extern "C" void Chaser_Update(CHASER *pchaser)
         direction.q = NormalizeOr(VectorSub(ScaleAddX(posClosest.q, tangent.q, VectorHolderFromValue(D_002BE828).m_q), pos), g_2a2dd0);
         float sRemaining = SMaxCrv(pchaser->pcrv) - pchaser->sCrv;
         float angle = RadHeading(bevy_camera_follow_track_heading_weight(0, pchaser, direction.q));
-        float suck = GetSuck(&B_002DE578);
-        float speed = GLimitLm(&g_2bbb60, GEvaluateClq(&pchaser->clqRemaining, sRemaining))
-            * GLimitLm(&g_2bbb60, GEvaluateClq(&pchaser->clqTurn, angle))
-            * GLimitLm(&g_2bbb60, GEvaluateClq(&D_FLT_002BE830, suck)) * pchaser->field_0x338;
+        float suck = GetSuck(&g_difficulty);
+        float speed = GLimitToLm(&g_2bbb60, GEvaluateClq(&pchaser->clqRemaining, sRemaining))
+            * GLimitToLm(&g_2bbb60, GEvaluateClq(&pchaser->clqTurn, angle))
+            * GLimitToLm(&g_2bbb60, GEvaluateClq(&D_FLT_002BE830, suck)) * pchaser->field_0x338;
         QW velocity = VectorScaleX(direction.q, VectorHolderFromFloat(speed).m_q);
         SO *apso[CHASERS_MAX];
-        int cpso = CploFindSwObjectsByClass(&B_003DD490, 0x105, CID_CHASER, 0, CHASERS_MAX, apso);
+        int cpso = CploFindSwObjectsByClass(&g_sw, 0x105, CID_CHASER, 0, CHASERS_MAX, (LO **)apso);
         for (int ipso = 0; ipso < cpso; ipso++) {
             SO *pso = apso[ipso];
             if (pso != pchaser && pso->poxa != pchaser->poxa) {
@@ -168,8 +154,8 @@ extern "C" void Chaser_Update(CHASER *pchaser)
                 away.q = VectorSub(pos, PosLoWorld(pso));
                 away.f[2] = 0.0f;
                 float distance = NormalizeInPlace(&away.q, g_2a2da0);
-                float weight = GLimitLm(&D_FLT_002BE850, GEvaluateClq(&D_FLT_002BE840, distance))
-                    * GLimitLm(&g_2bbb60, GEvaluateClq(&D_FLT_002BE860, LaneX(DotProduct(away.q, direction.q))));
+                float weight = GLimitToLm(&D_FLT_002BE850, GEvaluateClq(&D_FLT_002BE840, distance))
+                    * GLimitToLm(&g_2bbb60, GEvaluateClq(&D_FLT_002BE860, LaneX(DotProduct(away.q, direction.q))));
                 velocity = ScaleAddX(velocity, away.q, VectorHolderFromFloat(weight).m_q);
             }
         }

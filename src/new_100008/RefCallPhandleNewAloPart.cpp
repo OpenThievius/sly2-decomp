@@ -2,13 +2,13 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-extern "C" BASIC *func_001F85E0(BASIC *, int);
+extern "C" BASIC *PhandleNewAloPart(BASIC *, int);
 
 extern "C" CRef RefCallPhandleNewAloPart(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {6};
     int oid;
     CRef ref = RefSetArgsFromSplice(1, args, aotyp, &oid);
-    ref.SetBasic(func_001F85E0(object, oid));
+    ref.SetBasic(PhandleNewAloPart(object, oid));
     return ref;
 }

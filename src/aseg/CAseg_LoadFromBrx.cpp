@@ -6,10 +6,10 @@ struct ACOBJ { virtual void LoadFromBrx(BufferedStream *pbis); };
 extern "C" {
 void *PvAllocSwImpl__Fi(ALLOCREQ *);
 void *AllocateZeroedFrontMemory(ALLOCREQ *);
-ACOBJ *PacrNew(int);
-ACOBJ *PacpNew__F4ACVK(int);
+void *PacrNew(int acvk);
+void *PacpNew__F4ACVK(int acvk);
 void LoadAsegEventsFromBrx(ASEG *, BufferedStream *, int, int *, ASEGEVENT **);
-void LoadOptionsFromBrx__FPvP14BufferedStream(void *pvObject, void *pbis);
+extern "C" void LoadOptionsFromBrx__FPvP14BufferedStream(BASIC *pvObject, BufferedStream *pbis);
 void CAseg_LoadFromBrx(ASEG *aseg, BufferedStream *pbis) {
     ALLOCREQ request;
     int i = 0;
@@ -24,14 +24,14 @@ void CAseg_LoadFromBrx(ASEG *aseg, BufferedStream *pbis) {
         pchn->ixf = pbis->ReadS16();
         int kind = pbis->ReadS8();
         if (kind != -1) {
-            ACOBJ *pobj = PacrNew(kind);
+            ACOBJ *pobj = (ACOBJ *)PacrNew(kind);
             pchn->panim = (ASEGANIM *)pobj;
             pobj->LoadFromBrx(pbis);
             pchn->fAlt = 0;
         }
         kind = pbis->ReadS8();
         if (kind != -1) {
-            ACOBJ *pobj = PacpNew__F4ACVK(kind);
+            ACOBJ *pobj = (ACOBJ *)PacpNew__F4ACVK(kind);
             pchn->panim = (ASEGANIM *)pobj;
             pobj->LoadFromBrx(pbis);
             pchn->fAlt = 1;
@@ -48,7 +48,7 @@ void CAseg_LoadFromBrx(ASEG *aseg, BufferedStream *pbis) {
         ASEGPART *ppart = &aseg->apart[i];
         ppart->ipart = pbis->ReadU8();
         ppart->oid = pbis->ReadS32();
-        ACOBJ *pobj = PacpNew__F4ACVK(pbis->ReadS8());
+        ACOBJ *pobj = (ACOBJ *)PacpNew__F4ACVK(pbis->ReadS8());
         ppart->psink = (ASEGSINK *)pobj;
         pobj->LoadFromBrx(pbis);
     }

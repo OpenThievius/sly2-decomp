@@ -13,7 +13,7 @@
 
 struct ALOSFX {
     u8 unknown_0x0[0x108];
-    /* 0x108 */ s32 field_0x108; /* EnsureAloSfx: the block is initialised (func_001CC2E8) while it is 0 */
+    /* 0x108 */ s32 field_0x108; /* EnsureAloSfx: the block is initialised (Carry_UpdateReach) while it is 0 */
 };
 
 #ifdef __cplusplus
@@ -36,7 +36,7 @@ struct ALO {
 #ifdef __cplusplus
 /* Functions that several sources call. */
 extern "C" {
-void func_0022FA20(ALO *palo);
+void func_0022FA20(SO *pso);
 }
 #endif
 

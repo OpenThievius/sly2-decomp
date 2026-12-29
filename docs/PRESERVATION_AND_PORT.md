@@ -2,7 +2,8 @@
 
 A review of the project's choices (2026-11-09), with preservation as the absolute priority and a later PC port as the second
 user of the work. What a port needs, measured against the Sly 1
-port, is in [PORTING.md](PORTING.md).
+port, is in [PORTING.md](PORTING.md). The counts, shortfalls and order below are that day's: shared headers have since grown and every
+counted US function has matched (2026-12-25); current figures are in the [README](../README.md).
 
 ## The rule
 

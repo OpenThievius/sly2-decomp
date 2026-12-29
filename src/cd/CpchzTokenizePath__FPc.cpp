@@ -1,7 +1,8 @@
 #include "sly2.h"
+void UpperizePchz(char *string);
 extern "C" {
-void UpperizePchz__FPc(char *);
-unsigned int strlen(const char *);
+
+int strlen(const char *text);
 char *strcat(char *, const char *);
 extern const char RO_STR_002A4F00[];
 }
@@ -13,7 +14,7 @@ extern const char RO_STR_002A4F00[];
 // many there are.
 extern "C" int CpchzTokenizePath__FPc(char *pchzPath)
 {
-    UpperizePchz__FPc(pchzPath);
+    UpperizePchz(pchzPath);
     int cch = strlen(pchzPath);
     if (cch != 0 && (unsigned char)pchzPath[cch - 1] != '\\' && (unsigned char)pchzPath[cch - 1] != '/') {
         strcat(pchzPath, RO_STR_002A4F00);

@@ -6,14 +6,14 @@
 #include "gifs_api.h"
 #include "ctextbox.h"
 #include "rgba.h"
+#include "richtext.h"
+#include "moviesubtitle.h"
 struct CFont;
 /* RGBA with the constructors this file uses */
 struct PACKEDRGBA : RGBA {
     PACKEDRGBA() {}
     PACKEDRGBA(unsigned int rgba) { *(unsigned int *)this = rgba; }
 };
-struct CRichText { u8 unknown_0x0[0x170]; };
-struct SUBTITLE { int unknown_0x0; int stringId; };
 extern "C" {
 struct DMAS;
 void AllocStatic__4DMASiP2QW(DMAS *dmas, s32 quadwordCount, QW *memory);
@@ -35,7 +35,7 @@ float DxMaxLine__9CRichText(CRichText *);
 void CTextBox_SetTextColor(void *ptextbox, void *prgba);
 void FillScreenRect__FP4RGBAP4GIFSffff(PACKEDRGBA, GIFS *, float, float, float, float);
 void DrawAlignedText(CRichText *, CTextBox *, CTextBox *, GIFS *);
-extern CFont *B_002DE760;
+extern CFont *g_pfontDefault;
 extern char B_003E1C20[];
 }
 
@@ -106,9 +106,9 @@ void DrawMpegFrame(CMpeg *mpeg)
     if (mpeg->psubtitle != 0) {
         AllocStatic__4DMASiP2QW(&gifs, PACKET_QUADWORDS, (QW *)(mpeg->pbBuffer + MOVIE_BUFFER_SUBTITLE_PACKET));
         AddDmaCnt__4DMAS(&gifs);
-        PushScaling__5CFontff(B_002DE760, 0.8f, 0.8f);
+        PushScaling__5CFontff(g_pfontDefault, 0.8f, 0.8f);
         CRichText richText;
-        __9CRichTextPcP5CFont(&richText, (unsigned char *)(PchzFromStringTable((STRINGTABLE *)B_003E1C20, mpeg->psubtitle->stringId)), (CFONT *)B_002DE760);
+        __9CRichTextPcP5CFont(&richText, (unsigned char *)(PchzFromStringTable((STRINGTABLE *)B_003E1C20, mpeg->psubtitle->stringId)), (CFONT *)g_pfontDefault);
         float textHeight = MeasureTextHeight(&richText, 320.0f);
         float textWidth = DxMaxLine__9CRichText(&richText);
         SUBTITLEBOX textBox(SCREEN_CENTER_X - textWidth * 0.5f, SCREEN_HEIGHT - 16.0f - textHeight, textWidth, textHeight, 0xFFC0C0C0);
@@ -119,7 +119,7 @@ void DrawMpegFrame(CMpeg *mpeg)
             FillScreenRect__FP4RGBAP4GIFSffff(backgroundColor, &gifs, textBox.x, textBox.y, textBox.x + textBox.dx, textBox.y + textBox.dy);
         }
         DrawAlignedText(&richText, ptextBox, 0, &gifs);
-        PopFontScale((CFONT *)B_002DE760);
+        PopFontScale((CFONT *)g_pfontDefault);
         AddPrimPack__4GIFSiiUl(&gifs, 0, 1, GIF_REG_AD);
         PackAD__4GIFSll(&gifs, GS_FINISH, 0);
         EndGifPacket(&gifs);

@@ -3,14 +3,14 @@
 #include "clock.h"
 #include "geom.h"
 #include "sly2.h"
-struct LAUNCH { u8 unknown_0x0[0x50]; QW vecTarget; s32 field_0x60; };
+#include "launch.h"
 extern QW g_2a2dd0;
 extern "C" {
 void CalcBentleyBombTarget(BENTLEY *);
 SO *PloLeaseCloneObject(int, int);
 void LaunchSoAtTarget(LAUNCH *, SO *);
 void PrimeBomb__FP4BOMBf(SO *, float);
-void SetBentleyAimState(BENTLEY *, int);
+void SetBentleyAimState(BENTLEY *pbentley, s32 aimState);
 }
 void ThrowBentleyBomb(BENTLEY *pbentley, int grfGeom)
 {
@@ -33,7 +33,7 @@ void ThrowBentleyBomb(BENTLEY *pbentley, int grfGeom)
         return;
     pbomb->ageom->grftak = grfGeom;
     LAUNCH *plaunch = pbentley->field_0x16E4;
-    plaunch->field_0x60 = 0;
+    plaunch->ploTarget = 0;
     plaunch->vecTarget = pbentley->posTarget;
     LaunchSoAtTarget(plaunch, pbomb);
     pbomb->Slot36(g_2a2dd0);

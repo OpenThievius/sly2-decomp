@@ -9,11 +9,11 @@
 #include <setjmp.h>
 #endif
 extern "C" {
-extern EHCONTEXT *(*D_002C60BC)(void);
+extern EHCONTEXT *(*g_pfnGetEhContext)(void);
 void __sjthrow(void) __attribute__((noreturn));
 
 void func_0023E618(void) {
-    EHCONTEXT *context = D_002C60BC();
+    EHCONTEXT *context = g_pfnGetEhContext();
     void ***handlerChain = (void ***)&context->dynamicHandlerChain;
     void ***cleanup = (void ***)&(*handlerChain)[1];
     if (cleanup[0] != 0) {

@@ -1,7 +1,7 @@
 #include "sw.h"
 #include "savevars.h"
 #include "button_po_api.h"
-extern SW B_003DD490;
+extern SW g_sw;
 extern "C" {
 int IdCurrentLevel(void);
 int sprintf(char *, const char *, ...);
@@ -21,9 +21,9 @@ extern "C" SAVEPATH *PpathClueFlag(int idClue)
     u16 asym[2];
     char buf[16];
     sprintf(buf, RO_002A7768, idClue);
-    asym[0] = SymidFindSymtab(SymtabOfSave(((char *)&B_003DD490.savevars)), RO_002A7788);
+    asym[0] = SymidFindSymtab(SymtabOfSave(((char *)&g_sw.savevars)), RO_002A7788);
     asym[1] = idClue;
     path.csym = 2;
     path.asymid = asym;
-    return PpathConcatStack(func_002109B8(idLevel), &path);
+    return PpathConcatStack(PsavepathFromLevelRow(idLevel), &path);
 }

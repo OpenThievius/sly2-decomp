@@ -3,10 +3,11 @@
 #include "refsplice.h"
 
 struct BASIC;
-extern "C" void func_001B1B18(BASIC *, int, int, int);
+struct SLOTSO;
+extern "C" void SetSlotSoSlot(SLOTSO *pso, s32 state, s32 oid, s32 def);
 extern const ARGTYPES<3> RO_002A3F50;
 
-CRef RefCallSetSlotSoSlot(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallSetSlotSoSlot(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<3> aotyp = RO_002A3F50;
     int index;
@@ -15,6 +16,6 @@ CRef RefCallSetSlotSoSlot(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(3, args, &aotyp, &index, &value, &extra);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_001B1B18(object, index, value, extra);
+    SetSlotSoSlot((SLOTSO *)object, index, value, extra);
     return ref;
 }

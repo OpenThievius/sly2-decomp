@@ -3,9 +3,10 @@
 #include "ps2inline.h"
 #include "xf.h"
 #include "vectorquad.h"
-extern "C" QW DecomposeRotateMatrixEuler(float *);
+extern "C" QW DecomposeRotateMatrixEuler(MATRIX3 *pmat);
 /* Reads the value of the transform's degree of freedom (XF::dof) out of a matrix; `result` is returned for a dof that has none. */
-QW GetXfDofValue(XF *pxf, float *mat, QW result) {
+extern "C" QW GetXfDofValue(XF *pxf, float *mat) {
+    QW result; // steered: retail leaves the result register unset for a dof with no value; honest best 3
     VECTORQUAD frame;
     float y, x, z;
     switch (pxf->dof) {
@@ -15,7 +16,7 @@ QW GetXfDofValue(XF *pxf, float *mat, QW result) {
     case 0: case 15:
         break;
     case 6: case 7:
-        result = DecomposeRotateMatrixEuler(mat);
+        result = DecomposeRotateMatrixEuler((MATRIX3 *)mat);
         break;
     case 11:
         x = mat[4]; y = mat[8]; z = mat[9];

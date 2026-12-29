@@ -3,10 +3,11 @@
 #include "refsplice.h"
 
 struct BASIC;
-extern "C" void SeekBlotLabel(BASIC *, float, int);
+struct BLOT;
+extern "C" void SeekBlotLabel(float fraction, BLOT *blot, int label);
 extern const ARGTYPES<2> RO_002A3F70;
 
-CRef RefCallSeekBlotLabel(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallSeekBlotLabel(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3F70;
     float fraction;
@@ -14,6 +15,6 @@ CRef RefCallSeekBlotLabel(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(2, args, &aotyp, &fraction, &label);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    SeekBlotLabel(object, fraction, label);
+    SeekBlotLabel(fraction, (BLOT *)object, label);
     return ref;
 }

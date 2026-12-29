@@ -2,9 +2,9 @@
 #include "clock.h"
 #include "murray.h"
 struct SW;
-extern "C" SW B_003DD490;
-extern "C" int D_002C0908[][5];
-extern "C" int D_002C0948[][5];
+extern "C" SW g_sw;
+extern "C" int g_aoidMurrayMashA[][5];
+extern "C" int g_aoidMurrayMashB[][5];
 extern "C" const float RO_002C0900;
 
 struct PO;
@@ -17,9 +17,9 @@ struct JOY;
 extern "C" s32 FButtonPressedWithin(struct JOY *pjoy, u32 grfbtn, f32 dt);
 extern "C" void SetSmaGoal__FP3SMA3OID(SMA *psma, int oid);
 
-void UpdateMurrayMash(MURRAY *pmurray)
+extern "C" void UpdateMurrayMash(MURRAY *pmurray)
 {
-    if (PpoSwFocusBase(&B_003DD490) == pmurray && FSwHandsOff(&B_003DD490) == 0) {
+    if (PpoSwFocusBase(&g_sw) == pmurray && FSwHandsOff(&g_sw) == 0) {
         int oidGoal = GetSmaCur((SMA *)pmurray->field_0x1034);
         if (oidGoal == GetSmaGoal((SMA *)pmurray->field_0x1034) && oidGoal < 0x1D0 && oidGoal >= 0x1CB) {
             pmurray->tMashLeft -= g_2dded0.dt;
@@ -29,9 +29,9 @@ void UpdateMurrayMash(MURRAY *pmurray)
             }
             if (pmurray->tMashLeft <= 0.0f) {
                 if (pmurray->cMashLeft <= 0)
-                    oidGoal = D_002C0908[pmurray->iMashLevel][oidGoal - 0x1CB];
+                    oidGoal = g_aoidMurrayMashA[pmurray->iMashLevel][oidGoal - 0x1CB];
                 else
-                    oidGoal = D_002C0948[pmurray->iMashLevel][oidGoal - 0x1CB];
+                    oidGoal = g_aoidMurrayMashB[pmurray->iMashLevel][oidGoal - 0x1CB];
             } else if (RO_002C0900 < pmurray->field_0x1528 - pmurray->tMashLeft) {
                 oidGoal = 0x1CA;
             }

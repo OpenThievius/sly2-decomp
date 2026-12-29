@@ -5,7 +5,7 @@
 #include "new_1d7780_api.h"
 extern "C" {
 float GRandInRange(float, float);
-CRef func_001D8B20(const CRef &value, const char *first, ...);
+extern "C" CRef SetSaveValueByName(const CRef &value, const char *first, ...);
 int sprintf(char *, const char *, ...);
 void SetDprizeDprizes(DPRIZE *, int);
 extern const char RO_002A7768[];
@@ -13,7 +13,7 @@ extern const char RO_002A7770[];
 extern const char RO_002A7778[];
 }
 
-void SetCoinState(COIN *coin, int state)
+extern "C" void SetCoinState(COIN *coin, int state)
 {
     if (coin->dprizes == state) return;
     switch (state) {
@@ -25,8 +25,8 @@ void SetCoinState(COIN *coin, int state)
         char name[0x10];
         ref.m_tagk = TAGK_Nil;
         sprintf(name, RO_002A7768, coin->cur->lootkc);
-        ref = func_001D8A38(RO_002A7770, RO_002A7778, name, 0);
-        func_001D8B20(CRef(ref.m_tag.m_n + 1, TAGK_S32), RO_002A7770, RO_002A7778, name, 0);
+        ref = GetSaveValueByName(RO_002A7770, RO_002A7778, name, 0);
+        SetSaveValueByName(CRef(ref.m_tag.m_n + 1, TAGK_S32), RO_002A7770, RO_002A7778, name, 0);
         MSGSINK *psink = (MSGSINK *)coin->aoidploB[1].plo;
         if (psink) {
             SINKMSG notice;

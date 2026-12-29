@@ -1,12 +1,12 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "sly2.h"
 #include "cmovietext.h"
+#include "fbfont.h"
 
 extern "C" {
 extern const unsigned char RO_002AA6A1[]; /* the C library's character table, entry 0 first */
 void RewindMovieText(CMOVIETEXT *text, u8 *newText);
 unsigned char ReadMovieTextChar(CMOVIETEXT *);
-float DxFromFontCh(void *, int);
 }
 
 /* Counts the lines of a text, and breaks a line that gets too wide: the last blank before the overflow, or else the character after it, becomes a newline. */

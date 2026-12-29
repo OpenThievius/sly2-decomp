@@ -27,16 +27,16 @@ QW ConvertAloPos(LO *from, LO *to, QW position);
 float ClampAngleToRange(float *range, float angle);
 MATRIX3Q LoadRotateMatrixPanTilt(float, float);
 MATRIX3Q LoadRotateMatrixRad(QW, float);
-MATRIX3Q ConvertXfMat(XF *, XF *, const MATRIX3Q *);
+MATRIX3 *ConvertXfMat(MATRIX3 *pmatConverted, XF *pxfFrom, XF *pxfTo, const MATRIX3Q *pmat);
 MATRIX3Q InverseOf(const MATRIX3Q &mat) asm("InvertMatrix3"); /* returned by value, as ConvertXfMat.cpp declares it */
 QW DecomposeRotateMatrixEuler(MATRIX3 *pmat);
-void func_0012D108(LOOKATGOAL *plookat, QW pos);
+void SetAct1Target(LOOKATGOAL *plookat, QW pos);
 extern int g_2dd640;
-extern SW B_003DD490;
+extern SW g_sw;
 #ifdef __mips__
 extern LOOKSPOT *B_003E1474; /* the head of SW::field_0x3FE4 */
 #else
-#define B_003E1474 (*(LOOKSPOT **)&B_003DD490.field_0x3FE4.head)
+#define B_003E1474 (*(LOOKSPOT **)&g_sw.field_0x3FE4.head)
 #endif
 extern const float g_2a4d68;
 extern QW g_2a2da0;
@@ -92,8 +92,8 @@ extern "C" void UpdateJtLookRig(JT *pjt)
                     kindBest = ((LOOKSPOT *)ploBest)->kind;
                 }
             }
-            if (B_003DD490.ctgt > 0 && kindBest < 3) {
-                LO *ploTarget = B_003DD490.atgt[0].ploClone;
+            if (g_sw.ctgt > 0 && kindBest < 3) {
+                LO *ploTarget = g_sw.atgt[0].ploClone;
                 if (ploTarget) {
                     float scoreTarget;
                     float dzTarget;
@@ -137,13 +137,21 @@ extern "C" void UpdateJtLookRig(JT *pjt)
         radRoll = (1.0f - uRoll) * pjt->lmRoll.gMin + uRoll * pjt->lmRoll.gMax;
     }
     look = RollFirst(LoadRotateMatrixPanTilt(radPan, radTilt), radRoll);
-    relative = ConvertXfMat(0, pjt->pxfRoot, (const MATRIX3Q *)&pjt->plookat->pxf->matWorld);
+    {
+        MATRIX3Q inRoot;
+        ConvertXfMat((MATRIX3 *)&inRoot, 0, pjt->pxfRoot, (const MATRIX3Q *)&pjt->plookat->pxf->matWorld);
+        relative = inRoot;
+    }
     relative = TransformRows3(InverseOf(pjt->matLookRest), relative);
     MATRIX3Q goal;
     if (((float *)&look)[0] + ((float *)&relative)[0] < 0.0f && ((float *)&look)[1] * ((float *)&relative)[1] < 0.0f)
         goal = pjt->matLookRest;
     else
         goal = TransformRows3(pjt->matLookRest, look);
-    goal = ConvertXfMat(pjt->pxfRoot, pjt->plookat->pxf->pxfParent, &goal);
-    func_0012D108((LOOKATGOAL *)pjt->plookat, DecomposeRotateMatrixEuler((MATRIX3 *)&goal));
+    {
+        MATRIX3Q inParent;
+        ConvertXfMat((MATRIX3 *)&inParent, pjt->pxfRoot, pjt->plookat->pxf->pxfParent, &goal);
+        goal = inParent;
+    }
+    SetAct1Target((LOOKATGOAL *)pjt->plookat, DecomposeRotateMatrixEuler((MATRIX3 *)&goal));
 }

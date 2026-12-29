@@ -1,10 +1,14 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "jtview.h"
+#include "types.h"
 
-void GoalFollowCrv_Update(struct GOALFOLLOWCRVVJOY *pgoal);
-void func_001448F0(u8 *pvjoy, QW posGoal);
+struct JTVJOY;
+struct GOALFOLLOWCRV;
+void GoalFollowCrv_Update(struct GOALFOLLOWCRV *goal);
+struct JTVJOY;
+void SetJtVjoyAnchor(struct JTVJOY *self, QW posNew);
 
 void GoalFollowCrvVjoy_Update(struct GOALFOLLOWCRVVJOY *pgoal) {
-    GoalFollowCrv_Update(pgoal);
-    func_001448F0(GOAL_JT(pgoal)->vjoy, pgoal->posGoal);
+    GoalFollowCrv_Update((struct GOALFOLLOWCRV *)pgoal);
+    SetJtVjoyAnchor((struct JTVJOY *)GOAL_JT(pgoal)->vjoy, pgoal->posGoal);
 }

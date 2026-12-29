@@ -15,19 +15,19 @@ float D_002BF5B4 = 25.0f;
 float D_002BF5B8 = 0.35f;
 
 // data-ok: retail's bytes at 0X2BF5BC
-float D_002BF5BC = 1.5f;
+float g_uAttachSlideScale = 1.5f;
 
 // data-ok: retail's bytes at 0X2BF5C0
-float D_002BF5C0 = 3.0f;
+float g_dpowerAttachDrain = 3.0f;
 
 // data-ok: retail's bytes at 0X2BF5C4
-float D_002BF5C4 = 0.75f;
+float g_uAttachRunBlendScale = 0.75f;
 
 // data-ok: retail's bytes at 0X2BF5C8
 float D_002BF5C8 = 0.2f;
 
 // data-ok: retail's bytes at 0X2BF5CC
-float D_002BF5CC = 55.0f;
+float g_svAttachTurnDivisor = 55.0f;
 
 // data-ok: retail's bytes at 0X2BF5D0
 unsigned int D_002BF5D0[12] = {0, 0, 0xc2480000, 0, 0x42340000, 0xc2200000, 0xc2480000, 0, 0x42340000, 0x42200000, 0xc2480000, 0};

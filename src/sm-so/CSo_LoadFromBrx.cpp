@@ -6,6 +6,7 @@ struct BufferedStream;
 #include "so.h"
 #include "sw.h"
 #include "geom.h"
+void AdjustSoMomint(SO *so, float scale);
 extern "C" {
 u32 ReadBufferedU32(BufferedStream *stream);
 int ReadBufferedS8(BufferedStream *stream);
@@ -22,14 +23,14 @@ void ReadBufferedRotation3(Bis *, void *);
 struct MATRIX4;
 void CloneGeom(GEOMSHAPE *source, MATRIX4 *transform, GEOMSHAPE *clone);
 void AddSoGeomsToOxa(SO *);
-void AdjustSoMomint__FP2SOf(SO *, float);
-void LoadOptionsFromBrx__FPvP14BufferedStream(void *pvObject, void *pbis);
-void func_001F2500(SO *);
+
+void LoadOptionsFromBrx__FPvP14BufferedStream(BASIC *pvObject, BufferedStream *pbis);
+void UpdateSoRo(SO *);
 struct CPloSink;
 void LoadSwObjectsFromBrx(LO *ploParent, BufferedStream *pbis, CPloSink *psinkParent);
 struct LO;
 void SetLoGrfzon(LO *plo, int grf);
-extern char D_002C44F0[];
+extern char g_xfIdentity[];
 }
 extern "C" void CSo_LoadFromBrx(SO *pso, BufferedStream *pbis)
 {
@@ -58,7 +59,7 @@ extern "C" void CSo_LoadFromBrx(SO *pso, BufferedStream *pbis)
             ReadMeshFromStream(pbis, &pgeom->shapeLocal);
             GEOMSHAPE *pshapeUsed;
             if (pgeom->pxf == 0) {
-                pgeom->pxf = (XF *)D_002C44F0;
+                pgeom->pxf = (XF *)g_xfIdentity;
                 pgeom->shapeWorld = pgeom->shapeLocal;
                 pshapeUsed = &pgeom->shapeWorld;
             } else {
@@ -85,7 +86,7 @@ extern "C" void CSo_LoadFromBrx(SO *pso, BufferedStream *pbis)
         pso->pphys = pphys;
         pphys->field_0xD0 = ReadBufferedFloat(pbis);
         ReadBufferedRotation3((Bis *)pbis, pphys);
-        AdjustSoMomint__FP2SOf(pso, 1.0f);
+        AdjustSoMomint(pso, 1.0f);
         pso->Slot64();
     }
     LoadOptionsFromBrx__FPvP14BufferedStream(pso, pbis);
@@ -96,7 +97,7 @@ extern "C" void CSo_LoadFromBrx(SO *pso, BufferedStream *pbis)
             pso->grfSw |= 8;
         }
     }
-    func_001F2500(pso);
+    UpdateSoRo(pso);
     LoadSwObjectsFromBrx((LO *)pso, pbis, 0);
     SetLoGrfzon(pso, grfzon);
 }

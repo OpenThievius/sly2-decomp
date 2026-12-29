@@ -2,19 +2,19 @@
 // Behaviour: takes an alarm slot off the free list, clears it, gives it a fresh id and returns its handle (slot << 4 | id), or 0x80008005 when none is free.
 #include "types.h"
 #include "alarm.h"
-extern AlarmState D_002C5A30;
+extern AlarmState g_alarmpool;
 s32 func_0023A228(void)
 {
-    AlarmSlot *slot = (&D_002C5A30)->freeList;
+    AlarmSlot *slot = (&g_alarmpool)->freeList;
     if (slot == 0) {
         return 0x80008005;
     }
-    (&D_002C5A30)->count++;
+    (&g_alarmpool)->count++;
     slot->callback = 0;
     slot->flags = 0;
-    (&D_002C5A30)->freeList = slot->next;
-    (&D_002C5A30)->generation++;
+    (&g_alarmpool)->freeList = slot->next;
+    (&g_alarmpool)->generation++;
     slot->base = 0;
-    slot->id = (((&D_002C5A30)->generation * 2) & 0x3FE) | 1;
+    slot->id = (((&g_alarmpool)->generation * 2) & 0x3FE) | 1;
     return ((s32)slot << 4) | slot->id;
 }

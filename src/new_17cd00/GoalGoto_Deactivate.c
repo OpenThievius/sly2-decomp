@@ -2,9 +2,9 @@
 #include "goals.h"
 #include "sly2.h"
 
-void GoalGoto_SetState(struct GOALGOTO *pgoal, s32 state);
-void Goal_Deactivate(struct GOALGOTO *pgoal);
-void RemoveGuardSgs(void *pguard, s32 sgs);
+void GoalGoto_SetState(struct GOALGOTO *goal, int newState);
+void Goal_Deactivate(struct GOAL *goal);
+void RemoveGuardSgs(struct STEPGUARD *guard, s32 sgs);
 
 void GoalGoto_Deactivate(struct GOALGOTO *pgoal) {
     Goal_Deactivate(pgoal);

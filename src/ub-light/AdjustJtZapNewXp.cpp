@@ -4,7 +4,7 @@ extern "C" {
 extern float RO_002BFB20;
 extern float RO_002BFB24;
 
-void AdjustJtZapNewXp(JTZAP *pzap, ZAPXP *pxp) {
+void AdjustJtZapNewXp(JTZAP *pzap, ZAPXP *pxp, int iside) {
     switch (pzap->state) {
     case 0:
     case 6:

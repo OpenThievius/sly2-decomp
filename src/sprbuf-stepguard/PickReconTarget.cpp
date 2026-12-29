@@ -29,10 +29,10 @@ extern "C" void PickReconTarget(BINOCRECON *pbinocrecon)
             RECON *precon = *pprecon;
             if (FReconTargetPickable(precon)) {
                 QW posTarget = PosLoWorld(precon);
-                if (FInsideCmFrustrum(&B_002DDF40, VectorSub(posTarget, B_002DDF40.mat.row[3]), VectorHolderLoadWord((u32 *)&precon->radius).m_q)) {
+                if (FInsideCmFrustrum(&g_cm, VectorSub(posTarget, g_cm.mat.row[3]), VectorHolderLoadWord((u32 *)&precon->radius).m_q)) {
                     float t;
-                    if (FInsideCmMrd(&B_002DDF40, PosLoWorld(precon), &t, precon->LO::radius)) {
-                        float s = LaneXMoved(SqrtX(SquaredLengthXy(VectorSub(posTarget, B_002DDF40.mat.row[3]))));
+                    if (FInsideCmMrd(&g_cm, PosLoWorld(precon), &t, precon->LO::radius)) {
+                        float s = LaneXMoved(SqrtX(SquaredLengthXy(VectorSub(posTarget, g_cm.mat.row[3]))));
                         if (s < sBest) {
                             ProbeReconTargetVisibility(pbinocrecon, precon);
                             if (precon->vis != RECONVIS_Hidden) {

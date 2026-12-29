@@ -7,9 +7,9 @@ struct JTPIPEBLEND : JTPIPE {};
 extern "C" {
 struct SO;
 ASEGCHN *PchnFindAseg(ASEG *paseg, SO *pso, int dof, int fStripOnly);
-void EnsureAsegBlendDynamic(void *, int, int, void *, int, void *, void *, void *);
+void EnsureAsegBlendDynamic(ALO *paloRoot, int cbBl, int cbl, void *abl, int cmrsgc, const int *aibMrsg, const int *acmrsg, ASEGBL **ppasegbl);
 }
-void PostJtLoadPipe(JTPIPEBLEND *ppipe)
+extern "C" void PostJtLoadPipe(JTPIPEBLEND *ppipe)
 {
     float posStart[4];
     float posEnd[4];
@@ -26,5 +26,5 @@ void PostJtLoadPipe(JTPIPEBLEND *ppipe)
         }
         pent++;
     }
-    EnsureAsegBlendDynamic(ppipe->pjt, sizeof(PIPEBLENDENTRY), 2, &ppipe->aent[0], 0, 0, 0, &ppipe->pasegSlide);
+    EnsureAsegBlendDynamic((ALO *)ppipe->pjt, sizeof(PIPEBLENDENTRY), 2, &ppipe->aent[0], 0, 0, 0, (ASEGBL **)&ppipe->pasegSlide);
 }

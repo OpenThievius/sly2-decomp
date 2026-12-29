@@ -7,9 +7,9 @@ void func_00234F48(unsigned int *, unsigned int *);
 int sceSifCallRpc(void *, int, int, void *, int, void *, int, int, int);
 int sceSifCheckStatRpc(void *);
 int snd_FlushSoundCommands(void);
-extern char B_00448440[];
-extern unsigned int B_00448480;
-extern int B_004484C0[2];
+extern char g_clientdataSndLoader[];
+extern unsigned int g_idSndBankLoad;
+extern int g_anSndBankLoadArgs[2];
 extern int D_002C4648;
 extern int D_002C4688;
 extern int D_002C46B8;
@@ -26,29 +26,29 @@ int snd_BankLoadByLoc(int arg0, int arg1) {
             printf("snd_BankLoadByLoc: CD BUSY!\n");
         return 0;
     }
-    B_00448480 = 0xFFFFFFFF;
-    func_00234F48(&B_00448480, &B_00448480 + 1);
-    B_004484C0[0] = arg0;
-    B_004484C0[1] = arg1;
-    while (sceSifCheckStatRpc(B_00448440) != 0) {
+    g_idSndBankLoad = 0xFFFFFFFF;
+    func_00234F48(&g_idSndBankLoad, &g_idSndBankLoad + 1);
+    g_anSndBankLoadArgs[0] = arg0;
+    g_anSndBankLoadArgs[1] = arg1;
+    while (sceSifCheckStatRpc(g_clientdataSndLoader) != 0) {
         if (D_002C46B8 == 0) {
             printf(RO_002AA1C8);
         }
         snd_FlushSoundCommands();
         FlushCache(0);
     }
-    if (sceSifCallRpc(B_00448440, 3, 1, B_004484C0, 8, &B_00448480, 4, 0, 0) < 0) {
+    if (sceSifCallRpc(g_clientdataSndLoader, 3, 1, g_anSndBankLoadArgs, 8, &g_idSndBankLoad, 4, 0, 0) < 0) {
         if (D_002C46B8 == 0) {
             printf("989snd.c: RPC call has failed inside snd_BankLoadByLoc\n");
         }
         D_002C4648 = 0x106;
         return 0;
     }
-    if (B_00448480 == 0xFFFFFFFF) {
+    if (g_idSndBankLoad == 0xFFFFFFFF) {
         do {
             FlushCache(0);
-        } while (B_00448480 == 0xFFFFFFFF);
+        } while (g_idSndBankLoad == 0xFFFFFFFF);
     }
-    return B_00448480;
+    return g_idSndBankLoad;
 }
 }

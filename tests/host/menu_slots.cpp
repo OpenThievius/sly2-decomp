@@ -21,8 +21,8 @@ extern "C" {
 void OnLoAdd__FP2LO(void) { RAN("OnLoAdd", 0); }
 void func_00132B08(void) { RAN("func_00132B08", 0); }
 void PostScriptMessage(void *p, unsigned, s32, int, void *, void *) { RAN("PostScriptMessage", p); }
-void HandleLoMessage(void) { RAN("HandleLoMessage", 0); }
-CLASSINFO *func_00113A10(void) { RAN("func_00113A10", 0); return 0; }
+void HandleLoMessage(struct LO *p, int, void *) { RAN("HandleLoMessage", p); }
+CLASSINFO *PclassinfoBasic(void) { RAN("PclassinfoBasic", 0); return 0; }
 void func_001D9878(void) { RAN("func_001D9878", 0); }
 void func_001D98A8(void) { RAN("func_001D98A8", 0); }
 void CGc_PushScreen(void *p) { RAN("CGc_PushScreen", p); }
@@ -41,7 +41,7 @@ void JobMenu_PostLoad(JOBMENU *p) { RAN("JobMenu_PostLoad", p); }
 void JobMenu_Reset(MENU *p) { RAN("JobMenu_Reset", p); }
 void JobMenu_SetDirection(JOBMENU *p, int) { RAN("JobMenu_SetDirection", p); }
 void JobMenu_InitPage(JOBMENU *p) { p->page = -1; }
-void func_001DD690(MENU *p) { RAN("func_001DD690", p); }
+void Menu52D_PostLoad(MENU *p) { RAN("Menu52D_PostLoad", p); }
 void GadgetMenu_Update(GADGETMENU *p) { RAN("GadgetMenu_Update", p); }
 void PauseMenu_Update(PAUSEMENU *p) { RAN("PauseMenu_Update", p); }
 void func_001AF388(void) { RAN("func_001AF388", 0); }
@@ -56,11 +56,11 @@ void MemcardMenu_SetDir(MEMCARDMENU *p, s32) { RAN("MemcardMenu_SetDir", p); }
 void GadgetMenu_Reset(MENU *p) { RAN("GadgetMenu_Reset", p); }
 void GadgetMenu_InitPage(GADGETMENU *p) { p->page = -1; }
 void Menu52D_SetDirection(MENU *p, int) { RAN("Menu52D_SetDirection", p); }
-}
-void PostLoMessage(LO *p, int, void *) { RAN("PostLoMessage", p); }
 void BusyMenu_Update(MENU *p) { RAN("BusyMenu_Update", p); }
 void TitleMenu_Update(MENU *p) { RAN("TitleMenu_Update", p); }
 void JobMenu_Update(JOBMENU *p) { RAN("JobMenu_Update", p); }
+void PostLoMessage(LO *p, int, void *) { RAN("PostLoMessage", p); }
+}
 
 //BRANCH busy
 //BRANCH shop
@@ -96,7 +96,7 @@ static void check(const char *label, MENU *m, int oid, const char *update, const
     SLOT(3, "PostScriptMessage", m->HandleSpliceEvent(1, 2, 3, 4, 5));
     SLOT(4, "PostLoMessage", m->PostMessage(1, 0));
     SLOT(5, "HandleLoMessage", m->HandleMessage(1, 0));
-    SLOT(6, "func_00113A10", m->Slot6());
+    SLOT(6, "PclassinfoBasic", m->Slot6());
     SLOT(7, update, m->Slot7());
     SLOT(8, "func_001D9878", m->Slot8());
     SLOT(9, "func_001D98A8", m->SetFocus(0, 0));
@@ -116,7 +116,7 @@ static void checkPause(PAUSEMENU *m)
     SLOT(3, "PostScriptMessage", m->HandleSpliceEvent(1, 2, 3, 4, 5));
     SLOT(4, "PostLoMessage", m->PostMessage(1, 0));
     SLOT(5, "HandleLoMessage", m->HandleMessage(1, 0));
-    SLOT(6, "func_00113A10", m->Slot6());
+    SLOT(6, "PclassinfoBasic", m->Slot6());
     SLOT(7, "PauseMenu_Update", m->Update());
     SLOT(8, "func_001AF388", m->Slot8());
     SLOT(9, "PauseMenu_Freeze", m->Freeze(1));
@@ -134,7 +134,7 @@ int main()
     JOBMENU *job = (JOBMENU *)JobMenu_Construct((MENU *)calloc(1, 4096));
     if (job->page != -1) { printf("FAIL job: InitPage did not run\n"); bad++; }
     check("job", job, 0x4E0, "JobMenu_Update", "JobMenu_PostLoad", "JobMenu_Reset", "JobMenu_SetDirection");
-    check("menu52d", func_001DD648((MENU *)calloc(1, 4096)), 0x52D, "Menu_Update", "func_001DD690", "Menu_Reset", "Menu52D_SetDirection");
+    check("menu52d", Menu52D_Construct((MENU *)calloc(1, 4096)), 0x52D, "Menu_Update", "Menu52D_PostLoad", "Menu_Reset", "Menu52D_SetDirection");
     GADGETMENU *gadget = (GADGETMENU *)GadgetMenu_Construct((MENU *)calloc(1, 4096));
     if (gadget->page != -1) { printf("FAIL gadget: InitPage did not run\n"); bad++; }
     check("gadget", gadget, -1, "GadgetMenu_Update", "Menu_PostLoad", "GadgetMenu_Reset", 0);

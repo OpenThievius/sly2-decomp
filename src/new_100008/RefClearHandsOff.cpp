@@ -3,7 +3,8 @@
 #include "refsplice.h"
 
 struct BASIC;
-extern "C" void ClearHandsOff(BASIC *, int);
+struct SW;
+extern "C" void ClearHandsOff(SW *psw, int grf);
 
 extern "C" CRef RefClearHandsOff(BASIC *object, int count, CRef *args)
 {
@@ -12,6 +13,6 @@ extern "C" CRef RefClearHandsOff(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(1, args, aotyp, &grf);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    ClearHandsOff(object, grf);
+    ClearHandsOff((SW *)object, grf);
     return ref;
 }

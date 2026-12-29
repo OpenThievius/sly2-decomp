@@ -2,9 +2,9 @@
 #include "light.h"
 
 void RebuildLight(struct LIGHT *light);
-void TranslateXfmToPos(struct LIGHT *light);
+void TranslateXfmToPos(struct XFM *pxfm, QW pos);
 
-void TranslateLightToPos(struct LIGHT *light) {
-    TranslateXfmToPos(light);
+void TranslateLightToPos(struct LIGHT *light, QW pos) {
+    TranslateXfmToPos(light, pos);
     RebuildLight(light);
 }

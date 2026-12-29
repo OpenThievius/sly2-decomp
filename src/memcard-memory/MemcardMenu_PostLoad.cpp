@@ -10,14 +10,14 @@ enum {
 extern "C" {
 void MemcardMenu_SetState(MEMCARDMENU *menu, s32 state);
 #ifdef __mips__
-void Menu_PostLoad();
+void Menu_PostLoad(MENU *menu);
 #else
 void Menu_PostLoad(MENU *);
 #endif
 
 void MemcardMenu_PostLoad(MEMCARDMENU *menu) {
 #ifdef __mips__
-    Menu_PostLoad(); /* takes the menu, still in place as the argument */
+    Menu_PostLoad((MENU *)menu);
 #else
     Menu_PostLoad(menu);
 #endif

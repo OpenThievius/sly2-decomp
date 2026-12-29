@@ -3,17 +3,16 @@
 #include "sly2.h"
 #include "gcnode.h"
 extern "C" {
-extern unsigned B_002DD2B4;
-extern struct NODE *B_00452110[];
+extern unsigned g_cchunkProc;
+extern GCNODE<PROC_SIZE> *g_apchunkProc[];
 }
 
-/* one slot of B_00452120 (splicesizes.h); a chunk is 0x800 of them, as the heap's creation sets */
-struct NODE { char b[PROC_SIZE]; };
-static inline void LocateGcNode(NODE *pnode, unsigned *pinode, unsigned *pichunk)
+/* the nodes are the slots of g_slotheapProc (splicesizes.h); a chunk is 0x800 of them, as the heap's creation sets */
+static inline void LocateGcNode(GCNODE<PROC_SIZE> *pnode, unsigned *pinode, unsigned *pichunk)
 {
-    for (unsigned ichunk = 0; ichunk < B_002DD2B4; ichunk++) {
-        NODE *pvChunk = B_00452110[ichunk];
-        if (pvChunk <= pnode && pnode < (NODE *)((char *)pvChunk + PROC_SIZE * 0x800)) {
+    for (unsigned ichunk = 0; ichunk < g_cchunkProc; ichunk++) {
+        GCNODE<PROC_SIZE> *pvChunk = g_apchunkProc[ichunk];
+        if (pvChunk <= pnode && pnode < (GCNODE<PROC_SIZE> *)((char *)pvChunk + PROC_SIZE * 0x800)) {
             *pinode = (unsigned)(pnode - pvChunk);
             *pichunk = ichunk;
             return;
@@ -24,9 +23,9 @@ static inline void LocateGcNode(NODE *pnode, unsigned *pinode, unsigned *pichunk
 }
 
 
-extern "C" void LinkProcNode(void *pnode, NODE **ppnodeHead)
+extern "C" void LinkProcNode(void *pnode, GCNODE<PROC_SIZE> **ppnodeHead)
 {
-    NODE *pnodeAddress = (NODE *)pnode;
+    GCNODE<PROC_SIZE> *pnodeAddress = (GCNODE<PROC_SIZE> *)pnode;
     unsigned inode;
     unsigned ichunk;
     LocateGcNode(pnodeAddress, &inode, &ichunk);

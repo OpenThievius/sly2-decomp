@@ -5,7 +5,7 @@
 #include "subtitle.h"
 
 extern "C" {
-Color4 func_002275B8(int colorKind);
+Color4 ColorFromSpeaker(int colorKind);
 }
 
 #endif

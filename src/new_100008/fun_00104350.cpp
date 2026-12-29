@@ -2,7 +2,8 @@
 #include "cref.h"
 #include "refsplice.h"
 struct BASIC;
-extern "C" void SetGuardAimOids(BASIC *, int oidA, int oidB, int oidLabel);
+struct AIMSTATE;
+extern "C" void SetGuardAimOids(AIMSTATE *paim, int oidA, int oidB, int oidLabel);
 extern const ARGTYPES<3> RO_002A3B88;
 
 CRef Thunk_104350(BASIC *object, int count, CRef *args)
@@ -14,6 +15,6 @@ CRef Thunk_104350(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(3, args, &aotyp, &oidA, &oidB, &oidLabel);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    SetGuardAimOids(object, oidA, oidB, oidLabel);
+    SetGuardAimOids((AIMSTATE *)object, oidA, oidB, oidLabel);
     return ref;
 }

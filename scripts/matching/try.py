@@ -172,7 +172,7 @@ def main():
             result = subprocess.run(command, capture_output=True, text=True)
         output = (result.stdout + result.stderr).strip()
         print(output)
-        if not arguments.quiet:  # the last full diff, for the progress page's drawer (scripts/serve_progress.sh)
+        if not arguments.quiet:  # the last full diff, read by scripts/matching/classify_diffs.py
             diffs = os.path.join(LAB, 'work', 'matching', 'diffs')
             os.makedirs(diffs, exist_ok=True)
             open(os.path.join(diffs, f'{arguments.address:06X}.txt'), 'w', encoding='utf-8').write(output + '\n')

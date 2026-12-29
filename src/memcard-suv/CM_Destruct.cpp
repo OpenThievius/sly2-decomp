@@ -10,7 +10,7 @@ static inline void Release(void *pbasic)
         ((BASIC *)pbasic)->Slot2();
     }
 }
-void CM_Destruct(CM *cm, int flags)
+extern "C" void CM_Destruct(CM *cm, int flags)
 {
     Release(cm->k30cam.field_0xC4);
     Release(cm->k30cam.field_0xC0);

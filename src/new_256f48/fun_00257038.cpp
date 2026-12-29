@@ -3,7 +3,7 @@
 struct REFCOUNTED {
     s32 cRef; /* the references held */
 };
-void func_00257038(REFCOUNTED **ppDestination, REFCOUNTED *pSource)
+extern "C" void func_00257038(REFCOUNTED **ppDestination, REFCOUNTED *pSource)
 {
     if (pSource != 0)
     {

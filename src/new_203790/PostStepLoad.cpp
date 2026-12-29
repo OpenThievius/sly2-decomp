@@ -5,12 +5,12 @@ struct SO;
 extern "C" void PostSoLoad(SO *pso);
 struct CRV;
 extern "C" CRV *PcrvNew(int oid, int ccv);
-extern "C" void SetXfKind(STEP *, XF *, int);
+extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 struct GEOM;
 struct SO;
 extern "C" GEOM *PpartFindAlo(SO *pso, int alo);
-extern "C" void CloneStepHullGeom(STEP *, void *);
-extern "C" void func_001F2AD0(STEP *, void *);
+extern "C" void CloneStepHullGeom(STEP *pstep, GEOM *pgeomSource);
+extern "C" void HideSoGeom(SO *pso, GEOM *pgeom);
 extern "C" void GoalStack_AllocGoals(GOALSTACK *);
 extern "C" void PostStepLoad(STEP *pstep)
 {
@@ -19,11 +19,11 @@ extern "C" void PostStepLoad(STEP *pstep)
     SetXfKind(pstep, pstep->pxfLinear, 1);
     SetXfKind(pstep, pstep->pxfAngular, 1);
     if (pstep->keyHull != -1) {
-        void *pgeom = PpartFindAlo(pstep, pstep->keyHull);
+        GEOM *pgeom = PpartFindAlo(pstep, pstep->keyHull);
         pstep->pasegDefault = pgeom;
         if (pgeom != 0) {
             CloneStepHullGeom(pstep, pgeom);
-            func_001F2AD0(pstep, pstep->pasegDefault);
+            HideSoGeom(pstep, (GEOM *)pstep->pasegDefault);
         }
     }
     GoalStack_AllocGoals(pstep->pgoalstack());

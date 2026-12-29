@@ -3,15 +3,16 @@
 #include "refsplice.h"
 
 struct BASIC;
-extern "C" void AddSeqRecordSeek(BASIC *, int);
+struct JSG;
+extern "C" void AddSeqRecordSeek(JSG *jsg, int label);
 
-CRef RefCallSeek(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallSeek(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {6};
     int oid;
     RefSetArgsFromSplice(1, args, aotyp, &oid);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddSeqRecordSeek(object, oid);
+    AddSeqRecordSeek((JSG *)object, oid);
     return ref;
 }

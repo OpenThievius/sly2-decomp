@@ -2,6 +2,10 @@
 struct TANK;
 
 /* SO::Update (UpdateSo) runs on the tank itself, then its own aim, field of view and fire */
+struct TANK;
+struct TANK;
+struct TANK;
+struct SO;
 struct SO;
 void UpdateSo(struct SO *pso);
 void UpdateTankAim(struct TANK *self);

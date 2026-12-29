@@ -3,9 +3,11 @@
 #include "so.h"
 #include "geom.h"
 #include "xp.h"
-extern "C" void AddSafePointOnGeom(void *, GEOM *, QW);
-extern "C" void func_001942F0(void *);
-extern "C" void UpdateJtPipeLook(void *);
+extern "C" void AddSafePointOnGeom(void *plist, GEOM *pgeom, QW pos);
+struct ATTACH;
+extern "C" void AddAttachSafePoint(ATTACH *pattach);
+struct JTPIPE;
+extern "C" void UpdateJtPipeLook(JTPIPE *pjtpipe);
 
 extern "C" void UpdateMurrayStandOn(MURRAY *pmurray)
 {
@@ -17,10 +19,10 @@ extern "C" void UpdateMurrayStandOn(MURRAY *pmurray)
         break;
     }
     case MURRAYS_Attach:
-        func_001942F0(pmurray->PvAttach());
+        AddAttachSafePoint((ATTACH *)pmurray->PvAttach());
         break;
     case MURRAYS_Pipe:
-        UpdateJtPipeLook(pmurray->PvPipe());
+        UpdateJtPipeLook((JTPIPE *)pmurray->PvPipe());
         break;
     }
 }

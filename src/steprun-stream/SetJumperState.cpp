@@ -13,30 +13,30 @@
 // by the square of the animation's rate, and a guided jump aims a look-at at the predicted landing.
 struct SW;
 extern SW D_3DD490;
+extern "C" void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
 extern "C" {
 struct ALO;
 void ApplyAsegToHandle(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega);
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 struct BASIC;
-void SubscribeLoObject(BASIC *plo, BASIC *ploTarget);
 void ClearGuardPathMode(STEPGUARD *pguard);
 void DisableFallCheck(FALLCHECK *);
 void EndJumperFlight(JUMPER *);
 struct SO;
 void RecalcSwOxfFilterForObject(SW *world, SO *object);
 struct ACTVAL;
-ACTVAL *func_0012DE58(float tGoal, ALO *palo, XF *pxf, int priority, QW posGoal, QW velGoal);
+ACTVAL *CreateXfActval(float tGoal, ALO *palo, XF *pxf, int priority, QW posGoal, QW velGoal);
 }
-QW GetSoDvGravity(STEP *);
-void SetSoDvGravity(STEP *, QW);
-float DtSolveJumpLaunch(QW, QW, float, float, float, float);
-void SeekAsega(ASEGA *, int, float, float);
+extern "C" QW GetSoDvGravity(SO *pso);
+extern "C" void SetSoDvGravity(SO *so, QW gravity);
+extern "C" float DtSolveJumpLaunch(QW, QW, float, float, float, float);
+extern "C" void SeekAsega(ASEGA *, int, float, float);
 void SetGuardPathTarget(STEP *, LO *, int);
-QW ConvertXfPos(int, void *, QW);
-QW ConvertXfVec(int, void *, QW);
+extern "C" QW ConvertXfPos(XF *pxfFrom, XF *pxfTo, QW pos);
+extern "C" QW ConvertXfVec(XF *pxfFrom, XF *pxfTo, QW vec);
 
-void SetJumperState(JUMPER *pjumper, int js)
+extern "C" void SetJumperState(JUMPER *pjumper, int js)
 {
     if (js == pjumper->state)
         return;
@@ -104,7 +104,7 @@ void SetJumperState(JUMPER *pjumper, int js)
             vLand.m_q = ScaleAddX(velocity.m_q, vGrav.m_q, scale.m_q);
             QW pos = ConvertXfPos(0, pjumper->pso->pxfLinear->pxfParent, pjumper->posTarget);
             QW vel = ConvertXfVec(0, pjumper->pso->pxfLinear->pxfParent, vLand.m_q);
-            pjumper->plookat = (LOOKATGOAL *) func_0012DE58(pjumper->tLand, (ALO *)pjumper->pso, pjumper->pso->pxfLinear, 5, pos, vel);
+            pjumper->plookat = (LOOKATGOAL *) CreateXfActval(pjumper->tLand, (ALO *)pjumper->pso, pjumper->pso->pxfLinear, 5, pos, vel);
             pjumper->pso->grfso |= 0x4000000;
             RecalcSwOxfFilterForObject(&D_3DD490, pjumper->pso);
         }

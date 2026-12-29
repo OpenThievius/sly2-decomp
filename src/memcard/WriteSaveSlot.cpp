@@ -5,7 +5,7 @@
 extern "C" int CreateMemoryCardFile(SAVE *save, const char *path, void *buffer, int byteCount);
 
 /* Writes a slot's save data to its file. */
-extern "C" int WriteSaveSlot(SAVE *save, SLOT *slot)
+extern "C" int WriteSaveSlot(SAVE *save, SAVESLOT *slot)
 {
     char path[SAVE_PATH_SIZE];
     BuildSlotFilePath(save, slot, path);

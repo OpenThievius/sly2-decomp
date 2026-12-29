@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* The SDK's MPEG-2 software decoder (0x24FA38 to 0x254678): MPEGDEC, the decoder object every function of that
    range takes first, and MPEGBUFFER, one of its two 0x140-byte frame buffers (MPEGDEC::buffers, 0x5A0 and 0x6E0).
-   Field names and meanings are ours, from what the matched functions do with them. Each source used to declare its
-   own view of the object; where two sources named one offset differently the field keeps an offset name
-   (`field_0x...`) until a reader settles it. MPEGDEC's class is certain (every function of the range takes it first), so one
-   reader is enough for a field when no other source reads the offset as another type (data/matching/include/lo.h's field rule);
-   the readers are listed. MPEGWORKAREA is the decoder's bump allocator. C and C++. */
+   Field names and meanings are ours, from what the functions do with them. Each source used to declare its own view of the
+   object; where two sources named one offset differently the field keeps an offset name (`field_0x...`) until a reader settles
+   it. MPEGDEC's class is certain (every function of the range takes it first), so one reader is enough for a field when no
+   other source reads the offset as another type (include/lo.h's field rule); the readers are listed. MPEGWORKAREA is the
+   decoder's bump allocator. C and C++. */
 #ifndef SLY2_MPEG_H
 #define SLY2_MPEG_H
 #include "types.h"
@@ -47,7 +47,7 @@ typedef struct MPEGTIMING {
 
 typedef struct MPEGPICTURE {
     u32 address;
-    int width;                                    /* 0x04, in pixels: func_002536B8 */
+    int width;                                    /* 0x04, in pixels: InitMpegFrameBuffers */
     int height;                                   /* 0x08 */
     int macroblockWidth;
     int macroblockHeight;
@@ -61,7 +61,7 @@ typedef struct MPEGPICTURE {
     int field_60;
 } MPEGPICTURE;
 
-/* The IPU and its two DMA channels as func_00254988 saves them and func_00254A70 restores them (0x24 bytes): channel 4
+/* The IPU and its two DMA channels as sceIpuStopDMA saves them and sceIpuRestartDMA restores them (0x24 bytes): channel 4
    (to the IPU, 0x1000B400), channel 3 (from the IPU, 0x1000B000), then IPU_BP (0x10002020) and IPU_CTRL (0x10002010).
    Names from the public PS2 hardware register map; source:hardware. */
 typedef struct IPUSTATE {
@@ -76,8 +76,8 @@ typedef struct IPUSTATE {
     s32 control;                                  /* 0x20, IPU_CTRL */
 } IPUSTATE;
 
-/* The decoder's bump allocator: the area [base, base + size), the next free offset `used` and a mark `start` that func_0024B910
-   sets to `used` and func_0024B920 returns `used` to. func_0024B930 hands out aligned blocks from it. */
+/* The decoder's bump allocator: the area [base, base + size), the next free offset `used` and a mark `start` that MarkMpegWorkArea
+   sets to `used` and ResetMpegWorkArea returns `used` to. _alalcAlloc hands out aligned blocks from it. */
 typedef struct MPEGWORKAREA {
     u32 base;
     u32 size;
@@ -89,7 +89,8 @@ typedef struct MPEGDEC {
     int done;                                     /* 0x000 */
     int field_0x4;                                /* 0x004, func_0024B590 (the reset) clears it */
     int field_0x8;                                /* 0x008, func_0024B590 clears it */
-    u8 unknown_0xC[0x68 - 0xC];
+    int field_0xC;                                /* 0x00C, _Error posts its message to the handle only when nonzero */
+    u8 unknown_0x10[0x68 - 0x10];
     IPUSTATE ipuState;                            /* 0x068, saved and restored around other users of the IPU; func_0024B9A0, func_0024B9C8 */
     int timingEnabled;                            /* 0x08C */
     s64 timingScale;                              /* 0x090 */
@@ -110,24 +111,24 @@ typedef struct MPEGDEC {
     int targetE8;                                 /* 0x0E8 */
     unsigned int imageBuffer;                     /* 0x0EC */
     int field_0xF0;                               /* 0x0F0 */
-    int strideSelect;                             /* 0x0F4, a multiple of 16: 0 means the destination steps by the block size; source:func_0024B9F0 */
-    int strideStep;                               /* 0x0F8, the base advances by strideStep * 0xC0 per pass; source:func_0024B9F0 */
-    int field_0xFC;                               /* 0x0FC, func_00253C80 (picture start) clears it; reader: func_00253C80 */
+    int strideSelect;                             /* 0x0F4, a multiple of 16: 0 means the destination steps by the block size; source:CopyViaScratchpadDma */
+    int strideStep;                               /* 0x0F8, the base advances by strideStep * 0xC0 per pass; source:CopyViaScratchpadDma */
+    int field_0xFC;                               /* 0x0FC, _groupOfPicturesHeader (picture start) clears it; reader: _groupOfPicturesHeader */
     s64 pendingTimestamp;                         /* 0x100 */
     int timestampState;                          /* 0x108 */
-    u32 pictureMemory[3];                         /* 0x10C, the memory of three pictures from workArea: func_002536B8 */
+    u32 pictureMemory[3];                         /* 0x10C, the memory of three pictures from workArea: InitMpegFrameBuffers */
     MPEGWORKAREA workArea;                        /* 0x118 */
     int field_0x128;                              /* 0x128, func_0024B590 clears it */
     int field_0x12C;                              /* a fault flag in one reader, "last code zero" in another */
-    int field_0x130;                              /* 0x130, func_0024B2B8 sets it to 1 before it decodes a picture and to 0 after */
-    int field_0x134;                              /* 0x134, low 12 bits plus (extension bits << 12); reader: func_00253E68 (sequence extension) */
-    int field_0x138;                              /* 0x138, the same for the other dimension; reader: func_00253E68 */
+    int field_0x130;                              /* 0x130, GetMpegFramePicture sets it to 1 before it decodes a picture and to 0 after */
+    int field_0x134;                              /* 0x134, low 12 bits plus (extension bits << 12); reader: _sequenceExtension (sequence extension) */
+    int field_0x138;                              /* 0x138, the same for the other dimension; reader: _sequenceExtension */
     int width;                                    /* 0x13C, in macroblocks */
     int height;                                   /* 0x140 */
-    int field_0x144;                              /* 0x144, adds 12 extension bits << 18; reader: func_00253E68 */
-    int field_0x148;                              /* 0x148, adds 8 extension bits << 10; reader: func_00253E68 */
-    int field_0x14C;                              /* 0x14C, one bit of the sequence extension; readers: func_00253E68, func_002547A0 */
-    int field_0x150;                              /* 0x150, two bits of the sequence extension, 1 expected; reader: func_00253E68 */
+    int field_0x144;                              /* 0x144, adds 12 extension bits << 18; reader: _sequenceExtension */
+    int field_0x148;                              /* 0x148, adds 8 extension bits << 10; reader: _sequenceExtension */
+    int field_0x14C;                              /* 0x14C, one bit of the sequence extension; readers: _sequenceExtension, _pictureDisplayExtension */
+    int field_0x150;                              /* 0x150, two bits of the sequence extension, 1 expected; reader: _sequenceExtension */
     int field_0x154;                              /* 0x154, an 8-bit value from the sequence header */
     int field_0x158;                              /* 0x158, 14 bits */
     int field_0x15C;                              /* 0x15C, 14 bits */
@@ -138,16 +139,16 @@ typedef struct MPEGDEC {
     int backwardCode;                             /* 0x170 */
     int motionCode[2][2];                         /* 0x174, [direction][horizontal, vertical] */
     int pictureStructure;                         /* 0x184, 3 is a frame picture */
-    int topFieldFirst;                            /* 0x188, picks which dual-prime vector pair goes first; source:func_0024FAD0 */
+    int topFieldFirst;                            /* 0x188, picks which dual-prime vector pair goes first; source:_DualPrimeVectors */
     int framePredFrameDct;                        /* 0x18C */
     int concealmentVectors;                       /* 0x190 */
-    int repeatFirstField;                         /* 0x194, func_002547A0 counts the frame centre offsets with it */
-    int field_0x198;                              /* 0x198, func_002536B8 sets it to 1 for a stream without a sequence extension */
-    int frameCenterHorizontal[3];                 /* 0x19C, one offset per displayed field or frame: func_002547A0 */
+    int repeatFirstField;                         /* 0x194, _pictureDisplayExtension counts the frame centre offsets with it */
+    int field_0x198;                              /* 0x198, InitMpegFrameBuffers sets it to 1 for a stream without a sequence extension */
+    int frameCenterHorizontal[3];                 /* 0x19C, one offset per displayed field or frame: _pictureDisplayExtension */
     int frameCenterVertical[3];                   /* 0x1A8 */
-    int field_0x1B4;                              /* 0x1B4, func_00253C80 reads one bit-count-1 value into it; reader: func_00253C80 */
-    int field_0x1B8;                              /* 0x1B8, the same; reader: func_00253C80 */
-    int pictureIndex;                             /* 0x1BC, gopBase + temporal reference; func_00253D20 */
+    int field_0x1B4;                              /* 0x1B4, _groupOfPicturesHeader reads one bit-count-1 value into it; reader: _groupOfPicturesHeader */
+    int field_0x1B8;                              /* 0x1B8, the same; reader: _groupOfPicturesHeader */
+    int pictureIndex;                             /* 0x1BC, gopBase + temporal reference; _pictureHeader */
     int resetDcPredictor;                         /* 0x1C0 */
     int quantizerScaleCode;                       /* 0x1C4 */
     /* The decoder's pictures, as frames and as either field (func_0024AE90): [0] and [1] are the two references, [2] is the one being
@@ -155,7 +156,7 @@ typedef struct MPEGDEC {
     MPEGPICTURE *framePictures[4];                /* 0x1C8 */
     MPEGPICTURE *topPictures[4];                  /* 0x1D8, used when pictureStructure is 1 */
     MPEGPICTURE *bottomPictures[4];               /* 0x1E8, used when pictureStructure is 2 */
-    MPEGPICTURE pictures[9];                      /* 0x1F8, three frames, then their top and bottom fields: func_002536B8 */
+    MPEGPICTURE pictures[9];                      /* 0x1F8, three frames, then their top and bottom fields: InitMpegFrameBuffers */
     MPEGBUFFER buffers[2];                        /* 0x5A0 */
     int bufferIndex;                              /* 0x820 */
     int field_0x824;                              /* 0x824, cleared with the buffer index by one reader */
@@ -163,23 +164,23 @@ typedef struct MPEGDEC {
     unsigned int commandState;                    /* 0x82C */
     void *output;                                 /* 0x830, the destination or scratch picture */
     int stop;                                     /* 0x834 */
-    s64 timestampLow;                             /* 0x838, reply to a kind 5 request of func_0024B670; func_002544C8 */
+    s64 timestampLow;                             /* 0x838, reply to a kind 5 request of DispatchMpegCallback; DecodeHeadersUntilPicture */
     s64 timestampHigh;                            /* 0x840 */
     int topBits;                                  /* 0x848 */
     int bitsAvailable;                            /* 0x84C */
-    int loadIntraQuantizerMatrix;                 /* 0x850, func_00253FA8 */
+    int loadIntraQuantizerMatrix;                 /* 0x850, _quantMatrixExtension */
     int loadNonIntraQuantizerMatrix;              /* 0x854 */
     int field_0x858;                              /* "mpeg2" in one reader, "keep going" in another */
-    int gopBase;                                  /* 0x85C, picture index of the first picture of the group; func_00253C80, func_00253D20 */
+    int gopBase;                                  /* 0x85C, picture index of the first picture of the group; _groupOfPicturesHeader, _pictureHeader */
     int maxPictureIndex;                          /* 0x860, highest pictureIndex so far */
     int newGop;                                   /* 0x864, set by a group header, cleared by the first picture after it */
-    struct MPEGHANDLE *handle;                    /* 0x868, the handle whose `state` is this decoder; what func_0024B670 takes */
+    struct MPEGHANDLE *handle;                    /* 0x868, the handle whose `state` is this decoder; what DispatchMpegCallback takes */
     u8 unknown_0x86C[0x878 - 0x86C];
     int field_0x878;                              /* "aborted" in one reader */
     int sameFrame;                                /* 0x87C */
 } MPEGDEC;
 
-/* What the decoder's entry points are given: the decoder sits at 0x40 (func_0024ACD8, sceMpegIsEnd, func_0024B590, func_0024B7A8,
+/* What the decoder's entry points are given: the decoder sits at 0x40 (DecodeMpegPictureLoop, sceMpegIsEnd, func_0024B590, func_0024B7A8,
    func_0024B9A0, func_0024B9C8) */
 typedef struct MPEGHANDLE {
     int field_0x0;                                /* 0x00 to 0x38: sceMpegCreate sets each, to 0 or to -1 */
@@ -195,7 +196,7 @@ typedef struct MPEGHANDLE {
     MPEGDEC *state;                               /* 0x40 */
 } MPEGHANDLE;
 
-/* What a stream callback is given (func_0024F390). */
+/* What a stream callback is given (DemuxPssStream). */
 typedef struct MPEGSTREAMDATA {
     s32 type;                                     /* 0x00, 6 for a packet */
     u8 *header;                                   /* 0x04 */
@@ -208,7 +209,7 @@ typedef struct MPEGSTREAMDATA {
 typedef s32 (*MPEGSTREAMCALLBACK)(MPEGHANDLE *handle, MPEGSTREAMDATA *data, s32 argument);
 
 /* One registered stream: a packet is handed to it when its id under `mask` is `key`. sceMpegAddStrCallback fills an entry,
-   func_0024F390 looks the packets up. */
+   DemuxPssStream looks the packets up. */
 typedef struct MPEGSTREAMENTRY {
     u64 key;                                      /* 0x00 */
     u64 mask;                                     /* 0x08 */

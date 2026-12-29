@@ -4,7 +4,8 @@
 #include "pmf.h"
 
 extern "C" void WarpZapToSafePoint(JTZAP *);
-extern "C" void SetJmpState(void *, int, int, int);
+struct JMP;
+extern "C" void SetJmpState(JMP *pjmp, int kind, int param, void *pvBody);
 
 extern "C" void ZapContinue(JTZAP *zap)
 {
@@ -34,5 +35,5 @@ extern "C" void ZapContinue(JTZAP *zap)
         WarpZapToSafePoint(zap);
         return;
     }
-    SetJmpState(zap->pjt->PvJmp(), 0xB, 0, 0);
+    SetJmpState((JMP *)zap->pjt->PvJmp(), 0xB, 0, 0);
 }

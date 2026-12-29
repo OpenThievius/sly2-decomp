@@ -5,9 +5,9 @@ struct SW;
 
 void ActivateJobOfTask(struct JOB *pjob);
 void BeginJobComplete(struct JOB *pjob);
-s32 FJobRunning(struct JOB *pjob);
+int FJobRunning(struct JOB *pjob);
 void SetSwRestartTask(struct SW *psw, struct TASK *ptask);
-extern struct SW B_003DD490;
+extern struct SW g_sw;
 
 void NotifyJobTaskState(struct JOB *pjob, struct TASK *ptask) {
     if (FJobRunning(pjob) != 0) {
@@ -18,7 +18,7 @@ void NotifyJobTaskState(struct JOB *pjob, struct TASK *ptask) {
             BeginJobComplete(pjob);
         }
         if (ptask->oidSpawn != -1) {
-            SetSwRestartTask(&B_003DD490, ptask);
+            SetSwRestartTask(&g_sw, ptask);
         }
     }
 }

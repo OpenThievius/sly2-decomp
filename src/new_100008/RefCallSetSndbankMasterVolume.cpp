@@ -2,15 +2,16 @@
 #include "cref.h"
 #include "refsplice.h"
 
-extern "C" void SetSndbankMasterVolume(void *, float);
+struct SNDSYSTEM;
+extern "C" void SetSndbankMasterVolume(SNDSYSTEM *self, float gVolume);
 
-CRef RefCallSetSndbankMasterVolume(void *object, int count, CRef *args)
+extern "C" CRef RefCallSetSndbankMasterVolume(void *object, int count, CRef *args)
 {
     int aotyp[1] = {1};
     float volume;
     RefSetArgsFromSplice(1, args, aotyp, &volume);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    SetSndbankMasterVolume(object, volume);
+    SetSndbankMasterVolume((SNDSYSTEM *)object, volume);
     return ref;
 }

@@ -3,7 +3,8 @@
 #include "refsplice.h"
 
 struct BASIC;
-extern "C" void JumpGuardScript(BASIC *, int);
+struct GUARDSCRIPTBEH;
+extern "C" void JumpGuardScript(GUARDSCRIPTBEH *script, s32 label);
 
 extern "C" CRef RefJumpGuardScript(BASIC *object, int count, CRef *args)
 {
@@ -12,6 +13,6 @@ extern "C" CRef RefJumpGuardScript(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(1, args, aotyp, &label);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    JumpGuardScript(object, label);
+    JumpGuardScript((GUARDSCRIPTBEH *)object, label);
     return ref;
 }

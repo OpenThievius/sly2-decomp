@@ -7,6 +7,7 @@
 #include "sndsystem.h"
 #include "screen.h"
 #include "cmovietext.h"
+#include "gmath.h"
 
 #define RHYTHM_MODES 3
 #define BUTTON_ICONS 4
@@ -27,7 +28,7 @@ extern "C" {
 void CTextBox_SetTextColor(void *ptextbox, void *prgba);
 }
 
-/* the text box with its constructor (the same one is inlined in bevy_camera_cm_screen_px_ps2 and DrawMpegFrame) */
+/* the text box with its constructor (bevy_camera_cm_screen_px_ps2 and DrawMpegFrame build the same one) */
 struct SCREENTEXTBOX : CTextBox {
     SCREENTEXTBOX(float xNew, float yNew, float dxNew, float dyNew, unsigned int rgbaText)
     {
@@ -42,27 +43,22 @@ struct SCREENTEXTBOX : CTextBox {
 
 extern "C" {
 extern const GLYPHTEXT RO_002A5018;
-extern float D_002BDB50; /* the scale of the bright icon */
-extern float D_002BDB54; /* the scale of the dim icons */
-extern float D_002BDB58; /* the scale of a beat's mark */
-extern float D_002BDB5C; /* the scale of the cursor */
-extern char D_002BDB60[]; /* the text of a beat's mark */
-extern char D_002BDB68[]; /* the text of the cursor */
-extern RHYTHMICON D_002BDB70[BUTTON_ICONS];
+extern float g_rScaleRhythmTextBright; /* the scale of the bright icon */
+extern float g_rScaleRhythmTextDim; /* the scale of the dim icons */
+extern float g_rScaleRhythmTextBeat; /* the scale of a beat's mark */
+extern float g_rScaleRhythmTextCursor; /* the scale of the cursor */
+extern char g_achRhythmBeat[]; /* the text of a beat's mark */
+extern char g_achRhythmCursor[]; /* the text of the cursor */
+extern RHYTHMICON g_arhythmicon[BUTTON_ICONS];
 extern float D_002BDBB0;  /* how long before a beat the cursor flies to it */
-extern VECTOR D_002BDBC0; /* the velocity it leaves with */
+extern VECTOR g_velRhythmCursorInit; /* the velocity it leaves with */
 extern QW D_002BDBD0;     /* the velocity it lands with */
-extern SNDSYSTEM B_003DD040;
+extern SNDSYSTEM g_sndsystem;
 void func_001A5ED8(void);
 float MarkClockTickRealOnly__FP5CLOCK(SNDSYSTEM *);
 CMOVIETEXT *InitMovieText(CMOVIETEXT *, const char *, float);
 void CMovieText_Draw(CMOVIETEXT *, CTextBox *, int);
 void EvaluateBezierPos__FfffP6VECTORN63(float dtTotal, float dtElapsed, float timeScale, QW pos0, QW velocity0, QW pos1, QW velocity1, QW *pos, QW *velocity, QW *acceleration);
-}
-
-static inline float GMax(float first, float second)
-{
-    return first >? second;
 }
 
 /* Draws the rhythm minigame's track: a mark for each beat still to come, the four button icons of a beat that is due (its own button bright), and the
@@ -72,23 +68,23 @@ extern "C" void DrawRhythmHud(RHYTHM *rhythm)
     CMOVIETEXT textBeat;
     CMOVIETEXT textCursor;
     func_001A5ED8();
-    float musicTime = MarkClockTickRealOnly__FP5CLOCK(&B_003DD040);
+    float musicTime = MarkClockTickRealOnly__FP5CLOCK(&g_sndsystem);
     int mode = rhythm->mode;
     if (mode < RHYTHM_MODES) {
         if (mode > 0) {
             if (rhythm->cbeat != 0) {
-                InitMovieText(&textBeat, D_002BDB60, D_002BDB58);
-                InitMovieText(&textCursor, D_002BDB68, D_002BDB5C);
+                InitMovieText(&textBeat, g_achRhythmBeat, g_rScaleRhythmTextBeat);
+                InitMovieText(&textCursor, g_achRhythmCursor, g_rScaleRhythmTextCursor);
                 SCREENTEXTBOX textBox(0.0f, 0.0f, SCREEN_WIDTH, SCREEN_HEIGHT, 0xFF808080);
                 float dxBright, dyBright, dxDim, dyDim;
                 {
                     GLYPHTEXT glyph = RO_002A5018;
                     CMOVIETEXT textBright;
-                    InitMovieText(&textBright, glyph.ach, D_002BDB50);
+                    InitMovieText(&textBright, glyph.ach, g_rScaleRhythmTextBright);
                     dxBright = CMovieText_Dx(&textBright);
                     dyBright = textBright.lineHeight;
                     CMOVIETEXT textDim;
-                    InitMovieText(&textDim, glyph.ach, D_002BDB54);
+                    InitMovieText(&textDim, glyph.ach, g_rScaleRhythmTextDim);
                     dxDim = CMovieText_Dx(&textDim);
                     dyDim = textDim.lineHeight;
                 }
@@ -100,16 +96,16 @@ extern "C" void DrawRhythmHud(RHYTHM *rhythm)
                     RHYTHMBEAT *beat = &rhythm->abeat[beatIndex];
                     if (rhythm->mode == RHYTHM_DEMONSTRATING || beat->hit != 0 || beat->time + rhythm->windowLate < musicTime) {
                         for (unsigned iconIndex = 0; iconIndex < BUTTON_ICONS; iconIndex++) {
-                            RHYTHMICON *icon = &D_002BDB70[iconIndex];
+                            RHYTHMICON *icon = &g_arhythmicon[iconIndex];
                             float x = beat->pos.x + icon->x * dxDim;
                             float y = beat->pos.y + icon->y * dyDim;
                             unsigned char chGlyph = 'o';
-                            float scale = D_002BDB54;
+                            float scale = g_rScaleRhythmTextDim;
                             if (icon->grfbtn == beat->grfbtn) {
                                 chGlyph = icon->chGlyph;
                                 x = x - (dxBright - dxDim) * 0.5f;
                                 y = y - (dyBright - dyDim) * 0.5f;
-                                scale = D_002BDB50;
+                                scale = g_rScaleRhythmTextBright;
                             }
                             char achGlyph[6] = { '&', '2', chGlyph, '&', '.', 0 };
                             CMOVIETEXT textGlyph;
@@ -130,7 +126,7 @@ extern "C" void DrawRhythmHud(RHYTHM *rhythm)
                     switch (rhythm->cursorState) {
                     case CURSOR_WAITING:
                         if (cursorBeat->time - musicTime < D_002BDBB0) {
-                            rhythm->velCursor = D_002BDBC0;
+                            rhythm->velCursor = g_velRhythmCursorInit;
                             rhythm->cursorState = CURSOR_FLYING;
                         }
                         break;

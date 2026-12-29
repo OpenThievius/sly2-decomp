@@ -71,7 +71,7 @@ enum DPRIZES {
 
 /* the HUD-spot ripple (a RIP of type 9, made by CreateEffect; rip.h): a view of it as the two functions that start one see it, with
    the subclass's words past RIP's 0xF0 bytes. The RIP class keeps its vtable pointer at 0xEC (ConstructEffectOfKind stores it); slot 1 (entry at offset 8: delta, index, function) takes the position the
-   ripple starts at, a scale and a flag. Read by hand: as a virtual the call loads the vtable pointer after the stores, retail before. */
+   ripple starts at, a scale and a flag. Called by hand: the vtable pointer is read before the stores. */
 struct RIPVTENTRY {
     s16 delta;
     s16 index;
@@ -113,18 +113,18 @@ struct DPRIZE : SO {
     /* 0x154 */ f32 tDprizes;            /* the clock when the state last changed: UpdateDprize (state 4 times out against it) */
     /* 0x158 */ s32 dprizesInitial;      /* PostDprizeLoad passes it to SetDprizes (InitDprize clears it) */
     /* 0x15C */ s32 smaGoal;             /* SetDprizeDprizes (a method) reads it as the state-0 animation goal (-1: the default 0x184); InitDprize sets -1 */
-    /* 0x160 */ f32 dtDelay;            /* SetDprizeDprizes: the time SkipSma skips when it starts the animation (func_001C6BD0 sets it) */
+    /* 0x160 */ f32 dtDelay;            /* SetDprizeDprizes: the time SkipSma skips when it starts the animation (LaunchDprize sets it) */
     /* 0x164 */ s32 field_0x164;         /* SetDprizeDprizes hands it to PsmaApplySm as the animation's record */
     /* 0x168 */ struct SMA *psma;        /* the prize's animation: HandleDprizeMessage matches message 10's against it, RenderDprizeAll */
     /* 0x16C */ struct LO *ploShadow;    /* PostDprizeLoad: the class 0x12 object PloFindSwObjectByClass finds, removed at once (slot 9) */
     /* 0x170 */ QW posSpawn;            /* SetDprizeDprizes (a method) copies the linear transform's position here when it leaves state -1 or 2 */
     /* 0x180 */ struct VECTOR velocity;  /* UpdateDprize: squared length against 10000 in state 0, z in states 3 and 4 */
-    /* 0x190 */ QW field_0x190;         /* SetDprizeDprizes stores a constant per state (g_2a2dd0, D_002C0D60) */
+    /* 0x190 */ QW field_0x190;         /* SetDprizeDprizes stores a constant per state (g_2a2dd0, g_dvDprizeGravity) */
     /* 0x1A0 */ f32 field_0x1A0;         /* InitDprizeCoin 0.25, InitDprizeKey 0.75 */
     /* 0x1A4 */ struct OIDPLO aoidploGlint[3]; /* SetDprizeGlintOids stores the oids, PostDprizeLoad resolves each into plo */
-    /* 0x1BC */ s32 fGlintSide;          /* func_001C6308: which side of the camera the prize's reference direction pointed to at the last update;
+    /* 0x1BC */ s32 fGlintSide;          /* CheckDprizeGlint: which side of the camera the prize's reference direction pointed to at the last update;
                                             a change may make it glint */
-    /* 0x1C0 */ f32 tGlint;              /* func_001C6308: the clock at the last glint */
+    /* 0x1C0 */ f32 tGlint;              /* CheckDprizeGlint: the clock at the last glint */
     /* 0x1C4 */ s32 landing;             /* UpdateDprize: state 4 clears it when the fall slows */
     /* 0x1C8 */ s32 collectable;         /* CheckDprizeCollect, FAbsorbDprizeWkr: 0 means it cannot be picked up (InitDprize sets 1) */
     /* 0x1CC */ f32 tExpire;             /* CheckDprizeCollect: the clock past which it is collected by itself */

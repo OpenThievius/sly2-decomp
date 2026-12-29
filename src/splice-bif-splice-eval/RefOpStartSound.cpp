@@ -4,10 +4,10 @@
 struct AMB;
 struct LO;
 
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
 
 AMB *NewEmitter(s32 sfxid);
-void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 CRef *ConstructScriptValueObject(CRef *, void *);
 
 CRef *RefOpStartSound(CRef *pref, int carg, CRef *aref) {

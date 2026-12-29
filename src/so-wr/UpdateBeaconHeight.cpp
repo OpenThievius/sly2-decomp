@@ -12,6 +12,8 @@
 #include "cstackframe.h"
 #include "vec.h"
 #include "beacon.h"
+#include "bsp.h"
+#include "plane.h"
 
 #define FACE_FLAG_MARKED 0x4000 // the BSP walk sets it on each face it lists
 #define MAX_FACES 0x4000
@@ -22,10 +24,8 @@ enum BspWalkResult {
     BSP_WALK_FACES = 2    // the faces it meets are listed
 };
 
-union PLANE { QW plane; struct { float x, y, z, w; } parts; };
 /* a face of a shape (geom.h's GEOMSURF) with the mark the BSP walk sets in its flags */
 struct PLN { QW plane; GEOMEDGE *pedge; s32 reserved; s32 grf; s32 pad; };
-struct BSP { BSP *pbspNeg; BSP *pbspPos; PLN *ppln; };
 
 extern "C" {
 struct LO;
@@ -35,17 +35,17 @@ void bevy_camera_follow_push_out(void *, QW, QW, void *, void *, int *, GEOM ***
 s32 bevy_physics_point_118d08(BSP *, BSP *, s32, QW *, s32 *, PLN ***);
 struct BSPHOLDER;
 int func_0014F030(void* unused, BSPHOLDER* holder);
-extern SW B_003DD490;
+extern SW g_sw;
 extern QW g_2a2dc0;
-extern float D_002C4490;
+extern float g_dzBeaconSight;
 }
-void BuildPlane(PLANE *, QW, QW, QW);
-void InitPlaneFromNormalPos(PLANE *, QW, QW);
+extern "C" void BuildPlane(PLANE *, QW, QW, QW);
+extern "C" void InitPlaneFromNormalPos(QW *plane, QW normal, QW pos);
 
 /* A position raised along the world up */
 static inline QW Raised(QW position)
 {
-    return ScaleAddX(position, g_2a2dc0, VectorHolderFromValue(D_002C4490).m_q);
+    return ScaleAddX(position, g_2a2dc0, VectorHolderFromValue(g_dzBeaconSight).m_q);
 }
 
 /* The plane through three points */
@@ -53,10 +53,10 @@ static inline QW PlaneThrough(QW posA, QW posB, QW posC)
 {
     PLANE plane;
     BuildPlane(&plane, posA, posB, posC);
-    return plane.plane;
+    return plane.normal;
 }
 
-/* The corners of the vertical sight quad: the point and the camera, and the same two raised by the scale of D_002C4490 */
+/* The corners of the vertical sight quad: the point and the camera, and the same two raised by the scale of g_dzBeaconSight */
 static inline void SetSightQuad(QW *corners, const QW &cameraPosition, const QW &position)
 {
     corners[0] = position;
@@ -87,10 +87,10 @@ static inline QW BeaconPosition(BEACON *beacon)
 // vertical quad from the camera to the beacon, the one with the steepest line of sight sets the height.
 extern "C" void UpdateBeaconHeight(BEACON *beacon)
 {
-    if (beacon->heightCameraSerial == B_002DDF40.cplook.cActivate)
+    if (beacon->heightCameraSerial == g_cm.cplook.cActivate)
         return;
-    beacon->heightCameraSerial = B_002DDF40.cplook.cActivate;
-    VectorHolder cameraPosition = HolderOf(B_002DDF40.mat.row[3]);
+    beacon->heightCameraSerial = g_cm.cplook.cActivate;
+    VectorHolder cameraPosition = HolderOf(g_cm.mat.row[3]);
     VectorHolder position = HolderOf(BeaconPosition(beacon));
     beacon->heightValid = 0;
     beacon->height = 0.0f;
@@ -104,7 +104,7 @@ extern "C" void UpdateBeaconHeight(BEACON *beacon)
         planeCopy.m_q = plane;
         QW normal = CrossProduct(edge, planeCopy.m_q);
         normal = ScaleByReciprocalX(normal, SqrtX(SquaredLength(normal)));
-        InitPlaneFromNormalPos(&edgePlanes[corner], normal, corners[corner]);
+        InitPlaneFromNormalPos(&edgePlanes[corner].normal, normal, corners[corner]);
     }
     CStackFrame frame;
     PLN **faces;
@@ -116,8 +116,8 @@ extern "C" void UpdateBeaconHeight(BEACON *beacon)
     }
     int shapeCount;
     GEOM **shapes;
-    bevy_camera_follow_push_out(&B_003DD490, VectorMiniXyz(cameraPosition.m_q, position.m_q),
-                                ScaleAddX(VectorMaxXyz(cameraPosition.m_q, position.m_q), g_2a2dc0, VectorHolderFromMemory(D_002C4490).m_q),
+    bevy_camera_follow_push_out(&g_sw, VectorMiniXyz(cameraPosition.m_q, position.m_q),
+                                ScaleAddX(VectorMaxXyz(cameraPosition.m_q, position.m_q), g_2a2dc0, VectorHolderFromMemory(g_dzBeaconSight).m_q),
                                 (void *)func_0014F030, 0, &shapeCount, &shapes);
     QW delta = VectorSub(position.m_q, cameraPosition.m_q);
     float length = LaneXMoved(SqrtX(SquaredLengthXy(delta)));
@@ -154,10 +154,10 @@ extern "C" void UpdateBeaconHeight(BEACON *beacon)
                 float t = startDistance / (startDistance - endDistance);
                 QW hitPosition = PosBlend(posStart.m_q, posEnd.m_q, t);
                 int inside = 0;
-                if (LaneXMoved(PlaneDistance(edgePlanes[0].plane, hitPosition)) < 0.0f &&
-                    LaneXMoved(PlaneDistance(edgePlanes[1].plane, hitPosition)) < 0.0f &&
-                    LaneXMoved(PlaneDistance(edgePlanes[2].plane, hitPosition)) < 0.0f &&
-                    LaneXMoved(PlaneDistance(edgePlanes[3].plane, hitPosition)) < 0.0f)
+                if (LaneXMoved(PlaneDistance(edgePlanes[0].normal, hitPosition)) < 0.0f &&
+                    LaneXMoved(PlaneDistance(edgePlanes[1].normal, hitPosition)) < 0.0f &&
+                    LaneXMoved(PlaneDistance(edgePlanes[2].normal, hitPosition)) < 0.0f &&
+                    LaneXMoved(PlaneDistance(edgePlanes[3].normal, hitPosition)) < 0.0f)
                     inside = 1;
                 if (inside) {
                     delta = VectorSub(hitPosition, cameraPosition.m_q);

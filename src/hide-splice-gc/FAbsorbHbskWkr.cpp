@@ -3,23 +3,25 @@
 #include "hbsk.h"
 #include "jt.h"
 #include "binoc.h"
+#include "types.h"
 extern "C" int FAbsorbSoWkr(SO *, WKR *);
-extern "C" char B_003DD490;
+extern "C" char g_sw;
+struct HITFX;
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
-extern "C" struct HITFX *SpawnSwHitFx(void *, int, QW, HBSK *);
-extern "C" void SetBinocState(void *, int);
+extern "C" struct HITFX *SpawnSwHitFx(SW *sw, int kind, QW pos, LO *arg);
+extern "C" void SetBinocState(BINOC *binoc, int state);
 extern "C" void SetHbskHbsks(HBSK *, int);
-int FAbsorbHbskWkr(HBSK *phbsk, WKR *pwkr)
+extern "C" int FAbsorbHbskWkr(HBSK *phbsk, WKR *pwkr)
 {
     if (FAbsorbSoWkr(phbsk, pwkr) == 0)
         return 0;
     if (phbsk->hbsks != 3) {
         if ((pwkr->flags & 8) != 0) {
-            SpawnSwHitFx(&B_003DD490, 0, PosLoWorld(phbsk), phbsk);
+            SpawnSwHitFx((SW *)&g_sw, 0, PosLoWorld(phbsk), phbsk);
             JT *pjt = phbsk->pjt;
             if (pjt != 0) {
-                SetBinocState(pjt->PvBinoc(), BINOCS_Nil);
+                SetBinocState((BINOC *)pjt->PvBinoc(), BINOCS_Nil);
                 phbsk->pjt->SetMode(0);
             }
             SetHbskHbsks(phbsk, 3);

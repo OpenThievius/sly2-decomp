@@ -3,38 +3,40 @@
 #include "guard.h"
 #include "stepguard.h"
 #include "sw.h"
-extern SW B_003DD490;
+#include "asega.h"
+#include "diranim.h"
+extern SW g_sw;
 extern "C" {
-void LoadDirAnimSet(void *pdiranims);
-void LoadJumpAnim(void *pjumpanim, LO *ploOwner);
+void LoadDirAnimSet(DIRANIMS *pdiranims, SO *scope);
+void LoadJumpAnim(JUMPANIM *pjumpanim, LO *owner);
 LO *PloFindSwObject_thunk(SW *, int, int, LO *);
 struct BASIC;
 s32 CidGetBasic(BASIC *pbasic);
-void *PeaFindAsegLabel(LO *, int);
-void *func_0020C010(u32 cb);
-void func_0020BD78(JUMPANIM *);
+ASEGEVENT *PeaFindAsegLabel(ASEG *, int);
+void *PvAllocJumpAnim(u32 cb);
+void InitJumpAnim(struct JUMPANIM *pjumpanim);
 }
 
-void BindAnimref(ANIMREF *ref, STEPGUARD *owner)
+extern "C" void BindAnimref(ANIMREF *ref, STEPGUARD *owner)
 {
     switch (ref->kind) {
     case 3:
-        LoadDirAnimSet(ref->pdata);
+        LoadDirAnimSet((DIRANIMS *)ref->pdata, owner);
         return;
     case 2:
-        LoadJumpAnim(ref->pdata, owner);
+        LoadJumpAnim((JUMPANIM *)ref->pdata, owner);
         return;
     }
-    LO *plo = PloFindSwObject_thunk(&B_003DD490, 4, ref->oid, owner);
+    LO *plo = PloFindSwObject_thunk(&g_sw, 4, ref->oid, owner);
     if (plo != 0) {
         switch (CidGetBasic(plo)) {
         case 0x6D:
-            if (PeaFindAsegLabel(plo, 0x22) != 0) {
+            if (PeaFindAsegLabel((ASEG *)plo, 0x22) != 0) {
                 ref->kind = 2;
-                ref->pdata = func_0020C010(sizeof(JUMPANIM));
-                func_0020BD78((JUMPANIM *)ref->pdata);
+                ref->pdata = PvAllocJumpAnim(sizeof(JUMPANIM));
+                InitJumpAnim((JUMPANIM *)ref->pdata);
                 ((JUMPANIM *)ref->pdata)->pobject = plo;
-                LoadJumpAnim(ref->pdata, owner);
+                LoadJumpAnim((JUMPANIM *)ref->pdata, owner);
                 if ((s32)ref->grf == -1) ref->grf = 0;
             } else {
                 ref->pdata = plo;

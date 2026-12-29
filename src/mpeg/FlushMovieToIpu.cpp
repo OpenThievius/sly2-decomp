@@ -2,7 +2,7 @@
 #include "cmpeg.h"
 
 extern "C" void *memset(void *, int, unsigned);
-extern char D_002D4220[]; /* the vtable of CQueueOutputIpu */
+extern char g_vtableQueueOutputIpu[]; /* the vtable of CQueueOutputIpu */
 
 /* what FeedMovieDecoder gives */
 enum {
@@ -28,7 +28,7 @@ extern "C" int FlushMovieToIpu(sceMpeg *, sceMpegCbData *, CMpeg *mpeg)
         if (feedResult == MOVIE_FEED_RINGS_FULL)
             mpeg->audio.Update();
     }
-    work[0] = D_002D4220;
+    work[0] = g_vtableQueueOutputIpu;
     mpeg->qVideo.FreeDrain(0);
     mpeg->qVideo.CbDrain(0, (CQueueOutput *)work);
     return 1;

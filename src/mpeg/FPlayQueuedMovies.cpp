@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "types.h"
 #include "cmpeg.h"
-extern "C" unsigned int GetFreeHeapBytes(int);
-extern "C" SUBTITLE *func_001B2820(MOVIE *);
+extern "C" u32 GetFreeHeapBytes(int);
+extern "C" MOVIESUBTITLE *PsubtitleFromMovie(MOVIE *);
 
 /* where the parts of the movie buffer (CMpeg::pbBuffer) are */
 #define MOVIE_BUFFER_SIZE 0x41FC00
 
 /* Plays the queued movies and empties the queue; without the memory for a movie they are dropped. */
-int FPlayQueuedMovies(CMpeg *mpeg)
+extern "C" int FPlayQueuedMovies(CMpeg *mpeg)
 {
     if (mpeg->cmovie <= 0)
         return 0;
@@ -18,7 +18,7 @@ int FPlayQueuedMovies(CMpeg *mpeg)
     }
     for (int index = 0; index < mpeg->cmovie; index++) {
         MOVIE *movie = &mpeg->amovie[index];
-        mpeg->psubtitle = func_001B2820(movie);
+        mpeg->psubtitle = PsubtitleFromMovie(movie);
         do {
             mpeg->Execute(movie);
         } while (mpeg->fSkippable != 0);

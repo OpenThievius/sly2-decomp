@@ -8,18 +8,19 @@ extern "C" {
 extern unsigned int g_2ddf54;
 extern const float D_FLT_002BD268;
 extern const float D_FLT_002BD26C;
-extern SMP D_002BD270;
+extern SMP g_smpJtFadeScale;
 extern SLY *g_2e1e40;
 struct SO;
-void func_001F3C10(SO *pso);
+void RefreshSoRenderOptions(SO *pso);
 float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
-void RenderGlobset(void *, void *, void *, float, float);
+struct GLOBSETEXT;
+void RenderGlobset(GLOBSETEXT *pglobset, MATRIX4 *pmatDraw, float uAlpha, float uAlphaOther, RO *pro);
 }
 
 extern "C" void RenderJt(JT *pjt)
 {
     if ((pjt->grfoBytes.grfzon & g_2ddf54) == 0) return;
-    func_001F3C10(pjt);
+    RefreshSoRenderOptions(pjt);
     if (pjt->binocState == 1 && pjt->binocPhase != 2) return;
     float uGoal;
     float uGoalOther;
@@ -29,11 +30,11 @@ extern "C" void RenderJt(JT *pjt)
     } else {
         uGoal = uGoalOther = 1.0f;
     }
-    pjt->uFadeScale = GSmooth__FfffP3SMPPf(pjt->uFadeScale, uGoal, g_2dded0.dt, &D_002BD270, 0);
-    pjt->uFadeScaleOther = GSmooth__FfffP3SMPPf(pjt->uFadeScaleOther, uGoalOther, g_2dded0.dt, &D_002BD270, 0);
+    pjt->uFadeScale = GSmooth__FfffP3SMPPf(pjt->uFadeScale, uGoal, g_2dded0.dt, &g_smpJtFadeScale, 0);
+    pjt->uFadeScaleOther = GSmooth__FfffP3SMPPf(pjt->uFadeScaleOther, uGoalOther, g_2dded0.dt, &g_smpJtFadeScale, 0);
     if (pjt == g_2e1e40) {
         ((SO *)g_2e1e40->apartHide[0])->uFade = pjt->uFadeScale;
         ((SO *)g_2e1e40->apartHide[1])->uFade = pjt->uFadeScale;
     }
-    RenderGlobset(&pjt->globset, 0, pjt->field_0x134, pjt->uFade * pjt->uFadeScale, pjt->uFade * pjt->uFadeScaleOther);
+    RenderGlobset((GLOBSETEXT *)&pjt->globset, 0, pjt->uFade * pjt->uFadeScale, pjt->uFade * pjt->uFadeScaleOther, pjt->field_0x134);
 }

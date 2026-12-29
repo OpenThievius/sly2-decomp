@@ -3,7 +3,7 @@
 #include "sohit.h"
 #include "refsplice.h"
 
-CRef RefCallSlot290(SOHIT *object, int count, CRef *args)
+extern "C" CRef RefCallSlot290(SOHIT *object, int count, CRef *args)
 {
     int aotyp[1] = {0x2030};
     int arg0;

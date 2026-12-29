@@ -13,4 +13,4 @@ unsigned int D_002BCCC8[4] = {0x457a0000, 0, 0x3e99999a, 0};
 unsigned int D_002BCCD8[6] = {0x44bb8000, 0, 0x3f000000, 0, 0, 0};
 
 // data-ok: retail's bytes at 0X2BCCF0
-float D_002BCCF0[4] = {1.5f, -0.5f, 0.0f, 0.0f};
+float g_clqJtTurnAdjust[4] = {1.5f, -0.5f, 0.0f, 0.0f};

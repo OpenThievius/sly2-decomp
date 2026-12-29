@@ -1,14 +1,14 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "sw.h"
 #include "job.h"
-extern SW B_003DD490;
+extern SW g_sw;
 extern "C" {
 
 void RestartAtTask(TASK *task);
 
 void bevy_jobs_162df8(struct JOB *pjob) {
-    if (B_003DD490.ptaskRestart != 0) {
-        RestartAtTask(B_003DD490.ptaskRestart);
+    if (g_sw.ptaskRestart != 0) {
+        RestartAtTask(g_sw.ptaskRestart);
         return;
     }
     RestartAtTask(pjob->ptaskStart);

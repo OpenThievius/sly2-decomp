@@ -2,7 +2,7 @@
 // The buffered stream reader: reset, refill, LZ-style unpacking and the typed readers (integers, floats, vectors, matrices,
 // meshes, face trees, strings, blocks). Retail 0X1177F0-0X118668: one source file, its end from the constructor list
 // (config/us/whole_files.tsv). Function names: source:sly1-decomp buffered_stream (config/names/sly1_renames.tsv).
-#include "splicesizes.h"
+#include "nodeheaps.h"
 #include "sly2.h"
 #include "m2c_macros.h"
 #include "types.h"
@@ -31,7 +31,7 @@
 #define BUFFERED_STREAM_DESTROY_FREE 1
 #define STATIC_INIT_PRIORITY 0xFFFF // the priority g++ gives static constructors without one
 
-void CloseBufferedStream(void *object) {
+extern "C" void CloseBufferedStream(void *object) {
     BufferedStream *stream = (BufferedStream *)object;
     stream->next = 0;
     stream->cursor = 0;
@@ -62,7 +62,7 @@ extern "C" void FillBufferedStream_117898(BufferedStream *);
 extern "C" void CopyAb__FPvT0Ui(void *, void *, unsigned int);
 
 // Copies (or, with no destination, skips) up to byteCount bytes, and gives how many were read.
-int ReadBufferedStreamData(BufferedStream *stream, int byteCount, void *destination)
+extern "C" int ReadBufferedStreamData(BufferedStream *stream, int byteCount, void *destination)
 {
     int bytesLeft = byteCount;
     if (stream->remaining < 0) {
@@ -108,7 +108,7 @@ extern "C" void AlignBufferedStreamPosition(BufferedStream *stream, int alignmen
 
 extern "C" void ReadBufferedStreamBytes_1179B8(void *stream, int byteCount, int destination);
 
-void SkipBufferedStreamBytes(void *stream, int byteCount)
+extern "C" void SkipBufferedStreamBytes(void *stream, int byteCount)
 {
     ReadBufferedStreamBytes_1179B8(stream, byteCount, 0);
 }
@@ -454,7 +454,7 @@ extern "C" char D_002BBAF0; // the face of a node that names none
 struct Mesh : GEOMSHAPE {};
 struct FaceTree : GEOMBSP {};
 
-void ReadFaceTree(BufferedStream *stream, Mesh *mesh, FaceTree *tree)
+extern "C" void ReadFaceTree(BufferedStream *stream, Mesh *mesh, FaceTree *tree)
 {
     tree->cbsp = stream->ReadU32();
     tree->field_0x4 = stream->ReadU32();
@@ -488,7 +488,7 @@ struct ALLOC { virtual char *Alloc(int byteCount, int argument); };
 extern "C" void ReadBufferedStreamBytes_118380(BufferedStream *, int, char *);
 
 // A 16-bit length and that many bytes, NUL-terminated in a new block; an empty string gives no block.
-void ReadBufferedString(BufferedStream *stream, char **result, ALLOC *allocator, int argument)
+extern "C" void ReadBufferedString(BufferedStream *stream, char **result, ALLOC *allocator, int argument)
 {
     int length = stream->ReadU16();
     if (length == 0) {
@@ -523,12 +523,12 @@ INCLUDE_ASM(0X118478);
 extern "C" {
 void *ConstructBufferedStream(STREAMVPTR *);
 
-extern char D_002CA5A0; // BufferedMemoryStream's vtable
+extern char g_vtableBufferedMemoryStream; // BufferedMemoryStream's vtable
 
 STREAMVPTR *ConstructBufferedMemoryStream(STREAMVPTR *stream) {
 #ifdef __mips__
     ConstructBufferedStream(stream);
-    stream->vt = &D_002CA5A0;
+    stream->vt = &g_vtableBufferedMemoryStream;
 #else
     /* host: the class sets its own vtable pointer */
     new (stream) BufferedMemoryStream;
@@ -537,14 +537,14 @@ STREAMVPTR *ConstructBufferedMemoryStream(STREAMVPTR *stream) {
 }
 }
 
-extern "C" char D_002CA5A0_1184B8[];
+extern "C" char g_vtableBufferedMemoryStream_1184B8[];
 
 extern "C" void __builtin_delete(void *);
 
 void DestroyBufferedMemoryStream(STREAMVPTR *stream, int flags)
 {
 #ifdef __mips__
-    stream->vt = D_002CA5A0_1184B8;
+    stream->vt = g_vtableBufferedMemoryStream_1184B8;
 #endif
     if (flags & BUFFERED_STREAM_DESTROY_FREE)
         __builtin_delete(stream);
@@ -566,7 +566,7 @@ void BufferedMemoryStream::Refill()
 }
 #endif
 
-void OpenBufferedMemoryStream(BufferedMemoryStream *stream, int size, u8 *data, int flags)
+extern "C" void OpenBufferedMemoryStream(BufferedMemoryStream *stream, int size, u8 *data, int flags)
 {
     stream->sourceSize = size;
     stream->source = data;
@@ -575,53 +575,9 @@ void OpenBufferedMemoryStream(BufferedMemoryStream *stream, int size, u8 *data, 
 
 // The file's static initializer: counts this file in as a user of each script node heap; the first user creates the heap.
 extern "C" {
-struct SLOTHEAP;
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
-
-extern s32 B_002DD2E0;
-
-extern s32 B_002DD2E4;
-
-extern s32 B_002DD2E8;
-
-extern s32 B_002DD2EC;
-
-extern s32 B_002DD2F0;
-
-extern s32 B_002DD2F4;
-
-extern struct SLOTHEAP B_004520A8;
-
-extern struct SLOTHEAP B_004520D0;
-
-extern struct SLOTHEAP B_004520F8;
-
-extern struct SLOTHEAP B_00452120;
-
-extern struct SLOTHEAP B_00452148;
-
-extern struct SLOTHEAP B_00452170;
-
 void CreateSharedSlotheaps_118510(s32 initialize, s32 priority) {
     if ((priority == STATIC_INIT_PRIORITY) && (initialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, 0x10);
-        }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, 0x10);
-        }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, 0x10);
-        }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, 0x10);
-        }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
-        }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, 0x10);
-        }
+        UseNodeSlotheaps();
     }
 }
 }
@@ -629,7 +585,7 @@ void CreateSharedSlotheaps_118510(s32 initialize, s32 priority) {
 extern "C" {
 s32 CreateSharedSlotheaps_118510_118648(s32, s32);
 
-void func_00118648(void) {
+void CreateSharedSlotheaps_118510_thunk(void) {
     CreateSharedSlotheaps_118510_118648(1, STATIC_INIT_PRIORITY);
 }
 }

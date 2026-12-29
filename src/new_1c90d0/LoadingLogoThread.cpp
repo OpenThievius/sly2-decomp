@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "gifs.h"
 #include "clock.h"
 #include "fbsprite.h"
 #include "sema.h"
@@ -16,13 +17,13 @@ int SignalSema(int);
 int ReferSemaStatus(int, SEMAPARAM *);
 float sinf(float);
 void *memset(void *, int, unsigned int);
-void DrawLoadingLogo(void *, AFFINE2D *, float);
+void DrawLoadingLogo(GIFS *pgifs, AFFINE2D *pxf, float alpha);
 void CloseFrame__Fv();
 void OpenFrame__Fv();
 void MarkClockTick__FP5CLOCK(CLOCK *, int);
 struct DMAS;
 void AddDmaCnt__4DMAS(DMAS *dmas);
-void AddVifDirect__4VIFSiP2QWi(VIFS *, int, void *, int);
+void AddVifDirect__4VIFSiP2QWi(VIFS *vifs, s32 quadwordCount, QW *data, s32 interrupt);
 struct DMAS;
 void EndDmaCnt__4DMAS(DMAS *dmas);
 extern int B_003D3A3C;
@@ -39,8 +40,8 @@ extern float g_2c10c0[];
 extern float g_2bbb60[];
 extern VIFS g_2dea28;
 extern FRM_1C9190 *g_2dea4c;
-extern char B_002DF260[];
-extern char B_002DEA00[];
+extern QW g_aqwClearFrameGifs[];
+extern GIFS g_gifsFrame;
 }
 
 #ifdef __mips__
@@ -76,7 +77,7 @@ extern "C" void LoadingLogoThread()
             SetFrameMark((QW *)g_2dea28.pbCur);
             g_2dea28.field_0x20 = 1;
             AddDmaCnt__4DMAS(&g_2dea28);
-            AddVifDirect__4VIFSiP2QWi(&g_2dea28, 0x25, B_002DF260, 0);
+            AddVifDirect__4VIFSiP2QWi(&g_2dea28, 0x25, g_aqwClearFrameGifs, 0);
             EndDmaCnt__4DMAS(&g_2dea28);
             ReferSemaStatus(B_003D3A40, &semaStatus);
             if (semaStatus.count != 0) {
@@ -97,7 +98,7 @@ extern "C" void LoadingLogoThread()
                 alpha = low;
             else if (high < alpha)
                 alpha = high;
-            DrawLoadingLogo(B_002DEA00, &xf, alpha);
+            DrawLoadingLogo(&g_gifsFrame, &xf, alpha);
             CloseFrame__Fv();
             g_2be538++;
         }

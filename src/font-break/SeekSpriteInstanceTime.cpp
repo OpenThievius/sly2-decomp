@@ -4,7 +4,7 @@ extern "C" {
 int FindSpriteTransform(SPRITEMOVIE *, int, AFFINE2D *, RGBA *, RGBA *, int, void *);
 void UpdateSpriteInstance(float, SPRITE *, int, AFFINE2D *, RGBA *, RGBA *);
 }
-void SeekSpriteInstanceTime(float t, SPRITE *sprite, int iinst, SLOT *slot)
+extern "C" void SeekSpriteInstanceTime(float t, SPRITE *sprite, int iinst, SLOT *slot)
 {
     /* each colour has a quadword of its own */
     struct { AFFINE2D xf; RGBA add[4]; RGBA mul[4]; RGBA addPass[4]; RGBA mulPass[4]; RGBA mulSeek[4]; } args;

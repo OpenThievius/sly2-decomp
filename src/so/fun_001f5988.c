@@ -1,5 +1,7 @@
 #include "m2c_macros.h"
 
-void func_001F5988(void) {
+struct SO;
+
+void func_001F5988(struct SO *pso, void *psoOther) {
 
 }

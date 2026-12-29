@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "slotheaps.h"
 #include "sw.h"
 extern "C" {
 void ResetSlotheap(SLOTHEAP *);
-extern void *B_002DD280;
-extern s32 B_002DD284;
-extern void *B_002DD288;
-extern void *B_002DD28C;
-extern SLOTHEAP B_004520A8;
+extern void *g_ppairFirst;
+extern s32 g_cchunkPair;
+extern void *g_ppairMark;
+extern void *g_ppairRoot;
 
 void ResetPairHeap(void) {
-    B_002DD280 = 0;
-    B_002DD288 = 0;
-    B_002DD28C = 0;
-    B_002DD284 = 0;
-    ResetSlotheap(&B_004520A8);
+    g_ppairFirst = 0;
+    g_ppairMark = 0;
+    g_ppairRoot = 0;
+    g_cchunkPair = 0;
+    ResetSlotheap(&g_slotheapPair);
 }
 }

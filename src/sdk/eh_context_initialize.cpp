@@ -1,9 +1,9 @@
 extern "C" {
-extern void (*D_002C60BC)(void);
+extern void (*g_pfnGetEhContext)(void);
 void eh_context_static(void);
 }
-void eh_context_initialize(void) {
+extern "C" void eh_context_initialize(void) {
     void (*handler)(void) = eh_context_static;
-    D_002C60BC = handler;
+    g_pfnGetEhContext = handler;
     handler();
 }

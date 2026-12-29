@@ -10,10 +10,10 @@
 #include "carrythrow.h"
 #include "jtpipe.h"
 #include "binoc.h"
+extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" {
 extern QW g_2a2dd0;
 extern SO *g_2dd5bc; /* Bentley */
-void SetXfKind(ALO *palo, XF *pxf, int kind);
 struct JT;
 void ScheduleJtGlance(JT *pjt);
 struct EXPL;
@@ -26,8 +26,8 @@ struct JTZAP;
 void SetJtZapState(JTZAP *pzap, int state);
 void SetJtPipeState(JTPIPE *ppipe, int state);
 void SetBinocState(BINOC *binoc, int state);
-void func_001B6DA8(MURRAY *, int);
-void func_001B8D30(MURRAY *, int);
+void SetMurrayFlopState(MURRAY *, int);
+void SetMurrayChargeState(MURRAY *, int);
 void SetMurrayLiftState(MURRAY *, int);
 void CarryThrow_SetState(CARRYTHROW *pcarry, int state);
 struct SO;
@@ -35,19 +35,19 @@ void SetSoCnstrForce(SO *pso, int cnstr);
 struct JT;
 int func_001430C8(JT *pjt);
 struct JT;
-void func_00142868(JT *pjt, int fGlance);
+void SetJtGlance(JT *pjt, int fGlance);
 void ResetRunBlendFootsteps(RUNBLEND *prunbl);
 int FGadgetAcquired(int);
 void ChooseMurrayThrowTarget(MURRAY *);
 struct LO;
 s128 PosLoWorld(LO *plo);
-void SetStepRadTargetDir(void *, QW);
+void SetStepRadTargetDir(STEP *pstep, QW delta);
 ASEGEVENT *PeaFindAsegLabel(ASEG *paseg, int id);
-void func_00131A90(ASEGA *, float);
+void SetAsegaArriveTime(ASEGA *, float);
 void RetractAsegaHandle(ASEGA **ppasega);
 void RetractSmaRef(SMA **ppsma);
 void ApplyAsegToHandle(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega);
-void func_001F14F8(SM *psm, ALO *paloRoot, int oidInitial, int grfapl, int mask, SMA **ppsma);
+void ReplaceSmaEx(SM *psm, ALO *paloRoot, int oidInitial, int grfapl, int mask, SMA **ppsma);
 }
 
 extern "C" void SetMurrayState(MURRAY *pmurray, int state)
@@ -65,7 +65,7 @@ extern "C" void SetMurrayState(MURRAY *pmurray, int state)
         SetXfKind((ALO *)pmurray, pmurray->pxfAngular, 2);
         break;
     case MURRAYS_Flop:
-        func_001B6DA8(pmurray, -1);
+        SetMurrayFlopState(pmurray, -1);
         break;
     case MURRAYS_Jump:
         if (pmurray->field_0x108C == 0) {
@@ -105,7 +105,7 @@ extern "C" void SetMurrayState(MURRAY *pmurray, int state)
         SetMurrayAttackState(pmurray, -1);
         break;
     case 12:
-        func_001B8D30(pmurray, -1);
+        SetMurrayChargeState(pmurray, -1);
         break;
     case MURRAYS_Lift:
         SetMurrayLiftState(pmurray, -1);
@@ -114,7 +114,7 @@ extern "C" void SetMurrayState(MURRAY *pmurray, int state)
         SetMurrayCarryState(pmurray, -1);
         break;
     case 9:
-        func_001B5D30(pmurray, -1);
+        SetMurrayFocusState(pmurray, -1);
         break;
     case MURRAYS_CarryThrow:
         pmurray->psoCarry->Remove();
@@ -153,7 +153,7 @@ extern "C" void SetMurrayState(MURRAY *pmurray, int state)
         if (IsmsFindSmOptional__FP2SM3OID(psm, oid) < 0)
             oid = -1;
         fSm = func_001430C8(pmurray);
-        func_00142868(pmurray, 1);
+        SetJtGlance(pmurray, 1);
         break;
     case MURRAYS_Run:
         pasegNew = (ASEG *)((RUNBLEND *)pmurray->runBlendA)->pasegbl;
@@ -163,7 +163,7 @@ extern "C" void SetMurrayState(MURRAY *pmurray, int state)
         SetBinocState((BINOC *)pmurray->PvBinoc(), BINOCS_Nil);
         break;
     case MURRAYS_Flop:
-        func_001B6DA8(pmurray, 0);
+        SetMurrayFlopState(pmurray, 0);
         pasegNew = (pmurray->pasegState3Gadget != 0 && pmurray->field_0x13E8 != 0) ? pmurray->pasegState3Gadget : pmurray->pasegState3;
         break;
     case MURRAYS_Carry:
@@ -198,7 +198,7 @@ extern "C" void SetMurrayState(MURRAY *pmurray, int state)
         pmurray->velGoal = g_2a2dd0;
         break;
     case 9:
-        func_001B5D30(pmurray, 0);
+        SetMurrayFocusState(pmurray, 0);
         pmurray->Slot90();
         return;
     case 10:
@@ -238,7 +238,7 @@ extern "C" void SetMurrayState(MURRAY *pmurray, int state)
     RetractAsegaHandle((ASEGA **)&pmurray->field_0x1030);
     RetractSmaRef((SMA **)&pmurray->field_0x1034);
     ApplyAsegToHandle(pasegNew, (ALO *)pmurray, 0.0f, 1.0f, cAseg, (ASEGA **)&pmurray->field_0x1030);
-    func_001F14F8(psm, (ALO *)pmurray, oid, cAseg, fSm, (SMA **)&pmurray->field_0x1034);
+    ReplaceSmaEx(psm, (ALO *)pmurray, oid, cAseg, fSm, (SMA **)&pmurray->field_0x1034);
     if (pasegNew != 0 || psm != 0) {
         if (pasegNew != 0 && dtLabel == 0.0f) {
             ASEGEVENT *pdt = PeaFindAsegLabel(pasegNew, 0x1AC);
@@ -247,7 +247,7 @@ extern "C" void SetMurrayState(MURRAY *pmurray, int state)
         }
         if (dtLabel != 0.0f) {
             ASEGA *pasega = (ASEGA *)pmurray->field_0x1030;
-            func_00131A90(pasega, g_2dded0.t + dtLabel / pasega->svtLocal);
+            SetAsegaArriveTime(pasega, g_2dded0.t + dtLabel / pasega->svtLocal);
         }
     }
     pmurray->Slot90();

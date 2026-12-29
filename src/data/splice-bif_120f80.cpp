@@ -12,4 +12,4 @@ extern "C" void sqrtf();
 extern "C" void tanf();
 
 // data-ok: retail's bytes at 0X2BBB70
-void *D_002BBB70[8] = {(void *)sqrtf, (void *)sinf, (void *)cosf, (void *)tanf, (void *)asinf, (void *)acosf, (void *)atanf, (void *)RadNormalize__Ff};
+void *g_apfnScriptMath[8] = {(void *)sqrtf, (void *)sinf, (void *)cosf, (void *)tanf, (void *)asinf, (void *)acosf, (void *)atanf, (void *)RadNormalize__Ff};

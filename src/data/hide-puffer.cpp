@@ -27,10 +27,10 @@ float D_002BE6C8 = 35.0f;
 float D_002BE6CC = 0.25f;
 
 // data-ok: retail's bytes at 0X2BE6D0
-unsigned int D_002BE6D0[6] = {55, 56, 57, 58, 59, 0};
+unsigned int g_aoidLeapLabel[6] = {55, 56, 57, 58, 59, 0};
 
 // data-ok: retail's bytes at 0X2BE6E8
-unsigned int D_002BE6E8[5] = {62, 63, 64, 65, 66};
+unsigned int g_aoidLeapExpl[5] = {62, 63, 64, 65, 66};
 
 // data-ok: retail's bytes at 0X2BE6FC
 float g_2be6fc = 0.1f;
@@ -45,7 +45,7 @@ float D_002BE704 = 1.0f;
 unsigned int D_002BE708[2] = {0x44dac000, 0};
 
 // data-ok: retail's bytes at 0X2BE710
-float D_002BE710[4] = {1.0f, 2.0f, 0.0f, 0.0f};
+float g_lmGoalPickDelay[4] = {1.0f, 2.0f, 0.0f, 0.0f};
 
 // data-ok: retail's bytes at 0X2BE720
 float D_002BE720[4] = {-3e+02f, 0.9f, 0.0f, 0.0f};

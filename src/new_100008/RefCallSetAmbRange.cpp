@@ -4,9 +4,10 @@
 
 struct BASIC;
 extern "C" const ARGTYPES<2> RO_002A3A80;
-extern "C" void SetAmbRange(BASIC *, float, float);
+struct AMB;
+extern "C" void SetAmbRange(AMB *pamb, float lmMin, float lmMax);
 
-CRef RefCallSetAmbRange(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallSetAmbRange(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3A80;
     float lmMin;
@@ -14,6 +15,6 @@ CRef RefCallSetAmbRange(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(2, args, &aotyp, &lmMin, &lmMax);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    SetAmbRange(object, lmMin, lmMax);
+    SetAmbRange((AMB *)object, lmMin, lmMax);
     return ref;
 }

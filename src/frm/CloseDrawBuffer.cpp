@@ -6,13 +6,14 @@
 #define GS_FINISH 0x61 // the register whose write raises FINISH once everything before it is drawn
 
 extern "C" {
-void AddDmaEndTag(GIFS *);
+struct DMAS;
+void AddDmaEndTag(DMAS *dmas);
 void AddPrimPack__4GIFSiiUl(GIFS *, int, int, u64);
-void DetachPacketBuffer(GIFS *, int *, QW **);
+void DetachPacketBuffer(DMAS *dmas, u32 *quadwordCount, QW **quadwords);
 void PackAD__4GIFSll(GIFS *, s64, s64);
 
 // Ends the GIF stream with a FINISH and detaches its packet: the quadword count and the start.
-void CloseDrawBuffer(GIFS *gifs, int *quadwordCount, QW **packet) {
+void CloseDrawBuffer(GIFS *gifs, u32 *quadwordCount, QW **packet) {
     AddPrimPack__4GIFSiiUl(gifs, 0, 1, GIF_REG_AD);
     PackAD__4GIFSll(gifs, GS_FINISH, 0);
     EndGifPacket(gifs);

@@ -3,10 +3,11 @@
 #include "refsplice.h"
 
 struct BASIC;
-extern "C" void func_001F6BC8(BASIC *, int, int);
+struct SO;
+extern "C" void SetAloPartGrftak(SO *pso, s32 alo, s32 grftak);
 extern const ARGTYPES<2> RO_002A3A70;
 
-CRef RefCallSetAloPartGrftak(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallSetAloPartGrftak(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3A70;
     int oid;
@@ -14,6 +15,6 @@ CRef RefCallSetAloPartGrftak(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(2, args, &aotyp, &oid, &grftak);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_001F6BC8(object, oid, grftak);
+    SetAloPartGrftak((SO *)object, oid, grftak);
     return ref;
 }

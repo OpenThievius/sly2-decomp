@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Retail 0X15F8A8-0X1603B8: one source file, its end from the constructor list (config/us/whole_files.tsv).
 // The glyph search and CRichText: text with color, font and scale codes in it, measured, wrapped and drawn.
-#include "splicesizes.h"
+#include "nodeheaps.h"
 #include "types.h"
 #include "sly2.h"
 #include "m2c_macros.h"
@@ -9,12 +9,13 @@
 #include "rgba.h"
 #include "cfont.h"
 #include "ctypeflags.h"
+#include "richtext.h"
 
-extern "C" unsigned short D_002BE338[]; // the glyph code of each character
+extern "C" unsigned short g_acodeGlyphFromCh[]; // the glyph code of each character
 
 // Finds the character's glyph in the font's table, sorted by code.
 extern "C" GLYPH *FindFontGlyph(CFONT *font, int ch) {
-    int code = D_002BE338[ch & 0xFF];
+    int code = g_acodeGlyphFromCh[ch & 0xFF];
     int low = 0;
     int high = font->cglyff - 1;
     while (low <= high) {
@@ -28,30 +29,7 @@ extern "C" GLYPH *FindFontGlyph(CFONT *font, int ch) {
     return 0;
 }
 
-union RICHCOLOR {
-    u32 word;
-    RGBA rgba;
-};
-
 #define RICH_COLOR_DEFAULT 0xFF808080
-
-// A text and the state its codes leave behind as it is read: ~RRGGBB a color, &c a font, ^nn a scale (units and tenths), each
-// ended by the same character and a dot; doubled, the character itself.
-struct CRichText {
-    /* 0x00 */ unsigned char *text;
-    /* 0x04 */ unsigned char *cursor;
-    /* 0x08 */ CFONT *font;           // the font in use
-    /* 0x0C */ CFONT *baseFont;
-    /* 0x10 */ CFONT inlineFont;      // a font code's font, scaled to the base font's line height
-    /* 0x150 */ s32 fontChanged;      // the next glyph needs the font's texture set again
-    /* 0x154 */ RICHCOLOR color;      // the color in use
-    /* 0x158 */ RICHCOLOR markupColor; // the last color code's
-    /* 0x15C */ RICHCOLOR baseColor;
-    /* 0x160 */ RICHCOLOR inlineFontColor;
-    void Reset();
-    char ChNext();
-    float DxMaxLine();
-};
 
 extern "C" void Reset__9CRichText_15F928(CRichText *richText);
 
@@ -351,49 +329,14 @@ extern "C" void DrawAlignedText(CRichText *richText, CTextBox *textBox, CTextBox
 }
 
 extern "C" {
-struct SLOTHEAP;
-
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
-
 // The node heaps every module shares, and how many modules have asked for each.
-extern s32 B_002DD2E0; // pairs
-extern s32 B_002DD2E4; // varbs
-extern s32 B_002DD2E8; // frames
-extern s32 B_002DD2EC; // procedures
-extern s32 B_002DD2F0; // sidebags
-extern s32 B_002DD2F4; // methods
-
-extern struct SLOTHEAP B_004520A8;
-extern struct SLOTHEAP B_004520D0;
-extern struct SLOTHEAP B_004520F8;
-extern struct SLOTHEAP B_00452120;
-extern struct SLOTHEAP B_00452148;
-extern struct SLOTHEAP B_00452170;
 
 #define DEFAULT_INIT_PRIORITY 0xFFFF // the priority g++ gives static constructors without one
-#define NODE_HEAP_ALIGNMENT 0x10
 
 // The static initializer: counts this module in as a user of each script node heap; the first user creates the heap.
 void InitStaticSlotheaps_frm(s32 initialize, s32 priority) {
     if ((priority == DEFAULT_INIT_PRIORITY) && (initialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, NODE_HEAP_ALIGNMENT);
-        }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
-        }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, NODE_HEAP_ALIGNMENT);
-        }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
-        }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, NODE_HEAP_ALIGNMENT);
-        }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, NODE_HEAP_ALIGNMENT);
-        }
+        UseNodeSlotheaps();
     }
 }
 }

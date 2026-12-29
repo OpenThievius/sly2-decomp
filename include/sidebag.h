@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* The two script-heap node types PsidebagNew and PvarbNew allocate from their slot heaps (B_00452148, B_004520D0): a GNODE (reference
+/* The two script-heap node types PsidebagNew and PvarbNew allocate from their slot heaps (g_slotheapSidebag, g_slotheapVarb): a GNODE (reference
    count, pool links, generation: include/gcnode.h) first. A sidebag holds its first varb at 0x8 (PsidebagNew clears it); a varb holds
    a CRef at 0xC (PvarbNew sets its tag to TAGK_Nil) and the next varb at 0x14 (PvarbNew clears it; VarbPtr_Assign destroys it). C and C++. */
 #ifndef SLY2_SIDEBAG_H
@@ -26,6 +26,7 @@ struct VARB {
 extern "C" {
 void VarbPtr_Assign(VARB **ppvarb, VARB *pvarb);
 void VarbPtr_Destructor(VARB **ppvarb, int grf);
+void RelinkSidebagNode(SIDEBAG *psidebag); /* moves it to the head of the list g_psidebagRoot */
 }
 #endif
 

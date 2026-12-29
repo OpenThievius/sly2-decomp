@@ -7,12 +7,12 @@ void DecrementSwBinocCount(SW *psw);
 void DecrementSwShowCount(SW *psw);
 void ClearPadSelectFlags(int grfusr);
 void ForgetPadButtons(JOY *pjoy, int grfbtn);
-extern JOY B_002DFC00;
+extern JOY g_joy;
 
 void ClearHandsOff(SW *psw, int grf) {
     if (--psw->chandsOff == 0) {
         ClearPadSelectFlags(2);
-        ForgetPadButtons(&B_002DFC00, 8);
+        ForgetPadButtons(&g_joy, 8);
     }
     if (grf & 1) {
         DecrementSwShowCount(psw);

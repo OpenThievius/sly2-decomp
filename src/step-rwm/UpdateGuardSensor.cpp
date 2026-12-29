@@ -4,23 +4,24 @@
 #include "vu0inline.h"
 
 #include "stepguard.h"
+struct SW;
 
 /* an object in reach, with the state the sensor already had for it */
 struct SENSEDCAND { float distance; int *pcid; LO *plo; int state; float tState; int unused; };
 extern "C" {
 int AddGuardSensedObject(STEPGUARD *, LO *, int);
-int CploFindSwObjectsByClass(void *, int, int, void *, int, LO **);
+int CploFindSwObjectsByClass(SW *psw, int grffso, int cid, LO *ploContext, int cploMax, LO **aplo);
 u64 GrfsgsFromSgs(int);
 SENSORENTRY *PentryFindSensorLo(SENSOR *, LO *);
 struct LO;
 s128 PosLoWorld(LO *plo);
 void SetAlertState(ALERT *, int);
-void func_00153DE0(SENSOR *);
+void UpdateSensorEntries(SENSOR *);
 void qsort(void *, int, int, int (*)(const void *, const void *));
-int func_002068D8(const void *, const void *);
-extern u64 B_003DD480;
+int CompareSensorCandidate(const void *, const void *);
+extern u64 g_grfsgsSensorMask;
 extern int B_003DD488;
-extern char B_003DD490;
+extern SW g_sw;
 extern float D_FLT_002C3D04;
 extern float D_FLT_002C3D08;
 extern float D_FLT_002C3D0C;
@@ -40,15 +41,15 @@ extern "C" void UpdateGuardSensor(STEPGUARD *guard)
         u64 grfsgs0x16 = GrfsgsFromSgs(0x16);
         u64 grfsgs0x2A = GrfsgsFromSgs(0x2A);
         B_003DD488 = 1;
-        B_003DD480 = grfsgs0x05 | grfsgs0x06 | grfsgs0x17 | grfsgs0x07 | grfsgs0x10 | grfsgs0x01 | grfsgs0x16 | grfsgs0x2A;
+        g_grfsgsSensorMask = grfsgs0x05 | grfsgs0x06 | grfsgs0x17 | grfsgs0x07 | grfsgs0x10 | grfsgs0x01 | grfsgs0x16 | grfsgs0x2A;
     }
-    if (guard->grfsgs & B_003DD480)
+    if (guard->grfsgs & g_grfsgsSensorMask)
         return;
     if (guard->cgroup != 0) {
         int count = 0;
         for (int icid = 0; icid < guard->cgroup; icid++) {
             int *pcid = &guard->agroup[icid];
-            int cplo = CploFindSwObjectsByClass(&B_003DD490, 0x505, *pcid, 0, 0x100, aplo);
+            int cplo = CploFindSwObjectsByClass(&g_sw, 0x505, *pcid, 0, 0x100, aplo);
             for (int iplo = 0; iplo < cplo; iplo++) {
                 LO *other = aplo[iplo];
                 if (other == guard)
@@ -76,7 +77,7 @@ extern "C" void UpdateGuardSensor(STEPGUARD *guard)
                 }
             }
         }
-        qsort(acand, count, sizeof(SENSEDCAND), func_002068D8);
+        qsort(acand, count, sizeof(SENSEDCAND), CompareSensorCandidate);
         guard->psensor->centry -= guard->csensed;
         guard->csensed = 0;
         for (int icand = 0; icand < count; icand++) {
@@ -93,7 +94,7 @@ extern "C" void UpdateGuardSensor(STEPGUARD *guard)
             }
         }
     }
-    func_00153DE0(guard->psensor);
+    UpdateSensorEntries(guard->psensor);
     if (guard->palert == 0)
         return;
     SENSORENTRY *hit = PentryFindSensorLo(guard->psensor, guard->palert->palo);

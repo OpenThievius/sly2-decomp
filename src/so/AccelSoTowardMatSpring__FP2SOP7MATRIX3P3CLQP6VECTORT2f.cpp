@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
+#include "matrix3q.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "xf.h"
@@ -14,11 +15,11 @@ void NormalizeRotateMatrix3(MATRIX3 *);
 void DecomposeRotateMatrixRad(MATRIX3 *, float *, VECTOR *);
 
 extern "C" {
-ROWS3 ConvertXfMat(int, XF *, ROWS3 *);
+MATRIX3 *ConvertXfMat(MATRIX3 *pmatConverted, XF *pxfFrom, XF *pxfTo, const MATRIX3Q *pmat);
 QW ConvertXfVec(XF *pxfFrom, XF *pxfTo, QW vec);
 void MatMulMatTransMat(ROWS3 *, XF *, ROWS3 *);
 
-void AccelSoTowardMatSpring__FP2SOP7MATRIX3P3CLQP6VECTORT2f(SO *pso, ROWS3 *target, CLQ *pclqAngular, QW vTarget, CLQ *pclqLinear, float unused)
+void AccelSoTowardMatSpring__FP2SOP7MATRIX3P3CLQP6VECTORT2f(SO *pso, ROWS3 *target, CLQ *pclqAngular, QW vTarget, CLQ *pclqLinear)
 {
     XF *pxf = pso->pxfAngular;
     if (pclqAngular) {
@@ -27,7 +28,8 @@ void AccelSoTowardMatSpring__FP2SOP7MATRIX3P3CLQP6VECTORT2f(SO *pso, ROWS3 *targ
         VECTOR vecAxis;
         float angle;
         {
-            ROWS3 matrix = ConvertXfMat(0, pxf->pxfParent, target);
+            ROWS3 matrix;
+            ConvertXfMat((MATRIX3 *)&matrix, 0, pxf->pxfParent, (const MATRIX3Q *)target);
             matTarget = matrix;
             NormalizeRotateMatrix3((MATRIX3 *)&matTarget);
             MatMulMatTransMat(&matrix, pxf, &matTarget);

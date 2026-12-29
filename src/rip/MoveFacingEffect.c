@@ -2,7 +2,7 @@
 #include "ripkinds.h"
 
 struct LO;
-QW PosLoWorld(struct LO *object);
+s128 PosLoWorld(struct LO *plo);
 
 /* Moves the effect to where its host object is. */
 void MoveFacingEffect(struct GLINT *effect) {

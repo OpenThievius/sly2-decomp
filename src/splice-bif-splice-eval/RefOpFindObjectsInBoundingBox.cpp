@@ -7,10 +7,10 @@
 struct CFrame;
 struct GEOM;
 struct SO;
-extern SW B_003DD490;
+extern SW g_sw;
 extern "C" {
 void bevy_camera_follow_push_out(SW *, QW, QW, int (*)(void *, void *), void *, int *, GEOM ***);
-CRef RefFromAplo(int, LO **);
+extern "C" CRef RefFromAplo(int cplo, LO **aplo);
 CRef *CopyScriptValue(CRef *, CRef *);
 }
 extern "C" CRef *RefOpFindObjectsInBoundingBox(CRef *pret, int carg, CRef *aref, CFrame *pframe)
@@ -23,7 +23,7 @@ extern "C" CRef *RefOpFindObjectsInBoundingBox(CRef *pret, int carg, CRef *aref,
     SO **apso;
     refResult.m_tagk = TAGK_Nil;
     CStackFrame_Construct(&frame);
-    bevy_camera_follow_push_out(&B_003DD490, *(QW *)aref[0].m_tag.m_pvector, *(QW *)aref[1].m_tag.m_pvector, 0, 0, &cgeom, &ageom);
+    bevy_camera_follow_push_out(&g_sw, *(QW *)aref[0].m_tag.m_pvector, *(QW *)aref[1].m_tag.m_pvector, 0, 0, &cgeom, &ageom);
     ExtractUniqueSosFromGeoms(cgeom, ageom, &cso, &apso);
     {
         CRef refList = RefFromAplo(cso, (LO **)apso);

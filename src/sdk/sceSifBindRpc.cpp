@@ -5,15 +5,15 @@ extern "C" {
 int CreateSema(SEMAPARAM *);
 void DeleteSema(int);
 void WaitSema(int);
-SifRpcPacket *func_00236C28(void *);
-void func_00236CD0(SifRpcPacket *);
-int func_0023AFA8(unsigned int, SifRpcPacket *, int, int, int, int);
-extern char B_0044A600[];
+SifRpcPacket *_sceRpcGetPacket(void *);
+void _sceRpcFreePacket(SifRpcPacket *);
+int sceSifSendCmd(unsigned int, SifRpcPacket *, int, int, int, int);
+extern char g_sifrpcdata[];
 int sceSifBindRpc(SifRpcClient *client, int serverId, int mode) {
     SEMAPARAM param;
     client->field_0x10 = 0;
     client->field_0x24 = 0;
-    SifRpcPacket *packet = func_00236C28(B_0044A600);
+    SifRpcPacket *packet = _sceRpcGetPacket(g_sifrpcdata);
     if (packet == 0) {
         return -1;
     }
@@ -28,11 +28,11 @@ int sceSifBindRpc(SifRpcClient *client, int serverId, int mode) {
         param.initCount = 0;
         client->semaphore = CreateSema(&param);
         if (client->semaphore < 0) {
-            func_00236CD0(packet);
+            _sceRpcFreePacket(packet);
             return -3;
         }
-        if (func_0023AFA8(0x80000009, packet, 0x40, 0, 0, 0) == 0) {
-            func_00236CD0(packet);
+        if (sceSifSendCmd(0x80000009, packet, 0x40, 0, 0, 0) == 0) {
+            _sceRpcFreePacket(packet);
             DeleteSema(client->semaphore);
             return -2;
         }
@@ -41,8 +41,8 @@ int sceSifBindRpc(SifRpcClient *client, int serverId, int mode) {
         return 0;
     }
     client->semaphore = -1;
-    if (func_0023AFA8(0x80000009, packet, 0x40, 0, 0, 0) == 0) {
-        func_00236CD0(packet);
+    if (sceSifSendCmd(0x80000009, packet, 0x40, 0, 0, 0) == 0) {
+        _sceRpcFreePacket(packet);
         return -2;
     }
     return 0;

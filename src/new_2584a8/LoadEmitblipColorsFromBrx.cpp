@@ -6,7 +6,7 @@
 #define MAX_BLIP_COLORS 0x20
 extern "C" {
 void *PvAllocSwImpl__Fi(ALLOCREQ *);
-void FilterColorRgba8_1ed278(void *);
+void FilterColorRgba8_1ed278(RGBA *prgba);
 /* Reads the blip's colours into a table of a count and at most MAX_BLIP_COLORS colours. */
 void LoadEmitblipColorsFromBrx(EMITTER *pemitter, BufferedStream *pbis)
 {
@@ -25,7 +25,7 @@ void LoadEmitblipColorsFromBrx(EMITTER *pemitter, BufferedStream *pbis)
         *table = limit;
         for (int index = 0; index < count; index++) {
             u.rgba = pbis->ReadU32();
-            FilterColorRgba8_1ed278(&u.rgba);
+            FilterColorRgba8_1ed278(&u.color);
             if (index < *table)
                 ((RGBA *)(table + 1))[index] = u.color;
         }

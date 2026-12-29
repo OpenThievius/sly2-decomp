@@ -3,10 +3,11 @@
 #include "refsplice.h"
 
 struct BASIC;
-extern "C" void AddSeqRecordSetTunnel(BASIC *, int, int);
+struct JSG;
+extern "C" void AddSeqRecordSetTunnel(JSG *jsg, int oidTunnel, int oidSubject);
 extern "C" const ARGTYPES<2> RO_002A3C70;
 
-CRef RefCallSetTunnel(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallSetTunnel(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3C70;
     int arg0;
@@ -14,6 +15,6 @@ CRef RefCallSetTunnel(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(2, args, &aotyp, &arg0, &arg1);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddSeqRecordSetTunnel(object, arg0, arg1);
+    AddSeqRecordSetTunnel((JSG *)object, arg0, arg1);
     return ref;
 }

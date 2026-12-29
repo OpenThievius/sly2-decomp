@@ -10,7 +10,7 @@ void BindRhythmCrowd();
 }
 
 // data-ok: typed from PostRhythmLoad (a pointer to member function, non-virtual, BindRhythmCrowd), retail's bytes at 0X2A5010
-extern const PMF D_002A5010 = {0, -1, {BindRhythmCrowd}};
+extern const PMF g_pmfBindRhythmCrowd = {0, -1, {BindRhythmCrowd}};
 
 // data-ok: retail's bytes at 0X2A5018
 extern const char D_002A5018[8] = "&2T&.";

@@ -1,5 +1,5 @@
 #include "sw.h"
-void RemoveSwGrfEntry(SW *psw, LO *plo)
+extern "C" void RemoveSwGrfEntry(SW *psw, LO *plo)
 {
     GRFENTRY *pentry = plo->pgrfentry;
     if (((sptr)pentry ^ 1) & 1) {

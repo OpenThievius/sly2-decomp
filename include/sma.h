@@ -31,11 +31,11 @@ struct SMT {
 
 /* A table of distances between states for the transitions a mask lets through (SM::adist, 8 bytes). */
 struct SMDIST {
-    /* 0x0 */ u32 grfsmt;           /* func_001F0458 matches it against the mask */
-    /* 0x4 */ s8 *adist;            /* func_001F0498: cisms * cisms bytes */
+    /* 0x0 */ u32 grfsmt;           /* PsmdistFind matches it against the mask */
+    /* 0x4 */ s8 *adist;            /* CsmtSmDistance: cisms * cisms bytes */
 };
 
-/* What SM::pinit points at (func_001F0128 allocates and fills it, PostSmLoad reads it). */
+/* What SM::pinit points at (SetSmInit allocates and fills it, PostSmLoad reads it). */
 struct SMINIT {
     /* 0x0 */ s32 oidRoot;          /* PostSmLoad: the object it looks up */
     /* 0x4 */ s32 oidInitial;
@@ -43,21 +43,21 @@ struct SMINIT {
 };
 
 struct SM : LO {
-    /* 0x50 */ s32 cisms;           /* IsmsFindSmOptional, OidFromSmIsms, func_001F0498 */
+    /* 0x50 */ s32 cisms;           /* IsmsFindSmOptional, OidFromSmIsms, CsmtSmDistance */
     /* 0x54 */ SMS *asms;           /* IsmsFindSmOptional, OidFromSmIsms, ChooseSmaTransition */
     /* 0x58 */ s32 csmt;            /* PsmtChooseSmTowards, PsmtChooseSmAny */
     /* 0x5C */ SMT *asmt;           /* same */
-    /* 0x60 */ s32 cdist;           /* func_001F0458 */
-    /* 0x64 */ SMDIST *adist;       /* func_001F0458 */
+    /* 0x60 */ s32 cdist;           /* PsmdistFind */
+    /* 0x64 */ SMDIST *adist;       /* PsmdistFind */
     /* 0x68 */ DL dlsma;            /* PsmaFindSm walks it, PsmaApplySmInternal and RetractSma enter and remove SMAs */
-    /* 0x74 */ SMINIT *pinit;       /* PostSmLoad, func_001F0128 */
+    /* 0x74 */ SMINIT *pinit;       /* PostSmLoad, SetSmInit */
 };
 
 struct SMA : BASIC {
     /* 0x10 */ s32 cref;            /* Sma_AddRef, Sma_Release */
     /* 0x14 */ struct SMA *psmaNext; /* the DLE in SM::dlsma: PsmaFindSm follows it */
     u8 unknown_0x18[0x4];
-    /* 0x1C */ struct SMA *psmaNextAll; /* the DLE of the global list B_003E126C (InitSm_file appends to it): PsmaFindAlo follows it */
+    /* 0x1C */ struct SMA *psmaNextAll; /* the DLE of the global list g_sw_dlSma (InitSm_file appends to it): PsmaFindAlo follows it */
     u8 unknown_0x20[0x4];
     /* 0x24 */ SM *psm;
     /* 0x28 */ struct ALO *paloRoot;
@@ -78,7 +78,7 @@ struct ASEGA;
 
 struct SMA {
     u8 unknown_0x0[0x24];
-    /* 0x24 */ struct SM *psm;       /* SetSmaGoalIfReachable (IsmsFindSmOptional, PsmtChooseSmTowards), func_001D14C0 (the goal it snaps to) */
+    /* 0x24 */ struct SM *psm;       /* SetSmaGoalIfReachable (IsmsFindSmOptional, PsmtChooseSmTowards), ResetVehicle (the goal it snaps to) */
     u8 unknown_0x28[0x8];
     /* 0x30 */ struct ASEGA *pasega; /* SetSmaGoalIfReachable tests it; RenderDprizeAll asks PchnFindAseg for it */
 };

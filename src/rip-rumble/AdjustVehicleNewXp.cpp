@@ -8,15 +8,15 @@
 #include "vu0inline.h"
 #include "vectorquad.h"
 
-extern SW B_003DD490;
+extern SW g_sw;
 extern "C" const PMFCONSTANT RO_002A7840;
-void func_001F4FB0(SO *, XP *, int);
-int FIsBasicDerivedFrom(void *, int);
-void QueueSwCallbackOnce(void *, SO *, PMFARG, sptr);
+extern "C" void AdjustSoNewXp(struct SO *pso, struct XP *pxp, int ixpd);
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
+extern "C" void QueueSwCallbackOnce(void *, SO *, PMFARG, sptr);
 
-void AdjustVehicleNewXp(SO *pvehicle, XP *pcontact, int side)
+extern "C" void AdjustVehicleNewXp(SO *pvehicle, XP *pcontact, int side)
 {
-    func_001F4FB0(pvehicle, pcontact, side);
+    AdjustSoNewXp(pvehicle, pcontact, side);
     SO *plo = pcontact->axpd[1 - side].psoRoot;
     QW normal;
     if (side == 0) {
@@ -34,6 +34,6 @@ void AdjustVehicleNewXp(SO *pvehicle, XP *pcontact, int side)
         pcontact->bounce = 0.1f;
     }
     if (FIsBasicDerivedFrom(plo, 0x6C)) {
-        QueueSwCallbackOnce(&B_003DD490, pvehicle, PMF_ARG(RO_002A7840, RO_002A7840.value), (sptr)plo);
+        QueueSwCallbackOnce(&g_sw, pvehicle, PMF_ARG(RO_002A7840, RO_002A7840.value), (sptr)plo);
     }
 }

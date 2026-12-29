@@ -11,23 +11,23 @@
 #include "clock.h"
 #include "jt.h"
 #include "murray.h"
+#include "so_api.h"
 
 /* a GOALCMD whose arguments are a hit */
 struct HITCMD { int type; char pad4[0xC]; WKR hit; };
 /* the guard's vtable, as far as the entry where STEPGUARD overrides STEP::FLethalHit with a check that takes the hit */
 struct LETHALVTABLE { char pad[0x2B0]; short delta; short index; int (*FIsGuardWkrLethal)(void *, void *); };
-struct GUARDVTABLEVIEW { char pad[0xC]; LETHALVTABLE *pvtable; };
+struct LETHALGUARDVIEW { char pad[0xC]; LETHALVTABLE *pvtable; };
 extern "C" {
 int Goal_FHandleMessage(void *, int, void *);
-void func_001B9DB8(MURRAY *pmurray, QW pos);
-void func_001B9D28(MURRAY *pmurray, QW pos);
+void PlayMurrayEffectB(MURRAY *pmurray, QW pos);
+void PlayMurrayEffectA(MURRAY *pmurray, QW pos);
 struct HITFX;
 struct HITFXDEF;
 struct LO;
 HITFX *PhitfxSpawn(HITFXDEF *pdef, QW pos, LO *ploTarget);
 void SetGuardMode(STEPGUARD *pguard, int mode);
 void GoalBrain_SetCommand(GOALBRAIN *goal, GOALCMD *pcmd);
-void func_001F7A68(void *, int);
 struct SO;
 int GrficFromAlo(SO *palo, int grftak);
 struct ALERT;
@@ -40,10 +40,10 @@ void ApplyAsegToHandle(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal,
 u64 GrfsgsFromSgs(int);
 struct STEPGUARDVIEW;
 s32 func_0020A378(struct STEPGUARDVIEW *pguard, struct LO *plo, u64 grfsgs);
-int func_0020A298(STEPGUARD *pguard, void *plo, u64 grfsgs);
+int func_0020A298(STEPGUARD *pguard, LO *plo, u64 grfsgs);
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
-int func_001F78A0(unsigned mask);
+int ItakFromGrftak(unsigned mask);
 struct GUARDANIM;
 GUARDANIM *PguardanimBestMatch(STEPGUARD *pguard, u64 grf);
 QW bevy_camera_follow_track_heading_weight(LO *from, LO *to, QW vector);
@@ -53,25 +53,25 @@ MATRIX4 *PmatLoWorld(LO *plo);
 extern void *g_2f7900;
 #ifdef __mips__
 extern void *B_003E14BC;
-extern void *B_003E14B0;
+extern void *g_sw_phitfxdef;
 #else
 /* the world's fields, by name where the host layout differs */
-#define B_003E14BC (*(void **)&B_003DD490.field_0x402C)
-#define B_003E14B0 (*(void **)&B_003DD490.phitfxdef)
+#define B_003E14BC (*(void **)&g_sw.field_0x402C)
+#define g_sw_phitfxdef (*(void **)&g_sw.phitfxdef)
 #endif
-extern SW B_003DD490;
+extern SW g_sw;
 extern float D_002BE620;
 /* the exported symbol takes the goal as a char pointer */
-int GoalBrain_FHandleMessage(char *pgoal, int nMsg, WKR *phit)
+extern "C" int GoalBrain_FHandleMessage(char *pgoal, int nMsg, WKR *phit)
 {
     GOALBRAIN *goal = (GOALBRAIN *)pgoal;
     HITCMD cmd;
     if (nMsg == 0xC) {
         WKR *phitWork = phit;
-        GUARDVTABLEVIEW *pview = (GUARDVTABLEVIEW *)goal->pstep;
+        LETHALGUARDVIEW *pview = (LETHALGUARDVIEW *)goal->pstep;
         if (pview->pvtable->FIsGuardWkrLethal((char *)pview + pview->pvtable->delta, phit)) {
             if (g_2f7900 && phit->psoSource == (SO *)g_2f7900 && phit->grftak == 0x40000 && *(int *)((sptr)phit->psoSource + 0x143C))
-                func_001B9DB8((MURRAY *)g_2f7900, PosLoWorld(goal->pstep));
+                PlayMurrayEffectB((MURRAY *)g_2f7900, PosLoWorld(goal->pstep));
             if (phit->grftak == 0x40000) {
                 void *fx = B_003E14BC;
                 PhitfxSpawn((HITFXDEF *)fx, PosLoWorld(goal->pstep), goal->pstep);
@@ -98,7 +98,7 @@ int GoalBrain_FHandleMessage(char *pgoal, int nMsg, WKR *phit)
             phit->damage = 0;
         GOALCMDK kindNow = (GOALCMDK)goal->cmd.type;
         if (GOAL_GUARD(goal)->field_0x4A4 && kindNow != GOALCMDK_HitA3 && kindNow != GOALCMDK_Script && (phit->grftak == 0x4000 || phit->grftak == 0x2000)) {
-            func_001F7A68(goal->pstep, 0);
+            SetSoImpactKind((SO *)goal->pstep, 0);
             memset(&cmd, 0, sizeof(cmd));
             cmd.type = GOALCMDK_SnapToPoint;
             GoalBrain_SetCommand(goal, (GOALCMD *)&cmd);
@@ -151,14 +151,14 @@ int GoalBrain_FHandleMessage(char *pgoal, int nMsg, WKR *phit)
                 STEPGUARD *pguardHit = GOAL_GUARD(goal);
                 int health = pguardHit->field_0x33C + phit->damage;
                 pguardHit->field_0x33C = health > 4 ? health : 5;
-                PhitfxSpawn((HITFXDEF *)B_003DD490.field_0x4028, PosLoWorld(goal->pstep), goal->pstep);
+                PhitfxSpawn((HITFXDEF *)g_sw.field_0x4028, PosLoWorld(goal->pstep), goal->pstep);
                 memset(&cmd, 0, sizeof(cmd));
                 cmd.type = GOALCMDK_Grab;
                 cmd.hit.psoSource = phit->psoSource;
                 GoalBrain_SetCommand(goal, (GOALCMD *)&cmd);
             } else if (phit->grftak == 0x1000000 && (phit->flags & 8)) {
                 memset(&cmd, 0, sizeof(cmd));
-                if (func_0020A298((STEPGUARD *)goal->pstep, (void *)phit->psoSource, GrfsgsFromSgs(0x17)))
+                if (func_0020A298((STEPGUARD *)goal->pstep, (LO *)phit->psoSource, GrfsgsFromSgs(0x17)))
                     cmd.type = GOALCMDK_HitA2;
                 else
                     cmd.type = GOALCMDK_HitA1;
@@ -168,7 +168,7 @@ int GoalBrain_FHandleMessage(char *pgoal, int nMsg, WKR *phit)
                 SetGuardMode((STEPGUARD *)goal->pstep, 8);
             } else if (phit->grftak == 0x2000000 && (phit->flags & 8)) {
                 memset(&cmd, 0, sizeof(cmd));
-                if (func_0020A298((STEPGUARD *)goal->pstep, (void *)phit->psoSource, GrfsgsFromSgs(0x17)))
+                if (func_0020A298((STEPGUARD *)goal->pstep, (LO *)phit->psoSource, GrfsgsFromSgs(0x17)))
                     cmd.type = GOALCMDK_HitA2;
                 else
                     cmd.type = GOALCMDK_HitA1;
@@ -183,7 +183,7 @@ int GoalBrain_FHandleMessage(char *pgoal, int nMsg, WKR *phit)
                 if (phit->grftak == 0x40000)
                     phitfxdef = B_003E14BC;
                 else
-                    phitfxdef = B_003E14B0;
+                    phitfxdef = g_sw_phitfxdef;
                 PhitfxSpawn((HITFXDEF *)phitfxdef, PosLoWorld(goal->pstep), goal->pstep);
                 int kindRunning = goal->cmd.type;
                 if (kindRunning < GOALCMDK_HitA3) {
@@ -192,7 +192,7 @@ int GoalBrain_FHandleMessage(char *pgoal, int nMsg, WKR *phit)
                             flags |= 0x40;
                     }
                 }
-                if (func_0020A298((STEPGUARD *)goal->pstep, (void *)phit->psoSource, GrfsgsFromSgs(0x17)))
+                if (func_0020A298((STEPGUARD *)goal->pstep, (LO *)phit->psoSource, GrfsgsFromSgs(0x17)))
                     flags |= 0x80;
                 if (flags & 0x40)
                     flags &= ~0xB0;
@@ -200,14 +200,14 @@ int GoalBrain_FHandleMessage(char *pgoal, int nMsg, WKR *phit)
                     flags &= ~0x10;
                 if (flags & 0x80) {
                     flags &= ~0x20;
-                    int kindA = GOAL_GUARD(goal)->aarefA[func_001F78A0(phit->grftak)].kind;
+                    int kindA = GOAL_GUARD(goal)->aarefA[ItakFromGrftak(phit->grftak)].kind;
                     if (kindA == -1) {
-                        if (GOAL_GUARD(goal)->aarefB[func_001F78A0(phit->grftak)].kind != kindA) {
+                        if (GOAL_GUARD(goal)->aarefB[ItakFromGrftak(phit->grftak)].kind != kindA) {
                             flags &= ~0x80;
                             flags |= 0x20;
                         }
                     }
-                    if (GOAL_GUARD(goal)->aarefA[func_001F78A0(phit->grftak)].kind == -1) {
+                    if (GOAL_GUARD(goal)->aarefA[ItakFromGrftak(phit->grftak)].kind == -1) {
                         if (!PguardanimBestMatch((STEPGUARD *)goal->pstep, GrfsgsFromSgs(6))) {
                             flags &= ~0x80;
                             flags |= 0x20;
@@ -283,7 +283,7 @@ int GoalBrain_FHandleMessage(char *pgoal, int nMsg, WKR *phit)
             }
         }
         if (g_2f7900 && phitWork->grftak == 0x20000)
-            func_001B9D28((MURRAY *)g_2f7900, PosLoWorld(goal->pstep));
+            PlayMurrayEffectA((MURRAY *)g_2f7900, PosLoWorld(goal->pstep));
         return 1;
     }
     return Goal_FHandleMessage(goal, nMsg, phit);

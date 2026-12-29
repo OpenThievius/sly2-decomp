@@ -4,21 +4,22 @@
 #include "ps2inline.h"
 #include "pzo_hide.h"
 extern "C" {
-QW ConvertAloPos(ATTACHZONE *, void *, QW);
-QW PosLoWorld(void *);
+struct LO;
+QW ConvertAloPos(LO *from, LO *to, QW position);
+s128 PosLoWorld(LO *plo);
 extern float g_2be908;
 extern int g_2dfb84;
 }
-void AttachZone_GetAimPos(ATTACHZONE *pzone, int unused, QW *ppos)
+extern "C" void AttachZone_GetAimPos(ATTACHZONE *pzone, int unused, QW *ppos)
 {
     if (ppos) {
         VECTOR *pvec = (VECTOR *)ppos;
         if (g_2dfb84 != 0) {
-            *ppos = PosLoWorld(pzone->field_0x15C);
+            *ppos = PosLoWorld((LO *)pzone->field_0x15C);
             pvec->z += g_2be908;
         } else {
-            *ppos = ConvertAloPos(pzone, 0, pzone->field_0x110);
-            pvec->z = LaneZInGeneralRegister(PosLoWorld(pzone->field_0x15C)) + g_2be908;
+            *ppos = ConvertAloPos((LO *)pzone, 0, pzone->field_0x110);
+            pvec->z = LaneZInGeneralRegister(PosLoWorld((LO *)pzone->field_0x15C)) + g_2be908;
         }
     }
 }

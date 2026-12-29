@@ -1,15 +1,16 @@
+#include "sw.h"
 #include "types.h"
 #include "blot.h"
 #include "grfentry.h"
 #include "job.h"
 #include "clock.h"
 extern "C" {
-void ClearHandsOff(void *, int);
+void ClearHandsOff(SW *psw, int grf);
 int FTaskComplete(TASK *);
-void SetHandsOff(void *, int);
-void func_001A6CA8(JOB *, int);
+extern "C" void SetHandsOff(SW *psw, int grf);
+void SetAloFreezeMode(LO *plo, int freezeMode);
 void PlayBlotSpriteLabel(BLOT *, int);
-extern char B_003DD490[];
+extern SW g_sw;
 void SetJobEndSequence(JOB *pjob, int stateEnd) {
     if (pjob->stateEnd == stateEnd) return;
     if (pjob->stateEnd == JOBEND_None) {
@@ -31,12 +32,12 @@ void SetJobEndSequence(JOB *pjob, int stateEnd) {
                 }
             }
         }
-        func_001A6CA8(pjob, 1);
+        SetAloFreezeMode(pjob, 1);
         if (!(pjob->grfSw & 1))
             pjob->pgrfentry->grf |= 0x102;
         else
             pjob->grfSw |= 0x102;
-        SetHandsOff(B_003DD490, 2);
+        SetHandsOff(&g_sw, 2);
     }
     pjob->stateEnd = stateEnd;
     pjob->tEndState = g_2dded0.t;
@@ -48,7 +49,7 @@ void SetJobEndSequence(JOB *pjob, int stateEnd) {
         if (pjob->pblotComplete != 0) {
             pjob->pblotComplete->Hide();
         }
-        func_001A6CA8(pjob, 2);
+        SetAloFreezeMode(pjob, 2);
         {
             sptr grf = pjob->grfSw;
             if (!(grf & 1))
@@ -56,7 +57,7 @@ void SetJobEndSequence(JOB *pjob, int stateEnd) {
             else
                 pjob->grfSw = grf & ~0x102;
         }
-        ClearHandsOff(B_003DD490, 2);
+        ClearHandsOff(&g_sw, 2);
         return;
     case JOBEND_Complete:
         pjob->pblotComplete->Select(-1);

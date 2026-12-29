@@ -1,10 +1,12 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-#include "lookat.h"
+#include "act.h"
 
-void InvalidateXfSegment(struct ALO *palo, struct XF *pxf);
-void SetXfKind(struct ALO *palo, struct XF *pxf, s32 xfkind);
+struct LO;
+void InvalidateXfSegment(struct LO *plo, struct XF *pxf);
+struct SO;
+void SetXfKind(struct SO *pso, struct XF *pxf, int kind);
 
-void ActivateAct(struct LOOKAT *plookat) {
-    SetXfKind(plookat->palo, plookat->pxf, plookat->xfkind);
-    InvalidateXfSegment(plookat->palo, plookat->pxf);
+void ActivateAct(struct ACT *pact) {
+    SetXfKind((struct SO *)pact->palo, pact->pxf, pact->xfk);
+    InvalidateXfSegment((struct LO *)pact->palo, pact->pxf);
 }

@@ -5,24 +5,22 @@
    inline constructor per mangled name and ran it on the others' objects (#91, port report 2026-12-08). C++ only. */
 #ifndef SLY2_PAIRHANDLE_H
 #define SLY2_PAIRHANDLE_H
+#include "slotheaps.h"
 #include "timedcall.h"
 
-struct SLOTHEAP;
 extern "C" {
 void PairHandle_Init(struct PairHandle *, struct CPair *);
 void PairHandle_Assign(struct CPair **, struct CPair *);
 void CPairPtr_Destructor(struct CPair **, int);
 void UnlinkPairNode(struct CPair *);
-void FreeSlotheapPv(struct SLOTHEAP *, void *);
-extern struct SLOTHEAP B_004520A8;
 }
 
 struct PairHandle {
     CPair *p;
     PairHandle() {} /* for a handle an out-parameter fills (PpairClone, BuildScriptElementCall) */
     PairHandle(CPair *pair) { PairHandle_Init(this, pair); }
-    PairHandle(const PairHandle &); /* declared, never defined: it makes the handle a BLKmode aggregate in g++ 2.95, which gives it
-                                       the 16-byte stack slot retail shows (docs/contributing/exceptions.md "Frames") */
+    PairHandle(const PairHandle &); /* declared, never defined, so that the handle is held in memory, in a 16-byte stack slot
+                                       (docs/contributing/exceptions.md "Frames") */
     void operator=(CPair *pair) { PairHandle_Assign(&p, pair); }
     ~PairHandle()
     {
@@ -32,7 +30,7 @@ struct PairHandle {
                 CPairPtr_Destructor(&held->next, 2);
                 held->ref.Decref();
                 UnlinkPairNode(held);
-                FreeSlotheapPv(&B_004520A8, held);
+                FreeSlotheapPv(&g_slotheapPair, held);
             }
         }
     }

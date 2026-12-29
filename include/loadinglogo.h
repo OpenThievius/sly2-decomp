@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* The loading logo's mesh as DrawLoadingLogo (whole file 0x1C93E0) draws it: each part is a count and a run of LOGOTRIs, and each
-   LOGOTRI names three LOGOVERTEXes by index into the vertex table (D_002C10D0), read as two floats. The tables are defined in
+   LOGOTRI names three LOGOVERTEXes by index into the vertex table (g_alogovertex), read as two floats. The tables are defined in
    src/data (typed from that reader). C and C++. */
 #ifndef SLY2_LOADINGLOGO_H
 #define SLY2_LOADINGLOGO_H
@@ -15,7 +15,7 @@ typedef struct LOGOVERTEX {
 typedef struct LOGOTRI {
     /* 0x0 */ s32 ipos[3]; /* indices into the vertex table */
 } LOGOTRI;
-/* a part of the mesh: StaticInitLoadingLogo fills the five of them (B_003D3A00) */
+/* a part of the mesh: StaticInitLoadingLogo fills the five of them (g_alogopart) */
 typedef struct LOGOPART {
     /* 0x0 */ s32 ctri;
     /* 0x4 */ LOGOTRI *atri;

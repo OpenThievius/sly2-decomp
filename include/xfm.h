@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* XFM, a transform object: an LO that keeps its XF pointer at 0x50
    and its local and world matrices at 0x60 and 0xA0. Its parent (LO::psoParent) is an SO whose pxfRoot it takes as its
-   own XF and whose axf array it indexes when it clones (func_00231220). Slot 29 of LO (TranslateToPos) sets the position,
+   own XF and whose axf array it indexes when it clones (CloneXfmXfRef). Slot 29 of LO (TranslateToPos) sets the position,
    slot 30 the whole matrix and slot 31 (PmatWorld) returns the world matrix: SetXfmParent saves and restores a world
    transform through them. Slots 49 and 50 are XFM's own. Readers: the functions of alo-lo/InitXfm_file.cpp. C++ only. */
 #ifndef SLY2_XFM_H
@@ -16,25 +16,25 @@
 
 struct XFM : LO {
     virtual XF *Slot49(int index);                       /* 49: LoadXfmBaseFromBrx passes a 16-bit index, keeps the XF it returns */
-    virtual void Slot50(XFM *pxfmSource, XF **ppxf);     /* 50: func_00231220; CloneXfm calls it with the source's and the clone's pxf field */
+    virtual void Slot50(XFM *pxfmSource, XF **ppxf);     /* 50: CloneXfmXfRef; CloneXfm calls it with the source's and the clone's pxf field */
 
     /* 0x50 */ XF *pxf;               /* InitXfm (from the parent's pxfRoot), TranslateXfmToPos, SetXfmParent, LoadXfmBaseFromBrx, UpdateXfmMatWorld */
     /* 0x54 */ s32 generation;        /* UpdateXfmMatWorld compares it with the XF's, InvalidateXfmMatWorld sets it to -1 */
     u8 unknown_0x58[0x8];
     /* 0x60 */ union {
-        MATRIX4 matLocal;              /* InitXfm (identity), UpdateXfmMatWorld, ApplyXfmProxy, SetXfmParent, func_00231550 */
+        MATRIX4 matLocal;              /* InitXfm (identity), UpdateXfmMatWorld, ApplyXfmProxy, SetXfmParent, PxfGetXfmLocal */
         ROWS3 rowsLocal;               /* RotateXfmToMat */
     };
     /* 0xA0 */ MATRIX4 matWorld;      /* UpdateXfmMatWorld, GetXfmMatWorld */
 };
 
-/* An XFM the player's look rig may aim at, kept in the world's list SW::field_0x3FE4 (its class's init is func_0021D3D8, its add and remove
-   func_0021D460 and func_0021D428). Readers: those and UpdateJtLookRig. */
+/* An XFM the player's look rig may aim at, kept in the world's list SW::field_0x3FE4 (its class's init is InitLookspot, its add and remove
+   AddLookspotHierarchy and RemoveLookspotHierarchy). Readers: those and UpdateJtLookRig. */
 struct LOOKSPOT : XFM {
-    /* 0xE0 */ DLE dle;          /* func_0021D498 keeps it across CloneXfm */
-    /* 0xE8 */ f32 scoreMax;     /* func_0021D3D8 sets 2000; UpdateJtLookRig skips the spot when its score is higher */
-    /* 0xEC */ LM lmHeight;      /* func_0021D3D8 sets -800 and 800; UpdateJtLookRig checks the height difference against it */
-    /* 0xF4 */ s32 kind;         /* func_0021D3D8 sets 1; UpdateJtLookRig: the higher kind wins */
+    /* 0xE0 */ DLE dle;          /* CloneLookspot keeps it across CloneXfm */
+    /* 0xE8 */ f32 scoreMax;     /* InitLookspot sets 2000; UpdateJtLookRig skips the spot when its score is higher */
+    /* 0xEC */ LM lmHeight;      /* InitLookspot sets -800 and 800; UpdateJtLookRig checks the height difference against it */
+    /* 0xF4 */ s32 kind;         /* InitLookspot sets 1; UpdateJtLookRig: the higher kind wins */
 };
 
 #if defined(__mips__)

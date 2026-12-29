@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "sw.h"
 #include "types.h"
-extern SW B_003DD490;
+extern SW g_sw;
 extern "C" {
 
 struct JOB;
@@ -12,8 +12,8 @@ void StopJobIfCurrent(struct JOB *pjob);
 
 void SetCurrentJob(struct JOB *pjob) {
     if (FIsCurrentJob(pjob) == 0) {
-        if (B_003DD490.pjobCurrent != 0) {
-            StopJobIfCurrent(B_003DD490.pjobCurrent);
+        if (g_sw.pjobCurrent != 0) {
+            StopJobIfCurrent(g_sw.pjobCurrent);
         }
         StartJob(pjob);
     }

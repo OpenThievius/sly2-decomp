@@ -3,10 +3,10 @@
 #include "step.h"
 #include "ps2inline.h"
 #include "smp.h"
-extern "C" const SMP D_002C3CB8;
+extern "C" const SMP g_smpStepSpinDefault;
 extern "C" void SetStepSpinRatio__FP4STEPf(STEP *step, float ratio)
 {
-    *(SMP *)step->smpSpin = D_002C3CB8;
+    *(SMP *)step->smpSpin = g_smpStepSpinDefault;
     step->smpSpin[0] *= ratio;
     step->smpSpin[1] *= ratio;
     float root = Sqrt(ratio);

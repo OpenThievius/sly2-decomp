@@ -7,7 +7,7 @@
 
 extern "C" int PcgtPointInCbspQuick__FP4CBSPP6VECTOR(void *, int, QW);
 
-int FPointInAloParts(SO *pso, QW pos)
+extern "C" int FPointInAloParts(SO *pso, QW pos)
 {
     for (int ipart = 0; ipart < pso->cgeom; ipart++) {
         GEOM *ppart = &pso->ageom[ipart];

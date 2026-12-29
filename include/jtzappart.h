@@ -2,7 +2,7 @@
 /* JTZAP, the zap part InitJt starts in place at JT + 0xDF0 (JT::PvZap, include/jt.h), 0x110 bytes: the binoculars start at 0xF00.
    Here so that jt.h can hold it as a member on a host, where JT's own layout no longer puts the part at retail's offset; jtzap.h
    (which includes this) adds ZAPXP and the layout checks. Both builds declare the whole part; the PS2 build's JT keeps its own words
-   for 0xDF0 to 0xF00 (jt.h) and nothing takes sizeof(JTZAP) or an array of it, so the tail changes no PS2 code. C++ only. */
+   for 0xDF0 to 0xF00 (jt.h) and nothing takes sizeof(JTZAP) or an array of it. C++ only. */
 #ifndef SLY2_JTZAPPART_H
 #define SLY2_JTZAPPART_H
 #include "types.h"
@@ -18,8 +18,8 @@ struct JT;
 struct SO;
 #endif
 
-/* One of the 7 points PostJtLoadZap copies from D_002BFA30 (0x54 bytes): an oid it looks up as a kind 6 object of the player, the
-   object it finds (func_001F4C58, which other users store as an XF) and a float (30.0 or 60.0 in the table; reader unknown) */
+/* One of the 7 points PostJtLoadZap copies from g_azappointDefault (0x54 bytes): an oid it looks up as a kind 6 object of the player, the
+   object it finds (PxfFindSo, which other users store as an XF) and a float (30.0 or 60.0 in the table; reader unknown) */
 struct ZAPPOINT {
     /* 0x0 */ s32 oid;
     /* 0x4 */ f32 field_0x4;
@@ -40,13 +40,13 @@ struct ZPD {
 };
 
 struct JTZAP {
-    /* 0x00 */ JT *pjt;          /* func_001A1FA8, func_001A2080: SetJmpState gets pjt->PvJmp(); WarpZapToSafePoint passes it on */
+    /* 0x00 */ JT *pjt;          /* ZapFinishReaction, ZapFinishFallRecovery: SetJmpState gets pjt->PvJmp(); WarpZapToSafePoint passes it on */
     /* 0x04 */ s32 state;        /* AdjustJtZapNewXp (switch), func_001A2160 (switch), func_001A23C0 (-1 test) */
     /* 0x08 */ f32 tState;       /* UpdateZapPost: time of the last state change (state 7 waits 0.25 s, FJtStuck takes it); certain, zap part's own function */
     /* 0x0C */ s32 field_0xC;   /* InitJtZap sets 0x28 (the zap part's own initialiser) */
-    /* 0x10 */ s32 *phealth;     /* func_001A1FA8, func_001A2080 test it > 0; func_001A23C0 tests it <= 0 (guess: reader is the zap part, certain) */
+    /* 0x10 */ s32 *phealth;     /* ZapFinishReaction, ZapFinishFallRecovery test it > 0; func_001A23C0 tests it <= 0 (guess: reader is the zap part, certain) */
     /* 0x14 */ s32 cpoint;       /* PostJtLoadZap: sets 7, the loop bound over apoint (its only reader in retail) */
-    /* 0x18 */ ZAPPOINT *apoint; /* PostJtLoadZap: PvAllocSwCopyImpl's copy of D_002BFA30 (0x54 bytes, 7 * 12), each pxf filled in */
+    /* 0x18 */ ZAPPOINT *apoint; /* PostJtLoadZap: PvAllocSwCopyImpl's copy of g_azappointDefault (0x54 bytes, 7 * 12), each pxf filled in */
 #ifdef __mips__
     /* 0x1C */ BYTES8 continuation;  /* SetZapContinuation stores the 8 bytes (an unaligned member-function pointer), ZapContinue takes and clears it; certain */
 #else
@@ -56,7 +56,7 @@ struct JTZAP {
     union {
         /* 0x30 */ struct ZPD zpd;   /* ZapTakeDamage copies the hit's record here whole */
         struct {
-            /* 0x30 */ SO *ptarget;      /* func_001A1FA8, func_001A2080: tests its grfso bit 33 */
+            /* 0x30 */ SO *ptarget;      /* ZapFinishReaction, ZapFinishFallRecovery: tests its grfso bit 33 */
             u8 unknown_0x34[0x8];
             /* 0x3C */ s32 grftak;       /* ZapKnockback switches on it: the kind of hit */
             u8 unknown_0x40[0x20];

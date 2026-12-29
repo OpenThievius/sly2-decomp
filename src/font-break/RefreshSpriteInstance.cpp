@@ -1,11 +1,6 @@
 #include "sly2.h"
 #include "fbsprite.h"
-/* two quadword-aligned temporaries, each a transform or a pair of colours */
-struct SCRATCH {
-    union { AFFINE2D xf; struct { RGBA rgba0; u8 unknown_0x4[12]; RGBA rgba1; u8 unknown_0x14[12]; } colors; } first;
-    union { AFFINE2D xf; struct { RGBA rgba0; u8 unknown_0x4[12]; RGBA rgba1; } colors; } second;
-};
-extern "C" void ClearSle(void *);
+extern "C" void ClearSle(void *psle);
 extern "C" void CombineColorTransforms(RGBA *, RGBA *, RGBA *, RGBA *, RGBA *, RGBA *);
 
 static inline float ItoF(int v) { return (float)v; }

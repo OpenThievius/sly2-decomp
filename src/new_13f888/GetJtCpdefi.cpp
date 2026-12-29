@@ -6,6 +6,7 @@
 #include "clock.h"
 #include "cm.h"
 #include "clq.h"
+#include "gmath.h"
 
 extern "C" {
 void GetSoCpdefi__FP2SOfP6CPDEFI(JT *, CPDEFI *);
@@ -31,17 +32,9 @@ extern float RO_002BCCA8;
 extern float RO_002BCCAC;
 extern float RO_002BCCB0;
 extern float RO_002BCCB4;
-extern CLQ D_002BCCF0;
+extern CLQ g_clqJtTurnAdjust;
 extern QW g_2a2dd0;
 extern LM g_2bbb60;
-static inline float GClamp(float g, float lo, float hi)
-{
-    if (g < lo)
-        return lo;
-    if (hi < g)
-        return hi;
-    return g;
-}
 void GetJtCpdefi(JT *pjt, CPDEFI *pcpdefi) {
     float posFollow[4];
     GetSoCpdefi__FP2SOfP6CPDEFI(pjt, pcpdefi);
@@ -63,9 +56,9 @@ void GetJtCpdefi(JT *pjt, CPDEFI *pcpdefi) {
             dzMin = RO_002BCCA8;
             dzMax = RO_002BCCAC;
         }
-        float zGoal = GClamp(posFollow[2], z + dzMin, z + dzMax);
+        float zGoal = GLimit(posFollow[2], z + dzMin, z + dzMax);
         pjt->zCpdefiGoal = zGoal;
-        if (B_002DDF40.fCut != 0 || B_002DDF40.psoCpdefi != pjt) {
+        if (g_cm.fCut != 0 || g_cm.psoCpdefi != pjt) {
             ((f32 *)&pcpdefi->pos)[2] = zGoal;
         } else {
             void *table = pjt->field_0x434 != 0 ? &D_002BCCC8 : &D_002BCCB8;
@@ -101,7 +94,7 @@ void GetJtCpdefi(JT *pjt, CPDEFI *pcpdefi) {
     {
         QW omega = pjt->Slot34();
         float speedTurn = LaneX(SqrtX(SquaredLength(omega)));
-        float uAdjust = D_002BCCF0.g0 + speedTurn * (D_002BCCF0.g1 + speedTurn * D_002BCCF0.g2);
+        float uAdjust = g_clqJtTurnAdjust.g0 + speedTurn * (g_clqJtTurnAdjust.g1 + speedTurn * g_clqJtTurnAdjust.g2);
         float uMin = g_2bbb60.gMin;
         float uMax = g_2bbb60.gMax;
         if (uAdjust < uMin) {

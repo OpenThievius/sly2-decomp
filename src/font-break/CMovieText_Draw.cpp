@@ -14,10 +14,10 @@ struct RGBA;
 void SetMovieTextBaseColor(CMOVIETEXT *text, const RGBA *color);
 void CMovieText_BuildGsMatrix(CMOVIETEXT *, float *, float *);
 void CMovieText_DrawGlyphs(CMOVIETEXT *, float *, SHAPEPARAM *);
-void CopyQuadwords(void *, void *, int);
+void CopyQuadwords(s128 *destination, s128 *source, s32 count);
 DRAWENTRY *AddDrawEntry();
-extern char B_002DF010[];
-extern char B_00442210[];
+extern char g_gifsClearDepth[];
+extern char g_aqwDitherGifs[];
 extern QW g_2a2e10;
 extern QW g_2a2e20;
 extern DMAS g_2dea28;
@@ -32,7 +32,7 @@ static inline void AddDirect(DMAS *d, void *src, int count)
     }
     *d->pwCur = VIF_CODE_DIRECT | count;
     d->pwCur += 1;
-    CopyQuadwords(d->pwCur, src, count);
+    CopyQuadwords((s128 *)d->pwCur, (s128 *)src, count);
     d->pwCur += count * 4;
 }
 static inline void PadEnd(DMAS *d)
@@ -71,8 +71,8 @@ void CMovieText_Draw(CMOVIETEXT *pmt, CTextBox *ptextbox, int order)
         *(s64 *)tag = DMA_TAG_CNT;
         SkipDmaTag(&g_2dea28);
         AddFlush(&g_2dea28);
-        AddDirect(&g_2dea28, B_00442210, 3);
-        AddDirect(&g_2dea28, B_002DF010, 0x25);
+        AddDirect(&g_2dea28, g_aqwDitherGifs, 3);
+        AddDirect(&g_2dea28, g_gifsClearDepth, 0x25);
         AddFlush(&g_2dea28);
         PadEnd(&g_2dea28);
         *tag = *tag | (int)((((sptr)g_2dea28.pwCur - (sptr)tag) >> 4) - 1);

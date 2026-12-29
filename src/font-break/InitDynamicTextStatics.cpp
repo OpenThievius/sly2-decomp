@@ -1,23 +1,20 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-#include "splicesizes.h"
+#include "nodeheaps.h"
 #include "sly2.h"
 #include "dyntext.h"
 
 struct ARENA;
 extern "C" int InitArena(ARENA *, int, void *);
-extern "C" void *CreateSlotheapSwAlign(void *, int, int, int);
 extern "C" void func_00210EB0(void);
 
 struct VTOBJ { void *pvtbl; int index; };
 
-extern ARENA B_003E1C70;
-extern char B_003E21A0[];
-extern VTOBJ B_003E1C80;
-extern DYNTEXT B_003E1C88[CDYNTEXT];
-extern char D_002CA578[];
+extern ARENA g_arenaBlotStream;
+extern char g_abArenaBlotStream[];
+extern VTOBJ g_arenaBlotMovie;
+extern DYNTEXT g_adyntext[CDYNTEXT];
+extern char g_vtableSwArena[];
 extern int D_002C40A0;
-extern int B_002DD2E0, B_002DD2E4, B_002DD2E8, B_002DD2EC, B_002DD2F0, B_002DD2F4;
-extern char B_004520A8[], B_004520D0[], B_004520F8[], B_00452120[], B_00452148[], B_00452170[];
 extern const DYNTEXT RO_002A8B90;
 extern const DYNTEXT RO_002A8BA0;
 extern const DYNTEXT RO_002A8BB0;
@@ -126,13 +123,13 @@ extern const DYNTEXT RO_002A9210;
 extern const DYNTEXT RO_002A9220;
 extern const DYNTEXT RO_002A9230;
 
-void InitDynamicTextStatics(int init, int prio)
+extern "C" void InitDynamicTextStatics(int init, int prio)
 {
     if (prio == 0xFFFF && init) {
-        InitArena(&B_003E1C70, 0x60000, B_003E21A0);
-        B_003E1C80.pvtbl = D_002CA578;
-        B_003E1C80.index = -1;
-        DYNTEXT *pentry = B_003E1C88;
+        InitArena(&g_arenaBlotStream, 0x60000, g_abArenaBlotStream);
+        g_arenaBlotMovie.pvtbl = g_vtableSwArena;
+        g_arenaBlotMovie.index = -1;
+        DYNTEXT *pentry = g_adyntext;
         *pentry = RO_002A8B90;
         pentry++;
         *pentry = RO_002A8BA0;
@@ -353,11 +350,6 @@ void InitDynamicTextStatics(int init, int prio)
         last.pfnFormat = (void (*)(char *, s32, s32))func_00210EB0;
         last.arg = D_002C40A0;
         *pentry = last;
-        if (++B_002DD2E0 == 1) CreateSlotheapSwAlign(B_004520A8, PAIR_SIZE, 0x2000, 0x10);
-        if (++B_002DD2E4 == 1) CreateSlotheapSwAlign(B_004520D0, VARB_SIZE, 0x800, 0x10);
-        if (++B_002DD2E8 == 1) CreateSlotheapSwAlign(B_004520F8, FRAME_SIZE, 0x200, 0x10);
-        if (++B_002DD2EC == 1) CreateSlotheapSwAlign(B_00452120, PROC_SIZE, 0x800, 0x10);
-        if (++B_002DD2F0 == 1) CreateSlotheapSwAlign(B_00452148, SIDEBAG_SIZE, 0xC8, 0x10);
-        if (++B_002DD2F4 == 1) CreateSlotheapSwAlign(B_00452170, METHOD_SIZE, 0x100, 0x10);
+        UseNodeSlotheaps();
     }
 }

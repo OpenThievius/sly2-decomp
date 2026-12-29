@@ -2,7 +2,8 @@
 
 sly2-decomp is a byte-matching decompilation of Sly 2: Band of Thieves (PS2, USA), built from your own copy of the game.
 The US executable is what functions are matched against; the PAL one (optional) is used to check the result.
-Matching a function, recovering a name, fixing a tool and improving the docs all help.
+Every counted US function is matched; what is left is listed in [docs/README.md](docs/README.md): readable code, the PAL gap, plainer
+forms for the steered matches. Recovering a name, fixing a tool and improving the docs all help.
 
 ## Loop
 
@@ -13,8 +14,7 @@ Matching a function, recovering a name, fixing a tool and improving the docs all
 5. Optional, PAL: with `work/elf/SCES_525.29` (`scripts/disc_extract.py`), `make pal` checks the matched functions against PAL; commit `config/eu/` and `progress/eu/report.json` with the change. Without the executable `make check` still verifies that the committed PAL data is current (`pal-check`).
 6. Optional: `pre-commit install --hook-type pre-commit --hook-type commit-msg` (or `prek install`) with `.pre-commit-config.yaml`.
 7. Judge and fix a function: [docs/contributing/matching.md](docs/contributing/matching.md) (what `score` counts), [docs/contributing/levers.md](docs/contributing/levers.md) (the usual fixes).
-8. Finish a draft: `nonmatching/` holds the best compiling source of every unmatched function ([nonmatching/README.md](nonmatching/README.md)).
-9. Pick the next function to match with `python3 scripts/list_functions.py --status asm --sort size` (after `make report`).
+8. Change a matched source (a name, a shared type, a plainer form): it must still score 0, and `make elf` and `make unit UNIT=<module>` must pass ([docs/contributing/naming.md](docs/contributing/naming.md)).
 
 ## Rules
 
@@ -25,8 +25,8 @@ Matching a function, recovering a name, fixing a tool and improving the docs all
   (same maintainers, AGPL-3.0) as a draft that must still match, recorded as `source:sly1-decomp` in the commit body; names, symbol maps and notes only from openly licensed projects
   listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Nothing from any prototype build, and never Sony's SDK source,
   samples or headers, or leaked or NDA material ([AGENTS.md](AGENTS.md)).
-- **Plain C++.** No inline assembly in functions (one shared `Sqrt` helper aside), no register pins, no tricks whose only purpose is
-  to steer the compiler. A function that needs one stays in `nonmatching/`.
+- **Plain C++.** No inline assembly in functions, no register pins, no tricks whose only purpose is to steer the compiler. The named
+  exceptions (the shared helpers, the `// steered:` tier and others) are in [AGENTS.md](AGENTS.md#matching-rules).
 - **Preservation first.** Use the shared types of `include/` over local padded copies, and of two wordings that both match land the
   typed one ([docs/PRESERVATION_AND_PORT.md](docs/PRESERVATION_AND_PORT.md)). C that behaves like a function without reproducing its
   bytes is not a match and does not go in `src/`.
@@ -34,7 +34,6 @@ Matching a function, recovering a name, fixing a tool and improving the docs all
 - **Keep docs short and plain.** Plain English, short sentences, lists and tables where they help. When you shorten a doc, keep every
   number, path, command, decision and link.
 - Every recovered name keeps its source visible. Measure a new heuristic against a control before trusting it.
-- Tips: [docs/contributing/decompilation-tips.md](docs/contributing/decompilation-tips.md).
 - Names for files, functions and modules: [docs/contributing/naming.md](docs/contributing/naming.md).
 
 ## Commits
@@ -57,6 +56,7 @@ CI runs on every pull request and needs no game data and no compiler. Run the sa
 
 ```sh
 python3 -m unittest discover -s tests      # unit tests
+python3 -m unittest discover -s tests -p "scan_*.py"  # repository scans
 python3 tests/check_repository.py          # no game data or proprietary material, licence headers
 python3 -m compileall -q scripts tests     # the tools compile
 make check                                 # all of the above, plus ruff, shellcheck, links, PAL data, cleanup rules, commit messages

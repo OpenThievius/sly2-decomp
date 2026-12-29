@@ -2,10 +2,10 @@
 #include "cplcy.h"
 
 void SetCmNearClip(struct CM *, f32);
-extern struct CM B_002DDF40;
+extern struct CM g_cm;
 
-void DeactivateCplcy(struct CPLCY *policy) {
+void DeactivateCplcy(struct CPLCY *policy, struct SO *pso, void *pv) {
     policy->active = 0;
-    SetCmNearClip(&B_002DDF40, policy->savedNearClip);
-    B_002DDF40.radFovTarget = (f32) policy->savedRadFovTarget;
+    SetCmNearClip(&g_cm, policy->savedNearClip);
+    g_cm.radFovTarget = (f32) policy->savedRadFovTarget;
 }

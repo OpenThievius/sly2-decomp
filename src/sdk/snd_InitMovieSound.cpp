@@ -6,7 +6,7 @@ typedef struct SndMovieParams {
     int t0;
 } SndMovieParams;
 
-extern "C" int func_002325E0(unsigned, unsigned, SndMovieParams *);
+extern "C" int snd_SendIOPCommandAndWait(unsigned, unsigned, SndMovieParams *);
 
 extern "C" void snd_InitMovieSound(int a0, int a1, int a2, int a3, int t0)
 {
@@ -16,5 +16,5 @@ extern "C" void snd_InitMovieSound(int a0, int a1, int a2, int a3, int t0)
     params.a2 = a2;
     params.a3 = a3;
     params.t0 = t0;
-    func_002325E0(0x3E, 0x14, &params);
+    snd_SendIOPCommandAndWait(0x3E, 0x14, &params);
 }

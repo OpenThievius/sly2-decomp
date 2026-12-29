@@ -17,7 +17,7 @@ typedef struct RUMPAT {
 } RUMPAT;
 
 // data-ok: typed from TriggerRumbleRumk and UpdateRumble
-RUMPAT D_002C2260[11] = {
+RUMPAT g_arumpat[11] = {
     {1, {{{1, 0}, {0, 0}, 0.0500000007f}}},
     {2, {{{0, 150}, {0, 0}, 0.0500000007f}, {{0, 0}, {0, 0}, 0.0500000007f}}},
     {2, {{{0, 210}, {0, 0}, 0.0500000007f}, {{0, 0}, {0, 0}, 0.100000001f}}},

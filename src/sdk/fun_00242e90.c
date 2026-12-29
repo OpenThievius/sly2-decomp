@@ -8,9 +8,9 @@ typedef struct SlotEntry {
     int second;
     int third;
 } SlotEntry;
-extern char B_00450580[];
-extern SlotEntry B_004505D0[];
-extern int B_004507C0[];
+extern char g_clientdataPad[];
+extern SlotEntry g_apadport[];
+extern int g_abPadRpc[];
 extern void func_0023ADA8(int, void (*)(void), int);
 extern void func_00242E48(void);
 extern int sceSifCallRpc(void *, int, int, void *, int, void *, int, int, int);
@@ -19,20 +19,20 @@ int func_00242E90(int unused)
     int index;
     int state;
     for (index = 0; index < 4; index++) {
-        B_004505D0[index].first = 0;
-        B_004505D0[index].third = 0;
-        B_004505D0[index].second = 0;
-        B_004505D0[index + 4].first = 0;
-        B_004505D0[index + 4].third = 0;
-        B_004505D0[index + 4].second = 0;
+        g_apadport[index].first = 0;
+        g_apadport[index].third = 0;
+        g_apadport[index].second = 0;
+        g_apadport[index + 4].first = 0;
+        g_apadport[index + 4].third = 0;
+        g_apadport[index + 4].second = 0;
     }
-    B_004507C0[0] = 0x10;
-    B_004507C0[4] = 0;
-    if (sceSifCallRpc(B_00450580, 1, 0, B_004507C0, 0x80, B_004507C0, 0x80, 0, 0) < 0)
+    g_abPadRpc[0] = 0x10;
+    g_abPadRpc[4] = 0;
+    if (sceSifCallRpc(g_clientdataPad, 1, 0, g_abPadRpc, 0x80, g_abPadRpc, 0x80, 0, 0) < 0)
         return 0;
-    state = func_00239450();
+    state = DIntr();
     func_0023ADA8(0x80000019, func_00242E48, 0);
     if (state == 1)
-        func_002394A0();
-    return B_004507C0[3];
+        EIntr();
+    return g_abPadRpc[3];
 }

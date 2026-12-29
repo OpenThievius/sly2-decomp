@@ -1,15 +1,16 @@
 #include "goals.h"
+#include "stepguard.h"
 
 extern "C" {
 void *memset(void *, int, unsigned int);
-void *func_00205458(void *, int);
-void GoalBrain_SetCommand(void *, GOALCMD *);
-void PostGuardStunCommand(void *pguard, void *ptarget) {
+struct GOAL *FindStepGoal(struct STEPGUARD *pguard, s32 type);
+void GoalBrain_SetCommand(GOALBRAIN *goal, GOALCMD *pcmd);
+void PostGuardStunCommand(STEPGUARD *pguard, void *ptarget) {
     GOALCMD cmd;
-    void *brain = func_00205458(pguard, GOALCID_Brain);
+    void *brain = FindStepGoal(pguard, GOALCID_Brain);
     memset(&cmd, 0, sizeof(cmd));
     cmd.type = GOALCMDK_B0;
     cmd.args.arg = ptarget;
-    GoalBrain_SetCommand(brain, &cmd);
+    GoalBrain_SetCommand((GOALBRAIN *)brain, &cmd);
 }
 }

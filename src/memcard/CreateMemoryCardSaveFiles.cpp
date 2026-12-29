@@ -12,14 +12,14 @@ int FinishMemoryCardCall(void *, int, int, int *);
 int GetMemoryCardIconSize();
 #define SAVE_ICON_SIZE GetMemoryCardIconSize()
 #else
-int FUN_0018c1e8(const MOVIE *);
+int FUN_0018c1e8(const MOVIE *movie);
 #define SAVE_ICON_SIZE FUN_0018c1e8(&RO_002A38E8)
 #endif
 int CreateSaveDirectory(SAVE *);
-int InitAndWriteSaveSlot(SAVE *, SLOT *);
+int InitAndWriteSaveSlot(SAVE *, SAVESLOT *);
 s32 DeleteMemcardFile(SAVE *, const char *);
 void SetMemoryCardDisplayMode(MEMCARDMENU *, int);
-extern MEMCARDMENU B_002E6550;
+extern MEMCARDMENU g_memcardmenu;
 extern const MOVIE RO_002A38E8;    /* where the icon is on the disc */
 extern const char RO_002A6BB0[];   /* the save directory */
 extern const char RO_002A6BC8[];   /* the title file in it */
@@ -83,7 +83,7 @@ extern "C" int CreateMemoryCardSaveFiles(SAVE *save)
                     goto done;
                 }
             }
-            SLOT *slot = save->aslot;
+            SAVESLOT *slot = save->aslot;
             for (int slotsLeft = SAVE_SLOT_COUNT - 1; slotsLeft >= 0; slotsLeft--) {
                 BuildSlotFilePath(save, slot, path);
                 slot++;
@@ -96,7 +96,7 @@ extern "C" int CreateMemoryCardSaveFiles(SAVE *save)
         }
     }
     if (error != MEMORY_CARD_OK)
-        SetMemoryCardDisplayMode(&B_002E6550, CARD_MENU_PHASE_FAILED);
+        SetMemoryCardDisplayMode(&g_memcardmenu, CARD_MENU_PHASE_FAILED);
 done:
     return error;
 }

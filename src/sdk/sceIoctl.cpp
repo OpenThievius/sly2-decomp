@@ -25,29 +25,29 @@ int SignalSema(int semaphore);
 int func_002375E0(void *client, int rpcNumber, int mode, void *sendBuffer, int sendSize, void *receiveBuffer, int receiveSize,
                   void *endFunction, void *endParameter, int noRetry);
 void func_0023B170(void *address, int size);
-struct FILESLOT *func_002376D0(unsigned int index);
-extern IoctlRequest B_0044A680;
+struct FILESLOT *get_iob(unsigned int index);
+extern IoctlRequest g_abFsRequest;
 extern int *B_0044A648;
 extern u8 B_0044B310[][0x440];
-extern int B_0044B2C0[];
-extern u8 B_0044BD80[];
-extern volatile int D_002C49F8[32]; // volatile-ok: pending semaphore table the SIF callback 0x237740 clears
+extern int g_abFsReply[];
+extern u8 g_clientdataFs[];
+extern volatile int g_aidSemaSifFs[32]; // volatile-ok: pending semaphore table the SIF callback 0x237740 clears
 extern int D_002C4A78;
-extern int D_002C4A7C;
+extern int g_fSceFsInitialized;
 extern int D_002C4A8C;
 
 int sceIoctl(int handle, int command, void *argument) {
-    IoctlRequest *request = &B_0044A680;
+    IoctlRequest *request = &g_abFsRequest;
     SEMAPARAM param;
     int result;
     int semaphore;
     int accepted;
     int wait = 1; // steered: retail keeps the test of an always-true local before WaitSema; honest best 33
     int index;
-    FILESLOT *slot = func_002376D0(handle);
-    func_00237B50(5);
+    FILESLOT *slot = get_iob(handle);
+    _sceFsWaitS(5);
     B_0044A648 = (int *)argument;
-    if (D_002C4A7C == 0) {
+    if (g_fSceFsInitialized == 0) {
         func_00237BD8();
     }
     if (slot == 0 || slot->state == 0) {
@@ -60,7 +60,7 @@ int sceIoctl(int handle, int command, void *argument) {
     case 1:
         WaitSema(D_002C4A8C);
         for (index = 0; index < 32; index++) {
-            if (D_002C49F8[index] != -1) {
+            if (g_aidSemaSifFs[index] != -1) {
                 break;
             }
         }
@@ -96,13 +96,13 @@ int sceIoctl(int handle, int command, void *argument) {
     request->semaphore = semaphore;
     request->result = &result;
     request->resultSize = 4;
-    func_0023B170(&B_0044A680, 0x420);
-    if (func_002375E0(B_0044BD80, 5, 0, &B_0044A680, 0x420, B_0044B2C0, 4, 0, 0, 0) < 0) {
+    func_0023B170(&g_abFsRequest, 0x420);
+    if (func_002375E0(g_clientdataFs, 5, 0, &g_abFsRequest, 0x420, g_abFsReply, 4, 0, 0, 0) < 0) {
         DeleteSema(semaphore);
         func_00237B80();
         return -0xB;
     }
-    accepted = *(int *)((u32)B_0044B2C0 | 0x20000000);
+    accepted = *(int *)((u32)g_abFsReply | 0x20000000);
     func_00237B80();
     if (accepted == 0) {
         DeleteSema(semaphore);

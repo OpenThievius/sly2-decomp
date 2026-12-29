@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "job.h"
+struct TASK;
 
-s32 FTaskComplete(struct TASK *ptask);
+s32 FTaskComplete(struct TASK *task);
 
 s32 FEndTaskComplete(struct JOB *pjob) {
     struct TASK *ptask;

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* RUNBLEND, the run blend a player keeps for each of his gaits (InitMurray, InitBentley and InitAttach start theirs in place): a slow and a
-   fast run mixed into one blend aseg, and the sound of its footsteps. func_0020B840 starts it, PostStepLoadRun builds the blend,
+   fast run mixed into one blend aseg, and the sound of its footsteps. InitRunBlend starts it, PostStepLoadRun builds the blend,
    UpdateRunBlendFootsteps plays the steps. BLRUN is in retail's mangled PostStepLoadRun__FP4STEPP5BLRUNPP6ASEGBL, the other names are
    ours. C++ only. */
 #ifndef SLY2_RUNBLEND_H
@@ -20,13 +20,13 @@ struct BLRUN {
     /* 0x30 */ u8 amrsgB[0x10];
 };
 struct RUNBLEND {
-    /* 0x00 */ ALO *palo;           /* whom it animates: func_0020B840, PostStepLoadRun */
+    /* 0x00 */ ALO *palo;           /* whom it animates: InitRunBlend, PostStepLoadRun */
     /* 0x04 */ ASEGBL *pasegbl;     /* PostStepLoadRun; UpdateRunBlendFootsteps reads its playing handle and its two sections, one a foot */
     u8 unknown_0x8[0x8];
     /* 0x10 */ BLRUN abl[2];
-    /* 0x90 */ s32 sfx;             /* the footstep's sound: func_0020B840 (its argument), UpdateRunBlendFootsteps */
-    /* 0x94 */ f32 uVolumeSlow;     /* func_0020B840 sets 0.6; UpdateRunBlendFootsteps */
-    /* 0x98 */ f32 uVolumeFast;     /* func_0020B840 sets 1.0 */
+    /* 0x90 */ s32 sfx;             /* the footstep's sound: InitRunBlend (its argument), UpdateRunBlendFootsteps */
+    /* 0x94 */ f32 uVolumeSlow;     /* InitRunBlend sets 0.6; UpdateRunBlendFootsteps */
+    /* 0x98 */ f32 uVolumeFast;     /* InitRunBlend sets 1.0 */
     /* 0x9C */ s32 afDown[2];       /* UpdateRunBlendFootsteps: whether each foot was past its step */
 };
 

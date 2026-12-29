@@ -2,7 +2,7 @@
 #include "types.h"
 
 s32 IEpisodeCurrent(void);
-void *PdescFromEpisode(s32);
+struct EPISODEDESC *PdescFromEpisode(s32 episode);
 
 void *PdescHubOfCurrentEpisode(void) {
     return PdescFromEpisode(IEpisodeCurrent());

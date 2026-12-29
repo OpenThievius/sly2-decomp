@@ -1,10 +1,11 @@
 #include "types.h"
+struct SW;
 
-char *PchzStringFromId(s32 *, s32);
-char *strcpy(char *, char *);
+char *PchzStringFromId(struct SW *psw, int id);
+char *strcpy(char *, const char *);
 extern s32 B_003DA0D8;
-extern s32 B_003DD490;
+extern s32 g_sw;
 
 void BindTextMarquee(char *arg0) {
-    strcpy(arg0, PchzStringFromId(&B_003DD490, B_003DA0D8));
+    strcpy(arg0, PchzStringFromId(&g_sw, B_003DA0D8));
 }

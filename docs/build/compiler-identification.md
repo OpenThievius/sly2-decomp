@@ -206,7 +206,7 @@ It looks practical, at a per-function level.
    `long long`/TImode type for quadwords, plus asm macros for VU0.
 3. **Compare**: compile one function per file, mask relocated fields (`R_MIPS_26`/`HI16`/`LO16`), compare against
    the ELF over the export's size (or the object's size for jump-table functions). `work/compiler-test/match.py` and
-   `run_sly2.py` do this today. Data and jump-table references are masked, not checked.
+   `run_sly2.py` did this at the time (today `scripts/matching/compare.py` and `try.py`). Data and jump-table references are masked, not checked.
 4. **Permuting**: independent stores and some scheduling depend on source order, so a small permuter (like
    `permute.py`, or decomp-permuter with this compiler) turns most "shape" results into exact ones.
 5. **Scope**: leaf and medium functions (getters, setters, inits, virtual dispatch, float maths, small loops) match
@@ -269,7 +269,7 @@ Next: the rest of 0x23D338-0x23E290 and libc/libm units; `compile_unit.py` needs
 
 ### SDK soft-float: 12 functions matched (2026-10-29)
 
-`__adddf3`, `__subdf3`, `dpcmp`, `__floatsidf`, `__fixdfsi`, `fptodp` and `func_0023DED0/DF70/DFA0/E108/E1C8/E260` (0x23D748-0x23E290)
+`__adddf3`, `__subdf3`, `dpcmp`, `__floatsidf`, `__fixdfsi`, `fptodp` and `__fixunsdfsi/DF70/DFA0/E108/E1C8/E260` (0x23D748-0x23E290)
 match with Sony 2.9-991111b; the byte gate passes with them linked from C. They are libgcc's fp-bit.c: a 0x20-byte `fp_number_type`
 (class, sign, exponent, 64-bit fraction at +0x10) on the stack, `unpack_d`/`pack_d` calls. Sources are plain C inside `extern "C"`.
 What it took: `double` arguments arrive in GPRs (stored with `sd`); the class field is unsigned (`xori`+`beqz` against 2 and 4
@@ -286,11 +286,11 @@ The diffs of the same 348 near misses by kind (`work/matching/cluster/` is local
 
 ## libmpeg on other Sony builds (2026-11-08)
 
-Hypothesis: the libmpeg functions (`func_0024C670` score 13, `func_0024C4B0` score 94) were built by another Sony gcc, because two volatile hardware
+Hypothesis: the libmpeg functions (`func_0024C670` score 13, `ConvertColorInChunks` score 94) were built by another Sony gcc, because two volatile hardware
 stores sit in delay slots that 2.9-991111b never schedules there. Both drafts were compiled `-O2 -G0` with every Sony Linux build under Docker (colima or
 Docker Desktop, `i386/debian:bookworm-slim`, `ee-gcc -x c++`) and judged with `compare.py`:
 
-| Compiler | `func_0024C670` | `func_0024C4B0` |
+| Compiler | `func_0024C670` | `ConvertColorInChunks` |
 | :--- | :--- | :--- |
 | 2.9-991111b (`try.py`, baseline) | 13 | 94 |
 | 2.9-991111, 2.9-991111-01 | 13 | 94 |
@@ -406,9 +406,9 @@ form; it has two users. `__udivdi3` also has a 16-byte frame with no `$sp` acces
 
 ### Prologue save order
 
-- **0x23FE78 matched** once its callee had its real signature. The draft declared `char *func_0023F850(void)`; the callee reads `$a0`
+- **0x23FE78 matched** once its callee had its real signature. The draft declared `char *find_fde(void)`; the callee reads `$a0`
   (`move $17,$4`), and retail calls it with `limit`, already in `$a0`, so no move shows in the bytes. Declaring
-  `char *func_0023F850(unsigned)` and passing `limit` changes the dependence graph, and the `sd s6`/`sd s7` order flips to retail's.
+  `char *find_fde(unsigned)` and passing `limit` changes the dependence graph, and the `sd s6`/`sd s7` order flips to retail's.
   The drafts whose retail saves the lower register first may have the same missing argument: 0x237EA8, 0x252148, 0x23F2D8, 0x23AE70,
   0x245178, and 0x23F850's own draft.
 - **0x237BD8 is a tie.** In the sched2 dump (`-dR -fsched-verbose-5`; this compiler spells it with `-5`, not `=5`), `sd s1` (insn 476)
@@ -424,7 +424,7 @@ form; it has two users. `__udivdi3` also has a 16-byte frame with no `$sp` acces
 - The other `toolchain` rows of the SDK range (0x24B480, 0x235780, 0x24C4B0, 0x24C670, 0x2540B0) were measured on 2026-11-08, before
   Sony's gcc was found for the range. Re-run them with `TRY_ASSEMBLER=sony29` and the plain-store form before trusting them.
 - 0x2539D0's row was not a delay-slot wall: its slot stores are plain field stores the draft already places, and its 37 words are the
-  frame (0x50 against 0x60) and an `sra` where retail has `srl` (an unsigned field). The row is removed. InitIpu (0x254CA0) scores 6
+  frame (0x50 against 0x60) and an `sra` where retail has `srl` (an unsigned field). The row is removed. sceIpuInit (0x254CA0) scores 6
   under Sony's gcc (30 under SN), only the `lq`/`sq` register choice.
 
 ### `$gp` as an ordinary register

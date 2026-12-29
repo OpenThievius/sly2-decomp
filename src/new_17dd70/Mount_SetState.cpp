@@ -4,32 +4,33 @@
 #include "xf.h"
 #include "blot.h"
 #include "amb.h"
+#include "jobmgr.h"
 struct SMA;
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
+extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" {
-extern char B_002DEB30;
+extern char g_jobmgr;
 extern QW g_2a2dd0;
 MATRIX4 ConvertXfMatrix4(XF *, XF *, void *);
 QW DecomposeRotateMatrixEuler(void *);
 void Mount_UpdateHealthBlot(MOUNT *);
 AMB *NewEmitter(int);
 void PauseAmb(AMB *);
-void SetEmitterUnpositioned(AMB *, LO *);
 void SetSmaGoal__FP3SMA3OID(SMA *psma, int oid);
 struct SO;
 void SetSoCnstrForce(SO *pso, int cnstr);
 struct SO;
 void SetSoCnstrTorque(SO *pso, int cnstr);
-void SetXfKind(MOUNT *, XF *, int);
 void StopAmb(AMB *, float);
 void VirtualRefPtr_Assign(AMB **, AMB *);
-extern "C" void bevy_camera_follow_activity(void *mgr, int event, void *arg);
-int func_0012DC18(MOUNT *, XF *, int, int, int, QW);
-void func_0012E460(int *);
+extern "C" void bevy_camera_follow_activity(JOBMGR *mgr, int event, void *arg);
+int CreateXfAct1(MOUNT *, XF *, int, int, int, QW);
+void ReleaseAct(int *);
 struct SOHIT;
 struct ANIMENTRY;
-void func_0017F4C0(SOHIT *psohit, ANIMENTRY *pentry);
+void SoHit_SetAnimEntry(SOHIT *psohit, ANIMENTRY *pentry);
 struct LO;
-void func_001A58D0(LO *plo, LO *ploParent, int grf);
+void AttachLo(LO *plo, LO *ploParent, int grf);
 struct SO;
 void func_001F68A8(SO *pso, int value);
 void PlayBlotSpriteLabel(BLOT *, int);
@@ -57,11 +58,11 @@ extern "C" void Mount_SetState(MOUNT *pmount, int newState)
         break;
     }
     case 3:
-        func_0012E460(&pmount->hActA);
-        func_0012E460(&pmount->hActB);
+        ReleaseAct(&pmount->hActA);
+        ReleaseAct(&pmount->hActB);
         SetXfKind(pmount, pmount->pxfLinear, 2);
         SetXfKind(pmount, pmount->pxfAngular, 2);
-        func_001A58D0(pmount, 0, 0xF);
+        AttachLo(pmount, 0, 0xF);
         SetSoCnstrForce(pmount, 5);
         SetSoCnstrTorque(pmount, 4);
         func_001F68A8(pmount, 0);
@@ -97,17 +98,17 @@ extern "C" void Mount_SetState(MOUNT *pmount, int newState)
         pmount->SetParent(pmount->ploAttach->psoParent, handle, 3);
         pmount->Slot35(g_2a2dd0);
         pmount->Slot36(g_2a2dd0);
-        pmount->hActA = func_0012DC18(pmount, pmount->pxfLinear, 1, 7, 2, *(QW *)&world.mat[3][0]);
+        pmount->hActA = CreateXfAct1(pmount, pmount->pxfLinear, 1, 7, 2, *(QW *)&world.mat[3][0]);
         QW euler = DecomposeRotateMatrixEuler(&world);
-        pmount->hActB = func_0012DC18(pmount, pmount->pxfAngular, 1, 7, 2, euler);
+        pmount->hActB = CreateXfAct1(pmount, pmount->pxfAngular, 1, 7, 2, euler);
         SetSoCnstrForce(pmount, 1);
         SetSoCnstrTorque(pmount, 1);
         func_001F68A8(pmount, 1);
         break;
     }
     case 4:
-        bevy_camera_follow_activity(&B_002DEB30, 0x10, pmount);
+        bevy_camera_follow_activity((JOBMGR *)&g_jobmgr, 0x10, pmount);
         break;
     }
-    func_0017F4C0(pmount, newState != -1 ? &pmount->aentry[newState] : 0);
+    SoHit_SetAnimEntry(pmount, newState != -1 ? &pmount->aentry[newState] : 0);
 }

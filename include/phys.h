@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* PHYS, the physics block of a solid object (SO::pphys, +0xE8, include/so.h). Only the fields a matched reader needs are named;
-   the rest are sized gaps. Sources that still declare their own PHYS (several per-function sources keep one with other fields)
-   do not include this header. C++ only. */
+/* PHYS, the physics block of a solid object (SO::pphys, +0xE8, include/so.h). Only the fields a reader needs are named; the
+   rest are sized gaps. Sources that still declare their own PHYS (several per-function sources keep one with other fields) do
+   not include this header. C++ only. */
 #ifndef SLY2_PHYS_H
 #define SLY2_PHYS_H
 #include "lo.h"
@@ -17,10 +17,10 @@ struct PHYS {
     /* 0x70 */ QW angular;    /* the angular velocity copied from its angular XF */
     union {
         /* 0x80 */ QW dvGravity;       /* GetScriptBallisticVelocity, SolveSw */
-        /* 0x80 */ f32 gravity[4];     /* func_001F3590 sets the three lanes, the jump readers take the third (0x88) */
+        /* 0x80 */ f32 gravity[4];     /* InitSoPhysDefaults sets the three lanes, the jump readers take the third (0x88) */
     };
     /* 0x90 */ QW cnstrTorque; /* SetSoCnstrTorque passes its address to ConstrFromCnstr (with the angular XF), gated by ctTorque: the same shape as cnstrForce */
-    /* 0xA0 */ s32 ctTorque;  /* 3 when the torque is locked (FIsSoLocked, func_001F3590, SolveSw) */
+    /* 0xA0 */ s32 ctTorque;  /* 3 when the torque is locked (FIsSoLocked, InitSoPhysDefaults, SolveSw) */
     u8 unknown_0xA4[0xC];
     /* 0xB0 */ QW cnstrForce;  /* SetSoCnstrForce passes its address to ConstrFromCnstr (with the linear XF), gated by ctForce */
     /* 0xC0 */ s32 ctForce;   /* 3 when the force is locked */
@@ -28,7 +28,7 @@ struct PHYS {
     /* 0xD0 */ f32 field_0xD0;  /* reader: CSo_LoadFromBrx (read from the brx stream into the freshly allocated block) */
     /* 0xD4 */ f32 field_0xD4; /* UpdateWater tests this before processing a submerged object */
     /* 0xD8 */ f32 field_0xD8; /* AddSoWaterAcceleration: the object's and the water's are multiplied into the viscosity; func_00228BB0 sets 1.0 */
-    /* 0xDC */ struct LINK *plink; /* the region link: UpdateSo, TranslateSoToPos, func_001F37C8, the Add/Remove hierarchy pair */
+    /* 0xDC */ struct LINK *plink; /* the region link: UpdateSo, TranslateSoToPos, SetSoPathzone, the Add/Remove hierarchy pair */
 };
 
 SLY2_OFFSET_CHECK(PHYS, matTorqueScale, 0x30);

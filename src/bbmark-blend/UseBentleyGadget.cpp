@@ -7,25 +7,25 @@
 struct ATTACH;
 struct CLONEPOOL;
 extern "C" {
-extern JOBMGR B_002DEB30;
-void bevy_camera_follow_activity(void *mgr, int event, void *arg);
+extern JOBMGR g_jobmgr;
+void bevy_camera_follow_activity(JOBMGR *mgr, int event, void *arg);
 BENTLEYSLOT *PslotBentleyGadget(BENTLEY *pbentley, s32 gadget);
 void CarryThrow_SetState(CARRYTHROW *pcarry, int state);
 LO *PloLeaseCloneObject(CLONEPOOL *ppool, int fTakeInWorld);
 int FGadgetObjKept(GADGETOBJ *pgadget);
-void func_0018D698(void *, void *, void *);
+void SetGadgetSlotLo(void *, void *, void *);
 struct JT;
 unsigned GrfbtnJtGadget(JT *pjt, int gadget);
 void SetBentleyState(BENTLEY *pbentley, int state);
 struct JT;
 void SpendJtGadgetPower(JT *jt, int gadget);
 void StartAttach(ATTACH *pattach, unsigned kind, LO *ptarget, s32 imember);
-void func_00141D38(void *, int);
+void UseJtGadget(JT *pjt, s32 gadget);
 }
 extern "C" void UseBentleyGadget(BENTLEY *pbentley, int gadget)
 {
-    B_002DEB30.gadget = gadget;
-    bevy_camera_follow_activity(&B_002DEB30, 0x3C, pbentley);
+    g_jobmgr.gadget = gadget;
+    bevy_camera_follow_activity(&g_jobmgr, 0x3C, pbentley);
     void *plo;
     switch (gadget) {
     case 4:
@@ -52,7 +52,7 @@ extern "C" void UseBentleyGadget(BENTLEY *pbentley, int gadget)
             pnew->gadget = pslot->gadget;
             if (FGadgetObjKept(pnew) != 0) {
                 pnew->powner = pbentley;
-                func_0018D698(pbentley, pslot, pnew);
+                SetGadgetSlotLo(pbentley, pslot, pnew);
             }
             pbentley->pgadgetLeased = pnew;
             GrfbtnJtGadget(pbentley, gadget);
@@ -74,7 +74,7 @@ extern "C" void UseBentleyGadget(BENTLEY *pbentley, int gadget)
         StartAttach((ATTACH *)pbentley->PvAttach(), 0xB, 0, 0);
         return;
     default:
-        func_00141D38(pbentley, gadget);
+        UseJtGadget(pbentley, gadget);
         return;
     }
 }

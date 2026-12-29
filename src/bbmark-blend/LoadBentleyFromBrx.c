@@ -1,11 +1,15 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "soproperty.h"
 
-void LoadStepFromBrx(void *pbentley);
-void SetSoProperties(void *pso, s32 count, const SOPROPERTY *pproperties);
-extern SOPROPERTY D_002BC390[];
+struct SO;
+struct STEPVIEW;
+struct BufferedStream;
 
-void LoadBentleyFromBrx(void *pbentley) {
-    LoadStepFromBrx(pbentley);
-    SetSoProperties(pbentley, 0x76, D_002BC390);
+void LoadStepFromBrx(struct STEPVIEW *pstep, struct BufferedStream *pbis);
+void SetSoProperties(struct SO *pso, int cproperty, const struct SOPROPERTY *aproperty);
+extern SOPROPERTY g_asopropertyBentley[];
+
+void LoadBentleyFromBrx(void *pbentley, struct BufferedStream *pbis) {
+    LoadStepFromBrx(pbentley, pbis);
+    SetSoProperties(pbentley, 0x76, g_asopropertyBentley);
 }

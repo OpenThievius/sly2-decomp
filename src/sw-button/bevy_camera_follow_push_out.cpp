@@ -24,7 +24,7 @@ void bevy_camera_follow_push_out(SW *psw, QW posA, QW posB, int (*pfnFilter)(voi
     req.cb = MAX_GEOMS_FOUND * sizeof(GEOM *);
     preq->cbAlign = 0x10;
     GEOM **apgeom = (GEOM **)AllocateBackMemory(preq);
-    func_00133E30(psw);
+    RecalcSwOxa(psw);
     UpdateSwAaox__FP2SW(psw);
     for (OXA *poxa = (OXA *)psw->dlOxaWorld.head; poxa; poxa = (OXA *)poxa->dleWorld.next) {
         if (poxa->aMin[0] > box[1].v.x || poxa->aMax[0] < box[0].v.x || poxa->aMin[1] > box[1].v.y || poxa->aMax[1] < box[0].v.y || poxa->aMin[2] > box[1].v.z || poxa->aMax[2] < box[0].v.z)

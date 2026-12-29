@@ -4,7 +4,7 @@
 #include "vu0inline.h"
 #include "cg.h"
 
-extern "C" float D_002C0C00; /* the tolerance: a point this near to a line is tried on both sides */
+extern "C" float g_sPcgtEpsilon; /* the tolerance: a point this near to a line is tried on both sides */
 
 /* the face of the graph that holds the point in the xy plane, or 0 */
 extern "C" CGF *PcgtPointInCgSafe(CG *pcg, CGE *pcge, QW pos, int grf)
@@ -21,9 +21,9 @@ extern "C" CGF *PcgtPointInCgSafe(CG *pcg, CGE *pcge, QW pos, int grf)
     while (pcgeNode != pcgeMax) {
         float dist = LaneX(DotProduct(*(QW *)pcgeNode, probe));
         int icge;
-        if (dist < -D_002C0C00) {
+        if (dist < -g_sPcgtEpsilon) {
             icge = pcgeNode->aicge[0];
-        } else if (D_002C0C00 < dist) {
+        } else if (g_sPcgtEpsilon < dist) {
             icge = pcgeNode->aicge[1];
         } else {
             icge = pcgeNode->aicge[1];

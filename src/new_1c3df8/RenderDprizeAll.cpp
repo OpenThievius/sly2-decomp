@@ -2,10 +2,10 @@
 #include "dprize.h"
 
 struct SO;
-extern "C" void func_001F3C70(SO *pso);
+extern "C" void RenderSoSelf(SO *pso);
 struct LO;
 struct MATRIX4;
-extern "C" void func_001A5EE8(LO *lo, MATRIX4 *world, float uAlpha, float uAlphaOther);
+extern "C" void ApplyLoWorldMatrix(LO *lo, MATRIX4 *world, float uAlpha, float uAlphaOther);
 extern "C" void LoadMatrixFromPosRotScale(MATRIX4 *, QW, MATRIX3 *, float *);
 struct ASEGCHN;
 struct ASEG;
@@ -13,7 +13,7 @@ struct SO;
 extern "C" ASEGCHN *PchnFindAseg(ASEG *paseg, SO *pso, int dof, int fStripOnly);
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
-extern "C" MATRIX3 *PmatLoWorld(DPRIZE *);
+extern "C" MATRIX4 *PmatLoWorld(LO *plo);
 // Draws the prize, scaled by its animation's scale channel when it has one; a hidden prize is not drawn
 extern "C" void RenderDprizeAll(DPRIZE *pdprize)
 {
@@ -29,14 +29,14 @@ extern "C" void RenderDprizeAll(DPRIZE *pdprize)
                 pchn->panim->GetValues(pasega->tLocal, pasega->svtLocal, scale, 0);
                 MATRIX4 *pmat = &matBuilt;
                 QW pos = PosLoWorld(pdprize);
-                LoadMatrixFromPosRotScale(pmat, pos, PmatLoWorld(pdprize), scale);
+                LoadMatrixFromPosRotScale(pmat, pos, (MATRIX3 *)PmatLoWorld(pdprize), scale);
                 matCopy = matBuilt;
-                func_001A5EE8(pdprize, &matCopy, pdprize->uFade, pdprize->uFade);
+                ApplyLoWorldMatrix(pdprize, &matCopy, pdprize->uFade, pdprize->uFade);
             } else {
-                func_001F3C70(pdprize);
+                RenderSoSelf(pdprize);
             }
         } else {
-            func_001F3C70(pdprize);
+            RenderSoSelf(pdprize);
         }
     }
 }

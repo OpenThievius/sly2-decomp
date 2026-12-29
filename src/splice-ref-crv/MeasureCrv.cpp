@@ -3,16 +3,16 @@
 #include "sly2.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
-void InvalidateCrvCache(struct CRV *crv);
-void FillCrvcCache(CRV *, int);
-void RemeasureRopeSim(struct ROPESIM *);
+extern "C" void InvalidateCrvCache(struct CRV *crv);
+extern "C" void FillCrvcCache(CRV *, int);
+extern "C" void RemeasureRopeSim(struct ROPESIM *);
 // steer-ok: the rows are read through the helper's pointer, as retail does; written inline it scores 38
 static inline QW PosCrvWorld(CRV *pcrv, int icv)
 {
     const QW *rows = pcrv->arowCurve;
     return TransformPoint(pcrv->apos[icv], rows[0], rows[1], rows[2], rows[3]);
 }
-void MeasureCrv(CRV *pcrv)
+extern "C" void MeasureCrv(CRV *pcrv)
 {
     InvalidateCrvCache(pcrv);
     MATRIX4 *pmat = pcrv->PmatWorld();

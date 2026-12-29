@@ -6,15 +6,15 @@
 #include "pathzone.h"
 struct CGVDEF { VECTOR pos; int ccgv; int aicgv[3]; };
 struct CGFDEF { int aicgv[3]; };
-extern CGVDEF D_002C0C10[];
-extern CGFDEF D_002C0C90[];
-extern SW B_003DD490;
+extern CGVDEF g_acgvdefDefault[];
+extern CGFDEF g_aicgvDefaultFace[];
+extern SW g_sw;
 extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);
 extern "C" void *PvAllocSwImpl__Fi(ALLOCREQ *);
 void HookupCg(CG *);
 
-/* builds the default graph: the vertices of D_002C0C10 with their edge lists, the two faces of D_002C0C90 and one BSP line between them */
-void SetupDefaultPathzone(PATHZONE *ppathzone)
+/* builds the default graph: the vertices of g_acgvdefDefault with their edge lists, the two faces of g_aicgvDefaultFace and one BSP line between them */
+extern "C" void SetupDefaultPathzone(PATHZONE *ppathzone)
 {
     ALLOCREQ req;
     int i;
@@ -23,7 +23,7 @@ void SetupDefaultPathzone(PATHZONE *ppathzone)
     req.cbAlign = 0x10;
     ppathzone->cg.acgv = (CGV *)AllocateZeroedFrontMemory(&req);
     for (i = 0; i < ppathzone->cg.ccgv; i++) {
-        CGVDEF *pdef = &D_002C0C10[i];
+        CGVDEF *pdef = &g_acgvdefDefault[i];
         CGV *pcgv = &ppathzone->cg.acgv[i];
         pcgv->pos = *(QW *)&pdef->pos;
         int ccgv = pdef->ccgv;
@@ -42,7 +42,7 @@ void SetupDefaultPathzone(PATHZONE *ppathzone)
     ppathzone->cg.acgf = (CGF *)AllocateZeroedFrontMemory(&req);
     for (int icgf = 0; icgf < ppathzone->cg.ccgf; icgf++) {
         CGV **ppcgv = ppathzone->cg.acgf[icgf].apcgv;
-        int *picgv = D_002C0C90[icgf].aicgv;
+        int *picgv = g_aicgvDefaultFace[icgf].aicgv;
         for (i = 0; i < 3; i++)
             *ppcgv++ = &ppathzone->cg.acgv[*picgv++];
     }
@@ -58,5 +58,5 @@ void SetupDefaultPathzone(PATHZONE *ppathzone)
     pcge->xNormal = component;
     pcge->yNormal = -component;
     HookupCg(&ppathzone->cg);
-    ppathzone->stamp = ++B_003DD490.stamp;
+    ppathzone->stamp = ++g_sw.stamp;
 }

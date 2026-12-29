@@ -5,10 +5,10 @@ extern "C" {
 void *AllocateBackMemory(ALLOCREQ *);
 void *PvAllocSwImpl__Fi(ALLOCREQ *);
 void CopyAb__FPvT0Ui(void *, void *, unsigned);
-void LoadLoFromBrx(JSG *, void *);
+void LoadLoFromBrx(LO *plo, BufferedStream *pbis);
 }
 
-void CSeq_LoadFromBrx(JSG *pjsg, void *pbis)
+extern "C" void CSeq_LoadFromBrx(JSG *pjsg, BufferedStream *pbis)
 {
     CSTACKFRAME frame;
     CStackFrame_Construct(&frame);

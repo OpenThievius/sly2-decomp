@@ -3,10 +3,10 @@
 #include "refsplice.h"
 
 struct BASIC;
-extern "C" void func_00208058(BASIC *, int, int, int);
+extern "C" void UseGuardAnimSetBImmediate(BASIC *, int, int, int);
 extern const ARGTYPES<3> RO_002A3B60;
 
-CRef func_00103270(BASIC *object, int count, CRef *args)
+extern "C" CRef func_00103270(BASIC *object, int count, CRef *args)
 {
     int grfAref;
     int oid;
@@ -15,6 +15,6 @@ CRef func_00103270(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(3, args, &aotyp, &grfAref, &oid, &grf);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_00208058(object, grfAref, oid, grf);
+    UseGuardAnimSetBImmediate(object, grfAref, oid, grf);
     return ref;
 }

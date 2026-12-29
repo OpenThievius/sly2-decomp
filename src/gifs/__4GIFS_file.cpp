@@ -2,7 +2,7 @@
 // Retail 0X166920-0X167310: one source file, its end from the constructor list (config/us/whole_files.tsv).
 // GIFS, the GS packet builder: the GIF tags, and the elements of a packed primitive (Pack*, a quadword each) and of a register list
 // (List*, a doubleword each).
-#include "splicesizes.h"
+#include "nodeheaps.h"
 #include "types.h"
 #include "sly2.h"
 #include "gifs.h"
@@ -49,7 +49,7 @@ extern "C" void EndGifPacket(GIFS *gifs)
 }
 
 /* GIFS::EndPrim, the override of DMAS::EndPrim: closes the open primitive and writes its loop count, ending the packet when asked.
-   It is a free function because defining the member here would make this file emit the vtable. */
+   It is a free function, so that this file does not define the vtable. */
 extern "C" void EndPrim__4GIFSi(GIFS *gifs, int endOfPacket) {
     if (gifs->pdwTag != 0) {
         unsigned loopCount = (unsigned)gifs->cregAll / (unsigned)gifs->creg;
@@ -76,7 +76,7 @@ void GIFS::CheckReg(int, int) {
 }
 
 /* Adds a whole tag of loopCount loops; the caller adds the data. */
-void GIFS_AddPrimTag(GIFS *gifs, s64 prim, int loopCount, s64 registerCount, u64 registers, unsigned endOfPacket)
+extern "C" void GIFS_AddPrimTag(GIFS *gifs, s64 prim, int loopCount, s64 registerCount, u64 registers, unsigned endOfPacket)
 {
     gifs->EndPrim(0);
     u64 *tag = gifs->pdwCur;
@@ -234,55 +234,11 @@ extern "C" void AddGifImageTag(GIFS *gifs, s32 quadwordCount) {
 }
 
 extern "C" {
-s32 CreateSlotheapSwAlign(s32 *, s32, s32, s32);
-
-extern s32 B_002DD2E0;
-
-extern s32 B_002DD2E4;
-
-extern s32 B_002DD2E8;
-
-extern s32 B_002DD2EC;
-
-extern s32 B_002DD2F0;
-
-extern s32 B_002DD2F4;
-
-extern s32 B_004520A8;
-
-extern s32 B_004520D0;
-
-extern s32 B_004520F8;
-
-extern s32 B_00452120;
-
-extern s32 B_00452148;
-
-extern s32 B_00452170;
-
-#define NODE_HEAP_ALIGNMENT 0x10
 
 // The static initializer: counts this file in as a user of each script node heap; the first user creates the heap.
 void glob__static_initialization_and_destruction_0(s32 initialize, s32 priority) {
     if ((priority == STATIC_INIT_PRIORITY) && (initialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, NODE_HEAP_ALIGNMENT);
-        }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
-        }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, NODE_HEAP_ALIGNMENT);
-        }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
-        }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, NODE_HEAP_ALIGNMENT);
-        }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, NODE_HEAP_ALIGNMENT);
-        }
+        UseNodeSlotheaps();
     }
 }
 }
@@ -290,7 +246,7 @@ void glob__static_initialization_and_destruction_0(s32 initialize, s32 priority)
 extern "C" {
 s32 glob__static_initialization_and_destruction_0_1672F0(s32, s32);
 
-void func_001672F0(void) {
+void glob__static_initialization_and_destruction_0_thunk(void) {
     glob__static_initialization_and_destruction_0_1672F0(1, STATIC_INIT_PRIORITY);
 }
 }

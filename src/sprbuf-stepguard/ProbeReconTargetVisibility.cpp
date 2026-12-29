@@ -10,12 +10,12 @@
 #include "stackframe.h"
 
 struct LO;
-s128 PosLoWorld(LO *plo);
+extern "C" s128 PosLoWorld(LO *plo);
 extern "C" {
 void bevy_camera_follow_push_out(SW *, QW, QW, void *, void *, int *, GEOM ***);
-SO *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int, QW, QW, int, GEOM **, LSG *);
-int func_00202350(void *unused, GEOM *pgeom);
-extern SW B_003DD490;
+SO *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int grf, QW start, QW end, int cpso, SO **apso, LSG *plsg);
+int FReconSegmentOccluder(void *unused, GEOM *pgeom);
+extern SW g_sw;
 }
 
 /* Casts lines from the eye to the target's near side and to three points around it (above, below and to one side, as the camera sees them)
@@ -30,10 +30,10 @@ extern "C" void ProbeReconTargetVisibility(BINOCRECON *pbinocrecon, RECON *preco
     CStackFrame_Construct(frame);
     QW posTarget = PosLoWorld(precon);
     float radius = precon->radiusDefault;
-    bevy_camera_follow_push_out(&B_003DD490, posTarget, pbinocrecon->posEye, (void *)func_00202350, 0, &cgeom, &apgeom);
+    bevy_camera_follow_push_out(&g_sw, posTarget, pbinocrecon->posEye, (void *)FReconSegmentOccluder, 0, &cgeom, &apgeom);
     QW dpos = VectorSub(pbinocrecon->posEye, posTarget);
     QW normal = ScaleByReciprocalX(dpos, SqrtX(DotProduct(dpos, dpos)));
-    const MATRIX4 *pmat = &B_002DDF40.mat;
+    const MATRIX4 *pmat = &g_cm.mat;
     QW up = pmat->row[1];
     QW side = CrossProduct(up, normal);
     side = ScaleByReciprocalX(side, SqrtX(DotProduct(side, side)));
@@ -45,7 +45,7 @@ extern "C" void ProbeReconTargetVisibility(BINOCRECON *pbinocrecon, RECON *preco
     *ppos++ = VectorAdd(posNear, VectorScaleX(side, VectorHolderFromFloat(radius).m_q));
     for (u32 ipos = 0; ipos < 4; ipos++) {
         ppos = &apos[ipos];
-        if (PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(0, pbinocrecon->posEye, *ppos, cgeom, apgeom, 0))
+        if (PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(0, pbinocrecon->posEye, *ppos, cgeom, (SO **)apgeom, 0))
             chit++;
     }
     switch (chit) {

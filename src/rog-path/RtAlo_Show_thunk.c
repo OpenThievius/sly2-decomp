@@ -1,7 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+struct ROGWINDOW;
 struct RTALO;
-void *func_001BEB28(struct RTALO *prtalo);
+struct ROGWINDOW;
+struct RTALO;
+struct ROGWINDOW *RtAlo_Show(struct RTALO *alo);
 
 void RtAlo_Show_thunk(struct RTALO *prtalo) {
-    func_001BEB28(prtalo);
+    RtAlo_Show(prtalo);
 }

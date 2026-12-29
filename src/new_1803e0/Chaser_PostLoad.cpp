@@ -6,16 +6,16 @@
 
 #define CHASER_STATES 5
 
+extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" {
 CRV *PcrvNew(s32 oid, s32 ccv);
-void SetXfKind(SO *pso, XF *pxf, s32 kind);
 struct SOHIT;
-void func_0017F138(SOHIT *psohit);
+void SoHit_PostLoad(SOHIT *psohit);
 struct LO;
-void func_0017F408(struct LO *ploContext, s32 centry, struct ANIMENTRY *aentry);
+void ResolveAnimEntryOids(struct LO *ploContext, s32 centry, struct ANIMENTRY *aentry);
 
 void Chaser_PostLoad(CHASER *pchaser) {
-    func_0017F138(pchaser);
+    SoHit_PostLoad(pchaser);
     pchaser->pcrv = PcrvNew(0x2C9, 0x10);
     if (pchaser->pxfLinear != 0) {
         SetXfKind(pchaser, pchaser->pxfLinear, 2);
@@ -23,7 +23,7 @@ void Chaser_PostLoad(CHASER *pchaser) {
     if (pchaser->pxfAngular != 0) {
         SetXfKind(pchaser, pchaser->pxfAngular, 2);
     }
-    func_0017F408(pchaser, CHASER_STATES, pchaser->aentry);
+    ResolveAnimEntryOids(pchaser, CHASER_STATES, pchaser->aentry);
 }
 
 }

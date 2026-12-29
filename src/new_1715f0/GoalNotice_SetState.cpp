@@ -12,10 +12,10 @@ void SetAlertState(ALERT *, int);
 void SetGoalTarget(GOALGOTO *, GOALTARGET *);
 struct SENSOR;
 struct LO;
-void func_00154038(SENSOR *sensor, LO *object, s32 state);
-GOAL *func_00205438(STEPGUARD *, int);
-void func_00208540(void *, int);
-void func_002562A8(void *);
+void SetSensorLoState(SENSOR *sensor, LO *object, s32 state);
+struct GOAL *PushStepGoal(struct STEP *pstep, s32 type);
+void SetGuardAlertObject(struct STEPGUARD *pguard, struct BASIC *pbasicAlert);
+void ClearGoalTarget(GOALTARGET *);
 
 void GoalNotice_SetState(GOALNOTICE *goal, unsigned state) {
     GOALTARGET target;
@@ -31,12 +31,12 @@ void GoalNotice_SetState(GOALNOTICE *goal, unsigned state) {
         goal->tState = g_2dded0.t;
         switch (state) {
         case 0: {
-            GOAL *goalB3 = func_00205438(GOAL_GUARD(goal), GOALCID_B3);
+            GOAL *goalB3 = PushStepGoal(GOAL_GUARD(goal), GOALCID_B3);
             goalB3->Activate();
             return;
         }
         case 1: {
-            GOALREACT *react = (GOALREACT *)func_00205438(GOAL_GUARD(goal), GOALCID_React);
+            GOALREACT *react = (GOALREACT *)PushStepGoal(GOAL_GUARD(goal), GOALCID_React);
             react->ptarget = goal->ptarget;
             /* the reaction's transform slot carries the notice range here */
             react->pxf = (XF *)goal->prange;
@@ -46,19 +46,19 @@ void GoalNotice_SetState(GOALNOTICE *goal, unsigned state) {
             return;
         }
         case 2: {
-            GOALSTAND *stand = (GOALSTAND *)func_00205438(GOAL_GUARD(goal), GOALCID_Stand);
+            GOALSTAND *stand = (GOALSTAND *)PushStepGoal(GOAL_GUARD(goal), GOALCID_Stand);
             stand->ptarget = goal->ptarget;
             stand->Activate();
             SetAlertState(GOAL_GUARD(goal)->palert, 4);
             return;
         }
         case 3: {
-            GOALGOTO *go = (GOALGOTO *)func_00205438(GOAL_GUARD(goal), GOALCID_Goto);
+            GOALGOTO *go = (GOALGOTO *)PushStepGoal(GOAL_GUARD(goal), GOALCID_Goto);
             go->fLink = 1;
             go->field_0x38 = 0x1C;
             QW posA = PosLoWorld(goal->ptarget);
             QW posB = PosLoWorld(goal->ptarget);
-            func_002562A8(&target);
+            ClearGoalTarget(&target);
             target.pos = posB;
             SetGoalTarget(go, &target);
             go->ptarget = goal->ptarget;
@@ -69,15 +69,15 @@ void GoalNotice_SetState(GOALNOTICE *goal, unsigned state) {
             return;
         }
         case 4: {
-            GOALANIM *anim = (GOALANIM *)func_00205438(GOAL_GUARD(goal), GOALCID_Anim);
+            GOALANIM *anim = (GOALANIM *)PushStepGoal(GOAL_GUARD(goal), GOALCID_Anim);
             anim->sgs = 0xD;
             anim->Activate();
-            func_00154038(GOAL_GUARD(goal)->psensor, goal->ptarget, 0);
-            func_00208540(GOAL_GUARD(goal), 0);
+            SetSensorLoState(GOAL_GUARD(goal)->psensor, goal->ptarget, 0);
+            SetGuardAlertObject(GOAL_GUARD(goal), 0);
             return;
         }
         case 5: {
-            GOALANIM *goal9E = (GOALANIM *)func_00205438(GOAL_GUARD(goal), GOALCID_Anim9E);
+            GOALANIM *goal9E = (GOALANIM *)PushStepGoal(GOAL_GUARD(goal), GOALCID_Anim9E);
             goal9E->sgs = 1;
             goal9E->Activate();
             break;

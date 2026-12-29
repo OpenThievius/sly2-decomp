@@ -3,7 +3,8 @@
 #include "sly2.h"
 struct JT;
 extern "C" int FInvulnerableJt(JT *pjt, int grf);
-extern "C" int func_00194640(void *, int);
+struct ATTACH;
+extern "C" int func_00194640(ATTACH *, int);
 extern "C" int JT_FInvulnerable(SLY *self, int grftak)
 {
     switch (self->jts) {
@@ -12,7 +13,7 @@ extern "C" int JT_FInvulnerable(SLY *self, int grftak)
             return 1;
         break;
     case 7:
-        if (func_00194640(self->PvAttach(), grftak) != 0)
+        if (func_00194640((ATTACH *)self->PvAttach(), grftak) != 0)
             return 1;
         break;
     }

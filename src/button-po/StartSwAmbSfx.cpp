@@ -5,16 +5,8 @@
 #include "stepguard.h"
 #include "act.h"
 #include "clq.h"
-static inline float GLimitLm(LM *plm, float g)
-{
-    float gMin = plm->gMin;
-    float gMax = plm->gMax;
-    if (g < gMin)
-        g = gMin;
-    else if (gMax < g)
-        g = gMax;
-    return g;
-}
+#include "lm.h"
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
 extern CLQ D_FLT_002C3EA0;
 extern LM D_FLT_002C3EB0;
@@ -23,7 +15,6 @@ LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 AMB *NewEmitter(int);
-void SetEmitterUnpositioned(AMB *, LO *);
 void SetAmbRange(AMB *, float, float);
 void SetAmbVolume(AMB *, float);
 void SetAmbPitch(AMB *, float);
@@ -45,7 +36,7 @@ void StartSwAmbSfx(SW *psw, int sfxid, int oid, int sStart, int sFull, LO *plo, 
         if (pact != 0) {
             float gValue = ((VECTOR *)&pact->posTarget)->x;
             float gCurve = D_FLT_002C3EA0.g0 + gValue * (D_FLT_002C3EA0.g1 + gValue * D_FLT_002C3EA0.g2);
-            gPitch = gPitch + GLimitLm(&D_FLT_002C3EB0, gCurve);
+            gPitch = gPitch + GLimitToLm(&D_FLT_002C3EB0, gCurve);
         }
     }
     gPitch += psw->sTimeScale;

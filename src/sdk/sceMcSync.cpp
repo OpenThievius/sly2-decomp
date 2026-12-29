@@ -2,30 +2,30 @@ extern "C" {
 int PollSema(int);
 int SignalSema(int);
 int WaitSema(int);
-extern int B_00451E40;
-extern int D_002C8350;
-extern int D_002C8354;
-extern int D_002C8358;
+extern int g_abMcReply;
+extern int g_mcFunctionCurrent;
+extern int g_idSemaMc;
+extern int g_idSemaMcCallback;
 int sceMcSync(int mode, int *command, int *result) {
-    if (D_002C8350 == 0) {
+    if (g_mcFunctionCurrent == 0) {
         return -1;
     }
     int failed;
-    if (PollSema(D_002C8358) < 0) failed = 1; else failed = 0;
+    if (PollSema(g_idSemaMcCallback) < 0) failed = 1; else failed = 0;
     if (mode == 0 && failed != 0) {
         failed = 0;
-        WaitSema(D_002C8358);
+        WaitSema(g_idSemaMcCallback);
     }
     int done = failed == 0;
     if (command != 0) {
-        *command = D_002C8350;
+        *command = g_mcFunctionCurrent;
     }
     if (done != 0) {
-        D_002C8350 = 0;
+        g_mcFunctionCurrent = 0;
         if (result != 0) {
-            *result = B_00451E40;
+            *result = g_abMcReply;
         }
-        SignalSema(D_002C8354);
+        SignalSema(g_idSemaMc);
     }
     return done;
 }

@@ -21,12 +21,12 @@ QW GetXfDofValue(XF *, XF *);
 void InsertXfAct(ALO *, XF *, ACT *);
 void LoadAloIkLimbs(ALO *, Bis *);
 struct SO;
-void LoadXfMirrors(SO *palo, Bis *pbis);
-void func_0021C888(SO *pso, BufferedStream *pbis);
+extern "C" void LoadXfMirrors(SO *palo, BufferedStream *pbis);
+void LoadSegChainsFromBrx(SO *pso, BufferedStream *pbis);
 struct XF;
-void func_0022C818(void *palo, XF *pxf);
-void UpdateAloXfWorld(ALO *);
-extern char D_002CA6A0[], D_002CA7A0[], D_002CA7E0[], D_002CA820[];
+void ResetXfTimeRange(void *palo, XF *pxf);
+void UpdateAloXfWorld(SO *pso);
+extern char D_002CA6A0[], g_vtableActbank[], g_vtableActla[], D_002CA820[];
 }
 static inline XF *ReadXf(ALO *palo, BufferedStream *pbis)
 {
@@ -80,7 +80,7 @@ extern "C" void LoadAloFromBrx(ALO *palo, BufferedStream *pbis)
             if (fActLookat) {
                 ACT2 *pactNew = (ACT2 *)PvAllocAct(sizeof(ACT2));
                 pactNew->act.kind = 2;
-                pactNew->act.vtable = D_002CA7E0;
+                pactNew->act.vtable = g_vtableActla;
                 pactLookat = pactNew;
                 pactLookat->act.xfk = ReadBufferedS8(pbis);
                 pactLookat->sLookat = ReadBufferedFloat(pbis);
@@ -96,7 +96,7 @@ extern "C" void LoadAloFromBrx(ALO *palo, BufferedStream *pbis)
             if (fActBank) {
                 ACT4 *pactNew = (ACT4 *)PvAllocAct(sizeof(ACT4));
                 pactNew->act.kind = 4;
-                pactNew->act.vtable = D_002CA7A0;
+                pactNew->act.vtable = g_vtableActbank;
                 pactBank = pactNew;
                 pactBank->act.xfk = ReadBufferedS8(pbis);
                 pactBank->uBank = ReadBufferedFloat(pbis);
@@ -136,7 +136,7 @@ extern "C" void LoadAloFromBrx(ALO *palo, BufferedStream *pbis)
                 pxf->posGoal = value;
                 break;
             }
-            func_0022C818(palo, pxf);
+            ResetXfTimeRange(palo, pxf);
             if (fActPos) {
                 pactPos->act.palo = palo;
                 pactPos->act.pxf = pxf;
@@ -167,8 +167,8 @@ extern "C" void LoadAloFromBrx(ALO *palo, BufferedStream *pbis)
     }
     UpdateAloXfWorld(palo);
     LoadAloIkLimbs(palo, (Bis *)pbis);
-    LoadXfMirrors(palo, (Bis *)pbis);
-    func_0021C888(palo, pbis);
+    LoadXfMirrors(palo, pbis);
+    LoadSegChainsFromBrx(palo, pbis);
     palo->pxfLinear = ReadXf(palo, pbis);
     palo->pxfAngular = ReadXf(palo, pbis);
     palo->pxfRoot = ReadXf(palo, pbis);

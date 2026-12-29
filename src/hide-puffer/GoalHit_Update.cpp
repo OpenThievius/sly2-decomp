@@ -5,14 +5,14 @@
 #include "stepguard.h"
 #include "hitfx.h"
 #include "clock.h"
+#include "so_api.h"
 struct CMOBJ;
-extern CMOBJ B_002DDF40;
-void GoalAnim_Update(GOAL *);
+extern CMOBJ g_cm;
+extern "C" void GoalAnim_Update(GOALANIM *goal);
 struct LO;
-s128 PosLoWorld(LO *plo);
-void JoltCm(CMOBJ *, int);
-void func_001F7A68(LO *, int);
-void GoalHit_Update(GOALHIT *pgoal)
+extern "C" s128 PosLoWorld(LO *plo);
+extern "C" void JoltCm(CMOBJ *, int);
+extern "C" void GoalHit_Update(GOALHIT *pgoal)
 {
     GoalAnim_Update(pgoal);
     STEPGUARD *pguard = (STEPGUARD *)pgoal->pstep;
@@ -21,10 +21,10 @@ void GoalHit_Update(GOALHIT *pgoal)
     float tDue = g_2dded0.t + 0.0001f;
     if (pgoal->tJolt < tDue) {
         pgoal->tJolt = 3.4028235e38f;
-        JoltCm(&B_002DDF40, 0);
+        JoltCm(&g_cm, 0);
     }
     if (pgoal->tLimit < tDue) {
         pgoal->tLimit = 3.4028235e38f;
-        func_001F7A68((STEPGUARD *)pgoal->pstep, 2);
+        SetSoImpactKind((STEPGUARD *)pgoal->pstep, 2);
     }
 }

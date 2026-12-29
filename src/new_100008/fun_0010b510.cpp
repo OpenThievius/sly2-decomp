@@ -2,15 +2,17 @@
 #include "cref.h"
 #include "refsplice.h"
 struct BASIC;
-extern "C" void func_0018DE18(BASIC *, int);
+struct JT;
+struct LO;
+extern "C" void AttachJtToTarget(JT *pjt, LO *plo);
 
-CRef func_0010B510(BASIC *object, int count, CRef *args)
+extern "C" CRef func_0010B510(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {0x2012};
-    int arg;
+    LO *arg;
     RefSetArgsFromSplice(1, args, aotyp, &arg);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_0018DE18(object, arg);
+    AttachJtToTarget((JT *)object, arg);
     return ref;
 }

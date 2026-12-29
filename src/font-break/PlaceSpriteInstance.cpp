@@ -1,9 +1,9 @@
 #include "sly2.h"
 #include "fbsprite.h"
 extern SPRITESTAMP g_2ddf18;
-void StartSpriteInstance(float, SPRITE *, int, int, AFFINE2D *, RGBA *, RGBA *);
+extern "C" void StartSpriteInstance(float, SPRITE *, int, int, AFFINE2D *, RGBA *, RGBA *);
 
-void PlaceSpriteInstance(SPRITE *sprite, int id, int iinst, AFFINE2D *xf, RGBA *add, RGBA *mul)
+extern "C" void PlaceSpriteInstance(SPRITE *sprite, int id, int iinst, AFFINE2D *xf, RGBA *add, RGBA *mul)
 {
     float start = 0.0f;
     int ilabel;

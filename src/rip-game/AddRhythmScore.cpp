@@ -1,18 +1,20 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "rhythm.h"
 #include "clq.h"
+struct JOBMGR;
 #define SCORES_MAX 16
 #define EVENT_RHYTHM_SCORE 0x36
 
 void *memmove(void *, const void *, unsigned int);
 extern "C" {
-extern char B_002DE578; /* the difficulty */
-extern char B_002DEB30; /* the manager of the game's events */
-extern CLQ D_002BDBE0;  /* how much a bad score counts, by how badly the player does */
+struct DIFFICULTY;
+extern DIFFICULTY g_difficulty;
+extern JOBMGR g_jobmgr; /* the manager of the game's events */
+extern CLQ g_clqRhythmScoreScale;  /* how much a bad score counts, by how badly the player does */
 extern LM g_2bbb60;     /* 0 to 1 */
-float GetSuck(void *);
+float GetSuck(DIFFICULTY *pdiff);
 float GMeanRhythmScore(RHYTHM *);
-void bevy_camera_follow_activity(void *, int, void *);
+void bevy_camera_follow_activity(JOBMGR *mgr, int event, void *arg);
 }
 float GLimitLm(LM *, float);
 
@@ -20,8 +22,8 @@ float GLimitLm(LM *, float);
 extern "C" void AddRhythmScore(RHYTHM *rhythm, float score)
 {
     if (score < 0.0f) {
-        float suck = GetSuck(&B_002DE578);
-        float scale = D_002BDBE0.g0 + suck * (D_002BDBE0.g1 + suck * D_002BDBE0.g2);
+        float suck = GetSuck(&g_difficulty);
+        float scale = g_clqRhythmScoreScale.g0 + suck * (g_clqRhythmScoreScale.g1 + suck * g_clqRhythmScoreScale.g2);
         float low = g_2bbb60.gMin;
         float high = g_2bbb60.gMax;
         if (scale < low) {
@@ -42,5 +44,5 @@ extern "C" void AddRhythmScore(RHYTHM *rhythm, float score)
     }
     *slot = GLimitLm(&rhythm->lmScore, score);
     rhythm->mean = GMeanRhythmScore(rhythm);
-    bevy_camera_follow_activity(&B_002DEB30, EVENT_RHYTHM_SCORE, rhythm);
+    bevy_camera_follow_activity(&g_jobmgr, EVENT_RHYTHM_SCORE, rhythm);
 }

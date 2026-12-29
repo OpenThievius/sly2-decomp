@@ -4,10 +4,10 @@
 #include "refsplice.h"
 
 struct BASIC;
-extern "C" void func_001F8A78(BASIC *, int, int, QW);
+extern "C" void XfRef_SetGoalPointWorld(BASIC *, int, int, QW);
 extern const ARGTYPES<3> RO_002A3F90;
 
-CRef RefCallXfRefSetGoalPointWorld(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallXfRefSetGoalPointWorld(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<3> aotyp = RO_002A3F90;
     int xfk, priority;
@@ -15,6 +15,6 @@ CRef RefCallXfRefSetGoalPointWorld(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(3, args, &aotyp, &xfk, &priority, &position);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_001F8A78(object, xfk, priority, *(QW *)&position);
+    XfRef_SetGoalPointWorld(object, xfk, priority, *(QW *)&position);
     return ref;
 }

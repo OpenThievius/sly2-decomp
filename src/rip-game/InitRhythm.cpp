@@ -3,9 +3,9 @@
 #include "grfentry.h"
 #include "smp.h"
 
-extern RHYTHM *B_002DE570;
+extern RHYTHM *g_prhythm;
 extern "C" void InitLo(LO *);
-extern "C" void func_001A6CA8(LO *, int);
+extern "C" void SetAloFreezeMode(LO *plo, int freezeMode);
 
 static inline void SetLm(LM *range, float gMin, float gMax)
 {
@@ -26,7 +26,7 @@ static inline void SetSmp(SMP *smoothing, float gMin, float gMax)
 extern "C" void InitRhythm(RHYTHM *rhythm)
 {
     InitLo(rhythm);
-    B_002DE570 = rhythm;
+    g_prhythm = rhythm;
     rhythm->windowEarly = 0.4f;
     rhythm->windowLate = 0.4f;
     rhythm->cscoreMean = 8;
@@ -36,7 +36,7 @@ extern "C" void InitRhythm(RHYTHM *rhythm)
     rhythm->scoreRepeat = -0.2f;
     rhythm->scoreTooEarly = -1.5f;
     rhythm->scoreMissed = -1.5f;
-    func_001A6CA8(rhythm, 1);
+    SetAloFreezeMode(rhythm, 1);
     u32 flags = rhythm->grfSw;
     if ((flags ^ LO_FLAGS_IN_PLACE) & LO_FLAGS_IN_PLACE)
         rhythm->pgrfentry->grf |= LO_FLAGS_RHYTHM;

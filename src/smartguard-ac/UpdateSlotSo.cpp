@@ -2,7 +2,7 @@
 #include "clock.h"
 extern float g_2a70e0;
 extern "C" {
-void UpdateSo(SLOTSO *, float);
+void UpdateSo(SO *pso);
 int SenseSlotSoTargetState(SLOTSO *);
 int FSlotSoFacingHeading(SLOTSO *);
 void FadeAloOut(SLOTSO *, float);
@@ -12,7 +12,7 @@ void SteerSlotSoAlongCrv(SLOTSO *);
 
 extern "C" void UpdateSlotSo(SLOTSO *pso, float dt)
 {
-    UpdateSo(pso, dt);
+    UpdateSo(pso);
     int stateNext = pso->state;
     switch (pso->state) {
     case SLOTSOS_Idle:

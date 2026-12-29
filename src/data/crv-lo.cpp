@@ -18,7 +18,7 @@ float D_002BDC90[2] = {0.0f, 0.0f};
 float D_002BDC98[2] = {6e+01f, 0.0f};
 
 // data-ok: retail's bytes at 0X2BDCA0
-float D_002BDCA0[12] = {0.0f, -0.025f, 0.025f, -0.05f, 0.05f, -0.1f, 0.1f, -0.2f, 0.2f, -0.4f, 0.4f, 0.0f};
+float g_adradGuardPostProbe[12] = {0.0f, -0.025f, 0.025f, -0.05f, 0.05f, -0.1f, 0.1f, -0.2f, 0.2f, -0.4f, 0.4f, 0.0f};
 
 // data-ok: retail's bytes at 0X2BDCD0
 float D_002BDCD0[2] = {1.5e+03f, 0.0f};

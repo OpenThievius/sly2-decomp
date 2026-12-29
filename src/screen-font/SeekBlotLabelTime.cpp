@@ -1,13 +1,13 @@
 #include "blot.h"
 #include "fbsprite.h"
-extern "C" void func_00218038(SPRITE *);
+extern "C" void SeekRootSpriteTime(float, SPRITE *);
 extern "C" void SeekSpriteInstanceTime(SPRITE *, int, float, SLOT *);
 
 // Moves the newest playing instance of the sprite that has the label to a time.
 extern "C" void SeekBlotLabelTime(float time, BLOT *blot, int label)
 {
     if (label == ROOT_SPRITE_LABEL) {
-        func_00218038((SPRITE *)blot->asprite);
+        SeekRootSpriteTime(time, (SPRITE *)blot->asprite);
         return;
     }
     for (int spriteIndex = 0; spriteIndex < blot->csprite; spriteIndex++) {

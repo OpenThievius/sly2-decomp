@@ -4,15 +4,10 @@
 #include "fbsprite.h"
 /* a colour in a quadword of its own */
 struct RGBAQUAD { RGBA v; u8 unknown_0x4[12]; };
-/* two quadword-aligned temporaries, each a transform or a pair of colours */
-struct SCRATCH {
-    union { AFFINE2D xf; struct { RGBA rgba0; u8 unknown_0x4[12]; RGBA rgba1; u8 unknown_0x14[12]; } colors; } first;
-    union { AFFINE2D xf; struct { RGBA rgba0; u8 unknown_0x4[12]; RGBA rgba1; } colors; } second;
-};
 struct FRAME { AFFINE2D xf; RGBAQUAD outAdd, outMul, rgbaAdd, rgbaMul, rgbaMulSlot; SCRATCH scratch; };
-extern "C" void ClearSle(void *);
+extern "C" void ClearSle(void *psle);
 extern "C" void ApplySpriteKeySounds(SPRITELABEL *, int, int);
-extern "C" void func_002190F8(SPRITELABEL *, int, int);
+extern "C" void ApplySpriteKeyActions(SPRITELABEL *, int, int);
 extern "C" void ClearSpriteKeySlots(SPRITELABEL *, int, int);
 extern "C" void PlaceSpriteKeyCharacters(float, float, SPRITELABEL *, int, int, AFFINE2D *, RGBA *, RGBA *);
 extern "C" void CombineColorTransforms(RGBA *, RGBA *, RGBA *, RGBA *, RGBA *, RGBA *);
@@ -47,7 +42,7 @@ extern "C" void AdvanceSpriteInstance(float dt, SPRITELABEL *label, int iinst, A
             if (tKey <= tNow) {
                 tLast = tKey;
                 ApplySpriteKeySounds(label, ikey, iinst);
-                func_002190F8(label, ikey, iinst);
+                ApplySpriteKeyActions(label, ikey, iinst);
                 ClearSpriteKeySlots(label, ikey, iinst);
                 fr.rgbaAdd.v = *prgbaAdd;
                 fr.rgbaMul.v = *prgbaMul;

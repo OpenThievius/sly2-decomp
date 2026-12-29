@@ -1,8 +1,10 @@
 #include "types.h"
+struct DL;
 
-s32 FFindDlEntry(s32 *, s32);
-extern s32 B_003D9E70;
+struct DL;
+int FFindDlEntry(struct DL *pdl, void *pv);
+extern s32 g_gc;
 
-s32 CGc_FFindScreen(s32 screen) {
-    return FFindDlEntry(&B_003D9E70, screen);
+s32 CGc_FFindScreen(void *screen) {
+    return FFindDlEntry(&g_gc, screen);
 }

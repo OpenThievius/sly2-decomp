@@ -3,10 +3,11 @@
 #include "cmpeg.h"
 #include "ee.h"
 extern "C" {
-extern int B_002E1E54; /* the language: its audio is the track of number B_002E1E54 + 1 */
+extern int g_language; /* the language: its audio is the track of number g_language + 1 */
 extern int g_2dedbc;
 int sceMpegInit();
-s32 sceMpegCreate(void *, void *, int);
+struct MPEGHANDLE;
+s32 sceMpegCreate(MPEGHANDLE *mpeg, s8 *workArea, s32 workSize);
 void *sceMpegAddStrCallback(void *, int, int, void *, CMpeg *);
 s32 sceMpegAddCallback(void *, int, void *, CMpeg *);
 s32 AcceptMovieDataIntoRing(sceMpeg *, sceMpegCbDataStr *chunk, CMpeg *mpeg);
@@ -15,7 +16,7 @@ struct sceMpegCbData;
 int FlushMovieToIpu(sceMpeg *, sceMpegCbData *, CMpeg *mpeg);
 struct sceMpegCbData;
 int FMpegBackground(sceMpeg *, sceMpegCbData *, CMpeg *mpeg);
-s32 func_001B3508();
+s32 OnMpegError();
 }
 
 /* the program stream's streams, as sceMpegAddStrCallback numbers them, and the decoder's callbacks */
@@ -48,7 +49,7 @@ enum {
 #define MOVIE_BUFFER_VIDEO_RING 0x245A80
 
 /* Sets a movie up from its open stream: the video ring, the audio, the decoder and its callbacks; then fills the rings. */
-void CMpeg_Start(CMpeg *mpeg, CBinaryAsyncStream *stream)
+extern "C" void CMpeg_Start(CMpeg *mpeg, CBinaryAsyncStream *stream)
 {
     mpeg->pbas = stream;
     mpeg->tPicture = 0;
@@ -56,15 +57,15 @@ void CMpeg_Start(CMpeg *mpeg, CBinaryAsyncStream *stream)
     mpeg->qVideo.Init(VIDEO_RING_BYTES, (void *)EE_UNCACHED(mpeg->pbBuffer + MOVIE_BUFFER_VIDEO_RING));
     mpeg->audio.Init();
     sceMpegInit();
-    sceMpegCreate(decoder, mpeg->pbBuffer + MOVIE_BUFFER_DECODER_WORK, DECODER_WORK_BYTES);
+    sceMpegCreate((MPEGHANDLE *)decoder, (s8 *)(mpeg->pbBuffer + MOVIE_BUFFER_DECODER_WORK), DECODER_WORK_BYTES);
     sceMpegAddStrCallback(decoder, STREAM_VIDEO, 0, (void *)AcceptMovieDataIntoRing, mpeg);
     sceMpegAddStrCallback(decoder, STREAM_AUDIO, 0, (void *)PassMovieDataToStream, mpeg);
     sceMpegAddStrCallback(decoder, STREAM_LANGUAGE_AUDIO, 0, (void *)PassMovieDataToStream, mpeg);
-    sceMpegAddStrCallback(decoder, STREAM_AUDIO, B_002E1E54 + 1, (void *)PassMovieDataToStream, mpeg);
-    sceMpegAddStrCallback(decoder, STREAM_LANGUAGE_AUDIO, B_002E1E54 + 1, (void *)PassMovieDataToStream, mpeg);
+    sceMpegAddStrCallback(decoder, STREAM_AUDIO, g_language + 1, (void *)PassMovieDataToStream, mpeg);
+    sceMpegAddStrCallback(decoder, STREAM_LANGUAGE_AUDIO, g_language + 1, (void *)PassMovieDataToStream, mpeg);
     sceMpegAddCallback(decoder, DECODER_STALL, (void *)FlushMovieToIpu, mpeg);
     sceMpegAddCallback(decoder, DECODER_COLOR_CONVERSION, (void *)FMpegBackground, mpeg);
-    sceMpegAddCallback(decoder, DECODER_ERROR, (void *)func_001B3508, mpeg);
+    sceMpegAddCallback(decoder, DECODER_ERROR, (void *)OnMpegError, mpeg);
     int feedResult;
     do {
         feedResult = FeedMovieDecoder(mpeg, 1);

@@ -6,7 +6,7 @@
 float D_002C3DF0[4] = {0.1f, 0.0f, 0.0f, 0.0f};
 
 // data-ok: retail's bytes at 0X2C3E00
-unsigned int D_002C3E00[20] = {0, 0, 0, 0, 0x42c80000, 0, 0, 0, 0xc2c80000, 0, 0, 0, 0, 0x42c80000, 0, 0, 0, 0xc2c80000, 0, 0};
+unsigned int g_adposGuardGroundProbe[20] = {0, 0, 0, 0, 0x42c80000, 0, 0, 0, 0xc2c80000, 0, 0, 0, 0, 0x42c80000, 0, 0, 0, 0xc2c80000, 0, 0};
 
 // data-ok: retail's bytes at 0X2C3E50
 float g_2c3e50 = 1e+02f;

@@ -4,7 +4,7 @@
 #include "so.h"
 #include "refsplice.h"
 
-CRef func_0010DAF0(SO *object, int count, CRef *args)
+extern "C" CRef func_0010DAF0(SO *object, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
     CRef ref;

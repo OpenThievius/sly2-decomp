@@ -10,7 +10,7 @@
 struct CFrame;
 VU_VECTOR operator*(VU_FLOAT scale, VU_VECTOR vector);
 extern "C" {
-CRef *CRef_RefClone(CRef *clone, CRef *source, CFrame *frame, u64 flags);
+extern "C" CRef CRef_RefClone(CRef *prefSource, CFrame *pframe, u64 ulArg);
 VECTOR *__as__6VECTORG9VU_VECTOR(VECTOR *self, VU_VECTOR value);
 }
 
@@ -48,7 +48,7 @@ static inline void DivideRange(LM *range, float divisor)
 
 // Script built-in: arguments[0] (a number, vector, matrix, quadratic or range) divided by each number of the list arguments[1]. An int stays one
 // as long as every divisor is an int.
-CRef DivideScriptValues(int count, CRef *arguments)
+extern "C" CRef DivideScriptValues(int count, CRef *arguments)
 {
     CRef result;
     result.m_tagk = TAGK_Nil;
@@ -63,9 +63,7 @@ CRef DivideScriptValues(int count, CRef *arguments)
     case TAGK_Matrix:
     case TAGK_Clq:
     case TAGK_Lm: {
-        CRef clone;
-        CRef_RefClone(&clone, arguments, 0, 0);
-        result = clone;
+        result = CRef_RefClone(arguments, 0, 0);
         break;
     }
     }

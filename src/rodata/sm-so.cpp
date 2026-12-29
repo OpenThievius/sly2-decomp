@@ -6,8 +6,8 @@
 #include "pmf.h"
 
 extern "C" {
-void func_001F3868();
+void UpdateSoPathzone();
 }
 
-// data-ok: typed from AddSoLoHierarchy, RemoveSoLoHierarchy (a pointer to member function, non-virtual, func_001F3868), retail's bytes at 0X2A8270
-extern const PMF D_002A8270 = {0, -1, {func_001F3868}};
+// data-ok: typed from AddSoLoHierarchy, RemoveSoLoHierarchy (a pointer to member function, non-virtual, UpdateSoPathzone), retail's bytes at 0X2A8270
+extern const PMF D_002A8270 = {0, -1, {UpdateSoPathzone}};

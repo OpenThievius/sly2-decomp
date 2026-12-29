@@ -15,14 +15,14 @@ typedef struct EhContext {
     void *tableIndex;
 } EhContext;
 
-extern EhContext *(*D_002C60BC)(void);
+extern EhContext *(*g_pfnGetEhContext)(void);
 void __terminate(void);
 UnwindFrame *func_0023FE78(void *address, UnwindFrame *output);
 void *throw_helper(EhContext *context, void *address, UnwindFrame *own, UnwindFrame **target);
 
 void __rethrow(void *index)
 {
-    EhContext *context = D_002C60BC();
+    EhContext *context = g_pfnGetEhContext();
     void *handler;
     int stackDistance;
     UnwindFrame targetStorage;

@@ -1,47 +1,36 @@
+#include "slotheaps.h"
 #include "sly2.h"
 #include "clock.h"
 #include "types.h"
 #include "cref.h"
 #include "timedcall.h"
 #include "bytes8.h"
+#include "cframeptr.h"
 #ifdef __mips__
-struct OBJ { virtual void v0(); int pad; };
-typedef void (OBJ::*PMF)(int);
-struct CB { OBJ *plo; BYTES8 pmf; int nArg; CB *pnext; };
+struct SWCBTARGET { virtual void v0(); int pad; };
+typedef void (SWCBTARGET::*PMF)(int);
+struct CB { SWCBTARGET *plo; BYTES8 pmf; int nArg; CB *pnext; };
 #else
 #include "swcb.h"
 #endif
 #include "sw.h"
-struct CFrame { int refs; };
-struct OWNER { CFrame *pframe; };
+struct CALLOWNER { CFrame *pframe; };
 extern "C" {
 int FIsSlEmpty(void *);
 struct SL;
 void ClearSl(SL *psl);
-void FreeSlotheapPv(SLOTHEAP *, void *);
 void RemoveSlEntry(SL *list, void *entry);
-CFrame *PframeNew(void);
+void *PframeNew(void);
 void func_00257058(CFrame **, CFrame *);
 void EvalScriptCall(void *, CPair *, CFrame *, CRef *);
-void CFrame_DeletingDestructor(CFrame *pframe, unsigned grf);
 void CPairPtr_Destructor(CPair **, int);
 void CRef_Destruct(CRef *);
-struct PAIRNODE;
-void UnlinkPairNode(PAIRNODE *node);
-extern SLOTHEAP B_004520A8;
+void UnlinkPairNode(CPair *ppair);
 }
-struct CFramePtr {
-    CFrame *pframe;
-    CFramePtr() {}
-    CFramePtr(const CFramePtr &);
-    ~CFramePtr()
-    {
-        CFrame *pframeOld = pframe;
-        if (pframeOld != 0) {
-            if (--pframeOld->refs == 0)
-                CFrame_DeletingDestructor(pframeOld, 3);
-        }
-    }
+/* a CFramePtr the stack keeps in a 16-byte slot, as the handles of splicehandles.h */
+struct FRAMESLOTPTR : CFramePtr {
+    FRAMESLOTPTR() {}
+    FRAMESLOTPTR(const FRAMESLOTPTR &);
 };
 extern "C" void UpdateSwCallbacks(SW *psw)
 {
@@ -68,13 +57,13 @@ extern "C" void UpdateSwCallbacks(SW *psw)
         TIMEDCALL *pcall = psw->ptimedcallFirst;
         if (pcall == 0 || g_2dded0.t < pcall->tFire)
             break;
-        OWNER *powner = (OWNER *)pcall->powner;
+        CALLOWNER *powner = (CALLOWNER *)pcall->powner;
         pcall->idCall = -1;
         if (powner != 0) {
             EvalScriptCall(powner, pcall->ppair, powner->pframe, 0);
         } else {
-            CFramePtr frame;
-            func_00257058(&frame.pframe, PframeNew());
+            FRAMESLOTPTR frame;
+            func_00257058(&frame.pframe, (CFrame *)PframeNew());
             EvalScriptCall(psw, pcall->ppair, frame.pframe, 0);
         }
         RemoveSlEntry((SL *)&psw->ptimedcallFirst, pcall);
@@ -82,8 +71,8 @@ extern "C" void UpdateSwCallbacks(SW *psw)
         if (--ppair->cref == 0 && ppair != 0) {
             CPairPtr_Destructor(&ppair->next, 2);
             CRef_Destruct(&ppair->ref);
-            UnlinkPairNode((PAIRNODE *)ppair);
-            FreeSlotheapPv(&B_004520A8, ppair);
+            UnlinkPairNode(ppair);
+            FreeSlotheapPv(&g_slotheapPair, ppair);
         }
         FreeSlotheapPv(&psw->slotheapTimedcall, pcall);
     }

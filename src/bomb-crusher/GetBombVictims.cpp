@@ -12,7 +12,7 @@
 
 struct VICTIMS { s32 cgeom; GEOM **ageom; s32 cpso; };
 extern "C" {
-extern SW B_003DD490;
+extern SW g_sw;
 s32 FFilterOxaBasic(OXA *poxaIgnore, GEOM *pgeom);
 void IntersectSwBoundingSphere(float, void *, QW, void *, void *, int *, GEOM ***);
 void *AllocateBackMemory(ALLOCREQ *);
@@ -32,7 +32,7 @@ extern "C" void GetBombVictims(BOMB *pbomb, int *pcpso, SO ***papso)
     float radius = pbomb->radius;
     float radiusJt = pbomb->radiusJt;
     float radiusQuery = radiusJt < radius ? radius : radiusJt;
-    IntersectSwBoundingSphere(radiusQuery, &B_003DD490, pbomb->pos180, (void *)FFilterOxaBasic, pbomb->poxa, &victims.cgeom, &victims.ageom);
+    IntersectSwBoundingSphere(radiusQuery, &g_sw, pbomb->pos180, (void *)FFilterOxaBasic, pbomb->poxa, &victims.cgeom, &victims.ageom);
     if (victims.cgeom == 0) {
         *pcpso = 0;
         *papso = 0;

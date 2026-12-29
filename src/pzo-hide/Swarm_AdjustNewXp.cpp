@@ -3,20 +3,20 @@
 #include "xp.h"
 
 extern "C" {
-s32 FIsBasicDerivedFrom(void *, s32);
-void func_0017F1A0(SWARM *, XP *, s32);
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
+void SoHit_AdjustNewXp(SOHIT *psohit, XP *pxp, int iside);
 struct SOHIT;
-void func_0017F5B0(SOHIT *pso, void *pother);
+void SoHit_QueueTouch(SOHIT *pso, void *pother);
 
 void Swarm_AdjustNewXp(SWARM *swarm, XP *pxp, s32 iside)
 {
     void *plo;
 
-    func_0017F1A0(swarm, pxp, iside);
+    SoHit_AdjustNewXp(swarm, pxp, iside);
     if (swarm->dhp != 0) {
         plo = pxp->axpd[1 - iside].pso;
-        if (FIsBasicDerivedFrom(plo, 0x47) != 0) {
-            func_0017F5B0(swarm, plo);
+        if (FIsBasicDerivedFrom((BASIC *)plo, 0x47) != 0) {
+            SoHit_QueueTouch(swarm, plo);
         }
     }
 }

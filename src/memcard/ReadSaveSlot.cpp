@@ -20,10 +20,10 @@ enum {
 };
 
 /* Reads a slot's file when it is an ordinary file of a save's size. */
-int ReadSaveSlot(SAVE *save, SLOT *slot)
+extern "C" int ReadSaveSlot(SAVE *save, SAVESLOT *slot)
 {
     char path[SAVE_PATH_SIZE];
-    memset(slot, 0, sizeof(SLOT));
+    memset(slot, 0, sizeof(SAVESLOT));
     BuildSlotFilePath(save, slot, path);
     int error = CheckMemoryCardFileExists(save, path, &slot->info);
     if (error != MEMORY_CARD_OK)

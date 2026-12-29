@@ -5,8 +5,8 @@
 #include "joy.h"
 
 extern "C" {
-extern float D_002C08DC;
-extern float D_002C08E0;
+extern float g_dtMurrayButtonWindow;
+extern float g_dtMurrayLandWindow;
 struct CARRYTHROW;
 void CarryThrow_Update(CARRYTHROW *pcarry);
 void ClearVjoyPresses(JOY *, int);
@@ -40,9 +40,9 @@ void UpdateMurrayLift(MURRAY *);
 void UpdateMurrayMash(MURRAY *);
 struct JTZAP;
 void UpdateZap(JTZAP *zap);
-void func_001B5990(MURRAY *);
-void func_001B6BA8(MURRAY *);
-void func_001B8EC0(MURRAY *);
+void UpdateMurrayFocus(MURRAY *);
+void UpdateMurrayFlop(MURRAY *);
+void UpdateMurrayCharge(MURRAY *);
 
 void UpdateMurrayActive(MURRAY *pmurray)
 {
@@ -86,7 +86,7 @@ void UpdateMurrayActive(MURRAY *pmurray)
                 ClearVjoyPresses(pmurray->pjoy, 0x400);
                 StartBinoc((BINOC *)pmurray->PvBinoc(), 0, 0, 0);
             } else if (FMurrayAttackCanChain((struct MURRAYATTACKVIEW *)pmurray) &&
-                       FButtonPressedWithin(pmurray->pjoy, 0x10, D_002C08DC)) {
+                       FButtonPressedWithin(pmurray->pjoy, 0x10, g_dtMurrayButtonWindow)) {
                 StartMurrayAttackB(pmurray);
             } else if (!FMurrayTryGrabGuard(pmurray)) {
                 if (FButtonPressedWithin(pmurray->pjoy, 0x20, 0.2f)) {
@@ -95,7 +95,7 @@ void UpdateMurrayActive(MURRAY *pmurray)
                         SetMurrayState(pmurray, MURRAYS_Lift);
                     }
                 } else if (FMurrayAttackCanChain((struct MURRAYATTACKVIEW *)pmurray) &&
-                           FButtonPressedWithin(pmurray->pjoy, 0x80, D_002C08DC)) {
+                           FButtonPressedWithin(pmurray->pjoy, 0x80, g_dtMurrayButtonWindow)) {
                     StartMurrayAttackA(pmurray);
                 } else {
                     float uStick = pmurray->pjoy->uStick;
@@ -116,11 +116,11 @@ void UpdateMurrayActive(MURRAY *pmurray)
             case 0: case 11: case 15: case 16:
                 break;
             default:
-                if (GrfbtnVjoyPressedWithin(pmurray->pjoy, 0x90, D_002C08DC) &&
+                if (GrfbtnVjoyPressedWithin(pmurray->pjoy, 0x90, g_dtMurrayButtonWindow) &&
                     pmurray->FCanUseGadget(2)) {
                     int jumpState = pmurray->jmpState;
                     if (jumpState < 6) {
-                        if (jumpState > 0 && !FJtLandsWithin(pmurray, D_002C08E0)) {
+                        if (jumpState > 0 && !FJtLandsWithin(pmurray, g_dtMurrayLandWindow)) {
                             ClearVjoyPresses(pmurray->pjoy, 0x90);
                             pmurray->field_0x13E8 = 0;
                             SetMurrayState(pmurray, MURRAYS_Flop);
@@ -138,7 +138,7 @@ void UpdateMurrayActive(MURRAY *pmurray)
             UpdateZap((JTZAP *)pmurray->PvZap());
             break;
         case MURRAYS_Flop:
-            func_001B6BA8(pmurray);
+            UpdateMurrayFlop(pmurray);
             break;
         case MURRAYS_Carry:
             UpdateMurrayCarry(pmurray);
@@ -157,10 +157,10 @@ void UpdateMurrayActive(MURRAY *pmurray)
             UpdateMurrayAttack(pmurray);
             break;
         case 9:
-            func_001B5990(pmurray);
+            UpdateMurrayFocus(pmurray);
             break;
         case 12:
-            func_001B8EC0(pmurray);
+            UpdateMurrayCharge(pmurray);
             break;
         case MURRAYS_CarryThrow:
             CarryThrow_Update((CARRYTHROW *)pmurray->PvCarry());

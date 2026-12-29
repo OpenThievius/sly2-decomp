@@ -3,8 +3,9 @@
 #include "vu0inline.h"
 #include "jt.h"
 
-int FIsBasicDerivedFrom(void *, int);
-QW PosLoWorld(void *);
+extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
+struct LO;
+extern "C" s128 PosLoWorld(LO *plo);
 extern const float D_002BCC7C;
 extern const float D_002BCC80;
 extern const float D_002BCC84;
@@ -17,7 +18,7 @@ int FJtInFocusRange(JT *jt, int fWide)
     if (jt->focusMode != 4 || jt->focusKind == 3)
         return 0;
     float range;
-    if (FIsBasicDerivedFrom(jt->pguardBest, 0x3A))
+    if (FIsBasicDerivedFrom((BASIC *)jt->pguardBest, 0x3A))
         range = D_002BCC7C;
     else
         range = D_002BCC80;
@@ -28,7 +29,7 @@ int FJtInFocusRange(JT *jt, int fWide)
         dzLow -= D_002BCC90;
         dzHigh += D_002BCC90;
     }
-    QW posObj = PosLoWorld(jt->pguardBest);
+    QW posObj = PosLoWorld((LO *)jt->pguardBest);
     union {
         QW q;
         float f[4];

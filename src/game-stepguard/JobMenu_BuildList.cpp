@@ -3,12 +3,12 @@
 #include "stackframe.h"
 #include "taskorder.h"
 extern "C" {
-int func_00163430(JOB *);
+int NStateOfJob(JOB *);
 void StopBlotSpriteLabel(BLOT *, int);
 void *memmove(void *, const void *, unsigned int);
 void *memset(void *, int, u64);
 void qsort(void *, int, u64, int (*)(const void *, const void *));
-int func_00165C28(const void *, const void *);
+int CompareTasks(const void *, const void *);
 }
 extern "C" void JobMenu_BuildList(JOBMENU *menu)
 {
@@ -29,7 +29,7 @@ extern "C" void JobMenu_BuildList(JOBMENU *menu)
     memset(menu->aent, 0, 0);
     CStackFrame_Construct(&tasks);
     OrderTasks(&tasks.count, &tasks.tasks);
-    qsort(tasks.tasks, tasks.count, sizeof(TASK *), func_00165C28);
+    qsort(tasks.tasks, tasks.count, sizeof(TASK *), CompareTasks);
     switch (menu->page) {
     case JOBPAGE_Jobs: {
         JOB *previous = 0;
@@ -37,7 +37,7 @@ extern "C" void JobMenu_BuildList(JOBMENU *menu)
             JOB *owner = tasks.tasks[index]->job;
             if (owner != 0 && previous != owner) {
                 previous = owner;
-                if (func_00163430(owner) > 0 && owner->field_0x6C != -1) {
+                if (NStateOfJob(owner) > 0 && owner->field_0x6C != -1) {
                     JOBROW *item = &menu->aent[menu->cent];
                     menu->cent++;
                     item->pjob = owner;

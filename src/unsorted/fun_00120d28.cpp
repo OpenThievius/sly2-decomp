@@ -1,7 +1,7 @@
 #include "cref.h"
 #include "timedcall.h"
 
-CRef *RefOpLength(CRef *arg0, int unused_a1, CRef *arg2) {
+extern "C" CRef *RefOpLength(CRef *arg0, int unused_a1, CRef *arg2) {
     CPair *node;
 
     int count = 0;

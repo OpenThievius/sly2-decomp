@@ -3,15 +3,16 @@
 #include "refsplice.h"
 
 struct BASIC;
-extern "C" void PlayBlotSpriteLabel(BASIC *, int);
+struct BLOT;
+extern "C" void PlayBlotSpriteLabel(BLOT *blot, int label);
 
-CRef RefCallStartBlotLabel(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallStartBlotLabel(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {6};
     int label;
     RefSetArgsFromSplice(1, args, aotyp, &label);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    PlayBlotSpriteLabel(object, label);
+    PlayBlotSpriteLabel((BLOT *)object, label);
     return ref;
 }

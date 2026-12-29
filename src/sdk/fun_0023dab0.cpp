@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "softfloat.h"
 extern "C" {
-extern void func_0023D468(double *, UNPACKEDDOUBLE *);
-extern double func_0023D338(UNPACKEDDOUBLE *);
+extern void __unpack_d(double *, UNPACKEDDOUBLE *);
+extern double __pack_d(UNPACKEDDOUBLE *);
 extern UNPACKEDDOUBLE B_00450230;
 static inline int iszero(UNPACKEDDOUBLE *p) { return p->kind == 2; }
 static inline int isnan(UNPACKEDDOUBLE *p) { return p->kind < 2; }
@@ -56,8 +56,8 @@ static inline UNPACKEDDOUBLE *fpdivParts(UNPACKEDDOUBLE *a, UNPACKEDDOUBLE *b) {
 }
 double __divdf3(double a, double b) {
     UNPACKEDDOUBLE x, y;
-    func_0023D468(&a, &x);
-    func_0023D468(&b, &y);
-    return func_0023D338(fpdivParts(&x, &y));
+    __unpack_d(&a, &x);
+    __unpack_d(&b, &y);
+    return __pack_d(fpdivParts(&x, &y));
 }
 }

@@ -12,4 +12,11 @@ struct NilRef : CRef {
 struct TaggedRef : CRef {
     TaggedRef(TAGK tag) { SetTag(tag); }
 };
+/* makes *pref a bool of value f */
+static inline CRef *SetBoolRef(CRef *pref, int f)
+{
+    pref->m_tagk = TAGK_Bool;
+    pref->m_tag.m_n = f;
+    return pref;
+}
 #endif

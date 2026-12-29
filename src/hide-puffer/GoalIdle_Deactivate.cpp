@@ -6,7 +6,7 @@ extern "C" {
 
 void GoalIdle_SetState(GOALIDLE *pgoal, int state);
 void Goal_Deactivate(GOAL *pgoal);
-void RemoveGuardSgs(STEPGUARD *pguard, int sgs);
+void RemoveGuardSgs(STEPGUARD *guard, s32 sgs);
 
 void GoalIdle_Deactivate(GOALIDLE *pgoal) {
     GoalIdle_SetState(pgoal, -1);

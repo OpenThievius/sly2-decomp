@@ -1,5 +1,5 @@
 #include "sly2.h"
 
-const char *GetMurraySaveRoot(void) {
+extern "C" const char *GetMurraySaveRoot(void) {
     return "murray";
 }

@@ -2,7 +2,7 @@
 #include "screen.h"
 #include "cmovietext.h"
 
-void CMovieText_BuildGsMatrix(CMOVIETEXT *text, float *matrix, float *transform)
+extern "C" void CMovieText_BuildGsMatrix(CMOVIETEXT *text, float *matrix, float *transform)
 {
     memset(matrix, 0, 0x40);
     matrix[0] = transform[0] * 0.8f;

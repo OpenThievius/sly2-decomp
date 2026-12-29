@@ -2,7 +2,7 @@
 #include "emitter.h"
 #include "alloc.h"
 extern "C" {
-EMITB *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, EMITB *);
+void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *request, void *source);
 EMITB *PemitbEnsureEmitter(EMITTER *emitter, s32 ensk) {
     if (ensk == 1) {
         emitter->ensured = ensk;
@@ -12,7 +12,7 @@ EMITB *PemitbEnsureEmitter(EMITTER *emitter, s32 ensk) {
             ALLOCREQ request;
             request.cb = sizeof(EMITB);
             request.cbAlign = 0x10;
-            EMITB *pemitbCopy = PvAllocSwCopyImpl__FiPv(&request, emitter->pemitb);
+            EMITB *pemitbCopy = (EMITB *)PvAllocSwCopyImpl__FiPv(&request, emitter->pemitb);
             emitter->pemitb = pemitbCopy;
             pemitbCopy->cref = ensk;
         }

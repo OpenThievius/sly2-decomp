@@ -1,13 +1,14 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "cplcy.h"
+struct ACT;
 
-void DeactivateCplcy(struct CPCLOSE *, s32, s32);
+void DeactivateCplcy(struct CPLCY *policy, struct SO *pso, void *pv);
 void SetResetFlag__FP2CM(struct CM *);
-void func_0012E460(s32 *);
-extern struct CM B_002DDF40;
+void ReleaseAct(struct ACT **ppact);
+extern struct CM g_cm;
 
-void bevy_camera_looks_deactivate(struct CPCLOSE *close, s32 arg1, s32 arg2) {
-    func_0012E460(&close->lookat);
-    SetResetFlag__FP2CM(&B_002DDF40);
-    DeactivateCplcy(close, arg1, arg2);
+void bevy_camera_looks_deactivate(struct CPCLOSE *close, struct SO *pso, void *pv) {
+    ReleaseAct((struct ACT **)&close->lookat);
+    SetResetFlag__FP2CM(&g_cm);
+    DeactivateCplcy((struct CPLCY *)close, pso, pv);
 }

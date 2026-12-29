@@ -3,7 +3,7 @@
 #include "refsplice.h"
 struct BUTTON;
 extern "C" const ARGTYPES<2> RO_002A3C08;
-extern "C" void func_00149290(BUTTON *, int, int);
+extern "C" void AddButtonTaskRequest(BUTTON *, int, int);
 
 extern "C" CRef F105158(BUTTON *button, int count, CRef *args)
 {
@@ -13,6 +13,6 @@ extern "C" CRef F105158(BUTTON *button, int count, CRef *args)
     RefSetArgsFromSplice(2, args, &aotyp, &arg0, &arg1);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_00149290(button, arg0, arg1);
+    AddButtonTaskRequest(button, arg0, arg1);
     return ref;
 }

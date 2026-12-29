@@ -50,7 +50,7 @@ struct PCMDPAUSE { /* type 5 */
 
 struct PCMDVALUE { /* types 13, 14 and 15 */
     struct PCMD pcmd;
-    s32 value; /* func_00170D70, func_00170DA0 and func_00170DD0 store their third argument */
+    s32 value; /* AddScriptLeap, AddScriptAnim and AddScriptAlarm store their third argument */
 };
 
 struct PCMDRUN { /* type 6 */

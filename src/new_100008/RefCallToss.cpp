@@ -3,10 +3,11 @@
 #include "refsplice.h"
 
 struct BASIC;
-extern "C" void AddSeqRecordToss(BASIC *, int, int, int);
+struct JSG;
+extern "C" void AddSeqRecordToss(JSG *jsg, int oidCarry, int oidTarget, int oidSubject);
 extern "C" const ARGTYPES<3> RO_002A3B88;
 
-CRef RefCallToss(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallToss(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<3> aotyp = RO_002A3B88;
     int arg0;
@@ -15,6 +16,6 @@ CRef RefCallToss(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(3, args, &aotyp, &arg0, &arg1, &arg2);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddSeqRecordToss(object, arg0, arg1, arg2);
+    AddSeqRecordToss((JSG *)object, arg0, arg1, arg2);
     return ref;
 }

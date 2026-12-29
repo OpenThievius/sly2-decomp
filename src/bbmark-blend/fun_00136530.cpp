@@ -6,21 +6,21 @@
 #include "so.h"
 #include "xf.h"
 #include "carrythrow.h"
+extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" {
 extern QW g_2a2dd0;
 extern MURRAY *g_2f7900;
 struct LO;
-void func_001A58D0(LO *plo, LO *ploParent, int grf);
-void func_0012E460(void *);
-void SetXfKind(ALO *palo, XF *pxf, int kind);
-float RadYawSo(void *);
+void AttachLo(LO *plo, LO *ploParent, int grf);
+void ReleaseAct(ACT **ppact);
+float RadYawSo(SO *pso);
 struct STEP;
 void SetStepRadTarget(STEP *pstep, float rad);
 void CarryThrow_SetState(CARRYTHROW *pcarry, int state);
 MATRIX4 ConvertXfMatrix4(XF *, XF *, MATRIX4 *);
 QW DecomposeRotateMatrixEuler(MATRIX3 *pmat);
 struct ACT1;
-ACT1 *func_0012DC18(ALO *palo, XF *pxf, int priority, int xfk, int mode, QW posTarget);
+ACT1 *CreateXfAct1(ALO *palo, XF *pxf, int priority, int xfk, int mode, QW posTarget);
 void RetractSmaRef(SMA **ppsma);
 void ApplyAsegToHandle(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega);
 }
@@ -33,12 +33,12 @@ extern "C" void func_00136530(BENTLEY *pbentley, int newState)
     switch (pbentley->field_0x1800) {
     case 0: {
         int saved9E4 = pbentley->field_0x9E4;
-        func_001A58D0(pbentley, 0, 0xF);
+        AttachLo(pbentley, 0, 0xF);
         pbentley->field_0x9E4 = saved9E4;
-        func_0012E460(&pbentley->pactLinear);
-        func_0012E460(&pbentley->pactAngular);
-        SetXfKind((ALO *)pbentley, pbentley->pxfLinear, 2);
-        SetXfKind((ALO *)pbentley, pbentley->pxfAngular, 2);
+        ReleaseAct(&pbentley->pactLinear);
+        ReleaseAct(&pbentley->pactAngular);
+        SetXfKind((SO *)pbentley, pbentley->pxfLinear, 2);
+        SetXfKind((SO *)pbentley, pbentley->pxfAngular, 2);
         break;
     }
     case 1:
@@ -65,8 +65,8 @@ extern "C" void func_00136530(BENTLEY *pbentley, int newState)
         pbentley->field_0x9E4 = saved9E4;
         pbentley->Slot35(g_2a2dd0);
         pbentley->Slot36(g_2a2dd0);
-        pbentley->pactLinear = (ACT *)func_0012DC18((ALO *)pbentley, pbentley->pxfLinear, 1, 7, 2, mat.row[3]);
-        pbentley->pactAngular = (ACT *)func_0012DC18((ALO *)pbentley, pbentley->pxfAngular, 1, 7, 2, DecomposeRotateMatrixEuler((MATRIX3 *)&mat));
+        pbentley->pactLinear = (ACT *)CreateXfAct1((ALO *)pbentley, pbentley->pxfLinear, 1, 7, 2, mat.row[3]);
+        pbentley->pactAngular = (ACT *)CreateXfAct1((ALO *)pbentley, pbentley->pxfAngular, 1, 7, 2, DecomposeRotateMatrixEuler((MATRIX3 *)&mat));
         break;
     }
     case 1:

@@ -2,7 +2,7 @@
 #include "sw.h"
 struct PO;
 extern "C" void SetSwFocusOverride(SW *psw, PO *ppo);
-void func_002102A0(SW *psw)
+extern "C" void func_002102A0(SW *psw)
 {
     SetSwFocusOverride(psw, 0);
     // Calls Slot24 on every object in the world, class by class; a class's list is reached by its byte offset.

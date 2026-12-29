@@ -2,10 +2,11 @@
 #include "cref.h"
 #include "refsplice.h"
 struct BASIC;
-extern "C" void func_001E0790(BASIC *, int, int);
+struct JSG;
+extern "C" void AddJsgSeekIf(JSG *jsg, int label, int value);
 extern "C" const ARGTYPES<2> RO_002A3CB8;
 
-CRef func_00107728(BASIC *object, int count, CRef *args)
+extern "C" CRef func_00107728(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3CB8;
     int label;
@@ -13,6 +14,6 @@ CRef func_00107728(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(2, args, &aotyp, &label, &value);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_001E0790(object, label, value);
+    AddJsgSeekIf((JSG *)object, label, value);
     return ref;
 }

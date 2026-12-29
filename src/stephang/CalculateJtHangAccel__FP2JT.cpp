@@ -8,6 +8,7 @@
 #include "matrix3q.h"
 #include "vu0inline.h"
 #include "vectorops.h"
+#include "types.h"
 
 /* the effect of an impulse on an object: the change of its linear and of its angular velocity */
 struct FX {
@@ -17,25 +18,25 @@ struct FX {
 
 struct LO;
 extern "C" s128 PosLoWorld(LO *plo);
-extern "C" MATRIX3Q *PmatLoWorld(LO *plo);
-extern "C" QW VelocityXfAtPos(void *pxf, int, QW pos);
-extern "C" float SplitVectorAlongAxis(QW vec, QW dir, VECTORMEM *pvecAlong, VECTORMEM *pvecPerp);
+extern "C" MATRIX4 *PmatLoWorld(LO *plo);
+extern "C" QW VelocityXfAtPos(XF *pxf, XF *pxfBase, QW pos);
+extern "C" float SplitVectorAlongAxis(QW vector, QW axis, QW *alongOut, QW *acrossOut);
 extern "C" float ApproachValueClampingVelocity(float g, float dg, float gGoal, float dt, SMPA *psmpa, float *pdg);
 extern "C" MATRIX3Q LoadRotateMatrix(QW rotation);
 extern "C" void AnticipateJtForce__FP2JTP2SOP6VECTORT2P2FX(JT *pjt, SO *psoOther, VECTORMEM *ppos, VECTORMEM *pdv, FX *afx);
 
 extern "C" VECTORMEM g_2a2da0, g_2a2db0, g_2a2dc0, g_2a2dd0;
-extern "C" float D_002BF4F0[3];
-extern "C" LM D_002BF500;
+extern "C" float g_clqJtHangSwingDamp[3];
+extern "C" LM g_lmJtHangSwingDamp;
 extern "C" float D_002BF508;
 extern "C" float D_002BF50C;
 extern "C" float D_002BF510;
 extern "C" float D_002BF514;
-extern "C" float D_002BF520[3];
+extern "C" float g_clqJtHangPump[3];
 extern "C" LM g_2bbb60;
 extern "C" SMPA D_002BF530;
-extern "C" float D_002BF540;
-extern "C" float D_002BF544;
+extern "C" float g_sRopeMin;
+extern "C" float g_sRopeRest;
 
 /* what SLY::ploJtcs points at, as this function reads it: a radius at +0x134 */
 struct JtcsRadius { u8 unknown_0x0[0x134]; f32 radius; };
@@ -55,17 +56,6 @@ static inline QW ScaleFromFrame(const CLOCK *pclock)
 static inline float Length(QW vector)
 {
     return LaneXMoved(SqrtX(SquaredLength(vector)));
-}
-
-static inline float GLimitLm(const LM *plm, float g)
-{
-    float low = plm->gMin;
-    float high = plm->gMax;
-    if (g < low)
-        return low;
-    if (high < g)
-        return high;
-    return g;
 }
 
 static inline float Quadratic(const float *ag, float value)
@@ -88,13 +78,13 @@ extern "C" void CalculateJtHangAccel__FP2JT(SLY *psly)
     VECTORMEM omega;
 
     posPivot = PosLoWorld(psly->ploJtcs);
-    matPivot = *PmatLoWorld(psly->ploJtcs);
-    velPivot = VelocityXfAtPos(psly->ploJtcs->Slot32(0), 0, posPivot);
+    matPivot = *(MATRIX3Q *)PmatLoWorld(psly->ploJtcs);
+    velPivot = VelocityXfAtPos((XF *)(psly->ploJtcs->Slot32(0)), 0, posPivot);
     dir = VectorSub(PosLoWorld(psly), posPivot);
     vecToJt = dir;
     float sRope = NormalizeHolder(HolderOf(dir), (QW *)&dir, *(const QW *)&g_2a2dc0);
     velRelative = VectorSub(psly->GetVelocityVec(), velPivot);
-    float svRope = SplitVectorAlongAxis(velRelative, dir, &velAlong, &velAcross);
+    float svRope = SplitVectorAlongAxis(velRelative, dir, (QW *)&velAlong, (QW *)&velAcross);
     axisSwing = UnitVectorOr(CrossProduct(dir, velAcross), g_2a2da0);
     float radOmega = Length(velAcross) / sRope;
     omega = VectorScaleX(axisSwing, ScaleFromFloat(radOmega));
@@ -108,7 +98,7 @@ extern "C" void CalculateJtHangAccel__FP2JT(SLY *psly)
     VECTORMEM alpha;
     alpha = VectorScaleX(axisGravity, ScaleFromFloat(Length(accel) / sRope));
 
-    float dampSwing = GLimitLm(&D_002BF500, Quadratic(D_002BF4F0, radOmega));
+    float dampSwing = GLimitToLm(&g_lmJtHangSwingDamp, Quadratic(g_clqJtHangSwingDamp, radOmega));
     float dampTwist;
     if (psly->field_0x18D0 == 0 || psly->field_0x18D0 == 2)
         dampTwist = D_002BF508;
@@ -118,7 +108,7 @@ extern "C" void CalculateJtHangAccel__FP2JT(SLY *psly)
     VECTORMEM omegaAlong;
     VECTORMEM omegaAcross;
     omegaNew = ScaleAddX(omega, alpha, ScaleFromFrame(&g_2dded0));
-    SplitVectorAlongAxis(omegaNew, matPivot.row[1], &omegaAlong, &omegaAcross);
+    SplitVectorAlongAxis(omegaNew, matPivot.row[1], (QW *)&omegaAlong, (QW *)&omegaAcross);
     omegaNew = BlendX(ScaleFromFloat(dampSwing * g_2dded0.dt + 1.0f), omegaAlong,
                       ScaleFromFloat(dampTwist * g_2dded0.dt + 1.0f), omegaAcross);
 
@@ -132,16 +122,16 @@ extern "C" void CalculateJtHangAccel__FP2JT(SLY *psly)
             float speed = Length(velAcross);
             float gravityUp = -psly->pphys->gravity[2];
             float energy = (speed * 0.5f) * speed;
-            pump *= GLimitLm(&g_2bbb60, Quadratic(D_002BF520, (gravityUp * vecToJt.ag[2] + energy) / gravityUp));
+            pump *= GLimitToLm(&g_2bbb60, Quadratic(g_clqJtHangPump, (gravityUp * vecToJt.ag[2] + energy) / gravityUp));
             omegaNew = ScaleAddX(omegaNew, matPivot.row[1], ScaleFromFloat(pump));
         }
     }
 
     float svRopeNew;
-    float sRopeNew = ApproachValueClampingVelocity(sRope, svRope, D_002BF544 - ((JtcsRadius *)psly->ploJtcs)->radius, g_2dded0.dt,
+    float sRopeNew = ApproachValueClampingVelocity(sRope, svRope, g_sRopeRest - ((JtcsRadius *)psly->ploJtcs)->radius, g_2dded0.dt,
                                              &D_002BF530, &svRopeNew);
-    float sRopeShort = sRope < D_002BF544 ? sRope : D_002BF544;
-    float sRopeLong = sRopeNew > D_002BF540 ? sRopeNew : D_002BF540;
+    float sRopeShort = sRope < g_sRopeRest ? sRope : g_sRopeRest;
+    float sRopeLong = sRopeNew > g_sRopeMin ? sRopeNew : g_sRopeMin;
     omegaNew = VectorScaleX(omegaNew, ScaleFromFloat(sRopeShort / sRopeLong));
 
     VECTORMEM velAnchor;

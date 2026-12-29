@@ -1,35 +1,34 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "slotheaps.h"
 #include "sly2.h"
 #include "sw.h"
 #include "sidebag.h"
-extern SW B_003DD490;
+extern SW g_sw;
 
 /* once a heap has this many chunks, running out of slots starts a collection before another chunk is added */
 static const unsigned CCHUNK_BEFORE_COLLECT = 4;
 
 extern "C" {
-char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
-void FreeSlotheapPv(SLOTHEAP *, void *);
-void CGc_Collect(void *);
-void *InitSidebagNode(void *);
-extern SLOTHEAP B_00452148;
-extern void *B_00452138[];
-extern unsigned B_002DD2C4;
+struct Gc;
+void CGc_Collect(Gc *gc);
+GNODE *InitSidebagNode(GNODE *pnode);
+extern void *g_apchunkSidebag[];
+extern unsigned g_cchunkSidebag;
 extern char g_2dd598;
 void *PsidebagNew(void)
 {
-    if (!B_00452148.pslotFree) {
-        if (!B_003DD490.fRootFrame || B_002DD2C4 >= CCHUNK_BEFORE_COLLECT)
-            CGc_Collect(&g_2dd598);
-        if (!B_00452148.pslotFree) {
-            void *chunk = PvAllocSlotheapImpl(&B_00452148);
-            if (B_002DD2C4)
-                FreeSlotheapPv(&B_00452148, chunk);
-            B_00452138[B_002DD2C4++] = chunk;
+    if (!g_slotheapSidebag.pslotFree) {
+        if (!g_sw.fRootFrame || g_cchunkSidebag >= CCHUNK_BEFORE_COLLECT)
+            CGc_Collect((Gc *)&g_2dd598);
+        if (!g_slotheapSidebag.pslotFree) {
+            void *chunk = PvAllocSlotheapImpl(&g_slotheapSidebag);
+            if (g_cchunkSidebag)
+                FreeSlotheapPv(&g_slotheapSidebag, chunk);
+            g_apchunkSidebag[g_cchunkSidebag++] = chunk;
         }
     }
-    SIDEBAG *psidebag = (SIDEBAG *)PvAllocSlotheapImpl(&B_00452148);
-    InitSidebagNode(psidebag);
+    SIDEBAG *psidebag = (SIDEBAG *)PvAllocSlotheapImpl(&g_slotheapSidebag);
+    InitSidebagNode((GNODE *)psidebag);
     psidebag->pvarb = 0;
     return psidebag;
 }

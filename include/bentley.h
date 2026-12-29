@@ -25,15 +25,15 @@ struct BENTLEYSLOT {
 #define CID_BENTLEY 0x37 /* BENTLEY's class in the class table */
 
 struct BENTLEY : JT {
-    void *PvBlendState1() { return (char *)this + 0x1320; } /* the run blend InitBentley starts for state 1 (func_0020B840, 0x73): SetBentleyState resets its footsteps (ResetRunBlendFootsteps) */
+    void *PvBlendState1() { return (char *)this + 0x1320; } /* the run blend InitBentley starts for state 1 (InitRunBlend, 0x73): SetBentleyState resets its footsteps (ResetRunBlendFootsteps) */
     void *PvBlendState7() { return (char *)this + 0x1600; } /* the same for state 7 */
-    void *PvLookRig() { return &lookrig; } /* UpdateBentleyAim, HandleBentleyMessage and SetBentleyAimState pass its address */
-    /* The run blend for state 1 InitBentley starts at 0x1320 (func_0020B840, PostStepLoadRun): its fields flat, as jt.h does for
+    LOOKRIG *PvLookRig() { return &lookrig; } /* UpdateBentleyAim, HandleBentleyMessage and SetBentleyAimState pass its address */
+    /* The run blend for state 1 InitBentley starts at 0x1320 (InitRunBlend, PostStepLoadRun): its fields flat, as jt.h does for
        JT's parts, until the run blend has a type of its own */
     u8 unknown_0x1320[0x4];
     /* 0x1324 */ struct ASEG *pasegRunState1; /* SetBentleyState (Bentley's own function) applies it in state 1 and reads its length */
     u8 unknown_0x1328[0xC];
-    /* 0x1334 */ struct ASEG *pasegRunState1First; /* LoadBentleyFromBrx (14) through SetSoProperties and D_002BC390 (key 0x1A0); the
+    /* 0x1334 */ struct ASEG *pasegRunState1First; /* LoadBentleyFromBrx (14) through SetSoProperties and g_asopropertyBentley (key 0x1A0); the
                                                       same slot of the other run blend as pasegRunState7First */
     u8 unknown_0x1338[0x3C];
     /* 0x1374 */ struct ASEG *pasegRunState1Second; /* LoadBentleyFromBrx (key 0x19E); SetBentleyState applies it in state 14, at 1.5 times
@@ -99,7 +99,7 @@ struct BENTLEY : JT {
     /* 0x1824 */ BENTLEYSLOT aslot[6]; /* InitBentley sets each gadget; HandleBentleyMessage (5) walks them */
     /* 0x186C */ struct LO *ploGadget; /* HandleBentleyMessage (5) leases it */
     /* 0x1870 */ s32 field_0x1870; /* InitBentley sets 5 */
-    /* 0x1874 */ s32 field_0x1874; /* UseBentleyGadget (100) */
+    /* 0x1874 */ struct ASEG *field_0x1874; /* UseBentleyGadget (100) */
     /* 0x1878 */ struct ASEG *pasegState14; /* LoadBentleyFromBrx (key 0x24C); SetBentleyState applies it in state 14 (two readers) */
     u8 unknown_0x187C[0x4];
 };

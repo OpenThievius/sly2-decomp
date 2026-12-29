@@ -1,6 +1,6 @@
 extern "C" {
-extern void (*D_002C60B8)(void);
+extern void (*g_pfnTerminate)(void);
 void __terminate(void) {
-    (*D_002C60B8)();
+    (*g_pfnTerminate)();
 }
 }

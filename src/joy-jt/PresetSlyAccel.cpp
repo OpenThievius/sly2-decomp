@@ -22,12 +22,12 @@ void PresetStepAccel(STEP *pstep);
 void bevy_player_p18_gadget_glide_force(JMP *pjmp);
 void PresetJtAccelZap(JTZAP *pzap);
 void PresetJtOrbitAccel(ORBIT *porbit);
-QW func_00204E38(void *plo, ASEGA *pasega, float t);
+QW VelLoFromAsega(void *plo, ASEGA *pasega, float t);
 void AddSoAcceleration(SO *, QW);
-MATRIX3Q *PmatLoWorld(LO *);
+MATRIX4 *PmatLoWorld(LO *plo);
 float SplitVectorAlongAxis(QW vector, QW axis, QW *palong, QW *pacross);
 MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
-extern float D_002BF288;
+extern float g_gSlyAccelMax;
 extern float D_002BF28C;
 extern float D_002BF290;
 extern float D_002BF294;
@@ -45,7 +45,7 @@ static inline QW Flatten(QW v)
 
 /* PresetSlyAccel: the step's or gravity's acceleration, then the one the state adds: the part's own function, the animation's
    velocity (state 14) or a friction that turns the velocity with the body (state 24) */
-void PresetSlyAccel(SLY *self)
+extern "C" void PresetSlyAccel(SLY *self)
 {
     switch (self->jts) {
     case 3:
@@ -83,7 +83,7 @@ void PresetSlyAccel(SLY *self)
         VECTOR velocityGoal;
         *(QW *)&velocity = self->GetVelocityVec();
         ASEGA *pasega = (ASEGA *)self->field_0x1030;
-        *(QW *)&velocityGoal = func_00204E38(self, pasega, pasega->tLocal);
+        *(QW *)&velocityGoal = VelLoFromAsega(self, pasega, pasega->tLocal);
         if (TFindAsegLabel(self->pasegThrow, (OID)0x16D) > ((ASEGA *)self->field_0x1030)->tLocal) {
             QW gravity = self->pphys->dvGravity;
             VectorHolder scale = VectorHolderFromFloat(-1.0f);
@@ -93,7 +93,7 @@ void PresetSlyAccel(SLY *self)
         }
         QW difference = VectorSub(*(QW *)&velocityGoal, *(QW *)&velocity);
         QW accel = ScaleByReciprocalX(difference, VectorHolderFromMemory(g_2dded0.dt).m_q);
-        AddSoAcceleration(self, ClampVectorLength(accel, D_002BF288));
+        AddSoAcceleration(self, ClampVectorLength(accel, g_gSlyAccelMax));
         break;
     }
     case 24:
@@ -102,7 +102,7 @@ void PresetSlyAccel(SLY *self)
             VECTOR across;
             QW velocity = self->GetVelocityVec();
             QW spin = self->Slot34();
-            MATRIX3Q mat = *PmatLoWorld(self);
+            MATRIX3Q mat = *(MATRIX3Q *)PmatLoWorld(self);
             float speed = SplitVectorAlongAxis(velocity, mat.row[0], (QW *)&along, (QW *)&across);
             *(QW *)&along = VectorScaleX(mat.row[0], VectorHolderFromFloat(speed - D_002BF290 * g_2dded0.dt).m_q);
             *(QW *)&across = VectorScaleX(*(QW *)&across, VectorHolderFromFloat(1.0f - D_002BF294 * g_2dded0.dt).m_q);

@@ -5,11 +5,12 @@
 void InitDl(DL *, int);
 
 extern "C" {
-void InitLo();
+struct LO;
+extern "C" void InitLo(LO *);
 
 void InitAseg__FP4ASEG(ASEG *paseg)
 {
-    InitLo();
+    InitLo((LO *)paseg);
     InitDl(&paseg->dlAsega, ASEGA_NEXT_OFFSET);
     CLQ *pclq = &paseg->clqSpeed;
     paseg->svtMaster = 1.0f;

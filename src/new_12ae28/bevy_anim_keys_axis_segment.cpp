@@ -13,7 +13,7 @@ extern "C" void bevy_anim_keys_axis_segment(ACRAXIS *acr, STATE_12C140 *state)
 {
     int ikey;
     if (acr->ckey != 0) {
-        ikey = func_0012C0E0(acr, *state->pcur);
+        ikey = IkeyFindAcrbAxis(acr, *state->pcur);
         state->t0 = acr->atime[ikey - 1];
         state->t1 = acr->atime[ikey];
     } else {

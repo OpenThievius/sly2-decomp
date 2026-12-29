@@ -11,6 +11,6 @@ extern "C" CRef func_00103E38(void *object, int count, CRef *args)
     RefSetArgsFromSplice(1, args, aotyp, &plo);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_00171D58(object, plo);
+    RetractGuardScript(object, plo);
     return ref;
 }

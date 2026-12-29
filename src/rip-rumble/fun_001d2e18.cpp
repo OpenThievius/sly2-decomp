@@ -14,48 +14,24 @@
 #include "vectorquad.h"
 #include "so_api.h"
 #include "util_splice_bif_api.h"
+#include "gmath.h"
+float GLimitAbs(float value, float limit);
 
 extern "C" {
 void AddSoGravityAcceleration(SO *);
-QW *PmatLoWorld(LO *);
+MATRIX4 *PmatLoWorld(LO *plo);
 void TiltMatUpright__FP7MATRIX3N20(void *, void *, ROWS3 *);
 void AccelSoTowardMatSpring__FP2SOP7MATRIX3P3CLQP6VECTORT2f(SO *, ROWS3 *, CLQ *, QW, CLQ *);
-XP *func_001D2DD0(void *, VEHICLEWHEEL *);
+XP *PxpFindDeepestWheelContact(void *, VEHICLEWHEEL *);
 QW VelocityXfAtPos(XF *, XF *, QW);
 void AddSoImpulseAtPos(SO *, QW, QW);
 QW ConvertXfVec(XF *, XF *, QW);
-float GLimitAbs__Fff(float, float);
+
 MATRIX3Q LoadRotateMatrixRad(QW axis, float rad);
 void AddSoAcceleration(SO *, QW);
 extern QW g_2a2dd0, g_2a2dc0;
 extern CLQ D_002C2100, g_2c2120, g_2c2130;
 extern float g_2c2110, g_2c2114, g_2c2140, g_2c2144, g_2c2148;
-}
-
-#ifdef __mips__
-static inline float GMin(float a, float b) { return a <? b; }
-#else
-static inline float GMin(float a, float b) { return a < b ? a : b; } /* host: GCC 2.95 has no <? on clang */
-#endif
-
-static inline float GClamp(float g, float lo, float hi)
-{
-    if (g < lo)
-        return lo;
-    if (hi < g)
-        return hi;
-    return g;
-}
-
-static inline float GLimitLm(LM *plm, float g)
-{
-    return GClamp(g, plm->gMin, plm->gMax);
-}
-
-/* the quadratic at g */
-static inline float GEvaluateClq(CLQ *pclq, float g)
-{
-    return pclq->g0 + g * (pclq->g1 + g * pclq->g2);
 }
 
 /* the frame's length in lane x */
@@ -87,7 +63,7 @@ static inline QW UnrotateVector(MATRIX4 *pmat, QW vector)
 /* the acceleration the engine gives at the fraction u of the top speed */
 static inline float AccelVehicle(VEHICLE *vehicle, float u)
 {
-    return GLimitLm(&vehicle->lmAccel, GEvaluateClq(&vehicle->clqAccel, GClamp(u, 0.0f, 1.0f)));
+    return GLimitToLm(&vehicle->lmAccel, GEvaluateClq(&vehicle->clqAccel, GLimit(u, 0.0f, 1.0f)));
 }
 
 void AddVehicleGravityAcceleration(VEHICLE *vehicle)
@@ -95,21 +71,21 @@ void AddVehicleGravityAcceleration(VEHICLE *vehicle)
     AddSoGravityAcceleration(vehicle);
     if (3.0f < g_2dded0.t - vehicle->tUprightLast) {
         ROWS3 matUpright;
-        TiltMatUpright__FP7MATRIX3N20(PmatLoWorld(vehicle), 0, &matUpright);
+        TiltMatUpright__FP7MATRIX3N20((MATRIX3Q *)PmatLoWorld(vehicle), 0, &matUpright);
         AccelSoTowardMatSpring__FP2SOP7MATRIX3P3CLQP6VECTORT2f(vehicle, &matUpright, &D_002C2100, g_2a2dd0, 0);
     }
 
     float impulseTotal = 0.0f;
     for (int iwheel = 0; iwheel < vehicle->cwheel; iwheel++) {
         VEHICLEWHEEL *pwheel = &vehicle->awheel[iwheel];
-        XP *pxp = func_001D2DD0(vehicle, pwheel);
+        XP *pxp = PxpFindDeepestWheelContact(vehicle, pwheel);
         if (pxp == 0)
             continue;
         QW pos = pxp->axpd[0].pos;
-        QW up = PmatLoWorld(vehicle)[2];
+        QW up = PmatLoWorld(vehicle)->row[2];
         QW velSelf = VelocityXfAtPos(vehicle->pxfRoot, 0, pos);
         QW velOther = VelocityXfAtPos(pxp->axpd[1].pxf, 0, pos);
-        float uTravel = GClamp(pxp->gScale / (pwheel->lmTravel.gMax - pwheel->lmTravel.gMin), 0.0f, 1.0f);
+        float uTravel = GLimit(pxp->gScale / (pwheel->lmTravel.gMax - pwheel->lmTravel.gMin), 0.0f, 1.0f);
         float force = LaneX(DotProduct(VectorSub(velOther, velSelf), up)) * GEvaluateClq(&g_2c2120, uTravel) * g_2c2110
                       + pxp->gScale * GEvaluateClq(&g_2c2130, uTravel) * g_2c2114;
         if (force < 0.0f)
@@ -137,7 +113,7 @@ void AddVehicleGravityAcceleration(VEHICLE *vehicle)
     float yawLimit = g_2c2144 * vehicle->pphys->field_0xD0 * vehicle->sWheelbase / ((VECTOR *)&vehicle->pphys->momint.row[2])->z;
     VECTORQUAD accAngular;
     accAngular.v.x = accAngular.v.y = 0.0f;
-    accAngular.v.z = GLimitAbs__Fff((vehicle->dradYawGoal - omegaLocal.v.z) / g_2dded0.dt, yawLimit * grip);
+    accAngular.v.z = GLimitAbs((vehicle->dradYawGoal - omegaLocal.v.z) / g_2dded0.dt, yawLimit * grip);
     grip -= __builtin_fabsf(g_2c2148 * accAngular.v.z / yawLimit);
     VECTORQUAD accAngularWorld;
     accAngularWorld.q = RotateVector(&vehicle->pxfAngular->matWorld, accAngular.q);
@@ -164,7 +140,7 @@ void AddVehicleGravityAcceleration(VEHICLE *vehicle)
     VECTORQUAD acc, accWorld, accLimited;
     acc.q = ScaleByReciprocalX(VectorSub(velWanted.q, velLocal.q), FrameTime(&g_2dded0).m_q);
     acc.v.z = 0.0f;
-    acc.v.x = GClamp(acc.v.x, accelMin, accelMax);
+    acc.v.x = GLimit(acc.v.x, accelMin, accelMax);
     accLimited.q = ClampVectorLength(acc.q, grip);
     accWorld.q = ConvertXfVec(vehicle->pxfAngular, 0, accLimited.q);
     AddSoAcceleration(vehicle, accWorld.q);

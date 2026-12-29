@@ -2,10 +2,10 @@
 #include "pzo_hide.h"
 
 struct CHASER;
-void func_0017F6B0(struct CHASER *);
-void Chaser_SetState(struct CHASER *, s32);
+void SoHit_ResetState(struct SOHIT *pso);
+void Chaser_SetState(struct CHASER *chaser, int state);
 
 void Chaser_Reset(struct CHASER *chaser) {
-    func_0017F6B0(chaser);
+    SoHit_ResetState(chaser);
     Chaser_SetState(chaser, 0);
 }

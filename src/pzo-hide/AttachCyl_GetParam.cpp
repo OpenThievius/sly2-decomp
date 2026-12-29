@@ -7,7 +7,8 @@
 #include "jt.h"
 
 extern "C" {
-QW PosLoWorld(void *);
+struct LO;
+s128 PosLoWorld(LO *plo);
 float atan2f(float, float);
 }
 
@@ -15,6 +16,6 @@ float atan2f(float, float);
 extern "C" void AttachCyl_GetParam(ATTACHCYL *attach, JT *pjt, float *param)
 {
     QW pos = *pjt->ppos;
-    QW dpos = VectorSub(pos, PosLoWorld(attach));
+    QW dpos = VectorSub(pos, PosLoWorld((LO *)attach));
     *param = atan2f(LaneYInGeneralRegister(dpos), LaneX(dpos)) * attach->heightOffset;
 }

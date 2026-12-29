@@ -3,4 +3,4 @@
 // listed in config/us/data_files.tsv (link_image.py links it at its address and checks the bytes).
 
 // data-ok: retail's bytes at 0X2C67A4
-unsigned int D_002C67A4[7] = {0, 0, 0, 0, 0, 0, 0};
+unsigned int g_cdCauseLast[7] = {0, 0, 0, 0, 0, 0, 0};

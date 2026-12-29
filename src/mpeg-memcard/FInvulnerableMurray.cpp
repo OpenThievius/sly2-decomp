@@ -2,8 +2,9 @@
 #include "sly2.h"
 #include "murray.h"
 extern "C" int FInvulnerableJt(JT *, int);
-extern "C" int func_00194640(void *, int);
-int FInvulnerableMurray(MURRAY *pmurray, int grftak)
+struct ATTACH;
+extern "C" int func_00194640(ATTACH *, int);
+extern "C" int FInvulnerableMurray(MURRAY *pmurray, int grftak)
 {
     switch (pmurray->state) {
     case MURRAYS_Pipe:
@@ -13,7 +14,7 @@ int FInvulnerableMurray(MURRAY *pmurray, int grftak)
     case MURRAYS_CarryThrow:
         return 1;
     case MURRAYS_Attach:
-        if (func_00194640(pmurray->PvAttach(), grftak) != 0)
+        if (func_00194640((ATTACH *)pmurray->PvAttach(), grftak) != 0)
             return 1;
         break;
     }

@@ -5,9 +5,9 @@
 extern "C" void func_0012CED8();
 extern "C" void func_0012CF20();
 extern "C" void func_0012CF28();
-extern "C" void func_0012CF30();
+extern "C" void GetActDofPositionGoal();
 extern "C" void func_0021C820();
-extern "C" void func_0021C858();
+extern "C" void ActivateActSegNode();
 
 // data-ok: retail's bytes at 0X2DB338
-void *D_002DB338[16] = {0, 0, 0, (void *)func_0021C858, 0, (void *)func_0012CED8, 0, (void *)func_0012CF20, 0, (void *)func_0012CF28, 0, (void *)func_0012CF30, 0, (void *)func_0021C820, 0, 0};
+void *D_002DB338[16] = {0, 0, 0, (void *)ActivateActSegNode, 0, (void *)func_0012CED8, 0, (void *)func_0012CF20, 0, (void *)func_0012CF28, 0, (void *)GetActDofPositionGoal, 0, (void *)func_0021C820, 0, 0};

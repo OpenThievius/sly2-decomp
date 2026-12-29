@@ -2,15 +2,16 @@
 #include "cmpeg.h"
 #include "sdk_api.h"
 extern "C" void snd_PauseAllSoundsInGroup(unsigned int);
-extern "C" void StopStream(void *);
-extern "C" void func_00227788(void *);
+struct SNDSYSTEM;
+extern "C" void StopStream(SNDSYSTEM *stream);
+extern "C" void ResetSubtitle(SUBTITLE *psubtitle);
 extern "C" void snd_StopAllStreams(void);
 extern "C" int snd_FlushSoundCommands(void);
 extern "C" int snd_StreamSafeCheckCDIdle(int);
 extern "C" int snd_GetMasterVolume(int);
-extern "C" char B_003DD040;
-extern "C" char B_004435F0;
-extern CMpeg B_002F66B0;
+extern "C" SNDSYSTEM g_sndsystem;
+extern "C" SUBTITLE g_subtitle;
+extern CMpeg g_mpeg;
 
 /* CMpegAudio::state */
 enum {
@@ -29,8 +30,8 @@ enum {
 void CMpegAudio::Init()
 {
     snd_PauseAllSoundsInGroup(ALL_SOUND_GROUPS);
-    StopStream(&B_003DD040);
-    func_00227788(&B_004435F0);
+    StopStream(&g_sndsystem);
+    ResetSubtitle(&g_subtitle);
     snd_StopAllStreams();
     while (snd_FlushSoundCommands() != 0) {
     }
@@ -43,5 +44,5 @@ void CMpegAudio::Init()
     state = MOVIE_STREAM_HEADER;
     idStream = -1;
     qHeader.Init(sizeof(header), header);
-    qData.Init(AUDIO_RING_BYTES, B_002F66B0.pbBuffer + MOVIE_BUFFER_AUDIO_RING);
+    qData.Init(AUDIO_RING_BYTES, g_mpeg.pbBuffer + MOVIE_BUFFER_AUDIO_RING);
 }

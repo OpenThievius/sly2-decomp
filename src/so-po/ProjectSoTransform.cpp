@@ -7,11 +7,11 @@
 #include "alo_lo_api.h"
 extern "C" {
 void IntegrateCloth(GEOM *, float);
-void func_001F38A8(struct GEOM *pgeom);
-void bevy_physics_driven_22de88(SO *);
+void UpdateGeomShapeWorld(struct GEOM *pgeom);
+void bevy_physics_driven_22de88(ALO *palo);
 void ProjectSoTransform(SO *pso)
 {
-    func_001F3900(pso);
+    CacheSoGeomWorlds(pso);
     for (int index = 0; index < pso->cgeom; index++) {
         GEOM *pgeom = &pso->ageom[index];
         if ((u32)pgeom->grf != 0) IntegrateCloth(pgeom, g_2dded0.dt);
@@ -38,10 +38,10 @@ void ProjectSoTransform(SO *pso)
             pso->Slot70();
         }
     }
-    bevy_physics_driven_22de88(pso);
+    bevy_physics_driven_22de88((ALO *)pso);
     for (int index = 0; index < pso->cgeom; index++) {
         GEOM *pgeom = &pso->ageom[index];
-        if ((pgeom->grf & GEOM_HIDDEN) == 0) func_001F38A8(pgeom);
+        if ((pgeom->grf & GEOM_HIDDEN) == 0) UpdateGeomShapeWorld(pgeom);
     }
 }
 }

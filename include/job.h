@@ -83,7 +83,7 @@ struct TASK {
     /* 0xB4 */ struct ANIMREC *aanim;
     /* 0xB8 */ s32 oidSpawn;        /* EnterTask: when not -1 the task is the world's restart task (NotifyJobTaskState reads it) */
     /* 0xBC */ s32 levelRow;        /* readers: RestartAtTask (level row of the restart), InitTask (-1) */
-    /* 0xC0 */ s32 field_0xC0;      /* readers: RestartAtTask, func_00165280 (a value other than -1 is stored in the save variable "oidPoCurrent"), InitTask (-1) */
+    /* 0xC0 */ s32 field_0xC0;      /* readers: RestartAtTask, ApplySavedTaskStates (a value other than -1 is stored in the save variable "oidPoCurrent"), InitTask (-1) */
     /* 0xC4 */ struct LO *plo;      /* EnterTask: the warp it starts (Warp_Start) after marking its entry */
     /* 0xC8 */ struct SAVEPATH pathEnter;    /* readers: PostLoadTask (with ids in it, cEnter comes from the save) */
     /* 0xD0 */ struct SAVEPATH pathComplete; /* readers: PostLoadTask (the same for cComplete) */
@@ -99,7 +99,7 @@ struct TASK {
     /* 0x104 */ s32 jobDepthMax;    /* reader: VisitTaskInOrder */
 };
 
-/* One animation request of a job's table (0x18 bytes); names from func_00162250, which reads them. */
+/* One animation request of a job's table (0x18 bytes); names from ApplyTaskSmaGoal, which reads them. */
 struct ANIMREC {
     /* 0x00 */ s32 nState;
     /* 0x04 */ s32 oid;

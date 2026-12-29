@@ -12,7 +12,7 @@ void PostStepLoad(STEP *pstep);
 struct SOPROPERTY;
 void SetSoProperties(SO *pso, int cproperty, const SOPROPERTY *aproperty);
 struct JMP;
-void func_001959C0(JMP *pjmp);
+void PostLoadJmp(JMP *pjmp);
 struct ATTACH;
 void LoadAttach(ATTACH *pattach);
 void func_0019F3F0(void *);
@@ -25,15 +25,15 @@ void PostJtLoadPipe(JTPIPEBLEND *ppipe);
 int CploFindSwObjects_thunk(SW *, int, int, void *, int, void **);
 void *AllocateZeroedFrontMemory(ALLOCREQ *);
 void bevy_player_p18_gadget_refill(JT *pjt, int fForce);
-void *PalertEnsure(void *);
+extern "C" struct ALERT *PalertEnsure(struct BASIC *palo);
 void SetSoMass__FP2SOf(void *, float);
 struct LO;
 s128 PosLoWorld(LO *plo);
 MATRIX4 *PmatLoWorld(LO *plo);
 void QueueSwCallback(SW *, void *, PMFARG, int);
 void LoadJtGadgetSlots(JT *);
-extern SW B_003DD490;
-extern SOPROPERTY D_002BC9F0[];
+extern SW g_sw;
+extern SOPROPERTY g_asopropertyJt[];
 extern const PMFCONSTANT D_002A4D10;
 }
 extern "C" void PostJtLoad(JT *self)
@@ -42,15 +42,15 @@ extern "C" void PostJtLoad(JT *self)
     ALLOCREQ request;
     QW matRoot[3];
     PostStepLoad(self);
-    SetSoProperties(self, 0x35, D_002BC9F0);
-    func_001959C0((JMP *)self->PvJmp());
+    SetSoProperties(self, 0x35, g_asopropertyJt);
+    PostLoadJmp((JMP *)self->PvJmp());
     LoadAttach((ATTACH *)self->PvAttach());
     func_0019F3F0(self->PvPart9E0());
     PostJtLoadZap__FP2JT(self->PvZap());
     PostBinocLoad((BINOC *)self->PvBinoc());
     CarryThrow_EnsureBlends((CARRYTHROW *)self->PvCarry());
     PostJtLoadPipe((JTPIPEBLEND *)self->PvPipe());
-    int count = CploFindSwObjects_thunk(&B_003DD490, 0x401, 0x2AB, self, 0x10, found);
+    int count = CploFindSwObjects_thunk(&g_sw, 0x401, 0x2AB, self, 0x10, found);
     if (count != 0) {
         ALLOCREQ *prequest = &request;
         prequest->cb = count * sizeof(JTLOENTRY);
@@ -67,7 +67,7 @@ extern "C" void PostJtLoad(JT *self)
     self->SetPlayable(0);
     self->Slot104();
     LoadJtGadgetSlots(self);
-    bevy_player_p18_gadget_refill(self, B_003DD490.loadreq.grf & 4);
+    bevy_player_p18_gadget_refill(self, g_sw.loadreq.grf & 4);
     self->field_0x1088 = (GADGETSTATE *)PalertEnsure(self);
     SetSoMass__FP2SOf(self, 0.25f);
     if (self->axf->dof == 0) {
@@ -82,12 +82,12 @@ extern "C" void PostJtLoad(JT *self)
         pxf->mat.mat[2][2] = 1.0f;
         pxf->mat.mat[1][1] = 1.0f;
         pxf->mat.mat[0][0] = 1.0f;
-        int serial = B_003DD490.generation + 1;
-        B_003DD490.generation = serial;
+        int serial = g_sw.generation + 1;
+        g_sw.generation = serial;
         self->axf->generation = serial;
         self->UpdateXfWorldHierarchy();
         self->TranslateToPos(position);
         self->Slot30(matRoot);
     }
-    QueueSwCallback(&B_003DD490, self, PMF_ARG(D_002A4D10, D_002A4D10.value), 0);
+    QueueSwCallback(&g_sw, self, PMF_ARG(D_002A4D10, D_002A4D10.value), 0);
 }

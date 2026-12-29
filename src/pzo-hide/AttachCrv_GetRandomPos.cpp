@@ -6,7 +6,7 @@
 #include "crv.h"
 struct CRV;
 extern "C" {
-void GetPathPosFromS(CRV *pcrv, VECTOR *ppos, VECTOR *pnormTangent, float s);
+void GetPathPosFromS(struct CRV *pcrv, QW *ppos, QW *pnormTangent, f32 s);
 float GRandInRange(float gMin, float gMax);
 extern QW g_2a2dc0;
 extern QW g_2a2da0;
@@ -28,7 +28,7 @@ void AttachCrv_GetRandomPos(CRV *pcrv, QW *ppos, QW *pnormal, float s)
     VECTOR pos;
     VECTOR tangent;
     float sNear = SRandNearCrv(pcrv, s, g_2be8b8);
-    GetPathPosFromS(pcrv, &pos, &tangent, sNear);
+    GetPathPosFromS(pcrv, (QW *)&pos, (QW *)&tangent, sNear);
     QW side = NormalizeOr(CrossProduct(*(QW *)&tangent, g_2a2dc0), g_2a2da0);
     QW posCurve = *(QW *)&pos;
     VectorHolder radius = VectorHolderFromFloat(GRandInRange(0.0f, g_2be8bc));

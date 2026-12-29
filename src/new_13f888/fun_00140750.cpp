@@ -2,6 +2,7 @@
 #include "sly2.h"
 #include "jt.h"
 #include "clock.h"
+#include "gmath.h"
 extern "C" {
 extern CLOCK g_2dded0;
 extern const float D_002BCC6C;
@@ -11,16 +12,9 @@ extern const float D_002BCC78;
 int func_001409E8(JT *);
 struct LO;
 s128 PosLoWorld(LO *plo);
-void PhitfxSpawn_156548(void *parms, QW pos, void *owner, void **out);
-}
-
-static inline float GClamp(float g, float lo, float hi)
-{
-    if (g < lo)
-        return lo;
-    if (hi < g)
-        return hi;
-    return g;
+struct HITFXDEF;
+struct HITFX;
+void PhitfxSpawn_156548(HITFXDEF *pdef, QW pos, LO *ploTarget, HITFX **pphitfx);
 }
 
 extern "C" void func_00140750(JT *jt)
@@ -58,17 +52,17 @@ extern "C" void func_00140750(JT *jt)
             break;
         case 1: {
             float dt = g_2dded0.dt;
-            jt->field_0x10D0 = GClamp(jt->field_0x10D0 + D_002BCC74 * dt, 0.0f, 1.0f);
+            jt->field_0x10D0 = GLimit(jt->field_0x10D0 + D_002BCC74 * dt, 0.0f, 1.0f);
             break;
         }
         case 2:
         case -1: {
             float dt = g_2dded0.dt;
-            jt->field_0x10D0 = GClamp(jt->field_0x10D0 + D_002BCC78 * dt, 0.0f, 1.0f);
+            jt->field_0x10D0 = GLimit(jt->field_0x10D0 + D_002BCC78 * dt, 0.0f, 1.0f);
             break;
         }
         }
         if (jt->field_0x10D0 == 1.0f)
-            PhitfxSpawn_156548(jt->hitfxParms, PosLoWorld(jt), jt, 0);
+            PhitfxSpawn_156548((HITFXDEF *)jt->hitfxParms, PosLoWorld(jt), jt, 0);
     }
 }

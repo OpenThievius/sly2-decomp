@@ -2,13 +2,14 @@
 #include "sly2.h"
 #include "alo.h"
 #include "sma.h"
-extern "C" int func_001FD0C0(void *pmgr, unsigned index);
-extern "C" SM *PloFindSwObject_thunk(void *, int, int, void *);
+struct SW;
+extern "C" int OidFromSmKind(void *pmgr, unsigned index);
+extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
 extern "C" void RetractSma(SMA *);
-extern "C" char B_003DD490;
-extern "C" char B_003DD040;
+extern "C" SW g_sw;
+extern "C" char g_sndsystem;
 
-extern "C" void ReleaseAloSmKinds(ALO *alo, unsigned grf)
+extern "C" void ReleaseAloSmKinds(ALO *alo, unsigned grf, int fPose)
 {
     int *refs = alo->arefSmKind;
     for (int kind = 0; kind < 6; kind++) {
@@ -23,8 +24,8 @@ extern "C" void ReleaseAloSmKinds(ALO *alo, unsigned grf)
             continue;
         if (--refs[kind] > 0)
             continue;
-        int oid = func_001FD0C0(&B_003DD040, kind);
-        SM *sm = PloFindSwObject_thunk(&B_003DD490, 4, oid, alo);
+        int oid = OidFromSmKind(&g_sndsystem, kind);
+        SM *sm = (SM *)PloFindSwObject_thunk(&g_sw, 4, oid, alo);
         if (sm == 0)
             continue;
         SMA *sma = PsmaFindSm__FP2SMP3ALO(sm, alo);

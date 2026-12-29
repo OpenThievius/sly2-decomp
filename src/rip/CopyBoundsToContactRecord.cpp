@@ -3,11 +3,11 @@
 #include "sly2.h"
 #include "rip.h"
 #include "oxa.h"
-extern SW B_003DD490;
+extern SW g_sw;
 
 extern "C" {
 struct SO;
-void func_001F4BA8(SO *pso);
+void UnqueueSoOxaRecalc(SO *pso);
 }
 
 /* Copies the owner's bounds into its contact record and marks the world's axis lists out of order. */
@@ -17,6 +17,6 @@ extern "C" void CopyBoundsToContactRecord(RIPG *owner)
     *(QW *)owner->poxa->aMax = owner->boundsMax;
     owner->poxa->posCenter = owner->boundsCenter;
     owner->poxa->sRadius = owner->boundsRadius;
-    B_003DD490.fAaoxDirty = 1;
-    func_001F4BA8(owner);
+    g_sw.fAaoxDirty = 1;
+    UnqueueSoOxaRecalc(owner);
 }

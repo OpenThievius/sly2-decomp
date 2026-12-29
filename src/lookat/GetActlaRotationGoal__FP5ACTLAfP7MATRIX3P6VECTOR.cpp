@@ -6,32 +6,18 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "util_splice_bif_api.h"
+#include "lm.h"
+#include "clq.h"
 extern "C" {
-extern SW B_003DD490;
+extern SW g_sw;
 extern QW g_2a2dd0;
-extern const float D_002A45A8;
+extern const float g_sActlaDistanceNoTarget;
 LO *PloFindSwObject_thunk(SW *, int, int, LO *);
-LO *func_001C4AF8(SW *, QW);
+LO *PpoNearestPlayableSw(SW *, QW);
 struct LO;
 s128 PosLoWorld(LO *plo);
 QW ConvertXfVec(XF *, XF *, QW);
 void ResortXfActList(ALO *, XF *);
-}
-
-static inline float GEvaluateClq(CLQ *pclq, float g)
-{
-    return pclq->g0 + g * (pclq->g1 + g * pclq->g2);
-}
-
-static inline float GLimitLm(LM *plm, float g)
-{
-    float lo = plm->gMin;
-    float hi = plm->gMax;
-    if (g < lo)
-        return lo;
-    if (hi < g)
-        return hi;
-    return g;
 }
 
 // The goal of a look-at act: toward its target while that is within sLookat, else its rest position.
@@ -41,20 +27,20 @@ extern "C" void GetActlaRotationGoal__FP5ACTLAfP7MATRIX3P6VECTOR(ACT2 *pactla)
     VECTOR velGoal;
     QW relative;
     if (pactla->ploTarget == 0 && pactla->oidTarget != -1)
-        pactla->ploTarget = PloFindSwObject_thunk(&B_003DD490, 0x104, pactla->oidTarget, (LO *)pactla->act.palo);
+        pactla->ploTarget = PloFindSwObject_thunk(&g_sw, 0x104, pactla->oidTarget, (LO *)pactla->act.palo);
     /* the point looked at: the act's own place until a target is found */
     QW pos = pactla->act.pxf->matWorld.row[3];
     QW origin = pos;
     LO *plo = pactla->ploTarget;
     if (plo == 0)
-        plo = func_001C4AF8(&B_003DD490, pos);
+        plo = PpoNearestPlayableSw(&g_sw, pos);
     float distance;
     if (plo != 0) {
         pos = PosLoWorld(plo);
         relative = VectorSub(pos, origin);
         distance = LaneX(SqrtX(DotProduct(relative, relative)));
     } else {
-        distance = D_002A45A8;
+        distance = g_sActlaDistanceNoTarget;
     }
     int priority = pactla->sLookat < distance ? pactla->priorityRest : pactla->priorityLookat;
     if (priority != pactla->act.priority) {
@@ -73,8 +59,8 @@ extern "C" void GetActlaRotationGoal__FP5ACTLAfP7MATRIX3P6VECTOR(ACT2 *pactla)
     } else {
         float pan, tilt;
         GetVectorAngles(ConvertXfVec(0, pactla->act.pxf->pxfParent, relative), &pan, &tilt);
-        pan = GLimitLm(&pactla->lmPan, GEvaluateClq(&pactla->clqPan, pan));
-        tilt = GLimitLm(&pactla->lmTilt, GEvaluateClq(&pactla->clqTilt, tilt));
+        pan = GLimitToLm(&pactla->lmPan, GEvaluateClq(&pactla->clqPan, pan));
+        tilt = GLimitToLm(&pactla->lmTilt, GEvaluateClq(&pactla->clqTilt, tilt));
         posGoal.x = 0.0f;
         posGoal.y = -tilt;
         posGoal.z = pan;

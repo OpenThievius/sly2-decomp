@@ -2,28 +2,29 @@
 #include "amb.h"
 #include "sndsystem.h"
 #include "sndplay.h"
+struct SW;
 /* a sound of kind 2 is a looping voice that reports back through OnAmbVoiceStarted */
 extern "C" {
-s32 *func_001FD028(SNDSYSTEM *, s32 sfxid);
-s32 func_001FD070(SNDSYSTEM *psnd, s32 *pbank);
+s32 *PsndbankFromImap(SNDSYSTEM *, s32 sfxid);
+s32 IsndbankFromPsndbank(SNDSYSTEM *psnd, s32 *pbank);
 void *memset(void *, int, unsigned);
 void func_00232320(SNDPLAY *, void (*)(int, AMB *), AMB *);
 void func_002322F0(SNDPLAY *);
 void SetAmbGrf(AMB *, int, int);
-void *PpoSwFocusBase(void *);
+PO *PpoSwFocusBase(SW *psw);
 void func_001FEED0(SNDSYSTEM *);
 void OnAmbVoiceStarted(int, AMB *);
-extern SNDSYSTEM B_003DD040;
-extern u8 B_003DD490[];
+extern SNDSYSTEM g_sndsystem;
+extern SW g_sw;
 extern void *g_2f7900;
 extern void *g_2dd5bc;
 extern void *g_2e1e40;
 }
 
-void StartAmb(AMB *pamb)
+extern "C" void StartAmb(AMB *pamb)
 {
-    s32 *pkind = func_001FD028(&B_003DD040, pamb->sfxid);
-    if (pkind == 0 || B_003DD040.bank == 0) {
+    s32 *pkind = PsndbankFromImap(&g_sndsystem, pamb->sfxid);
+    if (pkind == 0 || g_sndsystem.bank == 0) {
         SetAmbGrf(pamb, AMB_GRF_ALL, 0);
         return;
     }
@@ -34,8 +35,8 @@ void StartAmb(AMB *pamb)
     SNDPLAY play;
     memset(&play, 0, sizeof(play));
     play.grf = 3;
-    play.hBank = B_003DD040.bank;
-    play.isndrec = func_001FD070(&B_003DD040, pkind);
+    play.hBank = g_sndsystem.bank;
+    play.isndrec = IsndbankFromPsndbank(&g_sndsystem, pkind);
     if (pamb->grf & AMB_GRF_VOLUME) {
         play.grf |= 4;
         play.vol = (int)(pamb->volAudible * AMB_VOLUME_STEPS);
@@ -62,7 +63,7 @@ void StartAmb(AMB *pamb)
         case 0x73: speaker = g_2dd5bc; break;
         case 0x15: speaker = g_2f7900; break;
         }
-        if (speaker == PpoSwFocusBase(B_003DD490))
-            func_001FEED0(&B_003DD040);
+        if (speaker == PpoSwFocusBase(&g_sw))
+            func_001FEED0(&g_sndsystem);
     }
 }

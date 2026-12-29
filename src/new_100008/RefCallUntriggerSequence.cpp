@@ -3,15 +3,16 @@
 #include "refsplice.h"
 
 struct BASIC;
-extern "C" void AddSeqRecordUntriggerSequence(BASIC *, int);
+struct JSG;
+extern "C" void AddSeqRecordUntriggerSequence(JSG *jsg, int oidSequence);
 
-CRef RefCallUntriggerSequence(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallUntriggerSequence(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {6};
     int oid;
     RefSetArgsFromSplice(1, args, aotyp, &oid);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddSeqRecordUntriggerSequence(object, oid);
+    AddSeqRecordUntriggerSequence((JSG *)object, oid);
     return ref;
 }

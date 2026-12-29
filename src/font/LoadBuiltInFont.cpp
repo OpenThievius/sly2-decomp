@@ -4,17 +4,19 @@
 #include "fontf.h"
 #include "gifs.h"
 #include "shd_api.h"
+#include "types.h"
+struct ZPR;
 extern "C" void RegisterFont(struct CFONT *font);
-extern "C" int AllocZpr(void *, int);
-extern "C" void AllocStatic__4DMASiP2QW(GIFS *, int, void *);
-extern "C" void DetachPacketBuffer(GIFS *, int *, void **);
+extern "C" int AllocZpr(ZPR *zpr, int count);
+extern "C" void AllocStatic__4DMASiP2QW(DMAS *dmas, s32 quadwordCount, QW *memory);
+extern "C" void DetachPacketBuffer(DMAS *dmas, u32 *quadwordCount, QW **quadwords);
 extern "C" void BuildClutTex2__FP4CLUTi(CLUT *, int);
 
 #define UPLOAD_PACKET_QUADWORDS 6 // what CFONT::packetBmp and packetClut hold
 
 // Loads a built-in font from its descriptor: the metrics and the glyph table, then the packets that upload its bitmap and
 // its palette to the video memory it allocates for them.
-extern "C" void LoadBuiltInFont(CFONT *font, const FONTD *descriptor, void *videoMemory)
+extern "C" void LoadBuiltInFont(CFONT *font, const FONTD *descriptor, ZPR *videoMemory)
 {
     const FONTF *metrics = descriptor->pfontf;
     font->fontk = metrics->fontk;
@@ -32,18 +34,18 @@ extern "C" void LoadBuiltInFont(CFONT *font, const FONTD *descriptor, void *vide
     int block = AllocZpr(videoMemory, bitmap->iblock);
     BuildBmpTex0__FP3BMPi(bitmap, block);
     font->tex0 = bitmap->tex0;
-    AllocStatic__4DMASiP2QW(&gifs, UPLOAD_PACKET_QUADWORDS, font->packetBmp);
+    AllocStatic__4DMASiP2QW(&gifs, UPLOAD_PACKET_QUADWORDS, (QW *)font->packetBmp);
     BuildBmpGifs__FP3BMPiP4GIFS(bitmap, block, &gifs);
-    DetachPacketBuffer(&gifs, &font->cbBmp, &font->pqwBmp);
+    DetachPacketBuffer(&gifs, (u32 *)&font->cbBmp, (QW **)&font->pqwBmp);
     font->cbBmp2 = bitmap->cqw;
     font->pqwBmp2 = bitmap->pvPixels;
     if (palette != 0) {
         block = AllocZpr(videoMemory, palette->iblock);
         BuildClutTex2__FP4CLUTi(palette, block);
         font->tex0 |= palette->tex2;
-        AllocStatic__4DMASiP2QW(&gifs, UPLOAD_PACKET_QUADWORDS, font->packetClut);
+        AllocStatic__4DMASiP2QW(&gifs, UPLOAD_PACKET_QUADWORDS, (QW *)font->packetClut);
         BuildClutGifs__FP4CLUTiP4GIFS(palette, block, &gifs);
-        DetachPacketBuffer(&gifs, &font->cbClut, &font->pqwClut);
+        DetachPacketBuffer(&gifs, (u32 *)&font->cbClut, (QW **)&font->pqwClut);
         font->cbClut2 = palette->cb2;
         font->pqwClut2 = palette->pqw2;
     }

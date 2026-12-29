@@ -2,21 +2,22 @@
 #include "types.h"
 #include "rip.h"
 #include "sw.h"
+#include "slotheaps.h"
 void AddRipRef(RIP *);
+extern "C" void AppendDlEntry(DL *pdl, void *pv);
 extern "C" {
-RIPG *PripgNew(void *, int);
-char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
+RIPG *PripgNew(SW *sw, int kind);
 RIP *ConstructEffectOfKind(void *, int);
 struct DL;
-void AppendDlEntry(DL *pdl, void *pv);
-extern char B_003DD490[];
+struct SW;
+extern SW g_sw;
 }
 
 /* Makes an effect of a kind and adds it to an owner, the world's shared one when none is given; 0 when there is no room. */
-RIP *CreateEffect(SW *world, int kind, RIPG *owner)
+extern "C" RIP *CreateEffect(SW *world, int kind, RIPG *owner)
 {
     if (owner == 0) {
-        owner = PripgNew(B_003DD490, 0);
+        owner = PripgNew(&g_sw, 0);
         if (owner == 0)
             return 0;
     }

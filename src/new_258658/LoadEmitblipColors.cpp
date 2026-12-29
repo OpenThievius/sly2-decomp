@@ -30,7 +30,7 @@ void LoadEmitblipColors(EMITTER *emitter, Bis *bis)
         *table = crgba;
         for (int index = 0; index < count; index++) {
             u.rgba = ReadBufferedU32((BufferedStream *)bis);
-            FilterColorRgba8_1ed278((RGBA *)&u.rgba);
+            FilterColorRgba8_1ed278(&u.raw);
             if (index < *table)
                 ((RGBA *)(table + 1))[index] = u.raw;
         }

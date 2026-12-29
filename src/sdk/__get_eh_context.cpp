@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "types.h"
 extern "C" {
-extern void *(*D_002C60BC)();
+extern void *(*g_pfnGetEhContext)();
 void *__get_eh_context(void) {
-    return D_002C60BC();
+    return g_pfnGetEhContext();
 }
 }

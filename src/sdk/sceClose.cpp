@@ -16,25 +16,25 @@ int DeleteSema(int semaphore);
 int WaitSema(int semaphore);
 int func_002375E0(void *client, int rpcNumber, int mode, void *sendBuffer, int sendSize, void *receiveBuffer, int receiveSize,
                   void *endFunction, void *endParameter, int noRetry);
-struct FILESLOT *func_002376D0(unsigned int index);
-extern CloseRequest B_0044A680;
-extern FILESLOT B_0044BB80[32];
-extern int B_0044B2C0[];
-extern u8 B_0044BD80[];
-extern int D_002C4A7C;
+struct FILESLOT *get_iob(unsigned int index);
+extern CloseRequest g_abFsRequest;
+extern FILESLOT g_afileslot[32];
+extern int g_abFsReply[];
+extern u8 g_clientdataFs[];
+extern int g_fSceFsInitialized;
 
 int sceClose(int fd) {
     SEMAPARAM param;
     int result;
-    CloseRequest *request = &B_0044A680;
-    FILESLOT *slot = func_002376D0(fd);
-    func_00237B50(1);
-    if (D_002C4A7C == 0 || slot == 0 || slot->state == 0) {
+    CloseRequest *request = &g_abFsRequest;
+    FILESLOT *slot = get_iob(fd);
+    _sceFsWaitS(1);
+    if (g_fSceFsInitialized == 0 || slot == 0 || slot->state == 0) {
         func_00237B80();
         return -9;
     }
     request->descriptor = slot->descriptor;
-    request->slotIndex = slot - B_0044BB80;
+    request->slotIndex = slot - g_afileslot;
     param.maxCount = 1;
     param.option = "SceStdioCloseSema";
     param.initCount = 0;
@@ -42,13 +42,13 @@ int sceClose(int fd) {
     request->semaphore = semaphore;
     request->result = &result;
     request->resultSize = 4;
-    if (func_002375E0(B_0044BD80, 1, 0, &B_0044A680, 0x14, B_0044B2C0, 4, 0, 0, 0) < 0) {
+    if (func_002375E0(g_clientdataFs, 1, 0, &g_abFsRequest, 0x14, g_abFsReply, 4, 0, 0, 0) < 0) {
         DeleteSema(semaphore);
         func_00237B80();
         return -0xB;
     }
     slot->state = 0;
-    int accepted = *(int *)((u32)B_0044B2C0 | 0x20000000);
+    int accepted = *(int *)((u32)g_abFsReply | 0x20000000);
     func_00237B80();
     if (accepted == 0) {
         DeleteSema(semaphore);

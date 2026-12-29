@@ -25,30 +25,16 @@ struct LO;
 QW ConvertAloPos(LO *from, LO *to, QW position);
 float atan2f(float, float);
 struct Arg0_175820;
-int func_00175820(Arg0_175820 *pfilter, GEOM *pgeom);
+int FSenseOccluder(Arg0_175820 *pfilter, GEOM *pgeom);
 void bevy_camera_follow_push_out(void *, QW, QW, void *, void *, int *, int *);
 SO *PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(int grf, QW start, QW end, int cpso, SO **apso, LSG *plsg);
-void func_0020AB68(void *, void *, void *, QW);
+void SetGuardAimState(void *, void *, void *, QW);
 void SetAlertState(ALERT *palert, int nState);
-extern SW B_003DD490;
+extern SW g_sw;
 extern CLQ D_FLT_002BE600;
 extern LM g_2bbb60;
 }
 int FCheckLm(LM *, float);
-static inline float GEvaluateClq(CLQ *pclq, float g)
-{
-    return pclq->g0 + g * (pclq->g1 + g * pclq->g2);
-}
-static inline float GLimitLm(LM *plm, float g)
-{
-    float gMin = plm->gMin;
-    float gMax = plm->gMax;
-    if (g < gMin)
-        return gMin;
-    if (gMax < g)
-        return gMax;
-    return g;
-}
 extern "C" NOTICE *PsenseFindNotice(STEPGUARD *pguard, PO *ptarget, void *pknowledge)
 {
     if (pguard->paimstate != 0)
@@ -95,7 +81,7 @@ extern "C" NOTICE *PsenseFindNotice(STEPGUARD *pguard, PO *ptarget, void *pknowl
             continue;
         QW posLocal = ConvertAloPos(0, pguard, posTarget);
         float angle = __builtin_fabsf(atan2f(LaneYInGeneralRegister(posLocal), LaneX(posLocal)));
-        float scale = GLimitLm(&g_2bbb60, GEvaluateClq(&D_FLT_002BE600, sDistance));
+        float scale = GLimitToLm(&g_2bbb60, GEvaluateClq(&D_FLT_002BE600, sDistance));
         if (pnotice->radMax < scale * angle)
             continue;
         void *parg;
@@ -108,7 +94,7 @@ extern "C" NOTICE *PsenseFindNotice(STEPGUARD *pguard, PO *ptarget, void *pknowl
             CStackFrame_Construct(&frame);
             posFrom.q = posGuard;
             posTo.q = posTarget;
-            bevy_camera_follow_push_out(&B_003DD490, posGuard, posTarget, (void *)func_00175820, pnotice, &count, &list);
+            bevy_camera_follow_push_out(&g_sw, posGuard, posTarget, (void *)FSenseOccluder, pnotice, &count, &list);
             void *phit = PsoHitTestLineObjects__FiP6VECTORT1iPP2SOP3LSG(0, posFrom.q, posTo.q, count, (SO **)list, &lsg);
             if (phit) {
                 int fBlocked = LaneX(SqrtX(SquaredLength(VectorSub(posFrom.q, lsg.apos[0])))) < pnotice->sHitMin;
@@ -129,7 +115,7 @@ extern "C" NOTICE *PsenseFindNotice(STEPGUARD *pguard, PO *ptarget, void *pknowl
             }
             if (pnotice->fAlert != 0) {
                 void *ppose = ptarget->Slot32(mat);
-                func_0020AB68(pguard, pnotice, ppose, mat[3]);
+                SetGuardAimState(pguard, pnotice, ppose, mat[3]);
                 pnotice = 0;
                 if (pknowledge)
                     SetAlertState((ALERT *)pknowledge, 3);

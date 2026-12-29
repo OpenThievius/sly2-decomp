@@ -11,6 +11,6 @@ extern "C" CRef func_00103CA0(STEPGUARD *guard, int count, CRef *args)
     RefSetArgsFromSplice(1, args, aotyp, &oid);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_001F17B0(guard, oid);
+    QueueGuardAction(guard, oid);
     return ref;
 }

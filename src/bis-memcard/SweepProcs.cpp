@@ -1,28 +1,27 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "slotheaps.h"
 #include "splicesizes.h"
 #include "types.h"
 #include "gcnode.h"
 #include "sw.h"
 typedef GCNODE<PROC_SIZE> PROCNODE;
 extern "C" {
-extern PROCNODE *B_002DD2B0;
-extern PROCNODE *B_002DD2B8;
-extern PROCNODE *B_00452110[];
-extern SLOTHEAP B_00452120;
+extern PROCNODE *g_pprocFirst;
+extern PROCNODE *g_pprocMark;
+extern PROCNODE *g_apchunkProc[];
 extern unsigned g_2dd598[];
 void UnlinkProcNode(PROCNODE *);
-void FreeSlotheapPv(SLOTHEAP *, void *);
 }
 
 static inline PROCNODE *ProcNodeFromLink(unsigned index, unsigned pool) {
     if (index == 0 && pool == 0)
         return 0;
-    return B_00452110[pool] + index;
+    return g_apchunkProc[pool] + index;
 }
 
 extern "C" void SweepProcs(void) {
     PROCNODE *pnode;
-    for (pnode = B_002DD2B0; pnode != B_002DD2B8;) {
+    for (pnode = g_pprocFirst; pnode != g_pprocMark;) {
         if (pnode->links.gen != g_2dd598[0])
             pnode->links.gen = g_2dd598[0];
         PROCNODE *pnodeNext = ProcNodeFromLink(pnode->links.nextIndex, pnode->links.nextChunk);
@@ -34,7 +33,7 @@ extern "C" void SweepProcs(void) {
         pnode = pnodeNext;
         if (pnodeDead->links.gen != g_2dd598[0]) {
             UnlinkProcNode(pnodeDead);
-            FreeSlotheapPv(&B_00452120, pnodeDead);
+            FreeSlotheapPv(&g_slotheapProc, pnodeDead);
         }
     }
 }

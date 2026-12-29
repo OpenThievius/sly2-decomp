@@ -3,10 +3,11 @@
 #include "refsplice.h"
 
 struct BASIC;
-extern "C" void AddSeqRecordSetEyes(BASIC *, float, int, int);
+struct JSG;
+extern "C" void AddSeqRecordSetEyes(JSG *jsg, int oidAlo, int oidEyes, float u);
 extern "C" const ARGTYPES<3> RO_002A3DB0;
 
-CRef RefCallSetEyes(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallSetEyes(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<3> aotyp = RO_002A3DB0;
     int arg0;
@@ -15,6 +16,6 @@ CRef RefCallSetEyes(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(3, args, &aotyp, &arg0, &arg1, &arg2);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    AddSeqRecordSetEyes(object, arg2, arg0, arg1);
+    AddSeqRecordSetEyes((JSG *)object, arg0, arg1, arg2);
     return ref;
 }

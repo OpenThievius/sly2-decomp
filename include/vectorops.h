@@ -122,6 +122,18 @@ static inline VectorHolder UnitHolderOr(QW vector, QW fallback)
     return HolderOf(ScaleByReciprocalX(vector, length));
 }
 
+/* the unit vector along `vector`, with no guard against a zero length */
+static inline QW Normalize(QW vector)
+{
+    return ScaleByReciprocalX(vector, SqrtX(DotProduct(vector, vector)));
+}
+
+/* a point through a matrix */
+static inline QW TransformPointByMatrix(QW point, const MATRIX4 &matrix)
+{
+    return TransformPoint(point, matrix.row[0], matrix.row[1], matrix.row[2], matrix.row[3]);
+}
+
 /* a vector in memory, 16-byte aligned: its lanes by index, or whole, moved to and from a vector register */
 struct VECTORMEM {
     float ag[4];

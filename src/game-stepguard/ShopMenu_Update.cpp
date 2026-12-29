@@ -8,25 +8,25 @@
 struct AMB;
 struct LO;
 
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
 int FJoyButtonPressed(JOY *, int);
 void Menu_SetDialog(MENU *, int, int);
 void Menu_Update(MENU *);
 void Menu_UpdateStick(MENU *);
 AMB *NewEmitter(int);
-void SetEmitterUnpositioned(AMB *, LO *);
 void SetGadgetAcquired(int, int);
 void SetGameCoins(void *, int);
 void ShopMenu_SetPage(SHOPMENU *, int);
 void ShopMenu_UpdateBlot(SHOPMENU *);
 void func_0019F0A8(void *);
-CRef func_001D8A38(const char *first, ...);
-CRef func_001D8B20(const CRef &, const char *, const char *, char *, int);
+CRef GetSaveValueByName(const char *first, ...);
+extern "C" CRef SetSaveValueByName(const CRef &value, const char *first, ...);
 int sprintf(char *, const char *, ...);
-extern JOBMGR B_002DEB30;
-extern SW B_003DD490;
-extern GADGETDEF D_002BCD00[];
-extern LOOTROW D_002C3288[];
+extern JOBMGR g_jobmgr;
+extern SW g_sw;
+extern GADGETDEF g_agadgetdef[];
+extern LOOTROW g_alootrow[];
 extern const char RO_002A79A0[];
 extern const char RO_002A79D0[];
 extern const char RO_002A79D8[];
@@ -49,15 +49,15 @@ void ShopMenu_Update(SHOPMENU *menu)
             if (gadget == -1) {
                 SetEmitterUnpositioned(NewEmitter(MENUSFX_Refuse), 0);
             } else {
-                int price = D_002BCD00[gadget].price;
-                int coins = GetGameCoins(&B_002DEB30);
+                int price = g_agadgetdef[gadget].price;
+                int coins = GetGameCoins(&g_jobmgr);
                 if (menu->dialogKind == MENUDIALOG_Question) {
                     Menu_SetDialog(menu, MENUDIALOG_None, -1);
-                    SetGameCoins(&B_002DEB30, coins - price);
+                    SetGameCoins(&g_jobmgr, coins - price);
                     SetGadgetAcquired(menu->idGadget, 1);
                     ShopMenu_BuildList(menu);
                     SetEmitterUnpositioned(NewEmitter(MENUSFX_Buy), 0);
-                    func_0019F0A8(&B_003DD490);
+                    func_0019F0A8(&g_sw);
                 } else if (coins >= price) {
                     Menu_SetDialog(menu, MENUDIALOG_Question, 0x34);
                 } else {
@@ -76,10 +76,10 @@ void ShopMenu_Update(SHOPMENU *menu)
                 char name[0x20];
                 ref.m_tagk = TAGK_Nil;
                 sprintf(name, RO_002A79A0, loot);
-                ref = func_001D8A38(RO_002A79D0, RO_002A79D8, name, 0);
+                ref = GetSaveValueByName(RO_002A79D0, RO_002A79D8, name, 0);
                 if (ref.m_tag.m_n > 0) {
-                    func_001D8B20(CRef(ref.m_tag.m_n - 1, TAGK_S32), RO_002A79D0, RO_002A79D8, name, 0);
-                    SetGameCoins(&B_002DEB30, GetGameCoins(&B_002DEB30) + D_002C3288[menu->idLoot].price);
+                    SetSaveValueByName(CRef(ref.m_tag.m_n - 1, TAGK_S32), RO_002A79D0, RO_002A79D8, name, 0);
+                    SetGameCoins(&g_jobmgr, GetGameCoins(&g_jobmgr) + g_alootrow[menu->idLoot].price);
                     ShopMenu_BuildList(menu);
                     SetEmitterUnpositioned(NewEmitter(MENUSFX_Buy), 0);
                 }

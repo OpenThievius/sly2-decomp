@@ -24,8 +24,8 @@ struct VIFS : DMAS {
     /* 0x1C */ unsigned mask;    /* AddVifStmask stores it, VIFS_AddUnpackCommand tests it for the unpack command's m bit (0x10000000), ctor clears it */
     /* 0x20 */ s32 field_0x20;
     VIFS();
-    virtual void EndPrim(int eop); /* DMAS's, redeclared and never defined: its absence keeps g++ 2.95 from emitting a vtable of VIFS's own with the
-                                      constructor; retail shares DMAS's (0x2CE488, _vt$4VIFS in symbol_addrs.txt) */
+    virtual void EndPrim(int eop); /* DMAS's, redeclared and never defined, so that VIFS gets no vtable of its own: it shares
+                                      DMAS's (0x2CE488, _vt$4VIFS in symbol_addrs.txt) */
     void Align(int align);
     void AddVifBaseOffset(int base, int offset);
     void AddVifMscal(void *program);

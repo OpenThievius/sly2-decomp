@@ -3,10 +3,11 @@
 #include "sly2.h"
 #include "pzo_hide.h"
 #include "wkr.h"
+#include "expl.h"
 extern "C" {
 float GRandInRange(float, float);
 void Swarm_SetRiderState(SWARM *, SWARMRIDER *, int);
-void SendTwoVectorMessage(void *, unsigned, void *, QW, QW, float, float);
+void SendTwoVectorMessage(EXPL *target, unsigned given, ALO *reference, QW direction, QW pos, float scale, float percent);
 extern QW g_2a2dc0;
 extern QW g_2a2dd0;
 extern float D_FLT_002BE8A8;
@@ -28,7 +29,7 @@ extern "C" int Swarm_FTakeHit(SWARM *pswarm, WKR *pwkr)
         Swarm_SetRiderState(pswarm, prider, SWARMRIDERSTATE_Hit);
     } else {
         if (pswarm->pexpl)
-            SendTwoVectorMessage(pswarm->pexpl, 4, 0, g_2a2dd0, prider->pos, 0.0f, 0.0f);
+            SendTwoVectorMessage((EXPL *)pswarm->pexpl, 4, 0, g_2a2dd0, prider->pos, 0.0f, 0.0f);
         Swarm_SetRiderState(pswarm, prider, SWARMRIDERSTATE_Dead);
     }
     return 1;

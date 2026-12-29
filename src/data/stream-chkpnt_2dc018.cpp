@@ -8,9 +8,9 @@ extern "C" void OnLoAdd__FP2LO();
 extern "C" void PostLoMessage();
 extern "C" void PostScriptMessage();
 extern "C" void UpdateSw();
-extern "C" void func_00113A20();
+extern "C" void PclassinfoSw();
 extern "C" void func_00132B08();
-extern "C" void func_001CDA80();
+extern "C" void RenderSw();
 
 // data-ok: retail's bytes at 0X2DC018
-void *D_002DC018[22] = {0, 0, 0, (void *)OnLoAdd__FP2LO, 0, (void *)func_00132B08, 0, (void *)PostScriptMessage, 0, (void *)PostLoMessage, 0, (void *)HandleLoMessage, 0, (void *)func_00113A20, 0, (void *)UpdateSw, 0, (void *)func_001CDA80, 0, (void *)FlushRenderRecords, 0, 0};
+void *g_vtableSw[22] = {0, 0, 0, (void *)OnLoAdd__FP2LO, 0, (void *)func_00132B08, 0, (void *)PostScriptMessage, 0, (void *)PostLoMessage, 0, (void *)HandleLoMessage, 0, (void *)PclassinfoSw, 0, (void *)UpdateSw, 0, (void *)RenderSw, 0, (void *)FlushRenderRecords, 0, 0};

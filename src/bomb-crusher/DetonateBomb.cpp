@@ -15,11 +15,11 @@ struct BOMBWKR : WKR { QW speed; };
 /* what DetonateBomb reads of a class-0x70 attacker: the word at 0x14 leads to the object the hit effect is credited to */
 struct OWNERLINK { u8 unknown_0x0[0x14]; void **ppv; };
 extern "C" {
-int FIsBasicDerivedFrom(void *, int);
+int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 HITFX *PhitfxSpawn(int, QW, void *);
 struct LO;
 s128 PosLoWorld(LO *plo);
-extern SW B_003DD490;
+extern SW g_sw;
 extern int D_002BC9E0;
 extern QW g_2a2dc0;
 extern float RO_002A4B1C;
@@ -69,13 +69,13 @@ void DetonateBomb(BOMB *self) {
         if (self->field_0x1E0 != 0) {
             void *pvAttacker = self->pbombOwner;
             void *pvSource = self;
-            if (pvAttacker != (void *)self && FIsBasicDerivedFrom(pvAttacker, 0x70) != 0) {
+            if (pvAttacker != (void *)self && FIsBasicDerivedFrom((BASIC *)pvAttacker, 0x70) != 0) {
                 void **ppv = ((OWNERLINK *)pvAttacker)->ppv;
                 if (ppv != 0) {
                     pvSource = (*ppv == pvAttacker) ? (void *)self : *ppv;
                 }
             }
-            PhitfxSpawn(B_003DD490.field_0x402C, PosLoWorld(self), pvSource)->level = 1;
+            PhitfxSpawn(g_sw.field_0x402C, PosLoWorld(self), pvSource)->level = 1;
         }
         self->Remove();
         self->field_0x174 = 0;

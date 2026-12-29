@@ -3,10 +3,11 @@
 #include "refsplice.h"
 
 struct BASIC;
-extern "C" void func_00207C48(BASIC *, CRef *, int, int, int, int);
+struct STEPGUARD;
+extern "C" void UseGuardDirAnimations(STEPGUARD *guard, CRef *ref, int oid0, int oid1, int oid2, int oid3);
 extern const ARGTYPES<5> RO_002A3B30;
 
-CRef func_00102C38(BASIC *object, int count, CRef *args)
+extern "C" CRef func_00102C38(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<5> aotyp = RO_002A3B30;
     CRef list;
@@ -15,6 +16,6 @@ CRef func_00102C38(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(5, args, &aotyp, &list, &oid0, &oid1, &oid2, &oid3);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_00207C48(object, &list, oid0, oid1, oid2, oid3);
+    UseGuardDirAnimations((STEPGUARD *)object, &list, oid0, oid1, oid2, oid3);
     return ref;
 }

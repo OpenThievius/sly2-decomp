@@ -2,7 +2,9 @@
 #include "guardview.h"
 #include "goals.h"
 
-struct GOAL *GoalStack_PgoalFind(struct GOALSTACK *, s32);
+struct GOAL;
+struct GOALSTACK;
+struct GOAL *GoalStack_PgoalFind(struct GOALSTACK *stack, int cid);
 
 void SetGuardGotoTarget(struct STEPGUARDVIEW *pguard, struct LO *ptarget, QW posTarget) {
     struct LO *ptargetGoto;

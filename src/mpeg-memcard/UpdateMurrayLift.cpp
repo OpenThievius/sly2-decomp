@@ -3,8 +3,8 @@
 #include "murray.h"
 #include "carry.h"
 extern "C" void SetMurrayState(MURRAY *, int);
-extern "C" int FAsegaGone(void *);
-void UpdateMurrayLift(MURRAY *pmurray)
+extern "C" s32 FAsegaGone(ASEGA *asega);
+extern "C" void UpdateMurrayLift(MURRAY *pmurray)
 {
     int liftState;
     for (;;) {
@@ -25,7 +25,7 @@ void UpdateMurrayLift(MURRAY *pmurray)
             }
             break;
         case 2:
-            if (FAsegaGone(pmurray->field_0x1030))
+            if (FAsegaGone((ASEGA *)pmurray->field_0x1030))
                 SetMurrayState(pmurray, MURRAYS_Carry);
             break;
         }

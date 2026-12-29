@@ -3,7 +3,7 @@
 #include "tnfn.h"
 
 extern "C" void ClearCameraZoneStep(struct TN *tn);
-extern TNFN D_002C4120; // the default step
+extern TNFN g_tnfnDefault; // the default step
 
 // Makes the step of a class the current one, adding it as a copy of the last step (or the default) while there is room. Once the
 // steps are fixed, an unknown class gets the first one.
@@ -27,7 +27,7 @@ extern "C" void SelectCameraZoneStep(TN *tn, int classId)
         if (tn->cstep >= 2)
             *added = steps[tn->cstep - 2];
         else
-            *added = D_002C4120;
+            *added = g_tnfnDefault;
         ((TNFN *)tn->pstepCurrent)->cid = classId;
     }
 }

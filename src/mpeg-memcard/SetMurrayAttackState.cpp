@@ -8,6 +8,7 @@
 #include "ps2inline.h"
 #include "vu0inline.h"
 #include "murray.h"
+void FixStepAngularVelocity(STEP *pstep);
 
 extern "C" {
 struct LO;
@@ -18,11 +19,11 @@ void RetractAsegaHandle(ASEGA **);
 struct SMA;
 void RetractSmaRef(SMA **ppsma);
 void SetStepRadTarget(STEP *, float);
-void FixStepAngularVelocity__FP4STEP(STEP *);
+
 struct ALO;
 void ApplyAsegToHandle(ASEG *paseg, ALO *paloRoot, float tLocal, float svtLocal, int grfapl, ASEGA **ppasega);
 ASEGEVENT *PeaFindAsegLabel(ASEG *paseg, int id);
-void func_00131A90(ASEGA *, float);
+void SetAsegaArriveTime(ASEGA *, float);
 struct SO;
 ASEGCHN *PchnFindAseg(ASEG *paseg, SO *pso, int dof, int fStripOnly);
 struct JTVIEW;
@@ -53,7 +54,7 @@ extern "C" void SetMurrayAttackState(MURRAY *murray, int attack)
         float rad = atan2f(LaneYInGeneralRegister(offset), LaneX(offset));
         if (__builtin_fabsf(RadNormalize__Ff(rad - murray->radHeading)) < RO_002C09F0) {
             SetStepRadTarget(murray, rad);
-            FixStepAngularVelocity__FP4STEP(murray);
+            FixStepAngularVelocity(murray);
         }
     }
     float tLabel = 0.0f;
@@ -66,7 +67,7 @@ extern "C" void SetMurrayAttackState(MURRAY *murray, int attack)
     }
     if (tLabel != 0.0f) {
         ASEGA *pasega = (ASEGA *)murray->field_0x1030;
-        func_00131A90(pasega, g_2dded0.t + tLabel / pasega->svtLocal);
+        SetAsegaArriveTime(pasega, g_2dded0.t + tLabel / pasega->svtLocal);
     }
     ASEGA *pasegaRun = (ASEGA *)murray->field_0x1030;
     if (pasegaRun != 0) {

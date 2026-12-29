@@ -1,3 +1,3 @@
-const char *PchzSlySaveRoot(void) {
+extern "C" const char *PchzSlySaveRoot(void) {
     return "sly";
 }

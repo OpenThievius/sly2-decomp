@@ -14,6 +14,7 @@
 #include "vu0inline.h"
 #include "vectorquad.h"
 #include "cm.h"
+#include "lm.h"
 
 extern "C" {
 extern CLQ D_FLT_002BDA10;
@@ -25,26 +26,10 @@ extern LM D_FLT_002BDA50;
 extern LM D_FLT_002BDA58;
 extern float D_002BDA60;
 extern float D_FLT_002BDA64;
-void UpdateCplcy(CPCLOSE *, CPDEFI *, JOY *);
-void func_0012D108(LOOKATGOAL *, QW);
+void UpdateCplcy(struct CPLCY *pcplcy, struct CPDEFI *pcpdefi, struct JOY *pjoy);
+void SetAct1Target(LOOKATGOAL *, QW);
 }
-float GRandInRange(float, float);
-
-static inline float GEvaluateClq(CLQ *pclq, float g)
-{
-    return pclq->g0 + g * (pclq->g1 + g * pclq->g2);
-}
-
-static inline float GLimitLm(LM *plm, float g)
-{
-    float gMin = plm->gMin;
-    float gMax = plm->gMax;
-    if (g < gMin)
-        return gMin;
-    if (gMax < g)
-        return gMax;
-    return g;
-}
+extern "C" float GRandInRange(float, float);
 
 static inline float GRandInLm(LM *plm)
 {
@@ -63,8 +48,8 @@ extern "C" void bevy_camera_looks_update(CPCLOSE *pcpclose, CPDEFI *pcpdefi, JOY
     if (pjoy->uStickRight > 0.0f) {
         float signPan = pjoy->xStickRight > 0.0f ? -1.0f : 1.0f;
         float signTilt = pjoy->yStickRight > 0.0f ? 1.0f : -1.0f;
-        float pan = signPan * GLimitLm(&D_FLT_002BDA20, GEvaluateClq(&D_FLT_002BDA10, fabsf(pjoy->xStickRight)));
-        float tilt = signTilt * GLimitLm(&D_FLT_002BDA40, GEvaluateClq(&D_FLT_002BDA30, fabsf(pjoy->yStickRight)));
+        float pan = signPan * GLimitToLm(&D_FLT_002BDA20, GEvaluateClq(&D_FLT_002BDA10, fabsf(pjoy->xStickRight)));
+        float tilt = signTilt * GLimitToLm(&D_FLT_002BDA40, GEvaluateClq(&D_FLT_002BDA30, fabsf(pjoy->yStickRight)));
         velocity = VectorZero();
         stored.q = VectorFromFloats3(0.0f, tilt, pan);
         pos = stored.q;
@@ -93,7 +78,7 @@ extern "C" void bevy_camera_looks_update(CPCLOSE *pcpclose, CPDEFI *pcpdefi, JOY
         stored.q = VectorFromFloat(g_2dded0.dt * 0.5f);
         pos = ScaleAddTwoX(posTarget, pcpclose->velLook, stored.q, velocity, stored.q);
     }
-    func_0012D108((LOOKATGOAL *)pcpclose->lookat, pos);
+    SetAct1Target((LOOKATGOAL *)pcpclose->lookat, pos);
     pcpclose->velLook = velocity;
-    SetCmPosMat(&B_002DDF40, &((XF *)pcpclose->xf)->matWorld);
+    SetCmPosMat(&g_cm, &((XF *)pcpclose->xf)->matWorld);
 }

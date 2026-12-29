@@ -4,11 +4,12 @@
 #include "sdk_api.h"
 extern "C" {
 int FinishMemoryCardCall(void *, int, int, int *);
-void ConvertMemoryCardDirEntry(void *, MCFILEINFO *);
-unsigned strlen(const char *);
+struct MCDIRENTRY;
+void ConvertMemoryCardDirEntry(MCDIRENTRY *entry, MCFILEINFO *info);
+int strlen(const char *text);
 char *strcpy(char *, const char *);
-extern char B_002E6500[]; /* the pattern of the last listing, for a call that continues it */
-extern char B_002E6080[]; /* the entries as the card library writes them */
+extern char g_achCardPattern[]; /* the pattern of the last listing, for a call that continues it */
+extern char g_adirentryCard[]; /* the entries as the card library writes them */
 }
 
 /* the card library's calls, by the number MapMemoryCardErrorCode reads a result with */
@@ -30,28 +31,28 @@ enum {
 struct CardDirectoryEntry { char bytes[0x40]; };
 
 /* Lists the files a pattern names, or with no pattern the next ones of the last listing. */
-int ListMemoryCardDirectory(SAVE *save, const char *pattern, int maxCount, MCFILEINFO *infos, int *foundCount)
+extern "C" int ListMemoryCardDirectory(SAVE *save, const char *pattern, int maxCount, MCFILEINFO *infos, int *foundCount)
 {
     if (maxCount >= CARD_DIRECTORY_MAX_ENTRIES + 1)
         return MEMORY_CARD_TOO_MANY_ENTRIES;
     int continues;
     if (pattern != 0) {
-        if (strlen(pattern) > CARD_DIRECTORY_PATH_MAX)
+        if ((unsigned)strlen(pattern) > CARD_DIRECTORY_PATH_MAX)
             return MEMORY_CARD_BAD_PATH;
-        strcpy(B_002E6500, pattern);
+        strcpy(g_achCardPattern, pattern);
         continues = 0;
     } else {
         continues = 1;
-        pattern = B_002E6500;
+        pattern = g_achCardPattern;
     }
-    memset(B_002E6080, 0, CARD_DIRECTORY_MAX_ENTRIES * sizeof(CardDirectoryEntry));
+    memset(g_adirentryCard, 0, CARD_DIRECTORY_MAX_ENTRIES * sizeof(CardDirectoryEntry));
     MEMCARD *card = &save->mc;
-    int callResult = sceMcGetDir(save->port, save->slot, pattern, continues, maxCount, B_002E6080);
+    int callResult = sceMcGetDir(save->port, save->slot, pattern, continues, maxCount, g_adirentryCard);
     int error = FinishMemoryCardCall(card, callResult, MEMORY_CARD_CALL_READ_DIRECTORY, foundCount);
     if (error != MEMORY_CARD_OK)
         return error;
-    CardDirectoryEntry *entries = (CardDirectoryEntry *)B_002E6080;
+    CardDirectoryEntry *entries = (CardDirectoryEntry *)g_adirentryCard;
     for (int index = 0; index < *foundCount; index++)
-        ConvertMemoryCardDirEntry(&entries[index], &infos[index]);
+        ConvertMemoryCardDirEntry((MCDIRENTRY *)&entries[index], &infos[index]);
     return MEMORY_CARD_OK;
 }

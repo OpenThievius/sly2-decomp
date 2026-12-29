@@ -1,10 +1,11 @@
 #include "sly2.h"
 #include "cref.h"
 #include "refsplice.h"
-extern "C" void func_001BBD48(BASIC *, int, int);
+struct STGSWITCH;
+extern "C" void AddStgActionTaskStates(STGSWITCH *pstg, int first, int second);
 extern const ARGTYPES<2> RO_002A3C08;
 
-CRef RefCallAddStgActionPostJob(BASIC *object, int count, CRef *args)
+extern "C" CRef RefCallAddStgActionPostJob(BASIC *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3C08;
     int arg0;
@@ -12,6 +13,6 @@ CRef RefCallAddStgActionPostJob(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(2, args, &aotyp, &arg0, &arg1);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_001BBD48(object, arg0, arg1);
+    AddStgActionTaskStates((STGSWITCH *)object, arg0, arg1);
     return ref;
 }

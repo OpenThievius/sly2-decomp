@@ -3,15 +3,15 @@
 #include "crv.h"
 #include "dl.h"
 
-extern SW B_003DD490;
+extern SW g_sw;
 
+extern "C" void AppendDlEntry(DL *pdl, void *pv);
 extern "C" {
 struct LO;
-void func_001A6178(LO *plo);
-void AppendDlEntry(DL *pdl, void *pv);
+void AddLoGrfEntry(LO *plo);
 
 void AddCrv(struct CRV *crv) {
-    func_001A6178(crv);
-    AppendDlEntry(&B_003DD490.dlCrv, crv);
+    AddLoGrfEntry(crv);
+    AppendDlEntry(&g_sw.dlCrv, crv);
 }
 }

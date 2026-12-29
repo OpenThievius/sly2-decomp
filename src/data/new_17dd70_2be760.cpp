@@ -15,7 +15,7 @@ float D_002BE768 = 3e+02f;
 float g_2be76c = 5e+02f;
 
 // data-ok: retail's bytes at 0X2BE770
-float D_002BE770[16] = {0.0f, 0.15f, -0.15f, 0.3f, -0.3f, 0.6f, -0.6f, 1.0f, -1.0f, 1.5f, -1.5f, 2.0f, -2.0f, 2.5f, -2.5f, 3.14f};
+float g_adradFleeProbe[16] = {0.0f, 0.15f, -0.15f, 0.3f, -0.3f, 0.6f, -0.6f, 1.0f, -1.0f, 1.5f, -1.5f, 2.0f, -2.0f, 2.5f, -2.5f, 3.14f};
 
 // data-ok: retail's bytes at 0X2BE7B0
 float g_2be7b0 = 75.0f;

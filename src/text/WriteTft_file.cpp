@@ -4,7 +4,7 @@
 #ifndef __mips__
 #include <stdarg.h> /* host: the printf family passes its arguments on as a va_list and WriteTft reads them with va_arg; the console build walks 8-byte slots from __builtin_next_arg */
 #endif
-#include "splicesizes.h"
+#include "nodeheaps.h"
 #include "sly2.h"
 #include "types.h"
 #include "ostrm.h"
@@ -21,7 +21,7 @@
 
 extern "C" void FormatFloatArg_21E718(TFT *format, OSTRM *stream, double value);
 
-extern "C" void WriteTftPchz__FP3TFTP5OSTRMPc_21E718(TFT *format, OSTRM *stream, char *text);
+extern "C" void WriteTftPchz__FP3TFTP5OSTRMPc(TFT *format, OSTRM *stream, char *text);
 
 extern "C" void FormatIntegerArg_21E718(TFT *format, OSTRM *stream, u64 value);
 
@@ -63,9 +63,9 @@ void FormatConversionArg(TFT *format, OSTRM *stream, va_list *arguments, char *s
 #ifdef __mips__
         char *slot = *arguments;
         *arguments = slot + ARGUMENT_SLOT_SIZE;
-        WriteTftPchz__FP3TFTP5OSTRMPc_21E718(format, stream, *(char **)slot);
+        WriteTftPchz__FP3TFTP5OSTRMPc(format, stream, *(char **)slot);
 #else
-        WriteTftPchz__FP3TFTP5OSTRMPc_21E718(format, stream, va_arg(*arguments, char *));
+        WriteTftPchz__FP3TFTP5OSTRMPc(format, stream, va_arg(*arguments, char *));
 #endif
         return;
     }
@@ -293,8 +293,9 @@ extern "C" int sprintf(char *buffer, const char *format, ...) {
 
 INCLUDE_ASM(0X21ED20);
 
-extern "C" int strlen(const unsigned char *string)
+extern "C" int strlen(const char *text)
 {
+    const unsigned char *string = (const unsigned char *)text;
     int length = 0;
     while (*string) {
         string++;
@@ -305,21 +306,21 @@ extern "C" int strlen(const unsigned char *string)
 
 extern "C" void CopyAb__FPvT0Ui_21ED58(void *, void *, u32);
 
-extern "C" u32 strlen_21ED58(char *);
+extern "C" u32 strlen_21ED58(const char *);
 
-extern "C" char *strcpy(char *destination, char *source) {
-    CopyAb__FPvT0Ui_21ED58(destination, source, strlen_21ED58(source) + 1);
+extern "C" char *strcpy(char *destination, const char *source) {
+    CopyAb__FPvT0Ui_21ED58(destination, (void *)source, strlen_21ED58(source) + 1);
     return destination;
 }
 
 extern "C" void CopyAb__FPvT0Ui_21EDA0(void *, void *, u32);
 
-extern "C" u32 strlen_21EDA0(char *);
+extern "C" u32 strlen_21EDA0(const char *);
 
-extern "C" char *strcat(char *destination, char *source) {
+extern "C" char *strcat(char *destination, const char *source) {
     u32 lengthDestination = strlen_21EDA0(destination);
     u32 length = strlen_21EDA0(source);
-    CopyAb__FPvT0Ui_21EDA0(destination + lengthDestination, source, length + 1);
+    CopyAb__FPvT0Ui_21EDA0(destination + lengthDestination, (void *)source, length + 1);
     return destination;
 }
 
@@ -349,49 +350,14 @@ void UpperizePchz(char *string) {
 }
 
 extern "C" {
-struct SLOTHEAP;
-
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
-
 // The node heaps every module shares, and how many modules have asked for each.
-extern s32 B_002DD2E0; // pairs
-extern s32 B_002DD2E4; // varbs
-extern s32 B_002DD2E8; // frames
-extern s32 B_002DD2EC; // procedures
-extern s32 B_002DD2F0; // sidebags
-extern s32 B_002DD2F4; // methods
-
-extern struct SLOTHEAP B_004520A8;
-extern struct SLOTHEAP B_004520D0;
-extern struct SLOTHEAP B_004520F8;
-extern struct SLOTHEAP B_00452120;
-extern struct SLOTHEAP B_00452148;
-extern struct SLOTHEAP B_00452170;
 
 #define DEFAULT_INIT_PRIORITY 0xFFFF
-#define NODE_HEAP_ALIGNMENT 0x10
 
 // The module's static initializer: the first module to run creates the shared node heaps.
 void func_0021EE78(s32 initialize, s32 priority) {
     if ((priority == DEFAULT_INIT_PRIORITY) && (initialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, NODE_HEAP_ALIGNMENT);
-        }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
-        }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, NODE_HEAP_ALIGNMENT);
-        }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
-        }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, NODE_HEAP_ALIGNMENT);
-        }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, NODE_HEAP_ALIGNMENT);
-        }
+        UseNodeSlotheaps();
     }
 }
 }

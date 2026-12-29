@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "slyview.h"
 
-void AddLookat(void *plookat);
-void RemoveLookat(void *plookat);
+struct LOOKAT;
+
+void AddLookat(struct LOOKAT *plookat);
+void RemoveLookat(struct LOOKAT *plookat);
 
 void SetJtLookats(struct SLYVIEW *self, s32 grfLookat) {
     void *plookat;

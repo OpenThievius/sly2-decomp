@@ -11,10 +11,10 @@
 #define VU1_DRAW_KIND 0x15
 
 extern "C" {
-void CopyQuadwords(void *, void *, int);
+void CopyQuadwords(s128 *destination, s128 *source, s32 count);
 DRAWENTRY *AddDrawEntry(void); // appends an entry to the list
-extern char B_002DF010[];             // the GIF packet that clears the depth buffer (BuildClearGifs)
-extern char B_00442210[];             // the GIF packet that sets the dither
+extern char g_gifsClearDepth[];             // the GIF packet that clears the depth buffer (BuildClearGifs)
+extern char g_aqwDitherGifs[];             // the GIF packet that sets the dither
 extern DMAS g_2dea28;
 }
 
@@ -25,7 +25,7 @@ static inline void PadTo(DMAS *dmas, int remainder) {
 static inline void AddQuadwords(DMAS *dmas, int code, void *source, int count) {
     *dmas->piCur = code;
     dmas->piCur += 1;
-    CopyQuadwords(dmas->piCur, source, count);
+    CopyQuadwords((s128 *)dmas->piCur, (s128 *)source, count);
     dmas->piCur = dmas->piCur + count * 4;
 }
 static inline int *BeginPacket(DMAS *dmas, void *ditherPacket) {
@@ -59,8 +59,8 @@ static inline void EndPacket(DMAS *dmas, int *tag) {
 // Adds the draw that comes before the blot's characters: the dither and the clear packets.
 extern "C" void AddBlotSetupPacket(BLOT *blot)
 {
-    int *tag = BeginPacket(&g_2dea28, B_00442210);
-    AddClear(&g_2dea28, B_002DF010);
+    int *tag = BeginPacket(&g_2dea28, g_aqwDitherGifs);
+    AddClear(&g_2dea28, g_gifsClearDepth);
     AddFlushAndPad(&g_2dea28);
     EndPacket(&g_2dea28, tag);
     DRAWENTRY *entry = AddDrawEntry();

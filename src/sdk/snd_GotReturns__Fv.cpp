@@ -1,24 +1,24 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "sly2.h"
 #include "text_api.h"
-extern unsigned *D_002C4640;
+extern unsigned *g_pSndReturns;
 extern int D_002C4644;
 extern int D_002C46B8;
-extern char B_00443800[];
+extern char g_clientdataSnd[];
 extern "C" void FlushCache(int);
 extern "C" int sceSifCheckStatRpc(char *);
 int snd_GotReturns()
 {
     FlushCache(0);
-    if (D_002C4640 == 0)
+    if (g_pSndReturns == 0)
         return 1;
-    if (sceSifCheckStatRpc(B_00443800) != 0)
+    if (sceSifCheckStatRpc(g_clientdataSnd) != 0)
         return 0;
-    unsigned *returns = D_002C4640;
+    unsigned *returns = g_pSndReturns;
     unsigned first = returns[0];
     if (first == 0xFFFFFFFFu) {
         if (returns[D_002C4644 + 1] == first) {
-            D_002C4640 = 0;
+            g_pSndReturns = 0;
             return 1;
         }
     }

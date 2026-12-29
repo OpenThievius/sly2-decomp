@@ -3,15 +3,14 @@
 #include "cref.h"
 #include "pausemenu.h"
 #include "rumble.h"
-extern "C" CRef RefGetGameSaveValue(void *, SAVEDATA *);
 /* the world's save paths psavepathMixerMode, psavepathNoVibration, psavepathReverseLookAround and psavepathReverseAim (sw.h) */
-extern "C" void *B_003E0FC0, *B_003E0FD8, *B_003E0FDC, *B_003E0FE0;
+extern "C" SAVEPATH *g_sw_psavepathMixerMode, *g_sw_psavepathNoVibration, *g_sw_psavepathReverseLookAround, *g_sw_psavepathReverseAim;
 extern "C" int B_003DD050; /* SNDSYSTEM::field_0x10, the headset setting */
 extern "C" int g_2c2d8c;
 
-static inline int ReadSave(void *path)
+static inline int ReadSave(SAVEPATH *path)
 {
-    return RefGetGameSaveValue(path, &B_003D4A60).m_tag.m_n;
+    return RefGetGameSaveValue(path, &g_savedata).m_tag.m_n;
 }
 
 /* rumble's setting (g_2c2d8c) */
@@ -27,7 +26,7 @@ extern "C" void RefreshOptionItem(PAUSEITEM *pitem)
     case PAUSEKIND_MixerMode2:
     case PAUSEKIND_MixerMode0: {
         int kind;
-        switch (ReadSave(B_003E0FC0)) {
+        switch (ReadSave(g_sw_psavepathMixerMode)) {
         case 0:
             kind = PAUSEKIND_MixerMode0;
             break;
@@ -53,7 +52,7 @@ extern "C" void RefreshOptionItem(PAUSEITEM *pitem)
         int fOff;
         switch (g_2c2d8c) {
         case RUMBLE_FromSave:
-            fOff = ReadSave(B_003E0FD8);
+            fOff = ReadSave(g_sw_psavepathNoVibration);
             break;
         case RUMBLE_On:
             fOff = 0;
@@ -73,7 +72,7 @@ extern "C" void RefreshOptionItem(PAUSEITEM *pitem)
     }
     case PAUSEKIND_LookAroundNormal:
     case PAUSEKIND_LookAroundReversed: {
-        int fReversed = ReadSave(B_003E0FDC);
+        int fReversed = ReadSave(g_sw_psavepathReverseLookAround);
         if (fReversed != 0)
             pitem->kind = PAUSEKIND_LookAroundReversed;
         else
@@ -82,7 +81,7 @@ extern "C" void RefreshOptionItem(PAUSEITEM *pitem)
     }
     case PAUSEKIND_AimNormal:
     case PAUSEKIND_AimReversed: {
-        int fReversed = ReadSave(B_003E0FE0);
+        int fReversed = ReadSave(g_sw_psavepathReverseAim);
         if (fReversed != 0)
             pitem->kind = PAUSEKIND_AimReversed;
         else

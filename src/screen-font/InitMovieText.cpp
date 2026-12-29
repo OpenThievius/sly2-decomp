@@ -12,12 +12,12 @@
 #define DEFAULT_COLOR 0x80808080
 #define DEFAULT_ORDER 6
 
-extern SW B_003DD490;
+extern SW g_sw;
 extern "C" QW g_2a2e10; // zeros
 extern "C" QW g_2a2e20; // ones
 
 // Constructs a text that stands on its own, at a glyph scale.
-CMOVIETEXT *InitMovieText(CMOVIETEXT *movieText, int text, float scale)
+extern "C" CMOVIETEXT *InitMovieText(CMOVIETEXT *movieText, const char *text, float scale)
 {
     movieText->text = (u8 *)text;
     movieText->scaleX = 1.0f;
@@ -33,10 +33,10 @@ CMOVIETEXT *InitMovieText(CMOVIETEXT *movieText, int text, float scale)
     movieText->verticalJustify = TEXT_JUSTIFY_CENTER;
     movieText->order = DEFAULT_ORDER;
     movieText->lineHeight = scale * FONT_GLYPH_UNITS;
-    u8 *font = ((MOVIEFONT *)B_003DD490.pfont)->characters;
-    movieText->baseFont = font;
-    movieText->font = font;
-    movieText->markupFont = ((MOVIEFONT *)B_003DD490.pfont)->characters + MOVIE_CHARACTER_BYTES;
+    u8 *font = ((MOVIEFONTSET *)g_sw.pfont)->characters;
+    movieText->baseFont = (MOVIEFONT *)font;
+    movieText->font = (MOVIEFONT *)font;
+    movieText->markupFont = (MOVIEFONT *)(((MOVIEFONTSET *)g_sw.pfont)->characters + MOVIE_CHARACTER_BYTES);
     movieText->baseColorWord = DEFAULT_COLOR;
     movieText->baseAddColor.q = g_2a2e10;
     movieText->baseMulColor.q = g_2a2e20;

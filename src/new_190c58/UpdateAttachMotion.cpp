@@ -13,6 +13,7 @@
 #include "attachpole.h"
 #include "hbsk.h"
 #include "xmg.h"
+void FixStepAngularVelocity(STEP *pstep);
 struct BLENDENTRY;
 struct CARRYPART;
 struct JMP;
@@ -40,7 +41,7 @@ float GSmooth__FfffP3SMPPf(float g, float gGoal, float dt, SMP *psmp, float *pdg
 void SetJtHfdk__FP2JT4HFDK(ATTACH *pattach, int hfdk);
 struct STEP;
 void SetStepRadTarget(STEP *pstep, float rad);
-float RadYawSo(JT *pjt);
+float RadYawSo(struct SO *pso);
 float RadNormalize__Ff(float rad);
 void SetAttachSubstate(ATTACH *pattach, int substate);
 void SetRunBlendU(RUNBL *prunbl, float u);
@@ -50,21 +51,21 @@ void FindCrvClosestPointFromU(CRV *pcrv, QW pos, float u, void *, VECTORMEM *ppo
 void FindCrvClosestPointAll(CRV *pcrv, QW pos, void *, void *, VECTORMEM *pdir, float *pu, float *ps);
 void SetJmpState(JMP *pjmp, int kind, int param, void *pvBody);
 float atan2f(float y, float x);
-void func_001CC2E8(CARRYPART *pcarry);
+void Carry_UpdateReach(CARRYPART *pcarry);
 void SolvePlainBlendWeights(JT *pjt, BLENDENTRY *aent, void *pasegbl);
-void func_00205910(JT *pjt, void *, int, void *);
+void AlignStepToGround(JT *pjt, void *, int, void *);
 struct SO;
 ASEGCHN *PchnFindAseg(ASEG *paseg, SO *pso, int dof, int fStripOnly);
-void func_002046F0(void *pstep, void *plo);
-void FixStepAngularVelocity__FP4STEP(JT *pjt);
+void TurnStepToLo(void *pstep, void *plo);
+
 void RebuildJtXmg__FP2JTP3ALOfT1P6ACTADJP3XMG(JT *pjt, LO *plo, float g, LO *ploOther, ACTADJ *pactadj, XMG *pxmg);
 void MatchJtXmgRail__FP2JTP3XMGP6ACTADJ(JT *pjt, XMG *pxmg, ACTADJ *pactadj);
 extern VECTORMEM g_2a2da0;
-extern float D_002BF5BC;
-extern float D_002BF5C0;
-extern float D_002BF5C4;
+extern float g_uAttachSlideScale;
+extern float g_dpowerAttachDrain;
+extern float g_uAttachRunBlendScale;
 extern float D_002BF5C8;
-extern float D_002BF5CC;
+extern float g_svAttachTurnDivisor;
 extern JT *g_2e1e40;
 extern s32 D_002BF5D0[];
 extern s32 D_002BF600[];
@@ -146,7 +147,7 @@ extern "C" void UpdateAttachMotion(ATTACH *pattach)
             VECTORMEM dirStick;
             dirSlide = ComputePolarOffset(pattach->pjt->field_0x1040 == 1 ? radGoal - 1.5707964f : radGoal + 1.5707964f, 1.0f, 0.0f);
             dirStick = ComputePolarOffset(pjoy->radStick, 1.0f, 0.0f);
-            float uSlide = GLimit(D_002BF5BC * LaneXMoved(DotProduct(dirSlide, dirStick)), -1.0f, 1.0f);
+            float uSlide = GLimit(g_uAttachSlideScale * LaneXMoved(DotProduct(dirSlide, dirStick)), -1.0f, 1.0f);
             uSlide *= pjoy->uStick;
             if (Absolute(uSlide) < 0.2f)
                 uSlide = 0.0f;
@@ -220,10 +221,10 @@ extern "C" void UpdateAttachMotion(ATTACH *pattach)
         }
         break;
     case 2:
-        DrainJtPower(pattach->pjt, D_002BF5C0);
+        DrainJtPower(pattach->pjt, g_dpowerAttachDrain);
         if (pattach->field_0x0C == 0 ? pjoy->uStick > 0.1f : pjoy->uStick > 0.0f) {
             SetAttachSubstate(pattach, 4);
-            SetRunBlendU((RUNBL *)pattach->pjt->runC, pjoy->uStick * D_002BF5C4);
+            SetRunBlendU((RUNBL *)pattach->pjt->runC, pjoy->uStick * g_uAttachRunBlendScale);
             SetStepRadTarget(pattach->pjt, pjoy->radStick);
         } else {
             SetAttachSubstate(pattach, 0);
@@ -322,7 +323,7 @@ extern "C" void UpdateAttachMotion(ATTACH *pattach)
     }
     case 5:
     case 9:
-        func_001CC2E8((CARRYPART *)pattach->carry);
+        Carry_UpdateReach((CARRYPART *)pattach->carry);
         break;
     case 8:
         switch (pattach->field_0x0C) {
@@ -344,16 +345,16 @@ extern "C" void UpdateAttachMotion(ATTACH *pattach)
                 pvelGoal->y = y;
                 pvelGoal->z = 0.0f;
                 SolvePlainBlendWeights(pattach->pjt, (BLENDENTRY *)pattach->blendB, pattach->apasegBlendB[0]);
-                float dradHeading = -((VECTOR *)&pattach->pjt->velGoal)->y / D_002BF5CC;
+                float dradHeading = -((VECTOR *)&pattach->pjt->velGoal)->y / g_svAttachTurnDivisor;
                 pattach->pjt->velGoal = VectorScaleX(g_2a2da0, DotProduct(pattach->pjt->velGoal, g_2a2da0));
                 SetStepRadTarget(pattach->pjt, pattach->pjt->radHeading + dradHeading * g_2dded0.dt);
             } else {
                 SetAttachSubstate(pattach, 9);
             }
             if (pattach->pjt == g_2e1e40)
-                func_00205910(pattach->pjt, D_002BF630, 3, D_002BF5D0);
+                AlignStepToGround(pattach->pjt, D_002BF630, 3, D_002BF5D0);
             else
-                func_00205910(pattach->pjt, D_002BF630, 3, D_002BF600);
+                AlignStepToGround(pattach->pjt, D_002BF630, 3, D_002BF600);
             break;
         }
         break;
@@ -375,8 +376,8 @@ extern "C" void UpdateAttachMotion(ATTACH *pattach)
     }
     case 11:
         if (pattach->ptarget) {
-            func_002046F0(pattach->pjt, pattach->ptarget);
-            FixStepAngularVelocity__FP4STEP(pattach->pjt);
+            TurnStepToLo(pattach->pjt, pattach->ptarget);
+            FixStepAngularVelocity(pattach->pjt);
         }
         break;
     }

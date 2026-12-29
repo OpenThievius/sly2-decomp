@@ -2,7 +2,7 @@
 #
 # Setup: ./setup.sh --sly2 /path/to/SCUS_973.16, then `make elf`; names: docs/build/name-recovery.md.
 
- .PHONY: registry registry-check help elf objdiff blockers callgraph pointer-tables pointer-tables-check host-headers host-syntax config nonmatching src report readme repo-check cleanup commits check test unit lint lint-shell compile-scripts links pal-check rules permute permute-stores fix-stack mutate adopt search land pal tsearch sitesearch
+.PHONY: verify verify-prime registry registry-check help elf objdiff blockers callgraph pointer-tables pointer-tables-check host-headers host-syntax config nonmatching src report readme repo-check cleanup commits check test unit lint lint-shell compile-scripts links pal-check rules permute permute-stores fix-stack mutate adopt search land pal tsearch sitesearch boundary-suspects sigs host-aliases status-check steered steered-check constructor-list-check class-factories-check test-fast
 
 help: ## List the targets
 	@grep -hE '^([a-z-]+:.*## |##@ )' $(MAKEFILE_LIST) | awk -F':.*## ' '/^##@ /{printf "\n%s\n", substr($$0, 5); next} {printf "  %-22s %s\n", $$1, $$2}'
@@ -138,6 +138,12 @@ host-aliases: ## Rewrite config/us/host_aliases.tsv (the gcc 2.95 names of match
 	python3 -I scripts/host_aliases.py
 
 ##@ Checks
+verify: ## Does the working tree (against BASE, default HEAD) leave every compiled unit, US and PAL, as it was? docs/contributing/verifying.md
+	.venv/bin/python scripts/verify_change.py $(if $(BASE),--base $(BASE))
+
+verify-prime: ## After make elf and make pal: compile BASE into work/verify and record what git does not track
+	.venv/bin/python scripts/verify_change.py --prime $(if $(BASE),--base $(BASE))
+
 check: compile-scripts lint lint-shell links test repo-check host-headers pal-check status-check steered-check registry-check pointer-tables-check constructor-list-check class-factories-check cleanup commits ## The public CI checks, locally
 
 # The base of the branch checks: origin/main when it exists, else main. A local main left behind by a squash merge would list the merged commits

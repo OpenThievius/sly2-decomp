@@ -2,7 +2,7 @@
 /* BOMB: the bomb object of the bomb-crusher module, a subclass of SO (include/so.h) with its fields from 0x150 to 0x260; SO slot 60
    is its AddBombCustomXps, slot 16 its update. Fields are read by BOMB's own functions (InitBomb, Bomb_OnPoolClaim, DetonateBomb,
    PrimeBomb, AddBombCustomXps, FIgnoreBombIntersection, InferExpl) and, from 0x210, by the missile family of
-   src/bomb-crusher/InitMissile_file.cpp (FireMissile, AddTrigBombOid, AddTrigBombCid, func_001B1F40), whose MISSILE, ROV and TARMISS
+   src/bomb-crusher/InitMissile_file.cpp (FireMissile, AddTrigBombOid, AddTrigBombCid, NTrigBombIgnoreIntersection), whose MISSILE, ROV and TARMISS
    derive from it. It is one class to 0x260 because VECTOR is 16-byte aligned: g++ would size a smaller base up and move a
    subclass's fields. C++ only. */
 #ifndef SLY2_BOMB_H
@@ -38,7 +38,7 @@ struct BOMB : SO {
     /* 0x1D0 */ QW field_0x1D0;    /* DetonateBomb passes it to SO slot 36 */
     /* 0x1E0 */ s32 field_0x1E0;   /* InitBomb sets 1; DetonateBomb tests it before spawning the hit effect */
     /* 0x1E4 */ s32 field_0x1E4;   /* func_0013AEB0: a sticky bomb (field_0x150 is 1) looks for something to stick to only when it is set */
-    /* 0x1E8 */ struct LO *field_0x1E8;   /* Bomb_OnPoolClaim clears it; func_0013B250 stores the object the bomb is stuck to, func_0013AEB0 tests it */
+    /* 0x1E8 */ struct LO *field_0x1E8;   /* Bomb_OnPoolClaim clears it; AttachBombToLo stores the object the bomb is stuck to, func_0013AEB0 tests it */
     /* 0x1EC */ s32 field_0x1EC;   /* InitBomb sets 0x100; DetonateBomb copies it into each victim message */
     /* 0x1F0 */ s32 field_0x1F0;   /* InitBomb sets -10; DetonateBomb copies it into each victim message */
     /* 0x1F4 */ s32 fCustom;       /* AddBombCustomXps (slot 60): custom contacts present */
@@ -50,11 +50,11 @@ struct BOMB : SO {
     u8 unknown_0x214[0xC];
     /* 0x220 */ VECTOR posTarget; /* FireMissile */
     /* 0x230 */ void *paseg;     /* FireMissile passes it to ApplyAsegToHandle */
-    /* 0x234 */ ASEGA *pasega;   /* the handle ApplyAsegToHandle fills: FireMissile, func_001B1E38 */
-    /* 0x238 */ s32 coid;        /* AddTrigBombOid, func_001B1F40: the objects that set it off */
-    /* 0x23C */ s32 aoid[4];     /* AddTrigBombOid, func_001B1F40 */
-    /* 0x24C */ s32 ccid;        /* AddTrigBombCid, func_001B1F40: the classes that set it off */
-    /* 0x250 */ s32 acid[4];     /* AddTrigBombCid, func_001B1F40; func_001B1F40 widens FIgnoreBombIntersection's answer for both */
+    /* 0x234 */ ASEGA *pasega;   /* the handle ApplyAsegToHandle fills: FireMissile, ResetMissile */
+    /* 0x238 */ s32 coid;        /* AddTrigBombOid, NTrigBombIgnoreIntersection: the objects that set it off */
+    /* 0x23C */ s32 aoid[4];     /* AddTrigBombOid, NTrigBombIgnoreIntersection */
+    /* 0x24C */ s32 ccid;        /* AddTrigBombCid, NTrigBombIgnoreIntersection: the classes that set it off */
+    /* 0x250 */ s32 acid[4];     /* AddTrigBombCid, NTrigBombIgnoreIntersection; NTrigBombIgnoreIntersection widens FIgnoreBombIntersection's answer for both */
 };
 
 #if defined(__mips__)

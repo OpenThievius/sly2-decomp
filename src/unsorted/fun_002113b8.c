@@ -1,8 +1,10 @@
 #include "types.h"
+struct SUBTITLE;
 
-void func_00227940(s32 *, s32);
-extern s32 B_004435F0;
+struct SUBTITLE;
+void FormatSubtitleGrf(struct SUBTITLE *sub, char *dst);
+extern s32 g_subtitle;
 
-void func_002113B8(s32 arg0) {
-    func_00227940(&B_004435F0, arg0);
+void func_002113B8(char *pchDestination) {
+    FormatSubtitleGrf(&g_subtitle, pchDestination);
 }

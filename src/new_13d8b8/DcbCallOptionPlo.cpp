@@ -1,13 +1,13 @@
 #include "sly2.h"
 #ifdef __mips__
-struct OWNER { virtual void f0(void *); void g(void *); };
-typedef void (OWNER::*PMF)(void *);
+struct DCBOWNER { virtual void f0(void *); void g(void *); };
+typedef void (DCBOWNER::*PMF)(void *);
 struct ARGS { int oid; PMF pmf; };
 extern "C" void *PloFindSwObject_thunk(void *, int, int, void *);
-extern char B_003DD490[];
-void DcbCallOptionPlo(OWNER *owner, ARGS *args)
+extern char g_sw[];
+extern "C" void DcbCallOptionPlo(DCBOWNER *owner, ARGS *args)
 {
-    void *plo = PloFindSwObject_thunk(B_003DD490, 4, args->oid, owner);
+    void *plo = PloFindSwObject_thunk(g_sw, 4, args->oid, owner);
     (owner->*(args->pmf))(plo);
 }
 #else
@@ -15,11 +15,13 @@ void DcbCallOptionPlo(OWNER *owner, ARGS *args)
    setter as the shared PMF (include/pmf.h), called as a plain function with the owner plus delta and the object found (a virtual PMF traps). */
 #include "eopid.h"
 struct ARGS { int oid; PMF pmf; };
-extern "C" void *PloFindSwObject_thunk(void *, int, int, void *);
-extern char B_003DD490[];
-void DcbCallOptionPlo(void *owner, ARGS *args)
+struct LO;
+struct SW;
+extern "C" LO *PloFindSwObject_thunk(SW *psw, int grffso, int oid, LO *ploContext);
+extern char g_sw[];
+extern "C" void DcbCallOptionPlo(void *owner, ARGS *args)
 {
-    void *plo = PloFindSwObject_thunk(B_003DD490, 4, args->oid, owner);
+    void *plo = PloFindSwObject_thunk((SW *)g_sw, 4, args->oid, (LO *)owner);
     ((void (*)(void *, void *))PfnFromPmf(&args->pmf))(PvThisFromPmf(&args->pmf, owner), plo);
 }
 #endif

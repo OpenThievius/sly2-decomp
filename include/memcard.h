@@ -49,12 +49,12 @@ typedef struct MCPMF {
     /* 0x2 */ s16 index;
     /* 0x4 */ int (*pfn)(void *); /* reader: MemcardThreadMain calls it */
 } MCPMF;
-/* How CreateMemcardThread receives its start callback. Retail passes the 8-byte constant in one 64-bit register (the callers load it
-   with an ldl/ldr pair, `.v`); a host's MCPMF is 16 bytes (its pointer is 8), so there the argument is the constant's address. */
+/* How CreateMemcardThread receives its start callback. The 8-byte constant is passed as one 64-bit value (`.v`); a host's MCPMF
+   is 16 bytes (its pointer is 8), so there the argument is the constant's address. */
 #ifdef __mips__
 typedef s64 MCPMFARG;
 #define MCPMF_ARG(constant) ((constant).v)
-/* the constant as retail loads it: eight bytes at a 4-byte boundary */
+/* the constant read whole: eight bytes at a 4-byte boundary */
 typedef struct MCPMFCONSTANT {
     s64 v;
 } __attribute__((packed)) MCPMFCONSTANT;
@@ -90,17 +90,23 @@ typedef struct SAVEDATA {
 #ifdef __cplusplus
     /* Setters of one save variable (gamesave.h defines them). They never read `this`
        (docs/contributing/exceptions.md, "save-data member helper"). */
-    inline void SetInt(SAVEPATH *path, s32 number); // this-ok: lone lui %hi(B_003D4A60) before the CRef copy
+    inline void SetInt(SAVEPATH *path, s32 number); // this-ok: lone lui %hi(g_savedata) before the CRef copy
     inline void SetBool(SAVEPATH *path, s32 fBool); // this-ok: same
     inline void SetFloat(SAVEPATH *path, f32 number); // this-ok: same
 #endif
 } SAVEDATA;
 
+/* a file's descriptor and the bytes its last call moved */
+typedef struct OpenCardFile {
+    int fd;
+    int byteCount;
+} OpenCardFile;
+
 /* A save slot: the blob and the memory card's directory entry for its file. */
-typedef struct SLOT {
+typedef struct SAVESLOT {
     /* 0x0000 */ SAVEDATA data;
     /* 0x5408 */ MCFILEINFO info;
-} SLOT;
+} SAVESLOT;
 
 /* The save/memory card state machine object (0xFD6C+ bytes; its memory card manager sits at 0xFD5C). */
 typedef struct SAVE {
@@ -113,17 +119,17 @@ typedef struct SAVE {
     /* 0x0018 */ s32 cardType;
     /* 0x001C */ s32 cFree;
     /* 0x0020 */ s32 formatted;
-    /* 0x0024 */ SLOT aslot[SAVE_SLOT_COUNT];
-    /* 0xFD50 */ SLOT *pslotCur;
-    /* 0xFD54 */ SLOT *pslotNewest;
-    /* 0xFD58 */ SLOT *pslotInit;
+    /* 0x0024 */ SAVESLOT aslot[SAVE_SLOT_COUNT];
+    /* 0xFD50 */ SAVESLOT *pslotCur;
+    /* 0xFD54 */ SAVESLOT *pslotNewest;
+    /* 0xFD58 */ SAVESLOT *pslotInit;
     /* 0xFD5C */ MEMCARD mc;
 } SAVE;
 
 #ifdef __cplusplus
 /* Functions that several sources call. */
 extern "C" {
-void BuildSlotFilePath(SAVE *save, SLOT *slot, char *path);
+void BuildSlotFilePath(SAVE *save, SAVESLOT *slot, char *path);
 void SetSaveState(SAVE *save, int state);
 void StartBackgroundJob(MEMCARD *card, MCPMFARG startCallback);
 void WaitForBackgroundJob(MEMCARD *card);

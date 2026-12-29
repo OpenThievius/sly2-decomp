@@ -1,10 +1,10 @@
 #include "pad.h"
 extern "C" {
-extern PADPORT B_004505D0[];
+extern PADPORT g_apadport[];
 PADFRAME *func_00243270(int port, int slot);
 int scePadInfoAct(int port, int slot, int actuator, int term) {
     PADFRAME *report;
-    if (B_004505D0[port].slot[slot].opened == 0) {
+    if (g_apadport[port].slot[slot].opened == 0) {
         return 0;
     }
     report = func_00243270(port, slot);

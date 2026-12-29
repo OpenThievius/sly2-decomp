@@ -4,7 +4,7 @@
 struct BASIC;
 extern "C" void func_00170C00(void *pscript, int oid);
 
-CRef func_00105F88(BASIC *object, int count, CRef *args)
+extern "C" CRef func_00105F88(BASIC *object, int count, CRef *args)
 {
     int aotyp[1] = {0x6};
     int oid;

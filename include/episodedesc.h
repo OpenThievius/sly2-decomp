@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* EPISODEDESC, the record of an episode's level (0x40 bytes, B_003E1C50 is the table): PdescFromEpisode looks one up, AddBootQueueLevel queues
+/* EPISODEDESC, the record of an episode's level (0x40 bytes, g_alevelidEpisode is the table): PdescFromEpisode looks one up, AddBootQueueLevel queues
    one (BOOTENTRY::plevel), and RequestTransition loads it. A record whose words at 0x4 and 0x3C are equal stands for no level. C and C++. */
 #ifndef SLY2_EPISODEDESC_H
 #define SLY2_EPISODEDESC_H

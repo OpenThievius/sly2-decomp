@@ -1,7 +1,7 @@
 #include "sly2.h"
 #include "stepguard.h"
 #include "goals.h"
-u64 GoalBrain_FGotoTargetInWorld(GOALBRAIN *pbrain)
+extern "C" u64 GoalBrain_FGotoTargetInWorld(GOALBRAIN *pbrain)
 {
     LO *ptarget = ((STEPGUARD *)pbrain->pstep)->ptargetGoto;
     u64 fInWorld = 0;

@@ -4,7 +4,7 @@
 #include "refsplice.h"
 
 struct BASIC;
-extern "C" void func_001F82B8(BASIC *, int, void *);
+extern "C" void SetAloAlert(BASIC *, int, void *);
 extern const ARGTYPES<2> RO_002A3A90;
 
 extern "C" CRef func_00101608(BASIC *object, int count, CRef *args)
@@ -15,6 +15,6 @@ extern "C" CRef func_00101608(BASIC *object, int count, CRef *args)
     RefSetArgsFromSplice(2, args, &aotyp, &oid, &vec);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_001F82B8(object, oid, &vec);
+    SetAloAlert(object, oid, &vec);
     return ref;
 }

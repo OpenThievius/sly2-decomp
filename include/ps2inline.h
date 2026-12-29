@@ -114,7 +114,7 @@ static inline QW JoinHighDoublewords(QW first, QW second)
     return joined;
 }
 
-/* The two MMI blocks of a 3x3 transpose (TransformGeom; the same sequences are in func_001E9858; ruled 2026-12-22). First pextlw/pextuw of
+/* The two MMI blocks of a 3x3 transpose (TransformGeom; the same sequences are in PostCrvSoLoad; ruled 2026-12-22). First pextlw/pextuw of
    rows x, y and of row z with zero */
 static inline void InterleaveRows3(QW rowX, QW rowY, QW rowZ, QW *lowXy, QW *highXy, QW *lowZ, QW *highZ)
 {
@@ -213,7 +213,7 @@ static inline void SchedulingBarrier(void)
 #define REGISTER_FENCE_FLOAT(variable) asm("" : "+f"(variable))
 
 /* mfc0 Status: the COP0 status register, read into a general register. The libkernel wrappers around a syscall test its EIE bit (0x10000) to
-   disable interrupts only when they are on, and restore them after (func_00235110, EnableIntc, func_002351E0, func_00235248). Volatile: the
+   disable interrupts only when they are on, and restore them after (DisableIntcSafe, EnableIntc, DisableDmac, func_00235248). Volatile: the
    register is changed by the hardware and by ei and di, and retail reads it where the source did, straight into the variable it masks in
    place (measured 2026-11-30: 16 without volatile, 0 with it, on all four). */
 static inline u32 ReadStatusRegister(void)
@@ -251,7 +251,7 @@ static inline void StoreWidenedWord(void *base, const int offset, int value)
     asm volatile("sll $8, %2, 0\n\tsd $8, %1(%0)" : : "r"(base), "i"(offset), "r"(value) : "$8");
 }
 
-/* The TLB's Wired register, then the barrier that makes it take effect (ruled 2026-12-25 for func_0023B3A8, its one user;
+/* The TLB's Wired register, then the barrier that makes it take effect (ruled 2026-12-25 for InitTLB32MB, its one user;
    source:sly1-decomp SetTlbWired) */
 static inline void WriteWiredRegister(u32 value)
 {
@@ -261,7 +261,7 @@ static inline void WriteWiredRegister(u32 value)
 /* $gp, the global pointer register. Retail never addresses data through it (-G0); Sony's libraries use it as an ordinary register to
    switch a callback's global pointer: ChangeGP saves $gp, loads the callback's own value, calls it, and restores $gp. Volatile, so that
    the saves, loads and restores stay in program order around the call; the registers are not allocated by the compiler (fixed).
-   Measured 2026-11-30: SwapGlobalPointer gives func_00241BB8 score 0 (a register pin scored 4, a separate read helper 2). */
+   Measured 2026-11-30: SwapGlobalPointer gives HandleCdPoweroff score 0 (a register pin scored 4, a separate read helper 2). */
 static inline u32 SwapGlobalPointer(const u32 *source)
 {
     u32 saved;
@@ -270,7 +270,7 @@ static inline u32 SwapGlobalPointer(const u32 *source)
 }
 
 /* Load $gp without saving it: an interrupt handler that calls a callback with the callback's own gp and never restores it
-   (func_00239F28, the timer compare handler: retail has the lw and no move). */
+   (HandleTimerInterrupt, the timer compare handler: retail has the lw and no move). */
 static inline void LoadGlobalPointer(const u32 *source)
 {
     asm volatile("lw $28, %0" : : "m"(*source));
@@ -298,8 +298,8 @@ static inline void WriteGlobalPointer(u32 value)
 
 /* The same five with a "memory" clobber, for the callers where retail reloads a table pointer, callback, index or flags after the $gp
    switch and before the call (the switch is a barrier to the compiler's loads, as ChangeGP's own macro was in retail). Measured 2026-11-30:
-   func_00236D60 8 -> 0 and func_0024B670 18 -> 0 with them, func_0023A420 9 -> 6; the plain helpers above stay for the functions that
-   match without the reload (func_00241BB8 drops from 0 to 6 with a clobber). "memory" is allowed on $28 asms only (tests/check_repository.py). */
+   HandleSifRpcEnd 8 -> 0 and DispatchMpegCallback 18 -> 0 with them, func_0023A420 9 -> 6; the plain helpers above stay for the functions that
+   match without the reload (HandleCdPoweroff drops from 0 to 6 with a clobber). "memory" is allowed on $28 asms only (tests/check_repository.py). */
 static inline u32 SwapGlobalPointerClobber(const u32 *source)
 {
     u32 saved;

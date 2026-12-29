@@ -25,7 +25,7 @@ enum BINOCS {
 struct BINOCHUD {
     /* 0x00 */ BINOC *pbinoc;  /* InitBinocHud */
     /* 0x04 */ s32 state;      /* InitBinocHud sets -1; SetBinocHudState, UpdateBinocHud */
-    /* 0x08 */ BLOT *pblotA;   /* PostBinocHudLoad finds it; SetBinocHudState (the left one), UpdateBinocHud; func_0019D948 sets its labels */
+    /* 0x08 */ BLOT *pblotA;   /* PostBinocHudLoad finds it; SetBinocHudState (the left one), UpdateBinocHud; FindBinocHudTask sets its labels */
     /* 0x0C */ BLOT *pblotB;   /* PostBinocHudLoad finds it; SetBinocHudBlot falls back to it */
     /* 0x10 */ BLOT *pblotCur; /* SetBinocHudBlot sets it (the right one: SetBinocHudState, UpdateBinocHud) */
     /* 0x14 */ BINOCRECON *precon; /* InitBinocHud points it at the JT's 0x1D40; PostBinocHudLoad, SetBinocHudState */
@@ -51,7 +51,7 @@ struct BINOC {
 #ifdef __cplusplus
 /* Functions that several sources call. */
 extern "C" {
-void func_0019D948(BINOCHUD *phud);
+void FindBinocHudTask(BINOCHUD *phud);
 }
 #endif
 

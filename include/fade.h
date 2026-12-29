@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* FADE, the screen fade (class 0x74, an LO of 0x74 bytes, PloNew(0x74, ...) in func_0020E338): colours at 0x50 to 0x58, three
+/* FADE, the screen fade (class 0x74, an LO of 0x74 bytes, PloNew(0x74, ...) in CreateSwFade): colours at 0x50 to 0x58, three
    durations and the start time. Fields from the two readers that agree: DrawFade and UpdateFade (src/emitter-font/InitFade_file.cpp,
-   which still has its own copy) and func_0020E338, which sets c1, d2, d3 and kind. C++ only. */
+   which still has its own copy) and CreateSwFade, which sets c1, d2, d3 and kind. C++ only. */
 #ifndef SLY2_FADE_H
 #define SLY2_FADE_H
 #include "types.h"
@@ -13,7 +13,7 @@ struct FADE : LO {
     /* 0x50 */ FADERGBA c0;   /* DrawFade: colour at the start */
     union {
         /* 0x54 */ FADERGBA c1;   /* the colour it fades to, holds, then leaves from */
-        s32 rgbaC1;               /* func_0020E338 stores it as one word */
+        s32 rgbaC1;               /* CreateSwFade stores it as one word */
     };
     /* 0x58 */ FADERGBA c2;   /* the colour it ends on */
     /* 0x5C */ f32 d1;        /* DrawFade: duration of the first leg; UpdateFade sums d1 + d2 + d3 */

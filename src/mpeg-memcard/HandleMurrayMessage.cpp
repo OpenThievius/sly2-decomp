@@ -3,7 +3,8 @@
 #include "sw.h"
 #include "asegmsg.h"
 extern "C" {
-void CarryThrow_Launch(void *);
+struct CARRYTHROW;
+void CarryThrow_Launch(CARRYTHROW *pcarry);
 void HandleJtMessage(JT *, s32, void *);
 struct LO;
 s128 PosLoWorld(LO *plo);
@@ -11,9 +12,9 @@ void SetMurrayLiftState(MURRAY *, s32);
 void SetMurrayState(MURRAY *, s32);
 struct HITFX *SpawnSwHitFx(SW *, s32, QW, LO *);
 void ThrowMurrayObject(MURRAY *);
-void func_001B6DA8(MURRAY *, s32);
-void func_001B7AE8(MURRAY *);
-extern SW B_003DD490;
+void SetMurrayFlopState(MURRAY *, s32);
+void TossMurrayObject(MURRAY *);
+extern SW g_sw;
 extern f32 RO_002C0990[];
 extern f32 RO_002C099C;
 void HandleMurrayMessage(MURRAY *pmurray, s32 msgid, ASEGMSG *pmsg) {
@@ -23,10 +24,10 @@ void HandleMurrayMessage(MURRAY *pmurray, s32 msgid, ASEGMSG *pmsg) {
         if ((pmsg->pasega == pmurray->field_0x1030) || (pmsg->pasega == pmurray->field_0x190C)) {
             switch (pmsg->event) {
             case 0x1A4:
-                func_001B6DA8(pmurray, 1);
+                SetMurrayFlopState(pmurray, 1);
                 break;
             case 0x1A5:
-                SpawnSwHitFx(&B_003DD490, 0, PosLoWorld(pmurray), pmurray);
+                SpawnSwHitFx(&g_sw, 0, PosLoWorld(pmurray), pmurray);
                 break;
             case 0x1EB:
                 switch (pmurray->state) {
@@ -34,10 +35,10 @@ void HandleMurrayMessage(MURRAY *pmurray, s32 msgid, ASEGMSG *pmsg) {
                     ThrowMurrayObject(pmurray);
                     break;
                 case MURRAYS_Throw:
-                    func_001B7AE8(pmurray);
+                    TossMurrayObject(pmurray);
                     break;
                 case MURRAYS_CarryThrow:
-                    CarryThrow_Launch(pmurray->PvCarry());
+                    CarryThrow_Launch((CARRYTHROW *)pmurray->PvCarry());
                     break;
                 }
                 break;
@@ -46,7 +47,7 @@ void HandleMurrayMessage(MURRAY *pmurray, s32 msgid, ASEGMSG *pmsg) {
                 break;
             case 0x1C8:
                 if (pmurray->field_0x1450 == 0) {
-                    SpawnSwHitFx(&B_003DD490, 0, PosLoWorld(pmurray), pmurray);
+                    SpawnSwHitFx(&g_sw, 0, PosLoWorld(pmurray), pmurray);
                     SetMurrayLiftState(pmurray, 1);
                 }
                 break;

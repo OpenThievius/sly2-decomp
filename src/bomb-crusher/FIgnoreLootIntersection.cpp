@@ -7,7 +7,7 @@ extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 struct SO;
 extern "C" int FIgnoreSoIntersection(SO *a, SO *b);
 
-int FIgnoreLootIntersection(LOOT *ploot, SO *psoOther) {
+extern "C" int FIgnoreLootIntersection(LOOT *ploot, SO *psoOther) {
     if (ploot->state == LOOTS_DROPPED) {
         if (FIsBasicDerivedFrom(*(LO **)psoOther->prootEntry, CID_JT)) {
             return 3;

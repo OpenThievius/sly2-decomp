@@ -9,6 +9,7 @@
 #include "stackframe.h"
 #include "sbi.h"
 #include "vectorquad.h"
+#include "gmath.h"
 
 extern "C" {
 struct LO;
@@ -18,13 +19,13 @@ void bevy_camera_follow_push_out(SW *, QW, QW, int (*)(void *, GEOM *), void *, 
 struct BSP;
 int CsbiIntersectSphereBsp__FP6VECTORfiP3BSPT3P4GEOMiP3SBI(QW posCenter, float radius, GEOM *pgeom, int cbspMax, int cbspPruned, BSP *abspPruned, int csbiMax, SBI *asbi);
 float SplitVectorAlongAxis(QW, QW, QW *, QW *);
-extern SW B_003DD490;
+extern SW g_sw;
 extern QW RO_002A2DE0;
 extern QW g_2a2da0;
 extern QW g_2a2dc0;
 extern QW g_2a2dd0;
-extern float D_002C0D74;
-extern float D_002C0D78;
+extern float g_svDprizeBounceAcrossMax;
+extern float g_svDprizeBounceUpMax;
 }
 
 /* *presult = the unit vector of `v`, or the fallback when it is shorter than 0.0001 */
@@ -37,12 +38,6 @@ static inline float NormalizeOrFallback(QW *presult, QW v, const QW &fallback)
         *presult = ScaleByReciprocalX(v, length);
     return LaneXMoved(length);
 }
-
-#ifdef __mips__
-static inline float GMin(float a, float b) { return a <? b; }
-#else
-static inline float GMin(float a, float b) { return a < b ? a : b; } /* host: clang has no <? */
-#endif
 
 /* Bounces a dropped prize off what it has sunk into. Of the shapes found about it, the deepest one it moves towards gives the normal and
    the depth: a sphere by its centre, another by its BSP. A falling prize on a floor keeps part of its speed up and across, each capped, and
@@ -61,7 +56,7 @@ extern "C" void CheckDprizeBounce(DPRIZE *pdprize)
     VECTORQUAD velocity;
     int cgeom;
     GEOM **apgeom;
-    bevy_camera_follow_push_out(&B_003DD490, posLow, posHigh, FFilterDprizeObjects, 0, &cgeom, &apgeom);
+    bevy_camera_follow_push_out(&g_sw, posLow, posHigh, FFilterDprizeObjects, 0, &cgeom, &apgeom);
     for (int igeom = 0; igeom < cgeom; igeom++) {
         GEOM *pgeom = apgeom[igeom];
         if (pgeom->grf & GEOM_SPHERE) {
@@ -95,8 +90,8 @@ extern "C" void CheckDprizeBounce(DPRIZE *pdprize)
             VECTORQUAD across;
             float sUp = SplitVectorAlongAxis(*(QW *)&pdprize->velocity, g_2a2dc0, 0, &across.q);
             float sAcross = NormalizeHolder(HolderOf(across.q), &across.q, g_2a2dd0);
-            float svAcross = GMin(pdprize->field_0x1E4 * sAcross, D_002C0D74);
-            sUp = GMin(-pdprize->field_0x1E0 * sUp, D_002C0D78);
+            float svAcross = GMin(pdprize->field_0x1E4 * sAcross, g_svDprizeBounceAcrossMax);
+            sUp = GMin(-pdprize->field_0x1E0 * sUp, g_svDprizeBounceUpMax);
             velocity.q = BlendX(VectorHolderFromFloat(svAcross).m_q, across.q, VectorHolderFromFloat(sUp).m_q, g_2a2dc0);
             if (pdprize->landing == 0) {
                 int fSlow = LaneXMoved(DotProductSharingOnes(velocity.q, normal.q)) < pdprize->field_0x1D0;

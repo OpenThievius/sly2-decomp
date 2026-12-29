@@ -4,13 +4,13 @@
 #include "murray.h"
 #include "refsplice.h"
 
-extern "C" void func_001B9880(void *pmurray);
+extern "C" void StartMurrayCarryThrow(void *pmurray);
 
 extern "C" CRef RefCallSetMurrayStateF(MURRAY *object, int count, CRef *args)
 {
     RefSetArgsFromSplice(0, args, 0);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_001B9880(object);
+    StartMurrayCarryThrow(object);
     return ref;
 }

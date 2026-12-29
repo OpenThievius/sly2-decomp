@@ -4,7 +4,7 @@
 struct CFrame;
 
 // Script built-in: the angle in radians with a given tangent.
-CRef GetScriptArcTangent(int count, CRef *arguments, CFrame *frame)
+extern "C" CRef GetScriptArcTangent(int count, CRef *arguments, CFrame *frame)
 {
     return CallScriptMathFunction(arguments, SCRIPT_MATH_ARC_TANGENT);
 }

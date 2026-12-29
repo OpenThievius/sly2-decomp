@@ -1,10 +1,10 @@
 #include "vehiclegun.h"
 extern "C" void *__builtin_new(unsigned int);
-extern "C" void ClonePo(VEHICLE *, VEHICLE *);
+extern "C" void ClonePo(PO *ppo, PO *ppoSource);
 extern "C" void CopyVehicleGun(VEHICLEGUN *, VEHICLEGUN *);
 extern "C" char D_002C94A0;
 
-void CloneVehicle(VEHICLE *vehicle, VEHICLE *base)
+extern "C" void CloneVehicle(VEHICLE *vehicle, VEHICLE *base)
 {
     ClonePo(vehicle, base);
     for (int index = 0; index < vehicle->cgun; index++) {

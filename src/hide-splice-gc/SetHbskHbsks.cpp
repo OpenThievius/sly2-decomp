@@ -1,4 +1,5 @@
 #include "types.h"
+#include "matrix3q.h"
 #include "sly2.h"
 #include "ps2inline.h"
 #include "vu0inline.h"
@@ -8,38 +9,38 @@
 #include "rows3.h"
 #include "jt.h"
 
+extern "C" void SetXfKind(SO *pso, XF *pxf, int kind);
 extern "C" {
 struct LO;
-void func_001A58D0(LO *plo, LO *ploParent, int grf);
+void AttachLo(LO *plo, LO *ploParent, int grf);
 struct ALO;
-void SetXfKind(ALO *palo, XF *pxf, int kind);
 void SetSoCnstrForce(SO *pso, int cnstr);
 void SetSoCnstrTorque(SO *pso, int cnstr);
 void func_001F68A8(SO *pso, int value);
 struct SW;
-void func_00147F40(SW *psw);
+void UpdateSwActiveRoots(SW *psw);
 struct LO;
 MATRIX4 *PmatLoWorld(LO *plo);
 void TiltMatUpright__FP7MATRIX3N20(void *, void *, ROWS3 *);
-ROWS3 ConvertXfMat(int, XF *, ROWS3 *);
+MATRIX3 *ConvertXfMat(MATRIX3 *pmatConverted, XF *pxfFrom, XF *pxfTo, const MATRIX3Q *pmat);
 QW DecomposeRotateMatrixEuler(MATRIX3 *pmat);
 QW ConvertXfPos(XF *pxfFrom, XF *pxfTo, QW pos);
-extern char B_003DD490;
+extern char g_sw;
 extern QW g_2a2dd0;
 extern QW g_2be8f0;
 }
 
-void SetHbskHbsks(HBSK *phbsk, int hbsks)
+extern "C" void SetHbskHbsks(HBSK *phbsk, int hbsks)
 {
     ROWS3 mat;
     int hbsksOld = phbsk->hbsks;
     if (hbsksOld != hbsks) {
         if (hbsksOld == 2) {
             if (phbsk->fLocked != 0) {
-                func_001A58D0(phbsk, 0, 0xF);
-                SetXfKind((ALO *)phbsk, phbsk->pxfLinear, 1);
+                AttachLo(phbsk, 0, 0xF);
+                SetXfKind((SO *)phbsk, phbsk->pxfLinear, 1);
                 phbsk->pxfLinear->sub = 0;
-                SetXfKind((ALO *)phbsk, phbsk->pxfAngular, 1);
+                SetXfKind((SO *)phbsk, phbsk->pxfAngular, 1);
                 phbsk->pxfAngular->sub = 0;
                 phbsk->Slot35(g_2a2dd0);
                 SetSoCnstrForce(phbsk, 0);
@@ -47,7 +48,7 @@ void SetHbskHbsks(HBSK *phbsk, int hbsks)
                 func_001F68A8(phbsk, 0);
             }
             phbsk->HandleSpliceEvent(6, 0, 0, 0, 0);
-            func_00147F40((SW *)&B_003DD490);
+            UpdateSwActiveRoots((SW *)&g_sw);
             phbsk->pjt = 0;
         }
         if (hbsks == 2) {
@@ -60,16 +61,18 @@ void SetHbskHbsks(HBSK *phbsk, int hbsks)
                     pxf = pjt->pxfRoot;
                 phbsk->SetParent(pjt, pxf, 3);
                 TiltMatUpright__FP7MATRIX3N20(PmatLoWorld(phbsk), 0, &mat);
-                mat = ConvertXfMat(0, phbsk->pxfAngular->pxfParent, &mat);
+                ROWS3 converted;
+                ConvertXfMat((MATRIX3 *)&converted, 0, phbsk->pxfAngular->pxfParent, (const MATRIX3Q *)&mat);
+                mat = converted;
                 QW euler = DecomposeRotateMatrixEuler((MATRIX3 *)&mat);
-                SetXfKind((ALO *)phbsk, phbsk->pxfAngular, 7);
+                SetXfKind((SO *)phbsk, phbsk->pxfAngular, 7);
                 VECTOR *peuler = (VECTOR *)&phbsk->pxfAngular->posGoal;
                 peuler->x = 0.0f;
                 peuler->z = LaneZInGeneralRegister(euler);
                 peuler->y = 0.0f;
                 phbsk->pxfAngular->sub = hbsks;
                 QW position = ConvertXfPos(0, phbsk->pxfLinear->pxfParent, VectorAdd(pxf->matWorld.row[3], g_2be8f0));
-                SetXfKind((ALO *)phbsk, phbsk->pxfLinear, 7);
+                SetXfKind((SO *)phbsk, phbsk->pxfLinear, 7);
                 phbsk->pxfLinear->posGoal = position;
                 phbsk->pxfLinear->sub = hbsks;
                 func_001F68A8(phbsk, 1);

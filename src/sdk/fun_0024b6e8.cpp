@@ -2,9 +2,8 @@
 #include "types.h"
 #include "sly2.h"
 #include "ps2inline.h"
+#include "mpegcallback.h"
 
-typedef struct CallbackEntry { u8 unknown_0x0[0x10]; s32 argument; } CallbackEntry;
-typedef struct CallbackTable { u8 unknown_0x0[0x18]; s32 (*callback)(void *, s32 *, s32); s32 argument; u32 globalPointer; } CallbackTable;
 typedef struct CallbackOwner { u8 unknown_0x0[0x40]; CallbackTable *table; } CallbackOwner;
 
 extern "C" s32 func_0024B6E8(CallbackOwner *owner)
@@ -18,10 +17,10 @@ extern "C" s32 func_0024B6E8(CallbackOwner *owner)
     if (owner != 0) {
         table = owner->table;
         if (table != 0) {
-            callback = table->callback;
+            callback = (s32 (*)(void *, s32 *, s32))table->entries[1].callback;
             if (callback != 0) {
-                saved = SwapGlobalPointerFromRegisterClobber(table->globalPointer);
-                callback(owner, &slot.index, ((CallbackEntry *)((char *)table + slot.index * 12))->argument);
+                saved = SwapGlobalPointerFromRegisterClobber(table->entries[1].globalPointer);
+                callback(owner, &slot.index, table->entries[slot.index].argument);
                 ReadGlobalPointerClobber();
                 WriteGlobalPointerClobber(saved);
             }

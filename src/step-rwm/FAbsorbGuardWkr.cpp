@@ -9,7 +9,7 @@ extern "C" int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
 struct SO;
 extern "C" int FAbsorbSoWkr(SO *, WKR *wkr);
 extern "C" void GoalStack_HandleMessage(GOALSTACK *, int, WKR *);
-int FAbsorbGuardWkr(STEPGUARD *pguard, WKR *pwkr)
+extern "C" int FAbsorbGuardWkr(STEPGUARD *pguard, WKR *pwkr)
 {
     if (pguard->FLethalHit()) goto post;
     if (pguard->FInvulnerable(pwkr->grftak)) return 1;

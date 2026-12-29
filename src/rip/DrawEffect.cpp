@@ -2,9 +2,7 @@
 #include "sly2.h"
 #include "rip.h"
 #include "matrix3q.h"
-extern "C" {
-int DrawEffectAt(RIP *, QW, MATRIX3Q *);
-}
+int DrawEffectAt(RIP *effect, QW pos, MATRIX3Q *rotation);
 
 /* Draws the effect where it is, and removes it when there is nothing left to draw. */
 extern "C" void DrawEffect(RIP *effect)

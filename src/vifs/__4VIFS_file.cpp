@@ -2,12 +2,14 @@
 // VIFS, the VIF packet builder (vifs.h): it writes VIF codes, and the data they carry, into a DMAS buffer.
 // Code names: source:sly1-decomp vif_writer.
 // Retail 0X226C10-0X227350: one source file, its end from the constructor list (config/us/whole_files.tsv).
-#include "splicesizes.h"
+#include "nodeheaps.h"
 #include "types.h"
 #include "sly2.h"
 #include "vifs.h"
 #include "gifs.h"
 #include "include_asm.h"
+#include "bislayout.h"
+struct BufferedStream;
 
 // The VIF codes: the command in the top byte, its operands below.
 #define VIF_CODE_STCYCL 0x1000000  // the unpacks' cycle: write length (bits 8-15), cycle length (bits 0-7)
@@ -132,7 +134,7 @@ void VIFS::AddVifStmask(unsigned maskValue)
 
 INCLUDE_ASM(0X226E08);
 
-extern "C" int D_002C4430[]; // the bytes of one element of each unpack format
+extern "C" int g_acbVifUnpack[]; // the bytes of one element of each unpack format
 
 // Adds an UNPACK code for count elements to the given VU address, and gives the bytes of data that must follow it.
 extern "C" int VIFS_AddUnpackCommand(VIFS *vifs, int format, int count, int address)
@@ -148,7 +150,7 @@ extern "C" int VIFS_AddUnpackCommand(VIFS *vifs, int format, int count, int addr
     if (vifs->mask != 0)
         word |= VIF_UNPACK_MASKED;
     Push(vifs, word);
-    return D_002C4430[format] * count;
+    return g_acbVifUnpack[format] * count;
 }
 
 extern "C" int VIFS_AddUnpackCommand_226E88(VIFS *, UPK, int, int);
@@ -203,12 +205,12 @@ void VIFS::AddVifUnpack(UPK format, int count, void *source, int address)
     }
 }
 
-extern "C" void ReadBufferedStreamBytes(void *stream, s32, void *);
+extern "C" void ReadBufferedStreamBytes(BufferedStream *stream, s32 byteCount, void *destination);
 
 extern "C" void UnpackHelper__4VIFS3UPKiiPiPPUi(void *vifs, void *format, s32 count, s32 address, s32 *dataBytes, u32 **data);
 
 // An unpack with its data read from a BufferedStream.
-extern "C" void VIFS_AddVifUnpackFromStream(void *vifs, void *format, s32 count, void *stream, s32 address) {
+extern "C" void VIFS_AddVifUnpackFromStream(void *vifs, void *format, s32 count, BufferedStream *stream, s32 address) {
     s32 dataBytes;
     u32 *data;
 
@@ -274,46 +276,12 @@ void VIFS::AddVifGifs(GIFS *gifs)
 }
 
 #define DEFAULT_INIT_PRIORITY 0xFFFF // the priority g++ gives static constructors without one
-#define NODE_HEAP_ALIGNMENT 0x10
 
 extern "C" {
-struct SLOTHEAP;
-
-SLOTHEAP *CreateSlotheapSwAlign(SLOTHEAP *self, s32 cb, s32 cslot, s32 cbAlign);
-extern s32 B_002DD2E0;
-extern s32 B_002DD2E4;
-extern s32 B_002DD2E8;
-extern s32 B_002DD2EC;
-extern s32 B_002DD2F0;
-extern s32 B_002DD2F4;
-extern struct SLOTHEAP B_004520A8;
-extern struct SLOTHEAP B_004520D0;
-extern struct SLOTHEAP B_004520F8;
-extern struct SLOTHEAP B_00452120;
-extern struct SLOTHEAP B_00452148;
-extern struct SLOTHEAP B_00452170;
-
 // The static initializer: counts this module in as a user of each script node heap; the first user creates the heap.
 void StaticInitSlotheaps_2271f8(s32 initialize, s32 priority) {
     if ((priority == DEFAULT_INIT_PRIORITY) && (initialize != 0)) {
-        if (++B_002DD2E0 == 1) {
-            CreateSlotheapSwAlign(&B_004520A8, PAIR_SIZE, 0x2000, NODE_HEAP_ALIGNMENT);
-        }
-        if (++B_002DD2E4 == 1) {
-            CreateSlotheapSwAlign(&B_004520D0, VARB_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
-        }
-        if (++B_002DD2E8 == 1) {
-            CreateSlotheapSwAlign(&B_004520F8, FRAME_SIZE, 0x200, NODE_HEAP_ALIGNMENT);
-        }
-        if (++B_002DD2EC == 1) {
-            CreateSlotheapSwAlign(&B_00452120, PROC_SIZE, 0x800, NODE_HEAP_ALIGNMENT);
-        }
-        if (++B_002DD2F0 == 1) {
-            CreateSlotheapSwAlign(&B_00452148, SIDEBAG_SIZE, 0xC8, NODE_HEAP_ALIGNMENT);
-        }
-        if (++B_002DD2F4 == 1) {
-            CreateSlotheapSwAlign(&B_00452170, METHOD_SIZE, 0x100, NODE_HEAP_ALIGNMENT);
-        }
+        UseNodeSlotheaps();
     }
 }
 }

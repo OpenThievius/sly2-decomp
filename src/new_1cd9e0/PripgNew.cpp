@@ -2,16 +2,16 @@
 #include "sw.h"
 #include "factory.h"
 #include "rip.h"
-extern "C" char *PvAllocSlotheapImpl(SLOTHEAP *pslotheap);
+#include "slotheaps.h"
 void *memset(void *, int, unsigned int);
 struct SL;
 extern "C" SL *PdlFromSwCid(SW *psw, s32 cid);
 struct SL;
 extern "C" void AppendSlEntry(SL *psl, void *pv);
-extern char D_002D9978[];
-extern char D_002D77D8[];
+extern char g_vtableSo[];
+extern char g_vtableRipg[];
 
-RIPG *PripgNew(SW *sw, int kind)
+extern "C" RIPG *PripgNew(SW *sw, int kind)
 {
     if (kind == 0 && sw->pripgCached != 0)
         return (RIPG *)sw->pripgCached;
@@ -22,10 +22,10 @@ RIPG *PripgNew(SW *sw, int kind)
     NEWSO *pnew = (NEWSO *)pripg;
     pnew->basic.field_0x0 = 0;
     pnew->basic.psidebag = 0;
-    pnew->basic.pvtbl = D_002D9978;
+    pnew->basic.pvtbl = g_vtableSo;
     __7GLOBSET(&pnew->globset);
     pripg->kind = kind;
-    pnew->basic.pvtbl = D_002D77D8;
+    pnew->basic.pvtbl = g_vtableRipg;
     AppendSlEntry(PdlFromSwCid(sw, 0x57), pripg);
     pripg->Init();
     pripg->AddHierarchy();

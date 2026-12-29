@@ -5,6 +5,7 @@
 #include "shopmenu.h"
 /* the emitter started when a gadget is refused */
 #define EMITTER_GADGET_REFUSED 0x2E
+extern "C" void SetEmitterUnpositioned(AMB *pamb, LO *palo);
 extern "C" {
 s32 FButtonPressedWithin(struct JOY *pjoy, u32 grfbtn, f32 dt);
 int GetJtPower(JT *);
@@ -12,14 +13,13 @@ struct AMB;
 AMB *NewEmitter(s32 sfxid);
 struct AMB;
 struct LO;
-void SetEmitterUnpositioned(AMB *pamb, LO *palo);
-extern GADGETDEF D_002BCD00[];
-extern int D_002C3258[];
+extern GADGETDEF g_agadgetdef[];
+extern int g_agrfbtnGadgetSlot[];
 void UpdateJtGadgets(JT *self)
 {
     if (self->pjoy) {
         for (int index = 0; index < 3; index++) {
-            int button = D_002C3258[index];
+            int button = g_agrfbtnGadgetSlot[index];
             GADGETSLOT *slot = &self->aslot[index];
             int gadget = slot->gadget;
             switch (slot->state) {
@@ -27,11 +27,11 @@ void UpdateJtGadgets(JT *self)
                 if (FButtonPressedWithin(self->pjoy, button, 0.15f)) {
                     if (!self->FCanUseGadget(gadget)) {
                         SetEmitterUnpositioned(NewEmitter(EMITTER_GADGET_REFUSED), 0);
-                    } else if (GetJtPower(self) < D_002BCD00[gadget].power) {
+                    } else if (GetJtPower(self) < g_agadgetdef[gadget].power) {
                         SetEmitterUnpositioned(NewEmitter(EMITTER_GADGET_REFUSED), 0);
                         self->tPowerUse = g_2dded0.t;
                     } else {
-                        SetJtGadgetSlotState(self, slot, D_002BCD00[gadget].slotState);
+                        SetJtGadgetSlotState(self, slot, g_agadgetdef[gadget].slotState);
                     }
                 }
                 break;

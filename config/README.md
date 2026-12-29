@@ -25,6 +25,7 @@ The other version, PAL (Europe, v2.01, `SCES_525.29`), has no Splat config: it i
 | `eu/map.tsv` | `us_address`, `other_address`, `size`, `status` (`identical`, `same`, `gap`, `none`), written by `scripts/pair_versions.py` |
 | `eu/c_status.tsv` | per matched US function: does the same C reproduce the PAL code (`score`), and do its relocation sites resolve to the paired PAL addresses (`addresses`), written by `scripts/version_check.py` |
 | `eu/addresses.tsv` | the data addresses the matched functions use, US to PAL, with the sites that agree |
+| `eu/function_diff.tsv`, `eu/data_diff.tsv`, `eu/data_status.tsv` | what PAL does not reproduce and the data totals of its report, written by `scripts/pal_diff.py` |
 
 Regenerate with `make pal` (needs `work/elf/SCES_525.29`); `make pal-check` (part of `make check`) needs no executable. See [docs/build/building.md](../docs/build/building.md#other-versions-pal).
 

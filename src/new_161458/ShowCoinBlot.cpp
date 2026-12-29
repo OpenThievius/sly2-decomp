@@ -5,7 +5,7 @@ void ShowCoinBlot(SW *psw) {
     BLOT *pblot = (BLOT *)psw->ahudblot[1].plo;
     if (pblot != 0) {
         pblot->Select(-1);
-        func_00212A30(pblot);
+        ResetBlotVisibleTime(pblot);
     }
 }
 }

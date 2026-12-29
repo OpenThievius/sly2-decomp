@@ -2,9 +2,10 @@
 #include "cref.h"
 #include "refsplice.h"
 extern "C" const ARGTYPES<2> RO_002A3C08;
-extern "C" void func_00149828(void *, int, int);
+struct VOLBTN;
+extern "C" void AddVolbtnTaskRequest(VOLBTN *pvolbtn, int oid, int state);
 
-extern "C" CRef F105508(void *object, int count, CRef *args)
+extern "C" CRef F105508(VOLBTN *object, int count, CRef *args)
 {
     ARGTYPES<2> aotyp = RO_002A3C08;
     int arg0;
@@ -12,6 +13,6 @@ extern "C" CRef F105508(void *object, int count, CRef *args)
     RefSetArgsFromSplice(2, args, &aotyp, &arg0, &arg1);
     CRef ref;
     ref.SetTag(TAGK_Void);
-    func_00149828(object, arg0, arg1);
+    AddVolbtnTaskRequest(object, arg0, arg1);
     return ref;
 }

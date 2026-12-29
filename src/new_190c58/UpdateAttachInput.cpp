@@ -31,7 +31,7 @@ s128 PosLoWorld(LO *plo);
 int FFilterOxa(OXA *, GEOM *);
 void bevy_camera_follow_push_out(SW *, QW, QW, int (*)(OXA *, GEOM *), OXA *, int *, GEOM ***);
 int ClsgClipEdgeToObject(GEOM *, QW, QW, int, LSG *);
-void func_001F38A8(struct GEOM *pgeom);
+void UpdateGeomShapeWorld(struct GEOM *pgeom);
 QW ComputeVertexMinimum(int, QW *);
 QW ComputeVertexMaximum(int, QW *);
 int PruneBsp__FP3BSPP6VECTORfPP3BSP(BSP *, BSP *, QW, float, int *, BSP **);
@@ -43,19 +43,19 @@ void SetAttachSubstate(ATTACH *, int);
 s32 FAsegaGone(ASEGA *asega);
 s32 FButtonPressedWithin(struct JOY *pjoy, u32 grfbtn, f32 dt);
 s32 GrfbtnVjoyPressedWithin(JOY *pjoy, u32 grfbtn, f32 dtWithin);
-void ClearVjoyPresses(char *pvjoy, int grfbtn);
+void ClearVjoyPresses(JOY *pjoy, int grfbtn);
 struct JMP;
 void SetJmpState(JMP *pjmp, int kind, int param, void *pvBody);
 void StartBinoc(BINOC *binoc, int mode, void *so, void *blot);
 void Carry_Attach(CARRYPART *, SO *);
 struct BASIC;
 int FIsBasicDerivedFrom(BASIC *pbasic, int cidBase);
-int func_001423A0(JT *);
+int FCanJtThrowCarry(JT *);
 int GetJtPower(JT *);
 unsigned GrfbtnJtGadget(JT *, int);
-extern SW B_003DD490;
+extern SW g_sw;
 extern QW g_2a2dc0;
-extern int B_002DFBC4;
+extern int g_grfPadSelect;
 extern float D_002BF5B0;
 extern float D_FLT_002BF5B4;
 extern float D_FLT_002BF5B8;
@@ -104,7 +104,7 @@ extern "C" void UpdateAttachInput(ATTACH *pattach)
             }
         binoc:
             if (GrfbtnVjoyPressedWithin(pjoy, 0x400, 0.15f) && pattach->pjt->FCanUseGadget(3)) {
-                ClearVjoyPresses((char *)pjoy, 0x400);
+                ClearVjoyPresses(pjoy, 0x400);
                 StartBinoc((BINOC *)pattach->pjt->PvBinoc(), 0, 0, 0);
             }
             break;
@@ -138,7 +138,7 @@ extern "C" void UpdateAttachInput(ATTACH *pattach)
                 int cgeom;
                 GEOM **apgeom;
                 int igeom;
-                bevy_camera_follow_push_out(&B_003DD490, posEnd, posStart, FFilterOxa, pattach->pjt->poxa, &cgeom, &apgeom);
+                bevy_camera_follow_push_out(&g_sw, posEnd, posStart, FFilterOxa, pattach->pjt->poxa, &cgeom, &apgeom);
                 for (igeom = 0; igeom < cgeom; igeom++) {
                     int clsg = ClsgClipEdgeToObject(apgeom[igeom], posStart, posEnd, 8, alsg);
                     for (int ilsg = 0; ilsg < clsg; ilsg++) {
@@ -152,10 +152,10 @@ extern "C" void UpdateAttachInput(ATTACH *pattach)
                     int cbspMax = 0;
                     GEOM *pgeom = (GEOM *)pattach->pjt->pasegDefault;
                     GEOMSHAPE *pshape = &pgeom->shapeWorld;
-                    func_001F38A8(pgeom);
+                    UpdateGeomShapeWorld(pgeom);
                     QW posMin = ComputeVertexMinimum(pshape->cpos, pshape->apos);
                     QW posMax = ComputeVertexMaximum(pshape->cpos, pshape->apos);
-                    bevy_camera_follow_push_out(&B_003DD490, posMin, posMax, FFilterOxa, pattach->pjt->poxa, &cgeom, &apgeom);
+                    bevy_camera_follow_push_out(&g_sw, posMin, posMax, FFilterOxa, pattach->pjt->poxa, &cgeom, &apgeom);
                     for (igeom = 0; igeom < cgeom; igeom++) {
                         int cbsp = apgeom[igeom]->bsp.field_0x4;
                         cbspMax = cbsp < cbspMax ? cbspMax : cbsp;
@@ -169,18 +169,18 @@ extern "C" void UpdateAttachInput(ATTACH *pattach)
                         GEOM *pgeomOther = apgeom[igeom];
                         XP *pxp = 0;
                         if (pgeomOther->grf & GEOM_SPHERE) {
-                            MarkSoContactsSphereBsp(&B_003DD490, pgeomOther, pgeom, 0, 0, &pxp);
+                            MarkSoContactsSphereBsp(&g_sw, pgeomOther, pgeom, 0, 0, &pxp);
                         } else {
                             int cbspLeft = cbspMax;
                             BSP *pbspNext = absp;
                             if (PruneBsp__FP3BSPP6VECTORfPP3BSP(pgeomOther->bsp.absp, (BSP *)0x7FFFFFFF, posCenter, radius, &cbspLeft, &pbspNext) == 2) {
                                 int cbsp = pbspNext - absp;
                                 pbspNext--;
-                                MarkSoContactsBspBsp(&B_003DD490, pgeom, pgeomOther, cbsp, pgeomOther->bsp.absp, pbspNext, &pxp);
+                                MarkSoContactsBspBsp(&g_sw, pgeom, pgeomOther, cbsp, pgeomOther->bsp.absp, pbspNext, &pxp);
                             }
                         }
                         if (pxp != 0) {
-                            FreeSwMqList__FP2SWP2MQ(&B_003DD490, pxp);
+                            FreeSwMqList__FP2SWP2MQ(&g_sw, pxp);
                             CStackFrame_Destructor(frame, 2);
                             goto next;
                         }
@@ -212,7 +212,7 @@ extern "C" void UpdateAttachInput(ATTACH *pattach)
                 pattach->pjt->SetMode(0);
             break;
         case 5:
-            if (FIsBasicDerivedFrom(pattach->ptarget, 0xB) && func_001423A0(pattach->pjt)) {
+            if (FIsBasicDerivedFrom(pattach->ptarget, 0xB) && FCanJtThrowCarry(pattach->pjt)) {
                 pattach->pjt->field_0xF5C = pattach->ptarget;
                 pattach->pjt->sPipe = pattach->value;
                 pattach->pjt->SetMode(8);
@@ -223,7 +223,7 @@ extern "C" void UpdateAttachInput(ATTACH *pattach)
                 pattach->pjt->SetMode(0);
             else if (pattach->pjt->focusMode == 4)
                 pattach->pjt->SetMode(0);
-            else if ((B_002DFBC4 & 1) == 0 && !(pjoy->grfbtn & GrfbtnJtGadget(pattach->pjt, 0x28)))
+            else if ((g_grfPadSelect & 1) == 0 && !(pjoy->grfbtn & GrfbtnJtGadget(pattach->pjt, 0x28)))
                 pattach->pjt->SetMode(0);
             break;
         default:
@@ -231,9 +231,9 @@ extern "C" void UpdateAttachInput(ATTACH *pattach)
             jump:
                 SetJmpState((JMP *)pattach->pjt->PvJmp(), 1, 0, 0);
             } else if (GrfbtnVjoyPressedWithin(pjoy, 0x400, 0.15f) && pattach->pjt->FCanUseGadget(3) && (pattach->kind == 0 || pattach->kind == 13)) {
-                ClearVjoyPresses((char *)pjoy, 0x400);
+                ClearVjoyPresses(pjoy, 0x400);
                 StartBinoc((BINOC *)pattach->pjt->PvBinoc(), 0, 0, 0);
-            } else if (pattach->noHold == 0 && (B_002DFBC4 & 1) == 0 && !(pjoy->grfbtn & JOYBTN_Circle)) {
+            } else if (pattach->noHold == 0 && (g_grfPadSelect & 1) == 0 && !(pjoy->grfbtn & JOYBTN_Circle)) {
                 pattach->pjt->SetMode(0);
             }
             break;

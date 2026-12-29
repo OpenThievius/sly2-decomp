@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "sndsystem.h"
 #include "rhythm.h"
 #define RHYTHM_CUES_MAX 3
 
 
 extern "C" {
 void *memmove(void *, const void *, unsigned int);
-extern char B_003DD040;
-float MarkClockTickRealOnly__FP5CLOCK(void *);
+extern SNDSYSTEM g_sndsystem;
+f32 MarkClockTickRealOnly__FP5CLOCK(SNDSYSTEM *psnd);
 
 /* Queues a cue for a dancer: the move for `button` at `time`. A full queue drops its oldest cue. */
 void QueueRhythmCue(RHYTHM *rhythm, DANCER *dancer, int button, int oid, float time)
@@ -25,7 +26,7 @@ void QueueRhythmCue(RHYTHM *rhythm, DANCER *dancer, int button, int oid, float t
     cue->btn = button;
     cue->oid = oid;
     cue->time = time;
-    cue->tQueued = MarkClockTickRealOnly__FP5CLOCK(&B_003DD040);
+    cue->tQueued = MarkClockTickRealOnly__FP5CLOCK(&g_sndsystem);
     cue->fPlayed = 0;
     cue->fAnnounced = 0;
     cue->fHit = 0;

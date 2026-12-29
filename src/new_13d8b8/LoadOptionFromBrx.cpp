@@ -55,11 +55,11 @@ void FilterColorRgba8_1ed278(RGBA *prgba);
 void *AllocateZeroedFrontMemory(ALLOCREQ *preq);
 void *AllocateZeroedBackMemory(ALLOCREQ *preq);
 void ReadBufferedStreamBytes(BufferedStream *pbis, int cb, void *pv);
-OPTSET *func_00210120(SW *psw);
-DCB *func_001A5D58(LO *plo);
+OPTSET *PoptsetAllocSw(SW *psw);
+DCB *PdcbAllocLo(LO *plo);
 void DcbSetOptionPlo(LO *plo, OPTSET *poptset);
 void DcbCallOptionPlo(LO *plo, void *pv);
-extern SW B_003DD490;
+extern SW g_sw;
 }
 
 static inline void *PvAllocSwClear(int cb, int cbAlign = 0x10)
@@ -76,7 +76,7 @@ static inline void *PvAllocStackClear(int cb, int cbAlign = 0x10)
     req.cbAlign = cbAlign;
     return AllocateZeroedBackMemory(&req);
 }
-void LoadOptionFromBrx(BASIC *const pbasic, EOPID *peopid, unsigned int grfopt, BufferedStream *pbis)
+extern "C" void LoadOptionFromBrx(BASIC *const pbasic, EOPID *peopid, unsigned int grfopt, BufferedStream *pbis)
 {
     LO *plo = (LO *)pbasic;
     if (grfopt & 0x401) {
@@ -184,10 +184,10 @@ void LoadOptionFromBrx(BASIC *const pbasic, EOPID *peopid, unsigned int grfopt, 
             case 2:
                 if (grfopt & 0x80) {
                     int oid = pbis->ReadS32();
-                    OPTSET *poptset = func_00210120(&B_003DD490);
+                    OPTSET *poptset = PoptsetAllocSw(&g_sw);
                     poptset->oid = oid;
                     poptset->ib = (char *)pv - (char *)pbasic;
-                    DCB *pdcb = func_001A5D58(plo);
+                    DCB *pdcb = PdcbAllocLo(plo);
                     pdcb->pv = poptset;
                     pdcb->pfn = (void (*)(LO *, void *))DcbSetOptionPlo;
                 } else {
@@ -335,10 +335,10 @@ void LoadOptionFromBrx(BASIC *const pbasic, EOPID *peopid, unsigned int grfopt, 
             case 2:
                 if (grfopt & 0x100) {
                     int oid = pbis->ReadS32();
-                    OPTCALL *poptcall = (OPTCALL *)func_00210120(&B_003DD490);
+                    OPTCALL *poptcall = (OPTCALL *)PoptsetAllocSw(&g_sw);
                     poptcall->oid = oid;
                     poptcall->pmf = peopid->pmfSetAlt;
-                    DCB *pdcb = func_001A5D58(plo);
+                    DCB *pdcb = PdcbAllocLo(plo);
                     pdcb->pfn = DcbCallOptionPlo;
                     pdcb->pv = poptcall;
                 } else {
