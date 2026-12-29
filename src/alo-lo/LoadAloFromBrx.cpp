@@ -17,7 +17,7 @@ int ReadBufferedQuadratic(void *stream, void *destination);
 int ReadBufferedRange(void *stream, void *destination);
 void *AllocateZeroedFrontMemory(ALLOCREQ *);
 void *PvAllocAct(int);
-QW GetXfDofValue(XF *, XF *);
+QW GetXfDofValue(XF *pxf, MATRIX4 *pmat);
 void InsertXfAct(ALO *, XF *, ACT *);
 void LoadAloIkLimbs(ALO *, Bis *);
 struct SO;
@@ -131,7 +131,7 @@ extern "C" void LoadAloFromBrx(ALO *palo, BufferedStream *pbis)
                 break;
             default:
                 ReadBufferedMatrix4(pbis, &pxf->mat);
-                QW value = GetXfDofValue(pxf, pxf);
+                QW value = GetXfDofValue(pxf, &pxf->mat);
                 pxf->field_0xE0 = value;
                 pxf->posGoal = value;
                 break;
@@ -141,14 +141,14 @@ extern "C" void LoadAloFromBrx(ALO *palo, BufferedStream *pbis)
                 pactPos->act.palo = palo;
                 pactPos->act.pxf = pxf;
                 pactPos->act.priority = -1;
-                pactPos->posTarget = GetXfDofValue(pxf, pxf);
+                pactPos->posTarget = GetXfDofValue(pxf, &pxf->mat);
                 InsertXfAct(palo, pxf, &pactPos->act);
             }
             if (fActLookat) {
                 pactLookat->act.palo = palo;
                 pactLookat->act.pxf = pxf;
                 pactLookat->act.priority = pactLookat->priorityRest;
-                pactLookat->posTarget = GetXfDofValue(pxf, pxf);
+                pactLookat->posTarget = GetXfDofValue(pxf, &pxf->mat);
                 InsertXfAct(palo, pxf, &pactLookat->act);
             }
             if (fActBank) {

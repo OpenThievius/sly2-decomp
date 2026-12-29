@@ -15,7 +15,7 @@ void DecomposeRotateMatrixRad(MATRIX3 *, float *, VECTOR *);
 float GLimitAbs(float, float);
 
 extern "C" {
-MATRIX3 *ConvertXfMat(MATRIX3 *pmatConverted, XF *pxfFrom, XF *pxfTo, const MATRIX3Q *pmat);
+MATRIX3Q ConvertXfMat(XF *pxfFrom, XF *pxfTo, const MATRIX3Q *pmat);
 ROWS3 MatMulMatTransMat(XF *, ROWS3 *);
 
 // Angular acceleration toward the rotation `target`: the speed limit is psmp->svFast, the braking rate (svFast - svSlow) / dtFast.
@@ -39,9 +39,8 @@ void AccelSoTowardMatSmooth__FP2SOfP7MATRIX3P3SMP(SO *pso, ROWS3 *target, SMP *p
         pxf->accelQ = VectorAdd(pxf->accelQ, *(QW *)&dv);
     }
     {
-        ROWS3 converted;
-        ConvertXfMat((MATRIX3 *)&converted, 0, pxf->pxfParent, (const MATRIX3Q *)target);
-        matTarget = converted;
+        MATRIX3Q converted = ConvertXfMat(0, pxf->pxfParent, (const MATRIX3Q *)target);
+        matTarget = *(ROWS3 *)&converted;
     }
     NormalizeRotateMatrix3((MATRIX3 *)&matTarget);
     matError = MatMulMatTransMat(pxf, &matTarget);

@@ -629,7 +629,7 @@ static inline QW VectorAlong(QW pos, QW dpos, float u)
 }
 
 /* where a sphere touches a BSP: its faces first, then the edges between two of its surfaces, then the vertices no edge hit covers */
-extern "C" int CsbiIntersectSphereBsp__FP6VECTORfiP3BSPT3P4GEOMiP3SBI(QW posCenter, float radius, GEOM *pgeom, int cbspMax, int cbspPruned, BSP *abspPruned, int csbiMax, SBI *asbi)
+extern "C" int CsbiIntersectSphereBsp(QW posCenter, float radius, GEOM *pgeom, BSP *pbspMax, int cbspPruned, BSP *abspPruned, int csbiMax, SBI *asbi)
 {
     VERTEXHIT avh[0x100];
     CSTACKFRAME frame;
@@ -649,7 +649,7 @@ extern "C" int CsbiIntersectSphereBsp__FP6VECTORfiP3BSPT3P4GEOMiP3SBI(QW posCent
         int cbsp = IMin(BSP_PRUNE_MAX, pgeom->bsp.field_0x4);
         abspPruned = (BSP *)PvAllocStack(cbsp * sizeof(BSP));
         pbspNext = abspPruned;
-        switch (PruneBsp__FP3BSPP6VECTORfPP3BSP(pgeom->bsp.absp, (BSP *)cbspMax, posCenter, radius, &cbsp, &pbspNext)) {
+        switch (PruneBsp__FP3BSPP6VECTORfPP3BSP(pgeom->bsp.absp, pbspMax, posCenter, radius, &cbsp, &pbspNext)) {
         case BSPSIDE_Back:
             goto inside;
         case BSPSIDE_Front:
@@ -806,8 +806,8 @@ clear:
         psurf->grf &= ~(SURF_PRUNED | SURF_EDGES_TESTED | SURF_FACE_TESTED | SURF_FACE_HIT);
     }
 inside:
-    if (csbi == 0 && PcgtPointInCbsp(pgeom->bsp.absp, (BSP *)cbspMax, posCenter)) {
-        bevy_physics_sphere_1a9108(pgeom->bsp.absp, (BSP *)cbspMax, radius, &pgeom->shapeWorld, posCenter, asbi);
+    if (csbi == 0 && PcgtPointInCbsp(pgeom->bsp.absp, pbspMax, posCenter)) {
+        bevy_physics_sphere_1a9108(pgeom->bsp.absp, pbspMax, radius, &pgeom->shapeWorld, posCenter, asbi);
         csbi = 1;
     }
 done:
@@ -818,7 +818,7 @@ done:
 extern "C" void MarkSoContactsSphereBsp(SW *psw, GEOM *pgeomSphere, GEOM *pgeomBsp, int cbspPruned, BSP *abspPruned, XP **ppxpFirst)
 {
     SBI asbi[0x40];
-    int csbi = CsbiIntersectSphereBsp__FP6VECTORfiP3BSPT3P4GEOMiP3SBI(pgeomSphere->pxf->matWorld.row[3], pgeomSphere->radius, pgeomBsp, BSP_NO_LAST, cbspPruned, abspPruned, 0x40, asbi);
+    int csbi = CsbiIntersectSphereBsp(pgeomSphere->pxf->matWorld.row[3], pgeomSphere->radius, pgeomBsp, (BSP *)BSP_NO_LAST, cbspPruned, abspPruned, 0x40, asbi);
     for (int isbi = csbi - 1; isbi >= 0; isbi--)
     {
         SBI *psbi = &asbi[isbi];

@@ -4,7 +4,7 @@
 #include "xf.h"
 
 extern "C" {
-void GetXfLocalRateMatrix(MATRIX4 *pmat, XF *pxf);
+MATRIX4 GetXfLocalRateMatrix(XF *pxf);
 void InvertMatrix4Affine(MATRIX4 *pmatOut, MATRIX4 *pmat);
 void __ml__FRC7MATRIX4T0(MATRIX4 *pmatOut, const MATRIX4 *first, const MATRIX4 *second);
 }
@@ -15,13 +15,16 @@ static inline void AddMatrix(MATRIX4 *sum, const MATRIX4 &first, const MATRIX4 &
         sum->row[row] = VectorAdd(first.row[row], second.row[row]);
 }
 
-extern "C" MATRIX4 *GetXfChainRateMatrix(MATRIX4 *pmatOut, XF *pxfFirst, XF *pxfEnd)
+#ifdef __mips__
+extern "C" MATRIX4 GetXfChainRateMatrix(XF *pxfFirst, XF *pxfEnd) return matRate;
 {
+#else
+extern "C" MATRIX4 GetXfChainRateMatrix(XF *pxfFirst, XF *pxfEnd)
+{
+    MATRIX4 matRate;
+#endif
+    MATRIX4 *pmatOut = &matRate;
     MATRIX4 local;
-    MATRIX4 rate;
-    MATRIX4 sum;
-    MATRIX4 product;
-    MATRIX4 inverse;
     memset(pmatOut, 0, sizeof(MATRIX4));
     for (XF *pxf = pxfFirst; pxf != pxfEnd; pxf = pxf->pxfParent) {
         switch (pxf->kind) {
@@ -32,9 +35,12 @@ extern "C" MATRIX4 *GetXfChainRateMatrix(MATRIX4 *pmatOut, XF *pxfFirst, XF *pxf
         case 15:
         case 19:
             break;
-        default:
-            GetXfLocalRateMatrix(&rate, pxf);
-            local = rate;
+        default: {
+            local = GetXfLocalRateMatrix(pxf);
+            MATRIX4 rate;
+            MATRIX4 sum;
+            MATRIX4 product;
+            MATRIX4 inverse;
             if (pxf->pxfParent != 0) {
                 MATRIX4 *psum = &sum;
                 __ml__FRC7MATRIX4T0(&product, &pxf->pxfParent->matWorld, &local);
@@ -51,13 +57,18 @@ extern "C" MATRIX4 *GetXfChainRateMatrix(MATRIX4 *pmatOut, XF *pxfFirst, XF *pxf
             }
             break;
         }
+        }
     }
     if (pxfEnd != 0) {
+        MATRIX4 rate;
+        MATRIX4 sum;
         MATRIX4 *psum = &sum;
         MATRIX4 *prate = &rate;
         InvertMatrix4Affine(psum, &pxfEnd->matWorld);
         __ml__FRC7MATRIX4T0(prate, psum, pmatOut);
         memcpy(pmatOut, prate, sizeof(MATRIX4));
     }
-    return pmatOut;
+#ifndef __mips__
+    return matRate;
+#endif
 }

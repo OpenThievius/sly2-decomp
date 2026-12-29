@@ -3,4 +3,4 @@
 // listed in config/us/data_files.tsv (link_image.py links it at its address and checks the bytes).
 
 // data-ok: retail's bytes at 0X2C44E0
-unsigned int g_ptXfRangeNone[4] = {0, 0x3f800000, 0, 0};
+unsigned int g_tXfRangeNone[4] = {0, 0x3f800000, 0, 0};

@@ -22,7 +22,7 @@ s128 PosLoWorld(LO *plo);
 void FindCrvClosestPointAll(CRV *pcrv, QW pos, CONSTR *pconstr, QW *pposClosest, QW *pnormTangentClosest, float *pu, float *ps);
 struct LO;
 CARRYANCHOR *PloFindCarryAnchor(JT *pjt, LO *ploContext);
-QW GetXfDofValue(XF *, const MATRIX4 *);
+QW GetXfDofValue(XF *pxf, MATRIX4 *pmat);
 ACT1 *CreateXfAct1(ALO *palo, XF *pxf, int priority, int xfk, int mode, QW posTarget);
 void ReblendAsegbl(ASEGBL *pasegbl);
 void QueueSwCallbackOnce(void *, JT *, PMFARG, void *);

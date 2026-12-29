@@ -8,10 +8,18 @@
 
 void *memcpy(void *, const void *, unsigned int);
 extern "C" {
-MATRIX3 *LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(MATRIX3 *pmatResult, QW eul);
+MATRIX3Q LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(QW eul);
 QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
-/* Builds in dest the transform's matrix with value put in as its degree of freedom (XF::dof) says. */
-MATRIX4 *BuildXfLocalMatrix(MATRIX4 *dest, XF *pxf, QW value) {
+/* The transform's matrix with value put in as its degree of freedom (XF::dof) says. */
+#ifdef __mips__
+MATRIX4 BuildXfLocalMatrix(XF *pxf, QW value) return mat;
+{
+#else
+MATRIX4 BuildXfLocalMatrix(XF *pxf, QW value)
+{
+    MATRIX4 mat;
+#endif
+    MATRIX4 *dest = &mat;
     switch (pxf->dof) {
     case 1: case 4: case 5: case 9: case 10: {
         memcpy(dest, &pxf->mat, sizeof(MATRIX4));
@@ -26,8 +34,7 @@ MATRIX4 *BuildXfLocalMatrix(MATRIX4 *dest, XF *pxf, QW value) {
         memcpy(dest, &pxf->mat, sizeof(MATRIX4));
         break;
     case 6: case 7: {
-        MATRIX3Q rotation;
-        LoadRotateMatrixEuler__FP6VECTORP7MATRIX3((MATRIX3 *)&rotation, value);
+        MATRIX3Q rotation = LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(value);
         __as__6VECTORG9VU_VECTOR(&dest->row[3], pxf->mat.row[3]);
         *(MATRIX3Q *)dest = rotation;
         dest->mat[3][3] = 1.0f;
@@ -57,6 +64,8 @@ MATRIX4 *BuildXfLocalMatrix(MATRIX4 *dest, XF *pxf, QW value) {
     case 0: case 8: case 13: case 14: case 15:
         break;
     }
-    return dest;
+#ifndef __mips__
+    return mat;
+#endif
 }
 }

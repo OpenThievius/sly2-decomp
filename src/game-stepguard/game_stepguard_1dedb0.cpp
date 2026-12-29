@@ -275,7 +275,7 @@ extern "C" void ApplyLoWorldMatrix(LO *lo, MATRIX4 *world, float uAlpha, float u
 
 extern "C" MATRIX3Q BuildOrthonormalMatrixY__FP6VECTORT0P7MATRIX3(QW, QW);
 
-extern "C" MATRIX4 LoadMatrixFromPosRotScale(QW, MATRIX3Q *, float *);
+extern "C" MATRIX4 LoadMatrixFromPosRotScale(QW pos, QW *rot, float *scale);
 
 extern "C" QW *__as__6VECTORG9VU_VECTOR(QW *self, QW value);
 
@@ -315,7 +315,7 @@ extern "C" void RenderLaserSelf(LASER *laser)
                 scale[0] = length * 0.01f;
                 scale[1] = 1.0f;
                 scale[2] = 1.0f;
-                core = LoadMatrixFromPosRotScale(*(QW *)&apos[0], &basis, scale);
+                core = LoadMatrixFromPosRotScale(*(QW *)&apos[0], basis.row, scale);
                 ApplyLoWorldMatrix(plos->ploBeamCore, &core, 1.0f, 1.0f);
             }
         }
@@ -328,7 +328,7 @@ extern "C" void RenderLaserSelf(LASER *laser)
                 float scale[3];
                 ASEGA *pasega = pfx->pasega;
                 pfx->panim->GetValues(pasega->tLocal, pasega->svtLocal, scale, 0);
-                world = LoadMatrixFromPosRotScale(*(QW *)&apos[iend], &basis, scale);
+                world = LoadMatrixFromPosRotScale(*(QW *)&apos[iend], basis.row, scale);
             } else {
                 MATRIX4 *pmat = &world;
                 __as__6VECTORG9VU_VECTOR(&pmat->row[3], *(QW *)&apos[iend]);

@@ -715,7 +715,7 @@ extern "C" int NChooseObstacleDirection(OBSTACLE *, PATHZONE *, float *, int, fl
 
 // When an obstacle blocks the straight way from pos to the curve just ahead of sNow: the way around it to take
 // (NChooseObstacleDirection's), from the point where the curve leaves it (*psExit, when asked for). 0 when nothing blocks.
-extern "C" int func_001BD718(float sNow, QW pos, PATHZONE *ppathzone, void *pquery, CRV *pcrv, int fForward, OBSTACLE **ppobstacle, float *psExit)
+extern "C" int func_001BD718(QW pos, PATHZONE *ppathzone, void *pquery, CRV *pcrv, float sNow, int fForward, OBSTACLE **ppobstacle, float *psExit)
 {
     QW posTarget;
     QW posExit;

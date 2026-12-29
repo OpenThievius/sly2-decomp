@@ -40,7 +40,7 @@ extern float D_002C4630;
 int FFloatsNear(float a, float b, float tolerance);
 float RadNormalize__Ff(float);
 float GSmooth__FfffP3SMPPf(float, float, float, SMP *, float *);
-QW GetXfDofValue(XF *, XF *);
+QW GetXfDofValue(XF *pxf, MATRIX4 *pmat);
 MATRIX4 BuildXfLocalMatrix(XF *, QW);
 QW DecomposeRotateMatrixEuler(QW *);
 MATRIX3Q LoadRotateMatrix(QW);
@@ -98,7 +98,7 @@ static inline QW GoalOf(XF *pxf)
     QW goal;
     switch (pxf->sub) {
     case 0:
-        goal = GetXfDofValue(pxf, pxf);
+        goal = GetXfDofValue(pxf, &pxf->mat);
         break;
     case 1: {
         GOALVECTOR value;
@@ -415,7 +415,7 @@ extern "C" void bevy_physics_driven_22de88(ALO *palo)
             default: {
                 QW goal = GoalNow(pxf).m_q;
                 VectorHolder velocityGoal = GoalVelocityNow(pxf);
-                QW now = GetXfDofValue(pxf, pxf);
+                QW now = GetXfDofValue(pxf, &pxf->mat);
                 QW direction = VectorSub(goal, now);
                 float distance = LaneX(SqrtX(SquaredLength(direction)));
                 if (distance > 0.0001f)

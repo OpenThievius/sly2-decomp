@@ -22,7 +22,8 @@ void GoalFollowCrv_Steer(GOALFOLLOWCRV *);
 struct LO;
 s128 PosLoWorld(LO *plo);
 float SDiffCrv(struct CRV *curve, float from, float to);
-unsigned func_001BD718(QW, PATHZONE *, void *, CRV *, float, int, CRV **, float *);
+struct OBSTACLE;
+int func_001BD718(QW, PATHZONE *, void *, CRV *, float, int, OBSTACLE **, float *);
 extern CONSTR B_003DD020;
 void GoalFollowCrv_Update(GOALFOLLOWCRV *goal) {
     float closest;
@@ -43,7 +44,7 @@ void GoalFollowCrv_Update(GOALFOLLOWCRV *goal) {
                 if (pphys) plink = pphys->plink;
                 PATHZONE *pzone = 0;
                 if (plink) pzone = plink->zone;
-                unsigned result = func_001BD718(pos, pzone, GOAL_GUARD(goal)->pphys->plink->region, goal->pcrv, goal->s, goal->reverse == 0, &goal->pcrvLast, &goal->diff);
+                unsigned result = func_001BD718(pos, pzone, GOAL_GUARD(goal)->pphys->plink->region, goal->pcrv, goal->s, goal->reverse == 0, (OBSTACLE **)&goal->pcrvLast, &goal->diff);
                 goal->result = result;
                 switch (result) {
                 case 0:

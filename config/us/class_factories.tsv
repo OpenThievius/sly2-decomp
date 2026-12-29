@@ -127,8 +127,8 @@ cid	last_cid	size	factory	source	shape	vtable	slots_differing_from_lo	differing_
 125	126	0x60	NewGuardRespawner	new_100008/NewGuardRespawner.cpp	chain			
 126	132	0x110	NewBlot	new_100008/NewBlot.c	chain			
 127	128	0x120	NewPromptBlot	new_100008/NewPromptBlot.c	chain			
-128	129	0x110	NewJobBlot	new_100008/NewJobBlot.c	plain	D_002DAA50	0	
-129	130	0x220	func_00112C90	new_100008/fun_00112c90.c	chain			
+128	129	0x110	func_00112C50	new_100008/fun_00112c50.c	plain	D_002DAA50	0	
+129	130	0x220	NewJobBlot	new_100008/NewJobBlot.c	chain			
 130	131	0x130	func_00112CD0	new_100008/fun_00112cd0.c	chain			
 131	132	0x140	NewEpsel	new_100008/NewEpsel.c	chain			
 132	133	0x100	NewJob	new_100008/NewJob.cpp	chain			

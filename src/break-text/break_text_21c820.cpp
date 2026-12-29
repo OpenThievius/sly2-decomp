@@ -21,22 +21,29 @@
 #include "gmath.h"
 #include "vectorops.h"
 
-/* ACTVAL (kind 8, act.h): CloneAct copies the header, then the goal time comes from the XF's tArrive, and ActivateActSegNode hands the
-   goal time back to it. Both copy the time as a word, not as a float. */
-extern "C" void CloneAct(ACTVAL *, int, int, XF *);
+struct SEGNODE;
 
-extern "C" void func_0021C820(ACTVAL *pactDest, int pactSource, int palo, XF *pxf)
+/* the act of kind 3, which drives a transform from its segment */
+struct ACTSEG {
+    /* 0x00 */ ACT act;
+    /* 0x1C */ SEGNODE *pnode;
+};
+
+/* a transform a segment drives keeps the segment's node where a mirrored one keeps its mirror (XF::pxfmirror) */
+extern "C" void CloneAct(ACTSEG *, int, int, XF *);
+
+extern "C" void func_0021C820(ACTSEG *pactDest, int pactSource, int palo, XF *pxf)
 {
     CloneAct(pactDest, pactSource, palo, pxf);
-    *(s32 *)&pactDest->tGoal = *(s32 *)&pxf->tArrive;
+    pactDest->pnode = (SEGNODE *)pxf->pxfmirror;
 }
 
 extern "C" {
 void ActivateAct(struct ACT *pact);
 
-void ActivateActSegNode(ACTVAL *pactval) {
-    ActivateAct(&pactval->act);
-    *(s32 *)&pactval->act.pxf->tArrive = *(s32 *)&pactval->tGoal;
+void ActivateActSegNode(ACTSEG *pactseg) {
+    ActivateAct(&pactseg->act);
+    pactseg->act.pxf->pxfmirror = (XFMIRROR *)pactseg->pnode;
 }
 }
 
@@ -64,12 +71,6 @@ struct SEGCHAIN {
     /* 0x20 */ QW accel;
     /* 0x30 */ QW posLocalSingle;  /* the tip of a chain of one segment */
     /* 0x40 */ QW posRoot;          /* the root's last position */
-};
-
-/* the act of kind 3, which drives a transform from its segment */
-struct ACTSEG {
-    /* 0x00 */ ACT act;
-    /* 0x1C */ SEGNODE *pnode;
 };
 
 extern "C" void *AllocateZeroedFrontMemory(ALLOCREQ *);

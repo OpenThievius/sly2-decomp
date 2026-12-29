@@ -1177,7 +1177,7 @@ section	us_address	name	other_address	size	status	changed_bytes	moved_address_by
 .data	0x2bb178	D_002BB178	0x2c23f8	20	relocated	0	4
 .data	0x2bb18c	g_classinfoLaser	0x2c240c	20	relocated	0	4
 .data	0x2bb1a0	g_classinfoBarrier	0x2c2420	20	relocated	0	4
-.data	0x2bb1b4	g_classinfoRip	0x2c2434	20	relocated	0	4
+.data	0x2bb1b4	g_classinfoRipg	0x2c2434	20	relocated	0	4
 .data	0x2bb1c8	g_classinfoHbsk	0x2c2448	20	relocated	0	4
 .data	0x2bb1dc	g_classinfoBrk	0x2c245c	20	relocated	0	4
 .data	0x2bb1f0	D_002BB1F0	0x2c2470	20	relocated	0	4
@@ -1431,7 +1431,7 @@ section	us_address	name	other_address	size	status	changed_bytes	moved_address_by
 .data	0x2ce2f8	D_002CE2F8	0x2d5738	400	relocated	0	172
 .data	0x2ce488	D_002CE488	0x2d58c8	24	relocated	0	4
 .data	0x2ce4d0	g_vtableExpls	0x2d5910	856	relocated	0	380
-.data	0x2ce828	g_vtableGroup	0x2d5c68	848	relocated	0	368
+.data	0x2ce828	g_vtableExplg	0x2d5c68	848	relocated	0	368
 .data	0x2ceb78	g_vtableEmitter	0x2d5fb8	832	relocated	0	368
 .data	0x2ceeb8	g_vtableEpsel	0x2d62f8	416	relocated	0	180
 .data	0x2cf058	g_vtableFade	0x2d6498	400	relocated	0	172

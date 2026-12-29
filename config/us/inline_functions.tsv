@@ -361,7 +361,7 @@ address	name	size	kind
 0X1A87F0	MarkSoEmbeddedContacts	864	vu
 0X1A8B50	MarkSoContactsBspBsp	1464	vu
 0X1A9108	bevy_physics_sphere_1a9108	704	vu
-0X1A93C8	CsbiIntersectSphereBsp__FP6VECTORfiP3BSPT3P4GEOMiP3SBI	1888	vu
+0X1A93C8	CsbiIntersectSphereBsp	1888	vu
 0X1A9B28	MarkSoContactsSphereBsp	280	vu
 0X1A9C40	MarkSoContactsSphereSphere	248	vu
 0X1A9D38	MarkSoContactsSweptPoints	680	vu
@@ -418,7 +418,7 @@ address	name	size	kind
 0X1C1FA0	FGoalTargetInRange	168	vu
 0X1C21D8	CpzlinkFindPath	1288	vu
 0X1C2EF0	SpewPrizes	840	vu
-0X1C3500	GetJtPipeGoalMat__FP2JTP4PIPEfP7MATRIX3	1112	vu
+0X1C3500	GetJtPipeGoalMat	1112	vu
 0X1C3A08	GetPipeFrontPos	128	vu
 0X1C3A88	ChoosePipeRandomPos	296	vu
 0X1C4768	bevy_player_p14_1c4768	216	vu

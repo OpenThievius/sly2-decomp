@@ -86,11 +86,18 @@ extern "C" CPair *PpairNew(void);
 
 extern "C" CRef *ConstructScriptValueChain(CRef *self, CPair *pair);
 
-extern "C" CRef *RefSetArgListFromPvs(CRef *prefResult, int cpv, const int *aotyp, void **apv)
+#ifdef __mips__
+extern "C" CRef RefSetArgListFromPvs(int cpv, const int *aotyp, void **apv) return ref;
 {
+#else
+extern "C" CRef RefSetArgListFromPvs(int cpv, const int *aotyp, void **apv)
+{
+    CRef ref;
+#endif
+    CRef *prefResult = &ref;
     if (cpv == 0) {
         prefResult->SetTag(SCRIPT_TAG_EMPTY_LIST);
-        return prefResult;
+        return ref;
     }
     EOPID eopid;
     PairHandle head;
@@ -108,7 +115,9 @@ extern "C" CRef *RefSetArgListFromPvs(CRef *prefResult, int cpv, const int *aoty
         tail = (PairHandle *)&handle.p->next;
     }
     ConstructScriptValueChain(prefResult, head.p);
-    return prefResult;
+#ifndef __mips__
+    return ref;
+#endif
 }
 
 // Builds a list of count refs, read as otyp from the 4-byte slots at the start of the object, and returns it as a ref to the head pair.

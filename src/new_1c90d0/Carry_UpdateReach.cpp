@@ -26,7 +26,7 @@ float Carry_SDistEndCurves(void *, float);
 void MinimizeRange__FPFPvf_fPvffffPfT6(float (*)(void *, float), void *, float *, float *, float, float, float, float);
 void Carry_ClosestPointOnEndCurves(CARRYPART *pcarry, float u, QW pos, float *pu, float *ps);
 void Carry_ClosestPointOnStartCurves(CARRYPART *, QW, float *, int, float);
-MATRIX3 *ConvertXfMat(MATRIX3 *pmatConverted, XF *pxfFrom, XF *pxfTo, const MATRIX3Q *pmat);
+MATRIX3Q ConvertXfMat(XF *pxfFrom, XF *pxfTo, const MATRIX3Q *pmat);
 QW DecomposeRotateMatrixEuler(MATRIX3 *pmat);
 void SetAct1Target(LOOKATGOAL *plookat, QW pos);
 void SeekAsega(ASEGA *, int, float, float);
@@ -78,8 +78,7 @@ extern "C" void Carry_UpdateReach(CARRYPART *pcarry)
         MinimizeRange__FPFPvf_fPvffffPfT6(Carry_SDistEndCurves, &probe, &u, &sDist, 0.5f, 0.1f, 0.0f, 1.0f);
         Carry_ClosestPointOnEndCurves(pcarry, u, probe.posFlat, &gBlend, 0);
         QW rot2[3];
-        MATRIX3Q inParent;
-        ConvertXfMat((MATRIX3 *)&inParent, 0, pcarry->pxfSource->pxfParent, (const MATRIX3Q *)rot);
+        MATRIX3Q inParent = ConvertXfMat(0, pcarry->pxfSource->pxfParent, (const MATRIX3Q *)rot);
         rot2[0] = inParent.row[0];
         rot2[1] = inParent.row[1];
         rot2[2] = inParent.row[2];

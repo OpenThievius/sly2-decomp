@@ -3,7 +3,7 @@
 #include "act.h"
 
 extern "C" MATRIX4 InvertMatrix4Affine(const MATRIX4 *);
-extern "C" QW GetXfDofValue(XF *pxf, float *mat);
+extern "C" QW GetXfDofValue(XF *pxf, MATRIX4 *pmat);
 extern QW g_2a2dd0;
 MATRIX4 operator*(const MATRIX4 &, const MATRIX4 &);
 
@@ -17,7 +17,7 @@ extern "C" void GetActrelGoal(ACTREL *pact)
         mat = pact->pxfTarget->matWorld * pact->mat;
     }
     XF *pxf = pact->act.pxf;
-    pxf->posGoal = GetXfDofValue(pxf, (float *)&mat);
+    pxf->posGoal = GetXfDofValue(pxf, &mat);
     pact->act.pxf->velGoal = g_2a2dd0;
     pact->act.pxf->sub = 3;
 }

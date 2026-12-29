@@ -327,7 +327,7 @@ extern "C" int RO_0027A1D8[];
 extern "C" int RO_0027A10C[];
 
 
-extern "C" CRef *RefSetArgListFromPvs(CRef *prefResult, int cpv, const int *aotyp, void **apv);
+extern "C" CRef RefSetArgListFromPvs(int cpv, const int *aotyp, void **apv);
 
 extern "C" CPair **BuildScriptCall_1331F8(CPair **, void *, unsigned, CREFWORDS *);
 
@@ -342,10 +342,9 @@ extern "C" void PostScriptMessage(CFrame **pobject, unsigned oid, s32 fQueue, in
         return;
     if (pframe->PrefFindBinding(oid, 1) == 0)
         return;
-    CREFWORDS refArgs;
-    RefSetArgListFromPvs((CRef *)&refArgs, cArg, &RO_0027A10C[RO_0027A1D8[oid]], (void **)pvArgs);
+    CRef refArgs = RefSetArgListFromPvs(cArg, &RO_0027A10C[RO_0027A1D8[oid]], (void **)pvArgs);
     CPair *ppairCall;
-    BuildScriptCall_1331F8(&ppairCall, pobject, oid, &refArgs);
+    BuildScriptCall_1331F8(&ppairCall, pobject, oid, (CREFWORDS *)&refArgs);
     if (fQueue != 0)
         AddSwTimedCall_1331F8(g_2dded0.t, &g_sw_1331F8, pobject, ppairCall);
     else
@@ -359,7 +358,6 @@ extern "C" void PostScriptMessage(CFrame **pobject, unsigned oid, s32 fQueue, in
             FreeSlotheapPv(&g_slotheapPair, ppair);
         }
     }
-    CRef_Destruct_1331F8(&refArgs);
 }
 
 extern "C" void EnableLasen__FP5LASEN5SENSM(LO *plo)

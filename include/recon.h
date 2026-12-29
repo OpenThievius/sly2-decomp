@@ -24,7 +24,8 @@ struct RECON : XFM {
     /* 0xEC */ TASK *ptask;       /* OnReconAdd (func_00203638), SetReconTargetDone, FReconTargetDone, bevy_ui_binoc_recon_202030 (reads its state): the task the recon belongs to */
     /* 0xF0 */ s32 fDone;         /* SetReconTargetDone stores it when there is no task, FReconTargetDone returns it */
     /* 0xF4 */ s32 field_0xF4;    /* InitRecon sets -1; LoadReconFromBrx (the default of idList); bevy_ui_binoc_recon_202768 copies it to the screen */
-    /* 0xF8 */ s32 idList;        /* InitRecon sets -2; LoadReconFromBrx replaces -2 by field_0xF4; bevy_ui_binoc_recon_202030 skips a target at -1 */
+    /* 0xF8 */ s32 idList;        /* InitRecon sets -2; LoadReconFromBrx replaces -2 by field_0xF4; bevy_ui_binoc_recon_202030 skips a target at -1;
+                                     the string id of the name BindTextReconTargetName shows */
     /* 0xFC */ s32 stream;        /* InitRecon sets -1; bevy_ui_binoc_recon_202768 (the stream of the binocular state 9) */
     /* 0x100 */ LO *plink;        /* ShowReconLinks, HideReconLinks, UpdateReconLinkFades, FReconTargetPickable (the linked object) */
     /* 0x104 */ f32 range;        /* LoadReconFromBrx sets 5000.0; UpdateReconLinkFades compares the distance with it */

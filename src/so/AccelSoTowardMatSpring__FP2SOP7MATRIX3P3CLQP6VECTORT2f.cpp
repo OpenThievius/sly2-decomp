@@ -15,9 +15,9 @@ void NormalizeRotateMatrix3(MATRIX3 *);
 void DecomposeRotateMatrixRad(MATRIX3 *, float *, VECTOR *);
 
 extern "C" {
-MATRIX3 *ConvertXfMat(MATRIX3 *pmatConverted, XF *pxfFrom, XF *pxfTo, const MATRIX3Q *pmat);
+MATRIX3Q ConvertXfMat(XF *pxfFrom, XF *pxfTo, const MATRIX3Q *pmat);
 QW ConvertXfVec(XF *pxfFrom, XF *pxfTo, QW vec);
-void MatMulMatTransMat(ROWS3 *, XF *, ROWS3 *);
+ROWS3 MatMulMatTransMat(XF *, ROWS3 *);
 
 void AccelSoTowardMatSpring__FP2SOP7MATRIX3P3CLQP6VECTORT2f(SO *pso, ROWS3 *target, CLQ *pclqAngular, QW vTarget, CLQ *pclqLinear)
 {
@@ -28,13 +28,11 @@ void AccelSoTowardMatSpring__FP2SOP7MATRIX3P3CLQP6VECTORT2f(SO *pso, ROWS3 *targ
         VECTOR vecAxis;
         float angle;
         {
-            ROWS3 matrix;
-            ConvertXfMat((MATRIX3 *)&matrix, 0, pxf->pxfParent, (const MATRIX3Q *)target);
-            matTarget = matrix;
-            NormalizeRotateMatrix3((MATRIX3 *)&matTarget);
-            MatMulMatTransMat(&matrix, pxf, &matTarget);
-            matError = matrix;
+            MATRIX3Q converted = ConvertXfMat(0, pxf->pxfParent, (const MATRIX3Q *)target);
+            matTarget = *(ROWS3 *)&converted;
         }
+        NormalizeRotateMatrix3((MATRIX3 *)&matTarget);
+        matError = MatMulMatTransMat(pxf, &matTarget);
         DecomposeRotateMatrixRad((MATRIX3 *)&matError, &angle, &vecAxis);
         if (angle > SPRING_ERROR_MIN) {
             float gain = pclqAngular->g2 * angle * angle + pclqAngular->g1 * angle + pclqAngular->g0;

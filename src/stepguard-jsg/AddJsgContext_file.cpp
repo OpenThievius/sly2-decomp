@@ -1226,20 +1226,20 @@ static inline unsigned int CbeatCollect(SEQNODE *pseqnode, JSGE *prec, BEAT *abe
 {
     unsigned int cbeat = 0;
     int depth = 0;
-    for (JSGE *p = prec + 1; p < pseqnode->precLast; p++) {
-        switch (p->jsgek) {
+    for (JSGE *precNext = prec + 1; precNext < pseqnode->precLast; precNext++) {
+        switch (precNext->jsgek) {
         case JSGEK_BeginThread: depth++; break;
         case JSGEK_EndThread: depth--; break;
         case JSGEK_DanceMove:
             if (depth == 0 && cbeat < 6) {
                 BEAT *pbeat = &abeat[cbeat++];
-                pbeat->t = p->arg[0].f;
-                pbeat->n = p->arg[1].n;
+                pbeat->t = precNext->arg[0].f;
+                pbeat->n = precNext->arg[1].n;
             }
             break;
         case JSGEK_SetDanceState:
             if (depth == 0)
-                p = pseqnode->precLast;
+                precNext = pseqnode->precLast;
             break;
         }
     }
@@ -1260,9 +1260,9 @@ static inline void CutJtSubject(SEQNODE *pseqnode, JSGE *prec, VECTOR *ppos)
     QW height = VectorFromWord(*(u32 *)&pjt->field_0x1048);
     VECTOR scale;
     *(QW *)&scale = height;
-    QW posT2 = *(QW *)ppos;
-    QW result = ScaleAddX(posT2, up, height);
-    pjt->look = result;
+    QW posCut = *(QW *)ppos;
+    QW posLook = ScaleAddX(posCut, up, height);
+    pjt->look = posLook;
     if (prec->arg[1].n == 0 && pjt->field_0x12F4 == 0) {
         SetJmpState((JMP *)pjt->PvJmp(), 0xB, 0, 0);
         DiscardSoXps(pjt);
@@ -1378,16 +1378,16 @@ static inline void StartRecordCatch(SEQNODE *pseqnode, JSGE *prec)
     if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, CID_JT) != 0) {
         JT *pjt = (JT *)pseqnode->psubject;
         LO *pso = PloFindSwObject_thunk((SW *)g_sw, 1, prec->arg[0].n, pjt);
-        int oidT = prec->arg[1].n;
+        int oidOther = prec->arg[1].n;
         LO *pother;
-        if (oidT == 3) {
+        if (oidOther == 3) {
             QW posCm = g_cm.mat.row[3];
             QW posJt = PosLoWorld(pjt);
             QW dir = VectorSub(posCm, posJt);
             SetStepRadTargetDir(pjt, dir);
             pother = 0;
         } else {
-            pother = PloFindSeqnodeObject(pseqnode, oidT);
+            pother = PloFindSeqnodeObject(pseqnode, oidOther);
         }
         func_001424E0(pjt, pso, pother, prec->arg[2].n);
         SetSeqnodeDrive(pseqnode, prec, pjt);
@@ -1469,36 +1469,36 @@ static inline void StartRecordConfrontCamera(SEQNODE *pseqnode, JSGE *prec)
         dt = prec->arg[12].f;
         fAccum = 0;
     }
-    JSGE *pmove = 0;
+    JSGE *precEnd = 0;
     int depth = 0;
-    for (JSGE *p = prec + 1; p < pseqnode->precLast && pmove == 0; p++) {
-        switch (p->jsgek) {
+    for (JSGE *precNext = prec + 1; precNext < pseqnode->precLast && precEnd == 0; precNext++) {
+        switch (precNext->jsgek) {
         case JSGEK_BeginThread: depth++; break;
         case JSGEK_EndThread: depth--; break;
         case JSGEK_EndConfrontCamera:
             if (depth == 0)
-                pmove = p;
+                precEnd = precNext;
             break;
         default:
             if (depth == 0 && fAccum != 0)
-                dt += DtSeqnodeRecord(pseqnode, p);
+                dt += DtSeqnodeRecord(pseqnode, precNext);
             break;
         }
     }
-    if (pmove != 0)
-        StartSeqnodeCameraMove(pseqnode, prec, pmove, dt);
+    if (precEnd != 0)
+        StartSeqnodeCameraMove(pseqnode, prec, precEnd, dt);
 }
 
 static inline void PlayRecordDanceInterlude(SEQNODE *pseqnode, JSGE *prec)
 {
     if (pseqnode->psubject != 0 && FIsBasicDerivedFrom(pseqnode->psubject, 0x44) != 0) {
         LO *pdancer = pseqnode->psubject;
-        int oidT = prec->arg[0].n;
+        int oidObject = prec->arg[0].n;
         LO *pso;
-        if (oidT == -1)
+        if (oidObject == -1)
             pso = 0;
         else
-            pso = PloFindSwObject_thunk((SW *)g_sw, 4, oidT, pdancer);
+            pso = PloFindSwObject_thunk((SW *)g_sw, 4, oidObject, pdancer);
         PlayDancerAnim((DANCER *)pdancer, pso, 0);
     }
 }
@@ -2111,7 +2111,7 @@ static inline float DistToObject(LO *plo, QW *ppos) {
     return LaneX(SqrtX(SumXyInX(VectorMultiplyXy(offset, offset))));
 }
 
-static inline int FSeqnodeUnhideDone(SEQNODE *pseqnode, JSGE *prec)
+static inline int FSeqnodeUnhideDone(SEQNODE *pseqnode)
 {
     if (pseqnode->psubject == 0 || FIsBasicDerivedFrom(pseqnode->psubject, CID_JT) == 0) {
         return 1;
@@ -2215,7 +2215,7 @@ extern "C" int FSeqnodeRecordDone(SEQNODE *pseqnode, JSGE *prec) {
         break;
     }
     case JSGEK_Unhide:
-        fDone = FSeqnodeUnhideDone(pseqnode, prec);
+        fDone = FSeqnodeUnhideDone(pseqnode);
         break;
     case JSGEK_Damage: {
         if (pseqnode->psubject == 0 || FIsBasicDerivedFrom(pseqnode->psubject, CID_SLY) == 0) {

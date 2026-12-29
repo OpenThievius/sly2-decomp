@@ -10,7 +10,7 @@ struct CRV;
 extern "C" int GoalB9_FAtTarget(GOALB9 *);
 extern "C" void GoalB9_SetState(GOALB9 *, int);
 extern "C" float SWrapCrv(CRV *, float);
-extern "C" void GetJtPipeGoalMat__FP2JTP4PIPEfP7MATRIX3(PIPE *ppipe, float s, int fReverse, MATRIX3Q *pmat);
+extern "C" void GetJtPipeGoalMat(PIPE *ppipe, float s, int fReverse, MATRIX3Q *pmat);
 float GSmooth(float, float, float, SMP *, float *);
 extern float g_2dfb7c;
 /* one tick of the goal: moves the guard along its path at its speed until the target parameter is reached, then faces it along the path */
@@ -39,5 +39,5 @@ extern "C" void GoalB9_Update(GOALB9 *goal)
         }
     } while (goal->state != statePrev);
     STEPGUARD *pguard = GOAL_GUARD(goal);
-    GetJtPipeGoalMat__FP2JTP4PIPEfP7MATRIX3((PIPE *)(CRV *)pguard->ptargetPath, pguard->sPath, pguard->nPath, &pguard->matHeading);
+    GetJtPipeGoalMat((PIPE *)(CRV *)pguard->ptargetPath, pguard->sPath, pguard->nPath, &pguard->matHeading);
 }

@@ -741,7 +741,7 @@ extern "C" void XfRef_SetGoalPointWorld__FPvii(XFREF *ref, int xfk, int priority
     XfRef_SetGoalPoint__FPviii(ref, xfk, priority, result);
 }
 
-extern "C" MATRIX3 *ConvertXfMat(MATRIX3 *pmatConverted, XF *pxfFrom, XF *pxfTo, const MATRIX3Q *pmat);
+extern "C" MATRIX3Q ConvertXfMat(XF *pxfFrom, XF *pxfTo, const MATRIX3Q *pmat);
 
 extern "C" QW DecomposeRotateMatrixEuler(MATRIX3 *pmat);
 
@@ -750,9 +750,8 @@ extern "C" void XfRef_SetGoalPoint_1F8AD8(XFREF *, int, int, QW);
 extern "C" void XfRef_SetGoalEulerWorld(XFREF *ref, int xfk, int priority, const MATRIX3Q *pmat)
 {
     ROWS3 copy;
-    ROWS3 matrix;
-    ConvertXfMat((MATRIX3 *)&matrix, 0, ref->xf->pxfParent, pmat);
-    copy = matrix;
+    MATRIX3Q matrix = ConvertXfMat(0, ref->xf->pxfParent, pmat);
+    copy = *(ROWS3 *)&matrix;
     QW euler = DecomposeRotateMatrixEuler((MATRIX3 *)&copy);
     XfRef_SetGoalPoint_1F8AD8(ref, xfk, priority, euler);
 }

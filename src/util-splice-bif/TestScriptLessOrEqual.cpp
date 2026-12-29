@@ -6,11 +6,10 @@ enum ScriptComparison {
     SCRIPT_COMPARE_GREATER,
     SCRIPT_COMPARE_GREATER_OR_EQUAL
 };
-extern "C" CRef *CompareScriptNumbers(CRef *, CRef *, int);
+extern "C" CRef CompareScriptNumbers(const CRef *arguments, int comparison);
 
 // Script built-in: whether the first number is <= the second.
-extern "C" CRef *TestScriptLessOrEqual(CRef *result, int count, CRef *arguments)
+extern "C" CRef TestScriptLessOrEqual(int count, CRef *arguments)
 {
-    CompareScriptNumbers(result, arguments, SCRIPT_COMPARE_LESS_OR_EQUAL);
-    return result;
+    return CompareScriptNumbers(arguments, SCRIPT_COMPARE_LESS_OR_EQUAL);
 }

@@ -103,13 +103,13 @@ static inline void CopyRotation(ROWS3 *destination, ROWS3 *source) {
     destination->row[2].w = 0.0f;
 }
 
-extern "C" ROWS3 ConvertXfMat(XF *pxfFrom, XF *pxfTo, const MATRIX3Q *pmat);
+extern "C" MATRIX3Q ConvertXfMat(XF *pxfFrom, XF *pxfTo, const MATRIX3Q *pmat);
 
 extern "C" void InvalidateXfmMatWorld_231300(XFM *);
 
 extern "C" void RotateXfmToMat(XFM *pxfm, ROWS3 *pmat) {
-    ROWS3 matLocal = ConvertXfMat(0, pxfm->pxf, (const MATRIX3Q *)pmat);
-    CopyRotation(&pxfm->rowsLocal, &matLocal);
+    MATRIX3Q matLocal = ConvertXfMat(0, pxfm->pxf, (const MATRIX3Q *)pmat);
+    CopyRotation(&pxfm->rowsLocal, (ROWS3 *)&matLocal);
     InvalidateXfmMatWorld_231300(pxfm);
 }
 
@@ -162,7 +162,7 @@ extern "C" QW GetXfmVelocity(XFM *pxfm)
     return VelocityXfAtPos(pxf, 0, TransformPoint(pxfm->matLocal.row[3], pmatWorld->row[0], pmatWorld->row[1], pmatWorld->row[2], pmatWorld->row[3]));
 }
 
-extern "C" MATRIX4 GetXfChainRateMatrix(XF *, XF *);
+extern "C" MATRIX4 GetXfChainRateMatrix(XF *pxfFirst, XF *pxfEnd);
 
 extern "C" QW g_2a2dd0;
 

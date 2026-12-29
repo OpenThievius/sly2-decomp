@@ -6,8 +6,8 @@
 #include "pmf.h"
 
 extern "C" {
-void UpdateAllGuardLightStates();
+void UpdateAllGuardPrizeStates();
 }
 
-// data-ok: typed from OnSlyPoActive (a pointer to member function, non-virtual, UpdateAllGuardLightStates), retail's bytes at 0X2A5F98
-extern const PMF g_pmfUpdateAllGuardLightStates = {0, -1, {UpdateAllGuardLightStates}};
+// data-ok: typed from OnSlyPoActive (a pointer to member function, non-virtual, UpdateAllGuardPrizeStates), retail's bytes at 0X2A5F98
+extern const PMF g_pmfUpdateAllGuardPrizeStates = {0, -1, {UpdateAllGuardPrizeStates}};

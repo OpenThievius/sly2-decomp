@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* SBI, one place where a sphere meets a shape's BSP: CsbiIntersectSphereBsp (retail's mangled name carries the type) fills an array of them.
+/* SBI, one place where a sphere meets a shape's BSP: CsbiIntersectSphereBsp fills an array of them.
    The field names are ours. C and C++. */
 #ifndef SLY2_SBI_H
 #define SLY2_SBI_H

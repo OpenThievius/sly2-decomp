@@ -708,7 +708,7 @@ typedef float (*PFNSQUISH)(void *, QW, QW, SBI *);
 
 extern "C" void *AllocateBackMemory(ALLOCREQ *);
 
-extern "C" int CsbiIntersectSphereBsp__FP6VECTORfiP3BSPT3P4GEOMiP3SBI(QW, float, GEOM *, BSP *, int, void *, int, SBI *);
+extern "C" int CsbiIntersectSphereBsp(QW, float, GEOM *, BSP *, int, BSP *, int, SBI *);
 
 extern "C" void SolveInequalities(int, const float *, const float *, float *, float);
 
@@ -738,7 +738,7 @@ extern "C" QW SquishCmEye(void *pvContext, int cpgeom, GEOM **apgeom, PFNSQUISH 
     int csbi = 0;
     for (int ipgeom = 0; ipgeom < cpgeom; ipgeom++) {
         GEOM *pgeom = apgeom[ipgeom];
-        csbi += CsbiIntersectSphereBsp__FP6VECTORfiP3BSPT3P4GEOMiP3SBI(pos, radius, pgeom, &pgeom->bsp.absp[pgeom->bsp.cbspBound], 0, 0, 0x40 - csbi, &asbi[csbi]);
+        csbi += CsbiIntersectSphereBsp(pos, radius, pgeom, &pgeom->bsp.absp[pgeom->bsp.cbspBound], 0, 0, 0x40 - csbi, &asbi[csbi]);
     }
     if (csbi == 0)
         return vecSquished;
@@ -901,12 +901,12 @@ extern "C" QW bevy_camera_cm_14f478(CM *pcm)
     return VectorHolderFromFloats3(LaneX(euler) * DEGREES_PER_RADIAN, LaneYInGeneralRegister(euler) * DEGREES_PER_RADIAN, LaneZInGeneralRegister(euler) * DEGREES_PER_RADIAN).m_q;
 }
 
-extern "C" void LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(MATRIX3 *, QW);
+extern "C" MATRIX3Q LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(QW eul);
 
 /* turns the camera to Euler angles in degrees, keeping its position */
 extern "C" void SetCmEulerDegrees(CM *pcm, QW vecDegrees)
 {
-    struct LOCALS { MATRIX4 matrix; QW euler; MATRIX3Q rotate; } l;
+    struct LOCALS { MATRIX4 matrix; QW euler; } l;
     float x = LaneX(vecDegrees) * RADIANS_PER_DEGREE;
     float y = LaneYInGeneralRegister(vecDegrees) * RADIANS_PER_DEGREE;
     float z = LaneZInGeneralRegister(vecDegrees) * RADIANS_PER_DEGREE;
@@ -915,10 +915,10 @@ extern "C" void SetCmEulerDegrees(CM *pcm, QW vecDegrees)
     l.matrix.row[2] = pcm->mat.row[2];
     l.matrix.row[3] = pcm->mat.row[3];
     l.euler = VectorFromFloats3(x, y, z);
-    LoadRotateMatrixEuler__FP6VECTORP7MATRIX3((MATRIX3 *)&l.rotate, l.euler);
-    l.matrix.row[0] = l.rotate.row[0];
-    l.matrix.row[1] = l.rotate.row[1];
-    l.matrix.row[2] = l.rotate.row[2];
+    MATRIX3Q rotate = LoadRotateMatrixEuler__FP6VECTORP7MATRIX3(l.euler);
+    l.matrix.row[0] = rotate.row[0];
+    l.matrix.row[1] = rotate.row[1];
+    l.matrix.row[2] = rotate.row[2];
     l.matrix.mat[2][3] = 0.0f;
     l.matrix.mat[1][3] = 0.0f;
     l.matrix.mat[0][3] = 0.0f;

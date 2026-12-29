@@ -38,7 +38,7 @@ void *PvAllocSwImpl__Fi(ALLOCREQ *);
 void *AllocateZeroedFrontMemory(ALLOCREQ *);
 void *AllocateZeroedBackMemory(ALLOCREQ *);
 void *PvAllocSwCopyImpl__FiPv(ALLOCREQ *, void *);
-QW GetXfDofValue(XF *pxf, float *mat);
+QW GetXfDofValue(XF *pxf, MATRIX4 *pmat);
 struct CFrame;
 void CFramePtr_Assign(struct CFrame **pptr, struct CFrame *frame);
 void ReblendAsegbl(ASEGBL *);
@@ -168,7 +168,7 @@ extern "C" void EnsureAsegBlendDynamic(ALO *paloRoot, int cbBl, int cbl, void *a
                     SO *pso;
                     XF *pxf;
                     BindAsegChn(pasegbl, paloRoot, pchnBlend, &pso, &pxf);
-                    panim->dofRest = GetXfDofValue(pxf, pxf->mat.mat[0]);
+                    panim->dofRest = GetXfDofValue(pxf, &pxf->mat);
                     panim->pasegbl = pasegbl;
                     panim->pmrsgc = pasegbl->pamrsgc;
                     panim->apanim = (ASEGANIM **)PvAllocSwClear(cbl * sizeof(ASEGANIM *));
@@ -323,7 +323,7 @@ extern "C" int FActDrivesXf(ACT *pact);
 
 extern "C" const float g_2a4af0;
 
-extern "C" char g_ptXfRangeNone[];
+extern "C" char g_tXfRangeNone[];
 
 void SetAsegblIpasegDominant(ASEGBL *pasegbl, int dominant)
 {
@@ -336,8 +336,8 @@ void SetAsegblIpasegDominant(ASEGBL *pasegbl, int dominant)
                 XF *pxf = pact->act.pxf;
                 pxf->tMax = g_2a4af0;
                 pxf->tMin = g_2a4af0;
-                pxf->ptMax = (f32 *)g_ptXfRangeNone;
-                pxf->ptMin = (f32 *)g_ptXfRangeNone;
+                pxf->ptMax = (f32 *)g_tXfRangeNone;
+                pxf->ptMin = (f32 *)g_tXfRangeNone;
                 pxf->sub = 0;
             }
         }

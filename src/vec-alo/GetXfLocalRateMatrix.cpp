@@ -11,7 +11,7 @@ MATRIX4 BuildXfLinearRateMatrix(XF *pxf, QW vel);
 MATRIX4 BuildXfSpinRateMatrix(XF *pxf, const MATRIX4 &matRotation, QW vel);
 QW DecomposeRotateMatrixEuler(MATRIX3 *pmat);
 void EvaluateBezierPos__FfffP6VECTORN63(float, float, float, QW, QW, QW, QW, VECTOR *, VECTOR *, VECTOR *);
-QW GetXfDofValue(XF *, XF *);
+QW GetXfDofValue(XF *pxf, MATRIX4 *pmat);
 extern QW g_2a2dd0;
 }
 
@@ -20,7 +20,7 @@ static inline VectorHolder GetXfPosGoal(XF *pxf)
     VectorHolder pos;
     switch (pxf->sub) {
     case 0:
-        pos.m_q = GetXfDofValue(pxf, pxf);
+        pos.m_q = GetXfDofValue(pxf, &pxf->mat);
         break;
     case 1: {
         VECTORQUAD vec;
@@ -77,8 +77,15 @@ static inline void StoreXfVelGoal(XF *pxf, QW *pvel)
     *pvel = GetXfVelGoal(pxf).m_q;
 }
 
-extern "C" MATRIX4 *GetXfLocalRateMatrix(MATRIX4 *pmat, XF *pxf)
+#ifdef __mips__
+extern "C" MATRIX4 GetXfLocalRateMatrix(XF *pxf) return matRate;
 {
+#else
+extern "C" MATRIX4 GetXfLocalRateMatrix(XF *pxf)
+{
+    MATRIX4 matRate;
+#endif
+    MATRIX4 *pmat = &matRate;
     switch (pxf->kind) {
     case 0:
     case 3:
@@ -101,8 +108,7 @@ extern "C" MATRIX4 *GetXfLocalRateMatrix(MATRIX4 *pmat, XF *pxf)
             break;
         case 8:
         case 14: {
-            MATRIX4 mat;
-            GetXfLocalRateMatrix(&mat, pxf->pxfSource);
+            MATRIX4 mat = GetXfLocalRateMatrix(pxf->pxfSource);
             memcpy(pmat, &mat, sizeof(MATRIX4));
             pmat->mat[3][0] = -pmat->mat[3][0];
             pmat->mat[3][1] = -pmat->mat[3][1];
@@ -156,5 +162,7 @@ extern "C" MATRIX4 *GetXfLocalRateMatrix(MATRIX4 *pmat, XF *pxf)
         }
         break;
     }
-    return pmat;
+#ifndef __mips__
+    return matRate;
+#endif
 }

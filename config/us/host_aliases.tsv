@@ -227,7 +227,6 @@ address	symbol	base	class	arguments	unique
 0X1A7E10	FreeSwMqList__FP2SWP2MQ	FreeSwMqList		P2SWP2MQ	1
 0X1A8410	CategorizeAlsg__FiP3LSGPiT2PP3LSGT4	CategorizeAlsg		iP3LSGPiT2PP3LSGT4	1
 0X1A86B8	CplsgFindEdgePath__FP4SURFiiP3LSGPP3LSG	CplsgFindEdgePath		P4SURFiiP3LSGPP3LSG	1
-0X1A93C8	CsbiIntersectSphereBsp__FP6VECTORfiP3BSPT3P4GEOMiP3SBI	CsbiIntersectSphereBsp		P6VECTORfiP3BSPT3P4GEOMiP3SBI	1
 0X1AB088	FMemcardThreadValid__FP7MEMCARD	FMemcardThreadValid		P7MEMCARD	1
 0X1AB1A0	UpdateSave__FP4SAVE	UpdateSave		P4SAVE	1
 0X1AE1D0	PvAllocSwImpl__Fi	PvAllocSwImpl		i	1
@@ -254,7 +253,6 @@ address	symbol	base	class	arguments	unique
 0X1BFF28	CposFindPath__FP2CGP6VECTORT1iT1	CposFindPath		P2CGP6VECTORT1iT1	1
 0X1C0880	HookupCg__FP2CG	HookupCg		P2CG	1
 0X1C3390	InitPipe__FP4PIPE	InitPipe		P4PIPE	1
-0X1C3500	GetJtPipeGoalMat__FP2JTP4PIPEfP7MATRIX3	GetJtPipeGoalMat		P2JTP4PIPEfP7MATRIX3	1
 0X1C7648	InitCoin__FP4COIN	InitCoin		P4COIN	1
 0X1C8D20	Begin__5CProg	Begin	CProg		1
 0X1C8D40	SetRemain__5CProgi	SetRemain	CProg	i	1
@@ -336,7 +334,6 @@ address	symbol	base	class	arguments	unique
 0X201360	RefSetArgsFromSplice__FiP4CRefP4OTYPe	RefSetArgsFromSplice		iP4CRefP4OTYPe	1
 0X201620	LoadSprBuf__Fie	LoadSprBuf		ie	1
 0X2017A0	SaveSprBuf__FPve	SaveSprBuf		Pve	1
-0X203638	OnStepguardAdd__FP9STEPGUARD	OnStepguardAdd		P9STEPGUARD	1
 0X203E08	UpdateStepPhys__FP4STEP	UpdateStepPhys		P4STEP	1
 0X204CA8	FixStepAngularVelocity__FP4STEP	FixStepAngularVelocity		P4STEP	1
 0X204D48	SetStepSpinRatio__FP4STEPf	SetStepSpinRatio		P4STEPf	1
