@@ -1,9 +1,9 @@
 # Lessons
 
 What cost time here, distilled by topic. Read it before matching or touching the tools; when something costs you time, add a dated bullet to
-the topic it belongs to (what you saw, what fixed it). Source patterns for a near miss are in [levers.md](levers.md), the tools in
-[search-tools.md](search-tools.md). This page replaces the dated log of 2026-10-28 to 2026-11-12 and the procedure notes of sly1-decomp's
-`docs/AGENT_WORKFLOW.md` (same maintainers, AGPL-3.0: [AGENTS.md](../../AGENTS.md) "Rules"); the old text is in git history. Claims taken from
+the topic it belongs to (what you saw, what fixed it). Source patterns for a near miss are in [levers.md](../matching/levers.md), the tools in
+[search-tools.md](../matching/search-tools.md). This page replaces the dated log of 2026-10-28 to 2026-11-12 and the procedure notes of sly1-decomp's
+`docs/matching/workflow.md` (same maintainers, AGPL-3.0: [AGENTS.md](../../AGENTS.md) "Rules"); the old text is in git history. Claims taken from
 another project and not measured here are marked *unverified*.
 
 ## 1. The loop, and when to stop
@@ -61,7 +61,7 @@ another project and not measured here are marked *unverified*.
 - **Bit access in libm code reads the float through `GET_FLOAT_WORD`** (`do { union; } while (0)`): the loop notes put the next label on an 8-byte
   boundary and retail has that extra `nop`; a block-scope union variable does not (atanf 7 to 0). m2c's `M2C_BITWISE(s32, f32)` is a value cast
   (`cvt.w.s`), not a bit read: rewrite it with the macro (sqrtf 69 to 4, atan2f 185 to 0).
-- **A search tool's zero is a lead, not a match: read the edit.** `neighborhood.py`'s `commute` rewrote an asinf polynomial's meaning and `swap_adjacent` moved a store past its use in fmodf, and both still scored better. The fix that matched asinf was structural and plain: `t = x * x` only in the `else` arm of the tiny-argument test, as the original wrote it. Per-pass explanations: [../toolchain/](../toolchain/README.md); things to try: [../IDEAS.md](../IDEAS.md).
+- **A search tool's zero is a lead, not a match: read the edit.** `neighborhood.py`'s `commute` rewrote an asinf polynomial's meaning and `swap_adjacent` moved a store past its use in fmodf, and both still scored better. The fix that matched asinf was structural and plain: `t = x * x` only in the `else` arm of the tiny-argument test, as the original wrote it. Per-pass explanations: [../toolchain/](../toolchain/README.md); things to try: [ideas.md](../matching/ideas.md).
 - **`-mvu0-use-vf0-NN` ignores NN on SN 2.95.3** (7, 15, 16, 30, 31 score alike on 1,051 sources; the `vf30` and `vf31` spellings match them): the flag is on or off. On unmatched sources it improves 25 and worsens 30 (none to 0), on 300 matched controls it changes none. `"*r"` on `LaneX`'s input breaks 3 of 46 matched users: not adopted. Measure a flag or constraint on matched controls before trusting either direction.
 - **Cheap rewrites that found matches:** a chained store `a = b = 0` for two stores (sqrtf's last words); a named constant against a repeated
   expression; a test of a variable both arms set written in each arm; a variable set in every arm instead of before a switch; one index for two loops

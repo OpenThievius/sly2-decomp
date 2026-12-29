@@ -8,7 +8,7 @@
   source.effects(statement)             # what a statement reads and writes: locals by name, memory as a whole, calls
 
 mutate.py and rules.py rewrite lines with regular expressions; a rewrite that reorders or regroups statements then cannot tell whether a
-statement reads what another writes (docs/IDEAS.md, "Make the neighbourhood search keep meaning": a store moved past its own use in fmodf,
+statement reads what another writes (docs/matching/ideas.md, "Make the neighbourhood search keep meaning": a store moved past its own use in fmodf,
 `a * b + c` commuted into `a * c + b` in asinf). This module parses the function well enough to answer that question conservatively:
 
   * a local (a parameter or a declared variable whose address is never taken and that is not an array) is tracked by name;

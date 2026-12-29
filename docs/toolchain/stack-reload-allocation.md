@@ -32,7 +32,7 @@ differing register, which allocator placed it), then the raw dumps it keeps (`--
 | 1-byte hole | A `bool`/`char` local that is address-taken; unused `s32` will not give one |
 | Frame right, body right, slots swapped | Declaration order across blocks; hoist a block's local to function scope or the reverse |
 
-Diagnose: `scripts/matching/frame_diff.py` ([search-tools.md](../contributing/search-tools.md)) prints the frame next to
+Diagnose: `scripts/matching/frame_diff.py` ([search-tools.md](../matching/search-tools.md)) prints the frame next to
 retail's; read each shifted offset as "which earlier allocation was bigger".
 
 ## 2. Reload rotation and spill registers

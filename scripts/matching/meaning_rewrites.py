@@ -6,7 +6,7 @@
   python3 scripts/matching/meaning_rewrites.py --list                       the rewrites and what each does
 
 mutate.py and rules.py hold the rewrites our searches already had. sly1-decomp's tools/tsearch.py (AGPL-3.0, read for its ideas only;
-nothing here is its code) has a larger library; these are the ones ours lacked (docs/contributing/search-tools.md has the inventory).
+nothing here is its code) has a larger library; these are the ones ours lacked (docs/matching/search-tools.md has the inventory).
 Each rewrite reads the function with source_tree.py and refuses itself where it cannot show that the meaning is kept: it never moves a
 statement past one that reads what it writes (or writes what it reads), never reorders memory accesses across a store or a call, never
 duplicates a side effect, and changes no expression's value order beyond swapping the two operands of one commutative operator (exact in
@@ -549,7 +549,7 @@ def compound_assignment(source):
 def commute_operands(source):
     """The two operands of one commutative operator (+ * & | ^ == !=) swapped, both free of side effects; a comparison written the other way
     round (a < b as b > a). Parsed, so `a * b + c` is (a * b) + c and becomes `c + a * b`, never `a * c + b` (the asinf polynomial that
-    mutate.py's commute broke, docs/IDEAS.md). Swapping two operands of one IEEE add or multiply gives the same value. Sly 1 toolchain notes:
+    mutate.py's commute broke, docs/matching/ideas.md). Swapping two operands of one IEEE add or multiply gives the same value. Sly 1 toolchain notes:
     docs/toolchain/regalloc.md (operand order is the order of the instruction's registers)."""
     found = []
     for statement in source.body.walk():

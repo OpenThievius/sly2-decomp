@@ -1,9 +1,9 @@
 # Matching a function
 
 How a function is judged: the score, walls, teams of workers, register allocation and the rulings. What usually fixes a near miss,
-lever by lever: [levers.md](levers.md). Setup: [compiler-identification.md](../build/compiler-identification.md); the assembler step:
+lever by lever: [levers.md](../matching/levers.md). Setup: [compiler-identification.md](../build/compiler-identification.md); the assembler step:
 [assembler.md](../build/assembler.md). Surprises that cost time: [lessons.md](lessons.md). Tools that search for the fix:
-[search-tools.md](search-tools.md).
+[search-tools.md](../matching/search-tools.md).
 
 Every counted US function has matched since 2026-12-25. The near misses and walls below are dated records; the method still applies to
 a PAL difference, a `// steered:` match or a change to a matched source.
@@ -21,7 +21,7 @@ compares it with the retail function. It prints `score N` and a side-by-side dif
 - The same number is the `score` column of `nonmatching/MANIFEST.tsv` and the `best` column of the working registry
   `data/matching/functions.tsv` (the lowest score tried). Its `size` column is the size of the function in an older split of the
   executable, so it can differ from the chunk size in `build/splat/asm/` by the alignment padding (or, rarely, a few instructions).
-- A score of 1 or 2 is usually one of the levers of [levers.md](levers.md); a score in the tens is usually a wrong signature or a wrong structure.
+- A score of 1 or 2 is usually one of the levers of [levers.md](../matching/levers.md); a score in the tens is usually a wrong signature or a wrong structure.
 
 The permuter (`scripts/matching/permute.py <address> <file> --write`) tries other orders of independent statements and keeps the
 best score. `scripts/matching/judge.sh` is the one-command form for a candidate compiler.

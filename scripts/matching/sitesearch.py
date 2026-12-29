@@ -9,7 +9,7 @@ tsearch.py rewrites the statements a source has; a near miss sometimes needs a s
 arms, a field read once into a local, a clamp in another of its four forms, a flag computed as a value, a counted loop counting down, a copy
 of a variable after a join, an empty `case` the jump table shows. Each generator below knows where such a statement can stand (its sites)
 and what it may be there (its forms), and yields every candidate; a candidate is the whole source with the statement written in. The forms
-are the ones measured on our near misses and in sly1-decomp's toolchain notes (docs/IDEAS.md sections 4 and 5, docs/contributing/levers.md
+are the ones measured on our near misses and in sly1-decomp's toolchain notes (docs/matching/ideas.md sections 4 and 5, docs/matching/levers.md
 "Levers"); sly1-decomp's tools/sitesearch.py (AGPL-3.0, read for the idea only; it has one generator for one function) is not used.
 
 Unlike sly1-decomp's, no generator here writes a statement that is not the original's in meaning: each one is checked like tsearch.py's
@@ -38,7 +38,7 @@ OUTPUT = os.path.join(LAB, 'work', 'matching', 'sitesearch')
 def store_in_both_arms(source):
     """`x = v; if (c) A else B` as `if (c) { x = v; A } else { x = v; B }` (an if without else gains `else { x = v; }`), and with the store
     at the end of each arm where neither arm reads x or changes what v reads. c and v have no side effects and c does not read x.
-    docs/IDEAS.md 4 ("Store and test written in each arm"), lessons.md."""
+    docs/matching/ideas.md 4 ("Store and test written in each arm"), lessons.md."""
     if has_labels(source):
         return []
     found = []
@@ -82,7 +82,7 @@ def store_in_both_arms(source):
 
 def read_once_local(source):
     """A member or element read of a statement (no call in it) named by a local of its type declared just before: `T f = p->f;
-    use(f)`. docs/contributing/levers.md ("Read a member into a local", wave S14), docs/IDEAS.md 1."""
+    use(f)`. docs/matching/levers.md ("Read a member into a local", wave S14), docs/matching/ideas.md 1."""
     found = []
     parents = source.parent_map()
     for statement in source.body.walk():
@@ -137,7 +137,7 @@ def substitute_name(source, node, name, replacement):
 def clamp_forms(source):
     """A conditional store in the forms the compiler tells apart: `v = X; if (c) v = Y;`, `v = Y; if (!c) v = X;`, `if (c) v = Y; else
     v = X;` and `v = c ? Y : X;` (X, Y and c without side effects, X and Y not reading v; a c that reads v after `v = X` has X written in
-    its place). The negated comparison is exact on the PS2 (no NaN). docs/IDEAS.md 5 ("jump.c clamp form"), docs/contributing/levers.md
+    its place). The negated comparison is exact on the PS2 (no NaN). docs/matching/ideas.md 5 ("jump.c clamp form"), docs/matching/levers.md
     wave Y19 (`if` forms for clamps)."""
     if has_labels(source):
         return []
@@ -201,7 +201,7 @@ def is_boolean(node):
 
 def flag_as_value(source):
     """`flag = 0; if (cond) flag = 1;` (or `T flag = 0;` then the if) as `flag = cond;` (`cond != 0` when cond is not itself a test), and the
-    reverse; cond does not read flag. docs/IDEAS.md 5 ("Flag as a value"), rules.py result_local for the return form."""
+    reverse; cond does not read flag. docs/matching/ideas.md 5 ("Flag as a value"), rules.py result_local for the return form."""
     if has_labels(source):
         return []
     found = []
@@ -242,7 +242,7 @@ def flag_as_value(source):
 def countdown_loops(source):
     """`for (i = 0; i < n; i++)` whose counter is read nowhere else (not in the body, not after the loop) counting down instead:
     `for (i = n; i > 0; i--)`, `for (i = n; --i >= 0;)` (signed counters), `for (i = n; i-- > 0;)`, and `!= 0` and `while (i--)` forms where
-    n is a literal that is not negative. n has no side effects and the body does not change it. docs/IDEAS.md 4 ("for (i = n; --i >= 0;)
+    n is a literal that is not negative. n has no side effects and the body does not change it. docs/matching/ideas.md 4 ("for (i = n; --i >= 0;)
     and count-down forms"), the fmodf loop of section 0."""
     if has_labels(source):
         return []
@@ -294,7 +294,7 @@ def countdown_loops(source):
 
 def copy_after_join(source):
     """After an if, a loop or a switch that writes a local, the local copied (`T last = c;`) and the reads that follow in its block, up to
-    the next write of it, made through the copy. docs/IDEAS.md 4 ("Single `last = c;` after a join")."""
+    the next write of it, made through the copy. docs/matching/ideas.md 4 ("Single `last = c;` after a join")."""
     if has_labels(source):
         return []
     found = []
@@ -327,8 +327,8 @@ def copy_after_join(source):
 
 def empty_case(source):
     """An empty `case K: break;` added to a switch with no default (or a default that only breaks), for the values next to and between its
-    labels, at its start and at its end: the case tree and jump table follow the labels. docs/IDEAS.md 4 ("Empty second `case`"),
-    docs/contributing/levers.md waves S14 and Z30 (`case 0: break;` in a final switch)."""
+    labels, at its start and at its end: the case tree and jump table follow the labels. docs/matching/ideas.md 4 ("Empty second `case`"),
+    docs/matching/levers.md waves S14 and Z30 (`case 0: break;` in a final switch)."""
     found = []
     for statement in source.body.walk():
         if statement.kind != 'switch':

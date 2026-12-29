@@ -26,7 +26,7 @@ Every counted US function is matched (2026-12-25); these steps apply to a PAL di
    masks relocated fields and prints a side-by-side diff until the bytes are equal (`score 0`).
 4. Land with `make land ONLY="0x<address>"` (from your working copy in `data/matching/src/fn`, git-ignored; it publishes through
    `export_src.py` and runs `make elf`), then `make unit UNIT=<module>`: the function must link from C and the image must still pass
-   the byte check ([AGENT_WORKFLOW.md](../AGENT_WORKFLOW.md) "Land").
+   the byte check ([workflow.md](../matching/workflow.md) "Land").
 
 ## Disassembly helpers
 
