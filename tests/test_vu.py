@@ -168,6 +168,9 @@ class ProgramEntryTests(unittest.TestCase):
     def test_outline_program_entries(self):
         self.assertEqual(sorted(vuasm.read_program('src/vu/outline.vsm').entries.values()), [0x000, 0x738, 0x7F0])
 
+    def test_blip_program_entries(self):
+        self.assertEqual(sorted(vuasm.read_program('src/vu/blip.vsm').entries.values()), [0x000, 0x390, 0x870])
+
 
 if __name__ == '__main__':
     unittest.main()

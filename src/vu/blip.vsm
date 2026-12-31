@@ -1,0 +1,732 @@
+; SPDX-License-Identifier: GPL-3.0-or-later
+;
+; The blip program: draws the particles of a blip group (BLIPG) as textured sprites.
+; EnsureBlipVu1Code uploads it to VU1 address 0, and DrawBlipg sends the batches and starts the entry
+; of the group's kind of sprite. docs/game/vu1-microcode.md, "The blip program", has the inputs, the
+; outputs and the callers. The syntax is described in scripts/vu/vuasm.py. US and PAL hold the same
+; program.
+;
+; Each entry is a whole program: it turns every particle of the batch into a strip of four vertices,
+; in the slot the particle came in, and kicks the lot as one GIF packet.
+
+; =============================================================================================
+; Data memory, in quadwords
+; =============================================================================================
+
+; Constants, at absolute addresses.
+SCREEN_SCALE            = 0             ; clip space to screen
+SCREEN_OFFSET           = 1
+CAMERA_MATRIX           = 2             ; world to clip space, four quadwords
+
+; A batch, from TOP.
+PARTICLES               = 0             ; x, y: the first particle and the end, z: how many
+OPACITY_CURVE           = 1             ; four curves of a particle's age, x + y age + z age^2:
+SIZE_CURVE              = 2             ;   opacity (kept in 0 to 1), size,
+FRAME_CURVE             = 3             ;   texture frame (cut to an integer),
+WEIGHT_CURVE            = 4             ;   and weight of the second color (kept in 0 to 1)
+VIEW                    = 5             ; x, y: half a sprite's extent for size 1, z: stretch,
+                                        ;   w: the time now
+SETTINGS                = 6             ; x: flags, z: the number of textures (a power of two),
+                                        ;   w: the frame's time step
+GROUP_MATRIX            = 7             ; the group to the world, four quadwords
+TEXTURES                = 15            ; one GS register write each
+COLORS_END              = 0x2F          ; the colors, from here down: number n is at COLORS_END - n
+PACKET                  = 0x30          ; the GIF packet: GS state, then the particles' tag, then
+                                        ;   the particles' slots
+
+; A particle's slot, ten quadwords. What comes in is overwritten by what goes to the GS.
+SLOT_VELOCITY           = 1             ; in: the velocity
+SLOT_LOOK               = 2             ; in: x color number, y first texture, w spin angle
+SLOT_POSITION           = 3             ; in: the position, w: the time of birth
+SLOT_TEXTURE            = 0             ; out: the texture's register write
+SLOT_COLOR              = 2             ; out: RGBAQ
+SLOT_ST_0               = 1             ; out: ST and XYZF2 of the four corners
+SLOT_XYZ_0              = 3
+SLOT_ST_1               = 4
+SLOT_XYZ_1              = 5
+SLOT_ST_2               = 6
+SLOT_XYZ_2              = 7
+SLOT_ST_3               = 8
+SLOT_XYZ_3              = 9
+SLOT_QUADWORDS          = 10
+
+FLAG_TWO_COLORS         = 1             ; of SETTINGS: blend the color with the one after it
+
+; =============================================================================================
+; Numbers
+; =============================================================================================
+
+HALF_ADC                = 0x4000        ; doubled: 0x8000, the ADC bit of XYZF2 (a vertex that
+                                        ;   draws no triangle) and the EOP bit of a GIF tag
+CLIP_ANY                = 0xFFFFFF      ; the clip flags of the last four vertices
+MAC_SIGN_X              = 0x80          ; the MAC flags of a negative x and a negative w
+MAC_SIGN_W              = 0x10
+QUARTER_TURN            = 1.5707963705062866
+
+; =============================================================================================
+; drawPlainSprites: rectangles that face the camera
+; =============================================================================================
+.entry drawPlainSprites, 0x000
+.reg top,                 vi4
+.reg adc,                 vi5
+.reg particle,            vi6
+.reg particleEnd,         vi7
+.reg flags,               vi8
+.reg textureMask,         vi9
+.reg count,               vi2
+.reg tagWord,             vi1
+.reg ones,                vf1
+.reg screenScale,         vf2
+.reg screenOffset,        vf3
+.reg view,                vf4
+.reg opacityCurve,        vf5
+.reg sizeCurve,           vf6
+.reg frameCurve,          vf7
+.reg weightCurve,         vf8
+.reg cameraX,             vf13
+.reg cameraY,             vf14
+.reg cameraZ,             vf15
+.reg cameraOrigin,        vf16
+.reg groupX,              vf28
+.reg groupY,              vf29
+.reg groupZ,              vf30
+.reg groupOrigin,         vf31
+.reg center,              vf10
+.reg extent,              vf11
+.reg st,                  vf12
+        nop                                         | xtop top
+        maxw.xyzw ones, vf0, vf0.w                  | iaddiu adc, vi0, HALF_ADC
+        nop                                         | lq.xyzw screenScale, SCREEN_SCALE(vi0)
+        nop                                         | lq.xyzw screenOffset, SCREEN_OFFSET(vi0)
+        nop                                         | lq.xyzw view, VIEW(top)
+        nop                                         | iadd adc, adc, adc
+        nop                                         | ilw.z textureMask, SETTINGS(top)
+        nop                                         | ilw.x flags, SETTINGS(top)
+        nop                                         | iaddi textureMask, textureMask, -1
+        nop                                         | lq.xyzw opacityCurve, OPACITY_CURVE(top)
+        nop                                         | lq.xyzw sizeCurve, SIZE_CURVE(top)
+        nop                                         | lq.xyzw frameCurve, FRAME_CURVE(top)
+        nop                                         | lq.xyzw weightCurve, WEIGHT_CURVE(top)
+        nop                                         | ilw.x particle, PARTICLES(top)
+        nop                                         | ilw.y particleEnd, PARTICLES(top)
+        nop                                         | iadd particle, particle, top
+        nop                                         | iadd particleEnd, particleEnd, top
+        nop                                         | ilw.z count, PARTICLES(top)
+        nop                                         | iadd tagWord, count, adc
+        nop                                         | isw.x tagWord, -1(particle)            ; the particles' tag: NLOOP and EOP
+        nop                                         | lq.xyzw cameraX, CAMERA_MATRIX(vi0)
+        addx.w center, vf0, vf0.x                   | lq.xyzw cameraY, CAMERA_MATRIX+1(vi0)
+        add.xyz extent, vf0, vf0                    | lq.xyzw cameraZ, CAMERA_MATRIX+2(vi0)
+        nop                                         | lq.xyzw cameraOrigin, CAMERA_MATRIX+3(vi0)
+        nop                                         | lq.xyzw groupX, GROUP_MATRIX(top)
+        nop                                         | lq.xyzw groupY, GROUP_MATRIX+1(top)
+        nop                                         | lq.xyzw groupZ, GROUP_MATRIX+2(top)
+        nop                                         | lq.xyzw groupOrigin, GROUP_MATRIX+3(top)
+
+plainLoop:
+        ; The four curves at this age, into `values`: x size, y opacity, z weight, w frame. The
+        ; corners' ST go out in between.
+.reg position,            vf17
+.reg powers,              vf18
+.reg age,                 vf19
+.reg opacityTerms,        vf27
+.reg weightTerms,         vf26
+.reg frameTerms,          vf25
+.reg sizeTerms,           vf24
+.reg values,              vf9
+.reg colorNumber,         vi11
+        nop                                         | lq.xyzw position, SLOT_POSITION(particle)
+        sub.w age, view, position                   | move.x powers, ones
+        addw.yz powers, vf0, age.w                  | nop
+        mul.z powers, powers, powers                | ilw.x colorNumber, SLOT_LOOK(particle) ; powers: 1, age, age^2
+        mul.xyz opacityTerms, opacityCurve, powers  | move.yz st, ones
+        mul.xyz weightTerms, weightCurve, powers    | move.x st, vf0
+        mul.xyz frameTerms, frameCurve, powers      | nop
+        mul.xyz sizeTerms, sizeCurve, powers        | sq.xyzw ones, SLOT_ST_1(particle)      ; (1, 1)
+        addax.y ACC, opacityTerms, opacityTerms.x   | nop
+        maddz.y values, ones, opacityTerms.z        | sq.xyzw st, SLOT_ST_0(particle)        ; (0, 1)
+        addax.z ACC, weightTerms, weightTerms.x     | move.xy st, vf0
+        maddy.z values, ones, weightTerms.y         | nop
+        mulax.w ACC, ones, frameTerms.x             | nop
+        madday.w ACC, ones, frameTerms.y            | nop
+        maddz.w values, ones, frameTerms.z          | sq.xyzw st, SLOT_ST_2(particle)        ; (0, 0)
+        miniw.yz values, values, vf0.w              | move.x st, ones
+        adday.x ACC, sizeTerms, sizeTerms.y         | nop
+        maddz.x values, ones, sizeTerms.z           | nop
+        maxx.yz values, values, vf0.x               | sq.xyzw st, SLOT_ST_3(particle)        ; (1, 0)
+        ftoi0.w values, values                      | nop
+
+        ; The position to the world, then to clip space, and the particle's texture and color.
+.reg firstTexture,        vi1
+.reg frame,               vi2
+.reg texture,             vi10
+        mulax.xyzw ACC, groupX, position.x          | ilw.y firstTexture, SLOT_LOOK(particle)
+        madday.xyzw ACC, groupY, position.y         | nop
+        maddaz.xyzw ACC, groupZ, position.z         | nop
+        maddw.xyzw center, groupOrigin, vf0.w       | mtir frame, values.w
+        nop                                         | iadd texture, firstTexture, frame
+        nop                                         | iand texture, texture, textureMask
+.reg colorAddress,        vi1
+.reg twoColors,           vi2
+.reg color,               vf21
+        mulax.xyzw ACC, cameraX, center.x           | isub colorAddress, top, colorNumber
+        madday.xyzw ACC, cameraY, center.y          | iaddiu twoColors, vi0, FLAG_TWO_COLORS
+        maddaz.xyzw ACC, cameraZ, center.z          | lq.xyzw color, COLORS_END(colorAddress)
+        maddw.xyzw center, cameraOrigin, center.w   | iand twoColors, twoColors, flags
+        nop                                         | nop
+        nop                                         | ibeq twoColors, vi0, plainColorReady
+        nop                                         | nop
+
+        ; color = color * (1 - weight) + next color * weight.
+.reg weightLeft,          vf19
+        itof0.xyzw color, color                     | nop
+        sub.z weightLeft, ones, values              | isubiu colorAddress, colorAddress, 1
+        mulaz.xyzw ACC, color, weightLeft.z         | nop
+        nop                                         | lq.xyzw color, COLORS_END(colorAddress)
+        itof0.xyzw color, color                     | nop
+        maddz.xyzw color, color, values.z           | nop
+        ftoi0.xyzw color, color                     | nop
+
+plainColorReady:
+        ; The corners, around the center: the extent has no z. Opacity scales the color's alpha.
+.reg corner0,             vf24
+.reg corner1,             vf25
+.reg corner2,             vf26
+.reg corner3,             vf27
+.reg textureWrite,        vf20
+.reg scaleOverW,          vf23
+.reg outside,             vi1
+        mulx.xy extent, view, values.x              | div Q, vf0.w, center.w
+        itof0.w color, color                        | nop
+        add.x corner1, center, extent               | nop
+        sub.xyz corner0, center, extent             | nop
+        sub.yz corner1, center, extent              | nop
+        muly.w color, color, values.y               | iadd texture, texture, top
+        sub.x corner2, center, extent               | nop
+        add.xyz corner3, center, extent             | nop
+        add.yz corner2, center, extent              | lq.xyzw textureWrite, TEXTURES(texture)
+        clipw.xyz corner0, center                   | nop
+        clipw.xyz corner1, center                   | nop
+        clipw.xyz corner2, center                   | nop
+        clipw.xyz corner3, center                   | nop
+        ftoi0.w color, color                        | sq.xyzw textureWrite, SLOT_TEXTURE(particle)
+        mulq.xyz scaleOverW, screenScale, Q         | waitq
+        nop                                         | nop
+        nop                                         | nop
+        nop                                         | fcand CLIP_ANY
+        nop                                         | nop
+        nop                                         | ibeq outside, vi0, plainVisible
+
+        ; A sprite with a corner outside the view is dropped: all four corners get ADC.
+        nop                                         | sq.xyzw color, SLOT_COLOR(particle)
+        nop                                         | isw.w adc, SLOT_XYZ_0(particle)
+        nop                                         | isw.w adc, SLOT_XYZ_1(particle)
+        nop                                         | isw.w adc, SLOT_XYZ_2(particle)
+        nop                                         | b plainNext
+        nop                                         | isw.w adc, SLOT_XYZ_3(particle)
+
+plainVisible:
+        ; To the screen. The first two corners always have ADC: each sprite starts its own strip.
+        mula.xyz ACC, scaleOverW, corner0           | mfir.w corner0, adc
+        madd.xyz corner0, ones, screenOffset        | nop
+        mula.xyz ACC, scaleOverW, corner1           | mfir.w corner1, adc
+        madd.xyz corner1, ones, screenOffset        | nop
+        mula.xyz ACC, scaleOverW, corner2           | mfir.w corner2, vi0
+        madd.xyz corner2, ones, screenOffset        | nop
+        mula.xyz ACC, scaleOverW, corner3           | mfir.w corner3, vi0
+        madd.xyz corner3, ones, screenOffset        | nop
+        nop                                         | sq.xyzw corner0, SLOT_XYZ_0(particle)
+        nop                                         | sq.xyzw corner1, SLOT_XYZ_1(particle)
+        nop                                         | sq.xyzw corner2, SLOT_XYZ_2(particle)
+        nop                                         | sq.xyzw corner3, SLOT_XYZ_3(particle)
+
+plainNext:
+.reg packet,              vi1
+        nop                                         | iaddiu particle, particle, SLOT_QUADWORDS
+        nop                                         | nop
+        nop                                         | ibne particle, particleEnd, plainLoop
+        nop                                         | nop
+        nop                                         | iaddiu packet, top, PACKET
+        nop                                         | xgkick packet
+        nop[e]                                      | nop
+        nop                                         | nop
+
+; =============================================================================================
+; drawStretchedSprites: rectangles drawn out along the particle's velocity
+; =============================================================================================
+.entry drawStretchedSprites, 0x390
+.reg cameraX,             vf10
+.reg cameraY,             vf11
+.reg cameraZ,             vf12
+.reg cameraOrigin,        vf13
+.reg groupX,              vf25
+.reg groupY,              vf26
+.reg groupZ,              vf27
+.reg groupOrigin,         vf28
+.reg viewDirection,       vf14
+        nop                                         | xtop top
+        maxw.xyzw ones, vf0, vf0.w                  | iaddiu adc, vi0, HALF_ADC
+        nop                                         | lq.xyzw screenScale, SCREEN_SCALE(vi0)
+        nop                                         | lq.xyzw screenOffset, SCREEN_OFFSET(vi0)
+        nop                                         | lq.xyzw view, VIEW(top)
+        nop                                         | iadd adc, adc, adc
+        nop                                         | ilw.z textureMask, SETTINGS(top)
+        nop                                         | ilw.x flags, SETTINGS(top)
+        nop                                         | iaddi textureMask, textureMask, -1
+        nop                                         | lq.xyzw opacityCurve, OPACITY_CURVE(top)
+        nop                                         | lq.xyzw sizeCurve, SIZE_CURVE(top)
+        nop                                         | lq.xyzw frameCurve, FRAME_CURVE(top)
+        nop                                         | lq.xyzw weightCurve, WEIGHT_CURVE(top)
+        nop                                         | ilw.x particle, PARTICLES(top)
+        nop                                         | ilw.y particleEnd, PARTICLES(top)
+        nop                                         | iadd particle, particle, top
+        nop                                         | iadd particleEnd, particleEnd, top
+        nop                                         | ilw.z count, PARTICLES(top)
+        nop                                         | iadd tagWord, count, adc
+        nop                                         | isw.x tagWord, -1(particle)            ; the particles' tag: NLOOP and EOP
+        nop                                         | lq.xyzw cameraX, CAMERA_MATRIX(vi0)
+        nop                                         | lq.xyzw cameraY, CAMERA_MATRIX+1(vi0)
+        nop                                         | lq.xyzw cameraZ, CAMERA_MATRIX+2(vi0)
+        nop                                         | lq.xyzw cameraOrigin, CAMERA_MATRIX+3(vi0)
+        addw.x viewDirection, vf0, cameraX.w        | lq.xyzw groupX, GROUP_MATRIX(top)      ; the direction of depth: clip space w
+        addw.y viewDirection, vf0, cameraY.w        | lq.xyzw groupY, GROUP_MATRIX+1(top)
+        addw.z viewDirection, vf0, cameraZ.w        | lq.xyzw groupZ, GROUP_MATRIX+2(top)
+        nop                                         | lq.xyzw groupOrigin, GROUP_MATRIX+3(top)
+
+stretchedLoop:
+        ; The four curves at this age, as above.
+.reg position,            vf20
+.reg velocity,            vf18
+.reg powers,              vf30
+.reg age,                 vf31
+.reg opacityTerms,        vf21
+.reg weightTerms,         vf22
+.reg frameTerms,          vf23
+.reg values,              vf17
+        nop                                         | lq.xyzw position, SLOT_POSITION(particle)
+        sub.w age, view, position                   | move.x powers, ones
+        addw.yz powers, vf0, age.w                  | lq.xyzw velocity, SLOT_VELOCITY(particle)
+        mul.z powers, powers, powers                | ilw.x colorNumber, SLOT_LOOK(particle)
+        mul.xyz opacityTerms, opacityCurve, powers  | nop
+        mul.xyz weightTerms, weightCurve, powers    | nop
+        mul.xyz frameTerms, frameCurve, powers      | nop
+        mul.xyz sizeTerms, sizeCurve, powers        | nop
+        addax.y ACC, opacityTerms, opacityTerms.x   | nop
+        maddz.y values, ones, opacityTerms.z        | nop
+        addax.z ACC, weightTerms, weightTerms.x     | nop
+        maddy.z values, ones, weightTerms.y         | nop
+        mulax.w ACC, ones, frameTerms.x             | nop
+        madday.w ACC, ones, frameTerms.y            | nop
+        maddz.w values, ones, frameTerms.z          | nop
+        miniw.yz values, values, vf0.w              | nop
+        adday.x ACC, sizeTerms, sizeTerms.y         | nop
+        maddz.x values, ones, sizeTerms.z           | nop
+        maxx.yz values, values, vf0.x               | nop
+
+        ; Velocity and position to the world. The sprite's length is the way covered in view.z
+        ; frames, its side is square to that and to the view.
+.reg stretch,             vf30
+.reg side,                vf19
+.reg textureWrite,        vf15
+        ftoi0.w values, values                      | lq.w stretch, SETTINGS(top)
+        mulax.xyzw ACC, groupX, velocity.x          | nop
+        madday.xyzw ACC, groupY, velocity.y         | nop
+        maddz.xyzw velocity, groupZ, velocity.z     | ilw.y firstTexture, SLOT_LOOK(particle)
+        mulax.xyzw ACC, groupX, position.x          | mtir frame, values.w
+        mulw.z stretch, view, stretch.w             | nop
+        madday.xyzw ACC, groupY, position.y         | nop
+        maddaz.xyzw ACC, groupZ, position.z         | nop
+        maddw.xyzw position, groupOrigin, vf0.w     | iadd texture, firstTexture, frame
+        mulz.xyz velocity, velocity, stretch.z      | iand texture, texture, textureMask
+
+.reg lengthSquared,       vf30
+.reg shortest,            vf31
+.reg signX,               vi1
+        ; A sprite shorter than it is wide becomes square: its length is set to twice the size. The test
+        ; squares the squared length once more, so it compares length^2, not length, with the width.
+        mul.xyz lengthSquared, velocity, velocity   | iadd texture, texture, top
+        opmula.xyz ACC, velocity, viewDirection     | nop
+        opmsub.xyz side, viewDirection, velocity    | nop
+        adday.x ACC, lengthSquared, lengthSquared.y | lq.xyzw textureWrite, TEXTURES(texture)
+        maddz.x lengthSquared, ones, lengthSquared.z | nop
+        add.x shortest, values, values              | nop
+        mul.x lengthSquared, lengthSquared, lengthSquared | nop
+        mul.x shortest, shortest, shortest          | sq.xyzw textureWrite, SLOT_TEXTURE(particle)
+        sub.x vf0, lengthSquared, shortest          | nop
+        nop                                         | nop
+        nop                                         | nop
+        nop                                         | iaddiu signX, vi0, MAC_SIGN_X
+        nop                                         | fmand signX, signX
+        nop                                         | nop
+        nop                                         | ibeq signX, vi0, stretchedLengthReady
+        nop                                         | nop
+.reg oneOverLength,       vf30
+        nop                                         | erleng.xyz P, velocity
+        nop                                         | waitp
+        nop                                         | mfp.x oneOverLength, P
+        mulx.xyz velocity, velocity, oneOverLength.x | nop
+.reg wantedLength,        vf30
+        add.x wantedLength, values, values          | nop
+        mulx.xyz velocity, velocity, wantedLength.x | nop
+        opmula.xyz ACC, velocity, viewDirection     | nop
+        opmsub.xyz side, viewDirection, velocity    | nop
+
+stretchedLengthReady:
+        ; The color, blended when the group has two.
+.reg color,               vf16
+.reg weightLeft,          vf31
+        nop                                         | erleng.xyz P, side
+        nop                                         | isub colorAddress, top, colorNumber
+        nop                                         | iaddiu twoColors, vi0, FLAG_TWO_COLORS
+        nop                                         | lq.xyzw color, COLORS_END(colorAddress)
+        nop                                         | iand twoColors, twoColors, flags
+        nop                                         | nop
+        nop                                         | ibeq twoColors, vi0, stretchedColorReady
+        nop                                         | nop
+        itof0.xyzw color, color                     | nop
+        sub.z weightLeft, ones, values              | isubiu colorAddress, colorAddress, 1
+        mulaz.xyzw ACC, color, weightLeft.z         | nop
+        nop                                         | lq.xyzw color, COLORS_END(colorAddress)
+        itof0.xyzw color, color                     | nop
+        maddz.xyzw color, color, values.z           | nop
+        ftoi0.xyzw color, color                     | nop
+
+stretchedColorReady:
+        itof0.w color, color                        | nop
+        muly.w color, color, values.y               | nop
+        ftoi0.w color, color                        | nop
+        nop                                         | sq.xyzw color, SLOT_COLOR(particle)
+
+        ; The corners: the position and the tip, each with the side added and taken away.
+.reg tip,                 vf18
+.reg tipLeft,             vf21
+.reg tipRight,            vf22
+.reg tailLeft,            vf23
+.reg tailRight,           vf24
+.reg st,                  vf29
+        nop                                         | waitp
+        add.xyz tip, position, tip                  | mfp.x oneOverLength, P
+        mulx.xyz side, side, oneOverLength.x        | nop
+        mulx.xyz side, side, values.x               | nop
+        add.xyz tailLeft, position, side            | move.yz st, ones
+        sub.xyz tailRight, position, side           | move.x st, vf0
+        add.xyz tipLeft, tip, side                  | nop
+        sub.xyz tipRight, tip, side                 | nop
+
+        ; To clip space, then to the screen. Tail and tip have a w of their own.
+.reg tailScaleOverW,      vf30
+.reg tipScaleOverW,       vf31
+        mulax.xyzw ACC, cameraX, tailLeft.x         | nop
+        madday.xyzw ACC, cameraY, tailLeft.y        | sq.xyzw ones, SLOT_ST_1(particle)      ; (1, 1)
+        maddaz.xyzw ACC, cameraZ, tailLeft.z        | sq.xyzw st, SLOT_ST_0(particle)        ; (0, 1)
+        maddw.xyzw tailLeft, cameraOrigin, vf0.w    | move.xy st, vf0
+        mulax.xyzw ACC, cameraX, tipLeft.x          | nop
+        madday.xyzw ACC, cameraY, tipLeft.y         | nop
+        maddaz.xyzw ACC, cameraZ, tipLeft.z         | nop
+        maddw.xyzw tipLeft, cameraOrigin, vf0.w     | div Q, vf0.w, tailLeft.w
+        mulax.xyzw ACC, cameraX, tailRight.x        | sq.xyzw st, SLOT_ST_2(particle)        ; (0, 0)
+        madday.xyzw ACC, cameraY, tailRight.y       | move.x st, ones
+        maddaz.xyzw ACC, cameraZ, tailRight.z       | nop
+        maddw.xyzw tailRight, cameraOrigin, vf0.w   | nop
+        mulax.xyzw ACC, cameraX, tipRight.x         | nop
+        madday.xyzw ACC, cameraY, tipRight.y        | nop
+        mulq.xyz tailScaleOverW, screenScale, Q     | div Q, vf0.w, tipLeft.w
+        maddaz.xyzw ACC, cameraZ, tipRight.z        | sq.xyzw st, SLOT_ST_3(particle)        ; (1, 0)
+        maddw.xyzw tipRight, cameraOrigin, vf0.w    | nop
+        clipw.xyz tailLeft, tailLeft                | nop
+        clipw.xyz tailRight, tailRight              | nop
+        mula.xyz ACC, tailScaleOverW, tailLeft      | mfir.w tailLeft, vi0
+        madd.xyz tailLeft, ones, screenOffset       | nop
+        mulq.xyz tipScaleOverW, screenScale, Q      | nop
+        mula.xyz ACC, tailScaleOverW, tailRight     | mfir.w tailRight, vi0
+        madd.xyz tailRight, ones, screenOffset      | nop
+        clipw.xyz tipLeft, tipLeft                  | nop
+        clipw.xyz tipRight, tipRight                | nop
+        mula.xyz ACC, tipScaleOverW, tipLeft        | mfir.w tipLeft, adc
+        madd.xyz tipLeft, ones, screenOffset        | nop
+        mula.xyz ACC, tipScaleOverW, tipRight       | mfir.w tipRight, adc
+        madd.xyz tipRight, ones, screenOffset       | fcand CLIP_ANY
+        nop                                         | nop
+        nop                                         | ibeq outside, vi0, stretchedVisible
+
+        ; Corner 0 has ADC either way. Outside the view, the other three get it too.
+        nop                                         | sq.xyzw tipLeft, SLOT_XYZ_0(particle)
+        nop                                         | isw.w adc, SLOT_XYZ_1(particle)
+        nop                                         | isw.w adc, SLOT_XYZ_2(particle)
+        nop                                         | b stretchedNext
+        nop                                         | isw.w adc, SLOT_XYZ_3(particle)
+
+stretchedVisible:
+        nop                                         | sq.xyzw tipRight, SLOT_XYZ_1(particle)
+        nop                                         | sq.xyzw tailLeft, SLOT_XYZ_2(particle)
+        nop                                         | sq.xyzw tailRight, SLOT_XYZ_3(particle)
+
+stretchedNext:
+        nop                                         | iaddiu particle, particle, SLOT_QUADWORDS
+        nop                                         | nop
+        nop                                         | ibne particle, particleEnd, stretchedLoop
+        nop                                         | nop
+        nop                                         | iaddiu packet, top, PACKET
+        nop                                         | xgkick packet
+        nop[e]                                      | nop
+        nop                                         | nop
+
+; =============================================================================================
+; drawSpinningSprites: rectangles that face the camera, turned by an angle
+; =============================================================================================
+.entry drawSpinningSprites, 0x870
+.reg cameraX,             vf16
+.reg cameraY,             vf17
+.reg cameraZ,             vf18
+.reg cameraOrigin,        vf19
+.reg powers,              vf9
+.reg position,            vf10
+.reg corner0,             vf11
+.reg corner1,             vf12
+.reg corner2,             vf13
+.reg corner3,             vf14
+        nop                                         | xtop top
+        maxw.xyzw ones, vf0, vf0.w                  | iaddiu adc, vi0, HALF_ADC
+        nop                                         | lq.xyzw screenScale, SCREEN_SCALE(vi0)
+        nop                                         | lq.xyzw screenOffset, SCREEN_OFFSET(vi0)
+        nop                                         | lq.xyzw view, VIEW(top)
+        nop                                         | iadd adc, adc, adc
+        nop                                         | ilw.z textureMask, SETTINGS(top)
+        nop                                         | ilw.x flags, SETTINGS(top)
+        nop                                         | iaddi textureMask, textureMask, -1
+        add.xyz corner0, vf0, vf0                   | lq.xyzw opacityCurve, OPACITY_CURVE(top)
+        add.xyz corner1, vf0, vf0                   | lq.xyzw sizeCurve, SIZE_CURVE(top)
+        add.xyz corner2, vf0, vf0                   | lq.xyzw frameCurve, FRAME_CURVE(top)
+        add.xyz corner3, vf0, vf0                   | lq.xyzw weightCurve, WEIGHT_CURVE(top)
+        nop                                         | ilw.x particle, PARTICLES(top)
+        nop                                         | ilw.y particleEnd, PARTICLES(top)
+        nop                                         | iadd particle, particle, top
+        nop                                         | iadd particleEnd, particleEnd, top
+        nop                                         | ilw.z count, PARTICLES(top)
+        nop                                         | iadd tagWord, count, adc
+        nop                                         | isw.x tagWord, -1(particle)            ; the particles' tag: NLOOP and EOP
+        addw.x powers, vf0, vf0.w                   | lq.xyzw cameraX, CAMERA_MATRIX(vi0)
+        addx.w position, vf0, vf0.x                 | lq.xyzw cameraY, CAMERA_MATRIX+1(vi0)
+        nop                                         | lq.xyzw cameraZ, CAMERA_MATRIX+2(vi0)
+        nop                                         | lq.xyzw cameraOrigin, CAMERA_MATRIX+3(vi0)
+
+spinningLoop:
+        ; ESIN takes angles up to a quarter turn. Past that, start from corners already turned by a
+        ; quarter and turn by the rest.
+.reg spin,                vf21
+.reg rest,                vf22
+.reg negative,            vi1
+        nop                                         | lq.w spin, SLOT_LOOK(particle)
+        addw.x vf0, vf0, spin.w                     | nop
+        nop                                         | nop
+        nop                                         | nop
+        nop                                         | iaddiu negative, vi0, MAC_SIGN_X
+        nop                                         | fmand negative, negative
+        nop                                         | loi QUARTER_TURN
+        nop                                         | ibeq negative, vi0, spinNotNegative
+        nop                                         | nop
+        addi.w rest, spin, I                        | nop
+        nop                                         | nop
+        nop                                         | nop
+        nop                                         | iaddiu negative, vi0, MAC_SIGN_W
+        nop                                         | fmand negative, negative
+        nop                                         | nop
+        nop                                         | ibeq negative, vi0, spinSmall
+        nop                                         | nop
+
+        ; Below minus a quarter turn.
+        subw.xy corner1, vf0, vf0.w                 | nop
+        addw.x corner3, vf0, vf0.w                  | nop
+        subw.y corner3, vf0, vf0.w                  | nop
+        subw.x corner0, vf0, vf0.w                  | nop
+        addw.y corner0, vf0, vf0.w                  | nop
+        addw.xy corner2, vf0, vf0.w                 | move.w spin, rest
+        nop                                         | b spinReady
+        nop                                         | nop
+
+spinNotNegative:
+        subi.w rest, spin, I                        | nop
+        nop                                         | nop
+        nop                                         | nop
+        nop                                         | iaddiu negative, vi0, MAC_SIGN_W
+        nop                                         | fmand negative, negative
+        nop                                         | nop
+        nop                                         | ibne negative, vi0, spinSmall
+        nop                                         | nop
+
+        ; A quarter turn or more.
+        subw.xy corner2, vf0, vf0.w                 | nop
+        addw.x corner0, vf0, vf0.w                  | nop
+        subw.y corner0, vf0, vf0.w                  | nop
+        subw.x corner3, vf0, vf0.w                  | nop
+        addw.y corner3, vf0, vf0.w                  | nop
+        addw.xy corner1, vf0, vf0.w                 | move.w spin, rest
+        nop                                         | b spinReady
+        nop                                         | nop
+
+spinSmall:
+        subw.xy corner0, vf0, vf0.w                 | nop
+        addw.x corner1, vf0, vf0.w                  | nop
+        subw.y corner1, vf0, vf0.w                  | nop
+        subw.x corner2, vf0, vf0.w                  | nop
+        addw.y corner2, vf0, vf0.w                  | nop
+        addw.xy corner3, vf0, vf0.w                 | nop
+
+spinReady:
+        ; The color and the texture, as above; the curves are worked out one at a time.
+        nop                                         | esin P, spin.w
+.reg input,               vf20
+.reg value,               vf21
+.reg color,               vf24
+        nop                                         | lq.xyzw input, SLOT_POSITION(particle)
+        nop                                         | ilw.x colorNumber, SLOT_LOOK(particle)
+        sub.w powers, view, input                   | nop
+        addw.yz powers, vf0, powers.w               | nop
+        mul.z powers, powers, powers                | nop
+        mul.xyz value, frameCurve, powers           | nop
+        adday.x ACC, value, value.y                 | nop
+        maddz.x value, ones, value.z                | nop
+        ftoi0.x value, value                        | ilw.y firstTexture, SLOT_LOOK(particle)
+        nop                                         | mtir frame, value.x
+        nop                                         | iadd texture, firstTexture, frame
+        nop                                         | iand texture, texture, textureMask
+.reg weightLeft,          vf22
+        nop                                         | isub colorAddress, top, colorNumber
+        nop                                         | iaddiu twoColors, vi0, FLAG_TWO_COLORS
+        nop                                         | lq.xyzw color, COLORS_END(colorAddress)
+        nop                                         | iand twoColors, twoColors, flags
+        nop                                         | nop
+        nop                                         | ibeq twoColors, vi0, spinningColorReady
+        nop                                         | nop
+        itof0.xyzw color, color                     | nop
+        mul.xyz value, weightCurve, powers          | nop
+        adday.x ACC, value, value.y                 | nop
+        maddz.x value, ones, value.z                | nop
+        miniw.x value, value, vf0.w                 | nop
+        maxx.x value, value, vf0.x                  | nop
+        sub.x weightLeft, ones, value               | isubiu colorAddress, colorAddress, 1
+        mulax.xyzw ACC, color, weightLeft.x         | nop
+        nop                                         | lq.xyzw color, COLORS_END(colorAddress)
+        itof0.xyzw color, color                     | nop
+        maddx.xyzw color, color, value.x            | nop
+        ftoi0.xyzw color, color                     | nop
+
+spinningColorReady:
+.reg textureWrite,        vf23
+.reg groupRow,            vf22
+        mul.xyz value, opacityCurve, powers         | iadd texture, texture, top
+        adday.x ACC, value, value.y                 | lq.xyzw textureWrite, TEXTURES(texture)
+        maddz.x value, ones, value.z                | sq.xyzw textureWrite, SLOT_TEXTURE(particle)
+        miniw.x value, value, vf0.w                 | nop
+        maxx.x value, value, vf0.x                  | nop
+        itof0.w color, color                        | nop
+        mulx.w color, color, value.x                | nop
+        ftoi0.w color, color                        | move.xyz position, input
+        nop                                         | lq.xyzw groupRow, GROUP_MATRIX(top)
+        mulax.xyzw ACC, groupRow, position.x        | lq.xyzw groupRow, GROUP_MATRIX+1(top)
+        madday.xyzw ACC, groupRow, position.y       | lq.xyzw groupRow, GROUP_MATRIX+2(top)
+        maddaz.xyzw ACC, groupRow, position.z       | lq.xyzw groupRow, GROUP_MATRIX+3(top)
+        maddw.xyzw position, groupRow, position.w   | nop
+        mul.xyz value, sizeCurve, powers            | sq.xyzw color, SLOT_COLOR(particle)
+        adday.x ACC, value, value.y                 | nop
+        maddz.x value, ones, value.z                | nop
+        mulx.xy corner0, corner0, value.x           | nop
+        mulx.xy corner1, corner1, value.x           | nop
+        mulx.xy corner2, corner2, value.x           | nop
+        mulx.xy corner3, corner3, value.x           | nop
+
+        ; Turn the corners: (cosine, sine) and (-sine, cosine) are the turned axes.
+.reg turnedX,             vf21
+.reg turnedY,             vf22
+.reg center,              vf25
+.reg turned,              vf31
+        nop                                         | waitp
+        nop                                         | mfp.y turnedX, P
+        nop                                         | move.y turnedY, turnedX
+        mul.y turnedY, turnedY, turnedY             | nop                                    ; 1 - sine^2
+        sub.y turnedY, ones, turnedY                | nop
+        suby.x turnedY, vf0, turnedX.y              | esqrt P, turnedY.y
+        mulax.xyzw ACC, cameraX, position.x         | nop
+        madday.xyzw ACC, cameraY, position.y        | nop
+        maddaz.xyzw ACC, cameraZ, position.z        | nop
+        maddw.xyzw center, cameraOrigin, position.w | nop
+        nop                                         | waitp
+        nop                                         | mfp.y turnedY, P
+        addy.x turnedX, vf0, turnedY.y              | nop
+        mulax.xy ACC, turnedX, corner0.x            | nop
+        maddy.xy turned, turnedY, corner0.y         | nop
+        mul.xy corner0, turned, view                | nop
+        mulax.xy ACC, turnedX, corner1.x            | nop
+        maddy.xy turned, turnedY, corner1.y         | nop
+        mul.xy corner1, turned, view                | nop
+        mulax.xy ACC, turnedX, corner2.x            | nop
+        maddy.xy turned, turnedY, corner2.y         | nop
+        mul.xy corner2, turned, view                | nop
+        mulax.xy ACC, turnedX, corner3.x            | nop
+        maddy.xy turned, turnedY, corner3.y         | nop
+        mul.xy corner3, turned, view                | nop
+.reg clip0,               vf27
+.reg clip1,               vf28
+.reg clip2,               vf29
+.reg clip3,               vf30
+.reg scaleOverW,          vf26
+.reg screen,              vf15
+        nop                                         | div Q, vf0.w, center.w
+        add.xyz clip0, center, corner0              | nop
+        add.xyz clip1, center, corner1              | nop
+        add.xyz clip2, center, corner2              | nop
+        add.xyz clip3, center, corner3              | nop
+        clipw.xyz clip0, center                     | nop
+        clipw.xyz clip1, center                     | nop
+        clipw.xyz clip2, center                     | nop
+        clipw.xyz clip3, center                     | nop
+        nop                                         | nop
+        nop                                         | nop
+        nop                                         | nop
+        nop                                         | fcand CLIP_ANY
+        nop                                         | nop
+        nop                                         | ibeq outside, vi0, spinningVisible
+        nop                                         | nop
+        nop                                         | isw.w adc, SLOT_XYZ_0(particle)
+        nop                                         | isw.w adc, SLOT_XYZ_1(particle)
+        nop                                         | isw.w adc, SLOT_XYZ_2(particle)
+        nop                                         | isw.w adc, SLOT_XYZ_3(particle)
+        nop                                         | b spinningNext
+        nop                                         | nop
+
+spinningVisible:
+        mulq.xyz scaleOverW, screenScale, Q         | waitq
+        mula.xyz ACC, scaleOverW, clip0             | mfir.w screen, adc
+        madd.xyz screen, ones, screenOffset         | nop
+        nop                                         | sq.xyzw screen, SLOT_XYZ_0(particle)
+        mula.xyz ACC, scaleOverW, clip1             | mfir.w screen, adc
+        madd.xyz screen, ones, screenOffset         | nop
+        nop                                         | sq.xyzw screen, SLOT_XYZ_1(particle)
+        mula.xyz ACC, scaleOverW, clip2             | mfir.w screen, vi0
+        madd.xyz screen, ones, screenOffset         | nop
+        nop                                         | sq.xyzw screen, SLOT_XYZ_2(particle)
+        mula.xyz ACC, scaleOverW, clip3             | mfir.w screen, vi0
+        madd.xyz screen, ones, screenOffset         | nop
+        nop                                         | sq.xyzw screen, SLOT_XYZ_3(particle)
+.reg st,                  vf21
+        add.x st, vf0, vf0                          | nop
+        addw.yz st, vf0, vf0.w                      | nop
+        nop                                         | sq.xyzw st, SLOT_ST_0(particle)
+        addw.xyz st, vf0, vf0.w                     | nop
+        nop                                         | sq.xyzw st, SLOT_ST_1(particle)
+        add.xy st, vf0, vf0                         | nop
+        addw.z st, vf0, vf0.w                       | nop
+        nop                                         | sq.xyzw st, SLOT_ST_2(particle)
+        add.y st, vf0, vf0                          | nop
+        addw.xz st, vf0, vf0.w                      | nop
+        nop                                         | sq.xyzw st, SLOT_ST_3(particle)
+
+spinningNext:
+        nop                                         | iaddiu particle, particle, SLOT_QUADWORDS
+        nop                                         | nop
+        nop                                         | ibne particle, particleEnd, spinningLoop
+        nop                                         | nop
+        nop                                         | iaddiu packet, top, PACKET
+        nop                                         | xgkick packet
+        nop[e]                                      | nop
+        nop                                         | nop

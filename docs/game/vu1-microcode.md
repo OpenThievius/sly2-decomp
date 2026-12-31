@@ -15,6 +15,7 @@ Programs with source in `src/vu/`, written by hand with names and comments (the 
 | :--- | ---: | :--- |
 | `src/vu/movie.vsm` | 280 | [The movie program](#the-movie-program) |
 | `src/vu/outline.vsm` | 292 | [The outline program](#the-outline-program) |
+| `src/vu/blip.vsm` | 472 | [The blip program](#the-blip-program) |
 
 ## What the disassembly shows
 
@@ -139,6 +140,39 @@ silhouette when one face turns towards the camera and the other away.
 
 **Output.** The state packet once for each batch, then a GIF packet for each silhouette edge: the same line twice, antialiased with the depth
 kept, then plain with only the depth written. Between `prepareBatch` and `drawBatch`, vi4 keeps the batch's address.
+
+## The blip program
+
+`src/vu/blip.vsm` draws the particles of a blip group (`BLIPG`) as textured sprites. US and PAL hold the same bytes. `EnsureBlipVu1Code`
+uploads it (`.vutext` bytes `0x2d0` to `0x11a0`); `DrawBlipg` (`src/blip-light/blip_light_13a1e8.cpp`) sends the batches and starts the entry of the
+group's kind of sprite, `BLIPG::blipok`. Each entry is a whole program.
+
+| Entry | Name | `blipok` | Draws |
+| :--- | :--- | ---: | :--- |
+| `0x000` | `drawPlainSprites` | 0 | rectangles that face the camera |
+| `0x390` | `drawStretchedSprites` | 1 | rectangles drawn out along the particle's velocity |
+| `0x870` | `drawSpinningSprites` | 2 | rectangles that face the camera, turned by an angle |
+
+**Constants**, at absolute addresses: 0 and 1 screen scale and offset, 2 to 5 the camera's clip matrix.
+
+**A batch's input**, from TOP. Rows 1 to 6, 15 on and the colors are the group's constants (`func_0013A688`), sent to both buffers:
+
+| Address | Holds |
+| :--- | :--- |
+| 0 | x the first particle, y the end, z how many |
+| 1 to 4 | four curves of a particle's age, x + y * age + z * age^2: opacity, size, texture frame, weight of the second color |
+| 5 | x, y half a sprite's extent for size 1, z the stretch, w the time now |
+| 6 | x flags (1: two colors), z the number of textures (a power of two), w the frame's time step |
+| 7 to 10 | the group's matrix |
+| 15 on | the textures, one GS register write each |
+| 47 down | the colors: number n is at 47 - n |
+| 48 | the GIF packet, 4 quadwords, then the particles at 52, 10 quadwords each |
+
+A particle comes in with its velocity at +1 (stretched sprites only), then color number, first texture and angle at +2, and its position
+and time of birth at +3.
+
+**Output.** One GIF packet at TOP + 48. Each particle's ten quadwords become a texture register write, a color and the four corners of a strip,
+over the input. A particle with a corner out of view keeps its place with drawing off. No register carries a value from one start to the next.
 
 ## Not done
 

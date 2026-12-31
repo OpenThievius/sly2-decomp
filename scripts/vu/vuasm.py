@@ -487,6 +487,7 @@ REPOSITORY = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__f
 PROGRAMS = {
     'src/vu/movie.vsm': (0x11B0, 0x1A80),
     'src/vu/outline.vsm': (0x1A90, 0x23C0),
+    'src/vu/blip.vsm': (0x2D0, 0x11A0),
 }
 
 
