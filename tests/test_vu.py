@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Regression tests of the VU0 assembler and disassembler. Run them all with `make test`, all but the repository scans with `make test-fast`."""
+"""Regression tests of the VU assembler and disassembler, and the proof that the programs of src/vu/ are the executable's (skipped without
+one). Run them all with `make test`, all but the repository scans with `make test-fast`."""
+import os
+import struct
 import unittest
 
 import support  # noqa: F401  (puts scripts/ on sys.path)
@@ -61,6 +64,79 @@ class VuAssemblerTests(unittest.TestCase):
     def test_listing_of_vudis_is_accepted(self):
         text = '    0  0x000  nop                                          | nop                                      [e]\n'
         self.assertEqual(vuasm.assemble(text), bytes.fromhex('3c030080ff020040'))
+
+
+class ProgramSourceTests(unittest.TestCase):
+    """The `.vsm` syntax: names for what the plain text of vudis.py writes as numbers."""
+
+    def assertSameCode(self, source, plain):
+        self.assertEqual(vuasm.ProgramSource(source).code, vuasm.assemble(plain))
+
+    def test_register_name_with_a_field(self):
+        self.assertSameCode('.reg row, vf1\n.reg point, vf12\nmulax.xy ACC, row, point.x | nop', 'mulax.xy ACC, vf1, vf12x | nop')
+
+    def test_constant_expression_as_an_offset(self):
+        self.assertSameCode('BASE = 3\n.reg top, vi4\nnop | lq.xyzw vf1, BASE + 1(top) ; a comment', 'nop | lq.xyzw vf1, 4(vi4)')
+
+    def test_register_name_with_increment(self):
+        self.assertSameCode('.reg out, vi7\nnop | sqi.xyw vf13, (out++)', 'nop | sqi.xyw vf13, (vi7++)')
+
+    def test_branch_to_a_label_further_on(self):
+        self.assertSameCode('nop | b done\nnop | nop\ndone:\nnop[e] | nop', 'nop | b L2\nnop | nop\nnop | nop [e]')
+
+    def test_float_constant_by_name(self):
+        self.assertSameCode('LIMIT = 255.0\nnop | loi LIMIT', 'nop | loi 255.0 [i]')
+
+    def test_entry_at_its_address(self):
+        self.assertEqual(vuasm.ProgramSource('nop | nop\n.entry draw, 0x8\nnop | nop').entries, {'draw': 8})
+
+    def test_moved_entry_is_an_error(self):
+        with self.assertRaisesRegex(vuasm.AssemblyError, 'line 2: entry draw is at 0x8'):
+            vuasm.ProgramSource('nop | nop\n.entry draw, 0x10\nnop | nop')
+
+    def test_unknown_name_is_an_error(self):
+        with self.assertRaises(vuasm.AssemblyError):
+            vuasm.ProgramSource('nop | iaddiu vi1, vi0, MISSING')
+
+    def test_name_defined_twice_is_an_error(self):
+        with self.assertRaisesRegex(vuasm.AssemblyError, 'already defined'):
+            vuasm.ProgramSource('SIZE = 1\n.reg SIZE, vf1')
+
+
+class UploadedImageTests(unittest.TestCase):
+    def test_chunks_are_joined_without_their_codes(self):
+        first, second = bytes(range(8)), bytes(range(8, 16))
+        stream = struct.pack('<II', 0, 0x4A010000) + first + struct.pack('<II', 0, 0x4A010001) + second
+        self.assertEqual(vuasm.uploaded_image(stream), first + second)
+
+    def test_chunk_for_another_address_is_an_error(self):
+        with self.assertRaises(vuasm.AssemblyError):
+            vuasm.uploaded_image(struct.pack('<II', 0, 0x4A010100) + bytes(8))
+
+
+class RetailProgramTests(unittest.TestCase):
+    """Each program of src/vu/ against the contributor's own executables: the same bytes, in both versions."""
+
+    def check_executable(self, name):
+        executable = os.path.join(vuasm.REPOSITORY, 'work', 'elf', name)
+        if not os.path.exists(executable):
+            self.skipTest(f'needs your own work/elf/{name}')
+        section = dict(vuasm.sections(executable))['.vutext']
+        for source, (start, end) in vuasm.PROGRAMS.items():
+            with self.subTest(source=source):
+                # the address only: a failure must not print the game's bytes
+                self.assertIsNone(vuasm.first_difference(vuasm.read_program(source).code, vuasm.uploaded_image(section[start:end])))
+
+    def test_programs_equal_the_us_executable(self):
+        self.check_executable('SCUS_973.16')
+
+    def test_programs_equal_the_pal_executable(self):
+        self.check_executable('SCES_525.29')
+
+
+class ProgramEntryTests(unittest.TestCase):
+    def test_movie_program_entries(self):
+        self.assertEqual(sorted(vuasm.read_program('src/vu/movie.vsm').entries.values()), [0x000, 0x030, 0x060, 0x090, 0x0C0, 0x100, 0x140, 0x650])
 
 
 if __name__ == '__main__':

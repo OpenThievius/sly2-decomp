@@ -6,13 +6,21 @@ in 23 `.DVP.overlay.*` sections (`0x800`-byte chunks outside the loaded segments
 
 `scripts/vu/vudis.py <executable>` disassembles all of it (upper and lower word, I/E/M/D/T flags, `loi` constants, branch labels).
 `scripts/vu/vuasm.py` assembles that text again and proves it rebuilds every byte (`vuasm.py verify`; `make elf` runs it): an instruction whose
-text leaves out a field is kept as raw words, 40 of 4,264 in `.vutext` and none in the overlays. `scripts/vu/find_uploads.py` lists where the game code refers into `.vutext`. Instruction indices below are byte offset / 8.
+text leaves out a field is kept as raw words, 40 of 4,264 in `.vutext` (the `MPG` codes between chunks among them) and none in the overlays. `scripts/vu/find_uploads.py` lists where the game code refers into `.vutext`. Instruction indices below are byte offset / 8.
+
+Programs with source in `src/vu/`, written by hand with names and comments (the syntax is in `vuasm.py`'s docstring). `vuasm.py check
+<executable>` (`make elf` and `tests/test_vu.py` run it) assembles each one and compares it with the image the executable uploads:
+
+| Source | Instructions | Section |
+| :--- | ---: | :--- |
+| `src/vu/movie.vsm` | 280 | [The movie program](#the-movie-program) |
 
 ## What the disassembly shows
 
 - About half of `.vutext` is zero padding. Real code is matrix products (`mulax`, `madday`, `maddaz`, `maddw`), `clipw`,
   `itof`/`ftoi`, `mulq`, 56 `div`, 21 `mfp` and 34 `xgkick`.
-- Four words decode as neither (`0x14000000`, `0x70000000` pairs at instruction 86, 88, 2128, 2130): constants embedded in code.
+- Four words decode as neither (`0x14000000`, `0x70000000` pairs at instruction 86, 88, 2128, 2130): the `MSCAL 0` code and the DMA `end` tag
+  that close the two chains sent once at startup.
 - Programs end with an E-bit instruction plus one delay-slot instruction; `vudis.py` splits on that. Many small programs
   (4 to 100 instructions) sit between the big ones.
 
@@ -21,7 +29,8 @@ text leaves out a field is kept as raw words, 40 of 4,264 in `.vutext` and none 
 The game swaps VU1 programs in as overlays: each program is uploaded with VIF `MPG` packets in chunks of at most 256 micro
 instructions (2 KB) to VU1 addresses `0x0`, `0x800`, `0x1000`, ... and started with `MSCAL` (VIF code `0x14`, operand = byte address / 8).
 The `.DVP.overlay.*` ELF sections are zero-filled placeholders of those chunks (their names carry the chunk's VU1 offset); the code is
-in `.vutext`, where chunks of one program sit one instruction apart (pitch 257). A 14,000-frame run of an emulator with a log of every VU1
+in `.vutext`, where chunks of one program sit one instruction apart (pitch 257): the 8 bytes between them, and before the first, are a VIF
+`NOP` and the next chunk's `MPG` code. A program's `.vutext` range therefore counts one more than its instructions for every chunk after the first. A 14,000-frame run of an emulator with a log of every VU1
 upload and start (`scripts/vu/place_programs.py` reads the log) shows 21 distinct chunks, every one equal word
 for word to a `.vutext` slice, and 6.8 million starts of the busiest program. Indices are `.vutext` micro instruction numbers.
 
@@ -29,12 +38,12 @@ for word to a `.vutext` slice, and 6.8 million starts of the busiest program. In
 | :--- | :--- | :--- | ---: | :--- |
 | VU0 program (84 instructions) | 2 to 85 | VU0 `0x0` | 1 | `StartupVu0` |
 | 2 instructions | 2 to 3 | `0x0` | 1 | |
-| Blip | 91 to 563 | `0x0` to `0xebf` | 9,404 | `EnsureBlipVu1Code` |
-| 281 instructions | 567 to 847 | `0x0` to `0x8bf` | 13,564 | `func_00211A80` |
-| 293 instructions | 851 to 1143 | `0x0` to `0x91f` | 16,173 | `EnsureVu1ProgramC` |
-| 975 instructions, 4 chunks | 1147 to 2121 | `0x0` to `0x1e5f` | 27,128 | `AddFrameCopyPacket` |
+| Blip, 472 instructions | 91 to 563 | `0x0` to `0xebf` | 9,404 | `EnsureBlipVu1Code` |
+| movie program, 280 instructions | 567 to 847 | `0x0` to `0x8bf` | 13,564 | `func_00211A80` |
+| 292 instructions | 851 to 1143 | `0x0` to `0x91f` | 16,173 | `EnsureVu1ProgramC` |
+| 972 instructions, 4 chunks | 1147 to 2121 | `0x0` to `0x1e5f` | 27,128 | `AddFrameCopyPacket` |
 | relight lights | 2133 to 2318 | `0x0` to `0x5cf` | 2 | `UploadRelightLights` |
-| main renderer, 8 chunks | 2323 to 4261 | `0x0` to `0x3c5f` | 92,739 | `FinalizeFrameVifs`, `BeginVu1ProgramA` |
+| main renderer, 1,932 instructions, 8 chunks | 2323 to 4261 | `0x0` to `0x3c5f` | 92,739 | `FinalizeFrameVifs`, `BeginVu1ProgramA` |
 
 Entry points seen (`MSCAL` byte address, `.vutext` index, number of starts):
 
@@ -49,11 +58,57 @@ Entry points seen (`MSCAL` byte address, `.vutext` index, number of starts):
 
 Every program starts at `MSCAL 0x0` (the entry that dispatches), and the main renderer's busiest entries are the 8 to 28 instruction
 routines around `0x2e20` to `0x2fc8`. `AddBlotMaskPass` builds its `MSCAL` words inline as `(byte address) >> 3 | 0x14000000`
-with the operands 0, 6, 32 and 24 (instructions), which belong to the program it runs after.
+with the operands 0, 6, 12, 18, 24 and 32 (instructions), entries of the movie program.
+
+## The movie program
+
+`src/vu/movie.vsm` draws the 2D movies: the shapes, glyphs and bitmaps of the blots, menus and text. US and PAL hold the same bytes.
+Addresses in VU1 data memory are in quadwords; TOP is the buffer of the current batch.
+
+**Setup.** `func_00211A80` uploads the program (`.vutext` bytes `0x11b0` to `0x1a80`), sends the constants with BASE 0, sets BASE 50 and
+OFFSET 487 (so TOP is 50 or 537), and starts `0x0c0` and `0x100`. `func_00211C10` starts `0x0c0` once more when the pass ends.
+
+| Entry | Name | Started by | Kicks |
+| :--- | :--- | :--- | :--- |
+| `0x000` | `kickMaskBeginState` | `AddBlotMaskPass` 1 | the packet at 25: color kept, every test passes |
+| `0x030` | `kickMaskEndState` | `AddBlotMaskPass` 2 | the packet at 28: the same, alpha bit set (FBA), depth not written |
+| `0x060` | `kickMaskedDrawState` | `AddBlotMaskPass` 3 | the packet at 32: normal blending where the alpha bit is clear |
+| `0x090` | `kickNormalDrawState` | `AddBlotMaskPass` 4 | the packet at 35: normal blending and depth test |
+| `0x0c0` | `kickAlphaWritten` | `func_00211A80`, `func_00211C10`, `AddBlotMaskPass` 1, 2 | the packet at 21, with FRAME's low word from 11 |
+| `0x100` | `kickAlphaKept` | `func_00211A80`, `AddBlotMaskPass` 3, 4 | the packet at 23, with FRAME's low word from 11 |
+| `0x140` | `drawShapeBatch` | the packet of a shape (`LoadMovieCharacter`) | the batch's primitives, or an empty packet |
+| `0x650` | `drawBitmap` | the packet of a bitmap or window (`LoadMovieCharacter`) | the textured rectangle |
+
+**Constants** (`func_00211528` builds the packets):
+
+| Address | Holds |
+| :--- | :--- |
+| 11.x | the FRAME word of the buffer being drawn (`VIFBUF`, `src/gs/BlendDisplayOnBufferMismatch_file.cpp`) |
+| 13 | the GIF tag of the vertices (XYZ2) |
+| 14 to 19 | the tags that set PRIM: strip, fan and line strip, each blended, then antialiased |
+| 20.w | written by the program: the vertices the shape may still draw |
+| 21 to 38 | the six packets of the table above |
+
+**A draw's input**, from TOP. `DrawMovieShapeCharacter`, `DrawMovieBitmapCharacter` and `EmitGlyphDma` send the first seven quadwords:
+
+| Address | Holds |
+| :--- | :--- |
+| 0 to 3 | the 2D transform: x axis, y axis, origin (786432.0 added, so that the float's low 16 bits are 12.4 fixed point), a row not used |
+| 4 | `SHAPEPARAM`: x antialiases opaque lines, y more batches follow, z depth, w the vertex budget (0: go on with 20.w; `0x7fff`: no limit) |
+| 5, 6 | the color added and the color multiplied by |
+| 7 | shape: x the number of primitives. Bitmap: its GIF packet starts here, 13 quadwords, or 16 for a window |
+| 8 on | shape: for each primitive a header (x kind: 2 strip, 1 fan, else lines; y vertex count; z layer) and a color, then all the vertices |
+
+**Output.** One GIF packet at TOP + 196, kicked over PATH1. A shape's has, for each primitive, a tag with PRIM and the color, then a tag
+with the vertices. The program also writes 20.w, clears TOP + 4's y and w (an unlimited w stays) and, for the first of several batches,
+copies the seven quadwords to the other buffer. No register carries a value from one start to the next.
+
+A budget that ends inside a primitive drops the whole primitive; one that is used up exactly makes the next primitive's loop run away
+([suspected-original-bugs.md](../suspected-original-bugs.md)).
 
 ## Not done
 
-- Names for the programs beyond what the uploading code suggests (Blip, relight lights).
+- Source for the other programs, and names beyond what the uploading code suggests (Blip, relight lights).
 - A run that reaches every program: the trace covers the scripted 14,000 frames only. The two small unit 1 programs and the VU0
   program were each uploaded once or twice.
 - Which `MSCNT` continuations exist: none appeared, so every start is an `MSCAL`.

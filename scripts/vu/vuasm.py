@@ -4,7 +4,8 @@
 
   .venv/bin/python scripts/vu/vuasm.py verify work/elf/SCUS_973.16               every instruction of .vutext round-trips
   .venv/bin/python scripts/vu/vuasm.py source work/elf/SCUS_973.16 OUT.vu        write the verified source (generated: keep it in work/)
-  .venv/bin/python scripts/vu/vuasm.py assemble IN.vu OUT.bin                     assemble a source file
+  .venv/bin/python scripts/vu/vuasm.py assemble IN.vu OUT.bin                     assemble a source file (.vu or .vsm)
+  .venv/bin/python scripts/vu/vuasm.py check work/elf/SCUS_973.16                 the programs of src/vu/ equal the executable's
 
 A source line is `upper | lower [flags]` (flags: letters of i e m d t) or `.vu 0xLOWER 0xUPPER` for an instruction whose text does not
 reassemble to the same bits (the disassembler leaves some fields out: they are zero in compiler-made code but arbitrary in a hand-written
@@ -12,8 +13,20 @@ program), `Ln:` for a branch target (n is the instruction index; branch operands
 `index address` columns of vudis.py's listing are ignored, so its output can be assembled too.
 
 `source` writes only lines that were checked: each instruction is assembled back and compared with the bytes it came from, and falls back
-to `.vu` when it differs. The assembler is the inverse of the tables in vudis.py, so a change there changes both."""
+to `.vu` when it differs. The assembler is the inverse of the tables in vudis.py, so a change there changes both.
+
+The programs of src/vu/ (`.vsm`, docs/game/vu1-microcode.md) are written by hand in a syntax with names, a subset of sly1-decomp's plus `.reg`
+and `.entry`. One pair per line, `upper | lower`; the flags follow the upper mnemonic (`nop[e]`), and `loi VALUE` as the lower half sets I.
+
+  ; comment                    to the end of the line
+  NAME = EXPRESSION            a constant: numbers and earlier constants with + - * << >> & |
+  .reg NAME, vf1               a name for a register; a field is written NAME.x (or vf1.x)
+  NAME:                        a label, for branches
+  .entry NAME, BYTE_ADDRESS    a label the game starts by address: an error when the code before it moved it"""
 import argparse
+import ast
+import operator
+import os
 import re
 import struct
 import sys
@@ -303,6 +316,183 @@ def sections(executable):
         return [(section.name, section.data()) for section in elf.iter_sections() if section.name == '.vutext' or section.name.startswith('.DVP.overlay.')]
 
 
+MICRO_MEMORY_INSTRUCTIONS = 2048
+BRANCHES = ('b', 'bal', 'ibeq', 'ibne', 'ibltz', 'ibgtz', 'iblez', 'ibgez')
+SPECIAL_OPERANDS = ('ACC', 'Q', 'P', 'I')
+NAME = r'[A-Za-z_]\w*'
+HARDWARE_REGISTER = re.compile(r'v[fi]\d+')
+OPERATORS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.LShift: operator.lshift, ast.RShift: operator.rshift,
+             ast.BitAnd: operator.and_, ast.BitOr: operator.or_, ast.USub: operator.neg}
+
+
+def evaluate(text, constants):
+    """The value of a constant expression."""
+    def value_of(node):
+        if isinstance(node, ast.Constant) and type(node.value) in (int, float):
+            return node.value
+        if isinstance(node, ast.Name) and node.id in constants:
+            return constants[node.id]
+        if isinstance(node, ast.BinOp) and type(node.op) in OPERATORS:
+            return OPERATORS[type(node.op)](value_of(node.left), value_of(node.right))
+        if isinstance(node, ast.UnaryOp) and type(node.op) in OPERATORS:
+            return OPERATORS[type(node.op)](value_of(node.operand))
+        raise AssemblyError(f'cannot evaluate {text!r}')
+    try:
+        return value_of(ast.parse(text.strip(), mode='eval').body)
+    except (SyntaxError, TypeError) as error:
+        raise AssemblyError(f'cannot evaluate {text!r}') from error
+
+
+class ProgramSource:
+    """A `.vsm` program: `code` is its bytes from VU address 0, `entries` the byte address of each `.entry`."""
+
+    def __init__(self, text):
+        self.constants, self.registers, self.labels, self.entries = {}, {}, {}, {}
+        instructions = []
+        for number, line in enumerate(text.split('\n'), 1):
+            line = line.split(';')[0].strip()
+            if line:
+                self.located(number, self.read_line, line, number, instructions)
+        if len(instructions) > MICRO_MEMORY_INSTRUCTIONS:
+            raise AssemblyError(f'{len(instructions)} instructions do not fit VU1')
+        self.code = b''.join(self.located(number, self.instruction, line, index) for index, (number, line) in enumerate(instructions))
+
+    @staticmethod
+    def located(number, function, *arguments):
+        try:
+            return function(*arguments)
+        except (AssemblyError, AttributeError, ValueError, KeyError, IndexError) as error:
+            raise AssemblyError(f'line {number}: {error}') from error
+
+    def define(self, table, name, value):
+        if HARDWARE_REGISTER.fullmatch(name) or name in SPECIAL_OPERANDS or any(name in names for names in (self.constants, self.registers, self.labels)):
+            raise AssemblyError(f'{name} is already defined')
+        table[name] = value
+
+    def read_line(self, line, number, instructions):
+        if '|' in line and '=' not in line:
+            instructions.append((number, line))
+        elif match := re.fullmatch(rf'({NAME})\s*=\s*(.+)', line):
+            self.define(self.constants, match.group(1), evaluate(match.group(2), self.constants))
+        elif match := re.fullmatch(rf'({NAME}):', line):
+            self.define(self.labels, match.group(1), len(instructions))
+        elif match := re.fullmatch(rf'\.reg\s+({NAME})\s*,\s*(v[fi]\d+)', line):
+            self.define(self.registers, match.group(1), match.group(2))
+        elif match := re.fullmatch(rf'\.entry\s+({NAME})\s*,\s*(.+)', line):
+            name, wanted, address = match.group(1), evaluate(match.group(2), self.constants), len(instructions) * 8
+            if address != wanted:
+                raise AssemblyError(f'entry {name} is at {address:#x}, the game starts it at {wanted:#x}')
+            self.define(self.labels, name, len(instructions))
+            self.entries[name] = address
+        else:
+            raise AssemblyError(f'cannot read {line!r}')
+
+    def register_name(self, text):
+        """The hardware name of a register operand, None when it is not one."""
+        text = text.strip()
+        return text if HARDWARE_REGISTER.fullmatch(text) else self.registers.get(text)
+
+    def operand(self, text):
+        """An operand in the form of vudis.py's text."""
+        if text in SPECIAL_OPERANDS:
+            return text
+        base, _, field = text.partition('.')
+        if (name := self.register_name(base)) and (not field or field in FIELDS):
+            return name + field
+        if match := re.fullmatch(rf'\((--)?\s*({NAME})\s*(\+\+)?\)', text):
+            if name := self.register_name(match.group(2)):
+                return f'({match.group(1) or ""}{name}{match.group(3) or ""})'
+        if match := re.fullmatch(rf'(.+)\(({NAME})\)', text):
+            if name := self.register_name(match.group(2)):
+                return f'{self.integer(match.group(1))}({name})'
+        return str(self.integer(text))
+
+    def integer(self, text):
+        value = evaluate(text, self.constants)
+        if not isinstance(value, int):
+            raise AssemblyError(f'{text!r} is not an integer')
+        return value
+
+    def half(self, text):
+        """(text in the form of vudis.py, flags) of one half of a pair."""
+        match = re.fullmatch(r'([a-z]\w*(?:\.[xyzw]+)?)(?:\[([emdt]+)\])?(?:\s+(.*))?', text.strip())
+        if not match:
+            raise AssemblyError(f'cannot read {text.strip()!r}')
+        mnemonic, flags, operands = match.group(1), match.group(2) or '', split_operands(match.group(3) or '')
+        if mnemonic == 'loi':
+            return f'loi {float(evaluate(operands[0], self.constants))!r}', 'i'
+        if mnemonic in BRANCHES:
+            if operands[-1] not in self.labels:
+                raise AssemblyError(f'no label {operands[-1]}')
+            translated = [self.operand(operand) for operand in operands[:-1]] + [f'L{self.labels[operands[-1]]}']
+        else:
+            translated = [self.operand(operand) for operand in operands]
+        return f'{mnemonic} {", ".join(translated)}'.strip(), flags
+
+    def instruction(self, line, index):
+        upper, lower = line.split('|', 1)
+        upper_text, flags = self.half(upper)
+        lower_text, lower_flags = self.half(lower)
+        if lower_flags not in ('', 'i'):
+            raise AssemblyError('the flags belong on the upper half')
+        return struct.pack('<II', *assemble_pair(upper_text, lower_text, flags + lower_flags, index))
+
+
+VIF_NOP, VIF_MPG = 0x00, 0x4A
+MPG_FULL_COUNT = 256  # what a count of 0 stands for
+
+
+def uploaded_image(stream):
+    """The micro memory image, from address 0, that a stream of VIF NOP and MPG codes uploads."""
+    image = bytearray()
+    position = 0
+    while position < len(stream):
+        code, = struct.unpack_from('<I', stream, position)
+        position += 4
+        command = code >> 24
+        if command == VIF_NOP:
+            continue
+        if command != VIF_MPG or (code & 0xFFFF) * 8 != len(image):
+            raise AssemblyError(f'no MPG code for address {len(image):#x} at byte {position - 4:#x} of the upload')
+        size = ((code >> 16 & 0xFF) or MPG_FULL_COUNT) * 8
+        if position + size > len(stream):
+            raise AssemblyError('the upload ends inside a chunk')
+        image += stream[position:position + size]
+        position += size
+    return bytes(image)
+
+
+REPOSITORY = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+# source: the bytes of .vutext the EE uploads for it (the arguments of EnsureVu1Code, less the section's address)
+PROGRAMS = {
+    'src/vu/movie.vsm': (0x11B0, 0x1A80),
+}
+
+
+def read_program(source):
+    with open(os.path.join(REPOSITORY, source), encoding='utf-8') as handle:
+        return ProgramSource(handle.read())
+
+
+def first_difference(built, original):
+    """The VU byte address of the first instruction that differs, None when the images are equal."""
+    if built == original:
+        return None
+    return next((address for address in range(0, min(len(built), len(original)), 8) if built[address:address + 8] != original[address:address + 8]),
+                min(len(built), len(original)))
+
+
+def check(arguments):
+    section = dict(sections(arguments.executable))['.vutext']
+    failed = False
+    for source, (start, end) in PROGRAMS.items():
+        built, original = read_program(source).code, uploaded_image(section[start:end])
+        difference = first_difference(built, original)
+        failed |= difference is not None
+        print(f'{source}: {len(built) // 8} instructions, ' + ('identical' if difference is None else f'DIFFERENT from {difference:#x} (the executable has {len(original) // 8})'))
+    return 1 if failed else 0
+
+
 def verify(arguments):
     failed = False
     for name, data in sections(arguments.executable):
@@ -333,13 +523,18 @@ def main():
     assembler = sub.add_parser('assemble')
     assembler.add_argument('input')
     assembler.add_argument('output')
+    program_checker = sub.add_parser('check')
+    program_checker.add_argument('executable')
     arguments = parser.parse_args()
+    if arguments.command == 'check':
+        return check(arguments)
     if arguments.command == 'verify':
         return verify(arguments)
     if arguments.command == 'source':
         return write_source(arguments)
     with open(arguments.input, encoding='utf-8') as handle:
-        data = assemble(handle.read())
+        text = handle.read()
+    data = ProgramSource(text).code if arguments.input.endswith('.vsm') else assemble(text)
     with open(arguments.output, 'wb') as handle:
         handle.write(data)
     return 0

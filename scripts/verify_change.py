@@ -817,7 +817,7 @@ def main():
         if TOOLING.match(path):
             failures.append(f'{path}: build tooling or linker input changed, not provable here: run make elf (and make pal)')
     symbol_files_changed = any(path.startswith(('config/recovered/', 'config/names/', 'scripts/names/combine.py', 'scripts/names/export_splat_symbols.py')) for path in changed)
-    code = [path for path in changed if path.startswith(('src/', 'include/', 'nonmatching/')) and not path.endswith(('.md', '.tsv'))]
+    code = [path for path in changed if path.startswith(('src/', 'include/', 'nonmatching/')) and not path.endswith(('.md', '.tsv', '.vsm'))]
     positional = position_macros(base, current, code) if code else set()
     different = set(code) if arguments.no_lexical else {path for path in code if not lexically_same(base, current, path, positional)}
     stage('lexical filter', started)
