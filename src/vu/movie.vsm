@@ -1,0 +1,561 @@
+; SPDX-License-Identifier: GPL-3.0-or-later
+;
+; The movie program: draws the shapes and bitmaps of the 2D movies (blots, menus, text) on VU1.
+; func_00211A80 uploads it to VU1 address 0 and sends its constants; the entries are started by MSCAL
+; from there, from AddBlotMaskPass and from the packets LoadMovieCharacter builds.
+; docs/game/vu1-microcode.md, "The movie program", has the inputs, the outputs and the callers.
+; The syntax is described in scripts/vu/vuasm.py. US and PAL hold the same program.
+;
+; vf0 is (0, 0, 0, 1) and vi0 is 0, as on every VU.
+
+; =============================================================================================
+; Data memory, in quadwords
+; =============================================================================================
+
+; Constants, at absolute addresses.
+FRAME_WORDS             = 11            ; x: the current frame buffer's FRAME register, low word
+TAG_VERTICES            = 13            ; GIF tag: XYZ2 only, NLOOP 0 (filled in here)
+TAG_STRIP               = 14            ; GIF tags: PRIM, then one RGBAQ. Blended triangle strip,
+TAG_STRIP_ANTIALIASED   = 15            ;   the same antialiased instead of blended,
+TAG_FAN                 = 16            ;   and both again for a triangle fan
+TAG_FAN_ANTIALIASED     = 17
+TAG_LINES               = 18            ;   and for a line strip
+TAG_LINES_ANTIALIASED   = 19
+VERTEX_BUDGET           = 20            ; w: the vertices the shape may still draw, kept between batches
+PACKET_ALPHA_WRITTEN    = 21            ; GIF packets of register writes: FRAME with every bit written,
+PACKET_ALPHA_KEPT       = 23            ;   FRAME with the alpha bits masked,
+PACKET_MASK_BEGIN       = 25            ;   and the blend and test states of a mask's four steps
+PACKET_MASK_END         = 28
+PACKET_MASKED_DRAW      = 32
+PACKET_NORMAL_DRAW      = 35
+
+; The two buffers the VIF alternates between (BASE and OFFSET of func_00211A80).
+BUFFER_FIRST            = 50
+BUFFER_SECOND           = BUFFER_FIRST + 487
+
+; A draw's parameters, from the start of the buffer (TOP). The last three are SHAPEPARAM.
+MATRIX_X                = 0             ; the 2D transform: x and y of the screen position for one
+MATRIX_Y                = 1             ;   unit of x, for one unit of y,
+MATRIX_ORIGIN           = 2             ;   and at the origin
+MATRIX_W                = 3
+DRAW_PARAM              = 4             ; x: antialias opaque lines, y: more batches follow this one,
+                                        ;   z: depth (a float), w: the vertex budget, 0 to keep the last
+COLOR_ADD               = 5
+COLOR_MULTIPLY          = 6
+; A batch of a shape, after them.
+BATCH_COUNTS            = 7             ; x: the number of primitives
+BATCH_HEADERS           = 8             ; two quadwords for each primitive, then all the vertices
+; or a bitmap's GIF packet.
+BITMAP_PACKET           = 7
+
+OUTPUT                  = 196           ; where the GIF packet is built, from TOP
+
+; A primitive's header: x the kind, y the vertex count, z its layer in the shape; then its color.
+HEADER_QUADWORDS        = 2
+KIND_FAN                = 1             ; any other kind is a line strip
+KIND_STRIP              = 2
+
+; =============================================================================================
+; Numbers
+; =============================================================================================
+
+UNLIMITED_VERTICES      = 0x7FFF        ; the budget that is never used up
+NLOOP_MASK              = 0x7FFF        ; of a GIF tag's first word
+HALF_EOP                = 0x7FFF        ; IADDIU takes 15 bits: EOP (0x8000) is this plus 1
+LAYER_DEPTH             = 100.0         ; the depth between two layers of a shape
+COLOR_MAX               = 255.0
+ALPHA_OPAQUE            = 0x80          ; 128 is 1.0 to the GS: the bit is set from there up
+VERTICES_READ_AHEAD     = 3             ; by the vertex loop
+
+; =============================================================================================
+; Registers
+; =============================================================================================
+
+.reg matrixX,       vf1
+.reg matrixY,       vf2
+.reg matrixOrigin,  vf3
+.reg matrixW,       vf4                 ; loaded and copied, never used in a product
+.reg drawParam,     vf5
+.reg color,         vf6
+.reg colorAdd,      vf7
+.reg colorMultiply, vf8
+
+.reg scratch,       vi1
+.reg top,           vi4
+
+; =============================================================================================
+; The state packets
+; =============================================================================================
+;
+; Each entry kicks one packet of GS register writes from the constants. A mask (AddBlotMaskPass)
+; is four steps, each a pair of these entries: before and after drawing the mask's shape at its
+; begin, and before and after drawing it again at its end. The shape is drawn with the color kept
+; and only alpha written, so bit 7 of the frame buffer's alpha tells what is inside the mask.
+
+.reg statePacket,   vi3
+.reg frameWord,     vf1
+
+; The mask's begin: draw no color, pass every test.
+.entry kickMaskBeginState, 0x000
+        nop                             | iaddiu statePacket, vi0, PACKET_MASK_BEGIN
+        nop                             | nop
+        nop                             | xgkick statePacket
+        nop                             | nop
+        nop[e]                          | nop
+        nop                             | nop
+
+; The mask's end: the same, with FBA setting the alpha bit again and the depth left alone.
+.entry kickMaskEndState, 0x030
+        nop                             | iaddiu statePacket, vi0, PACKET_MASK_END
+        nop                             | nop
+        nop                             | xgkick statePacket
+        nop                             | nop
+        nop[e]                          | nop
+        nop                             | nop
+
+; Between the two: normal blending, only where the alpha bit is clear.
+.entry kickMaskedDrawState, 0x060
+        nop                             | iaddiu statePacket, vi0, PACKET_MASKED_DRAW
+        nop                             | nop
+        nop                             | xgkick statePacket
+        nop                             | nop
+        nop[e]                          | nop
+        nop                             | nop
+
+; After the mask: normal blending and depth test.
+.entry kickNormalDrawState, 0x090
+        nop                             | iaddiu statePacket, vi0, PACKET_NORMAL_DRAW
+        nop                             | nop
+        nop                             | xgkick statePacket
+        nop                             | nop
+        nop[e]                          | nop
+        nop                             | nop
+
+; The next two rewrite FRAME, whose low word depends on which buffer the frame is drawn to: it is
+; copied into the packet (its second quadword is the register write) before the kick.
+
+; Lets draws write the frame buffer's alpha.
+.entry kickAlphaWritten, 0x0C0
+        nop                             | lq.x frameWord, FRAME_WORDS(vi0)
+        nop                             | iaddiu statePacket, vi0, PACKET_ALPHA_WRITTEN
+        nop                             | sq.x frameWord, 1(statePacket)
+        nop                             | nop
+        nop                             | xgkick statePacket
+        nop                             | nop
+        nop[e]                          | nop
+        nop                             | nop
+
+; Protects the frame buffer's alpha.
+.entry kickAlphaKept, 0x100
+        nop                             | lq.x frameWord, FRAME_WORDS(vi0)
+        nop                             | iaddiu statePacket, vi0, PACKET_ALPHA_KEPT
+        nop                             | sq.x frameWord, 1(statePacket)
+        nop                             | nop
+        nop                             | xgkick statePacket
+        nop                             | nop
+        nop[e]                          | nop
+        nop                             | nop
+
+; =============================================================================================
+; drawShapeBatch: a batch of a shape's primitives
+; =============================================================================================
+;
+; Builds one GIF packet at TOP + OUTPUT and kicks it. For each primitive: a tag that sets PRIM and
+; writes one RGBAQ, the color, a tag of XYZ2, the vertices.
+;
+; A position reaches the GS without a conversion. The matrix's origin has 786432.0 (3 << 18) added:
+; the sum is a float whose last mantissa bit is worth 1/16, so its low 16 bits are the 12.4 fixed
+; point number XYZ2 takes.
+
+.reg primitivesLeft,        vi5
+.reg header,                vi6
+.reg output,                vi7
+.reg vertexInput,           vi8
+.reg packet,                vi9
+.reg vertexCount,           vi10
+.reg kindFan,               vi11
+.reg kindStrip,             vi12
+.reg budget,                vi13
+
+.entry drawShapeBatch, 0x140
+        nop                             | xtop top
+
+        ; The budget comes with a shape's first batch and goes to VERTEX_BUDGET. The batch's own
+        ; copy is cleared, so that a later batch in this buffer goes on with what is left; an
+        ; unlimited budget is put back instead, to start each batch anew.
+        nop                             | ilw.w budget, DRAW_PARAM(top)
+        nop                             | iaddiu scratch, vi0, UNLIMITED_VERTICES
+        nop                             | ibeq budget, vi0, shapeBudgetKept
+        nop                             | isw.w vi0, DRAW_PARAM(top)
+        nop                             | isw.w budget, VERTEX_BUDGET(vi0)
+        nop                             | ibne scratch, budget, shapeBudgetKept
+        nop                             | nop
+        nop                             | isw.w scratch, DRAW_PARAM(top)
+shapeBudgetKept:
+
+        ; Load the parameters. When more batches follow, the first one copies them to the other
+        ; buffer, where the VIF puts the next batch. The flag is cleared before the copy: once is
+        ; enough for both buffers.
+.reg otherBuffer,           vi1
+.reg moreBatches,           vi2
+        nop                             | iaddiu otherBuffer, vi0, BUFFER_FIRST
+        nop                             | lq.xyzw matrixX, MATRIX_X(top)
+        nop                             | ibne top, otherBuffer, shapeOtherBufferFound
+        nop                             | lq.xyzw matrixY, MATRIX_Y(top)
+        nop                             | iaddiu otherBuffer, vi0, BUFFER_SECOND
+shapeOtherBufferFound:
+        nop                             | lq.xyzw matrixOrigin, MATRIX_ORIGIN(top)
+        nop                             | lq.xyzw matrixW, MATRIX_W(top)
+        nop                             | ilw.y moreBatches, DRAW_PARAM(top)
+        nop                             | lq.xyzw colorAdd, COLOR_ADD(top)
+        nop                             | isw.y vi0, DRAW_PARAM(top)
+        nop                             | lq.xyzw colorMultiply, COLOR_MULTIPLY(top)
+        nop                             | ibeq vi0, moreBatches, shapeParametersReady
+        nop                             | lq.xyzw drawParam, DRAW_PARAM(top)
+        nop                             | sq.xyzw matrixX, MATRIX_X(otherBuffer)
+        nop                             | sq.xyzw matrixY, MATRIX_Y(otherBuffer)
+        nop                             | sq.xyzw matrixOrigin, MATRIX_ORIGIN(otherBuffer)
+        nop                             | sq.xyzw matrixW, MATRIX_W(otherBuffer)
+        nop                             | sq.xyzw drawParam, DRAW_PARAM(otherBuffer)
+        nop                             | sq.xyzw colorAdd, COLOR_ADD(otherBuffer)
+        nop                             | sq.xyzw colorMultiply, COLOR_MULTIPLY(otherBuffer)
+shapeParametersReady:
+
+        ; Nothing to draw: the budget is used up (negative) or the batch is empty.
+.reg antialias,             vi1
+        nop                             | ilw.w budget, VERTEX_BUDGET(vi0)
+        nop                             | ilw.x primitivesLeft, BATCH_COUNTS(top)
+        nop                             | ibltz budget, kickEmptyPacket
+        nop                             | ilw.x antialias, DRAW_PARAM(top)
+        nop                             | ibeq primitivesLeft, vi0, kickEmptyPacket
+        nop                             | iaddiu header, top, BATCH_HEADERS
+
+        ; The vertices start after the headers, two quadwords a primitive.
+        nop                             | iadd vertexInput, header, primitivesLeft
+        nop                             | iadd vertexInput, vertexInput, primitivesLeft
+        nop                             | iaddiu output, top, OUTPUT
+        nop                             | iaddiu packet, output, 0
+        nop                             | iaddiu kindFan, vi0, KIND_FAN
+        nop                             | iaddiu kindStrip, vi0, KIND_STRIP
+.reg endOfPacket,           vi3
+        nop                             | iaddiu endOfPacket, vi0, HALF_EOP
+        nop                             | iaddiu endOfPacket, endOfPacket, 1
+
+        ; The tags of each kind for a translucent and for an opaque color. The opaque ones are the
+        ; antialiased ones on request, but only the lines' is ever used: strips and fans always
+        ; take the blended tag below.
+.reg tagVertices,           vf20
+.reg tagStrip,              vf21
+.reg tagStripOpaque,        vf22
+.reg tagFan,                vf23
+.reg tagFanOpaque,          vf24
+.reg tagLines,              vf25
+.reg tagLinesOpaque,        vf26
+        nop                             | lq.xyzw tagVertices, TAG_VERTICES(vi0)
+        nop                             | lq.xyzw tagStrip, TAG_STRIP(vi0)
+        nop                             | lq.xyzw tagFan, TAG_FAN(vi0)
+        nop                             | ibeq antialias, vi0, shapeWithoutAntialias
+        nop                             | lq.xyzw tagLines, TAG_LINES(vi0)
+        nop                             | lq.xyzw tagStripOpaque, TAG_STRIP_ANTIALIASED(vi0)
+        nop                             | lq.xyzw tagFanOpaque, TAG_FAN_ANTIALIASED(vi0)
+        nop                             | b shapePrimitive
+        nop                             | lq.xyzw tagLinesOpaque, TAG_LINES_ANTIALIASED(vi0)
+shapeWithoutAntialias:
+        nop                             | lq.xyzw tagStripOpaque, TAG_STRIP(vi0)
+        nop                             | lq.xyzw tagFanOpaque, TAG_FAN(vi0)
+        nop                             | lq.xyzw tagLinesOpaque, TAG_LINES(vi0)
+
+; --- one primitive ---------------------------------------------------------------------------
+;
+; depth = integer(layer * LAYER_DEPTH + the draw's depth)
+; color = integer(clamp(color * colorMultiply + colorAdd, 0, COLOR_MAX))
+.reg depth,                 vf9
+.reg kind,                  vi14
+.reg alpha,                 vi15
+.reg opaqueBit,             vi1
+shapePrimitive:
+        nop                             | lq.z depth, 0(header)
+        itof0.z depth, depth            | loi LAYER_DEPTH
+        muli.z depth, depth, I          | isw.w budget, VERTEX_BUDGET(vi0)
+        addz.z depth, depth, drawParam.z | lq.xyzw color, 1(header)
+        ftoi0.z depth, depth            | ilw.x kind, 0(header)
+        itof0.xyzw color, color         | loi COLOR_MAX
+        mul.xyzw color, color, colorMultiply | ilw.y vertexCount, 0(header)
+        add.xyzw color, color, colorAdd | iaddiu header, header, HEADER_QUADWORDS
+        minii.xyzw color, color, I      | nop
+        maxx.xyzw color, color, vf0.x   | nop
+        ftoi0.xyzw color, color         | iaddiu opaqueBit, vi0, ALPHA_OPAQUE
+
+        ; Write the tag of the primitive's kind and opacity.
+        nop                             | mtir alpha, color.w
+        nop                             | nop
+        nop                             | iand opaqueBit, opaqueBit, alpha
+        nop                             | nop
+        nop                             | ibgtz opaqueBit, shapeOpaque
+        nop                             | nop
+        nop                             | ibne kind, kindStrip, shapeTranslucentNotStrip
+        nop                             | nop
+        nop                             | b shapeTagWritten
+        nop                             | sq.xyzw tagStrip, 0(output)
+shapeTranslucentNotStrip:
+        nop                             | ibne kind, kindFan, shapeTranslucentLines
+        nop                             | nop
+        nop                             | b shapeTagWritten
+        nop                             | sq.xyzw tagFan, 0(output)
+shapeTranslucentLines:
+        nop                             | b shapeTagWritten
+        nop                             | sq.xyzw tagLines, 0(output)
+shapeOpaque:
+        nop                             | ibne kind, kindStrip, shapeOpaqueNotStrip
+        nop                             | nop
+        nop                             | b shapeTagWritten
+        nop                             | sq.xyzw tagStrip, 0(output)
+shapeOpaqueNotStrip:
+        nop                             | ibne kind, kindFan, shapeOpaqueLines
+        nop                             | nop
+        nop                             | b shapeTagWritten
+        nop                             | sq.xyzw tagFan, 0(output)
+shapeOpaqueLines:
+        nop                             | sq.xyzw tagLinesOpaque, 0(output)
+shapeTagWritten:
+
+        ; The color, then the vertices' tag with their count as NLOOP; the last primitive's also
+        ; ends the packet.
+.reg primitivesAfter,       vi2
+.reg vertexLoops,           vi1
+.reg verticesTag,           vi15
+        nop                             | iaddiu output, output, 1
+        nop                             | sqi.xyzw color, (output++)
+        nop                             | isubiu primitivesAfter, primitivesLeft, 1
+        nop                             | iaddiu vertexLoops, vertexCount, 0
+        nop                             | ibgtz primitivesAfter, shapeNotLast
+        nop                             | sq.xyzw tagVertices, 0(output)
+        nop                             | ior vertexLoops, vertexLoops, endOfPacket
+shapeNotLast:
+        nop                             | isw.x vertexLoops, 0(output)
+        nop                             | iadd verticesTag, vi0, output
+        nop                             | iaddiu output, output, 1
+
+        ; Take the vertices from the budget and find the last one to write: the primitive's last,
+        ; or earlier by what the budget lacks. A budget of exactly 0 passes for one with vertices
+        ; left, here and where the batch starts: the last vertex then comes before the first, and
+        ; the loop below runs until the address wraps (docs/suspected-original-bugs.md).
+.reg lastVertex,            vi14
+        nop                             | isub budget, budget, vertexCount
+        nop                             | iadd lastVertex, output, vertexCount
+        nop                             | ibgez budget, shapeWithinBudget
+        nop                             | iaddi lastVertex, lastVertex, -1
+        nop                             | iadd lastVertex, lastVertex, budget
+shapeWithinBudget:
+
+; --- the vertices ----------------------------------------------------------------------------
+;
+; screen.xy = matrixX * x + matrixY * y + matrixOrigin, with x and y read as 12.4 fixed point.
+; screen.z = depth. The input's w goes through an addition of 0, where the small integers it
+; holds count as denormal floats: what is written is 0, so no vertex has XYZ2's no-draw bit.
+;
+; Three vertices are in flight, in three sets of registers: the loop is unrolled three times. A
+; turn loads one vertex, converts the one before it, transforms the one before that and stores the
+; one before that.
+.reg rawA,                  vf11
+.reg localA,                vf12
+.reg screenA,               vf13
+.reg rawB,                  vf14
+.reg localB,                vf15
+.reg screenB,               vf16
+.reg rawC,                  vf17
+.reg localC,                vf18
+.reg screenC,               vf19
+        nop                             | lqi.xyw rawA, (vertexInput++)
+        nop                             | lqi.xyw rawB, (vertexInput++)
+        nop                             | lqi.xyw rawC, (vertexInput++)
+        nop                             | nop
+        itof4.xy localA, rawA           | nop
+        addx.w screenA, rawA, vf0.x     | nop
+        itof4.xy localB, rawB           | nop
+        addx.w screenB, rawB, vf0.x     | nop
+        mulax.xy ACC, matrixX, localA.x | nop
+        madday.xy ACC, matrixY, localA.y | nop
+        maddw.xy screenA, matrixOrigin, vf0.w | nop
+shapeVertexLoop:
+        ; store A, transform B, convert C, load A
+        itof4.xy localC, rawC           | lqi.xyw rawA, (vertexInput++)
+        addx.w screenC, rawC, vf0.x     | nop
+        mulax.xy ACC, matrixX, localB.x | sq.z depth, 0(output)
+        madday.xy ACC, matrixY, localB.y | ibeq output, lastVertex, shapeVerticesDone
+        maddw.xy screenB, matrixOrigin, vf0.w | sqi.xyw screenA, (output++)
+        ; store B, transform C, convert A, load B
+        itof4.xy localA, rawA           | lqi.xyw rawB, (vertexInput++)
+        addx.w screenA, rawA, vf0.x     | nop
+        mulax.xy ACC, matrixX, localC.x | sq.z depth, 0(output)
+        madday.xy ACC, matrixY, localC.y | ibeq output, lastVertex, shapeVerticesDone
+        maddw.xy screenC, matrixOrigin, vf0.w | sqi.xyw screenB, (output++)
+        ; store C, transform A, convert B, load C
+        itof4.xy localB, rawB           | lqi.xyw rawC, (vertexInput++)
+        addx.w screenB, rawB, vf0.x     | nop
+        mulax.xy ACC, matrixX, localA.x | sq.z depth, 0(output)
+        madday.xy ACC, matrixY, localA.y | ibne output, lastVertex, shapeVertexLoop
+        maddw.xy screenA, matrixOrigin, vf0.w | sqi.xyw screenC, (output++)
+shapeVerticesDone:
+
+        ; Give back the vertices read ahead, then go on unless the budget ran out.
+        nop                             | isubiu vertexInput, vertexInput, VERTICES_READ_AHEAD
+        nop                             | ibltz budget, shapeBudgetSpent
+        nop                             | isubiu primitivesLeft, primitivesLeft, 1
+        nop                             | nop
+        nop                             | ibgtz primitivesLeft, shapePrimitive
+        nop                             | nop
+        nop                             | b shapeKick
+        nop                             | nop
+
+        ; The budget ran out inside this primitive: make it the packet's last. Its count is
+        ; taken from NLOOP, which holds that count, so NLOOP becomes 0 and the whole primitive
+        ; is dropped, the vertices within the budget too.
+.reg tagWord,               vi1
+.reg loopMask,              vi2
+shapeBudgetSpent:
+        nop                             | ilw.x tagWord, 0(verticesTag)
+        nop                             | iaddiu loopMask, vi0, NLOOP_MASK
+        nop                             | iand tagWord, tagWord, loopMask
+        nop                             | isub tagWord, tagWord, vertexCount
+        nop                             | ior tagWord, tagWord, endOfPacket
+        nop                             | isw.x tagWord, 0(verticesTag)
+
+shapeKick:
+        nop                             | isw.w budget, VERTEX_BUDGET(vi0)
+        nop                             | xgkick packet
+        nop                             | nop
+        nop                             | b shapeEnd
+        nop                             | nop
+
+; Nothing to draw: kick a tag without data that only ends the packet.
+kickEmptyPacket:
+        nop                             | iaddiu packet, top, OUTPUT
+        nop                             | lq.xyzw tagVertices, TAG_VERTICES(vi0)
+        nop                             | sq.xyzw tagVertices, 0(packet)
+        nop                             | iaddiu endOfPacket, vi0, HALF_EOP
+        nop                             | iaddiu endOfPacket, endOfPacket, 1
+        nop                             | isw.x endOfPacket, 0(packet)
+        nop                             | nop
+        nop                             | xgkick packet
+        nop                             | nop
+
+shapeEnd:
+        nop[e]                          | nop
+        nop                             | nop
+
+; =============================================================================================
+; drawBitmap: a bitmap or a window, one textured rectangle
+; =============================================================================================
+;
+; The input is a whole GIF packet (LoadMovieCharacter): three quadwords of register writes, the
+; rectangle's tag, its color, four corners of ST and XYZ2 each, and for a window three quadwords
+; more that restore the registers. It is copied to TOP + OUTPUT with the color and the corners
+; changed as a shape's are, and kicked. A bitmap's packet has ended before the last three, so
+; what is copied there does not matter.
+
+.reg bitmapPacket,          vi3
+.reg bitmapOutput,          vi5
+.reg bitmapInput,           vi6
+
+.entry drawBitmap, 0x650
+        nop                             | xtop top
+
+        ; The parameters, copied to the other buffer when more batches follow, as above. (Its
+        ; one caller says there are none.)
+        nop                             | iaddiu otherBuffer, vi0, BUFFER_FIRST
+        nop                             | lq.xyzw matrixX, MATRIX_X(top)
+        nop                             | ibne top, otherBuffer, bitmapOtherBufferFound
+        nop                             | lq.xyzw matrixY, MATRIX_Y(top)
+        nop                             | iaddiu otherBuffer, vi0, BUFFER_SECOND
+bitmapOtherBufferFound:
+        nop                             | lq.xyzw matrixOrigin, MATRIX_ORIGIN(top)
+        nop                             | lq.xyzw matrixW, MATRIX_W(top)
+        nop                             | ilw.y moreBatches, DRAW_PARAM(top)
+        nop                             | lq.xyzw colorAdd, COLOR_ADD(top)
+        nop                             | isw.y vi0, DRAW_PARAM(top)
+        nop                             | lq.xyzw colorMultiply, COLOR_MULTIPLY(top)
+        nop                             | ibeq vi0, moreBatches, bitmapParametersReady
+        nop                             | lq.xyzw drawParam, DRAW_PARAM(top)
+        nop                             | sq.xyzw matrixX, MATRIX_X(otherBuffer)
+        nop                             | sq.xyzw matrixY, MATRIX_Y(otherBuffer)
+        nop                             | sq.xyzw matrixOrigin, MATRIX_ORIGIN(otherBuffer)
+        nop                             | sq.xyzw matrixW, MATRIX_W(otherBuffer)
+        nop                             | sq.xyzw drawParam, DRAW_PARAM(otherBuffer)
+        nop                             | sq.xyzw colorAdd, COLOR_ADD(otherBuffer)
+        nop                             | sq.xyzw colorMultiply, COLOR_MULTIPLY(otherBuffer)
+bitmapParametersReady:
+
+        ; Copy the register writes and the rectangle's tag; change the color between.
+.reg copied0,               vf13
+.reg copied1,               vf14
+.reg copied2,               vf15
+        nop                             | iaddiu bitmapInput, top, BITMAP_PACKET
+        nop                             | iaddiu bitmapOutput, top, OUTPUT
+        nop                             | iaddiu bitmapPacket, bitmapOutput, 0
+        nop                             | lqi.xyzw copied0, (bitmapInput++)
+        nop                             | lqi.xyzw copied1, (bitmapInput++)
+        nop                             | lqi.xyzw copied2, (bitmapInput++)
+        nop                             | sqi.xyzw copied0, (bitmapOutput++)
+        nop                             | sqi.xyzw copied1, (bitmapOutput++)
+        nop                             | sqi.xyzw copied2, (bitmapOutput++)
+        nop                             | lqi.xyzw copied0, (bitmapInput++)
+        nop                             | lqi.xyzw color, (bitmapInput++)
+        itof0.xyzw color, color         | nop
+        mul.xyzw color, color, colorMultiply | nop
+        add.xyzw color, color, colorAdd | loi COLOR_MAX
+        minii.xyzw color, color, I      | nop
+        maxx.xyzw color, color, vf0.x   | nop
+        ftoi0.xyzw color, color         | nop
+        ftoi0.z drawParam, drawParam    | sqi.xyzw copied0, (bitmapOutput++)
+        nop                             | sqi.xyzw color, (bitmapOutput++)
+
+        ; Four corners: ST is copied, x and y are transformed as a shape's, z is the draw's depth.
+.reg corner0,               vf9
+.reg corner1,               vf10
+.reg corner2,               vf11
+.reg corner3,               vf12
+.reg texture0,              vf13
+.reg texture1,              vf14
+.reg texture2,              vf15
+.reg texture3,              vf16
+        nop                             | lq.xyw corner0, 1(bitmapInput)
+        nop                             | lq.xyw corner1, 3(bitmapInput)
+        nop                             | lq.xyw corner2, 5(bitmapInput)
+        nop                             | lq.xyw corner3, 7(bitmapInput)
+        itof4.xy corner0, corner0       | lq.xyzw texture0, 0(bitmapInput)
+        itof4.xy corner1, corner1       | lq.xyzw texture1, 2(bitmapInput)
+        itof4.xy corner2, corner2       | lq.xyzw texture2, 4(bitmapInput)
+        itof4.xy corner3, corner3       | lq.xyzw texture3, 6(bitmapInput)
+        mulax.xy ACC, matrixX, corner0.x | iaddiu bitmapInput, bitmapInput, 8
+        madday.xy ACC, matrixY, corner0.y | nop
+        maddw.xy corner0, matrixOrigin, vf0.w | nop
+        mulax.xy ACC, matrixX, corner1.x | nop
+        madday.xy ACC, matrixY, corner1.y | sq.xyzw texture0, 0(bitmapOutput)
+        maddw.xy corner1, matrixOrigin, vf0.w | sq.z drawParam, 1(bitmapOutput)
+        mulax.xy ACC, matrixX, corner2.x | sq.xyw corner0, 1(bitmapOutput)
+        madday.xy ACC, matrixY, corner2.y | sq.xyzw texture1, 2(bitmapOutput)
+        maddw.xy corner2, matrixOrigin, vf0.w | sq.z drawParam, 3(bitmapOutput)
+        mulax.xy ACC, matrixX, corner3.x | sq.xyw corner1, 3(bitmapOutput)
+        madday.xy ACC, matrixY, corner3.y | sq.xyzw texture2, 4(bitmapOutput)
+        maddw.xy corner3, matrixOrigin, vf0.w | sq.z drawParam, 5(bitmapOutput)
+        nop                             | sq.xyw corner2, 5(bitmapOutput)
+        nop                             | sq.xyzw texture3, 6(bitmapOutput)
+        nop                             | sq.z drawParam, 7(bitmapOutput)
+        nop                             | sq.xyw corner3, 7(bitmapOutput)
+        nop                             | iaddiu bitmapOutput, bitmapOutput, 8
+
+        ; The window's closing register writes.
+        nop                             | lqi.xyzw copied0, (bitmapInput++)
+        nop                             | lqi.xyzw copied1, (bitmapInput++)
+        nop                             | lqi.xyzw copied2, (bitmapInput++)
+        nop                             | sqi.xyzw copied0, (bitmapOutput++)
+        nop                             | sqi.xyzw copied1, (bitmapOutput++)
+        nop                             | sqi.xyzw copied2, (bitmapOutput++)
+        nop                             | nop
+        nop                             | nop
+        nop                             | nop
+        nop                             | xgkick bitmapPacket
+        nop                             | nop
+        nop[e]                          | nop
+        nop                             | nop
