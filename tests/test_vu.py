@@ -174,6 +174,9 @@ class ProgramEntryTests(unittest.TestCase):
     def test_shadow_volume_program_entries(self):
         self.assertEqual(sorted(vuasm.read_program('src/vu/shadow.vsm').entries.values()), [0x0000, 0x1910, 0x1A68, 0x1AA0, 0x1C48])
 
+    def test_main_renderer_program_entries(self):
+        self.assertEqual(sorted(vuasm.read_program('src/vu/renderer.vsm').entries.values()), [0x0000, 0x2E20, 0x2E68, 0x2EB0, 0x2EE8, 0x2EF8, 0x2F80, 0x2FC8, 0x3358, 0x3628, 0x37A8, 0x3AB0])
+
 
 if __name__ == '__main__':
     unittest.main()

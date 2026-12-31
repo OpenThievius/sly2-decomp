@@ -489,6 +489,7 @@ PROGRAMS = {
     'src/vu/outline.vsm': (0x1A90, 0x23C0),
     'src/vu/blip.vsm': (0x2D0, 0x11A0),
     'src/vu/shadow.vsm': (0x23D0, 0x4250),
+    'src/vu/renderer.vsm': (0x4890, 0x8530),
 }
 
 

@@ -1,0 +1,3009 @@
+; SPDX-License-Identifier: GPL-3.0-or-later
+;
+; The main renderer: transforms, lights, skins, clips and draws the globs. FinalizeFrameVifs uploads
+; it to VU1 address 0, BeginVu1ProgramA once more after the other programs, and the packets that
+; LoadGlobFromBrx builds start it two or three times for each batch.
+; docs/game/vu1-microcode.md, "The main renderer", has the inputs, the outputs and the callers. The
+; syntax is described in scripts/vu/vuasm.py. US and PAL differ in one number (GUARD_BAND_Y).
+;
+; A batch holds up to two meshes, each one triangle strip with a shader of up to three parts: the
+; strip is drawn once with each part's GS state. The GIF reads a strip while VU1 goes on, so the
+; work is laid out around it: a batch draws its last layers from a continuation, code whose address
+; it leaves in BATCH.x and which the next batch calls (runContinuation) at points where it would
+; otherwise wait. finishPending does so after the last batch.
+;
+; Subroutines return through vi15, and take the batch's buffer in `buffer` (vi4); addresses in the
+; batch are relative to it. One that calls another keeps its return address in `returnStack`, a
+; register turned like a stack: MR32 makes room, three more bring the field back.
+
+; =============================================================================================
+; Data memory, in quadwords
+; =============================================================================================
+
+; Constants, at absolute addresses (FlushRenderRecords, DrawPassSetupCamera).
+SCREEN_SCALE            = 0             ; clip space to screen, x, y and z
+SCREEN_OFFSET           = 1             ;   the offset makes a float's low bits GS fixed point
+CAMERA_MATRIX           = 2             ; world to clip space, four quadwords
+CAMERA_DIRECTION        = 6             ; the camera's own matrix: its first axis, where it looks
+CAMERA_POSITION         = 9             ;   and its position
+AMBIENT                 = 10            ; the light where no light reaches, w for the second color
+FRAME_WORD              = 11            ; x: the FRAME word of the buffer being drawn
+BREAK_REQUEST           = 13            ; w: asks breakOnRequest to stop VU1
+
+; Work area of the clipper, below the buffers: one polygon of up to nine corners.
+POLYGON_TAG             = 13            ; x, y, z: its GIF tag
+POLYGON                 = 14
+
+; The two buffers the VIF alternates between start at 50 and 537.
+BUFFER_SUM              = 50 + 537      ; less one buffer's address: the other's
+
+; A batch, from the start of its buffer.
+MODEL_MATRIX            = 0             ; the glob to the world, four quadwords
+CLIP_MATRIX             = 4             ; the glob to clip space (computed)
+SHADING                 = 8             ; x the glob's alpha, w the texture chosen (0: the part's own)
+FOG                     = 9             ; FGFN: x bias, y scale, z the distance where fog starts
+SHARED_QUADWORDS        = 10            ; what a later batch takes from the one before it
+BATCH                   = 10            ; x the continuation (computed, 0: none), z a triangle needs
+                                        ;   clipping (computed), w the cap's list
+FLAGS                   = 11            ; x flags, y the end of the part all batches share, z how
+                                        ;   vertices are displaced, w the bones or their matrices
+BONES                   = 12            ; x to w: the addresses of the four bones' matrices
+FIRST_MESH              = 13            ; a mesh, four quadwords
+SECOND_MESH             = 17
+MESH_STRIP              = 0             ; x the vertices, y their middle, z their end, w count + EOP
+MESH_PARTS              = 1             ; x, y, z: the shader's parts, w the cap's part
+MESH_SOURCES            = 2             ; x the source vertices, y the first vertex of their chain,
+                                        ;   z the animated texture, w the fade
+MESH_EXTRA              = 3             ; x light added, y the fade's normals, z the weights or
+                                        ;   displacements, w the number of texture frames
+LIGHTS                  = 21            ; four lights, LIGHT_QUADWORDS each
+LIGHT_QUADWORDS         = 3             ; x kind, y base, z slope, w reach; color; position or
+                                        ;   direction, w how the reach falls with the distance
+; setUpLights turns the lights into this, one light a field for the first and the last:
+LIGHT_DIRECTIONS        = 21            ; x, y and z of the four directions
+LIGHT_SLOPES            = 25            ; four colors
+LIGHT_BASE              = 29            ; one color
+LIGHT_LIMITS            = 30
+
+; A shader's part (SHDPART): two GIF tags, then a packet of GS register writes.
+PART_STRIP_TAG          = 0             ; the tag of the strip
+PART_POLYGON_TAG        = 1             ; the tag of a clipped triangle
+PART_PACKET             = 2             ; its first quadword is the packet's own tag
+PART_TEXTURE            = 3             ;   the second chooses the texture
+PART_COLOR              = 7             ;   and a volume's third part ends with a color
+
+; A vertex. The strip's GIF tag chooses between the two colors: a register list skips the other.
+TEXTURE                 = 0             ; x, y: coordinates, z the next vertex of the chain
+COLOR                   = 1             ; a source vertex's: its normal, w how bright it is
+SECOND_COLOR            = 2             ; a source vertex's: its color
+POSITION                = 3             ; w: fog and what to draw, below
+NEXT                    = 4             ; from one vertex to the next
+; A source vertex is one that several of the strips' vertices share. It is worked on once, and the
+; result is stored in each of them: they form a chain. A link of 0 ends it, and one with bit 15 set
+; leads to a vertex that takes the same result.
+
+FLAG_LIT                = 2             ; the flags
+FLAG_SKINNED            = 0x10
+FLAG_SKINNED_LIT        = 0x20
+FLAG_DISPLACED          = 0x40
+FLAG_TWO_SIDED          = 0x80
+FLAG_FACE_CAMERA        = 0x100         ; turned to the camera, whichever way
+FLAG_FACE_UPRIGHT       = 0x200         ;   about the vertical only
+FLAG_UPRIGHT            = 0x400         ; drawn along the world's axes
+FLAG_ANY_TURN           = FLAG_FACE_CAMERA + FLAG_FACE_UPRIGHT + FLAG_UPRIGHT
+FLAG_FIRST              = 1             ; volumes: the glob's first batch
+FLAG_NEXT               = 4             ;   its second
+DISPLACE_POSITIONS      = 0x100         ; FLAGS.z
+DISPLACE_TEXTURE        = 0x200
+DISPLACE_COUNT          = 0xFF
+
+; =============================================================================================
+; Numbers
+; =============================================================================================
+
+; A position's w is 2^23 plus the last word of XYZF2: its low 16 bits are that word, fog from bit 4
+; up and ADC, "no triangle ends here", in bit 15. Without marks it is 0x7000 plus the fog.
+W_NO_TRIANGLE           = 0x1000        ; added: hidden, for good
+W_NEEDS_CLIPPING        = 0x2000        ; added: hidden here, the clipper draws it
+W_FACES_AWAY            = 0x4000        ; added: hidden by culling (flipCulling takes it off)
+W_MARKS                 = 0x3000        ; with ADC set, the marks but the last:
+W_CLIPPED               = 0x1000        ;   a triangle left to the clipper
+
+STATUS_SIGN             = 0x2           ; the status flag of a negative result
+MAC_SIGN_X              = 0x80          ; the MAC flags of a negative x and y
+MAC_SIGN_XY             = 0xC0
+HALF_EOP                = 0x4000        ; doubled: the EOP bit of a GIF tag
+FLOAT_MAX               = 3.4028234663852886e+38
+ONE_OVER_127            = 0.007874015718698502
+ONE_OVER_255            = 0.003921568859368563
+CAP_FIRST_POINT         = 2             ; from the start of the list
+FADE_FROM_VERTEX        = 2             ; the fade's view: from the camera to each vertex
+CAP_POINTS              = 20            ; how many points the cap's list holds
+CAP_SAME_POINT          = 0.10000000149011612
+
+; Of the second color, in terms of what the light leaves free (lightVertices).
+SECOND_COLOR_SLOPE      = 63.4995002746582
+SECOND_COLOR_START      = 0.015748156234622
+
+; How far past the view a triangle may go before it must be clipped: the GS clips up to there.
+GUARD_BAND_X            = 7.929999828338623
+.if VERSION_EU
+GUARD_BAND_Y            = 15.800000190734863
+.else
+GUARD_BAND_Y            = 18.100000381469727
+.endif
+
+; Clip flags, six to a vertex: x, y and z over w, each + then -, from the lowest bit.
+CLIP_ANY_OF_3           = 0x3FFFF       ; the last three vertices
+CLIP_NEAR_OF_4          = 0x410410      ; the last four, past one plane
+CLIP_FAR_OF_4           = 0x820820
+CLIP_RIGHT_OF_4         = 0x041041
+CLIP_LEFT_OF_4          = 0x082082
+CLIP_TOP_OF_4           = 0x104104
+CLIP_BOTTOM_OF_4        = 0x208208
+; FCOR's masks: all of the last three vertices are past the plane.
+ALL_PAST_NEAR           = 0xFEFBEF
+ALL_PAST_FAR            = 0xFDF7DF
+ALL_PAST_RIGHT          = 0xFFEFBE
+ALL_PAST_LEFT           = 0xFFDF7D
+ALL_PAST_TOP            = 0xFFBEFB
+ALL_PAST_BOTTOM         = 0xFF7DF7
+
+; The packet of setFrameMask: a GIF tag for one address and data pair, and the pair.
+ONE_AND_EOP             = 0x8001
+ONE_REGISTER            = 0x10004000    ; PRE set, though PRIM is 0
+ADDRESS_AND_DATA        = 0xE
+FRAME_1                 = 0x4C
+FRAME_MASK_ALPHA        = 0xFF000000
+
+; A start that does nothing: the packet's first MSCAL only swaps the two buffers, so that the next
+; entry finds the batch in the other one.
+.entry doNothing, 0x000
+        nop[e]                                      | nop
+        nop                                         | nop
+
+; Not started: counts to TOP.x + 65536 * TOP.y, and ends.
+waitCount:
+.reg buffer,              vi4
+.reg low,                 vi6
+.reg high,                vi5
+        nop                                         | xtop buffer
+        nop                                         | ilw.x low, 0(buffer)
+        nop                                         | ilw.y high, 0(buffer)
+
+waitLoop:
+        nop                                         | nop
+        nop                                         | ibne low, vi0, waitLoop
+        nop                                         | isubiu low, low, 1
+        nop                                         | ibeq high, vi0, waitDone
+        nop                                         | isubiu high, high, 1
+        nop                                         | b waitLoop
+        nop                                         | nop
+
+waitDone:
+        nop[e]                                      | nop
+        nop                                         | nop
+
+; ---------------------------------------------------------------------------------------------
+; setUpClipMatrix: the clip matrix = the camera's * the model's. A glob that turns to the camera
+; gets new axes first, as long as the old ones.
+; ---------------------------------------------------------------------------------------------
+setUpClipMatrix:
+.reg flags,               vi1
+.reg wanted,              vi2
+.reg returnStack,         vf2
+.reg axisX,               vf3
+.reg axisY,               vf4
+.reg axisZ,               vf5
+.reg origin,              vf6
+.reg cameraX,             vf7
+.reg cameraY,             vf8
+.reg cameraZ,             vf9
+.reg cameraOrigin,        vf10
+        nop                                         | ilw.x flags, FLAGS(buffer)
+        nop                                         | iaddiu wanted, vi0, FLAG_ANY_TURN
+        nop                                         | lq.xyzw axisX, MODEL_MATRIX(buffer)
+        nop                                         | lq.xyzw axisY, MODEL_MATRIX+1(buffer)
+        nop                                         | lq.xyzw axisZ, MODEL_MATRIX+2(buffer)
+        nop                                         | lq.xyzw origin, MODEL_MATRIX+3(buffer)
+        nop                                         | lq.xyzw cameraX, CAMERA_MATRIX(vi0)
+        nop                                         | lq.xyzw cameraY, CAMERA_MATRIX+1(vi0)
+        nop                                         | iand flags, flags, wanted
+        nop                                         | lq.xyzw cameraZ, CAMERA_MATRIX+2(vi0)
+        nop                                         | ibeq flags, vi0, axesReady
+        nop                                         | lq.xyzw cameraOrigin, CAMERA_MATRIX+3(vi0)
+.reg lengths,             vf22
+.reg upright,             vi3
+.reg target,              vf15
+        nop                                         | eleng.xyz P, axisX
+        nop                                         | eleng.xyz P, axisY
+        nop                                         | mfp.x lengths, P
+        nop                                         | eleng.xyz P, axisZ
+        nop                                         | mfp.y lengths, P
+        nop                                         | waitp
+        nop                                         | mfp.z lengths, P
+        nop                                         | iaddiu wanted, vi0, FLAG_FACE_CAMERA
+        nop                                         | iaddiu upright, vi0, FLAG_FACE_UPRIGHT
+        nop                                         | ibeq flags, wanted, faceTarget
+        nop                                         | lq.xyzw target, CAMERA_POSITION(vi0)
+        nop                                         | ibeq flags, upright, faceUpright
+        nop                                         | nop
+
+        ; Along the world's axes, x and y scaled by the mean of the two.
+.reg sumXY,               vf17
+.reg half,                vf1
+        addy.x sumXY, lengths, lengths.y            | loi 0.5
+        addi.xyz half, vf0, I                       | nop
+        sub.yz axisX, vf0, vf0                      | nop
+        sub.xz axisY, vf0, vf0                      | nop
+        sub.xy axisZ, vf0, vf0                      | move.z axisX, lengths
+        mulx.x axisX, half, sumXY.x                 | b axesReady
+        mulx.y axisY, half, sumXY.x                 | nop
+
+faceUpright:
+        ; Look at a point of the camera's vertical at the glob's own height.
+        nop                                         | move.z target, origin
+
+faceTarget:
+.reg up,                  vf18
+.reg toTarget,            vf16
+.reg scalar,              vf17
+.reg forward,             vf19
+.reg side,                vf20
+.reg newUp,               vf21
+        sub.xyw up, vf0, vf0                        | nop
+        addw.z up, vf0, vf0.w                       | nop
+        sub.xyz toTarget, target, origin            | nop
+        nop                                         | erleng.xyz P, toTarget
+        nop                                         | waitp
+        nop                                         | mfp.w scalar, P
+        mulw.xyz forward, toTarget, scalar.w        | nop
+        opmula.xyz ACC, up, toTarget                | nop
+        opmsub.xyz side, toTarget, up               | nop
+        nop                                         | erleng.xyz P, side
+        nop                                         | waitp
+        nop                                         | mfp.w scalar, P
+        mulw.xyz side, side, scalar.w               | nop
+        opmula.xyz ACC, forward, side               | nop
+        opmsub.xyz newUp, side, forward             | nop
+        mulx.xyz axisX, forward, lengths.x          | nop
+        muly.xyz axisY, side, lengths.y             | nop
+        mulz.xyz axisZ, newUp, lengths.z            | nop
+
+axesReady:
+.reg clipX,               vf11
+.reg clipY,               vf12
+.reg clipZ,               vf13
+.reg clipOrigin,          vf14
+        mulax.xyzw ACC, cameraX, axisX.x            | nop
+        madday.xyzw ACC, cameraY, axisX.y           | nop
+        maddaz.xyzw ACC, cameraZ, axisX.z           | nop
+        maddw.xyzw clipX, cameraOrigin, axisX.w     | nop
+        mulax.xyzw ACC, cameraX, axisY.x            | nop
+        madday.xyzw ACC, cameraY, axisY.y           | nop
+        maddaz.xyzw ACC, cameraZ, axisY.z           | nop
+        maddw.xyzw clipY, cameraOrigin, axisY.w     | nop
+        mulax.xyzw ACC, cameraX, axisZ.x            | nop
+        madday.xyzw ACC, cameraY, axisZ.y           | nop
+        maddaz.xyzw ACC, cameraZ, axisZ.z           | nop
+        maddw.xyzw clipZ, cameraOrigin, axisZ.w     | nop
+        mulax.xyzw ACC, cameraX, origin.x           | nop
+        madday.xyzw ACC, cameraY, origin.y          | sq.xyzw clipX, CLIP_MATRIX(buffer)
+        maddaz.xyzw ACC, cameraZ, origin.z          | sq.xyzw clipY, CLIP_MATRIX+1(buffer)
+        maddw.xyzw clipOrigin, cameraOrigin, origin.w | sq.xyzw clipZ, CLIP_MATRIX+2(buffer)
+        nop                                         | jr vi15
+        nop                                         | sq.xyzw clipOrigin, CLIP_MATRIX+3(buffer)
+
+; ---------------------------------------------------------------------------------------------
+; setUpLights: rewrites the four lights for lightVertices, in the glob's own space. The light a
+; vertex gets from one is color * max(0, base + slope * (d + d^3)), where d is the cosine between
+; its normal and the direction.
+; ---------------------------------------------------------------------------------------------
+setUpLights:
+.reg firstBone,           vi7
+.reg bones,               vi8
+.reg light,               vi5
+.reg lightsEnd,           vi6
+        nop                                         | mr32.xyzw returnStack, returnStack
+        nop                                         | mfir.x returnStack, vi15
+        nop                                         | ilw.x firstBone, BONES(buffer)
+        nop                                         | ilw.w bones, FLAGS(buffer)
+.reg matrix,              vi1
+.reg inverse0,            vf29
+.reg inverse1,            vf30
+.reg inverse2,            vf31
+        nop                                         | bal vi15, invertAxes
+        nop                                         | iaddiu matrix, buffer, 0
+        nop                                         | iaddiu light, buffer, LIGHTS
+        nop                                         | iaddiu lightsEnd, buffer, LIGHTS+4*LIGHT_QUADWORDS
+
+        ; Where the glob is: a skinned one is where its first bone is.
+.reg bone,                vi1
+.reg globPosition,        vf5
+        nop                                         | iadd bone, bones, buffer
+        nop                                         | ibne firstBone, vi0, lightLoop
+        nop                                         | lq.xyzw globPosition, 3(bone)
+        nop                                         | lq.xyzw globPosition, MODEL_MATRIX+3(buffer)
+
+lightLoop:
+.reg kind,                vi1
+.reg levels,              vf3
+.reg direction,           vf4
+.reg scalar,              vf6
+        nop                                         | ilw.x kind, 0(light)
+        nop                                         | lq.xyzw levels, 0(light)
+        nop                                         | lq.xyzw direction, 2(light)
+        nop                                         | nop
+        nop                                         | ibeq kind, vi0, lightDirection
+        nop                                         | nop
+
+        ; A point light: the direction to it here, and base and slope times what its reach leaves.
+        sub.xyz direction, globPosition, direction  | nop
+        nop                                         | eleng.xyz P, direction
+        nop                                         | waitp
+        nop                                         | mfp.x scalar, P
+        addax.w ACC, levels, vf0.x                  | nop
+        maddx.w scalar, direction, scalar.x         | nop
+        miniw.w scalar, scalar, vf0.w               | nop
+        maxx.w scalar, scalar, vf0.x                | nop
+        mulw.yz levels, levels, scalar.w            | nop
+        nop                                         | sq.xyzw levels, 0(light)
+
+lightDirection:
+        mulax.xyz ACC, inverse0, direction.x        | nop
+        madday.xyz ACC, inverse1, direction.y       | nop
+        maddz.xyz direction, inverse2, direction.z  | nop
+        nop                                         | erleng.xyz P, direction
+        nop                                         | waitp
+        nop                                         | mfp.x scalar, P
+        mulx.xyz direction, direction, scalar.x     | nop
+        nop                                         | sq.xyzw direction, 2(light)
+        nop                                         | iaddi light, light, LIGHT_QUADWORDS
+        nop                                         | nop
+        nop                                         | ibne light, lightsEnd, lightLoop
+        nop                                         | nop
+.reg direction0,          vf8
+.reg direction1,          vf9
+.reg direction2,          vf10
+.reg direction3,          vf11
+.reg color0,              vf12
+.reg color1,              vf13
+.reg color2,              vf14
+.reg color3,              vf15
+.reg levels0,             vf16
+.reg levels1,             vf17
+.reg levels2,             vf18
+.reg levels3,             vf19
+        nop                                         | lq.xyzw direction0, LIGHTS+2(buffer)
+        nop                                         | lq.xyzw direction1, LIGHTS+LIGHT_QUADWORDS+2(buffer)
+        nop                                         | lq.xyzw direction2, LIGHTS+2*LIGHT_QUADWORDS+2(buffer)
+        nop                                         | lq.xyzw direction3, LIGHTS+3*LIGHT_QUADWORDS+2(buffer)
+        nop                                         | lq.xyzw color0, LIGHTS+1(buffer)
+        nop                                         | lq.xyzw color1, LIGHTS+LIGHT_QUADWORDS+1(buffer)
+        nop                                         | lq.xyzw color2, LIGHTS+2*LIGHT_QUADWORDS+1(buffer)
+        nop                                         | lq.xyzw color3, LIGHTS+3*LIGHT_QUADWORDS+1(buffer)
+        nop                                         | lq.xyzw levels0, LIGHTS(buffer)
+        nop                                         | lq.xyzw levels1, LIGHTS+LIGHT_QUADWORDS(buffer)
+        nop                                         | lq.xyzw levels2, LIGHTS+2*LIGHT_QUADWORDS(buffer)
+        nop                                         | lq.xyzw levels3, LIGHTS+3*LIGHT_QUADWORDS(buffer)
+.reg base,                vf20
+.reg limits,              vf21
+.reg negated,             vf6
+        mulay.xyzw ACC, color0, levels0.y           | nop
+        madday.xyzw ACC, color1, levels1.y          | nop
+        madday.xyzw ACC, color2, levels2.y          | nop
+        maddy.xyzw base, color3, levels3.y          | nop
+        mulz.xyzw color0, color0, levels0.z         | nop
+        mulz.xyzw color1, color1, levels1.z         | nop
+        mulz.xyzw color2, color2, levels2.z         | nop
+        mulz.xyzw color3, color3, levels3.z         | nop
+        sub.xyzw limits, vf0, vf0                   | nop
+
+        ; limit = -base / slope: the slope is negative, so past it the light would be negative.
+        suby.z negated, vf0, levels0.y              | nop
+        nop                                         | div Q, negated.z, levels0.z
+        addq.x limits, limits, Q                    | waitq
+        suby.z negated, vf0, levels1.y              | nop
+        nop                                         | div Q, negated.z, levels1.z
+        addq.y limits, limits, Q                    | waitq
+        suby.z negated, vf0, levels2.y              | nop
+        nop                                         | div Q, negated.z, levels2.z
+        addq.z limits, limits, Q                    | waitq
+        suby.z negated, vf0, levels3.y              | nop
+        nop                                         | div Q, negated.z, levels3.z
+        addq.w limits, limits, Q                    | waitq
+
+        ; Normals are bytes, 127 for 1. The directions are turned from one light a quadword to one
+        ; coordinate a quadword.
+.reg moved,               vf6
+        nop                                         | loi ONE_OVER_127
+        muli.xyzw direction0, direction0, I         | nop
+        muli.xyzw direction1, direction1, I         | nop
+        muli.xyzw direction2, direction2, I         | nop
+        muli.xyzw direction3, direction3, I         | nop
+        addx.y direction0, vf0, direction1.x        | mr32.x moved, direction0
+        addy.z direction1, vf0, direction2.y        | mr32.y moved, direction1
+        mulz.w direction2, vf0, direction3.z        | mr32.z moved, direction2
+        addw.x direction3, vf0, direction0.w        | mr32.w moved, direction3
+        nop                                         | move.x direction1, moved
+        nop                                         | move.y direction2, moved
+        nop                                         | move.z direction3, moved
+        nop                                         | move.w direction0, moved
+        addz.x moved, vf0, direction0.z             | nop
+        addw.y moved, vf0, direction1.w             | nop
+        addx.z direction0, vf0, direction2.x        | move.x direction2, moved
+        muly.w direction1, vf0, direction3.y        | move.w direction3, moved
+
+        ; Colors count double: the GS takes 128 for 1.
+        nop                                         | loi 2.0
+        muli.xyzw color0, color0, I                 | nop
+        muli.xyzw color1, color1, I                 | nop
+        muli.xyzw color2, color2, I                 | nop
+        muli.xyzw color3, color3, I                 | nop
+        muli.xyzw base, base, I                     | nop
+        nop                                         | sq.xyzw direction0, LIGHT_DIRECTIONS(buffer)
+        nop                                         | sq.xyzw direction1, LIGHT_DIRECTIONS+1(buffer)
+        nop                                         | sq.xyzw direction2, LIGHT_DIRECTIONS+2(buffer)
+        nop                                         | sq.xyzw direction3, LIGHT_DIRECTIONS+3(buffer)
+        nop                                         | sq.xyzw color0, LIGHT_SLOPES(buffer)
+        nop                                         | sq.xyzw color1, LIGHT_SLOPES+1(buffer)
+        nop                                         | sq.xyzw color2, LIGHT_SLOPES+2(buffer)
+        nop                                         | sq.xyzw color3, LIGHT_SLOPES+3(buffer)
+        nop                                         | sq.xyzw base, LIGHT_BASE(buffer)
+        nop                                         | sq.xyzw limits, LIGHT_LIMITS(buffer)
+        nop                                         | mtir vi15, returnStack.x
+        nop                                         | mr32.xyzw returnStack, returnStack
+        nop                                         | mr32.xyzw returnStack, returnStack
+        nop                                         | jr vi15
+        nop                                         | mr32.xyzw returnStack, returnStack
+
+; ---------------------------------------------------------------------------------------------
+; copySharedPart: brings the matrices, the lights and the bones over from the batch before.
+; ---------------------------------------------------------------------------------------------
+copySharedPart:
+.reg other,               vi5
+.reg from,                vi6
+.reg fromEnd,             vi7
+.reg to,                  vi8
+.reg copied,              vf3
+        nop                                         | iaddiu other, vi0, BUFFER_SUM
+        nop                                         | isub other, other, buffer
+        nop                                         | iaddiu from, other, 0
+        nop                                         | iaddiu to, buffer, 0
+        nop                                         | iaddiu fromEnd, from, SHARED_QUADWORDS
+
+copyMatrices:
+        nop                                         | lqi.xyzw copied, (from++)
+        nop                                         | nop
+        nop                                         | nop
+        nop                                         | ibne from, fromEnd, copyMatrices
+        nop                                         | sqi.xyzw copied, (to++)
+        nop                                         | ilw.y fromEnd, FLAGS(buffer)
+        nop                                         | iaddiu from, other, LIGHTS
+        nop                                         | iaddiu to, buffer, LIGHTS
+        nop                                         | iadd fromEnd, other, fromEnd
+        nop                                         | nop
+        nop                                         | ibeq fromEnd, from, copySharedDone
+        nop                                         | nop
+
+copyRest:
+        nop                                         | lqi.xyzw copied, (from++)
+        nop                                         | nop
+        nop                                         | nop
+        nop                                         | ibne from, fromEnd, copyRest
+        nop                                         | sqi.xyzw copied, (to++)
+
+copySharedDone:
+        nop                                         | jr vi15
+        nop                                         | nop
+
+; ---------------------------------------------------------------------------------------------
+; transformVertices: moves the vertices of [vertexFirst, vertexEnd) to the screen, in place:
+; texture coordinates over w (and w itself, for the clipper), position, fog. Marks in the
+; position's w the triangles not to draw. `count` goes into the strip's GIF tag, just before it.
+; With `guarded` 0 the guard band is off: every triangle not wholly in view is left to the
+; clipper.
+;
+; Four vertices are in flight and the loop is unrolled four times. A second call with
+; `vertexEnd` moved may go on at continueTransform: nothing in between touches the registers.
+; ---------------------------------------------------------------------------------------------
+transformVertices:
+.reg vertexFirst,         vi8
+.reg vertexEnd,           vi9
+.reg vertex,              vi7
+.reg count,               vi10
+.reg guarded,             vi11
+.reg clipX,               vf6
+.reg clipY,               vf7
+.reg clipZ,               vf8
+.reg clipOrigin,          vf9
+.reg shading,             vf1
+        nop                                         | ilw.x flags, FLAGS(buffer)
+        nop                                         | lq.xyzw clipX, CLIP_MATRIX(buffer)
+        nop                                         | lq.xyzw clipY, CLIP_MATRIX+1(buffer)
+        nop                                         | lq.xyzw clipZ, CLIP_MATRIX+2(buffer)
+        nop                                         | lq.xyzw clipOrigin, CLIP_MATRIX+3(buffer)
+        nop                                         | iaddiu wanted, vi0, FLAG_TWO_SIDED
+        nop                                         | iand flags, wanted, flags
+        nop                                         | lq.xyzw shading, SHADING(buffer)
+        nop                                         | ibne flags, vi0, cullingReady
+
+        ; shownSign is the sign flag of a triangle that faces the camera, which is not culled. The other
+        ; one is 2; -1 is neither.
+.reg shownSign,           vi6
+        nop                                         | iaddi shownSign, vi0, -1
+        nop                                         | iaddi shownSign, vi0, 0
+
+cullingReady:
+.reg fog,                 vf3
+.reg screenScale,         vf10
+.reg offsetA,             vf11
+.reg scaleColors,         vi13
+        nop                                         | lq.xyzw fog, FOG(buffer)
+        nop                                         | lq.xyzw screenScale, SCREEN_SCALE(vi0)
+        subw.x vf0, shading, vf0.w                  | lq.xyzw offsetA, SCREEN_OFFSET(vi0)    ; below 1: the colors need it too
+        nop                                         | iadd vertexFirst, buffer, vertexFirst
+        nop                                         | iadd vertexEnd, buffer, vertexEnd
+        nop                                         | iadd vertex, vi0, vertexFirst
+        nop                                         | fsand scaleColors, STATUS_SIGN
+        nop                                         | fcset 0x0
+        nop                                         | isw.x count, TEXTURE-1(vertex)
+        mulx.w offsetA, vf0, fog.x                  | nop
+        muly.w screenScale, vf0, fog.y              | nop
+.reg offsetB,             vf12
+.reg offsetC,             vf13
+.reg offsetD,             vf14
+.reg marks,               vf4
+.reg guardScale,          vf31
+        nop                                         | move.xyzw offsetB, offsetA
+        nop                                         | move.xyzw offsetC, offsetA
+        nop                                         | move.xyzw offsetD, offsetA
+        nop                                         | loi W_NO_TRIANGLE
+        addi.x marks, vf0, I                        | loi W_NEEDS_CLIPPING
+        addi.y marks, vf0, I                        | loi W_FACES_AWAY
+        addi.z marks, vf0, I                        | nop
+        maxw.zw guardScale, vf0, vf0.w              | ibeq guarded, vi0, guardReady
+        sub.xy guardScale, vf0, vf0                 | loi GUARD_BAND_X
+        addi.x guardScale, vf0, I                   | loi GUARD_BAND_Y
+        addi.y guardScale, vf0, I                   | nop
+
+guardReady:
+        ; Fog: min(w, FOG.z) / w is 1 up to where it starts and falls from there. The limit leaves x, y
+        ; and z alone.
+.reg texture,             vf25
+.reg limit,               vf5
+        addw.z texture, vf0, vf0.w                  | nop
+        addz.w limit, vf0, fog.z                    | loi FLOAT_MAX
+        addi.xyz limit, vf0, I                      | nop
+.reg pointA,              vf15
+.reg pointB,              vf16
+.reg pointC,              vf17
+.reg pointD,              vf18
+.reg clipA,               vf19
+.reg clipB,               vf20
+.reg clipC,               vf21
+.reg clipD,               vf22
+.reg textureOut,          vf26
+.reg screen,              vf27
+.reg edgeOdd,             vf23
+.reg edgeEven,            vf24
+        nop                                         | lq.xyzw pointA, POSITION(vertex)
+        mulax.xyzw ACC, clipX, pointA.x             | nop
+        madday.xyzw ACC, clipY, pointA.y            | move.w offsetA, pointA
+        maddaz.xyzw ACC, clipZ, pointA.z            | nop
+        maddw.xyzw clipA, clipOrigin, vf0.w         | nop
+        mini.xyzw pointA, clipA, limit              | div Q, vf0.w, clipA.w
+        nop                                         | lq.xyzw pointB, NEXT+POSITION(vertex)
+        nop                                         | lq.xy texture, TEXTURE(vertex)
+        mulax.xyzw ACC, clipX, pointB.x             | nop
+        madday.xyzw ACC, clipY, pointB.y            | move.w offsetB, pointB
+        maddaz.xyzw ACC, clipZ, pointB.z            | nop
+        maddw.xyzw clipB, clipOrigin, vf0.w         | nop
+        mulq.xyzw pointA, pointA, Q                 | move.w textureOut, clipA
+        itof12.xy texture, texture                  | nop
+        clipw.xyz clipA, clipA                      | nop
+        mini.xyzw pointB, clipB, limit              | div Q, vf0.w, clipB.w
+        nop                                         | nop
+        mulq.xyz textureOut, texture, Q             | nop
+        addax.xyzw ACC, offsetA, vf0.x              | lq.xyzw pointC, 2*NEXT+POSITION(vertex)
+        madd.xyzw screen, screenScale, pointA       | nop
+        nop                                         | lq.xy texture, NEXT+TEXTURE(vertex)
+        nop                                         | sq.xyzw textureOut, TEXTURE(vertex)
+        mulax.xyzw ACC, clipX, pointC.x             | nop
+        madday.xyzw ACC, clipY, pointC.y            | move.w offsetC, pointC
+        maddaz.xyzw ACC, clipZ, pointC.z            | nop
+        maddw.xyzw clipC, clipOrigin, vf0.w         | nop
+        mulq.xyzw pointB, pointB, Q                 | move.w textureOut, clipB
+        itof12.xy texture, texture                  | nop
+        clipw.xyz clipB, clipB                      | iaddi vertex, vertex, NEXT
+        mini.xyzw pointC, clipC, limit              | div Q, vf0.w, clipC.w
+        sub.xyzw edgeOdd, pointB, pointA            | ibeq vertex, vertexEnd, transformDone
+        mulq.xyz textureOut, texture, Q             | sq.xyzw screen, POSITION-NEXT(vertex)
+        addax.xyzw ACC, offsetB, vf0.x              | lq.xyzw pointD, 2*NEXT+POSITION(vertex)
+        madd.xyzw screen, screenScale, pointB       | nop
+        nop                                         | lq.xy texture, NEXT+TEXTURE(vertex)
+        nop                                         | sq.xyzw textureOut, TEXTURE(vertex)
+        mulax.xyzw ACC, clipX, pointD.x             | nop
+        madday.xyzw ACC, clipY, pointD.y            | move.w offsetD, pointD
+        maddaz.xyzw ACC, clipZ, pointD.z            | nop
+        maddw.xyzw clipD, clipOrigin, vf0.w         | nop
+        mulq.xyzw pointC, pointC, Q                 | move.w textureOut, clipC
+        itof12.xy texture, texture                  | nop
+        clipw.xyz clipC, clipC                      | iaddi vertex, vertex, NEXT
+        mini.xyzw pointD, clipD, limit              | div Q, vf0.w, clipD.w
+        sub.xyzw edgeEven, pointC, pointB           | ibeq vertex, vertexEnd, transformDone
+        mulq.xyz textureOut, texture, Q             | sq.xyzw screen, POSITION-NEXT(vertex)
+
+continueTransform:
+        ; Triangle A, B, C. The edges take turns in the product, so its sign changes with every triangle,
+        ; as a strip's winding does.
+.reg oldest,              vf1
+.reg outside,             vi1
+.reg facing,              vi2
+.reg word,                vi12
+.reg checkReturn,         vi14
+.reg guarded0,            vf28
+.reg guarded1,            vf29
+.reg guarded2,            vf30
+        addax.xyzw ACC, offsetC, vf0.x              | lq.xyzw pointA, 2*NEXT+POSITION(vertex)
+        madd.xyzw screen, screenScale, pointC       | move.xyzw oldest, clipA
+        mulay.x ACC, edgeOdd, edgeEven.y            | lq.xy texture, NEXT+TEXTURE(vertex)
+        msuby.x vf0, edgeEven, edgeOdd.y            | sq.xyzw textureOut, TEXTURE(vertex)
+        mulax.xyzw ACC, clipX, pointA.x             | fcand CLIP_ANY_OF_3
+        madday.xyzw ACC, clipY, pointA.y            | move.w offsetA, pointA
+        maddaz.xyzw ACC, clipZ, pointA.z            | ibeq outside, vi0, triangleReadyABC
+        maddw.xyzw clipA, clipOrigin, vf0.w         | fsand facing, STATUS_SIGN
+        mul.xyzw guarded0, oldest, guardScale       | mtir word, screen.w
+        mul.xyzw guarded1, clipB, guardScale        | bal checkReturn, checkTriangle
+        mul.xyzw guarded2, clipC, guardScale        | fcor ALL_PAST_FAR
+        clipw.xyz clipB, clipB                      | nop
+        clipw.xyz clipC, clipC                      | nop
+
+triangleReadyABC:
+        mulq.xyzw pointD, pointD, Q                 | move.w textureOut, clipD
+        itof12.xy texture, texture                  | ibne facing, shownSign, cullingDoneABC
+        clipw.xyz clipD, clipD                      | iaddi vertex, vertex, NEXT
+        addz.w screen, screen, marks.z              | nop
+
+cullingDoneABC:
+        mini.xyzw pointA, clipA, limit              | div Q, vf0.w, clipA.w
+        sub.xyzw edgeOdd, pointD, pointC            | ibeq vertex, vertexEnd, transformDone
+        mulq.xyz textureOut, texture, Q             | sq.xyzw screen, POSITION-NEXT(vertex)
+
+        ; Triangle B, C, D.
+        addax.xyzw ACC, offsetD, vf0.x              | lq.xyzw pointB, 2*NEXT+POSITION(vertex)
+        madd.xyzw screen, screenScale, pointD       | move.xyzw oldest, clipB
+        mulay.x ACC, edgeOdd, edgeEven.y            | lq.xy texture, NEXT+TEXTURE(vertex)
+        msuby.x vf0, edgeEven, edgeOdd.y            | sq.xyzw textureOut, TEXTURE(vertex)
+        mulax.xyzw ACC, clipX, pointB.x             | fcand CLIP_ANY_OF_3
+        madday.xyzw ACC, clipY, pointB.y            | move.w offsetB, pointB
+        maddaz.xyzw ACC, clipZ, pointB.z            | ibeq outside, vi0, triangleReadyBCD
+        maddw.xyzw clipB, clipOrigin, vf0.w         | fsand facing, STATUS_SIGN
+        mul.xyzw guarded0, oldest, guardScale       | mtir word, screen.w
+        mul.xyzw guarded1, clipC, guardScale        | bal checkReturn, checkTriangle
+        mul.xyzw guarded2, clipD, guardScale        | fcor ALL_PAST_FAR
+        clipw.xyz clipC, clipC                      | nop
+        clipw.xyz clipD, clipD                      | nop
+
+triangleReadyBCD:
+        mulq.xyzw pointA, pointA, Q                 | move.w textureOut, clipA
+        itof12.xy texture, texture                  | ibne facing, shownSign, cullingDoneBCD
+        clipw.xyz clipA, clipA                      | iaddi vertex, vertex, NEXT
+        addz.w screen, screen, marks.z              | nop
+
+cullingDoneBCD:
+        mini.xyzw pointB, clipB, limit              | div Q, vf0.w, clipB.w
+        sub.xyzw edgeEven, pointA, pointD           | ibeq vertex, vertexEnd, transformDone
+        mulq.xyz textureOut, texture, Q             | sq.xyzw screen, POSITION-NEXT(vertex)
+
+        ; Triangle C, D, A.
+        addax.xyzw ACC, offsetA, vf0.x              | lq.xyzw pointC, 2*NEXT+POSITION(vertex)
+        madd.xyzw screen, screenScale, pointA       | move.xyzw oldest, clipC
+        mulay.x ACC, edgeOdd, edgeEven.y            | lq.xy texture, NEXT+TEXTURE(vertex)
+        msuby.x vf0, edgeEven, edgeOdd.y            | sq.xyzw textureOut, TEXTURE(vertex)
+        mulax.xyzw ACC, clipX, pointC.x             | fcand CLIP_ANY_OF_3
+        madday.xyzw ACC, clipY, pointC.y            | move.w offsetC, pointC
+        maddaz.xyzw ACC, clipZ, pointC.z            | ibeq outside, vi0, triangleReadyCDA
+        maddw.xyzw clipC, clipOrigin, vf0.w         | fsand facing, STATUS_SIGN
+        mul.xyzw guarded0, oldest, guardScale       | mtir word, screen.w
+        mul.xyzw guarded1, clipD, guardScale        | bal checkReturn, checkTriangle
+        mul.xyzw guarded2, clipA, guardScale        | fcor ALL_PAST_FAR
+        clipw.xyz clipD, clipD                      | nop
+        clipw.xyz clipA, clipA                      | nop
+
+triangleReadyCDA:
+        mulq.xyzw pointB, pointB, Q                 | move.w textureOut, clipB
+        itof12.xy texture, texture                  | ibne facing, shownSign, cullingDoneCDA
+        clipw.xyz clipB, clipB                      | iaddi vertex, vertex, NEXT
+        addz.w screen, screen, marks.z              | nop
+
+cullingDoneCDA:
+        mini.xyzw pointC, clipC, limit              | div Q, vf0.w, clipC.w
+        sub.xyzw edgeOdd, pointB, pointA            | ibeq vertex, vertexEnd, transformDone
+        mulq.xyz textureOut, texture, Q             | sq.xyzw screen, POSITION-NEXT(vertex)
+
+        ; Triangle D, A, B.
+        addax.xyzw ACC, offsetB, vf0.x              | lq.xyzw pointD, 2*NEXT+POSITION(vertex)
+        madd.xyzw screen, screenScale, pointB       | move.xyzw oldest, clipD
+        mulay.x ACC, edgeOdd, edgeEven.y            | lq.xy texture, NEXT+TEXTURE(vertex)
+        msuby.x vf0, edgeEven, edgeOdd.y            | sq.xyzw textureOut, TEXTURE(vertex)
+        mulax.xyzw ACC, clipX, pointD.x             | fcand CLIP_ANY_OF_3
+        madday.xyzw ACC, clipY, pointD.y            | move.w offsetD, pointD
+        maddaz.xyzw ACC, clipZ, pointD.z            | ibeq outside, vi0, triangleReadyDAB
+        maddw.xyzw clipD, clipOrigin, vf0.w         | fsand facing, STATUS_SIGN
+        mul.xyzw guarded0, oldest, guardScale       | mtir word, screen.w
+        mul.xyzw guarded1, clipA, guardScale        | bal checkReturn, checkTriangle
+        mul.xyzw guarded2, clipB, guardScale        | fcor ALL_PAST_FAR
+        clipw.xyz clipA, clipA                      | nop
+        clipw.xyz clipB, clipB                      | nop
+
+triangleReadyDAB:
+        mulq.xyzw pointC, pointC, Q                 | move.w textureOut, clipC
+        itof12.xy texture, texture                  | ibne facing, shownSign, cullingDoneDAB
+        clipw.xyz clipC, clipC                      | iaddi vertex, vertex, NEXT
+        addz.w screen, screen, marks.z              | nop
+
+cullingDoneDAB:
+        mini.xyzw pointD, clipD, limit              | div Q, vf0.w, clipD.w
+        sub.xyzw edgeEven, pointC, pointB           | ibne vertex, vertexEnd, continueTransform
+        mulq.xyz textureOut, texture, Q             | sq.xyzw screen, POSITION-NEXT(vertex)
+
+transformDone:
+        ; A glob that fades: its alpha, and its second color, times SHADING.x.
+.reg shading,             vf28
+        nop                                         | ibeq scaleColors, vi0, fadeDone
+        nop                                         | lq.xyzw shading, SHADING(buffer)
+.reg alpha,               vf29
+.reg second,              vf30
+        nop                                         | iadd vertex, vertexFirst, vi0
+
+fadeLoop:
+        nop                                         | lq.w alpha, COLOR(vertex)
+        nop                                         | lq.xyz second, SECOND_COLOR(vertex)
+        itof0.w alpha, alpha                        | nop
+        itof0.xyz second, second                    | nop
+        mulx.w alpha, alpha, shading.x              | iaddi vertex, vertex, NEXT
+        mulx.xyz second, second, shading.x          | nop
+        ftoi0.w alpha, alpha                        | nop
+        ftoi0.xyz second, second                    | nop
+        nop                                         | sq.w alpha, COLOR-NEXT(vertex)
+        nop                                         | ibne vertex, vertexEnd, fadeLoop
+        nop                                         | sq.xyz second, SECOND_COLOR-NEXT(vertex)
+
+fadeDone:
+        nop                                         | jr vi15
+        nop                                         | nop
+
+; ---------------------------------------------------------------------------------------------
+; checkTriangle (returns through vi14): what to do with a triangle that is not all in view. Past
+; one plane with all three vertices: nothing to draw. Within the guard band: the GS clips it.
+; Otherwise it is left to clipStrip, and BATCH.z is set. The planes other than the far one are
+; those of the guard band.
+; ---------------------------------------------------------------------------------------------
+checkTriangle:
+        clipw.xyz shading, shading                  | ibltz word, triangleAlreadyHidden
+        clipw.xyz alpha, alpha                      | nop
+        clipw.xyz second, second                    | ibne outside, vi0, markNoTriangle
+        nop                                         | fcor ALL_PAST_NEAR
+        nop                                         | nop
+        nop                                         | ibne outside, vi0, markNoTriangle
+        nop                                         | fcor ALL_PAST_BOTTOM
+        nop                                         | nop
+        nop                                         | ibne outside, vi0, markNoTriangle
+        nop                                         | fcor ALL_PAST_TOP
+        nop                                         | nop
+        nop                                         | ibne outside, vi0, markNoTriangle
+        nop                                         | fcor ALL_PAST_LEFT
+        nop                                         | nop
+        nop                                         | ibne outside, vi0, markNoTriangle
+        nop                                         | fcor ALL_PAST_RIGHT
+        nop                                         | nop
+        nop                                         | ibne outside, vi0, markNoTriangle
+.reg one,                 vi1
+        nop                                         | iaddi one, vi0, 1
+        addy.w screen, screen, marks.y              | jr checkReturn
+        nop                                         | isw.z one, BATCH(buffer)
+
+markNoTriangle:
+        addx.w screen, screen, marks.x              | jr checkReturn
+        nop                                         | nop
+
+triangleAlreadyHidden:
+        nop                                         | jr checkReturn
+        nop                                         | nop
+
+; ---------------------------------------------------------------------------------------------
+; animateTexture: [animation] (SAA) says how far back from the last frame the current one is, z,
+; and how far the texture has moved, x and y. The frame's texture is copied over the last one's
+; in each part of the shader, and the vertices' coordinates move. The coordinates are 4.12 fixed
+; point.
+; ---------------------------------------------------------------------------------------------
+animateTexture:
+.reg animation,           vi5
+.reg vertex,              vi6
+.reg vertexEnd,           vi7
+.reg frames,              vi8
+.reg framesBack,          vi9
+.reg parts,               vf3
+        nop                                         | iadd animation, animation, buffer
+        sub.w parts, vf0, vf0                       | ilw.z framesBack, 0(animation)
+        nop                                         | nop
+        nop                                         | nop
+        nop                                         | nop
+        nop                                         | ibeq framesBack, vi0, partsAnimated
+        nop                                         | nop
+
+animatePart:
+.reg part,                vi1
+.reg last,                vi11
+.reg current,             vi10
+.reg register,            vf1
+        nop                                         | mtir part, parts.x
+        nop                                         | mr32.xyzw parts, parts
+        nop                                         | iadd last, part, buffer
+        nop                                         | ibeq part, vi0, partsAnimated
+        nop                                         | iadd last, last, frames
+        nop                                         | isub current, last, framesBack
+        nop                                         | lq.xyzw register, PART_PACKET(current)
+        nop                                         | b animatePart
+        nop                                         | sq.xyzw register, PART_PACKET(last)
+
+partsAnimated:
+.reg moveX,               vi9
+.reg moveY,               vi10
+.reg move,                vf5
+.reg moved,               vi1
+        nop                                         | ilw.x moveX, 0(animation)
+        nop                                         | ilw.y moveY, 0(animation)
+        nop                                         | lq.xy move, 0(animation)
+        nop                                         | iadd vertex, vertex, buffer
+        nop                                         | iadd vertexEnd, vertexEnd, buffer
+        nop                                         | ior moved, moveX, moveY
+        nop                                         | nop
+        itof12.xy move, move                        | ibeq moved, vi0, textureMoved
+        nop                                         | nop
+
+moveTextureLoop:
+.reg coordinates,         vf4
+        nop                                         | lq.xy coordinates, TEXTURE(vertex)
+        itof12.xy coordinates, coordinates          | nop
+        add.xy coordinates, coordinates, move       | iaddi vertex, vertex, NEXT
+        ftoi12.xy coordinates, coordinates          | nop
+        nop                                         | ibne vertex, vertexEnd, moveTextureLoop
+        nop                                         | sq.xy coordinates, TEXTURE-NEXT(vertex)
+
+textureMoved:
+        nop                                         | jr vi15
+        nop                                         | nop
+
+; ---------------------------------------------------------------------------------------------
+; displaceVertices: a warp (WR) moves the vertices, and their texture coordinates. For each of its
+; layers, FLAGS.w has a matrix for either or both, and [weights] a vector for each vertex:
+; matrix * vector is added.
+; ---------------------------------------------------------------------------------------------
+displaceVertices:
+.reg vertexFirst,         vi5
+.reg vertexEnd,           vi6
+.reg weights,             vi7
+.reg layers,              vi8
+.reg matrices,            vi13
+.reg mask,                vi1
+.reg positions,           vi9
+.reg textures,            vi10
+        nop                                         | ilw.w matrices, FLAGS(buffer)
+        nop                                         | ilw.z layers, FLAGS(buffer)
+        nop                                         | iadd vertexFirst, buffer, vertexFirst
+        nop                                         | iadd vertexEnd, buffer, vertexEnd
+        nop                                         | iadd weights, buffer, weights
+        nop                                         | iadd matrices, buffer, matrices
+        nop                                         | iaddiu mask, vi0, DISPLACE_POSITIONS
+        nop                                         | iand positions, mask, layers
+        nop                                         | iaddiu mask, vi0, DISPLACE_TEXTURE
+        nop                                         | iand textures, mask, layers
+        nop                                         | iaddiu mask, vi0, DISPLACE_COUNT
+        nop                                         | iand layers, mask, layers
+        nop                                         | iaddi layers, layers, -1
+
+displaceLayer:
+.reg weight,              vi12
+.reg vertex,              vi11
+.reg vector,              vf7
+.reg rowX,                vf3
+.reg rowY,                vf4
+.reg rowZ,                vf5
+.reg rowOrigin,           vf6
+        nop                                         | ibeq vi0, positions, displaceTexture
+        nop                                         | iaddiu weight, weights, 0
+        nop                                         | iaddiu vertex, vertexFirst, 0
+        nop                                         | lqi.xyzw vector, (weight++)
+        nop                                         | lqi.xyzw rowX, (matrices++)
+        nop                                         | lqi.xyzw rowY, (matrices++)
+        nop                                         | lqi.xyzw rowZ, (matrices++)
+        nop                                         | lqi.xyzw rowOrigin, (matrices++)
+
+displacePositionLoop:
+.reg position,            vf8
+.reg displacement,        vf9
+        mulax.xyzw ACC, rowX, vector.x              | lq.xyz position, POSITION(vertex)
+        madday.xyzw ACC, rowY, vector.y             | iaddiu vertex, vertex, NEXT
+        maddaz.xyzw ACC, rowZ, vector.z             | nop
+        maddw.xyzw displacement, rowOrigin, vector.w | nop
+        add.xyz position, position, displacement    | lqi.xyzw vector, (weight++)
+        nop                                         | ibne vertex, vertexEnd, displacePositionLoop
+        nop                                         | sq.xyz position, POSITION-NEXT(vertex)
+
+displaceTexture:
+        nop                                         | ibeq vi0, textures, displaceLayerDone
+        nop                                         | iaddiu weight, weights, 0
+        nop                                         | iaddiu vertex, vertexFirst, 0
+        nop                                         | lqi.xyzw vector, (weight++)
+        nop                                         | lqi.xyzw rowX, (matrices++)
+        nop                                         | lqi.xyzw rowY, (matrices++)
+        nop                                         | lqi.xyzw rowZ, (matrices++)
+        nop                                         | lqi.xyzw rowOrigin, (matrices++)
+
+displaceTextureLoop:
+.reg coordinates,         vf10
+.reg textureMove,         vf11
+        mulax.xyzw ACC, rowX, vector.x              | lq.xy coordinates, TEXTURE(vertex)
+        madday.xyzw ACC, rowY, vector.y             | iaddiu vertex, vertex, NEXT
+        maddaz.xyzw ACC, rowZ, vector.z             | nop
+        maddw.xyzw textureMove, rowOrigin, vector.w | nop
+        itof12.xy coordinates, coordinates          | lqi.xyzw vector, (weight++)
+        add.xy coordinates, coordinates, textureMove | nop
+        ftoi12.xy coordinates, coordinates          | nop
+        nop                                         | ibne vertex, vertexEnd, displaceTextureLoop
+        nop                                         | sq.xyz coordinates, TEXTURE-NEXT(vertex) ; z is not computed: it spoils the link
+
+displaceLayerDone:
+        nop                                         | iaddi weights, weight, -1
+        nop                                         | ibgtz layers, displaceLayer
+        nop                                         | iaddi layers, layers, -1
+        nop                                         | jr vi15
+        nop                                         | nop
+
+; ---------------------------------------------------------------------------------------------
+; flipCulling: hides the triangles that were shown and shows the ones culling hid. The marks of
+; the others stay, with W_FACES_AWAY flipped.
+; ---------------------------------------------------------------------------------------------
+flipCulling:
+.reg vertex,              vi5
+.reg awayBit,             vi7
+        nop                                         | iadd vertex, buffer, vertex
+        nop                                         | iadd vertexEnd, buffer, vertexEnd
+        nop                                         | loi W_FACES_AWAY
+        nop                                         | iaddiu awayBit, vi0, W_FACES_AWAY
+
+flipLoop:
+.reg word,                vi1
+.reg position,            vf3
+.reg flipped,             vf4
+        ; ADC is at 0x8000, so half of it carried up with W_NO_TRIANGLE shows in bit 14.
+        nop                                         | ilw.w word, POSITION(vertex)
+        nop                                         | lq.w position, POSITION(vertex)
+        nop                                         | iaddiu word, word, W_NO_TRIANGLE
+        addi.w flipped, position, I                 | iand word, word, awayBit
+        nop                                         | nop
+        nop                                         | ibeq word, vi0, flipReady
+        nop                                         | nop
+        subi.w flipped, position, I                 | nop
+
+flipReady:
+        nop                                         | iaddi vertex, vertex, NEXT
+        nop                                         | nop
+        nop                                         | ibne vertex, vertexEnd, flipLoop
+        nop                                         | sq.w flipped, POSITION-NEXT(vertex)
+        nop                                         | jr vi15
+        nop                                         | nop
+
+; ---------------------------------------------------------------------------------------------
+; lightVertices: the two colors of the vertices of a chain, from their source vertices.
+;
+; The lights' sum, over 1, is cut there. `rest` is what w, which the lights sum like a color, leaves
+; of 1 less the brightest channel. Then
+;   color        = (light + AMBIENT * rest) * the source's brightness, alpha the source's
+;   second color = the source's color * light.w * alpha / (64.5 - 63.5 * rest)
+; `lightAdded` (12 bits of fraction) and AMBIENT.w raise w. Three source vertices are in
+; flight.
+; ---------------------------------------------------------------------------------------------
+lightVertices:
+.reg source,              vi5
+.reg result,              vi6
+.reg lightAdded,          vi7
+.reg one,                 vf31
+.reg added,               vf1
+.reg directionsX,         vf3
+.reg directionsY,         vf4
+.reg directionsZ,         vf5
+.reg slope0,              vf6
+.reg slope1,              vf7
+.reg slope2,              vf8
+.reg slope3,              vf9
+.reg base,                vf10
+.reg ambient,             vf11
+.reg limits,              vf12
+.reg ceiling,             vf15
+        add.w one, vf0, vf0                         | iadd result, buffer, result
+        nop                                         | iadd source, buffer, source
+        nop                                         | ibeq result, buffer, lightDone
+        nop                                         | mfir.x added, lightAdded
+        addw.xyz one, vf0, one.w                    | lq.xyzw directionsX, LIGHT_DIRECTIONS(buffer)
+        nop                                         | lq.xyzw directionsY, LIGHT_DIRECTIONS+1(buffer)
+        nop                                         | lq.xyzw directionsZ, LIGHT_DIRECTIONS+2(buffer)
+        nop                                         | lq.xyzw slope0, LIGHT_SLOPES(buffer)
+        max.xyzw ceiling, one, one                  | lq.xyzw slope1, LIGHT_SLOPES+1(buffer)
+        nop                                         | lq.xyzw slope2, LIGHT_SLOPES+2(buffer)
+        nop                                         | lq.xyzw slope3, LIGHT_SLOPES+3(buffer)
+        itof12.x added, added                       | lq.xyzw ambient, AMBIENT(vi0)
+        nop                                         | lq.xyzw base, LIGHT_BASE(buffer)
+        nop                                         | lq.xyzw limits, LIGHT_LIMITS(buffer)
+.reg secondStart,         vf13
+.reg secondSlope,         vf14
+        nop                                         | loi SECOND_COLOR_START
+        addi.w secondStart, one, I                  | loi SECOND_COLOR_SLOPE
+        maxi.w secondSlope, vf0, I                  | nop
+        addx.w base, base, added.x                  | nop
+.reg links,               vf16
+.reg normal,              vf17
+.reg lastNormal,          vf18
+.reg olderNormal,         vf19
+.reg cosines,             vf20
+.reg squares,             vf21
+.reg amounts,             vf22
+.reg sum,                 vf23
+.reg light,               vf24
+.reg brightest,           vf25
+        add.w base, base, ambient                   | lq.xyzw links, TEXTURE(result)
+        nop                                         | lq.xyzw normal, COLOR(source)
+        itof0.xyzw normal, normal                   | nop
+        mulax.xyzw ACC, directionsX, normal.x       | nop
+        madday.xyzw ACC, directionsY, normal.y      | nop
+        maddz.xyzw cosines, directionsZ, normal.z   | nop
+        mul.xyzw squares, cosines, cosines          | nop
+        addax.xyzw ACC, cosines, vf0.x              | nop
+        madd.xyzw amounts, cosines, squares         | nop
+        mini.xyzw amounts, amounts, limits          | move.xyzw olderNormal, lastNormal
+        mulax.xyzw ACC, slope0, amounts.x           | move.xyzw lastNormal, normal
+        madday.xyzw ACC, slope1, amounts.y          | nop
+        maddaz.xyzw ACC, slope2, amounts.z          | nop
+        maddaw.xyzw ACC, slope3, amounts.w          | lq.xyzw normal, NEXT+COLOR(source)
+        maddw.xyzw sum, base, vf0.w                 | nop
+        itof0.xyzw normal, normal                   | nop
+        maxy.x brightest, sum, sum.y                | nop
+        mulax.xyzw ACC, directionsX, normal.x       | nop
+        madday.xyzw ACC, directionsY, normal.y      | nop
+        maddz.xyzw cosines, directionsZ, normal.z   | nop
+        maxz.x brightest, brightest, sum.z          | nop
+        mul.xyzw squares, cosines, cosines          | nop
+        subx.w ceiling, one, brightest.x            | nop
+        addax.xyzw ACC, cosines, vf0.x              | nop
+        madd.xyzw amounts, cosines, squares         | nop
+        maxx.w ceiling, ceiling, vf0.x              | nop
+        mini.xyzw amounts, amounts, limits          | move.xyzw olderNormal, lastNormal
+        mini.xyzw light, sum, ceiling               | move.xyzw lastNormal, normal
+        mulax.xyzw ACC, slope0, amounts.x           | nop
+        madday.xyzw ACC, slope1, amounts.y          | nop
+.reg sourceColor,         vf27
+.reg rest,                vf26
+.reg second,              vf28
+.reg secondColor,         vf29
+.reg color,               vf30
+        maddaz.xyzw ACC, slope2, amounts.z          | lq.xyzw sourceColor, SECOND_COLOR(source)
+        maddaw.xyzw ACC, slope3, amounts.w          | lq.xyzw normal, 2*NEXT+COLOR(source)
+        maddw.xyzw sum, base, vf0.w                 | nop
+        sub.w rest, ceiling, light                  | nop
+        itof0.xyzw sourceColor, sourceColor         | nop
+        itof0.xyzw normal, normal                   | nop
+        maxy.x brightest, sum, sum.y                | nop
+        mula.w ACC, secondStart, secondSlope        | nop
+        msub.w second, rest, secondSlope            | nop
+        mulax.xyzw ACC, directionsX, normal.x       | nop
+        madday.xyzw ACC, directionsY, normal.y      | nop
+        maddz.xyzw cosines, directionsZ, normal.z   | nop
+        maxz.x brightest, brightest, sum.z          | div Q, sourceColor.w, second.w
+        adda.xyz ACC, vf0, light                    | move.w color, sourceColor
+        maddw.xyz color, ambient, rest.w            | nop
+        mul.xyzw squares, cosines, cosines          | nop
+        subx.w ceiling, one, brightest.x            | nop
+        mulw.xyz second, sourceColor, light.w       | nop
+        addax.xyzw ACC, cosines, vf0.x              | nop
+        madd.xyzw amounts, cosines, squares         | nop
+        maxx.w ceiling, ceiling, vf0.x              | nop
+        mulq.xyz second, second, Q                  | nop
+        mulw.xyz color, color, olderNormal.w        | nop
+        mini.xyzw amounts, amounts, limits          | move.xyzw olderNormal, lastNormal
+        mini.xyzw light, sum, ceiling               | move.xyzw lastNormal, normal
+        ftoi0.xyzw secondColor, second              | nop
+        ftoi0.xyzw color, color                     | nop
+        mulax.xyzw ACC, slope0, amounts.x           | nop
+        madday.xyzw ACC, slope1, amounts.y          | nop
+        maddaz.xyzw ACC, slope2, amounts.z          | lq.xyzw sourceColor, NEXT+SECOND_COLOR(source)
+
+lightLoopVertices:
+        maddaw.xyzw ACC, slope3, amounts.w          | lq.xyzw normal, 3*NEXT+COLOR(source)
+        maddw.xyzw sum, base, vf0.w                 | iaddi source, source, NEXT
+        sub.w rest, ceiling, light                  | sq.xyzw color, COLOR(result)
+        itof0.xyzw sourceColor, sourceColor         | sq.xyzw secondColor, SECOND_COLOR(result)
+        itof0.xyzw normal, normal                   | mtir result, links.z
+        maxy.x brightest, sum, sum.y                | iadd result, buffer, result
+        mula.w ACC, secondStart, secondSlope        | lq.xyzw links, TEXTURE(result)
+        msub.w second, rest, secondSlope            | ibgez result, lightNextVertex
+        mulax.xyzw ACC, directionsX, normal.x       | nop
+
+storeSameColors:
+        nop                                         | sq.xyzw color, COLOR(result)
+        nop                                         | sq.xyzw secondColor, SECOND_COLOR(result)
+        nop                                         | mtir result, links.z
+        nop                                         | iadd result, buffer, result
+        nop                                         | lq.xyzw links, TEXTURE(result)
+        nop                                         | ibltz result, storeSameColors
+        nop                                         | nop
+
+lightNextVertex:
+        madday.xyzw ACC, directionsY, normal.y      | ibeq result, buffer, lightDone
+        maddz.xyzw cosines, directionsZ, normal.z   | nop
+        maxz.x brightest, brightest, sum.z          | div Q, sourceColor.w, second.w
+        adda.xyz ACC, vf0, light                    | move.w color, sourceColor
+        maddw.xyz color, ambient, rest.w            | nop
+        mul.xyzw squares, cosines, cosines          | nop
+        subx.w ceiling, one, brightest.x            | nop
+        mulw.xyz second, sourceColor, light.w       | nop
+        addax.xyzw ACC, cosines, vf0.x              | nop
+        madd.xyzw amounts, cosines, squares         | nop
+        maxx.w ceiling, ceiling, vf0.x              | nop
+        mulq.xyz second, second, Q                  | nop
+        mulw.xyz color, color, olderNormal.w        | nop
+        mini.xyzw amounts, amounts, limits          | move.xyzw olderNormal, lastNormal
+        mini.xyzw light, sum, ceiling               | move.xyzw lastNormal, normal
+        ftoi0.xyzw secondColor, second              | nop
+        ftoi0.xyzw color, color                     | nop
+        mulax.xyzw ACC, slope0, amounts.x           | nop
+        madday.xyzw ACC, slope1, amounts.y          | b lightLoopVertices
+        maddaz.xyzw ACC, slope2, amounts.z          | lq.xyzw sourceColor, NEXT+SECOND_COLOR(source)
+
+lightDone:
+        nop                                         | jr vi15
+        nop                                         | nop
+
+; ---------------------------------------------------------------------------------------------
+; fadeVertices: a shader that fades with the angle it is seen at. The factor is a + b*d + c*d^2
+; between two limits, d the cosine between the normal and the line to the camera.
+; [fade]: x, y, z = a, b, c; then x, y the limits, z where to look from (0 along the camera's
+; direction, 1 from the camera to a point, 2 from the camera to each vertex), w the glob is lit;
+; then the point. A lit glob's source colors take the factor, once: lightVertices comes after.
+; Otherwise the alpha of every vertex of the chain does.
+; ---------------------------------------------------------------------------------------------
+fadeVertices:
+.reg normals,             vi6
+.reg fade,                vi7
+.reg isLit,               vi8
+.reg view,                vi9
+.reg curve,               vf3
+.reg limits,              vf4
+.reg normalStep,          vi10
+        nop                                         | mr32.xyzw returnStack, returnStack
+        nop                                         | mfir.x returnStack, vi15
+        nop                                         | ibeq vertex, vi0, fadeVerticesDone
+        nop                                         | iadd vertex, buffer, vertex
+        nop                                         | iadd normals, buffer, normals
+        nop                                         | iadd fade, buffer, fade
+        nop                                         | ilw.w isLit, 1(fade)
+        nop                                         | ilw.z view, 1(fade)
+        nop                                         | lq.xyzw curve, 0(fade)
+        nop                                         | lq.xyzw limits, 1(fade)
+        nop                                         | ibne isLit, vi0, normalStepReady
+        nop                                         | iaddiu normalStep, vi0, NEXT
+        nop                                         | iaddiu normalStep, vi0, 1
+
+normalStepReady:
+.reg fromVertex,          vi11
+.reg camera,              vf12
+.reg globOrigin,          vf13
+        nop                                         | bal vi15, invertAxes
+        nop                                         | iaddiu matrix, buffer, 0
+        nop                                         | ibeq view, vi0, viewAlongCamera
+        nop                                         | iaddiu fromVertex, vi0, FADE_FROM_VERTEX
+        nop                                         | lq.xyz camera, CAMERA_POSITION(vi0)
+        nop                                         | lq.xyz globOrigin, MODEL_MATRIX+3(buffer)
+        sub.xyz camera, camera, globOrigin          | nop
+        mulax.xyz ACC, secondColor, camera.x        | nop
+        madday.xyz ACC, color, camera.y             | nop
+        maddz.xyz camera, one, camera.z             | nop
+        nop                                         | ibeq view, fromVertex, fadeLoopVertices
+        nop                                         | nop
+.reg point,               vf14
+.reg toCamera,            vf5
+        nop                                         | lq.xyzw point, 2(fade)
+        sub.xyz toCamera, camera, point             | nop
+        nop                                         | b normalizeView
+        nop                                         | nop
+
+viewAlongCamera:
+        nop                                         | lq.xyzw toCamera, CAMERA_DIRECTION(vi0)
+        sub.xyz toCamera, vf0, toCamera             | nop
+        mulax.xyz ACC, secondColor, toCamera.x      | nop
+        madday.xyz ACC, color, toCamera.y           | nop
+        maddz.xyz toCamera, one, toCamera.z         | nop
+
+normalizeView:
+.reg scalar,              vf7
+        nop                                         | erleng.xyz P, toCamera
+        nop                                         | waitp
+        nop                                         | mfp.w scalar, P
+        mulw.xyz toCamera, toCamera, scalar.w       | nop
+
+fadeLoopVertices:
+.reg normal,              vf6
+.reg position,            vf15
+        nop                                         | lq.xyzw normal, 0(normals)
+        itof0.xyzw normal, normal                   | nop
+        nop                                         | ibne view, fromVertex, viewReady
+        nop                                         | nop
+        nop                                         | lq.xyzw position, POSITION(vertex)
+        sub.xyz toCamera, camera, position          | nop
+        nop                                         | erleng.xyz P, toCamera
+        nop                                         | waitp
+        nop                                         | mfp.w scalar, P
+        mulw.xyz toCamera, toCamera, scalar.w       | nop
+
+viewReady:
+.reg cosine,              vf8
+.reg square,              vf9
+.reg factor,              vf7
+        mul.xyz cosine, toCamera, normal            | nop
+        addy.x cosine, cosine, cosine.y             | nop
+        addz.x cosine, cosine, cosine.z             | nop
+        mul.x square, cosine, cosine                | nop
+        adda.x ACC, vf0, curve                      | nop
+        madday.x ACC, cosine, curve.y               | nop
+        maddz.x factor, square, curve.z             | nop
+        maxx.x factor, factor, limits.x             | nop
+        miniy.x factor, factor, limits.y            | nop
+.reg alpha,               vf10
+        nop                                         | ibeq isLit, vi0, fadeSameVertices
+        nop                                         | lq.w alpha, 1(normals)
+        itof0.w alpha, alpha                        | nop
+        mulx.w alpha, alpha, factor.x               | loi 0.5
+        addi.w alpha, alpha, I                      | nop
+        ftoi0.w alpha, alpha                        | nop
+        nop                                         | sq.w alpha, 1(normals)
+
+fadeSameVertices:
+        nop                                         | ibne isLit, vi0, fadeVertexDone
+        nop                                         | lq.w alpha, COLOR(vertex)
+        itof0.w alpha, alpha                        | nop
+        mulx.w alpha, alpha, factor.x               | loi 0.5
+        addi.w alpha, alpha, I                      | nop
+        ftoi0.w alpha, alpha                        | nop
+        nop                                         | sq.w alpha, COLOR(vertex)
+
+fadeVertexDone:
+.reg links,               vf11
+        nop                                         | lq.xyzw links, TEXTURE(vertex)
+        nop                                         | mtir vertex, links.z
+        nop                                         | iadd vertex, buffer, vertex
+        nop                                         | nop
+        nop                                         | ibltz vertex, fadeSameVertices
+        nop                                         | nop
+        nop                                         | ibeq vertex, buffer, fadeVerticesDone
+        nop                                         | nop
+        nop                                         | iadd normals, normals, normalStep
+        nop                                         | nop
+        nop                                         | b fadeLoopVertices
+        nop                                         | nop
+
+fadeVerticesDone:
+        nop                                         | mtir vi15, returnStack.x
+        nop                                         | mr32.xyzw returnStack, returnStack
+        nop                                         | mr32.xyzw returnStack, returnStack
+        nop                                         | jr vi15
+        nop                                         | mr32.xyzw returnStack, returnStack
+
+; ---------------------------------------------------------------------------------------------
+; skinPositions: position = the sum of (bone i * position) * weight i, four bones, for the
+; vertices of a chain. A weight is a byte, 255 for 1.
+; ---------------------------------------------------------------------------------------------
+skinPositions:
+.reg weightsNext,         vi7
+.reg boneAddresses,       vf20
+.reg bone,                vi9
+.reg bone0X,              vf3
+.reg bone0Y,              vf4
+.reg bone0Z,              vf5
+.reg bone0Origin,         vf6
+.reg bone1X,              vf7
+.reg bone1Y,              vf8
+.reg bone1Z,              vf9
+.reg bone1Origin,         vf10
+.reg bone2X,              vf11
+.reg bone2Y,              vf12
+.reg bone2Z,              vf13
+.reg bone2Origin,         vf14
+.reg bone3X,              vf15
+.reg bone3Y,              vf16
+.reg bone3Z,              vf17
+.reg bone3Origin,         vf18
+        nop                                         | lq.xyzw boneAddresses, BONES(buffer)
+        nop                                         | iadd source, buffer, source
+        nop                                         | iadd result, buffer, result
+        nop                                         | iadd weightsNext, buffer, weightsNext
+        nop                                         | ibeq result, buffer, skinDone
+        nop                                         | mtir bone, boneAddresses.x
+        nop                                         | iadd bone, buffer, bone
+        nop                                         | lq.xyzw bone0X, 0(bone)
+        nop                                         | lq.xyzw bone0Y, 1(bone)
+        nop                                         | lq.xyzw bone0Z, 2(bone)
+        nop                                         | lq.xyzw bone0Origin, 3(bone)
+        nop                                         | mtir bone, boneAddresses.y
+        nop                                         | iadd bone, buffer, bone
+        nop                                         | lq.xyzw bone1X, 0(bone)
+        nop                                         | lq.xyzw bone1Y, 1(bone)
+        nop                                         | lq.xyzw bone1Z, 2(bone)
+        nop                                         | lq.xyzw bone1Origin, 3(bone)
+        nop                                         | mtir bone, boneAddresses.z
+        nop                                         | iadd bone, buffer, bone
+        nop                                         | lq.xyzw bone2X, 0(bone)
+        nop                                         | lq.xyzw bone2Y, 1(bone)
+        nop                                         | lq.xyzw bone2Z, 2(bone)
+        nop                                         | lq.xyzw bone2Origin, 3(bone)
+        nop                                         | mtir bone, boneAddresses.w
+        nop                                         | iadd bone, buffer, bone
+        nop                                         | lq.xyzw bone3X, 0(bone)
+        nop                                         | lq.xyzw bone3Y, 1(bone)
+        nop                                         | lq.xyzw bone3Z, 2(bone)
+        nop                                         | lq.xyzw bone3Origin, 3(bone)
+.reg position,            vf19
+.reg weights,             vf20
+.reg by0,                 vf21
+.reg by1,                 vf22
+.reg by2,                 vf23
+.reg by3,                 vf24
+.reg skinned,             vf25
+        nop                                         | lq.xyz position, POSITION(source)
+        mulax.xyz ACC, bone0X, position.x           | lqi.xyzw weights, (weightsNext++)
+        madday.xyz ACC, bone0Y, position.y          | nop
+        maddaz.xyz ACC, bone0Z, position.z          | nop
+        maddw.xyz by0, bone0Origin, vf0.w           | nop
+        itof0.xyzw weights, weights                 | loi ONE_OVER_255
+        mulax.xyz ACC, bone1X, position.x           | nop
+        madday.xyz ACC, bone1Y, position.y          | nop
+        maddaz.xyz ACC, bone1Z, position.z          | nop
+        maddw.xyz by1, bone1Origin, vf0.w           | nop
+        muli.xyzw weights, weights, I               | nop
+        mulax.xyz ACC, bone2X, position.x           | nop
+        madday.xyz ACC, bone2Y, position.y          | nop
+        maddaz.xyz ACC, bone2Z, position.z          | nop
+        maddw.xyz by2, bone2Origin, vf0.w           | nop
+        mulax.xyz ACC, bone3X, position.x           | nop
+        madday.xyz ACC, bone3Y, position.y          | nop
+        maddaz.xyz ACC, bone3Z, position.z          | nop
+        maddw.xyz by3, bone3Origin, vf0.w           | nop
+        mulax.xyz ACC, by0, weights.x               | lq.xyz position, NEXT+POSITION(source)
+        madday.xyz ACC, by1, weights.y              | iaddi source, source, NEXT
+        maddaz.xyz ACC, by2, weights.z              | nop
+        maddw.xyz skinned, by3, weights.w           | nop
+
+skinLoop:
+.reg link,                vi8
+        mulax.xyz ACC, bone0X, position.x           | lqi.xyzw weights, (weightsNext++)
+        madday.xyz ACC, bone0Y, position.y          | nop
+        maddaz.xyz ACC, bone0Z, position.z          | nop
+        maddw.xyz by0, bone0Origin, vf0.w           | nop
+        itof0.xyzw weights, weights                 | loi ONE_OVER_255
+        mulax.xyz ACC, bone1X, position.x           | ilw.z link, TEXTURE(result)
+        madday.xyz ACC, bone1Y, position.y          | sq.xyz skinned, POSITION(result)
+        maddaz.xyz ACC, bone1Z, position.z          | nop
+        maddw.xyz by1, bone1Origin, vf0.w           | nop
+        muli.xyzw weights, weights, I               | nop
+        mulax.xyz ACC, bone2X, position.x           | nop
+        madday.xyz ACC, bone2Y, position.y          | nop
+        maddaz.xyz ACC, bone2Z, position.z          | ibgez link, skinNextVertex
+        maddw.xyz by2, bone2Origin, vf0.w           | iadd result, buffer, link
+
+storeSamePosition:
+        nop                                         | ilw.z link, TEXTURE(result)
+        nop                                         | sq.xyz skinned, POSITION(result)
+        nop                                         | nop
+        nop                                         | nop
+        nop                                         | ibltz link, storeSamePosition
+        nop                                         | iadd result, buffer, link
+
+skinNextVertex:
+        mulax.xyz ACC, bone3X, position.x           | nop
+        madday.xyz ACC, bone3Y, position.y          | ibeq result, buffer, skinDone
+        maddaz.xyz ACC, bone3Z, position.z          | nop
+        maddw.xyz by3, bone3Origin, vf0.w           | nop
+        mulax.xyz ACC, by0, weights.x               | lq.xyz position, NEXT+POSITION(source)
+        madday.xyz ACC, by1, weights.y              | iaddi source, source, NEXT
+        maddaz.xyz ACC, by2, weights.z              | b skinLoop
+        maddw.xyz skinned, by3, weights.w           | nop
+
+skinDone:
+        nop                                         | jr vi15
+        nop                                         | nop
+
+; ---------------------------------------------------------------------------------------------
+; skinPositionsAndNormals: the same, and turns the source vertices' normals, for lightVertices.
+; ---------------------------------------------------------------------------------------------
+skinPositionsAndNormals:
+.reg boneAddresses,       vf21
+        nop                                         | lq.xyzw boneAddresses, BONES(buffer)
+        nop                                         | iadd source, buffer, source
+        nop                                         | iadd result, buffer, result
+        nop                                         | iadd weightsNext, buffer, weightsNext
+        nop                                         | ibeq result, buffer, skinBothDone
+        nop                                         | mtir bone, boneAddresses.x
+        nop                                         | iadd bone, buffer, bone
+        nop                                         | lq.xyzw bone0X, 0(bone)
+        nop                                         | lq.xyzw bone0Y, 1(bone)
+        nop                                         | lq.xyzw bone0Z, 2(bone)
+        nop                                         | lq.xyzw bone0Origin, 3(bone)
+        nop                                         | mtir bone, boneAddresses.y
+        nop                                         | iadd bone, buffer, bone
+        nop                                         | lq.xyzw bone1X, 0(bone)
+        nop                                         | lq.xyzw bone1Y, 1(bone)
+        nop                                         | lq.xyzw bone1Z, 2(bone)
+        nop                                         | lq.xyzw bone1Origin, 3(bone)
+        nop                                         | mtir bone, boneAddresses.z
+        nop                                         | iadd bone, buffer, bone
+        nop                                         | lq.xyzw bone2X, 0(bone)
+        nop                                         | lq.xyzw bone2Y, 1(bone)
+        nop                                         | lq.xyzw bone2Z, 2(bone)
+        nop                                         | lq.xyzw bone2Origin, 3(bone)
+        nop                                         | mtir bone, boneAddresses.w
+        nop                                         | iadd bone, buffer, bone
+        nop                                         | lq.xyzw bone3X, 0(bone)
+        nop                                         | lq.xyzw bone3Y, 1(bone)
+        nop                                         | lq.xyzw bone3Z, 2(bone)
+        nop                                         | lq.xyzw bone3Origin, 3(bone)
+.reg normal,              vf20
+.reg weights,             vf21
+.reg turned0,             vf26
+.reg turned1,             vf27
+.reg turned2,             vf28
+.reg turned3,             vf29
+.reg turned,              vf31
+        nop                                         | lq.xyzw normal, COLOR(source)
+        nop                                         | lq.xyzw position, POSITION(source)
+        nop                                         | iaddi source, source, NEXT
+        itof0.xyzw normal, normal                   | nop
+        mulax.xyz ACC, bone0X, normal.x             | lqi.xyzw weights, (weightsNext++)
+        madday.xyz ACC, bone0Y, normal.y            | nop
+        maddz.xyz turned0, bone0Z, normal.z         | nop
+        mulax.xyz ACC, bone1X, normal.x             | nop
+        madday.xyz ACC, bone1Y, normal.y            | nop
+        maddz.xyz turned1, bone1Z, normal.z         | nop
+        itof0.xyzw weights, weights                 | loi ONE_OVER_255
+        mulax.xyz ACC, bone2X, normal.x             | nop
+        madday.xyz ACC, bone2Y, normal.y            | nop
+        maddz.xyz turned2, bone2Z, normal.z         | nop
+        muli.xyzw weights, weights, I               | nop
+        mulax.xyz ACC, bone3X, normal.x             | nop
+        madday.xyz ACC, bone3Y, normal.y            | nop
+        maddz.xyz turned3, bone3Z, normal.z         | nop
+        mulax.xyz ACC, turned0, weights.x           | nop
+        madday.xyz ACC, turned1, weights.y          | nop
+        maddaz.xyz ACC, turned2, weights.z          | nop
+        maddw.xyz turned, turned3, weights.w        | nop
+.reg by0,                 vf22
+.reg by1,                 vf23
+.reg by2,                 vf24
+.reg by3,                 vf25
+.reg skinned,             vf30
+        mulax.xyz ACC, bone0X, position.x           | nop
+        madday.xyz ACC, bone0Y, position.y          | nop
+        maddaz.xyz ACC, bone0Z, position.z          | nop
+        maddw.xyz by0, bone0Origin, vf0.w           | erleng.xyz P, turned
+        mulax.xyz ACC, bone1X, position.x           | nop
+        madday.xyz ACC, bone1Y, position.y          | nop
+        maddaz.xyz ACC, bone1Z, position.z          | nop
+        maddw.xyz by1, bone1Origin, vf0.w           | nop
+        mulax.xyz ACC, bone2X, position.x           | nop
+        madday.xyz ACC, bone2Y, position.y          | nop
+        maddaz.xyz ACC, bone2Z, position.z          | nop
+        maddw.xyz by2, bone2Origin, vf0.w           | nop
+        mulax.xyz ACC, bone3X, position.x           | lq.xyzw normal, COLOR(source)
+        madday.xyz ACC, bone3Y, position.y          | nop
+        maddaz.xyz ACC, bone3Z, position.z          | nop
+        maddw.xyz by3, bone3Origin, vf0.w           | nop
+        itof0.xyzw normal, normal                   | nop
+        mulax.xyz ACC, by0, weights.x               | lq.xyzw position, POSITION(source)
+        madday.xyz ACC, by1, weights.y              | iaddi source, source, NEXT
+        maddaz.xyz ACC, by2, weights.z              | nop
+        maddw.xyz skinned, by3, weights.w           | nop
+
+skinBothLoop:
+        mulax.xyz ACC, bone0X, normal.x             | lqi.xyzw weights, (weightsNext++)
+        madday.xyz ACC, bone0Y, normal.y            | nop
+        maddz.xyz turned0, bone0Z, normal.z         | nop
+        mulax.xyz ACC, bone1X, normal.x             | nop
+        madday.xyz ACC, bone1Y, normal.y            | nop
+        maddz.xyz turned1, bone1Z, normal.z         | nop
+        itof0.xyzw weights, weights                 | loi ONE_OVER_255
+        mulax.xyz ACC, bone2X, normal.x             | waitp
+        madday.xyz ACC, bone2Y, normal.y            | mfp.w normal, P                        ; one over the last normal's length
+        maddz.xyz turned2, bone2Z, normal.z         | nop
+        muli.xyzw weights, weights, I               | nop
+        mulax.xyz ACC, bone3X, normal.x             | nop
+        madday.xyz ACC, bone3Y, normal.y            | nop
+        maddz.xyz turned3, bone3Z, normal.z         | nop
+        mulw.xyz normal, turned, normal.w           | nop
+        mulax.xyz ACC, turned0, weights.x           | nop
+        madday.xyz ACC, turned1, weights.y          | nop
+        maddaz.xyz ACC, turned2, weights.z          | nop
+        maddw.xyz turned, turned3, weights.w        | loi 127.0
+        muli.xyz normal, normal, I                  | nop
+        mulax.xyz ACC, bone0X, position.x           | nop
+        madday.xyz ACC, bone0Y, position.y          | nop
+        maddaz.xyz ACC, bone0Z, position.z          | nop
+        maddw.xyz by0, bone0Origin, vf0.w           | erleng.xyz P, turned
+        ftoi0.xyzw normal, normal                   | nop
+        mulax.xyz ACC, bone1X, position.x           | nop
+        madday.xyz ACC, bone1Y, position.y          | nop
+        maddaz.xyz ACC, bone1Z, position.z          | ilw.z link, TEXTURE(result)
+        maddw.xyz by1, bone1Origin, vf0.w           | sq.xyz skinned, POSITION(result)
+        mulax.xyz ACC, bone2X, position.x           | sq.xyz normal, COLOR-2*NEXT(source)
+        madday.xyz ACC, bone2Y, position.y          | nop
+        maddaz.xyz ACC, bone2Z, position.z          | ibgez link, skinBothNextVertex
+        maddw.xyz by2, bone2Origin, vf0.w           | iadd result, buffer, link
+
+storeSameSkinned:
+        nop                                         | ilw.z link, TEXTURE(result)
+        nop                                         | sq.xyz skinned, POSITION(result)
+        nop                                         | nop
+        nop                                         | nop
+        nop                                         | ibltz link, storeSameSkinned
+        nop                                         | iadd result, buffer, link
+
+skinBothNextVertex:
+        mulax.xyz ACC, bone3X, position.x           | lq.xyzw normal, COLOR(source)
+        madday.xyz ACC, bone3Y, position.y          | ibeq result, buffer, skinBothDone
+        maddaz.xyz ACC, bone3Z, position.z          | nop
+        maddw.xyz by3, bone3Origin, vf0.w           | nop
+        itof0.xyzw normal, normal                   | nop
+        mulax.xyz ACC, by0, weights.x               | lq.xyzw position, POSITION(source)
+        madday.xyz ACC, by1, weights.y              | iaddi source, source, NEXT
+        maddaz.xyz ACC, by2, weights.z              | b skinBothLoop
+        maddw.xyz skinned, by3, weights.w           | nop
+
+skinBothDone:
+        nop                                         | jr vi15
+        nop                                         | nop
+
+; ---------------------------------------------------------------------------------------------
+; kickPart: a part's state packet, then the strip with the part's tag (none when `vertices` is 0).
+; The tag's first word, the count, stays. SHADING.w, when not 0, is where to find the texture to
+; use instead of the part's own, counted from the part's packet.
+; ---------------------------------------------------------------------------------------------
+kickPart:
+.reg vertices,            vi2
+.reg chosen,              vi3
+.reg quadword,            vf1
+        nop                                         | lq.xyzw quadword, SHADING(buffer)
+        nop                                         | ibeq part, vi0, kickPartDone
+        nop                                         | iadd part, buffer, part
+        nop                                         | mtir chosen, quadword.w
+        nop                                         | nop
+        nop                                         | ibeq chosen, vi0, partTextureReady
+        nop                                         | iadd chosen, part, chosen
+        nop                                         | lq.xyzw quadword, PART_PACKET(chosen)
+        nop                                         | sq.xyzw quadword, PART_TEXTURE(part)
+        nop                                         | nop
+        nop                                         | nop
+
+partTextureReady:
+.reg packet,              vi3
+        nop                                         | iaddiu packet, part, PART_PACKET
+        nop                                         | xgkick packet
+        nop                                         | lq.xyzw quadword, PART_STRIP_TAG(part)
+        nop                                         | ibeq vertices, vi0, kickPartDone
+        nop                                         | iadd vertices, buffer, vertices
+        nop                                         | sq.yzw quadword, -1(vertices)
+        nop                                         | iaddi vertices, vertices, -1
+        nop                                         | nop
+        nop                                         | nop
+        nop                                         | xgkick vertices
+
+kickPartDone:
+        nop                                         | jr vi15
+        nop                                         | nop
+
+; ---------------------------------------------------------------------------------------------
+; dropHiddenPolygon: empties the polygon if culling is on and it faces away: the sign of its area
+; on the screen, and the triangle's place in its strip (odd).
+; ---------------------------------------------------------------------------------------------
+dropHiddenPolygon:
+.reg polygon,             vi5
+.reg polygonEnd,          vi6
+.reg odd,                 vi7
+.reg corner0,             vf9
+.reg corner1,             vf10
+.reg cornerNext,          vf11
+.reg input,               vi12
+        nop                                         | ilw.x flags, FLAGS(buffer)
+        nop                                         | iaddiu wanted, vi0, FLAG_TWO_SIDED
+        suba.xyzw ACC, vf0, vf0                     | lq.xyzw corner0, POSITION(polygon)
+        nop                                         | lq.xyzw corner1, NEXT+POSITION(polygon)
+        nop                                         | iand flags, wanted, flags
+        nop                                         | lq.xyzw cornerNext, 2*NEXT+POSITION(polygon)
+        nop                                         | ibne flags, vi0, polygonShown
+.reg spoke,               vf12
+        sub.xy spoke, corner1, corner0              | iaddi input, polygon, 2*NEXT
+
+areaLoop:
+.reg nextSpoke,           vf13
+        sub.xy nextSpoke, cornerNext, corner0       | iaddi input, input, NEXT
+        nop                                         | lq.xyzw cornerNext, POSITION(input)
+        nop                                         | nop
+        nop                                         | nop
+        madday.x ACC, nextSpoke, spoke.y            | nop
+        msubay.x ACC, spoke, nextSpoke.y            | ibne input, polygonEnd, areaLoop
+        nop                                         | move.xyzw spoke, nextSpoke
+.reg negative,            vi1
+.reg hidden,              vi2
+        nop                                         | iadd hidden, odd, odd
+        nop                                         | nop
+        nop                                         | fsand negative, STATUS_SIGN
+        nop                                         | nop
+        nop                                         | ibne negative, hidden, polygonShown
+        nop                                         | nop
+        nop                                         | iadd polygonEnd, vi0, polygon
+
+polygonShown:
+        nop                                         | jr vi15
+        nop                                         | nop
+
+; ---------------------------------------------------------------------------------------------
+; clipAgainstPlane: cuts the polygon at [polygon, polygonEnd) to the side where plane . position is
+; not negative. The first vertex is copied behind the last to close the ring; the result is
+; written over the polygon and moves its end. A vertex added on the plane has TEXTURE.w 1.
+; ---------------------------------------------------------------------------------------------
+clipAgainstPlane:
+.reg one,                 vi1
+.reg plane,               vf1
+.reg crossingTexture,     vf20
+.reg texture,             vf10
+.reg color,               vf11
+.reg second,              vf12
+.reg position,            vf13
+.reg distance,            vf14
+        nop                                         | iaddiu one, vi0, 1
+        nop                                         | mfir.w crossingTexture, one
+        nop                                         | lq.xyzw position, POSITION(polygon)
+        mul.xyzw distance, plane, position          | lq.xyzw texture, TEXTURE(polygon)
+        addaz.w ACC, distance, distance.z           | lq.xyzw color, COLOR(polygon)
+        madday.w ACC, vf0, distance.y               | lq.xyzw second, SECOND_COLOR(polygon)
+        maddx.w distance, vf0, distance.x           | nop
+.reg output,              vi13
+.reg outside,             vi2
+        nop                                         | iadd input, vi0, polygon
+        nop                                         | iadd output, vi0, polygon
+        nop                                         | nop
+        nop                                         | fsand outside, STATUS_SIGN
+        nop                                         | sq.xyzw texture, TEXTURE(polygonEnd)
+        nop                                         | sq.xyzw color, COLOR(polygonEnd)
+        nop                                         | sq.xyzw second, SECOND_COLOR(polygonEnd)
+        nop                                         | sq.xyzw position, POSITION(polygonEnd)
+
+clipEdgeLoop:
+.reg lastOutside,         vi3
+.reg lastTexture,         vf15
+.reg lastColor,           vf16
+.reg lastSecond,          vf17
+.reg lastPosition,        vf18
+.reg lastDistance,        vf19
+        max.xyzw lastPosition, position, position   | iadd lastOutside, vi0, outside
+        max.xyzw lastDistance, distance, distance   | move.xyzw lastTexture, texture
+        max.xyzw lastColor, color, color            | move.xyzw lastSecond, second
+        nop                                         | lq.xyzw position, NEXT+POSITION(input)
+        mul.xyzw distance, plane, position          | lq.xyzw texture, NEXT+TEXTURE(input)
+        addaz.w ACC, distance, distance.z           | lq.xyzw color, NEXT+COLOR(input)
+        madday.w ACC, vf0, distance.y               | lq.xyzw second, NEXT+SECOND_COLOR(input)
+        maddx.w distance, vf0, distance.x           | nop
+        nop                                         | nop
+        nop                                         | nop
+        nop                                         | nop
+        nop                                         | fsand outside, STATUS_SIGN
+        nop                                         | nop
+        nop                                         | ibeq lastOutside, outside, clipEdgeEnd
+        nop                                         | nop
+
+        ; The edge crosses the plane: add the vertex where it does.
+.reg share,               vf9
+.reg crossingColor,       vf21
+.reg crossingSecond,      vf22
+.reg crossingPosition,    vf23
+        sub.w share, distance, lastDistance         | nop
+        nop                                         | div Q, distance.w, share.w
+        subq.w share, vf0, Q                        | waitq
+        mulaq.xyz ACC, lastTexture, Q               | nop
+        maddw.xyz crossingTexture, texture, share.w | nop
+        mulaq.xyzw ACC, lastColor, Q                | nop
+        maddw.xyzw crossingColor, color, share.w    | nop
+        mulaq.xyzw ACC, lastSecond, Q               | nop
+        maddw.xyzw crossingSecond, second, share.w  | nop
+        mulaq.xyzw ACC, lastPosition, Q             | nop
+        maddw.xyzw crossingPosition, position, share.w | nop
+        nop                                         | sqi.xyzw crossingTexture, (output++)
+        nop                                         | sqi.xyzw crossingColor, (output++)
+        nop                                         | sqi.xyzw crossingSecond, (output++)
+        nop                                         | sqi.xyzw crossingPosition, (output++)
+
+clipEdgeEnd:
+        nop                                         | ibne outside, vi0, clipEdgeNext
+        nop                                         | nop
+        nop                                         | sqi.xyzw texture, (output++)
+        nop                                         | sqi.xyzw color, (output++)
+        nop                                         | sqi.xyzw second, (output++)
+        nop                                         | sqi.xyzw position, (output++)
+
+clipEdgeNext:
+        nop                                         | iaddi input, input, NEXT
+        nop                                         | nop
+        nop                                         | ibne input, polygonEnd, clipEdgeLoop
+        nop                                         | nop
+        nop                                         | iadd polygonEnd, vi0, output
+        nop                                         | jr vi15
+        nop                                         | nop
+
+; ---------------------------------------------------------------------------------------------
+; collectCapPoints: adds to the cap's list the vertices clipping has just put on the near plane,
+; save those already there. The list: x its end, from the buffer; its points start two
+; quadwords on.
+; ---------------------------------------------------------------------------------------------
+collectCapPoints:
+.reg capList,             vi8
+.reg capEnd,              vi13
+.reg corner,              vi3
+        nop                                         | ilw.x capEnd, 0(capList)
+        nop                                         | iadd capEnd, capEnd, buffer
+        nop                                         | iadd corner, vi0, polygon
+
+capCornerLoop:
+.reg capPoint,            vi12
+.reg capFull,             vi1
+.reg onPlane,             vi2
+.reg position,            vf9
+        nop                                         | iaddiu capPoint, capList, CAP_FIRST_POINT
+        nop                                         | iaddiu capFull, capPoint, CAP_POINTS
+        nop                                         | ilw.w onPlane, TEXTURE(corner)
+        nop                                         | ibeq capEnd, capFull, capCollected
+        nop                                         | lq.xyzw position, POSITION(corner)
+        nop                                         | iaddiu corner, corner, NEXT
+        nop                                         | ibeq onPlane, vi0, capCornerDone
+        nop                                         | nop
+
+capSearchLoop:
+.reg apart,               vf10
+.reg negative,            vi2
+        nop                                         | ibeq capPoint, capEnd, capPointIsNew
+        nop                                         | lqi.xyzw apart, (capPoint++)
+        sub.xy apart, apart, position               | nop
+        abs.xy apart, apart                         | loi CAP_SAME_POINT
+        subi.xy apart, apart, I                     | nop
+        nop                                         | nop
+        nop                                         | nop
+        nop                                         | iaddiu mask, vi0, MAC_SIGN_XY
+        nop                                         | fmand negative, mask
+        nop                                         | nop
+        nop                                         | ibne negative, mask, capSearchLoop
+        nop                                         | nop
+        nop                                         | b capCornerDone
+        nop                                         | nop
+
+capPointIsNew:
+        nop                                         | sqi.xyzw position, (capEnd++)
+
+capCornerDone:
+.reg newEnd,              vi1
+        nop                                         | isub newEnd, capEnd, buffer
+        nop                                         | ibne corner, polygonEnd, capCornerLoop
+        nop                                         | isw.x newEnd, 0(capList)
+
+capCollected:
+        nop                                         | jr vi15
+        nop                                         | nop
+
+; ---------------------------------------------------------------------------------------------
+; clipTriangle: brings the triangle at [polygon, polygonEnd) back from the screen to clip space,
+; cuts it against each plane its vertices are past, and moves what is left to the screen. The
+; near plane comes first; the flags are then taken anew, for the three or four corners it
+; leaves. polygonCount: the corners left, none for an empty polygon.
+; ---------------------------------------------------------------------------------------------
+clipTriangle:
+.reg fog,                 vf4
+.reg screenOffset,        vf5
+.reg screenScale,         vf6
+.reg fromScreen,          vf8
+        nop                                         | mr32.xyzw returnStack, returnStack
+        nop                                         | mfir.x returnStack, vi15
+        nop                                         | lq.xyzw fog, FOG(buffer)
+        nop                                         | lq.xyzw screenOffset, SCREEN_OFFSET(vi0)
+        nop                                         | lq.xyzw screenScale, SCREEN_SCALE(vi0)
+        mulx.w screenOffset, vf0, fog.x             | nop
+        muly.w screenScale, vf0, fog.y              | nop
+        nop                                         | div Q, vf0.w, screenScale.x
+        addq.x fromScreen, vf0, Q                   | waitq
+        nop                                         | div Q, vf0.w, screenScale.y
+        addq.y fromScreen, vf0, Q                   | waitq
+        nop                                         | div Q, vf0.w, screenScale.z
+        addq.z fromScreen, vf0, Q                   | waitq
+        nop                                         | fcset 0x0
+.reg corner,              vi12
+        nop                                         | iadd corner, vi0, polygon
+
+unprojectLoop:
+.reg position,            vf12
+.reg texture,             vf9
+.reg color,               vf10
+.reg second,              vf11
+        nop                                         | lq.xyzw position, POSITION(corner)
+        nop                                         | lq.xyzw texture, TEXTURE(corner)
+        nop                                         | lq.xyzw color, COLOR(corner)
+        nop                                         | lq.xyzw second, SECOND_COLOR(corner)
+        sub.xyz position, position, screenOffset    | nop
+        mulw.xyz texture, texture, texture.w        | move.w position, texture
+        itof0.xyzw color, color                     | mfir.w texture, vi0
+        itof0.xyzw second, second                   | nop
+        mul.xyz position, position, fromScreen      | nop
+        mulw.xyz position, position, position.w     | nop
+        nop                                         | sq.xyzw texture, TEXTURE(corner)
+        nop                                         | sq.xyzw color, COLOR(corner)
+        nop                                         | sq.xyzw second, SECOND_COLOR(corner)
+        nop                                         | sq.xyzw position, POSITION(corner)
+        clipw.xyz position, position                | iaddi corner, corner, NEXT
+        nop                                         | nop
+        nop                                         | ibne corner, polygonEnd, unprojectLoop
+        nop                                         | nop
+.reg pastPlane,           vi1
+        nop                                         | fcand CLIP_NEAR_OF_4
+        nop                                         | nop
+        nop                                         | ibeq pastPlane, vi0, nearDone
+        nop                                         | nop
+        max.xyw plane, vf0, vf0                     | bal vi15, clipAgainstPlane
+        subw.z plane, vf0, vf0.w                    | nop                                    ; w - z
+        nop                                         | ibeq polygon, polygonEnd, polygonEmpty
+        nop                                         | nop
+        nop                                         | ibeq capList, vi0, nearClipped
+        nop                                         | nop
+        nop                                         | bal vi15, collectCapPoints
+        nop                                         | nop
+
+nearClipped:
+.reg triangleEnd,         vi1
+        nop                                         | fcset 0x0
+        nop                                         | lq.xyzw position, POSITION(polygon)
+        clipw.xyz position, position                | nop
+        nop                                         | lq.xyzw position, NEXT+POSITION(polygon)
+        clipw.xyz position, position                | iaddi triangleEnd, polygon, 3*NEXT
+        nop                                         | lq.xyzw position, 2*NEXT+POSITION(polygon)
+        clipw.xyz position, position                | ibeq polygonEnd, triangleEnd, nearDone
+        nop                                         | lq.xyzw position, 3*NEXT+POSITION(polygon)
+        clipw.xyz position, position                | nop
+
+nearDone:
+        nop                                         | fcand CLIP_FAR_OF_4
+        nop                                         | nop
+        nop                                         | ibeq pastPlane, vi0, farDone
+        nop                                         | nop
+        max.xyw plane, vf0, vf0                     | bal vi15, clipAgainstPlane
+        addw.z plane, vf0, vf0.w                    | nop                                    ; w + z
+        nop                                         | ibeq polygon, polygonEnd, polygonEmpty
+        nop                                         | nop
+
+farDone:
+        nop                                         | fcand CLIP_RIGHT_OF_4
+        nop                                         | nop
+        nop                                         | ibeq pastPlane, vi0, rightDone
+        nop                                         | nop
+        max.yzw plane, vf0, vf0                     | bal vi15, clipAgainstPlane
+        subw.x plane, vf0, vf0.w                    | nop                                    ; w - x
+        nop                                         | ibeq polygon, polygonEnd, polygonEmpty
+        nop                                         | nop
+
+rightDone:
+        nop                                         | fcand CLIP_LEFT_OF_4
+        nop                                         | nop
+        nop                                         | ibeq pastPlane, vi0, leftDone
+        nop                                         | nop
+        max.yzw plane, vf0, vf0                     | bal vi15, clipAgainstPlane
+        addw.x plane, vf0, vf0.w                    | nop                                    ; w + x
+        nop                                         | ibeq polygon, polygonEnd, polygonEmpty
+        nop                                         | nop
+
+leftDone:
+        nop                                         | fcand CLIP_TOP_OF_4
+        nop                                         | nop
+        nop                                         | ibeq pastPlane, vi0, topDone
+        nop                                         | nop
+        max.xzw plane, vf0, vf0                     | bal vi15, clipAgainstPlane
+        subw.y plane, vf0, vf0.w                    | nop                                    ; w - y
+        nop                                         | ibeq polygon, polygonEnd, polygonEmpty
+        nop                                         | nop
+
+topDone:
+        nop                                         | fcand CLIP_BOTTOM_OF_4
+        nop                                         | nop
+        nop                                         | ibeq pastPlane, vi0, bottomDone
+        nop                                         | nop
+        max.xzw plane, vf0, vf0                     | bal vi15, clipAgainstPlane
+        addw.y plane, vf0, vf0.w                    | nop                                    ; w + y
+        nop                                         | ibeq polygon, polygonEnd, polygonEmpty
+        nop                                         | nop
+
+bottomDone:
+.reg polygonCount,        vi9
+        nop                                         | iadd polygonCount, vi0, vi0
+        nop                                         | iadd corner, vi0, polygon
+
+projectLoop:
+        nop                                         | lq.xyzw texture, TEXTURE(corner)
+        nop                                         | lq.xyzw color, COLOR(corner)
+        nop                                         | lq.xyzw second, SECOND_COLOR(corner)
+        nop                                         | lq.xyzw position, POSITION(corner)
+        nop                                         | div Q, vf0.w, position.w
+        miniz.w position, position, fog.z           | nop
+        mulq.xyz texture, texture, Q                | waitq
+        mulq.xyzw position, position, Q             | nop
+        mula.xyzw ACC, position, screenScale        | nop
+        maddw.xyzw position, screenOffset, vf0.w    | loi 0.5
+        addi.xyzw color, color, I                   | nop
+        addi.xyzw second, second, I                 | nop
+        ftoi0.xyzw color, color                     | nop
+        ftoi0.xyzw second, second                   | nop
+        nop                                         | sqi.xyzw texture, (corner++)
+        nop                                         | sqi.xyzw color, (corner++)
+        nop                                         | sqi.xyzw second, (corner++)
+        nop                                         | sqi.xyzw position, (corner++)
+        nop                                         | iaddiu polygonCount, polygonCount, 1
+        nop                                         | ibne corner, polygonEnd, projectLoop
+        nop                                         | nop
+        nop                                         | b clipTriangleDone
+        nop                                         | nop
+
+polygonEmpty:
+        nop                                         | iadd polygonCount, vi0, vi0
+        nop                                         | iadd polygonEnd, vi0, polygon
+
+clipTriangleDone:
+        nop                                         | mtir vi15, returnStack.x
+        nop                                         | mr32.xyzw returnStack, returnStack
+        nop                                         | mr32.xyzw returnStack, returnStack
+        nop                                         | jr vi15
+        nop                                         | mr32.xyzw returnStack, returnStack
+
+; ---------------------------------------------------------------------------------------------
+; clipStrip: draws the triangles of [vertex, vertexEnd) that transformVertices left to the clipper,
+; each as a polygon with a packet of its own, with the state of part `parts`.x and then .y (0:
+; none). capList: the list to add near plane points to; 0 for none; -1 for none and the strip's
+; triangles shown from behind.
+; ---------------------------------------------------------------------------------------------
+clipStrip:
+.reg clipped,             vi1
+.reg behind,              vi2
+.reg vertex,              vi10
+.reg vertexEnd,           vi11
+        nop                                         | ilw.z clipped, BATCH(buffer)
+        nop                                         | nop
+        nop                                         | mr32.xyzw returnStack, returnStack
+        nop                                         | mfir.x returnStack, vi15
+        nop                                         | ibeq clipped, vi0, clipStripDone
+        nop                                         | nop
+        nop                                         | iaddi behind, vi0, -1
+        nop                                         | iaddi odd, vi0, 1
+        nop                                         | iadd vertex, buffer, vertex
+        nop                                         | iadd vertexEnd, buffer, vertexEnd
+        nop                                         | ibgtz capList, clipWithCap
+        nop                                         | nop
+        nop                                         | ibeq capList, behind, clipFromBehind
+        nop                                         | nop
+        nop                                         | b clipStripLoop
+        nop                                         | iaddi capList, vi0, 0
+
+clipWithCap:
+        nop                                         | b clipStripLoop
+        nop                                         | iadd capList, buffer, capList
+
+clipFromBehind:
+        nop                                         | iaddi capList, vi0, 0
+        nop                                         | iaddi odd, vi0, 0
+
+clipStripLoop:
+.reg digit,               vi2
+.reg clippedDigit,        vi3
+        nop                                         | ilw.w word, POSITION(vertex)
+        nop                                         | iaddiu digit, vi0, W_MARKS
+        nop                                         | iaddiu clippedDigit, vi0, W_CLIPPED
+        nop                                         | nop
+        nop                                         | ibgez word, clipStripNext
+        nop                                         | iand digit, word, digit
+        nop                                         | nop
+        nop                                         | ibne digit, clippedDigit, clipStripNext
+        nop                                         | nop
+        nop                                         | iaddi polygon, vi0, POLYGON
+        nop                                         | iaddi polygonEnd, polygon, 3*NEXT
+.reg copyTo,              vi12
+        nop                                         | iadd copyTo, vi0, polygon
+        nop                                         | iaddi vertex, vertex, -3*NEXT
+
+copyCornerLoop:
+.reg texture,             vf4
+.reg color,               vf5
+.reg second,              vf6
+.reg position,            vf7
+        nop                                         | iaddi vertex, vertex, NEXT
+        nop                                         | lq.xyzw texture, TEXTURE(vertex)
+        nop                                         | lq.xyzw color, COLOR(vertex)
+        nop                                         | lq.xyzw second, SECOND_COLOR(vertex)
+        nop                                         | lq.xyzw position, POSITION(vertex)
+        nop                                         | sqi.xyzw texture, (copyTo++)
+        nop                                         | sqi.xyzw color, (copyTo++)
+        nop                                         | sqi.xyzw second, (copyTo++)
+        nop                                         | sqi.xyzw position, (copyTo++)
+        nop                                         | nop
+        nop                                         | ibne copyTo, polygonEnd, copyCornerLoop
+        nop                                         | nop
+        nop                                         | bal vi15, clipTriangle
+        nop                                         | nop
+        nop                                         | ibeq polygon, polygonEnd, clipStripNext
+        nop                                         | nop
+        nop                                         | bal vi15, dropHiddenPolygon
+        nop                                         | nop
+        nop                                         | ibeq polygon, polygonEnd, clipStripNext
+        nop                                         | nop
+        nop                                         | iaddiu polygonCount, polygonCount, HALF_EOP
+        nop                                         | iaddiu polygonCount, polygonCount, HALF_EOP
+        nop                                         | isw.x polygonCount, POLYGON_TAG(vi0)
+.reg packet,              vi2
+.reg tag,                 vf8
+        nop                                         | mtir part, parts.x
+        nop                                         | iadd packet, buffer, part
+        nop                                         | iaddi packet, packet, PART_PACKET
+        nop                                         | xgkick packet
+        nop                                         | lq.yz tag, PART_POLYGON_TAG-PART_PACKET(packet)
+        nop                                         | sq.yz tag, POLYGON_TAG(vi0)
+        nop                                         | nop
+        nop                                         | nop
+        nop                                         | iaddi packet, vi0, POLYGON_TAG
+        nop                                         | xgkick packet
+        nop                                         | mtir part, parts.y
+        nop                                         | iadd packet, buffer, part
+        nop                                         | ibeq part, vi0, polygonDrawn
+        nop                                         | iaddi packet, packet, PART_PACKET
+        nop                                         | xgkick packet
+        nop                                         | lq.yz tag, PART_POLYGON_TAG-PART_PACKET(packet)
+        nop                                         | sq.yz tag, POLYGON_TAG(vi0)
+        nop                                         | nop
+        nop                                         | nop
+        nop                                         | iaddi packet, vi0, POLYGON_TAG
+        nop                                         | xgkick packet
+
+polygonDrawn:
+        ; Kicking the state once more waits until the GIF has read the polygon, which the next overwrites.
+        nop                                         | mtir part, parts.x
+        nop                                         | iadd packet, buffer, part
+        nop                                         | iaddi packet, packet, PART_PACKET
+        nop                                         | xgkick packet
+
+clipStripNext:
+        nop                                         | iaddi vertex, vertex, NEXT
+        nop                                         | iaddi one, vi0, 1
+        nop                                         | isub odd, one, odd
+        nop                                         | ibne vertex, vertexEnd, clipStripLoop
+        nop                                         | nop
+
+clipStripDone:
+        nop                                         | mtir vi15, returnStack.x
+        nop                                         | mr32.xyzw returnStack, returnStack
+        nop                                         | mr32.xyzw returnStack, returnStack
+        nop                                         | jr vi15
+        nop                                         | mr32.xyzw returnStack, returnStack
+
+; ---------------------------------------------------------------------------------------------
+; clipCapAgainstPlane: clipAgainstPlane for the cap, whose vertices are positions only.
+; ---------------------------------------------------------------------------------------------
+clipCapAgainstPlane:
+.reg cap,                 vi6
+.reg capEnd,              vi7
+.reg input,               vi11
+.reg output,              vi12
+.reg position,            vf14
+.reg distance,            vf15
+.reg outside,             vi13
+        nop                                         | lq.xyzw position, TEXTURE(cap)
+        nop                                         | iaddi input, cap, 0
+        nop                                         | iaddi output, input, 0
+        mul.xyzw distance, plane, position          | nop
+        addaz.w ACC, distance, distance.z           | nop
+        madday.w ACC, vf0, distance.y               | nop
+        maddx.w distance, vf0, distance.x           | nop
+        nop                                         | sq.xyzw position, 0(capEnd)
+        nop                                         | nop
+        nop                                         | nop
+        nop                                         | fsand outside, STATUS_SIGN
+
+clipCapLoop:
+.reg lastOutside,         vi14
+.reg lastPosition,        vf16
+.reg lastDistance,        vf17
+        max.xyzw lastDistance, distance, distance   | iaddi lastOutside, outside, 0
+        max.xyzw lastPosition, position, position   | nop
+        nop                                         | lq.xyzw position, 1(input)
+        mul.xyzw distance, plane, position          | nop
+        addaz.w ACC, distance, distance.z           | nop
+        madday.w ACC, vf0, distance.y               | nop
+        maddx.w distance, vf0, distance.x           | nop
+        nop                                         | nop
+        nop                                         | nop
+        nop                                         | nop
+        nop                                         | fsand outside, STATUS_SIGN
+        nop                                         | nop
+        nop                                         | ibeq lastOutside, outside, clipCapEdgeEnd
+        nop                                         | nop
+.reg share,               vf18
+.reg crossing,            vf19
+        sub.w share, distance, lastDistance         | nop
+        nop                                         | div Q, distance.w, share.w
+        subq.w share, vf0, Q                        | waitq
+        mulaq.xyz ACC, lastPosition, Q              | nop
+        maddw.xyz crossing, position, share.w       | nop
+        nop                                         | sqi.xyzw crossing, (output++)
+
+clipCapEdgeEnd:
+        nop                                         | ibne outside, vi0, clipCapNext
+        nop                                         | nop
+        nop                                         | sqi.xyzw position, (output++)
+
+clipCapNext:
+        nop                                         | iaddi input, input, 1
+        nop                                         | nop
+        nop                                         | ibne input, capEnd, clipCapLoop
+        nop                                         | nop
+        nop                                         | iaddi capEnd, output, 0
+        nop                                         | jr vi15
+        nop                                         | nop
+
+; ---------------------------------------------------------------------------------------------
+; drawCap: closes the hole the near plane cuts in a volume, with one polygon through the points of
+; the cap's list. The first time (`state` not 0) it puts them in order around their center, cuts
+; the polygon to the view, moves it to the screen and kicks the state; the second time the list
+; holds the finished polygon.
+; ---------------------------------------------------------------------------------------------
+drawCap:
+.reg capList,             vi5
+.reg state,               vi8
+.reg tagAddress,          vi9
+        nop                                         | mr32.xyzw returnStack, returnStack
+        nop                                         | mfir.x returnStack, vi15
+        nop                                         | ilw.z clipped, BATCH(buffer)
+        nop                                         | nop
+        nop                                         | ibeq clipped, vi0, drawCapDone
+        nop                                         | iadd capList, capList, buffer
+.reg count,               vi3
+.reg tooFew,              vi1
+        nop                                         | iaddiu cap, capList, CAP_FIRST_POINT
+        nop                                         | ilw.x capEnd, 0(capList)
+        nop                                         | iadd capEnd, capEnd, buffer
+        nop                                         | isub count, capEnd, cap
+        nop                                         | iaddi tooFew, count, -3
+        nop                                         | nop
+        nop                                         | ibltz tooFew, drawCapDone
+        nop                                         | nop
+        nop                                         | ibeq state, vi0, kickCap
+.reg center,              vf5
+.reg scalar,              vf3
+.reg next,                vi10
+        sub.xyzw center, vf0, vf0                   | nop
+        nop                                         | mfir.w scalar, count
+        itof0.w scalar, scalar                      | iaddi next, cap, 0
+        nop                                         | div Q, vf0.w, scalar.w
+
+sumLoop:
+.reg point,               vf4
+        nop                                         | lqi.xy point, (next++)
+        add.xy center, center, point                | nop
+        nop                                         | ibne next, capEnd, sumLoop
+        nop                                         | nop
+.reg zero,                vf6
+.reg two,                 vf7
+.reg four,                vf8
+        mulq.xy center, center, Q                   | waitq
+        sub.xyzw zero, vf0, vf0                     | iaddiu next, cap, 0
+        add.w two, vf0, vf0                         | nop
+        add.w four, two, two                        | nop
+
+angleLoop:
+        ; Something that grows with the angle, from 0 to 4: y / (|x| + |y|) in the first quarter, and so on.
+.reg spoke,               vf3
+.reg signs,               vi3
+.reg size,                vf9
+.reg xNegative,           vi2
+        nop                                         | lqi.xyzw point, (next++)
+        sub.xy spoke, point, center                 | iaddiu signs, vi0, MAC_SIGN_XY
+        nop                                         | nop
+        nop                                         | nop
+        nop                                         | nop
+        abs.xy size, spoke                          | fmand signs, signs
+        addx.y size, size, size.x                   | isubiu xNegative, signs, MAC_SIGN_X
+        nop                                         | div Q, spoke.y, size.y
+        nop                                         | waitq
+        nop                                         | ibeq signs, vi0, angleReady
+        addq.w point, zero, Q                       | nop
+        nop                                         | ibgez xNegative, angleReady
+        subq.w point, two, Q                        | nop
+        addq.w point, four, Q                       | nop
+
+angleReady:
+        nop                                         | ibne next, capEnd, angleLoop
+        nop                                         | sq.xyzw point, -1(next)
+        nop                                         | iaddiu next, cap, 1
+
+sortLoop:
+.reg previous,            vi11
+        nop                                         | isubiu previous, next, 1
+
+sortStep:
+.reg lower,               vf10
+.reg upper,               vf11
+.reg swap,                vi3
+        nop                                         | lq.xyzw lower, 0(previous)
+        nop                                         | lq.xyzw upper, 1(previous)
+        sub.w vf0, upper, lower                     | nop
+        nop                                         | nop
+        nop                                         | nop
+        nop                                         | nop
+        nop                                         | fsand swap, STATUS_SIGN
+        nop                                         | nop
+        nop                                         | ibeq swap, vi0, sortNext
+        nop                                         | nop
+        nop                                         | sq.xyzw lower, 1(previous)
+        nop                                         | sq.xyzw upper, 0(previous)
+        nop                                         | ibne previous, cap, sortStep
+        nop                                         | isubiu previous, previous, 1
+
+sortNext:
+        nop                                         | iaddiu next, next, 1
+        nop                                         | nop
+        nop                                         | ibne next, capEnd, sortLoop
+        nop                                         | nop
+
+        ; The points are on the near plane, where z = w. Keep z + x, z - x, z + y and z - y positive.
+        sub.yw plane, vf0, vf0                      | nop
+        maxw.xz plane, vf0, vf0.w                   | nop
+        nop                                         | bal vi15, clipCapAgainstPlane
+        nop                                         | nop
+        nop                                         | ibeq cap, capEnd, capKicked
+        nop                                         | nop
+        subw.x plane, vf0, vf0.w                    | nop
+        nop                                         | bal vi15, clipCapAgainstPlane
+        nop                                         | nop
+        nop                                         | ibeq cap, capEnd, capKicked
+        nop                                         | nop
+        sub.xw plane, vf0, vf0                      | nop
+        maxw.yz plane, vf0, vf0.w                   | nop
+        nop                                         | bal vi15, clipCapAgainstPlane
+        nop                                         | nop
+        nop                                         | ibeq cap, capEnd, capKicked
+        nop                                         | nop
+        subw.y plane, vf0, vf0.w                    | nop
+        nop                                         | bal vi15, clipCapAgainstPlane
+        nop                                         | nop
+        nop                                         | ibeq cap, capEnd, capKicked
+        nop                                         | nop
+.reg screenScale,         vf13
+.reg screenOffset,        vf12
+        nop                                         | iaddi next, cap, 0
+        nop                                         | lq.xyzw screenScale, SCREEN_SCALE(vi0)
+        nop                                         | lq.xyzw screenOffset, SCREEN_OFFSET(vi0)
+
+capToScreen:
+.reg position,            vf3
+        nop                                         | lqi.xyzw position, (next++)
+        nop                                         | div Q, vf0.w, position.z
+        mulq.xyz position, position, Q              | waitq
+        mula.xyz ACC, position, screenScale         | nop
+        maddw.xyz position, screenOffset, vf0.w     | nop
+        sub.w position, position, position          | nop
+        nop                                         | ibne next, capEnd, capToScreen
+        nop                                         | sq.xyzw position, -1(next)
+        nop                                         | iadd state, state, buffer
+        nop                                         | xgkick state
+
+kickCap:
+.reg tag,                 vf3
+.reg tagWord,             vi2
+        nop                                         | iadd tagAddress, tagAddress, buffer
+        nop                                         | lq.yzw tag, 0(tagAddress)
+        nop                                         | sq.yzw tag, -1(cap)
+        nop                                         | isub tagWord, capEnd, cap
+        nop                                         | iaddiu tagWord, tagWord, HALF_EOP
+        nop                                         | iaddiu tagWord, tagWord, HALF_EOP
+        nop                                         | isw.x tagWord, -1(cap)
+        nop                                         | nop
+        nop                                         | nop
+        nop                                         | iaddi packet, cap, -1
+        nop                                         | xgkick packet
+
+capKicked:
+        nop                                         | isub newEnd, capEnd, buffer
+        nop                                         | isw.x newEnd, 0(capList)
+
+drawCapDone:
+        nop                                         | mtir vi15, returnStack.x
+        nop                                         | mr32.xyzw returnStack, returnStack
+        nop                                         | mr32.xyzw returnStack, returnStack
+        nop                                         | jr vi15
+        nop                                         | mr32.xyzw returnStack, returnStack
+
+; ---------------------------------------------------------------------------------------------
+; scalePartColor: multiplies the alpha of the color a part's packet sets by shading.x.
+; ---------------------------------------------------------------------------------------------
+scalePartColor:
+.reg part,                vi5
+.reg color,               vf4
+.reg shading,             vf3
+        nop                                         | iadd part, part, buffer
+        nop                                         | lq.xyzw color, PART_COLOR(part)
+        itof0.xyzw color, color                     | nop
+        mulx.w color, color, shading.x              | nop
+        ftoi0.xyzw color, color                     | nop
+        nop                                         | jr vi15
+        nop                                         | sq.xyzw color, PART_COLOR(part)
+
+; ---------------------------------------------------------------------------------------------
+; runContinuation: calls what the batch before left to do, if anything, on its own buffer.
+; ---------------------------------------------------------------------------------------------
+runContinuation:
+.reg sum,                 vi1
+        nop                                         | mr32.xyzw returnStack, returnStack
+        nop                                         | mfir.x returnStack, vi15
+        nop                                         | iaddiu sum, vi0, BUFFER_SUM
+        nop                                         | isub buffer, sum, buffer
+.reg continuation,        vi1
+        nop                                         | ilw.x continuation, BATCH(buffer)
+        nop                                         | nop
+        nop                                         | nop
+        nop                                         | nop
+        nop                                         | ibeq continuation, vi0, continuationDone
+        nop                                         | nop
+        nop                                         | jalr vi15, continuation
+        nop                                         | nop
+
+continuationDone:
+        nop                                         | iaddiu sum, vi0, BUFFER_SUM
+        nop                                         | isub buffer, sum, buffer
+        nop                                         | mtir vi15, returnStack.x
+        nop                                         | mr32.xyzw returnStack, returnStack
+        nop                                         | mr32.xyzw returnStack, returnStack
+        nop                                         | jr vi15
+        nop                                         | mr32.xyzw returnStack, returnStack
+
+; Debugging aid, not called: stops VU1 (the D bit) when the EE asked for it.
+breakOnRequest:
+.reg request,             vi1
+        nop                                         | ilw.w request, BREAK_REQUEST(vi0)
+        nop                                         | isw.w vi0, BREAK_REQUEST(vi0)
+        nop                                         | nop
+        nop                                         | nop
+        nop                                         | ibeq request, vi0, breakNotRequested
+        nop                                         | nop
+        nop[d]                                      | nop
+        nop                                         | nop
+
+breakNotRequested:
+        nop                                         | jr vi15
+        nop                                         | nop
+
+; =============================================================================================
+; The entries that work
+; =============================================================================================
+;
+; "Plain" ones are for a glob whose vertices need no work before they are drawn. A batch starts
+; doNothing, one of the first six for its first mesh and its own matrices, and secondMesh or
+; secondMeshPlain for the other. The first start swapped the buffers.
+.entry firstBatchPlain, 0x2e20
+.reg top,                 vi1
+        nop                                         | xtop top
+        nop                                         | iaddiu buffer, vi0, BUFFER_SUM
+        nop                                         | isub buffer, buffer, top
+        nop                                         | bal vi15, runContinuation
+        nop                                         | nop
+        nop                                         | bal vi15, setUpClipMatrix
+        nop                                         | nop
+        nop                                         | b drawFirstMesh
+        nop                                         | nop
+
+; The glob's second batch gets what they share from the first; the third finds it in its buffer.
+.entry secondBatchPlain, 0x2e68
+        nop                                         | xtop top
+        nop                                         | iaddiu buffer, vi0, BUFFER_SUM
+        nop                                         | isub buffer, buffer, top
+        nop                                         | bal vi15, runContinuation
+        nop                                         | nop
+        nop                                         | bal vi15, copySharedPart
+        nop                                         | nop
+        nop                                         | b drawFirstMesh
+        nop                                         | nop
+
+.entry laterBatchPlain, 0x2eb0
+        nop                                         | xtop top
+        nop                                         | iaddiu buffer, vi0, BUFFER_SUM
+        nop                                         | isub buffer, buffer, top
+        nop                                         | bal vi15, runContinuation
+        nop                                         | nop
+        nop                                         | b drawFirstMesh
+        nop                                         | nop
+
+.entry secondMeshPlain, 0x2ee8
+        nop                                         | b drawSecondMesh
+        nop                                         | xtop buffer
+
+.entry firstBatch, 0x2ef8
+        nop                                         | xtop top
+        nop                                         | iaddiu buffer, vi0, BUFFER_SUM
+        nop                                         | isub buffer, buffer, top
+        nop                                         | bal vi15, runContinuation
+        nop                                         | nop
+        nop                                         | bal vi15, setUpClipMatrix
+        nop                                         | nop
+        nop                                         | ilw.x flags, FLAGS(buffer)
+        nop                                         | iaddiu wanted, vi0, FLAG_LIT
+        nop                                         | iand wanted, wanted, flags
+        nop                                         | nop
+        nop                                         | ibeq wanted, vi0, workOnMeshes
+        nop                                         | nop
+        nop                                         | bal vi15, setUpLights
+        nop                                         | nop
+        nop                                         | b workOnMeshes
+        nop                                         | nop
+
+.entry secondBatch, 0x2f80
+        nop                                         | xtop top
+        nop                                         | iaddiu buffer, vi0, BUFFER_SUM
+        nop                                         | isub buffer, buffer, top
+        nop                                         | bal vi15, runContinuation
+        nop                                         | nop
+        nop                                         | bal vi15, copySharedPart
+        nop                                         | nop
+        nop                                         | b workOnMeshes
+        nop                                         | nop
+
+.entry laterBatch, 0x2fc8
+        nop                                         | xtop top
+        nop                                         | iaddiu buffer, vi0, BUFFER_SUM
+        nop                                         | isub buffer, buffer, top
+        nop                                         | bal vi15, runContinuation
+        nop                                         | nop
+
+workOnMeshes:
+.reg vertex,              vi6
+.reg vertexEnd,           vi7
+        nop                                         | ilw.z animation, FIRST_MESH+MESH_SOURCES(buffer)
+        nop                                         | ilw.x vertex, FIRST_MESH+MESH_STRIP(buffer)
+        nop                                         | ilw.z vertexEnd, FIRST_MESH+MESH_STRIP(buffer)
+        nop                                         | lq.xyzw parts, FIRST_MESH+MESH_PARTS(buffer)
+        nop                                         | ibeq animation, vi0, firstTextureReady
+        nop                                         | ilw.w frames, FIRST_MESH+MESH_EXTRA(buffer)
+        nop                                         | bal vi15, animateTexture
+        nop                                         | nop
+
+firstTextureReady:
+.reg weights,             vi7
+        nop                                         | ilw.z weights, FIRST_MESH+MESH_EXTRA(buffer)
+        nop                                         | ilw.x flags, FLAGS(buffer)
+        nop                                         | nop
+        nop                                         | nop
+        nop                                         | ibeq weights, vi0, meshesMoved
+        nop                                         | iaddiu wanted, vi0, FLAG_SKINNED
+        nop                                         | iand wanted, flags, wanted
+        nop                                         | nop
+        nop                                         | ibne wanted, vi0, skinMeshes
+        nop                                         | nop
+        nop                                         | iaddiu wanted, vi0, FLAG_SKINNED_LIT
+        nop                                         | iand wanted, flags, wanted
+        nop                                         | nop
+        nop                                         | ibne wanted, vi0, skinLitMeshes
+        nop                                         | nop
+        nop                                         | iaddiu wanted, vi0, FLAG_DISPLACED
+        nop                                         | iand wanted, flags, wanted
+        nop                                         | nop
+        nop                                         | ibeq wanted, vi0, meshesMoved
+        nop                                         | nop
+.reg vertexEnd,           vi6
+        nop                                         | ilw.x vertexFirst, FIRST_MESH+MESH_STRIP(buffer)
+        nop                                         | bal vi15, displaceVertices
+        nop                                         | ilw.z vertexEnd, FIRST_MESH+MESH_STRIP(buffer)
+        nop                                         | ilw.z weights, SECOND_MESH+MESH_EXTRA(buffer)
+        nop                                         | ilw.x vertexFirst, SECOND_MESH+MESH_STRIP(buffer)
+        nop                                         | bal vi15, displaceVertices
+        nop                                         | ilw.z vertexEnd, SECOND_MESH+MESH_STRIP(buffer)
+        nop                                         | b meshesMoved
+        nop                                         | nop
+
+skinMeshes:
+        nop                                         | ilw.x source, FIRST_MESH+MESH_SOURCES(buffer)
+        nop                                         | bal vi15, skinPositions
+        nop                                         | ilw.y result, FIRST_MESH+MESH_SOURCES(buffer)
+        nop                                         | ilw.z weights, SECOND_MESH+MESH_EXTRA(buffer)
+        nop                                         | ilw.x source, SECOND_MESH+MESH_SOURCES(buffer)
+        nop                                         | bal vi15, skinPositions
+        nop                                         | ilw.y result, SECOND_MESH+MESH_SOURCES(buffer)
+        nop                                         | b meshesMoved
+        nop                                         | nop
+
+skinLitMeshes:
+        nop                                         | ilw.x source, FIRST_MESH+MESH_SOURCES(buffer)
+        nop                                         | bal vi15, skinPositionsAndNormals
+        nop                                         | ilw.y result, FIRST_MESH+MESH_SOURCES(buffer)
+        nop                                         | ilw.z weights, SECOND_MESH+MESH_EXTRA(buffer)
+        nop                                         | ilw.x source, SECOND_MESH+MESH_SOURCES(buffer)
+        nop                                         | bal vi15, skinPositionsAndNormals
+        nop                                         | ilw.y result, SECOND_MESH+MESH_SOURCES(buffer)
+
+meshesMoved:
+.reg vertex,              vi5
+        nop                                         | ilw.w fade, FIRST_MESH+MESH_SOURCES(buffer)
+        nop                                         | ilw.y vertex, FIRST_MESH+MESH_SOURCES(buffer)
+        nop                                         | ilw.y normals, FIRST_MESH+MESH_EXTRA(buffer)
+        nop                                         | nop
+        nop                                         | ibeq fade, vi0, meshesFaded
+        nop                                         | nop
+        nop                                         | bal vi15, fadeVertices
+        nop                                         | nop
+        nop                                         | ilw.w fade, SECOND_MESH+MESH_SOURCES(buffer)
+        nop                                         | ilw.y vertex, SECOND_MESH+MESH_SOURCES(buffer)
+        nop                                         | bal vi15, fadeVertices
+        nop                                         | ilw.y normals, SECOND_MESH+MESH_EXTRA(buffer)
+
+meshesFaded:
+        nop                                         | ilw.x flags, FLAGS(buffer)
+        nop                                         | iaddiu wanted, vi0, FLAG_LIT
+        nop                                         | iand wanted, wanted, flags
+        nop                                         | nop
+        nop                                         | ibeq wanted, vi0, drawFirstMesh
+        nop                                         | nop
+
+        ; Lit: light both meshes, let the batch before draw in between, and end once the first part's
+        ; state is on its way. secondMesh draws both.
+        nop                                         | ilw.x source, FIRST_MESH+MESH_SOURCES(buffer)
+        nop                                         | ilw.y result, FIRST_MESH+MESH_SOURCES(buffer)
+        nop                                         | bal vi15, lightVertices
+        nop                                         | ilw.x lightAdded, FIRST_MESH+MESH_EXTRA(buffer)
+        nop                                         | bal vi15, runContinuation
+        nop                                         | nop
+        nop                                         | ilw.x source, SECOND_MESH+MESH_SOURCES(buffer)
+        nop                                         | ilw.y result, SECOND_MESH+MESH_SOURCES(buffer)
+        nop                                         | bal vi15, lightVertices
+        nop                                         | ilw.x lightAdded, SECOND_MESH+MESH_EXTRA(buffer)
+        nop                                         | bal vi15, runContinuation
+        nop                                         | nop
+.reg part,                vi1
+        nop                                         | ilw.x part, FIRST_MESH+MESH_PARTS(buffer)
+        nop                                         | bal vi15, kickPart
+        nop                                         | iaddiu vertices, vi0, 0
+        nop[e]                                      | nop
+        nop                                         | nop
+
+drawFirstMesh:
+        ; Transform it in two halves, with the batch before drawing in between, and draw its first part.
+.reg vertexFirst,         vi8
+.reg vertexEnd,           vi9
+.reg count,               vi10
+.reg vertex,              vi7
+        nop                                         | ilw.x vertexFirst, FIRST_MESH+MESH_STRIP(buffer)
+        nop                                         | ilw.y vertexEnd, FIRST_MESH+MESH_STRIP(buffer)
+        nop                                         | ilw.w count, FIRST_MESH+MESH_STRIP(buffer)
+        nop                                         | bal vi15, transformVertices
+        nop                                         | iaddi guarded, vi0, 1
+        nop                                         | bal vi15, runContinuation
+        nop                                         | nop
+        nop                                         | ilw.z vertexEnd, FIRST_MESH+MESH_STRIP(buffer)
+        nop                                         | iadd vertexEnd, buffer, vertexEnd
+        nop                                         | nop
+        nop                                         | ibeq vertex, vertexEnd, firstMeshReady
+        nop                                         | nop
+        nop                                         | bal vi15, continueTransform
+        nop                                         | iadd vertexFirst, vertex, vi0
+
+firstMeshReady:
+        nop                                         | bal vi15, runContinuation
+        nop                                         | nop
+        nop                                         | ilw.x part, FIRST_MESH+MESH_PARTS(buffer)
+        nop                                         | bal vi15, kickPart
+        nop                                         | ilw.x vertices, FIRST_MESH+MESH_STRIP(buffer)
+        nop[e]                                      | nop
+        nop                                         | nop
+
+.entry secondMesh, 0x3358
+.reg vertex,              vi6
+.reg vertexEnd,           vi7
+        nop                                         | xtop buffer
+        nop                                         | ilw.z animation, SECOND_MESH+MESH_SOURCES(buffer)
+        nop                                         | ilw.x vertex, SECOND_MESH+MESH_STRIP(buffer)
+        nop                                         | ilw.z vertexEnd, SECOND_MESH+MESH_STRIP(buffer)
+        nop                                         | lq.xyzw parts, SECOND_MESH+MESH_PARTS(buffer)
+        nop                                         | ibeq animation, vi0, secondTextureReady
+        nop                                         | ilw.w frames, SECOND_MESH+MESH_EXTRA(buffer)
+        nop                                         | bal vi15, animateTexture
+        nop                                         | nop
+
+secondTextureReady:
+        nop                                         | ilw.x flags, FLAGS(buffer)
+        nop                                         | iaddiu wanted, vi0, FLAG_LIT
+        nop                                         | iand wanted, wanted, flags
+        nop                                         | nop
+        nop                                         | ibeq wanted, vi0, drawSecondMesh
+        nop                                         | nop
+.reg vertexEnd,           vi9
+        nop                                         | ilw.x vertexFirst, FIRST_MESH+MESH_STRIP(buffer)
+        nop                                         | ilw.z vertexEnd, FIRST_MESH+MESH_STRIP(buffer)
+        nop                                         | ilw.w count, FIRST_MESH+MESH_STRIP(buffer)
+        nop                                         | bal vi15, transformVertices
+        nop                                         | iaddi guarded, vi0, 1
+        nop                                         | ilw.x part, FIRST_MESH+MESH_PARTS(buffer)
+        nop                                         | bal vi15, kickPart
+        nop                                         | ilw.x vertices, FIRST_MESH+MESH_STRIP(buffer)
+
+drawSecondMesh:
+        ; Transform it, with the first mesh's other two parts drawn halfway.
+        nop                                         | ilw.x vertexFirst, SECOND_MESH+MESH_STRIP(buffer)
+        nop                                         | ilw.y vertexEnd, SECOND_MESH+MESH_STRIP(buffer)
+        nop                                         | ilw.w count, SECOND_MESH+MESH_STRIP(buffer)
+        nop                                         | bal vi15, transformVertices
+        nop                                         | iaddi guarded, vi0, 1
+        nop                                         | ilw.y part, FIRST_MESH+MESH_PARTS(buffer)
+        nop                                         | bal vi15, kickPart
+        nop                                         | ilw.x vertices, FIRST_MESH+MESH_STRIP(buffer)
+        nop                                         | ilw.z part, FIRST_MESH+MESH_PARTS(buffer)
+        nop                                         | bal vi15, kickPart
+        nop                                         | ilw.x vertices, FIRST_MESH+MESH_STRIP(buffer)
+.reg vertex,              vi7
+        nop                                         | ilw.z vertexEnd, SECOND_MESH+MESH_STRIP(buffer)
+        nop                                         | iadd vertexEnd, vertexEnd, buffer
+        nop                                         | nop
+        nop                                         | ibeq vertex, vertexEnd, secondMeshReady
+        nop                                         | nop
+        nop                                         | bal vi15, continueTransform
+        nop                                         | iadd vertexFirst, vertex, vi0
+
+secondMeshReady:
+.reg capList,             vi8
+.reg vertex,              vi10
+.reg vertexEnd,           vi11
+        nop                                         | iadd capList, vi0, vi0
+        nop                                         | ilw.x vertex, FIRST_MESH+MESH_STRIP(buffer)
+        nop                                         | ilw.z vertexEnd, FIRST_MESH+MESH_STRIP(buffer)
+        nop                                         | bal vi15, clipStrip
+        nop                                         | lq.xyzw parts, FIRST_MESH+MESH_PARTS(buffer)
+        nop                                         | iaddiu continuation, vi0, drawSecondMeshFirstPart
+        nop                                         | isw.x continuation, BATCH(buffer)
+        nop[e]                                      | nop
+        nop                                         | nop
+
+;
+; The continuations of a batch: the second mesh's first part, its other two, its clipped
+; triangles. Each leaves the address of the next.
+drawSecondMeshFirstPart:
+        nop                                         | mr32.xyzw returnStack, returnStack
+        nop                                         | mfir.x returnStack, vi15
+        nop                                         | ilw.x part, SECOND_MESH+MESH_PARTS(buffer)
+        nop                                         | bal vi15, kickPart
+        nop                                         | ilw.x vertices, SECOND_MESH+MESH_STRIP(buffer)
+        nop                                         | iaddiu continuation, vi0, drawSecondMeshOtherParts
+        nop                                         | isw.x continuation, BATCH(buffer)
+        nop                                         | mtir vi15, returnStack.x
+        nop                                         | mr32.xyzw returnStack, returnStack
+        nop                                         | mr32.xyzw returnStack, returnStack
+        nop                                         | jr vi15
+        nop                                         | mr32.xyzw returnStack, returnStack
+
+drawSecondMeshOtherParts:
+        nop                                         | mr32.xyzw returnStack, returnStack
+        nop                                         | mfir.x returnStack, vi15
+        nop                                         | ilw.y part, SECOND_MESH+MESH_PARTS(buffer)
+        nop                                         | bal vi15, kickPart
+        nop                                         | ilw.x vertices, SECOND_MESH+MESH_STRIP(buffer)
+        nop                                         | ilw.z part, SECOND_MESH+MESH_PARTS(buffer)
+        nop                                         | bal vi15, kickPart
+        nop                                         | ilw.x vertices, SECOND_MESH+MESH_STRIP(buffer)
+        nop                                         | iaddiu continuation, vi0, clipSecondMesh
+        nop                                         | isw.x continuation, BATCH(buffer)
+        nop                                         | mtir vi15, returnStack.x
+        nop                                         | mr32.xyzw returnStack, returnStack
+        nop                                         | mr32.xyzw returnStack, returnStack
+        nop                                         | jr vi15
+        nop                                         | mr32.xyzw returnStack, returnStack
+
+clipSecondMesh:
+        nop                                         | mr32.xyzw returnStack, returnStack
+        nop                                         | mfir.x returnStack, vi15
+        nop                                         | iadd capList, vi0, vi0
+        nop                                         | ilw.x vertex, SECOND_MESH+MESH_STRIP(buffer)
+        nop                                         | ilw.z vertexEnd, SECOND_MESH+MESH_STRIP(buffer)
+        nop                                         | bal vi15, clipStrip
+        nop                                         | lq.xyzw parts, SECOND_MESH+MESH_PARTS(buffer)
+        nop                                         | isw.x vi0, BATCH(buffer)
+        nop                                         | mtir vi15, returnStack.x
+        nop                                         | mr32.xyzw returnStack, returnStack
+        nop                                         | mr32.xyzw returnStack, returnStack
+        nop                                         | jr vi15
+        nop                                         | mr32.xyzw returnStack, returnStack
+
+; A volume of light (shader kind 3, FillShaders) shows where something solid stands inside it. The
+; first part leaves the color and clears the frame's alpha bit on the front faces, the second sets
+; it on the back faces that can be seen, and the third draws the front faces where it is still
+; clear. A cap stands in for the front faces the near plane cuts away. No guard band here: every
+; triangle past the near plane must reach the clipper, which collects the cap's points.
+.entry volumeFirstMesh, 0x3628
+        nop                                         | xtop top
+        nop                                         | iaddiu buffer, vi0, BUFFER_SUM
+        nop                                         | isub buffer, buffer, top
+        nop                                         | bal vi15, runContinuation
+        nop                                         | nop
+        nop                                         | ilw.x flags, FLAGS(buffer)
+        nop                                         | iaddiu wanted, vi0, FLAG_FIRST
+        nop                                         | iand wanted, wanted, flags
+        nop                                         | nop
+        nop                                         | ibeq wanted, vi0, volumeNotFirst
+        nop                                         | nop
+        nop                                         | bal vi15, setUpClipMatrix
+        nop                                         | nop
+
+volumeNotFirst:
+        nop                                         | ilw.x flags, FLAGS(buffer)
+        nop                                         | iaddiu wanted, vi0, FLAG_NEXT
+        nop                                         | iand wanted, wanted, flags
+        nop                                         | nop
+        nop                                         | ibeq wanted, vi0, volumeNotNext
+        nop                                         | nop
+        nop                                         | bal vi15, copySharedPart
+        nop                                         | nop
+
+volumeNotNext:
+.reg vertex,              vi6
+.reg vertexEnd,           vi7
+        nop                                         | ilw.z animation, FIRST_MESH+MESH_SOURCES(buffer)
+        nop                                         | ilw.x vertex, FIRST_MESH+MESH_STRIP(buffer)
+        nop                                         | ilw.z vertexEnd, FIRST_MESH+MESH_STRIP(buffer)
+        nop                                         | lq.xyzw parts, FIRST_MESH+MESH_PARTS(buffer)
+        nop                                         | ibeq animation, vi0, volumeFirstReady
+        nop                                         | ilw.w frames, FIRST_MESH+MESH_EXTRA(buffer)
+        nop                                         | bal vi15, animateTexture
+        nop                                         | nop
+
+volumeFirstReady:
+.reg vertexEnd,           vi9
+        nop                                         | ilw.x vertexFirst, FIRST_MESH+MESH_STRIP(buffer)
+        nop                                         | ilw.z vertexEnd, FIRST_MESH+MESH_STRIP(buffer)
+        nop                                         | ilw.w count, FIRST_MESH+MESH_STRIP(buffer)
+        nop                                         | bal vi15, transformVertices
+        nop                                         | iaddi guarded, vi0, 0
+        nop                                         | bal vi15, runContinuation
+        nop                                         | nop
+        nop                                         | bal vi15, runContinuation
+        nop                                         | nop
+        nop                                         | ilw.x part, FIRST_MESH+MESH_PARTS(buffer)
+        nop                                         | bal vi15, kickPart
+        nop                                         | ilw.x vertices, FIRST_MESH+MESH_STRIP(buffer)
+.reg vertex,              vi10
+.reg vertexEnd,           vi11
+        sub.xyzw parts, vf0, vf0                    | ilw.w capList, BATCH(buffer)
+        nop                                         | ilw.x vertex, FIRST_MESH+MESH_STRIP(buffer)
+        nop                                         | ilw.z vertexEnd, FIRST_MESH+MESH_STRIP(buffer)
+        nop                                         | bal vi15, clipStrip
+        nop                                         | lq.x parts, FIRST_MESH+MESH_PARTS(buffer)
+        nop[e]                                      | nop
+        nop                                         | nop
+
+.entry volumeSecondMesh, 0x37a8
+.reg vertex,              vi6
+.reg vertexEnd,           vi7
+        nop                                         | xtop buffer
+        nop                                         | ilw.z animation, SECOND_MESH+MESH_SOURCES(buffer)
+        nop                                         | ilw.x vertex, SECOND_MESH+MESH_STRIP(buffer)
+        nop                                         | ilw.z vertexEnd, SECOND_MESH+MESH_STRIP(buffer)
+        nop                                         | lq.xyzw parts, SECOND_MESH+MESH_PARTS(buffer)
+        nop                                         | ibeq animation, vi0, volumeSecondReady
+        nop                                         | ilw.w frames, SECOND_MESH+MESH_EXTRA(buffer)
+        nop                                         | bal vi15, animateTexture
+        nop                                         | nop
+
+volumeSecondReady:
+.reg vertexEnd,           vi9
+        nop                                         | ilw.x vertexFirst, SECOND_MESH+MESH_STRIP(buffer)
+        nop                                         | ilw.z vertexEnd, SECOND_MESH+MESH_STRIP(buffer)
+        nop                                         | ilw.w count, SECOND_MESH+MESH_STRIP(buffer)
+        nop                                         | bal vi15, transformVertices
+        nop                                         | iaddi guarded, vi0, 0
+        nop                                         | ilw.x part, SECOND_MESH+MESH_PARTS(buffer)
+        nop                                         | bal vi15, kickPart
+        nop                                         | ilw.x vertices, SECOND_MESH+MESH_STRIP(buffer)
+.reg vertex,              vi10
+.reg vertexEnd,           vi11
+        sub.xyzw parts, vf0, vf0                    | ilw.w capList, BATCH(buffer)
+        nop                                         | ilw.x vertex, SECOND_MESH+MESH_STRIP(buffer)
+        nop                                         | ilw.z vertexEnd, SECOND_MESH+MESH_STRIP(buffer)
+        nop                                         | bal vi15, clipStrip
+        nop                                         | lq.x parts, SECOND_MESH+MESH_PARTS(buffer)
+.reg capList,             vi5
+        nop                                         | ilw.w capList, BATCH(buffer)
+        nop                                         | ilw.w tagAddress, FIRST_MESH+MESH_PARTS(buffer)
+        nop                                         | bal vi15, drawCap
+        nop                                         | iaddiu state, tagAddress, 1
+
+        ; Both meshes' back faces.
+.reg vertex,              vi5
+.reg vertexEnd,           vi6
+        nop                                         | ilw.x vertex, FIRST_MESH+MESH_STRIP(buffer)
+        nop                                         | bal vi15, flipCulling
+        nop                                         | ilw.z vertexEnd, FIRST_MESH+MESH_STRIP(buffer)
+        nop                                         | ilw.y part, FIRST_MESH+MESH_PARTS(buffer)
+        nop                                         | bal vi15, kickPart
+        nop                                         | ilw.x vertices, FIRST_MESH+MESH_STRIP(buffer)
+.reg capList,             vi8
+.reg vertex,              vi10
+.reg vertexEnd,           vi11
+.reg allParts,            vf1
+        sub.xyzw parts, vf0, vf0                    | iaddi capList, vi0, -1
+        nop                                         | lq.y allParts, FIRST_MESH+MESH_PARTS(buffer)
+        nop                                         | ilw.x vertex, FIRST_MESH+MESH_STRIP(buffer)
+        nop                                         | ilw.z vertexEnd, FIRST_MESH+MESH_STRIP(buffer)
+        nop                                         | bal vi15, clipStrip
+        nop                                         | mr32.x parts, allParts
+.reg vertex,              vi5
+.reg vertexEnd,           vi6
+        nop                                         | ilw.x vertex, SECOND_MESH+MESH_STRIP(buffer)
+        nop                                         | bal vi15, flipCulling
+        nop                                         | ilw.z vertexEnd, SECOND_MESH+MESH_STRIP(buffer)
+        nop                                         | ilw.y part, SECOND_MESH+MESH_PARTS(buffer)
+        nop                                         | bal vi15, kickPart
+        nop                                         | ilw.x vertices, SECOND_MESH+MESH_STRIP(buffer)
+.reg vertex,              vi10
+.reg vertexEnd,           vi11
+        sub.xyzw parts, vf0, vf0                    | iaddi capList, vi0, -1
+        nop                                         | lq.y allParts, SECOND_MESH+MESH_PARTS(buffer)
+        nop                                         | ilw.x vertex, SECOND_MESH+MESH_STRIP(buffer)
+        nop                                         | ilw.z vertexEnd, SECOND_MESH+MESH_STRIP(buffer)
+        nop                                         | bal vi15, clipStrip
+        nop                                         | mr32.x parts, allParts
+        nop                                         | iaddiu continuation, vi0, drawVolume
+        nop                                         | isw.x continuation, BATCH(buffer)
+        nop[e]                                      | nop
+        nop                                         | nop
+
+drawVolume:
+        ; The continuation: the front faces and the cap again, with the third part, whose color takes the
+        ; glob's alpha.
+.reg part,                vi5
+        nop                                         | mr32.xyzw returnStack, returnStack
+        nop                                         | mfir.x returnStack, vi15
+        nop                                         | lq.xyzw shading, SHADING(buffer)
+        nop                                         | bal vi15, scalePartColor
+        nop                                         | ilw.z part, FIRST_MESH+MESH_PARTS(buffer)
+        nop                                         | bal vi15, scalePartColor
+        nop                                         | ilw.z part, SECOND_MESH+MESH_PARTS(buffer)
+.reg vertex,              vi5
+.reg vertexEnd,           vi6
+        nop                                         | ilw.x vertex, FIRST_MESH+MESH_STRIP(buffer)
+        nop                                         | bal vi15, flipCulling
+        nop                                         | ilw.z vertexEnd, FIRST_MESH+MESH_STRIP(buffer)
+.reg part,                vi1
+        nop                                         | ilw.z part, FIRST_MESH+MESH_PARTS(buffer)
+        nop                                         | bal vi15, kickPart
+        nop                                         | ilw.x vertices, FIRST_MESH+MESH_STRIP(buffer)
+.reg vertex,              vi10
+.reg vertexEnd,           vi11
+        sub.xyzw parts, vf0, vf0                    | isub capList, vi0, vi0
+        nop                                         | lq.z allParts, FIRST_MESH+MESH_PARTS(buffer)
+        nop                                         | ilw.x vertex, FIRST_MESH+MESH_STRIP(buffer)
+        nop                                         | ilw.z vertexEnd, FIRST_MESH+MESH_STRIP(buffer)
+        nop                                         | mr32.xyzw allParts, allParts
+        nop                                         | bal vi15, clipStrip
+        nop                                         | mr32.x parts, allParts
+.reg vertex,              vi5
+.reg vertexEnd,           vi6
+        nop                                         | ilw.x vertex, SECOND_MESH+MESH_STRIP(buffer)
+        nop                                         | bal vi15, flipCulling
+        nop                                         | ilw.z vertexEnd, SECOND_MESH+MESH_STRIP(buffer)
+        nop                                         | ilw.z part, SECOND_MESH+MESH_PARTS(buffer)
+        nop                                         | bal vi15, kickPart
+        nop                                         | ilw.x vertices, SECOND_MESH+MESH_STRIP(buffer)
+.reg vertex,              vi10
+.reg vertexEnd,           vi11
+        sub.xyzw parts, vf0, vf0                    | isub capList, vi0, vi0
+        nop                                         | lq.z allParts, FIRST_MESH+MESH_PARTS(buffer) ; the first mesh's part, not the second's
+        nop                                         | ilw.x vertex, SECOND_MESH+MESH_STRIP(buffer)
+        nop                                         | ilw.z vertexEnd, SECOND_MESH+MESH_STRIP(buffer)
+        nop                                         | mr32.xyzw allParts, allParts
+        nop                                         | bal vi15, clipStrip
+        nop                                         | mr32.x parts, allParts
+.reg capList,             vi5
+        nop                                         | ilw.w capList, BATCH(buffer)
+        nop                                         | ilw.w tagAddress, FIRST_MESH+MESH_PARTS(buffer)
+        nop                                         | bal vi15, drawCap
+        nop                                         | isub state, vi0, vi0
+        nop                                         | isw.x vi0, BATCH(buffer)
+        nop                                         | mtir vi15, returnStack.x
+        nop                                         | mr32.xyzw returnStack, returnStack
+        nop                                         | mr32.xyzw returnStack, returnStack
+        nop                                         | jr vi15
+        nop                                         | mr32.xyzw returnStack, returnStack
+
+; Runs the continuations the last batch left, up to three. BeginVu1ProgramB starts it.
+.entry finishPending, 0x3ab0
+        nop                                         | xtop buffer
+        nop                                         | bal vi15, runContinuation
+        nop                                         | nop
+        nop                                         | bal vi15, runContinuation
+        nop                                         | nop
+        nop                                         | bal vi15, runContinuation
+        nop                                         | nop
+
+        ; Two ends nothing reaches.
+        nop[e]                                      | nop
+        nop                                         | nop
+        nop[e]                                      | nop
+        nop                                         | nop
+
+; Not started: kicks FRAME_1 with the mask of the entry below.
+setFrameMask:
+.reg data,                vf3
+.reg tag,                 vf2
+.reg packet,              vi1
+        addi.y data, vf0, I                         | nop
+        subw.w data, vf0, vf0.w                     | loi bits(FRAME_1)
+        maxi.z data, vf0, I                         | nop
+        nop                                         | lq.x data, FRAME_WORD(vi0)
+        sub.w tag, vf0, vf0                         | loi bits(ONE_AND_EOP)
+        maxi.x tag, vf0, I                          | loi bits(ONE_REGISTER)
+        maxi.y tag, vf0, I                          | loi bits(ADDRESS_AND_DATA)
+        maxi.z tag, vf0, I                          | nop
+        nop                                         | sq.xyzw tag, POLYGON(vi0)
+        nop                                         | sq.xyzw data, POLYGON+1(vi0)
+        nop                                         | nop
+        nop                                         | nop
+        nop                                         | iaddiu packet, vi0, POLYGON
+        nop                                         | xgkick packet
+        nop[e]                                      | nop
+        nop                                         | nop
+
+maskFrameAlpha:
+        nop                                         | b setFrameMask
+        nop                                         | loi bits(FRAME_MASK_ALPHA)
+
+unmaskFrame:
+        nop                                         | b setFrameMask
+        nop                                         | loi bits(0)
+
+; ---------------------------------------------------------------------------------------------
+; invertAxes: inverse0 to inverse2 = the inverse of the three axes at [matrix]: their cross products
+; over the determinant, turned from rows to columns.
+; ---------------------------------------------------------------------------------------------
+invertAxes:
+.reg axis0,               vf25
+.reg axis1,               vf26
+.reg axis2,               vf27
+.reg work,                vf28
+        nop                                         | lq.xyzw axis0, 0(matrix)
+        nop                                         | lq.xyzw axis1, 1(matrix)
+        nop                                         | lq.xyzw axis2, 2(matrix)
+        opmula.xyz ACC, axis1, axis2                | nop
+        opmsub.xyz inverse0, axis2, axis1           | nop
+        opmula.xyz ACC, axis2, axis0                | nop
+        opmsub.xyz inverse1, axis0, axis2           | nop
+        mul.xyz work, axis0, inverse0               | nop
+        opmula.xyz ACC, axis0, axis1                | nop
+        opmsub.xyz inverse2, axis1, axis0           | nop
+        mulax.w ACC, vf0, work.x                    | nop
+        madday.w ACC, vf0, work.y                   | nop
+        maddz.w work, vf0, work.z                   | nop
+        nop                                         | div Q, vf0.w, work.w
+        addx.y inverse0, vf0, inverse1.x            | mr32.x inverse1, inverse0
+        addy.z inverse1, vf0, inverse2.y            | mr32.y inverse2, inverse1
+        addx.z inverse0, vf0, inverse2.x            | move.z work, inverse0
+        addz.x inverse2, vf0, work.z                | nop
+        mulq.xyz inverse0, inverse0, Q              | waitq
+        mulq.xyz inverse1, inverse1, Q              | nop
+        mulq.xyz inverse2, inverse2, Q              | nop
+        nop                                         | jr vi15
+        nop                                         | nop

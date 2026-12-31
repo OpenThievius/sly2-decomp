@@ -29,6 +29,7 @@ below are relative to `src/`. A new entry needs its function checked against the
 | `UpdateBinocHud` `0x19DA78`<br>`cnvo-steppipe/bevy_player_p15_binoc_default_file.cpp` | Remembers the focus *kind* from one frame to the next, then tests it as if it were the previous focus *mode*. | While the mode is 4 and the kind is not, the label `0x353` is restarted every frame; it can also fail to stop. | Medium |
 | VU1 movie program, `drawShapeBatch`<br>`vu/movie.vsm` | Stops at a vertex budget below 0, but not at exactly 0. The next primitive then gets a last vertex before its first, and the loop writes until the 16-bit address wraps. | When a fading shape's budget ends exactly at a primitive's end and more follow, VU1 data memory is overwritten and the kicked packet is garbage. | High |
 | VU1 blip program, `drawStretchedSprites`<br>`vu/blip.vsm` | The test for a sprite shorter than it is wide squares the squared length once more, so it compares length^2, not length, with the width. | A sprite under 1 unit long can be made square although it is longer than wide; one over 1 unit can stay shorter than wide. | High |
+| VU1 main renderer, `drawVolume`<br>`vu/renderer.vsm` | Clips the second mesh's triangles with the third shader part of the *first* mesh; the strip itself, and every other pass, uses the second's. | In a volume of light with two shaders, the second mesh's triangles near the edge of the view take the first's state. | High |
 | `FormatSubtitleGrf` `0x227940`<br>`new_2271f8/new_2271f8_227940.cpp` | For each flag set, `sprintf`s the character to the start of the buffer instead of appending. | Only the last flag's character survives. Harmless if only one flag is ever set. | Low |
 
 ### Effects, animation and physics
@@ -91,6 +92,7 @@ No check was made that shipped levels reach any of these.
 
 | Function | What can happen | Confidence |
 | :--- | :--- | :--- |
+| VU1 main renderer, `displaceVertices` (`vu/renderer.vsm`) | Moving the texture coordinates stores z too, which it never loaded, over the link of the vertex's chain. Lighting, skinning or fading the same glob afterwards would follow the wrong links. | Medium |
 | `CposFindPath` `0x1BFF28` (as above) | When the search finds no path, returns 2 points instead of 0, the first never written. | Medium |
 | `GrowPathzoneSlots` `0x1C1D20` (`new_1c0920/LoadSwPzgraphFromBrx_file.cpp`) | The new slot count is unset for a pathzone that already has 128 slots. | High |
 | `RemovePathzoneEndpoints` `0x1C18B8`, `RemovePathzoneObstacle` `0x1C1968` (same file) | An obstacle not in the pathzone writes one past the slots and moves endpoints by unset indices. | High |

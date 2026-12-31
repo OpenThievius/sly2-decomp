@@ -17,6 +17,7 @@ Programs with source in `src/vu/`, written by hand with names and comments (the 
 | `src/vu/outline.vsm` | 292 | [The outline program](#the-outline-program) |
 | `src/vu/blip.vsm` | 472 | [The blip program](#the-blip-program) |
 | `src/vu/shadow.vsm` | 972 | [The shadow volume program](#the-shadow-volume-program) |
+| `src/vu/renderer.vsm` | 1,932 | [The main renderer](#the-main-renderer) |
 
 ## What the disassembly shows
 
@@ -59,8 +60,8 @@ Entry points seen (`MSCAL` byte address, `.vutext` index, number of starts):
   954,169), `0x2ee8` (3829, 5,608,153), `0x2ef8` (3831, 434,309), `0x2f80` (3848, 157,044), `0x2fc8` (3857, 349,342), `0x3358` (3972,
   940,695), `0x3628` (4062, 212,254), `0x37a8` (4110, 212,254), `0x3ab0` (4208, 79,047).
 
-Every program starts at `MSCAL 0x0` (the entry that dispatches), and the main renderer's busiest entries are the 8 to 28 instruction
-routines around `0x2e20` to `0x2fc8`. `AddBlotMaskPass` builds its `MSCAL` words inline as `(byte address) >> 3 | 0x14000000`
+In three programs `0x0` does nothing but swap the two buffers; the main renderer's busiest entries after it are the ones for
+plain globs, `0x2e20` to `0x2ee8`. `AddBlotMaskPass` builds its `MSCAL` words inline as `(byte address) >> 3 | 0x14000000`
 with the operands 0, 6, 12, 18, 24 and 32 (instructions), entries of the movie program.
 
 ## The movie program
@@ -212,9 +213,70 @@ caster's depth, the two of the side, and a triangle to the far tip. Every triang
 plane cuts the volume. A batch's results (the projected vertices, 10.w and 18.x) stay in its buffer between `prepareVolume` and `drawVolume`; the
 next batch copies the matrices, the light and the state from there.
 
+## The main renderer
+
+`src/vu/renderer.vsm` transforms, lights, skins, clips and draws the globs. `FinalizeFrameVifs` and `BeginVu1ProgramA` upload it (`.vutext` bytes
+`0x4890` to `0x8530`). US and PAL differ in one number, `GUARD_BAND_Y`.
+
+A batch holds up to two meshes, each one triangle strip with a shader of up to three parts (`FillShaders`); the strip is drawn once with each
+part's GS state. The packets of `LoadGlobFromBrx` (`CallSubmeshMicrocode`, `CallGlobMicrocode`) start `doNothing`, an entry for the first mesh and one
+for the second. "Plain" entries are for a glob that is neither lit, skinned, displaced, faded nor animated.
+
+| Entry | Name | Started for |
+| :--- | :--- | :--- |
+| `0x0000` | `doNothing` | every batch: swaps the two buffers |
+| `0x2e20` | `firstBatchPlain` | the first mesh of a glob's first batch: computes the clip matrix |
+| `0x2e68` | `secondBatchPlain` | of its second: copies the shared part from the first |
+| `0x2eb0` | `laterBatchPlain` | of a later one: its buffer has the shared part already |
+| `0x2ee8` | `secondMeshPlain` | the second mesh |
+| `0x2ef8`, `0x2f80`, `0x2fc8` | `firstBatch`, `secondBatch`, `laterBatch` | the same three, with work on the vertices of both meshes first |
+| `0x3358` | `secondMesh` | the second mesh; of a lit glob, both |
+| `0x3628`, `0x37a8` | `volumeFirstMesh`, `volumeSecondMesh` | the two meshes of a volume of light (shader kind 3), with a cap where the near plane cuts it |
+| `0x3ab0` | `finishPending` | `BeginVu1ProgramB`: draws what the last batches left |
+
+**Continuations.** A batch does not wait for the GIF to read its last strip: it leaves the instruction index of what is still to draw in 10.x of
+its buffer, and the next batch calls it (`runContinuation`) between two halves of its own work. This is why the vertices are transformed in two
+halves.
+
+**Constants**, at absolute addresses (`FlushRenderRecords`, `DrawPassSetupCamera`):
+
+| Address | Holds |
+| :--- | :--- |
+| 0, 1 | screen scale and offset |
+| 2 to 5 | the camera's clip matrix |
+| 6 to 9 | the camera's own matrix: 6 where it looks, 9 its position |
+| 10 | the ambient light |
+| 11.x | the FRAME word |
+| 13.w | a break request; x to z and 14 to 49 are the clipper's work area |
+
+**A batch's input**, from the start of its buffer. `RenderGlobset` sends 0 to 9 (and the lights and bones), the glob's packet the rest (`BATCHDESC`,
+`SUBMESHDESC` in `src/new_167320/LoadGlobsetBndTreeFromBrx_file.cpp`):
+
+| Address | Holds |
+| :--- | :--- |
+| 0 to 3 | the glob's matrix |
+| 8 | x the glob's alpha, w a texture to use instead of the shader's own |
+| 9 | fog (`FGFN`): bias, scale, the distance where it starts |
+| 10 | x the continuation, z a triangle needs clipping (both written by the program), w the cap's list of points |
+| 11 | x flags (2 lit, `0x10` skinned, `0x20` skinned and lit, `0x40` displaced, `0x80` two-sided, `0x100` to `0x400` turned to the camera or upright; 1 and 4 a volume's first and second batch), y the end of the shared part, z how vertices are displaced, w the bones or the displacement matrices |
+| 12 | the addresses of the four bones' matrices |
+| 13 to 16 | the first mesh: vertices, middle, end, count; the three parts and the cap's; the source vertices, the chain, the animation, the fade; light added, the fade's normals, weights, texture frames |
+| 17 to 20 | the second mesh, the same |
+| 21 to 32 | four lights, three quadwords each (`RebuildLight`) |
+
+A vertex is four quadwords: texture coordinates and the link of its chain, two colors, position. Vertices that share a source vertex form a
+chain, so that lighting and skinning run once for all of them. A position's w is also the last word of XYZF2: its bits 12 to 15 say whether the
+triangle is drawn, hidden, culled or left to the clipper.
+
+**Output.** For each part of each mesh a state packet and the strip, then a GIF packet for each triangle that had to be clipped, with the
+state sent again after it. Between the starts of one batch, vi4 is set anew from TOP; the buffer carries the rest.
+
+Three pieces have no caller: a counting loop at `0x10`, `breakOnRequest`, and a packet that sets the FRAME write mask at `0x3b88` and `0x3b98`.
+
 ## Not done
 
-- Source for the other programs, and names beyond what the uploading code suggests (Blip, relight lights).
+- Source for the relight lights program, the VU0 program and the two small ones.
+- A run that compares what the sources' comments say with what the programs do: the bytes are proved, the comments come from reading.
 - A run that reaches every program: the trace covers the scripted 14,000 frames only. The two small unit 1 programs and the VU0
   program were each uploaded once or twice.
 - Which `MSCNT` continuations exist: none appeared, so every start is an `MSCAL`.
