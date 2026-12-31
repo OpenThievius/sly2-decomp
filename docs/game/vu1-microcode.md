@@ -14,6 +14,7 @@ Programs with source in `src/vu/`, written by hand with names and comments (the 
 | Source | Instructions | Section |
 | :--- | ---: | :--- |
 | `src/vu/movie.vsm` | 280 | [The movie program](#the-movie-program) |
+| `src/vu/outline.vsm` | 292 | [The outline program](#the-outline-program) |
 
 ## What the disassembly shows
 
@@ -105,6 +106,39 @@ copies the seven quadwords to the other buffer. No register carries a value from
 
 A budget that ends inside a primitive drops the whole primitive; one that is used up exactly makes the next primitive's loop run away
 ([suspected-original-bugs.md](../suspected-original-bugs.md)).
+
+## The outline program
+
+`src/vu/outline.vsm` draws a line along each silhouette edge of a glob: the ink outline. US and PAL hold the same bytes.
+`EnsureVu1ProgramC` uploads it (`.vutext` bytes `0x1a90` to `0x23c0`); a packet that `LoadGlobSkinnedFromBrx` builds starts all three entries
+for each batch.
+
+| Entry | Name | Does |
+| :--- | :--- | :--- |
+| `0x000` | `doNothing` | swaps the two buffers, so that the next entry finds the batch in the other one |
+| `0x738` | `prepareBatch` | sets up the matrices and the color, or copies them from the batch before, and kicks the state packet |
+| `0x7f0` | `drawBatch` | skins and projects the vertices, then draws the silhouette edges |
+
+**Constants**, at absolute addresses, the same as the main renderer's: 0 and 1 screen scale and offset, 2 to 5 the camera's clip matrix,
+13.w a break request.
+
+**A batch's input**, from the start of its buffer:
+
+| Address | Holds |
+| :--- | :--- |
+| 0 to 3 | the glob's matrix |
+| 8 | y the outline's strength, z how far it turns red |
+| 10 | x flags (1 first batch, 2 second), y the first address after the bones, z the vertices' weights (0: none) |
+| 11 | x, y the vertices' start and end; z, w the edges' |
+| 12 | the addresses of the four bones' matrices |
+| 13 to 17 | the GIF packet of the state: blending and the lines' color |
+| 18, 26 | two line packets, used in turn |
+
+An edge record holds the addresses of four vertices: the edge's two and the far corner of each of its two faces. An edge is on the
+silhouette when one face turns towards the camera and the other away.
+
+**Output.** The state packet once for each batch, then a GIF packet for each silhouette edge: the same line twice, antialiased with the depth
+kept, then plain with only the depth written. Between `prepareBatch` and `drawBatch`, vi4 keeps the batch's address.
 
 ## Not done
 

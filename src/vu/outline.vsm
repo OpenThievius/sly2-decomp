@@ -1,0 +1,536 @@
+; SPDX-License-Identifier: GPL-3.0-or-later
+;
+; The outline program: draws a line along each silhouette edge of a glob (an ink outline).
+; EnsureVu1ProgramC uploads it to VU1 address 0; the packets LoadGlobSkinnedFromBrx builds start its
+; entries, all three for each batch. docs/game/vu1-microcode.md, "The outline program", has the
+; inputs, the outputs and the callers. The syntax is described in scripts/vu/vuasm.py. US and PAL
+; hold the same program.
+;
+; Subroutines return through vi15, and take the batch's buffer in `buffer` (vi4).
+
+; =============================================================================================
+; Data memory, in quadwords
+; =============================================================================================
+
+; Constants, at absolute addresses (FlushRenderRecords, DrawPassSetupCamera).
+SCREEN_SCALE            = 0             ; clip space to screen, x, y and z
+SCREEN_OFFSET           = 1             ;   the offset makes a float's low bits GS fixed point
+CAMERA_MATRIX           = 2             ; world to clip space, four quadwords
+BREAK_REQUEST           = 13            ; w: asks breakOnRequest to stop VU1
+
+; The two buffers the VIF alternates between start at 50 and 537.
+BUFFER_SUM              = 50 + 537      ; less one buffer's address: the other's
+
+; A batch, from the start of its buffer. RenderGlobset sends the first nine quadwords.
+MODEL_MATRIX            = 0             ; the glob to the world
+CLIP_MATRIX             = 4             ; the glob to clip space (computed)
+SHADING                 = 8             ; y: the outline's strength, z: how far it turns red
+SHARED_QUADWORDS        = 10            ; what a later batch takes from the one before it
+PASS                    = 10            ; SKINDESC: x flags, y the first address after the bones,
+                                        ;   z the vertices' weights, 0 when it has none
+RANGES                  = 11            ; x, y: the vertices' start and end; z, w: the edges'
+BONES                   = 12            ; x to w: the addresses of the four bones' matrices
+STATE_PACKET            = 13            ; GIF packet: ALPHA_1 and the lines' color
+LINE_COLOR              = 15
+LINE_PACKET_FIRST       = 18            ; two GIF packets, each the same line twice: antialiased
+LINE_PACKET_SECOND      = 26            ;   with the depth kept, then plain with only depth written
+LINE_PACKET_SUM         = LINE_PACKET_FIRST + LINE_PACKET_SECOND
+
+PASS_FIRST              = 1             ; flags of PASS: the glob's first batch
+PASS_NEXT               = 2             ;   and its second
+
+STATUS_SIGN             = 0x2           ; the status flag of a negative result
+CLIP_ANY                = 0xFFFFFF      ; the clip flags of the last four vertices
+
+OUTLINE_RED             = 160.0
+OUTLINE_STRENGTH        = 0.6
+ONE_OVER_255            = 0.003921568859368563
+LINE_PUSH               = 0.00023999999393709004 ; how far a line moves out, in clip space
+
+; A start that does nothing: the packet's first MSCAL only swaps the two buffers, so that the next
+; entry finds the batch in the other one.
+.entry doNothing, 0x000
+.reg buffer,              vi4
+        nop[e]                                      | nop
+        nop                                         | nop
+
+; Debugging aid, not called: stops VU1 (the D bit) when the EE asked for it.
+breakOnRequest:
+.reg request,             vi1
+.reg return,              vi15
+        nop                                         | ilw.w request, BREAK_REQUEST(vi0)
+        nop                                         | isw.w vi0, BREAK_REQUEST(vi0)
+        nop                                         | nop
+        nop                                         | nop
+        nop                                         | ibeq request, vi0, breakNotRequested
+        nop                                         | nop
+        nop[d]                                      | nop
+        nop                                         | nop
+
+breakNotRequested:
+        nop                                         | jr return
+        nop                                         | nop
+
+; ---------------------------------------------------------------------------------------------
+; setUpFirstBatch: the clip matrix and the outline's color. The return address waits in a
+; register that is turned like a stack: MR32 makes room, three more bring the field back.
+; ---------------------------------------------------------------------------------------------
+setUpFirstBatch:
+.reg returnStack,         vf2
+.reg shading,             vf3
+.reg color,               vf4
+.reg left,                vi1
+.reg right,               vi2
+.reg product,             vi3
+        nop                                         | mr32.xyzw returnStack, returnStack
+        nop                                         | mfir.x returnStack, return
+        nop                                         | lq.xyzw shading, SHADING(buffer)
+        nop                                         | lq.xyzw color, LINE_COLOR(buffer)
+        nop                                         | iaddiu left, vi0, CAMERA_MATRIX
+        nop                                         | iaddiu right, buffer, MODEL_MATRIX
+        nop                                         | bal return, multiplyMatrices
+        nop                                         | iaddiu product, buffer, CLIP_MATRIX
+
+        ; color += (red - color) * shading.z. Below full strength, alpha *= OUTLINE_STRENGTH * shading.y.
+.reg toRed,               vf5
+.reg belowFull,           vi1
+        subw.y vf0, shading, vf0.w                  | nop                                    ; its sign: strength below 1
+        itof0.xyzw color, color                     | nop
+        sub.yz toRed, vf0, vf0                      | loi OUTLINE_RED
+        addi.x toRed, vf0, I                        | loi OUTLINE_STRENGTH
+        muli.y shading, shading, I                  | fsand belowFull, STATUS_SIGN
+        sub.xyz toRed, toRed, color                 | nop
+        adda.xyz ACC, vf0, color                    | ibeq belowFull, vi0, outlineColorReady
+        maddz.xyz color, toRed, shading.z           | nop
+        muly.w color, color, shading.y              | nop
+
+outlineColorReady:
+        ftoi0.xyzw color, color                     | nop
+        nop                                         | sq.xyzw color, LINE_COLOR(buffer)
+        nop                                         | mtir return, returnStack.x
+        nop                                         | mr32.xyzw returnStack, returnStack
+        nop                                         | mr32.xyzw returnStack, returnStack
+        nop                                         | jr return
+        nop                                         | mr32.xyzw returnStack, returnStack
+
+; ---------------------------------------------------------------------------------------------
+; copySharedPart: brings the matrices and the constant packets over from the batch before.
+; ---------------------------------------------------------------------------------------------
+copySharedPart:
+.reg other,               vi5
+.reg from,                vi6
+.reg fromEnd,             vi7
+.reg to,                  vi8
+.reg copied,              vf3
+        nop                                         | iaddiu other, vi0, BUFFER_SUM
+        nop                                         | isub other, other, buffer
+        nop                                         | iaddiu from, other, 0
+        nop                                         | iaddiu to, buffer, 0
+        nop                                         | iaddiu fromEnd, from, SHARED_QUADWORDS
+
+copyMatrices:
+        nop                                         | lqi.xyzw copied, (from++)
+        nop                                         | nop
+        nop                                         | nop
+        nop                                         | ibne from, fromEnd, copyMatrices
+        nop                                         | sqi.xyzw copied, (to++)
+
+        ; Then what lies between the pass's own three quadwords and its first vertex.
+        nop                                         | ilw.y fromEnd, PASS(buffer)
+        nop                                         | iaddiu from, other, STATE_PACKET
+        nop                                         | iaddiu to, buffer, STATE_PACKET
+        nop                                         | iadd fromEnd, other, fromEnd
+        nop                                         | nop
+        nop                                         | ibeq fromEnd, from, copySharedDone
+        nop                                         | nop
+
+copyPackets:
+        nop                                         | lqi.xyzw copied, (from++)
+        nop                                         | nop
+        nop                                         | nop
+        nop                                         | ibne from, fromEnd, copyPackets
+        nop                                         | sqi.xyzw copied, (to++)
+
+copySharedDone:
+        nop                                         | jr return
+        nop                                         | nop
+
+; ---------------------------------------------------------------------------------------------
+; skinVertices: position = the sum of (bone i * position) * weight i, four bones. A weight is a
+; byte, 255 for 1.
+; ---------------------------------------------------------------------------------------------
+skinVertices:
+.reg vertex,              vi5
+.reg vertexEnd,           vi6
+.reg weightInput,         vi7
+.reg bone,                vi8
+.reg boneAddresses,       vf3
+.reg bone0X,              vf4
+.reg bone0Y,              vf5
+.reg bone0Z,              vf6
+.reg bone0Origin,         vf7
+.reg bone1X,              vf8
+.reg bone1Y,              vf9
+.reg bone1Z,              vf10
+.reg bone1Origin,         vf11
+.reg bone2X,              vf12
+.reg bone2Y,              vf13
+.reg bone2Z,              vf14
+.reg bone2Origin,         vf15
+.reg bone3X,              vf16
+.reg bone3Y,              vf17
+.reg bone3Z,              vf18
+.reg bone3Origin,         vf19
+        nop                                         | ilw.x vertex, RANGES(buffer)
+        nop                                         | ilw.y vertexEnd, RANGES(buffer)
+        nop                                         | ilw.z weightInput, PASS(buffer)
+        nop                                         | lq.xyzw boneAddresses, BONES(buffer)
+        nop                                         | iadd vertex, buffer, vertex
+        nop                                         | iadd vertexEnd, buffer, vertexEnd
+        nop                                         | iadd weightInput, buffer, weightInput
+        nop                                         | mtir bone, boneAddresses.x
+        nop                                         | iadd bone, buffer, bone
+        nop                                         | lq.xyzw bone0X, 0(bone)
+        nop                                         | lq.xyzw bone0Y, 1(bone)
+        nop                                         | lq.xyzw bone0Z, 2(bone)
+        nop                                         | lq.xyzw bone0Origin, 3(bone)
+        nop                                         | mtir bone, boneAddresses.y
+        nop                                         | iadd bone, buffer, bone
+        nop                                         | lq.xyzw bone1X, 0(bone)
+        nop                                         | lq.xyzw bone1Y, 1(bone)
+        nop                                         | lq.xyzw bone1Z, 2(bone)
+        nop                                         | lq.xyzw bone1Origin, 3(bone)
+        nop                                         | mtir bone, boneAddresses.z
+        nop                                         | iadd bone, buffer, bone
+        nop                                         | lq.xyzw bone2X, 0(bone)
+        nop                                         | lq.xyzw bone2Y, 1(bone)
+        nop                                         | lq.xyzw bone2Z, 2(bone)
+        nop                                         | lq.xyzw bone2Origin, 3(bone)
+        nop                                         | mtir bone, boneAddresses.w
+        nop                                         | iadd bone, buffer, bone
+        nop                                         | lq.xyzw bone3X, 0(bone)
+        nop                                         | lq.xyzw bone3Y, 1(bone)
+        nop                                         | lq.xyzw bone3Z, 2(bone)
+        nop                                         | lq.xyzw bone3Origin, 3(bone)
+
+skinVertexLoop:
+.reg position,            vf20
+.reg weights,             vf21
+.reg by0,                 vf22
+.reg by1,                 vf23
+.reg by2,                 vf24
+.reg by3,                 vf25
+        nop                                         | lq.xyz position, 0(vertex)
+        mulax.xyz ACC, bone0X, position.x           | lqi.xyzw weights, (weightInput++)
+        madday.xyz ACC, bone0Y, position.y          | nop
+        maddaz.xyz ACC, bone0Z, position.z          | nop
+        maddw.xyz by0, bone0Origin, vf0.w           | nop
+        itof0.xyzw weights, weights                 | loi ONE_OVER_255
+        mulax.xyz ACC, bone1X, position.x           | nop
+        madday.xyz ACC, bone1Y, position.y          | nop
+        maddaz.xyz ACC, bone1Z, position.z          | nop
+        maddw.xyz by1, bone1Origin, vf0.w           | nop
+        muli.xyzw weights, weights, I               | nop
+        mulax.xyz ACC, bone2X, position.x           | nop
+        madday.xyz ACC, bone2Y, position.y          | nop
+        maddaz.xyz ACC, bone2Z, position.z          | nop
+        maddw.xyz by2, bone2Origin, vf0.w           | nop
+        mulax.xyz ACC, bone3X, position.x           | nop
+        madday.xyz ACC, bone3Y, position.y          | nop
+        maddaz.xyz ACC, bone3Z, position.z          | nop
+        maddw.xyz by3, bone3Origin, vf0.w           | nop
+        mulax.xyz ACC, by0, weights.x               | nop
+        madday.xyz ACC, by1, weights.y              | nop
+        maddaz.xyz ACC, by2, weights.z              | nop
+        maddw.xyz position, by3, weights.w          | nop
+        nop                                         | sqi.xyz position, (vertex++)
+        nop                                         | nop
+        nop                                         | ibne vertex, vertexEnd, skinVertexLoop
+        nop                                         | nop
+        nop                                         | jr return
+        nop                                         | nop
+
+; ---------------------------------------------------------------------------------------------
+; projectVertices: each vertex to clip space, divided by its w, in place. Three vertices are in
+; flight in three sets of registers; the loop is unrolled three times.
+; ---------------------------------------------------------------------------------------------
+projectVertices:
+.reg clipX,               vf12
+.reg clipY,               vf13
+.reg clipZ,               vf14
+.reg clipOrigin,          vf15
+.reg positionA,           vf3
+.reg positionB,           vf4
+.reg positionC,           vf5
+.reg clipA,               vf6
+.reg clipB,               vf7
+.reg clipC,               vf8
+.reg dividedA,            vf9
+.reg dividedB,            vf10
+.reg dividedC,            vf11
+        nop                                         | ilw.x vertex, RANGES(buffer)
+        nop                                         | ilw.y vertexEnd, RANGES(buffer)
+        nop                                         | iadd vertex, buffer, vertex
+        nop                                         | iadd vertexEnd, buffer, vertexEnd
+        nop                                         | lq.xyzw positionA, 0(vertex)
+        nop                                         | lq.xyzw clipX, CLIP_MATRIX(buffer)
+        nop                                         | lq.xyzw clipY, CLIP_MATRIX+1(buffer)
+        nop                                         | lq.xyzw clipZ, CLIP_MATRIX+2(buffer)
+        nop                                         | lq.xyzw clipOrigin, CLIP_MATRIX+3(buffer)
+        mulax.xyzw ACC, clipX, positionA.x          | nop
+        madday.xyzw ACC, clipY, positionA.y         | nop
+        maddaz.xyzw ACC, clipZ, positionA.z         | nop
+        maddw.xyzw clipA, clipOrigin, vf0.w         | lq.xyzw positionB, 1(vertex)
+        mulax.xyzw ACC, clipX, positionB.x          | div Q, vf0.w, clipA.w
+        madday.xyzw ACC, clipY, positionB.y         | nop
+        maddaz.xyzw ACC, clipZ, positionB.z         | nop
+        maddw.xyzw clipB, clipOrigin, vf0.w         | lq.xyzw positionC, 2(vertex)
+        mulax.xyzw ACC, clipX, positionC.x          | div Q, vf0.w, clipB.w
+        madday.xyzw ACC, clipY, positionC.y         | nop
+        maddaz.xyzw ACC, clipZ, positionC.z         | nop
+        maddw.xyzw clipC, clipOrigin, vf0.w         | lq.xyzw positionA, 3(vertex)
+        mulq.xyz dividedA, clipA, Q                 | nop
+
+projectVertexLoop:
+        mulax.xyzw ACC, clipX, positionA.x          | div Q, vf0.w, clipC.w
+        madday.xyzw ACC, clipY, positionA.y         | sqi.xyz dividedA, (vertex++)
+        maddaz.xyzw ACC, clipZ, positionA.z         | nop
+        maddw.xyzw clipA, clipOrigin, vf0.w         | lq.xyzw positionB, 3(vertex)
+        mulq.xyz dividedB, clipB, Q                 | ibeq vertex, vertexEnd, projectDone
+        mulax.xyzw ACC, clipX, positionB.x          | div Q, vf0.w, clipA.w
+        madday.xyzw ACC, clipY, positionB.y         | sqi.xyz dividedB, (vertex++)
+        maddaz.xyzw ACC, clipZ, positionB.z         | nop
+        maddw.xyzw clipB, clipOrigin, vf0.w         | lq.xyzw positionC, 3(vertex)
+        mulq.xyz dividedC, clipC, Q                 | ibeq vertex, vertexEnd, projectDone
+        mulax.xyzw ACC, clipX, positionC.x          | div Q, vf0.w, clipB.w
+        madday.xyzw ACC, clipY, positionC.y         | sqi.xyz dividedC, (vertex++)
+        maddaz.xyzw ACC, clipZ, positionC.z         | nop
+        maddw.xyzw clipC, clipOrigin, vf0.w         | lq.xyzw positionA, 3(vertex)
+        mulq.xyz dividedA, clipA, Q                 | ibne vertex, vertexEnd, projectVertexLoop
+        nop                                         | nop
+
+projectDone:
+        nop                                         | jr return
+        nop                                         | nop
+
+; ---------------------------------------------------------------------------------------------
+; drawOutline: an edge record holds four vertex numbers a, b, c, d: the edge is b-c, and a and d
+; are the far corners of its two faces. When both lie on the same side of b-c on the screen, one
+; face looks at the camera and the other away: b-c is on the silhouette, and a line is drawn. An
+; edge with any of the four outside the view is left out.
+; ---------------------------------------------------------------------------------------------
+drawOutline:
+.reg vertices,            vi5
+.reg edge,                vi6
+.reg edgeEnd,             vi7
+.reg linePacket,          vi8
+.reg screenScale,         vf3
+.reg screenOffset,        vf4
+.reg lineStart,           vf19
+.reg lineEnd,             vf20
+.reg indexA,              vi9
+.reg indexB,              vi10
+.reg indexC,              vi11
+.reg indexD,              vi12
+.reg cornerA,             vf5
+.reg cornerB,             vf6
+.reg cornerC,             vf7
+.reg cornerD,             vf8
+        nop                                         | ilw.x vertices, RANGES(buffer)
+        nop                                         | ilw.z edge, RANGES(buffer)
+        nop                                         | ilw.w edgeEnd, RANGES(buffer)
+        nop                                         | lq.xyzw screenScale, SCREEN_SCALE(vi0)
+        nop                                         | lq.xyzw screenOffset, SCREEN_OFFSET(vi0)
+        nop                                         | iaddiu linePacket, vi0, LINE_PACKET_FIRST
+        nop                                         | iadd vertices, buffer, vertices
+        nop                                         | iadd edgeEnd, buffer, edgeEnd
+        nop                                         | iadd edge, buffer, edge
+        sub.xyzw lineStart, vf0, vf0                | ilw.x indexA, 0(edge)
+        sub.xyzw lineEnd, vf0, vf0                  | ilw.y indexB, 0(edge)
+        nop                                         | ilw.z indexC, 0(edge)
+        nop                                         | ilw.w indexD, 0(edge)
+        nop                                         | iadd indexA, indexA, vertices
+        nop                                         | iadd indexB, indexB, vertices
+        nop                                         | iadd indexC, indexC, vertices
+        nop                                         | iadd indexD, indexD, vertices
+        nop                                         | lq.xyzw cornerA, 0(indexA)
+        nop                                         | lq.xyzw cornerB, 0(indexB)
+        nop                                         | lq.xyzw cornerC, 0(indexC)
+        nop                                         | lq.xyzw cornerD, 0(indexD)
+
+edgeLoop:
+        ; The next record's corners are loaded while this one is worked out.
+.reg edgeBC,              vf9
+.reg edgeAB,              vf10
+.reg edgeCD,              vf11
+.reg lengthSquared,       vf12
+.reg normalABC,           vf13
+.reg normalBCD,           vf14
+.reg pushedB,             vf15
+.reg pushedC,             vf16
+.reg outside,             vi1
+.reg negative,            vi2
+        sub.xyz edgeBC, cornerC, cornerB            | ilw.x indexA, 1(edge)
+        sub.xyz edgeAB, cornerB, cornerA            | ilw.y indexB, 1(edge)
+        sub.xyz edgeCD, cornerD, cornerC            | ilw.z indexC, 1(edge)
+        clipw.xyz cornerA, vf0                      | ilw.w indexD, 1(edge)
+        mul.xy lengthSquared, edgeBC, edgeBC        | iaddiu edge, edge, 1
+        opmula.xyz ACC, edgeAB, edgeBC              | iadd indexA, indexA, vertices
+        opmsub.xyz normalABC, edgeBC, edgeAB        | iadd indexB, indexB, vertices
+        opmula.xyz ACC, edgeCD, edgeBC              | iadd indexC, indexC, vertices
+        opmsub.xyz normalBCD, edgeBC, edgeCD        | iadd indexD, indexD, vertices
+        clipw.xyz cornerB, vf0                      | move.xyzw pushedB, cornerB
+        clipw.xyz cornerC, vf0                      | move.xyzw pushedC, cornerC
+        clipw.xyz cornerD, vf0                      | lq.xyzw cornerA, 0(indexA)
+        mul.z vf0, normalABC, normalBCD             | lq.xyzw cornerB, 0(indexB)             ; negative: the faces turn opposite ways
+        addy.x lengthSquared, lengthSquared, lengthSquared.y | lq.xyzw cornerC, 0(indexC)
+        nop                                         | lq.xyzw cornerD, 0(indexD)
+        nop                                         | fcand CLIP_ANY
+        add.z vf0, normalABC, vf0                   | fsand negative, STATUS_SIGN            ; the sign of the first face, for STATUS below
+        nop                                         | ibne outside, vi0, edgeSkipped
+        nop                                         | ersqrt P, lengthSquared.x
+
+        ; Push both ends out from the faces, and c along the edge too, so that the lines of a
+        ; corner meet.
+.reg outward,             vf17
+.reg along,               vf18
+.reg oneOverLength,       vf21
+        addy.x outward, vf0, edgeBC.y               | ibeq negative, vi0, edgeSkipped
+        subx.y outward, vf0, edgeBC.x               | fsand negative, STATUS_SIGN
+        nop                                         | loi LINE_PUSH
+        muli.xy along, edgeBC, I                    | ibeq negative, vi0, outwardSignReady
+        nop                                         | nop
+        nop                                         | loi -LINE_PUSH
+
+outwardSignReady:
+        muli.xy outward, outward, I                 | nop
+        add.xy along, along, outward                | nop
+        nop                                         | waitp
+        nop                                         | mfp.x oneOverLength, P
+        mulx.xy outward, outward, oneOverLength.x   | nop
+        mulx.xy along, along, oneOverLength.x       | nop
+        add.xy pushedB, pushedB, outward            | nop
+        add.xy pushedC, pushedC, along              | nop
+
+        ; To the screen, into both lines of the packet, and kick it. The two packets take turns: the
+        ; GIF may still be reading the other.
+.reg packet,              vi1
+.reg packetSum,           vi2
+        mula.xyz ACC, pushedB, screenScale          | nop
+        maddw.xyz lineStart, screenOffset, vf0.w    | nop
+        mula.xyz ACC, pushedC, screenScale          | nop
+        maddw.xyz lineEnd, screenOffset, vf0.w      | iadd packet, linePacket, buffer
+        nop                                         | sq.xyzw lineStart, 2(packet)
+        nop                                         | sq.xyzw lineStart, 6(packet)
+        nop                                         | sq.xyzw lineEnd, 3(packet)
+        nop                                         | sq.xyzw lineEnd, 7(packet)
+        nop                                         | iaddiu packetSum, vi0, LINE_PACKET_SUM
+        nop                                         | isub linePacket, packetSum, linePacket
+        nop                                         | nop
+        nop                                         | nop
+        nop                                         | xgkick packet
+
+edgeSkipped:
+        nop                                         | ibne edge, edgeEnd, edgeLoop
+        nop                                         | nop
+        nop                                         | jr return
+        nop                                         | nop
+
+; =============================================================================================
+; The entries that work
+; =============================================================================================
+;
+; Sets the batch up and kicks its state packet. The start before this one swapped the buffers.
+.entry prepareBatch, 0x738
+.reg top,                 vi1
+        nop                                         | xtop top
+        nop                                         | iaddiu buffer, vi0, BUFFER_SUM
+        nop                                         | isub buffer, buffer, top
+.reg flags,               vi1
+.reg wanted,              vi2
+        nop                                         | ilw.x flags, PASS(buffer)
+        nop                                         | iaddiu wanted, vi0, PASS_FIRST
+        nop                                         | iand wanted, wanted, flags
+        nop                                         | nop
+        nop                                         | ibeq wanted, vi0, notFirstBatch
+        nop                                         | nop
+        nop                                         | bal return, setUpFirstBatch
+        nop                                         | nop
+
+notFirstBatch:
+        nop                                         | ilw.x flags, PASS(buffer)
+        nop                                         | iaddiu wanted, vi0, PASS_NEXT
+        nop                                         | iand wanted, wanted, flags
+        nop                                         | nop
+        nop                                         | ibeq wanted, vi0, batchPrepared
+        nop                                         | nop
+        nop                                         | bal return, copySharedPart
+        nop                                         | nop
+
+batchPrepared:
+        nop                                         | iaddiu packet, buffer, STATE_PACKET
+        nop                                         | xgkick packet
+        nop[e]                                      | nop
+        nop                                         | nop
+
+; Skins, projects and draws. `buffer` still holds the batch's from prepareBatch: TOP is read, but
+; not used.
+.entry drawBatch, 0x7f0
+        nop                                         | xtop top
+.reg weightsAddress,      vi1
+        nop                                         | ilw.z weightsAddress, PASS(buffer)
+        nop                                         | nop
+        nop                                         | nop
+        nop                                         | nop
+        nop                                         | ibeq weightsAddress, vi0, drawWithoutBones
+        nop                                         | nop
+        nop                                         | bal return, skinVertices
+        nop                                         | nop
+
+drawWithoutBones:
+        nop                                         | bal return, projectVertices
+        nop                                         | nop
+        nop                                         | bal return, drawOutline
+        nop                                         | nop
+        nop[e]                                      | nop
+        nop                                         | nop
+
+; ---------------------------------------------------------------------------------------------
+; multiplyMatrices: [product] = [left] * [right], four quadwords each, a column a quadword.
+; ---------------------------------------------------------------------------------------------
+multiplyMatrices:
+.reg left0,               vf20
+.reg left1,               vf21
+.reg left2,               vf22
+.reg left3,               vf23
+.reg right0,              vf24
+.reg right1,              vf25
+.reg right2,              vf26
+.reg right3,              vf27
+.reg product0,            vf28
+.reg product1,            vf29
+.reg product2,            vf30
+.reg product3,            vf31
+        nop                                         | lq.xyzw right0, 0(right)
+        nop                                         | lq.xyzw left0, 0(left)
+        nop                                         | lq.xyzw left1, 1(left)
+        nop                                         | lq.xyzw left2, 2(left)
+        nop                                         | lq.xyzw left3, 3(left)
+        mulax.xyzw ACC, left0, right0.x             | lq.xyzw right1, 1(right)
+        madday.xyzw ACC, left1, right0.y            | lq.xyzw right2, 2(right)
+        maddaz.xyzw ACC, left2, right0.z            | lq.xyzw right3, 3(right)
+        maddw.xyzw product0, left3, right0.w        | nop
+        mulax.xyzw ACC, left0, right1.x             | nop
+        madday.xyzw ACC, left1, right1.y            | nop
+        maddaz.xyzw ACC, left2, right1.z            | nop
+        maddw.xyzw product1, left3, right1.w        | sq.xyzw product0, 0(product)
+        mulax.xyzw ACC, left0, right2.x             | nop
+        madday.xyzw ACC, left1, right2.y            | nop
+        maddaz.xyzw ACC, left2, right2.z            | nop
+        maddw.xyzw product2, left3, right2.w        | sq.xyzw product1, 1(product)
+        mulax.xyzw ACC, left0, right3.x             | nop
+        madday.xyzw ACC, left1, right3.y            | nop
+        maddaz.xyzw ACC, left2, right3.z            | nop
+        maddw.xyzw product3, left3, right3.w        | sq.xyzw product2, 2(product)
+        nop                                         | jr return
+        nop                                         | sq.xyzw product3, 3(product)

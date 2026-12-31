@@ -165,6 +165,9 @@ class ProgramEntryTests(unittest.TestCase):
     def test_movie_program_entries(self):
         self.assertEqual(sorted(vuasm.read_program('src/vu/movie.vsm').entries.values()), [0x000, 0x030, 0x060, 0x090, 0x0C0, 0x100, 0x140, 0x650])
 
+    def test_outline_program_entries(self):
+        self.assertEqual(sorted(vuasm.read_program('src/vu/outline.vsm').entries.values()), [0x000, 0x738, 0x7F0])
+
 
 if __name__ == '__main__':
     unittest.main()

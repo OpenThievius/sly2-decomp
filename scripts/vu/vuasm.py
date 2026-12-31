@@ -486,6 +486,7 @@ REPOSITORY = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__f
 # source: the bytes of .vutext the EE uploads for it (the arguments of EnsureVu1Code, less the section's address)
 PROGRAMS = {
     'src/vu/movie.vsm': (0x11B0, 0x1A80),
+    'src/vu/outline.vsm': (0x1A90, 0x23C0),
 }
 
 
