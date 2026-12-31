@@ -171,6 +171,9 @@ class ProgramEntryTests(unittest.TestCase):
     def test_blip_program_entries(self):
         self.assertEqual(sorted(vuasm.read_program('src/vu/blip.vsm').entries.values()), [0x000, 0x390, 0x870])
 
+    def test_shadow_volume_program_entries(self):
+        self.assertEqual(sorted(vuasm.read_program('src/vu/shadow.vsm').entries.values()), [0x0000, 0x1910, 0x1A68, 0x1AA0, 0x1C48])
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -16,6 +16,7 @@ Programs with source in `src/vu/`, written by hand with names and comments (the 
 | `src/vu/movie.vsm` | 280 | [The movie program](#the-movie-program) |
 | `src/vu/outline.vsm` | 292 | [The outline program](#the-outline-program) |
 | `src/vu/blip.vsm` | 472 | [The blip program](#the-blip-program) |
+| `src/vu/shadow.vsm` | 972 | [The shadow volume program](#the-shadow-volume-program) |
 
 ## What the disassembly shows
 
@@ -173,6 +174,43 @@ and time of birth at +3.
 
 **Output.** One GIF packet at TOP + 48. Each particle's ten quadwords become a texture register write, a color and the four corners of a strip,
 over the input. A particle with a corner out of view keeps its place with drawing off. No register carries a value from one start to the next.
+
+## The shadow volume program
+
+`src/vu/shadow.vsm` draws the volumes that count shadows into the frame buffer's green, and replays the full-screen copies that go with
+them. `AddFrameCopyPacket` uploads it (`.vutext` bytes `0x23d0` to `0x4250`). US and PAL differ in one number, `GUARD_BAND_Y`.
+
+| Entry | Name | Started by | Does |
+| :--- | :--- | :--- | :--- |
+| `0x0000` | `doNothing` | `LoadGlobStreamedFromBrx`, `LoadGlobIndexedFromBrx`, for each batch, then the next two | swaps the two buffers |
+| `0x1910` | `prepareVolume` | | builds the volume, moves it to the screen, kicks its state |
+| `0x1a68` | `drawVolume` | | draws the triangles that need clipping, then the strip |
+| `0x1aa0` | `replayFrameCopy` | `AddFrameCopyPacket` | patches FRAME and TEX0 words into a packet and kicks it |
+| `0x1c48` | `replayTexturedFrameCopy` | `AddFrameCopyPacketTextured` | the same |
+
+**Constants**, at absolute addresses: 0 and 1 screen scale and offset, 2 to 5 the camera's clip matrix, 11 and 12 the eight words a frame copy
+can patch in, 13.w a break request. 14 to 49 is the clipper's work area.
+
+**A batch's input**, from the start of its buffer:
+
+| Address | Holds |
+| :--- | :--- |
+| 0 to 3 | the glob's matrix |
+| 10 | x flags (1 first batch, 2 second, 4 skinned, 8 the only one, `0x400` drawn along the world's axes), y the first address after the bones, z how many vertices the volume has |
+| 11 | x, y the caster's vertices, start and end; z, w its edges (none: the volume comes ready made) |
+| 12 | x, y the volume's vertices, start and end; z the GS state part, w the one for a volume the near plane cuts |
+| 13 | the addresses of the four bones' matrices |
+| 14 to 18 | the light, `SHADOWBLOCK` of `BuildObjectLightPacket`: its matrix, x the camera may be in the volume, y where the caster starts, 1 for the far end |
+
+A frame copy's input is a list of patches at 27 (which word, where) and the packet at 35.
+
+**The volume.** Each silhouette edge, seen from the light, adds six vertices to one strip: a triangle to a point on the light's axis at the
+caster's depth, the two of the side, and a triangle to the far tip. Every triangle is drawn as a color: green + 2 where it faces the camera,
+- 2 where it faces away.
+
+**Output.** The state packet, a GIF packet for each clipped triangle, and the strip; the strip a second time with the second state when the near
+plane cuts the volume. A batch's results (the projected vertices, 10.w and 18.x) stay in its buffer between `prepareVolume` and `drawVolume`; the
+next batch copies the matrices, the light and the state from there.
 
 ## Not done
 
