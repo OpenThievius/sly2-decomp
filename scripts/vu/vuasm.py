@@ -16,12 +16,13 @@ program), `Ln:` for a branch target (n is the instruction index; branch operands
 to `.vu` when it differs. The assembler is the inverse of the tables in vudis.py, so a change there changes both.
 
 The programs of src/vu/ (`.vsm`, docs/game/vu1-microcode.md) are written by hand in a syntax with names, a subset of sly1-decomp's plus `.reg`
-and `.entry`. One pair per line, `upper | lower`; the flags follow the upper mnemonic (`nop[e]`), and `loi VALUE` as the lower half sets I.
+and `.entry`. One pair per line, `upper | lower`; the flags follow the upper mnemonic (`nop[e]`), and `loi VALUE` as the lower half sets I (`loi bits(VALUE)`: the word itself, not a float).
 
   ; comment                    to the end of the line
   NAME = EXPRESSION            a constant: numbers and earlier constants with + - * << >> & |
-  .reg NAME, vf1               a name for a register; a field is written NAME.x (or vf1.x)
-  NAME:                        a label, for branches
+  .reg NAME, vf1               a name for a register, from here on: a later `.reg` may move it. A field is written NAME.x (or vf1.x)
+  NAME:                        a label, for branches; elsewhere its instruction index, the form a register branch (`jalr`) takes
+  .if VERSION_EU               lines for PAL only, up to `.else` or `.endif`; those after `.else` are US's
   .entry NAME, BYTE_ADDRESS    a label the game starts by address: an error when the code before it moved it"""
 import argparse
 import ast
@@ -140,7 +141,8 @@ def parse_target(text, index):
     match = re.fullmatch(r'L(\d+)', text.strip())
     if not match:
         raise AssemblyError(f'bad branch target {text!r}')
-    return signed_field(int(match.group(1)) - (index + 1), 11)
+    # the program counter wraps at the end of micro memory, so 11 bits reach every instruction
+    return (int(match.group(1)) - (index + 1)) % MICRO_MEMORY_INSTRUCTIONS
 
 
 def special_lower(op11, extra=0):
@@ -204,7 +206,7 @@ def assemble_lower(text, index):
         if name == 'xgkick':
             return special_lower(op11, register(parts[0], 'vi') << 11)
         if name in ('esadd', 'ersadd', 'eleng', 'erleng', 'eatanxy', 'eatanxz', 'esum'):
-            return special_lower(op11, register(parts[1], 'vf') << 11)
+            return special_lower(op11, mask | register(parts[1], 'vf') << 11)
         fs, fsf = field_letter(parts[1])  # the e-instructions that name a field
         return special_lower(op11, fsf << 21 | fs << 11)
     if name in LOWER_OP7_BY_NAME:
@@ -346,16 +348,19 @@ def evaluate(text, constants):
 class ProgramSource:
     """A `.vsm` program: `code` is its bytes from VU address 0, `entries` the byte address of each `.entry`."""
 
-    def __init__(self, text):
+    def __init__(self, text, defined=()):
+        self.defined, self.conditions = defined, []
         self.constants, self.registers, self.labels, self.entries = {}, {}, {}, {}
         instructions = []
         for number, line in enumerate(text.split('\n'), 1):
             line = line.split(';')[0].strip()
             if line:
                 self.located(number, self.read_line, line, number, instructions)
+        if self.conditions:
+            raise AssemblyError('.if without .endif')
         if len(instructions) > MICRO_MEMORY_INSTRUCTIONS:
             raise AssemblyError(f'{len(instructions)} instructions do not fit VU1')
-        self.code = b''.join(self.located(number, self.instruction, line, index) for index, (number, line) in enumerate(instructions))
+        self.code = b''.join(self.located(number, self.instruction, line, index, registers) for index, (number, line, registers) in enumerate(instructions))
 
     @staticmethod
     def located(number, function, *arguments):
@@ -370,14 +375,26 @@ class ProgramSource:
         table[name] = value
 
     def read_line(self, line, number, instructions):
-        if '|' in line and '=' not in line:
-            instructions.append((number, line))
+        if match := re.fullmatch(r'\.if\s+(\w+)', line):
+            if self.conditions:
+                raise AssemblyError('.if inside .if')
+            self.conditions = [match.group(1) in self.defined]
+        elif line in ('.else', '.endif'):
+            if not self.conditions:
+                raise AssemblyError(f'{line} without .if')
+            self.conditions = [not self.conditions[0]] if line == '.else' else []
+        elif self.conditions == [False]:
+            return
+        elif '|' in line and '=' not in line:
+            instructions.append((number, line, dict(self.registers)))
         elif match := re.fullmatch(rf'({NAME})\s*=\s*(.+)', line):
             self.define(self.constants, match.group(1), evaluate(match.group(2), self.constants))
         elif match := re.fullmatch(rf'({NAME}):', line):
             self.define(self.labels, match.group(1), len(instructions))
         elif match := re.fullmatch(rf'\.reg\s+({NAME})\s*,\s*(v[fi]\d+)', line):
-            self.define(self.registers, match.group(1), match.group(2))
+            if match.group(1) not in self.registers:
+                self.define(self.registers, match.group(1), None)
+            self.registers[match.group(1)] = match.group(2)
         elif match := re.fullmatch(rf'\.entry\s+({NAME})\s*,\s*(.+)', line):
             name, wanted, address = match.group(1), evaluate(match.group(2), self.constants), len(instructions) * 8
             if address != wanted:
@@ -408,7 +425,7 @@ class ProgramSource:
         return str(self.integer(text))
 
     def integer(self, text):
-        value = evaluate(text, self.constants)
+        value = evaluate(text, {**self.constants, **self.labels})
         if not isinstance(value, int):
             raise AssemblyError(f'{text!r} is not an integer')
         return value
@@ -420,6 +437,8 @@ class ProgramSource:
             raise AssemblyError(f'cannot read {text.strip()!r}')
         mnemonic, flags, operands = match.group(1), match.group(2) or '', split_operands(match.group(3) or '')
         if mnemonic == 'loi':
+            if match := re.fullmatch(r'bits\((.+)\)', operands[0]):
+                return f'loi {struct.unpack("<f", struct.pack("<I", self.integer(match.group(1))))[0]!r}', 'i'
             return f'loi {float(evaluate(operands[0], self.constants))!r}', 'i'
         if mnemonic in BRANCHES:
             if operands[-1] not in self.labels:
@@ -429,7 +448,8 @@ class ProgramSource:
             translated = [self.operand(operand) for operand in operands]
         return f'{mnemonic} {", ".join(translated)}'.strip(), flags
 
-    def instruction(self, line, index):
+    def instruction(self, line, index, registers):
+        self.registers = registers
         upper, lower = line.split('|', 1)
         upper_text, flags = self.half(upper)
         lower_text, lower_flags = self.half(lower)
@@ -469,9 +489,9 @@ PROGRAMS = {
 }
 
 
-def read_program(source):
+def read_program(source, defined=()):
     with open(os.path.join(REPOSITORY, source), encoding='utf-8') as handle:
-        return ProgramSource(handle.read())
+        return ProgramSource(handle.read(), defined)
 
 
 def first_difference(built, original):
@@ -486,7 +506,7 @@ def check(arguments):
     section = dict(sections(arguments.executable))['.vutext']
     failed = False
     for source, (start, end) in PROGRAMS.items():
-        built, original = read_program(source).code, uploaded_image(section[start:end])
+        built, original = read_program(source, arguments.define).code, uploaded_image(section[start:end])
         difference = first_difference(built, original)
         failed |= difference is not None
         print(f'{source}: {len(built) // 8} instructions, ' + ('identical' if difference is None else f'DIFFERENT from {difference:#x} (the executable has {len(original) // 8})'))
@@ -525,6 +545,7 @@ def main():
     assembler.add_argument('output')
     program_checker = sub.add_parser('check')
     program_checker.add_argument('executable')
+    program_checker.add_argument('--define', action='append', default=[], help='what `.if` tests: VERSION_EU for the PAL executable')
     arguments = parser.parse_args()
     if arguments.command == 'check':
         return check(arguments)

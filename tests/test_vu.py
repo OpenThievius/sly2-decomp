@@ -56,6 +56,14 @@ class VuAssemblerTests(unittest.TestCase):
         lower, upper = vuasm.assemble_pair('nop', 'loi 1.5', 'i', 0)
         self.assertEqual((lower, upper >> 31), (0x3FC00000, 1))
 
+    def test_branch_past_the_end_of_micro_memory_wraps(self):
+        lower = 0x20 << 25 | (1909 - 88) & 0x7FF
+        self.assertEqual(vuasm.assemble_lower('b L1909', 87), lower)
+
+    def test_length_operation_keeps_its_fields(self):
+        text = 'erleng.xyz P, vf18'
+        self.assertEqual(vudis.decode_lower(vuasm.assemble_lower(text, 0), 0), text)
+
     def test_unreproducible_instruction_is_kept_as_raw_words(self):
         data = bytes.fromhex('0000000000000000') + bytes.fromhex('3c03000700000003')  # a lower word the text cannot express
         lines, raw = vuasm.source_lines(data)
@@ -94,6 +102,25 @@ class ProgramSourceTests(unittest.TestCase):
         with self.assertRaisesRegex(vuasm.AssemblyError, 'line 2: entry draw is at 0x8'):
             vuasm.ProgramSource('nop | nop\n.entry draw, 0x10\nnop | nop')
 
+    def test_register_name_moved_by_a_later_reg(self):
+        self.assertSameCode('.reg point, vf3\nnop | lq.xyzw point, 0(vi1)\n.reg point, vf4\nnop | lq.xyzw point, 0(vi1)',
+                            'nop | lq.xyzw vf3, 0(vi1)\nnop | lq.xyzw vf4, 0(vi1)')
+
+    def test_float_constant_as_raw_bits(self):
+        self.assertSameCode('nop | loi bits(0x3FC00000)', 'nop | loi 1.5 [i]')
+
+    def test_label_as_an_instruction_index(self):
+        self.assertSameCode('nop | iaddiu vi1, vi0, later\nlater:\nnop | nop', 'nop | iaddiu vi1, vi0, 1\nnop | nop')
+
+    def test_lines_for_one_version(self):
+        source = '.if VERSION_EU\nBAND = 2\n.else\nBAND = 1\n.endif\nnop | iaddiu vi1, vi0, BAND'
+        self.assertEqual([vuasm.ProgramSource(source, defined).code for defined in ((), ('VERSION_EU',))],
+                         [vuasm.assemble(f'nop | iaddiu vi1, vi0, {band}') for band in (1, 2)])
+
+    def test_unclosed_version_block_is_an_error(self):
+        with self.assertRaisesRegex(vuasm.AssemblyError, 'without .endif'):
+            vuasm.ProgramSource('.if VERSION_EU\nnop | nop')
+
     def test_unknown_name_is_an_error(self):
         with self.assertRaises(vuasm.AssemblyError):
             vuasm.ProgramSource('nop | iaddiu vi1, vi0, MISSING')
@@ -117,7 +144,7 @@ class UploadedImageTests(unittest.TestCase):
 class RetailProgramTests(unittest.TestCase):
     """Each program of src/vu/ against the contributor's own executables: the same bytes, in both versions."""
 
-    def check_executable(self, name):
+    def check_executable(self, name, defined=()):
         executable = os.path.join(vuasm.REPOSITORY, 'work', 'elf', name)
         if not os.path.exists(executable):
             self.skipTest(f'needs your own work/elf/{name}')
@@ -125,13 +152,13 @@ class RetailProgramTests(unittest.TestCase):
         for source, (start, end) in vuasm.PROGRAMS.items():
             with self.subTest(source=source):
                 # the address only: a failure must not print the game's bytes
-                self.assertIsNone(vuasm.first_difference(vuasm.read_program(source).code, vuasm.uploaded_image(section[start:end])))
+                self.assertIsNone(vuasm.first_difference(vuasm.read_program(source, defined).code, vuasm.uploaded_image(section[start:end])))
 
     def test_programs_equal_the_us_executable(self):
         self.check_executable('SCUS_973.16')
 
     def test_programs_equal_the_pal_executable(self):
-        self.check_executable('SCES_525.29')
+        self.check_executable('SCES_525.29', ('VERSION_EU',))
 
 
 class ProgramEntryTests(unittest.TestCase):

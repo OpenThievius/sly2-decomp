@@ -96,6 +96,7 @@ pal: ## PAL (needs work/elf/SCES_525.29, see docs/build/building.md): pair the f
 	.venv/bin/python scripts/version_check.py --jobs $(JOBS)
 	.venv/bin/python scripts/pal_diff.py
 	.venv/bin/python scripts/pal_report.py
+	.venv/bin/python scripts/vu/vuasm.py check work/elf/SCES_525.29 --define VERSION_EU
 
 config: ## Regenerate config/us/sly2.us.yaml and pieces.tsv: one unit per module for code, rodata and data
 	python3 -I scripts/build/gen_splat_config.py --reset

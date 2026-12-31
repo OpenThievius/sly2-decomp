@@ -154,7 +154,7 @@ def decode_lower(word, index):
             if name == 'xgkick':
                 return f'xgkick vi{is_}'
             if name in ('esadd', 'ersadd', 'eleng', 'erleng', 'eatanxy', 'eatanxz', 'esum'):
-                return f'{name} P, vf{is_}'
+                return f'{name}{suffix} P, vf{is_}'
             return f'{name} P, vf{is_}{FIELDS[fsf]}'
         return f'.lower_unknown {word:#010x}'
     name = LOWER_OP7.get(op7)

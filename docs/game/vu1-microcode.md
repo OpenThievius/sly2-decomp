@@ -6,7 +6,7 @@ in 23 `.DVP.overlay.*` sections (`0x800`-byte chunks outside the loaded segments
 
 `scripts/vu/vudis.py <executable>` disassembles all of it (upper and lower word, I/E/M/D/T flags, `loi` constants, branch labels).
 `scripts/vu/vuasm.py` assembles that text again and proves it rebuilds every byte (`vuasm.py verify`; `make elf` runs it): an instruction whose
-text leaves out a field is kept as raw words, 40 of 4,264 in `.vutext` (the `MPG` codes between chunks among them) and none in the overlays. `scripts/vu/find_uploads.py` lists where the game code refers into `.vutext`. Instruction indices below are byte offset / 8.
+text leaves out a field is kept as raw words, 21 of 4,264 in `.vutext` (the VIF codes between and around the programs) and none in the overlays. `scripts/vu/find_uploads.py` lists where the game code refers into `.vutext`. Instruction indices below are byte offset / 8.
 
 Programs with source in `src/vu/`, written by hand with names and comments (the syntax is in `vuasm.py`'s docstring). `vuasm.py check
 <executable>` (`make elf` and `tests/test_vu.py` run it) assembles each one and compares it with the image the executable uploads:
