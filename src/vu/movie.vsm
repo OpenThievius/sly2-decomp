@@ -355,7 +355,8 @@ shapeWithinBudget:
 ; holds count as denormal floats: what is written is 0, so no vertex has XYZ2's no-draw bit.
 ;
 ; Three vertices are in flight, in three sets of registers: the loop is unrolled three times. A
-; turn loads one vertex, converts the one before it and transforms and stores the one before that.
+; turn loads one vertex, converts the one before it, transforms the one before that and stores the
+; one before that.
 .reg rawA,                  vf11
 .reg localA,                vf12
 .reg screenA,               vf13

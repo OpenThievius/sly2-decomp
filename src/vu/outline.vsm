@@ -21,7 +21,7 @@ BREAK_REQUEST           = 13            ; w: asks breakOnRequest to stop VU1
 ; The two buffers the VIF alternates between start at 50 and 537.
 BUFFER_SUM              = 50 + 537      ; less one buffer's address: the other's
 
-; A batch, from the start of its buffer. RenderGlobset sends the first nine quadwords.
+; A batch, from the start of its buffer. RenderGlobset sends 0 to 3 and 8.
 MODEL_MATRIX            = 0             ; the glob to the world
 CLIP_MATRIX             = 4             ; the glob to clip space (computed)
 SHADING                 = 8             ; y: the outline's strength, z: how far it turns red
@@ -317,7 +317,7 @@ projectDone:
 ; drawOutline: an edge record holds four vertex numbers a, b, c, d: the edge is b-c, and a and d
 ; are the far corners of its two faces. When both lie on the same side of b-c on the screen, one
 ; face looks at the camera and the other away: b-c is on the silhouette, and a line is drawn. An
-; edge with any of the four outside the view is left out.
+; edge with any of the four outside the range the GS can draw is left out.
 ; ---------------------------------------------------------------------------------------------
 drawOutline:
 .reg vertices,            vi5

@@ -6,7 +6,7 @@
 ; LoadGlobStreamedFromBrx and LoadGlobIndexedFromBrx build start the first three entries, in order,
 ; for each batch. docs/game/vu1-microcode.md, "The shadow volume program", has the inputs, the
 ; outputs and the callers. The syntax is described in scripts/vu/vuasm.py. US and PAL differ in one
-; number (GUARD_BAND_Y).
+; number (VIEW_SCALE_Y).
 ;
 ; A volume runs from the caster's silhouette, seen from the light, to the far end of the shadow. Its
 ; triangles are drawn as colors: green + 2 where one faces the camera, - 2 where one faces away.
@@ -95,12 +95,13 @@ HALF_EOP                = 0x4000        ; doubled: the EOP bit of a GIF tag
 ONE_OVER_255            = 0.003921568859368563
 FAR_TIP                 = 1.5           ; where the volume closes, in the light's z
 
-; How far past the view a triangle may go before it must be clipped: the GS clips up to there.
-GUARD_BAND_X            = 7.929999828338623
+; Clip space is as wide as the range the GS can draw, wider than the screen by these factors: x and
+; y times them, against w, is a test for the screen itself.
+VIEW_SCALE_X            = 7.929999828338623
 .if VERSION_EU
-GUARD_BAND_Y            = 15.800000190734863
+VIEW_SCALE_Y            = 15.800000190734863
 .else
-GUARD_BAND_Y            = 18.100000381469727
+VIEW_SCALE_Y            = 18.100000381469727
 .endif
 
 ; Clip flags, six to a vertex: x, y and z over w, each + then -, from the lowest bit.
@@ -109,20 +110,20 @@ CLIP_NEAR_OF_4          = 0x410410      ; the last four, past one plane
 CLIP_FAR_OF_4           = 0x820820
 CLIP_RIGHT_OF_4         = 0x041041
 CLIP_LEFT_OF_4          = 0x082082
-CLIP_TOP_OF_4           = 0x104104
-CLIP_BOTTOM_OF_4        = 0x208208
+CLIP_BOTTOM_OF_4        = 0x104104
+CLIP_TOP_OF_4           = 0x208208
 ; FCOR's masks: all of the last three vertices are past the plane.
 ALL_PAST_NEAR           = 0xFEFBEF
 ALL_PAST_FAR            = 0xFDF7DF
 ALL_PAST_RIGHT          = 0xFFEFBE
 ALL_PAST_LEFT           = 0xFFDF7D
-ALL_PAST_TOP            = 0xFFBEFB
-ALL_PAST_BOTTOM         = 0xFF7DF7
+ALL_PAST_BOTTOM         = 0xFFBEFB
+ALL_PAST_TOP            = 0xFF7DF7
 ; FCGET's two vertices, one plane each.
 PAIR_NEAR               = 0x410
 PAIR_FAR                = 0x820
-PAIR_BOTTOM             = 0x208
-PAIR_TOP                = 0x104
+PAIR_TOP                = 0x208
+PAIR_BOTTOM             = 0x104
 PAIR_LEFT               = 0x082
 PAIR_RIGHT              = 0x041
 PAIR_ALL                = 0xFFF
@@ -228,7 +229,7 @@ setUpDone:
         nop                                         | mr32.xyzw returnStack, returnStack
 
 ; ---------------------------------------------------------------------------------------------
-; copySharedPart: brings the matrices, the light and the state parts over from the batch before.
+; copySharedPart: brings the matrices, the light and the bones over from the batch before.
 ; ---------------------------------------------------------------------------------------------
 copySharedPart:
 .reg other,               vi5
@@ -611,7 +612,7 @@ projectVolume:
 .reg clipOrigin,          vf6
 .reg screenScale,         vf7
 .reg screenOffset,        vf8
-.reg guardScale,          vf9
+.reg viewScale,           vf9
         nop                                         | ilw.x vertexFirst, VOLUME(buffer)
         nop                                         | ilw.y vertexEnd, VOLUME(buffer)
         nop                                         | iadd vertexFirst, buffer, vertexFirst
@@ -625,13 +626,13 @@ projectVolume:
         nop                                         | lq.xyzw screenScale, SCREEN_SCALE(vi0)
         addx.w screenScale, vf0, vf0.x              | lq.xyzw screenOffset, SCREEN_OFFSET(vi0) ; w goes to the screen as it is
         sub.w screenOffset, vf0, vf0                | nop
-        maxw.zw guardScale, vf0, vf0.w              | loi GUARD_BAND_X
-        addi.x guardScale, vf0, I                   | loi GUARD_BAND_Y
-        addi.y guardScale, vf0, I                   | nop
+        maxw.zw viewScale, vf0, vf0.w               | loi VIEW_SCALE_X
+        addi.x viewScale, vf0, I                    | loi VIEW_SCALE_Y
+        addi.y viewScale, vf0, I                    | nop
 
         ; nearTest: whether the light's side thinks the camera may be in the volume, and this batch is all
-        ; of it. checkNearPlane then looks at the clip flags every visible triangle leaves in allFlags
-        ; (and) and anyFlags (or).
+        ; of it. checkNearPlane then looks at the clip flags that checkTriangle gathers in allFlags (and) and
+        ; anyFlags (or).
 .reg nearTest,            vi9
         nop                                         | ilw.x flags, PASS(buffer)
         nop                                         | isub nearTest, vi0, vi0
@@ -677,9 +678,9 @@ nearTestReady:
 .reg negative,            vi2
 .reg word,                vi8
 .reg checkReturn,         vi14
-.reg guarded0,            vf26
-.reg guarded1,            vf27
-.reg guarded2,            vf28
+.reg scaled0,             vf26
+.reg scaled1,             vf27
+.reg scaled2,             vf28
         nop                                         | fcset 0x0
         nop                                         | lq.xyzw positionA, POSITION(vertex)
         nop                                         | nop
@@ -731,20 +732,21 @@ nearTestReady:
         mulq.xyz positionC, clipC, Q                | div Q, vf0.w, clipD.w
 
 volumeLoop:
-        ; Triangle A, B, C. Outside the view: checkTriangle decides, and may change the word in w.
+        ; Color B by the triangle it ends, D, A, B, whose turn is known by now. Then look at A, B, C: if it
+        ; leaves the GS's range, checkTriangle decides, and may change the word in w.
         mula.xyzw ACC, positionB, screenScale       | lq.xyzw positionA, 3*NEXT+POSITION(vertex)
         maddw.xyzw screen, screenOffset, vf0.w      | fsand negative, STATUS_SIGN
         addx.w color, clipB, vf0.x                  | fcand CLIP_ANY_OF_3
-        sub.xy edgeBC, positionC, positionB         | ibeq negative, vi0, facingKnownABC
+        sub.xy edgeBC, positionC, positionB         | ibeq negative, vi0, facingKnownDAB
         mulax.xyzw ACC, clipX, positionA.x          | move.xyz color, frontColor
         nop                                         | move.xyz color, backColor
 
-facingKnownABC:
+facingKnownDAB:
         madday.xyzw ACC, clipY, positionA.y         | ibeq outside, vi0, triangleReadyABC
         maddaz.xyzw ACC, clipZ, positionA.z         | nop
-        mul.xyzw guarded0, clipA, guardScale        | mtir word, positionC.w
-        mul.xyzw guarded1, clipB, guardScale        | bal checkReturn, checkTriangle
-        mul.xyzw guarded2, clipC, guardScale        | fcor ALL_PAST_FAR
+        mul.xyzw scaled0, clipA, viewScale          | mtir word, positionC.w
+        mul.xyzw scaled1, clipB, viewScale          | bal checkReturn, checkTriangle
+        mul.xyzw scaled2, clipC, viewScale          | fcor ALL_PAST_FAR
         clipw.xyz clipB, clipB                      | mfir.w positionC, word                 ; the flags as they were
         clipw.xyz clipC, clipC                      | nop
 
@@ -755,20 +757,20 @@ triangleReadyABC:
         clipw.xyz clipD, clipD                      | ibeq vertex, vertexEnd, volumeDone
         mulq.xyz positionD, clipD, Q                | div Q, vf0.w, clipA.w
 
-        ; Triangle B, C, D.
+        ; Color C by A, B, C; look at B, C, D.
         mula.xyzw ACC, positionC, screenScale       | lq.xyzw positionB, 3*NEXT+POSITION(vertex)
         maddw.xyzw screen, screenOffset, vf0.w      | fsand negative, STATUS_SIGN
         addx.w color, clipC, vf0.x                  | fcand CLIP_ANY_OF_3
-        sub.xy edgeCD, positionD, positionC         | ibne negative, vi0, facingKnownBCD
+        sub.xy edgeCD, positionD, positionC         | ibne negative, vi0, facingKnownABC
         mulax.xyzw ACC, clipX, positionB.x          | move.xyz color, frontColor
         nop                                         | move.xyz color, backColor
 
-facingKnownBCD:
+facingKnownABC:
         madday.xyzw ACC, clipY, positionB.y         | ibeq outside, vi0, triangleReadyBCD
         maddaz.xyzw ACC, clipZ, positionB.z         | nop
-        mul.xyzw guarded0, clipB, guardScale        | mtir word, positionD.w
-        mul.xyzw guarded1, clipC, guardScale        | bal checkReturn, checkTriangle
-        mul.xyzw guarded2, clipD, guardScale        | fcor ALL_PAST_FAR
+        mul.xyzw scaled0, clipB, viewScale          | mtir word, positionD.w
+        mul.xyzw scaled1, clipC, viewScale          | bal checkReturn, checkTriangle
+        mul.xyzw scaled2, clipD, viewScale          | fcor ALL_PAST_FAR
         clipw.xyz clipC, clipC                      | mfir.w positionD, word
         clipw.xyz clipD, clipD                      | nop
 
@@ -779,20 +781,20 @@ triangleReadyBCD:
         clipw.xyz clipA, clipA                      | ibeq vertex, vertexEnd, volumeDone
         mulq.xyz positionA, clipA, Q                | div Q, vf0.w, clipB.w
 
-        ; Triangle C, D, A.
+        ; Color D by B, C, D; look at C, D, A.
         mula.xyzw ACC, positionD, screenScale       | lq.xyzw positionC, 3*NEXT+POSITION(vertex)
         maddw.xyzw screen, screenOffset, vf0.w      | fsand negative, STATUS_SIGN
         addx.w color, clipD, vf0.x                  | fcand CLIP_ANY_OF_3
-        sub.xy edgeDA, positionA, positionD         | ibeq negative, vi0, facingKnownCDA
+        sub.xy edgeDA, positionA, positionD         | ibeq negative, vi0, facingKnownBCD
         mulax.xyzw ACC, clipX, positionC.x          | move.xyz color, frontColor
         nop                                         | move.xyz color, backColor
 
-facingKnownCDA:
+facingKnownBCD:
         madday.xyzw ACC, clipY, positionC.y         | ibeq outside, vi0, triangleReadyCDA
         maddaz.xyzw ACC, clipZ, positionC.z         | nop
-        mul.xyzw guarded0, clipC, guardScale        | mtir word, positionA.w
-        mul.xyzw guarded1, clipD, guardScale        | bal checkReturn, checkTriangle
-        mul.xyzw guarded2, clipA, guardScale        | fcor ALL_PAST_FAR
+        mul.xyzw scaled0, clipC, viewScale          | mtir word, positionA.w
+        mul.xyzw scaled1, clipD, viewScale          | bal checkReturn, checkTriangle
+        mul.xyzw scaled2, clipA, viewScale          | fcor ALL_PAST_FAR
         clipw.xyz clipD, clipD                      | mfir.w positionA, word
         clipw.xyz clipA, clipA                      | nop
 
@@ -803,20 +805,20 @@ triangleReadyCDA:
         clipw.xyz clipB, clipB                      | ibeq vertex, vertexEnd, volumeDone
         mulq.xyz positionB, clipB, Q                | div Q, vf0.w, clipC.w
 
-        ; Triangle D, A, B.
+        ; Color A by C, D, A; look at D, A, B.
         mula.xyzw ACC, positionA, screenScale       | lq.xyzw positionD, 3*NEXT+POSITION(vertex)
         maddw.xyzw screen, screenOffset, vf0.w      | fsand negative, STATUS_SIGN
         addx.w color, clipA, vf0.x                  | fcand CLIP_ANY_OF_3
-        sub.xy edgeAB, positionB, positionA         | ibne negative, vi0, facingKnownDAB
+        sub.xy edgeAB, positionB, positionA         | ibne negative, vi0, facingKnownCDA
         mulax.xyzw ACC, clipX, positionD.x          | move.xyz color, frontColor
         nop                                         | move.xyz color, backColor
 
-facingKnownDAB:
+facingKnownCDA:
         madday.xyzw ACC, clipY, positionD.y         | ibeq outside, vi0, triangleReadyDAB
         maddaz.xyzw ACC, clipZ, positionD.z         | nop
-        mul.xyzw guarded0, clipD, guardScale        | mtir word, positionB.w
-        mul.xyzw guarded1, clipA, guardScale        | bal checkReturn, checkTriangle
-        mul.xyzw guarded2, clipB, guardScale        | fcor ALL_PAST_FAR
+        mul.xyzw scaled0, clipD, viewScale          | mtir word, positionB.w
+        mul.xyzw scaled1, clipA, viewScale          | bal checkReturn, checkTriangle
+        mul.xyzw scaled2, clipB, viewScale          | fcor ALL_PAST_FAR
         clipw.xyz clipA, clipA                      | mfir.w positionB, word
         clipw.xyz clipB, clipB                      | nop
 
@@ -834,23 +836,23 @@ volumeDone:
         nop                                         | nop
 
 ; ---------------------------------------------------------------------------------------------
-; checkTriangle (returns through vi14): what to do with a triangle that is not all in view. Past
-; one plane with all three vertices: nothing to draw. Within the guard band: the GS clips it.
-; Otherwise it is left to clipVolume, and PASS.w is set. The planes other than the far one are
-; those of the guard band.
+; checkTriangle (returns through vi14): what to do with a triangle that leaves the GS's range; one
+; that does not never comes here, and the GS clips it to the screen. All three vertices past the
+; near plane, the far plane or one side of the screen: nothing to draw. Otherwise it is left to
+; clipVolume, and PASS.w is set.
 ; ---------------------------------------------------------------------------------------------
 checkTriangle:
         nop                                         | ibltz word, triangleAlreadyHidden
-        clipw.xyz guarded0, guarded0                | nop
-        clipw.xyz guarded1, guarded1                | ibne outside, vi0, triangleOutside
-        clipw.xyz guarded2, guarded2                | fcor ALL_PAST_NEAR
+        clipw.xyz scaled0, scaled0                  | nop
+        clipw.xyz scaled1, scaled1                  | ibne outside, vi0, triangleOutside
+        clipw.xyz scaled2, scaled2                  | fcor ALL_PAST_NEAR
         nop                                         | nop
         nop                                         | ibne outside, vi0, triangleOutside
         nop                                         | nop
-        nop                                         | fcor ALL_PAST_BOTTOM
-        nop                                         | nop
-        nop                                         | ibne outside, vi0, triangleOutside
         nop                                         | fcor ALL_PAST_TOP
+        nop                                         | nop
+        nop                                         | ibne outside, vi0, triangleOutside
+        nop                                         | fcor ALL_PAST_BOTTOM
         nop                                         | nop
         nop                                         | ibne outside, vi0, triangleOutside
         nop                                         | fcor ALL_PAST_LEFT
@@ -862,7 +864,7 @@ checkTriangle:
 .reg pairFlags,           vi2
 .reg one,                 vi1
         nop                                         | iaddi one, vi0, 1
-        clipw.xyz guarded0, guarded0                | ibeq nearTest, vi0, markForClipping
+        clipw.xyz scaled0, scaled0                  | ibeq nearTest, vi0, markForClipping
         nop                                         | nop
         nop                                         | fcget pairFlags
         nop                                         | iand allFlags, allFlags, pairFlags
@@ -877,7 +879,7 @@ markForClipping:
         nop                                         | iaddiu word, word, W_NEEDS_CLIPPING
 
 triangleOutside:
-        clipw.xyz guarded0, guarded0                | ibeq nearTest, vi0, markNoTriangle
+        clipw.xyz scaled0, scaled0                  | ibeq nearTest, vi0, markNoTriangle
         nop                                         | nop
         nop                                         | fcget pairFlags
         nop                                         | iand allFlags, allFlags, pairFlags
@@ -895,8 +897,8 @@ triangleAlreadyHidden:
         nop                                         | nop
 
 ; ---------------------------------------------------------------------------------------------
-; checkNearPlane: clears LIGHT_RANGE.x when the near plane does not cut the volume: no vertex is
-; past it, or all are past one and the same plane.
+; checkNearPlane: clears LIGHT_RANGE.x when the near plane does not cut the volume: of the
+; triangles checkTriangle saw, no vertex is past it, or all are past one and the same plane.
 ; ---------------------------------------------------------------------------------------------
 checkNearPlane:
 .reg plane,               vi1
@@ -912,11 +914,11 @@ checkNearPlane:
         nop                                         | iand all, allFlags, plane
         nop                                         | nop
         nop                                         | ibeq all, plane, nearPlaneClear
-        nop                                         | iaddiu plane, vi0, PAIR_BOTTOM
+        nop                                         | iaddiu plane, vi0, PAIR_TOP
         nop                                         | iand all, allFlags, plane
         nop                                         | nop
         nop                                         | ibeq all, plane, nearPlaneClear
-        nop                                         | iaddiu plane, vi0, PAIR_TOP
+        nop                                         | iaddiu plane, vi0, PAIR_BOTTOM
         nop                                         | iand all, allFlags, plane
         nop                                         | nop
         nop                                         | ibeq all, plane, nearPlaneClear
@@ -1091,7 +1093,7 @@ clipTriangle:
 nearDone:
         nop                                         | fcand CLIP_FAR_OF_4
         nop                                         | nop
-        nop                                         | ibeq triangleEnd, vi0, farDone
+        nop                                         | ibeq pastPlane, vi0, farDone
         nop                                         | nop
         max.xyw plane, vf0, vf0                     | bal return, clipAgainstPlane           ; w + z
         addw.z plane, vf0, vf0.w                    | nop
@@ -1101,7 +1103,7 @@ nearDone:
 farDone:
         nop                                         | fcand CLIP_RIGHT_OF_4
         nop                                         | nop
-        nop                                         | ibeq triangleEnd, vi0, rightDone
+        nop                                         | ibeq pastPlane, vi0, rightDone
         nop                                         | nop
         max.yzw plane, vf0, vf0                     | bal return, clipAgainstPlane           ; w - x
         subw.x plane, vf0, vf0.w                    | nop
@@ -1111,7 +1113,7 @@ farDone:
 rightDone:
         nop                                         | fcand CLIP_LEFT_OF_4
         nop                                         | nop
-        nop                                         | ibeq triangleEnd, vi0, leftDone
+        nop                                         | ibeq pastPlane, vi0, leftDone
         nop                                         | nop
         max.yzw plane, vf0, vf0                     | bal return, clipAgainstPlane           ; w + x
         addw.x plane, vf0, vf0.w                    | nop
@@ -1119,26 +1121,26 @@ rightDone:
         nop                                         | nop
 
 leftDone:
-        nop                                         | fcand CLIP_TOP_OF_4
+        nop                                         | fcand CLIP_BOTTOM_OF_4
         nop                                         | nop
-        nop                                         | ibeq triangleEnd, vi0, topDone
+        nop                                         | ibeq pastPlane, vi0, bottomDone
         nop                                         | nop
         max.xzw plane, vf0, vf0                     | bal return, clipAgainstPlane           ; w - y
         subw.y plane, vf0, vf0.w                    | nop
         nop                                         | ibeq polygon, polygonEnd, polygonEmpty
         nop                                         | nop
 
-topDone:
-        nop                                         | fcand CLIP_BOTTOM_OF_4
+bottomDone:
+        nop                                         | fcand CLIP_TOP_OF_4
         nop                                         | nop
-        nop                                         | ibeq triangleEnd, vi0, bottomDone
+        nop                                         | ibeq pastPlane, vi0, topDone
         nop                                         | nop
         max.xzw plane, vf0, vf0                     | bal return, clipAgainstPlane           ; w + y
         addw.y plane, vf0, vf0.w                    | nop
         nop                                         | ibeq polygon, polygonEnd, polygonEmpty
         nop                                         | nop
 
-bottomDone:
+topDone:
 .reg polygonCount,        vi8
 .reg input,               vi11
 .reg screenOffset,        vf5
@@ -1453,8 +1455,8 @@ patchLoop:
 .reg target,              vi7
 .reg evenKind,            vi8
 .reg oddKind,             vi9
-        nop                                         | ilw.x kind, PART_STRIP_TAG(patch)
-        nop                                         | ilw.y target, PART_STRIP_TAG(patch)
+        nop                                         | ilw.x kind, 0(patch)
+        nop                                         | ilw.y target, 0(patch)
         nop                                         | iaddi patch, patch, 1
         nop                                         | iaddi evenKind, kind, 0
         nop                                         | iaddi oddKind, kind, -1

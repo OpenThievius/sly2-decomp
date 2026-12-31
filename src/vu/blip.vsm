@@ -217,7 +217,7 @@ plainColorReady:
         nop                                         | nop
         nop                                         | ibeq outside, vi0, plainVisible
 
-        ; A sprite with a corner outside the view is dropped: all four corners get ADC.
+        ; A sprite with a corner outside the range the GS can draw is dropped: all four corners get ADC.
         nop                                         | sq.xyzw color, SLOT_COLOR(particle)
         nop                                         | isw.w adc, SLOT_XYZ_0(particle)
         nop                                         | isw.w adc, SLOT_XYZ_1(particle)
@@ -449,7 +449,7 @@ stretchedColorReady:
         nop                                         | nop
         nop                                         | ibeq outside, vi0, stretchedVisible
 
-        ; Corner 0 has ADC either way. Outside the view, the other three get it too.
+        ; Corner 0 has ADC either way. Outside the range the GS can draw, the other three get it too.
         nop                                         | sq.xyzw tipLeft, SLOT_XYZ_0(particle)
         nop                                         | isw.w adc, SLOT_XYZ_1(particle)
         nop                                         | isw.w adc, SLOT_XYZ_2(particle)

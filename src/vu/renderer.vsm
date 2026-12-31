@@ -4,7 +4,7 @@
 ; it to VU1 address 0, BeginVu1ProgramA once more after the other programs, and the packets that
 ; LoadGlobFromBrx builds start it two or three times for each batch.
 ; docs/game/vu1-microcode.md, "The main renderer", has the inputs, the outputs and the callers. The
-; syntax is described in scripts/vu/vuasm.py. US and PAL differ in one number (GUARD_BAND_Y).
+; syntax is described in scripts/vu/vuasm.py. US and PAL differ in one number (VIEW_SCALE_Y).
 ;
 ; A batch holds up to two meshes, each one triangle strip with a shader of up to three parts: the
 ; strip is drawn once with each part's GS state. The GIF reads a strip while VU1 goes on, so the
@@ -125,12 +125,13 @@ CAP_SAME_POINT          = 0.10000000149011612
 SECOND_COLOR_SLOPE      = 63.4995002746582
 SECOND_COLOR_START      = 0.015748156234622
 
-; How far past the view a triangle may go before it must be clipped: the GS clips up to there.
-GUARD_BAND_X            = 7.929999828338623
+; Clip space is as wide as the range the GS can draw, wider than the screen by these factors: x and
+; y times them, against w, is a test for the screen itself.
+VIEW_SCALE_X            = 7.929999828338623
 .if VERSION_EU
-GUARD_BAND_Y            = 15.800000190734863
+VIEW_SCALE_Y            = 15.800000190734863
 .else
-GUARD_BAND_Y            = 18.100000381469727
+VIEW_SCALE_Y            = 18.100000381469727
 .endif
 
 ; Clip flags, six to a vertex: x, y and z over w, each + then -, from the lowest bit.
@@ -139,15 +140,15 @@ CLIP_NEAR_OF_4          = 0x410410      ; the last four, past one plane
 CLIP_FAR_OF_4           = 0x820820
 CLIP_RIGHT_OF_4         = 0x041041
 CLIP_LEFT_OF_4          = 0x082082
-CLIP_TOP_OF_4           = 0x104104
-CLIP_BOTTOM_OF_4        = 0x208208
+CLIP_BOTTOM_OF_4        = 0x104104
+CLIP_TOP_OF_4           = 0x208208
 ; FCOR's masks: all of the last three vertices are past the plane.
 ALL_PAST_NEAR           = 0xFEFBEF
 ALL_PAST_FAR            = 0xFDF7DF
 ALL_PAST_RIGHT          = 0xFFEFBE
 ALL_PAST_LEFT           = 0xFFDF7D
-ALL_PAST_TOP            = 0xFFBEFB
-ALL_PAST_BOTTOM         = 0xFF7DF7
+ALL_PAST_BOTTOM         = 0xFFBEFB
+ALL_PAST_TOP            = 0xFF7DF7
 
 ; The packet of setFrameMask: a GIF tag for one address and data pair, and the pair.
 ONE_AND_EOP             = 0x8001
@@ -337,7 +338,7 @@ lightLoop:
         nop                                         | ibeq kind, vi0, lightDirection
         nop                                         | nop
 
-        ; A point light: the direction to it here, and base and slope times what its reach leaves.
+        ; A point light: the direction from it to the glob, and base and slope times what its reach leaves.
         sub.xyz direction, globPosition, direction  | nop
         nop                                         | eleng.xyz P, direction
         nop                                         | waitp
@@ -434,7 +435,7 @@ lightDirection:
         addx.z direction0, vf0, direction2.x        | move.x direction2, moved
         muly.w direction1, vf0, direction3.y        | move.w direction3, moved
 
-        ; Colors count double: the GS takes 128 for 1.
+        ; Colors count double: a source's brightness is at most 127, a full color 255.
         nop                                         | loi 2.0
         muli.xyzw color0, color0, I                 | nop
         muli.xyzw color1, color1, I                 | nop
@@ -501,8 +502,8 @@ copySharedDone:
 ; transformVertices: moves the vertices of [vertexFirst, vertexEnd) to the screen, in place:
 ; texture coordinates over w (and w itself, for the clipper), position, fog. Marks in the
 ; position's w the triangles not to draw. `count` goes into the strip's GIF tag, just before it.
-; With `guarded` 0 the guard band is off: every triangle not wholly in view is left to the
-; clipper.
+; With `testSides` 0 a triangle past a side of the screen is not dropped: it goes to the clipper
+; if it leaves the GS's range.
 ;
 ; Four vertices are in flight and the loop is unrolled four times. A second call with
 ; `vertexEnd` moved may go on at continueTransform: nothing in between touches the registers.
@@ -512,7 +513,7 @@ transformVertices:
 .reg vertexEnd,           vi9
 .reg vertex,              vi7
 .reg count,               vi10
-.reg guarded,             vi11
+.reg testSides,           vi11
 .reg clipX,               vf6
 .reg clipY,               vf7
 .reg clipZ,               vf8
@@ -528,11 +529,11 @@ transformVertices:
         nop                                         | lq.xyzw shading, SHADING(buffer)
         nop                                         | ibne flags, vi0, cullingReady
 
-        ; shownSign is the sign flag of a triangle that faces the camera, which is not culled. The other
-        ; one is 2; -1 is neither.
-.reg shownSign,           vi6
-        nop                                         | iaddi shownSign, vi0, -1
-        nop                                         | iaddi shownSign, vi0, 0
+        ; hiddenSign is the sign flag of a triangle that faces away: 0. For a two-sided glob it is -1,
+        ; which the flag never is.
+.reg hiddenSign,          vi6
+        nop                                         | iaddi hiddenSign, vi0, -1
+        nop                                         | iaddi hiddenSign, vi0, 0
 
 cullingReady:
 .reg fog,                 vf3
@@ -554,7 +555,7 @@ cullingReady:
 .reg offsetC,             vf13
 .reg offsetD,             vf14
 .reg marks,               vf4
-.reg guardScale,          vf31
+.reg viewScale,           vf31
         nop                                         | move.xyzw offsetB, offsetA
         nop                                         | move.xyzw offsetC, offsetA
         nop                                         | move.xyzw offsetD, offsetA
@@ -562,12 +563,12 @@ cullingReady:
         addi.x marks, vf0, I                        | loi W_NEEDS_CLIPPING
         addi.y marks, vf0, I                        | loi W_FACES_AWAY
         addi.z marks, vf0, I                        | nop
-        maxw.zw guardScale, vf0, vf0.w              | ibeq guarded, vi0, guardReady
-        sub.xy guardScale, vf0, vf0                 | loi GUARD_BAND_X
-        addi.x guardScale, vf0, I                   | loi GUARD_BAND_Y
-        addi.y guardScale, vf0, I                   | nop
+        maxw.zw viewScale, vf0, vf0.w               | ibeq testSides, vi0, viewScaleReady
+        sub.xy viewScale, vf0, vf0                  | loi VIEW_SCALE_X
+        addi.x viewScale, vf0, I                    | loi VIEW_SCALE_Y
+        addi.y viewScale, vf0, I                    | nop
 
-guardReady:
+viewScaleReady:
         ; Fog: min(w, FOG.z) / w is 1 up to where it starts and falls from there. The limit leaves x, y
         ; and z alone.
 .reg texture,             vf25
@@ -642,9 +643,9 @@ continueTransform:
 .reg facing,              vi2
 .reg word,                vi12
 .reg checkReturn,         vi14
-.reg guarded0,            vf28
-.reg guarded1,            vf29
-.reg guarded2,            vf30
+.reg scaled0,             vf28
+.reg scaled1,             vf29
+.reg scaled2,             vf30
         addax.xyzw ACC, offsetC, vf0.x              | lq.xyzw pointA, 2*NEXT+POSITION(vertex)
         madd.xyzw screen, screenScale, pointC       | move.xyzw oldest, clipA
         mulay.x ACC, edgeOdd, edgeEven.y            | lq.xy texture, NEXT+TEXTURE(vertex)
@@ -653,15 +654,15 @@ continueTransform:
         madday.xyzw ACC, clipY, pointA.y            | move.w offsetA, pointA
         maddaz.xyzw ACC, clipZ, pointA.z            | ibeq outside, vi0, triangleReadyABC
         maddw.xyzw clipA, clipOrigin, vf0.w         | fsand facing, STATUS_SIGN
-        mul.xyzw guarded0, oldest, guardScale       | mtir word, screen.w
-        mul.xyzw guarded1, clipB, guardScale        | bal checkReturn, checkTriangle
-        mul.xyzw guarded2, clipC, guardScale        | fcor ALL_PAST_FAR
+        mul.xyzw scaled0, oldest, viewScale         | mtir word, screen.w
+        mul.xyzw scaled1, clipB, viewScale          | bal checkReturn, checkTriangle
+        mul.xyzw scaled2, clipC, viewScale          | fcor ALL_PAST_FAR
         clipw.xyz clipB, clipB                      | nop
         clipw.xyz clipC, clipC                      | nop
 
 triangleReadyABC:
         mulq.xyzw pointD, pointD, Q                 | move.w textureOut, clipD
-        itof12.xy texture, texture                  | ibne facing, shownSign, cullingDoneABC
+        itof12.xy texture, texture                  | ibne facing, hiddenSign, cullingDoneABC
         clipw.xyz clipD, clipD                      | iaddi vertex, vertex, NEXT
         addz.w screen, screen, marks.z              | nop
 
@@ -679,15 +680,15 @@ cullingDoneABC:
         madday.xyzw ACC, clipY, pointB.y            | move.w offsetB, pointB
         maddaz.xyzw ACC, clipZ, pointB.z            | ibeq outside, vi0, triangleReadyBCD
         maddw.xyzw clipB, clipOrigin, vf0.w         | fsand facing, STATUS_SIGN
-        mul.xyzw guarded0, oldest, guardScale       | mtir word, screen.w
-        mul.xyzw guarded1, clipC, guardScale        | bal checkReturn, checkTriangle
-        mul.xyzw guarded2, clipD, guardScale        | fcor ALL_PAST_FAR
+        mul.xyzw scaled0, oldest, viewScale         | mtir word, screen.w
+        mul.xyzw scaled1, clipC, viewScale          | bal checkReturn, checkTriangle
+        mul.xyzw scaled2, clipD, viewScale          | fcor ALL_PAST_FAR
         clipw.xyz clipC, clipC                      | nop
         clipw.xyz clipD, clipD                      | nop
 
 triangleReadyBCD:
         mulq.xyzw pointA, pointA, Q                 | move.w textureOut, clipA
-        itof12.xy texture, texture                  | ibne facing, shownSign, cullingDoneBCD
+        itof12.xy texture, texture                  | ibne facing, hiddenSign, cullingDoneBCD
         clipw.xyz clipA, clipA                      | iaddi vertex, vertex, NEXT
         addz.w screen, screen, marks.z              | nop
 
@@ -705,15 +706,15 @@ cullingDoneBCD:
         madday.xyzw ACC, clipY, pointC.y            | move.w offsetC, pointC
         maddaz.xyzw ACC, clipZ, pointC.z            | ibeq outside, vi0, triangleReadyCDA
         maddw.xyzw clipC, clipOrigin, vf0.w         | fsand facing, STATUS_SIGN
-        mul.xyzw guarded0, oldest, guardScale       | mtir word, screen.w
-        mul.xyzw guarded1, clipD, guardScale        | bal checkReturn, checkTriangle
-        mul.xyzw guarded2, clipA, guardScale        | fcor ALL_PAST_FAR
+        mul.xyzw scaled0, oldest, viewScale         | mtir word, screen.w
+        mul.xyzw scaled1, clipD, viewScale          | bal checkReturn, checkTriangle
+        mul.xyzw scaled2, clipA, viewScale          | fcor ALL_PAST_FAR
         clipw.xyz clipD, clipD                      | nop
         clipw.xyz clipA, clipA                      | nop
 
 triangleReadyCDA:
         mulq.xyzw pointB, pointB, Q                 | move.w textureOut, clipB
-        itof12.xy texture, texture                  | ibne facing, shownSign, cullingDoneCDA
+        itof12.xy texture, texture                  | ibne facing, hiddenSign, cullingDoneCDA
         clipw.xyz clipB, clipB                      | iaddi vertex, vertex, NEXT
         addz.w screen, screen, marks.z              | nop
 
@@ -731,15 +732,15 @@ cullingDoneCDA:
         madday.xyzw ACC, clipY, pointD.y            | move.w offsetD, pointD
         maddaz.xyzw ACC, clipZ, pointD.z            | ibeq outside, vi0, triangleReadyDAB
         maddw.xyzw clipD, clipOrigin, vf0.w         | fsand facing, STATUS_SIGN
-        mul.xyzw guarded0, oldest, guardScale       | mtir word, screen.w
-        mul.xyzw guarded1, clipA, guardScale        | bal checkReturn, checkTriangle
-        mul.xyzw guarded2, clipB, guardScale        | fcor ALL_PAST_FAR
+        mul.xyzw scaled0, oldest, viewScale         | mtir word, screen.w
+        mul.xyzw scaled1, clipA, viewScale          | bal checkReturn, checkTriangle
+        mul.xyzw scaled2, clipB, viewScale          | fcor ALL_PAST_FAR
         clipw.xyz clipA, clipA                      | nop
         clipw.xyz clipB, clipB                      | nop
 
 triangleReadyDAB:
         mulq.xyzw pointC, pointC, Q                 | move.w textureOut, clipC
-        itof12.xy texture, texture                  | ibne facing, shownSign, cullingDoneDAB
+        itof12.xy texture, texture                  | ibne facing, hiddenSign, cullingDoneDAB
         clipw.xyz clipC, clipC                      | iaddi vertex, vertex, NEXT
         addz.w screen, screen, marks.z              | nop
 
@@ -775,22 +776,22 @@ fadeDone:
         nop                                         | nop
 
 ; ---------------------------------------------------------------------------------------------
-; checkTriangle (returns through vi14): what to do with a triangle that is not all in view. Past
-; one plane with all three vertices: nothing to draw. Within the guard band: the GS clips it.
-; Otherwise it is left to clipStrip, and BATCH.z is set. The planes other than the far one are
-; those of the guard band.
+; checkTriangle (returns through vi14): what to do with a triangle that leaves the GS's range; one
+; that does not never comes here, and the GS clips it to the screen. All three vertices past the
+; near plane, the far plane or one side of the screen: nothing to draw. Otherwise it is left to
+; clipStrip, and BATCH.z is set.
 ; ---------------------------------------------------------------------------------------------
 checkTriangle:
-        clipw.xyz shading, shading                  | ibltz word, triangleAlreadyHidden
-        clipw.xyz alpha, alpha                      | nop
-        clipw.xyz second, second                    | ibne outside, vi0, markNoTriangle
+        clipw.xyz scaled0, scaled0                  | ibltz word, triangleAlreadyHidden
+        clipw.xyz scaled1, scaled1                  | nop
+        clipw.xyz scaled2, scaled2                  | ibne outside, vi0, markNoTriangle
         nop                                         | fcor ALL_PAST_NEAR
         nop                                         | nop
         nop                                         | ibne outside, vi0, markNoTriangle
-        nop                                         | fcor ALL_PAST_BOTTOM
+        nop                                         | fcor ALL_PAST_TOP
         nop                                         | nop
         nop                                         | ibne outside, vi0, markNoTriangle
-        nop                                         | fcor ALL_PAST_TOP
+        nop                                         | fcor ALL_PAST_BOTTOM
         nop                                         | nop
         nop                                         | ibne outside, vi0, markNoTriangle
         nop                                         | fcor ALL_PAST_LEFT
@@ -813,10 +814,10 @@ triangleAlreadyHidden:
         nop                                         | nop
 
 ; ---------------------------------------------------------------------------------------------
-; animateTexture: [animation] (SAA) says how far back from the last frame the current one is, z,
-; and how far the texture has moved, x and y. The frame's texture is copied over the last one's
-; in each part of the shader, and the vertices' coordinates move. The coordinates are 4.12 fixed
-; point.
+; animateTexture: [animation] (SAA) says which frame is the current one, z, and how far the texture has moved,
+; x and y. The frames are stored last to first, so the number counts back from the final texture
+; write, the one that takes effect: the frame's is copied over it in each part of the shader. The
+; vertices' coordinates, 4.12 fixed point, move.
 ; ---------------------------------------------------------------------------------------------
 animateTexture:
 .reg animation,           vi5
@@ -978,7 +979,8 @@ flipLoop:
 .reg word,                vi1
 .reg position,            vf3
 .reg flipped,             vf4
-        ; ADC is at 0x8000, so half of it carried up with W_NO_TRIANGLE shows in bit 14.
+        ; Without marks the word is 0x7000 and the fog: adding W_NO_TRIANGLE carries out of bit 14, which
+        ; is then set only if W_FACES_AWAY was in the word.
         nop                                         | ilw.w word, POSITION(vertex)
         nop                                         | lq.w position, POSITION(vertex)
         nop                                         | iaddiu word, word, W_NO_TRIANGLE
@@ -999,10 +1001,10 @@ flipReady:
 ; ---------------------------------------------------------------------------------------------
 ; lightVertices: the two colors of the vertices of a chain, from their source vertices.
 ;
-; The lights' sum, over 1, is cut there. `rest` is what w, which the lights sum like a color, leaves
-; of 1 less the brightest channel. Then
+; The lights' sum is cut at 2. `rest` is what w, which the lights sum like a color, leaves of 2
+; less the brightest channel. Then
 ;   color        = (light + AMBIENT * rest) * the source's brightness, alpha the source's
-;   second color = the source's color * light.w * alpha / (64.5 - 63.5 * rest)
+;   second color = the source's color * light.w * alpha / (128 - 63.5 * rest)
 ; `lightAdded` (12 bits of fraction) and AMBIENT.w raise w. Three source vertices are in
 ; flight.
 ; ---------------------------------------------------------------------------------------------
@@ -1010,7 +1012,7 @@ lightVertices:
 .reg source,              vi5
 .reg result,              vi6
 .reg lightAdded,          vi7
-.reg one,                 vf31
+.reg two,                 vf31
 .reg added,               vf1
 .reg directionsX,         vf3
 .reg directionsY,         vf4
@@ -1023,15 +1025,15 @@ lightVertices:
 .reg ambient,             vf11
 .reg limits,              vf12
 .reg ceiling,             vf15
-        add.w one, vf0, vf0                         | iadd result, buffer, result
+        add.w two, vf0, vf0                         | iadd result, buffer, result
         nop                                         | iadd source, buffer, source
         nop                                         | ibeq result, buffer, lightDone
         nop                                         | mfir.x added, lightAdded
-        addw.xyz one, vf0, one.w                    | lq.xyzw directionsX, LIGHT_DIRECTIONS(buffer)
+        addw.xyz two, vf0, two.w                    | lq.xyzw directionsX, LIGHT_DIRECTIONS(buffer)
         nop                                         | lq.xyzw directionsY, LIGHT_DIRECTIONS+1(buffer)
         nop                                         | lq.xyzw directionsZ, LIGHT_DIRECTIONS+2(buffer)
         nop                                         | lq.xyzw slope0, LIGHT_SLOPES(buffer)
-        max.xyzw ceiling, one, one                  | lq.xyzw slope1, LIGHT_SLOPES+1(buffer)
+        max.xyzw ceiling, two, two                  | lq.xyzw slope1, LIGHT_SLOPES+1(buffer)
         nop                                         | lq.xyzw slope2, LIGHT_SLOPES+2(buffer)
         nop                                         | lq.xyzw slope3, LIGHT_SLOPES+3(buffer)
         itof12.x added, added                       | lq.xyzw ambient, AMBIENT(vi0)
@@ -1040,7 +1042,7 @@ lightVertices:
 .reg secondStart,         vf13
 .reg secondSlope,         vf14
         nop                                         | loi SECOND_COLOR_START
-        addi.w secondStart, one, I                  | loi SECOND_COLOR_SLOPE
+        addi.w secondStart, two, I                  | loi SECOND_COLOR_SLOPE
         maxi.w secondSlope, vf0, I                  | nop
         addx.w base, base, added.x                  | nop
 .reg links,               vf16
@@ -1075,7 +1077,7 @@ lightVertices:
         maddz.xyzw cosines, directionsZ, normal.z   | nop
         maxz.x brightest, brightest, sum.z          | nop
         mul.xyzw squares, cosines, cosines          | nop
-        subx.w ceiling, one, brightest.x            | nop
+        subx.w ceiling, two, brightest.x            | nop
         addax.xyzw ACC, cosines, vf0.x              | nop
         madd.xyzw amounts, cosines, squares         | nop
         maxx.w ceiling, ceiling, vf0.x              | nop
@@ -1104,7 +1106,7 @@ lightVertices:
         adda.xyz ACC, vf0, light                    | move.w color, sourceColor
         maddw.xyz color, ambient, rest.w            | nop
         mul.xyzw squares, cosines, cosines          | nop
-        subx.w ceiling, one, brightest.x            | nop
+        subx.w ceiling, two, brightest.x            | nop
         mulw.xyz second, sourceColor, light.w       | nop
         addax.xyzw ACC, cosines, vf0.x              | nop
         madd.xyzw amounts, cosines, squares         | nop
@@ -1146,7 +1148,7 @@ lightNextVertex:
         adda.xyz ACC, vf0, light                    | move.w color, sourceColor
         maddw.xyz color, ambient, rest.w            | nop
         mul.xyzw squares, cosines, cosines          | nop
-        subx.w ceiling, one, brightest.x            | nop
+        subx.w ceiling, two, brightest.x            | nop
         mulw.xyz second, sourceColor, light.w       | nop
         addax.xyzw ACC, cosines, vf0.x              | nop
         madd.xyzw amounts, cosines, squares         | nop
@@ -1170,7 +1172,7 @@ lightDone:
 ; between two limits, d the cosine between the normal and the line to the camera.
 ; [fade]: x, y, z = a, b, c; then x, y the limits, z where to look from (0 along the camera's
 ; direction, 1 from the camera to a point, 2 from the camera to each vertex), w the glob is lit;
-; then the point. A lit glob's source colors take the factor, once: lightVertices comes after.
+; then the point. For a lit glob the alpha of its source colors takes the factor, once: lightVertices comes after.
 ; Otherwise the alpha of every vertex of the chain does.
 ; ---------------------------------------------------------------------------------------------
 fadeVertices:
@@ -1206,9 +1208,9 @@ normalStepReady:
         nop                                         | lq.xyz camera, CAMERA_POSITION(vi0)
         nop                                         | lq.xyz globOrigin, MODEL_MATRIX+3(buffer)
         sub.xyz camera, camera, globOrigin          | nop
-        mulax.xyz ACC, secondColor, camera.x        | nop
-        madday.xyz ACC, color, camera.y             | nop
-        maddz.xyz camera, one, camera.z             | nop
+        mulax.xyz ACC, inverse0, camera.x           | nop
+        madday.xyz ACC, inverse1, camera.y          | nop
+        maddz.xyz camera, inverse2, camera.z        | nop
         nop                                         | ibeq view, fromVertex, fadeLoopVertices
         nop                                         | nop
 .reg point,               vf14
@@ -1221,9 +1223,9 @@ normalStepReady:
 viewAlongCamera:
         nop                                         | lq.xyzw toCamera, CAMERA_DIRECTION(vi0)
         sub.xyz toCamera, vf0, toCamera             | nop
-        mulax.xyz ACC, secondColor, toCamera.x      | nop
-        madday.xyz ACC, color, toCamera.y           | nop
-        maddz.xyz toCamera, one, toCamera.z         | nop
+        mulax.xyz ACC, inverse0, toCamera.x         | nop
+        madday.xyz ACC, inverse1, toCamera.y        | nop
+        maddz.xyz toCamera, inverse2, toCamera.z    | nop
 
 normalizeView:
 .reg scalar,              vf7
@@ -1659,7 +1661,6 @@ polygonShown:
 ; written over the polygon and moves its end. A vertex added on the plane has TEXTURE.w 1.
 ; ---------------------------------------------------------------------------------------------
 clipAgainstPlane:
-.reg one,                 vi1
 .reg plane,               vf1
 .reg crossingTexture,     vf20
 .reg texture,             vf10
@@ -1912,26 +1913,26 @@ rightDone:
         nop                                         | nop
 
 leftDone:
-        nop                                         | fcand CLIP_TOP_OF_4
+        nop                                         | fcand CLIP_BOTTOM_OF_4
         nop                                         | nop
-        nop                                         | ibeq pastPlane, vi0, topDone
+        nop                                         | ibeq pastPlane, vi0, bottomDone
         nop                                         | nop
         max.xzw plane, vf0, vf0                     | bal vi15, clipAgainstPlane
         subw.y plane, vf0, vf0.w                    | nop                                    ; w - y
         nop                                         | ibeq polygon, polygonEnd, polygonEmpty
         nop                                         | nop
 
-topDone:
-        nop                                         | fcand CLIP_BOTTOM_OF_4
+bottomDone:
+        nop                                         | fcand CLIP_TOP_OF_4
         nop                                         | nop
-        nop                                         | ibeq pastPlane, vi0, bottomDone
+        nop                                         | ibeq pastPlane, vi0, topDone
         nop                                         | nop
         max.xzw plane, vf0, vf0                     | bal vi15, clipAgainstPlane
         addw.y plane, vf0, vf0.w                    | nop                                    ; w + y
         nop                                         | ibeq polygon, polygonEnd, polygonEmpty
         nop                                         | nop
 
-bottomDone:
+topDone:
 .reg polygonCount,        vi9
         nop                                         | iadd polygonCount, vi0, vi0
         nop                                         | iadd corner, vi0, polygon
@@ -2166,7 +2167,7 @@ clipCapNext:
 ; ---------------------------------------------------------------------------------------------
 ; drawCap: closes the hole the near plane cuts in a volume, with one polygon through the points of
 ; the cap's list. The first time (`state` not 0) it puts them in order around their center, cuts
-; the polygon to the view, moves it to the screen and kicks the state; the second time the list
+; the polygon to the GS's range, moves it to the screen and kicks the state; the second time the list
 ; holds the finished polygon.
 ; ---------------------------------------------------------------------------------------------
 drawCap:
@@ -2399,7 +2400,7 @@ breakNotRequested:
 ; =============================================================================================
 ;
 ; "Plain" ones are for a glob whose vertices need no work before they are drawn. A batch starts
-; doNothing, one of the first six for its first mesh and its own matrices, and secondMesh or
+; doNothing, one of the six entries for its first mesh and its own matrices, and secondMesh or
 ; secondMeshPlain for the other. The first start swapped the buffers.
 .entry firstBatchPlain, 0x2e20
 .reg top,                 vi1
@@ -2594,7 +2595,7 @@ drawFirstMesh:
         nop                                         | ilw.y vertexEnd, FIRST_MESH+MESH_STRIP(buffer)
         nop                                         | ilw.w count, FIRST_MESH+MESH_STRIP(buffer)
         nop                                         | bal vi15, transformVertices
-        nop                                         | iaddi guarded, vi0, 1
+        nop                                         | iaddi testSides, vi0, 1
         nop                                         | bal vi15, runContinuation
         nop                                         | nop
         nop                                         | ilw.z vertexEnd, FIRST_MESH+MESH_STRIP(buffer)
@@ -2639,7 +2640,7 @@ secondTextureReady:
         nop                                         | ilw.z vertexEnd, FIRST_MESH+MESH_STRIP(buffer)
         nop                                         | ilw.w count, FIRST_MESH+MESH_STRIP(buffer)
         nop                                         | bal vi15, transformVertices
-        nop                                         | iaddi guarded, vi0, 1
+        nop                                         | iaddi testSides, vi0, 1
         nop                                         | ilw.x part, FIRST_MESH+MESH_PARTS(buffer)
         nop                                         | bal vi15, kickPart
         nop                                         | ilw.x vertices, FIRST_MESH+MESH_STRIP(buffer)
@@ -2650,7 +2651,7 @@ drawSecondMesh:
         nop                                         | ilw.y vertexEnd, SECOND_MESH+MESH_STRIP(buffer)
         nop                                         | ilw.w count, SECOND_MESH+MESH_STRIP(buffer)
         nop                                         | bal vi15, transformVertices
-        nop                                         | iaddi guarded, vi0, 1
+        nop                                         | iaddi testSides, vi0, 1
         nop                                         | ilw.y part, FIRST_MESH+MESH_PARTS(buffer)
         nop                                         | bal vi15, kickPart
         nop                                         | ilw.x vertices, FIRST_MESH+MESH_STRIP(buffer)
@@ -2732,8 +2733,8 @@ clipSecondMesh:
 ; A volume of light (shader kind 3, FillShaders) shows where something solid stands inside it. The
 ; first part leaves the color and clears the frame's alpha bit on the front faces, the second sets
 ; it on the back faces that can be seen, and the third draws the front faces where it is still
-; clear. A cap stands in for the front faces the near plane cuts away. No guard band here: every
-; triangle past the near plane must reach the clipper, which collects the cap's points.
+; clear. A cap stands in for the front faces the near plane cuts away. testSides is 0:
+; the clipper must see every triangle the near plane cuts, as it collects the cap's points.
 .entry volumeFirstMesh, 0x3628
         nop                                         | xtop top
         nop                                         | iaddiu buffer, vi0, BUFFER_SUM
@@ -2777,7 +2778,7 @@ volumeFirstReady:
         nop                                         | ilw.z vertexEnd, FIRST_MESH+MESH_STRIP(buffer)
         nop                                         | ilw.w count, FIRST_MESH+MESH_STRIP(buffer)
         nop                                         | bal vi15, transformVertices
-        nop                                         | iaddi guarded, vi0, 0
+        nop                                         | iaddi testSides, vi0, 0
         nop                                         | bal vi15, runContinuation
         nop                                         | nop
         nop                                         | bal vi15, runContinuation
@@ -2814,7 +2815,7 @@ volumeSecondReady:
         nop                                         | ilw.z vertexEnd, SECOND_MESH+MESH_STRIP(buffer)
         nop                                         | ilw.w count, SECOND_MESH+MESH_STRIP(buffer)
         nop                                         | bal vi15, transformVertices
-        nop                                         | iaddi guarded, vi0, 0
+        nop                                         | iaddi testSides, vi0, 0
         nop                                         | ilw.x part, SECOND_MESH+MESH_PARTS(buffer)
         nop                                         | bal vi15, kickPart
         nop                                         | ilw.x vertices, SECOND_MESH+MESH_STRIP(buffer)
@@ -2938,10 +2939,10 @@ drawVolume:
         nop                                         | nop
         nop                                         | bal vi15, runContinuation
         nop                                         | nop
-
-        ; Two ends nothing reaches.
         nop[e]                                      | nop
         nop                                         | nop
+
+        ; An end nothing reaches.
         nop[e]                                      | nop
         nop                                         | nop
 

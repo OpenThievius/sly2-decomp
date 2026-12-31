@@ -137,7 +137,7 @@ for each batch.
 | 13 to 17 | the GIF packet of the state: blending and the lines' color |
 | 18, 26 | two line packets, used in turn |
 
-An edge record holds the addresses of four vertices: the edge's two and the far corner of each of its two faces. An edge is on the
+An edge record holds the numbers of four vertices, counted from the first: the edge's two and the far corner of each of its two faces. An edge is on the
 silhouette when one face turns towards the camera and the other away.
 
 **Output.** The state packet once for each batch, then a GIF packet for each silhouette edge: the same line twice, antialiased with the depth
@@ -174,12 +174,12 @@ A particle comes in with its velocity at +1 (stretched sprites only), then color
 and time of birth at +3.
 
 **Output.** One GIF packet at TOP + 48. Each particle's ten quadwords become a texture register write, a color and the four corners of a strip,
-over the input. A particle with a corner out of view keeps its place with drawing off. No register carries a value from one start to the next.
+over the input. A particle with a corner outside the range the GS can draw keeps its place with drawing off. No register carries a value from one start to the next.
 
 ## The shadow volume program
 
 `src/vu/shadow.vsm` draws the volumes that count shadows into the frame buffer's green, and replays the full-screen copies that go with
-them. `AddFrameCopyPacket` uploads it (`.vutext` bytes `0x23d0` to `0x4250`). US and PAL differ in one number, `GUARD_BAND_Y`.
+them. `AddFrameCopyPacket` uploads it (`.vutext` bytes `0x23d0` to `0x4250`). US and PAL differ in one number, `VIEW_SCALE_Y`.
 
 | Entry | Name | Started by | Does |
 | :--- | :--- | :--- | :--- |
@@ -190,7 +190,7 @@ them. `AddFrameCopyPacket` uploads it (`.vutext` bytes `0x23d0` to `0x4250`). US
 | `0x1c48` | `replayTexturedFrameCopy` | `AddFrameCopyPacketTextured` | the same |
 
 **Constants**, at absolute addresses: 0 and 1 screen scale and offset, 2 to 5 the camera's clip matrix, 11 and 12 the eight words a frame copy
-can patch in, 13.w a break request. 14 to 49 is the clipper's work area.
+can patch in, 13.w a break request. 13.xyz and 14 to 49 are the clipper's work area.
 
 **A batch's input**, from the start of its buffer:
 
@@ -201,7 +201,7 @@ can patch in, 13.w a break request. 14 to 49 is the clipper's work area.
 | 11 | x, y the caster's vertices, start and end; z, w its edges (none: the volume comes ready made) |
 | 12 | x, y the volume's vertices, start and end; z the GS state part, w the one for a volume the near plane cuts |
 | 13 | the addresses of the four bones' matrices |
-| 14 to 18 | the light, `SHADOWBLOCK` of `BuildObjectLightPacket`: its matrix, x the camera may be in the volume, y where the caster starts, 1 for the far end |
+| 14 to 18 | the light, `SHADOWBLOCK` of `BuildObjectLightPacket`: its matrix, x the camera may be in the volume, y the caster's depth, 1 for the far end |
 
 A frame copy's input is a list of patches at 27 (which word, where) and the packet at 35.
 
@@ -209,14 +209,14 @@ A frame copy's input is a list of patches at 27 (which word, where) and the pack
 caster's depth, the two of the side, and a triangle to the far tip. Every triangle is drawn as a color: green + 2 where it faces the camera,
 - 2 where it faces away.
 
-**Output.** The state packet, a GIF packet for each clipped triangle, and the strip; the strip a second time with the second state when the near
+**Output.** The state packet, a GIF packet for each clipped triangle, and the strip; both a second time with the second state when the near
 plane cuts the volume. A batch's results (the projected vertices, 10.w and 18.x) stay in its buffer between `prepareVolume` and `drawVolume`; the
-next batch copies the matrices, the light and the state from there.
+next batch copies the matrices, the light and the bones from there.
 
 ## The main renderer
 
 `src/vu/renderer.vsm` transforms, lights, skins, clips and draws the globs. `FinalizeFrameVifs` and `BeginVu1ProgramA` upload it (`.vutext` bytes
-`0x4890` to `0x8530`). US and PAL differ in one number, `GUARD_BAND_Y`.
+`0x4890` to `0x8530`). US and PAL differ in one number, `VIEW_SCALE_Y`.
 
 A batch holds up to two meshes, each one triangle strip with a shader of up to three parts (`FillShaders`); the strip is drawn once with each
 part's GS state. The packets of `LoadGlobFromBrx` (`CallSubmeshMicrocode`, `CallGlobMicrocode`) start `doNothing`, an entry for the first mesh and one
@@ -249,12 +249,13 @@ halves.
 | 11.x | the FRAME word |
 | 13.w | a break request; x to z and 14 to 49 are the clipper's work area |
 
-**A batch's input**, from the start of its buffer. `RenderGlobset` sends 0 to 9 (and the lights and bones), the glob's packet the rest (`BATCHDESC`,
+**A batch's input**, from the start of its buffer. `RenderGlobset` sends 0 to 3, 8, the lights, the bones and the displacement matrices, the glob's packet the rest (`BATCHDESC`,
 `SUBMESHDESC` in `src/new_167320/LoadGlobsetBndTreeFromBrx_file.cpp`):
 
 | Address | Holds |
 | :--- | :--- |
 | 0 to 3 | the glob's matrix |
+| 4 to 7 | the clip matrix, computed by the program |
 | 8 | x the glob's alpha, w a texture to use instead of the shader's own |
 | 9 | fog (`FGFN`): bias, scale, the distance where it starts |
 | 10 | x the continuation, z a triangle needs clipping (both written by the program), w the cap's list of points |
@@ -268,8 +269,8 @@ A vertex is four quadwords: texture coordinates and the link of its chain, two c
 chain, so that lighting and skinning run once for all of them. A position's w is also the last word of XYZF2: its bits 12 to 15 say whether the
 triangle is drawn, hidden, culled or left to the clipper.
 
-**Output.** For each part of each mesh a state packet and the strip, then a GIF packet for each triangle that had to be clipped, with the
-state sent again after it. Between the starts of one batch, vi4 is set anew from TOP; the buffer carries the rest.
+**Output.** For each part of each mesh a state packet and the strip, then, with each of the first two parts, a GIF packet for
+each triangle that had to be clipped, with the state sent again after it. Between the starts of one batch, vi4 is set anew from TOP; the buffer carries the rest.
 
 Three pieces have no caller: a counting loop at `0x10`, `breakOnRequest`, and a packet that sets the FRAME write mask at `0x3b88` and `0x3b98`.
 
